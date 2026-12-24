@@ -1,7 +1,7 @@
 // features/kugel/room.js — 🥧 INSIDE TUNKEL'S. By day: a table, a man who hums, the best kugel of her life, a customer who can't pay, a little paper. After closing the same room with
 // the chairs up, and behind the swinging doors the kitchen: she may move while he hums. (The set: set.js · downstairs: cellar.js)
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, registerState, setState } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { rumble } from "../../input.js";
@@ -57,7 +57,7 @@ function day(rt) {
     rt.every(7, 13, r => { if (!r.busy && !r.mode && !ctx.dialogOpen) r.bubble(pick(end === "told" || end === "own" ? T[end] : T.hi), r.byId.tunkel.p.obj, 3.2); }, { first: 2.4 });
 }
 /** His apron: white, and a key on a string. */
-function apron(rt, rec) { const b = new Bag(); b.box(0.4, 0.62, 0.03, "#F4EFE2", 0, 0.86, 0.165); b.box(0.44, 0.05, 0.36, "#F4EFE2", 0, 1.12, 0); b.box(0.1, 0.05, 0.02, "#C98A2E", 0.08, 0.8, 0.185); const g = put(rt, b, "Apron", "other", false); g.removeFromParent(); rec.p.obj.add(g); if (!S.key || rt.data.dark) { const k = new Bag(); k.cyl(0.008, 0.008, 0.18, "#D9CDB4", 0.16, 0.92, -0.2, {}, 5); k.torus(0.03, 0.009, "#F2C14E", 0.16, 0.81, -0.2, {}, Math.PI * 2, 12); k.box(0.015, 0.1, 0.012, "#F2C14E", 0.16, 0.73, -0.2); k.box(0.035, 0.015, 0.012, "#F2C14E", 0.175, 0.69, -0.2); const o = put(rt, k, "Key", "other", false); o.removeFromParent(); rec.p.obj.add(o); rt.data.key = o; } }
+function apron(rt, rec) { const b = new Bag(); b.box(0.4, 0.62, 0.03, "#F4EFE2", 0, 0.86, 0.165); b.box(0.44, 0.05, 0.36, "#F4EFE2", 0, 1.12, 0); b.box(0.1, 0.05, 0.02, "#C98A2E", 0.08, 0.8, 0.185); const g = put(rt, b, "Apron", "other", false); g.removeFromParent(); rec.p.obj.add(g); rt.data.apron = g; if (!S.key || rt.data.dark) { const k = new Bag(); k.cyl(0.008, 0.008, 0.18, "#D9CDB4", 0.16, 0.92, -0.2, {}, 5); k.torus(0.03, 0.009, "#F2C14E", 0.16, 0.81, -0.2, {}, Math.PI * 2, 12); k.box(0.015, 0.1, 0.012, "#F2C14E", 0.16, 0.73, -0.2); k.box(0.035, 0.015, 0.012, "#F2C14E", 0.175, 0.69, -0.2); const o = put(rt, k, "Key", "other", false); o.removeFromParent(); rec.p.obj.add(o); rt.data.key = o; } }
 
 async function kitchenDoor(rt) {
     if (S.end === "own" || S.end === "told") { swing(rt); rt.lulu.act("open"); await rt.wait(0.5); return rt.bubble(S.end === "own" ? "My kitchen. It smells like my kitchen should." : "Pots. Potatoes. A mop. I was scared of a MOP.", rt.lulu.obj, 3); }
@@ -94,10 +94,10 @@ export async function gone(rt) {
 }
 /** The little paper. → "down" when she can't (or won't) pay it. */
 async function paper(rt, t, q) {
-    const X = rt.data, n = R.dinner(S); await walk(rt, t, [[q.x + 1.0, q.z + 0.15]], 1.9); if (rt.disposed) return ""; t.p.obj.rotation.y = -P2 + 0.3; if (!n) { await tell(rt, T.quiet[1]); return ""; }
+    const X = rt.data, n = R.dinner(S); await walk(rt, t, [[q.x + 1.15, q.z - 0.2], [q.x + 1.2, q.z + 0.8]], 1.9); if (rt.disposed) return ""; t.p.obj.rotation.y = -P2 - 0.35; if (!n) { await tell(rt, T.quiet[1]); return ""; }
     if (S.end) { const ok = spend(n); await tell(rt, ok ? T.own[0] && pick(T[S.end]) : T.poor); if (ok) S.paid++; saveSoon(); return ""; }
-    const b = board(0.62, 0.92, 420, (g, w, h) => Set_.billPic(g, w, h, n)); b.name = "KugelBill"; rt.add(b); rt.own(b.geometry, b.material, b.material.map); const tall = innerHeight > innerWidth; const eye = tall ? [q.x + 0.95, 1.55, q.z - 0.6] : [q.x + 0.95, 1.45, q.z - 0.45]; b.position.set(q.x + 0.12, 1.32, q.z + 0.12); b.lookAt(new THREE.Vector3(...eye)); b.material.emissiveIntensity = 0.35;
-    X.film.shot((r, up) => ({ eye, look: up ? [q.x + 0.12, 1.12, q.z + 0.12] : [q.x + 0.12, 1.2, q.z + 0.12], fov: up ? 58 : 60 })); noise(0.12, 0.06, 2400); let k = 0;
+    const b = board(0.54, 0.8, 420, (g, w, h) => Set_.billPic(g, w, h, n)); b.name = "KugelBill"; rt.add(b); rt.own(b.geometry, b.material, b.material.map); const tall = innerHeight > innerWidth; const eye = tall ? [q.x + 0.6, 1.5, q.z - 1.25] : [q.x + 0.6, 1.45, q.z - 1.0]; b.position.set(q.x + 0.02, 1.36, q.z + 0.02); b.lookAt(new THREE.Vector3(...eye)); b.material.emissiveIntensity = 0.35;
+    X.film.shot((r, up) => ({ eye, look: up ? [q.x + 0.08, 1.08, q.z + 0.05] : [q.x + 0.16, 1.17, q.z + 0.05], fov: up ? 56 : 56 })); noise(0.12, 0.06, 2400); let k = 0;
     try { for (; ;) { const i = await ask(rt, T.bill, T.billMenu.map(x => fill(x, { n }))); if (rt.disposed) return ""; if (i === 1) { await tell(rt, T.what[k++ % T.what.length]); continue; }
         if (i === 0) { if (!spend(n)) { await tell(rt, T.poor); return "down"; } const first = !S.paid; S.paid++; did("paid", { n }); await tell(rt, T.paid[first ? 0 : 1]); return ""; }
         if (i === 2) { await tell(rt, T.poor); return "down"; } return ""; } } finally { b.removeFromParent(); }
@@ -119,14 +119,16 @@ async function talk(rt) {
 export async function why(rt) {
     const X = rt.data, t = rt.byId.tunkel, q = TABLES[HERS], o = rt.lulu.obj; rt.lock = true;
     try {
-        [392, 494, 587].forEach((f, i) => tone(f, 0.2, "triangle", 0.07, 0, i * 0.14)); walk(rt, t, [[0.1, -1.4], [q.x + 0.7, q.z - 0.9], [q.x, q.z - 0.78]], 1.4).then(() => { if (rt.disposed) return; t.p.obj.rotation.y = 0; t.pose = { sit: true }; }); await rt.walkTo(q.x + 0.75, q.z + 0.85, 4); if (rt.disposed) return; rt.updateLulu = function (dt) { o.position.set(q.x, 0, q.z + 0.78); o.rotation.y = Math.PI; this.vel.set(0, 0, 0); this.lulu.update(dt, { sit: true }); }; await rt.wait(1.2); if (rt.disposed) return;
+        [392, 494, 587].forEach((f, i) => tone(f, 0.2, "triangle", 0.07, 0, i * 0.14)); walk(rt, t, [[0.1, -1.4], [q.x + 0.7, q.z - 0.9], [q.x, q.z - 0.78]], 1.4).then(() => { if (rt.disposed) return; t.p.obj.rotation.y = 0; t.pose = { sit: true }; X.apron.position.y = -0.34; }); await rt.walkTo(q.x + 0.75, q.z + 0.85, 4); if (rt.disposed) return; rt.updateLulu = function (dt) { o.position.set(q.x, 0, q.z + 0.78); o.rotation.y = Math.PI; this.vel.set(0, 0, 0); this.lulu.update(dt, { sit: true }); }; await rt.wait(1.2); if (rt.disposed) return;
         X.film.shot((r, tall) => (tall ? { eye: [q.x + 2.35, 1.5, q.z + 0.35], look: [q.x, 0.98, q.z - 0.05], fov: 60 } : { eye: [q.x + 2.2, 1.4, q.z + 0.3], look: [q.x, 0.98, q.z], fov: 46 }));
         for (const l of T.why) { await tell(rt, l); if (rt.disposed) return; } const i = await ask(rt, "So now you know.", T.whyMenu); if (rt.disposed) return; await tell(rt, T.whyR[i === 1 ? 1 : 0]);
-    } finally { if (!rt.disposed) { delete rt.updateLulu; o.position.set(q.x + 0.8, 0, q.z + 0.95); t.pose = {}; X.film.cut(); walk(rt, t, [[q.x + 0.7, q.z - 0.9], [0.1, -1.4], [-1.0, ZW + 1.55]], 1.4).then(() => { t.faceLulu = true; }); rt.lock = false; } }
+    } finally { if (!rt.disposed) { delete rt.updateLulu; o.position.set(q.x + 0.8, 0, q.z + 0.95); t.pose = {}; X.apron.position.y = 0; X.film.cut(); walk(rt, t, [[q.x + 0.7, q.z - 0.9], [0.1, -1.4], [-1.0, ZW + 1.55]], 1.4).then(() => { t.faceLulu = true; }); rt.lock = false; } }
 }
+/** (between two rooms: the engine closes a room when its state is entered again) */
+registerState("kugelStairs", { hud: false, touch: false, world: false, driving: false });
 /** Through the doors and down: he shows her the way himself (led), or she knows it. */
 export async function down(rt, led = false) {
-    const I = ctx.interiors[CELLAR]; if (!I || rt.goingDown) return; rt.goingDown = true; const ex = rt.opts.exit; rt.opts.exit = () => I.enter({ exit: ex, from: "foot", led }); I.warm(); if (rt.data.film) rt.data.film.cut(); delete rt.updateLulu; swing(rt); rt.leave();
+    const I = ctx.interiors[CELLAR]; if (!I || rt.goingDown) return; rt.goingDown = true; const ex = rt.opts.exit; rt.opts.exit = () => { setState("kugelStairs"); I.enter({ exit: ex, from: "foot", led }); }; I.warm(); if (rt.data.film) rt.data.film.cut(); delete rt.updateLulu; swing(rt); rt.leave();
 }
 
 // ── AFTER CLOSING ────────────────────────────────────────────────────────
@@ -137,7 +139,7 @@ function after(rt) {
     X.N = { phase: "hum", t: 6, alarm: 0, look: 0, caught: 0, steps: 0 }; X.near = 0;
     rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed && !rt.busy) rt.bubble(HER.night[S.seen.dark ? 1 : 0], rt.lulu.obj, 3.4); } }, { once: true, t: 6.5, gate: false, fn: () => { if (!rt.disposed && !rt.busy && !seen("dark")) rt.bubble(HER.night[1], rt.lulu.obj, 4); } });
     const clue = c => { if (!S.clues.includes(c)) { S.clues.push(c); did("clue", { id: c, n: S.clues.length }); } };
-    rt.hot({ id: "kn_hats", x: -KW + 0.95, z: HATS.z, r: 1.05, label: "🎩 The hats", action: async () => { X.film.shot((r, tall) => ({ eye: [-KW + (tall ? 1.9 : 1.6), 1.65, HATS.z + 0.45], look: [-KW, 1.62, HATS.z - 0.05], fov: tall ? 62 : 50 })); X.lit = [-KW + 1.1, 1.75, HATS.z]; rt.lulu.act("reach"); await rt.wait(1.1); if (rt.disposed) return; rt.bubble(HER.hats[0], rt.lulu.obj, 2.8); await rt.wait(3); if (rt.disposed) return; rt.bubble(HER.hats[1], rt.lulu.obj, 3); await rt.wait(2.8); clue("hats"); X.lit = null; X.film.cut(); } });
+    rt.hot({ id: "kn_hats", x: -KW + 0.95, z: HATS.z, r: 1.05, label: "🎩 The hats", action: async () => { X.film.shot((r, tall) => ({ eye: [-KW + (tall ? 1.85 : 1.5), 1.72, HATS.z - (tall ? 1.0 : 0.95)], look: [-KW, 1.55, HATS.z - 0.12], fov: tall ? 62 : 50 })); X.lit = [-KW + 1.1, 1.75, HATS.z]; rt.lulu.act("reach"); await rt.wait(1.1); if (rt.disposed) return; rt.bubble(HER.hats[0], rt.lulu.obj, 2.8); await rt.wait(3); if (rt.disposed) return; rt.bubble(HER.hats[1], rt.lulu.obj, 3); await rt.wait(2.8); clue("hats"); X.lit = null; X.film.cut(); } });
     rt.hot({ id: "kn_grind", x: GRIND.x, z: ISLAND.z1 + 0.6, r: 0.95, label: "⚙️ The grinder", action: async () => { X.film.shot((r, tall) => ({ eye: [0.62, 1.62, GRIND.z + (tall ? 1.45 : 1.15)], look: [0.12, 1.25, GRIND.z + 0.1], fov: tall ? 56 : 46 })); X.lit = [0.5, 1.7, GRIND.z + 0.9]; rt.lulu.act("lurk", 2); await rt.wait(1.3); if (rt.disposed) return; rt.bubble(HER.grinder[0], rt.lulu.obj, 2.8); await rt.wait(2.2); if (rt.disposed) return; clue("shoe");
         // (the crank gives a quarter turn on its own: loud)
         X.crankV = 5; noise(0.35, 0.16, 520); tone(210, 0.35, "sawtooth", 0.05, 150); rumble(0.4, 0.3, 160); stop(rt, 3.2); await rt.wait(1.4); X.lit = null; X.film.cut(); } });
@@ -149,7 +151,7 @@ function after(rt) {
 function stop(rt, s) { const N = rt.data.N; if (!N || N.phase === "quiet") { if (N) N.t = Math.max(N.t, s); return; } N.phase = "warn"; N.t = NIGHT.warn; N.long = s; }
 async function freezer(rt, clue) {
     const X = rt.data; rt.lulu.act("open"); X.coldWant = 1; X.meat.visible = true; noise(0.5, 0.09, 260); tone(95, 0.5, "sawtooth", 0.03, 70); X.lit = [-KW + 1.3, 1.6, FREEZER.z + 0.1];
-    X.film.shot((r, tall) => ({ eye: [-KW + (tall ? 2.25 : 1.85), 1.5, FREEZER.z + (tall ? 0.15 : 0.35)], look: [-KW + 0.1, 1.3, FREEZER.z - 0.02], fov: tall ? 56 : 48 })); for (let i = 0; i < 5; i++) rt.wait(i * 0.25).then(() => { if (!rt.disposed) rt.burst(new THREE.Vector3(-KW + 0.4, 0.5 + i * 0.25, FREEZER.z), ["#DCEBF2", "#FFFFFF"], 7, 0.5, 0.11, 1.6, 0.1, 0.05); });
+    X.film.shot((r, tall) => ({ eye: [-KW + (tall ? 1.9 : 1.65), 1.55, FREEZER.z - (tall ? 1.15 : 1.05)], look: [-KW + 0.25, 1.22, FREEZER.z - 0.08], fov: tall ? 56 : 48 })); for (let i = 0; i < 5; i++) rt.wait(i * 0.25).then(() => { if (!rt.disposed) rt.burst(new THREE.Vector3(-KW + 0.4, 0.5 + i * 0.25, FREEZER.z), ["#DCEBF2", "#FFFFFF"], 7, 0.5, 0.11, 1.6, 0.1, 0.05); });
     await rt.wait(1.6); if (rt.disposed) return; rt.bubble(HER.freezer[0], rt.lulu.obj, 2.6); await rt.wait(2.4); if (rt.disposed) return; X.film.shot(() => ({ eye: [-KW + 0.98, 1.36, FREEZER.z - 0.38], look: [-KW + 0.3, 1.2, FREEZER.z - 0.5], fov: 44 }), { rate: 2 }); await rt.wait(1.2); if (rt.disposed) return; rt.bubble(HER.freezer[1], rt.lulu.obj, 2.6); clue("names"); await rt.wait(2.2); if (rt.disposed) return; X.coldWant = 0; noise(0.18, 0.13, 300); X.lit = null; X.film.cut(); stop(rt, 2.6); rt.wait(0.8).then(() => { X.meat.visible = false; });
 }
 async function theDoor(rt) {
@@ -162,14 +164,15 @@ async function theDoor(rt) {
     X.downWant = 1; tone(160, 0.6, "triangle", 0.08, 260); noise(0.5, 0.06, 500); rt.bubble(HER.pull, o, 1.6, { cap: true }); S.key = 1; saveSoon(); await rt.wait(1.25); if (rt.disposed) return; rt.lock = false; down(rt);
 }
 async function takeKey(rt) {
-    const X = rt.data; if (X.N.phase !== "hum") { X.N.alarm += 0.5; return; } X.film.shot((r, tall) => ({ eye: [POT.x + (tall ? 1.5 : 1.75), 1.35, Z0 + 2.75], look: [POT.x + 0.1, 1.0, Z0 + 1.45], fov: tall ? 56 : 44 })); rt.lulu.act("take", 1.5); X.N.t = Math.max(X.N.t, 1.7); await rt.wait(0.95); if (rt.disposed) return; if (X.key) X.key.visible = false; tone(1800, 0.05, "sine", 0.05, 2100); X.gotKey = true; did("key", {}); await rt.wait(0.4); if (rt.disposed) return; X.film.cut(); rt.bubble(HER.key, rt.lulu.obj, 2.6); await rt.wait(0.3); stop(rt, 3.0);
+    const X = rt.data; if (X.N.phase !== "hum") { X.N.alarm += 0.5; return; } const sd = rt.lulu.obj.position.x >= POT.x ? -1 : 1; X.film.shot((r, tall) => ({ eye: [POT.x + sd * 1.55, 1.45, Z0 + (tall ? 2.9 : 2.5)], look: [(POT.x + rt.lulu.obj.position.x) / 2, 1.08, (Z0 + 1.35 + rt.lulu.obj.position.z) / 2], fov: tall ? 66 : 50 }), { rate: 9, inS: 0.35 }); rt.lulu.act("take", 1.5); X.N.t = Math.max(X.N.t, 1.7); await rt.wait(0.95); if (rt.disposed) return; if (X.key) X.key.visible = false; tone(1800, 0.05, "sine", 0.05, 2100); X.gotKey = true; did("key", {}); await rt.wait(0.4); if (rt.disposed) return; X.film.cut(); rt.bubble(HER.key, rt.lulu.obj, 2.6); await rt.wait(0.3); stop(rt, 3.0);
 }
 /** He heard. And he is SO glad. */
 export async function caught(rt) {
     const X = rt.data, t = rt.byId.tunkel, o = rt.lulu.obj; X.end = true; rt.lock = true; rt.busy = true; X.N.phase = "quiet"; X.N.t = 99;
     try {
         rt.vel.set(0, 0, 0); rt.lulu.act("flinch"); tone(55, 0.9, "sawtooth", 0.05, 48); const L = o.position, dx = t.p.obj.position.x - L.x, dz = t.p.obj.position.z - L.z, d = Math.hypot(dx, dz) || 1, to = [L.x + dx / d * 0.95, L.z + dz / d * 0.95]; X.lit = [L.x + dx / d * 0.5, 1.9, L.z + dz / d * 0.5];
-        X.film.shot((r, tall) => { const a = t.p.obj.position; return { eye: [Math.max(-3.2, Math.min(3.2, L.x - dx / d * (tall ? 1.5 : 1.35) + dz / d * 0.55)), 1.7, L.z < ZW ? Math.min(ZW - 0.4, L.z - dz / d * (tall ? 1.5 : 1.35)) : L.z - dz / d * 1.4], look: [(a.x + L.x) / 2, 1.3, (a.z + L.z) / 2], fov: tall ? 60 : 50 }; });
+        const nx = dz / d, nz = -dx / d, room = q => { const x = L.x + dx / d * 0.5 + nx * q * 1.9, z = L.z + dz / d * 0.5 + nz * q * 1.9, top = L.z < ZW ? ZW - 0.35 : Z1; return [Math.max(-3.2, Math.min(3.2, x)), Math.max(Z0 + 1.2, Math.min(top, z))]; }, far = q => { const p = room(q); return Math.hypot(p[0] - L.x, p[1] - L.z) - (p[0] > ISLAND.x0 && p[0] < ISLAND.x1 && p[1] < ISLAND.z1 ? 1 : 0); }, side = room(far(1) >= far(-1) ? 1 : -1);
+        X.film.shot((r, tall) => ({ eye: [side[0], 1.6, side[1]], look: [L.x + dx / d * 0.48, 1.22, L.z + dz / d * 0.48], fov: tall ? 68 : 52 }), { rate: 6 });
         const blocked = Math.abs(L.x) < 1.6 && L.z > ISLAND.z0 && t.p.obj.position.z < ISLAND.z0; await walk(rt, t, blocked ? [[L.x > 0 ? 1.7 : -1.7, ISLAND.z0 - 0.4], [L.x > 0 ? 1.7 : -1.7, L.z + 0.2], to] : [to], 2.3); if (rt.disposed) return; t.p.face(L.x, L.z, 1, 60); o.rotation.y = Math.atan2(dx, dz); for (const l of T.caught) { await tell(rt, l); if (rt.disposed) return; }
         const b = new Bag(); Set_.kugel(b, 0, 0, 0, 0); const g = put(rt, b, "KugelSnack", "other"); g.position.set(L.x + dx / d * 0.42, 1.0, L.z + dz / d * 0.42); t.p.act("give"); rt.lulu.act("eat", 2.6); for (let i = 0; i < 4; i++) { await rt.wait(0.55); if (rt.disposed) return; noise(0.07, 0.05, 1500); } g.removeFromParent(); rt.bubble(pick(HER.bite), o, 2.2); seen("caught"); try { if (ctx.perks && ctx.perks.once("meal")) ctx.perks.give("fed", { from: "Tunkel's kugel, 3 am" }); } catch (e) { /* no perks */ } await tell(rt, T.fed); did("caught", {});
     } finally { rt.busy = false; if (!rt.disposed) { rt.lock = false; rt.leave(); } }
