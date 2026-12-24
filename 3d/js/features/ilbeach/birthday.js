@@ -1,9 +1,10 @@
 // features/ilbeach/birthday.js — 🎂 "IT'S A BIRTHDAY!" The inspector's whistle on the promenade, and twenty seconds, on foot, for all of it: the rope down, the sign turned,
 // a hat on everybody she reaches. Then he walks in and asks two of them how they know her, and her who that one over there is.
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, on, emit } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
 import { wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
+import { input } from "../../input.js";
 import { friends, locate } from "../together/where.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { LOT, TUNE, INSP, LULU, GUARD, NACHUM } from "./data.js";
@@ -14,6 +15,8 @@ import { closeUp, guardFriend, shout, B } from "./boss.js";
 import { SD } from "./sand.js";
 import { toLocal } from "../town/plan.js";
 
+// (her arms are full of hats: she can hurry, she can't sprint — otherwise forty chairs were no harder to hide than eight)
+const RUNS = 7.6; on("boot", () => { const B_ = ctx.foot && ctx.foot.bounds; if (B_ && B_.slow) B_.slow.push(() => (V.insp && V.insp.ph === "run" && V.insp.turned && (input.boost || (input.device === "gamepad" && input.throttle > 0.5) || (input.device === "touch" && Math.hypot(input.moveX || 0, input.moveY || 0) > 0.9)) ? TUNE.insp.arms / RUNS : 1)); });
 export const inspecting = () => !!V.insp;
 const GATE = LOT.gate, SIGNAT = { x: LOT.gate.x + 0.9, z: LOT.gate.z - 2.2 }, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** Friends (and anybody else online) standing on the sand, local. They put hats on too. */
@@ -39,7 +42,7 @@ async function inspect(I) {
     const kind = (() => { try { const M = ctx.misrad; return M && M.has && M.has("beach") ? M.check("beach") : null; } catch (e) { return null; } })(); let extra = 0;
     if (kind && kind.ok && R.legal(rows, n, "real")) { await t(INSP.paper[0]); V.eye = 0; log("paper"); if (!gone()) over(I, "paper"); return; } if (kind) { await t(kind.ok ? fill(INSP.paperMore, { n: rows }) : kind.line || "This stamp is still damp."); extra = 1; if (gone()) return; }
     await t(INSP.in[0]); if (gone()) return; const sit = V.slots.map((s, i) => ({ s, i })).filter(q => q.s && q.s.who && !q.s.who.going); let bad = 0;
-    if (!sit.length) await t(INSP.empty[0]); else for (let k = 0; k < Math.min(TUNE.insp.asks, sit.length); k++) { const q = sit.splice(Math.floor(roll() * sit.length * 0.999), 1)[0], p = slotAt(q.i); if (I.f) go(I.f, [[p.x, p.z + 1.5]], 4.5); await t(INSP.ask[0]); if (gone()) return; const ok = !!q.s.who.hat; if (!ok) bad++; await say(`Somebody in Row ${"ABCDE"[p.r]}`, pick(ok ? INSP.hatted : INSP.bare), { emoji: ok ? "🎂" : "🪑", color: "#0288D1" }); if (gone()) return; }
+    if (!sit.length) await t(INSP.empty[0]); else for (let k = 0, m = Math.min(TUNE.insp.asks, sit.length); k < m; k++) { const q = sit.splice(Math.floor(roll() * sit.length * 0.999), 1)[0], p = slotAt(q.i); if (I.f) go(I.f, [[p.x, p.z + 1.5]], 4.5); await t(INSP.ask[0]); if (gone()) return; const ok = !!q.s.who.hat; if (!ok) bad++; await say(`Somebody in Row ${"ABCDE"[p.r]}`, pick(ok ? INSP.hatted : INSP.bare), { emoji: ok ? "🎂" : "🪑", color: "#0288D1" }); if (gone()) return; }
     let name = true; const N = Object.values(I.names); if (N.length && bad < 2) { const real = N[Math.floor(roll() * N.length * 0.999)], wrong = INSP.names.filter(x => !N.includes(x)).sort(() => Math.random() - 0.5).slice(0, 2), opts = [real, ...wrong].sort(() => Math.random() - 0.5), i = await choose(INSP.name, INSP.whose, opts, o); if (gone()) return; name = opts[i] === real; if (!name) { await t(fill(INSP.nameNo, { n: real })); if (gone()) return; } }
     const d = R.doubt({ rope: !I.dropped, sign: !I.turned, bad, name }) + extra; let out = R.outcome(d); log("inspected", { rope: I.dropped, sign: I.turned, bad, name, d, out });
     if (out === "party") { S.parties++; save(); emit("ilbeach:party", { chairs: n }); emit("stat", { id: "ilbeachParties", n: 1 }); [523, 587, 659, 784, 880].forEach((q, k) => tone(q, 0.14, "triangle", 0.1, 0, k * 0.09)); await t(pick(INSP.party)); if (gone()) return; over(I, "party"); setTimeout(() => herSay(pick(LULU.after), 3.4), 600); return; }

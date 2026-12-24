@@ -23,11 +23,13 @@ Shared plan: `ISRAEL2.md`. The owner, 2026-12-24: "Tbh I like 6-17. And yes mone
 - **The plane** only when they are worn out by her AND she loses in court (`rules.js › weary`: brought in +1.2, slipped / ran / let a friend down +2, scrubbed −2,
   a point a real 8 hours). Paying up or scrubbing never gets there (`iltroublerules`).
 - Every old way to the plane is routed through it: `law:arrest` abroad (`abroad/index.js › trouble`). Soldiers still arrest nobody: the third time in a day they make a phone call.
-- Tests: `iltroublerules` (Node), `iltrouble`, `iltroublework`, `iltroublecake`, `iltroublelast`.
+- Tests: `iltroublerules` (Node), `iltrouble`, `iltroublework`, `iltroublecake`, `iltroublelast`, `iltroublenames` (a name to the judge, everybody who signs, one let down, one voice at a time). The beach: `ilbeachrules`, `ilbeach`, `ilbeachparty`, `ilbeachrun`, `ilbeachnames`, `ilbeachpals`.
 
 ## The beach (landing 2)
 - `features/ilbeach` (FEATURES + ARCHITECTURE have the shape). A real paper = `ctx.misrad.has("beach")` + `check("beach")` + `papers.kind("beach")`; it covers ONE row; Zalman sends her (`ctx.misrad.want`).
-- **Numbers** (`rules.js › simulate`, 400 hours each, coins an hour, everything it costs in it): careful (a dozen chairs) ~1,035 · one row with a paper ~850 · careless ~350 · greedy (forty) −2,050. The bench's
+- **Numbers** (`rules.js › simulate`, 400 hours each, coins an hour, everything it costs in it): careful (a dozen chairs) ~1,035 · one row with a paper ~850 · careless ~−140 · greedy (forty) −2,240. The bench's
   honest hour is 894–951. In the benchmark as `ilbeach`, held to the three-player bands, no violations.
+- **The twenty seconds are measured, not guessed** (`ilbeachrun`: the stick held, a second and a half to react, no teleport): 8 seats 12.4 s running / 14.2 walking, 16 seats 18.3 s, 40 seats 17 hats. With her
+  arms full of hats she can hurry, not sprint (`insp.arms` 3.5 m/s). `rules.js › RUN` holds those times; the sim reads them. How long a sale takes (`sim.talk`) is still an estimate.
 - Not in the sim: umbrellas (+30 % on a row for 70 coins) and the cart; both make a good player a little better and a big beach no easier to hide.
 - Ideas left: the old man bringing his friends, a photographer from the Shmooze, Row A for somebody famous (invented).

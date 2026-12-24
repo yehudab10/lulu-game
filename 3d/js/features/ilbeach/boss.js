@@ -6,7 +6,7 @@ import { addCoins } from "../../core/driving.js";
 import { wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { tone, sfx } from "../interiors/fx.js";
-import { LOT, TUNE, TYPES, LULU, ZALMAN, GUARD, NACHUM, TEXTS, SIGN } from "./data.js";
+import { LOT, TUNE, TYPES, ASKS, LULU, ZALMAN, GUARD, NACHUM, TEXTS, SIGN } from "./data.js";
 import * as R from "./rules.js";
 import { S, V, save, log, live, here, free, onFoot, local, beachOpen, crowdAt, hour, pick, roll, fill, herSay, text, slotAt, chairsOut, seated, rowsOut, side, shade, LETTER, W, holy } from "./state.js";
 import { SD, carryAt, TOPS, BOTS, SKINS } from "./sand.js";
@@ -50,13 +50,13 @@ function leave(q, t) { q.ph = "off"; if (t) q.f.say(t, 3.4); for (const m of [q.
 /** Her stock of things to say: which rows have room for them, and three prices. */
 function offers(q) {
     const used = rowsOut(), n = used.length, T = TYPES[q.type], room = used.filter(r => side(r, q.n)); if (!room.length) return []; const f = room[0], b = room[room.length - 1], at = r => used.indexOf(r), P = r => R.prices(at(r), n, shade(r)); void T;
-    const o = f === b ? [[f, P(f)[2]], [f, P(f)[1]], [f, P(f)[0]]] : [[f, P(f)[2]], [f, P(f)[1]], [b, P(b)[1]]]; return o.map(([r, p]) => ({ r, p, w: R.worth(q.type, at(r), n, shade(r)) }));
+    const o = f === b ? [[f, 2], [f, 1], [f, 0]] : [[f, 2], [f, 1], [b, 1]]; return o.map(([r, k]) => ({ r, p: P(r)[k], ask: ASKS[2 - k], rows: f !== b, w: R.worth(q.type, at(r), n, shade(r)) }));
 }
 export async function sell(q) {
     if (!q || q.ph !== "wait" || V.busy) return; const T = TYPES[q.type], o = { emoji: "🏖️", color: "#0288D1", person: q.f.p }, F = q.f; V.busy = true; F.face = local(); let shut = null;
     try {
         const L = offers(q); if (!L.length) { herSay(LULU.full[0], 3); V.q.splice(V.q.indexOf(q), 1); leave(q, "No room TOGETHER? Then it's not a row. It's a rumor."); return; } const each = q.n > 1 ? " each" : "";
-        const i = await choose(`${T.name}${q.n > 1 ? ` (${q.n} of them)` : ""}`, q.ask, L.map(x => `Row ${LETTER[x.r]}${shade(x.r) ? ", in the shade" : x.r === 0 ? ", by the water" : ""} · ${x.p}${each} 💰`).concat("For you? Nothing. Sit"), o); if (!V.q.includes(q) || inspecting()) return; V.q.splice(V.q.indexOf(q), 1);
+        const i = await choose(`${T.name}${q.n > 1 ? ` (${q.n} of them)` : ""}`, q.ask, L.map(x => `${x.rows ? `Row ${LETTER[x.r]}: ${x.ask.toLowerCase()}` : x.ask}${x.rows && shade(x.r) ? ", with shade" : ""} · ${x.p}${each} 💰`).concat("For you? Nothing. Sit"), o); if (!V.q.includes(q) || inspecting()) return; V.q.splice(V.q.indexOf(q), 1);
         const gift = i === L.length, x = L[Math.max(0, Math.min(L.length - 1, i))]; let price = gift ? 0 : x.p; if (i < 0) { V.q.unshift(q); return; }
         if (T.trap) { if (gift) { F.say(T.no[0], 3.6); eyeUp(-TUNE.eyes.kind); leave(q, ""); } else { shut = pick(T.yes); leave(q, shut); V.eye += TUNE.eyes.trap; tone(180, 0.3, "sawtooth", 0.05, 120); } log("socks", { gift }); return; }
         if (gift) { seat(q, side(L[0].r, q.n), 0); if (T.free) { eyeUp(-TUNE.eyes.kind * 2); S.told.zeide = 1; } F.say(T.free ? T.yes[0] : "For NOTHING? …What's wrong with it?", 3.6); return; }
