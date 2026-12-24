@@ -38,3 +38,12 @@ ctx.gone?.add?.({ id: "hungry:shprintza", name: "Shprintza Glick", key: "npcWoma
 - **See it**: a page with `&enable=…gone`, then `ctx.gone.debug.sample()` puts somebody at every place; `ctx.gone.debug.V.force = { holy: false, hour: 12 }`. Tests: `gonerules` (Node), `gone`, `gonehome`;
   a test page in a town: `scripts/lib/vanish.js`.
 - **Holds**: a grown-up who went because they wanted to. Nobody died, nobody was taken. Shabbos: the cart stands, nobody's at it. Hers alone (a friend sees no cart). Nothing in Dina's mode.
+
+## Slice 2: the business (`features/vanish/`)
+- **Played:** the letter → the corner → she's frightening (three tries) → upstairs: nine things to do or put back, by hand → the camera → the client looks at the real picture → paid. Then she can meet them in Israel.
+- **Money:** 90 now + 150 on a good picture (75 or an argument on a so-so one, nothing on a bad one) − 90 for the ticket. Each of the five clients comes ONCE in a save, so the most it can ever pay is 5 × 240 = 1,200 (750 with tickets): nothing repeats.
+  **Not true yet:** sending somebody to Avenue J for free costs her nothing. That is the greedy road, and it only gets its price with slice 3. No sim in the benchmark yet for the same reason.
+- **See it:** `&enable=…gone,vanish`, `ctx.vanish.debug.send("hum")` (a client writes), `.at("hum", "scene")` + `.enter()` (straight upstairs), `.F.holy = false`. For the trailer: `Room.X.vf` (yaw, pitch, `snap()`).
+- **For the store notes:** "Somebody pays Lulu to make a person disappear; she stages a funny photo in a messy room and sends them, happily, on vacation with a new name. Nobody is hurt."
+- **What's new, when the coordinator picks the day:** "They say Lulu makes people disappear. (It was one couch.) Watch your messages, and bring a camera."
+- **Left:** the client who books Tel Aviv · somebody writes home · a refund · making two people up · too many in one city, the marshals, the front page · connect / Ima / Shmooze lines · the sim.
