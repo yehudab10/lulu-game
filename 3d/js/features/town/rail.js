@@ -366,7 +366,7 @@ export function railProfile(tr) {
         if ((dir > 0 && z > tr.z1) || (dir < 0 && z < tr.z0)) break;
     }
     const dur = zs.length * DT, P = dur + WAIT;
-    return { zs, vs, st, dur, P, off: h01(`rail:${tr.cfg.line}:${tr.cfg.dir}:${tr.cfg.track}`) * P + (tr.cfg.twin ? P / 2 : 0) };
+    return { zs, vs, st, dur, P, off: h01(tr.cfg.beat ? tr.cfg.beat[0] : `rail:${tr.cfg.line}:${tr.cfg.dir}:${tr.cfg.track}`) * P + (tr.cfg.beat ? tr.cfg.beat[1] * P : 0) + (tr.cfg.twin ? P / 2 : 0) };
 }
 /** Which departure train tr is on at time t: a number no other train that way has (friends who get on the same one share its car). */
 export function railRun(tr, t) { const R = tr.prof || (tr.prof = railProfile(tr)); return Math.floor((t + R.off) / R.P) * 2 + (tr.cfg.twin ? 1 : 0); }

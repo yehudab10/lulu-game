@@ -156,12 +156,14 @@ export default {
         // the B (weekdays only) runs express on the middle tracks and stops only at Kings Hwy
         trains: [
             { line: "Q", color: "#FCCC0A", track: 5.55, dir: 1, local: true, cars: 4 },
-            { line: "Q", color: "#FCCC0A", track: -5.55, dir: -1, local: true, cars: 4 },
+            { line: "Q", color: "#FCCC0A", track: -5.55, dir: -1, local: true, cars: 4, beat: ["rail:Q:1:5.55", 0.22] },
             { line: "B", color: "#FF6319", track: -1.85, dir: -1, local: false, cars: 4, weekdays: true },
+            // (beat: the southbound Qs run on the northbound ones' clock, 0.22 of a timetable off: so the two ways never stand in one
+            //  station at once, where the ✋ could only offer her one of them. Moving a station: work the 0.22 out again)
             // (a second Q each way, half a timetable behind the first: one came every 2:14 and she stood on the platform longer
             //  than she rode. LAST in the list: a friend's seat names a train by its place in it)
             { line: "Q", color: "#FCCC0A", track: 5.55, dir: 1, local: true, cars: 4, twin: true },
-            { line: "Q", color: "#FCCC0A", track: -5.55, dir: -1, local: true, cars: 4, twin: true },
+            { line: "Q", color: "#FCCC0A", track: -5.55, dir: -1, local: true, cars: 4, beat: ["rail:Q:1:5.55", 0.22], twin: true },
         ],
         pigeons: "Avenue M",
     },
