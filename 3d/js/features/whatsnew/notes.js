@@ -19,7 +19,7 @@
 export const NOTES = [
     // ── 2026-12-24 ──
     { id: "second-q", date: "2026-12-24", kind: "small", emoji: "🚇", title: "There are two of them now",
-      text: "A second Q runs each way through Midwood, about one a minute. The people on the platform have nothing to complain about. They're working on it." },
+      text: "A second Q runs each way through Midwood, one a minute. People on the platform have nothing left to complain about. They'll find something." },
     { id: "piano-air", date: "2026-12-24", kind: "secret", emoji: "🎹", title: "The high part", hint: "A piano is heavier than air. Usually.",
         text: "With the car from under the tarp, a piano on the hook goes up too. It comes down on a chord." },
     { id: "nothing-flies", date: "2026-12-24", kind: "small", emoji: "🐄", title: "Nothing flies here", where: "hw:getzel",
