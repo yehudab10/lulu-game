@@ -71,6 +71,7 @@ function build(rt) {
     rt.hot({ id: "door", x: VAN.x + 1.9, z: VAN.z - 1.9, r: 2.2, label: L.van, action: go2 });
     rt.askLeave = async () => { if (d.C || rt.busy) return; rt.busy = true; try { await go2(rt); } finally { rt.busy = false; } };
     rt.lulu.obj.position.set(VAN.x + 3.2, 0, VAN.z - 3.2); rt.lulu.obj.rotation.y = Math.PI * 0.8;
+    if (ctx.rental && ctx.rental.dress101) { try { ctx.rental.dress101(rt); } catch (e) { console.error("[km101] rental", e); } }      // (her rental, parked outside)
     // Salim said it already; the guests eat, somebody says something
     rt.every(9, 15, r => { const ids = r.people.filter(q => q.pose.sit && q.id !== "salim").map(q => q.id); if (!ids.length || r.busy) return; const id = pick(ids), w = VISITORS[id]; r.bubble(w ? pick(w.say) : REGULARS[id], r.byId[id].p.obj, 3.2); });
     rt.wait(1.8).then(() => { if (!rt.disposed && !rt.busy) rt.bubble(pick(L.arrive), rt.lulu.obj, 3); });
@@ -82,7 +83,7 @@ async function go2(rt) { if (ctx.rental && ctx.rental.leave101 && ctx.rental.lea
 
 // ── 🥛 The Milk: bite the corner, hold ✋ to squeeze, let go before it bursts ──
 async function milk(rt) {
-    const d = rt.data, P = as(rt, "mazal"), name = WHO.mazal.name; const i = await rt.choose(name, L.milk[S.drank ? 1 : 0], L.milkRows(PRICE.milk, S.milk).concat("Not now"), P); if (rt.disposed || i < 0 || i > 1) return;
+    const d = rt.data, P = as(rt, "mazal"), name = WHO.mazal.name; if (ctx.rental && ctx.rental.milk101 && await ctx.rental.milk101(rt, P)) return; if (rt.disposed) return; const i = await rt.choose(name, L.milk[S.drank ? 1 : 0], L.milkRows(PRICE.milk, S.milk).concat("Not now"), P); if (rt.disposed || i < 0 || i > 1) return;
     if (!rt.pay(PRICE.milk)) return rt.say(name, L.milkPoor, P);
     handOver({ from: rt.byId.mazal.p, to: rt.lulu, thing: () => { const m = d.bag.children[0].clone(); m.scale.setScalar(0.8); return m; }, then: "pocket" }); await rt.wait(0.9); if (rt.disposed) return;
     if (i === 1) { S.milk++; saveSoon(); emit("km101:milk", { home: true, n: S.milk }); return rt.say(name, L.toGo, P); }
