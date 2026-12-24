@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 🎬 The edit: takes + words + sound → the film.  python3 scripts/trailer/build.py wide|tall [--draft]  (reads edit.js; needs numpy, scipy, pillow, ffmpeg)
+# 🎬 The edit: takes + words + sound → the film.  python3 scripts/trailer/build.py wide|tall [--draft]  (also story, slow, slowup; reads edit.js; needs numpy, scipy, pillow, ffmpeg)
 # Pictures are joined frame by frame (a cut falls on the exact frame of the beat); the sound is mixed here too: the song in pieces cut on the beat,
 # the game's recorded lines (3d/assets/voice), and what the game itself played while each shot was filmed (the take's own .wav). −14 LUFS, true peak ≤ −1.
 import json, os, subprocess, sys, re
@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 from scipy.signal import butter, sosfilt, fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); WORK = os.environ.get("TRAILER_WORK", os.path.join(ROOT, ".trailer-work"))
-cut = next((k for k in ("tall", "story") if k in sys.argv), "wide"); shape = "wide" if cut == "wide" else "tall"; DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080); FPS, SR = 30, 48000      # (story = the whole wide cut from the upright takes)
+cut = next((k for k in ("tall", "story", "slowup", "slow") if k in sys.argv), "wide"); shape = "wide" if cut in ("wide", "slow") else "tall"; NAME = {"slow": "lulu-slow-game-wide", "slowup": "lulu-slow-game-story"}.get(cut, f"lulu-trailer-{cut}"); DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080); FPS, SR = 30, 48000      # (story = the whole wide cut from the upright takes)
 E = json.loads(subprocess.run(["node", os.path.join(HERE, "edit.js")], capture_output=True, text=True, check=True).stdout); BAR, T = E["BAR"], E["TITLES"]; cuts = E[cut]
 CUES = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(r'"([\w.]+)":\s*\[\s*([\d.]+),\s*([\d.]+)\]', open(os.path.join(ROOT, "3d/js/features/hustle/voicecues.js")).read())}
 t = 0.0
@@ -36,6 +36,10 @@ for a, b in zip(starts, starts[1:]):
     seg = song[int(a["song"] * SR):int((a["song"] + end - a["t0"]) * SR)]; tail = 0.12 if stop and abs(end - stop) < 1e-6 else 0.03
     if tail > 0.1: seg = song[int(a["song"] * SR):int((a["song"] + end - a["t0"] + 0.35) * SR)]; tail = 0.33        # (the stop: its last hit rings into the horn)
     put(music, fade(seg, 0.003, tail if b or stop else 0.4), a["t0"])
+tune = np.zeros((N, 2)); small = [c for c in cuts if "tiny" in c]      # (hold music out of a very small speaker: one ear of it, no low end, no air)
+for c in small:
+    run = cuts[cuts.index(c):]; k = next((i for i, q in enumerate(run) if not q.get("pane")), len(run)); d = sum(q["len"] for q in run[:k]) - run[k - 1].get("hush", 0); o = load(os.path.join(ROOT, "3d/assets/music/office.mp3"), c["tiny"], d)
+    o = sosfilt(butter(2, [520, 2700], "band", fs=SR, output="sos"), o.mean(1)); o = np.tanh(o * 3) / 3; o *= 0.045 / np.sqrt((o ** 2).mean()); put(tune, fade(np.stack([o, o], 1), 0.05, 0.012), c["t0"])
 voice2 = np.zeros((N, 2)); MSG = load(os.path.join(WORK, "msg.wav"), 0, 1.0); MSG = fade(MSG * 0.5 / np.abs(MSG).max(), 0.001, 0.2)
 VOX = load(os.path.join(ROOT, "3d/assets/voice/lines.mp3")); bp = lambda lo, hi, o=2: butter(o, [lo, hi], "band", fs=SR, output="sos")
 for c in cuts:
@@ -56,7 +60,7 @@ def env(x, a, r):      # a follower: how loud is the voice
     for i, s in enumerate(m): v += (s - v) * (a if s > v else r); y[i] = v
     return np.repeat(y, k)
 duck = np.ones(N); e = env(voice, 0.6, 0.06); duck[:len(e)] = 1 - 0.62 * np.clip(e / 0.12, 0, 1)
-mix = music * 0.62 * duck[:, None] + game * (0.35 + 0.65 * duck[:, None]) + voice * 1.25 + voice2
+mix = music * 0.62 * duck[:, None] + game * (0.35 + 0.65 * duck[:, None]) + voice * 1.25 + voice2 + tune
 end = int(TOTAL * SR); mix = mix[:end]; f = int(0.25 * SR); mix[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
 def wav(x, p): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_s24le", p], input=x.astype(np.float32).tobytes(), check=True)
 def lufs(p):
@@ -93,9 +97,18 @@ def strip(id_):
             im = Image.open(os.path.join(d, q)).convert("RGBA"); im = im.resize((w, h), Image.LANCZOS) if S > 1 else im; bb = im.getbbox() or (0, 0, 1, 1); a = np.asarray(im.crop(bb), np.float32); L.append((bb, a[..., :3], a[..., 3:] / 255))
         strips[id_] = L
     return strips[id_]
-def lut(gr): x = np.arange(256) / 255; y = np.clip(x * gr.get("gain", 1), 0, 1) ** (1 / gr.get("gamma", 1)); return (y * 255 + 0.5).astype(np.uint8)
+def lut(gr): x = np.arange(256) / 255; y = np.clip(x * gr.get("gain", 1) + gr.get("lift", 0), 0, 1) ** (1 / gr.get("gamma", 1)); return (y * 255 + 0.5).astype(np.uint8)
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", A, "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", "24" if DRAFT else "13",
     "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-g", "60", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
+PAGE = np.array([233, 228, 216], np.uint8); FW, FC, FY = ((1040, 1440, 0.445) if shape == "wide" else (940, 1080, 0.44))      # (the small picture: its width, how much of the take it shows, where it hangs)
+def pane(im, e=0.0):
+    """The take in a 4:3 window on a beige page; e 0 → 1 = the window opens until it is the whole film (the middle of the picture never moves)."""
+    if e >= 1: return im
+    k = FW / FC; dw, dh = FW + (W - FW) * e, FW * 0.75 + (H - FW * 0.75) * e; z = k + (1 - k) * e; cx, cy = W / 2, H * (FY + (0.5 - FY) * e); cw, ch = min(W, dw / z), min(H, dh / z)
+    x0, y0 = (W - cw) / 2, (H - ch) / 2; p = Image.fromarray(im).resize((round(dw / S), round(dh / S)), Image.LANCZOS, box=(x0 / S, y0 / S, (x0 + cw) / S, (y0 + ch) / S)); o = np.empty((h, w, 3), np.uint8); o[:] = PAGE
+    l, t_ = round((cx - dw / 2) / S), round((cy - dh / 2) / S); b = max(1, 3 // S); o[max(0, t_ - b):t_ + p.height + b, max(0, l - b):l + p.width + b] = (168, 160, 146); a = np.asarray(p); y0_, x0_ = max(0, t_), max(0, l); a = a[y0_ - t_:, x0_ - l:]; a = a[:h - y0_, :w - x0_]; o[y0_:y0_ + a.shape[0], x0_:x0_ + a.shape[1]] = a; return o
+def shake(im, i):      # (the bang: the picture itself jumps, for a third of a second)
+    a = 26 / S * np.exp(-i / 3.2); dx, dy = int(round(a * np.sin(i * 2.4 + 1))), int(round(a * np.cos(i * 3.1))); m = int(28 / S); q = np.pad(im, ((m, m), (m, m), (0, 0)), "edge"); return q[m + dy:m + dy + h, m + dx:m + dx + w]
 for c in cuts:
     n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade", {"gamma": 0.95, "sat": 1.1}); L = lut(gr) if gr else None
     for i, im in enumerate(src):
@@ -106,6 +119,8 @@ for c in cuts:
             x, y, r, k = c["spot"][shape]
             if (shape, x, y, r) not in spots: yy, xx = np.mgrid[0:h, 0:w]; spots[(shape, x, y, r)] = np.clip(1.6 - 1.6 * np.hypot((xx - x * w), (yy - y * h)) / (r * h), 0, 1)[..., None].astype(np.float32) ** 1.5
             m = spots[(shape, x, y, r)]; f_ = im.astype(np.float32); up = 255 * np.clip(f_ / 255, 0, 1) ** (1 / k); im = (f_ + (up - f_) * m + 0.5).astype(np.uint8)
+        if c.get("pane"): im = pane(im)
+        if "burst" in c and i < 12: q = min(1, (i + 1) / (c["burst"] * FPS)); im = shake(pane(im, 1 - (1 - q) ** 3), i)
         im = im.copy()
         for id_, a, b in c.get("words", []):
             k = i - round(a * FPS); left = round(b * FPS) - i
@@ -114,10 +129,10 @@ for c in cuts:
         enc.stdin.write(im.tobytes())
 enc.stdin.close(); enc.wait(); print(" ", OUT, round(os.path.getsize(OUT) / 1e6, 1), "MB")
 if not DRAFT:      # the file people get: two passes, under 40 MB (the one above is the master)
-    fin = os.path.join(ROOT, "trailer", f"lulu-trailer-{cut}.mp4"); rate = int(min(8000, 37.5 * 8000 / TOTAL - 256)); os.makedirs(os.path.dirname(fin), exist_ok=True)
+    fin = os.path.join(ROOT, "trailer", NAME + ".mp4"); rate = int(min(8000, 37.5 * 8000 / TOTAL - 256)); os.makedirs(os.path.dirname(fin), exist_ok=True)
     v = ["-c:v", "libx264", "-preset", "slow", "-b:v", f"{rate}k", "-maxrate", f"{rate * 2}k", "-bufsize", f"{rate * 3}k", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, f"pass-{cut}"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "1", "-an", "-f", "null", "-"], check=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "2", "-c:a", "copy", "-map_metadata", "-1", "-movflags", "+faststart", fin], check=True); print(" ", fin, round(os.path.getsize(fin) / 1e6, 1), "MB,", rate, "kbit/s")
-    if cut == "story":      # (WhatsApp: under 16 MB, a plain profile, and it will be pressed once more over there: 720 wide is what a status keeps)
+    if cut in ("story", "slowup"):      # (WhatsApp: under 16 MB, a plain profile, and it will be pressed once more over there: 720 wide is what a status keeps)
         wa = fin.replace(".mp4", "-whatsapp.mp4"); r = int(14.6 * 8000 / TOTAL - 128)
         v = ["-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264", "-preset", "slower", "-b:v", f"{r}k", "-maxrate", f"{int(r * 1.6)}k", "-bufsize", f"{r * 2}k", "-profile:v", "main", "-level", "3.1", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, "pass-wa"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "1", "-an", "-f", "null", "-"], check=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "2", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", wa], check=True); print(" ", wa, round(os.path.getsize(wa) / 1e6, 1), "MB,", r, "kbit/s")

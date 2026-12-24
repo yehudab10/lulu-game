@@ -70,7 +70,7 @@ function installDirector() {
   T.frame = async (steps, ms, draw = true) => { await T.step(steps); T.css(ms); if (draw) window.__lulu3d.realFrame(); return T.t; };
 }
 
-const HIDE = `#qaTab,#cpHow,#touch,#padHint,#minimap,.touch,#pauseBtn,#phoneBtn,#skipPill,.skip-pill,#yaHow,.law-banner,.heist-cap{display:none!important}`;
+const HIDE = `#qaTab,#cpHow,#touch,#padHint,#minimap,.touch,#pauseBtn,#phoneBtn,#skipPill,#skipBtn,.skip-pill,#yaHow,.law-banner,.heist-cap{display:none!important}`;
 const NOHUD = `#hud,.hud,#toasts,.toast,#objective,.chip,#notify,#banner,.banner{display:none!important}` + HIDE;
 
 // (every feature by its name: some look for their own in ?enable, "all" is not enough for them)

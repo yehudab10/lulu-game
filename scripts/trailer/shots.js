@@ -40,6 +40,33 @@ const H = {
     const line = `(() => { const U = ctx.law._dbg.L.units.filter(u => u.car), G = ${JSON.stringify(gap)}; U.forEach((u, i) => { const [b, d] = G[i % G.length], p = ctx.world.road.point(ctx.car.s - b, d, {}); u.car.x = p.x; u.car.z = p.z; u.car.h = p.h; u.car.s = ctx.car.s - b; u.car.d = d; u.car.speed = ${v}; }); return U.length; })()`;
     console.log("    cruisers", await s.g(line)); await s.frames(6); await s.g(line); await H.noCoins(s); await H.upd(s, `const c = ctx.law._dbg.L.chase; if (c) c.bust = 0;`);      // (they stay behind her as long as the shot runs)
   },
+  /** Behind a truck in slow traffic; at t = at LIFT, held for hold s; a long row of roofs ahead. car = the traffic's m/s, v = hers in the air. */
+  async lift(s, time = "noon", { m = 5200, slow = 11, v = 24, at = 0.5, hold = 3.6, gap = 12.5, cops = false } = {}) {
+    await H.run(s); await H.noCow(s); await H.sky(s, time); await s.g(`(ctx.roadevents && (ctx.roadevents.auto = false), ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); await s.css("#banterBubbles,#re-bubbles{display:none!important}");
+    await H.road(s, m, slow); await H.auto(s, slow); await s.frames(60); await H.noCoins(s);
+    const row = [["truck", 0], ["sedan", 9], ["van", 17], ["sedan", 25], ["truck", 34], ["van", 44], ["sedan", 52], ["sedan", 60], ["truck", 70], ["van", 80], ["sedan", 88]].map(([k, d]) => [k, gap + d, 1.75]).concat([["van", 5], ["sedan", 13], ["truck", 23], ["sedan", 33], ["sedan", 41], ["van", 50], ["truck", 60], ["sedan", 71], ["sedan", 80]].map(([k, d]) => [k, gap + d, 5.2]));
+    await s.g(`(() => { const T = ctx.traffic, c = ctx.car; for (const o of T.cars.slice()) T.remove(o); for (const [k, d, l] of ${JSON.stringify(row)}) { const o = T.add(${cops} && k === "sedan" ? "cop" : k, c.s + d, l, 1, ${slow}, {}); o.laneCooldown = 999; } return 1; })()`);
+    await H.at(s, at, `T.lift = 1; window.__cr.v = 60`); await H.at(s, at + hold, `T.lift = 0`); await s.L(`import("./js/input.js").then(m => { __T.input = m.input; return 1; })`); await s.g(`(window.__cr.fn = () => { T.input.boost = !!T.lift; }, 1)`);
+    await H.upd(s, `const J = ctx.play.jump; T.jy = (T.jy || 0) + ((J.air ? J.y : 0) - (T.jy || 0)) * Math.min(1, dt * 6); if (J.air) { const sp = Math.hypot(J.vx, J.vz) || 1, k = J.y > 3.3 ? Math.min(1, dt * 1.8) : 0, v = sp + (${v} - sp) * k, n = ctx.world.road.nearest(ctx.car.pos.x, ctx.car.pos.z, ctx.car.s, {}), h = n.h + Math.max(-0.12, Math.min(0.12, (n.d - 1.75) * 0.05)); J.vx = Math.sin(h) * v; J.vz = Math.cos(h) * v; ctx.car.h += Math.atan2(Math.sin(h - ctx.car.h), Math.cos(h - ctx.car.h)) * Math.min(1, dt * 5); }`);
+  },
+  /** A whole column of cruisers behind her, two abreast. */
+  async cops(s, { m, v, time, heat = 4, tight = 1 }) {
+    await H.pursuit(s, m, v); await H.sky(s, time); await s.g(`(ctx.law.hold(0), 1)`); await H.road(s, m, v);
+    const G = [[10, 1.75], [13.5, 5.2], [18, 1.75], [22, 5.2], [26.5, 1.75], [31, 5.2], [36, 1.75], [41, 5.2]].map(([b, d]) => [b * tight, d]);
+    await s.g(`(() => { const L = ctx.law._dbg.L, D = ctx.law._dbg; for (let i = 0; i < 12 && L.units.filter(u => u.car).length < 8; i++) D.spawnPatrol({ fast: true, oncoming: false, mode: "chase" }); return L.units.length; })()`).then(n => console.log("    units", n)); await s.frames(8);
+    await H.upd(s, `const U = ctx.law._dbg.L.units.filter(u => u.car), G = ${JSON.stringify(G)}; ctx.G.invT = 9999; U.forEach((u, i) => { const [b, d] = G[i % G.length], w = Math.sin(t * 1.3 + i * 2.1) * ${v > 20 ? 0.5 : 0.05}, p = ctx.world.road.point(ctx.car.s - b - w * 2, d + w * 0.5, {}); u.car.free = true; u.car.x = p.x; u.car.z = p.z; u.car.h = p.h; u.car.s = ctx.car.s - b; u.car.d = d; u.car.speed = ${v}; u.car.obj.position.set(p.x, 0, p.z); u.car.obj.rotation.y = p.h; });`); await s.frames(2);
+  },
+  /** (Big Shprintza, a cow of the game's, likes to stand in this road) */
+  noCow: s => s.L(`import("./js/features/animals/loose.js").then(m => { m.LS.force = { kind: "herd" }; return 1; })`),
+  /** An empty curb: nobody parked within r m of (x, z), so the lens can stand there. */
+  curb: (s, x, z, r = 16) => s.L(`Promise.all([import("./js/features/town/parked.js"), import("./js/features/town/kit.js"), import("./js/features/town/plan.js")]).then(([P, K, L]) => { let n = 0; const q = L.toLocal(${x}, ${z}, {}); for (const pc of P.PK.T.pcars) if (!pc.gone && Math.hypot(pc.x - q.x, pc.z - q.z) < ${r}) { pc.gone = true; for (const c of pc.cols) c.off = true; K.hideTagged(pc.tag, true); if (pc.live) pc.live.obj.visible = false; n++; } return n; })`).then(n => console.log("    moved cars", n)),
+  /** 25 miles an hour, alone. */
+  async slow(s, m, none = true, d = 1.75) {
+    await H.run(s); await H.noCow(s); await H.sky(s, "noon"); await s.g(`(ctx.roadevents && (ctx.roadevents.auto = false), ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); await s.css("#banterBubbles,#re-bubbles{display:none!important}");
+    await H.road(s, m - 11, 11, d); await H.auto(s, 11, d); if (none) await H.noCoins(s); await s.frames(30); await H.road(s, m, 11, d); await s.frames(2);
+  },
+  /** …the lens and what it looks at go up with her: k of her height. */
+  UP: k => `() => ({ x: ctx.car.pos.x, y: (T.jy || 0) * ${k}, z: ctx.car.pos.z, h: ctx.car.h })`,
   CAR: `() => ({ x: ctx.car.pos.x, y: 0, z: ctx.car.pos.z, h: ctx.car.h })`,
   HELM: `() => { const q = ctx.foot.obj.position; return { x: q.x, y: 0, z: q.z, h: ctx.yacht.debug.B.ship.rotation.y }; }`,
   HER: `() => { const o = ctx.foot.obj; return { x: o.position.x, y: o.position.y, z: o.position.z, h: o.rotation.y }; }`,
@@ -62,6 +89,11 @@ const H = {
   },
 };
 
+// (the slow game plays in a small 4:3 window cut from the middle of the take: the same lens in both shapes)
+const PANE = (s, f) => s.tall ? 2 * Math.atan(Math.tan(f * Math.PI / 360) * 1920 / 810) * 180 / Math.PI : f;
+// (the last picture of the slow game and the first of the BOOM: the same lens, the same truck)
+const SLOWCAM = s => [{ t: 0, p: [0, 2.1, -7.2], l: [0, 1.3, 6], f: PANE(s, 50) }];
+
 const SHOTS = {
   // the hook: she flies, the captain covers his eyes
   chopper: {
@@ -78,12 +110,13 @@ const SHOTS = {
         `() => { const o = ctx.chopper.debug.R.on.heli.obj; return { x: o.position.x, y: o.position.y, z: o.position.z, h: o.rotation.y }; }`);
     },
   },
-  // the night before: Ima at the door ("Nothing good happens after midnight. Bring back milk.": her own line in the game, world/depart.js)
+  // the night before: Ima at the door ("Nothing good happens after midnight.": the first half of her own line, world/depart.js)
+  // (only the first half of it: H.home's own bubble is hushed, this one is put up instead)
   home: { dur: 5, zoom: 0.35, zoomTall: 0.3, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
-    await H.home(s); const I = await H.ima(s);
+    await H.home(s); const I = await H.ima(s); await s.g(`(window.__talk = null, 1)`); await s.frames(150); await s.L(`import("./js/features/world/home.js").then(m => { __T.ima = m.home.people.ima.obj; return 1; })`); await H.at(s, 0.55, `window.__talk = () => true; ctx.foot.bubble(T.ima, "Nothing good happens after midnight.", 5, { y: 2.0, own: true }); T.ima2 = 1`);
     await H.cam(s, s.tall ? [{ t: 0, p: [-1.7, 1.7, 6.6], l: [0.85, 1.7, 0], f: 50 }, { t: 5, p: [-1.5, 1.65, 5.9], l: [0.85, 1.75, 0], f: 50 }] : [{ t: 0, p: [-1.9, 1.7, 5.5], l: [0.35, 1.45, 0], f: 42 }, { t: 5, p: [-1.5, 1.65, 4.5], l: [0.3, 1.5, 0], f: 42 }], H.fix(I));
   } },
-  // …and off she goes, for milk
+  // …and off she goes
   drive: { dur: 4.4, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
     await H.home(s); const I = await H.ima(s); await s.frames(20);
     await s.g(`(() => { const c = ctx.foot.parkedCar, F = ctx.foot.debug.F, x = c.x + Math.cos(c.h) * 1.7, z = c.z - Math.sin(c.h) * 1.7; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return 1; })()`); await s.frames(4); console.log("    in:", await s.g(`ctx.foot.debug.getIn()`));
@@ -191,6 +224,66 @@ const SHOTS = {
     await at(-6.6, 9.4); await s.frames(10); await s.g(`(ctx.farm.debug.live.takeFeed(), 1)`); await s.frames(45); await at(-28, -6); await s.frames(130);
     await H.cam(s, s.tall ? [{ t: 0, p: [-30.4, 1.2, -10.4], l: [-28, 1.05, -6], f: 52 }, { t: 4, p: [-29.0, 1.1, -10.6], l: [-28, 1.05, -6], f: 52 }] : [{ t: 0, p: [-31.4, 1.0, -9.6], l: [-28, 0.95, -6], f: 48 }, { t: 4, p: [-29.6, 1.0, -10.2], l: [-28, 0.95, -6], f: 48 }], `(() => { const sp = ctx.farm.debug.live.L.spot, a = ctx.farm.debug.local(sp, 0, 0, {}), b = ctx.farm.debug.local(sp, 0, 1, {}); const o = { x: a.x, y: 0, z: a.z, h: Math.atan2(b.x - a.x, b.z - a.z) }; return () => o; })()`);
   } },
+  // 🛸 the Tushla Luftmensch (features/roadster): behind a truck in traffic, LIFT, over the roofs
+  fly: { dur: 3.4, open: { save2: { ownedSkins: ["pink", "tushla_luft"], selectedSkin: "tushla_luft" } }, async setup(s) {
+    await H.lift(s, "golden", { m: 9880, at: 0.2 }); await H.cam(s, s.tall ? [{ t: 0, p: [2.0, 1.2, -8.0], l: [0.2, 1.9, 3], f: 58 }, { t: 1.0, p: [2.8, 1.8, -8.2], l: [0.1, 0.9, 1], f: 60 }, { t: 2.1, p: [5.4, 3.2, -5.6], l: [0, -0.2, 0.4], f: 62 }, { t: 3.4, p: [5.4, 2.4, 5.2], l: [0, 0.2, -0.6], f: 60 }] : [{ t: 0, p: [2.6, 1.0, -6.2], l: [0.2, 1.5, 4], f: 50 }, { t: 1.0, p: [3.2, 1.2, -6.4], l: [0.2, 1.2, 4], f: 52 }, { t: 2.1, p: [5.2, 2.6, -4.2], l: [0, 0, 3], f: 54 }, { t: 3.4, p: [5.4, 2.0, 4.6], l: [0, 0.4, 0], f: 50 }], H.UP(0.85), H.UP(0.95));
+  } },
+  // …the same at noon by the Big Pickle: the picture that breaks the slow game open (its first second = the pink car's last: slowTruck)
+  boom: { dur: 4.6, open: { save2: { ownedSkins: ["pink", "tushla_luft"], selectedSkin: "tushla_luft" } }, async setup(s) {
+    await H.lift(s, "noon", { m: 5195, at: 0.04 }); await H.cam(s, SLOWCAM(s).concat(s.tall ? [{ t: 0.4, p: [0.6, 1.9, -7.6], l: [0.1, 1.4, 5], f: 80 }, { t: 1.0, p: [2.4, 1.8, -8.0], l: [0.1, 0.9, 1.5], f: 64 }, { t: 2.0, p: [5.4, 3.2, -5.8], l: [0, -0.2, 0.6], f: 63 }, { t: 3.2, p: [6.0, 2.6, 3.8], l: [0, 0.1, -0.4], f: 62 }, { t: 4.6, p: [1.6, 1.9, 7.4], l: [0, 0.6, -2], f: 58 }] : [{ t: 0.9, p: [3.0, 1.4, -6.8], l: [0.2, 1.1, 4], f: 54 }, { t: 2.0, p: [5.6, 2.6, -4.6], l: [0, 0, 4], f: 56 }, { t: 3.2, p: [5.8, 2.2, 3.4], l: [0, 0.2, 0.4], f: 52 }, { t: 4.6, p: [1.4, 1.6, 6.4], l: [0, 0.6, -2], f: 48 }]), H.UP(0.85), H.UP(0.95));
+  } },
+  // 😴 THE SLOW GAME: 25 miles an hour, nothing happens. An empty road…
+  slow1: { dur: 3, async setup(s) { await H.slow(s, 5010); await H.cam(s, [{ t: 0, p: [0, 2.1, -7.2], l: [0, 1.3, 6], f: PANE(s, 50) }], H.CAR); } },
+  // …a pickle goes by, nobody says anything
+  slow2: { dur: 4.4, async setup(s) { await H.slow(s, 5221); await H.cam(s, [{ t: 0, p: [10.5, 1.6, 0.8], l: [0, 2.7, 0.8], f: PANE(s, 44) }], H.CAR); } },
+  // …one coin
+  slow3: { dur: 3, async setup(s) {
+    await H.slow(s, 4877, false, 2.1); await H.upd(s, `for (const c of ctx.world.activeChunks()) for (const k of c.coins || []) if (!(Math.abs(k.s - 4898) < 1 && k.d > 1)) k.taken = true;`);
+    await H.cam(s, [{ t: 0, p: [3.4, 1.1, 9.5], l: [0, 1.0, 0], f: PANE(s, 36) }], H.CAR);
+  } },
+  // …a truck
+  slow4: { dur: 2.4, async setup(s) {
+    await H.slow(s, 5195 - 11 * 2.4 + 0.6); await s.g(`(() => { const o = ctx.traffic.add("truck", ctx.car.s + 12.5, 1.75, 1, 11, {}); o.laneCooldown = 999; T.truck = o; return 1; })()`); await H.upd(s, `T.truck.s = ctx.car.s + 12.5; T.truck.speed = T.truck.want = T.truck.base = 11;`); await H.cam(s, SLOWCAM(s), H.CAR);
+  } },
+  // 🏦 the bank job: "This is a stick-up… of RUGELACH!" (heist/job.js): out she comes, confetti, a bag in each hand
+  bank: { dur: 3.4, async setup(s) {
+    await H.town(s, "lakewood"); await H.sky(s, "noon"); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+    await s.g(`(() => { const sp = ctx.town.spot("bank"), c = ctx.car, x = sp.x + sp.nx * 12.5 + sp.ux * 1, z = sp.z + sp.nz * 12.5 + sp.uz * 1, h = Math.atan2(sp.ux, sp.uz); c.place(x, z, h); c.vx = c.vz = 0; const n = ctx.world.road.nearest(x, z, c.s, {}); c.s = n.s; c.d = n.d; ctx.cam.snap(); const D = ctx.heist.debug; D.bypass(true); ctx.heist.planHeist("lakewood", "classic"); D.bypass(false); return 1; })()`);
+    await s.until(`ctx.state === "heistJob"`, "pulls up"); { const b = await s.g(`(sp => [sp.x + sp.nx * 7, sp.z + sp.nz * 7])(ctx.town.spot("bank"))`); await H.curb(s, b[0], b[1], 20); } await s.frames(243);
+    await H.cam(s, s.tall ? [{ t: 0, p: [1.6, 1.2, 8.6], l: [0, 2.0, 0], f: 50 }, { t: 0.9, p: [1.7, 1.2, 9.6], l: [-0.6, 1.6, 1.4], f: 52 }, { t: 2.2, p: [2.0, 1.4, 16.4], l: [-1.4, 1.4, 8], f: 54 }, { t: 3.4, p: [2.0, 1.4, 16.8], l: [-1.5, 1.4, 9], f: 54 }] : [{ t: 0, p: [2.2, 1.1, 7.6], l: [0, 1.7, 0], f: 42 }, { t: 0.9, p: [2.3, 1.1, 8.6], l: [-0.3, 1.4, 1.4], f: 43 }, { t: 2.2, p: [2.8, 1.3, 15.4], l: [-1.0, 1.2, 8], f: 44 }, { t: 3.4, p: [2.8, 1.3, 15.8], l: [-1.2, 1.2, 9], f: 44 }],
+      `(() => { const d = ctx.town.spot("bank"); return () => ({ x: d.x, y: 0, z: d.z, h: Math.atan2(d.nx, d.nz) }); })()`);
+  } },
+  // 🛋️ the couch, with the man still on it (evil/couch.js)
+  couch: { dur: 3.4, async setup(s) {
+    await H.town(s); await H.foot(s); await H.sky(s, "noon"); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.evil.debug.EV && ctx.evil.debug.EV.force && (ctx.evil.debug.EV.force.night = false), 1)`);
+    const L = "ctx.evil.debug.scenes.loans"; await s.g(`(${L}.ready(), 1)`); console.log("    task", await s.g(`JSON.stringify(ctx.evil.debug.S.task)`));
+    await s.g(`(() => { const q = ${L}.route(ctx.evil.debug.S.task.home), F = ctx.foot.debug.F, x = q.x0 - q.ux * 3 + q.nx, z = q.z0 - q.uz * 3 + q.nz; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return 1; })()`);
+    await s.until(`${L}.C.set`, "the couch"); { const b = await s.g(`(p => [p.x0 + p.nx * 4, p.z0 + p.nz * 4])(${L}.C.set.p)`); await H.curb(s, b[0], b[1], 32); await s.g(`(() => { const c = ctx.foot.parkedCar; return c ? [c.x, c.z] : 0; })()`).then(c => console.log('    hers', c, b)); } await s.frames(20); await s.g(`(${L}.C.force.stick = q => Math.max(-1, Math.min(1, -(q.a * 1.7 + q.v * 0.7))), T.rt = Object.assign({}, ${L}.C.set.p), ${L}.start())`); await s.frames(75);
+    await H.cam(s, s.tall ? [{ t: 0, p: [3.1, 1.6, 5.0], l: [0, 1.15, 0.25], f: 52 }, { t: 3.4, p: [3.4, 1.55, 4.6], l: [0, 1.15, 0.25], f: 52 }] : [{ t: 0, p: [3.0, 1.35, 3.6], l: [0, 1.0, 0], f: 54 }, { t: 3.4, p: [3.2, 1.3, 3.0], l: [0, 1.0, 0], f: 54 }],
+      `(() => { const q = T.rt, L = ${L}, side = Math.sign(q.nx * q.uz - q.nz * q.ux) || 1; let last = null; return () => { const g = L.C.set && L.C.set.g; if (g) last = { x: g.position.x, y: 0, z: g.position.z, h: Math.atan2(q.ux, q.uz) }; return last; }; })()`);
+    console.log("    side", await s.g(`T.rt.nx * T.rt.uz - T.rt.nz * T.rt.ux`));
+  } },
+  // 🎹 the piano on its rope (ruckus/toys.js): she lets go
+  piano: { dur: 4, open: { query: "&ruckus=1" }, async setup(s) {
+    await H.town(s); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.town.debug.place("Avenue J", 150, 1.75, 0, 1), 1)`); await H.foot(s); await H.sky(s, "noon"); const D = "ctx.ruckus.debug", Y = D + ".toys";
+    await s.until(`${D}.peds().length > 20 && ${D}.things.length > 0`, "people"); await s.g(`(${D}.FORCE.day = false, ${D}.R.force.place = "", ${D}.CM.due = 1e9, ${Y}.TY.force.back = false, 1)`);
+    const go = `(() => { const D = ${D}, o = ${Y}.PI.o || D.things.find(o => o.kind === "piano"), c = ${Y}.ropeAt(o), f = ctx.foot.debug.F; f.pos.x = c.x + o.n.x * 0.5; f.pos.z = c.z + o.n.z * 0.5; f.vel.set(0, 0, 0); f.lulu.obj.position.set(f.pos.x, 0, f.pos.z); for (const q of D.peds()) if (q !== window.__p && q.x != null && Math.hypot(q.x - o.x, q.z - o.z) < 14) { q.x += 300; if (q.dogPos) q.dogPos.x += 300; q.holdT = 99; q.chatT = 99; } return JSON.stringify([o.x, o.z, o.n, o.u, o.st]); })()`;
+    await s.g(`(() => { const D = ${D}, f = ctx.foot.debug.F, p = D.offers(f.pos.x, f.pos.z, 400).map(o => o.p).find(p => p.kind === "walker" && D.never(p) !== "child"); window.__p = p; return !!p; })()`); console.log("    piano", await s.g(go)); await s.frames(20); await s.g(go);
+    await s.g(`(() => { const o = ${Y}.PI.o, p = window.__p; p.x = o.x; p.z = o.z; p.h = Math.atan2(o.n.x, o.n.z); p.holdT = 60; p.chatT = 60; const f = ctx.foot.debug.F; f.h = Math.atan2(o.x - f.pos.x, o.z - f.pos.z); f.lulu.obj.rotation.y = f.h; return 1; })()`); await s.frames(12);
+    await H.at(s, 0.76, `T.dropped = ${Y}.drop(); if (!T.dropped) console.error("[film] no drop")`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [0.6, 1.2, 9.4], l: [-0.35, 2.9, 0], f: 56 }, { t: 1.4, p: [0.6, 1.2, 9.2], l: [-0.35, 2.7, 0], f: 56 }, { t: 2.2, p: [0.5, 1.2, 7.8], l: [-0.35, 1.7, 0], f: 54 }, { t: 4, p: [0.4, 1.2, 7.0], l: [-0.35, 1.4, 0], f: 52 }] : [{ t: 0, p: [1.8, 1.1, 8.6], l: [1.0, 2.7, 0], f: 48 }, { t: 1.4, p: [1.8, 1.1, 8.4], l: [1.0, 2.5, 0], f: 48 }, { t: 2.2, p: [1.6, 1.1, 6.8], l: [0.8, 1.4, 0], f: 44 }, { t: 4, p: [1.4, 1.1, 6.0], l: [0.7, 1.1, 0], f: 42 }],
+      `(() => { const o = ${Y}.PI.o; return () => ({ x: o.x, y: 0, z: o.z, h: Math.atan2(o.n.x, o.n.z) }); })()`);
+  } },
+  // 🚓 everybody behind her, at sunset, flat out
+  pursuit: { dur: 3.4, async setup(s) {
+    await H.cops(s, { m: 5600, v: 31, time: "sunset", heat: 4, tight: 0.72 });
+    await H.cam(s, s.tall ? [{ t: 0, p: [-3.0, 1.3, 12], l: [-0.1, 1.7, -3], f: 42 }, { t: 3.4, p: [-1.2, 5.2, 14], l: [-0.3, 1.4, -5], f: 46 }] : [{ t: 0, p: [-5.6, 1.1, 12], l: [-0.6, 1.4, -4], f: 27 }, { t: 3.4, p: [-1.8, 4.6, 13], l: [-1.0, 1.2, -6], f: 34 }], H.CAR);
+  } },
+  // 😴 …and the same at 25 miles an hour, lights on, nobody in a hurry
+  convoy: { dur: 4.6, async setup(s) {
+    await H.cops(s, { m: 5010, v: 11, time: "noon", heat: 4, tight: 0.75 });
+    await H.cam(s, [{ t: 0, p: [-7.2, 2.3, 11], l: [1.0, 0.9, -9], f: PANE(s, 36) }], H.CAR);
+  } },
   // the whole car, in gold
   gold: { dur: 1.8, async setup(s) {
     await H.run(s); await H.sky(s, "golden"); await s.g(`(() => { const c = ctx.carcare.cond("pink"); c.gold = 1; c.rub = 0; if (ctx.carcare.debug && ctx.carcare.debug.refresh) ctx.carcare.debug.refresh(); return Object.keys(ctx.carcare.debug || {}); })()`).then(k => console.log("   ", String(k)));
@@ -217,7 +310,7 @@ const SHOTS = {
   // home again: snow, everything she came back with, and Ima in the doorway
   back: { dur: 5.2, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
     await H.gold(s); await H.home(s, { time: 0.95, weather: "snow", k: 1 }); const I = await H.ima(s); await s.g(`(window.__talk = null, ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await s.g(`(() => { for (const id of ["mw_camel"]) { const D = ctx.clothes; if (D.debug.wear.addOwned) D.debug.wear.addOwned(id); D.wear(Object.assign({}, D.current(), { outer: id })); } return JSON.stringify(ctx.clothes.current()); })()`).then(x => console.log("    wears", x));
-    await s.frames(160); await H.winter(s); await H.at(s, 1.6, `ctx.foot.person.act("pocket", 1.2)`); await H.at(s, 3.3, `ctx.foot.person.act("shrug", 1.6)`);
+    await s.frames(160); await H.winter(s); await H.at(s, 3.3, `ctx.foot.person.act("shrug", 1.6)`);
     await H.cam(s, s.tall ? [{ t: 0, p: [0.72, 1.92, -1.2], l: [-0.4, 1.22, 3.4], f: 55 }, { t: 2.2, p: [0.7, 1.88, -0.95], l: [-0.35, 1.25, 3.4], f: 54 }, { t: 5.2, p: [0.62, 1.75, 0.5], l: [0.25, 1.3, 3.2], f: 46 }] : [{ t: 0, p: [1.1, 1.9, -0.75], l: [-0.9, 1.15, 3.4], f: 50 }, { t: 6, p: [0.7, 1.7, 0.7], l: [-0.35, 1.25, 3.4], f: 44 }], H.fix(I));
   } },
   // …and Ima, who isn't worried
