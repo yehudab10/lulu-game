@@ -27,3 +27,21 @@ one: three people stand about near the stop, she's told what the tenth looks lik
 
 ## Log
 - 2026-12-24: the sherut built + tested (`sherut`, `sherutfriends`).
+
+## How the rental's road stands on the engine (decided before building, 2026-12-24)
+- **Its own scene, its own state, the game's own car.** The road is not a town and not the highway: both would bring exits, chases, fuel, law and
+  the lap's metres with them, all of which ask "where on the lap is she?". `rental/drive.js` registers a state (`rentalDrive`) with a set of its own
+  (`core/sets.js`) and a second `PlayerCar` (`car.js`): the same physics, springs, skids and stick curve as at home. Entering builds it, leaving
+  disposes all of it. Her own cars, the highway and the towns are never touched.
+- **The road**: one spline, ~4.4 km: Shuki's lot → two traffic lights → fields → the desert → Kilometer 101 → down to the sea. Two ways, a shoulder
+  each side. Things come from the sherut's `outside.js` recipes, instanced, placed by the metre, only near her.
+- **Shuki's lot** is a room under the open sky (like Kilometer 101): the 41 scratches, the desk, the way back.
+- **Saving**: what she has out (car, metre, direction, gas, hits, photos, crates) is saved every few seconds; a page closed on the road starts her there
+  (`ctx.abroad.addBed`, `S.at = "road"`).
+- **Friends**: her own drive (a scene of its own; a friend sees her "on the road south" in the list). Kilometer 101 is shared.
+- **Police**: none chase here. One camera takes her picture; Shuki has it on the desk when she's back.
+- **Out of gas**: the light is always on. Past empty she coasts; a man on a tractor has a can. Never stuck.
+- **Turning back**: any time, the road has two ways. **Leaving the car**: at Kilometer 101 she can take the sherut instead; Shuki keeps the deposit
+  and has something to say. She can go back for the car.
+- **Camels** cross in front; they always win: she's stopped softly before one is ever touched. Nobody is hurt; a bump is a scratch.
+- **Coins**: rent + gas out; THE MILK RUN in (crates of The Milk north, kept cold and whole; buyers fill up, so the price goes down). Sim + a benchmark row.
