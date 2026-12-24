@@ -16,7 +16,7 @@ import { printed, shmoozeDebug } from "./shmooze.js";
 import { bookDebug, hidden } from "./otherbook.js";
 import { clip } from "./clip.js";
 import { streetDebug, X } from "./street.js";
-import { homeLetter, blanket, blanketSold, linksDebug } from "./links.js";
+import { homeLetter, blanket, blanketSold, town, linksDebug } from "./links.js";
 
 // ── later ── a letter a day, never two at once
 const DUE = {
@@ -47,6 +47,7 @@ on("boot", () => { safe(() => ctx.phone.add({ kind: "notice", id: "weaveAsk", or
 let acc = 0, keep = 0, calm = 0, day = -1;
 export function tick(sec) {
     S.t += sec * F.fast; if (holy() || abroad()) return; const d = Math.floor(S.t / R.DAY); if (day < 0) day = d; else if (d !== day) { day = d; if (R.bookDay(S, roll()) === "found") { S.book = ""; saveSoon(); letter("Ima", L.book.found, "👩", "#E91E63"); emit("weave:book", { where: "found" }); } asks(); }
+    town(sec);
     if (S.ask && S.t - S.ask.t > R.T.ask.wait) { S.ask = null; R.later(S, "answer", 0, "none"); }
     if ((calm -= sec * F.fast) > 0 || hunted() || ctx.dialogOpen) return; const x = R.due(S); if (x) { calm = 90; saveSoon(); note("due", { id: x.id, v: x.v }); try { (DUE[x.id] || (() => {}))(x.v); } catch (e) { oops("due " + x.id, e); } }
     if (S.drive && ctx.state === "playing" && ctx.G && ctx.G.mode === "cruise" && !ctx.engaged()) { S.drive = 0; safe(() => ctx.hustle.offer(["uw_package", "uw_tail"][S.n % 2], "marker")); }

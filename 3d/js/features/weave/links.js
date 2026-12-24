@@ -2,7 +2,7 @@
 // game, or is switched off, is simply never mentioned, and each of them works without this file. Nothing pays, nothing pops up: it is an ad, a line on a page, a note, a letter a day later.
 import { ctx, on } from "../../core/ctx.js";
 import { ADS, BLANKET, LOOK, GONE, NOTE } from "./links-data.js";
-import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, evidence, letter, did, herSay } from "./state.js";
+import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, evidence, letter, did, herSay, kase, size } from "./state.js";
 import { ad } from "./pages.js";
 import { crooked } from "./otherbook.js";
 
@@ -16,6 +16,8 @@ ad({ id: "x_collar", head: ADS.collar.head, body: ADS.collar.body, get sign() { 
 const corner = () => safe(() => { const D = ctx.vanish.debug; return D.CORNERS[D.S.offer.corner % D.CORNERS.length].name; }, "");
 ad({ id: "x_chin", head: ADS.chin.head, get body() { return ADS.chin.body(S.chin || "somebody"); }, sign: ADS.chin.sign, when: () => !!S.chin, go: () => { S.chin = ""; saveSoon(); return ADS.chin.say; } });
 
+simple("baila", () => !!safe(() => ctx.computer.nudnik && !ctx.computer.nudnik.owned && kase() && size() >= 2, false));
+on("weave:write", e => { if (e && e.id === "x_baila") safe(() => ctx.computer.nudnik.heard("backpages")); });
 simple("gate", () => !!S.told.gate);
 on("nudnik:out", e => { if (live() && e && e.pay > 0 && !S.told.gate) { S.told.gate = 1; saveSoon(); } });
 /** Her laptop left with somebody else (features/computer): whatever she had in Books went along. She gets it back, or a lady at a newspaper does. */
@@ -39,17 +41,19 @@ on("bossnap:done", e => { if (!live() || !e) return; S.boss = String(e.sir || e.
 /** Nebech and the raid read the same photographs. */
 on("insure:paid", e => { if (!live() || !e || !(e.n >= 100)) return; S.paid = (S.paid | 0) + 1; saveSoon(); if (S.paid % 4 === 0) evidence(NOTE.dents(S.paid), 1); });
 
-// ── the ones nobody has seen lately ──
-export const missing = () => safe(() => (ctx.gone.on ? ctx.gone.all() : []), []);
+// ── the ones who left ── (an auto-reply each; never a notice that somebody is missing)
+export const away = () => safe(() => (ctx.gone.on ? ctx.gone.all() : []), []);
 const thing = r => { const k = Object.keys(GONE.thing).find(q => String(r.place).includes(q)); return k ? GONE.thing[k] : "a cart"; };
 /** A vanished one's page → { name, last, hint | known, tell } */
 export function pageOf(id) {
-    const r = missing().find(x => x.id === id); if (!r) return null; const P = safe(() => ctx.gone.place(r.place), {}) || {}, met = (r.found | 0) > 0;
-    return { r, last: GONE.lastBy[r.by] || GONE.lastBy.other, hint: met ? GONE.known(r.newName || "somebody else") : P.region === "us" ? GONE.hint.us() : GONE.hint.il(thing(r)), tell: met && !r.keep };
+    const r = away().find(x => x.id === id); if (!r) return null; const P = safe(() => ctx.gone.place(r.place), {}) || {}, met = (r.found | 0) > 0;
+    return { r, last: GONE.by[r.by] || GONE.by.other, hint: met ? GONE.known(r.newName || "somebody else") : P.region === "us" ? GONE.hint.us() : GONE.hint.il(thing(r)), tell: met && !r.keep };
 }
 /** She wrote where they are. They come home, and they know who it was. */
 export function tellOn(id) {
     const g = pageOf(id); if (!g || !g.tell) return false; safe(() => ctx.gone.back(id, "told")); R.later(S, "home", 0.4, g.r.name.slice(0, 60)); did("toldOn", { trusted: -2 }, ["kvetchman"]); saveSoon(); note("toldOn", { id }); emit("weave:toldOn", { id, name: g.r.name, by: g.r.by }); return true;
 }
 export const homeLetter = n => { const h = GONE.home(n); letter(h.from, h.msg, "🧳", "#6D4C41"); };
-export const linksDebug = { missing, pageOf, tellOn, corner, ADS, GONE };
+// ── features/missing: what the town makes of it ── its letters go in the one mailbox, its paper is on the Shmooze's site (shmooze.js)
+let mt = 0; export function town(sec) { if ((mt -= sec) > 0) return; mt = 20; for (const l of safe(() => ctx.missing.letters(), [])) { const k = "ml:" + l.id; if (!l || !l.id || !l.body || T[k]) continue; T[k] = 1; saveSoon(); letter(String(l.from || "Somebody"), String(l.body), "✉️", "#607D8B"); return; } }
+export const linksDebug = { away, pageOf, tellOn, corner, ADS, GONE };

@@ -39,7 +39,7 @@ export function sane(s, seed = 1) {
     if (obj(o.addr)) b.addr = { t: num(o.addr.t) };
     if (obj(o.flower) && (o.flower.on === "presser" || o.flower.on === "feivel")) b.flower = { on: o.flower.on, t: num(o.flower.t) };
     b.book = ["bag", "flour", "getzel"].includes(o.book) ? o.book : ""; if (obj(o.ask) && o.ask.what) b.ask = { what: str(o.ask.what, 60), t: num(o.ask.t) };
-    b.later = (Array.isArray(o.later) ? o.later : []).filter(x => obj(x) && x.id).slice(0, 12).map(x => ({ id: str(x.id, 20), at: num(x.at), v: str(x.v, 60) })); if (obj(o.told)) for (const k of Object.keys(o.told).slice(0, 40)) b.told[k] = 1;
+    b.later = (Array.isArray(o.later) ? o.later : []).filter(x => obj(x) && x.id).slice(0, 12).map(x => ({ id: str(x.id, 20), at: num(x.at), v: str(x.v, 60) })); if (obj(o.told)) for (const k of Object.keys(o.told).slice(-160)) b.told[k] = 1;
     return b;
 }
 /** Something that follows, a while later. One of a kind waits at a time. */

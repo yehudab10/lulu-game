@@ -28,8 +28,8 @@
 | the Shmooze | scandal, connect's tales, react | the tip, by hand; page six is what the street says about her; the wrong page | done |
 | the other book | Books, the raid, Ima, Dreidel | 30 % less to find; the challah has a book in it | done |
 | the brother-in-law on the couch | the mayor's odd job, Ima | he becomes City Hall's night guard with the lantern | done |
-| `ctx.gone` (every dark story) | EVERYBODY › "Nobody has seen them lately" | their page is still there; a picture somebody posted says where to look; once she has met them she can TELL, and they come home and write to her | done |
-| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "MISSING: ONE HUSBAND. Went for kugel in 2019." · Local 12 liked your picture | ready, wakes up when it lands |
+| `ctx.gone` (every dark story) | EVERYBODY › "Out of the office" | an auto-reply says where to look ("there is corn here"); no face, never a notice that somebody is missing; once she has met them she can TELL, and they come home and write to her | done |
+| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "SUPPER IS GETTING COLD. To my husband, who went out for kugel" · Local 12 liked your picture | ready, wakes up when it lands |
 | Seconds (`ctx.hungry`) | the Back Pages, EVERYBODY | "DINNER, NO CHARGE. Twelve chairs." · somebody in evening clothes | ready |
 | the hitwoman (`ctx.vanish`) | the Back Pages, her computer, the raid | the client's ad with his corner · a picture of a room with one shoe in it | ready |
 | Dr. Lulu (`drlulu:face`) | the Back Pages, EVERYBODY | "FOUND: ONE CHIN" · the Board of Faces zoomed in | ready |
@@ -39,6 +39,15 @@
 | the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | "It opens by itself now. Please come and do the garage." · a gray vacuum went over her page | done |
 
 All "ready" rows were tried against the five branches merged together (2026-12-24, in a throwaway checkout).
+
+| the town's talk (`ctx.missing`) | the mailbox, the Shmooze's site | its letters are ordinary mail; its headline stands under the front page | ready |
+
+## Two players side by side (DARK.md, "one world")
+- **The corners** are the same places for everybody; who stands there is hers. A friend beside her sees somebody there (0 messages), a man for a man and a woman for a woman; the cart, the couch and the chair are only on her own screen (left: show them).
+- **KUKKER** is one player's screen; friends see the laptop on her lap. EVERYBODY reads the same families and the same dice for everybody; whom she looked up is hers.
+- **The raid, evidence, the flower's price** are hers alone; nothing passes between players, and nothing pays, so two together make no faucet.
+- **`ctx.gone`** is hers alone (a friend sees the cart, nobody at it): agrees with the shop corners, but two players in one place see two different truths about the same person of a story. To check with each story as it lands.
+- **How a friend joins** (left to build): at the flower, she talks to him so that he doesn't look; at the cart, she turns the roller.
 
 ## Money
 Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that could make the odd jobs free (jobs + the flower instead of a raid) is in `weaverules`: far under an honest hour, because the flower shuts the odd jobs for three played hours and the next man looks more often.

@@ -40,8 +40,8 @@ site({ id: "shmooze", order: 3, name: P.name, line: P.line, url: P.url, color: "
     render(el, api) {
         if (V.c) { V.c.stop(); V.c = null; }
         if (V.key) { const ids = ["kugel", "right", "me"].concat(crooked() ? ["book"] : []); el.innerHTML = `<p class="lp-note" style="text-align:center">${P.clip}</p>`; V.c = clip(el, { ids, done: id => { const r = send(V.key, id); V.say = r.line; V.bad = !r.ok; V.c = null; ui(r.ok ? "open" : "back"); api.refresh({ top: true }); } }); api.focus("#wcAct"); return; }
-        const f = front(), H = safe(() => ctx.scandal.held(), []), O = safe(() => ctx.scandal.OFFICIALS, {}), X = six();
-        el.innerHTML = (V.say ? `<p class="sh-say${V.bad ? " bad" : ""}">${esc(V.say)}</p>` : "") + `<div class="sh"><h3>${P.name}</h3><h4>${esc((f && f.head) || P.quiet)}</h4><p class="by">by Yenta Kvetchman</p><div class="sh-six"><b>${P.six}</b>${X.length ? X.map(t => `<p>${esc(t)}</p>`).join("") : `<p>${P.none}</p>`}</div></div>` +
+        const f = front(), H = safe(() => ctx.scandal.held(), []), O = safe(() => ctx.scandal.OFFICIALS, {}), X = six(), m = safe(() => ctx.missing.paper(), null);
+        el.innerHTML = (V.say ? `<p class="sh-say${V.bad ? " bad" : ""}">${esc(V.say)}</p>` : "") + `<div class="sh"><h3>${P.name}</h3><h4>${esc((f && f.head) || P.quiet)}</h4><p class="by">by Yenta Kvetchman</p>${m && m.head ? `<h4 style="font-size:20px">${esc(m.head)}</h4>${m.body ? `<p class="by" style="font-style:normal">${esc(m.body)}</p>` : ""}` : ""}<div class="sh-six"><b>${P.six}</b>${X.length ? X.map(t => `<p>${esc(t)}</p>`).join("") : `<p>${P.none}</p>`}</div></div>` +
             H.map(h => `<button class="btn lp-row pa-row" data-wide="1" data-tip="${esc(h.key)}">${UI.tile("mail", "#C2447A", "tip")}<span class="lp-tx"><b>${P.send}: ${esc(P.about((O[h.who] || {}).short || "somebody").replace(/^W/, "w"))}</b><small>${esc(h.what)}</small></span></button>`).join("") + (H.length ? `<p class="lp-note">${P.sub}</p>` : "");
         el.querySelectorAll("[data-tip]").forEach(b => b.addEventListener("click", () => { V.key = b.dataset.tip; V.say = ""; ui("pick"); api.refresh({ top: true }); }));
     } });
