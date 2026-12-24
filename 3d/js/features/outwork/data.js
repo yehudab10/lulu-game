@@ -3,8 +3,8 @@ export const SWITCH = { on: true };
 export const ID = "outwork";
 
 export const TUNE = {
-    // fair work, a go done perfectly (coins, over what it costs to run) · its minutes, the way there and the talking in it (the money table)
-    fair: { boat: 460, sky: 350, film: 350, parade: 320 }, mins: { boat: 8, sky: 6, film: 6, parade: 6 },
+    // fair work, a go done perfectly (coins, over what it costs to run) · its minutes, from the first word to the coins, played and timed on the game's clock (scripts/tests3d/ownclock.js; the money table)
+    fair: { boat: 240, sky: 300, film: 170, parade: 190 }, mins: { boat: 3.1, sky: 3.6, film: 2.2, parade: 2.4 },
     size: 0.1,                     // a longer ship holds more of them: this much more a size
     perCar: 14, cars: 10,          // the parade: more for every car after the third, a gentle slope to so many
     least: 0.2,                    // however it went, they pay for the time
@@ -67,8 +67,8 @@ export const FILM = {
 /** 🎺 */
 export const PARADE = {
     man: { name: "The Grand Marshal", emoji: "🎺", color: "#B71C1C", key: "npcMan", colors: { Top: "#C62828", Bottom: "#ECEFF1", Hair: "#ECEFF1" } }, hail: ["You! With the CARS! Do you own a tuba?"],
-    hello: ["I have a band, I have a permit, I have four hundred little flags, and I have NOTHING to put behind the band. How many cars have you got?"], few: n => `${n === 1 ? "One car" : "Two cars"}. That's not a parade. That's ${n === 1 ? "traffic" : "an accident"}. Come back with three.`, ask: (c, n) => `${c} cars! It's a PARADE! Two blocks, slowly. The city pays for the gas and about ${n} more, if you don't hit the tuba.`, yes: "Let's go", no: "‹ They're shy",
+    hello: ["I have a band, I have a permit, I have four hundred little flags, and I have NOTHING to put behind the band. How many cars have you got?"], few: n => `${n === 1 ? "One car" : "Two cars"}. That's not a parade. That's ${n === 1 ? "traffic" : "an accident"}. Come back with three.`, ask: (c, n) => `${c} cars! It's a PARADE! The whole avenue, slowly. The city pays for the gas and about ${n} more, if you don't hit the tuba.`, yes: "Let's go", no: "‹ They're shy",
     reasons: ["THE ANNUAL PARADE FOR NO REASON", "HAPPY TUESDAY", "WELCOME BACK, WHOEVER YOU ARE"], candy: "CANDY", start: "Slowly. SLOWLY. There's a tuba.", nobody: "That was for the pigeons.", fin: "(they've stopped. it's over. nobody told them)",
-    how: { touch: "Stick up: closer · down: brake · ✋ candy", pad: "Left stick: closer, brake · {interact} candy", keys: "↑ closer · ↓ brake · E: candy" }, stop: ["(the band stops. nobody knows why)", "(the tuba is tying his shoe)", "(a cat is crossing. the band salutes the cat)"], far: ["Close it up! There's a man on a bicycle in your parade!", "You're so far back you're in YESTERDAY'S parade!"], bump: ["OW! My TUBA!", "That was a B flat! I was playing a C!"], sweet: ["Candy!", "Over here!", "I caught it with my HAT!"],
+    how: { touch: "Stick up: closer · down: brake · ✋ candy", pad: "Left stick: closer, brake · {interact} candy", keys: "↑ closer · ↓ brake · E: candy" }, stop: ["(the band stops. nobody knows why)", "(the tuba is tying his shoe)", "(a cat is crossing. the band salutes the cat)", "(the drummer has seen a friend)", "(somebody lost the music. it was upside down)"], far: ["Close it up! There's a man on a bicycle in your parade!", "You're so far back you're in YESTERDAY'S parade!"], bump: ["OW! My TUBA!", "That was a B flat! I was playing a C!"], sweet: ["Candy!", "Over here!", "I caught it with my HAT!"],
     end: { good: ["They cried! Grown men! They don't know what it was FOR and they cried!"], fair: ["A parade is a parade. We lost one flag and the tuba's a trombone now."], bad: ["Next year we do it with the cars in FRONT. Far in front."] },
 };

@@ -14,7 +14,7 @@ export const S = store(ID, { thin: {}, day: null, n: {}, made: 0, last: {}, hope
 for (const k of ["thin", "n", "last"]) if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
 /** Test knobs: force.holy · log. */
 export const OW = { force: {}, log: [], err: null };
-export const log = (ev, d = {}) => { OW.log.push(Object.assign({ ev }, d)); if (OW.log.length > 60) OW.log.shift(); };
+export const log = (ev, d = {}) => { OW.log.push(Object.assign({ ev, t: +(ctx.time || 0).toFixed(1) }, d)); if (OW.log.length > 60) OW.log.shift(); };
 export const fail = (w, e) => { if (!OW.err) OW.err = w + ": " + String((e && e.stack) || e).slice(0, 500); console.error("[outwork]", w, e); };
 export const pick = a => (Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a);
 export const fmt = n => Math.round(n).toLocaleString("en-US");
