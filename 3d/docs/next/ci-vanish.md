@@ -58,4 +58,5 @@ ctx.gone?.add?.({ id: "hungry:shprintza", name: "Shprintza Glick", key: "npcWoma
 - For five played days a file may come back, one at a time: he books a vacation in the very town (`trip`), he buys an umbrella from a mustache he knows (`seen`, Avenue J), a third one in the same town and somebody writes home (`card`).
 - At the corner: the truth (they phone, two people speak again, 40 "for the shock"), a lie (even odds; caught = half back), the money back. Over there: warn them and they move. Nothing for two played days: he finds out, all of it back (+ 30 for the umbrellas).
 - The talk of the town: `connect/tales.js` › `vanished`, `vanishedPeace`.
-- **Left:** the part for two (one stages, one takes the picture) · Ima writing by herself.
+- **For two** (`pair.js`): GO UP with friends in the open world asks "Just you?"; whoever says yes within 30 s walks to the same door on foot in Midwood and gets the camera. The host's screen develops the picture from the friend's aim. 150 is split 75 / 75 (once a job, never made twice); a refund later is only what the host got. The friend leaves or the page closes: the host goes on alone and keeps all. The friend's own five cases aren't touched.
+- **Left:** more than one friend · Ima writing by herself.
