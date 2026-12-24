@@ -12,7 +12,11 @@ The shared plan is `ISRAEL2.md`. This is the plan and the hand-over of this bran
 - **Favors:** seven people, all the city's own. A favor opens one door once; then he calls, and coming is a small job with her hands.
 
 ## Steps
-1. ✅ The calls: `ctx.misrad`, `ctx.guys` (rules, state, `drop()`), tests `guysrules`, `misradrules`, `guys`.
-2. The room: City Hall's door, the line, the windows, Geula.
-3. The favors played: the stairs, the pot, the post at the door.
-4. The chair and the errands. Tales, a lead, FEATURES / ARCHITECTURE, the note, pictures.
+1. ✅ The calls: `ctx.misrad`, `ctx.guys`. 2. ✅ The room and five ways to a permit. 3. ✅ The favors played (stairs, pots, posts) and paid back.
+4. ✅ The chair, the errands, tales, a lead, the benchmark, docs, notes.
+
+## Known, and next
+- The errands' minutes in the money sim are a model (`rules.js › PLAYERS`), not yet timed on a real player: time one and set `ERRAND.quick / slow`.
+- Looked at in software WebGL only, LOW (eight people), MEDIUM and HIGH, by day; the street by night too. 51–65 draws, 61–86k triangles; in and out six times leaks nothing (`misradleak`).
+- `alive` is red on main too (it stops at `bjWedding`; an error in `jewels/show.js › shapeOf`): not from here.
+- Ideas not built: a friend who holds her place by herself; Geula's son the dentist; Window 3 comes back from lunch.

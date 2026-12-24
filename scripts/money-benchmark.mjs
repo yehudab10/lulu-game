@@ -25,6 +25,7 @@ import { PAY as FIN } from "../3d/js/features/finance/data.js";
 import * as RE from "../3d/js/features/realestate/data.js";
 import * as PS from "../3d/js/features/playershops/data.js";
 import * as BIG from "../3d/js/features/bigjobs/rules.js";
+import * as MIS from "../3d/js/features/misrad/rules.js";
 import * as REG from "../3d/js/features/regulars/rules.js";
 import { PEOPLE as REGULARS } from "../3d/js/features/regulars/data.js";
 import { PEN } from "../3d/js/features/farm/data.js";
@@ -341,6 +342,9 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         // the farm
         const eggs = PEN.max * PEN.kinds.chick.eggs, eggDay = Math.min(PEN.dayCap, eggs * PEN.eggPrice) + Math.max(0, eggs * PEN.eggPrice - PEN.dayCap) / PEN.eggPrice * PEN.halfPrice;
         row("farm", `her pen full of hens (${eggs} eggs a real day) — ${eggDay} a day`, "any", eggDay / dayHours, PEN.max * PEN.kinds.chick.price, PACE.farm / dayHours, "none", "import");
+        // 🪟 errands at Window 4 (features/misrad): in Jerusalem, one client at a time, each played by hand (rules.js › simErrands); hour 1 of a day, and a long day's average
+        for (const [w, kind] of [["lazy", "lazy"], ["decent", "decent"], ["excellent", "careful"], ["crooked", "greedy"]]) { const y = MIS.simErrands(kind, 1, MIS.die(17)); row("misrad", `errands at Window 4: ${y.n.toFixed(1)} an hour, ${Math.round(y.secs)} s each${kind === "greedy" ? ", with a potato" : ""} · hour 1`, w, y.hour, 0, y.n * y.secs / 60, kind === "greedy" ? "found out: she pays them back" : "slow = less; a wrong name = less", "sim:misrad/rules.simErrands"); }
+        { const y = MIS.simErrands("careful", 8, MIS.die(17), 60); row("misrad", "errands, a grinder's day: 8 h, an hour on average", "excellent", y.hour, 0, 60, "none", "sim:misrad/rules.simErrands"); }
         // 💼 the big jobs (features/bigjobs): one when somebody needs one; a year of them by its own players (rules.js › simYear), spread over the hours she plays
         for (const [w, kind] of [["lazy", "lazy"], ["decent", "decent"], ["excellent", "careful"]]) { let q = 104729; const y = BIG.simYear(kind, 4000, () => (q = (q * 16807) % 2147483647) / 2147483647); row("bigjobs", `a big job every ${(4000 / y.jobs).toFixed(1)} played days (${Math.round(y.perJob)} a job, ${Math.round(y.minsPerJob)} min of her hands)`, w, y.perDay / dayHours, 0, y.mins / 4000 / dayHours, "a flop still pays a little", "sim:bigjobs/rules.simYear"); }
         // a player shop

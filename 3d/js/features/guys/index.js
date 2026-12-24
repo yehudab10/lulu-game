@@ -20,7 +20,7 @@ import { SWITCH, GUYS, DOORS, NOBODY, SAY, VIA, DROP, RING, DONE, ROW, BUBBE } f
     else if (ctx.TEST && q == null) SWITCH.on = /[?&]enable=[^&]*\b(guys|misrad)\b/.test(Q);
 }
 /** t: seconds she has played in Israel (a favor's clock never runs while she's away) · g: a record a person · told: what Bubbe has said. */
-export const S = store("guys", { t: 0, g: {}, told: {} });
+export const S = store("guys", { t: 0, g: {}, told: {}, job: null });
 const V = { list: GUYS.slice(), worst: false, busy: false, tick: 0, ring: null, force: {} };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 export const live = () => SWITCH.on && !dina();
@@ -39,7 +39,7 @@ function add(def) {
     const i = V.list.findIndex(x => x.id === g.id); if (i >= 0) V.list[i] = Object.assign({}, V.list[i], g); else V.list.push(g);
     return true;
 }
-function met(id) { if (!live() || !guy(id)) return false; const r = rec(id); if (!r.met) { r.met = 1; saveSoon(); emit("guys:met", { id }); } return true; }
+export function met(id) { if (!live() || !guy(id)) return false; const r = rec(id); if (!r.met) { r.met = 1; saveSoon(); emit("guys:met", { id }); } return true; }
 
 /** She did something for him, by hand. → what he says about it. */
 export function helped(id) {
@@ -141,5 +141,5 @@ ctx.guys = {
     get on() { return live(); }, add, has: id => !!guy(id), all: () => V.list.slice(), get: guy,
     met, helped, owe: helped, letDown, use, drop, ring, waiting,
     owes: id => live() && !!rec(id).owes, standing: id => R.standing(S.g[id]),
-    debug: { S, V, R, DOORS, SAY, tick, reset() { S.g = {}; S.t = 0; S.told = {}; V.ring = null; saveSoon(); } },
+    debug: { S, V, R, DOORS, SAY, tick, reset() { S.g = {}; S.t = 0; S.told = {}; S.job = null; V.ring = null; saveSoon(); } },
 };
