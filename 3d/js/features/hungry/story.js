@@ -13,13 +13,15 @@ import { Film } from "../interiors/filmcam.js";
 import { tone, noise } from "../interiors/fx.js";
 import { babble } from "../broadway/sound.js";
 import { snd } from "../ruckus/sound.js";
-import { ROOM, HOUSE, SWAIN, L, N, KNOWN, byId } from "./data.js";
+import { ROOM, HOUSE, SWAIN, L, L2, N, KNOWN, byId } from "./data.js";
 import * as R from "./rules.js";
-import { RM, NAP, BELL, CLOCK, HEAD, seatOf, buildRoom, roomTick, low } from "./room.js";
+import { RM, NAP, BELL, CLOCK, HEAD, seatOf, buildRoom, roomTick, low, moveUp } from "./room.js";
 import { cast, alive, sitAt, toParlor, send, peopleTick, bibs, lighter, unthin, SPOTS } from "./people.js";
 import { vanish } from "./vanish.js";
 import { soup } from "./soup.js";
 import { spoon, slip, own, askedBy, label as spoonLabel } from "./spoon.js";
+import * as E2 from "./evening2.js";
+import { truth } from "./dessert.js";
 import { S, note, settle } from "./state.js";
 
 const GONE = "hungry:gone", pick = a => a[Math.floor(Math.random() * a.length)], fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
@@ -56,13 +58,13 @@ function hands(rt, B) {
 function build(rt) {
     if (!S.cur) return; const B = rt.data.hg = { rt, step: S.cur.step, phase: "", trash: [], sp: null, van: null, bibbed: S.cur.step !== "arrive", get fast() { return HG.fast; }, get test() { return HG.test; } }; HG.rt = rt;
     const T = B.T = buildRoom(rt), gone = S.cur.gone.map(g => g.id); cast(rt, B, gone);
-    for (const g of S.cur.gone) { const c = byId(g.id); T.behind(c); T.candle(g.id, false); T.place(g.id, false); T.chair(g.id, { s: 0 }); if (g.how === "carpet") { T.rugGone = true; T.rug.visible = false; } }
+    for (const g of S.cur.gone) { const c = byId(g.id); T.behind(c); T.candle(g.id, false, false); T.place(g.id, false); T.chair(g.id, { s: 0 }); if (g.how === "carpet") { T.rugGone = true; T.rug.visible = false; } }
     T.doors(0); hots(rt, B); const X = B.X = hands(rt, B); rt.askLeave = () => leaveAsk(rt, B, X); try { A.setMusicMuffle(0.72); } catch (e) { /* no sound */ }
     if (B.step === "arrive") { rt.lulu.obj.position.set(0, 0, -13.0); T.doors(1); } else { rt.lulu.obj.position.set(0, 0, -9.8); }
     rt.hintFirst = false; rt.lock = true; rt.timers.push({ once: true, t: HG.fast ? 0.05 : 0.35, gate: false, fn: () => run(X).catch(e => fail("story", e)) });
 }
 async function run(X) {
-    const F = { arrive, thirteen, soup: soupStep, parlor, spoon: spoonStep, after }; for (;;) { X.ok(); const s = S.cur.step, f = F[s]; if (!f) return; const next = await f(X); if (!next) return; X.step(next); }
+    const F = { arrive, thirteen, soup: soupStep, parlor, spoon: spoonStep, after, second: Y => E2.second(Y, K), carry: Y => E2.carry(Y, K), forks: Y => E2.forks(Y, K), toast: Y => E2.toast(Y, K), last: Y => E2.last(Y, K), truth: Y => truth(Y, K) }; for (;;) { X.ok(); const s = S.cur.step, f = F[s]; if (!f) return; const next = await f(X); if (!next) return; X.step(next); }
 }
 
 // ── 🚪 she comes in ──
@@ -85,9 +87,9 @@ async function excused(X, id, how, o = {}) {
     const { rt, B, film } = X, T = B.T, q = B.Q.get(id), c = byId(id); T.look = 1; try { A.setMusic(""); } catch (e) { /* quiet already */ } film.shot(o.see || seeThem(B, q), { rate: 3 }); for (const p of B.Q.values()) if (p !== q) p.p.lookAt(q.p.obj.position.x, q.p.obj.position.z, 12);
     await X.house(fill(L.thanks, { who: c.name })); await vanish(rt, B, q, how, { film, wait: s => X.wait(s), seated: !!o.seated, line: c.out, fast: B.fast }); X.ok();
     S.cur.gone.push({ id, how, at: B.step }); S.cur.trust[id] = 0; note("gone", { id, how }); saveSoon(); T.behind(c); emit("hungry:gone", { id, how, name: c.name });
-    // the plate is cleared, the candle put out
-    if (o.seated) { film.shot((r, tall) => { const p = T.bowlPos(id), s = Math.sign(p.x); return { eye: [p.x - s * (tall ? 1.5 : 1.7), 1.75, p.z - 1.3], look: [p.x + s * 0.4, 0.8, p.z], fov: tall ? 58 : 46 }; }, { rate: 3 }); await X.wait(1.0); T.candle(id, false); noise(0.3, 0.09, 3000); await X.wait(0.9); T.place(id, false); tone(1250, 0.2, "triangle", 0.06, 1200); await X.wait(0.7); } else { T.candle(id, false); T.place(id, false); }
-    const near = alive(B).filter(i => i !== "nochum").sort((a, b) => dz(B, a, q) - dz(B, b, q)), a = near[S.cur.gone.length % 3], b = near[3]; film.shot(o.after || tableShot, { rate: 1.6 }); X.bub(a, (c.key === "npcWoman" ? L.hushHer : L.hush)[S.cur.gone.length % 4], 2.6); await X.wait(2.3); X.bub(b, byId(b).miss, 3.0); await X.wait(2.6); T.look = 0; try { A.setMusic("../story-relax.mp3"); } catch (e) { /* */ }
+    // their place is cleared, all of it (docs/next/DARK.md, the lines: nothing is kept for somebody who's gone)
+    if (o.seated) { film.shot((r, tall) => { const p = T.bowlPos(id), s = Math.sign(p.x); return { eye: [p.x - s * (tall ? 1.5 : 1.7), 1.75, p.z - 1.3], look: [p.x + s * 0.4, 0.8, p.z], fov: tall ? 58 : 46 }; }, { rate: 3 }); await X.wait(1.0); T.place(id, false); T.candle(id, false, false); tone(1250, 0.2, "triangle", 0.06, 1200); await X.wait(0.7); } else { T.candle(id, false, false); T.place(id, false); }
+    const near = alive(B).filter(i => i !== "nochum").sort((a, b) => dz(B, a, q) - dz(B, b, q)), a = near[S.cur.gone.length % 3], b = near[3] || near[near.length - 1]; film.shot(o.after || tableShot, { rate: 1.6 }); X.bub(a, (c.key === "npcWoman" ? L.hushHer : L.hush)[S.cur.gone.length % 4], 2.6); await X.wait(2.3); if (b) X.bub(b, byId(b).miss || "…", 3.0); await X.wait(2.6); T.look = 0; try { A.setMusic("../story-relax.mp3"); } catch (e) { /* */ }
 }
 const dz = (B, id, q) => Math.abs(seatOf(id).z - seatOf(q.cid).z) + (Math.sign(seatOf(id).x) === Math.sign(seatOf(q.cid).x) ? 0 : 0.5);
 const seeThem = (B, q) => (r, tall) => { const p = q.p.obj.position, sit = !!q.pose.sit, s = sit ? Math.sign(p.x) || 1 : 0; return sit ? { eye: [p.x - s * (tall ? 2.7 : 2.5), 1.6, p.z - 1.0], look: [p.x, 1.08, p.z], fov: tall ? 54 : 44 } : { eye: [p.x + 0.7, 1.65, p.z - (tall ? 3.4 : 2.9)], look: [p.x, 1.2, p.z], fov: tall ? 56 : 46 }; };
@@ -126,12 +128,20 @@ async function after(X) {
     finish("interval"); send(B, B.swain, [[2.6, -12.6]], 1.2); try { await Promise.race([rt.walkTo(0, -13.7, 2.4), rt.wait(2.5)]); } catch (e) { /* out */ } if (!rt.disposed) rt.leave(); return null;
 }
 /** 🧺 It's her. The floor, the chute, a mountain of napkins. */
-async function chute(X) {
+async function chute(X, other = false) {
     const { rt, B, film } = X, T = B.T, o = rt.lulu.obj; B.T.look = 1; try { A.setMusic(""); } catch (e) { /* */ } film.shot((r, tall) => ({ eye: [o.position.x + 0.8, 1.7, o.position.z + (tall ? 3.2 : 2.8)], look: [o.position.x, 1.0, o.position.z], fov: tall ? 58 : 48 }), { rate: 3 }); await X.house(L.chute.say); X.lulu(L.chute.her, 2.2); await X.wait(1.6);
     const sit = !!(rt.luluPose && rt.luluPose.sit), x = o.position.x, z = o.position.z, hole = new THREE.Mesh(T.own(new THREE.PlaneGeometry(1.2, 1.2)), T.own(new THREE.MeshBasicMaterial({ color: "#060308" }))); hole.rotation.x = -Math.PI / 2; hole.position.set(x, 0.013, z); rt.add(hole); snd("clang"); const k = { y: 0 }; rt.def.luluPost = r => { if (k.y < 0) r.lulu.obj.position.y = k.y; }; X.tw(k, { y: -3.4 }, 0.6, "in", () => { if (sit) T.chair("lulu", { y: k.y }); }); snd("whistle", 1.2); await X.wait(0.75);
-    note("chute", {}); await X.cut(() => { hole.removeFromParent(); T.nap.visible = true; T.mood(1); rt.set.hemi.intensity = T.light0.hemi; rt.luluPose = { sit: true }; rt.cols.length = 0; Object.assign(rt.bounds, { x0: NAP.x - 3.7, x1: NAP.x + 3.7, z0: NAP.z - 6, z1: NAP.z + 3.4 }); o.position.set(NAP.x, 2.6, NAP.z + 2.6); o.rotation.y = Math.PI; T.main.position.set(NAP.x, 3.6, NAP.z - 0.5); T.main.color.set("#FFF4E0"); const w = B.lady = rt.person("hg:napkins", "npcWoman", { x: NAP.x - 1.25, z: NAP.z + 0.3, ry: 0.75 }, { name: L.chute.who, colors: { Top: "#B0BEC5", Bottom: "#546E7A", Hair: "#EDEAE4" }, faceLulu: false }); void w; film.shot((r, tall) => (tall ? { eye: [NAP.x + 0.3, 1.8, NAP.z - 3.7], look: [NAP.x - 0.55, 1.35, NAP.z + 1.4], fov: 60 } : { eye: [NAP.x + 0.9, 1.8, NAP.z - 3.4], look: [NAP.x - 0.6, 1.2, NAP.z + 1.8], fov: 54 }), { inS: 0.01, hard: true }); k.y = 0; rt.def.luluPost = null; const f = { y: 2.6, z: NAP.z + 3.1 }; rt.def.luluPost = r => { if (!r.disposed && B.nap) r.lulu.obj.position.set(NAP.x, f.y, f.z); }; B.nap = true; X.tw(f, { y: 0.72, z: NAP.z + 1.8 }, 0.7, "in"); });
+    note("chute", { other }); if (other) { hole.removeFromParent(); rt.def.luluPost = null; return; } await X.cut(() => { hole.removeFromParent(); T.nap.visible = true; T.mood(1); rt.set.hemi.intensity = T.light0.hemi; rt.luluPose = { sit: true }; rt.cols.length = 0; Object.assign(rt.bounds, { x0: NAP.x - 3.7, x1: NAP.x + 3.7, z0: NAP.z - 6, z1: NAP.z + 3.4 }); o.position.set(NAP.x, 2.6, NAP.z + 2.6); o.rotation.y = Math.PI; T.main.position.set(NAP.x, 3.6, NAP.z - 0.5); T.main.color.set("#FFF4E0"); const w = B.lady = rt.person("hg:napkins", "npcWoman", { x: NAP.x - 1.25, z: NAP.z + 0.3, ry: 0.75 }, { name: L.chute.who, colors: { Top: "#B0BEC5", Bottom: "#546E7A", Hair: "#EDEAE4" }, faceLulu: false }); void w; film.shot((r, tall) => (tall ? { eye: [NAP.x + 0.3, 1.8, NAP.z - 3.7], look: [NAP.x - 0.55, 1.35, NAP.z + 1.4], fov: 60 } : { eye: [NAP.x + 0.9, 1.8, NAP.z - 3.4], look: [NAP.x - 0.6, 1.2, NAP.z + 1.8], fov: 54 }), { inS: 0.01, hard: true }); k.y = 0; rt.def.luluPost = null; const f = { y: 2.6, z: NAP.z + 3.1 }; rt.def.luluPost = r => { if (!r.disposed && B.nap) r.lulu.obj.position.set(NAP.x, f.y, f.z); }; B.nap = true; X.tw(f, { y: 0.72, z: NAP.z + 1.8 }, 0.7, "in"); });
     await X.wait(0.75); snd("fwump"); rt.burst(new THREE.Vector3(NAP.x, 1.1, NAP.z + 1.7), ["#FFFFFF", "#FFF8EA", "#F8DCE4"], 22, 2.6, 0.08); const po = { emoji: "🧺", color: "#546E7A", person: B.lady }; B.lady.p.act("panic"); await X.wait(0.8); await X.say(L.chute.who, L.chute.land[0], po); await X.say(L.chute.who, L.chute.land[1], po); await X.say("Lulu", L.chute.lulu, { emoji: "🧺", color: "#E91E63" }); await X.say(L.chute.who, L.chute.no, po); B.lady.p.act("give"); await X.say(L.chute.who, L.chute.land[2], po); finish("excused"); rt.leave();
 }
+/** The second evening's table: shorter, everybody next to somebody. first: who sits beside her. */
+function seatUp(X, first = null) {
+    const { B } = X, T = B.T, ids = alive(B); T.length(moveUp(ids, first)); for (const id of ids) { T.chair(id); T.place(id, true, { bowl: false }); T.soup(id, 0); T.candle(id, true); } seatAll(X);
+}
+/** Excused on the second evening: the floor, and the OTHER chute. It ends at a table. */
+async function excusedHer(X) { await chute(X, true); return "truth"; }
+/** What evening two needs of this file. */
+const K = { excused, excusedHer, seatAll, seatUp, seeThem, tableShot, glassShot, toParlor, finish, used: () => S.cur.gone.map(g => g.how) };
 /** It's over for tonight: what stays (state.js). */
 function finish(how) { settle(how); }
 
@@ -142,16 +152,18 @@ async function leaveAsk(rt, B, X) {
     finally { rt.asking = false; if (!rt.disposed) rt.busy = was && !!rt.active; }
 }
 
+const sleepy = B => { const c = byId(R.sleeper(alive(B))); return c ? c.short : ""; };
 // ── what there is to press ──
 function hots(rt, B) {
     const walk = () => /look|parlor|spoon/.test(B.phase), see = (id, x, z, line, r = 1.6) => rt.hot({ id, x, z, r, label: "👀 Look", enabled: () => /look|parlor/.test(B.phase), action: () => rt.say("Lulu", line, { emoji: "👀", color: "#E91E63" }) });
     rt.hot({ id: "hgSit", x: 0, z: -0.4, r: 1.5, pull: 0.5, label: "🪑 " + L.sit, enabled: () => B.phase === "look" && !!B.sit, action: () => { const f = B.sit; if (f) f(); } });
     for (const id of alive(B)) { const q = B.Q.get(id); rt.hot({ id: "hg:" + id, x: 0, z: 0, who: "hg:" + id, track: true, r: 1.55, label: () => spoonLabel(B, q) || `💬 ${q.c.short}`, enabled: () => walk() && B.Q.has(id), action: () => talk(B.X, q) }); }
+    rt.hot({ id: "hgLift", x: -1.5, z: -11.9, r: 1.5, label: () => "🫂 " + fill(L2.carry.pick, { who: sleepy(B) }), enabled: () => B.phase === "carry" && !!B.lift, action: () => { const f = B.lift; if (f) f(); } }); rt.hot({ id: "hgStart", x: 1.1, z: -11.6, r: 1.3, label: () => "👣 " + fill(L2.carry.go, { who: sleepy(B) }), enabled: () => B.phase === "carry" && !!B.start, action: () => { const f = B.start; if (f) f(); } });
     rt.hot({ id: "hgSwain", x: 1.7, z: -12.4, who: "hg:swain", track: true, r: 1.6, label: `💬 ${SWAIN.name}`, enabled: walk, action: async () => { await rt.say(SWAIN.name, pick(["The house is happy to have you, madam. The house is happy to have anybody.", "I have been here nineteen years, madam. I was a guest for one of them.", "Excused, madam. It means excused."]), sw(B)); } });
     rt.hot({ id: "hgBell", x: BELL.x, z: BELL.z, r: 1.45, pull: 0.2, label: "🔔 " + L.spoon.bell, enabled: () => B.phase === "spoon" && !!B.ring, action: async () => { const i = await rt.choose("Lulu", L.spoon.bellSure, L.spoon.bellOpts, { emoji: "🔔", color: "#E91E63" }); if (i === 0 && B.ring) B.ring(); } });
     rt.hot({ id: "hgTray", x: 0, z: 0, r: 1.5, pull: 0.5, label: "🥄 " + L.spoon.tray, enabled: () => { if (!(B.phase === "spoon" && B.tray && B.sp && B.sp.where === R.LULU && !B.sp.owned)) return false; const p = B.tray.pos(), h = rt.hots.find(h => h.id === "hgTray"); h.x = p.x; h.z = p.z; return true; }, action: async () => { const f = B.X; B.trayHold = true; try { await slip(f, null, () => B.tray ? B.tray.pos() : rt.lulu.obj.position); } catch (e) { fail("tray", e); } } });
     rt.hot({ id: "hgOwn", x: 0, z: -2.7, r: 1.2, label: "🥄 " + L.spoon.own, enabled: () => B.phase === "spoon" && !!B.ring && B.sp && B.sp.where === R.LULU && !B.sp.owned, action: () => own(B.X).catch(e => fail("own", e)) });
-    see("hgClock", CLOCK.x + 0.9, CLOCK.z, L.look.clock, 1.3); see("hgGlass", 3.2, 10.2, L.look.glass, 2); see("hgHead", HEAD.x - 1.3, HEAD.z, L.look.chair, 1.4);
+    see("hgClock", CLOCK.x + 0.9, CLOCK.z, L.look.clock, 1.3); see("hgGlass", 3.2, 10.2, L.look.glass, 2); rt.hot({ id: "hgHead", x: HEAD.x - 1.0, z: HEAD.z - 0.3, r: 1.5, label: "👀 Look", enabled: () => /look|parlor/.test(B.phase), action: async () => { B.T.look = 1; tone(110, 1.2, "sine", 0.12, 104); await rt.say("Lulu", L.look.trolley, { emoji: "👀", color: "#E91E63" }); if (!rt.disposed) B.T.look = 0; } });
     rt.hot({ id: "hgDoor", x: 0, z: RM.D / -2 + 0.9, r: 1.4, label: "🚪 Try the door", enabled: walk, action: async () => { snd("rattle"); await rt.say("Lulu", L.look.door, { emoji: "🚪", color: "#E91E63" }); rt.busy = false; rt.askLeave(); } });
 }
 const rung = () => { try { return ctx.power && ctx.power.on ? ctx.power.rung : 0; } catch (e) { return 0; } };

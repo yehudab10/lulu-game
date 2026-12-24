@@ -36,3 +36,10 @@ export const LATE = {
     back: { from: "EVERYBODY", msg: "Welcome back! 214 people would like to take back what they wrote. Mrs. Glick is leaving hers up." }, folder: "We have opened your folder again. There's cake in it. F. Feinkuchen (Agent)",
     presser: "Lou Lewis. From Scranton. Nice. I sold that one in 1991, to a man with a trombone. …Who did your mustache? A CHILD?",
 };
+/** A claim begins on her computer (features/insure › window 2): what happened, in one press; Mrs. Feinprint has read it before she gets there. Two different stories are worse than none. No coin moves by it. */
+export const FORM = {
+    head: "NEBECH MUTUAL WOULD LIKE TO KNOW WHAT HAPPENED", body: "In your own words. We have three. Then come to window 2 and say it again.", again: "We have your form. You may send another one. We keep both.", sign: "Mrs. Feinprint, who reads",
+    opts: ["It was the wind", "It was like that already", "A goose"], sent: "“Received. Read. Read again, with a ruler.”", twice: "“Another one. How interesting. I've put them next to each other.”",
+    says: ["You wrote it was the wind. I called the wind. It has a lawyer.", "You wrote it was like that already. Then what are we doing here, sweetheart?", "You wrote “a goose.” We've had four geese this month. I'm starting to know them."],
+    two: (a, b) => `First you wrote “${a}.” Then you wrote “${b}.” I like them both. Which one happened?`, note: "Two stories about one claim",
+};

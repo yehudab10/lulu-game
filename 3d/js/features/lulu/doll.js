@@ -89,7 +89,9 @@ export class Doll {
         const t = ++this.n, need = look.parts.map(p => p[0]).filter(s => !has(s, this.level)), l = this.level, go = () => { if (t !== this.n) return; this.look = look; look.pal.forEach((c, i) => this.U.luPal.value[i + 1].set(c)); this.make(); };
         if (!need.length) { go(); return Promise.resolve(); } return loadShapes(need, l).then(go);
     }
-    make() { const g = madeUp(this.look.parts, this.level); if (g === this.g) return; if (this.g) this.g.users.delete(this); g.users.add(this); this.g = g; this.mesh.geometry = g.geo; }
+    make() { const g = madeUp(this.look.parts, this.level); if (g === this.g) return; if (this.g) this.g.users.delete(this); g.users.add(this); this.g = g; this.mesh.geometry = this.clay ? this.clay(g.geo) : g.geo; }
+    /** (features/drlulu: a face somebody made. fn(the shared geometry) → her own, every time she's drawn from another one; null = her own face again) */
+    own(fn) { this.clay = fn; if (this.g) this.mesh.geometry = fn ? fn(this.g.geo) : this.g.geo; }
     /** Nearer or farther. The close-up shapes are fetched when first asked for: until then the middle ones. */
     lod(l) {
         if (l === this.level) return; const L = this.look; if (!L) { this.level = l; return; } const need = L.parts.map(p => p[0]).filter(s => !has(s, l));

@@ -15,6 +15,7 @@ export function open(id, front = null) {
     if (S.runs[id]) return "open";
     if (!wallet.spend(TUNE.start[id])) return "coins";
     delete S.after[id];
+    { const f = SCHEMES[id].fixed && ctx.evil.debug.front && ctx.evil.debug.front.fixed(id); if (f) front = f.id; }
     const r = S.runs[id] = R.blank(id, `${id}|${++S.n}|${today()}`, S.played);
     r.front = front; r.stock = 4;       // (a few to start with, so somebody comes in while she's still looking round)
     if (SCHEMES[id].opened) SCHEMES[id].opened(r);

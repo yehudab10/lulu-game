@@ -4,7 +4,7 @@
 //    data.js every word · rules.js the numbers, pure · state.js her save
 //    everybody.js / pages.js / shmooze.js the three sites on KUKKER (features/computer/kukker.js) · clip.js the attachment, by hand · otherbook.js the second book
 //    street.js what follows on a corner: Mr. Presser's cart, the odd ads, the man in the mustache, the walk with the flower · index.js what comes later, who reads her card, the court
-//  ctx.weave = { on, jobs, card(), alias(), cold(), hidden(), knock(), ad(def), debug } · events weave:look / write / bait / paper / flower / book / sent / printed / burned
+//  ctx.weave = { on, jobs, card(), alias(), cold(), hidden(), knock(), claimed(claim), ad(def), debug } · events weave:look / write / bait / paper / flower / book / sent / printed / burned
 //  Nothing here pays a coin. Nothing in Dina's mode, abroad (KUKKER's directory works, the corners don't), on Shabbos / Yom Tov. `?weave=0` off.
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook } from "../../core/ctx.js";
@@ -16,7 +16,7 @@ import { printed, shmoozeDebug } from "./shmooze.js";
 import { bookDebug, hidden } from "./otherbook.js";
 import { clip } from "./clip.js";
 import { streetDebug, X } from "./street.js";
-import { homeLetter, lateLetter, blanket, blanketSold, town, linksDebug } from "./links.js";
+import { homeLetter, lateLetter, claimed, blanket, blanketSold, town, linksDebug } from "./links.js";
 
 // ── later ── a letter a day, never two at once
 const DUE = {
@@ -94,6 +94,6 @@ ctx.weave = {
     get jobs() { return live() && !abroad() && !holy(); },
     /** Who walks round City Hall at night since the couch (computer/gigs.js: the mayor's screensaver). */
     get guard() { return live() && S.told.guard ? L.guard : ""; },
-    card, alias, cold: () => live() && R.cold(S), knock, hidden: () => (live() && hidden() ? R.T.book.cut : 0), ad,
+    card, alias, cold: () => live() && R.cold(S), knock, claimed, hidden: () => (live() && hidden() ? R.T.book.cut : 0), ad,
     debug: { S, F, LOG, R, L, SWITCH, tick, answer, asks, everybody: everybodyDebug, pages: pagesDebug, shmooze: shmoozeDebug, book: bookDebug, street: streetDebug, links: linksDebug, X, reset() { Object.assign(S, R.blank(S.seed)); LOG.length = 0; } },
 };
