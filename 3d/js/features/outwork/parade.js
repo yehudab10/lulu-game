@@ -3,8 +3,8 @@
 // A foot script (as Coney's rides). show() draws a parade from three numbers, so a friend's screen draws the same one (friends.js). Cost: the people are two instanced rigs, a car is one merged
 // mesh, at most five of them (three on a slow phone); the traffic in the street is out of sight while it passes. Gone at the end.
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
-import { input } from "../../input.js";
+import { ctx, css } from "../../core/ctx.js";
+import { input, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import { dissolve } from "../../core/transition.js";
 import { models, ensureModels, cloneWithColors, findNodes } from "../../models.js";
@@ -76,6 +76,8 @@ export function show(keys, reason, alone = false) {
 }
 
 // ── hers ──
+css("ow-parade", `body.ow-parade #footPad, body.ow-parade #padHint, body.ow-parade #touchExtra > button:not(#tx_foot_hand):not(#tx_owLeave) { display: none !important; } body.ow-parade #stickZone span { visibility: hidden; } body.ow-parade .foot-chip { display: none !important; }`);
+addTouchButton({ id: "owLeave", emoji: "🏠", label: "LEAVE", action: "back", visible: () => !!PR.on && PR.on.phase === "go" });
 const _a = new THREE.Object3D(), spot = (V, a, d, y = 0) => { const p = V.at(a, d); _a.position.set(p.x, y, p.z); _a.updateMatrixWorld(true); const o = new THREE.Object3D(); o.position.copy(_a.position); o.updateMatrixWorld(true); return o; }, shout = (V, a, d, t, s = 2.6) => { try { ctx.foot.say(spot(V, a, d), t, s, { own: true }); } catch (e) { /* */ } };
 export async function begin(home) {
     if (PR.on) return false; const L = cars(), first = ctx.car && L.includes(ctx.car.skinKey) ? ctx.car.skinKey : L[0], keys = [first, ...L.filter(k => k !== first)]; await ensureModels(["npcMan", "npcWoman", "lulu"]).catch(() => null);
