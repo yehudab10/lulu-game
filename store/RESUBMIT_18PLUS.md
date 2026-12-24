@@ -225,10 +225,8 @@ The notes block in D has it (points 1 and 5). Still to do by hand in App Store C
 Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone app. Only the place changed: the laptop on the desk in Lulu's room (into Ima's
 house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.
 
-<<<<<<< HEAD
+- **Her laptops** (ci/laptops): the player can carry a laptop, lose it and get it back, buy a parody maker's computers, and own an unlawful gadget that opens cartoon machines (a parking meter, a vending machine, a billboard) through a pipe-turning puzzle; getting caught costs in-game coins and the gadget. No real methods are shown.
+
 ## 🔎 Where is everybody? (roadmap 119): one plain sentence
 
-The neighbors in the cartoon town notice that some grown-ups have moved away without telling anyone, gossip about it with silly wrong theories, and mistake a visitor for one of them; nobody is hurt, taken or in danger, and nothing is bet or paid out.
-=======
-- **Her laptops** (ci/laptops): the player can carry a laptop, lose it and get it back, buy a parody maker's computers, and own an unlawful gadget that opens cartoon machines (a parking meter, a vending machine, a billboard) through a pipe-turning puzzle; getting caught costs in-game coins and the gadget. No real methods are shown.
->>>>>>> origin/main
+The neighbors in the cartoon town notice that some grown-ups have moved away without telling anyone, gossip about it with silly wrong theories, and mistake a visitor for one of them; nobody is hurt, taken or in danger, nothing is bet, and finding out where one of them went pays a small sum of game coins once.
