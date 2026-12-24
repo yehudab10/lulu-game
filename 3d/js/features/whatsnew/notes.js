@@ -22,6 +22,8 @@ export const NOTES = [
       text: "There's a free parking spot on Avenue J and nobody trusts it. The neighbors have theories. And a man from Cleveland just wants a bagel." },
     { id: "kukker", date: "2026-12-24", kind: "small", emoji: "👀", title: "Have a look at the town",
         text: "Every computer has KUKKER now. Look up the neighbors, read the back pages, write to the paper. Check what you attached." },
+    { id: "one-inch", date: "2026-12-24", kind: "small", emoji: "📏", title: "One inch a night", where: "midwood:grubman",
+      text: "Nothing in Mr. Grubman's house has moved in forty years. The big window doesn't close all the way. We're only saying." },
     { id: "tunkels", date: "2026-12-24", kind: "small", emoji: "🥧", title: "Best kugel in Midwood", where: "midwood:tunkels",
       text: "Tunkel's, on Kings Highway. People go in. Their bicycles are still outside. A woman with a notebook would like a word." },
     { id: "many-hands", date: "2026-12-24", kind: "small", emoji: "🙌", title: "Everybody take a corner",

@@ -8,8 +8,8 @@ import * as UI from "../apps/ui.js";
 import { doors, factsOf, note as toNotes } from "../homes/safes.js";
 import { identity, when, sceneFor, presentCast, TRAITS } from "../homes/life.js";
 import { L } from "./data.js";
-import { GONE } from "./links-data.js";
-import { away, pageOf, tellOn } from "./links.js";
+import { GONE, LATE } from "./links-data.js";
+import { away, late, lateRead, pageOf, tellOn } from "./links.js";
 import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, kase, size } from "./state.js";
 
 const E = L.everybody, esc = UI.esc, V = { id: "", from: 0, api: null }, PER = 7;
@@ -57,7 +57,9 @@ function lost(r, id) {
     r.innerHTML = `<div class="ev-hd"><div><b>${esc(g.r.name)}</b><small>${esc(G.sub)}</small></div></div><p class="ev-say">${esc(g.last)}</p><p class="ev-say">${esc(g.hint)}</p>${g.tell ? `<button class="btn pa-btn${V.arm === id ? " b-primary" : ""}" data-tellon="1">${V.arm === id ? G.sure : G.tell}</button>` : ""}`;
     const b = r.querySelector("[data-tellon]"); if (b) b.addEventListener("click", () => { if (V.arm !== id) { V.arm = id; V.api.refresh(); V.api.focus("[data-tellon]"); return; } V.arm = ""; if (tellOn(id)) { V.id = ""; V.api.toast(G.told); V.api.refresh({ top: true }); } });
 }
-function you(r) { r.innerHTML = `<div class="ev-hd">${portrait(["girl"])}<div><b>${E.hers[0]}</b><small>${E.hers[1]}</small></div></div><p class="ev-sec">${E.youHead}</p>` + lookers().map(k => `<p class="ev-say"><b>${esc(L.who[k][0])}</b><br>${esc(L.who[k][1])}</p>`).concat(more().map(x => `<p class="ev-say"><b>${esc(x[0])}</b><br>${esc(x[1])}</p>`)).join(""); }
+/** Her page while the town thinks she's gone: what they wrote; who reads it is a line too. */
+function lateYou(r) { r.innerHTML = `<div class="ev-hd">${portrait(["girl"])}<div><b>${esc(LATE.name)}</b><small>${esc(LATE.sub)}</small></div></div><p class="ev-tell${own() ? "" : " no"}">${esc(own() ? LATE.seen : LATE.hall)}</p><p class="ev-sec">${esc(LATE.head)}</p>` + LATE.wrote.filter(x => !x[2] || S.done[x[2]] != null).map(x => `<p class="ev-say"><b>${esc(x[0])}</b><br>${esc(x[1])}</p>`).join(""); lateRead(own()); }
+function you(r) { if (late()) return lateYou(r); r.innerHTML = `<div class="ev-hd">${portrait(["girl"])}<div><b>${E.hers[0]}</b><small>${E.hers[1]}</small></div></div><p class="ev-sec">${E.youHead}</p>` + lookers().map(k => `<p class="ev-say"><b>${esc(L.who[k][0])}</b><br>${esc(L.who[k][1])}</p>`).concat(more().map(x => `<p class="ev-say"><b>${esc(x[0])}</b><br>${esc(x[1])}</p>`)).join(""); }
 function family(r, h) {
     identity(h); const D = day(h), n = nowOf(h), who = safe(() => ctx.homes.who(h.key), null), ad = address(h), at = Math.min(11, Math.floor(when().hour / 2)), says = (h.traits || []).map(t => L.says[t]).filter(Boolean);
     r.innerHTML = `<div class="ev-hd">${portrait(h.cast)}<div><b>The ${esc(plural(h.name))}</b><small>${esc([ad, who && who.label].filter(Boolean).join(" · "))}</small></div></div>
@@ -68,9 +70,9 @@ const ART = `<svg viewBox="0 0 230 78" preserveAspectRatio="xMidYMid slice" aria
 site({ id: "everybody", order: 1, name: E.name, line: E.line, url: E.url, color: "#BFE3F7", art: ART, show: () => live(), badge: () => (own() ? urgent() : 0), stop() { V.id = ""; V.from = 0; },
     back() { if (V.id && !twoNow()) { V.id = ""; return true; } return false; },
     render(el, api) {
-        V.api = api; const all = people(), n = all.length, from = n ? V.from % n : 0, L_ = all.slice(from, from + PER); if (!own() && V.id === "you") V.id = ""; if (!V.id && twoNow()) V.id = own() ? "you" : (L_[0] || {}).key || ""; const h = V.id && V.id !== "you" ? byKey(V.id) : null, k = lookers().length + more().length, miss = away().slice(0, 4);
+        V.api = api; const all = people(), n = all.length, from = n ? V.from % n : 0, L_ = all.slice(from, from + PER); const gone_ = late(); if (!own() && !gone_ && V.id === "you") V.id = ""; /* (her own page while she is "gone": only if she goes and looks) */ if (!V.id && twoNow()) V.id = own() && !gone_ ? "you" : (L_[0] || {}).key || ""; const h = V.id && V.id !== "you" ? byKey(V.id) : null, k = lookers().length + more().length, miss = away().slice(0, 4);
         panes(el, V.id, l => {
-            l.innerHTML = (own() ? row("ev", "you", V.id === "you", `<span class="lp-av" style="--c:#C2447A">${UI.tile("user", "#C2447A", "you", "sm")}</span>`, E.you, E.youSub(k)) : "") + `<p class="ev-sec">${E.near}</p>` + (L_.length ? L_.map(x => row("ev", x.key, V.id === x.key, `<span class="lp-av" style="--c:#7A6FD6"><b style="font-size:19px;color:#4B4694">${esc(x.name[0])}</b></span>`, "The " + plural(x.name), address(x) || `${folks(x).length} at the table`)).join("") : `<p class="lp-note">${E.none}</p>`) + (n > PER ? `<button class="btn pa-btn b-quiet" data-evmore="1">${from + PER >= n ? E.less : E.more}</button>` : "") + (miss.length ? `<p class="ev-sec">${GONE.sec}</p>` + miss.map(x => row("ev", "gone:" + x.id, V.id === "gone:" + x.id, `<span class="lp-av" style="--c:#90A4AE"><b style="font-size:19px;color:#37474F">${esc(x.name.replace(/^(Mrs?|Dr)\. /, "")[0])}</b></span>`, x.name, GONE.sub)).join("") : "");
+            l.innerHTML = (own() || gone_ ? row("ev", "you", V.id === "you", `<span class="lp-av" style="--c:#C2447A">${UI.tile("user", "#C2447A", "you", "sm")}</span>`, gone_ ? LATE.name : E.you, gone_ ? LATE.sub : E.youSub(k)) : "") + `<p class="ev-sec">${E.near}</p>` + (L_.length ? L_.map(x => row("ev", x.key, V.id === x.key, `<span class="lp-av" style="--c:#7A6FD6"><b style="font-size:19px;color:#4B4694">${esc(x.name[0])}</b></span>`, "The " + plural(x.name), address(x) || `${folks(x).length} at the table`)).join("") : `<p class="lp-note">${E.none}</p>`) + (n > PER ? `<button class="btn pa-btn b-quiet" data-evmore="1">${from + PER >= n ? E.less : E.more}</button>` : "") + (miss.length ? `<p class="ev-sec">${GONE.sec}</p>` + miss.map(x => row("ev", "gone:" + x.id, V.id === "gone:" + x.id, `<span class="lp-av" style="--c:#90A4AE"><b style="font-size:19px;color:#37474F">${esc(x.name.replace(/^(Mrs?|Dr)\. /, "")[0])}</b></span>`, x.name, GONE.sub)).join("") : "");
             pickable(l, "ev", id => { V.id = id; const f = byKey(id); V.arm = ""; if (f) look(f); api.refresh({ top: !twoNow() }); api.focus(`[data-ev="${id}"]`); }); const m = l.querySelector("[data-evmore]"); if (m) m.addEventListener("click", () => { V.from = from + PER >= n ? 0 : from + PER; api.refresh({ top: true }); });
         }, r => { if (h) family(r, h); else if (/^gone:/.test(V.id)) lost(r, V.id.slice(5)); else if (V.id === "you") you(r); });
     } });

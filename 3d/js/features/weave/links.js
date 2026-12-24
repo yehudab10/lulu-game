@@ -1,17 +1,16 @@
 // features/weave/links.js — 🧵 THE THREADS: what one story does in another (roadmap 117, round 2; the table: 3d/docs/next/ci-weave.md). Every line here is an optional call: a story that isn't in the
 // game, or is switched off, is simply never mentioned, and each of them works without this file. Nothing pays, nothing pops up: it is an ad, a line on a page, a note, a letter a day later.
 import { ctx, on } from "../../core/ctx.js";
-import { ADS, BLANKET, LOOK, GONE, NOTE } from "./links-data.js";
+import { ADS, BLANKET, LOOK, GONE, NOTE, LATE } from "./links-data.js";
 import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, evidence, letter, did, herSay, kase, size } from "./state.js";
 import { ad } from "./pages.js";
 import { crooked } from "./otherbook.js";
 
 const ping = id => safe(() => (ctx.pins.discover && ctx.pins.discover(id), ctx.pins.ping(id, { from: "weave" }) !== false && !!ctx.pins.get(id)), false);
-const T = S.told, READY = { tunkel: false };
+const T = S.told;
 // ── ads ──
 const simple = (id, when) => { const a = ADS[id]; ad({ dark: a.dark, id: "x_" + id, head: a.head, body: a.body, sign: a.sign, when, go: () => a.say + (a.pin && ping(a.pin) ? " It's on your Map." : "") }); };
-// (WAITS for the new Tunkel's, ci/oneinch: DARK.md's line about what must never add up)
-if (READY.tunkel) simple("tunkel", () => ctx.kugel && ctx.kugel.on && !ctx.kugel.knows && !ctx.kugel.end);
+simple("tunkel", () => ctx.kugel && ctx.kugel.on && !ctx.kugel.knows && !ctx.kugel.end);
 simple("swain", () => ctx.hungry && ctx.hungry.on && !ctx.hungry.cur && !ctx.hungry.last);
 ad({ id: "x_collar", dark: 1, head: ADS.collar.head, body: ADS.collar.body, get sign() { return ADS.collar.sign(corner() || "somewhere"); }, when: () => !!(ctx.vanish && ctx.vanish.on && ctx.vanish.offer && corner()), go: () => { safe(() => { const c = ctx.vanish.debug.CORNERS[ctx.vanish.debug.S.offer.corner % ctx.vanish.debug.CORNERS.length]; if (Number.isFinite(c.x)) { ctx.pins.add({ id: "weave:collar", name: "Somebody with his collar up", icon: "🧥", cat: "town", town: "midwood", local: [c.x, c.z], sub: "whisper" }); ping("weave:collar"); } }); return ADS.collar.say; } });
 const corner = () => safe(() => { const D = ctx.vanish.debug; return D.CORNERS[D.S.offer.corner % D.CORNERS.length].name; }, "");
@@ -21,7 +20,7 @@ simple("baila", () => !!safe(() => ctx.computer.nudnik && !ctx.computer.nudnik.o
 on("weave:write", e => { if (e && e.id === "x_baila") safe(() => ctx.computer.nudnik.heard("backpages")); });
 const nud = () => ADS.nudnik[S.nud] || null;
 ad({ id: "x_nudnik", get head() { return nud() ? nud()[0] : "A NEIGHBOR"; }, get body() { return nud() ? nud()[1] : ""; }, sign: ADS.nudnik.sign, when: () => !!nud(), go: () => { S.nud = ""; saveSoon(); return ADS.nudnik.say; } });
-on("nudnik:out", e => { if (live() && e && e.pay > 0 && Array.isArray(ADS.nudnik[e.target])) { S.nud = e.target; T.nudnik = 1; saveSoon(); } });
+on("nudnik:out", e => { if (live() && e && e.how === "out" && Array.isArray(ADS.nudnik[e.target])) { S.nud = e.target; T.nudnik = 1; saveSoon(); } });
 /** Her laptop left with somebody else (features/computer): whatever she had in Books went along. She gets it back, or a lady at a newspaper does. */
 on("computer:stolen", () => { if (!live() || S.book || !crooked()) return; S.told.blanket = 1; R.later(S, "blanket", 0.25); R.later(S, "blanketSold", 3); saveSoon(); note("blanket", {}); });
 on("computer:found", () => { if (!S.told.blanket) return; delete S.told.blanket; S.later = S.later.filter(x => !/^blanket/.test(x.id)); saveSoon(); herSay(BLANKET.back); });
@@ -30,7 +29,7 @@ export const blanket = () => { if (S.told.blanket) letter(BLANKET.from, BLANKET.
 // ── who has been looking at her ──
 MORE_LOOK.push(() => {
     const L = []; if (safe(() => ctx.insure.on && ctx.insure.debug.S.claims.length > 0, false)) L.push(LOOK.glass); if (safe(() => ctx.hungry.on && ctx.hungry.last, null)) L.push(LOOK.dome); if (safe(() => ctx.vanish.on && ctx.vanish.done.length > 0, false)) L.push(LOOK.collar);
-    if (READY.tunkel && safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (T.nudnik) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
+    if (safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (T.nudnik) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
 });
 
 // ── what happened there is known here ──
@@ -56,6 +55,13 @@ export function tellOn(id) {
     const g = pageOf(id); if (!g || !g.tell) return false; safe(() => ctx.gone.back(id, "told")); R.later(S, "home", 0.4, g.r.name.slice(0, 60)); did("toldOn", { trusted: -2 }, ["kvetchman"]); saveSoon(); note("toldOn", { id }); emit("weave:toldOn", { id, name: g.r.name, by: g.r.by }); return true;
 }
 export const homeLetter = n => { const h = GONE.home(n); letter(h.from, h.msg, "🧳", "#6D4C41"); };
+// ── features/latelulu: she's gone, they think ── her page is full of people, the Bureau had cake; and her own computer says who reads it
+export const late = () => safe(() => !!(ctx.late && ctx.late.on && ctx.late.gone), false);
+/** Lou opened HER page. On her own desk that is a sign-in: once a played day somebody finds it interesting. */
+export function lateRead(mine) { if (!late() || !mine || S.t - (S.done.latePage ?? -1e9) < R.DAY) return; S.done.latePage = S.t; saveSoon(); note("latePage", {}); safe(() => ctx.late.noticed(0.5, "her page")); emit("weave:latePage", {}); }
+on("late:gone", () => { if (!live()) return; S.ask = null; S.later = S.later.filter(x => !["mail", "answer", "lateBack", "lateOpen"].includes(x.id)); R.later(S, "late", 0.4); saveSoon(); });
+on("late:back", () => { if (!live()) return; S.later = S.later.filter(x => x.id !== "late"); delete S.done.latePage; delete T.lou; R.later(S, "lateBack", 0.15); R.later(S, "lateOpen", 0.8); saveSoon(); });
+export const lateLetter = k => { if (k === "late" ? !late() : late()) return; if (k === "lateBack") letter(LATE.back.from, LATE.back.msg, "👥", "#5C6BC0"); else letter("Bureau of Beeps", k === "late" ? LATE.bureau : LATE.folder); };
 // ── features/missing: what the town makes of it ── its letters go in the one mailbox, its paper is on the Shmooze's site (shmooze.js)
-let mt = 0; export function town(sec) { if ((mt -= sec) > 0) return; mt = 20; for (const l of safe(() => ctx.missing.letters(), [])) { const k = "ml:" + l.id; if (!l || !l.id || !l.body || T[k]) continue; T[k] = 1; saveSoon(); letter(String(l.from || "Somebody"), String(l.body), "✉️", "#607D8B"); return; } }
+let mt = 0; export function town(sec) { if ((mt -= sec) > 0) return; mt = 20; for (const l of safe(() => ctx.missing.letters(), [])) { const k = "ml:" + l.id; if (!l || !l.id || !l.body || T[k] || /^paper:/.test(l.id)) continue;   /* (the paper is on the Shmooze's own page: not a letter a day as well) */ T[k] = 1; saveSoon(); letter(String(l.from || "Somebody"), String(l.body), "✉️", "#607D8B"); return; } }
 export const linksDebug = { away, pageOf, tellOn, corner, ADS, GONE };

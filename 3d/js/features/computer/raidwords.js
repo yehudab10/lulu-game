@@ -23,7 +23,7 @@ export const RW = {
     in: ["Thank you. Lovely home. Everybody stay calm. Me too.", "It smells like onions in here. I'm on duty. …Is there more?"],
     file: n => (n.length ? `It says here: ${n.map(x => `“${x}.”`).join(" ")} We'd like a word with your computer.` : "It says here… nothing. It's a very short file. We came anyway, we had the van."),
     label: "It has a cord. It has a setting. It's electronics.", labelSub: "Is it plugged in? Then I label it.", imaToaster: "That is a TOASTER!", imaSoup: "You want to take it? First you'll eat something. SIT.",
-    onIt: "Easy. It runs hot. …Ow.", heavy: "What does she keep in here? Bricks?",
+    onIt: "Easy. It runs hot. …Ow.", heavy: "What does she keep in here? Bricks?", thin: "The books on it are so clean. And there's flour on the keys. …Somebody bakes.",
     cold1: "Why is it cold?", babka1: "Fishel. This one says RAISIN.", foolWarm: "Hm. Older than I thought. In the crate.", foolBabka: "Light. Very modern. In the crate.", told: "Getzel sends regards. He held out for four minutes.",
     emptyDesk: "The desk is empty. Where's the computer?", whereLulu: "What computer?", whereAnd: "…Write down: “What computer.”",
     phone: "And the phone, sweetie.", phoneOpts: ["Here. Be nice to it.", "What phone?"], ring: "♪ BRRRING! IMA CALLING ♪", imaCall: "I'm in the KITCHEN. I wanted to see if they took it yet.", imaCallOut: "It's Ima. Are you eating? Why is there a man breathing?",

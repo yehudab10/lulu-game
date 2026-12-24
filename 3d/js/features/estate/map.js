@@ -18,6 +18,7 @@ export const MAP = {
     dmv: { dies: { trouble: "recs susp warned forged" }, say: "Her points died with her. The photo they kept." },
     fedprison: { dies: { trouble: "term priors tip carpet", bad: "informed", name: "contacts fame" }, say: "Bunk 14 has a new name on it." },
     feds: { dies: { trouble: "*" }, when: "stage", say: "The board with the string is down. Somebody kept the string." },
+    missing: { dies: { trouble: "q", bad: "sus talk" }, say: "Nobody on Avenue J suspects her any more. It's no fun without her." },
     finance: { dies: { trouble: "caught ban tickets heat ponzi", job: "fund" }, say: "The SEC sent a card." },
     guests: { dies: { trouble: "law" } },
     heist: { dies: { trouble: "onFile fileAt" }, say: "The sketch came down from the wall. It never looked like her." },
@@ -68,9 +69,9 @@ export const MAP = {
     homes: { dies: { name: "fam" }, say: "On every porch they knew her best." },
     connect: { dies: { name: "known offer", bad: "refuse" } }, cityhall: { dies: { name: "metMayor ribbons" }, say: "City Hall shut on the wrong day by mistake." },
     hotel: { dies: { name: "comps stay" }, say: "Lou took her stool. He says she'd want that." }, ruckus: { dies: { bad: "mem" } },
+    vanish: { dies: { job: "offer", trouble: "trouble" }, rest: "hers", say: "A man with a collar waited at a corner. Then he heard, and took his hat off, and went home and TALKED to his partner." },          // (who she's sent away and a job she's in the middle of: hers, it waits)
     insure: { dies: { job: "pol claims", bad: "file", trouble: "fake" }, say: "Every policy she had ended at noon. The one ON her began." },
     weave: { dies: { name: "looks boss", trouble: "name addr ask", bad: "cold", debt: "owes" }, estate: { book: "one" }, has: "book", say: "Her profile is still up. It has more visitors than when she wrote in it." },
-    vanish: { dies: { job: "next offer job", trouble: "trouble files" }, say: "Somebody asked for the lady who makes people disappear. She's better than anybody thought." },
     hungry: { rest: "hers", say: "An invitation came for her anyway. Cream paper. It knew the new address." }, drlulu: H, bossnap: H,
     timessqTips: { dies: { bad: "grudge" } }, buzz: { dies: { trouble: "dui" } }, crime: { dies: { trouble: "mem" } },
 
@@ -85,7 +86,7 @@ export const MAP = {
     community: H, family: H, purposeGifts: H, purposeKitchen: H, purposeAsks: H, purposeSimcha: H, perks: H, goodfor: H, carcare: H, cars: H, seasons: H, exits: H, sherut: H, dealers: H, shops3: { rest: "hers", say: "A punch card with nine holes. Nobody took it. They should have." },
     timessq: H, timessqPhoto: H, timessqStands: H, timessqPretzel: H, useit: H, useitHoop: H, useitPlay: H, nudnik: H, computerRaid: H, cameos: H, dinaCookie: H, outwork: H, onegame: H, together: H, late: H,
     // (the dark stories of 2026-12-24: hers until ci/latelulu has gone through them one by one)
-    missing: H, kugel: H, oneinch: H, hands: H,
+    kugel: H, oneinch: H, hands: H,
     // ── the world's, the game's: clocks, settings, what was read ──
     arrivals: W, atmos: W, cameosInsurance: W, animals: W, blocktalk: W, broadwayKnown: W, earn: W, gone: W, heistFoot: W, heistSnatch: W, home: W, househours: W, market: W, netping: W, onegameBus: W, pins: W, shops: W, shopsChop: W,
     soldiers: W, subway: W, townsaid: W, worldHome: W, dualsense: W, life: W, whatsnew: W,

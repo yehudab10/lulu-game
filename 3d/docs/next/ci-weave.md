@@ -29,14 +29,15 @@
 | the other book | Books, the raid, Ima, Dreidel | 30 % less to find; the challah has a book in it | done |
 | the brother-in-law on the couch | the mayor's odd job, Ima | he becomes City Hall's night guard with the lantern | done |
 | `ctx.gone` (every dark story) | EVERYBODY › "Out of the office" | an auto-reply says where to look ("there is corn here"); no face, never a notice that somebody is missing; once she has met them she can TELL, and they come home and write to her | done |
-| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "SUPPER IS GETTING COLD. To my husband, who went out for kugel" · Local 12 liked your picture | WAITS for its new version (links.js › READY) |
+| Tunkel's (`ctx.kugel`) | the Back Pages, EVERYBODY › You | "SUPPER IS GETTING COLD. To my husband, who went out for kugel" · Local 12 liked your picture | awake (its new version is clean); comes up when ctx.kugel is on main |
 | Seconds (`ctx.hungry`) | the Back Pages, EVERYBODY | "DINNER, NO CHARGE. Twelve chairs." · somebody in evening clothes | ready |
 | the hitwoman (`ctx.vanish`) | the Back Pages, her computer, the raid | the client's ad with his corner · a picture of a room with one shoe in it | ready |
 | Dr. Lulu (`drlulu:face`) | the Back Pages, EVERYBODY | "FOUND: ONE CHIN" · the Board of Faces zoomed in | ready |
 | the sleeping boss (`bossnap:done`) | scandal, the Shmooze, EVERYBODY | what was in his pockets: she knows something now, and may send it to the paper · "he would like to know what he said" | ready |
 | Nebech (`ctx.insure`) | Mr. Presser, her computer, EVERYBODY | "Insurance cards, that's Berel" · every fourth big claim is a note · a man looked at her ceiling | ready |
 | her laptop stolen (`computer:stolen`) | the other book, the Shmooze | "There's a BOOK in it. My wife read it out loud." She gets the laptop back, or the paper gets the book | done |
-| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done; thermostat, camera and Steve when they land |
+| the late Lulu (`ctx.late.gone`, `late:gone`, `late:back`) | EVERYBODY, the Bureau, Mr. Presser | her page is a page about her (214 people miss her; who writes = whom she met); opened on her OWN desk it is a sign-in: once a played day `ctx.late.noticed(0.5)`, at City Hall it isn't · the Bureau closes her folder, there was cake, and opens it again when she is back · Presser knows the name Lou Lewis from 1991 | built, tested with a stand-in; asleep till ctx.late is on main |
+| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done, all six (the billboard and the camera pay nothing: it goes by how she left, not by the coins) |
 
 All "ready" rows were tried against the five branches merged together (2026-12-24, in a throwaway checkout).
 
@@ -58,8 +59,14 @@ Desk at Ima's → the ad → out of the front door → 300 m on foot to the cart
 ## Money
 Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that matters is the odd jobs + the flower instead of a raid. At its best the flower makes raids never happen, so `weaverules` holds the ceiling: the odd jobs with no raid ever: ordinary hands 338 an hour, very good 760, perfect 1,042, and since every flower shuts them for three played hours, a perfect player ends near 950 against 900 honest ones. (The first version of this check used made-up raid numbers and proved nothing.)
 
+### Played after 977da846c (each has a kept test now)
+- **Tel Aviv** (`weavegone`): Feivel behind the juice cart, by his own words; he said his job in the third person → first person.
+- **The raid with the mailbox** (`weave`, by eye upright): the agents wrote "we came by, we waited" twenty seconds after "we'll come in the morning", and a reload lost it → it comes 0.35 of a day later, from the save; at her door they say it too; an address bought AFTER their letter counts, one mailbox a raid. The second book hidden in the flour: "The books on it are so clean. And there's flour on the keys."
+- **The drive** (`weavedrive`): "Drive around. A phone will ring" was lost on a reload and when another job stood there → saved, and he waits.
+
+- **The couch** (the coordinator: it wasn't in its own picture): the shot is the couch's now (`foot.addFrame`), sideways and upright, and the test looks that it, the man on it and Tova are in it.
+
 ## Left
-- When `ctx.estate` (ci/latelulu, `features/estate/map.js`) is on main: a line for the save `weave`. Dies with her name: `looks`, `name` (the false card), `addr`, `ask`, `cold` (the street's grudge), `boss`. Property: `book`. Stays hers: `t`, `seed`, `done`, `told`.
-- Then who NOTICES the late Lulu (its HOOKS: `ctx.late.gone`, `late:gone / back / paid`): her mailbox is a dead woman's (condolences, spam, a bill), her page on EVERYBODY, "you remind me of somebody", the closed file.
+- ci/latelulu's map has the line for the save `weave` already. Theirs still to weave: the loser of the mansion at the same evening, Dr. Lulu's face for Lou, the auction's buyers.
 - After each of the five lands: play it with the threads in one page, a second consequence each (a false chin for the false name; a claim started on KUKKER and argued at window 2; the late Lulu's own page on EVERYBODY: "214 people miss her").
 - Two for a scene (DARK.md, point 4): a friend distracts whoever is talking to the flower. · EVERYBODY in Lakewood and what it knows about shops. · KUKKER in Israel: only the directory, and there is nobody in it yet.

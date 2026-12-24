@@ -1,7 +1,7 @@
 // features/weave/links-data.js — 🧵 THE THREADS between the dark stories and the rest of the town, the words (roadmap 117, round 2). No imports. links.js knows when; a story that isn't in the game yet simply never comes up.
 /** Ads another story puts in the Back Pages. pin: where it leads. */
 export const ADS = {
-    tunkel: { head: "SUPPER IS GETTING COLD", body: "To my husband, who went out for kugel: finish chewing and come home. To everybody else: is the kugel THAT good? Somebody go and check.", sign: "Mrs. Z., on the folding chair, Kings Highway", pin: "midwood:tunkels", say: "“Go in. Eat. COUNT.”" },
+    tunkel: { head: "SUPPER IS GETTING COLD", body: "To my husband, who went out for kugel: finish chewing and come home. To everybody else: is the kugel THAT good? Somebody go and check.", sign: "Mrs. Z., on the folding chair, Kings Highway", pin: "midwood:tunkels", say: "“Go in. Eat. And then come out and tell me it isn't better than MINE.”" },
     swain: { dark: 1, head: "DINNER, NO CHARGE", body: "Twelve chairs. Come hungry. Nobody has ever complained afterwards.", sign: "Mr. Swain, silver dome, by the pizza", pin: "hungry:swain", say: "“You wrote so quickly. You ARE hungry.”" },
     collar: { head: "SOMEBODY SHOULD GO AWAY", body: "Nicely. Far. I heard there's a girl who once moved a couch.", sign: at => `Collar up, ${at}` , say: "“Don't write. WHISPER.”" },
     baila: { dark: 1, head: "COMPUTER, SLIGHTLY OPINIONATED", body: "Two stores wouldn't sell it. Two stores also let me go. It runs. It runs its MOUTH.", sign: "Baila, a folding table, after dark", say: "“Come after dark. Bring a sweater. It gets hot, but only on one side.”", pin: "baila" },
@@ -26,3 +26,12 @@ export const NOTE = { room: "A picture of a room with one shoe in it", pockets: 
 export const PRESSER = { berel: "Insurance cards I don't do. That's Berel. He sits in the waiting chair at Nebech. He's always waiting." };
 /** Somebody walked off with her laptop, and the other book was in it. */
 export const BLANKET = { from: "The man with the blanket", msg: "I bought a computer. There's a BOOK in it. My wife read it out loud. She says you should be ashamed, and how do you get the goose to sit? You want it back, I'm on Coney Island Avenue. You don't want it back, I know a lady at a newspaper.", back: "The book was still in it. Somebody underlined things." };
+/** The town thinks she fell off a swan (features/latelulu): her own page, the Bureau's folder, the man who sells names. She is Lou, and she reads it. */
+export const LATE = {
+    name: "The late Lulu B.", sub: "Late for the last time. 214 people miss her.", head: "They wrote on your page",
+    wrote: [["Mrs. Glick", "31 times by mistake. Now I come on purpose."], ["Avigail", "She has my sweater. I don't want it back. I want to know where it IS."], ["Spatz", "I forgive the parking spot. The chair doesn't."], ["Mrs. Lerner", "She talked to my brother-in-law for two minutes and he got up. Who talks to HIM now?", "couch"], ["Yenta Kvetchman", "Eleven people told me they were her best friend. I'm printing all of them."]],
+    seen: "Signed in: just now, from her own desk. The moderator finds that interesting.", hall: "Somebody at City Hall reads this page every day. With a mustache.",
+    bureau: "We have closed your folder. There was cake. Ruthie took the clipboard home, she says it's quiet. If you are reading this, please don't. F. Feinkuchen (Agent)",
+    back: { from: "EVERYBODY", msg: "Welcome back! 214 people would like to take back what they wrote. Mrs. Glick is leaving hers up." }, folder: "We have opened your folder again. There's cake in it. F. Feinkuchen (Agent)",
+    presser: "Lou Lewis. From Scranton. Nice. I sold that one in 1991, to a man with a trombone. …Who did your mustache? A CHILD?",
+};
