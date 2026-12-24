@@ -7257,7 +7257,7 @@ A movie is a SCREENPLAY written with a running clock (`film.js › Reel`: `scene
 
 ## The Luftmensch, a car that flies a little (`features/roadster/`, roadmap 106, `ci/roadster`)
 Plan + hand-over `3d/docs/next/ci-roadster.md`. Switch `data.js › SWITCH` (ON; `?roadster=0`: no tarp, no crate, no lift; a car already owned stays a car). Tests `roadster` (the numbers of
-a flight, the body, LIFT, the landings, the rope, leaks), `roadsterget` (the broom, the crate, the wrench, the papers), `roadsterlaw`, `roadsterfriends` (another player sees it). Look at it: `node scripts/roadster/sheet.js out.jpg [night] [lite|full|base]`
+a flight, the body, LIFT, the landings, the rope, leaks), `roadsterget` (the broom, the crate, the wrench, the papers), `roadsterlaw`, `roadsterfriends` (another player sees it), `roadsterimpound` (the whole impound story in it), `roadsterchase`, `roadsterride` (a friend in the seat), `roadsterfield`, `roadstereve`, `roadsternight`. Look at it: `node scripts/roadster/sheet.js out.jpg [night] [lite|full|base]`
 (the model alone, 2 s), `node scripts/roadster/look.js <dir> road fly eyes town parked tarp beauty [up] [night] [rain] [low|medium|high] [touch]`.
 * **The body is a KIT** (`model.js`, `car.js › KITS.luftmensch`): it swaps the convertible's body and wheel meshes for its own round the same Lulu, anchors and wheel nodes; the paint is the copy's own `Body*` materials
   (dirt, gold, dents find them); doors are nodes (`Door_FL/FR`). A skin marked `luft` needs it on EVERY copy: whoever clones `models.lulu` and only paints it calls `car.js › wearBody(obj, key)`. The kit can't be taken off, so
@@ -7269,6 +7269,10 @@ a flight, the body, LIFT, the landings, the rope, leaks), `roadsterget` (the bro
 * **Lands where a car can't be** (water, behind the houses, inside something: `lost()`) → Chaverim's rope: back to the last road she stood on.
 * **The law** (`law.js`): `ctx.law.whoSees(x, z, r)` (the cop himself; `copSees` says only whether). On the road a cop looks once and minds half the time; in the air always. `doubt(kind, c)` = the chance a paper isn't believed (pure).
 * **Getting one** (`get.js`): the tarp + the man who sweeps (Tushla's showroom), Velvel's row, Big Mottel's tiles (`ctx.roadster.tiles(art)`), the wrench. Not in `SKIN_KEYS` / `EV_IDS`: no shop, no tablet lists it.
+* **Getzel's field** (`field.js`): everything is made straight in (u along, d off the road) and `lay()` bends it along the highway; concrete = a `paved` entry; colliders ride in the chunks (carts carry `luft: "cart"`, `i`, and hide while tipped), the pictures are one group built within 620 m
+  (about 8 draws). `inField(s, d)` = the law doesn't look. `carts(at)` = a row of kugel carts that tip, one draw, used by the evening too. `fieldTime(r)` is pure.
+* **The launch evening** (`evening.js`): the drive is `dealers/drive.js`'s trick (her car waits, `setSkin`, `foot.drive({ how: "testDrive" })`); `pack()` puts back the traffic, the colliders, her car, on every way out (scene, title, town). `limits(grade)` is pure. `law.js › W.show` = the police look away.
+* **The night shift** (`night.js`): `dealers/ev.js` asks `ctx.roadster.locked` for its doors and carries two colliders marked `luftGate`. `eye(i, t)` / `lit(x, z, t)` are pure (the four cars' beams, `COVER`). The save: `hot` (the day), `taken` (booked with it: `back()` takes it out of `ownedSkins` once she's out).
 * Events: the list at the top of `index.js`. Never in Dina's mode. Nothing pays a coin.
 
 ## The helicopter (`features/chopper/`, roadmap 102, `ci/chopper`)

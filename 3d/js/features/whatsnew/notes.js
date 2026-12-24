@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-24 ──
+    { id: "nothing-flies", date: "2026-12-24", kind: "small", emoji: "🐄", title: "Nothing flies here", where: "hw:getzel",
+        text: "Getzel has a field, five hoops and a cow. At Tushla there's an evening for people with too much money. And a door that asks questions." },
     { id: "luftmensch", date: "2026-12-24", kind: "small", emoji: "🛸", title: "It says NOT A CAR",
         text: "At Tushla there's a tarp in the corner. Ask the man with the broom. It goes up. Then it comes down, and that part is up to you." },
     { id: "regulars-ask", date: "2026-12-24", kind: "small", emoji: "🫶", title: "They're asking for you",

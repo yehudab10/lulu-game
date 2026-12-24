@@ -7,6 +7,7 @@
 //
 //  ctx.roadster = { on, mine, flying, tiles(art) (carcare's body shop), debug }
 //  events: roadster:bought { how } · roadster:crate · roadster:built { ok } · roadster:peek · roadster:up { ramp } · roadster:land { g: soft | ok | hard | bad | lost, v, t, top }
+//          roadster:field { phase: go | done, t, best } · roadster:hoop { i, ok } · roadster:cart · roadster:evening { phase: in | drive | over | sold | let | poor | abort } · roadster:night { phase: in | seen | full | alarm | away | plate | back }
 //          roadster:roof { car } · roadster:rope · roadster:overcop · roadster:ticket { what, n } · roadster:paper { kind, phase } · roadster:permit
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit } from "../../core/ctx.js";
