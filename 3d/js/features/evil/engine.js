@@ -17,6 +17,7 @@ export function open(id, front = null) {
     delete S.after[id];
     const r = S.runs[id] = R.blank(id, `${id}|${++S.n}|${today()}`, S.played);
     r.front = front; r.stock = 4;       // (a few to start with, so somebody comes in while she's still looking round)
+    if (SCHEMES[id].opened) SCHEMES[id].opened(r);
     save(); log("open", { id });
     emit("stat", { id: "evilOpened", n: 1 }); emit("evil:open", { id });
     return "";
@@ -70,7 +71,7 @@ export function end(id, how, o = {}) {
 function mark(id, how, r) {
     const M = { raid: { crooked: 2, wild: 1 }, mob: { crooked: 2, wild: 2 }, sold: { crooked: 1 }, closed: { crooked: 1 }, sorry: { kind: 2, generous: 1 } }[how];
     try { ctx.react.did("evil:" + how, M, ["feldman", "gold"], "street"); } catch (e) { /* no react */ }
-    if ((how === "raid" || how === "mob") && r.gross > 250) try { ctx.power.scandal({ head: { cure: "IT WAS PICKLE JUICE", holes: "SHE DUG IT, THEN SHE FIXED IT", loans: "900 PERCENT AND A COUCH", aunts: "IT WAS A TRIANGLE", geese: "ONE GOOSE, FOUR CHANDELIERS", cells: "LOCKED UP FOR HUMMING", balloons: "SHE SOLD TO BOTH SIDES OF THE HEDGE", potatoes: "SHE HAD ALL THE POTATOES", retreat: "31 MINIVANS, BREATHING" }[id], size: r.gross > 900 ? 3 : 2, src: "evil" }); } catch (e) { /* no paper */ }
+    if ((how === "raid" || how === "mob") && r.gross > 250) try { ctx.power.scandal({ head: { cure: "IT WAS PICKLE JUICE", holes: "SHE DUG IT, THEN SHE FIXED IT", loans: "900 PERCENT AND A COUCH", aunts: "IT WAS A TRIANGLE", geese: "ONE GOOSE, FOUR CHANDELIERS", cells: "LOCKED UP FOR HUMMING", balloons: "SHE SOLD TO BOTH SIDES OF THE HEDGE", potatoes: "SHE HAD ALL THE POTATOES", faces: "THE DOCTOR IS A CEREAL BOX", retreat: "31 MINIVANS, BREATHING" }[id], size: r.gross > 900 ? 3 : 2, src: "evil" }); } catch (e) { /* no paper */ }
 }
 
 // ── time ──
@@ -81,9 +82,10 @@ const tenants = () => { try { return ctx.landlady && ctx.landlady.on ? Object.va
 /** One customer's worth of time for one scheme. */
 export function beat(id) {
     const r = S.runs[id]; if (!r) return null;
-    const had = r.stock, det0 = R.stage(r.heat), e = R.beat(r, nameFor(id)), X = SCHEMES[id];
+    const had = r.stock, det0 = R.stage(r.heat), X = SCHEMES[id], e = (X.beat || R.beat)(r, nameFor(id));      // (X.beat: a scheme that lives off her hands, drlulu/rules.js)
+   
     if (had && !r.stock) tell(id, "empty" + r.beats, X.empty);
-    if (e.visit) { const L = r.seenVisits % 3 === 0 ? tenants() : []; r.visit = L.length ? "t" + L[r.seenVisits % L.length] : r.seenVisits % X.visitors.length; }
+    if (e.visit && X.comes) r.visit = X.comes(r); else if (e.visit) { const L = r.seenVisits % 3 === 0 ? tenants() : []; r.visit = L.length ? "t" + L[r.seenVisits % L.length] : r.seenVisits % X.visitors.length; }
     if (e.offer) { r.visit = "offer"; r.bid = e.offer; }
     // (the notebook: whoever it is starts asking when the file gets thicker, and goes on standing there)
     if (R.stage(r.heat) > det0 && R.stage(r.heat) >= 2) r.asks = R.stage(r.heat);

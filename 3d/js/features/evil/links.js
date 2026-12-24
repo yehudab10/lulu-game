@@ -12,6 +12,7 @@ export function word(id) {
     if (r.visit === "offer") return "A man with a briefcase is waiting outside";
     if (r.asks) return `${X.detective.name} has a question for you`;
     if (r.visit != null) return "A customer is waiting outside. Not to buy";
+    if (X.word) return X.word(r);
     if (!r.stock) return "Nothing left to sell";
     if (R.stage(r.heat) >= 3) return "Somebody is measuring the door";
     return ["Quiet. Suspiciously quiet", "People come in", "People come in and tell their friends", "There's a line", "There's a line, and it's angry"][r.greed - 1];
@@ -40,7 +41,7 @@ on("evil:dial", e => {
 });
 /** 💻 What stays in her computer when she got away with it (features/computer › the small door to the raid; does nothing without it): sold or shut in time, once a scheme.
  *  Everybody got their money back = nothing to find. A court that has dealt with it = answered. */
-const NOTE = { cure: "The real recipe: pickle juice", holes: "A map of the holes, with dates", loans: "Page nine, unglued", aunts: "The chart. It's a triangle", geese: "A list of the geese. One goose", cells: "A law, handwritten, still wet", balloons: "Two order books, one hedge", potatoes: "4,209 potatoes, by name", retreat: "31 sets of keys, in a list" };
+const NOTE = { cure: "The real recipe: pickle juice", holes: "A map of the holes, with dates", loans: "Page nine, unglued", aunts: "The chart. It's a triangle", geese: "A list of the geese. One goose", cells: "A law, handwritten, still wet", balloons: "Two order books, one hedge", potatoes: "4,209 potatoes, by name", retreat: "31 sets of keys, in a list", faces: "Before and after. Mostly after" };
 on("evil:end", e => {
     if (e.how !== "sold" && e.how !== "closed") return;
     const n = e.gross | 0; if (n < 150) return;
