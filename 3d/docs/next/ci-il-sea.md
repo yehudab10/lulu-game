@@ -21,3 +21,5 @@ What and where: ARCHITECTURE › An apartment on paper, FEATURES › onpaper. De
 - The seventh floor is decided on the spot (up, or it comes down that afternoon): she sees it, nobody writes to her later.
 - No coins from the committee: Mazal owes her one (features/guys).
 Not done: friends each see their own lot. Nothing sells the flat once she lives in it (on purpose; ask the owner if he wants it).
+
+**Found late (both parts):** an empty lot inside a town block must say so (`ctx.useit.lots(fn)`), or `features/unstuck` takes her for trapped after two seconds and puts her on the sidewalk. A `foot.script` with `ctx.cam.cinematic` needs `ctx.cam.snap()` (a cut) or `blend()` (a glide) first: otherwise it eases in from the last scene's shot. Test `onpaperpaths` plays the favor, the permit, the seventh floor coming down and the note.

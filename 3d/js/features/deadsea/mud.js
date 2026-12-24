@@ -76,7 +76,7 @@ export function start() {
     const F = F_(); if (M.on || !F || !ctx.foot.script) return false; if (!C.swim) swim(true, true);
     const L = F.lulu, a = Math.atan2(L.obj.position.x - toWorld(PIT.x, 0).x, L.obj.position.z - toWorld(0, PIT.z).z), at = toWorld(PIT.x + Math.sin(a) * PIT.r * 0.75, PIT.z + Math.cos(a) * PIT.r * 0.75);
     Object.assign(M, { on: true, t: 0, h: Math.PI * 0.08, zone: 3, hx: 0, hy: 0, lx: 0, ly: 0, at, dry: M.dry > 0.3 ? 0 : M.dry, drying: false, cy: 0.5, full: false });
-    const ok = ctx.foot.script({ hand: true, handWord: "DONE", noPickups: true, update, camera, abort: end }); if (!ok) { M.on = false; return false; }
+    if (ctx.cam.blend) ctx.cam.blend(0.5); const ok = ctx.foot.script({ hand: true, handWord: "DONE", noPickups: true, update, camera, abort: end }); if (!ok) { M.on = false; return false; }
     document.addEventListener("pointermove", onMove, true); say(pick(MUD.start), 2.6); tone(160, 0.3, "sine", 0.08, 90); emit("deadsea:mud", { ev: "start" }); return true;
 }
 function end() { M.on = false; ptr = null; document.removeEventListener("pointermove", onMove, true); const F = F_(); if (F && F.lulu) F.lulu.hand = null; H.prompt(""); }

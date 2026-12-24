@@ -33,6 +33,7 @@ export function start(quick = false) {
     const B = FL.B = PH.make(p.x, p.z, F.lulu.obj.rotation.y); FL.lookT = 9; FL.side = p.x > 10 ? -1 : 1;
     B.vx = (F.vel ? F.vel.x : 0) * 0.5; B.vz = Math.min(F.vel ? F.vel.z : 0, -0.4) * 0.6; B.vt = quick ? 1 : 2.6; B.vy = 1.7; B.h = Math.PI;
     Object.assign(FL, { on: true, read: 0, reading: false, row: 0, rope: 0, up: 0, sec: 0, leaving: false, near: null });
+    if (ctx.cam.blend) ctx.cam.blend(0.5);          // (from where the lens is now, not from the last scene's shot)
     const ok = ctx.foot.script({ hand: true, handWord: "", noPickups: true, keepVel: false, update, camera, abort: stop });
     if (!ok) { FL.on = false; return false; }
     S.floats = (S.floats | 0) + 1; saveSoon();

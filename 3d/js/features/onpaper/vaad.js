@@ -38,7 +38,7 @@ const liftY = f => (f - 1) * SITE.FH + 1.25;
 export function lift() {
     const V = SITE.SITE; if (!V.lift || LF.on || !ctx.foot.script) return false; const cab = V.lift, top = N, at = SITE.world(SITE.BX / 2 + 0.6, 0, 4.4), from = SITE.world(9.5, 7.2, 19), look = SITE.world(3.4, 6.2, 0); Object.assign(LF, { on: true, y: 2.52, v: 0, ok: 0, say: 0.4, t: 0, roof: false }); cab.position.y = liftY(LF.y);
     const end = () => { LF.on = false; H.prompt(""); };
-    const ok = ctx.foot.script({ hand: true, handWord: "CRANK", noPickups: true, update(dt, P, F) {
+    if (ctx.cam.blend) ctx.cam.blend(0.5); const ok = ctx.foot.script({ hand: true, handWord: "CRANK", noPickups: true, update(dt, P, F) {
         const L = F.lulu; LF.t += dt; L.obj.position.x += (at.x - L.obj.position.x) * Math.min(1, dt * 4); L.obj.position.z += (at.z - L.obj.position.z) * Math.min(1, dt * 4); F.pos.set(L.obj.position.x, 0, L.obj.position.z); L.face(V.g.position.x, V.g.position.z, dt, 5);
         const k = ctx.dialogOpen ? 0 : -input.moveY + (input.interactHeld ? 0.8 : 0); L.update(dt, { walk: 0, dance: false, cheer: false, point: Math.abs(k) > 0.2 && Math.sin(LF.t * 11) > 0 });
         // (it's heavy: it answers late, and it wants to go down)
