@@ -16,7 +16,8 @@ The shared plan is `ISRAEL2.md`. This is the plan and the hand-over of this bran
 4. ✅ The chair, the errands, tales, a lead, the benchmark, docs, notes.
 
 ## Known, and next
-- The errands' minutes in the money sim are a model (`rules.js › PLAYERS`), not yet timed on a real player: time one and set `ERRAND.quick / slow`.
+- Errands timed by `misradtime` (a bot at her own speed: 123–155 s with the tea, ~192 s the long way round): `ERRAND.quick` 180. A person hasn't been timed.
+- Two players in the office: `misradfriends`. A second potato found out in one day ends at the station (`ctx.abroad.trouble`).
 - Looked at in software WebGL only, LOW (eight people), MEDIUM and HIGH, by day; the street by night too. 51–65 draws, 61–86k triangles; in and out six times leaks nothing (`misradleak`).
-- `alive` is red on main too (it stops at `bjWedding`; an error in `jewels/show.js › shapeOf`): not from here.
+- `alive` was red because the test opens every room bare: `bjWedding`, `bjStairs` now say they need their job and Karatnik's its pieces (`needs`).
 - Ideas not built: a friend who holds her place by herself; Geula's son the dentist; Window 3 comes back from lunch.

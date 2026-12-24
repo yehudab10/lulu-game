@@ -50,5 +50,5 @@ ctx.misrad = {
     has: p => M.live() && M.has(p), want: M.want, check: M.check,
     papers: { kind: M.kind, give: M.give, tear: M.tear, name: M.nameOf, all: () => Object.keys(PAPERS) },
     hours, enter, back: () => setState("footRun", { resume: "interior" }),
-    debug: { S: M.S, F: M.F, R, PAPERS, OX, CH, reset() { Object.assign(M.S, { papers: {}, wants: {}, torn: 0, visits: 0, done: 0, geula: 0, file: null, chair: 0, forged: 0, errand: null, client: null, wait: 0, day: "", today: 0, earned: 0, sat: "", met: 0 }); M.saveSoon(); } },
+    debug: { S: M.S, F: M.F, R, PAPERS, OX, CH, reset() { Object.assign(M.S, { papers: {}, wants: {}, torn: 0, visits: 0, done: 0, geula: 0, file: null, chair: 0, forged: 0, errand: null, client: null, wait: 0, day: "", today: 0, earned: 0, sat: "", met: 0, spudDay: "", spuds: 0 }); M.saveSoon(); } },
 };

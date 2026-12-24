@@ -126,7 +126,7 @@ async function talk(rt) {
     for (let first = true; !rt.disposed; first = false) { const i = await rt.choose(WHO.k, first ? pick(["Sit. Don't sit. What is it?", "*puts down the loupe* …Yes.", "Talk. I listen with this ear, the other one is for the door."]) : "What else?", [...l.map(b => (typeof b.label === "function" ? b.label(rt) : b.label)), "‹ Nothing, thanks"], { ...FACE.k, person: rt.byId.k }); const b = l[i]; if (!b) return; if ((await b.run(rt)) === "stop") return; }
 }
 defineInterior({
-    id: SHOP.room, name: "Karatnik's", short: "the jeweler", emoji: "💎", title: "💎 KARATNIK", tagline: "diamonds · gold · sighs", model: "jewels_shopkit", models: ["npcMan"], music: "../story-relax.mp3", light: "indoor", sky: "#0d2e27", ceil: H - 0.3,
+    id: SHOP.room, needs: () => !!PRE.M, name: "Karatnik's", short: "the jeweler", emoji: "💎", title: "💎 KARATNIK", tagline: "diamonds · gold · sighs", model: "jewels_shopkit", models: ["npcMan"], music: "../story-relax.mp3", light: "indoor", sky: "#0d2e27", ceil: H - 0.3,
     bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.3, z1: D / 2 - 0.35 }, cam: { dist: 4.6, height: 2.6, lookY: 0.7 },
     build(rt) {
         rt.data.less = {}; rt.data.asked = {}; S.visits = (S.visits | 0) + 1; saveSoon(); const M = PRE.M; buildSet(rt, M);
