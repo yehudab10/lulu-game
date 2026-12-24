@@ -115,6 +115,8 @@ module.exports = {
     const far = await said("line0", "q.obj.position.x += 40");
     t.check(`a person 40 m away (the lobby, seen from her hotel room): their line isn't drawn (opacity ${far})`, far === 0);
     await g(`(() => { const o = __interiors.room.byId.line0.p.obj.position; o.x = ${home0.x}; o.z = ${home0.z}; return true; })()`);
+    // (with no ✋ of his in reach: standing at somebody's, the lens turns round to them, so put behind it he was back in the picture half a second on)
+    await g(`(() => { for (const h of __interiors.room.hots) if (h.who === "line0") { h.__on = h.enabled; h.enabled = () => false; } return true; })()`); await t.frames(30);
     const behind = await said("line0", "{ const c = r.set.camera.position, L = r.lulu.obj.position; q.obj.position.x = c.x + (c.x - L.x) * 0.6; q.obj.position.z = c.z + (c.z - L.z) * 0.6; }");
     t.check(`a person behind the lens (off her screen): their line isn't drawn — not slid onto the edge (opacity ${behind})`, behind === 0);
     await g(`(() => { const o = __interiors.room.byId.line0.p.obj.position; o.x = ${home0.x}; o.z = ${home0.z}; return true; })()`);
@@ -132,6 +134,7 @@ module.exports = {
     };
     const offS = await snore("{ const c = r.set.camera.position, L = r.lulu.obj.position; q.obj.position.x = c.x + (c.x - L.x) * 0.6; q.obj.position.z = c.z + (c.z - L.z) * 0.6; }");
     t.check(`a snore from someone behind the lens draws no burst on her picture (${JSON.stringify(offS.slice(0, 2))})`, offS.length === 0);
+    await g(`(() => { for (const h of __interiors.room.hots) if (h.who === "line0") h.enabled = h.__on; return true; })()`); await t.frames(20);
     const onS = await snore("");
     t.check(`…from someone in view, the burst pops (${JSON.stringify(onS.slice(0, 1))})`, onS.length > 0);
   },

@@ -49,7 +49,7 @@ module.exports = {
         await g(`(window.__follow = () => { const S = ${q}; if (!S) return window.__cam; const s = Math.sin(S.h), c = Math.cos(S.h); return [S.x + s * ${back} + c * ${side}, ${up}, S.z + c * ${back} - s * ${side}, S.x, ${up * 0.55}, S.z, 62]; }, true)`);
         await cam(`${name}-${when}`, [-90, 3, 300], [-80, 3, 330], 8, 62); await g(`(window.__follow = null, true)`);
       }
-      const during = async id => { if (want(`${id}-${when}`)) await t.until(`(() => { const T = __lulu3d.ctx.timessq.debug.traffic; return T.t && ((T.t - ${flow.CROSSINGS.find(c => c.id === "bw-tip").win[0]} - 5) % 60 + 60) % 60 < 3; })()`, "people cross", 70000); };
+      const during = async id => { if (want(`${id}-${when}`)) await t.until(`(() => { const T = __lulu3d.ctx.timessq.debug.traffic; return T.t && ((T.t - ${flow.CROSSINGS.find(c => c.id === "bw-tip").win[0]} - 5) % 60 + 60) % 60 < 3; })()`, "people cross", 240000); };      // (the light keeps the wall's clock, a wait is counted in frames: 70 s of frames could be over before the minute was)
       await cam(`agent-${when}`, [-84.4, 1.9, 310.5], [-86.5, 1.5, 305.2], 14, 58); await cam(`box-${when}`, [-79, 11, 292], [-80, 0, 334], 14, 66);
       await during("cross");
       await cam(`cross-${when}`, [-79, 4.2, 288], [-79, 2, 312], 14, 72); await cam(`jam-${when}`, [-76.5, 2.6, 304], [-81.5, 1.2, 262], 14, 62);

@@ -188,5 +188,6 @@ import "./regulars/index.js";      // 🫶 people who ask for her (roadmap 104 B
 import "./bigshot/index.js";        // 🕴️ do you know who I am? (roadmap 99, ci/bigshot; `?bigshot=0` off): the people who walk behind her (hired from Mr. Koppel by the bank), their car, their feelings, their wage on THE BILLS
 import "./guys/index.js"; import "./guys/jobs.js";          // 🫱 I know a guy (roadmap 107, ci/il-office; `?guys=0` off): favors in Israel, held by people, one door each, and then THEY call (ctx.guys)
 import "./misrad/index.js";        // 🪟 Window 4 (roadmap 107, ci/il-office; `?misrad=0` off): City Hall on Yaffo, a line with no numbers, papers other features ask for (ctx.misrad)
+import "./gone/index.js"; import "./gone/stage.js";         // 🧳 who has vanished, and where they really are (roadmap 113, ci/vanish; `?gone=0` off): one saved list for every dark story, little carts in Tel Aviv, Jerusalem and Midwood (ctx.gone)
 import "./connect/talk.js";        // 🗣️ the talk of the town: people bring up what she did elsewhere (tales.js), and tell her about what she's never tried (leads.js → her Map)
 import "./connect/door.js";        // 🚪 somebody is at the door of her own home: who knows her, and why tonight (guests.js)
