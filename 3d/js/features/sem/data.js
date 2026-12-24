@@ -59,7 +59,7 @@ export const LIST = {
     lulu: ["I'm in SEM? Ima signed me up? …Ima signed me up.", "Eleven weeks late. A personal best.", "Okay. I'm a sem girl now. I should buy the sweatshirt."],
 };
 
-/** Israel's clock (ctx.il): curfew, the classes, meals. Hours are fractional (23.5 = 11:30 pm). */
+/** By the hour on the street (ctx.il.ilHour — the sky's): curfew, the classes, meals. Hours are fractional (23.5 = 11:30 pm). */
 export const CLOCK = {
     curfew: 23.5, curfewThu: 24.5, wakeup: 6,         // Thursday night: half past midnight (everybody's at Ben Yehuda)
     onTime: 18,                                        // from here till curfew, walking into the dorm is "on time"

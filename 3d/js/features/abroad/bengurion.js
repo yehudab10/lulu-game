@@ -227,7 +227,7 @@ async function kerb(rt) {
     if (rt.disposed || i < 0 || i >= D.length) return;
     await rt.say(L.bgKerb.who, fill(L.bgKerbGo, { name: D[i].name }), o);
     note("kerb", { to: D[i].id });
-    rt.opts.exit = () => transit(() => { S.at = D[i].id; arrive(() => D[i].go()).then(ok => { if (!ok) { S.at = "benGurion"; ctx.abroad.startAbroad(); } }); }, `🚐 → ${D[i].name}`, "the sherut");
+    rt.opts.exit = () => ctx.sherut && ctx.sherut.on && ctx.sherut.ride({ from: "benGurion", to: D[i].id, pay: 0 }) ? null : transit(() => { S.at = D[i].id; arrive(() => D[i].go()).then(ok => { if (!ok) { S.at = "benGurion"; ctx.abroad.startAbroad(); } }); }, `🚐 → ${D[i].name}`, "the sherut");
     rt.leave();
 }
 async function desk(rt) {
