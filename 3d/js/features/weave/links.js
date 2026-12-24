@@ -1,9 +1,10 @@
 // features/weave/links.js — 🧵 THE THREADS: what one story does in another (roadmap 117, round 2; the table: 3d/docs/next/ci-weave.md). Every line here is an optional call: a story that isn't in the
 // game, or is switched off, is simply never mentioned, and each of them works without this file. Nothing pays, nothing pops up: it is an ad, a line on a page, a note, a letter a day later.
 import { ctx, on } from "../../core/ctx.js";
-import { ADS, LOOK, GONE, NOTE } from "./links-data.js";
-import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, evidence, letter, did } from "./state.js";
+import { ADS, BLANKET, LOOK, GONE, NOTE } from "./links-data.js";
+import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, evidence, letter, did, herSay } from "./state.js";
 import { ad } from "./pages.js";
+import { crooked } from "./otherbook.js";
 
 const ping = id => safe(() => (ctx.pins.discover && ctx.pins.discover(id), ctx.pins.ping(id, { from: "weave" }) !== false && !!ctx.pins.get(id)), false);
 const T = S.told;
@@ -15,10 +16,17 @@ ad({ id: "x_collar", head: ADS.collar.head, body: ADS.collar.body, get sign() { 
 const corner = () => safe(() => { const D = ctx.vanish.debug; return D.CORNERS[D.S.offer.corner % D.CORNERS.length].name; }, "");
 ad({ id: "x_chin", head: ADS.chin.head, get body() { return ADS.chin.body(S.chin || "somebody"); }, sign: ADS.chin.sign, when: () => !!S.chin, go: () => { S.chin = ""; saveSoon(); return ADS.chin.say; } });
 
+simple("gate", () => !!S.told.gate);
+on("nudnik:out", e => { if (live() && e && e.pay > 0 && !S.told.gate) { S.told.gate = 1; saveSoon(); } });
+/** Her laptop left with somebody else (features/computer): whatever she had in Books went along. She gets it back, or a lady at a newspaper does. */
+on("computer:stolen", () => { if (!live() || S.book || !crooked()) return; S.told.blanket = 1; R.later(S, "blanket", 0.25); R.later(S, "blanketSold", 3); saveSoon(); note("blanket", {}); });
+on("computer:found", () => { if (!S.told.blanket) return; delete S.told.blanket; S.later = S.later.filter(x => !/^blanket/.test(x.id)); saveSoon(); herSay(BLANKET.back); });
+export const blanket = () => { if (S.told.blanket) letter(BLANKET.from, BLANKET.msg, "🧺", "#6D4C41"); }, blanketSold = () => { const had = S.told.blanket; delete S.told.blanket; saveSoon(); return !!had; };
+
 // ── who has been looking at her ──
 MORE_LOOK.push(() => {
     const L = []; if (safe(() => ctx.insure.on && ctx.insure.debug.S.claims.length > 0, false)) L.push(LOOK.glass); if (safe(() => ctx.hungry.on && ctx.hungry.last, null)) L.push(LOOK.dome); if (safe(() => ctx.vanish.on && ctx.vanish.done.length > 0, false)) L.push(LOOK.collar);
-    if (safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
+    if (safe(() => ctx.kugel.on && ctx.kugel.knows, false)) L.push(LOOK.dishes); if (safe(() => ctx.drlulu.on && ctx.drlulu.faces().length > 2, false)) L.push(LOOK.board); if (S.told.gate) L.push(LOOK.vacuum); if (S.boss) L.push(LOOK.boss(S.boss)); return L;
 });
 
 // ── what happened there is known here ──

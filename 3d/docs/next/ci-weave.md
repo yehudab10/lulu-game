@@ -35,6 +35,8 @@
 | Dr. Lulu (`drlulu:face`) | the Back Pages, EVERYBODY | "FOUND: ONE CHIN" · the Board of Faces zoomed in | ready |
 | the sleeping boss (`bossnap:done`) | scandal, the Shmooze, EVERYBODY | what was in his pockets: she knows something now, and may send it to the paper · "he would like to know what he said" | ready |
 | Nebech (`ctx.insure`) | Mr. Presser, her computer, EVERYBODY | "Insurance cards, that's Berel" · every fourth big claim is a note · a man looked at her ceiling | ready |
+| her laptop stolen (`computer:stolen`) | the other book, the Shmooze | "There's a BOOK in it. My wife read it out loud." She gets the laptop back, or the paper gets the book | done |
+| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | "It opens by itself now. Please come and do the garage." · a gray vacuum went over her page | done |
 
 All "ready" rows were tried against the five branches merged together (2026-12-24, in a throwaway checkout).
 
