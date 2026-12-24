@@ -283,7 +283,7 @@ const holiday = () => {
 
 export function weatherReset() {
     Object.assign(W, { kind: "clear", t: rand(55, 95), rainT: 0, snowT: 0, fogT: 0, rainbowT: 0, strikeT: -99, thunderAt: -1, forced: false, pinned: null });
-    S.rain = S.snow = S.fog = S.wet = S.snowCover = S.flash = S.rainbow = 0;
+    S.rain = S.snow = S.fog = S.wet = S.snowCover = S.flash = S.rainbow = S.grey = 0;
     S.cloud = W.fairCloud = rand(0.12, 0.42);
     S.wind.set(rand(-1.5, 1.5), 0, rand(-1.5, 1.5));
     if (holiday() === "chanukah" && Math.random() < 0.5) W.t = rand(15, 30);   // Chanukah: snow comes sooner
@@ -320,7 +320,7 @@ export function startWeather(kind, strength = 1, instant = false, dur = 0) {
 }
 
 function announce(kind, strength) {
-    if (kind === "clear") return;          // (it said "Rain!" on foot when the sky cleared)
+    if (kind === "clear" || (kind === "snow" && W.away)) return;          // (Jerusalem says it itself: ilstreet/snow.js) (it said "Rain!" on foot when the sky cleared)
     const fp = S.fp;
     // (on foot the car's lines — "hold the wheel", "headlights on", "use your low beams" — are wrong: her own words)
     const foot = ctx.state === "footRun" || !!(ctx.foot && ctx.foot.active);
@@ -365,9 +365,11 @@ export function weatherTick(dt) {
     S.fog = approach(S.fog, W.fogT, W.fogT > S.fog ? 0.12 : 0.09, dt);
     S.wet = approach(S.wet, S.rain > 0.08 ? Math.max(S.wet, Math.min(1, S.rain * 1.4)) : 0, S.rain > 0.08 ? 0.12 : 0.022, dt);
     S.snowCover = approach(S.snowCover, S.snow > 0.15 ? Math.min(1, S.snow * 1.2) : 0, S.snow > 0.15 ? 0.022 : 0.015, dt);
+    S.grey = approach(S.grey, (W.away && W.away.grey) || 0, 0.05, dt);
+    if (W.away) S.snowCover = approach(S.snowCover, W.away.cover || 0, 0.05, dt);      // (abroad: how much lies there is that sky's own — ci/il-street)
     const cloudWant = Math.max(S.rain > 0.02 || W.rainT > 0 ? 0.98 : 0, S.snow > 0.02 ? 0.9 : 0, S.fog * 0.6);
     if (cloudWant > S.cloud) S.cloud = approach(S.cloud, cloudWant, 0.06, dt);
-    else if (W.kind === "clear" && S.rain < 0.05 && S.snow < 0.05) S.cloud = approach(S.cloud, W.fairCloud || 0.3, 0.02, dt);
+    else if (W.kind === "clear" && S.rain < 0.05 && S.snow < 0.05) S.cloud = approach(S.cloud, W.fairCloud || 0.3, W.away && W.fairCloud > S.cloud ? 0.035 : 0.02, dt);
     W.rainbowT = Math.max(0, W.rainbowT - dt);
     S.rainbow = approach(S.rainbow, W.rainbowT > 0 ? 1 : 0, W.rainbowT > 0 ? 0.08 : 0.12, dt);
     if (S.rainbow > 0.3 && !rainbowSaid) rainbowSaid = say(pick(["🌈 A rainbow! Make a bracha!", "🌈 Rainbow! Dina's gonna want a picture"]), "gold", 4);

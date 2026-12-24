@@ -96,22 +96,27 @@ function tick(dt) {
     S.fp = !!(ctx.cam && ctx.cam.mode === 2 && def.driving && !def.camera && !(ctx.foot && ctx.foot.active));
     try { S.biome = (ctx.world.biomeAt(ctx.car.s) || {}).name || ""; } catch (e) { S.biome = ""; }
 
+    // 🇮🇱 (ci/il-street) abroad the sky is that country's own: ctx.region.weather() → { kind, strength, fair, cover } | null (features/ilstreet/sky.js: off the
+    //  shared clock, so friends there are under the same one); the hour, the wind and the stars stay the world's
+    const away = !own && mode === "cruise" && ctx.region && ctx.region.abroad && typeof ctx.region.weather === "function" ? ctx.region.weather() : null;
     // the clock runs while you drive (or walk) in Cruise
     if (sky && !own) {
         if (ctx.G.mode !== "party" && ownClock === null) ownClock = S.clock;
         // (a test's / dev's debug pin — debug.freeze(), debug.weather(kind) — wins over the shared sky: sweepcamera's
         //  "a clear noon" walked into the world clock's night + rain online, a dark street the watchdog read as 'flat')
         if (!frozen) S.clock = sky.clock();
-        const pw = W.pinned ? null : sky.weather();
+        const pw = W.pinned || away ? null : sky.weather();
         if (pw && (pw.kind !== W.kind || !W.forced)) { W.forced = true; W.party = true; startWeather(pw.kind, pw.strength, false, 9999); }
         // 🌍 the world's sky details (multiplayer's worldSky: the rainbow, the wind, the clouds, the lightning — weather.js)
         W.sky = world ? sky : null;
         if (world) {
-            if (sky.rainbow && sky.rainbow()) W.rainbowT = Math.max(W.rainbowT, 1);
+            if (!away && sky.rainbow && sky.rainbow()) W.rainbowT = Math.max(W.rainbowT, 1);
             if (sky.wind) { const [wx, wz] = sky.wind(); S.wind.set(wx || 0.01, 0, wz); }
-            if (sky.fair) W.fairCloud = sky.fair();
+            if (sky.fair && !away) W.fairCloud = sky.fair();
         }
-    } else if (W.party) { W.party = false; W.forced = false; W.sky = null; }
+    } else if (W.party && !away) { W.party = false; W.forced = false; W.sky = null; }
+    W.away = away && !W.pinned ? away : null;
+    if (W.away) { W.fairCloud = away.fair; if (away.kind !== W.kind || !W.forced || Math.abs(away.strength - W.strength) > 0.04) { W.forced = true; W.party = true; startWeather(away.kind, away.strength, false, 9999); } }
     if (own && ctx.G.atmosClear) { if (W.kind !== "clear" && !W.forced) startWeather("clear"); W.t = Math.max(W.t, 30); }
     if (!sky && !own && mode === "cruise" && S.dt && !frozen && (st === "playing" || st === "footRun" || st === "intro" || st === "wrecked")) {
         S.clock = dayAdvance(S.clock, S.dt);        // (core/daytime.js: ~30 real minutes a day, a short night)

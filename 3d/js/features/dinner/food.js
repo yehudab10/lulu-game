@@ -27,6 +27,9 @@ const DISH = {
 };
 for (const s of SALADS) DISH[s.id] = (r, seed) => (s.id === "hummus" ? [["#E3C991", 0, 0.02, 0, r * 0.85, 0.022, r * 0.85, 0], ["#EBD6A5", 0.02, 0.034, 0.01, r * 0.6, 0.016, r * 0.55, 0], ["#C0A02A", 0, 0.045, 0, r * 0.3, 0.01, r * 0.3, 0]] : heap(s.c, r * 0.75, 8, 0.03, seed));
 
+/** Another kitchen's plate (features/km101): its id + colours, piled like a salad. */
+export function addDish(id, colors, n = 8) { if (!DISH[id]) DISH[id] = (r, seed) => heap(colors, r * 0.75, n, 0.03, seed); }
+
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0);
 const PLATES = 70, BLOBS = 560;
 export class Food {

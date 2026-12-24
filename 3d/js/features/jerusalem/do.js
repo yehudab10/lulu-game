@@ -235,7 +235,9 @@ async function guideMenu(r) {
     R.busy = true;
     try {
         if (!R.tour) {
-            const i = await choose(GO.name, TOUR.ask, TOUR.opts, GO.o);
+            const fav = ctx.guys && ctx.guys.biz ? ctx.guys.biz("moti") : null, hi = ctx.guys && ctx.guys.greet ? ctx.guys.greet("moti") : "";
+            const i = await choose(GO.name, hi || TOUR.ask, fav ? [...TOUR.opts, "🫱 " + fav.label] : TOUR.opts, GO.o);
+            if (fav && i === TOUR.opts.length) { R.busy = false; await fav.act(); return; }
             if (i === 0) { startTour(r); await runStop(0); }
             else if (i === 1) { R.busy = false; ctx.town.chat && ctx.town.chat(r); }
             else if (i === 2) await gsay(TOUR.notNow);
@@ -468,7 +470,10 @@ async function zvikaMenu() {
     try {
         for (let n = 0; n < 6; n++) {
             talking("zvika");
-            const i = await choose(ZVIKA.name, n ? "So? We play?" : ZVIKA.ask, ZVIKA.opts, ZO);
+            // (ci/il-office: a favor for him, or what stands between the two of them — features/guys)
+            const fav = ctx.guys && ctx.guys.biz ? ctx.guys.biz("zvika") : null, hi = !n && ctx.guys && ctx.guys.greet ? ctx.guys.greet("zvika") : "";
+            const i = await choose(ZVIKA.name, hi || (n ? "So? We play?" : ZVIKA.ask), fav ? [...ZVIKA.opts.slice(0, 3), "🫱 " + fav.label, ZVIKA.opts[3]] : ZVIKA.opts, ZO);
+            if (fav && i === 3) { R.busy = false; await fav.act(); return; }
             if (i === 0) { R.busy = false; await playZvika(); return; }
             if (i === 1) { for (const l of ZVIKA.rules) await say(ZVIKA.name, l, ZO); continue; }       // ("not now" on one goes back to the others)
             if (i === 2) { talking("zvika"); await say(ZVIKA.name, pick(ZVIKA.chat), ZO); continue; }

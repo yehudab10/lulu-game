@@ -264,7 +264,7 @@ export function clear(why = "clear") {
     return true;
 }
 /** She crossed the sea: a light on something over there says nothing here (the shuk stood "715 m, leave Midwood" from Ima's porch), and JFK is behind her. */
-const OVER = p => !!p && (p.town === "jerusalem" || p.town === "telaviv");
+const OVER = p => !!p && (p.town === "jerusalem" || p.town === "telaviv" || p.town === "deadsea");
 on("abroad:landed", e => { const p = PS.ping && get(PS.ping), il = (e && e.dir) === "out"; if (p && OVER(p) !== il) clear("flew"); });
 /** 🛍️ Where to shop's kinds → the nearest place of that kind (this town's, else the next town's along the road). */
 const KIND = { dealer: "dealer", makolet: "makolet", black: "van", bling: "bling", clothes: "clothes", pizza: "pizza", bakery: "bakery" };

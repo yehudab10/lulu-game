@@ -57,6 +57,12 @@ export const TALES = [
     e("regBoat", "regulars:end", x => x.id === "bashie", 2, "brought the rope for the boat that went out of a window", { street: ["A BOAT went out of a window on Avenue J. They say you brought the bell."], ima: ["Bashie built a boat in her living room, and you KNEW? And you told me it was 'a big order'?"] }),
     e("regToast", "regulars:end", x => x.id === "motche", 1, "knows what Motche did with the bread", { shop: ["Motche came in and didn't return anything. He just smiled. What did you DO to him?"] }),
     e("regLamp", "regulars:end", x => x.id === "ruchel", 2, "fed a night nurse until she got engaged", { street: ["Ruchel's engaged! She says it's thanks to a lamp and your deliveries."], ima: ["Ruchel, from nights, is engaged. She wants you at the wedding. It's at six in the morning."] }),
+    // ── 🪟 Window 4 and the guys (features/misrad, features/guys) ──
+    e("misChair", "misrad:chair", null, 3, "got a permit for a chair", { street: ["You have a CHAIR in Jerusalem? With a PERMIT? I've been standing for forty years!"], ima: ["Ruchie says you got a paper out of Window 4. Window FOUR. I told the whole building."], hall: ["You did Window 4? In Jerusalem? *stands up* We talk about that window."], food: ["Sit! Oh, you have your own chair, I hear. With a plate. Sit anyway."], law: ["A permit for ONE chair. I'd like to shake that hand."] }),
+    e("misPaper", "misrad:done", x => x.paper !== "chair" && x.paper !== "errand" && !x.fake, 2, "got a paper with two stamps out of Jerusalem", { hall: ["TWO stamps? On the same DAY? What did you bring them?"], ima: ["You waited in a line? YOU? For a paper? Who are you?"] }),
+    e("misPotato", "misrad:potato", x => x.how === "caught", 2, "cut a government stamp out of a potato", { street: ["Is it true about the potato? Was it a lion? They say it was a dog."], food: ["I heard. I only have one question. Russet or red?"], ima: ["A POTATO, Lulu? We EAT potatoes."], law: ["We got a letter about a potato. It's on the wall now. We're very proud of the letter."] }, { marks: { crooked: 1 } }),
+    e("guyTable", "guys:done", x => x.id === "zvika", 1, "carried an old man's table up three floors", { street: ["You carried ZVIKA'S table? He told somebody, who told somebody, who told my cousin."], ima: ["You carry furniture for strangers in Jerusalem, and at home there's a laundry basket on the stairs since Monday."] }),
+    e("guySour", "guys:sour", null, 1, "used somebody's name in Jerusalem once too often", { street: ["You said his name TWICE? You don't say it twice!"], ima: ["Ruchie says somebody isn't speaking to you. In Israel. You were there for four DAYS."] }, { marks: {} }),
     // ── 💼 the very big jobs (features/bigjobs) ──
     e("bigPiano", "bigjobs:done", x => x.id === "piano" && x.n > 0 && !x.window, 3, "carried a piano up to a fifth floor", {
         street: ["My cousin lives in 3B. She says the piano went by her door ALIVE.", "You're the piano girl! Can you do a couch? …It's a small couch."], ima: ["A PIANO? Up FIVE floors? You can't bring in the groceries in one trip."], food: ["Eat. Whoever carries a piano gets the big plate."], shop: ["I heard it played the whole way up. What was the song? My husband can't stop humming something."], money: ["I hear you move pianos. That's an honest business. I'd like to see one."] }, { marks: { trusted: 1 }, saw: ["feldman"] }),
@@ -286,6 +292,15 @@ export const TALES = [
         ima: ["In a wading pool, Lulu. There was a DUCK in it."], law: ["A helicopter in a wading pool. I looked for the form. There's a form for the duck."], any: ["Was that you, in the pool? With the helicopter? The duck is fine. People were asking."] }),
     e("gull", "coney:gull", x => x.got, 1, "lost {her} lunch to a seagull", {
         street: ["The seagull took it right out of your hand! I have it on video. Slow motion."], food: ["I heard about the seagull. This one I'm wrapping double."], ima: ["A BIRD ate your lunch? Sit down. I made too much anyway."] }),
+    // 🧂 📄 (ci/il-sea)
+    e("onpaperKeys", "onpaper:keys", () => true, 2, "got the keys to a flat from a contractor, on a weekday", {
+        street: ["You got KEYS? From a contractor? Actual keys? Show me. No, show me SLOWLY."], ima: ["My daughter has an apartment in Tel Aviv! On the sixth floor! I told the whole bakery. How many bedrooms? For guests. For me."] }),
+    e("onpaperGone", "onpaper:gone", () => true, 1, "bought an apartment from a man who never came back", {
+        street: ["The contractor went to a meeting? My brother-in-law is ALSO waiting for that meeting."], ima: ["He took his CHAIR? Lulu. When they take the chair, it's over."] }),
+    e("deadseaEyes", "deadsea:sting", x => x.ev === "out", 1, "got the Dead Sea in {her} eyes", {
+        street: ["You put your FACE in? In THAT sea? My cousin did that. He still squints at soup."], food: ["I heard about your eyes. I'm not putting pepper on this one."], ima: ["The Dead Sea! In your EYES! I told you. I wasn't there, but I told you."] }),
+    e("deadseaBoo", "deadsea:mud", x => x.ev === "boo", 2, "stood very still, covered in mud, and scared a tour group", {
+        street: ["There's a tour group that won't go near statues any more. That was you?"], ima: ["Mrs. Fruchter's nephew was in Israel. A statue yelled at him. It had your SHOES."] }),
     s("coneySun", "coneySunsets", 1, "stayed for the sunset at Coney", { ima: ["Mrs. Fruchter saw you on the boardwalk at sunset, sitting quietly. She called to ask if you're sick."] }),
 
     // ── 🎭 the stage, the screen, the mic ──
@@ -460,9 +475,19 @@ export const TALES = [
     s("breakout", "impoundBreakClean", 2, "got {her} car back from the lot the short way", { bar: ["Tuvia's one car short this morning. I didn't ask. You didn't answer. Good talk."] }, { marks: {} }),
 
     // ── ✈️ away ──
+    e("falafelPeace", "ilstreet:peace", () => true, 3, "ended a nineteen-year falafel war", {
+        street: ["You're the one who got the falafel brothers TALKING? My sister and I haven't spoken since a kugel. Are you free Sunday?"], ima: ["Ruchie says two men on Yaffo are arguing about parsley and it's because of YOU. I've never been so proud of parsley."],
+        food: ["Heard about you and the falafel brothers. Nineteen years! Over SALT! …Is mine too salty? Be honest. Don't be honest."], travel: ["You eat at the brothers' on Yaffo? They SHARE an apron now. My cousin cried in the line."] }),
     e("israel", "abroad:landed", x => x.dir === "back" || x.dir === "home", 2, "just got back from Israel", {
         street: ["You were in ISRAEL! How was the weather? How was the food? How's my cousin? You didn't see him?"], ima: ["You're HOME. You're thin. You're tan. You're thin. Sit. What did Ruchie feed you, air?"],
         food: ["Back from Israel! So now my falafel isn't good enough. Go on. Say it."], shop: ["You just got back! You still have the sand in your shoes. Now it's on my floor. Welcome home."], money: ["Welcome back. Your card was in Jerusalem at two in the morning. We worried."] }, { saw: ["ima"] }),
+    // (features/iltrouble: the station on Yaffo — how it ended, never what she did)
+    e("ilJudge", "iltrouble:free", x => x.how === "free", 2, "argued with a judge in Jerusalem and won", { ima: ["You WON? Against a judge? In JERUSALEM? …You never win with me. Practice more."], law: ["Judge Pilpel let you go? We send people to her as a WARNING."], bar: ["You out-talked Pilpel. My cousin went in there about a bicycle and came out engaged."] }),
+    e("ilCrates", "iltrouble:free", x => x.how === "scrubbed", 1, "scrubbed crates in the shuk in Jerusalem", { ima: ["Ruchie saw you scrubbing crates. In the shuk. With a BRUSH. At home I ask for one plate."], food: ["You did the corners? On a tomato crate? You want a job?"] }),
+    e("ilCake", "iltrouble:free", x => x.how === "slipped", 2, "left a police station in the middle of the birthday cake", { ima: ["You left a birthday without saying goodbye. To POLICEMEN. I raised you better. …What kind of cake?"], law: ["We've got a drawing of you. Mizrahi faxed it. You're holding a cake. It's a good likeness of the cake."] }),
+    // (features/ilbeach: chairs on a free beach — what everybody on the sand could see)
+    e("ilRow", "ilbeach:open", x => (x.chairs | 0) >= 6, 2, "roped off a beach in Tel Aviv", { ima: ["You sold somebody a seat. On a BEACH. In front of the SEA. …How much is Row A?"], food: ["You're Row A! My brother-in-law sat in Row C. He's still talking about the view."], money: ["You charged for sand. I've been in this business thirty years and I never thought of SAND."] }),
+    e("ilParty", "ilbeach:party", () => true, 2, "threw a beach birthday for twenty strangers", { ima: ["Tzila sent a picture. You're on a beach with twenty people in hats. WHOSE birthday, Lulu. I know all the birthdays."], law: ["There's an inspector in Tel Aviv who says it was the nicest birthday he ever raided."] }),
     e("dinnerOut", "dinner:done", () => true, 2, "had dinner at What There Is, in Jerusalem", {
         street: ["You ate at What There Is? What was there?", "You ate by Savta Flora! Did Nissim smile? Did he CHARGE you?"], ima: ["Ruchie says you ate OUT. In Jerusalem. By somebody else's grandmother. …Was it good? Don't tell me."],
         food: ["You ate eight salads in one sitting? In my store you can't finish one. I'm not hurt."] }, { saw: ["ima", "ruchie"] }),

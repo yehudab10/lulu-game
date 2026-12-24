@@ -47,7 +47,7 @@ query `?abroad=il&town=<id>`.
   list, robberies…): read the "one activity at a time" rule in `core/ctx.js` and use ONE region gate, not twenty.
 - **The law**: a wanted Lulu, a bench warrant or unpaid camera notices → stopped at JFK passport control (pay / turned
   back), so the flight is not an escape. Trouble abroad is ONE rule: caught → sent home on the next flight, the return
-  ticket forfeited — no second court system.
+  ticket forfeited — no second court system (**replaced by the owner 2026-12-24**: one station, one judge, `ISRAEL2.md`).
 - **A day abroad**: the clock is Israel's (New York + 7 h), Shabbos by Israel's time, Yom Tov one day. A day starts
   where she sleeps: a free default (a cousin's couch) so she is never stuck; hotels are a later coin sink.
   `ctx.onegame.home()` abroad = that bed, never Midwood.

@@ -168,6 +168,9 @@ async function guard() {
     const o = { emoji: "🛡️", color: "#37474F" };
     guardTalk(4);
     if (!SM.S.enrolled) { await say("Avi (the guard)", LIST.guardFirst, o); emit("sem:guard", { first: true }); return; }
+    const fav = ctx.guys && ctx.guys.biz ? ctx.guys.biz("avi") : null, hi = ctx.guys && ctx.guys.greet ? ctx.guys.greet("avi") : "";       // (ci/il-office: features/guys)
+    if (fav) { const i = await choose("Avi (the guard)", hi || pick(GUARD.lines), [fav.label, "‹ Walk straight ahead"], o); if (i === 0) await fav.act(); emit("sem:guard", { first: false }); return; }
+    if (hi) { await say("Avi (the guard)", hi, o); emit("sem:guard", { first: false }); return; }
     const night = SM.isCurfew() || SM.ilHour() >= 21;
     await say("Avi (the guard)", night ? GUARD.night : pick(GUARD.lines), o);
     emit("sem:guard", { first: false });
@@ -175,7 +178,8 @@ async function guard() {
 async function ganz() {
     const who = "Mrs. Ganz", o = { emoji: "💛", color: "#F9A825" };
     emit("sem:ganz", { phase: "door" });
-    if (SM.chessedToday()) { await say(who, GANZ.again, o); return; }
+    const fav = ctx.guys && ctx.guys.biz ? ctx.guys.biz("ganz") : null, hi = ctx.guys && ctx.guys.greet ? ctx.guys.greet("ganz") : "";       // (ci/il-office: features/guys)
+    if (SM.chessedToday()) { if (fav) { const i = await choose(who, hi || GANZ.again, [fav.label, "‹ Say goodbye"], o); if (i === 0) await fav.act(); return; } await say(who, hi || GANZ.again, o); return; }
     const jobs = GANZ.jobs, job = jobs[(SM.S.chessed | 0) % jobs.length];
     const i = await choose(who, `${GANZ.hello} ${job.ask}`, [GANZ.opts.help + "<small>a small visit · her honey cake → 🍽️ Fed · your name on the sem's board</small>", GANZ.opts.later], o);
     if (i !== 0) { await say(who, GANZ.later, o); return; }
@@ -246,7 +250,7 @@ ctx.sem = {
     debug: { S: SM.S, SM, V, CB, RM, MAIN, DORM, LOG: SM.LOG, SWITCH, semMainDef, semDormDef, inCampus,
         talk: id => talkAt(spots().talk.find(t => t.id === id)), doorPos, talkPos,
         /** Local → world (tests). */ W,
-        reset() { Object.assign(SM.S, { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "", ruchie: 0 }); } },
+        reset() { Object.assign(SM.S, { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "", onDay: "", ruchie: 0 }); } },
 };
 if (ctx.TEST) window.__sem = ctx.sem;
 // (the town data names this feature's bed: tests read it from there)

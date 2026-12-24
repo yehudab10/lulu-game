@@ -133,7 +133,7 @@ export async function stall(io = null) {
     for (let k = 0; k < 40; k++) {
         const ids = Object.keys(GOODS);
         // (the goods first once she has a bag — the bag row last, so a stray tap never buys another one)
-        const ilIds = ids.filter(id => !GOODS[id].us && !GOODS[id].farm);
+        const ilIds = ids.filter(id => !GOODS[id].us && !GOODS[id].farm && !GOODS[id].sea);
         const sells = Object.keys(BUYERS.shmulik.wants).filter(id => carryOf(id));
         const keys = sells.map(id => "sell:" + id).concat(S.bags ? ilIds.concat(S.box ? [] : ["box"], ["bag"]) : ["bag"]);
         const opts = keys.map(id => (id === "bag" ? L.bag(S.bags) : id === "box" ? L.boxBuy : id.startsWith("sell:") ? sellLabel("shmulik", id.slice(5)) : L.row(GOODS[id], stallPrice(id)))).concat([L.done]);
@@ -482,6 +482,8 @@ on("boot", () => {
 
 installFarm({ S, live, today: () => today(), holy: () => holy(), STALL, BUYERS, text, note });
 export const api = {
+    /** 🧂 ci/il-sea: another seller over there (the Dead Sea's kiosk): his price for the next one, the same buy(id), the bags she has, what still fits (kg). */
+    seller: { price: id => stallPrice(id), buy: id => buy(id), get bags() { return S.bags | 0; }, get room() { return room(); } },
     /** 📦 fedprison's Hershy: one manifest for one load (JFK's desk asks for it). → bool */
     manifest(v) { if (!live()) return false; S.manifest = !!v; saveSoon(); return S.manifest; },
     get on() { return live(); },

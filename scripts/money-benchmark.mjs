@@ -20,11 +20,15 @@ import { createRequire } from "module";
 import * as E from "../3d/js/features/earn/data.js";
 import * as CD from "../3d/js/features/careers/data.js";
 import * as CR from "../3d/js/features/careers/rules.js";
+import * as FFR from "../3d/js/features/ilstreet/rules.js";
+import { SHIFT as FFS, SIDE as FFX, OWN as FFO } from "../3d/js/features/ilstreet/data.js";
 import { ROLES } from "../3d/js/features/careers/roles/index.js";
 import { PAY as FIN } from "../3d/js/features/finance/data.js";
 import * as RE from "../3d/js/features/realestate/data.js";
 import * as PS from "../3d/js/features/playershops/data.js";
 import * as BIG from "../3d/js/features/bigjobs/rules.js";
+import * as ONP from "../3d/js/features/onpaper/rules.js";
+import * as MIS from "../3d/js/features/misrad/rules.js";
 import * as REG from "../3d/js/features/regulars/rules.js";
 import { PEOPLE as REGULARS } from "../3d/js/features/regulars/data.js";
 import { PEN } from "../3d/js/features/farm/data.js";
@@ -62,7 +66,9 @@ import { JET } from "../3d/js/features/power/data.js";
 import * as JWR from "../3d/js/features/jewels/rules.js";
 import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import * as ILB from "../3d/js/features/ilbeach/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
+import * as RENTAL from "../3d/js/features/rental/rules.js";
 import * as RCR from "../3d/js/features/richcrime/rules.js";
 import * as RCD from "../3d/js/features/richcrime/data.js";
 import { WHO3, PLAYERS as P3 } from "../3d/js/features/robbery/players.js";
@@ -240,6 +246,8 @@ export function sideJobs() {
     add("rides", "the ice cream truck (a stop, 4 cones)", 4 * CONE, 0.6, "honest", "none");
     add("homes", "neighbors' favors (one, on average)", avg(["mail", "dish", "groceries", "glasses", "babysit"].map(k => FAVORS[k].pay)), 2, "honest", `full up to ${FAVOR_CAP} a day, then small change`);
     add("purpose", "the lost tour in Jerusalem", mid(TOURJOB.pay), 4.5, "honest", "lose them = nothing");
+    add("ilstreet", "a falafel shift in Jerusalem", (FFR.honestShift("careful") + FFR.honestShift("careless")) / 2, FFS.mins, "honest", "an order handed back comes out of it");
+    add("ilstreet", "a shift at her own falafel stand", (FFR.ownRun("careful") + FFR.ownRun("careless")) / 2, FFO.mins, "honest", `the stand is ${FFO.third}; leftovers, the pitch, the inspector`);
     add("earn", "a photo for the paper", mid(E.PHOTO.pay), 3, "honest", "none");
     add("earn", "a family errand", mid(E.FAMILY.pay), 4, "honest", "none");
     add("earn", "the wedding valet (one car)", E.VALET.pay, 1.1, "honest", "driving off with it is theft");
@@ -340,6 +348,9 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         // the farm
         const eggs = PEN.max * PEN.kinds.chick.eggs, eggDay = Math.min(PEN.dayCap, eggs * PEN.eggPrice) + Math.max(0, eggs * PEN.eggPrice - PEN.dayCap) / PEN.eggPrice * PEN.halfPrice;
         row("farm", `her pen full of hens (${eggs} eggs a real day) — ${eggDay} a day`, "any", eggDay / dayHours, PEN.max * PEN.kinds.chick.price, PACE.farm / dayHours, "none", "import");
+        // 🪟 errands at Window 4 (features/misrad): in Jerusalem, one client at a time, each played by hand (rules.js › simErrands); hour 1 of a day, and a long day's average
+        for (const [w, kind] of [["lazy", "lazy"], ["decent", "decent"], ["excellent", "careful"], ["crooked", "greedy"]]) { const y = MIS.simErrands(kind, 1, MIS.die(17)); row("misrad", `errands at Window 4: ${y.n.toFixed(1)} an hour, ${Math.round(y.secs)} s each${kind === "greedy" ? ", with a potato" : ""} · hour 1`, w, y.hour, 0, y.n * y.secs / 60, kind === "greedy" ? "found out: she pays them back" : "slow = less; a wrong name = less", "sim:misrad/rules.simErrands"); }
+        { const y = MIS.simErrands("careful", 8, MIS.die(17), 60); row("misrad", "errands, a grinder's day: 8 h, an hour on average", "excellent", y.hour, 0, 60, "none", "sim:misrad/rules.simErrands"); }
         // 💼 the big jobs (features/bigjobs): one when somebody needs one; a year of them by its own players (rules.js › simYear), spread over the hours she plays
         for (const [w, kind] of [["lazy", "lazy"], ["decent", "decent"], ["excellent", "careful"]]) { let q = 104729; const y = BIG.simYear(kind, 4000, () => (q = (q * 16807) % 2147483647) / 2147483647); row("bigjobs", `a big job every ${(4000 / y.jobs).toFixed(1)} played days (${Math.round(y.perJob)} a job, ${Math.round(y.minsPerJob)} min of her hands)`, w, y.perDay / dayHours, 0, y.mins / 4000 / dayHours, "a flop still pays a little", "sim:bigjobs/rules.simYear"); }
         // a player shop
@@ -362,6 +373,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             row("heist", `the bank job (${plan.id}), played well — one a week, a job on average`, "careful", L.careful, 0, HD.CHASE.mins, `bust ${HD.CHASE.bust[plan.stars]} at ${plan.stars}★ (less once it's cased); on file till it goes cold; busted = ${HD.HEIST.warrant}`, "sim:heist/rules.simulate");
             three({ group: "heist", job: `the bank job (${plan.id})`, size: "big", mins: HD.CHASE.mins, days: HD.CHASE.days, clean: once.maxClean, once: once.firstJob, ...L, bust: `half of what's on file + ${HD.HEIST.fine} (a lawyer brings some back) + the camp on a jail verdict`, src: "sim:heist/rules.simulate" });
         }
+        // 📄 an apartment on paper (features/onpaper, Tel Aviv): one building after another by its own three buyers ("greedy" = our reckless); a floor a real day at most
+        {
+            const O3 = Object.fromEntries(Object.entries(ONP.PLAYERS).map(([k, P]) => [k, ONP.simulate(P, { runs: 200 })])), c = O3.careful;
+            for (const k of Object.keys(O3)) row("onpaper", `a flat on paper, ${k === "careful" ? "read, knocked on and sold well" : k === "careless" ? "signed and hoped for" : "an envelope a floor and a seventh one"}: a building, over ~${Math.round(O3[k].days)} visits`, k === "careful" ? k : "crooked", O3[k].per, 4000, O3[k].mins, `${Math.round(O3[k].lost * 100)} % of buildings lose coins; Kobi goes, an inspector counts`, "sim:onpaper/rules.simulate");
+            three({ group: "onpaper", job: "a flat on paper", size: "evening", mins: Math.round(c.mins), days: Math.round(c.days), clean: Math.round(c.per * 1.6), once: c.once, careful: c.per, careless: O3.careless.per, reckless: O3.greedy.per, bust: "a third of what she paid back (the bank's paper: nearly all), or the seventh floor and a fine", src: "sim:onpaper/rules.simulate" });
+        }
         for (const w of WHO) { const c = crimeHour(w); row("crime", "the small kinds to their day's cap", w, c.perHour, 0, c.mins, "heat, a ticket, court", "import"); }
         floors.push(...crimeFloors());
         // 🦹 THE CROOKED LINES (ci/crimepay, ci/paywell): each job for THREE PLAYERS (robbery/players.js) — net coins a job over a long
@@ -383,6 +400,17 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         {
             const go = 1 - LAB.LEAK.caughtRisk * 0.7, sim = (sales, gapDays, players) => LAB.simulate({ sales, gapDays, players, rng: ROB.rng(81) }) * go;
             three({ group: "campus", job: "the leak (Moti)", size: "big", mins: 45, days: 56, clean: LAB.LEAK.base, once: LAB.ev(0) * go, careful: sim(12, 56, 1500), careless: sim(24, 14, 1500), reckless: sim(52, 7, 800), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "sim:campus/labrules.simulate" });
+        }
+        // 🥛 The Milk run in Israel (features/rental, roadmap 110): Kilometer 101 → the city in the rental, by its own players (rules.js › PLAYERS)
+        for (const w of ["lazy", "decent", "excellent", "greedy"]) { const H = RENTAL.hours(w, 2); H.forEach((c, i) => row("israel", `the Milk run, ${RENTAL.PLAYERS[w].crates} crate${RENTAL.PLAYERS[w].crates > 1 ? "s" : ""} at a time · hour ${i + 1}`, w, c, RENTAL.RENT.price + RENTAL.RENT.deposit + RENTAL.PLAYERS[w].crates * RENTAL.MILK.crate, 60, "bags burst, milk warms, the city has had enough", "sim:rental/rules.hours")); }
+        // 🏖️ the beach chairs in Tel Aviv (roadmap 108; ilbeach/rules.js › PLAYERS, "greedy" = our reckless): an hour on the sand, setting up, the fines, the chairs his truck
+        //  takes and the afternoon at Mizrahi's in it. days: she has to fly there (a trip a week); once: the first hour, her first dozen chairs bought out of it
+        {
+            const dice = () => { let q = 7; return () => (q = (q * 16807) % 2147483647) / 2147483647; }, of = (w, h) => ILB.simulate(w, h, dice()), L = { careful: of("careful", 400).per, careless: of("careless", 400).per, reckless: of("greedy", 400).per }, legal = of("legal", 400).per;
+            row("ilbeach", "beach chairs in Tel Aviv: a dozen, reads people, the lifeguard's friend", "careful", L.careful, 0, 60, "two hats missed = chairs, a fine, an afternoon at the station", "sim:ilbeach/rules.PLAYERS"); row("ilbeach", "beach chairs in Tel Aviv: one row, with a paper from Window 4", "decent", legal, 0, 60, "none", "sim:ilbeach/rules.PLAYERS");
+            row("ilbeach", "beach chairs in Tel Aviv: forty of them, whatever price", "crooked", L.reckless, 0, 60, "the birthday is too big to hide", "sim:ilbeach/rules.PLAYERS");
+            const once = Array.from({ length: 200 }, (_, k) => { let q = 31 + k * 97; return ILB.simulate("careful", 1, () => (q = (q * 16807) % 2147483647) / 2147483647).per; });
+            three({ group: "ilbeach", job: "beach chairs (an hour on the sand)", size: "evening", mins: 60, days: 7, clean: Math.max(...once), once: L.careful, careful: L.careful, careless: L.careless, reckless: L.reckless, bust: "a quarter of the chairs, a fine, an afternoon at the station", src: "sim:ilbeach/rules.PLAYERS" });
         }
         // 😈 evil's schemes (roadmap 98): its own three players (evil/rules.js › PLAYERS — its "greedy" one is our reckless), a scheme on
         //  average over twelve in a row; and each kind once. EVIL_MINS: her own hands in one scheme — four crates / holes / couches (20–90 s
@@ -455,6 +483,10 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             row("careers", `graft: a take now and then (1 played day in 5), a term of 28 days — ${Math.round(careful.net)} kept a term; a take`, "careful", careful.per, 0, 3, `found = the traceable part back + ${GRF.HEAT.fine}; two finds = out of office`, "sim:careers/graft.simulate");
             three({ group: "careers", job: "graft (a take at her desk)", size: "small", mins: 3, days: 5, clean: Math.max(...Object.values(GRF.TAKES).map(x => x.pay)), once: each * (1 - 0.08) - 0.08 * GRF.HEAT.fine, careful: careful.per, careless: careless.per, reckless: greedy.per, bust: `the traceable part back + ${GRF.HEAT.fine}; twice = out of office`, src: "sim:careers/graft.simulate" });
         }
+        // 🧆 the falafel war's side business (ilstreet/rules.js › sideRun): secrets carried between the brothers, one job on average
+        { const L = Object.fromEntries([["careful", "careful"], ["careless", "careless"], ["reckless", "greedy"]].map(([k, w]) => [k, FFR.sideRun(w, ED.decent[1]).perJob])), once = FFX.spy - FFR.foundChance(0) * (FFX.spy + FFX.sorry + FFX.mendMins * ED.decent[1] / 60);
+            row("ilstreet", "secrets between the falafel brothers, one and then two honest shifts; a secret", "careful", L.careful, 0, 1.2, "comes out = every coin of it back + flowers for their mother", "sim:ilstreet/rules.sideRun");
+            three({ group: "ilstreet", job: "the falafel brothers' secrets", size: "small", mins: 1.2, days: 1, clean: FFX.spy, once, ...L, bust: "all she made on the side back, banned till it's mended", src: "sim:ilstreet/rules.sideRun" }); }
         ownRows(row);      // 🏚️ what she owns, worked by her own hands (roadmap 105)
         // 🧰 the side jobs + 🏆 the best mixed player (before = the careful crook's jobs weren't worth her minutes)
         const side = sideJobs();

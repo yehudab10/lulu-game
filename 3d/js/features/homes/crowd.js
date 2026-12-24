@@ -54,6 +54,8 @@ export function addStanders(town, fn) { STANDERS[town] = fn; }
 /** 🚦 HOLDS (ci/jlm3): where a walker waits before stepping in — addHold(townId, fn(lx, lz) → true while that LOCAL point is
  *  no place to walk into right now: Jerusalem's trackway with a tram coming). One already in it walks on out. A town's crowd
  *  config `kerbEnds: true` also turns a walker back at the kerb of the street its own street ends at (a T), not in its middle. */
+/** 🎥 A scene on the street keeps passers-by out of its own picture: MASK.fn(x, z) (world) → true = nobody walks there right now (ci/il-street). */
+export const MASK = { fn: null };
 export const HOLDS = {};
 export function addHold(town, fn) { HOLDS[town] = fn; }
 /** A street's walkable ends with kerbEnds: [lo, hi] along it (cached on the street). */
@@ -700,7 +702,7 @@ export function tickCrowd(dt) {
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.av && p.blk ? p.vis || !!p.stunt : p.nightOnly ? nightOut
             : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && (!p.sit || (p.home && p.home.model !== "town_mw_house"))) || (snowy && p.kind === "porch" && p.home && (p.sit || p.lemonade || p.scrub)));      // (a newspaper in the rain: only under a porch roof)
-        p.out = !!out && !(p.show && !p.show());
+        p.out = !!out && !(p.show && !p.show()) && !(MASK.fn && !p.stand && MASK.fn(p.x, p.z));
         if (!p.out) { nHid++; if (!p.av && NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
         // 💥 (ci/ruckus) somebody in a hit: features/ruckus moves + turns them (stuntPed below); the street's own life waits

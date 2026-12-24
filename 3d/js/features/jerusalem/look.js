@@ -16,7 +16,7 @@ import { Parts, mats, facing, sift } from "./geo.js";
 import { solid } from "./index.js";
 
 const SEEN = [-165, 175, -350, 440];      // (where she, or the lens behind her, can be)
-export const LK = { stats: null };
+export const LK = { stats: null, planters: [] };       // (planters: where Yaffo's stand, local [x, z] — the little snowmen of ilstreet/snow.js sit on them)
 const LEAF = ["#5E7D3A", "#6B8A44", "#557236", "#73914C"];
 const FLOWER = ["#C2185B", "#D81B60", "#AD1457", "#F06292", "#FFFFFF"];
 
@@ -24,7 +24,7 @@ export function buildLook(group) {
     const P = new Parts(), G = new Parts(), L = new Patches();
     const n = { paving: 0, poles: 0, wires: 0, trees: 0, planters: 0, lights: 0, hills: 0, homes: 0, blocks: 0, oldcity: 0 };
     const Y = PL.byName && PL.byName["Yaffo St"], RL = PL.def && PL.def.rail;
-    if (Y && RL) yaffo(P, G, Y, RL, n);
+    LK.planters = []; if (Y && RL) yaffo(P, G, Y, RL, n);
     const B = PL.byName && PL.byName["Ben Yehuda St"];
     if (B) { benYehuda(P, G, B, n); L.strip(B.a0 + 4, B.c, B.a1 - 4, B.c, 7.5, { k: 0.6 }); }
     // (the far city in four quarters round the town's middle: what's behind the camera is culled — 4 draws, ~half the
@@ -106,7 +106,7 @@ function yaffo(P, G, Y, RL, n) {
             P.sphere(0.55, x - 0.3, 0.95, z - 0.25, "#6E8B5A", { sy: 0.8, seg: 6 }); P.sphere(0.5, x + 0.35, 0.92, z + 0.3, "#7C9A62", { sy: 0.8, seg: 6 });
             for (let f = 0; f < 6; f++) G.sphere(0.16, x - 0.55 + (f % 3) * 0.55, 1.18 + (f % 2) * 0.12, z - 0.4 + Math.floor(f / 3) * 0.8, FLOWER[(f + k) % FLOWER.length], { seg: 5 });
             solid(x, z, 0.78, "planter");     // (< 0.8: low — the camera passes over it)
-            n.planters++;
+            n.planters++; LK.planters.push([x, z]);
         }
     }
 }

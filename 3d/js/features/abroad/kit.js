@@ -69,9 +69,12 @@ body.tv #abroadCard { font-size: 40px; } body.tv #abroadCard small { font-size: 
 const card = document.createElement("div");
 card.id = "abroadCard";
 const PLANE = `<svg class="ac-plane" viewBox="0 0 64 64" aria-hidden="true"><path fill="#FFD54F" d="M60 28c0-2-2-3-4-3H40L26 6h-6l7 19H14l-5-6H4l3 9-3 9h5l5-6h13l-7 19h6l14-19h16c2 0 4-1 4-3z"/></svg>`;
+const SVG = d => `<svg class="ac-plane" viewBox="0 0 64 64" aria-hidden="true"><path fill="#FFD54F" fill-rule="evenodd" d="${d}"/></svg>`, STAR = (x, y, r) => `M${x} ${y - r}L${x + r * 0.24} ${y - r * 0.24}L${x + r} ${y}L${x + r * 0.24} ${y + r * 0.24}L${x} ${y + r}L${x - r * 0.24} ${y + r * 0.24}L${x - r} ${y}L${x - r * 0.24} ${y - r * 0.24}z`;
+/** The picture on the card: a plane, or (roadmap 110) wheels for a road, three stars for the end of Shabbos. */
+const MARKS = { road: SVG("M6 42V20q0-4 4-4h34q3 0 5 3l8 11q2 2 2 5v7q0 3-3 3h-3a7 7 0 0 0-14 0H25a7 7 0 0 0-14 0H9q-3 0-3-3zM11 21v9h10v-9zM25 21v9h10v-9zM39 21v9h12l-6-9zM18 40a5 5 0 1 0 .1 0zM46 40a5 5 0 1 0 .1 0z"), stars: SVG(STAR(32, 18, 13) + STAR(15, 42, 10) + STAR(48, 44, 11)) };
 document.body.insertBefore(card, document.getElementById("screen"));
 const TR = { on: false, next: null, t: 0 };
-export function cardShow(line, sub = "") { card.innerHTML = `${PLANE}<div class="ac-line">${line || ""}</div>${sub ? `<small>${sub}</small>` : ""}`; card.style.transition = "none"; card.classList.add("on"); void card.offsetWidth; card.style.transition = ""; }
+export function cardShow(line, sub = "", mark = "") { card.innerHTML = `${MARKS[mark] || PLANE}<div class="ac-line">${line || ""}</div>${sub ? `<small>${sub}</small>` : ""}`; card.style.transition = "none"; card.classList.add("on"); void card.offsetWidth; card.style.transition = ""; }
 export function cardHide() { card.classList.remove("on"); }
 export const cardUp = () => card.classList.contains("on");
 
@@ -83,8 +86,8 @@ registerState("abroadTransit", {
     },
 });
 /** Leave the room she's in for `next()` (which enters the next room) behind the card. Call from a room's exit callback. */
-export function transit(next, line, sub = "", hold = 1.2) {
-    cardShow(line, sub);
+export function transit(next, line, sub = "", hold = 1.2, mark = "") {
+    cardShow(line, sub, mark);
     TR.next = next; TR.t = 0; TR.hold = ctx.TEST ? Math.min(hold, 0.4) : hold;
     if (ctx.state !== "abroadTransit") setState("abroadTransit");
 }
