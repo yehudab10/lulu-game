@@ -240,6 +240,10 @@ One plain sentence for the notes: "A cartoon dinner-party story for adults: stra
 
 One plain sentence for the notes: "Somebody pays Lulu to make a person disappear; she stages a funny photo in a messy room and sends them, happily, on vacation with a new name. Nobody is hurt."
 
+## ☂️ Nebech Mutual, window 2 (roadmap 112)
+
+One plain sentence for the notes: "Lulu can buy cartoon insurance with game coins for her car, home and ship, and argue a claim by finding the right line in the small print; no real money or real insurance is involved."
+
 ## 🔎 Where is everybody? (roadmap 119): one plain sentence
 
 The neighbors in the cartoon town notice that some grown-ups have moved away without telling anyone, gossip about it with silly wrong theories, and mistake a visitor for one of them; nobody is hurt, taken or in danger, nothing is bet, and finding out where one of them went pays a small sum of game coins once.
