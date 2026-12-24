@@ -25,11 +25,11 @@ async function until(s, file, label, { n = 1, env = {} } = {}) {
   await new Promise((ok, no) => { const t = shim(s, async l => { if (label instanceof RegExp ? label.test(l) : l === label) { if (++seen === n) { ok(); return new Promise(() => 0); } } }); m.run(t).then(() => no(new Error(`${file}: over before "${label}"`)), no); });
 }
 /** The test keeps its hands on the wheel while the camera runs: film from the first of its frames where the game says `when` (code), for as long as the film wants. */
-async function driven(s, file, when, { env = {}, before = "" } = {}) {
+async function driven(s, file, when, { env = {}, hold = false } = {}) {
   Object.assign(process.env, env); if (!process.argv.includes("--shots")) process.argv.push("--shots"); const m = load(file);
   await new Promise((ok, no) => {
     let on = false; s.next = null;      // (rig.film calls s.step() for every picture: it lets the test take exactly one more frame)
-    s.rec = async () => { if (!on) { await s.frames(1); if (await s.g(`(() => { try { return !!(${when}); } catch (e) { return false; } })()`)) { on = true; ok(); await new Promise(r => { s.go = r; }); } return; } await s.stepTest(); };
+    s.rec = async () => { if (!on) { await s.frames(1); if (await s.g(`(() => { try { return !!(${when}); } catch (e) { return false; } })()`)) { on = true; if (hold) { s.rec = null; ok(); await new Promise(() => 0); } ok(); await new Promise(r => { s.go = r; }); } return; } await s.stepTest(); };
     m.run(shim(s, async () => 0)).then(() => on ? 0 : no(new Error(`${file}: over before ${when}`)), e => on ? 0 : no(e));
   });
 }
