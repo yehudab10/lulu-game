@@ -7,6 +7,7 @@ import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { CHARGES, COP, ID, LAW, PAPERS, THIEF } from "./data.js";
 import { F, hers, ready } from "./fly.js";
+import { inField } from "./field.js";
 
 export const W = { t: 0, look: 0, quiet: 0, seen: new WeakSet(), force: { roll: null }, log: [] };
 let S = null;
@@ -36,7 +37,7 @@ const note = (r, air) => { W.log.push({ r, air, t: ctx.time }); if (W.log.length
 export function mail(what, n) { try { const T = ctx.cityhall && ctx.cityhall.tax; if (T && T.addLine) T.addLine("fine", `📬 ${what}`, n); S.tickets = (S.tickets || 0) + 1; saveSoon(); emit("roadster:ticket", { what, n }); } catch (e) { /* no City Hall */ } }
 
 hook("tick", dt => {
-    if (!S || (W.t -= dt) > 0) return; W.t = 0.2; if (!ready() || ctx.paused || !ctx.law || !ctx.law.copSees || ctx.law.chasing) { W.look = 0; return; }
+    if (!S || (W.t -= dt) > 0) return; W.t = 0.2; if (!ready() || ctx.paused || !ctx.law || !ctx.law.copSees || ctx.law.chasing || inField()) { W.look = 0; return; }
     const air = J().y > 0.9 && !!J().pilot, p = ctx.car.pos; if (!air && ctx.time < W.quiet) { W.look = 0; return; }
     let u = null; try { u = (ctx.law.whoSees || ctx.law.copSees)(p.x, p.z, air ? LAW.air : LAW.road); } catch (e) { u = null; }
     if (!u) { W.look = Math.max(0, W.look - 0.1); return; } if (air && ctx.time < (W.airQuiet || 0)) return;

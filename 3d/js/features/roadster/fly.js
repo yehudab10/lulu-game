@@ -108,6 +108,7 @@ hook("controls", ctl => {
 function lost() {
     if (F.force.lost) { F.force.lost = false; return true; } const car = ctx.car; if (!(ctx.town && ctx.town.active)) return false; const p = toLocal(car.pos.x, car.pos.z);
     for (const w of (PL.def && PL.def.water) || []) if (p.x > w.x0 && p.x < w.x1 && p.z > w.z0 && p.z < w.z1) return true;
+    if (ctx.town.id === "coney" && p.z > 148) return true;          // (the ocean: no road goes there, but if she ever finds one)
     try { for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (!c.off && c.r >= 1.2 && topOf(c) === 99 && Math.hypot(c.x - car.pos.x, c.z - car.pos.z) < c.r * 0.75) return true; } catch (e) { /* no colliders here */ }
     return Math.abs(ctx.world.road.nearest(car.pos.x, car.pos.z, car.s, {}).d) > 42;
 }

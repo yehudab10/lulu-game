@@ -171,7 +171,7 @@ function touchdown(g) {
     J.jumps++; J.lastAir = airT; J.lastSpin = full; J.lastClean = clean;
     // springy touchdown: dust, thump, rumble
     const rx = -Math.cos(car.h), rz = Math.sin(car.h);
-    for (const s of [-1, 1]) car.fx.burst(car.pos.x + rx * s * 0.9, 0.25, car.pos.z + rz * s * 0.9, 9, 2.6 * J.landPow + 1, [0.8, 0.68, 0.5], 1.1, 0.8);
+    for (const s of [-1, 1]) car.fx.burst(car.pos.x + rx * s * 0.9, 0.25, car.pos.z + rz * s * 0.9, 9, 2.6 * J.landPow + 1, ctx.atmos && ctx.atmos.snowCover > 0.3 ? [0.95, 0.96, 1] : [0.8, 0.68, 0.5], 1.1, 0.8);
     sfx.land(J.landPow);
     rumble(0.35 + 0.45 * Math.min(1, J.landPow), 0.8, 230, true);
     G.shake = Math.max(G.shake || 0, 0.25 * J.landPow);
@@ -382,8 +382,8 @@ hook("hud", dt => {
     // (a pilot — features/roadster: the lens stays lower than she does, so there's air to see under the car, and closer; J.lens = how far it goes up with her)
     if (J.lens != null) { const o = J.lens > 0.3 ? 2.1 : 0.7; camera.position.x += (fx * 2 + rx * o) * K; camera.position.z += (fz * 2 + rz * o) * K; }
     camera.position.y += (J.y * (J.lens != null ? J.lens : 0.85) + 0.9 * sw) * K;
-    _tgt.set(car.pos.x, J.y + 0.9, car.pos.z);
-    _look.lerp(_tgt, K * 0.8);
+    _tgt.set(car.pos.x, J.y + (J.lens != null ? 0.9 + Math.min(1.5, J.y * 0.4) : 0.9), car.pos.z);          // (a pilot's: aimed over her, so she hangs in the middle, not behind the cards at the top)
+    _look.lerp(_tgt, K * (J.lens != null ? 0.95 : 0.8));
     camera.lookAt(_look);
 });
 
