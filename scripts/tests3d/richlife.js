@@ -29,6 +29,11 @@ module.exports = {
       t.check("the statement pays Mrs. Tischler once; the necklace waits for her to decide", sum >= 4000 && c0 - c1 === sum && (await g(`ctx.gala.debug.S.owed`)) === 0 && (await g(`ctx.jewels.debug.S.own.n3.at`)) === "held" && (await g(`ctx.highlife.debug.bill().sum`)) === 0, JSON.stringify([sum, c0 - c1]));
       await g(`(delete ctx.jewels.debug.S.own.n3.at, delete ctx.jewels.debug.S.own.n3.since, 1)`);
     });
+    await step("words that fit her", async () => {
+      const w = await g(`["@1", "@2"].map(k => ctx.gala.debug.who(k).hi.concat(ctx.gala.debug.who(k).no).join(" "))`);
+      t.check("she owns no house: nobody at her gala calls her their landlady", !w.some(x => /LANDLADY|bought the building/i.test(x)), w[0]);
+      const v = await t.L(`import("./js/features/chopper/data.js").then(d => [d.L.luluElse, d.L.luluHarbor])`); t.check("over Lakewood or the harbor nobody sees Ima's laundry", v.flat().length >= 6 && !/our roof|Avenue|Ima/.test(v.flat().join(" ")), v.flat().join(" | "));
+    });
     await step("the talk", async () => {
       const s = await t.L(`import("./js/features/connect/standing.js").then(m => { const c = __lulu3d.ctx.talk.debug.LC, on = id => { try { return !!m.STANDING.find(s => s.id === id).has(c); } catch (e) { return String(e); } }; return ["herYacht", "herHelicopter", "herBunker", "herPeople"].map(on); })`);
       t.check("the street lives next to it: the yacht, the helicopter, the bunker, the men", s.every(x => x === true), JSON.stringify(s));

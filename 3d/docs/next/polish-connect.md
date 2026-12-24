@@ -263,13 +263,22 @@ Two saves, the same walks (200 s each, one walk per cell): Avenue M, Kings Hwy, 
 
 **Not played:** a gala, the yacht at sea, the raid, the island and the bunker from the inside (each was played by the session that built it) · friends · sideways.
 
-## PART 14 (2026-12-24, started): bought in play
+## PART 14 (2026-12-24): the rest of the new places, bought in play
 
-- **All the bills in one place:** what she still owes Mrs. Tischler is a line on Mr. Zeitlin's next statement (`gala/index.js`; until then Mrs. Tischler asks: pay, or wash the plates). A piece Karatnik holds is a ROW on his card with the price and the days left, never a line: whether it comes home is her choice.
-- **To do, once part 13 is on main:** a gala, the yacht at sea, the raid + the evidence room, inside the bunker (the drill, Forever-ish), JFK / Manhattan by helicopter, Lakewood; everything bought in play from 20,000 coins; one stretch sideways on touch.
+A save with 20,000 coins, everything through the ✋ and the talk; one page upright, one sideways. Played from end to end: a small gala (seats left to Mrs. Tischler, speech, auction, the cake, the bill, the paper + Ima next morning) · plot 4, the way down, the list, the drill (leaf blower told) · the helicopter to Manhattan, round the harbor, home, to JFK · the yacht for sale taken out by finger, sideways · the raid and the evidence room (up to the stamp) · Forever-ish (ice, drip, hat).
+
+**Found and fixed**
+- **Two things with one name in one object: twelve of them.** JavaScript keeps the last. The vet was called "[object Object]"; a vending machine beside Big Shloimy's sold NaN (his price 3 had become the sentence on his sign); the band's question at the gala was two of the band's lines; the raid's "the desk is empty" was a letter; three clothes counters had no color. `scripts/dupkeys.js`, run by `guard.js` (check 8), finds them in 3 s with the parser inside Node.
+- **In the air a pickpocket took 30 coins from her** and somebody brought them back at 300 m. Flying and sailing are activities now (`ctx.addActivity("flight" | "sail")`); a thief on his way gives up when she boards.
+- **Lower Lakewood's sign** stood between her and the lens exactly where the Map leads her (a screen full of the letter D), and she could walk through it. Both signs and the trailer are walls (`camWall`).
+- **Over Manhattan's harbor, from Lakewood and from JFK** she saw Ima's laundry and the end of the Avenue: lines by where she took off.
+- **At the gala** two neighbors told a girl with no house she was their landlady (`BLOCK` / `TENANT`), and the same guest told the salad the same thing four times.
+- **The bills:** what she still owes Mrs. Tischler is a line on Mr. Zeitlin's next statement; what Karatnik holds is a ROW on his card with the price and the days left, never a line: whether it comes home is her choice.
+
+**Not played:** a big gala and the car's birthday · the yacht bought (240,000), her own ship from the H · the helicopter bought · Even Longer, the jar, the birthday · the shelf in the evidence room, the lawyer, the decoys · with friends · the raid's evidence was put in by hand, not earned.
 
 ## HAND-OVER (for the next session)
-**After part 13:** the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
+**After part 14:** the "not played" list above · the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
 **After part 12, best first:** "ask inside" at the clothes shop, the realtor, City Hall · a new save that takes the train to Coney at minute six and sees where that leads · a lien on a house and the hearing, by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
 visitors in a Lakewood house sideways · the picture of the crash scene at the town's edge (`communityScene`: the lens stood behind a billboard, once).
 **The play page's kit** (walker by A*, driver by the street graph, `day(iso)`, a line recorder) went with the container; it took an hour. Its recipe is item 4 below.
