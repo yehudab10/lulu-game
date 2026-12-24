@@ -17,11 +17,18 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-25 ──
+    { id: "late-lulu", date: "2026-12-25", kind: "big", emoji: "🌊", title: "The late Lulu",
+      text: "Always late. Now it's official. Insure yourself, borrow a swan, grow a mustache, then bid for your own ship. What's sold is sold." },
     // ── 2026-12-24 ──
+    { id: "crew-bank", date: "2026-12-24", kind: "small", emoji: "🪙", title: "One of you distracts them",
+      text: "Bring friends to the bank. One's at the big round door. The rest pay in pennies, mind the entrance, and argue with the meter maid." },
     { id: "where-is-everybody", date: "2026-12-24", kind: "small", emoji: "🔎", title: "Where is everybody?",
       text: "There's a free parking spot on Avenue J and nobody trusts it. The neighbors have theories. And a man from Cleveland just wants a bagel." },
     { id: "kukker", date: "2026-12-24", kind: "small", emoji: "👀", title: "Have a look at the town",
         text: "Every computer has KUKKER now. Look up the neighbors, read the back pages, write to the paper. Check what you attached." },
+    { id: "one-inch", date: "2026-12-24", kind: "small", emoji: "📏", title: "One inch a night", where: "midwood:grubman",
+      text: "Nothing in Mr. Grubman's house has moved in forty years. The big window doesn't close all the way. We're only saying." },
     { id: "tunkels", date: "2026-12-24", kind: "small", emoji: "🥧", title: "Best kugel in Midwood", where: "midwood:tunkels",
       text: "Tunkel's, on Kings Highway. People go in. Their bicycles are still outside. A woman with a notebook would like a word." },
     { id: "many-hands", date: "2026-12-24", kind: "small", emoji: "🙌", title: "Everybody take a corner",
@@ -36,6 +43,8 @@ export const NOTES = [
       text: "They say Lulu makes people disappear. (It was one couch.) Watch your messages, and bring a camera." },
     { id: "dr-lulu", date: "2026-12-24", kind: "small", emoji: "🩺", title: "The doctor is in. Sort of",
       text: "Mr. Gesheft has a white coat for you. Faces are clay: pull a chin, lift an eyebrow. Then say hello to them on the avenue. For weeks." },
+    { id: "seconds-with-friends", date: "2026-12-24", kind: "small", emoji: "🥄", title: "Bring friends to dinner", where: "hungry:swain",
+        text: "Up to four friends at one table. One pot, one cake, one silver spoon, and somebody's friend has just walked behind her." },
     { id: "nobody-leaves-hungry", date: "2026-12-24", kind: "small", emoji: "🍽️", title: "Nobody leaves hungry", where: "hungry:swain",
         text: "A man in tails thinks you look hungry. Twelve strangers, one pot of soup, people eating behind glass. Don't touch the bread." },
     { id: "nothing-to-declare", date: "2026-12-24", kind: "small", emoji: "🧳", title: "Walk normal",

@@ -4,7 +4,7 @@
 1. `features/gone/` → `ctx.gone`: who has vanished and where they really are. Small, first, for the four other stories. A cart or a table at real places in Tel Aviv, Jerusalem, Midwood; whoever is in the list stands there working.
 2. `features/vanish/`: the business. A rumor (she moved somebody's couch once) → somebody with his collar up says "psst" at a corner of Midwood → half now, half when there's a picture.
 3. The target, at a real place: she tries to be frightening (played, always fails) → they turn out relieved → what they've always wanted instead.
-4. The scene, in one room, by hand: tip the chair, open the window, one shoe. What gives it away has to go: the suitcase, the travel brochure, a foot under the curtain. Then she looks through the camera and takes the picture herself; the picture is the REAL one, and the client looks at that very picture.
+4. The scene, in one room, by hand: tip the chair, open the window, open an umbrella indoors. What gives it away has to go: the suitcase, the travel brochure, a foot under the curtain. Then she looks through the camera and takes the picture herself; the picture is the REAL one, and the client looks at that very picture.
 5. The suitcase, the silly new name, the taxi to the airport, TKA. She says which city.
 6. She meets them there, living it (through `ctx.gone`).
 7. Then the client books a vacation in Tel Aviv; somebody writes home; somebody wants a refund. Honest: tell the client, or make two people up. Greedy: too many in one city, the marshals, the front page.
@@ -16,6 +16,7 @@
 - **API:** `ctx.gone` (below) · `ctx.vanish` { on, job { c, step }, offer { c }, done [cases] }. `c` = `hum minutes ladder carrot endings`. A client from elsewhere (her computer): `ctx.vanish.debug.send(c)` is what the letter does today; say if you need it as API.
 - **Ends of the story:** each case once; the picture great/good (paid), so (half or argued), bad (nothing); then nothing, or one of the six `how`s. `home` in a file = another feature ended their hiding.
 - **Saved** (`f.vanish`): played days, the offer, the job (what's done to the room, the picture), the files, the open trouble. `f.gone.list`.
+- **While `ctx.late.gone`:** nobody writes, nobody waits, no complaint gets worse; a job she's in the middle of keeps. `late:back` → they start waiting then. In `estate/map.js`: the offer dies as a job, an open complaint as trouble (it comes back with her), the rest is hers.
 - **Calls it makes, all optional:** `ctx.missing.clue(text, { w, about, on: "lulu" })` for a sloppy picture and for a client who found out by himself. The front page, the marshals and "who's behind it" are `ci/missing`'s: nothing here opens a scandal. A person is `keep` while a file about them is open.
 
 ## `ctx.gone`: the contract (for ci/latelulu, ci/hungry, ci/drlulu, ci/oneinch, ci/nightred)

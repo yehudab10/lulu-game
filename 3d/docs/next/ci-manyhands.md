@@ -26,6 +26,7 @@ const h = ctx.hands?.open?.({
   grips: [{ x: -0.6, z: -0.9, h: 0, high: 1 }, …],   // where hands go: the thing's own frame (z ahead), h = which way she looks, high = how high she holds it. ≤ 6
   label: "🧊 PULL THE FREEZER", word: "PULL",
   can: () => true,                             // may she take hold right now
+  pace: () => 1,                               // optional, 0…1: how much the work counts right now (somebody looks: hold still). From ctx.hands.clock(): the same moment on every screen
   draw(s) { model.rotation.z = s.tip.x * 0.1; },     // every frame: s = { p, pose, n, hands, tip: { x, z }, beat 0…1, over }
   done(r) { … },                               // once, on every screen that has it open: r = { mine, n, people: [{ name, me, w }], late, figures }
 });
@@ -44,6 +45,7 @@ h.p · h.n · h.mine · h.over · h.hands() · h.join() · h.leave() · h.close(
 - **Nobody can spoil it.** Work only grows. Five who do nothing don't stop one who works. Nobody is moved, blocked or robbed. Two who want one corner: one keeps it, the other gets the next.
 - **Somebody leaves, freezes, loses the line:** after 3.5 s her hands are off it; what she did stays, and whoever is still there says it for her to whoever comes later.
   When everybody has left and nobody who saw it is there, a new pair of eyes sees it from the start: keep a note of your own if it has to last.
+- **`word`: six letters at most** (PULL, TYPE, PASS): it stands inside the round button.
 - **An id is one turn.** Once it's done, that id stays done (that is how late screens know). Something that can happen again needs a new id each time: add the day, the week or a seed everybody has.
 - **`done` runs on each screen for itself.** `r.mine` = she really helped (9 % of it, or 3 s of work). Pay and story only when `mine`. `r.late` = it was already done when she came: show it done, no cheering.
 - **Names** in `r.people` are already what this player may see (her account settings, the filter). Never send one yourself.
@@ -65,6 +67,29 @@ Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages
 | with | what | who builds | stands |
 |---|---|---|---|
 | ci/laptops | several laptops on one enormous sign | here: `features/hands/sign.js` | built, ON |
-| ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they | agreed, once `ctx.hands` is on main |
-| ci/hungry · ci/drlulu · ci/missing | the door · the sleeping boss · the board | they | offered, no answer yet |
+| ci/drlulu | the sleeping boss, out past reception | they: `bossnap/carry.js` | built on their branch |
+| ci/missing | the town's board, one turn a day | they: `missing/townboard.js` | built on their branch |
+| ci/hungry | the door | they | offered twice, no answer: free for whoever does the mansion next |
+| ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they: `kugel/lift.js` | built, ON |
 | nobody | the getaway | here: `getaway.js` | built, ON |
+
+## Next (agreed with the coordinator, 2026-12-24)
+**1. The sleeping boss** out of his office, asleep in his chair, past the receptionist: up to four carry, one alone drags. **Built by ci/drlulu** (`bossnap/carry.js`), not here.
+
+**2. The bank job for a crew** (`heist/crew.js` has the frame: roles, meeting, one car, the split; only the vault is played by hand)
+1. The frame, the wire and the money stay: one take, split among who got away, never more than solo. Friends in a group only. Alone: today's solo job.
+2. The crew plays the solo job's room (`heist/play.js`): one shared eye.
+3. The desk: she keeps the teller and the line busy by hand. 4. The door: the guard, the sign, whoever wants in, a whistle when the policeman comes.
+5. The vault: the dial by hand, quiet only while the others do their part; the round door is `ctx.hands` "push". 6. The wheel: engine warm, away from the meter maid and back; bags down a "chain" to the trunk.
+7. Each says only what SHE keeps busy and until when, in the group's snapshot. Two play two parts each; somebody leaves: her part is free for the others.
+- The coordinator's four: every part is a thing her hands do, nobody ever waits (a quiet desk: the teller asks HER something) · the eye can be read in the room itself (the guard's head, the line turning round), not only on the HUD ·
+  the vault's line dies: the take is never lost, the last known state goes on and the leader counts · upright phone from slice a on.
+- Slices: **a) eye + desk + vault for two: built (`heist/crewroom.js`, test `bankcrew`)** · **b) door + wheel for three: built (`crewroom.js` › door, `crewwheel.js`, test `bankcrew3`)** · c) **reconnects: built (`crew.js`, tests `bankline`, `bankline2`)**; **the bags: built, inside the bank (vault → door, before the alarm; at the trunk it would only slow the getaway)**. `bankplay*`, `bankjob`, `bankfriends` stay green.
+
+**3. A test that delivers the room note before the end** (`endIf`, the coordinator's fix): done, in `hands`.
+
+## HAND-OVER (2026-12-24): done
+Everything above is built. Where things are: the helper `features/hands/index.js` (contract at `open()`), a moment in town `moments.js`, the crew's bank `heist/crewroom.js` (inside), `crewwheel.js` (the driver), `crew.js` (who leads, the split), numbers and pure rules `heist/playrules.js` (CREW, DOORS, BAGS) and `hands/rules.js`.
+- **Three things not to undo:** the take is full only if the vault really opened (`opened`, not "the part is done": a drop-out's part counts as done); the claim lists only who is still in the group (the host used to refuse all of it); with a crew of two nobody extra comes to the door (one helper can't hold the desk, the line and the door: the button went every time).
+- **Never tried:** a real phone, a real controller, real people's timing (tests press by themselves, on the beat); the driver's lap driven by hand (the test moves the car); two dead lines at once; the bags on a wide screen.
+- **Ideas, not promised:** the mansion's door on `ctx.hands` (ci/hungry was offered it twice).

@@ -238,7 +238,16 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | landing | a frame | what visits 2 → 4 leave |
 |---|---|---|
 | 118 her laptops (5b7908c3) | `phonestore` 63 → 66 draws, 28.6 → 35.3k triangles; `luluHome` 85 → 86 draws | nothing: textures, buffers, listeners flat. Read, not measured: the Nudnik's screen, the billboard's picture |
-| 113–115 the dark stories (c16f26db), all new rooms | Dr. Lulu's chair (`evilroom`, faces) 42 draws, 50.1k triangles; second floor in the back (`vanishRoom`) 19, 19.2k; the dinner (`hungry`) 69, 62.3k | nothing (vanish: visits 2 → 3): textures, listeners flat. NOT measured: the boss who won't wake up (`bossnap`), the carts on the street (`gone`) |
+| 113–115 the dark stories (c16f26db), all new rooms | Dr. Lulu's chair (`evilroom`, faces) 42 draws, 50.1k triangles; second floor in the back (`vanishRoom`) 19, 19.2k; the dinner (`hungry`) 69, 62.3k | nothing (vanish: visits 2 → 3): textures, listeners flat. |
+| the same + ea1d1632, the streets (`who.js low`, the same spots of Midwood) | 155 → 161, 113 → 114, 117 → 118, 196 → 196, 164 → 164, 86 → 81, 196 → 198, 117 → 115 draws: the same | – |
+| 113 a cart with its keeper (`gone`) | 3 draws, 6k triangles | not measured |
+| 115 `corpOffice` with the boss | first visit 143 → 159 draws (not the boss: see "the first room" below), later ones 127 → 128 | nothing (visits 2 → 3) |
+| 119 the meeting on chairs + the two federal agents + a cart, all at once on Avenue J (`scripts/smooth/street.js`) | +18 draws, +31k triangles (75 → 93, no street over budget) | ten times there and away: textures flat; **the cart left ~0.1 MB a visit** (what its keeper wears was never freed): fixed, `gone/carts.js › undress` |
+| 117 Mr. Presser and his cart (`weave`) | +6 draws, +6.3k triangles | flat over ten |
+| 116 Tunkel's Hot Kugel · the basement | 37 draws, 30.1k · **124 → 45** on the first visit, 64.3k | flat over nine (textures, listeners) |
+| **the first room of a session, any room** | people put away on the streets filled the budget of one-draw people (38 of 40, 23 of them hidden): the guests fell back to 16 draws each for the whole visit. The cap counts who is drawn now (`lulu/npc.js`, test `npcbudget`): the basement 124 → 45, the boss's office 159 → 128 | – |
+| 120 six Lulus round one couch (`handssix`) | five more = +61 draws, +34k (74 → 135; the couch itself 3) | not measured |
+| `perfplaces.js` picks the heaviest street of each run: "Midwood on foot 202 → 285" was E 15th St against Avenue J, not a slowdown | | |
 
 ## Next
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.

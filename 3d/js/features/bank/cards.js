@@ -9,7 +9,7 @@ import { saveSoon, wallet, flushShared, shared, save3d } from "../../core/save.j
 import { current } from "../interiors/engine.js";
 import { CARDS, CARD_LINES as CL, SECURED, REDEEM, REFUSE } from "./data.js";
 import { LUX_IDS } from "../dealers/data.js";
-import { SKIN_SHOP } from "../garage/data.js";
+import { carPaid } from "../garage/data.js";
 import { OWN as HELI } from "../chopper/data.js";
 import * as R from "./rules.js";
 import { S, live, score, note, held } from "./index.js";
@@ -253,7 +253,7 @@ export function things() {
     const f = id => (save3d.f && save3d.f[id]) || {}, L = [], add = (id, name, paid) => { if (paid > 0) L.push({ id, name, paid: Math.round(paid) }); }, of = (id, fn) => { try { fn(f(id)); } catch (e) { console.warn("[bank] things", id, e); } };
     of("yacht", s => { if (s.own != null && !s.towed) add("yacht", "a ship", s.paid); });
     of("chopper", s => { if (s.mine) add("chopper", "a helicopter", HELI.price + (s.gilt ? HELI.gold : 0)); });
-    of("jewels", () => { const J = ctx.jewels; if (J && J.on) add("jewels", J.count() > 1 ? "diamonds, several" : "a diamond", J.pieces.filter(p => J.owns(p.id)).reduce((a, p) => a + (p.price || 0), 0)); });
+    of("jewels", () => { const J = ctx.jewels; if (J && J.on) add("jewels", J.count() > 1 ? "diamonds, several" : "a diamond", J.pieces.filter(p => J.owns(p.id) && !((f("jewels").own || {})[p.id] || {}).fake && !((f("jewels").own || {})[p.id] || {}).hot).reduce((a, p) => a + (p.price || 0), 0)); });
     of("gallery", s => add("gallery", "art", (s.own || []).filter(o => o && !o.fake && !o.hot && !o.gone).reduce((a, o) => a + (o.paid || 0), 0)));
     of("wrecks", s => { const M = Object.values(s.mine || {}); add("wrecks", M.length > 1 ? "houses that are falling down" : "a house that's falling down", M.reduce((a, r) => a + (r.ask || 0) + (r.spent || 0), 0)); });
     return L.sort((a, b) => b.paid - a.paid);
@@ -264,7 +264,7 @@ export function worth() {
     try { homes = (ctx.realestate && ctx.realestate.owned ? ctx.realestate.owned() : []).map(h => h.price || h.paid || 0); } catch (e) { /* */ }
     try { mort = (ctx.realestate && ctx.realestate.mortgages ? ctx.realestate.mortgages() : []).reduce((a, m) => a + Math.max(0, (m.total || 0) - (m.paid || 0)), 0); } catch (e) { /* */ }
     if (live()) mort += R.loansOwed(B());      // (the bank's loans — a carried-over mortgage lives here, never in both)
-    try { cars = (shared.get().ownedSkins || []).map(k => (SKIN_SHOP[k] ? SKIN_SHOP[k].price : 0)); } catch (e) { /* */ }
+    try { cars = (shared.get().ownedSkins || []).map(carPaid); } catch (e) { /* */ }
     const held = Object.values(B().cards).reduce((a, c) => a + c.held, 0);
     return R.worth({ coins: wallet.coins, banked: live() ? S.acct.bal : 0, held: live() ? held : 0, debt: (live() ? R.owedCards(B()) : 0) + mort, homes, cars, things: things().map(x => x.paid), score: live() ? score().score : null });
 }

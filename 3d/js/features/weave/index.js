@@ -4,7 +4,7 @@
 //    data.js every word · rules.js the numbers, pure · state.js her save
 //    everybody.js / pages.js / shmooze.js the three sites on KUKKER (features/computer/kukker.js) · clip.js the attachment, by hand · otherbook.js the second book
 //    street.js what follows on a corner: Mr. Presser's cart, the odd ads, the man in the mustache, the walk with the flower · index.js what comes later, who reads her card, the court
-//  ctx.weave = { on, jobs, card(), alias(), cold(), hidden(), ad(def), debug } · events weave:look / write / bait / paper / flower / book / sent / printed / burned
+//  ctx.weave = { on, jobs, card(), alias(), cold(), hidden(), knock(), claimed(claim), ad(def), debug } · events weave:look / write / bait / paper / flower / book / sent / printed / burned
 //  Nothing here pays a coin. Nothing in Dina's mode, abroad (KUKKER's directory works, the corners don't), on Shabbos / Yom Tov. `?weave=0` off.
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook } from "../../core/ctx.js";
@@ -15,15 +15,16 @@ import { ad, pagesDebug } from "./pages.js";
 import { printed, shmoozeDebug } from "./shmooze.js";
 import { bookDebug, hidden } from "./otherbook.js";
 import { clip } from "./clip.js";
+import { local, darkDebug } from "./dark.js";
 import { streetDebug, X } from "./street.js";
-import { homeLetter, blanket, blanketSold, town, linksDebug } from "./links.js";
+import { homeLetter, lateLetter, claimed, blanket, blanketSold, town, linksDebug } from "./links.js";
 
 // ── later ── a letter a day, never two at once
 const DUE = {
     chair: () => letter("Spatz", L.chair.later, "🪑", "#7B5E2A"), couch: v => { if (v === "job") S.told.guard = 1; const c = L.couch.later[v] || L.couch.later.sit; letter(c.from, c.msg, c.from === "Ima" ? "👩" : "🛋️", "#AD1457"); },
     clip: () => bureau(L.flower.clip), tape: v => { bureau(v === "heard" ? L.flower.heard : L.flower.kugel); if (v === "heard") evidence("The word MICROPHONE, on a microphone", 3, true); },
     street: () => { const f = L.flower.street; letter(f.from, f.msg, "🕶️", "#455A64"); }, print: v => { const P = L.printed[v]; if (P) letter("Yenta Kvetchman", P, "📰", "#37474F"); printed(v); }, looked: v => { const [fam, n] = v.split("|"); letter("EVERYBODY", L.lookedMsg(`The ${fam}`, +n || 1), "👥", "#5C6BC0"); },
-    home: v => homeLetter(v), blanket, blanketSold: () => { if (blanketSold()) DUE.print("book"); },
+    local, mail: v => bureau(v ? L.mailbox : L.mailbox0), late: () => lateLetter("late"), lateBack: () => lateLetter("lateBack"), lateOpen: () => lateLetter("lateOpen"), home: v => homeLetter(v), blanket, blanketSold: () => { if (blanketSold()) DUE.print("book"); },
     answer: v => { bureau(L.ask[v] || L.ask.none); if (v === "book") evidence("The other book, attached", 3, true); if (v === "none") evidence("A letter nobody answered", 1); },
 };
 // ── the Bureau writes for a page (one letter, answered at a computer with the clip) ──
@@ -44,13 +45,19 @@ on("boot", () => { safe(() => ctx.phone.add({ kind: "notice", id: "weaveAsk", or
 } })); safe(() => { for (const c of COURT) ctx.law.addCharge(c); }); safe(() => ctx.fedprison.tag("ANSWERING AN AD")); });
 
 // ── the clock ──
+/** "Drive around. A phone will ring by the road.": it does, as soon as nothing else stands there; until then he waits. */
+let ringing = false;
+async function rings() {
+    const h = ctx.hustle; if (ringing || !h || !h.offer || h.job || h.marker || holy()) return; ringing = true; const id = ["uw_package", "uw_tail"][S.n % 2];
+    try { const m = await h.offer(id, "marker"); if (m && m.jobId === id) { S.drive = 0; saveSoon(); note("rings", { id }); } } catch (e) { oops("rings", e); } finally { ringing = false; }
+}
 let acc = 0, keep = 0, calm = 0, day = -1;
 export function tick(sec) {
     S.t += sec * F.fast; if (holy() || abroad()) return; const d = Math.floor(S.t / R.DAY); if (day < 0) day = d; else if (d !== day) { day = d; if (R.bookDay(S, roll()) === "found") { S.book = ""; saveSoon(); letter("Ima", L.book.found, "👩", "#E91E63"); emit("weave:book", { where: "found" }); } asks(); }
     town(sec);
     if (S.ask && S.t - S.ask.t > R.T.ask.wait) { S.ask = null; R.later(S, "answer", 0, "none"); }
     if ((calm -= sec * F.fast) > 0 || hunted() || ctx.dialogOpen) return; const x = R.due(S); if (x) { calm = 90; saveSoon(); note("due", { id: x.id, v: x.v }); try { (DUE[x.id] || (() => {}))(x.v); } catch (e) { oops("due " + x.id, e); } }
-    if (S.drive && ctx.state === "playing" && ctx.G && ctx.G.mode === "cruise" && !ctx.engaged()) { S.drive = 0; safe(() => ctx.hustle.offer(["uw_package", "uw_tail"][S.n % 2], "marker")); }
+    if (S.drive && ctx.state === "playing" && ctx.G && ctx.G.mode === "cruise" && !ctx.engaged()) rings();
 }
 hook("hud", dt => { acc += dt || 0.016; if (acc < 1) return; const s = acc; acc = 0; if (!live() || !/^(footRun|playing|interior)$/.test(ctx.state || "")) return; try { tick(s); } catch (e) { oops("tick", e); } if ((keep += s) > 25) { keep = 0; saveSoon(); } });
 
@@ -60,17 +67,25 @@ on("homes:exit", e => {
     if (!live() || !e || e.guest || e.own) return; const r = R.looked(S, e.key); if (!r || r.hit) return; r.hit = 1; saveSoon(); note("hit", { key: e.key, n: r.n }); evidence(`The ${r.fam}, looked up${r.n > 1 ? ` ${r.n} times` : ""}`, R.T.lookW + (e.reported ? 1 : 0)); if (e.reported || e.spotted) R.later(S, "looked", 0.4, `${r.fam}|${r.n}`); emit("weave:burned", { key: e.key, n: r.n });
 });
 // ── the raid: an address where nobody lives, a book that isn't there ──
+/** They go to the mailbox first (or they know about the mailbox): once a raid, whether she had the address before their letter or ran for it after. They write when they would have been at hers. */
+function mail() {
+    const K = kase(); if (!live() || !K || K.P.stage !== 3 || !S.addr || S.told.mail) return; const ok = R.mailbox(S, roll()); S.told.mail = 1; if (ok) S.told.cactus = 1; else delete S.told.cactus; note("mailbox", { ok }); emit("weave:paper", { kind: "addr", phase: ok ? "worked" : "failed" });
+    if (ok) K.P.wait = K.P.t + R.T.addr.wait * K.E.DAY; R.later(S, "mail", ok ? R.T.addr.write : R.T.addr.know, ok ? "ok" : ""); saveSoon();
+}
+on("weave:paper", e => { if (e && e.kind === "addr" && e.phase === "buy") mail(); });
 on("computer:raid", e => {
-    if (!live() || !e || e.stage !== "letter" || !S.addr) return; const K = kase(), ok = R.mailbox(S, roll()); saveSoon(); note("mailbox", { ok }); emit("weave:paper", { kind: "addr", phase: ok ? "worked" : "failed" });
-    if (ok && K) K.P.wait = K.P.t + R.T.addr.wait * K.E.DAY; setTimeout(() => bureau(ok ? L.mailbox : L.mailbox0), 20000);
+    if (!live() || !e) return; if (e.stage === "letter") mail();
+    else if (e.stage === "taken") { S.later = S.later.filter(x => x.id !== "mail"); delete S.told.mail; delete S.told.cactus; saveSoon(); }
 });
+/** At her door, after the mailbox: one line more before they ask to come in (computer/raidscene.js). */
+const knock = () => (live() && S.told.cactus ? L.cactus : "");
 // ── who reads her card ──
 /** law/bust.js: one more thing she can do at her window: the tactic (its odds are how straight the card is), or null. */
 function card() {
     const c = live() && !holy() ? R.card(S) : null; if (!c) return null; const fill = t => t.replace(/\{n\}/g, c.name).replace(/\{N\}/g, c.name.toUpperCase());
-    return { id: "weaveCard", label: L.stop.label(c.name), free: R.passP(c), name: c.name, scene: out => { const k = out === "free" ? "ok" : "bad"; return { outcome: out, title: fill(L.stop[k + "Title"]), lines: L.stop[k].map(([w, t]) => [w, fill(t)]) }; } };
+    return { id: "weaveCard", label: L.stop.label(c.name), free: R.passP(c, S.spare), name: c.name, scene: out => { const k = out === "free" ? "ok" : "bad"; return { outcome: out, title: fill(L.stop[k + "Title"]), lines: L.stop[S.spare ? (k === "ok" ? "chinOk" : "chinBad") : k].map(([w, t]) => [w, fill(t)]) }; } };
 }
-on("law:bust", e => { if (!e || e.tactic !== "weaveCard" || !S.name) return; const ok = e.outcome === "free"; R.shown(S, ok); saveSoon(); note("shown", { ok }); emit("weave:paper", { kind: "name", phase: ok ? "passed" : "caught" }); if (!ok) { evidence("Lunch meat with a name on it", 2); safe(() => ctx.law.addWarrant(["A NAME THAT WASN'T HERS"])); } });
+on("law:bust", e => { if (!e || e.tactic !== "weaveCard" || !S.name) return; const ok = e.outcome === "free"; R.shown(S, ok); S.spare = 0; /* (a chin is good for one officer) */ saveSoon(); note("shown", { ok }); emit("weave:paper", { kind: "name", phase: ok ? "passed" : "caught" }); if (!ok) { evidence("Lunch meat with a name on it", 2); safe(() => ctx.law.addWarrant(["A NAME THAT WASN'T HERS"])); } });
 /** The Line Office: "it was somebody else", and here is a card that says who. → { p: how much likelier, say } | null; it is used once more. */
 function alias() { const c = live() ? R.card(S) : null; if (!c) return null; R.shown(S, true); saveSoon(); emit("weave:paper", { kind: "name", phase: "line" }); return { p: R.T.blame * (0.4 + 0.6 * c.q), say: L.line.replace("{n}", c.name) }; }
 
@@ -80,6 +95,6 @@ ctx.weave = {
     get jobs() { return live() && !abroad() && !holy(); },
     /** Who walks round City Hall at night since the couch (computer/gigs.js: the mayor's screensaver). */
     get guard() { return live() && S.told.guard ? L.guard : ""; },
-    card, alias, cold: () => live() && R.cold(S), hidden: () => (live() && hidden() ? R.T.book.cut : 0), ad,
-    debug: { S, F, LOG, R, L, SWITCH, tick, answer, asks, everybody: everybodyDebug, pages: pagesDebug, shmooze: shmoozeDebug, book: bookDebug, street: streetDebug, links: linksDebug, X, reset() { Object.assign(S, R.blank(S.seed)); LOG.length = 0; } },
+    card, alias, cold: () => live() && R.cold(S), knock, claimed, hidden: () => (live() && hidden() ? R.T.book.cut : 0), ad,
+    debug: { S, F, LOG, R, L, SWITCH, tick, answer, asks, everybody: everybodyDebug, pages: pagesDebug, shmooze: shmoozeDebug, book: bookDebug, street: streetDebug, links: linksDebug, dark: darkDebug, X, reset() { Object.assign(S, R.blank(S.seed)); LOG.length = 0; } },
 };

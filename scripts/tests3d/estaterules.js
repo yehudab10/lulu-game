@@ -11,7 +11,7 @@ module.exports = {
     const player = () => { const f = {}, blanks = {};
         for (const [k, m] of Object.entries(MAP)) { const a = f[k] = { v: 1, other: val(0) }, b = blanks[k] = { v: 1, other: 0 };
             for (const w of Object.values(m.dies || {}).flatMap(words)) if (w !== "*") { b[w] = [0, "", null, {}, []][int(5)]; a[w] = rnd() < 0.3 ? copy(b[w]) : val(0); if (rnd() < 0.1) delete b[w]; } else { b.t = 0; b.facts = []; a.t = int(9); a.facts = ["x"]; }
-            for (const [w, how] of Object.entries(m.estate || {})) { if (how === "one") { b[w] = null; a[w] = int(3) || null; } else if (how === "map") { b[w] = {}; a[w] = Object.fromEntries(Array.from({ length: int(4) }, (_, i) => ["i" + i, { n: int(9) }])); } else { b[w] = []; a[w] = Array.from({ length: int(4) }, (_, i) => (how === "list" ? { q: i, z: int(9) } : { [how.slice(5)]: i, z: int(9) })); } }
+            for (const [w, how] of Object.entries(m.estate || {})) { if (how === "one") { b[w] = m.zero || !m.has ? null : 0; a[w] = int(3) || b[w]; if (m.zero && rnd() < 0.3) a[w] = 0; } else if (how === "map") { b[w] = {}; a[w] = Object.fromEntries(Array.from({ length: int(4) }, (_, i) => ["i" + i, { n: int(9) }])); } else { b[w] = []; a[w] = Array.from({ length: int(4) }, (_, i) => (how === "list" ? { q: i, z: int(9) } : { [how.slice(5)]: i, z: int(9) })); } }
             if (k === "power") a.jet = rnd() > 0.5 ? { owned: true } : { owned: false }; if (k === "bank") a.acct = { open: rnd() > 0.3, bal: int(900) }; }
         for (const [k, m] of Object.entries(MAP)) for (const w of words(m.follows)) f[k][w] = Object.fromEntries(Object.keys(f[m.of || k].owned || {}).map(i => [i, { x: int(9) }]));
         return { f, blanks, s2: { totalCoins: int(9999), ownedSkins: ["pink", "gold", "police"].slice(0, 1 + int(3)), selectedSkin: "gold", convictions: int(3), wanted: int(2) ? { stars: 2 } : undefined, stats: { a: int(9) }, badges: ["b"] } }; };
@@ -34,6 +34,6 @@ module.exports = {
     t.check("put back after a reload: the save, to the letter", !undone, undone); t.check("…and what she got meanwhile stays hers", !more, more); t.check("walking in again brings no thing back that was sold", !again, again);
     const f = { power: { spent: 8000, mayor: [1], jet: { owned: false } }, dmv: { recs: [{ pts: 3 }], susp: null }, careers: { roles: { cop: { rank: 4 } } } }, b = { power: { spent: 0, mayor: [] }, dmv: { recs: [], susp: null }, careers: { roles: {} } }, s2 = { convictions: 2 }, r = R.take(f, s2, b);
     R.back(f, s2, r.snap); t.check("back: the points and the record whole, the standing by half, the job not", f.dmv.recs.length === 1 && s2.convictions === 2 && f.power.spent === 4000 && !f.careers.roles.cop, JSON.stringify([f, s2]));
-    t.check("nothing to leave = nothing happens", R.take({}, {}, {}).left.length === 0 && R.take({ yacht: { own: null } }, { ownedSkins: ["pink"] }, {}).left.length === 0);
+    t.check("her first ship is number 0, and it is a ship; a helicopter 0 is none", R.things({ yacht: { own: 0 }, chopper: { mine: 0 } }, {}).map(x => x.id).join() === "yacht"); t.check("nothing to leave = nothing happens", R.take({}, {}, {}).left.length === 0 && R.take({ yacht: { own: null } }, { ownedSkins: ["pink"] }, {}).left.length === 0);
   },
 };

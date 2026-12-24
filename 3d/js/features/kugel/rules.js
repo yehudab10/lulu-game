@@ -2,7 +2,7 @@
 import { CREW, PRICE, crewById, billOf } from "./data.js";
 
 export const h01 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
-export const blank = () => ({ met: 0, days: [], n: 14, ate: 0, paid: 0, saw: 0, clues: [], key: 0, down: 0, end: "", out: [], left: {}, washed: 0, secret: 0, back: [], told: 0, why: 0, seen: {} });
+export const blank = () => ({ met: 0, days: [], n: 14, ate: 0, paid: 0, saw: 0, clues: [], key: 0, down: 0, end: "", out: [], left: {}, washed: 0, secret: 0, back: [], told: 0, why: 0, jams: 0, seen: {} });
 export function clean(S) {
     const b = blank(); for (const k in b) if (S[k] === undefined || S[k] === null || typeof S[k] !== typeof b[k] || Array.isArray(S[k]) !== Array.isArray(b[k])) S[k] = b[k];
     if (!["", "quiet", "told", "own"].includes(S.end)) S.end = "";
@@ -24,5 +24,7 @@ export function plate(S, id) { const n = owes(S, id); if (!n) return 0; const m 
 export function buy(S, purse) { if (S.end === "own" || purse < PRICE.place) return -1; S.end = "own"; S.why = 1; for (const c of CREW) if (!S.out.includes(c.id)) S.out.push(c.id); S.back = []; return PRICE.place; }
 export function tell(S) { if (S.end === "own" || S.end === "told") return false; S.end = "told"; S.told = 1; S.back = below({ ...S, end: "" }).map(c => c.id); for (const c of CREW) if (!S.out.includes(c.id)) S.out.push(c.id); return true; }
 export function hush(S) { if (S.end) return false; S.end = "quiet"; return true; }
+/** Does the dish lift get stuck on this visit? Every other one, and always when a friend took the other bowl. (Never the first time, never when everybody has gone home.) */
+export const jams = (S, friends = 0) => S.down >= 2 && S.end !== "told" && (friends > 0 || S.down % 2 === 0);
 /** What her dinner costs today. */
 export const dinner = S => (S.end === "quiet" ? 0 : S.end ? PRICE.fair : billOf());

@@ -24,7 +24,8 @@ const at = (o, path) => path.split(".").reduce((q, k) => (q == null ? undefined 
 export const subOf = (how, x) => { if (how !== "list") return String(x && x[how.slice(5)]); if (typeof x === "string") return x; const s = JSON.stringify(x) || ""; let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return "#" + h.toString(36); };
 const estateOf = (key, m, s) => {
     const L = [], one = Object.keys(m.estate || {}).filter(k => m.estate[k] === "one");
-    if (one.length && s && at(s, m.has || one[0]) != null && at(s, m.has || one[0]) !== false && at(s, m.has || one[0]) !== 0 && (key !== "bank" || s.acct.open)) L.push({ id: key, key, field: one[0], sub: null });
+    const h = s && one.length ? at(s, m.has || one[0]) : null;
+    if (h || (h === 0 && m.zero)) L.push({ id: key, key, field: one[0], sub: null });
     for (const [field, how] of Object.entries(m.estate || {})) {
         const v = s && s[field]; if (how === "one" || !v) continue;
         const never = (m.never && m.never[field]) || [];
@@ -34,6 +35,9 @@ const estateOf = (key, m, s) => {
     return L;
 };
 export const things = (f, s2) => [...Object.entries(MAP).flatMap(([k, m]) => estateOf(k, m, f[k])), ...estateOf("2d", MAP2, s2)];
+const bare = v => { if (Array.isArray(v)) { const a = v.map(bare).filter(x => x !== undefined); return a.length ? a : undefined; } if (isObj(v)) { const o = {}; for (const [k, x] of Object.entries(v)) { const y = bare(x); if (y !== undefined) o[k] = y; } return Object.keys(o).length ? o : undefined; } return v ? v : undefined; };
+/** Is there anything in it for anybody to talk about? (a namespace tidied up by its feature is full of zeros, and they are nothing) */
+export const matters = (key, s, blank) => { const m = MAP[key]; if (!m || !s) return false; if (m.when) return !!bare(at(s, m.when)); return dying(key, s, m).some(([q]) => { const a = bare(s[q]); return a !== undefined && !same(a, bare((blank || {})[q])); }); };
 /** The saved fields of one namespace that go with her name: [[field, kind]]. */
 export function dying(key, s, m = MAP[key]) {
     const L = []; for (const [kind, list] of Object.entries((m && m.dies) || {})) for (const w of words(list)) { if (w === "*") { for (const k of Object.keys(s || {})) if (k !== "v") L.push([k, kind]); } else if (s && s[w] !== undefined) L.push([w, kind]); }
@@ -76,6 +80,14 @@ export function undo(f, s2, snap) {
     } };
     for (const [key, was] of Object.entries(snap.f || {})) if (f[key]) go(key, f[key], was);
     if (s2) go("2d", s2, snap.s2 || {});
+}
+/** One thing of the estate back in her hands (she bought it, won it, talked somebody out of it). → true when it is hers again */
+export function give(f, s2, snap, id) {
+    const [key, field, ...rest] = id.split(":"), sub = rest.join(":"), m = key === "2d" ? MAP2 : MAP[key], s = key === "2d" ? s2 : f[key], was = key === "2d" ? snap.s2 : (snap.f || {})[key]; if (!m || !s || !was) return false;
+    if (!field) { for (const q of Object.keys(m.estate).filter(k => m.estate[k] === "one")) if (q in was) put(s, q, was[q]); return true; }
+    const how = m.estate[field], v = was[field]; if (!v) return false;
+    if (how === "map") { if (!(sub in v)) return false; s[field] = s[field] || {}; put(s[field], sub, v[sub]); for (const [k2, m2] of [[key, m], ...Object.entries(MAP).filter(([, q]) => q.of === key)]) for (const w of words(m2.follows)) { const old = ((snap.f || {})[k2] || {})[w]; if (old && sub in old && isObj(f[k2] && f[k2][w])) put(f[k2][w], sub, old[sub]); } return true; }
+    const x = v.find(q => subOf(how, q) === sub); if (x === undefined) return false; if (!s[field].some(q => subOf(how, q) === sub)) s[field].push(copy(x)); return true;
 }
 /** The numbers in it by half; words, dates and lists as they were. */
 export const part = (v, k) => (typeof v === "number" ? (Math.abs(v) < 1e6 ? Math.round(v * k) : v) : isObj(v) ? Object.fromEntries(Object.entries(v).map(([q, x]) => [q, part(x, k)])) : copy(v));

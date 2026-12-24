@@ -16,11 +16,11 @@ import { WHO, BERTH } from "../yacht/data.js";
 import * as SND from "../yacht/sound.js";
 import { L } from "./data.js";
 import * as R from "./rules.js";
-import { S, live, holy, step, noticed, pick, note, says, look, hush, FORCE } from "./index.js";
+import { S, live, holy, leave, noticed, pick, note, says, look, hush, FORCE } from "./index.js";
 
-const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => { k = cl(k, 0, 1); return k * k * (3 - 2 * k); }, DECK = 0.1, HUT = { x: -84, z: 140.5 }, SHORE = { x: -84, z: 151 };          // (the striped hut on the sand west of the pier: the bag is behind its door)
+export const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => { k = cl(k, 0, 1); return k * k * (3 - 2 * k); }, DECK = 0.1, HUT = { x: -84, z: 140.5 }, SHORE = { x: -84, z: 151 };          // (the striped hut on the sand west of the pier: the bag is behind its door)
 /** Who's out there: where they are, how far they see, how long they look and look away. */
-const WHO3 = { raya: { x: -65.2, z: 176, y: DECK, key: "town_mom", colors: { Top: "#2E7D32" }, r: 21, on: 2.4, off: 2.0 }, murray: { x: -65.2, z: 206, y: DECK, key: "town_brooklyn", colors: { Top: "#1565C0" }, r: 23, on: 2.0, off: 2.4 }, calm: { x: -122, z: 214, y: 0.35, key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#5D4037", Hair: "#E0E0E0" }, r: 20, on: 3.4, off: 1.4 } };
+export const WHO3 = { raya: { x: -65.2, z: 176, y: DECK, key: "town_mom", colors: { Top: "#2E7D32" }, r: 21, on: 2.4, off: 2.0 }, murray: { x: -65.2, z: 206, y: DECK, key: "town_brooklyn", colors: { Top: "#1565C0" }, r: 23, on: 2.0, off: 2.4 }, calm: { x: -122, z: 214, y: 0.35, key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#5D4037", Hair: "#E0E0E0" }, r: 20, on: 3.4, off: 1.4 } };
 export const SW = { on: false, ph: "", force: {}, last: null };          // (force: auto = it plays itself · speed)
 ctx.addActivity && ctx.addActivity("swan", () => SW.on);
 css("late-swan", `body.late-swan #footPad, body.late-swan #padHint, body.late-swan #touchExtra > button, body.late-swan .foot-chip, body.late-swan .late-chip { display: none !important; }
@@ -38,8 +38,8 @@ function swan(own) {
     B.slab("#C62828", 0, 0.74, -0.38, 0.6, 0.1, 0.5).slab("#C62828", 0, 1.02, -0.64, 0.6, 0.55, 0.09).cyl("#90A4AE", 0, 0.92, 0.32, 0.025, 0.5, { rx: 0.5 }).ring("#37474F", 0, 1.15, 0.2, 0.15, 0.022, { rx: 1.1 }); for (const s of [-1, 1]) B.slab("#37474F", s * 0.14, 0.66, 0.34, 0.12, 0.05, 0.2); return B.mesh(own);
 }
 function tub(own) { const B = new Bag(); B.ball("#C1713A", 0, 0.62, 0, 1, { sx: 0.85, sy: 0.72, sz: 1.9, half: -1, seg: 16 }).slab("#8D5A33", 0, 0.62, 0.1, 1.5, 0.07, 0.35).cyl("#6D4C41", 0, 2.4, 0.6, 0.05, 3.6).slab("#FFF8E8", 0.02, 2.9, 0.0, 0.04, 2.2, 1.1); return B.mesh(own); }
-function hut(own) { const B = new Bag(); for (let i = 0; i < 8; i++) B.slab(i % 2 ? "#E57373" : "#FFFDF5", -0.98 + i * 0.28, 1.05, 0, 0.28, 2.1, 1.7); for (const s of [-1, 1]) B.slab("#8D6E63", s * 0.62, 2.42, 0, 1.5, 0.09, 1.95, 0, 0, -s * 0.55); B.slab("#8D6E63", 0, 1.0, 0.86, 0.86, 1.9, 0.04).ball("#FFD54F", 0.32, 1.0, 0.9, 0.04, { seg: 7 }).slab("#A1887F", 0, 0.03, 0, 2.5, 0.06, 2.1).slab("#FFCC80", 0.95, 0.24, 1.35, 0.36, 0.4, 0.2).ring("#8D6E63", 0.95, 0.5, 1.35, 0.1, 0.014); return B.mesh(own); }
-const hatMesh = own => { const B = new Bag(); B.cyl("#E91E63", 0, 0.02, 0, 0.3, 0.03, { seg: 18 }).ball("#EC407A", 0, 0.03, 0, 0.17, { sy: 0.9, half: 1, seg: 14 }).cyl("#880E4F", 0, 0.06, 0, 0.176, 0.05, { seg: 16 }); return B.mesh(own); };
+export function hut(own) { const B = new Bag(); for (let i = 0; i < 8; i++) B.slab(i % 2 ? "#E57373" : "#FFFDF5", -0.98 + i * 0.28, 1.05, 0, 0.28, 2.1, 1.7); for (const s of [-1, 1]) B.slab("#8D6E63", s * 0.62, 2.42, 0, 1.5, 0.09, 1.95, 0, 0, -s * 0.55); B.slab("#8D6E63", 0, 1.0, 0.86, 0.86, 1.9, 0.04).ball("#FFD54F", 0.32, 1.0, 0.9, 0.04, { seg: 7 }).slab("#A1887F", 0, 0.03, 0, 2.5, 0.06, 2.1).slab("#FFCC80", 0.95, 0.24, 1.35, 0.36, 0.4, 0.2).ring("#8D6E63", 0.95, 0.5, 1.35, 0.1, 0.014); return B.mesh(own); }
+export const hatMesh = own => { const B = new Bag(); B.cyl("#E91E63", 0, 0.02, 0, 0.3, 0.03, { seg: 18 }).ball("#EC407A", 0, 0.03, 0, 0.17, { sy: 0.9, half: 1, seg: 14 }).cyl("#880E4F", 0, 0.06, 0, 0.176, 0.05, { seg: 16 }); return B.mesh(own); };
 
 /** Out she goes. */
 export async function cast() {
@@ -87,7 +87,7 @@ function tick(dt, P, me, F) {
         return true;
     }
     if (s.ph === "pier") {
-        o.position.set(ORIGIN.x + HUT.x, 0.08, ORIGIN.z + HUT.z + 2.1); o.rotation.set(0, 0.25 + Math.sin(s.pt) * 0.06, 0); if (s.pt > 3.1 && !s.b2) { s.b2 = true; says(L.under[1], 3.2); me.act("reach"); } if (s.pt > 4.9 && !s.b3) { s.b3 = true; step("gone"); look(me); SND.tone(520, 0.12, "triangle", 0.08, 780); } if (s.pt > 6.6 && !s.b4) { s.b4 = true; says(L.lou[0], 3.4); }
+        o.position.set(ORIGIN.x + HUT.x, 0.08, ORIGIN.z + HUT.z + 2.1); o.rotation.set(0, 0.25 + Math.sin(s.pt) * 0.06, 0); if (s.pt > 3.1 && !s.b2) { s.b2 = true; says(L.under[1], 3.2); me.act("reach"); } if (s.pt > 4.9 && !s.b3) { s.b3 = true; leave("swan"); look(me); SND.tone(520, 0.12, "triangle", 0.08, 780); } if (s.pt > 6.6 && !s.b4) { s.b4 = true; says(L.lou[0], 3.4); }
         me.update(dt, {}); if (s.pt > (s.force.auto ? 5.4 : 10) || (s.b4 && s.pt > 7.4 && act)) { over(me, F, "gone"); return false; } return true;
     }
     return false;
@@ -95,16 +95,16 @@ function tick(dt, P, me, F) {
 function seat(me, dt, k = 0) { const s = SW, o = me.obj, v = new THREE.Vector3(0.0 + k * 0.75, 0.36 - k * 0.25, -0.36); s.boat.updateMatrixWorld(true); s.boat.localToWorld(v); o.position.copy(v); o.rotation.set(0, s.a, -k * 1.0); me.update(dt, { sit: true, wave: false }); }
 function camera(dt) {
     const s = SW, cam = ctx.camera, tall = cam.aspect < 1, V = new THREE.Vector3(), Q = new THREE.Vector3(), W = (x, y, z, to) => to.set(ORIGIN.x + x, y, ORIGIN.z + z); let fov = tall ? 62 : 50; const sn = Math.sin(s.a), cs = Math.cos(s.a), q = s.who && WHO3[s.who];
-    if (s.ph === "out") { const w = s.near && WHO3[s.near], d = tall ? 9.5 : 8.2; if (w) { const a = Math.atan2(w.x - s.x, w.z - s.z); W(s.x - Math.sin(a) * d + Math.cos(a) * 2.2, tall ? 4.6 : 3.7, s.z - Math.cos(a) * d - Math.sin(a) * 2.2, V); W(s.x + (w.x - s.x) * 0.4, 1.5, s.z + (w.z - s.z) * 0.4, Q); } else { W(s.x - sn * d, tall ? 4.8 : 3.9, s.z - cs * d, V); W(s.x + sn * 6, 1.4, s.z + cs * 6, Q); } }
+    if (s.ph === "out") { const w = s.near && WHO3[s.near], d = tall ? 9.5 : 8.2; if (w) { const a = Math.atan2(w.x - s.x, w.z - s.z); W(s.x - Math.sin(a) * (d + 1.5) + Math.cos(a) * 1.4, tall ? 5.4 : 4.2, s.z - Math.cos(a) * (d + 1.5) - Math.sin(a) * 1.4, V); const h = Math.min(5, Math.hypot(w.x - s.x, w.z - s.z) * 0.35); W(s.x + Math.sin(a) * h, tall ? 0.5 : 1.0, s.z + Math.cos(a) * h, Q); } else { W(s.x - sn * d, tall ? 4.8 : 3.9, s.z - cs * d, V); W(s.x + sn * 6, 1.4, s.z + cs * 6, Q); } }
     else if (s.ph === "fall" || (s.ph === "seen" && !s.good) || (s.ph === "seen" && s.pt < 0.35)) { { const k = tall ? 1.55 : 1.15; W(s.x + sn * 4.4 * k + cs * 4.2 * k, 2.3, s.z + cs * 4.4 * k - sn * 4.2 * k, V); W(s.x + cs * 0.5, 0.85, s.z - sn * 0.5, Q); fov = tall ? 58 : 46; } }
     else if (s.ph === "seen") { const a = Math.atan2(s.x - q.x, s.z - q.z); W(q.x + Math.sin(a) * 3.6 + Math.cos(a) * 1.5, q.y + 1.75, q.z + Math.cos(a) * 3.6 - Math.sin(a) * 1.5, V); W(q.x, q.y + 1.25, q.z, Q); fov = tall ? 50 : 40; }
     else if (s.ph === "swim") { const d = tall ? 7.5 : 6.4; W(s.x - sn * d, tall ? 3.6 : 2.9, s.z - cs * d, V); W(s.x + sn * 5, 0.7, s.z + cs * 5, Q); }
     else { W(HUT.x + 0.9, 1.5, HUT.z + 2.1 + (tall ? 3.9 : 3.3), V); W(HUT.x, tall ? 1.05 : 1.2, HUT.z + 2.1, Q); fov = tall ? 48 : 40; }
-    if (!s.c) { s.c = V.clone(); s.l = Q.clone(); } else { const cut = s.cutPh !== s.ph + (s.ph === "seen" && s.pt >= 0.35); const k = cut && (s.ph === "seen" || s.ph === "pier" || s.ph === "swim") ? 1 : 1 - Math.exp(-dt * 3); s.c.lerp(V, k); s.l.lerp(Q, k); } s.cutPh = s.ph + (s.ph === "seen" && s.pt >= 0.35); cam.position.copy(s.c); cam.up.set(0, 1, 0); cam.lookAt(s.l); cam.fov += (fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); ctx.cam.snap(); return true;
+    if (!s.c || s.c.distanceTo(V) > 26) { s.c = V.clone(); s.l = Q.clone(); } else { const cut = s.cutPh !== s.ph + (s.ph === "seen" && s.pt >= 0.35); const k = cut && (s.ph === "out" || s.ph === "seen" || s.ph === "pier" || s.ph === "swim") ? 1 : 1 - Math.exp(-dt * 3); s.c.lerp(V, k); s.l.lerp(Q, k); } s.cutPh = s.ph + (s.ph === "seen" && s.pt >= 0.35); cam.position.copy(s.c); cam.up.set(0, 1, 0); cam.lookAt(s.l); cam.fov += (fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); ctx.cam.snap(); return true;
 }
 function over(me, F, how) {
     const s = SW; if (!s.on) return; s.on = false; s.last = { how, who: s.who, seals: s.seals, ph: s.ph }; s.free(); hush(false); me.obj.visible = true; me.obj.rotation.set(0, Math.PI, 0); s.b2 = s.b3 = s.b4 = s.caught = false; s.hat = null; s.straw = null; s.wet = null; s.near = null; note("swanOver", s.last);
     // (under the pier with the bag, or back where she stood: cut off in the water = nobody's gone yet, the policy waits)
-    const gone = S.step === "gone", x = gone ? ORIGIN.x + HUT.x : s.home.x, z = gone ? ORIGIN.z + HUT.z - 4.5 : s.home.z; F.pos.set(x, 0, z); me.obj.position.set(x, 0, z); if (!gone) { S.witness = ""; S.sus = R.TIERS[S.tier] ? R.TIERS[S.tier].sus : 0; } saveSoon(); if (gone) { emit("late:gone", { witness: s.who, seals: s.seals }); setTimeout(() => says(L.lou[1], 3.2), 1500); }
+    const gone = S.step === "gone", x = gone ? ORIGIN.x + HUT.x : s.home.x, z = gone ? ORIGIN.z + HUT.z - 4.5 : s.home.z; F.pos.set(x, 0, z); me.obj.position.set(x, 0, z); if (!gone) { S.witness = ""; S.sus = 0; } saveSoon(); if (gone) { emit("late:gone", { witness: s.who, way: "swan", seals: s.seals }); setTimeout(() => says(L.lou[1], 3.2), 1500); }
 }
 on("title", () => { if (SW.on) { const F = ctx.foot && ctx.foot.debug.F; SW.on = false; SW.free(); hush(false); void F; } }); on("coney:gone", () => { if (SW.on) { SW.on = false; SW.free(); hush(false); } }); void BERTH; void FORCE;
