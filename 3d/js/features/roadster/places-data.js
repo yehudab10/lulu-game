@@ -4,7 +4,7 @@ const pr = n => Math.round(n).toLocaleString("en-US");
 
 // ── the field: u = metres along it from its middle, d = metres from the road's middle ──
 export const FIELD = {
-    lap: 9130, u0: -172, u1: 190, d0: 12.5, d1: 63, laneA: 26, laneB: 48, start: -122,
+    lap: 10230, u0: -172, u1: 190, d0: 12.5, d1: 63, laneA: 26, laneB: 48, start: -122,
     hoops: [{ u: -78, d: 26, y: 2.6, dir: 1 }, { u: -36, d: 26, y: 4.6, dir: 1 }, { u: 98, d: 27, y: 2.9, dir: 1 }, { u: 86, d: 48, y: 3.4, dir: -1 }, { u: 26, d: 47, y: 5.2, dir: -1 }],
     r: 3.1, carts: [20, 26, 32, 38, 44], cartTop: 2.35, cross: { u: -66, d: 48, r: 7 }, pole: { u: 138, d: 37 }, man: { u: -122, d: 35 }, cow: { u: -66, d: 58 },
     miss: 2, cart: 3, land: { soft: 0, ok: 1, hard: 2.5, bad: 5, lost: 5, drove: 4 }, off: 2, giveUp: 90, rivals: [["GETZEL, '94", 27], ["THE CHICKEN", 36], ["MRS. GETZEL (ANGRY)", 41]],
