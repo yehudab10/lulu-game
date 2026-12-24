@@ -11,9 +11,9 @@ import { ID, SWITCH, CASES } from "./data.js";
 { const q = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get(ID); if (q === "0" || q === "off") SWITCH.on = false; }
 /** day / played / mins: her clock (a day she played) · next: the played day somebody asks · offer { c, corner, day, met } · job { c, corner, step: find | scene | show, paid, nerve, fix: {}, shot, q, photo, name, item, place } ·
  *  done: cases · files: [{ c, place, q, day }] for what comes after · n · made */
-export const S = store(ID, { day: null, played: 0, mins: 0, next: null, offer: null, job: null, done: [], files: [], n: 0, made: 0 });
+export const S = store(ID, { day: null, played: 0, mins: 0, next: null, offer: null, job: null, done: [], files: [], trouble: null, n: 0, made: 0 });
 for (const k of ["done", "files"]) if (!Array.isArray(S[k])) S[k] = []; for (const k of ["played", "mins", "n", "made"]) if (!Number.isFinite(S[k])) S[k] = 0;
-if (S.offer && !CASES[S.offer.c]) S.offer = null; if (S.job && (!CASES[S.job.c] || !["find", "scene", "show"].includes(S.job.step))) S.job = null;
+if (S.offer && !CASES[S.offer.c]) S.offer = null; if (S.trouble && !CASES[S.trouble.c]) S.trouble = null; if (S.job && (!CASES[S.job.c] || !["find", "scene", "show"].includes(S.job.step))) S.job = null;
 export { saveSoon, wallet, emit, addCoins };
 /** F: tests (holy, u = the die, fast). LOG: what happened. */
 export const F = { holy: null, u: null, fast: false }, LOG = [], V = { busy: false, err: "" };
