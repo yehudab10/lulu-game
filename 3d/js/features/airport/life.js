@@ -27,7 +27,7 @@ export const KERB_HIT = {
 /** 🌍 ci/jfkkerb: the kerb on the world clock (kerbclock.js) — online with the world clock (town/shared.js's `shared()`),
  *  else the loop below as it always was. `force`: tests (true = shared on this page's own clock, or `t` if set). */
 export const KERB = { force: null, t: null, catchUp: 3 };
-export const JOKE = { near: 1.6, nearCar: 3.6, hold: 0.7, cool: 25, maxVisit: 2, againGap: 10 };
+export const JOKE = { fetch: 30, near: 1.6, nearCar: 3.6, hold: 0.7, cool: 25, maxVisit: 2, againGap: 10 };
 const GUARD_MODELS = ["airport_guard", "airport_segway"];
 
 // ── helpers ──────────────────────────────────────────────────────────────
@@ -424,6 +424,8 @@ export function makeJoke(S) {
         if (!J.phase) {
             const lim = onFoot() ? JOKE.near : JOKE.nearCar;
             nearFence(G, p.x, p.z, _f);
+            // (Officer Segal is fetched while she walks up: asked for at the push itself, her first push was always a dud)
+            if (_f.d < JOKE.fetch && !J.asked) { J.asked = true; ensureModels(GUARD_MODELS).catch(() => { J.asked = false; }); }
             const pushing = _f.d < lim && (onFoot() || (ctx.car && ctx.car.speed < 3)) && ["playing", "footRun"].includes(ctx.state);
             J.hold = pushing ? J.hold + dt : Math.max(0, J.hold - dt * 2);
             if (J.hold >= JOKE.hold) { J.hold = 0; J.trigger(); }

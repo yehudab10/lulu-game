@@ -51,12 +51,12 @@ module.exports = {
     await step("switch", async () => {
       t.check("ctx.buzz is up, on with &enable=buzz ctx.adult on", await g(`!!ctx.buzz && ctx.buzz.on && ctx.adult && ctx.buzz.live()`));
       t.check("the new boosts are on the perks engine", await g(`["tipsy", "nerve", "drunk", "hangover", "shvitz", "crash", "mellow", "hungry", "sleepy", "zoom", "dud"].every(k => ctx.perks.BOOSTS[k] && ctx.perks.BOOSTS[k].mins > 0)`));
-      await g(`ctx.buzz.on(false)`);
+      await g(`ctx.buzz.turn(false)`);
       t.check("switch off: nothing to take", (await g(`ctx.buzz.take("drink").ok`)) === false && (await g(`ctx.buzz.take("shvitz").ok`)) === false);
       const stock = await t.L(`${kit}.then(k => [k.stockToday("makolet"), k.stockToday("black")])`);
       t.check("…no Shvitz at the makolet, no brownies at the van", !stock[0].includes("shvitz") && !stock[1].includes("brownie"), JSON.stringify(stock));
       t.check("…no Fixer in Contacts", (await t.L(`import("./js/features/community/calls.js").then(m => m.CONTACTS.filter(c => c.id === "fixer" && (!c.when || c.when())).length)`)) === 0);
-      await g(`ctx.buzz.on(true)`);
+      await g(`ctx.buzz.turn(true)`);
       const stock2 = await t.L(`${kit}.then(k => [k.stockToday("makolet"), k.stockToday("black")])`);
       t.check("switch on: Shvitz on the makolet's shelf, the brownie at Shmerel's van", stock2[0].includes("shvitz") && stock2[1].includes("brownie"), JSON.stringify(stock2));
       t.check("…the Fixer in Contacts", (await t.L(`import("./js/features/community/calls.js").then(m => m.CONTACTS.filter(c => c.id === "fixer" && (!c.when || c.when())).length)`)) === 1);
@@ -168,7 +168,7 @@ module.exports = {
     await step("old courage", async () => {
       // the switch off: the bar's old "liquid courage" — no longer anything at the wheel; Nerve on foot
       await playing();
-      await g(`ctx.buzz.on(false)`);
+      await g(`ctx.buzz.turn(false)`);
       await g(`(window.__exited = 0, ctx.interiors.bar.enter({ exit: () => { window.__exited++; L3.setState("playing"); } }))`);
       if (!await t.until(`${room} && ${room}.ready && ${room}.def.id === "bar"`, "in the bar (switch off)", 60000)) return;
       const lb = await label("courage");
@@ -187,7 +187,7 @@ module.exports = {
       t.check("…no COURAGE ×2 chip", !(await t.L(`[...document.querySelectorAll(".int-meter")].some(e => e.offsetParent && /COURAGE/.test(e.textContent))`)));
       t.check("…Nerve still waiting for her on foot", await has("nerve"));
       await g(`(ctx.G.hearts = ctx.G.maxHearts, ctx.perks.clear("nerve"), true)`);
-      await g(`ctx.buzz.on(true)`);
+      await g(`ctx.buzz.turn(true)`);
     });
 
     await step("shvitz", async () => {

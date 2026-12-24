@@ -219,7 +219,7 @@ ctx.highlife = {
     /** Something of hers was sold to cover what she owes: n comes off it (never below 0). */
     settle(n) { const k = Math.min(S.owing | 0, Math.max(0, Math.round(n) || 0)); S.owing = (S.owing | 0) - k; if (!S.owing) S.behind = 0; saveSoon(); return k; },
     owe, tab, addKeep, addBill: addKeep,
-    debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick, fine,
+    debug: { S, LOG, R, FORCE, SWITCH, AB, newDay, bill, dayTick, fine, zeit: zeitRender,
         on(v = true) { SWITCH.on = !!v; },
         /** (tests) her coins now */
         purse: () => wallet.coins,

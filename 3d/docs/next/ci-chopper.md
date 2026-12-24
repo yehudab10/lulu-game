@@ -49,6 +49,8 @@ that adds up, Mrs. Feldheim's petition (sign it yourself · windows 240 · a sea
 
 **Landing 3 (on the branch, tests `chopperjfk`, `choppercloud`, `chopperyacht`):** JFK's private terminal, the cloud, Manhattan's heliport, once around the harbor, the H on her own yacht (`ctx.yacht.pad`, the yacht session's half).
 
+**After landing 3 (the coordinator's wish):** the first view of Manhattan: `harbor.js` (the park round the tip, short tunnel mounds from the air, water to the haze, lamps at night). See it: `node scripts/chopper/look.js <dir> harbor river [up] [night] [low|high]`.
+
 ## Left, in this order
 1. A friend along through the cloud (the seam is two scripts; the guest's copy would have to cross at the same moment).
 

@@ -278,7 +278,7 @@ ctx.buzz = {
     get on() { return SWITCH.on; }, live, take, has, drinks, impaired, auto, timing, talk, priceOf, stageOf,
     /** Pills she carries (Zoom). */
     get pills() { return S.pills; },
-    on(v = true) { SWITCH.on = !!v; },
+    turn(v = true) { SWITCH.on = !!v; },
     // (places.js) the Thirsty Scholar's old courage spot is the bar's drink
     bar: rt => bar(rt), barLabel: () => barLabel(), buyZoom: () => buyZoom(),
     debug: { S, BZ, log, R, SWITCH, TAKE, TICK, WO, tick, afterTick, give, clear,

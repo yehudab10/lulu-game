@@ -22,7 +22,7 @@ import { payoff } from "./mortgage.js";
 import { log } from "./deal.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
-const valueOfOwned = (id, h) => valueOf({ id, price: (h && h.price) || 0 });
+const valueOfOwned = (id, h) => valueOf({ id, price: (h && h.price) || 0 });          // (a wreck she fixed and kept — features/wrecks: its own worth is its price, `good` = × an ordinary house's rent)
 
 // ── tenants ──────────────────────────────────────────────────────────────
 export const tenantOf = id => { const r = S.rent[id]; return r && r.tenant != null ? TENANTS[r.tenant % TENANTS.length] : null; };
@@ -62,7 +62,7 @@ export function rentToday(d = today()) {
         const r = S.rent[h.id];
         if (!r || r.tenant == null || d < r.since) return;
         const law = feels(h.town), vacant = !(ctx.landlady && ctx.landlady.settled(h.id)) && hashOf(`${h.id}|${d}`) < RENT.vacancy + (law.do === "raise" ? LEAVES : 0);      // (a tenant for life is never away: features/landlady)
-        rows.push({ id: h.id, n: Math.round(netRent(valueOfOwned(h.id, h), n, vacant) * law.x) || 0, vacant, law: law.do });
+        rows.push({ id: h.id, n: Math.round(netRent(valueOfOwned(h.id, h), n, vacant) * law.x * (h.good || 1)) || 0, vacant, law: law.do });
     });
     return rows;
 }

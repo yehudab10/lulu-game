@@ -112,7 +112,7 @@ export const SHLOIMY = {
     deal: "Fine. FINE. The spot's yours. Don't come crying when the surgeons want Bamblers at four in the morning.",
     poor: "That's not cash. That's an insult with coins in it.",
     gummed: "Gum. In the coin slot. Pink. Somebody chews Shloimy's brand.",
-    undercut: "He's put a sign on his machine: EVERYTHING 3. In red. Underlined twice.",
+    undercutSays: "He's put a sign on his machine: EVERYTHING 3. In red. Underlined twice.",
 };
 /** The machine man. */
 export const MOTTEL = {

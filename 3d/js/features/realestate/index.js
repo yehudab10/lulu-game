@@ -662,6 +662,15 @@ ctx.realestate = {
         wallet.add(v);
         return "taken";
     },
+    /** 🏚️ A house she fixed herself becomes an ordinary home of hers (features/wrecks): nothing changes hands, it is worth `worth`, rents at × `good` and wears
+     *  `look` [living room, bedroom (features/wrecks COLORS), carpet]. → hers? */
+    async adopt(id, o) {
+        const r = lookup(id); if (!r || locked()) return false;
+        const c = await SVR.claim(id); if (!c.ok) return false;
+        const ok = finalize(Object.assign({}, r, { price: Math.round(o.worth) }), Math.round(o.paid), "wreck", { reg: !!c.server, good: o.good, look: o.look }).ok;
+        if (!ok && c.server) SVR.release(id);
+        return ok;
+    },
     buy: (id, opts) => { const r = lookup(id); return r ? buy(r, opts) : Promise.resolve(false); },
     debug: { W, S, contactHtml, GONE, MG, RN, PP, nearTen, friendDecor, yardCount, plateName, SV: SVR.SV, SVR, CLOCK, starters, moveOutStep, VISIT, GO: GOTO.GO, startAtFor: GOTO.startAtFor, partyTick, refundLost, verdict, openCases,
         /** Buy a listed home for cash right now, no dialogue (tests). */
