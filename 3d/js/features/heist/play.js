@@ -17,7 +17,7 @@ import { Kit } from "../decor/props.js";
 import { pick, sfx, need, stat, prop } from "./common.js";
 import { W } from "./playdata.js";
 import * as R from "./playrules.js";
-import { showVault, fitVault, dial, pull } from "./vault.js";
+import { showVault, fitVault, dial, pull, withHer } from "./vault.js";
 import * as G from "./guests.js";
 
 /** What she knows of each bank (three numbers of the dial, the camera, the back door) and what the last job was like. */
@@ -79,7 +79,7 @@ export const SHOT = {
     teller: (rt, tall) => ({ eye: tall ? [-1.3, 1.75, -0.5] : [-1.6, 1.7, -0.9], look: [-5.0, 1.45, -3.9], fov: tall ? 60 : 46 }),
     // her, from the front: what she looks like now
     her: (rt, tall) => { const o = rt.lulu.obj, a = o.rotation.y + 0.42, r = tall ? 3.0 : 2.7; return { eye: [o.position.x + Math.sin(a) * r, 1.3, o.position.z + Math.cos(a) * r], look: [o.position.x, 0.95, o.position.z], fov: 48 }; },
-    bags: (rt, tall) => ({ eye: tall ? [6.1, 1.85, 0.1] : [6.6, 1.75, -0.9], look: [tall ? 4.0 : 4.1, 1.3, -4.0], fov: tall ? 68 : 52 }),
+    bags: (rt, tall) => (tall ? withHer(rt) : { eye: [6.6, 1.75, -0.9], look: [4.1, 1.3, -4.0], fov: 52 }),
 };
 
 // ── the job ──

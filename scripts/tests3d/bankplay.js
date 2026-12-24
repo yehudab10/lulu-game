@@ -39,7 +39,10 @@ module.exports = {
     // (turned with the stick, really: one number)
     const at0 = await g(`${p}.dial.at`); await t.stick(1, 0); await t.frames(10); await t.stick(0, 0); await t.frames(12); const at1 = await g(`${p}.dial.at`);
     t.check(`the stick turns it (${at0.toFixed(1)} → ${at1.toFixed(1)}), and it rests on a number`, at1 > at0 + 0.9 && Math.abs(at1 - Math.round(at1)) < 0.15);
+    // (is her head in the picture? asked all through the pull and as the door stands open, on a phone held upright)
+    await g(`(() => { const r = window.__interiors.room, P = ${p}, F = window.__inPic = { n: 0, out: 0, worst: 0 }; const T = setInterval(() => { if (!${p} || r.disposed) return clearInterval(T); if (!(P.act === "pull" && P.door.pull > 0.1 || P.open && P.film.on && P.film.w > 0.95)) return; const o = r.lulu.obj.position, c = r.set.camera; c.updateMatrixWorld(true); const v = o.clone(); v.y += 1.35; v.project(c); F.n++; const x = Math.max(Math.abs(v.x), Math.abs(v.y)); F.worst = Math.max(F.worst, x); if (x > 0.95 || v.z > 1) F.out++; }, 25); return true; })()`);
     await B.test(true); await until(`${p}.dial.found === 3`, "three clunks", 60000); await until(`${p}.open`, "💪 the door, pulled while he snores", 60000);
+    await t.frames(30); const pic = await g(`window.__inPic`); t.check(`🎥 she's in the picture the whole time at the door (${pic.n} looks, farthest ${pic.worst.toFixed(2)} of the way to the edge)`, pic.n > 5 && pic.out === 0, JSON.stringify(pic));
     t.check("he slept through it", await g(`!${p}.guard.up && ${p}.guard.sleep > 0.8`));
     for (const n of [1, 2]) { await t.frames(12); await B.use("jTake"); await until(`${p}.bags === ${n}`, `💰 bag ${n}`, 8000); }
     t.check("two bags: she's slower, and people can see them", await g(`window.__interiors.room.def.walkSpeed < 2.4 && ${p}.hands.length === 2`));

@@ -116,7 +116,7 @@ function furniture(rt) {
     { const K = new Kit(); K.cyl(0.2, 0.15, 0.3, "#F2B441", 7.2, 0.16, 1.15); K.cyl(0.17, 0.17, 0.02, "#7FC4D8", 7.2, 0.29, 1.15); K.box(0.34, 0.5, 0.03, "#F6F1E4", 7.9, 1.35, 1.35, { ry: Math.PI / 2 }); K.box(0.06, 0.06, 0.1, "#C9A646", 7.88, 1.63, 1.35); add(K, "MopCorner"); }
     { const m = d.mop = rt.prop("Mop"); m.position.set(7.35, 0.75, 1.4); m.rotation.set(0.1, 0, 0.14); rt.add(m); }
     { const m = d.clip = rt.prop("Clipboard"); m.position.set(7.9, 1.42, -2.25); m.rotation.set(0, -Math.PI / 2, 0.05); rt.add(m); }      // (on a nail in the wall: a desk fades out of the lens's way, and it would hang in the air)
-    { const K = new Kit(); K.ball(0.27, "#FF5C93", 0, 1.02, 0, { sy: 1.18 }, 16); K.cone(0.05, 0.07, "#E0407A", 0, 0.68, 0); K.box(0.008, 0.68, 0.008, "#FFF8EE", 0, 0.32, 0); d.balloon = add(K, "Balloon"); d.balloon.position.set(5.66, 0.95, 0.42); }
+    { const K = new Kit(); K.ball(0.27, "#FF5C93", 0, 1.02, 0, { sy: 1.18 }, 16); K.cone(0.05, 0.07, "#E0407A", 0, 0.68, 0); K.box(0.008, 0.68, 0.008, "#FFF8EE", 0, 0.32, 0); d.balloon = add(K, "Balloon"); d.balloon.position.set(5.4, 0.8, 0.9); }
     // each bank's own thing at the end of the teller's counter: Lakewood's drive-thru tube, Midwood's bagels
     if (townId() === "lakewood") {
         const K = new Kit(), x = -0.62, z = -2.95; K.cyl(0.19, 0.22, 0.5, "#37474F", x, 1.42, z); K.cyl(0.21, 0.21, 0.05, "#C9A646", x, 1.69, z); K.cyl(0.16, 0.16, 2.75, "#BFE6F7", x, 3.05, z, { m: "glass" }); for (const y of [2.3, 3.1, 3.9]) K.cyl(0.185, 0.185, 0.05, "#C9A646", x, y, z); K.box(0.2, 0.05, 0.03, "#FF5252", x, 1.45, z + 0.215); add(K, "Tube"); d.tube = { x, z };

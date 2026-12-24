@@ -92,6 +92,11 @@ export function dial(rt, st, film, hooks = {}) {
 const V = new THREE.Vector3();
 const buzz = (s, ms) => { try { rumble(s, s * 0.6, ms); } catch (e) { /* no pad */ } };
 
+/** A phone held upright is a narrow picture: looking halfway between her and the vault, so both are always in it. */
+export function withHer(rt) {
+    const L = rt.lulu.obj.position, ex = 5.95, ez = 0.35, a = Math.atan2(L.x - ex, L.z - ez), b = Math.atan2(HOLE.x - ex, HOLE.z - ez), m = a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * 0.45;
+    return { eye: [ex, 2.05, ez], look: [ex + Math.sin(m) * 3, 1.3, ez + Math.cos(m) * 3], fov: 76 };
+}
 /** 💪 Both hands on the wheel. st.pull 0 … 1. quiet() → would a pull be covered right now (he snores / he isn't near / he's helping)? noisy(dt): it wasn't. */
 export function pull(rt, st, film, { quiet, noisy, free }) {
     const d = rt.data, H = { x: 5.0, y: 1.5, z: -4.2, w: 1, lean: -0.22 }; let held = false, gr = 0; st.pull = st.pull || 0; fitVault(rt).room.visible = true;
@@ -99,7 +104,7 @@ export function pull(rt, st, film, { quiet, noisy, free }) {
     return rt.runMode({
         orbit: true, up: "LET GO", prompt: () => (free() ? W.vault.holdFree : quiet() ? W.vault.now : W.vault.wait), id: "bankPull", tap: false,
         start() { place(rt, stand.pull); document.addEventListener("pointerdown", dn, true); document.addEventListener("pointerup", upf, true); document.addEventListener("pointercancel", upf, true);
-            film.shot((r, tall) => ({ eye: tall ? [7.6, 2.05, -0.9] : [6.9, 1.8, -0.7], look: tall ? [4.5, 1.3, -3.5] : [3.3, 1.3, -3.7], fov: tall ? 66 : 52 }), { inS: 0.5 }); },
+            film.shot((r, tall) => tall ? withHer(r) : { eye: [6.9, 1.8, -0.7], look: [3.3, 1.3, -3.7], fov: 52 }, { inS: 0.5 }); },
         update(r, dt, In) {
             if (In.back || rt.kick) return true;
             const on = held || input.interactHeld || !!rt.pullTest && (rt.pullTest === "any" || quiet()), a = st.pull; if (on) { st.pull = Math.min(1, st.pull + dt / VAULT.pull); if (!quiet()) noisy(dt); gr -= dt; if (gr <= 0) { gr = 0.16; tone(70 + Math.random() * 40 + a * 40, 0.2, "sawtooth", quiet() ? 0.025 : 0.06); } }
