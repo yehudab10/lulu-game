@@ -8,7 +8,7 @@ export const ACT = { none: 0, snoop: 0.5, dial: 1, pull: 1.1, bags: [0, 0.3, 0.5
 export const DRAIN = 0.022;                       // the eye closes again while there is nothing to see (a second)
 export const LOOKS = { "": 1, cleaner: 0.35, inspector: 0.5 };      // who she seems to be: how much of it people notice
 /** Seconds somebody is taken care of. */
-export const BUSY = { question: 45, again: 16, note: 20, ahead: 40, film: 32, form: 30, ima: 55, hum: 40, wheel: 14, sandwich: 26, robber: 30 };
+export const BUSY = { question: 45, again: 16, note: 20, ahead: 40, film: 32, form: 30, ima: 55, hum: 40, wheel: 14, sandwich: 26, bagel: 48, robber: 30 };
 /** The policeman: s after the button. hot: the banks are waiting for her. early: gone before this = nobody had time to call for more. */
 export const COP = { s: 44, hot: 30, robber: 34, early: 20, look: 13 };
 export const VAULT = { numbers: 40, near: 7, hold: 0.3, spin: 13, pull: 4.4, snore: [3.8, 2.1], wake: 0.42 };

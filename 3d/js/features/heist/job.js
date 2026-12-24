@@ -113,12 +113,13 @@ export function roomTick(rt) { if (planHere() && !J.job && !J.asking && !inParty
 function outside(o) {
     const job = J.job; if (!job || job.phase !== "inside" || !o) return;
     emit("heist:inside", Object.assign({ known: !!o.named }, o));          // (the facts, once: features/feds' file, the paper)
-    if (o.gave || !o.bags) {
+    if (o.tube && !o.gave) { job.lane = laneNine(job, o.tube); if (!o.bags) o.bags = 0; }
+    if (o.gave || (!o.bags && !job.lane)) {
         J.job = null; if (o.touched || o.gave) { stat("heistCalledOff", 1); heatUp(); }
         emit("heist:job", { phase: o.gave ? "gaveback" : "off", town: job.town, plan: job.plan.id, why: o.gave ? "gave it back" : "changed her mind" });
         if (!o.gave) setTimeout(() => luluSays(W.out.empty, true), 600); return;
     }
-    Object.assign(job, { plan: planById(PLAN_OF[o.bags]), bags: o.bags, stars0: o.stars, out: o, outT: 0, phase: o.stars ? "street" : "quiet", headT: CHASE.head + 9, from: { x: job.door ? job.door.x : 0, z: job.door ? job.door.z : 0 } });
+    Object.assign(job, { plan: planById(PLAN_OF[Math.max(1, o.bags)]), bags: o.bags, stars0: o.stars, out: o, outT: 0, phase: o.stars ? "street" : "quiet", headT: CHASE.head + 9, from: { x: job.door ? job.door.x : 0, z: job.door ? job.door.z : 0 } });
     stat("heistJobs", 1); heatUp(); S.jobs++; S.lastJob = Date.now(); saveSoon(); J.done = true;
     emit("heist:job", { phase: "start", town: job.town, plan: job.plan.id, bags: o.bags, stars: o.stars, exit: o.exit });
     if (o.exit === "back") backStreet(job); if (o.shmulik) shmulikWaits(job);
@@ -126,6 +127,19 @@ function outside(o) {
     else setTimeout(() => { if (J.job === job) luluSays(o.exit === "escort" ? W.out.escort : W.street.none, true); }, 900);
 }
 function heatUp() { S.recent = S.recent.filter(t => Date.now() - t < CHASE.days * 86400000); S.recent.push(Date.now()); saveSoon(); }
+/** 🚗 Lane nine: what she sent down the tube waits by the drive-thru, at the side of the bank. She walks up to it (or stops the car there). */
+function laneNine(job, n) {
+    const sp = job.door; if (!sp) return null; const x = sp.x - sp.ux * 11.5 + sp.nx * 1.6, z = sp.z - sp.uz * 11.5 + sp.nz * 1.6, objs = [];
+    for (let i = 0; i < n; i++) { const b = prop("MoneyBag"); b.scale.setScalar(1.15); b.position.set(x + sp.ux * i * 0.45, 0.75, z + sp.uz * i * 0.45); ctx.scene.add(b); objs.push(b); }
+    return { x, z, n, objs };
+}
+function dropLane(job) { if (job && job.lane) { for (const b of job.lane.objs) b.removeFromParent(); job.lane = null; } }
+function laneTick(job) {
+    const l = job.lane; if (!l) return false; const near = Math.hypot(luluPos().x - l.x, luluPos().z - l.z), foot = onFoot();
+    if (near < (foot ? 1.7 : 5.5) && (foot || ctx.car.speed < 3)) { job.bags += l.n; job.plan = planById(PLAN_OF[Math.min(3, job.bags)]); dropLane(job); sfx.yay(); luluSays(pick(W.tube.got), true); if (foot && ctx.foot.person) ctx.foot.person.act("take"); job.outT = 0; emit("heist:step", { step: "lane", n: job.bags, town: job.town }); return false; }
+    if (near > 150) { dropLane(job); if (!job.bags) { J.job = null; setChip(null); emit("heist:job", { phase: "failed", town: job.town, plan: job.plan.id, why: "left it in lane nine" }); return true; } return false; }
+    setChip(W.tube.spot, `${W.tube.line(l.n)} · ${fmtM(near)}`, null, "#FFD740"); setBeacon({ x: l.x, y: 0, z: l.z, lift: 2.6 }, "#FFD740"); return true;
+}
 /** The back door is round the side of the building. */
 function backStreet(job) { try { const sp = job.door, P = ctx.foot && ctx.foot.pos; if (P && sp) { P.x = sp.x + sp.ux * 11.5 + sp.nx * 1.4; P.z = sp.z + sp.uz * 11.5 + sp.nz * 1.4; ctx.cam.snap(); } } catch (e) { /* she's at the front then */ } }
 /** Shmulik has brought her car to the kerb out front. */
@@ -177,7 +191,7 @@ function carry(job) {
 /** On foot to the car, or away before anybody has counted. */
 function onTheStreet(job, dt) {
     const foot = onFoot(), driving = ctx.state === "playing" && !foot, L = ctx.law, near = Math.hypot(luluPos().x - job.from.x, luluPos().z - job.from.z), car = foot && ctx.foot.parkedCar, chased = !!(L && L.chasing);
-    job.outT += dt;
+    job.outT += dt; if (!chased && job.outT < 60 && laneTick(job)) return;
     if (chased) { job.phase = "getaway"; job.stars = job.maxStars = L.wanted || 1; return; }
     if (job.phase === "quiet") {
         setChip(foot ? `🚶‍♀️ ${W.street.car}` : `🚗 ${W.street.drive}`, `💰 ${job.bags - job.lost} ${job.bags - job.lost === 1 ? "bag" : "bags"} · ${fmtM(Math.max(0, QUIET.far - near))} to go`, Math.min(1, near / QUIET.far), "#66BB6A"); if (foot && car) setBeacon({ x: car.x, y: 0, z: car.z }, "#66BB6A");
@@ -201,7 +215,7 @@ function take(job) {
     return Math.round((base * job.plan.mul * kept * (job.full || 1) + HEIST.heatBonus * Math.max(1, job.maxStars)) * (1 - (job.cut || 0)) / 5) * 5;
 }
 function paid(job, how) {
-    if (J.job !== job) return;
+    if (J.job !== job) return; dropLane(job); if (!job.bags) return failed(job, "lost");
     J.job = null;
     setChip(null);
     const n = take(job);
@@ -216,7 +230,7 @@ function paid(job, how) {
     endPlace(J.lease, "done");          // (🌐 everyone in town sees she pulled it off)
 }
 function failed(job, why) {
-    if (J.job !== job) return;
+    if (J.job !== job) return; dropLane(job);
     J.job = null;
     setChip(null);
     if (why === "busted") { S.busted++; saveSoon(); stat("heistBusted", 1); H.banner(JOB.busted, 2600, { key: "heist:job", prio: 3 }); }
@@ -319,7 +333,7 @@ hook("hud", dt => {
     carry(J.job);
     if (J.lease) { if (J.job) holdPlace(J.lease); else if (!J.asking) { dropPlace(J.lease); J.lease = null; } }      // (🌐 the bank's hers while the job runs)
 });
-hook("runStart", () => { J.plan = null; J.job = null; J.done = false; J.tipT = rand(30, 60); J.tipping = false; if (K.mid) { K.mid = null; saveSoon(); setTimeout(() => luluSays(W.dream, true), 9000); } });
+hook("runStart", () => { dropLane(J.job); J.plan = null; J.job = null; J.done = false; J.tipT = rand(30, 60); J.tipping = false; if (K.mid) { K.mid = null; saveSoon(); setTimeout(() => luluSays(W.dream, true), 9000); } });
 on("run:end", () => { if (J.job) failed(J.job, "quit"); J.plan = null; });
 on("title", () => { J.plan = null; J.job = null; setChip(null); setBeacon(null); });
 // (she left the room some other way: warped to a friend, thrown out… the bags stay in the bank)

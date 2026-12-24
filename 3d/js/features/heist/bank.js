@@ -117,11 +117,25 @@ function furniture(rt) {
     { const m = d.mop = rt.prop("Mop"); m.position.set(7.35, 0.75, 1.4); m.rotation.set(0.1, 0, 0.14); rt.add(m); }
     { const m = d.clip = rt.prop("Clipboard"); m.position.set(7.9, 1.42, -2.25); m.rotation.set(0, -Math.PI / 2, 0.05); rt.add(m); }      // (on a nail in the wall: a desk fades out of the lens's way, and it would hang in the air)
     { const K = new Kit(); K.ball(0.27, "#FF5C93", 0, 1.02, 0, { sy: 1.18 }, 16); K.cone(0.05, 0.07, "#E0407A", 0, 0.68, 0); K.box(0.008, 0.68, 0.008, "#FFF8EE", 0, 0.32, 0); d.balloon = add(K, "Balloon"); d.balloon.position.set(5.66, 0.95, 0.42); }
+    // each bank's own thing at the end of the teller's counter: Lakewood's drive-thru tube, Midwood's bagels
+    if (townId() === "lakewood") {
+        const K = new Kit(), x = -0.62, z = -2.95; K.cyl(0.19, 0.22, 0.5, "#37474F", x, 1.42, z); K.cyl(0.21, 0.21, 0.05, "#C9A646", x, 1.69, z); K.cyl(0.16, 0.16, 2.75, "#BFE6F7", x, 3.05, z, { m: "glass" }); for (const y of [2.3, 3.1, 3.9]) K.cyl(0.185, 0.185, 0.05, "#C9A646", x, y, z); K.box(0.2, 0.05, 0.03, "#FF5252", x, 1.45, z + 0.215); add(K, "Tube"); d.tube = { x, z };
+        const sg = board(rt, ["DRIVE-THRU", "LANES 1 – 9"], 0.62, 0.24); sg.position.set(x, 2.02, z + 0.2); rt.add(sg);
+    } else {
+        const K = new Kit(), x = -0.5, z = -2.3, R = (k, cx, y, cz, c) => k.torus(0.085, 0.045, c, cx, y, cz, { rx: Math.PI / 2 }); K.box(0.44, 0.03, 0.4, "#ECEFF1", x, 1.235, z); [[-0.12, 0], [0.02, 0], [0.13, 0], [-0.06, 0.05], [0.08, 0.05]].forEach(([dx, h], i) => R(K, x + dx, 1.285 + (i > 2 ? 0.08 : 0), z + (i % 2 ? 0.07 : -0.05), ["#C98A4B", "#B87333", "#D9A066"][i % 3])); add(K, "Bagels");
+        const B = new Kit(); R(B, 0, 0, 0, "#C98A4B"); const m = B.build("Bagel"); m.traverse(o => { if (o.isMesh) rt.own(o.geometry); o.userData = {}; }); d.bagels = m;
+        const sg = board(rt, ["BAGELS", "with every deposit"], 0.56, 0.2); sg.position.set(x, 1.62, z - 0.12); rt.add(sg);
+    }
     { const K = new Kit(), x = 7.93; K.box(0.06, 2.24, 1.14, "#C7B892", x, 1.12, 3.4); K.box(0.07, 2.1, 0.98, "#5D4037", x - 0.01, 1.05, 3.4); K.box(0.05, 0.1, 0.7, "#C62828", x - 0.06, 1.02, 3.4); K.box(0.06, 0.28, 0.8, "#1B5E20", x - 0.02, 2.46, 3.4); add(K, "BackDoor");
       const c = document.createElement("canvas"); c.width = 256; c.height = 300; const g = c.getContext("2d"); g.fillStyle = "#1B5E20"; g.fillRect(0, 0, 256, 90); g.fillStyle = "#E8F5E9"; g.font = "800 58px Fredoka, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("EXIT", 128, 48);
       g.fillStyle = "#FFF8E1"; g.fillRect(0, 100, 256, 200); g.fillStyle = "#B71C1C"; g.font = "800 30px Fredoka, Arial"; g.fillText("EMERGENCY", 128, 128); g.fillText("ALARM WILL", 128, 164); g.fillText("SOUND", 128, 200); g.fillStyle = "#1A237E"; g.font = "italic 600 23px Georgia, serif"; g.save(); g.translate(128, 250); g.rotate(-0.07); g.fillText("it won't. battery", 0, -10); g.fillText("died 2011. – Gary", 0, 16); g.restore();
       const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; const mat = rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }));
       const pl = (w, h, y, u) => { const G = rt.own(new THREE.PlaneGeometry(w, h)), U = G.attributes.uv; for (let i = 0; i < U.count; i++) U.setY(i, u[0] + U.getY(i) * (u[1] - u[0])); const m = new THREE.Mesh(G, mat); m.rotation.y = -Math.PI / 2; m.position.set(x - 0.056, y, 3.4); rt.add(m); }; pl(0.74, 0.26, 2.46, [0.7, 1]); pl(0.44, 0.35, 1.52, [0, 0.667]); }
+}
+/** A little painted board: a big line and a small one. */
+function board(rt, [a, b], w, h) {
+    const c = document.createElement("canvas"); c.width = 384; c.height = Math.round(384 * h / w); const g = c.getContext("2d"), H = c.height; g.fillStyle = "#1F4D3A"; g.fillRect(0, 0, 384, H); g.strokeStyle = "#C9A646"; g.lineWidth = 8; g.strokeRect(5, 5, 374, H - 10); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#F4E3A1"; g.font = "800 56px Fredoka, Arial"; g.fillText(a, 192, H * 0.38); g.fillStyle = "#CDE3D6"; g.font = "700 32px Fredoka, Arial"; g.fillText(b, 192, H * 0.74);
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, side: THREE.DoubleSide })));
 }
 /** 👀 A look around on an ordinary visit: one thing learned, said in one line how much she has. */
 async function look(rt, what) { await lookAt(rt, what, townId()); if (!rt.disposed && ["founder", "guard"].includes(what)) rt.bubble(W.known(known(townId())), rt.lulu.obj, 2.6); }

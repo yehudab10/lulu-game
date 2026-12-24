@@ -4,7 +4,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { pick, sfx, models, need } from "./common.js";
 import { W, DOTS } from "./playdata.js";
 import * as R from "./playrules.js";
-import { PL, K, knowOf, lulu, bub, busyFor, isBusy, press, settle, setBags, leaveBy, callOff, SHOT, jacket, okShoes, on } from "./play.js";
+import { PL, K, knowOf, lulu, bub, busyFor, isBusy, giveBagel, press, settle, setBags, leaveBy, callOff, SHOT, jacket, okShoes, on } from "./play.js";
 import { tone } from "../interiors/fx.js";
 
 export const LINE = ["line0", "line1", "line2"];
@@ -95,6 +95,7 @@ async function ahead(p) {
 }
 async function film(p) {
     const rt = p.rt, q = rt.byId.line1, o = { emoji: "🤳", color: "#6D4C41", person: q }, L = W.line; if (!p.phone) { p.phone = 1; }
+    if (p.bagel && giveBagel(p)) { q.p.act("show", 2.4); await rt.say(q.name, W.bagel.film, o); if (!done(p)) busyFor(p, "line1", R.BUSY.bagel); return; }
     const i = await rt.choose(q.name, pick(L.filmHe), [L.filmMe, L.filmYes, L.filmNo], o); if (done(p) || i < 0 || i === 2) return;
     if (i === 0) { q.want = -Math.PI / 2; q.p.act("show", 2.4); busyFor(p, "line1", R.BUSY.film); await rt.say(q.name, L.filmFounder, o); }
     else { rt.lulu.act("show"); p.did.filmed = 1; p.named = true; await rt.say(q.name, L.filmGood, o); if (done(p)) return; await rt.say("Lulu", L.filmGoodL, { emoji: "💁‍♀️", color: "#E91E63" }); if (!done(p)) { busyFor(p, "line1", 999); p.eye = Math.max(0, p.eye - 0.1); } }
@@ -114,11 +115,13 @@ async function pachter(p) {
 export async function guard(p) {
     const rt = p.rt, g = p.guard, q = rt.byId.guard, o = { emoji: g.up ? "💂" : "😴", color: "#1F3A5F", person: q }, L = W.guard;
     if (!g.up) {
-        const ops = [[L.hum, "hum"]]; if (!g.wall) ops.push([L.wheel, "wheel"]); ops.push([L.no, ""]); const i = await rt.choose("The Guard", L.ask, ops.map(x => x[0]), o); if (done(p) || i < 0) return; const a = ops[i][1];
+        const ops = [[L.hum, "hum"]]; if (!g.wall) ops.push([L.wheel, "wheel"]); if (p.bagel) ops.unshift([W.bagel.guardRow, "bagel"]); ops.push([L.no, ""]); const i = await rt.choose("The Guard", L.ask, ops.map(x => x[0]), o); if (done(p) || i < 0) return; const a = ops[i][1];
         if (a === "hum") { lulu(p, L.humL, 3.4); [523, 494, 440, 392, 440, 392, 349].forEach((f, k) => tone(f, 0.42, "sine", 0.05, 0, k * 0.4)); p.film.shot(SHOT.guard, { secs: 2.8 }); rt.lulu.act("rock", 2.8); await rt.wait(2.8); if (done(p) || g.up) return; g.sleep = Math.min(2.2, g.sleep + 0.8); bub(p, "guard", L.humHe, 2.6); }
         else if (a === "wheel") await wheel(p);
+        else if (a === "bagel" && giveBagel(p)) { bub(p, "guard", W.bagel.guard, 3); g.sleep = Math.min(2.6, g.sleep + 1.2); }
         return;
     }
+    if (p.bagel && giveBagel(p)) { q.p.act("eat", 3); await rt.say("The Guard", W.bagel.guardUp, o); if (!done(p)) busyFor(p, "guard", R.BUSY.bagel); return; }
     const i = await rt.choose("The Guard", L.lonely, [L.listen, L.sandwich, L.bye], o); if (done(p) || i < 0) return;
     if (i === 0) { for (const l of L.knees) { await rt.say("The Guard", l, o); if (done(p)) return; } await rt.say("The Guard", L.friend, o); if (done(p)) return; g.friend = true; helps(p); }
     else if (i === 1) { q.p.act("eat", 3); await rt.say("The Guard", L.eats, o); if (!done(p)) busyFor(p, "guard", R.BUSY.sandwich); }

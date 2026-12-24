@@ -95,4 +95,8 @@ export const W = {
     street: { car: "To the car, before anybody counts", carNow: "To the car!", drive: "Drive nicely. Get some distance", counted: "<b>They just counted the drawer</b><small>a cruiser's out looking for the car</small>", none: "Nobody followed me. Nobody even looked UP." },
     dream: "Did I rob a bank, or did I dream that? …No bags. I dreamed it.",
 };
+// ── each bank's own ──
+W.tube = { send: "🚗 Send a bag down the tube", look: "🚗 The drive-thru tube", what: "A tube from the counter to lane nine, outside. Whatever goes in comes out there. *thoop* …Whatever.", sent: ["*THOOP* …Bye. See you in lane nine.", "*THOOP* That's the most fun anybody's ever had in a bank."], teller: "Did somebody just make a deposit? Backwards?",
+    spot: "💰 LANE NINE", line: n => `${n === 1 ? "A bag" : n === 2 ? "Two bags" : "Three bags"} came out in lane nine`, got: ["\"Thank you for banking with us.\" Thank YOU, lane nine.", "A minivan was next. She just waved me ahead."] };
+W.bagel = { take: "🥯 Take a bagel", got: "\"Bagel with every deposit.\" And what do you get with a withdrawal?", guardRow: "Leave him the bagel", guard: "*sniff* …everything… *snrrrk* …with seeds…", guardUp: "Is that an EVERYTHING? With the seeds? You're an angel. Hold my flashlight. I don't have a flashlight.", film: "Is that for me? Hold on, let me film it first.", rowFilm: "Give him the bagel", line: "🥯 Give her the bagel", lady: "Oh, you shouldn't have. Is it sesame? You REALLY shouldn't have. I'll sit with it a minute." };
 export const DOTS = ["Hm. HM.", "Page 412…", "Where are my glasses. They're on me."];

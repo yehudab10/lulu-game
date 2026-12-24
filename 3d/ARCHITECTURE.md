@@ -4533,12 +4533,12 @@ the dial each; the camera; the back door (`store("bankjob").know[town]`; the num
 furniture`) stands there always: the guard's chair on wheels (the set's own chair mesh is hidden), mop, clipboard, balloon, back door. *Disguises:*
 `guise()`; shoes / jacket are read from `ctx.clothes`. *The vault:* a dial fixed to the door mover, `runMode({ orbit: true })` modes with the stick, a drag round the
 dial or keys; the room behind is drawn first (`renderOrder` −20) and capped by a depth-only disc, so no hole is cut in the wall. *Who turns up:*
-`ima` / `friend` (the teller) / `robber`, never the same twice running. *Bags:* 1 / 2 / 3 = the quiet / classic / loud plan of `data.js`; `starsOf()` gives the stars.
+`ima` / `friend` (the teller) / `robber`, never the same twice running. *Each bank's own way* (`furniture` by town): Lakewood's drive-thru tube (`sendTube`: a bag out of her hands; it waits in lane nine, `job.js › laneNine`, picked up on foot or from the car; left behind = lost) · Midwood's bagels (`takeBagel` / `giveBagel`: whoever gets one has something to do). *With friends* the crew's vault is the same dial and door by hand (`play.js › crackByHand`, called by `crew.js`; no eye, no policeman, the crew's own clock; no new message). *Bags:* 1 / 2 / 3 = the quiet / classic / loud plan of `data.js`; `starsOf()` gives the stars.
 *Money:* only `rules.js`; `data.js › INSIDE` is how the played room comes out for the sim's three players; `fullOf(heat)`: soon after a job there is
 less in the vault. The solo job has no counter and no timer any more (`soloBlocked`); `blocked()` is the crew's. *Reload:* nothing of a job is saved but
 `K.mid` (she thinks she dreamed it). `heist:inside` = the facts of a job, once (for a case file, the paper). **`interiors/film.js` › `Film`** = a room's
 camera for a moment, for any room: `film.shot((rt, tall) => ({ eye, look, fov }), { secs })`, eased from and back to the room's own camera. Tests `bankplay` (careful,
-start to finish), `bankplay2` (caught, talked out, given back, blamed, hidden, disguised), `heistrules`; helper `scripts/lib/bankplay.js`.
+start to finish), `bankplay2` (caught, talked out, given back, blamed, hidden, disguised), `bankplay3` (each bank's own way, what she wears), `bankjob` (two players), `heistrules`; helper `scripts/lib/bankplay.js`.
 
 **Rest areas (exits):** a service plaza off the highway every ~7 km in Cruise and Story (`REST` in `exits/index.js`), planned
 ≥ 2 km ahead and slid clear of the town's interchanges, pull-in places, big reserved stretches and (Story) the family stops.

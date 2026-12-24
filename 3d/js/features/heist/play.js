@@ -12,6 +12,7 @@ import { ctx, emit, css } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { tween } from "../../core/tween.js";
 import { Film } from "../interiors/film.js";
+import { tone, noise } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
 import { pick, sfx, need, stat, prop } from "./common.js";
 import { W } from "./playdata.js";
@@ -73,6 +74,7 @@ export const SHOT = {
     door: (rt, tall) => ({ eye: [-2.2, 1.55, tall ? 1.3 : 0.9], look: [-6.9, 1.2, 2.9], fov: tall ? 56 : 44 }),
     counter: (rt, tall) => ({ eye: tall ? [-1.55, 1.2, -0.25] : [-1.25, 1.12, -0.7], look: [-3.75, 1.45, -2.4], fov: tall ? 58 : 46 }),
     camera: (rt, tall) => ({ eye: tall ? [5.75, 1.25, -0.7] : [5.6, 1.3, -1.15], look: [6.9, tall ? 2.4 : 2.65, -4.4], fov: tall ? 72 : 64 }),
+    tube: (rt, tall) => ({ eye: tall ? [0.75, 1.55, 0.7] : [0.95, 1.5, -0.25], look: [-0.75, tall ? 1.95 : 1.9, -2.7], fov: tall ? 66 : 60 }),
     guard: rt => { const g = rt.byId.guard.p.obj.position; return { eye: [g.x - 2.7, 1.25, g.z + 1.35], look: [g.x + 0.1, 0.95, g.z + 0.1], fov: 54 }; },
     teller: (rt, tall) => ({ eye: tall ? [-1.3, 1.75, -0.5] : [-1.6, 1.7, -0.9], look: [-5.0, 1.45, -3.9], fov: tall ? 60 : 46 }),
     // her, from the front: what she looks like now
@@ -123,6 +125,9 @@ function hots(p) {
         H({ id: "jCam", x: 6.95, z: -3.35, r: 1.15, label: () => (p.balloon ? W.cam.up : p.look === "cleaner" ? W.cam.dust : W.cam.lab), enabled: () => free() && !p.camera, action: () => camera(p) }),
         H({ id: "jBackDoor", x: 7.15, z: 3.25, r: 1.3, label: W.out.back, enabled: free, action: () => leaveBy(p, "back") }),
         H({ id: "jPlant", x: -6.6, z: 4.0, r: 1.3, label: W.cop.hide, enabled: () => free() && p.pressed && !p.hid, action: () => G.hide(p) }),
+        // 🚗 Lakewood's drive-thru tube · 🥯 Midwood's bagels: each bank's own way (ci/bankjob, slice 2)
+        H({ id: "jTube", x: -0.75, z: -1.35, r: 1.25, pull: 0.5, label: () => (p.bags ? W.tube.send : W.tube.look), enabled: () => free() && !!rt.data.tube && !p.pressed, action: () => sendTube(p) }),
+        H({ id: "jBagel", x: -0.75, z: -1.35, r: 1.25, pull: 0.5, label: W.bagel.take, enabled: () => free() && !!rt.data.bagels && !p.bagel && !p.o.night && hand(), action: () => takeBagel(p) }),
         ...G.hots(p, H, free),
     ]);
 }
@@ -157,8 +162,21 @@ async function takeBag(p) {
 }
 async function putBack(p) { const rt = p.rt; rt.lulu.act("place"); await rt.wait(0.35); if (!on(rt) || !p.bags) return; p.left++; setBags(p, p.bags - 1); showVault(rt, { left: p.left, found: 3, marks: marks(p) }); lulu(p, W.vault.putBack, 2); }
 
+// ── each bank's own way ──
+/** 🚗 THUNK: a bag goes out to lane nine by itself. Nobody sees her carry it; she has to go and get it (job.js › lane nine). */
+async function sendTube(p) {
+    const rt = p.rt; if (!p.bags) { await rt.say("Lulu", W.tube.what, { emoji: "🚗", color: "#E91E63" }); return; }
+    rt.lulu.act("place"); await rt.wait(0.35); if (!on(rt) || !p.bags) return; setBags(p, p.bags - 1); p.tube = (p.tube || 0) + 1;
+    const T = rt.data.tube, b = prop("MoneyBag"); b.scale.setScalar(0.62); b.position.set(T.x, 1.45, T.z); rt.add(b); tone(90, 0.18, "square", 0.12); noise(0.9, 0.09, 700); p.film.shot(SHOT.tube, { secs: 1.9, inS: 0.35 });
+    tween(b.position, { y: 4.7 }, { dur: 0.75, onDone: () => b.removeFromParent() }); lulu(p, pick(W.tube.sent), 2.6); if (!isBusy(p, "teller") && !p.o.night) { p.eye = Math.min(0.97, p.eye + 0.16); bub(p, "teller", W.tube.teller, 2.6); } emit("heist:step", { step: "tube", n: p.tube, town: p.o.town });
+}
+/** 🥯 Everybody in this bank wants one. In her hand: whoever she gives it to has something to do (guests.js). */
+function takeBagel(p) { const rt = p.rt; dropHands(p); if (p.look === "inspector") strip(p); const m = rt.data.bagels.clone(true); p.bagel = rt.luluHold(m, { y: -0.5, z: 0.1, rx: 0 }); m.scale.setScalar(1.1); rt.lulu.act("take"); sfx.pop(); lulu(p, W.bagel.got, 2.4); emit("heist:step", { step: "bagel", town: p.o.town }); }
+/** She gives it away. → had she one? */
+export function giveBagel(p) { if (!p.bagel) return false; p.rt.lulu.act("give"); p.rt.luluHold(null); p.bagel = null; return true; }
+
 // ── who she seems to be ──
-const shoes = () => { try { const C = ctx.clothes, c = C && C.current ? C.current() : null, x = c && c.shoes && C.pieceById ? C.pieceById(c.shoes) : null; return x ? x.color : c && /^#/.test(c.shoes || "") ? c.shoes : "#E91E63"; } catch (e) { return "#E91E63"; } };
+const shoes = () => { try { const C = ctx.clothes, c = C && C.current ? C.current() : null, x = c && c.shoes && C.pieces ? C.pieces.find(q => q.id === c.shoes) : null; return x ? x.color : "#E91E63"; } catch (e) { return "#E91E63"; } };
 const jacket = () => { if (PL.force.jacket != null) return PL.force.jacket; try { const c = ctx.clothes && ctx.clothes.current ? ctx.clothes.current() : null; return !!(c && c.outer); } catch (e) { return false; } };
 export const okShoes = () => (PL.force.shoes != null ? PL.force.shoes : R.quietShoes(shoes()));
 export { jacket };
@@ -179,7 +197,7 @@ async function guise(p, who) {
 export function strip(p) { const rt = p.rt; if (p.apron) { p.apron.removeFromParent(); p.apron = null; } if (p.look) rt.luluHold(null); p.inHand = null; p.look = ""; if (rt.data.mop) rt.data.mop.visible = true; if (rt.data.clip) rt.data.clip.visible = true; }
 const tieBalloon = rt => { const b = rt.data.balloon; if (b && b.userData.home) { rt.set.scene.add(b); b.position.fromArray(b.userData.home); } };
 /** Both hands: the mop / the clipboard is put aside (she's still in the apron). */
-function dropHands(p) { if (p.balloon) { tieBalloon(p.rt); p.balloon = null; } if (p.inHand) { p.rt.luluHold(null); p.inHand = null; if (p.look === "cleaner" && p.rt.data.mop) p.rt.data.mop.visible = true; } }
+function dropHands(p) { if (p.bagel) { p.rt.luluHold(null); p.bagel = null; } if (p.balloon) { tieBalloon(p.rt); p.balloon = null; } if (p.inHand) { p.rt.luluHold(null); p.inHand = null; if (p.look === "cleaner" && p.rt.data.mop) p.rt.data.mop.visible = true; } }
 // ── the camera ──
 async function balloon(p) {
     const rt = p.rt; dropHands(p); rt.lulu.act("take"); await rt.wait(0.4); if (!on(rt)) return;
@@ -189,7 +207,7 @@ async function camera(p) {
     const rt = p.rt;
     if (p.balloon) {
         const b = p.balloon; p.balloon = null; rt.set.scene.attach(b); b.rotation.set(0, 0, 0); lulu(p, W.cam.upL, 2.4); p.film.shot(SHOT.camera, { secs: 2.5 });
-        rt.lulu.act("wave"); await tween(b.position, { x: 7.1, y: 2.72, z: -4.4 }, { dur: 1.7, ease: "inOut" }); if (!on(rt)) return; p.camera = true; p.up = b; sfx.pop(); emit("heist:step", { step: "camera", how: "balloon" }); return;
+        rt.lulu.act("wave"); tween(b.position, { x: 7.1, y: 2.72, z: -4.4 }, { dur: 1.7 }); await rt.wait(1.7); if (!on(rt)) return; p.camera = true; p.up = b; sfx.pop(); emit("heist:step", { step: "camera", how: "balloon" }); return;
     }
     if (p.look === "cleaner" && p.inHand) { p.film.shot(SHOT.camera, { secs: 2.6 }); lulu(p, W.cam.dustL, 2.8); rt.lulu.act("wipe"); await rt.wait(1.4); if (!on(rt)) return; p.camera = true; const m = rt.prop("Mop"); m.position.set(7.22, 2.35, -4.3); m.rotation.set(-0.1, 0.4, -0.12); rt.add(m); rt.luluHold(null); p.inHand = null; emit("heist:step", { step: "camera", how: "mop" }); return; }
     await rt.say("Lulu", W.cam.need, { emoji: "👀", color: "#E91E63" });
@@ -246,7 +264,7 @@ export function leaveBy(p, exit) { p.exit = exit; if (exit === "back" && !knowOf
 export function finish() {
     const p = PL.p; if (!p) return null; const rt = p.rt, L = rt.lulu.obj.position;
     const calm = p.t - p.ran > R.CALM_S, crowd = !p.exit && p.pressed && p.bags < 2 && calm && G.LINE.some(id => p.gone[id] && p.t - p.gone[id] < 14);
-    const exit = p.escort && !p.pressed && p.bags <= p.escort.bags ? "escort" : p.exit || (crowd ? "crowd" : "front"), out = { bags: p.bags, exit, calm, stars: R.starsOf({ pressed: p.pressed, since: p.since, cop: !!p.cop && !p.copDone, bags: p.bags, eye: p.eye, calm, exit, hot: p.o.heat >= 0.3, blamed: !!p.blamed }), touched: p.bags > 0 || p.pressed || p.open, look: p.look, guest: p.guest, named: p.named, filmed: !!p.did.filmed, night: !!p.o.night, shmulik: !!p.o.shmulik, gave: !!p.gave, town: p.o.town, x: L.x, z: L.z };
+    const exit = p.escort && !p.pressed && p.bags <= p.escort.bags ? "escort" : p.exit || (crowd ? "crowd" : "front"), out = { tube: p.tube || 0, bags: p.bags, exit, calm, stars: R.starsOf({ pressed: p.pressed, since: p.since, cop: !!p.cop && !p.copDone, bags: p.bags, eye: p.eye, calm, exit, hot: p.o.heat >= 0.3, blamed: !!p.blamed }), touched: p.bags > 0 || !!p.tube || p.pressed || p.open, look: p.look, guest: p.guest, named: p.named, filmed: !!p.did.filmed, night: !!p.o.night, shmulik: !!p.o.shmulik, gave: !!p.gave, town: p.o.town, x: L.x, z: L.z };
     if (p.open) { delete K.know[p.o.town]; }                      // (they change the numbers after)
     if (p.guest) K.guest = p.guest; K.seen++; K.mid = null; saveSoon(); clear(p); return out;
 }
@@ -255,5 +273,13 @@ export function callOff(p) { K.mid = null; if (p.open) delete K.know[p.o.town]; 
 function clear(p) {
     const rt = p.rt; PL.p = null; p.film.drop(); rt.def.walkSpeed = p.walk0; if (rt.data.alarm) rt.data.alarm.intensity = 0; if (p.el) p.el.remove();
     for (const h of p.hots) if (h.id === "door" && p.doorHot) h.label = p.doorHot; if (!rt.disposed) { strip(p); tieBalloon(rt); for (const b of p.hands) b.removeFromParent(); rt.hots = p.hots; }
+}
+/** 🔓 With friends (crew.js): her part is the vault, by hand; no eye, no policeman, the crew's own clock runs. → open? */
+const CREW = { rt: null };
+export async function crackByHand(rt, town) {
+    const k = knowOf(town), c = CREW.rt === rt ? CREW : Object.assign(CREW, { rt, d: { combo: k.combo, found: 0, at: 0 }, pull: { pull: 0 } }), film = new Film(rt), say = l => rt.bubble(l, rt.lulu.obj, 1.8, { hold: true }); rt.kick = false;
+    showVault(rt, { left: 3, found: c.d.found, marks: k.combo.filter((n, i) => k.got[i]) }); say(W.vault.turn);
+    if (c.d.found < 3 && !await dial(rt, c.d, film, { clunk: n => say(W.vault.clunk[n - 1]) })) return false; if (rt.disposed) return false;
+    const ok = await pull(rt, c.pull, film, { free: () => false, quiet: () => rt.t % R.VAULT.snore[0] < R.VAULT.snore[1], noisy: () => { if (Math.random() < 0.02) rt.bubble(pick(W.guard.stir), rt.byId.guard.p.obj, 1.2); } }); film.cut(); if (ok) delete K.know[town]; return ok && !rt.disposed;
 }
 export const playDebug = { PL, K, R, SHOT, start, press, settle, setBags, guise, watchers, get p() { return PL.p; }, see: () => { const p = PL.p; return p && { t: +p.t.toFixed(1), eye: +p.eye.toFixed(2), pressed: p.pressed, since: +p.since.toFixed(1), bags: p.bags, left: p.left, found: p.dial.found, pull: +(p.door.pull || 0).toFixed(2), open: p.open, look: p.look, act: p.act || "", guard: Object.assign({}, p.guard), guest: p.guest, came: !!p.came, cop: p.cop ? p.cop.ph : "", camera: p.camera, words: p.words }; } };
