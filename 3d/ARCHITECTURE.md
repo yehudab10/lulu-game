@@ -1445,6 +1445,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 |---|---|---|
 | ilbeach 🏖️ | **personal**, with a friend's hands | Her chairs, customers, coins and inspector are hers alone, 0 messages (friends see her walk the sand, not the rows). A friend standing among her rows during a birthday puts hats on whoever is beside them and gives her four more seconds. |
 | iltrouble 🚓 | **personal** | Her own case: the station is entered alone (friends see her walk in and out of the door on Yaffo, and the crates / errands as her own walking), 0 messages. |
+| deadsea 🧂 | **personal** (the place: the same for everybody) | Ein Kvetch is a town like any other: friends meet there on foot and see her sit in the water where she floats (her foot code, 0 messages). The regulars, the voices, the mud on her and her eyes are her own screen's: friends don't see the mud yet. |
 | bunker 🛖 | **personal** (the lot: the same for everybody) | The lot is town scenery, 0 messages. What she owns, her hatch and the room under it are hers alone, like her house: friends see her walk up and climb in, not the inside. |
 | 💎 jewels (Karatnik, her jewelry) | ✅ friends see what she wears on foot, in rooms and at the wheel (a 7th field of the outfit string, 0 messages); one shared shop; the tray, the mirror, prices and buys are her own |
 | comedy | **on** | The evening is a pure function of the world's clock: the same comic, line and laugh for everybody in the room, 0 messages. A player at the microphone rides in her room bits (which joke, how it went); the others' comic waits, the words are on every phone. Hers alone: the bill, the pay, her heckles. |
@@ -7202,6 +7203,20 @@ Plan + slices: `3d/docs/next/ci-scandal.md`. ONE engine; no second standing, no 
   the patience, dice, odds and stories; the audience is the Don's (`rt.byId.owner`). Her own ✋ `frumie`, the Don's stays careers'.
 * **Her own:** `store("secretary").mine` { id, leak, sharp, wage, owed }; a played day = the wage, then a leak roll
   (leak × 0.09 × her highest react `crooked` level in hall / trade / street) → `ctx.power.scandal({ src: "secretary" })`.
+
+## The Dead Sea (`features/deadsea/`, roadmap 111 · 12, `ci/il-sea`)
+Hand-over: `3d/docs/next/ci-il-sea.md`. Switch `data.js › SWITCH` (`?deadsea=0` off; tests `&enable=…deadsea…`; look: `?abroad=il&town=deadsea`).
+- **The ground** is a stand-alone `region: "il"` town (`towns/deadsea.js`) at `layout.js › ORIGIN`; −z = the sea. `index.js › addPiece` plugs each file in on
+  `town:enter`; `go(spot)`; it registers with `ctx.abroad.addDestination` and, when il-road's ride is in, `ctx.sherut.stop`. The bed is the town's `beds` row (ilhotel).
+- **The water** (`water.js`): sky, far ridges and reflection are ONE GLSL function of a direction (`far3`), so the mirror is exact for no second pass: 2 draws. Its
+  uniforms ARE world.sky's (shared objects). `rip(x, z, k)` = a ring; LOW: 3 rings, no stars in it. Wide planes are cut in pieces (depth precision).
+- **Floating** (`physics.js`, pure: tilt, bob and roll as loose springs, `bump`) → `float.js` (a foot script with its own lens) → `pose.js › lay()` puts any person on it
+  (the regulars too: `people.js`). JUMP = stand (three in a row = face first), ROLL = rock (two in time = face in), ✋ = talk / the paper. Past `layout.js › BUOY` the rope.
+- **The eyes** (`eyes.js`): `way()` is the truth, `call(voice, way, wasWay)` what each of the six makes of it (`data.js › VOICES[].kind`); the lids are two DOM gradients
+  behind the HUD (no blur on LOW). 75 s → the lifeguard walks her. **The mud** (`mud.js`): one overlay draw of her own geometry, cut by rest-pose zones; the face is a
+  grey-green clay mask with clean eyes and mouth. Keep it that way: never brown, never a whole face.
+- Everything's off on Shabbos (`shut()`, Israel's clock). Money: sinks, and `trade`'s `mud` crate (sold by the kiosk only: `ctx.trade.seller`). Tests `deadsea`, `deadsearide`,
+  `deadsearules`, `deadseatouch`, `deadseatouchwide`, `deadsealeaks`.
 
 ## Coney Island, the place (`features/coney/`, roadmap 50, `ci/coney`)
 

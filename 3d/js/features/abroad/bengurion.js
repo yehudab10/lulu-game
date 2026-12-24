@@ -17,6 +17,7 @@ import { SHARED } from "../together/rooms.js";
 import { Crowd } from "../airport/terminal-crowd.js";
 import { L, SIGNS, LINES, SKED, COURIER, runTripHooks } from "./data.js";
 import * as CO from "./courier.js";
+import { saveSoon } from "../../core/save.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom, arrive } from "./kit.js";
@@ -227,7 +228,8 @@ async function kerb(rt) {
     if (rt.disposed || i < 0 || i >= D.length) return;
     await rt.say(L.bgKerb.who, fill(L.bgKerbGo, { name: D[i].name }), o);
     note("kerb", { to: D[i].id });
-    rt.opts.exit = () => ctx.sherut && ctx.sherut.on && ctx.sherut.ride({ from: "benGurion", to: D[i].id, pay: 0 }) ? null : transit(() => { S.at = D[i].id; arrive(() => D[i].go()).then(ok => { if (!ok) { S.at = "benGurion"; ctx.abroad.startAbroad(); } }); }, `🚐 → ${D[i].name}`, "the sherut");
+    const rides = () => { if (!(ctx.sherut && ctx.sherut.on && ctx.sherut.ride({ from: "benGurion", to: D[i].id, pay: 0 }))) return false; S.at = D[i].id; saveSoon(); return true; };          // (ci/il-sea: …and she IS on her way there, as intercity says it: she got out in Tel Aviv and her next day began at the airport)
+    rt.opts.exit = () => rides() ? null : transit(() => { S.at = D[i].id; arrive(() => D[i].go()).then(ok => { if (!ok) { S.at = "benGurion"; ctx.abroad.startAbroad(); } }); }, `🚐 → ${D[i].name}`, "the sherut");
     rt.leave();
 }
 async function desk(rt) {
