@@ -17,11 +17,11 @@ export function setMine(o) {
     if (k !== N.sentX) { N.sentX = k; try { if (ctx.party && ctx.party.active && ctx.party.setX) ctx.party.setX("mh", N.mine); } catch (e) { /* not in a group */ } }
 }
 const clean = s => String(s || "").replace(/^[👯\s]+/u, "").slice(0, 18);
-function hear(a, src, id, name) {
+function hear(a, src, id, name, rid = null) {
     const m = R.decode(a); if (!m || m.uid === ME) return;
     let H = N.heard.get(m.key); if (!H) { if (N.heard.size > 24) N.heard.delete(N.heard.keys().next().value); N.heard.set(m.key, H = new Map()); }
     const t = wall(), was = H.get(m.uid); if (!was && H.size >= 24) return;
-    H.set(m.uid, { uid: m.uid, grip: m.grip, w: Math.max(m.w, was ? was.w : 0), q: m.q, at: t, name: clean(name) || (was && was.name) || "Somebody", mp: src === "mp" ? id : was && was.mp || null, pt: src === "pt" ? id : was && was.pt || null });
+    H.set(m.uid, { uid: m.uid, grip: m.grip, w: Math.max(m.w, was ? was.w : 0), q: m.q, at: t, name: clean(name) || (was && was.name) || "Somebody", mp: src === "mp" ? id : was && was.mp || null, rid: rid || (was && was.rid) || null, pt: src === "pt" ? id : was && was.pt || null });
     let S = N.sums.get(m.key); if (!S) { if (N.sums.size > 40) N.sums.delete(N.sums.keys().next().value); N.sums.set(m.key, S = { at: t, w: new Map() }); }
     S.at = t; const put = (u, w) => { if (w > (S.w.get(u) || 0) && (S.w.has(u) || S.w.size < 60)) S.w.set(u, w); }; put(m.uid, m.w); for (const [u, w] of m.rest) if (u !== ME) put(u, w);
 }
@@ -29,7 +29,7 @@ const SEEN = new Map();      // peer → the packet we read last (a frozen line 
 /** Look at everybody's last update (a few times a second). */
 export function listen() {
     const peers = ctx.mp && ctx.mp._debug && ctx.mp._debug.peers;
-    if (peers) for (const id in peers) { const p = peers[id]; if (!p.mh || p.left) { SEEN.delete(id); continue; } if (SEEN.get(id) === p.lastPacket) continue; SEEN.set(id, p.lastPacket); hear(p.mh, "mp", id, p.name); }
+    if (peers) for (const id in peers) { const p = peers[id]; if (!p.mh || p.left) { SEEN.delete(id); continue; } if (SEEN.get(id) === p.lastPacket) continue; SEEN.set(id, p.lastPacket); hear(p.mh, "mp", id, p.name, p.id); }
     if (ctx.party && ctx.party.active && ctx.party.members) for (const u of ctx.party.members()) {
         const uid = u && u.uid || u; if (!uid || uid === ctx.party.uid) continue; const p = ctx.party.peer(uid), a = p && p.x && p.x.mh; if (a && ctx.party.fresh(p, 2500)) hear(a, "pt", uid, ctx.party.displayName(uid));
     }

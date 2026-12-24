@@ -2,6 +2,7 @@
 // else's the same way, from the shared clock: nobody sends her pushing.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { mateFigure } from "../together/rooms.js";
 
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), HELD = new Map(), DUR = 900;
 /** hold: { kind, q (0…9), off (s from the beat), lvl 0…1 (carry), high (how high the grip is, m) } → arms, back, legs of whoever holds on. */
@@ -22,16 +23,16 @@ export function grip(person, H) {
 export function letGo(person) { const a = person && person.action; if (a && a.name === "hands") a.t = DUR - 0.2; }
 /** A drawn figure (inside its own group, which her updates move) stands at this grip on this screen too. st: the group's record (party/remote.js poseWalker's `seated`). */
 function put(st, person, w) {
-    const ob = person.obj, pr = ob.parent; if (!pr) return; pr.updateMatrixWorld(); _v.set(w.x, w.y || 0, w.z); pr.worldToLocal(_v); ob.position.x = _v.x; ob.position.z = _v.z;
+    const ob = person.obj, pr = ob.parent; if (!pr) return; pr.updateMatrixWorld(); _v.set(w.x, w.y || 0, w.z); pr.worldToLocal(_v); ob.position.x = _v.x; ob.position.z = _v.z; if (w.y) ob.position.y = _v.y;
     pr.getWorldQuaternion(_q); _e.setFromQuaternion(_q, "YXZ"); ob.rotation.y = w.h - _e.y; st.seated = true;          // (she goes back to where her own updates put her by itself)
 }
 /** Everybody else at it: rows [{ uid, mp, pt, w: { x, z, h }, H }]. → how many were drawn at their corner. */
-export function others(key, rows) {
+export function others(key, rows, rt = null) {
     let S = HELD.get(key); if (!S) HELD.set(key, S = new Map()); const seen = new Set(); let n = 0;
-    const ghosts = {}; if (rows.some(r => r.mp) && ctx.mp && ctx.mp.eachGhost) ctx.mp.eachGhost((id, p, g) => { ghosts[id] = g; });
+    const ghosts = {}; if (!rt && rows.some(r => r.mp) && ctx.mp && ctx.mp.eachGhost) ctx.mp.eachGhost((id, p, g) => { ghosts[id] = g; });
     for (const r of rows) {
-        let st = null, person = null; const rc = r.pt && ctx.party && ctx.party.active && ctx.party.remoteCar ? ctx.party.remoteCar(r.pt) : null;
-        if (rc && rc.shown && rc.foot && rc.walker) { st = rc; person = rc.walker; } else { const g = r.mp && ghosts[r.mp]; if (g && g.shown && g.person) { st = g; person = g.person; } }
+        let st = null, person = null; const rc = !rt && r.pt && ctx.party && ctx.party.active && ctx.party.remoteCar ? ctx.party.remoteCar(r.pt) : null;
+        if (rt) { person = (r.pt && mateFigure(r.pt)) || (r.mp && mateFigure("mp:" + r.rid)) || null; st = {}; } else if (rc && rc.shown && rc.foot && rc.walker) { st = rc; person = rc.walker; } else { const g = r.mp && ghosts[r.mp]; if (g && g.shown && g.person) { st = g; person = g.person; } }
         if (!person) continue; const was = S.get(r.uid); if (was && was !== person) free(was);
         S.set(r.uid, person); seen.add(r.uid); put(st, person, r.w); grip(person, r.H); n++;
     }

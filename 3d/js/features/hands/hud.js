@@ -1,7 +1,7 @@
 // features/hands/hud.js — 🙌 what's on her screen while her hands are on it, and only then: a ring that closes on the beat, how far it is, how many are at it, "Let go".
 import { css } from "../../core/ctx.js";
 css("hands", `
-.mhands { position: fixed; left: 50%; bottom: max(17%, 132px); transform: translateX(-50%); z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; font-family: var(--font); color: #fff; }
+.mhands { position: fixed; left: 50%; bottom: max(4%, 26px); transform: translateX(-50%); z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; font-family: var(--font); color: #fff; }
 .mhands .ring { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
 .mhands .ring b { font-size: 17px; font-weight: 800; letter-spacing: .02em; text-shadow: 0 2px 4px rgba(43,27,46,.8); z-index: 1; }
 .mhands .ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: rgba(43,27,46,.66); border: 3px solid #fff; box-sizing: border-box; }
@@ -13,9 +13,9 @@ css("hands", `
 .mhands.carry .ring { display: none; } .mhands.carry .lvl { display: block; }
 .mhands .bar { width: 176px; height: 10px; border-radius: 5px; background: rgba(43,27,46,.66); overflow: hidden; border: 2px solid #fff; }
 .mhands .bar i { display: block; height: 100%; width: 0; background: #FFD54F; }
-.mhands .who { font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(43,27,46,.9); min-height: 18px; text-align: center; max-width: 78vw; }
+.mhands .row { display: flex; align-items: center; gap: 12px; } .mhands .who { font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(43,27,46,.9); min-height: 18px; text-align: center; max-width: 78vw; }
 .mhands button { pointer-events: auto; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 2px solid rgba(255,255,255,.8); background: rgba(43,27,46,.72); color: #fff; font: 700 15px var(--font); }
-@media (max-height: 460px) { .mhands { bottom: 12px; gap: 4px; } .mhands .ring { width: 74px; height: 74px; } .mhands .ring i, .mhands .ring::before { inset: 6px; } .mhands .lvl { height: 70px; } .mhands button { min-height: 38px; } }
+@media (max-height: 460px) { .mhands { bottom: 8px; gap: 3px; } .mhands .ring { width: 74px; height: 74px; } .mhands .ring i, .mhands .ring::before { inset: 6px; } .mhands .lvl { height: 70px; } .mhands button { min-height: 38px; } }
 `);
 let el = null, K = {};
 export function show(kind, word, leave) {
