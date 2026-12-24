@@ -320,7 +320,7 @@ export function startWeather(kind, strength = 1, instant = false, dur = 0) {
 }
 
 function announce(kind, strength) {
-    if (kind === "clear") return;          // (it said "Rain!" on foot when the sky cleared)
+    if (kind === "clear" || (kind === "snow" && W.away)) return;          // (Jerusalem says it itself: ilstreet/snow.js) (it said "Rain!" on foot when the sky cleared)
     const fp = S.fp;
     // (on foot the car's lines — "hold the wheel", "headlights on", "use your low beams" — are wrong: her own words)
     const foot = ctx.state === "footRun" || !!(ctx.foot && ctx.foot.active);
@@ -365,9 +365,10 @@ export function weatherTick(dt) {
     S.fog = approach(S.fog, W.fogT, W.fogT > S.fog ? 0.12 : 0.09, dt);
     S.wet = approach(S.wet, S.rain > 0.08 ? Math.max(S.wet, Math.min(1, S.rain * 1.4)) : 0, S.rain > 0.08 ? 0.12 : 0.022, dt);
     S.snowCover = approach(S.snowCover, S.snow > 0.15 ? Math.min(1, S.snow * 1.2) : 0, S.snow > 0.15 ? 0.022 : 0.015, dt);
+    if (W.away) S.snowCover = approach(S.snowCover, W.away.cover || 0, 0.05, dt);      // (abroad: how much lies there is that sky's own — ci/il-street)
     const cloudWant = Math.max(S.rain > 0.02 || W.rainT > 0 ? 0.98 : 0, S.snow > 0.02 ? 0.9 : 0, S.fog * 0.6);
     if (cloudWant > S.cloud) S.cloud = approach(S.cloud, cloudWant, 0.06, dt);
-    else if (W.kind === "clear" && S.rain < 0.05 && S.snow < 0.05) S.cloud = approach(S.cloud, W.fairCloud || 0.3, 0.02, dt);
+    else if (W.kind === "clear" && S.rain < 0.05 && S.snow < 0.05) S.cloud = approach(S.cloud, W.fairCloud || 0.3, W.away && W.fairCloud > S.cloud ? 0.035 : 0.02, dt);
     W.rainbowT = Math.max(0, W.rainbowT - dt);
     S.rainbow = approach(S.rainbow, W.rainbowT > 0 ? 1 : 0, W.rainbowT > 0 ? 0.08 : 0.12, dt);
     if (S.rainbow > 0.3 && !rainbowSaid) rainbowSaid = say(pick(["🌈 A rainbow! Make a bracha!", "🌈 Rainbow! Dina's gonna want a picture"]), "gold", 4);

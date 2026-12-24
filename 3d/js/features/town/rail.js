@@ -385,7 +385,9 @@ export function railAt(tr, t, o = {}) {
 const _ra = {};
 /** The clock the trains run on (s): the world clock online, the device's clock otherwise. */
 let OFFLINE_SKIP = 0;
-export const railNow = () => (shared() ? clock() : Date.now() / 1000 + OFFLINE_SKIP);
+/** ❄️ (ci/il-street) RAIL.hold: a moment on this clock at which every tram of the town stands still (one centimeter of snow) — null = they run. */
+export const RAIL = { hold: null };
+export const railNow = () => (RAIL.hold != null ? RAIL.hold : shared() ? clock() : Date.now() / 1000 + OFFLINE_SKIP);
 /** Tests: move the OFFLINE timetable on by `sec` (the world clock online is nobody's to move). */
 export function railSkip(sec) { OFFLINE_SKIP += +sec || 0; return OFFLINE_SKIP; }
 /** Seconds until train tr next stands at the station at local z (0 while it's there), at time t. */

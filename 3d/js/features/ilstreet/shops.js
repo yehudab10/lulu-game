@@ -4,7 +4,7 @@
 // town was built and never had a door behind it (OPTICS · see you soon). A front is one merged mesh + its sign. Shut by Israel's
 // clock and on Shabbos; a second person's favorite is still the same room.
 import * as THREE from "three";
-import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { Parts, mats, drop } from "../jerusalem/geo.js";
 import { PL, toWorld } from "../town/plan.js";
@@ -57,7 +57,11 @@ function near() {
     if (!SH2.sites.length || dina() || ctx.state !== "footRun" || !ctx.foot || !ctx.foot.pos || (ctx.law && (ctx.law.chasing || ctx.law.fugitive))) return null; const p = ctx.foot.pos; let best = null, bd = 9; for (const q of SH2.sites) { const e = Math.hypot(p.x - q.w.x, p.z - q.w.z); if (e < bd) { bd = e; best = q; } } SH2.near = best; return best;
 }
 export function enter(id) {
-    const I = ctx.interiors && ctx.interiors.ilShop; if (!I || !SHOPS[id]) return false; dress(id); emit("stat", { id: "footInteriors", n: 1 }); emit("ilstreet:door", { id }); if (ctx.earn && ctx.earn.first) try { ctx.earn.first("ilshop:" + id, "A new door in Israel"); } catch (e) { /* no firsts */ } return I.enter({ from: "foot", exit() { } });
+    const I = ctx.interiors && ctx.interiors.ilShop; if (!I || !SHOPS[id]) return false; dress(id); ctx.foot && ctx.foot.active && emit("stat", { id: "footInteriors", n: 1 }); emit("ilstreet:door", { id }); if (ctx.earn && ctx.earn.first) try { ctx.earn.first("ilshop:" + id, "A new door in Israel"); } catch (e) { /* no firsts */ } const q = SH2.sites.find(x => x.id === id);
+    return I.enter({ from: "foot", door: "ilShop", exit() {          // (out of the same door, a step onto its pavement, facing the street)
+        setState("footRun", { resume: "interior" }); const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (!F || !q || !q.w) return; const w = toWorld(q.door.x + q.nx * 0.5, q.door.z + q.nz * 0.5, {}), o = toWorld(q.door.x + q.nx * 2, q.door.z + q.nz * 2, {}), h = Math.atan2(o.x - w.x, o.z - w.z);
+        F.pos.set(w.x, 0, w.z); if (F.vel) F.vel.set(0, 0, 0); if (F.lulu) { F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = h; } if (ctx.foot.faceClear) ctx.foot.faceClear(F.pos, h + 1.1);
+    } });
 }
 const spot = {
     r: 1.9, short: "GO IN", pos() { const q = near(); return q ? q.w : null; },
