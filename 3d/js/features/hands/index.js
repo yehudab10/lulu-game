@@ -82,7 +82,7 @@ const STREET = {
 const roomHost = rt => ({
     rt, free: () => !rt.disposed && rt.ready && !rt.mode && !rt.busy && !rt.lock && !rt.leaving && !ctx.dialogOpen, pos: () => rt.lulu.obj.position, her: () => (rt.disposed ? null : rt.lulu), say: (p, t, s) => { if (rt.bubbles) rt.bubbles.say(t, p.obj, s); },
     spot(T) { const h = rt.hot({ id: "hands:" + T.id, x: 0, z: 0, r: T.o.reach || 1.3, label: () => T.o.label || "HELP", enabled: () => { if (!live() || T.over || V.me || (T.o.can && !T.o.can())) return false; const n = nearGrip(T, rt.lulu.obj.position); if (!n) return false; h.x = n.w.x; h.z = n.w.z; return true; }, action: () => { T.want = 1; } }); return () => { const i = rt.hots.indexOf(h); if (i >= 0) rt.hots.splice(i, 1); }; },
-    start(M) { rt.runMode({ tap: true, prompt: "", update: (r, dt, P) => !step(M, dt, P, null), stop: () => { if (V.me === M) leave("abort", true); } }); return true; },
+    start(M) { rt.runMode({ up: "" /* (the ring's own "Let go") */, tap: true, prompt: "", update: (r, dt, P) => !step(M, dt, P, null), stop: () => { if (V.me === M) leave("abort", true); } }); return true; },
     look: () => { }, stand(M, dt, x, z, w) { rt.lulu.obj.position.x = x; rt.lulu.obj.position.z = z; rt.vel.set ? rt.vel.set(0, 0, 0) : (rt.vel.x = rt.vel.z = 0); }, after() { /* the room moves her itself */ },
 });
 
