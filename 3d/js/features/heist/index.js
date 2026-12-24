@@ -30,6 +30,7 @@ import { SN, CT, snatch, carTheft, endSnatch, endTheft, guardOf, guardLabel, gua
 import { GEAR, fireNet, laySpikes, ripNet, flatTyres, isFlat } from "./gear.js";
 import { enterBank, bankDef } from "./bank.js";
 import { partyDebug } from "./party.js";
+import { playDebug } from "./play.js";
 import { crewDebug } from "./crew.js";
 import { pubDebug } from "./public.js";
 import "./missions.js";          // 👯 › Missions: the bank job as an invitation (ctx.group.invitable)
@@ -65,6 +66,8 @@ ctx.heist = {
         /** The robbery scheduler's next tick, now (true when one was staged). */
         schedRobbery: schedNow,
         job: () => startJob(),
+        /** 🎭 the played job (play.js): see(), start, press…; PL.force = { guest, comeAt, shoes, jacket } */
+        play: playDebug,
         dropPlan,
         tip: () => offerTip(),
         snatch: mode => snatch(mode),

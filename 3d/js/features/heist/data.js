@@ -233,6 +233,6 @@ export const TELLER_BK = ["Next! What, you need an engraved invitation?", "Bagel
     "Your account's fine. Your PARKING outside is not my problem.", "We been on Avenue J since '31. Ask my mother, she opened the first account."];
 export const GUARD = ["Zzz… *snort* …two more minutes, Ma…", "Zzz… no… the vault… is shaped like… a kugel…", "*snore* …I'm awake. I'm guarding. Zzz…", "Zzz… don't… touch… the lollipops…"];
 export const LINE = ["I've been in this line since Chanukah.", "Is that teller ALIVE? Blink twice.", "I'm only here for the lollipop.", "My cousin says the guard naps. Not my business.", "Do NOT cut the line. I have a cane and I will USE it.", "I'm depositing a check from my grandson. It's for $5. I'm SO proud."];
-export const FOUNDER = ["'OUR FOUNDER, Mr. Hershel Gelt. He trusted no one. Not even the bank.'", "A portrait of the founder. His eyes follow your wallet."];
+export const FOUNDER = ["'OUR FOUNDER. He invented the line.'", "A portrait of the founder. His eyes follow the lollipops."];
 export const LOLLY = ["A free lollipop! Raspberry. This bank gets it.", "Lollipop acquired. Best transaction all week.", "Another lollipop? The jar says ONE. The jar is judgemental."];
 export const VAULT_OK = "🔒 The vault. It hums. It might be the guard.";

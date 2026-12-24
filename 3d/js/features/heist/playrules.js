@@ -1,0 +1,51 @@
+// features/heist/playrules.js — 👁️ the played bank job, pure (no ctx, no DOM): who notices how fast, how the chase starts, what she can carry.
+// The money stays in rules.js + data.js: the bags she takes ARE the old plans (1 = quiet, 2 = classic, 3 = loud), the stars come from here.
+
+/** How fast each pair of eyes fills the room's one eye (a second, at full mischief). */
+export const EYES = { teller: 0.045, camera: 0.03, line: 0.016, guard: 0.06, guest: 0.02 };
+/** What she's doing: 0 = like anybody in a bank. bags: carried in the open. */
+export const ACT = { none: 0, snoop: 0.5, dial: 1, pull: 1.1, bags: [0, 0.3, 0.55, 1] };
+export const DRAIN = 0.022;                       // the eye closes again while there is nothing to see (a second)
+export const LOOKS = { "": 1, cleaner: 0.35, inspector: 0.5 };      // who she seems to be: how much of it people notice
+/** Seconds somebody is taken care of. */
+export const BUSY = { question: 45, again: 16, note: 20, ahead: 40, film: 32, form: 30, ima: 55, hum: 40, wheel: 14, sandwich: 26, robber: 30 };
+/** The policeman: s after the button. hot: the banks are waiting for her. early: gone before this = nobody had time to call for more. */
+export const COP = { s: 44, hot: 30, robber: 34, early: 20, look: 13 };
+export const VAULT = { numbers: 40, near: 7, hold: 0.3, spin: 13, pull: 4.4, snore: [3.8, 2.1], wake: 0.42 };
+export const SPEED = [1, 0.84, 0.66, 0.5];        // how fast she walks with 0 … 3 bags
+export const RUN_V = 3.9;                         // m/s: faster than this looks like running
+export const CALM_S = 2.5;                        // s without running before the door = she walked out
+/** Outside with nobody the wiser: s until they count the drawer, m from the bank that is far enough. */
+export const QUIET = { count: 38, near: 120, far: 190 };
+export const CUT = 0.15;                          // Shmulik's
+export const PLAN_OF = [null, "quiet", "classic", "loud"];
+
+/** How fast the eye opens now. who: [{ id, kind, busy }] · look: "" | "cleaner" | "inspector" · bags in her hands. */
+export function noticing(act, who, look = "", bags = 0) {
+    const a = Math.max(ACT[act] || 0, ACT.bags[Math.min(3, bags)]);
+    if (!a) return -DRAIN;
+    let s = 0; for (const w of who) if (!w.busy) s += EYES[w.kind] || 0;
+    return s > 0 ? s * a * (LOOKS[look] == null ? 1 : LOOKS[look]) : -DRAIN;
+}
+/** The stars the chase starts with, 0 = nobody knows yet. o: { pressed, since (s after the button), cop (he's in the room), bags, eye, calm, exit: "front" | "back" | "crowd" | "escort", hot, blamed } */
+export function starsOf(o) {
+    if (o.exit === "escort") return 0;
+    let n;
+    if (!o.pressed) n = o.eye < 0.7 && o.calm && o.bags < 3 ? 0 : 1;
+    else n = 2 + (o.since > COP.early ? 1 : 0) + (o.cop ? 1 : 0) - (o.blamed ? 2 : 0);
+    if (o.bags >= 3) n++;
+    if (n > 0 && (o.exit === "back" || o.exit === "crowd")) n--;
+    if (o.pressed && !o.blamed) n = Math.max(1, n);
+    if (n > 0 && o.hot) n++;
+    return Math.max(0, Math.min(5, n));
+}
+/** How full the vault is: every job of the last days left less in it (rules.js › heatOf 0 … 3). Never empty. */
+export const fullOf = heat => (heat < 0.3 ? 1 : Math.max(0.35, 1 / (1 + heat)));
+/** How far apart two numbers are on the dial. */
+export const apart = (a, b, n = VAULT.numbers) => { const d = Math.abs(((a - b) % n + n) % n); return Math.min(d, n - d); };
+/** Are these shoes a cleaner's / an inspector's? Quiet colors are; pink, red and gold are not. */
+export function quietShoes(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return false;
+    const v = parseInt(m[1], 16), r = v >> 16, g = v >> 8 & 255, b = v & 255, hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+    return hi < 90 || (hi - lo) / Math.max(1, hi) < 0.32;
+}
