@@ -112,6 +112,9 @@ PIECES.push({ id: "lanes_shirt", slot: "top", shop: "prize", prize: true, price:
 // 🇮🇱 earned, never sold (features/ilstreet, ci/il-street): the coat the zipper doctor's patients left her · the optician's frames, no lenses
 PIECES.push({ id: "il_puffer", slot: "outer", shape: "puffer", shop: "prize", prize: true, price: 0, color: "#00897B", brand: "Dr. Tzippora", name: "The coat nobody picked up", icon: "🧥",
     line: "In recovery since 2009. The zipper is perfect. The zipper is a MIRACLE." },
+// 🩺 the coat that makes a doctor (features/drlulu): it came in the same box as the diploma
+{ id: "dr_coat", slot: "outer", shape: "coat", shop: "prize", prize: true, price: 0, color: "#F4FBFA", brand: "Cereal Academy", name: "Dr. Lulu's white coat", icon: "🥼",
+    line: "White. Clean. A pen in the pocket. Nobody has ever asked a white coat a question." },
 { id: "il_frames", slot: "acc", shape: "shades", shop: "prize", prize: true, price: 0, color: "#6D4C41", brand: "Zerach Optics", name: "Zerach's frames", icon: "👓",
     line: "No lenses. Perfect eyes. She just likes the attention. See you soon." });
 // 🕹️ earned with tickets at Dovid & Bubbe's prize counter (features/arcade) — `prize`: not on any shop's rack, never for coins
