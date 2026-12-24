@@ -15,11 +15,12 @@ import { buyExtra, owns, equipSkin } from "../garage/buy.js";
 import { deliverBought, carsLive } from "../dealers/deliver.js";
 import { tone } from "../interiors/fx.js";
 import { closeCard } from "../shops/card.js";
+import { NIGHT, NL } from "./places-data.js";
 import { BROOM, CRATE, ID, L, MAN, SWITCH, WRENCH } from "./data.js";
 
 let S = null; export const mine = () => owns("car", ID);
 /** Hers: into the shared save, onto the forecourt / the driveway. how: "broom" | "crate" */
-function give(how, sp, name, at = null) {
+export function give(how, sp, name, at = null) {
     const lot = carsLive(); shared.update(s => { s.ownedSkins = Array.isArray(s.ownedSkins) ? s.ownedSkins : ["pink"]; if (!s.ownedSkins.includes(ID)) s.ownedSkins.push(ID); if (!lot) s.selectedSkin = ID; });
     S.how = how; saveSoon(); emit("stat", { id: "skinsBought", n: 1 }); if (lot) deliverBought(ID, sp, name, at); else { equipSkin(ID); if (ctx.foot && ctx.foot.repaintCar) ctx.foot.repaintCar(); } emit("roadster:bought", { how });
     if (!S.told) { S.told = 1; saveSoon(); setTimeout(() => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: pick(L.ima), dur: 5 }); } catch (e) { /* no phone */ } }, 60000); }
@@ -27,7 +28,7 @@ function give(how, sp, name, at = null) {
 
 // ── the tarp in Tushla's corner ──
 export const TARP = { x: -4.35, z: -5.0, w: 4.5, d: 2.05 };
-const B = { sp: null, obj: null, man: null, lift: 0, want: 0, busy: false, asked: false };
+export const B = { sp: null, obj: null, man: null, lift: 0, want: 0, busy: false, asked: false, sleep: false };
 let CLOTH = null;
 /** The cloth: a grid over the car's back (it's long along x); `flat`: nothing under it. */
 function cloth(flat) {
@@ -49,7 +50,7 @@ const ev = () => { try { return ctx.dealers.debug.ev.E; } catch (e) { return nul
 hook("hud", dt => {
     const E = ev(), sp = SWITCH.on && E && E.at; if (!sp) { if (B.sp) clear(); return; } if (B.sp !== sp) { try { place(sp); } catch (e) { if (!B.err) { B.err = 1; console.error("[roadster] tarp", e); } B.sp = sp; } } if (!B.obj || ctx.paused) return;
     B.lift += (B.want - B.lift) * Math.min(1, dt * 3.2); if (B.want && (B.hold -= dt) < 0) B.want = 0; B.cloth.rotation.z = -B.lift * 0.09; B.cloth.position.y = B.lift * 0.22 + (mine() ? 0 : Math.sin((ctx.time || 0) * 1.1) * 0.006); if (B.eye) { B.eye.visible = B.lift > 0.25; B.eye.scale.y = Math.max(0.1, Math.min(1, (B.lift - 0.25) * 4)); }
-    const p = B.man; if (p) { const me = ctx.foot && ctx.foot.active && ctx.foot.pos, t = ctx.time || 0; if (me && Math.hypot(me.x - p.obj.position.x, me.z - p.obj.position.z) < 6 && p.face) p.face(me.x, me.z, dt, 3); p.update(dt, { talk: B.busy }); if (B.broom && !B.busy) B.broom.rotation.z = Math.sin(t * 2.6) * 0.22; }
+    const p = B.man; if (p) { const me = ctx.foot && ctx.foot.active && ctx.foot.pos, t = ctx.time || 0; if (!B.sleep && me && Math.hypot(me.x - p.obj.position.x, me.z - p.obj.position.z) < 6 && p.face) p.face(me.x, me.z, dt, 3); if (B.sleep) p.obj.rotation.y = B.sp.rot; p.update(dt, { talk: B.busy, sit: B.sleep }); if (B.broom && !B.busy && !B.sleep) B.broom.rotation.z = Math.sin(t * 2.6) * 0.22; }
 });
 on("run:start", clear); on("title", clear);
 /** ✋ the corner of the tarp, by hand. */
@@ -58,7 +59,7 @@ function peek() { if (mine() || !B.obj) return; B.want = 1; B.hold = 2.4; S.saw 
 export async function sweep() {
     if (B.busy || !B.sp) return; B.busy = true; const io = { emoji: MAN.emoji, person: B.man }, sp = B.sp;
     try {
-        if (!B.man) return void (await dlgSay("Tushla", L.shabbos, { emoji: "⚡" })); if (mine()) return void (await dlgSay(MAN.name, pick(L.after), io)); let hi = S.met ? pick(L.again) : L.hello[0]; S.met = (S.met || 0) + 1; saveSoon(); let asked = !!S.asked, dear = false;
+        if (!B.man) return void (await dlgSay("Tushla", L.shabbos, { emoji: "⚡" })); if (mine()) return void (await dlgSay(MAN.name, S.how === "night" ? NL.manAfter : pick(L.after), io)); let hi = S.met ? pick(S.met % 2 ? [NL.hint] : L.again) : L.hello[0]; S.met = (S.met || 0) + 1; saveSoon(); let asked = !!S.asked, dear = false;
         for (;;) {
             const rows = [[asked ? null : "what", L.what], [asked || S.saw ? "nice" : null, L.nice], ["no", L.no]].filter(r => r[0]), i = await choose(MAN.name, hi, rows.map(r => r[1]), io); if (i == null || i < 0 || B.sp !== sp || rows[i][0] === "no") return;
             if (rows[i][0] === "what") { asked = true; S.asked = 1; saveSoon(); hi = L.nothing; continue; }
@@ -79,6 +80,7 @@ export const velvel = { id: "luftcrate", label: () => (SWITCH.on && !mine() && !
 export function tiles(art) {
     if (!SWITCH.on || !S) return []; const open = f => () => { closeCard(true); setTimeout(() => f().catch(e => console.error("[roadster] build", e)), 60); return { ok: true }; };
     if (S.crate && !mine()) return [{ id: "lawnmower", icon: art("toolbox"), name: L.crate.tile, desc: L.crate.tileDesc, state: () => "look", act: open(build) }];
+    if (mine() && S.hot) return [{ id: "plate", icon: art("toolbox"), name: NL.tile, price: NIGHT.plate, desc: NL.tileDesc, state: () => "buy", act: () => {}, buy: () => { const r = buyExtra("roadster", "plate", NIGHT.plate); if (r.ok) { S.hot = 0; S.spent = (S.spent || 0) + NIGHT.plate; saveSoon(); emit("roadster:night", { phase: "plate" }); open(async () => { await dlgSay(L.build.who, NL.plated, { emoji: L.build.emoji }); })(); } return r; } }];
     if (mine() && S.nuts && S.nuts.some(n => n)) return [{ id: "nozzles", icon: art("toolbox"), name: L.crate.nut, price: CRATE.tighten, desc: L.crate.nutDesc, state: () => "buy", act: () => {}, buy: () => { const r = buyExtra("roadster", "nozzles", CRATE.tighten); if (r.ok) open(async () => { await wrench(S.nuts.map((n, i) => (n ? i : -1)).filter(i => i >= 0)); })(); return r; } }]; return [];
 }
 export async function build() {
@@ -114,7 +116,7 @@ function next() { WR.res = ""; WR.k = 0; if (++WR.i >= WR.list.length) return sh
 function shut(ok) { if (!WR.on) return; WR.on = false; if (WR.auto) clearInterval(WR.auto); WR.auto = null; WR.el = null; H.hideScreen(); emit("roadster:built", { ok }); const d = WR.done; WR.done = null; if (d) d(ok); }
 
 export function initGet(save) {
-    S = save; if (!ctx.foot || !ctx.foot.addSpot) return; const here = () => ctx.state === "footRun" && B.obj && B.sp && !B.busy && !H.screenOpen();
+    S = save; if (!ctx.foot || !ctx.foot.addSpot) return; const here = () => ctx.state === "footRun" && !B.sleep && B.obj && B.sp && !B.busy && !H.screenOpen();
     ctx.foot.addSpot({ r: 1.9, short: "TALK", pos: () => { if (!here()) return null; const p = B.man ? B.man.obj.position : local(B.sp, TARP.x + 3.1, TARP.z + 0.5, {}); return { x: p.x, z: p.z }; }, label: () => L.tarp.sweep, act: () => { sweep(); } });
     ctx.foot.addSpot({ r: 1.7, short: "LIFT", pos: () => { if (!here() || mine() || B.want) return null; const p = local(B.sp, TARP.x - 1.2, TARP.z + 1.75, {}); return { x: p.x, z: p.z }; }, label: () => L.tarp.lift, act: peek });
     try { if (ctx.underworld && ctx.underworld.velvelRow) ctx.underworld.velvelRow(velvel); } catch (e) { /* no Velvel */ }
