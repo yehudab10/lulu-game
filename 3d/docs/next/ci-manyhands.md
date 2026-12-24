@@ -26,6 +26,7 @@ const h = ctx.hands?.open?.({
   grips: [{ x: -0.6, z: -0.9, h: 0, high: 1 }, …],   // where hands go: the thing's own frame (z ahead), h = which way she looks, high = how high she holds it. ≤ 6
   label: "🧊 PULL THE FREEZER", word: "PULL",
   can: () => true,                             // may she take hold right now
+  pace: () => 1,                               // optional, 0…1: how much the work counts right now (somebody looks: hold still). From ctx.hands.clock(): the same moment on every screen
   draw(s) { model.rotation.z = s.tip.x * 0.1; },     // every frame: s = { p, pose, n, hands, tip: { x, z }, beat 0…1, over }
   done(r) { … },                               // once, on every screen that has it open: r = { mine, n, people: [{ name, me, w }], late, figures }
 });
@@ -66,11 +67,12 @@ Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages
 |---|---|---|---|
 | ci/laptops | several laptops on one enormous sign | here: `features/hands/sign.js` | built, ON |
 | ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they | agreed, once `ctx.hands` is on main |
-| ci/hungry · ci/drlulu · ci/missing | the door · the sleeping boss · the board | they | offered, no answer yet |
+| ci/drlulu | the sleeping boss, out past reception | they: `bossnap/carry.js` | built on their branch |
+| ci/hungry · ci/missing | the door · the board | they | offered, no answer yet |
 | nobody | the getaway | here: `getaway.js` | built, ON |
 
 ## Next (agreed with the coordinator, 2026-12-24)
-**1. The sleeping boss** out of his office, asleep in his chair, past the receptionist: up to four carry, one alone drags. Who builds what: asked ci/drlulu.
+**1. The sleeping boss** out of his office, asleep in his chair, past the receptionist: up to four carry, one alone drags. **Built by ci/drlulu** (`bossnap/carry.js`), not here.
 
 **2. The bank job for a crew** (`heist/crew.js` has the frame: roles, meeting, one car, the split; only the vault is played by hand)
 1. The frame, the wire and the money stay: one take, split among who got away, never more than solo. Friends in a group only. Alone: today's solo job.
