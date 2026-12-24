@@ -14,8 +14,12 @@ const HIDE = 0.0001;
 
 /** Whose place is where: the first six down one side, Lulu at the foot, the rest up the other; on the second evening they've moved up (SLOT: { id: [side, how far from the foot] }). ry: they face the table. */
 const SLOT = {};
+/** 👯 Friends at the table: { uid: the number of the chair (somebody's who isn't there tonight) }; the first sits at the foot. */
+const PL = {};
 export function seatOf(id) {
-    if (id === "lulu") return { x: 0, z: 0.5, ry: 0, i: 12 };
+    if (PL[id] != null && !SLOT[id]) return { x: 0, z: 0.5, ry: 0, i: 12, foot: true };
+    if (PL[id] != null) { const [side, k] = SLOT[id]; return { x: side * SX, z: 1.9 + 1.3 * k, ry: -side * Math.PI / 2, i: PL[id], side, k }; }
+    if (id === "lulu") return { x: 0, z: 0.5, ry: 0, i: 12, foot: true };
     const i = CAST.findIndex(c => c.id === id), [side, k] = SLOT[id] || (i < 6 ? [1, 5 - i] : [-1, i - 6]);
     return { x: side * SX, z: 1.9 + 1.3 * k, ry: -side * Math.PI / 2, i, side, k };
 }
@@ -25,13 +29,21 @@ export function moveUp(ids, first = null) {
     while (Math.abs(S[1].length - S[-1].length) > 1) { const [a, b] = S[1].length > S[-1].length ? [S[1], S[-1]] : [S[-1], S[1]]; b.push(a.pop()); }
     for (const k of Object.keys(SLOT)) delete SLOT[k]; for (const s of [1, -1]) S[s].forEach((id, k) => { SLOT[id] = [s, k]; }); return 1.9 + 1.3 * (Math.max(1, S[1].length, S[-1].length) - 1) + 0.8;
 }
+/** 👯 The friends' table: whoever isn't there is cleared away, the friends sit at the foot, the rest move up behind them. → how far up it goes */
+export function layTable(T, npcs, friends) {
+    for (const id of IDS.concat(Object.keys(PL))) { T.chair(id, { s: 0 }); T.place(id, false); T.candle(id, false, false); }
+    const S = { "1": [], "-1": [] }, free = CAST.map((c, i) => i).filter(i => !npcs.includes(CAST[i].id)); for (const id of npcs.slice().sort((a, b) => seatOf(a).k - seatOf(b).k)) S[seatOf(id).side].push(id);
+    friends.slice(1).forEach((u, j) => S[j % 2 ? -1 : 1].splice(j >> 1, 0, u)); while (Math.abs(S[1].length - S[-1].length) > 1) { const [a, b] = S[1].length > S[-1].length ? [S[1], S[-1]] : [S[-1], S[1]]; b.push(a.pop()); }
+    for (const o of [SLOT, PL]) for (const k of Object.keys(o)) delete o[k]; friends.forEach((u, j) => { PL[u] = free[j]; }); for (const s of [1, -1]) S[s].forEach((id, k) => { SLOT[id] = [s, k]; });
+    for (const id of npcs.concat(friends)) { T.chair(id); T.place(id, true, { bowl: false }); T.soup(id, 0); T.candle(id, true); } return 1.9 + 1.3 * (Math.max(1, S[1].length, S[-1].length) - 1) + 0.8;
+}
 /** The middle of somebody's place on the cloth (bowl, candle). */
-const placeOf = id => { const s = seatOf(id); return id === "lulu" ? { x: 0, z: TB.z0 + 0.28, ry: 0 } : { x: Math.sign(s.x) * (TB.x - 0.26), z: s.z, ry: s.ry }; };
+const placeOf = id => { const s = seatOf(id); return s.foot ? { x: 0, z: TB.z0 + 0.28, ry: 0 } : { x: Math.sign(s.x) * (TB.x - 0.26), z: s.z, ry: s.ry }; };
 const IDS = CAST.map(c => c.id).concat(["lulu"]);
 const hash = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 export function buildRoom(rt) {
-    for (const k of Object.keys(SLOT)) delete SLOT[k];
+    for (const o of [SLOT, PL]) for (const k of Object.keys(o)) delete o[k];
     const { W, D, H, glass: G } = RM, own = o => rt.own(o);
     const K = shell(rt, { W, D, H, floor: ["#4A3428", "#3B291F"], checker: "#5A4232", wall: "#C9A24A", side: "#3E2A44", front: "#3E2A44", frontGlass: false, strips: false, tileM: 2.0, shine: true, tone: "#2A1A20" });
     rt.bounds.z1 = G - 0.35; const B = K.box, C = K.cyl, gold = "#C9A24A", wood = "#4E2F22", dark = "#2A1A20";
@@ -94,8 +106,8 @@ export function buildRoom(rt) {
     T.chair = (id, o = {}) => { const s = seatOf(id); T.chairAt[id] = o; set(I.chair, s.i, o.x != null ? o.x : s.x, o.y || 0, o.z != null ? o.z : s.z, o.ry != null ? o.ry : s.ry, o.s != null ? Math.max(HIDE, o.s) : 1, o.rx || 0); };
     T.place = (id, on, o = {}) => { const p = placeOf(id), i = seatOf(id).i; set(I.set, i, p.x, TB.y + 0.002, p.z, p.ry, on ? 1 : HIDE); T.bowlAt[id] = on && o.bowl !== false; set(I.bowl, i, p.x, TB.y + 0.016, p.z, 0, T.bowlAt[id] ? 1 : HIDE); if (!on) T.soup(id, 0); };
     T.soup = (id, n) => { const p = placeOf(id), i = seatOf(id).i, k = Math.max(0, Math.min(1, n / 2)); T.level[id] = n; const r = n > 0.02 && T.bowlAt[id] !== false ? 0.085 + 0.07 * Math.sqrt(k) : HIDE; I.soup.setMatrixAt(i, _m.compose(_v.set(p.x, TB.y + 0.045 + 0.062 * k, p.z), q3(-Math.PI / 2, 0, 0), _s.set(r, r, 1))); I.soup.instanceMatrix.needsUpdate = true; };
-    T.candle = (id, on, there = true) => { const p = placeOf(id), i = seatOf(id).i, a = id === "lulu" ? [0.42, 0.12] : [-Math.sign(p.x) * 0.26, 0.34]; T.lit[id] = !!on; (T.candleThere = T.candleThere || {})[id] = !!there; T.candleAt = T.candleAt || {}; T.candleAt[id] = [p.x + a[0], p.z + a[1]]; set(I.candle, i, p.x + a[0], TB.y, p.z + a[1], 0, there ? 1 : HIDE); set(I.flame, i, p.x + a[0], TB.y + 0.305, p.z + a[1], 0, on ? 1 : HIDE, 0, on ? 1.8 : HIDE); };
-    T.flicker = t => { for (const id of IDS) if (T.lit[id]) { const a = T.candleAt[id], i = seatOf(id).i, k = 1 + Math.sin(t * 9 + i * 2.1) * 0.12 + Math.sin(t * 23 + i) * 0.07; set(I.flame, i, a[0] + Math.sin(t * 5 + i) * 0.003, TB.y + 0.305, a[1], 0, k, 0, 1.8 * k); } };
+    T.candle = (id, on, there = true) => { const p = placeOf(id), i = seatOf(id).i, a = seatOf(id).foot ? [0.42, 0.12] : [-Math.sign(p.x) * 0.26, 0.34]; T.lit[id] = !!on; (T.candleThere = T.candleThere || {})[id] = !!there; T.candleAt = T.candleAt || {}; T.candleAt[id] = [p.x + a[0], p.z + a[1]]; set(I.candle, i, p.x + a[0], TB.y, p.z + a[1], 0, there ? 1 : HIDE); set(I.flame, i, p.x + a[0], TB.y + 0.305, p.z + a[1], 0, on ? 1 : HIDE, 0, on ? 1.8 : HIDE); };
+    T.flicker = t => { for (const id in T.lit) if (T.lit[id]) { const a = T.candleAt[id], i = seatOf(id).i, k = 1 + Math.sin(t * 9 + i * 2.1) * 0.12 + Math.sin(t * 23 + i) * 0.07; set(I.flame, i, a[0] + Math.sin(t * 5 + i) * 0.003, TB.y + 0.305, a[1], 0, k, 0, 1.8 * k); } };
     T.bowlPos = id => { const p = placeOf(id); return new THREE.Vector3(p.x, TB.y + 0.08, p.z); };
     /** The table is as long as it needs to be (z1: where it ends). */
     T.end = TB.z1; T.length = z1 => { T.end = z1; const k = (z1 - TB.z0) / (TB.z1 - TB.z0); cloth.scale.z = k; cloth.position.z = TB.z0 * (1 - k); for (const d of dishes) d.visible = d.position.z < z1 - 0.4; const c = rt.cols.find(c => c.id === "table"); if (c) c.z1 = z1 + 0.3; };

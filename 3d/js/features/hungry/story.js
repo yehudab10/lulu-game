@@ -25,32 +25,32 @@ import { truth } from "./dessert.js";
 import { guest, host } from "./guest.js";
 import { S, note, settle } from "./state.js";
 
-const GONE = "hungry:gone", pick = a => a[Math.floor(Math.random() * a.length)], fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
+export const GONE = "hungry:gone"; const pick = a => a[Math.floor(Math.random() * a.length)], fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
 export const HG = { rt: null, err: null, fast: false, test: null };          // tests: fast = short waits · test = { take, give, hold, ring, hers }
-const fail = (w, e) => { if (e === GONE) return; if (!HG.err) HG.err = w + ": " + String((e && e.stack) || e).slice(0, 700); console.error("[hungry]", w, e); };
+export const fail = (w, e) => { if (e === GONE) return; if (!HG.err) HG.err = w + ": " + String((e && e.stack) || e).slice(0, 700); console.error("[hungry]", w, e); };
 const HO = { emoji: HOUSE.emoji, color: HOUSE.color, noPerson: true };
 
 /** Everything a scene needs, in one hand. */
-function hands(rt, B) {
+export function hands(rt, B, o = { S: S.cur, on: () => !!S.cur }) {
     const X = {
-        rt, B, S: S.cur, film: new Film(rt, { ceil: 5.8, pad: 0.3 }),
-        ok() { if (rt.disposed || !S.cur) throw GONE; },
+        rt, B, S: o.S, film: new Film(rt, { ceil: 5.8, pad: 0.3 }),
+        ok() { if (rt.disposed || !o.on()) throw GONE; }, me: R.LULU, auto: false, short: id => byId(id).short, nameOf: id => byId(id).name,
         async calm() { X.ok(); while (rt.asking) { await rt.wait(0.1); X.ok(); } },
         async wait(s) { await X.calm(); await rt.wait(B.fast ? Math.min(0.03, s) : s); await X.calm(); },
         later(s, fn) { rt.timers.push({ once: true, t: B.fast ? 0.02 : s, gate: false, fn: () => { if (!rt.disposed) { try { fn(); } catch (e) { fail("later", e); } } } }); },
         tw(o, to, s, ease = "out", fn = null) { return tween(o, to, { dur: B.fast ? s / 8 : s, ease, onUpdate: fn ? () => { if (!rt.disposed) fn(); } : null }); },
-        async say(who, t, o = {}) { await X.calm(); const r = await rt.say(who, t, o); await X.calm(); return r; },
+        async say(who, t, o = {}) { await X.calm(); if (X.auto) o = Object.assign({ auto: 0.9 + t.length / 34 }, o); const r = await rt.say(who, t, o); await X.calm(); return r; },
         async choose(who, t, opts, o = {}) { await X.calm(); const r = await rt.choose(who, t, opts, o); await X.calm(); return r; },
         /** The voice of the house: a small bell, then very polite. */
         async house(t) { await X.calm(); tone(1046, 0.9, "sine", 0.05, 1040); babble(t, { f: 128, size: 1.15 }, Math.min(3, t.length / 16)); return X.say(HOUSE.name, t, HO); },
         bub(id, t, s = 2.6) { const q = B.Q.get(id); if (q && t && q.p.obj.visible) { rt.bubble(t, q.p.obj, s, { hold: true }); if (q.c && !/^\*/.test(t)) { q.gab = s * 0.7; babble(t, { f: q.c.f, size: 1 }, s * 0.7); } } },
-        lulu(t, s = 2.6) { rt.bubble(t, rt.lulu.obj, s, { hold: true }); },
+        lulu(t, s = 2.6) { if (t) rt.bubble(t, rt.lulu.obj, s, { hold: true }); },
         async mode(m) { await X.calm(); return rt.runMode(m); },
         async cut(fn) { await X.calm(); await new Promise(r => (B.fast ? (fn(), r()) : dissolve(() => { if (!rt.disposed) fn(); r(); }))); await X.calm(); },
         free(on) { rt.lock = !on; if (on) { X.film.cut(); rt.luluPose = null; } },
-        trust(id, n) { S.cur.trust[id] = Math.max(-4, Math.min(5, (S.cur.trust[id] || 0) + n)); },
+        trust(id, n) { X.S.trust[id] = Math.max(-4, Math.min(5, (X.S.trust[id] || 0) + n)); },
         keep() { saveSoon(); },
-        step(s) { S.cur.step = s; B.step = s; saveSoon(); note("step", { s }); emit("hungry:step", { step: s }); },
+        step(s) { X.S.step = s; B.step = s; saveSoon(); note("step", { s }); emit("hungry:step", { step: s }); },
     };
     return X;
 }
@@ -77,21 +77,21 @@ async function arrive(X) {
     B.bibbed = true; for (const q of B.Q.values()) q.noBib = false; tone(900, 0.1, "triangle", 0.08, 1200); rt.lulu.act("wear"); await X.say(SWAIN.name, L.bibs, sw(B)); X.lulu(L.bibLulu, 2.2); await X.wait(0.6); X.free(true); B.phase = "look"; X.later(1.4, () => B.phase === "look" && X.lulu(L.find, 3)); H.objective && 0;
     await new Promise(r => { B.sit = r; if (B.test && B.test.sit) X.later(0.2, r); }); X.ok(); B.sit = null; return "thirteen";
 }
-const sw = B => ({ emoji: SWAIN.emoji, color: SWAIN.color, person: B.swain });
-const glassShot = (r, tall) => (tall ? { eye: [0, 2.3, 2.6], look: [0, 3.75, 11.6], fov: 66 } : { eye: [0, 2.0, 1.0], look: [0, 3.35, 11.6], fov: 48 });
+export const sw = B => ({ emoji: SWAIN.emoji, color: SWAIN.color, person: B.swain });
+export const glassShot = (r, tall) => (tall ? { eye: [0, 2.3, 2.6], look: [0, 3.75, 11.6], fov: 66 } : { eye: [0, 2.0, 1.0], look: [0, 3.35, 11.6], fov: 48 });
 /** Everybody at the table, her too. */
 function seatAll(X, hard = true) {
     const { rt, B } = X; B.mill = false; B.T.over(5.1); for (const id of alive(B)) sitAt(B, id); const s = seatOf("lulu"), o = rt.lulu.obj; o.position.set(s.x, 0.03, s.z); o.rotation.y = 0; rt.vel.set(0, 0, 0); rt.faceTo = null; rt.luluPose = { sit: true }; rt.lock = true; B.swain.p.obj.position.set(2.6, 0, 10.4); B.swain.p.obj.rotation.y = -2.4; if (hard) X.film.shot(tableShot, { inS: 0.01, hard: true, rate: 1.1 });
 }
-const tableShot = (r, tall) => (tall ? { eye: [-1.75, 3.1, -2.7], look: [0.25, 1.35, 5.0], fov: 66 } : { eye: [-1.5, 2.3, -2.7], look: [0.2, 1.55, 6.2], fov: 52 });
+export const tableShot = (r, tall) => (tall ? { eye: [-1.75, 3.1, -2.7], look: [0.25, 1.35, 5.0], fov: 66 } : { eye: [-1.5, 2.3, -2.7], look: [0.2, 1.55, 6.2], fov: 52 });
 /** Somebody has gone: the candle, the plate, what's said, where it's kept. */
-async function excused(X, id, how, o = {}) {
+export async function excused(X, id, how, o = {}) {
     const { rt, B, film } = X, T = B.T, q = B.Q.get(id), c = byId(id); T.look = 1; try { A.setMusic(""); } catch (e) { /* quiet already */ } film.shot(o.see || seeThem(B, q), { rate: 3 }); for (const p of B.Q.values()) if (p !== q) p.p.lookAt(q.p.obj.position.x, q.p.obj.position.z, 12);
     await X.house(fill(L.thanks, { who: c.name })); await vanish(rt, B, q, how, { film, wait: s => X.wait(s), seated: !!o.seated, line: c.out, fast: B.fast }); X.ok();
-    S.cur.gone.push({ id, how, at: B.step }); S.cur.trust[id] = 0; note("gone", { id, how }); saveSoon(); T.behind(c); emit("hungry:gone", { id, how, name: c.name });
+    X.S.gone.push({ id, how, at: B.step }); X.S.trust[id] = 0; note("gone", { id, how }); saveSoon(); T.behind(c); emit("hungry:gone", { id, how, name: c.name });
     // their place is cleared, all of it (docs/next/DARK.md, the lines: nothing is kept for somebody who's gone)
     if (o.seated) { film.shot((r, tall) => { const p = T.bowlPos(id), s = Math.sign(p.x); return { eye: [p.x - s * (tall ? 1.5 : 1.7), 1.75, p.z - 1.3], look: [p.x + s * 0.4, 0.8, p.z], fov: tall ? 58 : 46 }; }, { rate: 3 }); await X.wait(1.0); T.place(id, false); T.candle(id, false, false); tone(1250, 0.2, "triangle", 0.06, 1200); await X.wait(0.7); } else { T.candle(id, false, false); T.place(id, false); }
-    const near = alive(B).filter(i => i !== "nochum").sort((a, b) => dz(B, a, q) - dz(B, b, q)), a = near[S.cur.gone.length % 3], b = near[3] || near[near.length - 1]; film.shot(o.after || tableShot, { rate: 1.6 }); X.bub(a, (c.key === "npcWoman" ? L.hushHer : L.hush)[S.cur.gone.length % 4], 2.6); await X.wait(2.3); if (b) X.bub(b, byId(b).miss || "…", 3.0); await X.wait(2.6); T.look = 0; try { A.setMusic("../story-relax.mp3"); } catch (e) { /* */ }
+    const near = alive(B).filter(i => i !== "nochum").sort((a, b) => dz(B, a, q) - dz(B, b, q)), a = near[X.S.gone.length % 3], b = near[3] || near[near.length - 1]; film.shot(o.after || tableShot, { rate: 1.6 }); X.bub(a, (c.key === "npcWoman" ? L.hushHer : L.hush)[X.S.gone.length % 4], 2.6); await X.wait(2.3); if (b) X.bub(b, byId(b).miss || "…", 3.0); await X.wait(2.6); T.look = 0; try { A.setMusic("../story-relax.mp3"); } catch (e) { /* */ }
 }
 const dz = (B, id, q) => Math.abs(seatOf(id).z - seatOf(q.cid).z) + (Math.sign(seatOf(id).x) === Math.sign(seatOf(q.cid).x) ? 0 : 0.5);
 const seeThem = (B, q) => (r, tall) => { const p = q.p.obj.position, sit = !!q.pose.sit, s = sit ? Math.sign(p.x) || 1 : 0; return sit ? { eye: [p.x - s * (tall ? 2.7 : 2.5), 1.6, p.z - 1.0], look: [p.x, 1.08, p.z], fov: tall ? 54 : 44 } : { eye: [p.x + 0.7, 1.65, p.z - (tall ? 3.4 : 2.9)], look: [p.x, 1.2, p.z], fov: tall ? 56 : 46 }; };
@@ -130,9 +130,9 @@ async function after(X) {
     finish("interval"); send(B, B.swain, [[2.6, -12.6]], 1.2); try { await Promise.race([rt.walkTo(0, -13.7, 2.4), rt.wait(2.5)]); } catch (e) { /* out */ } if (!rt.disposed) rt.leave(); return null;
 }
 /** 🧺 It's her. The floor, the chute, a mountain of napkins. */
-async function chute(X, other = false) {
+export async function chute(X, other = false) {
     const { rt, B, film } = X, T = B.T, o = rt.lulu.obj; B.T.look = 1; try { A.setMusic(""); } catch (e) { /* */ } film.shot((r, tall) => ({ eye: [o.position.x + 0.8, 1.7, o.position.z + (tall ? 3.2 : 2.8)], look: [o.position.x, 1.0, o.position.z], fov: tall ? 58 : 48 }), { rate: 3 }); await X.house(L.chute.say); X.lulu(L.chute.her, 2.2); await X.wait(1.6);
-    const sit = !!(rt.luluPose && rt.luluPose.sit), x = o.position.x, z = o.position.z, hole = new THREE.Mesh(T.own(new THREE.PlaneGeometry(1.2, 1.2)), T.own(new THREE.MeshBasicMaterial({ color: "#060308" }))); hole.rotation.x = -Math.PI / 2; hole.position.set(x, 0.013, z); rt.add(hole); snd("clang"); const k = { y: 0 }; rt.def.luluPost = r => { if (k.y < 0) r.lulu.obj.position.y = k.y; }; X.tw(k, { y: -3.4 }, 0.6, "in", () => { if (sit) T.chair("lulu", { y: k.y }); }); snd("whistle", 1.2); await X.wait(0.75);
+    const sit = !!(rt.luluPose && rt.luluPose.sit), x = o.position.x, z = o.position.z, hole = new THREE.Mesh(T.own(new THREE.PlaneGeometry(1.2, 1.2)), T.own(new THREE.MeshBasicMaterial({ color: "#060308" }))); hole.rotation.x = -Math.PI / 2; hole.position.set(x, 0.013, z); rt.add(hole); snd("clang"); const k = { y: 0 }; rt.def.luluPost = r => { if (k.y < 0) r.lulu.obj.position.y = k.y; }; X.tw(k, { y: -3.4 }, 0.6, "in", () => { if (sit) T.chair(X.me, { y: k.y }); }); snd("whistle", 1.2); await X.wait(0.75);
     note("chute", { other }); if (other) { hole.removeFromParent(); rt.def.luluPost = null; return; } await X.cut(() => { hole.removeFromParent(); T.nap.visible = true; T.mood(1); rt.set.hemi.intensity = T.light0.hemi; rt.luluPose = { sit: true }; rt.cols.length = 0; Object.assign(rt.bounds, { x0: NAP.x - 3.7, x1: NAP.x + 3.7, z0: NAP.z - 6, z1: NAP.z + 3.4 }); o.position.set(NAP.x, 2.6, NAP.z + 2.6); o.rotation.y = Math.PI; T.main.position.set(NAP.x, 3.6, NAP.z - 0.5); T.main.color.set("#FFF4E0"); const w = B.lady = rt.person("hg:napkins", "npcWoman", { x: NAP.x - 1.25, z: NAP.z + 0.3, ry: 0.75 }, { name: L.chute.who, colors: { Top: "#B0BEC5", Bottom: "#546E7A", Hair: "#EDEAE4" }, faceLulu: false }); void w; film.shot((r, tall) => (tall ? { eye: [NAP.x + 0.3, 1.8, NAP.z - 3.7], look: [NAP.x - 0.55, 1.35, NAP.z + 1.4], fov: 60 } : { eye: [NAP.x + 0.9, 1.8, NAP.z - 3.4], look: [NAP.x - 0.6, 1.2, NAP.z + 1.8], fov: 54 }), { inS: 0.01, hard: true }); k.y = 0; rt.def.luluPost = null; const f = { y: 2.6, z: NAP.z + 3.1 }; rt.def.luluPost = r => { if (!r.disposed && B.nap) r.lulu.obj.position.set(NAP.x, f.y, f.z); }; B.nap = true; X.tw(f, { y: 0.72, z: NAP.z + 1.8 }, 0.7, "in"); });
     await X.wait(0.75); snd("fwump"); rt.burst(new THREE.Vector3(NAP.x, 1.1, NAP.z + 1.7), ["#FFFFFF", "#FFF8EA", "#F8DCE4"], 22, 2.6, 0.08); const po = { emoji: "🧺", color: "#546E7A", person: B.lady }; B.lady.p.act("panic"); await X.wait(0.8); await X.say(L.chute.who, L.chute.land[0], po); await X.say(L.chute.who, L.chute.land[1], po); await X.say("Lulu", L.chute.lulu, { emoji: "🧺", color: "#E91E63" }); await X.say(L.chute.who, L.chute.no, po); B.lady.p.act("give"); await X.say(L.chute.who, L.chute.land[2], po); finish("excused"); rt.leave();
 }
@@ -148,15 +148,15 @@ const K = { excused, excusedHer, seatAll, seatUp, seeThem, tableShot, glassShot,
 function finish(how) { settle(how); }
 
 // ── 🧥 leaving: always, at a price ──
-async function leaveAsk(rt, B, X) {
+export async function leaveAsk(rt, B, X) {
     if (rt.asking || rt.leaving || rt.disposed || B.phase === "end" || B.nap) return; rt.asking = true; const was = rt.busy; rt.busy = true; let i = 1;
-    try { const n = String(N.coat); i = await rt.choose(SWAIN.name, fill(L.leave.ask, { n }), L.leave.opts.map(t => fill(t, { n })), sw(B)); if (i === 0 && !rt.disposed) { const t = Math.min(wallet.coins, N.coat); if (t > 0) { wallet.spend(t); H.toast(`−${t} 💰`, "red"); } await rt.say("Lulu", L.leave.noCoat, { emoji: "🧥", color: "#E91E63" }); if (t < N.coat && !rt.disposed) await rt.say(SWAIN.name, L.leave.short, sw(B)); if (!rt.disposed) { finish("left"); X.film.drop(); rt.leave(); } } }
+    try { const n = String(N.coat); i = await rt.choose(SWAIN.name, fill(L.leave.ask, { n }), L.leave.opts.map(t => fill(t, { n })), sw(B)); if (i === 0 && !rt.disposed) { const t = Math.min(wallet.coins, N.coat); if (t > 0) { wallet.spend(t); H.toast(`−${t} 💰`, "red"); } await rt.say("Lulu", L.leave.noCoat, { emoji: "🧥", color: "#E91E63" }); if (t < N.coat && !rt.disposed) await rt.say(SWAIN.name, L.leave.short, sw(B)); if (!rt.disposed) { (X.finish || finish)("left"); X.film.drop(); rt.leave(); } } }
     finally { rt.asking = false; if (!rt.disposed) rt.busy = was && !!rt.active; }
 }
 
 const sleepy = B => { const c = byId(R.sleeper(alive(B))); return c ? c.short : ""; };
 // ── what there is to press ──
-function hots(rt, B) {
+export function hots(rt, B) {
     const walk = () => /look|parlor|spoon/.test(B.phase), see = (id, x, z, line, r = 1.6) => rt.hot({ id, x, z, r, label: "👀 Look", enabled: () => /look|parlor/.test(B.phase), action: () => rt.say("Lulu", line, { emoji: "👀", color: "#E91E63" }) });
     rt.hot({ id: "hgSit", x: 0, z: -0.4, r: 1.5, pull: 0.5, label: "🪑 " + L.sit, enabled: () => B.phase === "look" && !!B.sit, action: () => { const f = B.sit; if (f) f(); } });
     for (const id of alive(B)) { const q = B.Q.get(id); rt.hot({ id: "hg:" + id, x: 0, z: 0, who: "hg:" + id, track: true, r: 1.55, label: () => spoonLabel(B, q) || `💬 ${q.c.short}`, enabled: () => walk() && B.Q.has(id), action: () => talk(B.X, q) }); }
@@ -171,12 +171,12 @@ function hots(rt, B) {
 const rung = () => { try { return ctx.power && ctx.power.on ? ctx.power.rung : 0; } catch (e) { return 0; } };
 async function talk(X, q) {
     const { B } = X, c = q.c, o = { emoji: "🍽️", color: "#4A2C5E", person: q }; q.held = 3; q.ry = Math.atan2(X.rt.lulu.obj.position.x - q.p.obj.position.x, X.rt.lulu.obj.position.z - q.p.obj.position.z);
-    try { if (B.phase === "spoon") { if (spoonLabel(B, q)) { q.ry = q.p.obj.rotation.y; return void await slip(X, q); } return void await askedBy(X, q); } B.told = B.told || {}; const k = B.told[c.id] = (B.told[c.id] | 0) + 1; await X.say(c.name, B.phase === "parlor" && k === 1 ? c.miss : k % 2 ? (c.id === "perel" && rung() >= 2 ? KNOWN : c.hi) : c.why, o); if (B.phase === "look" && k === 1) await X.say(c.name, c.why, o); } catch (e) { fail("talk", e); }
+    try { if (B.phase === "spoon") { if (B.gossip && !spoonLabel(B, q)) return void await B.gossip(q); if (spoonLabel(B, q)) { q.ry = q.p.obj.rotation.y; return void await slip(X, q); } return void await askedBy(X, q); } B.told = B.told || {}; const k = B.told[c.id] = (B.told[c.id] | 0) + 1; await X.say(c.name, B.phase === "parlor" && k === 1 ? c.miss : k % 2 ? (c.id === "perel" && rung() >= 2 ? KNOWN : c.hi) : c.why, o); if (B.phase === "look" && k === 1) await X.say(c.name, c.why, o); } catch (e) { fail("talk", e); }
 }
 
 // ── every frame ──
 let clinkT = 0;
-function tick(rt, dt) {
+export function tick(rt, dt) {
     const B = rt.data.hg; if (!B) return; roomTick(rt, B.T, dt, rt.t); peopleTick(rt, B, dt, B.fast); lighter(rt, B);
     // (whoever the free camera had made see-through is solid in a filmed picture)
     { const f = !!(B.X && B.X.film.on && B.X.film.w > 0.98); if (f && !B.solid) { try { rt.clearFades(); rt.fadePeople(0, true); } catch (e) { /* nobody faded */ } } B.solid = f; }
@@ -186,10 +186,12 @@ function tick(rt, dt) {
     // (what is heard of them through the glass: forks. When they stop, that is heard too)
     if (!B.T.look && (clinkT -= dt) < 0) { clinkT = 0.5 + Math.random() * 1.6; tone(1900 + Math.random() * 1300, 0.05, "triangle", 0.012, 1700); }
 }
-defineInterior({
-    id: ROOM, name: "Seconds", short: "the house", emoji: "🍽️", title: "🍽️ SECONDS", tagline: "nobody leaves hungry", needs: () => !!S.cur, privateHome: true, noWalkOut: true,
-    model: "hungry_kit", models: ["npcMan", "npcWoman", "luluPerson"], music: "../story-relax.mp3", light: "indoor", sky: "#120A14", ceil: RM.H - 0.3, cam: { dist: 5.0, height: 2.6 },
+export function shut(rt, def) { const B = rt.data.hg; HG.rt = null; def.luluPost = null; try { A.setMusicMuffle(0); } catch (e) { /* */ } if (!B) return; try { if (B.X) B.X.film.drop(); unthin(rt); B.T.dispose(); } catch (e) { /* gone */ } rt.data.hg = null; }
+/** What every room of theirs is made of (the friends' table is one more: table.js). */
+export const HOUSE_ROOM = { short: "the house", emoji: "🍽️", title: "🍽️ SECONDS", privateHome: true, noWalkOut: true, model: "hungry_kit", models: ["npcMan", "npcWoman", "luluPerson"], music: "../story-relax.mp3", light: "indoor", sky: "#120A14", ceil: RM.H - 0.3, cam: { dist: 5.0, height: 2.6 } };
+defineInterior(Object.assign({}, HOUSE_ROOM, {
+    id: ROOM, name: "Seconds", tagline: "nobody leaves hungry", needs: () => !!S.cur,
     build(rt) { try { build(rt); } catch (e) { fail("build", e); } }, tick(rt, dt) { try { tick(rt, dt); } catch (e) { fail("tick", e); } },
-    dispose(rt) { const B = rt.data.hg; HG.rt = null; this.luluPost = null; try { A.setMusicMuffle(0); } catch (e) { /* */ } if (!B) return; try { if (B.X) B.X.film.drop(); unthin(rt); B.T.dispose(); } catch (e) { /* gone */ } rt.data.hg = null; },
-});
+    dispose(rt) { shut(rt, this); },
+}));
 export const storyDebug = { HG, SPOTS, low };

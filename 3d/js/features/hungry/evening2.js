@@ -58,17 +58,25 @@ export function holder() { let at = null, tap = 0; const ok = e => !(e.target &&
 const note2 = (k, d) => { try { ctx.hungry.debug.LOG.push(Object.assign({ k }, d)); } catch (e) { /* not up */ } };
 
 // ── 🍰 one dessert, two forks ──
+/** One dessert, in two halves. */
+export function cakeOn(T) {
+    const g = new THREE.Group(), b = new Bag(); b.cyl("#FFFFFF", 0, 0.01, 0, 0.19, 0.018, { seg: 20 }).cyl("#C9A24A", 0, 0.005, 0, 0.2, 0.008, { seg: 20 }); g.add(b.mesh(T.own)); const half = [-1, 1].map(s => { const h = new Bag(); h.box("#F6D98A", s > 0 ? 0.002 : -0.09, s > 0 ? 0.09 : -0.002, 0.02, 0.1, -0.07, 0.07).box("#FFF8F0", s > 0 ? 0.002 : -0.092, s > 0 ? 0.092 : -0.002, 0.1, 0.125, -0.072, 0.072).ball("#D81B60", s * 0.045, 0.14, 0, 0.02, { seg: 8 }); const m = h.mesh(T.own); g.add(m); return m; }); return { g, half };
+}
+/** Her hand on the plate: pulled all the way (the stick, a finger drawn down) = "take" · ✋ while it stands in the middle = "share". o: { up, back(), stop() } → "take" | "share" | null */
+export async function pullPlate(X, g, mid, to, o) {
+    const { rt, B } = X; let k = 0, done = null; const HD = holder(), hand = () => { rt.lulu.hand = { x: g.position.x + 0.2, y: TB.y + 0.1, z: g.position.z - 0.12, w: 1, lean: 0.14 }; };
+    await X.mode({ up: o.up, id: "hgForks", prompt: () => (k > 0.35 ? L.forks.pull : `${L.forks.cut}`), update(r, dt, In) {
+        if (ctx.dialogOpen) return false; if (o.stop && o.stop()) return true; if (In.back) return o.back(); const T_ = B.test && B.test.fork, f = HD.finger, want = T_ ? (T_ === "take" ? 1 : 0) : f ? Math.max(0, Math.min(1, (f.y - f.y0) / (innerHeight * 0.18))) : Math.max(0, input.moveY || 0); k += (want - k) * Math.min(1, dt * 5); g.position.set(mid[0] + (to[0] - mid[0]) * k, TB.y + 0.012, mid[1] + (to[1] - mid[1]) * k); hand(); if (k > 0.05 && Math.random() < dt * 8) tone(300 + k * 200, 0.05, "triangle", 0.04, 280);
+        // (all the way = hers; ✋ / a tap while it stands in the middle = cut in two)
+        if (k > 0.96) done = "take"; else if (k < 0.12 && (In.interact || In.confirm || T_ === "share" || HD.tapped())) done = "share"; return !!done;
+    }, stop() { HD.off(); rt.lulu.hand = null; } }); X.ok(); return done;
+}
 export async function forks(X, K) {
     const { rt, B } = X, T = B.T, S0 = X.S, A = alive(B), who = R.partner(A, S0.trust), c = byId(who), q = B.Q.get(who), P = { emoji: "🍰", color: "#4A2C5E", person: q }; await X.cut(() => { K.seatUp(X, who); q.p.obj.position.set(-0.95, 0.03, 2.15); q.p.obj.rotation.y = 2.45; T.chair(who, { x: -0.95, z: 2.15, ry: 2.45 }); T.place(who, false); T.mood(0.6); });
     B.phase = "forks"; await X.house(L.up); for (const l of L.forks.rule) await X.house(l);
-    const g = new THREE.Group(), b = new Bag(); b.cyl("#FFFFFF", 0, 0.01, 0, 0.19, 0.018, { seg: 20 }).cyl("#C9A24A", 0, 0.005, 0, 0.2, 0.008, { seg: 20 }); g.add(b.mesh(T.own)); const half = [-1, 1].map(s => { const h = new Bag(); h.box("#F6D98A", s > 0 ? 0.002 : -0.09, s > 0 ? 0.09 : -0.002, 0.02, 0.1, -0.07, 0.07).box("#FFF8F0", s > 0 ? 0.002 : -0.092, s > 0 ? 0.092 : -0.002, 0.1, 0.125, -0.072, 0.072).ball("#D81B60", s * 0.045, 0.14, 0, 0.02, { seg: 8 }); const m = h.mesh(T.own); g.add(m); return m; }); const mid = [-0.42, 1.62]; g.position.set(mid[0], TB.y + 0.012, mid[1]); rt.add(g); B.trash.push(g);
+    const { g, half } = cakeOn(T); const mid = [-0.42, 1.62]; g.position.set(mid[0], TB.y + 0.012, mid[1]); rt.add(g); B.trash.push(g);
     X.film.shot((r, tall) => (tall ? { eye: [2.7, 2.95, 3.0], look: [-0.42, 0.82, 1.25], fov: 67 } : { eye: [2.3, 2.45, 2.7], look: [-0.42, 0.85, 1.25], fov: 46 }), { hard: true }); await X.wait(0.8); q.p.act("nod"); const t = S0.trust[who] || 0; await X.say(c.name, t >= 2 ? L.forks.says.warm : t <= -1 ? L.forks.says.cold : L.forks.says.none, P); const i = await X.choose("Lulu", fill(L.forks.sit, { who: c.short }), L.forks.ask, { emoji: "🍰", color: "#E91E63" }); if (i === 0) { X.trust(who, t >= 0 ? 1 : 0); q.p.act("nod"); } else if (i === 1) { X.trust(who, -1); q.p.act("shrug"); }
-    await X.house(L.forks.lift); let k = 0, done = null; const HD = holder(), hand = () => { rt.lulu.hand = { x: g.position.x + 0.2, y: TB.y + 0.1, z: g.position.z - 0.12, w: 1, lean: 0.14 }; };
-    await X.mode({ up: "LEAVE", id: "hgForks", prompt: () => (k > 0.35 ? L.forks.pull : `${L.forks.cut}`), update(r, dt, In) {
-        if (ctx.dialogOpen) return false; if (In.back) { rt.askLeave(); return false; } const T_ = B.test && B.test.fork, f = HD.finger, want = T_ ? (T_ === "take" ? 1 : 0) : f ? Math.max(0, Math.min(1, (f.y - f.y0) / (innerHeight * 0.18))) : Math.max(0, input.moveY || 0); k += (want - k) * Math.min(1, dt * 5); g.position.set(mid[0] + (0.02 - mid[0]) * k * 0.9, TB.y + 0.012, mid[1] - 0.4 * k); hand(); if (k > 0.05 && Math.random() < dt * 8) tone(300 + k * 200, 0.05, "triangle", 0.04, 280);
-        // (all the way = hers; ✋ / a tap while it stands in the middle = cut in two)
-        if (k > 0.96) done = "take"; else if (k < 0.12 && (In.interact || In.confirm || T_ === "share" || HD.tapped())) done = "share"; return !!done;
-    }, stop() { HD.off(); rt.lulu.hand = null; } }); X.ok();
+    await X.house(L.forks.lift); const done = await pullPlate(X, g, mid, [mid[0] + (0.02 - mid[0]) * 0.9, mid[1] - 0.4], { up: "LEAVE", back: () => { rt.askLeave(); return false; } });
     const they = R.shares(who, S0.trust, S0.seed), she = done === "share", out = R.forks(A, who, she, they, S0.trust); S0.forks = { who, she, they, out }; saveSoon(); emit("hungry:forks", S0.forks); note2("forks", S0.forks);
     if (she && they) { half.forEach((h, j) => X.tw(h.position, { x: (j ? 1 : -1) * 0.05 }, 0.4)); snd("knock", 1); X.trust(who, 2); await X.house(L.forks.both); await X.house(fill(L.forks.bothSay, { who: byId(out[0]).name })); }
     else if (she) { X.tw(g.position, { x: -0.8, z: 1.95 }, 0.22, "in"); q.p.act("take"); snd("slip"); await X.wait(0.5); await X.house(fill(L.forks.they, { who: c.name })); return K.excusedHer(X); }
