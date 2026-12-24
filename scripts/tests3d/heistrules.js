@@ -20,6 +20,12 @@ module.exports = {
       t.check(`🤷 ${plan.id}, one a day, nothing prepared: about even or behind (${careless.per.toFixed(0)} a job)`, careless.per < H && careless.per > -2 * H);
       t.check(`📉 ${plan.id}, one after another: LOSES (${reckless.per.toFixed(0)} a job), the later ones worse than the first (${(reckless.perJob.slice(-6).reduce((x, y) => x + y, 0) / 6).toFixed(0)} < ${reckless.perJob[0].toFixed(0)})`, reckless.per < 0 && reckless.perJob[10] < reckless.perJob[0]);
     }
+    // 🎯 a SKILLED one who goes again every five minutes (no counter and no timer stops her any more: the world has to)
+    for (const plan of D.PLANS) {
+      const k = R.simulate({ plan: plan.id, who: "careful", gap: 5 / 1440, jobs: 8, careers: 6000, seed: 21 }).perJob, run = k.map((x, i) => k.slice(0, i + 1).reduce((a, b) => a + b, 0)), top = run.indexOf(Math.max(...run)) + 1;
+      t.check(`🎯 ${plan.id}, played well but back to back: ${k.slice(0, 5).map(x => x.toFixed(0)).join(" · ")} — each worse than the one before, below nothing by the fifth; stopping after ${top} is the most she gets (${Math.max(...run).toFixed(0)})`,
+        k[1] < k[0] && k[2] < k[1] && k[4] < 0 && k[7] < 0 && Math.max(...run) <= 4 * BAR);
+    }
     const day = 86400000, now = 1e12;
     t.check(`🌡️ the banks are hot after a job (${R.heatOf([now], now)}), calm again after a few quiet days (${R.heatOf([now - 4 * day], now)})`, R.heatOf([now], now) === 1 && R.heatOf([now - 4 * day], now) === 0 && R.heatOf([now - day], now) >= D.CHASE.hotAt && R.heatOf([now - 3 * day], now) < D.CHASE.hotAt && R.heatOf([now, now, now, now, now], now) === 3);
     t.check(`❄️ the trail goes cold: of 2,000 on file the court can still trace ${R.traced(2000, 7)} after a week, ${R.traced(2000, 30)} after a month`, R.traced(2000, 0) === 2000 && R.traced(2000, 7) < 1000 && R.traced(2000, 30) < 100);

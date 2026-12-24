@@ -36,11 +36,12 @@ export const bustOf = (stars, who = "careless") => (who === "careful" ? Math.max
  * the vault opens. A getaway is busted with bustOf (nothing paid, booked: the court + the camp when the verdict is jail); else a
  * hard crash may bounce a bag; the clean take is paid and goes ON FILE, and the trail goes cold day by day. Between jobs, and once
  * she stops, she may be booked for it (CHASE.later: the court takes half of what's still traceable).
+ * gap: days between the jobs, whoever she is (a careful one who can't wait: gap 5 / 1440).
  * → { mean, firstJob (mean net of a one-job career), maxClean, perJob, per, honest, minutes }
  */
-export function simulate({ careers = 4000, jobs = 1, plan = "classic", town = "midwood", seed = 5, who = "careful" } = {}) {
+export function simulate({ careers = 4000, jobs = 1, plan = "classic", town = "midwood", seed = 5, who = "careful", gap = null } = {}) {
     const r = rng(seed), P = PLANS.find(p => p.id === plan) || PLANS[1], W = PLAYERS[who] || PLAYERS.careful;
-    const days = who === "careful" ? CHASE.days : who === "careless" ? 1 : 0.05, later = CHASE.later * (who === "careful" ? CHASE.laterCare : who === "reckless" ? 1.4 : 1);
+    const days = gap != null ? gap : who === "careful" ? CHASE.days : who === "careless" ? 1 : 0.05, later = CHASE.later * (who === "careful" ? CHASE.laterCare : who === "reckless" ? 1.4 : 1);
     let total = 0, maxClean = 0;
     const perJob = new Array(jobs).fill(0), camp = TIME * W.camp + BAR.hour * BAR.arrest;
     for (let c = 0; c < careers; c++) {

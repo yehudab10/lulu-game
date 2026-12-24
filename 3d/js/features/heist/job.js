@@ -142,12 +142,13 @@ function laneTick(job) {
 }
 /** The back door is round the side of the building. */
 function backStreet(job) { try { const sp = job.door, P = ctx.foot && ctx.foot.pos; if (P && sp) { P.x = sp.x + sp.ux * 11.5 + sp.nx * 1.4; P.z = sp.z + sp.uz * 11.5 + sp.nz * 1.4; ctx.cam.snap(); } } catch (e) { /* she's at the front then */ } }
-/** Shmulik has brought her car to the kerb out front. */
+/** Shmulik has brought her car round. */
 function shmulikWaits(job) {
     try {
         const F = ctx.foot.debug.F, c = F && F.car && F.car.stub, sp = job.door; if (!c || !sp) return;
-        const k = ctx.town.curbSpot({ near: { x: sp.x, z: sp.z }, minD: 0, maxD: 40, len: 6, closest: true }); if (!k) return;
-        c.x = k.x; c.z = k.z; c.h = k.h; if (c.obj) { c.obj.position.x = k.x; c.obj.position.z = k.z; c.obj.rotation.y = k.h; } const n = ctx.world.road.nearest(k.x, k.z, c.s || 0, {}); c.s = n.s; c.d = n.d;
+        // (double-parked in the lane that passes the door she comes out of, of course: that's Shmulik)
+        const P = ctx.foot.pos, R = ctx.world.road, at = R.nearest(P.x, P.z, c.s || 0, {}), side = Math.sign(at.d) || 1, k = R.point(at.s, side * 1.75, {}); k.h += side > 0 ? 0 : Math.PI;
+        c.x = k.x; c.z = k.z; c.h = k.h; if (c.obj) { c.obj.position.x = k.x; c.obj.position.z = k.z; c.obj.rotation.y = k.h; } c.s = at.s; c.d = side * 1.75;
         H.toast("🚗 Shmulik's out front, engine running", "", { key: "heist:shmulik" });
     } catch (e) { console.warn("[heist] shmulik", e); }
 }
