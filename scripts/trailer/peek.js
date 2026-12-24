@@ -6,7 +6,7 @@ const A = process.argv.slice(2), opt = n => { const i = A.indexOf(n); if (i < 0)
 const id = A[0], tall = A.includes("tall"), rest = A.slice(1).filter(a => !["wide", "tall"].includes(a)), S = SHOTS[id], WORK = process.env.TRAILER_WORK || path.join(ROOT, ".trailer-work");
 const cams = (rest[0] || "").split(";").filter(Boolean).map(c => { const [p, l] = c.split(">").map(x => x.split(",").map(Number)); return { t: 0, p, l: l.slice(0, 3), f: l[3] || 45 }; });
 (async () => {
-  const s = await open(Object.assign({ w: tall ? 540 : 960, h: tall ? 960 : 540, quality: q, bloom: q === "high", len: S.dur + 1 }, S.open || {})), dir = path.join(WORK, "peek-" + (out || id)); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const s = await open(Object.assign({ w: tall ? Math.round(1080 * (S.zoomTall || 0.4)) : Math.round(1920 * (S.zoom || 0.5)), h: tall ? Math.round(1920 * (S.zoomTall || 0.4)) : Math.round(1080 * (S.zoom || 0.5)), quality: q, bloom: q === "high", len: S.dur + 1 }, S.open || {})), dir = path.join(WORK, "peek-" + (out || id)); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   try {
     await S.setup(s); let n = 0; if (rest[1]) console.log(JSON.stringify(await s.g(rest[1])));
     await s.L(`(__T.t = -1/30, __T.on = true, 1)`);

@@ -13,7 +13,7 @@ const ids = A[0] === "all" ? Object.keys(SHOTS) : A[0].split(",");
   for (const id of ids) {
     const S = SHOTS[id]; if (!S) { console.log("no shot", id); bad++; continue; }
     const t0 = Date.now(), shape = tall ? "tall" : "wide", name = `${shape}-${id}${block ? "-block" : ""}`, dir = path.join(WORK, name); fs.rmSync(dir, { recursive: true, force: true });
-    const k = block ? 0.5 : 1, [w, h] = tall ? [1080 * k, 1920 * k] : [1920 * k, 1080 * k], dur = (tall && S.durTall) || S.dur, Z = tall ? 0.4 : 0.5;      // (Z: the page's size against the film's: smaller = bigger bubbles)
+    const k = block ? 0.5 : 1, [w, h] = tall ? [1080 * k, 1920 * k] : [1920 * k, 1080 * k], dur = (tall && S.durTall) || S.dur, Z = (tall ? S.zoomTall : S.zoom) || (tall ? 0.4 : 0.5);      // (Z: the page's size against the film's: smaller = bigger bubbles)
     let s = null;
     try {
       // (a page of half the size: the game's own bubbles come out as big as on a real screen; drawn at 3×, so every picture is 1.5 × finer than the film: clean edges)

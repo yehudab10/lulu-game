@@ -7,13 +7,13 @@ import numpy as np
 from PIL import Image
 from scipy.signal import butter, sosfilt, fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); WORK = os.environ.get("TRAILER_WORK", os.path.join(ROOT, ".trailer-work"))
-shape = "tall" if "tall" in sys.argv else "wide"; DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080); FPS, SR = 30, 48000
-E = json.loads(subprocess.run(["node", os.path.join(HERE, "edit.js")], capture_output=True, text=True, check=True).stdout); BAR, T = E["BAR"], E["TITLES"]; cuts = E[shape]
+cut = next((k for k in ("tall", "story") if k in sys.argv), "wide"); shape = "wide" if cut == "wide" else "tall"; DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080)      # (story = the whole wide cut from the upright takes); FPS, SR = 30, 48000
+E = json.loads(subprocess.run(["node", os.path.join(HERE, "edit.js")], capture_output=True, text=True, check=True).stdout); BAR, T = E["BAR"], E["TITLES"]; cuts = E[cut]
 CUES = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(r'"([\w.]+)":\s*\[\s*([\d.]+),\s*([\d.]+)\]', open(os.path.join(ROOT, "3d/js/features/hustle/voicecues.js")).read())}
 t = 0.0
 for c in cuts: c["t0"] = t; c["len"] = c["bars"] * BAR if "bars" in c else c["sec"]; t += c["len"]; c["f0"], c["f1"] = round(c["t0"] * FPS), round(t * FPS)
-TOTAL, NF = t, round(t * FPS); print(f"{shape}: {TOTAL:.2f} s, {NF} frames")
-OUT = os.path.join(WORK, f"film-{shape}{'-draft' if DRAFT else ''}.mp4")
+TOTAL, NF = t, round(t * FPS); print(f"{cut}: {TOTAL:.2f} s, {NF} frames")
+OUT = os.path.join(WORK, f"film-{cut}{'-draft' if DRAFT else ''}.mp4")
 
 # ── the sound ──
 def load(f, a=0.0, d=None):
@@ -36,6 +36,7 @@ for a, b in zip(starts, starts[1:]):
     seg = song[int(a["song"] * SR):int((a["song"] + end - a["t0"]) * SR)]; tail = 0.12 if stop and abs(end - stop) < 1e-6 else 0.03
     if tail > 0.1: seg = song[int(a["song"] * SR):int((a["song"] + end - a["t0"] + 0.35) * SR)]; tail = 0.33        # (the stop: its last hit rings into the horn)
     put(music, fade(seg, 0.003, tail if b or stop else 0.4), a["t0"])
+voice2 = np.zeros((N, 2)); MSG = load(os.path.join(WORK, "msg.wav"), 0, 1.0); MSG = fade(MSG * 0.5 / np.abs(MSG).max(), 0.001, 0.2)
 VOX = load(os.path.join(ROOT, "3d/assets/voice/lines.mp3")); bp = lambda lo, hi, o=2: butter(o, [lo, hi], "band", fs=SR, output="sos")
 for c in cuts:
     for id_, at, how in c.get("say", []):
@@ -45,6 +46,8 @@ for c in cuts:
         else:
             ir = np.random.default_rng(3).standard_normal((int(0.35 * SR), 2)) * np.exp(-np.arange(int(0.35 * SR)) / (0.07 * SR))[:, None]; wet = np.stack([fftconvolve(x[:, k], ir[:, k])[:len(x)] for k in (0, 1)], 1); x = x + wet * 0.012
         put(voice, fade(x, 0.005, 0.03), c["t0"] + at)
+    for id_, a, b in c.get("words", []):      # (the game's own message sound, under every text)
+        if T[id_].get("kind") == "text": put(voice2, MSG, c["t0"] + a - 0.05)
     w = os.path.join(WORK, f"{shape}-{c.get('shot')}.wav")
     if c.get("shot") and os.path.exists(w) and c.get("snd", 0) > -60:
         x = load(w, c["from"], c["len"] + 0.12); r = np.sqrt((x ** 2).mean()); print(f"  {c['t0']:6.2f}  {c['shot']:8s} game {20 * np.log10(r + 1e-9):6.1f} dB, peak {np.abs(x).max():.2f}"); put(game, fade(x, 0.01, 0.12) * dB(c["snd"]), c["t0"])
@@ -53,7 +56,7 @@ def env(x, a, r):      # a follower: how loud is the voice
     for i, s in enumerate(m): v += (s - v) * (a if s > v else r); y[i] = v
     return np.repeat(y, k)
 duck = np.ones(N); e = env(voice, 0.6, 0.06); duck[:len(e)] = 1 - 0.62 * np.clip(e / 0.12, 0, 1)
-mix = music * 0.62 * duck[:, None] + game * (0.35 + 0.65 * duck[:, None]) + voice * 1.25
+mix = music * 0.62 * duck[:, None] + game * (0.35 + 0.65 * duck[:, None]) + voice * 1.25 + voice2
 end = int(TOTAL * SR); mix = mix[:end]; f = int(0.25 * SR); mix[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
 def wav(x, p): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_s24le", p], input=x.astype(np.float32).tobytes(), check=True)
 def lufs(p):
@@ -63,7 +66,7 @@ def limit(x, top=0.80):      # look ahead 4 ms, let go in ~90 ms: no clipping
     k = 48; m = np.abs(x).max(1); n = len(m) // k * k; b = m[:n].reshape(-1, k).max(1); g = np.minimum(1, top / np.maximum(b, 1e-9)); a = 5; pad = np.concatenate([g, np.ones(a)]); g = np.min([pad[i:i + len(g)] for i in range(a)], axis=0); y = np.ones(len(g)); v = 1.0
     for i, s in enumerate(g): v = s if s < v else v + (s - v) * 0.011; y[i] = v
     y = np.minimum(y, np.concatenate([[1], y[:-1]])); G = np.interp(np.arange(len(x)), np.arange(len(y)) * k + k / 2, y); return np.clip(x * G[:, None], -top * 1.05, top * 1.05)
-A = os.path.join(WORK, f"mix-{shape}.wav"); g = 1.0
+A = os.path.join(WORK, f"mix-{cut}.wav"); g = 1.0
 for _ in range(5):
     wav(limit(mix * g), A); I, P = lufs(A)
     if abs(I + 14) < 0.15: break
@@ -82,7 +85,7 @@ def take(name, frm, n):
         else: print(f"  !! {name} is {n - i} frames short"); yield from (last for _ in range(n - i)); return
         yield last
     p.stdout.close(); p.wait()
-strips = {}
+strips = {}; spots = {}
 def strip(id_):
     if id_ not in strips:
         d = os.path.join(WORK, f"titles-{shape}", id_); L = []
@@ -99,6 +102,10 @@ for c in cuts:
         if L is not None:
             im = L[im]; k = gr.get("sat", 1)
             if k != 1: f_ = im.astype(np.float32); y = f_ @ np.array([.2126, .7152, .0722], np.float32); im = np.clip(y[..., None] + (f_ - y[..., None]) * k, 0, 255).astype(np.uint8)
+        if "spot" in c:      # (a lamp on somebody's face: x, y, radius in parts of the picture, how much lighter)
+            x, y, r, k = c["spot"][shape]
+            if (shape, x, y, r) not in spots: yy, xx = np.mgrid[0:h, 0:w]; spots[(shape, x, y, r)] = np.clip(1.6 - 1.6 * np.hypot((xx - x * w), (yy - y * h)) / (r * h), 0, 1)[..., None].astype(np.float32) ** 1.5
+            m = spots[(shape, x, y, r)]; f_ = im.astype(np.float32); up = 255 * np.clip(f_ / 255, 0, 1) ** (1 / k); im = (f_ + (up - f_) * m + 0.5).astype(np.uint8)
         im = im.copy()
         for id_, a, b in c.get("words", []):
             k = i - round(a * FPS); left = round(b * FPS) - i
@@ -107,6 +114,6 @@ for c in cuts:
         enc.stdin.write(im.tobytes())
 enc.stdin.close(); enc.wait(); print(" ", OUT, round(os.path.getsize(OUT) / 1e6, 1), "MB")
 if not DRAFT:      # the file people get: two passes, under 40 MB (the one above is the master)
-    fin = os.path.join(ROOT, "trailer", f"lulu-trailer-{shape}.mp4"); rate = int(min(8000, 37.5 * 8000 / TOTAL - 256)); os.makedirs(os.path.dirname(fin), exist_ok=True)
-    v = ["-c:v", "libx264", "-preset", "slow", "-b:v", f"{rate}k", "-maxrate", f"{rate * 2}k", "-bufsize", f"{rate * 3}k", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, f"pass-{shape}"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+    fin = os.path.join(ROOT, "trailer", f"lulu-trailer-{cut}.mp4"); rate = int(min(8000, 37.5 * 8000 / TOTAL - 256)); os.makedirs(os.path.dirname(fin), exist_ok=True)
+    v = ["-c:v", "libx264", "-preset", "slow", "-b:v", f"{rate}k", "-maxrate", f"{rate * 2}k", "-bufsize", f"{rate * 3}k", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-g", "60", "-passlogfile", os.path.join(WORK, f"pass-{cut}"), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "1", "-an", "-f", "null", "-"], check=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT, *v, "-pass", "2", "-c:a", "copy", "-map_metadata", "-1", "-movflags", "+faststart", fin], check=True); print(" ", fin, round(os.path.getsize(fin) / 1e6, 1), "MB,", rate, "kbit/s")

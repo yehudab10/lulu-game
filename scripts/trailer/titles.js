@@ -16,17 +16,22 @@ const css = `@font-face{font-family:Fredoka;src:url(data:font/woff2;base64,${fon
 .l1{font-size:${tall ? 280 : 270}px;line-height:.86;letter-spacing:.01em;color:#FF3D8B;transform:rotate(-4deg);text-shadow:${ring(11, "#fff")},${ring(6, "#fff")},0 20px 0 #fff,0 27px 0 #AD1457,0 31px 0 #AD1457,0 46px 60px rgba(20,8,30,.4)}
 .l2{margin:26px 0 0 26px;font-size:${tall ? 110 : 106}px;line-height:1;letter-spacing:.08em;color:#fff;background:#2b1b2e;padding:16px 44px 22px;border-radius:32px;transform:rotate(-4deg) skewX(-6deg);box-shadow:0 11px 0 #120a18,0 28px 50px rgba(20,8,30,.35)}
 .l3{position:relative;margin:-58px ${tall ? 70 : 62}px 0 0;align-self:flex-end;font-size:${tall ? 58 : 52}px;padding:6px 32px;background:#FFC62B;color:#2b1b2e;transform:rotate(8deg);box-shadow:0 8px 0 #C99A12;letter-spacing:.1em;border-radius:999px}
+.jtext{display:flex;align-items:center;gap:26px;background:rgba(255,255,255,.97);color:#2b1b2e;border-radius:46px 46px 46px 12px;padding:22px 44px 24px 24px;text-align:left;box-shadow:0 12px 34px rgba(0,0,0,.32);font-weight:600;font-size:${tall ? 60 : 56}px;line-height:1.08}
+.jtext b{display:block;font-size:${tall ? 38 : 34}px;color:#E91E63;letter-spacing:.05em;margin-bottom:4px}.jtext i{flex:none;width:${tall ? 124 : 112}px;height:${tall ? 124 : 112}px;border-radius:50%;background:#FFD9E8;overflow:hidden;display:block}.jtext i svg{width:100%;height:100%;display:block}
 .play{font-size:${tall ? 84 : 74}px;line-height:1;color:#fff;background:#E91E63;border-radius:44px;padding:28px 56px 34px;box-shadow:0 12px 0 #AD1457,0 30px 60px rgba(20,8,30,.4)}.play b{color:#FFE7A8}`;
-const html = t => t.kind === "logo" ? `<div class="logo"><span class="l1">LULU'S</span><span class="l2">ROAD TRIP</span><span class="l3">2.0</span></div>` : `<div class="${t.kind || "big"}">${(tall && t.tall) || t.text}</div>`;
+// a text from Ima: the game's own card (journey/phone.js › .jtext) with her drawn face (phone/faces.js), big enough for a phone in a hand
+const FACES = fs.readFileSync(path.join(ROOT, "3d/js/features/phone/faces.js"), "utf8"), IMA = new Function(FACES.replace(/^import .*$/gm, "").replace(/^export /gm, "") + "\nreturn face;")()("ima");
+const text = t => `<div class="jtext"><i>${IMA}</i><p><b>IMA</b>${(tall && t.tall) || t.text}</p></div>`;
+const html = t => t.kind === "text" ? text(t) : t.kind === "logo" ? `<div class="logo"><span class="l1">LULU'S</span><span class="l2">ROAD TRIP</span><span class="l3">2.0</span></div>` : `<div class="${t.kind || "big"}">${(tall && t.tall) || t.text}</div>`;
 (async () => {
   const { chromium } = require("playwright"), b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: HH } });
   for (const [id, t] of Object.entries(E.TITLES)) {
     const dir = path.join(WORK, `titles-${shape}`, id); fs.mkdirSync(dir, { recursive: true }); const y = (tall && t.yTall != null ? t.yTall : t.y) * HH;
     await p.setContent(`<style>${css}</style><div id="s"><div id="x" style="position:absolute;top:${y}px;left:50%;width:max-content;max-width:${W * 0.94}px;transform:translate(-50%,-50%)">${html(t)}</div></div>`); await p.evaluate(() => document.fonts.ready);
-    const n = t.still ? 1 : 10;
+    const slide = t.kind === "text", n = slide ? 9 : t.still ? 1 : 10;
     for (let i = 0; i < n; i++) {      // (in with a small overshoot, as the game's own cards pop)
       const u = n === 1 ? 1 : (i + 1) / n, s = u === 1 ? 1 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2, o = Math.min(1, u * 3);
-      await p.evaluate(([s, o]) => { const x = document.getElementById("x"); x.style.opacity = o; x.style.transform = `translate(-50%,-50%) scale(${0.6 + 0.4 * s})`; }, [s, o]); await p.screenshot({ path: path.join(dir, String(i).padStart(5, "0") + ".png"), omitBackground: true });
+      if (slide) await p.evaluate(u => { const x = document.getElementById("x"); x.style.opacity = Math.min(1, u * 2.5); x.style.transform = `translate(calc(-50% - ${(1 - u) ** 3 * 1100}px),-50%)`; }, u); else await p.evaluate(([s, o]) => { const x = document.getElementById("x"); x.style.opacity = o; x.style.transform = `translate(-50%,-50%) scale(${0.6 + 0.4 * s})`; }, [s, o]); await p.screenshot({ path: path.join(dir, String(i).padStart(5, "0") + ".png"), omitBackground: true });
     }
   }
   await b.close(); console.log("titles", shape, Object.keys(E.TITLES).join(" "));
