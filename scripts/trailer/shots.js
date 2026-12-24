@@ -49,9 +49,15 @@ const H = {
     await H.at(s, at, `T.lift = 1; window.__cr.v = 60`); await H.at(s, at + hold, `T.lift = 0`); await s.L(`import("./js/input.js").then(m => { __T.input = m.input; return 1; })`); await s.g(`(window.__cr.fn = () => { T.input.boost = !!T.lift; }, 1)`);
     await H.upd(s, `const J = ctx.play.jump; T.jy = (T.jy || 0) + ((J.air ? J.y : 0) - (T.jy || 0)) * Math.min(1, dt * 6); if (J.air) { const sp = Math.hypot(J.vx, J.vz) || 1, k = J.y > 3.3 ? Math.min(1, dt * 1.8) : 0, v = sp + (${v} - sp) * k, n = ctx.world.road.nearest(ctx.car.pos.x, ctx.car.pos.z, ctx.car.s, {}), h = n.h + Math.max(-0.12, Math.min(0.12, (n.d - 1.75) * 0.05)); J.vx = Math.sin(h) * v; J.vz = Math.cos(h) * v; ctx.car.h += Math.atan2(Math.sin(h - ctx.car.h), Math.cos(h - ctx.car.h)) * Math.min(1, dt * 5); }`);
   },
+  /** In court, a banana's worth of bank robbery; nobody speaks until a shot says so. T.who("judge" | "guest"), T.bub = the court's own bubble. */
+  async court(s) {
+    await H.run(s); await s.frames(10); await s.L(`Promise.all([import("./js/features/law/service.js"), import("./js/features/law/data.js"), import("./js/features/law/ui.js")]).then(([V, D, U]) => { V.FORCE.guest = "bubbe"; V.FORCE.quietCourt = true; D.COURT_GALLERY_GUESTS.find(g => g.p === "bubbe").lines = [""]; __T.bub = U.bubble; return 1; })`);
+    await s.g(`(L3.setState("lawCourt", { charges: ["BANK HEIST (WITH A BANANA)"], lawyer: null }), 1)`); await s.until(`ctx.state === "lawCourt" && ctx.view && ctx.view.scene`, "court"); await s.frames(150); await s.css("#dialog,.dialog,.law-cap,.law-caption,#lawCap{display:none!important}");
+    console.log("    people", await s.g(`(() => { const S = ctx.view.scene, near = (x, z) => { let b = null, d = 0.6; for (const o of S.children) { const q = Math.hypot(o.position.x - x, o.position.z - z); if (q < d && o.children.length) { d = q; b = o; } } return b; }; T.who = k => k === "judge" ? near(0, -6.6) : near(-2.2, 2.95); return [!!T.who("judge"), !!T.who("guest"), S.children.length]; })()`));
+  },
   /** A whole column of cruisers behind her, two abreast. */
-  async cops(s, { m, v, time, heat = 4, tight = 1 }) {
-    await H.pursuit(s, m, v); await H.sky(s, time); await s.g(`(ctx.law.hold(0), 1)`); await H.road(s, m, v);
+  async cops(s, { m, v, time, heat = 4, tight = 1, rain = 0, van = false }) {
+    await H.pursuit(s, m, v); if (van) { await s.g(`(ctx.foot.start("droveOff", { noIntro: true }), true)`); await s.frames(6); await s.g(`(ctx.foot.drive({ key: "town_minivan", colors: null, vtype: "car", drivable: true, x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h, handling: { top: 1, acc: 1, grip: 0.92, brake: 0.95 } }), 1)`); await s.frames(20); console.log('    van', await s.g(`[ctx.state, !!ctx.foot.shellObj]`)); await H.road(s, m, v); } await H.sky(s, time, rain ? "rain" : "clear", rain); await s.css("#banterBubbles{display:none!important}"); await s.g(`(ctx.law.hold(0), 1)`); await H.road(s, m, v);
     const G = [[10, 1.75], [13.5, 5.2], [18, 1.75], [22, 5.2], [26.5, 1.75], [31, 5.2], [36, 1.75], [41, 5.2]].map(([b, d]) => [b * tight, d]);
     await s.g(`(() => { const L = ctx.law._dbg.L, D = ctx.law._dbg; for (let i = 0; i < 12 && L.units.filter(u => u.car).length < 8; i++) D.spawnPatrol({ fast: true, oncoming: false, mode: "chase" }); return L.units.length; })()`).then(n => console.log("    units", n)); await s.frames(8);
     await H.upd(s, `const U = ctx.law._dbg.L.units.filter(u => u.car), G = ${JSON.stringify(G)}; ctx.G.invT = 9999; U.forEach((u, i) => { const [b, d] = G[i % G.length], w = Math.sin(t * 1.3 + i * 2.1) * ${v > 20 ? 0.5 : 0.05}, p = ctx.world.road.point(ctx.car.s - b - w * 2, d + w * 0.5, {}); u.car.free = true; u.car.x = p.x; u.car.z = p.z; u.car.h = p.h; u.car.s = ctx.car.s - b; u.car.d = d; u.car.speed = ${v}; u.car.obj.position.set(p.x, 0, p.z); u.car.obj.rotation.y = p.h; });`); await s.frames(2);
@@ -247,7 +253,7 @@ const SHOTS = {
   } },
   // 🏦 the bank job: "This is a stick-up… of RUGELACH!" (heist/job.js): out she comes, confetti, a bag in each hand
   bank: { dur: 3.4, async setup(s) {
-    await H.town(s, "lakewood"); await H.sky(s, "noon"); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+    await H.town(s, "lakewood"); await H.sky(s, s.night ? "night" : "noon"); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
     await s.g(`(() => { const sp = ctx.town.spot("bank"), c = ctx.car, x = sp.x + sp.nx * 12.5 + sp.ux * 1, z = sp.z + sp.nz * 12.5 + sp.uz * 1, h = Math.atan2(sp.ux, sp.uz); c.place(x, z, h); c.vx = c.vz = 0; const n = ctx.world.road.nearest(x, z, c.s, {}); c.s = n.s; c.d = n.d; ctx.cam.snap(); const D = ctx.heist.debug; D.bypass(true); ctx.heist.planHeist("lakewood", "classic"); D.bypass(false); return 1; })()`);
     await s.until(`ctx.state === "heistJob"`, "pulls up"); { const b = await s.g(`(sp => [sp.x + sp.nx * 7, sp.z + sp.nz * 7])(ctx.town.spot("bank"))`); await H.curb(s, b[0], b[1], 20); } await s.frames(243);
     await H.cam(s, s.tall ? [{ t: 0, p: [1.6, 1.2, 8.6], l: [0, 2.0, 0], f: 50 }, { t: 0.9, p: [1.7, 1.2, 9.6], l: [-0.6, 1.6, 1.4], f: 52 }, { t: 2.2, p: [2.0, 1.4, 16.4], l: [-1.4, 1.4, 8], f: 54 }, { t: 3.4, p: [2.0, 1.4, 16.8], l: [-1.5, 1.4, 9], f: 54 }] : [{ t: 0, p: [2.2, 1.1, 7.6], l: [0, 1.7, 0], f: 42 }, { t: 0.9, p: [2.3, 1.1, 8.6], l: [-0.3, 1.4, 1.4], f: 43 }, { t: 2.2, p: [2.8, 1.3, 15.4], l: [-1.0, 1.2, 8], f: 44 }, { t: 3.4, p: [2.8, 1.3, 15.8], l: [-1.2, 1.2, 9], f: 44 }],
@@ -283,6 +289,55 @@ const SHOTS = {
   convoy: { dur: 4.6, async setup(s) {
     await H.cops(s, { m: 5010, v: 11, time: "noon", heat: 4, tight: 0.75 });
     await H.cam(s, [{ t: 0, p: [-7.2, 2.3, 11], l: [1.0, 0.9, -9], f: PANE(s, 36) }], H.CAR);
+  } },
+  // ══ THE GAME NOBODY ASKED FOR: the same world, at night, with a straight face ══
+  // rain, sirens, eight cruisers
+  nchase: { dur: 3.4, async setup(s) {
+    await H.cops(s, { m: 5600, v: 31, time: "night", heat: 4, tight: 0.72, rain: 0.9 });
+    await H.cam(s, s.tall ? [{ t: 0, p: [2.4, 1.4, 11.5], l: [0.1, 1.5, -4], f: 40 }, { t: 3.4, p: [-1.6, 2.4, 12.5], l: [-0.2, 1.4, -4], f: 40 }] : [{ t: 0, p: [3.2, 1.3, 11], l: [-0.6, 1.3, -4], f: 30 }, { t: 3.4, p: [-2.2, 2.4, 12], l: [-0.4, 1.2, -4], f: 30 }], H.CAR);
+  } },
+  // the bank, at night
+  nbank: { dur: 3.4, async setup(s) { s.night = true; await SHOTS.bank.setup(s); } },
+  // court: the judge… and Bubbe, from the gallery ("She didn't EAT today! Mercy!": law/data.js)
+  judge: { dur: 3, zoom: 0.4, zoomTall: 0.35, async setup(s) {
+    await H.court(s); await H.at(s, 0.25, `T.bub("judge", T.who("judge"), "A case like THIS in MY court?!", { who: "JUDGE", y: 2.3, sec: 6 })`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [0.6, 1.9, -1.2], l: [0, 2.75, -6.6], f: 44 }, { t: 3, p: [0.5, 2.0, -2.0], l: [0, 2.8, -6.6], f: 42 }] : [{ t: 0, p: [0.9, 2.0, -1.4], l: [0, 2.9, -6.6], f: 38 }, { t: 3, p: [0.7, 2.1, -2.2], l: [0, 2.9, -6.6], f: 36 }], `() => ({ x: 0, y: 0, z: 0, h: 0 })`);
+  } },
+  bubbe: { dur: 3, zoom: 0.4, zoomTall: 0.35, async setup(s) {
+    await H.court(s); if (s.tall) await s.css(".law-bubble{width:210px!important;max-width:210px!important;margin-left:-86px!important}"); await H.at(s, 0.35, `T.bub("guest", T.who("guest"), "She didn't EAT today! Mercy!", { who: "BUBBE", y: 2.5, sec: 6 })`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [-1.7, 1.6, -0.9], l: [-2.55, 1.85, 2.95], f: 48 }, { t: 3, p: [-1.7, 1.6, -0.6], l: [-2.55, 1.85, 2.95], f: 48 }] : [{ t: 0, p: [-1.2, 1.6, -0.5], l: [-1.9, 1.6, 2.95], f: 40 }, { t: 3, p: [-1.3, 1.6, -0.1], l: [-1.9, 1.6, 2.95], f: 40 }], `() => ({ x: 0, y: 0, z: 0, h: 0 })`);
+  } },
+  // the family's shop: Don Zalman behind the herring
+  don: { dur: 4, zoom: 0.4, zoomTall: 0.35, async setup(s) {
+    const M = "ctx.careers.debug.mafia"; await H.town(s); await H.foot(s); await H.sky(s, "night"); await s.until(`ctx.storefronts.fronts().find(x => x.id === ${M}.MF.claimed)`, "the family's front");
+    await s.g(`(() => { const f = ctx.storefronts.fronts().find(x => x.id === ${M}.MF.claimed), F = ctx.foot.debug.F; F.pos.set(f.door.x + (f.nx || 0) * 1.4, 0.05, f.door.z + (f.nz || 0) * 1.4); ${M}.enter(f); return 1; })()`); await H.room(s); await s.frames(60);
+    console.log("    don", await s.g(`(() => { const r = window.__interiors.room, o = r.byId.owner; T.don = o; T.donO = o.obj || (o.p && o.p.obj) || (o.person && o.person.obj); T.say1 = r.bubble.bind(r); r.bubble = () => null; if (r.data.lines) r.data.lines.length = 0; const L = r.lulu.obj; return JSON.stringify([Object.keys(o).slice(0, 20), T.donO && T.donO.position]); })()`)); const put = `const r = window.__interiors.room, o = r.lulu.obj; o.position.set(-0.75, 0, 0.9); o.rotation.y = 0.35; r.vel.set(0, 0, 0);`; await s.g(`(() => { ${put} return 1; })()`); await H.upd(s, put); await s.frames(150);
+    await H.at(s, 1.35, `T.say1("The herring's fresh. Everything else, we don't discuss.", T.donO, 5)`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [0.5, 1.4, -1.9], l: [0, 2.2, 3], f: 50 }, { t: 4, p: [0.4, 1.45, -1.5], l: [0, 2.25, 3], f: 49 }] : [{ t: 0, p: [0.6, 1.4, -1.0], l: [0, 1.75, 3], f: 42 }, { t: 4, p: [0.45, 1.45, -0.4], l: [0, 1.75, 3], f: 40 }], `() => ({ x: 0, y: 0, z: 0, h: 0 })`);
+  } },
+  // the pickle shop is closed, and says why
+  closed: { dur: 3.6, zoom: 0.4, zoomTall: 0.35, async setup(s) {
+    await s.L(`import("./js/features/storefronts/data.js").then(m => { for (const k in m) for (const o of [m[k], ...(m[k] && typeof m[k] === "object" ? Object.values(m[k]) : [])]) if (o && o["PICKLE PARADISE"]) o["PICKLE PARADISE"].hours = "0 3-4"; return 1; })`);
+    await H.town(s); await H.foot(s); await H.sky(s, "night"); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), 1)`);
+    console.log("    front", await s.g(`(() => { const f = ctx.storefronts.fronts().find(x => /PICKLE PARADISE/.test(x.name)), F = ctx.foot.debug.F; T.front = f; const q = { x: f.door.x + f.nx * 1.0, z: f.door.z + f.nz * 1.0, h: Math.atan2(-f.nx, -f.nz) }; T.me = q; F.pos.set(q.x, 0, q.z); F.h = q.h; F.lulu.obj.position.set(q.x, 0, q.z); F.lulu.obj.rotation.y = q.h; return JSON.stringify([ctx.storefronts.stateOf(f), f.w]); })()`)); await H.curb(s, "__T.me.x", "__T.me.z", 16); await s.frames(60);
+    await H.at(s, 0.35, `ctx.foot.person.act("reach", 0.8); ctx.doors && ctx.doors.rattle(T.front.door.x, T.front.door.z)`); await H.at(s, 0.9, `window.__talk = () => true; ctx.foot.bubble(ctx.foot.obj, '"CLOSED — even pickles keep Shabbos"', 5, { y: 2.0, own: true })`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [-0.9, 1.4, 6.8], l: [0.3, 2.3, 0], f: 52 }, { t: 3.6, p: [-0.8, 1.4, 6.0], l: [0.3, 2.2, 0], f: 52 }] : [{ t: 0, p: [-1.6, 1.3, 5.6], l: [0.9, 1.95, 0], f: 46 }, { t: 3.6, p: [-1.4, 1.3, 4.9], l: [0.8, 1.95, 0], f: 46 }], `(() => { const f = T.front; return () => ({ x: f.door.x, y: 0, z: f.door.z, h: Math.atan2(f.nx, f.nz) }); })()`);
+  } },
+  // the getaway, in Ima's minivan
+  nvan: { dur: 3.4, async setup(s) {
+    await H.cops(s, { m: 9300, v: 24, time: "night", heat: 4, tight: 0.72, van: true });
+    await H.cam(s, s.tall ? [{ t: 0, p: [3.4, 1.2, 9.5], l: [0, 1.6, -3], f: 46 }, { t: 3.4, p: [2.2, 1.6, 10.5], l: [0, 1.6, -3], f: 46 }] : [{ t: 0, p: [4.6, 1.0, 8], l: [-0.8, 1.3, -3], f: 38 }, { t: 3.4, p: [3.0, 1.4, 9.5], l: [-0.6, 1.3, -3], f: 38 }], H.CAR);
+  } },
+  // pickles, at speed
+  pickles: { dur: 3.2, open: { query: "&ruckus=1" }, async setup(s) {
+    await H.town(s); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.town.debug.place("Avenue J", 150, 1.75, 0, 1), 1)`); await H.foot(s); await H.sky(s, "golden"); const D = "ctx.ruckus.debug", Y = D + ".toys";
+    await s.until(`${D}.peds().length > 20 && ${D}.things.length > 0`, "people"); await s.g(`(${D}.FORCE.day = false, ${D}.R.force.place = "", ${D}.CM.due = 1e9, ${Y}.TY.force.back = false, 1)`);
+    await s.g(`(() => { const D = ${D}; D.R.dukes = 0; D.R.boom = null; const f = ctx.foot.debug.F, o = D.things.find(o => o.kind === "piano"), q = { x: o.x + o.u.x * 9 + o.n.x * 0.6, z: o.z + o.u.z * 9 + o.n.z * 0.6, h: Math.atan2(o.u.x, o.u.z), side: Math.sign(o.n.x * o.u.z - o.n.z * o.u.x) }; T.me = q; f.pos.x = q.x; f.pos.z = q.z; f.lulu.obj.position.set(q.x, 0, q.z); f.vel.set(0, 0, 0); f.lulu.obj.rotation.y = q.h; f.h = q.h; const sx = Math.sin(q.h), sz = Math.cos(q.h); for (const p of D.peds()) if (D.never(p) === "child" && Math.hypot(p.x - q.x, p.z - q.z) < 90) { p.x += 500; p.holdT = 99; p.chatT = 99; }
+      const L = D.offers(q.x, q.z, 400).map(o => o.p).filter(p => p.kind === "walker"), p = L.find(w => w.colors && ((w.colors.top >> 16) & 255) < 90 && w.look !== "mail") || L[0]; L.filter(w => w !== p).forEach(w => { if (Math.hypot(w.x - q.x, w.z - q.z) < 25) { w.x += 300; w.holdT = 99; w.chatT = 99; } }); p.x = q.x + sx * 6; p.z = q.z + sz * 6; p.h = q.h + Math.PI; p.holdT = 30; p.chatT = 30; p.rkNature = "back"; window.__p = p; ctx.houseitems.debug.clear(); ctx.houseitems.add("sling", null, false); D.input.itemHeld = false; return 1; })()`); await H.curb(s, "__T.me.x", "__T.me.z", 26); await s.frames(20); console.log("    him", await s.g(`JSON.stringify([window.__p.colors, window.__p.look, Object.keys(window.__p).slice(0, 40)])`));
+    await H.at(s, 0.1, `${D}.R.force.held = true; dispatchEvent(new KeyboardEvent("keydown", { code: "KeyG", key: "g" }))`); await H.at(s, 1.1, `${D}.R.force.held = false; dispatchEvent(new KeyboardEvent("keyup", { code: "KeyG", key: "g" }))`);
+    const k = await s.g(`T.me.side`); console.log("    side", k);
+    await H.cam(s, s.tall ? [{ t: 0, p: [k * 0.72, 1.75, -3.4], l: [k * 0.05, 1.4, 5], f: 50 }, { t: 1.4, p: [k * 0.72, 1.75, -3.1], l: [k * 0.05, 1.4, 5], f: 49 }, { t: 3.2, p: [k * 0.9, 1.7, -2.2], l: [0, 1.3, 6], f: 46 }] : [{ t: 0, p: [k * 1.25, 1.6, -2.8], l: [k * 0.1, 1.2, 4.5], f: 42 }, { t: 1.4, p: [k * 1.25, 1.6, -2.5], l: [k * 0.1, 1.2, 4.5], f: 41 }, { t: 3.2, p: [k * 1.4, 1.5, -1.6], l: [0, 1.1, 6], f: 38 }],
+      `() => ({ x: T.me.x, y: 0, z: T.me.z, h: T.me.h })`);
   } },
   // the whole car, in gold
   gold: { dur: 1.8, async setup(s) {
