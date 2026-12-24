@@ -12,7 +12,7 @@ const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => M
 export function sane(s) {
     const o = Object.assign(blank(), s && typeof s === "object" ? s : {}); o.talk = clamp(num(o.talk), 0, 100); o.step = clamp(num(o.step) | 0, 0, 5); for (const k of ["day", "mins", "met", "kal", "zev", "meet"]) o[k] = Math.max(0, num(o[k])); o.last = num(o.last, -99);
     for (const k of ["facts", "letters", "ends"]) if (!Array.isArray(o[k])) o[k] = []; for (const k of ["sus", "said"]) if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {};
-    o.facts = o.facts.filter(f => f && typeof f === "object" && f.k).slice(-T.facts); for (const k of ['q', 'truth', 'home', 'solved', 'bag', 'photo']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) o[k] = null; if (o.truth && !Array.isArray(o.truth.have)) o.truth = null; if (o.q) { if (!o.q.saw || typeof o.q.saw !== 'object') o.q.saw = {}; o.q.near = clamp(num(o.q.near), 0, 4); } if (o.look && (typeof o.look !== "object" || !o.look.of || !o.look.st)) o.look = null; return o;
+    o.facts = o.facts.filter(f => f && typeof f === "object" && f.k).slice(-T.facts); for (const k of ['q', 'truth', 'home', 'solved', 'bag', 'photo', 'rug']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) o[k] = null; if (o.truth && !Array.isArray(o.truth.have)) o.truth = null; if (o.q) { if (!o.q.saw || typeof o.q.saw !== 'object') o.q.saw = {}; o.q.near = clamp(num(o.q.near), 0, 4); } if (o.look && (typeof o.look !== "object" || !o.look.of || !o.look.st)) o.look = null; return o;
 }
 const push = (S, f) => { S.facts.push(f); while (S.facts.length > T.facts) S.facts.shift(); return f; };
 /** Somebody is gone. → the fact | null (the town has noticed that one already) */
@@ -99,3 +99,5 @@ export function theCase(S, f) { if (!f || S.told === f.id) return null; if (!S.t
 export function learn(S, k, f) { if (!theCase(S, f) || S.truth.have.includes(k)) return false; S.truth.have.push(k); return true; }
 export const canTell = (S, f) => !!(theCase(S, f) && S.truth.have.length >= Q.need);
 export function tell(S, answer, f) { if (!canTell(S, f)) return ""; if (answer !== where(f)) return "wrong"; S.told = f.id; S.truth = null; return "right"; }
+/** 🥐 Friday's tray: nine rugelach, and only one of them is dark-or-golden, left-or-right, sugar-or-not the way the voice says. The same for everybody that week. → { all: [{ dark, left, sugar }], is } */
+export function tray(week) { const h = t => hash(t + ":rugelach") >>> 9, g = h("rug" + week) % 8, all = [...Array(8)].map((_, i) => i); all.push((g + 1 + h("two" + week) % 7) % 8); for (let i = 8; i > 0; i--) { const j = h(`${week}:${i}`) % (i + 1); [all[i], all[j]] = [all[j], all[i]]; } return { all: all.map(k => ({ dark: !!(k & 1), left: !!(k & 2), sugar: !!(k & 4) })), is: all.indexOf(g) }; }

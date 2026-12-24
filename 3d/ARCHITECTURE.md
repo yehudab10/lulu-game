@@ -7987,6 +7987,7 @@ play, or the calendar) lets it grow and fade; it speaks (`hers()`) only when she
 The north sidewalk is 3 m wide (z 236.6–239.6). `look.js` is the lookalike: `S.look` { week, st } is what happened between him and HER; the walk itself isn't saved (a reload: he's where he was). The eyes: `R.seen(eye, him, her)`, she hides him
 when she's within 0.6 m of the line between them; 0.65 s in the light and she's asked.
 `fall.js`: the curtain lady (`S.bag` { w, how }, a week) and Heshy's three pictures (`frame()` = `R.seen` with the lens as the eye: "them" · "her" · "sea"; `S.photo` { id, how }).
+`rugelach.js`: Friday's tray (`R.tray(week)`: three true things, one of nine) as a `showScreen` card inside `ctx.foot.script`; `S.rug` { w, how, card }, the postcard goes into `letters()`.
 `quiet.js`: the Bureau (`S.q`: `near` 0–4 = how close to the middle her picture hangs, `lead`, `saw`) and the case (`S.truth`: whose, which clues); it hangs on `street.js › HOOK`, so without it everything else works. The board is a `showScreen` card inside `ctx.foot.script`. Stage a moment for a film: `ctx.missing.debug.stage("small" | "talk" | "paper" | "watch" | "meeting" | "look")`.
 
 ## I know a guy (`features/guys/`, roadmap 107, `ci/il-office`)
