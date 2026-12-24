@@ -10,7 +10,7 @@ export const T = {
     // a name that isn't hers: the chance that nobody looks twice. q: how straight she pressed it (0…1) · wear: a time it was shown
     pass: { base: 0.18, q: 0.5, plain: -0.16, wear: 0.1, lo: 0.05, hi: 0.72 },
     blame: 0.22,                                                         // the Line Office: "it was somebody else", with a card that says so
-    addr: { p: [0.75, 0.5, 0.3], wait: 0.9 },                            // the agents go to the mailbox first · how many days it buys
+    addr: { p: [0.75, 0.5, 0.3], wait: 0.9, write: 0.35, know: 0.12 },   // the agents go to the mailbox first · how many days it buys
     cold: 6 * DAY,                                                       // how long the street remembers a flower
     kugel: 0.35,                                                         // she told him about the flower: how often the Bureau listens to the whole tape
     book: { cut: 0.3, find: 0.12 },                                      // the real book isn't in the computer: what they find weighs this much less · how often a day somebody finds it

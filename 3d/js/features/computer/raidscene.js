@@ -58,6 +58,7 @@ export async function scene(rt, D) {
         box = crate(rt); box.position.set(0, 0.86, 0.42); Q.r.p.obj.add(box); Q.r.carry = () => { const l = Q.r.p.limbs; for (const a of ["Arm_L", "Arm_R"]) if (l[a]) l[a].rotation.x = -1.25; };
         look(din.x, 1.25, din.z); rap();
         // she decides at the door
+        const first = ctx.weave && ctx.weave.knock ? ctx.weave.knock() : ""; if (first) { await say("f", first); if (!ok()) return; }
         let cut = 0.25, skill = 0; const i = await rt.choose(RW.fishel, RW.knock, RW.door, Object.assign({ person: Q.f }, FACE)); if (i < 0 || !ok()) return;
         if (i === 2) { await say("f", RW.shut); if (!ok()) return; shutOut(rt); return; }
         if (i === 1) {
