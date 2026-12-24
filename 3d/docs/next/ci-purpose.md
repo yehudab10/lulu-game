@@ -147,7 +147,7 @@ dinner is a full Fed for a week; Bubbe tells the block (standing); Heshy covers 
 charge dropped to a warning, once a real week — law's verdict hook).
 **3d. A little paid work there (earn, il-only).** Two capped jobs on earn's ledger: Moti's assistant (after his tour once,
 lead a group of American tourists down the same 5 stops, ≤ 2 a real day) and TKA courier boxes (the cousin favour,
-paid, ≤ 1 a flight). Together never more than a fraction of a ticket — Israel stays a trip, not a farm (decision 7).
+paid, ≤ 1 a flight). Together never more than a fraction of a ticket — Israel stays a trip, not a farm (decision 7; **replaced by the owner 2026-12-24: money may be earned there**, `ISRAEL2.md`).
 **3e. The sem year.** Classes, chessed visits and curfews kept add up across trips (a 📱 row "Sem: 7 of 20"); at 20: a
 graduation morning on the campus (Ima flies in — a line at the kerb), the sem hoodie, and a REFERENCE LETTER: one door at
 home opens (a sub shift at Lakewood's Bais Yaakov on earn's shifts board; stage 4's résumé line). The King Dovid gets
