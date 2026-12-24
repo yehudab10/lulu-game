@@ -35,7 +35,7 @@ const TITLES = {
   n5: { kind: "film", text: "STEAL ANYTHING.", tall: "STEAL<br>ANYTHING.", y: 0.5, yTall: 0.48 },
   n6: { kind: "film", text: "FACE JUSTICE.", tall: "FACE<br>JUSTICE.", y: 0.5, yTall: 0.48 },
   n7: { kind: "film", text: "NO RULES.", y: 0.46, yTall: 0.45 }, n7b: { kind: "film2", text: "(some rules.)", y: 0.585, yTall: 0.54 },
-  n8: { kind: "film", text: "THE GAME NOBODY ASKED FOR.", tall: "THE GAME<br>NOBODY<br>ASKED FOR.", y: 0.45, yTall: 0.42 }, n8b: { kind: "film2", text: "We made it anyway.", y: 0.585, yTall: 0.565 },
+  n8: { kind: "film", text: "THE GAME<br>NOBODY ASKED FOR.", tall: "THE GAME<br>NOBODY<br>ASKED FOR.", y: 0.43, yTall: 0.42 }, n8b: { kind: "film2", text: "We made it anyway.", y: 0.62, yTall: 0.565 },
   n9: { kind: "film", text: "NOT FOR KIDS.", tall: "NOT<br>FOR KIDS.", y: 0.45, yTall: 0.43 }, n9b: { kind: "film2", text: "Your mother will also have questions.", tall: "Your mother will also<br>have questions.", y: 0.585, yTall: 0.56 },
   tAte: { kind: "text", text: "Did you eat?", y: 0.13, yTall: 0.205 },
   logo: { kind: "logo", y: 0.245, yTall: 0.275 },
@@ -122,7 +122,7 @@ const slow = shape => [
 // hit = one low hit under the cut (the song's own stop-time hit, an octave down: build.py), bed = the song itself at half speed, far away.
 const NOIR = { sat: 0.72, gamma: 1.06, gain: 1.02 }, card = (bars, words, more) => Object.assign({ black: "#000", bars, words, hit: 1 }, more);
 const nobody = [
-  { shot: "nchase", from: 0.2, bars: 2, snd: -3, hit: 1, bed: 1, grade: { sat: 0.8, gamma: 1.2, gain: 1.05 } },
+  { shot: "nchase", from: 0.2, bars: 2, snd: -10, hit: 1, bed: 1, grade: { sat: 0.85, gamma: 1.08, gain: 0.92 } },
   card(2, [["n1", 0.05, 99], ["n1b", BAR * 0.8, 99]]),
   { shot: "nbank", from: 0.3, bars: 1.5, snd: -3, hit: 1, grade: { sat: 0.8, gamma: 1.35, gain: 1.1 } },
   card(1, [["n2", 0.05, 99]]),
@@ -131,10 +131,10 @@ const nobody = [
   card(1.25, [["n4", 0.05, 99]]),
   { shot: "drive", from: 1.5, bars: 2, snd: -4, hit: 0.7, grade: { gamma: 1.2, gain: 1.08, sat: 0.85 }, words: [["tAte", 0.7, 99]] },
   card(1, [["n5", 0.05, 99]]),
-  { shot: "closed", from: 0.2, sec: 3.1, snd: 4, grade: { gamma: 1.45, gain: 1.12, sat: 0.9 }, hit: 0.7 },
+  { shot: "closed", from: 0.2, sec: 3.1, snd: 4, zoom: { tall: [1.4, 0.44, 0.44], wide: [1.4, 0.44, 0.45] }, grade: { gamma: 1.45, gain: 1.12, sat: 0.9 }, hit: 0.7 },
   card(1, [["n6", 0.05, 99]]),
-  { shot: "judge", from: 0.1, sec: 2.0, snd: 4, hit: 1, grade: NOIR },
-  { shot: "bubbe", from: 0.15, sec: 2.5, snd: 4, grade: NOIR },
+  { shot: "judge", from: 0.1, sec: 2.0, snd: 4, hit: 1, zoom: { tall: [1.25, 0.4, 0.38], wide: [1.3, 0.5, 0.45] }, grade: NOIR },
+  { shot: "bubbe", from: 0.15, sec: 2.5, snd: 4, zoom: { tall: [1.2, 0.43, 0.58], wide: [1.3, 0.62, 0.45] }, grade: NOIR },
   card(1.75, [["n7", 0.05, 99], ["n7b", BAR * 0.85, 99]], { bedEnd: true }),
   { shot: "nvan", from: 1.1, bars: 1.5, snd: -4, song: GROOVE + 8 * BAR, grade: { sat: 0.95, gamma: 1.3, gain: 1.08 } },
   { shot: "pickles", from: 0.75, bars: 1.5, snd: 0 },

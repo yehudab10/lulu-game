@@ -122,6 +122,8 @@ def shake(im, i):      # (the bang: the picture itself jumps, for a third of a s
 for c in cuts:
     n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([0, 0, 0] if c["black"] == "#000" else [20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade", {"gamma": 0.95, "sat": 1.1}); L = lut(gr) if gr else None
     for i, im in enumerate(src):
+        if "zoom" in c:      # (a closer look, so the words in a bubble are read on a phone: how much, around where)
+            z_, zx, zy = c["zoom"][shape]; zw, zh = w / z_, h / z_; x0 = min(max(0, zx * w - zw / 2), w - zw); y0 = min(max(0, zy * h - zh / 2), h - zh); im = np.asarray(Image.fromarray(im).resize((w, h), Image.LANCZOS, box=(x0, y0, x0 + zw, y0 + zh)))
         if L is not None:
             im = L[im]; k = gr.get("sat", 1)
             if k != 1: f_ = im.astype(np.float32); y = f_ @ np.array([.2126, .7152, .0722], np.float32); im = np.clip(y[..., None] + (f_ - y[..., None]) * k, 0, 255).astype(np.uint8)
