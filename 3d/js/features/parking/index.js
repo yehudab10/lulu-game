@@ -11,7 +11,7 @@
 //    she parks HER car with the game's real driving (the "parking" state is a DRIVING state: the world, the highway
 //    traffic and the rest area carry on around her; the lot is closed to other cars). A lot speed governor, reverse
 //    from a stop, a higher lot camera (🎥 cycles Lot cam · Overhead · Chase). Scored EXACTLY like 2D: ★★★ no contact
-//    at all · ★★ no car touched · ★ dinged something; level × 25 + 15/★ coins; ram a car hard, roll into the
+//    at all · ★★ no car touched · ★ dinged something; level × 20 + 12/★ coins; ram a car hard, roll into the
 //    pedestrian, hit a car cutting through or run out the clock → CRASH! −1 of 3 lives (and the angry grandpa).
 //  • BETWEEN LEVELS no card: the attendant holds up a board (the stars + coins, or CRASH); she pulls out of the bay into
 //    the lane and stops, and the crew re-sets the course round her for the next level (the START box is for level 1). After level 10 / the last life: the board shows the run, one line, and she's just

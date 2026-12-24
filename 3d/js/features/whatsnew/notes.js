@@ -21,6 +21,8 @@ export const NOTES = [
     { id: "money-talks", date: "2026-12-24", kind: "small", emoji: "🗣️", title: "They've all heard",
         text: "The jeweler knows about your yacht. The gallery knows about your potatoes. And the helicopter is finally on the same bill as the rest." },
     // ── 2026-12-23 ──
+    { id: "machine-regulars", date: "2026-12-23", kind: "small", emoji: "🥤", title: "They wait for you now",
+        text: "Fill your snack machine yourself and people start waiting for you. Orders, eggs and good deeds are worth the walk now, too." },
     { id: "look-twice", date: "2026-12-23", kind: "small", emoji: "🧥", title: "Look twice, change once",
         text: "A little mischief goes better with a plan: look first, change your clothes after, sit still a few days. A good lawyer helps." },
     { id: "gala-about-you", date: "2026-12-23", kind: "small", emoji: "🥂", title: "A gala, about you", where: "gala:planner",

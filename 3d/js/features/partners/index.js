@@ -4,7 +4,7 @@
 // one wanted level, caught together → the same cell, court as co-defendants, a jailbreak for two.
 //
 //   🎲 DOUBLE DARE    both get a ⚠️ warning / a chase for the SAME thing (a stop sign, a speed trap…) within dareMs + dareR
-//                     of each other → "DOUBLE DARE!" — PAY.dare.pot split between them (15 💰 each for two), ≤ 3 a real day
+//                     of each other → "DOUBLE DARE!" — PAY.dare.pot split between them (half each for two), ≤ 3 a real day
 //   🚗 FLAG & GRAB    one ✋ FLAGS DOWN a car (the party's claim, 🚕 hail) and a friend JACKS it within grabMs → partners;
 //                     the flagger can 🚗 HOP IN beside her (features/together) — PAY.grab.pot split, ≤ 2 a run each
 //   🔔 RING & SNEAK   a friend is sneaking around inside a house; at its door the menu offers "🔔 Ring the bell — cover for

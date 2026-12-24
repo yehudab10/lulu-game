@@ -31,8 +31,13 @@ The Cozy Cell Company (paid by the head: tickets at the window) · Neutral Ballo
 Decided: the retreat has no clinic, no ice bath, no longevity (ci/bunker's); the door is never locked, there is only a closing ceremony, in March. The jail is a made-up company with mints, no
 real prison, no politics. The potatoes never name a holiday: "the week everybody fries". The feud is over a hedge and it is water.
 
+## A modest sit (2026-12-23, the coordinator's word) — for the whole game, `core/lap.js`
+Every seated woman and girl keeps her skirt over her knees, from every lens: ARCHITECTURE › A modest sit. `evil/skirt.js` is gone. Measured on the four ways a person is drawn and
+both Lulus (60 lenses, on the way down, low chairs, turning + leaning): before, up to 478 px of thigh on a skinned woman and 1,270 on the plain rig; now ≤ 8. Draws, triangles
+and what a visit leaves behind: the same numbers. Not done: a one-piece dress (the bride, the detective) is close round the knee (5 cm under it is covered, not 10).
+
 ## Left / ideas
-The power cut + candles as a third thing for Kalman (through features/tamper). The people's own sit (core/people.js) lets a woman's legs through her skirt everywhere in the game; `skirt.js › lap` covers it here only. A made-good shop's own small street party.
+The power cut + candles as a third thing for Kalman (through features/tamper). A made-good shop's own small street party.
 Also: her own shop (playershops) as a front; Ima at the table with more than a tale; a friend seeing the sign.
 
 ## For store/RESUBMIT_18PLUS.md (block D is 3,995 of 4,000: it doesn't fit; the coordinator decides what goes)

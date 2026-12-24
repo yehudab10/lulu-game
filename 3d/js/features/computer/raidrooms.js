@@ -74,7 +74,7 @@ async function cookies(rt, n) {
 /** He turns to the shelf now and then. One press: his back is turned → it is under her arm; he is looking → so is the policeman. And at the door somebody may still look up. */
 export async function grab(rt) {
     const c = clerk(rt); let t = 0, res = ""; look(rt, [CAGE.x + 1.5, 1.7, CAGE.z - 2.3], [CAGE.x - 0.1, 1.15, CAGE.z + 0.3]); H.toast(L.grabHint, "", { key: "evgrab" });
-    await rt.runMode({ tap: true, prompt: L.grabAt, update(r, dt, I) { t += dt; const k = (t % 3.1) / 3.1, back = k > 0.45 && k < 0.8; if (c) { const h = back ? 0 : Math.PI, o = c.p.obj; o.rotation.y += (h - o.rotation.y) * Math.min(1, dt * 12); } if (I.back) return true; if ((I.interact || I.confirm) && t > 0.5) { res = back ? "got" : "seen"; return true; } return t > 45; } });
+    await rt.runMode({ tap: true, up: "LEAVE IT", prompt: L.grabAt, update(r, dt, I) { t += dt; const k = (t % 3.1) / 3.1, back = k > 0.45 && k < 0.8; if (c) { const h = back ? 0 : Math.PI, o = c.p.obj; o.rotation.y += (h - o.rotation.y) * Math.min(1, dt * 12); } if (I.back) return true; if ((I.interact || I.confirm) && t > 0.5) { res = back ? "got" : "seen"; return true; } return t > 45; } });
     unlook(rt); if (c) c.p.obj.rotation.y = Math.PI; if (!res || !still(rt)) return;
     if (res === "got") {
         const box = crate(rt); box.scale.setScalar(0.6); box.position.set(0, 0.95, 0.34); rt.lulu.obj.add(box); rt.bubble(L.got, rt.lulu.obj, 3, { hold: true }); const d = rt.spots.door; await rt.walkTo(3.4, 2.3, 3); if (still(rt)) await rt.walkTo(d.x - 1.6, 2.5, 3); if (!still(rt)) { box.removeFromParent(); return; }

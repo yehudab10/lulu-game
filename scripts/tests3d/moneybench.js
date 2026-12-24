@@ -34,6 +34,7 @@ module.exports = {
     t.check(`…and the ones held elsewhere pay once and are no income${bad.length ? " ✗ " + bad.join(" · ") : ""}`, !bad.length);
     t.check(`🏆 THE DEAR THINGS STAY DEAR: the best mixed player with a careful crook's week on top rises ${B.mixed.map(m => `${m.hours} h a day ${m.honest} → ${m.crook}`).join(" · ")} (a third at most)`, B.mixed.length === 3 && B.mixed.every(m => m.crook >= m.honest && m.crook <= m.honest * (1 + M.MIXED_RISE)));
     t.check(`🧰 the side jobs are in the table: ${B.side.length} of them (${[...new Set(B.side.map(s => s.group))].join(", ")})`, B.side.length >= 24 && B.side.every(s => s.pay > 0 && s.mins > 0));
+    t.check(`🙂 NOTHING HONEST IS A PUNISHMENT: every honest side job ≥ 0.85 of an ordinary hour for its minutes, her own small business (first machines, orders, the pen) and the open mic ≥ half${by("honest but thin").length ? " ✗ " + by("honest but thin").join(" · ") : ""}`, !by("honest but thin").length);
     const bars = [];
     for (const f of ["robbery/data.js", "secrets/data.js", "campus/labrules.js", "heist/data.js"]) { const D = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", ...f.split("/"))).href); bars.push([f.split("/")[0], D.BAR.hour]); }
     t.check(`every crooked feature's BAR is the measured bar ±10 % (${B.bar}: ${bars.map(([f, n]) => `${f} ${n}`).join(", ")})`, bars.every(([, n]) => Math.abs(n - B.bar) <= 0.1 * B.bar));
