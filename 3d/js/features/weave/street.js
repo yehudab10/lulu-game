@@ -174,7 +174,7 @@ async function flower(who) {
     const T = L.flower, i = await ask(who, T.menu(WHO[who].name), [T.walk, T.tell, T.not]); if (i < 0 || i === 2) return;
     if (i === 1) { const bad = R.warned(S, roll()); R.later(S, "tape", 0.25, bad ? "heard" : "kugel"); saveSoon(); emit("weave:flower", { on: who, phase: "told" }); did("told", { trusted: 1 }); for (const t of T.said[who]) if (await tell(who, t, "nod") < 0) return; X.gone[who] = 1; return; }
     const how = await stroll(who); if (how === "left") return; if (how === "caught") { S.flower = null; S.cold = S.t + R.T.cold; evidence("A flower that was no help", 2, true); saveSoon(); R.later(S, "street", 0.3); X.gone[who] = 1; emit("weave:flower", { on: who, phase: "caught" }); did("flower", { crooked: -1 }); return; }
-    const K = kase(); if (K) safe(() => { K.E.answered(K.P); K.E.shut(K.P); }); R.heard(S); R.later(S, "clip", 0.12); R.later(S, "street", 0.5); X.gone[who] = 1; saveSoon(); emit("weave:flower", { on: who, phase: "heard" }); emit("stat", { id: "flowersWorn", n: 1 }); did("flower", { trusted: -1 });
+    /* the folder goes in the shredder: nothing is left to ask about */ const K = kase(); if (K) safe(() => { K.P.items = []; K.E.shut(K.P); }); R.heard(S); R.later(S, "clip", 0.12); R.later(S, "street", 0.5); X.gone[who] = 1; saveSoon(); emit("weave:flower", { on: who, phase: "heard" }); emit("stat", { id: "flowersWorn", n: 1 }); did("flower", { trusted: -1 });
     leftTown(who);
 }
 /** He had to leave town in a hurry (features/gone): a cart in Israel, a mustache, a sillier name, until the street has forgotten the flower. */

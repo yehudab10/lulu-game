@@ -2,9 +2,9 @@
 /** Ads another story puts in the Back Pages. pin: where it leads. */
 export const ADS = {
     tunkel: { head: "SUPPER IS GETTING COLD", body: "To my husband, who went out for kugel: finish chewing and come home. To everybody else: is the kugel THAT good? Somebody go and check.", sign: "Mrs. Z., on the folding chair, Kings Highway", pin: "midwood:tunkels", say: "“Go in. Eat. COUNT.”" },
-    swain: { head: "DINNER, NO CHARGE", body: "Twelve chairs. Come hungry. Nobody has ever complained afterwards.", sign: "Mr. Swain, silver dome, by the pizza", pin: "hungry:swain", say: "“You wrote so quickly. You ARE hungry.”" },
+    swain: { dark: 1, head: "DINNER, NO CHARGE", body: "Twelve chairs. Come hungry. Nobody has ever complained afterwards.", sign: "Mr. Swain, silver dome, by the pizza", pin: "hungry:swain", say: "“You wrote so quickly. You ARE hungry.”" },
     collar: { head: "SOMEBODY SHOULD GO AWAY", body: "Nicely. Far. I heard there's a girl who once moved a couch.", sign: at => `Collar up, ${at}` , say: "“Don't write. WHISPER.”" },
-    baila: { head: "COMPUTER, SLIGHTLY OPINIONATED", body: "Two stores wouldn't sell it. Two stores also let me go. It runs. It runs its MOUTH.", sign: "Baila, a folding table, after dark", say: "“Come after dark. Bring a sweater. It gets hot, but only on one side.”", pin: "baila" },
+    baila: { dark: 1, head: "COMPUTER, SLIGHTLY OPINIONATED", body: "Two stores wouldn't sell it. Two stores also let me go. It runs. It runs its MOUTH.", sign: "Baila, a folding table, after dark", say: "“Come after dark. Bring a sweater. It gets hot, but only on one side.”", pin: "baila" },
     gate: { head: "TO WHOEVER OPENED IT", body: "It opens by itself now. It opens for the cat. It has never been so happy. Please come and do the garage.", sign: "A neighbor, with a door", say: "“It was YOU? No, no. I'm not angry. I'm COLD.”" },
     chin: { head: "FOUND: ONE CHIN", body: n => `It used to be ${n}'s. Nobody asked for the new one either.`, sign: "Will trade for eyebrows", say: "“Too late. It answers to its own name now.”" },
 };

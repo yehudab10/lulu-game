@@ -58,7 +58,7 @@ export const looked = (S, key) => { const r = S.looks[key]; return r && S.t - r.
 // ── the Back Pages ── rows: [{ id, bait, when }] that may run now → the ones on the page. The same page for a whole played day; whatever she has answered moves to the back.
 export function page(S, rows, evidence = 0) {
     const day = Math.floor(S.t / T.turn), rank = r => (r.first ? -9 : 0) + (S.done[r.id] != null ? 2 + S.done[r.id] / 1e7 : 0) + h01(`${S.seed}:${day}:${r.id}`), sort = L => L.slice().sort((a, b) => rank(a) - rank(b));
-    const bait = evidence >= T.baitFrom ? sort(rows.filter(r => r.bait)).slice(0, 1) : [], L = sort(rows.filter(r => !r.bait)).slice(0, T.ads - bait.length).concat(bait);
+    const bait = evidence >= T.baitFrom ? sort(rows.filter(r => r.bait)).slice(0, 1) : [], all = sort(rows.filter(r => !r.bait)), dark = all.filter(r => r.dark && !r.first).slice(0, 1), L = all.filter(r => r.first || !r.dark || dark.includes(r)).slice(0, T.ads - bait.length).concat(bait);          // (one crooked ad beside the names and the bait: the rest are only odd)
     return L.sort((a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0) || h01(day + a.id) - h01(day + b.id));
 }
 
@@ -84,12 +84,6 @@ export function warned(S, r = dice(S)) { S.flower = null; S.owes = 1; return r <
 
 // ── the other book ── a played day: → "" | "found"
 export const bookDay = (S, r = dice(S)) => (S.book === "flour" && r < T.book.find ? "found" : "");
-
-/** COMBINATIONS (golden rule 5): does the flower make the odd jobs free? h hours of odd jobs, played well, a sensible raid's cost, with and without the flower. rate: coins an hour the jobs make · grow: evidence an hour · raid: what one costs. → [without, with] coins */
-export function combo({ hours = 60, rate, grow, raid, line = 6 }) {
-    const run = flower => { let c = 0, ev = 0, off = 0, helped = 0; for (let m = 0; m < hours * 60; m++) { if (m < off) { ev = Math.max(0, ev - 0.02); continue; } c += rate / 60; ev += grow / 60; if (ev >= line) { if (flower && Math.pow(0.8, helped) > 0.35) { helped++; ev *= 0.5; off = m + T.cold / 60; } else { c -= raid; ev = 0; off = m + 30; } } } return c; };
-    return [run(false), run(true)];
-}
 
 /** The card on the roller: it wants to turn (st: { t, a, v, wob, seed }), she pushes against it, -1…1. */
 export const PRESS = { len: 6.4, fall: 1.3, wind: 1.5, push: 3.4, damp: 2.6, max: 0.85, free: 0.12 };

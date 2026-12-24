@@ -49,8 +49,14 @@ All "ready" rows were tried against the five branches merged together (2026-12-2
 - **`ctx.gone`** is hers alone (a friend sees the cart, nobody at it): agrees with the shop corners, but two players in one place see two different truths about the same person of a story. To check with each story as it lands.
 - **How a friend joins** (left to build): at the flower, she talks to him so that he doesn't look; at the cart, she turns the roller.
 
+## Played (2026-12-24, one long page, everything on; walking by the stick, a car on the highway)
+Desk at Ima's → the ad → out of the front door → 300 m on foot to the cart → a name → the chair's corner → the page turned, the bait, the mustache → the flower → back to the cart, the walk, "heard" → Jerusalem → the letters → a traffic stop with Nebech's "Insurance?" and the false card one after the other.
+- Read right: "Two people in gray asked me which floor you live on" on the street in the middle of it; the Fixer's text after the flower.
+- Fixed: three or four of a day's ads were crooked (one now, beside the names) · the folder was "closed" and two days later they asked for a page out of it (it is shredded now) · a friend saw nobody at the corner (the network refuses a name with a capital letter, silently).
+- By hand (moved, not waited for): the evidence, the played days between the letters. Not played: meeting him in Jerusalem, the raid with the mailbox, the drive between the towns.
+
 ## Money
-Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that could make the odd jobs free (jobs + the flower instead of a raid) is in `weaverules`: far under an honest hour, because the flower shuts the odd jobs for three played hours and the next man looks more often.
+Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that matters is the odd jobs + the flower instead of a raid. At its best the flower makes raids never happen, so `weaverules` holds the ceiling: the odd jobs with no raid ever: ordinary hands 338 an hour, very good 760, perfect 1,042, and since every flower shuts them for three played hours, a perfect player ends near 950 against 900 honest ones. (The first version of this check used made-up raid numbers and proved nothing.)
 
 ## Left
 - When `ctx.estate` (ci/latelulu, `features/estate/map.js`) is on main: a line for the save `weave`. Dies with her name: `looks`, `name` (the false card), `addr`, `ask`, `cold` (the street's grudge), `boss`. Property: `book`. Stays hers: `t`, `seed`, `done`, `told`.
