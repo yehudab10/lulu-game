@@ -5,7 +5,7 @@
 //    rules.js pure (Node test `missingrules`) · data.js every word + place · state.js her save · this: the events, the day, the talk, the paper, ctx.missing
 //    THE WEEK IS EVERYBODY'S (rules.js › townStep / whoIs, from the world's date: who the town talks about, how far it has got, the lookalike, the agents; 0 messages); HERS is what
 //    the town makes of her (S.talk, the facts, whom it suspects), what she found out and did. In a group only the shared half speaks.
-//    street.js what stands on Avenue J at each step (the chair, the order, Kalman, the watch, the meeting) · look.js THE LOOKALIKE
+//    street.js what stands on Avenue J at each step (the free spot, the order, Kalman, the watch, the meeting) · look.js THE LOOKALIKE
 //  ctx.missing = { on, step, talk, facts(), suspects(), sheIs(), clue(what, o), calm(how, w), theory(t), paper(), letters(), line(where), debug }
 //    quiet.js the Bureau looking into it, the board, and solving it
 //  events missing:bureau { how } · missing:solved { id, how } · missing:step { step, was } · missing:clue { what, w, on } · missing:look { phase, how }

@@ -6,7 +6,7 @@ export const SWITCH = { on: true };                      // `?missing=0` off for
 export const TUNE = { town: "midwood", day: 25, wake: 6, far: 62, line: 0.4, near: 9, sayGap: 16, hire: 90, stay: 120, back: 2, wait: 4 };      // day: minutes of play that make a day (or the calendar) · wake: minutes till the first small thing · hire / stay: coins
 /** Local metres in Midwood; h: the way it faces (0 = toward the street on the north side). */
 export const AT = {
-    chair: { x: -52.4, z: 237.4, h: 0 }, stool: { x: -36.2, z: 237.5, h: 0 }, mail: { x: -43.2, z: 236.72, h: 0 }, kalman: { x: -47.6, z: 238.6, h: 1.1 },
+    spot: { x: -56, z: 240.45, h: 0 }, order: { x: -36.2, z: 237.5, h: 0 }, mail: { x: -43.2, z: 236.72, h: 0 }, kalman: { x: -47.6, z: 238.6, h: 1.1 },
     watch: { x: -24.5, z: 237.7, h: 1.3 }, watch2: { x: -25.4, z: 238.9, h: 1.3 }, zev: { x: -17.6, z: 238.2, h: 0.3 }, meet: { x: -56, z: 251.6, h: Math.PI },
     look: { x: 30.5, z: 238.2, h: 0 }, door: { x: 67, z: 237.6 },
 };
@@ -16,17 +16,17 @@ export const WHO = {
     fruma: { name: "Fruma from the watch", emoji: "🔦", color: "#2E7D32", key: "npcWoman", colors: { Top: "#2E7D32", Bottom: "#263238", Hair: "#5D4037" }, wear: ["specs"] },
     lazer: { name: "Lazer from the watch", emoji: "🔦", color: "#EF6C00", key: "npcMan", colors: { Top: "#EF6C00", Bottom: "#263238", Hair: "#212121" }, wear: ["cap"] },
     zev: { name: "Zev Tunkel", emoji: "🥪", color: "#546E7A", key: "npcMan", colors: { Top: "#78909C", Bottom: "#37474F", Hair: "#4E342E" }, wear: [] },
-    chair: { name: "Mrs. Birenbaum", emoji: "📋", color: "#6A1B9A", key: "npcWoman", colors: { Top: "#6A1B9A", Bottom: "#212121", Hair: "#BDBDBD" }, wear: ["specs"] },
+    head: { name: "Mrs. Birenbaum", emoji: "📋", color: "#6A1B9A", key: "npcWoman", colors: { Top: "#6A1B9A", Bottom: "#212121", Hair: "#BDBDBD" }, wear: ["specs"] },
 };
 /** The lookalikes: they come from Cleveland, one after another. */
 export const LOOK = { m: ["Baruch Kugler", "Mr. Sender Lampert", "Yudel Fine"], f: ["Bryna Kugler", "Mrs. Sheva Lampert", "Yocheved Fine"] };
 
 export const L = {
     // ── step 1: things. {n} somebody who's gone ──
-    chair: ["A chair with a coat on it. It's been saved for {n}. Nobody dares sit.", "The coat's still on the chair. Somebody brushed it.", "Somebody put a cushion under the coat."],
-    stool: ["One tuna on rye, extra pickle. \"{n}.\" Nobody picked it up. The pickle's gone, though.", "A fresh one today. They keep MAKING it. \"What if somebody walks in and it's not ready?\"", "The note says: \"{n}, PAID. By whom? Come in and discuss.\""],
+    spot: ["A free parking spot. On Avenue J. It was {n}'s. Nobody trusts it.", "Somebody circled it twice and drove on.", "A man stopped, got out, looked at it from all four sides, and went to park in Queens."],
+    order: ["One tuna on rye, extra pickle. \"{n}.\" Nobody picked it up. The pickle's gone, though.", "They're arguing inside about who pays for it. It's a four-dollar sandwich. They're on the second hour.", "The note says: \"{n}, PAID. By whom? Come in and discuss.\""],
     mail: ["{n}'s mail slot. It won't close. Three catalogs, a phone bill, and a coupon for a haircut.", "The mailman folded the catalog into a hat. He's trying things.", "Somebody pushed it all in with a broom. It pushed back."],
-    look: { chair: "🪑 A SAVED CHAIR", stool: "🥪 SOMEBODY'S ORDER", mail: "📬 A FULL MAIL SLOT" },
+    look: { spot: "🅿️ A FREE PARKING SPOT", order: "🥪 SOMEBODY'S ORDER", mail: "📬 A FULL MAIL SLOT" },
     // Kalman argues with the air
     kal: ["…and I say it's a TUESDAY kind of soup! *waits* …Nothing.", "You're wrong! *waits* You're WRONG, I said! …He'd have said something by now.", "Louder is not righter! *looks at nobody* That was HIS line."],
     kalAsk: "Every day, eleven o'clock, me and {n}. Thirty years. We never agreed on ONE thing. Now I'm right about everything. It's TERRIBLE.", kalAgain: "You're back. Good. I have an opinion.",
@@ -40,7 +40,7 @@ export const L = {
         "Every one of them had a couch. Think about it. Do YOU have a couch?", "It's a club. You disappear, and then you get a newsletter.", "Somebody very rich collects them. Like stamps. But they sit up.", "They moved to New Jersey and they're ashamed.", "It's the mattress store. Nobody's ever seen anybody come out with a mattress."],
     they: "They say {w}. I didn't see it. I saw somebody who saw it.",
     her: ["…and who was there EVERY time? I'm not pointing. This is just how my arm hangs.", "Oh. It's you. I was just going. Away from here.", "Lulu! We were just talking about… bread."],
-    better: "Never mind that now: {b}.", door: ["*through the door* Who is it? …Say something only Lulu would say.", "*two locks, a chain, a chair being moved* …One minute. I'm counting us.", "*an eye in the peephole* Step back. Turn around. …All right, it's your bag."],
+    better: "Never mind that now: {b}.", door: ["*through the door* Who is it? …Say something only Lulu would say.", "*two locks, a chain, a refrigerator being moved* …One minute. I'm counting us.", "*an eye in the peephole* Step back. Turn around. …All right, it's your bag."],
     // ── the paper ──
     by: "by Yenta Kvetchman",
     paper: { 3: ["WHERE IS EVERYBODY? AND WHO'S PAYING THEIR TAB?", "WE'RE CALLING THEM \"THE SUITCASE LADY\". WE HAVE A HUNCH.", "{n}: ON A CRUISE? WE ASK A MAN WHO WAS ONCE ON A CRUISE"], 4: ["WATCH WATCHES MAN. MAN EATS SANDWICH.", "WHO IS \"THE SUITCASE LADY\"? (SHE SELLS SUITCASES)", "EXPERT: \"PEOPLE GO SOMEWHERE.\" MORE ON PAGE 4"], 5: ["EVERYBODY ACCUSES EVERYBODY. COFFEE RUNS OUT.", "THE WHOLE AVENUE HAS AN ALIBI. IT'S THE SAME ONE."] },
@@ -56,13 +56,13 @@ export const L = {
     zevAsk: "Excuse me. Do I look like somebody? Two people have been shining a light on my lunch. I sell doorknobs. I've never made anybody disappear. I can't make a doorknob disappear. I have FOUR THOUSAND.",
     zevOpts: ["Eat with me, over there, next to them", "Keep your head down", "‹ I have to go"], zevGood: ["Next to them? *sits down* Hello. I'm Zev. Tuna?", "…He offered us HALF. *lowers the flashlight* Nobody who takes people away gives you HALF."], zevBad: "Down. Good. *chews at the ground* …They're writing AGAIN.",
     // ── step 5: the meeting ──
-    meetAsk: "Sit, sit. Everybody in this circle knows something. Me, I know the coffee's finished. We'll go around. One at a time. You first. No, ME first.",
-    meet: [["chair", "I accuse the elevator."], ["kalman", "I accuse HER. She counted the chairs before anybody sat."], ["fruma", "I accuse the man who said \"What meeting?\" That's exactly what he'd say."], ["zev", "I brought doorknobs. For everybody. …Why is it quiet?"], ["lazer", "I accuse myself. I've got nothing at home till six."]],
+    meetAsk: "Come in, come in. There's no in, it's a sidewalk. Everybody in this circle knows something. Me, I know the coffee's finished. We'll go around. One at a time. You first. No, ME first.",
+    meet: [["head", "I accuse the elevator."], ["kalman", "I accuse HER. She counted the cookies before anybody ate."], ["fruma", "I accuse the man who said \"What meeting?\" That's exactly what he'd say."], ["zev", "I brought doorknobs. For everybody. …Why is it quiet?"], ["lazer", "I accuse myself. I've got nothing at home till six."]],
     meetQ: "And YOU, Lulu? You're out all day. You see everybody. So: who is it?", meetOpts: ["Me. It's me.", "Maybe they just wanted to go somewhere", "The elevator. Obviously."],
     meetA: { me: ["*silence* …YOU? You can't PARK. *everybody laughs till somebody needs water*", "*nobody laughs* …She said it like it was a joke. Didn't she? Say it was a joke."], went: ["Go somewhere? From HERE? *thinks* …With WHOM? *thinks harder* …Is it warm there?"], lift: ["THANK you. *writes* The elevator. All in favor? …It's unanimous. Somebody tell the elevator."] },
     meetEnd: "Meeting closed. Nobody did it, everybody's sorry, and somebody took my pen. NOBODY LEAVES. …All right, leave.",
     meetOn: "Still going. It's about the minutes of the last hour. Nobody agrees who coughed.",
-    labels: { kalman: "💬 A MAN ARGUING WITH NOBODY", kalman2: "💬 KALMAN", watch: "🔦 THE NEIGHBORHOOD WATCH", zev: "💬 A MAN WITH A SANDWICH", meet: "🪑 SIT DOWN AT THE MEETING" },
+    labels: { kalman: "💬 A MAN ARGUING WITH NOBODY", kalman2: "💬 KALMAN", watch: "🔦 THE NEIGHBORHOOD WATCH", zev: "💬 A MAN WITH A SANDWICH", meet: "📋 JOIN THE MEETING" },
 };
 /** The lookalike. {n} who he looks like · {m} his own name · {t} what everybody says about {n}. */
 export const K = {
@@ -119,15 +119,15 @@ export const B = {
     half: "WANTED to? *writes* Can you show me one thing that says so?", halfYes: "*reads the postcard twice* \"The pickles here are different.\" …Nobody who's in trouble writes about PICKLES. *closes the folder* We were never here. I'll take the pastry.", halfNo: "\"She says so.\" *underlines it* I'll put it next to your picture.",
     leadA: { lift: "The ELEVATOR. Stroh! Bring the long ladder and the short questions.", clev: "Cleveland. *sighs* It's always Cleveland.", zev: "The sandwich. We thought so. NOBODY likes tuna that much." }, leadBack: { lift: "We rode the elevator for two days. It goes up. Then it goes down. Who told us… oh. YOU did.", clev: "We've been to Cleveland. Everybody was home.", zev: "He gave us each a doorknob. He's the nicest man we ever followed. Why did you send us to him?" },
     give: "I'll tell you where {n} is", giveA: "*writes an address* …{He} sells WHAT? By the SEA? *looks at the pastry* …Is it warm?", giveNews: "{N}, FOUND: \"I WAS NEVER LOST, I WAS BUSY\"", home: "{n} will come home. For one day ({c} 💰)", homeA: "One day is enough. If somebody can come home, they can also NOT come home. That's just being a grown-up. *closes the folder*",
-    homeSay: ["I'm on VACATION! From YOU! All of YOU!", "Who took my chair? …Put the coat BACK. I'm leaving again at six.", "Thirty years I argue with Kalman, I'm gone a minute and he found somebody BETTER?"], homeAsk: "You sent me a ticket so I'd come and be yelled at. For one day. …It's nice. I'd forgotten how LOUD they love you. My plane's at six.",
+    homeSay: ["I'm on VACATION! From YOU! All of YOU!", "Who's in my SPOT? …Nobody? NOBODY? What's WRONG with you people?", "Thirty years I argue with Kalman, I'm gone a minute and he found somebody BETTER?"], homeAsk: "You sent me a ticket so I'd come and be yelled at. For one day. …It's nice. I'd forgotten how LOUD they love you. My plane's at six.",
     credit: "I found {n}. All by myself.", creditA: ["YOU found him? *a small medal, out of a drawer that's full of small medals* And {c} coins. The Bureau thanks you.", "…How did you know where to LOOK?"], creditNo: "Another one? You're VERY good at finding people. *takes out a fresh piece of string*",
     closed: "*eats, slowly, a real bite* We were never here. I'm only here for the pastry. It turns out it's GOOD.",
-    visit: ["Miss? You're in the middle of our board. We thought it's only polite to say it in person.", "We're not accusing. We have a chair, a folder and half a pastry."], visitOver: "Then we'll find one ourselves. *looks at a postcard with a magnifying glass* …\"Orange.\" That narrows it down.",
+    visit: ["Miss? You're in the middle of our board. We thought it's only polite to say it in person.", "We're not accusing. We have a folder, a pen and half a pastry."], visitOver: "Then we'll find one ourselves. *looks at a postcard with a magnifying glass* …\"Orange.\" That narrows it down.",
     // what's true, in pieces
     clue: {
-        warm: { stool: "…There's something under the napkin. A luggage tag. ONE WAY.", mail: "…Between the catalogs: a postcard with an orange on it. No name. \"The pickles here are different.\"", chair: "…In the coat pocket: a receipt for sun cream. The BIG one.", kalman: "You know what {he} asked me, the last time? How you say \"no onions\" in Hebrew. I said, WHO asks for no onions?" },
-        dishes: { stool: "…The bill's stapled to it. From a restaurant. \"UNPAID\", three times, and a little drawing of a sponge.", mail: "…Between the catalogs: a newsletter. \"THE DRYING RACK, issue 40.\" From a basement?", chair: "…In the coat pocket: one rubber glove. Yellow. It smells of kugel.", kalman: "You know what {he} said, the last time? \"I'll just have the kugel, how much can a kugel BE?\"" },
-        dinner: { stool: "…There's an envelope under the napkin. Gold edges. \"DINNER. Come hungry.\"", mail: "…Between the catalogs: a thank-you note on paper thicker than my sandwich. \"You were a wonderful sport.\"", chair: "…In the coat pocket: a place card, with a number instead of a name.", kalman: "You know what {he} said, the last time? \"I'm going up to a big house for dinner. They're sending a CAR.\" Who sends a CAR?" },
+        warm: { order: "…There's something under the napkin. A luggage tag. ONE WAY.", mail: "…Between the catalogs: a postcard with an orange on it. No name. \"The pickles here are different.\"", spot: "…Under the cone: a receipt for sun cream. The BIG one.", kalman: "You know what {he} asked me, the last time? How you say \"no onions\" in Hebrew. I said, WHO asks for no onions?" },
+        dishes: { order: "…The bill's stapled to it. From a restaurant. \"UNPAID\", three times, and a little drawing of a sponge.", mail: "…Between the catalogs: a newsletter. \"THE DRYING RACK, issue 40.\" From a basement?", spot: "…Under the cone: one rubber glove. Yellow. It smells of kugel.", kalman: "You know what {he} said, the last time? \"I'll just have the kugel, how much can a kugel BE?\"" },
+        dinner: { order: "…There's an envelope under the napkin. Gold edges. \"DINNER. Come hungry.\"", mail: "…Between the catalogs: a thank-you note on paper thicker than my sandwich. \"You were a wonderful sport.\"", spot: "…Under the cone: a place card with a 7 on it and a soup stain.", kalman: "You know what {he} said, the last time? \"I'm going up to a big house for dinner. They're sending a CAR.\" Who sends a CAR?" },
     },
     clueIt: "That's {k}. I'm not saying I'm a detective. I'm saying I'm holding a clue.", clueN: ["one thing", "two things", "three things. I think I KNOW", "everything there is to know"],
     tell: "I know where {n} is", tellQ: "You KNOW? *puts down his whole opinion* …Where?", tellA: { warm: "Somewhere warm. On purpose", dishes: "In a basement, washing dishes", dinner: "In a very big house, after dinner", lift: "In the elevator" }, tellNo: "That's the stupidest thing I ever heard. *thinks* …And I've been to every meeting. Look again.",
@@ -143,7 +143,7 @@ export const D2 = {
     fib: ["*his hand goes up and straightens his cap. It was straight.*", "*he takes his cap off, looks into it, puts it back*", "*two fingers on the brim, just for a second*"], true: ["*his hands hang there like two gloves*", "*he points at the sky with both hands, to make a point*", "*he's so busy being right that he drops his keys*"],
     call: ["He means it", "He's fibbing"], said: ["*my friend nods* He means it.", "*my friend tugs at a cap that isn't there* He's FIBBING."], look: "Look at your friend: is Kalman fibbing?", watch: "Watch his hands…", alone: "*it's only you now, and you didn't see his hands* …So? You believe me?", left: "My friend's gone. Well. I'll come back and ask him myself.",
     yes: ["…All RIGHT. How did you KNOW? *hands over a napkin with something on it*", "*looks from one to the other* You two should be on a committee. Here, this was in the pocket.", "Enough! Take it! I was keeping it for somebody who ASKS."], no: ["HA! Wrong! *delighted* Next!", "WRONG. Oh, this is a good day.", "No! No! *wipes his eyes* I haven't been misunderstood like this in WEEKS."],
-    know: "Three things on one napkin. I think I KNOW. I'll tell Kalman myself.", some: "It's something. The rest is lying around on the avenue: a chair, a sandwich, a mail slot.",
+    know: "Three things on one napkin. I think I KNOW. I'll tell Kalman myself.", some: "It's something. The rest is lying around on the avenue: a parking spot, a sandwich, a mail slot.",
 };
 /** 🧳 The name in the paper, and 📷 the photograph (fall.js). */
 export const N3 = {

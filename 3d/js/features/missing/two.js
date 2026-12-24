@@ -28,7 +28,7 @@ async function play() {
     chip(D2.goal[P2.role]); put(-1, 0); for (let t = 0; !near() || V.busy || ctx.dialogOpen; t++) { if (!P2.on || !live() || t > 900) return; await sleep(200); } V.busy = true; put(-1, 1); chip("");
     { const v = got(-1); if (v !== 1) { chip(D2.wait); for (let t = 0; t < 600; t++) { const w = got(-1); if (w === undefined || w === 1 || got(0) != null || !P2.on || !near()) break; await sleep(200); } chip(""); } }
     await say("Lulu", D2.brief[P2.role], { emoji: "🔎", color: "#E91E63", auto: 6 });
-    for (let r = 0; r < 3 && P2.on; r++) { P2.round = r; if (!near()) return; const ok = P2.role === "ask" ? await askRound(r) : await watchRound(r); if (ok == null) return; if (ok) { P2.right++; const f = who(), k = ["stool", "mail", "chair", "kalman"].find(x => !(S.truth && S.truth.id === f.id && S.truth.have.includes(x))); if (k && R.learn(S, k, f)) { saveSoon(); note("truth", { k, two: 1 }); } } const a = kal(); if (a) a.act(ok ? "nod" : "laugh"); await K_(ok ? D2.yes[r % D2.yes.length] : D2.no[r % D2.no.length]); }
+    for (let r = 0; r < 3 && P2.on; r++) { P2.round = r; if (!near()) return; const ok = P2.role === "ask" ? await askRound(r) : await watchRound(r); if (ok == null) return; if (ok) { P2.right++; const f = who(), k = ["order", "mail", "spot", "kalman"].find(x => !(S.truth && S.truth.id === f.id && S.truth.have.includes(x))); if (k && R.learn(S, k, f)) { saveSoon(); note("truth", { k, two: 1 }); } } const a = kal(); if (a) a.act(ok ? "nod" : "laugh"); await K_(ok ? D2.yes[r % D2.yes.length] : D2.no[r % D2.no.length]); }
     if (P2.on) await say("Lulu", R.canTell(S, who()) ? D2.know : D2.some, { emoji: "🔎", color: "#E91E63" });
 }
 async function askRound(r) {

@@ -184,6 +184,7 @@ export default {
         { street: "Kings Hwy", d: -1.75, from: khA(CIA) + 14, to: khA(E15) - 14, gap: 6.3 },
         { street: "Kings Hwy", d: -5.25, from: khA(CIA) + 18, to: khA(E15) - 16, gap: 7.4 },
     ],
+    noPark: [{ x: -56, z: 240.4, r: 4 }],                          // (the one free spot on Avenue J, for everybody: nobody trusts it — features/missing)
     blocked: [
         { street: "Avenue J", dir: 1, from: CIA, to: E15 },            // the double-parking in front of the pizza store
         { street: "Kings Hwy", dir: -1, from: khA(CIA) + 1, to: khA(E15) + 1 },   // Kings Hwy, 1 pm, a Sunday
