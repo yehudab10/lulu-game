@@ -6,6 +6,7 @@ import { roundRect } from "../interiors/fx.js";
 import { textPlane } from "../../core/sets.js";
 import { BRAND } from "./data.js";
 import { BY_ID } from "./rules.js";
+import { slice, whole, stickOn } from "./kumquatmodel.js";
 
 /** The mark: a top. (canvas: middle x, middle y, height) */
 export function drawTop(g, x, y, s, body = BRAND.gold) {
@@ -20,16 +21,17 @@ function paint(g, w, h) {
     ["#E8833A", "#7A6FD6", "#2F7D4A"].forEach((c, i) => { g.fillStyle = c; roundRect(g, w * (0.07 + i * 0.15), h * 0.14, w * 0.115, h * 0.18, 8); g.fill(); }); drawTop(g, w * 0.88, h * 0.24, h * 0.2);
 }
 /** The lit part: dark until light(). */
-function screen(rt, w, h) {
-    const mat = rt.own(new THREE.MeshBasicMaterial({ color: "#12152a", toneMapped: false })), m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), mat); let tex = null; m.name = "ComputerScreen";
+function screen(rt, w, h, pic = paint, round = false) {
+    const mat = rt.own(new THREE.MeshBasicMaterial({ color: "#12152a", toneMapped: false })), m = new THREE.Mesh(rt.own(round ? new THREE.CircleGeometry(w, 40) : new THREE.PlaneGeometry(w, h)), mat); let tex = null; m.name = "ComputerScreen";
     const light = on => {
-        if (on && !tex) { const c = document.createElement("canvas"); c.width = 256; c.height = 160; paint(c.getContext("2d"), 256, 160); tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace; }
+        if (on && !tex) { const c = document.createElement("canvas"); c.width = 256; c.height = round ? 256 : 160; pic(c.getContext("2d"), 256, c.height); tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace; }
         mat.map = on ? tex : null; mat.color.set(on ? "#ffffff" : "#12152a"); mat.needsUpdate = true;
     };
     return { m, light };
 }
 /** m: its row in rules.js (To Go is thin and has nothing stuck on it yet; Extra Crispy is a size up). */
-export function laptop(rt, m = BY_ID.l14) {
+export function laptop(rt, m = BY_ID.l14, stuck = "") { const C = m.sys === "kumquat" ? slice(rt, m, screen) : latke(rt, m); if (stuck) stickOn(rt, C, m, stuck); return C; }
+function latke(rt, m) {
     const slim = m.where === "bag", k = m.big ? 1.14 : slim ? 0.92 : 1;
     const g = new THREE.Group(), lid = new THREE.Group(), base = new Kit(), top = new Kit(), S = screen(rt, 0.325, 0.2);
     base.box(0.36, slim ? 0.01 : 0.016, 0.25, m.color, 0, 0.008, 0).box(0.31, 0.003, 0.115, "#2B2D42", 0, 0.0175, -0.035).box(0.1, 0.002, 0.06, m.dark, 0, 0.0172, 0.075);
@@ -43,8 +45,8 @@ export function laptop(rt, m = BY_ID.l14) {
     return { g, light: S.light, lid, open: -0.32, shut: Math.PI / 2 - 0.02 };
 }
 /** The one everybody may use (m null), or The Kugel: a bigger screen in a noodle-gold case. */
-export function deskComputer(rt, m = null) {
-    if (m) return kugel(rt, m);
+export function deskComputer(rt, m = null, o = {}) {
+    if (m) return m.id === "whole" ? whole(rt, m, screen, o) : kugel(rt, m);
     const g = new THREE.Group(), K = new Kit(), S = screen(rt, 0.43, 0.27);
     K.box(0.5, 0.36, 0.07, "#E7DFCB", 0, 0.3, -0.12).box(0.46, 0.3, 0.004, "#1B1E36", 0, 0.31, -0.083).box(0.32, 0.26, 0.16, "#D9CFB6", 0, 0.29, -0.22).box(0.1, 0.12, 0.08, "#CFC4A8", 0, 0.07, -0.16).box(0.28, 0.02, 0.2, "#D9CFB6", 0, 0.01, -0.14);
     K.box(0.03, 0.022, 0.004, BRAND.gold, 0, 0.142, -0.083);
@@ -79,7 +81,7 @@ export function babka(rt) {
 }
 /** Put place `P` in room `rt`: → { P, light(on), lid, … , seat, stand, col } (index.js makes it something she can sit down at). */
 export function build(rt, P, m = null, o = {}) {
-    const C = o.empty ? { g: Object.assign(new THREE.Group(), { name: "EmptyDesk" }), light: () => {}, lid: null } : o.babka ? babka(rt) : (m ? m.kind : P.kind) === "laptop" ? laptop(rt, m || undefined) : deskComputer(rt, m); C.P = P; C.m = m; if (o.empty) { const l = label(rt, o.empty, 0.3, 0.17); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.012, 0.02); C.g.add(l); }
+    const C = o.empty ? { g: Object.assign(new THREE.Group(), { name: "EmptyDesk" }), light: () => {}, lid: null } : o.babka ? babka(rt) : (m ? m.kind : P.kind) === "laptop" ? laptop(rt, m || undefined, o.stuck) : deskComputer(rt, m, o); C.P = P; C.m = m; if (o.empty) { const l = label(rt, o.empty, 0.3, 0.17); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.012, 0.02); C.g.add(l); }
     if (P.set === "own") { C.g.position.set(...P.at); C.g.rotation.y = C.lid ? -0.12 : 0; rt.add(C.g); return Object.assign(C, { seat: { x: P.seat[0], y: 0, z: P.seat[1], ry: P.seat[2] }, stand: P.stand, col: P.col }); }
     const all = new THREE.Group(), f = furniture(m || o.empty ? "laptop" : P.kind); C.g.position.set(-0.03, 0.76, -0.02); all.add(f, C.g);
     if (P.sign) { const s = textPlane(P.sign, { w: 1.1, h: 0.3, bg: "#FFFDE7", fg: "#5D4037", font: 44 }); rt.own(s.material, s.material.map); s.position.set(0, P.signY || 1.75, -0.33); all.add(s); }

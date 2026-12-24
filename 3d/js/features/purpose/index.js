@@ -108,14 +108,14 @@ on("interior:enter", e => {
     try { enterStore(); const rt = current(); if (rt && rt.hot) groceriesHot(rt); } catch (err) { console.error("[purpose] groceries", err); }
 });
 
-// ── 👯 a friend at her table gets the meal too: the host says so in her party state for a moment (d.x.pc = "home|t") ──
+// ── 👯 a friend at her table gets the meal too: the host says so in her party state for a moment (d.x.pm = "home|t"; "pc" is her parked car, which wiped it) ──
 const SHARE = { clearT: 0, seen: "", t: 0 };
 on("purpose:serve", () => {
     const P = ctx.party;
     if (!P || !P.active || !P.setX || RE_CUR.mode !== "owner" || !RE_CUR.rec) return;
-    try { P.setX("pc", `${RE_CUR.rec.id}|${Date.now()}`); } catch (err) { /* */ }
+    try { P.setX("pm", `${RE_CUR.rec.id}|${Date.now()}`); } catch (err) { /* */ }
     clearTimeout(SHARE.clearT);
-    SHARE.clearT = setTimeout(() => { try { P.setX("pc", null); } catch (err) { /* */ } }, SHARE_MS);
+    SHARE.clearT = setTimeout(() => { try { P.setX("pm", null); } catch (err) { /* */ } }, SHARE_MS);
 });
 const SHARE_MS = 20000;
 hook("hud", dt => {
@@ -126,7 +126,7 @@ hook("hud", dt => {
     try {
         for (const pl of P.players || []) {
             if (pl.me) continue;
-            const pe = P.peer && P.peer(pl.uid), v = pe && pe.x && pe.x.pc;
+            const pe = P.peer && P.peer(pl.uid), v = pe && pe.x && pe.x.pm;
             if (typeof v !== "string" || v === SHARE.seen) continue;
             const [home, t] = v.split("|");
             if (home !== RE_CUR.rec.id || !(Date.now() - (+t || 0) < SHARE_MS + 5000)) continue;

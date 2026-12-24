@@ -197,7 +197,11 @@ module.exports = {
       // a picture of it: on foot in the street by the car, the alarm going again (another bump), on a lit blink
       if (await onFoot()) {
         const at = await g(`(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN, r = ctx.world.road, P = { x: O.x + p.x, z: O.z + p.z }, n = r.nearest(P.x, P.z, ctx.car.s, {}), q = r.point(n.s, 0, {});
-          const dx = q.x - P.x, dz = q.z - P.z, L = Math.hypot(dx, dz) || 1; return { x: P.x + dx / L * 4.5, z: P.z + dz / L * 4.5, cx: P.x, cz: P.z }; })()`);
+          let dx = q.x - P.x, dz = q.z - P.z, L = Math.hypot(dx, dz) || 1;
+          // (…but never in a building: that way there can be a house wall, and she and the camera stood in it. The first way round the car with open ground for both)
+          const open = (x, z) => ![0.6, 1.4].some(y => window.__qa.solidAt(x, z, y, 0.45, 0.8)), a0 = Math.atan2(dx, dz);
+          for (let k = 0; k < 16; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, sx = Math.sin(a), sz = Math.cos(a); if ([4.5, 7.5, 11].every(d => open(P.x + sx * d, P.z + sz * d))) { dx = sx; dz = sz; L = 1; break; } }
+          return { x: P.x + dx / L * 4.5, z: P.z + dz / L * 4.5, cx: P.x, cz: P.z }; })()`);
         await standAt(at.x, at.z, { x: at.cx, z: at.cz, pitch: 0.3 });
         await t.L(`import("./js/core/ctx.js").then(m => { const p = window.__pc; if (p && p.live) m.emit("town:parkedHit", { impact: 3, key: p.key, obj: p.live.obj, alarm: true }); })`);
         let lit = false;
