@@ -132,7 +132,7 @@ export async function play(rt, co, { S, finish }) {
         // back in the big chair, and up
         N.mode = "chair"; const C = AT.corner; p.obj.position.set(C.x, SEAT_Y, C.z); p.obj.rotation.set(0, C.ry, 0); st.rec.pose = { sit: true }; me.position.set(3.6, 0, 4.0); me.rotation.y = 0.45; for (const f of off.splice(0)) f(); if (A) { A.busy = true; A.rec.p.obj.position.set(2.75, 0, 3.7); A.rec.p.obj.rotation.y = 0.9; A.rec.pose = {}; }
         F.to({ pos: [2.6, 1.75, 3.5], look: [4.4, 1.0, 5.6], fov: 46, up: { pos: [3.9, 1.7, 2.9], look: [4.15, 1.05, 5.6], fov: 62 } }, { k: 9 }); await rt.wait(1.1); N.lids(); N.mode = ""; p.idleRole = null; N.shade.visible = false; tone(520, 0.1, "triangle", 0.09); if (p.act) p.act("cheer");
-        for (const l of L.wake[how]) await rt.say(B.name, l, { emoji: how === "caught" ? "😳" : "😃", color: "#37474F", person: p });
+        for (const l of L.up[how]) await rt.say(B.name, l, { emoji: how === "caught" ? "😳" : "😃", color: "#37474F", person: p });
         const pay = R.T.pay[how]; if (pay) { wallet.add(pay); H.toast(L.envelope(pay), "gold"); } finish(co, how, picks, dinner); emit("stat", { id: "bossNaps", n: 1 }); emit("bossnap:done", { co, how, picks: picks.length, dinner, name: B.name, sir: B.sir, company: ctx.corp.company(co)?.name || co });
         return how;
     } finally {
