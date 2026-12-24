@@ -91,6 +91,9 @@ function make(friends, second = false) {
     // ── the same race ──
     for (const P of [A, B]) await P.L(`__lulu3d.ctx.coney.go({ x: ${P === A ? -20 : -18.5}, z: 73.2, h: Math.PI })`); await A.frames(30); await B.frames(30);
     const k0 = await A.game(`ctx.arcade.tickets`);
+    // (they walk up while a race is on, so both are in the next one: a press either side of the bell is two different races, as it should be)
+    await A.L(`Promise.all([import("./js/features/coneypark/kit.js"), import("./js/features/coneypark/rules.js")]).then(([K, R]) => { window.__dash = () => R.round(K.now("dash")); return true; })`);
+    if (!await A.until(`(r => r.phase === "race" && r.left > 12)(window.__dash())`, "a race is on", 200000)) return;
     await Promise.all([A, B].map(P => P.game(`(${D}.skee.start(), true)`)));
     if (!await both(`${H}.game && ${H}.game.lane != null`, "at the counter", 30000)) return;
     const racing = `${H}.game && document.querySelector("#arcBoard").textContent.includes("time")`; if (!await both(racing, "the bell", 200000)) return;

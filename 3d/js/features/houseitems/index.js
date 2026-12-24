@@ -44,10 +44,13 @@ const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun" &
 const F = () => (ctx.foot && ctx.foot.debug && ctx.foot.debug.F) || null;
 // (the hand can also hold the 🌶️ pepper spray she bought: the slot after the bag — then the item button is garage's spray)
 // (ci/props: the hand can be EMPTY — `S.away`: everything is in her pockets; a press takes the next thing out)
-const cur = () => (!S.away && S.hand < S.bag.length ? S.bag[S.hand] : null);
-const pocketed = () => !!(S.away && S.bag.length);
+// (💻 features/computer: a thing that isn't from a house but is in her bag all the same — { id, on(), emoji, name, make(), plan() → { label, short }, use() }. It never takes a pocket, and it's in her hand only when she swaps to it)
+const CARRY = [], carried = () => CARRY.filter(d => { try { return d.on(); } catch (e) { return false; } });
+const ext = () => { const d = R.ext ? carried().find(x => x.id === R.ext) : null; if (R.ext && !d) R.ext = ""; return d || null; };
+const cur = () => (!R.ext && !S.away && S.hand < S.bag.length ? S.bag[S.hand] : null);
+const pocketed = () => !!(!R.ext && S.away && S.bag.length);
 const pepperN = () => { try { return shared.get().pepperSpray | 0; } catch (e) { return 0; } };
-const slots = () => S.bag.length + (pepperN() > 0 ? 1 : 0);
+const plain = () => S.bag.length + (pepperN() > 0 ? 1 : 0), slots = () => plain() + carried().length;
 const driving = () => !!(ctx.state === "playing" && ctx.car && !(ctx.foot && ctx.foot.active));
 
 // ── the bag ──────────────────────────────────────────────────────────────
@@ -76,8 +79,11 @@ function gone(i = S.hand) {
     log("gone", { id: it.id });
 }
 export function swap() {
-    const n = slots();
-    if (n < 2 && !(n === 1 && S.away)) return false;
+    const n = plain(), C = onFoot() ? carried() : [], i = C.findIndex(d => d.id === R.ext);
+    if (C.length && (i >= 0 || !n || (!S.away && S.hand + 1 >= n))) {          // (…and after the last pocket: what else is in her bag, then empty hands or the first thing again)
+        const d = C[i + 1]; R.ext = d ? d.id : ""; if (!d) { S.hand = 0; S.away = !n || !S.bag.length ? false : S.away; } R.chipKey = ""; saveSoon(); act(d ? "TAKE" : "STOW", { held: () => R.prop }); if (d) say(`*takes the ${d.name} out*`); else if (n) say(cur() ? `*swaps to the ${ITEMS[cur().id].name}*` : "*puts it away*"); return true;
+    }
+    R.ext = ""; if (n < 2 && !(n === 1 && S.away)) return false;
     S.hand = (S.hand + 1) % n; S.away = false; saveSoon();      // (from an empty hand too: the NEXT thing comes out)
     if (onFoot()) act("TAKE", { held: () => R.prop });
     const it = cur();
@@ -159,6 +165,7 @@ const lbl = (k, id) => fill(LABELS[k] || LABELS.SHOW, { e: ITEMS[id] ? ITEMS[id]
  *  a chasing cop, a context row) — a loss nobody asked for takes a second press (ci/props: a first press never throws
  *  away, eats or gives something she can't get back). Nothing to do here → STOW (put it away), never a pointless hat. */
 export function plan(it = cur()) {
+    if (!it && ext()) { const p = ext().plan(); return { verb: "CARRY", label: p.label, short: p.short, lose: false, asked: true }; }
     if (!it) {
         if (!pocketed()) return null;
         const nx = S.bag[Math.min(S.hand, S.bag.length - 1)];
@@ -193,6 +200,7 @@ export function use(opts = {}) {
     if (!onFoot()) return null;
     const it = cur(), pl = plan(it);
     if (!pl) return null;
+    if (pl.verb === "CARRY") { const d = ext(), away = d.use() === "away"; if (away) { act("STOW", { held: () => R.prop }); R.ext = ""; } R.chipKey = ""; return { verb: "CARRY", target: d.id }; }
     if (pl.verb === "TAKE") return takeOut();
     if (pl.verb === "STOW") return stow();
     if (pl.lose && !pl.asked && !opts.sure) {
@@ -420,14 +428,14 @@ function luluPerson() { const f = F(); return f && f.lulu; }
 /** (💥 a wind-up / a hit of features/ruckus is a scripted moment on foot: the thing stays in her hand, and friends hear of it) */
 const inHerHand = () => onFoot() || !!(ctx.foot && ctx.foot.active && ctx.state === "footRun" && ctx.ruckus && ctx.ruckus.active);
 function syncProp(force = false) {
-    const it = inHerHand() ? cur() : null;
-    const want = it && !(R.worn && R.worn.id === it.id) ? it.id : "";
+    const it = inHerHand() ? cur() : null, d = inHerHand() ? ext() : null;
+    const want = d ? d.key ? d.key() : d.id : it && !(R.worn && R.worn.id === it.id) ? it.id : "";
     if (!force && want === R.propId && (!R.prop || R.prop.parent)) return;
     if (R.prop && R.prop.parent) R.prop.parent.remove(R.prop);
     R.prop = null; R.propId = want;
     const p = luluPerson();
     if (!want || !p) return;
-    const o = propOf(want);
+    const o = d ? d.make() : propOf(want);
     if (!o) return;
     const arm = p.limbs && p.limbs.Arm_R;
     if (!arm) return;
@@ -462,11 +470,11 @@ on("homes:exit", e => {
     if (!ctx.enabled(ID) || !e || !e.held || !ITEMS[e.held]) return;
     add(e.held, e.key, !e.own);
 });
-on("run:start", () => { R.eat = 0; unwear(); clearActs(); R.hideT = 0; if (S.bag.some(x => ITEMS[x.id] && !ITEMS[x.id].make)) ensureModels(["homesItems"]).catch(() => { }); });
+on("run:start", () => { R.ext = ""; R.eat = 0; unwear(); clearActs(); R.hideT = 0; if (S.bag.some(x => ITEMS[x.id] && !ITEMS[x.id].make)) ensureModels(["homesItems"]).catch(() => { }); });
 on("foot:start", () => { ensureModels(["homesItems"]).catch(() => { }); });
 // 🌶️ the pepper spray she bought (features/garage), used on foot: her arm comes up to spray (garage draws the cloud)
 on("item:use", e => { if (e && e.id === "pepper" && e.onFoot) { const p = luluPerson(); if (p && p.act) p.act("spray"); } });
-addTouchButton({ id: "hi_use", emoji: "🎒", label: "USE", action: "item", visible: () => onFoot() && (!!cur() || pocketed()) });
+addTouchButton({ id: "hi_use", emoji: "🎒", label: "USE", action: "item", visible: () => onFoot() && (!!cur() || pocketed() || !!ext()) });
 addTouchButton({ id: "hi_swap", emoji: "🔄", label: "SWAP", action: "itemSwap", visible: () => (onFoot() || driving()) && slots() > 1 });
 // ── 🎒 the hand chip (ci/props): on foot, under the coins — what's in hand, the pockets, and what the press will DO ──
 css("houseitems", `
@@ -483,27 +491,28 @@ function chip(dt) {
     R.chipT -= dt;
     if (R.chipT > 0) return;
     R.chipT = 0.2;
-    const show = ctx.enabled(ID) && onFoot() && S.bag.length > 0 && !ctx.dialogOpen;
+    const show = ctx.enabled(ID) && onFoot() && (S.bag.length > 0 || carried().length > 0) && !ctx.dialogOpen;
     if (!show) { if (chipEl) chipEl.style.display = "none"; R.chipKey = ""; return; }
     if (!chipEl) {
         const tl = document.querySelector("#hud .hud-tl");
         if (!tl) return;
         chipEl = document.createElement("div"); chipEl.className = "pill hi-chip"; chipEl.id = "hiChip";
+        chipEl.addEventListener("click", () => { if (onFoot() && carried().length && swap()) syncProp(true); });          // (a thumb on what is in the bag takes it out)
         tl.appendChild(chipEl);
     }
     let pl = null;
     try { pl = plan(); } catch (e) { /* a probe's bug never breaks the chip */ }
-    const it = cur(), hand = it ? ITEMS[it.id].emoji : "✋";
-    const pk = S.bag.filter(x => x !== it).map(x => ITEMS[x.id].emoji).join("");
+    const it = cur(), d = ext(), C = carried(), hand = it ? ITEMS[it.id].emoji : d ? d.emoji : "✋";
+    const pk = S.bag.filter(x => x !== it).map(x => ITEMS[x.id].emoji).join("") + C.filter(x => x !== d).map(x => x.emoji).join("");
     const armed = !!(pl && R.arm && R.armT > 0 && it && R.arm === it.id + ":" + pl.verb);
     const say = pl ? (armed ? "again: " : "") + pl.label.replace(/^\S+\s/, "") : "";
     const key = [hand, pk, say, input.device, armed].join("|");
     chipEl.style.display = "";
     if (key === R.chipKey) return;
     R.chipKey = key;
-    chipEl.innerHTML = `<b class="hi-hand${it ? "" : " empty"}">${hand}</b>${pk ? `<span class="hi-pk">${pk}</span>` : ""}${say ? `<span class="hi-do${armed ? " arm" : ""}">${input.device === "touch" ? "🎒" : glyph("item")} ${say}</span>` : ""}`;
+    chipEl.style.pointerEvents = C.length ? "auto" : ""; chipEl.innerHTML = `<b class="hi-hand${it || d ? "" : " empty"}">${hand}</b>${pk ? `<span class="hi-pk">${pk}</span>` : ""}${say ? `<span class="hi-do${armed ? " arm" : ""}">${input.device === "touch" ? "🎒" : glyph("item")} ${say}</span>` : ""}`;
     const b = document.getElementById("tx_hi_use");
-    if (b && pl) b.innerHTML = `${it ? ITEMS[it.id].emoji : "🎒"}<small>${armed ? "AGAIN" : pl.short || "USE"}</small>`;
+    if (b && pl) b.innerHTML = `${it ? ITEMS[it.id].emoji : d ? d.emoji : "🎒"}<small>${armed ? "AGAIN" : pl.short || "USE"}</small>`;
 }
 let actorOn = false;
 function actor() {
@@ -536,7 +545,7 @@ function actor() {
             if (ctx.ruckus && ctx.ruckus.owns) { R.pressT = -1; return true; }          // (💥 a wind-up / her fists are up: this press is features/ruckus')
             // the item button: once = use (after a beat), twice quickly = swap
             // (the window: 0.3 s or 8 frames, whichever is longer — a slow phone's frames are long)
-            if (P.item && (cur() || pocketed())) {          // (mid-action too: the new use simply takes over — the button never feels dead)
+            if (P.item && (cur() || pocketed() || ext())) {          // (mid-action too: the new use simply takes over — the button never feels dead)
                 if (R.pressT >= 0) { R.pressT = -1; swap(); syncProp(true); }
                 else { R.pressT = 0; R.pressF = 0; }
             } else if (R.pressT >= 0) {
@@ -713,7 +722,9 @@ ctx.houseitems = {
         if (worn && body) { const o = on2 ? on2() : propOf(worn); if (o) { if (!on2) placeWorn(o, worn); body.add(o); U.hiWorn = o; } }
     },
     /** Is something in her hand (on foot)? The pepper spray yields the item button to it. */
-    get inHand() { return onFoot() && (!!cur() || pocketed()) && ctx.enabled(ID); },
+    get inHand() { return onFoot() && (!!cur() || pocketed() || !!ext()) && ctx.enabled(ID); },
+    /** Something else she carries (see CARRY above) · what of it is in her hand · put it there / away. */
+    addCarry(def) { CARRY.push(def); LENT.set(def.id, def.make); }, get carrying() { return onFoot() && ext() ? R.ext : ""; }, hold(id) { R.ext = id || ""; R.chipKey = ""; syncProp(true); },
     /** What the press would do here now (the hand chip) → { verb, label, lose, asked } | null. */
     plan: () => { const p = onFoot() ? plan() : null; return p ? { verb: p.verb, label: p.label, lose: !!p.lose, asked: !!p.asked, target: p.target ? p.target.kind || true : null } : null; },
     get away() { return pocketed(); },

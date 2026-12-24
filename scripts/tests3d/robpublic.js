@@ -97,13 +97,15 @@ async function body(t, pages) {
 
   // ── FIRST: B and C both catch him now ──
   const pot = await g(`ctx.heist.robbery.pot`);
+  // (what the screens say is written down as it's said: on a slow machine the line had come and gone before the test looked)
+  for (const X of [B, C]) await X.game(`(() => { window.__said = ""; const look = () => { for (const e of document.querySelectorAll("[class*=toast]")) if (/already caught him/.test(e.textContent)) window.__said = e.textContent; }; new MutationObserver(look).observe(document.body, { subtree: true, childList: true, characterData: true }); return true; })()`);
   await Promise.all([B.game(`(${P}.caught("ram"), true)`), C.game(`(${P}.caught("ram"), true)`)]);
   await B.until(`${P}.S.log.length > 0`, "B: answered", 10000);
   await C.until(`${P}.S.log.length > 0`, "C: answered", 10000);
   const lb = await B.game(`${P}.S.log[0]`), lc = await C.game(`${P}.S.log[0]`);
   t.check("FIRST: exactly one of the two was first", !!lb && !!lc && (lb.ok !== lc.ok), JSON.stringify({ lb, lc }));
   const [W, L] = lb.ok ? [B, C] : [C, B];
-  t.check("FIRST: the late one is told plainly", await L.until(`[...document.querySelectorAll("[class*=toast]")].some(e => /already caught him/.test(e.textContent))`, "late line", 6000));
+  t.check("FIRST: the late one is told plainly", await L.until(`!!window.__said`, "late line", 6000));
   t.check("A: her robbery ends — caught by a stranger", await A.until(`!ctx.heist.robbery || ctx.heist.robbery.phase === "foiled" && ctx.heist.robbery.how === "stranger"`, "A: foiled", 10000));
   await A.frames(20);
   const sp = (await g(`ctx.heist.debug.pub.split(${pot}, true)`));

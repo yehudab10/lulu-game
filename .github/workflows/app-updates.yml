@@ -99,10 +99,24 @@ jobs:
             const m = JSON.parse(execFileSync("git", ["show", "origin/ota:stable.json"], { encoding: "utf8" }));
             const names = Object.keys(m.files);
             const pick = [ "index.html", names.find(n => n.startsWith("3d/js/")), names[Math.floor(Math.random() * names.length)] ];
+            // (the host is busy, 429 / 5xx, or the line dropped: asked again up to 5 times; a 404 or a wrong hash fails at once)
+            const WAITS = [10, 20, 40, 60, 60];
+            const get = async url => {
+              for (let k = 0; ; k++) {
+                let r = null, body = null, why = "";
+                try { r = await fetch(url, { signal: AbortSignal.timeout(60000) }); body = Buffer.from(await r.arrayBuffer()); } catch (e) { why = String(e && e.message || e); }
+                if (!why && r.status !== 429 && r.status < 500) return { r, body };
+                if (k >= WAITS.length) { if (why) throw new Error(url + ": " + why); return { r, body }; }
+                const ra = r && r.headers.get("retry-after"), asked = ra ? (/^\d+$/.test(ra) ? +ra : (Date.parse(ra) - Date.now()) / 1000) : 0;
+                const s = Math.min(180, Math.max(WAITS[k], Math.ceil(asked) || 0));
+                console.log("… " + (why || "HTTP " + r.status) + ", again in " + s + " s");
+                await new Promise(ok => setTimeout(ok, s * 1000));
+              }
+            };
             (async () => {
               for (const f of pick) {
-                const r = await fetch(m.base + f.split("/").map(encodeURIComponent).join("/"));
-                const h = crypto.createHash("sha256").update(Buffer.from(await r.arrayBuffer())).digest("hex");
+                const { r, body } = await get(m.base + f.split("/").map(encodeURIComponent).join("/"));
+                const h = crypto.createHash("sha256").update(body).digest("hex");
                 if (!r.ok || h !== m.files[f][0]) { console.error("✗ " + f + " from " + m.base + ": HTTP " + r.status + (r.ok ? " (hash differs)" : "")); process.exit(1); }
                 console.log("✓ " + f);
               }

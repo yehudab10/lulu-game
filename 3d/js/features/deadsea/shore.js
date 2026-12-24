@@ -17,7 +17,7 @@ function addSeat(x, z, h, label, o = {}) { const w = toWorld(x, z); SEATS.push(O
 export const S = { M: null, B: null, spill: null, lamps: [], hz: null, drops: null, dropT: 0, day: null };
 /** Things a blind person walks into: { x, z, r, kind } (eyes.js). */
 export const BUMPS = [];
-const TOPS = ["#FFFFFF", "#4FC3F7", "#F8BBD0", "#FFE082", "#A5D6A7", "#FFAB91", "#CE93D8"];
+const TOPS = ["#FFFFFF", "#4FC3F7", "#F8BBD0", "#FFE082", "#A5D6A7", "#80CBC4", "#CE93D8"];
 /** A white plastic chair, its back toward −(facing h). */
 function chair(P, x, z, h, hex = "#FAFAFA") {
     const c = Math.cos(h), s = Math.sin(h), b = (w, hh, d, dx, y, dz, rx = 0) => P.box(w, hh, d, x + dx * c + dz * s, y, z - dx * s + dz * c, hex, { ry: h, rx });
