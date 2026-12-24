@@ -283,7 +283,7 @@ Played: the piano (Mrs. Perlstein found her on the sidewalk; straps, a bit of to
 
 **Found and fixed**
 - **The piano was in Midwood because she closed the game** (perfect tune, full pay, no drive). The trailer counts how far it was towed (`piano.js › rolled`, `FAR` 3,000 m): less, and suddenly in Midwood → it's with Yossel, straps on, and he writes.
-- **Leaning on a parked car** was a "crash" every frame: 2 % of the tuning each, all of it in two seconds. One bump is one bump (`tow.js › bump`).
+- **Leaning on a parked car** was a "crash" every frame: 2 % of the tuning each, all of it in two seconds. Found by the big jobs' own session the same night; theirs stayed (`tow.js › bump`).
 - **A robbery took the goal line** while she backed up to the piano: at a big job (within 110 m of where it goes on, or driving with it) and in the parade she is busy (`ctx.engaged()`: `bigjob`, `parade`).
 - **The film's scout** stood on the lawn in the second she paid for a wreck, and talked over her: outwork's people are there when she arrives, never out of the air within 18 m.
 - The goal line after the fourth strap says "Bring the car"; opening the wires in a wreck shows its 60 coins like every other job.

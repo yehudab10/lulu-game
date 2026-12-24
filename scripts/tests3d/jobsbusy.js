@@ -9,8 +9,8 @@ module.exports = {
     const start = async () => { await t.click(/PLAY/); return t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.pos && __lulu3d.ctx.town.active`, "on foot", 90000); };
     if (!await start()) return;
     await step("pure", async () => {
-      const b = await t.L(`import("./js/features/bigjobs/tow.js").then(m => { const H = { t: -9, n: 0 }, o = []; for (let i = 0; i < 120; i++) o.push(m.bump(H, 10 + i / 60, 1.5)); return [o.filter(Boolean).length, m.bump(H, 12, 9), m.bump(H, 12.1, 9), m.bump(H, 20, 2)]; })`);
-      t.check("two seconds against a parked car: one bump; a harder one counts for what it is harder; later it's a new one", b[0] === 1 && b[1] === 7.5 && b[2] === 0 && b[3] === 2, JSON.stringify(b));
+      const b = await t.L(`import("./js/features/bigjobs/tow.js").then(m => { const C = __lulu3d.ctx, j = C.bigjobs.debug.take("piano"); Object.assign(j, { step: "tow", tied: [true, true, true, true], tune: 0.9 }); const o = []; m.T.hitT = -9; for (let i = 0; i < 120; i++) m.bump({ impact: 1.2, kind: "car" }); o.push(j.tune); m.bump({ impact: 9, kind: "car" }); o.push(j.tune); for (let i = 0; i < 120; i++) m.bump({ impact: 9, kind: "car" }); o.push(j.tune); C.bigjobs.debug.drop(); return o; })`);
+      t.check("leaning on a parked car takes nothing, a real bump is one bump", b[0] === 0.9 && b[1] < 0.9 && b[1] > 0.6 && b[2] === b[1], JSON.stringify(b));
       const r = await t.L(`import("./js/features/bigjobs/piano.js").then(m => { const d = { x: 0, z: 0 }, J = far => ({ step: "tow", p: [0, 9000], far }), a = J(40), b = J(5000), c = J(40), e = J(0); return [m.rolled(a, 30, 30, d), a.step, m.rolled(b, 30, 30, d), b.step, m.rolled(c, 30, 30, null), c.p[1], m.rolled(e, 0, 8990, d), e.far]; })`);
       t.check("suddenly in Midwood after forty meters of towing: it's still with Yossel; after five kilometers it isn't; the road counts", !r[0] && r[1] === "load" && r[2] && r[3] === "tow" && r[4] && r[5] === 9000 && r[6] && r[7] === 10, JSON.stringify(r));
     });

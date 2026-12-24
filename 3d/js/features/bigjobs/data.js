@@ -104,7 +104,12 @@ export const PIANO = {
         back: "You went, the piano didn't. It's here with me. It played one note when you left. Low. Bring the car." },
     ring: ["Strap one. It sighed.", "Strap two. The piano is thinking about it.", "Strap three. Now it can't breathe, but it can't leave.", "Four. A tank wouldn't get out of this."],
     ringBtn: "Tie it here",
-    road: ["Was that a B flat?", "It knows the road. It's doing the next bar.", "Shh. This is the good part.", "The car behind me is clapping. Or honking. In time."],
+    // on the way out, with nothing behind her yet: what she says and what comes in, by metres driven (each once a job)
+    out: [[1500, "Three movers said no. One of them had a BACK for it."], [3300, "yossel"], [5200, "What if it doesn't like me?"], [7200, "The florist drove home this way. Slowly. Thinking about tulips."]],
+    yosselText: "I'm by the piano. We're getting along. It played something and I said thank you. No rush.",
+    // on the way back, one every so many notes, none twice a trip; at `at`, whoever is waiting for it writes
+    road: ["Was that a B flat?", "It knows the road. It's doing the next bar.", "Shh. This is the good part.", "The car behind me is clapping. Or honking. In time.", "It's resting. It has a union.", "I think it wants the window open.", "That man waved. At the PIANO.", "This one's sad. Or it's a hill."], every: 88, at: 230,
+    waiting: "The lady in 4A heard it's coming. She put on EARRINGS. Don't answer me, you're driving.",
     knock: ["Sorry! Sorry. I'm talking to the PIANO.", "That chord isn't in the song.", "Something in there just retired.", "Oy. That was the high notes."],
     pop: ["A strap went! Slowly. SLOWLY.", "*twang* …That wasn't the piano."],
     // the man with the same piano

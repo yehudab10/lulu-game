@@ -47,8 +47,9 @@ export const CROOKED = {
     teachers: { cost: 40, p: 0.55 },                          // "Mrs. Katz": p = the principal has met Mrs. Katz
 };
 
-// ── the players (minutes: the whole job, the way there included; measured by hand and by the tests' drivers) ──
-export const MINUTES = { piano: 19, wedding: 16, pages: 17, teachers: 15 };
+// ── the players (minutes: the whole job, the way there included. The piano is a stopwatch run, first word to pay (tests3d/bigjobsplay); the other three are
+//    added up from the clocks of their parts and the way there) ──
+export const MINUTES = { piano: 24, wedding: 16, pages: 17, teachers: 15 };
 const near = (r, m, s) => clamp(m + (r() + r() + r() - 1.5) / 1.5 * s);
 /** What a player of `kind` makes of job `id` once. r: a die. → q */
 export function playOnce(id, kind, r) {

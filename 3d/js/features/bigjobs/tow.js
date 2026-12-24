@@ -6,13 +6,13 @@ import { Bag } from "../works/parts.js";
 import { disposeObj } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 import { PIANO as D } from "./data.js";
-import { S, live, holy, pick, saveSoon, note as log, oops } from "./state.js";
-import { note, crash } from "./music.js";
+import { S, live, holy, pick, saveSoon, askOf, text, note as log, oops } from "./state.js";
+import { note, crash, verse } from "./music.js";
 import { knock } from "./rules.js";
 
 export const RINGS = [[-1.0, 1.0], [1.0, 1.0], [-1.0, -1.15], [1.0, -1.15]];          // where a strap goes, in the trailer's own metres
 const LEN = 3.6, HITCH = 2.35;                                                          // axle → hitch · the middle of the car → hitch
-export const T = { g: null, straps: [], piano: null, x: 0, z: 0, h: 0, swing: 0, i: 0, beat: 0, sayT: 0, roll: 0, home: null, dust: 0 };
+export const T = { g: null, straps: [], piano: null, x: 0, z: 0, h: 0, swing: 0, i: 0, beat: 0, sayT: 0, hitT: -9, roll: 0, home: null, dust: 0 };
 export const job = () => (S.job && S.job.id === "piano" ? S.job : null);
 
 /** The piano itself: an upright, walnut, with somebody's lace on top. Origin on the floor, its front to +z, 1.5 m wide. */
@@ -40,21 +40,25 @@ export function put(x, z, h) { T.x = x; T.z = z; T.h = h; T.swing = 0; if (!T.g)
 const set = () => { const g = T.g; g.position.set(T.x, 0, T.z); g.rotation.set(0, T.h, T.roll); };
 /** Trailer metres → the world. */
 export const world = (x, z) => ({ x: T.x + x * Math.cos(T.h) + z * Math.sin(T.h), z: T.z - x * Math.sin(T.h) + z * Math.cos(T.h) });
-/** One bump is one bump: leaning on a parked car is a "crash" every frame, and it took the whole piano in two seconds. Until she has been clear of it for a second
- *  only what's HARDER than before counts. H = { t, n } → how hard (0 = the same one still). */
-export function bump(H_, t, n) { const same = t - H_.t < 1 && t >= H_.t, was = same ? H_.n : 0; H_.t = t; H_.n = Math.max(was, n); return n > was + 0.5 ? n - was : 0; }
-const HIT = { t: -9, n: 0 };
 /** The road took something. */
 export function hurt(impact, why) {
     const j = job(); if (!j || j.step !== "tow") return; const k = knock(impact, straps()); j.tune = Math.max(0.12, j.tune - k); T.dust = 1; crash(j.tune, Math.min(0.14, 0.05 + impact / 160)); T.beat = 0.8; saveSoon(); log("knock", { why, k: Math.round(k * 1000) / 1000, tune: Math.round(j.tune * 100) / 100 });
     if (impact > 9 && straps() > 0 && Math.random() < 0.4) { const i = j.tied.lastIndexOf(true); j.tied[i] = false; look(); tone(900, 0.2, "sawtooth", 0.05, 180); road(pick(D.pop)); } else if (impact > 4) road(pick(D.knock));
 }
+/** The car ran into something. (Leaning on a bumper in a jam is not a crash, and one crash is one crash.) */
+export function bump(e) { const v = e.impact == null ? 3 : e.impact; if (v < 2.2 || Math.abs(ctx.time - T.hitT) < 1.4) return; T.hitT = ctx.time; hurt(v, e.kind || "crash"); }
 const road = t => { if (ctx.time < T.sayT) return; T.sayT = ctx.time + 7; try { if (ctx.banter && ctx.banter.say) ctx.banter.say(t); else if (ctx.banter && ctx.banter.bubble) ctx.banter.bubble(t, ctx.car.obj, { dur: 3, y: 2.2 }); } catch (e) { /* quiet */ } };
 
+/** The way there: it's a long road with an empty back seat. What she says and what comes in, by how far she has driven. */
+function out(j, dt) {
+    if (ctx.paused || ctx.view || ctx.state !== "playing" || !ctx.car || (ctx.foot && ctx.foot.active)) return; j.m = (j.m || 0) + Math.abs(ctx.car.vF || 0) * dt;
+    const q = D.out[j.o | 0]; if (!q || j.m < q[0]) return; j.o = (j.o | 0) + 1; saveSoon(); if (q[1] === "yossel") text(D.yossel.name, "🧢", D.yosselText, "#F9A825"); else road(q[1]);
+}
 const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 let ph = 0;
 function tick(dt) {
-    const j = job(); if (!live() || holy() || !j || !/^(tow)$/.test(j.step)) { if (T.g && !(j && /^(load|hitch)$/.test(j.step))) drop(); return; }
+    const j = job(); if (live() && !holy() && j && j.step === "go") out(j, dt);
+    if (!live() || holy() || !j || !/^(tow)$/.test(j.step)) { if (T.g && !(j && /^(load|hitch)$/.test(j.step))) drop(); return; }
     if (ctx.view || !ctx.car) return; if (!T.g) { build(); T.x = 1e9; }
     const pk = ctx.foot && ctx.foot.active ? ctx.foot.parkedCar : null, drives = !(ctx.foot && ctx.foot.active);
     if (!drives && !pk) { T.g.visible = T.x < 1e8; return; } T.g.visible = true;
@@ -69,10 +73,11 @@ function tick(dt) {
     // (thrown round a corner: the strings hear it)
     T.g_ = g > 11.5 ? (T.g_ || 0) + dt : Math.max(0, (T.g_ || 0) - dt * 2); if (T.g_ > 0.45) { T.g_ = -0.8; hurt(1.7 + Math.max(0, g - 11) * 0.25, "swing"); }
     // (the road's own little bumps: the song, a note at a time)
-    if (v > 6) { T.next = (T.next || 0) - dt * Math.min(1.7, v / 17); if (T.next <= 0) { T.next = [0.62, 0.62, 0.62, 0.62, 1.3, 0.62, 0.62][T.i % 7]; note(T.i++, j.tune, 0.05 + 0.02 * (T.i % 3 === 0)); T.beat = Math.max(T.beat, 0.28); if (T.i % 40 === 12) road(pick(D.road)); } }
+    if (v > 6) { T.next = (T.next || 0) - dt * Math.min(1.7, v / 17); if (T.next <= 0) { T.next = [0.62, 0.62, 0.62, 0.62, 1.3, 0.62, 0.62][T.i % 7]; T.i++; const c = j.n = (j.n | 0) + 1, n = verse(c - 1); if (n) { note(n.i, j.tune, 0.05 + 0.02 * (c % 3 === 1), 0.7, n.up); T.beat = Math.max(T.beat, 0.28); }
+        if (c % D.every === 12) { const list = D.road.map((_, i) => i).filter(i => !((j.said | 0) >> i & 1)); if (list.length) { const i = pick(list); j.said = (j.said | 0) | 1 << i; road(D.road[i]); } } if (c >= D.at && !j.wrote) { j.wrote = 1; saveSoon(); const w = askOf("piano", j.ed); text(w.name, w.emoji, D.waiting, w.color); } } }
 }
 export function wire() {
     hook("prerender", dt => { try { tick(Math.min(0.05, dt || 0.016)); } catch (e) { oops("tow", e); } });
-    on("crash", e => { if (e && ctx.state === "playing") { const n = bump(HIT, ctx.time, Math.max(1.5, e.impact || 3)); if (n) hurt(n, e.kind || "crash"); } });
+    on("crash", e => { if (e && ctx.state === "playing") bump(e); });
     on("stat", e => { if (e && e.id === "potholes") hurt(3.5, "pothole"); });
 }
