@@ -28,6 +28,7 @@ export function blocked() {
     if (!live() || !ctx.hustle || !ctx.hustle.register) return "off";
     if (mode() !== "cruise") return "The Fixer doesn't pick up: “Not while you're on somebody's schedule, kid. Call me when you're just driving around.” 🛣️";
     if (heat() > SPAWN.fixer.maxHeat) return FIXER.tooHot;
+    if (ctx.weave && ctx.weave.cold && ctx.weave.cold()) return "The Fixer doesn't pick up: “I hear you wear flowers now. I'm allergic.” 🌼";
     if (chasing() || (ctx.law && ctx.law.wanted >= 2)) return "Lose the cops first 🚓";
     return "";
 }

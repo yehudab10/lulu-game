@@ -167,6 +167,7 @@ function build(rt) {
             await r.say("Lulu", `My days start at ${rec.address} now! (Dinner's still at Ima's. Obviously.)`, { emoji: "🏠" });
         } });
     }
+    if (mode === "owner" && rec && ctx.insure && ctx.insure.spotIn) { try { ctx.insure.spotIn(rt, { id: rec.id, x: lx + 1.75, z: -0.95 }); } catch (e) { console.error("[realestate] the spot", e); } }          // 💧 (features/insure: a drip, two days before it's a pipe)
     if (owner && !V.tenant) {
         rt.hot({ id: "boxes", x: lx - 0.6, z: 1.8, r: 1.1, label: "📦 Unpack a box", action: r => r.say("Lulu", pick(["Box 1: socks. Box 2: more socks. Box 3: ONE fork.", "I packed a lamp, a scarf and a single sock-puppet. Priorities.", "Unpacking is just Pesach cleaning in reverse."]), { emoji: "📦" }) });
 
@@ -200,6 +201,7 @@ const TYPE_PITCH = {
 const roomAt = (V, x) => { let best = 0; V.cx.forEach((c, i) => { if (Math.abs(x - c) < Math.abs(x - V.cx[best])) best = i; }); return best; };
 
 function tick(rt, dt) {
+    if (rt.data.spotTick) rt.data.spotTick(dt);
     if (rt.data.goldTick) rt.data.goldTick(dt);
     const V = rt.data.V, rel = rt.byId.realtor;
     if (!V || V.owner || !rel) return;
