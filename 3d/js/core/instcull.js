@@ -15,13 +15,18 @@ import * as THREE from "three";
 
 export const CULL = { on: !(typeof location !== "undefined" && /[?&]instcull=0\b/.test(location.search)), shadow: 9, seen: 0, all: 0, tris: 0, ms: 0, only: null };
 const LIST = new Set(), F = new THREE.Frustum(), M = new THREE.Matrix4(), W = new THREE.Matrix4(), S = new THREE.Sphere();
+// (it holds nobody: a town that was left without a word, a few of its meshes never disposed, stayed in memory whole, ~40 MB, for one mesh's parent)
+const ref = im => (typeof WeakRef === "function" ? new WeakRef(im) : { deref: () => im });
+/** Everybody on the list who still exists. */
+function* each() { for (const r of LIST) { const im = r.deref(); if (im) yield im; else LIST.delete(r); } }
+const listed = im => !!(im.userData.cullRef && LIST.has(im.userData.cullRef));
 let VIS = new Int32Array(256), REST = new Int32Array(256), busy = null;
 const FS = new THREE.Frustum();
 
 export function cullCopies(im, { pad = 0 } = {}) {
-    if (!im || !im.isInstancedMesh || im.morphTexture || LIST.has(im)) return im;
-    LIST.add(im); im.userData.cullPad = pad;
-    im.addEventListener("dispose", function gone() { LIST.delete(im); im.removeEventListener("dispose", gone); });
+    if (!im || !im.isInstancedMesh || im.morphTexture || listed(im)) return im;
+    const r = ref(im); LIST.add(r); Object.defineProperty(im.userData, "cullRef", { value: r, enumerable: false, configurable: true, writable: true }); im.userData.cullPad = pad;      // (not enumerable: a copy of the mesh copies userData, and is somebody else)
+    im.addEventListener("dispose", function gone() { LIST.delete(r); im.removeEventListener("dispose", gone); });
     return im;
 }
 // ── finding them ──
@@ -30,7 +35,7 @@ function look(scene) {
     if (!stack.length) { if (rest-- > 0) return; rest = 150; stack.push(...scene.children); }
     for (let i = 0; i < 250 && stack.length; i++) {
         const o = stack.pop();
-        if (o.isInstancedMesh) { if (!LIST.has(o) && !o.userData.wholeCopies && fits(o)) cullCopies(o, { pad: 0.5 }); }
+        if (o.isInstancedMesh) { if (!listed(o) && !o.userData.wholeCopies && fits(o)) cullCopies(o, { pad: 0.5 }); }
         for (const c of o.children) stack.push(c);
     }
 }
@@ -62,7 +67,7 @@ function whole(im) { const E = im.userData.cullE; if (!E || E.k < 0) return; E.k
 /** Right before the world is drawn with `cam`. */
 export function cullBegin(scene, cam, shadows, sun = null) {
     if (busy) return false;
-    if (!CULL.on) { for (const im of LIST) whole(im); return false; }
+    if (!CULL.on) { for (const im of each()) whole(im); return false; }
     look(scene); if (!LIST.size) return false;
     const t0 = performance.now(); busy = []; CULL.seen = CULL.all = CULL.tris = 0;
     if (cam.parent === null) cam.updateMatrixWorld(); else cam.updateWorldMatrix(true, false);
@@ -70,7 +75,8 @@ export function cullBegin(scene, cam, shadows, sun = null) {
     const P = F.planes;
     if (!shadows || !sun || !sun.castShadow) sun = null;
     else { sun.updateWorldMatrix(true, false); sun.target.updateWorldMatrix(true, false); sun.shadow.updateMatrices(sun); const c = sun.shadow.camera; FS.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem); }
-    for (const im of LIST) {
+    for (const r of LIST) {
+        const im = r.deref(); if (!im) { LIST.delete(r); continue; }
         const n = im.count; if (!n || shown(im) !== scene) continue;
         if (CULL.only && !CULL.only(im)) { whole(im); continue; }          // (tests: which one)
         im.updateWorldMatrix(true, false);

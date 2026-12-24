@@ -92,7 +92,8 @@ module.exports = {
       await shots("foot-walk");
       await t.stick(0, 0); await t.frames(60);
       // ✋: the prompt names it; pet it
-      const lab = await g(`(ctx.foot.spots().map(s => (typeof s.label === "function" ? s.label() : s.label)).filter(Boolean).find(l => /🐾/.test(l)) || "")`);
+      // (only what stands there now, as the game asks: a knock with no door, crates with nothing left to scrub have no words)
+      const lab = await g(`(ctx.foot.spots().filter(s => typeof s.pos !== "function" || s.pos()).map(s => (typeof s.label === "function" ? s.label() : s.label)).filter(Boolean).find(l => /🐾/.test(l)) || "")`);
       t.check("✋ on it shows its picked name", /KUGEL/.test(lab), lab);
       const m0 = await g(`ctx.pets.active().mood`), c0 = await coins();
       await g(`(ctx.pets.world.doPet(ctx.pets.world.activeRaw()), true)`); await t.frames(6);
