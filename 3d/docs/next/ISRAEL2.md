@@ -67,10 +67,19 @@ follow the game's sky; Shabbos stays on the real calendar): don't fix those.
   halts, plastic bags on shoes, grown men build a tiny snowman on a car roof. Rare, light on weak phones, the same for friends together.
 
 ## How they plug into each other (each works alone; ask the other through an optional call, `ctx.x?.y?.()`)
-- `ctx.misrad` (il-office): `has(paper)` → bool, `want(paper, who)` = somebody tells her where to go. Papers: `"stand"` (a food
+- `ctx.misrad` (il-office; **in, tested**): `has(paper)` → bool (a homemade one counts, until somebody looks), `want(paper, who)` = somebody
+  tells her where to go (Ruchie texts once, the office is on her Map, the paper is on Window 4's list). Papers: `"stand"` (a food
   stand), `"beach"` (a row of chairs), `"building"` (a flat, an extra floor). `papers.kind(paper)` → `"real" | "homemade" | null`.
-- `ctx.guys` (il-office): `add({ id, name, does, asks })` for a person who can owe her one, `owes(id)`, `use(id, door)` →
-  `{ ok, line }`. Doors others may offer: `"judge"`, `"inspector"`, `"contractor"`, `"rental"`, `"window"`.
+  **New: `check(paper)` → `{ ok, kind, line }`** = somebody official LOOKS at it: `line` is what they say; a homemade one may be found
+  out (it is torn up there and then, and wears a little every time). Also `papers.tear(paper, why)`, `papers.name(paper)`. Events `misrad:paper { paper, kind }`,
+  `misrad:torn { paper, kind, why }`. With the feature off (`ctx.misrad?.on` false) nobody should ask for a paper at all.
+- `ctx.guys` (il-office; **in, tested**): `add({ id, name, does: [doors], asks, feuds?, owesLine?, … })` for a person who can owe her one (`asks` = what he
+  says when HE calls), `owe(id)` = she just did something for him (→ `{ how, line }`), `owes(id)`, `use(id, door)` →
+  `{ ok, line, why }`. Doors others may offer: `"judge"`, `"inspector"`, `"contractor"`, `"rental"`, `"window"`.
+  **New and easiest: `await ctx.guys?.drop?.(door, { name, emoji, color, person })`** at your person: it asks her whose name she says
+  (the ones she met, and one she never did) and speaks the answer; `null` = she said nothing, `.ok` = open your door. Say
+  `ctx.guys.met(id)` when she has really talked to somebody. After a favor is used he calls; `ctx.guys.owe(id)` (she did it) makes them
+  even, `letDown(id)` = he isn't speaking to her. Your own person's payback is yours to build: listen for `guys:answer { id, what: "coming" }`.
 - `ctx.iltrouble` (il-trouble): `caught({ what, where, who, cost })` = the station takes over. Until it is on main everybody uses
   `ctx.abroad.deport` through this one check: `(ctx.iltrouble?.caught || ctx.abroad.deport)`. (ci/il-trouble: built. Optional extras `kind`, `back`; a plain
   string works; `ctx.abroad.trouble({ … })` is that same check in one call; what it takes + what comes back: `ci-il-trouble.md`.)
