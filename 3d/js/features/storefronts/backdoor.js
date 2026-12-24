@@ -1,8 +1,9 @@
 // features/storefronts/backdoor.js — 🚪 IN THROUGH THE BACK (ci/freedom, golden rule 14; split with ci/robbery: this file is
 // the WAY IN — the door, the alarm, the charge, the chase — and a hook; what is taken inside is ci/robbery's).
-//   • a CLOSED shop (never on Shabbos / Yom Tov — those stay simply shut) has a second ✋ beside its front: "🚪 TRY THE BACK".
-//   • the beat (foot.script, ~1.3 s): she slips to the side, jimmies the lock (the reach, the rattle, a click) — friends see the
-//     reach (pose 12, 0 messages).
+//   • a CLOSED shop (never on Shabbos / Yom Tov — those stay simply shut) has a second ✋ beside its front: "🚪 TRY THE SIDE DOOR".
+//   • played (ci/seenplay, foot/lockplay.js): she walks up to the shop's brown side door and works the lock
+//     by feel: three clicks. Every rattle makes the alarm likelier, two bring a voice from the window upstairs; she can step back
+//     (nothing happened, nothing counts) — friends see the reach (pose 12, 0 messages).
 //   • the ALARM: BACK.alarm + BACK.more × how many she's done lately (they decay a played day), − BACK.quiet for a shop whose
 //     owner is a soft touch today (afterhours.js' mood), clamped BACK.min…BACK.max — a risk every time.
 //   • inside: the same storefront room, DARK — the night light only, nobody behind the counter (room.js › CUR.dark), and
@@ -15,18 +16,21 @@ import * as THREE from "three";
 import { ctx, on, emit, css } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { tone } from "../interiors/fx.js";
+import { makeLock, voice } from "../foot/lockplay.js";
+import { MULT } from "./lockrules.js";
 import { dayKey } from "../shops/kit.js";
-import { holyNow } from "./hours.js";
+import { holyNow, clock } from "./hours.js";
 import { opens } from "./afterhours.js";
 import { DARK_HOOKS } from "./room.js";
 
 export const BACK = {
     alarm: 0.35, more: 0.15, quiet: 0.1, calm: 0.15, min: 0.2, max: 0.9,   // the alarm's odds (see the header)
-    side: 1.4,                 // m past the front's edge: where the back way starts
+    wall: 3.98,                // m from the ✋ line back to the shop's own wall: the side door is in it
+    upstairs: "The window upstairs",
     charge: "BURGLARY (BREAKING & ENTERING)",
     her: ["*jiggle* *jiggle*", "*click*… *CLICK*.", "Hairpin. Credit card. Determination."],
     rings: ["🔔 BRRRRRRING — the alarm!", "🚨 *the alarm goes off — loud, and getting louder*"],
-    label: name => `🚪 TRY THE BACK — ${name}`,
+    label: name => `🚪 TRY THE SIDE DOOR — ${name}`,
 };
 const S = store("storefrontsBack", { n: 0, day: "" });
 /** What's going on: the front she's at the back of / inside · the alarm · when. */
@@ -40,34 +44,50 @@ export function alarmChance(front) {
     const quiet = (() => { try { return opens(front); } catch (e) { return false; } })();
     return Math.max(BACK.min, Math.min(BACK.max, BACK.alarm + BACK.more * S.n - (quiet ? BACK.quiet : 0)));
 }
-/** Where the back way starts for a front: beside it, along the street (u) past its edge. */
+/** Where the back way starts for a front: at its end, by the side door. */
 export function backAt(front) {
     const d = front && front.door;
     if (!d) return null;
-    const ux = front.ux || 0, uz = front.uz || 0, w = (front.w || 2.4) / 2 + BACK.side;
-    return { x: d.x + ux * w, z: d.z + uz * w };
+    const ux = front.ux || 0, uz = front.uz || 0, w = (front.w || 2.4) / 2;
+    return { x: d.x - ux * w, z: d.z - uz * w };
 }
 
 /** ✋ "TRY THE BACK" at a closed front. host = { enter(front, opts), name } → true when it started. */
 export function tryBack(front, host) {
     if (holyNow() || BI.inside || !ctx.foot || !ctx.foot.script) return false;
-    const p = alarmChance(front);
-    const alarm = BI.force != null ? !!BI.force : Math.random() < p;
-    let t = 0, reached = false, said = false;
-    const at = backAt(front);
+    const at = backAt(front), D = doorAt(front);
+    let went = false, asked = false;
+    const lock = makeLock({ x: D.x + front.nx * 0.62, z: D.z + front.nz * 0.62, y: 0.05, nx: front.nx, nz: front.nz, locked: true, pins: 3,
+        onLocked: () => { if (ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(BACK.her), 1.6); ctx.foot.pose(12, { secs: 1 }); },
+        onRattle: (n, L) => {
+            if (n < 2 || asked) return;
+            asked = true; L.pause(true);
+            const h = hour(); voice(BACK.upstairs, { night: h < 7 || h >= 20, force: BI.voice }).then(ok => { if (ok) L.pause(false); else { S.n++; saveSoon(); L.end("heard"); } }).catch(() => L.end("back"));
+        } });
     const ok = ctx.foot.script({
+        tap: true, camera: dt => lock.camera(dt), abort() { lock.end("gone"); },
         update(dt, P, F) {
-            t += dt;
-            if (F.lulu && front.door) F.lulu.face(front.door.x, front.door.z, dt, 6);
-            if (F.lulu) F.lulu.update(dt, { walk: 0 });
-            if (!reached && t > 0.15) { reached = true; if (F.lulu && F.lulu.act) F.lulu.act("reach", 0.8); ctx.foot.pose(12, { secs: 1 }); }
-            if (!said && t > 0.35) { said = true; if (ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(BACK.her), 1.2); tone(220, 0.05, "square", 0.06); tone(260, 0.05, "square", 0.06, 0, 0.2); }
-            return t < 1.3;
+            if (lock.tick(dt, P, F)) return true;
+            if (lock.res.how === "open" && !went) { went = true; goIn(front, host, lock.res.rattles, at); }
+            // (open: she's through the door the next moment — held here till the room has her)
+            return went && (lock.S.out = (lock.S.out || 0) + dt) < 1;
         },
     });
-    if (!ok) return false;
+    if (!ok) lock.end("gone");
+    return ok;
+}
+const hour = () => { const d = clock(); return d.getHours(); };
+/** The shop's brown side door (the models: 0.3 of the width off the middle; the wall is BACK.wall m behind the ✋ line). */
+export function doorAt(front) {
+    // (Midwood's shutter comes down over that door: the lock is on the shutter)
+    const d = front.door, mw = front.key === "town_mw_store", u = (front.w || 2.4) * (mw ? 0.27 : 0.31), wall = BACK.wall - (mw ? 0.1 : 0);
+    return { x: d.x - front.ux * u - front.nx * wall, z: d.z - front.uz * u - front.nz * wall };
+}
+/** It's open. The alarm's one roll, at the front's odds × how cleanly she did it (lockrules.js › MULT). */
+function goIn(front, host, rattles, at) {
+    const p = Math.min(0.95, alarmChance(front) * MULT(rattles)), alarm = BI.force != null ? !!BI.force : Math.random() < p;
     S.n++; saveSoon();
-    BI.log.push({ id: front.id, ev: "in", alarm, p: Math.round(p * 100) / 100 });
+    BI.log.push({ id: front.id, ev: "in", alarm, rattles, p: Math.round(p * 100) / 100 });
     setTimeout(() => {
         tone(1400, 0.04, "sine", 0.05);                         // (the click)
         BI.inside = { id: front.id, town: ctx.town && ctx.town.id, shop: front.st && front.st.shop, alarm, since: Date.now(), rt: null,
@@ -77,8 +97,7 @@ export function tryBack(front, host) {
         try { if (ctx.react && ctx.react.did) ctx.react.did("breakin", { crooked: 2 }, [], alarm ? "street" : ""); } catch (e) { /* no react */ }
         host.enter(front, { after: true, dark: true });
         if (alarm) setTimeout(() => ring("door"), 1800);
-    }, 1350);
-    return true;
+    }, 120);
 }
 /** The alarm goes off (the door's, or something inside tripped it — ctx.storefronts.breakIn.alarm). */
 function ring(why) {

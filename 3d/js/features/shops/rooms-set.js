@@ -99,7 +99,7 @@ export function* dressShopRoom(rt, kind, R) {
         }
         // a stack of pizza boxes / a basket of rolls at the counter's right end
         D.cluster("counterEnd");
-        if (pizza) for (let i = 0; i < 5; i++) D.box(0.46, 0.05, 0.46, i % 2 ? "#E8D4B0" : "#DCC39A", 1.32, 1.11 + i * 0.052, -2.12, { ry: (i % 3 - 1) * 0.06 });
+        if (pizza) for (let i = 0; i < 2; i++) D.box(0.46, 0.05, 0.46, i % 2 ? "#E8D4B0" : "#DCC39A", 1.32, 1.11 + i * 0.052, -2.12, { ry: (i % 3 - 1) * 0.06 });
         else { D.cyl(0.22, 0.12, "#8D5A2B", -3.75, 1.14, -2.1, { seg: 12, r2: 0.25 }); for (let i = 0; i < 5; i++) D.sph(0.07, "#D9973F", -3.75 + Math.cos(i * 1.3) * 0.11, 1.22, -2.1 + Math.sin(i * 1.3) * 0.11, { sy: 0.75 }); }
     }
 
