@@ -48,7 +48,7 @@ on("boot", () => {
  *  110 m of where it goes on; a job she has only said yes to doesn't quiet the whole world for a week. */
 function atIt() {
     const j = live() && !holy() && S.job; if (!j || !(ctx.state === "playing" || ctx.state === "footRun")) return false;
-    if (j.step === "tow") return !!TOW.g;
+    if (j.step === "tow") return ctx.state === "playing" && !!TOW.g;          // (at the wheel with it behind her)
     const p = ctx.state === "footRun" && ctx.foot && ctx.foot.pos ? ctx.foot.pos : ctx.car && ctx.car.pos; if (!p) return false;
     const q = (j.id === "pages" && j.step === "chase" && Pages.W.point) || (ctx.pins && ctx.pins.target && ctx.pins.target(PIN)); return !!q && Number.isFinite(q.x) && Math.hypot(q.x - p.x, q.z - p.z) < 110;
 }

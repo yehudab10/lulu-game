@@ -40,6 +40,10 @@ export function put(x, z, h) { T.x = x; T.z = z; T.h = h; T.swing = 0; if (!T.g)
 const set = () => { const g = T.g; g.position.set(T.x, 0, T.z); g.rotation.set(0, T.h, T.roll); };
 /** Trailer metres → the world. */
 export const world = (x, z) => ({ x: T.x + x * Math.cos(T.h) + z * Math.sin(T.h), z: T.z - x * Math.sin(T.h) + z * Math.cos(T.h) });
+/** One bump is one bump: leaning on a parked car is a "crash" every frame, and it took the whole piano in two seconds. Until she has been clear of it for a second
+ *  only what's HARDER than before counts. H = { t, n } → how hard (0 = the same one still). */
+export function bump(H_, t, n) { const same = t - H_.t < 1 && t >= H_.t, was = same ? H_.n : 0; H_.t = t; H_.n = Math.max(was, n); return n > was + 0.5 ? n - was : 0; }
+const HIT = { t: -9, n: 0 };
 /** The road took something. */
 export function hurt(impact, why) {
     const j = job(); if (!j || j.step !== "tow") return; const k = knock(impact, straps()); j.tune = Math.max(0.12, j.tune - k); T.dust = 1; crash(j.tune, Math.min(0.14, 0.05 + impact / 160)); T.beat = 0.8; saveSoon(); log("knock", { why, k: Math.round(k * 1000) / 1000, tune: Math.round(j.tune * 100) / 100 });
@@ -69,6 +73,6 @@ function tick(dt) {
 }
 export function wire() {
     hook("prerender", dt => { try { tick(Math.min(0.05, dt || 0.016)); } catch (e) { oops("tow", e); } });
-    on("crash", e => { if (e && ctx.state === "playing") hurt(Math.max(1.5, e.impact || 3), e.kind || "crash"); });
+    on("crash", e => { if (e && ctx.state === "playing") { const n = bump(HIT, ctx.time, Math.max(1.5, e.impact || 3)); if (n) hurt(n, e.kind || "crash"); } });
     on("stat", e => { if (e && e.id === "potholes") hurt(3.5, "pothole"); });
 }
