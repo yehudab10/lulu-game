@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+# 🎬 The edit: takes + words + sound → the film.  python3 scripts/trailer/build.py wide|tall [--draft]  (reads edit.js; needs numpy, scipy, pillow, ffmpeg)
+# Pictures are joined frame by frame (a cut falls on the exact frame of the beat); the sound is mixed here too: the song in pieces cut on the beat,
+# the game's recorded lines (3d/assets/voice), and what the game itself played while each shot was filmed (the take's own .wav). −14 LUFS, true peak ≤ −1.
+import json, os, subprocess, sys, re
+import numpy as np
+from PIL import Image
+from scipy.signal import butter, sosfilt, fftconvolve
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); WORK = os.environ.get("TRAILER_WORK", os.path.join(ROOT, ".trailer-work"))
+shape = "tall" if "tall" in sys.argv else "wide"; DRAFT = "--draft" in sys.argv; W, H = (1080, 1920) if shape == "tall" else (1920, 1080); FPS, SR = 30, 48000
+E = json.loads(subprocess.run(["node", os.path.join(HERE, "edit.js")], capture_output=True, text=True, check=True).stdout); BAR, T = E["BAR"], E["TITLES"]; cuts = E[shape]
+CUES = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(r'"([\w.]+)":\s*\[\s*([\d.]+),\s*([\d.]+)\]', open(os.path.join(ROOT, "3d/js/features/hustle/voicecues.js")).read())}
+t = 0.0
+for c in cuts: c["t0"] = t; c["len"] = c["bars"] * BAR if "bars" in c else c["sec"]; t += c["len"]; c["f0"], c["f1"] = round(c["t0"] * FPS), round(t * FPS)
+TOTAL, NF = t, round(t * FPS); print(f"{shape}: {TOTAL:.2f} s, {NF} frames")
+OUT = os.path.join(WORK, f"film-{shape}{'-draft' if DRAFT else ''}.mp4")
+
+# ── the sound ──
+def load(f, a=0.0, d=None):
+    q = ["ffmpeg", "-v", "error"] + (["-ss", f"{a:.4f}"] if a else []) + ["-i", f] + (["-t", f"{d:.4f}"] if d else []) + ["-ac", "2", "-ar", str(SR), "-f", "f32le", "-"]
+    return np.frombuffer(subprocess.run(q, capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(np.float64)
+dB = lambda x: 10 ** (x / 20); N = int(TOTAL * SR) + SR // 10
+def fade(x, a=0.004, b=0.02):
+    x = x.copy(); n = min(len(x), int(a * SR)); m = min(len(x), int(b * SR)); x[:n] *= np.linspace(0, 1, n)[:, None]; x[len(x) - m:] *= np.linspace(1, 0, m)[:, None]; return x
+def put(bus, x, at):
+    i = int(round(at * SR)); j = max(0, -i); x = x[j:]; i = max(0, i); n = min(len(x), len(bus) - i)
+    if n > 0: bus[i:i + n] += x[:n]
+music, game, voice = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros((N, 2)); song = load(os.path.join(ROOT, "3d/assets/music/chase.mp3"))
+starts = [c for c in cuts if "song" in c] + [None]
+for a, b in zip(starts, starts[1:]):
+    end = b["t0"] if b else TOTAL
+    stop = next((c["t0"] for c in cuts if c.get("stop") and c["t0"] > a["t0"]), None)
+    nxt = next((c["t0"] for c in cuts if c["t0"] > a["t0"] and "bars" not in c), None)          # (a cut in seconds has no song under it: silence, a street at night)
+    for e in (stop, nxt):
+        if e is not None and a.get("bars") is not None: end = min(end, e)
+    seg = song[int(a["song"] * SR):int((a["song"] + end - a["t0"]) * SR)]; tail = 0.12 if stop and abs(end - stop) < 1e-6 else 0.03
+    if tail > 0.1: seg = song[int(a["song"] * SR):int((a["song"] + end - a["t0"] + 0.35) * SR)]; tail = 0.33        # (the stop: its last hit rings into the horn)
+    put(music, fade(seg, 0.003, tail if b or stop else 0.4), a["t0"])
+VOX = load(os.path.join(ROOT, "3d/assets/voice/lines.mp3")); bp = lambda lo, hi, o=2: butter(o, [lo, hi], "band", fs=SR, output="sos")
+for c in cuts:
+    for id_, at, how in c.get("say", []):
+        a, d = CUES[id_]; x = VOX[int(a * SR):int((a + d) * SR)].copy(); x *= 0.13 / np.sqrt((x[np.abs(x[:, 0]) > 0.02] ** 2).mean())
+        if how == "phone": x = np.tanh(sosfilt(bp(380, 3600), x, axis=0) * 2.6) * 0.42
+        elif how == "horn": x = np.tanh(sosfilt(bp(500, 3000), x, axis=0) * 4.5) * 0.30
+        else:
+            ir = np.random.default_rng(3).standard_normal((int(0.35 * SR), 2)) * np.exp(-np.arange(int(0.35 * SR)) / (0.07 * SR))[:, None]; wet = np.stack([fftconvolve(x[:, k], ir[:, k])[:len(x)] for k in (0, 1)], 1); x = x + wet * 0.012
+        put(voice, fade(x, 0.005, 0.03), c["t0"] + at)
+    w = os.path.join(WORK, f"{shape}-{c.get('shot')}.wav")
+    if c.get("shot") and os.path.exists(w) and c.get("snd", 0) > -60:
+        x = load(w, c["from"], c["len"] + 0.12); r = np.sqrt((x ** 2).mean()); print(f"  {c['t0']:6.2f}  {c['shot']:8s} game {20 * np.log10(r + 1e-9):6.1f} dB, peak {np.abs(x).max():.2f}"); put(game, fade(x, 0.01, 0.12) * dB(c["snd"]), c["t0"])
+def env(x, a, r):      # a follower: how loud is the voice
+    m = np.abs(x).max(1); k = 480; m = m[:len(m) // k * k].reshape(-1, k).max(1); y = np.zeros(len(m)); v = 0.0
+    for i, s in enumerate(m): v += (s - v) * (a if s > v else r); y[i] = v
+    return np.repeat(y, k)
+duck = np.ones(N); e = env(voice, 0.6, 0.06); duck[:len(e)] = 1 - 0.62 * np.clip(e / 0.12, 0, 1)
+mix = music * 0.62 * duck[:, None] + game * (0.35 + 0.65 * duck[:, None]) + voice * 1.25
+end = int(TOTAL * SR); mix = mix[:end]; f = int(0.25 * SR); mix[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
+def wav(x, p): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_s24le", p], input=x.astype(np.float32).tobytes(), check=True)
+def lufs(p):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", p, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr; s = r[r.rfind("Summary"):]
+    return float(re.search(r"I:\s+(-?[\d.]+) LUFS", s)[1]), float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", s)[1])
+def limit(x, top=0.80):      # look ahead 4 ms, let go in ~90 ms: no clipping
+    k = 48; m = np.abs(x).max(1); n = len(m) // k * k; b = m[:n].reshape(-1, k).max(1); g = np.minimum(1, top / np.maximum(b, 1e-9)); a = 5; pad = np.concatenate([g, np.ones(a)]); g = np.min([pad[i:i + len(g)] for i in range(a)], axis=0); y = np.ones(len(g)); v = 1.0
+    for i, s in enumerate(g): v = s if s < v else v + (s - v) * 0.011; y[i] = v
+    y = np.minimum(y, np.concatenate([[1], y[:-1]])); G = np.interp(np.arange(len(x)), np.arange(len(y)) * k + k / 2, y); return np.clip(x * G[:, None], -top * 1.05, top * 1.05)
+A = os.path.join(WORK, f"mix-{shape}.wav"); g = 1.0
+for _ in range(5):
+    wav(limit(mix * g), A); I, P = lufs(A)
+    if abs(I + 14) < 0.15: break
+    g *= dB((-14 - I) * 1.0)
+print(f"  sound: {I:.1f} LUFS, peak {P:.1f} dBTP")
+if "--sound" in sys.argv: sys.exit()
+
+# ── the picture ──
+S = 2 if DRAFT else 1; w, h = W // S, H // S
+def take(name, frm, n):
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", os.path.join(WORK, f"{shape}-{name}.mp4"), "-vf", f"trim=start_frame={frm},setpts=PTS-STARTPTS,scale={w}:{h}:flags=lanczos", "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE); last = None
+    for i in range(n):
+        b = p.stdout.read(w * h * 3)
+        if len(b) == w * h * 3: last = np.frombuffer(b, np.uint8).reshape(h, w, 3)
+        elif i == 0 or last is None: raise SystemExit(f"take {name}: no frames from {frm}")
+        else: print(f"  !! {name} is {n - i} frames short"); yield from (last for _ in range(n - i)); return
+        yield last
+    p.stdout.close(); p.wait()
+strips = {}
+def strip(id_):
+    if id_ not in strips:
+        d = os.path.join(WORK, f"titles-{shape}", id_); L = []
+        for q in sorted(os.listdir(d)):
+            im = Image.open(os.path.join(d, q)).convert("RGBA"); im = im.resize((w, h), Image.LANCZOS) if S > 1 else im; bb = im.getbbox() or (0, 0, 1, 1); a = np.asarray(im.crop(bb), np.float32); L.append((bb, a[..., :3], a[..., 3:] / 255))
+        strips[id_] = L
+    return strips[id_]
+def lut(gr): x = np.arange(256) / 255; y = np.clip(x * gr.get("gain", 1), 0, 1) ** (1 / gr.get("gamma", 1)); return (y * 255 + 0.5).astype(np.uint8)
+enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", A, "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", "24" if DRAFT else "17", "-maxrate", "14M", "-bufsize", "20M",
+    "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-g", "60", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
+for c in cuts:
+    n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade"); L = lut(gr) if gr else None
+    for i, im in enumerate(src):
+        if L is not None:
+            im = L[im]; k = gr.get("sat", 1)
+            if k != 1: f_ = im.astype(np.float32); y = f_ @ np.array([.2126, .7152, .0722], np.float32); im = np.clip(y[..., None] + (f_ - y[..., None]) * k, 0, 255).astype(np.uint8)
+        im = im.copy()
+        for id_, a, b in c.get("words", []):
+            k = i - round(a * FPS); left = round(b * FPS) - i
+            if k < 0 or left <= 0: continue
+            P_ = strip(id_); bb, rgb, al = P_[min(k, len(P_) - 1)]; o = min(1, left / 5); x0, y0, x1, y1 = bb; r = im[y0:y1, x0:x1].astype(np.float32); im[y0:y1, x0:x1] = (r + (rgb - r) * al * o + 0.5).astype(np.uint8)
+        enc.stdin.write(im.tobytes())
+enc.stdin.close(); enc.wait(); print(" ", OUT, round(os.path.getsize(OUT) / 1e6, 1), "MB")

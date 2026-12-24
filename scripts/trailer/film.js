@@ -16,13 +16,13 @@ const ids = A[0] === "all" ? Object.keys(SHOTS) : A[0].split(",");
     const k = block ? 0.5 : 1, [w, h] = tall ? [1080 * k, 1920 * k] : [1920 * k, 1080 * k], dur = (tall && S.durTall) || S.dur;
     let s = null;
     try {
-      // (a page of half the size at 2×: the game's own bubbles come out as big as on a real screen)
-      s = await open(Object.assign({ w: w / (block ? 1 : 2), h: h / (block ? 1 : 2), scale: block ? 1 : 2, len: dur + 1, quality: block ? "medium" : "high", bloom: !block }, S.open || {}));
-      s.block = block; await S.setup(s); const ready = ((Date.now() - t0) / 1000).toFixed(0);
+      // (a page of half the size: the game's own bubbles come out as big as on a real screen; drawn at 3×, so every picture is 1.5 × finer than the film: clean edges)
+      s = await open(Object.assign({ w: w / (block ? 1 : 2), h: h / (block ? 1 : 2), scale: block ? 1 : 3, len: dur + 1, quality: block ? "medium" : "high", bloom: !block }, S.open || {}));
+      s.block = block; if (!block) await s.g(`(L3.gfx.prCap = L3.gfx.pixelRatio = 3, L3.renderer.setPixelRatio(3), window.dispatchEvent(new Event("resize")), true)`); await S.setup(s); const ready = ((Date.now() - t0) / 1000).toFixed(0);
       await film(s, { dur, dir, every: block ? EVERY : 1, sound: true });
       console.log(`  ${name}: ready in ${ready} s, filmed in ${((Date.now() - t0) / 1000 - ready).toFixed(0)} s`);
       if (block) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(dir, "%05d.jpg"), "-vf", `scale=${tall ? 216 : 480}:-1,tile=${tall ? "8x2" : "4x4"}`, "-frames:v", "1", path.join(WORK, name + ".jpg")]);
-      else { execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-i", path.join(dir, "%05d.jpg"), "-c:v", "libx264", "-preset", "medium", "-crf", "10", "-pix_fmt", "yuv420p", "-color_range", "tv", "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", path.join(WORK, name + ".mp4")]); }
+      else { execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-i", path.join(dir, "%05d.jpg"), "-c:v", "libx264", "-preset", "medium", "-crf", "10", "-pix_fmt", "yuv420p", "-color_range", "tv", "-vf", `scale=${w}:${h}:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709`, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", path.join(WORK, name + ".mp4")]); }
       if (fs.existsSync(path.join(dir, "sound.wav"))) fs.copyFileSync(path.join(dir, "sound.wav"), path.join(WORK, name + ".wav"));
       if (!block && !A.includes("--keep")) fs.rmSync(dir, { recursive: true, force: true });
     } catch (e) { bad++; console.log(`  ${name} FAILED:`, String(e.message).slice(0, 600)); if (s) await s.page.screenshot({ path: path.join(WORK, name + "-failed.jpg"), type: "jpeg", quality: 70 }).catch(() => 0); }

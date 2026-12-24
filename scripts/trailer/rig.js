@@ -51,7 +51,7 @@ function installDirector() {
     return true;
   })();
   /** Keys → a camera: [{ t, p, l, f, r, e }]. Catmull-Rom through the points; e: "in" | "out" | "io" | "lin" eases that leg. at(): where the numbers are measured from. */
-  T.path = (keys, at) => {
+  T.path = (keys, at, lookAt) => {      // (lookAt(): the look points are measured from THERE: a camera that stands still and turns after her car)
     const E = { lin: k => k, in: k => k * k, out: k => 1 - (1 - k) * (1 - k), io: k => k * k * (3 - 2 * k), whip: k => k < 0.5 ? 8 * k ** 4 : 1 - 8 * (1 - k) ** 4 };
     const cr = (a, b, c, d, k) => 0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k ** 3);
     const g = (n, k) => { const x = keys[Math.max(0, Math.min(keys.length - 1, n))][k]; return x; };
@@ -59,8 +59,8 @@ function installDirector() {
       let i = 0; while (i < keys.length - 2 && t >= keys[i + 1].t) i++;
       const A = keys[i], B = keys[i + 1] || A, k0 = B.t > A.t ? Math.max(0, Math.min(1, (t - A.t) / (B.t - A.t))) : 0, k = (E[B.e || (keys.length > 2 ? "lin" : "io")])(k0);
       const v = n => [0, 1, 2].map(j => keys.length > 2 ? cr(g(i - 1, n)[j], A[n][j], B[n][j], g(i + 2, n)[j], k) : A[n][j] + (B[n][j] - A[n][j]) * k), m = (n, d) => { const a = A[n] == null ? d : A[n], b = B[n] == null ? a : B[n]; return a + (b - a) * k; };
-      const o = at ? at() : { x: 0, y: 0, z: 0, h: 0 }, s = Math.sin(o.h || 0), c = Math.cos(o.h || 0), w = q => [o.x + q[0] * c + q[2] * s, (o.y || 0) + q[1], o.z - q[0] * s + q[2] * c];
-      return { p: w(v("p")), l: w(v("l")), f: m("f", 45), r: m("r", 0) };
+      const fr = o => { const s = Math.sin(o.h || 0), c = Math.cos(o.h || 0); return q => [o.x + q[0] * c + q[2] * s, (o.y || 0) + q[1], o.z - q[0] * s + q[2] * c]; }, w = fr(at ? at() : { x: 0, y: 0, z: 0, h: 0 }), wl = lookAt ? fr(lookAt()) : w;
+      return { p: w(v("p")), l: wl(v("l")), f: m("f", 45), r: m("r", 0) };
     };
   };
   /** One film frame: n game steps, then hold the game there, draw the full picture. */
@@ -70,7 +70,7 @@ function installDirector() {
   T.frame = async (steps, ms, draw = true) => { await T.step(steps); T.css(ms); if (draw) window.__lulu3d.realFrame(); return T.t; };
 }
 
-const HIDE = `#qaTab,#touch,#padHint,#minimap,.touch,#pauseBtn,#phoneBtn,#skipPill{display:none!important}`;
+const HIDE = `#qaTab,#cpHow,#touch,#padHint,#minimap,.touch,#pauseBtn,#phoneBtn,#skipPill,.skip-pill,#yaHow,.law-banner,.heist-cap{display:none!important}`;
 const NOHUD = `#hud,.hud,#toasts,.toast,#objective,.chip,#notify,#banner,.banner{display:none!important}` + HIDE;
 
 // (every feature by its name: some look for their own in ?enable, "all" is not enough for them)
