@@ -526,5 +526,6 @@ ctx.route = {
     get on() { return live(); },
     S, settleAll, thieves,
     cart: cartDebug,
+    /** Shloimy's machine she stands by: { id, key, q } | null (features/computer/nudnik.js) */ rivalNear: () => nearestRival(),
     debug: { trunkCases, W, ENV, R, build, redraw, talkMottel, turnUp, hireHelper, helperWork, askSpot, talkMachine, talkShloimy, buyout, rivalAt, nearestRival, slotPos, mottelPos, nearestMine, nearestAsk, renderPin, now },
 };
