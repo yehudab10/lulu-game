@@ -53,5 +53,7 @@ All "ready" rows were tried against the five branches merged together (2026-12-2
 Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that could make the odd jobs free (jobs + the flower instead of a raid) is in `weaverules`: far under an honest hour, because the flower shuts the odd jobs for three played hours and the next man looks more often.
 
 ## Left
+- When `ctx.estate` (ci/latelulu, `features/estate/map.js`) is on main: a line for the save `weave`. Dies with her name: `looks`, `name` (the false card), `addr`, `ask`, `cold` (the street's grudge), `boss`. Property: `book`. Stays hers: `t`, `seed`, `done`, `told`.
+- Then who NOTICES the late Lulu (its HOOKS: `ctx.late.gone`, `late:gone / back / paid`): her mailbox is a dead woman's (condolences, spam, a bill), her page on EVERYBODY, "you remind me of somebody", the closed file.
 - After each of the five lands: play it with the threads in one page, a second consequence each (a false chin for the false name; a claim started on KUKKER and argued at window 2; the late Lulu's own page on EVERYBODY: "214 people miss her").
 - Two for a scene (DARK.md, point 4): a friend distracts whoever is talking to the flower. · EVERYBODY in Lakewood and what it knows about shops. · KUKKER in Israel: only the directory, and there is nobody in it yet.
