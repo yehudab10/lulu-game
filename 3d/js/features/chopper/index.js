@@ -133,6 +133,10 @@ function arriveSite() {
     { const [x, z, ry] = hochAt(T); r.hoch.home = { x, z, ry }; } T.hoch = r.hoch; T.people.push(r.hoch); r.to = Object.assign(r.to, { group: T.group, pool: T.pool, w: T.w, pad: T.pad });
 }
 
+// ── the hangar: a played day wherever she is, not only when she happens to stand under it ──
+hook("tick", dt => { if ((C.dayT = (C.dayT || 0) - dt) > 0) return; C.dayT = 5; if (live() && S.mine && !ctx.paused && (ctx.state === "playing" || ctx.state === "footRun")) Own.day(S); });
+on("chopper:lost", () => { if (C.site && C.site.heli) C.site.heli.paint(...Own.paint(S)); });
+on("boot", () => { try { if (ctx.highlife && ctx.highlife.addBill) ctx.highlife.addBill(Own.keeper(S)); } catch (e) { console.warn("[chopper] bills", e); } });
 // ── every frame she's near ──
 let sock = 0, look = 0;
 hook("tick", dt => {
@@ -140,7 +144,6 @@ hook("tick", dt => {
     const d = Math.hypot(me.x - T.at.x, me.z - T.at.z), near = d < 80, flying = !!R.on, t = ctx.time; sock += dt;
     if (T.group.userData.sock) { const w = flying && (R.on.phase === "spool" || R.on.phase === "lift" || R.on.phase === "land") ? 1 : 0.35; T.group.userData.sock.rotation.set(0.5 * (1 - w) + Math.sin(sock * 2.3) * 0.08, Math.sin(sock * 0.4) * 0.5 + 0.6, 0); }
     const night = ctx.atmos ? ctx.atmos.night || 0 : 0; if (T.group.userData.sign) T.group.userData.sign.material.emissiveIntensity = 0.15 + night * 0.6;
-    if ((C.dayT = (C.dayT || 0) - dt) < 0) { C.dayT = 5; if (S.mine && Own.day(S) === "gone") T.heli.paint(...Own.paint(S)); }
     for (const p of T.people) {
         if (flying && p === R.on.hoch) continue; p.obj.visible = d < 120; if (!near) continue;
         const h = p.obj.position, dx = me.x - h.x, dz = me.z - h.z, close = Math.hypot(dx, dz) < 7; if (p.lookAt && close) p.lookAt(me.x, me.z, 0.4);

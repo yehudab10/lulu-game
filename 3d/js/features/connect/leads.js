@@ -4,10 +4,11 @@
 //
 // A LEAD: { id, name (as the Map says it), hint (one short line under it), pin (a place id, or { town: id }),
 //   done(c) → she's done it: nobody mentions it · when(c) → not yet / not here otherwise · tier: 1 anybody · 2 she has some
-//   money · 3 she's doing well (talk.js › tierNow) — the lowest tier first, so a new player hears about supper before stocks
+//   money · 3 she's doing well · 4 she's rich (talk.js › tierNow) — the lowest tier first, so a new player hears about supper before stocks;
+//   from tier 3 on every second one is the dearest instead (three million coins and everybody sent her to the arcade)
 //   hours: [from, to] — a place that shuts: nobody sends her to a dark door (none = it never closes)
 //   say: { kind: [lines] , any: [lines] } (tales.js › KINDS) }
-// `c` = connect's C (stat · visits · coins) + c.been(place) (talk.js remembers the far places).
+// `c` = connect's C (stat · visits · coins) + c.been(place) (talk.js remembers the far places) + c.own("yacht" | "koppel").
 
 const L = (id, tier, name, hint, pin, done, any, more = {}) => Object.assign({ id, tier, name, hint, pin, done, say: Object.assign({ any }, more.say || {}) }, more.when ? { when: more.when } : {}, more.hours ? { hours: more.hours } : {});
 
@@ -46,7 +47,7 @@ export const LEADS = [
     L("cityhall", 1, "City Hall", "passports, permits, and windows for everything", { midwood: "midwood:cityhall", lakewood: "lakewood:cityhall" }, c => c.stat("cityhallVisits") > 0,
         ["You need a paper? Any paper? City Hall. Bring a book. Bring two books and a sandwich."]),
     L("bank", 1, "The bank", "an account, a card, and a pen on a chain", { midwood: "midwood:bank", lakewood: "lakewood:bank" }, c => c.stat("bankOpened") > 0 || c.visits("bank") > 0, ["You carry it all in your POCKET? Open an account! They give you a pen. You can't take the pen."]),
-    L("gala", 2, "Mrs. Tischler, who plans", "she does evenings about people, and she's short one person", "gala:planner", c => c.stat("galas") > 0, ["There's a woman by the Ballroom's kitchen with a clipboard. She asked me if I'd like to be honored. I said, for WHAT?"], { say: { money: ["You have that kind of money and nobody's given an evening about you? Avenue M. A clipboard. She'll find you."], bar: ["You want to see rich people behave? Avenue M, the lady with the clipboard. Then you'll see them not."] } }),
+    L("gala", 2, "Mrs. Tischler, who plans", "she does evenings about people, and she's short one person", "gala:planner", c => c.stat("galas") > 0, ["There's a woman by the Ballroom's kitchen with a clipboard. She asked me if I'd like to be honored. I said, for WHAT?"], { say: { money: ["You have that kind of money and nobody's given an evening about you? Avenue M. A clipboard. She'll find you."], gems: ["*sighs* And where will you WEAR it? To the bakery? There's a woman on Avenue M with a clipboard. She makes evenings."], bar: ["You want to see rich people behave? Avenue M, the lady with the clipboard. Then you'll see them not."] } }),
     L("ballroom", 1, "The Avenue M Ballroom", "one afternoon a week there's a family simcha", "family:hall", c => c.stat("purposeSimchas") > 0, ["There's a simcha at the Ballroom this week. Dress up! In that they'll hand you a tray."], { when: c => c.local() === "midwood" || c.town === "midwood" }),
     // ── tier 2: some money in her pocket ──
     L("manhattan", 2, "Manhattan", "over the bridge on the Q", "midwood:manhattanQ", c => c.been("manhattan"),
@@ -82,8 +83,21 @@ export const LEADS = [
     L("forever", 3, "Forever-ish", "a clinic with a waterfall in the lobby", "midwood:foreverish", c => c.visits("foreverish") > 0 || c.visits("evenlonger") > 0,
         ["There's a place on the avenue with a WATERFALL in the lobby. They stop you from getting older. I went in fifty-two. I came out wet.", "Two clinics on one avenue, for living forever. One says forever. One says longer. I said, longer than WHAT?"]),
     L("nu", 3, "NU., the art gallery", "a potato in a window, on Broadway in the city", "midwood:manhattanQ", c => c.stat("artBought") > 0 || c.visits("nuGallery") > 0,
-        ["Nothing on your WALLS? There's a gallery on Broadway, in the city. With a potato in the window. My sister cried."], { say: { money: ["Art. It's where people put money when they're tired of having it. Broadway. Don't sit on the bench."] }, hours: [10, 20] }),
+        ["Nothing on your WALLS? There's a gallery on Broadway, in the city. With a potato in the window. My sister cried."], { say: { money: ["Art. It's where people put money when they're tired of having it. Broadway. Don't sit on the bench."], gems: ["You, I dressed. What hangs on your WALL? Nothing? There's a man on Broadway. He charges for nothing too."] }, hours: [10, 20] }),
     L("mazelati", 3, "Mazelati of Monsey", "cars that cost what a house costs", "hw:mazelati", c => c.been("mazelati"), ["You've outgrown that car. There's a man, Sal, in Monsey. Count your fingers after you shake his hand."]),
+    L("dreidel", 2, "Dreidel", "the computer store on Kings Hwy, and a man who shouts", "dreidel", c => c.visits("dreidelStore") > 0,
+        ["The papered-up store on Kings Highway opened! Computers! The man shouts the prices. He's never used one.", "You want a computer you can put in a bag? Getzel, on Kings Highway. He'll show you how it closes. That's what he knows."], { hours: [10, 20] }),
+    L("karatnik", 3, "Karatnik, the jeweler", "diamonds and sighs, on Gelt Street in the city", "midwood:manhattanQ", c => c.visits("jewelsShop") > 0,
+        ["You have money and a bare NECK? Karatnik, on Gelt Street. He sighs at everybody. He sighed at me and I bought earrings."],
+        { say: { art: ["Your walls are dressed. You're not. Karatnik, on Gelt Street. Say Nu sent you. He'll sigh. He sighs at me too."], bar: ["You want to look like money, there's a jeweler on Gelt Street. Two doors. You go in one at a time. Even your purse waits."],
+            ima: ["Mr. Karatnik on Gelt Street fixed my mother's clasp. Go LOOK. Looking is free. He'll sigh, but it's free."] }, hours: [9, 20] }),
+    L("koppel", 3, "Koppel's People", "by the bank, with a folding sign: he has people for people", "bigshot:midwood", c => c.own("koppel"),
+        ["You carry your own BAGS? By the bank there's a Mr. Koppel. He rents people. One of them just laughs. I need that one."],
+        { say: { gems: ["You're going to walk home alone in that? Go see Koppel, by the bank. He has a big one. The big one is afraid of birds."], money: ["Outside, by my door, there's a man renting bodyguards. I asked him to move. The bodyguard asked me to move."] } }),
+    L("yacht", 4, "Mr. Knotkin's yachts", "by the pier at Coney Island: too big, and he agrees", "midwood:coneyQ", c => c.own("yacht"),
+        ["There's a man on the pier at Coney who sells yachts from a folding table. My brother-in-law bought a rope from him."],
+        { say: { money: ["A Mr. Knotkin sells yachts at Coney Island. I'm not telling you to go. I'm telling you I've seen your balance."], gems: ["A thing like that wants a deck and a wind. There's a man at Coney Island with ships. Hold on to your ears."],
+            art: ["At Coney Island a man sells ships that block the ocean. It's the best work I've seen this year. He doesn't know."] } }),
     L("idea", 3, "The big idea", "in your phone, under My stuff", null, c => c.been("idea"), ["Somebody should DO something around here. You have a phone. You have ideas. Write one down and see who yells."],
         { say: { hall: ["People come in here with ideas. Big ones. There's a place in your phone for that. PLEASE use it, not me."] } }),
 ];
@@ -110,6 +124,7 @@ export function pickLead(o) {
         const own = l.say[o.kind], pool = own || l.say.any, n = t ? t.n : 0;
         L_.push({ lead: l, text: pool[n % pool.length], n, own: !!own, i });
     });
-    L_.sort((a, b) => a.n - b.n || (b.own - a.own) || a.lead.tier - b.lead.tier || a.i - b.i);
+    const up = o.tier >= 3 && Object.keys(o.told).length % 2 === 0 ? -1 : 1;
+    L_.sort((a, b) => a.n - b.n || (b.own - a.own) || (a.lead.tier - b.lead.tier) * up || a.i - b.i);
     return L_[0] || null;
 }
