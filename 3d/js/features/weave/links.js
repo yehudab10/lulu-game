@@ -19,7 +19,7 @@ ad({ id: "x_chin", head: ADS.chin.head, get body() { return ADS.chin.body(S.chin
 simple("baila", () => !!safe(() => ctx.computer.nudnik && !ctx.computer.nudnik.owned && kase() && size() >= 2, false));
 on("weave:write", e => { if (e && e.id === "x_baila") safe(() => ctx.computer.nudnik.heard("backpages")); });
 simple("gate", () => !!S.told.gate);
-on("nudnik:out", e => { if (live() && e && e.pay > 0 && !S.told.gate) { S.told.gate = 1; saveSoon(); } });
+on("nudnik:out", e => { if (live() && e && e.pay > 0 && /gate|garage/.test(e.target) && !S.told.gate) { S.told.gate = 1; saveSoon(); } });
 /** Her laptop left with somebody else (features/computer): whatever she had in Books went along. She gets it back, or a lady at a newspaper does. */
 on("computer:stolen", () => { if (!live() || S.book || !crooked()) return; S.told.blanket = 1; R.later(S, "blanket", 0.25); R.later(S, "blanketSold", 3); saveSoon(); note("blanket", {}); });
 on("computer:found", () => { if (!S.told.blanket) return; delete S.told.blanket; S.later = S.later.filter(x => !/^blanket/.test(x.id)); saveSoon(); herSay(BLANKET.back); });
