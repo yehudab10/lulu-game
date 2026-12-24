@@ -60,10 +60,10 @@ module.exports = {
     t.check("today's ledger counts it", (await g(`ctx.earn.today().paid`)) === (await g(`ctx.earn.debug.DAY_CAP`)) - 10 + D.PLACE);
 
     // 🏡 the neighbours' favours
-    t.check("🏡 the neighbours' favours: full pay up to 120 a real day, then small change (earn's gentle slope, unit 30)", (await g(`ctx.homes.jobs().cap`)) === 120 && (await g(`ctx.homes.jobs().unit`)) === 30);
+    t.check("🏡 the neighbours' favours: full pay up to 300 a real day (ci/paywell), then small change (earn's gentle slope, unit 75)", (await g(`ctx.homes.jobs().cap`)) === 300 && (await g(`ctx.homes.jobs().unit`)) === 75);
     {   // ci/limits + golden rule 14 › More never makes less: 60 favours in one day — every one still pays (≥ 1), less and less, gently
       const r = await g(`(() => { const out = []; for (let i = 0; i < 60; i++) out.push(ctx.homes.pay("groceries")); return { out, coins: ctx.homes.jobs().coins }; })()`);
-      t.check(`…60 favours in a day: ${r.out.slice(0, 12).join(", ")}, … = ${r.coins} (≤ 160): each pays ≥ 1, the late ones small change`, r.coins <= 160 && r.out.every(x => x >= 1) && r.out[2] < r.out[0] && r.out.slice(40).every(x => x <= 2) && r.out.every((x, i) => !i || x <= r.out[i - 1]), JSON.stringify(r));
+      t.check(`…60 favours in a day: ${r.out.slice(0, 12).join(", ")}, … = ${r.coins} (≤ 240): each pays ≥ 1, the late ones small change`, r.coins <= 240 && r.out.every(x => x >= 1) && r.out[2] < r.out[0] && r.out.slice(40).every(x => x <= 2) && r.out.every((x, i) => !i || x <= r.out[i - 1]), JSON.stringify(r));
     }
 
     // Dina's mode: nothing

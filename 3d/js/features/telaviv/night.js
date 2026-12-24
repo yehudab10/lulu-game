@@ -62,14 +62,13 @@ for (const [id, p] of Object.entries(NIGHT.places)) {
 const pick = a => a[(Math.random() * a.length) | 0];
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 
-// ── the clock: night here (the sky), Thursday + Friday + Shabbos (Israel's) ──
+// ── the clock: night here (the sky), Thursday + Friday + Shabbos (Israel's calendar) ──
 export const N = { built: false, state: "", groups: {}, glow: null, sqGlow: null, beatT: 0, beatN: 0, said: {}, t: 0, cur: null };
 const IL = () => ctx.il || null;
 export const isNight = () => ((ctx.atmos && ctx.atmos.night) || 0) > NIGHT.at;
 export function bigNight() {
     const il = IL(); if (!il) return false;
-    const d = il.ilDay(), h = il.ilHour();
-    return isNight() && (d === 4 || (d === 5 && h < 6));
+    return isNight() && il.thursdayNight();          // (dark by the sky, Thursday by the calendar: jerusalem/clock.js)
 }
 export function beachDay() {
     const il = IL(); if (!il || isNight()) return false;

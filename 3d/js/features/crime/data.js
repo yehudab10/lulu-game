@@ -23,10 +23,11 @@ export const PAY = {
 };
 
 /** 🐢 Shrinking returns (ci/limits, golden rule 14 › No hard limits + › More never makes less): a kind pays in full up to its
- *  `cap` a real day, then earn's gentle slope — each `cap` more of it keeps 0.8 of the last one's worth (the crowd stops
+ *  `cap` a real day, then earn's gentle slope — each TAIL × `cap` more of it keeps 0.8 of the last one's worth (the crowd stops
  *  cheering, the drivers go round), down to a floor, never nothing; a day's total never falls. Golden rule 5 by economics:
  *  the floor's coins a minute are crumbs, and the heat a regular draws grows. */
-export const TAIL = 1;          // (the slope's unit, × cap)
+export const TAIL = 0.5;        // (the slope's unit, × cap: 1 while a day's amount was small change; ci/paywell raised those ×5 and the tail grew
+                                //  with them — a quarter of an hour of nothing but jaywalking paid 377, a good hour's pace; now 240)
 export const dayCurve = (x, cap) => (cap <= 0 ? 0 : slope(x, cap, cap * TAIL));
 
 export const TUNE = {

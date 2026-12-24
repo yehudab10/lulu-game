@@ -106,7 +106,7 @@ export const L = {
     row: (g, p) => `${g.icon} ${g.short} · ${p} 💰 · ${g.kg} kg`,
     newBag: (n, fee) => `That one starts bag number ${n}, motek. At the airport that bag is ${fee} 💰 — the buyers in New York had better be hungry.`,
     full: "No room, motek. Your bags are full — another Shlepper, or less halva. Less halva is never the answer.",
-    closed: "Kilo & Sons is shuttered. (Shabbos, or night — even Shmulik sleeps.)",
+    closed: "Kilo & Sons is shuttered. Night, Shabbos or a holiday: even Shmulik goes home.",
     done: "‹ That's all",
     bought: (g, p) => `${g.icon} ${g.short} — ${p} 💰. Into the Shlepper.`,
     // check-in (Ben Gurion, home)
