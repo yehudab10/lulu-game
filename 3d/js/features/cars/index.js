@@ -485,11 +485,12 @@ function minivan() {
 
 // ── the impound (features/impound asks) ──
 /** The law walked her out of a precinct without her car: the car she was using is behind that town's fence. → its key. */
-function impounded(town) {
+function impounded(town, why = "arrest") {
     const k = sel(), r = rec(k);
+    if (!town) { try { const p = poseOf({ x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h }); town = impoundTown(p); } catch (e) { town = "midwood"; } }      // (the nearest one: features/insure)
     if (r.kind !== "with" && r.kind !== "impound") return null;
     drop(k); S.last = null;
-    setRec(k, { kind: "impound", town, why: "arrest", day: today() });
+    setRec(k, { kind: "impound", town, why, day: today() });
     if (SAVE.pend) { SAVE.pend = null; saveSoon(); }
     return k;
 }
