@@ -11,6 +11,7 @@
 //                (rules.unitPrice / glut, data.js › BUYERS); the calendar moves prices (SEASONS); dates spoil, glass breaks
 // Coins only ever come from those NPC buyers. No caps, no cooldowns (golden rule 14): prices, fees, duty, play time.
 // Nothing in Dina's mode. Overseas: the stall is in Jerusalem (ctx.region's place) — nothing else to gate.
+import { walkPast } from "./walk.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { choose, say } from "../../core/dialog.js";
@@ -220,7 +221,7 @@ export const stopChance = (way = "lane", il = false) => R.greenStop(GREEN, { bag
 /** What the box would leave to declare: the duty on the rest. */
 export const boxDuty = () => { const b = boxSplit(); return R.dutyOn(CUSTOMS, GOODS, S.carry.filter(u => !b.includes(u))); };
 /** Walk past at JFK without declaring (way "lane" · "box" · "broker") → { caught, saved | duty + fine + charge } | { why }. */
-export function green(way = "lane") {
+export function green(way = "lane", walked = 1) {
     if (!live() || S.where !== "arrive") return { why: "none" };
     const hidden = way === "box" ? (S.box ? boxSplit() : []) : S.carry.slice();
     if (!hidden.length || (way === "manifest" && !S.manifest)) return { why: "none" };
@@ -229,7 +230,7 @@ export function green(way = "lane") {
     const cut = way === "broker" ? Math.round(hv * GREEN.ways.broker.cut) : 0;
     if (cut + dutyDecl > 0 && !wallet.spend(cut + dutyDecl)) return { why: "poor" };
     S.spent += cut + dutyDecl;
-    const p = stopChance(way), h = plotzHeat();
+    const p = Math.min(0.9, stopChance(way) * walked), h = plotzHeat();      // (walked: how she walked it — walk.js)
     S.heat = h + (way === "broker" ? GREEN.ways.broker.heat : 1); S.heatAt = today();
     S.box = false; if (way === "manifest") S.manifest = false;
     if (roll() < p) {
@@ -267,7 +268,14 @@ async function customsDesk(rt, officer) {
     const opts = ways.map(w => (w === "red" ? L.red(owe) : w === "lane" ? L.green : w === "manifest" ? L.manifestRow : L.boxRow(boxDuty()))).concat([L.later]);
     const k = await rt.choose(CUSTOMS.officer, q, opts, o);
     if (rt.disposed || k < 0 || k >= ways.length) return;
-    if (ways[k] !== "red") { const r = green(ways[k]); if (r.caught && ways[k] === "manifest") await rt.say(CUSTOMS.officer, L.manifestRead, o); await greenSay(rt, r, o); return; }
+    if (ways[k] !== "red") {
+        // 🟩 she walks it (walk.js): turning back = she'll declare after all, and he asks again
+        const D = rt.spot("arrivalsTalk") || { x: -2, z: -3.6 }, x = D.x + CUSTOMS.desk.dx, z = D.z + CUSTOMS.desk.dz;
+        const w = await walkPast(rt, { from: { x: x - 2.7, z: z - 1.05 }, to: { x: x + 1.9, z: z - 1.05 }, officer, desk: { x, z: z - 0.1 }, bags: eqBags(ways[k]), who: CUSTOMS.officer, sp: o,
+            cam: look => ({ pos: [x + 3.7, 1.75, z - 0.75], look, fov: 40, up: { pos: [x + 3.75, 1.8, z - 0.8], look, fov: 50 } }) });      // (from where she's going: her face, the bags, him beside the way)
+        if (rt.disposed) return;
+        if (w.how === "back") { await rt.say("Lulu", L.walk.changed, { emoji: "💁‍♀️" }); return rt.disposed ? undefined : customsDesk(rt, officer); }
+        const r = green(ways[k], w.factor); if (r.caught && ways[k] === "manifest") await rt.say(CUSTOMS.officer, L.manifestRead, o); await greenSay(rt, r, o); return; }
     const why = declare();
     await rt.say(CUSTOMS.officer, why === "poor" ? L.dutyBroke : L.dutyPaid(owe), o);
     if (why === "poor" && S.where === "arrive") { S.where = "held"; S.heldAt = today(); saveSoon(); }
@@ -318,9 +326,9 @@ on("power:jet", e => {
     text("Captain Bracha", L.jetHold, "✈️");
 });
 // ── 🛃 BEN GURION: Israel's customs, after the stamp (abroad's TRIP_HOOKS.customs) ──
-export async function mekhes(rt, info) {
+export async function mekhes(rt, info, again = false) {
     if (!live() || S.where !== "hold" || S.dir !== "out") return;
-    const sp = (info && info.sp) || {}, broke = land("tlv");
+    const sp = (info && info.sp) || {}, broke = again ? [] : land("tlv");
     if (broke.length) await rt.say("Lulu", L.broken(GOODS[broke[0]]), { emoji: "🏺" });
     if (!S.carry.length || rt.disposed) return;
     const v = R.paid(S.carry), d = R.dutyOn(MEKHES, GOODS, S.carry);
@@ -329,7 +337,10 @@ export async function mekhes(rt, info) {
     if (rt.disposed) return;
     if (k === 1) {
         // 🟩 Israel's green lane: the same gamble — stopped, the duty + the fine on the spot (or they keep goods to the value)
-        const p = stopChance("lane", true), h = ilHeat();
+        const who = info && info.officer, B = info && info.booth, w = B && who ? await walkPast(rt, { from: B.from, to: B.to, officer: who, desk: B.desk, bags: eqBags("lane"), who: MEKHES.officer, sp, cam: B.cam }) : { how: "past", factor: 1 };
+        if (rt.disposed) return;
+        if (w.how === "back") { await rt.say("Lulu", L.walk.changed, { emoji: "💁‍♀️" }); return rt.disposed ? undefined : mekhes(rt, info, true); }
+        const p = Math.min(0.9, stopChance("lane", true) * w.factor), h = ilHeat();
         S.heatIl = h + 1; S.heatIlAt = today(); S.jet = false;
         if (roll() >= p) { saveSoon(); note("ilGreen", { p, saved: d }); await rt.say(MEKHES.officer, L.ilWaved, sp); return; }
         const owe = d + R.caught(GREEN, v).fine;
