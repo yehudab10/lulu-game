@@ -112,13 +112,13 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | arcade | `arcade` |  |  | the rest |  |  |
 | secrets | `secrets` |  |  | the rest |  |  |
 | corporate | `corporate` | trouble: heat, takes, caught · job: job, stub |  | the rest |  | HR filled out her exit interview for her. |
-| campus | `campus` |  | lab | the rest |  | The start-up is pivoting. |
+| campus | `campus` | trouble: lab |  | the rest |  | The lab on campus changed the lock back. It was the good lock. |
 | robbery | `robbery` | trouble: hot, seenAt, knows, seized |  | the rest |  |  |
 | fedprison | `fedprison` | trouble: term, priors, tip, carpet · bad: informed · name: contacts, fame |  | the rest |  | Bunk 14 has a new name on it. |
 | manhattan | `manhattan` | trouble: marks, notices · name: pass, passUses |  | the rest |  |  |
 | stocks | `stocks` |  | h | the rest |  | The shares. |
 | finance | `finance` | trouble: caught, ban, tickets, heat, ponzi · job: fund |  | the rest |  | The SEC sent a card. |
-| ipo | `ipo` |  | listed, road, pend | the rest |  | The company opened lower. Then higher. That hurt. |
+| ipo | `ipo` |  |  | the rest |  | The company is on the exchange, so it belongs to whoever is awake. The shareholders voted not to notice. |
 | highlife | `highlife` | trouble: heat, heatAt, cases · debt: owing, behind, repoDue, tab, stmt | stakes | the rest |  |  |
 | route | `route` |  | machines, loose | the rest |  | The vending machines. They still owe a woman a seltzer. |
 | trade | `trade` | debt: owe · trouble: heat, heatAt |  | the rest |  | Her suitcase is hers. What customs is owed died at the counter. |
@@ -176,11 +176,16 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | rental | `rental` |  |  | the rest |  |  |
 | onpaper | `onpaper` |  |  | the rest |  | A flat in Tel Aviv, on paper. Nobody could find the building to divide it. |
 | gone | `gone` |  |  |  | the rest |  |
+| drlulu | `drlulu` |  |  | the rest |  |  |
+| bossnap | `bossnap` |  |  | the rest |  |  |
+| vanish | `vanish` | job: next, offer, job · trouble: trouble, files |  | the rest |  | Somebody asked for the lady who makes people disappear. She's better than anybody thought. |
 | insure | `insure` | job: pol, claims · bad: file · trouble: fake |  | the rest |  | Every policy she had ended at noon. The one ON her began. |
+| weave | `weave` | name: looks, boss · trouble: name, addr, ask · bad: cold · debt: owes | book | the rest |  | Her profile is still up. It has more visitors than when she wrote in it. |
 | latelulu | `late` |  |  | the rest |  |  |
 | bank | `bank` | debt: book, called, repoAt | acct | the rest |  | The account is frozen. The teller cried, then asked for a form. |
 | dmv | `dmv` | trouble: recs, susp, warned, forged |  | the rest |  | Her points died with her. The photo they kept. |
 | goodfor | `goodfor` |  |  | the rest |  |  |
+| hungry | `hungry` |  |  | the rest |  | An invitation came for her anyway. Cream paper. It knew the new address. |
 | ilhotel | `ilhotel` |  |  | the rest |  |  |
 | lottery | `lottery` |  |  | the rest |  |  |
 | netping | `netping` |  |  |  | the rest |  |
@@ -191,4 +196,4 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | telaviv | `telaviv` |  |  | the rest |  |  |
 | telaviv | `tlvFire` |  |  | the rest |  |  |
 
-**Keep nothing of their own about her:** garage, roadevents, banter, party, streets, feel, multiplayer, native, lulu, cardoors, looktest, highwaylook, nozoom, fresh, install, unstuck, usables, bugreport, wallst, qtrain, landmarks, estate.
+**Keep nothing of their own about her:** garage, roadevents, banter, party, streets, feel, multiplayer, native, lulu, cardoors, looktest, highwaylook, nozoom, fresh, install, unstuck, usables, bugreport, wallst, qtrain, landmarks, estate (reads careers).

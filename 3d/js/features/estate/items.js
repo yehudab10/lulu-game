@@ -22,7 +22,7 @@ const KINDS = {
     stocks: { name: t => `${row(t).n} shares of ${t.sub}`, worth: t => row(t).cost }, playershops: { name: t => row(t).name || "Her shop", worth: t => row(t).price || row(t).paid || 0 },
     bigshot: { name: t => cap(t.sub), worth: t => row(t).paid }, route: { name: t => (t.field === "loose" ? "A machine in the garage" : "A vending machine"), worth: t => (MACHINES[row(t).kind] || { price: 0 }).price },
     wrecks: { name: t => row(t).address || "A house, mostly", worth: t => (row(t).ask || 0) + (row(t).spent || 0) }, evil: { name: t => `"${cap(t.sub)}"`, worth: t => row(t).till || 0 },
-    ipo: { name: () => "Her company's shares", worth: () => 0 }, works: { name: () => "What she built on the lot", worth: t => row(t).paid || 0 }, bigidea: { name: t => row(t).name || "An idea", worth: () => 0 },
-    campus: { name: () => "The start-up", worth: () => 0 }, highlife: { name: () => "A stake in the fund", worth: t => row(t).n },
+    weave: { name: () => "Her little black book", worth: () => 0 }, works: { name: () => "What she built on the lot", worth: t => row(t).paid || 0 }, bigidea: { name: t => row(t).name || "An idea", worth: () => 0 },
+    highlife: { name: () => "A stake in the fund", worth: t => row(t).n },
 };
 export const nameOf = t => KINDS[t.key].name(t), worthOf = t => KINDS[t.key].worth(t) || 0;

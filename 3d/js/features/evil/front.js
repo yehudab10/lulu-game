@@ -27,9 +27,12 @@ const byId = id => list().find(f => f.id === id) || null;
 /** A point by a front: u along the shops, d out toward the street. */
 export const at = (f, u, d) => ({ x: f.door.x + f.ux * u + f.nx * d, z: f.door.z + f.uz * u + f.nz * d });
 const usable = f => f.door && f.facade && f.st && !f.st.reserved && f.st.state === "gone";
+/** A scheme whose shop is a PLACE (SCHEMES.x.fixed: Dr. Lulu's clinic): the same door for every player, whoever has the key (DARK.md › one world). */
+export const fixed = id => (SCHEMES[id].fixed && SWITCH[id] !== false ? list().filter(usable).sort((a, b) => R.h01("place:" + id + a.id) - R.h01("place:" + id + b.id))[0] || null : null);
 /** The dead shops nobody has: always the same order, so Mr. Gesheft stands where he stood yesterday. */
 export function free() {
     const mine = new Set([...Object.values(S.runs), ...Object.values(S.after)].map(r => r.front));
+    for (const id of ORDER) { const f = fixed(id); if (f) mine.add(f.id); }
     return list().filter(f => usable(f) && !mine.has(f.id) && !(SF().debug.F.claims.has(f.id))).sort((a, b) => R.h01("evil" + a.id) - R.h01("evil" + b.id));
 }
 export const nextFront = () => free()[0] || null;
@@ -134,6 +137,11 @@ function build() {
         if (r.turn) { const b = board(1.7, 0.42, 400, (g, w, h) => { g.fillStyle = "#FFEB3B"; g.fillRect(0, 0, w, h); g.fillStyle = "#212121"; g.textAlign = "center"; g.textBaseline = "middle"; let s = h * 0.5; do g.font = `700 ${s}px Fredoka, Arial`; while (g.measureText(X.turn.front).width > w * 0.92 && --s > 8); g.fillText(X.turn.front, w / 2, h / 2); }), p = at(f, 0, 0.12); b.position.set(p.x, 2.62, p.z); b.rotation.y = Math.atan2(f.nx, f.nz); F.group.add(b); }
         put(f, (k, g) => (X.out || OUT[id])(k, r.greed, g, r)); solid(f, 1.95, 0.5); solid(f, -1.9, 0.5);
     }
+    for (const id of ORDER) {          // (nobody's key in her pocket: the place stands there all the same)
+        const X = SCHEMES[id], f = fixed(id); if (!f || S.runs[id] || S.after[id] || SF().debug.F.claims.has(f.id)) continue;
+        SF().claim(f.id, { label: `${X.emoji} ${X.name.toUpperCase()}`, enter: () => { if (!(X.knock && X.knock(f))) herSay(X.locked, 3.6); return true; } }); F.claimed.push(f.id);
+        F.group.add(plate(f, [X.signs[1], X.subs[1]], X.plate, 1));
+    }
     for (const id in S.after) {
         const a = S.after[id], f = byId(a.front), X = SCHEMES[id]; if (!f || !f.door || !X || SF().debug.F.claims.has(f.id)) continue;
         const E = X.ends[a.how];
@@ -142,11 +150,12 @@ function build() {
         F.group.add(plate(f, E.plate, a.how === "sold" ? ["#263238", "#B0BEC5"] : X.plate, 1, a.how !== "sold"));
     }
 }
-export function enter(id) {
-    const I = ctx.interiors && ctx.interiors.evilroom, f = frontOf(id);
+/** visit: a friend's shop (her uid), the greed on its wall. */
+export function enter(id, visit = null) {
+    const I = ctx.interiors && ctx.interiors.evilroom, f = visit ? fixed(id) : frontOf(id);
     if (!I || !f || !live()) return false;
     if (holy()) { herSay("Shut. Even villains have a day off."); return true; }
-    ctx.evil.debug.room.CUR.id = id;
+    ctx.evil.debug.room.CUR.id = id; ctx.evil.debug.room.CUR.visit = visit;
     const n = ctx.world.road.nearest(f.door.x, f.door.z, ctx.car.s, {}), ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
     return I.enter({ exit: () => { if (ctx.foot && ctx.foot.active !== undefined) setState("footRun", { resume: "interior", door: ref }); }, door: "evilroom", from: "foot" });
 }
@@ -253,7 +262,7 @@ async function gesheft(c) {
         await tell(c, X.pitch);
         const j = await ask(c, `${n} coins for the key, and you never met me.`, [`Give me the key · ${n} 💰`, "‹ Tell me another one"]);
         if (j !== 0) continue;
-        const f = nextFront(), why = f ? ctx.evil.open(id, f.id) : "off";
+        const f = fixed(id) || nextFront(), why = f ? ctx.evil.open(id, f.id) : "off";
         if (why === "coins") { await tell(c, fill(GESHEFT.poor, { n, have: fmt(wallet.coins) })); return; }
         if (why) return;
         H.toast(`−${n} 💰`, "red"); tone(520, 0.1, "triangle", 0.1); tone(330, 0.3, "triangle", 0.1, 0, 0.12);
@@ -356,6 +365,7 @@ function pins() {
     if (!ctx.pins || !ctx.pins.add || !inTown()) return;
     const put = (id, f, icon, name, sub, on_) => { if (!on_ || !f || !f.door) { try { ctx.pins.remove(id); } catch (e) { /* */ } return; } const l = toLocal(f.door.x, f.door.z, {}); ctx.pins.add({ id, town: TOWN, local: [Math.round(l.x), Math.round(l.z)], cat: "town", icon, name, sub }); };
     put("midwood:gesheft", nextFront(), "🎩", "Mr. Gesheft", "a man with a business idea", true);
+    put("midwood:clinic", fixed("faces"), "🩺", "Dr. Lulu", "faces. nobody asks what she's a doctor of", !S.runs.faces);
     for (const id of ORDER) put("midwood:evil_" + id, frontOf(id), SCHEMES[id].emoji, SCHEMES[id].name, "yours. don't tell anybody", !!S.runs[id]);
 }
 hook("hud", dt => {
@@ -372,4 +382,4 @@ hook("hud", dt => {
 const clear = () => { dropPeople(); drop(); F.key = ""; if (F.holes) { disposeObj(F.holes); F.holes = null; } F.holesKey = ""; for (const w of F.march) w.p.obj.removeFromParent(); F.march = []; };
 on("town:leave", clear); on("title", clear);
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });
-ctx.evil.debug.front = { F, spot, near, talk, dist, finale, carryOff, nextFront, frontOf, cast, enter, stand, at, free };
+ctx.evil.debug.front = { F, spot, near, talk, dist, finale, carryOff, nextFront, frontOf, cast, enter, stand, at, free, fixed };

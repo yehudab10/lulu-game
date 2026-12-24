@@ -20,7 +20,7 @@ export const INSULT = {
     "MR. KEY": ["No questions. That was a question. You had a face like a question.", "THAT was one too."],
     "TWO CHAIRS BARBER": ["Not that chair. Not that one either.", "There are two chairs. You're asking me to COUNT for you?"],
     "PICKLE PARADISE": ["Those are for people who understand pickles.", "I watched you hold one. I've seen enough."],
-    "SOLE SURVIVOR SHOE REPAIR": ["*looks at her shoes. closes his eyes.* No.", "I can't unsee them, miss."],
+    "WELL HEELED SHOE REPAIR": ["*looks at her shoes. closes his eyes.* No.", "I can't unsee them, miss."],
     "CARPET DIEM": ["You're standing on nine thousand dollars. LIGHTER.", "Lighter than that."],
     "THE TINY FURNITURE CO.": ["You're too big for this store.", "It's not an insult. It's a measurement."],
     "OPTICAL ILLUSIONS": ["I've seen you before. I didn't like it then either. Better? Or worse?", "One… or two? It's the same picture. It's you."],

@@ -172,6 +172,8 @@ const SRC = String.raw`
     if (Q.last && dF === 1 && !cutNear && !Q.last.view && !cur.view) {
       const d = (a, b) => a && b ? Math.hypot(a.x - b.x, a.z - b.z) : 0;
       const df = d(cur.foot, Q.last.foot), dc = d(cur.car, Q.last.car), dk = cur.cam.distanceTo(Q.last.cam);
+      // (what was going on, so a jump seen once can be told apart: the car, the wall's clip, who drives the lens, what stood near)
+      const camWhy = (dc, cd, ccd) => { try { const k = ctx.car, n = v => +(+v).toFixed(1); return " {car " + JSON.stringify(P(car)) + " moved " + n(dc) + ", s " + n(k.s) + " h " + n(k.h) + " v " + n(k.speed) + ", clip " + n(cd) + "/" + n(ccd) + ", mode " + ctx.cam.mode + ", state for " + n(ctx.stateT) + " s, hearts " + ctx.G.hearts + ", near: " + ctx.traffic.cars.filter(c => Math.hypot(c.x - car.x, c.z - car.z) < 18).map(c => c.kind + "@" + n(c.x) + "," + n(c.z) + (c.hit ? "!" : "")).slice(0, 5).join(" ") + "}"; } catch (e) { return ""; } };
       if (cur.foot && Q.last.foot && df > Q.opts.footJump) flag("jump", "Lulu moved " + df.toFixed(1) + " m in one frame " + JSON.stringify(P(Q.last.foot)) + "→" + JSON.stringify(P(cur.foot)) +
         " (phase " + F.phase + ", s " + (+F.s).toFixed(1) + ", d " + (+F.d).toFixed(1) + ", town " + !!(ctx.town && ctx.town.active) + ", road " + (ctx.world.road === ctx.world.highway ? "highway" : "district") + ")", "jump:foot");
       if (st === "playing" && Q.last.st === "playing" && dc > Q.opts.carJump * rt) flag("jump", "the car moved " + dc.toFixed(1) + " m in one frame " + JSON.stringify(P(Q.last.car)) + "→" + JSON.stringify(P(cur.car)), "jump:car");
@@ -180,7 +182,7 @@ const SRC = String.raw`
       //  whatever stands between — anywhere)
       Q.swoopF = dk > Q.opts.camJump * rt ? (Q.swoopF || 0) + 1 : 0;
       if (Q.swoopF >= 4) flag("jump", "the camera swoops (" + Q.swoopF + " frames at > " + Q.opts.camJump + " m a frame) " + JSON.stringify(P(Q.last.cam)) + "→" + JSON.stringify(P(cur.cam)), "jump:swoop");
-      if (dk > Q.opts.camJump * rt && !cutscene) flag("jump", "the camera moved " + dk.toFixed(1) + " m in one frame " + JSON.stringify(P(Q.last.cam)) + "→" + JSON.stringify(P(cur.cam)), "jump:cam");
+      if (dk > Q.opts.camJump * rt && !cutscene) flag("jump", "the camera moved " + dk.toFixed(1) + " m in one frame " + JSON.stringify(P(Q.last.cam)) + "→" + JSON.stringify(P(cur.cam)) + camWhy(dc, cd, ccd), "jump:cam");
     }
     Q.last = cur;
     const ctl = control();

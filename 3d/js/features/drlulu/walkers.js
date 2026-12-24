@@ -42,7 +42,7 @@ hook("prerender", dt => {
     for (const w of W.list) {
         const o = w.p.obj, d = me ? Math.hypot(me.x - o.position.x, me.z - o.position.z) : 1e9, talking = W.busy === w; w.t += dt; let v = 0;
         if (talking) w.stop = 1; else if (!w.said && d < 5.2 && !W.busy && !ctx.dialogOpen && !(ctx.foot && ctx.foot.chasing)) { w.said = 1; w.stop = 4.6; const l = pick(STREET.hello[mood(w)]); ctx.foot.say(o, l, Math.max(3.4, l.length / 16)); W.met.set(w.id, ctx.time || 0); w.row[8] = (w.row[8] | 0) + 1; saveSoon(); if (w.c.v === "wow" && w.p.act) w.p.act("hop"); }
-        if (w.stop > 0) { w.stop -= dt; if (me) w.p.face(me.x, me.z, dt, 6); }
+        if (w.stop > 0) { w.stop -= dt; if (me && !(talking && ctx.talkcam && ctx.talkcam.w > 0.05)) w.p.face(me.x, me.z, dt, 6); }        // (in the two-shot the camera turns them: toward her, and toward us)
         else {
             v = w.v; w.a += w.dir * v * dt; if (w.a > w.r.len + 3 || w.a < -3) { w.dir *= -1; w.a = Math.max(-3, Math.min(w.r.len + 3, w.a)); } const q = spotOn(w.r, w.a, w.r.pave * w.n); o.position.set(q.x, 0.02, q.z);
             const x0 = q.x, z0 = q.z, z = spotOn(w.r, w.a + w.dir, w.r.pave * w.n); let e = Math.atan2(z.x - x0, z.z - z0) - o.rotation.y; while (e > Math.PI) e -= Math.PI * 2; while (e < -Math.PI) e += Math.PI * 2; o.rotation.y += e * Math.min(1, dt * 7);
@@ -54,7 +54,7 @@ const near = () => { const me = herPos(); if (!me || W.busy || ctx.dialogOpen) r
 const spot = { r: 2.1, short: "TALK", pos: () => { const w = near(); return w ? { x: w.p.obj.position.x, z: w.p.obj.position.z } : null; }, label: () => { const w = near(); return w ? `💬 ${w.c.name.toUpperCase()}` : null; }, act() { const w = near(); if (w) talk(w); } };
 /** 💬 About the face. */
 export async function talk(w) {
-    if (W.busy) return; W.busy = w; const c = w.c, o = { emoji: "🙂", color: "#00897B", person: w.p }, tell = l => say(c.name, l, o), m = mood(w), open = !!ES.runs.faces; try { ctx.foot.clearSay(w.p.obj); } catch (e) { /* */ }
+    if (W.busy) return; W.busy = w; w.p.cheat = 0.5; const c = w.c, o = { emoji: "🙂", color: "#00897B", person: w.p }, tell = l => say(c.name, l, o), m = mood(w), open = !!ES.runs.faces; try { ctx.foot.clearSay(w.p.obj); } catch (e) { /* */ }
     try {
         const sad = m === "bad" || m === "drop"; await tell(pick(STREET.hello[m]));
         const keys = sad ? (open ? ["fix", "back", "nice"] : ["back", "nice"]) : ["nice", "tell"], back = 25, i = await choose(c.name, sad ? "So? It's your work. What do we do with me?" : "What do you think? Be honest. Not TOO honest.", keys.map(k => ({ fix: "Come in, I'll put it right", back: `Here's your money back · ${back} 💰`, nice: sad ? "It's growing on you" : "Best thing I ever made", tell: "Tell everybody who did it" })[k]).concat("‹ Got to run"), o), k = keys[i]; if (!k) return;
