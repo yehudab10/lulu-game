@@ -170,6 +170,22 @@ export const TALES = [
     e("dudiHem", "richcrime:cousin", x => x.phase === "found", 3, "put {her} cousin in a rowing picture on a bedsheet", {
         street: ["The river has a HEM! I'm hanging it on my fridge!", "Do you know what thread count that river is?"], ima: ["That's MY bedsheet, Lulu. I know that sheet. I was looking for that sheet."], shop: ["We sell that river. Queen size. It comes with pillowcases."], food: ["Is that a NOODLE in the boat?"], desk: ["The rowing coach saw the picture. He's lying down."] }, { marks: { crooked: 1 }, saw: ["gold", "kvetchman"] }),
 
+    // ── 🥧 what's in the kugel? (features/kugel) ──
+    e("kugelTold", "kugel:told", () => true, 3, "found out what's in the kugel, and it was potatoes", {
+        ima: ["Six years they washed DISHES? And nobody called their mothers? …You ate there? How was it? Better than mine? Don't answer."], street: ["My uncle Vogel came home! He said they were out of milk. SIX YEARS.", "So it was potatoes. I'm relieved. I'm also a little disappointed. Don't tell anybody."],
+        food: ["You're the one who opened Tunkel's basement? My dishwasher asked me for a union."], bar: ["Everybody on Kings Highway is home for supper tonight. It's very quiet in here. I blame you."], law: ["We had eleven files on that restaurant. We closed them. Then we went and had the kugel."] }, { saw: ["gold", "kvetchman"], marks: { trusted: 1, kind: 1 } }),
+    e("kugelFreed", "kugel:freed", () => true, 2, "paid somebody's kugel bill and brought them home", {
+        street: ["A person walked OUT of Tunkel's! I saw it! They were blinking!", "Somebody came out of that place. In an APRON. He asked me what year it is. He looked happy about it."], ima: ["You paid a stranger's bill? For KUGEL? I make kugel. For nothing. Every week. For people who don't call."] }, { saw: ["gold"], marks: { kind: 1 } }),
+    e("kugelOwn", "kugel:bought", () => true, 3, "bought the restaurant nobody came out of", {
+        ima: ["You bought THAT place? So now if somebody doesn't come out, they'll ask ME."], street: ["You own Tunkel's now? I went in, I ate, I came out. My wife was at the door with a stopwatch."], money: ["A restaurant where people pay and leave. It's unusual for that address. We've made a note."], shop: ["You put everybody on WAGES? Mine found out. Thank you so much."] }, { saw: ["kvetchman"], marks: { kind: 1 } }),
+    // ── 📏 an inch a night (features/oneinch) ──
+    e("inchSold", "oneinch:bought", () => true, 3, "bought old Grubman's house, the one that moves", {
+        street: ["Grubman SOLD? Forty years he wouldn't move a CHAIR! He walked past me whistling.", "You live in the house that walks? Does it walk far? Does it come back?"], ima: ["You bought Grubman's house? Is it straight? I put my cup down there once and it was straight. …He says it isn't any more."],
+        money: ["The Grubman house. The surveyor measured it three times. He got three houses."], shop: ["Mr. Grubman was in. He bought nails. ALL the nails."], hall: ["That house has moved an inch on our map. We're blaming the map."] }, { saw: ["gold", "kvetchman"] }),
+    e("inchLikes", "oneinch:end", x => x.how === "likes", 2, "has a neighbor with a house that moves by itself", {
+        street: ["Grubman invited me IN. We sat. We waited. The lamp was in a very good mood.", "He turned everybody's heat on! He says the couch changed, so he can change."], food: ["Grubman ordered cake for his HOUSE. It had been a good week, he said."] }, { saw: ["gold"], marks: { kind: 1 } }),
+    e("inchWise", "oneinch:end", x => x.how === "wise", 2, "was moving a man's couch at night, one inch at a time", {
+        street: ["Every night? One INCH? I asked him what he's going to do to you. He showed me his thumb and finger. Like this.", "Is your door mat straight? I'm only asking. He was on your street."], ima: ["Who moved my chair? …Lulu. Who moved my CHAIR?"] }, { saw: ["gold"], marks: { wild: 1 } }),
     // ── 🛖 the hole in Lakewood (features/bunker) ──
     e("bunkerBought", "bunker:bought", () => true, 2, "bought a hole in the ground in Lakewood", {
         ima: ["You bought a HOLE? With WHAT, a ladder? Is it damp? Is there a bathroom? ONE? …Which bed is mine."], street: ["You bought one of Mendy's holes! What's coming? He won't tell me either. He just looks at me and nods."],
@@ -566,6 +582,7 @@ export const TALES = [
         street: ["They took your computer in a CRATE? I saw the crate. I said to my husband, that's a good crate.", "Two agents, one toaster. The whole block is hiding its blenders."], shop: ["I heard they labeled a toaster. I put mine in the closet. Just until it's over."],
         food: ["They came to you at breakfast? With a crate? And your mother gave them SOUP? That's a woman."], bar: ["Quiet week for you, huh. No computer. Read a book. We have one. It's holding up the table."],
         law: ["The Bureau, huh. They labeled our coffee machine once. We never got over it."], money: ["We saw nothing on your account about a computer. Officially. Unofficially: a TOASTER?"] }, { saw: ["ima"], not: ["luluHome"] }),
+    e("hands", "hands:moment", x => x.mine && !x.late && x.n > 1, 2, "helped carry something enormous in the street", { street: ["That was YOU in the picture! With the others! I'd have helped. I had a sandwich."], ima: ["I saw you in the Shmooze, LIFTING. With your back. Whose idea was that?"], food: ["You were in the paper with your sleeves up! Sit. People who carry eat first."] }),
     e("raidDoor", "computer:raid", x => x.stage === "door", 2, "shut the door on two agents and a crate", { street: ["You shut the door on them? On their FACE? They stood there with the crate for ten minutes. I brought out chairs."], bar: ["You closed the door on the Bureau. Sit. No, that stool. That's the good stool."] }, { not: ["luluHome"] }),
     s("shabbos", "shabbosMade", 2, "made it home before candle-lighting", { ima: ["You came home on TIME for Shabbos. I looked at the clock. I looked at you. I looked at the clock."] }),
 ];
