@@ -1,0 +1,206 @@
+// 🎬 THE SHOTS, as data. A shot = { dur (s), open? (rig.open's options), setup(s): puts the game where it has to be, sets the camera + the events }.
+// Camera: T.cam = T.path([{ t, p: [x, y, z], l: [x, y, z], f }], origin) — meters, measured from origin() { x, y, z, h }; s.tall = the upright film
+// (its own framing, never a crop). Events: s.at(seconds, "code in the game").
+const H = {
+  at: (s, t, code) => s.g(`(T.at.push({ t: ${t}, fn: () => { ${code} } }), true)`),
+  upd: (s, code) => s.g(`(T.upd.push((t, dt) => { ${code} }), true)`),
+  cam: (s, keys, at = "null") => s.g(`(T.org = ${at}, T.cam = T.path(${JSON.stringify(keys)}, T.org), true)`),
+  sky: (s, time, weather = "clear", k = 0) => s.g(`(ctx.atmos.debug.weather("${weather}", ${k}, true), ctx.atmos.debug.time("${time}"), ctx.atmos.debug.freeze(true), ctx.law && ctx.law.hold && ctx.law.hold(9999), true)`).then(() => s.frames(90)),
+  run: s => s.g(`(L3.startRun({ mode: "cruise", quick: true }), true)`),
+  async town(s, id = "midwood") {
+    await H.run(s); await s.frames(4); await s.g(`(ctx.town.load("${id}"), true)`); await s.until(`ctx.town.loaded("${id}")`, id + " models");
+    await s.g(`(ctx.town.enter({ town: "${id}", exitS: ctx.town.exitOf("${id}"), speed: 0 }), true)`); await s.until(`ctx.town.active && !ctx.town.transitioning`, "into " + id);
+  },
+  /** Somebody at the wheel: the lane at d, v m/s (its own hands are the game's controls). */
+  auto: (s, v, d = 1.75) => s.L(`import("./js/core/ctx.js").then(m => { const Z = window.__cr = window.__cr || { hook: 0 }; Object.assign(Z, { v: ${v}, d: ${d} }); if (!Z.hook) { Z.hook = 1; m.hook("controls", ctl => { const x = m.ctx, c = x.car; if (Z.v == null || x.state !== "playing") return; const n = x.world.road.nearest(c.pos.x, c.pos.z, c.s, {}), w = Math.atan2(Math.sin(n.h - c.h), Math.cos(n.h - c.h)), e = w + Math.max(-0.35, Math.min(0.35, (n.d - Z.d) * 0.06)); ctl.steer = Math.max(-1, Math.min(1, -e * 2.6)); ctl.throttle = c.vF < Z.v ? 0.9 : 0; ctl.brake = c.vF > Z.v + 2 ? 0.6 : 0; if (Z.fn) Z.fn(ctl, x); }, 90); } return true; })`),
+  /** The car on the highway at lap metre m, already rolling. */
+  road: (s, m, v = 0, d = 1.75) => s.g(`(() => { const p = ctx.world.road.point(${m}, ${d}, {}), c = ctx.car; if (L3.state !== "playing") L3.setState("playing"); c.place(p.x, p.z, p.h); c.s = ${m}; c.d = ${d}; c.vx = Math.sin(p.h) * ${v}; c.vz = Math.cos(p.h) * ${v}; c.vF = ${v}; ctx.world.prebuild(${m}); ctx.cam.snap(); ctx.G.invT = 9999; ctx.G.hearts = 3; return true; })()`),
+  /** Her day starts at home: on the walk by the porch, the pink car in the driveway, Ima in the doorway. line = which of Ima's late lines (world/depart.js). */
+  async home(s, { time = "night", weather = "clear", k = 0, line = 3 } = {}) {
+    await s.g(`(ctx.houseHours && (ctx.houseHours.HH.force = "late"), ctx.atmos.debug.weather("${weather}", ${k}, true), ctx.atmos.debug.time("${time}"), ctx.atmos.debug.freeze(true), true)`);
+    await s.g(`(() => { const r = Math.random; Math.random = () => ${(line + 0.5) / 4}; try { L3.startRun({ mode: "cruise" }); } finally { window.__r0 = r; } return true; })()`);
+    await s.L(`import("./js/features/world/home.js").then(m => { window.__talk = a => a === m.home.people.ima.obj; return 1; })`);
+    await s.until(`ctx.foot.active`, "home start"); await s.g(`(Math.random = window.__r0, ctx.houseHours.HH.force = "late", ctx.law && ctx.law.hold && ctx.law.hold(9999), true)`);
+  },
+  /** Where Ima stands and which way she looks. */
+  ima: s => s.L(`import("./js/features/world/home.js").then(m => { const o = m.home.people.ima.obj; return { x: o.position.x, y: o.position.y, z: o.position.z, h: o.rotation.y, her: __lulu3d.ctx.foot.obj.position, car: __lulu3d.ctx.foot.parkedCar && { x: __lulu3d.ctx.foot.parkedCar.x, z: __lulu3d.ctx.foot.parkedCar.z, h: __lulu3d.ctx.foot.parkedCar.h } }; })`),
+  fix: o => `(() => { const o = ${JSON.stringify({ x: o.x, y: 0, z: o.z, h: o.h })}; return () => o; })()`,
+  /** On the highway at lap metre m, two cruisers behind her. */
+  async pursuit(s, m, v = 29) {
+    await H.run(s); await H.sky(s, "noon"); await s.g(`(ctx.law.hold(0), ctx.traffic.config && (ctx.traffic.config.enabled = false), ctx.traffic.clear(), true)`);
+    await H.road(s, m - 150, v); await H.auto(s, v); await s.g(`(ctx.law.startChase("SPEEDING", { heat: 2 }), true)`); await s.frames(150);
+    await s.g(`(() => { const U = ctx.law._dbg.L.units.filter(u => u.car); U.forEach((u, i) => { const p = ctx.world.road.point(ctx.car.s - 13 - i * 9, i ? 5.2 : 1.75, {}); u.car.x = p.x; u.car.z = p.z; u.car.h = p.h; u.car.s = ctx.car.s - 13 - i * 9; u.car.d = i ? 5.2 : 1.75; u.car.speed = ${v}; }); return U.length; })()`).then(n => console.log("    cruisers", n)); await s.frames(6);
+  },
+  CAR: `() => ({ x: ctx.car.pos.x, y: 0, z: ctx.car.pos.z, h: ctx.car.h })`,
+  HER: `() => { const o = ctx.foot.obj; return { x: o.position.x, y: o.position.y, z: o.position.z, h: o.rotation.y }; }`,
+  /** Answer a question the way a thumb does: lines are tapped through until a button matches, pressed until it is gone. */
+  async say(s, re, n = 60) {
+    const has = () => s.L(`!!__lulu3d.ctx.dialogOpen && [...document.querySelectorAll("#dialog button")].some(b => ${re}.test(b.textContent))`), first = () => s.L(`(document.querySelector("#dialog button") || {}).textContent || ""`);
+    for (let i = 0; i < n; i++) {
+      if (await has()) { const was = await first(); for (let k = 0; k < 14 && await has() && (await first()) === was; k++) { await s.L(`(() => { const b = [...document.querySelectorAll("#dialog button")].find(b => ${re}.test(b.textContent)); if (b) b.click(); return 1; })()`); await s.frames(8); } return true; }
+      if (!(await s.L(`!!document.querySelector("#dialog button")`))) await H.tap(s, 0); await s.frames(8);
+    }
+    console.log("    never asked:", String(re), await s.L(`document.getElementById("dialog") && document.getElementById("dialog").innerText.slice(0, 200)`)); return false;
+  },
+  async tap(s, b) { await s.L(`(__btn(${b}, 1), 1)`); await s.frames(2); await s.L(`(__btn(${b}, 0), 1)`); await s.frames(2); },
+  room: s => s.until(`ctx.state === "interior" && window.__interiors && window.__interiors.room && window.__interiors.room.ready`, "in the room"),
+  async mh(s, x, z, h = 0) { await H.run(s); await s.g(`(ctx.G.tutorial = false, window.__go = null, ctx.manhattan.debug.go({ x: ${x}, z: ${z}, h: ${h} }, 0).then(v => window.__go = !!v), true)`); await s.until(`window.__go === true`, "Manhattan"); await H.foot(s); },
+  async foot(s) { await s.g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true }), true)`); await s.until(`ctx.foot.active && ctx.foot.phase === "walk"`, "on foot"); },
+  async coney(s, spot = "boardwalk", month = 6) {
+    await H.run(s); await s.g(`(Object.assign(ctx.coney.debug.C.force, { shut: false, open: true, month: ${month} }), ctx.yacht && (ctx.yacht.debug.FORCE.holy = false), window.__go = null, ctx.coney.go("${spot}").then(v => window.__go = v), true)`);
+    await s.until(`window.__go != null`, "Coney Island"); await s.frames(20);
+  },
+};
+
+const SHOTS = {
+  // the hook: she flies, the captain covers his eyes
+  chopper: {
+    dur: 4.2, open: { len: 8 },
+    async setup(s) {
+      await H.town(s); await H.foot(s); await H.sky(s, "golden");
+      await s.g(`(ctx.chopper.debug.C.force.shut = false, ctx.chopper.debug.C.force.storm = false, true)`); await s.until(`!!ctx.chopper.site()`, "Hoch Air");
+      await s.g(`(() => { const T0 = ctx.chopper.site(), w = T0.w(-4.4, 0, 9.2), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); return true; })()`); await s.frames(10);
+      await s.g(`(ctx.chopper.book("round"), true)`); await s.until(`ctx.chopper.debug.R.on`, "booked");
+      await s.g(`(() => { const F = ctx.foot.debug.F, R = ctx.chopper.debug.R; for (let i = 0; i < 3000 && R.on && R.on.phase !== "fly"; i++) { ctx.time += 1 / 30; F.script.update(1 / 30, {}); } const r = R.on; for (const k of ["ask", "take", "traffic", "jfk", "bus", "home", "up"]) r.said.add(k); r.s = r.path.len * 0.16; r.ft = r.path.tAt(r.s); r.view = 0; r.viewT = 99; r.snap = true; return R.on.phase; })()`);
+      await s.frames(60);
+      await H.cam(s, s.tall ? [{ t: 0, p: [0.9, 2.0, 7.4], l: [0, 1.7, 0], f: 46 }, { t: 4.2, p: [0.5, 1.9, 5.6], l: [0, 1.65, 0], f: 46 }]
+        : [{ t: 0, p: [1.6, 2.1, 6.4], l: [0, 1.7, 0], f: 40 }, { t: 4.2, p: [0.5, 1.9, 4.9], l: [0, 1.62, 0], f: 40 }],
+        `() => { const o = ctx.chopper.debug.R.on.heli.obj; return { x: o.position.x, y: o.position.y, z: o.position.z, h: o.rotation.y }; }`);
+    },
+  },
+  // the night before: Ima at the door ("Nothing good happens after midnight. Bring back milk.": her own line in the game, world/depart.js)
+  home: { dur: 5, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
+    await H.home(s); const I = await H.ima(s);
+    await H.cam(s, s.tall ? [{ t: 0, p: [-1.3, 1.75, 5.4], l: [0.35, 1.75, 0], f: 50 }, { t: 5, p: [-1.0, 1.7, 4.4], l: [0.3, 1.8, 0], f: 50 }] : [{ t: 0, p: [-1.9, 1.7, 5.5], l: [0.35, 1.45, 0], f: 42 }, { t: 5, p: [-1.5, 1.65, 4.5], l: [0.3, 1.5, 0], f: 42 }], H.fix(I));
+  } },
+  // …and off she goes, for milk
+  drive: { dur: 4, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
+    await H.home(s); const I = await H.ima(s); await s.frames(20);
+    await s.g(`(() => { const c = ctx.foot.parkedCar, F = ctx.foot.debug.F, x = c.x + Math.cos(c.h) * 1.7, z = c.z - Math.sin(c.h) * 1.7; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return 1; })()`); await s.frames(4); console.log("    in:", await s.g(`ctx.foot.debug.getIn()`));
+    await s.until(`/worldPullOut|playing/.test(ctx.state)`, "in the car"); await s.g(`(window.__talk = null, ctx.G.invT = 999, 1)`); console.log("   ", await s.g(`JSON.stringify([ctx.state, ctx.car.pos, ctx.car.h])`));
+    await H.at(s, 0.35, `__btn(7, 1)`); await H.at(s, 1.75, `__pad.axes[0] = 0.8`); await H.at(s, 2.9, `__pad.axes[0] = 0.1`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [-5.0, 0.9, 13], l: [-7.9, 1.1, 1.5], f: 44 }, { t: 4, p: [-4.4, 1.3, 13.4], l: [-7.9, 1.1, 5], f: 50 }] : [{ t: 0, p: [-4.8, 0.7, 12.4], l: [-6.4, 1.2, 1.5], f: 46 }, { t: 4, p: [-3.8, 1.0, 13], l: [-7.2, 1.0, 7], f: 52 }], H.fix(I));
+  } },
+  // the yacht that's too big, from the beach
+  yacht: {
+    dur: 4,
+    async setup(s) {
+      await H.coney(s, "boardwalk"); await H.sky(s, "sunset"); await s.until(`ctx.yacht.debug.B.ship`, "the ship");
+      const o = `() => ({ x: ctx.coney.origin.x, y: 0, z: ctx.coney.origin.z, h: 0 })`;
+      await H.cam(s, s.tall ? [{ t: 0, p: [-30, 2.2, 100], l: [-22, 5, 172], f: 60 }, { t: 4, p: [-26, 9, 120], l: [-10, 5, 178], f: 60 }] : [{ t: 0, p: [-30, 2.2, 100], l: [-22, 5, 172], f: 50 }, { t: 4, p: [-24, 10, 118], l: [-10, 4, 178], f: 50 }], o);
+    },
+  },
+  // four minutes later: a pink car, and what's behind it
+  chase: { dur: 5, async setup(s) {      // K9, two cruisers, a pickle the size of a house
+    await H.pursuit(s, 5060);
+    await H.at(s, 0.1, `ctx.law._dbg.spawnK9()`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [2.0, 1.3, 7.2], l: [0, 1.0, -3], f: 50 }, { t: 5, p: [-1.6, 1.8, 6.6], l: [0, 1.0, -4], f: 50 }] : [{ t: 0, p: [2.6, 0.9, 6.6], l: [-0.4, 0.9, -3], f: 46 }, { t: 5, p: [-2.4, 1.4, 6.2], l: [0, 0.9, -4], f: 46 }], H.CAR);
+  } },
+  // the same chase as she sees it: the game with its stars and its buttons
+  play: { dur: 3, async setup(s) {
+    await s.css(`#hud{display:block!important}#hud .chip,#notify{display:initial}`); await H.pursuit(s, 5150); await s.g(`(T.cam = null, 1)`);
+  } },
+  // a net ("A NET?! Who am I, a FISH?!": hers, heist/gear.js)
+  net: { dur: 5, async setup(s) {
+    await H.pursuit(s, 6900); await s.g(`(Object.keys(ctx.heist.gear)).join()`).then(k => console.log("    gear:", k));
+    await H.at(s, 0.1, `(ctx.heist.gear.net || ctx.heist.gear.fire || (() => 0))("net")`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [-1.8, 1.6, 6.4], l: [0, 1.4, -2], f: 50 }, { t: 5, p: [-1.0, 1.4, 5.2], l: [0, 1.2, -1], f: 50 }] : [{ t: 0, p: [-3.0, 1.5, 6.4], l: [0.2, 1.3, -2], f: 44 }, { t: 5, p: [-1.8, 1.2, 5.0], l: [0.2, 1.0, 0], f: 44 }], H.CAR);
+  } },
+  // the coaster, hands up
+  coaster: {
+    dur: 5,
+    async setup(s) {
+      await H.coney(s, "coaster", 11); await H.sky(s, "sunset"); await s.until(`(ctx.coney.attraction("coaster") || {}).ready`, "the coaster");
+      await s.L(`import("./js/features/coneypark/coaster.js").then(m => (m.ride(0), 1))`); await s.until(`ctx.coneypark.debug.coaster.S.ride && ctx.coneypark.debug.coaster.S.ride.phase === "ride"`, "she sits");
+      const M = await s.g(`(T0 => ({ tTop: T0.tTop, tDrop: T0.tDrop, tLow: T0.tLow }))(ctx.coneypark.debug.coaster.track())`); console.log(JSON.stringify(M));
+      await s.g(`(ctx.coneypark.debug.coaster.S.ride.view = 1, true)`); await s.until(`ctx.coneypark.debug.coaster.S.ride.rt >= ${M.tDrop - 2}`, "the top"); await s.page.keyboard.down("Space");
+    },
+  },
+  // one french fry
+  fry: { dur: 4, async setup(s) {
+    await H.town(s); await H.foot(s); await H.sky(s, "night"); await s.g(`(ctx.bigshot.debug.FORCE.holy = false, ctx.bigshot.debug.reset(), (() => { const b = ctx.town.spot("pizza"), f = ctx.foot.pos; f.set(b.x + b.nx * 3, 0.02, b.z + b.nz * 3); ctx.foot.obj.position.copy(f); })(), true)`); await s.frames(6);
+    await s.g(`(ctx.shops.debug.rooms.enterShop("pizza"), 1)`); await H.room(s); await s.frames(10);
+    await s.g(`(() => { const r = window.__interiors.room, h = r.hots.find(h => h.id === "bigshotLine"); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return 1; })()`);
+    for (const re of [/know who/, /whole place/, /\?$/, /Let them watch/, /Slices to go/, /Fifty/, /What else/, /ONE way/]) await H.say(s, re);
+    for (let i = 0; i < 120 && !(await s.g(`!!window.__interiors.room.mode`)); i++) { await H.tap(s, 0); await s.frames(8); }
+    await H.at(s, 1.5, `__btn(0, 1)`); await H.at(s, 1.65, `__btn(0, 0)`); console.log("   ", await s.g(`JSON.stringify([window.__interiors.room.lulu.obj.position, window.__interiors.room.lulu.obj.rotation.y, window.__interiors.room.set.camera.position])`));
+  } },
+  // the gala: a cake with somebody's name on it
+  gala: { dur: 6, async setup(s) {
+    await H.run(s); await s.frames(8); await s.g(`(ctx.gala.debug.F.holy = false, true)`); await H.foot(s);
+    await s.g(`(ctx.gala.book({ cause: "socks", hall: "crown", food: "gold", band: "all", ice: "huge" }), ctx.gala.cur.greeted = true, ctx.interiors.galaHall.enter({ exit: () => 0, door: "galaHall", from: "foot" }), 1)`); await s.until(`ctx.gala.debug.NG.rt && ctx.gala.debug.NG.rt.data.ga`, "in");
+    await s.g(`(ctx.gala.debug.NG.force.seated = true, 1)`);
+    const seat = await s.g(`(() => { const G = ctx.gala.cur, R = ctx.gala.debug.R; for (let s = 1; s < 9000; s++) { const r = R.dice(s), seat = [0,0,0,1,1,1,2,2,2,3,3,3].map(t => [t, r()]).sort((a, b) => a[1] - b[1]).map(a => a[0]), V = R.verdict(R.judge(G.ids, seat, G.feuds, G.likes)); if (V.kind === "brawl" && !V.scene) return seat; } return null; })()`);
+    const tap = () => s.L(`(() => { if (!__lulu3d.ctx.dialogOpen) return 0; const o = document.querySelectorAll("#dialog .opt"); if (o.length) o[0].click(); else document.getElementById("dialog").click(); return 1; })()`);
+    const till = async (c, n = 400) => { for (let i = 0; i < n; i++) { if (await s.g(`(() => { try { return !!(${c}); } catch (e) { return false; } })()`)) return true; await tap(); await s.frames(5); } console.log("    never:", c); return false; };
+    await s.g(`(ctx.gala.cur.seat.splice(0, 12, ...${JSON.stringify(seat)}), 1)`); await till(`document.querySelector("#gaChart.on")`, 60);
+    await s.L(`(() => { const b = [...document.querySelectorAll("#gaChart button")].find(b => /come in/.test(b.textContent)); if (b) b.click(); return b && b.textContent; })()`).then(x => console.log("    chart:", x));
+    await till(`ctx.gala.debug.NG.rt.data.ga.phase && !document.querySelector("#gaChart.on")`, 60); await s.g(`(ctx.gala.debug.NG.fast = true, ctx.gala.debug.NG.force.speech = ["them", "me", "me"], ctx.gala.debug.Night.speech(ctx.gala.debug.NG.rt, ctx.gala.debug.NG.rt.data.ga), 1)`);
+    await s.L(`import("./js/features/gala/auction.js").then(A => { window.__bang = setInterval(() => A.debugPress("sold"), 300); return 1; })`);
+    await till(`ctx.gala.debug.NG.rt.data.ga.fight && ctx.gala.debug.NG.rt.data.ga.fight.D`, 600); await s.g(`(ctx.gala.debug.NG.fast = false, clearInterval(window.__bang), 1)`);
+    for (let i = 0; i < 700 && !(await s.g(`!!ctx.gala.debug.NG.rt.data.ga.fight.D.on`)); i += 1) { await s.frames(2); } console.log("    fight at", await s.g(`ctx.gala.debug.NG.rt.data.ga.fight.D.t`)); await s.g(`(ctx.gala.debug.NG.fast = false, clearInterval(window.__bang), 1)`);
+    await s.g(`(() => { const o = ctx.gala.debug.NG.rt.lulu.obj; o.position.set(-1.15, 0, 0.7); o.rotation.y = Math.PI - 0.35; return 1; })()`); await H.upd(s, `const o = ctx.gala.debug.NG.rt.lulu.obj; o.position.set(-1.15, 0, 0.7); o.rotation.y = Math.PI - 0.35;`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [-0.4, 1.5, -2.6], l: [-0.3, 1.45, 3], f: 56 }, { t: 6, p: [-0.7, 1.5, -1.5], l: [-0.6, 1.45, 3], f: 56 }] : [{ t: 0, p: [0.2, 1.5, -2.2], l: [0.3, 1.35, 4], f: 50 }, { t: 6, p: [-0.3, 1.45, -1.1], l: [-0.1, 1.35, 4], f: 50 }], `() => ({ x: 0, y: 0, z: 0, h: 0 })`);
+    console.log(await s.g(`JSON.stringify([ctx.gala.debug.NG.rt.data.ga.phase, Object.keys(ctx.gala.debug.NG.rt.data.ga.fight.D), ctx.gala.debug.err()])`));
+  } },
+  // Times Square-ish, snow
+  square: { dur: 4, async setup(s) {
+    await H.mh(s, -73, 222); await H.sky(s, "night", "snow", 0.8); await s.frames(60);
+    await s.g(`(() => { const o = ctx.manhattan.origin, F = ctx.foot.debug.F; F.pos.x = o.x - 100; F.pos.z = o.z + 246; F.h = 0.15; F.lulu.obj.position.set(F.pos.x, 0, F.pos.z); F.lulu.obj.rotation.y = 0.15; return 1; })()`); await s.frames(20);
+    await H.cam(s, [{ t: 0, p: [-99, 1.3, 243.2], l: [-99.6, 2.4, 250], f: 58 }, { t: 4, p: [-96, 12, 226], l: [-90, 14, 330], f: 62 }], `() => ({ x: ctx.manhattan.origin.x, y: 0, z: ctx.manhattan.origin.z, h: 0 })`);
+  } },
+  // Broadway
+  stage: { dur: 4, show: ["kvetch", 222], async setup(s) {
+    const [show, at] = this.show;
+    await H.run(s); await s.frames(10); await s.g(`(ctx.broadway.debug.at("${show}", ${at - 5}), true)`); await H.foot(s); await s.g(`(window.__w = 0, ctx.interiors.schmaltz.warm().then(() => window.__w = 1), true)`); await s.until(`window.__w`, "warm"); await s.until(`ctx.broadway.debug.score("${show}")`, "the songs' words");
+    await s.g(`(ctx.broadway.debug.Room.R.mishap = null, ctx.broadway.enter(), true)`); await s.until(`ctx.state === "interior" && ctx.broadway.debug.B`, "inside"); await s.g(`(ctx.broadway.ticket("front"), ctx.broadway.debug.Room.sit(ctx.broadway.debug.Room.R.rt), true)`); await s.until(`ctx.broadway.debug.Room.R.rt.data.seatS`, "seated"); await s.css("#bwActs,#bwCap,#bwPlay{display:none!important}"); await s.frames(30);
+    await s.g(`(ctx.broadway.debug.B.up = { on: true, hits: 0, going: true }, true)`); console.log("    call", await s.g(`JSON.stringify(ctx.broadway.debug.B.st.S.call)`));
+    for (let k = 40; k >= 0; k--) { await s.g(`(ctx.broadway.debug.at("${show}", ${at} - ${k} * 0.1), true)`); await s.frames(2); }
+    await H.upd(s, `ctx.broadway.debug.at("${show}", ${at} + t);`);
+    console.log(await s.g(`JSON.stringify([ctx.broadway.debug.B.id, ctx.broadway.debug.B.mishap, ctx.broadway.now(), ctx.broadway.debug.err()])`), await s.g(`JSON.stringify(ctx.broadway.debug.Room.R.rt.set.camera.position)`));
+  } },
+  // the bunker
+  bunker: { dur: 4, async setup(s) {
+    await H.run(s); await s.frames(6); await s.g(`(() => { const D = ctx.bunker.debug; D.F.holy = false; Object.assign(D.SV, { own: "new", plot: 4, drip: false, pf: "", parts: ["scope", "kugel", "cellar", "cinema", "lane", "bowling", "bowl"] }); D.Room.dress({ show: false, n: 4 }); ctx.interiors.bunker.enter({ exit() {} }); return true; })()`);
+    await H.room(s); await s.frames(20); console.log(await s.g(`JSON.stringify({ b: window.__interiors.room.bounds, hots: window.__interiors.room.hots.map(h => [h.id, +h.x.toFixed(1), +h.z.toFixed(1)]), parts: ctx.bunker.debug.R.PARTS || Object.keys(ctx.bunker.debug.R) })`));
+  } },
+  // the farm: everybody wants what she's holding
+  farm: { dur: 4, async setup(s) {
+    await H.run(s); await H.sky(s, "golden"); await H.road(s, 4650, 0, 5); await s.frames(60); await H.foot(s); await s.until(`ctx.farm.debug.live && ctx.farm.debug.live.L && ctx.farm.debug.live.L.spot`, "the farm"); await s.frames(30);
+    console.log(await s.g(`JSON.stringify([Object.keys(ctx.farm.debug.live), ctx.farm.debug.live.SPOTS.map(x => x.short), ctx.farm.debug.YARDS])`).then(x => x.slice(0, 900)));
+    await s.g(`(() => { const sp = ctx.farm.debug.live.L.spot, w = ctx.farm.debug.local(sp, 30, 14, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); return true; })()`); await s.frames(20);
+    await H.cam(s, [{ t: 0, p: [20, 14, 50], l: [0, 2, 0], f: 50 }, { t: 4, p: [-10, 16, 52], l: [0, 2, -4], f: 50 }], `(() => { const sp = ctx.farm.debug.live.L.spot, a = ctx.farm.debug.local(sp, 0, 0, {}), b = ctx.farm.debug.local(sp, 0, 1, {}); const o = { x: a.x, y: 0, z: a.z, h: Math.atan2(b.x - a.x, b.z - a.z) }; return () => o; })()`);
+  } },
+  // the whole car, in gold
+  gold: { dur: 4, async setup(s) {
+    await H.run(s); await H.sky(s, "golden"); await s.g(`(() => { const c = ctx.carcare.cond("pink"); c.gold = 1; c.rub = 0; if (ctx.carcare.debug && ctx.carcare.debug.refresh) ctx.carcare.debug.refresh(); return Object.keys(ctx.carcare.debug || {}); })()`).then(k => console.log("   ", String(k)));
+    await H.road(s, 9880, 22); await H.auto(s, 22); await s.frames(60);
+    await H.cam(s, [{ t: 0, p: [-5.5, 0.7, 6], l: [0, 0.8, 0], f: 42 }, { t: 4, p: [-5.2, 1.2, -1], l: [0, 0.8, 0.6], f: 42 }], H.CAR);
+  } },
+  // the yacht at sea, and its horn
+  horn: { dur: 5, async setup(s) {
+    await s.g(`(Object.assign(ctx.yacht.debug.S, { own: 2, name: "Oy Vessel", day: 1 }), true)`); await H.coney(s, "pier"); await H.sky(s, "sunset"); await s.until(`ctx.yacht.debug.B.ship && ctx.yacht.debug.PP.list.captain`, "the ship"); await s.frames(30);
+    await s.g(`(ctx.yacht.debug.put(32.1, 0, 8, Math.PI / 2), true)`); await s.frames(2); await s.g(`(ctx.yacht.debug.cast(), true)`); await s.until(`ctx.yacht.debug.SL.phase === "sail"`, "casts off"); await s.frames(60);
+    console.log(await s.g(`JSON.stringify([ctx.yacht.debug.SL.K, ctx.yacht.debug.B.ship.position, ctx.yacht.debug.B.ship.rotation.y])`).then(x => x.slice(0, 500)));
+    await H.at(s, 1.2, `ctx.yacht.debug.horn()`); await s.L(`(__pad.axes[1] = -1, 1)`);
+  } },
+  // the Q over the bridge
+  qtrain: { dur: 4, async setup(s) {
+    await H.run(s); await H.sky(s, "golden"); await s.g(`(ctx.qtrain.debug.board("manhattan", "look"), true)`); await s.until(`ctx.qtrain.debug.CAR.rt && ctx.qtrain.debug.CAR.rt.data.riders`, "in the car"); await s.frames(30); await s.g(`(ctx.qtrain.debug.CAR.rt.data.t = 0.45 * 36, true)`); await s.frames(20);
+    console.log(await s.g(`JSON.stringify([ctx.qtrain.debug.CAR.rt.set.camera.position, ctx.qtrain.debug.CAR.rt.lulu.obj.position, ctx.qtrain.debug.CAR.rt.bounds])`));
+  } },
+  // home again: snow, everything she came back with, and Ima in the doorway
+  back: { dur: 6, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
+    await s.g(`(() => { const c = ctx.carcare.cond("pink"); c.gold = 1; c.rub = 0; return 1; })()`);
+    await H.home(s, { weather: "snow", k: 0.7 }); const I = await H.ima(s); await s.g(`(window.__talk = null, ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await s.g(`(() => { for (const id of ["mw_camel"]) { const D = ctx.clothes; if (D.debug.wear.addOwned) D.debug.wear.addOwned(id); D.wear(Object.assign({}, D.current(), { outer: id })); } return JSON.stringify(ctx.clothes.current()); })()`).then(x => console.log("    wears", x));
+    await s.frames(160); await H.at(s, 1.6, `ctx.foot.person.act("pocket", 1.2)`); await H.at(s, 3.3, `ctx.foot.person.act("shrug", 1.6)`);
+    await H.cam(s, s.tall ? [{ t: 0, p: [0.7, 1.9, -0.6], l: [0.2, 1.15, 3.4], f: 52 }, { t: 6, p: [0.5, 1.75, 0.6], l: [0.2, 1.2, 3.4], f: 50 }] : [{ t: 0, p: [0.8, 1.85, -0.7], l: [-0.6, 1.1, 3.4], f: 50 }, { t: 6, p: [0.6, 1.7, 0.5], l: [-0.2, 1.2, 3.4], f: 46 }], H.fix(I));
+  } },
+  // the last picture: away, into the evening
+  away: { dur: 6, async setup(s) {
+    await H.run(s); await H.sky(s, "sunset"); await s.g(`(ctx.traffic.config && (ctx.traffic.config.enabled = false), ctx.traffic.clear(), true)`); await H.road(s, 7690, 20); await H.auto(s, 20); await s.frames(60);
+    await H.cam(s, [{ t: 0, p: [0.6, 1.8, -6.5], l: [0, 1.5, 10], f: 50 }, { t: 6, p: [2.5, 9, -17], l: [0, 6, 20], f: 50 }], H.CAR);
+  } },
+};
+module.exports = SHOTS;
+Object.defineProperty(module.exports, "H", { enumerable: false, value: H });
