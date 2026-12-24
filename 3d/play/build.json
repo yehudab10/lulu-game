@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "27298fc86c69a700",
+ "key": "b0f9d576c8cffde4",
  "builds": [
   {
-   "at": 1798072543706,
+   "at": 1798072869489,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.a6d5860a11.js",
@@ -113,18 +113,19 @@
     "bunker-room.e20e197db7.js",
     "gallery-paint.251b18042e.js",
     "gallery-street.dfebcff563.js",
-    "bugreport-index.37bf51ab30.js",
+    "bugreport-index.6aa2fa10ea.js",
     "evil-stack.e38776b120.js",
     "landlady-people.3d16ad15b0.js",
-    "connect-tales.888e98424e.js",
-    "bigshot-state.373868295d.js",
-    "app.9b3780cac5.js",
-    "main.26c5b95cd1.js",
-    "rooms.540eebdac4.js",
+    "connect-tales.38c7e20e7f.js",
+    "bigjobs-teachers.ce7abb9363.js",
+    "bigshot-state.ce5369e7bb.js",
+    "app.7a6c184ba3.js",
+    "pieces.6852d47bed.js",
     "net.45bf7febb2.js",
-    "names.e4d6ab168e.js",
     "phone.225d9e633c.js",
-    "pieces.6852d47bed.js"
+    "rooms.540eebdac4.js",
+    "names.e4d6ab168e.js",
+    "main.26c5b95cd1.js"
    ]
   },
   {
