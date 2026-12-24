@@ -113,7 +113,7 @@ on("shops:buy", e => { if (!e || e.kind !== "car" || !live()) return; S.dealer =
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 on("boot", () => {
     try { if (ctx.law && ctx.law.addCharge) ctx.law.addCharge(CHARGE); } catch (e) { console.warn("[insure] charge", e); }
-    try { if (ctx.phone && ctx.phone.add) { let arm = ""; const T = L.row; ctx.phone.add({ kind: "owned", id: "nebech", visible: () => live() && (Object.keys(S.pol).length > 0 || S.claims.length > 0 || (card() === "none" && S.told >= 2) || (card() === "ima" && S.told >= 1)),
+    try { if (ctx.phone && ctx.phone.add) { let arm = ""; const T = L.row; ctx.phone.add({ kind: "owned", id: "nebech", order: 72, visible: () => live() && (Object.keys(S.pol).length > 0 || S.claims.length > 0 || (card() === "none" && S.told >= 2) || (card() === "ima" && S.told >= 1)),
         row: () => { const k = Object.keys(S.pol), w = k.reduce((n, q) => n + S.pol[q].price, 0); return { icon: "☂️", color: "#00897B", title: T.title, sub: S.claims.length ? T.claims(S.claims.length) : k.length ? `${k.map(q => KIND[q].name.replace("My ", "")).join(", ")} · ${w} 💰 a week` : card() === "ima" ? T.ima(Math.max(0, S.ima - S.days)) : T.none, badge: S.claims.length || undefined }; },
         render: function page(el, api) {
             const again = () => page(el, api); let h = `<p class="lp-note">☂️ ${esc(L.row.where)}</p>`; if (!S.pol.car) h += `<p class="lp-fine">${esc(card() === "ima" ? T.ima(Math.max(0, S.ima - S.days)) : T.none)}</p>`;
