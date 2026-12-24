@@ -45,26 +45,29 @@ else, we don't discuss." · **SHE ANSWERS TO NOBODY.** · Ima, by text: "Did you
 "A case like THIS in MY court?!" · Bubbe, from the gallery: "She didn't EAT today! Mercy!" · **NO RULES.** *(some rules.)* · Ima's minivan with the police behind it, pickles, the piano, the
 coaster, the Roadster · **THE GAME NOBODY ASKED FOR.** *We made it anyway.* · **NOT FOR KIDS.** *Your mother will also have questions.*
 
-## 4 · The slow game, BIG
+The two big films below share **no picture**: `scripts/trailer/edit.js` refuses to build them if one shot is in both. The Roadster is in both, in two different scenes: over the highway by day, and between Manhattan's towers by night.
 
-The same sleepy start, the same BOOM, the same last joke. Forty cuts, and two new turns:
+## 4 · The slow game, BIG (the open road goes wrong)
 
-- **First burst**: the Roadster over the traffic · "Obey the speed limit." (the police) · the coaster · "Collect coins." (the bank) · Broadway · "A relaxing driving game." (the brawl) · "Buy a little
-  fruit." (Jerusalem's market) · her own swinging ship · "Help your neighbors." (the couch) · a desert island with a goat · "Be kind to animals." (a pigeon the size of a person, in court: "Coo.") · Ima's
-  minivan, chased · the Q · "Meet new people." (the Bureau of Beeps at her door: "This is a crate.") · a night helicopter over Manhattan · "Enjoy the music." (the piano)
+The same sleepy start, the same BOOM, the same last joke.
+
+- **First burst**: the Roadster over the traffic · "Obey the speed limit." (the police) · "A relaxing driving game." (the coaster) · "Collect coins." (Row A: she charges for chairs on a free beach) · Broadway ·
+  "Stop for lunch." (Kilometer 101, and the camel sits down too) · "Help your neighbors." (the couch) · her own swinging ship · "Take a day off." (on her back in the Dead Sea, with the paper) · "Be kind to
+  animals." (a pigeon the size of a person, in court: "Coo.") · a desert island with a goat · "Take public transport." (a knight in seltzer cans) · "Buy a little fruit." (Jerusalem's market) · "Give way to
+  others." (camels) · "Enjoy the music." (the piano)
 - **It apologises.** The small picture is back. "Sorry about that." "Back to driving."
-- **Second burst**: "Drive safely in the rain." (a storm, eight police cars, a helicopter with a searchlight) · her jet · the vault ("Nap time 2:15–2:45") · "Watch your speed." (the Roadster through the hoops, over
-  the kugel carts) · a parade down the avenue · "Settle things calmly." (the boxing ring) · the stock exchange · pickles · a beach at sunset · "Get some fresh air." (the federal prison yard) · the farm ·
-  "Take public transport." (a knight in seltzer cans) · the penthouse · her ship · "Stay in your lane."
+- **Second burst**: "Drive safely in the rain." (a storm, eight police cars, a helicopter with a searchlight) · "Watch your speed." (the Roadster through the hoops, over the kugel carts) · "Get some fresh air."
+  (snow in Jerusalem: two grown men and a very small snowman) · a parade down the avenue · "Settle things calmly." (the boxing ring) · the Q · the farm · a beach at sunset · "Stay in your lane."
 - **The music stops. 3. 2. 1.** Times Square at midnight.
 - 25 miles an hour, eight police cars. "Obey the speed limit."
 
-## 5 · The game nobody asked for, BIG
+## 5 · The game nobody asked for, BIG (crime, power, family)
 
-**YOU KNOW GTA.** · the bank, by night · **THIS IS THAT.** · the vault · **BUT JEWISH.** · Don Zalman · **SHE ANSWERS TO NOBODY.** · "Did you eat?" · **STEAL ANYTHING.** · the closed pickle shop · **SHE BUILT AN EMPIRE.** (the
-exchange, the jet, the penthouse, the ship, the goat) · **SHE MADE ENEMIES.** (the pigeon, in court: "Coo.") · **THEY CAME FOR HER.** (the Bureau: "Come in. Wipe your feet.") · **FACE JUSTICE.** (the judge, Bubbe) · **SHE DID
-HER TIME.** *(It was a Tuesday.)* · **NO RULES.** *(some rules.)* · then everything, up to the storm · *(one moment.)* · the Roadster goes UP · **JEWISH GTA.** *(no relation.)* · **THE GAME NOBODY ASKED FOR.** *We made it anyway.*
-· **NOT FOR KIDS.** *Your mother will also have questions.*
+Night, sirens, Ima's minivan · **YOU KNOW GTA.** · the bank, by night · **THIS IS THAT.** · the vault · **BUT JEWISH.** · Don Zalman · **SHE ANSWERS TO NOBODY.** · "Did you eat?" · **STEAL ANYTHING.** · the closed
+pickle shop · **SHE BUILT AN EMPIRE.** (a floor on a crane, the jet, the tiara, the penthouse, the ship) · **SHE MADE ENEMIES.** (at her own gala: "I know everybody in this room. And I still invited you.") · **THEY CAME
+FOR HER.** (the Bureau: "This is a crate." "Come in. Wipe your feet.") · **FACE JUSTICE.** (the judge, Bubbe) · **SHE DID HER TIME.** *(It was a Tuesday.)* · **NO RULES.** *(some rules.)* · a helicopter over
+Manhattan, pickles, a painting swapped while the guard reads, the stock exchange, the cousin rowing a bathtub, the gala's brawl, her jet from inside, the bunker's round door · *(one moment.)* · the Roadster
+between the towers, by night · **JEWISH GTA.** *(no relation.)* · **THE GAME NOBODY ASKED FOR.** *We made it anyway.* · **NOT FOR KIDS.** *Your mother will also have questions.*
 
 The three letters are a comparison in our own lettering: no logo, no lettering style, no music, no footage of theirs, and *(no relation.)* says the rest.
 
