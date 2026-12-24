@@ -236,6 +236,7 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | landing | a frame | what visits 2 → 4 leave |
 |---|---|---|
 | 118 her laptops (5b7908c3) | `phonestore` 63 → 66 draws, 28.6 → 35.3k triangles; `luluHome` 85 → 86 draws | nothing: textures, buffers, listeners flat. Read, not measured: the Nudnik's screen, the billboard's picture |
+| 113–115 the dark stories (c16f26db), all new rooms | Dr. Lulu's chair (`evilroom`, faces) 42 draws, 50.1k triangles; second floor in the back (`vanishRoom`) 19, 19.2k; the dinner (`hungry`) 69, 62.3k | nothing (vanish: visits 2 → 3): textures, listeners flat. NOT measured: the boss who won't wake up (`bossnap`), the carts on the street (`gone`) |
 
 ## Next
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
