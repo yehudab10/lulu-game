@@ -287,9 +287,9 @@ export const TALES = [
     e("gull", "coney:gull", x => x.got, 1, "lost {her} lunch to a seagull", {
         street: ["The seagull took it right out of your hand! I have it on video. Slow motion."], food: ["I heard about the seagull. This one I'm wrapping double."], ima: ["A BIRD ate your lunch? Sit down. I made too much anyway."] }),
     // 🧂 📄 (ci/il-sea)
-    e("onpaperKeys", "onpaper:keys", () => true, 2, "got the keys to a flat in Tel Aviv, from a contractor, on a weekday", {
+    e("onpaperKeys", "onpaper:keys", () => true, 2, "got the keys to a flat from a contractor, on a weekday", {
         street: ["You got KEYS? From a contractor? Actual keys? Show me. No, show me SLOWLY."], ima: ["My daughter has an apartment in Tel Aviv! On the sixth floor! I told the whole bakery. How many bedrooms? For guests. For me."] }),
-    e("onpaperGone", "onpaper:gone", () => true, 1, "bought an apartment from a man who went to a meeting and never came back", {
+    e("onpaperGone", "onpaper:gone", () => true, 1, "bought an apartment from a man who never came back", {
         street: ["The contractor went to a meeting? My brother-in-law is ALSO waiting for that meeting."], ima: ["He took his CHAIR? Lulu. When they take the chair, it's over."] }),
     e("deadseaEyes", "deadsea:sting", x => x.ev === "out", 1, "got the Dead Sea in {her} eyes", {
         street: ["You put your FACE in? In THAT sea? My cousin did that. He still squints at soup."], food: ["I heard about your eyes. I'm not putting pepper on this one."], ima: ["The Dead Sea! In your EYES! I told you. I wasn't there, but I told you."] }),

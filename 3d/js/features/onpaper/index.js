@@ -136,6 +136,8 @@ export async function mark(i) {
 
 // ── the lot, while she's in town ──
 on("town:enter", e => { if (!live() || !e || e.town !== "telaviv") return; if (S.p && S.p.mine && S.p.fault != null && S.p.day !== today()) { R.settle(S.p, "miss"); saveSoon(); } rebuild(); });          // (yesterday's floor: nobody knocked, and now there's plaster on it)
+// (open ground inside the block: without this features/unstuck took her for trapped after two seconds at the columns and put her back on the sidewalk)
+if (ctx.useit && ctx.useit.lots) ctx.useit.lots((x, z) => { const L = here() && SITE.local({ x, z }); return !!L && Math.abs(L.x) < 13.4 && L.z > -8 && L.z < 14; });
 on("town:leave", () => SITE.drop()); on("title", () => SITE.drop());
 SITE.SITE.quiet = shut;
 hook("tick", dt => { if (!SITE.SITE.g) return; try { if (!live()) return void SITE.drop(); const p = ctx.foot && ctx.foot.active && ctx.foot.pos; if (!S.home && !G.busy && SITE.SITE.rise === 0 && SITE.keyOf(hole()) !== SITE.SITE.key) rebuild(); SITE.tick(dt || 1 / 60, p ? SITE.local(p) : null); } catch (e) { fail("tick", e); SITE.drop(); } });
