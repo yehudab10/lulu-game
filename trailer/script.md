@@ -11,6 +11,8 @@ lulu.boats on a computer** (post them once the app is really there).
 | `lulu-nobody-asked-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The game nobody asked for** | wide · upright · **WhatsApp** |
 | `lulu-slow-game-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, BIG** (79 s · the short one 53 s) | wide · upright · upright, short |
 | `lulu-nobody-asked-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, BIG** (80 s · the short one 55 s) | wide · upright · upright, short |
+| `lulu-slow-game-huge-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, HUGE** (95 · 81 · 55 s) | wide · upright · upright, short |
+| `lulu-nobody-asked-huge-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, HUGE** (110 · 85 · 56 s) | wide · upright · upright, short |
 | `lulu-trailer-still.png` | a picture for film one | 1920 × 1080 |
 
 WhatsApp copies are 720 × 1280 and under 16 MB. Upright, words and faces stay out of the top 14 % and the bottom 18 %.
@@ -70,6 +72,25 @@ Manhattan, pickles, a painting swapped while the guard reads, the stock exchange
 between the towers, by night · **JEWISH GTA.** *(no relation.)* · **THE GAME NOBODY ASKED FOR.** *We made it anyway.* · **NOT FOR KIDS.** *Your mother will also have questions.*
 
 The three letters are a comparison in our own lettering: no logo, no lettering style, no music, no footage of theirs, and *(no relation.)* says the rest.
+
+## 6 · The slow game, HUGE
+
+Film 4 with seven new things to do, each one a polite caption that comes back wrong. Opening, twist, New Year's Eve and last joke as they were.
+
+- *Lend a hand.* She tips a car back onto its wheels.
+- *Try a new look.* Dr. Lulu pulls a chin, too far.
+- *Eat something warm.* Tunkel's Hot Kugel. Then: *Help with the dishes.*
+- *Be a good neighbor.* His couch, one inch, at night. He's on it.
+- *Read the small print.* Window 2: "Kugel is not a safety device."
+- *Let him rest.* The boss won't wake up; the hands are hers. Then his head lands on the table, and there she is, with the lamp.
+
+## 7 · The game nobody asked for, HUGE
+
+Film 5 with the bank from the inside, the feds, the hitwoman who can't, and a dinner.
+
+1. YOU KNOW GTA. *(she walks into the bank)* THIS IS THAT. *(the vault, by ear)* BUT JEWISH. … YOU CAN STEAL ANYTHING. *(the door swings open)* closed.
+2. SHE BUILT AN EMPIRE. SHE MADE ENEMIES. **SHE WAS HIRED TO GET RID OF HIM.** *("Oh. Oh, that's terrible. I'm so SORRY for me.")* **HE'S VERY HAPPY.** *(he sells corn on the beach)* THEY CAME FOR HER. *(two agents, the raid)* FACE JUSTICE. SHE DID HER TIME.
+3. NO RULES. *(her face on somebody's billboard is one of them)* The song stops. **THEN SHE WAS INVITED TO DINNER.** Seconds: thirteen at a table, people behind glass, one ladle each, everybody points, a sleeping man carried over the soufflés, one cake and two forks. What is behind the glass? A man showing slides of a duck. DESSERT! And the last climb.
 
 ## Music and sound
 
