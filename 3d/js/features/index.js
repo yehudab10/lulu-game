@@ -171,6 +171,7 @@ import "./ruckus/index.js";          // 💥 cartoon fighting (roadmap 90, ci/ru
 import "./works/index.js";          // 🏗️ what gets built (roadmap 88 B, ci/works; ON, `?works=0` off): a ride of her own on Coney Island's empty plot — moves × themes, the building site, opening day, the box (ctx.works)
 import "./bunker/index.js";         // 🛖 the bunker (roadmap 101, ci/bunker; ON, `?bunker=0` off): Lower Lakewood on Route 9 — Mendy sells her a hatch, she climbs down for real, the room under it grows (ctx.bunker)
 import "./gallery/index.js";        // 🖼️ NU., the overpriced art gallery on Broadway (roadmap 96, ci/gallery; `?gallery=0` off): terrible art drawn by us, bought and hung in any place of hers (ctx.art; other features offer their walls: ctx.art.addPlace)
+import "./insure/index.js"; import "./insure/window2.js";          // ☂️ Nebech Mutual, a real insurance company (roadmap 112, ci/latelulu; `?insure=0` off): window 2, the card an officer asks for, claims argued on page 40 (ctx.insure)
 import "./arrivals/index.js";     // 🧳 arriving somewhere (ci/polish-away; `?arrivals=0` off): the first look at every place away from home + what she says when she is back
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
 import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in
