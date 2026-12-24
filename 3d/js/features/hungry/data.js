@@ -50,6 +50,9 @@ export const CAST = [
 ];
 export const byId = id => CAST.find(c => c.id === id);
 
+/** 🎩 Somebody important in a bib (ctx.power, rung 2 and up): the one who knows everybody's business says it. */
+export const KNOWN = "I know YOU. You're SOMEBODY. The captain says hello to you! …So what are you doing on THIS side of the glass?";
+
 /** 🎩 Mr. Swain in the street, with a silver dome. */
 export const STREET = {
     label: "💬 Mr. Swain", call: ["You look hungry, madam.", "One place left at the table, madam.", "Dinner, madam? It's no trouble. It's no trouble for US."], bye: "We'll keep it warm. We keep everything warm.",

@@ -1,5 +1,15 @@
 # ci/hungry — THE RICH PEOPLE'S GAME (roadmap 114) · `features/hungry/`, `ctx.hungry`
 
+## HOOKS (for `ci/weave` and anybody else)
+- **API** `ctx.hungry`: `on` · `enter(at?)` · `cur` (a copy) · `last` { how, day, gone: [{ id, how, at }], trust, soup, vote, seed } · `chapter` (0, 1 = the first evening sat through) · `debug.stage(step, { gone, trust, sp })`.
+- **Events**: `hungry:begin` · `hungry:step` { step: arrive | thirteen | soup | parlor | spoon | after } · `hungry:soup` { out, why: low | full, took, gave: [ids] } · `hungry:spoon` { how: slip | tray | own | seen, who?, by? } · `hungry:vote` { out, hers, n, spoon } · `hungry:gone` { id, how, name } · `hungry:done` { how, n, a, b, gave, own, planted }. Stat `hungryEvenings`.
+- **Ends of evening one**: `interval` (the envelope, once a save) · `excused` (the napkin chute) · `left` (paid for a coat).
+- **Saved** (`store("hungry")`): `cur` { step, seed, gone, trust, soup, sp, vote }, `ch`, `paid`, `n`, `last`, `wait` (the day after), `back`.
+- **People**: `ctx.gone` rows `hungry:<id>` (edna, tannen, shmelke, lazer, tamar, malka, rivka, krantz, perel, nochum, zelnik; Mr. Abish never) at the place `seconds`; Zelnik at `tlv-corn` from the next played day.
+- **Power**: rung 3 and up, Mr. Swain has a white card for her (the guest's side, slice 3); from rung 2 Perel knows her. **Who she owes**: `ctx.bank.debt`.
+- **For friends later** (up to four at one table): `rules.js` is pure and everything random comes from `cur.seed`; a round is inputs → result (what each poured / gave; whom each points at), so the host collects the inputs, computes and sends the result, and anybody can take over from `cur`. To widen then: `LULU` is one id today (`order`, `votes.hers`, `trust` need one per player), and `seatOf` one foot of the table. Mr. Swain's spot comes from the town's plan, the same for everybody; the house is a private room.
+
+## The plan
 1. **The house is called SECONDS; its sign says NOBODY LEAVES HUNGRY** (later the last bulbs go out: NOBODY LEAVES). Mr. Swain, a silver dome in his hand, stands by the pizza place: "You look hungry." Broke → a chair at the table; rich (`ctx.power.rung` ≥ 3) → a white card, as a GUEST; in between she may lie to him.
 2. **Twelve grown-ups with a bib each** (`data.js › CAST`): name, face, what they owe, how they play; they remember (`trust`), look at her, follow her finger or don't. Loser's words: "Thank you for coming. You are excused."
 3. **Behind the glass** people in evening clothes eat and never stop. Whoever vanishes turns up there, at the back, in a tailcoat. Nobody says so.

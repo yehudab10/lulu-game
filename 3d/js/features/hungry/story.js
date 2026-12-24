@@ -13,7 +13,7 @@ import { Film } from "../interiors/filmcam.js";
 import { tone, noise } from "../interiors/fx.js";
 import { babble } from "../broadway/sound.js";
 import { snd } from "../ruckus/sound.js";
-import { ROOM, HOUSE, SWAIN, L, N, byId } from "./data.js";
+import { ROOM, HOUSE, SWAIN, L, N, KNOWN, byId } from "./data.js";
 import * as R from "./rules.js";
 import { RM, NAP, BELL, CLOCK, HEAD, seatOf, buildRoom, roomTick, low } from "./room.js";
 import { cast, alive, sitAt, toParlor, send, peopleTick, bibs, lighter, unthin, SPOTS } from "./people.js";
@@ -154,9 +154,10 @@ function hots(rt, B) {
     see("hgClock", CLOCK.x + 0.9, CLOCK.z, L.look.clock, 1.3); see("hgGlass", 3.2, 10.2, L.look.glass, 2); see("hgHead", HEAD.x - 1.3, HEAD.z, L.look.chair, 1.4);
     rt.hot({ id: "hgDoor", x: 0, z: RM.D / -2 + 0.9, r: 1.4, label: "🚪 Try the door", enabled: walk, action: async () => { snd("rattle"); await rt.say("Lulu", L.look.door, { emoji: "🚪", color: "#E91E63" }); rt.busy = false; rt.askLeave(); } });
 }
+const rung = () => { try { return ctx.power && ctx.power.on ? ctx.power.rung : 0; } catch (e) { return 0; } };
 async function talk(X, q) {
     const { B } = X, c = q.c, o = { emoji: "🍽️", color: "#4A2C5E", person: q }; q.held = 3; q.ry = Math.atan2(X.rt.lulu.obj.position.x - q.p.obj.position.x, X.rt.lulu.obj.position.z - q.p.obj.position.z);
-    try { if (B.phase === "spoon") { if (spoonLabel(B, q)) { q.ry = q.p.obj.rotation.y; return void await slip(X, q); } return void await askedBy(X, q); } B.told = B.told || {}; const k = B.told[c.id] = (B.told[c.id] | 0) + 1; await X.say(c.name, B.phase === "parlor" && k === 1 ? c.miss : k % 2 ? (c.hi) : c.why, o); if (B.phase === "look" && k === 1) await X.say(c.name, c.why, o); } catch (e) { fail("talk", e); }
+    try { if (B.phase === "spoon") { if (spoonLabel(B, q)) { q.ry = q.p.obj.rotation.y; return void await slip(X, q); } return void await askedBy(X, q); } B.told = B.told || {}; const k = B.told[c.id] = (B.told[c.id] | 0) + 1; await X.say(c.name, B.phase === "parlor" && k === 1 ? c.miss : k % 2 ? (c.id === "perel" && rung() >= 2 ? KNOWN : c.hi) : c.why, o); if (B.phase === "look" && k === 1) await X.say(c.name, c.why, o); } catch (e) { fail("talk", e); }
 }
 
 // ── every frame ──
