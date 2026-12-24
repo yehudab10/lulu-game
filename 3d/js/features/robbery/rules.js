@@ -2,7 +2,7 @@
 // wrong, the take, the crime-status ladder, and THE LONG-RUN SIMULATION golden rule 5 › Corruption may pay asks for
 // (scripts/tests3d/robberyrules.js runs it for THREE PLAYERS — players.js: careful comes out ahead of the honest minutes it
 // costs her, once and in the long run; careless about even or behind; reckless loses — ci/paywell).
-import { BAR, TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT, BREAKIN, CAUGHT, ENVELOPE, CON, MUG, CAR, PORCH, ATM, TRUCK, CAGE, CLAIM, CASE, LOOK, TIRED, PACE } from "./data.js";
+import { BAR, TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT, BREAKIN, CAUGHT, ENVELOPE, CON, MUG, CAR, PORCH, ATM, TRUCK, CAGE, CLAIM, CASE, LOOK, TIRED, PACE, HANDS } from "./data.js";
 import { PLAYERS } from "./players.js";
 import { thin } from "../earn/data.js";
 
@@ -81,6 +81,16 @@ export function takeOf(way, till, u = Math.random()) {
     const s = W.share[0] + (W.share[1] - W.share[0]) * u;
     return Math.max(0, Math.round(till * s));
 }
+/** 🫳 By hand: the chance he turns round on her i-th fistful (0…), so that HANDS.n of them together are exactly the job's risk p. */
+export const handRisk = (p, i) => 1 - Math.pow(1 - clamp(p, 0, 0.99), (i < HANDS.n ? 1 : 1 + HANDS.more * (i - HANDS.n + 1)) / HANDS.n);
+/** What k fistfuls come to (of a "sneak" that would take `take`): HANDS.n = all of it, each one past that a little less. */
+export function handTake(take, k, till = Infinity) {
+    let w = Math.min(k, HANDS.n);
+    for (let i = HANDS.n; i < Math.min(k, HANDS.most); i++) w += Math.max(0.1, 1 - HANDS.less * (i - HANDS.n + 1));
+    return Math.min(Math.round(take * w / HANDS.n), Math.max(take, Math.floor(till * HANDS.full)));
+}
+/** The inspector's question changes how it goes: she read the wall, or she didn't. */
+export const askRisk = (p, right) => clamp(p * (right ? HANDS.right : HANDS.wrong), RISK.min, RISK.max);
 export function pocketTake(type, u = Math.random()) {
     const r = POCKET.take[type];
     return r ? Math.round(r[0] + (r[1] - r[0]) * u) : 0;
@@ -318,10 +328,17 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = null, way = "snea
                 const tl = rb != null && now - rb < 86400000 ? Math.round(Math.min(full, T.float * 0.4 + (now - rb) / 60000 * T.refill)) : Math.round(full);
                 p = riskOf(WAYS[way].risk, { alert: alert(pl), status: status(), witnesses: who === "careful" ? 1 : 2, cased });
                 robbed[pl] = now;
-                const wrong = r() < p;
-                if (way === "sneak") { if (!wrong) take = takeOf(way, tl, r()); else { seen = true; if (who !== "careful") { take = takeOf(way, tl, r()); called = true; onChase = chase; } } }      // (careful: "↩️ Put it back" — a face he knows, nothing on file)
-                else if (way === "talk") { if (!wrong) take = takeOf(way, tl, r()); else { seen = called = true; onChase = chase; } }
-                else { seen = called = true; onChase = chase * (wrong ? 1 : 0.5); if (!wrong) take = takeOf(way, tl, r()); }      // (📝 he's on the phone before the door shuts: the cop, always — a head start when he paid)
+                if (way === "talk") p = askRisk(p, r() < W3.reads);
+                if (way === "sneak") {
+                    // (fistful by fistful: he turns round on one of them, or her hand is in there while he looks)
+                    const all = takeOf(way, tl, r()), slip = r() < W3.slip ? Math.floor(r() * W3.fists) : -1;
+                    let k = 0; while (k < W3.fists && k !== slip && r() >= handRisk(p, k)) k++;
+                    if (k >= W3.fists) take = handTake(all, k, tl); else { seen = true; if (who !== "careful") { take = handTake(all, k + 1, tl); called = true; onChase = chase; } }      // (careful: "↩️ Put it back" — a face he knows, nothing on file)
+                } else {
+                    const wrong = r() < p;
+                    if (way === "talk") { if (!wrong) take = takeOf(way, tl, r()); else { seen = called = true; onChase = chase; } }
+                    else { seen = called = true; onChase = chase * (wrong ? (r() < W3.ducks ? HANDS.duck : 1) : 0.5); if (!wrong) take = takeOf(way, tl, r()); }      // (📝 he's on the phone before the door shuts: the cop, always — a head start when he paid)
+                }
                 rec[pl] = alertAfter(rec[pl], seen, now, undefined, look);
             }
             // (the family's plan rides on the first job of each played day; a friend's lookout lowers every job's risk: a share of

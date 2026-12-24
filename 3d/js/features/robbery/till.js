@@ -2,11 +2,12 @@
 // Nothing is added to the shop's own file: on `interior:enter` the room's runtime gets a cash register on its counter and
 // ONE ✋ "🧾 The till" — which ASKS what she's after (golden rule 13), every way open (golden rule 14), the world answering:
 //   👀 case it    what's in the drawer at this hour of the world's clock + how alert he is (a line in her head; free)
-//   🤫 sneak      she waits for his back to turn (he goes to the oven) and dips into the drawer; seen → he grabs her wrist:
-//                 ↩️ put it back (nothing on file, he remembers her) or 🏃 run for it (the cop on the beat is outside)
-//   🗣️ talk       "health inspector": he pays the "fine" — or sees through it (the bus pass) and calls it in
+//   🤫 sneak      he goes to the oven; she takes fistfuls out of the drawer and stops when she's had enough. Seen → ↩️ put it back
+//                 (nothing on file, he remembers her), 🏃 run for it, or knock his boxes over (the cop on the beat is outside)
+//   🗣️ talk       "health inspector": he asks one question (the answer's on the wall), then pays the "fine" — or calls it in
 //   📝 note       slid across the counter; he hands the till over (all of it — and everyone in line saw her face: a
-//                 warrant, always) or reads it, laughs and swings the ladle (BONK — cartoon; she drops nothing, she runs)
+//                 warrant, always) or reads it, laughs and swings the ladle (duck, or BONK — cartoon)
+//                 (all three are PLAYED, with her in the picture: tillplay.js)
 // The take is HOT (index.js). The till holds what the shop really took by this hour, minus what she took today.
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
@@ -16,13 +17,15 @@ import { current } from "../interiors/engine.js";
 import { TILL, WAYS, HOT, LINES, SWITCH } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, tillHere, log } from "./index.js";
+import * as PLAY from "./tillplay.js";
 import { alertOf, caseDone, oddsLine, lookNow } from "./careful.js";
 
 const ROOMS = Object.fromEntries(Object.entries(TILL).map(([place, T]) => [T.room, place]));
 const keyOf = place => `${place}@${townId() || "lakewood"}`;
 // (the pizza shop's counter: rooms.js — cx −1.2, cz −2.1, top at 1.08; the register stands at its right end, his left)
 const SPOT = { pizza: { x: 0.5, z: -2.1, y: 1.08, ry: 0.45, hx: 1.25, hz: -1.38, oven: { x: -4.0, z: -2.6 } } };
-SPOT.bakery = SPOT.pizza;           // (🥖 the bakery is the same room — shops/rooms.js builds both)
+// (🥖 the bakery is the same room, but its glass case fills that end of the counter: the register has a stand of its own past it)
+SPOT.bakery = { x: 2.0, z: -2.05, y: 1.08, ry: 0.45, hx: 2.15, hz: -1.25, stand: true };
 /** A place's own line (data.js › TILL[place].lines) or the shared one. */
 const lineOf = (place, k, def) => (TILL[place] && TILL[place].lines && TILL[place].lines[k]) || def;
 
@@ -40,6 +43,7 @@ function dress(rt, place) {
     if (rt.data.robTill) return;
     const at = SPOT[place];
     const T = rt.data.robTill = Object.assign(buildRegister(rt, at), { place });
+    extras(rt, at, T, place);
     rt.hot({ id: "robTill", x: at.hx, z: at.hz, r: 0.62, who: TILL[place].keeper,
         label: () => (live() ? LINES.tillBtn : null),
         enabled: () => free() && !RB.job,
@@ -51,6 +55,12 @@ function dress(rt, place) {
     const other = rec && rec.look != null && rec.look !== lookNow();
     if (rec && rec.seenHere) rt.wait(2.4).then(() => { const k = rt.byId[TILL[place].keeper]; if (!rt.disposed && k) rt.bubble(pick(other ? LINES.keeperMaybe : lineOf(place, "keeperBack", LINES.keeperBack)), k.p.obj, 3); });
     return T;
+}
+/** What stands by it: the bakery's stand, and the few loose things that can go over the edge (tillplay.js › topple). */
+function extras(rt, at, T, place) {
+    const add = (w, h, d, c, x, y, z, ry = 0) => { const m = new THREE.Mesh(rt.own(new THREE.BoxGeometry(w, h, d)), rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }))); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; rt.add(m); return m; };
+    if (at.stand) { add(0.66, 1.0, 0.7, "#8D6E4F", at.x, 0.5, at.z); add(0.74, 0.06, 0.78, "#ECEFF1", at.x, 1.04, at.z); rt.cols.push({ id: "tillStand", x0: at.x - 0.37, x1: at.x + 0.37, z0: at.z - 0.39, z1: at.z + 0.39, on: true }); }
+    T.loose = [0, 1, 2].map(i => (place === "pizza" ? add(0.42, 0.05, 0.42, i % 2 ? "#E8D4B0" : "#DCC39A", 1.32, 1.214 + i * 0.052, -2.12, i * 0.12) : add(0.2, 0.09, 0.12, "#C68B3E", at.x + 0.24, 1.115 + i * 0.09, at.z - 0.2 + (i % 2) * 0.03, 0.4 + i)));
 }
 /** The box-built register at { x, y, z, ry } in a room (its drawer opens toward −z local: the keeper's side). → { g, drawer, open, want } */
 export function buildRegister(rt, at) {
@@ -149,115 +159,96 @@ async function caseIt(rt, place, who) {
 async function job(rt, place, way, k, who) {
     const W = WAYS[way], key = keyOf(place), T = rt.data.robTill;
     const till = tillHere(place, key), p = riskNow(W.risk, key, witnessesIn(rt, place));
-    const wrong = rollWrong(p);
+    const wrong = way === "stickup" && rollWrong(p);      // (the other two roll as they are played)
     const kp = k ? k.p : null, ko = kp ? kp.obj : rt.lulu.obj;
     const say = (t, sec = 2.6, o = {}) => { if (!rt.disposed) rt.bubble(t, ko, sec, o); };
-    const her = (t, sec = 2.4) => { if (!rt.disposed) rt.bubble(t, rt.lulu.obj, sec); };
     log("try", { place: key, way, till, p: Math.round(p * 100) / 100, wrong });
     const lineIds = rt.people.filter(q => /^line/.test(q.id)).map(q => q.name);
     const gasp = () => { for (const q of rt.people) if (/^line|eater/.test(q.id) && q.p.lookAt) q.p.lookAt(rt.lulu.obj.position.x, rt.lulu.obj.position.z, 3); };
 
     if (way === "sneak") {
-        // his back turns (the oven) — her hand in the drawer
-        const at = SPOT[place].oven, was = k ? { face: k.faceLulu, post: k.post } : null;
-        if (k) { k.faceLulu = false; k.post = (pp, dt) => { pp.face(at.x, at.z, dt, 6); if (was.post) was.post(pp, dt); }; }
-        say(fill(pick(lineOf(place, "turned", LINES.sneak.turned)), { who }), 1.8);
-        await rt.wait(1.3);
+        // 🫳 fistful by fistful, while he's at his oven (tillplay.js)
+        say(fill(pick(lineOf(place, "turned", LINES.sneak.turned)), { who }), 1.6);
+        const G = await PLAY.grab(rt, place, { k, T, at: SPOT[place], p, take: R.takeOf("sneak", till), till, who });
         if (rt.disposed) return;
-        her(pick(LINES.sneak.her), 1.2);
-        if (rt.lulu.act) rt.lulu.act("reach");
-        T.want = 1;
-        await rt.wait(0.7);
-        const take = R.takeOf("sneak", till);
-        if (k && was) { k.faceLulu = was.face; k.post = was.post; }
-        if (!wrong) {
-            T.want = 0;
-            await rt.wait(0.6);
-            her(pick(LINES.sneak.ok), 2.2);
-            const got = record({ place: key, way, take, till: true, seen: false, charge: W.charge });
-            return after(rt, got, take, till);
-        }
-        // seen: he turns back, points, shouts — his hand on her wrist; the line gasps
-        if (kp && kp.act) kp.act("point");
-        say(pick(LINES.sneak.seen), 2.6, { own: true }); gasp(); rumble(0.5, 0.7, 260, true);
-        await rt.wait(0.9);
-        if (rt.disposed) return;
-        const c = await rt.choose(who, "My drawer. Now. Or I call Knish.", ["↩️ Put it back", "🏃 Run for it"], { person: kp });
-        T.want = 0;
-        if (rt.disposed) return;
+        if (G.how === "none") return;
+        if (G.how === "ok") return after(rt, record({ place: key, way, take: G.take, till: true, seen: false, charge: W.charge }), G.take, till);
         markSeen(key);
-        if (c !== 1) {
-            await rt.say(who, "…Good. Now get out. And I know your face.", { person: kp });
+        if (G.how === "back") {
             record({ place: key, way, take: 0, till: true, seen: true, witnesses: lineIds });
+            await rt.say(who, "…Good. Now get out. And I know your face.", { person: kp });
             return;
         }
-        record({ place: key, way, take, till: true, seen: true, charge: W.charge, witnesses: lineIds });
-        copOutside([W.charge]);
+        // (she's out while he's under the counter after his boxes: the cop comes later)
+        record({ place: key, way, take: G.take, till: true, seen: true, charge: W.charge, witnesses: lineIds });
+        copOutside([W.charge], { late: G.how === "mess" });
         rt.leave();
         return;
     }
 
     if (way === "talk") {
-        her(pick(LINES.talk.her), 3);
-        if (rt.lulu.act) rt.lulu.act("give");
-        await rt.wait(2.4);
-        if (rt.disposed) return;
-        if (!wrong) {
-            say(pick(LINES.talk.ok), 2.8);
-            T.want = 1;
-            if (kp && kp.act) kp.act("give");
-            await rt.wait(1.2);
-            T.want = 0;
-            const take = R.takeOf("talk", till);
-            const got = record({ place: key, way, take, till: true, seen: false, charge: W.charge });
-            return after(rt, got, take, till);
-        }
-        say(pick(LINES.talk.seen), 3, { own: true }); gasp();
-        await rt.wait(1.6);
-        if (rt.disposed) return;
-        markSeen(key);
-        await rt.say(who, "I'm calling it in. You've got till the door.", { person: kp });
-        record({ place: key, way, take: 0, till: true, seen: true, charge: W.charge, witnesses: lineIds });
-        copOutside([W.charge]);
-        rt.leave();
-        return;
+        const A = await PLAY.ask(rt, place, { k, at: SPOT[place], p, who });
+        try {
+            if (rt.disposed) return;
+            if (!rollWrong(A.p)) {
+                say(pick(LINES.talk.ok), 2.8);
+                T.want = 1;
+                if (kp && kp.act) kp.act("give");
+                rt.lulu.act("give");
+                await rt.wait(1.2);
+                T.want = 0;
+                const take = R.takeOf("talk", till);
+                const got = record({ place: key, way, take, till: true, seen: false, charge: W.charge });
+                rt.lulu.act("pocket");
+                return after(rt, got, take, till);
+            }
+            say(pick(LINES.talk.seen), 3, { own: true }); gasp(); kp && kp.act && kp.act("point"); rt.lulu.act("shrug");
+            await rt.wait(1.6);
+            if (rt.disposed) return;
+            markSeen(key);
+            await rt.say(who, "I'm calling it in. You've got till the door.", { person: kp });
+            record({ place: key, way, take: 0, till: true, seen: true, charge: W.charge, witnesses: lineIds });
+            copOutside([W.charge]);
+            rt.leave();
+            return;
+        } finally { A.F.off(); }
     }
 
     // 📝 the note
-    her(pick(LINES.stickup.her), 2.6);
-    if (rt.lulu.act) rt.lulu.act("give");
-    await rt.wait(2.2);
-    if (rt.disposed) return;
-    gasp();
-    markSeen(key);
-    if (!wrong) {
-        say(pick(LINES.stickup.ok), 3);
-        T.want = 1;
-        if (kp && kp.act) kp.act("give");
-        await rt.wait(1.3);
-        T.want = 0;
-        const take = R.takeOf("stickup", till);
-        const got = record({ place: key, way, take, till: true, seen: true, charge: W.charge, witnesses: lineIds });
-        rt.bubble(pick(LINES.stickup.always), rt.lulu.obj, 2.4);
-        await rt.wait(2.2);
-        await after(rt, got, take, till);
-        copOutside([W.charge], { late: true });       // (he's on the phone before the door shuts — she has a head start)
-        return;
-    }
-    // he laughs — and swings the ladle: BONK (cartoon: stars, a stagger; nobody hurt beyond the game's knock-down)
-    say(pick(LINES.stickup.seen), 2.6, { own: true });
-    await rt.wait(0.8);
-    if (kp && kp.act) kp.act("swing");
-    await rt.wait(0.3);
-    if (rt.disposed) return;
-    rt.bubble(pick(LINES.stickup.bonk), rt.lulu.obj, 1.6);
-    rumble(0.9, 0.9, 320, true);
-    try { if (ctx.foot && ctx.foot.stars) ctx.foot.stars(rt.lulu.obj); } catch (e) { /* */ }
-    rt.burst({ x: rt.lulu.obj.position.x, y: 1.9, z: rt.lulu.obj.position.z }, ["#FFF59D", "#FFFFFF", "#FFD54F"], 10, 1.4, 0.05);
-    record({ place: key, way, take: 0, till: true, seen: true, charge: W.charge, witnesses: lineIds });
-    copOutside([W.charge]);
-    await rt.wait(1.2);
-    if (!rt.disposed) rt.leave();
+    const F = await PLAY.note(rt, place, { k, T, at: SPOT[place] });
+    try {
+        if (rt.disposed) return;
+        markSeen(key);
+        if (!wrong) {
+            say(pick(LINES.stickup.ok), 3);
+            if (kp && kp.act) kp.act("give");
+            await rt.wait(0.8);
+            await PLAY.scoop(rt, T);
+            if (rt.disposed) return;
+            const take = R.takeOf("stickup", till);
+            const got = record({ place: key, way, take, till: true, seen: true, charge: W.charge, witnesses: lineIds });
+            rt.bubble(pick(LINES.stickup.always), rt.lulu.obj, 2.4);
+            await after(rt, got, take, till);
+            await rt.wait(1.6);
+            copOutside([W.charge], { late: true });       // (he's on the phone before the door shuts — she has a head start)
+            return;
+        }
+        // he laughs — and swings the ladle: duck, or BONK (cartoon: stars, a stagger; nobody hurt beyond the game's knock-down)
+        say(pick(LINES.stickup.seen), 2.6, { own: true });
+        await rt.wait(0.7);
+        if (rt.disposed) return;
+        const ducked = await PLAY.ladle(rt, k, T);
+        if (rt.disposed) return;
+        if (!ducked) {
+            rt.bubble(pick(LINES.stickup.bonk), rt.lulu.obj, 1.6);
+            rumble(0.9, 0.9, 320, true); rt.lulu.act("dizzy");
+            rt.burst({ x: rt.lulu.obj.position.x, y: 1.9, z: rt.lulu.obj.position.z }, ["#FFF59D", "#FFFFFF", "#FFD54F"], 10, 1.4, 0.05);
+        }
+        record({ place: key, way, take: 0, till: true, seen: true, charge: W.charge, witnesses: lineIds });
+        copOutside([W.charge], { late: ducked });
+        await rt.wait(1.2);
+        if (!rt.disposed) rt.leave();
+    } finally { F.off(); if (T.unhold) { T.unhold(); T.unhold = null; } }
 }
 
 function markSeen(key) { const r = S.places[key] || (S.places[key] = { alert: 0, at: Date.now(), n: 0 }); r.seenHere = true; }

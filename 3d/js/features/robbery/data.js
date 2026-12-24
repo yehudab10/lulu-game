@@ -160,6 +160,12 @@ export const WAYS = {
     stickup: { label: "📝 Slide a note across", share: [1, 1], risk: 0.2, seen: true, charge: "ROBBERY (CARTOON)" },
 };
 
+// ── 🫳 THE TILL BY HAND (ci/seenplay): each way is PLAYED (tillplay.js). `n` fistfuls = what "sneak" always took, at the same odds in
+//    all (rules.js › handRisk splits them); she may stop sooner (less, safer) or go on to `most` (each a little less, each likelier to
+//    be the one he turns round on). `tell` s of warning before he looks up; a hand in the drawer while he looks = caught.
+//    mess: what she keeps when she knocks something over to get away · ask: the inspector's one question: its answer is on the wall · right / wrong = × the risk · duck: the chase after a ladle she ducked ──
+export const HANDS = { n: 4, most: 7, less: 0.2, more: 0.9, full: 0.95, mess: 0.6, tell: 0.75, peek: 0.95, every: [2.1, 3.1], cool: 0.34, right: 0.9, wrong: 1.2, duck: 0.8, warn: 0.62 };
+
 // ── 🏧 L5a: THE ATM'S SERVICE HATCH (the bank's ATM out front: useit's machine, heist's bank). The cassette is filled by the
 //    armoured truck's round (TRUCK) and drained by people taking cash out — robbed, it stays empty until the truck comes
 //    again (the world runs dry; no counter). A made-up tool: Velvel's "service key" (a key-shaped thing that snaps after one
@@ -388,6 +394,25 @@ export const HEAT = { sneak: 6, talk: 6, stickup: 16, pocket: 3, seen: 8, breaki
 
 // ── lines (the game's voice: never a pop-up — the keeper, Lulu, the victim, people) ──
 export const LINES = {
+    // 🫳 the till by hand (tillplay.js)
+    hands: {
+        grab: "Grab a fistful", wait: "Hands off. He's looking.", waitF: "Hands off. She's looking.", stop: "WALK OFF",
+        tell: ["Hm?", "…huh?", "Who's there?"], peek: ["Be right with you!", "One minute, mamaleh!", "Did somebody say something?"],
+        hum: ["*humming*", "*hums, badly*", "*whistles at the dough*"], quiet: ["*stops humming*", "…it's very quiet out there."],
+        innocent: ["*looks at the ceiling* Lovely ceiling.", "*studies a napkin*", "Just… admiring the counter."],
+        line: ["…I didn't see that. I want my order.", "*takes a big interest in the menu*", "Is this going to take long?"],
+        walk: ["Enough. Walk normal. WALK NORMAL.", "*the drawer slides shut* …nobody saw that."],
+        none: ["…no. Not today.", "*changes her mind* Good for me."],
+        caught: ["↩️ Put it back", "🏃 Run for it", "Knock something over"],
+        mess: { pizza: "MY BOXES! *dives for them*", bakery: "THE ROLLS! *dives for the rolls*" }, messHer: "Oops! So sorry! Bye!",
+        ask: {
+            pizza: [["An inspector. Good. Then you know since WHEN I'm in business.", ["Since 1979", "Since 1978", "Since Tuesday"], 0], ["Inspector, ha? What do I charge for a plain slice?", ["Six dollars", "Four dollars", "It's free for inspectors"], 0]],
+            bakery: [["An inspector? Then tell me. When do we NOT bake?", ["Every day but Shabbos", "Mondays", "When it rains"], 0], ["City inspector. So what's my rule on substitutions?", ["No substitutions, no exceptions", "Ask nicely", "Two a customer"], 0]],
+        },
+        askRight: ["…An inspector who READS. Nu, okay.", "Correct. Now I'm nervous."], askWrong: ["…Is that so.", "Interesting. It's on the wall, Inspector."],
+        paper: ["GIVE ME", "THE TILL.", "(Please.)"], duck: "DUCK!", ducked: ["Missed me!", "*ducks* HA!"], clang: ["*CLANG* …my napkin holder.", "*CLANG* Oy, my wrist."],
+        lineNote: ["…Is this a robbery? I only want a slice.", "Can he do mine first?", "She said please. That's more than most."],
+    },
     tillBtn: "🧾 Eye the till",
     caseBtn: "👀 Case the till",
     case: {
