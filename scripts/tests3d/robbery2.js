@@ -182,7 +182,7 @@ module.exports = {
     const inBack = async (fid, alarm) => {
       const b = await g(`ctx.storefronts.breakIn.backAt(ctx.storefronts.debug.F.list.find(f => f.id === ${JSON.stringify(fid)}))`);
       await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${b.x}, 0.05, ${b.z}); F.phase = "walk"; return true; })()`); await t.frames(6);
-      await g(`(${BI}.force = ${alarm}, ctx.storefronts.debug.backSpot.act(), true)`);
+      await g(`(${BI}.force = ${alarm}, ctx.storefronts.debug.backSpot.act(), true)`); await W.lock(t);
       return t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && !!__interiors.room.hots.find(h => h.id === "robDrawer")`, "inside, the drawer", 60000);
     };
     if (shut.length >= 2) {

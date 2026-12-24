@@ -11,10 +11,11 @@
 // × how often a lawyer / nobody gets that verdict) · camp: how often a
 // federal sheet ends at the camp (court.js: only a "jail" verdict does)
 // hands (the till by hand, data.js › HANDS): fists: how many she grabs · slip: how often her hand is in the drawer while he looks ·
-// reads: she knows the inspector's answer (it's on the wall) · ducks: the ladle
+// reads: she knows the inspector's answer (it's on the wall) · ducks: the ladle ·
+// rattles: at a back door's lock (storefronts/lockrules.js)
 export const PLAYERS = {
-    careful: { cased: true, change: true, towns: true, chase: 0.6, ride: 0.4, back: 0.6, camp: 0.4, caught: "talk", lawyer: 20, fists: 4, slip: 0, reads: 1, ducks: 0.8 },
-    careless: { cased: false, change: false, towns: true, chase: 1, ride: 1, back: 0.2, camp: 0.7, caught: "quiet", lawyer: 0, fists: 4, slip: 0.06, reads: 0.34, ducks: 0.5 },
-    reckless: { cased: false, change: false, towns: false, chase: 1.2, ride: 1.6, back: 0.1, camp: 1, caught: "quiet", lawyer: 0, fists: 7, slip: 0.12, reads: 0.34, ducks: 0.3 },
+    careful: { cased: true, change: true, towns: true, chase: 0.6, ride: 0.4, back: 0.6, camp: 0.4, caught: "talk", lawyer: 20, fists: 4, slip: 0, reads: 1, ducks: 0.8, rattles: 0 },
+    careless: { cased: false, change: false, towns: true, chase: 1, ride: 1, back: 0.2, camp: 0.7, caught: "quiet", lawyer: 0, fists: 4, slip: 0.06, reads: 0.34, ducks: 0.5, rattles: 1 },
+    reckless: { cased: false, change: false, towns: false, chase: 1.2, ride: 1.6, back: 0.1, camp: 1, caught: "quiet", lawyer: 0, fists: 7, slip: 0.12, reads: 0.34, ducks: 0.3, rattles: 2 },
 };
 export const WHO3 = ["careful", "careless", "reckless"];

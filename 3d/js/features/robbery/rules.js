@@ -4,6 +4,7 @@
 // costs her, once and in the long run; careless about even or behind; reckless loses — ci/paywell).
 import { BAR, TILL, WAYS, RISK, HOT, POCKET, STATUS, COURT, BREAKIN, CAUGHT, ENVELOPE, CON, MUG, CAR, PORCH, ATM, TRUCK, CAGE, CLAIM, CASE, LOOK, TIRED, PACE, HANDS } from "./data.js";
 import { PLAYERS } from "./players.js";
+import { MULT } from "../storefronts/lockrules.js";
 import { thin } from "../earn/data.js";
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -319,7 +320,7 @@ export function simulate({ careers = 2000, jobs = 60, gapMin = null, way = "snea
                 alarmN = Math.max(0, alarmN - 0.9 * (day - alarmAt)); alarmAt = day;
                 const k = `${pl}|${day}`;
                 take = drawers[k] ? 0 : drawerOf(pl, day).drawer; drawers[k] = true;
-                p = door ? clamp(0.35 + 0.15 * alarmN, 0.2, 0.9) : 0;      // (door: false — the back door's alarm slept)
+                p = door ? clamp(clamp(0.35 + 0.15 * alarmN, 0.2, 0.9) * MULT(W3.rattles), 0, 0.95) : 0;      // (door: false — the back door's alarm slept)
                 p = clamp(p + (1 - p) * clamp(BREAKIN.quiet + BREAKIN.perStatus * status() - (cased ? CASE.off : 0), 0.05, 0.9), 0, 0.95);
                 alarmN++;
                 if (r() < p) { seen = called = true; onChase = chase; }

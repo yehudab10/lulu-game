@@ -107,7 +107,7 @@ module.exports = {
     await g(`(ctx.foot.dropChase && ctx.foot.dropChase(), ${RB}.RB.outside = null, ctx.storefronts.debug.refresh && ctx.storefronts.debug.refresh(), true)`); await force({ roll: false, hour: 3 }); await t.until(`!__lulu3d.ctx.foot.chasing`, "no chase", 12000); await t.frames(4);
     const id = await g(`ctx.storefronts.fronts().filter(f => f.state === "closed").map(f => f.id)[0]`);
     await g(`(() => { const b = ctx.storefronts.breakIn.backAt(ctx.storefronts.debug.F.list.find(f => f.id === ${JSON.stringify(id)})), F = ctx.foot.debug.F; F.pos.set(b.x, 0.05, b.z); F.phase = "walk"; return true; })()`); await t.frames(6);
-    await g(`(ctx.storefronts.debug.BI.force = false, ctx.storefronts.debug.backSpot.act(), true)`);
+    await g(`(ctx.storefronts.debug.BI.force = false, ctx.storefronts.debug.backSpot.act(), true)`); await W.lock(t);
     t.check("dark: in through the back", await t.until(`__lulu3d.state === "interior" && window.__interiors && ${RT} && ${RT}.ready && !!${RT}.hots.find(h => h.id === "robDrawer")`, "inside", 60000));
     const h3 = await g(`ctx.rob.hot`); await t.frames(20);
     await g(`(() => { const rt = ${RT}, h = rt.hots.find(x => x.id === "robDrawer"); rt.lulu.obj.position.set(h.x, 0, h.z - 0.3); rt.use(h); return true; })()`);

@@ -263,6 +263,13 @@ const SRC = String.raw`
 })()`;
 
 module.exports = {
+  /** 🔑 a lock worked by feel (features/foot/lockplay.js): ✋ when it glints ("NOW") till it's open. → the rattles she made */
+  async lock(t, n = 300) {
+    const cur = `(window.__lk && window.__lk.cur)`; await t.L(`import("./js/features/foot/lockplay.js").then(m => { window.__lk = m.lockDebug; return true; })`);
+    await t.until(`!!${cur} && ${cur}.S.phase === "work"`, "at the lock", 12000); let r = 0;
+    for (let i = 0; i < n && await t.L(`!!${cur}`); i++) { if (await t.L(`/NOW/.test((document.querySelector(".prompt") || {}).textContent || "")`)) { await t.tap(0); await t.frames(6); } else await t.frames(2); r = await t.L(`${cur} ? ${cur}.S.rattles : ${r}`); }
+    return r;
+  },
   /** 🫳 a till / a drawer in a room is played (features/robbery/tillplay.js): n fistfuls with ✋, hands off while somebody looks, then she walks off (B). */
   async fists(t, n = 4) {
     const warn = `[...document.querySelectorAll("[class*=bub]")].some(b => /^(Hm|…huh|Who's there|…a car|.?headlights|Somebody's coming down)/.test(b.textContent))`;
