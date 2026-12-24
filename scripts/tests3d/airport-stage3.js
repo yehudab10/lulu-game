@@ -247,9 +247,9 @@ async function taxi(t) {
   await t.until(`__lulu3d.state === "hustleResult"`, "the drop-off: the pass card", 20000);
   await t.frames(20);
   await t.shot("taxi-drop");
-  t.check("the card: JFK TAXI RUN, a fixed fare", /JFK TAXI RUN/.test(await t.L(`document.querySelector("#screenCard").textContent`)) && /\+40/.test(await t.L(`document.querySelector("#screenCard").textContent`)));
+  t.check("the card: JFK TAXI RUN, a fixed fare", /JFK TAXI RUN/.test(await t.L(`document.querySelector("#screenCard").textContent`)) && /\+60/.test(await t.L(`document.querySelector("#screenCard").textContent`)));
   await t.frames(40);
-  t.check("+40 💰 (fixed, no tips)", (await coins(t)) - c0 === 40, `${c0} → ${await coins(t)}`);
+  t.check("+60 💰 (fixed, no tips)", (await coins(t)) - c0 === 60, `${c0} → ${await coins(t)}`);
   await t.L(`document.getElementById("hsKeep").click()`);
   await t.until(`__lulu3d.state === "playing"`, "keep driving", 20000);
   // the wrong town: a Midwood fare picked up here in Lakewood
@@ -271,7 +271,7 @@ async function taxi(t) {
     await g(`(() => { const c = ctx.car, p = ${JSON.stringify(tg2)}; c.place(p.x + 4, p.z + 4, c.h); c.vx = 0; c.vz = 0; c.speed = 0; ctx.cam.snap(); return true; })()`);
     await t.until(`__lulu3d.state === "hustleResult"`, "the 3rd drop-off", 20000);
     await t.frames(40);
-    t.check("the 3rd run pays +40", (await coins(t)) - c2 === 40);
+    t.check("the 3rd run pays +60", (await coins(t)) - c2 === 60);
     await t.L(`document.getElementById("hsKeep").click()`);
     await t.until(`__lulu3d.state === "playing"`, "keep driving (2)", 20000);
   }

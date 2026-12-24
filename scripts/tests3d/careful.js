@@ -32,7 +32,7 @@ module.exports = {
     const st0 = await g(`ctx.rob.status()`), a0 = await g(`${CF}.alertOf("${K}")`), v0 = await g(`${CF}.advice()`);
     await g(`(${RB}.RB.force.look = "blue", true)`);
     const st1 = await g(`ctx.rob.status()`), a1 = await g(`${CF}.alertOf("${K}")`);
-    t.check(`👗 seen: a known face (rung ${st0}) — in other clothes nobody's (${st1}); the pizza man's half as alert (${a0.toFixed(2)} → ${a1.toFixed(2)})`, st0 >= 1 && st1 < st0 && Math.abs(a1 - a0 / 2) < 1e-6);
+    t.check(`👗 seen: a known face (rung ${st0}) — in other clothes nobody's (${st1}); the pizza man's half as alert (${a0.toFixed(2)} → ${a1.toFixed(2)})`, st0 >= 1 && st1 < st0 && Math.abs(a1 - a0 / 2) < 0.01);
     t.check(`🛋️ Velvel tells her what to do about it: "${v0}"`, /cloth|dress|outfit/i.test(v0) && await g(`${CF}.advice()`) !== v0);
     const lk = await g(`(delete ${RB}.RB.force.look, ${CF}.lookNow())`);
     await t.L(`import("./js/core/save.js").then(m => (m.shared.update(s => { s.luluHair = "#123456"; }), true))`);

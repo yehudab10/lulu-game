@@ -3406,7 +3406,7 @@ going on round her; the lot itself is closed to other cars): the crew sets out t
 parked cars — real clones, dents on their bodywork —, the security cameras on the sidewalk with their lasers, a cone in the bay
 4+, a stray shopping cart 6+, a pedestrian 5+ who waits for her and then steps round, cars cutting through from the gap between
 the semis 7+ who stop for her, Sasquatch on the sidewalk at 10), popping in with a puff; the attendant whistles. Scoring exactly
-2D (★★★ no contact · ★★ no car touched · ★ dinged; level × 25 + 15/★; a hard hit / the pedestrian / a car cutting through /
+2D (★★★ no contact · ★★ no car touched · ★ dinged; level × 20 + 12/★; a hard hit / the pedestrian / a car cutting through /
 the clock → CRASH, −1 of 3 lives, the grandpa). **Between levels no card**: the attendant holds up a board (a sprite: the stars +
 coins / CRASH) + one toast, and she pulls out into the lane and stops (a beacon) — the crew re-sets the course round her for
 the next level (the START box is for level 1). After 10 / the last life: the board shows the run + one line, and she's in `playing` again. Driving out of the course or

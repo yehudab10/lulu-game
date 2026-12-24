@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-23 ──
     { id: "karatnik-careful", date: "2026-12-23", kind: "small", emoji: "💎", title: "Hold it to the light",
         text: "The man with the coat has good glass and bad glass. Mr. Karatnik has good eyes and bad days. Patience pays on Gelt Street." },
+    { id: "machine-regulars", date: "2026-12-23", kind: "small", emoji: "🥤", title: "They wait for you now",
+        text: "Fill your snack machine yourself and people start waiting for you. Orders, eggs and good deeds are worth the walk now, too." },
     { id: "look-twice", date: "2026-12-23", kind: "small", emoji: "🧥", title: "Look twice, change once",
         text: "A little mischief goes better with a plan: look first, change your clothes after, sit still a few days. A good lawyer helps." },
     { id: "gala-about-you", date: "2026-12-23", kind: "small", emoji: "🥂", title: "A gala, about you", where: "gala:planner",

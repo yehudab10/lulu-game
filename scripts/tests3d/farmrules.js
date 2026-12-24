@@ -19,8 +19,8 @@ module.exports = {
     t.check("ON for the web AND in the iPhone app in the source (SWITCH.app true since 2026-12-13, the owner's word)", D.SWITCH.on === true && D.SWITCH.app === true);
     t.check("every kind has a price > 0, real days to grow, a cap", Object.values(P.kinds).every(K => K.price > 0 && K.growDays >= 1 && K.max >= 1 && K.max <= P.max));
     t.check("every kind has enough picked names for its cap, no doubles", Object.keys(P.kinds).every(k => P.names[k].length >= P.kinds[k].max && new Set(P.names[k]).size === P.names[k].length));
-    t.check("the cap is small: ≤ 25 coins a real day, and a full pen can't even reach it by much", P.dayCap > 0 && P.dayCap <= 25 && P.kinds.chick.max * P.kinds.chick.eggs * P.eggPrice <= P.dayCap);
-    t.check("a chick pays itself back in ≥ 7 real days", P.kinds.chick.price / (P.kinds.chick.eggs * P.eggPrice) >= 7);
+    t.check("the cap is small: ≤ 80 coins a real day (≈ the four minutes it takes), and a full pen can't even reach it by much", P.dayCap > 0 && P.dayCap <= 80 && P.kinds.chick.max * P.kinds.chick.eggs * P.eggPrice <= P.dayCap);
+    t.check("a chick pays itself back in ≥ 2.5 real days", P.kinds.chick.price / (P.kinds.chick.eggs * P.eggPrice) >= 2.5);
     t.check("the petting zoo is a sink: feed costs ≥ 1 coin; no pay / reward field in the zoo's numbers", D.ZOO.feedPrice >= 1 && !/\b(pay|reward|coins|sell)\b/.test(Object.keys(D.ZOO).join(" ")));
 
     // ── the save mends itself ──
