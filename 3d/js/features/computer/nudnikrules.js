@@ -8,12 +8,14 @@
 export const N = 1, E = 2, S = 4, W = 8, DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]], bit = d => 1 << d, opp = d => (d + 2) & 3, turnMask = (m, n = 1) => { n &= 3; return ((m << n) | (m >> (4 - n))) & 15; };
 const SHAPE = { I: N | S, L: N | E, T: N | E | S, X: 15 };
 
-/** What she can talk into something. g: what is different inside (bolts: pipes that don't turn · warm: hot pipes hurry the light, cold ones slow it · guest: somebody else is after the same crumbs · eye: a lamp goes from side to side, and while the light is in it the vacuum runs · blink: the lights go out) · n: how many a town has · fed: always a federal note · base: what the heart pays · crumb: what one crumb pays (floor 1) · note: what it leaves in her computer. */
+/** What she can talk into something. g: what is different inside (bolts: pipes that don't turn · warm: hot pipes hurry the light, cold ones slow it · guest: somebody else is after the same crumbs · eye: a lamp goes from side to side, and while the light is in it the vacuum runs · gears: a pipe in the first or the third column turns the one to its right with it · hush: every turn makes a noise, and too much of it brings the vacuum a step · blink: the lights go out) · n: how many a town has · fed: always a federal note · base: what the heart pays · crumb: what one crumb pays (floor 1) · note: what it leaves in her computer. */
 export const TARGETS = {
     meter: { name: "The parking meter", n: 10, g: "plain", w: 4, h: 5, crumbs: 3, base: 9, crumb: 3, weight: 0.5, note: "A parking meter that gave change" },
     vend: { name: "Shloimy's vending machine", n: 2, g: "bolts", w: 4, h: 6, crumbs: 4, base: 14, crumb: 4, weight: 0.75, note: "A vending machine that was generous" },
     therm: { name: "Kumquat's thermostat", g: "warm", w: 5, h: 5, crumbs: 4, base: 15, crumb: 5, weight: 0.75, n: 1, note: "A store that got very warm" },
     payroll: { name: "The paving company's payroll", g: "guest", w: 5, h: 6, crumbs: 5, base: 21, crumb: 6, weight: 1.25, n: 1, fed: true, note: "A payroll that counted one person twice" },
+    garage: { name: "The garage door", g: "gears", w: 4, h: 6, crumbs: 0, base: 0, crumb: 0, weight: 0.75, floors: 1, note: "A garage door that opened by itself" },
+    alarm: { name: "The gallery's alarm", g: "hush", w: 5, h: 6, crumbs: 0, base: 0, crumb: 0, weight: 1.25, floors: 1, fed: true, note: "An alarm that fell asleep" },
     cam: { name: "The speed camera", g: "eye", w: 5, h: 5, crumbs: 0, base: 0, crumb: 0, weight: 0.75, floors: 1, note: "A camera that looked away" },
     board: { name: "The billboard", g: "blink", w: 5, h: 5, crumbs: 0, base: 0, crumb: 0, weight: 0.5, floors: 1, note: "A billboard with a different face on it" },
 };
@@ -24,6 +26,7 @@ export const T = {
     lock: { head: 0.94, vac: 1.05, pay: 0.9, max: 8, fade: 0.35 },          // a place she has been in buys a better lock; it forgets half of it in a played day
     pot: { keep: 0.98, floor: 0.35, refill: 40 },                           // the town's machines have less and less in them, and fill up again while she plays (coins a played day are not capped, only thinner)
     caught: { fine: 30, deep: 35, weight: 2.5, cop: 0.32 },                  // what it costs when the vacuum has it (a repair bill, never more than she has) · how often a policeman was already on his way
+    hush: { turn: 0.26, calm: 0.3, step: 1.2, left: 0.35 },          // the alarm sleeps lightly: noise a turn makes · how much of it dies away a second · how far the vacuum jumps when it is too much · what is left after
     warm: { hot: 1.7, cold: 0.6 }, eye: { step: 1.1, fast: 1.8 }, guest: { first: 4, step: 1.15 },
     help: 9,                                                                  // how often it "helps", from the second floor on
     bag: { stop: 0.35, raid: 0.5 },                                          // they look in her bag at the booking desk · two agents find it under the bed
@@ -61,21 +64,23 @@ export function board(id, o = {}) {
     if (t.g === "warm") for (let c = 0; c < n; c++) if (c !== heart && c !== way[0]) { const r = R(); tiles[c].warm = r < 0.28 ? 1 : r < 0.52 ? -1 : 0; }
     const L = Math.min(T.lock.max, o.lock || 0), guest = t.g === "guest" ? { c: Math.floor(R() * w), to: -1, k: 0, got: 0 } : null;
     return { id, g: t.g, w, h, tiles, way, start: way[0], heart, crumbs, floor: f, t: 0, got: 0, state: "run", seed: o.seed | 0,
-        light: { c: -1, from: 2, to: 0, k: 0, wait: true, d: 0 }, trail: [], vac: { d: -1, stuck: 0, tries: 0, head: T.head * Math.pow(T.deep.head, f) * Math.pow(T.lock.head, L), v: T.vac * Math.pow(T.deep.vac, f) * Math.pow(T.lock.vac, L), cut: new Set() }, guest, turns: 0, helpAt: T.help * 0.7, helped: -1, ev: [] };
+        light: { c: -1, from: 2, to: 0, k: 0, wait: true, d: 0 }, trail: [], vac: { d: -1, stuck: 0, tries: 0, head: T.head * Math.pow(T.deep.head, f) * Math.pow(T.lock.head, L), v: T.vac * Math.pow(T.deep.vac, f) * Math.pow(T.lock.vac, L), cut: new Set() }, guest, noise: 0, turns: 0, helpAt: T.help * 0.7, helped: -1, ev: [] };
 }
 const near = (s, c, d) => { const x = c % s.w + DIR[d][0], y = Math.floor(c / s.w) + DIR[d][1]; return x < 0 || y < 0 || x >= s.w || y >= s.h ? -1 : y * s.w + x; };
 /** Which way out of a pipe for something that came in by `from`: straight on, else to its right, else to its left, else back. */
 export function exit(m, from) { for (const d of [opp(from), (from + 3) & 3, (from + 1) & 3]) if (m & bit(d)) return d; return from; }
+/** The pipe that turns with this one (gears), or −1. */
+export const mate = (s, c) => (s.g === "gears" && (c % s.w) % 2 === 0 && c % s.w + 1 < s.w && !s.tiles[c + 1].fixed ? c + 1 : -1);
 /** She turns a pipe (a quarter, clockwise). → bool */
 export function turn(s, c) {
-    const q = s.tiles[c]; if (s.state !== "run" || !q || q.fixed) return false; q.m = turnMask(q.m); s.turns++; const L = s.light; if (L.c === c) { L.from = (L.from + 1) & 3; L.to = (L.to + 1) & 3; }          // (the light rides along)
+    const q = s.tiles[c]; if (s.state !== "run" || !q || q.fixed) return false; const L = s.light, one = i => { s.tiles[i].m = turnMask(s.tiles[i].m); if (L.c === i) { L.from = (L.from + 1) & 3; L.to = (L.to + 1) & 3; } }; one(c); s.turns++; const m = mate(s, c); if (m >= 0) one(m); if (s.g === "hush") s.noise += T.hush.turn;          // (the light rides along in whichever turned)
     return true;
 }
 /** Where the light will go if nothing is turned: [cell…] (for the dotted line). */
 export function ahead(s, max = 12) { const out = []; let { c, from, to, k } = s.light, seen = new Set(); if (c < 0) { if (!(s.tiles[s.start].m & S)) return out; c = s.start; from = 2; out.push(c); to = exit(s.tiles[c].m, from); } else if (k < 0.5) to = exit(s.tiles[c].m, from); while (out.length < max) { const n = near(s, c, to); if (n < 0 || !(s.tiles[n].m & bit(opp(to))) || seen.has(n * 4 + to)) break; seen.add(n * 4 + to); out.push(n); if (n === s.heart) break; from = opp(to); c = n; to = exit(s.tiles[c].m, from); } return out; }
 /** Time goes by. Everything that happened is in s.ev ("in" the light went in · "crumb" · "vac" it came in · "cut" it lost the way · "heart" · "caught"). */
 export function step(s, dt) {
-    if (s.state !== "run") return; s.t += dt; const L = s.light; if (s.guest) visitor(s, dt); if (s.floor && s.t >= s.helpAt) help(s); let go = T.speed * dt * (L.c >= 0 && s.tiles[L.c].warm ? (s.tiles[L.c].warm > 0 ? T.warm.hot : T.warm.cold) : 1), guard = 0;
+    if (s.state !== "run") return; s.t += dt; const L = s.light; if (s.guest) visitor(s, dt); if (s.g === "hush") { if (s.noise > 1) { s.noise = T.hush.left; if (s.vac.d >= 0) s.vac.d += T.hush.step; else s.vac.head = Math.max(s.t, s.vac.head - 3); s.ev.push("loud"); } s.noise = Math.max(0, s.noise - T.hush.calm * dt); } if (s.floor && s.t >= s.helpAt) help(s); let go = T.speed * dt * (L.c >= 0 && s.tiles[L.c].warm ? (s.tiles[L.c].warm > 0 ? T.warm.hot : T.warm.cold) : 1), guard = 0;
     while (go > 1e-6 && guard++ < 8 && s.state === "run") {
         if (L.c < 0) { if (!(s.tiles[s.start].m & S)) break; L.c = s.start; L.from = 2; L.k = 0; L.wait = false; s.trail.push([L.c, -1]); s.ev.push("in"); }
         const goal = L.k < 0.5 ? 0.5 : 1, d = Math.min(go, goal - L.k); L.k += d; L.d += d; go -= d;

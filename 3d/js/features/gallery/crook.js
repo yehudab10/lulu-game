@@ -14,7 +14,7 @@ import { ask, step as marketStep, MK } from "./market.js";
 import * as R from "./rules.js";
 
 const K = R.CROOK, fmt = n => Math.round(n).toLocaleString("en-US"), pick = a => a[Math.floor(Math.random() * a.length)];
-for (const [k, d] of [["pass", { late: 0, ever: 0, at: 0 }], ["swapped", {}], ["order", null], ["claims", 0], ["claimAt", 0]]) if (S[k] === undefined) S[k] = d; if (!S.pass.by) S.pass.by = {};
+for (const [k, d] of [["pass", { late: 0, ever: 0, at: 0 }], ["swapped", {}], ["order", null], ["claims", 0], ["claimAt", 0], ["lull", 0]]) if (S[k] === undefined) S[k] = d; if (!S.pass.by) S.pass.by = {};
 export const CK = { force: {}, sw: null };
 const roll = k => (CK.force[k] != null ? CK.force[k] : Math.random());
 on("boot", () => { try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(Object.assign({ name: c.key }, c)); } catch (e) { console.warn("[gallery] charges", e); } });
@@ -53,11 +53,13 @@ css("gallery-swap", `
 @media (max-width: 480px) { #artSwap { gap: 7px; } #artSwap button { font-size: 13px; padding: 7px 8px; min-height: 54px; } #artSwap .eye { width: 48px; height: 48px; flex: none; } #artSwap .glyph { display: none; } } body.tv #artSwap button { font-size: 25px; }
 `);
 const box = document.createElement("div"); box.id = "artSwap"; box.innerHTML = `<div class="eye"><svg viewBox="0 0 40 40"><g class="lid"><path d="M4 20Q20 4 36 20Q20 36 4 20Z" fill="#fff" stroke="#2B1B2E" stroke-width="2.6"/><circle cx="20" cy="20" r="6.500" fill="#37474F"/></g></svg></div><button class="hold"></button><button class="no"></button>`; document.body.appendChild(box); const btn = box.querySelector(".hold"), no = box.querySelector(".no"); let held = false, out = false; btn.addEventListener("pointerdown", e => { e.preventDefault(); held = true; }); for (const ev of ["pointerup", "pointercancel"]) window.addEventListener(ev, () => { held = false; }); no.addEventListener("click", () => { out = true; });
+/** The alarm sleeps (features/computer's Nudnik sang to it): for ONE swap the page turns louder, so she hears it sooner and has a little longer to let go. */
+export const lull = () => { S.lull = 1; saveSoon(); return true; };
 /** → "done" | "seen" | "left". He reads (2.4–4.4 s), he looks up (1.1–2 s) with half a second's warning: the page turns. */
 export function hold(rt) {
-    const W = CK.sw = { p: 0, watch: false, t: 1.4 + Math.random(), warn: false, seen: 0, res: "left", age: 0 }; held = out = false; return new Promise(res => rt.runMode({
+    const soft = !!S.lull; if (soft) { S.lull = 0; saveSoon(); } const W = CK.sw = { soft, p: 0, watch: false, t: 1.4 + Math.random(), warn: false, seen: 0, res: "left", age: 0 }; held = out = false; return new Promise(res => rt.runMode({
         orbit: false, up: false, start() { btn.innerHTML = `${C.swapHint} ${glyph("interact")}`; no.innerHTML = `Walk away ${glyph("back")}`; box.classList.add("on"); },
-        update(r, dt, P) { W.age += dt; W.t -= dt; if (!W.watch && !W.warn && W.t < 0.55) { W.warn = true; tone(900, 0.05, "triangle", 0.09, 420); tone(700, 0.08, "triangle", 0.07, 300, 0.07); } if (W.t <= 0) { W.watch = !W.watch; W.warn = false; W.t = W.watch ? 1.1 + Math.random() * 0.9 : 2.4 + Math.random() * 2; box.classList.toggle("watch", W.watch); } const on_ = W.age > 0.4 && (held || input.interactHeld || CK.force.hold); if (on_) { if (W.watch) { W.seen += dt; if (W.seen > 0.28) { W.res = "seen"; return true; } } else { W.seen = 0; W.p += dt; if (Math.floor(W.p * 5) !== Math.floor((W.p - dt) * 5)) tone(170 + W.p * 30, 0.04, "square", 0.035, 120); } } else W.seen = 0; btn.style.setProperty("--p", Math.min(100, W.p / K.swap.hold * 100) + "%"); if (W.p >= K.swap.hold) { W.res = "done"; return true; } return out || P.back; },
+        update(r, dt, P) { W.age += dt; W.t -= dt; if (!W.watch && !W.warn && W.t < (soft ? 1.15 : 0.55)) { W.warn = true; tone(900, 0.05, "triangle", 0.09, 420); tone(700, 0.08, "triangle", 0.07, 300, 0.07); } if (W.t <= 0) { W.watch = !W.watch; W.warn = false; W.t = W.watch ? 1.1 + Math.random() * 0.9 : 2.4 + Math.random() * 2; box.classList.toggle("watch", W.watch); } const on_ = W.age > 0.4 && (held || input.interactHeld || CK.force.hold); if (on_) { if (W.watch) { W.seen += dt; if (W.seen > (soft ? 0.6 : 0.28)) { W.res = "seen"; return true; } } else { W.seen = 0; W.p += dt; if (Math.floor(W.p * 5) !== Math.floor((W.p - dt) * 5)) tone(170 + W.p * 30, 0.04, "square", 0.035, 120); } } else W.seen = 0; btn.style.setProperty("--p", Math.min(100, W.p / K.swap.hold * 100) + "%"); if (W.p >= K.swap.hold) { W.res = "done"; return true; } return out || P.back; },
         stop() { box.classList.remove("on", "watch"); CK.sw = null; res(W.res); },
     }));
 }
