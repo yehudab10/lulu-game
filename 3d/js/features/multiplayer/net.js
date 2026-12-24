@@ -381,6 +381,7 @@ function applyState(id, d, snap, src = LEGACY) {
     p.az = Array.isArray(d.az) && d.az.length > 1 && d.az.length <= 19 && d.az.length % 3 === 1 && d.az.every(v => Number.isInteger(v) && Math.abs(v) < 10000) ? d.az : null;
     p.pe = Array.isArray(d.pe) && d.pe.length === 5 && typeof d.pe[0] === "string" && /^[a-z0-9.~]{4,16}$/.test(d.pe[0]) && typeof d.pe[1] === "string" && /^[a-z]$/.test(d.pe[1]) && Number.isInteger(d.pe[2]) && Number.isInteger(d.pe[3]) && Number.isInteger(d.pe[4]) && Math.abs(d.pe[2]) <= 400 && Math.abs(d.pe[3]) <= 400 && d.pe[4] >= 0 && d.pe[4] <= 700 ? d.pe : null;
     // (🎳 her game in the alley — public, watch-only for strangers: [lane, gid, frames, her balls, Shimmy's balls] — lanes/net.js)
+    p.mh = Array.isArray(d.mh) && d.mh.length >= 5 && d.mh.length <= 6 ? d.mh : null;            // (🙌 her hands on something: read + checked in hands/rules.js › decode)
     p.cr = Array.isArray(d.cr) && d.cr.length === 2 && Number.isInteger(d.cr[0]) && Math.abs(d.cr[0]) < 2e9 && Number.isInteger(d.cr[1]) && d.cr[1] >= -1 && d.cr[1] < 1e6 ? d.cr : null;
     p.bw = Array.isArray(d.bw) && d.bw.length === 5 && Number.isInteger(d.bw[0]) && d.bw[0] >= 1 && d.bw[0] <= 4 && typeof d.bw[1] === "string" && /^[a-z0-9]{1,8}$/.test(d.bw[1])
         && (d.bw[2] === 3 || d.bw[2] === 10) && typeof d.bw[3] === "string" && /^[a-z0-9]{0,126}$/.test(d.bw[3]) && typeof d.bw[4] === "string" && /^[a-z0-9]{0,126}$/.test(d.bw[4]) ? d.bw : null;                                                                            // (her encounter's cars, as puppets)
@@ -576,6 +577,7 @@ function sendState() {
     if (me.ec) d.ec = me.ec;
     if (me.az) d.az = me.az;                          // (🐑 loose animals nearest to her, ≤ 5: ~10 bytes each, only while she herds)
     if (me.pe) d.pe = me.pe;                          // (🐾 her pet, ~30 bytes on this same update — features/pets/net.js)
+    if (me.mh) d.mh = me.mh;                          // (🙌 what she has her hands on together with others, ~30 bytes, only while she does — features/hands)
     if (me.bw) d.bw = me.bw;
     if (me.cr) d.cr = me.cr;                          // (🎡 the casino's roulette: [joined, the spin with her bet | −1])                          // (🎳 her own game in the alley, while she's bowling — watch-only for strangers)                          // (her business near her — a registered kind, dx×10, dz×10, heading×100 — ≤ 3)
     if (me.f) d.f = me.f;                             // (on foot: her move / look / height — the friends' foot code, party/remote.js)                          // (her salon hairdo — the default sheitel is never sent)
