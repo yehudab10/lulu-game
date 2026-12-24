@@ -39,6 +39,8 @@ export const ticket = (had, coins) => (coins < N.ticket.poor ? 0 : Math.min(N.ti
 export const wants = (had, coins) => (coins < N.other.poor ? 0 : Math.min(N.other.max, N.other.base + N.other.step * Math.max(0, had)));
 /** How likely he sees that the card is a lunch menu. how: "good" | "bad" | "kept" (the moment she hands it over) */
 export const seesFake = (used, how = "") => Math.max(0.05, Math.min(N.fake.max, N.fake.see + N.fake.again * Math.max(0, used) + (how === "good" ? N.fake.good : how === "bad" ? N.fake.bad : 0)));
+/** The super, called while it's still a spot: about a third of what the pipe will be. */
+export const superCost = n => Math.max(40, Math.round(n * 0.35 / 5) * 5);
 export const leakCost = (price, u) => Math.max(N.leak.min, Math.min(N.leak.max, whole(price * (N.leak.share[0] + (N.leak.share[1] - N.leak.share[0]) * u))));
 
 // ── A YEAR OF IT (52 played weeks): what each kind of player pays with a policy and without one. The bad days are the game's: a dent 25, a tow 10 … 30, a stop now and then ──
