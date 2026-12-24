@@ -1,6 +1,6 @@
 // features/missing/fall.js — 📷 THINGS THAT FALL THROUGH, and 🧳 THE NAME IN THE PAPER.
-// THE SUITCASE LADY: from step 3 the Shmooze has a name for "whoever is behind it". It landed on Gittel, who sells suitcases on Avenue J, and nobody buys one any more. Lulu can open them in front of everybody
-// (three, one at a time, and whatever is in there has to be explained), say it was her, or let it be. She stands there for everybody; what Lulu did about it is her own.
+// THE CURTAIN LADY: from step 3 the Shmooze has a name for "whoever is behind it". It landed on Gittel, who sells curtains on Avenue J, and nobody buys any more. Lulu can open them in front of everybody
+// (three, one at a time, and whatever is behind them has to be explained), say it was her, or let it be. She stands there for everybody; what Lulu did about it is her own.
 // THE PHOTOGRAPH: Monday to Thursday Heshy from Lakewood is on vacation in Midwood, taking pictures of Avenue J. If somebody of HERS is hiding behind the umbrella table, they're in the background. She can stand in the way: he counts, he
 // presses, and what's in the picture is what the lens saw (rules.js › seen, the same as the eyes on the avenue).
 import * as THREE from "three";
@@ -16,9 +16,9 @@ export const X = { g: null, bags: null, h: null, cam: null, busy: false, mode: "
 const o_ = (w, a) => ({ emoji: w.emoji, color: w.color, person: a && a.p });
 const run = fn => { if (X.busy) return; X.busy = true; Promise.resolve().then(fn).catch(e => { X.err = X.err || String((e && e.stack) || e).slice(0, 400); oops("fall", e); }).finally(() => { X.busy = false; }); };
 
-// ── the suitcase lady ──
+// ── the curtain lady ──
 const G = N3.gittel, week = () => who().w, named = () => out() && town() >= 3, cleared = () => S.bag && S.bag.w === week();
-function bags() { const k = new Kit(), C = ["#8D4E2A", "#1565C0", "#C62828"]; C.forEach((c, i) => { const x = (i - 1) * 0.85, h = 0.62 - i * 0.06; k.box(0.62, h, 0.26, c, x, h / 2 + 0.03, 0, { ry: (i - 1) * 0.12 }); for (const s of [-0.18, 0.18]) k.box(0.05, h + 0.02, 0.28, "#EFD9A7", x + s, h / 2 + 0.03, 0, { ry: (i - 1) * 0.12 }); k.torus(0.08, 0.018, "#3E2723", x, h + 0.06, 0, {}, Math.PI, 10); }); return k.build("Missing_suitcases"); }
+function bags() { const k = new Kit(), C = ["#2E7D32", "#1565C0", "#C62828"]; for (const x of [-1.5, 1.5]) { k.cyl(0.03, 0.03, 2.1, "#8D6E63", x, 1.05, 0); k.box(0.36, 0.04, 0.4, "#6D4C41", x, 0.03, 0); k.ball(0.055, "#FFCA28", x, 2.13, 0); } k.cyl(0.022, 0.022, 3, "#8D6E63", 0, 2.02, 0, { rz: Math.PI / 2 }); C.forEach((c, i) => { for (let f = 0; f < 8; f++) k.box(0.105, 1.72, 0.05, c, (i - 1) * 0.95 - 0.37 + f * 0.105, 1.13, f % 2 ? 0.03 : -0.02); k.box(0.86, 0.12, 0.09, "#FFE0B2", (i - 1) * 0.95, 1.93, 0.01); }); return k.build("Missing_curtains"); }
 async function gittel() {
     const g = X.g, T = t => say(G.name, fill(t, who()), o_(G, g)); if (cleared()) return void await T(next("git", N3.after[S.bag.how] || N3.after.open)); if (await T(N3.ask[0]) < 0) return; const i = await choose(G.name, N3.ask[1], N3.opts, o_(G, g)); if (i < 0) return;
     if (i === 2) { await T(N3.let); return; } if (i === 1) { await T(N3.me); R.suspect(S, "lulu", 3); S.bag = { w: week(), how: "me" }; saveSoon(); note("bag", { how: "me" }); emit("missing:named", { how: "me" }); return; }
@@ -56,7 +56,7 @@ async function developed() {
 let t0 = 0; const FAR = 60;
 function stand() {
     if (X.busy) return; const m = me(), a = m && inTown() && named() && dist(m, at(N3.at)) < FAR, b = m && there() && dist(m, spot()) < FAR;
-    if (a) { if (!X.g) { X.g = new Somebody(G, () => at(N3.at)); const w = at({ x: N3.at.x + 0.1, z: N3.at.z - 0.95, h: N3.at.h }); X.bags = bags(); X.bags.position.set(w.x, 0.03, w.z); X.bags.rotation.y = w.h; ctx.scene.add(X.bags); } X.g.up(); } else if (X.g && (!m || !inTown() || dist(m, X.g.pos || at(N3.at)) > 20)) offG();
+    if (a) { if (!X.g) { X.g = new Somebody(G, () => at(N3.at)); const w = at({ x: N3.at.x + 2.7, z: N3.at.z + 0.25, h: N3.at.h }); X.bags = bags(); X.bags.position.set(w.x, 0.03, w.z); X.bags.rotation.y = w.h; ctx.scene.add(X.bags); } X.g.up(); } else if (X.g && (!m || !inTown() || dist(m, X.g.pos || at(N3.at)) > 20)) offG();
     if (b) { if (!X.h) X.h = new Somebody(H_, spot, { turn: false, built: p => { const k = new Kit(); k.box(0.2, 0.13, 0.08, "#263238", 0, 0, 0); k.cyl(0.045, 0.05, 0.08, "#90A4AE", 0, 0, 0.07, { rx: Math.PI / 2 }); const c = k.build("Missing_camera"); c.position.set(0, 1.3, 0.3); p.obj.add(c); } }); X.h.up(); } else if (X.h && !X.mode) { X.h.down(); X.h = null; }
 }
 function offG() { if (X.g) X.g.down(); X.g = null; if (X.bags) { X.bags.removeFromParent(); disposeObj(X.bags); X.bags = null; } }

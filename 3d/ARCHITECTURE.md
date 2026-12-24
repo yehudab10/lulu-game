@@ -7974,7 +7974,7 @@ play, or the calendar) lets it grow and fade; it speaks (`hers()`) only when she
 `street.js` stands things and people on Avenue J within 62 m of her (`Somebody`: a figure there while she's near; one who's no longer needed stays until she's 24 m away, never a pop) and gives them back after.
 The north sidewalk is 3 m wide (z 236.6–239.6). `look.js` is the lookalike: `S.look` { week, st } is what happened between him and HER; the walk itself isn't saved (a reload: he's where he was). The eyes: `R.seen(eye, him, her)`, she hides him
 when she's within 0.6 m of the line between them; 0.65 s in the light and she's asked.
-`fall.js`: the suitcase lady (`S.bag` { w, how }, a week) and Heshy's three pictures (`frame()` = `R.seen` with the lens as the eye: "them" · "her" · "sea"; `S.photo` { id, how }).
+`fall.js`: the curtain lady (`S.bag` { w, how }, a week) and Heshy's three pictures (`frame()` = `R.seen` with the lens as the eye: "them" · "her" · "sea"; `S.photo` { id, how }).
 `quiet.js`: the Bureau (`S.q`: `near` 0–4 = how close to the middle her picture hangs, `lead`, `saw`) and the case (`S.truth`: whose, which clues); it hangs on `street.js › HOOK`, so without it everything else works. The board is a `showScreen` card inside `ctx.foot.script`. Stage a moment for a film: `ctx.missing.debug.stage("small" | "talk" | "paper" | "watch" | "meeting" | "look")`.
 
 ## I know a guy (`features/guys/`, roadmap 107, `ci/il-office`)

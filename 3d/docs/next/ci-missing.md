@@ -22,7 +22,7 @@
 
 ## Done
 - Everybody's week, and for two (`two.js`): one asks Kalman, one watches his hands.
-- Slice 3, first half: the name in the paper (the suitcase lady), the photograph on Avenue J (Tel Aviv and Jerusalem vacations are ci/vanish's).
+- Slice 3, first half: the name in the paper (the curtain lady), the photograph on Avenue J (Tel Aviv and Jerusalem vacations are ci/vanish's).
 - Slice 1: the steps, the talk, the paper, the lookalike. Slice 2: the Bureau of Whereabouts + the board, solving it.
 
 ## Left
