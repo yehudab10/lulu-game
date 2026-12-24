@@ -1,6 +1,6 @@
 // features/vanish/rules.js — 🧳 the numbers, PURE (Node test `vanishrules`): how frightening she was, what a picture is worth, what a client pays, who asks next, the long run.
 import { TUNE, ORDER } from "./data.js";
-export const GOOD = ["chair", "window", "plate", "shoe", "frame", "plant"], BAD = ["suitcase", "poster", "note"];
+export const GOOD = ["chair", "window", "plate", "umbrella", "frame", "plant"], BAD = ["suitcase", "poster", "note"];
 /** How frightening: k = how long she held it (0 … 1.4; the mark is 0.72 … 0.98). */
 export const SCARY = { from: 0.72, to: 0.98, secs: 1.5, max: 1.35 };
 export const scary = k => (k < SCARY.from ? "early" : k <= SCARY.to ? "good" : "long");

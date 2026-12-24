@@ -597,6 +597,7 @@ bindParty(S);
 HR.bindHearing({ S, today, log });
 bindDepot({ mine, carBoxes, carCap, loadCar, S, today });      // (S + today: ci/freedom's resale certificate — depot.js)
 ctx.playershops = {
+    letGo: id => SVR.release(id),          // (features/estate: sold under the hammer, the relay lets go of it too)
     mine, owns, others, fronts, leasable, licencesLeft, capBlock, capOf, ceilingOn, band, carCap, carBoxes, taxed, permitted,
     /** ci/storefronts: is this storefront ours? → null | { state: "lease" | "player", name, kind, owner } */
     claim(frontId) {

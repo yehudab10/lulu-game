@@ -1,5 +1,5 @@
 // After a landing: what a room costs a frame, and what a visit leaves behind. node scripts/smooth/visit.js <room,room> [visits] [tier]
-//   VISIT_ENTER="<js>" = in by the room's own door (default ctx.interiors[room].enter) · VISIT_TOWN=midwood = from a town's street · VISIT_OUT=home = out by the way home, not by the door
+//   VISIT_ENTER="<js>" = in by the room's own door (default ctx.interiors[room].enter) · VISIT_TOWN=midwood = from a town's street · VISIT_QUERY="&corporate=1" · VISIT_OUT=home = out by the way home, not by the door
 //   VISIT_DO="<js in the page, ctx in reach>" = what she does inside · VISIT_UNDO = before she leaves. Compare two trees by running it in both.
 //   per visit: draws + triangles of the dearest frame of 24; then, back at home: geometries, textures, MB, listeners.
 //   The first two visits fill the caches; what still grows from the second to the last is the leak.
@@ -7,7 +7,7 @@ const X = require("./textures.js"), { EARS, COUNT } = require("./leak.js");
 (async () => {
   const [rooms = "phonestore", n = "5", tier = "low"] = process.argv.slice(2), pw = require("playwright"), launch = pw.chromium.launch.bind(pw.chromium);
   pw.chromium.launch = async a => { const b = await launch(a), nc = b.newContext.bind(b); b.newContext = async c => { const x = await nc(c); await x.addInitScript(EARS); return x; }; return b; };
-  const s = await X.open({ enable: "all", quality: tier, viewport: { width: 320, height: 200 }, scale: 1 });
+  const s = await X.open({ query: process.env.VISIT_QUERY || "", enable: "all", quality: tier, viewport: { width: 320, height: 200 }, scale: 1 });
   await s.g(`L3.startRun({ mode: "cruise", quick: true })`); await s.frames(20); await s.g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.onegame.home(), true)`); await s.until(`["footRun", "playing"].includes(__lulu3d.state)`, "home"); await s.frames(140);
   await s.L(`(() => { const r = __lulu3d.renderer, o = r.render; window.__v = { f: -1, c: 0, t: 0, C: 0, T: 0 }; r.render = function (a, b) { const V = window.__v, x = o.apply(this, arguments); if (V.f !== __lulu3d.frames) { V.f = __lulu3d.frames; V.c = V.t = 0; } V.c += r.info.render.calls; V.t += r.info.render.triangles; V.C = Math.max(V.C, V.c); V.T = Math.max(V.T, V.t); return x; }; return true; })()`);
   const TOWN = process.env.VISIT_TOWN, town = async () => { if (!TOWN) return; await s.g(`(ctx.town.active || (ctx.town.load("${TOWN}"), 0), true)`); await s.until(`__lulu3d.ctx.town.loaded("${TOWN}")`, TOWN); await s.g(`(ctx.town.active || ctx.town.enter({ town: "${TOWN}", speed: 0 }), true)`); await s.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "in " + TOWN); await s.g(`(ctx.foot.active || ctx.foot.start("parked", { noIntro: true, drivable: true }), true)`); await s.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot"); };

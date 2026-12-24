@@ -1,5 +1,6 @@
 // features/hands/hud.js — 🙌 what's on her screen while her hands are on it, and only then: a ring that closes on the beat, how far it is, how many are at it, "Let go".
-import { css } from "../../core/ctx.js";
+import { ctx, css } from "../../core/ctx.js";
+import { input, glyph } from "../../input.js";
 css("hands", `
 .mhands { position: fixed; left: 50%; bottom: max(9%, 82px); transform: translateX(-50%); z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; font-family: var(--font); color: #fff; }
 .mhands .ring { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
@@ -15,12 +16,14 @@ css("hands", `
 .mhands .bar i { display: block; height: 100%; width: 0; background: #FFD54F; }
 .mhands .row { display: flex; align-items: center; gap: 12px; } .mhands .who { font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(43,27,46,.9); min-height: 18px; text-align: center; max-width: 78vw; }
 .mhands button { pointer-events: auto; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 2px solid rgba(255,255,255,.8); background: rgba(43,27,46,.72); color: #fff; font: 700 15px var(--font); }
-@media (max-height: 460px) { .mhands { bottom: 8px; gap: 3px; } .mhands .ring { width: 74px; height: 74px; } .mhands .ring i, .mhands .ring::before { inset: 6px; } .mhands .lvl { height: 70px; } .mhands button { min-height: 38px; } }
+/* a screen on its side: one low row, so nothing stands in front of her */
+@media (min-aspect-ratio: 1/1) { .mhands { bottom: max(6%, 40px); display: grid; grid-template-columns: auto auto auto; grid-template-areas: "ring who go" "ring bar go"; column-gap: 14px; row-gap: 4px; align-items: center; } .mhands .ring, .mhands .lvl { grid-area: ring; width: 78px; height: 78px; } .mhands .lvl { width: 26px; } .mhands .ring i, .mhands .ring::before { inset: 6px; } .mhands .ring b { font-size: 15px; } .mhands .who { grid-area: who; align-self: end; max-width: 34vw; } .mhands .bar { grid-area: bar; align-self: start; } .mhands button { grid-area: go; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) { .mhands { bottom: 10px; } .mhands .ring, .mhands .lvl { height: 66px; } .mhands .ring { width: 66px; } }
 `);
 let el = null, K = {};
 export function show(kind, word, leave) {
     hide(); el = document.createElement("div"); el.className = "mhands" + (kind === "carry" ? " carry" : "");
-    el.innerHTML = `<div class="who"></div><div class="ring"><i></i><b></b></div><div class="lvl"><i></i></div><div class="bar"><i></i></div><button type="button">Let go</button>`;
+    el.innerHTML = `<div class="who"></div><div class="ring"><i></i><b></b></div><div class="lvl"><i></i></div><div class="bar"><i></i></div><button type="button">${input.device === "touch" ? "" : glyph(ctx.state === "footRun" ? "jump" : "back") + " "}Let go</button>`;
     document.body.appendChild(el); K = { ring: el.querySelector(".ring"), hoop: el.querySelector(".ring i"), word: el.querySelector(".ring b"), lvl: el.querySelector(".lvl i"), bar: el.querySelector(".bar i"), who: el.querySelector(".who"), txt: {} };
     set("word", word); const b = el.querySelector("button"); b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); leave(); }); for (const n of ["pointerdown", "touchstart"]) b.addEventListener(n, e => e.stopPropagation(), { passive: true });
 }

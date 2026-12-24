@@ -56,7 +56,7 @@ const dry = K => { K.g.userData.dry = true; K.up.visible = false; K.puddle.visib
 /** By hand. The nut wants NEED quarter turns one way (nobody says which); OFF the other way, or two too many, and it comes off in her hand. */
 export async function fix(rt, at, K) {
     const F = film(rt), me = rt.lulu.obj, shot = { pos: [at.x - 0.1, 1.05, at.z + 2.75], look: [at.x - 0.1, 1.4, at.z], fov: 58, up: { pos: [at.x - 0.15, 1.05, at.z + 2.85], look: [at.x - 0.15, 1.22, at.z], fov: 72 } }; F.to(shot, { k: 4 });
-    K.up.visible = true; K.bucket.position.set(-0.75 + (Math.random() < 0.5 ? 0 : 1.6), 0, 0); K.speed(0.9); me.position.set(at.x - 0.62, 0.42, at.z - 0.12); me.rotation.y = 0.5; rt.luluPose = { point: true };
+    K.up.visible = true; K.bucket.position.set(innerWidth > innerHeight || Math.random() < 0.5 ? -0.8 : 0.85, 0, 0.3); K.speed(0.9); me.position.set(at.x - 0.62, 0.42, at.z - 0.12); me.rotation.y = 0.5; rt.luluPose = { point: true };
     const e = document.createElement("div"); e.className = "ins-drip"; e.innerHTML = `<p></p><div><button data-t="-1" aria-label="Left">◀</button><button data-t="1" aria-label="Right">▶</button><button class="q" data-q="1">${T.stop}</button></div>`; document.body.append(e);
     const P = e.querySelector("p"), tell = s => { if (P.textContent !== s) P.textContent = s; }, dir = Math.random() < 0.5 ? 1 : -1, st = SP.mode = { step: "bucket", x: K.bucket.position.x, k: 0, pops: 0, t: 0, quit: false, done: "", hold: 0, ang: 0, dir };
     const turn = d => { if (st.step !== "nut" || st.wait > 0) return; st.k += d * dir; st.ang += d * 0.8; noise(0.09, 900, 0.07); tone(170 + st.k * 22, 0.07, "square", 0.03);
