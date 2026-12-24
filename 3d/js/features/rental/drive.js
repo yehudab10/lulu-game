@@ -87,6 +87,11 @@ function happenings(D) {
     for (const [c, s] of [[D.rev, AT.exit + 70], [D.lorry, AT.melons - 120], [D.matt, AT.mattress - 100]]) { c.home = s; c.s = s; c.on = false; }
 }
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), _a = {}, _n = {};
+/** 🐪 Everybody stops for the camels, like she does. Metres from this car to where it waits (null = nothing to wait for). */
+const WAIT = 7.5, EDGE_D = 8;
+function herdAhead(D, c) { if (!D.herdOn || !D.herd.some(h => h.d > -SHOULDER - 0.8)) return null; const g = (D.herdS + 0.8 - c.s) * c.dir - WAIT; return g > -1.5 && g < 90 ? g : null; }
+/** …and the first one doesn't step out in front of a car that can't stop any more, or is just going by. */
+const roadClear = D => !D.cars.some(c => { if (!c.on || c.role === "reverse") return false; const g = (D.herdS + 0.8 - c.s) * c.dir - WAIT; return g > -2 * WAIT && g < c.v * c.v / 13 && (c.v > 0.6 || g < -3); });
 function moveCars(D, dt) {
     const me = D.car, ms = D.s, my = D.dirNow, mv = me.vF, L = D.road.lights;
     for (const c of D.cars) {
@@ -95,13 +100,15 @@ function moveCars(D, dt) {
             const rel = c.s - ms; if (rel * my < -170) { c.s = ms + my * rand(210, 340); c.dir = Math.random() < 0.4 ? my : -my; c.d = c.dir * LANE; c.want = rand(15, 24); c.honk = 0; } else if (rel * my > 380) { c.s = ms - my * rand(70, 150); c.dir = my; c.d = c.dir * LANE; c.want = rand(21, 28); } if (c.s < 5 || c.s > LEN - 30) { c.on = false; } else c.on = true;
             // what is ahead of it: a light, somebody, her
             let gap = 999, av = 0; const ahead = (s, d, v) => { const g = (s - c.s) * c.dir; if (g > 0 && g < gap && Math.abs(d - c.d) < 1.9) { gap = g; av = v; } };
-            for (const o of D.cars) if (o !== c && o.on) ahead(o.s, o.d, o.dir === c.dir ? o.v : -o.v); ahead(ms, D.d, my === c.dir ? mv : -mv); if (D.tractor.visible) ahead(D.tr.s, D.tr.d, D.tr.v); if (D.herdOn && D.herd.some(h => Math.abs(h.d) < SHOULDER)) ahead(D.herdS - c.dir * 4, c.d, 0); if (D.bedOn && !D.bedHit) ahead(D.bedS, D.bedD, 0);
+            for (const o of D.cars) if (o !== c && o.on) ahead(o.s, o.d, o.dir === c.dir ? o.v : -o.v); ahead(ms, D.d, my === c.dir ? mv : -mv); if (D.tractor.visible) ahead(D.tr.s, D.tr.d, D.tr.v); if (D.bedOn && !D.bedHit) ahead(D.bedS, D.bedD, 0);
             for (const l of L) if (l.red) ahead(l.s - c.dir * 7, c.d, 0);
+            const camels = herdAhead(D, c);
             const mine = my === c.dir && Math.abs(D.d - c.d) < 2.2 && (ms - c.s) * c.dir > 0 && (ms - c.s) * c.dir < 26;
             // behind her and in a hurry: closer, the lamps, the horn, then round her when the other lane is free
             if (mine && mv < c.want - 3 && !D.herdOn) { c.honk += dt; if (c.honk > 3 && !c.told && !L.some(l => Math.abs(l.s - ms) < 30)) { c.told = 1; if ((D.ev.tail | 0) < 3) { D.ev.tail = (D.ev.tail | 0) + 1; honk(); speak(["driver", pick(ROAD.tailgate)]); D.hot = "wait"; D.hotT = 5; D.tail = c; } } if (c.calm > 0) c.calm -= dt; else if (c.honk > 5.5 && !D.cars.some(o => o.on && o.dir !== c.dir && (o.s - c.s) * c.dir > -8 && (o.s - c.s) * c.dir < 90)) c.over = 5; } else c.honk = Math.max(0, c.honk - dt);
             if (c.over > 0) { c.over -= dt; td = -c.dir * LANE; want = c.want + 5; if ((c.s - ms) * c.dir > 11) { c.over = 0; c.told = 0; if ((D.ev.cut | 0) < 2) { D.ev.cut = (D.ev.cut | 0) + 1; speak(["lulu", ROAD.cut[0]]); chain([["driver", ROAD.cut[1]]]); } } }
             else if (gap < 9 + c.v * 0.9) want = Math.min(want, Math.max(0, av + (gap - 8.5) * 0.7));
+            if (camels != null) want = Math.min(want, Math.sqrt(12 * Math.max(0, camels - 0.5)));
             c.v += clamp(want - c.v, -9 * dt, 3 * dt); c.s += c.dir * c.v * dt; c.d += clamp(td - c.d, -2.6 * dt, 2.6 * dt);
         }
         at(c.s, c.d, _a); Q.setFromAxisAngle(UP, _a.h + (c.dir > 0 ? 0 : Math.PI)); c.x = _a.x; c.z = _a.z; D.tm.setMatrixAt(c.i, M4.compose(V.set(_a.x, 0, _a.z), Q, SC.setScalar(c.on ? c.k : 0)));
@@ -176,9 +183,9 @@ function lights(D, dt) {
 function others(D, dt) {
     const car = D.car, T = D.tr, tn = Math.abs(T.s - D.s) < 260 && !D.ev.trGone; D.tractor.visible = tn; if (tn) { T.s += T.dir * T.v * dt; at(T.s, T.d, _a); D.tractor.position.set(_a.x, 0, _a.z); D.tractor.rotation.y = _a.h + (T.dir > 0 ? 0 : Math.PI); if (!D.ev.tr && Math.abs(T.s - D.s) < 30) { D.ev.tr = 1; chain([ROAD.tractor]); } const f = T.dir; for (const q of [0.4, -1.4, -3.6, -5]) { const x = _a.x + Math.sin(_a.h) * q * f, z = _a.z + Math.cos(_a.h) * q * f, hit = car.collideStatic(x, z, 1.05); if (hit > 0.8) knock(D, hit); } if (T.s > AT.camels - 90 || T.s < 700) D.ev.trGone = 1; }
     // the camels cross in front of her; whatever she does, nobody is ever touched: the car stops by itself
-    const g = (D.herdS - D.s) * D.dirNow; if (!D.herdOn && !D.ev.herd && g > 20 && g < 125) { D.herdOn = 1; D.ev.herd = 1; for (const h of D.herd) { h.d = 11 + h.i * 4; h.o.visible = true; } }
+    const g = (D.herdS - D.s) * D.dirNow; if (!D.herdOn && !D.ev.herd && g > 20 && g < 125) { D.herdOn = 1; D.herdGo = D.herdWait = 0; D.ev.herd = 1; for (const h of D.herd) { h.d = 11 + h.i * 4; h.o.visible = true; } }
     if (D.herdOn) {
-        const inRoad = D.herd.some(h => h.d < 7.5 && h.d > -7.5); for (const h of D.herd) { if (h.sit > 0) h.sit -= dt; const v = h.sit > 0 ? 0 : D.herdPush ? 2.6 : D.herd[0].sit > 0 && h.d > 0 ? 0.3 : 1.35; if (v < 1 && h.i && h.d - D.herd[h.i - 1].d < 3.4) { /* waits behind the one that sat */ } else h.d -= v * dt; at(D.herdS + (h.i % 2) * 1.6, h.d, _a); h.o.position.set(_a.x, h.sit > 0 ? -0.55 : Math.abs(Math.sin(D.t * 3 + h.i)) * 0.05, _a.z); h.o.rotation.y = _a.h + Math.PI / 2 * -1 + Math.PI; h.o.rotation.z = Math.sin(D.t * 3 + h.i) * 0.02; }
+        const inRoad = D.herd.some(h => h.d < 7.5 && h.d > -7.5); const hold = !D.herdGo && (D.herdWait += dt) < 9 && !roadClear(D); if (!hold && D.herd[0].d < EDGE_D + 0.1) D.herdGo = 1; for (const h of D.herd) { if (h.sit > 0) h.sit -= dt; const v = h.sit > 0 || (hold && h.d < EDGE_D + h.i * 3.6) ? 0 : D.herdPush ? 2.6 : D.herd[0].sit > 0 && h.d > 0 ? 0.3 : 1.35; if (v < 1 && h.i && h.d - D.herd[h.i - 1].d < 3.4) { /* waits behind the one that sat */ } else h.d -= v * dt; at(D.herdS + (h.i % 2) * 1.6, h.d, _a); h.o.position.set(_a.x, h.sit > 0 ? -0.55 : Math.abs(Math.sin(D.t * 3 + h.i)) * 0.05, _a.z); h.o.rotation.y = _a.h + Math.PI / 2 * -1 + Math.PI; h.o.rotation.z = Math.sin(D.t * 3 + h.i) * 0.02; }
         if (inRoad && !D.ev.herdSaid && g < 60) { D.ev.herdSaid = 1; chain(ROAD.camels); } if (inRoad && g > 0 && g < 40 && D.hot !== "camel" && !D.herdPush) { D.hot = "camel"; D.hotT = 0; }
         if (inRoad && g > 0 && g < 26) { const most = Math.max(0, (g - 7.5) * 1.15); if (car.vF > most) { if (car.vF > 6 && !D.ev.self) { D.ev.self = 1; chain([["lulu", ROAD.camelStop]]); } car.speed = Math.max(0, Math.min(car.speed, most)); } if (g < 7.6 && car.vF > 0) car.vx = car.vz = 0; }
         if (inRoad && g > 0 && g < 10 && car.speed < 0.5) { D.rubT = (D.rubT || 0) + dt; if (D.rubT > 2.2 && !D.ev.rub) { D.ev.rub = 1; if (Math.random() < 0.45) { const O = OUT(); O.hits++; O.camel = (O.camel | 0) + 1; car.springs.vr += 0.7; tone(140, 0.3, "sawtooth", 0.04); chain([["lulu", ROAD.camelRub]]); } } }
