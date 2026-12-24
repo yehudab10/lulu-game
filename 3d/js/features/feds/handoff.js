@@ -20,7 +20,7 @@ const chasers = () => L.units.filter(u => u.car && !u.car.hit && u.mode === "cha
 function waiting(at, D) {
     if (H.wait || H.scene || !models.cop) return;
     const w = H.wait = { s: at.s, D, car: null, p: null };
-    w.car = ctx.traffic.add("cop", at.s + D * 17, D * 8.4, D, 0, { keep: true, noNearMiss: true, immune: true, ai: (dt, c) => { c.speed = 0; }, data: { feds: true, partyLocal: true } });
+    w.car = ctx.traffic.add("cop", at.s + D * 17, D * 8.4, D, 0, { keep: true, noNearMiss: true, immune: true, ai: (dt, c) => { c.speed = 0; }, data: { feds: true, fedsLine: true, partyLocal: true } });
     ensureModels(["copPerson"]).then(() => { if (H.wait !== w || !models.copPerson) return; w.p = officer(at.s, D * 9.7, D * 1.6, { Top: "#5D7B4F" }); w.p.act("drink"); }).catch(() => {});
 }
 function officer(s, d, along, colors) { const p = spawnPerson("copPerson", colors ? { colors } : {}), q = local(s, d, along); p.obj.position.set(q.x, 0.02, q.z); p.obj.name = "fedsOfficer"; ctx.scene.add(p.obj); p.at = q; return p; }
@@ -51,7 +51,7 @@ export function stopAtLine(at, D, to) {
         S.units.push(u);
     }
     if (G) G.invT = Math.max(G.invT || 0, T.shield);
-    H.glance = ctx.meta && ctx.meta.calm && ctx.meta.calm() ? 0 : T.glance[1]; H.D = D;
+    H.glance = H.looked || ctx.meta && ctx.meta.calm && ctx.meta.calm() ? 0 : T.glance[1]; H.D = D; H.looked = true;          // (once a run: the first time is the joke)
     ensureModels(["copPerson"]).catch(() => {});
     note("handoff", { to, n: S.units.length, heat: S.heat });
     return S.units.length;
@@ -108,6 +108,10 @@ hook("controls", ctl => {
 // (it goes on while she stands there on foot, too)
 hook("prerender", dt => { if (H.scene && !ctx.paused) { try { tick(Math.min(0.1, dt)); } catch (e) { console.error("[feds] line", e); dropScene(); } } });
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ r: 3, short: "TALK", pos: () => { const S = H.scene; return S && S.b && S.t > 2 ? { x: S.b.obj.position.x, z: S.b.obj.position.z } : null; }, label: () => W.ask, act: () => { talk(); } }); });
-on("run:start", () => { H.scene = null; H.wait = null; H.glance = 0; });
+// a friend beside her sees them stand there: the cruisers at the paint, the trooper's car, the two of them (on her update, 0 messages)
+on("boot", () => { try { if (!ctx.mp || !ctx.mp.showMine) return; const at = o => ({ x: o.x, z: o.z, h: o.h });
+    ctx.mp.showMine("feds_line", { model: "cop", bar: true, source: () => { const S = H.scene, w = H.wait; return S ? [...S.units.map(u => u.car), S.bc].filter(c => c && ctx.traffic.cars.includes(c)).slice(0, 3).map(at) : w && w.car ? [at(w.car)] : null; } });
+    ctx.mp.showMine("feds_officers", { model: "copPerson", source: () => { const S = H.scene; return S ? [S.a, S.b].filter(Boolean).map(p => ({ x: p.obj.position.x, z: p.obj.position.z, h: p.obj.rotation.y })) : null; } }); } catch (e) { /* alone */ } });
+on("run:start", () => { H.scene = null; H.wait = null; H.glance = 0; H.looked = false; });
 on("title", () => { dropScene(); dropWait(); });
 export const handDebug = { H, stopAtLine, dropScene, waiting };

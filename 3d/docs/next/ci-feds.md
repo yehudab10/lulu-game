@@ -45,7 +45,14 @@ Boxed in = a calm voice, a federal sheet, court, Shlufy Pines. Nothing here ever
 ## Slices (2026-12-24)
 1. **Built:** the state line, the case file, the Line Office from first sign to court.
 2. **Built:** the marshals (`marshals.js`), Revenue & Regret's table (`audit.js`), one board for everybody (`board.js › OFFICES`).
-3. Not built: the Quiet Division (art and jewels, two people who whisper); wearing a wire (one office's deal against another); a friend seeing the box.
+3. **Built, the last one:** the box measured with people at the wheel, the other ways over the line, friends.
+   40 drives each with ordinary traffic (`fedsbox`): first box, careless 43 % caught, attentive 5 %; second box (a third car on the shoulder), careless 52 %, attentive 0 %.
+   The trick: they come over to her side, slower than she steers (`BOX.lat`); she shows them one side and goes through the hole. Hanging back doesn't wait them out: they slow down for her (`BOX.meet`).
+   More than ~40 drives on one test page go stale (every one ends at 20 s): use fresh pages, `FEDSBOX_SEED`.
+   The Hollandaise Tunnel (`manhattan:tunnel`, mouth b) and the helicopter count as crossings; a chase stays behind at the river.
+   A friend in her group sees the cruisers stop at the line (law's `partyUnits`), not the officers on foot; somebody near her outside a group sees the officers, the nearest car and the gray cars
+   (`showMine`: three things a player). A friend who joins during a box ends it; the case waits.
+4. Not built: the Quiet Division (art and jewels, two people who whisper); wearing a wire (one office's deal against another); a friend seeing the box.
 
 ## Decided
 - Crossing with the cops behind her uses law's `handOver`; the chase files stay the chase builder's.
