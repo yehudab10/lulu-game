@@ -39,10 +39,12 @@ export async function fix(rt) {
     const i = await rt.choose(who, KS.fix[0], [KS.fixYes(n), KS.fixNo], o); if (i !== 0 || rt.disposed) return null; if (!wallet.spend(n)) return rt.say(who, KS.poor, o); delete SV.hurt[id]; saveSoon(); kit.till(); return rt.say(who, pick(KS.fixed), o);
 }
 export function card(rt) {
-    const say = t => { const o = rt.byId.maven2 || rt.byId.maven; if (o && !rt.disposed) rt.bubble(t, o.p.obj, 3.4); }, show = rt.data.pcs || {}; let f = null; say(pick(KS.hi));
+    const say = t => { const o = rt.byId.maven2 || rt.byId.maven; if (o && !rt.disposed) rt.bubble(t, o.p.obj, 3.4); }, show = rt.data.pcs || {}; let f = null, look = 0.62; say(pick(KS.hi));
+    const out = ["shopper"].map(id => rt.byId[id]).filter(Boolean), seen = v => { rt.lulu.obj.visible = v; for (const p of out) p.p.obj.visible = v; };
     return rt.runMode({
         start() {
-            rt.focusAt = new THREE.Vector3(2.75, 1, 0.6);
+            // (from close by, across the aisle: the card has the lower half of an upright phone)
+            seen(false); rt.camFn = r => { const c = r.set.camera, up = c.aspect < 1, z = f && AT[f] ? AT[f][1] : 0.62; look += (z - look) * 0.12; c.position.set(up ? 0.35 : 1.05, 1.76, 0.62 + (look - 0.62) * 0.5); c.lookAt(2.8, up ? 0.4 : 0.72, up ? look : 0.62 + (look - 0.62) * 0.4); if (c.fov !== 50) { c.fov = 50; c.updateProjectionMatrix(); } return true; };
             openCard({ title: `<span class="pst-t">KUMQUAT</span> · Computers`, focus: (M3.find(m => !SV.own.includes(m.id)) || M3[0]).id, head: () => { const n = M3.filter(m => SV.own.includes(m.id)).length; return n ? `Yours: <b>${M3.filter(m => SV.own.includes(m.id)).map(m => m.name.replace("Kumquat ", "")).join(", ")}</b>` : "All your apps are on it already. There's nothing to set up."; }, onFocus: id => { f = id; }, onPoor: () => say(KS.poor),
                 tiles: M3.map(m => ({ id: m.id, kind: "computer", icon: svgOf(m), name: m.name.replace("Kumquat ", ""), price: () => (SV.own.includes(m.id) ? null : m.price), state: () => (SV.own.includes(m.id) ? (SV.desk === m.id || R.where(SV, m.id) === "bag" ? "placed" : "owned") : "buy"),
                     desc: () => `<span class="sp-eff">${m.does}</span> <span class="sp-has">room for ${m.room} apps</span><br><small>${m.line}</small>`, act: () => { if (SV.own.includes(m.id) && m.where === "desk" && SV.desk !== m.id && putOnDesk(m.id)) { tone(660, 0.06, "triangle", 0.07); say(KS.desk); } },
@@ -51,7 +53,7 @@ export function card(rt) {
                         desc: () => `<span class="sp-eff">${x.does}</span><br><small>${x.line}</small>`, buy: () => { const r = buyExtraThing(x.id); if (r.ok) { kit.till(); rt.data.did = true; say(KS[x.id]); } return r; } }))) });
         },
         update(r, dt, I) { for (const id of Object.keys(show)) { const s = show[id]; s.k += ((f === id ? 1 : 0) - s.k) * Math.min(1, dt * 7); s.h.position.y = 0.925 + s.k * 0.09; s.h.rotation.y = -Math.PI / 2 + s.k * Math.sin((rt.t || 0) * 1.5) * 0.35; } return !cardTick(I); },
-        stop() { if (cardOpen()) closeCard(true); f = null; rt.focusAt = null; for (const s of Object.values(show)) { s.k = 0; s.h.position.y = 0.925; s.h.rotation.y = -Math.PI / 2; } },
+        stop() { if (cardOpen()) closeCard(true); f = null; rt.camFn = null; rt.orbiting = false; seen(true); for (const s of Object.values(show)) { s.k = 0; s.h.position.y = 0.925; s.h.rotation.y = -Math.PI / 2; } },
     });
 }
 const STAND = `<svg viewBox="0 0 48 40" aria-hidden="true"><ellipse cx="24" cy="29" rx="17" ry="6" fill="#F3EEE6" stroke="#4A3428" stroke-width="1.6"/><ellipse cx="24" cy="24" rx="13" ry="5" fill="#fff" stroke="#4A3428" stroke-width="1.6"/><ellipse cx="24" cy="24" rx="7" ry="2.4" fill="#D9CDBD"/></svg>`;

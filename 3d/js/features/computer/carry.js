@@ -65,7 +65,7 @@ function buzz(id, k) { safe(() => ctx.phone.text({ from: "🍊 Your " + name(id)
 // ── the hood of her car ──
 const stub = () => { const c = safe(() => ctx.foot.debug.F.car, null); return c && c.drivable && c.stub && c.stub.obj && (safe(() => ctx.traffic.cars.includes(c.stub), false)) ? c.stub : null; }, ray = new THREE.Raycaster(), V = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
 /** Where on the hood it stands: { x, y, z, r } (the lid toward the windshield, she stands in front). */
-function hoodAt(c) { const o = c.obj; o.updateWorldMatrix(true, true); V.set(0, 4, 1.35).applyMatrix4(o.matrixWorld); const x = V.x, z = V.z; ray.set(V.clone(), DOWN); ray.far = 6; const h = ray.intersectObject(o, true).find(i => i.object.visible); return { x, z, y: h ? h.point.y + 0.005 : 0.95, r: c.h }; }
+function hoodAt(c) { const o = c.obj; o.updateWorldMatrix(true, true); V.set(0, 4, 1.35).applyMatrix4(o.matrixWorld); const x = V.x, z = V.z; ray.set(V.clone(), DOWN); ray.far = 6; const L = []; o.traverseVisible(m => { if (m.isMesh && !m.isSkinnedMesh) L.push(m); }); const h = ray.intersectObjects(L, false)[0]; return { x, z, y: h ? h.point.y + 0.005 : 0.95, r: c.h }; }
 STREET.top = () => {
     const p = onFoot() && ctx.foot.phase === "walk" && !W.busy ? ctx.foot.pos : null, c = p && stub(); if (!c) return null; const x = c.x + Math.sin(c.h) * 1.75, z = c.z + Math.cos(c.h) * 1.75; if (Math.hypot(p.x - x, p.z - z) > 1.9 || (W.lie && inside(W.lie.id).name === lieName.hood)) return null;
     return { put(id, st) { const a = hoodAt(c), C = make(id, st); C.light(true); C.lid.rotation.x = C.open; C.g.position.set(a.x, a.y, a.z); C.g.rotation.y = a.r; ctx.scene.add(C.g); const F = ctx.foot.person; if (F) { F.obj.rotation.y = Math.atan2(a.x - p.x, a.z - p.z); if (F.act) F.act("tap"); } return C; }, done(id) { const a = hoodAt(c); leave(id, a.x, a.y, a.z, a.r, "hood"); W.told = id; } };
@@ -111,13 +111,14 @@ addTouchButton({ id: "lap_open", emoji: "💻", label: "OPEN", action: "item", v
 // ── ✋ what lies there ──
 let booted = false;
 on("boot", () => {
-    if (booted || !ctx.foot || !ctx.foot.addSpot) return; booted = true; safe(() => ctx.law.addCharge({ name: CW.z.cop, weight: 1 }));
-    ctx.foot.addSpot({ id: "laptop", r: 2.1, first: true, short: "TAKE", pos: () => (W.live() && W.lie && onFoot() && !W.busy ? W.lie : null), label: () => "💻 " + CW.take, act() { const id = W.lie && W.lie.id; if (!id) return; const P = ctx.foot.person; if (P && P.act) P.act("reach"); found(id, "picked"); return true; } });
-    ctx.foot.addSpot({ id: "zundel", r: 2.4, first: true, short: "LOOK", pos: () => (W.z && W.z.p && !W.busy && onFoot() && !ctx.dialogOpen ? W.z.p.obj.position : null), label: () => "🧤 " + CW.z.label, act() { zundel().catch(e => console.error("[laptop] zundel", e)).finally(() => { W.busy = false; if (W.z) W.z.talking = false; }); return true; } });
+    if (booted || !ctx.foot || !ctx.foot.addSpot) return; booted = true; safe(() => ctx.law.addCharge({ key: CW.z.cop, name: CW.z.cop, weight: 1 }));
+    // (it wins over the bench it lies on and the car it stands on: the way she turned to it is the way she meant)
+    ctx.foot.addSpot({ id: "laptop", r: 2.1, first: true, short: "TAKE", pos: () => { const L = W.live() && onFoot() && !W.busy ? W.lie : null, p = L && ctx.foot.pos, d = L ? Math.hypot(L.x - p.x, L.z - p.z) : 9; return d < 2.1 ? { x: p.x + (L.x - p.x) * 0.08, z: p.z + (L.z - p.z) * 0.08 } : null; }, label: () => "💻 " + CW.take, act() { const id = W.lie && W.lie.id; if (!id) return; const P = ctx.foot.person; if (P && P.act) P.act("reach"); found(id, "picked"); return true; } });
+    ctx.foot.addSpot({ id: "zundel", r: 2.4, first: true, short: "LOOK", pos: () => (W.z && W.z.p && !W.busy && onFoot() && !ctx.dialogOpen ? W.z.p.obj.position : null), label: () => "🧤 " + CW.z.label, act() { zundel().catch(e => console.error("[laptop] zundel", e)); return true; } });
 });
 
 // ── 🧤 Zundel's blanket, Avenue J ──
-export const ZAT = { town: "midwood", local: [84, 237.6], face: [0, 1] };
+export const ZAT = { town: "midwood", local: [54.5, 236.3], face: [0, 1] };
 /** He is there with something of hers on it, and not on Shabbos. */
 function blanket() {
     const id = lost().find(x => inside(x).k === "sold"), want = W.live() && !!id && town() === ZAT.town && !(W.force.holy != null ? W.force.holy : holyNow());
@@ -129,7 +130,8 @@ function blanket() {
     const f = ctx.town.plan.world(ZAT.local[0], ZAT.local[1] + 1.15), q = ctx.town.plan.world(ZAT.local[0], ZAT.local[1] + 2); g.position.set(f.x, 0.02, f.z); g.rotation.y = Math.atan2(q.x - f.x, q.z - f.z); ctx.scene.add(g);
     W.blanket = { id, g, off() { C.off(); g.removeFromParent(); g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); }); if (tag.material.map) tag.material.map.dispose(); tag.material.dispose(); } };
 }
-async function zundel() {
+async function zundel() { try { await deal(); } finally { W.busy = false; if (W.z) W.z.talking = false; } }
+async function deal() {
     const id = W.blanket && W.blanket.id, a = W.z, o = { emoji: "🧤", color: "#8D6E63", person: a && a.p }, Z = CW.z; if (!id || W.busy) return; W.busy = true; a.talking = true; const n = R.blanketPrice(id);
     const i = await choose(Z.name, pick(Z.hi), [Z.mine, Z.buy(n), Z.run, Z.no], o);
     if (i === 0) { const q = R.lidAsk(SV, id, roll("lid")), j = await choose(Z.name, Z.ask, q.list.map(x => x.name), o); if (j < 0) return; if (j !== q.right) return void await say(Z.name, pick(Z.wrong), o); found(id, "proved"); return void await say(Z.name, pick(Z.right), o); }
@@ -152,9 +154,9 @@ async function ask(rt) {
 }
 
 // ── 🛫 JFK's BEEP-O-MATIC: laptops out of the bag (features/airport/terminal.js › scanner asks) ──
-export const SCAN = { beep: ["BEEP!", "Laptops out of the bag, please. In the gray tray. Everybody's is a gray tray."], ask: "Three trays, three laptops. Which one is yours?", wrong: "Ma'am, that one's Mr. Adler's. He's been here since Tuesday. Try the other one.", right: ["That's the one. Next! Oh. There's nobody next.", "Yours. Rex says it smells of kugel. Rex says that about everything."], heavy: "It's heavy, for a laptop. What do you keep in there? …Don't tell me. I'm off at six." };
+export const SCAN = { beep: ["BEEP!", "Laptops out of the bag, please. In the gray tray. Everybody's is a gray tray."], ask: "Three trays, three laptops. Which one is yours?", wrong: "Ma'am, that one's Mr. Adler's. He's been here since Tuesday. Try the other one.", right: ["That's the one. Next! Oh. There's nobody next.", "Yours. Rex says it smells of kugel. Rex says that about everything."], nudnik: ["BEEP? …BEEP. Beep beep! BEEP?", "Ma'am. Your bag is having a conversation with my machine."], nudAsk: "What IS that?", nudSay: ["\"It's a toaster.\"", "\"I found it.\""], nudYes: "…It does have a lever. My sister has one like that. Hers doesn't say good morning.", nudNo: "Toasters don't say \"finally, a real computer\". It stays here. They both want it to.", heavy: "It's heavy, for a laptop. What do you keep in there? …Don't tell me. I'm off at six." };
 export async function scan(rt, step, tray) {
-    const id = bag()[0]; if (!W.live() || !id || rt.disposed) return false; await step(SCAN.beep); tray(rt, "Keys"); const g = rt.data.A && rt.data.A.guard, o = { emoji: "👮", color: "#3F51B5", person: g }; if (rt.disposed) return false; if (safe(() => ctx.computer.evidence.size(), 0) >= 6) await rt.say("Officer Segal", SCAN.heavy, o);
+    const id = bag()[0]; if (W.live() && !rt.disposed && ctx.computer.nudnik.inBag) { await step(SCAN.nudnik); if (rt.disposed) return false; const o = { emoji: "👮", color: "#3F51B5", person: rt.data.A && rt.data.A.guard }, i = await rt.choose("Officer Segal", SCAN.nudAsk, SCAN.nudSay, o); if (i !== 0 || roll("toaster") > 0.5) { ctx.computer.nudnik.take("jfk"); await rt.say("Officer Segal", SCAN.nudNo, o); } else await rt.say("Officer Segal", SCAN.nudYes, o); } if (!W.live() || !id || rt.disposed) return false; await step(SCAN.beep); tray(rt, "Keys"); const g = rt.data.A && rt.data.A.guard, o = { emoji: "👮", color: "#3F51B5", person: g }; if (rt.disposed) return false; if (safe(() => ctx.computer.evidence.size(), 0) >= 6) await rt.say("Officer Segal", SCAN.heavy, o);
     for (let n = 0; n < 3 && !rt.disposed; n++) { const q = R.lidAsk(SV, id, roll("lid")), j = await rt.choose("Officer Segal", n ? SCAN.wrong : SCAN.ask, q.list.map(x => x.name), o); if (j === q.right || j < 0) break; } if (!rt.disposed) await rt.say("Officer Segal", pick(SCAN.right), o); emit("computer:scan", { id }); return true;
 }
 /** 🚓 A policeman who stops her, when there's a lot in her computer: he looks at the thing on the seat for a long time, and it goes along to the precinct. */

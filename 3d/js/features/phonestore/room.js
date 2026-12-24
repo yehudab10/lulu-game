@@ -150,7 +150,7 @@ function build(rt) {
     const tee = { Top: "#FF8A3D", Bottom: "#37474F" };
     rt.person("maven", "npcMan", { x: 0, z: 4.0, ry: Math.PI }, { name: L.maven, colors: tee });
     rt.person("maven2", "npcWoman", { x: -4.25, z: -0.3, ry: Math.PI / 2 }, { name: "Rivky the Maven", colors: { Top: "#FF8A3D", Bottom: "#455A64" } });
-    rt.person("shopper", "npcMan", { x: 1.6, z: 0.2, ry: Math.PI / 2 }, { name: "a man trying every phone", colors: { Top: "#37474F", Bottom: "#212121" } });
+    rt.person("shopper", "npcMan", PC ? { x: 4.12, z: -1.1, ry: -Math.PI / 2 } : { x: 1.6, z: 0.2, ry: Math.PI / 2 }, { name: "a man trying every phone", colors: { Top: "#37474F", Bottom: "#212121" } });
     kit.bell();
     rt.data.did = false;
     rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { const o = rt.byId.maven; if (o && !rt.disposed) kit.react(o.p, "phonestore", "enter", t => rt.bubble(t, o.p.obj, 2.8), { enter: L.hi }); } });

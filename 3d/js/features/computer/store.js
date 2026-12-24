@@ -14,6 +14,7 @@ import { laptop, deskComputer, drawTop } from "./model.js";
 import { SV, R, GONE, buy, sell, putOnDesk, put, bag } from "./state.js";
 import { P, E, live as raidOn } from "./raid.js";
 import { RW } from "./raidwords.js";
+import { BAILA } from "./nudnikwords.js";
 import { wallet, saveSoon } from "../../core/save.js";
 
 export const STORE = { id: "dreidelStore", hours: "0-4 10-20; 5 10-14; 6 20.5-24", f: null, force: null };
@@ -91,7 +92,7 @@ const who = rt => ({ emoji: "💻", color: "#4553A8", person: rt.byId.getzel });
 async function ask(rt) {
     const o = who(rt), G = RW.getz, x = !raidOn() ? "" : P.held ? "back" : P.stage > 0 && !P.box ? "hold" : P.box && P.box.ids.length && !P.floor && !SV.own.some(id => !GONE.is(id) && R.where(SV, id) === "home") ? "floor" : "", X = x === "floor" ? G.floor(E.WAYS.floor) : G[x];
     const L = ["💻 A new one", "Sell you one of mine", "Which one is on my desk", "Which one is good?", "Not now"]; const more = []; if (SV.own.some(id => SV.hurt[id] === 1 && !GONE.is(id) && !R.gone(SV, id))) more.push([LN.tapeRow, tape]); if (SV.own.some(id => R.BY_ID[id].goes && R.where(SV, id) === "home" && !GONE.is(id))) more.push([LN.takeRow, along]); L.splice(4, 0, ...more.map(m => m[0])); let i = await rt.choose(NAME, pick(LN.ask), x ? [X].concat(L.filter((t, n) => n !== 2)) : L, o); if (x) { if (i === 0) return raidRow(rt, x, o); if (i > 0) i = i < 3 ? i - 1 : i; }
-    if (i >= 4 && more[i - 4]) return more[i - 4][1](rt, o); if (i === 0) return card(rt); if (i === 1) return back(rt); if (i === 2) return desk(rt); if (i === 3) { rt.data.did = true; await rt.say(NAME, pick(LN.good), o); return rt.say(NAME, pick(LN.never), o); } return null;
+    if (i >= 4 && more[i - 4]) return more[i - 4][1](rt, o); if (i === 0) return card(rt); if (i === 1) return back(rt); if (i === 2) return desk(rt); if (i === 3) { rt.data.did = true; await rt.say(NAME, pick(LN.good), o); if (ctx.computer.nudnik.heard("getzel")) return rt.say(NAME, BAILA.getzel, o); return rt.say(NAME, pick(LN.never), o); } return null;
 }
 /** 📦 While somebody is asking about her: he holds a box for a night (he may talk), gives it back, or lends her the one from the floor. */
 async function raidRow(rt, x, o) {

@@ -6049,6 +6049,16 @@ the room with `rt.lock` + `rt.busy` and frames itself with `rt.camFn` (`shot()`:
 **The phone's pages on the big screen** (part c, `books.js`): a phone row's `render(el, api)` draws into any box, so Books and Mail call it with the right-hand pane and an `api` of the laptop (`pageApi`: `close()` puts the laptop away, `open()` too and then opens the phone).
 `ctx.phone.closePhone()` while the laptop is open closes the laptop (`wire()`): a page that phones somebody or walks her somewhere works in both. A new business: add its row's id to `BUSINESS`. Never a second order path, a copy of a number or a stored message.
 
+**Where a laptop is** (roadmap 118). `rules.js › where(s, id)` → `home | bag | out | handed | sold`; only what isn't where it belongs is saved (`SV.at[id] = { k, town, x, z, y, r, name }`, town-local metres). `goes: 1` in `MODELS` = she may take it along.
+`carry.js` draws the one that lies near her (`W.lie`), moves it on (`picked`), and is the ONLY way back (`found(id, how)`); events `computer:left / found { id, how }`, `computer:stolen { id }`. `lap.js › STREET.top()` = something to stand it on (the hood of her parked car: a ray from
+above finds the metal); `openBag(arg, id)` opens the one she used last. A carried thing for the 🎒 chip that isn't a house item: `ctx.houseitems.addCarry({ id, on(), emoji, name, make(), plan() → { label, short }, use() → "away" | "" })`; it takes no pocket and is in her hand only after a swap.
+`underworld/pickpocket.js` asks `ctx.computer.thief` before `ctx.jewels.thief` (same six functions; what he lifted carries `lap: true`).
+**Two systems, one set of pages.** `MODELS[].sys` picks the frame: `screen.js` draws Dreidel's, `kumquat.js › frame / home / button` Kumquat's; the card has `.sys-dreidel` or `.sys-kumquat` with `--sy-a` / `--sy-ink`. `home()` takes the desktop the Apps folder drew apart and lays the SAME
+buttons out again (the page element stays: its listener is on it). A program needs nothing special; it must not count on the wallpaper. Another maker = a `sys`, a frame, a model.
+
+**The Nudnik's inside** (`nudnikrules.js`, pure): `board(id, { seed, floor, lock })` → `turn(s, c)` / `step(s, dt)` (what happened is in `s.ev`), `plan()` proves a way exists, `play()` + `simulate()` are the robots. A new target = a row in `TARGETS` (`g` = what is different inside) + `ctx.computer.nudnik.add({ id, near(p) → { key, x, z }, done(n, deep, at) })`
++ its lines in `nudnikwords.js` (`of`, `psst`, `heart`) + colors in `nudnikscreen.js › LOOK`. Tune money only with `nudnikrules` open: `T.deep` decides who loses. Events `nudnik:in { target, deep }`, `nudnik:out { target, how, pay }`, `nudnik:taken { by }`. `ctx.computer.nudnik` = { owned, inBag, take(how), heard(by), add, debug }.
+
 **A computer in a room**: a row in `data.js › PLACES` (room id, the middle of the table, which way she looks, its pin, how the phone says it). `index.js` puts it in on `interior:enter`: `model.js`
 builds a table + chair + computer (merged meshes, own colliders) or only the laptop (`set: "own"`), and `ctx.usables.attach(kind: "sit")` makes it something to sit at. `ctx.computer.open(arg)`
 works only in a room that has one: she walks over (`way` = round the furniture), sits, then it opens on `{ school | send | make }`. The screen's picture is one 256 × 160 canvas, painted when the lid opens.
