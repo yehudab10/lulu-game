@@ -41,7 +41,7 @@ the horn · Ima in the doorway · the shrug · the name.
 - **"Left Lane Getaway"**, the game's own chase music (`3d/assets/music/chase.mp3`). 173.7 beats a minute; every cut in the middle of the film falls on the first
   beat of a bar. Its four stop-and-go hits carry the driveway, its dead stop makes room for the ship's horn, its own last note is under the name.
 - **Voices**: the game's recorded lines (`3d/assets/voice/lines.mp3`), Ima's and the police.
-- **Effects**: what the game itself played while each shot was filmed (engine, sirens, crowd, the horn, the car alarms).
+- **Effects**: what the game itself played while each shot was filmed (engine, sirens, crowd, the horn, wind, her steps in the snow).
 - About −14 LUFS, no clipping.
 
 ## Making it again
