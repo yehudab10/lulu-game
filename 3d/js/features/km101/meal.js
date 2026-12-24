@@ -29,7 +29,7 @@ css("km101", `
 #kmGive { position: fixed; right: 18px; bottom: 34%; z-index: 40; opacity: 0; pointer-events: none; transition: opacity .25s, transform .2s; border: 0; border-radius: 18px; padding: 10px 16px; min-height: 46px; font: 700 16px var(--font, Fredoka, Arial, sans-serif); color: #2b1b2e; background: #FFF8EE; box-shadow: 0 4px 0 rgba(43,27,46,.35); display: flex; gap: 8px; align-items: center; }
 #kmGive.on { opacity: 1; pointer-events: auto; } #kmGive:active { transform: translateY(2px); } #kmGive.eye { background: #FFD0C2; } #kmGive svg { width: 30px; height: 30px; } #kmGive kbd { font: 700 13px inherit; opacity: .6; }
 @media (max-height: 460px) { #kmBelt { left: 10px; top: 60%; } #kmBelt svg { width: 72px; height: 72px; } }
-@media (orientation: portrait) { #kmBelt { top: 30%; } #kmGive { bottom: 26%; } }
+@media (orientation: portrait) { #kmBelt { top: 30%; } #kmGive { bottom: 16%; } }
 body.tv #kmBelt svg { width: 150px; height: 150px; } body.tv #kmBelt .kb-n { font-size: 28px; } body.tv #kmGive { font-size: 26px; }
 `);
 const el = (tag, id) => { let e = document.getElementById(id); if (!e) { e = document.createElement(tag); e.id = id; document.body.appendChild(e); } return e; };
@@ -106,7 +106,7 @@ function eating(rt, m) {
     const click = () => { m.wantGive = true; }; give.innerHTML = `${CAMEL_SVG}<span>Slip it to Madam</span>`; give.onclick = click; document.addEventListener("pointerdown", down, true);
     return rt.runMode({
         up: "ENOUGH",
-        prompt: () => { const p = m.plates[m.sel]; return m.bite || m.give || !p ? "" : p.lemon ? "Drink the lemonade" : "Taste the " + p.s.name; },
+        prompt: () => { const p = m.plates[m.sel]; return m.bite || m.give || !p ? "" : p.lemon ? "Drink the lemonade" : (p.tasted ? (p.k > 0.02 ? "Finish the " : "Taste the ") : "Taste the ") + p.s.name; },
         update(r, dt, P) {
             m.t += dt; if (P.back) { m.quit = true; return true; }
             const sx = input.moveX || 0, sy = input.moveY || 0; held -= dt; if (Math.hypot(sx, sy) > 0.55) { if (held <= 0) { steer(m, sy, sx); held = 0.24; } } else held = 0;
@@ -171,7 +171,7 @@ export function handTick(rt) {
 }
 // ── the lens at her table: the plates in front, her behind them, Madam over her shoulder, the desert behind Madam ──
 const E = new THREE.Vector3(), A = new THREE.Vector3(), AT = new THREE.Vector3();
-const SHOT = { seat: { wide: [4.55, 2.02, -1.45, 7.35, 0.98, -0.5, 50], up: [4.3, 2.55, -1.2, 7.1, 1.0, -0.45, 58] }, talk: { wide: [6.35, 1.72, -3.7, 6.1, 0.62, 0.2, 52], up: [6.5, 1.95, -4.3, 6.05, 0.7, 0.2, 62] } };
+const SHOT = { seat: { wide: [4.0, 1.98, -1.5, 7.35, 1.2, -0.42, 56], up: [3.75, 2.35, -1.25, 7.1, 1.22, -0.5, 66] }, talk: { wide: [6.35, 1.72, -3.7, 6.1, 0.62, 0.2, 52], up: [6.1, 2.1, -5.3, 6.0, 0.35, 0.2, 64] } };
 export function lens(rt, dt, snap) {
     const d = rt.data, cam = rt.set.camera; if (!d.C) return false; const v = SHOT[d.shot === "talk" ? "talk" : "seat"][cam.aspect < 1 ? "up" : "wide"], cut = snap || d.lensOf !== d.C || d.lensShot !== d.shot; d.lensOf = d.C; d.lensShot = d.shot;
     const lx = input.lookX || 0; E.set(v[0], v[1], v[2]); A.set(v[3], v[4], v[5] + lx * 0.8); const k = cut ? 1 : 1 - Math.exp(-dt * 4); cam.position.lerp(E, k); if (cut) AT.copy(A); else AT.lerp(A, k); cam.lookAt(AT); if (Math.abs(cam.fov - v[6]) > 0.05) { cam.fov = v[6]; cam.updateProjectionMatrix(); } return true;

@@ -45,7 +45,7 @@ function build(rt) {
     // the people
     const who = (id, at, o = {}) => { const w = WHO[id] || VISITORS[id] || PEOPLE[id]; return rt.person(id, w.key, at, Object.assign({ name: w.name, colors: w.colors, collide: false }, o)); };
     who("moshiko", { x: 0.9, z: -4.0, ry: Math.PI }, { faceLulu: true }); who("mazal", { x: MILK.x - 0.1, z: MILK.z, ry: Math.PI / 2 }); who("salim", { x: RUG.x + 1.1, z: RUG.z + 0.3, ry: -Math.PI / 2 }, { pose: { sit: true }, y: -0.3, faceLulu: false });
-    { const s = rt.byId.salim.p.obj, A = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.27, 14, 8, 0, 6.3, 0, 1.75)), rt.own(new THREE.MeshStandardMaterial({ color: "#F3EEE2", roughness: 0.9 }))); A.position.set(0, 1.5, -0.03); s.add(A); const b = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.265, 0.022, 5, 18)), rt.own(new THREE.MeshStandardMaterial({ color: "#23201C" }))); b.rotation.x = Math.PI / 2 - 0.12; b.position.set(0, 1.57, -0.02); s.add(b); d.hat = [A, b]; }
+    { const s = rt.byId.salim.p.obj, A = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.27, 14, 8, 0, 6.3, 0, 1.75)), rt.own(new THREE.MeshStandardMaterial({ color: "#F3EEE2", roughness: 0.9 }))); A.position.set(0, 1.35, -0.03); s.add(A); const b = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.265, 0.022, 5, 18)), rt.own(new THREE.MeshStandardMaterial({ color: "#23201C" }))); b.rotation.x = Math.PI / 2 - 0.12; b.position.set(0, 1.42, -0.02); s.add(b); d.hat = [A, b]; }
     if (!d.closed) guests(d.low ? 4 : 6).forEach((id, i) => {
         const t = GUESTS[Math.floor(i / 2)], s = i % 2 ? 1 : -1; who(id, { x: t.x + s * 1.03, z: t.z, ry: -s * Math.PI / 2 }, { pose: { sit: true }, faceLulu: false, role: "seat" });
         const old = PEOPLE[id] && RIDES.mem[id]; const h = rt.hot({ id: "g:" + id, x: t.x + s * 1.2, z: t.z + 0.75, r: 1.0, who: id, label: () => "Talk to " + rt.byId[id].name, action: async r => { const w = VISITORS[id], text = h.old || (w ? w.say[(h.n = (h.n | 0) + 1) % w.say.length] : REGULARS[id]); if (h.old) { delete RIDES.mem[id]; saveSoon(); h.old = null; } await r.say(r.byId[id].name, text, as(r, id)); } }); h.old = old || null;
@@ -92,7 +92,7 @@ async function milk(rt) {
 function squeeze(rt) {
     const d = rt.data, o = rt.lulu.obj, out = { sips: 0, burst: false }; let k = 0, left = 1, hold = 0, held = false, wait = 0.3; const H = { x: 0, y: 0, z: 0, w: 1, lean: 0 };
     const dn = e => { if (!(e.target && e.target.closest && e.target.closest("button"))) held = true; }, upf = () => { held = false; }; document.addEventListener("pointerdown", dn, true); document.addEventListener("pointerup", upf, true); document.addEventListener("pointercancel", upf, true);
-    rt.camFn = (r, dt, snap) => { const c = r.set.camera, a = o.rotation.y + 0.5, tall = c.aspect < 1; c.position.set(o.position.x + Math.sin(a) * (tall ? 1.7 : 1.35), 1.42, o.position.z + Math.cos(a) * (tall ? 1.7 : 1.35)); c.lookAt(o.position.x, 1.12, o.position.z); if (c.fov !== 46) { c.fov = 46; c.updateProjectionMatrix(); } return true; };
+    rt.camFn = (r, dt, snap) => { const c = r.set.camera, a = o.rotation.y + 0.5, tall = c.aspect < 1; c.position.set(o.position.x + Math.sin(a) * (tall ? 1.8 : 1.75), 1.42, o.position.z + Math.cos(a) * (tall ? 1.8 : 1.75)); c.lookAt(o.position.x, 1.02, o.position.z); if (c.fov !== 46) { c.fov = 46; c.updateProjectionMatrix(); } return true; };
     d.bag.visible = true;
     return rt.runMode({ up: "ENOUGH", prompt: () => (left > 0 ? "Hold: squeeze · let go before it bursts" : ""),
         update(r, dt, P) {
@@ -107,7 +107,7 @@ function squeeze(rt) {
 // ── 🫖 three glasses ──
 async function tea(rt) {
     const d = rt.data, P = as(rt, "salim"), n = WHO.salim.name, o = rt.lulu.obj; rt.luluPose = { sit: true }; d.sit = { x: RUG.x - 1.0, z: RUG.z + 0.35, ry: 1.25 };
-    const tall = () => rt.set.camera.aspect < 1; rt.camFn = r => { const c = r.set.camera; c.position.set(RUG.x - 0.3, 1.5, RUG.z + (tall() ? 5.4 : 4.1)); c.lookAt(RUG.x + 0.1, 0.95, RUG.z); if (c.fov !== 52) { c.fov = 52; c.updateProjectionMatrix(); } return true; };
+    const tall = () => rt.set.camera.aspect < 1; rt.camFn = r => { const c = r.set.camera; c.position.set(RUG.x - 0.3, 1.5, RUG.z + (tall() ? 5.4 : 4.1)); c.lookAt(RUG.x + 0.1, tall() ? 0.55 : 0.3, RUG.z); if (c.fov !== 52) { c.fov = 52; c.updateProjectionMatrix(); } return true; };
     try {
         const i = await rt.choose(n, L.tea, L.teaRows, P); if (rt.disposed) return; if (i > 0) { await rt.say(n, i === 1 ? L.from : L.quiet, P); if (rt.disposed) return; }
         for (const t of [L.tea2, L.tea3]) { tone(660, 0.08, "sine", 0.05); rt.lulu.act && rt.lulu.act("eat"); await rt.wait(1.1); if (rt.disposed) return; await rt.say(n, t, P); if (rt.disposed) return; }

@@ -11,7 +11,7 @@ import { L } from "./data.js";
 export const HALL = { x0: -9, x1: 8.6, z0: -7.4, z1: 4.6, h: 3.3 };
 /** Her table: its middle; she sits at +x with her back to the wall and the camel, looking into the hall. */
 export const TABLE = { x: 6.2, z: -0.7, w: 1.35, d: 1.95, top: 0.76 }, CHAIR = { x: 7.35, z: -0.7, ry: -Math.PI / 2 }, MATE = [{ x: 5.05, z: -0.7, ry: Math.PI / 2 }, { x: 6.2, z: 0.85, ry: Math.PI }];
-export const CAMEL = { x: 10.5, z: -0.1, ry: -Math.PI / 2 }, RUG = { x: 14.2, z: -3.2 }, MILK = { x: -7.6, z: -3.0 }, HATCH = { x: 0.6, z: -5.2 }, VAN = { x: -9.5, z: 13.6 }, CAR = { x: 1.6, z: 13.8 }, PUMP = { x: 9.5, z: 13.2 };
+export const CAMEL = { x: 10.25, z: 0.05, ry: -Math.PI / 2 }, RUG = { x: 14.2, z: -3.2 }, MILK = { x: -7.6, z: -3.0 }, HATCH = { x: 0.6, z: -5.2 }, VAN = { x: -9.5, z: 13.6 }, CAR = { x: 1.6, z: 13.8 }, PUMP = { x: 9.5, z: 13.2 };
 /** The guests' tables: the middle, the seats round it ([dx, dz, ry]). */
 export const GUESTS = [{ x: -4.6, z: 1.9 }, { x: 0.2, z: 1.9 }, { x: -3.6, z: -2.4 }];
 const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -69,7 +69,7 @@ export function build(rt) {
     for (const [x, z, c, k] of [[3.6, -0.5, "#FFD9A0", 9], [-4.5, -0.6, "#FFD9A0", 9], [RUG.x, RUG.z + 1.2, "#FF9A55", 5]]) { const l = new THREE.PointLight(c, 0, 13, 1.5); l.position.set(x, k === 5 ? 0.9 : 2.7, z); rt.set.add(l); (d.lamps || (d.lamps = [])).push([l, k]); }
     // Madam: her body, and a neck that goes where it likes
     const cam = d.camel = new THREE.Group(), body = new Parts(), head = new Parts(); camel(body, { sit: true, part: "body" }); camel(head, { sit: true, part: "head" }); own(body.build(cam, M)); const neck = d.neck = new THREE.Group(); neck.position.set(0, 1.0, 0.85); own(head.build(neck, M)).forEach(m => { m.matrixAutoUpdate = true; m.position.set(0, -1.0, -0.85); }); cam.add(neck);
-    { const t = new Parts(); for (const [r, c, z] of [[0.66, "#A8503C", 0.36], [0.665, "#E6C877", 0.09]]) { const g = new THREE.CylinderGeometry(r, r, z * 2, 14, 1, true, -1.25, 2.5); g.rotateX(-Math.PI / 2); g.translate(0, 0.76, 0.42); t.add(g, c); } for (let i = 0; i < 7; i++) t.sphere(0.045, Math.sin((i - 3) * 0.42) * 0.67, 0.76 + Math.cos((i - 3) * 0.42) * 0.67, 0.8, ["#D9A441", "#4E8C96", "#A8503C"][i % 3], { seg: 5 }); own(t.build(cam, M)); }
+    { const t = new Parts(); for (const [r, c, z] of [[0.66, "#A8503C", 0.36], [0.665, "#E6C877", 0.09]]) { const g = new THREE.CylinderGeometry(r, r, z * 2, 14, 1, true, -1.25, 2.5); g.rotateX(-Math.PI / 2); g.translate(0, 0.76, 0.42); t.add(g, c); } for (let i = 0; i < 7; i++) t.sphere(0.045, Math.sin((i - 3) * 0.42) * 0.45, 0.77 + Math.cos((i - 3) * 0.42) * 0.45, 0.8, ["#D9A441", "#4E8C96", "#A8503C"][i % 3], { seg: 5 }); own(t.build(cam, M)); }
     cam.position.set(CAMEL.x, 0, CAMEL.z); cam.rotation.y = CAMEL.ry; root.add(cam); rt.cols.push({ id: "camel", x0: CAMEL.x - 1.0, x1: CAMEL.x + 1.4, z0: CAMEL.z - 0.75, z1: CAMEL.z + 0.75, on: true });
     // cars that go by on the road (some slow down, look, and are sorry they didn't stop)
     const n = low ? 3 : 5, cars = d.cars = rt.own(new THREE.InstancedMesh(rt.own(carGeo()), rt.own(new THREE.MeshLambertMaterial({ vertexColors: true })), n)); cars.frustumCulled = false; root.add(cars); d.carList = [];
