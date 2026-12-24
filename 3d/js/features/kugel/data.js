@@ -136,4 +136,6 @@ export const L = {
     washed: ["That's {n} plates. That's {m} off the bill. Your hands look like MINE.", "The union thanks you. There's no money in it. There's never been money in it."], gone0: ["Off the bill! It says ZERO. I've never seen one. Is that what it looks like?"], bed: "It's very comfortable. That's the problem.",
     own: ["We go home at night! I found out my wife moved the couch. In 2020.", "Wages! On paper! And I still eat here. I pay. I LIKE to.", "We kept the union. Now that nobody needs it, the meetings are lovely."], told: ["My sister came down, and she cried, and then she dried. She's good."],
 };
+/** For two: washing side by side. */
+export const FR = { ask: "👯 Ask a friend to take the other bowl", asked: "There's a second bowl. I asked.", far: "I said I'd come. It's on Kings Highway. I have to be on Kings Highway.", left: "{who} went up. …I'll just finish this one.", hi: "{who} says you're good with a sponge. Take that bowl. It's warm.", they: "That's {who}'s basement. I just came to dry.", crew: ["Another one! Is she paying? …She's HELPING? What is that?", "Two bowls at once. I'm writing this in the newsletter."] };
 export const PEDS = { read: ["Ooh. Six coins.", "Smell that!", "Just a slice. I'm not staying.", "I'll be two minutes."], out: ["I ate, I paid, I LEFT. What a place.", "Two slices. And they let me go!"] };

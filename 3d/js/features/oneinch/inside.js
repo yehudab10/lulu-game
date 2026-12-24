@@ -7,7 +7,7 @@ import { current } from "../interiors/engine.js";
 import { tone, noise } from "../interiors/fx.js";
 import { Film } from "../interiors/filmcam.js";
 import { board, words } from "../works/parts.js";
-import { THINGS, HER } from "./data.js";
+import { THINGS, HER, FRI } from "./data.js";
 import { S, R, live, night, INCH, axis, pick, did, next, saveSoon } from "./state.js";
 
 export const I = { rt: null, V: null, film: null, P: [], sugar: null, busy: false };
@@ -29,6 +29,7 @@ function dress(rt, V) {
     if (g.sits || S.end === "likes") sign(rt, V, S.end === "likes" ? ["PLEASE WAIT", "it does it when it wants"] : ["DO NOT", "MOVE"]);
     if (V.mode === "guest" || S.end) return;
     for (const q of I.P) { const at = stand(q); rt.hot({ id: "oi_" + q.key, x: at.x, z: at.z, r: 0.95, pull: 0.35, label: () => (S.tonight ? `📏 …and ${q.T.name}, an inch` : `📏 ${q.T.name[0].toUpperCase() + q.T.name.slice(1)}. One inch`), enabled: () => !S.end && !I.busy && !V.spotted && !(V.roll), action: () => push(rt, q) }); }
+    try { if (ctx.party && ctx.party.active) { const d = rt.spots.door; rt.hot({ id: "oi_friend", x: d.x - 0.9, z: d.z - 0.3, r: 0.8, label: FRI.ask, action: () => { const why = ctx.group.offer("oneinch.watch"); rt.bubble(why || FRI.asked, rt.lulu.obj, 3); } }); } } catch (e) { /* alone */ }
     rt.timers.push({ once: true, t: 2.8, gate: false, fn: () => { if (!rt.disposed && !rt.busy && !V.spotted) rt.bubble(S.moves ? HER.push : HER.first, rt.lulu.obj, 3); } }); rt.every(0.16, 0.16, () => watch(rt, V), { gate: false, mine: true, first: 0.5 });
 }
 /** Where a thing used to stand: a clean rectangle in the dust, and later his chalk round it with a number. */

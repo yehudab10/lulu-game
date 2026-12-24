@@ -15,6 +15,7 @@ import { S, R, F, live, saveSoon, household, rec } from "./state.js";
 import * as Inside from "./inside.js";
 import * as Street from "./street.js";
 import * as Hers from "./hers.js";
+import * as Friends from "./friends.js";
 
 on("oneinch:bought", () => { emit("stat", { id: "oneinchBought", n: 1 }); });
 on("oneinch:end", e => { try { if (e.how === "likes") ctx.react.did("oneinch:likes", { kind: 1 }, ["gold"]); if (e.how === "wise") ctx.react.did("oneinch:wise", { wild: 1 }, ["gold"]); } catch (x) { /* no react */ } });
@@ -22,7 +23,7 @@ on("oneinch:heard", () => { emit("stat", { id: "oneinchHeard", n: 1 }); });
 
 ctx.oneinch = {
     get on() { return live(); }, get end() { return live() ? S.end : ""; }, get moves() { return S.moves; }, get door() { return S.id; },
-    debug: { D, S, R, F, Inside, Street, Hers, household, rec, saveSoon,
+    debug: { D, S, R, F, Inside, Street, Hers, Friends, household, rec, saveSoon,
         reset() { const id = S.id; for (const k in S) delete S[k]; Object.assign(S, R.blank()); S.id = id; saveSoon(); Street.V.key = ""; },
         /** For the trailer: as if she had been in n nights already, always for the worse (nice: for the better). */
         nights(n, nice = false) { const K = ["living:Couch", "living:Armchair", "living:TV", "living:FloorLamp", "living:Bookcase", "living:Plant", "living:CoffeeTable", "kitchen:Fridge", "kitchen:KitchenTable", "living:CoatRack"]; for (let i = 0; i < n; i++) { const k = K[i % K.length]; R.move(S, k, (nice ? 1 : -1) * R.nice(S, k)); R.morning(S); } saveSoon(); Street.V.key = ""; return S.end; } },

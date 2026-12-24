@@ -1,5 +1,15 @@
 # ci/oneinch — roadmap 116: WHAT'S IN THE KUGEL? and ONE INCH A NIGHT (plan: DARK.md, numbers 5 and 6)
 
+## HOOKS (for ci/weave and everybody else)
+**The kugel, `ctx.kugel`** = `{ on, end ("" · "quiet" · "told" · "own"), knows (she has been downstairs), below (names still at the sink), debug }`. Events: `kugel:went { n }` (somebody walked in) ·
+`ate { n }` · `saw` (Mr. Hersh led away) · `paid { n }` · `clue { id: hats | names | shoe, n }` · `key` · `caught` (at night, and fed) · `down { n }` · `plate { id, left, by? }` · `freed { id, name, washed }` ·
+`hush` / `secret` (she kept quiet: to him / to the neighbor) · `told { broke? }` · `bought { n }` · `read`. Stat `kugelAte`. Saved `store("kugel")`: met, days, ate, saw, clues, down, end, out (freed ids), left (bills), washed.
+People: Mr. Tunkel, Mrs. Zilberquit, Bluma Tepper, Mr. Vogel, Mrs. Krepl, Pinkas, the Zlatkin brothers, Mr. Hersh. `ctx.gone` place **`kugel-basement`** (a room, up to 3 shown). Pin `midwood:tunkels`.
+**The inch, `ctx.oneinch`** = `{ on, end ("" · "sells" · "bought" · "likes" · "wise"), moves, door (real estate's id), debug }`. Events: `oneinch:heard` · `move { key, name, x, ok, nicer, n, tonight }` · `sugar` · `seen` ·
+`morning { n }` · `expert { how 0 ocean · 1 comfortable · 2 somebody comes in }` · `end { how }` · `bought { id, n, worth, address, street }` · `truce` · `gift`. Stats `oneinchHeard`, `oneinchBought`. Saved `store("oneinch")`: id, night, moves,
+at (inches by "room:Piece"), worn / fond / wise, end, truce. People: Mr. Grubman, Mrs. Shpitz. Pin `midwood:grubman`. After `bought` the house is an ordinary home of hers: one for somebody who has to vanish.
+**For two:** group offers `kugel.dishes`, `oneinch.watch` (snapshot keys `kg`, `kw`, `oi`, `ow`).
+
 1. **Slice A, `features/kugel/` → `ctx.kugel`:** TUNKEL'S, a real front in Midwood. People walk in, nobody walks out; their bikes and umbrellas stay outside, more every day she comes by.
 2. Mrs. Zilberquit on a folding chair keeps a notebook (IN 14, OUT 0) and has a theory about the meat. It stays hers.
 3. By day she can sit and eat. The kugel is wonderful, Mr. Tunkel hums, the bill is terrible. She sees a man who can't pay walk through the kitchen door with him.
@@ -20,6 +30,10 @@
 - Trailer: `ctx.kugel.debug.stage("day" | "night" | "cellar")`, `.Room.debug.gone(rt)` (Mr. Hersh and the doors), `.Cellar.debug.reveal(rt)`; `ctx.oneinch.debug.nights(n, nice)`, `.Inside.push(rt, q)`.
 - One sentence for the App Store notes. Kugel: "A restaurant people walk into and don't come out of turns out to have everybody who couldn't pay washing dishes in the basement; nobody is locked in, nobody is hurt, and the food is potatoes." Inch: "She sneaks into a stingy landlord's cartoon house at night and moves his furniture one inch at a time until he sells it, falls in love with it, or does it back to her."
 
+- **Everybody's:** the front, the hours and WHO WALKS IN (`street.js › due`: one a 24 s slot of the world's clock, face / side / words from the slot). Hers: what's outside, the truth, the end.
+- **For two, built:** dishes side by side (`kugel/friends.js`: asked from her sink; the friend's plates come off HER bill, a count in the snapshot, ≤ 1 per 1.1 s) and the lookout (`oneinch/friends.js`: he's in the window, asleep or not quite; a whistle in time is a bird, one for nothing wakes him a little). The friend's own story is never touched, nobody is paid, she may leave first. Test `darkfriends` (two pages).
+- If a real player already owns Mr. Grubman's house: he lives in the next one on the same list, her progress comes along.
+
 ## Left
-- **For two (DARK.md › Friends can JOIN): not built.** 5 = a friend at the next bowl, plates side by side on one bill (the cellar is a personal room today, `sharedLife: false`). 6 = a friend keeps watch at the window and whistles when he turns over (homes' shared visit already puts two in one house; her nudged furniture isn't sent yet, so a friend sees his things where they were).
-- The front of Tunkel's is picked per player only when one of her own evil businesses already sits in that dead shop.
+- A friend who follows her INTO Mr. Grubman's house sees his things where they were in the friend's own story (her inches aren't sent).
+- The front of Tunkel's differs for a player only when one of her own evil businesses already sits in that dead shop.

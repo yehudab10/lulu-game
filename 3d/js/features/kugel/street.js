@@ -9,6 +9,7 @@ import { spawnPerson } from "../../core/people.js";
 import { addGoneSign } from "../storefronts/assign.js";
 import { FILL_SIGN } from "../storefronts/data.js";
 import { tone, noise } from "../interiors/fx.js";
+import { roomClock } from "../interiors/engine.js";
 import { Bag, Sheet, words, TAU } from "../bunker/kit.js";
 import { ROOM, CELLAR, TAG, TOWN, STREET, SIGN, SIGN2, ZIL, Z, T, PEDS, HER, CREW, crewById } from "./data.js";
 import { S, R, F, live, open, night, rest, today, inTown, onFoot, pick, fill, herSay, did, seen, saveSoon } from "./state.js";
@@ -32,6 +33,9 @@ export function enter(f) {
     CUR.dark = !open(); const n = ctx.world.road.nearest(f.door.x, f.door.z, ctx.car.s, {}), ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 }; emit("stat", { id: "footInteriors", n: 1 });
     return I.enter({ exit: () => { if (ctx.foot && ctx.foot.active !== undefined) setState("footRun", { resume: "interior", door: ref }); }, door: ROOM, from: "foot" });
 }
+
+/** Straight down to a friend's sink (friends.js: she said yes). */
+export function join() { const I = ctx.interiors[CELLAR], f = V.f; if (!I || !live()) return false; const p = f ? f.door : ctx.foot.pos, n = ctx.world.road.nearest(p.x, p.z, ctx.car.s, {}), ref = { id: "storefront:" + (f ? f.id : ""), s: n.s, d: n.d, side: Math.sign(n.d) || 1 }; return I.enter({ exit: () => { if (ctx.foot && ctx.foot.active !== undefined) setState("footRun", f ? { resume: "interior", door: ref } : { resume: "interior" }); }, door: CELLAR, from: "foot" }); }
 
 // ── what stands outside ──
 function bike(b, x, z, ry, c, weeds, two) { b.sub(k => { const L = two ? 1.5 : 1.02; for (const s of [-L / 2, L / 2]) { k.torus(0.31, 0.022, "#22262A", s, 0.33, 0, {}, TAU, 22); for (let i = 0; i < 6; i++) k.box(0.008, 0.6, 0.008, "#AEB8BC", s, 0.33, 0, { rz: i * Math.PI / 6 }); } k.beam([-L / 2, 0.33, 0], [-L / 2 + 0.2, 0.8, 0], 0.03, c); k.beam([-L / 2 + 0.2, 0.75, 0], [L / 2 - 0.12, 0.78, 0], 0.035, c); k.beam([L / 2, 0.33, 0], [L / 2 - 0.16, 0.95, 0], 0.03, c); k.beam([-L / 2, 0.33, 0], [0.02, 0.3, 0], 0.03, c); k.beam([0.02, 0.3, 0], [L / 2 - 0.14, 0.74, 0], 0.035, c); k.beam([0.02, 0.3, 0], [-L / 2 + 0.2, 0.75, 0], 0.03, c); k.box(0.24, 0.05, 0.13, "#3B2418", -L / 2 + 0.17, 0.86, 0); if (two) k.box(0.24, 0.05, 0.13, "#3B2418", 0.1, 0.86, 0); k.box(0.04, 0.04, 0.46, "#22262A", L / 2 - 0.18, 0.98, 0); k.box(0.34, 0.24, 0.3, "#A9825A", L / 2 + 0.06, 0.82, 0); }, x, 0, z, { ry, rz: 0 }); for (let i = 0; i < weeds * 5; i++) { const a = i * 2.4, r = 0.12 + (i % 4) * 0.12; b.box(0.02, 0.2 + (i % 5) * 0.09, 0.03, ["#6E9A3F", "#8BA84A", "#557F33"][i % 3], x + Math.cos(a) * r * 1.6, 0.12 + (i % 5) * 0.04, z + Math.sin(a) * r * 0.5, { rz: Math.cos(a) * 0.4, rx: Math.sin(a) * 0.4 }); if (i % 4 === 0) b.ball(0.035, ["#F2E27A", "#E9A0C0"][i % 2], x + Math.cos(a) * r * 1.6, 0.28 + (i % 5) * 0.09, z + Math.sin(a) * r * 0.5, {}, 6); } }
@@ -70,7 +74,10 @@ function stand() {
 const LOOKS = [["npcMan", { Top: "#5C7A9A", Bottom: "#33383F", Hair: "#4A3426" }], ["npcWoman", { Top: "#B06A7A", Bottom: "#3E3548", Hair: "#5A3520" }], ["npcMan", { Top: "#7A8F5A", Bottom: "#3F3A34", Hair: "#2B2320" }], ["npcWoman", { Top: "#4E9086", Bottom: "#2F3A3E", Hair: "#8A5A36" }], ["npcMan", { Top: "#A07A4A", Bottom: "#2F2F3A", Hair: "#8A8480" }]];
 function ped(key, look, pts, o = {}) { if (!models[key]) { ensureModels([key]).catch(() => 0); return null; } const p = spawnPerson(key, { colors: look }), q = at(...pts[0]); p.obj.position.set(q.x, 0.03, q.z); p.obj.name = "KugelPed"; ctx.scene.add(p.obj); const r = Object.assign({ p, pts: pts.slice(1), wait: 0, v: 1.35 }, o); V.peds.push(r); return r; }
 /** Somebody who smelled it: along the shops, a look at the board, and in. */
-export function goer() { const [k, look] = LOOKS[V.next2 = ((V.next2 || 0) + 1) % LOOKS.length], s = Math.random() < 0.5 ? -1 : 1; return ped(k, look, [[s * 10, 2.0], [s * 1.6 + 0.4, 1.9], [0.75, 2.0], [0.1, 0.5], [0, -0.35]], { read: 2, say: pick(PEDS.read), in: 1 }); }
+export function goer(slot = V.free = (V.free || 0) + 1, u = 0) { const h = q => R.h01("kugel" + slot + q), [k, look] = LOOKS[Math.floor(h("who") * LOOKS.length)], s = h("side") < 0.5 ? -1 : 1, r = ped(k, look, [[s * 10, 2.0], [s * 1.6 + 0.4, 1.9], [0.75, 2.0], [0.1, 0.5], [0, -0.35]], { read: 2, say: PEDS.read[Math.floor(h("say") * PEDS.read.length)], in: 1, slot }); if (r) for (; u > 0 && !r.gone; u -= 0.1) step(r, 0.1, null); return r; }
+/** Everybody across the street sees the same person go in: one every SLOT s of the world's clock, at a moment, with a face and from a side the slot decides. → { slot, u: s since they came round the corner } */
+export const SLOT = 24;
+export function due(T = (V.clock != null ? V.clock : (roomClock() ?? Date.now())) / 1000) { const slot = Math.floor(T / SLOT); return { slot, u: T - slot * SLOT - R.h01("kugel" + slot + "t") * 8 }; }
 /** Somebody who ate, paid, and left. It happens now. */
 const leaver = () => { const [k, look] = LOOKS[V.next2 = ((V.next2 || 0) + 1) % LOOKS.length], s = Math.random() < 0.5 ? -1 : 1; return ped(k, look, [[0, -0.3], [0.2, 1.3], [s * 2.4, 2.0], [s * 11, 2.0]], { read: 1, say: pick(PEDS.out), fast: 1 }); };
 /** One of them, in daylight, for the first time in a while. */
@@ -78,9 +85,12 @@ function freed(id) { const c = crewById(id); if (!c) return false; const look = 
 hook("prerender", dt => {
     if (!V.zil && !V.peds.length) return; dt = Math.min(0.1, dt || 0.016); const me = herPos();
     if (V.zil) { const z = V.zil, d = me ? Math.hypot(me.x - z.x, me.z - z.z) : 99; if (!z.p.acting && Math.random() < dt * 0.12) z.p.act("write"); z.p.update(dt, { sit: true, talk: V.busy && ctx.dialogOpen }); if (d < 7 && !V.hail && !V.busy && !ctx.dialogOpen && ctx.time > (V.quiet || 0)) { V.hail = 1; const t = S.end === "told" || S.end === "own" ? null : S.down ? null : Z.hail[S.met ? 1 : 0]; if (t) ctx.foot.say(z.p.obj, t, 3); } if (d > 30) V.hail = 0; }
-    for (const r of V.peds) { const o = r.p.obj; if (r.wait > 0) { r.wait -= dt; if (r.blink) { r.p.update(dt, { facepalm: r.wait > 1.2 }); } else r.p.update(dt, {}); continue; } const g = r.pts[0]; if (!g) { r.gone = 1; continue; } const q = at(...g), dx = q.x - o.position.x, dz = q.z - o.position.z, d = Math.hypot(dx, dz), s = Math.min(d, dt * r.v); if (d > 1e-3) { o.position.x += dx / d * s; o.position.z += dz / d * s; o.rotation.y = Math.atan2(dx, dz); } r.p.update(dt, { walk: r.v }); if (d - s < 0.06) { r.pts.shift(); r.i = (r.i || 0) + 1; if (r.i === r.read) { r.wait = r.wait0 || (r.fast ? 0.2 : 1.9); if (r.say && me && Math.hypot(me.x - o.position.x, me.z - o.position.z) < 16) ctx.foot.say(o, r.say, Math.max(2.4, r.say.length / 15)); if (r.in) o.rotation.y = face() + Math.PI - 0.7; } if (!r.pts.length) { r.gone = 1; if (r.in) entered(); } } }
+    for (const r of V.peds) step(r, dt, me);
     if (V.peds.some(r => r.gone)) V.peds = V.peds.filter(r => { if (r.gone) r.p.obj.removeFromParent(); return !r.gone; });
 });
+function step(r, dt, me) {
+    { const o = r.p.obj; if (r.wait > 0) { r.wait -= dt; if (r.blink) { r.p.update(dt, { facepalm: r.wait > 1.2 }); } else r.p.update(dt, {}); return; } const g = r.pts[0]; if (!g) { r.gone = 1; return; } const q = at(...g), dx = q.x - o.position.x, dz = q.z - o.position.z, d = Math.hypot(dx, dz), s = Math.min(d, dt * r.v); if (d > 1e-3) { o.position.x += dx / d * s; o.position.z += dz / d * s; o.rotation.y = Math.atan2(dx, dz); } r.p.update(dt, { walk: r.v }); if (d - s < 0.06) { r.pts.shift(); r.i = (r.i || 0) + 1; if (r.i === r.read) { r.wait = r.wait0 || (r.fast ? 0.2 : 1.9); if (r.say && me && Math.hypot(me.x - o.position.x, me.z - o.position.z) < 16) ctx.foot.say(o, r.say, Math.max(2.4, r.say.length / 15)); if (r.in) o.rotation.y = face() + Math.PI - 0.7; } if (!r.pts.length) { r.gone = 1; if (r.in) entered(); } } }
+}
 function entered() { tone(150, 0.16, "triangle", 0.07, 110); noise(0.12, 0.05, 420); S.n++; saveSoon(); if (V.zil && !V.busy) V.zil.p.act("write"); did("went", { n: S.n }); if (!V.told1 && onFoot() && V.dist < 14 && !S.down && !seen("went")) setTimeout(() => { if (onFoot()) herSay("They went in. …Nobody's coming out.", 3.2); }, 2600); V.told1 = 1; }
 
 // ── 📒 ──
@@ -110,12 +120,13 @@ let t = 0; hook("hud", dt => {
         const k = keyNow(); if (k !== V.key) { V.key = k; build(); } stand(); if (d < 26) { if (R.pass(S, today())) saveSoon(); if (ctx.interiors[ROOM]) ctx.interiors[ROOM].warm(); if (S.down && ctx.interiors[CELLAR]) ctx.interiors[CELLAR].warm(); }
         // at night: something in there is humming
         if (night() && !rest() && d < 11) { V.humT -= 0.4; if (V.humT <= 0) { V.humT = 0.8; const n = [220, 262, 247, 220, 196, 220, 294, 262, 247, 196, 165]; V.humI = ((V.humI || 0) + 1) % n.length; tone(n[V.humI], 0.8, "sine", 0.03 * (1 - d / 12), n[V.humI] * 0.98); } if (d < 5 && !V.heard) { V.heard = 1; herSay(T.shut, 3); } } else if (d > 20) V.heard = 0;
-        if (d < 45 && V.next <= 0 && !V.busy) { if (S.back.length && !night() && !V.peds.some(r => r.who)) { if (freed(S.back[0])) { S.back.shift(); saveSoon(); V.next = S.end === "told" ? 4.6 : 9; } else V.next = 1; } else if (open() && !S.back.length && V.peds.length < 2) { (S.end === "told" || S.end === "own") && Math.random() < 0.55 ? leaver() : goer(); V.next = 13 + Math.random() * 12; } else V.next = 2; }
+        if (d < 45 && V.next <= 0 && !V.busy) { if (S.back.length && !night() && !V.peds.some(r => r.who)) { if (freed(S.back[0])) { S.back.shift(); saveSoon(); V.next = S.end === "told" ? 4.6 : 9; } else V.next = 1; } else if ((S.end === "told" || S.end === "own") && open() && V.peds.length < 2) { leaver(); V.next = 16 + Math.random() * 14; } else V.next = 2; }
+        if (d < 60 && open()) { const w = due(); if (w.u >= 0 && w.u < 9 && V.slot !== w.slot) { const r = goer(w.slot, w.u); if (r) V.slot = w.slot; } }
     } catch (e) { if (V.fail !== String(e)) { V.fail = String(e); console.error("[kugel] street", e); } }
 });
 function clear() { drop(); V.key = ""; if (V.zil) { V.zil.p.obj.removeFromParent(); V.zil = null; } for (const r of V.peds) r.p.obj.removeFromParent(); V.peds = []; V.dist = 1e9; }
 function pin(r) { try { const pl = ctx.town.plan; if (!ctx.pins || !ctx.pins.add || !pl || !pl.local || V.pin) return; V.pin = true; const l = pl.local(r.x, r.z, {}); ctx.pins.add({ id: "midwood:tunkels", town: TOWN, local: [Math.round(l.x), Math.round(l.z)], cat: "town", icon: "🥧", name: "Tunkel's Hot Kugel", get sub() { return S.end === "own" ? "half yours" : S.end === "quiet" ? "your table, for life" : "Kings Highway · everybody stays"; }, hidden: () => !live() }); } catch (e) { /* the registry's rules */ } }
 on("town:leave", () => { V.town = null; V.id = null; V.f = null; clear(); }); on("title", clear);
 /** Out of the basement for the first time: on the sidewalk, in her own voice. */
-on("interior:exit", e => { if (!e || (e.id !== CELLAR && e.id !== ROOM)) return; if (e.id === CELLAR && !S.seen.outside) { const n = () => { if (onFoot()) { seen("outside"); herSay(HER.outside[0], 4); } }; setTimeout(n, 1600); } V.next = Math.min(V.next, 2); });
+on("interior:exit", e => { if (!e || (e.id !== CELLAR && e.id !== ROOM)) return; if (e.id === CELLAR && S.down && !S.seen.outside) { const n = () => { if (onFoot()) { seen("outside"); herSay(HER.outside[0], 4); } }; setTimeout(n, 1600); } V.next = Math.min(V.next, 2); });
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(spot); ctx.foot.addSpot(bikes); } }); void F;

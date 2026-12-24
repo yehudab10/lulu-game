@@ -30,6 +30,8 @@ export const THINGS = {
     KitchenTable: { name: "the kitchen table", did: "The table. And the salt with it." }, ShabbosTable: { name: "the long table", did: "The long table. Twelve chairs are very surprised." }, Fridge: { name: "the fridge", did: "The FRIDGE. Something inside fell over. Something with a lid." }, Desk: { name: "the desk", did: "The desk. His pens are facing the wall." },
 };
 
+/** For two: one inside, one at the window. */
+export const FRI = { ask: "👯 Ask a friend to keep watch", asked: "Somebody at the window would be nice. I asked.", go: "I'm the lookout. {who} is at Mr. Grubman's. The big window. If he turns over, I'm a bird.", there: "{who} is at the window. If I hear a bird, I'm furniture.", whistle: "Fweet-fwoo.", bird: ["(asleep) …nice bird…", "(asleep) …it's only a bird…"], birds: "(half asleep) What is it with that BIRD?", out: "She's out. One inch. I was a very good bird." };
 export const HER = {
     first: "One inch. That's all. Then I go home.", push: "Gently.", over: ["That's not an inch. That's a TRIP.", "Too far. He'll SEE that."], under: "It didn't go anywhere. Neither did I.", again: ["And one more thing. One.", "I said one. I SAID one."], done: "One inch. Now out.",
     sugar: "Sugar? On the FLOOR? …That's my shoe. That's my whole shoe, in sugar.", nicer: ["…Huh. It's nicer there.", "That's better. Why is that better? I'm not HERE to make it better."], worse: ["Terrible. Perfect.", "Now nothing in this room agrees with anything."],
