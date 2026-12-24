@@ -109,7 +109,7 @@ export function buildRoom(rt) {
     // ── the people behind the glass ──
     T.H = crowd(rt, 15, "hungry"); T.eaters = []; const n = low() ? 9 : 14; for (let i = 0; i < n; i++) T.eaters.push({ x: -5.6 + (i + 0.5) * 11.2 / n, z: G + 1.42, y: 2.45, woman: i % 2 === 1, c: { top: new THREE.Color(i % 2 ? ["#7B1FA2", "#B71C1C", "#00695C", "#283593"][(i >> 1) % 4] : "#17131B"), hair: new THREE.Color(["#EDEAE4", "#8D8D8D", "#3B2314", "#C77B3B"][Math.floor(hash(i, 2) * 4)]), bot: new THREE.Color("#17131B") }, ph: hash(i, 5) * 6 });
     /** Whoever vanished: at the back, in evening clothes. Nobody says so. */
-    T.behind = c => { const k = T.late = (T.late | 0) + 1; T.eaters.push({ x: [-3.9, 3.7, -1.2, 5.1, 1.3, -5.2, 2.6, -2.6, 0.1, 4.4, -4.6][(k - 1) % 11], z: G + 2.1, y: 2.86, woman: c.key === "npcWoman", late: true, c: { top: new THREE.Color(c.key === "npcWoman" ? "#263238" : "#17131B"), hair: new THREE.Color(c.colors.Hair), bot: new THREE.Color("#17131B") }, ph: k * 1.7 }); };
+    T.behind = c => { const k = T.late = (T.late | 0) + 1; T.eaters.push({ x: [-3.9, 3.7, -1.2, 5.1, 1.3, -5.2, 2.6, -2.6, 0.1, 4.4, -4.6][(k - 1) % 11], z: G + 2.1, y: 2.86, woman: c.key === "npcWoman", late: true, c: { top: new THREE.Color(c.key === "npcWoman" ? "#263238" : "#17131B"), hair: new THREE.Color(c.colors.Hair), bot: new THREE.Color("#17131B") }, own: { top: new THREE.Color(c.colors.Top), hair: new THREE.Color(c.colors.Hair), bot: new THREE.Color(c.colors.Bottom) }, ph: k * 1.7 }); };
     T.look = 0;       // (0 = they eat, 1 = they've all stopped and look down)
     laundry(rt, T);
     T.dispose = () => { for (const k of ["man", "woman"]) if (T.H[k] && T.H[k].dispose) T.H[k].dispose(); };
@@ -123,7 +123,7 @@ export function roomTick(rt, T, dt, t) {
     for (const k of ["man", "woman"]) if (T.H[k]) T.H[k].begin();
     const far = low();
     T.eaters.forEach((e, i) => {
-        const rig = T.H[e.woman ? "woman" : "man"] || T.H.man; if (!rig) return; const k = rig.add(i, e.c, far); if (k < 0) return;
+        const rig = T.H[e.woman ? "woman" : "man"] || T.H.man; if (!rig) return; const k = rig.add(i, T.near && e.own ? e.own : e.c, far && !(T.near && e.late)); if (k < 0) return;
         const chew = Math.max(0, Math.sin(t * 1.4 + e.ph * 3)) * (1 - T.look), yay = T.party || e.up ? 1 : 0, armR = yay ? -2.7 + Math.sin(t * 9 + e.ph) * 0.3 : -0.55 - chew * 0.95; _m.compose(_v.set(e.x, e.y - 0.4 + (e.up ? 0.4 : 0), e.z), q3(0, Math.PI, 0), _s.set(1, 1, 1));
         if (rig.skinned) { const st = e.up ? 0 : 1; Object.assign(_o, { sit: st, legL: -1.5 * st, legR: -1.5 * st, kneeL: 1.45 * st, kneeR: 1.45 * st, bodyX: 0.05 + T.look * 0.12, headX: chew * 0.14 + T.look * 0.3, headZ: Math.sin(t * 0.5 + i * 2) * 0.05 * (1 - T.look), armL: yay ? -2.6 : e.late && !T.look ? -0.55 - Math.max(0, Math.sin(t * 3 + e.ph) * Math.sin(t * 0.4 + e.ph)) * 1.6 : -0.55, armR, armLz: 0, armRz: 0, elbowL: 0.9, elbowR: 0.9 + chew * 0.8 }); rig.posePerson(k, _m, _o); return; }
         rig.pose(k, "Body", _m, q3(0.05, 0, 0), _dp.set(0, 0, 0)); for (const g of ["Leg_L", "Leg_R"]) rig.pose(k, g, _m, q3(-1.5, 0, 0)); rig.pose(k, "Arm_L", _m, q3(-0.55, 0, 0)); rig.pose(k, "Arm_R", _m, q3(armR, 0, 0)); if (rig.parts._rest) rig.pose(k, "_rest", _m);

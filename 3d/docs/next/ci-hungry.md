@@ -3,7 +3,7 @@
 ## HOOKS (for `ci/weave` and anybody else)
 - **API** `ctx.hungry`: `on` · `enter(at?)` · `cur` (a copy) · `last` { how, day, gone: [{ id, how, at }], trust, soup, vote, seed } · `chapter` (0, 1 = the first evening sat through) · `debug.stage(step, { gone, trust, sp })`.
 - **Events**: `hungry:begin` · `hungry:step` { step: arrive | thirteen | soup | parlor | spoon | after } · `hungry:soup` { out, why: low | full, took, gave: [ids] } · `hungry:spoon` { how: slip | tray | own | seen, who?, by? } · `hungry:vote` { out, hers, n, spoon } · `hungry:gone` { id, how, name } · `hungry:done` { how, n, a, b, gave, own, planted }. Stat `hungryEvenings`.
-- **Ends of evening one**: `interval` (the envelope, once a save) · `excused` (the napkin chute) · `left` (paid for a coat).
+- **Ends of the story**: `won` · `dessert` (evening two). **Ends of evening one**: `interval` (the envelope, once a save) · `excused` (the napkin chute) · `left` (paid for a coat).
 - **Saved** (`store("hungry")`): `cur` { step, seed, gone, trust, soup, sp, vote }, `ch`, `paid`, `n`, `last`, `wait` (the day after), `back`.
 - **People**: `ctx.gone` rows `hungry:<id>` (edna, tannen, shmelke, lazer, tamar, malka, rivka, krantz, perel, nochum, zelnik; Mr. Abish never) at the place `seconds`; Zelnik at `tlv-corn` from the next played day.
 - **Power**: rung 3 and up, Mr. Swain has a white card for her (the guest's side, slice 3); from rung 2 Perel knows her. **Who she owes**: `ctx.bank.debt`.
@@ -26,8 +26,9 @@ Mr. Swain, the arrival, thirteen at the table, the soup, the parlor, the spoon, 
 Measured on LOW, upright: 45 draws / 69k triangles in the parlor, 55 / 86k in the ring with everybody in it.
 Trailer moments: `ctx.hungry.debug.stage("thirteen" | "soup" | "spoon" | "after", { gone: [{ id, how }] })`.
 
+## Slice 2, built (2026-12-24)
+Evening two (carry · forks · toast · the last two), the truth, dessert, the win; twelve ways to vanish; the paper, Ima and the house after each end; everybody out and somewhere (`OUT`). Leaving in the middle keeps the evening at its step (`S.keep`). `rules.js` knows several players. Real hands tested (`hungryhands`). New events: `hungry:carry / forks / toast / dessert / out`; `hungry:done.how` also `won` / `dessert`, `ctx.hungry.end`.
+
 ## Left
-- Slice 2: evening two. CARRY, ONE DESSERT TWO FORKS, THE TOAST (the seven more ways to vanish are built, 12 in all: `hungryways`, `HUNGRY_PART=way HUNGRY_HOW=<way>` for pictures); the truth behind the glass; Mr. Abish; dessert; the win (its purse needs a line in `scripts/money-benchmark.mjs`).
 - Slice 3: the guest's side, the best chair (a gamble, a sim), feds / scandal when she tells.
-- Until then Mr. Swain says evening two is being laid.
 - For friends at one table: `ci/manyhands` offers `ctx.hands.open(…)` (contract `3d/docs/next/ci-manyhands.md` on its branch, not on main yet): everybody's hands on the house's door, kind "count", id `hungry:door:<table>`; null without it, so the solo way out stays.
