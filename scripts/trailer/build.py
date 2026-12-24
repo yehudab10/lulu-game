@@ -99,6 +99,14 @@ def take(name, frm, n):
         else: print(f"  !! {name} is {n - i} frames short"); yield from (last for _ in range(n - i)); return
         yield last
     p.stdout.close(); p.wait()
+def steady(frames):      # (the square's screens blink white for ONE picture now and then: such a picture is the one before it, again)
+    light = lambda q: float(((q[::12, ::12] / 255.0) ** 2.2).mean()); a = None; b = None; la = lb = 0.0
+    for q in frames:
+        lq = light(q)
+        if a is None and b is None: b, lb = q, lq; continue
+        if a is not None and lb - max(la, lq) > 0.012 and abs(lq - la) < 0.5 * (lb - la): b, lb = a, la
+        yield b; a, la, b, lb = b, lb, q, lq
+    if b is not None: yield b
 strips = {}; spots = {}
 def strip(id_):
     if id_ not in strips:
@@ -120,7 +128,7 @@ def pane(im, e=0.0):
 def shake(im, i):      # (the bang: the picture itself jumps, for a third of a second)
     a = 26 / S * np.exp(-i / 3.2); dx, dy = int(round(a * np.sin(i * 2.4 + 1))), int(round(a * np.cos(i * 3.1))); m = int(28 / S); q = np.pad(im, ((m, m), (m, m), (0, 0)), "edge"); return q[m + dy:m + dy + h, m + dx:m + dx + w]
 for c in cuts:
-    n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([0, 0, 0] if c["black"] == "#000" else [20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade", {"gamma": 0.95, "sat": 1.1}); L = lut(gr) if gr else None
+    n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([0, 0, 0] if c["black"] == "#000" else [20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); src = steady(src) if c.get("steady") else src; gr = c.get("grade", {"gamma": 0.95, "sat": 1.1}); L = lut(gr) if gr else None
     for i, im in enumerate(src):
         if "zoom" in c:      # (a closer look, so the words in a bubble are read on a phone: how much, around where)
             z_, zx, zy = c["zoom"][shape]; zw, zh = w / z_, h / z_; x0 = min(max(0, zx * w - zw / 2), w - zw); y0 = min(max(0, zy * h - zh / 2), h - zh); im = np.asarray(Image.fromarray(im).resize((w, h), Image.LANCZOS, box=(x0, y0, x0 + zw, y0 + zh)))
