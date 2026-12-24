@@ -26,9 +26,20 @@ been able to say what IT is ("If I knew, would I sell hatches? I'd sell IT."). N
 - **Her bunker is her own copy** (like her house): friends see her walk up and climb in, not the inside.
 - **One bathroom.** It is never for sale. Mendy: "It's a design choice."
 
-## Status
-- 2026-12-23: steps 1 + 2 built, played by tests, looked at upright + sideways; waiting to be landed by the coordinator.
-- Look at any corner: `BUNKER_IN=show|new|used BUNKER_LOOK="x,z,heading;…" BUNKER_JS="…" SMOKE3D_ONLY=bunkerlook node scripts/smoke3d.js --shots` (its header).
+- **The clinic means well** (the miracle cure and the retreat are `evil`'s): nothing in it does anything, everybody in it believes a bit, nobody is sick,
+  nobody is laughed at for being old or for a face. It's soup.
+- **Two days = two days she plays**, by realestate's `today()`. The face is her model's own (new Lulu); on a device with the old body only the speech is stiff.
 
-## Left
-Steps 3 and 4. For step 3 the pieces are there: `LS.on` = who comes, `R.plates` = whose bed, Hershel in the bathroom (`LS.did.hershel === "bath"`), `SCOPE` act `blow` = the leaf blower.
+## Status / hand-over
+- 2026-12-23: steps 1 + 2 on main. Steps 3 + 4 built, ON, played by tests, looked at upright + sideways.
+- Look at any corner of the bunker: `BUNKER_IN=show|new|used BUNKER_LOOK="x,z,heading;…" BUNKER_JS="…" SMOKE3D_ONLY=bunkerlook node scripts/smoke3d.js --shots` (its header).
+  The clinic: `SMOKE3D_ONLY=bunkerforever node scripts/smoke3d.js --shots`, `BUNKER_UP=1` for upright.
+- Test knobs: `ctx.bunker.debug` (`SV`, `LS`, `FS` = the three saves · `F.holy`, `Still.FF.holy` = is it Shabbos · `reset()`).
+- Where the words are: `data.js` (Mendy, Zalmen, the parts), `people.js` (the list), `drilldata.js` (the evening), `fdata.js` (the clinic), `connect/tales.js` (what people tell later).
+
+## Ideas left
+A second film · an evening with another false alarm (a row in `drilldata.js › INCIDENTS` is a small thing in it, not a new evening) · her tenants asking to rent a bed ·
+Dr. Shtern's own office · on the old body a face that holds still.
+
+## Not tested
+A real phone or a real controller (only emulated) · two live players at the lot.

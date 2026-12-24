@@ -199,8 +199,8 @@ module.exports = {
       await t.frames(4);
       await g(`ctx.foot.start("droveOff")`);
       if (!await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "she's out on foot in Midwood", 30000)) return;
-      for (const who of ["driver", "bubby"]) {
-        const ok = await g(`(() => { const r = ${D}.LIFE.people.find(p => p.id === "${who}"); if (!r) return false; const F = ctx.foot.debug.F, o = r.p.obj.position; F.pos.set(o.x + Math.sin(r.face) * 1.5, 0, o.z + Math.cos(r.face) * 1.5); return true; })()`);
+      for (const who of ["driver", "bubby"]) {       // (r.k = 0: her first line — a day starts anywhere in the list)
+        const ok = await g(`(() => { const r = ${D}.LIFE.people.find(p => p.id === "${who}"); if (!r) return false; r.k = 0; const F = ctx.foot.debug.F, o = r.p.obj.position; F.pos.set(o.x + Math.sin(r.face) * 1.5, 0, o.z + Math.cos(r.face) * 1.5); return true; })()`);
         t.check(`the ${who} is in town`, ok);
         if (!ok) continue;
         await t.frames(5);
@@ -349,11 +349,11 @@ module.exports = {
       }
       t.check(`no parked car in plain sight is culled with its cluster (${seen} checked)`, seen > 50 && !hid.length, hid.slice(0, 6).join(" "));
       t.check("Midwood's parked cars are solid + tagged (sedans and minivans)", await g(`(() => { const P = ${D}.S.T.pcars; return P.length > 100 && P.some(p => /sedan/.test(p.key)) && P.every(p => p.cols.length === 2 && p.tag.parts && p.tag.parts.length); })()`));
-      // on foot by a parked car-service sedan: ✋ HOTWIRE, and she drives off in a sedan
+      // on foot by a parked car-service sedan: ✋ HOTWIRE, and she drives off in a sedan (one that LOOKS it: a sedan's place may hold a wagon, carshape.js)
       await g(`ctx.foot.start("droveOff")`);
       if (!await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "on foot (Midwood parked)", 30000)) return;
       const ok = await g(`(() => { const T = ${D}.S.T, O = ${D}.PL.ORIGIN, F = ctx.foot.debug.F; let best = null, bd = 1e9;
-          for (const p of T.pcars) { if (p.gone || p.live || !/sedan/.test(p.key)) continue; const d = Math.hypot(O.x + p.x - F.pos.x, O.z + p.z - F.pos.z); if (d < bd) { bd = d; best = p; } }
+          for (const p of T.pcars) { if (p.gone || p.live || !/sedan/.test(p.key) || (p.shape && p.shape !== "sedan")) continue; const d = Math.hypot(O.x + p.x - F.pos.x, O.z + p.z - F.pos.z); if (d < bd) { bd = d; best = p; } }
           if (!best) return false; window.__fp = best; F.pos.set(O.x + best.x + Math.cos(best.rot) * 1.7, 0, O.z + best.z - Math.sin(best.rot) * 1.7); return true; })()`);
       if (!ok) { t.check("a parked sedan to hotwire", false); return; }
       await t.frames(12);

@@ -60,13 +60,13 @@ export function clipboard(rt, done) {
 }
 export const CLIP = { x: W - 0.06, y: 1.52, z: -0.4 };
 /** Its nail on the wall, the ✋, the names on the beds; Ima, if she's come to see. */
-export function hang(rt, sheet, plate) {
+export function hang(rt, sheet, plate, drill = false) {
     const k = new Bag(), { x, y, z } = CLIP; k.box(0.03, 0.62, 0.46, "#9A6B43", x, y, z); k.box(0.012, 0.52, 0.4, "#FFFBEF", x - 0.02, y - 0.03, z); k.box(0.04, 0.07, 0.17, "#B0BEB6", x - 0.02, y + 0.29, z); k.cyl(0.012, 0.012, 0.3, "#F2A33A", x - 0.05, y - 0.2, z + 0.28, { rx: 0.15 }, 7); put(rt, k, "BunkerClipboard");
     const paper = (g, w, h) => { g.fillStyle = "#FFFBEF"; g.fillRect(0, 0, w, h); words(g, "WHO COMES DOWN", w / 2, h * 0.07, h * 0.065, "#A8503C", w * 0.9); const P = R.plates(LS); P.forEach((n, i) => { const q = h * (0.16 + i * 0.075); g.strokeStyle = "rgba(60,80,120,.25)"; g.lineWidth = 1; g.beginPath(); g.moveTo(w * 0.06, q + h * 0.032); g.lineTo(w * 0.94, q + h * 0.032); g.stroke(); g.textAlign = "left"; g.font = `700 ${h * 0.052}px Fredoka, Arial, sans-serif`; g.fillStyle = "#33403D"; g.fillText(`${i + 1}. ${n || (LS.signed ? "" : "?")}`, w * 0.09, q); }); };
     sheet.add(0.38, 0.5, x - 0.03, y - 0.03, z, -Math.PI / 2, paper, { px: 300, name: "clip" });
     const fresh = () => { R.plates(LS).forEach((n, i) => sheet.redraw("bed" + i, plate(i, false, n))); sheet.redraw("clip"); }; fresh();
     rt.hot({ id: "bk_list", x: x - 0.75, z, r: 1.15, label: () => (LS.signed ? "📋 Change the list" : "📋 Write down who comes"), action: () => clipboard(rt, n => { fresh(); rt.lulu.act("write"); rt.bubble(!LS.on.length ? LL.none : pick(LL.done), rt.lulu.obj, 3); void n; }) });
-    if (LS.on.includes("ima") && !LS.did.hershel && LS.seen > 0) cousin(rt, fresh).catch(e => console.warn("[bunker] cousin", e));
+    if (drill) { rt.hots = rt.hots.filter(h => h.id !== "bk_list"); return fresh; } if (LS.on.includes("ima") && !LS.did.hershel && LS.seen > 0) cousin(rt, fresh).catch(e => console.warn("[bunker] cousin", e));
     return fresh;
 }
 
