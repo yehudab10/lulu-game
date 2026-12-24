@@ -9,7 +9,7 @@ export const N = {
     home: { flat: 12, share: 0.0011, floor: 0.35 },       // a home: 12 + 0.11 % of its price a week; the second one and on cost 35 % of that
     ship: { share: 0.0004 },                              // 0.04 % of the ship a week
     file: { take: 0.2, load: 1.15 },                      // how fast the file learns, and what they put on top
-    pays: { dent: 0.6, tow: 1, other: 1, home: 0.9, ship: 0.7 },     // of what it cost her
+    pays: { dent: 0.6, tow: 1, home: 0.9, ship: 0.7, er: 0.6 },     // of what it cost her
     argue: [1, 0.75, 0.5], offer: 0.5,                    // found the line at once · second try · third; "take what they offer"
     claimDays: 14,                                        // then they send the offer by themselves: nothing is lost for not walking in
     ima: { days: 14, tell: 3, poor: 200, more: 7 },       // everybody starts on Ima's policy; a word three days before; under 200 coins Ima keeps her on a week longer
