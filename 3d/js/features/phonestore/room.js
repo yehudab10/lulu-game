@@ -107,7 +107,8 @@ function build(rt) {
         }, { px: 256 });
         card.mesh.position.set(x + 0.34, 0.925, z); card.mesh.rotation.set(-Math.PI / 2, 0, Math.PI / 2); rt.add(card.mesh);
     });
-    for (let i = 0; i < 8; i++) {
+    const PC = ctx.computer && ctx.computer.on && ctx.computer.shelf;          // (💻 Kumquat's computers take the back half of the demo table: features/computer/kumquatstore.js)
+    for (let i = 0; i < (PC ? 4 : 8); i++) {
         const p = PHONES[(i % 3) + 1], z = tz0 + 0.35 + (i >> 1) * 0.95 + (i & 1) * 0.35, x = 2.85 + ((i & 1) ? 0.25 : -0.25);
         const ph = phoneObj(p, i + 2, i % 4 === 1 ? CASES[1 + (i % 5)].hex : null);
         const holder = new THREE.Group(); holder.position.set(x, 0.935, z); holder.rotation.set(-Math.PI / 2, 0, (i & 1) ? 0.25 : -0.2);
@@ -149,12 +150,13 @@ function build(rt) {
     const tee = { Top: "#FF8A3D", Bottom: "#37474F" };
     rt.person("maven", "npcMan", { x: 0, z: 4.0, ry: Math.PI }, { name: L.maven, colors: tee });
     rt.person("maven2", "npcWoman", { x: -4.25, z: -0.3, ry: Math.PI / 2 }, { name: "Rivky the Maven", colors: { Top: "#FF8A3D", Bottom: "#455A64" } });
-    rt.person("shopper", "npcMan", { x: 1.6, z: 0.2, ry: Math.PI / 2 }, { name: "a man trying every phone", colors: { Top: "#37474F", Bottom: "#212121" } });
+    rt.person("shopper", "npcMan", PC ? { x: 4.12, z: -1.1, ry: -Math.PI / 2 } : { x: 1.6, z: 0.2, ry: Math.PI / 2 }, { name: "a man trying every phone", colors: { Top: "#37474F", Bottom: "#212121" } });
     kit.bell();
     rt.data.did = false;
     rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { const o = rt.byId.maven; if (o && !rt.disposed) kit.react(o.p, "phonestore", "enter", t => rt.bubble(t, o.p.obj, 2.8), { enter: L.hi }); } });
     rt.every(9, 15, rt2 => { const s = rt2.byId.shopper; if (s && !rt2.busy) rt2.bubble(pick(["This one's faster. I can feel it.", "Is this the new one or the old new one?", "*taps* …*taps harder*"]), s.p.obj, 2.4); });
     // ── what she can do ──
+    if (PC) PC(rt);
     rt.hot({ id: "phones", x: -1.75, z: -0.4, r: 1.5, label: L.table, action: rt2 => phonesCard(rt2) });
     rt.hot({ id: "maven", x: 0, z: 2.25, r: 1.3, who: "maven", label: L.talk, action: rt2 => ask(rt2) });
     rt.hot({ id: "demo", x: 1.75, z: -1.2, r: 1.2, label: "📱 Try a demo phone", action: rt2 => { tone(880, 0.05, "sine", 0.06); rt2.data.did = true; return rt2.say("", pick(DEMO), { emoji: "📱", color: "#FF8A3D" }); } });
@@ -163,8 +165,10 @@ function build(rt) {
 // Dovi asks what she's after (she gets what she came for: one short menu, "not now" goes back out)
 async function ask(rt) {
     const o = rt.byId.maven;
-    const i = await rt.choose(L.maven, pick(["What can I do for you?", "What are we upgrading today?", "Phone? Case? Existential advice?"]),
-        ["📱 A new phone", "🎨 A case", "💬 Just saying hi", "Not now"], { emoji: "🍊", color: "#FF8A3D", person: o });
+    const X = ctx.computer && ctx.computer.on && ctx.computer.mavenRows ? ctx.computer.mavenRows() : [], T = ["📱 A new phone", "🎨 A case", "💬 Just saying hi", "Not now"]; T.splice(2, 0, ...X.map(x => x[0]));
+    let i = await rt.choose(L.maven, pick(["What can I do for you?", "What are we upgrading today?", "Phone? Case? Existential advice?"]),
+        T, { emoji: "🍊", color: "#FF8A3D", person: o });
+    if (X[i - 2]) return X[i - 2][1](rt); if (i > 1) i -= X.length;
     if (i === 0) return phonesCard(rt);
     if (i === 1) return casesCard(rt);
     if (i === 2) { rt.data.did = true; return rt.say(L.maven, pick(L.hi), { emoji: "🍊", color: "#FF8A3D", person: o }); }

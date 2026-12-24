@@ -45,6 +45,6 @@ export const L = {
     /** The phone's one row. */
     row: "Make and change apps", at: near => `At a computer now. The nearest is ${near}.`, home: "At a computer now. Yours is on the desk in your room.", lesson: near => `Your lesson waits at a computer: ${near}.`,
     // (a laptop in her bag)
-    bag: "Open your laptop", inBag: "It's in your bag.", stand: "Not standing up. A bench, a chair or the car.", moving: "Pull over first.", busy: "Not right now.",
+    bag: "Open your laptop", inBag: "It's in your bag.", stand: "Not standing up. A bench, a chair or the car. The hood is fine too.", moving: "Pull over first.", busy: "Not right now.",
     here: "It's right here. Sit down at it.", door: "You're right outside. Go in.", map: "It's on your Map.", nomap: near => `The nearest is ${near}.`,
 };
