@@ -64,7 +64,7 @@ const tall = [
   { shot: "away", from: 0.1, sec: 4.95, snd: -10, words: [["logo", 0.05, 99], ["store", BAR * 0.75, 99], ["visit", BAR * 1.25, 99], ["tCall", 2 * BAR + 0.6, 99]], song: LAST - 2 * BAR },
 ];
 // the whole story upright (a WhatsApp status: under 60 s): the wide cut with the upright takes
-const G = { play: { from: 0.3 }, home: { from: 0.4 }, coaster: { grade: { gamma: 1.25, gain: 1.08, sat: 1.0 } } };
+const G = { play: { from: 2.1 }, home: { from: 0.4 }, coaster: { grade: { gamma: 1.25, gain: 1.08, sat: 1.0 } } };
 const story = wide.map(c => Object.assign({}, c, G[c.shot]));
 module.exports = { BAR, TITLES, wide, tall, story };
 if (require.main === module) console.log(JSON.stringify(module.exports));
