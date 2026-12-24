@@ -13,13 +13,13 @@ import { Bag } from "../broadway/kit.js";
 import { G as L, HO, CAST2 } from "./data.js";
 import * as R from "./rules.js";
 import { RM, seatOf, moveUp } from "./room.js";
-import { alive, sitAt } from "./people.js";
+import { alive, sitAt, send } from "./people.js";
 import { vanish } from "./vanish.js";
 import { S, settleUp, heat, note } from "./state.js";
 
 const Y = 2.45, GZ = RM.glass, HER = { x: 1.66, z: GZ + 0.36 }, fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)), pick = a => a[Math.floor(Math.random() * a.length)], row = id => CAST2.find(c => c.id === id);
 /** Down through the glass · the two of them from outside, with the whole dinner behind them. */
-const down = (r, tall) => (tall ? { eye: [0.75, Y + 2.0, GZ + 0.8], look: [0.05, 0.75, 4.4], fov: 60 } : { eye: [0.75, Y + 1.75, GZ + 0.85], look: [0.25, 0.8, 4.6], fov: 50 }), beside = (r, tall) => (tall ? { eye: [2.25, Y + 1.75, GZ - 3.3], look: [2.4, Y + 1.05, GZ + 0.6], fov: 56 } : { eye: [2.1, Y + 1.6, GZ - 2.7], look: [2.2, Y + 1.12, GZ + 0.6], fov: 44 });
+const down = (r, tall) => (tall ? { eye: [0.75, Y + 2.0, GZ + 0.8], look: [0.05, 0.75, 4.4], fov: 60 } : { eye: [0.75, Y + 1.75, GZ + 0.85], look: [0.25, 0.8, 4.6], fov: 50 }), beside = (r, tall) => (tall ? { eye: [2.1, Y + 1.75, GZ - 3.5], look: [2.16, Y + 1.05, GZ + 0.6], fov: 60 } : { eye: [2.1, Y + 1.6, GZ - 2.7], look: [2.2, Y + 1.12, GZ + 0.6], fov: 44 });
 
 async function scene(X) {
     const { rt, B } = X, T = B.T; X.film.pad = 6; B.bibbed = false; await X.cut(() => {
@@ -71,7 +71,10 @@ export async function host(X, K) {
     const o = R.hosted(n, heat(), B.test && B.test.dice != null ? B.test.dice : Math.random()); note("hosted", Object.assign({ n }, o));
     // (the takings are in her hand before the knock; what the law takes, it takes from her pocket as far as it goes)
     if (n) wallet.add(o.take);
-    if (o.raid) { T.look = 1; tone(70, 0.4, "square", 0.2, 50); snd("thud"); await X.wait(0.6); snd("thud"); await X.wait(0.8); await X.say("A knock", HO.raid[0], { emoji: "🚪", color: "#37474F", noPerson: true }); await X.say("An inspector", HO.raid[1], { emoji: "📋", color: "#37474F", noPerson: true }); X.lulu(HO.raidLulu, 3); await X.wait(2.4); const t = Math.min(wallet.coins, o.pay); if (t > 0) { wallet.spend(t); H.toast(`−${t.toLocaleString("en-US")} 💰`, "red"); } await pearls(X, HO.raidEnd); settleUp("raided", { take: 0 }); }
+    if (o.raid) { T.look = 1; tone(70, 0.4, "square", 0.2, 50); snd("thud"); await X.wait(0.6); snd("thud"); X.film.shot((r, tall) => ({ eye: [0.8, 1.7, -7.4], look: [0, 1.35, -13.9], fov: tall ? 60 : 48 }), { hard: true }); await X.wait(0.8); await X.say("A knock", HO.raid[0], { emoji: "🚪", color: "#37474F", noPerson: true });
+        const men = [["#33495E", -0.55], ["#8D6E63", 0.6]].map(([c, x], j) => { const q = rt.person("hg:law" + j, j ? "npcWoman" : "npcMan", { x, z: -14.3, ry: 0 }, { name: "An inspector", colors: { Top: c, Bottom: "#263238", Hair: j ? "#3B2314" : "#8D8D8D" }, collide: false, faceLulu: false }), b = new Bag(); b.slab("#FFF8E1", 0, -0.47, 0.13, 0.22, 0.02, 0.28); (q.p.limbs.Arm_L || q.p.obj).add(b.mesh(T.own)); return q; }), k = { v: 0 }; X.tw(k, { v: 1 }, 0.5, "out", () => T.doors(k.v)); SFX.creak(); await Promise.all(men.map((q, j) => send(B, q, [[j ? 0.6 : -0.55, -10.6]], 2.4))); X.ok();
+        // (and then everybody does what they've been taught)
+        await X.cut(() => { men.forEach((q, j) => { const o = q.p.obj; B.move = B.move.filter(m => m.q !== q); q.stunt = false; o.position.set(j ? 0.33 : -0.33, 0, -0.9); o.rotation.y = 0; }); X.film.shot((r, tall) => (tall ? { eye: [0, 3.5, -5.0], look: [0.3, 1.9, 6], fov: 60 } : { eye: [0, 3.1, -3.9], look: [0.4, 1.95, 6], fov: 50 }), { inS: 0.01, hard: true }); }); await X.wait(0.6); noise(0.18, 0.25, 1500); tone(196, 0.5, "sawtooth", 0.08, 190); for (const id of alive(B)) { const z = B.Q.get(id), a = z.p.obj, y = Math.atan2(HER.x - a.position.x, HER.z - a.position.z); z.ry = a.rotation.y = y; z.pose = { point: true }; a.position.x += Math.sign(a.position.x) * 0.35; T.chair(id, { x: a.position.x + Math.sign(a.position.x) * 0.5, z: a.position.z }); } await X.wait(1.4); men[0].p.act("write"); men[1].p.act("look"); await X.say("An inspector", HO.raid[1], { emoji: "📋", color: "#37474F", person: men[0] }); X.film.shot(beside, { hard: true }); X.lulu(HO.raidLulu, 3); await X.wait(2.4); const t = Math.min(wallet.coins, o.pay); if (t > 0) { wallet.spend(t); H.toast(`−${t.toLocaleString("en-US")} 💰`, "red"); } await pearls(X, HO.raidEnd); settleUp("raided", { take: 0 }); }
     else { const sw = { emoji: "🍽️", color: "#37474F", noPerson: true }; await X.say("Mr. Swain", n ? fill(HO.after[0], { n: o.take.toLocaleString("en-US") }) : HO.none, sw); if (n) await X.say("Mr. Swain", HO.after[1], sw); settleUp("hosted", { heat: o.heat, take: o.take }); }
     B.phase = "end"; rt.def.luluPost = null; rt.leave(); return null;
 }
