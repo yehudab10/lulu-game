@@ -27,5 +27,5 @@
 - Slice 1: the steps, the talk, the paper, the lookalike. Slice 2: the Bureau of Whereabouts + the board, solving it.
 
 ## Left
-- `ctx.late?.gone` (ci/latelulu, off for now): the town tells her tales about herself; and one line for this feature in `features/estate/map.js` when that is on main.
+- `ctx.late?.gone` (ci/latelulu, off for now): the town tells her tales about herself (its line in `features/estate/map.js` is in).
 - With `ctx.hands` (ci/manyhands, not on main yet): the town's one big board, everybody there pins a string together (id "missing:board:" + the week).
