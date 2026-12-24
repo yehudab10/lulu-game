@@ -27,6 +27,8 @@ export const EXTRA = {
     hershel: { id: "hershel", name: "Cousin Hershel", beds: 1, kin: 1, key: "npcMan", look: C("#C9A06A", "#6D4C41", "#7A5A3A"), on: ["Thank you, cousin. I don't eat much. I eat OFTEN."], off: ["It's all right. I'll stand somewhere. I'm used to standing. I have a chair, but I'm used to standing."] },
     pfeffer: { id: "pfeffer", name: "Mr. Pfeffer (he was here first)", short: "Mr. Pfeffer", beds: 1, key: "npcMan", look: C("#9DB7D6", "#9DB7D6", "#CFCFCF"), on: ["Guests! I'll make more Tuesday."], off: ["You crossed me out? I LIVE here."] },
 };
+/** Bodies the list doesn't name: who comes with whom. */
+export const WITH = { ima: { id: "abba", name: "Abba", key: "npcMan", look: C("#546E7A", "#2B2F3A", "#5D4E46") }, fayge: { id: "ash", name: "Ash", key: "npcMan", look: C("#8D6E63", "#3E4A56", "#2B2320") } };
 /** A tenant of hers (features/landlady): their name, these words. */
 export const TENANT = { on: ["My landlady has a bunker and I'm IN it. Do I pay two rents?", "I told the whole family. They'd like to know if you have a cousin with a hole."], off: ["So the roof I have is yours, and the roof under the ground is ALSO yours, and that one I can't have. Fine.", "I'm not asking to live there. I live in your OTHER house. I'm asking why not."], bribe: { say: "I'll pay the rent on time. On TIME. You don't know what that does to me.", fx: { perk: "rested" } } };
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // 🚁 One look at the trip without playing it all: node scripts/chopper/look.js <out dir> <where…> [up] [night] [low|medium|high]
-//   where: desk · stairs · roof · seat · lift · town · home · road · held · cover · eyes · land · down · pool · shoe · field — each takes a few seconds once the town stands.
+//   where: desk · stairs · roof · seat · lift · town · home · road · held · cover · eyes · land · down · pool · shoe · field · puffs · harbor · pier (through the cloud) — each takes a few seconds once the town stands.
 const L = require("../looktest/lib.js"), path = require("path"); const A = process.argv.slice(2), OUT = A[0], up = A.includes("up"), night = A.includes("night"), touch = A.includes("touch"), tier = A.find(a => ["low", "medium", "high"].includes(a)) || "medium", W = A.slice(1).filter(a => !["up", "night", "touch", "low", "medium", "high"].includes(a));
 (async () => {
-  const s = await L.open({ enable: "all", quality: tier, viewport: up ? { width: 390, height: 844 } : { width: 844, height: 390 }, scale: 1, touch, save2: { totalCoins: 5000 } }), field = W.some(w => ["land", "down", "pool", "shoe", "field", "walk", "out"].includes(w)), town = field ? "lakewood" : "midwood";
+  const s = await L.open({ enable: "all,manhattan,coney,yacht,airport", quality: tier, viewport: up ? { width: 390, height: 844 } : { width: 844, height: 390 }, scale: 1, touch, save2: { totalCoins: 5000 } }), field = W.some(w => ["land", "down", "pool", "shoe", "field", "walk", "out"].includes(w)), town = field ? "lakewood" : "midwood";
   await s.g(`(L3.startRun({ mode: "cruise", quick: true }), ctx.town.load("${town}"), true)`); await s.until(`__lulu3d.ctx.town.loaded("${town}")`, "models", 90000);
   await s.g(`(ctx.town.enter({ town: "${town}", exitS: ctx.town.exitOf("${town}"), speed: 0 }), true)`); await s.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "in", 60000);
   await s.g(`(ctx.foot.start("droveOff"), ctx.atmos.debug.time("${night ? "night" : "noon"}"), ctx.atmos.debug.freeze(true), ctx.atmos.debug.weather("clear", 0, true), ctx.chopper.debug.C.force.shut = false, ctx.chopper.debug.C.force.storm = false, true)`); await s.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.phase === "walk" && !!__lulu3d.ctx.chopper.site()`, "on foot", 30000);
@@ -13,6 +13,12 @@ const L = require("../looktest/lib.js"), path = require("path"); const A = proce
   const to = async p => { for (let i = 0; i < 40; i++) { const q = await step(2, `${R}.phase === "${p}"`); if (q === p) return true; if (q === "none") break; } console.log("never", p); return false; }, cut = async (u, view = 0) => { await to("fly"); await s.g(`(() => { const r = ${R}; for (const k of ["ask", "take", "traffic", "jfk", "bus"]) r.said.add(k); r.s = r.path.len * ${u}; r.ft = r.path.tAt(r.s); r.view = ${view}; r.viewT = 99; r.snap = true; return true; })()`); await step(3); await s.frames(14); };
   const busy = () => s.L(`import("./js/features/town/detail.js").then(m => m.debug.busy)`); for (let i = 0; i < 60 && await busy(); i++) await s.frames(6);
   for (const w of W) {
+    if (["puffs", "harbor", "pier", "round"].includes(w)) {          // (through the cloud: the towns change on the real clock, the rest is stepped)
+      if (!await s.g(`!!${R}`)) { await stand(-4.4, 9.2); await s.g(`ctx.chopper.book("manhattan").then(() => true)`); await to("fly"); await s.g(`(${R}.said.add("ask"), ${R}.viewT = 99, true)`); }
+      if (w === "puffs") await step(60, `${R}.path.len - ${R}.s < 400`); else if (await s.g(`${R}.sky === "out"`)) { for (let i = 0; i < 400 && await s.g(`!!${R} && ${R}.sky === "out"`); i++) { await step(0.5, `${R}.phase === "cloud"`); await s.frames(4); } }
+      if (w === "harbor") { await step(60, `${R}.s > 640`); await s.g(`(${R}.viewT = 99, true)`); await step(1.5); } if (w === "pier") { await to("down"); await step(1.4); } await s.frames(16); await shot(w); const i = await L.info(s); console.log(w, await s.g(`${R} ? ${R}.phase : "off"`), i.calls, Math.round(i.tris / 1000) + "k"); continue;
+    }
+    if (w === "list") { await stand(-4.4, 9.2); await s.g(`(ctx.chopper.debug.S.trips = 3, ctx.chopper.debug.S.roofs = 1, ctx.chopper.debug.S.met = 1, ctx.chopper.debug.talk(), true)`); await s.until(`__lulu3d.ctx.dialogOpen`, "talk", 9000); await s.frames(60); await shot(w); continue; }
     if (w === "desk") { await stand(-4.4, 12.5); await s.frames(40); await shot(w); continue; } if (w === "field") { await stand(4, 17); await s.frames(40); await shot(w); continue; }
     if (!await s.g(`!!${R}`) && !(await s.g(`ctx.chopper.flying`))) await stand(...(field ? [-3.4, 8.2] : [-4.4, 9.2]));
     if (!await s.g(`!!${R}`)) await s.g(`ctx.chopper.book("${field || w === "home" ? "round" : "far"}").then(() => true)`);

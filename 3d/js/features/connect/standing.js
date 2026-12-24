@@ -58,6 +58,27 @@ export const STANDING = [
         "They said you moved to {street}. Is it true there's PARKING? Don't lie to me."],
         ima: ["Your bed is made. I'm not saying anything. It's just made. In case the highway is closed. For a month."],
         food: ["All the way from Lakewood for a slice? They have pizza there. …You're right. They don't."] } },
+    // ── the big things: who lives next to them ──
+    { id: "herYacht", has: () => ctx.yacht && ctx.yacht.owned && !ctx.yacht.towed && { name: String(ctx.yacht.name || "your boat").replace(/^the /i, "") }, say: { any: [
+        "I used to see the ocean from my bench. Now I see the {name}. I know all her windows. The third one needs a wipe.",
+        "Is it true there's a room on the {name} just for HATS? Don't tell me. I'll be up all night. …Is it?"],
+        food: ["The captain of the {name} was in. He ordered fish. I said, you work on the OCEAN. He said, that's where they live. That's private."], ima: ["Does somebody LOCK that boat? People can just float up to it."],
+        gems: ["You took something of mine out on the water? In the WIND? *sits down* …Tell me it came back."] } },
+    { id: "herHelicopter", has: () => ctx.chopper && ctx.chopper.on && f("chopper").mine && true, say: { any: [
+        "That's YOUR helicopter? Every time it goes over, my kugel falls. Fly higher. Or eat flatter kugel.",
+        "My husband waves at your helicopter. He thinks it's the news. Wave back once. It would mean so much to him."],
+        ima: ["I heard you go over at four o'clock. I know it was you. You came back for your sweater."] } },
+    { id: "herBunker", has: () => ctx.bunker && ctx.bunker.own && true, say: { any: [
+        "I hear you have beds under the ground. I'm quiet, I'm small, and I make a cholent. I'm only SAYING.",
+        "Is it true there's one bathroom down there? So it's not the end of the world I'm worried about. It's the line."],
+        money: ["I put your bunker under \"property.\" Then I put it under \"under property.\""] } },
+    { id: "herPeople", has: () => ctx.bigshot && ctx.bigshot.people && ctx.bigshot.people().length >= 2, say: { any: [
+        "What do you pay the one who holds the cup? My son holds a cup. He's very good at it. He's thirty-four.",
+        "I said good morning to you, and three men said it back. It was very nice. I felt like a choir."],
+        food: ["Your people eat standing up. All of them. In a ROW. I gave them a table. They stood next to it."], ima: ["Your friends came in with you and nobody took off their shoes. Four grown men. Shoes."] } },
+    { id: "herArt", has: () => ctx.art && ctx.art.on && ctx.art.owned().filter(o => o.kind !== "post" && o.place).length >= 3, say: { any: [
+        "I hear you have PAINTINGS now. My wall has a crack in it that looks like my uncle. Make me an offer."],
+        art: ["The ones you took home. Do you say good morning to them? …Good. Don't. They have to be lonely, or they go down in price."], ima: ["I looked at your painting for an hour. Then I straightened it. Then a man called and said it was straight BEFORE."] } },
     { id: "machines", has: () => ctx.route && ctx.route.on && ctx.route.S.machines.length, say: { any: [
         "Your snack machine gave me TWO bags. I've been waiting for you. Here. Take one back. I ate it.",
         "I kicked your machine. I'm sorry. It kicked first."] } },

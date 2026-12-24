@@ -67,6 +67,8 @@ export function build(rt, has, sheet, { show = false } = {}) {
     for (const s of [-1, 1]) k.box(0.07, 0.12, D * 2, "#4D5C54", s * (W - 0.03), 0.06, 0);
     for (const id in ARCH) if (has(id)) frame(k, ARCH[id].s, ARCH[id].z);
     put(rt, k, "BunkerIron", "shell");
+    // 🖼️ a picture hangs BETWEEN two ribs: the gallery feels a wall at a few points across a piece and a thin rib slips through, so each rib has a wider one nobody sees
+    if (!show) { const f = new Bag(); for (const s of [-1, 1]) { for (const z of [-4.94, -2.5, 0, 2.5, 4.94]) f.box(0.14, SP, 0.56, "#6B7A70", s * (W - 0.06), SP / 2, z); for (const z of [-10.1, -8.4, -6.7, -5.2]) f.box(0.1, HALL.h, 0.56, "#6B7A70", s * (HALL.x - 0.04), HALL.h / 2, z); } const g = put(rt, f, "BunkerRibFeelers", "shell", false), m = rt.own(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); g.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = o.receiveShadow = false; o.renderOrder = 99; } }); }
     for (const id in ARCH) if (!has(id)) { const A = ARCH[id]; sheet.add(AW * 2, AH, A.s * (W - 0.03), AH / 2, A.z, -A.s * Math.PI / 2, chalk(L.chalk[id]), { px: 90 }); }
     // what stands in her way
     col("sl", -99, -0.86, -D - 0.35, -D + 0.1); col("sr", 0.86, 99, -D - 0.35, -D + 0.1); col("hl", -99, -HALL.x + 0.12, -99, -D); col("hr", HALL.x - 0.12, 99, -99, -D);
