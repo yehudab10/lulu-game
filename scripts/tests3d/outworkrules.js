@@ -6,7 +6,7 @@ module.exports = {
     const path = require("path"), url = require("url"), imp = f => import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", f)).href);
     const R = await imp("outwork/rules.js"), D = await imp("outwork/data.js"), Y = await imp("yacht/data.js"), C = await imp("chopper/data.js"), T = D.TUNE;
     for (const k of R.KINDS) {
-      t.check(`${k}: a perfect go ${R.fair(k)}, badly ${R.pay(k, 0)}, and it takes ${T.mins[k]} minutes`, R.fair(k) >= 150 && R.fair(k) <= 320 && R.pay(k, 0) < R.pay(k, 0.5) && R.pay(k, 0.5) < R.pay(k, 1) && R.pay(k, 0) > 0);
+      t.check(`${k}: a perfect go ${R.fair(k)}, badly ${R.pay(k, 0)}, and it takes ${T.mins[k]} minutes`, R.fair(k) >= 110 && R.fair(k) <= 270 && R.pay(k, 0) < R.pay(k, 0.5) && R.pay(k, 0.5) < R.pay(k, 1) && R.pay(k, 0) > 0);
       let last = 0, sum = 0, ok = true; for (let n = 0; n < 60; n++) { const p = R.fair(k, n); if (p < 1 || (n && p > last)) ok = false; last = p; sum += p; } t.check(`${k}: the sixtieth in a row pays less than the first, never nothing (${R.fair(k)} → ${last})`, ok && last < R.fair(k) * 0.1);
     }
     let bad = ""; for (const h of [1, 2, 4, 8]) { let was = 0, per = 1e9; for (const n of [1, 2, 3, 4, 6, 8, 12, 20]) { const r = R.simulate({ per: n, hours: h }); if (r.perDay <= was || r.perGo >= per) bad += ` ${h}h×${n}`; was = r.perDay; per = r.perGo; } } t.check(`more goes a day: more coins in all, a little less each${bad ? " ✗" + bad : ""}`, !bad);

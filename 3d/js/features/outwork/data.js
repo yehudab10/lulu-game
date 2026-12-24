@@ -4,13 +4,13 @@ export const ID = "outwork";
 
 export const TUNE = {
     // fair work, a go done perfectly (coins, over what it costs to run) · its minutes, from the first word to the coins, played and timed on the game's clock (scripts/tests3d/ownclock.js; the money table)
-    fair: { boat: 240, sky: 300, film: 170, parade: 190 }, mins: { boat: 3.1, sky: 3.6, film: 2.2, parade: 2.4 },
+    fair: { boat: 190, sky: 240, film: 120, parade: 145 }, mins: { boat: 3.1, sky: 3.6, film: 2.2, parade: 2.4 },
     size: 0.1,                     // a longer ship holds more of them: this much more a size
     perCar: 14, cars: 10,          // the parade: more for every car after the third, a gentle slope to so many
     least: 0.2,                    // however it went, they pay for the time
     thin: 0.45,                    // the next one of the same kind soon after pays 1 / (1 + this × how many they remember): a gentle slope, so more is never less in all
     half: 7200, day: 0.45,         // s of play in which half of it is forgotten · what a new played day leaves of it
-    wall: 70, wallBack: 0.65,      // the director moves a wall: what he pays for it (and less when he's here every week, too) · the share of it that goes to putting it back, in a place that isn't a wreck
+    wall: 30, wallBack: 0.65,      // the director moves a wall: what he pays for it (and less when he's here every week, too) · the share of it that goes to putting it back, in a place that isn't a wreck
 };
 
 export const L = {

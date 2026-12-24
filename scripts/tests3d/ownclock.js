@@ -6,7 +6,7 @@ const EN = { wreck: "wrecks,interiors,town,foot,world,places,realestate,homes,re
 module.exports = Object.assign({ name: "ownclock" }, lib.base(EN[ONLY]), {
   async run(t) {
     const g = t.game, K = lib.kit(t), { D } = K, now = () => g(`ctx.time`), parts = []; let t0 = 0, t1 = 0;
-    const lap = async w => { const n = await now(); parts.push(`${w} ${Math.round(n - t1)}`); t1 = n; }, first = async () => { t0 = t1 = await now(); };
+    const lap = async w => { const n = await now(); parts.push(`${w} ${Math.round(n - t1)}`); if (process.env.CLOCK_LOG) console.log("   ", parts[parts.length - 1]); t1 = n; }, first = async () => { t0 = t1 = await now(); };
     /** Game seconds go by. */
     const pass = async s => { const a = await now(); while (await now() - a < s) await t.frames(6); };
     /** Everything that is said, read; the answer that matches (or the first of them), given. until = a page expression that says enough. */
@@ -50,7 +50,7 @@ module.exports = Object.assign({ name: "ownclock" }, lib.base(EN[ONLY]), {
       if (!await K.need(`window.__go != null && __lulu3d.${Y}.B.ship && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.${Y}.PP.list.captain && __lulu3d.${Y}.PP.list.captain.p`, "there", 60000)) return; await K.shot("clock-ship" + tier);
       await first(); await g(`(${Y}.table(null), 1)`); await t.frames(10); await talk([/People ask me/, /fiftieth|day out|seventieth/], `${Y}.SL.phase === "sail"`); await lap("the table, casting off"); let seen = {}, side = 1, sw = 0, stick = "";
       for (let i = 0; i < 9000; i++) {          // (her own hands on the stick: where the captain would steer, and what they ask for on top)
-        const s = await g(`(() => { const S = ${Y}.SL, p = ${D}.boat.PT.on, K = S.K; if (!S.on || S.phase !== "sail") return null; const a = p && p.ask && p.ask.id, q = ${Y}.SEA.pilot(K); return { a, x: q.x, y: q.y, t: ctx.time, side: p && p.ask && p.ask.side, k: p && p.ask && p.ask.t, rud: K.rud }; })()`); if (!s) break; let { x, y } = s; if (s.a && !seen[s.a]) { seen[s.a] = 1; await K.shot(`clock-${tier}-${s.a}`); }
+        const s = await g(`(() => { const S = ${Y}.SL, p = ${D}.boat.PT.on, K = S.K; if (!S.on || S.phase !== "sail") return null; const a = p && p.ask && p.ask.id, q = ${Y}.SEA.pilot(K); return { a, x: q.x, y: q.y, t: ctx.time, side: p && p.ask && p.ask.side, k: p && p.ask && p.ask.t, rud: K.rud }; })()`); if (!s) break; if (process.env.CLOCK_LOG && i % 60 === 0) console.log("   ", i, JSON.stringify(s), await g(`(K => [K.gate, K.through, K.hits, Math.round(K.x), Math.round(K.z)].join())(${Y}.SL.K)`)); let { x, y } = s; if (s.a && !seen[s.a]) { seen[s.a] = 1; await K.shot(`clock-${tier}-${s.a}`); }
         if (s.a === "horn" && s.k > 1.2) await t.tap(4); if (s.a === "soup") y = 0; if (s.a === "dance" && s.k > 1.2) { if (s.t - sw > 1.7) { side = -side; sw = s.t; } x = side; } const k = x.toFixed(1) + y.toFixed(1); if (k !== stick) { stick = k; await t.stick(x, y); } await t.frames(10);
       }
       await t.stick(0, 0); await lap("the trip"); await talk([], paid); await lap("tied up, the end"); const L = (await K.log()).filter(x => x.ev === "asked"); t.check(`she did ${L.filter(x => x.ok).length} of the 4 they wanted, from the wheel`, L.length === 4 && L.filter(x => x.ok).length >= 3, JSON.stringify(L)); return over("a party on the ship" + (tier ? ` (size ${tier + 1})` : ""), await mins("boat"));

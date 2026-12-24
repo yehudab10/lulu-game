@@ -67,17 +67,21 @@ for less. Nothing happens without her hands.
 | 🎬 a film in her place | a woman with a clipboard puts her head in at her wreck, her house, her penthouse | QUIET ON SET: three takes; the pipe, the phone, the neighbor, her own stomach: run and stop each before the line is over. Then the director would like to move a wall |
 | 🎺 a parade | the Grand Marshal by City Hall, once she has three cars | drives the first of them behind a band that stops without a reason; candy on the drum; her other cars follow with her cousins in them |
 
-## On the clock (landing A, `ctx.time`, a player who never stands still: `WORK_ONLY=clock KIND=0|1` of `wreckswork`)
+## On the clock (`scripts/tests3d/ownclock.js`, `ctx.time`: from the first word to the coins, played through, nothing jumped over)
 
-| part | s |
-|---|---|
-| the junk, six walks to the dumpster | 87 |
-| the carpet: two or three layers, the news, the polisher | 106–117 |
-| three walls by roller | 116 |
-| the wall · the leak · the wires · the pigeon / the tub | 10 · 10–17 · 13–21 · 28 / 16 |
-| five things chosen and put in | 36–39 |
-| reading, looking (3 s a thing), three heads in the door, the open house, getting there and buying | ~560 |
-| **a whole wreck** | **16–17 min**; the table counts 18, a first one is more like 25 |
+A player who knows what to do: reads 16 letters a second and a breath, looks about for two seconds before each new thing, walks, does every job by hand. Getting there isn't in
+it, and a first time is slower. `CLOCK_ONLY=wreck KIND=0-3`, `boat` (`TIER=2` the longest ship), `sky` (`OW_FAR=1` to Lakewood), `film`, `parade`.
+
+| what | min | where it goes (s) |
+|---|---|---|
+| a wreck, by its kind | 10.1 (0) · 10.9 (2) · 11.1 (3) | the family 35, the junk 95, a leak 75, wires 15-30, a carpet 100, the pigeon 20-45, the tub 35, three walls 145-160, five things 105-125, the open house + the deal 65-95 |
+| a party on the ship (the longest: 3.4) | 3.1 | the table 27, the trip 151, tied up 10 |
+| the passenger to Lakewood (once around: 2.1) | 3.6 | the desk 28, up 23, the way 143, down and out 18 |
+| a film | 2.2 | the door + his speech 15, three takes 109, the wall 11 |
+| a parade | 2.4 | the talk 9, the avenue 131, the end 3 |
+
+The first guesses were 18 for a wreck and 6-8 for an outing: every outing paid three times too much for its minutes. The parade now has the whole avenue and the film longer
+takes (they were a minute and a half), and the pay follows the clock.
 
 ## What it pays (the sim, twelve in a row; an honest minute = 15)
 
@@ -87,14 +91,13 @@ for less. Nothing happens without her hands.
 | careless: three jobs in four, whatever paint is nearest | −160 |
 | greedy: painted over, broomsticks, back to back | −1,660, worse every time |
 
-The best mixed player of `ci/paywell`'s table (crook's week in): 3,498 → 3,733 an hour at 1 h a day (+7 %), 3,061 → 3,401 at 4 h (+11 %). Landing B has
-to fit in what is left of 15 % (it does: below). An ordinary house: 67 a day for 7,000; a wreck kept: ~71 for ~3,000 and her work.
+The best mixed player of `ci/paywell`'s table (crook's week in): 3,551 → 3,907 an hour at 1 h a day with everything of this branch in it (below). An ordinary house: 67 a day for 7,000; a wreck kept: ~71 for ~3,000 and her work.
 
 ## What B pays (`scripts/money-benchmark.mjs`, group "out to work")
 
-A perfect go over the running costs: ship 460 (+10 % a size), helicopter 350, film 350 (Gelt Street +15 %), parade 320 + 14 a car past three. Once a day each, played well,
-that is ~2,550 coins an hour of its own minutes (~26 minutes a day for all four); one kind only, over and over: 660 an hour in the first hour, 343 by the fourth, under the honest bar
-(951). The best mixed player stays where wrecks put them: +6.7 % at 1 h a day, +9.2 % at 2, +11.1 % at 4 (their other work is as good); it lifts everybody else.
+A perfect go over the running costs: ship 190 (+10 % a size), helicopter 240, film 120 + 30 for the wall (Gelt Street +15 %), parade 145 + 14 a car past three. Once a day
+each, played well, that is ~3,000 coins an hour of its own minutes (~11 minutes a day for all four). One kind only, over and over, stays under the honest bar (951).
+The best mixed player, wrecks and outings together: +10.0 % at 1 h a day, +12.7 % at 2, +14.8 % at 4: the ceiling was 15.
 The first draft forgot by numbers, and twice a day paid less in ALL than once: now they forget a share, and the pay thins by 1 / (1 + 0.45 n).
 
 ## Decided
@@ -107,6 +110,7 @@ The first draft forgot by numbers, and twice a day paid less in ALL than once: n
 
 ## Log
 
+- 2026-12-24: after the landing: the clock, the pay by it, a proper kneel, Mr. Bibber's own face, the film played on Gelt Street (`outworktower`), a party on the longest ship.
 - 2026-12-23: plan.
 - 2026-12-24: landing B built, ON (`features/outwork/`): all four jobs, played by tests start to finish, sideways and upright. The wrecks' cousin is Fishel now (the cinema has a Getzel).
 - 2026-12-24: landing A built, ON. Two players tried (`wrecksfriends`). Pictures: `scripts/looktest/wrecks.js`.

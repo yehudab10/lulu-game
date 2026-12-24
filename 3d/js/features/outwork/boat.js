@@ -68,14 +68,14 @@ function kneel(p, k, ring) {
         const r = new Kit(); r.torus(0.035, 0.009, "#FFC107", 0, 0, 0, { m: "shiny" }); r.ball(0.018, "#E1F5FE", 0, 0.045, 0, { m: "glow" }, 6); p.knee.ring = r.build("Ring"); p.knee.ring.position.set(0, -0.5, 0.07); if (L.Arm_R) L.Arm_R.add(p.knee.ring); }
     const q = p.knee, down = k > 0.45; p.obj.position.y = COUPLE[2] - q.drop * k; q.g.position.y = q.drop * k; q.g.visible = down; L.Leg_L.visible = L.Leg_R.visible = !down; q.ring.visible = down && ring; if (L.Arm_R && k > 0) L.Arm_R.rotation.x += (-1.45 - L.Arm_R.rotation.x) * k;
 }
-function ashore() { SL.shot = null; if (PT.him && PT.him.knee) { disposeObj(PT.him.knee.g); disposeObj(PT.him.knee.ring); PT.him.knee = null; } for (const k of ["host", "him", "she"]) { gone(PT[k]); PT[k] = null; } if (PT.g) { PT.g.removeFromParent(); PT.g.traverse(m => { if (m.geometry && !m.userData.shared) m.geometry.dispose(); }); PT.g = null; } PT.sway = []; PT.on = null; how(""); }
+function ashore() { SL.shot = null; if (PT.him && PT.him.knee) { disposeObj(PT.him.knee.g); disposeObj(PT.him.knee.ring); PT.him.knee = null; } for (const k of ["host", "him", "she"]) { gone(PT[k]); PT[k] = null; } if (PT.g) { PT.g.removeFromParent(); PT.g.traverse(m => { if (m.geometry && !m.userData.shared) m.geometry.dispose(); }); PT.g = null; } PT.sway = []; PT.on = PT.said = null; how(""); }
 
 on("yacht:cast", ({ own }) => { const P = PT.next; PT.next = null; if (PT.g) ashore(); if (!P || !own || !B.ship) return; try { board(P); } catch (e) { fail("board", e); } PT.on = { P, t: 0, gate: 0, ask: null, green: 0, q: { horn: 0, soup: 0, kneel: 0, dance: 0 }, said: {}, sayT: 5.5, hits: 0, horns: 0 }; log("cast", { id: P.id }); });
 on("yacht:hit", () => { const q = PT.on; if (q) { q.hits++; q.green = Math.min(1, q.green + 0.22); q.sayT = 0; sick(q); if (q.ask && q.ask.id === "kneel") end(q, false); } });
 on("yacht:horn", () => { const q = PT.on; if (!q) return; if (q.ask && q.ask.id === "horn") end(q, true); });
 
 /** One of them says something, and the captain lets them. */
-function speak(who, t, s = 3.6) { const p = who && who.obj ? who.obj : PT.sway[who | 0]; if (!p) return; try { ctx.foot.say(p, t, s, who && who.obj ? { own: true } : { own: true, y: 2.1 }); } catch (e) { /* */ } SL.sayT = Math.max(SL.sayT, s + 0.6); if (PT.on) PT.on.sayT = s + 1.4; }
+function speak(who, t, s = 3.6) { const p = who && who.obj ? who.obj : PT.sway[who | 0]; if (!p) return; try { if (PT.said && PT.said !== p) ctx.foot.clearSay(PT.said); PT.said = p; ctx.foot.say(p, t, s, who && who.obj ? { own: true } : { own: true, y: 2.1 }); } catch (e) { /* */ } SL.sayT = Math.max(SL.sayT, s + 0.6); if (PT.on) PT.on.sayT = s + 1.4; }
 const sick = q => { q.sayT = 6; speak(Math.floor(Math.random() * 3), pick(BOAT.sick.filter(x => x !== q.lastSick)), 3.2); };
 /** They want something: what it is, how long she has, how it's going. */
 const ASKS = {

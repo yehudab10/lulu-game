@@ -22,7 +22,7 @@ export function ownRows(row) {
 }
 /** Her dear things, out to work (features/outwork): each kind `per` times a day of `hours` played hours, well done (0.88), when people have settled into remembering her. */
 const JOB = { boat: ["her ship for a party, she steers", 96000], sky: ["a nervous passenger in her helicopter", 64000], film: ["a film in a place of hers", 9000], parade: ["her cars behind a band (five of them)", 30000] };
-export const outwork = (hours = 1, per = 1, q = 0.88) => OW.KINDS.map(k => ({ k, name: JOB[k][0], capital: JOB[k][1], mins: OT.mins[k], coins: OW.simulate({ kinds: [k], per, hours, q, extra: 2 }).perGo }));
+export const outwork = (hours = 1, per = 1, q = 0.88) => OW.KINDS.map(k => ({ k, name: JOB[k][0], capital: JOB[k][1], mins: OT.mins[k], coins: (p => p + (k === "film" ? OT.wall * p / OT.fair.film / q : 0))(OW.simulate({ kinds: [k], per, hours, q, extra: 2 }).perGo) }));      // (a film: and the director's wall)
 export function outRows(row) {
     for (const [q, who, word] of [[0.88, "careful", "well"], [0.45, "crooked", "badly"]]) for (const w of outwork(1, 1, q)) row("out to work", `${w.name}, once a day, ${word}: ${Math.round(w.coins)} over the running costs (~${w.mins} min)`, who, w.coins / w.mins * 60, w.capital, w.mins, "the same people soon after pay less, never nothing", "sim:outwork/rules.simulate");
 }
