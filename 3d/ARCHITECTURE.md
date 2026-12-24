@@ -7121,6 +7121,9 @@ Plan + hand-over: `3d/docs/next/ci-jewels.md`.
 * **The pickpocket** asks `ctx.jewels.thief` { tempt, warn, title, lift, hers, back } (underworld/pickpocket.js, marked 💎): `E.jewel` instead of `E.stolen`.
 * **A new look is her CLOTHES** (`purpose/look.js › clothesKey`): the disguise and `ctx.purpose.lookKey()` compare the outfit without `jw`, so a ring on or off never
   sheds heat or the van. The other way it counts: `ctx.jewels.giveaway()` (a worn piece ≥ 20,000 coins → her line) and the change fools nobody until it is off.
+* **The crooked sums** (`rules.js`, pure): `seesP({ good, drops, late })` the chance he sees it's glass; `late` = what he still remembers (`S.late` at `S.lateDay`, `fades()` a little every played day); `goodGlass` / `dropsDay` /
+  `asksFor` are the same all day (hashed by piece + day); `noPapers` and `hotFor(price, days since S.own[id].got)` have a ceiling, so the dearest things are not a way to more. The case uses robbery's own risk at `karatnik@manhattan`
+  (`riskNow`, cased, her clothes). `three(road, …)` = the three players, printed by `scripts/money-benchmark.mjs`, held by `jewelsrules` + `moneybench`.
 * **Her computer** (optional, `ctx.computer.evidence`): glass passed as real and a piece lifted from the case leave a record (`by: "jewels"`); a sentence for it answers them.
 * **His case** writes the job through `ctx.rob.debug.record({ place: "karatnik@manhattan", … })`, the cop through `copOutside`; its court lines are one row on robbery's `COURT`. Booked → what is `hot` is evidence.
 * Events: `jewels:changed` · `jewels:own` · `jewels:lost` · `jewels:try` · `jewels:stolen` · `jewels:back` · `jewels:sold` · `jewels:loan` · `jewels:insured` · `jewels:claim` · `jewels:case` · `jewels:coat`.

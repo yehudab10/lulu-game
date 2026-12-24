@@ -31,6 +31,8 @@ export const NOTES = [
         text: "A clinic with a waterfall opened in Midwood. Get into the ice, try the jar, and see who notices that your face has stopped." },
     { id: "bunker-drill", date: "2026-12-23", kind: "secret", emoji: "🚨", title: "The drill", hint: "Mendy in Lakewood has a whistle now.",
         text: "With four people on her list Mendy runs a drill in her bunker: a night underground because of a leaf blower. Three won't leave." },
+    { id: "karatnik-careful", date: "2026-12-23", kind: "small", emoji: "💎", title: "Hold it to the light",
+        text: "The man with the coat has good glass and bad glass. Mr. Karatnik has good eyes and bad days. Patience pays on Gelt Street." },
     { id: "machine-regulars", date: "2026-12-23", kind: "small", emoji: "🥤", title: "They wait for you now",
         text: "Fill your snack machine yourself and people start waiting for you. Orders, eggs and good deeds are worth the walk now, too." },
     { id: "hoch-farther", date: "2026-12-23", kind: "small", emoji: "☁️", title: "Hoch goes farther", where: "midwood:chopper",
