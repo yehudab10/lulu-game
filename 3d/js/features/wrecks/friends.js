@@ -6,19 +6,23 @@ import { S, party, town, live } from "./state.js";
 import { JOBS, KINDS, ROOMS, SLOTS, THINGS, COLORS } from "./data.js";
 import * as R from "./rules.js";
 import { done01 } from "./street.js";
+import { CUR } from "./room.js";
+import { addShared } from "../together/rooms.js";
 
 const FR = { sent: "", cache: [], at: 0 }, CK = Object.keys(COLORS), J = Object.keys(JOBS), TL = { midwood: "m", lakewood: "l" }, LT = { m: "midwood", l: "lakewood" };
 const ways = j => (JOBS[j].ways ? Object.keys(JOBS[j].ways) : []);
 /** The house as one text, and back (null = not one). */
 export const encode = r => { const [t, x, z] = r.id.split(":"); return `${TL[t]}${x},${z}.${r.kind}${r.good}${r.pond ? 1 : 0}.${J.map(j => { const i = ways(j).indexOf(r.ways[j]); return i < 0 ? "-" : i; }).join("")}.${ROOMS.map(m => (r.paint[m] ? CK.indexOf(r.paint[m][0]) : "-")).join("")}.${SLOTS.map(s => (r.put[s] ? Object.keys(THINGS[s].o).indexOf(r.put[s]) : "-")).join("")}.${Math.round(done01(r) * 9)}`; };
 export function decode(s) {
-    const m = typeof s === "string" && s.length < 64 && /^([ml])(-?\d{1,4}),(-?\d{1,4})\.([0-3])([01])([01])\.([-\d]{7})\.([-\d]{2})\.([-\d]{5})\.(\d)$/.exec(s); if (!m) return null;
+    const m = typeof s === "string" && s.length < 64 && /^([ml])(-?\d{1,4}),(-?\d{1,4})\.([0-3])([01])([01])\.([-\d]{7})\.([-\d]{3})\.([-\d]{5})\.(\d)$/.exec(s); if (!m) return null;
     const id = `${LT[m[1]]}:${+m[2]}:${+m[3]}`, r = Object.assign(R.blank(id, id), { id, town: LT[m[1]], kind: +m[4], good: +m[5], pond: +m[6], ways: {}, p: +m[10] / 9 });
     J.forEach((j, i) => { const w = ways(j)[+m[7][i]]; if (m[7][i] !== "-" && w && KINDS[r.kind].jobs.includes(j)) { r.ways[j] = w; r.marks[j] = 1; } });
     ROOMS.forEach((q, i) => { const c = CK[+m[8][i]]; if (m[8][i] !== "-" && c) r.paint[q] = [c, 1]; });
     SLOTS.forEach((q, i) => { const o = Object.keys(THINGS[q].o)[+m[9][i]]; if (m[9][i] !== "-" && o) r.put[q] = o; });
     r.out = r.junk.slice(); return r;
 }
+/** One room for her group, by the door; on her own (or among strangers) it's hers alone. */
+addShared("wreckroom", () => (party() ? CUR.id : null));
 /** The wrecks of whoever is in her group: [{ …the house, who, uid, inside }] */
 export const theirs = () => FR.cache;
 hook("hud", dt => {

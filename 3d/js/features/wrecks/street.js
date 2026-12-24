@@ -148,9 +148,9 @@ function door() {
 }
 let H1 = null; const IN = { id: "wreckroom", n: 0.5, at: () => frame(H1 && H1.r) };
 const doorSpot = {
-    get walkIn() { return H1 && (H1.st === "mine" || (H1.st === "friend" && H1.w.inside)) ? IN : null; }, r: 3.2, short: "THE WRECK", door: true,
+    get walkIn() { return H1 && (H1.st === "mine" || (H1.st === "friend" && H1.w.inside)) ? IN : null; }, r: 3.2, get short() { return H1 && H1.st === "sold" ? "KNOCK" : "THE WRECK"; }, door: true,
     pos() { H1 = door(); return H1 ? F.at : null; },
-    label() { return !H1 ? null : H1.st === "mine" ? "🏚️ GO INTO YOUR WRECK" : H1.st === "offer" ? "🏚️ LOOK IN THE WINDOW" : H1.st === "friend" ? (H1.w.inside ? `👯 JOIN ${String(H1.w.who).toUpperCase()} INSIDE` : `🏚️ ${String(H1.w.who).toUpperCase()}'S WRECK`) : `✊ KNOCK · ${who(H1.w.b).name.toUpperCase()}`; },
+    label() { return !H1 ? null : H1.st === "mine" ? "🏚️ GO INTO YOUR WRECK" : H1.st === "offer" ? "🏚️ LOOK IN THE WINDOW" : H1.st === "friend" ? (H1.w.inside ? `👯 JOIN ${String(H1.w.who).toUpperCase()} INSIDE` : `🏚️ ${String(H1.w.who).toUpperCase()}'S WRECK`) : `✊ KNOCK · ${(H1.w.b === "getzel" ? GETZEL : BUYERS[H1.w.b]).name.toUpperCase()}`; },
     act() {
         const h = H1; if (!h) return;
         if (h.st === "mine") go(h.r);
@@ -175,8 +175,8 @@ function out() {
 const keyNow = () => { const T = town(); return T && live() ? `${T}${Math.round(PL.ORIGIN.x)}|` + houses().map(h => `${h.r.id}${h.st}${h.st === "sold" ? h.w.b : h.st === "friend" ? h.w.p + h.w.who : Math.round(done01(h.w) * 7) + (h.w.open ? "o" : "")}`).join("|") : ""; };
 export function pins() {
     if (!ctx.pins || !ctx.pins.add) return; const T = town(); if (!T) return;
-    const put = (id, wid, icon, name, sub, ok) => { const r = ok && recOf(wid); if (!r) { try { ctx.pins.remove(id); } catch (e) { /* */ } return; } const q = at(r, 0, 0.6), l = ctx.town.plan.local(q.x, q.z, {}); ctx.pins.add({ id, town: T, local: [Math.round(l.x), Math.round(l.z)], cat: "town", icon, name, sub, essential: true }); };
-    const o = S.offer; put(`${T}:wreck`, o && o.id, "🏚️", "A house. Mostly", o ? `${o.address}. The people are on the lawn` : "", !!(o && o.town === T && S.knows));
+    const put = (id, wid, icon, name, sub, ok) => { const r = ok && recOf(wid); if (!r) { try { ctx.pins.remove(id); } catch (e) { /* */ } return; } const q = at(r, 0, 0.6), l = ctx.town.plan.local(q.x, q.z, {}); ctx.pins.add({ id, town: T, local: [Math.round(l.x), Math.round(l.z)], cat: "town", icon, name, sub, essential: true, hidden: () => id.endsWith(":wreck") && !S.knows }); };
+    const o = S.offer; put(`${T}:wreck`, o && o.id, "🏚️", "A house. Mostly", o ? `${o.address}. The people are on the lawn` : "", !!(o && o.town === T));
     const M = Object.values(S.mine).filter(w => w.town === T); for (let i = 0; i < 3; i++) put(`${T}:mywreck${i || ""}`, M[i] && M[i].id, "🔨", "Your wreck", M[i] ? M[i].address : "", !!M[i]);
 }
 hook("hud", dt => {

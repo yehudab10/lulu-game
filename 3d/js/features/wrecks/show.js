@@ -27,7 +27,7 @@ function where(r, f) {
     const w = { shag: [1.2, 0.6], layers: [1.2, 0.6], paper: [0.8, 0.7], rawwood: [0.8, 0.7], wood: [0.8, 0.7], open: [WALLX[r.good], -0.5], walls: [WALLX[1] - 0.9, -0.9], drip: [DRIP + 0.2, -1.5], painted: [DRIP + 0.4, -1.5], dry: [DRIP + 0.4, -1.5], flicker: [-1.5, -1.3], steady: [-1.5, -1.3], tubin: [-4.2, 0.9], board: [-4.2, 0.9], carp: [-4.2, 0.5], tubout: [BATH, -1.6], pigeon: [4.8, -1.8], cousins: [4.8, -1.6], lease: [4.1, -1.8], box: [5.1, -1.8] }[f]; if (w) return w;
     if (f.startsWith("k:")) { const n = r.kept.indexOf(f.slice(2)), p = KEEPAT[Math.min(1, Math.max(0, n))]; return [p[0] + (p[0] > 5 ? -0.7 : 0.5), p[1] + 1.0]; }
     for (const s of SLOTS) if (r.put[s] && THINGS[s].o[r.put[s]].tags.includes(f)) { const a = s === "table" && r.ways.tub && r.ways.tub !== "tubout" ? AT.tableIn : AT[s]; return s === "pic" ? [a[0] - 0.9, -1.5] : [a[0] + (a[0] > 5 ? -1.2 : 1.0), a[1] + 1.0]; }
-    for (const [m, x] of [["living", 0.4], ["bed", 5.2]]) if (r.paint[m] && COLORS[r.paint[m][0]].tag === f) return [x, -1.4];
+    for (const [m, x] of [["living", 0.4], ["bed", 5.2], ["kitchen", -6.4]]) if (r.paint[m] && COLORS[r.paint[m][0]].tag === f) return [x, -1.4];
     return [0.4, 0.4];
 }
 /** What b has to say on the way round: the three things that matter most to them, of what is there. */

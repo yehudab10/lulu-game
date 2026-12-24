@@ -43,6 +43,7 @@ import { RES, ORDER } from "../3d/js/features/highlife/residences.js";
 import { JET } from "../3d/js/features/power/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
 import { simAll as routeSim } from "./route-sim.mjs";
+import { ownRows } from "./earnown-rows.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -335,6 +336,7 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             row("careers", `graft: a take now and then (1 played day in 5), a term of 28 days — ${Math.round(careful.net)} kept a term`, "crooked", careful.net / Math.max(1, careful.takes * 3) * 60, 0, 60, `found = the traceable part back + ${GRF.HEAT.fine}; two finds = out of office`, "sim:careers/graft.simulate");
             row("careers", `graft: a take every played day — ${Math.round(greedy.net)} a term`, "crooked", greedy.net / Math.max(1, greedy.takes * 3) * 60, 0, 60, "the heat grows with use; loses", "sim:careers/graft.simulate");
         }
+        ownRows(row);      // 🏚️ what she owns, worked by her own hands (roadmap 105)
         // the bar: earn's DECENT honest hour (hour 2 — no one-offs)
         const bar = ED.decent[1];
         return { rows, curves, floors, crooked, bar, earnDecent: ED.decent, slope: { keep, floor }, dayHours };

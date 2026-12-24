@@ -12,7 +12,7 @@ goal for the middle of the game.
 on the lawn by a crooked sign ("HOUSE. MOSTLY."); the realtor sighs about it (a row in the office); a neighbor mentions it (connect's
 leads); a pin once she knows. 1,500–2,900 coins, no loan.
 
-**Her hands** (`room.js` + one file a job; three rooms: kitchen, living room, bedroom). A wreck has five of these seven, then paint + things:
+**Her hands** (`work.js`, `play.js`; three rooms: kitchen, living room, bedroom). A wreck has six of these seven, then paint + things:
 
 | job | what she does | the short way (it comes back) |
 |---|---|---|
@@ -26,7 +26,7 @@ leads); a pin once she knows. 1,500–2,900 coins, no loan.
 
 The walls: a roller, a finger or the stick, six colors. The furniture: five places, three or four things each.
 
-**Whom for.** Three people of nine put their head in while she works and say what they are after, once each: a couple who only like
+**Whom for.** Three people of seven put their head in while she works and say what they are after, once each: a couple who only like
 doors · a man who wants it haunted · a lady who bargains by crying · a man who wants quiet · newlyweds from a magazine · Miss Karpel,
 who wants somebody to talk to who won't interrupt · a professor who wants it exactly as it was · (always) cousin Getzel, who buys anything
 without looking, for less. **The open house**: all three walk through the rooms and talk about what is really there; each makes an
@@ -40,9 +40,9 @@ them. After a sale the buyer lives there (the outside changes: doors on the lawn
 
 ### Money (`rules.js`, pure)
 
-    offer = 0.70 × what the wreck cost + 1,750 × quality² + 1,650 × taste, × (the market tired of her) × (how she bargained)
+    offer = 0.76 × what the wreck cost + 1,600 × quality² + 1,450 × taste, × (the market tired of her) × (how she bargained)
 
-The world runs out: the next wreck takes ~2½ played hours to fall apart (a new day helps), each deal makes sellers want more and buyers pay less
+The world runs out: the next wreck takes ~3½ played hours to fall apart (a new played day takes one off), each deal makes sellers want more and buyers pay less
 for a while. No cap. Sim (`wrecksrules`): careful +1,200…2,500 a wreck, careless about even, greedy (cover-ups, back to back) loses.
 Best mixed player: + ≤ 15 % with landing B counted.
 
@@ -59,6 +59,38 @@ Best mixed player: + ≤ 15 % with landing B counted.
 The yacht rented for a party with her as captain · her helicopter for a nervous passenger · her penthouse / a wreck as a film set · her cars in a
 parade. Each: a few minutes of her hands, running costs off first, nothing unattended, the same people don't come twice in a week.
 
+## On the clock (landing A, `ctx.time`, a player who never stands still: `WORK_ONLY=clock KIND=0|1` of `wreckswork`)
+
+| part | s |
+|---|---|
+| the junk, six walks to the dumpster | 87 |
+| the carpet: two or three layers, the news, the polisher | 106–117 |
+| three walls by roller | 116 |
+| the wall · the leak · the wires · the pigeon / the tub | 10 · 10–17 · 13–21 · 28 / 16 |
+| five things chosen and put in | 36–39 |
+| reading, looking (3 s a thing), three heads in the door, the open house, getting there and buying | ~560 |
+| **a whole wreck** | **16–17 min**; the table counts 18, a first one is more like 25 |
+
+## What it pays (the sim, twelve in a row; an honest minute = 15)
+
+| player | a wreck |
+|---|---|
+| careful: listens, does it for one person, paints to the corners | **+1,762** (first houses 1,265 / 1,775 / 2,180 at the 5th / 50th / 95th of 100) |
+| careless: three jobs in four, whatever paint is nearest | −160 |
+| greedy: painted over, broomsticks, back to back | −1,660, worse every time |
+
+The best mixed player of `ci/paywell`'s table (crook's week in): 3,498 → 3,733 an hour at 1 h a day (+7 %), 3,061 → 3,401 at 4 h (+11 %). Landing B has
+to fit in what is left of 15 %. An ordinary house: 67 a day for 7,000; a wreck kept: ~71 for ~3,000 and her work.
+
+## Decided
+
+- One wreck on the market at a time; the realtor asks around for a dearer one whenever she likes (no wall).
+- The wreck's door comes from real estate's list, never one whose family remembers her (`homes.family`), never while she can see it.
+- A cover-up is a warrant only if she says "what leak?" or lets them wait four played days; paying or fixing it closes it.
+- The polisher, the carpet and the roller have no fail state: she can stop, and what she did counts.
+- Shirley and the pigeon are never touched, hurt or eaten.
+
 ## Log
 
 - 2026-12-23: plan.
+- 2026-12-24: landing A built, ON. Two players tried (`wrecksfriends`). Pictures: `scripts/looktest/wrecks.js`.

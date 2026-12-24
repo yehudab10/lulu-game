@@ -17,4 +17,6 @@ on("boot", () => {
             } });
     } catch (e) { console.warn("[wrecks] phone", e); }
 });
+/** Somebody told her where it is (connect/leads.js): it's on her Map now. */
+on("talk:lead", e => { if (e && e.id === "wreck") try { ctx.wrecks.hear(false); } catch (x) { /* */ } });
 void R;

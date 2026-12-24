@@ -63,7 +63,7 @@ function build(rt) {
     col("back", X0 - 1, X1 + 1, Z0 - 1, Z0 + 0.1); col("f1", X0 - 1, DOORX - 0.62, Z1 - 0.12, Z1 + 1); col("f2", DOORX + 0.62, X1 + 1, Z1 - 0.12, Z1 + 1);
     // the kitchen: tiles that used to be white, a counter, a stove with one knob, the pipe that started it
     const K = CX.kitchen; Dz.box(W, 0.06, D, "#8C8C7C", K, -0.03, 0); Dz.floor(X0, -W / 2, Z0, Z1, 1.2, (g, p) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? "#B9B49A" : "#8E9A8A"; g.fillRect(i * p / 4, j * p / 4, p / 4, p / 4); if ((i * 5 + j * 3) % 7 === 0) { g.strokeStyle = "rgba(40,40,30,.6)"; g.lineWidth = 2; g.beginPath(); g.moveTo(i * p / 4, j * p / 4); g.lineTo((i + 0.6) * p / 4, (j + 1) * p / 4); g.stroke(); } } });
-    const tiles = Dz.paint("tiles", 700, 340, (g, w, h) => { oldWall(g, w, h, 0); for (let i = 0; i < 26; i++) for (let j = 6; j < 13; j++) { if ((i * 7 + j * 5) % 11 === 0) continue; g.fillStyle = (i * 3 + j) % 5 ? "#DDE3D2" : "#C6D0BC"; g.fillRect(i * w / 26 + 1.5, j * h / 13 + 1.5, w / 26 - 3, h / 13 - 3); } }); Dz.decal(tiles, W - 0.02, HT, K, HT / 2, Z0 + 0.012);
+    d.tiles = (g, w, h) => { for (let i = 0; i < 26; i++) for (let j = 6; j < 13; j++) { if ((i * 7 + j * 5) % 11 === 0) continue; g.fillStyle = (i * 3 + j) % 5 ? "#DDE3D2" : "#C6D0BC"; g.fillRect(i * w / 26 + 1.5, j * h / 13 + 1.5, w / 26 - 3, h / 13 - 3); } };
     Dz.cluster("kitchen"); Dz.block(1.9, 0.84, 0.62, "#7F9183", K - 1.45, 0, Z0 + 0.36); Dz.block(1.98, 0.06, 0.68, "#D7CDB5", K - 1.45, 0.84, Z0 + 0.38); for (let i = 0; i < 3; i++) Dz.box(0.56, 0.62, 0.03, i === 1 ? "#6E8073" : "#8FA294", K - 2.05 + i * 0.62, 0.42, Z0 + 0.69, { rz: i === 1 ? 0.07 : 0 }); Dz.box(0.62, 0.04, 0.4, "#90A4AE", K - 1.0, 0.905, Z0 + 0.4); Dz.cyl(0.022, 0.32, "#B0BEC5", K - 1.0, 1.06, Z0 + 0.2, { seg: 8 }); col("counter", K - 2.45, K - 0.45, Z0, Z0 + 0.72);
     Dz.box(0.05, 0.05, 3.2, "#8D6E63", K - 2.5, 2.35, -1.1); Dz.box(4.2, 0.09, 0.09, "#8A7A5C", K - 0.3, 2.42, Z0 + 0.3); for (const x of [-7.2, DRIP, -3.4]) Dz.cyl(0.075, 0.1, "#A1887F", x, 2.42, Z0 + 0.3, { seg: 10, rz: Math.PI / 2 });
     // the bathroom door: a dark doorway with BATHROOM on it
@@ -75,7 +75,7 @@ function build(rt) {
     Dz.pool(0, 0.2, 2.6); Dz.pool(CX.kitchen, 0.4, 2.2); Dz.pool(CX.bed, 0.4, 2.2); Dz.hasClock(); Dz.finish();
     const door = fromKit("Door"); door.position.set(DOORX, 0, Z1); rt.add(door);
     d.lf = pic(W, D, 512, (g, w, h) => planks(g, w, h, 0), 0, 0.004, 0, -Math.PI / 2);
-    d.walls = { living: pic(W - 0.03, HT - 0.02, 640, (g, w, h) => oldWall(g, w, h, 0), 0, HT / 2, Z0 + 0.008), bed: pic(W - 0.03, HT - 0.02, 640, (g, w, h) => oldWall(g, w, h, 1), CX.bed, HT / 2, Z0 + 0.008) };
+    d.walls = { living: pic(W - 0.03, HT - 0.02, 640, (g, w, h) => oldWall(g, w, h, 0), 0, HT / 2, Z0 + 0.008), bed: pic(W - 0.03, HT - 0.02, 640, (g, w, h) => oldWall(g, w, h, 1), CX.bed, HT / 2, Z0 + 0.008), kitchen: pic(W - 0.03, HT - 0.02, 640, (g, w, h) => { oldWall(g, w, h, 0); d.tiles(g, w, h); }, CX.kitchen, HT / 2, Z0 + 0.008) }; d.walls.kitchen.over = d.tiles;
     // the two walls between the rooms: bricks behind plaster, ten rows, so they can come down
     d.pw = WALLX.map((x, i) => { const g = new THREE.Group(); g.position.set(x, 0, 0); const rows = [0, 1, 2, 3].map(n => { const k = new Kit(), y0 = n * 0.7; k.box(0.13, 0.69, 2.69, n % 2 ? "#B4AB8C" : "#ADA486", 0, y0 + 0.35, -1.45); for (let b = 0; b < 4; b++) if ((b * 5 + n * 3 + i) % 4 < 2) for (let q = 0; q < 3; q++) k.box(0.142, 0.09, 0.24, q % 2 ? "#8E5341" : "#99604C", 0, y0 + 0.16 + q * 0.105, -2.45 + b * 0.66 + (q % 2) * 0.13); const q = k.build("WallRow"); q.traverse(m => { if (m.isMesh) rt.own(m.geometry); }); g.add(q); return q; }); const k = new Kit(); k.box(0.13, HT, 1.5, "#B4AB8C", 0, HT / 2, 2.05); k.box(0.17, 0.32, 1.42, "#CFC7AE", 0, HT - 0.16, 0.6); for (const z of [-0.1, 1.3]) k.box(0.18, HT, 0.08, "#CFC7AE", 0, HT / 2, z); const f = k.build("WallFrame"); f.traverse(m => { if (m.isMesh) rt.own(m.geometry); }); g.add(f); rt.add(g); return { g, rows, f, col: col("p" + i, x - 0.12, x + 0.12, Z0, -0.1), front: col("q" + i, x - 0.12, x + 0.12, 1.3, Z1) }; });
     rt.set.hemi.intensity = 0.95; d.light = rt.pointLight("wreck", "#FFE2B0", 6, 9); d.light.position.set(0, 2.55, 0.1); const kl = rt.pointLight("wreckk", "#FFF1D6", 3.4, 8, 1.6, true); kl.position.set(CX.kitchen, 2.5, 0.5); const bl = rt.pointLight("wreckb", "#FFF1D6", 3.4, 8, 1.6, true); bl.position.set(CX.bed, 2.5, 0.5);
@@ -83,9 +83,9 @@ function build(rt) {
     d.paper = pic(0.78, 1.02, 300, (g, w, h) => list(g, w, h, r), 1.25, 1.6, Z0 + 0.05); d.paper.mesh.rotation.z = -0.04;
     // what a coat of paint covers: cobwebs, bricks showing through (they go with it), and the sides of a room, in its color once it has one
     const bits = (L, W0) => { const k = new Kit(); for (const [x, y] of W0) for (let i = 0; i < 4; i++) k.box(0.5 - i * 0.08, 0.008, 0.008, "#E0E0E0", x, y - i * 0.09, Z0 + 0.06, { rz: x < 0 ? 0.7 - i * 0.1 : -0.7 + i * 0.1 }); for (const [bx, by] of L) for (let i = 0; i < 6; i++) k.box(0.24, 0.1, 0.03, i % 2 ? "#8E5341" : "#99604C", bx + (i % 2) * 0.13 + (Math.floor(i / 2) % 2) * 0.1, by + Math.floor(i / 2) * 0.115, Z0 + 0.04); return d.put(k.build("Bits"), 0, 0); };
-    d.bits = { living: bits([[1.9, 0.5]], [[2.4, 2.55]]), bed: bits([[7.3, 1.9]], [[7.7, 2.55]]) }; bits([], [[-7.7, 2.5]]);
+    d.bits = { living: bits([[1.9, 0.5]], [[2.4, 2.55]]), bed: bits([[7.3, 1.9]], [[7.7, 2.55]]) }; d.bits.kitchen = bits([], [[-7.7, 2.5]]);
     const side = (x, z0, z1, ry, m) => { const q = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(z1 - z0, HT)), m); q.position.set(x, HT / 2, (z0 + z1) / 2); q.rotation.y = ry; q.receiveShadow = true; q.visible = false; rt.add(q); return q; };
-    d.sides = Object.fromEntries([["living", [[WALLX[0] + 0.085, 1, 0], [WALLX[1] - 0.085, -1, 1]]], ["bed", [[WALLX[1] + 0.085, 1, 1], [X1 - 0.005, -1, 9]]]].map(([m, L]) => { const M = rt.own(new THREE.MeshStandardMaterial({ roughness: 0.92 })); return [m, { M, q: L.flatMap(([x, s, w]) => (w === 9 ? [[side(x, Z0, Z1, s * Math.PI / 2, M), w, 0]] : [[side(x, Z0, -0.14, s * Math.PI / 2, M), w, 0], [side(x, 1.34, Z1, s * Math.PI / 2, M), w, 1]])) }]; }));
+    d.sides = Object.fromEntries([["living", [[WALLX[0] + 0.085, 1, 0], [WALLX[1] - 0.085, -1, 1]]], ["bed", [[WALLX[1] + 0.085, 1, 1], [X1 - 0.005, -1, 9]]], ["kitchen", [[X0 + 0.005, 1, 9], [WALLX[0] - 0.085, -1, 0]]]].map(([m, L]) => { const M = rt.own(new THREE.MeshStandardMaterial({ roughness: 0.92 })); return [m, { M, q: L.flatMap(([x, s, w]) => (w === 9 ? [[side(x, Z0, Z1, s * Math.PI / 2, M), w, 0]] : [[side(x, Z0, -0.14, s * Math.PI / 2, M), w, 0], [side(x, 1.34, Z1, s * Math.PI / 2, M), w, 1]])) }]; }));
     // (the front wall, seen from inside only: the lens that films from the street side looks straight through it)
     d.front = Object.fromEntries([["kitchen", [[X0, WALLX[0], 0, HT]]], ["living", [[WALLX[0], DOORX - 0.62, 0, HT], [DOORX + 0.62, WALLX[1], 0, HT], [DOORX - 0.62, DOORX + 0.62, 2.2, HT]]], ["bed", [[WALLX[1], X1, 0, HT]]]].map(([m, L]) => { const M = rt.own(new THREE.MeshStandardMaterial({ color: "#A79F82", roughness: 0.92 })); for (const [a, b, y0, y1] of L) { const q = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(b - a, y1 - y0)), M); q.position.set((a + b) / 2, (y0 + y1) / 2, Z1 - 0.07); q.rotation.y = Math.PI; q.receiveShadow = true; q.raycast = () => { }; rt.add(q); } return [m, M]; }));
     d.redo = () => redo(rt); redo(rt);
@@ -101,7 +101,7 @@ function build(rt) {
     rt.wait(1).then(() => { if (!rt.disposed && d.mode === "mine" && !Object.keys(r.marks).length && !r.out.length) rt.bubble(pick(HER.in), rt.lulu.obj, 3); });
 }
 /** A sold house she's back in: only what came back is wrong with it. */
-function fixed(b) { const r = R.blank(b.id, b.id + b.price); r.kind = b.job === "wall" ? 0 : 0; r.ways = { carpet: "wood", wall: b.job === "wall" ? "broom" : "walls", leak: b.job === "leak" ? "drip" : "dry", lights: "steady" }; for (const j in r.ways) if (j !== b.job) r.marks[j] = 1; r.out = r.junk.slice(); const Wn = R.bestFor(r, b.b); r.put = Wn.put; r.paint = { living: [Wn.color, 1], bed: [Wn.color, 1] }; return r; }
+function fixed(b) { const r = R.blank(b.id, b.id + b.price); r.kind = 0; r.ways = { carpet: "wood", wall: b.job === "wall" ? "broom" : "walls", leak: b.job === "leak" ? "drip" : "dry", lights: "steady", pigeon: "box" }; for (const j in r.ways) if (j !== b.job) r.marks[j] = 1; r.out = r.junk.slice(); const Wn = R.bestFor(r, b.b); r.put = Wn.put; r.paint = { living: [Wn.color, 1], bed: [Wn.color, 1], kitchen: [Wn.color, 1] }; return r; }
 
 /** Everything the way it is now. */
 function redo(rt) {
@@ -125,8 +125,8 @@ function redo(rt) {
     // the pigeon(s)
     for (let i = 0; i < 7; i++) off("bird" + i); off("house"); off("lease"); const p = r.ways.pigeon; if (p) { const n = p === "cousins" ? 7 : p === "pigeon" && d.birds ? d.birds : 1; for (let i = 0; i < n; i++) on_("bird" + i, T.pigeon(i), 4.35 + (i % 4) * 0.27, Z0 + 0.2 + (i > 3 ? 0.55 : 0), (i % 3 - 1) * 0.5, i > 3 ? 0 : p === "box" ? 1.13 : 1.06); if (p === "box") { on_("house", T.birdhouse(), 4.95, Z0 + 0.22, 0, 1.08); P.bird0.position.set(4.95, 1.12, Z0 + 0.45); P.bird0.scale.setScalar(0.85); } const L = new Kit(); L.box(0.26, 0.34, 0.01, "#FFFDF5", 0, 0, 0); for (let i = 0; i < 5; i++) L.box(0.18, 0.012, 0.004, "#90A4AE", 0, 0.08 - i * 0.045, 0.008); L.ball(0.035, "#C62828", 0.06, -0.12, 0.008, { sz: 0.2 }); if (p === "lease") L.box(0.14, 0.03, 0.004, "#1A237E", -0.03, -0.12, 0.008, { rz: 0.2 }); on_("lease", L.build("Lease"), 3.85, Z0 + 0.03, 0, 1.6); }
     // paint and things
-    for (const [m, i] of [["living", 0], ["bed", 1]]) if (!d.painting) d.walls[m].redraw((g, w, h) => { oldWall(g, w, h, i); if (r.paint[m]) coat(g, w, h, r.paint[m][0], null, r.paint[m][1]); });
-    for (const m of ["living", "bed"]) { const c0 = r.paint[m] && COLORS[r.paint[m][0]].c; d.bits[m].visible = !c0; if (c0) d.sides[m].M.color.set(c0); d.front[m].color.set(c0 || "#A79F82"); for (const [q, w, front] of d.sides[m].q) q.visible = !!c0 && (w === 9 || (front ? d.pw[w].front.on : d.pw[w].col.on)); }
+    for (const [m, i] of [["living", 0], ["bed", 1], ["kitchen", 0]]) if (!d.painting) d.walls[m].redraw((g, w, h) => { oldWall(g, w, h, i); if (r.paint[m]) coat(g, w, h, r.paint[m][0], null, r.paint[m][1]); if (d.walls[m].over) d.walls[m].over(g, w, h); });
+    for (const m of ["living", "bed", "kitchen"]) { const c0 = r.paint[m] && COLORS[r.paint[m][0]].c; d.bits[m].visible = !c0; if (c0) d.sides[m].M.color.set(c0); d.front[m].color.set(c0 || "#A79F82"); for (const [q, w, front] of d.sides[m].q) q.visible = !!c0 && (w === 9 || (front ? d.pw[w].front.on : d.pw[w].col.on)); }
     for (const s of SLOTS) { off("t" + s); const id = r.put[s]; if (!id) continue; const A = s === "table" && t && t !== "tubout" ? AT.tableIn : AT[s], z = T.SIZE[s]; if (s === "pic") on_("t" + s, T.thing(s, id), A[0], A[2], 0, A[1]); else on_("t" + s, T.thing(s, id), A[0], A[1], A[2], 0, z); }
     d.paper.redraw((g, w, h) => list(g, w, h, r)); d.light.color.set(r.put.lamp === "candles" ? "#FFB45E" : "#FFE2B0");
 }
@@ -142,6 +142,7 @@ function things(rt) {
 
 function tick(rt, dt) {
     const d = rt.data.w; if (!d) return; const r = d.r, P = d.parts, t = rt.t;
+    DEF.noWalkOut = !!d.carry || (!!d.touring && !d.over);      // (her arms are full, or the house is: the doorway is where the dumpster is, not the way out)
     // the light does what the wires tell it
     const f = r.ways.lights === "flicker" ? (Math.sin(t * 2.3) + Math.sin(t * 5.1 + 1) > 1.25 || Math.sin(t * 31) > 0.93 ? 0.12 : 1) : 1; d.light.intensity = 6 * f; d.bulb.visible = f > 0.5 || !r.ways.lights; d.bulb.rotation.z = Math.sin(t * 1.3) * 0.06;
     if (r.ways.leak === "drip" && d.water) { if (!d.drops) d.drops = [0, 1].map(() => { const m = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.032, 8, 6)), rt.own(new THREE.MeshStandardMaterial({ color: "#6EC1EE", roughness: 0.05 }))); rt.add(m); return m; }); d.drops.forEach((m, i) => { const q = (t * 0.8 + i * 0.5) % 1; m.visible = true; m.position.set(DRIP, 2.36 - q * q * 2.15, Z0 + 0.47); if (q < (d["dq" + i] || 0) && Math.abs(rt.lulu.obj.position.x - DRIP) < 4) tone(520 - i * 90, 0.04, "sine", 0.035); d["dq" + i] = q; }); } else if (d.drops) for (const m of d.drops) m.visible = false;
@@ -152,7 +153,7 @@ function tick(rt, dt) {
 }
 export const DEF = defineInterior({
     id: "wreckroom", name: "the wreck", short: "the house", emoji: "🏚️", title: "🏚️ THE WRECK", tagline: "", model: "homesKit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor",
-    cam: { dist: 7.0, height: 5.2, lookY: 0.85, clampX: 5.4, open: { z1: 1.0 } }, walkSpeed: 3.6, build, tick, dispose(rt) { show.over(rt); },
+    cam: { dist: 7.0, height: 5.2, lookY: 0.85, clampX: 5.4, open: { z1: 1.0 } }, walkSpeed: 3.6, build, tick, dispose(rt) { DEF.noWalkOut = false; show.over(rt); },
     needs: () => !!(CUR.o.friend || CUR.o.fix || S.mine[CUR.id]),
 });
 ctx.wrecks.debug.room = { CUR, enter, DEF, redo, AT, W, WALLX, get rt() { return ctx.interiors && window.__interiors ? window.__interiors.room : null; } };

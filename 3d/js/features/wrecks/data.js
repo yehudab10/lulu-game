@@ -7,7 +7,7 @@ export const TOWNS = ["midwood", "lakewood"];
 
 export const TUNE = {
     ask: [1500, 2900], round: 50,        // what a wreck costs (seeded by the door)
-    next: 9000, first: 240, newDay: 3000, // s of play until the next house falls apart · the very first one · what a new played day takes off
+    next: 12600, first: 240, newDay: 3600, // s of play until the next house falls apart · the very first one · what a new played day takes off
     stays: 5,                             // played days nobody buys it → somebody's cousin does, and another one falls apart
     // the market gets tired of her: +1 a deal, −1 per `fade` s of play (a new played day counts as `fadeDay` of one). Sellers want more, buyers pay less
     hot: { fade: 25200, fadeDay: 0.3, ask: 0.05, offer: 0.045, floor: 0.6, wait: 0.35 },
@@ -38,12 +38,12 @@ export const JOBS = {
 export const ALWAYS = { paint: { w: 1.3, name: "The walls", icon: "🎨" }, things: { w: 1.2, name: "Something to sit on", icon: "🛋️" } };
 /** How each job stands before she touches it. */
 export const START = { carpet: "shag", wall: "walls", leak: "drip", lights: "flicker", tub: "tubin", pigeon: "pigeon" };
-/** Which five of the seven a house has. */
+/** Which six of the seven a house has. */
 export const KINDS = [
-    { id: "museum", name: "the Carpet Museum", jobs: ["junk", "carpet", "wall", "leak", "lights"] },
-    { id: "aquarium", name: "the Aquarium", jobs: ["junk", "tub", "leak", "lights", "carpet"] },
-    { id: "arms", name: "the Pigeon Arms", jobs: ["junk", "pigeon", "carpet", "wall", "lights"] },
-    { id: "bath", name: "Shirley's place", jobs: ["junk", "tub", "pigeon", "wall", "leak"] },
+    { id: "museum", name: "the Carpet Museum", jobs: ["junk", "carpet", "wall", "leak", "lights", "pigeon"] },
+    { id: "aquarium", name: "the Aquarium", jobs: ["junk", "tub", "leak", "lights", "carpet", "wall"] },
+    { id: "arms", name: "the Pigeon Arms", jobs: ["junk", "pigeon", "carpet", "tub", "wall", "lights"] },
+    { id: "bath", name: "Shirley's place", jobs: ["junk", "tub", "pigeon", "carpet", "leak", "lights"] },
 ];
 
 /** Paint, a room each: [name, color, trim, tag]. */
@@ -55,7 +55,7 @@ export const COLORS = {
     pond: { name: "Pond", c: "#8FBFB4", tag: "chat" },
     mustard: { name: "1962 Mustard", c: "#C99A2E", tag: "old" },
 };
-export const ROOMS = ["living", "bed"];
+export const ROOMS = ["living", "bed", "kitchen"];
 /** Five places, and what can stand there: { name, n (coins), tags }. */
 export const THINGS = {
     sofa: { name: "Somewhere to sit", o: {
