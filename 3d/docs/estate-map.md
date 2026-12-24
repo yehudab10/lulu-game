@@ -180,6 +180,7 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | bossnap | `bossnap` |  |  | the rest |  |  |
 | vanish | `vanish` | job: next, offer, job · trouble: trouble, files |  | the rest |  | Somebody asked for the lady who makes people disappear. She's better than anybody thought. |
 | insure | `insure` | job: pol, claims · bad: file · trouble: fake |  | the rest |  | Every policy she had ended at noon. The one ON her began. |
+| weave | `weave` | name: looks, boss · trouble: name, addr, ask · bad: cold · debt: owes | book | the rest |  | Her profile is still up. It has more visitors than when she wrote in it. |
 | latelulu | `late` |  |  | the rest |  |  |
 | bank | `bank` | debt: book, called, repoAt | acct | the rest |  | The account is frozen. The teller cried, then asked for a form. |
 | dmv | `dmv` | trouble: recs, susp, warned, forged |  | the rest |  | Her points died with her. The photo they kept. |

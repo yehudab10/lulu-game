@@ -90,12 +90,12 @@ export function decoy(P, kind) { P.decoy = kind; }
 
 /** She shut the door: they come again tomorrow, and it goes in the file. */
 export function shutDoor(P) { P.wait = P.t + DAY * 0.8; add(P, { what: "A door closed on a clipboard", weight: 2, by: "raid" }); }
-/** The raid itself. o: { lawyer: 0…1 (how good), seen? (a throw) } → what they found and what it costs. Nothing of hers is changed here. */
+/** The raid itself. o: { cut: how much of it lies somewhere else (features/weave: the other book) · lawyer: 0…1 (how good), seen? (a throw) } → what they found and what it costs. Nothing of hers is changed here. */
 export function find(P, o = {}, r = dice(P)) {
     let n = size(P), took = true, fooled = false, told = false;
     if (P.held === "yes") { n *= 1 - ET.getzel.cut; took = false; } else if (P.held === "told") { n += 2; told = true; }
     if (took && P.decoy) { fooled = r < ET.decoy[P.decoy]; if (fooled) { n *= 1 - ET.decoy.cut; took = false; } else n += ET.decoy.more; }
-    n *= 1 - ET.lawyer * clamp(num(o.lawyer), 0, 1); const bill = BILLS.slice().reverse().find(b => n >= b.from) || BILLS[0], fed = n >= FED_FROM && feds(P) >= 2;
+    n *= (1 - ET.lawyer * clamp(num(o.lawyer), 0, 1)) * (1 - clamp(num(o.cut), 0, 0.6)); const bill = BILLS.slice().reverse().find(b => n >= b.from) || BILLS[0], fed = n >= FED_FROM && feds(P) >= 2;
     return { size: n, took, fooled, told, bill, fed };
 }
 /** The fine on `total` (pocket + bank); off: 0…1 for coming quietly or a lawyer. */

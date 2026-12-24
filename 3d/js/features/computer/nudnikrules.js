@@ -8,10 +8,13 @@
 export const N = 1, E = 2, S = 4, W = 8, DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]], bit = d => 1 << d, opp = d => (d + 2) & 3, turnMask = (m, n = 1) => { n &= 3; return ((m << n) | (m >> (4 - n))) & 15; };
 const SHAPE = { I: N | S, L: N | E, T: N | E | S, X: 15 };
 
-/** What she can talk into something. g: what is different inside · base: what the heart pays · crumb: what one crumb pays (floor 1) · note: what it leaves in her computer. */
+/** What she can talk into something. g: what is different inside (bolts: pipes that don't turn · warm: hot pipes hurry the light, cold ones slow it · guest: somebody else is after the same crumbs · eye: a lamp goes from side to side, and while the light is in it the vacuum runs · blink: the lights go out) · n: how many a town has · fed: always a federal note · base: what the heart pays · crumb: what one crumb pays (floor 1) · note: what it leaves in her computer. */
 export const TARGETS = {
-    meter: { name: "The parking meter", g: "plain", w: 4, h: 5, crumbs: 3, base: 8, crumb: 3, weight: 0.5, note: "A parking meter that gave change" },
-    vend: { name: "Shloimy's vending machine", g: "bolts", w: 4, h: 6, crumbs: 4, base: 11, crumb: 4, weight: 0.75, note: "A vending machine that was generous" },
+    meter: { name: "The parking meter", n: 10, g: "plain", w: 4, h: 5, crumbs: 3, base: 9, crumb: 3, weight: 0.5, note: "A parking meter that gave change" },
+    vend: { name: "Shloimy's vending machine", n: 2, g: "bolts", w: 4, h: 6, crumbs: 4, base: 14, crumb: 4, weight: 0.75, note: "A vending machine that was generous" },
+    therm: { name: "Kumquat's thermostat", g: "warm", w: 5, h: 5, crumbs: 4, base: 15, crumb: 5, weight: 0.75, n: 1, note: "A store that got very warm" },
+    payroll: { name: "The paving company's payroll", g: "guest", w: 5, h: 6, crumbs: 5, base: 21, crumb: 6, weight: 1.25, n: 1, fed: true, note: "A payroll that counted one person twice" },
+    cam: { name: "The speed camera", g: "eye", w: 5, h: 5, crumbs: 0, base: 0, crumb: 0, weight: 0.75, floors: 1, note: "A camera that looked away" },
     board: { name: "The billboard", g: "blink", w: 5, h: 5, crumbs: 0, base: 0, crumb: 0, weight: 0.5, floors: 1, note: "A billboard with a different face on it" },
 };
 export const T = {
@@ -21,6 +24,7 @@ export const T = {
     lock: { head: 0.94, vac: 1.05, pay: 0.9, max: 8, fade: 0.35 },          // a place she has been in buys a better lock; it forgets half of it in a played day
     pot: { keep: 0.98, floor: 0.35, refill: 40 },                           // the town's machines have less and less in them, and fill up again while she plays (coins a played day are not capped, only thinner)
     caught: { fine: 30, deep: 35, weight: 2.5, cop: 0.32 },                  // what it costs when the vacuum has it (a repair bill, never more than she has) · how often a policeman was already on his way
+    warm: { hot: 1.7, cold: 0.6 }, eye: { step: 1.1, fast: 1.8 }, guest: { first: 4, step: 1.15 },
     help: 9,                                                                  // how often it "helps", from the second floor on
     bag: { stop: 0.35, raid: 0.5 },                                          // they look in her bag at the booking desk · two agents find it under the bed
     day: 1800,
@@ -53,9 +57,11 @@ export function board(id, o = {}) {
     if (t.g === "bolts") for (let c = 0; c < n; c++) if (c !== heart && c !== way[0] && R() < 0.24) { const i = on.get(c), q = tiles[c]; if (i != null) { const a = dirTo(w, c, way[i - 1]), b = dirTo(w, c, way[i + 1]); for (let k = 0; k < 4 && !(q.m & bit(a) && exit(q.m, a) === b); k++) q.m = turnMask(q.m); } q.fixed = true; }
     // crumbs: off the way, but where the light can get to and on from
     const crumbs = {}, want = t.crumbs ? t.crumbs + f * T.deep.crumbs : 0, free = []; for (let c = 0; c < n; c++) if (!on.has(c) && !tiles[c].fixed) free.push(c); for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; } for (const c of free.slice(0, want)) crumbs[c] = 1;
-    const L = Math.min(T.lock.max, o.lock || 0);
+    // (some pipes are hot and some are cold: never the door or the heart)
+    if (t.g === "warm") for (let c = 0; c < n; c++) if (c !== heart && c !== way[0]) { const r = R(); tiles[c].warm = r < 0.28 ? 1 : r < 0.52 ? -1 : 0; }
+    const L = Math.min(T.lock.max, o.lock || 0), guest = t.g === "guest" ? { c: Math.floor(R() * w), to: -1, k: 0, got: 0 } : null;
     return { id, g: t.g, w, h, tiles, way, start: way[0], heart, crumbs, floor: f, t: 0, got: 0, state: "run", seed: o.seed | 0,
-        light: { c: -1, from: 2, to: 0, k: 0, wait: true, d: 0 }, trail: [], vac: { d: -1, stuck: 0, tries: 0, head: T.head * Math.pow(T.deep.head, f) * Math.pow(T.lock.head, L), v: T.vac * Math.pow(T.deep.vac, f) * Math.pow(T.lock.vac, L), cut: new Set() }, turns: 0, helpAt: T.help * 0.7, helped: -1, ev: [] };
+        light: { c: -1, from: 2, to: 0, k: 0, wait: true, d: 0 }, trail: [], vac: { d: -1, stuck: 0, tries: 0, head: T.head * Math.pow(T.deep.head, f) * Math.pow(T.lock.head, L), v: T.vac * Math.pow(T.deep.vac, f) * Math.pow(T.lock.vac, L), cut: new Set() }, guest, turns: 0, helpAt: T.help * 0.7, helped: -1, ev: [] };
 }
 const near = (s, c, d) => { const x = c % s.w + DIR[d][0], y = Math.floor(c / s.w) + DIR[d][1]; return x < 0 || y < 0 || x >= s.w || y >= s.h ? -1 : y * s.w + x; };
 /** Which way out of a pipe for something that came in by `from`: straight on, else to its right, else to its left, else back. */
@@ -69,7 +75,7 @@ export function turn(s, c) {
 export function ahead(s, max = 12) { const out = []; let { c, from, to, k } = s.light, seen = new Set(); if (c < 0) { if (!(s.tiles[s.start].m & S)) return out; c = s.start; from = 2; out.push(c); to = exit(s.tiles[c].m, from); } else if (k < 0.5) to = exit(s.tiles[c].m, from); while (out.length < max) { const n = near(s, c, to); if (n < 0 || !(s.tiles[n].m & bit(opp(to))) || seen.has(n * 4 + to)) break; seen.add(n * 4 + to); out.push(n); if (n === s.heart) break; from = opp(to); c = n; to = exit(s.tiles[c].m, from); } return out; }
 /** Time goes by. Everything that happened is in s.ev ("in" the light went in · "crumb" · "vac" it came in · "cut" it lost the way · "heart" · "caught"). */
 export function step(s, dt) {
-    if (s.state !== "run") return; s.t += dt; const L = s.light; if (s.floor && s.t >= s.helpAt) help(s); let go = T.speed * dt, guard = 0;
+    if (s.state !== "run") return; s.t += dt; const L = s.light; if (s.guest) visitor(s, dt); if (s.floor && s.t >= s.helpAt) help(s); let go = T.speed * dt * (L.c >= 0 && s.tiles[L.c].warm ? (s.tiles[L.c].warm > 0 ? T.warm.hot : T.warm.cold) : 1), guard = 0;
     while (go > 1e-6 && guard++ < 8 && s.state === "run") {
         if (L.c < 0) { if (!(s.tiles[s.start].m & S)) break; L.c = s.start; L.from = 2; L.k = 0; L.wait = false; s.trail.push([L.c, -1]); s.ev.push("in"); }
         const goal = L.k < 0.5 ? 0.5 : 1, d = Math.min(go, goal - L.k); L.k += d; L.d += d; go -= d;
@@ -77,10 +83,18 @@ export function step(s, dt) {
         if (L.k >= 1) { const n = near(s, L.c, L.to); if (n >= 0 && s.tiles[n].m & bit(opp(L.to))) { L.from = opp(L.to); L.c = n; L.k = 0; L.wait = false; s.trail.push([n, L.from]); } else { if (!(s.tiles[L.c].m & bit(L.to))) L.k = 0.5; L.wait = true; break; } }
     }
     // the vacuum: along the way the light took; where a pipe no longer leads there it turns about
-    const Z = s.vac; dt *= s.slow || 1; if (Z.d < 0) { if (s.trail.length && s.t >= Z.head) { Z.d = 0; s.ev.push("vac"); } return; }
+    const Z = s.vac; dt *= (s.slow || 1) * (inEye(s) ? T.eye.fast : 1); if (Z.d < 0) { if (s.trail.length && s.t >= Z.head) { Z.d = 0; s.ev.push("vac"); } return; }
     if (Z.stuck > 0) { Z.stuck -= dt; return; }
     const i = Math.floor(Z.d), nx = Z.d + Z.v * dt, a = s.trail[i], b = s.trail[i + 1]; if (b && Math.floor(nx) > i && !Z.cut.has(i)) { Z.cut.add(i); const out = opp(b[1]); if (!(s.tiles[a[0]].m & bit(out)) || !(s.tiles[b[0]].m & bit(b[1]))) { Z.stuck = T.lose * Math.pow(T.learn, Z.tries++); Z.d = i + 0.999; s.ev.push("cut"); return; } }
     Z.d = nx; const D = s.trail.length - 1 + Math.min(1, L.k); if (D - Z.d < T.near) { s.state = "caught"; s.ev.push("caught"); }
+}
+/** The camera's eye: which column its lamp is on (it goes from side to side), and is the light in it? */
+export const eyeAt = s => { const p = (s.t / T.eye.step) % (2 * (s.w - 1)); return Math.round(p <= s.w - 1 ? p : 2 * (s.w - 1) - p); };
+export const inEye = s => s.g === "eye" && s.light.c >= 0 && s.light.c % s.w === eyeAt(s);
+/** Somebody else is in there. He has his own ladder (pipes are nothing to him), he goes to the nearest crumb and takes it. */
+function visitor(s, dt) {
+    const V = s.guest, L = Object.keys(s.crumbs).map(Number); if (s.t < T.guest.first || !L.length) return; const at = c => [c % s.w, Math.floor(c / s.w)], [x, y] = at(V.c), d = c => Math.abs(at(c)[0] - x) + Math.abs(at(c)[1] - y);
+    if (V.to < 0 || !s.crumbs[V.to]) V.to = L.sort((a, b) => d(a) - d(b) || a - b)[0]; V.k += dt / T.guest.step; if (V.k < 1) return; V.k = 0; const [gx, gy] = at(V.to); if (gx !== x) V.c += Math.sign(gx - x); else if (gy !== y) V.c += Math.sign(gy - y) * s.w; if (s.crumbs[V.c]) { delete s.crumbs[V.c]; V.got++; V.to = -1; s.ev.push("snatch"); }
 }
 /** It has a mind of its own: from the second floor on it "helps", and turns a pipe she never asked it to (never the one the light is in, nor one it has been through). */
 function help(s) { s.helpAt = s.t + T.help; const been = new Set(s.trail.map(x => x[0])), L = s.tiles.map((q, i) => i).filter(i => !s.tiles[i].fixed && !been.has(i)); if (!L.length) return; const c = L[(Math.abs(s.seed * 31) + Math.floor(s.t * 7)) % L.length]; s.tiles[c].m = turnMask(s.tiles[c].m); s.helped = c; s.ev.push("help"); }
@@ -142,10 +156,10 @@ export const WHO = {
 export const LIFE = 10;          // hours of play a careful one lasts her before somebody looks in her bag (an assumption): what it cost her, spread over them
 export const WALK = 0.75, LOSS = { cop: 0.3, take: 1900, fed: 160 };          // what a policeman who was sent costs on average: how often he gets her, the machine, the rest of it
 /** n players, `mins` minutes each. → { perMin, mean, best, jobs, caught, won } */
-export function simulate({ who = "careful", n = 200, mins = 60, ids = ["meter", "vend"], places = 10, force = null }) {
+export function simulate({ who = "careful", n = 200, mins = 60, ids = Object.keys(TARGETS).filter(k => TARGETS[k].base), force = null }) {
     const o = Object.assign({}, WHO[who], force || {}); let sum = 0, best = -1e9, jobs = 0, got = 0, won = 0, time = 0;
     for (let p = 0; p < n; p++) { const P = blank(p * 131 + 7), R = rng(p * 977 + 5); let c = 0; for (let m = 0; m < mins;) {
-        const id = ids[Math.floor(R() * ids.length)], key = id + ":" + Math.floor(R() * places), run = begin(P, id, key); let deep = 0, end = "", sec = 0; c -= T.food; jobs++;
+        const all = ids.flatMap(k => Array.from({ length: TARGETS[k].n || 1 }, (_, i) => [k, i])), [id, i] = all[Math.floor(R() * all.length)], key = id + ":" + i, run = begin(P, id, key); let deep = 0, end = "", sec = 0; c -= T.food; jobs++;
         while (true) { const s = floorOf(run); end = play(s, o, R); sec += s.t + 2; if (end === "heart") { deep++; run.take += worth(P, s, key); run.floor++; if (deep >= Math.min(o.floors, TARGETS[id].floors || T.deep.max) || (who === "careful" && s.vac.d >= 0 && breath(s) > 0.4)) break; continue; } if (end === "out" && deep) run.take += worth(P, s, key); break; }
         if (end === "caught") { got++; const x = caught(P, run, R()); c -= x.bill; if (x.cop && R() < LOSS.cop) c -= LOSS.take * 0.35 + LOSS.fed; } else { const x = done(P, run, deep); if (x) won++; c += x; } const mm = sec / 60 + WALK; m += mm; time += mm; P.t += mm * 60; }
         sum += c; best = Math.max(best, c); }
