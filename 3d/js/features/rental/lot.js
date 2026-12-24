@@ -19,7 +19,6 @@ import { paint, scratchMesh, spots } from "./look.js";
 import { S, X } from "./state.js";
 
 SHARED[ROOM] = () => (S.out ? null : "shuki");       // (one lot for everybody; with her own car on it, it's her business)
-const pick = a => a[Math.floor(Math.random() * a.length)];
 const as = rt => ({ emoji: SHUKI.emoji, color: SHUKI.color, person: rt.byId.shuki });
 export const CARAT = { x: 0, z: 0.4, ry: 0.5 };
 /** Shuki's car as a thing that stands somewhere (his lot, Kilometer 101): the model in his paint, nobody at the wheel, its scratches. → a Group */
@@ -96,7 +95,7 @@ export async function desk(rt) {
     let ok = false; for (let guard = 0; guard < 6 && !ok; guard++) {
         const i = await rt.choose(n, LOT.desk(42 + S.wall % 7), rows.map(r => r.t), P); if (rt.disposed) return; const r = rows[Math.max(0, i)] || rows[rows.length - 1];
         if (r.id === "photo") { if (seen) { await rt.say(n, LOT.photo, P); ok = "photo"; } else { rows.splice(rows.indexOf(r), 1); await rt.say(n, `That's scratch ${(O.photos[0] || 0) + 1}. A classic. I'm talking about scratch ${k + 1}. Where's scratch ${k + 1}? You don't HAVE scratch ${k + 1}.`, P); } }
-        else if (r.id === "argue") { const q = LOT.argue[(k + rt.data.argued) % 4 | 0] || pick(LOT.argue); rt.data.argued = (rt.data.argued | 0) + 1; await rt.say(n, q[0], P); if (q[1]) ok = "argue"; else rows.splice(rows.indexOf(r), 1); }
+        else if (r.id === "argue") { const q = LOT.argue[(k + (rt.data.argued | 0)) % 4]; rt.data.argued = (rt.data.argued | 0) + 1; await rt.say(n, q[0], P); if (q[1]) ok = "argue"; else rows.splice(rows.indexOf(r), 1); }
         else if (r.id === "milk") { K101.milk--; await rt.say(n, LOT.milk, P); ok = "milk"; } else if (r.id === "camel") { await rt.say(n, O.ins ? LOT.camel : LOT.camelNo, P); if (O.ins) ok = "camel"; else rows.splice(rows.indexOf(r), 1); }
         else if (r.id === "favor") { const q = await ctx.guys.drop("rental", { name: n, emoji: SHUKI.emoji, person: rt.byId.shuki }); if (q && q.ok) ok = "favor"; else rows.splice(rows.indexOf(r), 1); } else { dep -= RENT.scratch42; S.wall++; ok = "pay"; } if (rt.disposed) return;
     }

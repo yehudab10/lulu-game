@@ -28,7 +28,7 @@ export const LOT = {
     back: n => `Here's your deposit. ${n} coins. Count it. I counted it. Count it.`, backNone: "The deposit's finished. It was a good deposit.", owe: "You're short. It's fine. I'll write it on the wall. The wall remembers.",
     mirror: "Where's the MIRROR? ...It fell off by itself? It always does that. I glue it on with chewing gum. Mint.",
     lateLetter: "SHUKI: Where is my car. I'm not angry. I'm not NOT angry. It's at Kilometer 101? With the camel? She likes it there. The car I mean. Bring it back, I miss it. The deposit doesn't.",
-    door: "Leave the lot", keysRow: "🔑 Drive", outRow: "Give the car back",
+    noGas: "Six coins, motek. No? The van's over there. The van always has gas.", door: "Leave the lot", keysRow: "🔑 Drive", outRow: "Give the car back",
 };
 export const MILKRUN = {
     ask: "You have a CAR? Listen. In the city they cry for The Milk. Take some crates up. Careful in the bends, it bursts. Fast, it gets warm. Careful AND fast.",

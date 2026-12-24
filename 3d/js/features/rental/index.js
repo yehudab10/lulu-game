@@ -65,7 +65,7 @@ const mine = () => !!(S.out && S.out.at === "k101");
 export function dress101(rt) {
     if (!isOn() || !mine()) return; const O = S.out, g = parkedCar(rt.set, O.hits); g.position.set(PARK101.x, 0, PARK101.z); g.rotation.y = Math.PI / 2; rt.cols.push({ id: "rental", x0: PARK101.x - 2.3, x1: PARK101.x + 2.3, z0: PARK101.z - 1.1, z1: PARK101.z + 1.1, on: true }); rt.lulu.obj.position.set(PARK101.x - 0.6, 0, PARK101.z - 3.6);
     rt.hot({ id: "rental", x: PARK101.x, z: PARK101.z - 1.9, r: 2.0, label: LOT.keysRow, action: r => drive101(r) });
-    rt.hot({ id: "pump", x: PUMP.x - 1.7, z: PUMP.z - 1.2, r: 1.7, label: () => `⛽ Fill it up · ${GAS.liter} 💰`, enabled: () => S.out && S.out.gas < 0.97, action: async r => { if (!r.pay(GAS.liter)) return r.say("Mazal", LOT.broke.split(".")[0] + ". Take the sherut, motek.", { emoji: "⛽" }); for (let i = 0; i < 6; i++) { tone(180 + i * 40, 0.1, "sine", 0.05); await r.wait(0.14); } S.out.gas = 1; saveSoon(); } });
+    rt.hot({ id: "pump", x: PUMP.x - 1.7, z: PUMP.z - 1.2, r: 1.7, label: () => `⛽ Fill it up · ${GAS.liter} 💰`, enabled: () => S.out && S.out.gas < 0.97, action: async r => { if (!r.pay(GAS.liter)) return r.say("Mazal", LOT.noGas, { emoji: "⛽" }); for (let i = 0; i < 6; i++) { tone(180 + i * 40, 0.1, "sine", 0.05); await r.wait(0.14); } S.out.gas = 1; saveSoon(); } });
 }
 function drive101(rt) { rt.opts.exit = () => road(); rt.leave(); }
 /** Its way out with the car there: the car, or the van after all. → true when it's dealt with here */
