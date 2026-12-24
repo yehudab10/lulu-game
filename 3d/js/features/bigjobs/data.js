@@ -122,6 +122,7 @@ export const STAIRS = {
     hint: "Push when the ring closes on the piano",
     ready: "One… two…",
     good: ["*hup*", "And again.", "It's going UP.", "That was a real chord!"], off: ["On THREE!", "That was two and a half.", "*thud* That's the wall. The wall says hello.", "My KNEE."], slip: ["It's coming back! It's coming BACK!", "Two steps down. It misses the lobby."],
+    slow: ["Slower. We'll do it slower. My knee has voted.", "Forget three. When I NOD."],
     wait: ["Nu? It's heavy up here too.", "I'm holding it. With my FACE."],
     pivotHint: "Turn it: press when it lines up with the stairs", pivotGood: ["Like butter.", "It fits! By a coat of paint."], pivotOff: ["That was a doorbell.", "The wall had that coming.", "Somebody's mirror just became two mirrors."],
     doors: [

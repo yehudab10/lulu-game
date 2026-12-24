@@ -45,7 +45,7 @@ function track(dt) {
         a.at.x = o.x; a.at.z = o.z; a.sp = sp;
     }
 }
-function join(a) { a.with = true; a.wait = 0; a.pose = {}; a.turn = false; a.itch = 0; W.line.push(a); const j = job(); if (a.i != null) { j.t[a.i] = "with"; } saveSoon(); tone(620 + W.line.length * 45, 0.08, "triangle", 0.08); log("join", { i: a.i, n: W.line.length }); }
+function join(a) { a.with = true; a.wait = 0; a.lag = 0; a.pose = {}; a.turn = false; a.itch = 0; W.line.push(a); const j = job(); if (a.i != null) { j.t[a.i] = "with"; } saveSoon(); tone(620 + W.line.length * 45, 0.08, "triangle", 0.08); log("join", { i: a.i, n: W.line.length }); }
 /** Somebody has seen something. */
 function wander(a, how) {
     const j = job(), k = W.line.indexOf(a); if (k < 0) return; W.line.splice(k, 1); a.with = false; delete j.t[a.i]; j.lost++; const d = TEACHERS[a.i], T = TEMPTS[d.tempt] || null, o = a.p && a.p.obj.position, L = ctx.town.plan; a.gone_ = true; a.turn = true;

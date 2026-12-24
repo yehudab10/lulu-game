@@ -127,7 +127,7 @@ const rest = async (rt, B) => { const i = await rt.choose("Shia", "You want to p
 
 /** One flight, N steps, on the beat. */
 async function flight(rt, B, j, f, mod) {
-    const quiet = mod.quiet === f, b = new Beat({ period: D.beat * (quiet ? 1.22 : f === 2 ? 0.94 : 1), win: D.win * (mod.wide === f ? 1.35 : mod.tight === f ? 0.72 : 1), perfect: D.perfect }); let step = 0, bad = 0, idle = 0, over = 0, asked = null, res = "", darkAt = f === 2 ? 5 : 99, lit = false; B.ring.set(0, 0, false); stand(B, f, 0.001);
+    const quiet = mod.quiet === f, b = new Beat({ period: D.beat * (quiet ? 1.22 : f === 2 ? 0.94 : 1), win: D.win * (mod.wide === f ? 1.35 : mod.tight === f ? 0.72 : 1), perfect: D.perfect }); let step = 0, bad = 0, slips = 0, idle = 0, over = 0, asked = null, res = "", darkAt = f === 2 ? 5 : 99, lit = false; B.ring.set(0, 0, false); b.win = Math.min(0.44, b.win + (j.slow || 0)); stand(B, f, 0.001);
     const done = rt.runMode({ up: "PUT IT DOWN", tap: true, prompt: () => (over || asked ? "" : "Push!"), update(r, dt, P) {
         if (over) return (over += dt) > 0.7; if (asked) return false; if (P.back) { asked = rest(rt, B).then(x => { asked = null; if (x) { res = "leave"; over = 1; } }); return false; }
         if (step >= darkAt && !lit) { lit = true; B.dark = 1; sayG(rt, B, D.lights[0], 3.2); tone(140, 0.12, "square", 0.05); setTimeout(() => { if (!rt.disposed) rt.bubble(D.lights[1], rt.lulu.obj, 3.4, { hold: true }); }, F.fast ? 10 : 3300); } if (B.dark && step >= darkAt + 5) { B.dark = 0; tone(420, 0.05, "square", 0.05); }
@@ -135,10 +135,10 @@ async function flight(rt, B, j, f, mod) {
         const q = Math.floor(b.k * 3); if (q !== b.q) { b.q = q; if (q > 0 && q < 3) tone(quiet ? 620 : 880, 0.035, "sine", B.dark ? 0.09 : 0.045); }
         const e = b.tick(dt, press(P, autoAt(b))); B.ring.g.position.set(B.x, B.y + 0.75, 0.75); B.ring.set(b.k, dt, true); B.ring.g.scale.setScalar(1); if (B.dark) B.ring.move.material.opacity *= 0.4;
         if (e === "perfect" || e === "good") { j.total++; idle = 0; const n = mod.help === f ? 2 : 1; for (let k = 0; k < n && step < N; k++) { step++; const m = j.total * 2 + k; if (k) setTimeout(() => note(m, j.tune, quiet ? 0.04 : 0.1), 170); else note(m, j.tune, quiet ? 0.045 : e === "perfect" ? 0.13 : 0.095); } if (e === "perfect") bad = Math.max(0, bad - 1); B.hop = 1; B.ring.hit(true); stand(B, f, step); if (step % 5 === 2) sayG(rt, B, pick(D.good), 1.3); if (step >= N) { over = 0.001; B.ring.set(0, 0, false); stand(B, f, N + 0.95); } }
-        else if (e === "off") { j.total++; j.off++; bad++; idle = 0; j.tune = Math.max(0.1, j.tune - (quiet ? 0.008 : 0.012)); B.wob = 1; B.lens.shake = 0.6; B.ring.hit(false); tone(90, 0.16, "sine", 0.2, 60); crash(j.tune, 0.022); if (bad >= 3) { bad = 0; j.tune = Math.max(0.1, j.tune - 0.03); const to = Math.max(0, step - 2); for (let k = step; k > to; k--) setTimeout(() => note(k, j.tune, 0.09), (step - k) * 90); step = to; stand(B, f, Math.max(0.001, step)); B.lens.shake = 1; sayG(rt, B, pick(D.slip), 1.8); } else sayG(rt, B, pick(D.off), 1.3); }
+        else if (e === "off") { j.total++; j.off++; bad++; idle = 0; j.tune = Math.max(0.1, j.tune - (quiet ? 0.008 : 0.012)); B.wob = 1; B.lens.shake = 0.6; B.ring.hit(false); tone(90, 0.16, "sine", 0.2, 60); crash(j.tune, 0.022); if (bad >= 3) { bad = 0; j.tune = Math.max(0.1, j.tune - 0.03); const to = Math.max(0, step - 2); for (let k = step; k > to; k--) setTimeout(() => note(k, j.tune, 0.09), (step - k) * 90); step = to; stand(B, f, Math.max(0.001, step)); B.lens.shake = 1; b.win = Math.min(0.44, b.win + 0.06); b.period = Math.min(1.6, b.period + 0.07); sayG(rt, B, pick(slips++ % 2 ? D.slow : D.slip), 1.9); } else sayG(rt, B, pick(D.off), 1.3); }
         else if (e === "miss") { if (++idle % 4 === 0) sayG(rt, B, pick(D.wait), 2.2); if (mod.pipes === f && Math.random() < 0.3) { tone(210, 0.5, "square", 0.035, 200); b.t -= 0.12; } }
         return false;
-    } }); await done; B.dark = 0; B.ring.set(0, 0, false); if (res !== "leave") await wait(rt, 0.3); return res;
+    } }); await done; B.dark = 0; B.ring.set(0, 0, false); if (slips > 1) j.slow = Math.min(0.2, (j.slow || 0) + 0.06); if (res !== "leave") await wait(rt, 0.3); return res;
 }
 /** On the landing it has to be turned round: twice, when it lines up. */
 async function pivot(rt, B, j) {
