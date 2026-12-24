@@ -64,7 +64,7 @@ export async function scene(rt, D) {
             const n = 3 + E.size(P) / 5, T = LAWYER_TIERS.map(t => ({ t, fee: Math.max(12, lawyerFee(t, n)) })).filter(x => wallet.coins >= x.fee);
             if (!T.length) await say("f", RW.broke); else { const j = await rt.choose(RW.fishel, RW.lawyerAsk, T.map(x => `🤵 ${x.t.name} · ${RW.tag(x.fee, Math.round(E.ET.lawyer * x.t.mitig * 100))}`).concat([RW.never]), Object.assign({ person: Q.f }, FACE)); if (j < 0 || !ok()) return; if (T[j]) { chargeCoins(T[j].fee); skill = T[j].t.mitig; cut = 0.25 + skill * 0.25; await rt.say(T[j].t.name, pick(T[j].t.says), { emoji: "🤵", color: T[j].t.accent || "#455A64", noPerson: true }); } } if (!ok()) return;
         }
-        const f = E.find(P, { lawyer: skill }), notes = P.items.slice().sort((a, b) => E.weigh(P, b) - E.weigh(P, a)).slice(0, 2).map(x => x.what);
+        const f = E.find(P, { lawyer: skill, cut: ctx.weave && ctx.weave.hidden ? ctx.weave.hidden() : 0 }), notes = P.items.slice().sort((a, b) => E.weigh(P, b) - E.weigh(P, a)).slice(0, 2).map(x => x.what);
         await say("f", RW.file(notes)); if (!ok()) return; if (f.told) { await say("r", RW.told); if (!ok()) return; }
         // Feinkuchen and the toaster (in another house: whatever stands there with a cord)
         const T = thing(rt, home, din), at = q => q.p.obj.position; const inF = go(din.x, T.at[0]).concat(home ? [[-5.9, -0.7]] : [], [T.at]), inR = go(din.x, desk.x); await Promise.race([Promise.all([stroll(rt, Q.f, inF, 2.3), stroll(rt, Q.r, inR, 1.8)]), rt.wait(1.5)]); if (!ok()) return;

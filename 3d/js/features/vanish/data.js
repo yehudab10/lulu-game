@@ -120,3 +120,7 @@ export const AFTER = {
     warn: ["{a}?! Coming HERE?! With a SUITCASE?! What do I do? I only have ONE mustache!", ["Move to {o}, tonight", "Stay. Say hello to him"], "{o}! I'll be on the last bus. Tell the corner I loved it. I mean the CART.", "Say HELLO? …You know what? Maybe I will. I have nothing to hide. I have EVERYTHING to hide. I'll wave."],
     town: { telaviv: "Tel Aviv", jerusalem: "Jerusalem", midwood: "Avenue J" }, line: "🧳 {a} wants a word. {p}",
 };
+
+/** 👯 One makes the room, the other takes the picture. {f} the friend · {a} the client / the street */
+export const PAIR = { title: "Make somebody disappear", blurb: "One messes up the room, the other takes the picture. Half of the second half is yours.", why: "Nobody's waiting to disappear right now.", ask: "Just you? Or did you bring a photographer?", opts: ["Just me", "A friend takes the picture"], asked: "📷 Asked. Give them a moment",
+    hers: "📷 {f} takes the picture", theirs: "📷 You take {f}'s picture", up: "🚪 GO UP TO {f}", line: "📷 {f} needs a photographer: {a}", lineWait: "📷 {f} is showing your picture to the client", sentIt: ["Got it! …Did I get it? Show them.", "That's the one. I felt it in my ELBOW."], took: "{f} took this.", done: "📷 They took your picture. Now the client has to believe it.", left: "📷 That's it for the picture", paid: "📷 {a} paid. Half is yours!" };
