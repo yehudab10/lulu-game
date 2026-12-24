@@ -44,7 +44,7 @@ h.p · h.n · h.mine · h.over · h.hands() · h.join() · h.leave() · h.close(
 - **Nobody can spoil it.** Work only grows. Five who do nothing don't stop one who works. Nobody is moved, blocked or robbed. Two who want one corner: one keeps it, the other gets the next.
 - **Somebody leaves, freezes, loses the line:** after 3.5 s her hands are off it; what she did stays, and whoever is still there says it for her to whoever comes later.
   When everybody has left and nobody who saw it is there, a new pair of eyes sees it from the start: keep a note of your own if it has to last.
-- **`done` runs on each screen for itself.** `r.mine` = she really helped (6 % of it or 3 s of work). Pay and story only when `mine`. `r.late` = it was already done when she came: show it done, no cheering.
+- **`done` runs on each screen for itself.** `r.mine` = she really helped (9 % of it, or 3 s of work). Pay and story only when `mine`. `r.late` = it was already done when she came: show it done, no cheering.
 - **Names** in `r.people` are already what this player may see (her account settings, the filter). Never send one yourself.
 - **A crime:** say what it is in the label (or in what a person says beside it). Her hand on it is her yes; your own law runs for her when `r.mine`.
 - **Shabbos, Yom Tov, closing hours** are yours: don't open it, or `can: () => false`.

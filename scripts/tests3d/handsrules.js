@@ -27,6 +27,14 @@ module.exports = {
       const trolls = play(kind, 30, [3, 0, 0, 0, 0, 0]); t.check(`${kind}: five who do nothing can't stop one who works (${trolls.toFixed(0)} s)`, trolls < n[0] * 2.2); const left = play(kind, 30, [3, 3], { i: 1, at: 6 }); t.check(`${kind}: one leaves after 6 s: it goes on, quicker than alone`, left < n[0] + 0.1 && left > n[1] - 0.1, left.toFixed(1));
       t.check(`${kind}: only leaning on it gets there too`, play(kind, 30, [0]) < 320);
     } t.log && t.log(JSON.stringify(out));
+    // the coins: small, the same for each however many there were; a day of nothing else is no living; two phones side by side gain nothing
+    const day = k => Array.from({ length: k }, (_, i) => R.share(i)).reduce((a, b) => a + b, 0), hour = 12, tot = [0, 1, 2, 4, 8, 12, 24, 96].map(day);          // (12 an hour is every single moment in one town: moments.js › TUNE, two each ten minutes)
+    t.check(`an hour of every one there is: ${day(hour)} coins, under half an honest hour (894); the eighth such hour ${day(96) - day(84)}`, day(hour) < 447 && day(96) - day(84) < 90, JSON.stringify(tot));
+    t.check("more never makes less, and no cliff", Array.from({ length: 40 }, (_, i) => i).every(i => R.share(i) >= 1 && (R.share(i + 1) >= R.share(i) * 0.75 || R.share(i) <= 4)));
+    const phones = n => { let time = 0, got = Array(n).fill(0); for (let i = 0; i < hour; i++) { time += play("push", 26, Array(n).fill(3)); for (let p = 0; p < n; p++) got[p] += R.share(i); } return { got, time }; }, one = phones(1), two = phones(2);
+    t.check("two phones side by side: each gets exactly what one alone gets, there are as many moments as before", two.got.every(x => x === one.got[0]) && R.share.length === 1, JSON.stringify([one, two]));
+    { const Y = new R.Tally(26); for (let s = 0; s < 14; s += 0.1) { Y.say("work0", s * R.gain([0])); Y.say("idle0", s * R.TUNE.lean * R.gain([3])); } t.check("a second phone that only lies there didn't help", Y.helped("work0") && !Y.helped("idle0"), `${Y.of("idle0").toFixed(1)}`); }
+    t.check("the paper has a headline for each moment", Object.keys(R.HEAD).length >= 6 && R.headline("couch", 4) === "FOUR WOMEN AND A COUCH");
     const grips = [{ x: -1, z: 0 }, { x: 1, z: 0 }]; t.check("it leans toward whoever lags", R.tip(grips, [{ grip: 0, q: 9 }, { grip: 1, q: 2 }]).x > 0.2 && R.tip(grips, [{ grip: 0, q: 2 }, { grip: 1, q: 9 }]).x < -0.2);
   },
 };

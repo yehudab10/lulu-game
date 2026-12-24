@@ -9,7 +9,7 @@ export const TUNE = {
     lean: 0.16,            // …and leaning on it does this much a second: nobody is ever stuck
     fresh: 3500,           // ms: not heard from for this long = her hands are off it (her work stays)
     rest: 10,              // how many who left one message carries
-    helped: 0.06, helpedMax: 3,      // she helped = she did this share of it, or this many seconds' worth
+    helped: 0.09, helpedMax: 3,      // she helped = she did this share of it, or this many seconds' worth
 };
 /** One pair of hands alone, per kind: the thing is awkward for one (she drags one end, then the other). */
 export const SOLO = { push: 1, count: 1, carry: 0.75, hold: 0.6, chain: 0.7 };
@@ -86,3 +86,12 @@ export function tip(grips, hands) {
     for (const h of hands) { const g = grips[h.grip]; if (!g) continue; const l = Math.hypot(g.x, g.z) || 1, d = avg - h.q / 9 + (hands.length === 1 ? -0.35 : 0); x += g.x / l * d; z += g.z / l * d; }
     const c = v => Math.max(-1, Math.min(1, v)); return { x: c(x), z: c(z) };
 }
+
+// ── what it's worth ──
+/** coins: each helper's own, the same whether she was alone or one of six · free: how many a real day at the full share, then a gentle slope (earn's), never nothing. */
+export const PAY = { coins: 30, free: 4, keep: 0.8, floor: 0.1 };
+/** Her share of the n-th (0-based) of the day. How many hands there were isn't asked: nobody gains by bringing a second phone. */
+export const share = n => Math.max(1, Math.round(PAY.coins * (n < PAY.free ? 1 : Math.max(PAY.floor, Math.pow(PAY.keep, n - PAY.free + 1)))));
+const COUNT = ["", "ONE WOMAN", "TWO WOMEN", "THREE WOMEN", "FOUR WOMEN", "FIVE WOMEN", "SIX WOMEN"];
+export const HEAD = { pothole: "{N} AND A MINIVAN. CITY SAYS: WHAT POTHOLE?", couch: "{N} AND A COUCH", flipped: "{N} TURN CAR AROUND. OVER, ACTUALLY.", kugel: "{N} CATCH A KUGEL", floor: "{N} CARRY A DANCE FLOOR. THEN DANCE ON IT.", pickle: "{N} HOLD ON TO A PICKLE" };
+export const headline = (m, n) => (HEAD[m] || "").replace("{N}", COUNT[Math.max(1, Math.min(6, n | 0))]);

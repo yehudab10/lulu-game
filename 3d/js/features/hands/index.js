@@ -76,7 +76,7 @@ const STREET = {
     spot: T => (ctx.foot && ctx.foot.addSpot ? ctx.foot.addSpot(spotOf(T)) : null), say: (p, t, s) => ctx.foot.say(p.obj, t, s),
     start: (M, word) => ctx.foot.script({ tap: true, hand: true, handWord: word, netAnim: 0, update: (dt, P, F) => step(M, dt, P, F), abort: () => { if (V.me === M) leave("abort", true); } }),
     look: (w, a) => { if (ctx.foot.faceClear) ctx.foot.faceClear({ x: w.x, y: 0, z: w.z }, w.h + a); },
-    stand(M, dt, x, z, w, F) { F.pos.x = x; F.pos.z = z; F.vel.set(0, 0, 0); F.h = w.h; F.lulu.obj.position.set(x, w.y, z); }, after: (p, dt, v) => p.update(dt, { walk: v }),
+    stand(M, dt, x, z, w, F) { F.pos.x = x; F.pos.z = z; F.vel.set(0, 0, 0); F.h = w.h; if (w.y || F.y) F.y = F.ground = w.y; F.lulu.obj.position.set(x, w.y, z); }, after: (p, dt, v) => p.update(dt, { walk: v }),
 };
 const roomHost = rt => ({
     rt, free: () => !rt.disposed && rt.ready && !rt.mode && !rt.busy && !rt.lock && !rt.leaving && !ctx.dialogOpen, pos: () => rt.lulu.obj.position, her: () => (rt.disposed ? null : rt.lulu), say: (p, t, s) => { if (rt.bubbles) rt.bubbles.say(t, p.obj, s); },
