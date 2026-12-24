@@ -57,12 +57,18 @@ module.exports = {
     const T0 = await g(`ctx.renderer.info.memory.textures`);
     await leave();
     t.check("leaving gives the floor picture back", await g(`window.__groundU.uGrT.value === null && window.__groundU.uGrK.value.x === 0`));
-    for (const id of ["police", "hospital", "school", "bar", "courthouse"]) {
-      if (!await enter(id)) continue;
-      t.check(`${id}: its fourth wall is up`, await g(`!!${R}.set.scene.getObjectByName("FrontWall")`));
-      await leave();
-    }
-    if (await enter("bank")) { const T1 = await g(`ctx.renderer.info.memory.textures`); t.check("coming back: no pile of textures", T1 <= T0 + 2, `${T0} → ${T1}`); await leave(); }
+    // (a room keeps some pictures for the next time she comes, once: so the count that must not grow is the second round's over the first's)
+    const round = async say => {
+      for (const id of ["police", "hospital", "school", "bar", "courthouse"]) {
+        if (!await enter(id)) continue;
+        if (say) t.check(`${id}: its fourth wall is up`, await g(`!!${R}.set.scene.getObjectByName("FrontWall")`));
+        await leave();
+      }
+      if (!await enter("bank")) return -1;
+      const n = await g(`ctx.renderer.info.memory.textures`); await leave(); return n;
+    };
+    const T1 = await round(true), T2 = await round(false);
+    t.check("coming back: no pile of textures", T1 > 0 && T2 > 0 && T2 <= T1 + 2, `first visit ${T0} · after a round of rooms ${T1} · after another ${T2}`);
     // a faded copy keeps the shading
     t.check("a see-through copy keeps the shading", await t.L(`import("./js/features/interiors/ground.js").then(m => { const THREE = __lulu3d.ctx.THREE, a = new THREE.MeshStandardMaterial(); a.userData.ground = true; a.onBeforeCompile = () => 1; a.customProgramCacheKey = () => "k"; const b = m.groundClone(a); return b.onBeforeCompile === a.onBeforeCompile && b.customProgramCacheKey() === "k"; })`));
   },

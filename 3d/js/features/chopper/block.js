@@ -14,14 +14,16 @@ import { BLOCK, BLECH, FELDHEIM, L } from "./data.js";
 
 let S = null, T = null; const B = { group: null, papers: [], wash: [], blech: null, feld: null, t: 0, blownAt: -99, done: 0, talking: false, thanked: false };
 export const debug = B;
+/** Made here for this visit: disposeObj frees only what says it is its own (six shapes a visit stayed on the graphics card for good). */
+const own = m => { m.userData.ownGeometry = m.userData.ownMaterial = true; return m; };
 /** index.js hands over the save and the site that stands (null: it's gone). */
 export function dress(save, site) {
     clear(); S = save; T = site; if (!T || T.kind !== "roof" || !T.hoch) return; const g = B.group = new THREE.Group(); g.name = "HochBlock"; T.group.add(g);
     // his card table at the edge of the yard, and the block's laundry line, up on Hoch's roof (nobody told him: he has never been there)
     const b = new Bag(), [x, z] = BLOCK.table; b.box(1.1, 0.06, 0.8, "#2E7D32", x, 0.72, z); for (const s of [-1, 1]) for (const q of [-1, 1]) b.beam([x + s * 0.48, 0, z + q * 0.33], [x + s * 0.48, 0.7, z + q * 0.33], 0.05, "#8A8F99"); b.box(0.46, 0.05, 0.44, "#6D4C41", x, 0.44, z - 0.85); b.box(0.46, 0.5, 0.05, "#6D4C41", x, 0.72, z - 1.07); for (const s of [-1, 1]) b.beam([x + s * 0.2, 0, z - 0.85], [x + s * 0.2, 0.44, z - 0.85], 0.05, "#5D4037");
     const [ax, az, bx, bz] = BLOCK.line, Y = BLOCK.up; for (const [px, pz] of [[ax, az], [bx, bz]]) b.beam([px, Y, pz], [px, Y + 2.3, pz], 0.09, "#E8EEF2"); b.beam([ax, Y + 2.2, az], [bx, Y + 2.2, bz], 0.025, "#CFD8DC"); g.add(b.build("HochBlockThings", { shadow: true }));
-    const paper = new THREE.PlaneGeometry(0.26, 0.36), pm = new THREE.MeshLambertMaterial({ color: "#FFFDF5", side: THREE.DoubleSide }); for (let i = 0; i < BLOCK.papers; i++) { const m = new THREE.Mesh(paper, pm); g.add(m); B.papers.push({ m, home: [x - 0.1 + (i % 3) * 0.1, 0.77 + i * 0.012, z + (i % 2) * 0.05], at: null, from: null, u: 1, got: true }); }
-    BLOCK.cloth.forEach(([w, h, c], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 5, 4), new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide })), u = (i + 0.5) / BLOCK.cloth.length; m.rotation.y = Math.atan2(bx - ax, bz - az) - Math.PI / 2; g.add(m); B.wash.push({ m, h, i, home: [ax + (bx - ax) * u, Y + 2.2 - h / 2, az + (bz - az) * u], u: 0, off: false }); });
+    const paper = new THREE.PlaneGeometry(0.26, 0.36), pm = new THREE.MeshLambertMaterial({ color: "#FFFDF5", side: THREE.DoubleSide }); for (let i = 0; i < BLOCK.papers; i++) { const m = own(new THREE.Mesh(paper, pm)); g.add(m); B.papers.push({ m, home: [x - 0.1 + (i % 3) * 0.1, 0.77 + i * 0.012, z + (i % 2) * 0.05], at: null, from: null, u: 1, got: true }); }
+    BLOCK.cloth.forEach(([w, h, c], i) => { const m = own(new THREE.Mesh(new THREE.PlaneGeometry(w, h, 5, 4), new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }))), u = (i + 0.5) / BLOCK.cloth.length; m.rotation.y = Math.atan2(bx - ax, bz - az) - Math.PI / 2; g.add(m); B.wash.push({ m, h, i, home: [ax + (bx - ax) * u, Y + 2.2 - h / 2, az + (bz - az) * u], u: 0, off: false }); });
     B.blech = man(BLECH, x, z - 0.85, 0); if (S.noise >= BLOCK.clip && !S.petition) feldheim(); lay();
 }
 function man(d, x, z, ry) { const p = spawnPerson(d.key, { colors: d.colors }); p.obj.position.set(x, 0, z); p.obj.rotation.y = ry; B.group.add(p.obj); p.home = { x, z, ry }; return p; }

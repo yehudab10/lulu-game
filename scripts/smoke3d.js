@@ -114,7 +114,7 @@ function fastPage(page, on) {
   return page;
 }
 
-async function runFile(browser, base, file) {
+async function runFile(browser, base, file, run = {}) {
   const mod = require(path.join(TESTS, file));
   const name = mod.name || file.replace(/\.js$/, "");
   const FAST = fastFor(mod);
@@ -168,6 +168,7 @@ async function runFile(browser, base, file) {
   const t = {
     page, L, errors,
     check(label, ok, detail = "") {
+      if (run.gone) return ok;      // (cut off: what it still says is about a browser that was closed under it)
       console.log(`  ${ok ? "✓" : "✗"} ${label}${detail ? "  (" + detail + ")" : ""}`);
       if (!ok) fails.push(label);
       return ok;
@@ -262,6 +263,7 @@ async function runFile(browser, base, file) {
       console.log("  PROF " + JSON.stringify(line));
     }
   }
+  if (run.gone) return;      // (cut off by the limit below: it has been reported already)
   results.push({ name, fails, s: Math.round((Date.now() - t0) / 1000), fast: !!FAST });
   browser.newPage = newPage0;
   await page.close();
@@ -270,7 +272,8 @@ async function runFile(browser, base, file) {
 (async () => {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
+  const launch = () => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
+  let browser = await launch();
   const files = fs.readdirSync(TESTS).filter(f => f.endsWith(".js"))
     .sort((a, b) => (a !== "core.js") - (b !== "core.js") || a.localeCompare(b))
     .filter(f => !ONLY || ONLY.test(f.replace(/\.js$/, "")));
@@ -284,7 +287,30 @@ async function runFile(browser, base, file) {
   // (SMOKE3D_STOP_MIN=<n>: no new file after n minutes. A machine that's killed at its limit says nothing at all, not even which of the files
   //  it did play were red: on 2026-12-22 four of sixteen, with 6 red files nobody heard of)
   const STOP = +process.env.SMOKE3D_STOP_MIN || 0, began = Date.now(), left = [];
-  for (const f of files) { if (STOP && Date.now() - began > STOP * 60000) { left.push(f.replace(/\.js$/, "")); continue; } await runFile(browser, base, f); times(); }
+  // A FILE THAT NEVER COMES BACK (2026-12-24: accountsfriends stood still four minutes in, its machine was killed at 150 and ~80 files were never
+  //  played; sweeproad3 began late and ran over the end of another). On a machine with an end (SMOKE3D_STOP_MIN) a file gets 20 minutes or 2.5 times
+  //  what it is known to need, and never longer than STOP + 12 minutes: then it's red ("no answer"), its browser is closed and the next one gets
+  //  a new one. The long ones go first, so that none begins just before the end. SMOKE3D_FILE_MIN=<n>: the same limit for every file, anywhere.
+  let known = {}; try { known = JSON.parse(fs.readFileSync(path.join(__dirname, "tests3d-durations.json"), "utf8")).files || {}; } catch (e) { /* none yet */ }
+  const secs = f => { const d = known[f.replace(/\.js$/, "")] || {}; return d.fast || d.slow || 0; };
+  if (STOP) files.sort((a, b) => (a !== "core.js") - (b !== "core.js") || secs(b) - secs(a) || a.localeCompare(b));
+  const limitOf = f => { const own = +process.env.SMOKE3D_FILE_MIN; if (!STOP && !own) return 0; const most = own ? own * 60000 : Math.max(20 * 60000, secs(f) * 2500); return STOP ? Math.min(most, (STOP + 12) * 60000 - (Date.now() - began)) : most; };
+  for (const f of files) {
+    if (STOP && Date.now() - began > STOP * 60000) { left.push(f.replace(/\.js$/, "")); continue; }
+    const run = { gone: false }, ms = limitOf(f), t0 = Date.now(), playing = runFile(browser, base, f, run);
+    let timer = null;
+    const late = ms ? await Promise.race([playing.then(() => false), new Promise(r => { timer = setTimeout(() => r(true), ms); })]) : (await playing, false);
+    clearTimeout(timer);
+    if (late) {
+      run.gone = true; playing.catch(() => { /* its browser is gone */ });
+      const name = f.replace(/\.js$/, ""), why = `no answer in ${Math.round(ms / 60000)} minutes: cut off, the next file goes on`;
+      console.log(`  ✗ ${name}: ${why}`);
+      results.push({ name, fails: [why], s: Math.round((Date.now() - t0) / 1000), fast: fastFor(require(path.join(TESTS, f))) !== false, cut: true });
+      await Promise.race([browser.close().catch(() => { }), new Promise(r => setTimeout(r, 15000))]);
+      browser = await launch();
+    }
+    times();
+  }
   await browser.close();
   server.close();
   const bad = results.filter(r => r.fails.length);
@@ -294,5 +320,5 @@ async function runFile(browser, base, file) {
     process.exit(1);
   }
   console.log(`\nsmoke3d: all ${results.length} test file(s) passed.`);
-  if (left.length) process.exit(1);
+  process.exit(left.length ? 1 : 0);      // (a file that was cut off may still hold something open)
 })().catch(e => { console.error(e); process.exit(1); });
