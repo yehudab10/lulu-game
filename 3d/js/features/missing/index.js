@@ -22,6 +22,16 @@ import { ctx, emit, saveSoon, R, L, fill, S, F, LOG, ERR, note, oops, roll, live
 function noticed(e) { if (!live()) return; const g = ctx.gone && ctx.gone.get ? ctx.gone.get(e.id) : null, f = R.gone(S, Object.assign({}, e, g || {})); if (!f) return; note("gone", { id: e.id }); saveSoon(); }
 on("gone:add", e => { try { if (e && e.id) noticed(e); } catch (x) { oops("add", x); } });
 on("gone:back", e => { try { if (e && live() && R.back(S, e.id, e.how)) saveSoon(); } catch (x) { oops("back", x); } });
+// The other stories that lose people without ctx.gone, heard by their own events (none of them is needed here).
+/** Seconds: a dinner loses a dozen; the avenue notices the first two of an evening, and that somebody came home hungry. */
+let evening = [];
+on("hungry:begin", () => { evening = []; });
+on("hungry:gone", e => { try { if (!live() || !e || !e.id || !e.name || evening.length >= 2) return; evening.push(e.id); noticed({ id: "hungry:" + e.id, name: e.name, by: "hungry" }); } catch (x) { oops("dinner", x); } });
+on("hungry:done", e => { try { if (live() && e && e.n > 0 && R.clue(S, L.feeds.dinner, { w: 1, by: "hungry" })) { saveSoon(); note("clue", { what: L.feeds.dinner }); } evening = []; } catch (x) { oops("dinner", x); } });
+/** Tunkel's: ONE of them comes up the stairs, and wants a table. */
+on("kugel:freed", e => { try { if (!live() || !e) return; const f = R.open(S).find(f => f.id === "kugel:" + e.id || (e.name && f.name === e.name)); if (f) R.back(S, f.id, "home"); ctx.missing.calm(L.feeds.dishes, 1); } catch (x) { oops("dishes", x); } });
+/** The late Lulu (ci/latelulu): while the town thinks she's gone, it tells the stranger with the mustache all about her. */
+const late = () => { try { return !!(ctx.late && ctx.late.gone); } catch (e) { return false; } };
 /** An older save: people who went before the town was listening (quietly: the newest three). */
 function catchUp() { if (!live() || S.v2 || !ctx.gone || !ctx.gone.all) return; S.v2 = 1; for (const g of ctx.gone.all().slice(-3)) R.gone(S, g); saveSoon(); }
 
@@ -49,10 +59,10 @@ function hers() {
 }
 /** One line for `where`: street · hi · door (or "": nothing to say). */
 export function line(where) {
-    if (!live() || holy()) return ""; if (where === "door") return doorSlow() ? next("door", L.door) : ""; const h = grouped() || roll() < 0.45 ? "" : hers(); return h || talkOf(where) || (grouped() ? "" : hers());
+    if (!live() || holy()) return ""; if (where === "door") return doorSlow() ? next("door", L.door) : ""; if (late() && !grouped() && roll() < 0.6) return next("late", L.late); const h = grouped() || roll() < 0.45 ? "" : hers(); return h || talkOf(where) || (grouped() ? "" : hers());
 }
 const doorSlow = () => live() && inTown() && !holy() && (town() >= 4 || (!grouped() && R.sheIs(S) >= 2));
-const talks = () => live() && !holy() && inTown() && (town() >= 2 || (R.omenDay(wday()) && town() > 0) || (!grouped() && (S.step >= 1 || !!S.better || R.sheIs(S) >= 2)));
+const talks = () => live() && !holy() && inTown() && (town() >= 2 || (R.omenDay(wday()) && town() > 0) || (!grouped() && (late() || S.step >= 1 || !!S.better || R.sheIs(S) >= 2)));
 on("boot", () => {
     setTimeout(() => {
         const prev = CROWD.sayHi; CROWD.sayHi = (p, id) => { try { if (id === TUNE.town && p.look !== "kid" && talks() && roll() < TUNE.line) { const t = line("hi"); if (t) { p.chatT = Math.max(p.chatT || 0, t.length / 17); return t; } } } catch (e) { oops("hi", e); } return prev ? prev(p, id) : null; };
@@ -78,6 +88,7 @@ ctx.missing = {
     clue(what, o = {}) { if (!live()) return null; const f = R.clue(S, what, o); if (!f) return null; saveSoon(); note("clue", { what }); emit("missing:clue", { what: f.what, w: f.w, on: f.on }); return Object.assign({}, f); },
     calm(how, w = 1) { if (!live()) return 0; const was = S.step; R.calm(S, how, w); R.settle(S, false); saveSoon(); stepped(was); return S.talk; },
     theory(t) { if (typeof t === "string" && t.trim() && !EXTRA.includes(t)) EXTRA.push(t.trim().slice(0, 160)); }, paper, letters, line,
+    /** This week's three theories, the same for everybody (all wrong) → [{ by, text }]: for a page on her computer. */ theories: () => { if (!live() || holy() || town() < 3) return []; const w = who().w, by = ["Mrs. B., Avenue J", "A man in line", "Nobody, but I live here"]; return by.map((b, i) => ({ by: b, text: fill(L.theory[(w * 5 + i * 5) % L.theory.length], who()) })); },
     /** Seconds longer a front door takes to open (homes' knock). */ doorWait: () => (doorSlow() ? 1.4 : 0),
     debug: { S, F, R, LOG, SWITCH, TUNE, newDay, err: () => ERR.last, reset() { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, R.blank()); S.v2 = 1; saveSoon(); },
         days(n = 1) { for (let i = 0; i < n; i++) newDay(); return S.step; },

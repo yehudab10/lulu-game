@@ -116,7 +116,7 @@ const DESK = p => (rt, tall) => { const S = p.rt.spots.window; return { eye: [S.
 function pennies(p) {
     const rt = p.rt, S = rt.spots.window; let t = 0, last = -1, n = 0, ask = 0, back = false, q = 0, qT = 0; lulu(p, pick(L.pennies), 3); rt.lulu.obj.position.set(S.x, 0, S.z); rt.lulu.obj.rotation.y = Math.PI; busy(p, "teller", 5);
     const P0 = pile(p), film = p.film || (p.film = new Film(rt)); film.shot(DESK(p), { inS: 0.5, outS: 0.6 }); RING.show("push", "PENNY", () => { back = true; });
-    return rt.runMode({ id: "crewDesk", tap: true, orbit: true, prompt: "", update(r, dt, P) {
+    return rt.runMode({ id: "crewDesk", up: "" /* her finger has the ring's own "Let go" (hands/hud.js) */, tap: true, orbit: true, prompt: "", update(r, dt, P) {
         t += dt; if (p.over || p.bagsOn || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt;
         if (press && last !== b && t > 0.4) {
             last = b; n++; p.paid = (p.paid || 0) + 1; P0.count = Math.min(60, p.paid); const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act("place"); tone(good ? 1900 + (n % 5) * 90 : 700, 0.05, "square", 0.05, 1200);
@@ -159,7 +159,7 @@ function door(p, all, dt) {
 function minds(p) {
     const rt = p.rt, S = rt.spots.door; let t = 0, last = -1, n = 0, back = false, q = 0, qT = 0; rt.lulu.obj.position.set(-4.35, 0, 2.8); rt.lulu.obj.rotation.y = -Math.PI / 2; busy(p, "door", 4); const film = p.film || (p.film = new Film(rt));
     film.shot((r, tall) => ({ eye: [tall ? -2.7 : -3.2, 1.8, 4.3], look: [-5.0, tall ? 0.95 : 1.05, 2.7], fov: tall ? 64 : 52 }), { inS: 0.5, outS: 0.6 }); RING.show("push", "SORRY", () => { back = true; });
-    return rt.runMode({ id: "crewDoor", tap: true, orbit: true, prompt: "", update(r, dt, P) {
+    return rt.runMode({ id: "crewDoor", up: "" /* her finger has the ring's own "Let go" (hands/hud.js) */, tap: true, orbit: true, prompt: "", update(r, dt, P) {
         t += dt; if (p.over || p.bagsOn || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt; const cop = p.copLooks, some = p.new.some(x => !x.off && !x.in);
         if (press && last !== b && t > 0.4) { last = b; n++; const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act(cop ? "point" : n % 3 ? "no" : "shrug"); tone(good ? 520 : 240, 0.07, "triangle", 0.07, good ? 700 : 200); if (good) busy(p, "door", R.DOORS.hold); if (cop && !p.toldCop && p.t > p.copIn.at + 1.9) { p.toldCop = 1; lulu(p, pick(L.toCop), 2.6); } else if (some && !(p.sorryT > p.t)) { p.sorryT = p.t + 4; lulu(p, pick(L.sorry), 2.4); } }
         const left = Math.max(0, (p.all.door || 0) - p.t); RING.tick({ near: Math.max(0, 1 - Math.abs(off) / (C.beat / 2)), q: qT > 0 ? q : 0, word: cop ? "OFFICER" : "SORRY", lvl: 0, p: Math.min(1, left / 8), who: cop ? "A policeman!" : some ? "Somebody wants in" : left > 0 ? "Nobody gets in" : "The door's open!" }); return false;

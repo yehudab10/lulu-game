@@ -28,6 +28,7 @@ import * as RE from "../3d/js/features/realestate/data.js";
 import * as PS from "../3d/js/features/playershops/data.js";
 import * as BIG from "../3d/js/features/bigjobs/rules.js";
 import * as ONP from "../3d/js/features/onpaper/rules.js";
+import * as HGR from "../3d/js/features/hungry/rules.js";
 import * as MIS from "../3d/js/features/misrad/rules.js";
 import * as REG from "../3d/js/features/regulars/rules.js";
 import { PEOPLE as REGULARS } from "../3d/js/features/regulars/data.js";
@@ -391,6 +392,12 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
             const O3 = Object.fromEntries(Object.entries(ONP.PLAYERS).map(([k, P]) => [k, ONP.simulate(P, { runs: 200 })])), c = O3.careful;
             for (const k of Object.keys(O3)) row("onpaper", `a flat on paper, ${k === "careful" ? "read, knocked on and sold well" : k === "careless" ? "signed and hoped for" : "an envelope a floor and a seventh one"}: a building, over ~${Math.round(O3[k].days)} visits`, k === "careful" ? k : "crooked", O3[k].per, 4000, O3[k].mins, `${Math.round(O3[k].lost * 100)} % of buildings lose coins; Kobi goes, an inspector counts`, "sim:onpaper/rules.simulate");
             three({ group: "onpaper", job: "a flat on paper", size: "evening", mins: Math.round(c.mins), days: Math.round(c.days), clean: Math.round(c.per * 1.6), once: c.once, careful: c.per, careless: O3.careless.per, reckless: O3.greedy.per, bust: "a third of what she paid back (the bank's paper: nearly all), or the seventh floor and a fine", src: "sim:onpaper/rules.simulate" });
+        }
+        // 🎩 running the house (features/hungry): two excused an evening, a day between · three every day · four in a row
+        {
+            const H3 = { careful: HGR.hostSim({ n: 2, every: 1 }), careless: HGR.hostSim({ n: 3, every: 1 }), reckless: HGR.hostSim({ n: 4, every: 0 }) }, C = HGR.HOST, p = HGR.heatOf(2), mins = 6;
+            for (const k of Object.keys(H3)) row("hungry", `an evening at the house, ${k === "careful" ? "two excused, a day between" : k === "careless" ? "three, every day" : "four, one evening after another"}`, k === "careful" ? k : "crooked", H3[k], C.potatoes, mins, `the inspectors: the evening's take + ${C.fine}, a charge, page one, the house shut`, "sim:hungry/rules.hostSim");
+            three({ group: "hungry", job: "an evening at the house", size: "evening", mins, days: 1, clean: C.max * C.cut - C.potatoes, once: 2 * C.cut - C.potatoes - p * (2 * C.cut + C.fine), ...H3, bust: `the take + ${C.fine}, RUNNING A HOUSE NOBODY LEAVES HUNGRY, a scandal`, src: "sim:hungry/rules.hostSim" });
         }
         for (const w of WHO) { const c = crimeHour(w); row("crime", "the small kinds to their day's cap", w, c.perHour, 0, c.mins, "heat, a ticket, court", "import"); }
         floors.push(...crimeFloors());

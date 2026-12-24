@@ -67,10 +67,10 @@ Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages
 | with | what | who builds | stands |
 |---|---|---|---|
 | ci/laptops | several laptops on one enormous sign | here: `features/hands/sign.js` | built, ON |
-| ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they | agreed, once `ctx.hands` is on main |
 | ci/drlulu | the sleeping boss, out past reception | they: `bossnap/carry.js` | built on their branch |
 | ci/missing | the town's board, one turn a day | they: `missing/townboard.js` | built on their branch |
-| ci/hungry | the door | they | offered, no answer yet |
+| ci/hungry | the door | they | offered twice, no answer: free for whoever does the mansion next |
+| ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they: `kugel/lift.js` | built, ON |
 | nobody | the getaway | here: `getaway.js` | built, ON |
 
 ## Next (agreed with the coordinator, 2026-12-24)
@@ -87,3 +87,9 @@ Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages
 - Slices: **a) eye + desk + vault for two: built (`heist/crewroom.js`, test `bankcrew`)** · **b) door + wheel for three: built (`crewroom.js` › door, `crewwheel.js`, test `bankcrew3`)** · c) **reconnects: built (`crew.js`, tests `bankline`, `bankline2`)**; **the bags: built, inside the bank (vault → door, before the alarm; at the trunk it would only slow the getaway)**. `bankplay*`, `bankjob`, `bankfriends` stay green.
 
 **3. A test that delivers the room note before the end** (`endIf`, the coordinator's fix): done, in `hands`.
+
+## HAND-OVER (2026-12-24): done
+Everything above is built. Where things are: the helper `features/hands/index.js` (contract at `open()`), a moment in town `moments.js`, the crew's bank `heist/crewroom.js` (inside), `crewwheel.js` (the driver), `crew.js` (who leads, the split), numbers and pure rules `heist/playrules.js` (CREW, DOORS, BAGS) and `hands/rules.js`.
+- **Three things not to undo:** the take is full only if the vault really opened (`opened`, not "the part is done": a drop-out's part counts as done); the claim lists only who is still in the group (the host used to refuse all of it); with a crew of two nobody extra comes to the door (one helper can't hold the desk, the line and the door: the button went every time).
+- **Never tried:** a real phone, a real controller, real people's timing (tests press by themselves, on the beat); the driver's lap driven by hand (the test moves the car); two dead lines at once; the bags on a wide screen.
+- **Ideas, not promised:** the mansion's door on `ctx.hands` (ci/hungry was offered it twice).

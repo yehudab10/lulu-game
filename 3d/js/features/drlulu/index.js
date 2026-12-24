@@ -21,6 +21,7 @@ import { SCHEMES, S as ES, live, log, pick, fmt } from "../evil/state.js";
 import * as ER from "../evil/rules.js";
 import { SWITCH } from "../evil/data.js";
 import * as C from "./clay.js";
+import * as SEEN from "./bench.js";
 import * as R from "./rules.js";
 import { wear } from "./face.js";
 import { FACES, CHAIR, TEIG } from "./words.js";
@@ -77,8 +78,8 @@ function build(rt, r, { Dz, tell, restock }) {
     const paint = Dz.paint("chart", 220, 300, (g, w, h) => { g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h); g.fillStyle = "#00574B"; g.textAlign = "center"; g.textBaseline = "middle"; ["TOO", "MUCH", "FACE", "OR NOT", "ENOUGH FACE"].forEach((l, i) => { let s = [70, 50, 40, 28, 20][i]; g.font = `800 ${s}px Fredoka, Arial, sans-serif`; g.fillText(l, w / 2, [48, 112, 166, 212, 248][i], w * 0.9); }); });
     Dz.cluster("chartframe", { wall: true }); Dz.decal(paint, 0.6, 0.82, -4.2 + 0.075, 1.85, 1.75, { ry: Math.PI / 2 }); Dz.finish();
     const dip = d.dip = canvasPlane(rt.set, 0.86, 0.6, (g, w, h) => LOOK.diploma(g, w, h, !!r.turn), { px: 400, lit: true }); dip.mesh.position.set(-2.55, 2.62, 3.3 - 0.06); dip.mesh.rotation.y = Math.PI; rt.add(dip.mesh);
-    try { ctx.clothes.dress(rt.lulu.obj, Object.assign({}, ctx.clothes.current(), { outer: "dr_coat" })); } catch (e) { /* as she is */ }
-    d.bench = []; d.off = []; if (d.visit) { ctx.drlulu.debug.pal?.visitorRoom(rt); return; } sitBench(rt);
+    if (!d.visit) try { ctx.clothes.dress(rt.lulu.obj, Object.assign({}, ctx.clothes.current(), { outer: "dr_coat" })); } catch (e) { /* as she is */ }
+    d.bench = []; d.off = []; if (d.visit) { ctx.drlulu.debug.pal?.visitorRoom(rt); d.own = dt => { SEEN.watch(rt, d.visit.uid, { sitBench, put, take, goTo }); for (const w of d.off) stroll(rt, w, dt); d.off = d.off.filter(w => !w.gone); }; return; } sitBench(rt);
     d.own = dt => { const key = (d.r.wait || []).join(); if (key !== d.key && !d.busy && !rt.busy) sitBench(rt); for (const w of d.off) stroll(rt, w, dt); d.off = d.off.filter(w => !w.gone); if (d.r.turn && !d.framed) { d.framed = 1; dip.redraw(); } };
     rt.hot({ id: "evilWork", x: CH.x + 0.2, z: CH.z - 0.95, r: 1.05, label: () => (ctx.drlulu.debug.pal?.waiting() ? "Do your friend's face" : (d.r.wait || []).length ? FACES.work.label : "Look at the chair"), action: q => (ctx.drlulu.debug.pal?.waiting() ? ctx.drlulu.debug.pal.doctor(q) : next(q)) });
 }
@@ -102,7 +103,7 @@ export async function next(rt) {
     const d = rt.data, r = d.r, tell = l => rt.say(FACES.who.name, l, { emoji: "🩺", color: FACES.pal[2], person: rt.byId.boss }); if (!(r.wait || []).length) return tell(FACES.empty);
     d.busy = true; let q = null, got = null;
     try {
-        const b = d.bench.find(x => String(x.w) === String(r.wait[0])); if (!b) { r.wait.shift(); return; } const c = b.c, K = STORY[c.kind], talk = (l, o = {}) => rt.say(c.name, l, Object.assign({ emoji: "🙂", color: "#6D4C41", person: q.p }, o)); q = b.q;
+        const b = d.bench.find(x => String(x.w) === String(r.wait[0])); if (!b) { r.wait.shift(); return; } d.now = b.w; d.last = d.clay = null; const c = b.c, K = STORY[c.kind], talk = (l, o = {}) => rt.say(c.name, l, Object.assign({ emoji: "🙂", color: "#6D4C41", person: q.p }, o)); q = b.q;
         // from the bench to the chair, the lens going there with them
         const L = rt.lulu; rt.walkTo(CH.x - 0.62, CH.z - 0.55, 2); await goTo(rt, q, [[2.6, -1.2], [CH.x + 0.1, CH.z - 0.8]]); if (rt.disposed) return;
         Object.assign(q.p.obj.position, { x: CH.x, y: CH.y, z: CH.z }); q.p.obj.rotation.y = Math.PI; q.home = { x: CH.x, z: CH.z, ry: Math.PI }; q.pose = { sit: true }; tone(130, 0.12, "sine", 0.12, 90);
@@ -110,11 +111,11 @@ export async function next(rt) {
         if (c.kind === "half") { q.clay.set(c.start); await talk(K.in[0]); await rt.say("Dr. Fine", K.in[1], { emoji: "👨‍⚕️", color: "#1565C0", person: fine.p }); await rt.say("Dr. Fine", K.ask, { emoji: "👨‍⚕️", color: "#1565C0", person: fine.p }); }
         else if (K) { for (const l of K.in) await talk(l); await talk(K.ask); } else await talk(c.fix ? ({ drop: "Doctor! Catch it! …Put it back up. And this time use the GOOD clay.", bad: "You said you'd fix it. Here I am. Here IT is." }[c.mood] || "A little touch-up. You know. Like a car.") : c.want.say);
         if (rt.disposed) return; if (fine) fine.p.obj.visible = false;
-        const G = R.T.greed[r.greed], O = { rows: G.rows, start: c.start };
+        const G = R.T.greed[r.greed], O = { rows: G.rows, start: c.start }; d.nowRows = G.rows;
         if (c.kind === "half") { Object.assign(O, { card: false, only: ["earL", "browL", "cheekL"], target: c.target }); O.judge = f => C.close(f, c.start, c.target); }
         if (c.kind === "hide") { O.target = c.base; O.judge = f => Math.max(0, Math.min(1, C.apart(f, c.base) / 0.62)); }
         if (c.kind === "famous") { const p = Object.assign({}, c, { colors: Object.assign({}, c.colors, K.wear) }); O.photo = p; }
-        got = await shape(rt, c, q, q.clay, O); if (rt.disposed) return;
+        got = await shape(rt, c, q, q.clay, O); if (rt.disposed) return; d.last = C.pack(got.f);
         if (got.quit) { got.off(); return; }
         // the mirror: a breath, and then it is whoever it is
         r.wait.shift(); r.stock = r.wait.length; const v = R.verdict(got.q), row = keep(c, got.f, G.rows, r.greed, got.q);
@@ -130,10 +131,10 @@ export async function next(rt) {
         if (P.pay) H.toast(`+${fmt(P.pay)} 💰 in the till`, "gold"); else if (!c.fix) H.toast("They're not paying for THAT", "red");
         got.off(); if (fine) { fine.p.obj.visible = true; const ok = got.q >= 0.8; await rt.say("Dr. Fine", ok ? K.good : K.bad, { emoji: "👨‍⚕️", color: "#1565C0", person: fine.p }); r.heat = Math.max(0, Math.min(100, r.heat + (ok ? -25 : 12))); goTo(rt, fine, [[0.4, -1.6], [0, -3.4]]).then(() => take(rt, fine)); }
         // up, and out into the street with it
-        const who = q; q = null; d.bench = d.bench.filter(x => x !== b); d.key = (r.wait || []).join(); who.p.obj.position.set(CH.x + 0.1, 0, CH.z - 0.75); goTo(rt, who, [[-0.6, -1.7], [0, -3.4]], up ? 1.9 : 1.4).then(() => take(rt, who)); for (const w of d.bench) if (w.q.p.act) w.q.p.act(up ? "clap" : "flinch");
+        d.now = null; const who = q; q = null; d.bench = d.bench.filter(x => x !== b); d.key = (r.wait || []).join(); who.p.obj.position.set(CH.x + 0.1, 0, CH.z - 0.75); goTo(rt, who, [[-0.6, -1.7], [0, -3.4]], up ? 1.9 : 1.4).then(() => take(rt, who)); for (const w of d.bench) if (w.q.p.act) w.q.p.act(up ? "clap" : "flinch");
         if (!K && (S.n < 4 || v === "awful" || v === "wow") && !rt.disposed) await tell(pick(TEIG[v]));
         if (ctx.react && ctx.react.did) try { ctx.react.did("drlulu:" + (up ? "good" : "bad"), up ? { kind: 1 } : { wild: 1 }, ["gold"], up ? undefined : "street"); } catch (e) { /* */ }
-    } finally { d.busy = false; rt.lulu.hand = null; if (q && got && got.quit && !rt.disposed) { const b = d.bench.find(x => x.q === q); if (b) { goTo(rt, q, [[2.6, -1.2], [3.3, SEAT(b.i).z]]).then(() => { const s = SEAT(b.i); q.p.obj.position.set(s.x, 0, s.z); q.p.obj.rotation.y = s.ry; q.home = s; q.pose = { sit: true }; }); q.clay.set(b.c.start || b.c.base); } } }
+    } finally { d.busy = false; d.now = null; rt.lulu.hand = null; if (q && got && got.quit && !rt.disposed) { const b = d.bench.find(x => x.q === q); if (b) { goTo(rt, q, [[2.6, -1.2], [3.3, SEAT(b.i).z]]).then(() => { const s = SEAT(b.i); q.p.obj.position.set(s.x, 0, s.z); q.p.obj.rotation.y = s.ry; q.home = s; q.pose = { sit: true }; }); q.clay.set(b.c.start || b.c.base); } } }
 }
 /** 🖼️ The two men with Mr. Fleck's photograph. (front.js hands her the conversation: c = who stands there, ask / tell its helpers) */
 async function looking(id, c, { ask, tell }) {
@@ -150,5 +151,5 @@ ctx.drlulu = {
     get on() { return live() && SWITCH.faces !== false; },
     wear: (p, f, o = {}) => wear(p, typeof f === "string" ? C.unpack(f) : f, o), make: C.make, pack: C.pack, unpack: C.unpack,
     faces: () => out().map(person),
-    debug: { S, R, C, FACES, STORY, CH, DBG, person, byId, guest, next, shape, photograph, headWorld, keep, out, wear, walkers: null },
+    debug: { S, R, C, SEEN, FACES, STORY, CH, DBG, person, byId, guest, next, shape, photograph, headWorld, keep, out, wear, walkers: null },
 };

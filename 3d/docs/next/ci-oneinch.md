@@ -3,12 +3,12 @@
 ## HOOKS (for ci/weave and everybody else)
 **The kugel, `ctx.kugel`** = `{ on, end ("" · "quiet" · "told" · "own"), knows (she has been downstairs), below (names still at the sink), debug }`. Events: `kugel:went { n }` (somebody walked in) ·
 `ate { n }` · `saw` (Mr. Hersh led away) · `paid { n }` · `clue { id: umbrellas | recipe | names | tie, n }` · `key` · `caught` (at night, and fed) · `down { n }` · `plate { id, left, by? }` · `freed { id, name, washed }` ·
-`hush` / `secret` (she kept quiet: to him / to the neighbor) · `told { broke? }` · `bought { n }` · `read`. Stat `kugelAte`. Saved `store("kugel")`: met, days, ate, saw, clues, down, end, out (freed ids), left (bills), washed.
+`hush` / `secret` (she kept quiet: to him / to the neighbor) · `told { broke? }` · `bought { n }` · `read` · `lift { n, hands, mine }` (the dish lift came free). Stat `kugelAte`. Saved `store("kugel")`: met, days, ate, saw, clues, down, end, out (freed ids), left (bills), washed.
 People: Mr. Tunkel, Mrs. Zilberquit, Bluma Tepper, Mr. Vogel, Mrs. Krepl, Pinkas, the Zlatkin brothers, Mr. Hersh. `ctx.gone` place **`kugel-basement`** (a room, up to 3 shown). Pin `midwood:tunkels`.
 **The inch, `ctx.oneinch`** = `{ on, end ("" · "sells" · "bought" · "likes" · "wise"), moves, door (real estate's id), debug }`. Events: `oneinch:heard` · `move { key, name, x, ok, nicer, n, tonight }` · `sugar` · `seen` ·
 `morning { n }` · `expert { how 0 ocean · 1 comfortable · 2 somebody comes in }` · `end { how }` · `bought { id, n, worth, address, street }` · `truce` · `gift`. Stats `oneinchHeard`, `oneinchBought`. Saved `store("oneinch")`: id, night, moves,
 at (inches by "room:Piece"), worn / fond / wise, end, truce. People: Mr. Grubman, Mrs. Shpitz. Pin `midwood:grubman`. After `bought` the house is an ordinary home of hers: one for somebody who has to vanish.
-**For two:** group offers `kugel.dishes`, `oneinch.watch` (snapshot keys `kg`, `kw`, `oi`, `ow`).
+**For two:** group offers `kugel.dishes`, `oneinch.watch` (snapshot keys `kg`, `kw`, `kj`, `oi`, `ow`).
 
 1. **Slice A, `features/kugel/` → `ctx.kugel`:** TUNKEL'S, a real front in Midwood. People walk in, nobody walks out; their bikes and umbrellas stay outside, more every day she comes by.
 2. Mrs. Zilberquit on a folding chair keeps a notebook (IN 14, OUT 0) and has a theory about the meat. It stays hers.
@@ -37,6 +37,9 @@ at (inches by "room:Piece"), worn / fond / wise, end, truce. People: Mr. Grubman
 ## Tested by hand-like input
 - `kugel` parts `finger` (a finger rubs the plate clean) and `onfoot` (she walks the night kitchen herself, no teleports); `darkfriends`: a friend inside Mr. Grubman's sees the couch where SHE left it, and sees it move again.
 
+## Many hands: the dish lift (`kugel/lift.js`, on `ctx.hands`)
+- It stops half-way by itself about 15 s into every other visit (never the first), and always when a friend is at the next bowl; once a visit. A rope comes out into the room, four corners, ~30 s for one pair. It was a teaspoon. No coins, no bill, nothing waits for it; not on Shabbos / Yom Tov; without `ctx.hands` it never jams.
+- One id a jam: `oneinch:lift:<whose basement>:<how often it came free>`; the friend's screen hears which one from `d.x.kj` and saves nothing. Tests: `kugel` part `lift` (alone, by thumb), `darkfriends` (two on one rope).
+
 ## Left
-- When `ctx.hands` (ci/manyhands) is on main: the dish lift in the basement jams and everybody leans on it (`push`, id `"oneinch:lift:" + instance + ":" + how often it has jammed for the host` (an id is ONE turn, the same on every screen), 4 grips 0.32 m clear of the colliders, need ~30; never a gate).
 - The front of Tunkel's differs for a player only when one of her own evil businesses already sits in that dead shop.

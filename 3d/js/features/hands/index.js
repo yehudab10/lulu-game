@@ -82,7 +82,7 @@ const STREET = {
 const roomHost = rt => ({
     rt, free: () => !rt.disposed && rt.ready && !rt.mode && !rt.busy && !rt.lock && !rt.leaving && !ctx.dialogOpen, pos: () => rt.lulu.obj.position, her: () => (rt.disposed ? null : rt.lulu), say: (p, t, s) => { if (rt.bubbles) rt.bubbles.say(t, p.obj, s); },
     spot(T) { const h = rt.hot({ id: "hands:" + T.id, x: 0, z: 0, r: T.o.reach || 1.3, label: () => T.o.label || "HELP", enabled: () => { if (!live() || T.over || V.me || (T.o.can && !T.o.can())) return false; const n = nearGrip(T, rt.lulu.obj.position); if (!n) return false; h.x = n.w.x; h.z = n.w.z; return true; }, action: () => { T.want = 1; } }); return () => { const i = rt.hots.indexOf(h); if (i >= 0) rt.hots.splice(i, 1); }; },
-    start(M) { rt.runMode({ tap: true, prompt: "", update: (r, dt, P) => !step(M, dt, P, null), stop: () => { if (V.me === M) leave("abort", true); } }); return true; },
+    start(M) { rt.runMode({ up: "" /* (the ring's own "Let go") */, tap: true, prompt: "", update: (r, dt, P) => !step(M, dt, P, null), stop: () => { if (V.me === M) leave("abort", true); } }); return true; },
     look: () => { }, stand(M, dt, x, z, w) { rt.lulu.obj.position.x = x; rt.lulu.obj.position.z = z; rt.vel.set ? rt.vel.set(0, 0, 0) : (rt.vel.x = rt.vel.z = 0); }, after() { /* the room moves her itself */ },
 });
 
@@ -147,7 +147,9 @@ function finish(T, late) {
     if (V.me && V.me.T === T) leave("done", true); try { if (T.o.done) T.o.done(r); } catch (e) { console.error("[hands] done " + T.id, e); } emit("hands:done", r);
 }
 /** The room's note says it's done (moments.js) before the end itself got here: somebody who has her hands in it was there, not late. → was it still going, with her in it */
-const endIf = id => { const T = THINGS.get(String(id)); if (!T || T.over || !T.tally.helped(ME)) return false; finish(T, false); return true; };
+const endIf = id => { const T = THINGS.get(String(id)); if (!T || T.over || !T.tally.helped(ME)) return false; tellEnd(T); finish(T, false); return true; };
+/** Nobody's own pull ended it here: one of those still at it says so (the lowest name), unless somebody has. */
+const tellEnd = T => { if (!N.ends.has(T.key) && T.tally.helped(ME) && !onIt(T.key).some(h => h.uid < ME && T.tally.helped(h.uid))) sayEnd(T.key); };
 N.onEnd = key => { for (const T of THINGS.values()) if (T.key === key && !T.over) finish(T, false); };
 
 // ── every frame: who's at it, how far it is, everybody at her corner ──
@@ -159,7 +161,7 @@ function tick(dt) {
     for (const T of [...THINGS.values()]) {
         if (T.o.rt && T.o.rt.disposed) { T.rm = null; shut(T); continue; }
         if (T.want > 0) { T.want -= dt; if (join(T)) T.want = 0; }          // (a room is busy until its ✋ is over: she takes hold right after)
-        const on = onIt(T.key), S = sumOf(T.key); if (S && !T.over) for (const [u, w] of S) T.tally.say(u, w); for (const h of on) T.names.set(h.uid, h.name); if (!T.over && T.tally.done) { if (T.tally.helped(ME) && !on.some(h => h.uid < ME && T.tally.helped(h.uid))) sayEnd(T.key); finish(T, false); }          // (the last pull came over the wire: one of those still at it says it's done)
+        const on = onIt(T.key), S = sumOf(T.key); if (S && !T.over) for (const [u, w] of S) T.tally.say(u, w); for (const h of on) T.names.set(h.uid, h.name); if (!T.over && T.tally.done) { tellEnd(T); finish(T, false); }          // (the last pull came over the wire)
         const goal = T.over ? 1 : T.tally.p; T.p += (goal - T.p) * Math.min(1, dt * (T.over ? 3.5 : 2.2)); if (goal - T.p < 0.0005) T.p = goal; T.pose = poseAt(T.o, T.p);
         _hands.length = 0; const me = V.me && V.me.T === T ? V.me : null; if (me) _hands.push({ uid: ME, me: true, name: "", grip: me.grip, q: T.kind === "carry" ? Math.min(1, me.lvl) * 9 : me.q });
         if (!T.over) for (const h of on) { if (h.grip >= T.max) continue; const g = _hands.some(x => x.grip === h.grip) || on.some(x => x !== h && x.grip === h.grip && x.uid < h.uid) ? R.gripFor(h.uid, h.grip, on.filter(x => x !== h).concat(me ? [{ uid: ME, grip: me.grip }] : []), T.max) : h.grip; if (g >= 0) _hands.push({ uid: h.uid, me: false, name: h.name, grip: g, q: h.q, mp: h.mp, pt: h.pt, rid: h.rid }); }

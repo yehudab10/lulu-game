@@ -15,6 +15,8 @@ import { BOSS, L } from "./words.js";
 import * as R from "./rules.js";
 import { play, N } from "./play.js";
 import * as DUO from "./duo.js";
+import * as CARRY from "./carry.js";
+import { V as SEEN } from "./seen.js";
 
 const OFF = /^(0|off)$/.test(new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("bossnap") || "");
 /** co → { day, n, how, picks } · dinner: who put their name on the napkins · letter: what he says when he has read it: { co, day, good } */
@@ -40,10 +42,10 @@ hook("hud", dt => {
 export function arrive(rt) {
     const co = rt.data.co; if (rt.disposed || rt.data.nap || !live() || !BOSS[co] || !(asleep(co) || helper(co)) || (!helper(co) && ctx.corp.job()?.rung >= 5)) return; rt.data.nap = true; N.prepare(rt, co);
     if (helper(co)) { watch(rt, co); return; }
-    rt.hot({ id: "bossnap", x: 3.55, z: 4.0, r: 1.35, enabled: () => !rt.data.napOver, label: `💤 ${BOSS[co].name}`, action: r => { const a = DUO.asked(co); return play(r, co, { S, finish, duo: a && a.by === ctx.party.uid && DUO.near(a.uid, co) ? { role: "arms", uid: a.uid } : null }); } });
+    rt.hot({ id: "bossnap", x: 3.55, z: 4.0, r: 1.35, enabled: () => !rt.data.napOver && N.mode !== "seen", label: `💤 ${BOSS[co].name}`, action: r => { const a = DUO.asked(co); return play(r, co, { S, finish, duo: a && a.by === ctx.party.uid && DUO.near(a.uid, co) ? { role: "arms", uid: a.uid } : null }); } });
 }
 /** What he thinks of it when he has read the papers: a day later, from himself. */
 let t = 0; on("town:enter", () => { t = 0; });
 export function letter() { const q = S.letter; if (!q || !live() || today() <= q.day) return; const B = BOSS[q.co]; S.letter = null; saveSoon(); try { ctx.phone.text({ from: `💼 ${B.name}`, emoji: "💼", color: "#37474F", thread: "bossnap:" + q.co, title: B.name, need: true, dur: 5, msg: q.good ? L.good : L.bad }); } catch (e) { /* no phone */ } }
 on("town:enter", () => setTimeout(letter, 9000));
-ctx.bossnap = { get on() { return live(); }, get sponsor() { return S.dinner ? ctx.corp.company(S.dinner)?.name || null : null; }, debug: { S, R, N, L, BOSS, DUO, asleep, arrive, letter, play: (rt, co) => play(rt, co, { S, finish }) } };
+ctx.bossnap = { get on() { return live(); }, get sponsor() { return S.dinner ? ctx.corp.company(S.dinner)?.name || null : null; }, debug: { S, R, N, L, BOSS, DUO, CARRY, SEEN, asleep, arrive, letter, play: (rt, co) => play(rt, co, { S, finish }) } };
