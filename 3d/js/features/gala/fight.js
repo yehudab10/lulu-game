@@ -46,6 +46,7 @@ export async function fight(rt, N) {
     function storm(dt) {
         if ((D.snd -= dt) <= 0) { D.snd = 0.2 + Math.random() * 0.25; snd(pick(["sock", "slap", "knock", "boing", "squeak", "clang", "thud"]), 0.4); if (Math.random() < 0.6) rt.burst(_p.set(D.x + Math.random() - 0.5, 1 + Math.random() * 0.6, D.z + Math.random() - 0.5).clone(), STAR, 4, 2.4, 0.08); }
         const w = D.t * 0.8; D.x += (Math.sin(w) * 0.55 - D.x) * Math.min(1, dt * 1.5); D.z += (cz + Math.sin(w * 0.53) * (brawl ? 1.9 : 0.8) - D.z) * Math.min(1, dt);
+        if (D.pulled !== D.was_) { D.was_ = D.pulled; D.next = Math.max(D.next, D.t + 2); }          // (whoever came out has the word first)
         if (D.t > D.next && D.t < D.end - 2.5 && D.queue.length) { D.next = D.t + (brawl ? 2.1 : 3.4); const q = N.rec(D.queue.shift()); if (q && !q.stunt) { rt.bubble(pick(L.join), D.c.g, 1.7, { yOff: 1.9 }); enter(q); snd("whoosh", 0.8); } }
         if (D.t > (D.ch || 0)) { D.ch = D.t + (brawl ? 1.5 : 3.6); const an = Math.random() * 6.28, r = 3 + Math.random() * 2.5; if (brawl || Math.random() < 0.4) A.toss(1, { x: D.x, y: 1.2, z: D.z }, { x: D.x + Math.cos(an) * r, y: 0.3, z: D.z + Math.sin(an) * r }, 0.95); const v = N.bystander(); if (brawl && v && Math.random() < 0.6) A.toss(0, { x: D.x, y: 1.2, z: D.z }, { x: v.p.obj.position.x, y: 1.1, z: v.p.obj.position.z }, 0.7, () => { if (!v.stunt) { A.cream(v); v.p.act("flinch"); } }); }
         const o = rt.lulu.obj, near = Math.hypot(o.position.x - D.x, o.position.z - D.z); D.hot.x = D.x; D.hot.z = D.z; BR.near = near < 2.6 && !D.her;

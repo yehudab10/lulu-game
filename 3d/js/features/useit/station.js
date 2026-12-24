@@ -70,7 +70,8 @@ function paint(force = false) {
             if (tr.cfg.weekdays && !weekday()) continue;
             const to = nextStop(tr, s);
             if (RD() && !to) continue;                     // (a tram at the end of its line: not on this stop's board)
-            rows.push([tr.cfg.line, tr.cfg.color, railEta(tr, s.zc, t), to ? to.name : BEYOND[s.name] || "LAST STOP"]);
+            const eta = railEta(tr, s.zc, t), name = to ? to.name : BEYOND[s.name] || "LAST STOP", same = tr.cfg.twin && rows.find(r => r[0] === tr.cfg.line && r[3] === name);
+            if (same) same[2] = Math.min(same[2], eta); else rows.push([tr.cfg.line, tr.cfg.color, eta, name]);          // (two Qs that way: one row, the next one)
         }
         const key = rows.map(r => r[0] + r[3] + fmt(r[2])).join("|");
         if (!force && key === s.last) continue;

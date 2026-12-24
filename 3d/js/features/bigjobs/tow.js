@@ -12,7 +12,7 @@ import { knock } from "./rules.js";
 
 export const RINGS = [[-1.0, 1.0], [1.0, 1.0], [-1.0, -1.15], [1.0, -1.15]];          // where a strap goes, in the trailer's own metres
 const LEN = 3.6, HITCH = 2.35;                                                          // axle → hitch · the middle of the car → hitch
-export const T = { g: null, straps: [], piano: null, x: 0, z: 0, h: 0, swing: 0, i: 0, beat: 0, sayT: 0, hitT: -9, roll: 0, home: null, dust: 0 };
+export const T = { g: null, straps: [], piano: null, x: 0, z: 0, h: 0, swing: 0, i: 0, beat: 0, sayT: 0, hitT: -9, roll: 0, y: 0, vy: 0, top: 0, home: null, dust: 0 };
 export const job = () => (S.job && S.job.id === "piano" ? S.job : null);
 
 /** The piano itself: an upright, walnut, with somebody's lace on top. Origin on the floor, its front to +z, 1.5 m wide. */
@@ -37,7 +37,7 @@ export const straps = () => { const j = job(); return j && j.tied ? j.tied.filte
 export function drop() { if (!T.g) return; disposeObj(T.g); T.g.removeFromParent(); T.g = null; T.piano = null; T.straps = []; }
 /** Stand it somewhere (the kerb in Lakewood, before it's hers to pull). */
 export function put(x, z, h) { T.x = x; T.z = z; T.h = h; T.swing = 0; if (!T.g) build(); set(); }
-const set = () => { const g = T.g; g.position.set(T.x, 0, T.z); g.rotation.set(0, T.h, T.roll); };
+const set = () => { const g = T.g; g.position.set(T.x, T.y, T.z); g.rotation.set(T.nose || 0, T.h, T.roll, "YXZ"); };
 /** Trailer metres → the world. */
 export const world = (x, z) => ({ x: T.x + x * Math.cos(T.h) + z * Math.sin(T.h), z: T.z - x * Math.sin(T.h) + z * Math.cos(T.h) });
 /** The road took something. */
@@ -55,6 +55,13 @@ function out(j, dt) {
     const q = D.out[j.o | 0]; if (!q || j.m < q[0]) return; j.o = (j.o | 0) + 1; saveSoon(); if (q[1] === "yossel") text(D.yossel.name, "🧢", D.yosselText, "#F9A825"); else road(q[1]);
 }
 const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+/** Off a ramp, or up on the Luftmensch's own air: what hangs on her hook goes up too (it stood on the road six metres under her), and it comes down when it comes down. */
+function air(dt, drives) {
+    const J = drives && ctx.play && ctx.play.jump, up = J && J.y > 0.05 ? J.y : 0, was = T.y; if (!up && T.y <= 0) { T.nose = 0; T.top = 0; return; }
+    if (up > T.y) { T.y += (up - T.y) * Math.min(1, dt * 6); T.vy = 0; } else { T.vy += 13 * dt; T.y = Math.max(up, T.y - T.vy * dt); if (T.y === up) T.vy = Math.min(T.vy, 2); }
+    T.nose = Math.max(-0.7, Math.min(0.7, -(up - T.y) / LEN)); if (T.y > T.top) { if (T.top < 1.5 && T.y >= 1.5) road(pick(D.fly)); T.top = T.y; }
+    if (T.y <= 0.02 && was > 0.02 && T.top > 0.5) { const n = Math.min(9, 1.6 + T.top * 0.8), hi = T.top, felt = Math.abs(ctx.time - T.hitT) < 1.4; T.y = 0; T.nose = 0; T.top = 0; T.vy = 0; T.sayT = Math.min(T.sayT, ctx.time); log("down", { top: +hi.toFixed(1) }); if (hi > 1.5) road(pick(D.landed)); if (!felt) { T.hitT = ctx.time; hurt(n, "landing"); } }          // (one landing is one knock: the car's own crash has counted)
+}
 let ph = 0;
 function tick(dt) {
     const j = job(); if (live() && !holy() && j && j.step === "go") out(j, dt);
@@ -68,6 +75,7 @@ function tick(dt) {
     // (never folded onto the car's trunk)
     const fold = wrap(T.h - ch); if (Math.abs(fold) > 1.25) { T.h = ch + Math.sign(fold) * 1.25; T.x = hx - Math.sin(T.h) * LEN; T.z = hz - Math.cos(T.h) * LEN; }
     const v = drives ? Math.abs(ctx.car.vF || 0) : 0, turn = wrap(ch - ph) / Math.max(dt, 1e-3); ph = ch; const g = v * Math.min(3, Math.abs(turn));
+    air(dt, drives);
     T.swing += (Math.sign(turn) * Math.min(1, g / 14) - T.swing) * Math.min(1, dt * 4); T.beat = Math.max(0, T.beat - dt * 1.6); T.roll = T.swing * 0.09 + Math.sin(ctx.time * 31) * 0.05 * T.beat; set(); T.piano.position.y = 0.62 + Math.abs(Math.sin(ctx.time * 24)) * 0.07 * T.beat; T.piano.rotation.z = T.swing * (straps() < 2 ? 0.16 : 0.05); T.piano.position.x = T.swing * (4 - straps()) * 0.05;
     if (ctx.paused || !drives || ctx.state !== "playing") return;
     // (thrown round a corner: the strings hear it)

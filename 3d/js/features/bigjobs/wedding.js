@@ -10,7 +10,7 @@ import { disposeObj } from "../decor/props.js";
 import { WED as D } from "./data.js";
 import { S, wallet, saveSoon, at, inTown, me, dist, tell, ask, line, pin, pick, askOf, drop, roll, note as log, herSay, did } from "./state.js";
 import { Actor, spot } from "./street.js";
-import { enterRoom } from "./room.js";
+import { enterRoom, RT } from "./room.js";
 import * as R from "./rules.js";
 import { choose } from "../../core/dialog.js";
 
@@ -43,8 +43,8 @@ function truck() {
 export function tick(dt) {
     const j = job(); if (!j) return clear(); people(j); const a = inArms(j); if (a && ctx.state === "playing") { j.got[a] = "car"; saveSoon(); hold(null); }
     hold(ctx.state === "footRun" ? inArms(j) : null); const left = IDS.filter(k => !j.got[k]);
-    if (j.step === "serve") { pin(D.hall); line(D.line.serve, "🥘"); return; } const loaded = IDS.some(k => /^(car|arms)$/.test(j.got[k])); const near = left[j.ask % Math.max(1, left.length)];
-    if (loaded && (!left.length || a)) pin(D.hall); else if (left.length) { const T = D.things[near]; pin({ name: T.name[0].toUpperCase() + T.name.slice(1) + ": " + T.what, town: "midwood", local: T.at }); } else pin(D.hall); line(D.line.get(IDS.filter(k => j.got[k]).length, !!a) + (loaded && !left.length ? " · to the kitchen door" : ""), "🥘");
+    if (j.step === "serve") { pin(D.hall); const B = ctx.state === "interior" && RT.rt && RT.rt.data.wd; line(B ? D.line.course(B.course) : D.line.serve, "🥘"); return; } const loaded = IDS.some(k => /^(car|arms)$/.test(j.got[k])); const near = left[j.ask % Math.max(1, left.length)];
+    if (loaded && (!left.length || a)) pin(D.hall); else if (left.length) { const T = D.things[near]; pin({ name: T.name[0].toUpperCase() + T.name.slice(1) + ": " + T.what, town: "midwood", local: T.at }); } else pin(D.hall); line(left.length ? D.line.get(4 - left.length, !!a) : loaded ? D.line.bring : D.line.serve, "🥘");
     const m = me(); if (m) for (const k in W.who) { const w = W.who[k]; if (w && w.p && !w.hey && dist(m, w.at.x, w.at.z) < 9) { w.hey = true; w.say(k === "arms" ? "You looking for ARMS?" : k === "hot" ? "Kneel! …I'm kidding. Kugel?" : k === "sweet" ? "Do you need a cake? PLEASE need a cake." : "Don't touch. Don't breathe. How many?", 3); } }
 }
 async function thing(k) {
@@ -68,4 +68,6 @@ export function wire() {
     spot({ id: "wedBoss", r: 2.4, person: true, pos: () => (job() && W.boss && W.boss.p ? W.boss.p.obj.position : null), label: () => { const j = job(); return j && IDS.some(k => /^(arms|car)$/.test(j.got[k])) ? "Bring it in" : j && j.step === "serve" ? "Back to the kitchen" : "Talk to " + askOf("wedding", j ? j.ed : 0).name; }, act: () => (job().step === "serve" ? enterRoom("bjWedding", hall()) : boss()) });
     spot({ id: "wedTruck", r: 1.6, first: false, short: "TRUCK", pos: () => (job() && job().step === "get" && !job().truck && W.truck ? W.truck.back : null), label: () => "The caterer's truck", act: pop });
     on("crash", e => { const j = job(); if (!j || j.step !== "get" || ctx.state !== "playing" || !(e && e.impact > 5) || !IDS.some(k => j.got[k] === "car")) return; j.dent++; saveSoon(); try { ctx.banter.say(pick(D.dent)); } catch (x) { /* quiet */ } });
+    // (…and forty cakes that come down out of the sky have come down)
+    on("roadster:land", e => { const j = job(); if (!j || j.step !== "get" || !e || !/^(hard|bad)$/.test(e.g) || !IDS.some(k => j.got[k] === "car")) return; j.dent++; saveSoon(); try { ctx.banter.say(pick(D.dent)); } catch (x) { /* quiet */ } });
 }

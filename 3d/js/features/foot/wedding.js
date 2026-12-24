@@ -26,7 +26,7 @@ registerModels(WED_MODELS);
 const NEED = [...Object.keys(WED_MODELS), "npcWoman", "npcMan", "npcKid", "luluPerson"];
 
 const FLOWER_COLS = ["#FF80AB", "#FF4081", "#FFD54F", "#BA68C8", "#FFF176", "#F8BBD0"];
-const TOPS = ["#F48FB1", "#90CAF9", "#CE93D8", "#FFCC80", "#A5D6A7", "#FFFFFF", "#B39DDB", "#80DEEA", "#FFAB91", "#263238"];
+const TOPS = ["#F48FB1", "#90CAF9", "#CE93D8", "#FBC02D", "#A5D6A7", "#FFFFFF", "#B39DDB", "#80DEEA", "#EF6C75", "#263238"];
 const BOTTOMS = ["#37474F", "#283593", "#212121", "#4A148C", "#1B5E20", "#5D4037"];
 const HAIRS = ["#4E342E", "#3E2723", "#1A1A1A", "#8D6E63", "#D7B56D", "#BDBDBD"];
 const CHUPPAH_Z = -5.0, CENTER = new THREE.Vector3(0, 0.2, -4.6);

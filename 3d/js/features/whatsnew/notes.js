@@ -18,6 +18,12 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-24 ──
+    { id: "second-q", date: "2026-12-24", kind: "small", emoji: "🚇", title: "There are two of them now",
+      text: "A second Q runs each way through Midwood, one a minute. People on the platform have nothing left to complain about. They'll find something." },
+    { id: "piano-air", date: "2026-12-24", kind: "secret", emoji: "🎹", title: "The high part", hint: "A piano is heavier than air. Usually.",
+        text: "With the car from under the tarp, a piano on the hook goes up too. It comes down on a chord." },
+    { id: "nothing-flies", date: "2026-12-24", kind: "small", emoji: "🐄", title: "Nothing flies here", where: "hw:getzel",
+        text: "Getzel has a field, five hoops and a cow. At Tushla there's an evening for people with too much money. And a door that asks questions." },
     { id: "luftmensch", date: "2026-12-24", kind: "small", emoji: "🛸", title: "It says NOT A CAR",
         text: "At Tushla there's a tarp in the corner. Ask the man with the broom. It goes up. Then it comes down, and that part is up to you." },
     { id: "regulars-ask", date: "2026-12-24", kind: "small", emoji: "🫶", title: "They're asking for you",

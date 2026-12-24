@@ -77,7 +77,8 @@ export async function scene(rt, D) {
         else { const babka = P.decoy === "babka"; await say("r", P.decoy ? (f.fooled ? (babka ? RW.foolBabka : RW.foolWarm) : babka ? RW.babka1 : RW.cold1) : pick([RW.onIt, RW.heavy])); }
         if (!ok()) return;
         // carried out: the computer into the crate, the case, the bill, the save — one step
-        const bank = ctx.bank && ctx.bank.balance ? ctx.bank.balance | 0 : 0, bill = E.fine(f.bill, (wallet.coins | 0) + bank, cut), paid = bill > 0 ? levyCoins(bill) : 0; done = true; carryOff(f, paid);
+        // (the case is as big as what she HAS: with a ship at the pier and forty coins in her purse she paid seven. What her purse and the bank can't cover goes on Mr. Zeitlin's statement)
+        const bank = ctx.bank && ctx.bank.balance ? ctx.bank.balance | 0 : 0, own = (ctx.roadster && ctx.roadster.mine ? [{ name: "a car that says it isn't a car", paid: 0 }] : []).concat(ctx.bank && ctx.bank.things ? ctx.bank.things() : []), cars = ctx.bank && ctx.bank.worth ? ctx.bank.worth().cars : 0, tab = !!(ctx.highlife && ctx.highlife.on && ctx.highlife.tab), bill = E.fine(f.bill, (wallet.coins | 0) + bank + (tab ? cars + own.reduce((a, x) => a + x.paid, 0) : 0), cut), paid = bill > 0 ? levyCoins(bill) : 0, later = tab ? bill - paid : 0; if (later > 0) ctx.highlife.tab(RW.tabLine, later); done = true; carryOff(f, paid);
         if (!gone && D.g) { box.attach(D.g); D.g.position.set(0, 0.1, 0); D.g.rotation.set(0, 0, 0); if (D.lid) D.lid.rotation.x = D.shut; tone(260, 0.12, "triangle", 0.1, 170); Q.r.p.act("nod"); await rt.wait(0.8); if (!ok()) return; }
         note = label(rt, ["PROPERTY OF", "THE BUREAU"], 0.3, 0.17); note.rotation.x = -Math.PI / 2; note.position.set(px, (D.P.at ? D.P.at[1] : 0.76) + 0.012, pz + 0.02); if (!P.held && f.took) rt.add(note);
         if (home && rt.byId.ima) { rt.bubble(RW.imaSoup, rt.byId.ima.p.obj, 3.6, { hold: true }); }
@@ -85,7 +86,7 @@ export async function scene(rt, D) {
         const s = Math.sign(din.x - L.position.x) || 1, back = go(at(Q.r).x, L.position.x).concat([[L.position.x + s * 0.95, L.position.z + 0.35]]); look(L.position.x, 1.2, L.position.z); await Promise.all([stroll(rt, Q.r, back, 2), stroll(rt, Q.f, (home ? [[-5.9, -0.9]] : []).concat(go(at(Q.f).x, din.x), [[din.x + s * 0.3, din.z]]), 2.6)]); if (!ok()) return; turn(Q.r, L.position.x, L.position.z); turn(Q.f, L.position.x, L.position.z);
         const k = await rt.choose(RW.ruthie, RW.phone, RW.phoneOpts, Object.assign({ person: Q.r }, FACE)); if (!ok()) return;
         if (k === 1) { for (let n = 0; n < 6; n++) tone(n % 2 ? 1180 : 880, 0.09, "square", 0.05, 0, n * 0.12); rt.bubble(RW.ring, L, 2.4, { hold: true }); await rt.wait(1.2); await say("ima", home ? RW.imaCall : RW.imaCallOut); if (!ok()) return; }
-        await say("f", RW.bill(paid, f.bill.id === "none")); if (!ok()) return; await say("r", RW.drawer); if (!ok()) return;
+        if (own.length && f.bill.id !== "none") { await say("f", RW.own(own[0].name, own[1] && own[1].name)); if (!ok()) return; } await say("f", RW.bill(paid, f.bill.id === "none", later)); if (!ok()) return; await say("r", RW.drawer); if (!ok()) return;
         const to = f.fed && ctx.fedprison && ctx.fedprison.on ? "fed" : f.bill.stay ? "stay" : ""; await say("f", to === "fed" ? RW.fed : to ? RW.stay : RW.bye); if (!ok()) return;
         if (to) { rt.lock = rt.busy = false; if (to === "fed" ? !ctx.fedprison.sentence(["WIRE FRAUD"]) : !(ctx.law && ctx.law.serveFed && ctx.law.serveFed(f.bill.stay))) await say("f", RW.bye); else return; }
         look(din.x, 1.1, din.z); await Promise.all([stroll(rt, Q.r, [[din.x + 0.3, din.z + 0.3]], 1.9), stroll(rt, Q.f, [[din.x - 0.3, din.z + 0.3]], 1.6)]); ui("doorOut");

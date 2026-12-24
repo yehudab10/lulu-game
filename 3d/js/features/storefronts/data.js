@@ -157,7 +157,7 @@ export const SHOPS = {
         hi: ["We're open for carpool. Before it and after it. In between, we nap.", "A latte for the line. Every mother in this line is in a minivan. Every minivan is in this line.", "Cholov Yisroel oat milk? We have it. Don't ask how."],
         act: { label: "🪑 Sit with a coffee for the line", lines: ["She sits by the window and watches forty minivans move eleven feet. It's beautiful, in a way.", "A mother in the next seat is on three phone calls. She waves. She's lovely. She's also driving somehow.", "The coffee is excellent. The line outside moves one car. Everyone in the café cheers."] },
         hours: "0-4 6.5-9.5, 14.5-16.5; 5 6.5-12", shut: "CLOSED — open for carpool only (6:30–9:30, 2:30–4:30)" },
-    "BAGEL BARN": { emoji: "🥯", who: P(MAN, "Shloimy", { Top: "#ffcc80", Bottom: "#5d4037" }), pal: ["#fff8e1", "#d7ccc8", "#e65100"],
+    "BAGEL BARN": { emoji: "🥯", who: P(MAN, "Shloimy", { Top: "#FBC02D", Bottom: "#5d4037" }), pal: ["#fff8e1", "#d7ccc8", "#e65100"],
         hi: ["Fresh at five-thirty. Gone at seven-fifteen. That's the business.", "Everything bagel? We have one. Somebody's eyeing it.", "Shacharis crowd is coming. Order fast. Order now. Order yesterday."],
         act: { label: "🥯 A bagel · 5 💰", cost: 5, lines: ["An everything bagel, warm. She eats it in the doorway. It's still the best thing that happens today.", "A plain bagel with a schmear. Shloimy calls it 'a classic'. The man behind her calls it 'mine'.", "The last sesame. A man in a tallis looks at her with great sadness. She splits it with him."] },
         hours: "0-5 5.5-7.25", shut: "WE RAN OUT (open 5:30–7:15 am — come early)" },

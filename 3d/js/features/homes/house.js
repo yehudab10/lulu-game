@@ -640,7 +640,7 @@ function insideApi(rt, V, id, plan) {
 /** 👪 Every family its own looks (roadmap 71 a): seeded by the door + who — the same people on every visit and screen. */
 const LOOKS = {
     mom: { Top: ["#7E57C2", "#26A69A", "#5C6BC0", "#8D6E63", "#EC407A", "#455A64", "#AD1457", "#00897B"], Bottom: ["#263238", "#37474F", "#4E342E", "#1A237E", "#3E2723"], Hair: ["#4E342E", "#3E2723", "#6D4C41", "#212121", "#8D6E63"] },
-    bubbe: { Top: ["#B39DDB", "#F8BBD0", "#A1887F", "#90A4AE", "#CE93D8", "#BCAAA4"], Bottom: ["#37474F", "#4E342E", "#5D4037"], Hair: ["#E0E0E0", "#BDBDBD", "#D7CCC8", "#9E9E9E"] },
+    bubbe: { Top: ["#B39DDB", "#F8BBD0", "#5E8C7A", "#90A4AE", "#CE93D8", "#B0BEC5"], Bottom: ["#37474F", "#4E342E", "#5D4037"], Hair: ["#E0E0E0", "#BDBDBD", "#D7CCC8", "#9E9E9E"] },
     boy: { Top: ["#81C784", "#4FC3F7", "#FFB74D", "#E57373", "#FFFFFF", "#9575CD", "#4DB6AC"], Bottom: ["#37474F", "#283593", "#212121", "#455A64"] },
     girl: { Top: ["#F06292", "#BA68C8", "#4FC3F7", "#FFD54F", "#81C784", "#FF8A65"], Bottom: ["#283593", "#4A148C", "#37474F", "#880E4F"] },
     dad: { Top: ["#FFFFFF", "#E3F2FD", "#F5F5F5", "#E8EAF6"] },

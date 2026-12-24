@@ -312,7 +312,7 @@ export const CROWD = {
     midwood: { avenue: true, walkers: 38, porches: 0.3, bikes: 5, mix: { man: 4, bochur: 3, woman: 4, pair: 3, stroller: 3, scooter: 2, dog: 3, mail: 1, shopper: 4 },
         porchMix: { reader: 4, chatters: 3, family: 2, washer: 1, lemonade: 1, yard: 2, kids: 3 } },
 };
-export const TOPS = ["#81C784", "#4FC3F7", "#FFB74D", "#F06292", "#9575CD", "#FFFFFF", "#4DB6AC", "#FFD54F", "#90A4AE", "#E57373", "#A1887F"];
+export const TOPS = ["#81C784", "#4FC3F7", "#FFB74D", "#F06292", "#9575CD", "#FFFFFF", "#4DB6AC", "#FFD54F", "#90A4AE", "#E57373", "#5E8C7A"];
 export const BOTTOMS = ["#37474F", "#283593", "#212121", "#5D4037", "#1565C0", "#455A64", "#4A148C", "#263238"];
 export const HAIRS = ["#3E2723", "#212121", "#5D4037", "#8D6E63", "#C49A6C", "#1B1B1B", "#795548"];
 export const SHEITELS = ["#4E342E", "#3E2723", "#6D4C41", "#212121", "#8D6E63"];

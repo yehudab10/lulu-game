@@ -80,6 +80,7 @@ export const JOBS = {
 export const L = {
     label: who => `Talk to ${who}`,
     opts: ["I'll do it", "What does it pay?", "What's the story?", "Not now"],
+    look: { piano: "You look like somebody who can lift things.", teachers: "You look like somebody people follow.", pages: "You look like somebody who can run.", wedding: "You look like somebody who can carry four plates." },
     later: { piano: "It waited forty years. I'll be right here, under the fiddle.", teachers: "I'll be by the school. Alone. With a clipboard for twelve.", pages: "I'll sit. Very still. On top of it.", wedding: "I'll be by the kitchen door. Listen for the crying, that's me." },
     laterText: { piano: "It's the lady with the piano. I'm by the music store on Avenue M. I'm the one not smiling at the fiddles.", teachers: "It's Mrs. Halberstam. Still eleven short. I'm by the school on Avenue L.", pages: "It's Feivel. I'm on Avenue J, sitting on the book. I can't type much, it needs both hands.", wedding: "It's the mother of the bride. The Avenue M Ballroom, the kitchen side. They've started on the breadsticks. There were no breadsticks." },
     missed: "I called you, you didn't hear. It's a street, people don't hear.",
@@ -111,6 +112,7 @@ export const PIANO = {
     road: ["Was that a B flat?", "It knows the road. It's doing the next bar.", "Shh. This is the good part.", "The car behind me is clapping. Or honking. In time.", "It's resting. It has a union.", "I think it wants the window open.", "That man waved. At the PIANO.", "This one's sad. Or it's a hill."], every: 88, at: 230,
     waiting: "The lady in 4A heard it's coming. She put on EARRINGS. Don't answer me, you're driving.",
     knock: ["Sorry! Sorry. I'm talking to the PIANO.", "That chord isn't in the song.", "Something in there just retired.", "Oy. That was the high notes."],
+    fly: ["It's FLYING. Three movers said no, and it can FLY.", "It's doing the high part. It never did the HIGH part."], landed: ["It landed on a chord. All of it.", "*bonggg* …It wants to go again."],
     pop: ["A strap went! Slowly. SLOWLY.", "*twang* …That wasn't the piano."],
     // the man with the same piano
     fishel: { name: "Fishel", emoji: "🕶️", color: "#4E342E", colors: { Top: "#4E342E", Bottom: "#212121", Hair: "#1B1B1B" }, wear: [["bowler", "#3E2723"]],
@@ -155,7 +157,7 @@ export const STAIRS = {
 // ══ 👩‍🏫 eleven teachers ══ (teachers.js) at: town metres of Coney Island (features/coney/layout.js: +z the sea, the station at 0, −4).
 // opts[ok] is the one that works on her; the other one works too, but she sulks (and a sulking teacher wanders). tempt: what she can't walk past.
 export const COUNT = {
-    boss: { town: "coney", local: [7, -7.5], face: [-0.2, 1] }, kh: { town: "midwood", spot: "kh", name: "The Q to Coney Island" },
+    boss: { town: "coney", local: [7, -7.5], face: [-0.2, 1] }, kh: { town: "midwood", local: [49.2, -127], name: "The Q to Coney Island" },
     line: { go: "Take the Q to Coney Island", find: (n, w) => `Teachers: ${n} of 11 home` + (w ? ` · ${w} behind you` : "") },
     hi: "Good. This is what I have. *shows an empty bus list* They're between here and the ocean. If one is IN the ocean, that's Mrs. Fuchs, she's fine.",
     ask: (n, left) => (n ? `That's ${n}. ${left} to go. I counted the seagulls too, by accident.` : "Eleven women in sensible shoes. How hard can it be? I've been saying that for an hour."),
@@ -203,12 +205,13 @@ export const TEMPTS = { food: { at: [21, 77], say: ["Is that MUSTARD?", "I'll ca
 export const PAGES = {
     field: { town: "midwood", x0: -122, x1: 12, z0: 235.4, z1: 240.6, home: [-62, 238.6] }, gusts: 24,       // the sidewalk of Avenue J the wind plays on · gusts before the wind starts keeping them
     shop: { town: "manhattan", local: [-70.8, 22], face: [-1, 0], name: "Druk & Sons, printers" },
-    line: { chase: (n, w) => `Chapters: ${n} of 9` + (w ? ` · ${w} in the wind` : " · somebody's reading the rest"), go: "Take the book to the printer in Manhattan", in: "Druk & Sons, down the steps" },
-    gust: ["Here it comes again!", "The WIND! It has no respect for prose!", "Chapter two is in a TREE. No. It's out. It's running."],
+    q: { town: "midwood", local: [49.2, 238], name: "The Q to Manhattan" },
+    line: { chase: (n, w) => (n >= 9 ? "All nine chapters: back to Feivel" : `Chapters: ${n} of 9` + (w ? ` · ${w} in the wind` : " · somebody's reading the rest")), go: "Take the book to the printer in Manhattan", in: "Druk & Sons, down the steps" },
+    gust: ["JUMP! They're over your head! So is chapter four, but JUMP!", "Here it comes again!", "The WIND! It has no respect for prose!", "Chapter two is in a TREE. No. It's out. It's running."],
     caught: { great: ["Got it! It's… I can't read a word of this.", "Chapter {k}! It bit me.", "Gotcha. A hundred pages of BUS.", "Chapter {k}. There's jam on it. The jam is his."], last: "That's the last one flying. The rest are being READ." },
     away: k => `There goes chapter ${k}. It's in New Jersey now. It'll be happy there.`,
     author: { hi: n => (n >= 9 ? "All nine! ALL NINE! …I'd like to change one word." : n ? `You have ${n}. There are nine. It's like watching somebody carry your children by the ankles.` : "Don't look at ME. Look UP!"),
-        opts: { where: "Where are the rest?", go: "This is what there is. Let's print it", back: "I'll keep looking", drop: "I can't do this job" },
+        opts: { where: "Where are the rest?", go: "This is what there is. Let's print it", all: "All nine. Let's print it", back: "I'll keep looking", drop: "I can't do this job" },
         off: "Druk & Sons, in Manhattan. On Broadway. I'll go ahead. I can't watch you carry it.", none: "They're all in your arms. DON'T sneeze." },
     readers: {
         3: { who: "A man on Avenue J", at: [-102, 238.2], key: "npcMan", colors: { Top: "#546E7A", Bottom: "#37474F", Hair: "#424242" }, wear: ["specs"], lead: "Three went toward Coney Island Avenue. I saw a man catch it, and then I saw him sit DOWN with it.",
@@ -246,7 +249,7 @@ export const PRINT = {
 // ══ 🥘 a wedding for 400 ══ (wedding.js the errands, serve.js the evening)
 export const WED = {
     boss: { town: "midwood", local: [119, -59], face: [0, 1] }, hall: { town: "midwood", local: [122.5, -60.6], name: "The ballroom's kitchen door" },
-    line: { get: (n, arms) => `The wedding needs: ${n} of 4` + (arms ? " · your arms are full" : ""), bring: "Bring it to the kitchen door", serve: "They're waiting. In there." },
+    line: { get: (n, arms) => `The wedding needs: ${n} of 4` + (arms ? " · your arms are full" : ""), bring: "All of it to the kitchen door", serve: "They're waiting. In there.", course: n => ["The first course", "The main course", "Dessert"][n] || "Feed them" },
     back: { some: n => ["Nothing yet? They're chewing the PROGRAMS.", "One thing. It's a start. It's a very small start.", "Two! I can stop hiding from the groom's mother.", "Three things. We could live with three. People have.", "All four?! Who ARE you?"][n],
         opts: { need: "What's still missing?", serve: "Let's feed them", back: "I'll get more", drop: "I can't do this job" }, full: "Put it by the stove! NOT on the cat!", in: "Aprons on the hook. Tables one to eight. Table six has a spreadsheet. In you go." },
     things: {
@@ -272,5 +275,5 @@ export const SERVE = {
     crash: ["MAZEL TOV! *crash*", "They danced right THROUGH it!", "That was Bella."], mendel: ["For my wife.", "For my OTHER wife. …It's a joke. Give me the plate.", "I'm not even married. It's delicious."], mendelN: "Uncle Mendel",
     mid: [{ who: "Table six, with a spreadsheet", emoji: "📋", says: "The bride's side got soup at 8:41. We got soup at 8:44. We're not upset. We're DOCUMENTING.", opts: ["Give him the good pen", "Ask him to count the forks"], a: ["*holds it to the light* A click pen. …I'll put 8:41 for everybody.", "Four hundred and six. There should be four hundred and eight. *stands up slowly* NOBODY LEAVES."], fx: ["calm", "busy"] },
         { who: "The caterer", emoji: "🧑‍🍳", says: "I'm back! I found it! It was in the truck. …What did I miss?", opts: ["Hand him a tray", "Tell him the wedding was yesterday"], a: ["*takes it* …This is good soup. Whose is it? …I'll do tables seven and eight.", "Yesterday? But the BAND is… *backs out slowly* Oy. I have to call my mother."], fx: ["help", "laugh"] }],
-    end: { great: "Four hundred people, and nobody is hungry. Do you understand? NOBODY. The groom's mother said 'nice.' She's never said nice! *stuffs an envelope into your apron*", good: "They ate. They're loosening their belts. One of them is asleep in the flowers. Take it. Take a cake.", so: "Some of them ate. They're telling the others about it. It's becoming a STORY. Here. You did what you could.", flop: "They're ordering pizza. From the dance floor. …You ran around. I saw you run around. Here, for the running." },
+    end: { great: "Four hundred people, and nobody is hungry. Do you understand? NOBODY. The groom's mother said 'nice.' She's never said nice! *stuffs an envelope into your apron*", good: "They ate. They're loosening their belts. One of them is asleep in the flowers. Take it. Take a cake.", floor: "Everybody ate! Some of it was on the floor first. The FLOOR has never eaten so well. Here. You ran, you danced, you threw a kugel. Take this.", so: "Some of them ate. They're telling the others about it. It's becoming a STORY. Here. You did what you could.", flop: "They're ordering pizza. From the dance floor. …You ran around. I saw you run around. Here, for the running." },
 };

@@ -36,6 +36,7 @@ CAST.push(() => {
 });
 async function marshal(c) {
     const L = cars(), t = tired("parade"); await tell(c, t || PARADE.hello[0]); if (L.length < 3) { await tell(c, PARADE.few(L.length)); return; }
+    if (L.some(k => SKINS[k] && SKINS[k].luft)) await tell(c, PARADE.luft);
     const i = await ask(c, PARADE.ask(L.length, worth("parade", { extra: L.length - 3 })), [PARADE.yes, PARADE.no]); if (i !== 0) return; begin(c.p.obj.position.clone());
 }
 
@@ -77,15 +78,17 @@ export function show(keys, reason, alone = false) {
 }
 
 // ── hers ──
-css("ow-parade", `body.ow-parade #footPad, body.ow-parade #padHint, body.ow-parade #touchExtra > button:not(#tx_foot_hand):not(#tx_owLeave) { display: none !important; } body.ow-parade #stickZone span { visibility: hidden; } body.ow-parade .foot-chip { display: none !important; }`);
+css("ow-parade", `body.ow-parade #footPad, body.ow-parade #padHint, body.ow-parade #touchExtra > button:not(#tx_foot_hand):not(#tx_owLeave):not(#tx_owView) { display: none !important; } body.ow-parade #stickZone span { visibility: hidden; } body.ow-parade .foot-chip { display: none !important; }`);
 addTouchButton({ id: "owLeave", emoji: "🏠", label: "LEAVE", action: "back", visible: () => !!PR.on && PR.on.phase === "go" });
-const _a = new THREE.Object3D(), spot = (V, a, d, y = 0) => { const p = V.at(a, d); _a.position.set(p.x, y, p.z); _a.updateMatrixWorld(true); const o = new THREE.Object3D(); o.position.copy(_a.position); o.updateMatrixWorld(true); return o; }, shout = (V, a, d, t, s = 2.6) => { try { ctx.foot.say(spot(V, a, d), t, s, { own: true }); } catch (e) { /* */ } };
+// (from behind her car nobody ever saw the other cars, and they are what the parade is about: it begins and ends with a look at all of them, and there's a button)
+addTouchButton({ id: "owView", emoji: "👀", label: "MY CARS", action: "camera", visible: () => !!PR.on && PR.on.phase === "go" && PR.on.t > OPEN });
+const OPEN = 3.4, _a = new THREE.Object3D(), spot = (V, a, d, y = 0) => { const p = V.at(a, d); _a.position.set(p.x, y, p.z); _a.updateMatrixWorld(true); const o = new THREE.Object3D(); o.position.copy(_a.position); o.updateMatrixWorld(true); return o; }, shout = (V, a, d, t, s = 2.6) => { try { ctx.foot.say(spot(V, a, d), t, s, { own: true }); } catch (e) { /* */ } };
 export async function begin(home) {
     if (PR.on) return false; const L = cars(), first = ctx.car && L.includes(ctx.car.skinKey) ? ctx.car.skinKey : L[0], keys = [first, ...L.filter(k => k !== first)]; await ensureModels(["npcMan", "npcWoman", "lulu"]).catch(() => null);
     dissolve(() => { try { roll(keys, home); } catch (e) { fail("parade", e); if (PR.on) finish(PR.on, true); } }, { ms: 700 }); return true;
 }
 function roll(keys, home) {
-    const F = ctx.foot.debug.F, V = show(keys, other("parade", PARADE.reasons)); if (!V || !F) return; const q = PR.on = { V, F, keys, home, t: 0, b: 14, c: 0, v: 0, bv: 0, phase: "go", plan: [], stopT: 0, close: 0, all: 0, bumps: 0, candy: 0, sweet: {}, note: 0, beat: 0, sayT: 3, view: 0, yaw: 0, hid: new Set() }; q.stops = [34, 80, 128, 176, 238].map(a => a + (h01(a + V.t + keys.length + Math.floor(ctx.time)) - 0.5) * 16); q.obj = F.lulu.obj;
+    const F = ctx.foot.debug.F, V = show(keys, other("parade", PARADE.reasons)); if (!V || !F) return; const q = PR.on = { V, F, keys, home, t: 0, b: 14, c: 0, v: 0, bv: 0, phase: "go", plan: [], stopT: 0, close: 0, all: 0, bumps: 0, candy: 0, sweet: {}, note: 0, beat: 0, sayT: 3, view: 1, yaw: 0, hid: new Set() }; q.stops = [34, 80, 128, 176, 238].map(a => a + (h01(a + V.t + keys.length + Math.floor(ctx.time)) - 0.5) * 16); q.obj = F.lulu.obj;
     const ok = ctx.foot.script({ noPickups: true, hand: true, handWord: PARADE.candy, update: (dt, P) => step(q, dt, P || {}), camera: dt => lens(q, dt), abort: () => finish(q, true) }); if (!ok) { finish(q, true); return; }
     document.body.classList.add("ow-parade"); how(PARADE.how); setTimeout(() => { if (PR.on === q) herSay2(q, PARADE.start); }, 900); log("parade", { cars: keys.length });
 }
@@ -109,7 +112,8 @@ function step(q, dt, P) {
         if (P.back && q.t > 1.5) { q.phase = "end"; q.et = 1.6; q.left = 1; how(""); }
     } else { q.et += dt; q.bv = 0; q.v += (0 - q.v) * Math.min(1, dt * 4); q.c = Math.min(q.c + q.v * dt, q.b - BAND - 0.4); if (q.et > 3) { if (!q.fin) { q.fin = 1; dissolve(() => finish(q, false), { ms: 700 }); } } }
     if (PR.on !== q) return false;          // (it ended in this very frame)
-    if (P.camera) { q.view = 1 - q.view; q.snap = true; } if (P.honk) tone(392, 0.3, "square", 0.08);
+    if (!q.seen && q.t > OPEN) { q.seen = 1; q.view = 0; q.snap = true; } if (q.phase === "end" && !q.bow) { q.bow = 1; q.view = 1; q.snap = true; }
+    if (P.camera && q.seen && !q.bow) { q.view = 1 - q.view; q.snap = true; } if (P.honk) tone(392, 0.3, "square", 0.08);
     V.update(dt, q.b, q.c, { march: q.bv > 0.6, want: q.want }); const w = V.at(q.c - 2.2, 0); F.pos.set(w.x, 0, w.z); q.obj.visible = false; q.obj.position.copy(F.pos); clearStreet(q);
     if (ctx.outwork.sendParade) ctx.outwork.sendParade(q, dt); return true;
 }

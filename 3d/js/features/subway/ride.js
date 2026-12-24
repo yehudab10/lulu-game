@@ -16,7 +16,7 @@ import { hourNow } from "../../core/daytime.js";
 import * as H from "../../hud.js";
 import * as SFX from "../town/sfx.js";
 import { icon } from "../../core/icons.js";
-import { railAt, railEta, railNow, railProfile, weekday } from "../town/rail.js";
+import { railAt, railEta, railNext, railNow, railProfile, railRun, weekday } from "../town/rail.js";
 import { LINES } from "../qtrain/engine.js";
 import { SWITCH, CAR as C, RIDE, SAY, LABEL, FARE, FSAY, FLABEL } from "./data.js";
 import { S as S3, holy, coins } from "./fare.js";
@@ -47,7 +47,7 @@ const beyond = (tr, s) => (ST().nextStop(tr, s) ? null : LINES.find(l => l.L.on(
 /** A ride about to begin: on train q.tr (the i-th) at station `from`. */
 function begin(from, q) {
     const tr = q.tr, ahead = after(tr, from), R = tr.prof || (tr.prof = railProfile(tr)), F = footF();
-    const N = RIDING.now = { tr, i: q.i, from, first: from, car: 0, to: q.to || ahead[0], ahead, key: `m${q.i}.${Math.floor((railNow() + R.off) / R.P)}`, F, inRoom: false };
+    const N = RIDING.now = { tr, i: q.i, from, first: from, car: 0, to: q.to || ahead[0], ahead, key: `m${q.i}.${railRun(tr, railNow())}`, F, inRoom: false };
     ST().ST.riding = { from: from.i, to: N.to.i, tr, ahead };
     emit("useit:train", { from: from.name, to: N.to.name });
     rideStarts();
@@ -228,17 +228,17 @@ SHARED.subwayCar = () => (RIDING.now ? RIDING.now.key + (RIDING.now.car ? "c" + 
 function waysOf(s, v) {
     const S = ST(), trs = S.trains();
     return [-1, 1].map(dir => {
-        const i = trs.findIndex(tr => tr.cfg.local && tr.cfg.dir === dir); if (i < 0) return null;
-        const tr = trs[i], ahead = after(tr, s), line = beyond(tr, ahead.length ? ahead[ahead.length - 1] : s);
+        const next = () => railNext(trs, dir, s.zc, railNow()), tr = next(); if (!tr) return null;          // (two Qs run that way: whichever comes first)
+        const ahead = after(tr, s), line = beyond(tr, ahead.length ? ahead[ahead.length - 1] : s);
         if (!ahead.length && !line) return null;
         const names = ahead.map(q => q.name).concat(line ? line.L.stops.map(o => o.name.split(" · ")[0]) : []);
-        const standing = () => { const r = railAt(tr, railNow(), _r); return !!(r.on && r.dwell && Math.abs(r.z - s.zc) < 1); };
-        const on = () => {
-            if (ahead.length) { const N = begin(s, { tr, i, to: ahead[0] }); inside(N); return; }
-            const R = tr.prof; STEP.paid = true; line.board(line.L.id, line.L.id[0] + Math.floor((railNow() + R.off) / R.P));           // (this train leaves town: the line's own ride)
+        const standing = () => { const r = railAt(next(), railNow(), _r); return !!(r.on && r.dwell && Math.abs(r.z - s.zc) < 1); };
+        const on = (tr = next()) => {          // (tr: the one whose doors she walked through, also if they shut behind her)
+            if (ahead.length) { const N = begin(s, { tr, i: trs.indexOf(tr), to: ahead[0] }); inside(N); return; }
+            STEP.paid = true; line.board(line.L.id, line.L.id[0] + railRun(tr, railNow()));           // (this train leaves town: the line's own ride)
         };
         const way = { dir, sign: names[0], sub: names.length > 1 ? "then " + names.slice(1).join(" · ") : "last stop", standing,
-            go: dash => (dash && standing() ? on() : enter("subwayPlatform", { visit: { stop: s.name, zc: s.zc, dir, sign: names[0], tr, i, on, down: () => hall(s, true) }, exit: () => leaveTo(UP.v, s) }, () => street(s))) };
+            go: dash => (dash && standing() ? on() : enter("subwayPlatform", { visit: { stop: s.name, zc: s.zc, dir, sign: names[0], tr, next, on, down: () => hall(s, true) }, exit: () => leaveTo(UP.v, s) }, () => street(s))) };
         return way;
     });
 }
@@ -248,7 +248,7 @@ export function hall(s, inside = false) {
     const F = footF(); if (!F) return false;
     const v = HERE.v = { stop: s.name, line: "midwood", leave: null, back: inside };
     v.ways = waysOf(s, v);
-    v.board = () => { const t = railNow(), rows = []; for (const w of v.ways) if (w) { const tr = ST().trains().find(x => x.cfg.local && x.cfg.dir === w.dir); rows.push({ line: "Q", color: "#FCCC0A", to: w.sign, eta: railEta(tr, s.zc, t) }); }
+    v.board = () => { const t = railNow(), rows = []; for (const w of v.ways) if (w) { const tr = railNext(ST().trains(), w.dir, s.zc, t); rows.push({ line: "Q", color: "#FCCC0A", to: w.sign, eta: railEta(tr, s.zc, t) }); }
         const b = ST().trains().find(x => !x.cfg.local); if (b && weekday()) { const e = railEta(b, s.zc, t); if (isFinite(e)) rows.push({ line: "B", color: "#FF6319", to: "express. it waves", eta: e }); } return rows.sort((a, b2) => a.eta - b2.eta); };
     v.next = () => { const r = v.board()[0]; return !r ? FSAY.noTrain : r.eta <= 0 ? `It's up there NOW, mamaleh. Why are you talking to me?` : `${r.to[0] + r.to.slice(1).toLowerCase()}, in ${Math.max(5, Math.round(r.eta / 5) * 5)} seconds. I've been here forty years, I know.`; };
     F.pos.set(s.door.x, 0, s.door.z);

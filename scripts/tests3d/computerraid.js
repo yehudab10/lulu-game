@@ -3,7 +3,7 @@
 // at any other computer; a reload in the middle; NO CLOCK: it stays until she gets it (the owner, 2026-12-23) (the ways: computerevidence). And the three keys of her apps are the same bytes before and after everything.
 module.exports = {
   name: "computerraid", viewport: { width: 1280, height: 720 },
-  query: "&enable=world,foot,phone,decor,usables,pins,apps,appschool,phonestore,bureau,storefronts,town,interiors,shops,computer,community,homes,law,memory,connect&phonestore=1&bureau=1&raid=1&appstier=3&househours=1",
+  query: "&enable=world,foot,phone,decor,usables,pins,apps,appschool,phonestore,bureau,storefronts,town,interiors,shops,computer,community,homes,law,memory,connect,bank,highlife&phonestore=1&bureau=1&raid=1&appstier=3&househours=1",
   save2d: { totalCoins: 3000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } },
   async run(t) {
     const H = require("../lib/computer.js")(t), W = require("../lib/raid.js")(t, H), { g, D, step } = H, R = W.R, tick = (n = 1) => g(`(${R}.tick(${n}), true)`), stage = () => g(`ctx.computer.raid.stage`), rows = () => t.L(`import("./js/features/phone/inbox.js").then(m => m.shown().map(x => x.from + ": " + x.msg))`), apps = () => g(`ctx.phone.apps()`);
@@ -43,6 +43,11 @@ module.exports = {
     });
     await step("a reload in the middle", async () => {
       await g(`(${R}.P.box.step = 1, ${R}.P.t += 100, true)`); await t.L(`import("./js/core/save.js").then(m => { m.saveSoon(); m.saveNow(); return true; })`); await t.frames(20); await t.page.reload(); await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "title", 60000); if (!await H.play()) return; await W.hour(13); t.check("still there, and the form is still filled in", await g(`ctx.computer.raid.away`) && (await W.P()).box.step === 1); await tick(1800 * 40); t.check("forty days of play later: still there", await g(`ctx.computer.raid.away`));
+    });
+    await step("a ship at the pier, and nothing in her purse", async () => {
+      await g(`(ctx.computer.debug.raid.P.box = null, (() => { const f = L3.save3d ? L3.save3d.f : null; return !!f; })())`); await t.L(`import("./js/core/save.js").then(m => { m.save3d.f.yacht = Object.assign(m.save3d.f.yacht || {}, { own: 0, paid: 48000, towed: false }); m.wallet.spend(m.wallet.coins - 30); return true; })`);
+      t.check("the bank knows about a ship", await t.L(`import("./js/features/bank/cards.js").then(m => m.things().some(x => x.id === "yacht" && x.paid === 48000))`)); await W.enter("luluHome"); await W.kase(4, 2, 3); if (!await W.knock()) return; const heard = []; await W.answer(/Come in/, heard); await W.read(heard); await W.answer(/Here/, heard); await W.read(heard); await W.over(); const T = await W.said();
+      t.check("he writes it down: she has a ship", /a ship/.test(T), T.slice(-600)); if (await g(`!!(ctx.highlife && ctx.highlife.on)`)) t.check("what her purse can't cover is on her next bills", await H.coins() === 0 && await t.L(`import("./js/core/save.js").then(m => (m.save3d.f.highlife.tab || []).some(x => /Bureau/.test(x[0]) && x[1] > 100))`));
     });
     const K1 = await W.keys(); t.check("THE THREE KEYS of her apps: the same bytes before and after everything", K0 === K1, `${K0.length} ${K1.length}`);
   },

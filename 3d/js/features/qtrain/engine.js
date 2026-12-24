@@ -40,7 +40,7 @@ import { kit } from "../abroad/kit.js";
 import { input, glyph } from "../../input.js";
 import { choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
-import { railNow } from "../town/rail.js";
+import { railNow, railRun } from "../town/rail.js";
 import { SWITCH as SUBWAY } from "../subway/data.js";
 import { shell, crowd, cards, part, lens as carLens, hold } from "../subway/car.js";
 import { stage } from "../subway/acts.js";
@@ -229,7 +229,7 @@ export function makeLine(L) {
         return null;
     }
     /** This departure's own name: friends who get on the same train share its car. */
-    const trainKey = tr => { const R = tr.prof; return L.id[0] + (R ? Math.floor((railNow() + R.off) / R.P) : 0); };
+    const trainKey = tr => L.id[0] + railRun(tr, railNow());
     const nameOf = id => (id === "home" ? "BROOKLYN" : stopOf(id).name);
     const station = s => { const f = ctx.subway && ctx.subway.far; return f && f.has(s) ? f : null; };
     const label = () => (!spot ? "" : spot.now && !spot.now.length ? "🚇 GO INTO THE STATION" : spot.from === "home" ? L.ride.label : spot.to.length > 1 ? "🚇 RIDE THE Q" : spot.to[0] === "home" ? L.ride.homeLabel : "🚇 RIDE THE Q → " + nameOf(spot.to[0]));

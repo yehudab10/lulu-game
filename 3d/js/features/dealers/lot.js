@@ -1,6 +1,6 @@
 // features/dealers/lot.js — what the two showrooms share (ci/polish-road): walls with a doorway in them, the things inside
 // that stand in her way, glass doors that slide apart for her (and for Sal), the ✋ on what's inside.
-import { ctx } from "../../core/ctx.js";
+import { ctx, hook } from "../../core/ctx.js";
 import { local } from "../world/places.js";
 import { notes } from "../parking/sfx.js";
 import { bigThing } from "../../core/bigthings.js";
@@ -27,7 +27,7 @@ export function inLot(sp, p = me()) {
 /** She's in the room: so is the lens. It stops short of the glass, the walls and the ceiling (it used to stand out on the
  *  forecourt, looking in at her through the gold door frame). at() → the live showroom spot | null. */
 export function roomLens(at, S) {
-    const M = 0.45;
+    const M = 0.45; let dry = false; hook("hud", () => { const sp = at(), c = ctx.camera && ctx.camera.position, q = sp && c && inLot(sp, c), d = !!q && c.y < S.h && inside(S, q); if (d !== dry) { dry = d; if (ctx.atmos && ctx.atmos.roof) ctx.atmos.roof(d); } });      // (no rain or snow in the picture while the lens is in the room)
     return bigThing(null, (p, dx, dy, dz, D) => {
         const sp = at(), q = sp && inLot(sp, p);
         if (!q || !inside(S, q) || p.y > S.h) return null;

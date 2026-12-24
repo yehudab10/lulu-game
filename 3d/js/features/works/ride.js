@@ -50,7 +50,7 @@ const LOT = { hw: 14.6, zf: 12.6, zb: -15.6 };          // the fence, in the rid
 const FAR = { fixed: 0.55, part: 0.7, front: 1.3, car: 0.45 };          // metres across: smaller parts aren't drawn from far off (plot.js › way)
 const CZ = -2.2;          // the ride's middle
 const _m = new THREE.Matrix4(), _w = new THREE.Matrix4(), _c = new THREE.Color();
-const SHIRTS = ["#FFE0B2", "#FFF59D", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC", "#FFAB91"];
+const SHIRTS = ["#80CBC4", "#FFF59D", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC", "#EF6C75"];
 
 function inst(bag, n, name, group, shade = true) { const out = []; for (const c of [...bag.build(name).children]) { const m = new THREE.InstancedMesh(c.geometry, c.material, n); m.name = name; m.userData.ownGeometry = true; m.frustumCulled = false; m.castShadow = shade && c.material.name === "DecorSolid"; m.renderOrder = c.renderOrder; group.add(m); out.push(m); } return out; }
 

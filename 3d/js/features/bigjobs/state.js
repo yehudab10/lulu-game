@@ -20,7 +20,9 @@ export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev }, d)); if (LO
 export const err = { last: "" };
 export const oops = (w, e) => { if (!err.last) err.last = w + ": " + String((e && e.stack) || e).slice(0, 700); console.error("[bigjobs]", w, e); };
 export const roll = () => (F.u != null ? (Array.isArray(F.u) ? (F.u.length ? F.u.shift() : Math.random()) : F.u) : Math.random());
-export const pick = a => a[Math.floor(Math.random() * a.length)];
+// (the ones she heard last don't come round again at once: "She's leading us the long way" five times in one walk)
+const HEARD = new WeakMap();
+export const pick = a => { let h = HEARD.get(a); if (!h) HEARD.set(a, h = []); const keep = Math.min(4, Math.floor(a.length * 0.6)), L = a.map((_, i) => i).filter(i => !h.includes(i)), i = L[Math.floor(Math.random() * L.length)]; h.push(i); while (h.length > keep) h.shift(); return a[i]; };
 export { saveSoon, wallet, emit };
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");

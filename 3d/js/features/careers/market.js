@@ -27,7 +27,7 @@ const STALLS = [
       line: "Pinny's my cousin. My pickles are better. Don't tell Pinny." },
     { name: "KUGEL ACRES", awn: ["#C62828", "#FFEBEE"], goods: ["#7CB342", "#E53935", "#FB8C00"], who: null, hers: true,
       line: "Farmer Yankel's stall. \"If you farm with me, you sell here. Better price on a Sunday. People are in a good mood.\"" },
-    { name: "SOURDOUGH SHMULY", awn: ["#6D4C41", "#EFEBE9"], goods: ["#A1887F", "#8D6E63", "#D7CCC8"], who: { key: "npcMan", name: "Shmuly", colors: { Top: "#BCAAA4", Bottom: "#3E2723" } },
+    { name: "SOURDOUGH SHMULY", awn: ["#6D4C41", "#EFEBE9"], goods: ["#A1887F", "#8D6E63", "#D7CCC8"], who: { key: "npcMan", name: "Shmuly", colors: { Top: "#B0BEC5", Bottom: "#3E2723" } },
       line: "The starter's older than me. It has a name. It's Feivel." },
     { name: "FLOWERS BY FAIGY", awn: ["#AD1457", "#FCE4EC"], goods: ["#EC407A", "#FFEB3B", "#AB47BC"], who: { key: "npcWoman", name: "Faigy", colors: { Top: "#F48FB1", Bottom: "#5C6BC0" } },
       line: "For your mother. For your mother-in-law. Different bunches. Trust me." },

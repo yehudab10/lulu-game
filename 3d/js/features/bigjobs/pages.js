@@ -9,7 +9,7 @@ import { disposeObj } from "../decor/props.js";
 import { PAGES as D } from "./data.js";
 import { S, saveSoon, at, inTown, me, dist, tell, ask, line, pin, pick, askOf, drop, note as log, herSay } from "./state.js";
 import { Actor, spot } from "./street.js";
-import { enterRoom } from "./room.js";
+import { enterRoom, RT } from "./room.js";
 
 export const W = { author: null, readers: {}, g: null, fly: [], loose: null, bits: [], wind: 0, dir: 1, t: 2, next: 0, nephew: null, held: null, force: {} };
 const job = () => (S.job && S.job.id === "pages" ? S.job : null), READ = [3, 6, 8], FLY = [1, 2, 4, 5, 7, 9];
@@ -24,7 +24,7 @@ function bundle(k) {
     const b = new Bag(); for (let i = 0; i < 5; i++) b.box(0.44, 0.03, 0.58, i % 2 ? "#FFFDF5" : "#F1E9D6", Math.sin(i * 2.1 + k) * 0.025, i * 0.032, Math.cos(i * 1.7 + k) * 0.02, { ry: Math.sin(i * 3 + k) * 0.09 }); for (let i = 0; i < 7; i++) b.box(0.3 - (i % 3) * 0.05, 0.004, 0.018, "#5C6BC0", -0.02, 0.146, -0.2 + i * 0.062); b.box(0.1, 0.02, 0.1, "#E53935", 0.15, 0.147, -0.22); const o = b.build("Chapter" + k, { shadow: true }); o.scale.setScalar(1.35); return o;
 }
 function field() {
-    const g = W.g = new THREE.Group(); g.name = "FeivelsPages"; ctx.scene.add(g); const j = job(), F = D.field; W.fly = inWind(j).map((k, i) => { const o = bundle(k); g.add(o); return { k, o, x: F.home[0] + (i - 2.5) * 3.2, z: F.home[1] + (i % 2 ? 0.7 : -0.6), y: 1.1, vx: 0, vy: 0, ph: k * 1.7, down: 0 }; });
+    const g = W.g = new THREE.Group(); g.name = "FeivelsPages"; ctx.scene.add(g); const j = job(), F = D.field; W.fly = inWind(j).map((k, i) => { const o = bundle(k); g.add(o); return { k, o, x: F.home[0] + [-46, -27, -12, 14, 31, 50][i % 6], z: F.home[1] + (i % 2 ? 0.7 : -0.6), y: 1.1, vx: 0, vy: 0, ph: k * 1.7, down: 0 }; });
     // (and the loose ones nobody will miss: a cloud of paper round the lot)
     const n = ctx.gfx && ctx.gfx.tier === "low" ? 26 : 60, m = W.loose = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.26, 0.36), new THREE.MeshLambertMaterial({ color: "#FFFDF5", side: THREE.DoubleSide }), n); m.name = "LoosePages"; m.frustumCulled = false; ctx.scene.add(m); W.bits = Array.from({ length: n }, (_, i) => ({ x: F.home[0] + (Math.random() - 0.5) * 36, z: F.z0 + Math.random() * (F.z1 - F.z0), y: Math.random() * 2.5, ph: i * 1.3, v: 0.6 + Math.random() * 0.8 }));
 }
@@ -54,7 +54,7 @@ export function tick(dt) {
         pin(inTown("midwood") ? null : { name: "Feivel Lamm, in the wind", town: "midwood", local: D.field.home }); line(D.line.chase(n, inWind(j).length), "📄", () => W.point || null);
         if (inTown("midwood") && !W.g) field(); if (!inTown("midwood") && W.g) { const a = W.author; clear(); void a; }
         const m = me(); if (m) for (const k in W.readers) { const a = W.readers[k]; if (a && a.p && !a.hey && dist(m, a.at.x, a.at.z) < 13) { a.hey = true; a.say(D.readers[k].says.replace(/\*[^*]*\*\s*/g, ""), 5); } }
-    } else { if (W.g) { disposeObj(W.g); W.g.removeFromParent(); W.g = null; W.fly = []; } if (W.loose) { W.loose.removeFromParent(); W.loose = null; } pin(Object.assign({}, D.shop)); line(j.step === "go" ? D.line.go : D.line.in, "📄"); }
+    } else { if (W.g) { disposeObj(W.g); W.g.removeFromParent(); W.g = null; W.fly = []; } if (W.loose) { W.loose.removeFromParent(); W.loose = null; } pin(Object.assign({}, inTown("midwood") && ctx.state === "footRun" && dist(me(), (at("midwood", D.q.local) || {}).x, (at("midwood", D.q.local) || {}).z) < 400 ? D.q : D.shop)); line(ctx.state === "interior" && RT.rt && RT.rt.data.pr ? "" : j.step === "go" ? D.line.go : D.line.in, "📄"); }
     hold(ctx.state === "footRun" ? n : null);
 }
 /** Every frame: the wind. */
@@ -63,20 +63,20 @@ export function frame(dt) {
     if (!near) { W.point = at("midwood", F.home); return; } W.t -= dt; if (W.t <= 0) { if (W.wind) { W.wind = 0; W.t = W.force.calm || 3.4 + Math.random() * 1.2; } else { W.wind = 1; W.t = 2.1 + Math.random() * 0.9; W.dir = Math.random() < 0.72 ? -W.dir : W.dir; j.gust++; noise(1.6, 0.05, 620); if (j.gust % 4 === 1 && W.author) W.author.say(pick(D.gust), 2.8); blowAway(j); } }
     W.w = (W.w || 0) + (W.wind * W.dir - (W.w || 0)) * Math.min(1, dt * 2.5); const w = W.w, t = ctx.time, hy = (ctx.foot && ctx.foot.height) || 0; let best = null, bd = 1e9;
     for (const q of W.fly.slice()) {
-        if (Math.abs(w) > 0.12) { const s = 4.6 + 1.7 * Math.sin(q.ph + t * 0.7); q.vx += (w * s - q.vx) * Math.min(1, dt * 3); q.y += ((0.5 + Math.abs(w) * (1.0 + 0.95 * Math.sin(t * 2.3 + q.ph))) - q.y) * Math.min(1, dt * 2.6); q.z += Math.sin(t * 1.4 + q.ph) * 1.5 * dt; } else { q.vx *= Math.max(0, 1 - dt * 3.5); q.y += (0.05 - q.y) * Math.min(1, dt * 3.2); }
+        if (Math.abs(w) > 0.12) { const s = 4.6 + 1.7 * Math.sin(q.ph + t * 0.7); q.vx += (w * s - q.vx) * Math.min(1, dt * 3); q.y += ((0.6 + Math.abs(w) * (1.7 + 0.85 * Math.sin(t * 2.3 + q.ph))) - q.y) * Math.min(1, dt * 2.6); q.z += Math.sin(t * 1.4 + q.ph) * 1.5 * dt; } else { q.vx *= Math.max(0, 1 - dt * 3.5); q.y += (0.05 - q.y) * Math.min(1, dt * 3.2); }
         q.x += q.vx * dt; if (q.x < F.x0) { q.x = F.x0; q.vx = Math.abs(q.vx); } if (q.x > F.x1) { q.x = F.x1; q.vx = -Math.abs(q.vx); } q.z = Math.max(F.z0, Math.min(F.z1, q.z)); const u = P.world(q.x, q.z), lift = Math.min(1, q.y / 0.8); q.o.position.set(u.x, q.y, u.z); q.o.rotation.set(Math.sin(t * 5 + q.ph) * 0.55 * lift, t * 1.1 * lift + q.ph, Math.cos(t * 4.3 + q.ph) * 0.5 * lift);
-        const d = L ? Math.hypot(q.x - L.x, q.z - L.z) : 99; if (d < bd) { bd = d; best = u; } if (d < 1.25 && q.y < hy + 1.95 && ctx.state === "footRun" && ctx.foot.phase === "walk") { q.o.removeFromParent(); disposeObj(q.o); W.fly.splice(W.fly.indexOf(q), 1); got(q.k); herSay(inWind(j).length ? pick(D.caught.great).replace("{k}", q.k) : D.caught.last, 2.6); if (ctx.car && ctx.car.fx) try { ctx.car.fx.burst(u.x, 1.2, u.z, 10, 2.4, [1, 0.99, 0.93], 0.12, 0.7); } catch (e) { /* */ } }
+        const d = L ? Math.hypot(q.x - L.x, q.z - L.z) : 99; if (d < bd) { bd = d; best = u; } if (d < (q.y > 0.5 ? 0.95 : 1.25) && q.y < hy + 1.95 && ctx.state === "footRun" && ctx.foot.phase === "walk") { q.o.removeFromParent(); disposeObj(q.o); W.fly.splice(W.fly.indexOf(q), 1); got(q.k); herSay(inWind(j).length ? pick(D.caught.great).replace("{k}", q.k) : D.caught.last, 2.6); if (ctx.car && ctx.car.fx) try { ctx.car.fx.burst(u.x, 1.2, u.z, 10, 2.4, [1, 0.99, 0.93], 0.12, 0.7); } catch (e) { /* */ } }
     }
-    W.point = best || (Object.values(W.readers)[0] || {}).at || null;
+    W.point = best || (Object.values(W.readers)[0] || {}).at || (W.author && W.author.at) || null;
     for (let i = 0; i < W.bits.length; i++) { const b = W.bits[i]; b.x += (w * 7 * b.v + Math.sin(t + b.ph) * 0.15) * dt; if (b.x < F.x0 - 8) b.x = F.x1 + 8; if (b.x > F.x1 + 8) b.x = F.x0 - 8; const up = Math.abs(w); b.y += ((up > 0.1 ? 0.6 + (1 + Math.sin(t * 1.9 + b.ph)) * 1.5 * up : 0.03) - b.y) * Math.min(1, dt * (up > 0.1 ? 1.6 : 2.4)); const u = P.world(b.x, b.z + Math.sin(t * 0.8 + b.ph) * 0.5), k = Math.min(1, b.y); W.loose.setMatrixAt(i, _m.compose(_p.set(u.x, b.y, u.z), _q.setFromEuler(_e.set(-Math.PI / 2 + Math.sin(t * 6 + b.ph) * 1.2 * k, t * 2 * k + b.ph, 0)), _s)); } W.loose.instanceMatrix.needsUpdate = true;
 }
 /** She's had long enough: one of them leaves. */
 function blowAway(j) { if (j.gust < D.gusts || (j.gust - D.gusts) % 4 || !W.fly.length) return; const q = W.fly.pop(); q.o.removeFromParent(); disposeObj(q.o); j.gone.push(q.k); saveSoon(); log("away", { k: q.k }); if (W.author) W.author.say(D.away(q.k), 4); }
 
 async function author() {
-    const j = job(), a = W.author; if (!j || !a) return; const w = Object.assign(askOf("pages", j.ed), { p: a.p }), n = j.have.length, O = D.author.opts, L = [O.where].concat(n >= 4 ? [O.go] : [], [O.back], n < 4 ? [O.drop] : []), i = await ask(w, D.author.hi(n), L), c = i < 0 ? O.back : L[i];
+    const j = job(), a = W.author; if (!j || !a) return; const w = Object.assign(askOf("pages", j.ed), { p: a.p }), n = j.have.length, O = D.author.opts, L = n >= 9 ? [O.all, O.back] : [O.where].concat(n >= 4 ? [O.go] : [], [O.back], n < 4 ? [O.drop] : []), i = await ask(w, D.author.hi(n), L), c = i < 0 ? O.back : L[i];
     if (c === O.where) { const k = READ.filter(x => !j.have.includes(x) && !j.gone.includes(x)); if (!k.length) return tell(w, inWind(j).length ? D.author.hi(0) : D.author.none); j.ask = (j.ask | 0) + 1; return tell(w, D.readers[k[j.ask % k.length]].lead); }
-    if (c === O.go) { for (const k of FLY.concat(READ)) if (!j.have.includes(k) && !j.gone.includes(k)) j.gone.push(k); j.step = "go"; saveSoon(); log("off", { n }); return tell(w, D.author.off); } if (c === O.drop) drop();
+    if (c === O.go || c === O.all) { for (const k of FLY.concat(READ)) if (!j.have.includes(k) && !j.gone.includes(k)) j.gone.push(k); j.step = "go"; saveSoon(); log("off", { n }); return tell(w, D.author.off); } if (c === O.drop) drop();
 }
 export async function reader(k) {
     const j = job(), a = W.readers[k], d = D.readers[k]; if (!j || !a) return; const i = await ask({ name: d.who, emoji: "📖", color: d.colors.Top, p: a.p }, d.says, d.opts); if (i < 0) return; await tell({ name: d.who, emoji: "📖", color: d.colors.Top, p: a.p }, i === 0 ? d.yes : d.no); if (k === 6) j.fish = 1; got(k, i === 0 ? "asked" : "told");

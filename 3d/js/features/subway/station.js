@@ -144,7 +144,7 @@ function people(rt, v, free) {
     d.watch = [d.agent];
     if (kind) {
         const at = kind === "post" ? { x: 4.1, z: LZback(), ry: Math.PI / 2 } : kind === "pillar" ? { x: G.pillar.x + 0.1, z: G.pillar.z - 0.75, ry: 0 } : { x: G.bench.x - 0.12, z: G.bench.z - 0.45, ry: -Math.PI / 2 };
-        const q = rt.person("officer", COPKEY, at, { faceLulu: false, role: "guard", collide: kind !== "plain", pose: kind === "plain" ? { sit: true } : {}, name: OFFICER.name, colors: kind === "plain" ? { Top: "#A1887F", Bottom: "#3E4A52", Hair: "#5D4037" } : { Top: OFFICER.top, Bottom: "#141B3C", Hair: "#3E2723" } });
+        const q = rt.person("officer", COPKEY, at, { faceLulu: false, role: "guard", collide: kind !== "plain", pose: kind === "plain" ? { sit: true } : {}, name: OFFICER.name, colors: kind === "plain" ? { Top: "#5E8C7A", Bottom: "#3E4A52", Hair: "#5D4037" } : { Top: OFFICER.top, Bottom: "#141B3C", Hair: "#3E2723" } });
         if (kind !== "plain") badge(rt, q.p); else paper(rt, q.p);
         d.cop = { q, who: OFFICER.name, kind, cone: fan(rt, C), see: C.see, w: C.cone, cop: true, base: kind === "post" ? -2.3 : kind === "pillar" ? -0.75 : -1.9, sweep: kind === "plain" ? 0.35 : 0.75, on: true, h: 0 };
         d.watch.push(d.cop);

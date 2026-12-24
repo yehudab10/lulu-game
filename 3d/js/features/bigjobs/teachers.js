@@ -35,12 +35,13 @@ function people(j) {
 function homeAct(i) { const n = W.T.filter(a => a && a.home).length, a = teacher(i); a.def.place = () => { const p = at("coney", [11.5 + (n % 6) * 0.95, -8.6 + Math.floor(n / 6) * 1.1]); return p && Object.assign(p, { h: 0 }); }; a.home = true; a.pose = {}; a.turn = true; return a; }
 
 // ── the line behind her ──
-const GAP = 1.25, FAST = 5.3;
+// (two by two, like any class on a trip, and to the sides of her: in one file the first of them stood between her and the lens)
+const GAP = 1.4, FIRST = 1.5, SIDE = 0.78, FAST = 5.3;
 function track(dt) {
     const m = me(); if (!m) return; const P = W.path, l = P.length ? P[P.length - 1] : null; if (l && dist(m, l.x, l.z) > 14) { P.length = 0; }          // (put down somewhere else: the line starts over)
     if (!P.length || dist(m, P[P.length - 1].x, P[P.length - 1].z) > 0.35) { P.push({ x: m.x, z: m.z }); if (P.length > 420) P.splice(0, 120); }
     for (let k = 0; k < W.line.length; k++) {
-        const a = W.line[k], p = a.p; if (!p) continue; let need = (k + 1) * GAP, i = P.length - 1, x = m.x, z = m.z; while (i >= 0 && need > 0) { const q = P[i], d = Math.hypot(q.x - x, q.z - z); if (d >= need) { x += (q.x - x) * need / d; z += (q.z - z) * need / d; need = 0; break; } need -= d; x = q.x; z = q.z; i--; }
+        const a = W.line[k], p = a.p; if (!p) continue; let need = FIRST + (k >> 1) * GAP, i = P.length - 1, x = m.x, z = m.z, ux = Math.sin(ctx.foot.facing || 0), uz = Math.cos(ctx.foot.facing || 0); while (i >= 0 && need > 0) { const q = P[i], d = Math.hypot(q.x - x, q.z - z); if (d > 0.05) { ux = (x - q.x) / d; uz = (z - q.z) / d; } if (d >= need) { x += (q.x - x) * need / d; z += (q.z - z) * need / d; need = 0; break; } need -= d; x = q.x; z = q.z; i--; } const sd = k % 2 ? SIDE : -SIDE; x += uz * sd; z -= ux * sd;
         const o = p.obj.position, dx = x - o.x, dz = z - o.z, l2 = Math.hypot(dx, dz); a.lag = l2; let sp = 0; if (l2 > 0.12 && a.wait <= 0) { sp = Math.min(FAST, l2 * 3.2, l2 / Math.max(dt, 1e-3)); o.x += dx / l2 * sp * dt; o.z += dz / l2 * sp * dt; p.face(x + dx, z + dz, dt, 10); } else if (a.wait > 0) a.wait -= dt;
         a.at.x = o.x; a.at.z = o.z; a.sp = sp;
     }
@@ -72,7 +73,7 @@ export function tick(dt) {
     if (!here()) { pin(D.kh); line(inTown("midwood") || !ctx.town.active ? D.line.go : D.line.go, "👩‍🏫"); return; }
     const n = homeN(j); if (j.step === "go") { j.step = "find"; j.since = j.secs || 0; saveSoon(); } pin({ name: askOf("teachers", j.ed).name + ", counting", town: "coney", local: D.boss.local }, behind() > 0 || !j.met);
     line(D.line.find(n, behind()), "👩‍🏫"); const m = me(); if (!m) return;
-    if (!j.met && W.boss && W.boss.p && dist(m, W.boss.at.x, W.boss.at.z) < 11 && !talking()) { j.met = 1; saveSoon(); W.boss.say(D.hi, 6); }
+    if (!j.met && W.boss && W.boss.p && dist(m, W.boss.at.x, W.boss.at.z) < 11 && !talking()) { j.met = 1; saveSoon(); if (!W.line.length) W.boss.say(D.hi, 6); }
     for (const a of W.T) if (a && a.p && !a.home && !a.with && !a.hey && dist(m, a.p.obj.position.x, a.p.obj.position.z) < 13 && !talking()) { a.hey = true; a.say(a.gone_ ? pick((TEMPTS[TEACHERS[a.i].tempt] || TEMPTS.sea).say) : TEACHERS[a.i].call, 4.5); }
     if (W.sub && W.sub.p && !W.sub.hey && dist(m, W.sub.at.x, W.sub.at.z) < 12 && !talking()) { W.sub.hey = true; W.sub.say(D.sub.call, 4); }
     if (W.line.length && !W.counting) { itch(dt); twelfth(j); if (W.boss && W.boss.p && dist(m, W.boss.at.x, W.boss.at.z) < 8.5) run(count); }
@@ -84,7 +85,7 @@ export function frame(dt) {
 }
 /** ✋ a teacher. */
 export async function found(a) {
-    const j = job(); if (!j || !a.p) return; const d = TEACHERS[a.i], w = { name: d.n, emoji: "👩‍🏫", color: d.c[0], p: a.p }; if (a.gone_) { a.gone_ = false; a.walk = null; delete W.away[a.i]; a.say(D.again, 2.2); join(a); return; }
+    const j = job(); if (!j || !a || !a.p) return; const d = TEACHERS[a.i], w = { name: d.n, emoji: "👩‍🏫", color: d.c[0], p: a.p }; if (a.gone_) { a.gone_ = false; a.walk = null; delete W.away[a.i]; a.say(D.again, 2.2); join(a); return; }
     a.talking = true; a.pose = {}; const m = me(); a.p.obj.rotation.y = Math.atan2(m.x - a.p.obj.position.x, m.z - a.p.obj.position.z);
     try { const swap = (a.i + (j.ed | 0)) % 2, list = swap ? d.opts.slice().reverse() : d.opts, i = await ask(w, d.call, list); if (i < 0) return; const ok = (swap ? 1 - i : i) === d.ok; if (!ok) j.sulk[a.i] = 1; a.p.act(ok ? "nod" : "shrug"); await tell(w, ok ? d.yes : d.sulk); if (job() === j && a.p) join(a); } finally { a.talking = false; }
 }

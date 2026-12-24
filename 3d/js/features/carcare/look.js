@@ -46,19 +46,19 @@ export function grime(obj, dirt) {
 }
 
 // ── dents ──
-let SPOTS = null, TEX = null, GEO = null, MAT = null;
+let SPOTS = null, SPOTS_L = null, TEX = null, GEO = null, MAT = null;
 /** Where the dents go on the car model: a ray from outside onto the body at 6 places (left front, right rear, right front,
  *  left rear, the front bumper, the back bumper) → [{ p, n }] in the model's own frame. Once. */
-function spots() {
-    if (SPOTS) return SPOTS;
-    const tpl = models.lulu;
+function spots(obj) {
+    const luft = !!obj.userData.luft, had = luft ? SPOTS_L : SPOTS; if (had) return had;      // (🛸 a body of its own — features/roadster: its own six places)
+    const tpl = luft ? obj : models.lulu;
     if (!tpl) return null;
     tpl.updateMatrixWorld(true);
     const inv = tpl.matrixWorld.clone().invert();
     const meshes = [];
     tpl.traverse(o => { if (o.isMesh && o.material && BODY.has(o.material.name)) meshes.push(o); });
     const rc = new THREE.Raycaster();
-    const want = [[-1, 0.55, 1.15], [1, 0.6, -1.05], [1, 0.55, 1.25], [-1, 0.6, -1.2], [0, 0.5, 9], [0, 0.55, -9]];
+    const want = luft ? [[-1, 0.7, -0.98], [1, 0.52, 0.72], [0, 0.5, 9], [1, 0.72, -1.72], [-1, 0.52, 0.72], [0, 0.5, 9]] : [[-1, 0.55, 1.15], [1, 0.6, -1.05], [1, 0.55, 1.25], [-1, 0.6, -1.2], [0, 0.5, 9], [0, 0.55, -9]];
     const out = [];
     const nm = new THREE.Matrix3();
     for (const [sx, y, z] of want) {
@@ -73,8 +73,8 @@ function spots() {
         const n = hit.face.normal.clone().applyMatrix3(nm).normalize().transformDirection(inv);
         out.push({ p, n });
     }
-    SPOTS = out;
-    return SPOTS;
+    if (luft) SPOTS_L = out; else SPOTS = out;
+    return out;
 }
 function dentTex() {
     if (TEX) return TEX;
@@ -95,7 +95,7 @@ function dentTex() {
 export function dentLook(obj, n) {
     let g = obj.userData.careDents;
     if (!n && !g) return;
-    const S = spots();
+    const S = spots(obj);
     if (!S) return;
     if (!g) {
         GEO = GEO || new THREE.PlaneGeometry(0.46, 0.34);
@@ -118,9 +118,9 @@ export function dentLook(obj, n) {
 }
 /** A point on obj's body (world) — for a twinkle: one of the dent spots, or the roof. */
 export function bodyPoint(obj, out) {
-    const S = spots();
+    const S = spots(obj);
     const s = S && S.length ? S[Math.floor(Math.random() * S.length)] : null;
     out.set(s ? s.p.x : 0, s ? s.p.y + Math.random() * 0.5 : 1.2, s ? s.p.z : 0);
     return obj.localToWorld(out);
 }
-export const lookDebug = { spots: () => spots(), bodyMats };
+export const lookDebug = { spots: (obj = { userData: {} }) => spots(obj), bodyMats };

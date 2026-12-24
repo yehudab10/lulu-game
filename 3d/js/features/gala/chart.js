@@ -34,6 +34,7 @@ body.lulu-interior.touch.ga-chart #tx_intUp { transform: scale(.72); transform-o
 #gaChart .card.tight { font-size: 12.3px; line-height: 1.14; padding: 5px 10px; } #gaChart .card.tight h4 { font-size: 15px; margin-bottom: 2px; } #gaChart .card.tight .row { margin-top: 3px; gap: 7px; } #gaChart .card.tight .row canvas { width: 26px; height: 26px; }
 #gaChart .card.more { box-shadow: 0 4px 0 #2B1B2E, inset 0 -20px 14px -13px rgba(43,27,46,.35); }
 #gaChart .row { text-align: left; display: flex; gap: 8px; align-items: center; margin-top: 5px; font-weight: 600; } #gaChart .row canvas, #gaChart .row b { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #E53935; background: #FFCDD2; } #gaChart .row.pal canvas { border-color: #43A047; background: #C8E6C9; }
+#gaChart .row.two canvas + canvas { margin-left: -18px; }
 #gaChart .row b { width: auto; height: auto; border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 800; background: #C62828; color: #fff; border-color: #C62828; }
 #gaChart .go { position: absolute; border-radius: 16px; border: 3px solid #2B1B2E; box-shadow: 0 4px 0 #2B1B2E; font-weight: 800; font-size: 16px; min-height: 46px; background: #FFF3DC; transition: transform .1s, background .2s, opacity .2s; }
 #gaChart .go:active { transform: translateY(3px); box-shadow: 0 1px 0 #2B1B2E; } #gaChart .go.main { background: #FFC107; } #gaChart .go.off { opacity: .45; } #gaChart .go.foc { outline: 4px solid #fff; outline-offset: 1px; }
@@ -59,12 +60,12 @@ export async function chart(rt, G) {
     // ── where everything is ──
     const cam = { h: 14, x: 0, z: 0.9, fov: 40 };
     /** Who's still standing, in order: the tray is as tall as they need (at least a row), the card has the rest. */
-    const standing = () => G.ids.map((_, i) => i).filter(i => !whereIs(i)), rowsFor = cols => Math.max(1, Math.ceil(standing().length / cols));
+    const standing = () => G.ids.map((_, i) => i).filter(i => !whereIs(i)), rowsFor = cols => (!standing().length && !(S.sel >= 0 && input.device !== "touch") ? 0 : Math.max(1, Math.ceil(standing().length / cols)));          // (nobody left standing: no empty box; a stick that holds somebody may still put them back)
     function layout() {
         const W = innerWidth, H = innerHeight, u = up(), sa = 12; S.w = W + H * 1e4; const f = u ? Math.min(58, (W - 60) / 6.6) : Math.min(54, H / 7.2, (Math.min(400, W * 0.42) - 24) / 6.1); root.style.setProperty("--f", f + "px"); S.f = f;
-        if (u) { const tw = W - 2 * sa, full = f * 2 + 34, cy = H - 58 - sa, ch0 = Math.min(188, H * 0.223), ty = cy - ch0 - 12 - full - 6, r = S.rows = rowsFor(6), th = r > 1 ? full : f + 20, ch = ch0 + full - th; S.box = { board: [8, 62, W - 8, ty - 8], tray: [sa, ty, tw, th, 6], card: [sa, cy - ch - 6, tw, ch], her: [sa, cy, tw * 0.34, 48], go: [sa + tw * 0.34 + 10, cy, tw * 0.66 - 10, 48] }; }
-        else { const cw = Math.min(400, W * 0.42), x = W - cw - sa - 4, cols = 6, r = S.rows = rowsFor(cols), th = f * r + 10 * r + 6, by = H - 48 - sa; S.box = { board: [10, 10, x - 12, H - 10], tray: [x, sa, cw, th, cols], card: [x, sa + th + 9, cw, by - 10 - (sa + th + 9)], her: [x, by, cw * 0.32, 46], go: [x + cw * 0.32 + 9, by, cw * 0.68 - 9, 46] }; }
-        const put = (e, b) => { e.style.left = b[0] + "px"; e.style.top = b[1] + "px"; e.style.width = b[2] + "px"; e.style.height = b[3] + "px"; }; put(tray, S.box.tray); put(card, S.box.card); put(her, S.box.her); put(go, S.box.go);
+        if (u) { const tw = W - 2 * sa, full = f * 2 + 34, cy = H - 58 - sa, ch0 = Math.min(188, H * 0.223), ty = cy - ch0 - 12 - full - 6, r = S.rows = rowsFor(6), th = r > 1 ? full : r ? f + 20 : 0, ch = ch0 + full - th; S.box = { board: [8, 62, W - 8, ty - 8], tray: [sa, ty, tw, th, 6], card: [sa, cy - ch - 6, tw, ch], her: [sa, cy, tw * 0.34, 48], go: [sa + tw * 0.34 + 10, cy, tw * 0.66 - 10, 48] }; }
+        else { const cw = Math.min(400, W * 0.42), x = W - cw - sa - 4, cols = 6, r = S.rows = rowsFor(cols), th = r ? f * r + 10 * r + 6 : -9, by = H - 48 - sa; S.box = { board: [10, 10, x - 12, H - 10], tray: [x, sa, cw, th, cols], card: [x, sa + th + 9, cw, by - 10 - (sa + th + 9)], her: [x, by, cw * 0.32, 46], go: [x + cw * 0.32 + 9, by, cw * 0.68 - 9, 46] }; }
+        const put = (e, b) => { e.style.left = b[0] + "px"; e.style.top = b[1] + "px"; e.style.width = b[2] + "px"; e.style.height = b[3] + "px"; }; tray.style.display = S.rows ? "" : "none"; put(tray, S.box.tray); put(card, S.box.card); put(her, S.box.her); put(go, S.box.go);
         fit(); S.px = null;
     }
     /** The lens straight above, so the four tables fill their part of the picture. */
@@ -89,7 +90,10 @@ export async function chart(rt, G) {
         const m = sel && minds(sel); tags.forEach((e, t) => e.classList.toggle("no", !!m && TABLES[t].id === m[0])); go.classList.toggle("off", G.seat.some(t => t < 0)); draw(sel); if (S.px) { if (rowsFor(S.box.tray[4]) !== S.rows) { const px = S.px; layout(); S.px = px; if (sel) room(); } place(); } focus(); if (sound) sound();
     }
     function draw(sel) {
-        card.textContent = ""; if (!sel) { const J = S.J, all = G.seat.every(t => t >= 0); card.append(el("h4", "", "The chart")); const p = el("p"); p.textContent = S.word || (all ? (J.bad.length ? pick(L.chartSay.bad) : J.grumps.length ? pick(L.chartSay.ok) : L.allGood) : input.device === "touch" ? L.chartHint.touch : L.chart); card.append(p); card.classList.remove("tight", "more"); S.read = 0; return; }
+        card.textContent = ""; if (!sel) { const J = S.J, all = G.seat.every(t => t >= 0); card.append(el("h4", "", "The chart")); const p = el("p"); p.textContent = S.word || (all ? (J.bad.length ? pick(L.chartSay.bad) : J.grumps.length ? pick(L.chartSay.ok) : L.allGood) : input.device === "touch" ? L.chartHint.touch : L.chart); card.append(p);
+            // (everybody sits: who will be sorry, and why. The lightning over a face said that something was wrong, not what)
+            if (all && (J.bad.length || J.grumps.length)) { for (const f of J.bad) { const q = el("div", "row foe two"), t = el("span"); t.textContent = f.why; q.append(copy(G.face(f.a)), copy(G.face(f.b)), t); card.append(q); } for (const m of J.grumps) { const q = el("div", "row"), b = el("b"), t = el("span"); b.textContent = TABLES[m.t].tag; t.textContent = m.why; q.append(copy(G.face(m.id)), b, t); card.append(q); } room(); return; }
+            card.classList.remove("tight", "more"); S.read = 0; return; }
         const h = el("h4"); h.textContent = G.name(sel); card.append(h); const row = (id, why, c) => { const r = el("div", "row " + c), s = el("span"); s.textContent = why; r.append(copy(G.face(id)), s); card.append(r); };
         for (const f of G.feuds) if (f.a === sel || f.b === sel) row(f.a === sel ? f.b : f.a, f.why, "foe"); const m = minds(sel); if (m) { const r = el("div", "row"), b = el("b"), s = el("span"); b.textContent = TABLES.find(t => t.id === m[0]).tag; s.textContent = m[1]; r.append(b, s); card.append(r); }
         for (const f of G.likes) if (f.a === sel || f.b === sel) row(f.a === sel ? f.b : f.a, f.why, "pal"); if (card.children.length === 1) { const p = el("p"); p.textContent = "Sits anywhere. Eats anything. I wish I had twelve of them."; card.append(p); } room();
@@ -101,7 +105,7 @@ export async function chart(rt, G) {
     function sit(i, t, s = -1, x = null, y = null) {
         const from = whereIs(i); if (from && from[0] === t && s < 0) return refresh(thunk); if (s < 0) { s = chairs[t].indexOf(-1); if (s < 0) { let b = 1e9; S.px[t].forEach((p, k) => { const d = x == null ? k : Math.hypot(p[0] - x, p[1] - y); if (d < b) { b = d; s = k; } }); } }
         const other = chairs[t][s]; if (from) chairs[from[0]][from[1]] = -1; chairs[t][s] = i; if (other >= 0 && other !== i && from) chairs[from[0]][from[1]] = other; S.word = ""; S.sel = -1; const was = S.J.bad.length; refresh(thunk);
-        const bad = S.J.bad.length > was || S.J.faces[i] < 0; if (bad) { snd("slap"); S.word = pick(L.chartSay.bad); draw(null); } else if (!chairs[t].includes(-1)) { S.word = S.J.bad.some(f => f.t === t) ? pick(L.chartSay.bad) : S.J.good.some(f => f.t === t) ? pick(L.chartSay.good) : pick(L.chartSay.ok); if (G.seat.every(q => q >= 0) && !S.J.bad.length && !S.J.grumps.length) { S.word = L.allGood; snd("crack"); } draw(null); }
+        const bad = S.J.bad.length > was || S.J.faces[i] < 0; if (bad) { snd("slap"); S.word = pick(L.chartSay.bad); draw(null); } else if (!chairs[t].includes(-1)) { S.word = S.J.bad.some(f => f.t === t) || (S.J.bad.length && G.seat.every(q => q >= 0)) ? pick(L.chartSay.bad) : S.J.good.some(f => f.t === t) ? pick(L.chartSay.good) : pick(L.chartSay.ok); if (G.seat.every(q => q >= 0) && !S.J.bad.length && !S.J.grumps.length) { S.word = L.allGood; snd("crack"); } draw(null); }
     }
     const stand = i => { const w = whereIs(i); if (w) chairs[w[0]][w[1]] = -1; S.sel = -1; refresh(lift); };
 

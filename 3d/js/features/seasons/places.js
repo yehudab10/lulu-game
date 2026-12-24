@@ -367,7 +367,7 @@ export function groupsForTown(day, recipes) {
             const P = (du, dn) => ({ x: L.x + u.x * du + n.x * dn, z: L.z + u.z * du + n.z * dn });
             const ff = P(-1.4, 0.4), a = P(1.5, 0.9), b = P(2.1, -0.2);
             groups.push({ mode: "stand", tag: "chametz", members: [
-                { look: "man", top: "#C8A26B", bot: "#C8A26B", hair: DARK, hat: "Hat_Fire", x: ff.x, z: ff.z, face: Math.atan2(L.x - ff.x, L.z - ff.z) },
+                { look: "man", top: "#B8902A", bot: "#B8902A", hair: DARK, hat: "Hat_Fire", x: ff.x, z: ff.z, face: Math.atan2(L.x - ff.x, L.z - ff.z) },
                 { look: "man", top: "#FFFFFF", bot: DARK, hair: pickH(HAIRS, id0, "bh", 0), R: "BreadBag", x: a.x, z: a.z, face: Math.atan2(L.x - a.x, L.z - a.z) },
                 { look: "kid", top: pickH(TOPS, id0, "bt", 1), bot: DARK, hair: pickH(HAIRS, id0, "bh", 1), R: "BreadBag", x: b.x, z: b.z, face: Math.atan2(L.x - b.x, L.z - b.z) },
             ] });
@@ -412,7 +412,7 @@ export function groupsForChunk(chunk, world, day, recipes) {
             colliders.push({ x: p.x, z: p.z, r: 0.9, kind: "barrel" });
             const ff = { x: p.x + 1.6, z: p.z + 0.4 }, nb = { x: p.x - 1.3, z: p.z + 1.4 };
             groups.push({ mode: "stand", tag: "chametz", members: [
-                { look: "man", top: "#C8A26B", bot: "#C8A26B", hair: DARK, hat: "Hat_Fire", x: ff.x, z: ff.z, face: Math.atan2(p.x - ff.x, p.z - ff.z) },
+                { look: "man", top: "#B8902A", bot: "#B8902A", hair: DARK, hat: "Hat_Fire", x: ff.x, z: ff.z, face: Math.atan2(p.x - ff.x, p.z - ff.z) },
                 { look: "man", top: "#FFFFFF", bot: DARK, hair: pickH(HAIRS, seed, "bh"), R: "BreadBag", x: nb.x, z: nb.z, face: Math.atan2(p.x - nb.x, p.z - nb.z) },
             ] });
         }

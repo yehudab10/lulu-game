@@ -257,7 +257,7 @@ function callOut() {
     const T = TUNE.call, town = ctx.town && ctx.town.active ? ctx.town.id : "", F = ctx.foot;
     // (on foot, or at the wheel when she's nearly standing: a stop sign, a queue)
     const car = ctx.state === "playing" && ctx.car && Math.abs(ctx.car.speed) < T.slow, me = car ? ctx.car.pos : F && F.active && F.pos;
-    if (!live() || !(town === "midwood" || town === "lakewood") || !(car || ctx.state === "footRun") || !me || ctx.dialogOpen || ctx.paused) return "";
+    if (!live() || !(town === "midwood" || town === "lakewood") || !(car || ctx.state === "footRun") || !me || ctx.dialogOpen || ctx.paused || (ctx.engaged && ctx.engaged())) return "";
     if (K.callAt0 == null) K.callAt0 = ctx.time;
     if (Object.keys(S.told).length >= T.leads || holyNow() || ctx.time - Math.max(K.leadAt, K.callAt0) < (S.hi || Object.keys(S.told).length ? T.gap : T.first)) return "";
     if ((ctx.pins && ctx.pins.target && ctx.pins.target()) || H.objectives().main.length || carried(S.favors).length) return "";

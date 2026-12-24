@@ -292,6 +292,7 @@ export function callout(name, sub = "", color = "", dur = 1.4) {
     if (sub !== CO.sub) { CO.s.textContent = sub; CO.sub = sub; }
     setColor(color);
     CO.t = dur;
+    makeRoom();
     if (!CO.on) { CO.on = true; CO.el.classList.add("on"); }
 }
 /** A charge meter under the callout (drift sparks, the draft): frac 0..1, < 0 hides it. Cheap to call every frame. */
@@ -315,8 +316,17 @@ function setColor(c) {
     const css = c === "gold" ? "#FFD54F" : c === "red" ? "#FF5252" : c === "pink" ? "#FF4081" : c || "";
     CO.el.style.setProperty("--mvc", css || "rgba(255,255,255,.35)");
 }
+/** It shares the middle with the banner and the day's card: under whatever is there, never on it (ci/roadster: OOF lay on "Lulu's phone").
+ *  Measured when it comes up and a few times a second while it's on. */
+let roomT = 0, roomY = "";
+function makeRoom() {
+    let y = 0; const h = CO.el.parentNode.getBoundingClientRect(), me = CO.el.getBoundingClientRect(), base = h.height * (h.width > h.height ? 0.3 : 0.25);
+    for (const q of ["#banner", ".meta-streak"]) { const e = document.querySelector(q); if (!e || e.classList.contains("hidden")) continue; const r = e.getBoundingClientRect(); if (r.width < 4 || r.right < me.left || r.left > me.right || r.bottom < h.top + base - 8 || r.top > h.top + base + me.height + 40) continue; y = Math.max(y, r.bottom - h.top + 10); }
+    const v = y > base ? Math.round(y) + "px" : ""; if (v !== roomY) { roomY = v; CO.el.style.top = v; }
+}
 export function tickCallout(dt) {
     if (!CO.on) return;
+    if ((roomT -= dt) <= 0) { roomT = 0.15; makeRoom(); }
     CO.t -= dt;
     if (CO.t <= 0) { CO.on = false; CO.el.classList.remove("on"); if (CO.meter >= 0) { CO.meter = -1; CO.m.classList.remove("on"); } }
 }

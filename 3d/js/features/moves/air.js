@@ -39,12 +39,12 @@ hook("controls", ctl => {
     const J = jump();
     if (!live() || !J || !J.air) { X.rollIn = 0; return; }
     if (!X.air) takeoff();
-    const hb = input.handbrake || (touch() && input.brake > 0.5);
+    const hb = input.handbrake || (touch() && !J.pilot && input.brake > 0.5);      // (🛸 a pilot — features/roadster — flies with the pedals: a brake is a brake, W is gas)
     X.rollIn = hb ? ctl.steer : 0;
     if (hb) ctl.steer = 0;                 // a roll, not a spin
     const y = input.moveY;
     if (Math.abs(y) < AIR.neutral) X.neutral = true;
-    else if (X.neutral && Math.abs(y) > AIR.flick && !X.flip.on) {
+    else if (X.neutral && Math.abs(y) > AIR.flick && !X.flip.on && !(J.pilot && input.device === "keyboard" && !hb)) {
         X.neutral = false;
         startTrick(X.flip, y < 0 ? 1 : -1, y < 0 ? "FRONT FLIP" : "BACKFLIP");     // stick up / W = front flip
     }

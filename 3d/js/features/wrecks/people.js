@@ -89,7 +89,7 @@ export const HER = {
     keep: "This one's mine. I know what's behind every wall. I PUT it there.",
 };
 /** The upstairs neighbor, who comes with the wrong wall. */
-export const PINSKY = { name: "Mr. Pinsky", emoji: "🪑", color: "#8D6E63", key: "npcMan", colors: { Top: "#A1887F", Bottom: "#5D4037", Hair: "#BDBDBD" },
+export const PINSKY = { name: "Mr. Pinsky", emoji: "🪑", color: "#8D6E63", key: "npcMan", colors: { Top: "#5E8C7A", Bottom: "#5D4037", Hair: "#BDBDBD" },
     fall: "HELLO? …Hello! I live up here! I can SEE you! Is that my FLOOR?", ask: "Do something, please. I'm holding on to the radiator. We're not that close, the radiator and me.",
     beam: "Ahh. That's a beam. I haven't stood this straight since the army.", broom: "Is that… is that a BROOM? …All right. I'll walk on the other side. I'll tell my wife we're dieting.", wait: "Take your time. I've got my feet on 1962." };
 /** Shirley and the pond. */

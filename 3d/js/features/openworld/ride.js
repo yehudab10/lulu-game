@@ -90,6 +90,8 @@ function seenAt() {
 export function stopRide(quiet = false, opts = {}) {
     const uid = RIDE.uid;
     if (!uid) return false;
+    // (her friend has it up in the air — features/roadster: nobody steps out from there; down first)
+    if (!quiet) { const r0 = ctx.party && ctx.party.remoteCar(uid); if (r0 && r0.shown && !r0.foot && r0.v.root.position.y > 0.8) { H.toast("Not from up HERE.", "", { key: "owUp" }); return false; } }
     RIDE.uid = null;
     E.setRide(null);
     H.prompt("");
@@ -219,6 +221,12 @@ hook("update", (dt, P) => {
     car.s = n.s; car.d = n.d;
     car.syncObject();
 }, 25);
+// 🛸 the driver's car can go up (features/roadster, a ramp): her lens goes along, half as high, so there's air under them to see
+let up = 0;
+hook("hud", dt => {
+    const rc = RIDE.uid && ctx.party && ctx.state === "playing" ? ctx.party.remoteCar(RIDE.uid) : null, y = rc && rc.shown && !rc.foot ? rc.v.root.position.y : 0; if (!y && up < 0.01) { up = 0; return; }
+    if (!ctx.paused) up += (y - up) * Math.min(1, dt * 8); ctx.camera.position.y += up * (ctx.cam && ctx.cam.mode === 2 ? 1 : 0.55);
+}, -5);
 hook("controls", ctl => { if (RIDE.uid) { ctl.throttle = 0; ctl.brake = 0; ctl.steer = 0; ctl.handbrake = false; } });
 
 // ── the passenger: a Lulu in the driver's passenger seat, on every screen ──
