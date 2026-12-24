@@ -3,6 +3,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { save3d, shared, saveSoon } from "../../core/save.js";
 import { tone, noise } from "../interiors/fx.js";
+import { film } from "../interiors/film.js";
 import { S, gone, holy, note, letter } from "./index.js";
 import { TOWN as T } from "./data.js";
 
@@ -22,7 +23,7 @@ export function morning() {
     const L = T.mail.filter(m => (!m.had || had(m.had)) && !used().includes(m.t)), m = L.find(q => q.had) || L[0]; if (!m) return; used().push(m.t); letter(m.who, m.t, m.emoji, m.color); saveSoon();
 }
 /** 📁 The first time the man in the raincoat walks into the precinct: Knish and the stamp. */
-function stamp(rt, q) { S.met.stamp = 1; saveSoon(); q.p.act("write"); [0, 0.7, 1.4].forEach((t, i) => rt.timers.push({ once: true, t: 0.1 + t, gate: false, fn: () => { if (rt.disposed) return; noise(0.06, 0.4, 220); tone(110, 0.07, "square", 0.18, 70); rt.bubble(T.stamp[i], q.p.obj, i < 2 ? 0.6 : 4.4); } })); note("town", { room: "police", t: "stamp" }); }
+function stamp(rt, q0) { const q = rt.people.find(p => /knish/i.test(p.name || "") && p.p.obj.visible) || q0; S.met.stamp = 1; saveSoon(); q.p.act("write"); const o = q.p.obj.position, a = q.p.obj.rotation.y, sn = Math.sin(a), cs = Math.cos(a), F = film(rt), h = o.y + 1.35; rt.lock = true; F.to({ pos: [o.x + sn * 2.0 + cs * 0.7, h + 0.3, o.z + cs * 2.0 - sn * 0.7], look: [o.x, h, o.z], fov: 46, up: { pos: [o.x + sn * 2.6 + cs * 0.5, h + 0.35, o.z + cs * 2.6 - sn * 0.5], look: [o.x, h + 0.1, o.z], fov: 52 } }, { k: 4 }); rt.timers.push({ once: true, t: 5.2, gate: false, fn: () => { if (!rt.disposed) { F.off(); rt.lock = false; } } }); [0, 0.7, 1.4].forEach((t, i) => rt.timers.push({ once: true, t: 0.7 + t, gate: false, fn: () => { if (rt.disposed) return; noise(0.06, 0.4, 220); tone(110, 0.07, "square", 0.18, 70); rt.bubble(T.stamp[i], q.p.obj, i < 2 ? 0.6 : 4.4, { hold: true }); townDebug.stamped = i === 2; townDebug.who = q.name; } })); note("town", { room: "police", t: "stamp" }); }
 
 on("interior:enter", e => {
     if (!e || !gone() || holy()) return; const rt = window.__interiors && window.__interiors.room; if (!rt || !rt.timers) return;

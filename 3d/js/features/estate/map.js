@@ -72,7 +72,11 @@ export const MAP = {
     vanish: { dies: { job: "offer", trouble: "trouble" }, rest: "hers", say: "A man with a collar waited at a corner. Then he heard, and took his hat off, and went home and TALKED to his partner." },          // (who she's sent away and a job she's in the middle of: hers, it waits)
     insure: { dies: { job: "pol claims", bad: "file", trouble: "fake" }, say: "Every policy she had ended at noon. The one ON her began." },
     weave: { dies: { name: "looks boss", trouble: "name addr ask", bad: "cold", debt: "owes" }, estate: { book: "one" }, has: "book", say: "Her profile is still up. It has more visitors than when she wrote in it." },
+    missing: { dies: { trouble: "sus" }, rest: "world", say: "They took her name off the board and put her picture on it." },
+    vanish: { dies: { job: "next offer job", trouble: "trouble files" }, say: "Somebody asked for the lady who makes people disappear. She's better than anybody thought." },
     hungry: { rest: "hers", say: "An invitation came for her anyway. Cream paper. It knew the new address." }, drlulu: H, bossnap: H,
+    kugel: { rest: "hers", say: "Her table at the kugel place is still held. The man who hums set it for a gentleman with a mustache. He didn't ask." },
+    oneinch: { dies: { bad: "wise" }, rest: "hers", say: "The man with the moving furniture sleeps better. He doesn't know why. The lamp does." }, hands: H,
     timessqTips: { dies: { bad: "grudge" } }, buzz: { dies: { trouble: "dui" } }, crime: { dies: { trouble: "mem" } },
 
     // ── hers always: her room at Ima's, what she wears, her phone, her pets, what she learned, what she saw (each with nothing to divide) ──

@@ -25,8 +25,8 @@ EXTRA.push((rt, F, two) => {
     return rows;
 });
 async function sellLife(rt, F, two) {
-    // (the same way never works twice, and there is only one way so far: she says so before anybody pays)
-    if (S.file.n) return fein(rt, pick(L.never));
+    // (one file for all of her. Nobody says no: she says what is in it, and the price says the rest)
+    if (S.file.n) { zweifel(rt); await fein(rt, L.file(S.file.n, S.file.ways.map(w => L.fileWay[w]).filter(Boolean))); if (rt.disposed) return; await zsay(rt, pick(L.fileZ)); if (rt.disposed) return; }
     const P = offer(); for (const t of L.pitch) { await fein(rt, t); if (rt.disposed) return; } if (P.days < M.N.days) await fein(rt, L.young(P.days)); if (rt.disposed) return; if (P.face < 500) return fein(rt, L.worthless);
     if (M.pays(P.face, "swan") >= M.N.big[0][0]) { zweifel(rt); await fein(rt, L.warnBig); if (rt.disposed) return; }
     const ids = Object.keys(WHO), k = await rt.choose(FEIN.name, L.worth(P.face, P.price), ids.map(id => WHO[id].row).concat(L.tierNo), O(rt)), who = ids[k]; if (!who || rt.disposed) return; await fein(rt, WHO[who].say); if (rt.disposed) return;

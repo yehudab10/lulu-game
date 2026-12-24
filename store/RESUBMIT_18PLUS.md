@@ -263,6 +263,3 @@ The neighbors in the cartoon town notice that some grown-ups have moved away wit
 
 - **The late Lulu** (add this line only when it is switched on): a comedy caper in which the player stages her own disappearance in an obviously faked accident with nobody in it, wears a false mustache, and hears what the neighbors say. Nobody dies or is hurt,
   there is no self-harm in it or hinted at, and her family knows at once that she is fine.
-## 🌊 The late Lulu (roadmap 112): add this only when it is switched on
-
-One plain sentence for the notes: "A comedy caper in which the player stages her own disappearance in an obviously faked accident with nobody in it, wears a false mustache and hears what the neighbors say; nobody dies or is hurt, there is no self-harm in it or hinted at, and her family knows at once that she is fine."

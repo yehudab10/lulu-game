@@ -182,6 +182,10 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | insure | `insure` | job: pol, claims · bad: file · trouble: fake |  | the rest |  | Every policy she had ended at noon. The one ON her began. |
 | weave | `weave` | name: looks, boss · trouble: name, addr, ask · bad: cold · debt: owes | book | the rest |  | Her profile is still up. It has more visitors than when she wrote in it. |
 | latelulu | `late` |  |  | the rest |  |  |
+| missing | `missing` | trouble: sus |  |  | the rest | They took her name off the board and put her picture on it. |
+| kugel | `kugel` |  |  | the rest |  | Her table at the kugel place is still held. The man who hums set it for a gentleman with a mustache. He didn't ask. |
+| oneinch | `oneinch` | bad: wise |  | the rest |  | The man with the moving furniture sleeps better. He doesn't know why. The lamp does. |
+| hands | `hands` |  |  | the rest |  |  |
 | bank | `bank` | debt: book, called, repoAt | acct | the rest |  | The account is frozen. The teller cried, then asked for a form. |
 | dmv | `dmv` | trouble: recs, susp, warned, forged |  | the rest |  | Her points died with her. The photo they kept. |
 | goodfor | `goodfor` |  |  | the rest |  |  |

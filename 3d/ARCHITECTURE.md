@@ -7273,6 +7273,7 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
   is the only door in: before the envelope `estate.undo` (to the letter), after it `estate.back` (trouble whole, a name by half) and whatever wasn't bid for is let go of on the relay too (`estate.letGo`).
 * **The steps:** policy → gone → evening → heard → visit → cheque → rich (as long as she likes) → an end. The envelope writes `rich` BEFORE the coins, so a page closed in between can't be paid twice.
 * **Something outside the save also knows it's hers** (the property registry, a shop on the relay)? Ask `ctx.estate.away(id)` before you hand it back, and answer `letGo` there. A listed company isn't in the estate: real players hold it.
+* **ways.js** is the stage for an accident with something of hers and nobody in it: `start(kind)`, phases, `coat()` at the end (`leave(kind, { lost, x })`: `lost` = the thing that is gone even if she comes back, `x` = this one's multiplier), a crowd with looks. `WY.force.auto` plays it.
 * **A new way to go:** a row in `sums.js › WAYS`, a scene that ends in `leave("yours")` with `S.witness` set, and its row where she finds it. The file refuses the same way or witness twice (`used`).
 * **A line about her while she's gone:** the `say` in estate/map.js + a room in `town.js › PLACES`. Lines only.
 * **To stage it** (films, tests): `ctx.late.debug` { S, M, leave, back, things, newDay, street.enter("lateRoom" | "lateEvening"), town }, swan.js `cast()` with `SW.force.auto = "raya"`, rooms.js `RT.force`

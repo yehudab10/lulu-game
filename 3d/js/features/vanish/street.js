@@ -138,6 +138,6 @@ async function up() {
 }
 export const spot = { r: 3, first: true, short: "TALK", pos: () => { try { const w = what(), q = w && (w.at || A.at); return q ? W(q.x, q.z) : null; } catch (e) { oops("spot", e); return null; } }, label: () => { const w = what(); return w ? w.label : ""; }, act: () => { const w = what(); if (w) Promise.resolve(w.act()).catch(e => { V.busy = false; oops("act", e); }); return true; } };
 /** Somebody writes: they've heard about her. */
-export function send(c, k = null) { S.offer = { c, corner: k == null ? S.n % CORNERS.length : k, day: S.played, met: 0 }; saveSoon(); const p = corner().name; text(TEXT.from, TEXT.emoji, TEXT.color, fill(S.n ? TEXT.more[(S.n - 1) % TEXT.more.length] : TEXT.first, { p })); log("offer", { c }); }
+export function send(c, k = null) { S.offer = { c, corner: k == null ? S.n % CORNERS.length : k, day: S.played, met: 0 }; saveSoon(); const p = corner().name; text(TEXT.from, TEXT.emoji, TEXT.color, (ctx.late && ctx.late.gone ? "To the man in the raincoat. The lady who did this kind of work is… gone. " : "") + fill(S.n ? TEXT.more[(S.n - 1) % TEXT.more.length] : TEXT.first, { p })); log("offer", { c }); }
 on("town:leave", () => { if (A.sc) { A.sc.on = false; A.sc.cut = true; if (A.sc.end) A.sc.end(-1); } drop(); unhang(); for (const k of [...SEEN.keys()]) unsee(k); }); on("title", () => { drop(); unhang(); V.busy = false; line(""); });
 export const debug = { SEEN, heard, offer, scare, show, what, drop, scene, print: () => print };
