@@ -24,8 +24,13 @@ const ALWAYS = `<g transform="translate(212 28) rotate(3)"><rect width="88" heig
 <g transform="translate(228 134) rotate(-5)"><path d="M0 0h54v62l-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4-6-4z" fill="#fff"/><g font-size="7" fill="#455A64"><text x="6" y="12" font-weight="700">LUNCH</text><text x="6" y="23">tuna</text><text x="6" y="32">tuna</text><text x="6" y="41">pickle (2)</text><text x="6" y="50">parking 0</text></g><circle cx="27" cy="2" r="4" fill="#43A047"/></g>
 <g transform="translate(118 168) rotate(3)"><rect width="66" height="36" fill="#FFF176"/><text x="6" y="14" font-size="8" fill="#5D4037">fix blinker</text><path d="M5 11h45" stroke="#c62828"/><text x="6" y="27" font-size="8" fill="#5D4037">ask her mother</text></g>`;
 function wrap(t, n) { const out = [""]; for (const w of t.split(" ")) { if ((out[out.length - 1] + " " + w).trim().length > n && out[out.length - 1]) out.push(w); else out[out.length - 1] = (out[out.length - 1] + " " + w).trim(); } return out; }
-export function render(el) {
-    if (!S.stage) { el.innerHTML = `<p class="lp-empty">${OL.board.none}</p>`; return; }
-    el.innerHTML = `${boardSvg()}<div class="lp-note" style="margin-top:10px"><b>${OL.board.head}</b><br>${esc(OL.board.sub[S.stage])}. ${S.facts.length ? `It started when you went from ${STATES[S.facts[0].from] || "there"} to ${STATES[S.facts[0].to] || "here"}.` : ""}</div><p class="lp-fine">${OL.board.drawer} ${S.stage === 2 || S.stage === 3 ? OL.board.talk : ""}</p>`;
-}
-on("boot", () => { try { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "notice", id: "feds", order: 9, head: OFFICE.name, headIcon: "📏", visible: () => live() && S.stage > 0 && !!S.known, row: () => ({ icon: "📏", color: "#546E7A", title: OL.board.row, sub: OL.board.sub[S.stage] }), render }); } catch (e) { console.warn("[feds] row", e); } });
+// ── one row, one page, whoever is asking (the shared file): an office adds { id, on() → bool, title, sub(), icon, html() } ──
+export const OFFICES = [];
+OFFICES.push({ id: "line", on: () => S.stage > 0 && !!S.known, icon: "📏", title: OL.board.row, sub: () => OL.board.sub[S.stage],
+    html: () => `${boardSvg()}<div class="lp-note" style="margin-top:10px"><b>${OFFICE.name}</b><br>${esc(OL.board.sub[S.stage])}. ${S.facts.length ? `It started when you went from ${STATES[S.facts[0].from] || "there"} to ${STATES[S.facts[0].to] || "here"}.` : ""}</div><p class="lp-fine">${OL.board.drawer} ${S.stage === 2 || S.stage === 3 ? OL.board.talk : ""}</p>` });
+/** 🕴️ The Bureau of Beeps keeps its own file (features/phonestore): its card hangs here too. */
+OFFICES.push({ id: "beeps", on: () => { try { return ctx.phonestore.bureau().step >= 2; } catch (e) { return false; } }, icon: "🚐", title: "A flower van", sub: () => "It has been on your block all day", html: () => `<div class="lp-note"><b>The Bureau of Beeps</b><br>${OL.board.beeps}</div>` });
+const asking = () => OFFICES.filter(o => { try { return o.on(); } catch (e) { return false; } });
+export function render(el) { const L = asking(); el.innerHTML = L.length ? L.map(o => `<div style="margin-bottom:14px">${o.html()}</div>`).join("") : `<p class="lp-empty">${OL.board.none}</p>`; }
+on("boot", () => { try { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "notice", id: "feds", order: 9, head: OL.board.head, headIcon: "📌", visible: () => live() && asking().some(o => o.id !== "beeps"), render,
+    row: () => { const L = asking(), o = L[0]; return L.length > 1 ? { icon: "📌", color: "#546E7A", title: OL.board.many, sub: OL.board.manySub(L.length) } : { icon: o.icon, color: "#546E7A", title: o.title, sub: o.sub() }; } }); } catch (e) { console.warn("[feds] row", e); } });

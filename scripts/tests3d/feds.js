@@ -1,6 +1,6 @@
 // 🕴️ The Line Office, played (ci/feds): a sign, the gray car, two people on the sidewalk with a menu, the box on the highway (round it, or in it), the calm window, court.
 // FEDS_PART=signs,tail,visit,box,caught plays one of them.
-const PART = (process.env.FEDS_PART || "signs,tail,visit,box,caught,off").split(","), UPR = !!process.env.FEDS_UP;
+const PART = (process.env.FEDS_PART || "signs,tail,visit,box,caught,story,off").split(","), UPR = !!process.env.FEDS_UP;
 module.exports = {
   name: "feds", viewport: UPR ? { width: 390, height: 844 } : { width: 844, height: 390 }, hasTouch: UPR, query: "&enable=world,town,life,law,streets,atmos,foot,homes,phone,community,storefronts,places,pins,houseitems,purpose,fedprison,interiors,robbery,feds",
   save2d: { totalCoins: 3000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
@@ -55,6 +55,13 @@ module.exports = {
       await enter(); await t.until(`!!(__lulu3d.ctx.feds.debug.office.B.on || {}).shut`, "the back door shuts behind her", 60000); await t.shot("box-shut");
       await t.until(`__lulu3d.state === "fedsCalm"`, "slowed down to nothing", 60000); await t.until(`!!__lulu3d.ctx.dialogOpen`, "a calm voice at the window", 20000); await t.frames(12); await t.shot("calm"); if (UPR) await t.frames(30); const o = await ask(); t.check(`the window asks: ${o.join(" | ")}`, o.length === 2, JSON.stringify(o)); await t.shot("calm-ask");
       await choose(/coming/); await done(); await t.until(`__lulu3d.state === "lawJail"`, "booked", 60000); const r = await g(`({ f: ctx.feds.file, ch: ${D}.LOG.filter(x => x.ev === "caught").pop().ch, fed: ctx.fedprison.federal(["FLIGHT ACROSS A STATE LINE"]) })`); t.check(`a federal sheet: ${r.ch.join(", ")}`, r.f.stage === 0 && r.f.last === "court" && r.ch[0] === "FLIGHT ACROSS A STATE LINE" && r.ch.includes("BANK HEIST") && r.fed.length === 1, JSON.stringify(r)); await t.frames(20); await t.shot("booked"); await g(`(window.__bot = null, true)`);
+    }
+    if (PART.includes("story")) {
+      // nothing forced: a real chase over the line, then the director alone (its clock ×12 between the steps), her driving round the lap and round everything
+      await g(`(${D}.reset(), ${D}.FORCE.holy = false, true)`); await drive(15180, 1, 34); await g(`(ctx.law.hold(0), ctx.law.startChase("BANK HEIST", { heat: 3, charges: ["BANK HEIST"] }), window.__bot = { d: 1.75, v: 38 }, true)`);
+      await t.until(`__lulu3d.ctx.feds.file.stage === 1`, "over the line with a bank job behind her", 40000); await g(`(ctx.law.hold(9999), ${D}.FORCE.fast = 12, window.__st = [], window.__bot = { d: 1.75, v: 30, polite: true }, true)`);
+      for (const [st, name] of [[2, "two signs, then the gray car"], [3, "they want a word"]]) await t.until(`__lulu3d.ctx.feds.file.stage === ${st}`, name, 90000);
+      const e = await g(`${D}.LOG.map(x => x.ev + (x.how ? ":" + x.how : "")).join(" ")`); t.check("the story by itself: " + e, /fact cross:road/.test(e) && /sign:car/.test(e) && /sign:ima/.test(e) && /stage:tail/.test(e) && /stage:visit/.test(e), e); await g(`(${D}.FORCE.fast = 1, window.__bot = null, true)`);
     }
     if (PART.includes("off")) {
       const q = await g(`(() => { ${D}.reset(); ctx.feds.fact("chase", "X", 5, { from: "NY", to: "NJ" }); const S = ${D}.S, t0 = S.t; ${D}.FORCE.holy = true; for (let i = 0; i < 50; i++) ${O}.second(1); const a = S.t; ${D}.FORCE.holy = false; const k = ctx.G.mode; ctx.G.mode = "dina"; const on = ctx.feds.on; ctx.G.mode = k; return { a: a - t0, on }; })()`);

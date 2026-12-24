@@ -105,5 +105,68 @@ export const OL = {
             { who: "JUDGE", p: "judge", text: "Whose side are you on, Agent?" },
             { who: "AGENT DOTT", p: "feds_dott", text: "…Which side is the lunch on?" },
         ], nudge: "none" },
-    board: { row: "The Line Office", sub: ["", "Somebody is asking about you", "A gray car, with its blinker on", "They would like two minutes", "They are planning something"], head: "What they know", drawer: "They leave you alone while nothing new happens. Change your clothes and your car where nobody sees, and the gray car won't know you.", talk: "You can also just walk up to them.", none: "Nothing pinned up." },
+    board: { row: "The Line Office", sub: ["", "Somebody is asking about you", "A gray car, with its blinker on", "They would like two minutes", "They are planning something"], head: "Who is asking about you", many: "Who is asking about you", manySub: n => `${n} offices. They don't talk to each other`, beeps: "They think nobody noticed the van. Everybody noticed the van.", drawer: "They leave you alone while nothing new happens. Change your clothes and your car where nobody sees, and the gray car won't know you.", talk: "You can also just walk up to them.", none: "Nothing pinned up." },
+};
+
+// ── THE MARSHALS ── for people who broke out, or never came to court. They don't run. They know where she eats, and they are there first.
+export const DOOLEY = { name: "Marshal Dooley", emoji: "🥣", color: "#6D5B45", model: "npcMan", colors: { Top: "#8D7450", Bottom: "#4E443A", Hair: "#9E9E9E", Kippah: "#9E9E9E" } };
+export const PYM = { name: "Deputy Pym", emoji: "🧥", color: "#4F6B57", model: "npcWoman", colors: { Top: "#5C7A66", Bottom: "#37474F", Hair: "#8D5A3B" } };
+/** The rooms she may find them in, and what is on the plate there. home = nobody is ever taken from a mother's table. */
+export const PLACES = {
+    shopsPizza: { word: "the pizza shop", plate: "a slice, mushroom", col: "#F2B84B" }, shopsBakery: { word: "the bakery", plate: "a rugelach", col: "#B9793F" }, bar: { word: "The Thirsty Scholar", plate: "the soup", col: "#E28A3B" },
+    marketStore: { word: "Glatt Mahal", plate: "every free sample there is", col: "#8BC34A" }, clothesShop: { word: "the clothing shop", plate: "a sandwich he brought", col: "#D7A86E" }, ruckusgym: { word: "Pincus's Gym", plate: "a protein kugel", col: "#C9A66B" },
+    luluHome: { word: "home", plate: "your mother's kugel", col: "#D8A24A", home: true },
+};
+export const FTA = "FAILURE TO APPEAR (TWICE INVITED)";
+export const MAR = {
+    ima: "A marshal was here about you. A big man, very tired. I gave him soup. He asked what you like to eat and where you go for it. I told him everything, he took notes, he asked for the recipe. Lulu. WHY is there a marshal?",
+    skipped: "A man called. He says you were invited to court and you didn't come and you didn't even call. I raised you to CALL. He's coming for supper.",
+    ask: "💬 Marshal Dooley", door: "💬 Deputy Pym",
+    see: [p => `*chewing* I figured. ${p.word[0].toUpperCase()}${p.word.slice(1)}. Your mother said you'd be in.`, p => "Take your time. I'm on the clock and the clock is slow.", p => `Try ${p.plate}. No? More for me.`],
+    hi: p => `Lulu Bruck. Dooley. I'm a marshal. I'm not a runner, I'm an eater. *puts down ${p.plate}* You know why I'm here.`,
+    hi2: "Again. You're easy to follow. You only like four things.",
+    plates: "This is Pym. She doesn't eat. She stands by doors.",
+    menu: "So. We could go now. Or you could be clever first. Everybody's clever first.",
+    go: "\"Okay. Let me get my sweater.\"", check: n => `Get his check · ${n} 💰`, look: "\"Is that the LAST one?\"", out: "\"I left the oven on.\"",
+    goYes: "No handcuffs. They get sticky. We'll do it short, I'll tell them you were nice, and all that other paper goes in the bin.",
+    checkYes: "You're buying? …Then I'm having dessert. Dessert takes me a while. Shoo.", lookYes: "WHERE? *turns all the way round* …I don't see a… Kid? KID?", lookNo: "I have two. I always have two. Sit.",
+    outYes: next => `Everybody's oven. Go. I'll see you at ${next}.`, outDoor: "I'd use that door. Pym's standing in it, though.",
+    home: "Not at a person's mother's table. There's a rule. I made the rule.", home2: next => `Finish your supper. I'll be at ${next} tomorrow. You didn't hear it from me. You did, but you know.`, homeIma: "He had THREE bowls. Take a sweater, wherever you're going with him.",
+    stranger: "Excuse me, miss. You seen this girl? *holds up a photo* She likes mushrooms.", strangerL: "*in a deep voice* Never saw her in my life. She looks nice.", stranger2: "That's what her mother said.",
+    run: "Pym. PYM. She's running. …You run. I'll hold your coat.",
+    tired: "Your file's closed. I followed you to every counter in two towns and I've gained nine pounds. My doctor says you have to stop. Go to court when they ask you, kid. Bring soup. Dooley.",
+    clean: "Heard you squared it with the judge. Good. I'm keeping the recipe. Dooley.",
+    court: { key: FTA, name: FTA, weight: 3, cop: ["They sent you two letters. One had a stamp with a BIRD on it."], lulu: ["I thought it was a wedding invitation!", "I RSVP'd! In my HEAD!"], defense: "Your Honor, my client is here now. That's the main thing about appearing.",
+        court: [{ who: "MARSHAL DOOLEY", p: "feds_dooley", text: "I found her at the pizza shop, Your Honor. Then the bakery. Then the pizza shop. She's consistent." }, { who: "JUDGE", p: "judge", text: "Is that an exhibit in your hand, Marshal?" }, { who: "MARSHAL DOOLEY", p: "feds_dooley", text: "…It was." }], nudge: "help" },
+    row: { title: "A marshal is looking for you", sub: ["He asked your mother where you eat", "He's a patient man, and he's hungry"], page: "He isn't chasing you. He's sitting down somewhere you like.", tip: "He goes where you go most. Eat somewhere new, look like somebody else, or settle it with the court.", next: w => `If you had to guess: ${w}.` },
+};
+
+// ── REVENUE & REGRET ── Agent Ziffer has been following her about an island (features/richcrime). For everything else they come in threes, with folding chairs, and wait.
+export const CRUMP = { name: "Agent Crump", emoji: "🪑", color: "#5D6B78", model: "npcMan", colors: { Top: "#7A8790", Bottom: "#37424A", Hair: "#BDBDBD", Kippah: "#BDBDBD" } };
+export const TALLY = { name: "Agent Tally", emoji: "🧮", color: "#5D6B78", model: "npcWoman", colors: { Top: "#66757F", Bottom: "#3F474E", Hair: "#212121" } };
+export const ZIFF = { name: "Agent Ziffer", emoji: "💼", color: "#4E5B66" };
+export const UNEX = "UNEXPLAINED COINS";
+/** Where money comes from that nobody asked about yet: the words it has in their book. */
+export const BOOK = { crook: ["a very good week on Gelt Street", "\"consulting\"", "a tip, but not from a table"], wash: ["laundry, but the shirts are missing", "\"dry cleaning, sort of\"", "a bag, no return address"], evil: ["a shop with a line outside", "\"satisfied customers\"", "leggings, wholesale"], boiler: ["eleven phone calls and a bell", "\"a sure thing\"", "somebody's cousin"] };
+export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"];
+export const SHOPS = ["Klein Hardware", "Fern's Ferns", "The Button Place", "Pickle Depot", "Ladders & Such", "Mostly Lamps", "Hats, Etc.", "One Shoe"];
+export const AUD = {
+    ima: "There are three people on the sidewalk with a TABLE. They brought their own chairs. They say they'll wait. I brought them kugel. One of them asked for a receipt for the kugel.",
+    letter: "We had a look at your year. It's a wonderful year. We have a question about it, and the question has a table. We are in front of your house. No hurry. Agent Ziffer, Revenue & Regret.",
+    wait: "We're still here. Crump has a tan now. The table is federal property, please tell your neighbor. Agent Ziffer.",
+    est: "You didn't come down, so we estimated. We're not good at estimating. A judge will tell you the number. We folded the chairs. Agent Ziffer.",
+    ask: "💬 The people with the table",
+    asides: ["*clack clack clack* …Carry the one.", "Please don't lean on the boxes. That's 2019.", "There's a chair for you. It squeaks. They all squeak.", "Is this your sidewalk? Do you have something that SAYS that?"],
+    hi: "Sit, please. We're not here to frighten anybody. We're here to add.", hi2: "She likes to add.",
+    how: n => `${n === 1 ? "One line" : `${n} lines`} in the book. I read it out once. You show me the piece of paper that goes with it. That's the whole thing. People cry anyway.`,
+    menu: "Shall we begin, or shall we sit here?", begin: "Show them the papers", later: "Not now",
+    entry: (day, sum, what) => `${day}. ${sum}. It says here: ${what}. Who gave you a receipt?`, none: "\"I don't have one.\"",
+    right: ["*stamps it* That agrees. I don't believe it, but it AGREES.", "Same day. Same sum. Tally, it's beautiful.", "*holds it up to the light* …Hm. Fine."],
+    wrong: ["That's a different piece of paper about a different thing.", "*puts on second glasses* No. No, this one's for a ladder.", "Close. We don't have a box for 'close.'"],
+    empty: "Honest. I'll put that down as honest. Honest is thirty percent.",
+    sum: n => `*the machine prints for a long time* …${n}.`, done: "And that's all. Thank you. You'll get a receipt for the receipts.", allRight: "Every line. Nobody ever gets every line. Crump, take her picture. Not for the file. For US.", short: "You don't have that. Then we'll take what there is, and we'll be sad about the rest. That's the Regret part.",
+    leave: "We'll be here. We're always here. It's more of a feeling than an address.",
+    court: { key: UNEX, name: UNEX, weight: 2, cop: ["Where did you get it? 'Around' is not a place."], lulu: ["I'm VERY good at finding coins!", "They were on the ROAD! They're ALWAYS on the road!"], defense: "Your Honor, coins float over the highway in rows of eight. Everybody has seen it. Nobody talks about it.",
+        court: [{ who: "AGENT ZIFFER", p: "rc_ziffer", text: "We set up a table, Your Honor. We waited. It rained on the boxes." }, { who: "JUDGE", p: "judge", text: "Which boxes?" }, { who: "AGENT ZIFFER", p: "rc_ziffer", text: "I can't say. They're soup now." }], nudge: "none" },
+    row: { title: "Three people and a folding table", sub: "In front of your house. They'll wait", page: "Revenue & Regret would like to see the papers for some coins of yours. Listen to the line, then pick the paper with the same day and the same sum.", },
 };

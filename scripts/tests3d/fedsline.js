@@ -16,7 +16,7 @@ module.exports = {
       await start(10590, -1, 0); await g(`(() => { const c = ctx.car, p = ctx.world.road.point(10590, -7.6, {}); c.place(p.x, p.z, p.h + Math.PI); c.s = 10590; c.d = -7.6; c.vx = c.vz = 0; ctx.foot.start("parked", { noIntro: true, drivable: true }); return true; })()`);
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && !!__lulu3d.ctx.feds.debug.line.P.men`, "Murray and Irv", 40000);
       await g(`(() => { const F = ctx.foot.debug.F, T = ${D}.line.P.L.table, q = ctx.world.road.point(10588.4, -11.6, {}); F.pos.x = q.x; F.pos.z = q.z; F.lulu.obj.rotation.y = Math.atan2(T.x - q.x, T.z - q.z); ctx.cam.snap(); ${D}.line.P.sayT = 0; return true; })()`); await t.frames(20); await t.shot("men");
-      const lab = await g(`(ctx.foot.debug.interactables() || []).map(x => x.label || (x.spot && x.spot.label && x.spot.label())).join("|")`); t.check("the two at the table can be talked to", /table/i.test(lab), lab);
+      const lab = await g(`(() => { const s = ctx.foot.debug.spots().find(q => typeof q.label === "function" && /The two at the table/.test(q.label())), p = s && s.pos(), f = ctx.foot.pos; return p ? { l: s.label(), d: +Math.hypot(p.x - f.x, p.z - f.z).toFixed(1), r: s.r } : null; })()`); t.check("the two at the table can be talked to", !!lab && lab.d < lab.r, JSON.stringify(lab));
     }
     if (PART.includes("chase")) {
       await g(`(${D}.reset(), true)`); await start(10380, 1, 34);

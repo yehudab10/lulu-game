@@ -15,7 +15,7 @@ const hot = () => { try { return ctx.rob && ctx.rob.live !== false ? ctx.rob.hot
 /** A line in the file. → "open" | "more" | "" */
 export function fact(k, what, w, o = {}) {
     const ev = R.add(S, Object.assign({ k, what }, o), w); if (!ev) return "";
-    saveSoon(); note("fact", { k, what, w, ev }); if (ev === "open") emit("feds:stage", { stage: 1, how: "open" }); return ev;
+    saveSoon(); note("fact", { k, what, w, got: ev }); if (ev === "open") emit("feds:stage", { stage: 1, how: "open" }); return ev;
 }
 /** She is over: from → to, by "road" | "tunnel" | "air". */
 export function crossed(from, to, how, at = null) {
@@ -28,7 +28,7 @@ export function crossed(from, to, how, at = null) {
         C.loot = { t: ctx.time, i: S.facts.length }; ev = fact(ch ? "chase" : hot() >= R.RT.hotMin ? "hot" : "car", what, w.w, { from, to }); C.loot.f = S.facts[S.facts.length - 1];
         if (S.stage && w.serious) C.easy = 7;
     }
-    note("cross", { from, to, how, stars, w: w.w, ev });
+    note("cross", { from, to, how, stars, w: w.w, got: ev });
     if (ch && at) stopAtLine(at, way(), to);
     emit("feds:cross", { from, to, how, serious: w.serious, stars, charges, opened: ev === "open" });
 }

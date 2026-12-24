@@ -42,6 +42,13 @@ Give it back (half of what crossed with her + a fee, less if she came to them) �
 a kugel (he tells her where) · the box: three gray cars at exactly the limit around her, which she can see coming, avoid or break · lying low.
 Boxed in = a calm voice, a federal sheet, court, Shlufy Pines. Nothing here ever pays a coin.
 
-## Slices
-1. The state line + the file + the Line Office from first sign to end (tests `feds`, `fedsrules`).
-2. Revenue & Regret. 3. The marshals. 4. The Quiet Division + the wire.
+## Slices (2026-12-24)
+1. **Built:** the state line, the case file, the Line Office from first sign to court.
+2. **Built:** the marshals (`marshals.js`), Revenue & Regret's table (`audit.js`), one board for everybody (`board.js › OFFICES`).
+3. Not built: the Quiet Division (art and jewels, two people who whisper); wearing a wire (one office's deal against another); a friend seeing the box.
+
+## Decided
+- Crossing with the cops behind her uses law's `handOver`; the chase files stay the chase builder's.
+- Over the line is worth LESS than losing them well (half the take back), or every bank job would end at the paint.
+- The agents are never in a group, never at a shul, never on Shabbos / Yom Tov; Dooley takes nobody from a mother's table (and Dina sits there).
+- Money jokes are about chairs, boxes and paper, never about the people who have the money.

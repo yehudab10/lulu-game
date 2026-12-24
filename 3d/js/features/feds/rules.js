@@ -122,3 +122,68 @@ export function simulate(J, who = "careful", { jobs = 6, n = 3000, seed = 7 } = 
     }
     return sum / n / jobs;
 }
+
+// ── the marshals: people who broke out, or have papers on file for a long time (pure) ──
+export const MT = { escaped: [180, 300], skip: 1500, warn: [40, 70], gap: 140, often: 2, p: { home: 0.35, habit: 0.75, other: 0.18 }, two: 2, tired: 4, check: 45, dessert: 600, look: 0.6, lookLess: 0.18, stay: 30 };
+export const blankM = () => ({ v: 1, t: 0, stage: 0, why: "", next: 0, age: 0, slips: 0, met: 0, looks: 0, seen: null, habits: {}, closed: 0, last: "" });
+export function saneM(b) {
+    const o = blankM(); if (!b || typeof b !== "object") return o;
+    for (const k of ["t", "next", "age", "slips", "met", "looks", "closed"]) o[k] = Math.max(0, num(b[k]));
+    o.stage = [0, 1, 2].includes(b.stage) ? b.stage : 0; o.why = b.why === "escaped" || b.why === "skipped" ? b.why : ""; if (!o.why) o.stage = 0;
+    if (b.seen && typeof b.seen === "object") o.seen = { look: String(b.seen.look || "").slice(0, 200) };
+    if (b.habits && typeof b.habits === "object") for (const k of Object.keys(b.habits).slice(0, 20)) o.habits[k] = Math.max(0, Math.min(50, num(b.habits[k]))); o.last = String(b.last || "").slice(0, 16);
+    return o;
+}
+/** She went in somewhere: what she likes grows, everything else is slowly forgotten. */
+export function habit(m, id) { for (const k of Object.keys(m.habits)) { m.habits[k] *= 0.96; if (m.habits[k] < 0.2) delete m.habits[k]; } m.habits[id] = Math.min(50, (m.habits[id] || 0) + 1); }
+/** Her places, the most often first (never home). */
+export const favorites = (m, known) => Object.keys(m.habits).filter(k => known(k)).sort((a, b) => m.habits[b] - m.habits[a]);
+export function hunt(m, why, r = Math.random) { if (m.stage) return false; Object.assign(m, { stage: 1, why, next: m.t + between(why === "escaped" ? MT.escaped : MT.warn, r), slips: 0, met: 0, looks: 0, seen: null }); return true; }
+/** s of play. o = { quiet, warrants (how many are on file) } → "" | "skipped" (they start) | "sign" (Ima has soup for him) | "clean" (she settled it) */
+export function rollM(m, dt, o = {}, r = Math.random) {
+    if (o.quiet) return ""; m.t += dt; m.age = o.warrants > 0 ? m.age + dt : 0;
+    if (!m.stage) return m.age > MT.skip && hunt(m, "skipped", r) ? "skipped" : "";
+    if (m.why === "skipped" && !o.warrants) { closeM(m, "clean"); return "clean"; }
+    if (m.stage === 1 && m.t >= m.next) { m.stage = 2; m.next = m.t; return "sign"; }
+    return "";
+}
+/** Is he sitting there when she walks in? */
+export function there(m, id, home, r = Math.random) { if (m.stage !== 2 || m.t < m.next) return false; return r() < (home ? MT.p.home : (m.habits[id] || 0) >= MT.often ? MT.p.habit : MT.p.other); }
+/** She got away from the table (or bought him dessert). → "tired" | "" */
+export function slipped(m, dessert = false) { m.slips++; m.looks = 0; m.next = m.t + (dessert ? MT.dessert : MT.gap); if (m.slips >= MT.tired) { closeM(m, "tired"); return "tired"; } return ""; }
+export const lookP = m => clamp(MT.look - MT.lookLess * m.looks - 0.05 * m.slips, 0.1, 0.9);
+export function closeM(m, how) { Object.assign(m, { stage: 0, why: "", age: 0, slips: 0, met: 0, looks: 0, seen: null, last: how, closed: m.closed + 1 }); return m; }
+
+// ── Revenue & Regret: coins nobody asked about (pure) ──
+export const AT = { open: 900, fade: 2400, letter: [160, 280], nudge: 420, wait: 1300, rounds: 4, right: 0.1, wrong: 0.45, none: 0.3, max: 6000 };
+export const blankA = () => ({ v: 1, t: 0, stage: 0, next: 0, items: [], since: 0, told: 0, closed: 0, last: "" });
+export function saneA(b) {
+    const o = blankA(); if (!b || typeof b !== "object") return o; for (const k of ["t", "next", "since", "told", "closed"]) o[k] = Math.max(0, num(b[k]));
+    o.items = (Array.isArray(b.items) ? b.items : []).filter(i => i && typeof i.k === "string" && num(i.n) > 0).slice(-12).map(i => ({ k: i.k.slice(0, 10), n: Math.round(num(i.n)), t: num(i.t) })); o.stage = [0, 1, 2].includes(b.stage) && o.items.length ? b.stage : 0; o.last = String(b.last || "").slice(0, 16); return o;
+}
+export const owed = a => a.items.reduce((s, i) => s + i.n, 0);
+/** Coins came in that have no paper. → "open" | "" */
+export function coins(a, k, n, r = Math.random) {
+    n = Math.round(n || 0); if (n < 40) return ""; const same = a.items.find(i => i.k === k && a.t - i.t < 240); if (same) { same.n += n; same.t = a.t; } else a.items.push({ k, n, t: a.t }); if (a.items.length > 12) a.items.shift();
+    if (!a.stage && owed(a) >= AT.open) { a.stage = 1; a.next = a.t + between(AT.letter, r); a.told = 0; return "open"; } return "";
+}
+/** s of play → "" | "table" (they set it up) | "nudge" | "estimate" (she never came down) */
+export function rollA(a, dt, o = {}) {
+    if (o.quiet) return ""; a.t += dt; if (!a.stage) { a.items = a.items.filter(i => a.t - i.t < AT.fade); return ""; }
+    if (a.stage === 1 && a.t >= a.next) { a.stage = 2; a.since = a.t; a.told = 0; return "table"; }
+    if (a.stage === 2) { if (a.t - a.since > AT.wait) { closeA(a, "estimate"); return "estimate"; } if (!a.told && a.t - a.since > AT.nudge) { a.told = 1; return "nudge"; } } return "";
+}
+/** The lines she's asked about: the biggest first. */
+export const linesOf = a => a.items.slice().sort((x, y) => y.n - x.n).slice(0, AT.rounds);
+/** Three papers for a line: one agrees (day and sum), one has another day, one has the digits the wrong way round. → { day, n, papers: [{ shop, day, n, ok }] } */
+export function papers(n, days, shops, r = Math.random) {
+    const day = Math.floor(r() * days), other = (day + 1 + Math.floor(r() * (days - 1))) % days, s = String(n), f = shops, pick3 = [Math.floor(r() * f), 0, 0]; pick3[1] = (pick3[0] + 1 + Math.floor(r() * (f - 2))) % f; pick3[2] = [0, 1, 2].map(i => (pick3[1] + 1 + i) % f).find(i => i !== pick3[0] && i !== pick3[1]);
+    let m = +(s.slice(0, -2) + s[s.length - 1] + s[s.length - 2]); if (!m || m === n || String(m).length !== s.length) m = n >= 200 ? n - 100 : n + 100;
+    const L = [{ shop: pick3[0], day, n, ok: true }, { shop: pick3[1], day: other, n, ok: false }, { shop: pick3[2], day, n: m, ok: false }]; for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return { day, n, papers: L };
+}
+/** What the machine prints: answers = "right" | "wrong" | "none" a line; what wasn't asked goes at the honest rate's half. */
+export function bill(a, answers) { const L = linesOf(a), asked = L.reduce((s, l, i) => s + l.n * (AT[answers[i]] || AT.none), 0), rest = (owed(a) - L.reduce((s, l) => s + l.n, 0)) * 0.15; return Math.min(AT.max, Math.round((asked + rest) / 5) * 5); }
+export function closeA(a, how) { Object.assign(a, { stage: 0, items: [], next: 0, since: 0, told: 0, last: how, closed: a.closed + 1 }); return a; }
+const ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"], TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+/** 1,240 → "one thousand two hundred and forty": she has to listen. */
+export function words(n) { n = Math.round(n); if (n < 1) return "nothing"; const low = m => (m < 20 ? ONES[m] : TENS[Math.floor(m / 10)] + (m % 10 ? "-" + ONES[m % 10] : "")), hun = m => (m >= 100 ? ONES[Math.floor(m / 100)] + " hundred" + (m % 100 ? " and " + low(m % 100) : "") : low(m)); return n >= 1000 ? hun(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? (n % 1000 < 100 ? " and " : " ") + hun(n % 1000) : "") : hun(n); }

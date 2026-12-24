@@ -7,6 +7,8 @@ import * as R from "./rules.js";
 import { S, FORCE, working, walking, onHighway, hunted, herPos, pick, note, roll, saveSoon, letter, looks } from "./state.js";
 import { G, shoulder, tailTick, blink, dropAll, unpark } from "./graycar.js";
 import { A, sendTwo, agentsTick, stage, dropTwo, visit } from "./agents.js";
+import { marshalTick } from "./marshals.js";
+import { auditTick, auditFrame, fold, Q } from "./audit.js";
 import { B, start, clearRoad } from "./box.js";
 
 export const D = { acc: 0, sign: null, signT: 0, fit: 0, save: 0 };
@@ -21,9 +23,10 @@ function sign(sec) {
     if (onHighway() && ctx.car.speed > 12 && models.sedan) { const c = shoulder(CAR.ahead, () => { signed("car"); if (ctx.foot) ctx.foot.say(D.car.obj, pick(OL.munch), 2.6, { y: 2, edge: true }); }); if (c) D.sign = D.car = c; }
 }
 function second(sec) {
-    if (!working()) { if (G.tail || G.kerb || A.two) { if (!ctx.dialogOpen) { dropAll(); dropTwo(); } } return; }
-    if (!S.stage && !S.sure) return;
+    if (!working()) { if (Q.set && !Q.busy) fold(); if (G.tail || G.kerb || A.two) { if (!ctx.dialogOpen) { dropAll(); dropTwo(); } } return; }
     if (!/^(playing|footRun|interior)$/.test(ctx.state || "") || B.on || ctx.dialogOpen) return;
+    marshalTick(sec); auditTick(sec);
+    if (!S.stage && !S.sure) return;
     const known = S.known, ev = R.roll(S, sec * FORCE.fast, { quiet: hunted() }, roll); if ((D.save += sec) > 12) { D.save = 0; saveSoon(); }
     if (ev === "cold") { if (known) letter("The Line Office", OL.cold, "📏"); dropAll(); dropTwo(); return stage("cold"); }
     if (ev === "tail" || ev === "visit") stage(ev);
@@ -35,7 +38,7 @@ function second(sec) {
 }
 hook("prerender", dt => {
     if (ctx.paused) return; const d = Math.min(0.1, dt || 0.016);
-    try { if (A.two) agentsTick(d); if (G.all.size || G.kerb) blink(); if ((D.acc += d) >= 1) { D.acc -= 1; second(1); } } catch (e) { if (!D.err) { D.err = String(e && e.stack || e); console.error("[feds]", e); } }
+    try { if (A.two) agentsTick(d); if (Q.set) auditFrame(d); if (G.all.size || G.kerb) blink(); if ((D.acc += d) >= 1) { D.acc -= 1; second(1); } } catch (e) { if (!D.err) { D.err = String(e && e.stack || e); console.error("[feds]", e); } }
 });
 on("cop:chase", e => { if (e && e.active) { dropTwo(); unpark(); } });
 on("purpose:disguise", () => { if (S.stage) note("disguise"); });
