@@ -101,7 +101,7 @@ const DESK = p => (rt, tall) => { const S = p.rt.spots.window; return { eye: [S.
 function pennies(p) {
     const rt = p.rt, S = rt.spots.window; let t = 0, last = -1, n = 0, ask = 0, back = false, q = 0, qT = 0; lulu(p, pick(L.pennies), 3); rt.lulu.obj.position.set(S.x, 0, S.z); rt.lulu.obj.rotation.y = Math.PI; busy(p, "teller", 5);
     const P0 = pile(p), film = p.film || (p.film = new Film(rt)); film.shot(DESK(p), { inS: 0.5, outS: 0.6 }); RING.show("push", "PENNY", () => { back = true; });
-    return rt.runMode({ id: "crewDesk", tap: true, orbit: true, prompt: "", update(r, dt, P) {
+    return rt.runMode({ id: "crewDesk", up: "" /* her finger has the ring's own "Let go" (hands/hud.js) */, tap: true, orbit: true, prompt: "", update(r, dt, P) {
         t += dt; if (p.over || back || (P && P.back && t > 0.4)) return true; const b = Math.round(t / C.beat), off = t - b * C.beat, press = p.bot ? last !== b && Math.abs(off) < 0.1 : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false; qT -= dt;
         if (press && last !== b && t > 0.4) {
             last = b; n++; p.paid = (p.paid || 0) + 1; P0.count = Math.min(60, p.paid); const good = Math.abs(off) <= C.good; q = good ? 3 : 1; qT = 0.7; r.lulu.act("place"); tone(good ? 1900 + (n % 5) * 90 : 700, 0.05, "square", 0.05, 1200);
