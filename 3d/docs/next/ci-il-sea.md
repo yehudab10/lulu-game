@@ -12,5 +12,12 @@ What and where: ARCHITECTURE › The Dead Sea, FEATURES › deadsea. Decisions:
 - No coins for floating, mud or statues. The way to make money of it is the crate of mud in the suitcase trade (its own appetite at Mr. Pinter's; traderules holds the ceiling).
 Not done: friends see her sit in the water, not lie; they don't see the mud. The regulars are each player's own.
 
-## 11 · AN APARTMENT ON PAPER — next (landing 2)
-Tel Aviv. `features/onpaper/`. See below as it grows.
+## 11 · AN APARTMENT ON PAPER — done (landing 2)
+What and where: ARCHITECTURE › An apartment on paper, FEATURES › onpaper. Decisions:
+- One lot, one deal at a time: the street shows ONE hole and it is hers. Sold → tomorrow Kobi has "a new one" on the same lot. Living there → no more deals (she can't sell her own bed).
+- "Over real days" is the concrete, said by Kobi, not a timer: a day she doesn't come costs nothing and moves nothing.
+- Every bad deal can be seen before it goes bad (test: 100 % of them). Her first one never disappears: it teaches knocking.
+- Selling is one worry a day of Dr. Ra'anan's, answered well, so-so or badly; the offer then stands for the day.
+- The seventh floor is decided on the spot (up, or it comes down that afternoon): she sees it, nobody writes to her later.
+- No coins from the committee: Mazal owes her one (features/guys).
+Not done: friends each see their own lot. Nothing sells the flat once she lives in it (on purpose; ask the owner if he wants it).

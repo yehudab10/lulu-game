@@ -1443,6 +1443,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| onpaper 📄 | **personal** | The lot is in every player's Tel Aviv; what stands on it is her own save (her deal, her building), like her house: a friend beside her sees his own hole. 0 messages. |
 | deadsea 🧂 | **personal** (the place: the same for everybody) | Ein Kvetch is a town like any other: friends meet there on foot and see her sit in the water where she floats (her foot code, 0 messages). The regulars, the voices, the mud on her and her eyes are her own screen's: friends don't see the mud yet. |
 | bunker 🛖 | **personal** (the lot: the same for everybody) | The lot is town scenery, 0 messages. What she owns, her hatch and the room under it are hers alone, like her house: friends see her walk up and climb in, not the inside. |
 | 💎 jewels (Karatnik, her jewelry) | ✅ friends see what she wears on foot, in rooms and at the wheel (a 7th field of the outfit string, 0 messages); one shared shop; the tray, the mirror, prices and buys are her own |
@@ -7205,6 +7206,17 @@ Hand-over: `3d/docs/next/ci-il-sea.md`. Switch `data.js › SWITCH` (`?deadsea=0
   grey-green clay mask with clean eyes and mouth. Keep it that way: never brown, never a whole face.
 - Everything's off on Shabbos (`shut()`, Israel's clock). Money: sinks, and `trade`'s `mud` crate (sold by the kiosk only: `ctx.trade.seller`). Tests `deadsea`, `deadsearide`,
   `deadsearules`, `deadseatouch`, `deadseatouchwide`, `deadsealeaks`.
+
+## An apartment on paper (`features/onpaper/`, roadmap 111 · 11, `ci/il-sea`)
+Switch `data.js › SWITCH` (`?onpaper=0` off; tests `&enable=…onpaper…`). The lot is telaviv's `clearings` row (spot `almostTower`), so no other building moved.
+- **One project** (`S.p`, rules.js › `blank(seed)`): `kind` solid / thin / gone, the floors `f`, what she paid, faults, the extra floor. `hole()` always gives one unless she lives
+  there. Steps are pure and return coins (− she pays): `buy → floor(won) × 6 → settle(fault) → extra → finish`, `worth()` = what the dentist offers. `signs(p)` is the ONLY source of
+  what can be seen (men, crane, his car, a suitcase): a new sign goes there and into `site.js`, never into a line on the HUD.
+- **A floor a real day at most** (Israel's date, `p.day`), and only on a day she comes, pays and answers Kobi (`EXCUSES[].a`). Yesterday's fault nobody knocked on is a flaw for good.
+- **`site.js`** rebuilds the lot whenever `keyOf(p)` changes; `raise(f)` hangs the new floor from the crane, `topple()` takes the seventh off. Other files add ✋ with `MORE` + `ACTS`.
+- **Her flat** (`flat.js`, room `onpaperFlat`): telaviv's `beds` row with `owner: "onpaper"` on ilhotel's stays engine (like sem's bunk). Faults she let pass are in the room.
+- **The committee** (`vaad.js`): one job a day, `task()`; `G.force.vaad` / `.day` / `.shut` / `.u` for tests. Asks `ctx.guys` (Mazal owes her one; door "contractor") and `ctx.misrad` ("building").
+- Money: `simulate(PLAYERS.x)`; `money-benchmark › onpaper`. Tests `onpaperrules`, `onpaper`, `onpapertouch`, `onpaperleaks`.
 
 ## Coney Island, the place (`features/coney/`, roadmap 50, `ci/coney`)
 
