@@ -66,7 +66,10 @@ async function talk(rt, P) {
 /** She is off his hook for now. */
 function free(dessert = false) { X.talked = true; X.free = true; const t = R.slipped(M, dessert); saveSoon(); note("slip", { n: M.slips, t }); emit("feds:marshal", { phase: "slip", n: M.slips }); if (t) letter(DOOLEY.name, L.tired, DOOLEY.emoji, DOOLEY.color); }
 /** She goes with him: a short federal stay, and every paper on file goes with it. */
-function go() { close("went"); shared.update(s => { s.wanted = []; }); emit("law:cleared", { by: "marshal" }); X.talked = X.free = true; try { if (ctx.law && ctx.law.serveFed && ctx.law.serveFed(R.MT.stay)) return; } catch (e) { console.error("[feds] marshal", e); } }
+function go() {
+    // (a booking like any other: what the bank, the shops and the jeweler can still trace goes back first, and only then is the paper gone)
+    const ch = ctx.law ? ctx.law.warrants : []; if (ch.length) emit("law:booked", { charges: ch, by: "marshal" });
+    close("went"); shared.update(s => { s.wanted = []; }); emit("law:cleared", { by: "marshal" }); X.talked = X.free = true; try { if (ctx.law && ctx.law.serveFed && ctx.law.serveFed(R.MT.stay)) return; } catch (e) { console.error("[feds] marshal", e); } }
 on("interior:enter", e => {
     X.rt = X.who = X.pym = null; X.id = ""; X.free = X.run = false; if (!e || !PLACES[e.id] || !live()) return; const home = !!PLACES[e.id].home; if (!home) { R.habit(M, e.id); saveSoon(); }
     const go2 = X.force != null ? X.force : R.there(M, e.id, home, roll); if (!M.stage || !go2 || !working() || (ctx.law && ctx.law.chasing)) return; sit(e.id).catch(err => console.error("[feds] marshal", err));

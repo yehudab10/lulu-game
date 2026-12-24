@@ -27,8 +27,8 @@ module.exports = {
       await g(`(window.__bot = null, true)`);
     }
     if (PART.includes("tail")) {
-      await file(2, { known: 1 }); await drive(13000, 1, 24); await g(`(window.__bot = { d: 1.75, v: 24 }, ${O}.G.wait = 0, true)`); await t.until(`!!__lulu3d.ctx.feds.debug.office.G.tail`, "the gray car behind her", 20000); await t.frames(150);
-      const a = await g(`(() => { const c = ${O}.G.tail; return c && { gap: ctx.car.s - c.s, v: c.speed, sig: c.obj.userData.fedsDress.visible, spot: !!ctx.feds.file.spot }; })()`); t.check("it follows at a polite distance, at the limit at most", !!a && a.gap > 30 && a.gap < 100 && a.v <= 29.01, JSON.stringify(a));
+      await file(2, { known: 1 }); await drive(13000, 1, 24); await g(`(window.__bot = { d: 1.75, v: 24 }, ${O}.G.wait = 0, true)`); await t.until(`!!__lulu3d.ctx.feds.debug.office.G.tail`, "the gray car behind her", 20000); await t.until(`(() => { const c = __lulu3d.ctx.feds.debug.office.G.tail; return !c || __lulu3d.ctx.car.s - c.s < 30; })()`, "it closes up", 40000); await t.frames(20);
+      const a = await g(`(() => { const c = ${O}.G.tail; return c && { gap: ctx.car.s - c.s, v: c.speed, sig: c.obj.userData.fedsDress.visible, spot: !!ctx.feds.file.spot }; })()`); t.check("it follows at a polite distance, at the limit at most", !!a && a.gap > 16 && a.gap < 34 && a.v <= 29.01, JSON.stringify(a));
       await t.L(`import("./js/input.js").then(m => { window.__in = m.input; return true; })`); await t.hold(11, 1); await t.frames(6); await t.shot("tail"); await t.hold(11, 0);
       await g(`(window.__bot = { d: 1.75, v: 60 }, true)`); await t.until(`!__lulu3d.ctx.feds.debug.office.G.tail`, "floor it and it's gone", 60000); t.check("…they never go over the limit to keep up", await g(`ctx.car.speed`) > 29.5); await g(`(window.__bot = null, true)`);
     }

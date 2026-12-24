@@ -55,7 +55,7 @@ export const LYNE = { name: "Agent Lyne", emoji: "📏", color: "#546E7A", model
 export const DOTT = { name: "Agent Dott", emoji: "🥪", color: "#8D6E63", model: "npcMan", colors: { Top: "#8A8F94", Bottom: "#4A4F55", Hair: "#5D4037", Kippah: "#5D4037" } };
 export const OFFICE = { name: "The Line Office", card: "INTERSTATE LINE OFFICE\nwe were nearby" };
 /** The gray car (m, m/s, s). limit: it never goes faster. */
-export const CAR = { limit: 29, behind: 42, spawn: 105, lost: 300, stop: 34, again: [50, 90], ahead: 300, off: 8.3, kerb: [12, 70, 130], fooled: 240, near: 8 };
+export const CAR = { limit: 29, behind: 24, spawn: 84, lost: 300, stop: 26, again: [50, 90], ahead: 300, off: 8.3, kerb: [12, 70, 130], fooled: 240, near: 8 };
 export const VISIT = { from: 17, gap: 3.4, give: 60, bye: 30 };
 /** THE BOX. lead: how far up the road the slow ones are · v: their speed · slow: how hard they brake once she's in · lat: how fast they move over (she is quicker) · in / rear: she's in the box when the front is this near and the back too. */
 export const BOX = { lead: 250, v: 22, slow: 2.3, lat: 1.5, front: 24, rear: 17, rearV: 7, held: 1.4, still: 2.2, past: 26, far: 190, long: 75, room: 900, herald: 6, cars: [2, 3, 3] };
@@ -66,7 +66,7 @@ export const OL = {
     neighbor: ["Two people asked me about a pink car. I said, what pink car? I said it very loud.", "A lady in gray measured your parking spot. She said thank you to it.", "They asked what time you go to sleep. I said, ask her mother. So they did.", "Somebody in a gray suit asked if you ever go to New Jersey. I said who doesn't."],
     ima: "Two lovely people from an office were here about you. I gave them kugel. They had seconds. They know your shoe size, your bedtime and that you were a very long baby. Did you do something? Wear a sweater.",
     parked: ["That gray car again. Who leaves a blinker on when he's PARKED?", "Is that man eating a sandwich at me?"],
-    tail: ["That gray car has had its blinker on for two miles. Turn already!", "Exactly the speed limit. Nobody drives exactly the speed limit.", "Same gray car. Same sandwich."],
+    tail: ["That gray car has had its blinker on for two miles. Turn already!", "Exactly the speed limit. Nobody drives exactly the speed limit.", "Same gray car. Same sandwich. Two seconds behind me, like in the BOOKLET."],
     lost: "And… no more gray car. They stopped for a yellow light. A YELLOW light.",
     fooled: "The gray car just drove right past me. It's the new look.",
     window: "💬 The gray car", ask: "💬 The two in gray",
@@ -128,7 +128,7 @@ export const MAR = {
     plates: "This is Pym. She doesn't eat. She stands by doors.",
     menu: "So. We could go now. Or you could be clever first. Everybody's clever first.",
     go: "\"Okay. Let me get my sweater.\"", check: n => `Get his check · ${n} 💰`, look: "\"Is that the LAST one?\"", out: "\"I left the oven on.\"",
-    goYes: "No handcuffs. They get sticky. We'll do it short, I'll tell them you were nice, and all that other paper goes in the bin.",
+    goYes: "No handcuffs. They get sticky. We'll do it short, I'll tell them you were nice. What isn't yours goes back. Then all that paper goes in the bin.",
     checkYes: "You're buying? …Then I'm having dessert. Dessert takes me a while. Shoo.", lookYes: "WHERE? *turns all the way round* …I don't see a… Kid? KID?", lookNo: "I have two. I always have two. Sit.",
     outYes: next => `Everybody's oven. Go. I'll see you at ${next}.`, outDoor: "I'd use that door. Pym's standing in it, though.",
     home: "Not at a person's mother's table. There's a rule. I made the rule.", home2: next => `Finish your supper. I'll be at ${next} tomorrow. You didn't hear it from me. You did, but you know.`, homeIma: "He had THREE bowls. Take a sweater, wherever you're going with him.",

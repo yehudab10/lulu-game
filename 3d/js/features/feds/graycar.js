@@ -45,7 +45,7 @@ function follow(dt, c) {
     if (ctx.law && ctx.law.chasing || !onHighway()) { c.keep = false; c.speed = Math.max(0, c.speed - 5 * dt); c.s += c.dir * c.speed * dt; return; }
     const stopped = me.speed < 3 && Math.abs(me.d) > 6.5, want = stopped ? Math.max(0, (gap - T.stop) * 0.5) : Math.max(0, me.speed + (gap - T.behind) * 0.35);
     const v = Math.min(T.limit, want); c.speed += Math.max(-7 * dt, Math.min(3 * dt, v - c.speed)); if (c.speed < 0.05) c.speed = 0;
-    c.dTarget = stopped && gap < T.stop + 26 ? D * T.off : D * (Math.abs(me.d) > 3.5 || stopped ? 5.25 : 1.75);
+    c.dTarget = stopped && gap < T.stop + 26 ? D * T.off : D * (Math.abs(me.d) > 3.5 && !stopped ? 1.75 : 5.25);          // (the lane beside hers: she sees it past her own shoulder)
     c.d += Math.sign(c.dTarget - c.d) * Math.min(Math.abs(c.dTarget - c.d), 1.2 * dt * Math.min(1, c.speed / 4)); c.s += D * c.speed * dt;
     c.data.t = (c.data.t || 0) + dt;
     if (!c.data.said && c.data.t > 9 && gap < 130) { c.data.said = true; lulu(pick(OL.tail)); }
