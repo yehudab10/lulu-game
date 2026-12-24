@@ -30,7 +30,7 @@ import { SKINS } from "../../car.js";
 const otOf = p => (p && p.x && typeof p.x.ot === "string" ? p.x.ot.slice(0, 160) : "");
 
 /** Another player (multiplayer's EVERYONE peer) seen the way the room's Mate reads a friend: her hair, outfit, spot. */
-const mpView = p => ({ hc: p.hc || "", hs: p.hs || null, x: { in: p.in, ot: p.ot || "", e: null } });
+const mpView = p => ({ hc: p.hc || "", hs: p.hs || null, x: { in: p.in, ot: p.ot || "", e: null, dm: p.dm || null } });
 const skinHexOf = sk => (SKINS[sk] || SKINS.pink).body;
 /** Which rooms friends share, and how two copies of a room are told apart. */
 export const SHARED = {
@@ -398,7 +398,7 @@ export function mates() {
     for (const [uid, m] of M.mates) {
         if (m.leaving > 0 || !m.person || !m.person.obj.visible) continue;
         const o = m.person.obj, b = m.buf[m.buf.length - 1];
-        out.push({ uid, name: m.name || "", x: o.position.x, z: o.position.z, sit: !!(b && b.bits & 1) });
+        out.push({ uid, name: m.name || "", x: o.position.x, z: o.position.z, sit: !!(b && b.bits & 1), person: m.person, dm: m.mpView ? m.mpView.x.dm : null });          // (person, dm: her figure and the clay face she has on, features/drlulu/mine.js)
     }
     return out;
 }

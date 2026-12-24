@@ -30,7 +30,7 @@ import { CH, shape, photograph, headWorld } from "./chair.js";
 
 if (/^(0|off)$/.test(new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("drlulu") || "")) SWITCH.faces = false;
 /** faces: everybody she has made, newest last: [id, seed, kind, twenty letters, rows, dial, day (real), how close 0…100, met] · n made · good · st: which stories have been told and how. */
-export const S = store("drlulu", { faces: [], n: 0, good: 0, best: 0, st: {}, coat: 0 });
+export const S = store("drlulu", { faces: [], n: 0, good: 0, best: 0, st: {}, coat: 0, mine: null });
 if (!Array.isArray(S.faces)) S.faces = []; if (!S.st || typeof S.st !== "object") S.st = {};
 export const today = () => { try { return ctx.realestate.today(); } catch (e) { return Math.floor(Date.now() / 864e5); } };
 export const DBG = { force: {}, scene: null };

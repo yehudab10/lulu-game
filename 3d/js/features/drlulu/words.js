@@ -44,7 +44,8 @@ export const FACES = {
 FACES.locked = "Locked. There's a note: \"Ask Mr. Gesheft for the key. He's by an empty shop. He's always by an empty shop.\"";
 /** 👯 A friend in the chair. */
 export const PAL = {
-    pick: "Sit, sit. What did you bring? A picture, a dream, a vegetable?", wait: "Hold still. The doctor's washing her hands", yes: n => `🩺 ${n} is coming to sit in your chair`, come: n => `🩺 ${n} wants to do your face. Go to Dr. Lulu on the avenue`,
+    pick: "Sit, sit. What did you bring? A picture, a dream, a vegetable?", wait: "Hold still. The doctor's washing her hands", yes: n => `🩺 ${n} is coming to sit in your chair`, help: n => `🩺 ${n} needs a second pair of hands. Go to Dr. Lulu on the avenue`, keep: "It holds about twenty minutes. Out there. On the street. Where PEOPLE are.", yesKeep: "I'm keeping it on", towel: "The wet towel, please", half: "The right side is yours", halfDone: "My half's perfect. I can't speak for the other half.",
+    come: n => `🩺 ${n} wants to do your face. Go to Dr. Lulu on the avenue`,
     good: ["That's ME? I'd vote for me.", "I look like I've got a lawyer. I LOVE it."], bad: ["Is there a mirror that lies? Bring that one.", "We're still friends. My face isn't. But we are."], left: "They got up! With half a chin! …I'll finish it anyway. It's a principle.", doctorLeft: "🩺 The doctor stepped out. You've still got your own face",
 };
 export const CHARGE = "FACES WITHOUT A LICENSE (CLAY)";

@@ -21,6 +21,7 @@ module.exports = Object.assign(base({ viewport: { width: 390, height: 844 } }), 
     await t.frames(20); await K.leave(); await K.at(0, 2.2, K.front("faces"), 10);
     t.check("…and walks along the avenue with it", await t.until(`__lulu3d.ctx.drlulu.debug.walkers.W.list.length > 0`, "out there", 30000));
     await g(`(() => { const w = ${D}.walkers.W.list[0], o = w.p.obj.position, p = ctx.foot.pos; p.set(o.x + Math.sin(w.p.obj.rotation.y) * 3, 0.05, o.z + Math.cos(w.p.obj.rotation.y) * 3); ctx.foot.obj.position.copy(p); if (ctx.cam.free) ctx.cam.free.yaw = Math.atan2(o.x - p.x, o.z - p.z); return 1; })()`); await t.frames(40); await t.shot("street");
+    await g(`(${D}.walkers.talk(${D}.walkers.W.list[0]), 1)`); await t.frames(70); await t.shot("close"); await K.over(`${D}.walkers.W.busy`);
     t.check("they stop and say something", await g(`${D}.walkers.W.list.some(w => w.said)`));
   },
 });
