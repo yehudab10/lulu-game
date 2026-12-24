@@ -30,7 +30,7 @@ export const LAW = { road: 34, air: 60, look: 1.6, lookAir: 0.35, roadChance: 0.
 export const MAN = { name: "Pinchas (he sweeps)", emoji: "🧹", key: "npcMan", colors: { Top: "#5C7A6B", Bottom: "#37474F", Hair: "#8D8D8D" } };
 const pr = n => Math.round(n).toLocaleString("en-US");
 export const L = {
-    chip: "AIR", lift: "LIFT", hint: k => `Hold ${k} to go up. Let go to come down.`,
+    hintTouch: "Slide your thumb from GAS up to LIFT. Slide back to come down.", chip: "AIR", lift: "LIFT", hint: k => `Hold ${k} to go up. Let go to come down.`,
     tarp: { hot: "THE TARP", sweep: "The man with the broom", lift: "Lift a corner of the tarp" },
     hello: ["There are no salesmen here. I'm not a salesman. I sweep.", "You didn't see me. I didn't see you. The floor is clean. We're all happy."],
     again: ["Back again. To look at the floor. Of course.", "I swept there already. I swept there TWICE."],
@@ -83,3 +83,5 @@ export const HALL = {
     rows: { boat: p => `A boat · ${pr(p)} coins`, copter: p => `A helicopter · ${pr(p)} coins`, mower: p => `A lawnmower · ${pr(p)} coins` },
     sold: { boat: "Congratulations on your boat. It works best in the rain. Everything looks like a boat in the rain.", copter: "Congratulations on your helicopter. If they ask about the blades: it's shy. Show it when you've been UP.", mower: "Congratulations on your lawnmower. Nobody ever stopped a lawnmower for going slowly. Go slowly." },
 };
+/** What the car seems to say to a thief: a sound. */
+export const THIEF = ["*PFFFFFFFFFFF*", "*it breathes out, all ten at once, and his hat goes over a hedge*"];

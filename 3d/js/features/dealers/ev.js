@@ -47,7 +47,8 @@ function walls(spot) {
     const S = EVSHOW, C = S.chassis, G = S.bags, T = [[S.tablet.x, S.tablet.z, 0.4], [S.robot.x, S.robot.z, 0.75], [9.3, -5.4, 0.8], [-10.1, -4.4, 0.45], [G.x - 1.1, G.z, 0.6], [G.x + 0.6, G.z - 0.8, 0.6], [G.x + 1.1, G.z + 0.9, 0.55]];
     for (const x of [-1.6, 0, 1.6]) T.push([C.x + x, C.z, 1.05]);
     if (ctx.roadster && ctx.roadster.on) T.push(...ctx.roadster.debug.get.SOLID);          // (ci/roadster: the tarp)
-    return lotWalls(spot, S, T);
+    const out = lotWalls(spot, S, T); if (ctx.roadster && ctx.roadster.on) for (const x of [-0.7, 0.7]) { const p = local(spot, S.door.x + x, S.z0, {}); out.push({ x: p.x, z: p.z, r: 0.7, off: true, luftGate: true }); }          // (at night the doors are shut: roadster/night.js)
+    return out;
 }
 addPlace({
     id: "tushla", kind: "dealer", name: EV.full, icon: EV.emoji, verb: "stop at Tushla",
@@ -86,7 +87,7 @@ hook("hud", dt => {
         });
     }
     // the doors; the robot arm: over to the chassis with the wheel, down, up, back, for ever
-    doors(E, sp, EVSHOW, [inLot(sp)], dt);
+    doors(E, sp, EVSHOW, ctx.roadster && ctx.roadster.locked ? [] : [inLot(sp)], dt);
     if (E.armOf !== sp) { E.armOf = sp; E.arm = null; sp.obj.traverse(o => { if (o.name === "Arm") E.arm = o; }); }
     if (E.arm) { const u = (ctx.time * 0.16) % 1, e = x => x * x * (3 - 2 * x), k = u < 0.3 ? e(u / 0.3) : u < 0.5 ? 1 : u < 0.8 ? 1 - e((u - 0.5) / 0.3) : 0; E.arm.rotation.y = 0.2 + k * 1.42; E.arm.rotation.x = u > 0.3 && u < 0.5 ? Math.sin((u - 0.3) / 0.2 * Math.PI) * 0.12 : 0; }
     // the founder posts too much (only while she's here, on foot)
