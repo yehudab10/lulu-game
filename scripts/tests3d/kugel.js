@@ -1,0 +1,60 @@
+// 🥧 WHAT'S IN THE KUGEL? (features/kugel), played: the street (people go in, bicycles stay, a woman with a notebook); a dinner with a man who can't pay; the kitchen after closing (he
+// hears her once; then the key, the door that is a PULL); the basement; a plate washed by hand; a bill paid; what the street sees when somebody comes out. KUGEL_UP=1 = an upright phone.
+module.exports = {
+  name: "kugel", viewport: process.env.KUGEL_UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: "&enable=town,world,foot,interiors,storefronts,realestate,perks,react,connect,kugel",
+  save2d: { totalCoins: 9000, cruiseUnlocked: true, cruisePlayed: true }, save3d: { settings: { quality: "medium" } },
+  async run(t) {
+    const only = (process.env.KUGEL_PART || "").split(",").filter(Boolean), g = t.game, D = "ctx.kugel.debug", R = "window.__interiors.room", coins = () => g(`L3.wallet.coins`);
+    const step = async (n, f) => { if (only.length && !only.includes(n)) return; try { await f(); } catch (e) { t.check(`${n}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
+    await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing"`, "cruise starts");
+    await g(`(ctx.G.invT = 9999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law && ctx.law.hold && ctx.law.hold(99999), ${D}.F.holy = false, ${D}.F.night = false, ${D}.F.day = 100, true)`);
+    const has = re => t.L(`[...document.querySelectorAll("#dialog button")].some(b => ${re}.test(b.textContent))`), pd = () => g(`!!window.__pd`);
+    const say = async re => { for (let i = 0; i < 90; i++) { if (await has(re)) { for (let k = 0; k < 6 && await has(re); k++) { await t.click(re); await t.frames(6); } return true; } if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(8); } t.check(`somebody asks ${re}`, false); return false; };
+    const over = async (n = 90) => { for (let i = 0; i < n && !await pd(); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(8); } return pd(); };
+    const run = code => g(`(window.__pd = 0, Promise.resolve(${code}).then(() => { window.__pd = 1; }, e => { console.error(e); window.__pd = 1; }), true)`);
+    const into = async (id, dark) => { await g(`(${D}.Room.CUR.dark = ${!!dark}, ctx.interiors.${id}.enter({ exit() {} }), true)`); const ok = await t.until(`__lulu3d.state === "interior" && ${R} && ${R}.ready && ${R}.def.id === "${id}"`, "into " + id, 60000); await t.frames(12); return ok; };
+    const leave = async () => { await g(`(${R} && ${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out", 20000); await t.frames(4); };
+    const hot = async id => run(`(() => { const r = ${R}, h = r.hots.find(q => q.id === "${id}"); if (!h) throw new Error("no ${id}"); const who = h.track && r.byId[h.who]; r.lulu.obj.position.set(who ? who.p.obj.position.x + 0.7 : h.x, 0, who ? who.p.obj.position.z + 0.7 : h.z); r.busy = true; return Promise.resolve(h.action(r, h)).finally(() => { r.busy = false; }); })()`);
+
+    await step("street", async () => {
+      await g(`(ctx.town.load("midwood"), true)`); if (!await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood loads", 120000)) return; await g(`ctx.town.enter({ town: "midwood", speed: 0 })`); await t.until(`__lulu3d.ctx.town.active`, "in town", 30000);
+      if (!await t.until(`!!__lulu3d.${D}.Street.V.f`, "a dead shop on Kings Highway is Tunkel's", 20000)) return;
+      const put = async (x, z, look) => { await g(`(() => { const S = ${D}.Street, p = S.at(${x}, ${z}), f = S.V.f; ctx.car.setPosition ? 0 : 0; if (ctx.state !== "footRun") ctx.foot.start("parked", { noIntro: true, at: p }); const o = ctx.foot.debug.F; o.pos.set(p.x, 0, p.z); o.lulu.obj.position.set(p.x, 0, p.z); const h = Math.atan2(-f.nx, -f.nz) + ${look || 0}; o.h = h; ctx.cam.free.yaw = h; ctx.cam.snap && ctx.cam.snap(); ctx.cam.free.yaw = h; return 1; })()`); };
+      await put(0.4, 4.1, 0); await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000); await put(0.4, 4.1, 0); await t.until(`!!__lulu3d.${D}.Street.V.g && !!__lulu3d.${D}.Street.V.zil`, "the bicycles and the notebook", 20000); await put(0.4, 4.1, 0); await t.frames(30); await t.shot("street1");
+      const n0 = await g(`${D}.S.n`); await g(`(${D}.Street.goer(), true)`); await t.until(`__lulu3d.${D}.S.n > ${n0}`, "somebody reads the board and goes in", 60000); t.check("they went in by the door", await g(`${D}.Street.V.peds.every(p => p.in)`));
+      const p1 = await g(`${D}.R.pile(${D}.S)`); await g(`(${D}.F.day = 101, true)`); await t.frames(30); await g(`(${D}.F.day = 102, true)`); await t.frames(30); await g(`(${D}.F.day = 103, true)`); await t.frames(30); const p2 = await g(`${D}.R.pile(${D}.S)`); t.check("more stands outside every day she comes by", p2.more > p1.more && p2.of.length >= 5, JSON.stringify([p1, p2])); await put(-0.6, 4.2, 0); await t.frames(14); await t.shot("street2");
+      await put(3.3, 4.0, 0); await t.frames(20); await run(`${D}.Street.talkZil()`); await t.frames(30); await t.shot("zil"); await say(/So where do they go/); await say(/Nice notebook/); t.check("she has shown her the notebook", await over() && await g(`${D}.S.met`) === 1);
+      await g(`(${D}.F.night = true, true)`); await t.frames(40); await put(0.3, 4.1, 0); await t.frames(20); await t.shot("streetnight"); t.check("at night the notebook goes home", await g(`!${D}.Street.V.zil`)); t.check("the door can be tried", await g(`/TRY THE DOOR/.test(ctx.storefronts.debug.F.claims.get(${D}.Street.V.id).label)`)); await g(`(${D}.F.night = false, true)`);
+      await g(`(ctx.town.leave("reset"), true)`); await t.frames(20);
+    });
+    await step("dinner", async () => {
+      if (!await into("kugel")) return; await t.frames(20); await t.shot("room"); const c = await coins(); await hot("kg_sit"); await t.until(`${R}.mode && ${R}.mode.tap || ctx.dialogOpen`.replace(/ctx\./g, "__lulu3d.ctx."), "he serves", 20000); await t.frames(20); await t.shot("served");
+      let shot = 0, paid = 0; for (let i = 0; i < 260 && !await pd(); i++) { if (await has(/Pay it/)) { await t.frames(20); await t.shot("bill"); await say(/What's THIS/); await say(/Pay it/); paid = 1; continue; } if (await g(`${R}.data.hersh && ${R}.data.film.on && ctx.dialogOpen && /jacket/.test(document.querySelector("#dialog").textContent)`) && !shot) { shot = 1; await t.frames(12); await t.shot("hersh"); } if (await g(`${R}.data.dim === 1`) && shot === 1) { shot = 2; await t.frames(4); await t.shot("doors"); } await t.tap(0); await t.frames(8); }
+      if (!await pd()) console.log("  stuck:", await g(`JSON.stringify({ paid: 0, dlg: document.querySelector("#dialog") && document.querySelector("#dialog").textContent.slice(0, 120), open: ctx.dialogOpen, mode: !!${R}.mode, up: ${R}.mode && ${R}.mode.up, auto: ${R}.auto, S: ${D}.S, t: ${R}.t })`)); t.check("she ate, saw a man go through the doors, and paid what it says", paid === 1 && await g(`${D}.S.ate`) === 1 && await g(`${D}.S.saw`) === 1 && c - await coins() === 41, String(c - await coins())); t.check("on her feet again", await g(`!${R}.lock && !Object.prototype.hasOwnProperty.call(${R}, "updateLulu")`)); await t.frames(30); await leave();
+    });
+    await step("caught", async () => {
+      if (!await into("kugel", true)) return; await t.frames(30); await t.shot("dark"); await g(`(${R}.lulu.obj.position.set(1.3, 0, -5.2), ${R}.lulu.obj.rotation.y = Math.PI, ctx.cam.free.yaw = Math.PI, true)`); await t.frames(30); await t.shot("kitchen");
+      await run(`${D}.Room.caught(${R})`); await t.until(`__lulu3d.ctx.dialogOpen`, "he heard", 20000); await t.frames(10); await t.shot("caught"); await over(); await t.until(`__lulu3d.state !== "interior"`, "fed, and sent home", 20000); t.check("nothing taken, nothing lost", await g(`${D}.S.seen.caught`) === 1);
+    });
+    await step("night", async () => {
+      if (!await into("kugel", true)) return;
+      // standing still while he's quiet costs nothing; walking does
+      await g(`(${R}.lulu.obj.position.set(1.6, 0, -6), ${R}.data.N.phase = "quiet", ${R}.data.N.t = 3, true)`); await t.frames(40); t.check("still = he hears nothing", await g(`${R}.data.N.alarm`) === 0);
+      await g(`(${R}.data.N.phase = "quiet", ${R}.data.N.t = 9, true)`); await t.stick(0, -1); await t.frames(17); await t.stick(0, 0); t.check("walking while it's quiet = he hears", await g(`${R}.data.N.alarm`) > 0.05, String(await g(`${R}.data.N.alarm`)));
+      for (const [id, c] of [["kn_hats", "hats"], ["kn_freeze", "names"], ["kn_grind", "shoe"]]) { await g(`(${R}.data.N.alarm = 0, ${R}.data.N.phase = "hum", ${R}.data.N.t = 9, true)`); await hot(id); await t.frames(id === "kn_freeze" ? 100 : 60); await t.shot(c); await over(); t.check("she looks: " + c, await g(`${D}.S.clues.includes("${c}")`)); }
+      await hot("kn_down"); await t.frames(60); await t.shot("door"); await over(); t.check("it's locked (she thinks)", await g(`${R}.data.tried === true`)); await g(`(${R}.data.N.phase = "hum", ${R}.data.N.t = 9, true)`); await hot("kn_key"); await t.frames(20); await t.shot("key"); await over(); t.check("she has the key", await g(`${R}.data.gotKey === true`));
+      await hot("kn_down"); await t.until(`${R}.mode && ${R}.mode.tap`, "it doesn't turn; he's coming", 30000); await t.frames(6); await t.shot("coming"); await t.tap(0); await t.until(`${R} && ${R}.def.id === "kugelcellar" && ${R}.ready`, "PULL. Down she goes", 60000); await t.frames(20); await t.shot("stairs"); await t.frames(100); await t.shot("backs"); await t.until(`${R}.data.lit >= 1`, "the light", 60000); await t.frames(20); await t.shot("light");
+      await say(/I won't tell a soul/); await t.until(`!${R}.busy`, "the floor is closed", 30000); t.check("she knows", await g(`ctx.kugel.knows`)); await t.frames(30); await t.shot("cellar"); await leave();
+    });
+    await step("cellar", async () => {
+      await g(`(${D}.S.down = Math.max(1, ${D}.S.down), true)`); if (!await into("kugelcellar")) return; await t.frames(30); await t.shot("cellar2");
+      const o0 = await g(`${D}.R.owes(${D}.S, "krepl")`); await g(`(${R}.data.washAuto = st => { let b = null, bd = 9; for (let q = 0; q < 196; q++) if (st.grid[q] > 0) { const x = (q % 14 + 0.5) / 14, y = (((q / 14) | 0) + 0.5) / 14, d = Math.hypot(x - st.x, y - st.y); if (d < bd) { bd = d; b = [x, y]; } } return b ? [(b[0] - st.x) * 30 + Math.sin(st.t * 40) * 0.6, (b[1] - st.y) * 30 + 0.2] : [0, 0]; }, true)`); const c0 = await coins(); await run(`${D}.Cellar.debug.washFor(${R}, "krepl")`); await t.until(`${R}.data.wash && ${R}.data.wash.k > 0.4`, "she washes", 30000); await t.shot("wash"); await over(260); t.check("six clean plates are thirty off the bill, and not a coin for her", o0 - await g(`${D}.R.owes(${D}.S, "krepl")`) === 30 && await coins() === c0, String(o0 - await g(`${D}.R.owes(${D}.S, "krepl")`)));
+      await hot("kc_pinkas"); await say(/I'll pay it/); await t.frames(50); await t.shot("leaves"); await over(); t.check("Pinkas is paid for and up the stairs", c0 - await coins() === 90 && await g(`${D}.S.out.includes("pinkas") && ${D}.S.back.includes("pinkas") && !${R}.byId.pinkas === false`)); await hot("kc_paper"); await t.frames(40); await t.shot("paper"); await t.tap(0); await over(); await leave();
+    });
+    await step("ends", async () => {
+      await g(`(${D}.S.down = Math.max(1, ${D}.S.down), true)`); if (!await into("kugel")) return; const c = await coins(); await hot("kg_tunkel"); await say(/I was in the basement/); await say(/Sell me the place/); await t.frames(90); await t.shot("why"); await say(/asked them to stay/); await over(); t.check("it's hers, once, for its price", c - await coins() === 3800 && await g(`ctx.kugel.end`) === "own", String(c - await coins())); await t.frames(20); await leave();
+      if (await into("kugelcellar")) { await t.frames(20); await t.shot("staff"); await leave(); }
+    });
+    t.check("never in Dina's mode", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = ctx.kugel.on; ctx.G.mode = m; return r; })()`) === false);
+  },
+};

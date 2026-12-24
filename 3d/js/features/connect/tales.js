@@ -144,6 +144,14 @@ export const TALES = [
     e("dudiHem", "richcrime:cousin", x => x.phase === "found", 3, "put {her} cousin in a rowing picture on a bedsheet", {
         street: ["The river has a HEM! I'm hanging it on my fridge!", "Do you know what thread count that river is?"], ima: ["That's MY bedsheet, Lulu. I know that sheet. I was looking for that sheet."], shop: ["We sell that river. Queen size. It comes with pillowcases."], food: ["Is that a NOODLE in the boat?"], desk: ["The rowing coach saw the picture. He's lying down."] }, { marks: { crooked: 1 }, saw: ["gold", "kvetchman"] }),
 
+    // ── 🥧 what's in the kugel? (features/kugel) ──
+    e("kugelTold", "kugel:told", () => true, 3, "found out what's in the kugel, and it was potatoes", {
+        ima: ["Six years they washed DISHES? And nobody called their mothers? …You ate there? How was it? Better than mine? Don't answer."], street: ["My uncle Vogel came home! He said they were out of milk. SIX YEARS.", "So it was potatoes. I'm relieved. I'm also a little disappointed. Don't tell anybody."],
+        food: ["You're the one who opened Tunkel's basement? My dishwasher asked me for a union."], bar: ["Everybody on Kings Highway is home for supper tonight. It's very quiet in here. I blame you."], law: ["We had eleven files on that restaurant. We closed them. Then we went and had the kugel."] }, { saw: ["gold", "kvetchman"], marks: { trusted: 1, kind: 1 } }),
+    e("kugelFreed", "kugel:freed", () => true, 2, "paid somebody's kugel bill and brought them home", {
+        street: ["A person walked OUT of Tunkel's! I saw it! They were blinking!", "Somebody came out of that place. In an APRON. He asked me what year it is. He looked happy about it."], ima: ["You paid a stranger's bill? For KUGEL? I make kugel. For nothing. Every week. For people who don't call."] }, { saw: ["gold"], marks: { kind: 1 } }),
+    e("kugelOwn", "kugel:bought", () => true, 3, "bought the restaurant nobody came out of", {
+        ima: ["You bought THAT place? So now if somebody doesn't come out, they'll ask ME."], street: ["You own Tunkel's now? I went in, I ate, I came out. My wife was at the door with a stopwatch."], money: ["A restaurant where people pay and leave. It's unusual for that address. We've made a note."], shop: ["You put everybody on WAGES? Mine found out. Thank you so much."] }, { saw: ["kvetchman"], marks: { kind: 1 } }),
     // ── 🛖 the hole in Lakewood (features/bunker) ──
     e("bunkerBought", "bunker:bought", () => true, 2, "bought a hole in the ground in Lakewood", {
         ima: ["You bought a HOLE? With WHAT, a ladder? Is it damp? Is there a bathroom? ONE? …Which bed is mine."], street: ["You bought one of Mendy's holes! What's coming? He won't tell me either. He just looks at me and nods."],
