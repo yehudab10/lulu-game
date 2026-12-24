@@ -68,7 +68,7 @@ export const L = {
     title: "SECONDS",
     sign: ["NOBODY LEAVES", "HUNGRY"],
     bibs: "Good evening. Bibs, please.", bibLulu: "Mine says '7'.", doors: "The doors are shut so the soup stays warm.",
-    look: { glass: "People in evening clothes. They don't wave. They CHEW.", sign: "Nobody leaves hungry. That's nice. Why is there a lock on it?", chair: "A very big chair. With nobody in it. They dust it, though.", clock: "It's five to eight. It's been five to eight since I came in.", door: "Locked. From OUR side. The key's in it. It doesn't turn." },
+    look: { glass: "People in evening clothes. They don't wave. They CHEW.", sign: "Nobody leaves hungry. That's nice. Why is there a lock on it?", trolley: "A trolley with a silver dome on it. In its own light. Everybody walks around it, and nobody LOOKS at it. I looked at it. They all stopped chewing.", clock: "It's five to eight. It's been five to eight since I came in.", door: "Locked. From OUR side. The key's in it. It doesn't turn." },
     sit: "Find my place", find: "Seven's at the end of the table.",
     thirteen: ["Welcome to Seconds. You all owe more than you have. We have more than we can eat.", "Somebody will go home rich. Nobody will go home hungry.", "…Oh dear. We are thirteen. Thirteen at a table is bad luck."],
     bread: "Mr. Zelnik. That is not your roll.", thanks: "Thank you for coming, {who}. You are excused.",
