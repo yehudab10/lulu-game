@@ -438,6 +438,20 @@ export const TALES = [
     s("cooked", "homeCooked", 1, "cooked a real supper", { ima: ["You COOKED? And nobody called the fire department? I'm so proud I could sit down."], street: ["What were you cooking? I smelled it from my porch. I stood there. For a while."] }),
     e("dayHome", "decor:dinner", x => !!x.first, 1, "sat down to dinner with {her} family", { street: ["Your mother told me: you came home for DINNER. Sat down. Ate. My son eats over the sink."], food: ["Your mother was in. She says you had supper at home last night. She said it to everybody on the line."] }, { saw: ["ima", "rubin"], marks: {} }),
     s("simcha", "purposeSimchas", 1, "danced at the family simcha", { street: ["You danced at the simcha! They had to move a TABLE!"], ima: ["Everybody asked who's the girl who danced. I said, that's mine. I took credit for the feet."] }, { saw: ["gold"], marks: {} }),
+    // ── 🛸 the thing that isn't a car (features/roadster) ──
+    e("luftBought", "roadster:bought", () => true, 3, "bought something that isn't a car, and it says so on the back", {
+        street: ["Is that YOURS? The white one? It looked at me. I said good morning. I don't know why.", "What is it? My husband says a boat. I say a tooth."], ima: ["It says NOT A CAR on the back, Lulu. So what did you BUY? …A BROOM? With what money, a broom?"],
+        shop: ["I saw you park. All of you, straight down. Next time warn the melons."], food: ["You came in that? It's humming at my window. Does it want something? I have a knish."], bar: ["Your ride's outside. It's breathing. I put out a bowl of water."],
+        money: ["I have here one broom, two hundred and something thousand. I asked my manager what drawer. He went home."], law: ["We had a meeting about it. The meeting was one word. The word was 'what'."], hall: ["We have a drawer for cars, a drawer for boats, and a drawer for you."] }, { marks: { wild: 1 }, saw: ["gold", "kvetchman"] }),
+    e("luftFirst", "roadster:land", x => x.top > 3 && x.g !== "bad" && x.g !== "lost", 2, "drove over people. OVER, not over", {
+        street: ["You went over my head! With wheels! I saw the bottom. It's a very clean bottom. For a car.", "My son looked up and said, 'Ma, a car.' I said cars don't go there. I apologized to him."], ima: ["Mrs. Glick was hanging laundry. You went by at the height of the laundry. She has a tire mark on a pillowcase."],
+        travel: ["You flew? Without a ticket? Without a seat that goes back? …How's the legroom?"], law: ["Somebody called about a flying car. We told him to lie down. Now I should lie down."], food: ["You left my window and you went UP. The line lost its appetite. Then it came back. They're fine."] }, { marks: { wild: 1 }, saw: ["rubin"] }),
+    e("luftBad", "roadster:land", x => x.g === "bad", 1, "came down out of the sky and it wasn't gentle", {
+        street: ["I heard the bang from the kitchen. My lamp still swings. It's nice, actually."], ima: ["You FELL? In a CAR? How do you fall in a car? A car is already down!"], shop: ["You dropped something on the avenue yesterday. It was you."] }, { marks: { wild: 1 }, saw: ["yanky"] }),
+    e("luftRope", "roadster:rope", () => true, 2, "had to be pulled out with a rope, {her} and the flying car", { street: ["Chaverim came with a ROPE. For you. They sang while they pulled. I joined in."], ima: ["They have a rope with your name on it now. A label. They showed me. I said it's very neat writing."] }, { marks: { wild: 1 }, saw: ["yanky"] }),
+    e("luftPaper", "roadster:paper", x => x.phase === "caught", 2, "told a policeman {her} car was a {n}", { law: ["We hung your paper in the break room. Next to the raccoon with the badge."], ima: ["You told an officer it's a {n}? Lulu. Your cousin has a {n}. It doesn't have SEATS."], street: ["A {n}! I told it at supper. We had to stop supper."] }, { v: x => ({ n: { boat: "boat", copter: "helicopter", mower: "lawnmower" }[x.kind] || "boat" }), marks: { crooked: 1 }, saw: ["gold"] }),
+    e("luftPermit", "roadster:permit", () => true, 2, "waited three days for three stamps, and got them", { hall: ["You're the one with form 88-F. We printed one, in 1994, as a joke. Congratulations."], law: ["You have the PAPER? The real one? …Can I hold it?"], ima: ["Three stamps. My daughter. Your father has been waiting for ONE since the wedding."] }, { marks: { trusted: 1 } }),
+    e("luftToll", "manhattan:toll", x => x.how === "over", 2, "went over the toll", { street: ["You went OVER the booth? What does over cost? They should have a sign."], money: ["Eight coins you saved. In a car for a quarter of a million. I respect that. I'm scared of it, and I respect it."] }, { marks: { crooked: 1, wild: 1 } }),
     // ── 📦 the raid (features/computer/raid.js) ──
     e("raided", "computer:raid", x => x.stage === "taken", 3, "had the Bureau carry {her} computer out of the house", {
         street: ["They took your computer in a CRATE? I saw the crate. I said to my husband, that's a good crate.", "Two agents, one toaster. The whole block is hiding its blenders."], shop: ["I heard they labeled a toaster. I put mine in the closet. Just until it's over."],
@@ -453,6 +467,7 @@ const HEARD = {
         yachtBuy: "A yacht. *sighs* Nobody looks at your ears on a yacht. They look at the yacht. So: bigger earrings.",
         yachtPier: "You hit the pier. In a yacht. Were you wearing something of mine? …Don't tell me. Turn your head. The other way.",
         goldcar: "You dipped the CAR in gold. Forty years I work in gold. I never once thought: the car.",
+        luftBought: "It's white, it hums, and it cost more than my window. *sighs* And you wear THOSE earrings in it?",
         goldtoilet: "A gold toilet. *a very long sigh* For this my father sent me to school.",
         galaFight: "Your gala, with the cake. One of my earrings was IN that cake. A lady called me from the table.",
         galaCar: "A birthday party for the car. What did it wear? …Next time you come to me FIRST.",
@@ -465,6 +480,7 @@ const HEARD = {
     art: {
         yachtBuy: "A ship in front of the ocean, so nobody can see the ocean. THAT is a statement. Who's the artist?",
         goldtoilet: "The gold toilet. Is it a toilet? Is it a question? Don't sit on it. Buy a second one, for sitting.",
+        luftBought: "It says NOT A CAR, on a car. I've waited my whole life for somebody to do that. Without a grant.",
         goldcar: "A gold car. It says: I have a car. It says: do I? I'd have parked it indoors, with a rope.",
         galaFight: "A fight in a cake, at your own evening. I'd have shown it for two weeks. Nobody would clean it up.",
         bigshotZero: "You framed a ZERO. *takes off his glasses* Eleven artists in this building and nobody thought of it.",

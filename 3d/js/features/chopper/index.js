@@ -183,7 +183,7 @@ async function talk() {
     const T = C.site; if (!T || C.talking || R.on) return; const p = T.hoch, io = { emoji: "🚁", person: p }; C.talking = true;
     try {
         if (!p) return void (await dlgSay("Hoch Air", T.away ? L.hall.away : L.shabbos, { emoji: "🚁" })); if (T.backLine) { T.backLine = false; await dlgSay(HOCH.name, pick(L.hall.back), io); } const no = refuse(); if (no) return void (await dlgSay(HOCH.name, no, io));
-        let hi = S.met && Math.random() < 0.5 ? pick(L.bus) : S.met ? pick(L.hello) : L.hello[0]; S.met = (S.met || 0) + 1; let why = false;
+        let hi = S.met && Math.random() < 0.5 ? pick(L.bus) : S.met ? pick(L.hello) : L.hello[0]; if (S.met > 1 && ctx.roadster && ctx.roadster.mine && Math.random() < 0.5) hi = pick(L.luft); S.met = (S.met || 0) + 1; let why = false;
         for (;;) {
             const O = offers(), rows = [...O.map(o => o.label), ...(S.permit || !S.roofs ? [] : [L.hall.cousin]), ...(S.mine || S.trips < OWN.after ? [] : [L.own.ask]), ...(S.mine && !S.gilt ? [L.own.gild(OWN.gold)] : []), ...(why || S.trips > 1 ? [] : [L.where.why]), L.where.no], i = await choose(HOCH.name, hi, rows, io); if (i == null || i < 0 || C.site !== T) return;
             if (rows[i] === L.where.no) return; if (rows[i] === L.where.why) { why = true; hi = pick(L.whyPilot); continue; } if (rows[i] === L.own.ask) { const j = await choose(HOCH.name, L.own.pitch(OWN.price), [L.own.yes(OWN.price), L.where.no], io); if (j === 0) { const was = S.mine; hi = Own.buy(S); if (S.mine && !was) T.heli.paint(...Own.paint(S)); } else hi = pick(L.hello); continue; }

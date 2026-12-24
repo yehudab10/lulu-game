@@ -6,8 +6,8 @@ export const ID = "tushla_luft";
 export const NAME = "Luftmensch";
 /** car.js SKINS + garage SKIN_SHOP. (The dearest until now: 38,000.) */
 export const CAR = {
-    name: "Tushla Luftmensch", price: 240000, body: "#EEF0EE", light: "#FFFFFF", dark: "#2A2D32", stripe: "#C8963C",
-    top: 1.7, acc: 2.3, grip: 1.5, brake: 1.5, nitro: 1, perks: [], kit: "luftmensch", marque: "tushla", ev: true, luft: true,
+    name: "Tushla Luftmensch", price: 240000, body: "#DDE1E2", light: "#EDF0F0", dark: "#2A2D32", stripe: "#C8963C",
+    top: 1.7, acc: 2.3, grip: 1.5, brake: 1.5, nitro: 1, perks: [], kit: "luftmensch", marque: "tushla", ev: true, luft: true, eye: [1.6, -0.42, -0.24],
     flavor: "It flies. It falls. Everything in between is yours.", where: "Nobody sells it. Ask nobody",
 };
 export const BROOM = { price: CAR.price };
@@ -64,7 +64,7 @@ export const CHARGES = {
     air: { key: "LEAVING THE ROAD, UPWARD", name: "LEAVING THE ROAD, UPWARD", weight: 2, nudge: "none", cop: ["You passed him on the TOP. There's no lane there. I looked for the lane.", "I clocked you at sixty across and four up. The machine cried."], lulu: ["The sign said no passing on the RIGHT!", "I was only going around him. In the other direction."],
         defense: "your honor, the law says keep right except to pass. It says nothing about down.", court: [{ who: "PROSECUTOR", p: "prosecutor", text: "She left the road, your honor. Upward. Then she came back. Nobody had asked for either." }, { who: "JUDGE", p: "judge", text: "Did she signal?" }] },
     paper: { key: "A FORGED PAPER THAT DIDN'T FLOAT", name: "A FORGED PAPER THAT DIDN'T FLOAT", weight: 2, nudge: "hurt", cop: ["I showed this to the sergeant. He laughed so hard he sat down. Then he stopped.", "It says here this is something it isn't. On paper with a coffee ring. As a SEAL."], lulu: ["It's SHY about water!", "The man at the window drew it himself! Drew what? Nothing!"],
-        defense: "your honor, my client bought this paper in good faith from a man behind a window. If you can't trust a window, what's left?" },
+        defense: "your honor, my client bought this paper in good faith from a man behind a window. If you can't trust a window, what's left?", court: [{ who: "PROSECUTOR", p: "prosecutor", text: "Exhibit A. A paper that says 'boat'. Exhibit B. A picture of it on Coney Island Avenue. Doing ninety." }, { who: "JUDGE", p: "judge", text: "Is that a coffee ring or a seal?" }, { who: "PROSECUTOR", p: "prosecutor", text: "We had it tested, your honor. Milk, two sugars." }] },
 };
 export const COP = {
     road: ["What… is THAT?", "Ma'am. Ma'am. What are you sitting in?", "Is that thing BREATHING?"], air: ["Did that car just… no. No.", "Get DOWN from there!", "I'm three days from my vacation."],
@@ -83,4 +83,3 @@ export const HALL = {
     rows: { boat: p => `A boat · ${pr(p)} coins`, copter: p => `A helicopter · ${pr(p)} coins`, mower: p => `A lawnmower · ${pr(p)} coins` },
     sold: { boat: "Congratulations on your boat. It works best in the rain. Everything looks like a boat in the rain.", copter: "Congratulations on your helicopter. If they ask about the blades: it's shy. Show it when you've been UP.", mower: "Congratulations on your lawnmower. Nobody ever stopped a lawnmower for going slowly. Go slowly." },
 };
-export const NEWS = { sky: { h: "It Went OVER Me, Says Man", b: "A white thing passed him on the top. 'I had my blinker on,' he says. 'I didn't have one for that.'" } };

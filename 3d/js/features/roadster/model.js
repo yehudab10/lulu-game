@@ -130,7 +130,7 @@ function shapes() {
 const MATS = {};
 const own = (k, o) => MATS[k] || (MATS[k] = Object.assign(new THREE.MeshStandardMaterial(o), { name: k }));
 const FALL = {
-    Nozzle: { color: "#C8963C", metalness: 0.85, roughness: 0.28 }, Screen: { color: "#0E2A38", emissive: "#46C8F0", emissiveIntensity: 0.55, roughness: 0.3 }, DarkTrim: { color: "#17181B", roughness: 0.5, metalness: 0.25 }, Rim: { color: "#D9DCDF", metalness: 0.8, roughness: 0.25 },
+    Nozzle: { color: "#D9A648", metalness: 0.45, roughness: 0.32, emissive: "#5A3A08", emissiveIntensity: 0.45 }, Screen: { color: "#0E2A38", emissive: "#46C8F0", emissiveIntensity: 0.55, roughness: 0.3 }, DarkTrim: { color: "#17181B", roughness: 0.5, metalness: 0.25 }, Rim: { color: "#E4E7EA", metalness: 0.3, roughness: 0.3 },
     Tire: { color: "#1B1B1D", roughness: 0.9 }, Seat: { color: "#F1F0EC", roughness: 0.6 }, SeatPiping: { color: "#8E9297", roughness: 0.8 }, Carpet: { color: "#2B2D31", roughness: 0.95, side: THREE.DoubleSide }, HeadlightLens: { color: "#FFFFFF", emissive: "#E8F6FF", emissiveIntensity: 1.6, roughness: 0.2 },
     Glass: { color: "#20262C", transparent: true, opacity: 0.42, roughness: 0.06, metalness: 0.5, side: THREE.DoubleSide, depthWrite: false }, Taillight: { color: "#FF2A2A", emissive: "#FF1A1A", emissiveIntensity: 1.2 },
 };

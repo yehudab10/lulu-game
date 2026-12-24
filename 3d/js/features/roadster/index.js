@@ -15,18 +15,18 @@ import { SKINS } from "../../car.js";
 import { SKIN_SHOP } from "../garage/data.js";
 import { ID, CAR, SWITCH } from "./data.js";
 import "./model.js";
-import { initFly, flyDebug } from "./fly.js";
+import { initFly, flyDebug, friend } from "./fly.js";
 import { initLaw, lawDebug } from "./law.js";
 import { initPapers, stamp, drawer } from "./papers.js";
 import { initGet, mine, tiles, getDebug } from "./get.js";
 
 // (always registered, the switch off or not: a save that owns one keeps its car)
-SKINS[ID] = { name: CAR.name, body: CAR.body, light: CAR.light, dark: CAR.dark, top: CAR.top, acc: CAR.acc, grip: CAR.grip, brake: CAR.brake, nitro: CAR.nitro, perks: CAR.perks, kit: CAR.kit, marque: CAR.marque, ev: CAR.ev, luft: SWITCH.on };
+SKINS[ID] = { name: CAR.name, body: CAR.body, light: CAR.light, dark: CAR.dark, top: CAR.top, acc: CAR.acc, grip: CAR.grip, brake: CAR.brake, nitro: CAR.nitro, perks: CAR.perks, kit: CAR.kit, marque: CAR.marque, ev: CAR.ev, luft: SWITCH.on, eye: CAR.eye };
 SKIN_SHOP[ID] = { price: CAR.price, flavor: CAR.flavor, stripe: CAR.stripe, where: CAR.where };
 
 const S = store("roadster", { v: 1, how: "", met: 0, asked: 0, saw: 0, crate: 0, tank: "", nuts: null, permit: 0, stampDay: 0, paper: null, papers: 0, tickets: 0, flights: 0, best: 0, soft: 0, bad: 0, spent: 0, told: 0 });
 ctx.roadster = {
-    get on() { return SWITCH.on; }, get mine() { return SWITCH.on && mine(); }, get flying() { const J = ctx.play && ctx.play.jump; return !!(J && J.pilot); }, tiles, get papers() { return S.permit >= 3 ? "permit" : S.paper ? S.paper.kind : ""; },
+    get on() { return SWITCH.on; }, get mine() { return SWITCH.on && mine(); }, get flying() { const J = ctx.play && ctx.play.jump; return !!(J && J.pilot); }, tiles, friend, get papers() { return S.permit >= 3 ? "permit" : S.paper ? S.paper.kind : ""; },
     debug: { S, ID, fly: flyDebug, law: lawDebug, get: getDebug, stamp: d => stamp(S, d), drawer: k => drawer(S, k) },
 };
 on("boot", () => { initFly(S); initLaw(S); if (!SWITCH.on) return; initPapers(S, mine); initGet(S); });

@@ -71,6 +71,7 @@ export const L = {
     hello: ["Welcome to Hoch Air. I'm the captain. Sit. Stay low. Low is good.", "You want to go UP? On purpose? …Fine. It's a business.", "Hoch Air. Nobody has ever fallen out. One man got out early.", "Four years I have the lease on this building. I've never been on the second floor."],
     where: { far: to => `To ${to} · ${PRICE.far} coins`, round: `Once around and home · ${PRICE.round} coins`, why: "Why are you a pilot?", no: "Not now", harbor: `Once around the harbor · ${PRICE.round} coins` },
     whyPilot: ["My mother wanted a doctor. I faint from blood. From heights I only scream. So.", "I answered an ad. It said \"see the world from above.\" I thought: a map store.", "I inherited it. My brother got the shoe store. Every night I dream about the shoe store."],
+    luft: ["I heard you have a car that goes up. On PURPOSE? With nobody making you?", "They say yours goes to six meters. I know what six meters looks like. It looks like the end."],
     bus: ["The bus is twelve coins. I take the bus.", "There's a bus, you know. It has a floor. The floor is on the road."],
     broke: "That's not enough for up. That's enough for a stool. I have a stool.",
     form: ["Sign here, here, and here where it says you never met me.", "Next of kin, shoe size, and do you scream. If you scream, do you scream WORDS.", "Name. Weight — don't tell me. Tell the helicopter."],

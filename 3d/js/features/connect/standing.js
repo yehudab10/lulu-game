@@ -68,6 +68,11 @@ export const STANDING = [
         "That's YOUR helicopter? Every time it goes over, my kugel falls. Fly higher. Or eat flatter kugel.",
         "My husband waves at your helicopter. He thinks it's the news. Wave back once. It would mean so much to him."],
         ima: ["I heard you go over at four o'clock. I know it was you. You came back for your sweater."] } },
+    { id: "herLuft", has: () => ctx.roadster && ctx.roadster.mine && true, say: { any: [
+        "Your thing is parked by my window again. It hums in B flat. My canary answers. They're close now.",
+        "When you go up in that, do you look in people's windows? …The yellow kitchen is mine. Was it tidy?"],
+        ima: ["That thing sleeps in my driveway and in the morning the hedge is flat. I liked the hedge."], law: ["You still have the thing? With the air? …I'm not asking. I'm looking at my shoes. I'm asking my shoes."],
+        money: ["The insurance man asked what it's worth, what it is, and whether it can hear us. I put a line through all three."] } },
     { id: "herBunker", has: () => ctx.bunker && ctx.bunker.own && true, say: { any: [
         "I hear you have beds under the ground. I'm quiet, I'm small, and I make a cholent. I'm only SAYING.",
         "Is it true there's one bathroom down there? So it's not the end of the world I'm worried about. It's the line."],

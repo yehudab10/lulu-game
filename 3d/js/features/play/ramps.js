@@ -364,8 +364,9 @@ hook("hud", dt => {
         // Lulu's eyes: ride the car model itself (lift, pitch and the spin) — level if "calm screen" is on
         if (save3d.settings.calm || !car.model || (!J.air && !J.onRamp && J.spin === 0 && J.y < 0.001)) { camera.position.y += J.y; return; }
         car.obj.updateMatrixWorld(true);
-        camera.position.set(0.38, 1.68, -0.06).applyMatrix4(car.model.matrixWorld);
-        _look.set(0.38, 1.6, 6).applyMatrix4(car.model.matrixWorld);
+        const eye = car.stats && car.stats.eye;
+        camera.position.set(0.38, eye ? eye[0] : 1.68, eye ? eye[1] : -0.06).applyMatrix4(car.model.matrixWorld);
+        _look.set(0.38, eye ? eye[0] + eye[2] * 6 : 1.6, 6).applyMatrix4(car.model.matrixWorld);
         camera.up.set(0, 1, 0);
         camera.lookAt(_look);
         return;

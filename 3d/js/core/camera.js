@@ -741,11 +741,12 @@ function updateCamera(dt) {
     if (cfg.fp) {
         // Lulu's eyes: ride along in the driver's seat, with the car's pitch and roll
         car.tilt.updateMatrixWorld(true);
-        _v.set(0.38, 1.68, -0.06);
+        const eye = car.stats && car.stats.eye;       // (a car whose cabin is worth seeing: a seat further back, a look further down — features/roadster)
+        if (eye) _v.set(0.38, eye[0], eye[1]); else _v.set(0.38, 1.68, -0.06);
         car.tilt.localToWorld(_v);
         camera.position.copy(_v);
         const yaw = car.h + st.lookYaw + back;
-        _w.set(Math.sin(yaw), -0.035 - st.lookPitch * 0.6, Math.cos(yaw));
+        _w.set(Math.sin(yaw), (eye ? eye[2] * (portrait ? 0 : 1) : -0.035) - st.lookPitch * 0.6, Math.cos(yaw));
         _w.applyAxisAngle(_axis.set(Math.sin(car.h), 0, Math.cos(car.h)), -car.roll * 1.2);
         camera.up.set(-Math.cos(car.h) * car.roll * 1.2, 1, Math.sin(car.h) * car.roll * 1.2).normalize();
         camera.lookAt(_v.add(_w));

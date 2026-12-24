@@ -131,10 +131,21 @@ const groundColor = () => (ctx.atmos && ctx.atmos.snowCover > 0.3 ? [0.96, 0.97,
 function puff(n, y = 0) { const c = ctx.car, col = ground(), k = Math.max(0.2, 1 - y / 5.5); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (5 + Math.random() * 4) * k; c.fx.emit(c.pos.x + Math.cos(a) * 1.3, 0.42, c.pos.z + Math.sin(a) * 1.6, Math.cos(a) * v + c.vx * 0.35, 0.7 * k, Math.sin(a) * v + c.vz * 0.35, 0.5 * k + 0.25, 0.6, col); } }
 css("roadster", `body.luft-on #hud .boost, body.luft-on:not(.touch):not(.hud-clean) #hud .boost-label { display: block !important; } body.luft-on #tBoost { display: flex !important; background: linear-gradient(180deg, #FFFFFF, #DDEBF5); color: #1D3347; } body.luft-on.luft-low #tBoost { background: linear-gradient(180deg, #FFE9D6, #FFC08A); } body.luft-on #boostFill { background: linear-gradient(90deg, #8FD3FF, #FFFFFF) !important; } body.luft-on.luft-low #boostFill { background: #FF8A3D !important; }`);
 const ICON = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9.6 8 6h6l6 3.2v2.6H3z" fill="#fff" stroke="#2b1b2e" stroke-width="1.7" stroke-linejoin="round"/><path d="M6.5 14.2v5M12 14.2v7M17.500 14.200v5" stroke="#4aa8ff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+function seat(onn) { const c = ctx.camera; if (!c || F.seat === onn) return; if (onn) { F.near = c.near; c.near = 0.43; } else if (F.near) c.near = F.near; F.seat = onn; c.updateProjectionMatrix(); }
+// the big screen, live, while she looks at it: how high, how much air, and what it thinks of that
+let scr = null;
+function screen(onn, dt) {
+    if (!onn) { if (scr) scr.m.visible = false; return; }
+    if (!scr) { const c = document.createElement("canvas"); c.width = 256; c.height = 152; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(0.37, 0.22), "kits"), keep(new THREE.MeshBasicMaterial({ map: keep(t, "shared") }), "shared")); m.rotation.set(-0.28, Math.PI, 0, "YXZ"); m.rotation.x = 0.28; m.position.set(0, 0.8925, 0.3425); m.name = "Luft_screen"; scr = { c, t, m, at: 0, k: "" }; }
+    if (scr.m.parent !== ctx.car.model) ctx.car.model.add(scr.m); scr.m.visible = true; if ((scr.at -= dt) > 0) return; scr.at = 0.12;
+    const J = jump(), y = Math.max(0, J.y), a = F.T.air, up = !!J.pilot, w = up ? (a < 0.24 ? "DOWN. NOW." : J.vy < -5 ? "GROUND!" : "UP") : a > 0.97 ? "READY" : "BREATHING IN", k = y.toFixed(1) + "|" + Math.round(a * 40) + w; if (k === scr.k) return; scr.k = k;
+    const g = scr.c.getContext("2d"); g.fillStyle = "#0B1B26"; g.fillRect(0, 0, 256, 152); g.fillStyle = a < 0.24 ? "#FF9A5C" : "#8FE3FF"; g.font = "700 66px Fredoka, Arial, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(y.toFixed(1), 46, 78); g.font = "700 26px Fredoka, Arial, sans-serif"; g.fillText("m", 152, 78); g.font = "700 22px Fredoka, Arial, sans-serif"; g.fillText(w, 46, 112, 196);
+    g.fillStyle = "#1D3A4B"; g.fillRect(18, 124, 220, 14); g.fillStyle = a < 0.24 ? "#FF7A3D" : "#FFFFFF"; g.fillRect(18, 124, 220 * a, 14); g.strokeStyle = "#8FE3FF"; g.lineWidth = 5; const b = 66 - y * 6.5; g.beginPath(); g.moveTo(176, b); g.lineTo(196, b - 13); g.lineTo(218, b - 13); g.lineTo(236, b - 2); g.lineTo(236, b + 5); g.lineTo(176, b + 5); g.closePath(); g.stroke(); g.fillStyle = "#4E7E93"; g.fillRect(170, 82, 72, 3); scr.t.needsUpdate = true;
+}
 function face(onn) {
     if (F.face === onn) return; F.face = onn; const tb = document.getElementById("tBoost"), lab = document.querySelector("#hud .boost-label"); document.body.classList.toggle("luft-on", onn);
     if (tb) { if (onn) { F.btn0 = tb.innerHTML; F.aria0 = tb.getAttribute("aria-label"); tb.innerHTML = `${ICON}<small>${L.lift}</small>`; tb.setAttribute("aria-label", "Lift off"); } else if (F.btn0 != null) { tb.innerHTML = F.btn0; tb.setAttribute("aria-label", F.aria0 || "Nitro"); F.btn0 = null; } }
-    if (lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = onn ? L.chip + " " : "NITRO "; if (ctx.G) { if (onn) F.boost0 = ctx.G.boost; else ctx.G.boost = F.boost0 || 0.35; } if (!onn) { document.body.classList.remove("luft-low"); voice(null); if (ctx.car) ctx.car.aloft = false; }
+    if (lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = onn ? L.chip + " " : "NITRO "; if (ctx.G) { if (onn) F.boost0 = ctx.G.boost; else ctx.G.boost = F.boost0 || 0.35; } if (!onn) { seat(false); screen(false, 0); document.body.classList.remove("luft-low"); voice(null); if (ctx.car) ctx.car.aloft = false; }
 }
 on("boot", () => { const tb = document.getElementById("tBoost"); if (tb) for (const ev of ["touchstart", "pointerdown"]) tb.addEventListener(ev, () => { if (F.face) F.tap = true; }, { passive: true }); });
 hook("update", (dt, P, onn) => {
@@ -153,10 +164,18 @@ hook("hud", dt => {
     if (blow && J.y < 5 && !save3d.settings.calm) puff(ctx.gfx && ctx.gfx.tier === "low" ? 1 : 2, J.y); if (S && S.tank === "seltzer" && blow) car.fx.emit(car.pos.x, J.y + 0.2, car.pos.z, (Math.random() - 0.5) * 3, -1, (Math.random() - 0.5) * 3, 0.4, 0.8, [1, 1, 1]);
     F.wing += ((up || car.vF > 34 || (input.brake > 0.5 && car.vF > 14) ? 1 : 0) - F.wing) * Math.min(1, dt * 5); wing(car.model, F.wing);
     voice({ hiss: blow ? 1 : hard ? 0.28 : 0, whine: Math.max(0, Math.min(1, car.accelLong / 22)), speed: Math.min(1, Math.abs(car.vF) / 70) });
+    // from her own seat: the lens sits where her head is, so what's nearer than her nose isn't drawn (her own hands on the yoke are)
+    { const eyes = !!(ctx.cam && ctx.cam.mode === 2); seat(eyes); screen(eyes, dt); }
     // the push in the back: the lens is left behind, then catches up
     const want = save3d.settings.calm || !(ctx.cam && ctx.cam.mode !== 2) ? 0 : Math.max(0, Math.min(1, (car.accelLong - 6) / 18)); F.kick += (want - F.kick) * Math.min(1, dt * (want > F.kick ? 7 : 2.2));
     if (F.kick > 0.01) { const c = ctx.camera; if (!(ctx.town && ctx.town.active)) { c.getWorldDirection(_d); c.position.addScaledVector(_d.setY(0).normalize(), -1.5 * F.kick); } if (F.fov == null || Math.abs(c.fov - F.fov) > 0.01) c.fov += 7 * F.kick * Math.min(1, dt * 6); F.fov = c.fov; c.updateProjectionMatrix(); }
 }, -20);
 on("state", ({ to }) => { const d = ctx.states[to]; if (!d || !d.driving) { F.T.burning = false; F.down = false; if (ctx.car) ctx.car.aloft = false; } });
 hook("runStart", () => { F.T = newTank(); F.over = 0; F.safe = null; if (ctx.car) ctx.car.aloft = false; });
+/** Somebody else's: the four cones under her copy while it's up (one draw; the same cones as hers, a paint of its own). */
+const THEIRS = new WeakMap();
+export function friend(obj, y) {
+    let m = THEIRS.get(obj); if (!m) { if (!(y > 0.25)) return; if (!jets) jets = makeJets(); m = new THREE.Mesh(jets.up.geometry, jets.up.material.clone()); m.renderOrder = 3; m.name = "Luft_jet"; THEIRS.set(obj, m); obj.add(m); }
+    m.visible = y > 0.25; if (m.visible) { m.material.uniforms.k.value = 0.85; m.material.uniforms.t.value = (ctx.time || 0) % 100; }
+}
 export const flyDebug = { F, PILOT, lift, topHere, topOf, lost, rope, AIR };
