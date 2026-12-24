@@ -21,3 +21,7 @@ The shared plan is `ISRAEL2.md`. This is the plan and the hand-over of this bran
 - Looked at in software WebGL only, LOW (eight people), MEDIUM and HIGH, by day; the street by night too. 51–65 draws, 61–86k triangles; in and out six times leaks nothing (`misradleak`).
 - `alive` was red because the test opens every room bare: `bjWedding`, `bjStairs` now say they need their job and Karatnik's its pieces (`needs`).
 - Ideas not built: a friend who holds her place by herself; Geula's son the dentist; Window 3 comes back from lunch.
+
+## Joining a friend in Israel (last job, 2026-12-24)
+- It was a real bug: a join put her in her own car for the cut and got her out again with ONE try; in Israel that car then stood on Yaffo, or she stayed in it. Now `openworld/index.js › besideAbroad`: on foot all the way, `ctx.abroad.standsIn(place)`.
+- A code / link across the ocean left her in a group of nobody for good (the group's room is per side, `party/net.js`): `party/index.js › soloTick` lets her out after 15 s and says so. Tests `abroadjoin`, `abroadjoinhome`; the friends list: `abroadmp`.

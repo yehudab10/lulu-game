@@ -2204,6 +2204,14 @@ function soloTick() {
     if (!N.want || !N.connected) { SOLO.since = 0; return; }
     if (NET.members().length >= 2) N.expect = true;
     if (NET.othersHere()) { SOLO.since = 0; return; }
+    // (✈️ ci/il-office: she came by a code or a link and nobody has EVER been here. The group is per side of the ocean (net.js › room), so with a
+    //  friend in Israel and her at home this lasted for good, without a word)
+    if (N.expect && N.A && N.A.k === "lobby" && NET.members().length < 2 && (openRun() || ctx.state === "interior") && performance.now() - N.connectedAt > SOLO_MS) {
+        SOLO.since = 0; const il = !!(ctx.region && ctx.region.abroad);
+        if (ctx.group && ctx.group.leave) ctx.group.leave(); else leave(false);
+        H.toast(il ? "✈️ Nobody with that code is in Israel. If your friend is back in America, fly home first." : "✈️ Nobody with that code is around here. If your friend is in Israel, fly there first.", "", { prio: 2, key: "party:roster", dur: 7 });
+        emit("party:dissolved", { why: "nobody" }); return;
+    }
     if (!N.expect || !(N.A && N.A.k === "roam")) { SOLO.since = 0; return; }   // (a game ends its own way; a host waits)
     const t = performance.now();
     if (!SOLO.since) { SOLO.since = t; return; }
