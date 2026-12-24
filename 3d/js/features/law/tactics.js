@@ -8,7 +8,7 @@
 import { ctx } from "../../core/ctx.js";
 import { addScore } from "../../core/driving.js";
 import * as UI from "./ui.js";
-import { L, addUnit, toChase, travelDir, spawnK9, fireMissile } from "./cops.js";
+import { L, addUnit, toChase, travelDir, spawnK9, fireMissile, endChase } from "./cops.js";
 import { rand, pick } from "./rules.js";
 import { RADIO } from "./data.js";
 
@@ -85,6 +85,24 @@ export function lookAround(u, c, dt, close) {
 
 /** Is one of them just coming by to have a look? */
 export const comingBy = () => L.units.some(u => u.car && !u.car.hit && u.passing && u.mode === "chase");
+
+/**
+ * This pursuit ends HERE, or somebody else takes it over: a line on the map the local cops don't cross, another agency's case. They
+ * lift off, lights out, and stay behind (no LOST 'EM, no score: she didn't shake them). "cop:chase" goes out with `result` as for
+ * any other ending. say: one short line, said by the nearest of them. → what they had on her { reason, charges, heat, t, seen, last },
+ * for whoever carries on; null when nobody was chasing. The warrants are the caller's business.
+ */
+export function handOver(result = "handedOver", { say = "", grace = 4 } = {}) {
+    const ch = L.chase;
+    if (!ch) return null;
+    const p = ctx.car.pos, dist = u => Math.hypot(u.car.x - p.x, u.car.z - p.z);
+    const near = chasing().filter(u => !u.car.hit).sort((a, b) => dist(a) - dist(b))[0];
+    const file = { reason: ch.reason, charges: ch.charges.slice(), heat: ch.heat, t: ch.t, seen: !!ch.seen, last: ch.last ? { ...ch.last } : null };
+    endChase(result);
+    L.grace = Math.max(L.grace, grace);
+    if (say && near) UI.bubble("line" + (near.id || (near.id = Math.random())), near.car.obj, say, { y: 2.3, sec: 2.6 });
+    return file;
+}
 
 const HL = 2.2, HW = 0.92;      // half a cruiser
 const ax = [0, 0, 0, 0, 0, 0, 0, 0];

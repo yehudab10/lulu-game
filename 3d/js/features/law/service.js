@@ -4,6 +4,7 @@
 //   ctx.law.wanted                     — heat 0–5 (chase stars / fugitive stars / 1 with open warrants)
 // plus: chasing · fugitive · warrants · addWarrant()/addWanted() · clearHeat() · copNear() · report() · pullOver() · hold() · config
 // and resumeDriving(), which every "you're free" exit uses to put Lulu back on the road.
+import { handOver } from "./tactics.js";
 import { ctx, setState, hook } from "../../core/ctx.js";
 import { startRun } from "../../core/driving.js";
 import * as H from "../../hud.js";
@@ -203,6 +204,8 @@ export const law = {
         const c = airUnit();
         return c && [c.x, c.z, c.yaw, c.y].every(Number.isFinite) ? [Math.round(c.x * 10), Math.round(c.z * 10), ((Math.round(c.yaw * 1000) % 6283) + 6283) % 6283, Math.round(c.y * 10)] : null;
     },
+    /** The pursuit ends here / somebody else takes it over (a line the local cops don't cross): tactics.js. → what they had on her, or null. */
+    handOver: (result, opts) => handOver(result, opts),
     /** Every cop car + parked speed trap within r m of (x, z), world (features/phonestore: the 7 Pro's 📱 Map layer — read only):
      *  [{ x, z, h, kind: "unit" | "trap", chase }] */
     near(x, z, r = 400) {

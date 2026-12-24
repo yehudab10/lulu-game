@@ -63,6 +63,11 @@ module.exports = {
       t.check("one comes by her hiding place, stops just ahead of her for a look and does not see her", w.looked > 20 && w.at > 5 && w.at < 24 && !w.seen, JSON.stringify(w));
       t.check("LOST 'EM comes only after he's had his look, and he drives on out of there", !!w.lost && w.lost[2] === w.looked && w.end > 100, "");
     }
+    if (PART.includes("see")) {
+      await start(); await g(`(ctx.law.hold(0), ${D}.L.grace = 0, ctx.law.startChase("SPEEDING", { heat: 3, charges: ["SPEEDING", "HONKING"] }), true)`); await t.frames(20);
+      const h = await g(`(() => { const f = ctx.law.handOver("line", { say: "That's as far as I go." }), L = ${D}.L; ctx.streets.debug.play(2); return { f, on: ctx.law.chasing, lit: L.units.some(u => u.car && u.siren && u.mode === "chase"), lost: !!L.lost, again: ctx.law.handOver() }; })()`);
+      t.check("a pursuit handed over: they stop, lights out, no LOST 'EM, and the file goes on with her charges", !!h.f && h.f.heat === 3 && h.f.charges.includes("HONKING") && !h.on && !h.lit && !h.lost && h.again === null, JSON.stringify(h));
+    }
     const midwood = async () => { await g(`(ctx.town.load("midwood"), true)`); await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models", 60000); await g(`(ctx.town.active || ctx.town.enter({ town: "midwood", speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && __lulu3d.state === "playing"`, "in Midwood", 30000); await t.frames(10); };
     if (PART.includes("town")) {
       await midwood();

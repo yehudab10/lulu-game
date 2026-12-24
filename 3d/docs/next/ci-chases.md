@@ -73,3 +73,6 @@ The road-ragers and gang cars were read: they stay away when she drives down the
 
 Pictures: three small ones in `ci-chases-pics/` (the roadblock ahead of her down the lap, a cop looking for her, the dog on the bumper). More: run
 `chases` / `chasesfriends` with `--shots` → `smoke-shots/3d-chases-*.png` (not in the repo).
+
+**For other features:** `ctx.law.handOver(result, { say, grace })` ends a pursuit where it stands (a line the local cops do not cross, another
+agency taking over): they stop, lights out, no LOST 'EM; it returns `{ reason, charges, heat, t, seen, last }` or null. Filing warrants is the caller's.

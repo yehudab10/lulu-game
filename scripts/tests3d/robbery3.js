@@ -131,7 +131,8 @@ module.exports = {
     await pic("parcel");
     await g(`(${RB}.RB.force.cam = true, ${RB}.RB.force.shout = false, true)`);
     const hp = await g(`ctx.rob.hot`);
-    const p1 = await g(`ctx.rob.debug.street.takeParcel(ctx.rob.debug.street.PC.shown.get(${JSON.stringify(door)}))`);
+    // (nobody's child walking by just now: she would — rightly — refuse; that rule has its own checks above)
+    const p1 = await g(`((f, r) => { ctx.homes.near = () => []; try { return r(); } finally { ctx.homes.near = f; } })(ctx.homes.near, () => ctx.rob.debug.street.takeParcel(ctx.rob.debug.street.PC.shown.get(${JSON.stringify(door)})))`);
     t.check(`📦 taken (+${await g(`ctx.rob.hot`) - hp} hot) — and the doorbell camera saw (${p1}): a warrant, no chase`, p1 === "cam" && await g(`ctx.rob.hot`) > hp && await g(`ctx.law.warrants.includes("PORCH PACKAGE THEFT")`) && !(await g(`ctx.foot.chasing`)));
     t.check("…gone from that porch for the day", await g(`ctx.rob.debug.street.parcelHere({ id: ${JSON.stringify(door)} }) === 0 && !ctx.rob.debug.street.PC.shown.has(${JSON.stringify(door)})`));
     await g(`import("./js/features/robbery/data.js").then(D => (D.PORCH.share = window.__share0, true))`);
