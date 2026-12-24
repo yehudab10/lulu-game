@@ -72,12 +72,12 @@ export const SHOT = {
     whole: (rt, tall) => { const L = rt.lulu.obj.position, w = L.x < 1; if (tall) return { eye: w ? [Math.min(6, L.x + 6.2), 2.9, Math.max(-1.5, L.z - 2.4)] : [L.x - 5.6, 3.0, 4.4], look: [L.x + (w ? 0.6 : -0.4), 1.15, L.z], fov: 60 }; return w ? { eye: [6.4, 3.3, 4.5], look: [-2.6, 0.7, -0.6], fov: 56 } : { eye: [-5.8, 3.2, 4.5], look: [2.4, 0.8, -2.0], fov: 56 }; },
     door: (rt, tall) => ({ eye: [-2.2, 1.55, tall ? 1.3 : 0.9], look: [-6.9, 1.2, 2.9], fov: tall ? 56 : 44 }),
     counter: (rt, tall) => ({ eye: tall ? [-1.55, 1.2, -0.25] : [-1.25, 1.12, -0.7], look: [-3.75, 1.45, -2.4], fov: tall ? 58 : 46 }),
-    camera: (rt, tall) => ({ eye: tall ? [5.2, 1.3, 0.2] : [4.4, 1.3, -0.2], look: [6.9, tall ? 2.35 : 2.6, -4.4], fov: tall ? 62 : 54 }),
+    camera: (rt, tall) => ({ eye: tall ? [5.75, 1.25, -0.7] : [5.6, 1.3, -1.15], look: [6.9, tall ? 2.4 : 2.65, -4.4], fov: tall ? 72 : 64 }),
     guard: rt => { const g = rt.byId.guard.p.obj.position; return { eye: [g.x - 2.7, 1.25, g.z + 1.35], look: [g.x + 0.1, 0.95, g.z + 0.1], fov: 54 }; },
     teller: (rt, tall) => ({ eye: tall ? [-1.3, 1.75, -0.5] : [-1.6, 1.7, -0.9], look: [-5.0, 1.45, -3.9], fov: tall ? 60 : 46 }),
     // her, from the front: what she looks like now
     her: (rt, tall) => { const o = rt.lulu.obj, a = o.rotation.y + 0.42, r = tall ? 3.0 : 2.7; return { eye: [o.position.x + Math.sin(a) * r, 1.3, o.position.z + Math.cos(a) * r], look: [o.position.x, 0.95, o.position.z], fov: 48 }; },
-    bags: (rt, tall) => ({ eye: tall ? [6.1, 1.85, 0.1] : [6.6, 1.75, -0.9], look: [tall ? 4.35 : 4.1, 1.3, -4.4], fov: tall ? 58 : 52 }),
+    bags: (rt, tall) => ({ eye: tall ? [6.1, 1.85, 0.1] : [6.6, 1.75, -0.9], look: [tall ? 4.0 : 4.1, 1.3, -4.0], fov: tall ? 68 : 52 }),
 };
 
 // ── the job ──
@@ -163,7 +163,7 @@ const jacket = () => { if (PL.force.jacket != null) return PL.force.jacket; try 
 export const okShoes = () => (PL.force.shoes != null ? PL.force.shoes : R.quietShoes(shoes()));
 export { jacket };
 function apron(rt) {
-    const k = new Kit(); const geo = new THREE.CylinderGeometry(0.165, 0.275, 0.62, 20, 1, true, -1.25, 2.5); k.add(geo, "#F6F1E4", 0, 0.76, 0.0); k.box(0.17, 0.11, 0.02, "#DCD3BE", 0, 0.76, 0.232);
+    const k = new Kit(); const geo = new THREE.CylinderGeometry(0.185, 0.305, 0.62, 20, 1, true, -1.35, 2.7); k.add(geo, "#F6F1E4", 0, 0.76, 0.0); k.box(0.17, 0.11, 0.02, "#DCD3BE", 0, 0.76, 0.258);
     const m = k.build("Apron"); m.traverse(o => { if (o.isMesh) { rt.own(o.geometry); } }); return m;
 }
 async function guise(p, who) {
@@ -225,13 +225,13 @@ export function tick(rt, dt) {
         if (!p.cop && p.since >= p.copS && !p.act) G.copIn(p);
     }
     if (p.guard.sleep <= 0 && !p.guard.up) G.wake(p);
-    G.tick(p, dt, eyes);
+    G.tick(p, dt, who.filter(w => !w.busy));
     hud(p);
 }
 /** Somebody has pressed the button. The whole room is in the picture for a moment; nobody is grabbed. */
 export function press(p, eyes = [], by = "") {
     if (p.pressed || p.over) return; const rt = p.rt;
-    p.pressed = true; p.eye = 1; p.since = 0; const w = by || ((eyes.find(e => e.id === "teller") || eyes.find(e => e.kind === "guard") || eyes.find(e => e.kind === "line") || { id: "camera" }).id);
+    p.pressed = true; p.eye = 1; p.since = 0; const w = by || ((eyes.find(e => e.id === "teller") || eyes.find(e => e.kind === "guard") || eyes.find(e => e.kind === "line") || { id: p.camera || p.o.night ? (p.o.night ? "guard" : "teller") : "camera" }).id);
     p.film.cut(); p.film.shot(SHOT.whole, { secs: 2.8, inS: 0.35, outS: p.act ? 0.5 : 0.9 });
     const t = W.press[KIND(w)] || W.press.line; if (w === "camera") rt.bubble(t, new THREE.Vector3(7.0, 3.4, -4.3), 3.4, { hold: true }); else bub(p, w, t, 3.4);
     sfx.alarm(); setTimeout(() => { if (on(rt)) bub(p, p.o.night ? "guard" : "teller", W.whistle, 2.6); }, 3500);

@@ -17,7 +17,7 @@ import * as H from "../../hud.js";
 import { HEIST, PLANS, JOB, TUNE, BANK, CHASE } from "./data.js";
 import { heatOf, traced, courtOf } from "./rules.js";
 import { need, live, rand, pick, inTown, onFoot, distTo, stat, best, remember, luluSays, luluPos, inParty,
-    setChip, setBeacon, fmtM, sfx, burst } from "./common.js";
+    prop, setChip, setBeacon, fmtM, sfx, burst } from "./common.js";
 import { W } from "./playdata.js";
 import { QUIET, CUT, PLAN_OF, fullOf } from "./playrules.js";
 import { PL, K, start as playIn, finish, knowOf } from "./play.js";
@@ -74,9 +74,9 @@ function arrivalCheck(dt) {
     const p = J.plan;
     if (!planHere() || J.job || ctx.state !== "playing" || onFoot() || inParty() || (ctx.law && ctx.law.chasing)) return;
     const sp = bankSpot(), car = ctx.car; if (!sp) return;
-    if (Math.hypot(car.pos.x - sp.x, car.pos.z - sp.z) < HEIST.arriveR && car.speed < 0.8) { p.stopT = (p.stopT || 0) + dt; if (p.stopT > 0.35) { p.stopT = -6; getOut(); } } else if ((p.stopT || 0) > 0) p.stopT = 0;
+    if (Math.hypot(car.pos.x - sp.x, car.pos.z - sp.z) < HEIST.arriveR && car.speed < 0.8) { if (pubOn() && heldByOther(ctx.town.id, "bank")) { busyLine(); return; } p.stopT = (p.stopT || 0) + dt; if (p.stopT > 0.35) { p.stopT = -6; getOut(); } } else if ((p.stopT || 0) > 0) p.stopT = 0;
 }
-function getOut() { if (holy()) { luluSays(W.holy, true); return false; } return !!(ctx.foot && ctx.foot.start && (ctx.foot.start("parked", { noIntro: true }), true)); }
+function getOut() { if (holy()) { luluSays(W.holy, true); return false; } return !!(ctx.foot && ctx.foot.start && (ctx.foot.start("droveOff", { line: "" }), true)); }      // (the car stays exactly where she stopped it)
 let busyAt = -99;
 function busyLine() {
     if (ctx.time - busyAt < 10) return;
@@ -104,6 +104,8 @@ export async function goIn(rt, { night = false } = {}) {
 }
 /** (tests, the debug hook: what pulling up does) */
 export function startJob() { return !!(J.plan && bankSpot() && !J.job) && getOut(); }
+/** (tests: skip the room. She's outside with `bags`, and the room gave her `stars`) */
+export function skipRoom(bags = 2, stars = 3, more = {}) { if (J.job || !inTown()) return false; const heat = bankHeat(); J.job = { town: ctx.town.id, plan: PLANS[0], bags: 0, lost: 0, t: 0, phase: "inside", stars: 0, maxStars: 0, door: bankSpot(), pulledT: 0, heat, full: more.full || fullOf(heat), cut: 0 }; J.plan = null; outside(Object.assign({ bags, stars, exit: "front", calm: false, touched: true, town: ctx.town.id }, more)); return !!J.job; }
 /** Every frame in the bank's room (bank.js): a job that's on starts as she walks in. */
 export function roomTick(rt) { if (planHere() && !J.job && !J.asking && !inParty() && rt.ready && !rt.leaving && !rt.nightAsk) { rt.nightAsk = true; if (holy()) { J.plan = null; return; } goIn(rt, { night: !!rt.data.night }).catch(e => console.error("[heist] in", e)); } }
 
@@ -163,6 +165,14 @@ function getawayTick(dt) {
     const left = job.bags - job.lost;
     setChip("💰 THE GETAWAY · lose the cops", `💰 bags ${left}/${job.bags} · ${"★".repeat(Math.max(1, job.stars || 1))}${ctx.law && ctx.law.searching ? " · 👀 they lost sight of you!" : ""}`,
         ctx.law && ctx.law.chasing ? ctx.law.searchProgress : null, "#66BB6A");
+}
+/** What she took out is in her hands on the street too, till she's in a car. */
+let carried = [];
+function carry(job) {
+    const L = job && ["quiet", "street", "foot"].includes(job.phase) && onFoot() && ctx.foot.person, n = L ? job.bags - job.lost : 0;
+    if (carried.length === n && (!n || carried[0].userData.on === L)) return;
+    for (const b of carried) b.removeFromParent(); carried = [];
+    for (let i = 0; i < n; i++) { const b = prop("MoneyBag"), arm = i < 2 && L.limbs[i ? "Arm_L" : "Arm_R"]; b.userData.on = L; if (arm) { b.position.set(0, -0.62, 0.04); arm.add(b); } else { b.position.set(0, 0.92, 0.34); L.obj.add(b); } carried.push(b); }
 }
 /** On foot to the car, or away before anybody has counted. */
 function onTheStreet(job, dt) {
@@ -306,12 +316,13 @@ hook("update", (dt, P, controlsOn) => {
 hook("hud", dt => {
     if (ctx.paused || (ctx.state !== "playing" && ctx.state !== "footRun")) return;
     try { getawayTick(dt); planHud(); } catch (e) { console.error("[heist job hud]", e); }
+    carry(J.job);
     if (J.lease) { if (J.job) holdPlace(J.lease); else if (!J.asking) { dropPlace(J.lease); J.lease = null; } }      // (🌐 the bank's hers while the job runs)
 });
 hook("runStart", () => { J.plan = null; J.job = null; J.done = false; J.tipT = rand(30, 60); J.tipping = false; if (K.mid) { K.mid = null; saveSoon(); setTimeout(() => luluSays(W.dream, true), 9000); } });
 on("run:end", () => { if (J.job) failed(J.job, "quit"); J.plan = null; });
 on("title", () => { J.plan = null; J.job = null; setChip(null); setBeacon(null); });
 // (she left the room some other way: warped to a friend, thrown out… the bags stay in the bank)
-on("state", ({ from, to }) => { if (from === "interior" && PL.p && J.job && J.job.phase === "inside") setTimeout(() => { const job = J.job; if (!PL.p || !job || job.phase !== "inside") return; finish(); J.job = null; emit("heist:job", { phase: "failed", town: job.town, plan: job.plan.id, why: "left" }); }, to === "footRun" ? 400 : 0); });
+on("state", ({ from, to }) => { const was = PL.p; if (from === "interior" && was && J.job && J.job.phase === "inside") setTimeout(() => { const job = J.job; if (PL.p !== was || !job || job.phase !== "inside") return; finish(); J.job = null; emit("heist:job", { phase: "failed", town: job.town, plan: job.plan.id, why: "left" }); }, to === "footRun" ? 400 : 0); });
 /** The street door closed behind her (bank.js). */
 export function steppedOut() { if (!J.job || J.job.phase !== "inside") return; const o = finish(); if (o) outside(o); }

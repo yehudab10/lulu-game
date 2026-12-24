@@ -220,7 +220,7 @@ export function tick(p, dt, eyes) {
     if (p.book) { if (Math.random() < dt * 0.12) bub(p, "teller", pick(DOTS), 2); if (p.t > p.book) { p.book = 0; bub(p, "teller", pick(W.teller.done), 2.6); q0.teller.want = 0; go(p, "teller", [[-3.6, -3.45, 0.1]], 1.6); } }
     if (p.coins) { if (Math.random() < dt * 0.1) { bub(p, "line0", pick(W.line.aheadDone), 2.4); sfx.coin(); } if (p.t > p.coins) { p.coins = 0; p.window = false; q0.line0.want = null; p.gone.line0 = p.t; go(p, "line0", [[-0.6, -1.5], [-0.55, 2.3], ...OUT.slice(1)], 1.6, hideAt); } }
     if (p.window === "ima" && !isBusy(p, "ima")) { p.window = false; q0.ima.want = null; }
-    if (p.look && !p.did.shoe && !p.o.night && p.t - p.lookT > 9 && !okShoes()) { const w = eyes.find(e => e.kind === "line") || null; if (w && dist(p, q0[w.id]) < 9) { p.did.shoe = 1; p.shoe = w.id; p.eye = Math.min(0.9, p.eye + 0.3); q0[w.id].p.act("point"); bub(p, w.id, p.look === "inspector" ? W.shoes.insp : pick(W.shoes.say), 3.4); } }
+    if (p.look && !p.did.shoe && !p.o.night && p.t - p.lookT > 9 && !okShoes()) { const w = eyes.find(e => e.kind === "line") || null; if (w && dist(p, q0[w.id]) < 12) { p.did.shoe = 1; p.shoe = w.id; p.eye = Math.min(0.9, p.eye + 0.3); q0[w.id].p.act("point"); bub(p, w.id, p.look === "inspector" ? W.shoes.insp : pick(W.shoes.say), 3.4); } }
     // who turns up
     if (!p.came && p.guest && p.guest !== "friend" && p.t > p.comeAt && !p.pressed) { p.came = true; comes(p); }
     if (p.guest === "ima" && p.imaT && !p.did.ima && p.t - p.imaT > 14) { p.imaT = p.t; bub(p, "ima", W.ima.calls[1], 3.6); if (!p.pressed) p.eye = Math.min(0.95, p.eye + 0.18); if (!q0.ima.walk && dist(p, q0.ima) > 2) go(p, "ima", [near(p, 1.6)], 1.9); }

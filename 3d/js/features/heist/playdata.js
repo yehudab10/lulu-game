@@ -66,7 +66,7 @@ export const W = {
         eats: "My SANDWICH! It's three-thirty and I haven't… *chews* …where were we? Doesn't matter.", byeHe: "They all say that. *stands there, looking at everything, for once*",
     },
     vault: {
-        dial: "🔓 The dial", pull: "💪 Pull the door", take: ["💰 Take a bag", "💰 Take another one", "💰 The last one too"], back: "Put one back", turn: "Turn it slowly. Listen.", now: "He's snoring. Hold: pull!", wait: "Wait… he's breathing in", holdFree: "Hold to pull", clunk: ["*clunk* One.", "*clunk* Two!", "*CLUNK* …Oh. Oh it's open."],
+        dial: "🔓 The dial", pull: "💪 Pull the door", take: ["💰 Take a bag", "💰 Take another one", "💰 The last one too"], back: "Put one back", turn: "Turn it slowly. Listen.", drag: "Drag round the dial, stop where it glows", stick: "turn the dial, stop where it glows", now: "He's snoring. Hold: pull!", wait: "Wait… he's breathing in", holdFree: "Hold to pull", clunk: ["*clunk* One.", "*clunk* Two!", "*CLUNK* …Oh. Oh it's open."],
         heavy: "*nnngh* Both hands. Why is it so THICK?", in: ["It's so TIDY.", "Shelves. Labels. \"MONEY.\" \"OTHER MONEY.\" \"UMBRELLAS.\""], greed: ["One bag. That's sensible. That's what a sensible person would take.", "Two. My arms are officially busy.", "Three! I can't see my feet. I can't see the FLOOR."], hands: "I can't. My hands are full of evidence.", putBack: "This one stays. Good bag. Stay.", noHands: "I can't do a dial with a mop. I'll lean it here.",
     },
     ima: {

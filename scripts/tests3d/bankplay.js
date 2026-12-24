@@ -59,7 +59,7 @@ module.exports = {
     t.check("they changed the numbers", await g(`!ctx.heist.debug.play.K.know.lakewood`));
     // ── 6. again, straight away: no wall, a worse idea ──
     t.check("a second job the same day may be tried (no counter says no)", await g(`ctx.heist.planHeist("lakewood", "classic")`)); await g(`(ctx.heist.debug.dropPlan(), true)`);
-    const full = await t.L(`import("./js/features/heist/playrules.js").then(async R => R.fullOf((await import("./js/features/heist/job.js")).bankHeat()))`); t.check(`…but the vault is half empty (${full.toFixed(2)})`, full < 0.6 && full > 0.3);
+    const full = await t.L(`import("./js/features/heist/playrules.js").then(async R => R.fullOf((await import("./js/features/heist/job.js")).bankHeat()))`); t.check(`…but the vault is not full any more (${full.toFixed(2)})`, full < 0.85 && full > 0.3);
     // ── 7. a reload in the middle ──
     await g(`(${V}.K.mid = { town: "lakewood", at: Date.now() }, true)`); await B.run(); await t.frames(10); t.check("🔄 a reload in the middle: no job, no bags, nothing paid", await g(`!ctx.heist.job && !${p} && !${V}.K.mid`));
   },

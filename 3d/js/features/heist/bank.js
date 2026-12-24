@@ -147,6 +147,7 @@ function door() {
     if (!inTown() || (party && !roam) || !ctx.interiors || !ctx.interiors.bank) return null;
     if ((ctx.law && ctx.law.chasing) || (ctx.foot && ctx.foot.chasing)) return null;
     if (ctx.heist && (ctx.heist.robbery || ctx.heist.snatcher || ctx.heist.thief)) return null;   // (✋ is the TACKLE right now, not the door)
+    if (J.job) return null;          // (she has just robbed it)
     const sp = ctx.town.spot("bank");
     // (walking up to it: the inside starts loading now)
     if (sp && ctx.foot && ctx.foot.pos && ctx.interiors.bank.warm && Math.hypot(sp.x - ctx.foot.pos.x, sp.z - ctx.foot.pos.z) < 22) ctx.interiors.bank.warm();

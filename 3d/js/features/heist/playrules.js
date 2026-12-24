@@ -40,7 +40,7 @@ export function starsOf(o) {
     return Math.max(0, Math.min(5, n));
 }
 /** How full the vault is: every job of the last days left less in it (rules.js › heatOf 0 … 3). Never empty. */
-export const fullOf = heat => (heat < 0.3 ? 1 : Math.max(0.35, 1 / (1 + heat)));
+export const fullOf = heat => (heat < 0.3 ? 1 : Math.max(0.35, 1 / (1 + 0.3 * heat)));
 /** How far apart two numbers are on the dial. */
 export const apart = (a, b, n = VAULT.numbers) => { const d = Math.abs(((a - b) % n + n) % n); return Math.min(d, n - d); };
 /** Are these shoes a cleaner's / an inspector's? Quiet colors are; pink, red and gold are not. */

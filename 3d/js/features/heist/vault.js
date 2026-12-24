@@ -2,7 +2,7 @@
 // the guard snores), a room behind it with shelves. play.js runs the job and says what it costs; here is only what her hands do.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
-import { input, rumble } from "../../input.js";
+import { input, rumble, glyph } from "../../input.js";
 import { Kit } from "../decor/props.js";
 import { prop } from "./common.js";
 import { tone, noise } from "../interiors/fx.js";
@@ -61,7 +61,7 @@ const place = (rt, p) => { rt.vel.set(0, 0, 0); const o = rt.lulu.obj; o.positio
 
 /** 🔓 Turn it and listen. st = { combo, found, at } is the job's (she can step away and come back). → true when all three are in. */
 export function dial(rt, st, film, hooks = {}) {
-    const F = fitVault(rt), H = { x: DIAL.x, y: DIAL.y, z: DIAL.z + 0.06, w: 0.95, lean: 0.1 }; let v = 0, still = 0, drag = null, dv = 0, ring = 0, wait = 0.25; st.at = st.at || 0;
+    const F = fitVault(rt), H = { x: DIAL.x, y: DIAL.y, z: DIAL.z + 0.06, w: 0.95, lean: 0.1 }; let hint = "", v = 0, still = 0, drag = null, dv = 0, ring = 0, wait = 0.25; st.at = st.at || 0;
     const target = () => st.combo[st.found];
     // (a finger or the mouse on the picture: round the dial or straight across, both turn it)
     const dn = e => { if (e.target && e.target.closest && e.target.closest("button, #stickZone")) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
@@ -70,7 +70,7 @@ export function dial(rt, st, film, hooks = {}) {
     const upf = e => { if (drag && e.pointerId === drag.id) drag = null; };
     return rt.runMode({
         orbit: true, up: "STEP AWAY", prompt: () => "", id: "bankDial",
-        start() { place(rt, stand.dial); document.addEventListener("pointerdown", dn, true); document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", upf, true); document.addEventListener("pointercancel", upf, true);
+        start() { place(rt, stand.dial); hint = input.device === "touch" ? W.vault.drag : `${glyph("move")} ${W.vault.stick}`; if (ctx.G) ctx.G.hint = hint; document.addEventListener("pointerdown", dn, true); document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", upf, true); document.addEventListener("pointercancel", upf, true);
             film.shot((r, tall) => tall ? { eye: [5.85, 1.95, -1.6], look: [4.98, 1.72, -4.3], fov: 50 } : { eye: [6.25, 1.85, -2.35], look: [4.95, 1.5, -4.3], fov: 46 }, { inS: 0.5 }); },
         update(r, dt, In) {
             place(rt, stand.dial); rt.lulu.hand = H; if (In.back || rt.kick) return true;
@@ -86,7 +86,7 @@ export function dial(rt, st, film, hooks = {}) {
             if (still > VAULT.hold) { still = 0; wait = 0.35; st.found++; tone(150, 0.16, "square", 0.1); tone(75, 0.22, "triangle", 0.2, 0, 0.05); buzz(0.9, 160); F.bulbs.forEach((b, i) => b.material.color.set(i < st.found ? "#7CFF9B" : "#5A2020")); if (hooks.clunk) hooks.clunk(st.found); }
             return st.found >= 3;
         },
-        stop() { document.removeEventListener("pointerdown", dn, true); document.removeEventListener("pointermove", mv, true); document.removeEventListener("pointerup", upf, true); document.removeEventListener("pointercancel", upf, true); F.halo.material.opacity = 0; rt.lulu.hand = null; film.cut(); },
+        stop() { document.removeEventListener("pointerdown", dn, true); document.removeEventListener("pointermove", mv, true); document.removeEventListener("pointerup", upf, true); document.removeEventListener("pointercancel", upf, true); F.halo.material.opacity = 0; rt.lulu.hand = null; film.cut(); if (ctx.G && ctx.G.hint === hint) ctx.G.hint = ""; },
     }).then(() => st.found >= 3);
 }
 const V = new THREE.Vector3();
@@ -99,7 +99,7 @@ export function pull(rt, st, film, { quiet, noisy, free }) {
     return rt.runMode({
         orbit: true, up: "LET GO", prompt: () => (free() ? W.vault.holdFree : quiet() ? W.vault.now : W.vault.wait), id: "bankPull", tap: false,
         start() { place(rt, stand.pull); document.addEventListener("pointerdown", dn, true); document.addEventListener("pointerup", upf, true); document.addEventListener("pointercancel", upf, true);
-            film.shot((r, tall) => ({ eye: tall ? [7.6, 2.05, -0.9] : [6.9, 1.8, -0.7], look: tall ? [3.9, 1.35, -3.35] : [3.3, 1.3, -3.7], fov: tall ? 62 : 52 }), { inS: 0.5 }); },
+            film.shot((r, tall) => ({ eye: tall ? [7.6, 2.05, -0.9] : [6.9, 1.8, -0.7], look: tall ? [4.5, 1.3, -3.5] : [3.3, 1.3, -3.7], fov: tall ? 66 : 52 }), { inS: 0.5 }); },
         update(r, dt, In) {
             if (In.back || rt.kick) return true;
             const on = held || input.interactHeld || !!rt.pullTest && (rt.pullTest === "any" || quiet()), a = st.pull; if (on) { st.pull = Math.min(1, st.pull + dt / VAULT.pull); if (!quiet()) noisy(dt); gr -= dt; if (gr <= 0) { gr = 0.16; tone(70 + Math.random() * 40 + a * 40, 0.2, "sawtooth", quiet() ? 0.025 : 0.06); } }
@@ -113,4 +113,3 @@ export function pull(rt, st, film, { quiet, noisy, free }) {
     }).then(() => st.pull >= 1);
 }
 export const vaultDebug = { DIAL, HOLE, N };
-void ctx;
