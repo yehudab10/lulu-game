@@ -81,7 +81,8 @@ follow the game's sky; Shabbos stays on the real calendar): don't fix those.
   `ctx.guys.met(id)` when she has really talked to somebody. After a favor is used he calls; `ctx.guys.owe(id)` (she did it) makes them
   even, `letDown(id)` = he isn't speaking to her. Your own person's payback is yours to build: listen for `guys:answer { id, what: "coming" }`.
 - `ctx.iltrouble` (il-trouble): `caught({ what, where, who, cost })` = the station takes over. Until it is on main everybody uses
-  `ctx.abroad.deport` through this one check: `(ctx.iltrouble?.caught || ctx.abroad.deport)`.
+  `ctx.abroad.deport` through this one check: `(ctx.iltrouble?.caught || ctx.abroad.deport)`. (ci/il-trouble: built. Optional extras `kind`, `back`; a plain
+  string works; `ctx.abroad.trouble({ … })` is that same check in one call; what it takes + what comes back: `ci-il-trouble.md`.)
 - `ctx.sherut` (il-road): `stop({ id, name, at })` adds a place to the ride; `go(to)`. `ctx.abroad.intercity(to)` stays as the way in.
   A new place (12, 14) registers with `ctx.abroad.addDestination` too, so it can be reached before the sherut lands.
 - `ctx.region.weather()` (il-street): Israel's own weather; nobody else touches `features/atmos` or `seasons`.

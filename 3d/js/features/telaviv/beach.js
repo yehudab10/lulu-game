@@ -132,6 +132,9 @@ const nightNow = () => (ctx.atmos && +ctx.atmos.night) || 0;
 export const beachMode = () => (nightNow() > 0.45 ? "night" : rainNow() ? "rain" : "day");
 /** Has this block of the sand packed up for the night yet? (each at its own moment of the dusk: the beach empties bit by bit) */
 function packed(m) { const c = m.userData.cell || [0, 0], h = Math.abs(Math.sin(c[0] * 12.9898 + c[1] * 78.233) * 43758.5453) % 1; return rainNow() || nightNow() > 0.22 + h * 0.3; }
+/** Stretches of sand another feature keeps clear of umbrellas + towels: fn(x, z) → true (features/ilbeach: her rows). */
+export const KEEP = [];
+const kept = (x, z) => KEEP.some(f => { try { return f(x, z); } catch (e) { return false; } });
 export const FIRE = { x: 34, z: 109 };
 const burning = () => beachMode() === "night" && !fireRests();
 
@@ -148,8 +151,8 @@ export function buildBeach(group) {
     flat(500, BEACH.PROM1 - BEACH.PROM0, 0, (BEACH.PROM0 + BEACH.PROM1) / 2, 0.075, new THREE.MeshStandardMaterial({ map: T.wave, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }));
     // (the sand keeps a warm glow of the promenade's lamps at night — under the night sky's green-blue fill it read as a lawn)
     const sandWarm = { emissive: new THREE.Color("#5A4128"), emissiveMap: T.sand, emissiveIntensity: 0 };
-    B.sandMats = [new THREE.MeshStandardMaterial(Object.assign({ map: T.sand, roughness: 1, color: "#FFFFFF" }, sandWarm)),
-        new THREE.MeshStandardMaterial(Object.assign({ map: T.sand, roughness: 0.6, color: "#BFA878" }, sandWarm, { emissive: new THREE.Color("#3A2A1A") }))];
+    B.sandMats = [new THREE.MeshStandardMaterial(Object.assign({ map: T.sand, roughness: 1, color: "#FFFFFF", polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 }, sandWarm)),       // (ci/il-trouble: the city's paving came up through the sand from some angles)
+        new THREE.MeshStandardMaterial(Object.assign({ map: T.sand, roughness: 0.6, color: "#BFA878", polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -7 }, sandWarm, { emissive: new THREE.Color("#3A2A1A") }))];
     flat(3000, BEACH.SHORE - BEACH.PROM1 + 1, 0, (BEACH.PROM1 + BEACH.SHORE) / 2, 0.04, B.sandMats[0]);
     flat(3000, 12, 0, BEACH.SHORE - 5, 0.05, B.sandMats[1]);
     // the land along the coast beyond the town's ends (sand-coloured, under the promenade line)
@@ -220,7 +223,7 @@ export function buildBeach(group) {
     let n = 0;
     const busy = [];
     for (const rz of [78, 86, 94, 102, 110]) for (let x = -BEACH.X + 3 + (rz % 16 ? 3 : 0); x < BEACH.X - 3; x += 6.6) {
-        if (Math.abs(x - LX) < 9 || (x > 66 && x < 94 && rz < 108) || (x > -74 && x < -40 && rz < 84) || (x > -154 && x < -116 && rz < 104) || inGap(x) && rz === 78) continue;   // (… the beach bar + its dance floor: night.js)
+        if (Math.abs(x - LX) < 9 || (x > 66 && x < 94 && rz < 108) || (x > -74 && x < -40 && rz < 84) || (x > -154 && x < -116 && rz < 104) || inGap(x) && rz === 78 || kept(x, rz)) continue;   // (… the beach bar + its dance floor: night.js)
         n++;
         const jx = x + ((n * 37) % 10) / 10 - 0.5;
         umbrella(D, jx, rz, UMB[n % UMB.length]); folded(F, jx, rz, UMB[n % UMB.length]);

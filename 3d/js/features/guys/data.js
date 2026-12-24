@@ -31,7 +31,7 @@ export const GUYS = [
         evenLine: ["Even! Beautiful! Follow the flag!", "You did me one, I did you one. On your left: friendship."],
         sourLine: ["On your left, a wall. On your right, somebody I don't know.", "*holds the flag up between the two of you*"] },
     { id: "ruchie", name: "Dodah Ruchie", emoji: "🧕", color: "#AD1457", at: "Shivtei Israel Street", pin: "ilhotel:jerusalem:ruchie", does: ["judge", "inspector"], feuds: ["ganz"],
-        knows: "The judge? I know his mother. He was a biter. I don't say that to everybody.",
+        knows: "The judge? I know her mother. She was a biter. I don't say that to everybody.",
         feud: "Mrs. Ganz has had my honey cake recipe since Pesach. She says it's HERS. I say nothing. For an hour, if you have an hour.",
         asks: "The pot, mammele. My big pot. She'll never bring it back by herself. Go get it, and don't eat what she gives you.",
         owesLine: ["Family doesn't owe. But YOU, I owe. Don't tell Ima I said it.", "The soup got there HOT. I heard. I hear everything. I owe you one."],
