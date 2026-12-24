@@ -38,6 +38,17 @@ const TITLES = {
   n8: { kind: "film", text: "THE GAME<br>NOBODY ASKED FOR.", tall: "THE GAME<br>NOBODY<br>ASKED FOR.", y: 0.43, yTall: 0.42 }, n8b: { kind: "film2", text: "We made it anyway.", y: 0.62, yTall: 0.565 },
   n9: { kind: "film", text: "NOT FOR KIDS.", tall: "NOT<br>FOR KIDS.", y: 0.45, yTall: 0.43 }, n9b: { kind: "film2", text: "Your mother will also have questions.", tall: "Your mother will also<br>have questions.", y: 0.585, yTall: 0.56 },
   tAte: { kind: "text", text: "Did you eat?", y: 0.13, yTall: 0.205 },
+  // the new stories (the two huge ones)
+  r1: { kind: "strip", text: "Lend a hand.", y: 0.88, yTall: 0.755 },
+  r2: { kind: "strip", text: "Try a new look.", y: 0.88, yTall: 0.755 },
+  r3: { kind: "strip", text: "Eat something warm.", y: 0.88, yTall: 0.755 },
+  r4: { kind: "strip", text: "Help with the dishes.", y: 0.88, yTall: 0.755 },
+  r5: { kind: "strip", text: "Be a good neighbor.", y: 0.88, yTall: 0.755 },
+  r6: { kind: "strip", text: "Read the small print.", y: 0.88, yTall: 0.755 },
+  r7: { kind: "strip", text: "Let him rest.", y: 0.88, yTall: 0.755 },
+  h1: { kind: "film", text: "SHE WAS HIRED<br>TO GET RID OF HIM.", tall: "SHE WAS<br>HIRED TO GET<br>RID OF HIM.", y: 0.5, yTall: 0.48 },
+  h2: { kind: "film", text: "HE’S VERY HAPPY.", tall: "HE’S VERY<br>HAPPY.", y: 0.5, yTall: 0.48 },
+  h3: { kind: "film", text: "THEN SHE WAS<br>INVITED TO DINNER.", tall: "THEN SHE<br>WAS INVITED<br>TO DINNER.", y: 0.5, yTall: 0.48 },
   // the two big ones
   p5: { kind: "polite", text: "Sorry about that.", y: 0.885, yTall: 0.675 },
   p6: { kind: "polite", text: "Back to driving.", y: 0.885, yTall: 0.675 },
@@ -264,11 +275,54 @@ const bignobody = [
 const pick = (list, want) => want.map(([k, more]) => { const c = list.find(c => c.shot === k || (c.words && c.words[0] && c.black && c.words[0][0] === k)); if (!c) throw new Error("no such cut: " + k); return Object.assign({}, c, more); });
 const bignobodyshort = pick(bignobody, [["jvan", { bars: 1.5 }], ["g1"], ["nbank", { bars: 1 }], ["n2", { bars: 0.85 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["closed", { sec: 2.7 }], ["g2", { bars: 0.85 }], ["jet"], ["tiara", { bars: 0.85 }], ["boat", { bars: 0.75 }], ["g3"], ["speech", { sec: 3 }], ["g4"], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
   ["n7", { bars: 1.5 }], ["nyc", { bars: 1, song: GROOVE + 8 * BAR }], ["pickles", { bars: 1 }], ["swap", { bars: 1 }], ["river", { bars: 1 }], ["gala", { bars: 1.25 }], ["hatch", { bars: 1.5 }], ["g6"], ["nyfly", { bars: 2, song: STOP - 2 * BAR }], ["g7"], ["awaynight", { sec: 5.0 }]]);
-/** The two big films never show the same thing: no shot in both, and no shot of one that is another angle on a shot of the other. */
-const TWINS = [["bank", "nbank"], ["pursuit", "nchase"], ["storm", "nchase"], ["convoy", "nchase"], ["pursuit", "nvan"], ["storm", "nvan"]];
-(() => {
-  const of = l => new Set(l.filter(c => c.shot).map(c => c.shot)), A = of([...bigslow, ...bigslowshort]), B = of([...bignobody, ...bignobodyshort]), both = [...A].filter(k => B.has(k)), twins = TWINS.filter(([a, b]) => (A.has(a) && B.has(b)) || (A.has(b) && B.has(a)));
-  if (both.length || twins.length) throw new Error("the two big films share pictures: " + [...both, ...twins.map(t => t.join(" / "))].join(", "));
+// ── 🎬 THE TWO HUGE ONES: the big films with the new stories in them (shots-huge.js). Nothing of one is in the other, as before. ──
+/** Put cuts in after a shot (or a card, by its first word's id). */
+const at = (list, k) => { const i = list.findIndex(c => c.shot === k || (c.black && c.words[0][0] === k)); if (i < 0) throw new Error("no such cut: " + k); return i; };
+const insert = (list, more) => { list = list.map(c => Object.assign({}, c)); for (const [k, ...cs] of more) list.splice(at(list, k) + 1, 0, ...cs); return list; };
+const INN = { gamma: 1.12, gain: 1.05, sat: 1.05 }, NIGHTIN = { gamma: 1.4, gain: 1.12, sat: 1.05 }, HGR = { gamma: 1.16, gain: 1.06, sat: 1.0 };
+const hugeslow = insert(bigslow, [
+  ["chairs", { shot: "flip", from: 0.0, bars: 1.5, snd: 0, words: [["r1", 0.1, 9]] }],
+  ["couch", { shot: "drface", from: 0.35, bars: 1.75, snd: 0, words: [["r2", 0.1, 9]] }],
+  ["float", { shot: "kugel", from: 0.4, bars: 1.25, snd: 0, words: [["r3", 0.05, 9]], grade: INN }, { shot: "dishes", from: 0.0, bars: 1.5, snd: 0, words: [["r4", 0.1, 9]] }],
+  ["isle", { shot: "inch", from: 0.0, bars: 1.5, snd: 0, words: [["r5", 0.1, 9]], grade: NIGHTIN }],
+  ["camels", { shot: "print2", from: 0.5, bars: 1.75, snd: 0, words: [["r6", 0.05, 9]], zoom: { wide: [1.25, 0.32, 0.5], tall: [1.12, 0.5, 0.45] } }],
+  ["piano", { shot: "boss", from: 0.7, bars: 2.25, snd: 2, words: [["r7", 0.1, 9]] }],
+]);
+/** The song goes back twelve bars (its own phrases) at this shot, so the longer first half still ends before its big hit. */
+const again = (list, k) => { const j = at(list, k), i = at(list, "boom"); list[j] = Object.assign({}, list[j], { song: BOOM + (list.slice(i, j).reduce((n, c) => n + c.bars, 0) - 12) * BAR }); return list; };
+again(hugeslow, "bird");
+const hugeslowup = again(insert(slowkeep(hugeslow, { boom: 2, pursuit: 1.5, coaster: 1.25, chairs: 1.5, flip: 1.5, camel: 1.5, couch: 1.25, drface: 1.75, float: 1.5, kugel: 1.25, dishes: 1.25, bird: 1.5, inch: 1.5, knight: 1.25, shuk: 1.25, camels: 1.5, print2: 1.75, piano: 1.25, boss: 2.25, storm: 2, hoops: 1.75, snow: 1.5, parade: 1.25, gym: 1.25, qtrain: 0.75, beach: 1, fly: 1.75, ball: 2.5 }).map(c => { c = Object.assign({}, c); if (!["boom", "ball", "away"].includes(c.shot)) delete c.song; return c; }), []), "bird");
+toStop(hugeslowup, "storm", c => c.shot === "ball");
+const hugeslowshort = toStop(slowkeep(hugeslow, { boom: 1.75, pursuit: 1.25, coaster: 1.25, flip: 1.25, drface: 1.5, camel: 1.25, kugel: 1, dishes: 1, inch: 1.25, camels: 1.25, boss: 2.25, storm: 1.75, hoops: 1.5, gym: 1, fly: 1.5, ball: 2.25 }).map(c => { c = Object.assign({}, c); if (!["boom", "ball", "away"].includes(c.shot)) delete c.song; return c; }), "storm", c => c.shot === "ball");
+const DINNER = [
+  card(1.6, [["h3", 0.05, 99]], { stop: true, bars: undefined, sec: 2.1, hit: 0.8, bed: 1 }),
+  { shot: "hgtable", from: 0.2, sec: 3.2, snd: -4, hit: 0.7, grade: HGR },
+  { shot: "hgsoup", from: 0.4, sec: 2.4, snd: 0, hit: 0.5, grade: HGR },
+  { shot: "hgpoint", from: 1.15, sec: 2.3, snd: 0, hit: 0.7, grade: HGR },
+  { shot: "hgcarry", from: 0.6, sec: 2.9, snd: 0, hit: 0.5, grade: HGR },
+  { shot: "hgforks", from: 0.6, sec: 2.2, snd: 0, hit: 0.5, grade: HGR },
+  { shot: "hgduck", from: 0.3, sec: 2.6, snd: 3, bedEnd: true, grade: HGR },
+  { shot: "hgcake", from: 1.7, bars: 1.5, snd: 2, grade: HGR, song: STOP - 4 * BAR },
+];
+const hugenobody = (() => {
+  let l = insert(bignobody, [
+    ["n5", { shot: "bkopen", from: 0.1, bars: 1.75, snd: 0, hit: 0.7, grade: { sat: 0.85, gamma: 1.05 } }],
+    ["speech", card(1.35, [["h1", 0.05, 99]]), { shot: "hitphoto", from: 0.7, sec: 2.7, snd: 2, hit: 0.8 }, card(0.9, [["h2", 0.05, 99]]), { shot: "corn", from: 1.0, bars: 1.5, snd: 0, hit: 0.5 }],
+    ["g4", { shot: "fedsmen", from: 0.4, bars: 1.25, snd: 0, hit: 1, grade: NOIR }],
+    ["swap", { shot: "board", from: 0.0, bars: 1.25, snd: 0 }],
+  ]);
+  l[at(l, "nbank")] = { shot: "bkwalk", from: 0.2, bars: 1.5, snd: -3, hit: 1, grade: { sat: 0.8, gamma: 1.1, gain: 1.02 } }; l[at(l, "vault")] = { shot: "bkdial", from: 0.15, sec: 2.2, snd: 3, hit: 0.8, grade: { sat: 0.8, gamma: 1.12, gain: 1.03 } };
+  l = l.filter(c => !["jet", "cabin", "exchange"].includes(c.shot)); l.splice(at(l, "g6"), 1, ...DINNER); return l;
 })();
-module.exports = { bigslow, bigslowup: bigslow, bigslowshort, bignobody, bignobodyup: bignobody, bignobodyshort, nobody, nobodyup: nobody, BAR, TITLES, wide, tall, story, slow: slow("wide"), slowup: slow("tall") };
+const hugenobodyup = pick(hugenobody, [["jvan", { bars: 1.5 }], ["g1", { bars: 1 }], ["bkwalk", { bars: 1.25 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 2 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["bkopen", { bars: 1.5 }], ["closed", { sec: 2.6 }], ["g2", { bars: 0.85 }], ["crane", { bars: 0.75 }], ["tiara", { bars: 0.75 }], ["boat", { bars: 0.75 }], ["g3"], ["speech", { sec: 2.9 }], ["h1", { bars: 1.25 }], ["hitphoto", { sec: 2.6 }], ["h2"], ["corn", { bars: 1.25 }], ["g4"], ["fedsmen", { bars: 1.1 }], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
+  ["n7", { bars: 1.5 }], ["nyc", { bars: 1.25 }], ["pickles", { bars: 1 }], ["swap", { bars: 1 }], ["board", { bars: 1 }], ["gala", { bars: 1.25 }], ["hatch", { bars: 1.5 }], ["h3", { sec: 1.9 }], ["hgtable", { sec: 2.9 }], ["hgsoup", { sec: 2 }], ["hgpoint", { sec: 2.1 }], ["hgcarry", { sec: 2.6 }], ["hgduck", { sec: 2.3 }], ["hgcake", { bars: 1.5 }], ["nyfly", { bars: 2.5 }], ["g7", { sec: 2.2 }], ["n8", { sec: 2.3 }], ["awaynight", { sec: 4.6 }]]);
+const hugenobodyshort = pick(hugenobody, [["g1", { bars: 1, bed: 1 }], ["bkwalk", { bars: 1 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 1.8 }], ["n3", { bars: 0.9 }], ["don", { sec: 3.1 }], ["n5"], ["bkopen", { bars: 1.25 }], ["closed", { sec: 2.5 }], ["h1", { bars: 1.2 }], ["hitphoto", { sec: 2.5 }], ["h2"], ["corn", { bars: 1.1 }], ["g4"], ["fedsmen", { bars: 1 }], ["raid", { sec: 2.5 }],
+  ["n7", { bars: 1.4 }], ["nyc", { bars: 1 }], ["swap", { bars: 1 }], ["gala", { bars: 1 }], ["hatch", { bars: 1.5 }], ["h3", { sec: 1.8 }], ["hgtable", { sec: 2.5 }], ["hgpoint", { sec: 1.9 }], ["hgcarry", { sec: 2.3 }], ["hgduck", { sec: 2.1 }], ["nyfly", { bars: 2, song: STOP - 2 * BAR }], ["g7", { sec: 2.1 }], ["awaynight", { sec: 4.4 }]]);
+/** Two films that go out together never show the same thing: no shot in both, and no shot of one that is another angle on a shot of the other. */
+const TWINS = [["bank", "nbank"], ["pursuit", "nchase"], ["storm", "nchase"], ["convoy", "nchase"], ["pursuit", "nvan"], ["storm", "nvan"]];
+for (const [one, two] of [[[bigslow, bigslowshort], [bignobody, bignobodyshort]], [[hugeslow, hugeslowup, hugeslowshort], [hugenobody, hugenobodyup, hugenobodyshort]]]) {
+  const of = l => new Set(l.flat().filter(c => c.shot).map(c => c.shot)), A = of(one), B = of(two), both = [...A].filter(k => B.has(k)), twins = TWINS.filter(([a, b]) => (A.has(a) && B.has(b)) || (A.has(b) && B.has(a)));
+  if (both.length || twins.length) throw new Error("two films share pictures: " + [...both, ...twins.map(t => t.join(" / "))].join(", "));
+}
+module.exports = { hugeslow, hugeslowup, hugeslowshort, hugenobody, hugenobodyup, hugenobodyshort, bigslow, bigslowup: bigslow, bigslowshort, bignobody, bignobodyup: bignobody, bignobodyshort, nobody, nobodyup: nobody, BAR, TITLES, wide, tall, story, slow: slow("wide"), slowup: slow("tall") };
 if (require.main === module) console.log(JSON.stringify(module.exports));
