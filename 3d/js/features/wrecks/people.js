@@ -56,7 +56,7 @@ export const BUYERS = {
         deal: { ask: "The price seems rather… contemporary.", a: [["It comes with the dust", "good", "With the… ORIGINAL dust? …Where do I sign. Do you have an old pen?"], ["It's been that price since 1962", "plain", "Hm! That's not true. But it's a lovely thing to say."], ["I can have it renovated by Thursday", "bad", "GET AWAY from the skirting board!"]] },
         door: "I found another newspaper under the newspaper. Come in. Don't step anywhere.", back: "The ceiling came down on 1962. All of it. The whole YEAR." },
 };
-export const GETZEL = { name: "Cousin Getzel", emoji: "🧢", color: "#F9A825", key: "npcMan", colors: { Top: "#F9A825", Bottom: "#4E342E", Hair: "#212121" },
+export const GETZEL = { name: "Cousin Fishel", emoji: "🧢", color: "#F9A825", key: "npcMan", colors: { Top: "#F9A825", Bottom: "#4E342E", Hair: "#212121" },
     hi: ["Don't tell me anything! I'll take it! How is it? DON'T TELL ME!", "Cash. No looking. If I look, I'll know, and if I know, it's worth less."],
     done: "Beautiful. I'll sell it to somebody who also doesn't look. We're a very old family." };
 

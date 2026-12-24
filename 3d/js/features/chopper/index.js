@@ -5,7 +5,7 @@
 //  data.js numbers + words · place.js where it stands (town data, pure) · model.js what is built · path.js the way through the air (pure) ·
 //  fly.js the trip · cloud.js the way to a town with a ground of its own · wash.js the wind off the blades · sound.js the blades · index.js the sites, the people, the shoe
 //
-//  ctx.chopper = { on, flying, sites(), offers() → what she is offered here, book("far" | "lake" | "jfk" | "manhattan" | "round" | "hall"), debug }
+//  ctx.chopper = { on, flying, sites(), offers() → what she is offered here, book("far" | "lake" | "jfk" | "manhattan" | "round" | "hall"), more: [fn(site) → { label, act }] (what else he has for her at his desk), debug }
 //  events: chopper:board { from, to } · chopper:up { from, to } · chopper:wind { x, z, r } · chopper:down { at, how, round }
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
@@ -37,7 +37,8 @@ import * as Gold from "./gold.js";
 import { hookSeat, debug as showDebug } from "./show.js";
 
 const S = store("chopper", { v: 1, trips: 0, spent: 0, perfect: 0, pool: 0, shoes: 0, told: 0, met: 0, noise: 0, petition: 0, feld: "", feldFlew: 0, blech: 0, permit: 0, shown: 0, roofs: 0, toilet: 0, mine: 0, gilt: 0, owing: 0, day: 0, guest: 0 });
-const C = { call: null, site: null, wash: null, shoe: null, talking: false, t: 0, force: { shut: null, storm: null } };
+/** more: what else he has for her at his desk (features/outwork): fn(site) → { label, act(io) → true: she's gone } | null. */
+const C = { more: [], call: null, site: null, wash: null, shoe: null, talking: false, t: 0, force: { shut: null, storm: null } };
 const TO = { midwood: "lakewood", lakewood: "midwood" };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 export const live = () => SWITCH.on && !dina() && ctx.enabled("chopper");
@@ -185,8 +186,8 @@ async function talk() {
         if (!p) return void (await dlgSay("Hoch Air", T.away ? L.hall.away : L.shabbos, { emoji: "🚁" })); if (T.backLine) { T.backLine = false; await dlgSay(HOCH.name, pick(L.hall.back), io); } const no = refuse(); if (no) return void (await dlgSay(HOCH.name, no, io));
         let hi = S.met && Math.random() < 0.5 ? pick(L.bus) : S.met ? pick(L.hello) : L.hello[0]; S.met = (S.met || 0) + 1; let why = false;
         for (;;) {
-            const O = offers(), rows = [...O.map(o => o.label), ...(S.permit || !S.roofs ? [] : [L.hall.cousin]), ...(S.mine || S.trips < OWN.after ? [] : [L.own.ask]), ...(S.mine && !S.gilt ? [L.own.gild(OWN.gold)] : []), ...(why || S.trips > 1 ? [] : [L.where.why]), L.where.no], i = await choose(HOCH.name, hi, rows, io); if (i == null || i < 0 || C.site !== T) return;
-            if (rows[i] === L.where.no) return; if (rows[i] === L.where.why) { why = true; hi = pick(L.whyPilot); continue; } if (rows[i] === L.own.ask) { const j = await choose(HOCH.name, L.own.pitch(OWN.price), [L.own.yes(OWN.price), L.where.no], io); if (j === 0) { const was = S.mine; hi = Own.buy(S); if (S.mine && !was) T.heli.paint(...Own.paint(S)); } else hi = pick(L.hello); continue; }
+            const O = offers(), X = C.more.map(f => { try { return f(T); } catch (e) { return null; } }).filter(Boolean), rows = [...O.map(o => o.label), ...X.map(x => x.label), ...(S.permit || !S.roofs ? [] : [L.hall.cousin]), ...(S.mine || S.trips < OWN.after ? [] : [L.own.ask]), ...(S.mine && !S.gilt ? [L.own.gild(OWN.gold)] : []), ...(why || S.trips > 1 ? [] : [L.where.why]), L.where.no], i = await choose(HOCH.name, hi, rows, io); if (i == null || i < 0 || C.site !== T) return;
+            if (rows[i] === L.where.no) return; const x = X.find(q => q.label === rows[i]); if (x) { if (await x.act(io)) return; hi = pick(L.hello); continue; } if (rows[i] === L.where.why) { why = true; hi = pick(L.whyPilot); continue; } if (rows[i] === L.own.ask) { const j = await choose(HOCH.name, L.own.pitch(OWN.price), [L.own.yes(OWN.price), L.where.no], io); if (j === 0) { const was = S.mine; hi = Own.buy(S); if (S.mine && !was) T.heli.paint(...Own.paint(S)); } else hi = pick(L.hello); continue; }
             if (rows[i] === L.own.gild(OWN.gold)) { hi = Own.gild(S); T.heli.paint(...Own.paint(S)); continue; }
             if (rows[i] === L.hall.cousin) { const j = await choose(HOCH.name, `${Roof.offerLine()}`, [`Take one · ${Roof.price()} coins`, L.where.no], io); hi = j === 0 ? Roof.buyPermit(S) : pick(L.hello); continue; }
             if (O[i].id === "hall") await dlgSay(HOCH.name, pick(L.hall.warn), io);
@@ -264,4 +265,4 @@ on("boot", () => {
     if (ctx.pins && ctx.pins.add) for (const t of Object.keys(SITES)) { const p = inTown(t, t === "midwood" ? BASE.desk.x : 0, 8.6); try { ctx.pins.add({ id: `${t}:chopper`, town: t, local: [Math.round(p.x), Math.round(p.z)], cat: "town", icon: "🚁", name: "Hoch Air", sub: t === "midwood" ? "a helicopter to Lakewood, JFK or Manhattan" : "a helicopter to Midwood or JFK", good: () => "It goes up. It comes right back down." }); } catch (e) { console.error("[chopper] pin", e); } }
 });
 
-ctx.chopper = { get on() { return live(); }, get flying() { return !!R.on; }, get phase() { return R.on ? R.on.phase : ""; }, sites: () => [...Object.keys(SITES), "jfk", ...Object.keys(POSTS)], site: () => C.site, siteAt, offers, book, gold: Gold, debug: { S, C, R, FLY, build, drop, talk, fly, landed, wear, abort, show: showDebug, Block, Roof, Own, goAlong, calling, home: () => home(C.site) } };
+ctx.chopper = { get on() { return live(); }, get flying() { return !!R.on; }, get phase() { return R.on ? R.on.phase : ""; }, sites: () => [...Object.keys(SITES), "jfk", ...Object.keys(POSTS)], site: () => C.site, siteAt, offers, book, more: C.more, gold: Gold, debug: { S, C, R, FLY, build, drop, talk, fly, landed, wear, abort, show: showDebug, Block, Roof, Own, goAlong, calling, home: () => home(C.site) } };

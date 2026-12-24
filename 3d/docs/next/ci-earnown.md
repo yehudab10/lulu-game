@@ -54,10 +54,18 @@ Best mixed player: + ≤ 15 % with landing B counted.
 - Shabbos / Yom Tov: nobody sells, visits or works; she may walk in and look.
 - Friends (Free Roam): the outside + "join her inside" from one short text on the group's own update; they look, they don't work. 0 messages.
 
-## Landing B: OUT TO WORK (after A)
+## Landing B: OUT TO WORK (`features/outwork/`, `ctx.outwork`, `data.js › SWITCH`, `?outwork=0` off)
 
-The yacht rented for a party with her as captain · her helicopter for a nervous passenger · her penthouse / a wreck as a film set · her cars in a
-parade. Each: a few minutes of her hands, running costs off first, nothing unattended, the same people don't come twice in a week.
+The dear toys go out to work when SHE works them. Four jobs, one purse: `pay = what it costs to run + fair work × how well`, and the same people
+don't come twice in a week: the next job of a kind pays 1 / (1 + 0.45 × how many they remember), and they forget half in two hours of play (`rules.js`; a share, not a number: the first draft forgot by numbers, and twice a day paid LESS in all than once). Never refused: she can always go again
+for less. Nothing happens without her hands.
+
+| job | who asks, where | what she does |
+|---|---|---|
+| 🛥️ the ship for a party | Mr. Knotkin's table, once a ship is hers | takes the wheel as always, with twelve guests' worth of trouble: somebody turns green in every sharp turn, "the HORN, for the picture", "slower, the SOUP", and at the green lady a man goes down on one knee: hold it still |
+| 🚁 a nervous passenger | Captain Hoch, once the helicopter is hers | flies him; he's on the folding stool; her stick makes him worse, her answers better; the letter on the pad |
+| 🎬 a film in her place | a woman with a clipboard puts her head in at her wreck, her house, her penthouse | QUIET ON SET: three takes; the pipe, the phone, the neighbor, her own stomach: run and stop each before the line is over. Then the director would like to move a wall |
+| 🎺 a parade | the Grand Marshal by City Hall, once she has three cars | drives the first of them behind a band that stops without a reason; candy on the drum; her other cars follow with her cousins in them |
 
 ## On the clock (landing A, `ctx.time`, a player who never stands still: `WORK_ONLY=clock KIND=0|1` of `wreckswork`)
 
@@ -80,7 +88,14 @@ parade. Each: a few minutes of her hands, running costs off first, nothing unatt
 | greedy: painted over, broomsticks, back to back | −1,660, worse every time |
 
 The best mixed player of `ci/paywell`'s table (crook's week in): 3,498 → 3,733 an hour at 1 h a day (+7 %), 3,061 → 3,401 at 4 h (+11 %). Landing B has
-to fit in what is left of 15 %. An ordinary house: 67 a day for 7,000; a wreck kept: ~71 for ~3,000 and her work.
+to fit in what is left of 15 % (it does: below). An ordinary house: 67 a day for 7,000; a wreck kept: ~71 for ~3,000 and her work.
+
+## What B pays (`scripts/money-benchmark.mjs`, group "out to work")
+
+A perfect go over the running costs: ship 460 (+10 % a size), helicopter 350, film 350 (Gelt Street +15 %), parade 320 + 14 a car past three. Once a day each, played well,
+that is ~2,550 coins an hour of its own minutes (~26 minutes a day for all four); one kind only, over and over: 660 an hour in the first hour, 343 by the fourth, under the honest bar
+(951). The best mixed player stays where wrecks put them: +6.7 % at 1 h a day, +9.2 % at 2, +11.1 % at 4 (their other work is as good); it lifts everybody else.
+The first draft forgot by numbers, and twice a day paid less in ALL than once: now they forget a share, and the pay thins by 1 / (1 + 0.45 n).
 
 ## Decided
 
@@ -93,4 +108,5 @@ to fit in what is left of 15 %. An ordinary house: 67 a day for 7,000; a wreck k
 ## Log
 
 - 2026-12-23: plan.
+- 2026-12-24: landing B built, ON (`features/outwork/`): all four jobs, played by tests start to finish, sideways and upright. The wrecks' cousin is Fishel now (the cinema has a Getzel).
 - 2026-12-24: landing A built, ON. Two players tried (`wrecksfriends`). Pictures: `scripts/looktest/wrecks.js`.

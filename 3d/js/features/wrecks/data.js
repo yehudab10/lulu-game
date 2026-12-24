@@ -14,7 +14,7 @@ export const TUNE = {
     base: 0.76, quality: 1600, taste: 1450, noise: 0.03,
     haggle: { good: 1.06, plain: 1, bad: 0.93 },
     again: 0.95,                          // the same people at a second open house pay this × (they've seen it)
-    getzel: 0.72,                         // cousin Getzel: this × what somebody without any taste would pay, cash, no questions
+    getzel: 0.72,                         // cousin Fishel: this × what somebody without any taste would pay, cash, no questions
     // kept: what the realtor's book says it is worth, and how much more than an ordinary house's rent it brings (× quality)
     keep: { base: 0.76, quality: 1600, plus: 600, rent: 1.0 },
     // a cover-up: shown at the open house as `shown`; each visitor may find it; and after the sale it comes back

@@ -63,7 +63,7 @@ export function offer(r, b, o = {}) {
     const q = quality(r, b), n = (T.base * r.ask + T.quality * q * q + T.taste * taste(r, b)) * tired(o.hot || 0) * (T.haggle[o.haggle] || 1) * (o.again ? T.again : 1) * (1 + T.noise * (h01(`${r.seed}|${b}|n`) * 2 - 1));
     return to10(n);
 }
-/** Cousin Getzel, who doesn't look. */
+/** Cousin Fishel, who doesn't look. */
 export const getzel = (r, hot = 0) => { const q = quality(r); return to10((T.base * r.ask + T.quality * q * q) * T.getzel / T.base * 0.9 * tired(hot)); };
 /** Kept: { worth (the realtor's book), good (× an ordinary rent) } */
 export function kept(r) { const q = quality(r, null, true); return { worth: Math.round((T.keep.base * r.ask + T.keep.quality * q * q + T.keep.plus * q) / 50) * 50, good: +(1 + T.keep.rent * q).toFixed(2) }; }

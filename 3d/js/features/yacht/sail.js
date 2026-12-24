@@ -21,7 +21,7 @@ import { PP, luluSays } from "./people.js";
 import { BK } from "./broker.js";
 import * as SND from "./sound.js";
 
-export const SL = { on: false, K: null, M: null, g: null, view: 0, yaw: 0, pitch: 0, c: null, l: null, horns: 0, hornT: 0, sayT: 0, log: [], auto: false, others: [], force: {}, phase: "" };
+export const SL = { on: false, K: null, M: null, g: null, view: 0, yaw: 0, pitch: 0, c: null, l: null, horns: 0, hornT: 0, sayT: 0, log: [], auto: false, others: [], force: {}, phase: "", shot: null };          // shot(cam, dt) → true: somebody else holds the lens for a moment (features/outwork: a party on her decks)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const _v = new THREE.Vector3(), _l = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3();
 const cap = () => PP.list.captain && PP.list.captain.p && PP.list.captain.p.obj;
@@ -176,6 +176,7 @@ function done(me, F, cut) {
 function camera(dt, me) {
     const K = SL.K, S0 = SHIPS[K.tier], cam = ctx.camera, tall = cam.aspect < 1; let fov = tall ? 72 : 56; SL.yaw += (input.lookDX || 0) - (input.lookX || 0) * dt * 1.7; SL.pitch = clamp(SL.pitch + (input.lookDY || 0) - (input.lookY || 0) * dt * 1.2, -0.7, 0.8);
     if (Math.abs(input.lookX || 0) + Math.abs(input.lookY || 0) + Math.abs(input.lookDX || 0) > 0.001) SL.lookT = 2.5; else if ((SL.lookT -= dt) < 0) { SL.yaw *= Math.exp(-dt * 1.4); SL.pitch *= Math.exp(-dt * 1.4); }
+    if (SL.phase === "sail" && SL.shot && SL.shot(cam, dt)) { SL.c = null; ctx.cam.snap(); return true; }
     const O = (x, y, z, to) => to.set(ORIGIN.x + x, y, ORIGIN.z + z), lead = K.turnRate * 1.5;
     if (SL.phase === "cast" || SL.phase === "dock") { O(BERTH.x - 30, 7 + SL.pt * 0.5, BERTH.z - 26, _v); O(BERTH.x + 14, 4, K.z, _l); fov = tall ? 78 : 58; }
     else if (SL.view === 0) { const a = K.a + SL.yaw + lead * 0.6, d = S0.L * (tall ? 0.62 : 0.5) + 24, h = (S0.L * 0.17 + 13) * (1 + SL.pitch * 0.9), p = SEA.at(K, S0.L * 0.34), q = SEA.at(K, S0.L * 0.86 + 12); O(p.x - Math.cos(a) * d, Math.max(4, h), p.z - Math.sin(a) * d, _v); O(q.x, 1.5, q.z, _l); if (Math.abs(SL.yaw) > 0.05) { const c = SEA.at(K, S0.L * 0.45); O(c.x + Math.cos(a) * 20, 4, c.z + Math.sin(a) * 20, _l); } }
