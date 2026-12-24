@@ -25,7 +25,7 @@ const H = {
   /** A quiet street in the snow: a little wind (the rides' own), and her steps when steps > 0 (s between two). */
   winter: (s, steps = 0) => s.L(`Promise.all([import("./js/features/coneypark/kit.js"), import("./js/features/life/sounds.js")]).then(([K, S]) => { let n = 0.1; __T.upd.push((t, dt) => { K.rush(0.32 + 0.12 * Math.sin(t * 1.7), 300 + 60 * Math.sin(t * 0.9)); if (${steps} && (n -= dt) <= 0) { n += ${steps}; const p = __lulu3d.ctx.foot.obj.position; S.play("lifeStepSnow", { x: p.x, y: 0.1, z: p.z }, { vol: 1 }); } }); return Object.keys(K).join(); })`),
   /** (the nudge over her parked car is for a player who looks for it) */
-  noMarker: s => s.L(`import("./js/features/world/home.js").then(m => { m.home.group.traverse(o => { if (o.name === "HomeCarMarker") o.scale.setScalar(0); }); return 1; })`),
+  noMarker: s => s.L(`import("./js/features/world/home.js").then(m => { m.home.group.traverse(o => { if (o.name === "HomeCarMarker") o.scale.setScalar(0); }); __T.upd.push(() => { const M = m.home.group.getObjectByName("HomeCarMarker"); if (M) M.scale.setScalar(0); }); Object.defineProperty(m.home.people.ima.obj, "visible", { get: () => true, set() { } }); return 1; })`),
   gold: s => s.g(`(() => { const c = ctx.carcare.cond("pink"); c.gold = 1; c.rub = 0; return 1; })()`),
   /** Where Ima stands and which way she looks. */
   ima: s => H.noMarker(s).then(() => s.L(`import("./js/features/world/home.js").then(m => { const o = m.home.people.ima.obj; return { x: o.position.x, y: o.position.y, z: o.position.z, h: o.rotation.y, her: __lulu3d.ctx.foot.obj.position, car: __lulu3d.ctx.foot.parkedCar && { x: __lulu3d.ctx.foot.parkedCar.x, z: __lulu3d.ctx.foot.parkedCar.z, h: __lulu3d.ctx.foot.parkedCar.h } }; })`)),
@@ -191,7 +191,7 @@ const SHOTS = {
   // the whole car, in gold
   gold: { dur: 1.8, async setup(s) {
     await H.run(s); await H.sky(s, "golden"); await s.g(`(() => { const c = ctx.carcare.cond("pink"); c.gold = 1; c.rub = 0; if (ctx.carcare.debug && ctx.carcare.debug.refresh) ctx.carcare.debug.refresh(); return Object.keys(ctx.carcare.debug || {}); })()`).then(k => console.log("   ", String(k)));
-    await H.road(s, 9880, 22); await H.auto(s, 22); await H.noCoins(s); await s.frames(60);
+    await s.css("#banterBubbles{display:none!important}"); await H.road(s, 9880, 22); await H.auto(s, 22); await H.noCoins(s); await s.frames(60);
     await H.cam(s, [{ t: 0, p: [-5.5, 0.7, 6], l: [0, 0.8, 0], f: 42 }, { t: 4, p: [-5.2, 1.2, -1], l: [0, 0.8, 0.6], f: 42 }], H.CAR);
   } },
   // the yacht at sea, and its horn
@@ -207,13 +207,18 @@ const SHOTS = {
   } },
   // home again: snow, everything she came back with, and Ima in the doorway
   back: { dur: 5.2, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
-    await H.gold(s); await H.home(s, { weather: "snow", k: 1 }); const I = await H.ima(s); await s.g(`(window.__talk = null, ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await s.g(`(() => { for (const id of ["mw_camel"]) { const D = ctx.clothes; if (D.debug.wear.addOwned) D.debug.wear.addOwned(id); D.wear(Object.assign({}, D.current(), { outer: id })); } return JSON.stringify(ctx.clothes.current()); })()`).then(x => console.log("    wears", x));
+    await H.gold(s); await H.home(s, { time: "dawn", weather: "snow", k: 1 }); const I = await H.ima(s); await s.g(`(window.__talk = null, ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await s.g(`(() => { for (const id of ["mw_camel"]) { const D = ctx.clothes; if (D.debug.wear.addOwned) D.debug.wear.addOwned(id); D.wear(Object.assign({}, D.current(), { outer: id })); } return JSON.stringify(ctx.clothes.current()); })()`).then(x => console.log("    wears", x));
     await s.frames(160); await H.winter(s); await H.at(s, 1.6, `ctx.foot.person.act("pocket", 1.2)`); await H.at(s, 3.3, `ctx.foot.person.act("shrug", 1.6)`);
     await H.cam(s, s.tall ? [{ t: 0, p: [0.72, 1.92, -1.2], l: [-0.4, 1.22, 3.4], f: 55 }, { t: 2.2, p: [0.7, 1.88, -0.95], l: [-0.35, 1.25, 3.4], f: 54 }, { t: 5.2, p: [0.62, 1.75, 0.5], l: [0.25, 1.3, 3.2], f: 46 }] : [{ t: 0, p: [1.1, 1.9, -0.75], l: [-0.9, 1.15, 3.4], f: 50 }, { t: 6, p: [0.7, 1.7, 0.7], l: [-0.35, 1.25, 3.4], f: 44 }], H.fix(I));
   } },
+  // …and Ima, who isn't worried
+  ima: { dur: 2.6, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
+    await H.home(s, { time: "dawn", weather: "snow", k: 1 }); const I = await H.ima(s); await s.g(`(window.__talk = null, true)`); await s.frames(160); await H.winter(s);
+    await H.cam(s, s.tall ? [{ t: 0, p: [-0.95, 1.5, 3.0], l: [0.02, 1.5, 0], f: 40 }, { t: 2.6, p: [-0.8, 1.5, 2.6], l: [0.02, 1.55, 0], f: 38 }] : [{ t: 0, p: [-0.8, 1.6, 2.6], l: [0.22, 1.62, 0], f: 30 }, { t: 2.6, p: [-0.7, 1.6, 2.3], l: [0.18, 1.66, 0], f: 28 }], H.fix(I));
+  } },
   // …from the street: the house in the snow, a gold car in the driveway, and her
   home2: { dur: 2.6, open: { f: { worldHome: { starts: 5, drives: 3, wayHint: 1 } } }, async setup(s) {
-    await H.gold(s); await H.home(s, { weather: "snow", k: 1 }); const I = await H.ima(s); await s.g(`(window.__talk = null, ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await s.frames(150);
+    await H.gold(s); await H.home(s, { time: "dawn", weather: "snow", k: 1 }); const I = await H.ima(s); await s.g(`(window.__talk = null, ctx.jewels.give("h4"), ctx.jewels.putOn("h4"), true)`); await s.frames(150);
     const w = [I.x + 0.3 * Math.cos(I.h) + Math.sin(I.h) * 8.6, I.z - 0.3 * Math.sin(I.h) + Math.cos(I.h) * 8.6], v = [-Math.sin(I.h) * 1.7, -Math.cos(I.h) * 1.7];
     await s.g(`(() => { const L = ctx.foot.debug.F.lulu; let k = 0; return ctx.foot.script({ noPickups: true, update(dt) { k += T.on ? dt : 0; L.obj.position.set(${w[0]} + ${v[0]} * k, 0.03, ${w[1]} + ${v[1]} * k); L.obj.rotation.y = ${I.h + Math.PI}; L.update(dt, { walk: 1.7 }); return true; } }); })()`); await s.frames(8); await H.winter(s, 0.42);
     await H.cam(s, s.tall ? [{ t: 0, p: [-2.6, 1.5, 15.5], l: [-2.9, 2.7, 0], f: 60 }, { t: 2.6, p: [-2.4, 1.5, 14.6], l: [-2.7, 2.7, 0], f: 60 }] : [{ t: 0, p: [-3.2, 1.3, 15.2], l: [-3.1, 2.0, 0], f: 46 }, { t: 2.6, p: [-2.9, 1.3, 14.2], l: [-2.9, 2.0, 0], f: 46 }], H.fix(I));

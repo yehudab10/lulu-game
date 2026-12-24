@@ -94,7 +94,7 @@ def lut(gr): x = np.arange(256) / 255; y = np.clip(x * gr.get("gain", 1), 0, 1) 
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", A, "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", "24" if DRAFT else "17", "-maxrate", "14M", "-bufsize", "20M",
     "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-g", "60", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
 for c in cuts:
-    n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade"); L = lut(gr) if gr else None
+    n = c["f1"] - c["f0"]; src = (np.zeros((h, w, 3), np.uint8) + np.array([20, 12, 24], np.uint8) for _ in range(n)) if c.get("black") else take(c["shot"], round(c["from"] * FPS), n); gr = c.get("grade", {"gamma": 0.95, "sat": 1.1}); L = lut(gr) if gr else None
     for i, im in enumerate(src):
         if L is not None:
             im = L[im]; k = gr.get("sat", 1)
