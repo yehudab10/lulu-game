@@ -24,7 +24,10 @@ The clinic is a PLACE: one door for everybody (`SCHEMES.faces.fixed`, `front.js 
 Both slices are built, ON. Evil got small optional hooks for a scheme that brings its own things (ARCHITECTURE › Dr. Lulu); `lulu/npc.js` got `ownBake` (one person's own figure).
 ## Money, measured (2026-12-24)
 `drlulupace` and `bossnappace` time the real scenes on the game's clock + a person's reading and dragging: a face 45 s (`PLAYERS.face` 0.75), a meeting under 3 min (`T.mins`). With that the fee is 32: good hands ~1,040 an hour (their best dial ~1,100, a long day ~830), so-so hands a little under nothing, greed loses.
+## The same room for whoever is in it (2026-12-24, the fourth landing)
+- **The clinic** (`drlulu/bench.js`, `d.x.dlb`, only while a friend is inside): a friend sees the doctor's own bench and whoever is in the chair, the face changing under her hands, out of the door with it. Strangers: nothing, on purpose; the door is locked for whoever has no key and wasn't asked, so there is nobody to show it to. A story's customer (Fleck, Dr. Fine, Goldie Glick) is the doctor's own secret and isn't sent.
+- **The boss** (`bossnap/seen.js`, `d.x.bn` with an empty first field, only while a friend is in that office): a friend who isn't in the meeting sees hers do what the other one's does, not a second one at his desk.
+- **Carried out** (`bossnap/carry.js`, `ctx.hands` kind `carry`, id `bossnap:out:<company>:<ten minutes>`): the thing stands ready on every screen in that office, so a stranger who is up there sees him go by and may take a corner. No `ctx.hands` → straight to the elevator, as before. Nobody is paid for a corner. Every eight seconds reception looks up (`LOOKS`, by `ctx.hands.clock()`, so on every screen at once) and nothing moves till she's done: `pace` of `ctx.hands`, from ci/manyhands' next landing; without it she doesn't look.
+- The envelope is settled when the elevator opens: a friend who reads slowly no longer gets a whole one.
 ## Left
-- `ctx.hands` (ci/manyhands): carrying the boss out asleep in his chair. Goes in when it is on main.
-- Two friends in one office who are NOT playing the meeting together: the watcher sees her friend walk about, but her own boss at his own desk (corporate's people are each screen's own).
-- The clinic has no life of its own for strangers: they see the front, the sign and the faces, not each other's customers.
+- Nothing of the brief.

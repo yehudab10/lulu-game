@@ -16,7 +16,7 @@ import { RM } from "./room.js";
 import { holder } from "./evening2.js";
 import { S } from "./state.js";
 
-const Y = 2.45, G = RM.glass, HEADS = 1.35, fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
+const Y = 2.45, G = RM.glass, HEADS = 1.62, fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
 /** One of Mr. Overby's slides (n: which). It's mostly a duck. */
 export function slide(n) { return (g, w, h) => {
     g.fillStyle = "#F4EFE2"; g.fillRect(0, 0, w, h); g.fillStyle = ["#9CD3EE", "#A8DDF2", "#8CC8E8", "#B5E0C8", "#9CD3EE", "#9CD3EE"][n % 6]; g.fillRect(w * 0.05, h * 0.06, w * 0.9, h * 0.72); g.fillStyle = "#4E93B8"; g.fillRect(w * 0.05, h * 0.52, w * 0.9, h * 0.26); g.save(); g.translate(w * (n === 2 ? 0.55 : 0.46), h * 0.47); if (n % 6 === 2) g.scale(-1, 1);

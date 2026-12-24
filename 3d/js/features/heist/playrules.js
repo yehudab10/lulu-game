@@ -49,3 +49,13 @@ export function quietShoes(hex) {
     const v = parseInt(m[1], 16), r = v >> 16, g = v >> 8 & 255, b = v & 255, hi = Math.max(r, g, b), lo = Math.min(r, g, b);
     return hi < 90 || (hi - lo) / Math.max(1, hi) < 0.32;
 }
+
+// ── 👯 with a crew (crewroom.js) ──
+/** The same eyes, a slower eye: nobody in a crew can deal with everybody, and it has to be played, not survived. */
+export const CREW = { slow: 0.42, pressed: 24, line: 26, penny: 4.4, spill: 9, beat: 0.95, good: 0.22, ask: 7, drawer: 0.4 };
+/** Everybody's word about who is taken care of, put together: the latest "until" wins (s on the crew's clock). maps: [{ id: until }] → { id: until } */
+export const mergeBusy = maps => { const o = {}; for (const m of maps) for (const k in m || {}) if (Number.isFinite(m[k]) && m[k] > (o[k] || 0)) o[k] = m[k]; return o; };
+const KEYS = { teller: "t", line0: "a", line1: "b", line2: "c", guard: "g", camera: "m" }, NAMES = Object.fromEntries(Object.entries(KEYS).map(([a, b]) => [b, a]));
+/** → "t2f.a31": who, until when (whole seconds, base 36). Only what is still going on. */
+export const packBusy = (m, t) => Object.keys(m).filter(k => KEYS[k] && m[k] > t).map(k => KEYS[k] + Math.min(46655, Math.round(m[k])).toString(36)).join(".");
+export function unpackBusy(s, t, most = 90) { const o = {}; if (typeof s !== "string" || s.length > 60) return o; for (const x of s.split(".")) { const m = /^([tabcgm])([0-9a-z]{1,3})$/.exec(x); if (m) o[NAMES[m[1]]] = Math.min(t + most, parseInt(m[2], 36)); } return o; }

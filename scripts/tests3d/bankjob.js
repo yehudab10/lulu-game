@@ -114,7 +114,7 @@ async function body(t, guests) {
   await t.frames(10);
   const hi = await g(LINE), ai = await A.game(LINE);
   t.check("host: 'Your part: Crack the vault' + the friend's part", /Your part: Crack the vault/.test(hi) && /Latke Legend is (parking out front|done)/.test(hi), hi);
-  t.check("friend: 'Your part: Park your car right out front' + the host's part", /Your part: Park your car right out front|Your part.s done/.test(ai) && /cracking the vault/.test(ai), ai);
+  t.check("friend: 'Your part: Park your car right out front' + the host's part", /Your part: Park your car right out front|Your part.s done|Parked\. Now come in/.test(ai) && /cracking the vault/.test(ai), ai);
   t.check("the chip on screen says the same (no pop-up)", /Crack the vault/.test(await g(CHIP)), await g(CHIP));
   const room = await g(`(() => { const e = document.querySelector(".heist-room"); return e && e.offsetParent ? e.textContent : ""; })()`);
   t.check("inside the bank (where the street's line is the room's): her part shows under the room's name", /Crack the vault/.test(room) && /Latke Legend/.test(room), room);

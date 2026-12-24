@@ -13,12 +13,14 @@ import { AT, SEAT_Y } from "../corporate/room.js";
 import { BOSS, L } from "./words.js";
 import * as R from "./rules.js";
 import * as DUO from "./duo.js";
+import * as CARRY from "./carry.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v));
-const HEAD = AT.meetHead, PX = HEAD.x + 0.56, DOWN = new THREE.Vector3(0, -1, 0), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+export const HEAD = AT.meetHead;
+const PX = HEAD.x + 0.56, DOWN = new THREE.Vector3(0, -1, 0), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
 /** (u right, v up) of the picture, on the glass in front of him → the world. */
-const at = (u, v, out = new THREE.Vector3()) => out.set(PX, v, HEAD.z - u);
-const REST = { A: [-0.3, 0.84], B: [0.3, 0.84] };
+export const at = (u, v, out = new THREE.Vector3()) => out.set(PX, v, HEAD.z - u);
+export const REST = { A: [-0.3, 0.84], B: [0.3, 0.84] };
 /** The scene that's on (one at a time): hands A (the left of the picture = his right) and B, the task, what the room thinks. force: tests. */
 export const N = { rt: null, co: "", boss: null, on: false, mode: "", A: null, B: null, task: null, doubt: 0, snoreT: 8, snore: 0, bob: 0, bobs: 0, a: { a: 0, w: 0, gust: 0 }, force: {}, sig: [], prepare };
 const people = () => ctx.corp.debug.ST.people;
@@ -28,10 +30,16 @@ function lids(p) {
     const B = p.limbs.Body, b = B.userData.basePos, k = p.piv ? p.piv.Arm_R.y / 1.3 : p.limbs.Arm_R.userData.basePos.y / 1.3, K = new Kit(); for (const s of [-1, 1]) { K.ball(0.05, "#F7C6A2", s * 0.07, 1.562, 0.166, { sx: 0.92, sy: 1.02, sz: 0.62 }, 12); for (let i = -2; i < 3; i++) K.box(0.016, 0.007, 0.008, "#4E342E", s * 0.07 + i * 0.014, 1.543 + i * i * 0.0022, 0.197, { rz: i * 0.2 }); }
     const o = K.build("Lids"); o.scale.setScalar(k); o.position.set(-b.x, -b.y, -b.z); B.add(o); return () => { o.removeFromParent(); disposeObj(o); };
 }
-const SHADE = () => { const K = new Kit(); K.cyl(0.2, 0.36, 0.36, "#FFE9B0", 0, 0, 0, {}, 22); K.cyl(0.362, 0.362, 0.025, "#C9A227", 0, -0.17, 0, {}, 22); K.cyl(0.202, 0.202, 0.025, "#C9A227", 0, 0.17, 0, {}, 22); K.ball(0.03, "#C9A227", 0, 0.21, 0); return K.build("Lampshade"); };
+export const SHADE = () => { const K = new Kit(); K.cyl(0.2, 0.36, 0.36, "#FFE9B0", 0, 0, 0, {}, 22); K.cyl(0.362, 0.362, 0.025, "#C9A227", 0, -0.17, 0, {}, 22); K.cyl(0.202, 0.202, 0.025, "#C9A227", 0, 0.17, 0, {}, 22); K.ball(0.03, "#C9A227", 0, 0.21, 0); return K.build("Lampshade"); };
 const snoreSound = () => { tone(74, 0.7, "sawtooth", 0.09, 112); noise(0.6, 0.05, 300); tone(150, 0.45, "sine", 0.05, 90, 0.8); };
+/** The big chair, on its wheels. */
+export const CHAIR = () => { const K = new Kit(); K.box(0.52, 0.08, 0.5, "#263238", 0, 0.43, 0); K.box(0.52, 0.62, 0.08, "#263238", 0, 0.82, -0.28); K.cyl(0.04, 0.04, 0.3, "#90A4AE", 0, 0.26, 0); for (let i = 0; i < 5; i++) { const a = i * 1.257; K.box(0.26, 0.04, 0.05, "#90A4AE", Math.cos(a) * 0.13, 0.1, Math.sin(a) * 0.13, { ry: -a }); K.ball(0.035, "#212121", Math.cos(a) * 0.26, 0.04, Math.sin(a) * 0.26); } return K.build("Nap", { shadow: true }); };
+/** The three from the big meeting, in their places. */
+export const guests = (rt, B) => B.guests.map(([name, key, colors], j) => { const s = [[-5.2, 5.5, Math.PI + 0.7], [-5.2, 3.4, -0.7], [-6.5, 3.3, 0.35]][j], stands = j === 2, q = rt.person("nap" + j, key, { x: s[0], z: s[1], ry: s[2] }, { name, colors, pose: { sit: !stands }, faceLulu: false, collide: false, y: SEAT_Y }); q.home = { x: s[0], z: s[1], ry: s[2] }; return q; });
+/** Whoever sat in the meeting room goes and stands somewhere else. → what puts them back */
+export function clear(st, A) { const off = []; for (const q of Object.values(people())) { if (q === st) continue; const o = q.rec.p.obj; if (o.visible && ((o.position.z > 2.2 && o.position.x < -0.8) || q === A)) { const busy = q.busy; q.busy = true; o.visible = false; off.push(() => { q.busy = q === A ? false : busy; o.visible = true; q.cur = null; }); } } return off; }
 /** She walks in, and there he is. Whoever has been wringing their hands stands beside him. */
-function prepare(rt, co) {
+export function prepare(rt, co) {
     const P = people(), st = P.boss, B = BOSS[co]; if (!st || !st.rec) return; Object.assign(N, { rt, co, boss: st, on: false, mode: "chair", task: null, doubt: 0, snoreT: 8, snore: 0, bob: 0, bobs: 0, sig: [], cup: null }); st.busy = true;
     const o = st.rec.p.obj, C = AT.corner; o.visible = true; o.position.set(C.x, SEAT_Y, C.z); o.rotation.set(0, C.ry, 0); st.rec.pose = { sit: true }; st.rec.p.idleRole = "sleep"; if (st.hot) st.hot.enabled = () => false; N.lids = lids(st.rec.p); rt.own({ dispose: N.lids });
     const old = st.rec.post; st.rec.post = (p, dt, t) => { if (st.busy && N.rt === rt) sleeping(p, dt || 0.016, t); else if (old) old(p, dt, t); };
@@ -40,14 +48,18 @@ function prepare(rt, co) {
     const key = Object.keys(P).find(k => P[k].def.name === B.aide), A = N.aide = key ? P[key] : null; if (A) { A.busy = true; const a = A.rec.p.obj; a.visible = true; a.position.set(2.75, 0, 3.7); a.rotation.y = 2.4; A.rec.pose = {}; if (A.hot) A.hot.enabled = () => false; rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { if (!rt.disposed && N.mode === "chair" && !rt.busy) rt.bubble(pick(L.door), a, 3.6, { hold: true }); } }); }
     rt.every(5, 8, q => { if (N.rt === q && N.mode === "chair" && !q.busy) { snoreSound(); q.bubble(L.snore, o, 1.6); } }, { first: 3, mine: true });
 }
-const reach = (p, left, to) => { const n = p.limbs[left ? "Arm_L" : "Arm_R"]; if (!n) return; p.obj.updateWorldMatrix(true, false); _v.copy(to); p.obj.worldToLocal(_v).sub(n.position); if (_v.lengthSq() < 1e-4) return; n.quaternion.copy(_q.setFromUnitVectors(DOWN, _v.normalize())).multiply(n.userData.base); };
+export const reach = (p, left, to) => { const n = p.limbs[left ? "Arm_L" : "Arm_R"]; if (!n) return; p.obj.updateWorldMatrix(true, false); _v.copy(to); p.obj.worldToLocal(_v).sub(n.position); if (_v.lengthSq() < 1e-4) return; n.quaternion.copy(_q.setFromUnitVectors(DOWN, _v.normalize())).multiply(n.userData.base); };
 /** After the room has posed him: the sleep, the nod, and whatever her hands are doing in his sleeves. */
 function sleeping(p, dt, t) {
     if (N.on && DUO.D.on) follow(dt); const B = p.limbs.Body; N.bob = Math.max(0, N.bob - dt * 3.2); const b = Math.sin(Math.min(1, 1 - N.bob) * Math.PI) * (N.bob > 0 ? 1 : 0), deep = N.mode === "chair" ? 0.3 : 0.1; if (B && N.mode !== "lift") B.rotateX(deep + Math.sin(t * 1.5) * 0.035 + b * 0.42 + (N.snore > 0 ? Math.sin(t * 30) * 0.012 : 0));
+    if (N.mode === "seen") { if (N.seen) N.seen(p, dt); return; }
+    if (N.mode === "out") airborne(p, dt);
     if (N.mode === "table") { if (DUO.isRole("arms")) drive(dt); else mirror(dt); reach(p, false, at(N.A.u, N.A.v, _w)); reach(p, true, at(N.B.u, N.B.v, _w)); if (N.cup) { const h = N.cup.held ? N.B : null; if (h) N.cup.o.position.copy(at(h.u - 0.02, h.v - 0.03, _w)).setX(PX + 0.05); } if (N.pen) N.pen.position.copy(at(N.A.u, N.A.v, _w)).setX(PX + 0.04); }
     if (N.shade && N.rt) { const d = DUO.D.on, l = N.rt.lulu.obj.position, a = d && DUO.near(d.uid, d.co), O = a ? { x: a[2] / 100, z: a[3] / 100 } : null, S = !d || d.role === "arms" ? l : O, V = d ? (d.role === "voice" ? l : O) : null;
         N.shade.visible = !!S && N.mode !== "" && N.mode !== "chair"; if (S) N.shade.position.set(S.x, 1.66, S.z); N.shade.rotation.z = Math.sin(t * 1.3) * 0.02; if (N.plant) { N.plant.visible = !!V && N.shade.visible; if (V) N.plant.position.set(V.x, 1.62, V.z); N.plant.rotation.z = Math.sin(t * 1.1) * 0.05; } }
 }
+/** Out of the door, four corners of a chair in the air (carry.js). */
+function airborne(p, dt) { const s = CARRY.C.s, q = (s && s.pose) || CARRY.pathAt(0), up = s && s.n ? 0.14 : 0, t = s ? s.tip.x * 0.16 : 0, e = 1 - Math.exp(-dt * 8); N.up = (N.up || 0) + (up - (N.up || 0)) * e; N.tip = (N.tip || 0) + (t - (N.tip || 0)) * e; for (const [o, y] of [[p.obj, SEAT_Y], [N.seat, 0]]) { o.position.set(q.x, y + N.up, q.z); o.rotation.set(0, q.h, N.tip); } }
 // ── 👯 the other one's half of it (duo.js): what comes over is played here as it is there ──
 function follow(dt) {
     DUO.tick(N, dt); const d = DUO.D.on, q = DUO.theirs(); if (!q || !d || d.gone) return;
@@ -125,15 +137,15 @@ export async function play(rt, co, { S, finish, duo = null }) {
         if (rt.disposed) return ""; await aide(duo && duo.role === "voice" ? L.duo.plant : L.lamp); await meet(rt); rt.data.napOver = true; rt.lock = true; N.on = true; rt.add(junk);
         // the chair goes for a ride
         const me = rt.lulu.obj; L0 = { x: me.position.x, z: me.position.z, ry: me.rotation.y }; N.shade = SHADE(); geos.push(N.shade); junk.add(N.shade); if (duo) { N.plant = PLANT(); geos.push(N.plant); junk.add(N.plant); } const back = duo && duo.role === "voice" ? 1.5 : 0.72;
-        const K = new Kit(); K.box(0.52, 0.08, 0.5, "#263238", 0, 0.43, 0); K.box(0.52, 0.62, 0.08, "#263238", 0, 0.82, -0.28); K.cyl(0.04, 0.04, 0.3, "#90A4AE", 0, 0.26, 0); for (let i = 0; i < 5; i++) { const a = i * 1.257; K.box(0.26, 0.04, 0.05, "#90A4AE", Math.cos(a) * 0.13, 0.1, Math.sin(a) * 0.13, { ry: -a }); K.ball(0.035, "#212121", Math.cos(a) * 0.26, 0.04, Math.sin(a) * 0.26); } const seat = make(K);
+        const seat = N.seat = CHAIR(); geos.push(seat); junk.add(seat);
         N.mode = "ride"; const path = [[4.0, 4.0], [1.75, 3.2], [1.75, 1.5], [-0.4, 1.35], [-1.75, 1.6], [-1.75, 3.0]]; let i = 0, x = path[0][0], z = path[0][1], h = Math.PI, v = 0;
         F.to({ pos: [-0.4, 2.0, -2.0], look: () => [x, 0.9, z], fov: 48, up: { pos: [-0.4, 2.1, -2.2], look: () => [x, 0.95, z], fov: 62 } }, { k: 3 });
         await rt.runMode({ update: (r, dt) => { const [tx, tz] = path[Math.min(i, path.length - 1)], dx = tx - x, dz = tz - z, l = Math.hypot(dx, dz); v += (2.6 - v) * Math.min(1, dt * 2); if (l < 0.12) { if (++i >= path.length) return true; if (i > 1) { noise(0.08, 0.12, 400); N.bob = Math.max(N.bob, 0.6); } } else { x += dx / l * v * dt; z += dz / l * v * dt; let e = Math.atan2(dx, dz) - h; while (e > Math.PI) e -= 6.2832; while (e < -Math.PI) e += 6.2832; h += e * Math.min(1, dt * 7); }
             p.obj.position.set(x, SEAT_Y, z); p.obj.rotation.set(0, h, 0); seat.position.set(x, 0, z); seat.rotation.y = h; me.position.set(x - Math.sin(h) * back, 0, z - Math.cos(h) * back); me.rotation.y = h; rt.lulu.update && 0; if (Math.random() < dt * 9) tone(900 + Math.random() * 500, 0.03, "sine", 0.02); return false; } });
         if (rt.disposed) return ""; seat.visible = false;
         // the table
-        for (const [k, q] of Object.entries(people())) { if (q === st) continue; const o = q.rec.p.obj; if (o.visible && ((o.position.z > 2.2 && o.position.x < -0.8) || q === A)) { const busy = q.busy; q.busy = true; o.visible = false; off.push(() => { q.busy = q === A ? false : busy; o.visible = true; q.cur = null; }); } void k; }
-        N.guests = B.guests.map(([name, key, colors], j) => { const s = [[-5.2, 5.5, Math.PI + 0.7], [-5.2, 3.4, -0.7], [-6.5, 3.3, 0.35]][j], stands = j === 2, q = rt.person("nap" + j, key, { x: s[0], z: s[1], ry: s[2] }, { name, colors, pose: { sit: !stands }, faceLulu: false, collide: false, y: SEAT_Y }); q.home = { x: s[0], z: s[1], ry: s[2] }; return q; });
+        off.push(...clear(st, A));
+        N.guests = guests(rt, B);
         p.obj.position.set(HEAD.x, SEAT_Y, HEAD.z); p.obj.rotation.set(0, Math.PI / 2, 0); if (duo && duo.role === "voice") me.position.set(HEAD.x - 0.15, 0, HEAD.z + 1.0); else me.position.set(HEAD.x - 0.36, 0, HEAD.z); me.rotation.y = Math.PI / 2; N.A = { u: REST.A[0], v: REST.A[1], du: 0, dv: 0, u0: REST.A[0], v0: REST.A[1] }; N.B = { u: REST.B[0], v: REST.B[1], du: 0, dv: 0, u0: REST.B[0], v0: REST.B[1] };
         N.ring = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.075, 0.011, 8, 28)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFD54F", toneMapped: false, depthTest: false, transparent: true }))); N.ring.rotation.y = Math.PI / 2; N.ring.renderOrder = 9; N.ring.visible = false; junk.add(N.ring); N.mouth = new THREE.Object3D(); N.mouth.position.set(HEAD.x, 0.35, HEAD.z); junk.add(N.mouth);
         const Kc = new Kit(); Kc.cyl(0.05, 0.04, 0.1, "#FFFFFF", 0, 0.05, 0, {}, 14); Kc.cyl(0.043, 0.043, 0.01, "#4E342E", 0, 0.096, 0, {}, 14); Kc.torus(0.03, 0.008, "#FFFFFF", 0, 0.05, -0.06, { ry: Math.PI / 2 }); const cup = make(Kc); N.cup = { o: cup, held: false, home: at(0.42, 0.78, new THREE.Vector3()).setX(PX + 0.12) }; cup.position.copy(N.cup.home);
@@ -146,7 +158,7 @@ export async function play(rt, co, { S, finish, duo = null }) {
         } finally { unhand(); }
         if (rt.disposed) return "";
         if (caught()) { how = "caught"; for (const l of L.caught) await rt.say(B.guests[1][0], l, { emoji: "💼", color: "#455A64", person: N.guests[1].p }); }
-        else { await rt.say(B.guests[2][0], pick(L.done), { emoji: "💼", color: "#455A64", person: N.guests[2].p }); await rt.say(B.guests[0][0], L.lift(B.sir), { emoji: "💼", color: "#455A64", person: N.guests[0].p }); await lift(rt, co, p, F, make, junk); how = R.verdict(N.doubt); if (how === "caught") how = "fine"; }
+        else { await rt.say(B.guests[2][0], pick(L.done), { emoji: "💼", color: "#455A64", person: N.guests[2].p }); await rt.say(B.guests[0][0], L.lift(B.sir), { emoji: "💼", color: "#455A64", person: N.guests[0].p }); await across(rt, co, p, F); if (rt.disposed) return ""; await lift(rt, co, p, F, make, junk); DUO.settle(); how = R.verdict(N.doubt); if (how === "caught") how = "fine"; }
         if (rt.disposed) return "";
         // back in the big chair, and up
         N.mode = "chair"; const C = AT.corner; p.obj.position.set(C.x, SEAT_Y, C.z); p.obj.rotation.set(0, C.ry, 0); st.rec.pose = { sit: true }; me.position.set(3.6, 0, 4.0); me.rotation.y = 0.45; for (const f of off.splice(0)) f(); if (A) { A.busy = true; A.rec.p.obj.position.set(2.75, 0, 3.7); A.rec.p.obj.rotation.y = 0.9; A.rec.pose = {}; }
@@ -157,7 +169,7 @@ export async function play(rt, co, { S, finish, duo = null }) {
         finish(co, how, picks, dinner); emit("bossnap:done", { co, how, picks: picks.length, dinner, name: B.name, sir: B.sir, company: ctx.corp.company(co)?.name || co });
         return how;
     } finally {
-        N.on = false; N.task = null; N.plant = null; DUO.end(); if (!rt.disposed) { F.off(); rt.lock = false; rt.lulu.hand = null; for (const f of off) f(); for (const q of N.guests || []) { q.p.obj.removeFromParent(); const i = rt.people.indexOf(q); if (i >= 0) rt.people.splice(i, 1); delete rt.byId[q.id]; } N.guests = null; if (N.paper) { N.paper.mesh.removeFromParent(); N.paper = null; } junk.removeFromParent();
+        N.on = false; N.task = null; N.plant = null; N.seat = null; DUO.end(); if (!rt.disposed) { F.off(); rt.lock = false; rt.lulu.hand = null; for (const f of off) f(); for (const q of N.guests || []) { q.p.obj.removeFromParent(); const i = rt.people.indexOf(q); if (i >= 0) rt.people.splice(i, 1); delete rt.byId[q.id]; } N.guests = null; if (N.paper) { N.paper.mesh.removeFromParent(); N.paper = null; } junk.removeFromParent();
             if (how) { N.mode = ""; p.obj.rotation.set(0, p.obj.rotation.y, 0); for (const q of [st, A]) if (q) { q.busy = false; q.cur = null; q.rec.p.idleRole = null; } } if (L0 && !how) { rt.lulu.obj.position.set(L0.x, 0, L0.z); rt.lulu.obj.rotation.y = L0.ry; } }
         for (const o of geos) disposeObj(o); N.shade = null; N.cup = null; N.pen = null; if (ctx.G && Object.values(L.task).concat(L.liftTask).includes(ctx.G.hint)) ctx.G.hint = "";
     }
@@ -170,6 +182,12 @@ async function words(rt, B, q, p, n) {
     if (got < 0 && !rt.disposed) return pickIt(); rt.bubble(q.a[got].t, N.mouth, 2.6, { hold: true }); await rt.wait(1.6); return got;
 }
 const PLANT = () => { const K = new Kit(); for (let j = 0; j < 11; j++) { const a = j * 2.4, r = 0.1 + (j % 3) * 0.05; K.box(0.07, 0.5, 0.012, j % 2 ? "#66BB6A" : "#43A047", Math.cos(a) * r, 0.05 + (j % 4) * 0.05, Math.sin(a) * r, { rz: Math.cos(a) * -0.55, rx: Math.sin(a) * 0.55, ry: a }); } K.cyl(0.2, 0.15, 0.2, "#A1887F", 0, 0.3, 0, {}, 16); K.cyl(0.215, 0.215, 0.04, "#8D6E63", 0, 0.4, 0, {}, 16); return K.build("Plant"); };
+// ── 🙌 past reception, with whoever's there ──
+async function across(rt, co, p, F) {
+    await meet(rt); if (rt.disposed || !CARRY.stand(rt, co) || CARRY.C.h.over) return; const q = CARRY.pathAt(0), me = rt.lulu.obj, side = DUO.D.on && DUO.D.on.role === "voice" ? 0.6 : -0.6; for (const g of N.guests) g.p.obj.visible = false; N.up = N.tip = 0; N.mode = "out"; N.seat.visible = true; me.position.set(q.x + side, 0, q.z + 0.6); me.rotation.y = q.h;
+    F.to(CARRY.aim(q), { k: 3 }); rt.bubble(L.carry.up, me, 2.6, { hold: true });
+    try { await CARRY.out(rt, co); } finally { if (!rt.disposed) { N.seat.visible = false; p.obj.rotation.set(0, 0, 0); for (const g of N.guests || []) g.p.obj.visible = true; } }
+}
 // ── 🛗 down in the elevator, standing up ──
 async function lift(rt, co, p, F, make, junk) {
     await meet(rt); if (rt.disposed) return; const du = DUO.D.on, voice = du && !du.gone && du.role === "voice", side = voice ? -1 : 1, two = !!du && !du.gone;

@@ -2,6 +2,7 @@
 // down to HER basement and takes the bowl beside hers. Every plate they finish comes off the bill SHE is washing for: a running count in their own snapshot (d.x.kw), read by her
 // game, so a lost packet loses nothing. The friend's own story isn't touched: nothing is saved, nothing is told, nothing is paid. No relay change, no message of its own.
 //   hers:   d.x.kg = [who is still down there (bits of CREW), whose bill (index | −1), what's left on it, how it ended (0 · 1 quiet · 2 told · 3 own)]
+//           d.x.kj = [which jam] while her dish lift is stuck (lift.js)
 //   theirs: d.x.kw = [her uid, plates so far]
 import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
@@ -12,7 +13,7 @@ import * as Street from "./street.js";
 
 const ENDS = ["", "quiet", "told", "own"], PACE = 1.1;          // (s a plate, at the very fastest: what a friend's count may grow by)
 /** help: { uid, name, bill } while she's a friend's guest down there · bill: whose bill is on her own sink */
-export const G = { help: null, bill: "", n: 0, got: new Map(), sent: "", t: 0, gone: 0 };
+export const G = { help: null, jam: -1, bill: "", n: 0, got: new Map(), sent: "", t: 0, gone: 0 };
 const party = () => { try { return !!(ctx.party && ctx.party.active); } catch (e) { return false; } };
 const peer = uid => { const p = ctx.party.peer(uid); return p && p.x && ctx.party.fresh(p, 8000) ? p.x : null; };
 const nameOf = uid => ctx.party.displayName(uid) || "A friend";
@@ -22,6 +23,8 @@ export const encode = (s, bill) => { const low = R.below(Object.assign({}, s, { 
 export function decode(a) { if (!Array.isArray(a) || a.length !== 4 || !a.every(Number.isInteger) || a[0] < 0 || a[0] >= 1 << CREW.length || a[1] < -1 || a[1] >= CREW.length || a[2] < 0 || a[2] > 999 || a[3] < 0 || a[3] > 3) return null; return { low: CREW.filter((c, i) => a[0] & (1 << i)), bill: a[1] < 0 ? "" : CREW[a[1]].id, left: a[2], end: ENDS[a[3]] }; }
 /** What the guest's copy of the room is built from: her friend's, never her own save. */
 export const theirs = () => (G.help ? decode((peer(G.help.uid) || {}).kg) : null);
+/** Which time her friend's lift is stuck now, or −1. */
+export const jamOf = () => { const a = G.help && (peer(G.help.uid) || {}).kj; return Array.isArray(a) && a.length === 1 && Number.isInteger(a[0]) && a[0] >= 0 && a[0] < 1e6 ? a[0] : -1; };
 addShared(CELLAR, () => (party() ? "kg:" + (G.help ? G.help.uid : ctx.party.uid) : null));
 
 export const wash = id => { G.bill = id || ""; G.t = 0; };
@@ -33,12 +36,12 @@ function start({ me, by }) {
     I.warm(); let n = 0; const go = () => { if (!party() || !onFoot()) return; if (!decode((peer(by) || {}).kg)) { if (n++ < 30) setTimeout(go, 150); return; } G.help = { uid: by, name: nameOf(by) }; G.n = 0; G.gone = 0; if (!Street.join()) G.help = null; }; go();
 }
 on("boot", () => { try { ctx.group.invitable({ id: "kugel.dishes", icon: "🧽", title: "Dishes, side by side", blurb: "A friend's washing somebody out of a basement. There's a second bowl.", max: 4, canStart, start }); } catch (e) { /* no friends */ } });
-on("interior:exit", e => { if (e && e.id === CELLAR) { G.help = null; G.bill = ""; G.t = 0; } });
+on("interior:exit", e => { if (e && e.id === CELLAR) { G.help = null; G.jam = -1; G.bill = ""; G.t = 0; } });
 
 hook("hud", dt => {
     if ((G.t -= dt || 0.03) > 0) return; G.t = 0.5; if (!party()) { if (G.sent) { G.sent = ""; } G.got.clear(); return; }
-    const rt = current(), down = !!rt && rt.def.id === CELLAR && rt.ready && live(), a = down && !G.help ? encode(S, G.bill) : null, b = down && G.help ? [G.help.uid, G.n] : null, k = JSON.stringify([a, b]);
-    if (k !== G.sent) { G.sent = k; try { ctx.party.setX("kg", a); ctx.party.setX("kw", b); } catch (e) { /* not connected */ } }
+    const rt = current(), down = !!rt && rt.def.id === CELLAR && rt.ready && live(), a = down && !G.help ? encode(S, G.bill) : null, b = down && G.help ? [G.help.uid, G.n] : null, j = a && G.jam >= 0 ? [G.jam] : null, k = JSON.stringify([a, b, j]);
+    if (k !== G.sent) { G.sent = k; try { ctx.party.setX("kg", a); ctx.party.setX("kw", b); ctx.party.setX("kj", j); } catch (e) { /* not connected */ } }
     if (G.help && down) { const x = peer(G.help.uid); if (!x || !x.kg) { if (G.gone++ === 6) rt.bubble(FR.left.replace("{who}", G.help.name), rt.lulu.obj, 3.4); } else G.gone = 0; return; }
     if (!a) { G.got.clear(); return; }
     // the plates her friends have done since she last looked: hers to take off the bill
