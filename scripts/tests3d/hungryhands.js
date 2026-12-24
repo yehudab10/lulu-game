@@ -1,0 +1,29 @@
+// 🍽️ SECONDS (features/hungry), by hand, upright: what a player really does. A finger held on the picture pours, a finger let go stops; ✋ on the pad does
+// the same; the pot is passed on with ○; a finger on somebody's bowl picks it and pours into it, the stick goes from bowl to bowl; in the ring the
+// stick and a tap pick somebody, a second tap points. No test inputs for any of that (HG.test only skips the walk to the bell).
+const H = require("../lib/hungry.js");
+module.exports = Object.assign(H.setup("hungryhands"), {
+  viewport: { width: 390, height: 844 },
+  async run(t) {
+    const { g, D, HG, RT, B, W, until, stage, Z, Z2 } = await H.start(t), m = t.page.mouse;
+    const mode = id => `(() => { const r = ${W}${RT}; return !!(r && r.mode && r.mode.id === "${id}"); })()`, level = id => g(`${B}.T.level["${id}"] || 0`), words = () => g(`(() => { const p = ${RT}.mode && ${RT}.mode.prompt; return typeof p === "function" ? p() : p; })()`);
+    const at = (id, what = "bowl") => g(`(() => { const T = ${B}.T, c = ${RT}.set.camera, q = ${B}.Q.get("${id}"), v = T.bowlPos("nochum"); if ("${what}" === "bowl") v.copy(T.bowlPos("${id}")); else v.set(q.p.obj.position.x, 1.1, q.p.obj.position.z); v.project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; })()`);
+    const inView = p => p[0] > 4 && p[0] < 386 && p[1] > 60 && p[1] < 780;
+
+    // ── the pot ──
+    await stage("soup", { gone: Z }, null); if (!await until(mode("hgPour"), "her turn with the ladle", 90000)) return; await g(`(${HG}.fast = false, true)`); await t.frames(30); t.check("nothing pours by itself", await level("lulu") === 0, String(await level("lulu")));
+    await m.move(195, 480); await m.down(); await t.frames(14); const a = await level("lulu"); await m.up(); await t.frames(4); const b = await level("lulu"); await t.frames(16); const c = await level("lulu"); t.check("a finger held down pours", a > 0.05, String(a)); t.check("let go, it stops", c === b && b >= a, [a, b, c].join());
+    await t.L(`(__btn(0, 1), 1)`); await t.frames(10); await t.L(`(__btn(0, 0), 1)`); await t.frames(4); const d = await level("lulu"); t.check("✋ held on the pad pours too", d > c, c + " > " + d); t.check("never over the rim", d <= 2.0001, String(d)); await t.L(`(__btn(1, 1), 1)`); await t.frames(3); await t.L(`(__btn(1, 0), 1)`); await g(`(${HG}.fast = true, true)`);
+
+    // ── the bowls ──
+    if (!await until(mode("hgShare"), "she passed it on, and may share", 90000)) return; await g(`(${HG}.fast = false, true)`); await t.frames(70); const all = await g(`[...${B}.Q.keys()]`), out = []; for (const id of all) if (!inView(await at(id))) out.push(id); t.check("every bowl is on an upright phone's screen", !out.length, out.join()); t.check("she kept what she poured", Math.abs(await level("lulu") - d) < 0.01);
+    const w0 = await words(); await t.stick(-1, 0); await t.frames(5); await t.stick(0, 0); await t.frames(3); const w1 = await words(); await t.stick(0, 1); await t.frames(5); await t.stick(0, 0); await t.frames(3); const w2 = await words(); t.check("the stick goes from bowl to bowl", w0 !== w1 && w1 !== w2, [w0, w1, w2].join(" | "));
+    const p = await at("rivka"), r0 = await level("rivka"), l0 = await level("lulu"); await m.move(...p); await m.down(); await t.frames(20); await m.up(); await t.frames(4); const r1 = await level("rivka"), l1 = await level("lulu"); t.check("a finger on Rivka's bowl picks it", /Rivka/.test(String(await words())), String(await words())); t.check("…and pours hers into it, drop for drop", r1 > r0 && Math.abs((r1 - r0) - (l0 - l1)) < 0.02, [r0, r1, l0, l1].join()); await t.frames(20); t.check("let go, it stops", await level("lulu") === l1 || await level("lulu") > l1);
+    await t.L(`(__btn(1, 1), 1)`); await t.frames(3); await t.L(`(__btn(1, 0), 1)`); await g(`(${HG}.fast = true, true)`); await until(`${W}${D}.LOG.some(l => l.k === "soup")`, "I'm done", 60000); const S = await g(`${D}.LOG.filter(l => l.k === "soup").pop()`); t.check("what counts is what she poured by hand", Math.abs(S.took - d) < 0.02 && S.gave.rivka > 0, JSON.stringify(S)); await g(`(${D}.S.cur = null, ${RT} && ${RT}.leave(), true)`); await t.until(`!${W}${RT} && ${W}ctx.state === "footRun"`, "out", 30000);
+
+    // ── the ring ──
+    await stage("spoon", { gone: Z2, trust: { rivka: 3, malka: 3, lazer: 3 }, sp: { where: "tray", seen: [], told: [], asked: {}, blamed: {}, owned: false } }, { ring: true }); if (!await until(mode("hgPoint"), "who will she pick", 90000)) return; await g(`(${HG}.fast = false, true)`); await t.frames(20); const ring = await g(`[...${B}.Q.keys()]`), off = []; for (const id of ring) if (!inView(await at(id, "body"))) off.push(id); t.check("everybody in the ring is on the screen", !off.length, off.join());
+    const q0 = await words(); await t.stick(1, 0); await t.frames(4); await t.stick(0, 0); await t.frames(3); const q1 = await words(); await t.stick(-1, 0); await t.frames(4); await t.stick(0, 0); await t.frames(3); const q2 = await words(); t.check("the stick goes round, both ways", q0 !== q1 && q2 === q0, [q0, q1, q2].join(" | "));
+    const who = /Malka/.test(q0) ? "krantz" : "malka", k = await at(who, "body"); await m.move(...k); await m.down(); await t.frames(2); await m.up(); await t.frames(4); t.check("a tap picks somebody and doesn't point yet", new RegExp(who, "i").test(String(await words())), String(await words())); await m.down(); await t.frames(2); await m.up(); await g(`(${HG}.fast = true, true)`); await until(`${W}${D}.LOG.some(l => l.k === "vote")`, "a second tap points", 60000); const V = await g(`${D}.LOG.filter(l => l.k === "vote").pop()`); t.check("it's the one she tapped", V.hers === who, JSON.stringify(V)); t.check("nothing threw", !await g(`${D}.err()`), String(await g(`${D}.err()`)));
+  },
+});
