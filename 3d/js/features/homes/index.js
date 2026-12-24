@@ -23,6 +23,7 @@
 //  Random content (the crowd, ambient sound) is gated by ctx.enabled("homes").
 // ─────────────────────────────────────────────────────────────────────────
 import { exitPay, SAFES, setDoors as safeDoors } from "./safes.js";
+import { makeLock, voice } from "../foot/lockplay.js";
 import { streetOn as safeStreetOn, streetOff as safeStreetOff, STREET as SAFE_STREET } from "./safes-street.js";
 import { canChat, canSnoop, doorChat, snoop, TALKS } from "./safes-talk.js";
 import { SAFE_CHARGE } from "./safes-data.js";
@@ -41,7 +42,7 @@ import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, charm,
 import { whoOf } from "./who.js";
 import { current as currentRoom } from "../interiors/engine.js";
 import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
-import { SURNAMES, FIRST, KINDS, PEOPLE_MODELS, KNOCK, LOCKED, UNLOCKED, TOWN_CFG, CHARGE, CHARGE_EXTRA, CALL_MSG, COURT_DIALOGUE, COURT_DEFENSE } from "./data.js";
+import { SURNAMES, FIRST, KINDS, PEOPLE_MODELS, KNOCK, UNLOCKED, TOWN_CFG, CHARGE, CHARGE_EXTRA, CALL_MSG, COURT_DIALOGUE, COURT_DEFENSE } from "./data.js";
 import { identity, sceneFor, presentCast, when, opinion, OPINION_LINE, byName, LIFE, clockFor, rngOf as lifeRng, hash as lifeHash, TRAITS } from "./life.js";
 import { SCENES } from "./scenes.js";
 import { JOBS, DAY_CAP, DAY_UNIT, payJob, initVisits, ledger, offerFor, offerHint, offerLabel, askLines, markDone, startDelivery, delivery, deliveryFor, deliveryLabel, busyLine, finishDelivery, thanksLines,
@@ -278,18 +279,22 @@ function doorstep(home, ans = null) {
     const ok = ctx.foot.script({
         update(dt, P, F) {
             sc.t += dt;
+            // 🔑 her hand on the handle (foot/lockplay.js): it has her till it's open or she steps back
+            if (sc.lock) { const L = sc.lock; if (!L.tick(dt, P, F)) { sc.lock = null; if (L.res.how !== "open") { const b = L.S.from; F.pos.set(b.x, F.pos.y, b.z); F.lulu.obj.position.set(b.x, b.y, b.z); } const r = sc.lockRes; sc.lockRes = null; if (r) r(L.res); } if (sc.ans) sc.ans.p.update(dt, { talk: ctx.dialogOpen }); if (sc.waitT != null && sc.t >= sc.waitT) { sc.waitT = null; const w = sc.waitRes; sc.waitRes = null; w(); } return true; }
             if (F.lulu) { F.lulu.face(home.door.x, home.door.z, dt, 8); F.lulu.update(dt, { walk: 0, talk: !!sc.talk, wave: sc.t < 0.6 && !!sc.knock }); }
             if (sc.ans) { sc.ans.p.update(dt, { talk: ctx.dialogOpen }); }
             if (sc.go) { const g = sc.go; sc.go = null; sc.done = true; clearAns(sc); go(g.home, g.mode, g.via, g.scene, g.job); return false; }
             if (sc.waitT != null && sc.t >= sc.waitT) { sc.waitT = null; const r = sc.waitRes; sc.waitRes = null; r(); }
             return !sc.done;
         },
-        abort() { sc.done = true; clearAns(sc); },
+        get tap() { return !!sc.lock; }, camera: dt => !!sc.lock && sc.lock.camera(dt),
+        abort() { sc.done = true; if (sc.lock) { sc.lock.end("back"); sc.lock = null; if (sc.lockRes) sc.lockRes({ how: "gone", rattles: 0 }); } clearAns(sc); },
     });
     return ok ? sc : null;
 }
 const waitGame = (sc, sec) => new Promise(res => { sc.waitT = sc.t + sec; sc.waitRes = res; });
 function clearAns(sc) { if (sc.ans) { if (sc.ans.p.obj.parent) sc.ans.p.obj.parent.remove(sc.ans.p.obj); sc.ans = null; } }
+const LOCK_SAY = { locked: ["Locked. For now.", "Locked. Hairpin?"], changed: "A new lock. A GOOD one. Because of me.", nobody: "…nobody. Phew. Quieter." };
 const DOOR_DRESSED = { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" };
 async function answerAt(sc, home, kind) {
     const K = KINDS[kind] || KINDS.mom;
@@ -338,16 +343,15 @@ async function doorMenu(home) {
         // (another feature's ONE labelled row at this door — ctx.homes.doorRow, e.g. features/secrets' "Tell them you know")
         for (const f of DOOR_ROWS) { try { const row = f(home, { knock: () => doorKnock(home, sc), answer: kind => answerAt(sc, home, kind), wait: sec => waitGame(sc, sec), get done() { return sc.done; }, end: () => { sc.done = true; } }); if (row && row.label && row.fn) add(row.label, row.fn); } catch (e) { console.error("[homes] doorRow", e); } }
         add("✊ Knock", async () => { await knock(home, sc); return true; });
-        add("🔑 Try the door", () => {
+        add("🔑 Try the door", async () => {
             const cfg = TOWN_CFG[home.town] || TOWN_CFG.lakewood;
             const changed = rec && rec.burgled > 0;
-            tone(300, 0.08, "square", 0.06); tone(260, 0.08, "square", 0.06, 0, 0.12);
             // (🌍 online: the door's the same for everyone trying it in the same ten minutes — the world seed; a family
             //  she burgled changed THEIR locks for her — that stays hers)
             const roll = sharedTown() ? sharedRng(`lock:${home.key}:${Math.floor(ctx.worldClock.now() / 600000)}`)() : Math.random();
             const open = HS.force.unlocked != null ? HS.force.unlocked : !changed && roll < cfg.unlocked;
-            if (open) { H.toast(pick(UNLOCKED), "gold"); sc.go = { home, mode: "sneak", via: "door", scene: scn }; return true; }
-            H.toast(changed ? "🔒 They changed the LOCKS. Since... you." : pick(LOCKED), "pink");
+            const r = await tryHandle(home, sc, { locked: !open, changed, scn });
+            if (r.how === "open") { if (open) H.toast(pick(UNLOCKED), "gold"); sc.go = { home, mode: "sneak", via: "door", scene: scn }; return true; }
             sc.done = true; return true;
         });
         // 🔐 a house whose safe she found: the mailbox, the recycling, the door frame (safes-talk.js; once a real day)
@@ -365,6 +369,23 @@ async function doorMenu(home) {
         await opts[i].fn();
     } catch (e) { console.error("[homes] door", e); if (sc) sc.done = true; }
     finally { HS.busy = false; }
+}
+/** 🔑 She steps up and turns the handle; locked = she can work it by feel (foot/lockplay.js; a family she burgled has a better
+ *  lock now). Two rattles and somebody inside asks who's there. → { how: "open" | "back" | "heard" } */
+const STEP_Y = { town_mw_house: 0.7, town_mw_rowhouse: 0.95 };
+async function tryHandle(home, sc, { locked, changed, scn }) {
+    let heard = false;
+    const at = { x: home.door.x + home.nx * 0.62, z: home.door.z + home.nz * 0.62, y: STEP_Y[home.model] || 0.35 };
+    const L = sc.lock = makeLock(Object.assign(at, { nx: home.nx, nz: home.nz, locked, pins: changed ? 4 : 3,
+        onLocked: () => { if (ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, changed ? LOCK_SAY.changed : pick(LOCK_SAY.locked), 1.8); },
+        onRattle: n => { if (n < 2 || heard) return; heard = true; L.pause(true); rattled(home, sc, L, scn).then(go => { if (go) { L.pause(false); heard = false; L.S.rattles = 1; } else L.end("heard"); }).catch(() => L.end("back")); } }));
+    return new Promise(res => { sc.lockRes = res; });
+}
+/** Two rattles: a voice behind the door. Her answer decides whether it goes back to its soup. → carry on? */
+async function rattled(home, sc, L, scn) {
+    const in_ = presentCast(home, scn, scn.w).filter(k => KINDS[k] && KINDS[k].adult);
+    if (!in_.length) { if (ctx.foot.say) ctx.foot.say(ctx.foot.obj, LOCK_SAY.nobody, 2); return true; }      // (nobody home to hear it)
+    return voice(`The ${plural(home.name)}, through the door`, { night: isNight(), force: HS.force.meow });
 }
 /** Rows other features add to a front door's ✋ menu (ctx.homes.doorRow). */
 const DOOR_ROWS = [];

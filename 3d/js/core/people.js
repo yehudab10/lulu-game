@@ -110,6 +110,16 @@ export const GESTURES = {
     squeeze: { dur: 0.7, beat: 0.16, fn(k, t, g) { const c = Math.abs(Math.sin(k * Math.PI * 2)); g.armR = g.armL = -1.3; g.armRz = 0.2 + c * 0.3; g.armLz = -0.2 - c * 0.3; g.lean = 0.06 * c; } },
     // arm straight out to a slot / a button at chest height, held there (a mailbox, an ATM, a lift button, a vending slot)
     reach: { dur: 0.8, beat: 0.35, fn(k, t, g) { const u = ease(k / 0.35); g.armR = lerp(-0.3, -1.35, u); g.armRz = -0.03; g.lean = 0.12 * u; } },
+    // ── a hand in somebody's till (features/robbery/tillplay.js) ── over the counter on one arm, the other down in the drawer
+    lurk: { dur: 1.2, beat: 0.2, fn(k, t, g) { const u = ease(k * 8); g.lean = 0.42 * u; g.armR = -1.25 * u + Math.sin(t * 9) * 0.03; g.armRz = 0.1 * u; g.armL = -0.95 * u; g.armLz = -0.12 * u; g.sway = Math.sin(t * 2.6) * 0.02; } },
+    // …a fistful: down, scrabble, up and into the bag
+    rummage: { dur: 0.42, beat: 0.45, fn(k, t, g) { const d = Math.sin(Math.min(1, k / 0.6) * Math.PI); g.lean = 0.42 + 0.14 * d; g.armR = k < 0.6 ? -1.25 + 0.3 * d + Math.sin(t * 60) * 0.06 : lerp(-1.25, 0.1, (k - 0.6) / 0.4); g.armRz = k < 0.6 ? 0.1 : -0.2; g.armL = -0.95; g.armLz = -0.12; } },
+    // both hands at a lock, small and busy, an ear to the door
+    fiddle: { dur: 1.2, beat: 0.2, fn(k, t, g) { const u = ease(k * 6); g.armR = -1.3 * u + Math.sin(t * 17) * 0.05; g.armL = -1.2 * u + Math.sin(t * 13) * 0.05; g.armRz = 0.3 * u; g.armLz = -0.32 * u; g.lean = 0.2 * u; g.turn = 0.14 * u; } },
+    // hands behind her back, up on her toes, looking at the ceiling: nobody is doing anything here
+    innocent: { dur: 1.2, beat: 0.15, fn(k, t, g) { const u = ease(k * 7); g.armR = 0.5 * u; g.armL = 0.5 * u; g.armRz = 0.3 * u; g.armLz = -0.3 * u; g.lean = -0.1 * u; g.sway = Math.sin(t * 5) * 0.07 * u; g.turn = Math.sin(t * 2.5) * 0.12 * u; } },
+    // down, under whatever is coming
+    duck: { dur: 0.7, beat: 0.1, fn(k, t, g) { const u = k < 0.2 ? ease(k / 0.2) : k > 0.7 ? 1 - ease((k - 0.7) / 0.3) : 1; g.lean = 0.85 * u; g.armR = g.armL = -2.5 * u; g.armRz = 0.5 * u; g.armLz = -0.5 * u; } },
     // leaning on something at her side (a fence, a lamp post, a counter): weight over, the near arm resting on it, the
     // other hand on her hip — `dur` holds it longer
     lean: { dur: 1.6, beat: 0.25, fn(k, t, g) { const u = ease(k / 0.25); g.sway = -0.14 * u; g.armR = -0.55 * u; g.armRz = -0.62 * u; g.armL = 0.15 * u; g.armLz = 0.55 * u; g.lean = 0.04 * u; } },

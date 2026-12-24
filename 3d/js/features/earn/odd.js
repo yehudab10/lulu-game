@@ -14,6 +14,7 @@ import { JOB_EXTRAS } from "../phone/apps.js";
 import { LOST, CREW, PHOTO, FAMILY } from "./data.js";
 import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, dayKey, fams, payJob, thin } from "./common.js";
 import { holyNow } from "../storefronts/hours.js";
+import { lendHand, HAND } from "./crewhand.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -109,9 +110,15 @@ const crSpot = {
     label() { return `🔧 LEND A HAND — ${CREW.pay[0]}–${CREW.pay[1]} 💰`; },
     act() {
         const c = crewHere(); if (!c) return;
-        CR.helped.add(c.key);
-        say(luluObj(), `"${pick(CREW.lines)}"`, 3);
-        paid("cr", rint(CREW.pay[0], CREW.pay[1]), "crew", "🔧 A hand for the crew.", CREW.perDay, "The foreman: \"You again? I already tipped you. Here's lunch money.\"");
+        const pay = n => paid("cr", n, "crew", "🔧 A hand for the crew.", CREW.perDay, "The foreman: \"You again? I already tipped you. Here's lunch money.\"");
+        // (she takes a shovel and does it with them: crewhand.js. Walking off = no pay, and they'd still take her back)
+        lendHand(c, ({ done, hits, who }) => {
+            if (!done) { say(luluObj(), CREW.left, 2.4); return; }
+            const good = hits >= CREW.clean, mid = Math.round((CREW.pay[0] + CREW.pay[1]) / 2);
+            CR.helped.add(c.key);
+            say(who || luluObj(), `"${pick(good ? CREW.lines : CREW.slow)}"`, 3);
+            pay(good ? rint(CREW.pay[0], CREW.pay[1]) : rint(CREW.pay[0], mid));
+        });
     },
 };
 
@@ -167,4 +174,4 @@ on("town:leave", () => { lfDrop(); });
 on("run:start", () => { lfDrop(); LF.carry = null; hideBeacon("earn:lf"); });
 
 ctx.earnOdd = { lostLeft: lfLeft, crewLeft: crLeft, photoLeft: phLeft, asks, get lost() { return LF.item ? Object.assign({}, LF.item) : null; }, get carrying() { return LF.carry ? Object.assign({}, LF.carry) : null; },
-    debug: { LF, CR, PH, lfSpawn, lfSpot, crSpot, crewHere, dayLedger } };
+    debug: { LF, CR, PH, lfSpawn, lfSpot, crSpot, HAND, crewHere, dayLedger } };

@@ -7,11 +7,11 @@
 // Once a shop a day (he banked the rest). Nobody is in a closed shop — the no-child rule is checked anyway.
 import { ctx, on } from "../../core/ctx.js";
 import * as H from "../../hud.js";
-import { rumble } from "../../input.js";
-import { BREAKIN, SWITCH, LINES, CASE } from "./data.js";
+import { BREAKIN, SWITCH, LINES, CASE, HANDS } from "./data.js";
 import * as R from "./rules.js";
-import { S, RB, live, pick, fill, townId, record, status, rollWrong, log } from "./index.js";
+import { S, RB, live, pick, fill, townId, record, status, log } from "./index.js";
 import { buildRegister, kidsHere } from "./till.js";
+import { dark } from "./tillplay.js";
 
 // (storefronts/room.js: the counter spans x −1.15…1.15, its top at 1.05, z 1.1…1.7 — the owner's side is +z, the door −z)
 const AT = { x: -0.45, y: 1.05, z: 1.4, ry: Math.PI, hx: 0.2, hz: 0.62 };
@@ -43,28 +43,24 @@ export async function drawerMenu(rt, id, force = null) {
     const key = keyOf(id), today = R.dayKey(), T = rt.data.robTill;
     RB.job = { place: key, way: "breakin", t: Date.now() };
     try {
-        if (rt.lulu.act) rt.lulu.act("reach");
         const loud = i === 1, looked = RB.force.watched != null ? RB.force.watched : !!T && (ctx.time || 0) - (T.since || 0) >= CASE.tail * 2;      // (she stood in the dark and listened first)
         rt.bubble(pick(loud ? BREAKIN.forceHer : BREAKIN.quietHer), rt.lulu.obj, 2);
-        if (loud) rumble(0.6, 0.6, 260, true);
-        if (T) T.want = 1;
-        await rt.wait(1.2);
-        if (rt.disposed) return "";
-        if (T) T.want = 0;
         const done = S.robbed[key] && S.robbed[key].day === today;
-        const d = done ? { drawer: 0, box: 0 } : R.drawerOf(`${id}@${townId()}`, today);
-        S.robbed[key] = { at: Date.now(), day: today };
+        if (done) { if (rt.lulu.act) rt.lulu.act("reach"); await rt.wait(1); if (!rt.disposed) rt.bubble(pick(BREAKIN.empty), rt.lulu.obj, 2.6); return "empty"; }
+        const d = R.drawerOf(`${id}@${townId()}`, today);
         const B = ctx.storefronts && ctx.storefronts.breakIn;
         // the quiet way may trip it anyway; the loud way always does
         const p = R.clamp(BREAKIN.quiet + BREAKIN.perStatus * status() - (looked ? CASE.off : 0), 0.05, 0.9);
-        const trip = loud || rollWrong(p);
-        if (trip && B && B.alarm) B.alarm(loud ? "cashbox" : "drawer");
-        const take = d.drawer + (loud ? d.box : 0);
+        // (🫳 played, a few bills at a time: tillplay.js. She may stop with a part of it; the rest is banked by the morning)
+        const G = await dark(rt, { T, at: AT, p, loud, trip: () => { if (B && B.alarm) B.alarm(loud ? "cashbox" : "drawer"); } });
+        if (rt.disposed || !G.n) return "";
+        S.robbed[key] = { at: Date.now(), day: today };
+        const trip = G.trip, take = Math.round(d.drawer * Math.min(1, G.n / HANDS.n)) + (loud ? d.box : 0);
         const inside = B && B.inside ? B.inside() : null;
         log("breakinTake", { id, loud, trip, take, alarm: !!(inside && inside.alarm) });
-        if (take <= 0) { await rt.wait(trip ? 2.6 : 0.2); if (!rt.disposed) rt.bubble(pick(BREAKIN.empty), rt.lulu.obj, 2.6); return "empty"; }
+        if (take <= 0) { await rt.wait(trip ? 1.6 : 0.1); if (!rt.disposed) rt.bubble(pick(BREAKIN.empty), rt.lulu.obj, 2.6); return "empty"; }
         const got = record({ place: key, way: "breakin", take, seen: false, alarm: !!(inside && inside.alarm), charge: BREAKIN.charge });
-        await rt.wait(trip ? 2.6 : 0.3);
+        await rt.wait(trip ? 1.2 : 0.1);
         if (rt.disposed) return loud ? "force" : "quiet";
         rt.bubble(fill(pick(BREAKIN.ok), { n: got }), rt.lulu.obj, 2.4);
         H.toast(`🔥 +${got} hot`, "gold", { prio: 3, key: "robHot" });

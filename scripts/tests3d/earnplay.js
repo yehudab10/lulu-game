@@ -241,7 +241,7 @@ function install() {
         if (id && (B.did.board || 0) < B.cfg.shifts && take("board", "board:" + id) && ctx.earnShifts.start(id)) { log("shift " + id); return; }
       } else if (/LEND A HAND/.test(lbl)) {
         seen("crew", "crew:" + lbl);
-        if (take("crew", "crew:" + Math.round(F.pos.x / 20))) od.debug.crSpot.act();
+        if (take("crew", "crew:" + Math.round(F.pos.x / 20))) { od.debug.HAND.auto = true; od.debug.crSpot.act(); }
       } else if (/WALK IN|— OPEN/.test(lbl) && o.kind === "spot" && o.ent && o.ent.act && !/HOUSE|KNOCK/.test(lbl)) {
         seen("shop", "shop:" + lbl);
         if (take("shop", "shop:" + lbl)) { try { o.ent.act(); B.inside = 20; B.w = null; log("in " + lbl); } catch (e) { } return; }

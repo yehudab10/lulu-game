@@ -35,3 +35,48 @@ module.exports = t => {
   };
   return B;
 };
+/** 🕹️ A PLAYER WHO ONLY HAS THE STICK AND THE BUTTONS (test bankwalk): it walks round what stands in the way, stops when the ✋ it wants is the one
+ *  on the screen, drives with the pedals. Nothing is moved for her. `await go(kind, …)` → { ok, why, t (s of game time) }. */
+module.exports.walker = async t => {
+  await t.L(`(() => {
+    const ctx = __lulu3d.ctx, A = __pad.axes, W = window.__walk = { job: null, log: [] };
+    const stick = (dx, dz, h, m = 1) => { const l = Math.hypot(dx, dz) || 1, fx = Math.sin(h), fz = Math.cos(h); dx /= l; dz /= l; A[0] = (dx * -fz + dz * fx) * m; A[1] = -(dx * fx + dz * fz) * m; }, still = () => { A[0] = A[1] = 0; };
+    const free = (r, x, z, pad) => { const B = r.bounds; if (x < B.x0 + 0.05 || x > B.x1 - 0.05 || z < B.z0 + 0.05 || z > B.z1 - 0.05) return false; for (const c of r.cols) if (c.on && x > c.x0 - pad && x < c.x1 + pad && z > c.z0 - pad && z < c.z1 + pad) return false; for (const q of r.people) if (q.collide && Math.hypot(q.p.obj.position.x - x, q.p.obj.position.z - z) < q.r + pad) return false; return true; };
+    const S = 0.25, path = (r, gx, gz, near) => {
+      const L = r.lulu.obj.position, k = (x, z) => Math.round(x / S) + "," + Math.round(z / S), Q = [[Math.round(L.x / S), Math.round(L.z / S)]], from = new Map([[k(L.x, L.z), null]]);
+      for (let i = 0; i < Q.length; i++) { const [a, b] = Q[i], x = a * S, z = b * S; if (Math.hypot(x - gx, z - gz) <= near) { const out = []; let c = a + "," + b; while (c) { const [u, v] = c.split(",").map(Number); out.unshift([u * S, v * S]); c = from.get(c); } return out; }
+        for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (a + u) + "," + (b + v); if (!from.has(n) && free(r, (a + u) * S, (b + v) * S, 0.36)) { from.set(n, a + "," + b); Q.push([a + u, b + v]); } } }
+      return null; };
+    const room = () => window.__interiors && __interiors.room, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const end = (ok, why = "") => { const j = W.job; if (!j) return; still(); __btn(6, 0); __btn(7, 0); j.res = { ok, why, t: +(ctx.time - j.t0).toFixed(1) }; W.job = null; };
+    const step = () => {
+      const j = W.job; if (!j) return; if (ctx.time - j.t0 > j.max) return end(false, "too long: " + JSON.stringify(j.last || "")); const r = room();
+      if (j.k === "hot" || j.k === "spot") {
+        if (!r || ctx.state !== "interior") return j.k === "spot" && j.out ? end(true) : end(false, "not in the room"); if (r.busy || ctx.dialogOpen || r.mode) { still(); return; } const L = r.lulu.obj.position;
+        if (j.k === "hot" && r.near && r.near.id === j.id) { still(); return end(true); }
+        const h = j.k === "hot" ? r.hots.find(q => q.id === j.id && (!q.enabled || q.enabled(r))) : j; if (!h) return end(false, "no such ✋ now");
+        const who = h.track && r.byId[h.who] ? r.byId[h.who].p.obj.position : h, d = Math.hypot(who.x - L.x, who.z - L.z);
+        if (j.k === "spot" && d < (j.near || 0.35)) return end(true);
+        if (!j.p || ctx.time - j.at > 0.8) { j.at = ctx.time; j.p = path(r, who.x, who.z, j.k === "hot" ? Math.min(0.7, h.r * 0.6) : 0.3) || (j.k === "hot" ? path(r, who.x, who.z, h.r * 0.95) : null); if (!j.p) { j.miss = (j.miss || 0) + 1; if (j.miss > 6) return end(false, "no way there"); return; } }
+        while (j.p.length > 1 && Math.hypot(j.p[0][0] - L.x, j.p[0][1] - L.z) < 0.35) j.p.shift(); const g = j.p.length > 1 ? j.p[Math.min(1, j.p.length - 1)] : [who.x, who.z]; j.last = [r.near && r.near.id, +L.x.toFixed(1), +L.z.toFixed(1)]; stick(g[0] - L.x, g[1] - L.z, ctx.cam.free.yaw, j.m || 0.85); return;
+      }
+      if (j.k === "foot") {
+        if (ctx.state !== "footRun") return j.until === ctx.state ? end(true) : end(false, "state " + ctx.state); const P = ctx.foot.pos, dx = j.x - P.x, dz = j.z - P.z, d = Math.hypot(dx, dz); if (ctx.foot.phase !== "walk" || ctx.dialogOpen) { still(); return; } if (d < j.near) return end(true); j.last = [+d.toFixed(1)];
+        if (!j.p0 || ctx.time - j.pt > 0.6) { if (j.p0 && Math.hypot(P.x - j.p0[0], P.z - j.p0[1]) < 0.5) { j.side = (j.side || 1) * -1.35; j.veer = ctx.time + 0.9 + Math.abs(j.side) * 0.25; } j.p0 = [P.x, P.z]; j.pt = ctx.time; }
+        const v = j.veer > ctx.time ? Math.sign(j.side) * 1.45 : 0, a = Math.atan2(dx, dz) + v; stick(Math.sin(a), Math.cos(a), ctx.foot.frameYaw, 1); return;
+      }
+      if (j.k === "drive") {
+        if (ctx.state !== "playing") return j.until === ctx.state ? end(true) : end(false, "state " + ctx.state); const c = ctx.car, at = j.pts[0], dx = at[0] - c.pos.x, dz = at[1] - c.pos.z, d = Math.hypot(dx, dz), last = j.pts.length === 1; j.last = [j.pts.length, +d.toFixed(0), +c.speed.toFixed(1)];
+        if (d < (last && j.stop ? 5 : 9)) { if (!last) { j.pts.shift(); return; } if (!j.stop) return end(true); A[0] = 0; __btn(7, 0); __btn(6, 1); if (c.speed < 0.5) return end(true); return; }
+        const e = wrap(Math.atan2(dx, dz) - c.h); A[0] = Math.max(-1, Math.min(1, -e * 2.2)); const v = Math.min(j.v || 11, last && j.stop ? Math.max(3, d * 0.55) : 99, Math.abs(e) > 0.6 ? 5 : 99); __btn(7, c.speed < v ? 0.7 : 0); __btn(6, c.speed > v + 1.5 ? 0.6 : 0); return;
+      }
+      if (j.k === "dial") {           // (a first-timer: turns one way, listens; it glows → slow; it clunks → on with the next)
+        if (!r) return end(false, "no room"); if (!r.mode || r.mode.id !== "bankDial") { still(); return j.seen ? end(true) : undefined; } j.seen = 1; const glow = r.data.fit.halo.material.opacity, hot = r.data.fit.halo.material.color.r < 0.6; if (glow > (j.g || 0) + 0.02) j.up = ctx.time; A[1] = 0;
+        if (hot && glow > 0.2) { A[0] = 0; return; } A[0] = glow > 0.12 ? 0.3 : 0.75; return;
+      }
+      if (j.k === "pull") { if (!r) return end(false, "no room"); if (!r.mode || r.mode.id !== "bankPull") { __btn(0, 0); return j.seen ? end(true) : undefined; } j.seen = 1; const w = r.mode.prompt(); __btn(0, /pull/.test(w) ? 1 : 0); return; }
+    };
+    setInterval(() => { try { step(); } catch (e) { end(false, String(e)); } }, 15);
+  })()`);
+  return async (k, o = {}, max = 40) => { await t.L(`(window.__walk.cur = window.__walk.job = Object.assign({ k: ${JSON.stringify(k)}, t0: __lulu3d.ctx.time, max: ${max} }, ${JSON.stringify(o)}), true)`); for (let i = 0; i < 400; i++) { await t.frames(12); const r = await t.L(`window.__walk.cur.res || null`); if (r) { await t.frames(3); return r; } } return { ok: false, why: "the clock stood still" }; };
+};
