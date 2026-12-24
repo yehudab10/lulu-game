@@ -1,7 +1,7 @@
 // features/evil/rules.js — the arithmetic, PURE (tests in Node: scripts/tests3d/evilrules.js; the benchmark: scripts/money-benchmark.mjs).
 // A scheme is a gamble with a rising risk: every beat brings coins into the TILL (not the wallet: whoever comes for her comes for the till too), a line in
 // somebody's file and a little less patience. Nothing caps it; it ends because the world has had enough of her.
-import { TUNE as T } from "./data.js";
+import { TUNE as T, OWN } from "./data.js";
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export function h01(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
@@ -102,7 +102,7 @@ export function simulate(o = {}) {
 /** THE THREE PLAYERS (the owner, 2026-12-23: jobs that lose on average "are too strict"): the careful one spreads the kinds, stops when the notebook comes close, pays people back and lies low; the
  *  careless one goes back to the same two, a notch higher, and stays too long; the greedy one turns it to the end and never closes. */
 export const PLAYERS = {
-    careful: { kinds: Object.keys(T.start), greed: 2, beats: 60, wary: 3, refund: 0.9, sells: true, turn: true, gap: 1 },
+    careful: { kinds: Object.keys(T.start).filter(k => !OWN.includes(k)), greed: 2, beats: 60, wary: 3, refund: 0.9, sells: true, turn: true, gap: 1 },
     careless: { kinds: ["cure", "holes"], greed: 3, beats: 45, refund: 0.3, sells: true, turn: false, gap: 0.5 },
     greedy: { kinds: ["cure", "holes"], greed: 5, beats: 0, refund: 0, sells: false, turn: true, truth: false, gap: 0 },
 };
