@@ -123,20 +123,21 @@ export function* buildRail(B) {
     if (models.town_mw_train) for (const tc of RL.trains || []) {
         // (the B is BUILT every day and runs only on a weekday — railAt asks each time: a town built offline on the device's
         //  date then shared on New York's would otherwise disagree with a friend's about whether it runs)
+        const half = tc.cars * CAR_LEN / 2, first = tc.twin && T.trains.find(o => o.cfg.line === tc.line && !o.cfg.twin && o.cfg.cars === tc.cars), grp = first ? first.obj.clone() : new THREE.Group();          // (a twin: the same geometry again, nothing new in memory)
+        if (!first) {
         const m = new Merger(1e6);
         for (let k = 0; k < tc.cars; k++) m.add(models.town_mw_train, new THREE.Matrix4().makeTranslation(0, 0, (k - (tc.cars - 1) / 2) * CAR_LEN), { Bullet: tc.color });
-        const grp = new THREE.Group();
         grp.name = "Train:" + tc.line;
         for (const mesh of m.build(B.mats)) { mesh.matrixAutoUpdate = false; grp.add(mesh); own.push(mesh.geometry); }
         // the route bullet on both ends
         const tex = bulletTex(tc.line, tc.color);
         const bm = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
         own.push(tex, bm);
-        const half = tc.cars * CAR_LEN / 2;
         for (const s of [-1, 1]) {
             const q = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), bm);
             q.position.set(0, 3.0, s * (half + 0.06)); q.rotation.y = s > 0 ? 0 : Math.PI;
             grp.add(q); own.push(q.geometry);
+        }
         }
         grp.position.set(x + tc.track, top + 0.3, 0);
         root.add(grp);
@@ -365,8 +366,12 @@ export function railProfile(tr) {
         if ((dir > 0 && z > tr.z1) || (dir < 0 && z < tr.z0)) break;
     }
     const dur = zs.length * DT, P = dur + WAIT;
-    return { zs, vs, st, dur, P, off: h01(`rail:${tr.cfg.line}:${tr.cfg.dir}:${tr.cfg.track}`) * P };
+    return { zs, vs, st, dur, P, off: h01(`rail:${tr.cfg.line}:${tr.cfg.dir}:${tr.cfg.track}`) * P + (tr.cfg.twin ? P / 2 : 0) };
 }
+/** Which departure train tr is on at time t: a number no other train that way has (friends who get on the same one share its car). */
+export function railRun(tr, t) { const R = tr.prof || (tr.prof = railProfile(tr)); return Math.floor((t + R.off) / R.P) * 2 + (tr.cfg.twin ? 1 : 0); }
+/** The train of `trs` that way that stands at local z zc now, or gets there first → it | null. */
+export function railNext(trs, dir, zc, t) { let best = null, e0 = Infinity; for (const tr of trs) if (tr.cfg.local && tr.cfg.dir === dir) { const e = railEta(tr, zc, t); if (!best || e < e0) { best = tr; e0 = e; } } return best; }
 /** 🌍 Where train tr is at world time t (s): { on (running), z, v, dwell } — the same on every screen. */
 export function railAt(tr, t, o = {}) {
     if (tr.cfg && tr.cfg.weekdays && !weekday()) { o.on = false; return o; }       // (the B: weekdays only)

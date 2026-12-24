@@ -73,7 +73,7 @@ export function doorway() {
     g.fillStyle = "#E8842C"; g.fillRect(0, 112, 128, 34); g.fillStyle = "#C96F20"; g.fillRect(0, 146, 128, 14); g.fillStyle = "#5C6166"; g.fillRect(0, 166, 128, 34); g.fillStyle = "#DDE1E4"; g.fillRect(84, 0, 6, 190); g.fillStyle = "#F2C230"; g.fillRect(0, 192, 128, 8);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function board(rt) { const d = rt.data, v = d.v; if (d.leave) return; d.leave = true; v.leave = v.on; rt.leave(); }
+function board(rt) { const d = rt.data, v = d.v; if (d.leave) return; d.leave = true; v.leave = () => v.on(v.tr); rt.leave(); }
 /** She stands in the street's own light. */
 export function light(rt) { const L = ctx.lights, s = rt.set; s.hemi.color.copy(L.hemi.color); s.hemi.groundColor.copy(L.hemi.groundColor); s.hemi.intensity = L.hemi.intensity + 0.25; s.sun.color.copy(L.sun.color); s.sun.intensity = L.sun.intensity * 0.55; s.sun.position.set(-6, 16, 5);
     const n = (ctx.atmos && ctx.atmos.night) || 0; s.fill.color.set("#FFE2B0"); s.fill.intensity = 1.5 * n;
@@ -83,6 +83,7 @@ function tick(rt, dt) {
     const d = rt.data, v = d.v; if (!v || !d.win) return;
     d.t += dt; d.win.tick(dt); if (rt.disposed) return;
     light(rt);
+    if (v.next && !d.leave) v.tr = v.next();          // (two Qs that way: the one that's here, or comes first)
     const r = railAt(v.tr, railNow(), _r), here = !!(r.on && r.dwell && Math.abs(r.z - v.zc) < 1), P = rt.lulu.obj.position;
     if (here && !d.here) { SFX.chime(0.8); d.sat = false; }
     if (!here && d.here) SFX.chime(0.5);
@@ -91,7 +92,7 @@ function tick(rt, dt) {
     if (here && !d.leave && P.x < X0 + 0.55 && Math.abs(P.z - z) < 0.8 && (input.moveX || input.moveY)) board(rt);
     if (d.sat) { const q = d.bench; if (Math.hypot(input.moveX || 0, input.moveY || 0) > 0.4) { d.sat = false; rt.luluPose = null; P.set(q.x - 0.8, 0, q.z); } else rt.luluPose = { sit: true }; } else if (rt.luluPose) rt.luluPose = null;
     if (!d.said && d.t > 5 && !here) { d.said = true; rt.bubble(pick(T.wait), rt.lulu.obj, 2.8); d.eta = d.t + 6; }
-    // (…and then how long, off the sign: a train every two minutes is a long time to look at rails)
+    // (…and then how long, off the sign: a minute is a long time to look at rails)
     if (d.eta && d.t > d.eta && !here && !d.leave) { const s = railEta(v.tr, v.zc, railNow()); d.eta = d.t + 28; if (Number.isFinite(s) && s > 8) rt.bubble((s < 75 ? T.eta.soon : T.eta.long).replace("{n}", Math.round(s / 10) * 10), rt.lulu.obj, 2.8); }
 }
 defineInterior({

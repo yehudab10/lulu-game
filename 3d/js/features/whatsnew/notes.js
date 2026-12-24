@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-24 ──
+    { id: "second-q", date: "2026-12-24", kind: "small", emoji: "🚇", title: "There are two of them now",
+      text: "A second Q runs each way through Midwood. A train comes about every minute. The people on the platform don't know what to complain about. They're working on it." },
     { id: "piano-air", date: "2026-12-24", kind: "secret", emoji: "🎹", title: "The high part", hint: "A piano is heavier than air. Usually.",
         text: "With the car from under the tarp, a piano on the hook goes up too. It comes down on a chord." },
     { id: "nothing-flies", date: "2026-12-24", kind: "small", emoji: "🐄", title: "Nothing flies here", where: "hw:getzel",

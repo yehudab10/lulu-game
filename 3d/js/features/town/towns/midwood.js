@@ -158,6 +158,10 @@ export default {
             { line: "Q", color: "#FCCC0A", track: 5.55, dir: 1, local: true, cars: 4 },
             { line: "Q", color: "#FCCC0A", track: -5.55, dir: -1, local: true, cars: 4 },
             { line: "B", color: "#FF6319", track: -1.85, dir: -1, local: false, cars: 4, weekdays: true },
+            // (a second Q each way, half a timetable behind the first: one came every 2:14 and she stood on the platform longer
+            //  than she rode. LAST in the list: a friend's seat names a train by its place in it)
+            { line: "Q", color: "#FCCC0A", track: 5.55, dir: 1, local: true, cars: 4, twin: true },
+            { line: "Q", color: "#FCCC0A", track: -5.55, dir: -1, local: true, cars: 4, twin: true },
         ],
         pigeons: "Avenue M",
     },
