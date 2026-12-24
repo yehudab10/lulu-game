@@ -28,6 +28,7 @@ import { pullOver } from "./bust.js";
 import "./arrest.js";
 import "./jail.js";
 import "./court.js";
+import "./held.js";              // ⚖️ what the court holds until the verdict (a lawyer brings it back — ci/paywell)
 import "./aftermath.js";         // …and what people say about it afterwards
 import { S, addWanted } from "./rules.js";
 import { law, run, setPullOver, captureRide } from "./service.js";

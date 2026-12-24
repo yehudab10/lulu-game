@@ -1417,6 +1417,12 @@ export class Room {
             }
         }
         if (NEARFADE.on && ROOMY.on) for (const o of this.nearLens(cam, L)) { hit.add(o); gone.add(o); }
+        // (one thing in several meshes — `group.userData.fadeWhole`: a mailbox whose lid and flag move — goes as one: its body
+        //  faded alone and left the lid and the flag hanging in the air)
+        for (const o of [...hit]) {
+            let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
+            if (g && g !== this.root) g.traverse(m => { if (m.isMesh) { hit.add(m); if (gone.has(o)) gone.add(m); } });
+        }
         for (const o of hit) if (!faded.has(o)) {
             const m0 = o.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(m => { const c = groundClone(m); c.transparent = true; c.depthWrite = false; return c; });
             faded.set(o, { m0, ms, a: 1 });

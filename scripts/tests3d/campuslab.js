@@ -34,14 +34,15 @@ module.exports = {
       const R = await t.L(`import("./js/features/campus/labrules.js").then(R => {
         const o = [0, 1, 2, 3].map(n => R.offer(n)), ev = [0, 1, 2, 3].map(n => Math.round(R.ev(n)));
         let tot = 0, best = -1e9; const N = 2000;
-        for (let p = 0; p < N; p++) { const s = R.sane(null); let net = 0; for (let w = 0; w < 52; w++) { s.has = true; const r = R.sell(s, Math.random()); net += r.pay - r.cost; } tot += net; best = Math.max(best, net); }
+        for (let p = 0; p < N; p++) { const s = R.sane(null); let net = 0; for (let w = 0; w < 52; w++) { s.has = true; const r = R.sell(s, Math.random(), 1e12 + w * 7 * 86400000); net += r.pay - r.cost; } tot += net; best = Math.max(best, net); }
         const s = R.sane(null), wk = "2026-12-20"; const a = R.pocket(s, wk, 0.99), b = R.pocket(s, wk, 0.99);
         const s2 = R.sane(null); const c = R.pocket(s2, wk, 0.0);
-        return { o, ev, mean: Math.round(tot / N), best, a, b, c, s2, base: R.LEAK.base, bar: R.BAR.hour }; })`);
+        return { o, ev, mean: Math.round(tot / N), best, a, b, c, s2, base: R.LEAK.base, bar: R.BAR.hour, rare: Math.round(R.simulate({ gapDays: 56 })), weekly: Math.round(R.simulate({ gapDays: 7, sales: 52, players: 600 })) }; })`);
       t.check("Moti pays less every time; the chance of a trace grows", R.o.every((x, i) => i === 0 || (x.pay < R.o[i - 1].pay && x.risk > R.o[i - 1].risk)), JSON.stringify(R.o));
-      t.check("a trace costs more than the sale paid (a gamble that can lose)", R.ev[1] < 0 && R.ev[2] < R.ev[1], JSON.stringify(R.ev));
+      t.check("a trace costs more than the sale paid; each sale while they still talk about the last is worth less", R.ev[1] < R.ev[0] && R.ev[2] < R.ev[1] && R.ev[3] < 0, JSON.stringify(R.ev));
+      t.check(`ci/paywell: one every two months is worth her evening (${R.rare} a sale), one every week loses (${R.weekly})`, R.rare > R.bar && R.weekly < 0);
       t.check("2,000 players leaking every week for a year: the mean is a loss, and nobody's best year is an income", R.mean < 0 && R.best < 4 * R.bar, JSON.stringify({ mean: R.mean, best: R.best }));
-      t.check(`ci/crimepay: Moti's first offer is a real score once (${R.base} = ${(R.base / R.bar).toFixed(1)} honest hours, 2–4) and its EV (${R.ev[0]}) is positive but under an honest hour`, R.base >= 2 * R.bar && R.base <= 4 * R.bar && R.ev[0] > 0 && R.ev[0] < R.bar, JSON.stringify(R.ev));
+      t.check(`ci/crimepay: Moti's first offer is a real score once (${R.base} = ${(R.base / R.bar).toFixed(1)} honest hours, 2–4) and its EV (${R.ev[0]}) is worth the evening`, R.base >= 2 * R.bar && R.base <= 4 * R.bar && R.ev[0] > R.bar && R.ev[0] < 2.5 * R.bar, JSON.stringify(R.ev));
       t.check("one prototype a week: pocketed once, the plinth is empty after", R.a.ok && !R.a.seen && !R.b.ok, JSON.stringify([R.a, R.b]));
       t.check("seen pocketing it: it goes straight back (nothing in her pocket)", R.c.seen && !R.s2.has, JSON.stringify(R.c));
     });

@@ -61,7 +61,7 @@ module.exports = {
       if (!await byPed()) { t.check("a neighbour to see it", false); return; }
       const d0 = await g(`ctx.react.debug.S.deeds.length`);
       await g(`(() => { window.__said = []; const s0 = ctx.foot.say; ctx.foot.__s0 = s0; ctx.foot.say = (o, txt, d, op) => (window.__said.push(txt), s0.call(ctx.foot, o, txt, d, op)); return true; })()`);
-      const r = await g(`${I}.use()`);
+      const r = await g(`(() => { const r = ${I}.use(); ctx.foot.say(ctx.foot.obj, "Route 9. A parking lot. Shocking."); return r; })()`);      // (an idle remark of her own right behind it — the town's do that: rationed, so it must not take her answer down)
       const line = await g(`(ctx.foot.say = ctx.foot.__s0, (window.__said[0] || "").replace(/\\*[^*]*\\*/g, "").replace(/^[\\s—…]+/, "").trim().slice(0, 14))`);
       await t.frames(3);
       const said = !!line && await shown(line), up = await g(`[...document.querySelectorAll(".fbub")].map(b => b.className + ": " + b.textContent)`);      // (now: four more questions to the page and its two seconds are over)

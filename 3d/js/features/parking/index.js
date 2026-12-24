@@ -11,7 +11,7 @@
 //    she parks HER car with the game's real driving (the "parking" state is a DRIVING state: the world, the highway
 //    traffic and the rest area carry on around her; the lot is closed to other cars). A lot speed governor, reverse
 //    from a stop, a higher lot camera (🎥 cycles Lot cam · Overhead · Chase). Scored EXACTLY like 2D: ★★★ no contact
-//    at all · ★★ no car touched · ★ dinged something; level × 25 + 15/★ coins; ram a car hard, roll into the
+//    at all · ★★ no car touched · ★ dinged something; level × 20 + 12/★ coins; ram a car hard, roll into the
 //    pedestrian, hit a car cutting through or run out the clock → CRASH! −1 of 3 lives (and the angry grandpa).
 //  • BETWEEN LEVELS no card: the attendant holds up a board (the stars + coins, or CRASH); she pulls out of the bay into
 //    the lane and stops, and the crew re-sets the course round her for the next level (the START box is for level 1). After level 10 / the last life: the board shows the run, one line, and she's just
@@ -42,6 +42,7 @@ import { PH } from "./hud.js";
 import { tone, notes, wompWomp, crunch } from "./sfx.js";
 import { refael } from "./refael.js";
 import { friends, setRun } from "./friends.js";
+import { levelPay } from "./pay.js";
 
 export const UNLOCK_COST = 1000;          // PARKING_UNLOCK_COST in src/01-engine-core.js
 const MAXF = 4.0, MAXR = 2.5;             // lot speed governor (2D: 60 / 42 px/s)
@@ -906,7 +907,7 @@ function success(auto = false) {
     notes([[523, 0.1], [659, 0.1], [784, 0.1], [1046, 0.18, "triangle", 0.22]], 0.1);
     rumble(0.3, 0.7, 300, true);
     const stars = auto ? 1 : calcStars();
-    const bonus = auto || testRun() ? 0 : S.level * 25 + stars * 15;
+    const bonus = auto || testRun() ? 0 : levelPay(S.level, stars);
     S.stars = stars; S.bonus = bonus;
     addCoins(bonus, "parking");
     S.chCoins += bonus;

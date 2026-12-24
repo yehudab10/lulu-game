@@ -4,7 +4,7 @@
 // ✋ RIDE: Lulu hops in and it rolls off down the street (foot.script: she sits in it, the stick steers a little, it
 // picks up speed, then slows by itself). Townsfolk she rolls past scatter ("My challah!"). It ends when it stops, hits a
 // building front or a car (she tumbles out — nobody is hurt). Pays PAY.cart (base + distance + scatters, ≤ maxRide a ride,
-// only the first ridesPerDay rides of a REAL day pay). The risk: a cop who sees the cart in the street gives a ⚠️ look,
+// the first ridesPerDay rides of a REAL day in full, then less and less). The risk: a cop who sees the cart in the street gives a ⚠️ look,
 // a second look = a foot chase for GRAND THEFT SHOPPING CART. The cart rolls itself home when she's walked off — or, with
 // 🔧 features/repairs (ci/repairs round 2), the shop's stock boy comes out, rights it and wheels it back (a visible way back).
 import * as THREE from "three";
@@ -173,11 +173,11 @@ function endRide(why) {
     log("cart", { phase: "end", why, dist: Math.round(R.dist), n: R.n });
     if (why === "gone" || why === "abort" || why === "cop" || why === "lost") return;
     if (R.dist < K.minRide) return;
-    // pay: only the first ridesPerDay rides of a real day
+    // pay: the first ridesPerDay rides of a real day in full, then less and less (common.js › payCapped — no wall: ci/paywell)
     const C = PAY.cart;
     const want = Math.min(C.maxRide, C.base + R.dist * C.perM + R.n * C.perScatter);
-    let paid = 0;
-    if (SAVE.rides < C.ridesPerDay) { paid = payCapped("cart", want, C.maxRide * C.ridesPerDay); if (paid > 0) { SAVE.rides++; dirty(); } }
+    const paid = payCapped("cart", want, C.maxRide * C.ridesPerDay);
+    if (paid > 0) { SAVE.rides++; dirty(); }
     stat("crimeCartMeters", Math.round(R.dist));
     if (paid > 0) mustSee(`${fill(LINES.cart.done, { name: C.name, m: Math.round(R.dist), n: R.n })} · +${paid} 💰`, "gold", "crime:cart");
     else mustSee(LINES.cart.capped, "", "crime:cart");

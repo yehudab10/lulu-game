@@ -200,8 +200,8 @@ async function moti() {
     const s = S(), M = LABF.moti;
     if (!M) return;
     if (!s.has) { if (ctx.time > LABF.motiSaid) { LABF.motiSaid = ctx.time + 6; sayAt("Got something for me? No? Then I'm just a guy in a parking lot. At night. Totally normal.", M.p.obj, { who: MOTI, y: 2.2, dur: 3 }); } return; }
-    const o = R.offer(s.sold);
-    const i = await choose(MOTI, s.sold ? `Another one? The blog's getting suspicious. ${o.pay} coins. Final.` : `Is that… the 8? Oh, the readers are going to LOSE it. ${o.pay} coins, cash, right now.`, [`💰 Sell it · ${o.pay}`, "Not now"], { emoji: "🕶️", color: "#37474f" });
+    const hot = R.hotOf(s), o = R.offer(hot);
+    const i = await choose(MOTI, hot >= 0.5 ? `Another one? The blog's getting suspicious. ${o.pay} coins. Final.` : `Is that… the 8? Oh, the readers are going to LOSE it. ${o.pay} coins, cash, right now.`, [`💰 Sell it · ${o.pay}`, "Not now"], { emoji: "🕶️", color: "#37474f" });
     if (i !== 0) return;
     const r = R.sell(s, roll("trace"));
     saveSoon();

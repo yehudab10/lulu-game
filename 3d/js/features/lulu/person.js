@@ -24,7 +24,7 @@ const WALK = 3.4, RUN = 7.6;                     // features/foot's walking and 
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const matCache = new Map(), _X = new THREE.Vector3(1, 0, 0), _p = new THREE.Vector3(), _s = new THREE.Sphere(), _f = new THREE.Frustum();
 const NOOP = () => {};
-const LIMBS = ["ThighL", "ThighR", "ShinL", "ShinR", "UpperArmL", "UpperArmR", "ForeArmL", "ForeArmR"], LAPS = ["LapF", "LapL", "LapR", "LapD"];
+const LIMBS = ["ThighL", "ThighR", "ShinL", "ShinR", "UpperArmL", "UpperArmR", "ForeArmL", "ForeArmR"], LAPS = ["LapF", "LapL", "LapR", "LapD"], TUCKS = ["TuckL", "TuckR"];
 const _hu = new THREE.Quaternion(), _ha = new THREE.Quaternion(), _hp = new THREE.Vector3();          // (reachOut)
 const _legs = [0, 0], _armL = [0, 0], _armR = [0, 0], _low = { thigh: 1.4, knee: 1.4 };       // (poses(): scratch, nothing allocated a frame)
 const set2 = (o, a, b) => { o[0] = a; o[1] = b; return o; };
@@ -266,10 +266,12 @@ export class LookPerson extends Person {
             // (crouching: the same cloth over the thighs, as far round as the knees really came up — never a knee through the skirt)
             const L = this.bones.Lap, cr = this.crouch > 0.01 && this.sitK < 0.01, k = cr ? this.crouch : this.sitK, a = cr ? this.thighUp() : (this.lapA || 1.4) * k; poseBone(L, -a);
             // (flattened, and lifted two fingers' width — straight up, in their turned frame — so the knees stay under it)
+            // (a low chair: her knees are higher than her hips and nearer the lens → the cloth reaches over and past them)
+            const up = k * Math.min(1, Math.max(0, a - 1.42) / 0.3);
             for (const n of LAPS) {
                 const b = this.bones[n]; if (!b) continue;
                 const p0 = b.userData.p0 || (b.userData.p0 = b.position.clone());
-                b.scale.set(1 - 0.25 * k, 1, 1 - 0.62 * k);
+                b.scale.set(1 - 0.25 * k, 1 + 0.16 * up, 1 - 0.62 * k + 0.24 * up);
                 b.position.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(0.05 * k).add(p0);
             }
             // (the dip between the knees: the middle of the cloth on top sinks a little — straight down)
@@ -277,8 +279,10 @@ export class LookPerson extends Person {
             // (past the knee: turned back to hang straight down, a little in at the sides and front-to-back)
             // (… and out in front of the shins, a hand forward of the knees)
             const H = this.bones.Hem;
-            if (H) { const p0 = H.userData.p0 || (H.userData.p0 = H.position.clone()); poseBone(H, a); H.scale.set(1 - 0.28 * k, 1 + 0.4 * k, 1 - 0.42 * k);
-                     H.position.set(0, -Math.sin(a), Math.cos(a)).multiplyScalar(0.06 * k).add(p0).add(_dip.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(0.05 * k)); }
+            if (H) { const p0 = H.userData.p0 || (H.userData.p0 = H.position.clone()); poseBone(H, a); H.scale.set(1 - 0.22 * k, 1 + 0.4 * k, 1 - 0.36 * k + 0.6 * up);
+                     H.position.set(0, -Math.sin(a), Math.cos(a)).multiplyScalar(0.05 * k - 0.03 * up).add(p0).add(_dip.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(-0.13 * k - 0.05 * up)); }
+            // (her thighs fold away under it, from the first moment: nothing to come out behind, beside or below — core/lap.js' way)
+            for (const n of TUCKS) { const b = this.bones[n], w = 1 - 0.92 * Math.min(1, k * 8); if (b) b.scale.set(w, 1, w); }
         }
         this.carry(dt, sp, opts);
         if (this.obj.userData.heavy && this.bones.Head) { const w = Math.sin(this.t * 1.15); turnBone(this.bones.Head, 0.05, 0.15 + w * 0.05); turnBone(this.bones.Spine, 0, 0.045 + w * 0.02); }          // (a tiara too heavy for her head: features/jewels)
@@ -674,7 +678,7 @@ function addLap(template) {
             new THREE.Matrix4().copy(T.matrixWorld).invert().multiply(M).decompose(b.position, b.quaternion, b.scale);
             T.add(b); b.updateMatrixWorld(true); return b;
         };
-        const lapL = side(B.ThighL, "LapL"), lapR = side(B.ThighR, "LapR");
+        const lapL = side(B.ThighL, "LapL"), lapR = side(B.ThighR, "LapR"), tuckL = side(B.ThighL, "TuckL"), tuckR = side(B.ThighR, "TuckR");          // (Tuck: the thighs themselves, thinner under the cloth)
         // (+ LapF: the hips' share flattened — a child of Lap, so Lap itself only TURNS and HEM below hangs cleanly ·
         //  + Hem: the cloth past the knee, a child of Lap at the knee — seated it turns back the other way, so the skirt
         //  falls from the knees instead of ending in a round disc out in front of them)
@@ -683,13 +687,18 @@ function addLap(template) {
         const lapF = under("LapF", 0), lapD = under("LapD", 0), hem = under("Hem", 0);
         { const M = new THREE.Matrix4().multiplyMatrices(template.matrixWorld, new THREE.Matrix4().makeTranslation(mid.x, mid.y - thighLen, mid.z));
           new THREE.Matrix4().copy(lap.matrixWorld).invert().multiply(M).decompose(hem.position, hem.quaternion, hem.scale); hem.updateMatrixWorld(true); }
-        const ADD = [lap, lapL, lapR, lapF, hem, lapD];
+        const ADD = [lap, lapL, lapR, lapF, hem, lapD, tuckL, tuckR];
         const skels = new Map(), v = new THREE.Vector3();
         for (const m of meshes) {
             const old = m.skeleton; let nw = skels.get(old);
             if (!nw) { nw = new THREE.Skeleton(old.bones.concat(ADD), old.boneInverses.map(x => x.clone()).concat(ADD.map(b => new THREE.Matrix4().copy(b.matrixWorld).invert()))); skels.set(old, nw); }
             m.bind(nw, m.bindMatrix);
             const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+            if (mat && mat.name === "Tights") {
+                const si = m.geometry.attributes.skinIndex, at = new Map([[nw.bones.indexOf(B.ThighL), nw.bones.indexOf(tuckL)], [nw.bones.indexOf(B.ThighR), nw.bones.indexOf(tuckR)]]);
+                for (let i = 0; i < si.count; i++) for (let c = 0; c < 4; c++) { const to = at.get(si.getComponent(i, c)); if (to != null) si.setComponent(i, c, to); }
+                si.needsUpdate = true;
+            }
             if (!mat || mat.name !== "Bottom") continue;
             const g = m.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
             const hips = nw.bones.indexOf(B.Hips), li = nw.bones.indexOf(lap), toModel = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);

@@ -18,8 +18,8 @@ export const CARPET = {
     rumor: 0.06,                                        // Marty was told "what carpet?" — he tells everybody
     named: 0.12,                                        // + per one of the crew she named to the agent (and his piece is gone)
     slip: 0.13,                                         // + per wrong answer at the cage
-    greedy: 0.1, half: 0.6,                             // the whole count bulges · half of it is a flat carpet
-    famous: 0.2, forget: 0.012,                         // + per carpet job before (the casino forgets this much a real day)
+    greedy: 0.08, half: 0.6,                             // the whole count bulges · half of it is a flat carpet
+    famous: 0.18, forget: 0.02,                         // + per carpet job before (the casino forgets this much a real day)
     cut: { sal: 0.1, yossel: [0, 0.05, 0.08], hershy: 0.06, marty: 0.06 },
     eye: 0.6, eyePass: [0.6, 0.45, 0.3],                // the eye in the sky gets her face (a badge pulled low hides some of it)
     eat: 0.7,                                           // 🍴 she eats the badge before they find it

@@ -149,18 +149,19 @@ module.exports = {
       await away();
       await g(`(${CRK}.CR.force.pick = ["contract"], true)`);
       await g(`${CRK}.officeOffer(${R}, "Mrs. Fein", {})`);
+      const KICK = await t.L(`import("./js/features/careers/graft.js").then(m => m.TAKES.contract.pay)`);
       const paid = (await g(`${C}.paidToday()`)) - p0, r1 = await g(`ctx.policy.of("midwood", "roads")`);
-      t.check(`the road contract: a kickback inside the careers cap (+${paid}), the crews slower this week (${r0} → ${r1})`, paid === 90 && r1 < r0);
+      t.check(`the road contract: a kickback inside the careers cap (+${paid}), the crews slower this week (${r0} → ${r1})`, paid === KICK && r1 < r0);
       // (ci/limits: no once-a-day — he's back, and a repeat today runs hotter: graft.js › REPEAT, proven in limitsrules)
       t.check("…again today: he's back at the desk, and says people talk", /back/.test(await g(`${CRK}.officeRow("midwood")`) || ""));
       await leaveHall();
       const coins0 = await coins();
       // (one evaluate: the HUD's own audit tick must not take "day 5" with its own roll between setting it and auditing)
       const found = await g(`(() => { const pd = Math.max(0, ${CRK}.graft().pd | 0) + 1; ${CRK}.CR.force.played = pd; return ${CRK}.auditDay(pd, 0); })()`);      // (the NEXT played day after the take's)
-      // (the take's own day isn't an audit day, so the whole 90 is still traceable — HEAT.trail cools it only on later days;
+      // (the take's own day isn't an audit day, so the whole kickback is still traceable — HEAT.trail cools it only on later days;
       //  + the auditor's fine where graft.js has one — ci/careers part 5)
       const fine = await t.L(`import("./js/features/careers/graft.js").then(m => (m.HEAT && m.HEAT.fine) | 0)`);
-      t.check(`the audit finds it: the kickback clawed back (${coins0} → ${await coins()}${fine ? ", + the " + fine + " fine" : ""}), a scandal, the crews back to normal`, found && coins0 - await coins() === 90 + fine && await g(`${D}.S().civic.scandals`) === 1 && await g(`ctx.policy.of("midwood", "roads")`) === r0);
+      t.check(`the audit finds it: the kickback clawed back (${coins0} → ${await coins()}${fine ? ", + the " + fine + " fine" : ""}), a scandal, the crews back to normal`, found && coins0 - await coins() === KICK + fine && await g(`${D}.S().civic.scandals`) === 1 && await g(`ctx.policy.of("midwood", "roads")`) === r0);
       t.check("never below 0 and never anyone else's wallet: the clawback is hers only", await coins() >= 0);
     });
   },

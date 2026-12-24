@@ -16,6 +16,7 @@ import { models, ensureModels, cloneWithColors } from "../../models.js";
 import { TRUCK, SWITCH, LINES } from "./data.js";
 import * as R from "./rules.js";
 import { S, RB, live, free, pick, fill, townId, record, riskNow, rollWrong, copOutside, hourNow, log } from "./index.js";
+import { alertOf, caseDone, oddsLine } from "./careful.js";
 import { kidNear, pocketDebug } from "./pocket.js";
 import { linger, herSay, objSay, wait, choose, beat, faceTo } from "./kit.js";
 import { bankKey, clockMs, ensure } from "./atm.js";
@@ -104,7 +105,7 @@ export async function spawn() {
         const sack = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshStandardMaterial({ color: "#8D6E63", roughness: 0.9 }));
         sack.scale.set(1, 1.2, 0.8); sack.position.set(0.25, 0.85, 0.15); sack.name = "sack"; g.obj.add(sack);
         let g2 = null;
-        const two = R.alertNow(S.places[bankKey()]) > 0.1 || RB.force.two === true;
+        const two = alertOf(bankKey()) > 0.1 || RB.force.two === true;
         if (two && RB.force.two !== false) {
             g2 = spawnPerson("npcMan", { colors: GUARD });
             g2.obj.position.set(back.x - sx * side * 1.2, 0.05, back.z - sz * side * 1.2); g2.obj.rotation.y = k.h + Math.PI; ctx.scene.add(g2.obj);
@@ -185,7 +186,10 @@ export async function menu() {
     if (i < 0 || i === 3 || TK.t !== T) return "";
     if (i === 0) {
         herSay(pick(T.ph === "inside" ? TRUCK.caseIn : TRUCK.caseOut), 2.8);
+        caseDone(bankKey());
         if (T.g2) { await wait(3); herSay(pick(TRUCK.two), 2.8); }
+        await wait(3);
+        herSay(oddsLine(riskNow(TRUCK.sneak + (T.g2 ? TRUCK.guard2 : 0), bankKey(), T.g2 ? 1 : 0)), 2.8);
         return "case";
     }
     if (kidNear(T.back.x, T.back.z) || pocketDebug.nearHoly(T.x, T.z)) { herSay(pick(LINES.notKid), 2.4); log("notKid", { place: "truck" }); return "kid"; }

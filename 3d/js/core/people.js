@@ -13,6 +13,7 @@ import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
 import { oneDraw } from "./onedraw.js";
 import { ctx } from "./ctx.js";
+import { SeatedSkirt } from "./lap.js";
 import { IDLES, IDLE, LIVE as IDLE_LIVE, ROLE_LOOPS, nextIdle, idleFar, h01 } from "./idles.js";
 
 const PARTS = ["Arm_L", "Arm_R", "Leg_L", "Leg_R", "Body", "Head"];
@@ -406,6 +407,8 @@ export class Person {
         } else if (this.low !== (to ? 0.35 : 0)) this.low = to ? 0.35 : 0;
         const low = this.low;
         _r[0] = legL; _r[1] = 0; _r[2] = 0; rot(L.Leg_L); _r[0] = legR; rot(L.Leg_R);
+        // 👗 a skirt goes over her lap with her knees, whoever she is (core/lap.js; undefined: not looked at yet, null: no skirt)
+        if (low > 0 || this.lap) { if (this.lap === undefined) this.lap = SeatedSkirt.of(L); if (this.lap) this.lap.pose(low > 0 && legL < 0 && legR < 0 ? Math.max(legL, legR) : 0, sitDrop, low); }
         _r[0] = armL; _r[1] = armLz; rot(L.Arm_L); _r[0] = armR; _r[1] = armRz; rot(L.Arm_R);
         if (L.Body) {
             const bob = walk > 0.05 ? Math.abs(Math.cos(this.phase)) * 0.035 * Math.min(1, walk) : 0;
@@ -437,6 +440,7 @@ export class Person {
                 n.quaternion.premultiply(_lq);
             }
         }
+        if (this.lap) this.lap.hold();
         if (this.hand !== null) this.reachOut();
     }
 

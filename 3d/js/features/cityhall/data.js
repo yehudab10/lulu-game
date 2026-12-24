@@ -361,7 +361,7 @@ export const STORY = {
     lakewood: { firm: "Feivish Asphalt", boss: "Feivish", rel: "the mayor's brother-in-law", paper: "The Lakewood Kvetch", street: "Minivan Way" },
     midwood: { firm: "The People's Paving Collective", boss: "Comrade Feld", rel: "the mayor's campaign manager", paper: "The Midwood Kvetch", street: "Avenue K" },
 };
-export const STORY_PAY = { expedite: 5, cut: 6, hush: 6, paper: 10, ia: 10, dayCap: 15, sting: 0.15 };
+export const STORY_PAY = { expedite: 5, cut: 45, hush: 50, paper: 60, ia: 60, dayCap: 120, sting: 0.15 };
 export const STORY_LINES = {
     expediter: { name: "Shmuly the Expediter", emoji: "🕴️" },
     expHello: "Psst. Permits? Lines? Forms? I make them go away. For a small fee. Very small. Tiny.",

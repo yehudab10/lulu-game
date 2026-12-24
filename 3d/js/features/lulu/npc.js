@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Person } from "../../core/people.js";
 import { keep, freeMaterial } from "../../core/kept.js";
+import { LAP_GLSL } from "../../core/lap.js";
 import { bakeSkin, skinnable, skinWorks, townSkinWanted, thinSkin, FAR } from "../homes/skinrig.js";
 
 const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
@@ -70,25 +71,22 @@ function drawn(o) {
 function prune() { for (const p of NPC.live) if (inDeadScene(p.obj) || (p.out && !p.obj.parent) || (p.shown && !drawn(p.obj))) drop(p); }
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
-const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB; uniform vec2 uS;
+const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB; uniform vec3 uS;${LAP_GLSL}
 mat3 npcRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 vec3 npcMove(vec3 p, out mat3 R) {
     R = mat3(1.0);
     int k = int(sp.y + 0.5);
     if (k == 6) {
         // a skirt / a long coat (skinrig.js › bakeSkin's drape): over the lap of someone sitting, down from the knees —
-        // uS = (the turn both thighs share, the knees' bend); standing or mid-stride it is exactly the model's
-        float s = clamp(-uS.x / 1.4, 0.0, 1.0), h = clamp((sp.y - 6.0) / 0.4, 0.0, 1.0);
-        vec3 hp = vec3(0.0, pv.y, pv.z), J = vec3(0.0, pv.w, 0.0), q = p - hp;
-        q.y -= 0.13 * s * sp.z;
-        // (seated: the waist, already fitted (models.js › aLineSkirts), comes in a touch, and the cloth lies ON the lap instead of standing round it like a pipe)
-        q.x *= 1.0 - 0.08 * s * (1.0 - h); q.z *= 1.0 - s * (0.1 * (1.0 - h) + 0.4 * h);
-        mat3 L = npcRX(uS.y * sp.z * s), T = npcRX(uS.x * h);
-        q = T * (L * (q - J) + J) + hp;
-        R = mat3(uM[0]) * T * L;
-        return (uM[0] * vec4(q, 1.0)).xyz;
+        // uS = (the turn both thighs share, the knees' bend, how far down she sits); standing or mid-stride it is exactly the model's
+        mat3 C; vec3 q = lapCloth(p, vec3(0.0, pv.y, pv.z), pv.w, clamp((sp.y - 6.0) / 0.4, 0.0, 1.0), sp.z, uS.x, uS.y, C);
+        // (the lap stays with her hips when she turns or leans in her seat: her shoulders have uM[0], her knees don't)
+        float w = clamp(-uS.x / 1.4, 0.0, 1.0) * clamp((sp.y - 6.0) / 0.4, 0.0, 1.0);
+        R = (1.0 - w) * mat3(uM[0]) * C + w * C;
+        return mix((uM[0] * vec4(q, 1.0)).xyz, q - vec3(0.0, uS.z, 0.0), w);
     }
     if (k > 4) return p;
+    if (sp.y > float(k) + 0.1) p = lapThigh(p - pv.xyz, pv.w, sp.z, uS.x) + pv.xyz;          // (her thighs, under a skirt: core/lap.js)
     if (k >= 1 && sp.z > 0.0) {
         float lo = k == 1 ? -uB.z : (k == 2 ? -uB.w : (k == 3 ? uB.x : uB.y));
         vec3 J = pv.xyz + vec3(0.0, pv.w, 0.0);
@@ -109,18 +107,18 @@ function hook(mat, U, withNormal) {
             .replace("#include <begin_vertex>", "vec3 transformed = npcT;");
         else sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "mat3 npcR; vec3 transformed = npcMove(position, npcR);");
     };
-    mat.customProgramCacheKey = () => withNormal ? "npcSkin3" : "npcSkinDepth3";
+    mat.customProgramCacheKey = () => withNormal ? "npcSkin5" : "npcSkinDepth5";
 }
 
 /** The same patch on a material nobody wears (features/interiors/roomkit.js asks for its shader ahead). */
-export const npcPatch = mat => hook(mat, { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector2() } }, true);
+export const npcPatch = mat => hook(mat, { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector3() } }, true);
 
 const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion();
 class NpcPerson extends Person {
     constructor(template, B, scale) {
         const obj = new THREE.Group();
         obj.name = template.name;
-        const U = { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector2() } };
+        const U = { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector3() } };
         const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
         hook(mat, U, true);
         const mesh = new THREE.Mesh(B.geo, mat);
@@ -168,7 +166,7 @@ class NpcPerson extends Person {
         const H = this.hand;          // (an arm held out to a point is straight: the hand is where it's said to be)
         this.U.uB.value.set(knee(lL, -1), knee(lR, 1), elbow(aL) * (H && H.left ? 1 - H.w : 1), elbow(aR) * (H && !H.left ? 1 - H.w : 1));
         // the skirt's turn: what BOTH thighs do (apart mid-stride = none), and the lesser knee
-        this.U.uS.value.set(lL < 0 && lR < 0 ? Math.max(lL, lR) : lL > 0 && lR > 0 ? Math.min(lL, lR) : 0, Math.min(this.U.uB.value.x, this.U.uB.value.y));
+        this.U.uS.value.set(lL < 0 && lR < 0 ? Math.max(lL, lR) : lL > 0 && lR > 0 ? Math.min(lL, lR) : 0, Math.min(this.U.uB.value.x, this.U.uB.value.y), this.low);
     }
 }
 
@@ -238,7 +236,7 @@ function npcWorks() {
     if (works !== null) return works;
     works = false;
     try {
-        const R = ctx.renderer, U = { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector2() } };
+        const R = ctx.renderer, U = { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector3() } };
         const g = new THREE.BoxGeometry(0.1, 0.1, 0.1), n = g.attributes.position.count;
         g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
         g.setAttribute("sp", new THREE.BufferAttribute(new Float32Array(n * 3), 3));

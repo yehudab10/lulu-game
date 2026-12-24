@@ -26,15 +26,18 @@ module.exports = {
     const E = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "earn", "data.js")).href);
     const k0 = E.SLOPE.keep, B2 = await M.bench({ keep: 0.6, floor: E.SLOPE.floor });
     t.check(`the knob: keep 0.6 thins a grinder's later hours (earn hour 4, decent: ${B.earnDecent[3]} → ${B2.earnDecent[3]}) and leaves the game's SLOPE as it was (${E.SLOPE.keep})`, B2.earnDecent[3] < B.earnDecent[3] && B2.earnDecent.reduce((x, y) => x + y) < B.earnDecent.reduce((x, y) => x + y) && E.SLOPE.keep === k0);
-    // 🦹 the crooked lines (ci/crimepay): every crooked job against the bar — and every feature's own BAR is the measured one
-    const C = B.crooked || [];
-    t.check(`the crooked lines: ${C.length} jobs (${C.map(c => `${c.group} › ${c.job} ${c.size}: clean ${c.clean} · EV once ${c.once} · farm ${c.farm}`).join(" | ")})`, C.length >= 8 && C.every(c => [c.clean, c.once].every(Number.isFinite) && (c.farm === null || Number.isFinite(c.farm))));
-    t.check(`CROOKED BANDS: small < bar/6 clean, middle ≤ bar, big 2–4 bars ONCE, one careful EV > 0 and under the honest coins of its time, farming < 0${by("crooked band").length ? " ✗ " + by("crooked band").join(" · ") : ""}`, !by("crooked band").length && C.some(c => c.size === "big"));
+    // 👤👤👤 THE THREE PLAYERS (ci/paywell): every crooked job, net coins a job over a long run, against the honest coins of its minutes
+    const C = B.crooked || [], N = C.filter(c => !c.old), q = Math.round;
+    t.check(`the crooked lines: ${C.length} jobs, ${N.length} held to the three-player bands`, N.length >= 18 && N.every(c => [c.clean, c.once, c.careful, c.careless, c.reckless, c.honest].every(Number.isFinite)));
+    const bad = by("crooked band");
+    for (const c of N) t.check(`${c.group} › ${c.job}: careful ${q(c.once)} once, ${q(c.careful)} a job in the long run · careless ${q(c.careless)} · reckless ${q(c.reckless)} (honest for its ${c.mins} min: ${q(c.honest)})`, !M.crookedBand(c, B.bar).length, M.crookedBand(c, B.bar).join(" · "));
+    t.check(`…and the ones held elsewhere pay once and are no income${bad.length ? " ✗ " + bad.join(" · ") : ""}`, !bad.length);
+    t.check(`🏆 THE DEAR THINGS STAY DEAR: the best mixed player with a careful crook's week on top rises ${B.mixed.map(m => `${m.hours} h a day ${m.honest} → ${m.crook}`).join(" · ")} (a third at most)`, B.mixed.length === 3 && B.mixed.every(m => m.crook >= m.honest && m.crook <= m.honest * (1 + M.MIXED_RISE)));
+    t.check(`🧰 the side jobs are in the table: ${B.side.length} of them (${[...new Set(B.side.map(s => s.group))].join(", ")})`, B.side.length >= 24 && B.side.every(s => s.pay > 0 && s.mins > 0));
+    t.check(`🙂 NOTHING HONEST IS A PUNISHMENT: every honest side job ≥ 0.85 of an ordinary hour for its minutes, her own small business (first machines, orders, the pen) and the open mic ≥ half${by("honest but thin").length ? " ✗ " + by("honest but thin").join(" · ") : ""}`, !by("honest but thin").length);
     const bars = [];
     for (const f of ["robbery/data.js", "secrets/data.js", "campus/labrules.js", "heist/data.js"]) { const D = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", ...f.split("/"))).href); bars.push([f.split("/")[0], D.BAR.hour]); }
     t.check(`every crooked feature's BAR is the measured bar ±10 % (${B.bar}: ${bars.map(([f, n]) => `${f} ${n}`).join(", ")})`, bars.every(([, n]) => Math.abs(n - B.bar) <= 0.1 * B.bar));
-    const sc = B.rows.filter(r => r.group === "scandal");
-    t.check(`📰 scandal: dirt's lines sit below the bar (${sc.map(r => `${r.who} ${r.perHour}`).join(", ")}) — the first hush a month pays, hush on every find loses`, sc.length >= 3 && sc.every(r => r.perHour < B.bar) && sc.some(r => r.who === "crooked" && r.perHour > 0) && sc.some(r => r.who === "crooked" && r.perHour < 0));
     const H = M.homes(B);
     t.check(`hours to the Gelt Street homes are printed for ${H.length} honest lines (e.g. ${H[0].line}: ${H[0].hours.map(x => x.h).join(" / ")} h)`, H.length >= 6 && H.every(h => h.hours.length === 4 && h.hours.every((x, i) => i === 0 || x.h > h.hours[i - 1].h)));
   },

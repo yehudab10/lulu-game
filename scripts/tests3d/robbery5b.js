@@ -58,7 +58,7 @@ module.exports = {
     t.check(`🔥 +${got} hot (count night: the top job)`, got === fat);
     t.check("👁️ the eye in the sky had her face: a warrant (CASINO CAGE ROBBERY)", await g(`ctx.law.warrants.includes("CASINO CAGE ROBBERY (COUNT NIGHT)")`) && await g(`ctx.law.warrants.length`) > w0);
     t.check("💵 robbed: tonight it's empty-ish (no counter: the house banked it)", await g(`${C}.cageHere()`) < 60);
-    t.check("🧠 the casino keeps her photo (forgets slowly)", await g(`ctx.rob.debug.R.alertNow(${RB}.S.places["cage@jfk"], Date.now() + 7 * 86400000, 0.012) > ctx.rob.debug.R.alertNow(${RB}.S.places["cage@jfk"], Date.now() + 7 * 86400000)`));
+    t.check("🧠 the casino keeps her photo (forgets slowly)", await g(`ctx.rob.debug.R.alertNow(${RB}.S.places["cage@jfk"], Date.now() + 7 * 86400000, 0.02) > ctx.rob.debug.R.alertNow(${RB}.S.places["cage@jfk"], Date.now() + 7 * 86400000)`));
     // 🎰 chips: the eye looks away → clean at the house edge
     const c0 = await coins(), n0 = await g(`${RB}.S.hot`);
     t.check("🎰 chips for the hot money: clean at the house edge", await g(`(${RB}.RB.force.roll = false, ${C}.chips(window.__interiors.room))`) === "ok" && await g(`${RB}.S.hot`) === 0);

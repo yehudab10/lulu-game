@@ -19,25 +19,12 @@ import { ctx, emit, on } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import { thin, slope } from "../earn/data.js";
+import { JOBS, DAY_CAP, DAY_UNIT } from "./pay.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { hash, rngOf, when, opinion, byName, has } from "./life.js";
 
-export const JOBS = {          // (ci/earn: pays doubled + DAY_CAP 40 → 120 — more to do, every cap still a real day)
-    mail: { emoji: "📬", name: "misdelivered mail", pay: 10, cap: 3, deliver: true },
-    dish: { emoji: "🥘", name: "a kugel dish to return", pay: 12, cap: 2, deliver: true },
-    groceries: { emoji: "🛍️", name: "carry the groceries in", pay: 15, cap: 2 },
-    glasses: { emoji: "👓", name: "find the glasses", pay: 10, cap: 2 },
-    babysit: { emoji: "🍼", name: "babysit for sixty seconds", pay: 30, cap: 1 },
-    manos: { emoji: "🎁", name: "deliver mishloach manos", pay: 10, cap: 3, deliver: true },
-    chametz: { emoji: "🪥", name: "scrub a corner for Pesach", pay: 10, cap: 1 },
-};
-/** All homes jobs together pay in full up to this many coins of favours a real day; past it the neighbours have only
- *  small change — earn's gentle slope (each DAY_UNIT of favours keeps 0.8 of the last, down to a floor: at least a coin a
- *  favour, never nothing) — and a job type past its `cap` thins the same way ("you again? you're a regular!"); a favour
- *  pays the thinner of the two, never both multiplied (golden rule 14 › More never makes less; ci/limits). */
-export const DAY_CAP = 120;
-export const DAY_UNIT = 30;
+export { JOBS, DAY_CAP, DAY_UNIT } from "./pay.js";
 export const dayF = x => slope(x, DAY_CAP, DAY_UNIT);
 /** About this share of lived doors have a job offer on a given day. */
 export const OFFER_RATE = 0.17;

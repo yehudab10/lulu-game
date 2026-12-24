@@ -64,6 +64,8 @@ export function post(opts = {}) {
     };
     // (opts.about: one matter, one message. Today's tax bill takes the place of yesterday's, it doesn't lie on top of six of them)
     if (opts.about) { m.ab = String(opts.about); forget(k, m.ab, true, m.msg.slice(0, 22)); }
+    // (…and the very same words, still unread, are one message that came again, not two)
+    const again = INBOX.msgs.findIndex(q => q.k === k && !q.r && q.msg === m.msg && q.from === m.from); if (again >= 0) INBOX.msgs.splice(again, 1);
     INBOX.msgs.push(m);
     while (INBOX.msgs.length > MAX) INBOX.msgs.shift();
     emit("phone:text", { from: m.from, thread: k, msg: m.msg });
