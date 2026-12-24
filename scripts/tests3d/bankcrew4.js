@@ -14,7 +14,7 @@ module.exports = {
       await OPEN(A); await inside(P => P.until(`(r => ${RM}.CR.p && ${RM}.CR.p.chain && !r.mode && !r.busy)(window.__interiors.room)`, "open: everybody's hands are free", 90000)); await inside(P => P.game(`(ctx.hands.debug.pilot(3), 1)`)); await Promise.all(I.map((P, i) => P.game(`(${RM}.CR.p.chain.join(${[0, 1, 3][i]}), 1)`)));
       await inside(P => P.until(`${RM}.CR.p && ${RM}.CR.p.chain.n === 3 && ${RM}.see().bags > 0.15`, "three in the chain, on all three", 20000)); await inside(P => shot(P, "bags"));
       await each(P => P.until(`${CD}.C.mine && ${CD}.C.mine.ph === "getaway"`, "the alarm, for all four", 60000)); const want = await A.game(`${TAKE}(ctx.town.id, "classic", true)`); await each(P => P.game(`(${CD}.result("ok"), 1)`)); await each(P => P.until(`window.__paid.length > 0`, "paid", 40000)); await A.frames(60); const p = await each(P => P.L(`__paid`));
-      t.check(`one take, four equal shares (${JSON.stringify(p)} of ${want})`, p.every(x => x.length === 1 && x[0] === p[0][0]) && Math.abs(p[0][0] * 4 - want) <= 10);
+      t.check(`one take, four equal shares (${JSON.stringify(p)} of ${want})`, p.every(x => x.length === 1 && x[0] === p[0][0]) && p[0][0] * 4 <= want && want - p[0][0] * 4 < 20);
     } finally { for (const P of G) { if (P.page.isClosed()) continue; t.check(`${P.label}: no page errors`, P.errors.length === 0, P.errors.slice(0, 2).join(" | ").slice(0, 400)); try { await P.page.close(); } catch (e) { /* gone */ } } relay.kill(); }
   },
 };

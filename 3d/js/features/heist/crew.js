@@ -558,7 +558,7 @@ if (ctx.party && ctx.party.onHostEvent) ctx.party.onHostEvent((uid, kind, a) => 
     C.host.seen.add(key);
     const t = Math.max(0, Math.min(MAX_TAKE, take | 0));
     const won = crew.filter((u, i) => res[i] === "ok");
-    const each = won.length ? Math.round(t / won.length / 5) * 5 : 0;
+    const each = won.length ? Math.floor(t / won.length / 5) * 5 : 0;
     const shares = crew.map((u, i) => {
         if (res[i] !== "ok") return [u, 0, res[i] || "gone"];
         const n = C.host.n.get(u) || 0;
@@ -606,7 +606,7 @@ function alone(dt) {
     const m = C.mine; C.lead = null; if (!m) return; const j = m.last && parse(m.last); if (!j || j.ph !== "getaway" || m.result === "busted" || !m.chased) { off(""); return; }
     const chasing = !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || !!(ctx.foot && ctx.foot.chasing); m.calmT = chasing ? 0 : (m.calmT || 0) + dt; if (m.result !== "ok" && m.calmT < 3) { line("🚨 Lose the cops!", "It's only you now. The bag's still with you."); return; }
     // (split by who was still in it when she last heard: a group she walks out of pays her share, never everybody's)
-    const n = j.crew.filter((u, i) => u === me() || !["gone", "left", "busted"].includes(j.res[i])).length || 1; payShare([j.id, me(), [[me(), Math.round(takeOf(j.town, j.plan, j.opened) / n / 5) * 5, "ok"]]]);
+    const n = j.crew.filter((u, i) => u === me() || !["gone", "left", "busted"].includes(j.res[i])).length || 1; payShare([j.id, me(), [[me(), Math.floor(takeOf(j.town, j.plan, j.opened) / n / 5) * 5, "ok"]]]);
 }
 export function crewTick(dt) {
     if (!inParty()) { alone(dt); C.adopt = null; return; }
