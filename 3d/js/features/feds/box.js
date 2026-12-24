@@ -9,7 +9,7 @@ import { LAP, lapS } from "../../world.js";
 import { ensureModels, models } from "../../models.js";
 import { BOX as T, CAR, CHARGE, LYNE, DOTT, OL } from "./data.js";
 import * as R from "./rules.js";
-import { S, hello, way, onHighway, lulu, pick, note, emit, saveSoon, letter } from "./state.js";
+import { S, hello, solo, way, onHighway, lulu, pick, note, emit, saveSoon, letter } from "./state.js";
 import { nearest } from "./stateline.js";
 import { add, dropAll } from "./graycar.js";
 import { body, snack, stage, closeFile } from "./agents.js";
@@ -20,22 +20,23 @@ const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 const BUSY = [[2650, 2850], [3300, 3950], [4500, 5000], [6250, 6700], [7700, 8000], [8500, 9250], [10850, 11250], [11650, 12350]];
 export function clearRoad(s, D) { const a = Math.min(s, s + D * T.room), b = a + T.room; if (Math.abs(nearest(s + D * T.room / 2).gap) < T.room / 2 + 60) return false; const m = lapS(a); return !BUSY.some(([x, y]) => (m < y && m + T.room > x) || (m - LAP < y && m - LAP + T.room > x)) && b > a; }
 
-/** The front cars: abreast, at T.v; the one nearer her line moves over to stand in front of her, slower than she steers. Once she is in they brake. */
+/** The front cars: abreast, at T.v; the one nearer her line moves over to stand in front of her (b.lat), slower than she steers. Once she is in they brake. */
 function lead(c, dt, b, i) {
-    const me = ctx.car, D = b.D, gap = (c.s - me.s) * D, v = b.shut ? Math.max(0, c.speed - T.slow * dt) : c.speed + Math.max(-4 * dt, Math.min(3 * dt, T.v - c.speed)); c.speed = v; c.dir = D;
-    const lanes = b.n === 3 ? [1.75, 5.25, -1.75] : [1.75, 5.25]; let want = lanes[i] * D;
+    const me = ctx.car, D = b.D, gap = (c.s - me.s) * D, v = b.shut ? Math.max(0, c.speed - T.slow * dt) : c.speed + Math.max(-3 * dt, Math.min(3 * dt, (gap > 34 && b.near ? Math.max(T.meet, Math.min(T.v, me.speed - 3)) : T.v) - c.speed)); c.speed = v;          // (she hangs back? they slow down for her)
+    c.dir = D;
+    const lanes = T.lanes; let want = lanes[i] * D;
     if (gap > 0 && gap < 46 && b.cover === i) want = Math.max(-5.4, Math.min(8.2, me.d * D)) * D;
-    c.sigTo = c.d + D * 3; c.dTarget = want; c.d += Math.sign(want - c.d) * Math.min(Math.abs(want - c.d), T.lat * dt * Math.min(1, v / 3)); c.s += D * v * dt;
+    c.sigTo = c.d + D * 3; c.dTarget = want; c.d += Math.sign(want - c.d) * Math.min(Math.abs(want - c.d), b.lat * dt * Math.min(1, v / 3)); c.s += D * v * dt;
 }
 function back(c, dt, b) {
     const me = ctx.car, D = b.D, gap = (me.s - c.s) * D, v = b.shut ? Math.max(0, me.speed + (gap - T.rearV) * 0.8) : Math.min(CAR.limit, me.speed + Math.max(-3, (gap - T.rear + 5) * 0.5)); c.dir = D;
-    c.speed += Math.max(-9 * dt, Math.min(4 * dt, v - c.speed)); if (c.speed < 0.05) c.speed = 0; c.dTarget = Math.max(-5.25, Math.min(5.25, me.d)); c.d += Math.sign(c.dTarget - c.d) * Math.min(Math.abs(c.dTarget - c.d), T.lat * dt * Math.min(1, c.speed / 3)); c.s += D * c.speed * dt;
+    c.speed += Math.max(-9 * dt, Math.min(4 * dt, v - c.speed)); if (c.speed < 0.05) c.speed = 0; c.dTarget = Math.max(-5.25, Math.min(5.25, me.d)); c.d += Math.sign(c.dTarget - c.d) * Math.min(Math.abs(c.dTarget - c.d), b.lat * dt * Math.min(1, c.speed / 3)); c.s += D * c.speed * dt;
 }
 export function start() {
     if (B.on || !onHighway() || !models.sedan) return false; const D = way(), me = ctx.car; if (!clearRoad(me.s, D)) return false;
-    dropAll(); const n = T.cars[Math.min(T.cars.length - 1, S.ops)], b = B.on = { D, n, t: 0, shut: 0, in: 0, still: 0, front: [], back: null, cover: 0, said: 0, hornT: 3 };
+    dropAll(); const n = T.cars[Math.min(T.cars.length - 1, S.ops)], b = B.on = { D, n, lat: T.lat[Math.min(T.lat.length - 1, S.ops)], t: 0, shut: 0, in: 0, still: 0, front: [], back: null, cover: 0, said: 0, hornT: 3 };
     for (const c of ctx.traffic.cars.slice()) if (!c.keep && (c.s - me.s) * D > 60 && (c.s - me.s) * D < T.lead + 70 && c.d * D > 0) ctx.traffic.remove(c);      // (nobody else in between)
-    for (let i = 0; i < n; i++) b.front.push(add(me.s + D * (T.lead + i * 1.5), D * (n === 3 ? [1.75, 5.25, -1.75] : [1.75, 5.25])[i], D, T.v, (dt, c) => lead(c, dt, b, i), { box: true }));
+    for (let i = 0; i < n; i++) b.front.push(add(me.s + D * (T.lead + i * 1.5), D * T.lanes[i], D, T.v, (dt, c) => lead(c, dt, b, i), { box: true }));
     b.back = add(me.s - D * 150, D * 1.75, D, Math.min(CAR.limit, me.speed + 4), (dt, c) => back(c, dt, b), { box: true });
     ensureModels(["npcMan", "npcWoman"]).catch(() => {}); note("box", { n }); emit("feds:box", { phase: "start", n }); return true;
 }
@@ -48,7 +49,7 @@ const speak = (c, t) => { if (c && ctx.foot && ctx.foot.say) ctx.foot.say(c.obj,
 hook("update", (dt, P, controlsOn) => {
     const b = B.on; if (!b || !ctx.car) return;
     if (ctx.state !== "playing" || ctx.world.district) return end("off");
-    if (ctx.law && ctx.law.chasing) return end("off");
+    if (ctx.law && ctx.law.chasing || !solo()) return end("off");          // (somebody joined her: they drive on, like anybody)
     b.t += dt; const me = ctx.car, D = b.D, alive = b.front.filter(c => ctx.traffic.cars.includes(c)), up = alive.filter(c => !c.hit); if (!up.length) return end("broke");
     const gaps = up.map(c => (c.s - me.s) * D), g = Math.min(...gaps), rear = b.back && !b.back.hit && ctx.traffic.cars.includes(b.back) ? (me.s - b.back.s) * D : 1e9, ahead = Math.max(...gaps);
     if (!b.said && g < 190) { b.said = 1; lulu(S.tip ? OL.tip : pick(OL.herald)); }
