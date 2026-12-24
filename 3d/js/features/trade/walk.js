@@ -3,6 +3,7 @@
 // while he looks up. Half way he asks one thing (the short answer is the good one). B / TURN BACK = she'll declare after all. What comes out is a factor on
 // the lane's own odds (GREEN.walk: a clean walk a little under them, a bad one over: about 1 on average); index.js rolls, as ever.
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
 import { rumble } from "../../input.js";
 import { film } from "../interiors/film.js";
 import { tone, noise } from "../interiors/fx.js";
@@ -34,9 +35,10 @@ export async function walkPast(rt, o) {
     const place = () => { me.position.x = o.from.x + ux * P.d; me.position.z = o.from.z + uz * P.d; bags.forEach((b, i) => { b.position.set(me.position.x - ux * (0.62 + i * 0.5), Math.abs(Math.sin(P.d * 9 + i)) * 0.015, me.position.z - uz * (0.62 + i * 0.5)); b.rotation.set(-0.12, Math.atan2(ux, uz), Math.sin(P.d * 7 + i) * 0.03); }); };
     const see = v => { P.look = v; P.st = 0; if (off) { off.faceTo = v ? me.position : o.desk; off.talkT = v ? 0.6 : 0; } if (v) { tone(520, 0.08, "sine", 0.05); say(any(L.up), 1.1); } };
     const say = (t, sec) => { if (off) rt.bubble(t, new THREE.Vector3(off.x, 1.95, off.z), sec, { hold: true }); };
-    let next = W.first;
+    let next = W.first, hint = null;
     try {
-        F.to(o.cam(() => [me.position.x, 1.0, me.position.z]), { k: 4 });
+        F.to(o.cam(() => [(me.position.x * 2 + (off ? off.x : o.to.x)) / 3, 1.05, (me.position.z * 3 + (off ? off.z : o.to.z)) / 4]), { k: 4 });
+        if (ctx.G) { hint = ctx.G.hint; ctx.G.hint = null; }          // (the hall's own controls line: not under hers)
         await rt.walkTo(o.from.x, o.from.z, 2.4); if (rt.disposed) return { how: "back", factor: 1 };
         see(false);
         const leg = until => rt.runMode({
@@ -68,6 +70,6 @@ export async function walkPast(rt, o) {
         if (rt.disposed || P.how === "back") return { how: "back", factor: 1 };
         return { how: "past", factor: factor(P.sus), sus: P.sus };
     } finally {
-        WALK.on = null; rt.luluPose = null; F.off(); for (const b of bags) b.removeFromParent(); if (off) { off.faceTo = was.f; off.talkT = was.t; }
+        WALK.on = null; rt.luluPose = null; F.off(); if (ctx.G && hint && !ctx.G.hint) ctx.G.hint = hint; for (const b of bags) b.removeFromParent(); if (off) { off.faceTo = was.f; off.talkT = was.t; }
     }
 }

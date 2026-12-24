@@ -107,7 +107,7 @@ export const STALL = {
 };
 export const L = {
     walk: { back: "TURN BACK", step: "Walk", slow: "Don't stop now. Walk", good: "Walk normal", fast: "Too fast. Walk NORMAL",
-        up: ["*looks up*", "Mm.", "Good evening."], ask: ["Long flight?", "Anything nice in there?", "All yours, those bags?"],
+        up: ["*looks up*", "Mm.", "Good evening."], ask: ["Long flight?", "Heavy bags?", "Late, no?"],
         // (what she says, what it adds to his interest, what he says)
         answers: [["\"Very. Good night.\"", -0.08, "Good night."], ["\"Just socks. So many socks.\"", 0.14, "…Socks."], ["\"What bags? Oh, THESE bags. Funny story!\"", 0.32, "I like stories."]],
         changed: "Actually… I do have something to declare." },

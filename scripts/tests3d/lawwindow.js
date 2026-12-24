@@ -1,7 +1,7 @@
 // 🪟 THE MOMENT AT HER WINDOW (features/law/window.js — ci/seenplay): she picks how to play the traffic stop, and then does it: the
 // thing is in her hand out of the window, he writes, he looks up. ✋ while he looks = the right moment, while he writes = "In a minute",
 // nothing till the ticket's full = she keeps it to herself and comes clean (no bribe was seen). Works with a finger anywhere, and in a borrowed
-// truck; nothing is left behind. The odds over a player who hits it two times in three are the old ones.
+// truck as well; nothing is left behind. The odds over a player who hits it two times in three are the old ones.
 module.exports = {
   name: "lawwindow", viewport: { width: 844, height: 390 }, hasTouch: true,
   query: "&enable=law,banter,rides,foot,cars,world,town&randomCalls=0",
@@ -30,9 +30,14 @@ module.exports = {
     t.check("a finger anywhere while he's writing: the wrong moment", await over() && await t.L(`window.__w.last.how`) === "bad"); await out(); await t.frames(30);
     await stop("bribe"); t.check("💸 she does nothing: the $20 stays with her", await t.until(`!window.__w.on`, "the ticket's full", 16000) && await t.L(`window.__w.last.how`) === "kept"); await out();
     t.check("…and she came clean instead: he never saw a bribe", await t.L(`window.__b[0].tactic`) === "honest"); await t.frames(30);
-    await t.page.evaluate(() => window.__lulu3d.ctx.rides.debug.board("truck")); await t.frames(10);
-    if (await stop("honest")) { await t.until(`/Now/.test(${word})`, "he looks", 6000); await t.tap(0); t.check("🚚 out of a borrowed truck's window too", await over() && await t.L(`window.__w.last.how`) === "good"); await g(`(L3.setState("playing"), true)`); await t.frames(6); }
     await stop("snack"); await g(`(L3.setState("playing"), true)`); await t.frames(4);
     t.check("cut off in the middle: all of it is gone", !await t.L(`!!window.__w.on || !!document.querySelector(".law-moment")`));
+    // (a borrowed truck is a charge of its own: he doesn't ask. The hand out of ITS window is started by hand)
+    await t.page.evaluate(() => window.__lulu3d.ctx.rides.debug.board("truck")); await t.frames(10); await g(`(ctx.law.stop({ reason: "SPEEDING" }))`);
+    if (await t.until(`__lulu3d.state === "lawBust" && !!document.querySelector("#dialog.open")`, "he's at the truck's door", 30000)) {
+      await t.L(`Promise.all([import("./js/features/law/window.js"), import("./js/features/law/bust.js")]).then(([w, b]) => (w.start("honest", b.cast.cop, { half: 1.2 }), true))`); await t.frames(50);
+      t.check("🚚 out of a borrowed truck's window: it's past the truck's side", await g(`(() => { const p = window.__w.on.T.g.position, c = ctx.car; return window.__w.on.T.g.visible && (p.x - c.pos.x) * Math.cos(c.h) - (p.z - c.pos.z) * Math.sin(c.h) > 1.2; })()`));
+    }
+    await g(`(L3.setState("playing"), true)`); await t.frames(4);
   },
 };

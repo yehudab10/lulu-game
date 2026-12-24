@@ -209,7 +209,7 @@ async function passport(rt, i) {
             if (rt.disposed) return;
             const lane = d.gate[i]; if (lane) lane.on = false;          // (🟩 trade's "nothing to declare" is walked: past his booth)
             await runTripHooks("customs", rt, { at: "tlv", sp: o, officer: who, booth: { from: { x: PC.x - 1.2, z: z - 0.2 }, to: { x: PC.x + 3.0, z: z - 0.2 }, desk: { x: PC.x, z: z + 0.6 },
-                cam: look => ({ pos: [PC.x + 3.4, 1.9, z + 1.7], look, fov: 46, up: { pos: [PC.x + 4.6, 2.0, z + 1.5], look, fov: 54 } }) } });     // (🧳 features/trade: what's in her Shleppers)
+                cam: look => ({ pos: [PC.x + 5.0, 1.75, z - 0.1], look, fov: 40, up: { pos: [PC.x + 5.4, 1.85, z - 0.1], look, fov: 46 } }) } });
             if (rt.disposed) return;
             d.stamped = true; setLanes(d, true);
             emit("stat", { id: "abroadStampsTLV", n: 1 });
