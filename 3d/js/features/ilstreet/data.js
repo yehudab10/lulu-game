@@ -21,7 +21,7 @@ export const SWITCH = { falafel: true, shops: true, weather: true };
 export const STANDS = {
     s: { id: "s", x: 13.45, z: 50.2, nx: -1, nz: 0, rx: 0, rz: 1 },
     r: { id: "r", x: -13.45, z: 53.4, nx: 1, nz: 0, rx: 0, rz: -1 },
-    o: { id: "o", x: -121.0, z: -154.8, nx: 1, nz: 0, rx: 0, rz: -1 },          // (the OLD stand on Agrippas, behind its shutter: hers, if she opens it)
+    o: { id: "o", x: -121.0, z: -158.4, nx: 1, nz: 0, rx: 0, rz: -1 },          // (the OLD stand on Agrippas, behind its shutter: hers, if she opens it. The street lamp at z -154 stays out of the lens: ≥ 4 m to its side)
 };
 /** Their mother's chair: outside her building on Agrippas (the emptiest street), under the shutter of the OLD stand. */
 export const SAVTA = { x: -118.2, z: -150, face: Math.PI / 2 };

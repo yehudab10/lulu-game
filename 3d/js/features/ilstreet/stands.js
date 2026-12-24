@@ -140,8 +140,8 @@ export function buildStands(group) {
     // 🪑 their mother's chair on Agrippas, and over it the shutter of the OLD stand: ABUTBUL & SONS, painted out by nobody
     const c = SAVTA; P.box(0.46, 0.06, 0.46, c.x, 0.45, c.z, "#6D4C41"); P.box(0.06, 0.5, 0.46, c.x - 0.22, 0.72, c.z, "#6D4C41"); for (const a of [-0.19, 0.19]) for (const b of [-0.19, 0.19]) P.box(0.05, 0.45, 0.05, c.x + a, 0.22, c.z + b, "#4E342E");
     P.box(0.5, 0.5, 0.5, c.x + 0.05, 0.25, c.z + 0.75, "#8D6E63"); P.cyl(0.09, 0.07, 0.12, c.x + 0.05, 0.57, c.z + 0.75, "#E8F5E9", 8);
-    P.box(0.08, 2.3, 3.4, c.x - 2.72, 1.15, c.z - 4.8, "#8A9499"); for (let y = 0.15; y < 2.2; y += 0.16) P.box(0.1, 0.03, 3.4, c.x - 2.7, y, c.z - 4.8, "#6E787D");
-    P.box(0.12, 0.72, 3.7, c.x - 2.7, 2.72, c.z - 4.8, "#7A5A3A"); P.box(0.14, 0.1, 3.7, c.x - 2.68, 2.32, c.z - 4.8, "#5D4037");
+    P.box(0.08, 2.3, 3.4, c.x - 2.72, 1.15, STANDS.o.z, "#8A9499"); for (let y = 0.15; y < 2.2; y += 0.16) P.box(0.1, 0.03, 3.4, c.x - 2.7, y, STANDS.o.z, "#6E787D");
+    P.box(0.12, 0.72, 3.7, c.x - 2.7, 2.72, STANDS.o.z, "#7A5A3A"); P.box(0.14, 0.1, 3.7, c.x - 2.68, 2.32, STANDS.o.z, "#5D4037");
     solid(c.x, c.z, 0.4, "table"); solid(c.x + 0.05, c.z + 0.75, 0.35, "table");
     const O = new Parts(); build1(O, O, "o");
     const M = mats(), meshes = P.build(group, M, { cell: 60 });
@@ -160,7 +160,7 @@ export function buildStands(group) {
         void menu;
     }
     const old = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 0.66), new THREE.MeshStandardMaterial({ map: texOf(1024, 196, (g, w, h) => { g.fillStyle = "#8A6A45"; g.fillRect(0, 0, w, h); g.globalAlpha = 0.8; drawLines(g, SIGNS.old, w, h, ["#F3E3C2", "#E7D3AC"], [h * 0.34, h * 0.32]); }), roughness: 0.95 }));
-    old.position.set(c.x - 2.62, 2.72, c.z - 4.8); old.rotation.y = Math.PI / 2; group.add(old); SD.mesh.push(old);
+    old.position.set(c.x - 2.62, 2.72, STANDS.o.z); old.rotation.y = Math.PI / 2; group.add(old); SD.mesh.push(old);
     SD.built = true; paint();
     return { meshes, tick() { const nt = (ctx.atmos && +ctx.atmos.night) || 0; for (const id of ["s", "r"]) if (SD.boards[id]) SD.boards[id].material.emissiveIntensity = 0.12 + nt * (SD.shut ? 0.05 : 0.55); },
         dispose() { for (const t of SD.tex) t.dispose(); for (const m of SD.mesh) m.material.dispose(); SD.tex = []; SD.mesh = []; SD.boards = {}; SD.built = false; } };

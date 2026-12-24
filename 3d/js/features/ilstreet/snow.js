@@ -14,16 +14,16 @@ import { spawnPerson } from "../../core/people.js";
 import { tone, noise } from "../interiors/fx.js";
 import { toWorld, toLocal, PL } from "../town/plan.js";
 import { drawLines } from "../town/kit.js";
-import { RAIL, railNow } from "../town/rail.js";
+import { RAIL, railNow, railAt } from "../town/rail.js";
 import { SLOW } from "../foot/bounds.js";
 import { LK } from "../jerusalem/look.js";
 import { crowdNotice, crowdMark } from "../homes/crowd.js";
 import { SWITCH } from "./data.js";
-import { skyAt, flakeAt, snowDay, ilDay } from "./sky.js";
+import { FLAKE, skyAt, flakeAt, snowDay, ilDay } from "./sky.js";
 import { FL } from "./flakelines.js";
 import { SS } from "./shopsave.js";
 
-export const SN = { force: null, phase: null, k: 0, U: { value: 0 }, mats: [], todo: [], man: null, boards: [], flake: null, ppl: [], bags: null, slipT: 9, talkT: 4, busy: false, heldAt: 0, helped: 0, textT: 0, said: {}, n: null, wasTram: false };
+export const SN = { force: null, phase: null, k: 0, U: { value: 0 }, mats: [], todo: [], man: null, boards: [], flake: null, ppl: [], bags: null, slipT: 9, talkT: 4, busy: false, heldAt: 0, helped: 0, textT: 0, said: {}, n: null, wasTram: false, rode: null };
 if (!SS.flake) SS.flake = { seen: 0, caught: 0, head: 0, nose: 0, text: "", home: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v)), now = () => { const w = ctx.mp && ctx.mp.worldSky; return w && w.on() && ctx.worldClock ? ctx.worldClock.now() : Date.now(); };
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem"), dina = () => !!(ctx.G && ctx.G.mode === "dina"), holy = () => { try { return !!ctx.il.shabbosIL(); } catch (e) { return false; } };
@@ -119,8 +119,22 @@ function enterPhase(ph) {
     if (ph === "white" && L && was) setTimeout(() => { if (ctx.foot && ctx.foot.obj && inJlm()) ctx.foot.say(ctx.foot.obj, FL.lulu.white, 4); }, 2500);
 }
 function takeBags() { if (SN.bags) { for (const b of SN.bags) b.removeFromParent(); SN.bags = null; } }
-function tram(hold) {
-    if (hold && RAIL.hold == null) { const T = ctx.town.debug.S.T; if (!T || !T.trains || T.trains.some(tr => tr.obj.visible && tr.state === "dwell") || (ctx.useit && ctx.useit.debug && ctx.useit.debug.station && ctx.useit.debug.station.riding)) return; if (ctx.foot && ctx.foot.phase === "script") return; RAIL.hold = railNow(); SN.wasTram = true; const p = ctx.foot && ctx.foot.pos, tr = T.trains.find(q => q.obj.visible); if (p && tr) { const v = tr.obj.getWorldPosition(new THREE.Vector3()); if (Math.hypot(v.x - p.x, v.z - p.z) < 60) { ctx.foot.say(tr.obj, FL.tram[0], 5); } } emit("ilstreet:flake", { phase: "tram" }); }
+/** The moment they all stop: the story's, not this screen's (a friend who walks into town later finds them at the same spots) — the first one,
+ *  a little into the snow, with no tram at a station. */
+const HALT = 0.06;
+function haltAt(f, T) {
+    let h = SN.force != null ? SN.force : f.n * FLAKE.slot + FLAKE.start; for (const [ph, len] of FLAKE.phases) { if (ph === "snow") { h += len * HALT; break; } h += len; }
+    for (let i = 0; i < 160 && T.trains.some(tr => { const r = railAt(tr, h); return r.on && r.dwell; }); i++) h += 0.5; return h;
+}
+function tram(hold, f) {
+    if (hold && RAIL.hold == null) {
+        const T = ctx.town.debug.S.T; if (!T || !T.trains) return;
+        if (ctx.useit && ctx.useit.debug && ctx.useit.debug.station && ctx.useit.debug.station.riding) { SN.rode = SN.n; return; }
+        if (ctx.foot && ctx.foot.phase === "script") return;         // (walking in, getting on: wait)
+        // (she was on it: it stops where it has let her off, never jumps back under her eyes)
+        if (SN.rode === SN.n) { if (T.trains.some(tr => tr.obj.visible && tr.state === "dwell")) return; RAIL.hold = railNow(); } else { const h = haltAt(f, T); if (railNow() < h) return; RAIL.hold = h; }
+        SN.wasTram = true; const p = ctx.foot && ctx.foot.pos, tr = T.trains.find(q => q.obj.visible); if (p && tr) { const v = tr.obj.getWorldPosition(new THREE.Vector3()); if (Math.hypot(v.x - p.x, v.z - p.z) < 60) { ctx.foot.say(tr.obj, FL.tram[0], 5); } } emit("ilstreet:flake", { phase: "tram" });
+    }
     if (!hold && RAIL.hold != null) { RAIL.hold = null; if (SN.wasTram && ctx.foot && ctx.foot.obj) { SN.wasTram = false; ctx.foot.say(ctx.foot.obj, FL.tramOn, 3.4); } }
 }
 function tick(dt) {
@@ -128,7 +142,7 @@ function tick(dt) {
     if (SN.todo.length) for (let i = 0; i < 2 && SN.todo.length; i++) frost(SN.todo.pop());
     if (!ph) { if (SN.ppl.length) scenes(dt, ctx.camera.position, false); return; }
     const cover = (ctx.atmos && ctx.atmos.snowCover) || 0; SN.U.value += (cover - SN.U.value) * Math.min(1, dt * 3); men(ph === "snow" ? cl((f.k - 0.25) * 3, 0, 1) : ph === "white" ? 1 : ph === "melt" ? cl(1 - f.k * 1.15, 0, 1) : 0);
-    tram(!holy() && ((ph === "snow" && f.k > 0.06) || ph === "white")); if (SN.board) SN.board.visible = !holy() && (ph === "white" || (ph === "snow" && f.k > 0.12)); const p = ctx.foot && ctx.foot.active ? ctx.foot.pos : null; if (!p) { if (SN.ppl.length) scenes(dt, ctx.camera.position, false); return; }
+    tram(!holy() && ((ph === "snow" && f.k > HALT) || ph === "white"), f); if (SN.board) SN.board.visible = !holy() && (ph === "white" || (ph === "snow" && f.k > 0.12)); const p = ctx.foot && ctx.foot.active ? ctx.foot.pos : null; if (!p) { if (SN.ppl.length) scenes(dt, ctx.camera.position, false); return; }
     const FK = SN.flake; if (FK) { FK.t += dt; const m = FK.m; if (FK.st === "fall") { m.position.y -= dt * (m.position.y > 2.6 ? 0.55 : 0.2); m.position.x = FK.x + Math.sin(FK.t * 1.1) * 0.5; m.position.z = FK.z + Math.cos(FK.t * 0.8) * 0.35; m.material.rotation = Math.sin(FK.t * 0.7) * 0.6; if (m.position.y < 0.12) endFlake(false); } else if ((FK.t2 += dt) > 1.2) { m.removeFromParent(); m.material.map.dispose(); m.material.dispose(); SN.flake = null; } else m.material.opacity = 1 - FK.t2 / 1.2; }
     if (ph === "snow" && !SN.said.shout && !SN.flake) shout();
     const l = toLocal(p.x, p.z, {}), old = l.z > 236; if ((SN.talkT -= dt) <= 0 && ctx.state === "footRun" && !old && !ctx.dialogOpen) { SN.talkT = ph === "snow" ? 5 + Math.random() * 4 : 9 + Math.random() * 6; const h = crowdMark(p.x, p.z, 15, q => !q.quiet), list = ph === "still" || ph === "flake" ? FL.still : ph === "snow" ? (Math.random() < 0.35 ? FL.shout : FL.walk) : ph === "white" ? FL.white : FL.melt; if (h) h.say(pick(list), 3, "nice", true); if (ph === "snow" || ph === "white") crowdNotice(p.x, p.z, 16, "sn" + Math.floor(f.t / 40), () => (Math.random() < 0.4 ? "photo" : ""), 3); }

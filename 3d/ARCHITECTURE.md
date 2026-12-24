@@ -5010,7 +5010,7 @@ goes through `side()`: paid, remembered as `dirty`, and the chance it comes out 
 town's `T.painted` (region ≠ us only). A new shop = a row in `shoplines.js`, a `DRESS`, a `GAMES`.
 **The weather**: `atmos/index.js` asks `ctx.region.weather()` every frame she's abroad (`W.away`): kind, strength, `fair` (clouds), `grey` (`S.grey`: overcast, nothing falling),
 `cover` (snow lying). Snow on the town = `frost(material)`: `onBeforeCompile` after `emissivemap_fragment`, up-facing pixels × the shared uniform `SN.U`, only patched on a snow day, two
-materials a frame. `RAIL.hold` freezes `railNow()`: trams, boards and rides stand still together.
+materials a frame. `RAIL.hold` freezes `railNow()`: trams, boards and rides stand still together (the moment is the story's own, `haltAt()`: a friend who comes later finds the trams at the same spots).
 **Friends**: the sky, the flake and the tram are the shared clock's (0 messages); a friend sees her behind the counter as herself; who's winning, the shops and the snowman's head are her own.
 
 ## A dinner at a table (`features/dinner/`)
