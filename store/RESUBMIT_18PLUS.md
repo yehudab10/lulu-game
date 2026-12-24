@@ -249,6 +249,12 @@ One plain sentence for the notes: "Somebody pays Lulu to make a person disappear
 
 One plain sentence for the notes: "Lulu can buy cartoon insurance with game coins for her car, home and ship, and argue a claim by finding the right line in the small print; no real money or real insurance is involved."
 
-## 🌊 The late Lulu (roadmap 112): add this only when it is switched on
+## 🔎 Where is everybody? (roadmap 119): one plain sentence
 
-One plain sentence for the notes: "A comedy caper in which the player stages her own disappearance in an obviously faked accident with nobody in it, wears a false mustache and hears what the neighbors say; nobody dies or is hurt, there is no self-harm in it or hinted at, and her family knows at once that she is fine."
+The neighbors in the cartoon town notice that some grown-ups have moved away without telling anyone, gossip about it with silly wrong theories, and mistake a visitor for one of them; nobody is hurt, taken or in danger, nothing is bet, and finding out where one of them went pays a small sum of game coins once.
+---
+
+## 🌊 The late Lulu (roadmap 112): NOT in the game yet, only when it is switched on
+
+- **The late Lulu** (add this line only when it is switched on): a comedy caper in which the player stages her own disappearance in an obviously faked accident with nobody in it, wears a false mustache, and hears what the neighbors say. Nobody dies or is hurt,
+  there is no self-harm in it or hinted at, and her family knows at once that she is fine.
