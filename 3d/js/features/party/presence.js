@@ -216,7 +216,7 @@ export function tick(dt, sameWorld, nameOf) {
         const here = !!x && sameWorld(p) && fresh(p, 8000);
         const pc = here && Array.isArray(x.pc) ? x.pc : null, cp = here && Array.isArray(x.cp) ? x.cp : null;
         const away = here && p.m === 7;
-        if (!w) { if (!pc && !cp && !away && !(here && (x.hc || x.rb))) continue; w = { parked: null, cops: [], seq: -1 }; W.set(uid, w); }
+        if (!w) { if (!pc && !cp && !away && !(here && (x.hx || x.bx))) continue; w = { parked: null, cops: [], seq: -1 }; W.set(uid, w); }
         // 🚗 the parked car
         if (pc && pc.length >= 3) {
             if (!w.parked) w.parked = new ParkedCar();
@@ -259,11 +259,11 @@ export function tick(dt, sameWorld, nameOf) {
             } else if (pu.snd) { pu.snd = pu.snd.stop() || null; }
         }
         // 🚁 the police helicopter over them
-        const hc = here && Array.isArray(x.hc) && x.hc.length === 4 && x.hc.every(Number.isFinite) ? x.hc : null;
+        const hc = here && Array.isArray(x.hx) && x.hx.length === 4 && x.hx.every(Number.isFinite) ? x.hx : null;
         if (hc && !w.heli) { if (models.lawChopper) w.heli = new Heli(); else ensureModels(["lawChopper"]).catch(() => { }); }
         if (w.heli) w.heli.tick(dt, hc);
         // 🚧 their roadblock's barricades + spikes: you'd drive into thin air that stops THEM
-        blockTick(w, here && Array.isArray(x.rb) && x.rb.length <= 16 && x.rb.length % 4 === 0 && x.rb.every(Number.isFinite) ? x.rb : null);
+        blockTick(w, here && Array.isArray(x.bx) && x.bx.length <= 16 && x.bx.length % 4 === 0 && x.bx.every(Number.isFinite) ? x.bx : null);
         // 🏷 inside somewhere: the nametag over their parked car / the door they went in
         const tag = (away || (w.tag && w.tag.sp.visible)) ? tagFor(uid) : null;
         if (tag) {

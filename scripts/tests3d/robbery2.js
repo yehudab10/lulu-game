@@ -105,7 +105,8 @@ module.exports = {
     // (the crowd is seeded: walk up to the nearest grown-up out on the street first — part 1's way)
     for (let i = 0; i < 6 && !(await g(`!!${near}`)); i++) { await g(`(() => { const me = ctx.foot.pos, C = ctx.homes.debug.CR; let b = null, bd = 1e9; for (const p of C.peds) { if (!p.out || p.kind !== "walker" || !["man", "woman", "shopper", "bochur"].includes(p.type)) continue; const d = Math.hypot(p.x - me.x, p.z - me.z); if (d < bd) { bd = d; b = p; } } if (!b) return false; const F = ctx.foot.debug.F; F.pos.set(b.x - Math.sin(b.h) * 6, 0.05, b.z - Math.cos(b.h) * 6); F.phase = "walk"; return true; })()`); await t.frames(20); }
     const toMark = `(() => { const m = ${near}; if (!m) return null; const F = ctx.foot.debug.F; F.pos.set(m.x - Math.sin(m.h) * 1.1, 0.05, m.z - Math.cos(m.h) * 1.1); F.phase = "walk"; return m; })()`;
-    await g(`(${RB}.RB.force.roll = false, true)`);
+    // (no kid of the town's happens to pass while the con is looked at: the rule about kids has its own check below)
+    await g(`(${RB}.RB.force.roll = false, window.__nearC = ctx.homes.near, ctx.homes.near = () => [], true)`);
     const hc = await g(`ctx.rob.hot`);
     const c1 = await g(`(() => { const m = ${toMark}; return m ? import("./js/features/robbery/pocket.js").then(M => M.con(m)) : "none"; })()`);
     t.check(`👛 "you dropped this!" → a finder's fee, hot (${c1}, +${await g(`ctx.rob.hot`) - hc})`, c1 === "paid" && await g(`ctx.rob.hot`) > hc);
@@ -114,7 +115,7 @@ module.exports = {
     const c2 = await g(`(() => { const m = ${toMark}; return m ? import("./js/features/robbery/pocket.js").then(M => M.con(m)) : "none"; })()`);
     t.check(`🥒 seen through ("a pickle with a zipper") → a cop (${c2})`, c2 === "cop" && await t.until(`__lulu3d.ctx.foot.chasing && (__lulu3d.ctx.foot.debug.F.chase.charges || []).includes("FRAUD (THE DROPPED WALLET)")`, "the cop", 10000));
     await endChase();
-    await g(`(${RB}.RB.force.react = null, true)`);
+    await g(`(${RB}.RB.force.react = null, ctx.homes.near = window.__nearC, true)`);
     // the ✋ behind someone now ASKS (lift · the wallet bit · not now)
     await g(toMark); await t.frames(2);
     const lab = await g(`import("./js/features/robbery/pocket.js").then(M => M.pocketSpot.pos() ? M.pocketSpot.label() : "")`);
