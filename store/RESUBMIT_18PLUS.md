@@ -245,6 +245,11 @@ One plain sentence for the notes: "A cartoon dinner-party story for adults: stra
 
 One plain sentence for the notes: "Somebody pays Lulu to make a person disappear; she stages a funny photo in a messy room and sends them, happily, on vacation with a new name. Nobody is hurt."
 
+## 🥧📏 What's in the kugel? and One inch a night (roadmap 116)
+
+Nothing of a new kind. **What's in the kugel?**: one plain sentence for the notes: "A restaurant people walk into and don't come out of turns out to have everybody who couldn't pay washing dishes in the basement; nobody is locked in, nobody is hurt, and the food is potatoes."
+**One inch a night**: one plain sentence for the notes: "She sneaks into a stingy landlord's cartoon house at night and moves his furniture one inch at a time until he sells it, falls in love with it, or does it back to her."
+
 ## ☂️ Nebech Mutual, window 2 (roadmap 112)
 
 One plain sentence for the notes: "Lulu can buy cartoon insurance with game coins for her car, home and ship, and argue a claim by finding the right line in the small print; no real money or real insurance is involved."
