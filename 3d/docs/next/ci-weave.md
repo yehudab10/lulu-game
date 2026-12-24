@@ -63,6 +63,8 @@ Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying b
 - **The raid with the mailbox** (`weave`, by eye upright): the agents wrote "we came by, we waited" twenty seconds after "we'll come in the morning", and a reload lost it → it comes 0.35 of a day later, from the save; at her door they say it too; an address bought AFTER their letter counts, one mailbox a raid. The second book hidden in the flour: "The books on it are so clean. And there's flour on the keys."
 - **The drive** (`weavedrive`): "Drive around. A phone will ring" was lost on a reload and when another job stood there → saved, and he waits.
 
+- **The couch** (the coordinator: it wasn't in its own picture): the shot is the couch's now (`foot.addFrame`), sideways and upright, and the test looks that it, the man on it and Tova are in it.
+
 ## Left
 - When `ctx.estate` (ci/latelulu, `features/estate/map.js`) is on main: a line for the save `weave`. Dies with her name: `looks`, `name` (the false card), `addr`, `ask`, `cold` (the street's grudge), `boss`. Property: `book`. Stays hers: `t`, `seed`, `done`, `told`.
 - Then who NOTICES the late Lulu (its HOOKS: `ctx.late.gone`, `late:gone / back / paid`): her mailbox is a dead woman's (condolences, spam, a bill), her page on EVERYBODY, "you remind me of somebody", the closed file.

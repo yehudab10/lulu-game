@@ -114,7 +114,15 @@ async function presser() {
 
 // ── the odd ones ──
 async function chair() { const T = L.chair; if (await tell("spatz", T.hi, "point") < 0) return; const i = await ask("spatz", T.ask, T.opts); if (i < 0) return; await tell("spatz", [T.sorry, T.nice, T.what][i], ["thanks", "nod", "facepalm"][i]); over("chair", "spatz"); if (i === 0) R.later(S, "chair", 0.6); did("chair", i === 0 ? { trusted: 1 } : i === 2 ? { feared: 1 } : { generous: 1 }); saveSoon(); emit("weave:chair", { how: ["sorry", "nice", "what"][i] }); }
-async function couch() { const T = L.couch, K = ["kugel", "job", "sit"]; if (await tell("tova", T.hi, "point") < 0) return; const i = await ask("tova", T.ask, T.opts); if (i < 0) return; await tell("tova", T[K[i]], i === 2 ? "sigh" : "clap"); if (i < 2 && A.tova && A.tova.man) A.tova.man.up = 0.01; over("couch", "tova"); R.later(S, "couch", 0.6, K[i]); did("couch", { generous: 1 }); saveSoon(); emit("weave:couch", { how: K[i] }); }
+/** The couch is the picture: from the street, a little to its own side, so it, the man on it and Tova are all in it and Lulu stands at the edge (upright: further off). */
+let couchOn = false; const C1 = { from: new THREE.Vector3(), look: new THREE.Vector3(), rate: 3.5, fov: 42 };
+function couchShot() {
+    const c = couchOn && X.props.tova, a = A.tova; if (!c || !a || !a.p) return null; const o = a.p.obj.position, q = c.g.position, fx = Math.sin(c.h), fz = Math.cos(c.h), n = Math.hypot(q.x - o.x, q.z - o.z) || 1, sx = (q.x - o.x) / n, sz = (q.z - o.z) / n, tall = ctx.camera.aspect < 1, b = tall ? 4.5 : 4, k = tall ? 0.95 : 0.6, x = q.x - sx * k, z = q.z - sz * k;
+    C1.from.set(x + fx * b + sx * (tall ? 0.5 : 1.3), tall ? 2.2 : 1.6, z + fz * b + sz * (tall ? 0.5 : 1.3)); C1.look.set(x, tall ? 0.35 : 0.62, z); C1.fov = tall ? 60 : 42; return C1;
+}
+on("boot", () => safe(() => ctx.foot.addFrame(couchShot)));
+async function couch() { couchOn = true; try { await couchTalk(); } finally { couchOn = false; } }
+async function couchTalk() { const T = L.couch, K = ["kugel", "job", "sit"]; if (await tell("tova", T.hi, "point") < 0) return; const i = await ask("tova", T.ask, T.opts); if (i < 0) return; await tell("tova", T[K[i]], i === 2 ? "sigh" : "clap"); if (i < 2 && A.tova && A.tova.man) A.tova.man.up = 0.01; over("couch", "tova"); R.later(S, "couch", 0.6, K[i]); did("couch", { generous: 1 }); saveSoon(); emit("weave:couch", { how: K[i] }); }
 async function again() {
     const T = L.again, k = (S.meet && S.meet.v) || ""; if (await tell("buyer", T.hi, "look") < 0) return; const i = await ask("buyer", T.ask(40), T.opts(40)); if (i < 0) return; if (i === 0 && !wallet.spend(40)) return void await tell("buyer", L.presser.poor, "no"); await tell("buyer", [T.paid, T.lie, T.rude][i], ["clap", "shrug", "point"][i]); over("again", "buyer");
     // (who gets her coins back tells the block: the town forgets a little of what she sold)
