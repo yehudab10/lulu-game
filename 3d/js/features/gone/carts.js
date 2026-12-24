@@ -36,3 +36,5 @@ export function dress(p, wear = []) {
     const body = (p.limbs && p.limbs.Body) || p.obj, up = UP[p.obj.userData.personKey] || 0, on = wear.filter(w => WEAR[w]); if (!on.length) return on;
     const P = new Parts(), g = new THREE.Group(); for (const w of on) WEAR[w](P); P.build(g, mats()); g.position.y = up; g.name = "Gone_wear"; body.add(g); return on;
 }
+/** …and off again: call it with whoever leaves the street (what they wear was made for them; the figure itself is shared). */
+export function undress(p) { if (!p || !p.obj) return; const L = []; p.obj.traverse(o => { if (o.name === "Gone_wear") L.push(o); }); for (const g of L) { g.removeFromParent(); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } }

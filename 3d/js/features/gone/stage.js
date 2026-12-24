@@ -10,7 +10,7 @@ import * as R from "./rules.js";
 import { PLACES, TALK, NAMES, KEEPERS, KEEPER } from "./data.js";
 import { spawnPerson } from "../../core/people.js";
 import { ensureModels } from "../../models.js";
-import { cartOf } from "./carts.js";
+import { cartOf, undress } from "./carts.js";
 import { S, live, get, found, spawn, ready, HANDLE } from "./index.js";
 
 export const V = { up: {}, busy: false, t: 0, force: {} };         // up: place → { cart, cols, folk: [{ id, p, x, z, h, t }] }
@@ -27,10 +27,10 @@ function build(id) {
     for (const s of [-0.5, 0.5]) { const q = toWorld(P.x + Math.cos(P.h) * s, P.z - Math.sin(P.h) * s, {}); try { const c = ctx.town.addCollider({ x: q.x, z: q.z, r: 0.52, kind: "table" }); if (c) cols.push(c); } catch (e) { /* no colliders */ } }
     return (V.up[id] = { cart, cols, folk: [], want: "" });
 }
-function clear(id) { const u = V.up[id]; if (!u) return; for (const f of u.folk) f.p.obj.removeFromParent(); drop(u.cart); for (const c of u.cols) c.r = 0.001; delete V.up[id]; }
+function clear(id) { const u = V.up[id]; if (!u) return; for (const f of u.folk) { undress(f.p); f.p.obj.removeFromParent(); } drop(u.cart); for (const c of u.cols) c.r = 0.001; delete V.up[id]; }
 function man(id) {                                             // (who's there, and who should be)
     const u = V.up[id], P = PLACES[id], rows = working(P) ? R.at(S.list, id).slice(0, low() ? 1 : R.PER) : [], want0 = rows.map(e => e.id + e.key).join("|"), kp = !rows.length && working(P) ? KEEPERS[id] : null, want = kp ? "keeper" : want0; if (want === u.want || V.busy) return; u.want = want;
-    for (const f of u.folk) f.p.obj.removeFromParent(); u.folk = [];
+    for (const f of u.folk) { undress(f.p); f.p.obj.removeFromParent(); } u.folk = [];
     if (kp) { ensureModels([kp[0]]).then(() => { if (V.up[id] !== u || u.want !== want) return; put(u, P, "", spawnPerson(kp[0], { colors: { Top: kp[1], Bottom: kp[2], Hair: kp[3] } }), stand(P, 0, 1), 1.5); }).catch(err => console.error("[gone] keeper", err)); return; }
     rows.forEach((e, i) => ready(e.id).then(ok => { if (!ok || V.up[id] !== u || u.want !== want) return; const p = spawn(e.id); if (p) put(u, P, e.id, p, stand(P, i, rows.length), 1.5 + i * 2); }).catch(err => console.error("[gone] stand", err)));
 }
