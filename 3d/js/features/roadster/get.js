@@ -22,7 +22,7 @@ let S = null; export const mine = () => owns("car", ID);
 /** Hers: into the shared save, onto the forecourt / the driveway. how: "broom" | "crate" */
 export function give(how, sp, name, at = null) {
     const lot = carsLive(); shared.update(s => { s.ownedSkins = Array.isArray(s.ownedSkins) ? s.ownedSkins : ["pink"]; if (!s.ownedSkins.includes(ID)) s.ownedSkins.push(ID); if (!lot) s.selectedSkin = ID; });
-    S.how = how; saveSoon(); emit("stat", { id: "skinsBought", n: 1 }); if (lot) deliverBought(ID, sp, name, at); else { equipSkin(ID); if (ctx.foot && ctx.foot.repaintCar) ctx.foot.repaintCar(); } emit("roadster:bought", { how });
+    S.how = how; S.hot = 0; saveSoon(); emit("stat", { id: "skinsBought", n: 1 }); if (lot) deliverBought(ID, sp, name, at); else { equipSkin(ID); if (ctx.foot && ctx.foot.repaintCar) ctx.foot.repaintCar(); } emit("roadster:bought", { how });
     if (!S.told) { S.told = 1; saveSoon(); setTimeout(() => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: pick(L.ima), dur: 5 }); } catch (e) { /* no phone */ } }, 60000); }
 }
 

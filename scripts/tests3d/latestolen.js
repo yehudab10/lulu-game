@@ -1,0 +1,19 @@
+// 🚗 WHAT SHE TOOK IS WORTH NOTHING (features/estate/items.js, bank › worth, features/latelulu): a flying car off Tushla's floor at night, a necklace out of a coat. Neither makes her worth more, neither is a lot;
+// the same car bought is worth what she paid. And in the sea a stolen one is recognized: Mr. Zweifel hears whose it was.
+module.exports = {
+  name: "latestolen", fast: true, viewport: { width: 390, height: 844 }, query: "&enable=world,town,foot,interiors,phone,law,bank,insure,estate,latelulu,roadster,dealers,garage,cars,jewels",
+  save2d: { totalCoins: 5000, cruiseUnlocked: true, ownedSkins: ["pink", "gold", "tushla_luft"] }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game, D = "ctx.late.debug", S = `${D}.S`, R = "ctx.roadster.debug.S", list = () => g(`[ctx.bank.worth().net, (ctx.estate.list().find(x => x.id === "2d:ownedSkins:tushla_luft") || {}).worth]`);
+    const at = {}; for (const how of ["broom", "crate", "night"]) { await g(`(${R}.how = "${how}", true)`); at[how] = await list(); }
+    t.check("bought: worth what she paid; in a crate: what the crate cost; off the floor at night: nothing, to the bank and on the list", at.broom[1] === 240000 && at.crate[1] === 150000 && at.night[1] === 0 && at.broom[0] - at.night[0] === 240000 && at.crate[0] - at.night[0] === 150000, JSON.stringify(at));
+    const j = await g(`(() => { const o = ctx.jewels.debug.S ? ctx.jewels.debug.S.own : null, p = ctx.jewels.pieces.slice().sort((a, b) => b.price - a.price)[0]; ctx.jewels.give(p.id); const w = () => [ctx.bank.worth().net, (ctx.estate.list().find(x => x.id.endsWith(":" + p.id)) || {}).worth], out = { price: p.price, real: w() }; const own = o || L3.save3d.f.jewels.own; own[p.id].fake = 1; out.fake = w(); delete own[p.id].fake; own[p.id].hot = 1; out.hot = w(); delete own[p.id]; return out; })()`);
+    t.check("a necklace: the real one its price; the glass one and the stolen one nothing", j.real[1] === j.price && j.fake[1] === 0 && j.hot[1] === 0 && j.real[0] - j.fake[0] === j.price && j.real[0] - j.hot[0] === j.price, JSON.stringify(j));
+    const go = (lost, how) => g(`(() => { const S = ${S}, D = ${D}; ${R}.how = "${how}"; Object.assign(S, { step: "policy", sus: 0, hid: [], witness: "raya", pol: { face: 45000, price: 1575, who: "glick", n: 0 }, file: { n: 0, ways: [], wits: [] } }); const n = D.LOG.length; D.leave("car", { lost: "2d:ownedSkins:${lost}", x: 2 }); const r = { sus: S.sus, lots: S.lots.map(l => l.id), letters: D.LOG.slice(n).filter(l => JSON.stringify(l).includes("Tushla Motors")).length }; D.back("alive", 0); return r; })()`);
+    const again = () => t.L(`Promise.all([import("/3d/js/core/save.js"), import("/3d/js/features/garage/data.js")]).then(([m, d]) => { m.shared.update(s => { s.ownedSkins = ["pink", "gold", "tushla_luft"]; }); d.syncInv(); return true; })`);          // (what sank stays sunk: the test hands her another)
+    const bought = await go("tushla_luft", "broom"); await again(); const taken = await go("tushla_luft", "night"), n0 = await g(`ctx.roadster.stolen("gold") === false`);
+    t.check("a stolen one into the sea: six more in the file, and one letter from Mr. Zweifel; a bought one: neither", n0 && Math.abs(taken.sus - bought.sus - 6) < 1e-6 && taken.letters === 1 && bought.letters === 0, JSON.stringify([bought, taken]));
+    await again(); const lot = await g(`(() => { const S = ${S}; ${R}.how = "night"; Object.assign(S, { step: "policy", sus: 0, hid: [], pol: { face: 45000, price: 1575, who: "glick", n: 0 } }); ${D}.leave("swan"); const l = S.lots.map(x => x.id); ${D}.back("alive", 0); return l; })()`);
+    t.check("left behind, it is not a lot; the golden one is", !lot.includes("2d:ownedSkins:tushla_luft") && lot.includes("2d:ownedSkins:gold"), JSON.stringify(lot));
+  },
+};
