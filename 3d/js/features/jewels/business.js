@@ -77,6 +77,8 @@ export const act = {
     },
 };
 addBusiness({ id: "back", order: 5, when: () => owned().some(p => S.own[p.id].at === "gone" && S.own[p.id].found), label: () => "Get back what was stolen", run: act.back });
+// (what he holds is a row on Mr. Zeitlin's card, so she sees it with everything else she owes. Never a line of the statement: it's HER choice whether the piece comes home)
+on("boot", () => { try { if (ctx.highlife && ctx.highlife.addBill) ctx.highlife.addBill({ id: "jewels", lines: () => [], billed() { }, rows: () => (live() ? owned().filter(p => S.own[p.id].at === "held").map(p => { const d = R.N.loan.days + R.N.loan.grace - (S.days - S.own[p.id].since); return [`${p.name} · at the jeweler's`, `${fmt(R.owedOn(p.price))} brings it home · ${d > 0 ? `${d} day${d === 1 ? "" : "s"} left` : "the last day"}`]; }) : []) }); } catch (e) { console.warn("[jewels] bills", e); } });
 addBusiness({ id: "redeem", order: 8, when: () => owned().some(p => S.own[p.id].at === "held"), label: () => "Pay back a loan", run: act.redeem });
 addBusiness({ id: "look", order: 20, when: () => box().length > 0, label: "Have a piece looked at", run: act.look });
 addBusiness({ id: "engrave", order: 30, when: () => box().some(i => /^[nbwr]/.test(i)), label: "Have a piece engraved", run: act.engrave });

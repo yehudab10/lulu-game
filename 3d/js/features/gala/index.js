@@ -68,6 +68,9 @@ export function enter(at = null, from = "foot") {
 }
 export function payBill(n, how) { const t = Math.min(wallet.coins, n); if (t > 0) { wallet.spend(t); H.toast(`−${fmt(t)} 💰`, "red"); } if (how === "sink") S.plates++; else S.owed = Math.max(0, (S.owed | 0) + (n - t)); saveSoon(); note("pay", { n, t, how }); return t; }
 
+// ── 🧾 what she still owes Mrs. Tischler goes on THE BILLS (features/highlife); till that statement it's Mrs. Tischler who asks (pay her, or wash the plates) ──
+on("boot", () => { try { if (ctx.highlife && ctx.highlife.addBill) ctx.highlife.addBill({ id: "gala", lines: () => (S.owed > 0 ? [["The evening · Mrs. Tischler", S.owed]] : []), rows: () => (S.owed > 0 ? [["The evening · Mrs. Tischler", `${fmt(S.owed)} on the next statement`]] : []), billed() { S.owed = 0; saveSoon(); } }); } catch (e) { console.warn("[gala] bills", e); } });
+
 // ── it's over: what stays ──
 const text = (from, emoji, msg, color = "#6A1B9A") => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: `${emoji} ${from}`, emoji, color, msg, thread: "gala:" + from, title: from, need: true, dur: 4.6 }); } catch (e) { /* no phone */ } note("text", { from, msg }); };
 const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));

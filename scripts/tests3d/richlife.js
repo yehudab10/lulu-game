@@ -3,7 +3,7 @@
 // about the rest and send her on; the street lives next to it; the man who laughs says it twice and then only waves.
 module.exports = {
   name: "richlife", viewport: { width: 390, height: 844 }, hasTouch: true,
-  query: "&enable=world,foot,town,interiors,memory,realestate,phone,homes,perks,law,connect,talk,react,highlife,yacht,chopper,bunker,bigshot,jewels,gallery,coney,manhattan,wallst&randomCalls=0&shabbosDate=2026-12-22T14:00&seasonDate=2026-12-22T14:00",
+  query: "&enable=world,foot,town,interiors,memory,realestate,phone,homes,perks,law,connect,talk,react,highlife,yacht,chopper,bunker,bigshot,gala,jewels,gallery,coney,manhattan,wallst&randomCalls=0&shabbosDate=2026-12-22T14:00&seasonDate=2026-12-22T14:00",
   save2d: { totalCoins: 3000000, cruiseUnlocked: true, cruisePlayed: true }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true }, worldHome: { starts: 25, drives: 19, wayHint: 1 } } },
   async run(t) {
     const g = t.game, step = async (n, fn) => { try { await fn(); } catch (e) { t.check(`${n}: no exception`, false, String(e && e.stack || e).slice(0, 300)); } };
@@ -20,6 +20,14 @@ module.exports = {
       const c0 = await g(`L3.wallet.coins`), m = await g(`(ctx.highlife.debug.days(15), ctx.phone.inbox.msgs.map(x => x.title + ": " + x.msg))`), of = re => m.filter(x => re.test(x)).length;
       t.check("two weeks on: one statement, one invitation at most, nothing twice", of(/this week's high life/i) === 1 && of(/round table/) <= 1 && new Set(m).size === m.length, m.map(x => x.slice(0, 60)).join(" | "));
       t.check("…and it was paid out of her purse", (await g(`L3.wallet.coins`)) < c0 && (await g(`ctx.highlife.owing`)) === 0);
+    });
+    await step("two more bills", async () => {
+      await g(`(ctx.gala.debug.S.owed = 4000, Object.assign(ctx.jewels.debug.S.own.n3, { at: "held", since: ctx.jewels.debug.S.days }), 1)`);
+      const el = `(() => { const d = document.createElement("div"); const q = ctx.highlife.debug.zeit; q(d); return d.innerText || d.textContent; })()`, card = await g(el);
+      t.check("what she owes Mrs. Tischler and what the jeweler is holding are on Mr. Zeitlin's card, with the days left", /Tischler/.test(card) && /4,000/.test(card) && /at the jeweler's/.test(card) && /6,272/.test(card) && /8 days left/.test(card), card.slice(0, 500));
+      const c0 = await g(`L3.wallet.coins`), sum = await g(`ctx.highlife.debug.bill().sum`), c1 = await g(`L3.wallet.coins`);
+      t.check("the statement pays Mrs. Tischler once; the necklace waits for her to decide", sum >= 4000 && c0 - c1 === sum && (await g(`ctx.gala.debug.S.owed`)) === 0 && (await g(`ctx.jewels.debug.S.own.n3.at`)) === "held" && (await g(`ctx.highlife.debug.bill().sum`)) === 0, JSON.stringify([sum, c0 - c1]));
+      await g(`(delete ctx.jewels.debug.S.own.n3.at, delete ctx.jewels.debug.S.own.n3.since, 1)`);
     });
     await step("the talk", async () => {
       const s = await t.L(`import("./js/features/connect/standing.js").then(m => { const c = __lulu3d.ctx.talk.debug.LC, on = id => { try { return !!m.STANDING.find(s => s.id === id).has(c); } catch (e) { return String(e); } }; return ["herYacht", "herHelicopter", "herBunker", "herPeople"].map(on); })`);

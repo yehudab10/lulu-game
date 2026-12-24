@@ -259,12 +259,17 @@ Two saves, the same walks (200 s each, one walk per cell): Avenue M, Kings Hwy, 
 - **A player with three million** heard about the arcade, the movies and the train, like the one with 200: word of mouth went strictly from the cheapest up. From tier 3 on every second tip is the dearest she hasn't had.
 - **Nobody talked at** Karatnik's and NU.; the jewels', the helicopter's purchase and the art thief's events were heard by nobody. Now they are (FEATURES › connect › THE BIG THINGS TOO).
 - Two Getzels (the computer store; the pictures under the Dent): cousins now, one line. Two Mendys (the bank's; the bunker's) and two Zalmens are left alone: it's Brooklyn.
-- Shabbos: Gesheft, Koppel and his men, Mrs. Tischler and the stores rest; the walk is quiet. The new player with 200 coins: Gesheft's "psst" and people calling her somewhere she can afford; nothing asks for money she hasn't got.
+- Shabbos: Gesheft, Koppel and his men, Mrs. Tischler and the stores rest; the walk is quiet. The new player with 200 coins: Gesheft's "psst" and people calling her somewhere she can afford; she looked, she didn't try to buy anything.
 
 **Not played:** a gala, the yacht at sea, the raid, the island and the bunker from the inside (each was played by the session that built it) · friends · sideways.
 
+## PART 14 (2026-12-24, started): bought in play
+
+- **All the bills in one place:** what she still owes Mrs. Tischler is a line on Mr. Zeitlin's next statement (`gala/index.js`; until then Mrs. Tischler asks: pay, or wash the plates). A piece Karatnik holds is a ROW on his card with the price and the days left, never a line: whether it comes home is her choice.
+- **To do, once part 13 is on main:** a gala, the yacht at sea, the raid + the evidence room, inside the bunker (the drill, Forever-ish), JFK / Manhattan by helicopter, Lakewood; everything bought in play from 20,000 coins; one stretch sideways on touch.
+
 ## HAND-OVER (for the next session)
-**After part 13:** the owner's evening in Lakewood · Mrs. Tischler's bill (`S.owed`) is still asked for by her alone, not on THE BILLS · Karatnik's loan has its own nine days and letter · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
+**After part 13:** the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
 **After part 12, best first:** "ask inside" at the clothes shop, the realtor, City Hall · a new save that takes the train to Coney at minute six and sees where that leads · a lien on a house and the hearing, by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
 visitors in a Lakewood house sideways · the picture of the crash scene at the town's edge (`communityScene`: the lens stood behind a billboard, once).
 **The play page's kit** (walker by A*, driver by the street graph, `day(iso)`, a line recorder) went with the container; it took an hour. Its recipe is item 4 below.
