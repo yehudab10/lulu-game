@@ -191,8 +191,8 @@ export const law = {
         if (!p) return null;
         const list = [], add = c => { const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < 170 && Number.isFinite(c.x) && Number.isFinite(c.h)) list.push({ c, d }); };
         // (…or waiting for her up the road: tactics.js)
-        for (const u of L.units) if (u.car && u.siren && (u.mode === "chase" || u.mode === "pull" || u.mode === "haul" || u.post)) add(u.car);
-        if (L.chase) for (const c of ctx.traffic.cars) if (c.data && c.data.streetsBlock) add(c);      // (her roadblock's cruisers: streets/heat.js)
+        for (const u of L.units) if (u.car && u.siren && (u.mode === "chase" || u.mode === "pull" || u.mode === "haul" || u.mode === "line" || u.post)) add(u.car);          // (line: stopped at the state line, features/feds)
+        for (const c of ctx.traffic.cars) if (c.data && (c.data.streetsBlock && L.chase || c.data.fedsLine)) add(c);      // (her roadblock's cruisers: streets/heat.js)
         if (!list.length) return null;
         // (the nearest n, in their own order: a friend's puppet #i stays the same cruiser as long as it can)
         const far = list.length > n ? list.map(q => q.d).sort((a, b) => a - b)[n - 1] : Infinity, out = [];

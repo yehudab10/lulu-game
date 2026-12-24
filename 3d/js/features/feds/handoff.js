@@ -20,7 +20,7 @@ const chasers = () => L.units.filter(u => u.car && !u.car.hit && u.mode === "cha
 function waiting(at, D) {
     if (H.wait || H.scene || !models.cop) return;
     const w = H.wait = { s: at.s, D, car: null, p: null };
-    w.car = ctx.traffic.add("cop", at.s + D * 17, D * 8.4, D, 0, { keep: true, noNearMiss: true, immune: true, ai: (dt, c) => { c.speed = 0; }, data: { feds: true, partyLocal: true } });
+    w.car = ctx.traffic.add("cop", at.s + D * 17, D * 8.4, D, 0, { keep: true, noNearMiss: true, immune: true, ai: (dt, c) => { c.speed = 0; }, data: { feds: true, fedsLine: true, partyLocal: true } });
     ensureModels(["copPerson"]).then(() => { if (H.wait !== w || !models.copPerson) return; w.p = officer(at.s, D * 9.7, D * 1.6, { Top: "#5D7B4F" }); w.p.act("drink"); }).catch(() => {});
 }
 function officer(s, d, along, colors) { const p = spawnPerson("copPerson", colors ? { colors } : {}), q = local(s, d, along); p.obj.position.set(q.x, 0.02, q.z); p.obj.name = "fedsOfficer"; ctx.scene.add(p.obj); p.at = q; return p; }
