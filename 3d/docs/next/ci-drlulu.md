@@ -1,0 +1,13 @@
+# ci/drlulu — DR. LULU, NO LICENSE + THE BOSS WON'T WAKE UP (roadmap 115; the shared plan is DARK.md)
+
+**Slice 1, Dr. Lulu.** Stands on `features/evil`'s front engine: one more row in SCHEMES (`faces`): Gesheft's key, the sign, the dial, the till, the notebook (the Board of Faces), complaints, five ends, court, phone. Evil gets ONE new hook, `X.beat` (a scheme whose money comes from her hands, not from time), plus fallbacks for what a scheme draws/says itself. No second front engine.
+1. `features/drlulu/clay.js` (pure): a face = 10 zones × 2 numbers (chin, ears, eyebrows, forehead, cheeks, hair, smile) = 20 letters in the save. The same function bends the real head's vertices in the chair, in the street and in the customer's picture. Nothing in the middle of the face can be touched: there is no zone there.
+2. `chair.js`: the customer sits, the picture hangs from the lamp (the same head, bent to what they want, photographed). Finger / mouse / stick: grab, pull. Clay pulls its neighbours along, warms up under her hand and sags, the customer sneezes. She judges by eye; no meter. A mirror, a verdict, the till.
+3. `rules.js` (pure): how close → what they pay, who tells whom; clay costs money; greed = extra eyebrows nobody asked for + cheap clay that droops over days. `PLAYERS` sim: careful a good living, careless about even, greedy loses → money-benchmark.
+4. `walkers.js`: everybody she made is kept (name, look, 20 letters, day; the oldest go) and 2–4 of them at a time walk the avenue for weeks, one draw each; they greet her, others talk about them, bad ones come back.
+5. Stories, each a customer: the famous one who wants to look like Lulu · the one nobody may recognize (his people come asking; `ctx.gone?.add`) · Dr. Fine, who has a license: one face, half each.
+6. `ctx.drlulu { on, wear(person, face), blank, faces(), debug }` for the others (a new chin for the late Lulu).
+**Slice 2, the boss.** `features/bossnap/`: in the Kugelman Building / Gold Star. He says "four days", he's out, he snores, he's fine. Her hands in his sleeves (stick / finger = an arm each), the nod on a string of his tie, the voice, the pen, the coffee, the elevator; a table of people who want to believe. What he "decides" goes through `ctx.corp.effect` into the books, and the market hears it like everybody. He wakes up: loves it / finds out / she does it again.
+**Lines.** No word or picture of the one thing DARK.md forbids; no cutting, needles, blood, bodies; grown-ups only; shut on Shabbos; not in Dina's mode; solo.
+## Left
+everything
