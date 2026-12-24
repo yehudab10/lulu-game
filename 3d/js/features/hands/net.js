@@ -9,6 +9,8 @@ export const ME = Array.from({ length: 5 }, () => ABC[Math.floor(Math.random() *
 /** heard: key → Map uid → { uid, grip, w, q, at (ms), name, mp, pt } · sums: key → { at, w: Map uid → w } (kept a while: the thing may be built on this screen later) */
 export const N = { heard: new Map(), sums: new Map(), mine: null, sentX: "", ends: new Map(), sent: 0, onEnd: null };
 const wall = () => performance.now();
+/** The grip of somebody who has just let go (her last number still rides along for a moment: it counts, her hands don't). */
+export const OFF = 11;
 
 /** Her own field right now (multiplayer/index.js asks at every tick), or null. */
 export const wireNow = () => N.mine;
@@ -36,7 +38,7 @@ export function listen() {
     if (SEEN.size > 200) SEEN.clear();
 }
 /** Whoever has her hands on `key` now: [{ uid, grip, w, q, name, mp, pt }] */
-export function onIt(key) { const H = N.heard.get(key), t = wall(), out = []; if (H) for (const h of H.values()) if (t - h.at < R.TUNE.fresh && h.grip < 12) out.push(h); return out; }
+export function onIt(key) { const H = N.heard.get(key), t = wall(), out = []; if (H) for (const h of H.values()) if (t - h.at < R.TUNE.fresh && h.grip < OFF) out.push(h); return out; }
 export const nameOf = (key, uid) => { const H = N.heard.get(key), h = H && H.get(uid); return h ? h.name : null; };
 export const sumOf = key => { const S = N.sums.get(key); return S ? S.w : null; };
 

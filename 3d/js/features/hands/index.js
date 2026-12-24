@@ -11,7 +11,7 @@ import { rumble } from "../../input.js";
 import { tone } from "../parking/sfx.js";
 import * as R from "./rules.js";
 import { ID, SWITCH, WORD, HOW, L } from "./data.js";
-import { N, ME, listen, onIt, nameOf, sumOf, setMine, sayEnd, wireNow } from "./net.js";
+import { N, ME, listen, onIt, nameOf, sumOf, setMine, sayEnd, wireNow, OFF } from "./net.js";
 import * as BODY from "./body.js";
 import * as HUD from "./hud.js";
 
@@ -95,10 +95,10 @@ function join(T, want = null) {
     const w = gripAt(T, g); if (T.o.look !== false) T.host.look(w, T.o.look || 0.75); publish(M); if (ctx.mp && ctx.mp.flush) ctx.mp.flush(1);
     say(pickOf(L.on), 2.4); emit("hands:on", { id: T.id, kind: T.kind }); return true;
 }
-function publish(M) { const T = M.T, on = onIt(T.key), here = new Set(on.map(h => h.uid)), rest = []; for (const [u, w] of T.tally.w) if (u !== ME && !here.has(u)) rest.push([u, w]); setMine({ key: T.key, uid: ME, grip: M.grip, w: M.w, q: T.kind === "carry" ? Math.min(1, M.lvl) * 9 : M.q, rest }); }
+function publish(M, off = false) { const T = M.T, on = onIt(T.key), here = new Set(on.map(h => h.uid)), rest = []; for (const [u, w] of T.tally.w) if (u !== ME && !here.has(u)) rest.push([u, w]); setMine({ key: T.key, uid: ME, grip: off ? OFF : M.grip, w: M.w, q: T.kind === "carry" ? Math.min(1, M.lvl) * 9 : M.q, rest }); }
 function leave(why, quiet = false) {
     const M = V.me; if (!M) return; V.me = null; HUD.hide(); BODY.letGo(M.T.host.her()); if (M.y > 0.02 && !M.T.o.rt && ctx.foot.debug.F) { const F = ctx.foot.debug.F; F.y = F.ground = M.y; }          // (on a ramp: foot takes her off the ground's own height again)
-    publish(M); V.linger = [M.T.key, performance.now() + 3200];              // (her last number stays on her updates for a moment: nobody misses it)
+    publish(M, true); if (ctx.mp && ctx.mp.flush) ctx.mp.flush(1); V.linger = [M.T.key, performance.now() + 3200];              // (her last number stays on her updates for a moment, hands off: nobody misses it, nobody sees her standing there)
     if (!quiet && why === "back") say(pickOf(L.off), 2.2, M.T); emit("hands:off", { id: M.T.id, why });
 }
 const say = (t, s, T = V.me && V.me.T) => { const p = T && T.host.her(); if (p && ctx.time - V.say > 3) { V.say = ctx.time; T.host.say(p, t, s); } };

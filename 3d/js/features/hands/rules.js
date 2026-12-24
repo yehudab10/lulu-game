@@ -95,3 +95,9 @@ export const share = n => Math.max(1, Math.round(PAY.coins * (n < PAY.free ? 1 :
 const COUNT = ["", "ONE WOMAN", "TWO WOMEN", "THREE WOMEN", "FOUR WOMEN", "FIVE WOMEN", "SIX WOMEN"];
 export const HEAD = { pothole: "{N} AND A MINIVAN. CITY SAYS: WHAT POTHOLE?", couch: "{N} AND A COUCH", flipped: "{N} TURN CAR AROUND. OVER, ACTUALLY.", kugel: "{N} CATCH A KUGEL", floor: "{N} CARRY A DANCE FLOOR. THEN DANCE ON IT.", pickle: "{N} HOLD ON TO A PICKLE" };
 export const headline = (m, n) => (HEAD[m] || "").replace("{N}", COUNT[Math.max(1, Math.min(6, n | 0))]);
+
+// ── a car across the street (getaway.js) ──
+/** How long (s) a cruiser stands at the k-th car (0-based) that blocks its way: each adds, a little less. */
+export const holdFor = k => 5 * Math.pow(0.8, k);
+/** How likely the one who blocked is noticed herself, the n-th time in a day. */
+export const riskOf = n => Math.min(0.75, 0.2 + 0.12 * n);

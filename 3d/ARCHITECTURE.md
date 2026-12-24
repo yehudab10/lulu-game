@@ -7947,7 +7947,9 @@ One thing in the world that whoever is there can put her hands on; one person ca
   `street.js` (couch, car on its roof, kugel cart, dance floor, pickle), `words.js`. Done = the event, a room note (`hd`) and the last 16 keys in her save. Nothing on Shabbos / Yom Tov.
 * **Together** (`bonus.js`): arms up, a high five with the nearest, names said by the person beside it, one 300 × 200 picture (device only, never sent) for the Shmooze's A-frame (`newsboard › FRONT … pic`), a line in the chat and in `connect/tales`. Coins: `rules.js › share(n of the day)`, 30 for the
   first four, then earn's slope; how many hands there were isn't even an argument. Test `handsrules` plays an hour of every moment there is, an eight-hour day and two phones side by side.
-* Tests: `handsrules` (Node) · `hands` (alone) · `handskinds` (each moment) · `handsmp` (three strangers) · `handsroom` (a room; `HR=friends`: a group). `ctx.hands.debug`: `pilot(3)` plays by itself, `MO.force = { kind, at: true, i, n }` puts one at the i-th kerb.
+* **A getaway** (`getaway.js`): a car standing still within 110 m of somebody with cops on her tail (`d.ch`, or law's crew for a friend) gets the horn as BLOCK; it rides on `d.mh` under its own key. On the chased one's screen each cruiser within 13 m of that car stands `rules.js › holdFor` seconds, once a car
+  (`law/cops.js`: `u.heldT`). The blocker's own risk, on her own screen: `riskOf` (20 %, + 12 a time that day) → a one-star chase. No coins; no other player is ever held.
+* Tests: `handsgetaway` · `handsrules` (Node) · `hands` (alone) · `handskinds` (each moment) · `handsmp` (three strangers) · `handsroom` (a room; `HR=friends`: a group). `ctx.hands.debug`: `pilot(3)` plays by itself, `MO.force = { kind, at: true, i, n }` puts one at the i-th kerb.
 
 ## I know a guy (`features/guys/`, roadmap 107, `ci/il-office`)
 * **Pure first** (`rules.js`, Node test `guysrules`): a record a person, `outcome(rec, guy, door, keeper, all)` → ok · never · cold · twice · feud · wrong · sour, `helped` → owes · paid · peace, `due(debt, now, worst)` = when he calls. The clock is played seconds in Israel (`S.t`).

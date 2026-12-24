@@ -44,6 +44,7 @@ h.p · h.n · h.mine · h.over · h.hands() · h.join() · h.leave() · h.close(
 - **Nobody can spoil it.** Work only grows. Five who do nothing don't stop one who works. Nobody is moved, blocked or robbed. Two who want one corner: one keeps it, the other gets the next.
 - **Somebody leaves, freezes, loses the line:** after 3.5 s her hands are off it; what she did stays, and whoever is still there says it for her to whoever comes later.
   When everybody has left and nobody who saw it is there, a new pair of eyes sees it from the start: keep a note of your own if it has to last.
+- **An id is one turn.** Once it's done, that id stays done (that is how late screens know). Something that can happen again needs a new id each time: add the day, the week or a seed everybody has.
 - **`done` runs on each screen for itself.** `r.mine` = she really helped (9 % of it, or 3 s of work). Pay and story only when `mine`. `r.late` = it was already done when she came: show it done, no cheering.
 - **Names** in `r.people` are already what this player may see (her account settings, the filter). Never send one yourself.
 - **A crime:** say what it is in the label (or in what a person says beside it). Her hand on it is her yes; your own law runs for her when `r.mine`.
@@ -51,8 +52,11 @@ h.p · h.n · h.mine · h.over · h.hands() · h.join() · h.leave() · h.close(
 - **Film it / test it:** `ctx.hands.debug.pilot(3)` = her hands work by themselves (3 on the beat, 1 whenever, 0 only stands there, null = off).
   Three pages: `scripts/tests3d/handsmp.js`, helpers in `scripts/lib/hands.js`.
 
+**The getaway** (`features/hands/getaway.js`): a car standing still near somebody with cops on her tail gets one button, the horn: BLOCK. On the chased one's screen each of her cruisers that comes up to it stands there 5 s, once a car (a second car: 4 s more).
+It rides on `d.mh` too. The one who blocks may get cops of her own, likelier each time in a day. Nothing is paid. Nobody else is ever stopped by it.
+
 **What it costs.** While she works: 0 messages of its own, ~30 bytes on the update she already sends (`d.mh`; `d.x.mh` in a group), up to ~110 when many have left. One extra state as her hands
-go on (so it's seen at once), one reliable event at the end. No relay change. If the relay's events are off, everybody still reaches the end by adding up.
+go on and one as they come off (so it's seen at once), one reliable event at the end. No relay change. If the relay's events are off, everybody still reaches the end by adding up.
 
 **A moment in town** (which, where and when from the world clock): `addMoment({ id, w, build(M) })` in `features/hands/moments.js`; the shortest example is `features/hands/pothole.js`.
 Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages; one note in the room when it's done.

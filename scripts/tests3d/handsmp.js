@@ -20,6 +20,8 @@ module.exports = {
       const who = await Promise.all(all.map(P => P.game(`${h}._T.hands.map(x => x.uid + x.grip).sort().join()`))); t.check("everybody agrees who is where", three.every(Boolean) && who[0] === who[1] && who[1] === who[2], JSON.stringify(who));
       const drawn = P => P.game(`(() => { const T = ${h}._T, q = T.pose; return T.hands.filter(x => !x.me).map(x => { const f = ${h}.figures().find(p => p[0] === x.uid); if (!f) return null; const e = f[1].obj.matrixWorld.elements, g = T.grips[x.grip], c = Math.cos(q.h), s = Math.sin(q.h); f[1].obj.updateWorldMatrix(true, false); return [+Math.hypot(e[12] - (q.x + g.x * c + g.z * s), e[14] - (q.z - g.x * s + g.z * c)).toFixed(2), f[1].acting]; }); })()`);
       const dr = await Promise.all(all.map(drawn)); t.check("each sees the other two with their hands on it, at their corners", dr.every(d => d.length === 2 && d.every(x => x && x[0] < 0.15 && x[1] === "hands")), JSON.stringify(dr));
+      // B lets go and walks off: on the others' screens she isn't held to her corner
+      await B.game(`(ctx.hands.let(), 1)`); await A.until(`${h}.n === 2`, "A: B's hands are off it at once", 6000); await C.until(`${h}.n === 2`, "C: B's hands are off it at once", 6000); await B.game(`(${h}.join(), 1)`); await Promise.all(all.map(P => P.until(`${h}.n === 3`, "and on again", 30000)));
       // they work; C's line dies
       const t0 = Date.now(); await K.play(A, 3); await K.play(C, 3); await Promise.all(all.map(P => P.until(`${h}.p > 0.12`, "it moves on every screen", 60000)));
       if (t.shots !== false) for (const P of all) await P.page.screenshot({ path: require("path").join(__dirname, "../../smoke-shots", `3d-handsmp-${P.label}.png`) }).catch(() => {});
