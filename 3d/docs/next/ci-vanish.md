@@ -11,6 +11,13 @@
 8. Money: careful pays an honest hour's worth, careless about even, greedy loses; a sim in the benchmark.
 9. Everyone is a grown-up and goes because they want to. No weapon, no threat, no blood, no body.
 
+## HOOKS
+- **Events:** `gone:add / found / back` (below) · `vanish:job { c }` she said yes · `vanish:glad { c }` the target is delighted · `vanish:gone { c, name, newName, place }` they've left · `vanish:done { c, g: great|good|so|bad, n, client, name, place }` the client paid (or didn't) · `vanish:after { c, how, client, name }`, how = `peace talked half refund moved found`.
+- **API:** `ctx.gone` (below) · `ctx.vanish` { on, job { c, step }, offer { c }, done [cases] }. `c` = `hum minutes ladder carrot endings`. A client from elsewhere (her computer): `ctx.vanish.debug.send(c)` is what the letter does today; say if you need it as API.
+- **Ends of the story:** each case once; the picture great/good (paid), so (half or argued), bad (nothing); then nothing, or one of the six `how`s. `home` in a file = another feature ended their hiding.
+- **Saved** (`f.vanish`): played days, the offer, the job (what's done to the room, the picture), the files, the open trouble. `f.gone.list`.
+- **Calls it makes, all optional:** `ctx.missing.clue(text, { w, about, on: "lulu" })` for a sloppy picture and for a client who found out by himself. The front page, the marshals and "who's behind it" are `ci/missing`'s: nothing here opens a scandal. A person is `keep` while a file about them is open.
+
 ## `ctx.gone`: the contract (for ci/latelulu, ci/hungry, ci/drlulu, ci/oneinch, ci/nightred)
 
 ```js
@@ -42,8 +49,13 @@ ctx.gone?.add?.({ id: "hungry:shprintza", name: "Shprintza Glick", key: "npcWoma
 ## Slice 2: the business (`features/vanish/`)
 - **Played:** the letter → the corner → she's frightening (three tries) → upstairs: nine things to do or put back, by hand → the camera → the client looks at the real picture → paid. Then she can meet them in Israel.
 - **Money:** 90 now + 150 on a good picture (75 or an argument on a so-so one, nothing on a bad one) − 90 for the ticket. Each of the five clients comes ONCE in a save, so the most it can ever pay is 5 × 240 = 1,200 (750 with tickets): nothing repeats.
-  **Not true yet:** sending somebody to Avenue J for free costs her nothing. That is the greedy road, and it only gets its price with slice 3. No sim in the benchmark yet for the same reason.
+  What comes after is in it too (`rules.js › simulate`, benchmark group `vanish`): careful +139 a client, careless +19, greedy −30. The hourly figure in the benchmark uses 9 minutes a client, an estimate nobody has measured.
 - **See it:** `&enable=…gone,vanish`, `ctx.vanish.debug.send("hum")` (a client writes), `.at("hum", "scene")` + `.enter()` (straight upstairs), `.F.holy = false`. For the trailer: `Room.X.vf` (yaw, pitch, `snap()`).
 - **For the store notes:** "Somebody pays Lulu to make a person disappear; she stages a funny photo in a messy room and sends them, happily, on vacation with a new name. Nobody is hurt."
 - **What's new, when the coordinator picks the day:** "They say Lulu makes people disappear. (It was one couch.) Watch your messages, and bring a camera."
-- **Left:** the client who books Tel Aviv · somebody writes home · a refund · making two people up · too many in one city, the marshals, the front page · connect / Ima / Shmooze lines · the sim.
+
+## Slice 3: what comes after (`after.js`)
+- For five played days a file may come back, one at a time: he books a vacation in the very town (`trip`), he buys an umbrella from a mustache he knows (`seen`, Avenue J), a third one in the same town and somebody writes home (`card`).
+- At the corner: the truth (they phone, two people speak again, 40 "for the shock"), a lie (even odds; caught = half back), the money back. Over there: warn them and they move. Nothing for two played days: he finds out, all of it back (+ 30 for the umbrellas).
+- The talk of the town: `connect/tales.js` › `vanished`, `vanishedPeace`.
+- **Left:** the part for two (one stages, one takes the picture) · Ima writing by herself.
