@@ -3,7 +3,7 @@
 export const RENT = { price: 15, deposit: 40, insurance: 8, hit: 6, scratch42: 12, photo: 7, late: 4 };
 export const GAS = { tank: 5200, start: 0.62, liter: 6, can: 5, reserve: 260 };          // (metres a full tank goes · how full he gives it · a fill-up · the tractor man's can · metres past "empty")
 /** The Milk run: bags a crate, what a crate costs her, how many go in (the 5th and 6th ride on the roof), seconds it stays cold, what warmth does. */
-export const MILK = { bag: 12, crate: 16, inside: 4, max: 6, cold: 230, warm: 0.0035, base: 3.7, thirst: 4.1, q: 105, half: 15 * 60 };
+export const MILK = { bag: 12, crate: 16, inside: 4, max: 6, cold: 230, warm: 0.0035, base: 3.4, thirst: 4.6, q: 120, half: 18 * 60 };
 /** What the next bag is worth when `q` bags were drunk lately; the thirst comes back with time played (half of it in `half` seconds). */
 export const bagPrice = q => MILK.base + MILK.thirst * Math.exp(-Math.max(0, q) / MILK.q);
 export const thirst = (q, dt) => q * Math.pow(0.5, Math.max(0, dt) / MILK.half);

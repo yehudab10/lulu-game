@@ -63,8 +63,8 @@ export function resume() { const O = S.out; if (!O) return false; const r = ctx.
 // ── Kilometer 101 with the car outside: it stands there, the pumps work, Mazal has a job for somebody with a trunk ──
 const mine = () => !!(S.out && S.out.at === "k101");
 export function dress101(rt) {
-    if (!isOn() || !mine()) return; const O = S.out, g = parkedCar(rt.set, O.hits); g.position.set(PARK101.x, 0, PARK101.z); g.rotation.y = Math.PI / 2; rt.cols.push({ id: "rental", x0: PARK101.x - 2.3, x1: PARK101.x + 2.3, z0: PARK101.z - 1.1, z1: PARK101.z + 1.1, on: true }); rt.lulu.obj.position.set(PARK101.x, 0, PARK101.z - 2.4);
-    rt.hot({ id: "rental", x: PARK101.x, z: PARK101.z - 1.7, r: 1.7, label: LOT.keysRow, action: r => drive101(r) });
+    if (!isOn() || !mine()) return; const O = S.out, g = parkedCar(rt.set, O.hits); g.position.set(PARK101.x, 0, PARK101.z); g.rotation.y = Math.PI / 2; rt.cols.push({ id: "rental", x0: PARK101.x - 2.3, x1: PARK101.x + 2.3, z0: PARK101.z - 1.1, z1: PARK101.z + 1.1, on: true }); rt.lulu.obj.position.set(PARK101.x - 0.6, 0, PARK101.z - 3.6);
+    rt.hot({ id: "rental", x: PARK101.x, z: PARK101.z - 1.9, r: 2.0, label: LOT.keysRow, action: r => drive101(r) });
     rt.hot({ id: "pump", x: PUMP.x - 1.7, z: PUMP.z - 1.2, r: 1.7, label: () => `⛽ Fill it up · ${GAS.liter} 💰`, enabled: () => S.out && S.out.gas < 0.97, action: async r => { if (!r.pay(GAS.liter)) return r.say("Mazal", LOT.broke.split(".")[0] + ". Take the sherut, motek.", { emoji: "⛽" }); for (let i = 0; i < 6; i++) { tone(180 + i * 40, 0.1, "sine", 0.05); await r.wait(0.14); } S.out.gas = 1; saveSoon(); } });
 }
 function drive101(rt) { rt.opts.exit = () => road(); rt.leave(); }
@@ -86,7 +86,7 @@ function street(group) {
     const c = document.createElement("canvas"); c.width = 256; c.height = 320; const g = c.getContext("2d"); g.fillStyle = "#FFF3D6"; g.fillRect(0, 0, 256, 320); g.fillStyle = "#B0352A"; g.textAlign = "center"; g.font = "800 58px Fredoka, Arial, sans-serif"; g.fillText("RENT", 128, 70); g.fillText("A CAR", 128, 130); g.fillStyle = "#2b1b2e"; g.font = "700 34px Fredoka, Arial, sans-serif"; g.fillText("it drives", 128, 200); g.font = "600 24px Fredoka, Arial, sans-serif"; g.fillText("(it has driven)", 128, 246); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); m.position.set(SPOT.x + 0.15, 0.62, SPOT.z + 1.15); m.rotation.set(0, Math.PI / 2, 0); m.rotateX(-0.14); group.add(m);
     return { dispose() { t.dispose(); m.geometry.dispose(); m.material.dispose(); } };
 }
-async function ask() { if (S.out) { resume(); return; } const i = await choose(SHUKI.name, LOT.streetAsk, LOT.streetRows, { emoji: SHUKI.emoji, color: SHUKI.color }); if (i === 0) lot(); }
+async function ask() { if (S.out) { resume(); return; } if (ctx.km101 && ctx.km101.shut) return void await say(SHUKI.name, LOT.shut, { emoji: SHUKI.emoji, color: SHUKI.color }); const i = await choose(SHUKI.name, LOT.streetAsk, LOT.streetRows, { emoji: SHUKI.emoji, color: SHUKI.color }); if (i === 0) lot(); }
 on("boot", () => {
     if (!SWITCH.on || !ctx.enabled("rental")) return; addPiece("shuki", street);
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ id: "shuki", r: 2.4, short: "RENT", pos: () => { const l = inTlv() && isOn() ? herLocal() : null; if (!l || Math.hypot(l.x - SPOT.x, l.z - SPOT.z) > 4) return null; const w = toWorld(SPOT.x + 1.1, SPOT.z, {}); return { x: w.x, z: w.z }; }, label: () => (S.out ? "🚗 BACK TO SHUKI'S CAR" : LOT.street), act: ask });
@@ -99,4 +99,4 @@ ctx.rental = { get on() { return isOn(); }, get out() { return S.out ? JSON.pars
     /** A row for "where to?" (features/sherut): her car, wherever it stands. */
     choice: () => (isOn() && S.out && S.out.gone && AB.at !== "road" ? { id: "rental", name: "Shuki's car", emoji: "🚗", line: S.out.at === "k101" ? "it's at Kilometer 101" : "where you left it", fare: 0 } : null),
     debug: { S, X, lot, road, start, stop, stopped, desk, back, shoot, speak, bench, drive: driveDebug, RENT, GAS, MILK } };
-void pick; void say;
+void pick;

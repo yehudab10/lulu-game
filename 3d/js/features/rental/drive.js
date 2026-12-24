@@ -35,7 +35,8 @@ css("rental", `
 #rdHud .rd-hint { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); color: #fff; font-weight: 700; font-size: 15px; background: rgba(29,21,48,.7); border-radius: 14px; padding: 5px 13px; opacity: 0; transition: opacity .3s; white-space: nowrap; } #rdHud .rd-hint.on { opacity: 1; }
 #rdHand { position: fixed; right: 18px; bottom: 236px; z-index: 41; display: none; border: 0; border-radius: 50%; width: 66px; height: 66px; background: #FFF8EE; box-shadow: 0 4px 0 rgba(43,27,46,.35); } #rdHand.on { display: block; } #rdHand:active { transform: translateY(3px); } #rdHand svg { width: 40px; height: 40px; }
 #rdHand.hot { background: #FFD54F; } #rdHud .rd-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
-@media (orientation: portrait) { #rdHud .rd-say { top: 84px; max-width: 88vw; } #rdHud .rd-dash { bottom: auto; top: 14px; padding: 4px 12px; } #rdHud .rd-hint { bottom: 330px; white-space: normal; width: 78vw; text-align: center; } #rdHand { bottom: 270px; } }
+@media (orientation: portrait) { #rdHud .rd-say { top: 84px; max-width: 88vw; } #rdHud .rd-dash { bottom: auto; top: 14px; padding: 4px 12px; } #rdHud .rd-hint { bottom: 400px; white-space: normal; width: 78vw; text-align: center; } #rdHand { bottom: 292px; } }
+body.rd-on #tBoost { display: none !important; }
 body.tv #rdHud .rd-dash { transform: translateX(-50%) scale(1.5); transform-origin: bottom; } body.tv #rdHud .rd-say { font-size: 28px; }
 `);
 const HAND = `<svg viewBox="0 0 24 24"><path d="M7 21c-2-2-4-6-5-8 0-2 2-2 3-1l2 2V5c0-2 3-2 3 0v5-7c0-2 3-2 3 0v7-6c0-2 3-2 3 0v7-4c0-2 3-2 3 0v8c0 3-2 6-4 6z" fill="#F3C79C" stroke="#2b1b2e" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
@@ -59,7 +60,7 @@ export function start({ s = 8, dir = 1, d = null, onStop }) {
     D.crates = new THREE.Group(); car.tilt.add(D.crates); showCrates(D);
     // everybody else
     traffic(D); happenings(D); D.road.update(s, p.x, p.z, 9); if (n > 0.45) { const l = new THREE.SpotLight("#FFF1C8", 260, 62, 0.62, 0.7, 1.15); l.position.set(0, 0.9, 2); l.target.position.set(0, 0, 18); car.tilt.add(l, l.target); }
-    D.cam = set.camera; D.cam.far = 900; D.cam.updateProjectionMatrix(); camera(D, 0, true); setState("rentalDrive"); set.show(); hud.classList.add("on");
+    D.cam = set.camera; D.cam.far = 900; D.cam.updateProjectionMatrix(); camera(D, 0, true); set.show(); setState("rentalDrive"); set.show(); hud.classList.add("on");
     if (S.n <= 2 && s < 40) hint((HOW[input.device === "touch" ? "touch" : input.device === "keyboard" ? "keyboard" : "pad"] || HOW.pad).replace("{interact}", glyph("interact")).replace("{honk}", glyph("honk")), 9);
     if (dir > 0 && s < 60) chain(ROAD.start, 1.2); A.sfxEngineStart(); A.setEngineVoice({ pitch: 0.82, rasp: 1.5 }); emit("rental:drive", { phase: "start", s, dir }); return D;
 }
@@ -104,7 +105,9 @@ function moveCars(D, dt) {
             c.v += clamp(want - c.v, -9 * dt, 3 * dt); c.s += c.dir * c.v * dt; c.d += clamp(td - c.d, -2.6 * dt, 2.6 * dt);
         }
         at(c.s, c.d, _a); Q.setFromAxisAngle(UP, _a.h + (c.dir > 0 ? 0 : Math.PI)); c.x = _a.x; c.z = _a.z; D.tm.setMatrixAt(c.i, M4.compose(V.set(_a.x, 0, _a.z), Q, SC.setScalar(c.on ? c.k : 0)));
-        if (c.on && Math.hypot(_a.x - me.pos.x, _a.z - me.pos.z) < 6) { const f = c.k * 1.25, hx = Math.sin(_a.h), hz = Math.cos(_a.h); let hit = 0; for (const q of [-f, 0, f]) hit = Math.max(hit, me.collideStatic(_a.x + hx * q, _a.z + hz * q, 0.95 * c.k)); if (hit > 0.8) { knock(D, hit); c.v *= 0.4; } }
+        // (somebody who runs up behind her brakes: only what SHE drives into is a scratch)
+        const behind = c.dir === my && (c.s - ms) * my < -1.2; if (c.on && behind && Math.hypot(_a.x - me.pos.x, _a.z - me.pos.z) < 6.2) { c.v = Math.min(c.v, Math.max(0, mv) * 0.7); c.s -= c.dir * dt * 2.5; }
+        else if (c.on && Math.hypot(_a.x - me.pos.x, _a.z - me.pos.z) < 6) { const f = c.k * 1.25, hx = Math.sin(_a.h), hz = Math.cos(_a.h); let hit = 0; for (const q of [-f, 0, f]) hit = Math.max(hit, me.collideStatic(_a.x + hx * q, _a.z + hz * q, 0.95 * c.k)); if (hit > 0.8) { if (mv > 2.5) knock(D, hit); c.v *= 0.4; } }
     }
     D.tm.instanceMatrix.needsUpdate = true;
 }
@@ -211,6 +214,6 @@ function leave(D, where) { D.done = true; H.prompt(""); const O = OUT(); O.at = 
 /** ○ / Backspace: what the car can do for her that isn't driving (turning round is a wheel's business). */
 async function back(D) { if (D.asking) return; D.asking = true; try { await told("GPS", "You want OUT? Here? At the next opportunity, turn around.", { emoji: "🧭" }); } finally { D.asking = false; } }
 
-registerState("rentalDrive", { hud: false, touch: true, pausable: true, driving: true, camera: true, world: false, enter() { ctx.G.noBoost = true; H.prompt(""); }, exit() { ctx.G.noBoost = false; H.prompt(""); if (X.D && ctx.state !== "rentalDrive") stop(); }, update(dt, P) { if (P.back && X.D) back(X.D); update(dt, P); } });
+registerState("rentalDrive", { hud: false, touch: true, pausable: true, driving: true, camera() { }, world: false, enter() { ctx.G.noBoost = true; document.body.classList.add("rd-on"); H.prompt(""); }, exit() { ctx.G.noBoost = false; document.body.classList.remove("rd-on"); H.prompt(""); if (X.D && ctx.state !== "rentalDrive") stop(); }, update(dt, P) { if (P.back && X.D) back(X.D); update(dt, P); } });
 on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("rentalDrive"); });
 export const driveDebug = { update, hand, knock, tractorMan, parkAt, leave, RENT };
