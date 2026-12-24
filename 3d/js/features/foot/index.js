@@ -933,6 +933,14 @@ function frameYaw() {
 /** A card is up (a letter from the bank, a till): the pad is the card's. Its own press must not ALSO be hers: "Done" on the bank's letter pressed
  *  the mailbox behind it, and the stick walked her down the street behind the card. (3 frames on: the press that closed it; interact() feeds the card) */
 function cardUp() { if (H.screenOpen()) F.cardF = ctx.frames; return F.cardF != null && ctx.frames - F.cardF < 4; }
+/** Her place, never lost: whatever it was that broke it (it says so once), she stands at her last good step — without this one bad number froze the game for good. */
+const LAST = { x: NaN, z: NaN, told: false }, fin = Number.isFinite;
+function keepPlace(px, pz) {
+    if (fin(F.pos.x) && fin(F.pos.z)) { LAST.x = F.pos.x; LAST.z = F.pos.z; return; }
+    if (!LAST.told) { LAST.told = true; console.warn("[foot] her place was lost: " + (fin(px) && fin(pz) ? "" : "before the step, ") + (fin(F.vel.x) && fin(F.vel.z) ? "not her speed" : "her speed") + ", camera " + frameYaw() + ", h " + F.h); }
+    const c = ctx.cam && ctx.cam.free; if (c && !fin(c.yaw)) c.yaw = fin(F.h) ? F.h : 0;
+    F.vel.set(0, 0, 0); if (fin(px) && fin(pz)) { LAST.x = px; LAST.z = pz; } if (fin(LAST.x)) { F.pos.x = LAST.x; F.pos.z = LAST.z; }
+}
 function walk(dt, P = {}) {
     const L1 = F.lulu, still = ctx.dialogOpen || cardUp();
     let mx = still ? 0 : input.moveX, my = still ? 0 : input.moveY;
@@ -961,7 +969,7 @@ function walk(dt, P = {}) {
     const px0 = F.pos.x, pz0 = F.pos.z;
     F.pos.x += F.vel.x * dt;
     F.pos.z += F.vel.z * dt;
-    const g = collideStatic();
+    const g = collideStatic(); keepPlace(px0, pz0);
     const near = road().nearest(F.pos.x, F.pos.z, F.s, _n);
     B.limit(F, near, dt);        // safety net just inside the fence (the old far fence in the town / a party)
     if (near.s < 4 && road() !== ctx.world.highway) { F.pos.x += Math.sin(near.h) * (4 - near.s); F.pos.z += Math.cos(near.h) * (4 - near.s); }
@@ -1057,7 +1065,7 @@ function carTop(c) {
 function pushCircle(x, z, r) {
     const p = F.pos, dx = p.x - x, dz = p.z - z, rr = r + LULU_R;
     const d2 = dx * dx + dz * dz;
-    if (d2 >= rr * rr || d2 < 1e-8) return false;
+    if (!(d2 < rr * rr) || d2 < 1e-8) return false;
     const d = Math.sqrt(d2);
     p.x = x + dx / d * rr; p.z = z + dz / d * rr;
     return true;
@@ -1113,7 +1121,7 @@ function trafficStep(dt) {
             const qx = c.x + fx * co, qz = c.z + fz * co;
             const dx = F.pos.x - qx, dz = F.pos.z - qz, rr = c.spec.r + LULU_R;
             const d2 = dx * dx + dz * dz;
-            if (d2 >= rr * rr) continue;
+            if (!(d2 < rr * rr)) continue;
             const d = Math.sqrt(d2) || 1e-3;
             F.pos.x = qx + dx / d * rr; F.pos.z = qz + dz / d * rr;
             if (sp > 3.2 && F.y < 0.5) { knockout(c, sp); return; }      // (up on a car that pulls away: she just slides off)
