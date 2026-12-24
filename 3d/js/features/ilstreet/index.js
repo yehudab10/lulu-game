@@ -17,5 +17,5 @@ import { snowDebug, SN } from "./snow.js";
 addPiece("falafel", buildStands);
 // (?flake=1: it's snowing in Jerusalem on this page — a look, a test)
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("flake") === "1") snowDebug.now(0);
-LF.busy = () => WAR.busy || !!warDebug.SH.on || SN.busy;
+LF.busy = () => WAR.busy || !!warDebug.SH.on || SN.busy || (!!SN.phase && SN.phase !== "melt");          // (nobody asks the way to the shuk while it snows)
 ctx.ilstreet = { on: SWITCH, get war() { return { lead: FW.lead, peace: !!FW.peace, own: FW.own }; }, debug: Object.assign(warDebug, { shops: shopsDebug, life: lifeDebug, snow: snowDebug }) };

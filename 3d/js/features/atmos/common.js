@@ -21,6 +21,7 @@ export const S = {
     night: 0,          // combined darkness 0..1 (drives lamps, windows, stars)
     lightsOn: 0,       // car headlights 0..1 (night, rain, fog)
     day: 1,            // the sun is up 0..1
+    grey: 0,                            // (ci/il-street: an overcast sky with nothing falling — the hush before it snows in Jerusalem)
     rain: 0, snow: 0, fog: 0,          // current weather amounts (eased)
     wet: 0,            // the road is wet (lags the rain)
     snowCover: 0,      // snow on the grass
