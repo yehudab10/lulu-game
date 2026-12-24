@@ -33,6 +33,8 @@ const L = {
 export const CH = { g: null, a: null, seat: null, saidT: 6, L, AT, busy: false, chip: null };
 const local = (x, z) => { const w = ctx.town.plan.world(x, z); return { x: w.x, z: w.z }; }, here = () => M.live() && !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem" && !ctx.town.transitioning);
 const quiet = () => { try { return !!ctx.il.shabbosIL(); } catch (e) { return false; } }, pos = () => (ctx.foot && ctx.foot.active ? ctx.foot.pos : null), walk = () => ctx.state === "footRun" && !!pos() && ctx.foot.phase === "walk";
+/** Out on the street: nobody sits there, or comes with a new errand, in the middle of the night (somebody already waiting for their paper waits). */
+const awake = () => { try { const h = ctx.il.ilHour(); return !quiet() && h >= 7 && h < 21; } catch (e) { return !quiet(); } };
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m)), hers = () => !!S.chair;
 const day = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
 export const today = () => (S.day === day() ? S.today | 0 : 0);
@@ -51,9 +53,9 @@ addPiece("misradChair", group => {
 function tick(dt) {
     if (!here()) return; if (S.errand && !S.errand.done && !ctx.dialogOpen) S.errand.secs += dt; S.wait = Math.max(0, (S.wait || 0) - dt);
     if (CH.plate) CH.plate.visible = hers();
-    if (!hers() && !quiet()) { if (!CH.old) { CH.old = new Actor(Object.assign({}, OLD, { place: () => Object.assign(local(AT.chair.x, AT.chair.z), { h: AT.chair.ry }), far: 70 })); CH.old.pose = { sit: true }; CH.old.turn = false; } } else if (CH.old) { CH.old.remove(); CH.old = null; }
+    if (!hers() && awake()) { if (!CH.old) { CH.old = new Actor(Object.assign({}, OLD, { place: () => Object.assign(local(AT.chair.x, AT.chair.z), { h: AT.chair.ry }), far: 70 })); CH.old.pose = { sit: true }; CH.old.turn = false; } } else if (CH.old) { CH.old.remove(); CH.old = null; }
     const e = S.errand || S.client; if (hers() && e && !quiet()) { if (!CH.a || CH.a.of !== e.full) { if (CH.a) CH.a.remove(); const from = CH.seat; CH.a = new Actor({ key: e.key, colors: e.colors, wear: e.wear || [], name: e.first, emoji: "🧾", color: e.colors.Top, place: () => { const p = from ? local(AT.client.x + 5, AT.client.z + 9) : local(AT.client.x, AT.client.z); return { x: p.x, z: p.z, h: -Math.PI / 2 }; }, far: 60 }); CH.a.of = e.full; if (from) CH.a.walk = { to: local(AT.client.x, AT.client.z), speed: 1.8 }; } } else if (CH.a) { CH.a.remove(); CH.a = null; }
-    if (hers() && CH.seat && !e && S.wait <= 0 && !quiet() && CH.seat.t > 5) { S.client = client(); M.saveSoon(); emit("misrad:client", {}); }
+    if (hers() && CH.seat && !e && S.wait <= 0 && awake() && CH.seat.t > 5) { S.client = client(); M.saveSoon(); emit("misrad:client", {}); }
     if (CH.seat && (CH.saidT -= dt) <= 0) { CH.saidT = 14 + Math.random() * 10; try { ctx.foot.say(ctx.foot.obj, pick(L.street).replace(/^/, "\"") + "\"", 3.2); } catch (err) { /* */ } }
     line();
 }

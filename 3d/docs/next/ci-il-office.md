@@ -17,5 +17,6 @@ The shared plan is `ISRAEL2.md`. This is the plan and the hand-over of this bran
 
 ## Known, and next
 - The errands' minutes in the money sim are a model (`rules.js › PLAYERS`), not yet timed on a real player: time one and set `ERRAND.quick / slow`.
-- The room has only been looked at in software WebGL (MEDIUM); LOW seats eight people instead of ten.
+- Looked at in software WebGL only, LOW (eight people), MEDIUM and HIGH, by day; the street by night too. 51–65 draws, 61–86k triangles; in and out six times leaks nothing (`misradleak`).
+- `alive` is red on main too (it stops at `bjWedding`; an error in `jewels/show.js › shapeOf`): not from here.
 - Ideas not built: a friend who holds her place by herself; Geula's son the dentist; Window 3 comes back from lunch.
