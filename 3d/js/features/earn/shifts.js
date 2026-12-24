@@ -326,7 +326,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 JOB_EXTRAS.push({
     id: "earn:shifts",
     html() {
-        if (!live()) return "";
+        if (!live() || (ctx.region && ctx.region.abroad)) return "";          // (overseas: nobody there is waiting for her with two pies from Avenue M)
         const cur = SH.cur;
         if (cur) { const S = SHIFTS[cur.id]; return `<div class="lp-card lp-on"><span class="lp-av" style="--c:#FFA000">${jobPic(cur.id, S.emoji)}</span><span class="lp-tx"><b>On a shift: ${esc(S.name)}</b><small>${cur.n}/${S.n} · ${fmtT(cur.t)} left</small></span></div>`; }
         // (Shabbos / Yom Tov: the shops are shut, and the phone offered her three shifts in them — ci/polish-connect)

@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-24 ──
     { id: "il-rowa", date: "2026-12-24", kind: "small", emoji: "🏖️", title: "Row A, by the water",
       text: "Sell seats on a free beach in Tel Aviv. If the inspector doesn't buy it, Sergeant Mizrahi has tea, questions and a hungry judge." },
+    { id: "shuk-by-daylight", date: "2026-12-24", kind: "small", emoji: "🍉", title: "The shuk is awake",
+      text: "In Israel, noon is noon now. The shuk shouts all day, sem starts in the morning, and Dodah Ruchie is in your Contacts." },
     { id: "second-q", date: "2026-12-24", kind: "small", emoji: "🚇", title: "There are two of them now",
       text: "A second Q runs each way through Midwood, one a minute. People on the platform have nothing left to complain about. They'll find something." },
     { id: "piano-air", date: "2026-12-24", kind: "secret", emoji: "🎹", title: "The high part", hint: "A piano is heavier than air. Usually.",
