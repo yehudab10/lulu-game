@@ -13,7 +13,7 @@ const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => M
 export function sane(s) {
     const o = Object.assign(blank(), s && typeof s === "object" ? s : {}); o.talk = clamp(num(o.talk), 0, 100); o.step = clamp(num(o.step) | 0, 0, 5); for (const k of ["day", "mins", "met", "kal", "zev"]) o[k] = Math.max(0, num(o[k])); for (const k of ["last", "lookDay"]) o[k] = num(o[k], -99);
     for (const k of ["facts", "looks", "letters", "ends"]) if (!Array.isArray(o[k])) o[k] = []; for (const k of ["sus", "said"]) if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {};
-    o.facts = o.facts.filter(f => f && typeof f === "object" && f.k).slice(-T.facts); if (o.look && (typeof o.look !== "object" || !o.look.of || !o.look.st)) o.look = null; return o;
+    o.facts = o.facts.filter(f => f && typeof f === "object" && f.k).slice(-T.facts); for (const k of ['q', 'truth', 'home', 'solved']) if (o[k] != null && (typeof o[k] !== 'object' || Array.isArray(o[k]))) o[k] = null; if (o.truth && !Array.isArray(o.truth.have)) o.truth = null; if (o.q) { if (!o.q.saw || typeof o.q.saw !== 'object') o.q.saw = {}; o.q.near = clamp(num(o.q.near), 0, 4); } if (o.look && (typeof o.look !== "object" || !o.look.of || !o.look.st)) o.look = null; return o;
 }
 const push = (S, f) => { S.facts.push(f); while (S.facts.length > T.facts) S.facts.shift(); return f; };
 /** Somebody is gone. → the fact | null (the town has noticed that one already) */
@@ -64,3 +64,26 @@ export const OUT = {
     told: { talk: -14, lulu: 0 }, truth: { talk: 7, lulu: 1 }, paid: { talk: 0, lulu: 0 }, ruined: { talk: 14, lulu: 6 }, left: { talk: 4, lulu: 0 },
 };
 export function out(S, how) { const o = OUT[how]; if (!o) return; S.talk = clamp(S.talk + o.talk, 0, 100); if (o.lulu) suspect(S, "lulu", o.lulu); }
+// ── the Bureau looks into it, quietly ──
+export const Q = { from: 3, folk: 3, gap: 12, max: 4, moved: 1.5, lead: 2, leadDays: 2, home: 150, credit: 120, solved: 150, need: 3 };
+export const LEADS = ["lift", "clev", "zev"];
+/** Do they open a file: the town is at its theories, and there are three of them, or somebody looks at Lulu. Nobody tells her. */
+export function qOpen(S) { if (S.q && S.q.st === 1) return false; if (S.q && S.day - S.q.d < Q.gap) return false; if (S.step < Q.from || (open(S).length < Q.folk && !sheIs(S))) return false; S.q = { st: 1, d: S.day, o: S.day, near: sheIs(S) >= 2 ? 1 : 0, saw: {}, lead: "", ld: -9, md: -9, how: "" }; return true; }
+/** near: how close to the middle of the board her picture hangs (0–4). */
+export const near = (S, n) => { if (S.q) S.q.near = clamp(num(S.q.near) + n, 0, Q.max); return S.q ? S.q.near : 0; };
+/** A day of theirs. → "" | "back" (what she told them wasn't so) | "visit" (she's in the middle) */
+export function qDay(S) { const q = S.q; if (!q || q.st !== 1) return ""; if (q.lead) { if (S.day - q.ld >= Q.leadDays) { q.lead = ""; near(S, 1); return "back"; } return ""; } near(S, 0.5 + sheIs(S) * 0.5); return q.near >= Q.max ? "visit" : ""; }
+export function qLead(S, to) { if (!S.q || !LEADS.includes(to)) return false; S.q.lead = to; S.q.ld = S.day; near(S, -Q.lead); if (to === "zev") suspect(S, "zev", 4); return true; }
+/** She hangs the red string on another picture: once a day. */
+export function qMove(S, to) { const q = S.q; if (!q || q.md === S.day) return false; q.md = S.day; q.on = to; near(S, to === "her" ? 2 : -Q.moved); return true; }
+export function qEnd(S, how, talk = 0, lulu = 0) { if (!S.q) return; S.q.st = 2; S.q.how = how; S.q.d = S.day; S.talk = clamp(S.talk + talk, 0, 100); if (lulu) suspect(S, "lulu", lulu); }
+/** How long they have been at it: 0 the one who eats nothing · 1 the plumber too · 2 the board hangs. */
+export const qStage = S => (S.q && S.q.st === 1 ? Math.min(2, S.day - S.q.o) : -1);
+// ── solving it ──
+/** Where somebody really is, as a kind of answer: warm (abroad, on purpose) · dishes (a basement) · dinner (a very big house). */
+export const where = f => (/kugel|inch/.test(f.by || "") ? "dishes" : /hungry|game/.test(f.by || "") ? "dinner" : "warm");
+/** The one she's finding out about: the case stays the same till it's told or they come back. */
+export function theCase(S) { const O = open(S).filter(f => !f.told); let f = S.truth && O.find(x => x.id === S.truth.id); if (!f) { f = O[0]; S.truth = f ? { id: f.id, have: [] } : null; } return f || null; }
+export function learn(S, k) { const f = theCase(S); if (!f || S.truth.have.includes(k)) return false; S.truth.have.push(k); return true; }
+export const canTell = S => !!(theCase(S) && S.truth.have.length >= Q.need);
+export function tell(S, answer) { const f = theCase(S); if (!f || !canTell(S)) return ""; if (answer !== where(f)) { S.talk = clamp(S.talk + 4, 0, 100); return "wrong"; } f.told = 1; S.truth = null; return "right"; }

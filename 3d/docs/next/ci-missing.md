@@ -17,8 +17,12 @@
 - **`calm(how, w)`** the town has something better to think about (w 1–3). `how` completes "Never mind that now, …": `"there's a goat in the bank"`.
 - **read**: `on` · `step` 0–5 · `talk` 0–100 · `facts()` · `suspects()` → `[{ who, n }]`, most suspected first · `sheIs()` 0–3, how much they look at Lulu · `paper()` → `{ head, by, body }` or null · `letters()` → `[{ id, from, subject, body }]` for the computer's mailbox.
 - **`theory(text)`** adds one to what people say (wrong, please).
-- **events**: `missing:step { step, was }` · `missing:clue { what, w, on }` · `missing:look { phase, how }`.
+- **events**: `missing:bureau { how }` · `missing:solved { id, how }` · `missing:step { step, was }` · `missing:clue { what, w, on }` · `missing:look { phase, how }`.
 - **debug**: `ctx.missing.debug.stage("small" | "talk" | "paper" | "watch" | "meeting" | "look")` stages each moment for a page or the trailer.
 
+## Done
+- Slice 1: the steps, the talk, the paper, the lookalike. Slice 2: the Bureau of Whereabouts + the board, solving it.
+
 ## Left
-- slice 1 (the steps, the talk, the paper, the lookalike) is built and played; next: slice 2 (6), then 7
+- Slice 3: a man from Avenue J on vacation in Tel Aviv recognizes somebody; the photograph; the postcard; the rugelach; the paper's name for "whoever is behind it" on somebody innocent; more ends.
+- `reactrules` is red on main without this branch too (a feature uses the name Mrs. Birnbaum a second time).

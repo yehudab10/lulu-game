@@ -5,14 +5,15 @@
 //    rules.js pure (Node test `missingrules`) · data.js every word + place · state.js her save · this: the events, the day, the talk, the paper, ctx.missing
 //    street.js what stands on Avenue J at each step (the chair, the order, Kalman, the watch, the meeting) · look.js THE LOOKALIKE
 //  ctx.missing = { on, step, talk, facts(), suspects(), sheIs(), clue(what, o), calm(how, w), theory(t), paper(), letters(), line(where), debug }
-//  events missing:step { step, was } · missing:clue { what, w, on } · missing:look { phase, how }
-//  Solo; Midwood; quiet on Shabbos / Yom Tov; nothing in Dina's mode; never pays a coin. `?missing=0` off; tests &enable=…missing.
+//    quiet.js the Bureau looking into it, the board, and solving it
+//  events missing:bureau { how } · missing:solved { id, how } · missing:step { step, was } · missing:clue { what, w, on } · missing:look { phase, how }
+//  Solo; Midwood; quiet on Shabbos / Yom Tov; nothing in Dina's mode; pays twice, once ever each (rules.js › Q). `?missing=0` off; tests &enable=…missing.
 // ─────────────────────────────────────────────────────────────────────────
 import { on, hook } from "../../core/ctx.js";
 import { HOOKS as CROWD } from "../homes/crowd.js";
 import { CHAT_EXTRA } from "../react/index.js";
 import * as NB from "../careers/newsboard.js";
-import { SWITCH, TUNE, K } from "./data.js";
+import { SWITCH, TUNE, K, B } from "./data.js";
 import { ctx, emit, saveSoon, R, L, fill, S, F, LOG, ERR, note, oops, roll, live, holy, solo, inTown, next, anybody } from "./state.js";
 
 // ── what it hears ──
@@ -37,21 +38,21 @@ hook("hud", dt => {
 const EXTRA = [];
 /** One line for `where`: street · hi · door · chat (or "": nothing to say). */
 export function line(where) {
-    if (!live() || !solo() || holy() || !S.facts.length) return ""; const f = anybody(), O = [], put = (k, l, w = 1) => { for (let i = 0; i < w; i++) O.push([k, l]); };
+    if (!live() || !solo() || holy() || !(S.facts.length || S.solved)) return ""; const f = anybody(), O = [], put = (k, l, w = 1) => { for (let i = 0; i < w; i++) O.push([k, l]); };
     if (where === "door") return S.step >= 4 ? next("door", L.door) : "";
     if (S.omen && f) { S.omen = 0; saveSoon(); const o = S.facts.find(x => x.id === (S.look && S.look.of.id)) || f; return fill(K.omen, o); }       // (he's coming: said once, and she can know it)
     if (S.better) { const b = S.better.how; S.better = null; saveSoon(); return fill(L.better, f, "", { b }); }
-    if (S.step < 2) return ""; if (f) { put("talk", L.talk, 2); put("tr" + f.t, [L.traitQ[f.t]]); } const c = S.facts.filter(x => x.k === "clue" && S.day - x.d < 6).pop();
+    if (S.step < 2 && !(S.solved && S.day - S.solved.d < 4)) return ""; if (f) { put("talk", L.talk, 2); put("tr" + f.t, [L.traitQ[f.t]]); } if (S.solved && S.day - S.solved.d < 4) return fill(next("solved", B.solvedSay), S.solved); const c = S.facts.filter(x => x.k === "clue" && S.day - x.d < 6).pop();
     if (c) put("clue", [L.they.replace("{w}", c.what)], 2); if (S.step >= 3) put("theory", L.theory.concat(EXTRA), 4); if (R.sheIs(S) >= 2) put("her", L.her, 2);
     let t = ""; for (let i = 0; i < 4; i++) { const p = O[Math.floor(roll() * O.length) % O.length]; if (!p) return ""; t = fill(next(p[0], p[1]), f); if (t !== S.said.last) break; } S.said.last = t; saveSoon(); return t;
 }
 on("boot", () => {
     setTimeout(() => {
-        const prev = CROWD.sayHi; CROWD.sayHi = (p, town) => { try { if (town === TUNE.town && p.look !== "kid" && (S.omen || S.step >= 2) && roll() < TUNE.line + S.step * 0.04) { const t = line("hi"); if (t) { p.chatT = Math.max(p.chatT || 0, t.length / 17); return t; } } } catch (e) { oops("hi", e); } return prev ? prev(p, town) : null; };
+        const prev = CROWD.sayHi; CROWD.sayHi = (p, town) => { try { if (town === TUNE.town && p.look !== "kid" && (S.omen || S.solved || S.step >= 2) && roll() < TUNE.line + S.step * 0.04) { const t = line("hi"); if (t) { p.chatT = Math.max(p.chatT || 0, t.length / 17); return t; } } } catch (e) { oops("hi", e); } return prev ? prev(p, town) : null; };
         const rd = ctx.hustle && ctx.hustle.radio; if (rd && rd.topical) rd.topical(st => { const id = (st && st.id) || st; if (S.step < 2 || !live() || !solo() || !/kvetch|talk/i.test(String(id)) || roll() > 0.3) return null; const f = anybody(); return f ? fill(next("radio", L.radio), f) : null; });
         catchUp();
     }, 80);
-    try { if (ctx.react && ctx.react.addLine) ctx.react.addLine({ get line() { return line("street"); }, when: () => live() && solo() && !holy() && inTown() && !!S.facts.length && !!(S.omen || S.step >= 2) }); } catch (e) { oops("street", e); }          // (asked is not said: only the line itself uses a word up)
+    try { if (ctx.react && ctx.react.addLine) ctx.react.addLine({ get line() { return line("street"); }, when: () => live() && solo() && !holy() && inTown() && !!S.facts.length && !!(S.omen || S.step >= 2 || (S.solved && S.day - S.solved.d < 4)) }); } catch (e) { oops("street", e); }          // (asked is not said: only the line itself uses a word up)
 });
 CHAT_EXTRA.push(d => { const f = R.open(S)[0]; return live() && f && S.step >= 2 ? [{ day: d, who: ["grossman", "feldman", "gold"][S.day % 3], text: fill(L.chat[S.day % L.chat.length], f) }] : []; });
 

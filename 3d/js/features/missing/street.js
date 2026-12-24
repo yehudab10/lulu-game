@@ -24,6 +24,8 @@ export class Somebody {
         p.update(dt, Object.assign({ walk: sp }, this.pose));
     }
 }
+/** quiet.js: what a thing really says (clue), and telling Kalman where somebody is. */
+export const HOOK = { clue: null, canTell: null, tell: null };
 const PROPS = {
     chair(k) { const c = "#8D6E63"; k.box(0.46, 0.05, 0.44, c, 0, 0.46, 0); k.box(0.46, 0.5, 0.04, c, 0, 0.74, -0.2); for (const x of [-0.19, 0.19]) for (const z of [-0.18, 0.18]) k.box(0.04, 0.46, 0.04, "#5D4037", x, 0.23, z);
         k.box(0.56, 0.6, 0.1, "#37474F", 0, 0.72, -0.2); k.box(0.52, 0.06, 0.2, "#455A64", 0, 1.03, -0.2); for (const s of [-1, 1]) k.box(0.13, 0.52, 0.12, "#37474F", s * 0.33, 0.72, -0.17, { rz: s * 0.12 }); k.box(0.3, 0.05, 0.05, "#263238", 0, 1.08, -0.17); for (let i = 0; i < 3; i++) k.ball(0.018, "#CFD8DC", 0, 0.9 - i * 0.14, -0.145); k.box(0.36, 0.07, 0.34, "#C62828", 0, 0.52, 0.02); },
@@ -65,11 +67,11 @@ on("town:leave", () => { V.busy = false; clear(); }); on("title", () => { V.busy
 // ── ✋ ──
 const talkAs = (id, a) => { const w = WHO[id], o = { emoji: w.emoji, color: w.color, person: a && a.p }; return { say: t => say(w.name, t, o), ask: (t, l) => choose(w.name, t, l, o) }; };
 /** She looks at a thing: Lulu says what it is. */
-async function look(id) { const f = anybody(); const o = V.props[id]; if (o) await say("Lulu", fill(next(id, L[id]), f), { emoji: "🤔", color: "#E91E63" }); note("look", { id }); }
+async function look(id) { const f = anybody(); const o = V.props[id]; if (o) await say("Lulu", fill(next(id, L[id]), f), { emoji: "🤔", color: "#E91E63" }); note("look", { id }); if (o && HOOK.clue) await HOOK.clue(id); }
 /** Kalman: argue with him, that's all he wants. */
 async function kalman() {
-    const a = V.ppl.kalman, T = talkAs("kalman", a), first = !S.kal, f = anybody(); if (await T.say(first ? fill(L.kalAsk, f) : L.kalAgain) < 0) return; const q = L.kalQ[S.kal % L.kalQ.length], flip = S.kal % 2, list = flip ? q.a.slice().reverse() : q.a, i = await T.ask(q.q, list.concat(L.kalOpts)); if (i < 0 || i === 2) return;
-    S.kal++; const right = list[i] === q.a[0]; if (a) a.act(right ? "laugh" : "sigh"); if (right && S.kalD !== S.day) { S.kalD = S.day; R.calm(S, "", 1); } saveSoon(); note("kalman", { right }); await T.say(right ? next("kalY", L.kalYes) : L.kalNo[0]);
+    const a = V.ppl.kalman, T = talkAs("kalman", a), first = !S.kal, f = anybody(); if (await T.say(first ? fill(L.kalAsk, f) : L.kalAgain) < 0) return; const q = L.kalQ[S.kal % L.kalQ.length], flip = S.kal % 2, list = flip ? q.a.slice().reverse() : q.a, sure = HOOK.canTell ? HOOK.canTell() : "", i = await T.ask(q.q, list.concat(sure || [], L.kalOpts)); if (i < 0 || i === (sure ? 3 : 2)) return; if (sure && i === 2) return HOOK.tell(T);
+    S.kal++; const right = list[i] === q.a[0]; if (a) a.act(right ? "laugh" : "sigh"); if (right && S.kalD !== S.day) { S.kalD = S.day; R.calm(S, "", 1); } saveSoon(); note("kalman", { right }); await T.say(right ? next("kalY", L.kalYes) : L.kalNo[0]); if (right && HOOK.clue) { const c = await HOOK.clue("kalman"); if (c) await T.say(c.t); }
 }
 async function watch() { const T = talkAs("fruma", V.ppl.fruma); const i = await T.ask(L.watchAsk, L.watchOpts); if (i < 0) return; if (i === 1) R.suspect(S, "zev", 2); else R.calm(S, i === 2 ? "the watch found babka" : "", 1); if (i === 2) S.zev = S.day + 1; saveSoon(); note("watch", { i }); await T.say(L.watchA[i]); }
 async function zev() { const T = talkAs("zev", V.ppl.zev), i = await T.ask(L.zevAsk, L.zevOpts); if (i === 0) { if (V.ppl.zev) V.ppl.zev.walk = { to: () => { const w = at({ x: AT.watch.x + 1.1, z: AT.watch.z + 0.5 }); return w; }, speed: 1.6, stop: 0.2 }; await T.say(L.zevGood[0]); if (V.ppl.zev) V.ppl.zev.act("give"); await talkAs("fruma", V.ppl.fruma).say(L.zevGood[1]); R.suspect(S, "zev", -12); R.calm(S, "the watch has a new member, and he brings sandwiches", 1); S.zev = S.day + 1; note("zev", { ok: 1 }); } else if (i === 1) { R.suspect(S, "zev", 1); await T.say(L.zevBad); } saveSoon(); }
