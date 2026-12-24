@@ -73,7 +73,7 @@ export function lendHand(c, done) {
         },
         camera(dt) {
             const port = ctx.camera.aspect < 1;
-            if (!L.shot || L.port !== port) { L.port = port; L.shot = shotOf({ x: at.x, z: at.z, nx: n.x, nz: n.z }, hand, head, 0, port ? 1 : 0, [140, -140, 120, -120, 160, -160, 95, -95, 70, -70], port ? 4.6 : 3.9); }
+            if (!L.shot || L.port !== port) { L.port = port; L.shot = shotOf({ x: at.x, z: at.z, nx: n.x, nz: n.z }, hand, head, 0, port ? 1 : 0, [140, -140, 120, -120, 160, -160, 95, -95, 70, -70], port ? 4.6 : 3.7, [...sc.people.map(m => m.p.obj), sc.veh]); }
             ctx.cam.cinematic(L.shot.from, L.shot.look, dt, 6, port ? 54 : 46, { see: head });
             return true;
         },
