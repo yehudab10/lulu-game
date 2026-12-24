@@ -1,12 +1,13 @@
 // features/sem/state.js — 🍋 HER SEM, the state (ci/sem): enrolled or not, Israel's clock (curfew, the classes, meals), what
 // she did today (a class sat, the schnitzel, her chessed visit), and the boosts it gives — all existing perks (features/perks),
-// never coins. Save: store("sem"). Every day key is ISRAEL'S date (ctx.il), so "once a day" means once a Jerusalem day.
+// never coins. Save: store("sem"). The HOURS (classes, meals, curfew) are the sky's (ctx.il.ilHour); every day key is ISRAEL'S
+// REAL date, so "once a day" means once a real Jerusalem day, however many mornings the sky makes of it.
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import * as ST from "../ilhotel/stays.js";
 import { CLOCK, GIVES, TODAY, HOME, CHESSED, BED, NAME, SWITCH, PIN } from "./data.js";
 
-export const S = store("sem", { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "", ruchie: 0 });
+export const S = store("sem", { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "", onDay: "", ruchie: 0 });
 export const LOG = [];
 export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 80) LOG.shift(); };
 export const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || !!G.dina || /^dina/.test(ctx.state || ""); };
@@ -16,24 +17,25 @@ export const on = () => SWITCH.on && !dina();
 // ── Israel's clock ──
 const il = () => ctx.il || null;
 export function ilHour() { const I = il(); if (I && I.ilHour) return I.ilHour(); const d = new Date(Date.now() + 7 * 3600000); return d.getUTCHours() + d.getUTCMinutes() / 60; }
+const realHour = () => { const I = il(); return I && I.realIlHour ? I.realIlHour() : ilHour(); };
 export function ilDay() { const I = il(); return I && I.ilDay ? I.ilDay() : new Date(Date.now() + 7 * 3600000).getDay(); }
 export const shabbos = () => { const I = il(); return !!(I && I.shabbosIL && I.shabbosIL()); };
-/** Israel's date as a key ("2026-12-07"); before 5 am it's still yesterday (a late night is the same night). */
+/** Israel's real date as a key ("2026-12-07"); before 5 am (real) it's still yesterday (a late night is the same night). */
 export function ilDayKey() {
     const I = il(), d = I && I.ilDate ? I.ilDate() : new Date(Date.now() + 7 * 3600000);
     d.setTime(d.getTime() + ((ilDay() - d.getDay() + 7) % 7) * 864e5);          // (a pinned clock — tests' IL.force — moves the date too)
-    if (ilHour() < 5) d.setTime(d.getTime() - 864e5);
+    if (realHour() < 5) d.setTime(d.getTime() - 864e5);
     return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 const fmt = h => { const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60); const ap = hh >= 12 ? "pm" : "am", h12 = hh % 12 || 12; return mm ? `${h12}:${String(mm).padStart(2, "0")} ${ap}` : `${h12} ${ap}`; };
+const thursday = () => { const I = il(); return !!(I && I.thursdayNight && I.thursdayNight()); };
 /** Tonight's curfew (Thursday night: half past midnight). */
-export const curfewHour = () => (ilDay() === 4 ? CLOCK.curfewThu : CLOCK.curfew);
+export const curfewHour = () => (thursday() ? CLOCK.curfewThu : CLOCK.curfew);
 /** Is it after curfew now (until the morning)? */
 export function isCurfew() {
-    const h = ilHour(), day = ilDay();
-    if (h >= CLOCK.wakeup) return day !== 4 && h >= CLOCK.curfew;                  // (Thursday night runs on past midnight)
-    const prev = (day + 6) % 7;                                                    // (after midnight: last night's curfew)
-    return prev === 4 ? h >= CLOCK.curfewThu - 24 : true;
+    const h = ilHour();
+    if (h >= CLOCK.wakeup) return !thursday() && h >= CLOCK.curfew;                // (Thursday night runs on past midnight)
+    return thursday() ? h >= CLOCK.curfewThu - 24 : true;
 }
 /** Walking into the dorm "on time" (the evening, before curfew). */
 export const onTime = () => { const h = ilHour(); return h >= CLOCK.onTime && !isCurfew(); };
@@ -104,7 +106,7 @@ export function curfewResult(how) {
     const k = ilDayKey();
     if (how === "caught" || how === "ownedUp") { S.caught = (S.caught | 0) + 1; if (S.lastCurfew !== k + ":c") text(HOME.ima.late, 5); S.lastCurfew = k + ":c"; }
     else if (how === "sneaked") S.sneaked = (S.sneaked | 0) + 1;
-    else if (how === "onTime") S.onTime = (S.onTime | 0) + 1;
+    else if (how === "onTime") { if (S.onDay === k) return; S.onDay = k; S.onTime = (S.onTime | 0) + 1; }      // (home on time counts once a real day: purpose's sem year adds it up)
     saveSoon();
     emit("stat", { id: "semCurfew_" + how, n: 1 });
     note("curfew", { how });

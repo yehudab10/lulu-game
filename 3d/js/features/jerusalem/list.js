@@ -9,8 +9,8 @@ import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
 import { toWorld } from "../town/plan.js";
-import { shukState } from "./clock.js";
-import { LIST } from "./dolines.js";
+import { shukState, shabbosIL } from "./clock.js";
+import { LIST, RUCHIE_TEXT, RUCHIE_CALL } from "./dolines.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem");
@@ -102,6 +102,24 @@ function stallSpot(it) {
     };
 }
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) for (const it of LIST.items) ctx.foot.addSpot(stallSpot(it)); (ctx.ruchieBiz || (ctx.ruchieBiz = [])).push(biz); });
+
+// ── 📞 her number: in Contacts once she has texted, while Lulu is in Jerusalem — what's left on the list, and where she lives ──
+export function ruchieSays() {
+    if (shabbosIL()) return RUCHIE_CALL.shabbos;
+    return cur() ? (left().length ? RUCHIE_CALL.left(names(left())) : RUCHIE_CALL.bring) : openNow() ? RUCHIE_CALL.open : RUCHIE_CALL.shut;
+}
+const HER_PIN = "ilhotel:jerusalem:ruchie";
+on("boot", () => {
+    if (!ctx.community || !ctx.community.addContact) return;
+    ctx.community.addContact({ id: "ruchie", icon: RUCHIE_TEXT.emoji, name: "Dodah Ruchie", tag: RUCHIE_CALL.tag, color: RUCHIE_TEXT.color,
+        when: () => inJlm() && !!(LS.S && LS.S.led) && !(ctx.G && ctx.G.mode === "dina"),
+        render(el) {
+            const pin = ctx.pins && ctx.pins.get && ctx.pins.get(HER_PIN);
+            el.innerHTML = `<div class="lp-note">${RUCHIE_TEXT.emoji} <b>Dodah Ruchie</b><br>${ruchieSays()}</div>${pin ? `<button class="btn lp-row" id="jlRuchie"><span class="lp-av">📍</span><span class="lp-tx"><b>${RUCHIE_CALL.go}</b></span></button>` : ""}`;
+            const b = el.querySelector("#jlRuchie");
+            if (b) b.addEventListener("click", () => { ctx.pins.ping(HER_PIN); if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); });
+        } });
+});
 
 /** ✋ at a stall on the list: the haggle. io (tests) { choose, say } defaults to the dialog. → "got" | "walked" | "poor" | null. */
 export async function haggle(id, io = null) {

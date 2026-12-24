@@ -21,7 +21,7 @@ import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { Parts, mats } from "./geo.js";
 import { solid } from "./index.js";
-import { shukState } from "./clock.js";
+import { shukState, shukShut, shukSign, ilDay } from "./clock.js";
 
 // ── the data: goods, vendors, boards, lines ──────────────────────────────
 export const SHUK = {
@@ -52,7 +52,9 @@ export const SHUK = {
     crush: ["Friday. All of Jerusalem is buying challah at the same time. I'm in it now.", "It's the Friday crush — hold your bag, keep your elbows friendly."],
     enter: ["The shuk. Everything smells like cinnamon and someone's shouting a price at me. I love it here."],
     shabbos: ["Shutters down — it's Shabbos in the shuk. Even the pigeons look calmer.", "Closed for Shabbos. The quietest this lane will be all week."],
-    closed: ["Everyone's gone home. The cats run the shuk at night.", "Closed. Tomorrow at eight, the shouting starts again."],
+    closed: ["Everyone's gone home. The cats run the shuk at night.", "Closed. In the morning the shouting starts again."],
+    friday: ["Shutters down already. It's almost Shabbos, and everybody's home cooking.", "Closed early. On Friday the whole shuk runs home to its mother."],
+    sunday: ["Shabbos is out, but the shuk sleeps till Sunday. It shouted all week.", "Shut till Sunday. Even the tomatoes are resting."],
     // the stalls' boards: [Hebrew, English] — real Hebrew
     boards: [["שוק מחנה יהודה", "MACHANE YEHUDA MARKET"], ["פירות וירקות", "FRUIT & VEG"], ["תבלינים", "SPICES"], ["חלבה", "HALVA"],
         ["רוגלך", "RUGELACH"], ["מיץ רימונים", "POMEGRANATE JUICE"], ["פיצוחים", "NUTS & SEEDS"], ["גבינות", "CHEESES"]],
@@ -334,7 +336,7 @@ function canShop() {
 export function openVendor(id) {
     const v = SHUK.vendors.find(x => x.id === id), L = lane();
     if (!v || !L || !canShop() || cardOpen() || !ctx.foot.script) return false;
-    if (!openNow()) { lulu(pick(SH.state === "shabbos" ? SHUK.shabbos : SHUK.closed)); return false; }
+    if (!openNow()) { lulu(pick(SHUK[shukShut()] || SHUK.closed)); return false; }
     SH.cur = id;
     const k = () => SH.K[id], ksay = t => { const kk = k(); if (kk) say(kk.p.obj, t, 2.8); };
     const lk = toWorld(v.x, L.z + v.s * (L.front + 1), {});
@@ -354,7 +356,7 @@ export function openVendor(id) {
         onFail: r => { const kk = k(); kit.react(kk && kk.p, v.id, r.why === "poor" ? "poor" : "sold", ksay); },
     });
     kit.bell();
-    openCard({ title: v.title, tiles: T, focus: T[0] && T[0].id, head: () => `${kit.punchRow(v.id)} · <small>🕐 the shuk · ${SH.state === "crush" ? "the Friday crush!" : "open till 9 pm"}</small>`,
+    openCard({ title: v.title, tiles: T, focus: T[0] && T[0].id, head: () => `${kit.punchRow(v.id)} · <small>🕐 the shuk · ${SH.state === "crush" ? "the Friday crush!" : ilDay() === 5 ? "Friday: closes early" : "open till 9 pm"}</small>`,
         onPoor: () => { const kk = k(); kit.react(kk && kk.p, v.id, "poor", ksay); },
         onClose: bought => { const kk = k(); kit.react(kk && kk.p, v.id, bought ? "bye" : "nothing", ksay); } });
     return true;
@@ -368,7 +370,7 @@ function vendorSpot(v) {
             const at = vendorAt(v, L, -0.7), w = toWorld(at.x, at.z, {}), p = ctx.foot.pos;
             return (w.x - p.x) ** 2 + (w.z - p.z) ** 2 < 20 * 20 ? { x: w.x, z: w.z } : null;
         },
-        label: () => (openNow() ? `${v.label}${SH.state === "crush" ? " — FRIDAY!" : ""}` : `${v.label.split(" ")[0]} ${SH.state === "shabbos" ? "SHABBAT SHALOM — SHUTTERS DOWN" : "CLOSED · opens 8 am"}`),
+        label: () => (openNow() ? `${v.label}${SH.state === "crush" ? " — FRIDAY!" : ""}` : `${v.label.split(" ")[0]} ${shukSign()}`),
         act: () => openVendor(v.id),
     };
 }

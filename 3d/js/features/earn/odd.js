@@ -126,7 +126,7 @@ function asks(town) {
     return pl.slice(0, PHOTO.perDay).map(p => Object.assign({ id: `${d}:${town}:${p.spot}`, town }, p));
 }
 on("photo:snap", () => {
-    if (!live() || !inTown() || !phLeft()) return;
+    if (!live() || !inTown() || !phLeft() || !PHOTO.paper[townId()]) return;
     const p = herPosOrNull();
     if (!p) return;
     for (const a of asks(townId())) {
@@ -144,6 +144,7 @@ JOB_EXTRAS.push({
     html() {
         if (!live() || !phLeft() || holyNow()) return "";      // (no photographs on Shabbos)
         const town = townId() || "midwood", L = dayLedger("ph"), ids = L.ids || [];
+        if (!PHOTO.paper[town]) return "";                      // (no paper in this town: nobody to want one — it said "undefined wants photos")
         const open = asks(town).filter(a => !ids.includes(a.id));
         if (!open.length) return "";
         return `<div class="lp-card"><span class="lp-av">📰</span><span class="lp-tx"><b>${PHOTO.paper[town]} wants photos</b><small>${open.map(a => a.name).join(" · ")} — snap one with 📸 near it. ${PHOTO.pay[0]}–${PHOTO.pay[1]} 💰 each.</small></span></div>`;
