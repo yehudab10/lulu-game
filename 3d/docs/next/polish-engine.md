@@ -230,6 +230,8 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 
 **Two machines stopped at 150 minutes** (159546859219: `accountsfriends` hung; 159546859334: `sweeproad3` took over 70 minutes), and 82 files behind them never ran. `scripts/smoke3d.js` gives a file 20 minutes there, or 2.5× what it took before; then it is red ("no answer in N minutes"), the browser starts again and the rest run. Longest files first.
 
+**`poseperf` on GitHub's machines (217–219 bytes for 94 here)**: not a leak. The engine had left `Person.update` half optimised there, and half-optimised code boxes its numbers; `SMOKE3D_JSFLAGS=--no-turbofan` shows the same picture here. The test has the pose functions compiled for good before it measures; the limits (110 / 60) stand, and a planted leak of one small object a frame is red.
+
 ## Next
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
 * A race started by a vote in Free Roam: its start was never measured (only the lobby's). `racestart.js` has no way in for it yet.
