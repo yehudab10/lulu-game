@@ -152,6 +152,14 @@ export const TALES = [
         street: ["A person walked OUT of Tunkel's! I saw it! They were blinking!", "Somebody came out of that place. In an APRON. He asked me what year it is. He looked happy about it."], ima: ["You paid a stranger's bill? For KUGEL? I make kugel. For nothing. Every week. For people who don't call."] }, { saw: ["gold"], marks: { kind: 1 } }),
     e("kugelOwn", "kugel:bought", () => true, 3, "bought the restaurant nobody came out of", {
         ima: ["You bought THAT place? So now if somebody doesn't come out, they'll ask ME."], street: ["You own Tunkel's now? I went in, I ate, I came out. My wife was at the door with a stopwatch."], money: ["A restaurant where people pay and leave. It's unusual for that address. We've made a note."], shop: ["You put everybody on WAGES? Mine found out. Thank you so much."] }, { saw: ["kvetchman"], marks: { kind: 1 } }),
+    // ── 📏 an inch a night (features/oneinch) ──
+    e("inchSold", "oneinch:bought", () => true, 3, "bought old Grubman's house, the one that moves", {
+        street: ["Grubman SOLD? Forty years he wouldn't move a CHAIR! He walked past me whistling.", "You live in the house that walks? Does it walk far? Does it come back?"], ima: ["You bought Grubman's house? Is it straight? I put my cup down there once and it was straight. …He says it isn't any more."],
+        money: ["The Grubman house. The surveyor measured it three times. He got three houses."], shop: ["Mr. Grubman was in. He bought nails. ALL the nails."], hall: ["That house has moved an inch on our map. We're blaming the map."] }, { saw: ["gold", "kvetchman"] }),
+    e("inchLikes", "oneinch:end", x => x.how === "likes", 2, "has a neighbor with a house that moves by itself", {
+        street: ["Grubman invited me IN. We sat. We waited. The lamp was in a very good mood.", "He turned everybody's heat on! He says the couch changed, so he can change."], food: ["Grubman ordered cake for his HOUSE. It had been a good week, he said."] }, { saw: ["gold"], marks: { kind: 1 } }),
+    e("inchWise", "oneinch:end", x => x.how === "wise", 2, "was moving a man's couch at night, one inch at a time", {
+        street: ["Every night? One INCH? I asked him what he's going to do to you. He showed me his thumb and finger. Like this.", "Is your door mat straight? I'm only asking. He was on your street."], ima: ["Who moved my chair? …Lulu. Who moved my CHAIR?"] }, { saw: ["gold"], marks: { wild: 1 } }),
     // ── 🛖 the hole in Lakewood (features/bunker) ──
     e("bunkerBought", "bunker:bought", () => true, 2, "bought a hole in the ground in Lakewood", {
         ima: ["You bought a HOLE? With WHAT, a ladder? Is it damp? Is there a bathroom? ONE? …Which bed is mine."], street: ["You bought one of Mendy's holes! What's coming? He won't tell me either. He just looks at me and nods."],

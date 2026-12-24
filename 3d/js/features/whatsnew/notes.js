@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-24 ──
+    { id: "one-inch", date: "2026-12-24", kind: "small", emoji: "📏", title: "One inch a night", where: "midwood:grubman",
+      text: "Nothing in Mr. Grubman's house has moved in forty years. The big window doesn't close all the way. We're only saying." },
     { id: "tunkels", date: "2026-12-24", kind: "small", emoji: "🥧", title: "Best kugel in Midwood", where: "midwood:tunkels",
       text: "Tunkel's, on Kings Highway. People go in. Their bicycles are still outside. A woman with a notebook would like a word." },
     { id: "nothing-to-declare", date: "2026-12-24", kind: "small", emoji: "🧳", title: "Walk normal",

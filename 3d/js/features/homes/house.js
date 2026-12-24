@@ -286,6 +286,8 @@ function build(rt) {
     let curRoom = null;
     /** Build kit piece `name` where the layout put it (p: { x, z, ry, rect, solid, view }). */
     const build1 = (name, p, opts = {}) => {
+        // (a household may say its things stand somewhere else by now: features/oneinch, an inch a night)
+        if (home.nudge && curRoom && p.rect) { try { p = home.nudge(curRoom.type, name, p) || p; } catch (e) { console.error("[homes] nudge", e); } }
         // (a type can swap a kit piece for its own, same footprint: Bubbe's china cabinet)
         const sw2 = T.swap && curRoom && T.swap[curRoom.type + ":" + name];
         const o = (sw2 && swapPiece(sw2)) || kit(name);
