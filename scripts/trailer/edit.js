@@ -42,7 +42,7 @@ const TITLES = {
   p5: { kind: "polite", text: "Sorry about that.", y: 0.885, yTall: 0.675 },
   p6: { kind: "polite", text: "Back to driving.", y: 0.885, yTall: 0.675 },
   q8: { kind: "strip", text: "Take public transport.", y: 0.88, yTall: 0.755 },
-  q9: { kind: "strip", text: "Be kind to animals.", y: 0.88, yTall: 0.71 },
+  q9: { kind: "strip", text: "Be kind to animals.", y: 0.8, yTall: 0.2 },
   q10: { kind: "strip", text: "Get some fresh air.", y: 0.88, yTall: 0.755 },
   q11: { kind: "strip", text: "Drive safely in the rain.", y: 0.88, yTall: 0.755 },
   q12: { kind: "strip", text: "Buy a little fruit.", y: 0.88, yTall: 0.755 },
@@ -181,7 +181,7 @@ const bigslow = [
   { shot: "shuk", from: 0.1, bars: 1.5, snd: 0, grade: { gamma: 1.25, gain: 1.1, sat: 1.12 }, words: [["q12", 0.1, 9]] },
   { shot: "ride", from: 0.8, bars: 0.75, snd: 0 },
   { shot: "couch", from: 1.0, bars: 1.5, snd: -2, words: [["q5", 0.1, 9]] },
-  { shot: "isle", from: 0.2, bars: 1.25, snd: -2 },
+  { shot: "isle", from: 1.0, bars: 1.25, snd: -2 },
   { shot: "bird", from: 0.1, bars: 1.5, snd: 0, words: [["q9", 0.1, 9]] },
   { shot: "nvan", from: 1.1, bars: 1.25, snd: -4, grade: { sat: 0.95, gamma: 1.3, gain: 1.08 } },
   { shot: "qtrain", from: 0.1, bars: 0.75, snd: -4 },
@@ -208,7 +208,7 @@ const bigslow = [
   { shot: "boat", from: 0.3, bars: 1.5, snd: -3 },
   { shot: "fly", from: 0.2, bars: 2, snd: -2, grade: FL, words: [["q7", 0.4, 9]] },
   // a breath: three, two, one
-  { shot: "ball", from: 1.1, sec: 2.2, snd: 4, stop: true, grade: SQ },
+  { shot: "ball", from: 0.33, sec: 2.97, snd: 4, stop: true, grade: SQ },
   { shot: "ball", from: 3.3, bars: 2.5, snd: 0, grade: SQ, song: STOP - 2.5 * BAR },
   pane("convoy", 0.3, 3.3, [["p2", 0.4, 9]], { stop: true, tiny: TUNE + 9.3, snd: -99 }),
   END(5.0),
@@ -237,6 +237,7 @@ const bignobody = [
   { shot: "jet", from: 0.8, bars: 0.75, snd: -4, hit: 0.6, grade: NOIR },
   { shot: "pent", from: 0.7, bars: 0.75, snd: -3, hit: 0.6, grade: NOIR },
   { shot: "boat", from: 0.8, bars: 1, snd: -3, hit: 0.6, grade: NOIR },
+  { shot: "isle", from: 1.0, bars: 1, snd: -2, hit: 0.6, grade: NOIR },
   card(0.85, [["g3", 0.05, 99]]),
   { shot: "bird", from: 0.1, bars: 1.5, snd: 3, hit: 1, grade: NOIR },
   card(0.85, [["g4", 0.05, 99]]),
@@ -254,7 +255,7 @@ const bignobody = [
   { shot: "nyc", from: 0.5, bars: 1, snd: -6, grade: NY },
   { shot: "coaster", from: 1.35, bars: 0.75, snd: 0, grade: CO },
   { shot: "parade", from: 0.1, bars: 1, snd: 0 },
-  { shot: "isle", from: 0.2, bars: 1, snd: -2 },
+  { shot: "ride", from: 0.8, bars: 0.75, snd: 0 },
   { shot: "pursuit", from: 1.2, bars: 1, snd: -5, grade: PU },
   { shot: "hoops", from: 0.6, bars: 1.25, snd: -2, grade: RO },
   { shot: "carts", from: 0.7, bars: 1.25, snd: -2, grade: RO },
@@ -267,7 +268,7 @@ const bignobody = [
   END(5.0),
 ];
 const pick = (list, want) => want.map(([k, more]) => Object.assign({}, list.find(c => c.shot === k || (c.words && c.words[0] && c.black && c.words[0][0] === k)), more));
-const bignobodyshort = pick(bignobody, [["nchase", { bars: 1.5 }], ["g1"], ["nbank", { bars: 1 }], ["n2", { bars: 0.85 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["closed", { sec: 2.7 }], ["g2", { bars: 0.85 }], ["jet"], ["pent"], ["boat", { bars: 0.75 }], ["g3"], ["bird", { bars: 1.25 }], ["g4"], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
+const bignobodyshort = pick(bignobody, [["nchase", { bars: 1.5 }], ["g1"], ["nbank", { bars: 1 }], ["n2", { bars: 0.85 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["closed", { sec: 2.7 }], ["g2", { bars: 0.85 }], ["jet"], ["pent"], ["boat", { bars: 0.75 }], ["isle", { bars: 0.75 }], ["g3"], ["bird", { bars: 1.25 }], ["g4"], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
   ["n7", { bars: 1.5 }], ["nvan", { bars: 1, song: GROOVE + 8 * BAR }], ["gym", { bars: 1 }], ["piano", { bars: 1 }], ["parade", { bars: 0.75 }], ["hoops", { bars: 1.25 }], ["storm", { bars: 1.75 }], ["g6"], ["boom", { bars: 2, song: STOP - 2 * BAR }], ["g7"], ["away", { sec: 5.0 }]]);
 module.exports = { bigslow, bigslowup: bigslow, bigslowshort, bignobody, bignobodyup: bignobody, bignobodyshort, nobody, nobodyup: nobody, BAR, TITLES, wide, tall, story, slow: slow("wide"), slowup: slow("tall") };
 if (require.main === module) console.log(JSON.stringify(module.exports));
