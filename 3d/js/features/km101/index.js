@@ -25,6 +25,7 @@ import { SWITCH, ROOM, ID, NAME, PRICE, WHO, VISITORS, REGULARS, L } from "./dat
 import { build as place, tick as placeTick, GUESTS, MILK, RUG, VAN, CAMEL, CHAIR } from "./place.js";
 import { meal, handTick, beforeLeave } from "./meal.js";
 import { S, X } from "./state.js";
+import { keepClear } from "../sherut/clear.js";
 
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("km101") === "0") SWITCH.on = false;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -52,6 +53,7 @@ function build(rt) {
         ["k_cuc", "k_hum", "k_oli", "k_beet"].slice(0, 3).forEach((k, q) => d.food.put("g:" + i + k, { x: t.x + s * 0.42 + (q - 1) * 0.02, y: 0.78, z: t.z + (q - 1) * 0.28, r: 0.1, kind: ["k_cuc", "k_hum", "k_beet", "k_corn", "k_pic", "k_tah"][(i + q) % 6], k: 0.4 + ((i * 3 + q) % 4) * 0.2, rim: "#EADFC2" }));
     });
     if (d.closed) { rt.byId.moshiko.p.obj.position.set(6.2, 0, 1.4); rt.byId.moshiko.p.obj.rotation.y = 2.2; }
+    keepClear(rt, ["#kmBelt.on", "#kmGive.on"]);
     // what moves on her table: the ring round the plate she means, a fork, the jug; Moshiko's tray
     const M = o => rt.own(new THREE.MeshStandardMaterial(o)), mesh = (g, m, to = null) => { const o = new THREE.Mesh(rt.own(g), m); (to || rt).add(o); return o; };
     d.ring = mesh(new THREE.TorusGeometry(0.142, 0.012, 6, 26), rt.own(new THREE.MeshBasicMaterial({ color: "#FF4F9A" }))); d.ring.rotation.x = Math.PI / 2; d.ring.visible = false;

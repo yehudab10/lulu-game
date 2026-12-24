@@ -12,6 +12,7 @@ import { kit } from "../abroad/kit.js";
 import { Parts, mats } from "../jerusalem/geo.js";
 import { input } from "../../input.js";
 import * as H from "../../hud.js";
+import { keepClear } from "./clear.js";
 import { Outside } from "./outside.js";
 import { minibus } from "./model.js";
 import { shutEyes } from "./nap.js";
@@ -227,24 +228,6 @@ async function fares(rt) {
 
 // ── 😴 ──
 export function nap(rt = R.rt) { const d = rt && rt.data; if (!d || d.nap || d.done) return false; d.nap = true; S.naps++; saveSoon(); shot(d, "sleep"); shoulder(rt); if (rt.bubbles) rt.bubbles.clear(); rt.bubble(pick(L.napping), rt.lulu.obj, 3, { hold: true }); emit("sherut:nap", {}); return true; }
-
-/** Whoever sat across the aisle slides over to the seat beside her: that's the shoulder she sleeps on (not when a friend sits there). */
-function shoulder(rt) {
-    const d = rt.data, s = PLACES[1], q = rt.byId[d.ids[0]], M = ctx.together && ctx.together.mates ? ctx.together.mates() : []; if (!q || d.seat.x !== PLACES[0].x || M.some(m => Math.abs(m.x - s.x) < 0.3 && Math.abs(m.z - s.z) < 0.35)) return;
-    d.beside = q.id; q.seat = s; q.p.obj.position.set(s.x, 0, s.z); if (q.item) q.item.position.set(s.x, SEAT + 0.15, s.z + 0.3); if (d.cake) d.cake.visible = false;
-}
-/** Asleep: her eyes shut, her head down and over toward the shoulder; awake, all of it back. */
-function sleep(rt, dt) {
-    const d = rt.data, o = rt.lulu.obj, on = d.nap || d.dozing; d.sink = (d.sink || 0) + ((on ? 1 : 0) - (d.sink || 0)) * Math.min(1, dt * 2.6); if (!on && !d.asleep) return;
-    d.asleep = shutEyes(rt.lulu, on, x => rt.own(x)); const br = Math.sin(d.t * 0.35) * 0.012; o.rotation.z = d.sink * ((d.beside ? 0.17 : 0.06) + br); o.rotation.x = d.sink * 0.1; if (!on) { o.rotation.z = o.rotation.x = 0; }
-}
-/** What people say never lies under the hearts, the coins or the phone: past the room's own rule, a bubble that still touches a corner slides sideways off it. */
-function keepClear(rt) {
-    const B = rt.bubbles, up = B.update.bind(B), X = new THREE.Vector3(); let k = 0, rects = []; B.update = dt => {
-        up(dt); const cam = rt.set.camera, box = r => { return r && r.width > 4 ? { x0: r.left / innerWidth * 2 - 1, x1: r.right / innerWidth * 2 - 1, y0: 1 - r.bottom / innerHeight * 2, y1: 1 - r.top / innerHeight * 2 } : null; };
-        if (k++ % 10 === 0) rects = H.hudRects().slice().map(box).filter(Boolean); const H1 = rects; for (const b of B.list) { for (const h of H1) { const q = B.box(b, cam); if (!q || q.x1 < h.x0 || q.x0 > h.x1 || q.y1 < h.y0 || q.y0 > h.y1) continue; const left = h.x0 + h.x1 < 0, by = left ? h.x1 + 0.03 - q.x0 : h.x0 - 0.03 - q.x1; X.setFromMatrixColumn(cam.matrixWorld, 0); b.sp.position.addScaledVector(X, by * q.hh * cam.aspect); } }
-    };
-}
 
 // ── the lens ──
 const E = new THREE.Vector3(), A = new THREE.Vector3(), P0 = new THREE.Vector3(), A0 = new THREE.Vector3(), _v = new THREE.Vector3();
