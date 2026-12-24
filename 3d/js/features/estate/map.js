@@ -85,7 +85,7 @@ export const MAP = {
     community: H, family: H, purposeGifts: H, purposeKitchen: H, purposeAsks: H, purposeSimcha: H, perks: H, goodfor: H, carcare: H, cars: H, seasons: H, exits: H, sherut: H, dealers: H, shops3: { rest: "hers", say: "A punch card with nine holes. Nobody took it. They should have." },
     timessq: H, timessqPhoto: H, timessqStands: H, timessqPretzel: H, useit: H, useitHoop: H, useitPlay: H, nudnik: H, computerRaid: H, cameos: H, dinaCookie: H, outwork: H, onegame: H, together: H, late: H,
     // (the dark stories of 2026-12-24: hers until ci/latelulu has gone through them one by one)
-    weave: H, missing: H, kugel: H, oneinch: H, hands: H,
+    missing: H, kugel: H, oneinch: H, hands: H,
     // ── the world's, the game's: clocks, settings, what was read ──
     arrivals: W, atmos: W, cameosInsurance: W, animals: W, blocktalk: W, broadwayKnown: W, earn: W, gone: W, heistFoot: W, heistSnatch: W, home: W, househours: W, market: W, netping: W, onegameBus: W, pins: W, shops: W, shopsChop: W,
     soldiers: W, subway: W, townsaid: W, worldHome: W, dualsense: W, life: W, whatsnew: W,
