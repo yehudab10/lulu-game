@@ -18,7 +18,7 @@ import { PLACE } from "./lines.js";
 
 const S = M.S, pick = M.pick;
 /** Local metres: the chair on the pavement by the steps, facing the street and the morning; where a client stands. */
-export const AT = { chair: { x: -8.4, z: 104.6, ry: Math.PI / 2 }, client: { x: -6.7, z: 105.0 } };
+export const AT = { chair: { x: -8.4, z: 108.4, ry: Math.PI / 2 }, client: { x: -6.7, z: 108.9 } };
 const OLD = { name: "Saadia", emoji: "🪑", color: "#8D6E63", key: "npcMan", colors: { Top: "#F5F5F5", Bottom: "#5D4037", Hair: "#ECEFF1" }, wear: [["bowler", "#6D4C41"]] };
 const L = {
     ask: "You see this chair? Thirty-seven years. Rain, sun, eleven mayors. It has a PERMIT. My daughter wants me in Haifa. The chair can't go to Haifa. It's a Yaffo Street chair.",
@@ -89,7 +89,7 @@ function line() {
 }
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return; const near = (a, r) => { const p = pos(), w = local(a.x, a.z); return p && Math.hypot(w.x - p.x, w.z - p.z) < r ? w : null; };
-    ctx.foot.addSpot({ r: 2.2, short: "TALK", pos: () => (here() && walk() && !CH.busy && !CH.seat && !quiet() && (hers() ? CH.a && CH.a.p : CH.old && CH.old.p) ? near(hers() ? AT.client : { x: AT.chair.x + 0.9, z: AT.chair.z }, 5) : null), label: () => `💬 ${hers() ? (S.errand || S.client || {}).first : OLD.name}`, act: () => { talk(); } });
-    ctx.foot.addSpot({ r: 1.5, short: "SIT", pos: () => (here() && walk() && hers() && !CH.busy && !CH.seat ? near({ x: AT.chair.x + 0.5, z: AT.chair.z - 0.3 }, 4) : null), label: () => "Sit in your chair", act: () => { sit(); } });
+    ctx.foot.addSpot({ r: 2.2, first: true, short: "TALK", pos: () => (here() && walk() && !CH.busy && !CH.seat && !quiet() && (hers() ? CH.a && CH.a.p : CH.old && CH.old.p) ? near(hers() ? AT.client : { x: AT.chair.x + 0.9, z: AT.chair.z }, 5) : null), label: () => `💬 ${hers() ? (S.errand || S.client || {}).first : OLD.name}`, act: () => { talk(); } });
+    ctx.foot.addSpot({ r: 1.5, first: true, short: "SIT", pos: () => (here() && walk() && hers() && !CH.busy && !CH.seat ? near({ x: AT.chair.x + 0.5, z: AT.chair.z - 0.3 }, 4) : null), label: () => "Sit in your chair", act: () => { sit(); } });
 });
 Object.assign(CH, { sit, talk, own, client, line, local });

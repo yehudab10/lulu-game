@@ -35,13 +35,13 @@ function build(rt) {
     const table = new THREE.Group(), tb = T.build("Table"); tb.traverse(m => m.isMesh && rt.own(m.geometry)); table.add(tb); rt.add(table); const bits = []; const cg = rt.own(new THREE.CylinderGeometry(0.035, 0.035, 0.022, 12)), mm = ["#C62828", "#212121"].map(c => rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }))); for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(cg, mm[i % 2]); m.position.set(-0.26 + (i % 4) * 0.17, 0.43, i < 4 ? -0.13 : 0.13); table.add(m); bits.push({ m, v: null }); }
     rt.pointLight("st", "#FFE2B0", 14, 11, 1.2).position.set(0, 3, -2.6);
     const z = rt.person("zvika", "npcMan", { x: 0, z: 0.4, ry: 0 }, { name: "Zvika", colors: { Top: "#795548", Bottom: "#37474F", Hair: "#BDBDBD" }, collide: false, faceLulu: false });
-    const down = rt.opts.dir === -1; rt.data.st = { table, bits, z, f: down ? 2 : 0, k: down ? 1 : 0, dir: down ? -1 : 1, a: 0, v: 0, t: 0, bumps: 0, lens: new Lens(rt), saidT: 2, done: 0, y: down ? FH * 3 : 0 }; SX.rt = rt; place(rt); rt.data.st.lens.hold(); frame(rt, true);
+    const down = rt.opts.dir === -1; rt.data.st = { table, bits, z, f: down ? 2 : 0, k: down ? 1 : 0, dir: down ? -1 : 1, a: 0, v: 0, t: 0, bumps: 0, lens: new Lens(rt), saidT: 2, done: 0, ly: down ? FH * 3 : 0 }; SX.rt = rt; place(rt); rt.data.st.lens.hold(); frame(rt, true);
     rt.wait(0.7).then(() => { if (!rt.disposed) climb(rt).catch(e => console.error("[guys] stairs", e)); });
 }
 /** The two of them and the table between them. */
 function place(rt, walk = 0, dt = 0) {
     const B = rt.data.st, g = k => at(B.f, k), m = g(B.k), hi = g(Math.min(1.12, B.k + 0.15)), lo = g(Math.max(-0.12, B.k - 0.15)), L = rt.lulu, up = p => ({ x: p.x, y: Math.max(B.f * FH, Math.min((B.f + 1) * FH, p.y)) }), H_ = up(hi), Lo = up(lo), face = m.s > 0 ? -Math.PI / 2 : Math.PI / 2;
-    B.table.position.set(m.x, m.y + 0.95, 0.4); B.table.rotation.z = B.a + Math.atan2(FH, LEN) * m.s * 0.55; L.obj.position.set(H_.x, H_.y + 0.05, 0.4); L.obj.rotation.y = face; B.z.p.obj.position.set(Lo.x, Lo.y + 0.05, 0.4); B.z.p.obj.rotation.y = -face; rt.luluPose = { walk, carry: true }; B.z.pose = { walk, carry: true };
+    B.table.position.set(m.x, m.y + 0.95, 0.4); B.table.rotation.z = B.a + Math.atan2(FH, LEN) * m.s * 0.55; B.ly = H_.y + 0.05; L.obj.position.set(H_.x, B.ly, 0.4); L.obj.rotation.y = face; B.z.p.obj.position.set(Lo.x, Lo.y + 0.05, 0.4); B.z.p.obj.rotation.y = -face; rt.luluPose = { walk, carry: true }; B.z.pose = { walk, carry: true };
     for (const q of B.bits) if (q.v) { q.v.y -= 6 * dt; q.m.position.addScaledVector(q.v, dt); }
 }
 function frame(rt, cut = false) { const B = rt.data.st, T = tall(), y = at(B.f, B.k).y; B.lens.rate = 3.5; B.lens.set([at(B.f, B.k).x * (T ? 0.85 : 0.35), y + 1.7, T ? -7.4 : -6.0], [at(B.f, B.k).x * (T ? 0.9 : 0.4), y + 0.95, 0.6], T ? 46 : 44, cut); }
@@ -65,6 +65,6 @@ async function climb(rt) {
     noise(0.2, 0.2, 300); tone(120, 0.3, "sine", 0.3, 60); rt.lulu.act("sigh"); const lines = B.dir > 0 ? D.up : D.down; for (const l of lines) { await rt.say("Zvika", l, Z(rt)); if (rt.disposed) return; } B.done = 1; const f = SX.over; SX.over = null; if (f) f({ bumps: B.bumps }); rt.leave();
 }
 function bump(rt, lines) { const B = rt.data.st; B.bumps++; B.v = 0; B.a = Math.sign(B.a) * 0.12; B.k = Math.max(0, Math.min(1, B.k - 0.07 * B.dir)); B.lens.shake = 1; noise(0.25, 0.22, 420); tone(110, 0.3, "sawtooth", 0.08, 60); const q = B.bits.find(x => !x.v); if (q) q.v = new THREE.Vector3((Math.random() - 0.5) * 2, 2.4, -1.4); rt.bubble(pick(lines), B.z.p.obj, 3, { hold: true }); B.saidT = 5; rt.lulu.act("flinch"); }
-defineInterior({ id: "guysStairs", name: "Zvika's stairs", short: "the stairs", emoji: "🎲", title: "Zvika's stairs", tagline: "Third floor. Of course.", model: "guys_stairs", models: ["npcMan"], light: "indoor", sky: "#D8C49C", ceil: 12, sharedLife: false, noWalkOut: true, build, dispose(rt) { if (SX.rt === rt) SX.rt = null; } });
+defineInterior({ id: "guysStairs", name: "Zvika's stairs", short: "the stairs", emoji: "🎲", title: "Zvika's stairs", tagline: "Third floor. Of course.", model: "guys_stairs", models: ["npcMan"], light: "indoor", sky: "#D8C49C", ceil: 12, sharedLife: false, noWalkOut: true, ground: () => (SX.rt && SX.rt.data.st ? SX.rt.data.st.ly : 0), build, dispose(rt) { if (SX.rt === rt) SX.rt = null; } });
 /** Into the stairwell; over(res) once it's upstairs (or down); she comes out where she was. */
 export function carryTable(dir, over) { const I = ctx.interiors.guysStairs; if (!I) return false; SX.over = over; const opts = { dir, from: "foot", door: "guysStairs", exit: () => { SX.over = null; setState("footRun", { resume: "interior" }); } }; I.enter(opts); return true; }
