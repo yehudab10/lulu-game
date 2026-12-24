@@ -26,4 +26,5 @@
 
 ## Left
 - Slice 3: a man from Avenue J on vacation in Tel Aviv recognizes somebody; the photograph; the postcard; the rugelach; the paper's name for "whoever is behind it" on somebody innocent; more ends.
+- With `ctx.hands` (ci/manyhands, not on main yet): the town's one big board, everybody there pins a string together (id "missing:board:" + the week).
 - `reactrules` is red on main without this branch too (a feature uses the name Mrs. Birnbaum a second time).
