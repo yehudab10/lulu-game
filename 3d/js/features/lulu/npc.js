@@ -77,6 +77,9 @@ function drawn(o) {
 //  (…and anyone already shown who's out of every drawn scene right now: a town's people spawn the frame the last town's
 //  were put away — they'd find the budget still full of them and fall back to per-part people for good)
 function prune() { for (const p of NPC.live) if (inDeadScene(p.obj) || (p.out && !p.obj.parent) || (p.shown && !drawn(p.obj))) drop(p); }
+// (the cap is about who's DRAWN: of 38 "live" at home on 2026-12-24, 23 were put away until she comes near, and the fourth guest of the first room she
+//  walked into was today's person in 16 draws, for the whole visit: Tunkel's basement 124 draws for 45, the boss's office 143 for 127)
+function onShow() { let n = 0; for (const p of NPC.live) { let o = p.obj; while (o && o.visible) o = o.parent; if (!o) n++; } return n; }
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
 const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB; uniform vec3 uS;${LAP_GLSL}
@@ -185,7 +188,7 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
     if (NPC.force !== true && !townSkinWanted()) return null;
     const tier = ctx.gfx ? ctx.gfx.tier : "high";
     prune();
-    if (NPC.live.size >= (NPC.cap[tier] ?? 0)) { NPC.fallback++; return null; }
+    const cap = NPC.cap[tier] ?? 0; if (NPC.live.size >= cap && (!cap || onShow() >= cap)) { NPC.fallback++; return null; }
     if (!skinnable(template) || !skinWorks(ctx.renderer, ctx.camera) || !npcWorks()) return null;
     let by = BAKES.get(template); if (!by) BAKES.set(template, by = new Map());
     const ck = colors ? JSON.stringify(colors) : "";
