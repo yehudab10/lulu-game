@@ -235,7 +235,7 @@ export const EMOJI = {
     "☀️": "sun", "🌅": "sun", "🌙": "moon", "🌜": "moon", "🌧️": "rain", "☔": "umbrella", "🌂": "umbrella",
     "🎵": "music", "🎶": "music", "📻": "radio", "⚙️": "gear", "🔒": "lock", "🔐": "lock", "🌐": "globe", "🌍": "globe", "🌎": "globe",
     "🎉": "party", "🥳": "party", "🎊": "party", "🎁": "gift", "📸": "camera", "📷": "camera", "🎥": "video", "📹": "video",
-    "✈️": "plane", "✈": "plane", "🚁": "copter", "🛎️": "bell", "🔔": "bell", "🎲": "dice", "🃏": "cards", "🎰": "chip", "🎟️": "ticket", "🎫": "ticket",
+    "✈️": "plane", "✈": "plane", "🛩️": "plane", "🛩": "plane", "🚁": "copter", "🛎️": "bell", "🔔": "bell", "🎲": "dice", "🃏": "cards", "🎰": "chip", "🎟️": "ticket", "🎫": "ticket",
     "🔥": "flame", "📣": "horn", "📯": "horn", "🏁": "flag", "🚩": "flag", "▶": "play", "▶️": "play", "ℹ️": "info", "⚠️": "warn",
     "👀": "eye", "👁️": "eye", "📬": "mail", "✉️": "mail", "📨": "mail", "📊": "chart", "📈": "chart", "📝": "list", "📋": "list", "📒": "book", "📖": "book",
     "🛡️": "shield", "🏪": "store", "🍕": "food", "☕": "coffee", "🛏️": "bed", "🔊": "sound", "🔈": "sound", "🔇": "mute",
