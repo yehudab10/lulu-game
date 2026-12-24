@@ -56,7 +56,7 @@ css("bankjob", `
 .bj .cop { display: block; height: 5px; border-radius: 9px; background: rgba(255,255,255,.25); overflow: hidden; margin-top: 4px; } .bj .cop i { display: block; height: 100%; background: linear-gradient(90deg, #ff5252 50%, #448aff 50%); background-size: 24px 100%; }
 body.tv .bj { font-size: 22px; }
 `);
-function hud(p) {
+export function hud(p) {
     const ex = p.rt.extraEl; if (!ex) return;
     if (!p.el || p.el.parentElement !== ex) { p.el = document.createElement("div"); p.el.className = "bj"; p.el.innerHTML = `${EYE}<span></span><em></em>`; ex.appendChild(p.el); p.hs = ""; }
     const o = Math.round((p.pressed ? 1 : Math.max(p.eye, p.words && p.words !== W.eye.none ? 0.16 : 0)) * 20) / 20, txt = p.pressed ? (p.cop ? "" : W.eye.pressed) : p.words || W.eye.none, frac = p.pressed && !p.cop ? Math.max(0, Math.round((1 - p.since / p.copS) * 40) / 40) : null, key = [o, txt, p.bags, frac].join("|");
@@ -278,12 +278,12 @@ function clear(p) {
     const rt = p.rt; PL.p = null; p.film.drop(); rt.def.walkSpeed = p.walk0; if (rt.data.alarm) rt.data.alarm.intensity = 0; if (p.el) p.el.remove();
     for (const h of p.hots) if (h.id === "door" && p.doorHot) h.label = p.doorHot; if (!rt.disposed) { strip(p); tieBalloon(rt); for (const b of p.hands) b.removeFromParent(); rt.hots = p.hots; }
 }
-/** 🔓 With friends (crew.js): her part is the vault, by hand; no eye, no policeman, the crew's own clock runs. → open? */
+/** 🔓 With friends (crew.js): her part is the vault, by hand; the eye is the crew's (crewroom.js), no policeman, the crew's own clock runs. → open? */
 const CREW = { rt: null };
 export async function crackByHand(rt, town) {
     const k = knowOf(town), c = CREW.rt === rt ? CREW : Object.assign(CREW, { rt, d: { combo: k.combo, found: 0, at: 0 }, pull: { pull: 0 } }), film = new Film(rt), say = l => rt.bubble(l, rt.lulu.obj, 1.8, { hold: true }); rt.kick = false;
-    showVault(rt, { left: 3, found: c.d.found, marks: k.combo.filter((n, i) => k.got[i]) }); say(W.vault.turn);
-    if (c.d.found < 3 && !await dial(rt, c.d, film, { clunk: n => say(W.vault.clunk[n - 1]) })) return false; if (rt.disposed) return false;
-    const ok = await pull(rt, c.pull, film, { free: () => false, quiet: () => rt.t % R.VAULT.snore[0] < R.VAULT.snore[1], noisy: () => { if (Math.random() < 0.02) rt.bubble(pick(W.guard.stir), rt.byId.guard.p.obj, 1.2); } }); film.cut(); if (ok) delete K.know[town]; return ok && !rt.disposed;
+    showVault(rt, { left: 3, found: c.d.found, marks: k.combo.filter((n, i) => k.got[i]) }); say(W.vault.turn); const room = await import("./crewroom.js");
+    room.acting(1); if (c.d.found < 3 && !await dial(rt, c.d, film, { clunk: n => say(W.vault.clunk[n - 1]) })) { room.acting(0); return false; } room.acting(2); if (rt.disposed) return false;
+    const ok = await pull(rt, c.pull, film, { free: () => false, quiet: () => { const q = room.crewQuiet(); return q != null ? q : rt.t % R.VAULT.snore[0] < R.VAULT.snore[1]; }, noisy: () => { if (Math.random() < 0.02) rt.bubble(pick(W.guard.stir), rt.byId.guard.p.obj, 1.2); } }); film.cut(); room.acting(0); if (ok) delete K.know[town]; return ok && !rt.disposed;
 }
 export const playDebug = { PL, K, R, SHOT, start, press, settle, setBags, guise, watchers, get p() { return PL.p; }, see: () => { const p = PL.p; return p && { t: +p.t.toFixed(1), eye: +p.eye.toFixed(2), pressed: p.pressed, since: +p.since.toFixed(1), bags: p.bags, left: p.left, found: p.dial.found, pull: +(p.door.pull || 0).toFixed(2), open: p.open, look: p.look, act: p.act || "", guard: Object.assign({}, p.guard), guest: p.guest, came: !!p.came, cop: p.cop ? p.cop.ph : "", camera: p.camera, words: p.words }; } };

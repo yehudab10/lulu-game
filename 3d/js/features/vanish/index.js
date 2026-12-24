@@ -27,6 +27,8 @@ on("boot", () => {
     if (!SWITCH.on) return; if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(Street.spot);
     hook("hud", dt => { dt = dt || 1 / 60; try { Street.tick(dt); Street.frame(dt); Street.seenTick(dt); if ((quick += dt) >= 0.25) { Pair.tick(quick); quick = 0; } if ((slow += dt) >= 2) { clock(slow); slow = 0; } } catch (e) { oops("tick", e); } });
 });
+// (she's back: whoever was waiting for her starts waiting now, not weeks ago)
+on("late:back", () => { if (S.trouble) S.trouble.day = S.played; if (S.offer) S.offer.day = S.played; saveSoon(); });
 if (ctx.addActivity) ctx.addActivity("vanish", () => V.busy || !!(Room.X.rt && !Room.X.rt.disposed));
 void roll;
 

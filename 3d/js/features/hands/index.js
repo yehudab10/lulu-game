@@ -43,6 +43,7 @@ const ring = (n, r) => Array.from({ length: n }, (_, i) => { const a = i / n * M
  *   at: { x, y?, z, h } or p => ({ x, y, z, h }) · to: { … } where it ends (optional: it goes there in a straight line)
  *   grips: [{ x, z, h, high?, y? }] in the thing's own frame (x right, z ahead; h = which way she looks) · reach (1.6 m)
  *   floor(x, z): how high the ground is there (a ramp, stairs) · rt: the room it stands in (features/interiors): everything is then in the room's metres
+ *   pace(): 0…1, how much everybody's work counts right now (somebody's looking: hold still). From clock(), so every screen stops at the same moment
  *   label: "HELP WITH THE COUCH" · word: what the ring says · can(): may she take hold now
  *   draw(s): every frame while open: s = { p, pose, n, hands: [{ grip, q, me, name }], tip: { x, z }, beat: 0…1, over } · hers to move her model by
  *   done(r): once, on every screen that has it open: { mine, n, people, late }
@@ -102,6 +103,7 @@ function leave(why, quiet = false) {
     if (!quiet && why === "back") say(pickOf(L.off), 2.2, M.T); emit("hands:off", { id: M.T.id, why });
 }
 const say = (t, s, T = V.me && V.me.T) => { const p = T && T.host.her(); if (p && ctx.time - V.say > 3) { V.say = ctx.time; T.host.say(p, t, s); } };
+const paceOf = T => { if (!T.o.pace) return 1; let v = 1; try { v = +T.o.pace(); } catch (e) { console.error("[hands] pace " + T.id, e); } return v >= 0 && v <= 1 ? v : 1; };
 /** Tests + filming (debug.pilot(q)): she pulls by herself, 3 on the beat · 1 whenever · 0 only stands there. */
 const pilot = (M, B) => (!V.pilot ? false : M.T.kind === "carry" ? M.lvl < 0.62 : M.last !== B.n && (V.pilot === 3 ? Math.abs(B.off) < 0.12 : Math.abs(B.off) > B.period * 0.38));
 /** One frame with her hands on it (foot's script). → still on it */
@@ -112,7 +114,7 @@ function step(M, dt, P, F) {
     // whoever came first keeps the corner
     const others = onIt(T.key), g = R.gripFor(ME, M.grip, others, T.max); if (g < 0) { leave("full"); return false; } if (g !== M.grip) { M.grip = g; M.k = 0; const q = T.host.pos(); M.from = { x: q.x, z: q.z }; }
     const C = clock(), order = [M.grip, ...others.map(o => o.grip)].sort((a, b) => a - b), B = T.kind === "carry" ? { off: 9, n: 0, period: 1 } : R.beat(T.kind, C, order.indexOf(M.grip), order.length);
-    const alone = !others.some(o => o.q > 0), k = R.gain(others.map(o => o.q)), press = V.pilot != null ? pilot(M, B) : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false;
+    const alone = !others.some(o => o.q > 0), k = R.gain(others.map(o => o.q)) * paceOf(T), press = V.pilot != null ? pilot(M, B) : !!(P && (P.interact || P.confirm)); if (P) P.interact = P.confirm = false;
     if (T.kind === "carry") {
         if (press) { const was = M.lvl; M.lvl = R.lift(M.lvl); tone(200 + M.lvl * 160, 0.08, "triangle", 0.12, 260 + M.lvl * 160); rumble(0.2, 0.3, 70, true); if (was > 0.85) say(pickOf(L.bad), 1.8); }
         M.lvl = R.sink(M.lvl, dt, C, M.grip); M.q = 3; M.w += R.level(M.lvl) * dt * k * (alone ? R.SOLO.carry : 1);
@@ -145,7 +147,9 @@ function finish(T, late) {
     if (V.me && V.me.T === T) leave("done", true); try { if (T.o.done) T.o.done(r); } catch (e) { console.error("[hands] done " + T.id, e); } emit("hands:done", r);
 }
 /** The room's note says it's done (moments.js) before the end itself got here: somebody who has her hands in it was there, not late. → was it still going, with her in it */
-const endIf = id => { const T = THINGS.get(String(id)); if (!T || T.over || !T.tally.helped(ME)) return false; finish(T, false); return true; };
+const endIf = id => { const T = THINGS.get(String(id)); if (!T || T.over || !T.tally.helped(ME)) return false; tellEnd(T); finish(T, false); return true; };
+/** Nobody's own pull ended it here: one of those still at it says so (the lowest name), unless somebody has. */
+const tellEnd = T => { if (!N.ends.has(T.key) && T.tally.helped(ME) && !onIt(T.key).some(h => h.uid < ME && T.tally.helped(h.uid))) sayEnd(T.key); };
 N.onEnd = key => { for (const T of THINGS.values()) if (T.key === key && !T.over) finish(T, false); };
 
 // ── every frame: who's at it, how far it is, everybody at her corner ──
@@ -157,7 +161,7 @@ function tick(dt) {
     for (const T of [...THINGS.values()]) {
         if (T.o.rt && T.o.rt.disposed) { T.rm = null; shut(T); continue; }
         if (T.want > 0) { T.want -= dt; if (join(T)) T.want = 0; }          // (a room is busy until its ✋ is over: she takes hold right after)
-        const on = onIt(T.key), S = sumOf(T.key); if (S && !T.over) for (const [u, w] of S) T.tally.say(u, w); for (const h of on) T.names.set(h.uid, h.name); if (!T.over && T.tally.done) { if (T.tally.helped(ME) && !on.some(h => h.uid < ME && T.tally.helped(h.uid))) sayEnd(T.key); finish(T, false); }          // (the last pull came over the wire: one of those still at it says it's done)
+        const on = onIt(T.key), S = sumOf(T.key); if (S && !T.over) for (const [u, w] of S) T.tally.say(u, w); for (const h of on) T.names.set(h.uid, h.name); if (!T.over && T.tally.done) { tellEnd(T); finish(T, false); }          // (the last pull came over the wire)
         const goal = T.over ? 1 : T.tally.p; T.p += (goal - T.p) * Math.min(1, dt * (T.over ? 3.5 : 2.2)); if (goal - T.p < 0.0005) T.p = goal; T.pose = poseAt(T.o, T.p);
         _hands.length = 0; const me = V.me && V.me.T === T ? V.me : null; if (me) _hands.push({ uid: ME, me: true, name: "", grip: me.grip, q: T.kind === "carry" ? Math.min(1, me.lvl) * 9 : me.q });
         if (!T.over) for (const h of on) { if (h.grip >= T.max) continue; const g = _hands.some(x => x.grip === h.grip) || on.some(x => x !== h && x.grip === h.grip && x.uid < h.uid) ? R.gripFor(h.uid, h.grip, on.filter(x => x !== h).concat(me ? [{ uid: ME, grip: me.grip }] : []), T.max) : h.grip; if (g >= 0) _hands.push({ uid: h.uid, me: false, name: h.name, grip: g, q: h.q, mp: h.mp, pt: h.pt, rid: h.rid }); }

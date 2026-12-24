@@ -22,7 +22,10 @@ export const oops = (w, e) => { if (!V.err) V.err = w + ": " + String((e && e.st
 export const roll = () => (F.u != null ? F.u : Math.random());
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 export const live = () => SWITCH.on && ctx.enabled(ID) && !!(ctx.gone && ctx.gone.on) && !dina() && !(ctx.G && ctx.G.tutorial);
-export const holy = () => { if (F.holy != null) return F.holy; try { return holyNow(); } catch (e) { return false; } };
+/** 🌊 The town thinks she's gone herself (features/latelulu): nobody writes to a woman who's lost at sea. */
+export const late = () => { try { return !!(ctx.late && ctx.late.gone); } catch (e) { return false; } };
+/** Nobody does this business now: Shabbos, Yom Tov, or she's gone. What she was in the middle of keeps. */
+export const holy = () => { if (late()) return true; if (F.holy != null) return F.holy; try { return holyNow(); } catch (e) { return false; } };
 export const here = () => live() && !holy() && !!(ctx.town && ctx.town.active && !ctx.town.transitioning && ctx.town.id === "midwood");
 export const free = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.active && ctx.foot.pos) && ctx.foot.phase === "walk" && !ctx.view && !ctx.dialogOpen && !V.busy && !ctx.foot.chasing && !(ctx.law && ctx.law.chasing);
 export const her = () => (ctx.foot && ctx.foot.active && ctx.foot.pos ? toLocal(ctx.foot.pos.x, ctx.foot.pos.z, {}) : null);

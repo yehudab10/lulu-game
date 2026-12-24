@@ -242,6 +242,8 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | the same + ea1d1632, the streets (`who.js low`, the same spots of Midwood) | 155 → 161, 113 → 114, 117 → 118, 196 → 196, 164 → 164, 86 → 81, 196 → 198, 117 → 115 draws: the same | – |
 | 113 a cart with its keeper (`gone`) | 3 draws, 6k triangles | not measured |
 | 115 `corpOffice` with the boss | first visit 143 → 159 draws, later ones 127 → 128 | nothing (visits 2 → 3) |
+| 119 the meeting on chairs + the two federal agents + a cart, all at once on Avenue J (`scripts/smooth/street.js`) | +18 draws, +31k triangles (75 → 93, no street over budget) | ten times there and away: textures flat; **the cart left ~0.1 MB a visit** (what its keeper wears was never freed): fixed, `gone/carts.js › undress` |
+| 117 Mr. Presser and his cart (`weave`) | +6 draws, +6.3k triangles | flat over ten |
 | `perfplaces.js` picks the heaviest street of each run: "Midwood on foot 202 → 285" was E 15th St against Avenue J, not a slowdown | | |
 
 ## Next

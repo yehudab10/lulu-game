@@ -582,6 +582,9 @@ function sendState() {
     if (me.mh) d.mh = me.mh;                          // (🙌 what she has her hands on together with others, ~30 bytes, only while she does — features/hands)
     if (me.dm) d.dm = me.dm;                          // (🪞 the clay face she has on herself for a while, 24 bytes — features/drlulu/mine.js)
     if (me.dl) d.dl = me.dl;                          // (🩺 faces she made out of clay, walking by her, ≤ 2 × ~40 bytes — features/drlulu/net.js)
+    if (me.dm) d.dm = me.dm;                          // (🪞 the clay face she has on herself for a while, 24 bytes — features/drlulu/mine.js)
+    if (me.dl) d.dl = me.dl;                          // (🩺 faces she made out of clay, walking by her, ≤ 2 × ~40 bytes — features/drlulu/net.js)
+    if (me.mh) d.mh = me.mh;                          // (🙌 what she has her hands on together with others, ~30 bytes, only while she does — features/hands)
     if (me.bw) d.bw = me.bw;
     if (me.cr) d.cr = me.cr;                          // (🎡 the casino's roulette: [joined, the spin with her bet | −1])                          // (🎳 her own game in the alley, while she's bowling — watch-only for strangers)                          // (her business near her — a registered kind, dx×10, dz×10, heading×100 — ≤ 3)
     if (me.f) d.f = me.f;                             // (on foot: her move / look / height — the friends' foot code, party/remote.js)                          // (her salon hairdo — the default sheitel is never sent)

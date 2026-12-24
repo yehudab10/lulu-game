@@ -13,9 +13,9 @@ export const SPOTS = { edna: [-4.6, -9.45, 0, "sit"], nochum: [4.4, -11.3, Math.
 export function shade(q, on) { on = on && !low(); if (q.hgShade === on) return; q.hgShade = on; q.p.obj.traverse(m => { if (m.isMesh) m.castShadow = on; }); }
 function dressed(rt, q, list) { try { if (list && list.length) rt.own({ dispose: wear(q.p, list) }); } catch (e) { /* plain */ } if (low()) { q.hgShade = null; q.p.obj.traverse(m => { if (m.isMesh) m.castShadow = false; }); q.hgShade = false; } }
 
-export function cast(rt, B, gone) {
+export function cast(rt, B, gone, list = CAST) {
     B.Q = new Map(); B.move = [];
-    for (const c of CAST) {
+    for (const c of list) {
         if (gone.includes(c.id)) continue;
         const [x, z, ry, how] = SPOTS[c.id], q = rt.person("hg:" + c.id, c.key, { x, z, ry }, { name: c.name, colors: c.colors, faceLulu: false }); q.cid = c.id; q.c = c; dressed(rt, q, c.wear); if (how === "sit") q.pose = { sit: true }; q.turn = 2 + Math.random() * 4; q.ry = ry; B.Q.set(c.id, q);
     }

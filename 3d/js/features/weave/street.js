@@ -13,7 +13,8 @@ import { overCar } from "../bigjobs/overcar.js";
 import { WHO, L } from "./data.js";
 import { S, F, R, live, holy, inTown, onFoot, hunted, safe, oops, roll, pick, note, saveSoon, emit, wallet, evidence, worst, kase, letter, herSay, did, pin, PIN } from "./state.js";
 import { adOf } from "./pages.js";
-import { PRESSER } from "./links-data.js";
+import { PRESSER, LATE } from "./links-data.js";
+import { late } from "./links.js";
 
 export const A = {}, X = { busy: false, sc: null, gone: {}, cart: null, props: {}, stop: false, force: {} };
 const me = () => (ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), solid = (x, z) => safe(() => !!ctx.foot.debug.camSolid(x, z), false);
@@ -105,6 +106,7 @@ export function pressCard(name) {
 async function presser() {
     const T = L.presser; if (S.meet && S.meet.id === "presser") { S.meet = null; S.done.presser = S.t; } S.told.pressed = 1; saveSoon(); if (await tell("presser", S.owes ? T.free : pick(T.hi), "wave") < 0) return;
     if (safe(() => ctx.insure.on && ctx.insure.card() === "none", false) && !S.told.berel) { S.told.berel = 1; if (await tell("presser", PRESSER.berel, "shrug") < 0) return; }
+    if (late() && !S.told.lou) { S.told.lou = 1; if (await tell("presser", LATE.presser, "point") < 0) return; }
     const nm = S.owes ? 0 : R.T.price.name, ad = S.owes ? 0 : R.T.price.addr, i = await ask("presser", T.what, [T.name(nm), T.addr(ad), T.bye]); if (i < 0 || i === 2) return;
     if (i === 1) { if (S.addr) return void await tell("presser", T.have, "no"); if (!wallet.spend(ad)) return void await tell("presser", T.poor, "shrug"); S.addr = { t: S.t }; S.owes = 0; saveSoon(); note("addr", {}); emit("weave:paper", { kind: "addr", phase: "buy" }); await tell("presser", T.addrOk, "give"); return; }
     if (S.name) return void await tell("presser", T.have.replace("addresses", "names").replace("address", "name"), "no"); const list = R.NAMES, j = await ask("presser", `${T.which} ${T.plain}`, list.map(n => `${n.name}${n.plain && nm ? ` · ${R.T.price.plain} 💰` : ""}`)); if (j < 0) return; const n = list[j], cost = nm ? (n.plain ? R.T.price.plain : nm) : 0;
@@ -114,7 +116,15 @@ async function presser() {
 
 // ── the odd ones ──
 async function chair() { const T = L.chair; if (await tell("spatz", T.hi, "point") < 0) return; const i = await ask("spatz", T.ask, T.opts); if (i < 0) return; await tell("spatz", [T.sorry, T.nice, T.what][i], ["thanks", "nod", "facepalm"][i]); over("chair", "spatz"); if (i === 0) R.later(S, "chair", 0.6); did("chair", i === 0 ? { trusted: 1 } : i === 2 ? { feared: 1 } : { generous: 1 }); saveSoon(); emit("weave:chair", { how: ["sorry", "nice", "what"][i] }); }
-async function couch() { const T = L.couch, K = ["kugel", "job", "sit"]; if (await tell("tova", T.hi, "point") < 0) return; const i = await ask("tova", T.ask, T.opts); if (i < 0) return; await tell("tova", T[K[i]], i === 2 ? "sigh" : "clap"); if (i < 2 && A.tova && A.tova.man) A.tova.man.up = 0.01; over("couch", "tova"); R.later(S, "couch", 0.6, K[i]); did("couch", { generous: 1 }); saveSoon(); emit("weave:couch", { how: K[i] }); }
+/** The couch is the picture: from the street, a little to its own side, so it, the man on it and Tova are all in it and Lulu stands at the edge (upright: further off). */
+let couchOn = false; const C1 = { from: new THREE.Vector3(), look: new THREE.Vector3(), rate: 3.5, fov: 42 };
+function couchShot() {
+    const c = couchOn && X.props.tova, a = A.tova; if (!c || !a || !a.p) return null; const o = a.p.obj.position, q = c.g.position, fx = Math.sin(c.h), fz = Math.cos(c.h), n = Math.hypot(q.x - o.x, q.z - o.z) || 1, sx = (q.x - o.x) / n, sz = (q.z - o.z) / n, tall = ctx.camera.aspect < 1, b = tall ? 4.5 : 4, k = tall ? 0.95 : 0.6, x = q.x - sx * k, z = q.z - sz * k;
+    C1.from.set(x + fx * b + sx * (tall ? 0.5 : 1.3), tall ? 2.2 : 1.6, z + fz * b + sz * (tall ? 0.5 : 1.3)); C1.look.set(x, tall ? 0.35 : 0.62, z); C1.fov = tall ? 60 : 42; return C1;
+}
+on("boot", () => safe(() => ctx.foot.addFrame(couchShot)));
+async function couch() { couchOn = true; try { await couchTalk(); } finally { couchOn = false; } }
+async function couchTalk() { const T = L.couch, K = ["kugel", "job", "sit"]; if (await tell("tova", T.hi, "point") < 0) return; const i = await ask("tova", T.ask, T.opts); if (i < 0) return; await tell("tova", T[K[i]], i === 2 ? "sigh" : "clap"); if (i < 2 && A.tova && A.tova.man) A.tova.man.up = 0.01; over("couch", "tova"); R.later(S, "couch", 0.6, K[i]); did("couch", { generous: 1 }); saveSoon(); emit("weave:couch", { how: K[i] }); }
 async function again() {
     const T = L.again, k = (S.meet && S.meet.v) || ""; if (await tell("buyer", T.hi, "look") < 0) return; const i = await ask("buyer", T.ask(40), T.opts(40)); if (i < 0) return; if (i === 0 && !wallet.spend(40)) return void await tell("buyer", L.presser.poor, "no"); await tell("buyer", [T.paid, T.lie, T.rude][i], ["clap", "shrug", "point"][i]); over("again", "buyer");
     // (who gets her coins back tells the block: the town forgets a little of what she sold)
@@ -133,7 +143,9 @@ async function bait() {
 }
 
 // ── 🌼 the walk ──
-export const WALK = { need: 9, strikes: 3, speed: 0.85, tell: 0.6, look: [1.0, 1.5] };
+/** Another player on foot beside him: he has an audience, and he talks longer (nobody can spoil it, nothing is sent; her own game sees who stands there). */
+export function company(x, z) { if (X.force.pal) return true; const P = safe(() => ctx.mp._debug.peers, null); for (const k in P || {}) { const q = P[k]; if (q && q.onScreen && q.m === 1 && Number.isFinite(q.drawnX) && Math.hypot(q.drawnX - x, q.drawnZ - z) < 6) return true; } return false; }
+export const WALK = { pal: 1.4, need: 9, strikes: 3, speed: 0.85, tell: 0.6, look: [1.0, 1.5] };
 function daisy() { const k = new Kit(); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; k.ball(0.034, "#FFFFFF", Math.cos(a) * 0.058, Math.sin(a) * 0.058, 0, { sz: 0.35, m: "glow" }, 8); } k.ball(0.034, "#FFC107", 0, 0, 0.012, { sz: 0.6 }, 10); k.cyl(0.007, 0.007, 0.09, "#558B2F", 0, -0.09, -0.01, {}, 6); return k.build("ListeningDaisy"); }
 const RAY = new THREE.Raycaster(), solidMesh = o => o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && !o.userData.costume;
 /** Which way along the sidewalk there is room to stroll, signposts and all (looked for once, before they start): { ux, uz, len }. The lens walks ahead of them: it needs its share too. */
@@ -158,7 +170,7 @@ export function stroll(who) {
             else {
                 st.left -= dt; if (st.ph === "talk") { if ((st.say -= dt) <= 0) { const LL = T.lines[who]; safe(() => ctx.foot.say(p.obj, LL[st.n++ % LL.length], 3.6, { own: true })); st.say = 4; } if (hold) { st.heard += dt; st.tk = (st.tk || 0) - dt; if (st.tk <= 0) { st.tk = 0.4; tone(700 + st.heard * 45, 0.05, "sine", 0.05, 900 + st.heard * 45); } } if (st.left <= 0) { st.ph = "tell"; st.left = WALK.tell; tone(240, 0.14, "triangle", 0.07, 180); safe(() => ctx.foot.say(p.obj, "…", 0.9, { own: true })); } }
                 else if (st.ph === "tell") { if (st.left <= 0) { st.ph = "look"; st.left = WALK.look[0] + Math.random() * (WALK.look[1] - WALK.look[0]); } }
-                else { if (hold && !st.hit) { st.hit = 1; st.strikes++; tone(170, 0.3, "sawtooth", 0.07, 90); rumble(0.4, 0.3, 160); safe(() => ctx.foot.say(p.obj, pick(T.peek), 1.8, { own: true })); if (st.strikes >= WALK.strikes) { st.how = "caught"; st.end = 0.001; safe(() => ctx.foot.say(p.obj, T.caught, 3, { own: true })); } } if (st.left <= 0) { st.ph = "talk"; st.hit = 0; st.left = R.beat(S, Math.random()); st.say = Math.min(st.say, 0.2); } }
+                else { if (hold && !st.hit) { st.hit = 1; st.strikes++; tone(170, 0.3, "sawtooth", 0.07, 90); rumble(0.4, 0.3, 160); safe(() => ctx.foot.say(p.obj, pick(T.peek), 1.8, { own: true })); if (st.strikes >= WALK.strikes) { st.how = "caught"; st.end = 0.001; safe(() => ctx.foot.say(p.obj, T.caught, 3, { own: true })); } } if (st.left <= 0) { st.ph = "talk"; st.hit = 0; const pal = company(hx, hz); st.left = R.beat(S, Math.random()) * (pal ? WALK.pal : 1); if (pal && !st.pal) { st.pal = 1; safe(() => ctx.foot.say(p.obj, pick(T.pal), 3.4, { own: true })); st.say = 3.6; note("company", { who }); } st.say = Math.min(st.say, 0.2); } }
                 if (st.heard >= WALK.need && !st.end) { st.how = "heard"; st.end = 0.001; tone(1200, 0.05, "square", 0.06); tone(900, 0.05, "square", 0.06, 0, 0.09); safe(() => ctx.foot.say(p.obj, T.done, 3, { own: true })); }
             }
             p.update(dt, { walk: v, talk: st.ph === "talk" && !st.end }); const u = Math.min(1, st.heard / WALK.need), side = 0.24, bx = her.x - fx * (0.1 + st.lean * 0.3) + way.ux * st.dir * side, bz = her.z - fz * (0.1 + st.lean * 0.3) + way.uz * st.dir * side; fl.position.set(bx, 1.24 + st.lean * 0.12, bz); fl.rotation.set(0, yaw, 0); fl.rotateZ((fx * way.uz - fz * way.ux) * st.dir * st.lean * 0.9); fl.scale.setScalar((0.95 + u * 1.15) * (1 + (hold && st.ph === "talk" ? Math.sin(st.t * 14) * 0.05 : 0)));
@@ -191,4 +203,4 @@ on("town:leave", () => { uncart(); for (const k in X.props) unprop(k); for (cons
 // (golden rule 11: whoever stands near her sees somebody there too, not Lulu talking to the air)
 on("boot", () => { for (const m of ["npcMan", "npcWoman"]) safe(() => ctx.mp.showMine(m === "npcMan" ? "weave_man" : "weave_woman", { model: m, colors: WHO[m === "npcMan" ? "presser" : "tova"].colors, source: () => Object.keys(A).filter(k => WHO[k].key === m && A[k].p).slice(0, 1).map(k => { const o = A[k].p.obj; return { x: o.position.x, z: o.position.z, h: o.rotation.y }; }) })); });
 on("boot", () => { for (const k of Object.keys(WHO)) safe(() => ctx.foot.addSpot({ id: "weave:" + k, get r() { return overCar(2.2); }, first: true, short: "TALK", pos: () => (A[k] && A[k].p && !X.busy && !X.sc && !X.gone[k] && !ctx.dialogOpen && onFoot() && !hunted() && inTown() ? A[k].p.obj.position : null), label: () => L.label(WHO[k].name), act: () => { talk(k); return true; } })); });
-export const streetDebug = { A, X, F, talk, people, wanted, pressCard, stroll, stretch, WALK, PRESS, wait, letter };
+export const streetDebug = { A, X, F, company, leftTown, home, talk, people, wanted, pressCard, stroll, stretch, WALK, PRESS, wait, letter };

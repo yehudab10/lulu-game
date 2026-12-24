@@ -178,11 +178,11 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | gone | `gone` |  |  |  | the rest |  |
 | drlulu | `drlulu` |  |  | the rest |  |  |
 | bossnap | `bossnap` |  |  | the rest |  |  |
-| vanish | `vanish` | job: next, offer, job · trouble: trouble, files |  | the rest |  | Somebody asked for the lady who makes people disappear. She's better than anybody thought. |
+| vanish | `vanish` | job: offer · trouble: trouble |  | the rest |  | A man with a collar waited at a corner. Then he heard, and took his hat off, and went home and TALKED to his partner. |
 | insure | `insure` | job: pol, claims · bad: file · trouble: fake |  | the rest |  | Every policy she had ended at noon. The one ON her began. |
 | weave | `weave` | name: looks, boss · trouble: name, addr, ask · bad: cold · debt: owes | book | the rest |  | Her profile is still up. It has more visitors than when she wrote in it. |
 | latelulu | `late` |  |  | the rest |  |  |
-| missing | `missing` | trouble: sus |  |  | the rest | The avenue stopped wondering about everybody else. It has Lulu to argue about now. |
+| missing | `missing` | trouble: q · bad: sus, talk |  | the rest |  | Nobody on Avenue J suspects her any more. It's no fun without her. |
 | kugel | `kugel` |  |  | the rest |  | The kugel place has a new customer, a gentleman with a mustache. He ordered what she always orders. The man who hums didn't ask. |
 | oneinch | `oneinch` | bad: wise |  | the rest |  | The man with the moving furniture sleeps better. He doesn't know why. The lamp does. |
 | hands | `hands` |  |  | the rest |  |  |

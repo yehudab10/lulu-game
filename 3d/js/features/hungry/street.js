@@ -1,13 +1,15 @@
 // features/hungry/street.js — 🍽️ MR. SWAIN: in tails, by the pizza place in Midwood, with a silver dome in his hand. He sees who is hungry. Nobody
 // opens the house from a menu: he asks, she says yes, and he walks her to a car with curtains.
 import * as THREE from "three";
+import { wallet } from "../../core/save.js";
+import { HOST } from "./rules.js";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { wear } from "../broadway/onstage.js";
-import { SWAIN, STREET as L, ROOM } from "./data.js";
-import { S, live, holy, begin, beginTwo, isHungry, isRich, newDay } from "./state.js";
+import { SWAIN, STREET as L, G, N, ROOM } from "./data.js";
+import { S, live, holy, begin, beginTwo, beginUp, heat, isHungry, isRich, newDay } from "./state.js";
 import { enter } from "./index.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -27,11 +29,16 @@ export async function talk() {
     if (W.busy) return; W.busy = true;
     try {
         if (holy()) return void await tell(L.holy); if (S.cur) { if (await ask(L.back, L.backOpts) === 0) enter(W.at); return; }
-        if (S.keep) { if (await ask(L.two, L.twoOpts) === 0) { await tell(L.car); beginTwo(); enter(W.at); } return; } if (S.ch >= 1) return void await tell(L.later); if (S.back > S.played) return void await tell(L.out); if (!S.n && isRich()) await tell(L.card);
+        if (S.shut > S.played) return void await tell(L.shut); if ((isRich() || S.host) && await upstairs()) return; if (S.keep) { if (await ask(L.two, L.twoOpts) === 0) { await tell(L.car); beginTwo(); enter(W.at); } return; } if (S.ch >= 1) return void await tell(L.later); if (S.back > S.played) return void await tell(L.out);
         if (!isHungry()) { if (await ask(L.fed, L.fedOpts) !== 0) return; await tell(L.fedSay); }
         let i = await ask(L.pitch, L.opts); if (i === 1) { await tell(L.ask); await say("Lulu", L.askLulu, { emoji: "🤨", color: "#E91E63" }); i = await ask(L.askNo, [L.opts[0], L.opts[2]]); if (i === 1) i = 2; } if (i !== 0) { await tell(L.bye); return; }
         await tell(L.car); begin(); enter(W.at);
     } finally { W.busy = false; }
+}
+/** 🥂 The white card. → true: that was it for tonight */
+async function upstairs() {
+    if (S.host && heat() > 0.2) await tell(G.hot); const mine = !!S.host, i = await ask(mine ? G.mine : G.card, mine ? G.mineOpts : G.cardOpts), run = mine && i === 0, sit = mine ? i === 1 : i === 0; if (!run && !sit) return !(S.keep || S.ch < 1);
+    if (!wallet.spend(run ? HOST.potatoes : N.seat)) { await tell(G.short); return true; } await tell(L.car); beginUp(run ? "host" : "guest"); enter(W.at); return true;
 }
 const spot = { r: 2.0, first: true, short: "DINNER", pos: () => (live() && W.p && W.at && !W.busy && her() ? W.at : null), label: () => L.label, act() { talk().catch(e => { console.error("[hungry] swain", e); W.busy = false; }); return true; } };
 export function street() {

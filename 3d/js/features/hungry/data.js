@@ -3,7 +3,7 @@
 export const SWITCH = { on: true };
 export const ROOM = "hungrySeconds";
 /** what leaving early costs (the coat) · the one envelope a save has for evening one · below this she is hungry · above this rung she's a guest */
-export const N = { coat: 150, envelope: 600, purse: 4000, bib: 900, broke: 400, rich: 3 };
+export const N = { coat: 150, envelope: 600, purse: 4000, bib: 900, seat: 2500, broke: 400, rich: 3 };
 
 export const HOUSE = { name: "The House", emoji: "🔔", color: "#4A2C5E" };
 export const SWAIN = { name: "Mr. Swain", emoji: "🍽️", color: "#37474F", key: "npcMan", colors: { Top: "#17131B", Bottom: "#17131B", Hair: "#B8B4B0" }, wear: ["brows"] };
@@ -60,7 +60,7 @@ export const STREET = {
     ask: "And the others? They're excused.", askLulu: "Excused to WHERE?", askNo: "…Do you have any allergies, madam?",
     opts: ["I'm hungry", "What happens to the others?", "‹ Not today"], fed: "Forgive me. You look as if you've eaten.", fedOpts: ["I haven't eaten since Tuesday", "‹ You're right, I ate"], fedSay: "*looks at her shoes* Tuesday. Of course, madam. People who lie do very well with us.",
     back: "We're still at the soup, madam. It isn't the soup it was.", backOpts: ["Sit back down", "‹ Not today"], holy: "The house is closed tonight, madam. Even the soup rests.",
-    two: "Evening two, madam. There are more forks, and fewer people.", twoOpts: ["I'm hungry", "‹ Not today"], later: "There's no dinner tonight, madam. I had one myself. Sitting down. It was very strange.", card: "A white card, madam. For later. You'd sit on the OTHER side of the glass.", out: "You've been excused, madam. Nobody is excused twice in one week. It's a rule. There's a form.",
+    two: "Evening two, madam. There are more forks, and fewer people.", twoOpts: ["I'm hungry", "‹ Not today"], shut: "The house is closed, madam. It's full of inspectors. They won't leave. They're on course nine.", later: "There's no dinner tonight, madam. I had one myself. Sitting down. It was very strange.", card: "A white card, madam. For later. You'd sit on the OTHER side of the glass.", out: "You've been excused, madam. Nobody is excused twice in one week. It's a rule. There's a form.",
     car: "This way. Mind your head. Mind everything.",
 };
 
@@ -88,6 +88,29 @@ export const L = {
     chute: { say: "Thank you for coming, number seven. You are excused.", her: "Excused WHERE? What does that MEAN, exc", who: "A lady with a mountain of napkins", land: ["Oh! You're early, hon. …You came down the NAPKIN chute.", "The others go down the other one. You didn't see any others? Good. Neither did I.", "Here. Soup to go. Back door's behind the sheets."], lulu: "What's down the OTHER one?", no: "*folds a napkin, very slowly* …Dessert, hon. Someday." },
 };
 /** 🍮 Evening two. */
+/** 🥂 Another evening, seen from above: six more (they sit where `id` sat; how they vote is that one's). */
+export const CAST2 = [
+    { id: "lazer", name: "Mr. Pupko", short: "Pupko", key: "npcMan", colors: { Top: "#D9A441", Bottom: "#37474F", Hair: "#C9C2B8" }, wear: ["tash"], f: 120, out: "I only came to fix the clock!", hi: "I bought an elevator. For a house with one floor." },
+    { id: "tamar", name: "Dvora Blum", short: "Dvora", key: "npcWoman", colors: { Top: "#00838F", Bottom: "#263238", Hair: "#8D5A2B" }, wear: ["specs"], f: 230, out: "I had a REDUCTION in here! I mean a reservation!", hi: "I coupon. I couponed my car away." },
+    { id: "malka", name: "Little Yidel", short: "Yidel", key: "npcMan", colors: { Top: "#7CB342", Bottom: "#4E342E", Hair: "#20202A" }, wear: [["bowler", "#33691E", "#1B3A0E"]], f: 165, out: "I'm six foot two! Why does nobody SAY that?", hi: "Everybody calls me Little. I'm six foot two. It costs me jobs." },
+    { id: "rivka", name: "Mrs. Fogel", short: "Mrs. Fogel", key: "npcWoman", colors: { Top: "#F9A825", Bottom: "#6D4C41", Hair: "#D8D2CC" }, wear: ["bun"], f: 260, out: "Who's going to feed the pigeons? …Finally.", hi: "I feed nine hundred pigeons. They have expectations." },
+    { id: "krantz", name: "Mr. Platt", short: "Platt", key: "npcMan", colors: { Top: "#546E7A", Bottom: "#212121", Hair: "#6D4C41" }, wear: ["beard"], f: 100, out: "I'd like to speak to whoever is under the manager.", hi: "I'm a waiter. I came to work. They gave me a bib." },
+    { id: "perel", name: "Tzivia Bell", short: "Tzivia", key: "npcWoman", colors: { Top: "#8E24AA", Bottom: "#37474F", Hair: "#B23A2E" }, wear: [["flower", "#FF80AB"]], f: 280, out: "I SANG for this!", hi: "I sing at openings. Nothing has opened." },
+];
+/** 🥂 The other side of the glass. */
+export const G = {
+    card: "A white card, madam. A place upstairs. Two thousand five hundred, for the potatoes.", cardOpts: ["Take the place · 2,500", "‹ Not tonight"], mine: "Your evening, madam? The potatoes are three hundred.", mineOpts: ["Run the evening · 300", "Sit upstairs · 2,500", "‹ Not tonight"], short: "The potatoes cost what they cost, madam.", hot: "Somebody at the bakery asked me about 'the house', madam. By name.",
+    van: { name: "A lady in pearls", emoji: "🫧", color: "#6A1B9A" }, sit: ["First time? Don't touch the olives. They count them.", "That's them. Down there. Aren't they real? I love how REAL they are."], lulu: "Do they know we can hear them?", van2: "Do THEY know we can hear US? *waves an olive*",
+    rule: "Good evening. Whoever this table likes least is excused.", send: "You may send something down.", pick: "Send it to {who}", things: ["An umbrella", "One sock", "The salt", "Your soup"], keys: ["umbrella", "sock", "salt", "soup"], got: { umbrella: "An umbrella? …INSIDE? Who do I know up there?", sock: "One sock. It's a message. What's the message?", salt: "Salt! From UPSTAIRS! What did I do?", soup: "Soup. Real soup. …Anybody? Pass it, pass it." }, envy: ["Oh, look who's got a friend.", "Nobody sent ME one."],
+    chose: "That's {n} for {who}.", clap: "*claps with two fingers* Oh, WELL done. Was that yours?", next: "*a new guest sits down at the back, in somebody else's jacket* …Is anybody eating that potato?", see: "…I just saw you. You were down THERE. You're {who}!", seen: "Shh. Eat. It's rude to go before dessert.",
+    what: "What does Lulu do?", whatOpts: ["Eat the potatoes", "Tell somebody about this", "\"I could do this better\""], eat: "They're good potatoes. That's the worst part.", tell: ["I'm telling. Somebody. EVERYBODY.", "Tell them we're expecting more people! We have so much food!"], better: ["*an old man at the end turns the projector off* …You could? I'm so tired. I've said 'excused' eleven thousand times.", "Sit here. This is the microphone. This is the lever. They pay by the potato. I'll be with the duck."],
+};
+/** 🎩 Running it. */
+export const HO = {
+    open: "Is this ON? …Good evening. Bibs, please. *she likes it. She hates that she likes it*", pick: "Excuse {who}", stop: "ENOUGH", first: "Somebody has to go, or they don't pay.", say: "Thank you for coming, {who}. You are excused.", paid: "{n} from the pearls.", ways: "Which lever?", wayName: { dome: "The dome", tongs: "The tongs", trap: "The floor", lights: "The lights", mail: "The crate", door: "The door", clock: "The clock", dumb: "The dumbwaiter", paint: "The portrait", cholent: "The lake", chairOff: "The chair", carpet: "The carpet" },
+    more: ["Again! AGAIN!", "One more! The brown one!", "It's early!"], after: ["{n}, madam. After the potatoes.", "They look at you differently down there, madam. I'd use the back."], none: "Nobody? They paid for SOMEBODY, madam. No matter. I'll tell them it was modern.",
+    raid: ["*a knock. Not a polite one* Health Department. And the Line Office. And a man about a duck.", "Who's in charge of this dinner? …Everybody's pointing at you, miss."], raidLulu: "They learned that from ME.", raidEnd: "Sit down, officer. You look hungry.",
+};
 export const L2 = {
     up: "Move up, please.",
     second: ["Good evening. Fewer of you. More elbow room.", "Bibs, please."],
@@ -118,5 +141,9 @@ export const NEWS = {
     ima: { won: "Four thousand coins and you look like you lost something. Sit. Who did you leave there? Who's still hungry?", dessert: "Eleven grown people too polite to get up, and YOU served the cake? That's how I raised you. Was it dry? Nineteen years. It was dry.", interval: "You were out to dinner and you came home HUNGRY? What kind of a house is that? I'm bringing kugel. Who's Nochum?", excused: "Your sleeve smells like laundry and you have soup in a napkin. I'm not asking. I'm asking. What happened?", left: "Mrs. somebody says you left a dinner in the middle without a coat. You have a coat? You left a COAT?" },
     won: { head: "LOCAL DRIVER WINS A DINNER", say: "She won't say what the game was. She keeps looking at people's plates." }, dessert: { head: "THE DINNER RAN LONG", say: "Course four hundred and twelve, then a sponge cake. 'Never show me a duck,' says one guest, very full." },
     out: "Dessert was served today. The house was very quiet after. Thank you for sitting with him.",
+    guest: { house: "We hope you liked the view. The potatoes send their love.", ima: "You PAID to watch people eat? You can watch me eat. For nothing. I'll even talk." },
+    told: { head: "POTATOES, A LEVER AND A DUCK", say: "Inspectors visited a private dinner. They were offered potatoes. They're still there. Dessert has been ordered by a judge.", house: "Thank you for telling people. We've had to buy more forks. The inspectors love the duck.", ima: "You told! Good. A person who sees and says nothing is also at the table." },
+    hosted: { house: "They'd like you back. They'd like it a bit faster.", ima: "Somebody told me my daughter has a LEVER. I said, not my daughter. Do you have a lever?" },
+    raided: { head: "LOCAL DRIVER RAN 'THE HOUSE'", say: "Eleven witnesses pointed at the same person, all at once. The judge called it 'very organized'.", house: "The house is closed for cleaning. The inspectors stayed. They're on course nine.", ima: "In the PAPER. With a LEVER. Give it back and come eat." },
     house: { won: "You won. We've put your bib on the wall. There's room on the wall.", dessert: "Dessert was a great success. Mr. Overby is showing the duck to the cat. The cat likes it.", interval: "Thank you for coming. The soup asked about you. Evening two is being laid.", excused: "You were excused. We hope you enjoyed being here. Did you enjoy it here? Please circle one: Yes.", left: "We have your coat. It isn't yours. We have it anyway." },
 };

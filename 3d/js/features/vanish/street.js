@@ -7,7 +7,7 @@ import { ensureModels, models } from "../../models.js";
 import { input, glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { tone, noise } from "../interiors/fx.js";
-import { dress } from "../gone/carts.js";
+import { dress, undress } from "../gone/carts.js";
 import * as R from "./rules.js";
 import { CASES, CORNERS, ORDER, SWITCH, TUNE, LULU, TEXT, ASK, SCARE, PLAN, SHOW, LINE, AFTER, PAIR } from "./data.js";
 import { PR, can, ask as askFriend, split, guestAt, guestLine, guestLabel } from "./pair.js";
@@ -15,7 +15,7 @@ import { S, F, V, live, here, free, her, holy, W, yaw, pick, fill, face, ME, say
 
 export const A = { who: "", p: null, at: null, hum: 4, sc: null, enter: null };           // who: "client" | "target"
 const job = () => S.job, C = () => CASES[(S.job || S.offer || S.trouble || {}).c], corner = () => CORNERS[((S.job || S.offer || S.trouble || {}).corner | 0) % CORNERS.length];
-const drop = () => { if (A.p) A.p.obj.removeFromParent(); A.p = null; A.who = ""; A.at = null; };
+const drop = () => { if (A.p) { undress(A.p); A.p.obj.removeFromParent(); } A.p = null; A.who = ""; A.at = null; };
 /** Who should be standing where, now. */
 function wanted() { if (!here()) return null; if (S.offer || (S.trouble && !S.job)) return { k: "client", d: C().a, at: corner() }; const j = job(); if (!j) return null; return j.step === "show" ? { k: "client", d: C().a, at: corner() } : { k: "target", d: C().t, at: C().t }; }
 function stand() {
@@ -32,7 +32,7 @@ export function frame(dt) {
 // ── 👀 a friend beside her sees whoever she's talking to (one small event when it starts, one when it ends): never an empty spot ──
 const SEEN = new Map(), PLACED = () => [...CORNERS, ...ORDER.map(id => CASES[id].t)];
 function share(on) { const w = wanted(), i = w ? PLACED().indexOf(w.at) : -1, c = ORDER.indexOf((S.job || S.offer || S.trouble || {}).c); if (on ? i < 0 || c < 0 : false) return; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("vanwith", on ? { k: w.k === "client" ? 0 : 1, c, i } : { x: 1 }); } catch (e) { /* alone */ } }
-const unsee = k => { const v = SEEN.get(k); if (v) { if (v.p) v.p.obj.removeFromParent(); SEEN.delete(k); } };
+const unsee = k => { const v = SEEN.get(k); if (v) { if (v.p) { undress(v.p); v.p.obj.removeFromParent(); } SEEN.delete(k); } };
 /** From a friend's side: k 0 = the client, 1 = the one who goes · c: whose case · i: where. Numbers only, looked up here. */
 export function heard(id, d) { unsee(id); if (!d || d.x || !SWITCH.on || !(ctx.town && ctx.town.active && ctx.town.id === "midwood")) return; const c = CASES[ORDER[d.c | 0]], at = PLACED()[d.i | 0]; if (!c || !at) return; const who = d.k ? c.t : c.a; if (A.p && A.name === who.name && A.at === at) return; const v = { p: null, t: 150 }; SEEN.set(id, v); ensureModels([who.key]).then(() => { if (SEEN.get(id) !== v) return; const p = v.p = spawnPerson(who.key, { colors: who.colors }), q = W(at.x, at.z); if (!d.k) dress(p, ["shades"]); p.obj.position.set(q.x, 0.05, q.z); p.obj.rotation.y = yaw(at.h); ctx.scene.add(p.obj); }).catch(e => oops("seen", e)); }
 export const seenTick = dt => { for (const [k, v] of SEEN) { if ((v.t -= dt) <= 0) unsee(k); else if (v.p) v.p.update(dt, {}); } };

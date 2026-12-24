@@ -16,6 +16,7 @@
 - **API:** `ctx.gone` (below) · `ctx.vanish` { on, job { c, step }, offer { c }, done [cases] }. `c` = `hum minutes ladder carrot endings`. A client from elsewhere (her computer): `ctx.vanish.debug.send(c)` is what the letter does today; say if you need it as API.
 - **Ends of the story:** each case once; the picture great/good (paid), so (half or argued), bad (nothing); then nothing, or one of the six `how`s. `home` in a file = another feature ended their hiding.
 - **Saved** (`f.vanish`): played days, the offer, the job (what's done to the room, the picture), the files, the open trouble. `f.gone.list`.
+- **While `ctx.late.gone`:** nobody writes, nobody waits, no complaint gets worse; a job she's in the middle of keeps. `late:back` → they start waiting then. In `estate/map.js`: the offer dies as a job, an open complaint as trouble (it comes back with her), the rest is hers.
 - **Calls it makes, all optional:** `ctx.missing.clue(text, { w, about, on: "lulu" })` for a sloppy picture and for a client who found out by himself. The front page, the marshals and "who's behind it" are `ci/missing`'s: nothing here opens a scandal. A person is `keep` while a file about them is open.
 
 ## `ctx.gone`: the contract (for ci/latelulu, ci/hungry, ci/drlulu, ci/oneinch, ci/nightred)

@@ -142,7 +142,7 @@ function build(rt) {
     rt.person("boss", X.who.key, { x: 0, z: 2.2, ry: Math.PI }, { name: X.who.name, colors: X.who.colors });
     if (r.stock > 0 && !X.build) { const v = X.visitors[(r.beats + 2) % X.visitors.length]; rt.person("cust", v.key, { x: -0.75, z: 0.35, ry: 0.15 }, { name: "a customer", colors: v.colors, faceLulu: false }); }
     const o = () => rt.byId.boss, tell = (r2, l) => r2.say(X.who.name, l, { emoji: X.emoji, color: acc, person: o() });
-    rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (!rt.disposed && o()) rt.bubble(r.stock ? pick(X.hi) : X.empty.split(". ")[0] + ".", o().p.obj, 3.4); } });
+    rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (!rt.disposed && o()) rt.bubble(r.stock || d.visit ? pick(X.hi) : X.empty.split(". ")[0] + ".", o().p.obj, 3.4); } });
     rt.every(9, 16, q => { if (!q.busy && !q.mode && q.byId.cust && d.r.stock > 0) q.bubble(pick(X.sells), o().p.obj, 3.6); }, { first: 8, mine: true });
     rt.hot({ id: "evilBoss", who: "boss", x: 0, z: 0.75, r: 1.25, label: `💬 ${X.who.name}`, action: q => boss(q, id, tell) });
     rt.hot({ id: "evilTill", x: 0.95, z: 0.7, r: 0.7, label: () => (d.r.till > 0 ? `Empty the till · +${fmt(d.r.till)} 💰` : "Look in the till"), action: q => {
