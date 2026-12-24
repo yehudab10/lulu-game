@@ -4,7 +4,7 @@ import { current } from "../interiors/engine.js";
 import { transit, enterRoom, arrive, cardHide } from "../abroad/kit.js";
 import { PL } from "../town/plan.js";
 import { LOT, RIDE, CAKE, OUT, SCRUB } from "./data.js";
-import { S, save, pick, putHer, herSay, W } from "./state.js";
+import { S, V, save, pick, putHer, herSay, W } from "./state.js";
 
 const ROOM = "ilstation";
 export const placeName = id => { const x = ctx.abroad.destinations().find(q => q.id === id); return x ? x.name : ""; };
@@ -20,7 +20,7 @@ function land(dest, spot, line, sub, hold = 1.4, after = null) {
         .then(ok => { if (!ok) ctx.abroad.startAbroad(); else if (after) after(); }), line, sub, hold);
 }
 /** Mizrahi's car, from anywhere over there. */
-export function goStation(line, sub) { leaveThen(() => transit(() => { at("jerusalem"); enterRoom(ROOM, { exit: toStreet }).then(ok => { if (!ok) { cardHide(); ctx.abroad.startAbroad(); } }); }, line, sub, 2.4)); }
+export function goStation(line, sub) { V.going = 1; leaveThen(() => transit(() => { at("jerusalem"); enterRoom(ROOM, { exit: toStreet }).then(ok => { if (!ok) { cardHide(); ctx.abroad.startAbroad(); } }); }, line, sub, 2.4)); }
 /** Out of the front door onto Yaffo. */
 export function toStreet() { out(door()); }
 function out(p, say = "") {

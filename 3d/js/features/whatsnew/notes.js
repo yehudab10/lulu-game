@@ -18,8 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-24 ──
-    { id: "il-station", date: "2026-12-24", kind: "small", emoji: "🚓", title: "The right to remain silent",
-      text: "Trouble in Israel ends at Sergeant Mizrahi's station now: tea, questions, a judge who loves to argue, and a birthday cake." },
+    { id: "il-rowa", date: "2026-12-24", kind: "small", emoji: "🏖️", title: "Row A, by the water",
+      text: "Sell seats on a free beach in Tel Aviv. If the inspector doesn't buy it, Sergeant Mizrahi has tea, questions and a hungry judge." },
     { id: "second-q", date: "2026-12-24", kind: "small", emoji: "🚇", title: "There are two of them now",
       text: "A second Q runs each way through Midwood, one a minute. People on the platform have nothing left to complain about. They'll find something." },
     { id: "piano-air", date: "2026-12-24", kind: "secret", emoji: "🎹", title: "The high part", hint: "A piano is heavier than air. Usually.",

@@ -1,6 +1,6 @@
 // What the station's tests share (features/iltrouble): a page that starts in an Israeli town, talking through a dialog, walking in the room.
 exports.base = (town = "jerusalem", o = {}) => Object.assign({ viewport: { width: 844, height: 390 }, hasTouch: true,
-  query: `&enable=iltrouble,ilbeach,abroad,jerusalem,telaviv,interiors,town,foot,world,places,homes,phone,pins,law,ilhotel,soldiers,useit,perks&randomCalls=0&abroad=il&town=${town}`,
+  query: `&enable=iltrouble,ilbeach,atmos,abroad,jerusalem,telaviv,interiors,town,foot,world,places,homes,phone,pins,law,ilhotel,soldiers,useit,perks&randomCalls=0&abroad=il&town=${town}`,
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } } }, o);
 exports.kit = (t, town = "jerusalem") => {

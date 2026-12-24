@@ -60,12 +60,14 @@ let slow = 0;
 hook("hud", dt => {
     if (!live()) return; const onIt = ctx.state === "footRun" && !ctx.paused; if (onIt) S.play += dt; if ((slow += dt) < 0.4) return; const step = slow; slow = 0;
     try {
+        // (gone in the middle of it some other way — the sherut from her phone, a friend's group: that's walking out on them)
+        if (S.case && !S.case.wait && (S.case.phase === "ask" || S.case.phase === "ways") && !V.rt && !V.going && (onIt || ctx.state === "interior") && (V.out = (V.out || 0) + step) > 3) { V.out = 0; const c = S.case; S.case = null; S.slip = { case: { what: c.what, kind: c.kind, cost: c.cost, who: c.who, where: c.where }, at: S.play }; tire("slipped"); log("gone"); emit("iltrouble:free", { how: "slipped", kind: c.kind, cost: c.cost }); }
         vouchTick();
         if (V.scarf && onIt && (V.scarf -= step) <= 0) { V.scarf = 0; text(TEXTS.slip); }
         if (V.call && onIt && (V.call -= step) <= 0) { if (free()) { V.call = 0; if (!caught({ what: "running into half of Yaffo", kind: "bump", who: "Two very tired nineteen-year-olds" })) V.call = 0; } else V.call = 1.5; }
     } catch (err) { console.error("[iltrouble]", err); }
 });
-on("title", () => { V.call = 0; V.scarf = 0; V.busy = false; });
+on("title", () => { V.going = 0; V.out = 0; V.call = 0; V.scarf = 0; V.busy = false; });
 
 ctx.iltrouble = {
     get on() { return live(); }, caught, get held() { return !!S.case; }, get wanted() { return !!S.slip; }, get visits() { return S.n; }, get slips() { return S.slips; },

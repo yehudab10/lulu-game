@@ -37,7 +37,7 @@ const plate = (he, en, bg, fg) => (g, w, h) => { g.fillStyle = bg; rrect(g, 0, 0
 
 function build(rt) {
     const D = dresser(rt), d = rt.data, wall = "#D9E3E1", dado = "#7FA3A8", wood = "#8D6B4A", low = D.low;
-    V.rt = rt; rt.bounds = { x0: -RW / 2 + 0.35, x1: RW / 2 - 0.35, z0: -RD / 2 + 0.4, z1: RD / 2 - 0.35 }; rt.cols.length = 0;
+    V.rt = rt; V.going = 0; rt.bounds = { x0: -RW / 2 + 0.35, x1: RW / 2 - 0.35, z0: -RD / 2 + 0.4, z1: RD / 2 - 0.35 }; rt.cols.length = 0;
     const col = (id, x, z, w, dd) => rt.cols.push({ id, x0: x - w / 2, x1: x + w / 2, z0: z - dd / 2, z1: z + dd / 2, on: true });
     // the shell: green-grey to the shoulder, tired white above it, a pipe that goes nowhere
     D.cluster("shell", { wall: true }); D.box(RW, 0.06, RD, "#A79F8F", 0, -0.03, 0); D.box(RW, HT, 0.14, wall, 0, HT / 2, RD / 2 + 0.07);

@@ -29,7 +29,7 @@ function grime(seed, col) {
 function crate(i) {
     const [col, dirt] = CRATES[i % CRATES.length], k = new Kit(), g = new THREE.Group(), dark = "#" + new THREE.Color(col).offsetHSL(0, 0, -0.1).getHexString();
     for (let j = 0; j < 5; j++) k.box(CW, 0.1, 0.03, j % 2 ? col : dark, 0, -CH / 2 + 0.06 + j * 0.125, 0); for (const s of [-1, 1]) { k.box(0.05, CH, 0.3, dark, s * CW / 2, 0, -0.14); } k.box(CW, 0.04, 0.3, dark, 0, -CH / 2, -0.14); k.box(CW, 0.04, 0.3, col, 0, CH / 2, -0.14); g.add(k.build("Crate", { shadow: true }));
-    const c = grime(i + S.n * 3, dirt), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.95 })); m.position.z = 0.022; m.name = "Grime"; g.add(m); g.userData = { c, t, m, grid: new Uint8Array(GX * GY), n: 0 }; return g;
+    const c = grime(i + S.n * 3, dirt), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.95, emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 0.3 })); m.position.z = 0.022; m.name = "Grime"; g.add(m); g.userData = { c, t, m, grid: new Uint8Array(GX * GY), n: 0 }; return g;
 }
 const freeCrate = g => { g.removeFromParent(); g.traverse(o => { if (!o.isMesh) return; if (o.name === "Grime") { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } else if (o.userData.ownGeometry) o.geometry.dispose(); }); };
 
