@@ -62,7 +62,7 @@ async function cast(from) {
         say1(L.objective.replace("{who}", PEOPLE[ten].looks) + ".");
     } };
 }
-const say1 = (t, o) => { const f = F(); if (ctx.foot.say && f && f.lulu) ctx.foot.say(o || f.lulu.obj, t, 3.6); };
+const say1 = (t, o) => { const f = F(); if (ctx.foot.say && f && f.lulu) ctx.foot.say(o || f.lulu.obj, t, 3.6, { own: true }); };
 const near = () => { const P = ctx.foot && ctx.foot.pos; if (!P || !HUNT.on || HUNT.got) return null; let b = null, d = 2.6; for (const q of HUNT.list) { if (q.asked) continue; const k = Math.hypot(q.p.obj.position.x - P.x, q.p.obj.position.z - P.z); if (k < d) { d = k; b = q; } } return b; };
 /** She asks one of them. */
 export function askOne(q = near()) {

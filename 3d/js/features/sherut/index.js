@@ -15,7 +15,7 @@ import { current } from "../interiors/engine.js";
 import { transit, enterRoom, arrive } from "../abroad/kit.js";
 import { region, S as AB } from "../abroad/region.js";
 import { friends } from "../together/where.js";
-import { SWITCH, ROOM, RIDE, CITY, ROUTES, L } from "./data.js";
+import { SWITCH, ROOM, RIDE, CITY, ROUTES, PEOPLE, L } from "./data.js";
 import { S, R, castOf, newness, nap, deal } from "./cabin.js";
 import { ask, label, HUNT, drop, streetDebug } from "./street.js";
 
@@ -36,12 +36,15 @@ export function landsOf(from, to) {
     return STOPS.has(from) ? a.slice().reverse().concat(mid || [], z) : a.concat(mid || [], z);
 }
 const now = () => Math.floor((ctx.worldClock && ctx.worldClock.now ? ctx.worldClock.now() : Date.now()) / 1000);
-/** A friend's van for the same place that only just left: she gets on that one. → { key, t0 } | null */
-function friendsVan(from, to, time) {
-    for (const u of friends()) {
-        const p = ctx.party.peer(u), a = p && p.x && Array.isArray(p.x.in) ? p.x.in : null; if (!a || a[0] !== ROOM || p.m !== 7) continue;
-        const m = /^(\w+)-(\w+)-(\d+)-(\d+)(?:-(\w*))?$/.exec(String(a[1] || "")); if (!m || m[1] !== from || m[2] !== to) continue;
-        const t = now() - +m[3]; if (t >= -5 && t < time * RIDE.join) return { key: a[1], seed: m[4], t0: +m[3], t, tenth: m[5] || null };
+/** This ride's own name (≤ 40 letters: it goes over the wire as the room's copy): from.to.when.seed.tenth */
+const keyOf = (from, to, t0, seed, ten) => [from, to, t0.toString(36), (+seed).toString(36), ten ? Object.keys(PEOPLE).indexOf(ten).toString(36) : ""].join(".");
+/** Somebody's van for the same place that only just left (a friend's first): she gets on that one. → { key, seed, t0, t, tenth } | null */
+function someonesVan(from, to, time) {
+    const ins = []; for (const u of friends()) { const p = ctx.party.peer(u); if (p && p.x && p.m === 7 && Array.isArray(p.x.in)) ins.push(p.x.in); }
+    try { const M = ctx.mpNet && ctx.mpNet.MP; if (M) for (const p of Object.values(M.peers)) if (Array.isArray(p.in) && M.clock - p.lastPacket < 6) ins.push(p.in); } catch (e) { /* offline */ }
+    for (const a of ins) {
+        if (a[0] !== ROOM) continue; const m = String(a[1] || "").split("."); if (m.length !== 5 || m[0] !== from || m[1] !== to) continue;
+        const t0 = parseInt(m[2], 36), t = now() - t0; if (t >= -5 && t < time * RIDE.join) return { key: a[1], seed: String(parseInt(m[3], 36)), t0, t, tenth: m[4] ? Object.keys(PEOPLE)[parseInt(m[4], 36)] || null : null };
     }
     return null;
 }
@@ -50,9 +53,9 @@ function ride({ from, to, pay = 0, tenth = null } = {}) {
     if (!isOn() || R.cur || !to) return false;
     const st = STOPS.get(to) || STOPS.get(from), D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false;
     from = from || "telaviv"; const lands = landsOf(from, to), time = st ? st.secs || RIDE.stop : bg || from === "benGurion" ? RIDE.airport : RIDE.city, t10 = tenth || HUNT.got || null;
-    const F = friendsVan(from, to, time); let c;
+    const F = someonesVan(from, to, time); let c;
     if (F) c = Object.assign({}, F);
-    else { let best = null; for (let i = 0; i < 14; i++) { const seed = String(Math.floor(Math.random() * 1e6)), n = newness(seed, t10, lands); if (!best || n > best.n) best = { seed, n }; } const t0 = now(); c = { seed: best.seed, t0, t: 0, tenth: t10, key: `${from}-${to}-${t0}-${best.seed}${t10 ? "-" + t10 : ""}` }; }
+    else { let best = null; for (let i = 0; i < 14; i++) { const seed = String(Math.floor(Math.random() * 1e6)), n = newness(seed, t10, lands); if (!best || n > best.n) best = { seed, n }; } const t0 = now(); c = { seed: best.seed, t0, t: 0, tenth: t10, key: keyOf(from, to, t0, best.seed, t10) }; }
     drop(); R.cur = Object.assign(c, { from, to, name: nameOf(to), lands, time, pay, landed: () => (bg || STOPS.has(to) || !ctx.town || !ctx.town.towns || !ctx.town.towns[to] ? true : ctx.town.prebuildFar(to, 4)) });
     S.n++; saveSoon(); emit("sherut:ride", { phase: "on", from, to });
     transit(() => { Promise.resolve(enterRoom(ROOM, { exit: off })).then(ok => { if (ok === false && R.cur) off(); }); }, `🚐 → ${R.cur.name}`, L.card.on, 0.7);
