@@ -35,7 +35,7 @@ export function lendHand(c, done) {
         if (cost < best) { best = cost; at = { x, z, b }; }
     }
     const L = HAND.on = { t: 0, n: 0, hits: 0, beat: -1, hit: -1, from: null, shot: null, port: null, ended: false }, S = shovel(), dirt = [];
-    const n = { x: Math.sin(at.b), z: Math.cos(at.b) }, head = new THREE.Vector3(at.x, 1.5, at.z), hand = new THREE.Vector3(job.x, 0.6, job.z);
+    const n = { x: Math.sin(at.b), z: Math.cos(at.b) }, head = new THREE.Vector3(at.x, 1.5, at.z), hand = new THREE.Vector3(job.x + n.x * 0.4, 0.95, job.z + n.z * 0.4);
     const end = ok => { if (L.ended) return; L.ended = true; HAND.on = null; S.off(); for (const d of dirt) { d.m.removeFromParent(); d.m.geometry.dispose(); d.m.material.dispose(); } H.prompt(""); done({ done: ok, hits: L.hits, who: lead && lead.p.obj.visible ? lead.p.obj : null }); };
     const throwDirt = good => {
         const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09, 0), new THREE.MeshStandardMaterial({ color: "#6D4C41", roughness: 1 })), w = good ? null : any(crew);
@@ -73,7 +73,7 @@ export function lendHand(c, done) {
         },
         camera(dt) {
             const port = ctx.camera.aspect < 1;
-            if (!L.shot || L.port !== port) { L.port = port; L.shot = shotOf({ x: at.x, z: at.z, nx: n.x, nz: n.z }, hand, head, 0, port ? 1 : 0, [140, -140, 120, -120, 160, -160, 95, -95, 70, -70], port ? 4.6 : 3.7, [...sc.people.map(m => m.p.obj), sc.veh]); }
+            if (!L.shot || L.port !== port) { L.port = port; L.shot = shotOf({ x: at.x, z: at.z, nx: n.x, nz: n.z }, hand, head, 0, port ? 1 : 0, [140, -140, 120, -120, 160, -160, 95, -95, 70, -70], port ? 4.6 : 3.7, sc.people.map(m => m.p.obj), [1.6, 2.4]); }
             ctx.cam.cinematic(L.shot.from, L.shot.look, dt, 6, port ? 54 : 46, { see: head });
             return true;
         },

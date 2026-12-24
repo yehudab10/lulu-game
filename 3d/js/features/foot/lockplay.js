@@ -101,16 +101,21 @@ export async function voice(who, { night = false, force = null } = {}) {
 }
 
 /** Beside the door, a little out: the bearing from which nothing stands before her face or her hand. */
-export function pick(o, hand, head, y0, i, angles = LOCK.angles, D = LOCK.dist[i], skip = []) {
+export function pick(o, hand, head, y0, i, angles = LOCK.angles, D = LOCK.dist[i], skip = [], ups = [1.55]) {
     const look = hand.clone().lerp(head, 0.55); look.y = y0 + (i ? 1.0 : 1.18);
-    const me = ctx.foot && ctx.foot.obj, solids = solidNear(new THREE.Vector3(o.x, y0 + 1, o.z), 5, [me, ...skip]), d = new THREE.Vector3(), c = ctx.camera.position;
+    const me = ctx.foot && ctx.foot.obj, solids = solidNear(new THREE.Vector3(o.x, y0 + 1, o.z), D + 2.5, [me, ...skip]), d = new THREE.Vector3(), c = ctx.camera.position;
     let best = null;
-    angles.forEach((deg, n) => {
-        const a = deg * Math.PI / 180, dx = o.nx * Math.cos(a) - o.nz * Math.sin(a), dz = o.nz * Math.cos(a) + o.nx * Math.sin(a), from = new THREE.Vector3(look.x + dx * D, y0 + 1.55, look.z + dz * D);
+    // (`skip`: people she's with, not walls: but a lens in somebody's back, or looking through him at her, costs)
+    const between = f => skip.reduce((q, m) => { const x = m.position.x, z = m.position.z, hx = head.x - f.x, hz = head.z - f.z, L2 = hx * hx + hz * hz, t = Math.max(0, Math.min(1, ((x - f.x) * hx + (z - f.z) * hz) / L2)); return q + (Math.hypot(x - f.x, z - f.z) < 1.5 ? 6 : t < 0.85 && Math.hypot(x - f.x - hx * t, z - f.z - hz * t) < 0.5 ? 3 : 0); }, 0);
+    ups.forEach((up, m) => angles.forEach((deg, n) => {
+        const a = deg * Math.PI / 180, dx = o.nx * Math.cos(a) - o.nz * Math.sin(a), dz = o.nz * Math.cos(a) + o.nx * Math.sin(a), from = new THREE.Vector3(look.x + dx * D, y0 + up, look.z + dz * D);
         let lim = D; for (const p of [head, hand, look]) { d.subVectors(from, p); const l = d.length(); d.divideScalar(l); const r = rayLim(solids, p, d, l); if (r < l - 0.05) lim = Math.min(lim, r * D / l); }
-        const cost = (lim >= D - 0.05 ? 0 : 20 - lim * 4) + n * 0.12 + Math.hypot(from.x - c.x, from.z - c.z) * 0.05;
-        if (!best || cost < best.cost) best = { cost, from: from.clone().sub(look).setLength(Math.max(1.2, Math.min(D, lim - 0.15))).add(look), look, deg, lim };
-    });
+        // (the street's own walls — trees, benches, a parked van — pull ctx.cam.cinematic's lens in: ask them too)
+        try { const c2 = ctx.cam.clear(look, from), l2 = look.distanceTo(from); if (c2 < l2 - 0.05) lim = Math.min(lim, c2); } catch (e) { /* */ }
+        const at = from.clone().sub(look).setLength(Math.max(1.2, Math.min(D, lim - 0.15))).add(look);
+        const cost = (lim >= D - 0.05 ? 0 : 20 - lim * 4) + n * 0.12 + m * 0.8 + between(at) + Math.hypot(from.x - c.x, from.z - c.z) * 0.05;
+        if (!best || cost < best.cost) best = { cost, from: at, look, deg, lim };
+    }));
     return best;
 }
 export const lockDebug = { get cur() { return cur; } };
