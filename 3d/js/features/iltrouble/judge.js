@@ -1,7 +1,7 @@
 // features/iltrouble/judge.js — ⚖️ THE JUDGE. Shoshi turns the sign around and the table is a court. Judge Pilpel comes in with a sandwich, makes a point, and wants to
 // be argued with. She picks what to say (the judge's mood and the hole in the judge's own point decide how it lands), and then has to get it IN: the judge talks,
 // takes a breath, talks — ✋ in the breath. Talking over her is a sin, except on the days she wants a fight.
-import { css } from "../../core/ctx.js";
+import { ctx, css } from "../../core/ctx.js";
 import { tone } from "../interiors/fx.js";
 import { TUNE, JUDGE, STYLES, MOODS, REPLY, VERDICT, BENCH, COURTUP } from "./data.js";
 import { pointsFor, score, verdict } from "./rules.js";
@@ -53,6 +53,8 @@ export async function hearing(rt, C) {
         for (let i = 0; i < 2; i++) tone(140, 0.09, "square", 0.14, 70, i * 0.22);
         await rt.say(JUDGE.name, M.open[S.n % M.open.length], o); if (rt.disposed) return null;
         const pts = pointsFor(C.kind, S.last.points), used = [], facts = C.facts.slice(); let sum = 0;
+        // (ctx.guys: somebody who owes her one and knows the judge — said once, before the arguing: it's worth a good answer, or costs one)
+        const G = ctx.guys; if (G && G.drop && !d.dropped && G.all && G.all().some(q => (q.does || []).includes("judge") && G.owes(q.id))) { d.dropped = 1; let r = null; try { r = await G.drop("judge", { name: JUDGE.name, emoji: JUDGE.emoji, color: JUDGE.color, person: J }); } catch (e) { console.error("[iltrouble] guys", e); } if (rt.disposed) return null; if (r) { sum += r.ok ? 3 : -1; log("name", { ok: !!r.ok }); } }
         for (let i = 0; i < pts.length; i++) {
             const p = pts[i], order = STYLES.slice().sort(() => Math.random() - 0.5), rows = order.map(s => [p.a[s], s]), B = facts.length ? BENCH.find(b => b.id === facts[0]) : null; if (B) rows.unshift([`“${B.fact}”`, "fact"]);
             J.p.act && J.p.act("point"); let k = await rt.choose(JUDGE.name, p.say, rows.map(r => r[0]), o); if (rt.disposed) return null; if (k < 0) k = 0; const style = rows[k][1]; if (style === "fact") facts.shift();
