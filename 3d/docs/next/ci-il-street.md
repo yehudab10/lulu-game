@@ -15,6 +15,8 @@ The shared plan: `ISRAEL2.md` (8, 16, 17). What it is now: FEATURES.md › ilstr
 - **How rare is snow:** 1 winter day in 8 (about 12 a winter), every 35 minutes of that day, so half an hour there always has it. Ruchie texts her at home that day if she's been to Israel. The first ones:
   25, 27, 28 and 30 December 2026.
 - **LOW:** the falling snow is the atmosphere's one draw; the white is a few sums in the town's own materials, patched only on a snow day; one scene of people instead of two.
+- **The old stand** stands at z −158.4 on Agrippas: at −154.8 the street lamp at (−118.3, −154) stood between the lens and her counter.
+- **The trams stop at the story's moment** (`haltAt()`), not when each screen got round to it. A hidden tram (between two runs) keeps its last z: compare only the visible ones.
 
 ## Not done
 - The falafel stands aren't shared: a friend sees her working, but each player has her own war. A shared one needs claims (MULTIPLAYER.md › 4).
