@@ -157,12 +157,12 @@ module.exports = {
     await g(`ctx.shops.enterShop("pizza")`);
     t.check("🍕 into the pizza shop", await t.until(`__lulu3d.state === "interior" && ${roomUp}`, "inside", 60000));
     await t.frames(60);
-    await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "good:knots"); rt.use(h); return true; })()`);
+    await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "good:knots"); rt.lulu.obj.position.set(h.x, 0, h.z); rt.use(h); return true; })()`);
     await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="knots"]')`, "the menu card", 5000);
     t.check(`🤏 "Pocket it" is on the pizza shop's menu card too (${await btn("lift")})`, /Pocket it/.test((await btn("lift")) || ""));
     const sl0 = await g(`${LF}.S.seen`), W5 = await coins();
     // (ci/seenplay: she waits till he looks away — or thinks better of it, or can't wait)
-    const card = async () => { await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "good:knots"); rt.use(h); return true; })()`); await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="knots"]')`, "the menu card", 5000); };
+    const card = async () => { await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "good:knots"); rt.lulu.obj.position.set(h.x, 0, h.z); rt.use(h); return true; })()`); await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="knots"]')`, "the menu card", 5000); };
     await press("lift"); await W.pocket(t, "leave");
     t.check("🤏 she thinks better of it: nothing taken, nothing seen", await t.until(`!__interiors.room.mode && !__interiors.room.camFn`, "off", 6000) && await g(`${LF}.S.seen`) === sl0 && await g(`${LF}.RUN.log.slice(-1)[0].ev`) === "left"); await t.frames(40);
     await g(`(${LF}.RUN.force = false, true)`); await card(); await press("lift"); await W.pocket(t, "look");
