@@ -13,7 +13,7 @@ export const SHOPS = {
     zipper: { town: "jerusalem", at: { x: 130.2, z: -20, nx: -1, nz: 0 }, he: "רופאת הרוכסנים", en: "THE ZIPPER DOCTOR · walk-ins, no fashion", street: "HaNevi'im St", icon: "🧥", price: 6,
         pal: { wall: "#DCE9EC", floor: "#9FB4BA", trim: "#B23A48", sign: "#FFFFFF", fg: "#B23A48", awn: "#B23A48" }, hours: [8.5, 21],
         who: { name: "Dr. Tzippora", key: "town_mom", colors: { Top: "#ECEFF1", Bottom: "#37474F", Hair: "#6D4C41" }, emoji: "🩺", color: "#B23A48" },
-        hi: ["Shh. There's a parka in recovery.", "Is it an emergency? Is it… down there? Everybody whispers it."], bye: ["Zip slowly. Think of me.", "Buttons are for people who've given up."],
+        hi: ["Shh. There's a parka in recovery.", "Is it an emergency? Is it… stuck? You can say it. Everybody whispers it."], bye: ["Zip slowly. Think of me.", "Buttons are for people who've given up."],
         ask: "Three patients and my hands are tired. You pull. Not hard! We don't FORCE a zipper. We persuade it.", go: "🧥 I'll operate", small: "Are you a real doctor?",
         chat: ["Of zippers? The realest. Eleven thousand saved. We lost one. A tent. I don't talk about the tent.", "People throw away a whole coat because one little tooth is unhappy. One tooth! Would you throw away an uncle?"],
         patients: [["A parka. Male. Forty. Closed since Purim.", "He's breathing! Look at him OPEN and CLOSE!"], ["A suitcase. She was sat on. By a family.", "She's stable. No more sitting."], ["This one's a child's coat. Gentle. He has a bus.", "He'll make his bus. You have good hands."]],

@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "93209c74546807eb",
+ "key": "9356d5b5e4afca83",
  "builds": [
   {
-   "at": 1798102682745,
+   "at": 1798102733446,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.c755946f01.js",
@@ -71,8 +71,8 @@
     "abroad-region.3a06681196.js",
     "jerusalem-clock.8eff67ddb4.js",
     "sherut-index.e74d8c48fa.js",
-    "ilhotel-data.d10ceed304.js",
-    "react-walkup.af7db1c621.js",
+    "ilhotel-data.597fb56d1e.js",
+    "react-walkup.658b7b6e9d.js",
     "sem-rooms.7f51ecdf85.js",
     "highlife-index.1b2c047f69.js",
     "farm-animals.0b1a0fa410.js",
@@ -127,10 +127,10 @@
     "bigshot-state.df12807d0b.js",
     "misrad-lines.2460b73ce4.js",
     "app.62e0dc4b6f.js",
-    "rooms.540eebdac4.js",
-    "pieces.6852d47bed.js",
     "net.45bf7febb2.js",
     "names.e4d6ab168e.js",
+    "rooms.540eebdac4.js",
+    "pieces.6852d47bed.js",
     "phone.225d9e633c.js",
     "main.26c5b95cd1.js"
    ]

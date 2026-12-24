@@ -137,7 +137,7 @@ export const PEACEFUL = { s: ["He's in MY kitchen, measuring my HANDS. I've neve
 // ── her own ──
 export const OWN = {
     sell: { s: ["Mami. Sit. My knees and I had a talk. Take the stand. Somebody should shout who still has knees.", "Not for free! I'm sentimental, not a museum."], r: ["The numbers say stop. I checked them four times. I'd rather it was you.", "I've prepared a document. It's one page. I cried on the second copy."] },
-    third: "A third stand. Between two brothers. In the MIDDLE. That's either a business or a hostage situation.",
+    third: "A third stand. Between two brothers. In the MIDDLE. That's either a business or a wedding seat.",
     buy: "🔑 Buy it", no: "👋 Not today",
     prep: "How many portions?", price: "And the price?", open: "Open up!",
     left: n => `${n} portions left over. The pigeons are catering a wedding.`, sold: "Sold out! SOLD OUT! There's a man licking the counter!", dear: "They read the price. They laughed. They took a PICTURE of the price.",
