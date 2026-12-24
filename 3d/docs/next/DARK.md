@@ -52,6 +52,9 @@ So: build 1, 2, 5, 6, 8, 9, 10. **Not chosen, do not build:** 3 the other Lulu (
   down in the elevator. What she makes him say is what the company does (corporate's books, the market hears of it like everybody: never a tip that's free money). He wakes up and loves it, or finds out, or she keeps doing it.
 
 ## The lines, for all seven
+
+- **Nothing that looks like how our people mourn or wait for somebody taken:** no missing posters or flyers, no faces on poles, ribbons, candles or vigils, nobody counts days, and **no empty, saved or set-aside chair or place at a table for somebody who's gone** (that is the hostages' chair; coordinator, 2026-12-24). The town is nosy, never grieving.
+- **Nothing that adds up to the Holocaust,** however innocent each piece is: where people go in and don't come out, no heaps or rows of hats, shoes, glasses, suitcases or clothes left behind, no bunks, no uniforms or numbers on people, no ovens, smoke, chimneys, showers, soap, trains or lampshades near it (coordinator, 2026-12-24). A cartoon can be as frightening as it likes about soup, kugel and landlords.
 Dark means dread, greed, betrayal and a terrible idea carried out politely. The camera may believe the worst; the truth is always that nobody died and nobody was hurt.
 No death, blood, gore, bodies, real weapons or how-to; **no suicide or self-harm, not as a hint, a joke or a misunderstanding** (number 1 is an accident at sea, staged, and a swim). No sexual content, always modest clothes. No child in any of it, no animal hurt. Nothing holy a prop, a gag, a
 reward or a place for this: no funeral, shiva, kaddish, stone, shul or rabbi in number 1 (an evening with bad speeches and good food). No jokes AT Jews: no money or greed stereotype (the greedy one is a person, not a type), no noses. No real people, no politics. In Israel: no borders, conflict, soldiers in it, and nobody is

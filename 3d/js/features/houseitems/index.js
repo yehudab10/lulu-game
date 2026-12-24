@@ -724,7 +724,7 @@ ctx.houseitems = {
     /** Is something in her hand (on foot)? The pepper spray yields the item button to it. */
     get inHand() { return onFoot() && (!!cur() || pocketed() || !!ext()) && ctx.enabled(ID); },
     /** Something else she carries (see CARRY above) · what of it is in her hand · put it there / away. */
-    addCarry(def) { CARRY.push(def); LENT.set(def.id, def.make); }, get carrying() { return onFoot() && ext() ? R.ext : ""; }, hold(id) { R.ext = id || ""; R.chipKey = ""; syncProp(true); },
+    addCarry(def) { CARRY.push(def); if (!LENT.has(def.id)) LENT.set(def.id, def.make); }, get carrying() { return onFoot() && ext() ? R.ext : ""; }, hold(id) { R.ext = id || ""; R.chipKey = ""; syncProp(true); },
     /** What the press would do here now (the hand chip) → { verb, label, lose, asked } | null. */
     plan: () => { const p = onFoot() ? plan() : null; return p ? { verb: p.verb, label: p.label, lose: !!p.lose, asked: !!p.asked, target: p.target ? p.target.kind || true : null } : null; },
     get away() { return pocketed(); },

@@ -372,16 +372,18 @@ const dentHead = (k, c) => head(k, L.dentLab, { dents: [clamp(c.dents, 0, TUNE.d
 function bodyCard(f, t) {
     const c = cond(t.key);
     const redress = () => { t.obj.userData.careSig = null; dress(t.obj, t.key); };
+    // ☂️ (features/insure: with a policy on her car Nebech pays its part of a dent right at the counter)
+    const INS = ctx.insure && ctx.insure.on ? ctx.insure : null, each = INS ? INS.dent(PRICE.dent) : PRICE.dent, theirs = PRICE.dent - each, desc = d => (theirs > 0 ? INS.debug.L.dent(theirs) : d);
     return {
         title: titleOf("body", f),
         head: () => dentHead(t.key, c),
         tiles: [
-            { id: "one", icon: art("hammer"), name: L.fixTile, price: PRICE.dent, desc: L.fixDesc,
+            { id: "one", icon: art("hammer"), name: L.fixTile, price: each, desc: desc(L.fixDesc),
                 state: () => (c.dents > 0 ? "buy" : "na"), act: () => cardSay(L.noDents),
-                buy: () => { const r = buyExtra(ID, "dent", PRICE.dent); if (!r.ok) return r; fix(t.key, 1); redress(); served("body", t.key, "one", PRICE.dent); said(f, pick(L.fixed), "hammer"); return { ok: true }; } },
-            { id: "all", icon: art("toolbox"), name: L.fixAllTile, get price() { return PRICE.dent * Math.max(1, c.dents); }, desc: L.fixAllDesc,
+                buy: () => { const r = buyExtra(ID, "dent", each); if (!r.ok) return r; fix(t.key, 1); if (theirs) INS.dentPaid(theirs); redress(); served("body", t.key, "one", each); said(f, pick(L.fixed), "hammer"); return { ok: true }; } },
+            { id: "all", icon: art("toolbox"), name: L.fixAllTile, get price() { return each * Math.max(1, c.dents); }, desc: L.fixAllDesc,
                 state: () => (c.dents > 1 ? "buy" : "na"), act: () => cardSay(c.dents ? L.fixDesc : L.noDents),
-                buy: () => { const p = PRICE.dent * c.dents; const r = buyExtra(ID, "dents", p); if (!r.ok) return r; fix(t.key, c.dents); redress(); served("body", t.key, "all", p); said(f, pick(L.fixed), "toolbox"); return { ok: true }; } },
+                buy: () => { const p = each * c.dents, k = c.dents; const r = buyExtra(ID, "dents", p); if (!r.ok) return r; fix(t.key, c.dents); if (theirs) INS.dentPaid(theirs * k); redress(); served("body", t.key, "all", p); said(f, pick(L.fixed), "toolbox"); return { ok: true }; } },
             { id: "diy", icon: art("plunger"), name: L.diyTile, price: PRICE.diy, desc: L.diyDesc,
                 state: () => (c.dents > 0 ? "buy" : "na"), act: () => cardSay(L.noDents),
                 buy: () => {
