@@ -44,7 +44,7 @@ const spots = [
     { r: 2.2, first: true, short: "PSST", pos: () => (free() && S.folk.zalmen && !SV.own ? Lot.world(S.folk.zalmen.home.x, 0, S.folk.zalmen.home.z) : null), label: () => "🤫 PSST", act: () => Talk.zalmen() },
     { r: 1.9, short: "CLIMB DOWN", door: true, pos: () => (free() && Lot.herPlot() ? place(Lot.herPlot()) : null), label: () => "🛖 CLIMB DOWN", act: () => enter() },
     { r: 1.9, short: "CLIMB DOWN", door: true, pos: () => (free() && !rest() ? place("show") : null), label: () => "🛖 THE SHOW BUNKER", act: () => enter(true) },
-    { r: 1.8, short: "KNOCK", pos: () => { if (!free()) return null; const p = ctx.foot.pos; for (const q of PLOTS) if (q.who && q.n !== Lot.herPlot()) { const w = place(q.n); if (Math.hypot(w.x - p.x, w.z - p.z) < 1.8) { V.k = q.n; return w; } } return null; }, label: () => `✊ KNOCK · ${PLOTS[V.k - 1].who}`, act: () => knock(V.k) },
+    { r: 1.8, short: "KNOCK", pos: () => { if (!free()) return null; const p = ctx.foot.pos; for (const q of PLOTS) if (q.who && q.n !== Lot.herPlot()) { const w = place(q.n); if (Math.hypot(w.x - p.x, w.z - p.z) < 1.8) { V.k = q.n; return w; } } return null; }, label: () => { const q = PLOTS[V.k - 1]; return q ? `✊ KNOCK · ${q.who}` : "✊ KNOCK"; }, act: () => knock(V.k) },
 ];
 /** The neighbors: they're down there, and they'd like it to stay that way. */
 function knock(n) {

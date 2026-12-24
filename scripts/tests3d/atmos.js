@@ -11,7 +11,7 @@ module.exports = {
     const g = t.game;
     const info = () => g(`ctx.atmos.info()`);
     t.check("service is up", await g(`!!ctx.atmos && typeof ctx.atmos.info === "function"`));
-    const kids0 = await g(`ctx.scene.children.filter(o => o.name !== "chunk").length`);
+    const kids0 = await g(`ctx.scene.children.filter(o => o.name !== "chunk" && !/^landmark:/.test(o.name)).length`);
 
     // ── Cruise: the clock runs ─────────────────────────────────────────
     await g(`(ctx.atmos.debug.time("morning"), L3.startRun({ mode: "cruise", s: 560 }))`);
@@ -143,7 +143,7 @@ module.exports = {
     t.check("title: rain + lights + life cleared", !I.weather.rainVisible && I.lights.glows === 0 && I.lights.windowGlow === 0 && I.life.birds === 0 && !I.life.plane && I.life.balloons === 0,
       JSON.stringify({ rain: I.weather.rainVisible, glows: I.lights.glows, win: I.lights.windowGlow, birds: I.life.birds, bal: I.life.balloons }));
     t.check("title: the road is dry again", I.weather.roadRough > 0.85, `rough ${I.weather.roadRough}`);
-    const kids1 = await g(`ctx.scene.children.filter(o => o.name !== "chunk").length`); const names1 = await g(`ctx.scene.children.filter(o => o.name !== "chunk").map(o => (o.name || o.type) + (o.visible ? "" : "(h)") + (o.material ? ":" + (o.material.name || o.material.type) : "")).sort()`); let kidsWhat = "";
+    const kids1 = await g(`ctx.scene.children.filter(o => o.name !== "chunk" && !/^landmark:/.test(o.name)).length`); const names1 = await g(`ctx.scene.children.filter(o => o.name !== "chunk" && !/^landmark:/.test(o.name)).map(o => (o.name || o.type) + (o.visible ? "" : "(h)") + (o.material ? ":" + (o.material.name || o.material.type) : "")).sort()`); let kidsWhat = "";
     // run 2: way down the road on the Vegas Strip, at the day cycle's NOON — the leg itself is
     // night, so we only add night touches (stars, moon, lights) on top of the journey's palette
     await g(`(ctx.atmos.debug.time("noon"), L3.startRun({ mode: "cruise", s: 41500 }))`);
@@ -157,9 +157,12 @@ module.exports = {
     await t.shot("strip-night");
     await g(`L3.setState("title")`);
     await t.frames(6);
-    const kids2 = await g(`ctx.scene.children.filter(o => o.name !== "chunk").length`), names2 = await g(`ctx.scene.children.filter(o => o.name !== "chunk").map(o => (o.name || o.type) + (o.visible ? "" : "(h)") + (o.material ? ":" + (o.material.name || o.material.type) : "")).sort()`);
+    const kids2 = await g(`ctx.scene.children.filter(o => o.name !== "chunk" && !/^landmark:/.test(o.name)).length`), names2 = await g(`ctx.scene.children.filter(o => o.name !== "chunk" && !/^landmark:/.test(o.name)).map(o => (o.name || o.type) + (o.visible ? "" : "(h)") + (o.material ? ":" + (o.material.name || o.material.type) : "")).sort()`);
     { const a = names1.slice(), more = names2.filter(n => { const i = a.indexOf(n); if (i >= 0) { a.splice(i, 1); return false; } return true; }); kidsWhat = `, new: ${more.join(", ")} · gone: ${a.join(", ")}`; }
     // (the road's own chunks come and go as it streams, one more or less by the moment: not counted; anything else that is new is named)
+    // (a landmark, the tunnel or the viaduct, comes and goes with the road too, features/landmarks › stream; but never the same one twice)
+    const marks = await g(`ctx.scene.children.filter(o => /^landmark:/.test(o.name)).map(o => o.name)`);
+    t.check("…nor a landmark that stands there twice", new Set(marks).size === marks.length, marks.join(", "));
     t.check("no scene objects leak between runs", kids2 <= kids1, `boot ${kids0} · after run 1 ${kids1} · after run 2 ${kids2}${kidsWhat}`);
 
     // ── Story mode: the journey keeps its lighting ─────────────────────
