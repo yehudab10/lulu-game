@@ -22,8 +22,6 @@ export const NOTES = [
       text: "Sell seats on a free beach in Tel Aviv. If the inspector doesn't buy it, Sergeant Mizrahi has tea, questions and a hungry judge." },
     { id: "window-four", date: "2026-12-24", kind: "small", emoji: "🪟", title: "Ask who's last", where: "jlm:misrad",
       text: "City Hall in Jerusalem has a line and no numbers. Bring tea, or say you know a guy. There's a chair in it for you." },
-    { id: "shuk-by-daylight", date: "2026-12-24", kind: "small", emoji: "🍉", title: "The shuk is awake",
-      text: "In Israel, noon is noon now. The shuk shouts all day, sem starts in the morning, and Dodah Ruchie is in your Contacts." },
     { id: "km-101", date: "2026-12-24", kind: "small", emoji: "🐪", title: "You didn't order it",
       text: "Kilometer 101: a tin roof in the desert, twenty salads, chocolate milk in a bag, and a camel who has thoughts about how you eat." },
     { id: "sherut-ride", date: "2026-12-24", kind: "small", emoji: "🚐", title: "Nine opinions, one empty seat",

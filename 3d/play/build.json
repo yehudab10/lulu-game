@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "9eba46a4e8b0954f",
+ "key": "3cba45ee2ebdc66d",
  "builds": [
   {
-   "at": 1798100391833,
+   "at": 1798100436236,
    "files": [
     "core-kept.197b4a7321.js",
     "spatial.c755946f01.js",
@@ -70,7 +70,7 @@
     "abroad-region.3a06681196.js",
     "jerusalem-clock.79128f9138.js",
     "sherut-index.c60fdf7c54.js",
-    "ilhotel-data.dde7631db4.js",
+    "ilhotel-data.16c4a2b07e.js",
     "react-data.91c05d8bc2.js",
     "highlife-index.7c7e4c2770.js",
     "farm-animals.0b1a0fa410.js",
@@ -115,7 +115,7 @@
     "bunker-room.e20e197db7.js",
     "gallery-paint.251b18042e.js",
     "gallery-street.a591c1f149.js",
-    "bugreport-index.70e0a292ea.js",
+    "bugreport-index.f75b2fad8c.js",
     "ilbeach-rules.3577454b83.js",
     "evil-stack.6df04f964e.js",
     "wrecks-friends.3681fde4b8.js",
@@ -125,11 +125,11 @@
     "bigshot-state.6263f946fc.js",
     "misrad-lines.d704238f7e.js",
     "app.7db99a5bab.js",
-    "rooms.540eebdac4.js",
-    "pieces.6852d47bed.js",
-    "phone.225d9e633c.js",
     "net.45bf7febb2.js",
     "names.e4d6ab168e.js",
+    "phone.225d9e633c.js",
+    "pieces.6852d47bed.js",
+    "rooms.540eebdac4.js",
     "main.26c5b95cd1.js"
    ]
   },
