@@ -4,7 +4,7 @@
 // (it is pickle juice, a shovel and a couch); no blood, no weapon. The joke is on the villain and on the small print, never on whoever fell for it.
 
 /** THE SWITCH: `on` the whole thing (`?evil=0` off for a page) · one per scheme. */
-export const SWITCH = { on: true, cure: true, holes: true, loans: true, aunts: true, geese: true, cells: true, balloons: true, potatoes: true, retreat: true };
+export const SWITCH = { on: true, cure: true, holes: true, loans: true, aunts: true, geese: true, cells: true, balloons: true, potatoes: true, retreat: true, faces: true };
 export const ID = "evil";
 export const TOWN = "midwood";
 
@@ -39,12 +39,16 @@ export const TUNE = {
     visit: { every: 6, refund: 14, calm: 9, blame: 6, quiet: -1.5, tells: 2, tellsAll: 4 },      // somebody comes back in person: every ~6 beats; what an answer does to the patience; and to the file: whoever got the money back says nothing (`quiet`), whoever didn't goes over to the one with the notebook (`tells`; blamed or sold another: `tellsAll`; left standing there till the next one comes: `tells`)
     gift: { cost: 60, grow: 1.7, off: 22, p: 0.2, pGrow: 0.15 },      // a fruit basket for the investigator: may be accepted, may be evidence
     truth: { first: -7, again: 8, deny: 3 },       // the one with the notebook asks: the truth disarms them once; after that it is only a confession
-    start: { cure: 220, holes: 260, loans: 300, aunts: 280, geese: 300, cells: 300, balloons: 240, potatoes: 300, retreat: 300 },
+    start: { cure: 220, holes: 260, loans: 300, aunts: 280, geese: 300, cells: 300, balloons: 240, potatoes: 300, retreat: 300, faces: 320 },
 };
 
 /** Law's charge strings. WIRE FRAUD is federal (fedprison's own list: the marshals' bus); a hole in the road is the town's business. */
-export const CHARGE = { cure: "WIRE FRAUD (MIRACLE PICKLE JUICE)", holes: "ROAD FRAUD (HER OWN POTHOLES)", loans: "WIRE FRAUD (900 PERCENT)", aunts: "WIRE FRAUD (A TRIANGLE OF AUNTS)", geese: "CHARITY FRAUD (ONE GOOSE)", cells: "UNLAWFUL LOCKING (WITH A PILLOW)", balloons: "SELLING TO BOTH SIDES (WATER)", potatoes: "HOARDING (EVERY POTATO)", retreat: "WIRE FRAUD (31 MINIVANS)" };
+export const CHARGE = { cure: "WIRE FRAUD (MIRACLE PICKLE JUICE)", holes: "ROAD FRAUD (HER OWN POTHOLES)", loans: "WIRE FRAUD (900 PERCENT)", aunts: "WIRE FRAUD (A TRIANGLE OF AUNTS)", geese: "CHARITY FRAUD (ONE GOOSE)", cells: "UNLAWFUL LOCKING (WITH A PILLOW)", balloons: "SELLING TO BOTH SIDES (WATER)", potatoes: "HOARDING (EVERY POTATO)", retreat: "WIRE FRAUD (31 MINIVANS)", faces: "FACES WITHOUT A LICENSE (CLAY)" };
+import { COURT as CLAY } from "../drlulu/words.js";
+/** Schemes whose money comes from her own hands, piece by piece (their own beat + sim: drlulu/rules.js), not from the minutes. */
+export const OWN = ["faces"];
 export const COURT = [
+    CLAY,
     { key: CHARGE.cure, weight: 3,
         cop: ["The bottle said it cures EVERYTHING, your honor. The small print said: except what you have.", "We tested it. It's a pickle's bathwater."],
         lulu: ["Nobody who drank it ever got WORSE! Except the ones who got worse!", "The label says \"may\"! It's a very small \"may\"!"],
