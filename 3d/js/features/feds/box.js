@@ -74,7 +74,7 @@ registerState("fedsCalm", {
         for (const m of c.two || []) { const o = m.p.obj.position, d = Math.hypot(m.x - o.x, m.z - o.z); if (d > 0.12) { there = false; const h = Math.atan2(m.x - o.x, m.z - o.z), v = Math.min(d / dt, 1.7); o.x += Math.sin(h) * v * dt; o.z += Math.cos(h) * v * dt; m.p.obj.rotation.y += wrap(h - m.p.obj.rotation.y) * Math.min(1, dt * 8); m.p.update(dt, { walk: v }); } else { m.p.face(ctx.car.pos.x, ctx.car.pos.z, dt, 5); m.p.update(dt, {}); } }
         if (!c.asked && (there || c.t > 7)) { c.asked = true; talk(c).catch(e => { console.error("[feds] window", e); free(); }); }
     },
-    camera(dt) { const me = ctx.car, sn = Math.sin(me.h), cs = Math.cos(me.h), tall = ctx.camera.aspect < 1, L = tall ? 0.5 : -0.4, F = tall ? 7.4 : 4.3; ctx.cam.cinematic(_v.set(me.pos.x + cs * L + sn * F, 1.85, me.pos.z - sn * L + cs * F), _w.set(me.pos.x + cs * (tall ? 0.15 : 0.6), 1.05, me.pos.z - sn * (tall ? 0.15 : 0.6)), dt, 2.4, 46); return true; },
+    camera(dt) { const me = ctx.car, sn = Math.sin(me.h), cs = Math.cos(me.h), tall = ctx.camera.aspect < 1, L = tall ? 0.6 : -0.4, F = tall ? 10.2 : 4.3; ctx.cam.cinematic(_v.set(me.pos.x + cs * L + sn * F, tall ? 2.5 : 1.85, me.pos.z - sn * L + cs * F), _w.set(me.pos.x + cs * (tall ? 0.15 : 0.6), tall ? 0.75 : 1.05, me.pos.z - sn * (tall ? 0.15 : 0.6)), dt, 2.4, 46); return true; },
 });
 function free() { if (ctx.state === "fedsCalm") { ctx.G.invT = Math.max(ctx.G.invT || 0, 3); setState("playing"); } }
 /** The sheet: the federal charge, then what crossed with her. */
