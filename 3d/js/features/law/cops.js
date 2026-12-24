@@ -475,6 +475,7 @@ function steerUnit(dt, c, u) {
     c.h += clamp(dh, -maxYaw, maxYaw);
     // a cruiser's engine pulls like hers: strong off the line, fading toward its top speed
     const acc = u.mode === "chase" ? Math.max(1.2, TUNE.copAccel * (1 - (c.speed / (u.vmax * 1.12)) ** 2)) : 10;
+    if (u.heldT > 0) { u.heldT -= dt; vT = 0; }          // (🚧 somebody's car is across the street: features/hands/getaway.js)
     c.speed += clamp(vT - c.speed, -16 * dt, acc * dt);
 
     c.speed = Math.max(0, c.speed);

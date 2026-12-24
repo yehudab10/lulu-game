@@ -402,6 +402,8 @@ export function mates() {
     }
     return out;
 }
+/** The figure drawn for another player in my room (uid: a friend's · "mp:" + her id: anybody's), or null: features/hands puts it at its corner. */
+export const mateFigure = key => { const m = M.mates.get(key); return m && !(m.leaving > 0) && m.person && m.person.obj.visible ? m.person : null; };
 /** Tests: who this screen draws in my room, and where (room coordinates). */
 export function debug() {
     const out = [];
