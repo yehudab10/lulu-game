@@ -11,6 +11,8 @@
 //   places.js  which room has one, the nearest one
 //   rules.js   PART (b): the computers she can own (what each does better, the money; pure)  state.js  hers: buy · sell · which one is on the desk
 //   store.js   DREIDEL on Kings Hwy: the front, the room, Getzel who sells them            lap.js  the one in her bag: a bench, a chair, the parked car; friends see it
+//   ROADMAP 118 carry.js (a laptop is a thing: the bag, the bench, the hood, the pickpocket, lost property, Zundel's blanket) · kumquat.js (what is on a Kumquat's screen) ·
+//              kumquatmodel.js (what one looks like; the stickers) · kumquatstore.js (sold at Kumquat's two stores, and the Maven Bar when it's cracked)
 //   PART (d)   evidence.js (what it remembers + the case; pure) · raid.js (the world's side) · raidscene.js (the knock) · raidpage.js (Before they come) · raidrooms.js (the
 //              evidence room, the toaster's label) · raidwords.js (every line) · gigrules.js + gigs.js (Odd jobs) · programs.js (what else is on the desktop)
 //   PART (c)   books.js: Books, Gelt Street, Mail (a bigger window on what the phone already has)
@@ -21,7 +23,7 @@
 //  ctx.computer = { on, open(arg) (at the computer of the room she is in: she sits down first) → bool, close(), isOpen, owned(), model(), carries(), buy(id), sell(id), room(), row(o) → html, go() → a line, here(), debug }
 //      arg: { school } a lesson · { send: draft id } · { make: draft id }
 //      evidence.add({ what, weight, by, fed }) · raid (read only) · add(program)
-//  events  computer:raid { stage } · computer:sit { place } · computer:open · computer:close { how } · computer:buy { id, price } · computer:sell { id, n }
+//  events  computer:raid { stage } · computer:sit { place } · computer:open · computer:close { how } · computer:buy { id, price } · computer:sell { id, n } · computer:left / found { id, how } · computer:stolen { id }
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit } from "../../core/ctx.js";
 import { tween } from "../../core/tween.js";
@@ -38,6 +40,10 @@ import { placeOf, nearest, words, around } from "./places.js";
 import { CS, open as openScreen, close, back, canOpen, api, TOP } from "./screen.js";
 import { SV, R, GONE, onDesk, buy, sell, putOnDesk, carries, modelAt } from "./state.js";
 import { bagWhy, openBag, lapDebug, wire as wireLap } from "./lap.js";
+import { wire as wireCarry, thief, scan, page as laptopsPage, move as moveLaptop, says, carryDebug, W as LOST } from "./carry.js";
+import { bag } from "./state.js";
+import { svgOf } from "./kumquatmodel.js";
+import { shelf, rows as mavenRows, kstoreDebug } from "./kumquatstore.js";
 import { storeDebug, STORE } from "./store.js";
 import { add as addProgram } from "./programs.js";
 import { P as RP, RT as RAIDRT, evidence, why, raidInfo, raidDebug } from "./raid.js";
@@ -61,13 +67,15 @@ function place(rt) {
     const P0 = placeOf(rt); if (!P0 || rt.data.computer || rt.data.desk) return;
     const P = Object.assign({}, P0, typeof P0.spot === "function" ? P0.spot(rt) : {}); if (P.set !== "own" && !Number.isFinite(P.x)) return;
     const own = P.id === "home" || P.id === "mine", m = own && RP.decoy === "latke" ? R.BY_ID.l14 : modelAt(P.id), empty = own && !m ? (why() === "getzel" ? RW.held.toUpperCase().split(" AT ").map((x, i) => (i ? "AT " + x : x)) : ["PROPERTY OF", "THE BUREAU"]) : null;
-    const C = build(rt, P, m, { empty, babka: own && RP.decoy === "babka" }); if (own) rt.data.desk = C; C.rt = rt; C.arg = null;
+    const C = build(rt, P, m, { empty, babka: own && RP.decoy === "babka", stuck: own && m && !empty ? R.sticker(SV, m.id).id : "", stand: SV.extra.includes("stand") }); if (own) rt.data.desk = C; C.rt = rt; C.arg = null;
     // (📦 the raid: there is nothing on her desk but a label)
     if (empty) { C.hot = rt.hot({ id: "computer", x: C.stand[0], z: C.stand[1], r: 1.05, label: "🏷️ Read the label", action: async r => { if (why() !== "getzel") await r.say("Label", RW.note, { emoji: "🏷️", color: "#546E7A", noPerson: true }); const t = why() === "getzel" ? RW.noteGetzel : RW.noteLulu[(C.reads = (C.reads | 0) + 1) % RW.noteLulu.length]; if (!r.disposed) await r.say("Lulu", t, { person: r.lulu }); } }); return; }
     rt.data.computer = C;
     const act = { id: "computer", x: C.stand[0], z: C.stand[1], r: 1.05, label: s => (s ? "🧍 Stand up" : "💻 " + (C.m && C.m.id !== "l14" ? `Sit down at ${C.m.kind === "desk" ? C.m.name : "your " + C.m.name}` : P.label)) };
     if (ctx.enabled("usables") && ctx.usables) C.u = ctx.usables.attach(rt, Object.assign({ kind: "sit", what: "computer", obj: C.g, seat: C.seat, col: C.col, onUse: (r, u, next) => { if (next) sat(C); } }, act));
     if (C.u) C.u.used = 1;          // (no "…ahh. Comfy." over the screen that is about to open)
+    // (🎒 a laptop that may go along: from the other side of the desk it goes in her bag)
+    if (P.id === "home" && m && m.goes) C.hot = rt.hot({ id: "lapBag", x: C.stand[0] - 0.75, z: C.stand[1] - 0.35, r: 0.7, label: "🎒 Take the " + m.name + " along", action: () => { rt.bubble("Come. We're going out.", rt.lulu.obj, 2); moveLaptop(m.id, false); } });
     if (!C.u) rt.hot({ id: "use_computer", x: act.x, z: act.z, r: act.r, label: act.label(0), action: () => sat(C) });
 }
 /** What stands on her desk has changed while she is in the room (the raid, a decoy, the box is back): set it up again. */
@@ -122,13 +130,14 @@ ctx.computer = {
     evidence, get raid() { return raidInfo(); },
     /** Another program for the desktop (programs.js): { id, show(), tile(), render(el, api), back?(), stop?() } */
     add: addProgram,
-    owned: () => SV.own.slice(), model: () => onDesk(), carries, buy: id => (live() ? buy(id) : { ok: false, why: "off" }), sell, putOnDesk,
-    debug: { raid: raidDebug, rooms: roomsDebug, gigs: gigsDebug, books: booksDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
+    owned: () => SV.own.slice(), model: () => onDesk(), carries, shelf, mavenRows, thief, scan: (rt, step, tray) => scan(rt, step, tray), /** Where one of hers is: "home" | "bag" | "out" | "handed" | "sold" (GONE: "box") */ where: id => (GONE.is(id) ? "box" : R.where(SV, id)), inBag: bag, sys: () => (CS.open && CS.m ? CS.m.sys : ""), buy: id => (live() ? buy(id) : { ok: false, why: "off" }), sell, putOnDesk,
+    debug: { carry: carryDebug, kstore: kstoreDebug, LOST, svgOf, raid: raidDebug, rooms: roomsDebug, gigs: gigsDebug, books: booksDebug, GONE, replace, SV, R, STORE, store: storeDebug, lap: lapDebug, bagWhy, openBag, CS, SWITCH, PLACES, place, here, nearest, around, api, back, sat },
 };
 wireLap(live);
-// 🔑 My stuff: the laptop in her bag (a phone without Apps has this way in)
 on("boot", () => { try { wireBooks(); } catch (e) { console.error("[computer] books", e); } });
-on("boot", () => { try { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "owned", id: "laptop", order: 60, head: R.BY_ID.togo.name, headIcon: "💻", visible: () => live() && carries(), row: () => ({ icon: "💻", color: R.BY_ID.togo.color, title: R.BY_ID.togo.name, sub: L.inBag }),
-    render: (el, pa) => { el.innerHTML = `<div class="pa">${ctx.computer.row()}</div>`; el.firstChild.addEventListener("click", e => { if (!e.target.closest("[data-way]")) return; const t = ctx.computer.go(); if (t) pa.toast(t); }); } }); } catch (e) { console.error("[computer] my stuff", e); } });
+// 🎒 the hand chip · 🔑 My stuff: her laptops, where each one is (a phone without Apps has this way in)
+on("boot", () => { try { wireCarry(live); } catch (e) { console.error("[computer] carry", e); } });
+const goers = () => SV.own.filter(id => R.BY_ID[id].goes);
+on("boot", () => { try { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "owned", id: "laptop", order: 60, head: "My laptops", headIcon: "💻", visible: () => live() && goers().length > 0, row: () => { const g = goers().find(id => R.gone(SV, id)), id = g || bag()[0] || goers()[0]; return { icon: "💻", color: R.BY_ID[id].dark, title: goers().length > 1 && !g ? "My laptops" : R.BY_ID[id].name, sub: says(id), badge: g ? "!" : null }; }, render: laptopsPage }); } catch (e) { console.error("[computer] my stuff", e); } });
 // the lessons follow (appschool/data.js › PLACE)
 Object.defineProperty(PLACE, "desk", { get: live, configurable: true });

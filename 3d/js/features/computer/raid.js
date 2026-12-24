@@ -32,7 +32,7 @@ const say = row => safe(() => ctx.phone.inbox.post(Object.assign({ need: true },
 export const tell = (stage, d = {}) => { log(stage, d); emit("computer:raid", Object.assign({ stage }, d)); };
 
 // ── what is away, for everybody who asks ──
-GONE.is = id => live() && (!!(P.box && P.box.ids.includes(id)) || (!!P.held && P.held !== "" && id !== "togo" && P.stage > 0));
+GONE.is = id => live() && (!!(P.box && P.box.ids.includes(id)) || (!!P.held && P.held !== "" && R.where(SV, id) === "home" && P.stage > 0));
 GONE.floor = () => live() && P.floor;
 PHONE_HELD.fn = () => live() && !!(P.box && P.box.phone);
 const OFF = new Set(["apps", "camera", "radio"]); APPS_HELD.is = id => OFF.has(id) && live() && !!(P.box && P.box.phone);
@@ -94,7 +94,8 @@ hook("hud", dt => { if (!outside) return; outside = Math.max(0, outside - (dt ||
 
 // ── it is taken, it comes back ──
 /** They carry it out. f: evidence.js › find. */
-export function carryOff(f, paid) { E.take(P, f, SV.own); P.floor = false; saveSoon(); emit("phonestore:model", { id: "mini" }); emit("stat", { id: "computerRaids", n: 1 }); tell("taken", { size: Math.round(f.size), took: f.took, phone: true, paid }); setTimeout(() => { if (P.box) say(RW.where); }, 9000); }
+export function carryOff(f, paid) { E.take(P, f, SV.own.filter(id => !R.gone(SV, id)));          // (what she forgot on a bench isn't in the house)
+    P.floor = false; saveSoon(); emit("phonestore:model", { id: "mini" }); emit("stat", { id: "computerRaids", n: 1 }); tell("taken", { size: Math.round(f.size), took: f.took, phone: true, paid }); setTimeout(() => { if (P.box) say(RW.where); }, 9000); }
 /** The desk in the room she is in is set up again (what stands on it has changed). */
 export function redesk() { safe(() => RT.place()); }
 /** how: "signed" | "lawyer" | "clerk" | "grab" */
