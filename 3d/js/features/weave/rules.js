@@ -2,6 +2,7 @@
 // NOTHING HERE PAYS A COIN. What she starts on a computer costs her, helps her, or gets her looked at. The clock is hers: `t` = seconds she has PLAYED, a played day = 1800 of them.
 export const DAY = 1800;
 export const T = {
+    saw: 5,                                                              // how many things she did the town still talks about
     looks: 24, lookFor: 3 * DAY,                                         // families kept · how long a look still points at her
     lookW: 1.5,                                                          // what a look weighs in her computer once something happened in that house
     ads: 4, turn: DAY,                                                   // ads on the page · how often the page turns
@@ -26,12 +27,12 @@ const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d), clamp = (v, a, b) => M
 export function dice(S) { let x = ((S.seed | 0) ^ Math.imul(S.n = (S.n | 0) + 1, 0x9E3779B1)) >>> 0; x = Math.imul(x ^ (x >>> 15), 0x85EBCA6B) >>> 0; x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35) >>> 0; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
 export const h01 = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 
-export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, looks: {}, hall: 0, meet: null, done: {}, name: null, addr: null, addrs: 0, flower: null, helped: 0, cold: 0, owes: 0, book: "", ask: null, asked: -1e9, later: [], told: {}, chin: "", spare: 0, boss: "", nud: "", drive: 0, paid: 0 });
+export const blank = (seed = 1) => ({ v: 1, t: 0, seed: seed | 0, n: 0, looks: {}, hall: 0, meet: null, done: {}, name: null, addr: null, addrs: 0, flower: null, helped: 0, cold: 0, owes: 0, book: "", ask: null, asked: -1e9, later: [], told: {}, chin: "", spare: 0, boss: "", nud: "", drive: 0, paid: 0, saw: [] });
 /** Any save → one that holds. */
 export function sane(s, seed = 1) {
     const b = blank(seed), o = obj(s) ? s : {};
     for (const k of ["t", "n", "hall", "addrs", "helped", "cold", "owes"]) b[k] = Math.max(0, num(o[k])); b.seed = num(o.seed, b.seed) | 0; b.asked = num(o.asked, -1e9);
-    b.chin = str(o.chin, 40); b.boss = str(o.boss, 40); b.spare = o.spare ? 1 : 0; b.nud = str(o.nud, 12); b.drive = o.drive ? 1 : 0; b.paid = Math.max(0, num(o.paid));
+    b.chin = str(o.chin, 40); b.boss = str(o.boss, 40); b.spare = o.spare ? 1 : 0; b.nud = str(o.nud, 12); b.drive = o.drive ? 1 : 0; b.saw = (Array.isArray(o.saw) ? o.saw : []).filter(x => typeof x === "string").slice(-T.saw).map(x => x.slice(0, 24)); b.paid = Math.max(0, num(o.paid));
     if (obj(o.looks)) for (const k of Object.keys(o.looks).slice(-T.looks)) { const r = o.looks[k]; if (obj(r)) b.looks[str(k, 40)] = { n: clamp(num(r.n, 1), 1, 99), t: clamp(num(r.t), 0, b.t), fam: str(r.fam, 40), hit: r.hit ? 1 : 0 }; }
     if (obj(o.meet) && o.meet.id) b.meet = { id: str(o.meet.id, 20), t: num(o.meet.t), v: str(o.meet.v, 20) };
     if (obj(o.done)) for (const k of Object.keys(o.done).slice(-40)) b.done[k] = num(o.done[k]);
@@ -42,6 +43,10 @@ export function sane(s, seed = 1) {
     b.later = (Array.isArray(o.later) ? o.later : []).filter(x => obj(x) && x.id).slice(0, 12).map(x => ({ id: str(x.id, 20), at: num(x.at), v: str(x.v, 60) })); if (obj(o.told)) for (const k of Object.keys(o.told).slice(-160)) b.told[k] = 1;
     return b;
 }
+/** Something she did somewhere: the town keeps the last few, each once. → the new list */
+export const sawIt = (L, id) => L.filter(x => x !== id).concat(id).slice(-T.saw);
+/** Whose page has it: about every other family, always the same one for the same thing. → an id | "" */
+export function sawBy(L, key) { if (!L.length) return ""; let h = 7; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const i = h % (L.length * 2); return L[i] || ""; }
 /** Something that follows, a while later. One of a kind waits at a time. */
 export function later(S, id, days, v = "") { S.later = S.later.filter(x => x.id !== id); S.later.push({ id, at: S.t + days * DAY, v }); }
 /** What is due now, one at a time, oldest first. */

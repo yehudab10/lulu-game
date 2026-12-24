@@ -5,6 +5,7 @@ import { ADS, BLANKET, LOOK, GONE, NOTE, LATE } from "./links-data.js";
 import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, evidence, letter, did, herSay, kase, size } from "./state.js";
 import { ad } from "./pages.js";
 import { crooked } from "./otherbook.js";
+import { SAW } from "./saw-data.js";
 
 const ping = id => safe(() => (ctx.pins.discover && ctx.pins.discover(id), ctx.pins.ping(id, { from: "weave" }) !== false && !!ctx.pins.get(id)), false);
 const T = S.told;
@@ -62,6 +63,9 @@ export function lateRead(mine) { if (!late() || !mine || S.t - (S.done.latePage 
 on("late:gone", () => { if (!live()) return; S.ask = null; S.later = S.later.filter(x => !["mail", "answer", "lateBack", "lateOpen"].includes(x.id)); R.later(S, "late", 0.4); saveSoon(); });
 on("late:back", () => { if (!live()) return; S.later = S.later.filter(x => x.id !== "late"); delete S.done.latePage; delete T.lou; R.later(S, "lateBack", 0.15); R.later(S, "lateOpen", 0.8); saveSoon(); });
 export const lateLetter = k => { if (k === "late" ? !late() : late()) return; if (k === "lateBack") letter(LATE.back.from, LATE.back.msg, "👥", "#5C6BC0"); else letter("Bureau of Beeps", k === "late" ? LATE.bureau : LATE.folder); };
+// ── the islands ── what she did in a place nobody else mentions, on somebody's page (saw-data.js)
+SAW.forEach(([ev, , is], i) => on(ev, e => { if (!live() || (is && !safe(() => is(e || {}), false))) return; const id = `${ev}:${i}`; if (S.saw[S.saw.length - 1] === id) return; S.saw = R.sawIt(S.saw, id); saveSoon(); }));
+export const sawLine = key => { const id = R.sawBy(S.saw, key), r = id && SAW.find(([ev], i) => `${ev}:${i}` === id); return r ? r[1] : ""; };
 // ── features/missing: what the town makes of it ── its letters go in the one mailbox, its paper is on the Shmooze's site (shmooze.js)
 let mt = 0; export function town(sec) { if ((mt -= sec) > 0) return; mt = 20; for (const l of safe(() => ctx.missing.letters(), [])) { const k = "ml:" + l.id; if (!l || !l.id || !l.body || T[k] || /^paper:/.test(l.id)) continue;   /* (the paper is on the Shmooze's own page: not a letter a day as well) */ T[k] = 1; saveSoon(); letter(String(l.from || "Somebody"), String(l.body), "✉️", "#607D8B"); return; } }
 export const linksDebug = { away, pageOf, tellOn, corner, ADS, GONE };

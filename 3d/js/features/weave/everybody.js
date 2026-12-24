@@ -9,7 +9,7 @@ import { doors, factsOf, note as toNotes } from "../homes/safes.js";
 import { identity, when, sceneFor, presentCast, TRAITS } from "../homes/life.js";
 import { L } from "./data.js";
 import { GONE, LATE } from "./links-data.js";
-import { away, late, lateRead, pageOf, tellOn } from "./links.js";
+import { away, late, lateRead, pageOf, sawLine, tellOn } from "./links.js";
 import { MORE_LOOK, S, R, live, safe, saveSoon, emit, note, kase, size } from "./state.js";
 
 const E = L.everybody, esc = UI.esc, V = { id: "", from: 0, api: null }, PER = 7;
@@ -64,7 +64,7 @@ function family(r, h) {
     identity(h); const D = day(h), n = nowOf(h), who = safe(() => ctx.homes.who(h.key), null), ad = address(h), at = Math.min(11, Math.floor(when().hour / 2)), says = (h.traits || []).map(t => L.says[t]).filter(Boolean);
     r.innerHTML = `<div class="ev-hd">${portrait(h.cast)}<div><b>The ${esc(plural(h.name))}</b><small>${esc([ad, who && who.label].filter(Boolean).join(" · "))}</small></div></div>
         <p class="ev-now">${n === "o" ? E.out : n === "s" ? E.asleep : E.home}</p><p class="ev-sec">${E.hours}</p><div><div class="ev-day" role="img" aria-label="${E.hours}">${D.map((d, i) => `<i class="${d}${i === at ? " n" : ""}"></i>`).join("")}</div><div class="ev-hrs"><span>12 am</span><span>6 am</span><span>noon</span><span>6 pm</span><span>12 am</span></div></div><div class="ev-key"><span style="--k:#FFD54F">home</span><span style="--k:#CFD8DC">out</span><span style="--k:#3F4A7A">asleep</span></div>
-        <p class="ev-sec">${E.posted}</p>${posted(h).map(t => `<p class="ev-say">${esc(t)}</p>`).join("")}<p class="ev-sec">${E.said}</p>${says.map(t => `<p class="ev-say">${esc(t)}</p>`).join("")}<p class="ev-tell${own() ? "" : " no"}">${own() ? E.tells : E.hall}</p>`;
+        <p class="ev-sec">${E.posted}</p>${[sawLine(h.key)].filter(Boolean).concat(posted(h)).map(t => `<p class="ev-say">${esc(t)}</p>`).join("")}<p class="ev-sec">${E.said}</p>${says.map(t => `<p class="ev-say">${esc(t)}</p>`).join("")}<p class="ev-tell${own() ? "" : " no"}">${own() ? E.tells : E.hall}</p>`;
 }
 const ART = `<svg viewBox="0 0 230 78" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 60h230v18H0z" fill="#7CB342"/>${[14, 62, 112, 160].map((x, i) => `<g transform="translate(${x} ${i % 2 ? 22 : 16})"><path d="M0 18L22 0l22 18v32H0z" fill="${["#F6CF7A", "#EF9A9A", "#90CAF9", "#CE93D8"][i]}" stroke="#2b1b2e" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="22" width="11" height="11" fill="#FFF59D" stroke="#2b1b2e" stroke-width="2"/><rect x="26" y="26" width="10" height="24" fill="#6D4C41" stroke="#2b1b2e" stroke-width="2"/></g>`).join("")}</svg>`;
 site({ id: "everybody", order: 1, name: E.name, line: E.line, url: E.url, color: "#BFE3F7", art: ART, show: () => live(), badge: () => (own() ? urgent() : 0), stop() { V.id = ""; V.from = 0; },
