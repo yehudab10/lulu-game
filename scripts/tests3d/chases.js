@@ -1,7 +1,8 @@
 // 🚓 Chases, measured in the world (ci/chases): a roadblock stands AHEAD of her both ways round the lap; a dog and a missile come from a cruiser she can see;
 // two cruisers never drive through each other; the helicopter flies in and flies off; the first cruiser in town doesn't appear in front of her; the cop on
-// foot runs round a house, not through it, and walks away when he gives up.  CHASES_PART=road,sky,town,foot plays one of them.
-const D = "ctx.law._dbg", PART = (process.env.CHASES_PART || "road,sky,town,foot").split(",");
+// foot runs round a house, not through it, and walks away when he gives up.  the cop behind her lights the edge of the picture on his side; one that comes by
+// her hiding place looks, says so and drives on, and only then has she lost them.  CHASES_PART=road,sky,see,town,foot plays one of them.
+const D = "ctx.law._dbg", PART = (process.env.CHASES_PART || "road,sky,see,town,foot").split(",");
 module.exports = {
   name: "chases", viewport: { width: 844, height: 390 }, query: "&enable=law,streets,town,atmos,foot,moves,unstuck",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
@@ -17,6 +18,8 @@ module.exports = {
         await t.hold(7, 1); await t.until(`(__lulu3d.ctx.world.dir || 1) === ${dir}`, `she's driving ${dir > 0 ? "up" : "down"} the lap`, 15000); await t.hold(7, 0);
         const b = await g(`(() => { const S = ctx.streets.debug, M = S.HEAT, n = M.blocks.length; ctx.law.hold(9); window.__rb = window.__rb || null; return import("./js/features/streets/heat.js").then(m => { const k = m.spawnRoadblock(280); return k && { gap: (k.s - ctx.car.s) * ${dir}, lane: k.gap * ${dir}, strip: k.spikes ? (k.spikes.s - k.s) * ${dir} : 0, cops: k.cops.length }; }); })()`);
         t.check(`driving ${dir > 0 ? "up" : "down"} the lap the roadblock is ahead of her, the gap on her side, the spikes before it`, !!b && b.gap > 200 && b.lane > 0 && b.strip < 0, JSON.stringify(b));
+        const sp = await g(`import("./js/features/heist/gear.js").then(async m => { m.laySpikes(60); for (let i = 0; i < 40 && !m.GEAR.strip; i++) { await new Promise(r => setTimeout(r, 100)); m.laySpikes(60); } const q = m.GEAR.strip; return q && (q.s - ctx.car.s) * ${dir}; })`);
+        t.check(`…and so is a spike strip tossed in front of her (${sp && sp.toFixed(0)} m)`, sp > 20, String(sp));
         await t.frames(10); await t.shot(`roadblock-${dir > 0 ? "up" : "down"}`);
         await start();
       }
@@ -40,6 +43,22 @@ module.exports = {
       await g(`(import("./js/features/law/cops.js").then(m => m.removeChopper()), true)`); await t.frames(40); const c = await g(far);
       t.check("called off, its light goes out and it climbs away", c.in && !c.light && c.y > b.y + 1, JSON.stringify([b, c])); await t.shot("chopper-off");
       await t.until(`!window.__ch.g.parent`, "…and it's gone in the end", 20000); const e = await g(far); t.check(`…out of sight, not over her head (${e.d.toFixed(0)} m, ${e.y.toFixed(0)} m up)`, e.d > 120 && e.y > 60, JSON.stringify(e));
+    }
+    if (PART.includes("see")) {
+      await start(); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); await t.hold(7, 1); await t.frames(60); await g(`(ctx.law.startChase("SPEEDING", { heat: 1 }), true)`);
+      await t.L(`import("./js/features/law/glow.js").then(m => { window.__G = m; return true; })`);
+      // (a cruiser behind her, to the right / the left / far off: ds m back, d the lane)
+      await t.L(`import("./js/core/ctx.js").then(m => { m.hook("update", () => { if (window.__put) window.__put(); }); return true; })`);
+      const at = async (ds, d) => { await g(`(() => { const u = ${D}.L.units.find(u => u.mode === "chase" && u.car), k = ctx.car; window.__put = () => { if (u.car) Object.assign(u.car, { x: k.pos.x - Math.sin(k.h) * ${ds} - Math.cos(k.h) * ${d}, z: k.pos.z - Math.cos(k.h) * ${ds} + Math.sin(k.h) * ${d}, h: k.h, speed: k.speed }); }; return true; })()`); await t.frames(40); return t.L(`__G.state()`); };
+      const far = await at(80, 0), r = await at(16, 5), l = await at(16, -5);
+      t.check("a cruiser behind her, out of the picture, lights its edge; nearer = stronger; right is right and left is left", far.on && far.k < r.k - 0.2 && r.x > 0.6 && l.x < 0.4, JSON.stringify([far, r, l])); await t.shot("glow"); await t.L(`(window.__put = null, true)`);
+      // she pulls off well out of their way and stops; the cruiser comes up the road
+      await t.hold(7, 0);
+      const w = await g(`(() => { const L = ${D}.L, c = ctx.car, u = L.units.find(u => u.mode === "chase" && u.car), R = ctx.world.road, s0 = c.s, p = R.point(s0, 21, {}), q = R.point(s0 - 125, 1.75, {}); const hold = () => { c.place(p.x, p.z, p.h); c.vx = c.vz = 0; }; hold(); Object.assign(u.car, { x: q.x, z: q.z, h: q.h, s: s0 - 125, d: 1.75, speed: 30, hit: false }); L.chase.last = { s: s0 - 60, d: 1.75, h: q.h, v: 30, t: ctx.time };
+        let looked = 0, lost = null, was = null, slow = 99, seen = 0, end = 0; ctx.streets.debug.play(30, tt => { hold(); if (!u.car) return false; const ds = u.car.s - s0; if (L.chase && u.lookT > 0) { looked++; was = ds; } if (L.chase && Math.abs(ds) < 25) slow = Math.min(slow, u.car.speed); if (L.chase && L.chase.seen && tt > 1) seen++; if (!L.chase && lost == null) lost = [+tt.toFixed(1), Math.round(ds), looked]; end = ds; return ds < 130; });
+        return { looked, at: was, lost, slow: +slow.toFixed(1), seen, end: Math.round(end), speed: u.car ? u.car.speed : -1, lit: __G.state().on }; })()`);
+      t.check("one comes by her hiding place, stops just ahead of her for a look and does not see her", w.looked > 20 && w.at > 5 && w.at < 24 && !w.seen, JSON.stringify(w));
+      t.check("LOST 'EM comes only after he's had his look, and he drives on out of there", !!w.lost && w.lost[2] === w.looked && w.end > 100, "");
     }
     const midwood = async () => { await g(`(ctx.town.load("midwood"), true)`); await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models", 60000); await g(`(ctx.town.active || ctx.town.enter({ town: "midwood", speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && __lulu3d.state === "playing"`, "in Midwood", 30000); await t.frames(10); };
     if (PART.includes("town")) {

@@ -21,6 +21,7 @@ import { ctx, on, hook, setState, addMenuItem, MPH } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import * as X from "./sfx.js";
 import * as UI from "./ui.js";
+import * as Glow from "./glow.js";
 import { L, update, hud, resetRunState, beginChase, endChase, copNear, copSees, endBolo, changeLook, escape, startFugitive, endFugitive, prisonClothes, ensureCopModels, activeUnits,
     spawnTrap, spawnPatrol, spawnK9, fireMissile, ensureChopper, spook, hideInfo } from "./cops.js";
 import { jailDebug } from "./jail.js";
@@ -141,7 +142,7 @@ on("state", ({ from, to, data }) => {
     if (LAW_STATES.has(to) && to !== "lawStop" && !LAW_STATES.has(from) && !(data && (data.resume || data.serve))) captureRide(from);
     // a car chase never follows her into a minigame, an interior or on foot
     if (L.chase && !DRIVING.has(to) && !LAW_STATES.has(to)) endChase("left");
-    if (!DRIVING.has(to)) UI.wantedHud(null);
+    if (!DRIVING.has(to)) { UI.wantedHud(null); Glow.update(1, []); }
     if (!DRIVING.has(to) && !LAW_STATES.has(to)) X.sirenOff();
 });
 

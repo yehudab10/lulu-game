@@ -191,7 +191,7 @@ export const law = {
         const list = [];
         for (const u of L.units) {
             const c = u.car;
-            if (!c || !u.siren || !(u.mode === "chase" || u.mode === "pull" || u.mode === "haul")) continue;
+            if (!c || !u.siren || !(u.mode === "chase" || u.mode === "pull" || u.mode === "haul" || u.post)) continue;      // (…or waiting for her up the road: tactics.js)
             const d = Math.hypot(c.x - p.x, c.z - p.z);
             if (d < 170 && Number.isFinite(c.x) && Number.isFinite(c.h)) list.push({ c, d });
         }

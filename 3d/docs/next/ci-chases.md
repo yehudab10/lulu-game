@@ -35,15 +35,24 @@ each other can't sit three deep on her, and she sees where a dog or a missile co
 **The searchlight fix alone:** 5 stars at night, careful, was 5 of 8 with the broken light and 3 of 10 with the working one; with
 this slice it is 8 of 10, the same as by day.
 
-## Seen, not faults, worth doing (slice 2)
+## Slice 2: seeing them, hearing them, hiding from them
 
-1. At 1 to 3 stars a fast driver never SEES a cop: they are all behind her and the camera looks ahead. A chase of ten seconds can pass
-   with an empty road. A red and blue glow at the edge of the picture on the side the nearest cruiser is on, stronger as it closes in.
-2. The cruisers say nothing. A radio line now and then, about what is really happening (the pile-up, the lost car, the dog).
-3. LOST 'EM comes as a number filling up. The cruiser that drives past her hiding place could slow down, look, and go on.
+1. **The cop behind her** (`law/glow.js`). At 1 to 3 stars a fast driver never SAW a cop: they are behind her and the camera looks ahead.
+   Now the light of the nearest lit cruiser that is out of the picture falls on its edge, on the side it is on, stronger as it closes in.
+   Red and blue change over about once a second (no strobe), and hold still for anybody who asked for less motion. No light in the scene.
+2. **Their radio** (`law/data.js › RADIO`): the flat captions (COP DOWN, MORE UNITS, Back to cruising) became what they say to each other.
+   Same places, same number of them: nothing new pops up.
+3. **Hiding** (`law/tactics.js › lookAround`): a searching cruiser that comes by rolls past, brakes just ahead of her, has a look
+   ("Hello? Anybody?") and drives on, and only then is it LOST 'EM. Only from further off than it could see her, so hiding is as safe as
+   before. After an escape they drive off up the road with the lights out (they used to pull over and park beside her). In a town: as before.
+4. The bank job's spike strip had fault 1 too (behind her, down the lap): fixed.
+5. Friends now get the waiting cruiser in the same field as the others. Read in the code, not tried with two players.
 
-## Not looked at yet
+Escapes out of 14 with slice 2: careful 13 (4 stars day), 10 (5 day, one more got away through Paint & Pray), 8 (5 night); careless 6, 0, 5; reckless 9, 0, 1.
 
-The other pursuers (road-ragers, gang cars, Shomrim, the bank getaways, guards in rooms, the impound's man), JFK's roads, rain, and a
-friend's screen during these chases. The waiting cruiser is a chase unit like the others, so friends should get it through the same
-channel; that is not tested.
+## Not looked at
+
+Shomrim and the bank getaway as a player sees them, guards in rooms, the impound's man, JFK's roads, rain, two friends in one chase.
+The road-ragers and gang cars were read: they stay away when she drives down the lap, so fault 1 does not touch them.
+
+Pictures: `ci-chases-pics/` (before / after of the roadblock, the helicopter arriving, the waiting cruiser, the dog, the glow, the look).

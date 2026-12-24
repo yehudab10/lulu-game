@@ -21,8 +21,9 @@ import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import * as X from "./sfx.js";
 import * as UI from "./ui.js";
-import { SPAWN, SPEEDING_MPH, APB_FAST, COP_PULLOVER, WARN_LINES, BOLO_MSG, LOOK_MSG } from "./data.js";
+import { SPAWN, SPEEDING_MPH, APB_FAST, COP_PULLOVER, WARN_LINES, BOLO_MSG, LOOK_MSG, RADIO } from "./data.js";
 import * as Team from "./tactics.js";
+import * as Glow from "./glow.js";
 import { rand, pick, clamp, S, stat, patchLockup, clearLockup, fugitiveStars } from "./rules.js";
 
 registerModels({ lawBillboard: "law_billboard", lawK9: "law_k9", lawMissile: "law_missile", lawChopper: "law_chopper" });
@@ -310,7 +311,7 @@ function onCopCrash(u, e) {
     // gentle shoves from a cruiser never cost a heart; a real collision does
     if (u.mode === "chase" && u.car && u.car.hit && !u.downed) {
         u.downed = true;
-        UI.say("💥 COP DOWN!", "gold");
+        UI.say(pick(RADIO.down), "gold");
         addScore(250, "copDown");
         // (the charge only when SHE drove into it — a cruiser that rammed her and spun out is on them: traffic.js e.fault)
         if (L.chase && e.fault !== "them" && !L.chase.charges.includes("DESTROYING A POLICE CRUISER")) L.chase.charges.push("DESTROYING A POLICE CRUISER");
@@ -417,6 +418,10 @@ function steerUnit(dt, c, u) {
         u.vmax = 30;
     } else if (u.mode === "haul") {             // drive Lulu downtown
         tD = D * 1.75; vT = 30; u.vmax = 32;
+    } else if (u.mode === "giveup" && u.leave) {
+        tD = D * 5.25; vT = 19; u.vmax = 20;
+        const gap = (car.s - c.s) * D;              // (she pulled out in front of him: he keeps his distance)
+        if (gap > 0 && gap < 22 && Math.abs(car.d - c.d) < 3) vT = Math.max(0, Math.min(vT, lv - 1, gap - 8));
     } else if (u.mode === "giveup") {
         // (off the highway's asphalt — a ramp, a cross road, JFK's roads — it stops where it is: it used to cut back across
         //  the grass to the highway's shoulder)
@@ -424,7 +429,7 @@ function steerUnit(dt, c, u) {
     } else if (u.mode === "park") { vT = 0; u.vmax = 0; }
 
     // traffic in the way: pass (cops will use any lane) or slow down; bang into it if we can't
-    if (u.mode === "chase" || u.mode === "haul") {
+    if (u.mode === "chase" || u.mode === "haul" || u.leave) {
         const fx = Math.sin(c.h), fz = Math.cos(c.h);
         for (const o of ctx.traffic.cars) {
             if (o === c || (!o.hit && o.data && o.data.law)) continue;      // (each other: tactics.js › untangle)
@@ -450,12 +455,13 @@ function steerUnit(dt, c, u) {
             if (Math.hypot(dx, dz) < 2.1) {            // a real crash with traffic
                 o.hit = true; o.hitT = 0; o.vx = fx * c.speed * 0.6; o.vz = fz * c.speed * 0.6; o.spinV = (Math.random() < 0.5 ? -1 : 1) * 3;
                 c.hit = true; c.hitT = 0; c.vx = fx * c.speed * 0.4; c.vz = fz * c.speed * 0.4; c.spinV = (Math.random() < 0.5 ? -1 : 1) * 4;
-                if (u.mode === "chase" && Math.hypot(c.x - car.pos.x, c.z - car.pos.z) < 120) { UI.say("💥 Cop pile-up!", "gold"); addScore(200, "copPileup"); }
+                if (u.mode === "chase" && Math.hypot(c.x - car.pos.x, c.z - car.pos.z) < 120) { UI.say(pick(RADIO.pile), "gold"); addScore(200, "copPileup"); }
                 return;
             }
         }
     }
     vT = Math.min(vT, u.vmax);
+    if (u.mode === "chase" && !u.bolo) { const v = Team.lookAround(u, c, dt, TUNE.hideClose); if (v != null) vT = Math.min(vT, v); }
     // steer: pure pursuit toward a look-ahead point in the target lane
     const la = Math.max(7, c.speed * 0.55);
     if (route) route.aim(la, tmpP);
@@ -927,7 +933,7 @@ function updateChase(dt, controlsOn) {
     // heat climbs while they've got eyes on her — not while she's hidden (fugitive heat follows her time on the lam)
     if (ch.fug && L.fug) ch.heat = Math.max(ch.heat, fugitiveStars(L.fug.t));
     if (!ch.searching) ch.seenT += dt;
-    if (ch.seenT > ch.nextHeat && ch.heat < 5) { ch.heat++; ch.nextHeat = ch.seenT + TUNE.heatEvery; UI.say(`🚨 ${"★".repeat(ch.heat)} MORE UNITS!`, "red"); X.whoop(); }
+    if (ch.seenT > ch.nextHeat && ch.heat < 5) { ch.heat++; ch.nextHeat = ch.seenT + TUNE.heatEvery; UI.say(`🚨 ${"★".repeat(ch.heat)} ${pick(RADIO.more)}`, "red"); X.whoop(); }
     // reinforcements by heat: 1 · 2 · 2 · 3 · 4 cruisers
     const want = [0, 1, 2, 2, 3, 4][ch.heat];
     const units = L.units.filter(u => u.mode === "chase" && u.car);
@@ -977,6 +983,7 @@ function updateChase(dt, controlsOn) {
     ch.seen = seen;
     ch.searching = !seen && gap > (hide ? TUNE.hideGap : TUNE.searchGap) * copMul("copHear");
     ch.hiding = ch.searching ? hide : "";
+    if (ch.searching && !wasSearching) { ch.radio = pick(RADIO.lost); ch.radioT = ctx.time + 3; }      // (📻 the small line under the stars, for a moment)
     if (ch.searching && !wasSearching && L.hint < 1 && ch.t > 2) {
         L.hint++;
         H.toast(ctx.town && ctx.town.active ? "👀 They lost sight of you — park at the curb between parked cars, or pull off the street, out of sight!"
@@ -997,7 +1004,9 @@ function updateChase(dt, controlsOn) {
     if (ch.evade >= 1) {
         // 🔗 partners in crime (crew.js): nobody's LOST 'EM lands while a partner is still seen — the meter waits at the top
         if (L.crewHold && L.crewHold()) ch.evade = 0.97;
-        else escape(hide ? "hid" : "lost");
+        // (one of them is just pulling up beside her hiding place for a look: hold your breath — tactics.js lookAround)
+        else if (hide && Team.comingBy()) { ch.evade = 0.97; ch.came = true; }
+        else escape(hide ? "hid" : "lost", hide && ch.came ? "they drove right past you 🤫" : "");
     }
 
 }
@@ -1007,9 +1016,11 @@ export function escape(how = "lost", msg = "") {
     const ch = L.chase;
     if (!ch) return;
     endChase("escaped");
+    // (they drive on up the road, lights off, and are gone: they used to pull over and park beside her)
+    if (!(ctx.town && ctx.town.active)) for (const u of L.units) if (u.car && u.mode === "giveup" && !u.car.hit && Math.abs(u.car.d) < 9.5) u.leave = true;
     UI.say("Lost 'em! 😎", "green");
-    const sub = msg || (how === "hid" ? "they drove right past you 🤫" : how === "town" ? "they never saw you take the exit" : "");
-    H.banner(`<b>😎 LOST 'EM!</b><small>${sub || (ch.heat > 1 ? `${ch.heat}★ heat shaken off` : "Back to cruising")}</small>`, 2200);
+    const sub = msg || (how === "town" ? "they never saw you take the exit" : "");
+    H.banner(`<b>😎 LOST 'EM!</b><small>${sub || pick(RADIO.gone)}</small>`, 2200);
     X.lost();
     addScore(500 * ch.heat, "escape");
     stat("escapes2", 1);
@@ -1483,6 +1494,7 @@ export function update(dt, P, controlsOn) {
     if (L.chase) updateChase(dt, controlsOn);
     updateFugitive(dt, controlsOn);
     Team.update();
+    Glow.update(dt, L.units);
     updateRandom(dt, controlsOn);
     // the siren follows the nearest lit cruiser
     let loud = 0, closing = 0;
@@ -1579,8 +1591,8 @@ export function hud() {
         const hid = ch.searching && ch.hiding;
         info.tag = ch.searching ? (f ? "🔒 FUGITIVE · SEARCHING" : hid ? "🤫 HIDING…" : "👀 SEARCHING…") : (f ? "🔒 FUGITIVE · PURSUIT" : "🚨 PURSUIT");
         info.bust = ch.bust; info.evade = ch.evade; info.blink = !ch.searching;
-        info.evadeLabel = hid ? "THEY DRIVE PAST…" : "LOSING THEM…";
-        info.hint = !ch.searching ? "break their line of sight" : hid ? "stay put — they're driving past"
+        info.evadeLabel = hid ? "SHH…" : "LOSING THEM…";
+        info.hint = ch.searching && ch.radioT > ctx.time ? ch.radio : !ch.searching ? "break their line of sight" : hid ? "stay put — they can't see you"
             : notHiddenHint() || (ctx.town && ctx.town.active ? "stay out of sight · park at the curb · pull off the street" : "stay out of sight · pull off & stop · take an exit");
     } else if (lost) { info.tag = "😎 LOST 'EM"; info.cls = "lost"; info.hint = "keep it clean for a bit"; }
     else if (b) {
@@ -1602,6 +1614,7 @@ export function resetRunState() {
 
     X.sirenOff();
     UI.wantedHud(null);
+    Glow.update(1, []);
 }
 
 let modelsAsked = false;
