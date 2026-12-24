@@ -17,4 +17,4 @@ export const CAUGHT = ["This stamp… it's very nice. It's nicer than ours. That
 export const PASSED = ["Stamp, stamp, signature. Fine. Go in peace.", "A paper! She has a PAPER! Leave her alone, she has a paper."];
 export const NONE = ["Where's the paper? …In your heart? Your heart isn't stamped.", "No paper. Window 4, City Hall, Yaffo Street. Bring water."];
 /** 📍 */
-export const PIN = { id: "jlm:misrad", name: "City Hall: Window 4", icon: "🏛️", local: [15.6, 99], good: "papers for a stand, a row of chairs, a building; a glass of tea; and one chair in the sun" };
+export const PIN = { id: "jlm:misrad", name: "City Hall: Window 4", icon: "🏛️", local: [-9.5, 99], good: "papers for a stand, a row of chairs, a building; a glass of tea; and one chair in the sun" };
