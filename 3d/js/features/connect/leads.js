@@ -25,6 +25,8 @@ export const LEADS = [
         ["Go to the movies! The Dent, on Avenue L. The N fell off the sign, so now it's 'Now show ng.' We love it.", "They're looking for extras at the Dent, I hear. For the MOVIES. You have a face."]),
     L("chopper", 2, "Hoch Air", "a helicopter to the next town, and a pilot who won't look", { midwood: "midwood:chopper", lakewood: "lakewood:chopper" }, c => c.stat("chopperTrips") > 0,
         ["There's a man on East 34th with a helicopter on his roof. He's afraid of heights. He'll take you to Lakewood. I don't ask questions.", "You want to see your own roof from the top? Captain Hoch, East 34th Street. Hold on to your shoes."]),
+    L("almost", 4, "The Almost Tower", "a hole on Bograshov in Tel Aviv: flats for sale, on paper", "tlv:almost", c => c.stat("onpaperBuys") > 0,
+        ["In Tel Aviv there's a man who sells apartments that aren't there. Kobi. Very nice poster. Knock on everything.", "My cousin bought a flat on paper on Bograshov. He visits it. It's a hole. He brings it coffee."]),
     L("deadsea", 3, "The Dead Sea", "a sherut goes all the way down: the water holds you up", "sherut:jerusalem", c => c.been("deadsea") || c.stat("dsFloats") > 0,
         ["You're ever in Israel, take the sherut down to the Dead Sea. You lie on it. ON it. Don't put your face in.", "My back hasn't been the same since I floated in Ein Kvetch. It was better there. I should go back."]),
     L("coney", 1, "Coney Island", "the Q goes there: a coaster, a wheel, seagulls", "midwood:coneyQ", c => c.been("coney"),

@@ -33,6 +33,7 @@ export function start(quick = false) {
     const B = FL.B = PH.make(p.x, p.z, F.lulu.obj.rotation.y); FL.lookT = 9; FL.side = p.x > 10 ? -1 : 1;
     B.vx = (F.vel ? F.vel.x : 0) * 0.5; B.vz = Math.min(F.vel ? F.vel.z : 0, -0.4) * 0.6; B.vt = quick ? 1 : 2.6; B.vy = 1.7; B.h = Math.PI;
     Object.assign(FL, { on: true, read: 0, reading: false, row: 0, rope: 0, up: 0, sec: 0, leaving: false, near: null });
+    if (ctx.cam.blend) ctx.cam.blend(0.5);          // (from where the lens is now, not from the last scene's shot)
     const ok = ctx.foot.script({ hand: true, handWord: "", noPickups: true, keepVel: false, update, camera, abort: stop });
     if (!ok) { FL.on = false; return false; }
     S.floats = (S.floats | 0) + 1; saveSoon();
@@ -119,8 +120,8 @@ function camera(dt) {
 function place(F, B) { const w = toWorld(B.x, B.z); F.pos.set(w.x, 0, w.z); if (F.vel) F.vel.set(B.vx, 0, B.vz); F.y = 0; }
 /** What the ✋ would do, in a word, and the two other buttons the first times. */
 function words() {
-    const F = F_(), w = FL.near ? "TALK" : FL.reading ? "TURN PAGE" : "PAPER"; if (F && F.script) F.script.handWord = w;
-    if (FL.first > 0) { FL.first -= 1 / 60; H.prompt(FL.near ? `✋ ${FL.near.def.name}` : `${glyph("jump")} STAND UP · ${glyph("footMove")} ROLL · ✋ ${w}`); return; }
+    const F = F_(), w = FL.near ? "TALK" : FL.reading ? "TURN PAGE" : "PAPER"; if (F && F.script) { F.script.handWord = w; F.script.netAnim = FL.B.stand > 0 ? 0 : 4; F.script.footY = 0.2; }          // (friends see her on her back on the water, not sitting in it)
+    if (FL.first > 0) { FL.first -= 1 / 60; H.prompt(FL.near ? `✋ ${FL.near.def.name}` : input.device === "touch" ? `ROLL · STAND UP · ✋ ${w}` : `${glyph("footMove")} ROLL · ${glyph("jump")} STAND UP · ✋ ${w}`); return; }
     H.prompt(FL.near ? `✋ ${FL.near.def.name}` : FL.reading ? "✋ TURN THE PAGE" : FL.B.calm > 2.5 ? PAPER.label.replace("📰", "✋") : "");
 }
 function feel(dt, B) {

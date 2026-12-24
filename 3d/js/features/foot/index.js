@@ -2856,6 +2856,7 @@ ctx.foot = {
         if (ph === "script") {
             if (ctx.ruckus && ctx.ruckus.down) return 4;                       // (💥 somebody knocked her over: flat, on their screens too)
             if (ctx.ruckus && ctx.ruckus.active) return 0;
+            if (F.script && F.script.netAnim != null) return F.script.netAnim | 0;          // (a script's own word for it: features/deadsea lies on the water, 4)
             const mv = ctx.moves && ctx.moves.debug && ctx.moves.debug.foot ? ctx.moves.debug.foot() : null;
             if (mv && mv.on) return mv.kind === "roll" ? 1 : mv.kind === "slide" ? 2 : 3;
             return 8;

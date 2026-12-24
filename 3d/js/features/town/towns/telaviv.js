@@ -67,6 +67,8 @@ export default {
         "0,3": { faces: { n: "seafront" } },
         "1,3": { faces: { n: "lot", e: "lot", w: "lot", s: "bauhaus" } },
     },
+    // 🕳️ (ci/il-sea) the empty lot on Bograshov where the Almost Tower is a poster, then a hole, then a building (features/onpaper)
+    clearings: [{ block: "1,2", face: "e", w: 26, d: 16, spot: "almostTower" }],
     faceKinds: {
         bauhaus: { fill: ["tlv_b3", "tlv_b4", "tlv_b4a"], gap: 1.2 },
         seafront: { fill: ["tlv_sea8", "tlv_sea6"], gap: 3 },
@@ -90,7 +92,9 @@ export default {
         rooms: [{ id: "room", price: 360 }, { id: "suite", price: 1000 }] },
     // 🛏️ the cheap bed (ci/ilhotel): a beach hostel on the same empty lot, east of the tower — `block` = ilhotel builds its
     // little white building too (no Dodah here: broke, its desk offers the sherut to Ruchie's couch in Jerusalem)
-    beds: [{ id: "tlvHostel", kind: "hostel", price: 30, door: { x: 86, z: 34.5, ry: 0 }, block: { w: 16, d: 13, floors: 3 } }],
+    beds: [{ id: "tlvHostel", kind: "hostel", price: 30, door: { x: 86, z: 34.5, ry: 0 }, block: { w: 16, d: 13, floors: 3 } },
+        // 🗝️ (ci/il-sea) her own flat in the Almost Tower, once it's hers (features/onpaper builds the house, the door and the room)
+        { id: "onpaper", kind: "flat", owner: "onpaper", price: 0, door: { x: 95.6, z: -71.15, ry: Math.PI / 2 } }],
     // rows of buildings outside the blocks (the town's edges)
     strips: [
         { street: "Dizengoff St", side: -1, from: FRI - 75, to: FRI - 9, use: "dizengoff2", depth: 14 },
