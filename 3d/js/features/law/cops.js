@@ -1344,7 +1344,11 @@ export function ensureChopper() {
     const rotor = findNodes(g, "Rotor")[0], tail = findNodes(g, "TailRotor")[0];
     // the searchlight: a soft cone + a pool of light on the road (no real light → no shader recompiles)
     const coneMat = new THREE.MeshBasicMaterial({ color: "#fffbe0", transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 4.2, 1, 24, 1, true), coneMat);
+    // (its small end is the lamp, its wide end the road: brightest at the lamp, soft where it lands — additive, so darker = fainter)
+    const beam = new THREE.CylinderGeometry(0.25, 4.2, 1, 24, 4, true), bp = beam.attributes.position, bc = new Float32Array(bp.count * 3);
+    for (let i = 0; i < bp.count; i++) { const k = 0.22 + 0.78 * (bp.getY(i) + 0.5) ** 1.5; bc[i * 3] = bc[i * 3 + 1] = bc[i * 3 + 2] = k; }
+    beam.setAttribute("color", new THREE.BufferAttribute(bc, 3)); coneMat.vertexColors = true;
+    const cone = new THREE.Mesh(beam, coneMat);
     const pool = new THREE.Mesh(washGeo, new THREE.MeshBasicMaterial({ map: glow(), color: "#fff6c8", transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
     pool.rotation.x = -Math.PI / 2; pool.scale.setScalar(10);
     ctx.scene.add(g, cone, pool);
@@ -1370,7 +1374,9 @@ export function ensureChopper() {
             setRig(r, true, ctx.time * 1.4);
             // the searchlight tracks her with a little lag and only reaches so far from the chopper
             const sway = Math.sin(ch.t * 1.1) * 2.5;
-            let px = car.pos.x + Math.cos(car.h) * sway, pz = car.pos.z - Math.sin(car.h) * sway;
+            // (aimed ahead by her speed: a steady drive stays in the light; swerves, brakes and flat out past the chopper's reach lose it)
+            const lead = (car.speed || 0) / 3.2;
+            let px = car.pos.x + Math.cos(car.h) * sway + Math.sin(car.h) * lead, pz = car.pos.z - Math.sin(car.h) * sway + Math.cos(car.h) * lead;
             ch.poolX += (px - ch.poolX) * Math.min(1, dt * 3.2); ch.poolZ += (pz - ch.poolZ) * Math.min(1, dt * 3.2);
             const rx = ch.poolX - ch.x, rz = ch.poolZ - ch.z, reach = Math.hypot(rx, rz);
             if (reach > 30) { ch.poolX = ch.x + rx * 30 / reach; ch.poolZ = ch.z + rz * 30 / reach; }
@@ -1385,7 +1391,7 @@ export function ensureChopper() {
             const len = Math.hypot(px - sx, sy, pz - sz);
             cone.position.set((sx + px) / 2, sy / 2, (sz + pz) / 2);
             cone.scale.set(1, len, 1);
-            cone.lookAt(px, 0, pz); cone.rotateX(Math.PI / 2);
+            cone.lookAt(px, 0, pz); cone.rotateX(-Math.PI / 2);        // (its top, the small end, at the chopper)
             ch.thumpT -= dt;
             // the rotor: a located loop (behind / above her) once positional audio is up, else the flat thump
             if (!ch.sp && A.spatial.ready) ch.sp = A.spatial.loop("rotor", g);

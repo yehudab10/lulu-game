@@ -28,8 +28,7 @@ export function shared() {
     ice.wrapS = ice.wrapT = THREE.RepeatWrapping; ice.repeat.set(2, 2);
     // a beam: a cone with its tip at the origin, pointing down −y (a flashlight hung off an arm)
     const beamGeo = new THREE.ConeGeometry(1.05, 6.5, 16, 1, true);
-    beamGeo.translate(0, -3.25, 0); beamGeo.rotateX(Math.PI);          // (apex up at y 0 → flipped: apex at 0, wide end at −6.5)
-    beamGeo.translate(0, 0, 0);
+    beamGeo.translate(0, -3.25, 0);          // (its tip at 0 = the torch, its wide end at −6.5: out along the arm, away from the hand)
     G = {
         glow, beamTex, ripple, ice,
         beamGeo,
