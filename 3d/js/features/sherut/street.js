@@ -47,7 +47,7 @@ export async function ask(who = DRIVER.name) {
                 const j = await choose(who, fill(pick(L.short), { who: PEOPLE[near.ten].looks }), [L.shortRows[0], `${L.shortRows[1]} · ${FARE.empty} 💰`, L.shortRows[2]], O);
                 if (j === 0) { near.go(c.id); return (ASK.last = "hunt"); }
                 near.drop(); if (j !== 1) return (ASK.last = "no");
-                if (wallet.coins >= FARE.empty) { wallet.spend(FARE.empty); await say(who, L.paid[0], O); }
+                if (!rest() && wallet.coins >= FARE.empty) { wallet.spend(FARE.empty); await say(who, L.paid[0], O); }
             }
         }
         drop(); return (ASK.last = ctx.sherut.go(c.id) ? c.id : "");
