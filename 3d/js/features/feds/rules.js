@@ -72,7 +72,7 @@ export function roll(b, dt, o = {}, r = Math.random) {
     return b.stage === 4 ? "plan" : "";
 }
 function to(b, stage, wait, r) { b.stage = stage; b.next = wait ? b.t + between(wait, r) : b.t; return STAGES[stage]; }
-export function signed(b, r = Math.random) { b.signs++; b.known = 1; b.next = b.t + between(RT.sign, r); }
+export function signed(b, r = Math.random) { b.signs++; b.known |= 1; b.next = b.t + between(RT.sign, r); }
 /** She said no / walked off: they plan something. */
 export function refused(b, r = Math.random) { b.met = 1; return to(b, 4, RT.plan, r); }
 /** The box closed on nothing. → "tired" (they give up) | "rest" (the gray car again, after a breather) */
@@ -82,9 +82,11 @@ export function escaped(b) {
     b.stage = 2; b.next = b.t + RT.rest;
     return "rest";
 }
+/** Something else got in the way of the plan (a chase, she turned off): a little later. */
+export const later = b => { if (b.stage === 4) b.next = b.t + 60; };
 /** The file is closed: how = "cold" | "paid" | "blame" | "lawyer" | "tired" | "court". */
 export function close(b, how) {
-    Object.assign(b, { sure: 0, stage: 0, facts: [], signs: 0, met: 0, ops: 0, tip: 0, next: 0, coolT: 0, spot: null, last: how, closed: b.closed + 1 });
+    Object.assign(b, { sure: 0, stage: 0, facts: [], signs: 0, known: 0, met: 0, ops: 0, tip: 0, next: 0, coolT: 0, spot: null, last: how, closed: b.closed + 1 });
     return b;
 }
 export const lootOf = b => b.facts.reduce((a, f) => a + (f.loot || 0), 0);

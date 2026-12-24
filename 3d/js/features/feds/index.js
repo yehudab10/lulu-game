@@ -2,7 +2,8 @@
 //  features/feds — 🕴️ FEDERAL AGENTS, AND A STATE LINE YOU CAN CROSS (ci/feds; the owner, 2026-12-24: "incorporate maybe federal agents … for more
 //  serious crimes or cross-state crimes, depending on the agency, with a different aspect to it"). Plan: 3d/docs/next/ci-feds.md.
 //    data.js every word + number · rules.js the case file (pure) · state.js her save, the clock · stateline.js the place · handoff.js the locals stop there
-//    crossing.js what goes over the line with her · lineoffice.js Agents Lyne and Dott, from the first sign to the box · board.js the string board in 📱
+//    crossing.js what goes over the line with her · lineoffice.js THE LINE OFFICE's director: graycar.js the car, agents.js Lyne and Dott on foot, box.js the box
+//    on the highway + the calm window · board.js the string board in 📱
 //  ctx.feds = { on, state ("NY" | "NJ" | ""), file (a copy), fact(k, what, w), debug } · events feds:cross { from, to, serious, … } · feds:stage { stage, how }
 //  Nothing here pays a coin. Nothing in Dina's mode, on Shabbos / Yom Tov, abroad, in a group (the line itself works there). `?feds=0` off.
 // ─────────────────────────────────────────────────────────────────────────
@@ -13,6 +14,8 @@ import { S, FORCE, LOG, live, stateNow } from "./state.js";
 import { lineDebug } from "./stateline.js";
 import { handDebug } from "./handoff.js";
 import { crossDebug, fact } from "./crossing.js";
+import { officeDebug } from "./lineoffice.js";
+import { boardSvg, render } from "./board.js";
 
 ctx.feds = {
     get on() { return live(); },
@@ -20,5 +23,5 @@ ctx.feds = {
     get file() { return JSON.parse(JSON.stringify(S)); },
     /** Another feature saw her do something that crossed a line: fact("load", "A truck of pickles", 2). → bool */
     fact: (k, what, w = 1, o = {}) => live() && !!fact(k, what, w, o),
-    debug: { S, R, FORCE, LOG, SWITCH, line: lineDebug, hand: handDebug, cross: crossDebug, reset() { Object.assign(S, R.blank()); LOG.length = 0; } },
+    debug: { S, R, FORCE, LOG, SWITCH, line: lineDebug, hand: handDebug, cross: crossDebug, office: officeDebug, board: { svg: boardSvg, render }, reset() { Object.assign(S, R.blank()); LOG.length = 0; } },
 };
