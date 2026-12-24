@@ -295,7 +295,7 @@ export const L = {
  *  down his five stops and tells them about each (a true-ish fact +2 · a joke +1 · nonsense 0) → a tip pay[0]…pay[1] by
  *  the score; perDay tours a real day. THE COURIER BOX: abroad's own favour (one a ticket) now also pays `courier`. */
 export const TOURJOB = {
-    perDay: 2, pay: [28, 55], courier: 40,
+    perDay: 2, pay: [55, 95], courier: 60,
     start: [11.5, 13.5], reach: 5, lost: 70,
     group: [
         { key: "npcWoman", name: "Mrs. Shapiro", colors: { Top: "#F06292", Bottom: "#37474F", Hair: "#BDBDBD" } },

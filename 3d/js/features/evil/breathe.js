@@ -7,7 +7,6 @@ import { Kit } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 import { RETREAT, CLASS } from "./retreat.js";
 import { pick } from "./state.js";
-import { lap } from "./skirt.js";
 
 export const NEED = 2.3, STRIKES = 3, SEATS = [[-0.7, -1.95], [0.15, -0.95], [1.05, -0.95], [1.5, -1.95]], HER = [-1.35, -0.2];
 /** → { signed, caught } | null */
@@ -16,7 +15,6 @@ export async function breathe(rt) {
     const K = new Kit(); SEATS.forEach(([x, z], i) => K.cyl(0.36, 0.4, 0.13, ["#AED581", "#FFCC80", "#90CAF9", "#CE93D8"][i], x, 0.065, z, {}, 18)); K.cyl(0.24, 0.14, 0.12, "#8D6E63", HER[0] + 0.55, 0.06, HER[1] + 0.1, {}, 16); put(K, "Pillows");
     const pk = new Kit(); pk.box(0.42, 0.012, 0.56, "#FFFDF5", 0, 0.03, 0); for (let i = 0; i < 5; i++) pk.box(0.3, 0.005, 0.022, "#90A4AE", 0, 0.04, -0.2 + i * 0.07); pk.box(0.24, 0.006, 0.014, "#C62828", 0, 0.04, 0.2); pk.cyl(0.013, 0.013, 0.26, "#1A237E", 0.16, 0.055, 0.1, { rx: Math.PI / 2, rz: 0.3 }); const paper = put(pk, "Paper");
     const who = [0, 1, 3, 4].map((n, i) => { const v = RETREAT.visitors[n]; return rt.person("breather" + i, v.key, { x: SEATS[i][0], z: SEATS[i][1], ry: 0 }, { name: v.name, colors: v.colors, pose: { sit: true }, faceLulu: false, collide: false, y: -0.12 }); });
-    who.forEach((q, i) => { const o = lap(q.p, RETREAT.visitors[[0, 1, 3, 4][i]], true); if (o) o.traverse(m => { if (m.isMesh) geos.push(m.geometry); }); });
     const ring = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.47, 0.035, 6, 30)), rt.own(new THREE.MeshBasicMaterial({ color: "#9CCC65", toneMapped: false }))); ring.rotation.x = -Math.PI / 2; g.add(ring);
     const st = { t: 0, i: 0, p: 0, ph: "calm", left: 2.2, signed: 0, caught: 0, over: 0, held: false, quit: false, say: 0.4, back: 0 }, from = new THREE.Vector3(), look = new THREE.Vector3();
     rt.data.calm = st;

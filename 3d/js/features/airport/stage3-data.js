@@ -4,7 +4,7 @@
 
 /** Pay + caps (coins). Each cap is per REAL day; past it the scene still plays, it just pays nothing. */
 export const PAY = {
-    taxi: 40,            // one JFK taxi run (a fixed fare, no tips, no meter)
+    taxi: 60,            // one JFK taxi run (a fixed fare, no tips, no meter)
     taxiPerDay: 3,       // runs a real day that pay — after that the job isn't offered until tomorrow
     bag: 15,             // returning the lost suitcase — once a real day
     dovid: 10,           // Dovid Dov's "gas money" — once a real day

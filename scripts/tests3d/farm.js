@@ -290,11 +290,11 @@ module.exports = {
       t.check("✋ at the nests: COLLECT 3 EGGS → her basket", /COLLECT 3 EGGS/.test(el || "") && await t.until(`__lulu3d.ctx.farm.pen().basket === 3 && __lulu3d.ctx.farm.pen().eggs === 0`, "collected", 5000), String(el));
       await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the eggs are in", 6000);
       const c0 = await coins(), s = await g(`ctx.farm.sell()`);
-      t.check("the stand buys them: 3 eggs, 12 coins; sold() says so", s.eggs === 3 && s.coins === 12 && await coins() === c0 + 12 && (await g(`ctx.farm.sold()`)) === 12, JSON.stringify(s));
+      t.check("the stand buys them: 3 eggs, 42 coins; sold() says so", s.eggs === 3 && s.coins === 42 && await coins() === c0 + 42 && (await g(`ctx.farm.sold()`)) === 42, JSON.stringify(s));
       // the cap: a full basket carried in, the same day
       await g(`(${LV}.S.basket = 12, true)`);
       const s2 = await g(`ctx.farm.sell()`), s3 = await g(`ctx.farm.sell()`), ten = await g(`import("./js/features/farm/rules.js").then(R => R.overCoins(0, 10))`);
-      t.check(`NO WALL (ci/limits): the same day, a full basket → 2 more at full price, the other 10 a little cheaper each (Feivel: ${ten}, never under 2 an egg), the basket empty`, s2.eggs === 12 && s2.coins === 8 + ten && ten >= 20 && s2.half === 10 && s3.coins === 0 && (await g(`ctx.farm.sold()`)) === 12 + 8 + ten && await coins() === c0 + 12 + 8 + ten, `${JSON.stringify(s2)} ${JSON.stringify(s3)}`);
+      t.check(`NO WALL (ci/limits): the same day, a full basket → 2 more at full price, the other 10 a little cheaper each (Feivel: ${ten}, never under 7 an egg), the basket empty`, s2.eggs === 12 && s2.coins === 28 + ten && ten >= 20 && s2.half === 10 && s3.coins === 0 && (await g(`ctx.farm.sold()`)) === 42 + 28 + ten && await coins() === c0 + 42 + 28 + ten, `${JSON.stringify(s2)} ${JSON.stringify(s3)}`);
       // Shabbos / Yom Tov
       await g(`(${LV}.L.force.day = 40004, ${LV}.L.force.rest = true, true)`);
       await t.frames(6);
