@@ -110,21 +110,24 @@ async function body(t, pages) {
       await A.until(`!ctx.useit.sitting && ctx.foot.debug.F.phase === "walk"`, "A up", 10000);
     }
   }
-  // wait for the bus at stop 0 (game frames; the loop's period is a few minutes at most)
-  if (!await A.until(`(() => { const b = ${BD}.busNow(); return !!b && b.stop === 0 && b.wait > 3; })()`, "the bus pulls into stop 0", 400000)) return;
-  await g(put);
-  await A.frames(6);
-  await g(`(() => { const b = ${BD}.busNow(), d = ${BD}.door(b.c), F = ctx.foot.debug.F, x = d.x - Math.sin(b.c.h) * 1.5, z = d.z - Math.cos(b.c.h) * 1.5;
-      F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(d.x - x, d.z - z); return true; })()`);
-  await A.frames(6);
-  const psR0 = await B.game(PQ);
-  t.check("the bus waits at the stop: 🚌 RIDE THE BUS", (await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`)) === "🚌 RIDE THE BUS");
-  {
+  // wait for the bus at stop 0 (game frames; the loop's period is a few minutes at most). It stands there 8 s by the clock on the wall, and a busy
+  // machine spent most of them looking at its doors: so she's there as it pulls in, and if it has gone all the same she takes the next one, as anybody would
+  let dr = null, label = null, psR0 = null;
+  for (let bus = 0; bus < 3; bus++) {
+    if (!await A.until(`(() => { const b = ${BD}.busNow(); return !!b && b.stop === 0 && b.wait > 6; })()`, "the bus pulls into stop 0", 400000)) return;
+    await g(put);
+    await A.frames(3);
+    await g(`(() => { const b = ${BD}.busNow(), d = ${BD}.door(b.c), F = ctx.foot.debug.F, x = d.x - Math.sin(b.c.h) * 1.5, z = d.z - Math.cos(b.c.h) * 1.5;
+        F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(d.x - x, d.z - z); return true; })()`);
+    psR0 = await B.game(PQ);
+    await A.frames(20);
     // 🚪 its doors (ci/carlook's model: Door_F / Door_R) stand open while it waits — skipped on a build without door nodes
-    await A.frames(40);
-    const dr = await g(`(() => { const b = ${BD}.busNow(), o = b && b.c && b.c.obj, d = o && o.getObjectByName("Door_F"); return d ? { y: +d.rotation.y.toFixed(2), stop: b.stop, wait: +b.wait.toFixed(1) } : { none: true }; })()`);
-    t.check("…its front door stands open at the stop (or this bus has no door parts)", !!dr && (dr.none || Math.abs(dr.y) > 0.5 || dr.wait <= 1), JSON.stringify(dr));
+    [label, dr] = await g(`(() => { const pr = ctx.foot.debug.interactables(), b = ${BD}.busNow(), o = b && b.c && b.c.obj, d = o && o.getObjectByName("Door_F"); return [pr ? pr.label : null, Object.assign({ stop: b ? b.stop : -1, wait: b ? +b.wait.toFixed(1) : 0 }, d ? { y: +d.rotation.y.toFixed(2) } : { none: true })]; })()`);
+    if (dr.stop === 0 && dr.wait > 1.5) break;
+    console.log("   the bus left before she was asked:", JSON.stringify([label, dr]));
   }
+  t.check("the bus waits at the stop: 🚌 RIDE THE BUS", label === "🚌 RIDE THE BUS", String(label));
+  t.check("…its front door stands open at the stop (or this bus has no door parts)", dr.stop === 0 && (dr.none || Math.abs(dr.y) > 0.5), JSON.stringify(dr));
   await t.key("e");
   if (!t.check("…she's on the bus", await A.until(`!!${BD}.B.riding && !ctx.foot.debug.F.lulu.obj.visible`, "A on the bus", 10000))) return;
   let psR1 = psR0;
