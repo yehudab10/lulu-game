@@ -82,7 +82,7 @@ export async function reader(k) {
     const j = job(), a = W.readers[k], d = D.readers[k]; if (!j || !a) return; const i = await ask({ name: d.who, emoji: "📖", color: d.colors.Top, p: a.p }, d.says, d.opts); if (i < 0) return; await tell({ name: d.who, emoji: "📖", color: d.colors.Top, p: a.p }, i === 0 ? d.yes : d.no); if (k === 6) j.fish = 1; got(k, i === 0 ? "asked" : "told");
 }
 export function wire() {
-    spot({ id: "feivel", r: 2.4, pos: () => (W.author && W.author.p ? W.author.p.obj.position : null), label: () => "Talk to Feivel", act: author });
-    for (const k of READ) spot({ id: "reader" + k, r: 2.4, pos: () => (W.readers[k] && W.readers[k].p ? W.readers[k].p.obj.position : null), label: () => `Ask for chapter ${k}`, act: () => reader(k) });
+    spot({ id: "feivel", r: 2.4, person: true, pos: () => (W.author && W.author.p ? W.author.p.obj.position : null), label: () => "Talk to Feivel", act: author });
+    for (const k of READ) spot({ id: "reader" + k, r: 2.4, person: true, pos: () => (W.readers[k] && W.readers[k].p ? W.readers[k].p.obj.position : null), label: () => `Ask for chapter ${k}`, act: () => reader(k) });
     spot({ id: "druk", r: 2.2, short: "GO IN", pos: () => { const j = job(); return j && /^(go|in)$/.test(j.step) ? at("manhattan", D.shop.local) : null; }, label: () => "Druk & Sons, down the steps", act: () => { const j = job(); j.step = "in"; saveSoon(); enterRoom("bjPrinter", at("manhattan", D.shop.local)); } });
 }

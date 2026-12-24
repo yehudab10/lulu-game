@@ -43,11 +43,23 @@ Up to +40 % on an ordinary job, only while she keeps treating them well. No menu
 
 **Landing A is built, ON** (2026-12-24): all four jobs, each with two tellings; `?bigjobs=0` turns it off.
 
-- The sim (`bigjobsrules`, 20,000 played days a player): careful ~2,270 a job in 17 min, one every 5.6 played days · decent ~1,320 ·
+- The sim (`bigjobsrules`, 20,000 played days a player): careful ~2,270 a job in 18 min, one every 5.6 played days · decent ~1,320 ·
   careless ~680 (still ahead of the honest minutes) · lazy ~360. The best mixed player (3,498 an hour at 1 h a day with `ci/paywell` in):
-  +6.6 %; at 4 h a day under 2 %. The crooked shortcuts: the other piano ~280 on average, the caterer's truck about −33 (it saves the
+  +6.4 %; at 4 h a day +2.4 %. The crooked shortcuts: the other piano ~280 on average, the caterer's truck about −33 (it saves the
   driving), a hired Mrs. Katz about even. `scripts/money-benchmark.mjs` has the rows (group `bigjobs`), read from the same rules.
-- The minutes (`rules.js › MINUTES`) are added up from the clocks of the played parts and the way there, not one stopwatch run.
+- **The piano, played in one go** (2026-12-24, `BJ_PLAY=1 SMOKE3D_ONLY=bigjobsplay`, first word to pay, nothing jumped, live traffic): 24.4 minutes.
+  Asking 0.6 · to Lakewood 10.7 (10 km, 66 mph on the highway, 28 in town) · tying it down 0.3 · the tow 9.3 (9 km, 58 mph) · the stairs and the
+  window 3.5. `MINUTES.piano` was 19 (a guess) and is 24. The other three are still added up from their parts (wedding 16, pages 17, teachers 15).
+  So an hour of nothing but big jobs would be ~7,500 for a careful player and ~4,400 for a decent one, but there is one every 5.6 to 6.5 played
+  days: no job is shorter than it was, so the pay stays.
+- What that playthrough showed, and what it changed: ten minutes to Lakewood without a word (now three lines and a message on the way) · the tow said
+  four lines seventeen times and played 14 rounds of one tune (now eight lines, none twice a trip, a message from whoever is waiting, and the piano
+  rests and changes key) · pinned against a bumper in a jam the piano lost ALL its tuning, a nudge at a time (now a nudge is nothing and one crash is
+  one crash).
+- From the coordinator's look at the pictures: the hoist and the top floor framed whole on an upright phone · one speech bubble at a time, hers gone when
+  Lulu walks off · a person who waits wins over a parked car (`features/bigjobs/overcar.js`) · the wedding's far guests are a light figure (MEDIUM 226k →
+  ~115k triangles), and on LOW half of them are women again (every second chair was skipped, and that was all of them) · the printer's press is no
+  dead end (tested: nobody pulls for 25 s, then badly); only the picture script waited for the wrong thing.
 - Nobody gets stuck: after a slip the count gets slower and the window wider (stairs), the landings and the rope the same.
 - A job keeps over Shabbos / Yom Tov: everybody has gone home, the line and the pin come back afterwards.
 - Not drawn for other players: the trailer with the piano, the pages in the wind (code-built, `showMine` wants a model).
@@ -57,8 +69,8 @@ Up to +40 % on an ordinary job, only while she keeps treating them well. No menu
 
 - They hang on the events the jobs already send (`hustle:end`, `earn:job`): no job, no pay and no slope was changed.
 - A tip is 10 to 40 % of what the job paid; the same person needs something again after 35 minutes of play (25 with a cousin).
-- The money table's best mixed player with A and B in: 3,498 → 3,735 at 1 h a day (+6.8 %), 3,268 → 3,497 at 2 h (+7.0 %), 3,061 → 3,241 at
-  4 h (+5.9 %). `moneybench` now fails past +15 %. An hour of nothing but cab fares: +20 % careful, +6 % careless, +4 % lazy.
+- The money table's best mixed player with A and B in: 3,498 → 3,722 at 1 h a day (+6.4 %), 3,268 → 3,492 at 2 h (+6.9 %), 3,061 → 3,239 at
+  4 h (+5.8 %). `moneybench` now fails past +15 %. An hour of nothing but cab fares: +20 % careful, +6 % careless, +4 % lazy.
 - On the street they come before the parked car next to them (`first`), so they stand by the shop fronts, away from doors.
 
 **Ideas left:** a third telling of each big job · regulars in Lakewood · the trailer and the pages drawn for people near her.

@@ -76,7 +76,7 @@ export function wire() {
     Tow.wire();
     Tow.RINGS.forEach((_, i) => spot({ id: "ring" + i, r: 1.25, short: "TIE", pos: () => { const j = job(); if (!j || j.step !== "load" || j.tied[i] || !Tow.T.g) return null; const [x, z] = Tow.RINGS[i]; return Tow.world(x * 1.65, z * 1.25); }, label: () => D.ringBtn, act: () => tie(i) }));
     spot({ id: "yossel", r: 1.9, pos: () => (P.yossel && P.yossel.p && job() && job().step === "load" ? P.yossel.p.obj.position : null), label: () => (Tow.straps() ? "Yossel · hitch it" : "Talk to Yossel"), act: yossel });
-    spot({ id: "fishel", r: 2.2, pos: () => (P.fishel && P.fishel.p ? P.fishel.p.obj.position : null), label: () => "Talk to Fishel", act: fishel });
+    spot({ id: "fishel", r: 2.2, person: true, pos: () => (P.fishel && P.fishel.p ? P.fishel.p.obj.position : null), label: () => "Talk to Fishel", act: fishel });
     spot({ id: "stairs", r: 2.4, short: "GO IN", pos: () => { const j = job(); if (!j || !/^(tow|up)$/.test(j.step)) return null; const d = door(); return d && (j.step === "up" || dist(Tow.T, d.x, d.z) < 60) ? d : null; }, label: () => (job().floor ? `Back to the stairs (floor ${job().floor + 1})` : "Take it upstairs"), act: up });
     spot({ id: "pianoBoss", r: 2.0, pos: () => (P.boss && P.boss.p ? P.boss.p.obj.position : null), label: () => "Talk to " + askOf("piano", job() ? job().ed : 0).name, act: boss });
 }
