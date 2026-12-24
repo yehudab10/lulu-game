@@ -9,7 +9,7 @@
 6. Slice 2: the feds look into it quietly (their two, a customer who eats nothing, a plumber with clean hands, the board she finds by herself), and she can solve it, also with clean hands: clues lead to the other stories' people.
 7. Then: Tel Aviv vacation, the photograph, the postcard, the rugelach; the paper's name for "whoever is behind it", on somebody innocent; the ends, told afterwards wrong.
 8. Money: nothing here pays except a small sum for solving it, once. Hiring and helping are sinks.
-9. The lines: no posters, faces, ribbons, vigil, count of days, **no empty or saved chair, seat or place for somebody who is gone** (every chair on the street has somebody on it); the town is nosy, never grieving. No crowd harms anybody. Midwood only, quiet on Shabbos / Yom Tov, nothing in Dina's mode. `?missing=0` off.
+9. The lines: no posters, faces, ribbons, vigil, count of days, no word with a terrible echo beside people who are gone (lampshades, trains, lists, hair, ovens…), **no empty or saved chair, seat or place for somebody who is gone** (every chair on the street has somebody on it); the town is nosy, never grieving. No crowd harms anybody. Midwood only, quiet on Shabbos / Yom Tov, nothing in Dina's mode. `?missing=0` off.
 
 ## HOOKS (every one optional: `ctx.missing?.x?.()`)
 - **`clue(what, { w: 1–3, about, name, on, by })`** → the fact, or null. A sloppy scene leaves something behind. `w` how loud; `about` = the vanished one's `ctx.gone` id; `name` = theirs when they aren't in the list;

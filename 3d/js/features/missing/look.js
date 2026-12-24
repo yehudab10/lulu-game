@@ -1,4 +1,4 @@
-// features/missing/look.js — 🥯 THE LOOKALIKE. A lampshade man from Cleveland comes to town for one bagel, with the face of somebody who's gone. (A careful player hears it first: "My cousin
+// features/missing/look.js — 🥯 THE LOOKALIKE. A doormat man from Cleveland comes to town for one bagel, with the face of somebody who's gone. (A careful player hears it first: "My cousin
 // saw him in Cleveland. Buying socks.") Four ways out: walk him to the bakery past everybody's eyes · hire him to BE the man, and whisper · shout "it's him!" · leave him to it.
 // Played on Avenue J itself. The eyes are light on the pavement; she can wait, go round, or stand in it herself so nobody sees who's behind her.
 import * as THREE from "three";

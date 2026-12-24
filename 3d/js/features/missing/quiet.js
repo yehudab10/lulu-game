@@ -46,7 +46,7 @@ css("missing-board", `.mq-w { width: min(560px, 100%); } @media (orientation: po
 @media (max-height: 480px) { .mq-hd { display: none; } .mq { aspect-ratio: auto; height: 56vh; } .mq button { width: 13%; font-size: 9px; padding: 3px 3px 4px; } .mq-say { min-height: 20px; margin-top: 5px; } }`);
 const PIC = {
     lift: `<rect width="58" height="40" fill="#cfd8dc"/><rect x="15" y="4" width="28" height="36" fill="#78909c"/><path d="M29 4v36" stroke="#37474f" stroke-width="2"/><path d="M47 16l3-5 3 5zM47 22l3 5 3-5z" fill="#37474f"/>`,
-    clev: `<rect width="58" height="40" fill="#b3e5fc"/><path d="M0 30h58v10H0z" fill="#8bc34a"/><path d="M20 12h18l5 14H15z" fill="#ffb74d"/><path d="M29 26v8M23 34h12" stroke="#5d4037" stroke-width="2.4"/>`,
+    clev: `<rect width="58" height="40" fill="#b3e5fc"/><path d="M0 30h58v10H0z" fill="#8bc34a"/><rect x="9" y="13" width="40" height="19" rx="2" fill="#A1744A"/><rect x="12" y="16" width="34" height="13" rx="1" fill="none" stroke="#6D4C41" stroke-width="1.2" stroke-dasharray="2 1.6"/><text x="29" y="26" font-size="8.5" font-weight="800" text-anchor="middle" fill="#3E2723">HELLO</text>`,
     zev: `<rect width="58" height="40" fill="#e9dcc0"/><path d="M10 28L29 9l19 19z" fill="#f0c27a"/><path d="M12 28h34v4H12z" fill="#ef9a9a"/><path d="M10 32h38v4H10z" fill="#e0a95c"/>`,
     her: `<rect width="58" height="40" fill="#F8BBD0"/><path d="M15 40c0-10 6-14 14-14s14 4 14 14z" fill="#26C6DA"/><circle cx="29" cy="18" r="10" fill="#8D4E2A"/><circle cx="29" cy="19" r="7" fill="#FFE0C2"/><circle cx="26.5" cy="18.5" r="1.1" fill="#263238"/><circle cx="31.5" cy="18.5" r="1.1" fill="#263238"/><path d="M26 22q3 2.4 6 0" stroke="#C2185B" stroke-width="1.2" fill="none"/>`,
 };
