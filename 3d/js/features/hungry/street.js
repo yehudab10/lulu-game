@@ -7,7 +7,7 @@ import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { wear } from "../broadway/onstage.js";
 import { SWAIN, STREET as L, ROOM } from "./data.js";
-import { S, live, holy, begin, isHungry, isRich, newDay } from "./state.js";
+import { S, live, holy, begin, beginTwo, isHungry, isRich, newDay } from "./state.js";
 import { enter } from "./index.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -27,7 +27,7 @@ export async function talk() {
     if (W.busy) return; W.busy = true;
     try {
         if (holy()) return void await tell(L.holy); if (S.cur) { if (await ask(L.back, L.backOpts) === 0) enter(W.at); return; }
-        if (S.ch >= 1) return void await tell(L.later); if (S.back > S.played) return void await tell(L.out); if (!S.n && isRich()) await tell(L.card);
+        if (S.keep) { if (await ask(L.two, L.twoOpts) === 0) { await tell(L.car); beginTwo(); enter(W.at); } return; } if (S.ch >= 1) return void await tell(L.later); if (S.back > S.played) return void await tell(L.out); if (!S.n && isRich()) await tell(L.card);
         if (!isHungry()) { if (await ask(L.fed, L.fedOpts) !== 0) return; await tell(L.fedSay); }
         let i = await ask(L.pitch, L.opts); if (i === 1) { await tell(L.ask); await say("Lulu", L.askLulu, { emoji: "🤨", color: "#E91E63" }); i = await ask(L.askNo, [L.opts[0], L.opts[2]]); if (i === 1) i = 2; } if (i !== 0) { await tell(L.bye); return; }
         await tell(L.car); begin(); enter(W.at);
@@ -39,7 +39,7 @@ export function street() {
     hook("prerender", dt => {
         if ((t -= dt || 0.016) < 0) { t = 0.5; try { stand(); if (live() && her()) newDay(); } catch (e) { console.error("[hungry] street", e); } } if (!W.p) return; const me = her(), d = me ? Math.hypot(me.x - W.at.x, me.z - W.at.z) : 1e9; if (d < 11) W.p.face(me.x, me.z, dt || 0.016, 4);
         const o = W.p.obj, a = o.rotation.y; W.p.hand = { x: o.position.x - Math.cos(a) * 0.26 + Math.sin(a) * 0.32, y: o.position.y + 1.02, z: o.position.z + Math.sin(a) * 0.26 + Math.cos(a) * 0.32, w: 1, lean: 0 }; W.p.update(dt || 0.016, { talk: W.busy && ctx.dialogOpen }); if (W.dome) W.dome.children[1].position.y = 0.01 + Math.max(0, Math.sin(performance.now() / 900) - 0.86) * 0.25;
-        if (!W.said && d < 8 && !W.busy && !ctx.dialogOpen && me && !(S.ch >= 1)) { W.said = 1; ctx.foot.say(W.p.obj, S.cur ? L.back : pick(L.call), 3.4); } if (d < 22 && !W.warm && ctx.interiors[ROOM]) { W.warm = true; try { ctx.interiors[ROOM].warm(); } catch (e) { /* later */ } }
+        if (!W.said && d < 8 && !W.busy && !ctx.dialogOpen && me && !(S.ch >= 2)) { W.said = 1; ctx.foot.say(W.p.obj, S.cur ? L.back : pick(L.call), 3.4); } if (d < 22 && !W.warm && ctx.interiors[ROOM]) { W.warm = true; try { ctx.interiors[ROOM].warm(); } catch (e) { /* later */ } }
     });
     on("town:leave", () => { drop(); W.at = null; });
 }
