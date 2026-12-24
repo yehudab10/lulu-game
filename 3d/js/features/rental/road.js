@@ -81,7 +81,8 @@ export class Road {
         const own = o => set.own(o), mk = c => own(new THREE.MeshBasicMaterial({ color: c })), R = mk("#400"), Y = mk("#430"), Gn = mk("#041"), A = new Parts(); for (const d of [7.2, -7.2]) { const p = at(s + (d > 0 ? 9 : -9), d); this.cols.push([p.x, p.z, 0.2]); this.stand(A, s + (d > 0 ? 9 : -9), d, 0, P => { P.cyl(0.09, 0.11, 4.4, 0, 2.2, 0, "#5B5F62", 7); P.box(0.5, 1.5, 0.36, 0, 4.7, 0, "#1D1F22"); }); }
         // the crossing road
         this.stand(A, s, 0, 0, P => { P.box(120, 0.02, 9, 0, 0.012, 0, "#5B5D60"); for (const z of [-6.6, 6.6]) for (let i = 0; i < 7; i++) P.box(0.5, 0.012, 1.7, -3.3 + i * 1.1, 0.03, z, "#EFEFEA"); }); for (const q of A.build(this.group, { solid: this.mat })) own(q.geometry);
-        const sph = own(new THREE.SphereGeometry(0.17, 10, 7)); for (const d of [7.2, -7.2]) [R, Y, Gn].forEach((m, i) => { const p = at(s + (d > 0 ? 9 : -9), d), o = new THREE.Mesh(sph, m), f = d > 0 ? -1 : 1; o.position.set(p.x + Math.sin(p.h) * 0.2 * f, 5.15 - i * 0.45, p.z + Math.cos(p.h) * 0.2 * f); this.group.add(o); });
+        const sph = own(new THREE.SphereGeometry(0.17, 10, 7)); for (const [d, f] of [[7.2, -1], [-7.2, 1], [-7.2, -1]]) [R, Y, Gn].forEach((m, i) => { const p = at(s + (d > 0 ? 9 : -9), d), o = new THREE.Mesh(sph, m);          // (the near one shows both ways: the far one hides behind what the GPS says)
+            o.position.set(p.x + Math.sin(p.h) * 0.2 * f, 5.15 - i * 0.45, p.z + Math.cos(p.h) * 0.2 * f); this.group.add(o); });
         return { s, t: 0, red: true, set(red, soon) { R.color.set(red ? "#FF4030" : "#4A0E0A"); Y.color.set(red && soon ? "#FFC23A" : "#4A380E"); Gn.color.set(red ? "#0E3A1E" : "#3BE070"); } };
     }
     /** Round her at metre s: the instances near enough, the ground's colour, the hills. */
