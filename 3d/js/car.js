@@ -180,6 +180,9 @@ export class PlayerCar {
     }
 
     get speed() { return Math.hypot(this.vx, this.vz); }
+    /** Slow her down (or up) along the way she's already going: a crowd, a flooded street, a pothole. (There was only the getter: those three threw
+     *  an error on every frame, and nobody was ever slowed.) */
+    set speed(v) { const s = this.speed; if (!(s > 1e-3) || !Number.isFinite(v)) return; const k = Math.max(0, Math.abs(v)) / s; this.vx *= k; this.vz *= k; this.vF *= k; this.vR *= k; }
     forward(out = new THREE.Vector3()) { return out.set(Math.sin(this.h), 0, Math.cos(this.h)); }
 
     /**
