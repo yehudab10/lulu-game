@@ -26,6 +26,12 @@
 - THE RELAY: the property registry would hand her a home back at its next hello, so it asks `ctx.estate.away(id)` first, and a home or a shop is released there only once it is sold (or she comes back without it). Before that, the switch off can still give it back. A listed company isn't in the estate at all: real players hold it.
 - THE SAME WAY NEVER WORKS TWICE, and there is one way so far: window 2 says no before she pays for a second policy.
 
+**To switch it on:** `latelulu/data.js › SWITCH.on = true`, and this note in `whatsnew/notes.js`:
+```
+    { id: "late-lulu", date: "2026-12-24", kind: "big", emoji: "🌊", title: "The late Lulu",
+      text: "Always late. Now it's official. Insure yourself, borrow a swan, grow a mustache, then bid for your own ship. What's sold is sold." },
+```
+
 **Tests:** `insurespot` (the drip, by hand) · `latesums` · `latesave` · `latelulu` · `latecaught` · `laterules` · `latefriends` · `estateall` (every feature on, she goes, nothing trips) · `estatemap` (the source: who saves what, who has an answer; it LISTS the unanswered, it isn't red for them) · `estaterules` (600 random players, both ways, through JSON) · `estate` (the real page). A new answer: one line in map.js, then `node scripts/estate-map.mjs`.
 
 ---
