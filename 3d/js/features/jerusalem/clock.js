@@ -4,11 +4,22 @@
 //                 query `?abroad=il` → "il", else "us". Nothing here keeps its own flag beyond that query.
 //   ilDate(d?)    Israel's wall clock as a Date whose LOCAL getters (getDay / getHours / getMinutes) read Israel's time:
 //                 the game's clock (the world clock online — ctx.worldDate — else the device's, i.e. New York) + 7 h.
-//   ilHour(d?)    Israel's hour, fractional (14.5 = 2:30 pm).  shabbosIL(d?) Shabbos in Jerusalem (candles → havdala, by month).
-//   shukState(d?) "open" | "crush" (Friday morning) | "closed" (night, Friday afternoon) | "shabbos".
-//   IL.force      tests: { day, hour } pins Israel's clock (day 0 = Sunday).
+//
+// TWO CLOCKS, on purpose:
+//   • THE HOUR OF THE DAY is the SKY's (core/daytime.js — the 30-minute game day everything at home runs on, shared online):
+//     what opens at eight opens when it is eight in the street. By the real clock + 7 h the shuk was open only from 1 am to
+//     2 pm in New York — shut every evening anybody plays, at noon under a blue sky.
+//   • THE CALENDAR is REAL: the weekday, the date, Shabbos, the hour Friday ends. So nothing keyed "once a day" (ilDate /
+//     realIlHour) comes round again with a fast sky, and it is never Shabbos every three hours.
+//   ilHour(d?)      the hour on the street, fractional (14.5 = 2:30 pm) — the sky's; with no game day running (or for a given
+//                   date d) the real one.          realIlHour(d?)  Israel's real hour: for the calendar only.
+//   shabbosIL(d?)   Shabbos in Jerusalem (candles → havdala, by month; real).
+//   thursdayNight() is tonight (or the night she is in) Israel's Thursday night? Real: Thursday 6 am → Friday 6 am.
+//   shukState(d?)   "open" | "crush" (Friday) | "closed" | "shabbos".   shukSign() the word on a closed stall, true now.
+//   IL.force        tests: { day, hour, month } pins Israel's clock — both of them (day 0 = Sunday).
 // Also on `ctx.il` (clock + region) for other features.
 import { ctx } from "../../core/ctx.js";
+import { hourNow } from "../../core/daytime.js";
 
 export const IL = { OFFSET_H: 7, force: null };
 const QUERY = typeof location !== "undefined" ? new URLSearchParams(location.search || "") : new URLSearchParams("");
@@ -25,21 +36,38 @@ export function debugTown() { return QUERY.get("abroad") === "il" && QUERY.get("
 const base = () => (ctx.worldDate ? ctx.worldDate() : new Date());
 export function ilDate(d = base()) { return new Date(d.getTime() + IL.OFFSET_H * 3600e3); }
 export function ilDay(d) { return IL.force && IL.force.day != null ? IL.force.day : ilDate(d).getDay(); }
-export function ilHour(d) { if (IL.force && IL.force.hour != null) return IL.force.hour; const t = ilDate(d); return t.getHours() + t.getMinutes() / 60; }
+export function realIlHour(d) { if (IL.force && IL.force.hour != null) return IL.force.hour; const t = ilDate(d); return t.getHours() + t.getMinutes() / 60; }
+export function ilHour(d) { if (d || (IL.force && IL.force.hour != null)) return realIlHour(d); const h = hourNow(); return h != null ? h : realIlHour(); }
 // Jerusalem's candle-lighting by month (hours, local; 40 min before sunset, summer time included) — close enough for a game
 const CANDLES = [16.4, 16.85, 17.2, 18.75, 19.05, 19.3, 19.35, 19.0, 18.35, 17.55, 16.1, 16.05];
 export function candleHour(d) { const m = IL.force && IL.force.month != null ? IL.force.month : ilDate(d).getMonth(); return CANDLES[m]; }
 /** Shabbos in Jerusalem now: Friday from candle-lighting to Saturday's havdala (≈ candles + 1 h 25). */
 export function shabbosIL(d) {
-    const day = ilDay(d), h = ilHour(d), c = candleHour(d);
+    const day = ilDay(d), h = realIlHour(d), c = candleHour(d);
     return (day === 5 && h >= c) || (day === 6 && h < c + 1.42);
 }
-/** The shuk now: Sun–Thu 8 am–9 pm; Friday the crush from 9 till it shuts ~2 h before candles; Shabbos shutters. */
+/** Thursday night, the big one (Tel Aviv's bar, the sem's late curfew): a night belongs to the day before it till 6 am. */
+export function thursdayNight() { const day = ilDay(), h = realIlHour(); return (day === 4 && h >= 6) || (day === 5 && h < 6); }
+/** Friday's early closing: 2 h before candles by the REAL clock it shuts for good (Shabbos is real); until then the Friday's
+ *  sky days are Friday mornings — the crush runs from 9 — but never on past candle time in the sky: no shouting vendors in a
+ *  Friday sunset. */
+const fridayOver = d => ilDay(d) === 5 && realIlHour(d) >= candleHour(d) - 2;
+/** The shuk now: Sun–Thu 8 am–9 pm; Friday from 7, the crush from 9, shut early (above); Shabbos shutters, till Sunday. */
 export function shukState(d) {
     if (shabbosIL(d)) return "shabbos";
     const day = ilDay(d), h = ilHour(d);
-    if (day === 6) return "closed";
-    if (day === 5) return h < 7 ? "closed" : h >= candleHour(d) - 2 ? "closed" : h >= 9 ? "crush" : "open";
+    if (day === 6 || fridayOver(d)) return "closed";
+    if (day === 5) return h < 7 || h >= candleHour(d) ? "closed" : h >= 9 ? "crush" : "open";
     return h >= 8 && h < 21 ? "open" : "closed";
 }
-ctx.il = { regionNow, ilDate, ilDay, ilHour, shabbosIL, shukState, IL };
+/** Why a stall is shut: "shabbos" | "friday" (Shabbos is close) | "sunday" (Shabbos is out: tomorrow) | "night" | "" (open). */
+export function shukShut() {
+    const s = shukState();
+    return s === "shabbos" ? s : s !== "closed" ? "" : fridayOver() ? "friday" : ilDay() === 6 ? "sunday" : "night";
+}
+/** …as the word on its ✋. */
+export function shukSign() {
+    const w = shukShut();
+    return w === "shabbos" ? "SHABBAT SHALOM — SHUTTERS DOWN" : w === "friday" ? "CLOSED · almost Shabbos" : w === "sunday" ? "CLOSED · opens Sunday" : `CLOSED · opens ${ilDay() === 5 ? 7 : 8} am`;
+}
+ctx.il = { regionNow, ilDate, ilDay, ilHour, realIlHour, shabbosIL, thursdayNight, shukState, shukShut, IL };

@@ -18,10 +18,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-24 ──
-    { id: "window-four", date: "2026-12-24", kind: "big", emoji: "🪟", title: "Ask who's last", where: "jlm:misrad",
-      text: "City Hall in Jerusalem is open. No numbers, eleven people, one Geula. Get out with a permit and the chair outside is yours." },
-    { id: "know-a-guy", date: "2026-12-24", kind: "small", emoji: "🫱", title: "I know a guy",
-      text: "Carry Zvika's table up three floors and his name opens a door in Jerusalem. Once. Then he calls, and you're in the middle of something." },
+    { id: "window-four", date: "2026-12-24", kind: "small", emoji: "🪟", title: "Ask who's last", where: "jlm:misrad",
+      text: "City Hall in Jerusalem has a line and no numbers. Bring tea, or say you know a guy. There's a chair in it for you." },
+    { id: "shuk-by-daylight", date: "2026-12-24", kind: "small", emoji: "🍉", title: "The shuk is awake",
+      text: "In Israel, noon is noon now. The shuk shouts all day, sem starts in the morning, and Dodah Ruchie is in your Contacts." },
     { id: "second-q", date: "2026-12-24", kind: "small", emoji: "🚇", title: "There are two of them now",
       text: "A second Q runs each way through Midwood, one a minute. People on the platform have nothing left to complain about. They'll find something." },
     { id: "piano-air", date: "2026-12-24", kind: "secret", emoji: "🎹", title: "The high part", hint: "A piano is heavier than air. Usually.",

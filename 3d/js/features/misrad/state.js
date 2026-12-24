@@ -7,6 +7,7 @@ import * as R from "./rules.js";
 {
     const Q = typeof location !== "undefined" ? location.search : "", q = new URLSearchParams(Q).get("misrad");
     if (q === "0" || q === "off") SWITCH.on = false;
+    else if (q === "1") SWITCH.on = true;
     else if (ctx.TEST && q == null) SWITCH.on = /[?&]enable=[^&]*\bmisrad\b/.test(Q);
 }
 /** papers: { stand: { kind: "real" | "homemade", q, n, at } } · wants: { stand: who } · torn: how often one was torn up · visits, done: errands · geula: what she

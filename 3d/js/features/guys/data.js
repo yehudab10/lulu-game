@@ -29,7 +29,7 @@ export const GUYS = [
         asks: "A new group. Forty-one people, one bathroom. I need you to count them. Every five minutes.",
         owesLine: ["There she is! She brought back ALL of them! Nobody brings back all of them!", "I owe you one. Say my name to an inspector and watch him look for his flag."],
         evenLine: ["Even! Beautiful! Follow the flag!", "You did me one, I did you one. On your left: friendship."],
-        sourLine: ["On your left, a wall. On your right, somebody I don't know.", "*holds the flag up between the two of you*"] },
+        sourLine: ["On your left, a bakery. On your right, somebody I don't know.", "*holds the flag up between the two of you*"] },
     { id: "ruchie", name: "Dodah Ruchie", emoji: "🧕", color: "#AD1457", at: "Shivtei Israel Street", pin: "ilhotel:jerusalem:ruchie", does: ["judge", "inspector"], feuds: ["ganz"],
         knows: "The judge? I know his mother. He was a biter. I don't say that to everybody.",
         feud: "Mrs. Ganz has had my honey cake recipe since Pesach. She says it's HERS. I say nothing. For an hour, if you have an hour.",
@@ -107,7 +107,7 @@ export const ROW = { title: "People you know there", sub: "Somebody always has a
     sour: "{g} isn't speaking to you. Somebody should do something nice.", even: "You and {g} are even.", met: "You've met. That's all it is, so far." };
 /** Bubbe has an opinion (home, 📱). */
 export const BUBBE = { zvika: "ZVIKA? With the board? He proposed to my cousin in 1961. With a DICE. She said no. She still has the dice.",
-    moti: "A guide? Moti? He once showed my friend Pesha the wrong wall for an hour. She cried anyway. A good guide.",
+    moti: "A guide? Moti? He once took my friend Pesha around the wrong CITY for an hour. She bought a magnet anyway. A good guide.",
     ruchie: "Ruchie owes you a favor? Ruchie? Write it down and put it in the bank.",
     ganz: "Mrs. Ganz! She was at my wedding. She told me the chicken was dry. It was dry.",
     nissim: "Nissim almost smiled? At YOU? His father almost smiled at me once. I think about it.",

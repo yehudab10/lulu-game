@@ -1,6 +1,6 @@
 // features/misrad/data.js — 🪟 WINDOW 4, the switch, the papers and the words said about them (the room's own words: lines.js).
 
-/** THE SWITCH: `?misrad=0` turns it off for a page; a test page only with `&enable=…misrad…`. */
+/** THE SWITCH (on since the room opened): `?misrad=0` turns it off for a page; a test page only with `&enable=…misrad…`. */
 export const SWITCH = { on: true };
 
 /** The papers. stand / beach / building open what other features built; chair is the office's own. fee: what the window charges (₪ are coins here). */

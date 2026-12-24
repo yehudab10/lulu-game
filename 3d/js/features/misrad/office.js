@@ -231,7 +231,9 @@ export class Office {
     async table() {
         const rt = this.rt, o = { emoji: "📋", color: "#5D6D7E", portrait: false }, f = this.file, E = EXTRA.form; if (!f) return this.form(o, "The table of forms");
         if (this.fetch === "form" && !f.ok) { const n = R.shuffle(Math.random, [0, 1, 2]), i = await rt.choose("The table of forms", E.ask, n.map(k => E.opts[k]), o); if (rt.disposed || i < 0) return; if (n[i] !== E.right) return rt.say(DUDI.name, E.no, Object.assign(O(DUDI), { person: rt.byId.dudi })); f.ok = 1; M.saveSoon(); this.card(); noise(0.4, 0.04, 4000); return this.me("It's done. I don't know what I wrote. It's true, though.", 3); }
-        if (this.potato === 1) return this.carve(); return this.me(f.two && f.four ? "It's all filled in. Even the part that says 'leave blank.'" : "Filled in. It wants a 2 and a 4 on it.", 3);
+        if (this.potato === 1) return this.carve(); const job = M.S.errand, more = f && !this.fetch && Object.keys(OWN).concat(job && !job.done ? ["errand"] : []).some(p => p !== f.paper && !M.has(p) && (M.S.wants[p] || p === "chair" || p === "errand"));
+        if (more) { const i = await rt.choose("The table of forms", `This one is for ${PAPERS[f.paper].name}.`, ["Keep this one", "Start a different form"], o); if (rt.disposed || i < 0) return; if (i === 1) { M.S.file = null; this.card(); if (!await this.form(o, "The table of forms") && !rt.disposed) { M.S.file = f; this.card(); } M.saveSoon(); return; } }
+        return this.me(f.two && f.four ? "It's all filled in. Even the part that says 'leave blank.'" : "Filled in. It wants a 2 and a 4 on it.", 3);
     }
     take() { this.potato = 1; this.me(pick(POTATO.took), 3.4); this.rt.lulu.act("take"); emit("misrad:potato", { how: "took" }); if (Math.random() < 0.5) this.rt.wait(3.6).then(() => { if (!this.rt.disposed) this.clerk("geula", "That's my supper, sweetie. …Take, take. Eat something.", 3); }); }
     async carve() {

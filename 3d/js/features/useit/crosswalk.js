@@ -1,7 +1,8 @@
 // features/useit — 🚦 PUSH TO WALK: a crosswalk button on two corners of every crossing where an avenue (two lanes or
 // more) meets another street, in both towns (code-built, instanced: a post + a yellow box). ✋ PUSH → three beeps, the
 // little sign on the post shows the orange hand (WAIT), then the walking man (WALK). The traffic doesn't care — it never
-// did (the joke everybody in Midwood already knows). Free; the first push is an earn "first".
+// did (the joke everybody in Midwood already knows). Free; the first push is an earn "first". None in a town where nobody
+// drives (its data's `noStops`: Jerusalem, Tel Aviv, Coney Island) — there is nothing to wait for.
 import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { PL, toWorld } from "../town/plan.js";
@@ -14,6 +15,7 @@ let geo = null, mats = null;
 /** The buttons for the town she's in: two corners (diagonally opposite) of each avenue crossing → world. */
 function plan() {
     const out = [];
+    if (ctx.town.def && ctx.town.def.noStops) return out;
     for (const n of PL.NODES || []) {
         if (n.circle) continue;
         const a = PL.STREETS[n.ns], b = PL.STREETS[n.ew];

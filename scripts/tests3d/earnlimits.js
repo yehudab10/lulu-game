@@ -27,13 +27,14 @@ module.exports = {
     // crime's small kinds (features/crime/data.js › dayCurve): full to the cap, then the gentle slope (a unit = the cap) —
     // 100 sprees in a day: the total never falls, each unit keeps ≥ 80 % of the last, the floor is crumbs (a few coins an hour)
     const CR = await import(url.pathToFileURL(path.join(__dirname, "..", "..", "3d", "js", "features", "crime", "data.js")).href);
-    for (const [nm, cap, each, secs] of [["jaywalk", CR.PAY.jaywalk.perDay, 4, 8], ["park", CR.PAY.park.perDay, 8, 20], ["porch", CR.PAY.porch.perDay, 6, 60], ["air", CR.PAY.air.perDay, 6, 30], ["ia", CR.PAY.iaPerDay, 10, 60]]) {
+    for (const [nm, cap, each, secs] of [["jaywalk", CR.PAY.jaywalk.perDay, CR.PAY.jaywalk.each, 8], ["park", CR.PAY.park.perDay, CR.PAY.park.maxStop / 2, 20], ["porch", CR.PAY.porch.perDay, CR.PAY.porch.back, 90], ["air", CR.PAY.air.perDay, CR.PAY.air.sale, 30], ["ia", CR.PAY.iaPerDay, CR.PAY.ia, 90]]) {
       let w = 0; const tots = [], steps = [];
       for (let i = 0; i < 100; i++) { const a = CR.dayCurve(w, cap), b = CR.dayCurve(w + each, cap); steps.push(b - a); tots.push(Math.round(b)); w += each; }
-      const oldTot = Math.round(Math.min(100 * each, cap) + (100 * each > cap ? cap / 3 * (1 - Math.exp(-(100 * each - cap) / (cap / 3))) : 0));
       const floorHr = Math.round(steps[99] * 3600 / secs);
-      t.check(`crime › ${nm}: 100 in one day pay ${tots[99]} (was ${oldTot}; full ${cap}, then gently less) — total never falls, each ≥ 80 % of the last until the floor, the floor ≈ ${floorHr} an hour`,
+      t.check(`crime › ${nm}: 100 in one day pay ${tots[99]} (full ${cap}, then gently less) — total never falls, each ≥ 80 % of the last until the floor, the floor ≈ ${floorHr} an hour`,
         tots.every((x, i) => !i || x >= tots[i - 1]) && steps.every((x, i) => !i || x >= 0.8 * steps[i - 1] - 1e-9 || x <= each * 0.031) && steps[99] > 0 && floorHr <= 250);
+      const n15 = Math.round(900 / secs), quarter = Math.round(CR.dayCurve(n15 * each, cap));
+      t.check(`crime › ${nm}: a quarter of an hour of nothing else pays ${quarter} (≤ 250: small crime never becomes a wage)`, quarter <= 250);
     }
     t.check("a shift's second at the same place pays 0.8 (the back room): thin(1, perPlace) — the thinner of back room / slow hours, never both", D.thin(1, D.SHIFT.perPlace) === 0.8);
   },
