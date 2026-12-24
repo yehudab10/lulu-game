@@ -471,6 +471,9 @@ export const TALES = [
     s("breakout", "impoundBreakClean", 2, "got {her} car back from the lot the short way", { bar: ["Tuvia's one car short this morning. I didn't ask. You didn't answer. Good talk."] }, { marks: {} }),
 
     // ── ✈️ away ──
+    e("falafelPeace", "ilstreet:peace", () => true, 3, "ended a nineteen-year falafel war", {
+        street: ["You're the one who got the falafel brothers TALKING? My sister and I haven't spoken since a kugel. Are you free Sunday?"], ima: ["Ruchie says two men on Yaffo are arguing about parsley and it's because of YOU. I've never been so proud of parsley."],
+        food: ["Heard about you and the falafel brothers. Nineteen years! Over SALT! …Is mine too salty? Be honest. Don't be honest."], travel: ["You eat at the brothers' on Yaffo? They SHARE an apron now. My cousin cried in the line."] }),
     e("israel", "abroad:landed", x => x.dir === "back" || x.dir === "home", 2, "just got back from Israel", {
         street: ["You were in ISRAEL! How was the weather? How was the food? How's my cousin? You didn't see him?"], ima: ["You're HOME. You're thin. You're tan. You're thin. Sit. What did Ruchie feed you, air?"],
         food: ["Back from Israel! So now my falafel isn't good enough. Go on. Say it."], shop: ["You just got back! You still have the sand in your shoes. Now it's on my floor. Welcome home."], money: ["Welcome back. Your card was in Jerusalem at two in the morning. We worried."] }, { saw: ["ima"] }),

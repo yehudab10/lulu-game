@@ -1443,6 +1443,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| Israel's streets (ilstreet) | the same sky, snow and stopped trams for the group (shared clock, 0 messages); the falafel war, the shops and walk-ups are her own; nothing in Dina's mode |
 | ilbeach 🏖️ | **personal**, with a friend's hands | Her chairs, customers, coins and inspector are hers alone, 0 messages (friends see her walk the sand, not the rows). A friend standing among her rows during a birthday puts hats on whoever is beside them and gives her four more seconds. |
 | iltrouble 🚓 | **personal** | Her own case: the station is entered alone (friends see her walk in and out of the door on Yaffo, and the crates / errands as her own walking), 0 messages. |
 | deadsea 🧂 | **personal** (the place: the same for everybody) | Ein Kvetch is a town like any other: friends meet there on foot and see her sit in the water where she floats (her foot code, 0 messages). The regulars, the voices, the mud on her and her eyes are her own screen's: friends don't see the mud yet. |
@@ -4995,6 +4996,20 @@ wraps `ctx.er.admit` while `region.abroad` → 🚑 Ichud Kugel (data `MEDIC`: t
 wing — drawn only then; `CABIN.window`), `CB.viewMix()` for tests. Tests `abroad.js` (on a phone held upright: the gate rows,
 the passport, the whole trip, missing a flight, turned back when wanted, 0 coins gets home, a reload abroad, Dina) +
 `abroadmp.js` (two pages: JOIN across the ocean refused both ways, allowed within one).
+
+## Israel's streets (`features/ilstreet/`)
+**A stand's frame** (`stands.js › loc / wpos`): `r` = to the right as you look at it from the street, `n` = out of the wall; the counter, the tubs (`AT.tub`), the camera, the
+customers and the test all use it, so a new stand is one row in `data.js › STANDS`. The shift is one `ctx.foot.script` (`hand: true`, its own `camera`) with phases (come → balls → fill →
+judge, duel, peek); while it runs `homes/crowd.js › MASK.fn(x, z)` keeps passers-by out of the picture (not the standers). The brothers + their mother are actors spawned within 46 m
+(`war.js › CAST`), the queues are the crowd's own standers (`jerusalem/people.js › addMore`). Everything saved is `store("ilfalafel")`; what shows on the street is `sync()`. A side errand
+goes through `side()`: paid, remembered as `dirty`, and the chance it comes out grows with `heat`; `found()` takes `dirty` back.
+**The shops** share one interior (`ilShop`), dressed by `dress(id)` before `enter`; `roomK(rt)` turns the engine's axes round so `u` = the picture's right. A game (`games.js`) is
+`play(rt, d)` → 0 … 1 | null, with `lens()`, one `finger()` and `AUTO.on` (tests' hands, asked exactly where the stick is); `stopAll()` on dispose. A door on a painted sign finds it in the
+town's `T.painted` (region ≠ us only). A new shop = a row in `shoplines.js`, a `DRESS`, a `GAMES`.
+**The weather**: `atmos/index.js` asks `ctx.region.weather()` every frame she's abroad (`W.away`): kind, strength, `fair` (clouds), `grey` (`S.grey`: overcast, nothing falling),
+`cover` (snow lying). Snow on the town = `frost(material)`: `onBeforeCompile` after `emissivemap_fragment`, up-facing pixels × the shared uniform `SN.U`, only patched on a snow day, two
+materials a frame. `RAIL.hold` freezes `railNow()`: trams, boards and rides stand still together.
+**Friends**: the sky, the flake and the tram are the shared clock's (0 messages); a friend sees her behind the counter as herself; who's winning, the shops and the snowman's head are her own.
 
 ## A dinner at a table (`features/dinner/`)
 `dinner(rt, "kitchen" | "window")` is one async run: talk → salads → main → tea → bill; every eating part is a room mode whose ✋ is one bite (`eating`: fork to the plate → `food.left(id, k)` → mouth), so the food on the

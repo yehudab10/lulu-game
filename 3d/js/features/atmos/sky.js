@@ -140,7 +140,7 @@ export function skyTick() {
     out.hi = lerp(base.hi, tod.hi, w); out.si = lerp(base.si, tod.si, w);
     const len = base.off.length() || 85;
     out.off.copy(base.off).normalize().lerp(V3.copy(S.lightDir), w).normalize().multiplyScalar(len);
-    const over = Math.max(S.rain, S.snow * 0.75);
+    const over = Math.max(S.rain, S.snow * 0.75, S.grey);
     if (over > 0.001) {
         for (const c of PAL5) greyify(out[c], over * 0.8, 1 - over * 0.3);
         out.near *= 1 - 0.6 * S.rain - 0.35 * S.snow; out.far *= 1 - 0.42 * S.rain - 0.3 * S.snow;
@@ -355,7 +355,7 @@ export function skyVisuals(dt) {
 
     // sun disc + halo + sunset band (cruise: the day cycle's sun; the journey's legs keep their own sky)
     const u = shell.material.uniforms;
-    const sunUp = cruise ? smooth(-3, 2, tod.el) * (1 - S.rain * 0.85) * (1 - S.fog * 0.9) * (1 - S.snow * 0.7) : 0;
+    const sunUp = cruise ? smooth(-3, 2, tod.el) * (1 - S.rain * 0.85) * (1 - S.fog * 0.9) * (1 - Math.max(S.snow * 0.7, S.grey * 0.9)) : 0;
     u.uSunDir.value.copy(S.sunDir);
     u.uSunCol.value.copy(tod.sc).lerp(WHITE, smooth(25, 60, tod.el) * 0.6);
     u.uSun.value = sunUp * (0.55 + 0.45 * smooth(30, 5, tod.el));
@@ -379,7 +379,7 @@ export function skyVisuals(dt) {
     stars.visible = sa > 0.01;
 
     // cloud colour: the day cycle tints (pink sunsets, moonlit nights), storms darken
-    const over = Math.max(S.rain, S.snow * 0.6, S.fog * 0.5);
+    const over = Math.max(S.rain, S.snow * 0.6, S.fog * 0.5, S.grey);
     if (worldCloudMat && cloudOrig) {
         const m = worldCloudMat;
         if (cruise) {

@@ -1128,6 +1128,8 @@ function* placeFace(B, kind, fr, counters, clear = null) {
             T.fronts.push({ i: T.fronts.length, key: k, list, name: text[0], sub: text[1] || "", st, dlx: lotX + fr.nx * 2.6, dlz: lotZ + fr.nz * 2.6,
                 door: { x: lotX + fr.nx * 2.6, z: lotZ + fr.nz * 2.6 }, facade: fa ? { x: fa.x, z: fa.z } : null, x: sx, z: sz, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, lotX, lotZ, w: D.w, face: kind });
         }
+        // (ci/il-street: abroad nothing else is told where a painted shopfront hangs — features/ilstreet opens a few of their doors)
+        if (!home && text && k === "town_mw_store") (T.painted || (T.painted = [])).push({ lines: text, x: lotX, z: lotZ, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, rot: fr.rot, w: D.w });
         const a = text && anchorAt(k, sx, sz, fr.rot);
         // (the PLAIN storefronts — decoration today; features/playershops leases them, ci/storefronts gives them states:
         //  local coords like T.homes; `sign` = its lines + the sign's anchor)
