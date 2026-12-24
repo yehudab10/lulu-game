@@ -250,7 +250,7 @@ const bignobody = [
   { shot: "pickles", from: 0.75, bars: 1.25, snd: 0 },
   { shot: "swap", from: 0.4, bars: 1.25, snd: 0 },
   { shot: "exchange", from: 1.6, bars: 1, snd: -2 },
-  { shot: "river", from: 0.3, bars: 1.25, snd: 0, zoom: { tall: [1.25, 0.47, 0.38], wide: [1, 0.5, 0.5] } },
+  { shot: "river", from: 1.4, bars: 1.25, snd: 0 },
   { shot: "gala", from: 0.1, bars: 1.5, snd: -1 },
   { shot: "cabin", from: 0.8, bars: 0.75, snd: -2 },
   { shot: "hatch", from: 0.6, bars: 1.75, snd: 0 },

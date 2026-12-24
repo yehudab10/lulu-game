@@ -100,7 +100,7 @@ const B = {
   // the painting on the wall is not the painting that was on the wall
   swap: by("gallerylook", /^ga-swap-s|^ga-swap-u/, 3.2, async s => { await H.upd(s, `const w = ctx.art.debug.Crook.CK.sw; if (w) { if (t < 1.3) { w.t = 9; w.p = 1.2 + t * 1.1; } else if (!T.eye) { T.eye = 1; w.t = 0.01; } }`); await push(s, s.tall ? -0.9 : -0.4, s.tall ? -0.3 : 0.5, 3.2, 0, s.tall ? -0.62 : 0); }, { env: { GA_SHOTS: "1", GA_AT: "crook" } }),
   // the cousin rows, for the college: a tub, a broom, a painted river
-  river: by("richcrimeriver", /river-wide-side/, 3.4, s => push(s, s.tall ? 1.9 : 1.9, s.tall ? 2.3 : 2.4, 3.4, s.tall ? 1.5 : 0.72), { env: { RICH_SHOTS: "1" } }),
+  river: by("richcrimeriver", /river-wide-side/, 3.4, s => push(s, s.tall ? 2.92 : 1.9, s.tall ? 3.15 : 2.4, 3.4, s.tall ? 1.1 : 0.72), { env: { RICH_SHOTS: "1" } }),
   // the Roadster between the towers, by night
   nyfly: { dur: 4, open: { save2: { ownedSkins: ["pink", "tushla_luft"], selectedSkin: "tushla_luft" } }, async setup(s) {
     await H.run(s); await s.g(`(ctx.G.tutorial = false, window.__go = null, ctx.manhattan.debug.go({ x: 58.25, z: -235, h: 0 }, 0).then(v => window.__go = !!v), true)`); await s.until(`window.__go === true`, "Manhattan"); await H.sky(s, "night"); await s.frames(60); await bare(s);
