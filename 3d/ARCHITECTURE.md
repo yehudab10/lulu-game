@@ -7851,6 +7851,18 @@ the state `richStep` (`island.js › step`), as features/subway does; both rooms
 * **People with a job on the street**: `street.js › CAST` = `fn() → [{ key, W, x, z, h, hi, act }]`.
 * **Party parity / golden rule 11**: on in Free Roam. The parade rides as `d.x.op` (her cars, two distances, ≈ 25 bytes, once a second while it lasts): her group sees it pass. The ship and the helicopter are seen as always; the party, the passenger and the film are on her own screen (a friend sees her go in at the door).
 
+## Dr. Lulu: a face is clay (`features/drlulu/`, roadmap 115, `ci/drlulu`)
+
+- **On evil's front, not beside it.** `words.js › FACES` is a row in `evil/state.js › SCHEMES`; `index.js` hangs its functions on it. What a scheme may bring itself (all optional, any scheme): `beat(r, name)`
+  instead of `rules.beat` · `opened(r)` · `comes(r)` → `r.visit`, `whoIs(v)` → who that is (`dress(person)`, `talk(id, c, { ask, tell })`) · `build(rt, r, { Dz, tell, restock })` its own room furniture + work ·
+  `dress` / `out` / `carry` / `terms` / `blame` / `sell` its own things and words · `word(r)` / `news(r)`. `evil/data.js › OWN` keeps such a scheme out of evil's own long run (it has its own).
+- **The head.** `clay.js › bend(tag, x, y, z, face)` is the one function that moves a head's vertex (units: the head is a ball of radius 1; tags: skin, hair, ear, mouth, cheek, eye, hat, neck). `face.js › wear(person, face,
+  { rows, colors, template })` finds the tags on a lib_people figure and gives that ONE person their own copy of the baked geometry (`lulu/npc.js › ownBake`: freed when they go, its far figures made from it), eyebrows sewn into
+  the same mesh: still one draw. A plain five-limb person works too. `set(face)` again = a new shape, ~2,000 vertices on the CPU, only when it changes.
+- **The chair** (`chair.js › shape`) owns `rt.camFn` and a room mode. Pointer: the nearest place to the finger, in head units (`S.perPx`); broad places can be taken by an end; taken in the middle, sideways = wider.
+- **The street** (`walkers.js`) uses the avenue's rows (`homes/avenue.js › rowsOf`); nobody appears inside the picture; nothing runs without a face she made.
+- `ctx.drlulu.debug`: `call`-able pieces for filming: `S`, `guest("hide" | "half" | "famous" | number)`, `next(rt)`, `walkers.W.force = id`.
+
 ## Evil: businesses for a cartoon villain (`features/evil/`, roadmap 98, `ci/evil`)
 * **Pure / not pure**: `data.js` (numbers, court), `rules.js` (the arithmetic + `simulate`) and the word files (`cure.js`, `holes.js`, `loans.js`, `aunts.js`, `geese.js`, `cells.js`, `balloons.js`, `potatoes.js`, `retreat.js`, `gesheft.js`) run in Node; `state.js` = the save (`S.runs[id]`, `S.after[id]`, `S.name`, `S.task`, `S.holes`) + helpers; `engine.js` = time, the till, the ends, `ctx.evil`; `front.js` the street; `room.js` the shop; the played work: out in the town `dig.js` `couch.js` `splash.js`, in the shop `label.js` `party.js` `photo.js` `tickets.js` `stack.js` `breathe.js`; `links.js` phone, court, secretary. `index.js` only imports (each file imports `engine.js`, so `ctx.evil.debug` is there).
 * **A beat** (`TUNE.beat` 60 s of play, any state she plays in, no dialog open) per open scheme: with stock → coins into the till, the investigator's file (`heat`), the customers' patience (`anger`), all × the dial; without → both cool a little. Chances come from `h01(seed | beat)`: a reload changes nothing. `stage(v)` 0–4 is what people SAY; no number of it is ever shown.
