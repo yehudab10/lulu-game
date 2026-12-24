@@ -46,12 +46,12 @@ on("boot", () => {
 });
 /** Is she AT it? (one activity at a time: a robbery at the pizza shop took the goal line while the car was backing up to the piano.) With the job itself, or within
  *  110 m of where it goes on; a job she has only said yes to doesn't quiet the whole world for a week. */
-const PROG = { k: "", t: -1e9 }, FRESH = 240;          // (s: she has just done a piece of it and is on her way to the next one, however far)
+const PROG = { j: null, k: "", t: -1e9 }, FRESH = 240;          // (s: she has just done a piece of it and is on her way to the next one, however far)
 function atIt() {
     const j = live() && !holy() && S.job; if (!j || !(ctx.state === "playing" || ctx.state === "footRun")) return false;
     if (j.step === "tow") return ctx.state === "playing" && !!TOW.g;          // (at the wheel with it behind her)
     if (j.id === "teachers" && j.step === "find" && inTown("coney")) return true;          // (all over Coney with a line of teachers behind her: four pickpockets in a quarter of an hour, each with the goal line)
-    const at = j.step + Object.keys(j.t || {}).length + Object.keys(j.got || {}).length + (j.have || []).length; if (at !== PROG.k) { PROG.k = at; PROG.t = ctx.time; } if (ctx.time - PROG.t < FRESH) return true;
+    const at = j.step + Object.keys(j.t || {}).length + Object.keys(j.got || {}).length + (j.have || []).length; if (PROG.j !== j) { PROG.j = j; PROG.k = at; PROG.t = -1e9; } if (at !== PROG.k) { PROG.k = at; PROG.t = ctx.time; } if (ctx.time - PROG.t < FRESH) return true;          // (a step she MADE: having said yes, or a game just loaded, is only carrying it around)
     const p = ctx.state === "footRun" && ctx.foot && ctx.foot.pos ? ctx.foot.pos : ctx.car && ctx.car.pos; if (!p) return false;
     const q = (j.id === "pages" && j.step === "chase" && Pages.W.point) || (ctx.pins && ctx.pins.target && ctx.pins.target(PIN)); return !!q && Number.isFinite(q.x) && Math.hypot(q.x - p.x, q.z - p.z) < 110;
 }

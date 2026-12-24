@@ -302,7 +302,7 @@ wedding (four errands by car, 24 plates: 1,070) · Mrs. Nachman and Bashie (reme
 **Found and fixed**
 - **The teachers' goal line led to a 99¢ store** (`spot: "kh"` is a row of shops, not the station). The Q to Coney, and on foot the Q to Manhattan for the printer.
 - **Six chapters "in the wind" were caught in seven seconds:** they all hung around her head. Now along the whole block, over her head in a gust; about a minute, and jumping helps.
-- **Four pickpockets in a quarter of an hour at Coney, one in the middle of the principal's story:** she is busy while asked, with a line of teachers behind her, and for four minutes after each step.
+- **Four pickpockets in a quarter of an hour at Coney, one in the middle of the principal's story:** she is busy while asked, with a line of teachers behind her, and for four minutes after each step she makes (saying yes is not a step).
 - **The first teacher stood between Lulu and the lens.** Two by two, to her sides.
 - "9 of 9 · somebody's reading the rest"; "Some of them ate" after 24 plates of 24; the same sentence five times in one walk (`state.js › pick` keeps a memory); the same text twice from a regular.
 - **A shirt the color of skin** (`#A1887F`: one passer-by in eleven, plus a few with names). Test `skintops` reads every top in the game.

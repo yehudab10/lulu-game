@@ -20,6 +20,8 @@ module.exports = {
     await g(`(${D}.take("teachers"), true)`); await t.frames(20); const kh = await pinAt(), Q = await g(`ctx.pins.get("midwood:coneyQ").local`); t.check("the teachers: the pin is the train to Coney, not a shop", near(kh, Q), JSON.stringify([kh, Q]));
     await g(`(${D}.take("pages"), Object.assign(ctx.bigjobs.job, { step: "go", have: [1, 2, 3, 4] }), true)`); await t.frames(20); const mq = await pinAt(), M = await g(`ctx.pins.get("midwood:manhattanQ").local`); t.check("the printer, on foot in Midwood: the train to Manhattan", near(mq, M), JSON.stringify([mq, M]));
 
+    // busy after a step she made, not for having said yes
+    await g(`(${D}.take("wedding"), true)`); await put(-300, 0); await t.frames(10); const idle = await g(`ctx.engaged()`); await g(`(ctx.bigjobs.job.got.arms = "hall", true)`); await t.frames(4); const step = await g(`ctx.engaged()`); t.check("said yes: the world goes on; one errand done and on her way to the next: busy", idle === "" && step === "bigjob", `${idle} → ${step}`);
     // the wind
     await g(`(${D}.take("pages"), true)`); await put(-62, 237); await t.until(`${W}${D}.PARTS.pages.W.fly.length === 6`, "six in the wind", 20000); await t.frames(30 * 20); const still = await g(`ctx.bigjobs.job.have.length`); t.check("standing in the wind doesn't write a book: they don't fly into her arms", still <= 2, `${still} in 20 s`);
     t.check("…and there's a way to go to the nearest", await g(`!!${D}.PARTS.pages.W.point`)); await g(`(Object.assign(ctx.bigjobs.job, { have: [1, 2, 3, 4, 5, 6, 7, 8, 9] }), ${D}.PARTS.pages.clear(), true)`); await t.frames(20); t.check("all nine: back to Feivel, nobody's reading the rest", /Feivel/.test(await chip()), await chip());
