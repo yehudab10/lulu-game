@@ -226,3 +226,12 @@ Nothing of a new kind: the same mini-apps, the same notice and OK in the iPhone 
 house, the room on the right, ✋ at the desk), or the public computer in either City Hall. The notes line in D says so.
 
 - **Her laptops** (ci/laptops): the player can carry a laptop, lose it and get it back, buy a parody maker's computers, and own an unlawful gadget that opens cartoon machines (a parking meter, a vending machine, a billboard) through a pipe-turning puzzle; getting caught costs in-game coins and the gadget. No real methods are shown.
+
+---
+
+## ☂️ Insurance, and "the late Lulu" (ci/latelulu)
+
+- **Nebech Mutual**: a parody insurance office. The player can insure her cartoon car, home, jewels and ship with coins she earned in the game, and argues claims by finding a line in funny small print. No real insurance is offered or
+  advertised, nothing is bought with real money, and no personal information is asked for.
+- **The late Lulu** (add this line only when it is switched on): a comedy caper in which the player stages her own disappearance in an obviously faked accident with nobody in it, wears a false mustache, and hears what the neighbors say. Nobody dies or is hurt,
+  there is no self-harm in it or hinted at, and her family knows at once that she is fine.

@@ -7235,6 +7235,7 @@ What stands on ci/tunnel's lower-Manhattan lots (`ctx.manhattan.plots()`) and wh
 * **The day** is one she played (`newDay`, from the "hud" hook, never on Shabbos). Nothing reads the clock for money.
 * **At her window:** law/bust.js awaits `ctx.insure.stop({ line, ask, moment })` once, before he decides: null | { mul } (his goodwill) | { tow } | { arrest }. `law/window.js › start(…, { flip: true })` = the right
   moment is while he writes. The card itself: `ctx.insure.drawCard(g, w, h, "insHers" | "insIma" | "insDealer" | "insBerel" | "insLibrary")`.
+* **The spot** (spot.js): `S.spot` { id, day, u } lives two played days, then `pipe()`. `realestate/house.js` calls `ctx.insure.spotIn(rt, { id, x, z })` while her own house is built and `rt.data.spotTick(dt)` each frame. Event `insure:spot { id, how: "fixed" | "super" }`.
 * **`paper(rt, F, d)`** (window2.js) is a paper on a counter: `big` = she signs it, `lines` = she reads it under the glass. The camera is film.js.
 
 ## The estate (`features/estate/`, roadmap 112, `ci/latelulu`)

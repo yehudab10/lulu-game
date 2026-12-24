@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | **Insurance** `ctx.insure` | `on` · `card()` → "hers" / "ima" / "dealer" / "fake" / "none" · `covers(kind)` · `policy(kind)` · `claim(kind, what, cost)` after she paid ("home" · "ship" · "er") · `dent(price)` / `dentPaid(n)` · `drawCard(…)` · `stop(api)` |
-| its events | `insure:policy { kind, on, price }` · `insure:claim { kind, cost, n }` · `insure:paid { kind, n, how }` · `insure:ticket { n }` · `insure:card { what, how }` · `insure:other { n }` (the other driver) · `insure:leak { id, n }` (a pipe) |
+| its events | `insure:policy { kind, on, price }` · `insure:claim { kind, cost, n }` · `insure:paid { kind, n, how }` · `insure:ticket { n }` · `insure:card { what, how }` · `insure:other { n }` (the other driver) · `insure:leak { id, n }` (a pipe) · `insure:spot { id, how }` (she fixed the drip, or the super did) |
 | **The estate** `ctx.estate` | `list()` → `[{ id, key, name, worth }]` dearest first · `says(key)` → a line · `answer(key, m)` · `take({ keep })` → `{ snap, left }` · `undo(snap)` · `back(snap)` · `unanswered()`; event `estate:changed`. Nothing calls `take` in play yet |
 | **The late Lulu** `ctx.late` | (being rebuilt, OFF for players; these names stay) `on` · `gone` (the town thinks so) · `step` · `look(p)` (somebody looks her over) · `door(what)` → false or a line · `lou` { name, from } |
 | its events | `late:step { step }` · `late:gone { witness, … }` · `late:paid { n }` · `late:back { how, n, days, paid }` · `late:alive {}` |
@@ -27,7 +27,7 @@
 
 **Where the code of the first version stands:** the swan, the swim, the mirror, the room, the evening, Zweifel and the friend at the evening are built and stay; its rules (once in a save, nothing leaves, 25,000–60,000) are to be replaced. `latelulu/data.js › SWITCH.on` is false until then.
 
-**Tests:** `estatemap` (the source: who saves what, who has an answer; it LISTS the unanswered, it isn't red for them) · `estaterules` (600 random players, both ways, through JSON) · `estate` (the real page). A new answer: one line in map.js, then `node scripts/estate-map.mjs`.
+**Tests:** `insurespot` (the drip, by hand) · `estatemap` (the source: who saves what, who has an answer; it LISTS the unanswered, it isn't red for them) · `estaterules` (600 random players, both ways, through JSON) · `estate` (the real page). A new answer: one line in map.js, then `node scripts/estate-map.mjs`.
 
 ---
 ## The first version's notes
