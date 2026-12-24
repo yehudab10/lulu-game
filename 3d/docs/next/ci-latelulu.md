@@ -15,8 +15,8 @@
 ## Plan (as the owner redesigned it, 2026-12-24: a system, not a story)
 1. ✅ Insurance, `6405d3c6`. 2. ✅ **The registry**: `features/estate/map.js`, one line per saved thing (the table: `3d/docs/estate-map.md`); nothing changes for players.
 3. ✅ **The first whole round:** the worth of her (over played days) → the policy → preparing by hand (sell / a keeper / a company / hidden) → the lawyer's list → ONE way to go (the swan, built) → the evening → collecting through a beneficiary → the auction in a mustache.
-4. **More:** the car, the ship, the helicopter, the elevator; again (one file for all of them); coming back; what the town looks like without her.
-5. The sim (`latesim`): five sizes of player × first, second, third time × careful / careless / greedy; and every way round it: a friend buys it back for her, a second device, insure + steal back, borrow first and go.
+4. ✅ **More:** the car off the ramp (× up to 2), her ship that comes home alone (× 3); again, in one file; coming back; the town and the other stories without her. Left as ideas: the helicopter, the elevator, a new town, a new alias each time.
+5. ✅ The sim (`latesums`): five sizes of player × first, second, third time × careful / careless / greedy; and every way round it: a friend buys it back for her, a second device, insure + steal back, borrow first and go.
 
 **Decided while mapping**
 - DEBTS ARE PAID FIRST. Loans die with her, so borrowing 100,000 into her pocket and going would be free money. The estate pays what she owes out of the auction, then out of the policy; only what's left over dies. Loans younger than some played weeks are the investigator's first page.
@@ -24,7 +24,8 @@
 - ISRAEL HASN'T HEARD: nothing of hers there dies, neither the good nor the case against her.
 - Her room, clothes, bunker, laptop, phone, animals: hers. The bunker is where things can be hidden by hand.
 - THE RELAY: the property registry would hand her a home back at its next hello, so it asks `ctx.estate.away(id)` first, and a home or a shop is released there only once it is sold (or she comes back without it). Before that, the switch off can still give it back. A listed company isn't in the estate at all: real players hold it.
-- THE SAME WAY NEVER WORKS TWICE, and there is one way so far: window 2 says no before she pays for a second policy.
+- THE SAME WAY NEVER WORKS TWICE, but nobody says no: window 2 sells it, shows her the photos in the file, and he is as good as sure (94 %).
+- THE CAR IS REALLY GONE: "I'm alive!" gives everything back except that car. The ship is on the list even if a cousin "has" it.
 
 **To switch it on:** `latelulu/data.js › SWITCH.on = true`, and this note in `whatsnew/notes.js`:
 ```
@@ -32,7 +33,7 @@
       text: "Always late. Now it's official. Insure yourself, borrow a swan, grow a mustache, then bid for your own ship. What's sold is sold." },
 ```
 
-**Tests:** `insurespot` (the drip, by hand) · `latesums` · `latesave` · `latelulu` · `latecaught` · `laterules` · `latefriends` · `estateall` (every feature on, she goes, nothing trips) · `estatemap` (the source: who saves what, who has an answer; it LISTS the unanswered, it isn't red for them) · `estaterules` (600 random players, both ways, through JSON) · `estate` (the real page). A new answer: one line in map.js, then `node scripts/estate-map.mjs`.
+**Tests:** `insurespot` (the drip, by hand) · `lateways` · `latelinks` · `latesums` · `latesave` · `latelulu` · `latecaught` · `laterules` · `latefriends` · `estateall` (every feature on, she goes, nothing trips) · `estatemap` (the source: who saves what, who has an answer; it LISTS the unanswered, it isn't red for them) · `estaterules` (600 random players, both ways, through JSON) · `estate` (the real page). A new answer: one line in map.js, then `node scripts/estate-map.mjs`.
 
 ---
 ## The first version's notes

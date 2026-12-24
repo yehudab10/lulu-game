@@ -73,6 +73,8 @@ export const MAP = {
     missing: { dies: { trouble: "sus" }, rest: "world", say: "They took her name off the board and put her picture on it." },
     vanish: { dies: { job: "next offer job", trouble: "trouble files" }, say: "Somebody asked for the lady who makes people disappear. She's better than anybody thought." },
     hungry: { rest: "hers", say: "An invitation came for her anyway. Cream paper. It knew the new address." }, drlulu: H, bossnap: H,
+    kugel: { rest: "hers", say: "Her table at the kugel place is still held. The man who hums set it for a gentleman with a mustache. He didn't ask." },
+    oneinch: { dies: { bad: "wise" }, rest: "hers", say: "The man with the moving furniture sleeps better. He doesn't know why. The lamp does." }, hands: H,
     timessqTips: { dies: { bad: "grudge" } }, buzz: { dies: { trouble: "dui" } }, crime: { dies: { trouble: "mem" } },
 
     // ── hers always: her room at Ima's, what she wears, her phone, her pets, what she learned, what she saw (each with nothing to divide) ──
