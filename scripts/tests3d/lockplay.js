@@ -24,8 +24,8 @@ module.exports = {
     t.check("🔑 she steps up to a locked door and works the lock", await work());
     const F = await g(`(() => { const c = ctx.camera, L = ctx.foot.obj; c.updateMatrixWorld(); const v = L.position.clone(); v.y += 1.45; v.project(c); const h = window.__lk.cur.S.hand.clone().project(c), S = window.__lk.cur.S.shot; return { h: [+v.x.toFixed(2), +v.y.toFixed(2)], hand: [+h.x.toFixed(2), +h.y.toFixed(2)], clear: S.lim, ok: Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9 && Math.abs(h.x) < 0.9 && Math.abs(h.y) < 0.9 }; })()`);
     t.check(`🎥 her head and her hand are in the picture (${JSON.stringify(F)})`, F.ok);
-    t.check("a press off the glint rattles", await rattle()); await rattle();
-    t.check("🚪 two rattles: somebody asks who's there (or nobody's home)", await t.until(`${vis}.some(b => /Meow/.test(b.textContent)) || ${cur}.S.rattles >= 2`, "a voice", 8000));
+    t.check("a press off the glint rattles", await rattle()); await t.until(`/Feel for/.test(${word}) && ${cur}.S.cool <= 0`, "again", 6000); await t.tap(0); await t.frames(4);
+    t.check("🚪 two rattles: somebody asks who's there (or nobody's home)", await t.until(`${vis}.some(b => /Meow/.test(b.textContent)) || (${cur} && !${cur}.S.pause && ${cur}.S.rattles === 1)`, "a voice", 8000));
     if (await t.L(`${vis}.some(b => /Meow/.test(b.textContent))`)) { await opt(`/Meow/`); for (let i = 0; i < 40 && await g(`!!ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(5); } t.check("🐈 the cat isn't believed: she's back on the path", await t.until(`!${cur} && __lulu3d.ctx.foot.phase === "walk"`, "off the step", 8000)); }
     else { await t.tap(1); t.check("she steps back", await t.until(`!${cur} && __lulu3d.ctx.foot.phase === "walk"`, "off", 8000)); }
     await t.frames(10);
