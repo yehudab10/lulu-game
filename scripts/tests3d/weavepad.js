@@ -1,0 +1,17 @@
+// 🎮 The two hands-on corners with a CONTROLLER only (features/weave): ✕ talks and picks, the stick keeps the card straight, holding ✕ leans the flower in, ○ leaves both.
+module.exports = {
+  name: "weavepad", viewport: { width: 1280, height: 720 }, minutes: 2,
+  query: "&enable=weave,computer,apps,phonestore,town,foot,interiors,bigjobs,pins,phone,world,community,law,gone&phonestore=1&raid=1",
+  save2d: { totalCoins: 900, cruisePlayed: true, cruiseUnlocked: true }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const H = require("../lib/computer.js")(t), { g } = H, D = "ctx.weave.debug", up = w => t.until(`!!(window.__lulu3d.ctx.weave.debug.street.A.${w} || {}).p`, w, 25000), sc = () => g(`!!${D}.X.sc`), idle = () => t.until(`!window.__lulu3d.ctx.weave.debug.X.busy && !window.__lulu3d.ctx.dialogOpen`, "done", 30000);
+    const near = w => t.L(`import("./js/features/weave/data.js").then(m => { const c = window.__lulu3d.ctx, l = m.WHO.${w}.at.local, p = c.town.plan.world(l[0], l[1] + 1.8), F = c.foot.debug.F; F.pos.x = p.x; F.pos.z = p.z; return true; })`);
+    // (✕ until a choice is up, then down n times and ✕)
+    const choose = async n => { for (let i = 0; i < 60 && !await t.L(`import("./js/core/dialog.js").then(m => m.isChoiceOpen())`); i++) { await t.tap(0); await t.frames(5); } for (let i = 0; i < n; i++) { await t.tap(13); await t.frames(4); } await t.tap(0); await t.frames(6); }, on = async () => { for (let i = 0; i < 40 && !await sc(); i++) { if (await g(`!!ctx.dialogOpen`)) await t.tap(0); await t.frames(5); } return sc(); };
+    if (!await H.play()) return; await g(`(${D}.F.holy = false, ${D}.S.meet = { id: "presser", t: 0, v: "" }, true)`); await near("presser"); await up("presser"); await t.frames(10);
+    await t.tap(0); await t.frames(8); t.check("✕ talks to him", await g(`!!ctx.dialogOpen`)); await choose(0); await choose(0); t.check("the card is on the roller", await on()); for (let i = 0; i < 200 && await sc(); i++) { const a = await g(`(${D}.X.sc || { a: 0 }).a`), v = await g(`(${D}.X.sc || { v: 0 }).v`), s = a + v * 0.15; await t.stick(Math.abs(s) < 0.04 ? 0 : Math.sign(s), 0); await t.frames(2); } await t.stick(0, 0); for (let i = 0; i < 20 && await g(`!!ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(6); } await idle(); const q = await g(`(${D}.S.name || {}).q`); t.check(`the stick keeps it straight (${q})`, q > 0.6, String(q));
+    await g(`(${D}.S.flower = { on: "feivel", t: 0 }, ${D}.street.people(), true)`); await near("feivel"); await up("feivel"); await t.frames(10); await t.tap(0); await t.frames(8); await choose(0); t.check("they walk", await on());
+    for (let i = 0; i < 500 && await sc(); i++) { await t.hold(0, await g(`(${D}.X.sc || {}).ph === "talk"`) ? 1 : 0); await t.frames(2); } await t.hold(0, 0); const w = await g(`${D}.LOG.filter(l => l.ev === "walk").pop()`); t.check("holding ✕ leans it in, letting go in time", w && w.how === "heard" && w.strikes < 3, JSON.stringify(w)); await idle();
+    await g(`(${D}.S.flower = { on: "presser", t: 0 }, ${D}.S.cold = 0, ${D}.street.people(), true)`); await near("presser"); await up("presser"); await t.frames(10); await t.tap(0); await t.frames(8); await choose(0); await on(); await t.frames(20); await t.tap(1); await t.frames(20); t.check("○ leaves the walk, and she still has the flower", !await sc() && await g(`!!${D}.S.flower`)); t.check("nothing threw", await g(`${D}.LOG.every(l => l.ev !== "error")`));
+  },
+};
