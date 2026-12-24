@@ -238,7 +238,11 @@ Never tried on a real phone. The seconds are software drawing on this machine; p
 | landing | a frame | what visits 2 → 4 leave |
 |---|---|---|
 | 118 her laptops (5b7908c3) | `phonestore` 63 → 66 draws, 28.6 → 35.3k triangles; `luluHome` 85 → 86 draws | nothing: textures, buffers, listeners flat. Read, not measured: the Nudnik's screen, the billboard's picture |
-| 113–115 the dark stories (c16f26db), all new rooms | Dr. Lulu's chair (`evilroom`, faces) 42 draws, 50.1k triangles; second floor in the back (`vanishRoom`) 19, 19.2k; the dinner (`hungry`) 69, 62.3k | nothing (vanish: visits 2 → 3): textures, listeners flat. NOT measured: the boss who won't wake up (`bossnap`), the carts on the street (`gone`) |
+| 113–115 the dark stories (c16f26db), all new rooms | Dr. Lulu's chair (`evilroom`, faces) 42 draws, 50.1k triangles; second floor in the back (`vanishRoom`) 19, 19.2k; the dinner (`hungry`) 69, 62.3k | nothing (vanish: visits 2 → 3): textures, listeners flat. |
+| the same + ea1d1632, the streets (`who.js low`, the same spots of Midwood) | 155 → 161, 113 → 114, 117 → 118, 196 → 196, 164 → 164, 86 → 81, 196 → 198, 117 → 115 draws: the same | – |
+| 113 a cart with its keeper (`gone`) | 3 draws, 6k triangles | not measured |
+| 115 `corpOffice` with the boss | first visit 143 → 159 draws, later ones 127 → 128 | nothing (visits 2 → 3) |
+| `perfplaces.js` picks the heaviest street of each run: "Midwood on foot 202 → 285" was E 15th St against Avenue J, not a slowdown | | |
 
 ## Next
 * ~~`sharedhwy` A1 + D depend on the hour~~: done. D: `patron1` slides off the stool now and then (0.35 m, 1.3 s, on the shared clock) and the two screens are read one after the other; it compares the seats now, and that everybody is at theirs. No difference between friends. A1 looks ten minutes ahead instead of 150 s.
