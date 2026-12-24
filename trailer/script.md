@@ -37,10 +37,10 @@ text cards and the end card are laid over it in the edit. Ima's voice is in none
 | 15 | 36.4–39.1 | the Q over the bridge · the farm · a gold car under balloons | three quick ones | |
 | 16 | 39.1–41.9 | the sea off Coney Island, sunset | The yacht. The camera has to keep going back. | **STILL NO MILK.** |
 | 17 | 41.9–44.3 | at the wheel | The music stops dead. She blows the horn: every gull on the rail takes off, the captain's hands go up. | |
-| 18 | 44.3–46.6 | home, dawn, snow | A gold car in the driveway. She walks up to the door. | |
-| 19 | 46.6–49.0 | the doorway | Ima | bubble: "I'm not worried. I'm just asking." |
-| 20 | 49.0–52.4 | the walk | A tiara. She shrugs. | **SHE FORGOT THE MILK.** |
-| 21 | 52.4–58.3 | the bridge, sunset | The car drives off into the evening. | **LULU'S ROAD TRIP 2.0 · Download it on the App Store today · or visit lulu.boats on a computer** · text: "Call your mother." |
+| 18 | 44.3–46.3 | home, dawn, snow | A gold car in the driveway. She walks up to the door. | |
+| 19 | 46.3–48.7 | the doorway | Ima | bubble: "I'm not worried. I'm just asking." |
+| 20 | 48.7–52.1 | the walk | A tiara. She shrugs. | **SHE FORGOT THE MILK.** |
+| 21 | 52.1–58.0 | the bridge, sunset | The car drives off into the evening. | **LULU'S ROAD TRIP 2.0 · Download it on the App Store today · or visit lulu.boats on a computer** · text: "Call your mother." |
 
 ## The short one (30 s)
 

@@ -43,7 +43,7 @@ const wide = [
   { shot: "gold", from: 0.1, bars: 0.5, snd: -6 },
   { shot: "yacht", from: 0.15, bars: 2, snd: -4, words: [["still", 1.0, 9]] },
   { shot: "horn", from: 0, sec: 2.4, snd: 1, stop: true },
-  { shot: "home2", from: 0.1, sec: 2.3, snd: 5, grade: D },
+  { shot: "home2", from: 0.6, sec: 2.0, snd: 5, grade: D },
   { shot: "ima", from: 0.15, sec: 2.4, snd: 8, grade: DI, spot: { wide: [0.43, 0.44, 0.45, 1.6], tall: [0.48, 0.49, 0.26, 1.6] } },
   { shot: "back", from: 1.7, sec: 3.4, snd: 8, grade: D, words: [["forgot", 1.1, 9]] },
   { shot: "away", from: 0.1, sec: 5.9, snd: -10, words: [["logo", 0.05, 99], ["store", BAR, 99], ["visit", BAR * 1.5, 99], ["tCall", 3 * BAR + 0.2, 99]], song: LAST - 3 * BAR },
