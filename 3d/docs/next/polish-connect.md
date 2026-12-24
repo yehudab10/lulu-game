@@ -277,8 +277,23 @@ A save with 20,000 coins, everything through the ✋ and the talk; one page upri
 
 **Not played:** a big gala and the car's birthday · the yacht bought (240,000), her own ship from the H · the helicopter bought · Even Longer, the jar, the birthday · the shelf in the evidence room, the lawyer, the decoys · with friends · the raid's evidence was put in by hand, not earned.
 
+## PART 15 (2026-12-24): tonight's jobs, found and bought in play
+
+Played: the piano (Mrs. Perlstein found her on the sidewalk; straps, a bit of towing, four flights, 1,960 coins) · a wreck from the first crack to the couple who love doors (bought 2,050, sold 2,090 with half the jobs done: 565 behind, as meant) · the yacht bought (240,000) and the Flamenbaums' fiftieth on it · the helicopter bought (64,000) and Mr. Bibber flown to Lakewood · a walk through Lakewood.
+
+**Found and fixed**
+- **The piano was in Midwood because she closed the game** (perfect tune, full pay, no drive). The trailer counts how far it was towed (`piano.js › rolled`, `FAR` 3,000 m): less, and suddenly in Midwood → it's with Yossel, straps on, and he writes.
+- **Leaning on a parked car** was a "crash" every frame: 2 % of the tuning each, all of it in two seconds. One bump is one bump (`tow.js › bump`).
+- **A robbery took the goal line** while she backed up to the piano: at a big job (within 110 m of where it goes on, or driving with it) and in the parade she is busy (`ctx.engaged()`: `bigjob`, `parade`).
+- **The film's scout** stood on the lawn in the second she paid for a wreck, and talked over her: outwork's people are there when she arrives, never out of the air within 18 m.
+- The goal line after the fourth strap says "Bring the car"; opening the wires in a wreck shows its 60 coins like every other job.
+
+**Looked at and right:** they know her other things (tales for all of it; the yacht's fuel + paint and the hangar on one bill), Mr. Bibber + Hoch take turns talking, Mrs. Wolf's skirt on the suitcase.
+
+**Not played:** the other three big jobs · the regulars · a wreck kept and rented, taxes on it · the film · the parade (she needs three cars) · the big gala · the raid with evidence she earned · the whole highway with the trailer · friends.
+
 ## HAND-OVER (for the next session)
-**After part 14:** the "not played" list above · the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
+**After part 15:** the "not played" lists of parts 14 + 15 · the owner's evening in Lakewood · none of the new people comes to her door (`guests.js`): Mr. Langer with his nine feet would.
 **After part 12, best first:** "ask inside" at the clothes shop, the realtor, City Hall · a new save that takes the train to Coney at minute six and sees where that leads · a lien on a house and the hearing, by eye · the Lakewood player's dinner at Ima's (an hour's drive: does anybody mind when she never comes?) ·
 visitors in a Lakewood house sideways · the picture of the crash scene at the town's edge (`communityScene`: the lens stood behind a billboard, once).
 **The play page's kit** (walker by A*, driver by the street graph, `day(iso)`, a line recorder) went with the container; it took an hour. Its recipe is item 4 below.
