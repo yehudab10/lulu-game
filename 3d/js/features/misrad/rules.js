@@ -75,8 +75,9 @@ export const LOOK = { base: 0.08, bad: 0.55, wear: 0.05, max: 0.8, geula: 0.35 }
 export const caughtP = (q, n = 0, geula = false) => Math.min(LOOK.max, LOOK.base + LOOK.bad * (1 - Math.max(0, Math.min(1, q))) + LOOK.wear * n + (geula ? LOOK.geula : 0));
 
 // ── the errands for other people (she knows the room now): the pay is for how she does it ──
-/** fee: said out loud before she starts · quick: s it takes a sharp one, slow: s where the fee is down to `late` of it. */
-export const ERRAND = { fee: [80, 120], quick: 165, slow: 480, late: 0.4, wrong: 0.12, tip: 0.2, free: 6, per: 420 };
+/** (Timed 2026-12-24, test misradtime, at her walking speed, dialogs not counted: 123–155 s with the tea, ~192 s sent round both windows; a person dithers more.)
+ *  fee: said out loud before she starts · quick: s it takes a sharp one, slow: s where the fee is down to `late` of it. */
+export const ERRAND = { fee: [80, 120], quick: 180, slow: 480, late: 0.4, wrong: 0.12, tip: 0.2, free: 6, per: 420 };
 /** What they pay. o: { fee, secs, wrong (answers about them she got wrong), kind (did she speak up / keep it kind: 0 … 1), slope } */
 export function payOf(o) {
     const E = ERRAND, k = Math.max(0, Math.min(1, (o.secs - E.quick) / (E.slow - E.quick)));
