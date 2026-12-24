@@ -70,10 +70,10 @@ export const MAP = {
     hotel: { dies: { name: "comps stay" }, say: "Lou took her stool. He says she'd want that." }, ruckus: { dies: { bad: "mem" } },
     insure: { dies: { job: "pol claims", bad: "file", trouble: "fake" }, say: "Every policy she had ended at noon. The one ON her began." },
     weave: { dies: { name: "looks boss", trouble: "name addr ask", bad: "cold", debt: "owes" }, estate: { book: "one" }, has: "book", say: "Her profile is still up. It has more visitors than when she wrote in it." },
-    missing: { dies: { trouble: "sus" }, rest: "world", say: "They took her name off the board and put her picture on it." },
+    missing: { dies: { trouble: "sus" }, rest: "world", say: "The avenue stopped wondering about everybody else. It has Lulu to argue about now." },
     vanish: { dies: { job: "next offer job", trouble: "trouble files" }, say: "Somebody asked for the lady who makes people disappear. She's better than anybody thought." },
     hungry: { rest: "hers", say: "An invitation came for her anyway. Cream paper. It knew the new address." }, drlulu: H, bossnap: H,
-    kugel: { rest: "hers", say: "Her table at the kugel place is still held. The man who hums set it for a gentleman with a mustache. He didn't ask." },
+    kugel: { rest: "hers", say: "The kugel place has a new customer, a gentleman with a mustache. He ordered what she always orders. The man who hums didn't ask." },
     oneinch: { dies: { bad: "wise" }, rest: "hers", say: "The man with the moving furniture sleeps better. He doesn't know why. The lamp does." }, hands: H,
     timessqTips: { dies: { bad: "grudge" } }, buzz: { dies: { trouble: "dui" } }, crime: { dies: { trouble: "mem" } },
 
