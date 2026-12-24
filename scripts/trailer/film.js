@@ -13,12 +13,12 @@ const ids = A[0] === "all" ? Object.keys(SHOTS) : A[0].split(",");
   for (const id of ids) {
     const S = SHOTS[id]; if (!S) { console.log("no shot", id); bad++; continue; }
     const t0 = Date.now(), shape = tall ? "tall" : "wide", name = `${shape}-${id}${block ? "-block" : ""}`, dir = path.join(WORK, name); fs.rmSync(dir, { recursive: true, force: true });
-    const k = block ? 0.5 : 1, [w, h] = tall ? [1080 * k, 1920 * k] : [1920 * k, 1080 * k], dur = (tall && S.durTall) || S.dur;
+    const k = block ? 0.5 : 1, [w, h] = tall ? [1080 * k, 1920 * k] : [1920 * k, 1080 * k], dur = (tall && S.durTall) || S.dur, Z = tall ? 0.4 : 0.5;      // (Z: the page's size against the film's: smaller = bigger bubbles)
     let s = null;
     try {
       // (a page of half the size: the game's own bubbles come out as big as on a real screen; drawn at 3×, so every picture is 1.5 × finer than the film: clean edges)
-      s = await open(Object.assign({ w: w / (block ? 1 : 2), h: h / (block ? 1 : 2), scale: block ? 1 : 3, len: dur + 1, quality: block ? "medium" : "high", bloom: !block }, S.open || {}));
-      s.block = block; if (!block) await s.g(`(L3.gfx.prCap = L3.gfx.pixelRatio = 3, L3.renderer.setPixelRatio(3), window.dispatchEvent(new Event("resize")), true)`); await S.setup(s); const ready = ((Date.now() - t0) / 1000).toFixed(0);
+      s = await open(Object.assign({ w: w / (block ? k / Z : 1 / Z), h: h / (block ? k / Z : 1 / Z), scale: block ? 1 : 1.5 / Z, len: dur + 1, quality: block ? "medium" : "high", bloom: !block }, S.open || {}));
+      s.block = block; if (!block) await s.g(`(L3.gfx.prCap = L3.gfx.pixelRatio = ${1.5 / Z}, L3.renderer.setPixelRatio(${1.5 / Z}), window.dispatchEvent(new Event("resize")), true)`); await S.setup(s); const ready = ((Date.now() - t0) / 1000).toFixed(0);
       await film(s, { dur, dir, every: block ? EVERY : 1, sound: true });
       console.log(`  ${name}: ready in ${ready} s, filmed in ${((Date.now() - t0) / 1000 - ready).toFixed(0)} s`);
       if (block) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(dir, "%05d.jpg"), "-vf", `scale=${tall ? 216 : 480}:-1,tile=${tall ? "8x2" : "4x4"}`, "-frames:v", "1", path.join(WORK, name + ".jpg")]);
