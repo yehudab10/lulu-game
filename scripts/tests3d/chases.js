@@ -68,6 +68,10 @@ module.exports = {
     }
     if (PART.includes("foot")) {
       await midwood(); await g(`(ctx.foot.start("parked", { noIntro: true, drivable: true }), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000);
+      // her own car stands between them: he goes round it
+      const pc = await g(`(() => { const F = ctx.foot.debug.F, c = F.car && F.car.stub; if (!c) return { none: 1 }; const f = [Math.sin(c.h), Math.cos(c.h)], S = 7; F.pos.x = c.x + f[0] * S; F.pos.z = c.z + f[1] * S; ctx.foot.startChase({ x: c.x - f[0] * S, z: c.z - f[1] * S }, { charges: ["JAYWALKING"] }); const ch = F.chase, o = ch.p.obj.position; let inside = 0, steps = 0, near = 99;
+        ctx.streets.debug.play(6, () => { if (F.chase !== ch || !ctx.foot.debug.F) return false; steps++; F.pos.x = c.x + f[0] * S; F.pos.z = c.z + f[1] * S; const dx = o.x - c.x, dz = o.z - c.z; if (Math.abs(dx * f[0] + dz * f[1]) < 1.9 && Math.abs(dx * f[1] - dz * f[0]) < 0.75) inside++; near = Math.min(near, Math.hypot(o.x - F.pos.x, o.z - F.pos.z)); return near > 2.8; }); F.chase && (ctx.scene.remove(ch.p.obj), F.chase = null); return { inside, steps, near: +near.toFixed(1) }; })()`);
+      t.check(`her parked car between them: he runs round it, not through it (${pc.inside} of ${pc.steps} steps inside), and gets there`, pc.inside === 0 && pc.near < 3, JSON.stringify(pc));
       // he's on the avenue, she's round the corner on the side street (the houses between them): she runs up the side, round the back
       const r = await g(`(() => { const T = ctx.town, P = T.plan, F = ctx.foot.debug.F, L = P.local(F.pos.x, F.pos.z, {}); let B = null, bd = 1e9;
         for (const b of P.OCCLUDERS) { if (b.x1 - b.x0 < 25 || b.z1 - b.z0 < 40) continue; const d = Math.hypot((b.x0 + b.x1) / 2 - L.x, (b.z0 + b.z1) / 2 - L.z); if (d < bd) { bd = d; B = b; } }
