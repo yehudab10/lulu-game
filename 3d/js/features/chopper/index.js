@@ -34,6 +34,7 @@ import * as Block from "./block.js";
 import * as Roof from "./roof.js";
 import * as Own from "./own.js";
 import * as Gold from "./gold.js";
+import * as Harbor from "./harbor.js";
 import { hookSeat, debug as showDebug } from "./show.js";
 
 const S = store("chopper", { v: 1, trips: 0, spent: 0, perfect: 0, pool: 0, shoes: 0, told: 0, met: 0, noise: 0, petition: 0, feld: "", feldFlew: 0, blech: 0, permit: 0, shown: 0, roofs: 0, toilet: 0, mine: 0, gilt: 0, owing: 0, day: 0, guest: 0 });
@@ -122,7 +123,8 @@ function drop() {
     for (const c of T.cols) c.r = 0; for (const c of T.hcols || []) c.r = 0; disposeObj(T.group); if (T.group) T.group.traverse(o => { if (o.material && o.material.map && o.material.name === "") { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); if (T.heli) T.heli.dispose(); for (const p of T.people) p.obj.removeFromParent(); if (T.up) T.up.obj.removeFromParent(); Roof.gone(); unshoe();
 }
 on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town] || e.town === "manhattan") { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } } });
-on("town:leave", () => drop());
+on("town:enter", e => { if (live() && e.town === "manhattan") try { Harbor.build(); } catch (err) { Harbor.drop(); console.error("[chopper] harbor", err); } });
+on("town:leave", () => { drop(); Harbor.drop(); });
 on("run:start", () => { abort("reset"); });
 on("run:end", () => abort("reset"));
 on("title", () => { abort("title"); });
@@ -136,7 +138,7 @@ function arriveSite() {
 // ── every frame she's near ──
 let sock = 0, look = 0;
 hook("tick", dt => {
-    if (SWITCH.on && !ctx.view && (look -= dt) < 0) { look = 0.4; standHere(); } const T = C.site; if (!T || ctx.view) return; const me = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car && ctx.car.pos; if (!me) return;
+    if (SWITCH.on && !ctx.view && (look -= dt) < 0) { look = 0.4; standHere(); } { const q = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car && ctx.car.pos; if (q) Harbor.tick(q); } const T = C.site; if (!T || ctx.view) return; const me = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car && ctx.car.pos; if (!me) return;
     const d = Math.hypot(me.x - T.at.x, me.z - T.at.z), near = d < 80, flying = !!R.on, t = ctx.time; sock += dt;
     if (T.group.userData.sock) { const w = flying && (R.on.phase === "spool" || R.on.phase === "lift" || R.on.phase === "land") ? 1 : 0.35; T.group.userData.sock.rotation.set(0.5 * (1 - w) + Math.sin(sock * 2.3) * 0.08, Math.sin(sock * 0.4) * 0.5 + 0.6, 0); }
     const night = ctx.atmos ? ctx.atmos.night || 0 : 0; if (T.group.userData.sign) T.group.userData.sign.material.emissiveIntensity = 0.15 + night * 0.6;
@@ -261,4 +263,4 @@ on("boot", () => {
     if (ctx.pins && ctx.pins.add) for (const t of Object.keys(SITES)) { const p = inTown(t, t === "midwood" ? BASE.desk.x : 0, 8.6); try { ctx.pins.add({ id: `${t}:chopper`, town: t, local: [Math.round(p.x), Math.round(p.z)], cat: "town", icon: "🚁", name: "Hoch Air", sub: t === "midwood" ? "a helicopter to Lakewood, JFK or Manhattan" : "a helicopter to Midwood or JFK", good: () => "It goes up. It comes right back down." }); } catch (e) { console.error("[chopper] pin", e); } }
 });
 
-ctx.chopper = { get on() { return live(); }, get flying() { return !!R.on; }, get phase() { return R.on ? R.on.phase : ""; }, sites: () => [...Object.keys(SITES), "jfk", ...Object.keys(POSTS)], site: () => C.site, siteAt, offers, book, gold: Gold, debug: { S, C, R, FLY, build, drop, talk, fly, landed, wear, abort, show: showDebug, Block, Roof, Own, goAlong, calling, home: () => home(C.site) } };
+ctx.chopper = { get on() { return live(); }, get flying() { return !!R.on; }, get phase() { return R.on ? R.on.phase : ""; }, sites: () => [...Object.keys(SITES), "jfk", ...Object.keys(POSTS)], site: () => C.site, siteAt, offers, book, gold: Gold, debug: { S, C, R, FLY, build, drop, talk, fly, landed, wear, abort, show: showDebug, Block, Roof, Own, Harbor, goAlong, calling, home: () => home(C.site) } };
