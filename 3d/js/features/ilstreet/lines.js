@@ -1,4 +1,4 @@
-// features/ilstreet/lines.js — 🧆 every word of the falafel war. Two brothers, Shmulik and Rafi Abutbul, haven't spoken in
+// features/ilstreet/lines.js — 🧆 every word of the falafel war. Two brothers, Prosper and Rafi Abutbul, haven't spoken in
 // nineteen years, since one of them said "more salt". Each of them is a whole person and each of them is right. (It was their
 // mother. She shouted it from the window. She has been trying to tell them ever since, and then she noticed that two sons who
 // don't speak to each other come to see her on two different days.)
@@ -11,15 +11,15 @@ export const SIGNS = {
     sale: { s: ["2 FOR 1", "(don't tell HIM)"], r: ["2 FOR 1", "(1 for 0.5 each)"] },
     menu: { s: ["FALAFEL", "BIG", "BIGGER", "FOR YOU? BIGGER", "FRIES: YES", "SALT: ENOUGH!!"], r: ["Menu", "Falafel, 3 balls, 51 g", "Falafel, 4 balls, 68 g", "Napkin, 1", "Salt: correct"] },
     queue: {
-        s: ["I come for the falafel. I stay for the shouting.", "He gave me a fourth ball. I'm not from here. I cried.", "My father stood in this line. Different line. Same Shmulik.", "The other one? I never ate there. …Tuesday."],
+        s: ["I come for the falafel. I stay for the shouting.", "He gave me a fourth ball. I'm not from here. I cried.", "My father stood in this line. Different line. Same Prosper.", "The other one? I never ate there. …Tuesday."],
         r: ["Three balls. Fifty-one grams. Every time. It's very calming.", "He cut my pita with a ruler. I feel seen.", "Don't tell the one across the street you saw me.", "He asked how my knee was. He'd written it down."],
     },
 };
 
 export const WHO = {
-    s: { name: "Shmulik", emoji: "🧆", color: "#B71C1C" },
+    s: { name: "Prosper", emoji: "🧆", color: "#B71C1C" },
     r: { name: "Rafi", emoji: "📏", color: "#1E8E8E" },
-    m: { name: "Savta Mazal", emoji: "🧕", color: "#6A1B9A" },
+    m: { name: "Savta Allegra", emoji: "🧕", color: "#6A1B9A" },
 };
 
 /** Over the counter, while she works: the brother beside her at the fryer. */
@@ -29,7 +29,7 @@ export const WORK = {
     r: { open: ["Ready? In three. Two. One.", "Hold it level, please."], miss: ["Seventeen grams. On the floor.", "I'll write that one off.", "The pigeon has it. I know that pigeon."], all: ["Correct.", "Three. Yes. Exactly three."],
         good: ["That's… symmetrical.", "I have no notes. I always have notes."], bad: ["That is not what's written.", "He said NO. I heard the no."] },
 };
-WORK.o = { open: ["I'll fry. YOU catch. My son dropped plenty.", "Eighty-eight and back at the oil. Pita!"], miss: ["Never mind. The cat has to live.", "In my day we caught with TWO hands."], all: ["Look at that. Like Abba.", "All of them! I'm not crying, it's the oil."], good: ["That one I'd serve at a wedding.", "Good. Salt it. GOOD."], bad: ["What did he ask? He asked NICELY, too.", "Shmuel did that once. ONCE."] };
+WORK.o = { open: ["I'll fry. YOU catch. My son dropped plenty.", "Eighty-eight and back at the oil. Pita!"], miss: ["Never mind. The cat has to live.", "In my day we caught with TWO hands."], all: ["Look at that. Like Abba.", "All of them! I'm not crying, it's the oil."], good: ["That one I'd serve at a wedding.", "Good. Salt it. GOOD."], bad: ["What did he ask? He asked NICELY, too.", "Prosper did that once. ONCE."] };
 /** The customer: how they shout it (the picture of the order does the rest). */
 export const CUST = {
     shout: ["Nu? One, quick!", "Sweetie! Over here!", "One pita, I'm parked on a person!", "I was first! He knows I was first!", "For my mother, so do it NICE!", "Hot! Fast! Thank you! Why isn't it ready!", "One. And I'm not in a hurry. HURRY.", "Like always!"],
@@ -46,7 +46,7 @@ export const TUB = { tahini: "tahini", salad: "salad", pickle: "pickles", cabbag
 
 // ── the two of them, a chapter at a time (told after a shift; n = the shifts she's done for him) ──
 export const MEET = {
-    s: ["You! Pink! You eat HERE, or you eat what HE makes!", "Shmulik Abutbul. That's my name on four signs. The painter had a sale.", "Him? Across the tracks? There's nobody across the tracks. There's a… a wall. A wall that sells falafel."],
+    s: ["You! Pink! You eat HERE, or you eat what HE makes!", "Prosper Abutbul. That's my name on four signs. The painter had a sale.", "Him? Across the tracks? There's nobody across the tracks. There's a… a wall. A wall that sells falafel."],
     r: ["Good afternoon. Three balls, fifty-one grams, one napkin. That's the whole speech.", "Rafi. The sign says The Other because that's what he called me. I had it framed. Then I had it lit.", "I don't discuss the person across the tracks. He opens at seven-oh-four. Not that I look."],
 };
 export const TALE = {
@@ -85,7 +85,7 @@ export const SPY = {
         r: ["A hypothetical. If someone took one shift across the street, and that someone read the card taped inside his cupboard…", "I'd be grateful. In an envelope. Labeled."] },
     yes: "🤫 I'll take a look", no: "I don't spy on brothers", tell: "🤫 He sent me to spy on you",
     peek: { s: "the card in his cupboard", r: "his notebook" },
-    got: { s: ["'Two spoons cumin. One of coriander. A THIRD of what Rafi would use, ha.' …He wrote ha. In a recipe."], r: ["'Soak 14 h. Rest 40 min. Shmulik rests his for 20, that's why they're better. DO NOT TELL HIM.'"] },
+    got: { s: ["'Two spoons cumin. One of coriander. A THIRD of what Rafi would use, ha.' …He wrote ha. In a recipe."], r: ["'Soak 14 h. Rest 40 min. Prosper rests his for 20, that's why they're better. DO NOT TELL HIM.'"] },
     caught: { s: ["What are you doing in my CUPBOARD?", "The spoons are on the LEFT. That's not the left."], r: ["That's my notebook.", "The page was at eleven degrees. It is now at fourteen."] },
     report: { s: ["HA! Forty minutes! He RESTS them! Like GUESTS!", "…What else did it say? About me. Did it say about me?"], r: ["Cumin. Two. I knew it. I KNEW it. …He wrote 'ha'?", "He used to write 'ha' in my schoolbooks."] },
     twice: { s: ["He sent YOU to ME? I'm— touched. I'm FURIOUS. Here. Tell him it's cinnamon. TELL him."], r: ["He paid you to read my handwriting? …Was it legible? Take this. Tell him I use rosewater."] },
@@ -119,12 +119,12 @@ export const SAVTA = {
     taste: ["Mm. Lemon first. That's mine. That's what I taught them.", "And this. Mm. …The same. It's the SAME. These two donkeys.", "It needs MORE SALT!"],
     heard: ["(Four windows open. A man on the corner puts down his bags.)", "…That voice. That's the voice. You SAID it."],
     why: ["Of course I said it! From the window! It needed SALT!", "I told them that night. He said 'Ima, don't cover for him.' The other one said the same. Word for word! They're the same person!",
-        "Then Shmulik came on a Friday. Alone. And Rafi on a Tuesday. Alone. Before that they came together, and talked to each other, over my head, about parsley.", "Now they talk to me. After their father… it was a quiet house, mami. So I stopped explaining so loudly."],
+        "Then Prosper came on a Friday. Alone. And Rafi on a Tuesday. Alone. Before that they came together, and talked to each other, over my head, about parsley.", "Now they talk to me. After their father… it was a quiet house, mami. So I stopped explaining so loudly."],
     now: "Come. You have two stands to visit, and I have one coat.", yes: "🤝 Tell them. I'll walk with you.", no: "🤫 I'll keep your secret", kept: ["You're a good girl. Or a clever one. Come back when you've decided."],
     sorryAsk: ["They threw you out. BOTH? Together? …They TALKED?", "What did they say? In what order? Did he look at him?"], sorry: "💐 I brought you flowers. Can you talk to them?", sorryGo: "Go back. Say Ima says. They'll grumble. Let them grumble.", sorryPoor: "Flowers first. I have standards.",
 };
 export const PEACE = [
-    ["m", "Shmuel. Rafael. Come OUT here."], ["s", "Ima? You came DOWN? Who carried you?"], ["r", "Ima, it's eleven degrees, where's your—"],
+    ["m", "Prosper. Rafael. Come OUT here."], ["s", "Ima? You came DOWN? Who carried you?"], ["r", "Ima, it's eleven degrees, where's your—"],
     ["m", "It was me."], ["r", "What was you?"], ["m", "MORE SALT! From the window! ME!"],
     ["s", "…You?"], ["r", "I thought he—"], ["s", "I thought HE—"],
     ["m", "Nineteen years I tell you. Nobody listens to the woman with the recipe."],

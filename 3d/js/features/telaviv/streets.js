@@ -172,9 +172,9 @@ function square(P, Bd, group, Sm) {
     J.cyl(0.75, 0.16, 0.45, 0, 5.4, 0, "#E3F2FD", 10, { open: true });
     J.sphere(0.75, 0, 5.62, 0, "#F5FBFF", { sy: 0.32, seg: 10 });
     J.cyl(0.8, 1.9, 1.5, 0, 4.85, 0, "#E3F2FD", 14, { open: true });
-    const jm = J.build(jg, { solid: new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }) });
+    const jmat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }), jm = J.build(jg, { solid: jmat });
     for (const m of jm) m.castShadow = false;
-    return { rings, jets: jg, jm };
+    return { rings, jets: jg, jm, jmat };
 }
 
 // ── Dizengoff's café tables (the shops' side of each sidewalk) ──
@@ -256,6 +256,6 @@ export function buildStreets(group) {
             smallTick(); bulbMat.emissiveIntensity = 0.05 + n * 1.7; spill.userData.night(n);
             litMat.emissiveIntensity = n * 1.6; litMat.color.setScalar(0.35 + n * 0.2);
         },
-        dispose() { SEATS.length = 0; litMat.dispose(); bulbMat.dispose(); spill.material.dispose(); },
+        dispose() { SEATS.length = 0; if (sq && sq.jmat) sq.jmat.dispose(); litMat.dispose(); bulbMat.dispose(); spill.material.dispose(); },
     };
 }

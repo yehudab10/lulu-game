@@ -136,6 +136,7 @@ const DRESS = {
     },
 };
 const DEF = defineInterior({
+    needs: () => !!CUR.id,          // (nobody told it which shop: it stays shut)
     id: "ilShop", name: "a shop", short: "the shop", emoji: "🚪", title: "A SHOP", tagline: "", model: "ilstreet_roomkit", models: ["npcMan", "npcWoman", "town_local", "town_mom", "town_agent", "town_mw_bubby"], music: "../story-relax.mp3", light: "indoor", sky: "#e8e2d4",
     bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.35 }, cam: { dist: 6.2, height: 4.0 }, build, dispose() { stopAll(); CUR.room = null; },
     tick(rt, dt) {

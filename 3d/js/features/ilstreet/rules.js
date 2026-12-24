@@ -51,7 +51,7 @@ export function ownTake({ price, stock, list, fine = 0 }) {
     }
     return { coins: Math.round(c), sold, lost, left: Math.max(0, stock - sold - lost) };
 }
-/** Who's winning after a shift at `side` (+1 Shmulik, −1 Rafi) that went `q` 0 … 1. */
+/** Who's winning after a shift at `side` (+1 Prosper, −1 Rafi) that went `q` 0 … 1. */
 export const moveLead = (lead, side, by) => cl(lead + side * by, -LEAD.max, LEAD.max);
 
 // ── 👤👤👤 the three players ──

@@ -67,8 +67,8 @@ export async function found(id, both = false) {
     if (both) { await herSay(T.FOUND.both[5]); setTimeout(() => { for (const w of ["s", "r"]) if (WAR.ppl[w]) WAR.ppl[w].goto = null; }, 2500); }
     try { if (ctx.react && ctx.react.deed) ctx.react.deed("crooked", { what: "ilfalafel" }); } catch (e) { /* nobody at home heard */ }
 }
-/** Caught by somebody official: the station takes over once it's there (features/iltrouble), else the next flight home. */
-export function caught(what, cost) { const f = ctx.iltrouble && ctx.iltrouble.caught; return f ? f({ what, where: "jerusalem", who: "the man with the flashlight", cost }) : ctx.abroad && ctx.abroad.deport ? ctx.abroad.deport("law") : false; }
+/** Caught by somebody official: the station on Yaffo (features/iltrouble), the flight home only when there's no station. */
+export function caught(what, cost, kind = "stand", who = "the man with the flashlight") { return ctx.abroad && ctx.abroad.trouble ? ctx.abroad.trouble({ what, kind, where: "jerusalem", who, cost }) : false; }
 
 // ── a shift for one of them ──
 async function shift(id) {
@@ -170,7 +170,7 @@ async function ownShift(id) {
     if (crowd < stock && price > ON.fair + 2) await herSay(T.OWN.dear); else if (t.left) await herSay(T.OWN.left(t.left)); else await herSay(T.OWN.sold);
     if (came) {
         const s = { emoji: "📋", color: "#455A64" }; await say("The inspector", T.OWN.inspector[0], s);
-        if (kind === "homemade") { const c = O.check("stand"); if (c && c.ok) { await say("The inspector", c.line || "Stamp. Date. Signature. …It smells a little of potato. Fine. FINE.", s); return; } await say("The inspector", (c && c.line) || "This stamp is a potato. I can SMELL that it's a potato.", s); try { O.papers.tear("stand"); } catch (e) { /* it was only paper */ } if (ctx.iltrouble && ctx.iltrouble.caught) { caught("a homemade paper", ON.fine); return; } }
+        if (kind === "homemade") { const c = O.check("stand"); if (c && c.ok) { await say("The inspector", c.line || "Stamp. Date. Signature. …It smells a little of potato. Fine. FINE.", s); return; } await say("The inspector", (c && c.line) || "This stamp is a potato. I can SMELL that it's a potato.", s); caught("selling falafel on a homemade paper", ON.fine, "paper", "the inspector"); return; }
         else if (ctx.guys && ctx.guys.drop) { const g = await ctx.guys.drop("inspector", { name: "The inspector", emoji: s.emoji, color: s.color }); if (g && g.ok) { emit("ilstreet:inspector", { fine: 0, guy: g.id }); return; } }
         const f = Math.min(ON.fine, wallet.coins | 0); if (f > 0) wallet.spend(f); await say("The inspector", T.OWN.inspector[1], s); H.toast(`Fine · −${f} 💰`, "red", { prio: 3, key: "ilfalafel" }); emit("ilstreet:inspector", { fine: f });
         try { if (O) O.want("stand", "the inspector"); } catch (e) { /* no office yet */ }
@@ -197,7 +197,7 @@ async function mother() {
         const i = await ask("m", FW.peace ? "They came TOGETHER. They talked for two hours. About parsley. I went to lie down." : "Nu? You came to talk or to stand in my light?", opts.map(q => q[0])), c = i < 0 ? "" : opts[i][1];
         if (c === "salt") { if (FW.knows) { await makePeace(); return; } await mama(T.SAVTA.bring); FW.bring = { s: 0, r: 0 }; saveSoon(); lulu(T.SAVTA.bringing, 4); }
         else if (c === "shutter") { await mama(["That shutter? It opens. It complains, but it opens.", "You want it? You pay the gas man and the locksmith, and you shout nicely. I'm right above you."]); if (await ask("m", T.OWN.third, [`${T.OWN.buy} · ${ON.third} 💰`, T.OWN.no]) === 0) await buyStand("o", ON.third); }
-        else if (c === "called") { await mama(["Sit. HERE. In the middle. If anybody says 'parsley', you cough.", "…See? Two hours, and nobody threw a spoon. That's you. You're the napkin of this family."]); const h = ctx.guys.helped("mazal"); if (h && h.line) await mama(h.line); }
+        else if (c === "called") { await mama(["Sit. HERE. In the middle. If anybody says 'parsley', you cough.", "…See? Two hours, and nobody threw a spoon. That's you. You're the napkin of this family."]); const h = ctx.guys.helped("allegra"); if (h && h.line) await mama(h.line); }
         else if (c === "work") await ownShift("o");
         else if (c === "hello") await mama(FW.peace ? "Eat something. You look like you've been making peace." : pick(T.SAVTA.small));
     } finally { WAR.busy = false; sync(); }
@@ -223,7 +223,7 @@ async function makePeace() {
     curtain(false); await sleep(500);
     try {
         for (const [who, t] of T.PEACE) { if (WAR.scene) WAR.scene.on = who; if (/washed/.test(t)) { for (const w of ["s", "r"]) if (WAR.ppl[w] && WAR.ppl[w].p.act) WAR.ppl[w].p.act("hug"); tone(523, 0.3, "triangle", 0.08); tone(659, 0.3, "triangle", 0.08, 0, 0.12); tone(784, 0.5, "triangle", 0.08, 0, 0.24); } if (await tell(who, t) === false) break; }
-        FW.peace = 1; FW.spy = null; FW.swap = null; FW.heat = 0; FW.dirty = 0; FW.ban = {}; FW.lead = 0; sync(); mazal(true); emit("ilstreet:peace", {}); H.toast("The falafel war is over", "gold", { prio: 3, key: "ilfalafel" });
+        FW.peace = 1; FW.spy = null; FW.swap = null; FW.heat = 0; FW.dirty = 0; FW.ban = {}; FW.lead = 0; sync(); allegra(true); emit("ilstreet:peace", {}); H.toast("The falafel war is over", "gold", { prio: 3, key: "ilfalafel" });
     } finally { up = false; curtain(true, "…"); await sleep(600); WAR.scene = null; for (const k of ["s", "r", "m"]) drop1(k); curtain(false); }
     lulu("Nineteen years. Over SALT.", 4);
 }
@@ -313,10 +313,10 @@ export function tickPeople(dt) {
 }
 
 /** 🫱 After the peace their mother owes her one, and she knows everybody (features/guys › ctx.guys): then SHE calls — come Friday, sit between them. */
-const MAZAL = { id: "mazal", name: "Savta Mazal", emoji: "🧕", color: "#6A1B9A", at: "her chair on Agrippas Street", pin: "ilf:m", does: ["inspector", "judge", "window"], asks: "They're both here. They're arguing about PARSLEY. Come sit between them. Bring nothing. Bring napkins." };
-const mazal = owe => { try { if (!ctx.guys || !ctx.guys.add) return; ctx.guys.add(MAZAL); if (owe) { ctx.guys.met("mazal"); ctx.guys.owe("mazal"); } } catch (e) { /* no favors */ } };
-on("boot", () => { if (FW.peace) mazal(false); });
-const called = () => { try { const G = ctx.guys && ctx.guys.debug; return !!(G && ((G.S && G.S.g && G.S.g.mazal && G.S.g.mazal.debt))); } catch (e) { return false; } };
+const ALLEGRA = { id: "allegra", name: "Savta Allegra", emoji: "🧕", color: "#6A1B9A", at: "her chair on Agrippas Street", pin: "ilf:m", does: ["inspector", "judge", "window"], asks: "They're both here. They're arguing about PARSLEY. Come sit between them. Bring nothing. Bring napkins." };
+const allegra = owe => { try { if (!ctx.guys || !ctx.guys.add) return; ctx.guys.add(ALLEGRA); if (owe) { ctx.guys.met("allegra"); ctx.guys.owe("allegra"); } } catch (e) { /* no favors */ } };
+on("boot", () => { if (FW.peace) allegra(false); });
+const called = () => { try { const G = ctx.guys && ctx.guys.debug; return !!(G && ((G.S && G.S.g && G.S.g.allegra && G.S.g.allegra.debt))); } catch (e) { return false; } };
 
 /** They hail her as she goes by (once a visit each), and the shouting between them never stops. */
 function banter(dt) {
@@ -342,7 +342,7 @@ const talkSpot = id => ({
     label: () => (FW.met[id] ? `TALK TO ${W[id].name.toUpperCase()}` : `ASK ABOUT ${id === "s" ? "THE FALAFEL" : "THE OTHER FALAFEL"}`),
     act: () => { talk(id); },
 });
-const maSpot = { r: 2.0, short: "TALK", pos() { if (!free() || !WAR.ppl.m) return null; const w = toWorld(MA.x + 1.1, MA.z, {}); return { x: w.x, z: w.z }; }, label: () => (FW.ma ? "TALK TO SAVTA MAZAL" : "SAY HELLO"), act: () => { mother(); } };
+const maSpot = { r: 2.0, short: "TALK", pos() { if (!free() || !WAR.ppl.m) return null; const w = toWorld(MA.x + 1.1, MA.z, {}); return { x: w.x, z: w.z }; }, label: () => (FW.ma ? "TALK TO SAVTA ALLEGRA" : "SAY HELLO"), act: () => { mother(); } };
 /** Shut: the counter says so, unless the night has something else for her there. */
 const shutSpot = id => ({
     r: 2.1, short: "LOOK", pos() { if (!free() || open() || (!holy() && (SPOTS[id === "s" ? "signS" : "signR"].pos() || (id === "s" && SPOTS.page.pos())))) return null; const l = loc(id, -0.3, 2.6), w = toWorld(l.x, l.z, {}); return { x: w.x, z: w.z }; },
@@ -355,7 +355,7 @@ on("boot", () => {
     if (ctx.pins && ctx.pins.add) for (const [id, name, at, good, hid] of [
         ["ilf:s", "Falafel Shmalafel", [10.6, 50.2], "🧆 a shift behind the counter pays · one pita → 🍽️ Fed", () => false],
         ["ilf:r", "The Other Falafel", [-10.6, 53.4], "🧆 a shift behind the counter pays · one pita → 🍽️ Fed", () => false],
-        ["ilf:m", "Savta Mazal's chair", [MA.x + 1.4, MA.z], "🧂 the brothers' mother: she knows who said it", () => !FW.click && !FW.ma],
+        ["ilf:m", "Savta Allegra's chair", [MA.x + 1.4, MA.z], "🧂 the brothers' mother: she knows who said it", () => !FW.click && !FW.ma],
     ]) if (!ctx.pins.get(id)) { ctx.pins.add({ id, name, icon: "🧆", cat: id === "ilf:m" ? "town" : "shops", town: "jerusalem", local: at, essential: true, hidden: () => !live() || hid() }); if (ctx.pins.good) ctx.pins.good(id, good); }
 });
 export const warDebug = { FW, WAR, SH, SD, NG, SPOTS, T, talk, shift, mother, found, side, makePeace, taste, buyStand, ownShift, sync, seen, swapStep, tickPeople,

@@ -1,6 +1,6 @@
 // 🚪 ci/doors, round 2 — the OTHER ways out of a room, in Jerusalem (runner: scripts/lib/doorexits.js): the King Dovid
 // (closing time, Shabbos, a group, her room upstairs → the lift → the lobby → the street, a reload). Broke at the hostel →
-// out to the couch by the sherut is ilhotel's test. Arrested abroad = deported: the cabin home (features/abroad's one rule).
+// out to the couch by the sherut is ilhotel's test. Arrested abroad = the police station on Yaffo (features/iltrouble; the cabin home is its last resort).
 const S = require("../lib/doorsweep.js"), X = require("../lib/doorexits.js");
 const { startRelay } = require("../lib/party3d.js");
 const PORT = 33000 + (process.pid % 20000);
@@ -39,7 +39,7 @@ async function body(t) {
     await g(`(__interiors.room.leave(), true)`);
   }, { self: false });
   await W.group();
-  await W.arrested(A => /^tka(Cabin|Bridge)$/.test(A.room || "") ? "" : "not on the plane home (abroad's one rule: deported)");
+  await W.arrested(A => /^ilstation$/.test(A.room || "") ? "" : "not at the station on Yaffo (abroad's one rule: features/iltrouble)");
   // (a new page: the debug query starts her abroad again, as a save abroad does)
   if (await g(`L3.state !== "footRun"`)) {
     await t.page.reload();

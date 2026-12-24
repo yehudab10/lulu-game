@@ -1,0 +1,19 @@
+// 🏖️ the beach chair boss's arithmetic, in Node (features/ilbeach/rules.js + data.js): careful play is ahead, careless about even, greedy loses; a paper covers one row; the words keep the lines.
+module.exports = {
+  name: "ilbeachrules", viewport: { width: 640, height: 400 }, query: "",
+  async run(t) {
+    const path = require("path"), url = require("url"), b = path.join(__dirname, "..", "..", "3d", "js", "features", "ilbeach"), imp = f => import(url.pathToFileURL(path.join(b, f)).href), R = await imp("rules.js"), D = await imp("data.js"), T = D.TUNE;
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, sim = (w, o = {}) => R.simulate(Object.assign({}, R.PLAYERS[w], o), 300, rnd), C = sim("careful"), L = sim("careless"), G = sim("greedy"), P = sim("legal");
+    t.check(`careful ${C.per} an hour: worth her time, not more than a good hour at home`, C.per > 0.95 * D.BAR.hour && C.per < 1.25 * D.BAR.hour); t.check(`careless ${L.per}: about even`, L.per > -300 && L.per < 0.75 * D.BAR.hour); t.check(`greedy ${G.per}: loses`, G.per < -400); t.check(`one row with a paper ${P.per}: honest, a bit less, no surprises`, P.per > 0.8 * D.BAR.hour && P.per < C.per * 1.05 && P.station === 0);
+    const H = [2, 4, 8].map(c => sim("legal", { chairs: c }).per); t.check(`honest: more chairs, more money (${H.join(" < ")})`, H[0] < H[1] && H[1] < H[2]); const K = [2, 6, 12].map(c => sim("careful", { chairs: c }).per); t.check(`careful: the same up to a dozen (${K.join(" < ")})`, K[0] < K[1] && K[1] < K[2]);
+    t.check("somebody who isn't there earns nothing: no chair is ever sold but by her", !/setInterval|worldClock|away.*coins/.test(require("fs").readFileSync(path.join(b, "boss.js"), "utf8").replace(/\/\/.*/g, "")));
+    // reading people
+    const best = k => [0, 1, 2].map(r => R.worth(k, r, 3, false)); t.check("the tomato wants the water, the man with the phone the back", best("tomato")[0] > best("tomato")[2] && best("phone")[2] > best("phone")[0]); t.check("the lady with the cushion wants shade", R.worth("savta", 1, 3, true) > R.worth("savta", 1, 3, false) * 1.8); t.check("the old man pays nothing, ever", R.answer("zeide", 1, 0).how === "no" && R.answer("zeide", 0, 0).how === "yes");
+    t.check("a little over their limit they argue, far over it they go", R.answer("tomato", 5, 6).how === "yes" && R.answer("tomato", 8, 6).how === "haggle" && R.answer("tomato", 8, 6).offer === 6 && R.answer("tomato", 20, 6).how === "no"); const p3 = R.prices(0, 2, false); t.check(`three prices, each dearer (${p3})`, p3[0] < p3[1] && p3[1] < p3[2] && R.prices(0, 2, true)[1] > p3[1]);
+    // the eyes, the twenty seconds
+    t.check("two chairs hardly show; forty show from Cyprus", 100 / R.eyes(2) > 1800 && 100 / R.eyes(40, 20) < 110); const Bd = n => R.birthday(n, n * 0.7, 1, T.insp.secs).hats; t.check(`the more she built the more she has to hide (${[8, 16, 40].map(n => Bd(n).toFixed(2))})`, Bd(8) === 1 && Bd(16) === 1 && Bd(16) > Bd(40) && Bd(40) < 0.5);
+    t.check("nothing wrong → a party; one thing → a small fine; two → the station", R.outcome(R.doubt({ bad: 0, name: true })) === "party" && R.outcome(R.doubt({ bad: 1, name: true })) === "fine" && R.outcome(R.doubt({ rope: true, bad: 1, name: true })) === "station"); t.check("a real paper is one row, a homemade one none", R.legal(1, 8, "real") && !R.legal(2, 9, "real") && !R.legal(1, 8, "homemade"));
+    // the words
+    const all = JSON.stringify([D.TYPES, D.LULU, D.ZALMAN, D.GUARD, D.NACHUM, D.INSP, D.TEXTS]); t.check("no war, no politics, nothing holy, nobody's body", !/\b(gun|bomb|border|war|army|gaza|palestin|arab|minister|torah|prayer|bikini|sexy|naked|body|jew|jews)\b/i.test(all)); t.check("everybody at the rope has an ask, a yes and a no", Object.values(D.TYPES).every(q => q.ask.length > 1 && q.yes.length && q.no.length && q.name && q.colors)); t.check("the switch is on", D.SWITCH.on === true);
+  },
+};

@@ -1,0 +1,20 @@
+// 🎂 "IT'S A BIRTHDAY!" (features/ilbeach/birthday.js): the whistle, twenty seconds on foot, what the inspector believes, and where a bad one ends. Five visits leave nothing behind.
+const { base, kit } = require("../lib/iltrouble.js");
+module.exports = Object.assign(base("telaviv"), {
+  name: "ilbeachparty",
+  async run(t) {
+    const K = kit(t, "telaviv"), g = t.game, D = "ctx.ilbeach.debug"; await K.boot(); await g(`(${D}.V.force.roll = 0, 1)`); const open = (n, k) => g(`(${D}.fillUp(${n}, ${k}), ${D}.V.open = true, ${D}.V.next = 1e9, 1)`);
+    await K.put(20, 90, 0.5, 20); await open(8, 6); await t.frames(20); t.check("the whistle", await g(`${D}.whistle()`)); await t.frames(20); await t.shot("whistle");
+    await K.put(17, 96, 1.5, 8); t.check("the rope drops when she gets there", await g(`${D}.V.insp.dropped`)); await K.put(18, 93.6, 1.5, 8); t.check("the sign turns", await g(`${D}.V.insp.turned`)); for (let c = 0; c < 8; c += 1) await K.put(21 + c * 2.55, 104.6, 0, 4); await t.shot("hats"); t.check("a hat on everybody she reaches", await g(`${D}.V.slots.filter(s => s && s.who && s.who.hat).length`) === 6 && await g(`Object.keys(${D}.V.insp.names).length`) === 3);
+    await t.until(`__lulu3d.ctx.dialogOpen`, "he walks in", 60000); await t.frames(30); await t.shot("inspector"); const names = await g(`Object.values(${D}.V.insp.names)`); t.check("he asks who that is; she remembers", await K.answer(new RegExp(names[0]), 90)); await K.idle(); t.check("a party: he believes it, and nobody's looking any more", await g(`${D}.S.parties`) === 1 && await g(`${D}.V.eye`) < 20); await t.until(`!__lulu3d.ctx.ilbeach.debug.V.insp`, "hats off", 12000);
+    // ── a paper ──
+    await g(`(ctx.misrad = Object.assign({}, ctx.misrad, { has: p => p === "beach", check: () => ({ ok: true, kind: "real", line: "" }), papers: { kind: () => "real" } }), 1)`); await open(8, 5); t.check("one row with a paper: no eyes", await g(`${D}.isLegal()`)); await open(16, 5); t.check("…two rows are two rows", !(await g(`${D}.isLegal()`))); await open(8, 5); await g(`(${D}.whistle(), ${D}.V.insp.t = 19.5, 1)`); await t.until(`__lulu3d.ctx.dialogOpen`, "the paper", 9000); await K.idle(); t.check("he'd like to hold it", await g(`${D}.V.log.some(l => l.ev === "paper")`)); await g(`(ctx.misrad = undefined, 1)`); await t.until(`!__lulu3d.ctx.ilbeach.debug.V.insp`, "over", 9000);
+    // ── nobody wore a hat ──
+    const lk = await t.L(`(() => { const i = __lulu3d.ctx.renderer.info; return [i.memory.geometries, i.memory.textures]; })()`); await K.put(35, 88, 0, 20); await open(24, 20); await g(`(${D}.whistle(), 1)`); await t.until(`__lulu3d.ctx.dialogOpen`, "he walks in", 60000); await K.through(`!!ctx.iltrouble.debug.S.case`, 120); t.check("a birthday with a price list ends at Mizrahi's", await K.inside() && await g(`${D}.S.lost`) === 6 && await g(`ctx.iltrouble.debug.S.case.kind`) === "beach");
+    await g(`(ctx.iltrouble.debug.V.force.verdict = "free", ctx.iltrouble.debug.V.force.gap = "in", 1)`); await K.toMenu(); await K.answer(/see the judge/); t.check("…and he drives her back to the sand", await K.through(`[...document.querySelectorAll("#dialog button")].some(b => /back to Tel Aviv/.test(b.textContent))`, 220) && await K.answer(/back to Tel Aviv/)); await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && !document.querySelector("#abroadCard.on")`, "Tel Aviv", 120000);
+    await t.frames(20); const at = await t.L(`import("./js/features/iltrouble/state.js").then(m => m.herLocal())`); t.check(`by her own stack (${at.x.toFixed(0)}, ${at.z.toFixed(0)})`, Math.hypot(at.x - 18.5, at.z - 77) < 8);
+    // ── two chairs are never taken from her: broke, she can still start again ──
+    await K.put(20, 90, 0.5, 20); await g(`(${D}.S.own = 2, ${D}.fillUp(2, 2), ${D}.V.open = true, ${D}.whistle(), ${D}.V.insp.t = 19.5, 1)`); await t.until(`__lulu3d.ctx.dialogOpen`, "he walks in", 60000); await K.through(`!!ctx.iltrouble.debug.S.case`, 120); t.check("the last two chairs stay hers", await g(`${D}.S.own`) === 2);
+    void lk;
+  },
+});

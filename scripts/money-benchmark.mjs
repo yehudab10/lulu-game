@@ -27,6 +27,7 @@ import { PAY as FIN } from "../3d/js/features/finance/data.js";
 import * as RE from "../3d/js/features/realestate/data.js";
 import * as PS from "../3d/js/features/playershops/data.js";
 import * as BIG from "../3d/js/features/bigjobs/rules.js";
+import * as MIS from "../3d/js/features/misrad/rules.js";
 import * as REG from "../3d/js/features/regulars/rules.js";
 import { PEOPLE as REGULARS } from "../3d/js/features/regulars/data.js";
 import { PEN } from "../3d/js/features/farm/data.js";
@@ -64,6 +65,7 @@ import { JET } from "../3d/js/features/power/data.js";
 import * as JWR from "../3d/js/features/jewels/rules.js";
 import { PIECES as JWP, GOODS as JWG } from "../3d/js/features/jewels/data.js";
 import * as EVR from "../3d/js/features/evil/rules.js";
+import * as ILB from "../3d/js/features/ilbeach/rules.js";
 import * as GAL from "../3d/js/features/gallery/rules.js";
 import * as RCR from "../3d/js/features/richcrime/rules.js";
 import * as RCD from "../3d/js/features/richcrime/data.js";
@@ -344,6 +346,9 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         // the farm
         const eggs = PEN.max * PEN.kinds.chick.eggs, eggDay = Math.min(PEN.dayCap, eggs * PEN.eggPrice) + Math.max(0, eggs * PEN.eggPrice - PEN.dayCap) / PEN.eggPrice * PEN.halfPrice;
         row("farm", `her pen full of hens (${eggs} eggs a real day) — ${eggDay} a day`, "any", eggDay / dayHours, PEN.max * PEN.kinds.chick.price, PACE.farm / dayHours, "none", "import");
+        // 🪟 errands at Window 4 (features/misrad): in Jerusalem, one client at a time, each played by hand (rules.js › simErrands); hour 1 of a day, and a long day's average
+        for (const [w, kind] of [["lazy", "lazy"], ["decent", "decent"], ["excellent", "careful"], ["crooked", "greedy"]]) { const y = MIS.simErrands(kind, 1, MIS.die(17)); row("misrad", `errands at Window 4: ${y.n.toFixed(1)} an hour, ${Math.round(y.secs)} s each${kind === "greedy" ? ", with a potato" : ""} · hour 1`, w, y.hour, 0, y.n * y.secs / 60, kind === "greedy" ? "found out: she pays them back" : "slow = less; a wrong name = less", "sim:misrad/rules.simErrands"); }
+        { const y = MIS.simErrands("careful", 8, MIS.die(17), 60); row("misrad", "errands, a grinder's day: 8 h, an hour on average", "excellent", y.hour, 0, 60, "none", "sim:misrad/rules.simErrands"); }
         // 💼 the big jobs (features/bigjobs): one when somebody needs one; a year of them by its own players (rules.js › simYear), spread over the hours she plays
         for (const [w, kind] of [["lazy", "lazy"], ["decent", "decent"], ["excellent", "careful"]]) { let q = 104729; const y = BIG.simYear(kind, 4000, () => (q = (q * 16807) % 2147483647) / 2147483647); row("bigjobs", `a big job every ${(4000 / y.jobs).toFixed(1)} played days (${Math.round(y.perJob)} a job, ${Math.round(y.minsPerJob)} min of her hands)`, w, y.perDay / dayHours, 0, y.mins / 4000 / dayHours, "a flop still pays a little", "sim:bigjobs/rules.simYear"); }
         // a player shop
@@ -387,6 +392,15 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         {
             const go = 1 - LAB.LEAK.caughtRisk * 0.7, sim = (sales, gapDays, players) => LAB.simulate({ sales, gapDays, players, rng: ROB.rng(81) }) * go;
             three({ group: "campus", job: "the leak (Moti)", size: "big", mins: 45, days: 56, clean: LAB.LEAK.base, once: LAB.ev(0) * go, careful: sim(12, 56, 1500), careless: sim(24, 14, 1500), reckless: sim(52, 7, 800), bust: `a trace: ${LAB.LEAK.clawback}× the pay back + ${LAB.LEAK.fine} + a warrant`, src: "sim:campus/labrules.simulate" });
+        }
+        // 🏖️ the beach chairs in Tel Aviv (roadmap 108; ilbeach/rules.js › PLAYERS, "greedy" = our reckless): an hour on the sand, setting up, the fines, the chairs his truck
+        //  takes and the afternoon at Mizrahi's in it. days: she has to fly there (a trip a week); once: the first hour, her first dozen chairs bought out of it
+        {
+            const dice = () => { let q = 7; return () => (q = (q * 16807) % 2147483647) / 2147483647; }, of = (w, h) => ILB.simulate(w, h, dice()), L = { careful: of("careful", 400).per, careless: of("careless", 400).per, reckless: of("greedy", 400).per }, legal = of("legal", 400).per;
+            row("ilbeach", "beach chairs in Tel Aviv: a dozen, reads people, the lifeguard's friend", "careful", L.careful, 0, 60, "two hats missed = chairs, a fine, an afternoon at the station", "sim:ilbeach/rules.PLAYERS"); row("ilbeach", "beach chairs in Tel Aviv: one row, with a paper from Window 4", "decent", legal, 0, 60, "none", "sim:ilbeach/rules.PLAYERS");
+            row("ilbeach", "beach chairs in Tel Aviv: forty of them, whatever price", "crooked", L.reckless, 0, 60, "the birthday is too big to hide", "sim:ilbeach/rules.PLAYERS");
+            const once = Array.from({ length: 200 }, (_, k) => { let q = 31 + k * 97; return ILB.simulate("careful", 1, () => (q = (q * 16807) % 2147483647) / 2147483647).per; });
+            three({ group: "ilbeach", job: "beach chairs (an hour on the sand)", size: "evening", mins: 60, days: 7, clean: Math.max(...once), once: L.careful, careful: L.careful, careless: L.careless, reckless: L.reckless, bust: "a quarter of the chairs, a fine, an afternoon at the station", src: "sim:ilbeach/rules.PLAYERS" });
         }
         // 😈 evil's schemes (roadmap 98): its own three players (evil/rules.js › PLAYERS — its "greedy" one is our reckless), a scheme on
         //  average over twelve in a row; and each kind once. EVIL_MINS: her own hands in one scheme — four crates / holes / couches (20–90 s

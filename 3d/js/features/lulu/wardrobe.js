@@ -5,7 +5,7 @@ import { pieceById, BASE } from "../clothes/data.js";
 const PIECE = {
     lulu_top: "blouse", lulu_skirt: "aline", lulu_shoes: "flats", mw_turtle: "turtle", mw_sweater: "cable", lk_blouse: "buttondown", lk_blue: "buttondown", jfk_silk: "silk",
     mw_tennis: "tennis", mw_satin: "satin", lk_navy: "navypleat", lk_black: "straight", jfk_midi: "couture", mw_flats: "flats", mw_sneakers: "sneakers", arcade_sneakers: "lightup", lk_shoes: "sensible", jfk_slippers: "loafers",
-    mw_camel: "camel", lk_coat: "wool", jfk_trench: "trench", jfk_shades: "enormes", jfk_bag: "kugel", mw_zipbag: "zipbag", lk_moneybelt: "money", arcade_bag: "backpack", arcade_crown: "crown", lanes_shirt: "lanes", arcade_tee: "crewtop",
+    mw_camel: "camel", lk_coat: "wool", jfk_trench: "trench", jfk_shades: "enormes", jfk_bag: "kugel", mw_zipbag: "zipbag", lk_moneybelt: "money", arcade_bag: "backpack", arcade_crown: "crown", lanes_shirt: "lanes", swim_top: "turtle", swim_skirt: "aline", swim_shoes: "flats", arcade_tee: "crewtop",
     // (the rest of the jobs' uniforms: the ones that aren't her plain blouse, skirt and flats)
     farm_shirt: "flannel", cop_shirt: "buttondown", cop_skirt: "straight", lw_skirt: "straight", corp_skirt: "straight", fin_skirt: "straight", kv_skirt: "straight", ad_skirt: "navypleat", ck_skirt: "navypleat", cop_shoes: "sensible", farm_boots: "sensible", lw_shoes: "sensible", rn_shoes: "sneakers", bt_shoes: "sneakers", mf_shoes: "sneakers", bc_shoes: "loafers", jd_shoes: "loafers",
 };

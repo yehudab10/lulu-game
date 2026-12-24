@@ -56,7 +56,7 @@ module.exports = {
     }
 
     await step("the stands", async () => {
-      await at("s"); const a = await label(); t.check(`Shmulik is at his fryer, his ✋: "${a}"`, /FALAFEL/.test(a)); await at("r"); const b = await label(); t.check(`Rafi is across the tracks: "${b}"`, /OTHER/.test(b));
+      await at("s"); const a = await label(); t.check(`Prosper is at his fryer, his ✋: "${a}"`, /FALAFEL/.test(a)); await at("r"); const b = await label(); t.check(`Rafi is across the tracks: "${b}"`, /OTHER/.test(b));
       t.check("both boards hang", await g(`!!${D}.SD.boards.s && !!${D}.SD.boards.r`));
     });
     await step("a shift with a finger", async () => {
@@ -74,7 +74,7 @@ module.exports = {
     // (from here on the test's own hands do the counter: ${D}.SH.auto plays through the same input path)
     const work = async (id, res = []) => { await press(id, [...res, /counter/], `!!${S}`); await t.until(`!__lulu3d.ctx.ilstreet.debug.SH.on`, "the shift ends", 200000); await hear([/take a look/, ...res]); };
     await step("a secret", async () => {
-      await g(`(${D}.SH.auto = { peek: 1 }, 1)`); await work("s"); t.check("Shmulik wants to know what's in the notebook; she says yes", await g(`${D}.FW.spy && ${D}.FW.spy.on === "r"`)); await work("r"); t.check("read while his back was turned", await g(`!!${D}.FW.spy && ${D}.FW.spy.got === 1`));
+      await g(`(${D}.SH.auto = { peek: 1 }, 1)`); await work("s"); t.check("Prosper wants to know what's in the notebook; she says yes", await g(`${D}.FW.spy && ${D}.FW.spy.on === "r"`)); await work("r"); t.check("read while his back was turned", await g(`!!${D}.FW.spy && ${D}.FW.spy.got === 1`));
       const c0 = await coins(); await press("s", [/notebook/], "false"); const c1 = await coins(); t.check(`an envelope: +${c1 - c0}`, c1 - c0 === 45 && await g(`${D}.FW.dirty === 45`));
     });
     await step("found out", async () => {

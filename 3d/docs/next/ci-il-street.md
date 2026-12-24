@@ -18,5 +18,3 @@ The shared plan: `ISRAEL2.md` (8, 16, 17). What it is now: FEATURES.md › ilstr
 
 ## Not done
 - The falafel stands aren't shared: a friend sees her working, but each player has her own war. A shared one needs claims (MULTIPLAYER.md › 4).
-- `ctx.iltrouble` isn't on main yet: being caught three times in one night with a shop sign is still the flight home (`war.js › caught`).
-- City Hall's room isn't open yet: until it is, no inspector asks for the paper (`ownShift`).

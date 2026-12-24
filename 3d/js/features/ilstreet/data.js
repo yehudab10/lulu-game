@@ -57,7 +57,7 @@ export const OWN = {
     recipe: 1,                  // …customers more with the good tahini
     mins: 3.2, inspector: 0.2, fine: 110,
 };
-/** Who's winning: −5 (Rafi) … +5 (Shmulik). A good shift moves it, a night's work moves it a lot; the queues show it. */
+/** Who's winning: −5 (Rafi) … +5 (Prosper). A good shift moves it, a night's work moves it a lot; the queues show it. */
 export const LEAD = { max: 5, shift: 0.7, duel: 0.35, swap: 2.4, recipe: 1.2, drift: 0.25 };
 /** What each of them eats up of her day: the street empties on Shabbos; hours by Israel's sky. */
 export const HOURS = { open: 7, close: 23.5 };

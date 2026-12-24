@@ -141,6 +141,9 @@ function walkTick(rt, dt) {
 // ── a table ──
 async function ask(rt) {
     const P = Object.assign({ person: rt.byId.nissim }, N);
+    const fav = ctx.guys && ctx.guys.biz ? ctx.guys.biz("nissim") : null, hi = ctx.guys && ctx.guys.greet ? ctx.guys.greet("nissim") : "";       // (ci/il-office: a favor for him — features/guys)
+    if (fav) { const i = await rt.choose(NISSIM, hi || "Yes.", ["A table, please", fav.label, "‹ Just looking"], P); if (rt.disposed || i < 0 || i === 2) return; if (i === 1) { if (await fav.act({ say: rt.say.bind(rt), choose: rt.choose.bind(rt), o: P }) && !rt.disposed) rt.leave(); return; } }
+    else if (hi) { await rt.say(NISSIM, hi, P); if (rt.disposed) return; }
     if (S.tips > 0) { await rt.say(NISSIM, L.regular[0], P); return rt.disposed ? null : dinner(rt, "window"); }
     const i = await rt.choose(NISSIM, `${pick(S.n ? L.again : L.hello)} ${L.where}`, L.whereRows, P); if (rt.disposed || i < 0) return;
     if (i === 1) {
