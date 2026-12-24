@@ -46,7 +46,7 @@ const atDoor = r => { const d = door(); if (!d) return false; const p = ctx.foot
 export function tick(dt) {
     const j = job(); if (!j) return clear(); people(j);
     if (/^(go|load|hitch)$/.test(j.step)) { const k = kerb(); if (k) { if (!Tow.T.g || Math.hypot(Tow.T.x - k.x, Tow.T.z - k.z) > 0.1) Tow.put(k.x, k.z, k.h); Tow.look(); if (j.step === "go" && me() && dist(me(), k.x, k.z) < 16) { j.step = "load"; saveSoon(); if (P.yossel) P.yossel.say(D.yossel.hi, 5); } } else if (Tow.T.g) Tow.drop(); }
-    if (j.step === "go" || j.step === "load") { pin({ name: D.from.name, town: "lakewood", local: D.from.near }); line(j.step === "go" ? D.line.go : D.line.load(Tow.straps()), "🎹"); }
+    if (j.step === "go" || j.step === "load") { pin({ name: D.from.name, town: "lakewood", local: D.from.near }); line(j.step === "go" ? D.line.go : j.tied.every(Boolean) ? D.line.hitch : D.line.load(Tow.straps()), "🎹"); }
     else if (j.step === "tow" || j.step === "up") { pin({ name: "The stairs, Avenue M", town: D.door.town, local: D.door.local }); line(j.step === "tow" ? D.line.tow : D.line.up, "🎹"); }
     if (P.fishel && P.fishel.p && !P.hey && me() && dist(me(), P.fishel.at.x, P.fishel.at.z) < 12) { P.hey = true; P.fishel.say(D.fishel.call, 4); }
 }

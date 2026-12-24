@@ -11,7 +11,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { SWITCH, JOBS, L } from "./data.js";
 import * as R from "./rules.js";
-import { S, F, LOG, err, live, holy, line, pin, finish, drop, begin, newDay, offerNow, askOf, oops, saveSoon } from "./state.js";
+import { S, F, LOG, err, live, holy, line, pin, PIN, finish, drop, begin, newDay, offerNow, askOf, oops, saveSoon } from "./state.js";
 import * as Street from "./street.js";
 import * as Piano from "./piano.js";
 import * as Teachers from "./teachers.js";
@@ -44,11 +44,21 @@ on("boot", () => {
             render(el, api) { const j = S.job; el.textContent = ""; if (!j) return; const p = document.createElement("p"); p.textContent = document.querySelector(".bj-chip") ? document.querySelector(".bj-chip").dataset.t || "" : ""; const b = document.createElement("button"); b.className = "btn alt"; b.textContent = "Give the job back"; b.onclick = () => { drop(); if (api && api.back) api.back(); }; el.append(p, b); } });
     } catch (e) { /* no phone */ }
 });
+/** Is she AT it? (one activity at a time: a robbery at the pizza shop took the goal line while the car was backing up to the piano.) With the job itself, or within
+ *  110 m of where it goes on; a job she has only said yes to doesn't quiet the whole world for a week. */
+function atIt() {
+    const j = live() && !holy() && S.job; if (!j || !(ctx.state === "playing" || ctx.state === "footRun")) return false;
+    if (j.step === "tow") return !!TOW.g;
+    const p = ctx.state === "footRun" && ctx.foot && ctx.foot.pos ? ctx.foot.pos : ctx.car && ctx.car.pos; if (!p) return false;
+    const q = (j.id === "pages" && j.step === "chase" && Pages.W.point) || (ctx.pins && ctx.pins.target && ctx.pins.target(PIN)); return !!q && Number.isFinite(q.x) && Math.hypot(q.x - p.x, q.z - p.z) < 110;
+}
+ctx.addActivity("bigjob", atIt);
+
 on("title", () => { for (const id in PARTS) try { PARTS[id].clear(); } catch (e) { /* */ } });
 
 ctx.bigjobs = {
     get on() { return live(); }, get job() { return S.job; }, get offer() { return S.offer; }, get done() { return S.done; },
-    debug: { S, F, LOG, R, RT, ST, PX, SV, TOW, Street, PARTS, JOBS, A: Street.A, SWITCH, holy, newDay, offerNow, begin, finish, drop, saveSoon, err: () => err.last,
+    debug: { atIt, S, F, LOG, R, RT, ST, PX, SV, TOW, Street, PARTS, JOBS, A: Street.A, SWITCH, holy, newDay, offerNow, begin, finish, drop, saveSoon, err: () => err.last,
         /** Tests + pictures: she has said yes to job `id`. */
         take(id, ed = 0) { S.job = null; S.offer = null; const j = begin(id, ed); PARTS[id].start(j); return j; },
         days(n = 1) { for (let i = 0; i < n; i++) newDay((S.day == null ? 0 : S.day) + 1); return S.played; } },

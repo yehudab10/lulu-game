@@ -95,7 +95,7 @@ export const PIANO = {
     title: "THE PIANO",
     from: { town: "lakewood", near: [97, 246], name: "The piano (Lakewood)" },
     door: { town: "midwood", local: [-25, -44.6], face: [0, -1] },
-    line: { go: "The piano is in Lakewood", load: n => `Tie the piano down (${n} of 4)`, hitch: "Hitch the trailer to the car", tow: "Tow the piano to Midwood, gently", up: "Up to the fifth floor" },
+    line: { go: "The piano is in Lakewood", load: n => `Tie the piano down (${n} of 4)`, hitch: "Bring the car, Yossel hitches it up", tow: "Tow the piano to Midwood, gently", up: "Up to the fifth floor" },
     yossel: { name: "Yossel", colors: { Top: "#F9A825", Bottom: "#455A64", Hair: "#3E2723" }, wear: [["cap", "#37474F"]],
         hi: "You're the mover? I'm the nephew. I watched it all morning. It didn't do anything.",
         idle: ["I'd help, but I'm supervising the trailer.", "I tied my shoes this morning. That's my rope for the day.", "It played a note when a cat walked by. I wrote it down."],
