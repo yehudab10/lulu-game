@@ -44,7 +44,8 @@ export const actors = ALL;
 
 // ── ✋ on the street that belong to a job: { id, r, pos() → {x, z} | null, label, act } ──
 const SPOTS = [];
-export function spot(def) { const s = Object.assign({ r: 2, first: true, short: "TALK" }, def), was = s.pos; s.pos = () => { try { return live() && !holy() && onFoot() && !A.busy ? was() : null; } catch (e) { return null; } }; const act = s.act; s.act = () => { run(act); return true; }; SPOTS.push(s); if (booted) ctx.foot.addSpot(s); return s; }
+export function spot(def) { const s = Object.assign({ r: 2, first: true, short: "TALK" }, def), was = s.pos; s.pos = () => { try { return live() && !holy() && onFoot() && !A.busy ? was() : null; } catch (e) { return null; } }; const lab = s.label; s.label = () => { try { return typeof lab === "function" ? lab() : lab; } catch (e) { return "Talk"; } };          // (asked for while no job is on: other features read every ✋'s label)
+    const act = s.act; s.act = () => { run(act); return true; }; SPOTS.push(s); if (booted) ctx.foot.addSpot(s); return s; }
 /** A ✋'s doing: one at a time, and an error lets her go. */
 export function run(fn) { if (A.busy) return; A.busy = true; Promise.resolve().then(fn).catch(e => oops("✋", e)).finally(() => { A.busy = false; }); }
 
