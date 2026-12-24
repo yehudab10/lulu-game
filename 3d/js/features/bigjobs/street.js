@@ -66,6 +66,13 @@ function come(o) {
 }
 function wait_(o) { const w = askOf(o.id, o.ed), J = spotOf(o.id); clear(); A.id = o.id; A.kind = "wait"; A.a = new Actor(Object.assign({}, w, { town: J.town, local: J.local, face: J.face })); }
 
+/** Nobody looks for eleven teachers at a quarter to five in the morning. */
+const awake = () => { const h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; return h == null || (h >= 7 && h < 22.5); };
+/** Somebody is calling her, or talking to her, about a big job: nobody else starts (a pickpocket took 27 coins in the middle of the principal's story). */
+export const asking = () => !!(live() && !S.job && A.a && A.a.p && ((A.kind === "come" && A.said && !S.offer?.met) || A.a.talking));
+ctx.addActivity("bigjobask", asking);
+on("talk:lead", e => { if (e && e.where === "call") A.next = Math.max(A.next || 0, ctx.time + 10); });          // (somebody has just called something across the street: one at a time)
+
 function tick(dt) {
     if (!live() || (holy() && !A.busy)) { if (A.a) clear(); return; }
     if (S.job) { if (A.a && !A.busy) clear(); return; }
@@ -73,7 +80,7 @@ function tick(dt) {
     const o = offerNow(); if (!o) { if (A.a) clear(); return; } if (A.a && A.id !== o.id) clear();
     // (not met yet: they find her. She has to be out walking, in Midwood, with nobody after her)
     if (!o.met) {
-        if (!A.a) { if ((A.t > TUNE.alone || A.force) && inTown("midwood") && free() && (ctx.time > (A.next || 0))) { A.next = ctx.time + 6; come(o); } return; }
+        if (!A.a) { if ((A.force || (A.t > TUNE.alone && awake() && !ctx.engaged())) && inTown("midwood") && free() && (ctx.time > (A.next || 0))) { A.next = ctx.time + 6; come(o); } return; }
         const p = A.a.p; if (!p) return; A.up += dt; const m = me();
         if (!m || !inTown("midwood")) return void late(o); const d = dist(m, p.obj.position.x, p.obj.position.z);
         if (!A.a.walk && d > TUNE.stop + 0.5 && A.up < 16) A.a.walk = { to: () => me() || p.obj.position, stop: TUNE.stop, speed: d > 9 ? 3.1 : 2.1 };
@@ -93,7 +100,7 @@ export async function offer() {
     try {
         o.met = true; A.said = true; saveSoon(); await tell(w, w.A.pitch); let k = [0, 1, 2, 3];
         for (let n = 0; n < 6; n++) {
-            const i = await ask(w, n ? "So?" : "You look like somebody who can lift things.", k.map(x => L.opts[x])), c = i < 0 || i >= k.length ? 3 : k[i];
+            const i = await ask(w, n ? "So?" : L.look[o.id], k.map(x => L.opts[x])), c = i < 0 || i >= k.length ? 3 : k[i];
             if (c === 0) { await tell(w, w.J.yes); const j = begin(o.id, o.ed); clear(); STARTS[j.id](j, w); return; }
             if (c === 1) { await tell(w, w.J.pay); k = k.filter(x => x !== 1); continue; } if (c === 2) { await tell(w, w.A.more); k = k.filter(x => x !== 2); continue; }
             await tell(w, L.later[o.id]); note("later", { id: o.id }); if (A.kind === "come") { const to = sidewalk(13) || { x: a.at.x + 8, z: a.at.z + 8 }; a.walk = { to, speed: 1.9, then: clear }; A.up = 0; } return;
