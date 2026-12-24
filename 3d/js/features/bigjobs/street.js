@@ -5,8 +5,9 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { spawnPerson } from "../../core/people.js";
 import { ensureModels, models } from "../../models.js";
 import { wear } from "../broadway/onstage.js";
+import { overCar } from "../foot/overcar.js";
 import { TUNE, L, JOBS } from "./data.js";
-import { S, live, holy, onFoot, free, me, dist, inTown, askOf, at, dirOf, heSays, herSay, tell, ask, text, pin, begin, offerNow, note, oops, drop, saveSoon, line } from "./state.js";
+import { S, live, holy, onFoot, free, me, dist, inTown, askOf, at, dirOf, heSays, herSay, hushFar, tell, ask, text, pin, begin, offerNow, note, oops, drop, saveSoon, line } from "./state.js";
 
 const v = {};
 /** Somebody standing (or walking) on a street. def: { key, colors, wear, name, emoji, color } + town, local, face | place() → { x, z, h } */
@@ -45,7 +46,7 @@ export const actors = ALL;
 // ── ✋ on the street that belong to a job: { id, r, pos() → {x, z} | null, label, act } ──
 const SPOTS = [];
 export function spot(def) { const s = Object.assign({ r: 2, first: true, short: "TALK" }, def), was = s.pos; s.pos = () => { try { return live() && !holy() && onFoot() && !A.busy ? was() : null; } catch (e) { return null; } }; const lab = s.label; s.label = () => { try { return typeof lab === "function" ? lab() : lab; } catch (e) { return "Talk"; } };          // (asked for while no job is on: other features read every ✋'s label)
-    const act = s.act; s.act = () => { run(act); return true; }; SPOTS.push(s); if (booted) ctx.foot.addSpot(s); return s; }
+    const act = s.act; s.act = () => { run(act); return true; }; if (s.person) { const r = s.r; Object.defineProperty(s, "r", { get: () => overCar(r) }); } SPOTS.push(s); if (booted) ctx.foot.addSpot(s); return s; }
 /** A ✋'s doing: one at a time, and an error lets her go. */
 export function run(fn) { if (A.busy) return; A.busy = true; Promise.resolve().then(fn).catch(e => oops("✋", e)).finally(() => { A.busy = false; }); }
 
@@ -105,8 +106,8 @@ export async function giveBack() { const j = S.job; if (!j) return false; const 
 let booted = false;
 export function boot() {
     booted = true; for (const s of SPOTS) ctx.foot.addSpot(s);
-    spot({ id: "ask", r: 2.7, short: "TALK", pos: () => (A.a && A.a.p && S.offer && !A.a.gone ? A.a.p.obj.position : null), label: () => L.label(S.offer ? askOf(S.offer.id, S.offer.ed).name : "her"), act: offer });
+    spot({ id: "ask", r: 2.7, person: true, short: "TALK", pos: () => (A.a && A.a.p && S.offer && !A.a.gone ? A.a.p.obj.position : null), label: () => L.label(S.offer ? askOf(S.offer.id, S.offer.ed).name : "her"), act: offer });
     let t = 0;
-    hook("prerender", dt => { dt = Math.min(0.1, dt || 0.016); try { if ((t -= dt) <= 0) { t = 0.25; tick(0.25); for (const a of ALL.slice()) a.stand(); } for (const a of ALL) a.tick(dt); } catch (e) { oops("street", e); } });
+    hook("prerender", dt => { dt = Math.min(0.1, dt || 0.016); try { if ((t -= dt) <= 0) { t = 0.25; hushFar(); tick(0.25); for (const a of ALL.slice()) a.stand(); } for (const a of ALL) a.tick(dt); } catch (e) { oops("street", e); } });
     on("town:leave", () => { for (const a of ALL.slice()) a.drop(); if (A.a && A.kind === "come") clear(); });
 }

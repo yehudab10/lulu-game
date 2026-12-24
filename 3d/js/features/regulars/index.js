@@ -8,6 +8,7 @@
 //  ctx.regulars = { on, list(), debug } · events regulars:met { id } · regulars:tip { id, n } · regulars:chapter { id, ch } · regulars:end { id }.
 //  `?regulars=0` off; tests: &enable=…regulars,bigjobs. The people on the street are bigjobs' Actor (features/bigjobs/street.js).
 // ─────────────────────────────────────────────────────────────────────────
+import { overCar } from "../foot/overcar.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
@@ -71,6 +72,6 @@ export function newDay(d = today()) {
 if (typeof setInterval === "function") setInterval(() => { try { if (!live() || ctx.paused || !ctx.G || !/^(footRun|playing|interior)$/.test(ctx.state || "")) return; newDay(); for (const id in S.who) if (S.who[id].wait > 0) S.who[id].wait -= 5; } catch (e) { oops("clock", e); } }, 5000);
 on("boot", () => {
     if (!SWITCH.on || OFF) return; let t = 0; hook("hud", dt => { if ((t -= dt || 0.016) > 0) return; t = 0.5; try { people(); } catch (e) { oops("people", e); } });
-    for (const id of IDS) ctx.foot.addSpot({ id: "regular:" + id, r: 2.1, first: true, short: "TALK", pos: () => (A[id] && A[id].p && !W.busy && !ctx.dialogOpen && her() ? A[id].p.obj.position : null), label: () => L.label(PEOPLE[id].name), act() { talk(id).catch(e => { W.busy = false; oops("talk", e); }); return true; } });
+    for (const id of IDS) ctx.foot.addSpot({ id: "regular:" + id, get r() { return overCar(2.1); }, first: true, short: "TALK", pos: () => (A[id] && A[id].p && !W.busy && !ctx.dialogOpen && her() ? A[id].p.obj.position : null), label: () => L.label(PEOPLE[id].name), act() { talk(id).catch(e => { W.busy = false; oops("talk", e); }); return true; } });
 });
 ctx.regulars = { get on() { return live(); }, list: () => IDS.filter(id => S.who[id] && S.who[id].met).map(id => Object.assign({ id, name: PEOPLE[id].name }, S.who[id])), debug: { S, F, A, LOG, R, PEOPLE, done, talk, newDay, err: () => W.err, days(n = 1) { for (let i = 0; i < n; i++) newDay((S.day == null ? 0 : S.day) + 1); return S.played; } } };

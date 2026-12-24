@@ -5,7 +5,7 @@ import { ctx } from "../../core/ctx.js";
 import { ensureModels, models } from "../../models.js";
 import { noise, tone } from "../interiors/fx.js";
 import { COUNT as D, TEACHERS, TEMPTS } from "./data.js";
-import { S, wallet, saveSoon, at, inTown, me, dist, tell, ask, line, pin, pick, askOf, finish, drop, roll, note as log, heSays, herSay } from "./state.js";
+import { S, wallet, saveSoon, at, inTown, me, dist, tell, ask, line, pin, pick, talking, askOf, finish, drop, roll, note as log, heSays, herSay } from "./state.js";
 import { Actor, spot, actors, run } from "./street.js";
 import * as R from "./rules.js";
 
@@ -58,8 +58,8 @@ function itch(dt) {
         if (a.lag > 21) { if (a.i == null) { if (a === W.tw) { W.line.splice(W.line.indexOf(a), 1); a.with = false; } continue; } wander(a, "left"); continue; } if (a.lag > 9) slow = true; if (a.i == null) continue; const d = TEACHERS[a.i], T = TEMPTS[d.tempt]; if (!T || !a.p) continue; const t = at("coney", T.at), n = t ? dist(a.p.obj.position, t.x, t.z) : 99;
         a.itch = n < 15 ? a.itch + dt * (j.sulk[a.i] ? 0.15 : 0.055) * (W.force.itch || 1) : Math.max(0, a.itch - dt * 0.05); if (a.itch > 1) { a.itch = 0; wander(a, "tempt"); }
     }
-    if (slow && ctx.time > W.slowT) { W.slowT = ctx.time + 9; const b = W.line[W.line.length - 1]; if (b) b.say(pick(D.slow), 3); }
-    if (W.line.length > 1 && ctx.time > W.say) { W.say = ctx.time + 9 + Math.random() * 8; pick(W.line).say(pick(D.walk), 3); }
+    if (slow && ctx.time > W.slowT && !talking()) { W.slowT = ctx.time + 9; const b = W.line[W.line.length - 1]; if (b) b.say(pick(D.slow), 3); }
+    if (W.line.length > 1 && ctx.time > W.say && !talking()) { W.say = ctx.time + 9 + Math.random() * 8; pick(W.line).say(pick(D.walk), 3); }
 }
 /** The twelfth: she saw a line. */
 function twelfth(j) {
@@ -72,9 +72,9 @@ export function tick(dt) {
     if (!here()) { pin(D.kh); line(inTown("midwood") || !ctx.town.active ? D.line.go : D.line.go, "👩‍🏫"); return; }
     const n = homeN(j); if (j.step === "go") { j.step = "find"; j.since = j.secs || 0; saveSoon(); } pin({ name: askOf("teachers", j.ed).name + ", counting", town: "coney", local: D.boss.local }, behind() > 0 || !j.met);
     line(D.line.find(n, behind()), "👩‍🏫"); const m = me(); if (!m) return;
-    if (!j.met && W.boss && W.boss.p && dist(m, W.boss.at.x, W.boss.at.z) < 11) { j.met = 1; saveSoon(); W.boss.say(D.hi, 6); }
-    for (const a of W.T) if (a && a.p && !a.home && !a.with && !a.hey && dist(m, a.p.obj.position.x, a.p.obj.position.z) < 13) { a.hey = true; a.say(a.gone_ ? pick((TEMPTS[TEACHERS[a.i].tempt] || TEMPTS.sea).say) : TEACHERS[a.i].call, 4.5); }
-    if (W.sub && W.sub.p && !W.sub.hey && dist(m, W.sub.at.x, W.sub.at.z) < 12) { W.sub.hey = true; W.sub.say(D.sub.call, 4); }
+    if (!j.met && W.boss && W.boss.p && dist(m, W.boss.at.x, W.boss.at.z) < 11 && !talking()) { j.met = 1; saveSoon(); W.boss.say(D.hi, 6); }
+    for (const a of W.T) if (a && a.p && !a.home && !a.with && !a.hey && dist(m, a.p.obj.position.x, a.p.obj.position.z) < 13 && !talking()) { a.hey = true; a.say(a.gone_ ? pick((TEMPTS[TEACHERS[a.i].tempt] || TEMPTS.sea).say) : TEACHERS[a.i].call, 4.5); }
+    if (W.sub && W.sub.p && !W.sub.hey && dist(m, W.sub.at.x, W.sub.at.z) < 12 && !talking()) { W.sub.hey = true; W.sub.say(D.sub.call, 4); }
     if (W.line.length && !W.counting) { itch(dt); twelfth(j); if (W.boss && W.boss.p && dist(m, W.boss.at.x, W.boss.at.z) < 8.5) run(count); }
 }
 /** Every frame: the line, and Mrs. Lieberman on her laps. */

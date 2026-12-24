@@ -56,6 +56,10 @@ Up to +40 % on an ordinary job, only while she keeps treating them well. No menu
   four lines seventeen times and played 14 rounds of one tune (now eight lines, none twice a trip, a message from whoever is waiting, and the piano
   rests and changes key) · pinned against a bumper in a jam the piano lost ALL its tuning, a nudge at a time (now a nudge is nothing and one crash is
   one crash).
+- From the coordinator's look at the pictures: the hoist and the top floor framed whole on an upright phone · one speech bubble at a time, hers gone when
+  Lulu walks off · a person who waits wins over a parked car (`features/foot/overcar.js`) · the wedding's far guests are a light figure (MEDIUM 226k →
+  ~115k triangles), and on LOW half of them are women again (every second chair was skipped, and that was all of them) · the printer's press is no
+  dead end (tested: nobody pulls for 25 s, then badly); only the picture script waited for the wrong thing.
 - Nobody gets stuck: after a slip the count gets slower and the window wider (stairs), the landings and the rope the same.
 - A job keeps over Shabbos / Yom Tov: everybody has gone home, the line and the pin come back afterwards.
 - Not drawn for other players: the trailer with the piano, the pages in the wind (code-built, `showMine` wants a model).
