@@ -1,4 +1,4 @@
-// interiors/filmcam.js — 🎬 A ROOM'S CAMERA FOR A MOMENT (ci/bankjob; for any room on the interiors engine).
+// interiors/filmcam.js — 🎬 A ROOM'S CAMERA FOR A MOMENT (ci/bankjob; for any room on the interiors engine; film.js is the plainer one: fixed places, no blend).
 //
 //   const film = new Film(rt);
 //   film.shot((rt, tall) => ({ eye: [x, y, z], look: [x, y, z], fov }), { secs: 2.5 })   a shot: eased into from the picture on screen,

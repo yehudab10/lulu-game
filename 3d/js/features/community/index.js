@@ -138,6 +138,8 @@ on("foot:end", () => { if (CM.by && CM.by.blend) clearLine(); });
 
 // ── boot: the state may play in town, the ✋ spots, the 📞 app, the 👟 button ──
 on("boot", () => {
+    // (the Shomrim on her tail and the police cruisers are cars to each other: law/tactics.js untangle)
+    if (ctx.law && ctx.law.alongside) ctx.law.alongside(() => (CM.chase ? CM.chase.units.map(V => V.car) : null));
     if (ctx.town && ctx.town.allowState) ctx.town.allowState("communityScene");
     if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(sceneSpot); ctx.foot.addSpot(bySpot); }
     registerApp();

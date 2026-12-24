@@ -4,7 +4,7 @@
 //   ctx.law.wanted                     — heat 0–5 (chase stars / fugitive stars / 1 with open warrants)
 // plus: chasing · fugitive · warrants · addWarrant()/addWanted() · clearHeat() · copNear() · report() · pullOver() · hold() · config
 // and resumeDriving(), which every "you're free" exit uses to put Lulu back on the road.
-import { handOver } from "./tactics.js";
+import { handOver, onHighway, ALONGSIDE } from "./tactics.js";
 import { ctx, setState, hook } from "../../core/ctx.js";
 import { startRun } from "../../core/driving.js";
 import * as H from "../../hud.js";
@@ -199,11 +199,26 @@ export const law = {
         for (const { c, d } of list) if (d <= far && out.length < n * 3) out.push(Math.round(c.x * 10), Math.round(c.z * 10), ((Math.round(c.h * 1000) % 6283) + 6283) % 6283);
         return out;
     },
+    /** Her roadblock's barricades + spike strips within sight, for a friend beside her (scenery on their screen): [kind 0 barricade · 1 spikes, x×10, z×10, heading×1000, …] or null. */
+    partyBlock() {
+        const H0 = ctx.streets && ctx.streets.debug && ctx.streets.debug.HEAT, p = ctx.car && ctx.car.pos;
+        if (!H0 || !H0.blocks.length || !p) return null;
+        const out = [], add = (k, x, z, h) => { if (Math.hypot(x - p.x, z - p.z) < 170 && [x, z, h].every(Number.isFinite)) out.push(k, Math.round(x * 10), Math.round(z * 10), ((Math.round(h * 1000) % 6283) + 6283) % 6283); };
+        for (const b of H0.blocks.slice(0, 1)) {
+            for (const q of b.barriers) if (q.state === "idle") add(0, q.x, q.z, q.ry);
+            for (const st of [b.spikes, b.spikes2]) if (st) add(1, st.x, st.z, st.obj.rotation.y);
+        }
+        return out.length ? out : null;
+    },
     /** The police helicopter over her, for the others' screens (coming, over her, on its way home): [x×10, z×10, heading×1000, height×10] or null. */
     partyChopper() {
         const c = airUnit();
         return c && [c.x, c.z, c.yaw, c.y].every(Number.isFinite) ? [Math.round(c.x * 10), Math.round(c.z * 10), ((Math.round(c.yaw * 1000) % 6283) + 6283) % 6283, Math.round(c.y * 10)] : null;
     },
+    /** Other cars that chase her with the cops (community's Shomrim): fn() → traffic cars; they and the cruisers keep out of each other. */
+    alongside(fn) { if (typeof fn === "function") ALONGSIDE.push(fn); },
+    /** Is she on the highway's own lanes / shoulders (not a lot, a ramp, JFK, a town)? Only there can something stand "up the road". */
+    get onHighway() { return onHighway(); },
     /** The pursuit ends here / somebody else takes it over (a line the local cops don't cross): tactics.js. → what they had on her, or null. */
     handOver: (result, opts) => handOver(result, opts),
     /** Every cop car + parked speed trap within r m of (x, z), world (features/phonestore: the 7 Pro's 📱 Map layer — read only):
