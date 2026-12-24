@@ -68,3 +68,18 @@ Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages
 | ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they | agreed, once `ctx.hands` is on main |
 | ci/hungry · ci/drlulu · ci/missing | the door · the sleeping boss · the board | they | offered, no answer yet |
 | nobody | the getaway | here: `getaway.js` | built, ON |
+
+## Next (agreed with the coordinator, 2026-12-24)
+**1. The sleeping boss** out of his office, asleep in his chair, past the receptionist: up to four carry, one alone drags. Who builds what: asked ci/drlulu.
+
+**2. The bank job for a crew** (`heist/crew.js` has the frame: roles, meeting, one car, the split; only the vault is played by hand)
+1. The frame, the wire and the money stay: one take, split among who got away, never more than solo. Friends in a group only. Alone: today's solo job.
+2. The crew plays the solo job's room (`heist/play.js`): one shared eye.
+3. The desk: she keeps the teller and the line busy by hand. 4. The door: the guard, the sign, whoever wants in, a whistle when the policeman comes.
+5. The vault: the dial by hand, quiet only while the others do their part; the round door is `ctx.hands` "push". 6. The wheel: engine warm, away from the meter maid and back; bags down a "chain" to the trunk.
+7. Each says only what SHE keeps busy and until when, in the group's snapshot. Two play two parts each; somebody leaves: her part is free for the others.
+- The coordinator's four: every part is a thing her hands do, nobody ever waits (a quiet desk: the teller asks HER something) · the eye can be read in the room itself (the guard's head, the line turning round), not only on the HUD ·
+  the vault's line dies: the take is never lost, the last known state goes on and the leader counts · upright phone from slice a on.
+- Slices: a) eye + desk + vault for two · b) door + wheel for three · c) bags, reconnects. `bankplay*`, `bankjob`, `bankfriends` stay green.
+
+**3. A test that delivers the room note before the end** (`endIf`, the coordinator's fix), once their landing is merged here.
