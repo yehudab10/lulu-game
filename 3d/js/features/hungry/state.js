@@ -3,11 +3,11 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { holyNow } from "../storefronts/hours.js";
-import { SWITCH, NEWS, HOUSE, N, byId } from "./data.js";
+import { SWITCH, NEWS, HOUSE, N, OUT, byId } from "./data.js";
 import * as R from "./rules.js";
 
 const OFF = /[?&]hungry=0/.test(location.search);
-export const S = store("hungry", { v: 1, cur: null, ch: 0, paid: 0, n: 0, day: null, played: 0, last: null, wait: [], back: 0 });
+export const S = store("hungry", { v: 1, cur: null, ch: 0, paid: 0, n: 0, day: null, played: 0, last: null, wait: [], back: 0, keep: null, won: 0, end: "" });
 if (!Array.isArray(S.wait)) S.wait = [];
 if (S.cur && (!Array.isArray(S.cur.gone) || !S.cur.step)) S.cur = null;
 export const LOG = [], F = { holy: null };
@@ -20,6 +20,9 @@ export const isHungry = () => R.hungry({ coins: wallet.coins, debt: debt() });
 export const isRich = () => { try { return !!(ctx.power && ctx.power.on && ctx.power.rung >= N.rich); } catch (e) { return false; } };
 export function begin() { S.cur = { step: "arrive", seed: (Math.random() * 1e9) | 0, gone: [], trust: {}, soup: null, sp: null, vote: null }; S.n++; saveSoon(); note("begin", {}); emit("hungry:begin", {}); return S.cur; }
 
+/** Evening two: whoever is left, what they remember, where it broke off. */
+export function beginTwo() { const k = S.keep; if (!k) return begin(); S.cur = Object.assign({ step: "second", seed: k.seed, gone: k.gone, trust: k.trust, soup: null, sp: null, vote: null, two: 1 }, k.at ? { step: k.at } : {}); S.keep = null; S.n++; saveSoon(); note("begin", { two: 1 }); emit("hungry:begin", { evening: 2 }); return S.cur; }
+
 const text = (from, emoji, msg, color) => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: `${emoji} ${from}`, emoji, color, msg, thread: "hungry:" + from, title: from, need: true, dur: 4.6 }); } catch (e) { /* no phone */ } note("text", { from, msg }); };
 /** Our place in that list (at boot too: before features/gone looks whether everybody's place still exists). */
 export function ourPlace() { try { const G = ctx.gone; if (G && G.addPlace && !G.place("seconds")) G.addPlace("seconds", { name: "a dinner that isn't over", region: "us", room: true }); } catch (e) { /* no list */ } }
@@ -28,14 +31,17 @@ function hide(c, place) {
     if (!c || c.host) return; try { const G = ctx.gone; if (!G || !G.add) return; ourPlace();
         G.add(Object.assign({ id: "hungry:" + c.id, name: c.name, key: c.key, colors: c.colors, by: "hungry", why: "Was excused from a dinner.", place }, place === "seconds" ? {} : NEWS.zelnikOut)); } catch (e) { console.warn("[hungry] gone", e); }
 }
-/** how: "interval" (she sat through the evening) · "excused" (the chute) · "left" (the coat). */
+const inList = id => { try { return !!ctx.gone.get("hungry:" + id); } catch (e) { return false; } };
+/** Dessert was served: everybody is out, and somewhere, and glad (data.js › OUT). */
+function letOut() { for (const id in OUT) { const c = byId(id), [place, line] = OUT[id]; try { const G = ctx.gone; if (!G || !G.add) return; if (!place) { if (G.back) G.back("hungry:" + id, "home"); continue; } const was = G.get("hungry:" + id); if (!was || was.place === "seconds") { G.add({ id: "hungry:" + id, name: c.name, key: c.key, colors: c.colors, by: "hungry", why: "Stayed for dinner. Until dessert.", place, first: [line], again: [line] }); G.move("hungry:" + id, place); } } catch (e) { console.warn("[hungry] out", e); } } emit("hungry:out", { how: S.end }); note("out", {}); }
+/** how: "won" | "dessert" (the story's two ends) · "interval" (she sat through the evening) · "excused" (the chute) · "left" (the coat). */
 export function settle(how) {
-    const c = S.cur; if (!c) return; S.cur = null; S.last = { how, day: S.played, gone: c.gone, trust: c.trust, soup: c.soup, vote: c.vote, seed: c.seed }; if (how === "interval") S.ch = Math.max(S.ch, 1); if (how === "excused") S.back = S.played + 1;
+    const c = S.cur; if (!c) return; S.cur = null; S.last = { how, day: S.played, gone: c.gone, trust: c.trust, soup: c.soup, vote: c.vote, seed: c.seed }; if (how === "interval") { S.ch = Math.max(S.ch, 1); S.keep = { seed: c.seed, gone: c.gone, trust: c.trust }; } if (c.two && how === "left") S.keep = { seed: c.seed, gone: c.gone, trust: c.trust, at: c.step }; if (how === "won" || how === "dessert") { S.ch = 2; S.end = how; S.keep = null; } if (how === "excused") S.back = S.played + 1;
     S.wait.push({ at: S.played + 1, how, zelnik: c.gone.some(g => g.id === "zelnik") && !S.told }); if (c.gone.length) S.told = 1; saveSoon();
-    for (const g of c.gone) hide(byId(g.id), "seconds");
-    const kind = c.soup && c.soup.gave && c.soup.gave.length ? 1 : 0, saw = c.sp && c.sp.seen && c.sp.seen.length; try { if (ctx.react && ctx.react.did) ctx.react.did("hungry:" + how, { trusted: kind ? 1 : saw ? -1 : 0, wild: 1 }, ["gold"], "hungry"); } catch (e) { /* no react */ }
-    const last = c.gone[c.gone.length - 1]; emit("stat", { id: "hungryEvenings", n: 1 }); emit("hungry:done", { how, n: c.gone.length, a: c.gone[0] ? byId(c.gone[0].id).short : "", b: last ? byId(last.id).short : "", gave: !!kind, own: !!(c.sp && c.sp.owned), planted: !!(c.sp && c.sp.where && !["lulu", "tray"].includes(c.sp.where)) }); note("done", { how });
+    if (how === "dessert") letOut(); else for (const g of c.gone) if (!inList(g.id)) hide(byId(g.id), "seconds"); if (how === "won") S.wait.push({ at: S.played + 2, out: 1 }); saveSoon();
+    const kind = c.soup && c.soup.gave && c.soup.gave.length ? 1 : 0, saw = c.sp && c.sp.seen && c.sp.seen.length; try { if (ctx.react && ctx.react.did) ctx.react.did("hungry:" + how, how === "dessert" ? { kind: 2, trusted: 2, wild: 1 } : { trusted: kind ? 1 : saw ? -1 : 0, wild: 1 }, ["gold"], "hungry"); } catch (e) { /* no react */ }
+    const last = c.gone[c.gone.length - 1]; emit("stat", { id: "hungryEvenings", n: 1 }); emit("hungry:done", { how, n: c.gone.length, a: c.gone[0] ? byId(c.gone[0].id).short : "", b: last ? byId(last.id).short : "", gave: !!kind, evening: c.two ? 2 : 1, carried: !!(c.carry && c.carry.carried), shared: !!(c.forks && c.forks.she), own: !!(c.sp && c.sp.owned), planted: !!(c.sp && c.sp.where && !["lulu", "tray"].includes(c.sp.where)) }); note("done", { how });
 }
-function morning(w) { if (w.zelnik) hide(byId("zelnik"), "tlv-corn"); if (w.zelnik) text("The Midwood Shmooze", "🗞️", `${NEWS.zelnik.head}. ${NEWS.zelnik.say}`, "#37474F"); text(HOUSE.name, HOUSE.emoji, NEWS.house[w.how], HOUSE.color); text("Ima", "🥘", NEWS.ima[w.how], "#AD1457"); }
+function morning(w) { if (w.out) { letOut(); text(HOUSE.name, HOUSE.emoji, NEWS.out, HOUSE.color); return; } if (NEWS[w.how]) text("The Midwood Shmooze", "🗞️", `${NEWS[w.how].head}. ${NEWS[w.how].say}`, "#37474F"); if (w.zelnik) hide(byId("zelnik"), "tlv-corn"); if (w.zelnik) text("The Midwood Shmooze", "🗞️", `${NEWS.zelnik.head}. ${NEWS.zelnik.say}`, "#37474F"); text(HOUSE.name, HOUSE.emoji, NEWS.house[w.how], HOUSE.color); text("Ima", "🥘", NEWS.ima[w.how], "#AD1457"); }
 const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
-export function newDay(d = today()) { if (S.day === d) return; if (S.day != null) S.played++; S.day = d; if (!holy()) { const due = S.wait.filter(w => w.at <= S.played); S.wait = S.wait.filter(w => w.at > S.played); for (const w of due.slice(-1)) morning(w); } saveSoon(); }
+export function newDay(d = today()) { if (S.day === d) return; if (S.day != null) S.played++; S.day = d; if (!holy()) { const due = S.wait.filter(w => w.at <= S.played); S.wait = S.wait.filter(w => w.at > S.played); for (const w of due) morning(w); } saveSoon(); }

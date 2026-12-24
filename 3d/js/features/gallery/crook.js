@@ -14,7 +14,7 @@ import { ask, step as marketStep, MK } from "./market.js";
 import * as R from "./rules.js";
 
 const K = R.CROOK, fmt = n => Math.round(n).toLocaleString("en-US"), pick = a => a[Math.floor(Math.random() * a.length)];
-for (const [k, d] of [["pass", { late: 0, ever: 0, at: 0 }], ["swapped", {}], ["order", null], ["claims", 0], ["claimAt", 0]]) if (S[k] === undefined) S[k] = d; if (!S.pass.by) S.pass.by = {};
+for (const [k, d] of [["pass", { late: 0, ever: 0, at: 0 }], ["swapped", {}], ["order", null], ["claims", 0], ["claimAt", 0], ["lull", 0]]) if (S[k] === undefined) S[k] = d; if (!S.pass.by) S.pass.by = {};
 export const CK = { force: {}, sw: null };
 const roll = k => (CK.force[k] != null ? CK.force[k] : Math.random());
 on("boot", () => { try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(Object.assign({ name: c.key }, c)); } catch (e) { console.warn("[gallery] charges", e); } });
@@ -53,18 +53,36 @@ css("gallery-swap", `
 @media (max-width: 480px) { #artSwap { gap: 7px; } #artSwap button { font-size: 13px; padding: 7px 8px; min-height: 54px; } #artSwap .eye { width: 48px; height: 48px; flex: none; } #artSwap .glyph { display: none; } } body.tv #artSwap button { font-size: 25px; }
 `);
 const box = document.createElement("div"); box.id = "artSwap"; box.innerHTML = `<div class="eye"><svg viewBox="0 0 40 40"><g class="lid"><path d="M4 20Q20 4 36 20Q20 36 4 20Z" fill="#fff" stroke="#2B1B2E" stroke-width="2.6"/><circle cx="20" cy="20" r="6.500" fill="#37474F"/></g></svg></div><button class="hold"></button><button class="no"></button>`; document.body.appendChild(box); const btn = box.querySelector(".hold"), no = box.querySelector(".no"); let held = false, out = false; btn.addEventListener("pointerdown", e => { e.preventDefault(); held = true; }); for (const ev of ["pointerup", "pointercancel"]) window.addEventListener(ev, () => { held = false; }); no.addEventListener("click", () => { out = true; });
+/** The alarm sleeps (features/computer's Nudnik sang to it): for ONE swap she hears the page turn sooner, has a little longer to let go, and nothing rings: no guard, and nobody to call. */
+export const lull = () => { S.lull = 1; saveSoon(); return true; };
 /** → "done" | "seen" | "left". He reads (2.4–4.4 s), he looks up (1.1–2 s) with half a second's warning: the page turns. */
 export function hold(rt) {
-    const W = CK.sw = { p: 0, watch: false, t: 1.4 + Math.random(), warn: false, seen: 0, res: "left", age: 0 }; held = out = false; return new Promise(res => rt.runMode({
+    const soft = !!S.lull, on_guard = !!(rt.byId && rt.byId.guard), W = CK.sw = { soft, p: 0, watch: false, t: 1.4 + Math.random(), warn: false, seen: 0, res: "left", age: 0 }; held = out = false; return new Promise(res => rt.runMode({
         orbit: false, up: false, start() { btn.innerHTML = `${C.swapHint} ${glyph("interact")}`; no.innerHTML = `Walk away ${glyph("back")}`; box.classList.add("on"); },
-        update(r, dt, P) { W.age += dt; W.t -= dt; if (!W.watch && !W.warn && W.t < 0.55) { W.warn = true; tone(900, 0.05, "triangle", 0.09, 420); tone(700, 0.08, "triangle", 0.07, 300, 0.07); } if (W.t <= 0) { W.watch = !W.watch; W.warn = false; W.t = W.watch ? 1.1 + Math.random() * 0.9 : 2.4 + Math.random() * 2; box.classList.toggle("watch", W.watch); } const on_ = W.age > 0.4 && (held || input.interactHeld || CK.force.hold); if (on_) { if (W.watch) { W.seen += dt; if (W.seen > 0.28) { W.res = "seen"; return true; } } else { W.seen = 0; W.p += dt; if (Math.floor(W.p * 5) !== Math.floor((W.p - dt) * 5)) tone(170 + W.p * 30, 0.04, "square", 0.035, 120); } } else W.seen = 0; btn.style.setProperty("--p", Math.min(100, W.p / K.swap.hold * 100) + "%"); if (W.p >= K.swap.hold) { W.res = "done"; return true; } return out || P.back; },
+        update(r, dt, P) { W.age += dt; W.t -= dt; if (!W.watch && !W.warn && W.t < (soft ? 1.15 : 0.55)) { W.warn = true; tone(900, 0.05, "triangle", 0.09, 420); tone(700, 0.08, "triangle", 0.07, 300, 0.07); } if (W.t <= 0) { W.watch = !W.watch; W.warn = false; W.t = W.watch ? 1.1 + Math.random() * 0.9 : (on_guard ? 1.8 : 2.4) + Math.random() * (on_guard ? 1.4 : 2); box.classList.toggle("watch", W.watch); } const on_ = W.age > 0.4 && (held || input.interactHeld || CK.force.hold); if (on_) { if (W.watch) { W.seen += dt; if (W.seen > (soft ? 0.6 : 0.28)) { W.res = "seen"; return true; } } else { W.seen = 0; W.p += dt; if (Math.floor(W.p * 5) !== Math.floor((W.p - dt) * 5)) tone(170 + W.p * 30, 0.04, "square", 0.035, 120); } } else W.seen = 0; btn.style.setProperty("--p", Math.min(100, W.p / K.swap.hold * 100) + "%"); if (W.p >= K.swap.hold) { W.res = "done"; return true; } return out || P.back; },
         stop() { box.classList.remove("on", "watch"); CK.sw = null; res(W.res); },
     }));
+}
+/** The alarm rings and its guard comes, running, from the door. He stays for the visit, and everybody reads faster with him there. */
+async function ring(rt) {
+    for (let i = 0; i < 9; i++) tone(i % 2 ? 780 : 1040, 0.11, "square", 0.06, 0, i * 0.13); emit("gallery:alarm", {}); if (rt.byId.guard) return rt.byId.guard; const D = rt.spots.door, me = rt.lulu.obj.position, rec = rt.person("guard", "npcMan", { x: D.x, z: D.z + 0.3, ry: 0 }, { name: C.guard.name, collide: false, faceLulu: false, colors: { Top: "#2F4A7C", Bottom: "#1F2A44", Hair: "#8E8A84" } }), o = rec.p.obj; rt.bubble(C.guard.run, o, 2.2);
+    // (he runs AT her: seen from her own eyes)
+    const L = rt.lulu.obj, vis = L.visible, was = rt.camFn; L.visible = false; rt.camFn = () => { const c = rt.set.camera, up = c.aspect < 1; c.position.set(me.x, 1.72, me.z); c.lookAt(o.position.x, up ? 1.25 : 1.35, o.position.z); const f = up ? 62 : 46; if (c.fov !== f) { c.fov = f; c.updateProjectionMatrix(); } c.updateMatrixWorld(); return true; };
+    try {
+        // (round the art, not through it: straight on, else a little to one side and he keeps to that side; with no way at all, on he goes)
+        let side = 1; const free = (x, z) => { const w = { x, z }; rt.collide(w, 0.3); return Math.hypot(w.x - x, w.z - z) < 0.02; };
+        for (let i = 0; i < 260 && !rt.disposed; i++) {
+            const dx = me.x - o.position.x, dz = me.z - o.position.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); if (d < 1.75) break;
+            const st = Math.min(0.13, d - 1.7), turn = [0, 0.5, -0.5, 1, -1, 1.5, -1.5].find(a => free(o.position.x + Math.sin(to + a * side) * 0.5, o.position.z + Math.cos(to + a * side) * 0.5)) || 0, h = to + turn * side;
+            if (turn) side = Math.sign(turn * side); o.position.x += Math.sin(h) * st; o.position.z += Math.cos(h) * st; o.rotation.y = h; rec.pose.walk = 3; await rt.wait(0.001);
+        }
+        rec.pose.walk = 0; o.rotation.y = Math.atan2(me.x - o.position.x, me.z - o.position.z); await rt.wait(0.7);
+    } finally { if (!rt.disposed) { rt.camFn = was; L.visible = vis; } } return rec;
 }
 /** Her copy of this one, in her bag. */
 export const copyOf = id => S.own.find(o => o.id === id && o.fake && !o.k && !o.van) || null;
 export async function swap(rt, id) {
-    const nu = rt.byId.nu, A = rt.data.nuAt, w = Object.assign({ person: nu }, { emoji: NU.emoji, color: NU.color }); if (nu && A) { nu.p.obj.position.set(A.x, 0, A.z); nu.p.obj.rotation.y = A.ry; } let r = await hold(rt); if (rt.disposed || r === "left") return; if (r === "seen") { await rt.say(NU.name, C.seen, w); const i = await rt.choose("Lulu", "He's looking right at me.", [C.straight, "Never mind"], { emoji: "💁‍♀️" }); if (i !== 0 || S.straight === S.visits) { const f = copyOf(id); if (i === 0 && f) { lose(f); pay(K.pass.fine); wanted(1, C.head); await rt.say(NU.name, C.swapCaught, w); } return; } S.straight = S.visits; saveSoon(); await rt.say(NU.name, C.straightOk, w); return; }
+    const nu = rt.byId.nu, A = rt.data.nuAt, w = Object.assign({ person: nu }, { emoji: NU.emoji, color: NU.color }); if (nu && A) { nu.p.obj.position.set(A.x, 0, A.z); nu.p.obj.rotation.y = A.ry; } let r = await hold(rt); if (rt.disposed || r === "left") return; const soft = !!S.lull; if (soft) { S.lull = 0; saveSoon(); } if (r === "seen") { const G = soft ? null : await ring(rt), g = l => rt.say(C.guard.name, l, { emoji: "💂", color: "#2F4A7C", person: G }); if (rt.disposed) return; if (G) await g(C.guard.hello); await rt.say(NU.name, C.seen, w); const i = await rt.choose("Lulu", "He's looking right at me.", [C.straight, "Never mind"], { emoji: "💁‍♀️" }); if (i !== 0 || S.straight === S.visits) { const f = copyOf(id); if (i === 0 && f) { lose(f); if (soft) { await rt.say(NU.name, C.asleep, w); return; } pay(K.pass.fine); wanted(1, C.head); await rt.say(NU.name, C.swapCaught, w); await g(C.guard.out); if (!rt.disposed) rt.leave(); } return; } S.straight = S.visits; saveSoon(); await rt.say(NU.name, C.straightOk, w); if (G) await g(C.guard.stay); return; }
     const f = copyOf(id); if (!f) return; lose(f); take(id, 0, { hot: 1, van: 1, at: S.steps | 0 }); S.swapped[id] = S.steps | 0; saveSoon(); tone(190, 0.05, "square", 0.1, 90); emit("gallery:swapped", { id }); return rt.say("Lulu", C.swapDone, { emoji: "💁‍♀️" });
 }
 /** Every step somebody may finally look at the copy: likelier while the real one hangs on her wall. */

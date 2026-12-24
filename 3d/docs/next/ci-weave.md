@@ -36,21 +36,27 @@
 | the sleeping boss (`bossnap:done`) | scandal, the Shmooze, EVERYBODY | what was in his pockets: she knows something now, and may send it to the paper · "he would like to know what he said" | ready |
 | Nebech (`ctx.insure`) | Mr. Presser, her computer, EVERYBODY | "Insurance cards, that's Berel" · every fourth big claim is a note · a man looked at her ceiling | ready |
 | her laptop stolen (`computer:stolen`) | the other book, the Shmooze | "There's a BOOK in it. My wife read it out loud." She gets the laptop back, or the paper gets the book | done |
-| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | "It opens by itself now. Please come and do the garage." · a gray vacuum went over her page | ready: waits for its gate / garage slice |
+| the Nudnik (`nudnik:out`) | the Back Pages, EVERYBODY | by its target: "It gave me the time back. I sat in the car." · a gray vacuum went over her page | done; thermostat, camera and Steve when they land |
 
 All "ready" rows were tried against the five branches merged together (2026-12-24, in a throwaway checkout).
 
-| the town's talk (`ctx.missing`) | the mailbox, the Shmooze's site | its letters are ordinary mail; its headline stands under the front page | ready |
+| the town's talk (`ctx.missing`) | the mailbox, the Shmooze's site | its letters are ordinary mail; its headline stands under the front page; the week's three theories under the Back Pages' ads | ready |
 
 ## Two players side by side (DARK.md, "one world")
-- **The corners** are the same places for everybody; who stands there is hers. A friend beside her sees somebody there (0 messages), a man for a man and a woman for a woman; the cart, the couch and the chair are only on her own screen (left: show them).
+- **The corners** are the same places for everybody; who stands there is hers. A friend beside her sees somebody there (0 messages), a man for a man and a woman for a woman; the cart, the chair and the couch stand there for everybody (0 messages; the man on the couch is of her story).
 - **KUKKER** is one player's screen; friends see the laptop on her lap. EVERYBODY reads the same families and the same dice for everybody; whom she looked up is hers.
 - **The raid, evidence, the flower's price** are hers alone; nothing passes between players, and nothing pays, so two together make no faucet.
 - **`ctx.gone`** is hers alone (a friend sees the cart, nobody at it): agrees with the shop corners, but two players in one place see two different truths about the same person of a story. To check with each story as it lands.
 - **How a friend joins** (left to build): at the flower, she talks to him so that he doesn't look; at the cart, she turns the roller.
 
+## Played (2026-12-24, one long page, everything on; walking by the stick, a car on the highway)
+Desk at Ima's → the ad → out of the front door → 300 m on foot to the cart → a name → the chair's corner → the page turned, the bait, the mustache → the flower → back to the cart, the walk, "heard" → Jerusalem → the letters → a traffic stop with Nebech's "Insurance?" and the false card one after the other.
+- Read right: "Two people in gray asked me which floor you live on" on the street in the middle of it; the Fixer's text after the flower.
+- Fixed: three or four of a day's ads were crooked (one now, beside the names) · the folder was "closed" and two days later they asked for a page out of it (it is shredded now) · a friend saw nobody at the corner (the network refuses a name with a capital letter, silently).
+- By hand (moved, not waited for): the evidence, the played days between the letters. Not played: meeting him in Jerusalem, the raid with the mailbox, the drive between the towns.
+
 ## Money
-Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that could make the odd jobs free (jobs + the flower instead of a raid) is in `weaverules`: far under an honest hour, because the flower shuts the odd jobs for three played hours and the next man looks more often.
+Nothing pays. Costs: a name 90 (35 for "Normal Person"), an address 80, buying back 40. The combination that matters is the odd jobs + the flower instead of a raid. At its best the flower makes raids never happen, so `weaverules` holds the ceiling: the odd jobs with no raid ever: ordinary hands 338 an hour, very good 760, perfect 1,042, and since every flower shuts them for three played hours, a perfect player ends near 950 against 900 honest ones. (The first version of this check used made-up raid numbers and proved nothing.)
 
 ## Left
 - When `ctx.estate` (ci/latelulu, `features/estate/map.js`) is on main: a line for the save `weave`. Dies with her name: `looks`, `name` (the false card), `addr`, `ask`, `cold` (the street's grudge), `boss`. Property: `book`. Stays hers: `t`, `seed`, `done`, `told`.

@@ -272,7 +272,8 @@ async function runFile(browser, base, file, run = {}) {
 (async () => {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
-  const launch = () => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
+  // (--allow-natives-syntax: a test may ask the engine to compile a function for good before it measures it: poseperf)
+  const launch = () => chromium.launch({ args: ["--js-flags=" + ["--allow-natives-syntax", process.env.SMOKE3D_JSFLAGS].filter(Boolean).join(" "), "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
   let browser = await launch();
   const files = fs.readdirSync(TESTS).filter(f => f.endsWith(".js"))
     .sort((a, b) => (a !== "core.js") - (b !== "core.js") || a.localeCompare(b))

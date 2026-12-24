@@ -15,7 +15,7 @@ import { S, F, R, live, holy, inTown, onFoot, hunted, safe, oops, roll, pick, no
 import { adOf } from "./pages.js";
 import { PRESSER } from "./links-data.js";
 
-export const A = {}, X = { busy: false, sc: null, gone: {}, cart: null, stop: false, force: {} };
+export const A = {}, X = { busy: false, sc: null, gone: {}, cart: null, props: {}, stop: false, force: {} };
 const me = () => (ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), solid = (x, z) => safe(() => !!ctx.foot.debug.camSolid(x, z), false);
 /** Who should be standing out there now. */
 function wanted() {
@@ -26,7 +26,7 @@ function mustache(a) {
 }
 /** The cart: a board on wheels, the warm roller, a stack of people who don't exist. Its long side is x, the customer stands at +z. */
 function cart(a) {
-    if (X.cart || !a.p) return; const k = new Kit(), g = new THREE.Group(), h = a.at.h, rx = Math.cos(h), rz = -Math.sin(h); g.name = "WeaveCart"; g.position.set(a.at.x + rx * 1.15 + Math.sin(h) * 0.35, 0.02, a.at.z + rz * 1.15 + Math.cos(h) * 0.35); g.rotation.y = h;
+    if (X.cart) return; const k = new Kit(), g = new THREE.Group(), h = a.at.h, rx = Math.cos(h), rz = -Math.sin(h); g.name = "WeaveCart"; g.position.set(a.at.x + rx * 1.15 + Math.sin(h) * 0.35, 0.02, a.at.z + rz * 1.15 + Math.cos(h) * 0.35); g.rotation.y = h;
     k.box(1.5, 0.07, 0.72, "#8D6E63", 0, 0.82, 0); k.box(1.42, 0.5, 0.64, "#5C7C8A", 0, 0.53, 0); for (const s of [-1, 1]) for (const z of [-0.35, 0.35]) k.torus(0.15, 0.035, "#37474F", s * 0.52, 0.18, z, {}, Math.PI * 2, 14);
     k.box(0.4, 0.3, 0.62, "#B0413E", 0.3, 1.0, 0); k.box(0.42, 0.05, 0.64, "#7E2B29", 0.3, 1.17, 0); for (const y of [0.9, 0.965]) k.cyl(0.032, 0.032, 0.56, "#CFD8DC", 0.085, y, 0, { rx: Math.PI / 2, m: "shiny" }, 14); k.ball(0.028, "#FF7043", 0.12, 1.1, 0.2, { m: "glow" }, 8);
     for (let i = 0; i < 6; i++) k.box(0.22, 0.012, 0.15, ["#FFFDF5", "#F8BBD0", "#C8E6C9", "#FFF59D", "#B3E5FC", "#FFFDF5"][i], 0.6, 0.865 + i * 0.013, 0.12, { ry: i * 0.2 }); g.add(k.build("Cart", { shadow: true }));
@@ -40,21 +40,31 @@ const PROPS = {
     tova(k) { const c = "#6A7B3F"; k.box(1.95, 0.26, 0.8, c, 0, 0.3, 0); k.box(1.95, 0.6, 0.2, "#5C6C36", 0, 0.62, -0.36); for (const s of [-1, 1]) { k.box(0.2, 0.46, 0.82, "#63733A", s * 0.96, 0.42, 0); k.box(0.84, 0.13, 0.58, "#788A4A", s * 0.43, 0.48, 0.08); for (const z of [-0.28, 0.3]) k.box(0.07, 0.17, 0.07, "#3E2723", s * 0.86, 0.09, z); } },
     buyer(k) { k.box(0.8, 0.05, 0.5, "#CFC4AE", 0, 0.72, 0); for (const s of [-1, 1]) for (const z of [-0.2, 0.2]) k.cyl(0.02, 0.02, 0.72, "#90A4AE", s * 0.35, 0.36, z); k.box(0.36, 0.28, 0.28, "#B98B5A", -0.12, 0.89, 0); k.box(0.37, 0.05, 0.08, "#E8D3A8", -0.12, 1.01, 0); k.box(0.2, 0.13, 0.012, "#FFF59D", 0.24, 0.81, 0.16, { rx: -0.2 }); },
 };
-function prop(k, a) {
-    const K = new Kit(), h = a.at.h, side = k === "tova" ? 1.7 : 0.95; PROPS[k](K); const g = new THREE.Group(); g.add(K.build("WeaveProp", { shadow: true })); g.position.set(a.at.x + Math.cos(h) * side, 0.02, a.at.z - Math.sin(h) * side); g.rotation.y = h; ctx.scene.add(g); let man = null;
-    if (k === "tova") { man = spawnPerson("npcMan", { colors: { Top: "#FFB74D", Bottom: "#546E7A", Hair: "#4E342E" } }); man.obj.position.set(g.position.x + Math.sin(h) * 0.05, 0.14, g.position.z + Math.cos(h) * 0.05); man.obj.rotation.y = h; ctx.scene.add(man.obj); }
-    a.prop = { g, man, up: 0, h };
+function prop(k, at) {
+    const K = new Kit(), h = at.h, side = k === "tova" ? 1.7 : 0.95; PROPS[k](K); const g = new THREE.Group(); g.add(K.build("WeaveProp", { shadow: true })); g.position.set(at.x + Math.cos(h) * side, 0.02, at.z - Math.sin(h) * side); g.rotation.y = h; ctx.scene.add(g); X.props[k] = { g, h };
 }
-const unprop = a => { const p = a && a.prop; if (!p) return; a.prop = null; p.g.removeFromParent(); disposeObj(p.g); if (p.man) p.man.obj.removeFromParent(); };
-hook("prerender", dt => { const a = A.tova, p = a && a.prop; if (!p || !p.man) return; dt = Math.min(0.1, dt || 0.016); const o = p.man.obj.position; if (p.up) { p.up += dt; if (p.up > 1) { o.y = 0.02; const f = Math.min(1, p.up - 1) * 1.5; o.x += Math.cos(p.h) * f * dt; o.z -= Math.sin(p.h) * f * dt; p.man.obj.rotation.y = p.h + Math.PI / 2; p.man.update(dt, { walk: f }); return; } } p.man.update(dt, { sit: p.up < 0.6 }); });
+const unprop = k => { const p = X.props[k]; if (!p) return; delete X.props[k]; p.g.removeFromParent(); disposeObj(p.g); };
+/** The man on the couch is of her story: he is there while Tova is. */
+function sitter(a) { const p = X.props.tova; if (!p || a.man || !a.p) return; const m = spawnPerson("npcMan", { colors: { Top: "#FFB74D", Bottom: "#546E7A", Hair: "#4E342E" } }); m.obj.position.set(p.g.position.x + Math.sin(p.h) * 0.05, 0.14, p.g.position.z + Math.cos(p.h) * 0.05); m.obj.rotation.y = p.h; ctx.scene.add(m.obj); a.man = { p: m, up: 0, h: p.h }; }
+const unsit = a => { if (a && a.man) { a.man.p.obj.removeFromParent(); a.man = null; } };
+/** The PLACE is the world's (DARK.md): the cart, the chair and the couch stand there for everybody, whoever's story it is, so a friend sees what she is standing at. Only the little table is Mrs. Fishman's own. */
+const HERE = ["presser", "spatz", "tova"], FAR = 75;
+function places() {
+    const m = inTown() ? me() || (ctx.state === "playing" && ctx.car ? ctx.car.pos : null) : null, on_ = live() && !holy();
+    for (const k of HERE.concat("buyer")) {
+        const L_ = WHO[k].at.local, w = m ? safe(() => ctx.town.plan.world(L_[0], L_[1]), null) : null, d = w && m ? Math.hypot(w.x - m.x, w.z - m.z) : 1e9, up = on_ && d < FAR + (k === "presser" ? (X.cart ? 15 : 0) : X.props[k] ? 15 : 0) && (HERE.includes(k) || !!(A[k] && A[k].p)), has = k === "presser" ? !!X.cart : !!X.props[k];
+        if (up && !has) { const a = ctx.town.plan.world(0, 0), b = ctx.town.plan.world(WHO[k].at.face[0], WHO[k].at.face[1]), at = { x: w.x, z: w.z, h: Math.atan2(b.x - a.x, b.z - a.z) }; if (k === "presser") cart({ at }); else prop(k, at); }
+        if (!up && has && !X.sc) { if (k === "presser") uncart(); else unprop(k); }
+    }
+}
+hook("prerender", dt => { const a = A.tova, p = a && a.man; if (!p) return; dt = Math.min(0.1, dt || 0.016); const o = p.p.obj.position; if (p.up) { p.up += dt; if (p.up > 1) { o.y = 0.02; const f = Math.min(1, p.up - 1) * 1.5; o.x += Math.cos(p.h) * f * dt; o.z -= Math.sin(p.h) * f * dt; p.p.obj.rotation.y = p.h + Math.PI / 2; p.p.update(dt, { walk: f }); return; } } p.p.update(dt, { sit: p.up < 0.6 }); });
 function people() {
     // (she wrote to him again before he had walked off: he is back, mustache and all)
-    const again_ = S.meet && adOf(S.meet.id); if (again_ && X.gone[again_.who] && !X.busy) { delete X.gone[again_.who]; const a = A[again_.who]; if (a) { unprop(a); a.remove(); delete A[again_.who]; } }
+    const again_ = S.meet && adOf(S.meet.id); if (again_ && X.gone[again_.who] && !X.busy) { delete X.gone[again_.who]; const a = A[again_.who]; if (a) { unsit(a); a.remove(); delete A[again_.who]; } }
     const w = wanted(), m = me(); for (const k in X.gone) { const a = A[k]; if (!a || !a.p || !m || dist(m, a.at) > 34) delete X.gone[k]; }
     for (const k of w) if (!A[k]) { const d = WHO[k]; A[k] = new Actor(Object.assign({}, d, d.at, k === "fishel" ? { built: mustache } : {})); }
-    for (const k in A) if (!w.has(k) && !X.sc && !X.busy) { unprop(A[k]); A[k].remove(); delete A[k]; }
-    for (const k in PROPS) { const a = A[k]; if (a && a.p && !a.prop) prop(k, a); else if (a && !a.p && a.prop) unprop(a); }
-    const P = A.presser; if (P && P.p && !X.cart) cart(P); if (X.cart && (!P || !P.p)) uncart();
+    for (const k in A) if (!w.has(k) && !X.sc && !X.busy) { unsit(A[k]); A[k].remove(); delete A[k]; }
+    places(); const tv = A.tova; if (tv && tv.p) sitter(tv); else unsit(tv);
     // (a pin only while somebody waits for her)
     const want = live() && S.meet && adOf(S.meet.id) ? adOf(S.meet.id).who : S.flower ? S.flower.on : ""; if (want !== X.pin) { if (!want && X.pin) safe(() => ctx.pins.remove(PIN)); else if (want && X.pin === undefined) pin(want); X.pin = want || ""; }
 }
@@ -104,7 +114,7 @@ async function presser() {
 
 // ── the odd ones ──
 async function chair() { const T = L.chair; if (await tell("spatz", T.hi, "point") < 0) return; const i = await ask("spatz", T.ask, T.opts); if (i < 0) return; await tell("spatz", [T.sorry, T.nice, T.what][i], ["thanks", "nod", "facepalm"][i]); over("chair", "spatz"); if (i === 0) R.later(S, "chair", 0.6); did("chair", i === 0 ? { trusted: 1 } : i === 2 ? { feared: 1 } : { generous: 1 }); saveSoon(); emit("weave:chair", { how: ["sorry", "nice", "what"][i] }); }
-async function couch() { const T = L.couch, K = ["kugel", "job", "sit"]; if (await tell("tova", T.hi, "point") < 0) return; const i = await ask("tova", T.ask, T.opts); if (i < 0) return; await tell("tova", T[K[i]], i === 2 ? "sigh" : "clap"); if (i < 2 && A.tova && A.tova.prop) A.tova.prop.up = 0.01; over("couch", "tova"); R.later(S, "couch", 0.6, K[i]); did("couch", { generous: 1 }); saveSoon(); emit("weave:couch", { how: K[i] }); }
+async function couch() { const T = L.couch, K = ["kugel", "job", "sit"]; if (await tell("tova", T.hi, "point") < 0) return; const i = await ask("tova", T.ask, T.opts); if (i < 0) return; await tell("tova", T[K[i]], i === 2 ? "sigh" : "clap"); if (i < 2 && A.tova && A.tova.man) A.tova.man.up = 0.01; over("couch", "tova"); R.later(S, "couch", 0.6, K[i]); did("couch", { generous: 1 }); saveSoon(); emit("weave:couch", { how: K[i] }); }
 async function again() {
     const T = L.again, k = (S.meet && S.meet.v) || ""; if (await tell("buyer", T.hi, "look") < 0) return; const i = await ask("buyer", T.ask(40), T.opts(40)); if (i < 0) return; if (i === 0 && !wallet.spend(40)) return void await tell("buyer", L.presser.poor, "no"); await tell("buyer", [T.paid, T.lie, T.rude][i], ["clap", "shrug", "point"][i]); over("again", "buyer");
     // (who gets her coins back tells the block: the town forgets a little of what she sold)
@@ -164,7 +174,7 @@ async function flower(who) {
     const T = L.flower, i = await ask(who, T.menu(WHO[who].name), [T.walk, T.tell, T.not]); if (i < 0 || i === 2) return;
     if (i === 1) { const bad = R.warned(S, roll()); R.later(S, "tape", 0.25, bad ? "heard" : "kugel"); saveSoon(); emit("weave:flower", { on: who, phase: "told" }); did("told", { trusted: 1 }); for (const t of T.said[who]) if (await tell(who, t, "nod") < 0) return; X.gone[who] = 1; return; }
     const how = await stroll(who); if (how === "left") return; if (how === "caught") { S.flower = null; S.cold = S.t + R.T.cold; evidence("A flower that was no help", 2, true); saveSoon(); R.later(S, "street", 0.3); X.gone[who] = 1; emit("weave:flower", { on: who, phase: "caught" }); did("flower", { crooked: -1 }); return; }
-    const K = kase(); if (K) safe(() => { K.E.answered(K.P); K.E.shut(K.P); }); R.heard(S); R.later(S, "clip", 0.12); R.later(S, "street", 0.5); X.gone[who] = 1; saveSoon(); emit("weave:flower", { on: who, phase: "heard" }); emit("stat", { id: "flowersWorn", n: 1 }); did("flower", { trusted: -1 });
+    /* the folder goes in the shredder: nothing is left to ask about */ const K = kase(); if (K) safe(() => { K.P.items = []; K.E.shut(K.P); }); R.heard(S); R.later(S, "clip", 0.12); R.later(S, "street", 0.5); X.gone[who] = 1; saveSoon(); emit("weave:flower", { on: who, phase: "heard" }); emit("stat", { id: "flowersWorn", n: 1 }); did("flower", { trusted: -1 });
     leftTown(who);
 }
 /** He had to leave town in a hurry (features/gone): a cart in Israel, a mustache, a sillier name, until the street has forgotten the flower. */
@@ -177,8 +187,8 @@ export async function talk(who) {
 /** The street has forgotten: whoever left over it is home again. */
 function home() { if (!R.cold(S)) for (const r of safe(() => ctx.gone.all("weave"), [])) safe(() => ctx.gone.back(r.id, "home")); }
 let t = 0; hook("hud", dt => { if ((t -= dt || 0.016) > 0) return; t = 0.5; try { people(); home(); } catch (e) { oops("people", e); } });
-on("town:leave", () => { uncart(); for (const k in A) unprop(A[k]); }); on("title", uncart);
+on("town:leave", () => { uncart(); for (const k in X.props) unprop(k); for (const k in A) unsit(A[k]); }); on("title", () => { uncart(); for (const k in X.props) unprop(k); });
 // (golden rule 11: whoever stands near her sees somebody there too, not Lulu talking to the air)
-on("boot", () => { for (const m of ["npcMan", "npcWoman"]) safe(() => ctx.mp.showMine("weave_" + m, { model: m, colors: WHO[m === "npcMan" ? "presser" : "tova"].colors, source: () => Object.keys(A).filter(k => WHO[k].key === m && A[k].p).slice(0, 1).map(k => { const o = A[k].p.obj; return { x: o.position.x, z: o.position.z, h: o.rotation.y }; }) })); });
+on("boot", () => { for (const m of ["npcMan", "npcWoman"]) safe(() => ctx.mp.showMine(m === "npcMan" ? "weave_man" : "weave_woman", { model: m, colors: WHO[m === "npcMan" ? "presser" : "tova"].colors, source: () => Object.keys(A).filter(k => WHO[k].key === m && A[k].p).slice(0, 1).map(k => { const o = A[k].p.obj; return { x: o.position.x, z: o.position.z, h: o.rotation.y }; }) })); });
 on("boot", () => { for (const k of Object.keys(WHO)) safe(() => ctx.foot.addSpot({ id: "weave:" + k, get r() { return overCar(2.2); }, first: true, short: "TALK", pos: () => (A[k] && A[k].p && !X.busy && !X.sc && !X.gone[k] && !ctx.dialogOpen && onFoot() && !hunted() && inTown() ? A[k].p.obj.position : null), label: () => L.label(WHO[k].name), act: () => { talk(k); return true; } })); });
 export const streetDebug = { A, X, F, talk, people, wanted, pressCard, stroll, stretch, WALK, PRESS, wait, letter };

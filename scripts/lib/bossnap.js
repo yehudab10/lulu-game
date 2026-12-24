@@ -27,7 +27,7 @@ exports.whole = async (t, o) => {
   await t.L(`__napLift()`); const doubt = await g(`${N}.doubt`);
   if (!o.bad) {
     t.check(`five things done with somebody else's arms (${[...seen]}; the room wondered ${doubt} times)`, seen.size === 5 && doubt <= 2);
-    await t.until(`__lulu3d.ctx.bossnap.debug.N.mode === "lift"`, "the elevator", 20000); let sh = false; for (let i = 0; i < 260 && await g(`${N}.mode === "lift" && !ctx.dialogOpen`); i++) { const a = await g(`${N}.a.a + ${N}.a.w * 0.35`); await t.stick(Math.max(-1, Math.min(1, -a * 5)), 0); await t.frames(2); if (i === 30 && !sh) { sh = true; await shot("lift"); } } await t.stick(0, 0); t.check(`he rode down standing (${await g(`${N}.a.fell`)} falls)`, await g(`${N}.a.fell`) <= 1);
+    await t.until(`__lulu3d.ctx.bossnap.debug.N.mode === "lift"`, "the elevator", 20000); let sh = false; await t.frames(12); await g(`(${N}.a.a = 0.75, 1)`); await t.frames(6); for (let i = 0; i < 260 && await g(`${N}.mode === "lift" && !ctx.dialogOpen`); i++) { const a = await g(`${N}.a.a + ${N}.a.w * 0.35`); await t.stick(Math.max(-1, Math.min(1, -a * 5)), 0); await t.frames(2); if (i === 30 && !sh) { sh = true; await shot("lift"); } } await t.stick(0, 0); t.check(`he went down once, she had him up again, and the doors opened (${await g(`${N}.a.fell`)} falls)`, await g(`${N}.a.fell`) === 1 && await g(`${N}.a.t`) < 16);
   }
   await talk(`!N.on`, /./); await t.frames(10); await shot("awake");
   const S = await g(`${D}.S`), b1 = await g(`ctx.corp.books("${o.co}")`); return { S, books0, b1, coins0, doubt };
