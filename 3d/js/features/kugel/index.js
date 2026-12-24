@@ -6,7 +6,7 @@
 //  set.js the dining room + the kitchen · room.js the dinner (day) and the creep to his humming (night) · cellar.js Local 12 · wash.js one plate by hand
 //  ctx.kugel = { on, end, below, debug } · events kugel:went · ate · paid · saw · clue · key · caught · down · plate · freed · hush · secret · told · bought · read
 //  Only sinks: nothing here pays a coin. Hers alone (like a tenant's story); friends see her walk in. Nothing in Dina's mode; shut on Shabbos / Yom Tov.
-//  features/gone (ctx.gone), if it's there: whoever it says is at "kugel" stands at the sink.
+//  features/gone (ctx.gone), if it's there: whoever it says is at "kugel-basement" stands at the sink.
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit } from "../../core/ctx.js";
 import * as D from "./data.js";
@@ -14,6 +14,9 @@ import { S, R, F, live, saveSoon } from "./state.js";
 import * as Room from "./room.js";
 import * as Cellar from "./cellar.js";
 import * as Street from "./street.js";
+
+// (features/gone: somebody's loser, somebody's runaway, at the end of the sink. Told as the file loads: a saved row needs its place)
+const basement = () => { try { if (ctx.gone && ctx.gone.addPlace && !ctx.gone.place("kugel-basement")) ctx.gone.addPlace("kugel-basement", Object.assign({ name: "a basement on Kings Highway", town: "midwood", region: "us", room: true, wear: ["apron"] }, D.L.gone)); } catch (e) { /* no gone */ } }; basement(); on("boot", basement);
 
 /** What people make of it (features/react): the street saw her do it. */
 on("kugel:told", () => { try { ctx.react.did("kugel:told", { trusted: 1, kind: 1 }, ["gold", "kvetchman"]); } catch (e) { /* no react */ } });

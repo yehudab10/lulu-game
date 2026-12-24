@@ -1,7 +1,7 @@
 // 🥧 WHAT'S IN THE KUGEL? (features/kugel), played: the street (people go in, bicycles stay, a woman with a notebook); a dinner with a man who can't pay; the kitchen after closing (he
 // hears her once; then the key, the door that is a PULL); the basement; a plate washed by hand; a bill paid; what the street sees when somebody comes out. KUGEL_UP=1 = an upright phone.
 module.exports = {
-  name: "kugel", viewport: process.env.KUGEL_UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: "&enable=town,world,foot,interiors,storefronts,realestate,perks,react,connect,kugel",
+  name: "kugel", viewport: process.env.KUGEL_UP ? { width: 390, height: 844 } : { width: 1280, height: 720 }, query: "&enable=town,world,foot,interiors,storefronts,realestate,perks,react,connect,gone,kugel",
   save2d: { totalCoins: 9000, cruiseUnlocked: true, cruisePlayed: true }, save3d: { settings: { quality: "medium" } },
   async run(t) {
     const only = (process.env.KUGEL_PART || "").split(",").filter(Boolean), g = t.game, D = "ctx.kugel.debug", R = "window.__interiors.room", coins = () => g(`L3.wallet.coins`);
@@ -47,7 +47,7 @@ module.exports = {
       await say(/I won't tell a soul/); for (let i = 0; i < 60 && await g(`${R}.busy`); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(8); } t.check("the floor is closed", !await g(`${R}.busy`)); t.check("she knows", await g(`ctx.kugel.knows`)); await t.frames(30); await t.shot("cellar"); await leave();
     });
     await step("cellar", async () => {
-      await g(`(${D}.S.down = Math.max(1, ${D}.S.down), true)`); if (!await into("kugelcellar")) return; await t.frames(30); await t.shot("cellar2");
+      await g(`(${D}.S.down = Math.max(1, ${D}.S.down), true)`); await g(`(ctx.gone.add({ id: "test:loser", name: "Shprintza Glick", key: "npcWoman", colors: { Top: "#00897B" }, by: "test", why: "Voted for herself.", place: "kugel-basement", newName: "Coco Tzippy" }), true)`); if (!await into("kugelcellar")) return; await t.frames(30); await t.shot("cellar2"); await hot("kc_gone0"); await over(60); t.check("somebody who vanished elsewhere is at the sink, and knows her now", await g(`!!(ctx.gone.get("test:loser") || {}).found`));
       const o0 = await g(`${D}.R.owes(${D}.S, "krepl")`); await g(`(${R}.data.washAuto = st => { let b = null, bd = 9; for (let q = 0; q < 196; q++) if (st.grid[q] > 0) { const x = (q % 14 + 0.5) / 14, y = (((q / 14) | 0) + 0.5) / 14, d = Math.hypot(x - st.x, y - st.y); if (d < bd) { bd = d; b = [x, y]; } } return b ? [(b[0] - st.x) * 30 + Math.sin(st.t * 40) * 0.6, (b[1] - st.y) * 30 + 0.2] : [0, 0]; }, true)`); const c0 = await coins(); await run(`${D}.Cellar.debug.washFor(${R}, "krepl")`); await t.until(`${R}.data.wash && ${R}.data.wash.k > 0.4`, "she washes", 30000); await t.shot("wash"); await over(260); t.check("six clean plates are thirty off the bill, and not a coin for her", o0 - await g(`${D}.R.owes(${D}.S, "krepl")`) === 30 && await coins() === c0, String(o0 - await g(`${D}.R.owes(${D}.S, "krepl")`)));
       await hot("kc_pinkas"); await say(/I'll pay it/); await t.frames(50); await t.shot("leaves"); await over(); t.check("Pinkas is paid for and up the stairs", c0 - await coins() === 90 && await g(`${D}.S.out.includes("pinkas") && ${D}.S.back.includes("pinkas") && !${R}.byId.pinkas === false`)); await hot("kc_paper"); await t.frames(40); await t.shot("paper"); await t.tap(0); await over(); await leave();
     });

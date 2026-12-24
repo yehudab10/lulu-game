@@ -29,9 +29,10 @@ export const next = (k, L) => { const n = S.said[k] | 0; S.said[k] = n + 1; retu
 export const rec = () => { try { return S.id && ctx.realestate.home(S.id); } catch (e) { return null; } };
 /** It's his (not hers yet). */
 export const his = () => !!S.id && S.end !== "" ? S.end !== "bought" && !ctx.realestate.owns(S.id) : !!S.id;
-/** One house in Midwood, the same for this save for ever: single, lived in, nobody's story, not next door to her. */
+/** One house in Midwood, the same for everybody: a walk from her own home, picked by the street plan alone. (A real player owns it by now: the next one on the same list; what
+ *  she has done so far comes along.) */
 function choose() {
-    const RE = ctx.realestate, HM = ctx.homes, L = HM.homes().filter(h => { if (h.status || (h.traits || []).length > 1 && HM.family(h.key)) return false; if (HM.family(h.key)) return false; let r = null; try { r = RE.home(h.key); } catch (e) { /* */ } return r && r.ap && r.price > 0 && !RE.ownerOf(h.key) && !(RE.claims && RE.claims(h.key)); });
+    const RE = ctx.realestate, HM = ctx.homes, L = HM.homes().filter(h => { let r = null; try { r = RE.home(h.key); } catch (e) { /* */ } return r && r.ap && r.price > 0 && (!r.family || h.key === S.id) && !RE.ownerOf(h.key) && (!h.status || h.status === "listed"); });
     const home = ctx.town.spot && (ctx.town.spot("home") || ctx.town.spot("luluHome")), far = h => (home ? Math.hypot(h.ap.x - home.x, h.ap.z - home.z) : 80), P = L.map(h => ({ h, d: far(h), r: RE.home(h.key) })).filter(q => q.d > 32).sort((a, b) => Math.abs(a.d - 75) + R.h01(a.h.key) * 60 - Math.abs(b.d - 75) - R.h01(b.h.key) * 60);
     const q = P.find(x => x.r.price < 16000) || P[0]; return q ? q.h.key : "";
 }
@@ -58,7 +59,7 @@ export const LIVE = [];
 hook("hud", dt => {
     if ((t += dt || 0.03) < 0.5) return; t = 0; try {
         if (!live()) return; const n = night(); if (wasNight === true && !n && S.id && !S.end) { R.morning(S); did("morning", { n: S.night }); } wasNight = n;
-        if (!inTown() || ctx.state === "interior") return; if (S.id && S.end !== "bought" && !rec()) S.id = ""; if (!S.id && !S.end) { S.id = choose(); saveSoon(); }
+        if (!inTown() || ctx.state === "interior") return; if (S.id && S.end !== "bought" && (!rec() || ctx.realestate.ownerOf(S.id))) { const r = rec(); if (r) r.family = false; S.id = ""; } if (!S.id && S.end !== "bought") { S.id = choose(); saveSoon(); }
         household(); for (const f of LIVE) f();
     } catch (e) { if (said !== String(e)) { said = String(e); console.error("[oneinch]", e); } }
 });
