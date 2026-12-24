@@ -429,7 +429,7 @@ export const TALES = [
         street: ["They took your helicopter out by the stairs. I held the door. I have a small piece. Do you want it?"], ima: ["So it's gone. I slept, Lulu. The first night. I'm sorry. I SLEPT."] }),
     e("artGone", "gallery:stolen", () => true, 2, "had the art stolen right off {her} wall", {
         law: ["We looked at your wall. There's a clean square on it. Officer Blum thought the square was the painting."], art: ["Gone? So now there's a square where it was. …Don't paint over it. That's worth more."], ima: ["They took the PICTURE? And left the television? What kind of a thief is that?"] }),
-    e("laptop", "computer:buy", x => x.id === "togo", 1, "carries a computer around in a bag", {
+    e("laptop", "computer:buy", x => ["togo", "slice", "zest"].includes(x.id), 1, "carries a computer around in a bag", {
         ima: ["A computer in a BAG. And if it falls? And if YOU fall? Sit when you use it."], food: ["You're that girl with the computer. You can sit here with it. One slice an hour. That's the rent."] }, { not: ["dreidelStore"] }),
     // ── 🥂 the gala about herself (features/gala) ──
     e("galaFight", "gala:done", x => /spat|brawl/.test(x.kind), 3, "gave a gala where {a} and {b} fought in a cake", {

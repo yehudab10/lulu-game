@@ -27,7 +27,11 @@ import { on } from "../../core/ctx.js";
 const tmp = {};
 const P = TUNE.pickpocket;
 /** 💎 (features/jewels/thieves.js) what she's wearing is worth more than her pocket: he may go for a piece of it instead */
-const JW = () => (ctx.jewels && ctx.jewels.on && ctx.jewels.thief) || null;
+const JEW = () => (ctx.jewels && ctx.jewels.on && ctx.jewels.thief) || null, LAP = () => (ctx.computer && ctx.computer.on && ctx.computer.thief) || null;
+/** …💻 or for her laptop (features/computer/carry.js › thief: the same six words). What he took knows whose it is (`lap`); before that, the laptop is asked first: it's bigger. */
+const FROM = E => (E.jewel ? (E.jewel.lap ? LAP() : JEW()) : null), first = (k, E, ...a) => { for (const T of [LAP(), JEW()]) { const r = T && T[k](E, ...a); if (r) return r; } return ""; };
+const BOTH = { tempt: () => (JEW() ? JEW().tempt() : 1) * (LAP() ? LAP().tempt() : 1), warn: E => first("warn", E), title: (E, k) => (E.jewel ? FROM(E).title(E, k) : first("title", E, k)), lift: E => first("lift", E) || null, hers: E => FROM(E).hers(E), back: (id, by, E) => { const T = E && E.jewel ? FROM(E) : JEW(); return T ? T.back(id, by) : false; } };
+const JW = () => (JEW() || LAP() ? BOTH : null);
 const footPos = () => (ctx.foot && ctx.foot.pos) || null;
 
 /** A pickpocket now (Lulu must be walking). → Promise<encounter | null> */
@@ -192,7 +196,7 @@ export function tackle(E = UW.enc, by = "lulu") {
     if (!E || E.kind !== "pickpocket" || E.phase !== "run") return false;
     E.phase = by === "shomrim" ? "held" : "tackled"; E.pt = 0;
     closeRow(E);
-    if (E.jewel && JW()) { JW().back(E.jewel.id, by); E.jewel = null; }
+    if (E.jewel && JW()) { JW().back(E.jewel.id, by, E); E.jewel = null; }
     if (by === "shomrim" && E.stolen > 0) { E.back = { n: E.stolen, t: 0 }; E.returned = 0; }
     else {
         const back = refund(E.stolen + (by === "lulu" && E.stolen > 0 ? TUNE.reward.tackle : 0), "pickpocket");

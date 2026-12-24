@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-24 ──
     { id: "where-is-everybody", date: "2026-12-24", kind: "big", emoji: "🔎", title: "Where is everybody?",
       text: "Somebody's chair is still saved on Avenue J. The neighbors have theories. And a man from Cleveland really just wants a bagel." },
+    { id: "laptop-along", date: "2026-12-24", kind: "small", emoji: "💻", title: "Take your laptop along", where: "dreidel",
+        text: "It opens on a bench, or on the hood of your car. Don't drive off with it there. And Kumquat makes computers now, with one button." },
     { id: "nothing-to-declare", date: "2026-12-24", kind: "small", emoji: "🧳", title: "Walk normal",
       text: "“Nothing to declare” is a walk now, bags and all. Not too fast. Pulled over? Hand it out of the window when they look up." },
     { id: "lock-by-hand", date: "2026-12-24", kind: "small", emoji: "🐈", title: "Who's there? Meow.",
