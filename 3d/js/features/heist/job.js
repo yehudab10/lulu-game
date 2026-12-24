@@ -227,6 +227,7 @@ function paid(job, how) {
     H.banner(JOB.paid(n, Math.max(1, job.maxStars)), 3400, { key: "heist:job", prio: 3 });
     remember("job", { town: job.town, plan: job.plan.id, pay: n, how, stars: job.maxStars });
     emit("heist:job", { phase: "escaped", town: job.town, plan: job.plan.id, pay: n, how, lost: job.lost, stars: job.maxStars });
+    J.trail = how === "quiet" && job.out && (job.out.named || job.out.filmed) ? { loot: n } : null;
     endPlace(J.lease, "done");          // (🌐 everyone in town sees she pulled it off)
 }
 function failed(job, why) {
@@ -333,9 +334,11 @@ hook("hud", dt => {
     carry(J.job);
     if (J.lease) { if (J.job) holdPlace(J.lease); else if (!J.asking) { dropPlace(J.lease); J.lease = null; } }      // (🌐 the bank's hers while the job runs)
 });
-hook("runStart", () => { dropLane(J.job); J.plan = null; J.job = null; J.done = false; J.tipT = rand(30, 60); J.tipping = false; if (K.mid) { K.mid = null; saveSoon(); setTimeout(() => luluSays(W.dream, true), 9000); } });
+hook("runStart", () => { dropLane(J.job); J.trail = null; J.plan = null; J.job = null; J.done = false; J.tipT = rand(30, 60); J.tipping = false; if (K.mid) { K.mid = null; saveSoon(); setTimeout(() => luluSays(W.dream, true), 9000); } });
 on("run:end", () => { if (J.job) failed(J.job, "quit"); J.plan = null; });
 on("title", () => { J.plan = null; J.job = null; setChip(null); setBeacon(null); });
+// 🕴️ over the state line with it and no chase: the federal file (features/feds) hears of it only if somebody in there could say who she was
+on("feds:cross", e => { const w = J.trail; J.trail = null; if (!w || !e || (ctx.law && ctx.law.chasing)) return; try { if (ctx.feds && ctx.feds.fact) ctx.feds.fact("load", "BANK HEIST", 3, { from: e.from, to: e.to, loot: w.loot }); } catch (er) { console.error("[heist] feds", er); } });
 // (she left the room some other way: warped to a friend, thrown out… the bags stay in the bank)
 on("state", ({ from, to }) => { const was = PL.p; if (from === "interior" && was && J.job && J.job.phase === "inside") setTimeout(() => { const job = J.job; if (PL.p !== was || !job || job.phase !== "inside") return; finish(); J.job = null; emit("heist:job", { phase: "failed", town: job.town, plan: job.plan.id, why: "left" }); }, to === "footRun" ? 400 : 0); });
 /** The street door closed behind her (bank.js). */
