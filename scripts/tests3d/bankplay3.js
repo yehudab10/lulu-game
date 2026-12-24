@@ -3,7 +3,7 @@
 //   what she really wears counts (her own pink shoes / white sneakers, no jacket / a coat)
 const lib = require("../lib/bankplay.js");
 module.exports = {
-  name: "bankplay3", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=town,law,heist,foot,interiors,clothes",
+  name: "bankplay3", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=town,law,heist,foot,interiors,clothes,feds",
   save2d: { totalCoins: 2000, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   async run(t) {
     const g = t.game, B = lib(t), V = `ctx.heist.debug.play`, p = `${V}.p`, until = (c, l, ms = 60000) => t.until(`(ctx => ${c})(__lulu3d.ctx)`, l, ms), coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
@@ -24,6 +24,11 @@ module.exports = {
     await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${l.x}, F.pos.y, ${l.z}); return true; })()`); await until(`!ctx.heist.job.lane`, "she picks them up", 9000); t.check("two bags in her hands again: the classic take", await g(`ctx.heist.job.bags === 2 && ctx.heist.job.plan.id === "classic"`));
     const c0 = await coins(); await g(`(ctx.foot.end("test"), true)`); await t.frames(3); if (await B.state() !== "playing") await g(`(L3.setState("playing"), true)`); await t.frames(3); await g(`(() => { const sp = ctx.town.spot("bank"); ctx.car.place(sp.x + sp.ux * 210, sp.z + sp.uz * 210, 0); return true; })()`); await until(`!ctx.heist.job`, "far enough", 9000); t.check("paid", await coins() > c0 + 1500);
     await g(`(ctx.heist.store.recent.length = 0, true)`);
+    // ── over the state line with it, no chase: the federal file hears of it only if somebody in there could name her ──
+    const quiet = async more => { await g(`(ctx.law.clearHeat && ctx.law.clearHeat(), ctx.feds.debug.reset(), ctx.heist.debug.skipRoom(1, 0, ${JSON.stringify(more)}), true)`); await until(`!ctx.heist.job`, "a quiet one, far enough", 9000); await t.L(`import("./js/core/ctx.js").then(m => m.emit("feds:cross", { from: "NJ", to: "NY", how: "road", stars: 0, charges: [] }))`); return g(`(f => f && f.facts ? f.facts : [])(ctx.feds.file)`); };
+    const f0 = await quiet({}); t.check("🕴️ nobody knows her: nothing in the federal file", f0.length === 0, JSON.stringify(f0));
+    const f1 = await quiet({ named: true }); t.check("🕴️ somebody knew her name: one fact, a load, with what it was worth", f1.length === 1 && f1[0].what === "BANK HEIST" && f1[0].from === "NJ" && f1[0].loot > 500, JSON.stringify(f1));
+    await g(`(ctx.feds.debug.reset(), ctx.heist.store.recent.length = 0, true)`);
     // ── Midwood ──
     await B.town("midwood"); if (!await job()) return; t.check("🥯 Midwood has the bagels, not the tube", await g(`!window.__interiors.room.data.tube && !!window.__interiors.room.data.bagels`));
     await B.use("jBagel"); await until(`!!${p}.bagel`, "a bagel", 6000); await B.use("j_line1"); await B.talk(); t.check("🤳 the man with the phone films his bagel now", await g(`${V}.watchers(${p}).find(w => w.id === "line1").busy && !${p}.bagel`));
