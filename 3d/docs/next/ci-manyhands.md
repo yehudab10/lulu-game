@@ -60,3 +60,11 @@ go on and one as they come off (so it's seen at once), one reliable event at the
 
 **A moment in town** (which, where and when from the world clock): `addMoment({ id, w, build(M) })` in `features/hands/moments.js`; the shortest example is `features/hands/pothole.js`.
 Two at once in Midwood and in Lakewood, a new pair every ten minutes, 0 messages; one note in the room when it's done.
+
+**The dark ones, with their sessions** (2026-12-24)
+| with | what | who builds | stands |
+|---|---|---|---|
+| ci/laptops | several laptops on one enormous sign | here: `features/hands/sign.js` | built; wakes up when their billboards are on main |
+| ci/oneinch | the dish lift in the kugel cellar jams, everybody leans (instead of the freezer, which is in her own kitchen) | they | agreed, once `ctx.hands` is on main |
+| ci/hungry · ci/drlulu · ci/missing | the door · the sleeping boss · the board | they | offered, no answer yet |
+| nobody | the getaway | here: `getaway.js` | built, ON |
