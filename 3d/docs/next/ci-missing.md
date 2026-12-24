@@ -21,4 +21,4 @@
 - **debug**: `ctx.missing.debug.stage("small" | "talk" | "paper" | "watch" | "meeting" | "look")` stages each moment for a page or the trailer.
 
 ## Left
-- everything (day one)
+- slice 1 (the steps, the talk, the paper, the lookalike) is built and played; next: slice 2 (6), then 7

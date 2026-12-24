@@ -1,0 +1,90 @@
+// features/missing/street.js — 🪑 what stands on Avenue J: the chair with the coat, the order, the mail slot, Kalman arguing with nobody (from step 1) · the watch and the man with the
+// sandwich (step 4) · the meeting on folding chairs (step 5). Built when she's near, given back when she isn't.
+import { hook, on } from "../../core/ctx.js";
+import { say, choose } from "../../core/dialog.js";
+import { spawnPerson } from "../../core/people.js";
+import { ensureModels, models } from "../../models.js";
+import { Kit, disposeObj } from "../decor/props.js";
+import { wear } from "../broadway/onstage.js";
+import { AT, WHO, L, TUNE } from "./data.js";
+import { ctx, saveSoon, R, S, fill, note, oops, out, inTown, me, free, dist, at, next, anybody, bubble, roll } from "./state.js";
+
+/** Somebody on the street: there only while she's near. place() → { x, z, h } in the world. */
+export class Somebody {
+    constructor(who, place, o = {}) { this.who = who; this.place = place; this.o = o; this.p = null; this.walk = null; this.pose = {}; this.turn = o.turn !== false; this.t = 4 + Math.random() * 6; }
+    get pos() { return this.p ? this.p.obj.position : null; }
+    up() { if (this.p || this.asked) return; const k = this.who.key; if (!models[k]) { this.asked = true; ensureModels([k]).then(() => { if (!models[k]) throw 0; }).catch(() => { this.who = Object.assign({}, this.who, { key: this.who.key === "npcMan" || /man$/i.test(k) && !/woman$/i.test(k) ? "npcMan" : "npcWoman" }); return ensureModels([this.who.key]).catch(() => { }); }).then(() => { this.asked = false; }); return; } const p = this.p = spawnPerson(k, { colors: this.who.colors }), w = this.place(); p.obj.position.set(w.x, 0.02, w.z); p.obj.rotation.y = this.h0 = w.h; p.obj.name = "Missing_" + this.who.name; if (this.who.wear && this.who.wear.length) try { this.off = wear(p, this.who.wear); } catch (e) { this.off = null; } if (this.o.built) this.o.built(p); ctx.scene.add(p.obj); }
+    down() { if (!this.p) return; if (this.off) try { this.off(); } catch (e) { /* gone */ } this.off = null; if (this.o.gone) this.o.gone(); this.p.obj.removeFromParent(); this.p = null; }
+    say(t, sec) { bubble(this.p, t, sec); }
+    act(g) { try { if (this.p) this.p.act(g); } catch (e) { /* no such gesture */ } }
+    tick(dt) {
+        const p = this.p; if (!p) return; const o = p.obj.position, m = me(); let sp = 0;
+        if (this.walk) { const w = this.walk, t = typeof w.to === "function" ? w.to() : w.to, l = dist(t, o); if (l <= (w.stop || 0.15)) { if (w.then) { this.walk = null; w.then(); if (!this.p) return; } } else { sp = Math.min(w.speed || 1.7, l / Math.max(dt, 1e-3)); o.x += (t.x - o.x) / l * sp * dt; o.z += (t.z - o.z) / l * sp * dt; p.face(t.x, t.z, dt, 9); } }
+        else if (this.turn && m && dist(m, o) < 7) p.face(m.x, m.z, dt, 5);
+        p.update(dt, Object.assign({ walk: sp }, this.pose));
+    }
+}
+const PROPS = {
+    chair(k) { const c = "#8D6E63"; k.box(0.46, 0.05, 0.44, c, 0, 0.46, 0); k.box(0.46, 0.5, 0.04, c, 0, 0.74, -0.2); for (const x of [-0.19, 0.19]) for (const z of [-0.18, 0.18]) k.box(0.04, 0.46, 0.04, "#5D4037", x, 0.23, z);
+        k.box(0.56, 0.6, 0.1, "#37474F", 0, 0.72, -0.2); k.box(0.52, 0.06, 0.2, "#455A64", 0, 1.03, -0.2); for (const s of [-1, 1]) k.box(0.13, 0.52, 0.12, "#37474F", s * 0.33, 0.72, -0.17, { rz: s * 0.12 }); k.box(0.3, 0.05, 0.05, "#263238", 0, 1.08, -0.17); for (let i = 0; i < 3; i++) k.ball(0.018, "#CFD8DC", 0, 0.9 - i * 0.14, -0.145); k.box(0.36, 0.07, 0.34, "#C62828", 0, 0.52, 0.02); },
+    stool(k) { k.cyl(0.24, 0.24, 0.05, "#A1887F", 0, 0.62, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.78; k.cyl(0.022, 0.026, 0.62, "#5D4037", Math.cos(a) * 0.17, 0.31, Math.sin(a) * 0.17, {}, 6); } k.box(0.26, 0.32, 0.16, "#C79C69", 0, 0.81, 0); k.box(0.26, 0.05, 0.17, "#B4865A", 0, 0.98, 0.01, { rx: 0.2 }); k.box(0.16, 0.11, 0.01, "#FFFDF4", 0, 0.82, 0.086); for (const y of [0.85, 0.82, 0.79]) k.box(0.11, 0.008, 0.012, "#37474F", 0, y, 0.088); },
+    mail(k) { k.box(0.5, 0.34, 0.12, "#6D4C41", 0, 1.12, 0); k.box(0.42, 0.07, 0.14, "#212121", 0, 1.16, 0.01); const C = ["#FFFDF4", "#FFE082", "#B3E5FC", "#F8BBD0", "#FFFDF4", "#C8E6C9", "#FFCC80"]; C.forEach((c, i) => k.box(0.05 + (i % 3) * 0.02, 0.012 + (i % 2) * 0.05, 0.26, c, -0.16 + i * 0.054, 1.17 + (i % 3) * 0.02, 0.16, { rx: 0.25 + (i % 3) * 0.12, ry: (i - 3) * 0.12 })); for (let i = 0; i < 5; i++) k.box(0.24, 0.012, 0.16, C[i], -0.2 + (i * 37 % 40) / 100, 0.012 + i * 0.013, 0.22 + (i % 2) * 0.12, { ry: i * 0.8 }); },
+    circle(k) { for (let i = 0; i < 6; i++) { const a = -Math.PI * 0.62 + i * Math.PI * 1.24 / 5, x = Math.sin(a) * 1.5, z = -Math.cos(a) * 1.15; k.box(0.42, 0.04, 0.4, "#78909C", x, 0.45, z, { ry: -a }); k.box(0.42, 0.3, 0.03, "#78909C", x + Math.sin(a) * 0.19, 0.76, z - Math.cos(a) * 0.19, { ry: -a }); for (const s of [-0.16, 0.16]) k.cyl(0.014, 0.014, 0.45, "#B0BEC5", x + s, 0.22, z, {}, 5); } k.cyl(0.16, 0.18, 0.4, "#CFD8DC", 2.3, 0.95, -0.2); k.box(0.7, 0.05, 0.5, "#EFEBE9", 2.3, 0.72, -0.2); for (const x of [2.02, 2.58]) k.box(0.04, 0.72, 0.04, "#78909C", x, 0.36, -0.2); },
+};
+export const V = { props: {}, ppl: {}, busy: false, sayT: 6, wt: 0 };
+const NEED = { chair: 1, stool: 1, mail: 1, circle: 5 }, WHERE = { chair: AT.chair, stool: AT.stool, mail: AT.mail, circle: AT.meet };
+const person = (id, spot, o) => () => new Somebody(WHO[id], () => at(spot), o);
+const seat = i => { const a = -Math.PI * 0.62 + i * Math.PI * 1.24 / 5; return { x: AT.meet.x - Math.sin(a) * 1.5, z: AT.meet.z + Math.cos(a) * 1.15, h: AT.meet.h - a }; };
+const meeting = () => S.step >= 5 && !S.meet;
+let beam = null;
+/** id → { on(), make() }: who stands there today. */
+const FOLK = {
+    kalman: { on: () => S.step >= 1 && !meeting(), make: person("kalman", AT.kalman, { turn: false }) },
+    fruma: { on: () => S.step >= 4 && !meeting() && S.zev !== S.day + 1, make: person("fruma", AT.watch, { turn: false }) }, lazer: { on: () => S.step >= 4 && !meeting() && S.zev !== S.day + 1, make: person("lazer", AT.watch2, { turn: false, built: p => torch(p) }) },
+    zev: { on: () => S.step >= 4 && !meeting() && S.zev !== S.day + 1, make: person("zev", AT.zev) },
+};
+["chair", "kalman", "fruma", "lazer", "zev"].forEach((id, i) => { FOLK["m_" + id] = { on: meeting, make: () => { const a = new Somebody(WHO[id], () => at(seat(i)), { turn: false }); a.pose.sit = true; return a; } }; });
+/** Lazer's flashlight: a little torch in his hand and a soft patch on the pavement by Zev's feet. */
+function torch(p) { const k = new Kit(); k.cyl(0.035, 0.03, 0.2, "#FFCA28", 0, 0, 0, { rx: Math.PI / 2 }); k.cyl(0.05, 0.035, 0.06, "#37474F", 0, 0, 0.12, { rx: Math.PI / 2 }); const m = k.build("Missing_torch"); m.position.set(0.22, 1.02, 0.34); p.obj.add(m); beam = m; }
+function clear(all = true) { for (const id in V.props) { V.props[id].removeFromParent(); disposeObj(V.props[id]); delete V.props[id]; } if (all) for (const id in V.ppl) { V.ppl[id].down(); delete V.ppl[id]; } if (beam) { disposeObj(beam); beam = null; } }
+function stand() {
+    const m = inTown() && out() ? me() || (ctx.state === "playing" && ctx.car && ctx.car.pos) : null; if (!m) { if (!V.busy) clear(); return; }
+    for (const id in NEED) { const w = at(WHERE[id]), want = (id === "circle" ? meeting() : S.step >= NEED[id]) && dist(m, w) < TUNE.far; if (want && !V.props[id]) { const k = new Kit(); PROPS[id](k); const o = k.build("Missing_" + id, { shadow: false }); o.position.set(w.x, 0.03, w.z); o.rotation.y = w.h; ctx.scene.add(o); V.props[id] = o; } else if (!want && V.props[id] && !V.busy) { V.props[id].removeFromParent(); disposeObj(V.props[id]); delete V.props[id]; } }
+    for (const id in FOLK) { const d = FOLK[id], a = V.ppl[id], w = a ? a.place() : null, on_ = d.on(); if (a && ((!on_ && dist(m, a.pos || w) > 24) || dist(m, a.pos || w) > TUNE.far + 12) && !V.busy) { a.down(); delete V.ppl[id]; } else if (on_ && !a && !V.ppl[id.startsWith("m_") ? id.slice(2) : "m_" + id]) { const b = d.make(); if (dist(m, b.place()) < TUNE.far) V.ppl[id] = b; } if (V.ppl[id]) V.ppl[id].up(); }
+}
+/** What they say by themselves, one at a time, when she's near. */
+function chatter() {
+    const m = me(); if (!m || V.busy || ctx.dialogOpen || !free()) return; const P = V.ppl, near = id => P[id] && P[id].p && dist(m, P[id].pos) < TUNE.near; let a = null, t = "";
+    if (near("m_chair")) { const x = L.meet[(S.said.m = ((S.said.m | 0) + 1) % L.meet.length)]; a = P["m_" + x[0]]; t = x[1]; } else if (near("lazer") || near("zev")) { V.wt ^= 1; a = V.wt ? P.lazer : P.zev; t = V.wt ? next("watch", L.watchSay) : next("zevS", L.zevSay); } else if (near("kalman")) { a = P.kalman; t = next("kal", L.kal); if (a) a.act(roll() < 0.5 ? "point" : "shrug"); }
+    if (a && a.p && t) { a.say(t); V.sayT = TUNE.sayGap; }
+}
+let t0 = 0;
+hook("prerender", dt => { dt = Math.min(0.1, dt || 0.016); try { if ((t0 -= dt) <= 0) { t0 = 0.4; stand(); } for (const id in V.ppl) V.ppl[id].tick(dt); if ((V.sayT -= dt) <= 0) { V.sayT = 1; chatter(); } } catch (e) { oops("street", e); } });
+on("town:leave", () => { V.busy = false; clear(); }); on("title", () => { V.busy = false; clear(); });
+
+// ── ✋ ──
+const talkAs = (id, a) => { const w = WHO[id], o = { emoji: w.emoji, color: w.color, person: a && a.p }; return { say: t => say(w.name, t, o), ask: (t, l) => choose(w.name, t, l, o) }; };
+/** She looks at a thing: Lulu says what it is. */
+async function look(id) { const f = anybody(); const o = V.props[id]; if (o) await say("Lulu", fill(next(id, L[id]), f), { emoji: "🤔", color: "#E91E63" }); note("look", { id }); }
+/** Kalman: argue with him, that's all he wants. */
+async function kalman() {
+    const a = V.ppl.kalman, T = talkAs("kalman", a), first = !S.kal, f = anybody(); if (await T.say(first ? fill(L.kalAsk, f) : L.kalAgain) < 0) return; const q = L.kalQ[S.kal % L.kalQ.length], flip = S.kal % 2, list = flip ? q.a.slice().reverse() : q.a, i = await T.ask(q.q, list.concat(L.kalOpts)); if (i < 0 || i === 2) return;
+    S.kal++; const right = list[i] === q.a[0]; if (a) a.act(right ? "laugh" : "sigh"); if (right && S.kalD !== S.day) { S.kalD = S.day; R.calm(S, "", 1); } saveSoon(); note("kalman", { right }); await T.say(right ? next("kalY", L.kalYes) : L.kalNo[0]);
+}
+async function watch() { const T = talkAs("fruma", V.ppl.fruma); const i = await T.ask(L.watchAsk, L.watchOpts); if (i < 0) return; if (i === 1) R.suspect(S, "zev", 2); else R.calm(S, i === 2 ? "the watch found babka" : "", 1); if (i === 2) S.zev = S.day + 1; saveSoon(); note("watch", { i }); await T.say(L.watchA[i]); }
+async function zev() { const T = talkAs("zev", V.ppl.zev), i = await T.ask(L.zevAsk, L.zevOpts); if (i === 0) { if (V.ppl.zev) V.ppl.zev.walk = { to: () => { const w = at({ x: AT.watch.x + 1.1, z: AT.watch.z + 0.5 }); return w; }, speed: 1.6, stop: 0.2 }; await T.say(L.zevGood[0]); if (V.ppl.zev) V.ppl.zev.act("give"); await talkAs("fruma", V.ppl.fruma).say(L.zevGood[1]); R.suspect(S, "zev", -12); R.calm(S, "the watch has a new member, and he brings sandwiches", 1); S.zev = S.day + 1; note("zev", { ok: 1 }); } else if (i === 1) { R.suspect(S, "zev", 1); await T.say(L.zevBad); } saveSoon(); }
+/** Everybody accuses everybody, then it's her turn. */
+async function meet() {
+    if (await talkAs("chair", V.ppl.m_chair).say(L.meetAsk) < 0) return; for (const [who, t] of L.meet.slice(0, 4)) { const a = V.ppl["m_" + who]; if (a) a.act("point"); if (await talkAs(who, a).say(t) < 0) return; }
+    const T = talkAs("chair", V.ppl.m_chair), i = await T.ask(L.meetQ, L.meetOpts), k = ["me", "went", "lift"][i]; if (!k) return; const sure = R.sheIs(S) >= 2; if (k === "me") R.suspect(S, "lulu", sure ? 2 : -3);
+    await T.say(k === "me" ? L.meetA.me[sure ? 1 : 0] : L.meetA[k][0]); await T.say(L.meetEnd); S.meet = 1; S.talk = Math.max(0, S.talk - 20); R.settle(S, false); saveSoon(); note("meet", { k });
+}
+const run = fn => { if (V.busy) return; V.busy = true; Promise.resolve().then(fn).catch(e => oops("✋", e)).finally(() => { V.busy = false; }); };
+const spot = (id, pos, label, act, r = 2.1) => ({ id: "missing:" + id, r, first: true, short: "TALK", pos: () => { try { return !V.busy && free() ? pos() : null; } catch (e) { return null; } }, label, act: () => { run(act); return true; } });
+on("boot", () => {
+    if (!ctx.foot || !ctx.foot.addSpot) return; const P = id => V.ppl[id] && V.ppl[id].pos;
+    for (const id of ["chair", "stool", "mail"]) ctx.foot.addSpot(Object.assign(spot(id, () => (V.props[id] ? V.props[id].position : null), () => L.look[id], () => look(id), 1.7), { short: "LOOK", first: false }));
+    ctx.foot.addSpot(spot("kalman", () => P("kalman"), () => (S.kal ? L.labels.kalman2 : L.labels.kalman), kalman)); ctx.foot.addSpot(spot("watch", () => P("fruma"), () => L.labels.watch, watch)); ctx.foot.addSpot(spot("zev", () => P("zev"), () => L.labels.zev, zev));
+    ctx.foot.addSpot(spot("meet", () => (meeting() && V.props.circle ? at({ x: AT.meet.x, z: AT.meet.z - 1 }) : null), () => L.labels.meet, meet, 2.6));
+    Object.assign(ctx.missing.debug, { V, clear, FOLK });
+});
