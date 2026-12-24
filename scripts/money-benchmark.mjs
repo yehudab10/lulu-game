@@ -24,6 +24,7 @@ import { ROLES } from "../3d/js/features/careers/roles/index.js";
 import { PAY as FIN } from "../3d/js/features/finance/data.js";
 import * as RE from "../3d/js/features/realestate/data.js";
 import * as PS from "../3d/js/features/playershops/data.js";
+import * as BIG from "../3d/js/features/bigjobs/rules.js";
 import { PEN } from "../3d/js/features/farm/data.js";
 import * as SD from "../3d/js/features/homes/safes-data.js";
 import * as HD from "../3d/js/features/heist/data.js";
@@ -255,6 +256,8 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         // the farm
         const eggs = PEN.max * PEN.kinds.chick.eggs, eggDay = Math.min(PEN.dayCap, eggs * PEN.eggPrice) + Math.max(0, eggs * PEN.eggPrice - PEN.dayCap) / PEN.eggPrice * PEN.halfPrice;
         row("farm", `her pen full of hens (${eggs} eggs a real day) — ${eggDay} a day`, "any", eggDay / dayHours, PEN.max * PEN.kinds.chick.price, PACE.farm / dayHours, "none", "import");
+        // 💼 the big jobs (features/bigjobs): one when somebody needs one; a year of them by its own players (rules.js › simYear), spread over the hours she plays
+        for (const [w, kind] of [["lazy", "lazy"], ["decent", "decent"], ["excellent", "careful"]]) { let q = 104729; const y = BIG.simYear(kind, 4000, () => (q = (q * 16807) % 2147483647) / 2147483647); row("bigjobs", `a big job every ${(4000 / y.jobs).toFixed(1)} played days (${Math.round(y.perJob)} a job, ${Math.round(y.minsPerJob)} min of her hands)`, w, y.perDay / dayHours, 0, y.mins / 4000 / dayHours, "a flop still pays a little", "sim:bigjobs/rules.simYear"); }
         // a player shop
         for (const w of WHO) { const s = shopHour(w); row("playershops", `orders, the keen hour (${s.raw} of margin → ${s.perHour} after the day's slope)`, w, s.perHour, s.capital, s.mins, "late = less; the lease's locks", "import"); }
         // safes, heist, crime, robbery

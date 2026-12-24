@@ -22,7 +22,7 @@ export class Actor {
     /** Built when she's near, taken away when she isn't. */
     stand() {
         const m = me() || (ctx.state === "playing" && ctx.car ? ctx.car.pos : null), w = this.p ? this.at : this.place(), d = w && m ? dist(m, w.x, w.z) : 1e9;
-        if (this.p && d > (this.def.far || 95)) return this.drop(); if (this.p || !w || d > (this.def.far || 95) - 15) return;
+        if (this.p && !this.with && d > (this.def.far || 95)) return this.drop(); if (this.p || !w || d > (this.def.far || 95) - 15) return;
         const k = this.def.key || "npcMan"; if (!models[k]) { if (!this.asked) { this.asked = true; ensureModels([k]).catch(() => { this.asked = false; }); } return; }
         const p = this.p = spawnPerson(k, { colors: this.def.colors, scale: this.def.scale || 1 }); this.at = { x: w.x, z: w.z, h: w.h || 0 };
         if (this.def.wear && this.def.wear.length) try { this.off = wear(p, this.def.wear); } catch (e) { this.off = null; }
@@ -32,7 +32,7 @@ export class Actor {
         const p = this.p; if (!p) return; const o = p.obj.position, m = me(); let sp = 0;
         if (this.walk) {
             const w = this.walk, t = typeof w.to === "function" ? w.to() : w.to, dx = t.x - o.x, dz = t.z - o.z, l = Math.hypot(dx, dz);
-            if (l <= (w.stop || 0.12)) { this.walk = null; if (w.then) w.then(); } else { sp = Math.min(w.speed || 1.7, l / Math.max(dt, 1e-3)); o.x += dx / l * sp * dt; o.z += dz / l * sp * dt; p.face(t.x, t.z, dt, 9); }
+            if (l <= (w.stop || 0.12)) { this.walk = null; if (w.then) w.then(); if (!this.p) return; } else { sp = Math.min(w.speed || 1.7, l / Math.max(dt, 1e-3)); o.x += dx / l * sp * dt; o.z += dz / l * sp * dt; p.face(t.x, t.z, dt, 9); }
             this.at.x = o.x; this.at.z = o.z;
         } else if (this.turn && m && dist(m, o.x, o.z) < 9) p.face(m.x, m.z, dt, 5);
         p.update(dt, Object.assign({ walk: sp, talk: this.talking }, this.pose));
@@ -78,6 +78,7 @@ function tick(dt) {
         if (!A.said && d < 9.5) { A.said = true; A.a.say(askOf(o.id, o.ed).A.call, 4); if (p.act) p.act("wave"); }
         if (A.up > TUNE.stay || d > 45) late(o); return;
     }
+    if (A.a && A.kind === "come" && ((A.up += dt) > 14 || !A.a.p)) clear();          // (she said not now: they've walked off to where they can be found)
     if (!A.a) wait_(o); pin(Object.assign({ name: askOf(o.id, o.ed).name }, spotOf(o.id)), false);
 }
 /** She didn't stop: they write, and stand where they can be found. */
@@ -93,7 +94,7 @@ export async function offer() {
             const i = await ask(w, n ? "So?" : "You look like somebody who can lift things.", k.map(x => L.opts[x])), c = i < 0 || i >= k.length ? 3 : k[i];
             if (c === 0) { await tell(w, w.J.yes); const j = begin(o.id, o.ed); clear(); STARTS[j.id](j, w); return; }
             if (c === 1) { await tell(w, w.J.pay); k = k.filter(x => x !== 1); continue; } if (c === 2) { await tell(w, w.A.more); k = k.filter(x => x !== 2); continue; }
-            await tell(w, L.later[o.id]); note("later", { id: o.id }); return;
+            await tell(w, L.later[o.id]); note("later", { id: o.id }); if (A.kind === "come") { const to = sidewalk(13) || { x: a.at.x + 8, z: a.at.z + 8 }; a.walk = { to, speed: 1.9, then: clear }; A.up = 0; } return;
         }
     } finally { a.talking = false; }
 }

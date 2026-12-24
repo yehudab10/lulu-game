@@ -1,4 +1,4 @@
-// features/bigjobs/stairs.js — 🎹 FOUR FLIGHTS TO THE FIFTH FLOOR, in a house cut open so all of it can be seen. She pushes, Getzel from 1B pulls. Each
+// features/bigjobs/stairs.js — 🎹 FOUR FLIGHTS TO THE FIFTH FLOOR, in a house cut open so all of it can be seen. She pushes, Shia from 1B pulls. Each
 // push on the beat is one step up and the next note of the piano's song; off the beat it hits something, and too much of that and it comes back down.
 // On every landing it has to be turned, and a neighbor has something to say about it. The last flight can go out of the window instead.
 import * as THREE from "three";
@@ -110,7 +110,7 @@ const press = (P, late) => { if (ST.auto == null) return !!(P.interact || P.conf
 const autoAt = (b, x) => { if (ST.auto == null) return false; if (b.ax == null || b.an !== b.n) { b.an = b.n; b.ax = (Math.random() - 0.5) * 2 * (1 - ST.auto) * 0.62; } return !b.done && b.t - b.period >= b.ax - 0.02 && x !== false; };
 
 async function go(rt, B) {
-    const j = jobNow(); rt.busy = true; B.phase = "go"; const G = { name: "Getzel", emoji: "🧢", color: "#1565C0" };
+    const j = jobNow(); rt.busy = true; B.phase = "go"; const G = { name: "Shia", emoji: "🧢", color: "#1565C0" };
     if (!j.total) { await rt.say(G.name, D.hi, Object.assign({ person: B.getzel }, G)); if (rt.disposed) return; }
     if (ctx.G) ctx.G.hint = D.hint; const mod = B.mod = j.mod || {};
     while (j.floor < FLIGHTS) {
@@ -123,7 +123,7 @@ async function go(rt, B) {
     if (ctx.G && (ctx.G.hint === D.hint || ctx.G.hint === D.hoistHint)) ctx.G.hint = ""; await finale(rt, B, j);
 }
 const emitStep = j => log("floor", { floor: j.floor, tune: Math.round(j.tune * 100) / 100, off: j.off, total: j.total });
-const rest = async (rt, B) => { const i = await rt.choose("Getzel", "You want to put it down? It isn't going anywhere. That's the problem with it.", ["Keep going", "Put it down for now"], { emoji: "🧢", color: "#1565C0", person: B.getzel }); return i === 1; };
+const rest = async (rt, B) => { const i = await rt.choose("Shia", "You want to put it down? It isn't going anywhere. That's the problem with it.", ["Keep going", "Put it down for now"], { emoji: "🧢", color: "#1565C0", person: B.getzel }); return i === 1; };
 
 /** One flight, N steps, on the beat. */
 async function flight(rt, B, j, f, mod) {

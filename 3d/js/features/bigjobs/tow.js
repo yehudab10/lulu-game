@@ -28,8 +28,8 @@ function build() {
     const g = new THREE.Group(); g.name = "PianoTrailer"; const b = new Bag();
     b.box(2.1, 0.12, 3.1, "#A67C52", 0, 0.56, 0); for (let i = -4; i <= 4; i++) b.box(2.1, 0.125, 0.03, "#7E5A38", 0, 0.562, i * 0.34); for (const s of [-1, 1]) { b.box(0.08, 0.16, 3.16, "#C62828", s * 1.05, 0.54, 0); b.box(0.36, 0.08, 0.86, "#C62828", s * 1.14, 0.78, 0); b.cyl(0.33, 0.33, 0.2, "#20242A", s * 1.16, 0.34, 0, { rz: Math.PI / 2 }, 18); b.cyl(0.16, 0.16, 0.22, "#CFD8DC", s * 1.16, 0.34, 0, { rz: Math.PI / 2, m: "shiny" }, 12); b.box(0.2, 0.1, 0.04, "#FF5252", s * 0.85, 0.56, -1.58, { m: "glow" }); b.beam([s * 0.7, 0.5, 1.5], [0, 0.48, LEN - 0.1], 0.09, "#C62828"); }
     b.cyl(0.05, 0.05, 0.5, "#90A4AE", 0, 0.28, 2.6); g.add(b.build("Trailer", { shadow: true }));
-    const p = new Bag(); pianoBag(p); const po = T.piano = p.build("RoadPiano", { shadow: true }); po.position.set(0, 0.62, -0.1); g.add(po);
-    T.straps = RINGS.map(([x, z], i) => { const s = new Bag(), back = z < 0; s.beam([x, 0.62, z], [x * 0.4, 1.98, back ? -0.38 : 0.12], 0.055, i % 2 ? "#FDD835" : "#FF9800", 0.02); s.beam([x * 0.4, 1.985, back ? -0.38 : 0.12], [-x * 0.1, 1.99, -0.12], 0.055, i % 2 ? "#FDD835" : "#FF9800", 0.02); const o = s.build("Strap", { shadow: false }); g.add(o); return o; });
+    const p = new Bag(); pianoBag(p); const po = T.piano = p.build("RoadPiano", { shadow: true }); po.position.set(0, 0.62, -0.1); po.scale.setScalar(0.88); g.add(po);
+    T.straps = RINGS.map(([x, z], i) => { const s = new Bag(), back = z < 0; s.beam([x, 0.62, z], [x * 0.4, 1.81, back ? -0.35 : 0.1], 0.055, i % 2 ? "#FDD835" : "#FF9800", 0.02); s.beam([x * 0.4, 1.815, back ? -0.35 : 0.1], [-x * 0.1, 1.82, -0.12], 0.055, i % 2 ? "#FDD835" : "#FF9800", 0.02); const o = s.build("Strap", { shadow: false }); g.add(o); return o; });
     T.g = g; ctx.scene.add(g); look();
 }
 export function look() { const j = job(); T.straps.forEach((o, i) => { o.visible = !!(j && j.tied && j.tied[i]); }); }
@@ -63,7 +63,7 @@ function tick(dt) {
     T.swing += (Math.sign(turn) * Math.min(1, g / 14) - T.swing) * Math.min(1, dt * 4); T.beat = Math.max(0, T.beat - dt * 1.6); T.roll = T.swing * 0.09 + Math.sin(ctx.time * 31) * 0.05 * T.beat; set(); T.piano.position.y = 0.62 + Math.abs(Math.sin(ctx.time * 24)) * 0.07 * T.beat; T.piano.rotation.z = T.swing * (straps() < 2 ? 0.16 : 0.05); T.piano.position.x = T.swing * (4 - straps()) * 0.05;
     if (ctx.paused || !drives || ctx.state !== "playing") return;
     // (thrown round a corner: the strings hear it)
-    T.g_ = g > 11.5 ? (T.g_ || 0) + dt : Math.max(0, (T.g_ || 0) - dt * 2); if (T.g_ > 0.45) { T.g_ = -0.8; hurt(3.2 + Math.max(0, g - 11) * 0.5, "swing"); }
+    T.g_ = g > 11.5 ? (T.g_ || 0) + dt : Math.max(0, (T.g_ || 0) - dt * 2); if (T.g_ > 0.45) { T.g_ = -0.8; hurt(1.7 + Math.max(0, g - 11) * 0.25, "swing"); }
     // (the road's own little bumps: the song, a note at a time)
     if (v > 6) { T.next = (T.next || 0) - dt * Math.min(1.7, v / 17); if (T.next <= 0) { T.next = [0.62, 0.62, 0.62, 0.62, 1.3, 0.62, 0.62][T.i % 7]; note(T.i++, j.tune, 0.05 + 0.02 * (T.i % 3 === 0)); T.beat = Math.max(T.beat, 0.28); if (T.i % 40 === 12) road(pick(D.road)); } }
 }

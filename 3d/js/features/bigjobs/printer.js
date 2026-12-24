@@ -40,7 +40,7 @@ function tick(rt, dt) {
     const B = rt.data.pr; if (!B) return; for (const o of B.piles) o.position.y += (o.userData.to - o.position.y) * Math.min(1, dt * 11); B.down = Math.max(0, B.down - dt * 2.6); B.plate.position.y = 1.75 - 0.78 * Math.sin(Math.min(1, B.down) * Math.PI); B.spin = Math.max(0.0, B.spin - dt * 0.7); B.wheel.rotation.x += dt * B.spin * 7; for (const o of B.out) { o.v += 3 * dt; o.m.position.y = Math.max(0.9 + o.i * 0.012, o.m.position.y - o.v * dt); }
     if (B.lensOn) frame(B);
 }
-function frame(B) { const T = tall(); if (B.lensOn === "press") B.lens.set(T ? [PR.x - 3.6, 2.05, PR.z - 3.4] : [PR.x - 2.9, 1.95, PR.z - 2.7], [PR.x - 0.35, T ? 0.95 : 1.2, PR.z - 0.3], T ? 54 : 44); else if (B.lensOn === "end") B.lens.set(T ? [0.1, 1.75, -4.1] : [0.1, 1.6, -3.7], [0.05, T ? 0.75 : 0.95, -0.2], T ? 50 : 40); else B.lens.set(T ? [TB.x + 0.05, 3.0, TB.z - 3.5] : [TB.x + 0.05, 2.5, TB.z - 2.4], [TB.x + 0.05, T ? 0.45 : 0.55, TB.z + (T ? -0.2 : 0)], T ? 56 : 46); }
+function frame(B) { const T = tall(); if (B.lensOn === "press") B.lens.set(T ? [PR.x - 3.6, 2.05, PR.z - 3.4] : [PR.x - 2.9, 1.95, PR.z - 2.7], [PR.x + (T ? 0.3 : -0.2), T ? 0.95 : 1.2, PR.z - (T ? 0.55 : 0.3)], T ? 56 : 44); else if (B.lensOn === "end") B.lens.set(T ? [0.1, 1.75, -4.1] : [0.1, 1.6, -3.7], [0.05, T ? 0.75 : 0.95, -0.2], T ? 50 : 40); else B.lens.set(T ? [TB.x + 0.05, 3.0, TB.z - 3.5] : [TB.x + 0.05, 2.5, TB.z - 2.4], [TB.x + 0.05, T ? 0.45 : 0.78, TB.z + (T ? -0.2 : 0)], T ? 56 : 50); }
 
 const O = (rt, id) => { const q = rt.byId[id]; return id === "druk" ? { emoji: D.druk.emoji, color: D.druk.color, person: q } : { emoji: q.who.emoji, color: q.who.color, person: q }; };
 async function work(rt, B) {
