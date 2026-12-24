@@ -1443,6 +1443,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| ilbeach 🏖️ | **personal**, with a friend's hands | Her chairs, customers, coins and inspector are hers alone, 0 messages (friends see her walk the sand, not the rows). A friend standing among her rows during a birthday puts hats on whoever is beside them and gives her four more seconds. |
 | iltrouble 🚓 | **personal** | Her own case: the station is entered alone (friends see her walk in and out of the door on Yaffo, and the crates / errands as her own walking), 0 messages. |
 | bunker 🛖 | **personal** (the lot: the same for everybody) | The lot is town scenery, 0 messages. What she owns, her hatch and the room under it are hers alone, like her house: friends see her walk up and climb in, not the inside. |
 | 💎 jewels (Karatnik, her jewelry) | ✅ friends see what she wears on foot, in rooms and at the wheel (a 7th field of the outfit string, 0 messages); one shared shop; the tray, the mirror, prices and buys are her own |
@@ -7760,3 +7761,11 @@ room. `held()` = the case is in phase `ask` / `ways`: the room is locked (`def.l
 - Rules are pure (`rules.js`): `kindOf`, `score` / `verdict` / `simulate` (three players), `weary*` (when the airline comes up), `cakeBeats`. A new subject = one `KINDS` row + `ASK[kind]` + three `POINTS[kind]`.
 - The hearing is `rt.choose` + a one-button mode (`breath`); its lens is `frame(rt, "judge")` through `rt.camFn`. The cake is NOT a mode: she walks with the ordinary controls and `cakeTick` watches her speed.
 - Cost (LOW): the room 36 draws / 31k triangles; the doorway 5 draws; five visits, no geometry or texture left behind.
+
+## The beach chairs (`features/ilbeach/`, roadmap 108, `ci/il-trouble`)
+`state.js › V.slots` is the whole beach: 5 × 8 places, each null or `{ who, towel }`. Everything reads it; whoever changes it sets `V.dirty`, and `sand.js` rewrites its instances (chair, shirt, skirt, head,
+umbrella, towel, hat: one draw each) + the rope (one mesh, rebuilt when the set of rows changes). `folk.js` holds the few full figures that walk (4 at once on LOW, 7 else, plus Zalman, Nachum, Avner).
+- ONE ✋ spot (`boss.js › what()`) asks what she stands next to, in order: set down · a customer · the rope · the stack · Zalman · a towel · Nachum · the lifeguard. No ✋ during the twenty seconds: the rope, the sign and the hats happen where she runs.
+- `V.eye` 0…100 (never shown: the megaphone says it) → `whistle()`. `V.insp` = the visit; `endParty()` always clears it. `closeUp(how)` = pack · dusk · left · busted.
+- `telaviv/beach.js › KEEP` = stretches the umbrellas stay out of. The sand draws in front of the city's paving (polygonOffset).
+- Cost (LOW, looking down the beach): without the feature 58 draws / 45k triangles; her stretch empty 58 / 36k; twelve to sixteen chairs with a queue 69 / 55k; forty chairs, umbrellas and 34 people 65 / 55k.

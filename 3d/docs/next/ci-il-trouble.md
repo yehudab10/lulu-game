@@ -26,4 +26,8 @@ Shared plan: `ISRAEL2.md`. The owner, 2026-12-24: "Tbh I like 6-17. And yes mone
 - Tests: `iltroublerules` (Node), `iltrouble`, `iltroublework`, `iltroublecake`, `iltroublelast`.
 
 ## The beach (landing 2)
-Not started.
+- `features/ilbeach` (FEATURES + ARCHITECTURE have the shape). A real paper = `ctx.misrad.has("beach")` + `check("beach")` + `papers.kind("beach")`; it covers ONE row; Zalman sends her (`ctx.misrad.want`).
+- **Numbers** (`rules.js › simulate`, 400 hours each, coins an hour, everything it costs in it): careful (a dozen chairs) ~1,035 · one row with a paper ~850 · careless ~350 · greedy (forty) −2,050. The bench's
+  honest hour is 894–951. In the benchmark as `ilbeach`, held to the three-player bands, no violations.
+- Not in the sim: umbrellas (+30 % on a row for 70 coins) and the cart; both make a good player a little better and a big beach no easier to hide.
+- Ideas left: the old man bringing his friends, a photographer from the Shmooze, Row A for somebody famous (invented).
