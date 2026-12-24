@@ -29,4 +29,11 @@ export const SAW = [
     ["deadsea:float", "My mother-in-law went to the salt water in Israel and floated next to a girl. They talked for an hour. Neither of them could stop.", e => e.ev === "out"],
     ["deadsea:mud", "In Israel a statue made of mud asked my husband for a towel.", e => e.ev === "on"],
     ["sherut:scene", "In the sherut I told a girl my whole life. She got off before the good part."],
+    // (the dark round)
+    ["heist:crewroom", "A girl asked the teller questions for forty minutes. Somebody paid in pennies. I missed my bus. I missed two.", e => e.ev === "answer"],
+    ["kugel:lift", "The little lift for the plates got stuck at Tunkel's. Everybody pulled. Now it's faster than the train.", e => e.mine !== false],
+    ["missing:board", "The whole avenue stood in a line passing string. Now there's a board. With enough string it's an elevator.", e => !!e.mine],
+    ["hungry:done", "She was at Mr. Swain's dinner. She was VERY helpful about who should go home first.", e => e.how === "guest"],
+    ["hungry:done", "She gives the dinners herself now. Wonderful soup. I was excused before dessert. I'm not offended. I'm a LITTLE offended.", e => e.how === "hosted"],
+    ["bossnap:done", "At my husband's office a boss was carried past reception, snoring. They said he's in a meeting. He was."],
 ];
