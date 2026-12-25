@@ -7,12 +7,12 @@ import { models, cloneWithColors, findNodes } from "./models.js";
 import { LANES_OURS, LANES_ONCOMING } from "./world.js";
 import { CAR_CIRCLES, CAR_RADIUS, CAR_HALF_W } from "./car.js";
 import { farLod, shadowProxy } from "./lod.js";
-import { oneDraw } from "./core/onedraw.js";
+import { oneDraw, oneWheels } from "./core/onedraw.js";
 import { ctx } from "./core/ctx.js";
 import "./lowfleet.js";          // (LOW: the fleet drawn as the code-built shapes — ci/worldlook3)
 
 const PAINTS = ["#42A5F5", "#FFFFFF", "#FFCA28", "#66BB6A", "#EF5350", "#8D6E63", "#9E9E9E", "#26C6DA", "#263238", "#FF8A65", "#BA68C8"];
-const KINDS = {
+export const KINDS = {
     sedan: { len: 4.4, halfW: 0.9, circles: [1.3, -1.3], r: 0.95, mass: 1.2, model: "sedan", paint: true },
     van:   { len: 4.9, halfW: 0.97, circles: [1.5, -1.5], r: 1.0, mass: 1.5, model: "van", paint: true },
     truck: { len: 7.5, halfW: 1.2, circles: [-2.6, 0, 2.6], r: 1.25, mass: 4.0, model: "truck", paint: true },
@@ -92,6 +92,7 @@ export class Traffic {
         const heads = [];
         obj.traverse(o => { if (o.isMesh && o.material.name === "Headlight") { o.material = o.material.clone(); heads.push(o.material); } });
         oneDraw(obj);              // near: its plain-painted parts in one draw (core/onedraw.js)
+        oneWheels(wheels);
         const lod = farLod(obj);   // one draw call once it's far away (lod.js)
         return { obj, kind, wheels, heads, spec: KINDS[kind], lod, shadow: shadowProxy(obj, { lod }) };   // …and one in the shadow pass
     }

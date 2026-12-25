@@ -179,7 +179,7 @@ module.exports = {
       t.check("past E: the reserve (fumes) — it still drives, the chip says so", await g(`ctx.fuel.fumes() && !ctx.fuel.dry() && ctx.car.speed > 10`) && /fumes/.test(chip), chip);
       await g(`(ctx.law.startChase("SPEEDING"), ctx.fuel.debug.FS.fumes.pink = 1200, true)`); await t.frames(90);
       t.check("🚨 in a chase the reserve can't run out (cops end chases, not the gauge)", await g(`ctx.fuel.debug.FS.fumes.pink`) >= 1000, String(await g(`ctx.fuel.debug.FS.fumes.pink`)));
-      await g(`(ctx.law.lose && ctx.law.lose("lost"), ctx.law.hold(99999), ctx.fuel.debug.FS.fumes.pink = 3, true)`); await t.frames(20);
+      await g(`(ctx.law.clearHeat("", { lowKey: false }), ctx.law.hold(99999), ctx.fuel.debug.FS.fumes.pink = 3, true)`); await t.frames(20);
       const v0 = await g(`ctx.car.speed`); await t.frames(60); const v1 = await g(`ctx.car.speed`);
       t.check("dry: no throttle — she coasts (and steers)", await g(`ctx.fuel.dry() && ctx.G.fuelDry === true`) && v1 < v0 - 1, `${v0.toFixed(1)} → ${v1.toFixed(1)}`);
       t.check("…an empty car isn't towed for a while (features/cars asks)", await g(`ctx.fuel.dryGrace("pink")`));

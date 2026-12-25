@@ -9,6 +9,8 @@
 //                         + the trains (one merged group each, moved per frame)
 //   tickRail(T, dt, …)    the trains: run, brake for the station, dwell, chime, rumble overhead
 import * as THREE from "three";
+import { CAR_U } from "./carshape.js";
+import { skyUniforms } from "./nearcars.js";
 import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { Merger } from "./kit.js";
@@ -243,6 +245,24 @@ function* buildTramway(B) {
         east.prof = pe; west.prof = pw2;
     }
 }
+/** 🪟 Big dark windows with the sky in them (ci/glowup6): beside the lens a tram's plain dark band was a black hole across half the picture. The street and the sky as
+ *  the kerb cars' glass has them (carshape.js › CAR_U, by the hour), more of it the flatter she looks along it, and people's heads behind it, a hint. */
+function skyGlass(m) {
+    m.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, { uSkyHi: CAR_U.uSkyHi, uSkyLo: CAR_U.uSkyLo, uGround: CAR_U.uGround, uLamp: CAR_U.uLamp });
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGl;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGl = position;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vGl; uniform vec3 uSkyHi, uSkyLo, uGround; uniform float uLamp;").replace("#include <opaque_fragment>", `{
+        vec3 V = normalize(vViewPosition), Rw = inverseTransformDirection(reflect(-V, normal), viewMatrix);
+        vec3 sky = Rw.y > 0.0 ? mix(uSkyLo, uSkyHi, smoothstep(0.0, 0.75, Rw.y)) : mix(uSkyLo * 0.55, uGround, smoothstep(0.0, 0.3, -Rw.y));
+        float fr = 0.16 + 0.5 * pow(1.0 - clamp(dot(normal, V), 0.0, 1.0), 3.0);
+        float seat = smoothstep(0.32, 0.26, length(vec2(mod(vGl.z, 1.1) - 0.55, (vGl.y - 1.72) * 0.8))) + step(vGl.y, 1.5) * step(abs(mod(vGl.z, 1.1) - 0.55), 0.36);
+        outgoingLight += sky * fr * (1.0 - 0.45 * min(1.0, seat));
+        outgoingLight += vec3(1.0, 0.8, 0.5) * 0.5 * clamp((uLamp - 0.24) * 2.1, 0.0, 1.0) * mix(0.75, 1.0, smoothstep(1.3, 2.7, vGl.y)) * (1.0 - 0.82 * min(1.0, seat));          // (at night the lights are on inside, whoever sits there is dark against them)
+    }
+    #include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => "tramGlass2"; return m;
+}
 /** A long, low, silver-white tram (local: +z forward, centred) — ci/jerusalem2: big dark windows, a rounded nose at
  *  each end, the doors, a pantograph; merged with vertex colours into TWO draws (body + glass). → { grp, half } */
 function tramGroup(tc, own, RL = {}) {
@@ -308,7 +328,8 @@ function tramGroup(tc, own, RL = {}) {
     const mk = (list, mat) => { const g = mergeGeometries(list, false); const m = new THREE.Mesh(g, mat); m.castShadow = true; m.matrixAutoUpdate = false; grp.add(m); own.push(g, mat); for (const x of list) x.dispose(); };
     // (a little lift of its own: silver-white stays silver-white on the shady side of the street)
     mk(parts, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05, emissive: new THREE.Color("#2B2E31") }));
-    mk(glass, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.3 }));
+    mk(glass, skyGlass(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.3 })));
+    grp.children[grp.children.length - 1].onBeforeRender = skyUniforms;      // (this hour's sky: a town without kerb cars keeps yesterday's)
     const dm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.05, emissive: new THREE.Color("#2B2E31") });
     mk(shut, dm); mk(open, dm);
     const [mShut, mOpen] = grp.children.slice(-2);
