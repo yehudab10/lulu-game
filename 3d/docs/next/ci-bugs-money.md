@@ -41,7 +41,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 - A car left standing in Manhattan when the app closes: it's written down as left there at the next start, not lost.
 - "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
 - Shomrim "the geese are after me" closes the phone at once when help is already on the way: the line about it is said right after.
-- The reload sweep so far: 108 saves from the middle of 28 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail).
+- The reload sweep: 214 saves from the middle of 51 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail). Then 97 rooms, in and out: the music returns, no error, nothing left on the screen; and 30 days of bills with zero coins and everything owned: never below zero, she plays on.
 
 ## Open / for others
 - `coach/index.js › gossip` asks `ctx.homes.safes.lead`, which nobody ever wrote: the gossip on the coach never names a real house. Nothing breaks.
