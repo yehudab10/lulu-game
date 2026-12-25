@@ -28,5 +28,11 @@ module.exports = {
       await g(S.act); if (!await t.until(S.on, S.id + ": begun", 20000)) { await home(); continue; } await t.frames(24); await home(); if (S.end) await g(S.end); await t.frames(10);
       const now = await look(), ok = now.body === was.body && now.up === was.up && !now.hint && now.stick === was.stick && (!S.after || await g(S.after)); t.check(`${S.id}: cut short, and nothing of it is left on her screen`, ok, ok ? "" : JSON.stringify({ was, now }));
     }
+    if (ONLY && !"chase".includes(ONLY)) return;
+    // ducked into a room with an officer behind her: no "RUN!" over the room, and it's back when she comes out
+    await t.L(`import("./js/models.js").then(m => m.ensureModels(["copPerson"])).then(() => 1)`);
+    await g(`(ctx.law.hold(0), (() => { const go = () => { const p = ctx.foot.pos; if (p && !ctx.foot.chasing) ctx.foot.startChase({ x: p.x + 20, z: p.z + 12 }, { charges: ["TEST"] }); }; go(); window.__chase = setInterval(go, 200); })(), 1)`); await t.until(`document.querySelector(".foot-chase")`, "an officer behind her", 20000); await t.L(`(clearInterval(window.__chase), 1)`); const red = () => t.L(`!!document.querySelector(".foot-chase")`), r0 = await red();
+    await g(`(${IN("potatoCellar")}, 1)`); await t.until(`window.__interiors.room && window.__interiors.room.ready`, "ducked in", 20000); await t.frames(10); const r1 = await red(); await g(`(window.__interiors.room.leave(), 1)`); await t.until(`__lulu3d.state !== "interior"`, "out again", 20000); await t.frames(10);
+    t.check("a chase's red banner isn't up in a room", r0 && !r1, JSON.stringify([r0, r1, await red()]));
   },
 };
