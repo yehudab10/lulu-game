@@ -64,7 +64,7 @@ function ride({ from, to, pay = 0, tenth = null } = {}) {
 }
 /** Shabbos, Yom Tov: a short quiet card, and she is where she wanted to be. Free. */
 function quiet(from, to) {
-    const D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false; drop(); AB.at = to; saveSoon(); const [a, b] = REST.card[ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL() || R.force.rest ? "shabbos" : "yomtov"]; emit("sherut:rest", { from, to });
+    const D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false; drop(); AB.at = to; saveSoon(); const [a, b] = REST.card[ctx.il && ctx.il.yomTovIL && ctx.il.yomTovIL() && ctx.il.ilDay() !== 6 && !R.force.rest ? "yomtov" : "shabbos"]; emit("sherut:rest", { from, to });
     transit(() => { if (bg) return void enterRoom("benGurion", { exit: () => { } }); arrive(() => D.go()).then(ok => { if (!ok) ctx.abroad.startAbroad(); }); }, a, b, 3.4, "stars"); return true;
 }
 function off() {

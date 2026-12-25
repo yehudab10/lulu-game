@@ -1,0 +1,19 @@
+// 🕯️🔁 ISRAEL TOGETHER, by the REAL calendar and through a REAL reload: on a weekday City Hall, the desert stop, the taxi, the Dead Sea, the beach job, the building, the station and
+// the shuk are all at work; on Shabbos all of them rest, and on Yom Tov too (half of them only knew Shabbos). Then each has something of hers, and the page is loaded again.
+const { kit, base } = require("../lib/iltrouble.js"), { kit: round } = require("../lib/rounds.js");
+const IDS = ["misrad", "guys", "iltrouble", "ilbeach", "onpaper", "rental"], B = base("telaviv");
+module.exports = Object.assign(B, { name: "ilround", minutes: 5, query: B.query.replace("enable=", "enable=misrad,guys,km101,sherut,deadsea,rental,onpaper,dinner,ilstreet,seasons,shabbos,"),
+  async run(t) {
+    const g = t.game, K = kit(t, "telaviv"), R = round(t, IDS), noon = () => g(`(ctx.atmos.debug.freeze(true), ctx.atmos.debug.time("noon"), true)`);
+    const REST = { misrad: `ctx.misrad.hours() === "holy"`, km101: "km101/index.js#shut", sherut: `ctx.sherut.rest()`, deadsea: "deadsea/index.js#shut", ilbeach: "ilbeach/state.js#holy", onpaper: "onpaper/index.js#shut", iltrouble: "iltrouble/state.js#shabbos", dinner: "dinner/index.js#shut", shuk: `ctx.il.shukState() === "shabbos"` };
+    const boot = async () => { await K.boot(); await noon(); await R.date("2026-11-17T05:00"); await t.frames(20); };
+    await boot(); const all = (o, v) => Object.values(o).every(x => x === v), wd = await R.ask(REST); t.check("Tuesday noon in Israel: everybody works", all(wd, false), JSON.stringify(wd));
+    const c0 = await g(`L3.wallet.coins`); await R.date("2026-11-21T04:00"); const sh = await R.ask(REST); t.check("Shabbos: everybody rests", all(sh, true), JSON.stringify(sh));
+    await R.date("2027-04-22T04:00"); const yt = await R.ask(REST); t.check("Pesach, a Thursday: everybody rests too", all(yt, true), JSON.stringify(yt)); await t.frames(120); t.check("and no coin moved", await g(`L3.wallet.coins`) === c0);
+    const sign = () => t.L(`import("./js/features/jerusalem/clock.js").then(m => m.shukSign())`), s1 = await sign(); await R.date("2027-10-11T04:00"); const s2 = await sign();
+    t.check("a shut stall wishes the right thing: chag sameach on Pesach, never on Yom Kippur", /CHAG SAMEACH/.test(s1) && /CHATIMA TOVA/.test(s2), s1 + " · " + s2); await R.date("2026-11-17T05:00"); await t.frames(20);
+    // something of hers with each of them
+    await g(`(ctx.misrad.want("stand", "the falafel man"), ctx.misrad.debug.S.file = { paper: "chair", two: 1, four: 0, fake: 0, q: 1, extra: "", ok: 1, no2: 1, no4: 1, how: "", t: 0 }, ctx.guys.owe("zvika"), ctx.iltrouble.debug.S.vn.nachum = 1, Object.assign(ctx.ilbeach.debug.S, { own: 6, umb: 2, met: 1 }), true)`);
+    await g(`(() => { const D = ctx.onpaper.debug; D.S.p = null; const p = D.hole(); Object.assign(p, { mine: true, price: 3000, f: 2 }); ctx.rental.S.out = { s: 4300, dir: 1, gas: 0.6, hits: 1, cam: 0, ins: false, dep: 40, photos: [], crates: 0, bags: 0, cold: 0, mirror: 0, at: "lot", gone: false }; return true; })()`);
+    await t.L(`import("./js/core/save.js").then(m => { m.saveSoon && m.saveSoon(); return true; })`); await R.reload(boot);
+  } });

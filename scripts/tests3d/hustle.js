@@ -10,7 +10,7 @@
 //  • layouts: desktop, TV 1080 / 720, phone landscape + portrait (touch)
 const STATIONS = ["auto", "simcha", "lounge", "talk", "dovid", "country", "off"];
 // (a station is on whichever of its songs is "on" when she tunes in: any of them)
-const SIMCHA = /wedding|story-electric|luludriving|merge-left|table-nine|dreidel-drop/, LOUNGE = /story-relax|story-beach|salon|avigail|slow-merge|linen-candle/;
+const SIMCHA = /wedding|story-electric|luludriving|merge-left|table-nine|dreidel-drop/, LOUNGE = /story-relax|story-beach|salon|avigail|slow-merge|linen-candle|not-the-q|nobody-swims/;
 
 module.exports = {
   name: "hustle",
@@ -102,8 +102,8 @@ module.exports = {
     await t.tap(8);
     // 🤠 ROUTE 9 COUNTRY: all its own songs
     t.check("→ ROUTE 9 COUNTRY 99.9", await st() === "country");
-    t.check("…playing one of its own songs", /stuck-on-route-9|minivan-left-me|cholent-tailgate/.test(await audioSrc() || ""), await audioSrc());
-    t.check("…the ticker names the song", await t.L(`/Stuck on Route 9|My Minivan Left Me|Cholent on the Tailgate/.test(document.querySelector(".hs-radio .tx").textContent)`), await t.L(`document.querySelector(".hs-radio .tx").textContent`));
+    t.check("…playing one of its own songs", /stuck-on-route-9|minivan-left-me|cholent-tailgate|lulu-got-my-mailbox/.test(await audioSrc() || ""), await audioSrc());
+    t.check("…the ticker names the song", await t.L(`/Stuck on Route 9|My Minivan Left Me|Cholent on the Tailgate|Lulu Got My Mailbox/.test(document.querySelector(".hs-radio .tx").textContent)`), await t.L(`document.querySelector(".hs-radio .tx").textContent`));
     t.check("…Tex Teitelbaum talks", await g(`ctx.hustle.radio.debugSay("dj")`) && await t.L(`/TEX TEITELBAUM|Tex Teitelbaum/.test(document.querySelector(".hs-radio .tx").textContent)`));
     await t.shot("radio-country");
     await t.tap(8);
