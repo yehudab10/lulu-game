@@ -107,7 +107,7 @@ export function count() {
             if (c.n === 4 && !S.four && left < 0.02) { S.four = 1; S.hold = S.t; S.wait = 2.6 + Math.random() * 1.6; S.next = 1e9; S.tz.say(COUNT.four, 2.4); S.tz.act("look"); }
             if (S.four === 1 && S.t - S.hold > 1.5 && !S.ate) { S.ate = 1; S.say("lulu", COUNT.yes, 1.6); } if (S.four === 1 && S.t - S.hold > S.wait) { S.four = 2; S.hold = 0; S.next = S.t + T; S.tz.say(COUNT.go, 1); snd.bell(); }
             if (!S.four || S.four === 2) { if (left < T * 0.5 && S.said !== S.i) { S.said = S.i; } if (left < 0.03 && S.spoke !== S.i && !(c.n === 4 && S.four < 2)) { S.spoke = S.i; if (c.n !== 4) S.tz.say(["", "One!", "Two.", "Three.", "", "Five.", "Six.", "Seven.", "Eight.", "Nine.", "Ten."][c.n], 0.8); snd.bell(); } }
-            if (I.press || I.go) { I.go = false; const e = Math.abs(left); if (S.hold || left > T * 0.55) { S.err.push(0); snd.bad(); S.tz.say(COUNT.early, 1.3); if (S.hold) S.tz.act("no"); } else if (S.done !== S.i) flip(S, clamp(1 - Math.max(0, e - 0.09) / 0.36, 0, 1)); }
+            if (I.press || I.go) { I.go = false; const e = Math.abs(left); if (S.hold || left > T * 0.55) { S.err.push(0); snd.bad(); S.tz.say(COUNT.early, 1.3); if (S.hold) S.tz.act("no"); } else if (S.done !== S.i) flip(S, clamp(1 - Math.max(0, e - 0.08) / 0.27, 0, 1)); }
             else if (left < -0.42 && S.done !== S.i) { S.tz.say(COUNT.late, 1.2); flip(S, 0); }
         },
         after: true,

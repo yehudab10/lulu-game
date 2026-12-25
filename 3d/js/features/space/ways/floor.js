@@ -148,7 +148,7 @@ export function cow() {
             const x = S.her.x - 0.5, y = 1.12 + Math.sin(S.t * 2.2) * 0.02, eatT = S.st === "eat" && !S.fin; S.hand(x + 0.07, y, 0.02, 1, false, 0.12); S.carrot.visible = !eatT; S.carrot.position.set(x - 0.1, y, 0.02);
         },
         cam(S, up) { const m = (S.cx + S.her.x) / 2 + 0.2; S.mx = toward(S.mx ?? m, m, 0.016, 3); return up ? { from: [S.mx + 0.9, 2.5, 8.6], look: [S.mx + 0.05, 0.8, 0], fov: 50, rate: 5 } : { from: [S.mx + 0.7, 1.55, 4.9], look: [S.mx - 0.1, 0.95, 0], fov: 42, rate: 5 }; },
-        bot(S, I, q) { const g = S.gap ?? 1; I.bot = S.st === "eat" || g < 0.45 + (1 - q) * 0.2 ? 1 : g < 0.85 && S.st === "walk" ? 0.5 : S.st === "walk" && g < 1.1 ? 0.25 : 0; },
+        bot(S, I, q) { const g = S.gap ?? 1; if (q < 0.5 && Math.sin(S.t * 0.9) > q) { I.bot = 1; return; } I.bot = S.st === "eat" || g < 0.45 + (1 - q) * 0.2 ? 1 : g < 0.85 && S.st === "walk" ? 0.5 : S.st === "walk" && g < 1.1 ? 0.25 : 0; },
     });
 }
 const moo = () => { snd.hum(92, 0.09); setTimeout(() => snd.hum(84, 0.08), 110); setTimeout(() => snd.hum(76, 0.06), 230); };

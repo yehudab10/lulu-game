@@ -12,7 +12,7 @@ import { SWITCH } from "../data.js";
 import * as R from "./rules.js";
 import { RANKS, PAY, SHIFT, PLACES, SCREW as SCREW$, UP } from "./ways-data.js";
 import { JOB, NOTYET, EXN, SCREW, YITTA, WORK } from "./ways-lines.js";
-import { X, tell, ask, snd } from "./stage.js";
+import { X, tell, ask, snd, need } from "./stage.js";
 import * as Floor from "./floor.js";
 import * as Ground from "./ground.js";
 import * as Train from "./training.js";
@@ -55,7 +55,7 @@ export function goTo(at, what) {
 
 /** Can she, and if not, somebody says why. → true */
 async function may(who) {
-    const why = EN.blocked("space"); if (!why || why === "none") return true; const T = JOB.notYet; await tell(who, ctx.space.clock.rest() ? T.rest : T[why] || T.busy, "no"); return false;
+    if (ctx.space.clock.rest()) { await tell(who, JOB.notYet.rest, "no"); return false; } const why = EN.blocked("space"); if (!why || why === "none") return true; const T = JOB.notYet; await tell(who, T[why] || T.busy, "no"); return false;
 }
 export async function apply(who = "besen") {
     const S = JB.S; if (ctx.space.clock.rest()) return void await tell(who, JOB.notYet.rest, "no"); const past = EN.S().past && EN.S().past.space, r0 = EN.hire("space");
@@ -72,6 +72,7 @@ export async function shift(who) {
     if (r >= 4) sh.calls.length = 1; else if (r === 3) { const miss = ["spin", "soup", "wall", "suit"].sort((a, b) => (S.ex[a] || 0) - (S.ex[b] || 0)); sh.calls.forEach((c, i) => { c.id = miss[i]; }); } else if (r === 1 && !S.screw && S.floors >= 1) sh.calls[0].id = "sweep";
     const mine = () => EN.S().shift === sh;
     try {
+        await need("npcWoman", "npcMan");
         if (r <= 3) await tell(who, r === 1 ? JOB.clockIn : JOB.clockIn2, "point");
         while (mine() && sh.i < sh.calls.length) {
             const c = sh.calls[sh.i], P = PIECE[c.id]; if (!P) { EN.pushResult("okay"); continue; }
@@ -88,7 +89,7 @@ export async function shift(who) {
 export async function rise(who) {
     const S = JB.S, rc = rec(); if (!rc) return false; const r = rc.rank, n = R.next(S, r); if (r >= 5) return false;
     if (n) { const s = n.what === "floors" ? NOTYET.floors(n.left) : n.what === "ground" ? NOTYET.ground(n.left) : n.what === "flights" ? NOTYET.flights(n.left) : NOTYET.ex(n.left, n.which.map(k => EXN[k]).join(n.left > 2 ? ", " : " and ")); await tell({ floors: "besen", ground: "faivish", ex: "springer", flights: "tzenner" }[n.what] || who, s, "nod"); return false; }
-    rc.rank = r + 1; rc.rankAt = EN.now(); saveSoon(); emit("careers:role", { role: "space", rank: r + 1, how: "up" }); step("job", "rank", { rank: r + 1 }); snd.done(); await tell(["", "faivish", "springer", "tzenner", "tzenner"][r], JOB.promoted(r + 1), "clap");
+    rc.rank = r + 1; rc.rankAt = EN.now(); saveSoon(); emit("careers:role", { role: "space", rank: r + 1, how: "up" }); step("job", "promoted", { rank: r + 1 }); snd.done(); await tell(["", "faivish", "springer", "tzenner", "tzenner"][r], JOB.promoted(r + 1), "clap");
     if (r + 1 === 3) await tell("yitta", YITTA.hello, "show"); if (r + 1 === 4) { S.rival = Math.max(S.rival, 2); await tell("yitta", YITTA.won, "sigh"); await tell("yitta", YITTA.up, "wave"); } return true;
 }
 /** 🚀 A crew's day: the ride itself, the antenna, home. → 0…1 | null (it didn't leave, she stayed) */

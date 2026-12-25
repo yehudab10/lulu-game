@@ -105,3 +105,4 @@ export const FOLK = {
     none: { springer: "You want to sit in my chair? First the brooms. Go talk to Mrs. Besen, by the hangar.", yitta: "Not now. Chapter nine.", getsh: "Bring me something that's been up there. I pay.", besen: "Watch the wet spot.", faivish: "Did you see a screw? No? Me neither.", tzenner: "Go eat something and come back.", zanvil: "It's open. It's always open. That's what worries me.", zev: "Beautiful day. We'll fix that." },
     does: { springer: ["clap", "nod", "look"], yitta: ["read", "nod", "fiddle"], getsh: ["place", "look", "sniff"], besen: ["sweep", "look", "sigh"], faivish: ["rummage", "look", "shrug"], tzenner: ["look", "nod"], zanvil: ["look", "shrug"], zev: ["point", "look"] },
 };
+export const SEATS = { up: "Go up. That's my seat", rest: "Nothing goes up today, sweetheart. Go home, set the table, sleep. It'll still be up there." };

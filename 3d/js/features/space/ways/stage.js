@@ -14,8 +14,8 @@ import { WHO } from "../data.js";
 import { ZEV } from "../../dealers/data.js";
 import { MORE, UI } from "./ways-lines.js";
 
-/** on: the scene she is in · bot: 0…1 = somebody plays it for her that well (tests, pictures) · quick: no waiting between lines (tests) */
-export const X = { on: null, bot: null, quick: false, last: null };
+/** on: the scene she is in · bot: 0…1 = somebody plays it for her that well (tests, pictures) · quick: no waiting between lines (tests) · mute: nobody explains first (pictures) */
+export const X = { on: null, bot: null, quick: false, mute: false, pick: null, last: null };
 export const PEOPLE = Object.assign({ zev: { name: ZEV.name, emoji: ZEV.emoji, key: "npcMan", colors: { Top: "#1B1D22", Bottom: "#20242B", Hair: "#3B2A20" } } }, WHO, MORE);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, toward = (a, b, dt, r) => a + (b - a) * (1 - Math.exp(-r * dt));
 export const pick = a => (Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a);
@@ -43,7 +43,14 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 class Cast {
     constructor(S, id, at) { const d = this.d = PEOPLE[id]; this.id = id; this.S = S; this.p = spawnPerson(d.key, { colors: d.colors, scale: d.scale || 1 }); this.at = { x: at.x, z: at.z, h: at.h || 0, y: at.y || 0 }; this.opts = {}; this.walk = null; this.talkT = 0; this.p.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.G.add(this.p.obj); this.place(0); const real = S.site && S.site.person && S.site.person(id); if (real && real.obj && real.obj.visible) { real.obj.visible = false; this.real = real.obj; } }
     place(dt) { const o = this.p.obj; let v = 0; if (this.walk) { const w = this.walk, dx = w.x - this.at.x, dz = w.z - this.at.z, l = Math.hypot(dx, dz); if (l < 0.06) { this.walk = null; if (w.h != null) this.at.h = w.h; if (w.then) w.then(); } else { v = Math.min(w.v || 1.5, l / Math.max(dt, 1e-3)); this.at.x += dx / l * v * dt; this.at.z += dz / l * v * dt; this.at.h = Math.atan2(dx, dz); } } o.position.set(this.at.x, this.at.y, this.at.z); if (dt > 0) o.rotation.y += wrap(this.at.h - o.rotation.y) * Math.min(1, dt * 8); else o.rotation.y = this.at.h; return v; }
-    tick(dt) { const v = this.place(dt); this.talkT -= dt; this.p.update(dt, Object.assign({ walk: v, talk: this.talkT > 0 }, this.opts)); }
+    /** Something in the left hand, held before them (the right one talks): kit → void. `o`: { x, y, z, rx } in front of them. */
+    hold(fn, o = {}) { this.prop = this.S.thing(fn, "SpaceHeld"); this.po = Object.assign({ x: 0.1, y: 1.12, z: 0.33, rx: -0.55 }, o); return this; }
+    /** What they do while nothing is asked of them. */
+    busy(...list) { this.does = list; this.doT = 1.5 + Math.random() * 3; return this; }
+    /** A thing happened that nobody can watch calmly (not twice in the same breath). */
+    wince(g = "flinch") { if ((this.winT || 0) > this.S.t) return; this.winT = this.S.t + 1.8; this.act(g); this.doT = 3; }
+    held() { if (!this.prop) return; const q = this.po, a = this.p.obj.rotation.y, s = Math.sin(a), c = Math.cos(a), x = this.at.x + c * q.x + s * q.z, z = this.at.z - s * q.x + c * q.z; this.prop.position.set(x, this.at.y + q.y + Math.sin(this.S.t * 1.7 + this.at.x) * 0.008, z); this.prop.rotation.set(q.rx, a, 0, "YXZ"); this.S.G.localToWorld(_b.set(x, this.at.y + q.y - 0.05, z)); this.p.hand = { x: _b.x, y: _b.y, z: _b.z, w: 1, lean: 0, left: true }; }
+    tick(dt) { const v = this.place(dt); this.talkT -= dt; if (this.does && !v && (this.doT -= dt) < 0) { this.doT = 3 + Math.random() * 3.5; this.act(pick(this.does)); } this.held(); this.p.update(dt, Object.assign({ walk: v, talk: this.talkT > 0 }, this.opts)); }
     say(t, sec = 2.4) { this.talkT = sec * 0.7; this.S.quiet(); try { ctx.foot.say(this.p.obj, pick(t), sec, { own: true }); } catch (e) { /* no bubbles */ } }
     act(g, d) { this.p.act(g, d); }
     go(x, z, o = {}) { this.walk = Object.assign({ x, z }, o); }
@@ -101,9 +108,10 @@ export function play(o) {
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (!F || X.on || ctx.state !== "footRun") return done(null);
         const S = X.on = new Stage(o, F); X.last = S; Object.assign(ptr, { down: false, tap: false, hover: false, moved: 0 }); let shut = false; if (ctx.G) ctx.G.hint = null; F.hintT = 0; if (ctx.foot.clearSay) ctx.foot.clearSay(F.lulu.obj);
         const quit = v => {
-            if (shut) return; shut = true; if (v === undefined || v === null) S.quiet(); if (X.on === S) X.on = null; H.prompt(""); try { if (o.end) o.end(S); } catch (e) { console.error("[space] scene end", e); } S.noHand(); if (S.me.obj) { S.me.obj.visible = true; S.me.obj.rotation.x = S.me.obj.rotation.z = 0; }
+            if (shut) return; shut = true; if (v === undefined || v === null) S.quiet(); if (X.on === S) X.on = null; H.prompt(""); try { if (o.end) o.end(S); } catch (e) { console.error("[space] scene end", e); } S.noHand(); if (S.undress) { S.undress(); S.undress = null; } if (S.me.obj) { S.me.obj.visible = true; S.me.obj.rotation.x = S.me.obj.rotation.z = 0; }
             for (const c of S.cast) c.off(); for (const g of S.junk) disposeObj(g); S.G.removeFromParent(); S.G.traverse(m => { if (m.isMesh && m.userData.own) { m.geometry.dispose(); for (const t of [].concat(m.material)) { if (t.map) t.map.dispose(); t.dispose(); } } }); done(v === undefined ? null : v);
         };
+        if (o.wear) S.undress = o.wear(S.me);
         try { o.build(S); if (o.start) o.start(S); } catch (e) { console.error("[space] scene", o.id, e); quit(null); return; }
         const her = () => {
             const b = S.her, w = S.w(b.x, b.y, b.z, _a), L = S.me.obj; F.pos.x = w.x; F.pos.z = w.z; F.vel.set(0, 0, 0); if (S.hidden) { L.visible = false; return; } L.visible = true; L.position.set(w.x, w.y + 0.02, w.z);
@@ -112,17 +120,17 @@ export function play(o) {
         // she walks into the scene from where she stood (never a jump): a few metres at most, else she is simply there
         const from = S.was, far = Math.hypot(from.x - S.her.x, from.z - S.her.z); if (far > 0.3 && far < 6 && !X.quick) { const to = { x: S.her.x, z: S.her.z, h: S.her.h }; S.her.x = from.x; S.her.z = from.z; S.her.h = wrap(S.me.obj.rotation.y - S.G.rotation.y); S.walk = { x: to.x, z: to.z, v: 3, h: to.h }; S.enter = true; }
         // whoever asks for it says so first, standing there; her hands wait for the last word
-        if (o.ask && !X.quick) { S.wait = true; const d = PEOPLE[o.ask[0]]; setTimeout(() => { if (shut) return; dlgSay(d.name, pick(o.ask[1]), { emoji: d.emoji, color: d.colors.Top }).then(() => { S.wait = false; S.t0 = S.t; ptr.tap = false; }, () => { S.wait = false; }); }, 450); }
+        if (o.ask && !X.quick && !X.mute) { S.asking = true; const d = PEOPLE[o.ask[0]]; setTimeout(() => { if (shut) return; dlgSay(d.name, pick(o.ask[1]), { emoji: d.emoji, color: d.colors.Top }).then(() => { S.asking = false; S.t0 = S.t; ptr.tap = false; }, () => { S.asking = false; }); }, 450); }
         const frame = (dt, P) => {
-            const I = read(S, dt, P); if (P && P.back && !S.stay && !S.wait && S.res === undefined) return false;
+            const I = read(S, dt, P); if (P && P.back && !S.stay && !S.asking && S.res === undefined) return false;
             if (S.walk) { const b = S.her, w = S.walk, dx = w.x - b.x, dz = w.z - b.z, l = Math.hypot(dx, dz); if (l < 0.05) { b.v = 0; if (w.h != null) b.h = w.h; S.walk = null; S.enter = false; } else { b.v = Math.min(w.v, l / Math.max(dt, 1e-3)); b.x += dx / l * b.v * dt; b.z += dz / l * b.v * dt; b.h = Math.atan2(dx, dz); } }
-            if (!S.wait) for (let left = Math.min(dt, 0.4); left > 1e-5;) { const h = Math.min(left, 1 / 30); left -= h; S.t += h; if (X.bot != null && o.bot && S.res === undefined) o.bot(S, I, X.bot); if (S.res === undefined || o.after) o.step(S, h, I); I.press = false; }
+            if (!S.asking) for (let left = Math.min(dt, 0.4); left > 1e-5;) { const h = Math.min(left, 1 / 30); left -= h; S.t += h; if (X.bot != null && o.bot && S.res === undefined) o.bot(S, I, X.bot); if (S.res === undefined || o.after) o.step(S, h, I); I.press = false; }
             if (S.res !== undefined) { S.over -= dt; if (S.over <= 0) return false; }
             her(); turn(dt); for (const c of S.cast) c.tick(dt); S.me.update(dt, Object.assign({ walk: S.her.v }, S.walk ? {} : S.her.opts)); if (o.late) o.late(S, dt); S.cold = false; if (!S.walk) S.her.v = S.her.vv || 0; return true;
         };
         const ok = ctx.foot.script({
             get hand() { return !!o.word && !S.noWord; }, get handWord() { return S.word || o.word; }, noPickups: true,
-            update(dt, P) { let go = false; try { go = frame(Math.min(dt, 0.4), P); } catch (e) { console.error("[space] scene", o.id, e); } if (!go) { quit(S.res); return false; } return true; },
+            update(dt, P) { if (shut) return false; let go = false; try { go = frame(Math.min(dt, 0.4), P); } catch (e) { console.error("[space] scene", o.id, e); } if (!go) { quit(S.res); return false; } return true; },
             camera(dt) {
                 const c = o.cam ? o.cam(S, tall()) : S.shot; if (!c) return false; S.w(c.from[0], c.from[1], c.from[2], S.from); S.w(c.look[0], c.look[1], c.look[2], S.look); if (S.shake > 0.001 && !calm()) { S.look.x += (Math.random() - 0.5) * S.shake; S.look.y += (Math.random() - 0.5) * S.shake; } S.shake = Math.max(0, S.shake - dt * S.shake * 5);
                 if (S.cut) { ctx.cam.snap(); S.cut = false; } ctx.cam.cinematic(S.from, S.look, dt, c.rate || 4, c.fov || 50, { see: S.look }); if (Math.abs(ctx.camera.fov - (c.fov || 50)) > 0.1) { ctx.camera.fov += ((c.fov || 50) - ctx.camera.fov) * Math.min(1, dt * 4); ctx.camera.updateProjectionMatrix(); } return true;
@@ -143,7 +151,7 @@ const stands = id => { try { const s = ctx.space.site, r = s.person && s.person(
 export const OURS = {};
 const how = id => { const d = PEOPLE[id]; return { emoji: d.emoji, color: d.colors.Top, person: stands(id) || undefined }; };
 export const tell = async (id, t, act) => { const p = stands(id); if (act && p && p.act) p.act(act); return X.quick ? 0 : dlgSay(PEOPLE[id].name, pick(t), how(id)); };
-export const ask = (id, t, list) => choose(PEOPLE[id].name, pick(t), list, how(id));
+export const ask = (id, t, list) => X.pick != null ? Promise.resolve(X.pick) : choose(PEOPLE[id].name, pick(t), list, how(id));
 
 /** A flat picture made by a drawing function (thrown away with the scene). */
 export function board(w, h, px, draw, o = {}) {

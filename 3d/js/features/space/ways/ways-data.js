@@ -3,7 +3,7 @@
 
 /** The five ranks and what a shift pays [okay, well] (an ordinary honest hour for each rank, as careers' other rows: scripts/money-benchmark.mjs). From rank 4 the shift IS a flight. */
 export const RANKS = ["Sweeper", "Ground crew", "Trainee", "Crew", "Captain"];
-export const PAY = [[84, 110], [112, 148], [138, 184], [165, 220], [200, 255]];
+export const PAY = [[80, 104], [106, 140], [130, 174], [156, 208], [184, 234]];
 export const SHIFT = { mins: [5, 7], calls: [3, 3] };
 
 /** How somebody moves up: nobody counts points at her, a person has seen her work. `good`: shifts that went well at this rank; the screw in Faivish's hand is worth two of them. */
