@@ -48,7 +48,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | arcade | not yet |
 | arrivals | not yet |
 | artblock | not yet |
-| atmos | not yet |
+| atmos | by eye: night rain, noon fog, night snow, dusk rain, up and down the lap: played, nothing wrong |
 | bank | not yet |
 | banter | not yet |
 | bigidea | not yet |
@@ -137,7 +137,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | landmarks | not yet |
 | lanes | not yet |
 | latelulu | not yet |
-| law | by hand in chases + robot (court, jail): 10 |
+| law | by hand in chases, court and jail on an upright phone, four reloads in the cell (same charges, same bail) + robot: 10. Open: a script error inside a law scene leaves her there, SKIP doesn't help, only the title (only seen by forcing one) |
 | life | not yet |
 | looktest | not yet |
 | lottery | not yet |
@@ -184,7 +184,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | roadster | by hand, 15 flights at random spots up and down the lap: 21, otherwise nothing wrong |
 | robbery | not yet |
 | roll | not yet |
-| route | not yet |
+| route | asked for spots with and without a warrant: 24 |
 | ruckus | not yet |
 | scandal | not yet |
 | seasons | not yet |
