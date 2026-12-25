@@ -143,7 +143,8 @@ module.exports = {
       t.check("the pause menu offers 'Leave the Parking Challenge'", await t.L(`!!document.querySelector('[data-pi="parkLeave"]')`));
       await t.L(`document.querySelector('[data-pi="parkLeave"]').click()`);
       t.check("…→ plain driving, right where she is", await t.until(`__lulu3d.state === "playing"`, "left via pause", 4000) && await g(`ctx.parking._debug.endStats.why === "quit"`));
-      await t.frames(30);
+      await t.frames(60);
+      t.check("…and it stays left: standing in the START box it isn't started again under her", await g(`ctx.state === "playing" && !ctx.parking.active`));
 
       // ── not unlocked: "Hold E to unlock" in the START box is his answer, not "get out of the car" (both are a held E) ──
       await t.L(`import("./js/core/save.js").then(m => { m.shared.update(x => { x.parkingUnlocked = false; }); m.wallet.add(1500); return true; })`);

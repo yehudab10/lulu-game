@@ -64,7 +64,7 @@ const LINES = {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 const S = { active: false, phase: "idle", t: 0, c: null, L: null, opts: {}, level: 0, lives: 3, chStars: 0, chCoins: 0, pops: [],
-    camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camYaw: 0, camInit: false, boxT: 0, offer: null, asking: false, holdT: 0, mark: null };
+    camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camYaw: 0, camInit: false, boxT: 0, offer: null, asking: false, rest: false, holdT: 0, mark: null };
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 const _a = {}, _b = {}, _c = {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -189,6 +189,7 @@ hook("update", (dt, P, controlsOn) => {
     if (ctx.state !== "playing") { if (S.offer) clearOffer(); return; }
     const c = controlsOn && solo() && !S.active ? hereCourse(30) : null;
     const lc = c ? local(c, _a) : null;
+    if (!(lc && inBox(lc))) S.rest = false;
     const there = !!(lc && inBox(lc) && ctx.car.speed < 1.4 && !(ctx.foot && ctx.foot.borrowed));
     if (!there) { if (S.offer) clearOffer(); S.boxT = 0; return; }
     if (!S.offer) {
@@ -203,6 +204,8 @@ hook("update", (dt, P, controlsOn) => {
     const turn = friends.turnAt(c);
     if (turn) { H.prompt(`🅿️ ${turn}'s turn — wait, then it's yours`); S.boxT = 0; return; }
     if (unlocked()) {
+        // (she just left a run and stands in the box: it isn't started again under her — out of the box and in again)
+        if (S.rest && !testRun()) { H.prompt("🅿️ Parking Challenge — pull out and back into the box to play again"); S.boxT = 0; return; }
         // stop in the box → level 1 (no button: she pulled up to the attendant)
         { const x = extTest(); H.prompt(x && x.label ? x.label : testRun() ? `🚗 Road test — stop in the box to start` : `🅿️ Parking Challenge — stop in the box to start`); }
         S.boxT = ctx.car.speed < 0.6 ? S.boxT + dt : 0;
@@ -271,7 +274,7 @@ function endRun(why) {
     say(c, pick(LINES[victory ? "win" : why === "lives" ? "over" : "left"]), 3.2);
     const grp = friends.bestLine();
     H.toast((victory ? `🏆 MASTER PARKER — all 10 levels! ★ ${st.stars} · +${st.coins} 💰` : why === "lives" ? `🅿️ Parking run over — level ${st.level} · ★ ${st.stars} · +${st.coins} 💰 (best: level ${best})` : `🅿️ Parking Challenge — you left the course (level ${st.level})`) + (grp ? ` · ${grp}` : ""), victory ? "gold" : "");
-    S.active = false;
+    S.active = false; S.rest = !!(why === "quit" && c && inBox(local(c, _a)));
     setRun(null);
     clearLevel(true);
     if (ctx.state === "parking") {
