@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-25 ──
+    { id: "mailbox-song", date: "2026-12-25", kind: "small", emoji: "📻", title: "They wrote a song about you",
+      text: "Route 9 Country is playing it. It's about a mailbox. It's about nine mailboxes. Two more new ones on Smooth 88.8." },
     { id: "they-blink", date: "2026-12-25", kind: "small", emoji: "👀", title: "Everybody's looking at you",
       text: "People turn their heads now. They blink. Their mouths move when they complain. It was easier when they didn't." },
     { id: "late-lulu", date: "2026-12-25", kind: "big", emoji: "🌊", title: "The late Lulu",

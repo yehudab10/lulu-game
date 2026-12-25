@@ -1,0 +1,15 @@
+// 🕯️🔁 THE BANK JOB AND THE RICH LIFE TOGETHER, by the REAL calendar and through a REAL reload: on a weekday they work, on Shabbos and Yom Tov none of them does and no job starts.
+// Then she has a ship, people of her own, a wreck and a job on the way, and the page is loaded again.
+const { kit: round } = require("../lib/rounds.js"), K0 = require("../lib/vanish.js"), B = K0.base("midwood");
+const IDS = ["bigshot", "yacht", "wrecks", "bigjobs", "gala", "gallery", "landlady", "outwork", "richcrime", "roadster", "bankjob", "heist", "regulars"];
+module.exports = Object.assign(B, { name: "richround", minutes: 5, query: `&enable=town,foot,homes,phone,pins,interiors,atmos,perks,seasons,shabbos,coney,storefronts,realestate,corporate,power,bank,law,heist,robbery,feds,highlife,cars,garage,${IDS.filter(x => x !== "bankjob").join(",")},chopper,dinner,jewels&randomCalls=0&evil=1`, save2d: Object.assign({}, B.save2d, { totalCoins: 900000 }),
+  async run(t) {
+    const g = t.game, K = K0.kit(t, "midwood"), R = round(t, IDS, ["next", "cars"]), boot = async () => { await K.boot(); await g(`(ctx.atmos.debug.freeze(true), ctx.atmos.debug.time("noon"), true)`); await R.date("2026-11-17T11:00"); await t.frames(20); };
+    const REST = { bankjob: "robbery/index.js#holy", feds: "feds/state.js#holy", bigshot: "bigshot/state.js#holy", gala: "gala/index.js#holy", yacht: "yacht/index.js#shut", gallery: "gallery/index.js#shut", bigjobs: "bigjobs/state.js#holy", outwork: "outwork/state.js#holy", wrecks: "wrecks/state.js#holy", richcrime: "richcrime/state.js#holy", highlife: "highlife/index.js#holy" };
+    await boot(); const all = (o, v) => Object.values(o).every(x => x === v), wd = await R.ask(REST); t.check("a weekday: everybody works", all(wd, false), JSON.stringify(wd));
+    const c0 = await g(`L3.wallet.coins`); for (const [d, n] of [["2026-11-21T11:00", "Shabbos"], ["2027-04-22T11:00", "Pesach, a Thursday"]]) { await R.date(d); await t.frames(60); const o = await R.ask(REST); t.check(`${n}: nobody does`, all(o, true), JSON.stringify(o)); t.check(`${n}: no bank job starts`, await t.L(`import("./js/features/heist/job.js").then(m => !!m.soloBlocked())`)); }
+    t.check("and no coin moved", await g(`L3.wallet.coins`) === c0, String(await g(`L3.wallet.coins`))); await R.date("2026-11-17T11:00"); await t.frames(20);
+    await g(`(ctx.bigshot.debug.hire("lemel"), ctx.bigshot.debug.hire("feitel"), ctx.yacht.debug.buy(0, "Oy Vessel"), ctx.wrecks.debug.fall && (ctx.wrecks.debug.fall(), ctx.wrecks.debug.buy()), ctx.bigjobs.debug.S.mins = 999, ctx.bigjobs.debug.offerNow(), Object.assign(ctx.roadster.debug.S, { how: "broom", papers: 1 }), true)`);
+    const had = await R.saved(); t.check("she has people, a ship, a wreck and a job waiting", !!(had.yacht && had.yacht.own != null && had.bigshot && had.wrecks && had.bigjobs && had.bigjobs.offer), JSON.stringify([had.yacht && had.yacht.own, had.bigjobs && had.bigjobs.offer, had.wrecks && Object.keys(had.wrecks)]).slice(0, 300));
+    await R.reload(boot);
+  } });

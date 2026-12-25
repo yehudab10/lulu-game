@@ -39,7 +39,8 @@ function build(root) {
         sea: { lines: ["↑ THE OCEAN", "(you can't miss it)"], bg: "#0277BD", fg: ["#FFFFFF", "#B3E5FC"] },
         surf: { lines: ["← THE BOARDWALK", "THE Q HOME →"], bg: "#1B5E20", fg: ["#FFFFFF", "#FFFFFF"] },
     });
-    const flat = (wd, d, x, z, y, mat, name) => { const g = new THREE.PlaneGeometry(wd, d); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; if (name) m.name = name; root.add(m); return m; };
+    // (in pieces of 60 m: one triangle 2.4 km long loses its depth where the lens cuts it, and the pavement came up through the sand)
+    const flat = (wd, d, x, z, y, mat, name) => { const g = new THREE.PlaneGeometry(wd, d, Math.ceil(wd / 60), Math.ceil(d / 60)); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; if (name) m.name = name; root.add(m); return m; };
     const std = (map, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: 0.92 }, o));
 
     // ── the boards: planks laid in a herringbone, a straight run down each edge ──
@@ -71,7 +72,7 @@ function build(root) {
     flat(2400, SAND.z1 - SAND.z0 + 1, 0, (SAND.z0 + SAND.z1) / 2, 0.04, S.sand[0], "Coney_sand");
     if (!low) flat(2400, 11, 0, SAND.z1 - 4.5, 0.05, S.sand[1]);
     const ripple = tile(256, 256, (g, W, HH) => { g.fillStyle = "#D2DEE4"; g.fillRect(0, 0, W, HH); for (let i = 0; i < 170; i++) { const x = R() * W, y = R() * HH, l = 10 + R() * 30; g.strokeStyle = R() < 0.5 ? "rgba(255,255,255,.55)" : "rgba(105,135,155,.38)"; g.lineWidth = 1 + R() * 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + (R() - 0.5) * 7, x + l, y); g.stroke(); } }, 130, 50);
-    const sg = new THREE.PlaneGeometry(4000, 1500, 1, 16); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.06, SEA.z0 - 2 + 750);
+    const sg = new THREE.PlaneGeometry(4000, 1500, 60, 16); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.06, SEA.z0 - 2 + 750);
     const n = sg.attributes.position.count, cols = new Float32Array(n * 3), c = new THREE.Color(), [a, b, d] = (w ? ["#7FA3A6", "#4C7487", "#33566E"] : ["#4FC0BE", "#1F78A8", "#1B5688"]).map(x => new THREE.Color(x));
     for (let i = 0; i < n; i++) { const dz = sg.attributes.position.getZ(i) - SEA.z0, u = Math.min(1, Math.max(0, dz / 110)), v = Math.min(1, Math.max(0, (dz - 110) / 600)); c.copy(a).lerp(b, u).lerp(d, v); cols.set([c.r, c.g, c.b], i * 3); }
     sg.setAttribute("color", new THREE.BufferAttribute(cols, 3));

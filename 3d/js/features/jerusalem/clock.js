@@ -13,7 +13,7 @@
 //     realIlHour) comes round again with a fast sky, and it is never Shabbos every three hours.
 //   ilHour(d?)      the hour on the street, fractional (14.5 = 2:30 pm) — the sky's; with no game day running (or for a given
 //                   date d) the real one.          realIlHour(d?)  Israel's real hour: for the calendar only.
-//   shabbosIL(d?)   Shabbos in Jerusalem (candles → havdala, by month; real).
+//   shabbosIL(d?)   Shabbos in Jerusalem (candles → havdala, by month; real); with no d, Yom Tov too (yomTovIL).
 //   thursdayNight() is tonight (or the night she is in) Israel's Thursday night? Real: Thursday 6 am → Friday 6 am.
 //   shukState(d?)   "open" | "crush" (Friday) | "closed" | "shabbos".   shukSign() the word on a closed stall, true now.
 //   IL.force        tests: { day, hour, month } pins Israel's clock — both of them (day 0 = Sunday).
@@ -41,8 +41,11 @@ export function ilHour(d) { if (d || (IL.force && IL.force.hour != null)) return
 // Jerusalem's candle-lighting by month (hours, local; 40 min before sunset, summer time included) — close enough for a game
 const CANDLES = [16.4, 16.85, 17.2, 18.75, 19.05, 19.3, 19.35, 19.0, 18.35, 17.55, 16.1, 16.05];
 export function candleHour(d) { const m = IL.force && IL.force.month != null ? IL.force.month : ilDate(d).getMonth(); return CANDLES[m]; }
-/** Shabbos in Jerusalem now: Friday from candle-lighting to Saturday's havdala (≈ candles + 1 h 25). */
+/** Yom Tov today (the seasons' calendar; a test that pins Israel's weekday pins this away too). */
+export const yomTovIL = () => { if (IL.force && IL.force.day != null) return false; try { const y = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(y && y.yomtov); } catch (e) { return false; } };
+/** Shabbos in Jerusalem now: Friday from candle-lighting to Saturday's havdala (≈ candles + 1 h 25). With no date asked for: Yom Tov too, everybody rests the same. */
 export function shabbosIL(d) {
+    if (!d && yomTovIL()) return true;
     const day = ilDay(d), h = realIlHour(d), c = candleHour(d);
     return (day === 5 && h >= c) || (day === 6 && h < c + 1.42);
 }
@@ -65,9 +68,11 @@ export function shukShut() {
     const s = shukState();
     return s === "shabbos" ? s : s !== "closed" ? "" : fridayOver() ? "friday" : ilDay() === 6 ? "sunday" : "night";
 }
+/** What a shut stall wishes on Yom Tov (nobody says "Chag Sameach" on Yom Kippur). */
+const chagIL = () => { const d = ctx.seasons.day().main; return d === "yomKippur" ? "G'MAR CHATIMA TOVA" : d === "roshHashana" ? "SHANA TOVA" : "CHAG SAMEACH"; };
 /** …as the word on its ✋. */
 export function shukSign() {
     const w = shukShut();
-    return w === "shabbos" ? "SHABBAT SHALOM — SHUTTERS DOWN" : w === "friday" ? "CLOSED · almost Shabbos" : w === "sunday" ? "CLOSED · opens Sunday" : `CLOSED · opens ${ilDay() === 5 ? 7 : 8} am`;
+    return w === "shabbos" ? `${yomTovIL() && ilDay() !== 6 ? chagIL() : "SHABBAT SHALOM"} — SHUTTERS DOWN` : w === "friday" ? "CLOSED · almost Shabbos" : w === "sunday" ? "CLOSED · opens Sunday" : `CLOSED · opens ${ilDay() === 5 ? 7 : 8} am`;
 }
-ctx.il = { regionNow, ilDate, ilDay, ilHour, realIlHour, shabbosIL, thursdayNight, shukState, shukShut, IL };
+ctx.il = { regionNow, ilDate, ilDay, ilHour, realIlHour, shabbosIL, yomTovIL, thursdayNight, shukState, shukShut, IL };

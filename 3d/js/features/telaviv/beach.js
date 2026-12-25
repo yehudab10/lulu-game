@@ -146,7 +146,8 @@ export function buildBeach(group) {
     //  evening's people · Fl: the fire + the wall's line of light · L: the light they throw)
     const S = new Parts(), D = new Parts(), F = new Parts(), E = new Parts(), Fl = new Parts(), L = new Patches(), Lf = new Patches();
     Lf.disc(FIRE.x, FIRE.z, 7.5, { k: 1.5, hex: "#ff9440" });
-    const flat = (w, d, x, z, y, mat) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); own.push(g, mat); return m; };
+    // (in pieces of 60 m, like Coney's: a triangle kilometres long loses its depth where the lens cuts it, and the ground shows through)
+    const flat = (w, d, x, z, y, mat) => { const g = new THREE.PlaneGeometry(w, d, Math.ceil(w / 60), Math.ceil(d / 60)); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); own.push(g, mat); return m; };
     // the Tayelet's paving (the whole street + its sidewalks), the sand, the wet sand
     flat(500, BEACH.PROM1 - BEACH.PROM0, 0, (BEACH.PROM0 + BEACH.PROM1) / 2, 0.075, new THREE.MeshStandardMaterial({ map: T.wave, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }));
     // (the sand keeps a warm glow of the promenade's lamps at night — under the night sky's green-blue fill it read as a lawn)
@@ -158,7 +159,7 @@ export function buildBeach(group) {
     // the land along the coast beyond the town's ends (sand-coloured, under the promenade line)
     for (const s of [-1, 1]) flat(1300, 120, s * 900, 10, 0.03, new THREE.MeshStandardMaterial({ color: "#D9D2C4", roughness: 1 }));
     // the SEA: shallow turquoise at the shore → deep blue far out (vertex colours), the ripple map scrolls
-    const sg = new THREE.PlaneGeometry(4000, 1600, 1, 16); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.06, BEACH.SHORE - 2 + 800);
+    const sg = new THREE.PlaneGeometry(4000, 1600, 60, 16); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.06, BEACH.SHORE - 2 + 800);
     const cols = new Float32Array(sg.attributes.position.count * 3), cA = new THREE.Color("#3FC1C9"), cB = new THREE.Color("#1F6FA8"), cC = new THREE.Color("#174E86"), c = new THREE.Color();
     for (let i = 0; i < sg.attributes.position.count; i++) { const dz = sg.attributes.position.getZ(i) - BEACH.SHORE; const u = Math.min(1, Math.max(0, dz / 60)), v = Math.min(1, Math.max(0, (dz - 60) / 600)); c.copy(cA).lerp(cB, u).lerp(cC, v); cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
     sg.setAttribute("color", new THREE.BufferAttribute(cols, 3));

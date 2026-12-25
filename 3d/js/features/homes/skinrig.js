@@ -33,14 +33,17 @@ export function townSkinWanted() {
 export const NECK = 0.03;       // (m above the shoulders: where a head's turn begins)
 const SLOT = { Top: 1, Bottom: 2, Hair: 3, Eye: 4, EyeShine: 4, Mouth: 5 };          // (4, 5: a face that blinks and speaks — pv.w = the height it closes round)
 let MAT = null;
+/** The street's clock for its blinking eyes (ci/glowup6): crowd.js moves it on. Each by the colours they wear, so nobody blinks in step. */
+export const BLINK = { value: 5 };
 /** The one material every skinned crowd template shares (vertex colours + per-instance slot colours + the limb turns). */
 export function skinMaterial() {
     if (MAT) return MAT;
     MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
     MAT.onBeforeCompile = sh => {
+        sh.uniforms.uBlink = BLINK;
         sh.vertexShader = sh.vertexShader
             .replace("#include <common>", `#include <common>
-attribute vec3 sp; attribute vec4 pv; attribute vec3 iTop; attribute vec3 iBot; attribute vec4 iHair;
+uniform float uBlink; attribute vec3 sp; attribute vec4 pv; attribute vec3 iTop; attribute vec3 iBot; attribute vec4 iHair;
 attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
 mat3 skRY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 mat3 skRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
@@ -63,8 +66,9 @@ if (skPt >= 1 && skPt <= 4) {
     skR = skW > 0.5 ? skM * skL : skM;
 } else if (skPt == 0) {
     // (the head: above the neck a Body vertex turns with iHair.w as well — bakeSkin gives it its share in sp.z)
-    skR = skRX(iB.z); mat3 skH = skRY(iHair.w * skW);
-    skT = skR * (skH * (position - piv)) + piv + vec3(0.0, iB.w, 0.0);
+    skR = skRX(iB.z); mat3 skH = skRY(iHair.w * skW); vec3 skF = position;
+    if (sp.x > 3.5 && sp.x < 4.5) { float q = fract(dot(iTop, vec3(12.9, 78.2, 37.7)) + dot(iBot, vec3(39.3, 11.1, 83.2)) + dot(iHair.xyz, vec3(7.7, 23.4, 61.9))), u = mod(uBlink + q * 9.0, 2.4 + q * 2.5); if (u < 0.15) skF.y = mix(pv.w, skF.y, max(0.12, abs(u / 0.075 - 1.0))); }
+    skT = skR * (skH * (skF - piv)) + piv + vec3(0.0, iB.w, 0.0);
     skR = skR * skH;
 } else if (skPt == 6) {
     // a skirt / a long coat (bakeSkin › drape): it hangs from the body and goes where BOTH legs go — over the lap of
@@ -80,7 +84,7 @@ objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
             .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5 && sp.x < 3.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair.xyz);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin9";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin10";
     return MAT;
 }
 
@@ -242,10 +246,12 @@ export function bakeSkin(template, colors = null) {
         return out;
 }
 
+// (read once: it is asked for every person every frame)
+const MID = !(typeof location !== "undefined" && /[?&]crowdmid=0\b/.test(location.search));
 /** 🔭 the far figure's numbers: from `at` m (± each person's own `stag`, so they don't all switch on one line), on a
  *  `cell`-m grid, normals bucketed by `nq` (0 = any way). Off: ?crowdmid=0. */
 export const FAR = { at: 15, stag: 2, cell: 0.05, nq: 0.7, medium: { cell: 0.055, nq: 0.5 }, low: { cell: 0.075, nq: 0.5 }, force: null,
-    on() { if (this.force != null) return this.force; try { return new URLSearchParams(location.search).get("crowdmid") !== "0"; } catch (e) { return true; } } };
+    on() { return this.force != null ? this.force : MID; } };
 
 /** 🔭 THE FAR FIGURE (ci/insides, the coordinator: "a cheaper far rig for the crowd … WITHOUT removing anyone"): the same
  *  baked figure with its vertices snapped to a `cell`-metre grid — the corners that land in one cell become one, the
