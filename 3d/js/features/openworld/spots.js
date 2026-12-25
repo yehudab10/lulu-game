@@ -13,6 +13,7 @@
 // (no new .glb: 2–4 draw calls a spot),
 // built when the town is entered and disposed with it. Placed from ctx.town.spot(…) — never fixed coordinates
 // (towns move: ci/oneworld).
+import { soon } from "../../core/soon.js";
 import * as THREE from "three";
 import { lensProp } from "../../core/lensfolk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -271,7 +272,8 @@ hook("update", (dt, P) => {
     SP.shown = show;
 }, 20);
 
-on("town:enter", () => { try { build(); } catch (e) { console.error("[openworld] spots", e); } });
+const up = () => { try { build(); } catch (e) { console.error("[openworld] spots", e); } };
+on("town:enter", e => { if (e && e.drove) soon("spots", up); else up(); });          // (driving in: in one of the next frames)
 on("town:leave", () => clear());
 on("title", () => clear());
 
