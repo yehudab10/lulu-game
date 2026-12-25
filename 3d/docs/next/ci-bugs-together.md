@@ -41,6 +41,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 34 | **She starts a group, sends the link from another app, and her phone loads the game again: "No party called ABCD", and the link she has just sent is dead** (the same for whoever comes back when all the others are gone) | a page that comes back to its own group found nobody and took it for a wrong code; now it leads the group again (`party/net.js › remember, electHost`) | `friendsreload` |
 | 35 | A reload more than a quarter of an hour after she had joined took her out of the group | the time was written down once, when she joined (`party/net.js › remember`) | read |
 | 36 | She came by a friend's link and left the group: the next reload took her straight back in | the link stayed in the address (`party/index.js › dropLink`) | `friendsreload` |
+| 37 | In a bar, a shul, a hospital, a school, a court: whoever was inside already when the group started never saw the friend who came in after her, nor the friend her | which copy of a room she is in goes by its door, written down only while a group was on (`together/index.js › DOOR`) | `roomjoinlate` |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
