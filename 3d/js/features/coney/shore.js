@@ -216,6 +216,7 @@ function tick(dt, t, p) {
     const k = nightK();
     glow(S.M); if (S.spill) S.spill.userData.night(k); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.55;
     const [rip, fo] = S.tex; rip.offset.set((rip.offset.x + dt * 0.005) % 1, (rip.offset.y - dt * 0.006) % 1); fo.offset.x = (fo.offset.x + dt * 0.008) % 1;
+    if (ctx.life && ctx.life.sea) { const q = ctx.car.pos, l = toLocal(q.x, q.z), e = toWorld(l.x, SEA.z0 + Math.sin(t * 0.5) * 1.9); ctx.life.sea(e.x, e.z, Math.max(0, -Math.cos(t * 0.5))); }      // (heard as the first strip runs up)
     S.foam.forEach((m, i) => { const a = t * 0.5 + i * 1.8; m.position.z = Math.sin(a) * 1.9; m.material.opacity = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(a + 1.2)); });
     // (the water carries the sky's own colour: gold at sunset, slate under cloud, near black at night)
     if (ctx.scene.fog) S.sea.material.emissive.copy(ctx.scene.fog.color).multiplyScalar(0.3);

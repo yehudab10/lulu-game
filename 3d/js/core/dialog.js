@@ -375,7 +375,8 @@ export function choose(name, text, options, opts = {}) {
             b.dataset.label = String(o).replace(/<[^>]*>/g, "");
             b.innerHTML = optionHtml(o);
             b.style.visibility = "hidden";
-            b.addEventListener("click", ev => { ev.stopPropagation(); pickOption(i); });
+            // (a finger that hurries the words along, or taps twice: the choices come up under it at that moment. It isn't an answer yet)
+            b.addEventListener("click", ev => { ev.stopPropagation(); if (ev.isTrusted && ev.pointerType !== "mouse" && cur && cur.up != null && performance.now() - cur.up < 300) return; pickOption(i); });
             b.addEventListener("pointerenter", () => setFocus(i, false));
             $opts.appendChild(b);
         });
@@ -503,6 +504,7 @@ function finishTyping() {
     $text.innerHTML = lineHtml(cur.segs, cur.full.length);
     if (cur.sing) mannerClass($text, { manner: "sing" });        // (the little drawn notes, once the line is all there)
     if (cur.options) {
+        cur.up = performance.now();
         [...$opts.children].forEach(b => { b.style.visibility = "visible"; });
         ui("toast");                                 // (the choices arriving)
         capOpts();

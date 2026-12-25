@@ -29,6 +29,8 @@ on("boot", () => {
     A.spatial.setMaxVoices(p.console || p.tv || coarse() ? 6 : 8);
 });
 
+/** Seconds into its buffer a whoosh is loudest (kinds.js: the envelope sin(π · 1.1 t / dur), dur 1.3 · 1.9). */
+const peakOf = truck => (truck ? 1.9 : 1.3) / 2.2;
 // ── traffic passing her: a whoosh timed so its peak lands as the car goes by ──
 function passing(dt) {
     const car = ctx.car, tr = ctx.traffic;
@@ -46,15 +48,15 @@ function passing(dt) {
         const v = (along - prev) / dt;                    // − = it's coming back toward her (she's overtaking), + = it's overtaking her
         if (Math.abs(v) < 5 || Math.abs(v) > 120) continue;
         const spec = c.kind === "truck" ? null : kindSpec(c.kind), truck = c.kind === "truck" || !!(spec && spec.len > 6.2);
-        const lead = truck ? 0.85 : 0.6;                  // ≈ the buffer's peak
+        const rate = 0.9 + Math.min(0.25, Math.abs(v) / 160), lead = peakOf(truck) / rate;       // (when the swell is at its top, at the pitch it's played)
         const tPass = -along / v;
         if (tPass < 0 || tPass > lead) continue;
         c.feelPassed = true;
         PASS.n++; if (truck) PASS.trucks++;
         if (!ready) continue;
         const g = Math.max(0.2, Math.min(1, (Math.abs(v) - 4) / 28)) * (Math.abs(side) < 4 ? 1 : 0.7);
-        A.spatial.play(truck ? "whooshTruck" : "whoosh", c.obj, { gain: g, rate: 0.9 + Math.min(0.25, Math.abs(v) / 160) });
-        PASS.last = { kind: c.kind, truck, v: +v.toFixed(1), side: +side.toFixed(1) };
+        A.spatial.play(truck ? "whooshTruck" : "whoosh", c.obj, { gain: g, rate, delay: Math.max(0, tPass - lead) });
+        PASS.last = { kind: c.kind, truck, early: +(tPass - lead).toFixed(3), v: +v.toFixed(1), side: +side.toFixed(1) };
     }
 }
 
