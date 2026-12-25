@@ -208,8 +208,8 @@ export async function play() {
         }
         if (b.cover) {
             const w = walker(b.cover.who, b.cover.from);
-            await waitFor(() => !w || Math.hypot(w.p.obj.position.x - CP.at.x, w.p.obj.position.z - CP.at.z) < 4);
-            if (!await lines(b.cover.approach, st)) return false;
+            await waitFor(() => st.done || !CP.at || !w || Math.hypot(w.p.obj.position.x - CP.at.x, w.p.obj.position.z - CP.at.z) < 4);
+            if (st.done || !await lines(b.cover.approach, st)) return false;      // (cut off while Raizy walks up — the title, an arrest: the wait never ended, and threw twenty times a second)
             const i = await choose("🤫 COVER FOR THEM!", b.cover.q, b.cover.options, { emoji: "😱" });
             if (st.done) return false;
             const j = Math.max(0, i);
