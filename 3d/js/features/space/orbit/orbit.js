@@ -26,7 +26,8 @@ export function altitude(T) { const a = 0.0034, b = 0.052, c = 0.17; if (T < 60)
 export const sunTurn = (o, night = 0) => { return DAWN.day - night * 1.35 + (o < 36 ? 0 : (o - 36) / RIDE.round * TAU); };
 /** One step of the sun of a flight. s = { a: its turn, v, side, go: 0 it stands | 1 toward the first dawn | 2 it goes round as it does }, rate = how fast time goes by */
 export function sunStep(s, dt, rate = 1) {
-    if (s.go === 1) { const d = DAWN.up - DAWN.lead / RIDE.round * TAU - s.a, v = clamp(d * 0.9, -0.21, 0.21); s.v += (v - s.v) * Math.min(1, dt * 1.4); s.a += s.v * dt; s.side += (DAWN.side - s.side) * Math.min(1, dt * 0.45); if (s.run && Math.abs(d) < 0.03) s.go = 2; } else if (s.go === 2) { s.a += dt * rate * TAU / RIDE.round; const w = s.to != null ? s.to : s.side; s.side += (w - s.side) * Math.min(1, dt * 0.05); }
+    if (s.go === 1) { const d = DAWN.up - DAWN.from - s.a, v = clamp(d * 0.9, -0.21, 0.21); s.v += (v - s.v) * Math.min(1, dt * 1.4); s.a += s.v * dt; s.side += (DAWN.side - s.side) * Math.min(1, dt * 0.45); if (s.run && Math.abs(d) < 0.03) s.go = 2; } else if (s.go === 2) { const q = s.a - DAWN.up, k = s.run && rate === 1 ? (q < 0 && q > -0.2 ? DAWN.from / DAWN.lead * RIDE.round / TAU : q < 0.75 && q >= 0 ? 0.5 + 3.2 * sm(q / 0.10) : 1) : 1; s.a += dt * rate * k * TAU / RIDE.round;      // (slowly up to the edge, then the morning comes over the sea)
+         const w = s.to != null ? s.to : s.side; s.side += (w - s.side) * Math.min(1, dt * 0.05); }
     return s;
 }
 /** → sun in scene axes, a little to her right */

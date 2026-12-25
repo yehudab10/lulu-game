@@ -15,7 +15,7 @@ import { Actor } from "./actor.js";
 import { Float } from "./float.js";
 import { roomMat } from "./room.js";
 import { inRoom } from "./cabin.js";
-import * as Hum from "./hum.js";
+import * as Hum from "../after/sound.js";
 import { wire } from "./walk.js";
 
 const V3 = THREE.Vector3, _v = new V3(), _w = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new V3(), _e = new THREE.Euler(), X0 = 3.45 - DOCK.x, L = W.st;
@@ -117,7 +117,7 @@ export function leave(r) { r.leaving = true; r.talk = []; press(r, ""); door(r, 
 setHome(r => { if (r.leaving || r.re) return; if (r.phase === "dock" || r.phase === "through") return; if (r.at === "out" && r.reelIn) { r.reelIn(r, true); return; } if (r.at === "room") { if (["room"].includes(r.phase)) leave(r); return; } homeNow(r); });
 PH.leave = (r, dt) => {
     orbit(r, dt); talking(r, dt); r.floaty += dt; r.stn.shut(1 - sm(r.t / 1.2)); const F = r.fl; host(r, dt, r.at === "room" ? _w.copy(F.c) : null); if (r.t < 1.3) { F.look(dt, 0); F.step(dt, 0, 0); F.put(r.her.obj); r.act.set("float", 1, 6); const [a, b] = F.eye(tall()); r.lens.in(r.stn.g); r.lens.shot(a, b, tall() ? 72 : 62, 3); return; }
-    if (!r.path) { r.out.room.attach(r.her.obj); r.her.obj.rotation.reorder("YXZ"); r.path = track0(r, true); r.t1 = r.t; } const was = r.t; r.t -= r.t1; const done = fly(r, dt, 8); r.t = was; r.at = r.lens.c.x < 4.6 ? null : r.at; if (r.lens.c.x < 2.4) { r.sw = Math.min(1, (r.sw || 0) + dt / 1.2); r.cab.swing(1 - sm(r.sw)); if (r.sw >= 1) once(r, "shut2", () => { Hum.thunk(0.3); rumble(0.3, 0.4, 100); }); }
+    if (!r.path) { r.out.room.attach(r.her.obj); r.her.obj.rotation.reorder("YXZ"); r.path = track0(r, true); r.t1 = r.t; } const was = r.t; r.t -= r.t1; const done = fly(r, dt, 8); r.t = was; r.at = r.lens.c.x < 4.6 ? null : r.at; if (done || r.lens.c.x < 2.4) { r.sw = Math.min(1, (r.sw || 0) + dt / 1.2); r.cab.swing(1 - sm(r.sw)); if (r.sw >= 1) once(r, "shut2", () => { Hum.thunk(0.3); rumble(0.3, 0.4, 100); }); }
     if (done && r.sw >= 1) { const c = r.cab.group; c.attach(r.her.obj); r.her.obj.rotation.reorder("YXZ"); r.at = null; r.away = r.stn.g; r.awayT = 0; r.slide = slide; r.lens.in(c); homeNow(r); }
 };
 /** It lets go and slides off while she straps in. */
