@@ -74,10 +74,10 @@ export async function goOn(rt, o) {
         if (!o.quiet) { await rt.say(WHO, P.say, { emoji: "🎭", person }); const w = ch.moments.filter(m => m.k === "line"); if (w.length) await rt.say(WHO, `Your ${w.length > 1 ? "lines" : "line"}. Say it back in your head: ${w.map(m => `"${m.right}"`).join(" … ")}`, { emoji: "📜", person }); await rt.say(WHO, house.say, { emoji: "🎟️", person }); }
         if (o.real && state().P.n !== n) return null;
         const back = rt.lulu.obj.position.clone(), yaw = rt.lulu.obj.rotation.y; let off = null, end = null, clock = ch.segs[0][0] - 2.2, seg = 0, jump = false, hook = null, hookT = 0, quitT = 0; const segs = ch.segs.map(q => q.slice()), last = segs[segs.length - 1]; if (last[1] > S_.len - 17) last[1] = S_.len - 3.5; else segs.push([S_.len - 17, S_.len - 3.5]);      // (…and the bows)
-        if (!o.real) { force.t = { show: o.show, t: clock, n }; }
+        if (!o.real) { force.t = { show: o.show, t: clock, n }; B.private = true; }
         await new Promise(res => dissolve(() => { off = wear(rt.lulu, P.wear); res(); }));
         const play = new Play({ moments: ch.moments, mood: stage0.mood != null ? stage0.mood : 0.5, house: house.id, now: () => state().t, on: (k, m, ok) => event(rt, play, k, m, ok) });
-        B.role = { who: P.who, real: !!o.real, rung: o.rung, play, tick: dt => shadow(rt, P.who, play, dt) };
+        B.play = play; B.role = { who: P.who, real: !!o.real, rung: o.rung, play, tick: dt => shadow(rt, P.who, play, dt) };
         B.role.t0 = 0; const cam = { s: 0 }; rt.camFn = (r, dt, snap) => camera(r, dt, snap, cam);
         await rt.runMode({
             up: "WALK OFF",
@@ -93,12 +93,12 @@ export async function goOn(rt, o) {
             },
         });
         play.end(); const res = end === "walk" ? null : o.own ? C.verdict({ mood: play.mood, acc: play.acc, hooked: end === "hook" }) : C.played(c, { rung: o.rung, mood: play.mood, acc: play.acc, hooked: end === "hook", real: o.real }, Date.now());
-        await new Promise(r2 => dissolve(() => { if (hook) hook.userData.drop(); off(); B.role = null; rt.camFn = null; rt.luluPose = null; if (!o.real) force.t = null; rt.lulu.obj.position.copy(back); rt.lulu.obj.rotation.y = yaw; r2(); }));
+        await new Promise(r2 => dissolve(() => { if (hook) hook.userData.drop(); off(); B.role = null; B.private = false; rt.camFn = null; rt.luluPose = null; if (!o.real) force.t = null; rt.lulu.obj.position.copy(back); rt.lulu.obj.rotation.y = yaw; r2(); }));
         if (!res) { saveSoon(); if (!o.quiet) await rt.say(WHO, "You walked OFF? In the middle? …There's a door for that. It's in act three.", { emoji: "🎭", person }); return null; }
         if (o.own) return res; S.on = null; saveSoon(); const pay = payCareer(res.want, "on stage at the Schmaltz", res.q !== "flop"); emit("broadway:played", { show: o.show, rung: o.rung, q: res.q, fame: res.fame, real: !!o.real, pay: pay.n }); emit("stat", { id: "onStage", n: 1 });
         if (!o.quiet) { applause(1.4, 0.3); await rt.say(WHO, pick(L.q[res.q]), { emoji: { flop: "🪝", poor: "😬", okay: "🙂", good: "😄", great: "🌟" }[res.q], person }); if (res.up) { SFX.rimshot(); await rt.say(WHO, L.up[C.RUNGS[c.r].id], { emoji: "🌟", person }); } }
         return Object.assign(res, { pay: pay.n });
-    } catch (e) { console.error("[broadway] on stage", e); R.err = R.err || "onstage: " + String((e && e.stack) || e).slice(0, 400); if (!o.real) force.t = null; B.role = null; rt.camFn = null; return null; } finally { rt.busy = false; document.body.classList.remove("bw-play", "bw-pick"); const r = document.getElementById("bwPlay"); if (r) r.classList.remove("on", "pick"); }
+    } catch (e) { console.error("[broadway] on stage", e); R.err = R.err || "onstage: " + String((e && e.stack) || e).slice(0, 400); if (!o.real) force.t = null; B.private = false; B.role = null; rt.camFn = null; return null; } finally { rt.busy = false; document.body.classList.remove("bw-play", "bw-pick"); const r = document.getElementById("bwPlay"); if (r) r.classList.remove("on", "pick"); }
 }
 /** A press that mattered. */
 function event(rt, play, k, m, ok) {

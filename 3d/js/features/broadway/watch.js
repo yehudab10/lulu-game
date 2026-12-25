@@ -92,7 +92,7 @@ export function seatMode(rt, o) {
             if (S.pose === "laugh" && r.lulu.acting !== "laugh") r.lulu.act("laugh"); if (S.pose === "candy" && r.lulu.acting !== "squeeze") r.lulu.act("squeeze", 1.4); if (S.pose === "shout" && r.lulu.acting !== "point") r.lulu.act("point", 1.2);
             return o.tick(dt, S) === true;
         },
-        stop(r) { bar.classList.remove("on"); document.body.classList.remove("bw-seat", "bw-dark"); r.camFn = null; r.luluPose = null; r.data.seatS = null; o.cap.clear(); },
+        stop(r) { bar.classList.remove("on"); document.body.classList.remove("bw-seat", "bw-dark", "bw-hint"); r.camFn = null; r.luluPose = null; r.data.seatS = null; o.cap.clear(); },
     };
 }
 function camera(rt, dt, snap, S, o) {

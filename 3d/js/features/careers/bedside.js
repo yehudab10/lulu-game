@@ -94,7 +94,7 @@ function callIn() {
             else if (sh) H.toast(nurse().radio[sh.i % nurse().radio.length], "", { key: "careers:radio" });
         } });
 }
-on("interior:exit", () => { BS.rec = null; BS.chart = null; BS.pat = null; hideSheet(); hideRing(); });
+on("interior:leave", () => { BS.rec = null; BS.chart = null; BS.pat = null; hideSheet(); hideRing(); });
 
 // ── the play ──
 /** Bed four, played: → "well" | "okay" | "bad" (null if the room closed under it). */

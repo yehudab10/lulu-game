@@ -187,7 +187,9 @@ defineInterior({
     build(rt) { try { build(rt); } catch (e) { fail("build", e); } },
     tick(rt, dt) { try { tick(rt, dt); } catch (e) { fail("tick", e); } },
     shareBits: F.shareBits, mate: F.mate,
-    dispose(rt) { const B = rt.data.bw; R.rt = null; F.clearUp(); hold(false); if (!B) return; if (A.setMusicMuffle) A.setMusicMuffle(0); B.cap.clear(); document.body.classList.remove("bw-seat", "bw-dark"); if (B.pit) B.pit.stop(); if (B.st) B.st.dispose(); if (B.D && B.D.dispose) B.D.dispose(); rt.data.bw = null; },
+    dispose(rt) { const B = rt.data.bw; R.rt = null; F.clearUp(); hold(false); if (!B) return; if (A.setMusicMuffle) A.setMusicMuffle(0); B.cap.clear(); document.body.classList.remove("bw-seat", "bw-dark");
+        // (gone in the middle of her own part: arrested, taken home, the title screen. The three keys stayed on every screen after it, and the house's clock stood still at the bus's private show)
+        if (B.play) B.play.end(); if (B.private) force.t = null; if (B.pit) B.pit.stop(); if (B.st) B.st.dispose(); if (B.D && B.D.dispose) B.D.dispose(); rt.data.bw = null; },
 });
 on("pause", ({ paused }) => { if (R.rt) pause(paused); });
 export { seatFor, stageFor, tick as debugTick, sit, skip, shared, force, eyeOf, HALF, CHAT, ROWS };
