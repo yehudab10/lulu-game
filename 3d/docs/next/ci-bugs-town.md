@@ -21,6 +21,7 @@ that doesn't exist in the running game, events nobody sends.
 14. **Buying at the bakery, the pizza shop and the market's counters** threw the lens 11 m back: the counter was a stamp under a blank wall. It stays with her. Tests `shops3`, `market`.
 15. **One robbery cut off (the title in the middle of the till) and no robbery anywhere started again** until the page was reloaded: `RB.job` was only cleared after a wait that never ends once the room is gone. All five jobs inside rooms. Test `robbery`.
 16. **Games in rooms went on listening after she was taken out of them**: Tunkel's plates, Dr. Lulu's chair, three of the villain jobs, both safes, the boss's hands, the late-notice counter, two in the wreck. Taps scrubbed an invisible plate, number keys turned an invisible safe. New `rt.onGone(fn)` in the rooms engine. Test `kugel`.
+17. **Mottel's cases of stock said "0 each"**; they cost 34. Test `route`. (Looked at every line of text in the game that is handed a value it doesn't use: the only one.)
 
 Until 25 Dec 22:15 my pages ran without the features that name themselves in a test (farm, animals, market, phonestore, soldiers, react, secretary, Manhattan and more). What was only played before that is played again.
 
