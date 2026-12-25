@@ -15,6 +15,7 @@ import { bakeGeometry as bake } from "./merge.js";
 import { keep } from "./core/kept.js";
 import { FrameTime } from "./core/groups.js";
 import { thin } from "./core/thin.js";
+import { madeOf } from "./core/onedraw.js";
 
 /** Distance (m) beyond which a model shows its far copy; quality tiers scale it (core/quality.js). */
 export const LOD = { dist: 60 };
@@ -89,7 +90,8 @@ class FarLod {
         let entry = cache.get(key);
         if (!entry) {
             const list = src ? src.map(e => bake(e.g, e.m, _c.copy(e.c)))
-                : parts.map(o => bake(o.geometry, _m.multiplyMatrices(_inv, o.matrixWorld), _c.copy(o.material.color)));
+                : parts.flatMap(o => { const from = madeOf(o.geometry), at = _m.multiplyMatrices(_inv, o.matrixWorld).clone();          // (a wheel in one piece: each part in its own paint)
+                    return from ? from.map(p => bake(p.geometry, _m.multiplyMatrices(at, p.local), _c.copy(p.material.color))) : [bake(o.geometry, at, _c.copy(o.material.color))]; });
             let geo = mergeGeometries(list, false);
             for (const g of list) g.dispose();
             if (!geo) return false;
