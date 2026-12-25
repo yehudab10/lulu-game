@@ -32,11 +32,18 @@ Shared with `ci/glowup6` (2026-12-25): it owns core/ (renderer, quality, camera)
   - The raid ends on her and the crate, not on the back of her head. The shared taxi cuts from the windshield to a face. The balloons on the beach and the goat-hair tent no longer fill the picture.
   - Off the road her car no longer vanishes in its own dust (`car.js`: by the second, thinner near the lens).
   - The boss's nap on a wide screen: Leah's head filled the picture (`bossnap/play.js`).
-- Memory, ten visits there and back (2 → 10): City Hall, Kilometer 101, the station, the Tel Aviv flat, Lou's room: flat. Mr. Swain, the client on her corner, the umbrella table and Mrs. Zilberquit together: +50 shapes, +1 MB, levelling off, textures flat after the 6th. Not measured: the shared taxi's cabin (needs a ride to get in), Mr. Grubman (the script did not see him stand), weave's and insure's street people.
-- Desktop 1280x720: 24 files looked at. `gala`'s "whole chart" check only knows phone sizes: red there, the chart is whole.
+- Memory, ten visits there and back (2 → 10): City Hall, Kilometer 101, the station, the Tel Aviv flat, Lou's room: flat. Mr. Swain, the client on her corner, the umbrella table and Mrs. Zilberquit together: slice 5. The rest: slice 5.
+- Desktop 1280x720: 24 files looked at. `gala`'s "whole chart" check only knew phone sizes (slice 5).
 - Night: the five street spots of the dark round, readable.
 - `darkround` (new test): the whole dark round switched on, by the REAL calendar (a weekday: they stand there; Shabbos: nobody does, no coin moves) and through a REAL reload in the middle of four stories.
 - `roomsign`: the test was stale (no line about borrowing a car when her own stands there is right); fixed, with a check for the other half.
+- Slices 3 + 4 (4a204ce6) are on main.
+- **Slice 5: the other three groups by night, on Shabbos and through a reload.**
+  - Yom Tov in Israel: the shuk, the Dead Sea, the beach job, the building office, the station and the guys' phone calls only knew Shabbos and stayed open. `ctx.il.shabbosIL()` with no date now says yes on Yom Tov too (`jerusalem/clock.js › yomTovIL`); a shut stall says CHAG SAMEACH; the shared taxi keeps its own card for each.
+  - `ilround`, `richround` (new tests, `scripts/lib/rounds.js`): by the real calendar a weekday, Shabbos and a Thursday that is Pesach; then something of hers in each saved story and a real reload.
+  - `SMOKE3D_HOUR=21.5` holds any test file's sky at that hour. 36 files of Israel, the bank job and the rich life filmed so: all readable, nothing to fix.
+  - Memory: `darkstreet` (eight rounds past every street person of the dark round, Mr. Grubman and weave's three included) and `sherutleak` (ten rides): nothing of theirs stays. The shapes that crept up were the world's own, seen for the first time (clouds, a train, planes, passing cars). Insurance has no street people. The taxi leaves one bare material (no picture, no shape) a round trip: owner not looked for.
+  - `gala`'s chart check asks the real screen size.
 
 ## Seen, not fixed
 - `ruckus` ("she winds up again") is flaky on clean main too: 2 of 3 runs red there, 2 of 4 on this branch.
