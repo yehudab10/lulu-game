@@ -28,12 +28,13 @@ ${COMMON}
 vec4 pic(sampler2D t, vec2 u, vec2 dx, vec2 dy) { return textureGrad(t, u, dx, dy); }
 vec2 ball(vec3 p) { return vec2(atan(p.x, p.z) / (2.0 * PI) + 0.5, asin(clamp(p.y, -1.0, 1.0)) / PI + 0.5); }
 void grads(vec2 u, out vec2 dx, out vec2 dy) { vec2 v = vec2(fract(u.x + 0.5) - 0.5, u.y); vec2 a = dFdx(u), b = dFdy(u), c = dFdx(v), d = dFdy(v); dx = abs(a.x) < abs(c.x) ? a : c; dy = abs(b.x) < abs(d.x) ? b : d; }
+float gFlat;      // 1 = she looks down on them; toward the rim they close up to one soft band (their small lumps would draw thin arcs there)
 float cloudAt(vec2 u, vec2 dx, vec2 dy, vec2 q, vec2 qx, vec2 qy, float more) {
     float m = pic(tCloud, u, dx, dy).r; if (m < 0.03) return 0.0; float d = textureGrad(tDet, q, qx, qy).r;
 #if TIER > 0
     if (more > 0.5) d = d * 0.52 + textureGrad(tDet, q * 5.0 + 0.37, qx * 5.0, qy * 5.0).r * 0.48;
 #endif
-    float e = m + (d - 0.5) * 1.05 * smoothstep(0.02, 0.22, m) * (1.15 - m); return smoothstep(0.13, 0.98, e) * smoothstep(0.03, 0.12, m);
+    d = 0.5 + (d - 0.5) * gFlat; float e = m + (d - 0.5) * 1.05 * smoothstep(0.02, 0.22, m) * (1.15 - m); return smoothstep(0.13, 0.98, e) * smoothstep(0.03, 0.12, m);
 }
 void main() {
     vec3 d = normalize(vD), o = uO; float b = dot(o, d); vec3 pp = o - b * d; float ip = length(pp), w = max(fwidth(ip), 1e-6);
@@ -53,7 +54,7 @@ void main() {
         float f0 = pic(tForm, u, ux, uy).r, polar = smoothstep(0.80, 0.97, abs(q.y)), fm = f0 + (fine - 0.5) * 0.125 * smoothstep(0.96, 0.80, abs(q.y)), soft = 0.010 + 0.075 * polar, land = smoothstep(0.5 - soft, 0.5 + soft, fm), high = clamp((fm - 0.7) / 0.3, 0.0, 1.0);
         vec3 east = normalize(cross(vec3(0.0, 1.0, 0.0), q) + 1e-5), north = cross(q, east), ls = uM * uSun, lv = uM * d;
         // clouds: a shell a little higher, so they slide over the ground, and their shadow lies where the sun puts it
-        vec3 qc = q; { float ic2 = AIRC * AIRC - ip * ip; vec3 pc = pp - d * sqrt(max(0.0, ic2)); qc = uM * normalize(pc); } float ca = uTurn; vec3 qr = vec3(qc.x * cos(ca) + qc.z * sin(ca), qc.y, qc.z * cos(ca) - qc.x * sin(ca)); vec2 uc = ball(qr), cx, cy; grads(uc, cx, cy);
+        vec3 qc = q; { float ic2 = AIRC * AIRC - ip * ip; vec3 pc = pp - d * sqrt(max(0.0, ic2)); qc = uM * normalize(pc); } float ca = uTurn; vec3 qr = vec3(qc.x * cos(ca) + qc.z * sin(ca), qc.y, qc.z * cos(ca) - qc.x * sin(ca)); vec2 uc = ball(qr), cx, cy; grads(uc, cx, cy); gFlat = smoothstep(0.05, 0.40, mv); { float wide = mix(3.2, 1.0, gFlat); cx *= wide; cy *= wide; }
         float mc = log(tan(PI * 0.25 + 0.5 * asin(clamp(qr.y, -0.985, 0.985)))) / (2.0 * PI); vec2 g = vec2(uc.x, mc) * 30.0, gx = vec2(cx.x, dFdx(mc)) * 30.0, gy = vec2(cy.x, dFdy(mc)) * 30.0; float cl = cloudAt(uc, cx, cy, g, gx, gy, uFull);
         float cosl = max(0.15, sqrt(1.0 - qr.y * qr.y)); vec2 toSun = vec2(dot(ls, east), dot(ls, north)) / max(0.10, abs(mu) + 0.02); toSun *= min(1.0, 5.0 / (length(toSun) + 1e-4));      // (in heights of cloud, along the ground)
         vec2 st = vec2(toSun.x / cosl, toSun.y) * 0.0011; vec2 su = vec2(st.x / (2.0 * PI), st.y / PI), sg = vec2(st.x, toSun.y * 0.0011 / cosl) / (2.0 * PI) * 30.0; float cl2 = cl, shade = 1.0; if (mu > -0.09 && cl > 0.02) {
@@ -86,7 +87,7 @@ void main() {
         float dark = smoothstep(0.045, -0.13, mu); if (dark > 0.0) { float li = 0.0; if (fm > 0.47) li = pic(tLight, u, ux, uy).r; li = li * li * 1.15 + li * 0.10; float grit = 0.30 + 1.15 * det.b + 1.5 * det2.b * det.b; vec3 lamp = mix(vec3(1.0, 0.43, 0.13), vec3(1.0, 0.80, 0.52), smoothstep(0.10, 0.75, li));
             ground += lamp * li * grit * dark * uGlowK * (1.0 - 0.88 * cl); ground += vec3(0.010, 0.017, 0.034) * dark * uNight * mix(0.35, 1.0, land); }
         // the clouds themselves: lit from the side they face, thicker = whiter, pink where the day ends
-        float relief = clamp(0.74 + (cl - cl2) * mix(1.7, 1.15, ml), 0.22, 1.5), thin = smoothstep(0.1, 0.95, cl); vec3 cc = mix(vec3(0.62, 0.70, 0.82), vec3(1.0), thin) * (sunK * AIRSUN * (0.42 + 0.58 * smoothstep(0.0, 0.75, mu + 0.05)) * relief * 0.62 + sky * 0.9 * smoothstep(0.0, 0.3, mu)) + vec3(0.020, 0.030, 0.055) * dark * uNight;
+        float relief = clamp(0.74 + (cl - cl2) * mix(1.7, 1.15, ml) * (0.35 + 0.65 * gFlat), 0.22, 1.5), thin = smoothstep(0.1, 0.95, cl); vec3 cc = mix(vec3(0.62, 0.70, 0.82), vec3(1.0), thin) * (sunK * AIRSUN * (0.42 + 0.58 * smoothstep(0.0, 0.75, mu + 0.05)) * relief * 0.62 + sky * 0.9 * smoothstep(0.0, 0.3, mu)) + vec3(0.020, 0.030, 0.055) * dark * uNight;
         cc += vec3(0.62, 0.74, 1.0) * uFlash.w * exp(-dot(q - uFlash.xyz, q - uFlash.xyz) * 1400.0) * cl * dark * (0.5 + det.r); ground = mix(ground, cc, cl * 0.97);
     }
     // ── the air in front of it: a few steps through the part that counts
