@@ -534,7 +534,7 @@ function inFlow() { return N.want && (PARTY_STATES.has(ctx.state) || ((ctx.state
 function followActivity() {
     const A = N.A;
     if (!A || !N.connected || !inFlow() || ctx.dialogOpen) return;
-    if (!N.host) return;                               // no host heard yet
+    if (!N.host || noRoom()) return;                   // no host heard yet, or no room for her: she isn't taken there first and turned away after
     if (A.k === "lobby") {
         if (openRun()) { P.actId = A.id; return; }    // (her own run: never pulled into a lobby screen — a game is an invitation)
         if (ctx.state !== "partyLobby") goLobby();
@@ -2142,8 +2142,9 @@ function frame() {
         // (joined from the title / after a game: her own run just started at home — now the teleport to the friend)
         if (P.lightPending && openRun() && N.A && N.A.id === P.lightPending.id) lightEnter(P.lightPending);
         // full? (the host's roster has no room for us)
-        if (N.connected && N.host && !N.isHost && N.roster.length >= NET.MAX_PLAYERS && !N.roster.includes(N.uid) && performance.now() - N.connectedAt > 4000) {
-            leave(); H.toast("😕 Too many friends there already (8 max)", "red"); return;
+        if (noRoom() && performance.now() - N.connectedAt > 4000) {
+            // (from the middle of her own run she goes on with it: it was thrown away, and she stood on the title)
+            leave(!onOwnRun()); H.toast("😕 Too many friends there already (8 max)", "red"); return;
         }
         onRoad = !ctx.view && N.A.k !== "lobby";
         R.updateCars(dt, showCar, decorate, frameOf);
@@ -2166,6 +2167,7 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
+const noRoom = () => N.connected && !!N.host && !N.isHost && N.roster.length >= NET.MAX_PLAYERS && !N.roster.includes(N.uid);
 let onRoad = false;
 /** Draw this friend on the road? (same activity, actually driving / parked, and we're looking at the road) */
 // (gone = her line closed and she isn't back in a moment, or nothing heard for as long as she counts as a member. Her record is kept 30 – 90 s in
@@ -2230,6 +2232,7 @@ on("party:player", e => {
  *  own run she stays right where she is (ctx.group.leave), back in the everyone world where her friends can see her and
  *  join her again. A host still waiting for her first friend is left alone. One quiet line, no pop-up. */
 const SOLO_MS = 15000;
+const onOwnRun = () => openRun() || ctx.state === "interior" || (!!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && ctx.state !== "title" && ctx.state !== "partyLobby");
 const SOLO = { since: 0 };
 function soloTick() {
     if (!N.want || !N.connected) { SOLO.since = 0; return; }
@@ -2250,7 +2253,7 @@ function soloTick() {
     SOLO.since = 0;
     // (her OWN run goes on in any scene of it — a cell, the courtroom, the ER, a cutscene: ci/arrestfix — a group that
     //  dissolved mid-court went to the TITLE, the trial and her run with it; partners2's "court alone → out")
-    const own = openRun() || ctx.state === "interior" || (!!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && ctx.state !== "title");
+    const own = onOwnRun();
     if (ctx.group && ctx.group.leave && own) ctx.group.leave(); else leave(!own);
     H.toast("👯 Nobody else is here now — you're playing on your own.", "", { prio: 1, key: "party:roster" });
     emit("party:dissolved", { why: "alone" });

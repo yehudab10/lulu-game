@@ -487,13 +487,16 @@ export function fresh(p, ms = 2500) {
     const age = now() - p.lastRecv;
     return age < ms || ((p.f & 16) && age < 60000);
 }
+/** A line that goes and is back in a second or two (wifi to mobile, a tunnel) isn't somebody leaving. The list dropped her that instant, and whatever looked at
+ *  it just then was over for good: Cops & Robbers for everybody, a chase together, her place in a game that was starting, a job she had offered. (After 5 s: "X left".) */
+const BLINK_MS = 4500;
 /** Present party members (in the roster, connected), me included, in roster order. */
 export function members() {
     const out = [];
     for (const u of N.roster) {
         if (u === N.uid) { out.push(u); continue; }
         const p = N.players.get(u);
-        if (p && !p.left && now() - p.lastRecv < 20000) out.push(u);
+        if (p && (!p.left || now() - p.leftAt < BLINK_MS) && now() - p.lastRecv < 20000) out.push(u);
     }
     if (!out.includes(N.uid)) out.push(N.uid);
     return out;

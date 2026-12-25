@@ -682,7 +682,8 @@ function endGameNow() {
     const g = getG();
     if (!g || g.ph !== "go" || !isHost()) return false;
     const ng = clone(g); ng.ph = "done"; ng.endAt = Math.round(now()); ng.cut = true;
-    if (ng.k === "kugel") { ng.held[ng.it] = (ng.held[ng.it] || 0) + Math.max(0, Math.round(now() - ng.since)); ng.loser = ng.it; }
+    // (whoever has it now had it until now: called off early, the cop of the whole game "was the cop the least" and won)
+    if (ng.held) { ng.held[ng.it] = (ng.held[ng.it] || 0) + Math.max(0, Math.round(now() - ng.since)); if (ng.k === "kugel") ng.loser = ng.it; }
     setG(ng);
     return true;
 }
