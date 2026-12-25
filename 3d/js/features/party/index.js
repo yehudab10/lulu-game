@@ -119,7 +119,7 @@ ctx.party = {
     get activity() { return N.A; },
     /** Playing with a friend is possible here (online, the relay set) — the 📱 👯 rows' on/off. */
     get allowed() { return NET.allowed(); },
-    hostParty, hostRoam, joinParty, leave,
+    hostParty, hostRoam, hostAndInvite, joinParty, leave,
     /** Join by code; opts.with = the uid to land next to (features/friends' one-tap JOIN). */
     join: (code, opts) => { if (opts && typeof opts.with === "string" && /^[A-Za-z0-9_-]{1,24}$/.test(opts.with)) P.with = opts.with; return joinParty(code); }, openHub, openJoin: code => openJoin(code || ""),
     /** Share / copy the invite link (it lands friends right next to ME in Free Roam). → a promise of the message. */
@@ -313,6 +313,17 @@ function hostParty(opts = {}) {
 }
 /** 🌍 Hang out: host straight into Free Roam (friends who open the link land right next to you). */
 function hostRoam() { return hostParty({ act: ACTS.roam ? "roam" : null }); }
+/** "📤 Play with a friend: send a link": the group, and then really the link (👯 › Add a friend did it; from the title, a dead link and 📍 Nearby the
+ *  group opened and nothing said how anybody could come). */
+async function hostAndInvite() {
+    if (hostRoam() === false) return false;
+    const code = N.code;
+    for (let i = 0; i < 60 && !(N.connected && N.code === code && N.A.k === "roam"); i++) { if (!N.want) return false; await new Promise(r => setTimeout(r, 250)); }
+    if (!N.connected || N.code !== code) return false;
+    const msg = await U.shareInvite(N.code, N.uid);
+    if (msg) H.toast(msg, "pink", { prio: 2 });
+    return true;
+}
 function joinParty(code) {
     code = String(code || "").toUpperCase();
     if (!NET.allowed() || !NET.validCode(code)) return false;
@@ -377,7 +388,7 @@ function openHub() {
         for (const f of on) buttons.push({ id: "pt_fj_" + f.f, cls: "pt-big", label: `<span>▶ Join ${U.esc(f.label)}</span><small>${U.esc(f.presence.w || "playing")}</small>`, action: () => hubJoin(f.f) });
     }
     if (can) {
-        buttons.push({ id: "pt_roam", cls: on0(buttons) ? "pt-big" : "purple", label: `<span>📤 Play with a friend ${glyph("confirm")}</span><small>Send a link. They'll show up next to you.</small>`, action: hostRoam });
+        buttons.push({ id: "pt_roam", cls: on0(buttons) ? "pt-big" : "purple", label: `<span>📤 Play with a friend ${glyph("confirm")}</span><small>Send a link. They'll show up next to you.</small>`, action: hostAndInvite });
         buttons.push({ id: "pt_join", cls: "alt", label: `<span>🔑 Join with a code</span>`, action: () => openJoin() });
     }
     buttons.push({ id: "pt_back", cls: "alt", label: `<span>Back ${glyph("back")}</span>`, action: () => showTitle(true) });
@@ -1478,11 +1489,11 @@ function renderLobby(force) {
     const code = `<div class="pt-code sm">${[...N.code].map(c => `<span>${c}</span>`).join("")}</div>`;
     if (!conn) {
         const html = lost
-            ? `<h2>🤔 No party called ${U.esc(N.code)}</h2><p class="pt-sub">Check the code with your friend — or host your own.</p>${code}`
+            ? `<h2>🤔 No party called ${U.esc(N.code)}</h2><p class="pt-sub">Check the code with your friend, or start and send them a link.</p>${code}`
             : `<h2>🎉 ${N.isHost ? "Setting up your party…" : "Joining the party…"}</h2>${code}<p class="pt-sub">${N.attempts > 1 ? "Can't reach the party server — still trying…" : "Connecting…"}</p>`;
         const btns = lost
             ? [{ id: "pt_retry", cls: "pt-big", label: `🔑 Try another code ${glyph("confirm")}`, action: () => { const c = N.code; leave(false); setState("title"); openJoin(c, "", ""); } },
-               { id: "pt_hostinst", cls: "purple", label: "🎉 Host my own party", action: () => { leave(false); hostParty(); } },
+               { id: "pt_hostinst", cls: "purple", label: "📤 Play with a friend", action: () => { leave(false); hostAndInvite(); } },
                { id: "pt_cancel", cls: "alt", label: `Back ${glyph("back")}`, action: () => leave() }]
             : [{ id: "pt_cancel", cls: "alt", label: `Cancel ${glyph("back")}`, action: () => leave() }];
         H.showScreen(html, btns, { onBack: () => leave(), focus: btns[0].id, cls: "pt-card pt-lobby" });
@@ -2183,6 +2194,7 @@ function autoJoin() {
 }
 
 on("party:status", () => { if (ctx.state === "partyLobby") renderLobby(false); });
+on("party:adopted", () => { P.autoAct = ACTS.roam ? "roam" : null; });          // (nobody led the group they came for: out into the world together, as any group)
 on("party:host", e => {
     if (!N.want) return;
     // (playing together in the world, who leads changes nothing a player can see — no "host" toasts; a race / Road Trip

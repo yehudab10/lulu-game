@@ -19,6 +19,10 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 12 | A robbery foiled with a friend standing by: the reward was split with her, and she never got her part | only who rammed or tackled took a share (`heist/party.js`) | `partyheist` (no check of the sum yet) |
 | 13 | A passenger was thrown out of a moving car when the driver's line blinked for half a second | the members' list drops her that instant | `friendsride`, `qafriends` |
 | 14 | "Kugel Kid left" about a friend with a username of her own | the old rider's name | read |
+| 15 | A link to a group that's over → "Host my own party" led into the old lobby and a separate run (her hearts and coins gone) | an old button nobody had moved along with the rest | `deadlink` |
+| 16 | "Play with a friend: send a link" (title, that card, 📍 Nearby) opened a group and gave her no link | only 👯 › Add a friend did both (`party › hostAndInvite`) | `deadlink` |
+| 17 | Two friends who both opened an old link waited for each other for good ("Joining the party…") | nobody led, and nobody could (`party/net.js › electHost`) | `deadlink` |
+| 18 | Wrong words: "Leave the group: you go home" (she stays where she is), "other players show up see-through" (they don't) | from before the rules changed | read |
 
 ## Suspicions, not a bug or not reproduced
 

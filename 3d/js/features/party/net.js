@@ -574,7 +574,11 @@ function electHost(t) {
     const cands = N.roster.filter(u => u !== N.host && (u === N.uid || fresh(N.players.get(u), 2500)));
     if (!N.roster.length || !N.host) {
         // nobody has ever hosted this room (an empty or brand-new code)
-        if (t - N.connectedAt > 2500 && ![...N.players.values()].some(p => fresh(p))) { N.lost = true; }
+        const here = [...N.players.values()].filter(p => fresh(p));
+        if (t - N.connectedAt > 2500 && !here.length) { N.lost = true; }
+        // two (or more) with the link of a group that's over, or who all reloaded at once: nobody leads, and each of them waited for the other for
+        // good ("Joining…"). The first id leads. Epoch 0: a real leader who was only slow to speak outranks her at once
+        else if (here.length && t - N.connectedAt > 5000 && here.every(p => !p.lastH && t - p.firstRecv > 4000 && p.uid > N.uid)) { N.lost = false; becomeHost(0, true); emit("party:adopted", {}); }
         return;
     }
     if (cands[0] === N.uid || (!cands.length)) becomeHost(N.epoch + 1, false);
