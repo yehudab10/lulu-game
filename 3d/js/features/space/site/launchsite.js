@@ -67,7 +67,8 @@ function up2({ S, ship, board }) {
     R.lamps = LAMPS.map(([x, y, z, r, k]) => { const p = f.w(x, y, z); return { x: p.x, y: p.y, z: p.z, px: p.x, pz: p.z, r, k }; }); S.group.updateMatrixWorld(true); R.show = [ship.obj, ...S.group.children.filter(o => o !== ship.obj && o !== S.ground)]; for (const o of R.show) o.removeFromParent(); R.hard = false; ctx.scene.add(S.group); emit("space:site", { on: true });
 }
 function show() { if (!R.hard) { R.hard = true; solids(); return; } for (const o of R.show.splice(0, 2)) R.S.group.add(o); if (!R.show.length) R.show = null; }
-function drop() {
+function drop(why = "") {
+    if (why && R.S) (R.drops = (R.drops || []).slice(-19)).push([why, Math.round(Math.min(R.D, 99999)), R.S.tier]);
     if (R.it) R.it.return(); R.it = R.show = null; R.re = null; if (R.fresh) R.fresh.dispose(); R.fresh = null; if (R.folk) R.folk.dispose(); R.folk = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.sparks) R.sparks.dispose(); R.sparks = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
     if (R.S) { R.S.dispose(); R.S = null; for (const c of R.cols || []) c.off = true; R.cols = null; if (R.colsIn) for (const ch of R.colsIn) ch.colliders = ch.colliders.filter(c => !c.space); R.colsIn = null; emit("space:site", { on: false }); }
 }
@@ -146,14 +147,14 @@ function tickSite(A, dt, cam) {
 export function frameTick(dt, cam) {
     if (!cam || !ctx.world || !ctx.world.highway) return; const town = inTown(), ok = live() && roadMode() && ctx.state !== "title"; if (!ok) { if (R.S || R.it || R.sky) all(); return; }
     const foot = ctx.foot && ctx.foot.active && ctx.foot.pos, me = foot || ctx.car.pos; R.me = me; R.at = ctx.car.s; let D = 1e9; if (!town && Math.abs(along(ctx.car.s)) < 1500) { const f = R.S ? R.f : frame(ctx.car.s); if (!R.S) R.f = f; D = Math.hypot(me.x - f.o.x, me.z - f.o.z); } R.D = D;
-    if (D < NEAR && !R.S && !R.it) begin(); if (R.it) step(); else if (R.show) show(); else repaint(); if (D > DROP && (R.S || R.it)) drop(); if (R.S) { if (R.S.group.visible !== !town) R.S.group.visible = !town; if (R.S.tier !== tier()) { drop(); return; } }
+    if (D < NEAR && !R.S && !R.it) begin(); if (R.it) step(); else if (R.show) show(); else repaint(); if (D > DROP && (R.S || R.it)) drop("far"); if (R.S) { if (R.S.group.visible !== !town) R.S.group.visible = !town; if (R.S.tier !== tier() && D > NEAR) { drop("tier"); return; } }      // (graphics stepped down or changed: what stands there stands till she's away, however slow it goes. The next one is made for the new level)
     const T0 = clock.now(), A = clock.at(T0); A.now = T0; R.A = A; const t = A.t, f = A.flight, was = R.t; R.t = t; let B = null; moments(A, was); if (R.S && !town) { tickSite(A, dt, cam); B = ship(A, dt, cam); } else R.fire.k = 0;
     const flying = f.end !== "scrub" && !A.rest && t > -4 && t < 178, soon = f.end !== "scrub" && !A.rest && t > -40 && t < 178, away = town ? 2600 : Math.min(FAR, Math.abs(along(ctx.car.s))), seen = soon && (town ? !!townSky() : away < FAR);
     if (seen && !R.sky) { R.sky = new Sky(tier()); ctx.scene.add(R.sky.g); } if (!seen && R.sky) { R.sky.dispose(); R.sky = null; }
     if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2100, 0, me.z + Math.cos(q) * 2100); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.near = !town && D < 640; R.sky.town = town; R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
     if (town && flying) { const q = townSky(); if (q != null) townLooks(A, q, tier(), me); }
     if (R.S && soon && D < 640) { if (!R.pad) { R.pad = new Pad(tier()); R.S.group.add(R.pad.g); } R.pad.set(t, night(), LIGHT.uFlood.value, R.fire, ctx.lights, f.end === "tip", R.f.h); } else if (R.pad) { R.pad.dispose(); R.pad = null; }
-    if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, tier()); R.S.casts.begin(); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
+    if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, R.S.tier); R.S.casts.begin(); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
     if (R.S && !town) R.S.casts.end(R.D < 330 && !!R.folk);
     rope(A, dt, foot); if (D < 700 && (R.look = (R.look || 0) - dt) < 0) { R.look = 0.3; R.slowed = slow(A); }
     // its light on everything, its sound (late), the ground under her
@@ -165,7 +166,7 @@ export function frameTick(dt, cam) {
 export function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id, k = id === "midwood" ? 1 : id === "lakewood" ? -1 : 0; if (!k) return null; const a = toWorld(0, 0, o1.a || (o1.a = {})), b = toWorld(k, 0, o1.b || (o1.b = {})); return Math.atan2(b.x - a.x, b.z - a.z) - 0.12; }
 /** ✋ at the lift: whatever the ways have for her here; without a seat, a word from above. */
 async function up1() { if (R.asked) return; R.asked = true; try { let L = []; try { L = ctx.space.ways.offers("tower") || []; } catch (e) { console.error("[space] offers", e); } if (!L.length) { loud(pick(LIFT.none), "tzenner", 4.5); return; } const i = L.length === 1 ? 0 : await choose(LIFT.label, "", [...L.map(o => o.label), UI.bye], { emoji: "🛗", color: "#2F8F8B" }); if (L[i]) await L[i].act(); } finally { R.asked = false; } }
-export function all() { drop(); if (R.sky) R.sky.dispose(); R.sky = null; Snd.hush(); R.t = -1e9; R.phase = "idle"; }
+export function all() { drop("off"); if (R.sky) R.sky.dispose(); R.sky = null; Snd.hush(); R.t = -1e9; R.phase = "idle"; }
 
 /** Once, when this part arrives (index.js › load). */
 export function init(save) {
