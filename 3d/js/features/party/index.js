@@ -49,6 +49,7 @@ import { iconize } from "../../core/icons.js";
 import * as AU from "../../audio.js";
 import { resume, showTitle } from "../../core/screens.js";
 import { SKINS, CAR_CIRCLES, CAR_RADIUS } from "../../car.js";
+import { lapsTo } from "./laps.js";
 import { signTexture, lapWorld, LAP, coinParts } from "../../world.js";
 import * as NET from "./net.js";
 import { N, clock } from "./net.js";
@@ -470,6 +471,17 @@ function hostToLobby() {
     const A = N.A;
     NET.setA({ k: "lobby", id: (A.id | 0) + 1, pick: A.pick || P.pick, seed: A.seed });
 }
+// 🔁 friends on their own runs are on different laps of the one road: each one's update is moved onto MINE as it comes in (laps.js)
+const LAPV = { x: 0, z: 0, lap: LAP, ok: false };
+NET.setFrame((p, d) => {
+    const x = d.x || {}, z = typeof x.z === "string" ? x.z : "", T = ctx.town, was = p.lk | 0, none = { k: 0, V: LAPV };
+    if (!((N.A && N.A.k === "roam") || (d.H && d.H.A && d.H.A.k === "roam")) || !lapWorld() || !ctx.car || !ctx.world || !ctx.world.highway || (ctx.region && ctx.region.abroad)) return none;
+    if (!LAPV.ok) { const a = ctx.world.highway.point(1000, 0, {}), b = ctx.world.highway.point(1000 + LAP, 0, {}); LAPV.x = b.x - a.x; LAPV.z = b.z - a.z; LAPV.ok = true; }
+    const def = z && T && T.towns && T.towns[z], mine = T && T.active ? T.id : "";
+    if (z && (!def || !def.attach || (mine === z && !T.attached))) return none;          // (a town that isn't built at its exit stands in one place, whatever the lap)
+    // (indoors by the road there is no pose, and no town: she is where she was)
+    return { k: lapsTo({ zone: mine, s: mine ? T.highwayS : ctx.car.s }, { zone: z, s: z ? +x.ex || NaN : Array.isArray(d.p) ? d.p[0] / 10 : NaN }, was, LAP), V: LAPV };
+});
 NET.onHostEvent((uid, k, a) => {
     const A = N.A;
     if (!A || A.id !== a[0]) return;

@@ -31,10 +31,16 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 24 | Nobody ever came up to her with a big job while she was in a group | "in a group" was read as "in the middle of a game" (`bigjobs/state.js › inGame`) | `bigjobs` |
 | 25 | The investment desk was gone from the bank (and Gelt Street) while a friend was in the group | the same mistake (`finance/index.js`) | `friendscars` |
 | 26 | A robbery could be started in the middle of a party race on foot | it asked the group in a way that always failed, silently (`robbery/index.js › inParty`) | read |
+| 27 | **Two friends at the same spot didn't see each other** when one of them had driven once round the loop more (a few minutes of driving, or a reload): on the road and in town, each pointer said "15 km", though the map showed them together; a game's pin, a chase together, the car left behind: all a lap away | positions were sent in plain world metres and every lap lies 15 km further on (only strangers were placed by the town's own frame). A friend's update is now moved onto my lap as it comes in (`party/laps.js`, `party/net.js › onMyLap`, `party/index.js › setFrame`) | `partylaps`, `friendslaps` |
+| 28 | After a reload her first wave wasn't seen | it had the number friends had heard already (`party/emotes.js › ME.seq`) | read |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
 - Two friends who own the same home, with the world-wide registry off: whoever says the earlier date keeps it, on her word. Only then, and the coins come back. Left as it is.
+
+- **Rests while a friend is in the group, on purpose or left over? For the owner to decide, not changed:** people who come up to talk (`connect/talk.js`), the
+  knock at the door (`connect/door.js`), how the street sees her (`react`), the pushers of Coney (`ruckus`, written down), the federal agents (`feds`, written
+  down), the music van of the seasons, "ask inside" at the bakery and the pizza shop (`earn/shifts.js`), Bigshot's fry line and shop (`bigshot`).
 
 ## Every feature: played how, when, what was found
 | feature | played |

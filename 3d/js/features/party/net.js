@@ -38,6 +38,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { shared } from "../../core/save.js";
 import { watch } from "../../core/line.js";
+import { shiftSnap, shiftA } from "./laps.js";
 
 const QS = new URLSearchParams(location.search);
 export const RELAY = (ctx.TEST && QS.get("mpurl")) || "wss://lulu-shared-road.lulu-boats-1f4cdd.workers.dev";
@@ -255,6 +256,16 @@ function player(uid) {
 }
 
 // ── receiving a snapshot ─────────────────────────────────────────────────
+let FRAME = null;
+/** fn(p, d) → { k, V }: how many laps a friend's update is moved by to be on MY lap (laps.js; party/index.js says). */
+export const setFrame = fn => { FRAME = fn; };
+/** Her update as it is seen from my lap (in place), and whatever was heard before in the old one forgotten when that changes. */
+function onMyLap(p, d) {
+    const was = p.lk | 0; let k = was, V = null;
+    try { const r = FRAME(p, d); k = r.k | 0; V = r.V; } catch (e) { console.error("[party] lap", e); }
+    if (k !== was) { p.lk = k; p.samples.length = 0; p.respawn = true; }
+    p.lV = V; if (k && V) shiftSnap(d, k, V);
+}
 function applySnap(rid, d, hello) {
     if (!d || d.pv !== PV || typeof d.u !== "string" || d.u === N.uid) return;
     const p = player(d.u);
@@ -266,6 +277,7 @@ function applySnap(rid, d, hello) {
     if (typeof d.q === "number") { if (d.q <= p.q) return; p.q = d.q; }
     if (!hello) p.lastRecv = now();
     else p.lastRecv = now() - 1500;   // a hello replay may be old: not "fresh" until a live packet arrives
+    if (FRAME) onMyLap(p, d);
     p.cs = !!d.cs;
     p.ck = d.ck === 1 ? 1 : d.ck === 0 ? 0 : null;              // (her clock settled; null = an older page that doesn't say)
     if (typeof d.n === "string" && NAMES.includes(d.n)) p.n = d.n;
@@ -329,9 +341,9 @@ function hostSnap(p, H, hello) {
     if (Array.isArray(H.r)) N.roster = H.r.filter(u => typeof u === "string").slice(0, MAX_PLAYERS);
     if (H.A && typeof H.A === "object" && (H.A.v | 0) !== (N.A.v | 0) || (H.A && was !== p.uid)) {
         const prev = N.A;
-        N.A = H.A;
+        N.A = shiftA(H.A, p.lk | 0, p.lV); N.Ak = p.lk | 0;
         emit("party:act", { A: N.A, prev });
-    }
+    } else if (H.A && typeof H.A === "object" && (N.Ak | 0) !== (p.lk | 0)) { N.A = shiftA(H.A, p.lk | 0, p.lV); N.Ak = p.lk | 0; }          // (I'm on another lap than when I heard it: the same state, its places on this one)
     if (H.ak && typeof H.ak === "object") {
         N.acks = H.ak;   // remembered: a new host starts from these
         const mine = H.ak[N.uid];
