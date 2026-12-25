@@ -17,6 +17,8 @@ that doesn't exist in the running game, events nobody sends.
 10. **The porch pirate lay on the sidewalk for good** once she took the box (or the Shomrim, or another player, had him: he stood there frozen). He gets up and goes. Test `crime2`.
 11. **"Lulu's eyes" in a borrowed van, truck, bus or ambulance was a black wall**: the lens sat inside the bodywork. Now it sits in front of it; low cars and her own are as they were. Test `foot`.
 12. **Out of Tunkel's basement, the pet show and Avigail's wedding she stood on a country road, miles from Midwood**, her car left behind. The town keeps a list of scenes it can host; the two stairs between rooms and the wedding weren't on it, and the bank's own list threw the town out a second time. Now a room reached on foot in a town is always in that town. Tests `kugel`, `animalsshow`, `family`.
+13. **At the bank nobody could see the teller**: her window was a solid board, and every chat with her was filmed down a brass rail that filled half the phone. It's glass now. Behind it: in six rooms (bank, police, hospital, courthouse, school, bar) the walls and counters are drawn in one piece and the originals hidden, and the talk camera skipped everything hidden. Test `bank`.
+14. **Buying at the bakery, the pizza shop and the market's counters** threw the lens 11 m back: the counter was a stamp under a blank wall. It stays with her. Tests `shops3`, `market`.
 
 (Slice 1 = 1 to 9, handed over 21:50 UTC at 3c0687712.)
 
