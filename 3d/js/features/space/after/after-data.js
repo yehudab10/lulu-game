@@ -121,3 +121,26 @@ export const ROW = {
     t: "TUSHLA", co: null, name: "Tushla Motors", short: "Tushla", mark: "⚡", color: "#455A64", sector: "cars", p0: 64, beta: 1.4, vol: 0.32, mu: 0.09, div: 0, bust: 0.05, boom: 0.16, crash: 0.18, books: "growth",
     what: "Cars that drive themselves. Somewhere. The owner has a hobby, and the price has feelings about it.",
 }, DEEP = 2500;
+
+/** 👯 Two couches, and a microphone downstairs. {f} = the friend's name. */
+export const FRIEND = {
+    hold: 20, yes: 600, near: 60, ack: 9,                   // seconds the count waits for a friend's straps · a yes holds · metres from the tower · seconds till nobody answers the microphone
+    title: "Come up with me", blurb: "Two couches in the Kneidel. One is free.", ask: "Is the other couch free?", asked: "It's free. I'll ask who's hungry.", nobody: "Nobody's around to ask. Go up, tell them after.",
+    held: "{f} is holding a couch for me", heldLine: "Then stand right here. When {f} goes in, you go in.",
+    hers: "🚀 {f} is coming. Meet at the tower.", theirs: "🚀 {f} is holding a couch for you at SCHLEP-X. Meet at the tower.", full: "🚀 The other couch is taken. There's a microphone in mission control, and it's yours.",
+    why: { off: "This is off right now.", abroad: "The rocket is in New York. That's a long walk.", rest: "Nothing goes up today.", up: "You're already going.", seat: "First you need a seat of your own.", hide: "You're hiding in there. Hiding is for one.", chase: "Not with the police behind you.", busy: "You're in the middle of something.", dina: "Dina isn't allowed. She asked." },
+    not: "🚀 {f} asked you up. {w}", had: "🚀 You're already going with {f}.",
+    lines: { left: "{f} got out. More room for my elbows.", alone: "{f} went ahead. Fine. I'll wave.", late: "{f} is still arguing with a strap. I'll wave.", gone: "{f} fell asleep. Good. Somebody should.", went: "{f} went home first. {f} left the light on." },
+    /** What the two of them say: a = the one who asked, b = the one who came. */
+    two: {
+        seat: ["a", "You sit there. Don't touch anything. I touched something already."], ready: ["b", "If I scream, that's how I breathe."], up: ["a", "ARE YOU SCREAMING OR IS THAT ME?"], black: ["b", "Did we leave the stove on?"], loose: ["a", "Look at us. We're luggage."], glass: ["b", "I can see my house. It needs a roof."], home: ["b", "Next time we take the bus."], grass: ["a", "You were very brave. You broke my hand."],
+    },
+    mic: "Talk to {f}, up there", micWho: "The microphone", micLine: { pre: "It's on. Everybody can hear you chewing.", up: "It shakes a little. So do you.", there: "It crackles. Then it's very quiet.", down: "They're coming down. Talk fast." }, over: "That's all", none: "Only a hum. And somebody chewing. Try again in a minute.",
+    /** when → [what is said from the ground, what comes back] */
+    say: [
+        ["pre", "Did you go before you left?", "I went TWICE."], ["pre", "You look small from here.", "I look small from everywhere."], ["pre", "Are you strapped in?", "I'm strapped in like a stroller."],
+        ["up", "You're very loud! The whole highway is looking!", "TELL THEM I SAID HELLO!"], ["up", "How is it?", "WHAT?"], ["up", "All the lamps are green. One is a night light.", "THAT'S THE ONE I LIKE!"],
+        ["there", "What do you see?", "Everybody. They're all asleep or in line."], ["there", "Mrs. Tzenner wants to know if you ate.", "It floated away. I chased it. I ate."], ["there", "Can you see me? I'm waving!", "I see something waving. It might be Queens."], ["there", "Is it quiet up there?", "It was."],
+        ["down", "We put out the good blanket!", "I'm aiming for it. It's a manner of speaking."], ["down", "The cow moved!", "Tell the cow to move BACK!"], ["down", "There's soup when you land.", "Now I'm coming down faster."],
+    ],
+};

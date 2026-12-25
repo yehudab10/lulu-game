@@ -13,8 +13,10 @@ exports.run = async function ({ days = 220, seeds = 120, sizes = [60, 250, 1000,
     const R = await load("stocks/rules.js"), D = await load("stocks/data.js"), A = await load("space/after/after-data.js"), S = await load("space/after/rules.js"), { ENDS } = await clockEnds();
     if (!D.LIST.some(r => r.t === A.ROW.t)) { D.LIST.push(A.ROW); D.DEPTH[A.ROW.t] = A.DEEP; }
     const calm = Object.assign({}, A.ROW, { beta: 0, vol: 0, mu: 0, bust: 0, boom: 0, crash: 0 }), YEARS = 70 * 365 * DAY;
+    // a stretch of the 70 years where a share costs what one costs in the game's first years (8 to 300 coins) and she can afford at least one
+    const begin = (u, size, row) => { let T = 0; for (let i = 0; i < 400; i++) { T = D.TAPE.EPOCH + Math.floor(u("s" + i) * YEARS / DAY) * DAY + 15 * 3600e3; const q = R.stateAt(row, T, []); if (!q.dead && q.price >= 8 && q.price <= Math.min(size, 300)) break; } return T; };
     function player(kind, id, size, row) {
-        const u = k => R.h01(`tushla:${kind}:${id}:${k}`), start = D.TAPE.EPOCH + Math.floor(u("s") * YEARS / DAY) * DAY + 15 * 3600e3, ev = [], kept = [], P = {}; let net = 0, h = null, n = 0, cap = 0, low = 0, bad = -9, good = -9, since = 0;
+        const u = k => R.h01(`tushla:${kind}:${id}:${k}`), start = begin(u, size, row), ev = [], kept = [], P = {}; let net = 0, h = null, n = 0, cap = 0, low = 0, bad = -9, good = -9, since = 0;
         const st = T => R.stateAt(row, T, ev);
         const fill = (side, k, T) => { const s = st(T), dayAgo = st(T - DAY), f = R.fill(row.t, s.price, side, k, R.pressure(P[side], T), dayAgo.price ? s.price / dayAgo.price - 1 : 0); P[side] = { x: f.x, at: T }; n++; return f.paid; };
         const buy = T => { const s = st(T); if (h || s.dead) return; const k = Math.max(1, Math.floor(size / s.price)), paid = fill("buy", k, T); h = { k, era: s.era }; net -= paid; cap = Math.max(cap, paid); since = 0; };
