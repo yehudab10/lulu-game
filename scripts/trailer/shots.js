@@ -269,7 +269,7 @@ const SHOTS = {
       `(() => { const q = T.rt, L = ${L}, side = Math.sign(q.nx * q.uz - q.nz * q.ux) || 1; let last = null; return () => { const g = L.C.set && L.C.set.g; if (g) last = { x: g.position.x, y: 0, z: g.position.z, h: Math.atan2(q.ux, q.uz) }; return last; }; })()`);
     console.log("    side", await s.g(`T.rt.nx * T.rt.uz - T.rt.nz * T.rt.ux`));
   } },
-  // 🎹 the piano on its rope (ruckus/toys.js): she lets go
+  // 🎹 the piano on its rope (ruckus/toys.js): she lets go (from over the parked car)
   piano: { dur: 4, open: { query: "&ruckus=1" }, async setup(s) {
     await H.town(s); await s.g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.town.debug.place("Avenue J", 150, 1.75, 0, 1), 1)`); await H.foot(s); await H.sky(s, "noon"); const D = "ctx.ruckus.debug", Y = D + ".toys";
     await s.until(`${D}.peds().length > 20 && ${D}.things.length > 0`, "people"); await s.g(`(${D}.FORCE.day = false, ${D}.R.force.place = "", ${D}.CM.due = 1e9, ${Y}.TY.force.back = false, 1)`);
@@ -277,7 +277,7 @@ const SHOTS = {
     await s.g(`(() => { const D = ${D}, f = ctx.foot.debug.F, p = D.offers(f.pos.x, f.pos.z, 400).map(o => o.p).find(p => p.kind === "walker" && D.never(p) !== "child"); window.__p = p; return !!p; })()`); console.log("    piano", await s.g(go)); await s.frames(20); await s.g(go);
     await s.g(`(() => { const o = ${Y}.PI.o, p = window.__p; p.x = o.x; p.z = o.z; p.h = Math.atan2(o.n.x, o.n.z); p.holdT = 60; p.chatT = 60; const f = ctx.foot.debug.F; f.h = Math.atan2(o.x - f.pos.x, o.z - f.pos.z); f.lulu.obj.rotation.y = f.h; return 1; })()`); await s.frames(12);
     await H.at(s, 0.76, `T.dropped = ${Y}.drop(); if (!T.dropped) console.error("[film] no drop")`);
-    await H.cam(s, s.tall ? [{ t: 0, p: [0.6, 1.2, 9.4], l: [-0.35, 2.9, 0], f: 56 }, { t: 1.4, p: [0.6, 1.2, 9.2], l: [-0.35, 2.7, 0], f: 56 }, { t: 2.2, p: [0.5, 1.2, 7.8], l: [-0.35, 1.7, 0], f: 54 }, { t: 4, p: [0.4, 1.2, 7.0], l: [-0.35, 1.4, 0], f: 52 }] : [{ t: 0, p: [1.8, 1.1, 8.6], l: [1.0, 2.7, 0], f: 48 }, { t: 1.4, p: [1.8, 1.1, 8.4], l: [1.0, 2.5, 0], f: 48 }, { t: 2.2, p: [1.6, 1.1, 6.8], l: [0.8, 1.4, 0], f: 44 }, { t: 4, p: [1.4, 1.1, 6.0], l: [0.7, 1.1, 0], f: 42 }],
+    await H.cam(s, s.tall ? [{ t: 0, p: [0.6, 3.6, 9.4], l: [-0.35, 2.7, 0], f: 56 }, { t: 1.4, p: [0.6, 3.6, 9.2], l: [-0.35, 2.5, 0], f: 56 }, { t: 2.2, p: [0.5, 3.4, 8.2], l: [-0.35, 1.7, 0], f: 54 }, { t: 4, p: [0.4, 3.3, 7.6], l: [-0.35, 1.4, 0], f: 50 }] : [{ t: 0, p: [1.8, 3.5, 8.8], l: [1.0, 2.5, 0], f: 48 }, { t: 1.4, p: [1.8, 3.5, 8.6], l: [1.0, 2.3, 0], f: 48 }, { t: 2.2, p: [1.6, 3.3, 7.6], l: [0.8, 1.3, 0], f: 44 }, { t: 4, p: [1.4, 3.2, 7.0], l: [0.7, 1.0, 0], f: 42 }],
       `(() => { const o = ${Y}.PI.o; return () => ({ x: o.x, y: 0, z: o.z, h: Math.atan2(o.n.x, o.n.z) }); })()`);
   } },
   // 🚓 everybody behind her, at sunset, flat out
