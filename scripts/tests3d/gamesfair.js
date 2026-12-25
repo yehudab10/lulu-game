@@ -16,6 +16,7 @@ module.exports = {
         await Promise.all([A, B].map(wheel)); await sleep(500); const why = await A.game(`ctx.openworld.start("${k}")`); await B.until(`${GAME} && ${GAME}.k === "${k}" && ${GAME}.ph === "in"`, "the invitation", 20000); await B.game(`ctx.openworld.join()`); await A.until(`${GAME}.ph === "go" || ${GAME}.ps.length === 2`, "B is in", 20000);
         if (blink) await B.game(`(ctx.party._debug.blink(), 1)`); await A.game(`(${GAME}.ph === "in" && ctx.openworld.debug.claim("owgo", ${GAME}.n), 1)`); return why === "" && await A.until(`${GAME}.ph === "go" && ctx.party.clock() > ${GAME}.t0 + 2500`, "it's on", 30000);
       };
+      t.check("a yes to an invitation that isn't there any more: nothing happens", await B.game(`ctx.openworld.join()`) === false);
       // ── called off early ──
       t.check("cop tag is on", await play("tag")); const cop = await A.game(`${GAME}.it`); await A.game(`ctx.openworld.end()`); await A.until(`${GAME}.ph === "done"`, "over"); const end = await A.L(`import("./js/features/openworld/games.js").then(m => { const g = __lulu3d.ctx.openworld.game; return { held: g.held, win: m.winners(g) }; })`);
       t.check("called off: the cop has her seconds, and the other one wins", end.held[cop] > 2000 && end.win[0] === (cop === ua ? ub : ua), JSON.stringify([cop, end]));

@@ -154,15 +154,19 @@ function rawSend(obj) {
     return false;
 }
 
-/** Start (or rejoin) party `code`. host = true: I'm creating it. */
-export function start(code, host) {
+/** For a page that loads again (a phone throws it away while she sends the link from another app): which group she is in, when she last was, and whether
+ *  she was still waiting there for the first friend. (Said again while she plays: it was only the moment she joined, and after a quarter of an hour a reload
+ *  took her out of the group.) */
+function remember() { N.memAt = now(); try { sessionStorage.setItem("luluParty", JSON.stringify({ code: N.code, at: Date.now(), w: N.expect ? 0 : 1 })); } catch (e) { /* fine */ } }
+/** Start (or rejoin) party `code`. host = true: I'm creating it. back = { w }: I was in it a moment ago, the page loaded again (w: nobody had come yet). */
+export function start(code, host, back = null) {
     if (!allowed() || !validCode(code)) return false;
     const over = N.want || N.justLeft;          // (straight from one group into another: also ▶ Join, which leaves and joins in one breath)
     stop(false);
     if (!shared.get().mpName || !NAMES.includes(shared.get().mpName)) shared.update(s => { s.mpName = NAMES[rint(0, NAMES.length - 1)]; });
     // (expect: a joiner expects friends there — a group of one she joined dissolves by itself, index.js › soloTick; the
     //  one who hosts may wait alone for her first friend)
-    Object.assign(N, { want: true, expect: !host, code, room: ROOM_PREFIX + code + (ctx.region && ctx.region.abroad ? "IL" : ""), connected: false, rid: null, joinedAt: now(), connectedAt: 0, everConnected: false,
+    Object.assign(N, { want: true, expect: back ? !back.w : !host, back: !!back, code, room: ROOM_PREFIX + code + (ctx.region && ctx.region.abroad ? "IL" : ""), connected: false, rid: null, joinedAt: now(), connectedAt: 0, everConnected: false,
         reconnectAt: 0, backoff: 500, attempts: 0, host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
         pending: [], own: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: over ? N.xk : {} });
     // (xk: every feature says a thing once and then only when it changes. Straight from one group into the next none of them sees a moment
@@ -171,7 +175,7 @@ export function start(code, host) {
     N.players.clear(); N.byRid.clear();
     C.synced = false; C.samples.length = 0; C.pend.clear(); C.nextPing = 0; C.hostLive = false;
     if (host) becomeHost(1, true);
-    try { sessionStorage.setItem("luluParty", JSON.stringify({ code, at: Date.now() })); } catch (e) { /* fine */ }
+    remember();
     openSocket();
     emit("party:status", { want: true });
     return true;
@@ -557,6 +561,7 @@ export function tick() {
     if (!N.connected) return;
     LINE.tick(company() ? 5000 : 0);
     if (!N.connected) return;
+    if (t - (N.memAt || 0) > 15000) remember();
     srvPing(t);
     electHost(t);
     if (N.isHost) hostTick(t);
@@ -590,7 +595,8 @@ function electHost(t) {
     if (!N.roster.length || !N.host) {
         // nobody has ever hosted this room (an empty or brand-new code)
         const here = [...N.players.values()].filter(p => fresh(p));
-        if (t - N.connectedAt > 2500 && !here.length) { N.lost = true; }
+        // (a group she was in a moment ago isn't a wrong code: it's still hers, she leads it)
+        if (t - N.connectedAt > 2500 && !here.length) { if (N.back) { becomeHost(0, true); emit("party:adopted", {}); } else N.lost = true; }
         // two (or more) with the link of a group that's over, or who all reloaded at once: nobody leads, and each of them waited for the other for
         // good ("Joining…"). The first id leads. Epoch 0: a real leader who was only slow to speak outranks her at once
         else if (here.length && t - N.connectedAt > 5000 && here.every(p => !p.lastH && t - p.firstRecv > 4000 && p.uid > N.uid)) { N.lost = false; becomeHost(0, true); emit("party:adopted", {}); }

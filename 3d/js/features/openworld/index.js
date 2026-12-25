@@ -600,8 +600,9 @@ function launch(g, t) {
 }
 /** Opt in to the invitation that's open (once). */
 function optIn(g = getG()) {
+    if (!g) return false;
     const inv = (roam() ? ctx.party.code : "s") + ":" + g.n;           // (the group too: a second group's first game has the same number, and her yes was swallowed)
-    if (!g || g.ph !== "in" || g.ps.includes(me()) || CL.optSent === inv) return false;
+    if (g.ph !== "in" || g.ps.includes(me()) || CL.optSent === inv) return false;
     CL.optSent = inv;
     send("owi", g.n);
     H.toast(`✅ You're in: ${GAMES[g.k].emoji} ${GAMES[g.k].name}!`, "gold");

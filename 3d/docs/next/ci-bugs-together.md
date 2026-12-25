@@ -38,6 +38,9 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 31 | The others left in the middle of Hot Kugel or Cop tag: the last one was told to bump somebody until the clock ran out | nobody left to pass it to wasn't an end (`openworld/games.js`) | `gamesfair` |
 | 32 | A link to a group that's full (8), opened in the middle of a run: her run was thrown away and she stood on the title | leaving a group she never was in went the title's way (`party/index.js › noRoom, onOwnRun`) | `friendsfull` |
 | 33 | A cab, a delivery or a getaway for two after the friend had left: half of every fare was paid to nobody | the crew was counted as it had started (`hustle/together.js › stillIn`) | `friendsjobs` |
+| 34 | **She starts a group, sends the link from another app, and her phone loads the game again: "No party called ABCD", and the link she has just sent is dead** (the same for whoever comes back when all the others are gone) | a page that comes back to its own group found nobody and took it for a wrong code; now it leads the group again (`party/net.js › remember, electHost`) | `friendsreload` |
+| 35 | A reload more than a quarter of an hour after she had joined took her out of the group | the time was written down once, when she joined (`party/net.js › remember`) | read |
+| 36 | She came by a friend's link and left the group: the next reload took her straight back in | the link stayed in the address (`party/index.js › dropLink`) | `friendsreload` |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.

@@ -325,22 +325,27 @@ async function hostAndInvite() {
     if (msg) H.toast(msg, "pink", { prio: 2 });
     return true;
 }
-function joinParty(code) {
+function joinParty(code, back = null) {
     code = String(code || "").toUpperCase();
     if (!NET.allowed() || !NET.validCode(code)) return false;
     leaveFriendRoom();
     const keep = openRun();                            // (joining from the middle of her run: she keeps it — a teleport)
     if (!keep) bankSoloRun();
     P.joinMsg = ""; P.lostShown = false;
-    NET.start(code, false);
+    NET.start(code, false, back);
     P.ready = false; P.actId = -1;
     if (!keep) setState("partyLobby");
     return true;
+}
+/** She left: the friend's link she came by goes out of the page's address, or the next reload took her straight back in. */
+function dropLink() {
+    try { const q = location.search; if (!/[?&]party=/.test(q)) return; const l = q.slice(1).split("&").filter(x => !/^(party|with)=/.test(x)); history.replaceState(history.state, "", location.pathname + (l.length ? "?" + l.join("&") : "") + location.hash); } catch (e) { /* fine */ }
 }
 function leave(toTitle = true) {
     if (!N.want) { if (toTitle && ctx.state !== "title") setState("title"); return; }
     closeRun("party");
     NET.stop(true);
+    dropLink();
     teardown();
     if (toTitle) {
         if (ctx.paused) resume();
@@ -2200,11 +2205,11 @@ function autoJoin() {
     const q = (QS.get("party") || "").toUpperCase();
     const w = QS.get("with") || "";
     if (/^[A-Za-z0-9_-]{1,24}$/.test(w)) P.with = w;
-    if (NET.validCode(q)) { joinParty(q); return; }
-    try {
-        const s = JSON.parse(sessionStorage.getItem("luluParty") || "null");
-        if (s && NET.validCode(s.code) && Date.now() - s.at < 15 * 60000) joinParty(s.code);
-    } catch (e) { /* nothing to rejoin */ }
+    let s = null; try { s = JSON.parse(sessionStorage.getItem("luluParty") || "null"); } catch (e) { /* nothing to rejoin */ }
+    if (!(s && NET.validCode(s.code) && Date.now() - s.at < 15 * 60000)) s = null;
+    const back = s && { w: s.w ? 1 : 0 };
+    if (NET.validCode(q)) joinParty(q, s && s.code === q ? back : null);
+    else if (s) joinParty(s.code, back);
 }
 
 on("party:status", () => { if (ctx.state === "partyLobby") renderLobby(false); });
