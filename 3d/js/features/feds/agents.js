@@ -1,5 +1,6 @@
 // features/feds/agents.js — 📏🥪 LYNE AND DOTT on foot: they walk up to her in the street (or she walks up to their car), read her what they have, and ask what she
 // would like to do about it (golden rule 13: a menu). Give it back · somebody else · a lawyer · feed Dott · walk off. She can leave in the middle of a sentence.
+import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
 import { spawnPerson } from "../../core/people.js";
@@ -58,6 +59,14 @@ function pay(n) { let left = n; const h = Math.min(left, hot()); if (h > 0 && ct
 
 // ── walking up to her ──
 const solid = (x, z) => { try { return ctx.foot.debug.camSolid(x, z); } catch (e) { return false; } };
+/** 🎥 A phone held upright: over her shoulder at the TWO of them (the pair shot framed one and cut the other in half). */
+const FROM = new THREE.Vector3(), LOOK = new THREE.Vector3();
+function twoShot() {
+    const f = herPos(), was = A.shotF; if (!A.busy || !A.two || !f || !ctx.dialogOpen || innerWidth >= innerHeight) return null;
+    const mx = (A.two[0].x + A.two[1].x) / 2, mz = (A.two[0].z + A.two[1].z) / 2, d = Math.hypot(mx - f.x, mz - f.z); if (d < 0.6 || d > 6) return null;
+    const ux = (mx - f.x) / d, uz = (mz - f.z) / d; FROM.set(f.x - ux * 2.3 + uz * 0.95, 2.15, f.z - uz * 2.3 - ux * 0.95); LOOK.set(mx - ux * 0.3, 0.75, mz - uz * 0.3); A.shotF = ctx.frames; if (!was || ctx.frames - was > 20) ctx.cam.snap();      // (a cut: the glide showed an empty road through their first line)
+    return { from: FROM, look: LOOK, fov: 52, rate: 6 };
+}
 export function dropTwo() { for (const m of A.two || []) m.p.obj.removeFromParent(); A.two = null; A.bye = 0; }
 function place(at, h) { A.two = [LYNE, DOTT].map((who, i) => { const p = body(who), x = at.x + Math.cos(h) * (i ? -0.5 : 0.5), z = at.z - Math.sin(h) * (i ? -0.5 : 0.5); p.obj.position.set(x, 0.05, z); p.obj.rotation.y = h; ctx.scene.add(p.obj); return { who, p, x, z }; }); A.trail = []; A.sayT = 1; A.t = 0; }
 /** From their parked car if it is near, else from behind her, out of the houses. → bool */
@@ -99,6 +108,7 @@ on("boot", () => {
     ctx.foot.addSpot({ r: 3.4, short: "TALK", pos: () => (A.two && !A.busy && !A.bye && walking() ? { x: A.two[0].x, z: A.two[0].z } : null), label: () => OL.ask, act: () => { visit(false); } });
     ctx.foot.addSpot({ r: 3.2, short: "TALK", pos: () => (G.kerb && !A.two && !A.busy && S.stage >= 2 && walking() ? { x: G.kerb.x + Math.cos(G.kerb.h) * 1.5, z: G.kerb.z - Math.sin(G.kerb.h) * 1.5 } : null), label: () => OL.window,
         act: async () => { if (!models.npcMan || !models.npcWoman) await ensureModels(["npcMan", "npcWoman"]).catch(() => {}); if (!G.kerb || !walking()) return; if (!A.two) { const k = G.kerb, f = herPos(), s = Math.sign((f.x - k.x) * Math.cos(k.h) - (f.z - k.z) * Math.sin(k.h)) || 1; place({ x: k.x + Math.cos(k.h) * 1.7 * s, z: k.z - Math.sin(k.h) * 1.7 * s }, k.h); } visit(true); } });
+    if (ctx.foot.addFrame) ctx.foot.addFrame(twoShot);
     try { if (ctx.mp && ctx.mp.showMine) ctx.mp.showMine("feds_two", { model: "npcWoman", colors: LYNE.colors, source: () => (A.two ? A.two.map(m => ({ x: m.x, z: m.z, h: m.p.obj.rotation.y })) : []) }); } catch (e) { /* alone */ }
 });
 export { letter };

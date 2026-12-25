@@ -142,7 +142,7 @@ function build(rt) {
             g.fillText("LULU'S PLACE ♥", 256, 62); g.font = "600 26px Fredoka, sans-serif"; g.fillStyle = "#6D4C41"; g.fillText(rec ? rec.address : "", 256, 122);
             const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
             const p = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.6, 0.5)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })));
-            p.position.set(lx - 0.2, 1.9, bz + 0.01); p.userData.keepClear = true; rt.add(p);      // (the wall clock hung over her name)
+            p.position.set(lx - 0.2, 1.68, bz + 0.01); rt.add(p);      // (under the wall clock, which hung over her name; the clock itself stays: moved, it stood where pictures hang)
         }
     } else {
         // the sellers' things, half packed
