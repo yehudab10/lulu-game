@@ -113,6 +113,10 @@ body.lulu-interior.touch:not(.arcade-play) #tx_intTalk { position: absolute; rig
 @media (max-aspect-ratio: 1/1) { body.lulu-interior.touch.bw-seat #touchExtra, body.lulu-interior.touch.bw-play #touchExtra, body.lulu-interior.touch.dentshoot #touchExtra { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 258px); } }
 @media (min-aspect-ratio: 1/1) { body.lulu-interior.touch:not(.arcade-play) #touchExtra { right: calc(max(18px, env(safe-area-inset-right)) + 108px); bottom: max(22px, env(safe-area-inset-bottom)); flex-direction: row-reverse; align-items: flex-end; } body.lulu-interior.touch:not(.arcade-play) #tx_intTalk { right: -108px; bottom: 0; }
     body.lulu-interior.bw-play #tx_intUp, body.lulu-interior.dentshoot #tx_intUp { position: fixed; left: calc(max(12px, env(safe-area-inset-left)) + 2px); right: auto; top: 96px; bottom: auto; } }
+/* a seat in a dark hall: the way out of it is a big light button, not a dark one on the dark (a player couldn't find it) */
+body.lulu-interior.touch.bw-seat #touchExtra #tx_intUp { background: #FFD54F; color: #2B1B2E; border: 3px solid #2B1B2E; box-shadow: 0 3px 0 #2B1B2E; width: auto; min-width: 84px; height: 62px; }
+body.lulu-interior.touch.bw-seat #touchExtra #tx_intUp small { color: #2B1B2E; font-size: 13px; }
+body.lulu-interior.touch.bw-seat #touchExtra #tx_intUp.here { animation: intUpHere .4s infinite alternate; } @keyframes intUpHere { to { transform: scale(1.18); } }
 #intFade { position: fixed; inset: 0; background: #0d0710; opacity: 0; pointer-events: none; display: flex; align-items: center;
   justify-content: center; color: #fff; font: 700 30px var(--font); letter-spacing: .04em; }
 #intFade.on { pointer-events: auto; }
@@ -171,6 +175,7 @@ function canLeave(r) {
 const upBtn = addTouchButton({ id: "intUp", emoji: "🚪", label: "GET UP", action: "back", visible: () => {
     const up = !!(cur && cur.ready && cur.mode && !ctx.dialogOpen) && cur.mode.up; if (!up) return false;
     const w = up === true ? "GET UP" : up, l = upBtn && upBtn.querySelector("small"); if (l && l.textContent !== w) l.textContent = w;
+    if (upBtn) upBtn.classList.toggle("here", Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5);      // (a thumb that tries to walk away from a seat: this is the way)
     return true;
 } });
 
