@@ -40,9 +40,10 @@ const AT = 1024, REG = { gate: [0, 0, 760, 170], pylon: [764, 0, 256, 512], hang
 delete REG.feud;
 /** A board's corner in the sheet: [u0, v0, u1, v1]. */
 export const uvOf = k => { const [x, y, w, h] = REG[k]; return [(x + 1.5) / AT, 1 - (y + h - 1.5) / AT, (x + w - 1.5) / AT, 1 - (y + 1.5) / AT]; };
-export function boards(P = PAINT) {
+/** later: a list to put the painting in, board by board (the site is made in small steps); left out, it's all painted at once. */
+export function boards(P = PAINT, later = null) {
     return canvas(AT, AT, g => {
-        const at = (k, fn) => { const [x, y, w, h] = REG[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); fn(w, h); g.restore(); }, fill = (c, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); }, checks = (w, y, s, a = P.ink, b = P.cream) => { for (let i = 0; i * s < w; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * s, y + j * s, s + 0.5, s); } };
+        const at = (k, fn) => { if (later && !at.now) { later.push(() => { at.now = true; at(k, fn); at.now = false; }); return; } const [x, y, w, h] = REG[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); fn(w, h); g.restore(); }, fill = (c, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); }, checks = (w, y, s, a = P.ink, b = P.cream) => { for (let i = 0; i * s < w; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * s, y + j * s, s + 0.5, s); } };
         g.fillStyle = P.cream; g.fillRect(0, 0, AT, AT);
         at("gate", (w, h) => { fill(P.teal, w, h); checks(w, h - 24, 12); logo(g, w / 2, 62, 96, P.cream, { w: w - 60, wood: "#FFE3B0" }); words(g, "Up. And back. Usually in that order.", w / 2, 124, 28, "#FFE9C2", w - 60, { wt: 600 }); });
         at("pylon", (w, h) => { fill(P.tomato, w, h); badge(g, w / 2, 108, 92, P); words(g, "SCHLEP", w / 2, 242, 66, P.cream, w - 24); g.fillStyle = P.cream; g.fillRect(24, 282, w - 48, 6); words(g, "ROCKETS", w / 2, 320, 40, "#FFE3B0", w - 30); words(g, "GIFT SHOP", w / 2, 364, 40, "#FFE3B0", w - 30); words(g, "KUGEL", w / 2, 408, 40, "#FFE3B0", w - 30); checks(w, h - 64, 32); });

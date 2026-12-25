@@ -17,6 +17,7 @@ import { T, booster, up } from "../path.js";
 import { makeShip } from "./rocket.js";
 import { steps } from "./build.js";
 import { LIGHT } from "./mat.js";
+import { sparks } from "./fx.js";
 import { canvas, clockFace } from "./art.js";
 import { Pad, Sky, clamp, ease, landing } from "./show.js";
 import { Folk } from "./folk.js";
@@ -45,12 +46,12 @@ export const api = {
 function begin() { drop(); R.log = []; R.f = frame(R.at); R.base = R.f.s; R.it = steps(tier()); }
 function step() {
     const a = performance.now(), q = R.it.next(); R.ms = performance.now() - a; R.longest = Math.max(R.longest, R.ms); (R.log = R.log || []).push(+R.ms.toFixed(1)); if (!q.done) return; R.it = null; const S = R.S = q.value, f = R.f; S.group.position.set(f.o.x, 0, f.o.z); S.group.rotation.y = f.h;
-    R.ship = makeShip({ tier: tier() }); R.ship.heatY(PAD.y); S.group.add(R.ship.obj); R.ship.obj.position.set(PAD.x, PAD.y, PAD.z);
+    R.ship = makeShip({ tier: tier() }); R.ship.heatY(PAD.y); S.group.add(R.ship.obj); R.ship.obj.position.set(PAD.x, PAD.y, PAD.z); R.sparks = sparks([HANGAR.x + 11, 1.3, -1]); S.group.add(R.sparks.mesh);
     R.board = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), new THREE.MeshBasicMaterial({ map: canvas(tier() === "low" ? 384 : 640, tier() === "low" ? 167 : 278, (g, w, h) => clockFace(g, w, h, { head: "SCHLEP-X", time: "--:--", sub: "" })), toneMapped: false, color: "#EDEDED" })); R.board.position.set(BOARD.x, BOARD.y + BOARD.h / 2, BOARD.z + 0.45); R.board.name = "Space_clock"; S.group.add(R.board); R.boardS = "";
     R.lamps = LAMPS.map(([x, y, z, r, k]) => { const p = f.w(x, y, z); return { x: p.x, y: p.y, z: p.z, px: p.x, pz: p.z, r, k }; }); S.group.updateMatrixWorld(true); ctx.scene.add(S.group); solids(); emit("space:site", { on: true });
 }
 function drop() {
-    R.it = null; if (R.folk) R.folk.dispose(); R.folk = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
+    R.it = null; if (R.folk) R.folk.dispose(); R.folk = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.sparks) R.sparks.dispose(); R.sparks = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
     if (R.S) { R.S.dispose(); R.S = null; for (const c of R.cols || []) c.off = true; R.cols = null; if (R.colsIn) for (const ch of R.colsIn) ch.colliders = ch.colliders.filter(c => !c.space); R.colsIn = null; emit("space:site", { on: false }); }
 }
 /** Everything hard, put into the stretch of road the site's middle belongs to. */
@@ -122,7 +123,8 @@ function ship(A, dt, cam) {
     F.p.set(g.position.x, Math.max(2.5, g.position.y + (o1.y > 4 ? -4 : 0)), g.position.z); F.k = vis ? fire : 0; LIGHT.uFireP.value.copy(F.p); LIGHT.uFireR.value = 34 + Math.min(260, o1.y * 0.5); LIGHT.uFireK.value = F.k * (0.55 + 1.1 * n) * (0.93 + 0.07 * Math.sin(clock.now() * 39)) * clamp(1.15 - o1.y / 900); R.alt = o1.y; return b ? { x: g.position.x, y: g.position.y, z: g.position.z, k: fire * clamp((b.y - 40) / 200), D: eye } : null;
 }
 function tickSite(A, dt, cam) {
-    const S = R.S, q = R.f.to(cam.position.x, cam.position.z, o2.c || (o2.c = {})), n = night(), low = tier() === "low", inY = q.x > SITE.x0 - 14 && q.x < SITE.x1 + 14 && q.z > SITE.z0 - 14 && q.z < SITE.z1 + 6, rest = !!A.rest; LIGHT.uT.value = (clock.now() % 3600); LIGHT.uNight.value = n * (rest ? 0.22 : 1); LIGHT.uWind.value = calm() ? 0.6 : 1; S.near.visible = inY; const hd = Math.hypot(q.x - HANGAR.x, q.z - 14); S.inside.visible = q.z > HANGAR.z0 && hd < (low ? 85 : 260); S.globe.visible = hd < 200; S.flags.visible = q.z < 330;
+    const S = R.S, q = R.f.to(cam.position.x, cam.position.z, o2.c || (o2.c = {})), n = night(), low = tier() === "low", inY = q.x > SITE.x0 - 14 && q.x < SITE.x1 + 14 && q.z > SITE.z0 - 14 && q.z < SITE.z1 + 6, rest = !!A.rest; LIGHT.uT.value = (clock.now() % 3600); LIGHT.uNight.value = n * (rest ? 0.22 : 1); LIGHT.uWind.value = calm() ? 0.6 : 1; S.near.visible = inY; const hd = Math.hypot(q.x - HANGAR.x, q.z - 14); S.inside.visible = q.z > HANGAR.z0 && hd < (low ? 85 : 260); S.globe.visible = hd < 200; S.flags.visible = q.z < 330; if (low) { S.dish.visible = S.lift.visible = S.bar.visible = inY; S.globe.visible = inY; S.inside.visible = S.inside.visible && inY; }
+    R.sparks.set(S.inside.visible && hd < (low ? 40 : 90) && !rest && R.day(1), clock.now());
     const fl = n * (rest ? 0.1 : 0.85); LIGHT.uFlood.value = fl; S.beam.visible = !low && fl > 0.12; S.beam.material.uniforms.uK.value = fl; S.dish.rotation.y = 0.6 + 0.9 * Math.sin(clock.now() * 0.07);
     // the bar at the gate goes up for whoever comes (not when it's shut)
     { const c = ctx.car, p = c ? R.f.to(c.pos.x, c.pos.z, o3) : null, by = p && Math.abs(p.x - GATE.x) < 10 && p.z > 108 && p.z < 152 && !(ctx.foot && ctx.foot.active), open = !rest && by ? 1 : 0; R.bar += (open - R.bar) * Math.min(1, dt * 3.2); S.bar.rotation.z = -R.bar * 1.35; if (R.gate) for (const g of R.gate) g.off = R.bar > 0.55 || !rest; }
@@ -135,7 +137,7 @@ function frameTick(dt, cam) {
     const T0 = clock.now(), A = clock.at(T0); A.now = T0; R.A = A; const t = A.t, f = A.flight, was = R.t; R.t = t; let B = null; moments(A, was); if (R.S && !town) { tickSite(A, dt, cam); B = ship(A, dt, cam); } else R.fire.k = 0;
     const flying = f.end !== "scrub" && !A.rest && t > -4 && t < 178, away = town ? 2600 : Math.min(FAR, Math.abs(along(ctx.car.s))), seen = flying && (town ? !!townSky() : away < FAR);
     if (seen && !R.sky) { R.sky = new Sky(tier()); ctx.scene.add(R.sky.g); } if (!seen && R.sky) { R.sky.dispose(); R.sky = null; }
-    if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2100, 0, me.z + Math.cos(q) * 2100); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
+    if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2100, 0, me.z + Math.cos(q) * 2100); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.near = !town && D < 640; R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
     if (R.S && flying && D < 640) { if (!R.pad) { R.pad = new Pad(tier()); R.S.group.add(R.pad.g); } R.pad.set(t, night(), LIGHT.uFlood.value, R.fire, ctx.lights, f.end === "tip", R.f.h); } else if (R.pad) { R.pad.dispose(); R.pad = null; }
     if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, tier()); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
     rope(A, dt, foot); if (D < 700 && (R.look = (R.look || 0) - dt) < 0) { R.look = 0.3; R.slowed = slow(A); }
@@ -145,7 +147,7 @@ function frameTick(dt, cam) {
     if (L > 0.04 && !ctx.paused) { const G = ctx.G; if (G && !calm() && !R.room && !R.holds.has("ride")) G.shake = Math.max(G.shake || 0, clamp(L * 0.42, 0, 0.4)); if ((R.shake -= dt) < 0) { R.shake = 0.18; rumble(clamp(L * 0.5) * (calm() ? 0.35 : 1), clamp(L * 0.35) * (calm() ? 0.35 : 1), 200); } }
 }
 /** From a town: which way it is over the roofs (radians, the world's), or null where it can't be seen. Midwood and Lakewood lie either side of it: down the long avenues, a little beside the vanishing point, so whoever drives that way has it over the roofs at the end. */
-function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id, k = id === "midwood" ? 1 : id === "lakewood" ? -1 : 0; if (!k) return null; const a = toWorld(0, 0, o1.a || (o1.a = {})), b = toWorld(k, 0, o1.b || (o1.b = {})); return Math.atan2(b.x - a.x, b.z - a.z) + 0.1; }
+function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id, k = id === "midwood" ? 1 : id === "lakewood" ? -1 : 0; if (!k) return null; const a = toWorld(0, 0, o1.a || (o1.a = {})), b = toWorld(k, 0, o1.b || (o1.b = {})); return Math.atan2(b.x - a.x, b.z - a.z) - 0.12; }
 function all() { drop(); if (R.sky) R.sky.dispose(); R.sky = null; hush(); R.t = -1e9; R.phase = "idle"; }
 
 export function init(save) {
