@@ -10,6 +10,10 @@ that doesn't exist in the running game, events nobody sends.
 3. **Lulu moves again in street scenes**: she stood still while she frightens, claps, eats, takes, gives, sings (`ctx.foot.lulu` didn't exist; vanish, missing, gone, animals, ilbeach, iltrouble). A bug report now says where she stands on foot, too. Test `foot`.
 4. **Stars after a BONK** (a robbery that ends under a kugel pan: `ctx.foot.stars` didn't exist). Test `foot`.
 5. **The hotwire slider let nobody go**: ✋ at somebody's car and the only ways out were taking it or setting off its alarm. The stick (let go, pushed again) or back walks her off; a slip already made still counts when she comes back. Test `foot`.
+6. **Every front door in town went dead**: knocked, and gone before anybody came (the title from the phone, any end of her walk): no door opened its menu again until the page was reloaded. The wait after a knock never heard that the scene was over (`homes/index.js › doorstep.abort`). Test `homes`.
+7. **Arrested while she looks frightening** (vanish): the bar stayed on the screen and nobody in that story spoke to her again. Test `vanish`.
+8. **Stare back** (Lakewood) cut off by the title: never offered again. Test `yeshiva2`.
+9. **Shloime + Toby's secret** cut off while Raizy walks up: the wait went on for ever (and threw an error twenty times a second), the couple never spoke to her again. Test `family`.
 
 ## Told the session it belongs to
 - 4: the cinema counter, "Something else…" crashes (`B is not defined`, cinema/room.js:52), played.
