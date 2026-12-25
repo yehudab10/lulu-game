@@ -14,6 +14,7 @@ import { along, frame } from "../place.js";
 import { toWorld } from "../../town/plan.js";
 import { T, booster, up } from "../path.js";
 import { shipSteps } from "./rocket.js";
+import * as Livery from "./livery.js";
 import { steps } from "./build.js";
 import { LIGHT } from "./mat.js";
 import { sparks } from "./fx.js";
@@ -23,7 +24,7 @@ import { Pad, Sky, clamp, ease, landing } from "./show.js";
 import { Folk } from "./folk.js";
 import { CAST, IMA, LIFT, LULU, UI } from "./folk-data.js";
 import { watch, watchDebug } from "./watch.js";
-import { getzel, slow } from "./neighbors.js";
+import { getzel, slow, townLooks } from "./neighbors.js";
 import { DOORS, buy, enterRoom, wireRooms } from "./rooms.js";
 import * as Snd from "../after/sound.js";
 import { R, api } from "./index.js";
@@ -41,10 +42,20 @@ function begin() { drop(); R.log = []; R.f = frame(R.at); R.base = R.f.s; R.it =
 /** The place, the ship, the clock, piece by piece → { S, ship, board }. Stopped halfway, it takes away what there was of it. */
 function* make(q) {
     const keep = {}; let S = null, ship = null, board = null, whole = false; try {
-        S = yield* steps(q, ctx.scene, keep); yield; ship = yield* shipSteps({ tier: q }); yield; const low = q === "low";
+        S = yield* steps(q, ctx.scene, keep); yield; ship = yield* hers(q); yield; const low = q === "low";
         board = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), new THREE.MeshBasicMaterial({ map: canvas(low ? 384 : 640, low ? 167 : 278, (g, w, h) => clockFace(g, w, h, { head: "SCHLEP-X", time: "--:--", sub: "" })), toneMapped: false, color: "#EDEDED" })); board.position.set(BOARD.x, BOARD.y + BOARD.h / 2, BOARD.z + 0.45); board.name = "Space_clock"; yield;
         whole = true; return { S, ship, board };
     } finally { if (!whole) { if (ship) ship.dispose(); if (S) S.dispose(); else if (keep.group) keep.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } }
+}
+/** The ship as it is now: SCHLEP-X's, or in her own paint. */
+function* hers(q) { const h = Livery.whose(clock.at().flight); for (let i = 0; i < 300 && !Livery.ready(h); i++) yield; const s = yield* shipSteps(Object.assign({ tier: q }, Livery.look(h))); s.key = Livery.key(h); return s; }
+/** Painted again (or taken back): a new one is made meanwhile, a piece a frame; it's put there while nobody looks that way, or from far off, or as she gets into it. Never in the middle of a flight. */
+export function repaint(now = false) {
+    if (!R.S || !R.ship || R.it || R.show) return; if (!R.fresh && !R.re && (now || performance.now() > (R.lookT || 0))) { R.lookT = performance.now() + 700; if (Livery.key(Livery.whose(R.A && R.A.flight)) !== R.ship.key) R.re = hers(tier()); }
+    if (R.re) { let q = R.re.next(); for (let i = 0; now && i < 60 && !q.done; i++) q = R.re.next(); if (q.done) { R.re = null; R.fresh = q.value; if (ctx.renderer) R.fresh.obj.traverse(m => { if (m.material && m.material.map) ctx.renderer.initTexture(m.material.map); }); } if (!now) return; } if (!R.fresh) return;
+    if (Livery.key(Livery.whose(R.A && R.A.flight)) !== R.fresh.key) { R.fresh.dispose(); R.fresh = null; return; }
+    if (!now) { const t = R.A ? R.A.t : -999; if (R.holds.size || (R.A && R.A.phase !== "idle" && R.A.phase !== "scrubbed" && t > -40 && t < 240)) return; const c = ctx.camera, p = V.setFromMatrixPosition(R.ship.obj.matrixWorld), d = c.position.distanceTo(p); p.y += 18; c.getWorldDirection(W); if (R.ship.obj.visible && d < 420 && p.sub(c.position).normalize().dot(W) > 0.35) return; }
+    const a = R.ship, b = R.fresh; R.fresh = null; b.heatY(PAD.y); b.obj.position.copy(a.obj.position); b.obj.rotation.copy(a.obj.rotation); b.obj.visible = a.obj.visible; if (a.isFar) b.far(true); R.S.group.add(b.obj); R.ship = b; a.dispose(); R.painted = (R.painted || 0) + 1;
 }
 function step() {
     const a = performance.now(), q = R.it.next(); if (q.done) up2(q.value); R.ms = performance.now() - a; R.stepped = (R.stepped || 0) + 1; R.longest = Math.max(R.longest, R.ms); (R.log = R.log || []).push(+R.ms.toFixed(1));
@@ -56,7 +67,7 @@ function up2({ S, ship, board }) {
 }
 function show() { if (!R.hard) { R.hard = true; solids(); return; } for (const o of R.show.splice(0, 2)) R.S.group.add(o); if (!R.show.length) R.show = null; }
 function drop() {
-    if (R.it) R.it.return(); R.it = R.show = null; if (R.folk) R.folk.dispose(); R.folk = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.sparks) R.sparks.dispose(); R.sparks = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
+    if (R.it) R.it.return(); R.it = R.show = null; R.re = null; if (R.fresh) R.fresh.dispose(); R.fresh = null; if (R.folk) R.folk.dispose(); R.folk = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.sparks) R.sparks.dispose(); R.sparks = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
     if (R.S) { R.S.dispose(); R.S = null; for (const c of R.cols || []) c.off = true; R.cols = null; if (R.colsIn) for (const ch of R.colsIn) ch.colliders = ch.colliders.filter(c => !c.space); R.colsIn = null; emit("space:site", { on: false }); }
 }
 /** Everything hard, put into the stretch of road the site's middle belongs to. */
@@ -114,7 +125,7 @@ function ship(A, dt, cam) {
         b = booster(Math.min(t, T.down), o2); landing(t, b, tipped, o3); g.position.set(o3.x, o3.y - o3.squat, o3.z); g.rotation.set(o3.rx, 0, o3.rz); S.legs(b.legs); S.capsule.visible = false; fire = t < T.down ? b.flame * (b.y > 60 ? 0.75 : 0.55 + 0.3 * clamp(b.y / 60)) : 0; vis = t < T.down || t < 240; cut = b.y < 30 ? -(b.y + 0.9) : null; S.flame(fire, clock.now() % 1000, { cut, len: 14 + 10 * clamp(b.v / 120), halo: 2 }); o1.y = b.y;
     } else { vis = false; S.flame(0); }
     g.visible = vis; S.night(n * (A.rest ? 0.3 : 1)); S.heat(fire * (0.55 + 0.45 * n)); S.flood(n * (A.rest ? 0.12 : 0.85) * clamp(1 - o1.y / 160)); S.heatY(b ? Math.max(0, g.position.y) : PAD.y + Math.max(0, o1.y - 2)); S.fog(0.62 * clamp(1 - o1.y / 220)); const eye = Math.hypot(cam.position.x - (R.f.o.x), 0) && cam.position.distanceTo(R.f.w(g.position.x, g.position.y + 16, g.position.z, V)); const far = eye > (tier() === "low" ? 95 : tier() === "high" ? 230 : 150); if (S.isFar !== far) S.far(far);
-    const w = A.phase === "wake" || A.phase === "count" ? ease((t + 300) / 30) * (t > -9 ? clamp((-3 - t) / 6) : 1) : A.phase === "scrubbed" ? clamp(1 - (t + f.at) / 40) : 0; S.vent(vis && eye < 420 ? w * 0.95 : 0, clock.now() % 1000);
+    const w = A.phase === "wake" || A.phase === "count" ? ease((t + 300) / 30) * (t > -9 ? clamp((-3 - t) / 6) : 1) : A.phase === "scrubbed" ? clamp(1 - (t + f.at) / 40) : 0; S.vent(vis && eye < (tier() === "low" ? 130 : 420) ? w * 0.95 : 0, clock.now() % 1000);
     // the arm and the lift do their own work when nobody rides them
     if (!held) { const k = going && t > -46 ? 1 - ease((t + 46) / 14) : 1, away = back > -900 && t > -46 && t < 240 ? k : 1; R.arm += (away - R.arm) * Math.min(1, dt * 3); if (going && t > -60) R.lift += (0 - R.lift) * Math.min(1, dt * 0.6); }
     R.S.arm.rotation.y = (1 - ease(R.arm)) * 1.75; R.S.lift.position.y = TOWER.foot + 0.35 + R.lift * (SITE.pad.y + 29.4 - TOWER.foot - 0.35);
@@ -123,8 +134,10 @@ function ship(A, dt, cam) {
 }
 function tickSite(A, dt, cam) {
     const S = R.S, q = R.f.to(cam.position.x, cam.position.z, o2.c || (o2.c = {})), n = night(), low = tier() === "low", inY = q.x > SITE.x0 - 14 && q.x < SITE.x1 + 14 && q.z > SITE.z0 - 14 && q.z < SITE.z1 + 6, rest = !!A.rest; LIGHT.uT.value = (clock.now() % 3600); LIGHT.uNight.value = n * (rest ? 0.22 : 1); LIGHT.uWind.value = calm() ? 0.6 : 1; S.near.visible = inY; const hd = Math.hypot(q.x - HANGAR.x, q.z - 14); S.inside.visible = q.z > HANGAR.z0 && hd < (low ? 85 : 260); S.globe.visible = hd < 200; S.flags.visible = q.z < 330; S.lawn.set(n, hd < 300); if (!low) S.lift.visible = S.bar.visible = S.dish.visible = hd < 190; if (low) { S.dish.visible = S.lift.visible = S.bar.visible = inY; S.globe.visible = inY; S.inside.visible = S.inside.visible && inY; }
+    { const G = S.far.geometry, n = hd > (low ? 130 : 230) ? S.far.userData.big : Infinity; if (G.drawRange.count !== n) G.setDrawRange(0, n); S.arm.visible = !low || hd < 200; if (R.board) R.board.visible = hd < 200; }      // (from the road, far off: only what can be seen from there)
     R.sparks.set(S.inside.visible && hd < (low ? 40 : 90) && !rest && R.day(1), clock.now());
-    const fl = n * (rest ? 0.1 : 0.85); LIGHT.uFlood.value = fl; S.beam.visible = !low && fl > 0.12; S.beam.material.uniforms.uK.value = fl; S.dish.rotation.y = 0.6 + 0.9 * Math.sin(clock.now() * 0.07);
+    const fl = n * (rest ? 0.1 : 0.85); LIGHT.uFlood.value = fl; { const lit = R.fire.k > 0.05 ? 1 : 0; R.dim = (R.dim || 0) + (lit - (R.dim || 0)) * Math.min(1, dt * (lit ? 5 : 0.25)); const b = fl * (1 - 0.92 * R.dim); S.beam.visible = !low && b > 0.06; S.beam.material.uniforms.uK.value = b; }      // (the fire outshines them)
+    S.dish.rotation.y = 0.6 + 0.9 * Math.sin(clock.now() * 0.07);
     // the bar at the gate goes up for whoever comes (not when it's shut)
     { const c = ctx.car, p = c ? R.f.to(c.pos.x, c.pos.z, o3) : null, by = p && Math.abs(p.x - GATE.x) < 10 && p.z > 108 && p.z < 152 && !(ctx.foot && ctx.foot.active), open = !rest && by ? 1 : 0; R.bar += (open - R.bar) * Math.min(1, dt * 3.2); S.bar.rotation.z = -R.bar * 1.35; if (R.gate) for (const g of R.gate) g.off = R.bar > 0.55 || !rest; }
     if (R.board && (q.z > BOARD.z - 5) && hd < 260) board(A);
@@ -132,17 +145,18 @@ function tickSite(A, dt, cam) {
 export function frameTick(dt, cam) {
     if (!cam || !ctx.world || !ctx.world.highway) return; const town = inTown(), ok = live() && roadMode() && ctx.state !== "title"; if (!ok) { if (R.S || R.it || R.sky) all(); return; }
     const foot = ctx.foot && ctx.foot.active && ctx.foot.pos, me = foot || ctx.car.pos; R.me = me; R.at = ctx.car.s; let D = 1e9; if (!town && Math.abs(along(ctx.car.s)) < 1500) { const f = R.S ? R.f : frame(ctx.car.s); if (!R.S) R.f = f; D = Math.hypot(me.x - f.o.x, me.z - f.o.z); } R.D = D;
-    if (D < NEAR && !R.S && !R.it) begin(); if (R.it) step(); else if (R.show) show(); if (D > DROP && (R.S || R.it)) drop(); if (R.S) { if (R.S.group.visible !== !town) R.S.group.visible = !town; if (R.S.tier !== tier()) { drop(); return; } }
+    if (D < NEAR && !R.S && !R.it) begin(); if (R.it) step(); else if (R.show) show(); else repaint(); if (D > DROP && (R.S || R.it)) drop(); if (R.S) { if (R.S.group.visible !== !town) R.S.group.visible = !town; if (R.S.tier !== tier()) { drop(); return; } }
     const T0 = clock.now(), A = clock.at(T0); A.now = T0; R.A = A; const t = A.t, f = A.flight, was = R.t; R.t = t; let B = null; moments(A, was); if (R.S && !town) { tickSite(A, dt, cam); B = ship(A, dt, cam); } else R.fire.k = 0;
     const flying = f.end !== "scrub" && !A.rest && t > -4 && t < 178, soon = f.end !== "scrub" && !A.rest && t > -40 && t < 178, away = town ? 2600 : Math.min(FAR, Math.abs(along(ctx.car.s))), seen = soon && (town ? !!townSky() : away < FAR);
     if (seen && !R.sky) { R.sky = new Sky(tier()); ctx.scene.add(R.sky.g); } if (!seen && R.sky) { R.sky.dispose(); R.sky = null; }
-    if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2100, 0, me.z + Math.cos(q) * 2100); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.near = !town && D < 640; R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
+    if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2100, 0, me.z + Math.cos(q) * 2100); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.near = !town && D < 640; R.sky.town = town; R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
+    if (town && flying) { const q = townSky(); if (q != null) townLooks(A, q, tier(), me); }
     if (R.S && soon && D < 640) { if (!R.pad) { R.pad = new Pad(tier()); R.S.group.add(R.pad.g); } R.pad.set(t, night(), LIGHT.uFlood.value, R.fire, ctx.lights, f.end === "tip", R.f.h); } else if (R.pad) { R.pad.dispose(); R.pad = null; }
     if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, tier()); R.S.casts.begin(); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
     if (R.S && !town) R.S.casts.end(R.D < 330 && !!R.folk);
     rope(A, dt, foot); if (D < 700 && (R.look = (R.look || 0) - dt) < 0) { R.look = 0.3; R.slowed = slow(A); }
     // its light on everything, its sound (late), the ground under her
-    up(Math.min(t, T.cut), o3); const dist = town ? 2900 : D, k = flying ? (t < T.cut ? o3.flame : 0) : 0, lb = B ? B.k : 0; warm((k * Math.exp(-o3.y / 700) / (1 + (dist / 210) ** 2) + (B ? R.fire.k * 0.5 / (1 + (dist / 160) ** 2) : 0)) * (0.92 + 0.08 * Math.sin(T0 * 37)));
+    up(Math.min(t, T.cut), o3); const dist = town ? 2900 : D, k = flying ? (t < T.cut ? o3.flame : 0) : 0, lb = B ? B.k : 0; warm((k * Math.exp(-o3.y / 700) / (1 + (dist / 210) ** 2) + (town ? k * 0.05 * night() * Math.exp(-o3.y / 900) : 0) + (B ? R.fire.k * 0.5 / (1 + (dist / 160) ** 2) : 0)) * (0.92 + 0.08 * Math.sin(T0 * 37)));
     const ts = t - dist / 340, h = flying && ts < T.cut ? up(ts, o3).flame * (ts > -3.2 ? 1 : 0) : 0, L = h * Math.exp(-o3.y / 2600) / (1 + (dist / (town ? 900 : 330)) ** 1.6) + (flying && t > T.seen && t < T.down + 0.3 ? (booster(Math.min(T.down, t - dist / 340)) || { flame: 0 }).flame * 0.45 / (1 + (dist / 260) ** 2) : 0); Snd.outside(dt, { L: ctx.paused ? 0 : clamp(L), dist, y: B ? B.y : o3.y, near: R.S && !town && !ctx.paused ? D : null, indoors: !!R.room, off: t > -3.2 && t < 178 && (R.holds.has("ride") || !!(ctx.space.ride && ctx.space.ride.on)) }); R.loud = L;
     if (L > 0.04 && !ctx.paused) { const G = ctx.G; if (G && !calm() && !R.room && !R.holds.has("ride")) G.shake = Math.max(G.shake || 0, clamp(L * 0.42, 0, 0.4)); if ((R.shake -= dt) < 0) { R.shake = 0.18; rumble(clamp(L * 0.5) * (calm() ? 0.35 : 1), clamp(L * 0.35) * (calm() ? 0.35 : 1), 200); } }
 }

@@ -8,7 +8,7 @@ import { FOLK } from "./scene-lines.js";
 import { blanket } from "./props.js";
 
 /** id → where (the site's metres), and what offers() calls the place. */
-const STAND = { yitta: { x: 21, z: 87.2, h: -0.5, at: "yitta", pose: "read" }, getsh: { x: -14, z: 126, h: 0.4, at: "fence" }, shaya: { x: 32.6, z: 71.4, h: 0.3, at: "shaya" } };
+const STAND = { yitta: { x: 7.4, z: 25.2, h: -1.2, at: "yitta", pose: "read" }, getsh: { x: -14, z: 126, h: 0.4, at: "fence" }, shaya: { x: 39.6, z: 70.4, h: 0.3, at: "shaya" } };
 export const FK = { busy: false, offers: () => [], sore: () => null, list: [], blanket: null };
 const near = m => { const p = ctx.state === "footRun" ? ctx.foot && ctx.foot.debug.F.pos : ctx.state === "playing" && ctx.car ? ctx.car.pos : null; if (!p) return null; return p; };
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));

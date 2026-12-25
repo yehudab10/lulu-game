@@ -36,6 +36,11 @@ export const ROOMS = {
         jar: ["There was a jar in your room with nothing in it. I washed it."], walk: ["You opened the DOOR? Up there? You were born in a barn?"], any: ["You were up there and you didn't wave? I was in the window. I waved."],
     },
 };
+/** What Ima says when she finds something from the rocket place's shop in the house. Each once. */
+export const FOUND = {
+    postcard: "You sent me a postcard from there. You brought it yourself. You could have just said it.", cholent: "I found cholent in your drawer. DRY. Lulu. Who hurt you?", mug: "Your new mug says UP. I turned it around so it says AND BACK. It's better for my blood pressure.",
+    globe: "I shook the glass thing and it left. The little rocket. It came back. I shook it again. I shook it all morning.", kneidel: "What's this one with the seat belt? He's cute. He's thin. I put him next to the soup so he can look.",
+};
 /** Ima writes, a little after the grass. */
 export const TEXT = {
     first: ["I was on the porch the whole time. I didn't breathe. Did you eat up there? Come home. There's kugel."], again: ["Again! Tell me BEFORE. No. Don't tell me before."], crew: ["Mrs. Pinsky asked what you do. I said you work high up."], captain: ["They let you hold the wheel? You can't find your keys!"],
