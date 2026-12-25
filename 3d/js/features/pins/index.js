@@ -43,9 +43,9 @@ css("pins", `
 // ── the registry ─────────────────────────────────────────────────────────
 export function add(def) {
     if (!def || !def.id || !(def.name || def.label)) return null;
-    const p = Object.assign({ icon: "📍", cat: "town", sub: "" }, def);
-    p.name = p.name || p.label;
-    p.group = p.group || p.town || "highway";
+    const p = Object.defineProperties({ icon: "📍", cat: "town", sub: "" }, Object.getOwnPropertyDescriptors(def));      // (a line that changes, `get sub()`, stays one: copied, it was frozen at what it said first)
+    if (!p.name) p.name = p.label;
+    if (!p.group) p.group = p.town || "highway";
     REG.set(p.id, p);
     return p;
 }
