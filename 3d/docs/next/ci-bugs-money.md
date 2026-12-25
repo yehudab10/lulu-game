@@ -38,6 +38,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 19. **Court: a heard case could be re-opened too widely** (my own line in 892ae899): any heard case whose matter still stood was new again the same moment, the neighbours' lawsuits too. Now only a case that says `again` (the bank's loan, the Ordinance, the shop's appeal). A hearing that PAYS her: once, proven. Check: `moneyreload`.
 20. **Arcade: raw code in the hint** with keys or a controller ("<span class="glyph k">Esc</span> step away") at every machine; and the scoreboard only got half of a phone's width, so its words ran out of their boxes. Check: `arcade`.
 21. **"1 days left", "1 more points", "1 tickets"**: about 50 lines in 38 files say it right for one.
+22. **Loan paperwork sideways on a phone**: Sign and Not now were below the edge. Check: `bankloans`.
+23. **Work on Shabbos**: somebody on the street waved for a ride, a lost wallet paid a thank-you, Uncle Refael's trade-in waited at his shut showroom, a HELP WANTED board bounced. Now they wait till after. Checks: `earnjobs`, `parkinglot2`.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
@@ -106,7 +108,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | dmv | | |
 | drlulu | | |
 | dualsense | | |
-| earn | | |
+| earn | read whole but valet's art, 25 Dec | 23 |
 | estate | read; reload | nothing wrong so far |
 | evil | | |
 | exits | | |
