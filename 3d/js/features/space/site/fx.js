@@ -4,12 +4,14 @@ import * as THREE from "three";
 
 // ── the noise: one small tile for all of it (R: soft, G: finer, B: stretched) ──
 let NOISE = null;
-export function noise() {
-    if (NOISE) return NOISE; const N = 128, d = new Uint8Array(N * N * 4); let a = 90210; const R = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export function noise() { if (!NOISE) for (const q = noiseSteps(); !q.next().done;); return NOISE; }
+/** The same, a layer a step: for whoever has the time. */
+export function* noiseSteps() {
+    if (NOISE) return; const N = 128, d = new Uint8Array(N * N * 4); let a = 90210; const R = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const layer = (cx, cy) => { const g = new Float32Array(cx * cy).map(R), o = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * cx, v = y / N * cy, i = u | 0, j = v | 0, f = u - i, h = v - j, p = f * f * (3 - 2 * f), q = h * h * (3 - 2 * h), at = (m, n) => g[(n % cy) * cx + (m % cx)]; o[y * N + x] = (at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q; } return o; };
-    const L = [layer(4, 4), layer(8, 8), layer(16, 16), layer(32, 32), layer(32, 8), layer(16, 4)];
+    const L = []; for (const [cx, cy] of [[4, 4], [8, 8], [16, 16], [32, 32], [32, 8], [16, 4]]) { L.push(layer(cx, cy)); yield; } if (NOISE) return;
     for (let i = 0; i < N * N; i++) { d[i * 4] = 255 * (L[0][i] * 0.5 + L[1][i] * 0.28 + L[2][i] * 0.15 + L[3][i] * 0.07); d[i * 4 + 1] = 255 * (L[1][i] * 0.45 + L[2][i] * 0.33 + L[3][i] * 0.22); d[i * 4 + 2] = 255 * (L[5][i] * 0.6 + L[4][i] * 0.4); d[i * 4 + 3] = 255; }
-    NOISE = new THREE.DataTexture(d, N, N); NOISE.wrapS = NOISE.wrapT = THREE.RepeatWrapping; NOISE.magFilter = THREE.LinearFilter; NOISE.minFilter = THREE.LinearMipmapLinearFilter; NOISE.generateMipmaps = true; NOISE.needsUpdate = true; return NOISE;
+    yield; if (NOISE) return; NOISE = new THREE.DataTexture(d, N, N); NOISE.wrapS = NOISE.wrapT = THREE.RepeatWrapping; NOISE.magFilter = THREE.LinearFilter; NOISE.minFilter = THREE.LinearMipmapLinearFilter; NOISE.generateMipmaps = true; NOISE.needsUpdate = true;
 }
 
 // ── puffs: soft round clouds, lit from the sun's side, warm on the side of the fire. One draw however many. ──

@@ -1,5 +1,5 @@
 // features/space/site/launchsite.js: 🏗️ the place, its people and the launch as everybody on the ground sees it: when it stands, what t is, who hears what. Comes late (index.js › load), with everything it imports.
-//   site-data.js numbers and words · parts.js mat.js art.js build.js the place · rocket.js the ship · fx.js light.js show.js what it does in the air and to the field · folk.js its people · rooms.js inside · watch.js her eyes · sound.js the rumble.
+//   site-data.js numbers and words · parts.js mat.js art.js build.js the place · rocket.js the ship · fx.js light.js show.js what it does in the air and to the field · folk.js its people · rooms.js inside · watch.js her eyes · after/sound.js what it sounds like.
 //   Stands from ~700 m (made in steps, one a frame), put away at 950. The light and the trail are seen for miles, and from the towns, without any of the place.
 import * as THREE from "three";
 import { ctx, emit, pick } from "../../../core/ctx.js";
@@ -13,7 +13,7 @@ import { SITE, WHO } from "../data.js";
 import { along, frame } from "../place.js";
 import { toWorld } from "../../town/plan.js";
 import { T, booster, up } from "../path.js";
-import { makeShip } from "./rocket.js";
+import { shipSteps } from "./rocket.js";
 import { steps } from "./build.js";
 import { LIGHT } from "./mat.js";
 import { sparks } from "./fx.js";
@@ -25,9 +25,9 @@ import { CAST, IMA, LIFT, LULU, UI } from "./folk-data.js";
 import { watch, watchDebug } from "./watch.js";
 import { getzel, slow } from "./neighbors.js";
 import { DOORS, buy, enterRoom, wireRooms } from "./rooms.js";
-import { bell, rumbleAt, stop as hush } from "./sound.js";
+import * as Snd from "../after/sound.js";
 import { R, api } from "./index.js";
-import { BOARD, CLOCK, COUNT, GATE, HANGAR, LAMPS, LANDED, PAD, SCRUBS, TIPPED, TOWER } from "./site-data.js";
+import { BOARD, CLOCK, COUNT, CROSS, GATE, HANGAR, LAMPS, LANDED, PAD, SCRUBS, TIPPED, TOWER } from "./site-data.js";
 
 export { DOORS, buy, enterRoom, watchDebug };
 
@@ -37,16 +37,26 @@ const roadMode = () => ["cruise", "party"].includes((ctx.G && ctx.G.mode) || "")
 
 
 // ── making it, a step a frame ──
-function begin() { drop(); R.log = []; R.f = frame(R.at); R.base = R.f.s; R.it = steps(tier(), ctx.scene); }
-function step() {
-    const a = performance.now(), q = R.it.next(); R.ms = performance.now() - a; R.stepped = (R.stepped || 0) + 1; R.longest = Math.max(R.longest, R.ms); (R.log = R.log || []).push(+R.ms.toFixed(1)); if (!q.done) return; R.it = null; const S = R.S = q.value, f = R.f; S.group.position.set(f.o.x, 0, f.o.z); S.group.rotation.y = f.h;
-    R.ship = makeShip({ tier: tier() }); R.ship.heatY(PAD.y); S.group.add(R.ship.obj); R.ship.obj.position.set(PAD.x, PAD.y, PAD.z); R.sparks = sparks([HANGAR.x + 11, 1.38, -3.5]); S.group.add(R.sparks.mesh);
-    R.board = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), new THREE.MeshBasicMaterial({ map: canvas(tier() === "low" ? 384 : 640, tier() === "low" ? 167 : 278, (g, w, h) => clockFace(g, w, h, { head: "SCHLEP-X", time: "--:--", sub: "" })), toneMapped: false, color: "#EDEDED" })); R.board.position.set(BOARD.x, BOARD.y + BOARD.h / 2, BOARD.z + 0.45); R.board.name = "Space_clock"; S.group.add(R.board); R.boardS = "";
-    R.lamps = LAMPS.map(([x, y, z, r, k]) => { const p = f.w(x, y, z); return { x: p.x, y: p.y, z: p.z, px: p.x, pz: p.z, r, k }; }); S.group.updateMatrixWorld(true); R.show = [R.ship.obj, ...S.group.children.filter(o => o !== R.ship.obj && o !== S.ground)]; for (const o of R.show) o.removeFromParent(); ctx.scene.add(S.group); solids();      // (its shapes go to the graphics card two a frame, not all in one)
-    emit("space:site", { on: true });
+function begin() { drop(); R.log = []; R.f = frame(R.at); R.base = R.f.s; R.it = make(tier()); }
+/** The place, the ship, the clock, piece by piece → { S, ship, board }. Stopped halfway, it takes away what there was of it. */
+function* make(q) {
+    const keep = {}; let S = null, ship = null, board = null, whole = false; try {
+        S = yield* steps(q, ctx.scene, keep); yield; ship = yield* shipSteps({ tier: q }); yield; const low = q === "low";
+        board = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), new THREE.MeshBasicMaterial({ map: canvas(low ? 384 : 640, low ? 167 : 278, (g, w, h) => clockFace(g, w, h, { head: "SCHLEP-X", time: "--:--", sub: "" })), toneMapped: false, color: "#EDEDED" })); board.position.set(BOARD.x, BOARD.y + BOARD.h / 2, BOARD.z + 0.45); board.name = "Space_clock"; yield;
+        whole = true; return { S, ship, board };
+    } finally { if (!whole) { if (ship) ship.dispose(); if (S) S.dispose(); else if (keep.group) keep.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } }
 }
+function step() {
+    const a = performance.now(), q = R.it.next(); if (q.done) up2(q.value); R.ms = performance.now() - a; R.stepped = (R.stepped || 0) + 1; R.longest = Math.max(R.longest, R.ms); (R.log = R.log || []).push(+R.ms.toFixed(1));
+}
+/** All of it is there: up it goes. Its shapes go to the graphics card two a frame, not all in one; what is hard about it a frame later (show). */
+function up2({ S, ship, board }) {
+    R.it = null; const f = R.f; R.S = S; S.group.position.set(f.o.x, 0, f.o.z); S.group.rotation.y = f.h; R.ship = ship; ship.heatY(PAD.y); ship.obj.position.set(PAD.x, PAD.y, PAD.z); R.sparks = sparks([HANGAR.x + 11, 1.38, -3.5]); R.board = board; R.boardS = ""; S.group.add(ship.obj, R.sparks.mesh, board);
+    R.lamps = LAMPS.map(([x, y, z, r, k]) => { const p = f.w(x, y, z); return { x: p.x, y: p.y, z: p.z, px: p.x, pz: p.z, r, k }; }); S.group.updateMatrixWorld(true); R.show = [ship.obj, ...S.group.children.filter(o => o !== ship.obj && o !== S.ground)]; for (const o of R.show) o.removeFromParent(); R.hard = false; ctx.scene.add(S.group); emit("space:site", { on: true });
+}
+function show() { if (!R.hard) { R.hard = true; solids(); return; } for (const o of R.show.splice(0, 2)) R.S.group.add(o); if (!R.show.length) R.show = null; }
 function drop() {
-    R.it = R.show = null; if (R.folk) R.folk.dispose(); R.folk = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.sparks) R.sparks.dispose(); R.sparks = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
+    if (R.it) R.it.return(); R.it = R.show = null; if (R.folk) R.folk.dispose(); R.folk = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.sparks) R.sparks.dispose(); R.sparks = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
     if (R.S) { R.S.dispose(); R.S = null; for (const c of R.cols || []) c.off = true; R.cols = null; if (R.colsIn) for (const ch of R.colsIn) ch.colliders = ch.colliders.filter(c => !c.space); R.colsIn = null; emit("space:site", { on: false }); }
 }
 /** Everything hard, put into the stretch of road the site's middle belongs to. */
@@ -64,13 +74,16 @@ function face(A) {
 function board(A) { const s = face(A), k = s.head + s.time + s.sub; if (k === R.boardS) return; R.boardS = k; const m = R.board.material.map, c = m.image, g = c.getContext("2d"); clockFace(g, c.width, c.height, s); m.needsUpdate = true; }
 /** Over the loudspeaker: from the clock by the stand; near enough to read lips it's Mrs. Tzenner herself (folk.js). */
 const mouth = new THREE.Object3D(); const loud = (text, who = "tzenner", dur = 3) => { if (R.room) { const p = !R.room.disposed && R.room.byId[who]; if (p) R.room.bubble(text, p.p.obj, dur); return; } if (api.hush || R.D > 210 || ctx.state === "title") return; const w = who === "zev" ? ZEV : WHO[who], p = R.folk && R.folk.p[who]; if (p && p.obj && p.obj.visible && Math.hypot(p.obj.position.x - R.me.x, p.obj.position.z - R.me.z) < 40) return R.folk.say(who, text, dur); if (!R.S) return; R.f.w(BOARD.x, BOARD.y + BOARD.h + 0.6, BOARD.z + 0.6, mouth.position); if (!mouth.parent) ctx.scene.add(mouth); mouth.updateMatrixWorld(); sayAt(text, mouth, { who: "📢 " + w.name, dur, y: 0.4 }); };
+/** How far she is from a place of ours (metres). */
+const off = p => { if (!R.S) return R.D; const q = R.f.to(R.me.x, R.me.z, o2.off || (o2.off = {})); return Math.hypot(q.x - p.x, q.z - p.z); };
 /** Things that happen at a second: only for who was there when it came by. */
 function moments(A, was) {
     const t = A.t, f = A.flight, hit = s => was < s && t >= s && t - was < 2.5, say = R.D < 230;
-    if (A.phase !== R.phase || f.n !== R.n || (f.id || null) !== R.id) { if (A.phase === "scrubbed" && R.phase !== "scrubbed" && t - was < 5 && t >= was && say) { const w = SCRUBS[Math.floor(f.why * SCRUBS.length)]; bell(0.12); loud(w[1], w[0], 5.5); } R.phase = A.phase; R.n = f.n; R.id = f.id || null; }
-    if (A.phase === "idle" || A.phase === "scrubbed") return; if (say) { for (const [s, x] of COUNT) if (hit(s)) { loud(x, "tzenner", s > -11 && s < 0 ? 1 : 3.4); if (s >= -10 && s < -2) tick(s); } if (hit(-60) || hit(-290) || hit(-12)) bell(clamp(0.24 * (1 - R.D / 260), 0.03, 0.24)); }
+    if (A.phase !== R.phase || f.n !== R.n || (f.id || null) !== R.id) { if (A.phase === "scrubbed" && R.phase !== "scrubbed" && t - was < 5 && t >= was && say) { const w = SCRUBS[Math.floor(f.why * SCRUBS.length)]; Snd.padBell(0.12, off(PAD)); Snd.sigh(off(PAD)); loud(w[1], w[0], 5.5); } R.phase = A.phase; R.n = f.n; R.id = f.id || null; }
+    if (A.phase === "idle" || A.phase === "scrubbed") return; if (say) { for (const [s, x] of COUNT) if (hit(s)) { loud(x, "tzenner", s > -11 && s < 0 ? 1 : 3.4); if (s >= -10 && s < -2) tick(s); } if (hit(-60) || hit(-290) || hit(-12)) Snd.padBell(clamp(0.24 * (1 - R.D / 260), 0.03, 0.24)); }
     if (R.D < 900 && !inTown()) { if (hit(3)) getzel("up", f.why); if (hit(T.down + 3)) getzel("down", f.why); }
     if (hit(0) && (R.D < 1200 || inTown())) told(f, inTown());
+    if (R.S && R.D < 600 && !inTown()) { if (hit(-46) && f.end !== "scrub" && !R.holds.size) Snd.arm(off(PAD)); if (hit(T.down)) Snd.legs(off(CROSS)); if (f.end === "tip" && hit(T.down + 1.27)) Snd.over(off(CROSS)); }      // (its creak begins as the thing begins to lean, its thump is the grass)
     if (hit(T.down)) { if (say) R.late.push([T.down + (f.end === "tip" ? 6.4 : 2.4), () => loud((f.end === "tip" ? TIPPED : LANDED)[Math.floor(f.why * 2.99)], "zev", 5)]); }
     R.late = R.late.filter(([s, fn]) => { if (t < s) return t > s - 60; fn(); return false; });
 }
@@ -79,7 +92,7 @@ function told(f, town) {
     if (!S || f.crewed) return; const now = clock.now(); if (R.D < 260 && !R.quiet() && ctx.banter && ctx.banter.say) R.late.push([5, () => { try { ctx.banter.say(LULU[Math.floor(f.why * LULU.length)]); } catch (e) { /* no banter */ } }]); if (now - (S.ima || 0) < 3600 && now > (S.ima || 0)) return; if (!town && R.D > 700) return; S.ima = Math.round(now); saveSoon();
     R.late.push([24, () => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: IMA.near[Math.floor(f.why * 1.99)], dur: 5 }); } catch (e) { /* no phone */ } }]); if (f.end === "tip" && !town) R.late.push([140, () => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: IMA.tip, dur: 5 }); } catch (e) { /* */ } }]);
 }
-function tick(s) { const D = clamp(1 - R.D / 260, 0.1, 1); bell(0.05 * D); if (!calm() && s > -4 && R.D < 130) rumble(0.05, 0.12, 60); }
+function tick(s) { const D = clamp(1 - R.D / 260, 0.1, 1); Snd.padBell(0.05 * D); if (!calm() && s > -4 && R.D < 130) rumble(0.05, 0.12, 60); }
 
 /** Too near when it goes: first a word over the loudspeaker, then the wind itself walks her back to the rope. */
 function rope(A, dt, foot) {
@@ -119,7 +132,7 @@ function tickSite(A, dt, cam) {
 export function frameTick(dt, cam) {
     if (!cam || !ctx.world || !ctx.world.highway) return; const town = inTown(), ok = live() && roadMode() && ctx.state !== "title"; if (!ok) { if (R.S || R.it || R.sky) all(); return; }
     const foot = ctx.foot && ctx.foot.active && ctx.foot.pos, me = foot || ctx.car.pos; R.me = me; R.at = ctx.car.s; let D = 1e9; if (!town && Math.abs(along(ctx.car.s)) < 1500) { const f = R.S ? R.f : frame(ctx.car.s); if (!R.S) R.f = f; D = Math.hypot(me.x - f.o.x, me.z - f.o.z); } R.D = D;
-    if (D < NEAR && !R.S && !R.it) begin(); if (R.it) step(); else if (R.show) { for (const o of R.show.splice(0, 2)) R.S.group.add(o); if (!R.show.length) R.show = null; } if (D > DROP && (R.S || R.it)) drop(); if (R.S) { if (R.S.group.visible !== !town) R.S.group.visible = !town; if (R.S.tier !== tier()) { drop(); return; } }
+    if (D < NEAR && !R.S && !R.it) begin(); if (R.it) step(); else if (R.show) show(); if (D > DROP && (R.S || R.it)) drop(); if (R.S) { if (R.S.group.visible !== !town) R.S.group.visible = !town; if (R.S.tier !== tier()) { drop(); return; } }
     const T0 = clock.now(), A = clock.at(T0); A.now = T0; R.A = A; const t = A.t, f = A.flight, was = R.t; R.t = t; let B = null; moments(A, was); if (R.S && !town) { tickSite(A, dt, cam); B = ship(A, dt, cam); } else R.fire.k = 0;
     const flying = f.end !== "scrub" && !A.rest && t > -4 && t < 178, soon = f.end !== "scrub" && !A.rest && t > -40 && t < 178, away = town ? 2600 : Math.min(FAR, Math.abs(along(ctx.car.s))), seen = soon && (town ? !!townSky() : away < FAR);
     if (seen && !R.sky) { R.sky = new Sky(tier()); ctx.scene.add(R.sky.g); } if (!seen && R.sky) { R.sky.dispose(); R.sky = null; }
@@ -130,14 +143,14 @@ export function frameTick(dt, cam) {
     rope(A, dt, foot); if (D < 700 && (R.look = (R.look || 0) - dt) < 0) { R.look = 0.3; R.slowed = slow(A); }
     // its light on everything, its sound (late), the ground under her
     up(Math.min(t, T.cut), o3); const dist = town ? 2900 : D, k = flying ? (t < T.cut ? o3.flame : 0) : 0, lb = B ? B.k : 0; warm((k * Math.exp(-o3.y / 700) / (1 + (dist / 210) ** 2) + (B ? R.fire.k * 0.5 / (1 + (dist / 160) ** 2) : 0)) * (0.92 + 0.08 * Math.sin(T0 * 37)));
-    const ts = t - dist / 340, h = flying && ts < T.cut ? up(ts, o3).flame * (ts > -3.2 ? 1 : 0) : 0, L = h * Math.exp(-o3.y / 2600) / (1 + (dist / (town ? 900 : 330)) ** 1.6) + (flying && t > T.seen && t < T.down + 0.3 ? (booster(Math.min(T.down, t - dist / 340)) || { flame: 0 }).flame * 0.45 / (1 + (dist / 260) ** 2) : 0); rumbleAt(ctx.paused ? 0 : clamp(L), dist, dt); R.loud = L;
+    const ts = t - dist / 340, h = flying && ts < T.cut ? up(ts, o3).flame * (ts > -3.2 ? 1 : 0) : 0, L = h * Math.exp(-o3.y / 2600) / (1 + (dist / (town ? 900 : 330)) ** 1.6) + (flying && t > T.seen && t < T.down + 0.3 ? (booster(Math.min(T.down, t - dist / 340)) || { flame: 0 }).flame * 0.45 / (1 + (dist / 260) ** 2) : 0); Snd.outside(dt, { L: ctx.paused ? 0 : clamp(L), dist, y: B ? B.y : o3.y, near: R.S && !town && !ctx.paused ? D : null, indoors: !!R.room, off: t > -3.2 && t < 178 && (R.holds.has("ride") || !!(ctx.space.ride && ctx.space.ride.on)) }); R.loud = L;
     if (L > 0.04 && !ctx.paused) { const G = ctx.G; if (G && !calm() && !R.room && !R.holds.has("ride")) G.shake = Math.max(G.shake || 0, clamp(L * 0.42, 0, 0.4)); if ((R.shake -= dt) < 0) { R.shake = 0.18; rumble(clamp(L * 0.5) * (calm() ? 0.35 : 1), clamp(L * 0.35) * (calm() ? 0.35 : 1), 200); } }
 }
 /** From a town: which way it is over the roofs (radians, the world's), or null where it can't be seen. Midwood and Lakewood lie either side of it: down the long avenues, a little beside the vanishing point, so whoever drives that way has it over the roofs at the end. */
 export function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id, k = id === "midwood" ? 1 : id === "lakewood" ? -1 : 0; if (!k) return null; const a = toWorld(0, 0, o1.a || (o1.a = {})), b = toWorld(k, 0, o1.b || (o1.b = {})); return Math.atan2(b.x - a.x, b.z - a.z) - 0.12; }
 /** ✋ at the lift: whatever the ways have for her here; without a seat, a word from above. */
 async function up1() { if (R.asked) return; R.asked = true; try { let L = []; try { L = ctx.space.ways.offers("tower") || []; } catch (e) { console.error("[space] offers", e); } if (!L.length) { loud(pick(LIFT.none), "tzenner", 4.5); return; } const i = L.length === 1 ? 0 : await choose(LIFT.label, "", [...L.map(o => o.label), UI.bye], { emoji: "🛗", color: "#2F8F8B" }); if (L[i]) await L[i].act(); } finally { R.asked = false; } }
-export function all() { drop(); if (R.sky) R.sky.dispose(); R.sky = null; hush(); R.t = -1e9; R.phase = "idle"; }
+export function all() { drop(); if (R.sky) R.sky.dispose(); R.sky = null; Snd.hush(); R.t = -1e9; R.phase = "idle"; }
 
 /** Once, when this part arrives (index.js › load). */
 export function init(save) {

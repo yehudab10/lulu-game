@@ -1,6 +1,6 @@
 // features/space/site: 🏗️ the place, as much of it as everybody has from the start: where it stands (nobody else builds there), its signs by the road, its floor, what the clock says happened, and what others may ask of it.
 //   The place itself, the ship, its people, the rooms and the launch are 45 KB more: launchsite.js, fetched when she's within 2 km, or when a launch she could see is about to go; never with the switch off.
-//   Late too: build.js parts.js mat.js art.js rocket.js fx.js light.js show.js folk.js folk-data.js rooms.js rooms-data.js watch.js neighbors.js sound.js. Nothing that is there from the start may import those (it would bring all of it along).
+//   Late too: build.js parts.js mat.js art.js rocket.js fx.js light.js show.js folk.js folk-data.js rooms.js rooms-data.js watch.js neighbors.js. Nothing that is there from the start may import those (it would bring all of it along).
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../../core/ctx.js";
 import { LAP } from "../../../world.js";
