@@ -344,9 +344,10 @@ function supersede() {
 /** Whoever is cut off is told "closed" — and so is every line he goes on with in the same breath: a story that didn't look at the answer opened its next line
  *  over the one that had cut it off (a cop's, in the middle of an arrest), and that one was the one lost. (From the next microtask, not at once: two calls in a row are one speaker.) */
 let hushed = 0;
+const MC = new MessageChannel(); MC.port1.onmessage = () => { hushed = 0; };      // (the end of this very task: a timer would last till the next frame and swallow a line somebody else has by then)
 function cutOff(r) {
     if (!r) return;
-    queueMicrotask(() => { hushed = 60; }); setTimeout(() => { hushed = 0; }, 0);
+    queueMicrotask(() => { hushed = 60; }); MC.port2.postMessage(0);
     try { r(-1); } catch (e) { console.error("[dialog] superseded", e); }
 }
 const hush = () => hushed > 0 && hushed-- > 0;
