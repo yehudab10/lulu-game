@@ -15,7 +15,7 @@ import { Actor } from "./actor.js";
 import { Float } from "./float.js";
 import { roomMat } from "./room.js";
 import { inRoom } from "./cabin.js";
-import * as Hum from "./hum.js";
+import * as Hum from "../after/sound.js";
 import { wire } from "./walk.js";
 
 const V3 = THREE.Vector3, _v = new V3(), _w = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new V3(), _e = new THREE.Euler(), X0 = 3.45 - DOCK.x, L = W.st;
