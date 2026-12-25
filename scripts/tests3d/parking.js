@@ -154,6 +154,7 @@ module.exports = {
       await t.page.keyboard.up("KeyE"); await t.frames(4);
       t.check("a held E in the START box unlocks the challenge and she stays in the car", uE.st === "parking" && !uE.foot && await t.L(`import("./js/core/save.js").then(m => m.shared.get().parkingUnlocked === true)`), JSON.stringify(uE));
       await g(`(ctx.parking.quit(), true)`); await t.frames(10);
+      await place(16.5, 12, Math.PI / 2, 2); await t.frames(6);          // (out of the box: only then may it start again)
     }
 
     if (PARTS.includes("layouts")) {
