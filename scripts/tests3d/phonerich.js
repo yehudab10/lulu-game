@@ -47,6 +47,8 @@ module.exports = {
     t.check("a house's notes: the whole clue, once", nt.n === 1 && /463\.$/.test(nt.end), JSON.stringify(nt));
     // what she brought to sell: sentences across the page, not columns a word wide
     await g(`(ctx.trade.debug.on(), ctx.trade.debug.give("halva", 2), 1)`); await open("mine", { pin: "trade" });
+    await open("mine"); const two = await L(`[...document.querySelectorAll("#lpApp .lp-own b")].map(b => b.textContent.trim()).filter(x => /^\\p{Extended_Pictographic}/u.test(x))`);
+    t.check("My stuff: no row shows its picture twice", !two.length, two.join(" | ")); await open("mine", { pin: "trade" });
     const tw = await L(`[...document.querySelectorAll("#lpApp .lp-card p")].map(e => Math.round(e.getBoundingClientRect().width))`);
     t.check("Trade: each line as wide as the page", tw.length > 0 && tw.every(w => w > 240), JSON.stringify(tw));
 

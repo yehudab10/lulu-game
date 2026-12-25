@@ -28,6 +28,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 13. **Settings:** the rows other features add had their names in the middle and their explanations in a third column (`core/screens.js › settingRow`; check in `phonerich`).
     **What's new** ended in half a sentence. **Garage** said "You have 7 cars. to switch." on a phone.
 14. **With fingers, a page whose only button is Back opened scrolled to its end** (Side Jobs, sideways). A new screen starts at its top (`hud.js › showScreen`).
+15. **My stuff and the computer's Books** showed the picture of Trade and of her secretary twice (`phone/inbox.js › pinRow`; check in `phonerich`).
 
 ## Looked at, not a bug
 - "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
@@ -42,7 +43,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | feature | how, when | found |
 |---|---|---|
 | abroad | | |
-| accounts | | |
+| accounts | read | nothing wrong so far |
 | adspend | | |
 | airport | | |
 | alive | | |
@@ -53,7 +54,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | arrivals | | |
 | artblock | | |
 | atmos | | |
-| bank | | |
+| bank | read whole; taps 390 + 844; test, 25 Dec | 1, 2 |
 | banter | | |
 | bigidea | | |
 | bigjobs | | |
@@ -70,16 +71,16 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | carcare | | |
 | cardoors | | |
 | careers | | |
-| cars | | |
+| cars | Map + Tuvia by taps | 5, 9 |
 | casino | | |
 | chopper | | |
 | cinema | | |
-| cityhall | | |
+| cityhall | taxes read; phone page by taps | nothing wrong |
 | clothes | | |
 | coach | | |
 | comedy | | |
-| community | | |
-| computer | | |
+| community | every contact by taps, both ways up | nothing wrong |
+| computer | home screen + five pages by taps, upright; 6 reloads | 15 |
 | coney | | |
 | coneypark | | |
 | connect | | |
@@ -94,12 +95,12 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | drlulu | | |
 | dualsense | | |
 | earn | | |
-| estate | | |
+| estate | read; reload | nothing wrong so far |
 | evil | | |
 | exits | | |
 | family | | |
 | farm | | |
-| fedprison | | |
+| fedprison | read whole; reloads | nothing wrong so far |
 | feds | | |
 | feel | | |
 | finance | | |
@@ -109,7 +110,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | fuel | | |
 | gala | | |
 | gallery | | |
-| garage | | |
+| garage | title menu by taps | 13 |
 | gone | | |
 | goodfor | | |
 | guys | | |
@@ -117,12 +118,12 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | heist | | |
 | highlife | | |
 | highwaylook | | |
-| homes | | |
+| homes | only her notes in the phone | 11 |
 | horizon | | |
 | hotel | | |
 | houseitems | | |
 | hungry | | |
-| hustle | | |
+| hustle | Side Jobs log by taps; 4 reloads | 14 |
 | ilbeach | | |
 | ilhotel | | |
 | ilstreet | | |
@@ -141,7 +142,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | landmarks | | |
 | lanes | | |
 | latelulu | | |
-| law | | |
+| law | court + jail read; cell, bail, judge, breaking out played with 60,000, 25 and 0 coins | 3 |
 | life | | |
 | looktest | | |
 | lottery | | |
@@ -149,7 +150,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | manhattan | | |
 | market | | |
 | memory | | |
-| meta | | |
+| meta | scrapbook (all tabs), quests, settings, save codes read | 13 |
 | misrad | | |
 | missing | | |
 | moves | | |
@@ -166,11 +167,11 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | partners | | |
 | party | | |
 | perks | | |
-| pets | | |
-| phone | | |
+| pets | phone page by taps | 12 |
+| phone | every app and row by taps, upright + sideways, rich and new player | 5 to 8, 15 |
 | phonestore | | |
 | pins | | |
-| places | | |
+| places | courts read, played (cell, bail, judge) 25 Dec | 2 |
 | play | | |
 | playershops | | |
 | power | | |
@@ -178,7 +179,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | purpose | | |
 | qtrain | | |
 | react | | |
-| realestate | | |
+| realestate | phone pages by taps; rent + mortgage read | 4, 6 |
 | regulars | | |
 | rental | | |
 | repairs | | |
@@ -192,7 +193,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | ruckus | | |
 | scandal | | |
 | seasons | | |
-| secretary | | |
+| secretary | phone page by taps | 15 |
 | secrets | | |
 | sem | | |
 | shabbos | | |
@@ -200,7 +201,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | shops | | |
 | shul | | |
 | soldiers | | |
-| stocks | | |
+| stocks | phone page by taps | 8 |
 | storefronts | | |
 | streets | | |
 | subway | | |
@@ -209,7 +210,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | timessq | | |
 | together | | |
 | town | | |
-| trade | | |
+| trade | phone page by taps; first half read | 12 |
 | underworld | | |
 | unstuck | | |
 | usables | | |
@@ -217,9 +218,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | vanish | | |
 | wallst | | |
 | weave | | |
-| whatsnew | | |
+| whatsnew | by taps, both ways up | 13 |
 | works | | |
 | world | | |
 | wrecks | | |
-| yacht | | |
+| yacht | its rows and names | 10 |
 | yeshiva | | |
