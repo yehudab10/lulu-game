@@ -16,6 +16,7 @@
 import * as THREE from "three";
 import { LAP_GLSL, BARE, clothH, clothT } from "../../core/lap.js";
 import { ctx } from "../../core/ctx.js";
+import { Groups } from "../../core/groups.js";
 import { cullCopies } from "../../core/instcull.js";
 
 const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };
@@ -29,8 +30,8 @@ export function townSkinWanted() {
     if (Q.get("look") === "0" || Q.get("townskin") === "0" || Q.get("crowdskin") === "0") return false;
     return Q.get("crowdskin") === "1" || Q.get("townskin") === "1" || TOWNSKIN.DEFAULT;
 }
-const NECK = 0.03;       // (m above the shoulders: where a head's turn begins)
-const SLOT = { Top: 1, Bottom: 2, Hair: 3 };
+export const NECK = 0.03;       // (m above the shoulders: where a head's turn begins)
+const SLOT = { Top: 1, Bottom: 2, Hair: 3, Eye: 4, EyeShine: 4, Mouth: 5 };          // (4, 5: a face that blinks and speaks — pv.w = the height it closes round)
 let MAT = null;
 /** The one material every skinned crowd template shares (vertex colours + per-instance slot colours + the limb turns). */
 export function skinMaterial() {
@@ -77,9 +78,9 @@ if (skPt >= 1 && skPt <= 4) {
 }
 objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
-            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair.xyz);\n#endif");
+            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5 && sp.x < 3.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair.xyz);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin8";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin9";
     return MAT;
 }
 
@@ -197,7 +198,9 @@ export function bakeSkin(template, colors = null) {
             const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
             _c.copy(mat.color || _c.set(1, 1, 1));
             if (colors && colors[mat.name]) _c.set(colors[mat.name]);
-            const slot = SLOT[mat.name] || 0, part = p ? PARTS[p] : 5, piv = p ? nodes[p].piv : null, J = p && out.joint[p];
+            const part = p ? PARTS[p] : 5, piv = p ? nodes[p].piv : null, J = p && out.joint[p];
+            let slot = SLOT[mat.name] || 0, mid = 0;
+            if (slot > 3) { if (part !== 0 || drape) slot = 0; else { let lo = 1e9, hi = -1e9; for (let i = 0; i < n; i++) { const y = _v.fromBufferAttribute(pos, i).applyMatrix4(m).y; lo = Math.min(lo, y); hi = Math.max(hi, y); } if (mat.name === "EyeShine" && out.eyeY) mid = out.eyeY; else mid = (lo + hi) / 2; if (mat.name === "Eye") out.eyeY = mid; if (hi - lo > 0.2) slot = 0; } }
             _n3.getNormalMatrix(m);
             for (let i = 0; i < n; i++) {
                 const k = ov + i;
@@ -211,6 +214,7 @@ export function bakeSkin(template, colors = null) {
                 if (piv) { PV[k * 4] = piv.x; PV[k * 4 + 1] = piv.y; PV[k * 4 + 2] = piv.z; }
                 if (nor) { _v.fromBufferAttribute(nor, i).applyMatrix3(_n3).normalize(); NOR[k * 3] = _v.x; NOR[k * 3 + 1] = _v.y; NOR[k * 3 + 2] = _v.z; }
                 if (p === "Body" && !drape) { const h = Math.min(1, Math.max(0, (POS[k * 3 + 1] - neckY) / 0.09)); SP[k * 3 + 2] = h * h * (3 - 2 * h); }      // (the head's share of a turn: none at the shoulders, all from the chin up)
+                if (slot > 3) PV[k * 4 + 3] = mid;
                 COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
                 SP[k * 3] = slot; SP[k * 3 + 1] = part + (out.skirt && (part === 3 || part === 4) ? 0.2 : 0);
                 if (drape) {
@@ -251,17 +255,17 @@ export const FAR = { at: 15, stag: 2, cell: 0.05, nq: 0.7, medium: { cell: 0.055
  *  → a new BufferGeometry (position, normal, color, sp, pv, index). */
 export function thinSkin(geo, cell = 0.04, nq = 1.4) {
     const A = geo.attributes, P = A.position.array, N = A.normal.array, Cc = A.color.array, S = A.sp.array, V = A.pv.array, n = A.position.count;
-    const key = new Map(), of = new Int32Array(n);
+    const G = new Groups(12, n), K = G.k, of = new Int32Array(n);
     const acc = [];         // per cluster: [count, px, py, pz, nx, ny, nz, r, g, b, i0 (first vertex: sp / pv)]
     for (let i = 0; i < n; i++) {
-        const k = [Math.floor(P[i * 3] / cell), Math.floor(P[i * 3 + 1] / cell), Math.floor(P[i * 3 + 2] / cell),
-            S[i * 3] | 0, Math.round(S[i * 3 + 1] * 10), Math.round(S[i * 3 + 2] * 4),
-            Math.round(Cc[i * 3] * 12), Math.round(Cc[i * 3 + 1] * 12), Math.round(Cc[i * 3 + 2] * 12),
-            Math.round(N[i * 3] * nq), Math.round(N[i * 3 + 1] * nq), Math.round(N[i * 3 + 2] * nq)].join(",");
-        let c = key.get(k);
-        if (c === undefined) { c = acc.length; key.set(k, c); acc.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, i]); }
+        const j = i * 3;
+        K[0] = Math.floor(P[j] / cell); K[1] = Math.floor(P[j + 1] / cell); K[2] = Math.floor(P[j + 2] / cell);
+        K[3] = S[j]; K[4] = Math.round(S[j + 1] * 10); K[5] = Math.round(S[j + 2] * 4);
+        K[6] = Math.round(Cc[j] * 12); K[7] = Math.round(Cc[j + 1] * 12); K[8] = Math.round(Cc[j + 2] * 12);
+        K[9] = Math.round(N[j] * nq); K[10] = Math.round(N[j + 1] * nq); K[11] = Math.round(N[j + 2] * nq);
+        const was = G.n, c = G.id(); if (G.n > was) acc.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, i]);
         const a = acc[c]; of[i] = c; a[0]++;
-        for (let j = 0; j < 3; j++) { a[1 + j] += P[i * 3 + j]; a[4 + j] += N[i * 3 + j]; a[7 + j] += Cc[i * 3 + j]; }
+        for (let q = 0; q < 3; q++) { a[1 + q] += P[j + q]; a[4 + q] += N[j + q]; a[7 + q] += Cc[j + q]; }
     }
     const m = acc.length, POS = new Float32Array(m * 3), NOR = new Float32Array(m * 3), COL = new Float32Array(m * 3), SP = new Float32Array(m * 3), PV = new Float32Array(m * 4);
     acc.forEach((a, c) => {

@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bakeGeometry as bake } from "./merge.js";
 import { keep } from "./core/kept.js";
+import { FrameTime } from "./core/groups.js";
 import { thin } from "./core/thin.js";
 
 /** Distance (m) beyond which a model shows its far copy; quality tiers scale it (core/quality.js). */
@@ -54,6 +55,7 @@ function mergeable(o) {
     return true;
 }
 
+const BUILDS = new FrameTime(4);
 class FarLod {
     constructor(root, dist) {
         this.root = root;
@@ -108,7 +110,8 @@ class FarLod {
     set(farOn) {
         if (farOn === this.on) return;
         if (farOn) {
-            if (!this.far && (this.parts || !this.build())) { this.parts = this.parts || []; return; }
+            if (!this.far && !this.parts && !BUILDS.may()) return;          // (a town she just came to: a few far copies a frame, the model itself till then)
+            if (!this.far && (this.parts || !BUILDS.spend(() => this.build()))) { this.parts = this.parts || []; return; }
             if (!this.far) return;
             for (const o of this.parts) if (o.visible) { o.visible = false; this.hidden.push(o); }
             this.far.visible = true;
@@ -136,6 +139,7 @@ export function farLod(root, { dist = 0 } = {}) { return new FarLod(root, dist);
 /** Once a frame before the render: each registered model in the scene picks its near / far look. */
 export function updateLods(camera) {
     if (!live.size) return;
+    BUILDS.frame();
     const cx = camera.position.x, cz = camera.position.z, base = LOD.dist;
     for (const l of live) {
         const r = l.root;

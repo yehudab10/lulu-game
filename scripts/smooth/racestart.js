@@ -56,11 +56,18 @@ const PROBE = ({ s2, s3 }) => {
     await B.until(`ctx.state === "partyLobby" && ctx.party.connected && ctx.party.host`);
     await A.until(`ctx.party.players.length === 2`);
     await sleep(4000);
+    if (process.argv.includes("--roam")) {          // (the race the group votes for while everybody walks and drives about: the lobby's start is only the way there)
+      await A.g(`(document.querySelector("#pt_act_roam") || { click() {} }).click()`); await sleep(500); await A.g(`(document.querySelector("#pt_go").click(), true)`);
+      for (const p of [A, B]) await p.until(`(ctx.party._debug.N.A || {}).k === "roam" && ["playing", "footRun"].includes(ctx.state)`); await sleep(9000);
+    }
     for (const p of [A, B]) p.at = await p.g(`performance.now()`);
     for (const p of [A, B]) p.links0 = await p.g(`window.__rs.links`);
+    if (process.argv.includes("--roam")) { await A.g(`(ctx.party._debug.start("race", { fromRoam: 1 }), true)`); for (const p of [A, B]) { await p.until(`(ctx.party._debug.N.A || {}).k === "race"`); await p.until(`ctx.state === "playing" && ctx.party._debug.P.goAt`); } }
+    else {
     await A.g(`(document.querySelector("#pt_act_race") || { click() {} }).click()`); await sleep(500);
     await A.g(`(document.querySelector("#pt_go").click(), true)`);
     for (const p of [A, B]) await p.until(`ctx.state === "playing" && ctx.party._debug.P.goAt`);
+    }
     await sleep(12000);
     const row = [];
     for (const p of [A, B]) {

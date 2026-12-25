@@ -65,27 +65,37 @@ function trailer(k) {
 function chair(k, x, z, ry, c) { k.sub(b => { b.box(0.56, 0.05, 0.5, c, 0, 0.45, 0); b.box(0.56, 0.5, 0.05, c, 0, 0.76, -0.27, { rx: -0.16 }); for (const s of [-0.26, 0.26]) { b.beam([s, 0, 0.26], [s, 0.46, -0.22], 0.04, "#B0BEB6"); b.beam([s, 0, -0.26], [s, 0.46, 0.2], 0.04, "#B0BEB6"); } }, x, 0, z, { ry }); }
 function gnome(k, x, z, ry, c) { k.sub(b => { b.cyl(0.13, 0.17, 0.3, c, 0, 0.15, 0, {}, 9); b.ball(0.12, "#F3D0AE", 0, 0.38, 0, {}, 9); b.cone(0.13, 0.34, "#D6483B", 0, 0.6, -0.01, {}, 9); b.cone(0.11, 0.2, "#F5F0E6", 0, 0.29, 0.08, { rx: Math.PI }, 8); b.cyl(0.05, 0.05, 0.09, "#33403D", 0.03, 0.42, 0.12, { rx: Math.PI / 2 }, 8); b.cyl(0.05, 0.05, 0.09, "#33403D", -0.05, 0.42, 0.12, { rx: Math.PI / 2 }, 8); }, x, 0, z, { ry }); }
 
-export function build() {
-    drop(); if (!here()) return; const sp = ctx.town.spot(SPOT); if (!sp) return; const g = S.group = new THREE.Group(); g.name = "LowerLakewood"; g.position.set(sp.x, 0, sp.z); g.rotation.y = Math.atan2(sp.nx, sp.nz); ctx.scene.add(g); g.updateMatrixWorld(true); K.keepShared();
+/** All of it now. */
+export function build() { drop(); const it = steps(); while (!it.next().done); }
+/** …or a little each frame, when she has just come into town (one frame of it was 75-130 ms). */
+function more(ms = 4) { const t = performance.now(); try { do { if (S.job.next().done) { S.job = null; if (S.group) S.group.visible = true; return; } } while (performance.now() - t < ms); } catch (e) { S.job = null; throw e; } }
+function* steps() {
+    if (!here()) return; const sp = ctx.town.spot(SPOT); if (!sp) return; const g = S.group = new THREE.Group(); g.name = "LowerLakewood"; g.position.set(sp.x, 0, sp.z); g.rotation.y = Math.atan2(sp.nx, sp.nz); ctx.scene.add(g); g.updateMatrixWorld(true); K.keepShared();
     const k = new Bag(), low = K.lowTier(), sh = S.sheet = new Sheet(1024, 1024), mine = herPlot();
     // the ground: gravel where people walk, bare dirt round every hole
     pad(k, 0.6, 2.0, 5.6, "#B7A98C", 1.25, 0.02); k.box(4.4, 0.04, 7, "#B7A98C", 0.6, 0.02, 8.4); pad(k, 6.2, -1.6, 3.7, "#AD9F83", 1.1, 0.024); pad(k, -6.6, 1.6, 4.4, "#A6977A", 0.9, 0.022); pad(k, 0, -6.2, 3.8, "#A6977A", 1.3, 0.021);
     for (let i = 0; i < (low ? 26 : 54); i++) { const a = i * 2.4, r = 3 + (i * 0.73) % 8.4, x = Math.sin(a) * r * 1.1, z = Math.cos(a) * r * 0.85; k.ball(0.07 + (i % 3) * 0.03, ["#8E8169", "#C8BB9E", "#7C705A"][i % 3], x, 0.04, z, { sy: 0.6 }, 5); }
     for (let i = 0; i < (low ? 8 : 18); i++) { const s = i % 2 ? -1 : 1, z = -9.6 + i * 1.12, x = s * (11.2 + (i % 3) * 0.3); for (let j = 0; j < 3; j++) k.cone(0.1, 0.5 + j * 0.12, ["#6E9445", "#7FA650", "#5D8240"][j], x + j * 0.16 - 0.16, 0.26, z + (j % 2) * 0.14, { rz: (j - 1) * 0.25 }, 5); }
+    yield;
     // pines round the back and the sides: a glade, not a field
     for (const [x, z, h] of [[-11.8, -7.6, 6.4], [-8.4, -10.6, 7.6], [-4.4, -11.6, 6.2], [-0.6, -10.9, 7.4], [3.4, -11.8, 6.6], [7.2, -10.4, 7.8], [11.4, -10.8, 6.6], [13.4, -5.0, 7.2], [-13.0, 0.6, 6.8], [-12.6, -3.6, 5.6], [13.0, 0.4, 6.0]].slice(0, low ? 8 : 11)) { k.cyl(0.2, 0.3, h * 0.34, "#5E4330", x, h * 0.17, z, {}, 7); for (let j = 0; j < 3; j++) k.cone(h * (0.3 - j * 0.066), h * 0.4, ["#2C7A41", "#328649", "#3C9453"][j], x, h * (0.42 + j * 0.2), z, { ry: x + j }, 7); }
+    yield;
     // the sign by the road, turned to who is driving in
     const SX = -9.0, SZ = 8.5, SR = -0.62; k.sub(b => { for (const s of [-2.3, 2.3]) { b.cyl(0.13, 0.15, 3.9, "#6D4C33", s, 1.95, -0.3, {}, 8); b.ball(0.2, "#C8D96F", s, 3.95, -0.3, {}, 8); } b.box(5.5, 2.2, 0.12, "#4E6B3A", 0, 2.45, -0.06); for (const s of [-1.5, 1.5]) { b.beam([s, 3.55, 0], [s, 3.85, 0.7], 0.05, DARK); b.cone(0.16, 0.2, DARK, s, 3.86, 0.74, { rx: 0.5 }, 9); b.ball(0.08, BULB, s, 3.77, 0.72, { m: "glow" }, 8); } }, SX, 0, SZ, { ry: SR });
     const put = (x, y, z, ry, f) => { const c = Math.cos(ry), s = Math.sin(ry); f(x + s * 0.02, y, z + c * 0.02, ry); };
     put(SX, 2.45, SZ, SR, (x, y, z, r) => sh.add(5.3, 2.0, x, y, z, r, tin("#5B7D45", "#F2E7CC", [[L.sign[0], 0.36, "#FFF6E0"], [L.sign[1], 0.17, "#E9F2A8"], [L.sign[2], 0.13, "#FFFFFF"]]), { px: 150 }));
+    yield;
     // the picture of what's under it all
     const PX = 9.0, PZ = 3.6, PR = -0.55; k.sub(b => { for (const s of [-2.35, 2.35]) b.cyl(0.1, 0.12, 3.3, "#6D4C33", s, 1.65, -0.24, {}, 8); b.box(5.3, 2.9, 0.1, "#5A4B34", 0, 1.95, -0.06); b.box(5.7, 0.12, 0.7, "#4E6B3A", 0, 3.5, 0.12, { rx: 0.22 }); }, PX, 0, PZ, { ry: PR }); put(PX, 1.95, PZ, PR, (x, y, z, r) => sh.add(5.0, 2.65, x, y, z, r, slice, { px: 150 }));
+    yield;
     trailer(k); const tr = (x, y, z) => { const c = Math.cos(TRAILER.ry), s = Math.sin(TRAILER.ry); return [TRAILER.x + x * c + z * s, y, TRAILER.z - x * s + z * c]; }; sh.add(1.5, 0.5, ...tr(1.5, 2.88, 1.2), TRAILER.ry, tin("#F2E7CC", "#5A4B34", [["OFFICE", 0.46, "#33403D"], ["(UPSTAIRS)", 0.24, "#A8503C"]]), { px: 130 });
+    yield;
     chair(k, 2.4, -0.8, 0.5, "#D6483B"); chair(k, 5.2, 0.6, -0.4, "#4E8B57"); k.cyl(0.34, 0.34, 0.05, "#F2E7CC", 3.7, 0.62, -1.0, {}, 14); k.cyl(0.05, 0.05, 0.6, DARK, 3.7, 0.3, -1.0, {}, 7); k.cyl(0.07, 0.06, 0.12, "#FFFFFF", 3.6, 0.7, -0.95, {}, 8); k.box(0.3, 0.03, 0.22, "#C8D96F", 3.85, 0.66, -1.05, { ry: 0.4 });
     gnome(k, -2.4, 7.4, 0.4, "#4E6B9A"); gnome(k, 6.0, 6.6, -0.6, "#7E57C2"); gnome(k, -7.2, -4.6, 0.9, "#4E8B57");
+    yield;
     // the plots
     for (const p of PLOTS) {
-        const [x, z] = AT[p.n], hers = p.n === mine, free = p.n === 4 && mine !== 4;
+        yield; const [x, z] = AT[p.n], hers = p.n === mine, free = p.n === 4 && mine !== 4;
         k.cyl(1.5, 2.0, 0.24, "#8A6B48", x, 0.06, z, {}, 16); if (!free) { ring(k, x, z, hers ? "#D9CDB4" : "#B9B3A4"); const L_ = S.lids[p.n] = hinge(lid(hers ? PINK : ["#6E7F78", "#8A7F5C", "#5F7387", "#6E7F78", "#8A5F52"][p.n - 1]), x, z); g.add(L_); solid(x, z, 1.0); }
         else { k.box(1.3, 0.5, 1.3, "#8A6B48", x, 0.1, z); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { k.cyl(0.04, 0.05, 0.8, "#E9DFCB", x + a, 0.4, z + b, {}, 6); k.box(0.02, 0.16, 0.26, "#D6483B", x + a, 0.74, z + b + 0.13); } k.beam([x - 1, 0.6, z - 1], [x + 1, 0.6, z - 1], 0.025, "#F2A33A"); k.beam([x + 1, 0.6, z - 1], [x + 1, 0.6, z + 1], 0.025, "#F2A33A"); k.beam([x + 1, 0.6, z + 1], [x - 1, 0.6, z + 1], 0.025, "#F2A33A"); k.beam([x - 1, 0.6, z + 1], [x - 1, 0.6, z - 1], 0.025, "#F2A33A"); k.sub(b => { b.cyl(0.03, 0.03, 1.2, "#8A5A34", 0, 0.6, 0, {}, 6); b.box(0.3, 0.34, 0.05, "#90A4AE", 0, 0.1, 0); b.box(0.24, 0.05, 0.05, "#8A5A34", 0, 1.2, 0); }, x + 0.35, 0.3, z - 0.2, { rz: 0.16, ry: 0.4 }); }
         const s = x > 0 ? -1 : 1, px = x + s * 1.45, pz = z + 1.15; k.cyl(0.035, 0.035, 0.95, "#8C8674", px, 0.47, pz - 0.03, {}, 6); sh.add(1.5, 0.62, px, 1.1, pz, s * 0.25, p.n === 4 ? (c, w, h) => plate(herPlate())(c, w, h) : p.n === 3 ? (c, w, h) => plate(pfPlate())(c, w, h) : plate(p), { px: 110, name: "plot" + p.n });
@@ -93,13 +103,17 @@ export function build() {
         if (!free || SV.parts.includes("scope")) { if (hers && !SV.parts.includes("scope")) continue; const e = scopeTop(hers ? PINK : ["#6E7F78", "#8A7F5C", "#5F7387", "#6E7F78", "#8A5F52"][p.n - 1], 1.15 + (p.n % 3) * 0.12); e.position.set(x + s * 0.6, 0.1, z - 1.3); g.add(e); S.eyes.push({ o: e, n: p.n, duck: 0, a: p.n * 1.3 }); }
     }
     { const [x, z] = AT[4]; const n = mine === 4 ? 1 + SV.parts.length : 0; if (n) for (let i = 0; i < n * 3; i++) { const a = i * 2.4; k.ball(0.42 + (i % 3) * 0.14, ["#7A5A3A", "#8A6B48", "#6B4D31"][i % 3], x - 2.6 + Math.sin(a) * (0.3 + i * 0.05), 0.15 + (i % 4) * 0.13, z - 1.9 + Math.cos(a) * (0.3 + i * 0.045), { sy: 0.7 }, 7); } if (n) { k.cyl(0.035, 0.035, 1.05, "#8C8674", x + 1.5, 0.52, z - 0.4, {}, 6); k.box(0.3, 0.26, 0.46, PINK, x + 1.5, 1.14, z - 0.4); k.cyl(0.15, 0.15, 0.46, PINK, x + 1.5, 1.27, z - 0.4, { rx: Math.PI / 2 }, 12); k.box(0.03, 0.2, 0.05, "#D6483B", x + 1.67, 1.34, z - 0.4); } }
+    yield;
     // the show one: always open
     k.cyl(1.7, 2.1, 0.2, "#9A8C6E", SHOW.x, 0.06, SHOW.z, {}, 18); ring(k, SHOW.x, SHOW.z, "#D8D2C0"); const so = S.lids.show = hinge(lid("#4E6B3A"), SHOW.x, SHOW.z); so.lid(1); g.add(so); sh.add(0.9, 0.42, SHOW.x, 1.42, SHOW.z - RING.r + 0.24, 0, tin("#C8D96F", "#33403D", [["COME IN", 0.4, "#33403D"], ["WE'RE UNDER", 0.32, "#A8503C"]]), { px: 130, rx: -0.35 }); solid(SHOW.x, SHOW.z, 1.0); k.sub(b => { b.cyl(0.03, 0.03, 1.0, "#8C8674", 0, 0.5, 0, {}, 6); }, SHOW.x - 1.6, 0, SHOW.z + 1.0); sh.add(1.05, 0.62, SHOW.x - 1.6, 1.15, SHOW.z + 1.03, 0.2, tin("#C8D96F", "#33403D", [["SHOW BUNKER", 0.36, "#33403D"], ["MIND THE DOWN", 0.3, "#A8503C"]]), { px: 120 }); for (const s of [-1, 1]) k.ball(0.1, BULB, SHOW.x + s * 0.55, 0.36, SHOW.z + 0.62, { m: "glow" }, 7);
+    yield;
     // Zalmen's corner: a cooler, a car trunk's worth of nothing
     k.box(0.9, 0.5, 0.55, "#3E78B2", ZAL.x, 0.27, ZAL.z - 0.1, { ry: 0.5 }); k.box(0.94, 0.12, 0.59, "#F5F0E6", ZAL.x, 0.57, ZAL.z - 0.1, { ry: 0.5 }); k.cyl(0.62, 0.62, 0.05, "#8A7F5C", ZAL.x + 1.15, 0.6, ZAL.z - 0.8, { rx: 1.2 }, 18); k.torus(0.2, 0.03, "#8C4A34", ZAL.x + 1.15, 0.66, ZAL.z - 0.74, { rx: -0.36 }, TAU, 12);
+    yield;
     // lights on a string from the trailer to the sign
     { const a = [4.6, 3.3, -2.2], b = [-6.7, 3.9, 8.0], n = 12; let was = a; for (let i = 1; i <= n; i++) { const u = i / n, q = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * 0.75, a[2] + (b[2] - a[2]) * u]; k.beam(was, q, 0.018, DARK); if (i < n) k.ball(0.075, BULB, q[0], q[1] - 0.09, q[2], { m: "glow" }, 7); was = q; } }
-    const B = k.build("BunkerLot", { shadow: !low }); g.add(K.matte(B)); g.add(sh.mesh(0.16));
+    yield;
+    const B = k.build("BunkerLot", { shadow: !low }); g.add(K.matte(B)); yield; g.add(sh.mesh(0.16)); yield;
     for (const [x, z, r] of [[5.3, -3.1, 1.3], [7.0, -3.6, 1.4], [8.7, -4.1, 1.3]]) solid(x, z, r, true);
     for (const [x, z, ry] of [[SX, SZ, SR], [PX, PZ, PR]]) for (const u of [-2.0, -0.7, 0.7, 2.0]) solid(x + Math.cos(ry) * u, z - Math.sin(ry) * u, 0.82, true);
     solid(ZAL.x, ZAL.z, 0.6);
@@ -114,12 +128,13 @@ function folk() {
 /** Mendy's sunglasses: he hasn't been up long. */
 function shades(p, b) { const h = p.limbs && (p.limbs.Head || p.obj.getObjectByName("Head")); const o = b.build("MendyShades"); if (h && h.userData && h.userData.basePos) { o.position.set(0, 0.2, 0.2); h.add(o); } else { o.position.set(0, 1.6, 0.2); p.obj.add(o); } p.shades = o; }
 export function drop() {
-    if (!S.group) return; const g = S.group; S.group = null; g.removeFromParent(); if (S.sheet) S.sheet.dispose(); const mine = new Set(); g.traverse(o => { if (o.isMesh && o.userData.ownGeometry && !mine.has(o.geometry)) { mine.add(o.geometry); o.geometry.dispose(); } }); for (const c of S.solids) c.r = 0; Object.assign(S, { sheet: null, lids: {}, eyes: [], folk: {}, solids: [], key: "", dist: 1e9 });
+    S.job = null; if (!S.group) return; const g = S.group; S.group = null; g.removeFromParent(); if (S.sheet) S.sheet.dispose(); const mine = new Set(); g.traverse(o => { if (o.isMesh && o.userData.ownGeometry && !mine.has(o.geometry)) { mine.add(o.geometry); o.geometry.dispose(); } }); for (const c of S.solids) c.r = 0; Object.assign(S, { sheet: null, lids: {}, eyes: [], folk: {}, solids: [], key: "", dist: 1e9 });
 }
 
 // ── it lives ──
 function tick(dt) {
-    if (!S.group) { if (here() && ctx.town.spot(SPOT) && (S.t += dt) > 0.5) { S.t = 0; build(); } return; } if (!here()) return drop();
+    if (!S.group) { if (here() && ctx.town.spot(SPOT) && (S.t += dt) > 0.5) { S.t = 0; S.job = steps(); more(); if (S.job && S.group) S.group.visible = false; } return; } if (!here()) return drop();
+    if (S.job) return more();
     if (!S.busy && S.key !== keyNow()) return build();
     const p = me(); if (!p) return; const P = _v.set(p.x, 0, p.z); S.group.worldToLocal(P); const hx = P.x, hz = P.z; S.dist = Math.hypot(hx, hz); S.group.visible = S.dist < 230; if (S.dist > 60) return; const t = ctx.time;
     if (S.sheet && S.sheet.m) S.sheet.m.material.emissiveIntensity = K.isNight() ? 0.5 : 0.16;

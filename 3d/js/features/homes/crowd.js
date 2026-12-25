@@ -13,6 +13,7 @@
 import { stepAside, glance } from "./aside.js";
 import { neighbourSlip } from "./safes-talk.js";
 import * as THREE from "three";
+import { stepRate, stride } from "../../core/people.js";
 import { ctx, emit, pick } from "../../core/ctx.js";
 import { save3d, wallet } from "../../core/save.js";
 import { models, findNodes } from "../../models.js";
@@ -763,7 +764,7 @@ export function tickCrowd(dt) {
             const sc = p.look === "kid" ? 0.72 : 1;
             // (far off, a walker still WALKS: the stand-in bobs + sways with her step instead of gliding along frozen)
             const fw = p.kind === "walker" && !(p.chatT > 0) ? (p.flee ? 4 : p.speed) : p.go || 0;
-            if (fw > 0.05) { p.phase += dt * (2.2 + fw * 2.4); y += Math.abs(Math.cos(p.phase)) * 0.045 * Math.min(1, fw); }
+            if (fw > 0.05) { p.phase += dt * stepOf(p, fw); y += Math.abs(Math.cos(p.phase)) * 0.045 * Math.min(1, fw); }
             if (p.kind === "bike") { _m.compose(_v.set(p.x, 0.42, p.z), q3(0, p.h, 0), _s.set(1, 0.8, 1)); C.lod.add(p, p.colors, _m); }
             else { _m.compose(_v.set(p.x, y + (p.sit ? -0.05 : 0), p.z), q3(0, p.h, fw > 0.05 ? Math.sin(p.phase) * 0.05 : 0), _s.set(sc, sc * (p.sit ? 0.74 : 1), sc)); C.lod.add(p, p.colors, _m); }
             if (p.buddy) { _v.set(0.75, 0, 0).applyAxisAngle(UP, p.h); _m.compose(_v.add(_v2.set(p.x, 0, p.z)), q3(0, p.h, 0), _s.set(1, 1, 1)); C.lod.add(p.buddy, p.buddy.colors, _m); }
@@ -824,7 +825,7 @@ const HAND = { man: 0.47, woman: 0.45, bochur: 0.47, mail: 0.47, delivery: 0.47,
 function drawNear(p, dt) {
     const rig = C.rigs[p.look];
     const walk = p.stunt ? p.stunt.walk || 0 : p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? p.sgo || 0 : p.speed || p.sgo || 0) : p.go || p.sgo || 0;
-    p.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
+    if (walk > 0.05) p.phase += dt * stepOf(p, walk);
     const pose = p.stunt ? { walk, stunt: true, talk: p.talkT > 0 } : { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
         photo: p.pose === "photo" || p.photoT > 0, phone: !!p.phone && walk <= 0.05 && !(p.chatT > 0), hold: p.pose === "hold", nap: p.pose === "nap", push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
     if (p.kind === "bike") {
@@ -907,6 +908,7 @@ function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
     return idleAt(a, p.iseed, t, !!o.sit);
 }
 /** Pose a person rig like core/people.js's Person.update (same angles), from root matrix `root`. Leaves the right arm's matrix in _arm. */
+const stepOf = (p, w) => stepRate(w, Math.min(0.75, 0.25 + w * 0.22), p.look === "kid" ? 0.54 : 0.8);
 function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (!rig) return;
     // (🔭 a skinned person past SKIN_FAR.at m — each at their own distance — is drawn as the far figure: skinrig.js › thinSkin)
@@ -917,7 +919,7 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (i < 0) return;
     if (rig.skinned) return poseSkin(rig, i, p, root, o, phase, t);
     const walk = o.walk || 0, swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0, s = Math.sin(phase);
-    let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06, bodyX = 0, bob = 0;
+    const leg = swing ? stride(phase) * swing : 0; let legL = leg, legR = -leg, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06, bodyX = 0, bob = 0;
     if (walk > 0.05) bob = Math.abs(Math.cos(phase)) * 0.035 * Math.min(1, walk);
     bob += Math.sin(t * 2.2) * 0.015;
     // (no knees on this rig: a straight leg held level read as legs sticking out — angled down, it reads as sitting)
@@ -961,7 +963,7 @@ export { poseRig as poseCrowdPerson, LOOKS as CROWD_LOOKS, PERSON as CROWD_PERSO
 /** The skinned rig's pose: poseRig's angles (the same, line for line) + knees + elbows — skinrig.js turns the limbs. */
 function poseSkin(rig, i, p, root, o, phase, t) {
     const walk = o.walk || 0, swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0, s = Math.sin(phase), c = Math.cos(phase);
-    let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06, bodyX = 0, bob = 0;
+    const leg = swing ? stride(phase) * swing : 0; let legL = leg, legR = -leg, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06, bodyX = 0, bob = 0;
     // knees bend as the leg swings through (most when running), elbows carry a little bend, more as the arm comes forward
     const kk = walk > 0.05 ? (walk > 3.5 ? 1.05 : 0.65) * Math.min(1, swing / 0.5) : 0;
     let kneeL = 0.04 + kk * Math.max(0, -c), kneeR = 0.04 + kk * Math.max(0, c);
