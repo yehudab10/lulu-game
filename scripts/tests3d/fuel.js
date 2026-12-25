@@ -207,6 +207,23 @@ module.exports = {
       t.check("…+15 %", Math.abs(await g(`ctx.fuel.level("pink")`) - 0.15) < 0.01);
       await g(`(ctx.foot.end("test"), true)`); await t.frames(3);
       if (await g(`L3.state`) !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(3); }
+      // an empty tank and the brake: she stops, she doesn't back up the highway for nothing
+      await g(`(ctx.fuel.set("pink", 0), ctx.fuel.debug.FS.fumes.pink = 0, ctx.fuel.debug.FS.dryAt.pink = Date.now(), ctx.car.vx = ctx.car.vz = 0, ctx.car.vF = 0, true)`);
+      const rs = await g(`ctx.car.s`); await t.page.keyboard.down("ArrowDown"); await t.frames(90); await t.page.keyboard.up("ArrowDown");
+      t.check("dry: the brake doesn't drive her backwards either", Math.abs(await g(`ctx.car.s`) - rs) < 1.5, `${(await g(`ctx.car.s`) - rs).toFixed(1)} m`);
+      // a borrowed car: out of it and back in = the same tank; ANOTHER one of its kind isn't dry because the last one was
+      const borrow = dx => g(`(ctx.foot.drive({ vtype: "car", key: "sedan", x: ctx.car.pos.x + ${dx}, z: ctx.car.pos.z, h: ctx.car.h }), true)`);
+      await borrow(0); await t.frames(6); await g(`(ctx.fuel.set("ride:sedan", 0.42), true)`); await borrow(1); await t.frames(6);
+      t.check("a borrowed car she gets back into has the tank it had", Math.abs(await g(`ctx.fuel.level()`) - 0.42) < 0.01, String(await g(`ctx.fuel.level()`)));
+      await g(`(ctx.fuel.set("ride:sedan", 0), ctx.fuel.debug.FS.fumes["ride:sedan"] = 0, ctx.fuel.debug.FS.dryAt["ride:sedan"] = 1, true)`);
+      await borrow(40); await t.frames(6);
+      t.check("…another one of the same kind drives", await g(`ctx.fuel.level() > 0.2 && !ctx.fuel.dry()`), String(await g(`[ctx.fuel.level(), ctx.fuel.dry()]`)));
+      await g(`(ctx.foot.drive({ own: true, x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h }), true)`); await t.frames(3);
+      // nearly full, no coins: on account only for what went in
+      const w0 = await coins(); await t.L(`import("./js/core/save.js").then(m => m.wallet.spend(m.wallet.coins))`);
+      await g(`(ctx.fuel.set("pink", 0.9), ctx.fuel.debug.FS.iou = 0, true)`); const io = await g(`ctx.fuel.fill("test")`);
+      t.check("0 coins, nearly full: only what went in is on account", io.ok && io.iou === 3, JSON.stringify(io));
+      await t.L(`import("./js/core/save.js").then(m => m.wallet.add(${w0}))`); await g(`(ctx.fuel.debug.FS.iou = 0, ctx.fuel.debug.F.anim = null, true)`);
       // a job starting near E
       await g(`(ctx.pins.clear(), ctx.fuel.set("pink", 0.1), true)`);
       await t.L(`import("./js/core/ctx.js").then(m => m.emit("hustle:start", { id: "test" }))`); await t.frames(3);

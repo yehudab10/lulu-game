@@ -184,6 +184,8 @@ export function luluTop() {
     const st = ctx.car && ctx.car.stats;
     return 42 * ((st && st.top) || 1) * 0.88;
 }
+/** +1 up the lap · −1 down it (the far carriageway: "ahead" is −s, her lanes and shoulder −d). */
+export const way = () => (ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1);
 /** The first spot ≥ min metres ahead whose chunks aren't built (so reserve() keeps the trees away). */
 export function unbuiltAhead(min, half = 20) {
     const w = ctx.world, C = 200;

@@ -108,8 +108,9 @@ export const JOB_EXTRAS = [];
 function jobsBlock() {
     const G = ctx.G, h = ctx.hustle;
     if (h.job) return null;
+    if (ctx.region && ctx.region.abroad) return "Dvorah at dispatch: “You're WHERE? I've got nothing over there, Lulu. Bring me something back.”";
     if (partyOn() ? !(ctx.party.inWorld && ctx.party.activity && /^(trip|roam)$/.test(ctx.party.activity.k)) : G.mode !== "cruise") return "Side jobs only work when you're out driving around.";
-    if (partyOn() && ctx.town && ctx.town.active) return "Get back on the highway first 🛣️";
+    if (ctx.town && ctx.town.active && inCarNow()) return "Get back on the highway first 🛣️";
     if (holyNow()) return `Dvorah's machine: “Good ${(ctx.seasons.day() || {}).shabbos ? "Shabbos" : "Yom Tov"}! Dispatch is closed. So is my phone. So are you.”`;
     if (!inCarNow()) return "Dvorah at dispatch: “No car, no fares, Lulu.” 🚗";
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2)) return "Lose the cops first 🚓";

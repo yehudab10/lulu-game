@@ -23,7 +23,7 @@ export const decode = a => (Array.isArray(a) && a.length === 4 && typeof a[0] ==
 const visit = () => { const rt = current(), V = rt && rt.data.V; return rt && rt.ready && !rt.disposed && V && V.home && V.home.key === S.id && V.home.oneinch && V.mode !== "guest" ? { rt, V } : null; };
 /** The house is about to be built: is a friend in there already? Then everything stands where SHE left it. */
 hook("homesVisit", V => { VIEW.uid = null; VIEW.at = null; if (!party() || !live() || !V.home || V.home.key !== S.id) return; for (const uid of ctx.party.members()) { if (uid === ctx.party.uid) continue; const o = decode((peer(uid) || {}).oi); if (o && o.id === S.id) { VIEW.uid = uid; VIEW.at = o.at; return; } } });
-on("interior:exit", e => { if (e && e.id === "home") { VIEW.uid = null; VIEW.at = null; } });
+on("interior:leave", e => { if (e && e.id === "home") { VIEW.uid = null; VIEW.at = null; } });
 /** …and it goes on moving while I watch. */
 function follow() { const o = decode((peer(VIEW.uid) || {}).oi); if (!o || o.id !== S.id) return; VIEW.at = o.at; for (const q of I.P) { const n = o.at[q.key] || 0; if (Math.abs(n - q.n) < 0.05) continue; const d = (n - q.n) * INCH; q.n = n; q.p.o.position[q.ax] += d; q.p[q.ax] += d; q.col[q.ax + "0"] += d; q.col[q.ax + "1"] += d; } }
 const canStart = () => (!live() ? "Not today." : !visit() || S.end ? "Ask from inside his house. Quietly." : "");

@@ -251,7 +251,7 @@ function patch(def) {
     };
 }
 on("interior:enter", e => { if (e && e.id === ROOM_ID) { const rt = current(); if (rt) patch(rt.def); } });
-on("interior:exit", () => { AUD.seat = null; AUD.ch = null; AUD.rt = null; AUD.hotRt = null; AUD.mates.clear(); });
+on("interior:leave", () => { AUD.seat = null; AUD.ch = null; AUD.rt = null; AUD.hotRt = null; AUD.mates.clear(); });
 // (each frame: her seminar's chairs gone from the friend's screen → ours go; a friend up out of a chair → the attendee back)
 hook("hud", () => {
     const t = nowMs();

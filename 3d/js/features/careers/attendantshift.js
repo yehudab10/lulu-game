@@ -92,6 +92,6 @@ INDOOR[ID] = async function attendantShift(rt, r, o) {
         if (s2 && s2.role === ID) endShift(s2.back ? "done" : "walked");
     }
 };
-on("interior:exit", () => { AT.cur = null; });
+on("interior:leave", () => { AT.cur = null; });
 export const attendantDebug = { AT, role: ATT };
 export { ctx };

@@ -6,7 +6,7 @@
 // Cheap: the racks are one merged mesh (part of the city's build); the ridden scooter is ONE small mesh while she rides.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { ctx, emit, on } from "../../core/ctx.js";
+import { ctx, emit, on, hook } from "../../core/ctx.js";
 import { toWorld } from "../town/plan.js";
 import { Parts, mats } from "../jerusalem/geo.js";
 import { inTlv, herLocal } from "./index.js";
@@ -202,4 +202,22 @@ export function scooterSpots() {
     ctx.foot.addSpot(rentSpot());
     ctx.foot.addSpot(offSpot());
 }
-export const scooterDebug = { R, SC, RACKS, rent, hopOff };
+
+// ── 👯 a friend on one: she stood on nothing, running at nine metres a second (d.x.sco = 1 on the snapshot she sends anyway) ──
+const PAL = { on: new Map(), last: null, t: 0 };
+function palOff(rc) { const m = PAL.on.get(rc); PAL.on.delete(rc); rc.deck = 0; if (m) m.removeFromParent(); }
+function pals() {
+    const P = ctx.party, live = !!(P && P.active), mine = live && R.on ? 1 : null;
+    if (!live) PAL.last = null; else if (mine !== PAL.last) { PAL.last = mine; P.setX("sco", mine); }
+    const seen = new Set();
+    if (live && inTlv()) for (const u of P.members()) {
+        const p = u !== P.uid && P.peer(u), rc = p && p.x && p.x.sco === 1 ? P.remoteCar(u) : null; if (!rc || !rc.shown || !rc.foot || !rc.walker) continue;
+        seen.add(rc); let m = PAL.on.get(rc);
+        if (!m) { const s = rideMesh(); m = new THREE.Mesh(s.geometry, s.material); m.name = "Tlv_scooter_pal"; m.castShadow = true; m.position.y = -SC.deck; PAL.on.set(rc, m); }
+        rc.deck = SC.deck; if (m.parent !== rc.walker.obj) rc.walker.obj.add(m);
+    }
+    for (const rc of [...PAL.on.keys()]) if (!seen.has(rc)) palOff(rc);
+}
+on("party:status", () => { PAL.last = null; });          // (a new group hasn't heard)
+hook("tick", dt => { if ((PAL.t += dt || 0) < 0.25) return; PAL.t = 0; if (PAL.on.size || PAL.last != null || (ctx.party && ctx.party.active && inTlv())) pals(); });
+export const scooterDebug = { PAL, R, SC, RACKS, rent, hopOff };

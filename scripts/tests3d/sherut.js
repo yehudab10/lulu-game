@@ -61,6 +61,9 @@ module.exports = {
     // broke rides free; to the airport from inside; nothing left behind
     await g(`import("/3d/js/core/save.js").then(m => { m.wallet.spend(m.wallet.coins); return true; })`); await g(`ctx.sherut.go("telaviv")`); if (!await van()) return; t.check("no money: he lets it go", await coins() === 0); await g(`${D}.nap()`); if (!await inTown("telaviv", 90000)) return;
     t.check("nothing left over: no ride, no hunt", await g(`!ctx.sherut.riding && !${D}.HUNT.on && !${D}.R.rt`));
+    // taken out of the van some other way (the police, a friend, her phone): that ride is over (it said "riding" till the title, and no stop let her on again)
+    await g(`ctx.sherut.go("jerusalem")`); if (!await van()) return; t.check("in the van: no second one to call", await g(`ctx.abroad.sherut() === false && ctx.abroad.intercity("telaviv") === false && !!ctx.sherut.riding`));
+    await g(`(ctx.telaviv.go(), true)`); if (!await inTown("telaviv", 90000)) return; await g(`(ctx.abroad.standsIn("telaviv"), true)`); t.check("out of it another way: not riding any more", await g(`!ctx.sherut.riding`));
     await g(`ctx.sherut.go("benGurion")`); if (!await van()) return; await g(`${D}.nap()`); t.check("…and to Ben Gurion", await t.until(`${R} && ${R}.ready && ${R}.def.id === "benGurion"`, "at the airport", 60000) && await g(`ctx.abroad.at`) === "benGurion");
   },
 };

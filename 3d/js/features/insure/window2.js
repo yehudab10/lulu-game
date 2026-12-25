@@ -122,4 +122,4 @@ export function paper(rt, F, d) {
     }, stop: shut }).then(() => { PP.at = Math.round(st.to); return reading ? (st.got == null ? -1 : st.got) : !!st.got; });
     function shut() { PP.mode = null; e.remove(); document.removeEventListener("pointerdown", down); document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); g.removeFromParent(); rt.lulu.obj.visible = true; }
 }
-on("interior:exit", () => { document.querySelectorAll(".ins-bar").forEach(q => q.remove()); });
+on("interior:leave", () => { document.querySelectorAll(".ins-bar").forEach(q => q.remove()); });
