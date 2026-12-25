@@ -153,7 +153,7 @@ export const L = {
     mekhesRed: d => d > 0 ? `🟥 Declare · duty ${d} 💰` : "🟥 Declare · nothing to pay",
     mekhesPaid: "Stamped. B'hatzlacha with the cousins.",
     mekhesKept: (n) => `No money for the duty? We keep ${n} of them instead. It's a system. Welcome to Israel.`,
-    order: o => `${o.ask} (${o.n} · open ${o.days} days)`,
+    order: o => `${o.ask} (${o.n} · open ${o.days} ${+o.days === 1 ? "day" : "days"})`,
     orderGone: o => `${o.who} bought it somewhere else. "You took too long, motek."`,
     orderRow: (o, left) => ` · 📝 ${o.who}'s order (${left} more)`,
     orderDone: o => `${o.who}'s order — done. "THIS is a person who delivers."`,

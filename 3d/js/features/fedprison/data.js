@@ -116,7 +116,7 @@ export const LINES = {
     yard: ["One lap. The pines smell nice. The razor wire does not smell like anything.", "A lap round the yard. Somebody's doing push-ups at me."],
     lights: ["Lights out. The bed is real. The sleep is real. Tomorrow is also real.", "Lights out. The pines whisper. Probably about me."],
     notNow: "That's not what's up right now.",
-    goodTime: n => `CO Pinsky: "Clean day, Bruck. ${n} days good time."`,
+    goodTime: n => `CO Pinsky: "Clean day, Bruck. ${n} ${+n === 1 ? "day" : "days"} good time."`,
     out: ["Time served. Your things, in a bag. Don't come back.", "That's it, Bruck. Out you go. Your ride's… well, you'll find a ride."],
 };
 

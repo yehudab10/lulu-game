@@ -55,7 +55,7 @@ function begin(charges, { resume = false } = {}) {
 function claim(charges) {
     if (!canSend() || !R.federalOf(charges).length) return null;
     const total = R.sentenceFor(charges, S.priors | 0);
-    return { caption: `${total} days · federal time`, go: () => begin(charges) };
+    return { caption: `${total} ${+total === 1 ? "day" : "days"} · federal time`, go: () => begin(charges) };
 }
 on("boot", () => {
     if (ctx.law && ctx.law.onSentence) ctx.law.onSentence(claim);

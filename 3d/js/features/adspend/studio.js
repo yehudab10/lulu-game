@@ -149,7 +149,7 @@ export function openBoard() {
 /** The page in 📱: her ad as it is, how it's doing, the same one again. */
 export function phonePage(el) {
     const L1 = AD.S.ads.filter(a => !a.co); if (!L1.length) { el.innerHTML = `<p class="lp-empty">Nothing of yours is up.</p>`; return; }
-    el.innerHTML = `<div class="lp-ad">${L1.map((a, i) => `<div><canvas width="640" height="320" data-i="${i}"></canvas><div class="lp-note"><b>${a.told ? { hit: "A hit.", meh: "It's fine.", flop: "A flop." }[a.kind || "meh"] : "Too early to tell."}</b> ${Math.max(1, Math.ceil((a.until - AD.now()) / DAY))} days left. All your ads together: orders pay ${AD.percent()}% more.</div></div>`).join("")}<button class="btn" id="adMore">Another week or a new one</button></div>`;
+    el.innerHTML = `<div class="lp-ad">${L1.map((a, i) => `<div><canvas width="640" height="320" data-i="${i}"></canvas><div class="lp-note"><b>${a.told ? { hit: "A hit.", meh: "It's fine.", flop: "A flop." }[a.kind || "meh"] : "Too early to tell."}</b> ${Math.max(1, Math.ceil((a.until - AD.now()) / DAY))} ${+(Math.max(1, Math.ceil((a.until - AD.now()) / DAY))) === 1 ? "day" : "days"} left. All your ads together: orders pay ${AD.percent()}% more.</div></div>`).join("")}<button class="btn" id="adMore">Another week or a new one</button></div>`;
     el.querySelectorAll("canvas[data-i]").forEach(c => { const ad = R.decode(L1[+c.dataset.i].code); let t0 = performance.now(), last = 0; const f = ms => { if (!c.isConnected) return; requestAnimationFrame(f); if (ms - last < 50) return; last = ms; drawAd(c, ad, (ms - t0) / 1000); }; drawAd(c, ad, 0); requestAnimationFrame(f); });
     el.querySelector("#adMore").addEventListener("click", () => openStudio({ code: L1[L1.length - 1].code }));
 }

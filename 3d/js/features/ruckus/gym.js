@@ -88,7 +88,7 @@ function build(rt) {
     // the walls: the ladder, the scoreboard, the signs, the belt behind glass
     d.board = canvasPlane(rt.set, 3.0, 1.05, (g, w, hh) => drawBoard(g, w, hh, M.on && M.rt === rt ? M : null), { px: 512 }); d.board.mesh.position.set(C.x, 3.1, D / 2 - 0.06); d.board.mesh.rotation.y = Math.PI; rt.add(d.board.mesh);
     d.list = canvasPlane(rt.set, 1.7, 2.0, (g, w, hh) => drawLadder(g, w, hh), { px: 420, lit: true }); d.list.mesh.position.set(W / 2 - 0.06, 2.15, 3.4); d.list.mesh.rotation.y = -Math.PI / 2; rt.add(d.list.mesh);
-    SIGNS.forEach((s, i) => { const p = canvasPlane(rt.set, 1.3, 0.72, (g, w, hh) => { g.fillStyle = i === 0 ? "#B71C1C" : "#FFF3D6"; g.fillRect(0, 0, w, hh); g.strokeStyle = i === 0 ? "#FFF8E1" : "#4A1512"; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, hh - 20); text(g, s[0], w / 2, hh * 0.42, i === 0 ? 46 : 34, i === 0 ? "#FFFFFF" : "#4A1512", 900, { maxW: w - 40 }); text(g, s[1], w / 2, hh * 0.72, 26, i === 0 ? "#FFE082" : "#8D3B2A", 700, { maxW: w - 40 }); }, { px: 384, lit: true }); p.mesh.position.set(-W / 2 + 0.06, 2.3, -2.2 + i * 1.75); p.mesh.rotation.y = Math.PI / 2; rt.add(p.mesh); });
+    SIGNS.forEach((s, i) => { const p = canvasPlane(rt.set, 1.3, 0.72, (g, w, hh) => { g.fillStyle = i === 0 ? "#B71C1C" : "#FFF3D6"; g.fillRect(0, 0, w, hh); g.strokeStyle = i === 0 ? "#FFF8E1" : "#4A1512"; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, hh - 20); text(g, s[0], w / 2, hh * 0.42, i === 0 ? 46 : 34, i === 0 ? "#FFFFFF" : "#4A1512", { weight: 900, maxW: w - 40 }); text(g, s[1], w / 2, hh * 0.72, 26, i === 0 ? "#FFE082" : "#8D3B2A", { weight: 700, maxW: w - 40 }); }, { px: 384, lit: true }); p.mesh.position.set(-W / 2 + 0.06, 2.3, -2.2 + i * 1.75); p.mesh.rotation.y = Math.PI / 2; rt.add(p.mesh); });
     const belt = d.belt = new THREE.Group(), bp = (g, c, x, yy, z) => { const m = new THREE.Mesh(rt.own(g), M_(c)); m.position.set(x, yy, z); belt.add(m); return m; };
     bp(new THREE.BoxGeometry(1.2, 0.2, 0.04), "#6A1B1B", 0, 0, 0); const plate = bp(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 20), "#FFC107", 0, 0, -0.03); plate.rotation.x = Math.PI / 2; for (const x of [-0.42, 0.42]) bp(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 14), "#FFD54F", x, 0, -0.03).rotation.x = Math.PI / 2;
     belt.position.set(5.5, 1.35, D / 2 - 0.45); belt.rotation.x = -0.12; rt.add(belt); belt.visible = !save().belt;
@@ -114,11 +114,11 @@ function drawBoard(g, w, h, m) {
     g.fillStyle = "#14210F"; g.fillRect(0, 0, w, h); g.strokeStyle = "#8D6E63"; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
     const row = (y, name, n, c) => { left(g, name, 30, y, 34, c, w * 0.58); for (let i = 0; i < RING.falls; i++) { g.beginPath(); g.arc(w - 40 - (RING.falls - 1 - i) * 52, y - 10, 18, 0, 6.3); g.fillStyle = i < n ? "#FF5252" : "#2E4326"; g.fill(); } };
     if (m) { row(h * 0.42, "LULU", m.her.falls, "#FFD54F"); row(h * 0.78, m.foe.row.name.toUpperCase(), m.foe.falls, "#FFF8E1"); }
-    else { text(g, "PINCUS'S GYM", w / 2, h * 0.44, 48, "#FFD54F", 900); text(g, "three times down and it's over", w / 2, h * 0.76, 26, "#C5E1A5", 700); }
+    else { text(g, "PINCUS'S GYM", w / 2, h * 0.44, 48, "#FFD54F", { weight: 900 }); text(g, "three times down and it's over", w / 2, h * 0.76, 26, "#C5E1A5", { weight: 700 }); }
 }
 function drawLadder(g, w, h) {
-    g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); g.strokeStyle = "#B71C1C"; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16); text(g, "THE LADDER", w / 2, 62, 40, "#B71C1C", 900);
-    const B = save().beat, n = nextFoe(); [...FOES].reverse().forEach((f, i) => { const y = 122 + i * 62, known = B[f.id] || f === n; left(g, known ? f.name : "? ? ?", 40, y, 30, known ? "#3E2723" : "#BCAAA4", w - 130); if (B[f.id]) text(g, "✔", w - 48, y, 34, "#2E7D32", 900); });
+    g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); g.strokeStyle = "#B71C1C"; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16); text(g, "THE LADDER", w / 2, 62, 40, "#B71C1C", { weight: 900 });
+    const B = save().beat, n = nextFoe(); [...FOES].reverse().forEach((f, i) => { const y = 122 + i * 62, known = B[f.id] || f === n; left(g, known ? f.name : "? ? ?", 40, y, 30, known ? "#3E2723" : "#BCAAA4", w - 130); if (B[f.id]) text(g, "✔", w - 48, y, 34, "#2E7D32", { weight: 900 }); });
 }
 
 // ── Mrs. Pincus ──────────────────────────────────────────────────────────

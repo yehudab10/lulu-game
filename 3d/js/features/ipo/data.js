@@ -100,8 +100,8 @@ export const LINES = {
     // the audit
     aHello: "Shpitzer, CPA. I read your books. Not the ones you'd show me — the relay's. Every sale, every customer.",
     aNephew: "Yossi Shpitzer. Uncle's busy. I'm the flexible one.",
-    aSheet: (b) => `Twenty-eight days: ${b.raw} coins of margin. Sales to your own shareholders: ${b.rp} (doesn't count). One customer over a fifth of it: ${b.conc} (doesn't count). Clean: ${b.M}. The shop is ${b.age} days old.`,
-    aYoung: (need) => `Come back when you've got ${need} days of books. Four weeks. A business isn't a weekend.`,
+    aSheet: (b) => `Twenty-eight days: ${b.raw} coins of margin. Sales to your own shareholders: ${b.rp} (doesn't count). One customer over a fifth of it: ${b.conc} (doesn't count). Clean: ${b.M}. The shop is ${b.age} ${+b.age === 1 ? "day" : "days"} old.`,
+    aYoung: (need) => `Come back when you've got ${need} ${+need === 1 ? "day" : "days"} of books. Four weeks. A business isn't a weekend.`,
     aEmpty: "There's nothing here. No sales, no books. I can audit nothing. It's very fast. It's still a fee.",
     aDone: (v, mult) => `Clean books. A shop like this is worth about ${v} — ${mult} months of what it really makes. Take this to the Commission.`,
     aCook: "Some of next month is basically this month, no? I could write it… rounder.",
@@ -126,7 +126,7 @@ export const LINES = {
     kLock: "One more thing. The lock-up: four weeks, you don't sell a share of yours. That's the deal. Kessler doesn't repeat himself. Kessler repeats himself.",
     kTicker: "Your ticker. Six letters. Pick one.",
     kBell: "🔔 Ring the bell",
-    kRang: (r) => `DING. ${r.t} opens at ${r.p}. The funds bought ${r.gross} of it — ${r.bell} is yours now${r.later > 0 ? ` (${r.later} more as the funds' bid allows — the shop's books are young)` : ""}, the rest as the shop keeps paying them, over ${r.weeks} weeks. Mazel tov. Don't do anything stupid.`,
+    kRang: (r) => `DING. ${r.t} opens at ${r.p}. The funds bought ${r.gross} of it — ${r.bell} is yours now${r.later > 0 ? ` (${r.later} more as the funds' bid allows — the shop's books are young)` : ""}, the rest as the shop keeps paying them, over ${r.weeks} ${+r.weeks === 1 ? "week" : "weeks"}. Mazel tov. Don't do anything stupid.`,
     kNo: { thin: "The funds' bid is thin today — you got your money back now; the rest comes when there are buyers (📱 › Collect).", short: "Going private costs more than the relay holds for you. Come back with the coins.", young: "The shop's too young. Four weeks of books.", books: "The books are empty. Sell something first.", taken: "That ticker's taken. Another.", banned: "The Commission says no. I can't ring a bell the Commission unplugs.", listed: "That shop's already on the board.", ticker: "Six letters. Not a real one. Not one of the board's own.", text: "The Commission won't print that.", f: "Twenty, thirty or forty-five.", mine: "That's not your shop.", off: "The Exchange is dark today — the board isn't on.", offline: "The line's dead. Try again later." },
     // her moves (📱)
     mBranch: "🏬 Announce a second branch", mCut: "🏷️ Announce a price cut", mDiv: (c) => `💸 Pay an extra dividend (${c} from the till)`,

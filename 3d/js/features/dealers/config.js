@@ -154,7 +154,7 @@ function html() {
         const pr = !o.price || paid(id, g, o) ? (o.price ? "✓" : "") : `+${fmt(o.price)}`;
         return `<button class="btn nav${cfg[g] === o.id ? " on" : ""}" id="tsl-${g}-${o.id}" data-tg="${g}" data-to="${o.id}">${sw}${o.name}${pr ? `<em>${pr}</em>` : ""}</button>`;
     }).join("")}</div>`;
-    const sub = schlep.active() ? `<button class="btn nav on" id="tsl-sub" data-tsub="1">⚡ Full Schlep Driving<em>✓ active · renews in ${schlep.daysLeft()} days</em></button>`
+    const sub = schlep.active() ? `<button class="btn nav on" id="tsl-sub" data-tsub="1">⚡ Full Schlep Driving<em>✓ active · renews in ${schlep.daysLeft()} ${+(schlep.daysLeft()) === 1 ? "day" : "days"}</em></button>`
         : `<button class="btn nav${CF.schlep ? " on" : ""}" id="tsl-sub" data-tsub="1">⚡ Full Schlep Driving<em>${CF.schlep ? "✓ added" : `+${SUB.price} / ${SUB.days} days`}</em></button>`;
     const FU = ctx.fuel, homeBtn = FU && FU.buyHome && FU.HOME ? `<button class="btn nav${FU.home ? " on" : ""}" id="tsl-home" data-thome="1">🏠 Home charger<em>${FU.home ? "✓ installed" : `+${fmt(FU.HOME.price)}`}</em></button>` : "";
     return `<div class="tsl">
