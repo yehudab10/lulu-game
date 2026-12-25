@@ -34,6 +34,7 @@ import { Particles, Bubbles, sfx, tone } from "./fx.js";
 import { groundRoom, groundTick, ungroundRoom, groundClone } from "./ground.js";
 import { frontWall } from "./frontwall.js";
 import { oneDraw } from "./onedraw.js";
+import { onePieces } from "./pieces.js";
 import { slicing, sliced, dice, runSteps, holdView, askShaders, toCard } from "./slices.js";
 import { evenLamps, lampCame, kitMore } from "./roomkit.js";
 export { sliced };
@@ -620,7 +621,7 @@ export class Room {
         if (slow && def.build.steps) { const g = def.build.steps.call(def, this); for (let r; !(r = roll(() => g.next())).done;) yield r.value || "room"; }
         else roll(() => def.build(this));
         yield "room";
-        for (const fn of [frontWall, oneDraw, () => groundRoom(this, slow)]) { try { fn(this); } catch (e) { console.warn("[interiors] ground", def.id, e); } yield "floor"; }      // 🪑 what stands in it, darkens the floor (ground.js)
+        for (const fn of [frontWall, onePieces, oneDraw, () => groundRoom(this, slow)]) { try { fn(this); } catch (e) { console.warn("[interiors] ground", def.id, e); } yield "floor"; }      // 🪑 what stands in it, darkens the floor (ground.js)
         evenLamps(this);               // 💡 every room the same number of lamps → the same shaders (roomkit.js)
         if (slow) yield* askShaders(set);
         // (houses — "home", Ima's — are the houses agent's: homes/sharedVisit.js shares their residents among friends; a def can opt
