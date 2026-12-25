@@ -35,7 +35,7 @@ export class Sky {
         this.trail.mesh.visible = t > 0.2 && t < 176; this.col.mesh.visible = t > 0.2 && t < 150; this.col.u.uHead.value.copy(this.at).y -= 1.5; u.uT.value = t; u.uFire.value.copy(this.at); u.uFireK.value = k * (0.8 + 0.7 * night) * (1 - 0.6 * o.white);
         const inCloud = 1 - 0.55 * o.white, fl = 1 + 0.07 * Math.sin(t * 41) * Math.sin(t * 23); if (B && B.k > 0.01) { this.spark.mesh.position.set(B.x, B.y, B.z); this.spark.set(B.k * fl * (0.55 + 0.35 * night), Math.max(9, B.D * 0.02)); } else { this.spark.mesh.position.copy(this.at); this.spark.mesh.position.y -= 3; const far = clamp((D - 260) / 500); this.spark.set(t > 1 ? k * fl * inCloud * far * (0.75 + 0.35 * night) : 0, Math.max(14, D * (0.036 + 0.026 * night))); } this.spark.u.uOver.value = 0.8 * (1 - night);
         // from a town: the fire lights the haze it stands in long before it is over the roofs. It swells, trembles a little, and thins out as she climbs
-        const lk = this.town ? o.flame * ease((t + 3) / 5) * (0.1 + 0.42 * night) * (1 - ease((o.y - 500) / 1700)) * (1 + 0.05 * Math.sin(t * 13) * Math.sin(t * 7.3)) : 0; this.loom.mesh.position.set(PAD.x, PAD.y + 120 + Math.min(500, o.y * 0.6), PAD.z); this.loom.set(lk, D * (0.52 + 0.1 * ease(t / 14)));
+        const lk = this.town ? o.flame * ease((t + 3) / 5) * (0.1 + 0.34 * night) * (1 - ease((o.y - 500) / 1700)) * (1 + 0.05 * Math.sin(t * 13) * Math.sin(t * 7.3)) : 0; this.loom.mesh.position.set(PAD.x, PAD.y + 120 + Math.min(500, o.y * 0.6), PAD.z); this.loom.set(lk, D * (0.62 + 0.12 * ease(t / 14)));
     }
     dispose() { this.g.removeFromParent(); this.trail.dispose(); this.col.dispose(); this.spark.dispose(); this.loom.dispose(); }
 }
