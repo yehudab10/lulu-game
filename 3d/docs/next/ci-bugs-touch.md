@@ -22,6 +22,8 @@ presses anything at the wrong moment, and the game's own test stories played aga
 12. **A dead phone over a frozen game:** the pause menu's 📱, then 📸 Camera, while somebody was talking to her: the camera said no, the phone had already closed itself, and its picture stayed: Back, Menu and Esc did nothing, only a reload helped. The phone is still in her hand now (`phone/ui.js › handOff`; new test `phonecamera`).
 13. After the pause menu a room's name plate came up over what somebody was saying (`interiors/engine.js › signFree`; `roomuse`).
 14. Fabio's salon: once in the chair there was no way out without a new style and color, and her own hair was gone for good. "Not today" (and Back) lets her out with the hair she came with (`cameos/salon.js`; `cameos`).
+15. Dina's bedroom on a phone: no ❚❚ (her run and her cookie game have it), so no settings and no way out in sight, and the door is off an upright picture. The button stands in the gap that was left for it (`dina/home.js`; new test `dinaroompause`).
+16. ⏭ SKIP was 32 px tall for a finger: 44 now (`core/skip.js`).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
@@ -37,20 +39,20 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | feature | |
 |---|---|
 | abroad | 1 of its stories replayed with interruptions, nothing broke; hotel elevator, the ride menu sideways: fine; the stalled card, fixed (4) |
-| accounts |  |
-| adspend |  |
-| airport |  |
+| accounts | 1 of its stories replayed with interruptions, nothing broke |
+| adspend | 1 of its stories replayed with interruptions, nothing broke |
+| airport | 1 of its stories replayed with interruptions, nothing broke |
 | alive |  |
-| animals |  |
+| animals | 1 of its stories replayed with interruptions, nothing broke |
 | apps |  |
 | appschool | 1 of its stories replayed with interruptions, nothing broke |
 | arcade |  |
-| arrivals |  |
+| arrivals | 1 of its stories replayed with interruptions, nothing broke |
 | artblock |  |
 | atmos |  |
 | bank | 1 of its stories replayed with interruptions, nothing broke |
 | banter | 1 of its stories replayed with interruptions, nothing broke |
-| bigidea |  |
+| bigidea | 1 of its stories replayed with interruptions, nothing broke |
 | bigjobs |  |
 | bigshot | 5 of its stories replayed with interruptions, nothing broke |
 | bossnap | 6 of its stories replayed with interruptions (looked at: bossnaptwo); two players, one pauses: goes on alone, fine |
@@ -77,13 +79,13 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | computer | 12 of its stories replayed with interruptions, nothing broke |
 | coney | 2 of its stories replayed with interruptions, nothing broke |
 | coneypark | 3 of its stories replayed with interruptions, nothing broke |
-| connect |  |
+| connect | 1 of its stories replayed with interruptions, nothing broke |
 | corporate | 1 of its stories replayed with interruptions, nothing broke |
-| crime |  |
+| crime | 1 of its stories replayed with interruptions, nothing broke |
 | deadsea | 2 of its stories replayed with interruptions, nothing broke |
 | dealers | 1 of its stories replayed with interruptions, nothing broke |
-| decor |  |
-| dina |  |
+| decor | 1 of its stories replayed with interruptions, nothing broke |
+| dina | every scene of her day by hand at 375x667: no way to pause in her bedroom, fixed (15) |
 | dinner | 1 of its stories replayed with interruptions, nothing broke |
 | dmv | 1 of its stories replayed with interruptions, nothing broke |
 | drlulu | 7 of its stories replayed with interruptions, nothing broke |
@@ -94,11 +96,11 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | exits | 1 of its stories replayed with interruptions, nothing broke |
 | family |  |
 | farm |  |
-| fedprison |  |
+| fedprison | 1 of its stories replayed with interruptions, nothing broke |
 | feds |  |
-| feel |  |
+| feel | 1 of its stories replayed with interruptions, nothing broke |
 | finance | 1 of its stories replayed with interruptions, nothing broke |
-| foot |  |
+| foot | 1 of its stories replayed with interruptions, nothing broke |
 | fresh |  |
 | friends | 1 of its stories replayed with interruptions, nothing broke |
 | fuel | 1 of its stories replayed with interruptions, nothing broke |
@@ -122,7 +124,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | ilhotel |  |
 | ilstreet |  |
 | iltrouble |  |
-| impound |  |
+| impound | 1 of its stories replayed with interruptions, nothing broke |
 | install |  |
 | insure | 3 of its stories replayed with interruptions, nothing broke |
 | interiors | about 85 rooms walked into, every ✋ pressed; dance (3), name plate (13), fixed |
@@ -147,7 +149,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | meta | Back tapped twice in Quests / Scrapbook, fixed (11) |
 | misrad | 5 of its stories replayed with interruptions, nothing broke |
 | missing |  |
-| moves |  |
+| moves | 1 of its stories replayed with interruptions, nothing broke |
 | multiplayer | 1 of its stories replayed with interruptions (looked at: multiplayer) |
 | native |  |
 | netping |  |
@@ -157,10 +159,10 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | onpaper | 1 of its stories replayed with interruptions, nothing broke |
 | openworld |  |
 | outwork |  |
-| parking |  |
-| partners |  |
-| party | 1 of its stories replayed with interruptions (looked at: partyclock) |
-| perks | darts have a way out (3) |
+| parking | 1 of its stories replayed with interruptions, nothing broke |
+| partners | 1 of its stories replayed with interruptions, nothing broke |
+| party | 2 of its stories replayed with interruptions (looked at: partyclock) |
+| perks | 1 of its stories replayed with interruptions, nothing broke; darts have a way out (3) |
 | pets | 1 of its stories replayed with interruptions, nothing broke |
 | phone | 1 of its stories replayed with interruptions, nothing broke; every page at 375x667 and 667x375; dead phone after the camera, fixed (12) |
 | phonestore | 3 of its stories replayed with interruptions, nothing broke |
@@ -168,53 +170,53 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | places | 1 of its stories replayed with interruptions, nothing broke; hearing left mid-sentence, fixed (5) |
 | play |  |
 | playershops | 1 of its stories replayed with interruptions, nothing broke |
-| power |  |
+| power | 1 of its stories replayed with interruptions, nothing broke |
 | props | 1 of its stories replayed with interruptions, nothing broke |
 | purpose | 1 of its stories replayed with interruptions, nothing broke |
 | qtrain | 6 of its stories replayed with interruptions, nothing broke |
-| react |  |
+| react | 1 of its stories replayed with interruptions, nothing broke |
 | realestate | 1 of its stories replayed with interruptions, nothing broke |
 | regulars |  |
 | rental |  |
 | repairs |  |
 | richcrime | 8 of its stories replayed with interruptions, nothing broke |
-| rides |  |
-| roadevents |  |
+| rides | 1 of its stories replayed with interruptions, nothing broke |
+| roadevents | 1 of its stories replayed with interruptions, nothing broke |
 | roadster |  |
 | robbery | 1 of its stories replayed with interruptions, nothing broke |
-| roll |  |
+| roll | 1 of its stories replayed with interruptions, nothing broke |
 | route |  |
 | ruckus | 3 of its stories replayed with interruptions, nothing broke |
 | scandal | 1 of its stories replayed with interruptions, nothing broke |
 | seasons |  |
 | secretary | 1 of its stories replayed with interruptions, nothing broke |
 | secrets | 1 of its stories replayed with interruptions, nothing broke |
-| sem |  |
-| shabbos |  |
+| sem | 1 of its stories replayed with interruptions, nothing broke |
+| shabbos | 1 of its stories replayed with interruptions, nothing broke |
 | sherut |  |
 | shops | 2 of its stories replayed with interruptions, nothing broke |
 | shul |  |
 | soldiers |  |
 | stocks | 1 of its stories replayed with interruptions, nothing broke |
 | storefronts |  |
-| streets |  |
+| streets | 1 of its stories replayed with interruptions, nothing broke |
 | subway | 2 of its stories replayed with interruptions, nothing broke |
 | tamper |  |
-| telaviv |  |
+| telaviv | 1 of its stories replayed with interruptions, nothing broke |
 | timessq | 1 of its stories replayed with interruptions, nothing broke |
 | together |  |
-| town |  |
+| town | 1 of its stories replayed with interruptions, nothing broke |
 | trade | 1 of its stories replayed with interruptions, nothing broke |
 | underworld |  |
 | unstuck | 1 of its stories replayed with interruptions, nothing broke; the card between two places, fixed (4) |
 | usables | 2 of its stories replayed with interruptions, nothing broke |
 | useit | 1 of its stories replayed with interruptions, nothing broke |
-| vanish |  |
+| vanish | 1 of its stories replayed with interruptions, nothing broke |
 | wallst | 1 of its stories replayed with interruptions, nothing broke |
 | weave |  |
 | whatsnew | 1 of its stories replayed with interruptions, nothing broke |
-| works |  |
-| world |  |
-| wrecks |  |
-| yacht |  |
+| works | 1 of its stories replayed with interruptions, nothing broke |
+| world | 1 of its stories replayed with interruptions, nothing broke |
+| wrecks | 1 of its stories replayed with interruptions, nothing broke |
+| yacht | 1 of its stories replayed with interruptions, nothing broke |
 | yeshiva | 1 of its stories replayed with interruptions, nothing broke |
