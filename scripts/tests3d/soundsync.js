@@ -44,12 +44,36 @@ module.exports = {
       }
       BODY.hand = was; return out; })()`);
     for (const q of h) t.check(`${q.key} ${q.pose ? "applauds" : "claps"}: heard when the palms meet (off by at most ${q.max} ms)`, q.n >= 2 && q.max <= 50, JSON.stringify(q));
+    // ── dancing and applauding: on the beat of what plays (beats.js), eased onto it, never a jump; every song has a beat in the table ──
+    const da = await t.L(`(async () => { const P = await import("./js/core/people.js"), B = await import("./js/beats.js"), { BODY } = await import("./js/core/bodysound.js"), S = await import("./js/score.js"), H = await import("./js/features/hustle/data.js"), c = __lulu3d.ctx, was = BODY.hand, out = [], dt = 1 / 60;
+      let T = 0;
+      for (const bpm of [83.5, 111.4, 136.7]) for (const key of ["luluPerson", "npcMan"]) for (const pose of ["dance", "clap"]) {
+        const per = 60 / bpm, p = P.spawnPerson(key, { outfit: false }), arm = [], snd = []; p.every = () => 1; c.scene.add(p.obj); T = 0.123; const p1 = per * 1.12; B.setGroove({ per: p1, at: () => T }); const turn = i => { if (i === 90) B.setGroove({ per, at: () => T }); }; let jump = 0; BODY.hand = (q, w) => { if (q === p && w === "clap") snd.push(T); };
+        for (let i = 0; i < 360; i++) { T += dt; turn(i); const g0 = p.groove.g; p.update(dt, { [pose]: true }); if (g0 != null) jump = Math.max(jump, Math.abs(p.groove.g - g0) * per / dt); arm.push([T, Math.cos(Math.PI * p.groove.g)]); }
+        let ext = snd; if (pose === "dance") { ext = []; for (let i = 1; i < 359; i++) if (Math.abs(arm[i][1]) >= Math.abs(arm[i - 1][1]) && Math.abs(arm[i][1]) > Math.abs(arm[i + 1][1])) ext.push(arm[i][0]); }
+        const off = ext.filter(x => x > 3).map(x => Math.abs(x / per - Math.round(x / per)) * per * 1000); out.push({ bpm, key, pose, n: off.length, max: Math.round(Math.max(...off)), jump: +jump.toFixed(2) }); p.obj.removeFromParent(); B.setGroove(null);
+      }
+      BODY.hand = was; const names = [...Object.values(S.TRACK), "../walking.mp3", "../wedding.mp3", "../story-relax.mp3"].map(x => x.split("/").pop().split(".")[0]); let worst = 0, slow = 9, fast = 0; for (const L of Object.values(B.BEATS)) { const [t0, per, n] = L[L.length - 1]; for (let s = 0.2, a = B.beatAt(L, 0.19, {}).beat; s < t0 + per * n; s += 0.01) { const q = B.beatAt(L, s, {}); worst = Math.max(worst, Math.abs(q.beat - a - 0.01 / q.per)); a = q.beat; slow = Math.min(slow, q.per); fast = Math.max(fast, q.per); } }
+      return { out, worst: +worst.toFixed(3), slow, fast, miss: names.filter(n => !B.BEATS[n]) }; })()`);
+    for (const q of da.out) t.check(`${q.key}, ${q.pose} at ${q.bpm} beats a minute: on the beat (off by at most ${q.max} ms) and never hurried onto it`, q.n >= 3 && q.max <= 35 && q.jump <= 1.65, JSON.stringify(q));
+    t.check("every track of the score has its beat, and no song's beat ever jumps from one stretch to the next", !da.miss.length && da.worst < 0.2 && da.slow > 0.3 && da.fast < 0.8, JSON.stringify([da.miss, da.worst, da.slow, da.fast]));
+    // ── sitting down: heard as she arrives on the seat ──
+    const sit = await t.L(`(async () => { const P = await import("./js/core/people.js"), { BODY } = await import("./js/core/bodysound.js"), c = __lulu3d.ctx, was = BODY.sit, out = [], dt = 1 / 60;
+      for (const key of ["luluPerson", "npcMan"]) { const p = P.spawnPerson(key, { outfit: false }), S = [], snd = []; p.every = () => 1; c.scene.add(p.obj); let now = 0; BODY.sit = q => { if (q === p) snd.push(now); };
+        for (let i = 0; i < 120; i++) { now = i * dt; p.update(dt, i < 30 ? {} : i < 80 ? { sit: true } : {}); S.push(p.low); } const down = S.findIndex(x => x > 0.35 * 0.85) * dt; out.push({ key, snd, down, off: Math.round((snd[0] - down) * 1000) }); p.obj.removeFromParent(); }
+      BODY.sit = was; return out; })()`);
+    for (const q of sit) t.check(`${q.key} sits down: heard once, as the seat takes the weight (${q.off} ms)`, q.snd.length === 1 && Math.abs(q.off) <= 50, JSON.stringify(q));
+    // ── the subway: the doors heard as they start and as they arrive, the wheels at every joint she really goes over; traffic: the top of the swell as the car is beside her ──
+    const tr = await t.L(`(async () => { const M = await import("./js/features/subway/sound.js"), st = {}, dt = 1 / 60, ev = []; let k = 0, z = 0, n0 = M.RAIL.clacks; M.RAIL.log.length = 0;
+      for (let i = 0; i < 900; i++) { const v = i < 300 ? 14 : 0, want = i > 330 && i < 600 ? 1 : 0; z += v * dt; k += Math.max(-dt / 0.85, Math.min(dt / 0.85, want - k)); const l = M.RAIL.log.length; M.trainSound(st, { k, v, z, inside: true }); for (const e of M.RAIL.log.slice(l)) ev.push([e[0], i]); }
+      M.trainQuiet(st); return { ev, clacks: M.RAIL.clacks - n0, joints: Math.floor(z / M.RAIL.joint) }; })()`);
+    t.check("the train's doors: opening, open, closing, shut, each once in the frame it happens; a knock for every joint", tr.ev.map(e => e[0]).join() === "opening,open,closing,shut" && tr.ev[0][1] === 331 && tr.ev[2][1] === 600 && tr.clacks === tr.joints, JSON.stringify(tr));
     // ── the new sounds themselves: quiet, short, starting at once, nothing broken ──
-    const k = await t.L(`(async () => { const { spatial } = await import("./js/spatial.js"), life = __lulu3d.ctx.life.debug; return life.SOUND_KINDS.filter(n => /^life(Step|Clap|Swish|Whoof|Tap|Pat|Rustle|Scratch|Bite|Gulp)/.test(n)).map(n => life.measure(n)); })()`);
+    const k = await t.L(`(async () => { const { spatial } = await import("./js/spatial.js"), life = __lulu3d.ctx.life.debug; return life.SOUND_KINDS.filter(n => /^life(Step|Clap|Swish|Whoof|Tap|Pat|Rustle|Scratch|Bite|Gulp|Sit)/.test(n)).map(n => life.measure(n)); })()`);
     for (const q of k) console.log("   · kind", JSON.stringify(q));
     const loud = Math.max(...k.filter(q => /^lifeStep(|Wet|Metal|Wood)$/.test(q.kind)).map(q => q.db));
     t.check("the new steps + hands are no louder than the old steps, none longer than a third of a second", k.length >= 19 && k.every(q => !q.nan && q.db <= loud + 0.5 && q.sec <= 0.31), JSON.stringify(k.filter(q => q.nan || q.db > loud + 0.5 || q.sec > 0.31)));
-    t.check("…and a step or a tap starts at once (its peak within 35 ms)", k.filter(q => !/Swish|Whoof|Scratch|Gulp/.test(q.kind)).every(q => q.peakAt <= 35), JSON.stringify(k.map(q => [q.kind, q.peakAt])));
+    t.check("…and a step or a tap starts at once (there within 25 ms)", k.filter(q => !/Swish|Whoof|Scratch|Gulp/.test(q.kind)).every(q => q.on <= 25), JSON.stringify(k.map(q => [q.kind, q.on, q.peakAt])));
     // ── inside: her steps on that room's floor ──
     for (const [id, floor] of [["luluHome", "wood"], ["storefront", "tile"], ["casino", "carpet"]]) {
       await t.L(`__lulu3d.ctx.interiors.${id}.enter({})`).catch(() => {});

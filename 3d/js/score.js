@@ -56,6 +56,7 @@ function houseFloor(room, x) {
 export function floorSound(def, room, x = 0, z = 0) {
     if (!def) return "tile";
     const f = def.floorSound; if (f !== undefined) return typeof f === "function" ? f(room, x, z) : f;
+    if (room && room.data && room.data.floor) return room.data.floor;          // (a part of it: the hotel's tubes)
     if (def.id === "home") return houseFloor(room, x);
     return FLOORS[def.id] || "tile";
 }

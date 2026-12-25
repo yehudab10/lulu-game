@@ -14,7 +14,8 @@
 // Kept cheap: a far / off-screen Lulu updates her skeleton less often (or not at all), her shadow is ONE draw, none
 // beyond 30 m; index.js keeps a budget of how many skinned Lulus there are at once per graphics level.
 import * as THREE from "three";
-import { BODY, handsOf, clapped } from "../../core/bodysound.js";
+import { groove } from "../../beats.js";
+import { BODY, handsOf, clapped, SAT } from "../../core/bodysound.js";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Person, GESTURES, seatedGesture, CUFFED, poseKey, smooth01, actWeight, jumped, sitDrop, SIT_S, POSE_S } from "../../core/people.js";
@@ -189,7 +190,8 @@ export class LookPerson extends Person {
         const since = this.skipT, unseen = since > 0.6;          // (she wasn't drawn: whatever she did meanwhile is done, not acted out now)
         dt = Math.min(this.skipT, 0.25); this.skipT = 0; this.skipN = 0;
         this.t += dt;
-        if (opts.clap && BODY.hand !== null && dt > 0 && clapped(this.t - dt, this.t)) BODY.hand(this, "clap");
+        const was = this.groove.g, beat = this.beat = opts.clap || opts.dance ? groove(this.groove, dt) : (this.groove.g = null, 0);
+        if (opts.clap && BODY.hand !== null && dt > 0 && was != null && clapped(was, beat)) BODY.hand(this, "clap");
         const sp = opts.walk || 0;
         // target blend by speed: standing → walking → running
         let ti = 0, tw = 0, tr = 0;
@@ -240,7 +242,9 @@ export class LookPerson extends Person {
         // (down / up in SIT_S, eased at both ends; put somewhere else in one frame, or posed with dt 0 = straight into it)
         { const F = this.from, key = poseKey(opts), to = opts.sit ? 1 : 0;
           F.cut = jumped(F, this.obj, since) || unseen || (since <= 0 && key !== F.key);
+          const was = F.sit;
           if (F.cut) F.sit = to; else if (F.sit !== to) F.sit = to ? Math.min(1, F.sit + dt / SIT_S) : Math.max(0, F.sit - dt / SIT_S);
+          if (!F.cut && was < SAT && F.sit >= SAT && BODY.sit !== null) BODY.sit(this);
           this.sitK = smooth01(F.sit); this.low = sitDrop(this.sitK); }
         this.rig.position.copy(this.rigBase);
         this.rig.position.y -= this.low;
@@ -561,12 +565,12 @@ export class LookPerson extends Person {
         if (!(o.sit || o.dance || o.cheer || o.wave || o.point || o.stop || o.clap || o.facepalm || o.air || o.talk || o.cuffed || this.airK > 0)) return;
         let legs = null, armL = null, armR = null;
         if (o.sit) { legs = set2(_legs, -1.4, -1.4); armL = set2(_armL, -0.5, 0.06); armR = set2(_armR, -0.5, -0.06); }
-        if (o.dance) { const d = Math.sin(this.t * 7); armL = set2(_armL, -2.4 + d * 0.4, 0.4); armR = set2(_armR, -2.4 - d * 0.4, -0.4); legs = set2(_legs, d * 0.25, -d * 0.25); }
+        if (o.dance) { const d = Math.cos(Math.PI * this.beat) * this.lead; armL = set2(_armL, -2.4 + d * 0.4, 0.4); armR = set2(_armR, -2.4 - d * 0.4, -0.4); legs = set2(_legs, d * 0.25, -d * 0.25); }
         if (o.cheer) { const c = -2.7 + Math.sin(this.t * 10) * 0.15; armL = set2(_armL, c, 0.25); armR = set2(_armR, c, -0.25); }
         if (o.wave) armR = set2(_armR, -2.6, -0.35 + Math.sin(this.t * 9) * 0.45);
         if (o.point) armR = set2(_armR, -1.5, -0.05);
         if (o.stop) { armL = set2(_armL, -1.55, 0.18); armR = set2(_armR, -1.55, -0.18); }
-        if (o.clap) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = set2(_armL, -1.25, 0.3 - c * 0.5); armR = set2(_armR, -1.25, -(0.3 - c * 0.5)); }
+        if (o.clap) { const c = 0.5 + Math.cos(2 * Math.PI * this.beat) * 0.5; armL = set2(_armL, -1.25, 0.3 - c * 0.5); armR = set2(_armR, -1.25, -(0.3 - c * 0.5)); }
         if (o.facepalm) armR = set2(_armR, -2.55, 0.55);
         if (o.cuffed) { armL = set2(_armL, CUFFED.up, -CUFFED.z); armR = set2(_armR, CUFFED.up, CUFFED.z); }
         let airW = 1;

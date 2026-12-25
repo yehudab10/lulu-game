@@ -109,7 +109,7 @@ function roomStep(p, v, how) {
 }
 
 // ── her hands did something (core/bodysound.js › HANDS) ──
-const HAND = { clap: "lifeClap", swish: "lifeSwish", tap: "lifeTap", pat: "lifePat", rustle: "lifeRustle", scratch: "lifeScratch", bite: "lifeBite", gulp: "lifeGulp", whoof: "lifeWhoof" };
+const HAND = { clap: "lifeClap", swish: "lifeSwish", tap: "lifeTap", pat: "lifePat", rustle: "lifeRustle", scratch: "lifeScratch", bite: "lifeBite", gulp: "lifeGulp", whoof: "lifeWhoof", sit: "lifeSit" };
 function handDid(p, what) {
     if (ctx.paused || ctx.skipping || ctx.dialogOpen || !p.obj || !p.obj.visible || performance.now() - BODY.saidAt < 350 || !soundsOn()) return;
     const kind = HAND[what]; if (!kind) return;
@@ -120,6 +120,7 @@ function handDid(p, what) {
     const g = (mine ? 1 : 0.55) * vary(), rate = 0.92 + Math.random() * 0.16;
     if (R) spatial.flat(kind, { gain: g * (1 - d / 11), rate, pan: panOf(w, ctx.view.camera) }); else play(kind, point(w.x, w.y + 1.1, w.z), { gain: g, rate, prio: mine ? 1 : 0.4 });
 }
+BODY.sit = p => BODY.hand(p, "sit");
 BODY.hand = (p, what) => { try { if (ctx.enabled("life")) handDid(p, what); } catch (e) { if (!S.err) { S.err = 1; console.error("[life] hands", e); } } };
 BODY.foot = (p, v, how) => { try { if (ctx.enabled("life")) footDown(p, v, how); } catch (e) { if (!S.err) { S.err = 1; console.error("[life] step", e); } } };
 

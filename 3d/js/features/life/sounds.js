@@ -103,6 +103,8 @@ const scratch = sr => puff(sr, 0.22, 2200, 6500, t => Math.abs(Math.sin(TAU * 9 
 const bite = sr => puff(sr, 0.13, 700, 3600, t => (Math.random() < 0.1 ? 1.9 : 0.3) * Math.exp(-t / 0.035), 0.7);
 function tapDown(sr) { const b = mk(sr, 0.12); for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = (Math.sin(TAU * 230 * t) * 0.7 + Math.sin(TAU * 610 * t) * 0.35) * Math.exp(-t / 0.018) + N() * Math.exp(-t / 0.003) * 0.35; } return edges(norm(lp(b, sr, 3200), 0.75), sr, 1); }
 function pat(sr) { const b = mk(sr, 0.1); for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = N() * Math.exp(-t / 0.009) * 0.8 + Math.sin(TAU * 130 * t) * Math.exp(-t / 0.02) * 0.6; } return edges(norm(lp(b, sr, 1300), 0.75), sr, 1); }
+/** Onto a seat: cloth, and the seat taking her weight. */
+function sitDown(sr) { const b = mk(sr, 0.22); for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = N() * Math.min(1, t / 0.02) * Math.exp(-t / 0.05) * 0.5 + Math.sin(TAU * (96 - 90 * t) * t) * Math.min(1, t / 0.008) * Math.exp(-t / 0.05) * 0.5; } return edges(norm(lp(b, sr, 1100), 0.75), sr); }
 function gulp(sr) { const b = mk(sr, 0.11); let ph = 0; for (let i = 0; i < b.length; i++) { const u = i / b.length; ph += TAU * (210 + 260 * u * u) / sr; b[i] = Math.sin(ph) * Math.sin(Math.PI * u) ** 1.4; } return edges(norm(b, 0.7), sr); }
 
 // ── splashes + the leaf pile ─────────────────────────────────────────────
@@ -341,6 +343,7 @@ const KINDS = {
     lifeStepCarpet: Object.assign({ gen: stepCarpet, gain: 0.13 }, STEP),
     lifeClap: Object.assign({ gen: clapOne, gain: 0.2 }, STEP), lifeSwish: Object.assign({ gen: swish, gain: 0.13 }, STEP), lifeWhoof: Object.assign({ gen: whoof, gain: 0.17 }, STEP),
     lifeTap: Object.assign({ gen: tapDown, gain: 0.17 }, STEP), lifePat: Object.assign({ gen: pat, gain: 0.18 }, STEP), lifeRustle: Object.assign({ gen: rustle, gain: 0.12 }, STEP),
+    lifeSit: Object.assign({ gen: sitDown, gain: 0.12 }, STEP),
     lifeScratch: Object.assign({ gen: scratch, gain: 0.09 }, STEP), lifeBite: Object.assign({ gen: bite, gain: 0.13 }, STEP), lifeGulp: Object.assign({ gen: gulp, gain: 0.09 }, STEP),
     lifeSplash: { gen: sr => splash(sr, 0), ref: 3, max: 45, gain: 0.32, prio: 1, doppler: 0 },
     lifeSplashBig: { gen: sr => splash(sr, 1), ref: 5, max: 70, gain: 0.45, prio: 2, doppler: 0.3 },
@@ -385,9 +388,10 @@ export function probe(kind) {
     for (let i = 0; i < b.length; i++) { if (!Number.isFinite(b[i])) nan = true; m = Math.max(m, Math.abs(b[i])); }
     return { sec: +(b.length / 24000).toFixed(2), peak: +m.toFixed(2), nan };
 }
-/** Tests: a kind as it is heard close by — length, loudness (dB of its loudest 30 ms at its own gain), when it peaks (ms), its middle pitch (Hz). */
+/** Tests: a kind as it is heard close by — length, loudness (dB of its loudest 30 ms at its own gain), when it is there (30 % of its peak) and at its top (ms), its middle pitch (Hz). */
 export function measure(kind) {
     const K = KINDS[kind], sr = 24000, b = K.gen(sr), w = 720; let e = 0, best = 0, m = 0, at = 0, nan = false, d = 0, s = 0;
     for (let i = 0; i < b.length; i++) { const v = b[i]; if (!Number.isFinite(v)) nan = true; if (Math.abs(v) > m) { m = Math.abs(v); at = i; } e += v * v; if (i >= w) e -= b[i - w] ** 2; if (e > best) best = e; s += v * v; if (i) d += (v - b[i - 1]) ** 2; }
-    return { kind, sec: +(b.length / sr).toFixed(2), db: +(10 * Math.log10(best / w * K.gain ** 2)).toFixed(1), peakAt: Math.round(at / sr * 1000), hz: Math.round(Math.sqrt(d / s) * sr / TAU), nan };
+    const on = b.findIndex(v => Math.abs(v) > m * 0.3);
+    return { kind, on: Math.round(on / sr * 1000), sec: +(b.length / sr).toFixed(2), db: +(10 * Math.log10(best / w * K.gain ** 2)).toFixed(1), peakAt: Math.round(at / sr * 1000), hz: Math.round(Math.sqrt(d / s) * sr / TAU), nan };
 }

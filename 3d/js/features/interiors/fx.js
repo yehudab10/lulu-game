@@ -3,6 +3,7 @@
 // signs/screens, and a tiny WebAudio synth for the 2D game's blips and the
 // jukebox's klezmer loop.
 import { stage } from "../../core/showit.js";
+import { setGroove } from "../../beats.js";
 import { BODY } from "../../core/bodysound.js";
 import * as THREE from "three";
 import { save3d } from "../../core/save.js";
@@ -638,5 +639,6 @@ export function klezmer(beats = 16, bpm = 150) {
         note(S[mel[i % mel.length]] * 2, t, spb * 0.8, "sawtooth", 0.035);          // clarinet-ish
         if (i % 4 === 3) note(S[mel[(i + 1) % mel.length]] * 2, t + spb / 2, spb * 0.4, "sawtooth", 0.03);
     }
-    return { spb, t0, ac: a, stop() { for (const o of nodes) { try { o.stop(); } catch (e) { /* already stopped */ } } nodes.length = 0; } };
+    const at = () => { const s = a.currentTime - t0; return s > beats * spb + 0.3 ? -1 : s; }; setGroove({ per: spb, at });          // (whoever dances to it is on its beat)
+    return { spb, t0, ac: a, stop() { setGroove(null); for (const o of nodes) { try { o.stop(); } catch (e) { /* already stopped */ } } nodes.length = 0; } };
 }
