@@ -153,6 +153,19 @@ module.exports = {
       t.check("…still in town (a house visit doesn't unload Lakewood)", await g(`ctx.town.active && ctx.homes.homes().length > 40`), JSON.stringify(await g(`({ town: ctx.town.active, doors: ctx.homes.homes().length })`)));
     });
 
+    // ── knocked, and gone before anybody came (the title, an arrest…): the next door still answers. The wait after a knock was never
+    //    told that the scene was over, and no front door in town opened its menu again until a reload ──
+    await step("cut off after a knock", async () => {
+      const busy = () => g(`${D}.HS.busy`), menu = async i => { await toDoor(i); await t.tap(0); return t.until(`__lulu3d.ctx.dialogOpen`, `door ${i}: the menu`, 8000); };
+      if (!await menu(4)) return;
+      for (let i = 0; i < 20 && !await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => b.style.visibility !== "hidden" && /Knock/.test(b.textContent)); if (b) b.click(); return !!b; })()`); i++) { await t.L(`(document.querySelector("#dialog").click(), 1)`); await t.frames(4); }
+      await t.frames(3); t.check("(she's waiting on the step)", await busy() === true && await g(`ctx.foot.phase`) === "script");
+      await g(`(ctx.foot.end("test"), true)`); await t.frames(6); t.check("cut off: the door lets go of her", await busy() === false);
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot again", 20000); await g(`(ctx.foot.debug.F.phase = "walk", true)`);
+      t.check("…and another front door answers", await menu(5));
+      await t.click(/Leave it/); await t.frames(10); if (await g(`ctx.dialogOpen`)) { await t.click(/Leave it/); await t.frames(10); }
+    });
+
     // ── 3. sneak in a window: detection ──
     let house = 1;
     await step("sneak", async () => {

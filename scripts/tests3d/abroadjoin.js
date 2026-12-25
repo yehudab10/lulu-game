@@ -17,5 +17,13 @@ module.exports = {
       t.check(`${id}: no car of hers in Israel, not for a moment`, b.own === "gone" && await B.game(`window.__cars`) === 0, b.own); t.check(`${id}: the trip knows where she is`, b.at === id, b.at);
       for (const P of [B, A]) { await P.game(`(ctx.group.leave(), true)`); await P.until(`!ctx.group.active`, `${P.label}: on her own again`, 20000); } t.check(`${id}: leaving the group leaves her there, on foot`, (b2 => b2.town === id && b2.st === "footRun")(await st(B)));
     }
+    // ── from the trip's own rooms, and from the title: out of Ben Gurion's hall she landed on the title screen, out of the group; on a plane she'd have too ──
+    if (process.env.AJ_AT) return;
+    const RM = `ctx.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === `, join = h => B.game(`(ctx.party.join(${JSON.stringify(h.code)}, { with: ${JSON.stringify(h.uid)} }), true)`), left = async () => { for (const P of [B, A]) { await P.game(`(ctx.group.leave(), true)`); await P.until(`!ctx.group.active`, `${P.label}: on her own again`, 20000); } };
+    const beside = async (h, where) => { t.check(`${where}: beside A, on foot, still in the group`, await B.until(`ctx.party.players.length === 2 && ${walk} && (() => { const r = ctx.party.remoteCar(${JSON.stringify(h.uid)}), p = ctx.foot.pos; return !!r && Math.hypot(r.x - p.x, r.z - p.z) < 6; })() && !document.querySelector("#abroadCard.on")`, `B: ${where} → A`, 60000), JSON.stringify(await st(B))); };
+    await goes(A, "jerusalem"); if (!await there(A, "jerusalem")) return; await B.game(`(ctx.abroad.sherut(), true)`); if (!await B.until(`${RM}"sherutCabin"`, "B: the van", 60000)) return; await B.game(`(__interiors.room.leave(), true)`); if (!await B.until(`${RM}"benGurion"`, "B: Ben Gurion", 60000)) return;
+    let h = await F.host(t, A); await join(h); await beside(h, "from Ben Gurion"); await left();
+    await B.game(`(L3.setState("title"), true)`); await B.frames(20); h = await F.host(t, A); await join(h); await beside(h, "from the title"); await left();
+    await B.game(`(ctx.abroad.deport("test"), true)`); if (!await B.until(`${RM}"tkaCabin"`, "B: on a plane", 60000)) return; h = await F.host(t, A); await join(h); await B.until(`ctx.party.players.length === 2`, "B: in the group", 30000); await B.frames(200); t.check("in the air she stays in her seat", await B.game(`ctx.abroad.flying && ctx.party.active`));
   }),
 };

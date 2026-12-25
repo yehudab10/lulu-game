@@ -13,6 +13,7 @@ import { ctx, emit, pick } from "../../core/ctx.js";
 import { rumble } from "../../input.js";
 import * as A from "../../audio.js";
 import { bubble } from "./bubbles.js";
+import { tween, stopTweens } from "../../core/tween.js";
 
 /** Tune here. r: how close he has to be to lunge (m) · wind / dive: the wind-up + the dive (s) · v: dive speed (m/s) ·
  *  fall: down after a dodge (s) · miss: the stumble after a plain miss (s) · cool: between lunges (s) · again: no lunge
@@ -28,6 +29,14 @@ function stars() {
     for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(geo, m); s.position.set(Math.cos(i / 5 * Math.PI * 2) * 0.34, 0, Math.sin(i / 5 * Math.PI * 2) * 0.34); g.add(s); }
     g.name = "lungeStars";
     return (starRing = g);
+}
+/** The same ring over somebody who got a bonk (she stands: over the head, flat), turning, then gone. */
+export function seeStars(obj, secs = 2.4) {
+    if (!obj) return false;
+    const s = stars();
+    s.position.set(0, 1.95, 0); s.rotation.set(0, 0, 0); obj.add(s);
+    tween(s, { "rotation.y": secs * 6 }, { dur: secs, ease: "linear", key: "stars", onDone: () => { if (s.parent === obj) dropStars(); } });
+    return true;
 }
 function dropStars() { if (starRing && starRing.parent) starRing.parent.remove(starRing); }
 
@@ -128,7 +137,7 @@ function sprawl(F, ch) {
     const o = ch.p.obj;
     ch.lg = 3; ch.lgT = 0;
     LG.dodged++;
-    const s = stars();
+    const s = stars(); stopTweens(s, "stars");
     // (half a metre over his head as he lies face down, tipped 1.45 rad forward: his local +Y now runs along the ground —
     //  the ring is tipped back the same amount so it spins flat)
     s.position.set(0, 1.65, -0.3); s.rotation.set(-1.45, 0, 0);

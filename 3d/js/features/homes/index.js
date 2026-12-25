@@ -288,11 +288,11 @@ function doorstep(home, ans = null) {
             return !sc.done;
         },
         get tap() { return !!sc.lock; }, camera: dt => !!sc.lock && sc.lock.camera(dt),
-        abort() { sc.done = true; if (sc.lock) { sc.lock.end("back"); sc.lock = null; if (sc.lockRes) sc.lockRes({ how: "gone", rattles: 0 }); } clearAns(sc); },
+        abort() { sc.done = true; if (sc.lock) { sc.lock.end("back"); sc.lock = null; if (sc.lockRes) sc.lockRes({ how: "gone", rattles: 0 }); } clearAns(sc); const r = sc.waitRes; sc.waitT = null; sc.waitRes = null; if (r) r(); },      // (cut off in the wait after a knock: whoever waits must hear of it, or no front door ever answers again)
     });
     return ok ? sc : null;
 }
-const waitGame = (sc, sec) => new Promise(res => { sc.waitT = sc.t + sec; sc.waitRes = res; });
+const waitGame = (sc, sec) => new Promise(res => { if (sc.done) return res(); sc.waitT = sc.t + sec; sc.waitRes = res; });
 function clearAns(sc) { if (sc.ans) { if (sc.ans.p.obj.parent) sc.ans.p.obj.parent.remove(sc.ans.p.obj); sc.ans = null; } }
 const LOCK_SAY = { locked: ["Locked. For now.", "Locked. Hairpin?"], changed: "A new lock. A GOOD one. Because of me.", nobody: "…nobody. Phew. Quieter." };
 const DOOR_DRESSED = { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" };
@@ -445,6 +445,7 @@ async function knock(home, sc) {
     emit("stat", { id: "homesKnocks", n: 1 });
     const slow = ctx.missing && ctx.missing.doorWait ? ctx.missing.doorWait() : 0;          // (🔎 people are disappearing: a door takes longer, and asks who it is)
     await waitGame(sc, 1.3 + slow);
+    if (sc.done) return;
     const rec = S.fam[home.key];
     const cfg = TOWN_CFG[home.town] || TOWN_CFG.lakewood;
     const scn = (HS.doorScene && HS.doorScene.key === home.key && HS.doorScene.sc) || sceneNow(home);

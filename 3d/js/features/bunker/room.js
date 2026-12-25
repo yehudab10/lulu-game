@@ -21,8 +21,8 @@ import { ROOM, L, MENDY, PFEFFER, PRICE, FILMED, PARTS } from "./data.js";
 
 const { W, D, HALL } = Wall, P2 = Math.PI / 2;
 /** Whose room it is this time. */
-export const CUR = { show: false, n: 4, drill: false };
-export const dress = o => Object.assign(CUR, { show: false, n: 4, drill: false }, o);
+export const CUR = { show: false, n: 4, drill: false, tail: false };
+export const dress = o => Object.assign(CUR, { show: false, n: 4, drill: false, tail: false }, o);
 export const BEDS = 11, TABLE = { x: -0.7, z: 0.5 }, BATH = { x: 4.28 }, KIT = { x0: -4.7, x1: -1.7, z: -D + 0.36 };
 /** Bed i (0…10): where it hangs, its place on the wall of twelve (the twelfth is a shelf nobody asks about). */
 export const bed = i => { const q = i < 9 ? i : i + 1, c = q % 4, r = Math.floor(q / 4); return { x: -2.9 + c * 1.96, y: 0.4 + r * 0.72, z: D - 0.5 }; };
@@ -82,7 +82,7 @@ function* build(rt) {
     // (in a small room off the big one the lens stays in there with her: through the arch it saw a wall with half of her in it)
     const own = [has("cellar") && Wall.CELLAR, has("cinema") && Wall.CINE].filter(Boolean).map(q => ({ x0: q.x0 + 0.45, x1: q.x1 - 0.45, z0: q.z0 + 0.45, z1: q.z1 - 0.45, q })), clip = rt.camClip; rt.camClip = function (t, ...a) { const Z = own.find(o => t.x > o.q.x0 + 0.5 && t.z > o.q.z0 && t.z < o.q.z1); if (!Z) return clip.call(this, t, ...a); const was = this.bounds; this.bounds = Z; try { return clip.call(this, t, ...a); } finally { this.bounds = was; } };
     hots(rt, show, has); if (show) mendy(rt); else if (CUR.drill) Drill.people(rt); else if (Object.keys(LS.stay).length) { Drill.stayed(rt); Drill.hello(rt); } if (!show && !CUR.drill && (SV.pf === "in" || SV.pf === "stays")) pfeffer(rt); if (!show) { SV.visits++; saveSoon(); }
-    if (!show && ctx.perks && ctx.perks.hideout && ctx.law && ctx.law.wanted > 0) rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { try { ctx.perks.hideout(true, rt); } catch (e) { /* no law */ } } });
+    if (!show && ctx.perks && ctx.perks.hideout && ctx.law && ctx.law.wanted > 0) rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { try { ctx.perks.hideout(true, rt, CUR.tail); } catch (e) { /* no law */ } } });
     if (CUR.drill) rt.timers.push({ once: true, t: 0.2, gate: false, fn: () => { Drill.run(rt).catch(e => console.error("[bunker] drill", e)); } });
     if (!show && !CUR.drill) rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && !rt.busy) rt.bubble(X.first ? pick(L.first) : SV.drip && Math.random() < 0.5 ? pick(L.leaks) : pick(L.back), rt.lulu.obj, 3); } });
 }

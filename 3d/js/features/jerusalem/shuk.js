@@ -21,7 +21,7 @@ import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { Parts, mats } from "./geo.js";
 import { solid } from "./index.js";
-import { shukState, shukShut, shukSign, ilDay } from "./clock.js";
+import { shukState, shukShut, shukSign, restSay, ilDay } from "./clock.js";
 
 // ── the data: goods, vendors, boards, lines ──────────────────────────────
 export const SHUK = {
@@ -304,7 +304,7 @@ function tick(dt) {
     }
     if (inLane && !SH.near) {
         const s = SH.state, key = "in:" + s;
-        if (!SH.said[key]) { SH.said[key] = 1; lulu(pick(s === "crush" ? SHUK.crush : s === "shabbos" ? SHUK.shabbos : s === "closed" ? SHUK.closed : SHUK.enter), 3.6); }
+        if (!SH.said[key]) { SH.said[key] = 1; lulu(pick(s === "crush" ? SHUK.crush : s === "shabbos" ? SHUK.shabbos.map(restSay) : s === "closed" ? SHUK.closed : SHUK.enter), 3.6); }
     }
     SH.near = inLane;
     for (const v of SHUK.vendors) vendorTick(v, L, F, dt);
@@ -336,7 +336,7 @@ function canShop() {
 export function openVendor(id) {
     const v = SHUK.vendors.find(x => x.id === id), L = lane();
     if (!v || !L || !canShop() || cardOpen() || !ctx.foot.script) return false;
-    if (!openNow()) { lulu(pick(SHUK[shukShut()] || SHUK.closed)); return false; }
+    if (!openNow()) { lulu(restSay(pick(SHUK[shukShut()] || SHUK.closed))); return false; }
     SH.cur = id;
     const k = () => SH.K[id], ksay = t => { const kk = k(); if (kk) say(kk.p.obj, t, 2.8); };
     const lk = toWorld(v.x, L.z + v.s * (L.front + 1), {});

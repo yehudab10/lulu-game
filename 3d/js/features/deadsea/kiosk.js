@@ -27,7 +27,7 @@ async function crates() {
 }
 export async function open() {
     if (busy || !here() || cardOpen() || !ctx.foot.script) return false;
-    if (shut()) { say(D.closed, 3); return false; }
+    if (shut()) { say(ctx.il.restSay(D.closed), 3); return false; }
     if (ctx.trade && ctx.trade.on && ctx.trade.seller && ctx.trade.seller.bags > 0) {
         busy = true; let i = 0; try { i = await choose(D.who, D.crates.ask, [D.crates.cold, D.crates.crate(ctx.trade.seller.price("mud")), D.crates.done], { emoji: "🍦", color: "#4DB6AC" }); if (i === 1) await crates(); } finally { busy = false; }
         if (i !== 0) return false;

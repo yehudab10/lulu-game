@@ -47,11 +47,9 @@ const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem
 const on = () => SWITCH.kotelNote && inJlm() && regionNow() === "il" && !(ctx.G && ctx.G.mode === "dina");
 const W = (lx, lz) => toWorld(lx, lz, {});
 
-/** Shabbos or Yom Tov — asked, never computed here: features/seasons' day (Shabbos + Yom Tov) and Jerusalem's own
- *  Shabbos by Israel's clock (ctx.il, features/jerusalem/clock.js). */
+/** Shabbos or Yom Tov — asked, never computed here: Jerusalem's own, by Israel's days and clock (ctx.il, features/jerusalem/clock.js). */
 export function holy() {
     if (FORCE.holy != null) return !!FORCE.holy;
-    try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); if (d && (d.shabbos || d.yomtov)) return true; } catch (e) { /* no calendar */ }
     try { return !!(ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL()); } catch (e) { return false; }
 }
 const paperOut = () => now() - KN.paperAt < K.paperGap;
