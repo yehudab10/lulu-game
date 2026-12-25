@@ -55,3 +55,37 @@ Work every frame in Midwood on foot (`idlework.js`): spread thin, no feature ove
 **Left, and why:** Ima's house is 171 draws (the most of any room), nearly all furniture part by part (`roomdraws.js home`). One draw a piece would make it ~70, but the pieces are recoloured and faded one by one by many features, and it is still lighter than any street. Before that, try `?onedraw=ab` on a phone.
 The crowd's skins are baked again at every town visit (~96 ms once, `homes/crowd.js › startCrowd`). Rooms `perfplaces.js` can't open by itself: salon, subway, jewels, gala, dinner, gallery, film set, wreck room: not measured.
 **Tools added:** `idlework.js`, `towntrips.js`, `roomdraws.js`.
+
+## Slice 3 — MEDIUM and HIGH measured, wheels, the tram
+
+| what | where | before → now |
+|---|---|---|
+| The tram in Jerusalem has windows | `town/rail.js › skyGlass` | plain near-black glass: beside the lens a black hole over half the picture (LOW, MEDIUM, HIGH) → the hour's sky in it and heads behind it by day; lit from inside at night, whoever sits there dark against it. No draw, no triangle. Pictures: `3d/docs/qa/glowup6-tram.jpg` (before, now, before at night, now) |
+| A passing car's wheel is one draw | `core/onedraw.js › oneWheels`, `lod.js`, `?onewheel=0` | tire, rim (and cap) apart, four times over → one a wheel, once a model for all its copies: 4 draws a car less (sedan 14 → 10, bus 21 → 17), the same picture near and far for 18 kinds (test `onewheel`: 0 dots differ). Small: two drives through traffic can't show it (344 and 342 at the dearest moment, the traffic is never the same) |
+
+### The same places on MEDIUM and HIGH (`perfplaces.js`, 2026-12-25; draws · triangles with the sun's shadow pass, then pictures + shapes in MB)
+| place | MEDIUM | HIGH | MEDIUM MB | HIGH MB |
+|---|--:|--:|--:|--:|
+| lakewood | 318 · 163k | 344 · 192k | 56 + 40 | 68 + 40 |
+| lakewood, on foot | 246 · 124k | 263 · 150k | – | – |
+| midwood | 305 · 218k | 314 · 251k | 66 + 66 | 76 + 66 |
+| midwood, on foot | 220 · 149k | 235 · 199k | – | – |
+| jerusalem | 247 · 375k | 274 · 401k | 77 + 66 | 84 + 66 |
+| jerusalem, on foot | 223 · 222k | 238 · 260k | – | – |
+| manhattan | 225 · 198k | 232 · 229k | 78 + 42 | 85 + 42 |
+| manhattan, on foot | 172 · 172k | 152 · 152k | – | – |
+| hospital | 138 · 81k | 148 · 81k | 74 + 15 | 83 + 15 |
+| home | 215 · 58k | 225 · 58k | 71 + 16 | 80 + 16 |
+| bank | 88 · 93k | 98 · 93k | 73 + 18 | 82 + 18 |
+| luluHome | 123 · 61k | 133 · 61k | 77 + 19 | 85 + 19 |
+| casino | 113 · 181k | 123 · 181k | 102 + 22 | 112 + 23 |
+| hotelLobby | 94 · 146k | 104 · 146k | 102 + 21 | 112 + 22 |
+| km101 | 42 · 61k | 52 · 61k | 74 + 21 | 84 + 22 |
+| ilRoom | 24 · 27k | 34 · 27k | 73 + 21 | 82 + 21 |
+| marketStore | 248 · 178k | 260 · 178k | 76 + 25 | 83 + 24 |
+| yachtSaloon | 72 · 26k | 82 · 26k | 89 + 21 | 97 + 20 |
+| bunker | 54 · 34k | 64 · 34k | 83 + 22 | 91 + 21 |
+
+Nothing stands out: rooms 24–260 draws, towns up to 344, 375–401k triangles in Jerusalem. The road by Tushla, 968 draws in the table of 2026-12-23, is 344 at its dearest now.
+**A trap in the tool:** `evilroom` opened by itself puts her out again at once, so its row (735 draws, 153 on LOW) is one frame of the changeover on the highway, not a place: played by hand the road there is 176–185. Not in the table.
+`roaddraws.js` = who asks for the highway's draws (`PEAK=1` = the dearest moment of a drive).
