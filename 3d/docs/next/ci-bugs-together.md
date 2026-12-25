@@ -68,7 +68,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | bank | |
 | banter | |
 | bigidea | |
-| bigjobs | |
+| bigjobs | with a friend in the group 12-25; #24 (the jobs themselves: not yet) |
 | bigshot | |
 | bossnap | |
 | broadway | |
@@ -82,7 +82,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | carcare | |
 | cardoors | |
 | careers | |
-| cars | |
+| cars | 2 pages 12-25: her parked cars while a friend is there, changing cars; #23 |
 | casino | |
 | chopper | |
 | cinema | |
@@ -114,10 +114,10 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | fedprison | |
 | feds | |
 | feel | |
-| finance | |
+| finance | the desk in the bank with a friend there; #25 |
 | foot | |
 | fresh | |
-| friends | 2–3 pages 12-25: list, join, jobs for two, blocks; #11, #19 |
+| friends | 2–3 pages 12-25: list, join, jobs for two, blocks, a first-time player by link; #11, #19, #34–36 |
 | fuel | |
 | gala | |
 | gallery | |
@@ -125,8 +125,8 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | gone | |
 | goodfor | |
 | guys | |
-| hands | |
-| heist | |
+| hands | read 12-25 (join, let go, leaving a group); its two-page test; one small leftover cleared |
+| heist | read: the crew's job, a robbery together; tests bankcrew, partyheist; #12 |
 | highlife | |
 | highwaylook | |
 | homes | |
@@ -134,7 +134,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | hotel | |
 | houseitems | |
 | hungry | |
-| hustle | |
+| hustle | read: jobs for two; #33 |
 | ilbeach | |
 | ilhotel | |
 | ilstreet | |
@@ -167,16 +167,16 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | moves | |
 | multiplayer | 2–3 pages 12-25: EVERYONE beside a group, leaving a group; #9 |
 | native | |
-| netping | |
+| netping | read; nothing |
 | nozoom | |
 | onegame | |
 | oneinch | |
 | onpaper | |
-| openworld | 3 pages 12-25: games, joining, rides; #2, #5–8, #10 |
+| openworld | 3 pages 12-25: games, joining, rides, 390x844 and 844x390 pictures; #2, #5–8, #10, #22, #30, #31 |
 | outwork | |
 | parking | |
 | partners | |
-| party | 2–4 pages 12-25: links, codes, reloads, leader changes, standing still; #1, #4, #9, #15–17, #21 |
+| party | 2–4 pages 12-25: links, codes, reloads, leader changes, standing still; a relay that is gone for 8 / 40 / 110 s, a full group, a phone that reloads; #1, #4, #9, #15–17, #21, #27–29, #32, #34–36 |
 | perks | |
 | pets | |
 | phone | |
@@ -198,7 +198,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | rides | |
 | roadevents | |
 | roadster | |
-| robbery | |
+| robbery | read: when it may start; #26 |
 | roll | |
 | route | |
 | ruckus | |
