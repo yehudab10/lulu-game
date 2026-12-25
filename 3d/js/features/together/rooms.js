@@ -398,7 +398,7 @@ export function mates() {
     for (const [uid, m] of M.mates) {
         if (m.leaving > 0 || !m.person || !m.person.obj.visible) continue;
         const o = m.person.obj, b = m.buf[m.buf.length - 1];
-        out.push({ uid, name: m.name || "", x: o.position.x, z: o.position.z, sit: !!(b && b.bits & 1), person: m.person, dm: m.mpView ? m.mpView.x.dm : null });          // (person, dm: her figure and the clay face she has on, features/drlulu/mine.js)
+        out.push({ uid, name: m.name || "", x: o.position.x, z: o.position.z, sit: !!(b && b.bits & 1), dm: m.mpView ? m.mpView.x.dm : null });          // (dm: the clay face she has on, features/drlulu/mine.js. Plain values only: a test sends this list over the wire; her figure is mateFigure(uid))
     }
     return out;
 }

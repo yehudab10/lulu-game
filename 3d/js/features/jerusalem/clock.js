@@ -21,8 +21,8 @@
 import { ctx } from "../../core/ctx.js";
 import { hourNow } from "../../core/daytime.js";
 
-export const IL = { OFFSET_H: 7, force: null };
 const QUERY = typeof location !== "undefined" ? new URLSearchParams(location.search || "") : new URLSearchParams("");
+export const IL = { OFFSET_H: 7, force: QUERY.get("ilDay") ? { day: +QUERY.get("ilDay") } : null };          // (`?ilDay=1`: every test page, scripts/smoke3d.js: else the whole suite keeps Shabbos every Friday)
 /** Where she is: ctx.region (stage 1) wins; until it exists, the debug query. */
 export function regionNow() {
     const R = ctx.region;

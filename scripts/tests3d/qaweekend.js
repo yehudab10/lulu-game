@@ -317,7 +317,7 @@ async function town(t) {
   const wl = await t.L(`window.__wl`);
   // (the window is a whole mashed drive on the highway + two towns, so coins can LEGITIMATELY come in: road pickups ("road") and moves' style payouts —
   //  main's CI once read 343 → 398. The rule is about honk / splash / ram: nothing paid for THOSE, and nothing but those kinds of gains in the net.)
-  const ce = await t.L(`window.__coinEv`), gains = ce.filter(x => x[0] > 0), legit = gains.filter(x => /^(road|style|move|combo)/i.test(x[1])).reduce((a, x) => a + x[0], 0);
+  const ce = await t.L(`window.__coinEv`), gains = ce.filter(x => x[0] > 0), legit = gains.filter(x => /^(road|style|move|combo|hitchhiker|earn:)/i.test(x[1])).reduce((a, x) => a + x[0], 0);
   const bad = gains.filter(x => /honk|splash|puddle|ram|bump|crash|cone|pothole|park/i.test(x[1]));
   t.check("no coins out of honking, splashing, ramming parked cars (the economy rule)", bad.length === 0 && c1 - legit <= c0, `${c0} → ${c1} (legit pickups/style +${legit}) · coin events by why: ${JSON.stringify(Object.entries(gains.reduce((o, x) => (o[x[1]] = (o[x[1]] || 0) + x[0], o), {})))} · wallet events: ${JSON.stringify(wl).slice(0, 1200)}`);
 

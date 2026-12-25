@@ -52,7 +52,7 @@ export const region = {
 /** Israel's clock: New York (the device's own clock — the game's world time) + 7 h. */
 export function ilTime(t = Date.now()) {
     const d = new Date(t + IL.dh * 3600000);
-    const h = d.getHours() + d.getMinutes() / 60, dow = d.getDay();
+    const h = d.getHours() + d.getMinutes() / 60, F = ctx.il && ctx.il.IL && ctx.il.IL.force, dow = F && F.day != null ? F.day : d.getDay();
     const sh = IL.shabbos, shabbos = (dow === 5 && h >= sh.friFrom) || (dow === 6 && h < sh.satTo);
     const m = Math.floor((ctx.il && ctx.il.ilHour ? ctx.il.ilHour() : h) * 60 + 1e-6);
     return { h, dow, shabbos, label: `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, date: d };

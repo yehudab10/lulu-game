@@ -7,7 +7,7 @@ module.exports = {
   async run(t) {
     const g = t.game; await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "in Tel Aviv", 120000)) return;
-    await g(`(ctx.sherut.debug.street.force = false, ctx.law && ctx.law.hold && ctx.law.hold(900), window.__a = null, ctx.sherut.ask().then(v => { window.__a = v; }), true)`);
+    await g(`(ctx.il.IL.force = Object.assign({}, ctx.il.IL.force, { day: 3, hour: 12 }), ctx.sherut.debug.street.force = false, ctx.law && ctx.law.hold && ctx.law.hold(900), window.__a = null, ctx.sherut.ask().then(v => { window.__a = v; }), true)`);
     await t.until(`__lulu3d.ctx.dialogOpen`, "where to", 8000); await t.frames(50);
     const rows = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`), k = rows.findIndex(r => /Ein Kvetch/.test(r)); t.check("the driver knows Ein Kvetch", k >= 0, rows.join(" | "));
     await t.click(/Ein Kvetch/); t.check("she's on the van", await t.until(`__lulu3d.ctx.sherut.riding && __lulu3d.state === "interior"`, "riding", 60000)); await t.frames(30);

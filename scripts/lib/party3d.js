@@ -105,6 +105,7 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
   //  and every shop that closes for it was shut on B's screen while A's was open)
   query = query || "";
   if (!/[?&]shabbosDate=/.test(query)) query += "&shabbosDate=2026-11-16T15:00";
+  if (!/[?&]ilDay=/.test(query)) query += "&ilDay=1";
   if (!/[?&]season(Date)?=/.test(query)) query += "&seasonDate=2026-11-16T12:00";
   await page.goto(`${base}/3d/?test${query}`);
   const ev = evalRetry(page, label);   // (one retry on the CI-only "Execution context was destroyed")
