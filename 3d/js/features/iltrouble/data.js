@@ -38,7 +38,7 @@ export const HELLO = {
     tired: ["Lulu. Motek. The judge asked about you. By NAME. That's not a compliment, she has a list.", "I'll be honest with you, because I like you. There's a number for the airline on Shoshi's desk. She underlined it."],
     walkIn: ["You came by YOURSELF? Nobody comes by themselves. Shoshi, write this down. Shoshi, write it four times."],
     shabbos: ["It's Shabbos, motek. Nobody writes today and I'm not going to start with you. Go. Eat something. Come back during the week and we'll finish.", "Where would you run? To the sea? It's far. Go. Shabbat shalom."],
-    owed: "And there's the other thing, from before Shabbos. It's still here. It had a nice rest.",
+    owed: "And there's the other thing, from before the rest day. It's still here. It had a nice rest.",
 };
 // ── the questions: [what he asks, [[her answer, tag, his answer to that]…]] ──
 // tags: truth (he likes it) · small (a smaller truth) · blame (somebody else did it) · joke · hush (silence). Remembered per subject: the next time he quotes her.

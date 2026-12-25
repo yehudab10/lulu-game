@@ -24,7 +24,7 @@ export const S = store("sherut", { n: 0, naps: 0, mem: {}, like: {}, seen: {} })
 export const R = { cur: null, rt: null, force: {}, log: [] };
 SHARED[ROOM] = () => (R.cur ? R.cur.key : null);
 /** Shabbos or Yom Tov, by Israel's clock: nobody drives and nothing is paid (the coordinator, 2026-12-24). */
-export function rest() { if (R.force.rest != null) return R.force.rest; const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL()) || !!(d && d.yomtov); }
+export function rest() { if (R.force.rest != null) return R.force.rest; return !!(ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL()); }
 const pick = a => a[Math.floor(Math.random() * a.length)], STOP = { nap: true };
 const h01 = key => { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
 

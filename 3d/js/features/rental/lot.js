@@ -57,7 +57,7 @@ function build(rt) {
     rt.lulu.obj.position.set(O ? 2.6 : 0.5, 0, O ? 1.2 : 7); rt.lulu.obj.rotation.y = Math.PI + (O ? 0.6 : 0.1); if (O && O.gone) rt.wait(0.9).then(() => { if (!rt.disposed && !rt.busy) { rt.busy = true; back(rt).finally(() => { rt.busy = false; }); } }); else rt.wait(1.4).then(() => { if (!rt.disposed && !rt.busy) rt.bubble(LOT.hello[S.n ? 1 : 0], rt.byId.shuki.p.obj, 3.4); });
     void carGeo;
 }
-async function out(rt) { if (S.out && S.out.gone) return desk(rt); if (S.out) { const i = await rt.choose(SHUKI.name, "You've got my key in your hand.", [LOT.keysRow, "Give the key back"], as(rt)); if (rt.disposed || i < 0) return; if (i === 0) return go(rt); refund(rt, S.out.dep); S.out = null; saveSoon(); } X.leave = "city"; rt.leave(); }
+async function out(rt) { if (S.out && S.out.gone) { if (!(await resting(rt))) return desk(rt); if (!rt.disposed) { X.leave = "rest"; rt.leave(); } return; } if (S.out) { const i = await rt.choose(SHUKI.name, "You've got my key in your hand.", [LOT.keysRow, "Give the key back"], as(rt)); if (rt.disposed || i < 0) return; if (i === 0) return go(rt); refund(rt, S.out.dep); S.out = null; saveSoon(); } X.leave = "city"; rt.leave(); }
 const resting = async rt => { if (!(ctx.sherut && ctx.sherut.rest && ctx.sherut.rest())) return false; await rt.say(SHUKI.name, "Not today. Today nobody drives and nobody pays. Come, sit. After the stars.", as(rt)); return true; };
 async function go(rt) { if (await resting(rt)) return; S.out.gone = true; saveSoon(); X.leave = "drive"; rt.leave(); }
 function refund(rt, n) { if (n > 0) { wallet.add(n); H.toast(`+${n} 💰`, "gold"); tone(880, 0.12, "triangle", 0.08); } }
@@ -87,8 +87,8 @@ const E = new THREE.Vector3();
 /** The milk first (it's getting warm), then the desk. */
 export async function back(rt) {
     const O = S.out, P = as(rt), n = SHUKI.name; if (O.crates) {
-        const now = playT(); S.q = thirst(S.q, now - S.qT); S.qT = now; const all = O.crates * 12, r = sell(O.bags, O.cold, S.q), low = bagPrice(S.q) < 4.6; if (r.coins > 0) { S.q = r.q; wallet.add(r.coins); H.toast(`+${r.coins} 💰`, "gold"); S.runs++; S.best = Math.max(S.best, r.coins); for (const f of [523, 659, 784]) { tone(f, 0.12, "triangle", 0.07); await rt.wait(0.1); } }
-        emit("rental:milk", { bags: O.bags, of: all, coins: r.coins, cold: O.cold }); const who = rt.byId.buyer1; const line = !O.bags ? MILKRUN.none : O.bags < all * 0.6 ? MILKRUN.soldFew(O.bags) : MILKRUN.sold(O.bags, r.coins); O.crates = O.bags = 0; O.cold = 0; saveSoon(); await rt.say("Lulu", line, { emoji: "🥛" }); if (rt.disposed) return; if (low && who) { await rt.say(MILKRUN.buyers, MILKRUN.tired, { emoji: "🥛", person: who }); if (rt.disposed) return; }
+        const now = playT(); S.q = thirst(S.q, now - S.qT); S.qT = now; const all = O.crates * 12, r = sell(O.bags, O.cold, S.q), low = bagPrice(S.q) < 4.6, bags = O.bags, cold = O.cold; O.crates = O.bags = 0; O.cold = 0; if (r.coins > 0) { S.q = r.q; wallet.add(r.coins); H.toast(`+${r.coins} 💰`, "gold"); S.runs++; S.best = Math.max(S.best, r.coins); saveSoon(); for (const f of [523, 659, 784]) { tone(f, 0.12, "triangle", 0.07); await rt.wait(0.1); } }
+        emit("rental:milk", { bags, of: all, coins: r.coins, cold }); const who = rt.byId.buyer1; const line = !bags ? MILKRUN.none : bags < all * 0.6 ? MILKRUN.soldFew(bags) : MILKRUN.sold(bags, r.coins); saveSoon(); await rt.say("Lulu", line, { emoji: "🥛" }); if (rt.disposed) return; if (low && who) { await rt.say(MILKRUN.buyers, MILKRUN.tired, { emoji: "🥛", person: who }); if (rt.disposed) return; }
         const i = await rt.choose(n, LOT.out, ["Give the car back", "I'm going again"], P); if (rt.disposed) return; if (i === 1) { O.at = "lot"; O.s = 8; O.dir = 1; return go(rt); }
     } else { await rt.say(n, LOT.out, P); if (rt.disposed) return; }
     return desk(rt);
@@ -106,8 +106,9 @@ export async function desk(rt) {
         else if (r.id === "favor") { const q = await ctx.guys.drop("rental", { name: n, emoji: SHUKI.emoji, person: rt.byId.shuki }); if (q && q.ok) ok = "favor"; else rows.splice(rows.indexOf(r), 1); } else { dep -= RENT.scratch42; S.wall++; ok = "pay"; } if (rt.disposed) return;
     }
     const own = O.ins ? Math.max(0, O.hits - (O.camel | 0)) : O.hits; if (own) { dep -= own * RENT.hit; await rt.say(n, LOT.hits(own, own * RENT.hit), P); } else await rt.say(n, LOT.noHits, P); if (rt.disposed) return; if (O.cam) { dep -= RENT.photo * O.cam; await rt.say(n, LOT.camera(RENT.photo * O.cam), P); if (rt.disposed) return; } if (O.mirror) { await rt.say(n, LOT.mirror, P); if (rt.disposed) return; }
+    S.out = null; saveSoon();          // (it's settled HERE: the deposit was paid out, and a page closed on his last sentence gave it to her again, every time)
     const due = Math.min(Math.max(0, -dep), wallet.coins | 0); if (dep > 0) { refund(rt, dep); await rt.say(n, LOT.back(dep), P); } else { if (due) wallet.spend(due); await rt.say(n, dep === 0 || due >= -dep ? LOT.backNone : LOT.owe, P); }
-    emit("rental:back", { how: ok, dep: Math.max(0, dep), hits: O.hits, photos: O.photos.length }); S.out = null; saveSoon(); if (rt.disposed) return; rt.data.desk = false; for (const q of rt.people) if (/^buyer/.test(q.id)) q.p.obj.visible = false;
+    emit("rental:back", { how: ok, dep: Math.max(0, dep), hits: O.hits, photos: O.photos.length }); if (rt.disposed) return; rt.data.desk = false; for (const q of rt.people) if (/^buyer/.test(q.id)) q.p.obj.visible = false;
 }
 defineInterior({
     id: ROOM, name: "Shuki's lot", short: "the lot", emoji: "🚗", title: "🚗 " + LOT.title, tagline: LOT.tag, model: "homesKit", models: ["npcMan", "npcWoman", "lulu"], music: "../walking.mp3", light: "day", sky: "#8FC6E8", fog: [70, 220], outdoor: true, noWalkOut: true, ceil: 6, cam: { dist: 5.6, height: 2.8 }, walkSpeed: 3.6,
