@@ -251,6 +251,8 @@ hook("hud", dt => {
     const rc = RIDE.uid && ctx.party && ctx.state === "playing" ? ctx.party.remoteCar(RIDE.uid) : null, y = rc && rc.shown && !rc.foot ? rc.v.root.position.y : 0; if (!y && up < 0.01) { up = 0; return; }
     if (!ctx.paused) up += (y - up) * Math.min(1, dt * 8); ctx.camera.position.y += up * (ctx.cam && ctx.cam.mode === 2 ? 1 : 0.55);
 }, -5);
+// whatever put her on her feet elsewhere (a door, a scene): she isn't in that car any more
+on("foot:start", () => { if (RIDE.uid) { RIDE.uid = null; E.setRide(null); hideCar(false); H.prompt(""); } });
 hook("controls", ctl => { if (RIDE.uid) { ctl.throttle = 0; ctl.brake = 0; ctl.steer = 0; ctl.handbrake = false; } });
 
 // ── the passenger: a Lulu in the driver's passenger seat, on every screen ──

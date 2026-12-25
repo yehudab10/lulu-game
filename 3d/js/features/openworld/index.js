@@ -248,6 +248,9 @@ function goToFriend0(t) {
     if (ctx.state !== "playing" && ctx.state !== "footRun") return "state " + ctx.state;
     // (✈️ ci/il-office: overseas her cars stay in America — the cut below goes through one: it left it parked on Yaffo, and her in it when
     //  the climb-out was missed. There a friend is joined on foot, from on foot)
+    // (a passenger who asks for another friend gets out first: she was taken there and still counted as sitting in the first friend's car; if that
+    //  friend was walking, she stood there on foot, invisible to the group, with no way to get out)
+    if (riding() && riding() !== t.uid) stopRide(true);
     if (ctx.region && ctx.region.abroad) return besideAbroad(t);
     if (onFoot()) {
         if (ctx.foot.phase && ctx.foot.phase !== "walk") return "phase " + ctx.foot.phase;
@@ -466,6 +469,7 @@ function sparkle(x, z) { if (ctx.car && ctx.car.fx) ctx.car.fx.burst(x, 1.2, z, 
 function warpToFriend(uid, quiet = false) {
     const p = roam() && members().includes(uid) ? ctx.party.peer(uid) : null;
     if (!p || !p.samples || !p.samples.length) { H.toast("📶 Can't see where they are yet", "red"); return false; }
+    if (!quiet && riding() === uid) { H.toast(`🚗 You're in ${nameOf(uid)}'s car already`, ""); return true; }
     const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f)) || (p.m === 7 && !!(p.x && Array.isArray(p.x.at)));   // (7 + a door: indoors)
     const t = z ? { uid, zone: z, ex: (p.x && p.x.ex) || 0, x: -sm.d, z: sm.s - OFF, h: sm.yaw, foot } : { uid, zone: "", s: sm.s, d: sm.d, foot };
     // (ci/friendsfix: from on foot / a room too — it waits for her to be out of the room, ≤ 8 s)
@@ -895,6 +899,8 @@ function warpBack() {
     if (!b || onFoot() || ctx.state !== "playing") return false;
     const g = getG();
     if (g && g.ph === "go" && g.ps.includes(me())) return false;          // (not while the game is still on)
+    if (riding()) stopRide(true);
+    if (onFoot()) backInCar();                                            // (…let out at the kerb, on her feet)
     CL.before = null;
     return warpTo(b, 0);
 }

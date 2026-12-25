@@ -32,6 +32,11 @@ module.exports = {
       await B.game(`ctx.openworld.ride("${ua}")`); const HAIR = `(() => { let h = ""; ctx.car.anchors.passenger.traverse(m => { if (m.isMesh) for (const q of [].concat(m.material)) if (q.name === "Hair") h = q.color.getHexString(); }); return h; })()`;
       t.check("the passenger has her own hair", await A.until(`${HAIR} === "00c853"`, "green", 20000), await A.game(HAIR));
       await B.L(`import("./js/core/save.js").then(m => { m.shared.update(s => { s.luluHair = "#2962FF"; }); return 1; })`); t.check("…also when she has dyed it", await A.until(`${HAIR} === "2962ff"`, "blue", 20000), await A.game(HAIR));
+      // 🚀 in A's car she asks the phone for C, who is walking: she's out of the car, on her feet by C, and everybody sees her
+      await sleep(300); await C.until(`(ctx.state === "playing" && !ctx.openworld.riding && ctx.foot.start("parked"), ctx.foot.active && ctx.foot.phase === "walk")`, "C walks", 30000); await B.until(`Array.isArray(((ctx.party.peer("${uc}") || {}).x || {}).f)`, "B heard it", 20000);
+      const was = await B.game(`ctx.openworld.riding`); await B.game(`ctx.openworld.warpTo("${ua}")`); t.check("in A's car, \"catch up with A\" leaves her sitting there", was === ua && await B.game(`ctx.openworld.riding`) === ua);
+      await B.game(`ctx.openworld.warpTo("${uc}")`); const by = await B.until(`!ctx.openworld.riding && ctx.foot.active && ctx.foot.phase === "walk" && Math.hypot(ctx.foot.pos.x - ctx.party.remoteCar("${uc}").x, ctx.foot.pos.z - ctx.party.remoteCar("${uc}").z) < 12`, "beside C", 20000);
+      t.check("a passenger who catches up with another friend is out of the car and beside her", by, JSON.stringify(await B.game(`[ctx.openworld.riding, ctx.state, ctx.foot.phase]`))); t.check("…and both see her there, on her feet", (await Promise.all([A, C].map(P => P.until(`(q => !!q && q.shown && !!q.foot)(ctx.party.remoteCar("${ub}"))`, "B on foot", 20000)))).every(Boolean));
     } catch (e) { t.check("rideclash threw", false, String(e && e.stack || e).slice(0, 400)); }
     finally { for (const P of pages) { t.check(`${P.label}: no page errors`, !P.errors.length, P.errors.slice(0, 2).join(" | ").slice(0, 400)); await P.page.close().catch(() => 0); } relay.kill(); }
   },

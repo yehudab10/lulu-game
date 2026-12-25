@@ -26,6 +26,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 19 | A player blocked while the server couldn't be reached was blocked on that one device only, for good; an unblock made then came back | marked as sent before it was (`friends/server.js`) | `accountsfriends` (the unblock shown red on main, the block by reading) |
 | 20 | Taken in together: in the arrest scene the friend wore MY clothes | nothing said about clothes means the player's own (`law/crew.js › escortPerson`) | `crimefriends` |
 | 21 | A rich player at home who leads a game: friends saw a car in her living room, no clothes, no name | the update was longer than the relay takes, and everything went at once (`party/net.js › BULKY`) | `partyfreeze` |
+| 22 | A passenger who asked the phone to take her to another friend stood there on foot and invisible to the group, still counted as sitting in the first friend's car, with no way out | going there never let her out of the seat (`openworld/index.js › goToFriend0, warpBack`, `openworld/ride.js`) | `rideclash` |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
