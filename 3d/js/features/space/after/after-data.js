@@ -134,6 +134,7 @@ export const FRIEND = {
     held: "{f} is holding a couch for me", heldLine: "Then stand right here. When {f} goes in, you go in.",
     hers: "🚀 {f} is coming. Meet at the tower.", theirs: "🚀 {f} is holding a couch for you at SCHLEP-X. Meet at the tower.", full: "🚀 The other couch is taken. There's a microphone in mission control, and it's yours.",
     why: { off: "This is off right now.", abroad: "The rocket is in New York. That's a long walk.", rest: "Nothing goes up today.", up: "You're already going.", seat: "First you need a seat of your own.", hide: "You're hiding in there. Hiding is for one.", chase: "Not with the police behind you.", busy: "You're in the middle of something.", dina: "Dina isn't allowed. She asked." },
+    slow: "🚀 The lift is thinking. Stay by the tower.", missed: "🚀 {f} is going without you. Wave, then ask for the next one.",
     not: "🚀 {f} asked you up. {w}", had: "🚀 You're already going with {f}.",
     lines: { left: "{f} got out. More room for my elbows.", alone: "{f} went ahead. Fine. I'll wave.", late: "{f} is still arguing with a strap. I'll wave.", gone: "{f} fell asleep. Good. Somebody should.", went: "{f} went home first. {f} left the light on." },
     /** What the two of them say: a = the one who asked, b = the one who came. */
