@@ -21,7 +21,7 @@ import { FRIEND as W } from "./after-data.js";
 
 /** Where somebody is: on the way to the site · by the tower · going in · on the couch · strapped in · loose in the cabin · in Far Rockaway · outside · on the way down · on the grass */
 export const AT = { coming: 0, here: 1, in: 2, seat: 3, tied: 4, loose: 5, station: 6, out: 7, down: 8, grass: 9 };
-const F = { role: 0, key: "", by: "", yes: new Map(), until: 0, mate: "", t0: 0, wait: 0, code: 0, on: null, mic: [0, 0], heard: [0, ""], seen: new Map(), q: [], qt: 0, said: new Set(), bye: 0, booked: 0, told: "", fig: null, last: null, lost: 0, want: null, sent: 0, events: 0, pub: "" };
+const F = { role: 0, key: "", by: "", yes: new Map(), until: 0, mate: "", t0: 0, wait: 0, code: 0, on: null, mic: [0, 0], heard: [0, ""], seen: new Map(), q: [], qt: 0, said: new Set(), bye: 0, booked: 0, told: "", fig: null, last: null, lost: 0, want: null, sent: 0, events: 0, pub: "", ready: 0, slow: 0 };          // ready: the ride's own code (it comes late): 0 not asked · 1 on its way · 2 here
 const P = () => (ctx.party && ctx.party.active ? ctx.party : null), me = () => (P() ? P().uid : ""), fill = (t, f, w = "") => String(t).replace(/\{f\}/g, f).replace(/\{w\}/g, w), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const mates = () => (P() ? P().members().filter(u => u !== me()) : []);
 export const nameOf = uid => { let n = ""; try { n = P() && P().displayName ? P().displayName(uid) : ""; } catch (e) { /* gone */ } return String(n || "Your friend").slice(0, 24); };
@@ -56,8 +56,11 @@ function start({ members, me: my, by, seed }) {
     if (!members.includes(my)) return; const key = (seed >>> 0).toString(36).slice(0, 8);
     if (my === by) { if (why()) return; F.role = 1; F.key = key; F.by = ""; F.yes = new Map(members.filter(u => u !== my).map(u => [u, ctx.time + W.yes])); toast(fill(W.hers, members.filter(u => u !== my).map(nameOf).join(" and "))); return; }
     if (RD.on || (F.role === 1 && F.yes.size)) { toast(fill(W.had, nameOf(F.mate || [...F.yes.keys()][0] || F.by))); return; } const no = cant(); if (no) { toast(fill(W.not, nameOf(by), no)); return; }
-    Object.assign(F, { role: 2, key, by, until: ctx.time + W.yes, mate: "", t0: 0, told: "" }); toast(fill(W.theirs, nameOf(by)));
+    Object.assign(F, { role: 2, key, by, until: ctx.time + W.yes, mate: "", t0: 0, told: "", slow: 0 }); warm(); toast(fill(W.theirs, nameOf(by)));
 }
+/** The ride's own code is asked for as soon as she says yes, and again every few seconds if it got lost. */
+let askT = 0;
+function warm() { if (F.ready === 1 || performance.now() < askT) return; F.ready = 1; askT = performance.now() + 4000; Promise.resolve(ctx.space.ride.warm()).then(y => { F.ready = y ? 2 : 0; }, () => { F.ready = 0; }); }
 /** Friends who said yes and stand by the tower (ways' `near`). */
 export function near() { const L = []; if (F.role === 1) for (const [uid, t] of F.yes) { const d = t > ctx.time ? read(uid) : null; if (d && d.role === 2 && d.key === F.key && d.code === AT.here) L.push({ id: uid, name: nameOf(uid) }); } return L; }
 /** The paint of the rocket a friend is getting into or flying (a number for livery.js › decode), before its second is known: null = none of their own. */
@@ -142,8 +145,13 @@ function tick(dt) {
     else if (F.role === 2 && F.by) guest(); others();
 }
 function guest() {
-    if (ctx.time > F.until || !mates().includes(F.by)) { F.by = ""; F.role = 0; put(null); return; } const ok = !cant() && here(); put(2, ok ? AT.here : AT.coming); const d = read(F.by); if (!d || d.key !== F.key || d.role !== 1 || d.code < AT.in || d.code > AT.tied) return;
-    if (d.seat !== me()) { if (F.told !== d.key) { F.told = d.key; toast(W.full); } return; } if (d.t0 || !ok || !free()) return; const go = ctx.space.ride.go({ way: "friend", role: "friend", with: [F.by], quick: (ctx.space.S.flights || 0) > 0 }); go.catch(e => console.error("[space] friends", e));
+    if (ctx.space.ride.busy) return;      // (she's on her way in)
+    if (ctx.time > F.until || !mates().includes(F.by)) { F.by = ""; F.role = 0; put(null); return; } const ok = !cant() && here(); put(2, ok ? AT.here : AT.coming); const d = read(F.by); if (!d || d.key !== F.key || d.role !== 1 || d.code < AT.in) return;
+    // (its second is told, or it's gone, and she stands on the grass: she hears it, and nobody holds a couch any more)
+    if (d.code > AT.tied || d.t0) { const by = F.by; F.by = ""; F.role = 0; put(null); if (d.code <= AT.down && F.told !== d.key) { toast(fill(W.missed, nameOf(by))); if (d.t0) book(d.t0, nameOf(by), d.hull); } return; }
+    if (d.seat !== me()) { if (F.told !== d.key) { F.told = d.key; toast(W.full); } return; } if (!ok || !free()) return;
+    // (nobody pressed anything, so nobody tells her to press again: she stands there, hears once that the lift is slow, and goes in the moment it's here; the one who asked waits 20 s for her)
+    if (F.ready !== 2) { warm(); if ((F.slow += 0.12) > 2 && F.slow < 99) { F.slow = 99; toast(W.slow); } return; } const go = ctx.space.ride.go({ way: "friend", role: "friend", with: [F.by], quick: (ctx.space.S.flights || 0) > 0 }); go.catch(e => console.error("[space] friends", e));
 }
 /** Friends' flights from the update: whoever comes by later sees the same launch, too. */
 function others() { if (!ctx.space.live() || clock.rest() || RD.on) return; for (const uid of mates()) { const d = read(uid); if (d && d.role > 0 && d.t0 && d.code >= AT.tied) book(d.t0, nameOf(uid), d.hull); } }
