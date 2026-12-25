@@ -66,6 +66,7 @@ export function papers(o = {}) {
             }, { double: true }); p.position.set(0, 0.99, 0.22); p.rotation.x = -0.06; p.material.emissive.set("#ffffff"); p.material.emissiveMap = p.material.map; p.material.emissiveIntensity = 0.22; S.add(p);
             S.eye = board(0.8, 0.12, 128, (g, W, H) => { g.save(); g.translate(W / 2, H / 2); g.scale(1, H / W); const q = g.createRadialGradient(0, 0, 0, 0, 0, W / 2); q.addColorStop(0, "rgba(255,206,64,.55)"); q.addColorStop(0.7, "rgba(255,206,64,.38)"); q.addColorStop(1, "rgba(255,206,64,0)"); g.fillStyle = q; g.fillRect(-W / 2, -W / 2, W, W); g.restore(); }, { glow: true, clear: true }); S.eye.material.depthWrite = false; S.eye.position.set(0, LY(0), 0.235); S.add(S.eye);
             S.th = S.thing(k => { k.ball(0.056, "#FFD9BC", 0, 0, 0, { sx: 2.6, sz: 0.55 }, 18); k.ball(0.066, "#FFE3CB", -0.185, -0.004, 0.006, { sz: 0.7 }, 16); k.ball(0.033, "#F28CA8", 0.095, 0.004, 0.022, { sx: 1.25, sz: 0.5 }, 12); }, "SpaceHeld");
+            S.th.traverse(m => { m.receiveShadow = false; });
             S.sp = S.thing(k => { for (const s of [-1, 1]) k.torus(0.045, 0.008, INK, s * 0.055, 0, 0, {}, 6.283, 20); k.box(0.03, 0.008, 0.008, INK, 0, 0.004, 0); }, "SpaceHeld");
         },
         start(S) { S.ty = LY(5); S.gy = LY(0); S.i = -1; S.ok = 0; S.all = 0; S.run = 0; S.ord = [0, 1, 2, 3, 5, 4, 1, 5, 0, 3]; S.n = -1; S.next = 0.6; S.k = 0; },

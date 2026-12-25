@@ -48,6 +48,7 @@ Everything here is found or heard, never listed. Each trick is played by hand; h
 Finer: `quit`, `fired`, `flew`, `back`, `stayed`, `flown { grade }`, each piece of work by its name `{ grade }`; id `screw`: `found / faivish / kept / sold`.
 
 ## For the others
+- **Foot's goal** ("Find a car") is hidden the ride's way, by a class on the page: `space-way` while a scene plays, `space-errand` while a way is going on (a talk, the walk to a job, a shift, a trick). Ride: `sp-ride`. Same rule for all: `.foot-goal { display: none }`.
 - **A**: your people call `ways.talk(id, at)` (hello + what they have) or `ways.offers(at, id)`; at = gate, control, hangar, zev, tower. `site.person(id)` → the figure you have standing: the scenes hide it while their own copy plays, dialogs frame it, and my stand-ins stay away. Coach Springer + Yitta (6, 26) and Getsh by the fence (−14, 126) are mine. Where scenes stand: `ways-data.js › PLACES`; keep about 4 m round each clear.
 - **B**: `dress(person)` in `training.js` puts the long suit on a person and returns its undoing: take it if you like it.
 - **D**: `ways.near = () => [{ id, name }]`, `ways.seats()`, `ways.add(fn)`, `ways.ticket` (an owner and a captain count as having a seat, so they can ask a friend along; an owner can also go up from the tower).
@@ -59,6 +60,7 @@ Benchmark clean. Five ranks inside every other career's range a minute. The croo
 `scripts/testslot.sh node scripts/space/ways.js <out> sweep@3,12 wall@6 [up|flat] [strip] [low|high] [q=0.9]` one scene, played by a pair of hands · `scripts/space/job.js <out> [up]` the first shift with its talks and walking · `scripts/space/crew.js <out> [none]` the crew's day on the real ride · tests `spacejobs`, `spaceways`, `spacehands` (real finger, controller, keys), `spacemoney`.
 
 ## Weight
+Crooked, whole frame, MEDIUM, upright: papers 40 draws / 77k triangles · suit 47–52 / 95–99k · crate 43–47 / 76k · call 44 / 88k · kugel 39–53 / 75–83k · run 43–46 / 76–78k. 1280×720: 43–81 / 78–119k. 844×390: 45–79 / 87–122k.
 One scene's own things, people not counted: floor 11 draws / 19k triangles · window 6 / 8k · cow 14 / 10k · hoses 13 / 11k · checklist 21–23 / 20k · count 19 / 7k · chair 14 / 14k · soup 14 / 17k · wall about 15 / 16k · suit 20 / 14k.
 The whole frame during a scene, site and people in it: MEDIUM 39–55 draws, 82–121k triangles; LOW 40–49 / 66–88k; HIGH 39–55 / 96–131k. The yard with nobody working: LOW 50 / 82k, MEDIUM 52 / 107k, HIGH 69 / 157k. Looking from the yard toward mission control and the road: 202–229 draws, of which about 160 are the highway's chunks that were there before and about 14 all of SCHLEP-X (`yard.js` prints who draws).
 Software drawing machine; no real phone measured, no longest drawn frame.
