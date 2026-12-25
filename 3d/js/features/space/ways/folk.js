@@ -3,8 +3,8 @@
 import { ctx, hook } from "../../../core/ctx.js";
 import { spawnPerson } from "../../../core/people.js";
 import { ensureModels, models } from "../../../models.js";
-import { PEOPLE, OURS, X, tell, ask } from "./stage.js";
-import { FOLK } from "./ways-lines.js";
+import { PEOPLE, OURS, X, tell, ask } from "./talk.js";
+import { FOLK } from "./scene-lines.js";
 import { blanket } from "./props.js";
 
 /** id → where (the site's metres), and what offers() calls the place. */

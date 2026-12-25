@@ -1,19 +1,15 @@
 // features/space/ways: 🎟️ how she gets a seat: the job (job.js); the money, the favor and the crooked ways come next (3d/docs/next/ci-space-c.md). Whoever has a seat goes up through board(): one door to ctx.space.ride.go({ way, role, … }), and one place that hears how it ended.
-// Each played scene stands on stage.js; the people who stand about are folk.js; numbers ways-data.js, words ways-lines.js, sums rules.js.
+// At the start of the game: this file, the careers row (job.js), who is who (talk.js), numbers ways-data.js, words ways-lines.js, sums rules.js. When she's on the site: play.js (load.js) with the scenes on stage.js, the shift, the yard, who stands about.
 //
 // 🔔 Hooks, one event each, all `space:way { id, step, … }` (STEPS):  hired · promoted { rank } · seat { role } a seat is hers · caught { charge } · aboard sneaked in · launch her own · invited { friend, seat }.  Finer steps (each piece of work, the screw, quit, fired, flew, stayed) use the same event.
-import { ctx, on, emit } from "../../../core/ctx.js";
+import { ctx, emit } from "../../../core/ctx.js";
 import { saveSoon } from "../../../core/save.js";
-import { X, need, tell } from "./stage.js";
+import { X, need, tell } from "./talk.js";
+import { LD, load, soon } from "./load.js";
 import * as R from "./rules.js";
 import { PLACES, OWN } from "./ways-data.js";
 import { SEATS } from "./ways-lines.js";
-import * as Floor from "./floor.js";
-import * as Ground from "./ground.js";
-import * as Train from "./training.js";
 import * as Job from "./job.js";
-import { FK, talk } from "./folk.js";
-import { Y, things } from "./yard.js";
 
 let S = R.blank(); const MORE = [], PARTS = [Job];
 export const STEPS = ["hired", "promoted", "seat", "caught", "aboard", "launch", "invited"];
@@ -28,8 +24,9 @@ export const api = {
         if ((at === "tower" || at === "control") && S.tk) L.unshift({ id: "up", label: SEATS.up, act: () => board(S.tk) }); for (const f of MORE) try { L.push(...(f(at, who) || [])); } catch (e) { console.error("[space] offers", e); } return L;
     },
     add(fn) { MORE.push(fn); return () => { const i = MORE.indexOf(fn); if (i >= 0) MORE.splice(i, 1); }; },
-    get rank() { return Job.rank(); }, get ticket() { return S.tk || null; }, get busy() { return !!X.on || Job.JB.busy || FK.busy; }, near: () => [],
-    seats() { const n = S.own ? OWN.seats : 1; return api.near().map((f, i) => Object.assign({ seat: i < n ? "beside" : "control" }, f)); }, board, talk,
+    get rank() { return Job.rank(); }, get ticket() { return S.tk || null; }, get busy() { return !!X.on || Job.JB.busy || !!(LD.m && LD.m.FK.busy); }, near: () => [],
+    seats() { const n = S.own ? OWN.seats : 1; return api.near().map((f, i) => Object.assign({ seat: i < n ? "beside" : "control" }, f)); }, board,
+    async talk(id, at) { const m = await soon(id); if (m) return m.talk(id, at); },
 };
 
 /** 🚀 One door up, for every way. → the ride's result | null (it didn't leave, or she stayed) */
@@ -39,15 +36,10 @@ export async function board(t) {
     if (!out) { note(t.way, "stayed"); return null; } if (out.how === "home") { if (S.tk && S.tk.way === t.way) S.tk = null; S.last = t.way; } saveSoon(); note(t.way, out.how === "home" ? "flew" : "back"); return out;
 }
 
-export function init(drawer) { S = Object.assign(drawer, R.clean(drawer)); if (!S.tk || typeof S.tk !== "object" || typeof S.tk.way !== "string") S.tk = null; Job.JB.seat = board; Job.register(S); FK.offers = (at, who) => api.offers(at, who); }
-on("boot", () => { if (ctx.space && ctx.space.live()) setTimeout(() => need("npcWoman", "npcMan"), 9000); });
+export function init(drawer) { S = Object.assign(drawer, R.clean(drawer)); if (!S.tk || typeof S.tk !== "object" || typeof S.tk.way !== "string") S.tk = null; Job.JB.seat = board; Job.register(S); LD.then.push(m => { m.FK.offers = (at, who) => api.offers(at, who); }); }
 
-/** Every played scene by name (the pictures and the tests run them one by one). */
-export const SCENES = { sweep: Floor.sweep, pane: Floor.pane, cow: Floor.cow, hoses: Ground.hoses, check: Ground.check, count: Ground.count, spin: Train.spin, soup: Train.soup, wall: Train.wall, suit: Train.suit, screw: () => Floor.sweep({ screw: true }) };
-things({ spin: Train.spin, wall: Train.wall, soup: Train.soup, suit: Train.suit, sweep: () => Floor.sweep(), pane: Floor.pane, hoses: Ground.hoses, check: Ground.check, count: Ground.count });
 export const debug = {
-    Y,
-    X, SCENES, PLACES, R, Job, FK, get S() { return S; }, run: (id, arg) => { X.mute = true; return need("npcWoman", "npcMan").then(() => SCENES[id](arg || {})).finally(() => { X.mute = false; }); },
+    X, LD, PLACES, R, get Job() { return Object.assign({}, Job, LD.m && LD.m.Shift); }, get SCENES() { return LD.m && LD.m.SCENES; }, get FK() { return LD.m && LD.m.FK; }, get Y() { return LD.m && LD.m.Y; }, get S() { return S; }, run: (id, arg) => { X.mute = true; return load().then(() => need("npcWoman", "npcMan")).then(() => LD.m.SCENES[id](arg || {})).finally(() => { X.mute = false; }); },
     reset() { for (const k in S) delete S[k]; Object.assign(S, R.blank()); S.tk = null; },
     /** She stands on the site, on foot (tests, pictures). */
     stand(x = 0, z = 60) { const f = ctx.space.frame(10305), p = f.w(x, 0, z); if (ctx.state !== "footRun") ctx.foot.start("parked", { noIntro: true, at: { x: p.x, z: p.z } }); const F = ctx.foot.debug.F; F.pos.set(p.x, 0, p.z); F.lulu.obj.position.set(p.x, 0.02, p.z); return true; },

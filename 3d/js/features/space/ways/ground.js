@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { ctx } from "../../../core/ctx.js";
 import { play, snd, clamp, mix, ease, toward, pick, tall, board, font } from "./stage.js";
 import { PLACES } from "./ways-data.js";
-import { HOSE, CHECK, COUNT } from "./ways-lines.js";
+import { HOSE, CHECK, COUNT } from "./scene-lines.js";
 import { PAINT } from "../data.js";
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), say3 = (o, L, g) => o.say(L[g >= 0.66 ? "well" : g >= 0.34 ? "okay" : "bad"], 3.2);

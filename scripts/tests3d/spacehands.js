@@ -1,0 +1,39 @@
+// 🖐️ features/space/ways by REAL hands (nobody plays for her): a finger rubs the window, presses the one button, holds the chair and drags the cards; a controller's stick walks the cow off; keys stop the checklist; the ↩️ and Back let her out; and one walk between two jobs of a real shift with the thumb on the stick.
+const B = "ctx.space.debug.Ways.debug", X = "window.__lulu3d.ctx.space.debug.Ways.debug.X";
+module.exports = {
+    name: "spacehands", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&space=1&enable=space,roadster,foot,world,atmos,careers,clothes,landmarks,law,feds,power,highlife,react",
+    async run(t) {
+        const cdp = await t.page.context().newCDPSession(t.page), finger = (type, p) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: Math.round(p[0]), y: Math.round(p[1]), id: 1 }] : [] });
+        await t.game(`L3.startRun({ mode: "cruise", quick: true, s: 10250 })`); await t.until(`window.__lulu3d.state === "playing"`, 60000); await t.game(`(ctx.G.invT = 9999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.space.clock.force.rest = false, ctx.space.clock.force.t = 900 * 1000 + 330, true)`); await t.game(`${B}.stand(8, 92)`);
+        await t.until(`window.__lulu3d.state === "footRun" && window.__lulu3d.ctx.foot.debug.F.phase === "walk"`, 60000); await t.game(`${B}.stand(8, 92)`); await t.until(`!!window.__lulu3d.ctx.space.debug.Ways.debug.LD.m`, 60000);
+        await t.game(`(window.__scr = (x, y, z) => { const S = ${B}.X.on; if (!S) return null; const v = S.w(x, y, z).project(ctx.camera); return [(v.x * 0.5 + 0.5) * innerWidth, (0.5 - v.y * 0.5) * innerHeight]; }, true)`);
+        const begin = async id => { await t.game(`(${B}.X.bot = null, window.__out = null, ${B}.run("${id}").then(r => { window.__out = r || "left"; }), true)`); await t.until(`${X}.on && !window.__lulu3d.ctx.cam.blending && ${X}.on.t > 1`, 30000); }, scr = (x, y, z) => t.game(`window.__scr(${x}, ${y}, ${z})`), st = e => t.game(`(() => { const S = ${B}.X.on; return S ? (${e}) : null; })()`), out = () => t.game(`window.__out`);
+        const till = async (fn, n = 900) => { for (let i = 0; i < n; i++) { const r = await out(); if (r) return r; await fn(i); } return null; };
+
+        // 👆 rub
+        await begin("pane"); t.check("a scene: no walking stick, a way out in the picture", await t.game(`getComputedStyle(document.getElementById("stickZone")).display === "none" && !!document.getElementById("tx_spaceStop") && document.getElementById("tx_spaceStop").getClientRects().length > 0`));
+        const lookY = await st("S.o.cam(S, true).look[1]"), c = await scr(0, lookY, 0.3), e = await scr(0, lookY + 0.6, 0.3), R = Math.abs(e[1] - c[1]); let r = null;
+        await finger("touchStart", c); r = await till(async i => { const row = Math.floor(i / 14) % 15, k = i % 14 / 13, y = -R + row / 14 * 2 * R, x = (row % 2 ? 1 - k * 2 : k * 2 - 1) * R; if (i && i % 210 === 0) { await finger("touchEnd"); await t.frames(2); await finger("touchStart", c); } await finger("touchMove", [Math.max(4, Math.min(386, c[0] + x)), c[1] + y]); await t.frames(2); }, 640); await finger("touchEnd"); t.check("a finger washes the window", !!r && r.grade >= 0.34, JSON.stringify(r || await st("{ k: S.k, p: S.p, t: S.t }"))); if (!r) await t.key("Escape"); await t.until(`!${X}.on`, 9000);
+
+        // 👆 press the one that matters
+        await begin("wall"); r = await till(async () => { if (await st("S.ci >= 3 && !S.fin")) { const q = await st("window.__scr(S.wx(S.star.i), S.wy(S.star.j), -0.33)"); await finger("touchStart", q); await t.frames(1); await finger("touchEnd"); } await t.frames(4); }); t.check("a finger presses the one that matters", !!r && r.grade >= 0.66 && r.miss === 0, JSON.stringify(r)); await t.until(`!${X}.on`, 9000);
+
+        // 👆 hold, let go, then drag
+        await begin("spin"); let down = false; const mid = [195, 560]; let at = mid; r = await till(async () => { const s = await st("({ ph: S.ph, sp: S.sp, x: S.off ? S.off.x : 0, y: S.off ? S.off.y : 0 })"); if (!s) return void await t.frames(1); if (s.ph === "spin") { const want = s.sp < (down ? 0.7 : 0.56); if (want !== down) { await finger(want ? "touchStart" : "touchEnd", want ? mid : null); down = want; } } else if (s.ph === "read") { if (!down) { await finger("touchStart", mid); down = true; } at = [mid[0] - s.x / 0.62 * 70, mid[1] + s.y / 0.42 * 70]; await finger("touchMove", at); } else if (down) { await finger("touchEnd"); down = false; } await t.frames(1); }); if (down) await finger("touchEnd"); t.check("a finger spins the chair and brings the card together", !!r && r.grade >= 0.5, JSON.stringify(r)); await t.until(`!${X}.on`, 9000);
+
+        // 👆 out
+        await begin("soup"); const b = await t.L(`(() => { const r = document.getElementById("tx_spaceStop").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`); await finger("touchStart", b); await t.frames(2); await finger("touchEnd"); await t.until(`window.__out`, 9000); t.check("↩️ lets her out, and she can walk again", (await out()) === "left" && await t.game(`!ctx.foot.debug.F.script && getComputedStyle(document.getElementById("stickZone")).display !== "none"`));
+
+        // 🎮 the stick
+        await begin("cow"); r = await till(async () => { const s = await st("({ gap: S.gap, st: S.st })"); if (s) await t.stick(0, s.st === "chew" || s.st === "look" ? 0 : s.gap < 0.75 ? 0.9 : 0.25); await t.frames(1); }); await t.stick(0, 0); t.check("a controller walks the cow off", !!r && r.grade >= 0.34, JSON.stringify(r)); await t.until(`!${X}.on`, 9000);
+
+        // ⌨️ the key
+        await begin("check"); let n = -1; r = await till(async () => { const s = await st("({ n: S.n, ph: S.ph, pt: S.pt, bad: S.items[S.n] ? S.items[S.n].bad : false })"); if (s && s.ph === "show" && s.bad && s.pt > 0.3 && s.n !== n) { n = s.n; await t.key("KeyE"); } else await t.frames(2); }); t.check("a key stops the checklist, every time", !!r && r.hit === 3 && r.fuss === 0, JSON.stringify(r)); await t.until(`!${X}.on`, 9000);
+        await begin("count"); await t.key("Escape"); await t.frames(6); t.check("Esc lets her out too", (await out()) === "left"); if (await t.game(`ctx.state !== "footRun"`)) { await t.key("Escape"); await t.frames(6); }
+
+        // 🚶 from one job to the next, on her own feet, with a thumb
+        await t.game(`(${B}.X.quick = true, ${B}.X.bot = 1, ${B}.stand(-73, 57), window.__w = null, ${B}.Job.goTo("pane", "Wash the big window"), true)`); await t.game(`(${B}.X.quick = false, window.__f0 = null, ${B}.Job.goTo("pane", "Wash the big window").then(v => { window.__w = v ? "there" : "not"; }), true)`); const z = await t.L(`(() => { const r = document.getElementById("stickBase").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+        await finger("touchStart", z); let d0 = 0, d = 0, hop = 0, last = null; for (let i = 0; i < 500 && !(await t.game(`window.__w`)); i++) { const q = await t.game(`(() => { const F = ctx.foot.debug.F, P = ${B}.PLACES.pane, w = ctx.space.frame().w(P.x, 0, P.z + 2.5), dx = w.x - F.pos.x, dz = w.z - F.pos.z, l = Math.hypot(dx, dz), h = F.frameYaw || 0; return { l, x: (dx * -Math.cos(h) + dz * Math.sin(h)) / l, y: -(dx * Math.sin(h) + dz * Math.cos(h)) / l, px: F.pos.x, pz: F.pos.z }; })()`); if (!d0) d0 = q.l; d = q.l; if (last) hop = Math.max(hop, Math.hypot(q.px - last.px, q.pz - last.pz)); last = q; await finger("touchMove", [z[0] + q.x * 44, z[1] + q.y * 44]); await t.frames(2); } await finger("touchEnd"); t.check("she walks to the next job herself", (await t.game(`window.__w`)) === "there" && d0 > 12 && hop < 2.5, `from ${d0.toFixed(1)} m to ${d.toFixed(1)} m, the longest step ${hop.toFixed(2)}`);
+        await t.game(`(${B}.X.bot = null, true)`);
+    },
+};

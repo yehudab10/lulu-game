@@ -2,10 +2,21 @@
 const B = "ctx.space.debug.Ways.debug";
 const site = async t => {
     await t.game(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`window.__lulu3d.state === "playing"`, 60000); await t.game(`(ctx.G.invT = 9999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.space.clock.force.rest = false, true)`);
-    await t.game(`${B}.stand(-38, 34)`); await t.until(`window.__lulu3d.state === "footRun" && window.__lulu3d.ctx.foot.debug.F.phase === "walk"`, 60000);
+    await t.game(`${B}.stand(-38, 34)`); await t.until(`!!window.__lulu3d.ctx.space.debug.Ways.debug.LD.m`, 60000); await t.until(`window.__lulu3d.state === "footRun" && window.__lulu3d.ctx.foot.debug.F.phase === "walk"`, 60000);
     await t.game(`(window.__steps = [], ctx.on ? 0 : 0, window.__fast = n => { const F = ctx.foot.debug.F; for (let i = 0; i < n && F.script; i++) { ctx.time += 1 / 30; F.script.update(1 / 30, {}); if (F.script && F.script.camera) F.script.camera(1 / 30); } return !!F.script; }, true)`);
 };
 const PARTS = [
+    {
+        name: "space: what she plays comes when she's there, and a lost download is a person saying so",
+        run: async t => {
+            t.check("on the site it has come by itself", await t.game(`(() => { const L = ${B}.LD; const was = !!L.m; window.__ld = L.m; window.__get = L.get; return was; })()`));
+            const shut = async () => { let said = ""; for (let i = 0; i < 40; i++) { const o = await t.game(`ctx.dialogOpen ? document.querySelector("#dialog").textContent : ""`); if (!o) { if (said) break; await t.frames(3); continue; } if (o.length > said.length) said = o; await t.game(`(document.querySelector("#dialog").click(), true)`); await t.frames(3); } return said; };
+            const ask = get => t.game(`(${B}.X.quick = false, ${B}.LD.m = null, ${B}.LD.coming = null, ${B}.LD.get = ${get}, window.__r = 0, ctx.space.ways.offers("hangar").find(o => o.who === "besen").act().then(r => { window.__r = r === null ? "none" : "?"; }), true)`);
+            await ask(`() => Promise.reject(new Error("no network"))`); let said = await shut(); await t.until(`window.__r === "none"`, 9000); t.check("lost: somebody says come back in a minute", /minute/.test(said), said); t.check("and nothing hangs", await t.game(`!ctx.space.ways.busy && !ctx.careers.onShift() && ctx.state === "footRun" && !ctx.foot.debug.F.script`));
+            await t.game(`(${B}.LD.wait = 300, true)`); await ask(`() => new Promise(r => { window.__late = () => r(window.__ld); })`); said = await shut(); await t.until(`window.__r === "none"`, 9000); t.check("slow: the same, and she isn't hired behind her own back", /minute/.test(said) && await t.game(`ctx.space.ways.rank === 0`), said);
+            await t.game(`(window.__late(), true)`); await t.until(`!!window.__lulu3d.ctx.space.debug.Ways.debug.LD.m`, 9000); await t.game(`(${B}.LD.get = window.__get, ${B}.LD.wait = 3500, true)`); t.check("it goes on coming, and then she can work", await t.game(`!!${B}.SCENES.sweep`));
+        },
+    },
     {
         name: "space: every piece of work, good hands and clumsy ones",
         run: async t => {
@@ -23,7 +34,7 @@ const PARTS = [
             await t.game(`(ctx.space.ways.near = () => [], ${B}.X.quick = true, ${B}.X.bot = 0.95, ${B}.X.pick = 0, window.__go = [], true)`);
             await t.game(`(window.__coins = () => ctx.highlife.debug.purse(), window.__shift = async who => { let d = 0, r = null; const J = ${J}; (J.rank() ? J.shift(who) : J.apply(who)).then(v => { r = v; d = 1; }, e => { r = String(e); d = 1; }); for (let i = 0; i < 6000 && !d; i++) { window.__fast(90); await new Promise(q => setTimeout(q, 0)); } return { r, d }; }, true)`);
             const shift = async (who = "besen") => { await t.game(`(window.__s = null, window.__shift("${who}").then(r => { window.__s = r; }), true)`); await t.until(`!!window.__s`, 90000); return t.game(`window.__s`); };
-            t.check("Mrs. Besen has work for her", (await t.game(`ctx.space.ways.offers("hangar", "besen").map(o => o.id).join()`)) === "apply"); const c0 = await t.game(`window.__coins()`); const a = await shift(); const c1 = await t.game(`window.__coins()`), p1 = await t.game(`(ctx.careers.debug.K.log.filter(l => l.ev === "paid").pop() || {}).paid`);
+            t.check("Mrs. Besen has work for her", (await t.game(`ctx.space.ways.offers("hangar", "besen").filter(o => o.who === "besen").map(o => o.id).join()`)) === "apply"); const c0 = await t.game(`window.__coins()`); const a = await shift(); const c1 = await t.game(`window.__coins()`), p1 = await t.game(`(ctx.careers.debug.K.log.filter(l => l.ev === "paid").pop() || {}).paid`);
             t.check(`hired: three pieces of work, paid ${p1}`, a.r === true && p1 >= 80 && p1 <= 104 && c1 - c0 >= p1 && (await S("floors")) === 3, JSON.stringify(await t.game(`ctx.careers.debug.K.log.slice(-8)`))); t.check("Faivish hears of her: ground crew", (await rank()) === 2);
             for (let i = 0; i < 4 && (await rank()) < 3; i++) await shift("faivish"); t.check("a trainee", (await rank()) === 3); for (let i = 0; i < 4 && (await rank()) < 4; i++) await shift("springer"); t.check(`crew: the chair, the soup, the wall and the suit ${JSON.stringify(await S("ex"))}`, (await rank()) === 4);
             await t.game(`(ctx.space.ride.go = async o => { window.__go.push(o); return { how: "home", secs: 400, saw: [], job: { id: "antenna", grade: 0.9 }, walk: 1, vayter: 1, souvenir: null, landed: null }; }, true)`); const c2 = await t.game(`window.__coins()`); await shift("tzenner"); const c3 = await t.game(`window.__coins()`); const go = await t.game(`window.__go[0]`); t.check(`crew: her work is the ride, paid ${c3 - c2}`, go && go.way === "job" && go.role === "crew" && !!go.job && c3 - c2 >= 100);

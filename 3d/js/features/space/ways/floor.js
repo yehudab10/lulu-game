@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { ctx } from "../../../core/ctx.js";
 import { play, snd, clamp, mix, ease, toward, pick, tall, board, font, X } from "./stage.js";
 import { PLACES } from "./ways-data.js";
-import { SWEEP, PANE, COW } from "./ways-lines.js";
+import { SWEEP, PANE, COW } from "./scene-lines.js";
 import { PAINT } from "../data.js";
 import { sweepMark, tail, trestles } from "./props.js";
 

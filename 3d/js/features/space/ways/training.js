@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { ctx } from "../../../core/ctx.js";
 import { play, snd, clamp, mix, ease, toward, pick, tall, board, font, calm, X } from "./stage.js";
 import { PLACES } from "./ways-data.js";
-import { SPIN, SOUP, WALL, SUIT, YITTA } from "./ways-lines.js";
+import { SPIN, SOUP, WALL, SUIT, YITTA } from "./scene-lines.js";
 import { PAINT } from "../data.js";
 import { meld } from "./props.js";
 
@@ -102,7 +102,9 @@ export function wall() {
             S.im = SHP.map(s => { const l = S.b.filter(b => b.s === s), im = new THREE.InstancedMesh(unit[s], new THREE.MeshStandardMaterial({ roughness: 0.55 }), l.length); im.userData.own = im.userData.still = true; im.frustumCulled = false; l.forEach((b, n) => { b.im = im; b.n = n; im.setColorAt(n, new THREE.Color(COL.find(q => q[0] === b.c)[1])); const k = b.big ? 1 : 0.68; b.g = new THREE.Object3D(); b.g.scale.set(k, k, 1); b.g.position.set(S.wx(b.i), S.wy(b.j), -0.365); b.g.updateMatrix(); im.setMatrixAt(n, b.g.matrix); }); S.add(im); return im; });
             // what it isn't, four times: each line leaves fewer
             const not = (n, f, t) => ({ n, f, t }), cl = []; const cs = COL.map(q => q[0]).filter(c => c !== star.c).sort(() => Math.random() - 0.5), ss = SHP.filter(s => s !== star.s).sort(() => Math.random() - 0.5); cl.push(not(1, b => b.c !== cs[0] && b.c !== cs[1], WALL.color(cs[0], cs[1])), not(2, b => b.s !== ss[0] && b.s !== ss[1], WALL.shape(ss[0], ss[1])), not(3, b => !!b.big === !!star.big, star.big ? WALL.big : WALL.small), not(4, b => b.c === star.c, WALL.last(star.c)));
-            S.clues = cl; S.ci = -1; S.ct = 0; S.cur = { x: S.wx(0), y: S.wy(R - 1) }; S.sel = S.b[0]; S.miss = 0; S.sil = 0; S.coach = coach(S, { x: up ? 1.14 : 1.75, z: up ? 0.2 : 0.1, h: -0.9 }); if (up) S.coach.sayY = 2.95; /* her words over the board, never on it */ S.yitta = rival(S, { x: up ? -1.2 : -2.45, z: up ? -0.5 : -0.35, h: 0.9 }); S.side = -(w / 2 + (up ? 0.27 : 0.42)); S.her = { x: S.side, z: 0.02, y: 0, h: 2.2, opts: {} }; S.stick = S.thing(k => { k.cyl(0.011, 0.016, 1, "#A9743F", 0, 0.5, 0, {}, 8); k.ball(0.024, PAINT.tomato, 0, 1, 0, {}, 10); }, "WallPointer");
+            S.clues = cl; S.ci = -1; S.ct = 0; S.cur = { x: S.wx(0), y: S.wy(R - 1) }; S.sel = S.b[0]; S.miss = 0; S.sil = 0; S.coach = coach(S, up ? { x: 0.16, z: -1.15, y: 1.2, h: 0 } : { x: 1.75, z: 0.1, h: -0.9 }); S.yitta = rival(S, { x: up ? 2.1 : -2.45, z: -0.35, h: up ? -0.9 : 0.9 });
+            // (upright there's no room beside it: she is up her ladder behind the board and looks over the top)
+            if (up) { S.coach.sayY = 2.0; S.thing(k => { for (const s of [-1, 1]) { k.box(0.07, 1.25, 0.07, "#F2B93B", 0.16 + s * 0.3, 0.62, -1.02, { rx: -0.12 }); k.box(0.07, 1.25, 0.07, "#D9A02E", 0.16 + s * 0.3, 0.62, -1.5, { rx: 0.12 }); } k.box(0.7, 0.06, 0.5, PAINT.tomato, 0.16, 1.17, -1.2); }, "SpaceHeld"); } S.side = -(w / 2 + (up ? 0.27 : 0.42)); S.her = { x: S.side, z: 0.02, y: 0, h: 2.2, opts: {} }; S.stick = S.thing(k => { k.cyl(0.011, 0.016, 1, "#A9743F", 0, 0.5, 0, {}, 8); k.ball(0.024, PAINT.tomato, 0, 1, 0, {}, 10); }, "WallPointer");
             S.ring = S.thing(k => k.torus(0.118, 0.011, "#23303A", 0, 0, 0, {}, 6.2832, 26), "WallRing", false); S.lamp = S.thing(k => k.ball(0.09, "#FFF3B0", 0, 0, 0, { m: "glow" }, 16), "WallLamp", false); S.lamp.visible = false; S.lamp.position.set(0, y0 + (R - 1) * G + 0.4, -0.45); S.confetti = 0; S.brolly = null;
         },
         step(S, dt, I) {
@@ -117,7 +119,7 @@ export function wall() {
             for (const b of S.b) { b.k = Math.max(0, b.k - dt * 3); const p = Math.sin(clamp(b.k, 0, 1) * Math.PI) * 0.045; b.g.position.z = -0.365 - p - (b.dead ? 0.025 : 0); b.g.updateMatrix(); b.im.setMatrixAt(b.n, b.g.matrix); } for (const im of S.im) im.instanceMatrix.needsUpdate = true;
             const b = S.sel, x = b ? S.wx(b.i) : 0, y = b ? S.wy(b.j) : 1; S.ring.position.x = toward(S.ring.position.x, x, dt, 22); S.ring.position.y = toward(S.ring.position.y, y, dt, 22); S.ring.position.z = -0.34; S.ring.visible = !S.fin; const hx = S.side + 0.24, hy = clamp(S.ring.position.y * 0.55 + 0.52, 0.8, 1.45), hz = -0.02; S.hand(hx, hy, hz, 1, false, 0.05); _v.set(S.ring.position.x - hx, S.ring.position.y - hy, -0.33 - (b ? b.k * 0.04 : 0) - hz); S.stick.position.set(hx, hy, hz); S.stick.scale.y = _v.length(); S.stick.quaternion.setFromUnitVectors(UP, _v.normalize()); for (const f of S.fun || []) f(dt);
         },
-        cam(S, up) { return up ? { from: [0.12, 1.55, 4.6], look: [-0.06, 1.1, -0.3], fov: 50, rate: 4 } : { from: [0.35, 1.5, 3.1], look: [0.04, 1.12, -0.3], fov: 46, rate: 4 }; },
+        cam(S, up) { return up ? { from: [0.0, 1.6, 5.45], look: [-0.14, 1.36, -0.3], fov: 50, rate: 4 } : { from: [0.35, 1.5, 3.1], look: [0.04, 1.12, -0.3], fov: 46, rate: 4 }; },
         bot(S, I, q) { const w = 5.5 + (1 - q) * 4, ok = S.ci >= 3 || S.t > w * 3; if (S.t - (S.bt || 0) < 1.2) return; if (ok) { I.bot = { x: S.wx(S.star.i), y: S.wy(S.star.j) }; if (S.sel === S.star) { S.bt = S.t; I.go = true; } } else if (q < 0.7 && S.t > 3 && S.miss < (1 - q) * 5) { S.bt = S.t + 1.5; const b = pick(S.b.filter(z => z !== S.star && !z.dead)); I.bot = { x: S.wx(b.i), y: S.wy(b.j) }; S.sel = b; I.go = true; } },
     });
 }
