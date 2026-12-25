@@ -22,13 +22,13 @@ module.exports = {
       tracks: Object.values(s.TRACK), rooms: s.ROOM_MUSIC, moments: s.MOMENTS,
       songs: Object.keys(d.SONGS), stations: d.STATIONS.map(x => ({ id: x.id, tracks: (x.tracks || []).concat(...Object.values(x.seasonal || {})).filter(Boolean) })) }))`);
     const own = [...new Set(files.tracks.concat(files.songs.filter(u => u.startsWith("assets/music/"))))];
-    t.check(`the game's own music: ${own.length} tracks (7 for moments + rooms, 8 radio songs, 3 talk shows)`, own.length === 18, own.join(", "));
+    t.check(`the game's own music: ${own.length} tracks (7 for moments + rooms, 11 radio songs, 3 talk shows)`, own.length === 21, own.join(", "));
     const sizes = await t.L(`Promise.all(${JSON.stringify(own)}.map(u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => [u, b ? b.size : 0])))`);
     t.check("…every one of them is really there (an mp3 of 0.5–2.5 MB)", sizes.every(([, n]) => n > 5e5 && n < 2.5e6), sizes.filter(([, n]) => !(n > 5e5 && n < 2.5e6)).map(x => x.join(" ")).join(" | "));
     const unnamed = files.stations.flatMap(s => s.tracks.filter(u => !files.songs.includes(u)).map(u => s.id + ": " + u));
     t.check("every station song has a name for the ticker (SONGS)", unnamed.length === 0, unnamed.join(" | "));
     const country = files.stations.find(s => s.id === "country");
-    t.check("🤠 ROUTE 9 COUNTRY has three songs of its own", !!country && country.tracks.length === 3 && country.tracks.every(u => u.startsWith("assets/music/")), JSON.stringify(country));
+    t.check("🤠 ROUTE 9 COUNTRY has four songs of its own", !!country && country.tracks.length === 4 && country.tracks.every(u => u.startsWith("assets/music/")), JSON.stringify(country));
     const noRoom = await g(`(${JSON.stringify(Object.keys(files.rooms))}).filter(id => !ctx.interiors[id])`);
     t.check("the room table names real rooms", noRoom.length === 0, noRoom.join(", "));
 
@@ -47,7 +47,7 @@ module.exports = {
     await g(`(ctx.hustle.radio.debugNextSong(), true)`);
     await t.until(`(() => { const s = __lulu3d.ctx.hustle.radio.state(); return s.src !== ${JSON.stringify(first)}; })()`, "the next song comes on", 20000);
     const second = await src();
-    t.check("…the NEXT song of the station", country.tracks.includes(second) && country.tracks.indexOf(second) === (country.tracks.indexOf(first) + 1) % 3, `${first} → ${second}`);
+    t.check("…the NEXT song of the station", country.tracks.includes(second) && country.tracks.indexOf(second) === (country.tracks.indexOf(first) + 1) % country.tracks.length, `${first} → ${second}`);
     t.check("…the DJ says what's on", await t.L(`/up next/.test(document.querySelector(".hs-radio .tx").textContent)`), await t.L(`document.querySelector(".hs-radio .tx").textContent`));
     const left = await t.L(`import("./js/audio.js").then(m => m.musicLeft())`);
     t.check("…and how much of it is left can be read (a song plays to its end)", left == null || left > 60, String(left));
