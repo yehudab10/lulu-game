@@ -64,7 +64,7 @@ const LINES = {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 const S = { active: false, phase: "idle", t: 0, c: null, L: null, opts: {}, level: 0, lives: 3, chStars: 0, chCoins: 0, pops: [],
-    camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camYaw: 0, camInit: false, boxT: 0, offer: null, holdT: 0, mark: null };
+    camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camYaw: 0, camInit: false, boxT: 0, offer: null, asking: false, holdT: 0, mark: null };
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 const _a = {}, _b = {}, _c = {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -100,6 +100,8 @@ ctx.parking = {
     /** Start the challenge at a START box, or mark the nearest course. See the header. */
     start(opts = {}) { return start(opts); },
     get active() { return S.active; },
+    /** The attendant is asking "hold E to unlock" right now. */
+    get asking() { return !!S.offer && S.asking; },
     get phase() { return S.active ? S.phase : "idle"; },
     /** The course she's at (her car within ~40 m of its middle), or null. */
     here: () => hereCourse(40),
@@ -194,6 +196,7 @@ hook("update", (dt, P, controlsOn) => {
         if (S.mark === c) S.mark = null;
         if (c.person) say(c, unlocked() ? pick(LINES.go) : "Ten levels. 1,000 coins, once — forever.", 2.6);
     }
+    S.asking = false;
     const why = parkBlock();
     if (why) { H.prompt(`🅿️ ${why}`); return; }
     // 👯 a friend is mid-run on this course: take turns
@@ -210,6 +213,7 @@ hook("update", (dt, P, controlsOn) => {
     const have = wallet.coins;
     if (have < UNLOCK_COST) { H.prompt(`🅿️ Parking Challenge — 🔒 ${UNLOCK_COST.toLocaleString()} 💰 (you've got ${have.toLocaleString()})`); return; }
     const tap = P.interact && input.device === "touch";
+    S.asking = true;                    // (a held E is HIS answer now, not "get out of the car" — foot/exit.js)
     S.holdT = input.interactHeld || tap ? S.holdT + (tap ? UNLOCK_HOLD : dt) : 0;
     const pct = Math.min(100, S.holdT / UNLOCK_HOLD * 100).toFixed(0);
     H.prompt(`🅿️ Hold ${glyph("interact")} to unlock the Parking Challenge — ${UNLOCK_COST.toLocaleString()} 💰<span class="po-bar"><i style="width:${pct}%"></i></span>`);
@@ -218,7 +222,7 @@ hook("update", (dt, P, controlsOn) => {
         if (unlock()) { say(c, "Unlocked! Level one's a nice wide spot. …They get worse. 😬", 3); clearOffer(); beginRun(c, 1, "box"); }
     }
 }, -10);
-function clearOffer() { S.offer = null; S.holdT = 0; H.prompt(""); }
+function clearOffer() { S.offer = null; S.asking = false; S.holdT = 0; H.prompt(""); }
 export function unlock() {
     if (unlocked()) return true;
     if (!wallet.spend(UNLOCK_COST)) return false;

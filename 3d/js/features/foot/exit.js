@@ -123,6 +123,7 @@ hook("update", (dt, P, controlsOn) => {
     // keys: HOLD E (a tap is ✋ for the prompt that's up — the stopped-at-the-kerb "Get out" acts on the tap, foot's
     // updateDriveOff); E at highway speed still dives on the tap, as it always did
     if (input.device === "keyboard" && input.interactHeld) {
+        if (m === "out" && ctx.parking && ctx.parking.asking) EX.key.done = true;      // (the 🅿️ START box's "hold E to unlock" is the same hold: his, till she lets go)
         if (P.interact && m === "bail" && ctx.car.speed > 13) { exitCar("key"); return; }
         if (!EX.key.done) {
             EX.key.t += dt;
