@@ -107,8 +107,9 @@ export async function desk(rt) {
     }
     const own = O.ins ? Math.max(0, O.hits - (O.camel | 0)) : O.hits; if (own) { dep -= own * RENT.hit; await rt.say(n, LOT.hits(own, own * RENT.hit), P); } else await rt.say(n, LOT.noHits, P); if (rt.disposed) return; if (O.cam) { dep -= RENT.photo * O.cam; await rt.say(n, LOT.camera(RENT.photo * O.cam), P); if (rt.disposed) return; } if (O.mirror) { await rt.say(n, LOT.mirror, P); if (rt.disposed) return; }
     S.out = null; saveSoon();          // (it's settled HERE: the deposit was paid out, and a page closed on his last sentence gave it to her again, every time)
+    emit("rental:back", { how: ok, dep: Math.max(0, dep), hits: O.hits, photos: O.photos.length });
     const due = Math.min(Math.max(0, -dep), wallet.coins | 0); if (dep > 0) { refund(rt, dep); await rt.say(n, LOT.back(dep), P); } else { if (due) wallet.spend(due); await rt.say(n, dep === 0 || due >= -dep ? LOT.backNone : LOT.owe, P); }
-    emit("rental:back", { how: ok, dep: Math.max(0, dep), hits: O.hits, photos: O.photos.length }); if (rt.disposed) return; rt.data.desk = false; for (const q of rt.people) if (/^buyer/.test(q.id)) q.p.obj.visible = false;
+    if (rt.disposed) return; rt.data.desk = false; for (const q of rt.people) if (/^buyer/.test(q.id)) q.p.obj.visible = false;
 }
 defineInterior({
     id: ROOM, name: "Shuki's lot", short: "the lot", emoji: "🚗", title: "🚗 " + LOT.title, tagline: LOT.tag, model: "homesKit", models: ["npcMan", "npcWoman", "lulu"], music: "../walking.mp3", light: "day", sky: "#8FC6E8", fog: [70, 220], outdoor: true, noWalkOut: true, ceil: 6, cam: { dist: 5.6, height: 2.8 }, walkSpeed: 3.6,
