@@ -888,7 +888,7 @@ export function changeLook(how = "car") {
 }
 
 // ── line of sight ────────────────────────────────────────────────────────
-function nightness() { const a = ctx.atmos; return a && typeof a.night === "number" ? clamp(a.night, 0, 1) : 0; }
+export function nightness() { const a = ctx.atmos; return a && typeof a.night === "number" ? clamp(a.night, 0, 1) : 0; }
 /** Is the straight line from (ax, az) to Lulu (or to (bx, bz)) clear? Not if it cuts across the roadside on a
  *  bend (trees, houses) or a truck / bus is in the way. */
 function clearLine(ax, az, as, self, bx = ctx.car.pos.x, bz = ctx.car.pos.z) {
@@ -1285,7 +1285,7 @@ export function spawnK9(from = null) {
     X.bark();
     UI.say("🐕 K9 LOOSE!", "gold");
     const threat = { kind: "k9", s, d, from: lead };
-    L.threats.add(threat);
+    threat.obj = dog; L.threats.add(threat);
     // got the bumper: he hangs on to it, paws paddling, for a couple of seconds, then hops off to the side and stands there
     // wagging, very pleased (he used to vanish the moment he bit)
     const holdOn = dt => {
@@ -1360,7 +1360,7 @@ export function fireMissile(from = null) {
     const threat = { kind: "missile", s, d, from: lead };
     // (off the cruiser's roof: a puff there, so she sees WHERE it came from)
     if (lead) { car.fx.burst(lead.car.x, 1.9, lead.car.z, 14, 3, [0.85, 0.85, 0.88], 1.3, 1.1); }
-    L.threats.add(threat);
+    threat.obj = m; L.threats.add(threat);
     addActor({
         foot: true,          // (she bails out: it carries on — it used to hang frozen in the air)
         update(dt) {
@@ -1390,14 +1390,8 @@ export function fireMissile(from = null) {
     });
 }
 
-// ── the chopper (5★) ─────────────────────────────────────────────────────
-export function ensureChopper() {
-    if (L.chopper || !models.lawChopper) { if (!models.lawChopper) ensureCopModels(); return; }
-    if (leaving) { L.chopper = leaving; leaving.gone = 0; leaving = null; return; }      // (it was on its way home: it turns back)
-    const g = cloneWithColors(models.lawChopper);
-    g.rotation.order = "YXZ";
-    const r = rig(g);
-    const rotor = findNodes(g, "Rotor")[0], tail = findNodes(g, "TailRotor")[0];
+/** The helicopter's searchlight, hers and the one over a friend (party/presence.js): aim(from x, y, z → the spot px, pz, how dark it is 0…1). */
+export function searchlight() {
     // the searchlight: a soft cone + a pool of light on the road (no real light → no shader recompiles)
     const coneMat = new THREE.MeshBasicMaterial({ color: "#fffbe0", transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     // (its small end is the lamp, its wide end the road: brightest at the lamp, soft where it lands — additive, so darker = fainter)
@@ -1407,6 +1401,26 @@ export function ensureChopper() {
     const cone = new THREE.Mesh(beam, coneMat);
     const pool = new THREE.Mesh(washGeo, new THREE.MeshBasicMaterial({ map: glow(), color: "#fff6c8", transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
     pool.rotation.x = -Math.PI / 2; pool.scale.setScalar(10);
+    return { cone, pool, coneMat,
+        aim(sx, sy, sz, px, pz, night) {
+            pool.position.set(px, 0.08, pz);
+            // a faint shaft by day, a proper spotlight cone at night
+            cone.visible = pool.visible = true; coneMat.opacity = 0.035 + 0.2 * night; pool.material.opacity = 0.22 + 0.6 * night;
+            cone.position.set((sx + px) / 2, sy / 2, (sz + pz) / 2); cone.scale.set(1, Math.hypot(px - sx, sy, pz - sz), 1);
+            cone.lookAt(px, 0, pz); cone.rotateX(-Math.PI / 2);        // (its top, the small end, at the chopper)
+        },
+        dispose() { cone.removeFromParent(); pool.removeFromParent(); cone.geometry.dispose(); coneMat.dispose(); pool.material.dispose(); } };
+}
+
+// ── the chopper (5★) ─────────────────────────────────────────────────────
+export function ensureChopper() {
+    if (L.chopper || !models.lawChopper) { if (!models.lawChopper) ensureCopModels(); return; }
+    if (leaving) { L.chopper = leaving; leaving.gone = 0; leaving = null; return; }      // (it was on its way home: it turns back)
+    const g = cloneWithColors(models.lawChopper);
+    g.rotation.order = "YXZ";
+    const r = rig(g);
+    const rotor = findNodes(g, "Rotor")[0], tail = findNodes(g, "TailRotor")[0];
+    const light = searchlight(), { cone, pool, coneMat } = light;
     ctx.scene.add(g, cone, pool);
     const ch = { g, r, rotor, tail, cone, pool, coneMat, t: 0, thumpT: 0, gone: 0, hi: 26, y: 47,
         // it comes in from up the road, high, and swings in behind her (it used to appear over her head)
@@ -1443,25 +1457,14 @@ export function ensureChopper() {
             const rx = ch.poolX - ch.x, rz = ch.poolZ - ch.z, reach = Math.hypot(rx, rz);
             if (reach > 30) { ch.poolX = ch.x + rx * 30 / reach; ch.poolZ = ch.z + rz * 30 / reach; }
             px = ch.poolX; pz = ch.poolZ;
-            pool.position.set(px, 0.08, pz);
-            // a faint shaft by day, a proper spotlight cone at night
-            const night = nightness();
-            cone.visible = pool.visible = true;
-            coneMat.opacity = 0.035 + 0.2 * night;
-            pool.material.opacity = 0.22 + 0.6 * night;
-
-            const sx = ch.x, sz = ch.z, sy = y - 0.9;
-            const len = Math.hypot(px - sx, sy, pz - sz);
-            cone.position.set((sx + px) / 2, sy / 2, (sz + pz) / 2);
-            cone.scale.set(1, len, 1);
-            cone.lookAt(px, 0, pz); cone.rotateX(-Math.PI / 2);        // (its top, the small end, at the chopper)
+            light.aim(ch.x, y - 0.9, ch.z, px, pz, nightness());
             ch.thumpT -= dt;
             // the rotor: a located loop (behind / above her) once positional audio is up, else the flat thump
             if (!ch.sp && A.spatial.ready) ch.sp = A.spatial.loop("rotor", g);
             if (ch.thumpT <= 0) { ch.thumpT = 0.09; if (!ch.sp) X.rotorThump(0.5); }
             return true;
         },
-        dispose() { if (ch.sp) ch.sp = ch.sp.stop(); ctx.scene.remove(g, cone, pool); cone.geometry.dispose(); coneMat.dispose(); pool.material.dispose(); if (L.chopper === ch) L.chopper = null; if (leaving === ch) leaving = null; },
+        dispose() { if (ch.sp) ch.sp = ch.sp.stop(); ctx.scene.remove(g); light.dispose(); if (L.chopper === ch) L.chopper = null; if (leaving === ch) leaving = null; },
     });
 }
 /** Called off: the light goes out and it climbs away (it used to blink out of the sky). Nothing sees her from it any more. */

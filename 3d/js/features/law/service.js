@@ -9,7 +9,7 @@ import { ctx, setState, hook } from "../../core/ctx.js";
 import { startRun } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
-import { L, config, TUNE, beginChase, endChase, copNear, copSees, startFugitive, endFugitive, prisonClothes, rig, setRig,
+import { L, config, TUNE, beginChase, endChase, copNear, copSees, startFugitive, endFugitive, prisonClothes, rig, setRig, searchlight, nightness,
     notice, callIn, endBolo, changeLook, escape, spawnTrap, airUnit } from "./cops.js";
 import { REASON_CHARGES, CHARGE_DIALOGUE, CHARGE_DEFENSE, CHARGE_WEIGHT } from "./data.js";
 import { S, addWanted, clearLockup, fugitiveStars, bump } from "./rules.js";
@@ -210,6 +210,17 @@ export const law = {
         }
         return out.length ? out : null;
     },
+    /** …and who is on foot or in the air because of her: [kind 0 a dog · 1 a missile · 2 an officer, x×10, z×10, heading×1000, …] (≤ 6) or null. */
+    partyOut() {
+        const p = ctx.car && ctx.car.pos, H0 = ctx.streets && ctx.streets.debug && ctx.streets.debug.HEAT, out = [];
+        if (!p) return null;
+        const add = (k, x, z, h) => { if (out.length < 24 && Math.hypot(x - p.x, z - p.z) < 170 && [x, z, h].every(Number.isFinite)) out.push(k, Math.round(x * 10), Math.round(z * 10), ((Math.round(h * 1000) % 6283) + 6283) % 6283); };
+        for (const t of L.threats) if (t.obj) add(t.kind === "missile" ? 1 : 0, t.obj.position.x, t.obj.position.z, t.obj.rotation.y);
+        if (H0) for (const b of H0.blocks.slice(0, 1)) for (const c of b.cops) add(2, c.p.obj.position.x, c.p.obj.position.z, c.p.obj.rotation.y);
+        for (const o of (ctx.feds && ctx.feds.officers) || []) add(2, o.x, o.z, o.h);
+        return out.length ? out : null;
+    },
+    searchlight, nightness,
     /** The police helicopter over her, for the others' screens (coming, over her, on its way home): [x×10, z×10, heading×1000, height×10] or null. */
     partyChopper() {
         const c = airUnit();

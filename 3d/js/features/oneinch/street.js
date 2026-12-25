@@ -54,6 +54,7 @@ const O = c => ({ emoji: c.W.emoji, color: c.W.color, person: c.p }), tell = (c,
 export async function talkHim() {
     const c = V.him; if (V.busy || !c) return; V.busy = "him"; try { ctx.foot.clearSay(c.p.obj); } catch (e) { /* */ }
     try {
+        { const w = ctx.weave && ctx.weave.aside ? ctx.weave.aside("grubman") : ""; if (w) await tell(c, w); }
         if (S.end === "sells") return void await sell(c); if (S.end === "likes") { await tell(c, next("likes", LIKES.hi)); if (!S.said.gift) { S.said.gift = 1; const i = await ask(c, "Well? Sit or stand?", [LIKES.ask, "‹ I'll wait outside"]); if (i === 0) await tell(c, LIKES.no); await tell(c, LIKES.gift); try { ctx.perks && ctx.perks.give("charm", { from: "Mr. Grubman's tape" }); } catch (e) { /* */ } did("gift", {}); } return; }
         if (S.end === "wise") return void await wise(c); const m = mood(), L = DAY[m] || DAY.odd; await tell(c, next("t_" + m, L));
         const M = DAY.menu, r = rec(), rows = [[M.ask, async () => tell(c, next("t_" + m, L))]]; if (R.wantsExpert(S)) rows.push([M.expert, () => expert(c)]); rows.push([M.bye, null]); const i = await ask(c, S.moves ? "What are you looking at my floor for?" : "Everything's where I put it. You I didn't put.", rows.map(q => q[0])); if (i >= 0 && rows[i][1]) await rows[i][1](); void r;

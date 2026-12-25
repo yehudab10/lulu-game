@@ -50,7 +50,7 @@ let SPOTS = null, SPOTS_L = null, TEX = null, GEO = null, MAT = null;
 /** Where the dents go on the car model: a ray from outside onto the body at 6 places (left front, right rear, right front,
  *  left rear, the front bumper, the back bumper) → [{ p, n }] in the model's own frame. Once. */
 function spots(obj) {
-    const luft = !!obj.userData.luft, had = luft ? SPOTS_L : SPOTS; if (had) return had;      // (🛸 a body of its own — features/roadster: its own six places)
+    const luft = !!obj.userData.luft, had = luft ? SPOTS_L : SPOTS; if (had) return had;      // (🛸 a body of its own — features/roadster: its own six places, clear of the doors: one stayed in the air when the door swung)
     const tpl = luft ? obj : models.lulu;
     if (!tpl) return null;
     tpl.updateMatrixWorld(true);
@@ -58,7 +58,7 @@ function spots(obj) {
     const meshes = [];
     tpl.traverse(o => { if (o.isMesh && o.material && BODY.has(o.material.name)) meshes.push(o); });
     const rc = new THREE.Raycaster();
-    const want = luft ? [[-1, 0.7, -0.98], [1, 0.52, 0.72], [0, 0.5, 9], [1, 0.72, -1.72], [-1, 0.52, 0.72], [0, 0.5, 9]] : [[-1, 0.55, 1.15], [1, 0.6, -1.05], [1, 0.55, 1.25], [-1, 0.6, -1.2], [0, 0.5, 9], [0, 0.55, -9]];
+    const want = luft ? [[-1, 0.7, -1.16], [1, 0.52, 0.82], [0, 0.5, 9], [1, 0.72, -1.72], [-1, 0.52, 0.82], [0, 0.5, 9]] : [[-1, 0.55, 1.15], [1, 0.6, -1.05], [1, 0.55, 1.25], [-1, 0.6, -1.2], [0, 0.5, 9], [0, 0.55, -9]];
     const out = [];
     const nm = new THREE.Matrix3();
     for (const [sx, y, z] of want) {

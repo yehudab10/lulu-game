@@ -122,7 +122,7 @@ async function runFile(browser, base, file, run = {}) {
   const name = mod.name || file.replace(/\.js$/, "");
   const FAST = fastFor(mod);
   const page = fastPage(await browser.newPage({ viewport: VIEW || mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch, deviceScaleFactor: mod.deviceScaleFactor || undefined }), FAST);
-  if (VIEW) { const snap = page.screenshot; page.screenshot = async (o, ...a) => { const r = await snap(o, ...a);
+  if (VIEW) { const snap = page.screenshot.bind(page); page.screenshot = async (o, ...a) => { const r = await snap(o, ...a);
     for (const w of await page.evaluate(require("./lib/layoutaudit.js")).catch(() => [])) console.log(`    👀 ${path.basename((o && o.path) || "?", ".png")}: ${w}`); return r; }; }
   const newPage0 = browser.newPage;
   browser.newPage = async (...a) => fastPage(await newPage0.apply(browser, a), FAST);

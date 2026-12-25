@@ -15,7 +15,7 @@ import { ad, pagesDebug } from "./pages.js";
 import { printed, shmoozeDebug } from "./shmooze.js";
 import { bookDebug, hidden } from "./otherbook.js";
 import { clip } from "./clip.js";
-import { local, darkDebug } from "./dark.js";
+import { local, darkDebug, aside } from "./dark.js";
 import { streetDebug, X } from "./street.js";
 import { homeLetter, lateLetter, claimed, blanket, blanketSold, town, linksDebug } from "./links.js";
 
@@ -95,6 +95,8 @@ ctx.weave = {
     get jobs() { return live() && !abroad() && !holy(); },
     /** Who walks round City Hall at night since the couch (computer/gigs.js: the mayor's screensaver). */
     get guard() { return live() && S.told.guard ? L.guard : ""; },
+    /** Mr. Swain, Mr. Grubman or the sleeping boss's helper has heard of another of her stories: a line, once, or "" (dark.js). */
+    aside,
     card, alias, cold: () => live() && R.cold(S), knock, claimed, hidden: () => (live() && hidden() ? R.T.book.cut : 0), ad,
     debug: { S, F, LOG, R, L, SWITCH, tick, answer, asks, everybody: everybodyDebug, pages: pagesDebug, shmooze: shmoozeDebug, book: bookDebug, street: streetDebug, links: linksDebug, dark: darkDebug, X, reset() { Object.assign(S, R.blank(S.seed)); LOG.length = 0; } },
 };
