@@ -19,6 +19,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 14. Side jobs and the Parking Challenge told her to go out driving while she stood in Tel Aviv; Contacts said "On the road" there. (`phone/apps.js`, `onegame/index.js`, `community/calls.js`)
 15. On a Shabbos morning at the beach she said "Friday on the beach". (`telaviv/night.js`; check: `telaviv`)
 16. Words: the terminal doors' ✋ had none (GO IN), "Messages" named for two rows that live in "My stuff", a beach line at the wrong hour.
+17. **With a friend at the beach:** having a swim she stood ON the sea on the other's screen; on a rented scooter she ran at nine metres a second on nothing. (`telaviv/beach.js › sunk`, `scooter.js › pals`, `party/remote.js › poseWalker`; check: `abroadjoin`)
 
 ## Feature by feature (played how · found)
 | feature | played | found |
@@ -39,7 +40,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 | deadsea | floating, mud, paper, kiosk, reload | 7 |
 | rental | both ways on a phone, upright and wide, every stop, reload on the road and at the desk, Shabbos | 3, 4, 5, 10 |
 | sherut | all routes, pulled into it from the middle of every ✋ in both cities, taken out of it | 9 |
-| onpaper | flat, elevator, tank | 7 |
+| onpaper | Kobi, the columns, moving in, the elevator and the tank on a phone, left alone, pulled out | 7 |
 | sem | main house and dorm, every ✋, Shabbos | 7 |
 | dinner | What There Is: the long meal to its end, pulled out | nothing |
 | useit | with Israel's seats | 11 |

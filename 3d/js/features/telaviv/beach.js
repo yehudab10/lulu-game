@@ -368,6 +368,14 @@ function tick(dt) {
 // ── 🌊 swimming ──
 function F_() { return ctx.foot && ctx.foot.debug && ctx.foot.debug.F; }
 function endSwim() { B.wet = false; B.deep = false; B.slow = 1; if (B.ring) B.ring.visible = false; }
+/** How far down somebody is `past` metres into the sea (and how far she leans into the swim). */
+function sunk(past) {
+    const depth = Math.min(1.25, past * BEACH.DEPTH), bob = Math.sin(B.t * 2.4) * 0.05;
+    return depth >= BEACH.SWIM_AT ? { y: -0.67 + bob, rx: 1.05 } : { y: -depth * 0.75 + bob * 0.4, rx: 0 };
+}
+// (…her friends too: party/remote.js asks this for every walker it draws, else a friend having a swim stood on top of the water)
+const _sk = {};
+ctx.sinkAt = (x, z) => { if (!B.built || !inTlv()) return null; const past = toLocal(x, z, _sk).z - BEACH.SHORE; return past > 0.5 && Math.abs(_sk.x) < 1500 ? sunk(past) : null; };
 function swimTick(dt) {
     const F = F_(), L = herLocal();
     if (!F || !L || !F.lulu || ctx.state !== "footRun" || F.phase !== "walk") { if (B.wet) endSwim(); return; }
@@ -390,9 +398,9 @@ function swimTick(dt) {
     B.deep = deep;
     B.slow = deep ? BEACH.SWIM : 1 - (1 - BEACH.WADE) * Math.min(1, depth / BEACH.SWIM_AT);
     // her figure: sunk to the waist, then to the shoulders and pitched forward into a swim, bobbing on the swell
-    const o = F.lulu.obj, bob = Math.sin(B.t * 2.4) * 0.05;
-    if (deep) { o.rotation.x = 1.05; o.position.y = -0.62 + bob; }
-    else o.position.y = 0.05 - depth * 0.75 + bob * 0.4;
+    const o = F.lulu.obj, w = sunk(past);
+    if (deep) o.rotation.x = w.rx;
+    o.position.y = 0.05 + w.y;
     // the ring she makes on the water
     if (B.ring) { B.ring.visible = true; B.ring.position.set(o.position.x, 0.1, o.position.z); const s = 1 + 0.25 * Math.sin(B.t * 3); B.ring.scale.set(s, 1, s); }
 }
