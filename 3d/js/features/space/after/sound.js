@@ -11,14 +11,14 @@ import { T as AT } from "../path.js";
 
 const E = 0.0001, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u => { u = clamp(u); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a);
 /** How loud each bed may get (gain at its fullest). One place to turn. */
-export const LEVEL = { low: 0.74, mid: 0.30, air: 0.085, rattle: 0.020, seat: 0.30, fans: 0.016, relay: 0.020, wind: 0.055, pumps: 0.050, bubble: 0.030, roar: 0.63, hiss: 0.060, cloth: 0.075, creak: 0.030, birds: 0.020, crack: 0.42, venting: 0.024 };
+export const LEVEL = { low: 0.74, mid: 0.30, air: 0.085, rattle: 0.020, seat: 0.30, fans: 0.016, relay: 0.020, wind: 0.055, pumps: 0.050, bubble: 0.030, roar: 0.59, hiss: 0.060, cloth: 0.075, creak: 0.030, birds: 0.020, crack: 0.42, venting: 0.024 };
 let A = null, O = null, was = null, mute = 0, buf = null;
 
 // ── the stuff it's made of ──
-/** Three noises, made once: brown (the deep one), white, and cracks (a few dozen a second: what makes a fire sound big). Each ends the way it begins. */
+/** Three noises, made once: brown (the deep one), white, and cracks (a few dozen a second: what makes a fire sound big). Each ends the way it begins. The deep one always comes out equally strong, its tops rounded: no fire is louder than another by luck. */
 function noises(a) {
     if (buf && buf.sr === a.sampleRate) return buf; const sr = a.sampleRate, n = Math.floor(sr * 3.7), fx = Math.floor(sr * 0.3), make = f => { const b = a.createBuffer(1, n, sr), d = b.getChannelData(0); f(d); for (let i = 0; i < fx; i++) { const u = i / fx; d[i] = d[i] * Math.sqrt(u) + d[n - fx + i] * Math.sqrt(1 - u); } return b; };
-    buf = { sr, len: (n - fx) / sr, brown: make(d => { let q = 0; for (let i = 0; i < n; i++) { q = (q + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = q * 3.4; } }), white: make(d => { for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }), cracks: make(d => { let k = 0, s = 1; for (let i = 0; i < n; i++) { if (Math.random() < 34 / sr) { k = 0.35 + Math.random() * 0.65; s = Math.random() < 0.5 ? -1 : 1; } k *= Math.pow(0.9984, 44100 / sr); d[i] = k * (Math.random() * 1.4 - 0.2) * s; } }) }; return buf;
+    buf = { sr, len: (n - fx) / sr, brown: make(d => { let q = 0; for (let i = 0; i < n; i++) { q = (q + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = q; } let m = 0; for (let i = 0; i < n; i++) m += d[i] * d[i]; const g = 0.2 / Math.sqrt(m / n); for (let i = 0; i < n; i++) d[i] = 0.62 * Math.tanh(d[i] * g / 0.62); }), white: make(d => { for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }), cracks: make(d => { let k = 0, s = 1; for (let i = 0; i < n; i++) { if (Math.random() < 34 / sr) { k = 0.35 + Math.random() * 0.65; s = Math.random() < 0.5 ? -1 : 1; } k *= Math.pow(0.9984, 44100 / sr); d[i] = k * (Math.random() * 1.4 - 0.2) * s; } }) }; return buf;
 }
 /** A rig: beds on one road to the ear. bed(noise, filter, Hz, Q) → { S, F, G }. */
 function rig() {
