@@ -5,26 +5,13 @@
 import { ctx } from "../../core/ctx.js";
 import { L, stats, soundsOn } from "./common.js";
 import { play } from "./sounds.js";
-import { point, KIND, RATE } from "./steps.js";
-import { puddleAt } from "./puddles.js";
+import { point, KIND, RATE, groundOf, friendly } from "./steps.js";
 
 export const FR = { uids: [], listT: 0, near: 0, steps: 0, ph: new Map(), surfT: new Map(), surf: new Map(), fake: null };
 /** Tests: a stand-in for ctx.party ({ active, uid, members(), remoteCar(uid) }) — a real party needs two pages + a relay. */
 export function fakeParty(p) { FR.fake = p || null; FR.listT = 0; FR.ph.clear(); return !!FR.fake; }
 const R = 26, N = 4;
 
-function surfaceAt(x, z, y) {
-    if (y > 0.3) return y > 0.85 ? "metal" : "wood";
-    if (puddleAt(x, z) > 0.25) return "puddle";
-    let s = "asphalt";
-    if (L.town && ctx.town.hideSpot) {
-        const r = ctx.town.hideSpot(x, z), k = r && r.spot;
-        s = k === "walk" ? "concrete" : k === "yard" || k === "mall" ? "grass" : "asphalt";
-    } else if (!L.town) s = "gravel";             // the highway on foot: the verge, mostly
-    if (L.snow && s !== "metal") return "snow";
-    if ((s === "concrete" || s === "asphalt") && L.wet > 0.35) return "wet";
-    return s;
-}
 export function tickFriendSteps(dt) {
     const P = FR.fake || ctx.party;
     FR.near = 0;
@@ -39,11 +26,12 @@ export function tickFriendSteps(dt) {
         const dx = rc.x - L.x, dz = rc.z - L.z;
         if (dx * dx + dz * dz > R * R) { FR.ph.set(uid, 0); continue; }
         n++;
+        if (rc.walker.obj && rc.walker.obj.isObject3D) { friendly(rc.walker); FR.steps = stats.friendSteps || 0; continue; }      // (drawn: her own feet say when — steps.js; the rest is a stand-in's clock)
         const air = (rc.footY || 0) > 0.05 && (rc.anim === 10);
         const v = Math.hypot(rc.vx || 0, rc.vz || 0);
         if (air || (rc.anim !== 0 && rc.anim !== 3) || v < 0.4) { FR.ph.set(uid, 0); continue; }
         let t = (FR.surfT.get(uid) || 0) - dt;
-        if (t <= 0) { t = 0.3; try { FR.surf.set(uid, surfaceAt(rc.x, rc.z, rc.footY || 0)); } catch (e) { FR.surf.set(uid, "asphalt"); } }
+        if (t <= 0) { t = 0.3; try { FR.surf.set(uid, groundOf(rc.x, rc.z, rc.footY || 0)); } catch (e) { FR.surf.set(uid, "asphalt"); } }
         FR.surfT.set(uid, t);
         const before = FR.ph.get(uid) || 0, ph = before + dt * (2.2 + v * 2.4);
         FR.ph.set(uid, ph);

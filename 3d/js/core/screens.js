@@ -502,6 +502,7 @@ export function applyUiSettings() {
 
 // ── pause overlay ────────────────────────────────────────────────────────
 let pauseFocus = null, padLost = false;
+let under = null;      // (the state whose own card lies under the pause menu: hud.js › stashScreen)
 export function pause() {
     const def = ctx.states[ctx.state];
     if (ctx.paused || !def || !(def.pausable || ctx.pauseHatch)) return;     // (pauseHatch: features/unstuck — a hung scene)
@@ -511,12 +512,14 @@ export function pause() {
     A.updateEngine(0, 0, 0, 0, false, false);
     A.duckMusic(0.12);
     ui("open");
+    under = null; if (H.screenOpen()) { H.stashScreen(); under = ctx.state; }
     showPauseMenu();
     emit("pause", { paused: true });
 }
 export function resume() {
     if (!ctx.paused) return;
-    H.hideScreen();
+    if (!(under && under === ctx.state && H.unstashScreen())) H.hideScreen();
+    under = null;
     ctx.paused = false;
     padLost = false;
     ui("close");

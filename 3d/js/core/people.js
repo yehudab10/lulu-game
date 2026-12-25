@@ -9,6 +9,8 @@
 //   scene.add(bubbe.obj);
 //   bubbe.update(dt, { walk: speed_m_s, wave: true, talk: true, cheer: false, sit: false });
 import * as THREE from "three";
+import { BODY, handsOf, clapped, SAT } from "./bodysound.js";
+import { groove } from "../beats.js";
 import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
 import { oneDraw } from "./onedraw.js";
@@ -208,6 +210,7 @@ export class Person {
             if (n) { this.limbs[p] = n; n.userData.base = n.quaternion.clone(); n.userData.basePos = n.position.clone(); }
         }
         this.phase = Math.random() * 6;
+        this.groove = { g: null }; this.lead = Math.random() < 0.5 ? -1 : 1;          // (dancing: where on the beat · which arm first)
         this.t = Math.random() * 10;
         this.waveT = 0;
         this.action = null;        // a gesture in progress: { name, fn, t, dur } (act())
@@ -273,15 +276,20 @@ export class Person {
         const L = this.limbs;
         const walk = opts.walk || 0;
         const swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0;
-        if (swing) this.phase += dt * stepRate(walk, swing, L.Leg_L ? L.Leg_L.userData.basePos.y * this.obj.scale.y : 0.8);
+        if (swing) {
+            const was = this.phase; this.phase += dt * stepRate(walk, swing, L.Leg_L ? L.Leg_L.userData.basePos.y * this.obj.scale.y : 0.8);
+            // (a foot comes down where the leg is furthest forward: a quarter turn and every half one after it)
+            if (BODY.foot !== null && dt > 0 && !opts.air && !opts.sit && Math.floor(this.phase / Math.PI + 0.5) !== Math.floor(was / Math.PI + 0.5)) BODY.foot(this, walk, 1);
+        }
         const s = Math.sin(this.phase);
         const breathe = Math.sin(this.t * 2.2) * 0.015;
         const leg = swing ? stride(this.phase) * swing : 0;
         let legL = leg, legR = -leg, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06;
         const pk = poseKey(opts), air = opts.air, talk = (pk & TALK) !== 0;          // (what's asked, read once: options come in many shapes, each look costs)
+        const was = this.groove.g, beat = pk & (DANCE | CLAP) ? groove(this.groove, dt) : (this.groove.g = null, 0);          // (what's playing sets the pace: beats.js)
         if (pk & SIT) { legL = legR = -1.4; armL = armR = -0.5; }
         if (pk & DANCE) {
-            const d = Math.sin(this.t * 7);
+            const d = Math.cos(Math.PI * beat) * this.lead;          // (an arm's height, a foot, on every beat)
             armL = -2.4 + d * 0.4; armR = -2.4 - d * 0.4; armLz = 0.4; armRz = -0.4;
             legL = d * 0.25; legR = -d * 0.25;
         }
@@ -289,7 +297,7 @@ export class Person {
         if (pk & WAVE) { armR = -2.6; armRz = -0.35 + Math.sin(this.t * 9) * 0.45; }
         if (pk & POINT) { armR = -1.5; armRz = -0.05; }
         if (pk & STOP) { armL = armR = -1.55; armLz = 0.18; armRz = -0.18; }
-        if (pk & CLAP) { const c = 0.5 + Math.sin(this.t * 15) * 0.5; armL = armR = -1.25; armLz = 0.3 - c * 0.5; armRz = -armLz; }
+        if (pk & CLAP) { const c = 0.5 + Math.cos(2 * Math.PI * beat) * 0.5; armL = armR = -1.25; armLz = 0.3 - c * 0.5; armRz = -armLz; }
         if (pk & FACEPALM) { armR = -2.55; armRz = 0.55; }
         if (pk & CUFFS) { armL = armR = CUFFED.arm; armLz = -CUFFED.z; armRz = CUFFED.z; }
         if (air) {
@@ -313,6 +321,7 @@ export class Person {
             this.seenAt = performance.now(); this.seenN = 8;
             if (!this.inLive) { this.inLive = true; IDLE_LIVE.list.push(this); }
         }
+        if (pk & CLAP && BODY.hand !== null && dt > 0 && was != null && clapped(was, beat)) BODY.hand(this, "clap");
         const posed = (pk & ~(SIT | TALK)) !== 0 || air;
         this.idleSit = (pk & SIT) !== 0;
         if (IDLE.on && this.idleOn !== false && opts.idle !== false && walk <= 0.05 && !posed) {
@@ -411,6 +420,7 @@ export class Person {
             const a = this.action;
             a.t += dt;
             const k = a.t / a.dur;
+            if (BODY.hand !== null && dt > 0) handsOf(this, a.name, k - dt / a.dur, k);
             if (k >= 1) this.action = null;
             else {
                 const w = actWeight(a.t, a.dur), g = _g;
@@ -449,7 +459,8 @@ export class Person {
         }
         A[0] = legL; A[1] = legR; A[2] = armL; A[3] = armR; A[4] = armLz; A[5] = armRz; A[6] = lean; A[7] = sway; A[8] = turn;
         if (F.sit !== to) {
-            F.sit = to ? Math.min(1, F.sit + dt / SIT_S) : Math.max(0, F.sit - dt / SIT_S);
+            const was = F.sit; F.sit = to ? Math.min(1, was + dt / SIT_S) : Math.max(0, was - dt / SIT_S);
+            if (was < SAT && F.sit >= SAT && BODY.sit !== null && dt > 0) BODY.sit(this);
             lean += Math.sin(Math.PI * F.sit) * 0.34;          // (down or up: her weight goes forward over her feet)
             this.low = sitDrop(smooth01(F.sit));
         } else if (this.low !== (to ? 0.35 : 0)) this.low = to ? 0.35 : 0;
@@ -462,7 +473,7 @@ export class Person {
             const bob = walk > 0.05 ? Math.abs(Math.cos(this.phase)) * 0.035 * Math.min(1, walk) : 0;
             L.Body.position.copy(L.Body.userData.basePos);
             L.Body.position.y += bob + breathe + (talk && !own ? Math.abs(Math.sin(this.t * 12)) * 0.01 : 0) - low;
-            _r[0] = pk & FACEPALM ? 0.2 : talk && !own ? Math.sin(this.t * 6) * 0.03 : 0; _r[1] = pk & DANCE ? Math.sin(this.t * 7) * 0.12 : pk & FACEPALM ? Math.sin(this.t * 5) * 0.06 : 0;
+            _r[0] = pk & FACEPALM ? 0.2 : talk && !own ? Math.sin(this.t * 6) * 0.03 : 0; _r[1] = pk & DANCE ? Math.cos(Math.PI * beat) * this.lead * 0.12 : pk & FACEPALM ? Math.sin(this.t * 5) * 0.06 : 0;
             rot(L.Body);
         }
         // arms ride along with the body's sit offset
