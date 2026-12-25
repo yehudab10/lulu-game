@@ -18,11 +18,12 @@ import * as Train from "./training.js";
 export const RUN = { sweep: o => Floor.sweep(o), pane: Floor.pane, cow: Floor.cow, hoses: Ground.hoses, check: Ground.check, count: Ground.count, spin: Train.spin, soup: Train.soup, wall: Train.wall, suit: Train.suit };
 
 /** 📍 She walks there herself: a light over the place, one line on the screen. → she's there | not (she left, somebody's after her) */
+export const WALK = { on: 0 };
 export function goTo(at, what) {
     return new Promise(done => {
         const P = PLACES[at] || at, f = ctx.space.frame(), w = f.w(P.x, 0, P.z), me = () => ctx.foot.debug.F.pos, far = () => Math.hypot(me().x - w.x, me().z - w.z); if (X.quick || far() < 7) return done(true);
-        const el = document.createElement("div"); el.className = "earn-chip day-chip"; el.textContent = `🚀 ${what}`; H.hudSlot("left").appendChild(el); H.objective(el, { prio: H.OBJ.timed, id: "space:way", icon: "🚀", at: () => ({ x: w.x, z: w.z }) }); let t = 0; const d0 = far();
-        const id = setInterval(() => { t += 0.1; const out = v => { clearInterval(id); el.remove(); hideBeacon("space:way"); done(v); }; if (ctx.state !== "footRun") { if (ctx.state === "paused" || ctx.dialogOpen) return; return out(false); } const l = far(); if (JB.skip) { JB.skip = false; ctx.foot.debug.F.pos.set(w.x, 0, w.z); return; } if (l < 4.2) return out(true); if (l > d0 + 70 || !ctx.space.live() || (ctx.foot.chasing && ctx.foot.chasing())) return out(false); beacon("space:way", w.x, w.z, "#2F8F8B", 1.2, 18); }, 100);
+        const el = document.createElement("div"); el.className = "earn-chip day-chip"; el.textContent = `🚀 ${what}`; H.hudSlot("left").appendChild(el); H.objective(el, { prio: H.OBJ.timed, id: "space:way", icon: "🚀", at: () => ({ x: w.x, z: w.z }) }); let t = 0; const d0 = far(); WALK.on++;
+        const id = setInterval(() => { t += 0.1; const out = v => { WALK.on--; clearInterval(id); el.remove(); hideBeacon("space:way"); done(v); }; if (ctx.state !== "footRun") { if (ctx.state === "paused" || ctx.dialogOpen) return; return out(false); } const l = far(); if (JB.skip) { JB.skip = false; ctx.foot.debug.F.pos.set(w.x, 0, w.z); return; } if (l < 4.2) return out(true); if (l > d0 + 70 || !ctx.space.live() || (ctx.foot.chasing && ctx.foot.chasing())) return out(false); beacon("space:way", w.x, w.z, "#2F8F8B", 1.2, 18); }, 100);
     });
 }
 

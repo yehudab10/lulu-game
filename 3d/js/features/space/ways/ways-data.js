@@ -37,7 +37,8 @@ export const CROOK = {
 };
 /** 📦 Mutty at the fence buys things that have BEEN UP. She sews them into the suit before she goes: each one more is worth a little less and shows a little more; his table fills up too. */
 export const PARCEL = { pay: 124, less: 0.87, sew: 0.011, slack: 1.62, shelf: 0.035, clear: 420, room: 8 };
-/** 📞 a very important phone call (nobody is hurt, nobody is shut in, she has a lovely afternoon). */
+/** 📄 What Mr. Presser's papers cost at Getsh's · 🎂 what a cake for a very important speaker costs (the prank's bill, it comes to Yitta, and Yitta comes to her). */
+export const PAPERS = 45, CAKE = 180;
 export const MINS = { crook: 14, flight: 8 };
 
 /** 🔩 The screw off the floor. */
@@ -49,5 +50,5 @@ export const YARD = { x: 6, z: 26, wash: { x: 9.2, z: 32.3 }, balls: { x: 0.2, z
 export const PLACES = {
     tower: { x: 47, z: -58, h: 0 }, spin: { x: 2.5, z: 21.7, h: 0, y: 0.07 }, soup: { x: 10.7, z: 28.3, h: -1.5708, y: 0.07 }, wall: { x: 9.8, z: 21, h: 0, y: 0.07 }, suit: { x: 5, z: 30.6, h: 3.1416, y: 0.07 },
     sweep: { x: -76, z: 48, h: 0, y: 0.05 }, pane: { x: -51, z: 60, h: 0, y: 0.05 }, cow: { x: 14, z: 4, h: 0 }, hoses: { x: 9.5, z: -55, h: -1.3, y: 0.06 }, check: { x: 16.5, z: 48, h: 0, y: 0.045 }, count: { x: 10, z: 48, h: 0, y: 0.045 },
-    mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -30, z: 60, h: 0 }, crate: { x: -36, z: -2, h: 0 }, gate: { x: -52, z: 127, h: 0 }, zev: { x: 25, z: 62, h: -0.13 }, little: { x: 33, z: 62, h: -0.17 }, ribbon: { x: 15, z: 66, h: -0.2 }, photo: { x: 27, z: -9, h: -0.2 }, tape: { x: 37, z: 72, h: -0.2 },
+    mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -36, z: 62, h: 0 }, crate: { x: -38, z: 8, h: 0 }, gate: { x: -38.5, z: 121, h: 0 }, call: { x: 20, z: 42, h: 0 }, stuff: { x: -18.5, z: 124.6, h: 0 }, chase: { x: -18, z: 73.3, h: 1.5708 }, zev: { x: 25, z: 62, h: -0.13 }, little: { x: 33, z: 62, h: -0.17 }, ribbon: { x: 15, z: 66, h: -0.2 }, photo: { x: 27, z: -9, h: -0.2 }, tape: { x: 37, z: 72, h: -0.2 },
 };

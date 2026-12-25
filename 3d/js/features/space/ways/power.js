@@ -2,6 +2,7 @@
 import { ctx } from "../../../core/ctx.js";
 import { FAVOR } from "./ways-data.js";
 import { POWER } from "./ways-lines.js";
+import { SHADY } from "./crook-lines.js";
 import { tell } from "./talk.js";
 import { soon } from "./load.js";
 import { saveSoon } from "../../../core/save.js";
@@ -19,9 +20,9 @@ export function offers(at, who) {
     if (at === "control") add("photo", "tzenner", POWER.photo, S.photo ? () => tell("tzenner", POWER.photoDone, "nod") : k >= FAVOR.photo ? play("tzenner", m => m.Power.photoDay()) : () => tell("tzenner", POWER.photoNo, "shrug"));
     if (at === "shaya" && !S.nephew) add("nephew", "shaya", POWER.seat, k >= FAVOR.nephew ? play("shaya", m => m.Power.tapeDay()) : () => tell("shaya", POWER.seatNo, "no"));
     if (minds("besen") && at === "hangar") add("sorry", "besen", POWER.sorry.besen, play("besen", m => m.Power.sweepUp()));
-    for (const id of ["yitta", "shaya"]) if (minds(id) && at === id) add("sorry", id, has(id) ? POWER.sorry[id] : POWER.say, () => (has(id) ? even(id) : tell(id, POWER.notYet[id], "no")));
+    for (const id of ["yitta", "shaya"]) if (minds(id) && at === id && !(id === "yitta" && S.bill)) add("sorry", id, has(id) ? POWER.sorry[id] : POWER.say, () => (has(id) ? even(id) : tell(id, POWER.notYet[id], "no")));
     return L;
 }
 export async function even(id) { PW.S.minds[id] = 0; saveSoon(); PW.note("favor", "even", { who: id }); await tell(id, POWER.made[id], "nod"); }
 /** The first word somebody sore has for her instead of hello. */
-export const sore = id => (minds(id) ? POWER.mind[id] : null);
+export const sore = id => (minds(id) ? (id === "yitta" && PW.S.bill ? SHADY.cakeMind : POWER.mind[id]) : null);

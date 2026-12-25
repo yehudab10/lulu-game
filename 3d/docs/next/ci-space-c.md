@@ -1,6 +1,6 @@
 # ci/space-c: the ways in (`features/space/ways/`)
 
-Built: **the job, rich, powerful**. Next, in order: crooked · friends' offers (their numbers and sums are in `ways-data.js` / `rules.js`, tested; no scene yet).
+Built: **the job, rich, powerful, crooked**, and what friends need from here.
 
 ## Files
 `index.js` the service `ctx.space.ways`, `board()`, the hooks · `job.js` the careers row, the shift, moving up, the screw · `floor.js` rank 1 (floor, window, cow) · `ground.js` rank 2 (hoses, checklist, count) · `training.js` rank 3 (chair, soup, wall, suit; `overalls()`, `dress()` = the long suit on her own skinned body) · `stage.js` one played scene (`play()`), the hand, the lens, the people of a scene, sounds · `folk.js` who stands about · `props.js` things · `ways-data.js` numbers · `ways-lines.js` words · `rules.js` sums (pure).
@@ -23,6 +23,17 @@ Somebody asks when her standing is there (power's rungs; asked too early, a pers
 | the photo | Mrs. Tzenner | steps into the frame and poses; the Polaroid is a real picture of it; the "photo seat" leaves with her in it | Yitta, she was next | after the next flight home: a sticker from up there |
 | the nephew's seat | Shaya | peels his tape slowly, rubs hers on | Shaya | after the next flight home: a spoon that was up there |
 
+## Crooked (`crook.js` at the start of the game, `crookplay.js` on the site, words `crook-lines.js`)
+Everything here is found or heard, never listed. Each trick is played by hand; how well it goes sets the odds that somebody looks twice (`rules.js › seen`), and so do faces that remember (heat, it cools by itself) and kugel up the sleeves (`rattles`). The verdict is said there and then, by the person standing there.
+| trick | where | she does | fooled |
+|---|---|---|---|
+| the suit | a laundry cart on the grass | stretches along with the crew in a suit that says MOISH: ↑ ← → ↓ | Zanvil: "it was three last year" |
+| the papers (45 at Getsh's, Mr. Presser made them, good once) | the gate | keeps a thumb on the silly lines while Zanvil reads | Zanvil loves a stamp |
+| the soup crate | by the hangar | puts eleven jars out while Faivish's back is turned, till the scale says forty | Faivish; role `stow` |
+| the call | Getsh's idea, behind the washing | the Library of Elbows, played on a lid, a glass, a fan and a duck | Yitta: a speech, a cake, a lovely afternoon. The seat is Lulu's; after the flight Yitta has the bill for the cake (180) and no hello till it's paid |
+| things for Getsh | the fence, only without a ticket | stuffs kugel into a suit until she says enough; every one shows | paid when they've been up, less when his blanket is full |
+**Seen through**: Zanvil or Faivish says what he saw, and runs after her with a list, sixty-one years old; she hops buckets and hoses. Caught: he stands a step away and has to breathe first, asks what to do with her, and then it's `ctx.law.arrest([charge], { onFoot })`. Away: `ctx.law.addWarrant([charge])` ("how do you SPELL it?"). Kugel in the suit is gone and a charge of its own. Court lines are added to law's lists at boot, the way robbery's and evil's are.
+
 ## Hooks: `space:way { id, step, … }`
 | step | when | now |
 |---|---|---|
@@ -30,7 +41,8 @@ Somebody asks when her standing is there (power's rungs; asked too early, a pers
 | `promoted` `{ rank }` | a person says so | fires |
 | `invited` `{ friend, seat }` | a friend from `ways.near()` goes up with her or into mission control | fires from `board()`; `near` is D's to set |
 | `seat` `{ role }` · `launch` | bought or given a seat · her own launch | fire |
-| `caught` `{ charge }` · `aboard` | seen through · sneaked in | names fixed; fire with the crooked ways |
+| `caught` `{ charge, trick, who }` · `away` · `aboard` `{ trick, n }` (id `crooked`) | seen through · and got away · nobody looked twice | fire |
+| `sewn` · `sold` `{ n, pay }` (id `parcels`) · `seat` / `even` (id `call`) | kugel for Getsh · the Library of Elbows, and its bill paid | fire |
 | `bought` · `painted` · `late` · `even` (id `own`) | her rocket is hers · new paint · two weeks behind · paid again | fire: **the site should repaint the rocket** |
 | `asked` · `cut` · `minds { who }` · `even { who }` | favors, and who is sore or not any more | fire |
 Finer: `quit`, `fired`, `flew`, `back`, `stayed`, `flown { grade }`, each piece of work by its name `{ grade }`; id `screw`: `found / faivish / kept / sold`.
@@ -38,7 +50,7 @@ Finer: `quit`, `fired`, `flew`, `back`, `stayed`, `flown { grade }`, each piece 
 ## For the others
 - **A**: your people call `ways.talk(id, at)` (hello + what they have) or `ways.offers(at, id)`; at = gate, control, hangar, zev, tower. `site.person(id)` → the figure you have standing: the scenes hide it while their own copy plays, dialogs frame it, and my stand-ins stay away. Coach Springer + Yitta (6, 26) and Getsh by the fence (−14, 126) are mine. Where scenes stand: `ways-data.js › PLACES`; keep about 4 m round each clear.
 - **B**: `dress(person)` in `training.js` puts the long suit on a person and returns its undoing: take it if you like it.
-- **D**: `ways.near = () => [{ id, name }]`, `ways.seats()`, `ways.add(fn)`, `ways.ticket`.
+- **D**: `ways.near = () => [{ id, name }]`, `ways.seats()`, `ways.add(fn)`, `ways.ticket` (an owner and a captain count as having a seat, so they can ask a friend along; an owner can also go up from the tower).
 
 ## Money
 Benchmark clean. Five ranks inside every other career's range a minute. The crooked numbers follow golden rule 5 › "Work played WELL pays" (the careful one a little ahead); see `spacemoney`'s printed table. One number moves them all: `PARCEL.pay`.

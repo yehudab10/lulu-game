@@ -28,7 +28,7 @@ for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => { if (
 addTouchButton({ id: "spaceStop", emoji: "↩️", label: UI.stop, action: "back", visible: () => !!X.on && !X.on.stay && ctx.state === "footRun" && !ctx.dialogOpen });
 
 // (in a scene the whole picture is hers to touch: no stick, no JUMP; on its side the line lies low, where the stick would be)
-const css = document.createElement("style"); css.textContent = "body.space-way #stickZone, body.space-way #footPad { display: none !important; } @media (min-aspect-ratio: 1/1) { body.touch.space-way .hud-slot.bottom { bottom: max(12px, env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); transform: none; align-items: flex-start; } body.touch.space-way .hud-slot.bottom .prompt { white-space: normal; text-align: center; max-width: 300px; } }"; document.head.appendChild(css);
+const css = document.createElement("style"); css.textContent = "body.space-way #stickZone, body.space-way #footPad, body.space-way .foot-goal, body.space-errand .foot-goal { display: none !important; } @media (min-aspect-ratio: 1/1) { body.touch.space-way .hud-slot.bottom { bottom: max(12px, env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); transform: none; align-items: flex-start; } body.touch.space-way .hud-slot.bottom .prompt { white-space: normal; text-align: center; max-width: 300px; } }"; document.head.appendChild(css);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _ray = new THREE.Raycaster(), _pl = new THREE.Plane(), _n2 = new THREE.Vector2();
 
 /** A person of the scene: stands, turns, talks, walks where he is told. In the scene's metres. */

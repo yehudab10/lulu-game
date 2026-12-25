@@ -10,6 +10,7 @@ export const fmt = n => Math.round(n).toLocaleString("en-US");
 const play = async fn => { const m = await soon("zev"); return m ? fn(m) : null; };
 /** What she'd have to be shown to look at a price like that is his business, not a greyed row: anyone may ask. */
 export function offers(at) {
+    if (at === "tower") return RB.S.own ? [{ id: "mine", label: RICH.mine.up(fmt(OWN.fuel)), act: () => play(m => m.Rich.fuel()) }] : [];      // (where a friend waits for her; Mr. Volt says his line by phone)
     if (at !== "zev") return []; const S = RB.S, L = [], add = (id, label, act) => L.push({ id, label, act: () => play(act), who: "zev" });
     if (!S.own) { add("seat", RICH.seat, m => m.Rich.seat()); add("own", RICH.own, m => m.Rich.buy()); } else { add("up", RICH.mine.up(fmt(OWN.fuel)), m => m.Rich.fuel()); add("paint", RICH.mine.paint(fmt(OWN.repaint)), m => m.Rich.paint(true)); }
     return L;
