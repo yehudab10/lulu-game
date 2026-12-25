@@ -4,12 +4,14 @@
 //   const it = steps(tier); … it.next() … the last value = { group, far, near, inside, … parts that move, solid: [[x, z, r, kind, top]] }.   Meshes: ground · things (far) · things (near, small) · inside the hangar · boards · room ·
 //   globe · flags · lift · arm · barrier · dish · beams.  Everything in the site's own metres (data.js › SITE).
 import * as THREE from "three";
+import { noise } from "./fx.js";
 import { SITE } from "../data.js";
 import { Parts, pipe } from "./parts.js";
 import { siteMat } from "./mat.js";
 import { boards, uvOf } from "./art.js";
 import { hullR, partShip } from "./rocket.js";
-import { BOARD, C, CONTROL, CRAWL, CROSS, FLOODS, GATE, HANGAR, LAMPS, LOT, PAD, SHOP, STALL, STAND, TOWER } from "./site-data.js";
+import { casts, lawn } from "./light.js";
+import { BOARD, C, CONTROL, CRAWL, CROSS, FLOODS, GATE, HANGAR, LAMPS, LOT, PAD, SHOP, STALL, STAND, TOWER, YARD } from "./site-data.js";
 
 const TAU = Math.PI * 2;
 /** Painted boards: quads with a corner of the sheet. a → b → c → d from the bottom left, seen from the front. */
@@ -39,6 +41,8 @@ function* ground(B) {
     yield; B.way([[-6, -4], [-22, -36], [-40, -78], [CROSS.x, CROSS.z + 12]], 5, C.gravel, 20);
     yield; conc(() => { B.disc(PAD.x, PAD.z, 30, C.stone, 44); B.disc(CROSS.x, CROSS.z, 17, C.stone, 40); });
     yield; B.ring(PAD.x, PAD.z, 28.3, 29.1, C.mustard, 44); for (let i = 0; i < 44; i += 2) { const a = i / 44 * TAU, b = (i + 1) / 44 * TAU, p = (r, t) => [PAD.x + Math.sin(t) * r, PAD.z + Math.cos(t) * r]; B.flat([p(28.3, a), p(29.1, a), p(29.1, b), p(28.3, b)], C.ink); }
+    // the training yard: raked sand with a painted edge
+    yield; { const y = YARD; B.rect(y.x - y.r, y.x + y.r, y.z - y.r, y.z + y.r, C.cream); B.rect(y.x - y.r + 0.18, y.x + y.r - 0.18, y.z - y.r + 0.18, y.z + y.r - 0.18, C.gravel); B.way([[y.x - y.r, y.z], [y.x - y.r - 5, y.z + 4], [-8, 44], [-8, 55]], 2.2, C.gravel, 14); }
     // the X: two crossed brooms on a plate as wide as a house
     yield; const X = CROSS, r = X.r; B.disc(X.x, X.z, r + 1.6, C.mustard, 40); B.disc(X.x, X.z, r + 1, C.teal, 40); B.ring(X.x, X.z, r - 0.6, r - 0.2, C.cream, 40);
     yield; for (const s of [-1, 1]) { const a = s * 0.7, T = (u, v) => [X.x + (u * Math.cos(a) - v * Math.sin(a)), X.z + (u * Math.sin(a) + v * Math.cos(a))]; B.flat([T(-0.55, -9.3), T(0.55, -9.3), T(0.55, 3.4), T(-0.55, 3.4)], C.cream); B.flat([T(-1.1, 3), T(1.1, 3), T(2.9, 8.9), T(-2.9, 8.9)], C.mustard); for (let k = -2; k <= 2; k++) B.flat([T(k * 0.4 - 0.05, 4.6), T(k * 0.4 + 0.05, 4.6), T(k * 1.05 + 0.08, 8.8), T(k * 1.05 - 0.08, 8.8)], C.brass); B.flat([T(-1.35, 2.5), T(1.35, 2.5), T(1.45, 3.7), T(-1.45, 3.7)], C.tomato); }
@@ -176,6 +180,14 @@ function* field(F, D, T, S) {
     // little lights round the edge of the target
     yield; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, x = X.x + Math.sin(a) * 18.6, z = X.z + Math.cos(a) * 18.6; D.ball(x, 0.22, z, 0.24, "#FFE7A8", { glow: 2.2, n: 6 }); }
 }
+/** Coach Springer's yard: open, flat, nothing in it (what the training needs, the training brings). A low fence with one way in, a string of pennants no higher than a person. */
+function* yard(F, D, S) {
+    const y = YARD, r = y.r, P = [[-r, -y.gap], [-r, -r], [r, -r], [r, r], [-r, r], [-r, y.gap]].map(([x, z]) => [y.x + x, y.z + z]), cs = [C.tomato, C.cream, C.teal, C.mustard];
+    for (let i = 0; i < P.length - 1; i++) { const [x0, z0] = P[i], [x1, z1] = P[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 2.4)); for (const h of [0.42, 0.82]) D.beam([x0, h, z0], [x1, h, z1], 0.09, C.white); for (let k = i ? 1 : 0; k <= n; k++) { const u = k / n, x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u; D.cyl(x, 0, 0.95, z, 0.07, 0.06, C.cream, { n: 6 }); D.ball(x, 1.0, z, 0.1, C.tomato, { n: 6 }); } const m = Math.max(1, Math.ceil(L / 1.6)); for (let k = 0; k <= m; k++) S.solid.push([x0 + (x1 - x0) * k / m, z0 + (z1 - z0) * k / m, 0.9, "rail", 1]); }
+    yield; for (let i = 0; i < P.length; i++) { const [x, z] = P[i]; F.cyl(x, 0, 2.15, z, 0.09, 0.07, C.teal, { n: 6 }); F.ball(x, 2.22, z, 0.16, C.mustard, { n: 6 }); }
+    // the pennants: a rope that sags, a little triangle on both sides of it
+    yield; for (let i = 0; i < P.length - 1; i++) { const [x0, z0] = P[i], [x1, z1] = P[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(3, Math.round(L / 1.1)), at = u => [x0 + (x1 - x0) * u, 2.05 - 0.1 * L * u * (1 - u), z0 + (z1 - z0) * u], tx = (x1 - x0) / L * 0.24, tz = (z1 - z0) / L * 0.24; for (let k = 0; k < n; k++) { D.beam(at(k / n), at((k + 1) / n), 0.03, C.ink); const [x, h, z] = at((k + 0.5) / n), g = new THREE.BufferGeometry(), a = [x - tx, h, z - tz], b = [x + tx, h, z + tz], c = [x, h - 0.42, z]; g.setAttribute("position", new THREE.Float32BufferAttribute([...a, ...c, ...b, ...a, ...b, ...c], 3)); g.computeVertexNormals(); D.add(g, cs[(k + i) % 4]); } }
+}
 /** What moves: each its own mesh, its middle where it turns. */
 function moving(mat, own) {
     const mesh = (B, name, at, cast = true) => { const g = B.build(), m = new THREE.Mesh(g, mat); own.push(g); m.name = name; m.castShadow = cast; m.receiveShadow = true; if (at) m.position.set(...at); return m; }, t = TOWER;
@@ -198,7 +210,7 @@ function beams() {
 }
 
 export function* steps(tier = "medium") {
-    const own = [], mats = { thing: siteMat("thing"), ground: siteMat("ground"), flag: siteMat("flag", { side: THREE.DoubleSide }) }, todo = [], sheet = boards(undefined, todo); mats.sign = siteMat("sign", { map: sheet }); const S = { solid: [] }, group = new THREE.Group(), W = {}; group.name = "Schlep_X"; group.matrixAutoUpdate = true;
+    noise(); yield; const own = [], mats = { thing: siteMat("thing"), ground: siteMat("ground"), flag: siteMat("flag", { side: THREE.DoubleSide }) }, todo = [], sheet = boards(undefined, todo); mats.sign = siteMat("sign", { map: sheet }); const S = { solid: [] }, group = new THREE.Group(), W = {}; group.name = "Schlep_X"; group.matrixAutoUpdate = true;
     const mesh = (g, m, name, cast = true) => { const q = new THREE.Mesh(g, m); own.push(g); q.name = name; q.castShadow = cast; q.receiveShadow = true; group.add(q); return q; }, F = [], D = [], T = new Boards(), Q = new Boards(), I = new Parts();
     // (each piece is put together by itself, then the whole: no step makes more than one thing)
     const lean = tier === "low", q = lean ? 0.55 : tier === "high" ? 1.25 : 1; yield; for (let i = 0; i < todo.length; i += 2) { todo[i](); if (todo[i + 1]) todo[i + 1](); yield; }
@@ -207,13 +219,14 @@ export function* steps(tier = "medium") {
     const piece = function* (name, fn) { const f = new Parts(), d = new Parts(); yield* run(fn(f, d)); yield; const a = f.build(); yield; const b = d.build(); (S.count = S.count || {})[name] = [a ? a.index.count / 3 : 0, b ? b.index.count / 3 : 0]; if (a) F.push(a); if (b) D.push(b); yield; };
     const G = new Parts(); yield* ground(G); yield; const gm = mesh(G.build(), mats.ground, "Space_ground", false); gm.renderOrder = 1; yield;
     yield* piece("gate", (f, d) => gate(f, d, T, S)); yield* piece("fence", (f, d) => fence(f, d, S)); yield* piece("plants", (f, d) => plants(f, S, lean)); yield* piece("control", (f, d) => control(f, d, T, S, Q)); yield* piece("shop", (f, d) => shop(f, d, T, S, W)); yield* piece("hangar", (f, d) => hangar(f, I, T, S)); yield* run(inside(I, T, S)); yield; mats.lit = siteMat("lit"); const inn = mesh(I.build(), mats.lit, "Space_hangar_inside", false); yield;
-    yield* piece("pad", (f, d) => pad(f, d, S)); yield* piece("tower", (f, d) => tower(f, d, T, S)); yield* piece("stand", (f, d) => stand(f, d, T, S)); yield* piece("small", (f, d) => small(f, d, T, S)); yield* piece("field", (f, d) => field(f, d, T, S));
+    yield* piece("pad", (f, d) => pad(f, d, S)); yield* piece("tower", (f, d) => tower(f, d, T, S)); yield* piece("stand", (f, d) => stand(f, d, T, S)); yield* piece("small", (f, d) => small(f, d, T, S)); yield* piece("field", (f, d) => field(f, d, T, S)); yield* piece("yard", (f, d) => yard(f, d, S));
     const fl = new Parts(), at = flags(fl); yield* piece("flags", function* (f) { for (const [x, z, h] of at) { f.cyl(x, 0, h, z, 0.09, 0.06, C.white, { n: 6 }); f.ball(x, h + 0.1, z, 0.16, C.mustard, { n: 6 }); S.solid.push([x, z, 0.2, "pole"]); } }); const flagM = mesh(fl.build(), mats.flag, "Space_flags", false); yield;
     const joined = L => { const g = L.length > 1 ? mergeAll(L) : L[0]; g.computeBoundingSphere(); return g; }; const far = mesh(joined(F), mats.thing, "Space_things"); yield; const near = mesh(joined(D), mats.thing, "Space_small", false); yield;
     const signs = mesh(T.build(), mats.sign, "Space_boards", false), room = mesh(Q.build(), mats.sign, "Space_control_glass", false); room.userData.room = true; yield;
     const mv = moving(mats.thing, own); group.add(mv.lift, mv.arm, mv.bar, mv.dish); yield;
     const gg = new THREE.SphereGeometry(W.globe[3], 22, 14), gm2 = new THREE.MeshStandardMaterial({ color: "#DDF1FF", transparent: true, opacity: 0.22, roughness: 0.08, metalness: 0, depthWrite: false, name: "SpaceGlobe" }), globe = mesh(gg, gm2, "Space_globe", false); globe.position.set(...W.globe.slice(0, 3)); globe.receiveShadow = false; const beam = beams(); group.add(beam); own.push(beam.geometry);
-    return Object.assign({ group, ground: gm, far, near, inside: inn, signs, room, flags: flagM, globe, beam, solid: S.solid, tris: S.count, tier }, mv, { dispose() { group.removeFromParent(); for (const g of own) g.dispose(); for (const k in mats) mats[k].dispose(); sheet.dispose(); gm2.dispose(); beam.material.dispose(); } });
+    yield; const lw = lawn(); group.add(lw.mesh); yield; const cs = casts(); group.add(cs.mesh);
+    return Object.assign({ lawn: lw, casts: cs, group, ground: gm, far, near, inside: inn, signs, room, flags: flagM, globe, beam, solid: S.solid, tris: S.count, tier }, mv, { dispose() { lw.dispose(); cs.dispose(); group.removeFromParent(); for (const g of own) g.dispose(); for (const k in mats) mats[k].dispose(); sheet.dispose(); gm2.dispose(); beam.material.dispose(); } });
 }
 /** All at once (the sheet, the tests). */
 export function buildAll(tier) { const it = steps(tier); for (;;) { const r = it.next(); if (r.done) return r.value; } }

@@ -2,7 +2,8 @@
 //   site-data.js numbers and words · parts.js mat.js art.js build.js the place · rocket.js the ship · fx.js show.js what it does in the air · sound.js the rumble · this file: when it stands, what t is, who hears what.
 //   Stands from ~700 m (made in steps, one a frame), put away at 950. The light and the trail are seen for miles, and from the towns, without any of the place.
 import * as THREE from "three";
-import { ctx, on, emit, hook } from "../../../core/ctx.js";
+import { ctx, on, emit, hook, pick } from "../../../core/ctx.js";
+import { choose } from "../../../core/dialog.js";
 import { save3d, saveSoon } from "../../../core/save.js";
 import { LAP } from "../../../world.js";
 import { paved } from "../../../core/driving.js";
@@ -18,10 +19,11 @@ import { makeShip } from "./rocket.js";
 import { steps } from "./build.js";
 import { LIGHT } from "./mat.js";
 import { sparks } from "./fx.js";
+import { FIREW } from "./light.js";
 import { canvas, clockFace } from "./art.js";
 import { Pad, Sky, clamp, ease, landing } from "./show.js";
 import { Folk } from "./folk.js";
-import { CAST, IMA, LULU, UI } from "./folk-data.js";
+import { CAST, IMA, LIFT, LULU, UI } from "./folk-data.js";
 import { watch, watchDebug } from "./watch.js";
 import { getzel, slow } from "./neighbors.js";
 import { DOORS, buy, enterRoom, wireRooms } from "./rooms.js";
@@ -40,13 +42,15 @@ export const api = {
     built: () => !!R.S, rocket: () => (R.ship && R.ship.obj.visible ? R.ship : null),
     hold(who) { R.holds.add(who || "?"); return !!R.ship; }, release(who) { R.holds.delete(who || "?"); },
     lift(k) { if (k != null) R.lift = clamp(k); return R.lift; }, arm(k) { if (k != null) R.arm = clamp(k); return R.arm; }, hush: false,
+    /** One of ours as they stand there now (a person of core/people.js), or null. Whoever hides them (obj.visible = false) has them until they're shown again. */
+    person: id => (R.folk && R.folk.p[id]) || null,
 };
 
 // ── making it, a step a frame ──
 function begin() { drop(); R.log = []; R.f = frame(R.at); R.base = R.f.s; R.it = steps(tier()); }
 function step() {
-    const a = performance.now(), q = R.it.next(); R.ms = performance.now() - a; R.longest = Math.max(R.longest, R.ms); (R.log = R.log || []).push(+R.ms.toFixed(1)); if (!q.done) return; R.it = null; const S = R.S = q.value, f = R.f; S.group.position.set(f.o.x, 0, f.o.z); S.group.rotation.y = f.h;
-    R.ship = makeShip({ tier: tier() }); R.ship.heatY(PAD.y); S.group.add(R.ship.obj); R.ship.obj.position.set(PAD.x, PAD.y, PAD.z); R.sparks = sparks([HANGAR.x + 11, 1.3, -1]); S.group.add(R.sparks.mesh);
+    const a = performance.now(), q = R.it.next(); R.ms = performance.now() - a; R.stepped = (R.stepped || 0) + 1; R.longest = Math.max(R.longest, R.ms); (R.log = R.log || []).push(+R.ms.toFixed(1)); if (!q.done) return; R.it = null; const S = R.S = q.value, f = R.f; S.group.position.set(f.o.x, 0, f.o.z); S.group.rotation.y = f.h;
+    R.ship = makeShip({ tier: tier() }); R.ship.heatY(PAD.y); S.group.add(R.ship.obj); R.ship.obj.position.set(PAD.x, PAD.y, PAD.z); R.sparks = sparks([HANGAR.x + 11, 1.38, -3.5]); S.group.add(R.sparks.mesh);
     R.board = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), new THREE.MeshBasicMaterial({ map: canvas(tier() === "low" ? 384 : 640, tier() === "low" ? 167 : 278, (g, w, h) => clockFace(g, w, h, { head: "SCHLEP-X", time: "--:--", sub: "" })), toneMapped: false, color: "#EDEDED" })); R.board.position.set(BOARD.x, BOARD.y + BOARD.h / 2, BOARD.z + 0.45); R.board.name = "Space_clock"; S.group.add(R.board); R.boardS = "";
     R.lamps = LAMPS.map(([x, y, z, r, k]) => { const p = f.w(x, y, z); return { x: p.x, y: p.y, z: p.z, px: p.x, pz: p.z, r, k }; }); S.group.updateMatrixWorld(true); ctx.scene.add(S.group); solids(); emit("space:site", { on: true });
 }
@@ -120,10 +124,10 @@ function ship(A, dt, cam) {
     if (!held) { const k = going && t > -46 ? 1 - ease((t + 46) / 14) : 1, away = back > -900 && t > -46 && t < 240 ? k : 1; R.arm += (away - R.arm) * Math.min(1, dt * 3); if (going && t > -60) R.lift += (0 - R.lift) * Math.min(1, dt * 0.6); }
     R.S.arm.rotation.y = (1 - ease(R.arm)) * 1.75; R.S.lift.position.y = TOWER.foot + 0.35 + R.lift * (SITE.pad.y + 29.4 - TOWER.foot - 0.35);
     // the fire's light on the ground, the walls, the trees
-    F.p.set(g.position.x, Math.max(2.5, g.position.y + (o1.y > 4 ? -4 : 0)), g.position.z); F.k = vis ? fire : 0; LIGHT.uFireP.value.copy(F.p); LIGHT.uFireR.value = 34 + Math.min(260, o1.y * 0.5); LIGHT.uFireK.value = F.k * (0.55 + 1.1 * n) * (0.93 + 0.07 * Math.sin(clock.now() * 39)) * clamp(1.15 - o1.y / 900); R.alt = o1.y; return b ? { x: g.position.x, y: g.position.y, z: g.position.z, k: fire * clamp((b.y - 40) / 200), D: eye } : null;
+    F.p.set(g.position.x, Math.max(2.5, g.position.y + (o1.y > 4 ? -4 : 0)), g.position.z); F.k = vis ? fire : 0; LIGHT.uFireP.value.copy(F.p); FIREW.value.copy(F.p).applyMatrix4(R.S.group.matrixWorld); LIGHT.uFireR.value = (b ? 58 : 34) + Math.min(260, o1.y * 0.5); LIGHT.uFireK.value = F.k * (b ? 1.5 : 1) * (0.55 + 1.1 * n) * (0.93 + 0.07 * Math.sin(clock.now() * 39)) * clamp(1.15 - o1.y / 900); R.alt = o1.y; return b ? { x: g.position.x, y: g.position.y, z: g.position.z, k: fire * clamp((b.y - 40) / 200), D: eye } : null;
 }
 function tickSite(A, dt, cam) {
-    const S = R.S, q = R.f.to(cam.position.x, cam.position.z, o2.c || (o2.c = {})), n = night(), low = tier() === "low", inY = q.x > SITE.x0 - 14 && q.x < SITE.x1 + 14 && q.z > SITE.z0 - 14 && q.z < SITE.z1 + 6, rest = !!A.rest; LIGHT.uT.value = (clock.now() % 3600); LIGHT.uNight.value = n * (rest ? 0.22 : 1); LIGHT.uWind.value = calm() ? 0.6 : 1; S.near.visible = inY; const hd = Math.hypot(q.x - HANGAR.x, q.z - 14); S.inside.visible = q.z > HANGAR.z0 && hd < (low ? 85 : 260); S.globe.visible = hd < 200; S.flags.visible = q.z < 330; if (low) { S.dish.visible = S.lift.visible = S.bar.visible = inY; S.globe.visible = inY; S.inside.visible = S.inside.visible && inY; }
+    const S = R.S, q = R.f.to(cam.position.x, cam.position.z, o2.c || (o2.c = {})), n = night(), low = tier() === "low", inY = q.x > SITE.x0 - 14 && q.x < SITE.x1 + 14 && q.z > SITE.z0 - 14 && q.z < SITE.z1 + 6, rest = !!A.rest; LIGHT.uT.value = (clock.now() % 3600); LIGHT.uNight.value = n * (rest ? 0.22 : 1); LIGHT.uWind.value = calm() ? 0.6 : 1; S.near.visible = inY; const hd = Math.hypot(q.x - HANGAR.x, q.z - 14); S.inside.visible = q.z > HANGAR.z0 && hd < (low ? 85 : 260); S.globe.visible = hd < 200; S.flags.visible = q.z < 330; S.lawn.set(n, hd < 300); if (!low) S.lift.visible = S.bar.visible = S.dish.visible = hd < 190; if (low) { S.dish.visible = S.lift.visible = S.bar.visible = inY; S.globe.visible = inY; S.inside.visible = S.inside.visible && inY; }
     R.sparks.set(S.inside.visible && hd < (low ? 40 : 90) && !rest && R.day(1), clock.now());
     const fl = n * (rest ? 0.1 : 0.85); LIGHT.uFlood.value = fl; S.beam.visible = !low && fl > 0.12; S.beam.material.uniforms.uK.value = fl; S.dish.rotation.y = 0.6 + 0.9 * Math.sin(clock.now() * 0.07);
     // the bar at the gate goes up for whoever comes (not when it's shut)
@@ -139,7 +143,8 @@ function frameTick(dt, cam) {
     if (seen && !R.sky) { R.sky = new Sky(tier()); ctx.scene.add(R.sky.g); } if (!seen && R.sky) { R.sky.dispose(); R.sky = null; }
     if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2100, 0, me.z + Math.cos(q) * 2100); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.near = !town && D < 640; R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
     if (R.S && flying && D < 640) { if (!R.pad) { R.pad = new Pad(tier()); R.S.group.add(R.pad.g); } R.pad.set(t, night(), LIGHT.uFlood.value, R.fire, ctx.lights, f.end === "tip", R.f.h); } else if (R.pad) { R.pad.dispose(); R.pad = null; }
-    if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, tier()); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
+    if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, tier()); R.S.casts.begin(); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
+    if (R.S && !town) R.S.casts.end(R.D < 330 && !!R.folk);
     rope(A, dt, foot); if (D < 700 && (R.look = (R.look || 0) - dt) < 0) { R.look = 0.3; R.slowed = slow(A); }
     // its light on everything, its sound (late), the ground under her
     up(Math.min(t, T.cut), o3); const dist = town ? 2900 : D, k = flying ? (t < T.cut ? o3.flame : 0) : 0, lb = B ? B.k : 0; warm((k * Math.exp(-o3.y / 700) / (1 + (dist / 210) ** 2) + (B ? R.fire.k * 0.5 / (1 + (dist / 160) ** 2) : 0)) * (0.92 + 0.08 * Math.sin(T0 * 37)));
@@ -148,10 +153,13 @@ function frameTick(dt, cam) {
 }
 /** From a town: which way it is over the roofs (radians, the world's), or null where it can't be seen. Midwood and Lakewood lie either side of it: down the long avenues, a little beside the vanishing point, so whoever drives that way has it over the roofs at the end. */
 function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id, k = id === "midwood" ? 1 : id === "lakewood" ? -1 : 0; if (!k) return null; const a = toWorld(0, 0, o1.a || (o1.a = {})), b = toWorld(k, 0, o1.b || (o1.b = {})); return Math.atan2(b.x - a.x, b.z - a.z) - 0.12; }
+/** ✋ at the lift: whatever the ways have for her here; without a seat, a word from above. */
+async function up1() { if (R.asked) return; R.asked = true; try { let L = []; try { L = ctx.space.ways.offers("tower") || []; } catch (e) { console.error("[space] offers", e); } if (!L.length) { loud(pick(LIFT.none), "tzenner", 4.5); return; } const i = L.length === 1 ? 0 : await choose(LIFT.label, "", [...L.map(o => o.label), UI.bye], { emoji: "🛗", color: "#2F8F8B" }); if (L[i]) await L[i].act(); } finally { R.asked = false; } }
 function all() { drop(); if (R.sky) R.sky.dispose(); R.sky = null; hush(); R.t = -1e9; R.phase = "idle"; }
 
 export function init(save) {
-    S = save; if (!SWITCH.on) return; wireRooms(R, save); const spots = () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const id in CAST) ctx.foot.addSpot({ r: 2.4, short: UI.talk, pos: () => { const p = R.folk && R.folk.p[id]; return p && p.obj.visible && ctx.state === "footRun" && !api.hush ? { x: p.obj.position.x, z: p.obj.position.z } : null; }, label: () => (id === "zev" ? ZEV.name : WHO[id].name), act: () => { R.folk.talk(id, R.A || clock.at()); } }); }; on("boot", spots); on("boot", () => { if (ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(F => (R.S && live() ? watch(R, F) : null)); });
+    S = save; if (!SWITCH.on) return; wireRooms(R, save); const spots = () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const id in CAST) ctx.foot.addSpot({ r: 2.4, short: UI.talk, pos: () => { const p = R.folk && R.folk.p[id]; return p && p.obj.visible && ctx.state === "footRun" && !api.hush ? { x: p.obj.position.x, z: p.obj.position.z } : null; }, label: () => (id === "zev" ? ZEV.name : WHO[id].name), act: () => { R.folk.talk(id, R.A || clock.at()); } }); }; on("boot", spots); on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ r: 2.6, short: LIFT.short, label: () => LIFT.label, act: () => { up1(); },
+        pos: () => (R.S && ctx.state === "footRun" && !api.hush && !R.holds.size && !(R.A && (R.A.rest || (R.A.t > -20 && R.A.t < 240 && R.A.flight.end !== "scrub"))) ? R.f.w(TOWER.x - 4.6, 0, TOWER.z + 4) : null) }); }); on("boot", () => { if (ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(F => (R.S && live() ? watch(R, F) : null)); });
     const pin = hook("hud", () => { if (!ctx.pins || !ctx.pins.add) return; pin(); try { ctx.pins.add({ id: N.addr, name: N.company, icon: "🚀", cat: "town", lap: SITE.lap + GATE.x, d: -5.2, sub: N.tag }); } catch (e) { /* the registry's own rules */ } });
-    hook("prerender", frameTick, -30); on("run:start", all); on("title", all); }
+    hook("prerender", (dt, cam) => { const a = performance.now(); frameTick(dt, cam); const m = performance.now() - a; R.cost = m; if (m > (R.peak || 0)) R.peak = m; }, -30); on("run:start", all); on("title", all); }
 export const siteDebug = { R, W: watchDebug, api, drop, all, face, townSky, frameTick, N };
