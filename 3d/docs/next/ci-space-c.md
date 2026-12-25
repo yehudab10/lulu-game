@@ -29,3 +29,7 @@ Benchmark clean. Five ranks inside every other career's range a minute. The croo
 
 ## Look and test
 `scripts/testslot.sh node scripts/space/ways.js <out> sweep@3,12 wall@6 [up|flat] [strip] [low|high] [q=0.9]` one scene, played by a pair of hands · `scripts/space/job.js <out> [up]` the first shift with its talks and walking · tests `spacejobs`, `spacemoney`.
+
+## Weight (one scene's own things, people not counted; the whole frame on the bare highway, people in it)
+floor 11 draws / 19k triangles · window 6 / 8k · cow 14 / 10k · hoses 13 / 11k · checklist 21–23 / 20k · count 19 / 7k · chair 14 / 14k · soup 14 / 17k · wall about 15 / 16k (was 51 draws: one a button) · suit 20 / 14k. Frame 36–53 draws, 22–81k triangles, the same on LOW, MEDIUM, HIGH. Nothing is left behind after a second round of all ten.
+Slowest single step of a scene's own code: 0.2–26 ms, the first time only for the high ones (software drawing machine; no real phone measured, and no longest drawn frame).

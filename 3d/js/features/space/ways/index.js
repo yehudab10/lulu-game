@@ -4,6 +4,7 @@
 // 🔔 Hooks, one event each, all `space:way { id, step, … }` (STEPS):  hired · promoted { rank } · seat { role } a seat is hers · caught { charge } · aboard sneaked in · launch her own · invited { friend, seat }.  Finer steps (each piece of work, the screw, quit, fired, flew, stayed) use the same event.
 import { ctx, on, emit } from "../../../core/ctx.js";
 import { saveSoon } from "../../../core/save.js";
+import { paved } from "../../../core/driving.js";
 import { X, need, tell } from "./stage.js";
 import * as R from "./rules.js";
 import { PLACES, OWN } from "./ways-data.js";
@@ -46,6 +47,6 @@ export const SCENES = { sweep: Floor.sweep, pane: Floor.pane, cow: Floor.cow, ho
 export const debug = {
     X, SCENES, PLACES, R, Job, FK, get S() { return S; }, run: (id, arg) => { X.mute = true; return need("npcWoman", "npcMan").then(() => SCENES[id](arg || {})).finally(() => { X.mute = false; }); },
     reset() { for (const k in S) delete S[k]; Object.assign(S, R.blank()); S.tk = null; },
-    /** She stands on the site, on foot (tests, pictures). */
-    stand(x = 0, z = 60) { const f = ctx.space.frame(10305), p = f.w(x, 0, z); if (ctx.state !== "footRun") ctx.foot.start("parked", { noIntro: true, at: { x: p.x, z: p.z } }); const F = ctx.foot.debug.F; F.pos.set(p.x, 0, p.z); F.lulu.obj.position.set(p.x, 0.02, p.z); return true; },
+    /** She stands on the site, on foot (tests, pictures; the ground is hers there, as the site itself makes it). */
+    stand(x = 0, z = 60) { if (!debug.ground) { debug.ground = true; const P = {}; paved.push((s, d) => { if (d > -9) return 0; ctx.world.highway.point(s, d, P); return ctx.space.inside(P.x, P.z) ? 1 : 0; }); } const f = ctx.space.frame(10305), p = f.w(x, 0, z); if (ctx.state !== "footRun") ctx.foot.start("parked", { noIntro: true, at: { x: p.x, z: p.z } }); const F = ctx.foot.debug.F; F.pos.set(p.x, 0, p.z); F.lulu.obj.position.set(p.x, 0.02, p.z); return true; },
 };

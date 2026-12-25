@@ -8,6 +8,7 @@ import { spawnPerson } from "../../../core/people.js";
 import { ensureModels, models } from "../../../models.js";
 import { say as dlgSay, choose } from "../../../core/dialog.js";
 import { Kit, disposeObj } from "../../decor/props.js";
+import { coachOff } from "../../../core/coach.js";
 import { save3d } from "../../../core/save.js";
 import { tone, noise } from "../../interiors/fx.js";
 import { WHO } from "../data.js";
@@ -37,11 +38,13 @@ addEventListener("pointermove", e => { if (!X.on) return; if (ptr.down) ptr.move
 for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => { if (ptr.down && ptr.moved < 14 && ptr.t < 0.45 && n === "pointerup") ptr.tap = true; ptr.down = false; }, true);
 addTouchButton({ id: "spaceStop", emoji: "↩️", label: UI.stop, action: "back", visible: () => !!X.on && !X.on.stay && ctx.state === "footRun" && !ctx.dialogOpen });
 
+// (in a scene the whole picture is hers to touch: no stick, no JUMP)
+const css = document.createElement("style"); css.textContent = "body.space-way #stickZone, body.space-way #footPad { display: none !important; }"; document.head.appendChild(css);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _ray = new THREE.Raycaster(), _pl = new THREE.Plane(), _n2 = new THREE.Vector2();
 
 /** A person of the scene: stands, turns, talks, walks where he is told. In the scene's metres. */
 class Cast {
-    constructor(S, id, at) { const d = this.d = PEOPLE[id]; this.id = id; this.S = S; this.p = spawnPerson(d.key, { colors: d.colors, scale: d.scale || 1 }); this.at = { x: at.x, z: at.z, h: at.h || 0, y: at.y || 0 }; this.opts = {}; this.walk = null; this.talkT = 0; this.p.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.G.add(this.p.obj); this.place(0); const real = S.site && S.site.person && S.site.person(id); if (real && real.obj && real.obj.visible) { real.obj.visible = false; this.real = real.obj; } }
+    constructor(S, id, at) { const d = this.d = PEOPLE[id]; this.id = id; this.S = S; this.p = spawnPerson(d.key, { colors: d.colors, scale: d.scale || 1 }); this.at = { x: at.x, z: at.z, h: at.h || 0, y: at.y || 0 }; this.opts = {}; this.walk = null; this.talkT = 0; this.p.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.G.add(this.p.obj); this.place(0); const real = (S.site && S.site.person && S.site.person(id)) || OURS[id]; if (real && real.obj && real.obj.visible) { real.obj.visible = false; this.real = real.obj; } }
     place(dt) { const o = this.p.obj; let v = 0; if (this.walk) { const w = this.walk, dx = w.x - this.at.x, dz = w.z - this.at.z, l = Math.hypot(dx, dz); if (l < 0.06) { this.walk = null; if (w.h != null) this.at.h = w.h; if (w.then) w.then(); } else { v = Math.min(w.v || 1.5, l / Math.max(dt, 1e-3)); this.at.x += dx / l * v * dt; this.at.z += dz / l * v * dt; this.at.h = Math.atan2(dx, dz); } } o.position.set(this.at.x, this.at.y, this.at.z); if (dt > 0) o.rotation.y += wrap(this.at.h - o.rotation.y) * Math.min(1, dt * 8); else o.rotation.y = this.at.h; return v; }
     /** Something in the left hand, held before them (the right one talks): kit → void. `o`: { x, y, z, rx } in front of them. */
     hold(fn, o = {}) { this.prop = this.S.thing(fn, "SpaceHeld"); this.po = Object.assign({ x: 0.1, y: 1.12, z: 0.33, rx: -0.55 }, o); return this; }
@@ -51,7 +54,7 @@ class Cast {
     wince(g = "flinch") { if ((this.winT || 0) > this.S.t) return; this.winT = this.S.t + 1.8; this.act(g); this.doT = 3; }
     held() { if (!this.prop) return; const q = this.po, a = this.p.obj.rotation.y, s = Math.sin(a), c = Math.cos(a), x = this.at.x + c * q.x + s * q.z, z = this.at.z - s * q.x + c * q.z; this.prop.position.set(x, this.at.y + q.y + Math.sin(this.S.t * 1.7 + this.at.x) * 0.008, z); this.prop.rotation.set(q.rx, a, 0, "YXZ"); this.S.G.localToWorld(_b.set(x, this.at.y + q.y - 0.05, z)); this.p.hand = { x: _b.x, y: _b.y, z: _b.z, w: 1, lean: 0, left: true }; }
     tick(dt) { const v = this.place(dt); this.talkT -= dt; if (this.does && !v && (this.doT -= dt) < 0) { this.doT = 3 + Math.random() * 3.5; this.act(pick(this.does)); } this.held(); this.p.update(dt, Object.assign({ walk: v, talk: this.talkT > 0 }, this.opts)); }
-    say(t, sec = 2.4) { this.talkT = sec * 0.7; this.S.quiet(); try { ctx.foot.say(this.p.obj, pick(t), sec, { own: true }); } catch (e) { /* no bubbles */ } }
+    say(t, sec = 2.4) { this.talkT = sec * 0.7; this.S.quiet(); try { ctx.foot.say(this.p.obj, pick(t), sec, this.sayY ? { own: true, y: this.sayY } : { own: true }); } catch (e) { /* no bubbles */ } }
     act(g, d) { this.p.act(g, d); }
     go(x, z, o = {}) { this.walk = Object.assign({ x, z }, o); }
     off() { if (this.real) this.real.visible = true; this.p.obj.removeFromParent(); }
@@ -106,10 +109,12 @@ function read(S, dt, P) {
 export function play(o) {
     return new Promise(done => {
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (!F || X.on || ctx.state !== "footRun") return done(null);
-        const S = X.on = new Stage(o, F); X.last = S; Object.assign(ptr, { down: false, tap: false, hover: false, moved: 0 }); let shut = false; if (ctx.G) ctx.G.hint = null; F.hintT = 0; if (ctx.foot.clearSay) ctx.foot.clearSay(F.lulu.obj);
+        const S = X.on = new Stage(o, F); X.last = S; document.body.classList.add("space-way"); F.coached = false; coachOff(); Object.assign(ptr, { down: false, tap: false, hover: false, moved: 0 }); let shut = false; if (ctx.G) ctx.G.hint = null; F.hintT = 0; if (ctx.foot.clearSay) ctx.foot.clearSay(F.lulu.obj);
         const quit = v => {
-            if (shut) return; shut = true; if (v === undefined || v === null) S.quiet(); if (X.on === S) X.on = null; H.prompt(""); try { if (o.end) o.end(S); } catch (e) { console.error("[space] scene end", e); } S.noHand(); if (S.undress) { S.undress(); S.undress = null; } if (S.me.obj) { S.me.obj.visible = true; S.me.obj.rotation.x = S.me.obj.rotation.z = 0; }
-            for (const c of S.cast) c.off(); for (const g of S.junk) disposeObj(g); S.G.removeFromParent(); S.G.traverse(m => { if (m.isMesh && m.userData.own) { m.geometry.dispose(); for (const t of [].concat(m.material)) { if (t.map) t.map.dispose(); t.dispose(); } } }); done(v === undefined ? null : v);
+            if (shut) return; shut = true; if (v === undefined || v === null) S.quiet(); if (X.on === S) { X.on = null; document.body.classList.remove("space-way"); } H.prompt(""); try { if (o.end) o.end(S); } catch (e) { console.error("[space] scene end", e); } S.noHand(); if (S.undress) { S.undress(); S.undress = null; } if (S.me.obj) { S.me.obj.visible = true; S.me.obj.rotation.x = S.me.obj.rotation.z = 0; }
+// (the scene's own pictures and shapes go first: disposeObj takes things off S.G, and what is off it isn't found any more)
+            const own = m => { if (!m.isMesh || !m.userData.own) return; m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); for (const t of [].concat(m.material)) { if (t.map) t.map.dispose(); t.dispose(); } };
+            S.G.traverse(own); for (const g of S.junk) g.traverse(own); for (const c of S.cast) { c.p.obj.traverse(own); c.off(); } for (const g of S.junk) disposeObj(g); S.G.removeFromParent(); done(v === undefined ? null : v);
         };
         if (o.wear) S.undress = o.wear(S.me);
         try { o.build(S); if (o.start) o.start(S); } catch (e) { console.error("[space] scene", o.id, e); quit(null); return; }
@@ -137,7 +142,7 @@ export function play(o) {
             },
             abort() { quit(null); },
         });
-        if (!ok) { quit(null); return; } if (far < 6 && ctx.cam.blend) ctx.cam.blend(0.8); else ctx.cam.snap();
+        if (!ok) { quit(null); return; } if (far < 6 && !o.cut && ctx.cam.blend) ctx.cam.blend(0.8); else ctx.cam.snap();
     });
 }
 /** ⚙️ Calm screen, or a phone that asks for less motion. */

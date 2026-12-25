@@ -84,7 +84,7 @@ export function sweep(o = {}) {
 const PN = { r: 0.62, y: 1.42, px: 512 };
 export function pane() {
     return play({
-        id: "pane", ask: ["besen", PANE.ask], at: PLACES.pane, word: PANE.word, hang: 2.2,
+        id: "pane", cut: true, ask: ["besen", PANE.ask], at: PLACES.pane, word: PANE.word, hang: 2.2,
         build(S) {
             // the inside of the wall round the window: cream quilting, a brass ring, a pencil on a string that has nothing to do yet
             S.thing(k => { const n = 40; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, r = PN.r + 1.15; k.box(0.42, 1.9, 0.2, i % 2 ? "#F1E7D2" : "#EADFC7", Math.sin(a) * r, PN.y + Math.cos(a) * r, 0.42, { rz: -a }); } k.torus(PN.r + 0.11, 0.1, PAINT.cream, 0, PN.y, 0.36, {}, 6.2832, 48); k.torus(PN.r + 0.02, 0.035, "#D9A441", 0, PN.y, 0.42, { m: "shiny" }, 6.2832, 48); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; k.ball(0.026, "#D9A441", Math.sin(a) * (PN.r + 0.13), PN.y + Math.cos(a) * (PN.r + 0.13), 0.45, { m: "shiny" }, 8); } }, "PaneWall", false);

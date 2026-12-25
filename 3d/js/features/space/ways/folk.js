@@ -1,6 +1,6 @@
 // features/space/ways/folk.js: 🧍 who stands about for a seat's sake: Coach Springer and Yitta Zeiger in the yard, Getsh at his blanket by the fence; and, where the site has no people of its own yet, everybody else at a temporary spot (folkAll: tests, pictures).
 // Built when she's near, gone when she isn't. ✋ on somebody = what they have for her (index.js › offersFor), and a way to say no.
-import { ctx, hook } from "../../../core/ctx.js";
+import { ctx, hook, on } from "../../../core/ctx.js";
 import { spawnPerson } from "../../../core/people.js";
 import { ensureModels, models } from "../../../models.js";
 import { PEOPLE, OURS, X, tell, ask } from "./stage.js";
@@ -26,7 +26,7 @@ function down(q) { q.off(); q.p.obj.removeFromParent(); if (OURS[q.id] === q.p) 
 let T = 0;
 hook("tick", dt => {
     const m = ctx.space.live() ? near() : null; if (!m) { if (FK.list.length && !X.on && ctx.state !== "footRun" && ctx.state !== "playing") for (const q of FK.list.slice()) down(q); return; }
-    if ((T -= dt) < 0) { T = 0.4; const f = ctx.space.frame(), site = ctx.space.site; for (const id in STAND) { const d = STAND[id], q = FK.list.find(z => z.id === id), w = f.w(d.x, 0, d.z), l = Math.hypot(w.x - m.x, w.z - m.z), theirs = !!(site.person && site.person(id)); const want = (d.ours || FK.all) && !theirs && l < (q ? 95 : 80) && !(ctx.space.clock.rest() && !FK.all); if (q && (!want || q.s !== f.s)) down(q); else if (!q && want) up(id, d, f); } }
+    if ((T -= dt) < 0) { T = 0.4; const f = ctx.space.frame(), site = ctx.space.site; for (const id in STAND) { const d = STAND[id], q = FK.list.find(z => z.id === id), w = f.w(d.x, 0, d.z), l = Math.hypot(w.x - m.x, w.z - m.z), theirs = !!(site.person && site.person(id)); const want = (d.ours || FK.all) && !theirs && l < (q ? 95 : 80) && !(ctx.space.clock.rest() && !FK.all); if (q && (!want || q.s !== f.s)) down(q); else if (!q && want && !X.on) up(id, d, f); } } // (nobody new while a scene plays: the scene has its own copy of them)
     for (const q of FK.list) if (Math.hypot(q.p.obj.position.x - m.x, q.p.obj.position.z - m.z) < 60) q.tick(dt, m);
 });
 /** She talks to somebody: hello, what there is, or nothing. */
@@ -37,3 +37,5 @@ export async function talk(id, at) {
         const j = await ask(id, hi[Math.floor(Math.random() * hi.length)], list.map(o => o.label).concat("‹ Not now")); FK.busy = false; if (j >= 0 && j < list.length) await list[j].act();
     } catch (e) { console.error("[space] talk", e); } finally { FK.busy = false; }
 }
+// the site's ground is hers to walk on: the highway's fence line would drag her back to the road
+on("boot", () => { const B = ctx.foot && ctx.foot.bounds; if (B && B.free) B.free.push((x, z) => ctx.space.live() && ctx.space.inside(x, z, 6)); });
