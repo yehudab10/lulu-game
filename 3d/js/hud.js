@@ -1049,13 +1049,13 @@ export function hideLoading() {
 let menu = null;
 
 // 👆👆 A DOUBLE TAP isn't two choices. The second tap of "Back Back" landed on what had just come up under the finger: "Title screen" in the pause
-// menu, and she was out of her game. Right after a card comes up, a click on ANOTHER button than the one just clicked is dropped (+ + + goes on).
-let cameUp = -1e9; const last = { t: -1e9, k: "" }, keyOf = b => b.id || b.textContent;
+// menu, and she was out of her game. Right after a card comes up, a click in the same spot on ANOTHER button than the one just clicked is dropped (+ + + goes on).
+let cameUp = -1e9; const last = { t: -1e9, k: "", x: 0, y: 0 }, keyOf = b => b.id || b.textContent;
 document.addEventListener("click", e => {
     if (!e.isTrusted || !e.detail || !e.target.closest) return;
     const b = e.target.closest("button, .nav"), n = performance.now(), k = b ? keyOf(b) : "";
-    if (b && el.screenCard.contains(b) && cameUp >= last.t && n - cameUp < 350 && n - last.t < 400 && k !== last.k) { e.stopImmediatePropagation(); e.preventDefault(); return; }
-    last.t = n; last.k = k;
+    if (b && el.screenCard.contains(b) && cameUp >= last.t && n - cameUp < 350 && n - last.t < 400 && k !== last.k && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    last.t = n; last.k = k; last.x = e.clientX; last.y = e.clientY;
 }, true);
 
 /**

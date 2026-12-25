@@ -18,7 +18,9 @@ presses anything at the wrong moment, and the game's own test stories played aga
 10. On the coach nobody ever whispered about a real safe: it asked homes by a name homes never had (found by hunter 3 reading; `coach › gossip`; check in `coachride`).
 
 11. **Thrown out of her game:** Back tapped twice in a page of the pause menu (Quests, Scrapbook, Settings, Where to shop): the menu came up with "Title screen" under the finger, and the second tap took it. Right after a card comes up a tap on another button than the one just tapped doesn't count (`hud.js › cameUp`; new test `doubletap`).
-12. After the pause menu a room's name plate came up over what somebody was saying (`interiors/engine.js › signFree`; `roomuse`).
+    Only in the same spot (within 40 px): a quick tap somewhere else on a card that has just opened still counts.
+12. **A dead phone over a frozen game:** the pause menu's 📱, then 📸 Camera, while somebody was talking to her: the camera said no, the phone had already closed itself, and its picture stayed: Back, Menu and Esc did nothing, only a reload helped. The phone is still in her hand now (`phone/ui.js › handOff`; new test `phonecamera`).
+13. After the pause menu a room's name plate came up over what somebody was saying (`interiors/engine.js › signFree`; `roomuse`).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
