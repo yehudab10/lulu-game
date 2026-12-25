@@ -458,6 +458,7 @@ export class Room {
     constructor(def, opts) {
         this.def = def;
         this.opts = opts;
+        this.hint0 = (ctx.G && ctx.G.hint) || "";      // (what the bottom line said when she came in)
         this.ready = false;
         this.disposed = false;
         this.t = 0;
@@ -1050,9 +1051,14 @@ export class Room {
         if (this.mode && this.mode.stop) { try { this.mode.stop(this); } catch (e) { console.error(e); } }
         if (this.modeTapOff) { this.modeTapOff(); this.modeTapOff = null; }
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
+        // ("interior:exit" is said when she walks out; this one ALWAYS, also when she's taken out of the middle of it: arrested, home, the title screen. What waited in here, a mode, rt.wait,
+        //  rt.walkTo, never comes back then: a "somebody's at it" flag of a module is cleared by this, not by a finally)
+        emit("interior:leave", { id: this.def.id });
         if (this.chip) this.chip.remove();
         H.roomSign(null);
         if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; }
+        // (…and the one a seat or a job in here put up: arrested or taken home in the middle of it, "E clap · get up" stayed at the bottom of the street)
+        if (ctx.G && ctx.G.hint && ctx.G.hint !== this.hint0) ctx.G.hint = "";
         H.prompt("");
         if (dialogIsOpen()) closeDialog();   // never strand a half-read line on the next screen
         if (H.dropBanners) H.dropBanners(b => b.key === "room");      // (…nor its title banner in the next place)

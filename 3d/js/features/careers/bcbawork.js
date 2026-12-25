@@ -11,7 +11,7 @@
 //   phone   the insurance company: she's on the phone, the hold music drifts by, one menu, one pick
 // Then Mrs. Adler says how the day went: paid by rank inside the career cap. The game's own people only.
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { ui } from "../../core/uisfx.js";
 import BCBA from "./roles/bcba.js";
 import BT from "./roles/bt.js";
@@ -196,3 +196,4 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
 };
 
 export const bcbaDebug = { BW, dayQ };
+on("interior:leave", () => { if (!BW.on) return; BW.on = false; BW.beat = ""; clip(null); });      // (cut short: session.js)

@@ -23,6 +23,7 @@ module.exports = {
     t.check("title has 📸 Photo mode", (await t.titleItems()).some(s => /Photo mode/.test(s)));
     await t.click(/Photo mode/);
     t.check("photo mode opens from the title", await G(`ctx.state === "playPhoto" && !document.getElementById("pp-root").classList.contains("hidden")`));
+    { const o = await t.L(`(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; return { help: r("#pp-ui .pp-help"), bar: r("#pp-ui .pp-bar") }; })()`); t.check("the line that says how it works isn't behind the panel", o.help[1] <= o.bar[0] + 2, JSON.stringify(o)); }
     await t.frames(4);
     await t.tap(1);
     await t.until(`__lulu3d.state === "title" && !!document.querySelector("#screenCard .logo")`, "○ goes back to the title screen");

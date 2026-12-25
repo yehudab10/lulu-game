@@ -37,7 +37,7 @@ const putH = v => { const s = JSON.stringify(v); if (last.h === s) return; last.
 const putG = v => { const s = JSON.stringify(v); if (last.g === s) return; last.g = s; try { P().setX("dlg", v); } catch (e) { /* left */ } };
 // the clinic is one room with two doors into it: her own copy and a friend's visit are the same instance
 addShared(ROOM, () => (CUR.id === "faces" && roam() ? "clinic:" + (CUR.visit ? CUR.visit.uid : me()) : null));
-on("interior:exit", e => { if (e && e.id === ROOM) { CUR.visit = null; J.sit = null; if (roam()) { putG(null); putO(null); putH(null); } J.busy = false; } });
+on("interior:leave", e => { if (e && e.id === ROOM) { CUR.visit = null; J.sit = null; if (roam()) { putG(null); putO(null); putH(null); } J.busy = false; } });
 
 /** Is somebody (uid) in the clinic `inst` with her? */
 const inside = u => { const q = x(u), a = q && Array.isArray(q.in) ? q.in : null; return !!a && a[0] === ROOM && a[1] === "clinic:" + (CUR.visit ? CUR.visit.uid : me()); };

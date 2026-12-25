@@ -17,7 +17,7 @@ import * as H from "../../hud.js";
 import { CREW, GETAWAY, PAY, TUNE, JOBS } from "./data.js";
 import { registerJob, finishJob, J } from "./jobs.js";
 import { boardRider, unboardRider, seat, unseat, seatWorld, ease } from "./rider.js";
-import { need, models, cloneWithColors, findNodes, pt, placeFacing, rand, pick, carDist, bubble, burst, reserve, solid, unbuiltAhead } from "./util.js";
+import { need, models, cloneWithColors, findNodes, pt, way, placeFacing, rand, pick, carDist, bubble, burst, reserve, solid, unbuiltAhead } from "./util.js";
 import { caption } from "./ui.js";
 import * as SFX from "./sfx.js";
 
@@ -28,9 +28,10 @@ const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 /** A set piece that stays on the roadside until Lulu is well past it (then it's dropped). */
 function setPiece(key, s, d, why, circles) {
     const obj = cloneWithColors(models[key]);
-    placeFacing(obj, s, d, 1);
+    const w = d < 0 ? -1 : 1;
+    placeFacing(obj, s, d, w);
     ctx.scene.add(obj);
-    const undo = reserve(s - 18, s + 18, 1, 9, d + 16);
+    const undo = reserve(s - 18, s + 18, w, 9, Math.abs(d) + 16);
     // round colliders across the building's footprint (local x along the front, depth behind it)
     const pts = circles.map(([x, back, r]) => {
         _v.set(x, 0, -back).applyAxisAngle(_w.set(0, 1, 0), obj.rotation.y).add(obj.position);
@@ -38,7 +39,7 @@ function setPiece(key, s, d, why, circles) {
     });
     const piece = { obj, s, alive: true, door: findNodes(obj, "Door")[0] || null, anchor: findNodes(obj, "Anchor_door")[0] || null };
     piece.actor = addActor({
-        update() { return piece.alive && ctx.car.s - s < 170; },
+        update() { return piece.alive && (ctx.car.s - s) * w < 170 && Math.abs(ctx.car.s - s) < 1600; },
         collide: solid(pts, why),
         dispose() { piece.alive = false; if (obj.parent) obj.parent.remove(obj); undo(); },
     });
@@ -50,7 +51,7 @@ registerJob("getaway", (opts = {}) => {
     const job = {
         id: "getaway", def: JOBS.getaway, phase: "toHall", t: 0,
         intro: opts.via === "payphone" ? GETAWAY.payphone : "Uncle Moishe: \"Bingo hall, up the road. Bring the convertible. Don't tell your mother.\"",
-        hall: null, safe: null, hallS: 0, safeS: 0, pick: null, safeAt: null, crew: [], bags: 3, lost: 0, heat: 0, maxHeat: 0,
+        hall: null, safe: null, hallS: 0, safeS: 0, w: 1, pick: null, safeAt: null, crew: [], bags: 3, lost: 0, heat: 0, maxHeat: 0,
         heisted: false, ready: false, chatT: 6, splitT: 0, escapedAt: 0,
         line() {
             if (this.phase === "toHall") return GETAWAY.toHall;
@@ -76,25 +77,28 @@ registerJob("getaway", (opts = {}) => {
         dispose() { dispose(this); },
     };
     placeHall(job, unbuiltAhead(TUNE.setAhead));
-    need(MODELS).then(ok => { job.ready = ok; if (ok && job.hall === null && J.job === job) placeHall(job, Math.max(job.hallS, ctx.car.s + 260)); });
+    need(MODELS).then(ok => { job.ready = ok; if (ok && job.hall === null && J.job === job) { const D = way(); placeHall(job, (job.hallS - ctx.car.s) * D > 260 ? job.hallS : ctx.car.s + D * 260); } });
     return job;
 });
 
 function placeHall(job, s) {
     job.hallS = s;
-    const q = pt(s, PICK_D);
+    const w = job.w = way(), q = pt(s, w * PICK_D);
     job.pick = { x: q.x, z: q.z };
     if (!models.hustle_bingo) { job.hall = null; return; }
     if (job.hall) dropPiece(job.hall);
-    job.hall = setPiece("hustle_bingo", s, HALL_D, "The bingo hall has a strict no-cars policy", [[-5, 5, 4.2], [0, 5, 4.2], [5, 5, 4.2]]);
+    job.hall = setPiece("hustle_bingo", s, w * HALL_D, "The bingo hall has a strict no-cars policy", [[-5, 5, 4.2], [0, 5, 4.2], [5, 5, 4.2]]);
 }
 function placeSafe(job, s) {
     job.safeS = s;
-    const q = pt(s, PICK_D);
+    const w = job.w = way(), q = pt(s, w * PICK_D);
     job.safeAt = { x: q.x, z: q.z };
     if (job.safe) dropPiece(job.safe);
-    job.safe = models.hustle_safehouse ? setPiece("hustle_safehouse", s, SAFE_D, "That's a storage unit, not a drive-thru", [[-2.6, 3.8, 3.4], [2.6, 3.8, 3.4]]) : null;
+    job.safe = models.hustle_safehouse ? setPiece("hustle_safehouse", s, w * SAFE_D, "That's a storage unit, not a drive-thru", [[-2.6, 3.8, 3.4], [2.6, 3.8, 3.4]]) : null;
 }
+
+/** She turned round on the highway and is driving the other way: the place is on the far side behind her — there's one up her road. */
+const turned = (job, d) => way() !== job.w && d > 150;
 
 function tick(job, dt) {
     const car = ctx.car;
@@ -104,9 +108,9 @@ function tick(job, dt) {
         if (d < 60 && car.speed > TUNE.stopSpeed + 1.5) H.prompt("💰 Pull up at the bingo hall's door");
         else if (d >= 60) H.prompt("");
         if (d < TUNE.stopR + 1 && car.speed < TUNE.stopSpeed + 1.5) { H.prompt(""); setState("hustleHeist", { job }); return; }
-        if (job.hallS - car.s < -45) {
+        if ((job.hallS - car.s) * job.w < -45 || turned(job, d)) {
             H.toast("🕶️ Uncle: \"You MISSED it?! …there's another branch up the road.\"", "", { key: "hs-miss" });
-            placeHall(job, car.s + TUNE.setAhead);
+            placeHall(job, car.s + way() * TUNE.setAhead);
         }
         return;
     }
@@ -119,8 +123,8 @@ function tick(job, dt) {
     }
     if (ctx.law && ctx.law.chasing) { job.heat = ctx.law.wanted; job.maxHeat = Math.max(job.maxHeat, job.heat); }
     if (job.phase === "escape") {
-        if (!ctx.law) { job.phase = "toSafe"; placeSafe(job, car.s + TUNE.setAhead); }
-        else if (!ctx.law.chasing && job.t - job.escapedAt > 1 && job.escapedAt > 0) { job.phase = "toSafe"; placeSafe(job, car.s + TUNE.setAhead); }
+        if (!ctx.law) { job.phase = "toSafe"; placeSafe(job, car.s + way() * TUNE.setAhead); }
+        else if (!ctx.law.chasing && job.t - job.escapedAt > 1 && job.escapedAt > 0) { job.phase = "toSafe"; placeSafe(job, car.s + way() * TUNE.setAhead); }
         return;
     }
     if (job.phase === "toSafe") {
@@ -129,7 +133,7 @@ function tick(job, dt) {
         if (d < 60 && car.speed > TUNE.stopSpeed + 1) H.prompt("🏚️ Pull in at the safehouse");
         else if (d >= 60) H.prompt("");
         if (d < TUNE.stopR + 1 && car.speed < TUNE.stopSpeed + 1) { H.prompt(""); split(job); return; }
-        if (job.safeS - car.s < -45) { H.toast("🕶️ \"The OTHER storage unit, Lulu.\"", "", { key: "hs-miss" }); placeSafe(job, car.s + TUNE.setAhead); }
+        if ((job.safeS - car.s) * job.w < -45 || turned(job, d)) { H.toast("🕶️ \"The OTHER storage unit, Lulu.\"", "", { key: "hs-miss" }); placeSafe(job, car.s + way() * TUNE.setAhead); }
         return;
     }
     if (job.phase === "split") {
@@ -147,7 +151,7 @@ function split(job) {
     // the crew hops out and shuffles into the lock-up
     job.crew.forEach((m, k) => {
         if (!m.person || !m.seated) return;
-        const q = pt(job.safeS + (k - 1) * 1.6, SAFE_D - 1.5);
+        const q = pt(job.safeS + (k - 1) * 1.6, job.w * (SAFE_D - 1.5));
         m.seated = false;
         unboardRider(m.person, q.x, q.z, { mood: "cheer", linger: 2.6 + k * 0.2, walkAway: 0, dur: 0.9 + k * 0.15 });
     });
@@ -225,7 +229,7 @@ function dispose(job) {
         if (!m.person) continue;
         if (m.seated) {
             // the crew bails out at the next light and legs it
-            const q = pt(ctx.car.s + 2, 10.5);
+            const w = way(), q = pt(ctx.car.s + 2 * w, w * 10.5);
             m.seated = false;
             unboardRider(m.person, q.x, q.z, { mood: "storm", linger: 2.2, walkAway: 3 });
         } else { unseat(m.person); if (m.person.obj.parent) m.person.obj.parent.remove(m.person.obj); }
@@ -253,7 +257,7 @@ registerState("hustleHeist", {
         const hall = job.hall;
         const door = new THREE.Vector3();
         if (hall && hall.anchor) hall.anchor.getWorldPosition(door);
-        else { const q = pt(job.hallS, HALL_D - 0.6); door.set(q.x, 0, q.z); }
+        else { const q = pt(job.hallS, job.w * (HALL_D - 0.6)); door.set(q.x, 0, q.z); }
         CUT.door = door;
         CREW.forEach((c, k) => {
             const p = spawnPerson("hustle_crew", { colors: c.colors });
@@ -311,7 +315,7 @@ registerState("hustleHeist", {
         if (!job) return false;
         const car = ctx.car;
         if (CUT.t < 2.9) {
-            const q = pt(job.hallS - 13, -1.5);
+            const q = pt(job.hallS - 13 * job.w, -1.5 * job.w);
             _v.set(q.x, 2.4, q.z);
             ctx.cam.cinematic(_v, _w.set(CUT.door.x, 1.6, CUT.door.z), dt, 2.4, 48);
         } else {

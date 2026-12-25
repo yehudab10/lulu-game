@@ -168,7 +168,7 @@ function enter() {
     const rt = current(); if (!rt || rt.disposed || !artOn()) return; const P = placeOf(rt); HG.rt = rt; HG.place = P; HG.set = HG.crate = HG.carry = HG.movers = null; if (!P) return; draw(); movers(rt);
 }
 export function leave() { if (HG.carry) drop(false); if (HG.set) HG.set.dispose(); if (HG.crate) for (const x of HG.crate.own) x.dispose(); HG.rt = HG.place = HG.set = HG.crate = HG.carry = HG.movers = null; }
-on("interior:enter", () => { try { enter(); } catch (e) { fail("enter", e); } }); on("interior:exit", () => { try { leave(); } catch (e) { fail("exit", e); } });
+on("interior:enter", () => { try { enter(); } catch (e) { fail("enter", e); } }); on("interior:leave", () => { try { leave(); } catch (e) { fail("exit", e); } });
 /** A place's owner says: look again who this room belongs to (she just bought it, a friend's list came). */
 export function again() { try { const rt = HG.rt || current(); if (!rt || rt.disposed || !rt.ready) return; if (HG.carry) drop(false); const p = placeOf(rt), old = HG.place; HG.rt = rt; HG.place = p; if (p && old && old.crateAt) p.crateAt = old.crateAt; draw(); if (!p) { rt.hots = rt.hots.filter(h => !String(h.id).startsWith("art:")); } } catch (e) { fail("again", e); } }
 hook("hud", dt => { const rt = HG.rt; if (!rt || rt.disposed || !HG.place) return; dt = dt || 1 / 60; try { const p = rt.lulu.obj.position; if (HG.set) HG.set.tick(dt, p); if (HG.carry) aim(dt); moversTick(rt, dt); if (HG.crate) HG.crate.o.scale.y = 1; } catch (e) { fail("tick", e); } });

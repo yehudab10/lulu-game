@@ -169,6 +169,10 @@ module.exports = {
       t.check("a Monday night: dancing, but not Thursday's crowd", mo === "night" && v3.dance && !v3.dance2 && !v3.queue, mo + " " + JSON.stringify(v3));
       const fr = await set(5, 14, "noon"), v4 = await vis();
       t.check("Friday afternoon: the beach fills up (Tel Aviv stays open into Shabbos)", fr === "friday" && v4.friday, fr + " " + JSON.stringify(v4));
+      // (Shabbos keeps Friday's full beach, but not Friday's words: "Friday on the beach" was her line on a Shabbos morning)
+      await set(1, 14, "noon"); await g(`((window.__say0 = ctx.foot.say), (window.__saw = []), (ctx.foot.say = function (o, x) { window.__saw.push(String(x)); return window.__say0.apply(this, arguments); }), 1)`);
+      await set(6, 12, "noon"); const sw = await g(`((ctx.foot.say = window.__say0), window.__saw)`);
+      t.check("Shabbos at the beach: she says it's Shabbos, never Friday", sw.some(x => /Shabbos/.test(x)) && !sw.some(x => /Friday/.test(x)), JSON.stringify(sw));
       const goods = await g(`({ adult: ${NT}.barGoods("tlv_beachbar", true), kid: ${NT}.barGoods("tlv_beachbar", false), kioskDay: ${NT}.barGoods("tlv_kiosk", true) })`);
       t.check("the beach bar's drinks only behind ctx.adult; limonana for everyone; the kiosk pours only after dark",
         goods.adult.includes("tlvBeer") && !goods.kid.includes("tlvBeer") && !goods.kid.includes("tlvArak") && goods.kid.includes("tlvLimonana") && !goods.kioskDay.includes("tlvBeer"), JSON.stringify(goods));

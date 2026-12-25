@@ -191,6 +191,7 @@ const TRAIN = addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 
     // (the ✋ while riding: stay on one more stop — the prompt names the stop after the one she's set for)
     const stayLabel = () => { const k = ahead.indexOf(to); return k >= 0 && k < ahead.length - 1 ? `${glyph("interact")} STAY ON → ${ahead[k + 1].name}` : ""; };
     ctx.foot.script({
+        get hand() { return phase === "ride" && !!RD() && !!stayLabel(); }, handWord: "STAY ON",
         update(dt) {
             t += dt;
             const o = L.obj, r = railAt(tr, railNow(), _r);
