@@ -13,7 +13,7 @@ import { L } from "./orbit-data.js";
 import { paint } from "./room.js";
 import { calm } from "./lens.js";
 import { WINDOWS } from "./cabin.js";
-import * as Hum from "./hum.js";
+import * as Hum from "../after/sound.js";
 
 const _v = new THREE.Vector3(), REST = 3.05, BURN = 25, f1 = {};
 export const HOMEWARD = { belt: 3.8, burn: BURN, drift: 3.4, pull: 2.6 };
@@ -68,7 +68,7 @@ function back(r) {
 /** Put the Kneidel in the air, y metres over the grass. */
 function stand(r, y, sway) { const p = r.pod, f = r.f0, d = r.dr; f.w(r.goal.x + d.x, y + REST, r.goal.z + d.z, p.g.position); r.drop.position.copy(p.g.position); r.drop.rotation.y = f.h; p.g.rotation.set(0, f.h, 0); if (sway) { p.g.rotateZ(sway); p.g.rotateX((r.tilt || 0)); } const q = 1 - clamp((y - 4) / 260); p.sh.position.set(p.g.position.x, 0.12, p.g.position.z); p.sh.scale.setScalar(3.2 + (1 - q) * 5); p.sh.material.opacity = 0.10 + 0.30 * q * q; r.podY = y; }
 PH.fall = (r, dt, P) => {
-    const t = tall(), s = r.t; document.body.classList.toggle("sp-steer", s > 7); const o = fall(s, f1), p = r.pod, d = r.dr, k = o.open, w = calm() ? 0.35 : 1; r.whiteK = 1 - sm((s - 0.45) / 1.5); r.weight = 1 - 0.55 * sm(s / 0.8) * (1 - k) + 0.9 * Math.exp(-Math.pow((s - 3.1) / 0.5, 2)); r.re.air = 0.9 * (1 - k) + 0.10; r.re.shake = r.shake = 0.35 * (1 - k) * sm(s / 0.5) + 0.8 * Math.exp(-Math.pow((s - 2.9) / 0.35, 2)); cloths(p, k, s); if (s > 1.5) once(r, "pop", () => { Hum.whoosh(0.09, 0.5); }); if (s > 2.7) once(r, "snap", () => { Hum.thunk(0.4); rumble(0.9, 0.8, 220); lulu(r, one(L.cloths), 2.6); }); r.act.set("seat", 0, 22); r.act.add = {};
+    const t = tall(), s = r.t; document.body.classList.toggle("sp-steer", s > 7); const o = fall(s, f1), p = r.pod, d = r.dr, k = o.open, w = calm() ? 0.35 : 1; r.whiteK = 1 - sm((s - 0.45) / 1.5); r.weight = 1 - 0.55 * sm(s / 0.8) * (1 - k) + 0.9 * Math.exp(-Math.pow((s - 3.1) / 0.5, 2)); r.re.air = 0.9 * (1 - k) + 0.10; r.re.shake = r.shake = 0.35 * (1 - k) * sm(s / 0.5) + 0.8 * Math.exp(-Math.pow((s - 2.9) / 0.35, 2)); cloths(p, k, s); if (s > 1.5) once(r, "pop", () => { Hum.whoosh(0.09, 0.5); }); if (s > 2.7) for (const [i, at] of [0, 0.24, 0.5].entries()) if (s > 2.7 + at) once(r, "sn" + i, () => Hum.snap([1, 0.85, 0.6][i])); if (s > 2.7) once(r, "snap", () => { rumble(0.9, 0.8, 220); lulu(r, one(L.cloths), 2.6); }); r.act.set("seat", 0, 22); r.act.add = {};
     // the wind pushes, she leans
     const mx = P.moveX || input.moveX || 0, my = P.moveY || input.moveY || 0, near = clamp(o.y / 30), W = 0.75; const wx = W * Math.sin(s * 0.23 + p.wind), wz = W * Math.cos(s * 0.19 + p.wind * 1.7); d.vx += ((mx * HOMEWARD.pull + wx * k) * near - d.vx) * Math.min(1, dt * 0.7); d.vz += ((my * HOMEWARD.pull + wz * k) * near - d.vz) * Math.min(1, dt * 0.7); d.x += d.vx * dt * (s > 3 ? 1 : 0); d.z += d.vz * dt * (s > 3 ? 1 : 0); const D = Math.hypot(d.x, d.z), M = HOME.drift + 6; if (D > M) { d.x *= M / D; d.z *= M / D; } if (d.x > 5) { d.x += (5 - d.x) * Math.min(1, dt * 0.8); } if (Math.abs(mx) + Math.abs(my) > 0.3) r.leaned = (r.leaned || 0) + dt; r.tilt = (r.tilt || 0) + (d.vz * 0.045 - (r.tilt || 0)) * Math.min(1, dt * 1.5); stand(r, o.y, (o.sway * 0.6 - d.vx * 0.045) * w);
     press(r, ""); if (s > 9 && (r.leaned || 0) < 1.5 && s < 30) { if (!r.leanOn) { r.leanOn = true; lulu(r, input.device === "touch" ? L.leanTouch : L.lean, 3.4); } } if (s > 24) once(r, "hw", () => lulu(r, L.highway, 2.8)); if (o.y < 60) once(r, "gz", () => { const m = getz(); if (m) say(r, m, L.gz.no, 2.8, 2.2); });
@@ -78,7 +78,7 @@ PH.fall = (r, dt, P) => {
 };
 /** Down. */
 PH.touch = (r, dt) => {
-    document.body.classList.remove("sp-steer"); const t = tall(), s = r.t, p = r.pod, w = calm() ? 0.4 : 1; r.weight = 1 + 2.2 * Math.exp(-s * 6); r.re.air = 0; r.re.shake = 0; if (s <= dt * 1.5) { Hum.thunk(0.6); Hum.whoosh(0.10, 1.4); rumble(1, 0.9, 260); } const e = Math.exp(-s * 1.9); stand(r, -0.35 * Math.exp(-s * 2.4) * Math.sin(s * 7 + 0.6) * w, (0.085 * e * Math.sin(s * 5.2)) * w || 1e-5); cloths(p, 1, r.secs, sm((s - 0.4) / 2.6)); puffs(r, s); r.act.set("sit", 0, 30); r.act.add.Head = [0.35 * e, 0, 0];
+    document.body.classList.remove("sp-steer"); const t = tall(), s = r.t, p = r.pod, w = calm() ? 0.4 : 1; r.weight = 1 + 2.2 * Math.exp(-s * 6); r.re.air = 0; r.re.shake = 0; if (s <= dt * 1.5) { Hum.touch(1); Hum.thunk(0.3); Hum.whoosh(0.06, 1.4); rumble(1, 0.9, 260); } const e = Math.exp(-s * 1.9); stand(r, -0.35 * Math.exp(-s * 2.4) * Math.sin(s * 7 + 0.6) * w, (0.085 * e * Math.sin(s * 5.2)) * w || 1e-5); cloths(p, 1, r.secs, sm((s - 0.4) / 2.6)); puffs(r, s); r.act.set("sit", 0, 30); r.act.add.Head = [0.35 * e, 0, 0];
     r.lens.in(r.drop); r.lens.reach = [0.8, 0.35]; r.lens.hand(dt); r.lens.shot([t ? 8.6 : 9.4, 0.4, t ? 8.6 : 6.6], [1.2, -0.9, 0], t ? 62 : 52, 0.95); if (s > 1.5) once(r, "ld", () => lulu(r, one(L.landed), 2.4)); if (s > 2.4) { r.punch.visible = true; r.open = true; const k = sm((s - 2.4) / 1.1); r.cab.swing(k); p.hatch(k); once(r, "hop", () => { Hum.thunk(0.2); Hum.whoosh(0.05, 0.7); }); r.cab.shut.fill(0); }
     if (s > 3.6) { r.seated = false; r.inside = true; const q = r.her.obj; if (q.parent !== ctx.scene) { r.cab.group.updateMatrixWorld(true); ctx.scene.add(q); } r.wk = { x: 1.6, y: -1.75, i: 0, w: 1, air: 0 }; go(r, "field"); r.gm = r.pod.g.position.clone(); }
 };
