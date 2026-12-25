@@ -1,14 +1,14 @@
 // features/space/after/rules.js: 📰 the sums and the choosing, pure (node test `spaceafter`): what kind of trip it was, what somebody says about it (nothing twice), the listing's price, the premium, the file, the tales.
-import { TUNE, NEBECH, TALES } from "./after-data.js";
+import { TUNE, NEBECH, TALES, FOUND } from "./after-data.js";
 
 export const DAY = 86400000, KINDS = ["crew", "captain", "rich", "owner", "friend", "stow"];
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d), obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
-export const blank = () => ({ v: 1, n: 0, kinds: {}, last: null, said: [], up: [], pol: { st: "", n: 0, no: 0 }, file: { n: 0, at: 0, end: 0 }, day: { go: "", me: "" }, tu: [], dinner: 0, hung: 0 });
+export const blank = () => ({ v: 1, n: 0, kinds: {}, last: null, said: [], up: [], pol: { st: "", n: 0, no: 0 }, file: { n: 0, at: 0, end: 0 }, day: { go: "", me: "" }, tu: [], dinner: 0, hung: 0, got: [] });
 export function clean(s) {
     const b = blank(), q = obj(s), k = {}; for (const id of KINDS) if (num(obj(q.kinds)[id]) > 0) k[id] = q.kinds[id] | 0; const l = obj(q.last), p = obj(q.pol), f = obj(q.file), d = obj(q.day);
     return Object.assign(b, { n: Math.max(0, num(q.n) | 0), kinds: k, last: q.last && num(l.at) > 0 && KINDS.includes(l.kind) ? { at: l.at, kind: l.kind, n: Math.max(1, num(l.n, 1) | 0), walk: !!l.walk, off: num(l.off), vayter: !!l.vayter } : null,
         said: Array.isArray(q.said) ? q.said.filter(x => typeof x === "string").slice(-160) : [], up: Array.isArray(q.up) ? q.up.filter(x => typeof x === "string").slice(-40) : [], pol: { st: ["", "offer", "on", "no"].includes(p.st) ? p.st : "", n: Math.max(0, num(p.n) | 0), no: Math.max(0, num(p.no) | 0) },
-        file: { n: Math.max(0, num(f.n) | 0), at: num(f.at), end: num(f.end) }, day: { go: String(d.go || ""), me: String(d.me || "") }, tu: Array.isArray(q.tu) ? q.tu.filter(x => Number.isFinite(x)).slice(-40) : [], dinner: num(q.dinner) | 0, hung: Math.max(0, Math.min(99, num(q.hung) | 0)) });
+        file: { n: Math.max(0, num(f.n) | 0), at: num(f.at), end: num(f.end) }, day: { go: String(d.go || ""), me: String(d.me || "") }, tu: Array.isArray(q.tu) ? q.tu.filter(x => Number.isFinite(x)).slice(-40) : [], dinner: num(q.dinner) | 0, hung: Math.max(0, Math.min(99, num(q.hung) | 0)), got: Array.isArray(q.got) ? [...new Set(q.got.filter(x => typeof x === "string" && FOUND[x]))] : [] });
 }
 /** How she went. e = space:home's { way, role, … }; captain = she's the one in charge. */
 export function kindOf(e, captain) { const r = e && e.role, w = e && e.way; return r === "stow" || w === "crooked" ? "stow" : r === "owner" ? "owner" : r === "friend" || w === "friend" ? "friend" : r === "guest" ? "rich" : captain ? "captain" : "crew"; }

@@ -1,6 +1,6 @@
 # ci/space-d: what a trip changes (`features/space/after/`)
 
-Built: what a trip changes, what stays, friends, the soundscape. Next: the launch's small consequences · `spacewhole`.
+Built: what a trip changes, what stays, friends, the soundscape, the small things (Ima finds what she bought at the shop: `space:souvenir`), and the whole trip as a test, `spacewhole`.
 
 ## Files
 `index.js` the service, `landed()` · `after-data.js` every word and number · `rules.js` the choosing and the sums (pure) · `people.js` who says what · `paper.js` the Shmooze · `office.js` the Office of Up, Nebech Mutual, what sticks to her · `market.js` Tushla · `keep.js` the jar, the little Kneidel · `line.js` Getzel's clothesline · `tales.js` the facts for up there · `friends.js` a friend beside her or at the microphone · `sound.js` what it all sounds like.
@@ -40,4 +40,4 @@ Three tablecloths a trip on a clothesline at the back of Getzel's field (six tri
 The wash: 2 draws, 554 triangles after one trip, 3,014 from the sixth on; everything it makes is freed. It stands within 450 m only. The rest is words.
 
 ## Test and look
-`SMOKE3D_ONLY=spaceafter,spacefriends,spacesound` · `scripts/testslot.sh node scripts/space/after.js <out> wash|room|phone|board [up|flat] [low|high] [n=3] [time=dusk]`
+`SMOKE3D_ONLY=spaceafter,spacefriends,spacesound,spacewhole` · `scripts/testslot.sh node scripts/space/after.js <out> wash|room|phone|board [up|flat] [low|high] [n=3] [time=dusk]`
