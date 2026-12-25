@@ -1,6 +1,7 @@
 // features/space/orbit/cabin.js: 🥟 inside the Kneidel. A round quilted room for two and a pot of soup: the big window ahead of her (−z, the side that leans over Earth on the way up), the hatch at her right hand (+x),
 // a console with lamps, a rail to hold, straps she shuts by hand, a pencil on a string and a slice of kugel in a napkin that say where down is. Its own metres (0 = the capsule's middle). It is lit by room.js, so it looks
 // the same in the world and in space. No game state in here: ride.js tells it what is happening.
+import { SEAT } from "./orbit-data.js";
 import * as THREE from "three";
 import { all } from "./steps.js";
 import { PAINT, SHIP } from "../data.js";
@@ -8,7 +9,8 @@ import { CAPSULE } from "../site/rocket.js";
 import { Parts } from "../site/parts.js";
 import { newLight, paint, roomMat, eye } from "./room.js";
 
-export const R = 3.18, FLOOR = -1.75, SEAT = { x: 0.62, y: -1.33, z: 0.42 }, HATCH = CAPSULE.hatch;
+export { SEAT };
+export const R = 3.18, FLOOR = -1.75, HATCH = CAPSULE.hatch;
 const TAU = Math.PI * 2, at = (a, y, r = R) => { const q = Math.sqrt(r * r - y * y); return new THREE.Vector3(Math.sin(a) * q, y, Math.cos(a) * q); };
 export const WINDOWS = CAPSULE.windows.map(w => ({ r: w.r, c: at(w.a, w.y), n: at(w.a, w.y).normalize() })), FRONT = WINDOWS[2];
 const LIT = [2, 1, 0], f = v => v.toFixed(4), face = (w, out = 0) => new THREE.Matrix4().compose(w.c.clone().addScaledVector(w.n, out), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), w.n), new THREE.Vector3(1, 1, 1));
@@ -16,6 +18,11 @@ const WHERE = `bool hole(vec3 p) { ${WINDOWS.map(w => `if (distance(p, vec3(${f(
 
 export const lampU = () => ({ uK: { value: new Array(12).fill(0) } });
 const LAMPS = { id: "lamps", head: "uniform float uK[12];\n", tail: "if (vFx.x > 9.5) { int li = int(vFx.x - 9.5); totalEmissiveRadiance = diffuseColor.rgb * uK[li]; }" };
+/** Her own rocket has a name; a brass plate on the inside of the door says it, for her alone. */
+function plate(name) {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 102; const g = c.getContext("2d"), k = g.createLinearGradient(0, 0, 512, 102); k.addColorStop(0, "#C08A2E"); k.addColorStop(0.5, "#EBC46A"); k.addColorStop(1, "#B9822A"); g.fillStyle = k; g.fillRect(0, 0, 512, 102); g.strokeStyle = "#7A5216"; g.lineWidth = 5; g.strokeRect(9, 9, 494, 84); for (const [x, y] of [[24, 24], [488, 24], [24, 78], [488, 78]]) { g.fillStyle = "#8A5F1C"; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); }
+    let px = 54; do g.font = `800 ${px}px Fredoka, Nunito, sans-serif`; while (g.measureText(name).width > 420 && (px -= 2) > 20); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#4A2F08"; g.fillText(name, 256, 54); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
 function* fittings(tier) {
     const P = new Parts(), { cream, tomato, teal, mustard, ink, steel } = PAINT, low = tier === "low", brass = "#D9A441", r0 = Math.sqrt(R * R - FLOOR * FLOOR);
     // the floor: rubber tiles, a round rug under the couches that somebody's mother sent
@@ -74,11 +81,11 @@ function bands() {
 }
 
 export const makeCabin = o => all(cabinSteps(o));
-export function* cabinSteps({ tier = "medium" } = {}) {
+export function* cabinSteps({ tier = "medium", name = "" } = {}) {
     const g = new THREE.Group(), own = [], L = newLight(), lamps = lampU(), keep = x => (own.push(x), x), put = (geo, mat, n, o = 0) => { const m = new THREE.Mesh(keep(geo), mat); m.name = n; m.renderOrder = o; m.castShadow = m.receiveShadow = false; g.add(m); return m; }; g.name = "Kneidel_inside";
     yield; const wall = put(walls(tier), keep(paint(L, QUILT)), "Kneidel_quilt"), mat = keep(paint(L, Object.assign({ uniforms: lamps, mat: { side: THREE.DoubleSide } }, LAMPS))), fit = put(yield* fittings(tier), mat, "Kneidel_things"); wall.frustumCulled = fit.frustumCulled = false;
     // the door, from inside
-    { const P = new Parts(), n = 26, ring = k => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, e = 3.2, c = Math.cos(a), s = Math.sin(a), q = k / Math.pow(Math.pow(Math.abs(c), e) + Math.pow(Math.abs(s), e), 1 / e), z = c * HATCH.w / 2 * q, y = HATCH.y + s * HATCH.h / 2 * q; return [Math.sqrt(R * R - z * z - y * y) + 0.02 - 0.05 * (1 - k), y, z]; }), O = ring(1), I = ring(0.72); P.flat3(I.slice().reverse(), PAINT.cream, { gloss: 0.4 }); for (let i = 0; i < n; i++) { const j = (i + 1) % n; P.flat3([O[i], I[i], I[j], O[j]], "#CDBE9C", { gloss: 0.4 }); } P.add(new THREE.TorusGeometry(0.19, 0.026, 8, 22), "#D9A441", { x: 2.98, y: HATCH.y, z: 0, ry: Math.PI / 2, gloss: 1 }); for (let k = 0; k < 3; k++) P.beam([2.98, HATCH.y, 0], [2.98, HATCH.y + Math.cos(k * TAU / 3) * 0.19, Math.sin(k * TAU / 3) * 0.19], 0.028, "#D9A441", { round: 6, gloss: 1 }); var door = put(P.build(), mat, "Kneidel_door"); const dg = new THREE.Group(); { const hz = -HATCH.w / 2, hx = Math.sqrt(R * R - HATCH.y ** 2 - hz * hz); dg.position.set(hx, 0, hz); door.position.set(-hx, 0, -hz); g.add(dg); dg.add(door); var swing = k => { dg.rotation.y = 1.95 * k; dg.visible = k < 0.999; }; swing(1); } }
+    { const P = new Parts(), n = 26, ring = k => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, e = 3.2, c = Math.cos(a), s = Math.sin(a), q = k / Math.pow(Math.pow(Math.abs(c), e) + Math.pow(Math.abs(s), e), 1 / e), z = c * HATCH.w / 2 * q, y = HATCH.y + s * HATCH.h / 2 * q; return [Math.sqrt(R * R - z * z - y * y) + 0.02 - 0.05 * (1 - k), y, z]; }), O = ring(1), I = ring(0.72); P.flat3(I.slice().reverse(), PAINT.cream, { gloss: 0.4 }); for (let i = 0; i < n; i++) { const j = (i + 1) % n; P.flat3([O[i], I[i], I[j], O[j]], "#CDBE9C", { gloss: 0.4 }); } P.add(new THREE.TorusGeometry(0.19, 0.026, 8, 22), "#D9A441", { x: 2.98, y: HATCH.y, z: 0, ry: Math.PI / 2, gloss: 1 }); for (let k = 0; k < 3; k++) P.beam([2.98, HATCH.y, 0], [2.98, HATCH.y + Math.cos(k * TAU / 3) * 0.19, Math.sin(k * TAU / 3) * 0.19], 0.028, "#D9A441", { round: 6, gloss: 1 }); var door = put(P.build(), mat, "Kneidel_door"); const dg = new THREE.Group(); { const hz = -HATCH.w / 2, hx = Math.sqrt(R * R - HATCH.y ** 2 - hz * hz); dg.position.set(hx, 0, hz); door.position.set(-hx, 0, -hz); g.add(dg); dg.add(door); if (name) { yield; const m = put(new THREE.PlaneGeometry(0.80, 0.16), keep(roomMat(new THREE.MeshLambertMaterial({ map: keep(plate(name)) }), L, { id: "plate" })), "Kneidel_plate"); m.rotation.y = -Math.PI / 2; m.position.set(2.955 - hx, HATCH.y + 0.44, -hz); dg.add(m); } var swing = k => { dg.rotation.y = 1.95 * k; dg.visible = k < 0.999; }; swing(1); } }
     // the glass: scratches only the light finds, white when they are in the cloud, frost, the orange on the way home
     const gU = Object.assign({ uWhite: { value: 0 }, uHeat: { value: 0 }, uT: { value: 0 }, uFrost: { value: 0 }, uGo: { value: 0 } }, L), panes = []; WINDOWS.forEach(w => { const q = new THREE.CircleGeometry(w.r + 0.02, tier === "low" ? 24 : 40).toNonIndexed(); q.applyMatrix4(face(w, 0.05)); panes.push(q); }); const gp = new THREE.BufferGeometry(); { let n = 0; for (const q of panes) n += q.attributes.position.count; const P = new Float32Array(n * 3), U = new Float32Array(n * 2), N = new Float32Array(n * 3); n = 0; for (const q of panes) { P.set(q.attributes.position.array, n * 3); U.set(q.attributes.uv.array, n * 2); N.set(q.attributes.normal.array, n * 3); n += q.attributes.position.count; q.dispose(); } gp.setAttribute("position", new THREE.BufferAttribute(P, 3)); gp.setAttribute("uv", new THREE.BufferAttribute(U, 2)); gp.setAttribute("normal", new THREE.BufferAttribute(N, 3)); }
     yield; const glass = put(gp, keep(new THREE.ShaderMaterial({ name: "Kneidel_glass", uniforms: gU, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: "varying vec2 vU; varying vec3 vP, vN; void main() { vU = uv; vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
