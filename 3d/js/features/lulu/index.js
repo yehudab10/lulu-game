@@ -15,6 +15,7 @@ import { shared } from "../../core/save.js";
 import { start as startLook, wants, settle, stand, standing, report, say, HER } from "./device.js"; import * as H from "../../hud.js";
 import { driverTick } from "./driver.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
+import { feetFrame } from "../../core/feet.js";
 import { npcFactory, npcHandOff, NPC, inDeadScene } from "./npc.js";
 import { SEATED } from "./car.js"; import { carWithHer, hairForCar, warmLittle, carWear } from "./little.js";                 // (her improved car: ctx.carBuild)
 
@@ -120,6 +121,7 @@ if (!OFF) {
             if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
             try { p.handOff(); if (p.cloth) { const t = performance.now(), d = Math.min(0.1, (t - (p.clothT || t)) / 1000); p.cloth(d, p.cw); tickDoll(p, d); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
+        try { feetFrame(NPC.live, LIVE); } catch (e) { console.error("[lulu] feet", e); }
     };
     hook("prerender", handOffAll);
     // (…and before a room's / a set's own draw: app.js › present — the same hand-off, none of the world's other hooks)

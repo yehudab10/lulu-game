@@ -58,6 +58,7 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = fal
     root.appendChild(el);
     const b = { el, anchor, y, edge, until: now() + secs, t0: now(), float: false };
     live.push(b);
+    if (ok) { const p = anchor.userData && anchor.userData.person; if (p && p.speak) p.speak(Math.min(secs, 0.5 + String(text).length * 0.055)); }          // (her mouth moves for as long as it takes to say)
     return b;
 }
 

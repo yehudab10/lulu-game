@@ -30,6 +30,8 @@ const ARMS = ["Arm_L", "Arm_R"];
 export const SIT_S = 0.42, POSE_S = 0.24;
 /** Which pose the options ask for (a number: compare, never read). The jump eases by itself; a walk is no pose. */
 export const poseKey = o => (o.sit ? 1 : 0) | (o.dance ? 2 : 0) | (o.cheer ? 4 : 0) | (o.wave ? 8 : 0) | (o.point ? 16 : 0) | (o.stop ? 32 : 0) | (o.clap ? 64 : 0) | (o.facepalm ? 128 : 0) | (o.talk ? 256 : 0) | (o.lie ? 512 : 0) | (o.cuffed ? 1024 : 0);
+/** 🚶 The whole-body walk (ci/glowup6); ?bodywalk=0 = the legs and arms alone, as before. */
+export const WALK = { on: !(typeof location !== "undefined" && /[?&]bodywalk=0\b/.test(location.search)) };
 /** poseKey's bits. */
 const SIT = 1, DANCE = 2, CHEER = 4, WAVE = 8, POINT = 16, STOP = 32, CLAP = 64, FACEPALM = 128, TALK = 256, CUFFS = 1024;
 export const WALKS = 2048;          // (people.js' own legs switch between standing and a stride: that eases too; the skinned Lulu blends her cycles)
@@ -40,6 +42,12 @@ export function jumped(F, obj, dt) {
     F.x = P.x; F.z = P.z; F.up = up;
     return j;
 }
+/** 👣 How fast the legs go round at `walk` m/s so that the foot on the ground stands still under her: a step is twice the leg times the sine of the
+ *  swing. (It was one line for everybody: children slid along, a stroll skated by a fifth.) ?steps=0 = that line. */
+const STEPS = !(typeof location !== "undefined" && /[?&]steps=0\b/.test(location.search));
+export const stepRate = (walk, swing, leg) => (STEPS && leg > 0.1 ? Math.max(1.6, Math.min(17, Math.PI * walk / (2 * leg * Math.sin(swing)))) : 2.2 + walk * 2.4);
+/** …and at an even pace, turning round only at the ends of a step (a plain sine raced through the middle: the foot slid there by half). −1…1 */
+export const stride = ph => (STEPS ? Math.asin(0.993 * Math.sin(ph)) / 1.4524 : Math.sin(ph));
 /** How far the hips are down (m) when a sit is `s` of the way (0…1, the thighs' share of their turn): the feet stay on the floor. */
 export const sitDrop = s => (s <= 0 ? 0 : s >= 1 ? 0.35 : 0.35 * (1 - Math.cos(1.4 * s)) / 0.830033);
 export const smooth01 = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
@@ -216,6 +224,9 @@ export class Person {
         this.lookTurn = 0;
         this.idleLodT = Math.random() * 0.4; this.idleNear = true;
         this.idleSit = false; this.seenAt = 0; this.seenN = 0; this.inLive = false;
+        // 🙂 A HEAD THAT TURNS BY ITSELF + A FACE THAT LIVES (ci/glowup6; only a figure whose skin can do it says so: `headOwn`, lulu/npc.js):
+        // vis[0 / 1] = the head's turn / nod now, [2] = a smoothed walking speed, [3] = seconds she still speaks (speak()), [4] = mouth open 0…1
+        this.headOwn = false; this.vis = new Float64Array(5);
         this.idleCalm = false;     // true = only the gentlest layer (a shul, the beis medrash — nothing holy as a joke)
     }
 
@@ -227,6 +238,8 @@ export class Person {
     }
     /** A short look toward (x, z) — only when it isn't already looking somewhere. */
     glance(x, z, secs = 1.5) { if (!this.gaze || this.gaze.t <= 0) this.lookAt(x, z, secs); }
+    /** A line of hers is up for `secs` (foot/bubbles.js): her mouth moves, whatever the rest of her does. */
+    speak(secs = 2) { this.vis[3] = Math.min(6, secs); }
     /** Start an idle clip now (core/idles.js IDLES) → false if there's no such clip. */
     idleClip(name) {
         const I = IDLES[name];
@@ -259,11 +272,12 @@ export class Person {
         this.t += dt;
         const L = this.limbs;
         const walk = opts.walk || 0;
-        this.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
         const swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0;
+        if (swing) this.phase += dt * stepRate(walk, swing, L.Leg_L ? L.Leg_L.userData.basePos.y * this.obj.scale.y : 0.8);
         const s = Math.sin(this.phase);
         const breathe = Math.sin(this.t * 2.2) * 0.015;
-        let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06;
+        const leg = swing ? stride(this.phase) * swing : 0;
+        let legL = leg, legR = -leg, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06;
         const pk = poseKey(opts), air = opts.air, talk = (pk & TALK) !== 0;          // (what's asked, read once: options come in many shapes, each look costs)
         if (pk & SIT) { legL = legR = -1.4; armL = armR = -0.5; }
         if (pk & DANCE) {
@@ -285,7 +299,16 @@ export class Person {
         }
         // 🎞️ the idle layer (core/idles.js): standing / sitting with nothing else asked of it → weight shift, a slow look
         //    around, hands that talk, an idle clip every few seconds, a turn toward whatever it's looking at
-        let lean = 0, sway = 0, turn = 0;
+        let lean = 0, sway = 0, turn = 0, headY = 0, headP = 0;
+        const own = this.headOwn, H6 = this.vis;
+        // 🚶 a walk uses the whole body: the shoulders go against the legs, the weight over the foot she stands on, a little forward
+        //    with the speed — and more while she sets off, back while she stops
+        if (WALK.on && dt > 0) { const was = H6[2], v = was + (walk - was) * Math.min(1, dt * 5); H6[2] = v; if (walk > 0.05 || v > 0.05) lean += Math.max(-0.07, Math.min(0.09, (walk - v) * 0.09)); }
+        if (WALK.on && walk > 0.05 && !air) {
+            const amp = Math.min(1.25, swing / 0.55), tw = -s * 0.11 * amp;
+            turn += tw; headY -= tw * 0.85; sway -= Math.cos(this.phase) * 0.035 * amp; lean += Math.min(0.1, 0.012 + walk * 0.022);
+            headP -= Math.min(0.06, walk * 0.018);
+        }
         if (!this.inLive || --this.seenN <= 0) {          // (the clock read every 8th update: alive / idles.js ask "seen this last second?")
             this.seenAt = performance.now(); this.seenN = 8;
             if (!this.inLive) { this.inLive = true; IDLE_LIVE.list.push(this); }
@@ -299,7 +322,7 @@ export class Person {
                 if (cam && this.obj.parent) { this.obj.getWorldPosition(_wv); const f = idleFar(); this.idleNear = _wv.distanceToSquared(cam.position) < f * f; }
             }
             if (this.idleNear) {
-                const ph = this.phase, sit = this.idleSit, t = this.t, calm = this.idleCalm, role = this.idleRole;
+                const T0 = turn, L0 = lean, ph = this.phase, sit = this.idleSit, t = this.t, calm = this.idleCalm, role = this.idleRole;
                 if (calm) {
                     // (a shul / the beis medrash: the gentle layer of before — ci/alive's weight shift + drift only)
                     const wsh = Math.sin(t * 0.83 + ph);
@@ -362,6 +385,8 @@ export class Person {
                         }
                     }
                 }
+                // (looking about is the head's: the shoulders follow a third of the way; what leans her over a counter or a book bows it)
+                if (own) { const q = turn - T0; headY += q * 0.72; turn = T0 + q * 0.36; headP += Math.max(-0.15, Math.min(0.32, (lean - L0) * 1.3)); }
             }
             // head + shoulders toward what it's looking at (Lulu walking by, a honk, the one talking)
             let want = 0;
@@ -371,10 +396,15 @@ export class Person {
                 let d = Math.atan2(LK.x - this.obj.position.x, LK.z - this.obj.position.z) - this.obj.rotation.y;
                 while (d > Math.PI) d -= Math.PI * 2;
                 while (d < -Math.PI) d += Math.PI * 2;
-                if (Math.abs(d) < 2.4) want = Math.max(-0.7, Math.min(0.7, d));
+                if (Math.abs(d) < 2.4) { want = Math.max(-0.7, Math.min(0.7, d)); if (own) headY += Math.max(-0.95, Math.min(0.95, d)) * 0.68; }
             }
             this.lookTurn += (want - this.lookTurn) * Math.min(1, dt * 5);
-            turn += this.lookTurn;
+            turn += own ? this.lookTurn * 0.4 : this.lookTurn;
+        } else if (own && walk > 0.05 && !posed && this.gaze && this.gaze.t > 0) {          // (a look in passing: the head alone, the walk goes on)
+            const K = this.gaze; K.t -= dt; let d = Math.atan2(K.x - this.obj.position.x, K.z - this.obj.position.z) - this.obj.rotation.y;
+            while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+            if (Math.abs(d) < 1.9) headY += Math.max(-0.75, Math.min(0.75, d));
+            this.lookTurn *= Math.max(0, 1 - dt * 6); turn += this.lookTurn * 0.4;
         } else if (this.lookTurn) { this.lookTurn *= Math.max(0, 1 - dt * 6); if (Math.abs(this.lookTurn) < 1e-3) this.lookTurn = 0; turn += this.lookTurn; }
         // a gesture on top (act()): blended in and out, so it works mid-stride and over any pose
         if (this.action) {
@@ -395,6 +425,14 @@ export class Person {
             }
         }
         if (this.hand !== null) lean += this.hand.lean * this.hand.w;
+        if (own) {
+            const says = talk || H6[3] > 0; if (H6[3] > 0) H6[3] -= dt;
+            if (says) { const t = this.t, p = this.idleCalm ? 0.5 : 1; headP += (Math.max(0, Math.sin(t * 2.6 + 1)) * 0.07 + Math.sin(t * 5.3) * 0.022) * p; headY += Math.sin(t * 1.7) * 0.05 * p; }
+            if (pk & FACEPALM) headP += 0.3; if (pk & CHEER) headP -= 0.12;
+            const k = dt > 0 ? Math.min(1, dt * 9) : 1;
+            H6[0] += (Math.max(-0.85, Math.min(0.85, headY)) - H6[0]) * k; H6[1] += (Math.max(-0.3, Math.min(0.42, headP)) - H6[1]) * k;
+            const m = says ? Math.max(0, Math.sin(this.t * 15.7) * 0.55 + Math.sin(this.t * 9.1 + 2) * 0.45 + 0.12) : 0; H6[4] += (m - H6[4]) * (dt > 0 ? Math.min(1, dt * 22) : 1);
+        }
         // from the pose before into this one (see FROM ONE POSE INTO THE NEXT)
         const F = this.from, A = F.a, O = F.o, to = pk & SIT, key = pk | (walk > 0.05 ? WALKS : 0);
         const away = jumped(F, this.obj, dt);
@@ -423,8 +461,8 @@ export class Person {
         if (L.Body) {
             const bob = walk > 0.05 ? Math.abs(Math.cos(this.phase)) * 0.035 * Math.min(1, walk) : 0;
             L.Body.position.copy(L.Body.userData.basePos);
-            L.Body.position.y += bob + breathe + (talk ? Math.abs(Math.sin(this.t * 12)) * 0.01 : 0) - low;
-            _r[0] = pk & FACEPALM ? 0.2 : talk ? Math.sin(this.t * 6) * 0.03 : 0; _r[1] = pk & DANCE ? Math.sin(this.t * 7) * 0.12 : pk & FACEPALM ? Math.sin(this.t * 5) * 0.06 : 0;
+            L.Body.position.y += bob + breathe + (talk && !own ? Math.abs(Math.sin(this.t * 12)) * 0.01 : 0) - low;
+            _r[0] = pk & FACEPALM ? 0.2 : talk && !own ? Math.sin(this.t * 6) * 0.03 : 0; _r[1] = pk & DANCE ? Math.sin(this.t * 7) * 0.12 : pk & FACEPALM ? Math.sin(this.t * 5) * 0.06 : 0;
             rot(L.Body);
         }
         // arms ride along with the body's sit offset
