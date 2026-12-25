@@ -14,7 +14,7 @@ import * as clock from "../clock.js";
 import { SITE } from "../data.js";
 import { RD, SEATED, SHOT, lulu, say, tall } from "../orbit/ride.js";
 import { RIDE } from "../orbit/orbit-data.js";
-import { tell } from "../ways/stage.js";
+import { tell } from "../ways/talk.js";
 import { ROOM } from "../site/rooms-data.js";
 import { FRIEND as W } from "./after-data.js";
 
