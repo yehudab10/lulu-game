@@ -31,6 +31,10 @@ Shared with `ci/glowup6` (2026-12-25): it owns core/ (renderer, quality, camera)
   - Late Lulu's rooms and the boss nap: cuts instead of floor sweeps (`interiors/film.js`: `to(shot, { cut: true })`), nobody talks on top of the other or says the same line twice running, she walks in already in the coat.
   - The raid ends on her and the crate, not on the back of her head. The shared taxi cuts from the windshield to a face. The balloons on the beach and the goat-hair tent no longer fill the picture.
   - Off the road her car no longer vanishes in its own dust (`car.js`: by the second, thinner near the lens).
+  - The boss's nap on a wide screen: Leah's head filled the picture (`bossnap/play.js`).
+- Memory, ten visits there and back (2 → 10): City Hall, Kilometer 101, the station, the Tel Aviv flat, Lou's room: flat. Mr. Swain, the client on her corner, the umbrella table and Mrs. Zilberquit together: +50 shapes, +1 MB, levelling off, textures flat after the 6th. Not measured: the shared taxi's cabin (needs a ride to get in), Mr. Grubman (the script did not see him stand), weave's and insure's street people.
+- Desktop 1280x720: 24 files looked at. `gala`'s "whole chart" check only knows phone sizes: red there, the chart is whole.
+- Night: the five street spots of the dark round, readable.
 - `darkround` (new test): the whole dark round switched on, by the REAL calendar (a weekday: they stand there; Shabbos: nobody does, no coin moves) and through a REAL reload in the middle of four stories.
 - `roomsign`: the test was stale (no line about borrowing a car when her own stands there is right); fixed, with a check for the other half.
 
