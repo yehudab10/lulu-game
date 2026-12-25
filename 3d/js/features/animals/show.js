@@ -202,6 +202,7 @@ on("title", () => ui(false));
 
 // (one breath between two rooms: the store's is gone before the hall's begins, like features/subway's stairs)
 registerState("petShowStep", { hud: true, touch: true, pausable: false, world: false, driving: false, enter() {}, exit() {}, update() {} });
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("petShowStep"); });       // (the town stays up behind it: she came out of the show on a country road)
 /** Tzippy's row in the store (pets/store/shop.js › ask): the door to the back. rt = the store's room. */
 export function toShow(rt) {
     if (!showOpen()) { rt.bubble(pickOf(L.shut), rt.byId.clerk.p.obj, 3.6); return false; }
