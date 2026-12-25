@@ -1079,6 +1079,8 @@ export function showScreen(html, buttons = [], { onBack = null, focus = 0, onTab
     const list = focusables();
     const f = typeof focus === "string" ? findIn(focus, list) : list[Math.min(focus, list.length - 1)];
     setFocusEl(f || list[0], false);
+    // (with fingers a new screen starts at its top: a page whose only button is Back opened scrolled to its end)
+    if (focus === 0 && document.body.classList.contains("dev-touch")) for (const e of [el.screenCard, el.screenCard.parentElement]) if (e) e.scrollTop = 0;
     pumpBanners();                                     // hold the banner out of sight while the card is up
     return el.screenCard;
 }

@@ -222,13 +222,13 @@ body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .i
 @media (max-height: 520px) and (min-aspect-ratio: 4/3) {
   #screenCard.wn-card { width: min(820px, 96vw); max-width: min(820px, 96vw); padding-top: 10px; padding-bottom: 8px; }
   .wn-card h2 { font-size: 20px; margin: 0 0 6px; }
-  .wn-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; max-height: calc(100vh - 136px); max-height: calc(100dvh - 136px); align-content: start; }
+  .wn-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; max-height: calc(100vh - 162px); max-height: calc(100dvh - 162px); align-content: start; }
   .wn-head { grid-column: 1 / -1; }
   .wn-item { padding: 6px 10px 6px 6px; gap: 8px; }
   .wn-ic { width: 38px; height: 38px; font-size: 20px; } .wn-ic .ic { width: 25px; height: 25px; }
   .wn-tx b { font-size: 15px; } .wn-tx span { font-size: 12.5px; line-height: 1.25; }
   .wn-show { width: 44px; height: 44px; min-height: 44px; }
-  .wn-tease { margin: 6px 0 0; font-size: 12.5px; -webkit-line-clamp: 2; }
+  #screenCard .wn-tease { margin: 4px 0 0; font-size: 12.5px; line-height: 1.25; -webkit-line-clamp: 2; }
   .wn-card .menu { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .wn-item { animation: wnFade .15s both; } @keyframes wnFade { from { opacity: 0; } } }

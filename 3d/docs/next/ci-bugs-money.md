@@ -27,6 +27,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
    Check for 5 to 12: `phonerich`.
 13. **Settings:** the rows other features add had their names in the middle and their explanations in a third column (`core/screens.js › settingRow`; check in `phonerich`).
     **What's new** ended in half a sentence. **Garage** said "You have 7 cars. to switch." on a phone.
+14. **With fingers, a page whose only button is Back opened scrolled to its end** (Side Jobs, sideways). A new screen starts at its top (`hud.js › showScreen`).
 
 ## Looked at, not a bug
 - "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
