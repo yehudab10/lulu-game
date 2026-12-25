@@ -32,6 +32,8 @@ export const knock = (vol = 0.2) => { ping(148, 0, 0.5, vol, "sine", 92); ping(4
 export const thunk = (vol = 0.25) => { ping(92, 0, 0.22, vol, "sine", 48); puff(0, 0.08, 500, 180, vol * 0.6, 0.8); };
 export const ding = (vol = 0.1) => { ping(1318, 0, 1.3, vol); ping(2637, 0, 0.7, vol * 0.3); };
 export const tick = (hi = false) => ping(hi ? 988 : 740, 0, 0.12, 0.07, "triangle");
+export const bell = (vol = 0.05) => { for (let k = 0; k < 14; k++) { ping(1180, k * 0.055, 0.09, vol * 0.6, "sine"); ping(1475, k * 0.055 + 0.027, 0.09, vol * 0.5, "sine"); } };
+export const slurp = () => { puff(0, 0.22, 500, 2200, 0.07, 4); ping(240, 0.18, 0.12, 0.08, "sine", 120); };
 export const pop = (vol = 0.05) => ping(1500, 0, 0.05, vol, "sine", 700);
 // ── the window's music: slow open chords that breathe, and now and then one note of a music box. Never the same twice, never a tune that asks for anything.
 const CH = [[98, 146.8, 246.9, 370], [82.4, 164.8, 246.9, 392], [130.8, 196, 293.7, 493.9], [110, 220, 329.6, 493.9], [73.4, 146.8, 293.7, 440], [98, 196, 293.7, 587.3]], BOX = [587.3, 659.3, 740, 880, 987.8, 1174.7, 1318.5]; let nextC = 0, nextB = 0, ci = 0;

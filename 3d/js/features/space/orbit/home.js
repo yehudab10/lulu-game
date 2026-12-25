@@ -40,13 +40,16 @@ function cloths(p, k, s, flat = 0) { p.cl.forEach((m, i) => { const a = i / 3 * 
 
 // ── the parts of it ──
 /** She said "Go home": from wherever she floats, to her seat. */
-setHome(r => { if (r.re) return; r.re = { flame: 0, shake: 0, air: 0 }; press(r, ""); door(r, ""); document.body.classList.remove("sp-bare"); Hum.music(false); r.act.look.x = r.act.look.y = 0; r.from = r.her.obj.position.clone(); r.fromR = r.her.obj.rotation.clone(); r.fromR.reorder("YXZ"); r.cab.free.fill(1); r.cab.shut.fill(0); r.lens.reach = [0.42, 0.3]; r.lens.lead = 0; go(r, "belt"); });
+export function homeNow(r) { if (r.re) return; r.re = { flame: 0, shake: 0, air: 0 }; press(r, ""); door(r, ""); document.body.classList.remove("sp-bare"); Hum.music(false); r.act.look.x = r.act.look.y = 0; r.from = r.her.obj.position.clone(); r.fromR = r.her.obj.rotation.clone(); r.fromR.reorder("YXZ"); r.cab.free.fill(1); r.cab.shut.fill(0); r.lens.reach = [0.42, 0.3]; r.lens.lead = 0; go(r, "belt"); }
+setHome(homeNow);
 PH.belt = (r, dt, P) => {
+    if (r.slide) r.slide(r, dt);
     orbit(r, dt); r.floaty += dt; const t = tall(), D = HOMEWARD.belt, u = clamp(r.t / D), k = sm(u), w = 4 * k * (1 - k), a = r.from, R = r.fromR, p = r.her.obj; if (r.t > 0.4) once(r, "tzh", () => tz(r, one(L.tz.home), 3)); p.position.set(mix(a.x, SEATED[0], k) + 0.15 * w, mix(a.y, SEATED[1], k) + 0.45 * w, mix(a.z, SEATED[2], k)); const turn = Math.atan2(Math.sin(Math.PI - R.y), Math.cos(Math.PI - R.y)); p.rotation.set(mix(R.x, 0, k) + 0.4 * w, R.y + turn * k, mix(R.z, 0, k) - 0.2 * w, "YXZ"); r.act.set(u < 0.62 ? "float" : u < 1 ? "seat" : "grip", 1 - k * 0.7, 6); r.lens.hand(dt); r.lens.shot(...(u < 0.35 ? SHOT.rise(t) : SHOT.straps(t)), u < 0.35 ? 1.2 : 1.5); if (!r.pod && r.t > 1) r.pod = pod(r);
     if (u >= 1) { r.click2 = r.click2 || 0; press(r, r.click2 < 3 ? L.straps : ""); if (P.interact) r.lap2 = (r.lap2 || 0) + 0.3; if (input.interactHeld) { r.lap2 = (r.lap2 || 0) + dt / 0.45; if ((r.zipT = (r.zipT || 0) - dt) < 0) { r.zipT = 0.08; Hum.zip(r.lap2); } } if (r.click2 < 3) { r.cab.shut[r.click2] = sm(clamp(r.lap2 || 0)); r.cab.free[r.click2] = 1 - clamp(r.lap2 || 0); if (r.lap2 >= 1) { r.lap2 = 0; r.click2++; Hum.buckle(1); rumble(0.4, 0.5, 80); } } else { press(r, ""); r.act.set("sit", 0.25, 20); r.turned = 0; r.spinV = 0; go(r, "flip"); } }
 };
 /** She turns it round herself, with one hand: Earth goes over the window like a cat over a counter. */
 PH.flip = (r, dt, P) => {
+    if (r.slide) r.slide(r, dt);
     const t = tall(), full = Math.PI * 2; r.lens.hand(dt); r.lens.shot(...SHOT.glass(t), 0.9); if (r.t > 0.8) once(r, "turn", () => tz(r, L.tz.flip, 3.2)); const on = r.t > 1.4 && r.turned < full - 0.5, held = on && (input.interactHeld || P.interact); press(r, on ? L.flip : ""); if (P.interact) Hum.whoosh(0.05, 0.5); const V = calm() ? 0.6 : 1.15; r.spinV += ((held ? V : r.turned > full - 0.5 ? Math.max(0.12, (full - r.turned) * 1.3) : r.turned > 0.02 ? 0.22 : 0) - r.spinV) * Math.min(1, dt * 1.4); if (held && (r.puffT = (r.puffT || 0) - dt) < 0) { r.puffT = 0.5; Hum.whoosh(0.035, 0.3); rumble(0.08, 0.12, 60); }
     r.turned = Math.min(full, r.turned + r.spinV * dt); r.roll = r.turned; orbit(r, dt); if (r.turned >= full - 0.003) { r.roll = 0; r.out.room.rotation.x += full; press(r, ""); r.sun0 = r.out.st.turn; go(r, "burn"); }
 };
@@ -85,7 +88,7 @@ PH.field = (r, dt) => {
     W.x += v * dt; const wob = r.legT == null ? 0 : (calm() ? 0.4 : 1) * Math.exp(-r.legT * 0.34), z = r.legT == null ? 0 : 0.35 * wob * Math.sin(r.legT * 1.9), yaw = Math.PI / 2 + (r.legT == null ? 0 : 0.35 * wob * Math.sin(r.legT * 1.5)); q.position.set(r.gm.x + (f.w(W.x, 0, z, _v).x - f.o.x), r.gm.y + W.y, r.gm.z + (_v.z - f.o.z)); q.rotation.set(0, f.h + yaw, 0, "YXZ"); q.rotation.z = 0.20 * wob * Math.sin((r.legT || 0) * 3.1); q.rotation.x = 0.10 * wob * Math.sin((r.legT || 0) * 2.3 + 1); r.her.update(dt, v > 0.05 && W.x !== x ? { walk: v * 1.1 } : { idle: true }); r.lens.in(r.drop); r.lens.reach = [0.9, 0.35]; r.lens.hand(dt); const n = sm((x - 1.9) / 2.2); r.lens.shot([mix(t ? 8.6 : 9.4, t ? 11.0 : 11.2, n), mix(0.4, -0.9, n), mix(t ? 8.6 : 6.6, t ? 3.6 : 3.8, n)], [mix(1.6, W.x - 0.2, n), mix(-1.1, -1.95, n), z], t ? 60 : 48, 1.35);
     if (r.legT > 2.6) once(r, "gz2", () => { const m = getz(); if (m && m.position.distanceTo(q.position) < 45) say(r, m, one(L.gz.pot), 3.6, 2.2); else tz(r, L.tz.down, 3); }); if (r.legT > 5.6) once(r, "gz3", () => lulu(r, r.off < 3 ? L.bull : one(L.home2), 3));
     // the last tablecloth comes down over her; nobody looks; she is herself again
-    if (r.legT > 6.4) { const c = r.curt, k = r.legT - 6.4, down = sm(k / 0.8), upk = sm((k - 2.1) / 0.5), h = clamp(down - upk); if (c.parent !== ctx.scene) ctx.scene.add(c); c.visible = h > 0.01; c.position.set(q.position.x, r.gm.y - REST + 2.4, q.position.z); c.scale.set(1.0 + 0.03 * Math.sin(k * 17), Math.max(0.01, h), 1.0 + 0.04 * Math.sin(k * 13)); if (down > 0.4) once(r, "cur2", () => { Hum.whoosh(0.07, 0.4); say(r, c, L.curtain, 1.6, 0.2); }); if (k > 1.4) { r.mine = true; r.me.obj.position.copy(q.position); r.me.obj.rotation.set(0, f.h + Math.PI / 2, 0); q.visible = false; r.me.update(dt, { idle: true }); } if (k > 3.1) leave(r); }
+    if (r.legT > 6.4) { const c = r.curt, k = r.legT - 6.4, down = sm(k / 0.8), upk = sm((k - 2.1) / 0.5), h = clamp(down - upk); if (c.parent !== ctx.scene) ctx.scene.add(c); c.visible = h > 0.01; c.position.set(q.position.x, r.gm.y - REST + 2.4, q.position.z); c.scale.set(1.0 + 0.03 * Math.sin(k * 17), Math.max(0.01, h), 1.0 + 0.04 * Math.sin(k * 13)); if (down > 0.4) once(r, "cur2", () => { Hum.whoosh(0.07, 0.4); say(r, c, L.curtain, 1.6, 0.2); }); if (k > 1.4) { r.mine = true; r.me.obj.position.copy(q.position); r.me.obj.rotation.set(0, f.h + Math.PI / 2 - Math.PI * sm((k - 1.4) / 0.9), 0); q.visible = false; r.me.update(dt, { idle: true }); } if (k > 3.1) leave(r); }
 };
 const getz = () => { const b = fieldDebug && fieldDebug.B, m = b && b.man && b.man.obj; return m && m.visible ? m : null; };
 /** The cushion lets its air go: soft balls of dust rolling out over the grass. */
@@ -95,7 +98,7 @@ function puffs(r, s) { const D = r.pod.dust; if (s > 3) { D.visible = false; ret
 let rest = null;
 export function clear() { if (rest) { const q = rest; rest = null; q.off(); q.pod.dispose(); } }
 function leave(r) {
-    clear(); const p = r.pod; r.pod = null; p.dust.visible = false; p.hatch(0); r.land = { x: r.me.obj.position.x, z: r.me.obj.position.z, h: r.me.obj.rotation.y }; r.landed = { off: r.off, who: null }; const at = p.g.position.clone(); let t = 0;
+    clear(); const p = r.pod; r.pod = null; p.dust.visible = false; p.hatch(0); r.land = { x: r.me.obj.position.x, z: r.me.obj.position.z, h: r.f0.h - Math.PI / 2 }; r.landed = { off: r.off, who: null }; const at = p.g.position.clone(); let t = 0;
     rest = { pod: p, off: hook("prerender", () => { t++; if (t % 20) return; const me = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car.pos; if (Math.hypot(me.x - at.x, me.z - at.z) > 130 || !r.S.S) clear(); }, -60) }; r.glide = 1.5; finish(r, "home");
 }
 export const left = () => !!rest;
