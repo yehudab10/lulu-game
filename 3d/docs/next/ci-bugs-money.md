@@ -32,6 +32,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 16. **Out of prison by phone, and stuck on the title screen.** Inside the federal camp, 📱 My home › "Go there now" (and the town car, for 120 coins)
     opened the locked room and dropped her on the title, still serving. A locked room opens for no ride now (`interiors/engine.js › leave`), the
     house says why, the car takes no coins, and whoever ends up outside mid-sentence is fetched back (`fedprison/index.js`; check in `fedprison`).
+17. **The Commission never looked at a trade on a fresh tip:** the trade kept the mark but didn't say it out loud (`stocks/index.js`; check in `stocks`; its test had
+    handed itself a made-up one). **The clerk** never saw a ban on her own company (`secretary/doors.js` asked a function that doesn't exist). Both found by hunter 2.
 
 ## Looked at, not a bug
 - "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
@@ -39,6 +41,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 - The reload sweep so far: 108 saves from the middle of 28 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail).
 
 ## Open / for others
+- `coach/index.js › gossip` asks `ctx.homes.safes.lead`, which nobody ever wrote: the gossip on the coach never names a real house. Nothing breaks.
 
 ## Every feature
 "reload" = went through the reload sweep; "taps" = played by hand with real taps; "read" = code only so far.
