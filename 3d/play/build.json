@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "11a1b7fbe580a250",
+ "key": "5e5d6845d149cf36",
  "builds": [
   {
-   "at": 1798240366158,
+   "at": 1798240405866,
    "files": [
     "core-kept.e6a9e02a75.js",
     "spatial.42c887f92c.js",
@@ -93,7 +93,7 @@
     "stocks-data.fc80515535.js",
     "pets-world.2b0b94a3dd.js",
     "animals-parrot.9d4aebaecb.js",
-    "careers-kollege-klass.12639a3145.js",
+    "careers-kollege-klass.39965c0a38.js",
     "corporate-rules.c4ad5db07f.js",
     "corporate-share.200e2aaddd.js",
     "finance-stage.5eb275cbdb.js",
@@ -142,12 +142,12 @@
     "space-site-neighbors.8a429f64e3.js",
     "space-ways-props.a71589fa04.js",
     "app.428d584fb2.js",
-    "pieces.6852d47bed.js",
-    "rooms.44a22f0926.js",
-    "net.4114fa8540.js",
     "names.e4d6ab168e.js",
     "phone.7b7915fe9c.js",
-    "main.252dd23514.js"
+    "rooms.44a22f0926.js",
+    "pieces.6852d47bed.js",
+    "main.252dd23514.js",
+    "net.4114fa8540.js"
    ]
   },
   {
