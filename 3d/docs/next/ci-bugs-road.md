@@ -26,6 +26,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 19 | The Parking Challenge: "Hold E to unlock" got her out of the car | it unlocks; that hold is used up |
 | 20 | The Parking Challenge: ❚❚ › Leave while she stood in the START box began level 1 again half a second later, over and over | it stays left till she pulls out and in again |
 | 21 | Pressed against the far fence in the fields the speedo said 75 mph while the car stood | it says 0 |
+| 22 | The crash scene (and any cutscene straight from driving) began by looking up an empty road, or at the last scene's place, for a second and a half | it begins with what the lens sees and turns to the shot |
+| 23 | A helicopter trip cut off in the air (the game closed, the title) or a machine that wouldn't start: the 260 coins were gone | that fare comes back, once |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -57,7 +59,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | bunker | not yet |
 | buzz | not yet |
 | calm | not yet |
-| cameos | not yet |
+| cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22 |
 | cameras | not yet |
 | campus | not yet |
 | carcare | not yet |
@@ -65,7 +67,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | careers | not yet |
 | cars | by hand with the impound: 11 |
 | casino | not yet |
-| chopper | not yet |
+| chopper | by hand: a chase on the stairs, pause and phone in the air, a reload in the air: 23 |
 | cinema | not yet |
 | cityhall | not yet |
 | clothes | not yet |
