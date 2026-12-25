@@ -69,7 +69,7 @@ export const L = {
     pass: ["The DMV. Abandon hope, all ye who take a number.", "I can feel the line from out here.", "Ima says she renewed her license here in 1994. She's still waiting for the photo."],
     title: "🪪 THE DMV", tagline: "Take a number. Then take a seat. Then take a nap.",
     machine: "🎫 Take a number",
-    ticket: (n, now) => `A-${String(n).padStart(3, "0")}. NOW SERVING A-${String(now).padStart(3, "0")}. ${n - now} people ahead of me. In DMV time, that's a week.`,
+    ticket: (n, now) => `A-${String(n).padStart(3, "0")}. NOW SERVING A-${String(now).padStart(3, "0")}. ${n - now} ${+(n - now) === 1 ? "person" : "people"} ahead of me. In DMV time, that's a week.`,
     ticketHave: n => `I already have A-${String(n).padStart(3, "0")}. Clutching it like a lottery ticket.`,
     called: n => `*ding* A-${String(n).padStart(3, "0")}, window 1!`,
     calledMe: "That's me! THAT'S ME!",

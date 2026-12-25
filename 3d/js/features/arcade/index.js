@@ -46,7 +46,7 @@ import { HOOP } from "./rules.js";
 const HOOP_D = HOOP.d;
 import { input, glyph } from "../../input.js";
 import * as THREE from "three";
-import { atMachine, playButtons, endCard, endOff, endUp, pop, cells } from "./play.js";
+import { atMachine, playButtons, endCard, endOff, endUp, pop, cells, esc } from "./play.js";
 
 export const S = store("arcade", { credits: 0, tickets: 0, loose: 0, prizes: [], plush: {}, best: {}, plays: {}, spent: 0, ticketsWon: 0, seen: false, board: { day: "", rows: {} }, h2h: { played: 0, won: 0 } });
 /** Every machine she can play (stage 1 + stage 2). */
@@ -55,7 +55,7 @@ const HOURS = "0-4 10-23; 5 10-14; 6 20-25";          // (Fri closes early; Satu
 const A = { cam: null, busy: false, force: { open: null } };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const fmt = n => Math.max(0, Math.floor(n)).toLocaleString("en-US");
+const fmt = n => Math.max(0, Math.floor(n)).toLocaleString("en-US"); const tix = n => `${fmt(n)} ${fmt(n) === "1" ? "ticket" : "tickets"}`, creds = n => `${fmt(n)} ${fmt(n) === "1" ? "credit" : "credits"}`;
 
 // ── 💳 the card ──
 /** Load the card: coins out of her wallet (a sink) → credits. → true if loaded */
@@ -184,7 +184,7 @@ async function setUp(rt, m, G, mode) {
         let t = 0, gone = false;
         const d = rt.byId.dovid; if (d) rt.bubble(`I'll call ${nameOf(uid)} over! ${G.short}, head to head!`, d.p.obj, 3);
         await rt.runMode({
-            update(r, dt, P) { t += dt; r.lulu.update(dt, { walk: 0 }); hint(r, LINES2.waiting(nameOf(uid)) + backHint()); if (P.back || t > 90) { gone = true; return true; } return acceptedBy(uid); },
+            update(r, dt, P) { t += dt; r.lulu.update(dt, { walk: 0 }); hint(r, LINES2.waiting(esc(nameOf(uid))) + backHint()); if (P.back || t > 90) { gone = true; return true; } return acceptedBy(uid); },
             stop(r) { hint(r, ""); },
         });
         if (gone || rt.disposed) { NET.inv = 0; A.match = null; S.credits += G.cost; saveSoon(); if (!rt.disposed) rt.bubble(LINES2.declined, rt.lulu.obj, 2.4); return null; }
@@ -237,7 +237,7 @@ async function finishGame(rt, m, G, res, opts = {}) {
     emit("arcade:game", { game: G.id, score, tickets: n });
     const great = G.id === "roller" && score >= 300 ? pick(LINES.great) : "";
     // the tickets come out of the machine; she tears them off
-    await pay(rt, m, n, G.name, `${fmt(score)} points`, A.h2hLine || great); A.h2hLine = "";
+    await pay(rt, m, n, G.name, `${fmt(score)} ${+(fmt(score)) === 1 ? "point" : "points"}`, A.h2hLine || great); A.h2hLine = "";
 }
 async function h2hHoops(rt, uid, mineScore) {
     NET.live = [mineScore, 1];
@@ -260,7 +260,7 @@ async function finish2(rt, m, G, res, opts) {
     boardMine(G.id, G.id === "hockey" ? (S.best.hockey | 0) : best);
     saveSoon();
     emit("arcade:game", { game: G.id, score: G.id === "race" ? res.place : G.id === "hockey" ? (res.score ? res.score[0] : 0) : res.score | 0, tickets: n, vs: opts.peer ? "friend" : "house", won });
-    const sc = G.id === "race" ? (res.place ? ["1st", "2nd", "3rd", "4th"][res.place - 1] + " place" : "the race") : G.id === "hockey" ? (res.score ? `${res.score[0]} – ${res.score[1]}` : "0 – 0") : `${fmt(res.score | 0)} points`;
+    const sc = G.id === "race" ? (res.place ? ["1st", "2nd", "3rd", "4th"][res.place - 1] + " place" : "the race") : G.id === "hockey" ? (res.score ? `${res.score[0]} – ${res.score[1]}` : "0 – 0") : `${fmt(res.score | 0)} ${+(fmt(res.score | 0)) === 1 ? "point" : "points"}`;
     await pay(rt, m, n, G.name, sc, line);
 }
 
@@ -278,7 +278,7 @@ async function finish3(rt, m, G, res) {
     boardMine(G.id, S.best[G.id] | 0 ? score : 0);
     saveSoon();
     emit("arcade:game", { game: G.id, score, tickets: n, jackpot: !!res.jackpot });
-    await pay(rt, m, n, G.name, res.jackpot ? "JACKPOT!" : G.id === "stacker" ? `${score} rows` : G.id === "squirt" ? (res.won ? "first balloon!" : `${score}% full`) : `${fmt(score)} points`, line);
+    await pay(rt, m, n, G.name, res.jackpot ? "JACKPOT!" : G.id === "stacker" ? `${score} rows` : G.id === "squirt" ? (res.won ? "first balloon!" : `${score}% full`) : `${fmt(score)} ${+(fmt(score)) === 1 ? "point" : "points"}`, line);
 }
 // ── 🎰 THE JACKPOT: the room's lights go wild + the bell — on every screen in the arcade (one small event, rare) ──
 const JK = { until: 0, sentAt: -1e9 };
@@ -382,7 +382,7 @@ async function cardMachine(rt) {
         if (!loadCard(i)) { rt.bubble(LINES.cardBroke, rt.lulu.obj, 2.8); sfx.deny(); return; }
         tone(660, 0.07, "square", 0.06); tone(990, 0.1, "square", 0.06, 0, 0.07); tone(1320, 0.14, "square", 0.06, 0, 0.15);
         if (V.atlas) V.atlas.dirty(V.cardCell);
-        rt.bubble(`*beep* ${fmt(S.credits)} credits!`, rt.lulu.obj, 2.2);
+        rt.bubble(`*beep* ${creds(S.credits)}!`, rt.lulu.obj, 2.2);
     } finally { A.busy = false; }
 }
 
@@ -390,7 +390,7 @@ async function cardMachine(rt) {
 async function muncher(rt) {
     if (busy()) return;
     const b = rt.byId.bubbe;
-    if (S.loose <= 0) { rt.bubble(`The machines put them right on your card, sweetheart: ${fmt(S.tickets)} tickets!`, b ? b.p.obj : rt.lulu.obj, 3); return; }      // (tickets go on the card the moment a machine pays: the Muncher counts only old loose ones)
+    if (S.loose <= 0) { rt.bubble(`The machines put them right on your card, sweetheart: ${tix(S.tickets)}!`, b ? b.p.obj : rt.lulu.obj, 3); return; }      // (tickets go on the card the moment a machine pays: the Muncher counts only old loose ones)
     A.busy = true;
     try {
         const s = V.muncher.w(0.32, 0, 0.55);
@@ -432,7 +432,7 @@ async function prizeCounter(rt) {
     const d = rt.byId.dovid;
     A.busy = true;
     try {
-        const i = await rt.choose("🏆 Dovid", `${pick(LINES.prizeHello)} You have ${fmt(S.tickets)} tickets.`, ["🏆 Pick a prize", "💬 How does it work?", "Not now"], { person: d });
+        const i = await rt.choose("🏆 Dovid", `${pick(LINES.prizeHello)} You have ${tix(S.tickets)}.`, ["🏆 Pick a prize", "💬 How does it work?", "Not now"], { person: d });
         if (i === 1) { await rt.say("🏆 Dovid", "Load the Fun Card by the door. Play anything. The tickets go right on your card. Then you come to me, point at a prize and trade. Simple! Like me.", { person: d }); return; }
         if (i !== 0) return;
         await walkPath(rt, COUNTER.x + 0.85, clamp(rt.lulu.obj.position.z, COUNTER.z0 + 0.4, COUNTER.z1 - 0.4), 5);
@@ -605,9 +605,9 @@ V.build = rt => {
         m.boardText = () => { const top = boardTop(g); return top.length ? `TODAY: ${top[0][0]} ${g === "race" ? top[0][1].toFixed(1) + "s" : top[0][1]}` : ""; };
     }
     for (const id of Object.keys(V.people)) { const q = V.people[id], m = V.cabs[id]; if (m && m.video) rt.hot({ id: "watch_" + id, x: q.p.obj.position.x, z: q.p.obj.position.z + 0.4, r: 0.8, label: () => `👀 Watch ${q.name.split(" ")[0]} play`, action: r => r.bubble(pick(LINES.videoWatch), q.p.obj, 2.6) }); }
-    rt.hot({ id: "card", x: CARDSPOT.x - 0.8, z: CARDSPOT.z, r: 1.0, label: () => `💳 Fill my Fun Card (${fmt(S.credits)} credits)`, action: r => cardMachine(r) });
-    rt.hot({ id: "muncher", x: MUNCHER.x - 0.8, z: MUNCHER.z, r: 1.0, label: () => (S.loose > 0 ? `🎟️ Count ${fmt(S.loose)} tickets` : `🎟️ Look at my card (${fmt(S.tickets)} tickets)`), action: r => muncher(r) });
-    rt.hot({ id: "prizes", x: COUNTER.x + 0.85, z: 3.7, r: 1.6, who: "dovid", label: () => `🏆 Pick a prize (${fmt(S.tickets)} tickets)`, action: r => prizeCounter(r) });
+    rt.hot({ id: "card", x: CARDSPOT.x - 0.8, z: CARDSPOT.z, r: 1.0, label: () => `💳 Fill my Fun Card (${creds(S.credits)})`, action: r => cardMachine(r) });
+    rt.hot({ id: "muncher", x: MUNCHER.x - 0.8, z: MUNCHER.z, r: 1.0, label: () => (S.loose > 0 ? `🎟️ Count ${tix(S.loose)}` : `🎟️ Look at my card (${tix(S.tickets)})`), action: r => muncher(r) });
+    rt.hot({ id: "prizes", x: COUNTER.x + 0.85, z: 3.7, r: 1.6, who: "dovid", label: () => `🏆 Pick a prize (${tix(S.tickets)})`, action: r => prizeCounter(r) });
     rt.hot({ id: "bubbe", x: MUNCHER.x - 0.6, z: MUNCHER.z + 1.0, r: 0.8, who: "bubbe", label: () => "💬 Bubbe Raizy", action: r => r.bubble(pick(["Every ticket counts. I count them. That's what counts.", "Forty years I'm counting tickets. Dovid says the machine counts. The machine LIES.", "You want a tip? Bop the bobka. Never the challah. That's life advice too."]), r.byId.bubbe.p.obj, 3) });
     // the room's life: the cheering, the claw kid watching, Dovid calling out a winner (shared timers)
     rt.every(18, 30, r => { if (r.disposed) return; const ps = Object.values(V.people); if (ps.length) r.bubble(pick(["WOOO!", "One more! ONE more!", "I'm SO close!", "Ima, I need more credits!", "Did you see that?!"]), pick(ps).p.obj, 2.2); }, { first: 5 });
@@ -621,7 +621,7 @@ V.tick = (rt, dt) => {
     // (an end card up: the room's speech bubbles keep out from behind it — they'd collide and neither would read)
     if (rt.bubbles) { const up = endUp(); for (const b of rt.bubbles.list) b.sp.visible = !up; }
     // 💳 her card, always where she can see it (the room's chip): credits + tickets
-    if (!rt.mode && !A.cam) hint(rt, `<span style="white-space:nowrap">💳 ${fmt(S.credits)} credits</span> <span style="white-space:nowrap">🎟️ ${fmt(S.tickets)} tickets</span>`);
+    if (!rt.mode && !A.cam) hint(rt, `<span style="white-space:nowrap">💳 ${creds(S.credits)}</span> <span style="white-space:nowrap">🎟️ ${tix(S.tickets)}</span>`);
     // 🕹️ friends: my machine out, theirs in (net.js); a head-to-head's live state both ways
     if (NET.mine) { const m = V.cabs[NET.mine.cab]; if (m && m.game && m.game.who === "me") NET.mine.score = m.game.score | 0; }
     try { liveTick(); } catch (e) { console.error("[arcade] live", e); }
@@ -749,12 +749,12 @@ function phonePin() {
         ctx.phone.addPin({
             id: "arcade", order: 57, head: NAME, headIcon: "🕹️",
             visible: () => !dina() && (S.seen || S.credits > 0 || S.tickets > 0),
-            row: () => { const none = !(S.credits > 0 || S.tickets + S.loose > 0 || S.prizes.length); return { icon: "🕹️", color: "#AD1457", title: NAME, sub: none ? "Games, tickets and a wall of prizes on Avenue M." : `Card: ${fmt(S.credits)} credits · ${fmt(S.tickets + S.loose)} tickets`, none }; },
+            row: () => { const none = !(S.credits > 0 || S.tickets + S.loose > 0 || S.prizes.length); return { icon: "🕹️", color: "#AD1457", title: NAME, sub: none ? "Games, tickets and a wall of prizes on Avenue M." : `Card: ${creds(S.credits)} · ${tix(S.tickets + S.loose)}`, none }; },
             render(el) {
                 const won = S.prizes.map(id => prizeById(id)).filter(Boolean);
                 const plush = Object.entries(S.plush).filter(([, n]) => n > 0).map(([id, n]) => { const p = PLUSH.find(q => q.id === id); return p ? `${p.name.replace(/^a /, "")} × ${n}` : ""; }).filter(Boolean);
                 const best = Object.entries(S.best).filter(([, v]) => v > 0).map(([g, v]) => `${GAMES[g] ? GAMES[g].short : g}: ${v}`);
-                el.innerHTML = `<div class="lp-chat"><p class="lp-note"><b>Fun Card:</b> ${fmt(S.credits)} credits</p>`
+                el.innerHTML = `<div class="lp-chat"><p class="lp-note"><b>Fun Card:</b> ${creds(S.credits)}</p>`
                     + `<p class="lp-note"><b>Tickets:</b> ${fmt(S.tickets)} on the card${S.loose ? ` · ${fmt(S.loose)} still to count` : ""}</p>`
                     + (won.length ? `<p class="lp-fine">Prizes: ${won.map(p => p.name).join(" · ")}</p>` : `<p class="lp-fine">No prizes yet. Dovid's wall is waiting.</p>`)
                     + (plush.length ? `<p class="lp-fine">From the claw: ${plush.join(" · ")}</p>` : "")
@@ -786,7 +786,7 @@ ctx.arcade = {
         /** (tests) add loose tickets as if a machine paid them (never coins) */
         addLoose,
         net: netDebug, boardTop, allPrizes, jackpot: mine => jackpot(V.rt, mine), JK, partyToday,
-        phoneRow: () => ({ sub: `Card: ${fmt(S.credits)} credits · ${fmt(S.tickets + S.loose)} tickets` }),
+        phoneRow: () => ({ sub: `Card: ${creds(S.credits)} · ${tix(S.tickets + S.loose)}` }),
     },
 };
 export { ID };

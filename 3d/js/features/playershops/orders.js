@@ -438,7 +438,7 @@ export async function counterOrders(rt) {
     const i = await rt.choose("📋 Orders", `⭐ Reputation ×${rep().mult}. Which one?`, list.map(o => `${o.emoji} ${o.title} — ${o.n} ${GOODS[o.g].name}, ${o.mins} min`).concat(["‹ Back"]));
     if (i < 0 || i >= list.length) return;
     await rt.say("📋 Order", list[i].line, { emoji: list[i].emoji });
-    const j = await rt.choose("📋 Order", `${list[i].n} ${GOODS[list[i].g].name} in ${list[i].mins} minutes.`, ["✅ Take it", "‹ Not this one"]);
+    const j = await rt.choose("📋 Order", `${list[i].n} ${GOODS[list[i].g].name} in ${list[i].mins} ${+(list[i].mins) === 1 ? "minute" : "minutes"}.`, ["✅ Take it", "‹ Not this one"]);
     if (j !== 0) return;
     const why = accept(list[i].id);
     await rt.say("Lulu", why || "Done. Load it at the door — the car should be close.", { emoji: "💁‍♀️" });

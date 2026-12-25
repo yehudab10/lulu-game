@@ -19,7 +19,7 @@ const KINDS = {
     power: { name: () => "The jet", worth: () => JET.buy },
     jewels: { name: t => ctx.jewels.piece(t.sub).name, worth: t => (row(t).hot || row(t).fake ? 0 : ctx.jewels.piece(t.sub).price) },
     gallery: { name: t => row(t).title || cap(row(t).id), worth: t => (row(t).fake || row(t).hot ? 0 : row(t).paid) },
-    stocks: { name: t => `${row(t).n} shares of ${t.sub}`, worth: t => row(t).cost }, playershops: { name: t => row(t).name || "Her shop", worth: t => row(t).price || row(t).paid || 0 },
+    stocks: { name: t => `${row(t).n} ${+(row(t).n) === 1 ? "share" : "shares"} of ${t.sub}`, worth: t => row(t).cost }, playershops: { name: t => row(t).name || "Her shop", worth: t => row(t).price || row(t).paid || 0 },
     bigshot: { name: t => cap(t.sub), worth: t => row(t).paid }, route: { name: t => (t.field === "loose" ? "A machine in the garage" : "A vending machine"), worth: t => (MACHINES[row(t).kind] || { price: 0 }).price },
     wrecks: { name: t => row(t).address || "A house, mostly", worth: t => (row(t).ask || 0) + (row(t).spent || 0) }, evil: { name: t => `"${cap(t.sub)}"`, worth: t => row(t).till || 0 },
     weave: { name: () => "Her little black book", worth: () => 0 }, works: { name: () => "What she built on the lot", worth: t => row(t).paid || 0 }, bigidea: { name: t => row(t).name || "An idea", worth: () => 0 },

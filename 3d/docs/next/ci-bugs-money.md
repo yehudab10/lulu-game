@@ -35,6 +35,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 17. **The Commission never looked at a trade on a fresh tip:** the trade kept the mark but didn't say it out loud (`stocks/index.js`; check in `stocks`; its test had
     handed itself a made-up one). **The clerk** never saw a ban on her own company (`secretary/doors.js` asked a function that doesn't exist). Both found by hunter 2.
 18. **A burst pipe** was claimed at its full cost even when her pocket only covered part of it (`insure/index.js`; only without Mr. Zeitlin's tab).
+19. **Court: a heard case could be re-opened too widely** (my own line in 892ae899): any heard case whose matter still stood was new again the same moment, the neighbours' lawsuits too. Now only a case that says `again` (the bank's loan, the Ordinance, the shop's appeal). A hearing that PAYS her: once, proven. Check: `moneyreload`.
+20. **Arcade: raw code in the hint** with keys or a controller ("<span class="glyph k">Esc</span> step away") at every machine; and the scoreboard only got half of a phone's width, so its words ran out of their boxes. Check: `arcade`.
+21. **"1 days left", "1 more points", "1 tickets"**: about 50 lines in 38 files say it right for one.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
@@ -57,9 +60,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | airport | | |
 | alive | | |
 | animals | | |
-| apps | | |
+| apps | pictures at 390 + 844, 25 Dec | nothing wrong |
 | appschool | | |
-| arcade | | |
+| arcade | all machines, pictures at 390, 25 Dec | 20 |
 | arrivals | | |
 | artblock | | |
 | atmos | | |
