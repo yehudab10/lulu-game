@@ -933,6 +933,9 @@ export class Room {
         if (mode.tap) this.modeTapOn();
         return new Promise(res => { this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
     }
+    /** When she's taken out of the room in the middle of a mode (the title, an arrest, warped to a friend) its promise never settles, so nothing after
+     *  `await runMode` runs. What must not outlive the room (listeners on the window, a sheet) is let go here: fn runs when the room is torn down. */
+    onGone(fn) { (this.goneFns || (this.goneFns = [])).push(fn); }
     /** 📱🖱️ A mode with `tap: true` is played with ONE press (throw the dart, hit the beat): a tap / a click ANYWHERE on the
      *  picture — or on the mode's own drawing — is that press, the same as ✋ / ✕ / E. (Not a tap on a real button: those
      *  press what they say.) Bound once a room, taken off in dispose(). */
@@ -1049,6 +1052,7 @@ export class Room {
         if (this.cut) { melt(this.cut); this.cut = 0; }
         if (this.mode && this.mode.stop) { try { this.mode.stop(this); } catch (e) { console.error(e); } }
         if (this.modeTapOff) { this.modeTapOff(); this.modeTapOff = null; }
+        for (const fn of this.goneFns || []) { try { fn(); } catch (e) { console.error(e); } }
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
         if (this.chip) this.chip.remove();
         H.roomSign(null);
