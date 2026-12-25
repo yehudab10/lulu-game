@@ -67,7 +67,7 @@ function build(sc) {
 const LENS = {
     seat: { up: [T.x + 0.5, 1.72, -1.62, T.x, 0.98, 1.0, 60], wide: [T.x + 0.95, 1.62, -1.5, T.x + 0.1, 1.02, 1.0, 50] },
     chef: { up: [T.x + 1.75, 1.62, 1.55, T.x + 0.2, 1.0, -0.35, 60], wide: [T.x + 2.0, 1.55, 1.75, T.x + 0.1, 1.0, -0.3, 46] },
-    fry: { up: [T.x + 0.04, 1.62, -0.62, T.x, 0.86, 0.52, 50], wide: [T.x + 0.14, 1.42, -0.72, T.x, 0.88, 0.5, 40] },
+    fry: { up: [T.x + 0.04, 1.62, -0.66, T.x, 1.03, 0.52, 56], wide: [T.x + 0.14, 1.42, -0.72, T.x, 0.88, 0.5, 40] },
     window: { up: [-0.55, 1.5, 1.72, -0.55, 1.32, 4.2, 62], wide: [-0.85, 1.55, 1.62, -0.85, 1.3, 4.2, 50] },
 };
 const E = new THREE.Vector3(), A = new THREE.Vector3(), AT = new THREE.Vector3();
@@ -82,7 +82,8 @@ function lens(rt, dt, snap) {
 
 // ── small talk: the window comments, one voice at a time ──
 const outside = sc => sc.out.filter(id => sc.rt.byId[id] && !sc.men.has(id));
-function voice(sc, line, sec = 2.4) { const L_ = outside(sc); if (!L_.length || sc.rt.disposed) return; const q = sc.rt.byId[L_[sc.v++ % L_.length]]; q.pose = { talk: true, cheer: false }; setTimeout(() => { q.pose = q.after || {}; }, sec * 700); sc.rt.bubble(line, q.p.obj, sec, { own: true }); }
+const OVER = new THREE.Vector3(T.x, -1.5, 0.0);
+function voice(sc, line, sec = 2.4) { const L_ = outside(sc); if (!L_.length || sc.rt.disposed) return; const q = sc.rt.byId[L_[sc.v++ % L_.length]]; q.pose = { talk: true, cheer: false }; setTimeout(() => { q.pose = q.after || {}; }, sec * 700); const near = sc.shot === "fry" && innerHeight > innerWidth; sc.rt.bubble(line, near ? OVER : q.p.obj, sec, { own: true }); }      // (upright, close on the fry: from their mouths it lay on her eyes; on the cloth it reads)
 const op = (sc, id) => ({ person: sc.rt.byId[id], emoji: id === "chef" ? "👨‍🍳" : id === "eater" ? "🚕" : "🍕", color: id === "chef" ? "#455A64" : id === "eater" ? "#212121" : "#1565C0" });
 const gone = sc => sc.rt.disposed || FR.sc !== sc || sc.stop;
 

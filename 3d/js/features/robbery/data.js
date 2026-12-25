@@ -405,6 +405,7 @@ export const LINES = {
         innocent: ["*looks at the ceiling* Lovely ceiling.", "*studies a napkin*", "Just… admiring the counter."],
         line: ["…I didn't see that. I want my order.", "*takes a big interest in the menu*", "Is this going to take long?"],
         walk: ["Enough. Walk normal. WALK NORMAL.", "*the drawer slides shut* …nobody saw that."],
+        street: ["One fistful. Maybe two. Then I just… walk away.", "In. Out. And off down the block, like nothing."],
         none: ["…no. Not today.", "*changes her mind* Good for me."],
         caught: ["↩️ Put it back", "🏃 Run for it", "Knock something over"],
         mess: { pizza: "MY BOXES! *dives for them*", bakery: "THE ROLLS! *dives for the rolls*" }, messHer: "Oops! So sorry! Bye!",

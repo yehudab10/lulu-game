@@ -1180,7 +1180,7 @@ function tick(rt, dt) {
                 r.cone.material.opacity = 0.16 + r.meter * 0.22;
             }
         }
-        let mode = r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep ? "💤" : "";
+        let mode = r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep && !(rt.mode && rt.camFn) ? "💤" : "";      // (not in a close shot of what she's doing: it lay on her words)
         let lvl = r.state === "calling" ? V.callT / 5 : r.state === "alarm" ? 1 : r.meter;
         // (a friend's screen drives this resident — sharedVisit.js: its alert shows here too, whoever it's alert to)
         if (r.following && r.fRank >= 2 && mode !== "!" && mode !== "📞") { mode = "!"; lvl = 1; }

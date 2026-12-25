@@ -132,7 +132,15 @@ module.exports = {
     await t.until(`!!__lulu3d.ctx.rob.debug.RB.job`, "the makolet job", 8000);
     await t.frames(2); await pic("makolet");
     t.check("🗣️ the inspector bluff at the makolet pays", await r4 === "ok" && await g(`${RB}.S.hot`) > hot3);
-    t.check("🤫 the sneak seen → put it back (nothing taken, she's known there)", await g(`(${RB}.RB.force.menu = [1, 0], ${RB}.RB.force.roll = true, ${MK}.menu(${MA}))`) === "put-back" && await g(`ctx.rob.debug.R.alertNow(${RB}.S.places["makolet@midwood"]) > 0.3`));
+    // 🫳 by hand (streettill.js › byHand): her fistfuls, her own way out; then the same with the keeper looking round
+    const sneak = async (roll, menu) => { await g(`(window.__mk = null, ${RB}.RB.force.menu = ${menu}, ${RB}.RB.force.roll = ${roll}, ${MK}.menu(${MA}).then(r => { window.__mk = r; }), true)`); await t.until(`!!__lulu3d.${MK}.hand && __lulu3d.${MK}.hand.state === "work"`, "the keeper's back is turned", 15000); };
+    const h0 = await g(`${RB}.S.hot`); await sneak(false, "1"); t.check("🫳 the ✋ is the drawer", /fistful/.test(await g(`(${MK}.makoletTill.pos(), ${MK}.makoletTill.label())`)));
+    await g(`(${MK}.makoletTill.act(), true)`); await t.frames(16); if (await g(`!!${MK}.hand && ${MK}.hand.state !== "peek"`)) await g(`(${MK}.makoletTill.act(), true)`); await t.frames(3); await pic("makolet-hand"); const n2 = await g(`${MK}.hand.n`);
+    await g(`(() => { const sp = ctx.town.spot("makolet"), F = ctx.foot.debug.F; F.pos.set(sp.x + sp.ux * 1.45 + sp.nx * 3, 0.05, sp.z + sp.uz * 1.45 + sp.nz * 3); return true; })()`);
+    t.check("…she walks off with what she took", await t.until(`window.__mk != null`, "off", 15000) && await g(`window.__mk`) === "ok" && n2 >= 1 && await g(`${RB}.S.hot`) > h0 && !await g(`!!${MK}.hand`), String(n2));
+    await g(`(() => { const sp = ctx.town.spot("makolet"), F = ctx.foot.debug.F; F.pos.set(sp.x + sp.ux * 1.45 + sp.nx * 0.6, 0.05, sp.z + sp.uz * 1.45 + sp.nz * 0.6); return true; })()`); await t.frames(6);
+    await sneak(true, "[1, 0]"); await g(`(${MK}.makoletTill.act(), true)`);
+    t.check("🤫 the sneak seen → put it back (nothing taken, she's known there)", await t.until(`window.__mk != null`, "the answer", 20000) && await g(`window.__mk`) === "put-back" && await g(`ctx.rob.debug.R.alertNow(${RB}.S.places["makolet@midwood"]) > 0.3`));
 
     // ══ 4. 🔥 NO CAP — A FAT PURSE IS HEAVY ══
     await g(`(${RB}.S.hot = 0, true)`);

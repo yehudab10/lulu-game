@@ -42,7 +42,7 @@ const SOMEBODY = /^((?:\s|<[^>]*>[^<]*<\/[a-z]+>|<[^>]*>)*)💬\s+([\s\S]+)$/u;
 export function promptLabel(html) {
     if (typeof html !== "string") return html;
     const p = html.match(SOMEBODY);
-    if (p && !VERB.test(p[2])) html = `${p[1]}💬 ${/[a-z]/.test(p[2].replace(/<[^>]*>/g, "")) ? "Talk to" : "TALK TO"} ${p[2].replace(/^(The|A|An|Your)\b/, w => w.toLowerCase())}`;
+    if (p && !VERB.test(p[2])) html = `${p[1]}💬 ${/[a-z]/.test(p[2].replace(/<[^>]*>/g, "")) ? "Talk to" : "TALK TO"} ${/[a-z]/.test(p[2].replace(/<[^>]*>/g, "")) ? p[2].replace(/^(The|A|An|Your)\b/, w => w.toLowerCase()) : p[2]}`;
     let star = "";
     const { rest, chip } = coinChip(html.replace(/\s*⭐\s*$/u, m => ((star = m.trimEnd()), "")), true, (orig, sign, n, words) => {
         const sub = String(words || "").replace(WORDS_GONE, "").trim();

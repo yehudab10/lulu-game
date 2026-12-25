@@ -1721,6 +1721,7 @@ function publishExtras(m, foot) {
     NET.setX("cp", cops && cops.length ? cops : null);
     NET.setX("hx", inRun && m !== 7 && ctx.law && ctx.law.partyChopper ? ctx.law.partyChopper() : null);      // (🚁 …and the helicopter over her)
     NET.setX("bx", inRun && m !== 7 && ctx.law && ctx.law.partyBlock ? ctx.law.partyBlock() : null);      // (🚧 …and what stands across the road for her)
+    NET.setX("fo", inRun && m !== 7 && ctx.law && ctx.law.partyOut ? ctx.law.partyOut() : null);      // (🐕 …the dogs, the missiles, the officers on foot)
     const ws = inRun && ctx.law ? ctx.law.wanted | 0 : 0;
     NET.setX("ws", ws > 0 ? ws : null);
     NET.setX("at", here ? [Math.round(car.pos.x * 10), Math.round(car.pos.z * 10)] : null);

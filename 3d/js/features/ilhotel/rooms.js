@@ -54,17 +54,17 @@ function shell(B, { X0, X1, Z0, Z1, H, floor, wall, ceil, trim, hole = null, fro
 }
 /** A sign plane (its own texture; Hebrew right-to-left). */
 /** The picture over her bed: olive trees on the hills at evening | a sail on the sea. Painted, a few seconds of somebody's vacation. */
-function painting(rt, w, h, x, y, z, hills) {
+function painting(rt, w, h, x, y, z, hills, bare = false) {
     const c = document.createElement("canvas"), W = c.width = 460, H = c.height = 240, g = c.getContext("2d"), band = (y0, amp, col, f, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= W; i += 6) g.lineTo(i, y0 + Math.sin(i * f + ph) * amp + Math.sin(i * f * 2.7 + ph) * amp * 0.3); g.lineTo(W, H); g.fill(); };
     const sky = g.createLinearGradient(0, 0, 0, H * 0.7); (hills ? ["#7FA6C9", "#F3C78E", "#F8E3B4"] : ["#5DB7E8", "#BFE8F5", "#FFF3D6"]).forEach((q, i) => sky.addColorStop(i / 2, q)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#FFF2C4"; g.beginPath(); g.arc(W * 0.72, H * 0.36, 20, 0, 7); g.fill();
+    if (!bare) { g.fillStyle = "#FFF2C4"; g.beginPath(); g.arc(W * 0.72, H * 0.36, 20, 0, 7); g.fill(); }
     if (hills) {
         band(118, 14, "#A9A6B8", 0.013, 1); band(146, 13, "#A3A06C", 0.017, 3); band(176, 10, "#8A8B4C", 0.014, 0.4); band(212, 6, "#C9A66B", 0.02, 2);
         g.fillStyle = "#EFE0C0"; g.fillRect(96, 116, 52, 34); g.fillStyle = "#D8C49C"; g.fillRect(148, 122, 26, 28); g.fillStyle = "#5B6F8F"; for (const q of [106, 128]) { g.fillRect(q, 126, 9, 13); } g.fillStyle = "#B4552F"; g.beginPath(); g.moveTo(90, 117); g.lineTo(122, 98); g.lineTo(154, 117); g.fill();
         for (const [q, r, k] of [[40, 186, 1], [214, 180, 0.8], [268, 196, 1.15], [340, 182, 0.85], [420, 200, 1.2]]) { g.strokeStyle = "#6B4E35"; g.lineWidth = 6 * k; g.beginPath(); g.moveTo(q, r + 26 * k); g.quadraticCurveTo(q - 7 * k, r + 10 * k, q + 2, r); g.stroke(); for (let i = 0; i < 9; i++) { g.fillStyle = ["#6F8052", "#8C9A68", "#5C6E47"][i % 3]; g.beginPath(); g.ellipse(q + Math.sin(i * 2.4) * 17 * k, r - 8 * k + Math.cos(i * 1.9) * 10 * k, 12 * k, 8 * k, 0, 0, 7); g.fill(); } }
     } else {
         g.fillStyle = "#2E8FBF"; g.fillRect(0, 128, W, H); for (let i = 0; i < 26; i++) { g.strokeStyle = i % 3 ? "#5DB3D6" : "#BFE8F5"; g.lineWidth = 3; const q = (i * 83) % W, r = 138 + (i * 37) % 70; g.beginPath(); g.moveTo(q, r); g.quadraticCurveTo(q + 14, r - 5, q + 30, r); g.stroke(); }
-        g.fillStyle = "#FFFFFF"; g.beginPath(); g.moveTo(180, 60); g.lineTo(180, 142); g.lineTo(128, 142); g.fill(); g.fillStyle = "#FF8A65"; g.beginPath(); g.moveTo(188, 74); g.lineTo(188, 142); g.lineTo(222, 142); g.fill(); g.fillStyle = "#7A3E25"; g.beginPath(); g.moveTo(120, 148); g.lineTo(230, 148); g.lineTo(212, 166); g.lineTo(140, 166); g.fill(); band(218, 5, "#F2D7A0", 0.02, 1);
+        if (!bare) { g.fillStyle = "#FFFFFF"; g.beginPath(); g.moveTo(180, 60); g.lineTo(180, 142); g.lineTo(128, 142); g.fill(); g.fillStyle = "#FF8A65"; g.beginPath(); g.moveTo(188, 74); g.lineTo(188, 142); g.lineTo(222, 142); g.fill(); g.fillStyle = "#7A3E25"; g.beginPath(); g.moveTo(120, 148); g.lineTo(230, 148); g.lineTo(212, 166); g.lineTo(140, 166); g.fill(); band(218, 5, "#F2D7A0", 0.02, 1); }
     }
     const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }))); m.position.set(x, y, z); rt.add(m); return m;
@@ -111,7 +111,9 @@ function note(ev, d = {}) { RM.log.push(Object.assign({ ev, t: Date.now() }, d))
 
 // ═══════════════════════ THE LOBBY ═══════════════════════
 const LB = { X0: -11, X1: 11, Z0: -6, Z1: 5, H: 6.0 };
-const DESK = { x: 0, z: -4.5 }, LIFT = { x: 8.2, z: -5.6 }, CONC = { x: 6.0, z: -1.2 }, BUF = { x: 10.1, z: 1.0 }, PIANO = { x: -7.6, z: -2.4 };
+const DESK = { x: 0, z: -4.5 }, PLAN = { LIFT: { x: 8.2, z: -5.6 }, CONC: { x: 6.0, z: -1.2 }, BUF: { x: 10.1, z: 1.0 }, PIANO: { x: -7.6, z: -2.4 } };
+/** Where things stand: the King Dovid as drawn; the tower by the sea the other way round (it was the same room in white). */
+const planOf = P => { const m = P.style === "tower" ? -1 : 1, o = { m }; for (const k in PLAN) o[k] = { x: PLAN[k].x * m, z: PLAN[k].z }; return o; };
 defineInterior({
     id: "ilLobby", name: "the hotel", short: "the hotel", emoji: "🛎️", title: "THE HOTEL", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#D8C9AE",
@@ -122,6 +124,7 @@ defineInterior({
 function lobbyBuild(rt) {
     const P = placeOf(rt), d = rt.data, S = STYLE[P.style] || STYLE.grand, grand = P.style !== "tower", B = kit(rt), set = rt.set;
     d.P = P; RM.room = rt;
+    const { m: M, LIFT, CONC, BUF, PIANO } = planOf(P);
     titled(rt, P.name.toUpperCase(), P.name, P.he);
     rt.root.visible = false;
     set.hemi.color.set(grand ? "#FFF1DA" : "#F2FAFF"); set.hemi.groundColor.set(grand ? "#8C7458" : "#B0BEC5"); set.hemi.intensity = 1.5; set.sun.intensity = grand ? 0.9 : 1.3;
@@ -155,6 +158,8 @@ function lobbyBuild(rt) {
         B.box(X1 - X0 - 2, H - 1.6, 0.06, 0, (H - 1.6) / 2 + 0.6, Z0 + 0.05, "#BFE6F5");
         for (let x = X0 + 2; x < X1 - 1; x += 3) { if (Math.abs(x) < 3.5) continue;   // (no mullions behind the desk: they crossed the sign + the clocks)
             B.box(0.12, H - 1.6, 0.1, x, (H - 1.6) / 2 + 0.6, Z0 + 0.1, "#ECEFF1"); }
+        // (the sea behind it: a sail on the open side, plain water between the desk and the elevator)
+        painting(rt, 6.4, H - 1.8, 6.7, (H - 1.6) / 2 + 0.6, Z0 + 0.09, false); painting(rt, 3.5, H - 1.8, -5.2, (H - 1.6) / 2 + 0.6, Z0 + 0.09, false, true);
         for (const z of [-2.2, 1.8]) for (const x of [-5, 5]) { B.cyl(0.1, 0.5, "#B0BEC5", x, H - 0.3, z, 8); for (let k = 0; k < 4; k++) B.box(1.4, 0.03, 0.22, x, H - 0.55, z, "#ECEFF1", k * Math.PI / 4); }
     }
     // ── the front desk: a long counter, the key cubbies, the three clocks (JERUSALEM · NEW YORK · LONDON), the name ──
@@ -181,15 +186,15 @@ function lobbyBuild(rt) {
     const SAL = ["#8BC34A", "#E53935", "#FFB300", "#F4F1E8", "#6D4C41", "#FF7043", "#9CCC65", "#7E57C2", "#FFEE58", "#26A69A"];
     for (let i = 0; i < 40; i++) { const r = i % 2, z = BUF.z - 2.85 + (i >> 1) * 0.3; B.cyl(0.12, 0.08, "#FFFFFF", BUF.x - 0.2 + r * 0.38, 0.97, z, 10); B.cyl(0.1, 0.04, SAL[(i * 7) % SAL.length], BUF.x - 0.2 + r * 0.38, 1.01, z, 10); }
     for (const z of [BUF.z - 2.2, BUF.z + 2.2]) B.cyl(0.26, 0.06, "#37474F", BUF.x - 0.1, 0.97, z, 14);
-    sign(rt, ["BREAKFAST · ארוחת בוקר", "6:30 – 10:30"], BUF.x - 0.62, 1.95, BUF.z, 2.6, 0.62, { bg: "#FFFDF5", fg: ["#1F2D63", "#7A1F25"], font: 70 }, -Math.PI / 2);
+    sign(rt, ["BREAKFAST · ארוחת בוקר", "6:30 – 10:30"], BUF.x - 0.62 * M, 1.95, BUF.z, 2.6, 0.62, { bg: "#FFFDF5", fg: ["#1F2D63", "#7A1F25"], font: 70 }, -Math.PI / 2 * M);
     // ── the piano lounge (left): a black grand piano on a rug, armchairs, palms ──
-    B.box(4.8, 0.02, 4.2, -7.0, 0.012, 0.2, grand ? "#7A1F25" : "#D7CCC8");
+    B.box(4.8, 0.02, 4.2, -7.0 * M, 0.012, 0.2, grand ? "#7A1F25" : "#D7CCC8");
     B.box(1.5, 0.35, 2.0, PIANO.x, 0.95, PIANO.z, "#151515"); B.box(1.5, 0.05, 1.9, PIANO.x - 0.1, 1.45, PIANO.z - 0.1, "#151515").rotation.z = 0.5;
     for (const [lx, lz] of [[-0.6, -0.8], [0.6, -0.8], [0, 0.8]]) B.box(0.1, 0.8, 0.1, PIANO.x + lx, 0.4, PIANO.z + lz, "#151515");
     B.box(1.4, 0.06, 0.3, PIANO.x, 0.8, PIANO.z + 1.1, "#FFFFFF"); B.box(0.9, 0.45, 0.4, PIANO.x, 0.23, PIANO.z + 1.6, "#151515");
     B.col("piano", PIANO.x - 0.8, PIANO.x + 0.8, PIANO.z - 1.05, PIANO.z + 1.2);
-    for (const [x, z, ry] of [[-9.6, 0.4, Math.PI / 2], [-9.6, 1.6, Math.PI / 2], [-6.2, 1.9, Math.PI], [-4.8, 0.2, -Math.PI / 2]]) { armchair(B, x, z, ry, grand ? "#7A1F25" : "#D7CCC8"); B.col("ac" + x + z, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
-    B.cyl(0.45, 0.5, grand ? "#4A2C1A" : "#ECEFF1", -7.5, 0.25, 1.0, 14); B.col("tbl", -7.95, -7.05, 0.55, 1.45);
+    for (const [ax, z, ay] of [[-9.6, 0.4, Math.PI / 2], [-9.6, 1.6, Math.PI / 2], [-6.2, 1.9, Math.PI], [-4.8, 0.2, -Math.PI / 2]]) { const x = ax * M, ry = ay * M; armchair(B, x, z, ry, grand ? "#7A1F25" : "#D7CCC8"); B.col("ac" + x + z, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
+    B.cyl(0.45, 0.5, grand ? "#4A2C1A" : "#ECEFF1", -7.5 * M, 0.25, 1.0, 14); B.col("tbl", -7.5 * M - 0.45, -7.5 * M + 0.45, 0.55, 1.45);
     for (const [x, z] of [[-10.3, -5.3], [-2.6, -5.3], [2.6, -5.3], [10.3, -5.3], [-10.3, 4.2], [10.3, 4.4]]) { plant(B, x, z, 1.2); B.col("pl" + x + z, x - 0.4, x + 0.4, z - 0.4, z + 0.4); }
     // ── the front: glass doors in a bronze frame (the revolving drum), the doorman's post ──
     B.box(3.0, 3.0, 0.14, 0, 1.5, Z1 + 0.05, "#8C6A2E"); B.box(2.6, 2.7, 0.16, 0, 1.4, Z1 + 0.05, "#3A4A55");
@@ -204,17 +209,17 @@ function lobbyBuild(rt) {
     const sh = ST.shabbosAt(P);
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: tier() === "low" ? 8 : 14 });
     // guests in the armchairs, a tour group in matching hats by the columns, a couple walking a slow loop, a kid near the buffet
-    C.add({ look: "woman", x: -9.6, z: 0.4, ry: Math.PI / 2, pose: { sit: true }, seed: 0.21 });
-    C.add({ look: "man", x: -6.2, z: 1.9, ry: Math.PI, pose: { sit: true, talk: true }, seed: 0.44 });
-    C.add({ look: "man", x: -4.8, z: 0.2, ry: -Math.PI / 2, pose: { sit: true }, seed: 0.63 });
-    for (let i = 0; i < 4; i++) C.add({ look: i % 2 ? "woman" : "man", x: 3.0 + (i % 2) * 0.7, z: 0.4 + (i >> 1) * 0.8, ry: -Math.PI / 2 + i * 0.4, top: "#C62828", bag: i === 0, seed: 0.1 * i + 0.05 });
+    C.add({ look: "woman", x: -9.6 * M, z: 0.4, ry: Math.PI / 2 * M, pose: { sit: true }, seed: 0.21 });
+    C.add({ look: "man", x: -6.2 * M, z: 1.9, ry: Math.PI, pose: { sit: true, talk: true }, seed: 0.44 });
+    C.add({ look: "man", x: -4.8 * M, z: 0.2, ry: -Math.PI / 2 * M, pose: { sit: true }, seed: 0.63 });
+    for (let i = 0; i < 4; i++) C.add({ look: i % 2 ? "woman" : "man", x: (3.0 + (i % 2) * 0.7) * M, z: 0.4 + (i >> 1) * 0.8, ry: -Math.PI / 2 + i * 0.4, top: "#C62828", bag: i === 0, seed: 0.1 * i + 0.05 });
     C.add({ look: "woman", path: path([[-2.6, 2.6], [2.6, 2.6], [2.6, -0.6], [-2.6, -0.6]]), u: 0, speed: 0.55, seed: 0.77 });
     C.add({ look: "man", path: path([[-2.6, 2.6], [2.6, 2.6], [2.6, -0.6], [-2.6, -0.6]]), u: 0.9, speed: 0.55, seed: 0.81 });
-    C.add({ look: "kid", x: 9.0, z: 2.6, ry: Math.PI / 2, seed: 0.35 });
+    C.add({ look: "kid", x: 9.0 * M, z: 2.6, ry: Math.PI / 2 * M, seed: 0.35 });
     // 🕯️ Shabbos: the lobby full of families (the kids running laps, grandparents in every armchair, a stroller convoy)
     d.shabbos = sh;
     if (sh) {
-        C.add({ look: "woman", x: -9.6, z: 1.6, ry: Math.PI / 2, pose: { sit: true }, seed: 0.12 });
+        C.add({ look: "woman", x: -9.6 * M, z: 1.6, ry: Math.PI / 2 * M, pose: { sit: true }, seed: 0.12 });
         for (let i = 0; i < 6; i++) C.add({ look: "kid", path: path([[-3.4, 3.6], [3.4, 3.6], [3.4, -0.8], [-3.4, -0.8]]), u: i * 2.6, speed: 1.6, seed: 0.05 + i * 0.13 });
         for (let i = 0; i < 4; i++) C.add({ look: i % 2 ? "woman" : "man", x: -1.6 + i * 1.1, z: 3.9 - (i % 2) * 0.5, ry: Math.PI * (i % 2), pose: { talk: true }, seed: 0.5 + i * 0.1 });
     }
@@ -225,8 +230,8 @@ function lobbyBuild(rt) {
     rt.hot({ id: "ilDesk", x: DESK.x, z: DESK.z + 1.0, r: 1.5, who: "desk", label: () => (ST.stayAt(P) ? `🛎️ Ask at the desk (room ${ST.stayAt(P).room})` : "🛎️ Ask at the front desk"), action: r => deskTalk(r, P) });
     rt.hot({ id: "ilLift", x: LIFT.x, z: LIFT.z + 0.9, r: 1.2, label: () => (ST.stayAt(P) ? (ST.shabbosAt(P) ? "🛗 Take the Shabbos elevator to your room" : "🛗 Go up to your room") : "🛗 Try the elevator (guests only)"), action: r => lift(r, P) });
     rt.hot({ id: "ilConcierge", x: CONC.x, z: CONC.z + 0.95, r: 1.2, who: "concierge", label: CONCIERGE.label, action: r => concierge(r, P) });
-    rt.hot({ id: "ilBuffet", x: BUF.x - 1.2, z: BUF.z, r: 1.6, label: BUFFET.label, action: r => buffet(r, P) });
-    rt.hot({ id: "ilPiano", x: PIANO.x + 1.4, z: PIANO.z + 2.4, r: 1.3, who: "pianist", label: "🎹 Listen to the piano", action: r => r.bubble(pick((I.lines && I.lines.piano) || ["He plays. Everybody hums. It's lovely."]), r.lulu.obj, 3) });
+    rt.hot({ id: "ilBuffet", x: BUF.x - 1.2 * M, z: BUF.z, r: 1.6, label: BUFFET.label, action: r => buffet(r, P) });
+    rt.hot({ id: "ilPiano", x: PIANO.x + 1.4 * M, z: PIANO.z + 2.4, r: 1.3, who: "pianist", label: "🎹 Listen to the piano", action: r => r.bubble(pick((I.lines && I.lines.piano) || ["He plays. Everybody hums. It's lovely."]), r.lulu.obj, 3) });
     // (ci/il-office: Shimon of the King Dovid has a favor to ask, or owes her one — features/guys)
     rt.hot({ id: "ilDoorman", x: -1.2, z: Z1 - 0.9, r: 1.2, who: "doorman", label: () => `🚪 Go out to the street`, async action(r) {
         const G = P.id === "jerusalem:kingdovid" && ctx.guys && ctx.guys.biz ? ctx.guys : null, fav = G && G.biz("shimon"), hi = G ? G.greet("shimon") : "", o = { emoji: "🚪", color: "#8D1B1B", person: r.byId.doorman }; if (!fav && !hi) return r.leave();
@@ -358,7 +363,7 @@ async function buffet(rt, P) {
     rt.busy = true;
     await rt.wait(0.6);
     ST.feed(P, "breakfast");
-    rt.burst({ x: BUF.x - 0.6, y: 1.2, z: BUF.z }, ["#8BC34A", "#E53935", "#FFB300", "#FFFFFF"], 16, 1.8, 0.05);
+    const { BUF, m } = planOf(P); rt.burst({ x: BUF.x - 0.6 * m, y: 1.2, z: BUF.z }, ["#8BC34A", "#E53935", "#FFB300", "#FFFFFF"], 16, 1.8, 0.05);
     rt.busy = false;
     plateUp(rt, open);
     rt.bubble(open ? pick(BUFFET.open) : BUFFET.closed, rt.lulu.obj, 3.4);
