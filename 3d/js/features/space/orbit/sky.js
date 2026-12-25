@@ -53,7 +53,7 @@ export function makeSky({ tier = "high" } = {}) {
     return {
         obj, stars: st, galaxy: ga, moon: mo, sun: su,
         set(o) {
-            if (o.turn) wheel.quaternion.copy(o.turn); const night = 1 - (o.day || 0); if (o.px) st.material.uniforms.uPx.value = o.px; st.material.uniforms.uK.value = 0.30 + 0.95 * night; if (ga) { ga.material.uniforms.uK.value = 0.06 + 0.94 * night; ga.visible = night > 0.08; }
+            if (o.turn) wheel.quaternion.copy(o.turn); const night = 1 - (o.day || 0); if (o.px) st.material.uniforms.uPx.value = o.px; st.material.uniforms.uK.value = (0.30 + 0.95 * night) * (1 - (o.hide || 0)); st.visible = mo.visible = (o.hide || 0) < 0.98; if (ga) { ga.material.uniforms.uK.value = 0.06 + 0.94 * night; ga.visible = night > 0.08; }
             if (o.sun) su.material.uniforms.uDir.value.copy(o.sun); su.material.uniforms.uK.value = o.sunK == null ? 1 : o.sunK; su.material.uniforms.uDisc.value = o.disc == null ? 1 : o.disc; su.visible = su.material.uniforms.uK.value > 0.002; if (o.sunC) su.material.uniforms.uC.value.copy(o.sunC);
             if (o.moon && o.camera) { mo.material.uniforms.uDir.value.copy(o.moon); a.copy(o.moon).transformDirection(o.camera.matrixWorldInverse); x.set(0, 1, 0).cross(a).normalize(); y.copy(a).cross(x); b.copy(o.sun || a).transformDirection(o.camera.matrixWorldInverse); mo.material.uniforms.uL.value.set(b.dot(x), b.dot(y), -b.dot(a)).normalize(); }
         },

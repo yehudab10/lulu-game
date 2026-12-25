@@ -11,3 +11,18 @@ export function over(lat, lon, head, out = new THREE.Quaternion()) {
 export const sunAt = (up, az, out = new THREE.Vector3()) => out.set(Math.cos(up * R) * Math.sin(az * R), Math.sin(up * R), -Math.cos(up * R) * Math.cos(az * R));
 /** How far under "straight ahead" the edge of Earth is, radians, from `alt` radii up. */
 export const dip = alt => Math.acos(1 / (1 + alt));
+
+// ── the flight itself
+import { ROUTE, RIDE } from "./orbit-data.js";
+let curve = null; const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u => { u = clamp(u); return u * u * (3 - 2 * u); }, _f = new THREE.Vector3();
+/** o = seconds of orbit (0 = out of the cloud) → out: { rot: Quaternion (scene → Earth), lat, lon } */
+export function track(o, out = {}) {
+    if (!curve) { curve = new THREE.CatmullRomCurve3(ROUTE.map(([a, b]) => point(a, b)), true, "centripetal"); curve.arcLengthDivisions = 240; } const u = ((o / RIDE.round) % 1 + 1) % 1; curve.getPointAt(u, _y).normalize(); curve.getTangentAt(u, _f); _f.addScaledVector(_y, -_f.dot(_y)).normalize(); _z.copy(_f).negate(); _x.copy(_y).cross(_z).normalize();
+    out.rot = (out.rot || new THREE.Quaternion()).setFromRotationMatrix(_m.makeBasis(_x, _y, _z)); out.lat = Math.asin(_y.y) / R; out.lon = Math.atan2(_y.x, _y.z) / R; return out;
+}
+/** How high, in Earth's radii, T seconds after liftoff (from the cloud on). In truth it is slower and lower; this is how it feels. */
+export function altitude(T) { const a = 0.0034, b = 0.052, c = 0.17; if (T < 60) return a * Math.pow(b / a, Math.pow(clamp((T - 27) / 33), 0.92)); const u = 1 - clamp((T - 60) / 46); return c - (c - b) * u * u; }
+/** The sun's turn round her, radians: 0 = over her head, minus = still ahead, plus = behind. It goes down 121° past the top and comes back 121° before it. night = it was dark on the ground: then it comes up while she climbs. */
+export const sunTurn = (o, night = 0) => { const day = -1.08 + (o < 36 ? 0 : (o - 36) / RIDE.round * TAU); return day - night * 1.35 * (1 - sm((o - 2) / 34)); };
+/** → sun in scene axes, a little to her right */
+export const sunOf = (turn, out = new THREE.Vector3()) => out.set(0.62, Math.cos(turn), Math.sin(turn)).normalize();
