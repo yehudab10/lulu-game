@@ -46,6 +46,7 @@ Benchmark clean. Five ranks inside every other career's range a minute. The croo
 ## Look and test
 `scripts/testslot.sh node scripts/space/ways.js <out> sweep@3,12 wall@6 [up|flat] [strip] [low|high] [q=0.9]` one scene, played by a pair of hands · `scripts/space/job.js <out> [up]` the first shift with its talks and walking · `scripts/space/crew.js <out> [none]` the crew's day on the real ride · tests `spacejobs`, `spaceways`, `spacehands` (real finger, controller, keys), `spacemoney`.
 
-## Weight (one scene's own things, people not counted; the whole frame on the bare highway, people in it)
-floor 11 draws / 19k triangles · window 6 / 8k · cow 14 / 10k · hoses 13 / 11k · checklist 21–23 / 20k · count 19 / 7k · chair 14 / 14k · soup 14 / 17k · wall about 15 / 16k (was 51 draws: one a button) · suit 20 / 14k. Frame 36–53 draws, 22–81k triangles, the same on LOW, MEDIUM, HIGH. Nothing is left behind after a second round of all ten.
-Slowest single step of a scene's own code: 0.2–26 ms, the first time only for the high ones (software drawing machine; no real phone measured, and no longest drawn frame).
+## Weight
+One scene's own things, people not counted: floor 11 draws / 19k triangles · window 6 / 8k · cow 14 / 10k · hoses 13 / 11k · checklist 21–23 / 20k · count 19 / 7k · chair 14 / 14k · soup 14 / 17k · wall about 15 / 16k · suit 20 / 14k.
+The whole frame during a scene, site and people in it: MEDIUM 39–55 draws, 82–121k triangles; LOW 40–49 / 66–88k; HIGH 39–55 / 96–131k. The yard with nobody working: LOW 50 / 82k, MEDIUM 52 / 107k, HIGH 69 / 157k. Looking from the yard toward mission control and the road: 202–229 draws, of which about 160 are the highway's chunks that were there before and about 14 all of SCHLEP-X (`yard.js` prints who draws).
+Software drawing machine; no real phone measured, no longest drawn frame.

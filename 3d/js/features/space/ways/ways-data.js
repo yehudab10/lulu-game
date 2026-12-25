@@ -43,11 +43,11 @@ export const MINS = { crook: 14, flight: 8 };
 /** 🔩 The screw off the floor. */
 export const SCREW = { souvenir: 60 };
 
-/** 🎪 Coach Springer's yard: the lawn by mission control, open to the walk. */
-export const YARD = { x0: -1.6, x1: 27.4, z0: 79.6, z1: 88.6, wash: { x: 4.6, z: 80.4 }, balls: { x: 20.4, z: 80.7 }, sign: { x: 13.2, z: 80.1 } };
+/** 🎪 What the training brings into Coach Springer's yard (the yard itself, its fence and its pennants are the site's: site/site-data.js › YARD). */
+export const YARD = { x: 6, z: 26, wash: { x: 9.2, z: 32.3 }, balls: { x: 0.2, z: 31.9 }, ladder: { x: 6.1, z: 20.2 }, sign: { x: -1.9, z: 30.4 } };
 /** Where the ways stand, in the site's metres: { x, z, h (which way she faces), y (what the ground is there: the concrete lies a little over the grass) }. */
 export const PLACES = {
-    tower: { x: 47, z: -58, h: 0 }, spin: { x: 7.3, z: 83.4, h: 0, y: 0.045 }, soup: { x: 24, z: 83.6, h: 0, y: 0.045 }, wall: { x: 17.6, z: 83, h: 0, y: 0.045 }, suit: { x: 1.4, z: 83.2, h: 0, y: 0.045 },
+    tower: { x: 47, z: -58, h: 0 }, spin: { x: 2.5, z: 21.7, h: 0, y: 0.07 }, soup: { x: 10.7, z: 28.3, h: -1.5708, y: 0.07 }, wall: { x: 9.8, z: 21, h: 0, y: 0.07 }, suit: { x: 5, z: 30.6, h: 3.1416, y: 0.07 },
     sweep: { x: -76, z: 48, h: 0, y: 0.05 }, pane: { x: -51, z: 60, h: 0, y: 0.05 }, cow: { x: 14, z: 4, h: 0 }, hoses: { x: 9.5, z: -55, h: -1.3, y: 0.06 }, check: { x: 16.5, z: 48, h: 0, y: 0.045 }, count: { x: 10, z: 48, h: 0, y: 0.045 },
-    mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -30, z: 60, h: 0 }, crate: { x: -36, z: -2, h: 0 }, gate: { x: -52, z: 127, h: 0 }, zev: { x: 25, z: 62, h: -0.13 }, little: { x: 33, z: 62, h: -0.17 }, ribbon: { x: 15, z: 66, h: -0.2 }, photo: { x: 27, z: -9, h: -0.2 }, tape: { x: 30, z: 73, h: -0.2 },
+    mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -30, z: 60, h: 0 }, crate: { x: -36, z: -2, h: 0 }, gate: { x: -52, z: 127, h: 0 }, zev: { x: 25, z: 62, h: -0.13 }, little: { x: 33, z: 62, h: -0.17 }, ribbon: { x: 15, z: 66, h: -0.2 }, photo: { x: 27, z: -9, h: -0.2 }, tape: { x: 37, z: 72, h: -0.2 },
 };
