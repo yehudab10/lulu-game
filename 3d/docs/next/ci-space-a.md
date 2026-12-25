@@ -35,22 +35,24 @@ Software drawing at 960×540. Site alone (with it − without it): draws / thous
 
 | | LOW | MED | HIGH |
 |---|---|---|---|
-| from the road, 250 m (budget 6/18 · 9/40 · 12/60) | 10 / 21 | 11 / 36 | 11 / 41 |
+| from the road, 250 m (budget 6/18 · 9/40 · 12/60) | 6 / @L | 9 / 36 | @H |
 | in the stand with the crowd (40/45 · 60/90 · 80/140) | 9 / 36 | 20 / 90 | 20 / 139 |
 | lift-off at night, from the stand | 19 / 44 | 31 / 98 | 32 / 135 |
 | the landing at sunset | 17 / 46 | 26 / 71 | 26 / 95 |
-| a launch seen from Midwood | 3 / 0.2 | 3 / 0.3 | 3 / 0.5 |
+| a launch seen from Midwood | 4, then 3 / 0.2 | 4, then 3 / 0.3 | 4, then 3 / 0.5 |
 
 Drive past at 45 m/s while it is built (software drawing, 960x540, a loaded machine; ms, middle / 95% / 99% / longest). Our own share of a frame: LOW 0.1 / 1.8 / 9.2 / 19, MED 0.1 / 1.6 / 10.1 / 16, HIGH 0.1 / 2.0 / 6.9 / 27 (before the ship and the noise were cut into pieces: longest 39, 145, 63). The whole frame: LOW 162 / 224 / 244 / 375, MED 210 / 275 / 332 / 539, HIGH 257 / 375 / 415 / 479. The same road with no site near: longest 350, 500, 529. 150-157 steps; a few are still over the 3 ms we wanted. Not measured on a real phone.
 
 ## Tests and pictures
-- `SMOKE3D_ONLY=spacesite,spacelaunch,spacerules`. `node scripts/space/site.js game <outdir> <shots.json> [quality] [WxH]` (`cost`, `drive: [from, to, m/s]`, `strip`, `room`, `town`: at the top of `site-game.js`).
+- `SMOKE3D_ONLY=spacesite,spacelaunch` · `spacetwo` (two pages). `node scripts/space/site.js game <outdir> <shots.json> [quality] [WxH]` (`cost`, `drive: [from, to, m/s]`, `strip`, `room`, `town`: at the top of `site-game.js`).
 - `3d/docs/qa/space-ship.jpg`, `space-lift.jpg`, `space-land.jpg`.
 
 ## Left
-- LOW and MED are over the plan's draws from the road (10 for 6, 11 for 9).
+- Nothing here was measured on a real phone, and nobody has listened to a whole launch.
 - People more than 11–13 m away are the crowd's plain figures: no faces (except behind the rope). More would cost HIGH its budget.
-- A town's own people don't look up: `homes/crowd.js` has no way to ask them. A hook like `ctx.homes.lookAt(point, seconds)` would do.
-- Getzel speaks through `roadster/field.js`'s debug handle: an exported `say` would be cleaner.
-- A friend in mission control or the shop is only seen once this part has arrived; both of them are standing there by then, but nobody has tried it with two real players.
-- Dusk from Midwood: the first 25 s are behind the building at the end of Avenue J.
+- In bright daylight the glow over the roofs is hardly there: the people and the sound tell her.
+- A friend sees SCHLEP-X's paint on Lulu's own flight until the event carries `h` (below).
+
+## Her own ship (`livery.js`)
+`whose(flight)` → `ways.hull()` or, for a friend's booked flight, `decode(flight.hull)`. A new one is made a piece a frame and put there while she looks elsewhere, from over 420 m, or as the ride takes hold. The thing on the nose comes from `ways/richplay.js › NOSE`.
+For friends: one number 0..119, `code(ctx.space.ways.hull())`, in the `rkt` event next to `t`, handed to `clock.book({ …, hull })`.
