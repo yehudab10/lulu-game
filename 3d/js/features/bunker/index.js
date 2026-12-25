@@ -31,9 +31,9 @@ const V = {};
 const place = (n, out = 1.55) => { const [x, z] = Climb.at(n); return Lot.world(x, 0, z + out, V[n] || (V[n] = Lot.world(0, 0, 0))); };
 /** Down into the room. show: Mendy's own, with everything in it. */
 export async function enter(show = false, drill = false) {
-    const I = ctx.interiors[ROOM], n = show ? "show" : Lot.herPlot(); if (!I || !free() || !n) return false; I.warm(); const p = place(n); let door = null;
+    const I = ctx.interiors[ROOM], n = show ? "show" : Lot.herPlot(); if (!I || !free() || !n) return false; const tail = !!(ctx.perks && ctx.perks.tailed && ctx.perks.tailed()); I.warm(); const p = place(n); let door = null;
     try { const q = ctx.world.road.nearest(p.x, p.z, ctx.car.s, {}); door = { id: ROOM, s: q.s, d: q.d, side: Math.sign(q.d) || 1 }; } catch (e) { return false; }
-    const who = drill ? Drill.need() : show ? [] : Drill.needStay(), M = who.length ? ensureModels(who).catch(() => { }) : null; if (!await Climb.down(n)) return false; if (M) await M; Room.dress({ show, n, drill }); emit("bunker:down", { show }); if (ctx.foot.handoff && ctx.foot.handoff(ROOM, door)) return true; Climb.up(n); return false;
+    const who = drill ? Drill.need() : show ? [] : Drill.needStay(), M = who.length ? ensureModels(who).catch(() => { }) : null; if (!await Climb.down(n)) return false; if (M) await M; Room.dress({ show, n, drill, tail }); emit("bunker:down", { show }); if (ctx.foot.handoff && ctx.foot.handoff(ROOM, door)) return true; Climb.up(n); return false;
 }
 // back up: the picture returns with her on the ladder
 on("interior:exit", e => { if (e.id !== ROOM || !S.group) return; const n = Room.CUR.n; let tries = 0; const go = () => { if (ctx.state === "footRun" && S.group) { const o = ctx.foot.obj; if (o) o.position.y = -1.75; Climb.up(n); emit("bunker:up", {}); } else if (tries++ < 40) requestAnimationFrame(go); }; go(); });

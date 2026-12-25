@@ -53,7 +53,7 @@ async function scene(fn, o = {}) {
         get hand() { return !!sc.end && !!sc.step; }, handWord: "HOLD",
         update(dt, P, FF) { FF.pos.x += (sc.hx - FF.pos.x) * Math.min(1, dt * 7); FF.pos.z += (sc.hz - FF.pos.z) * Math.min(1, dt * 7); if (FF.vel) FF.vel.set(0, 0, 0); if (FF.lulu) { const L = FF.lulu; L.obj.position.set(FF.pos.x, 0.05, FF.pos.z); L.obj.rotation.y = sc.yaw; L.update(dt, sc.hers || {}); } if (sc.step) sc.step(dt, P); return sc.on; },
         camera(dt) { const tall = ctx.camera.aspect < 1, s = sc.shot ? sc.shot(tall) : tall ? { side: 4.4, mid: 0.62, y: 1.55, ly: 0.95, fov: 57 } : { side: 2.9, mid: 0.75, y: 1.45, ly: 1.25, fov: 44 }, sx = nz * SIDE.s, sz = -nx * SIDE.s, mx = q.x + nx * s.mid, mz = q.z + nz * s.mid; from.set(mx + sx * s.side + nx * (s.fwd || 0), s.y, mz + sz * s.side + nz * (s.fwd || 0)); look.set(mx, s.ly, mz); ctx.cam.cinematic(from, look, dt, 3.2, s.fov); return true; },
-        abort() { sc.on = false; sc.cut = true; },
+        abort() { sc.on = false; sc.cut = true; if (sc.end) sc.end(-1); },      // (cut off while she holds the look: whoever waits for it must hear, or the bar and her "busy" stay for good)
     });
     if (!ok) { V.busy = false; A.sc = null; return false; } SIDE.s = clearSide(q, nx, nz);
     share(true); try { await fn(sc); } catch (e) { oops("scene", e); } finally { sc.on = false; A.sc = null; V.busy = false; share(false); H.prompt(""); if (o.end) o.end(); } return !sc.cut;
