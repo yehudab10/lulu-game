@@ -34,8 +34,11 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
     house says why, the car takes no coins, and whoever ends up outside mid-sentence is fetched back (`fedprison/index.js`; check in `fedprison`).
 17. **The Commission never looked at a trade on a fresh tip:** the trade kept the mark but didn't say it out loud (`stocks/index.js`; check in `stocks`; its test had
     handed itself a made-up one). **The clerk** never saw a ban on her own company (`secretary/doors.js` asked a function that doesn't exist). Both found by hunter 2.
+18. **A burst pipe** was claimed at its full cost even when her pocket only covered part of it (`insure/index.js`; only without Mr. Zeitlin's tab).
 
 ## Looked at, not a bug
+- An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
+- A car left standing in Manhattan when the app closes: it's written down as left there at the next start, not lost.
 - "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
 - Shomrim "the geese are after me" closes the phone at once when help is already on the way: the line about it is said right after.
 - The reload sweep so far: 108 saves from the middle of 28 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail).
