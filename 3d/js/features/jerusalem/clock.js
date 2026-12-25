@@ -68,9 +68,11 @@ export function shukShut() {
     const s = shukState();
     return s === "shabbos" ? s : s !== "closed" ? "" : fridayOver() ? "friday" : ilDay() === 6 ? "sunday" : "night";
 }
+/** What a shut stall wishes on Yom Tov (nobody says "Chag Sameach" on Yom Kippur). */
+const chagIL = () => { const d = ctx.seasons.day().main; return d === "yomKippur" ? "G'MAR CHATIMA TOVA" : d === "roshHashana" ? "SHANA TOVA" : "CHAG SAMEACH"; };
 /** …as the word on its ✋. */
 export function shukSign() {
     const w = shukShut();
-    return w === "shabbos" ? yomTovIL() && ilDay() !== 6 ? "CHAG SAMEACH — SHUTTERS DOWN" : "SHABBAT SHALOM — SHUTTERS DOWN" : w === "friday" ? "CLOSED · almost Shabbos" : w === "sunday" ? "CLOSED · opens Sunday" : `CLOSED · opens ${ilDay() === 5 ? 7 : 8} am`;
+    return w === "shabbos" ? `${yomTovIL() && ilDay() !== 6 ? chagIL() : "SHABBAT SHALOM"} — SHUTTERS DOWN` : w === "friday" ? "CLOSED · almost Shabbos" : w === "sunday" ? "CLOSED · opens Sunday" : `CLOSED · opens ${ilDay() === 5 ? 7 : 8} am`;
 }
 ctx.il = { regionNow, ilDate, ilDay, ilHour, realIlHour, shabbosIL, yomTovIL, thursdayNight, shukState, shukShut, IL };
