@@ -372,7 +372,7 @@ async function trial(f, data) {
             } catch (e) { if (e instanceof Dead) throw e; console.error("[law] appeal hook", e); }      // (she left mid-question: the trial ends HERE — never on to a verdict, a strike and a fine nobody sees)
         }
         if (opt.bribe) {
-            chargeCoins(opt.cost || 50);
+            st.bribed = chargeCoins(opt.cost || 50);
             if (Math.random() < 0.6) verdict = "dismissed";
             else { bribeFlop = true; verdict = "fine"; }
         }
@@ -452,6 +452,7 @@ function brokeOff(data) {
     const v = st && st.ruled, cs = ((data && data.charges) || []).filter(c => typeof c === "string");
     UI.caption(""); UI.fadeTo(false, 300);
     if (v) clearWanted(); else if (cs.length) addWanted(cs);
+    if (!v && st && st.bribed > 0) { wallet.add(st.bribed); st.bribed = 0; }          // (the jury never got to earn it: exactly what left her pocket, once)
     if (v === "jail") { setState("lawJail", { serve: { days: 0, total: sentenceDays() }, sResume: data.sResume }); return; }
     clearLockup();
     goExit({ kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: v ? "⚖️ Free to go!" : "⚖️ The judge lost his glasses. POSTPONED — still WANTED 'til court. 🚨", sResume: data.sResume });
