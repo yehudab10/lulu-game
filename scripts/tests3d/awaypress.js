@@ -58,7 +58,7 @@ module.exports = {
       await g(`(ctx.broadway.debug.at("kvetch", 60), ctx.broadway.debug.Room.giveTicket(ctx.broadway.debug.Room.state().P.n, "front", "test"), ${R}.data.bw.seat = ctx.broadway.debug.Room.seatFor(${R}, "front"), ctx.broadway.debug.Room.sit(${R}), true)`);
       await getUp("Broadway", `!!${R}.data.bw.seated && !!${R}.mode`);
       // …up again while she's still on her way along the row: she stays up, in the aisle, and the walk to the seat is over
-      await t.until(`!${R}.busy`, "free", 10000).catch(() => 0); await g(`(ctx.broadway.debug.Room.sit(${R}), true)`); await t.until(`!!${R}.mode && !!${R}.data.bw.slide`, "on her way to the seat", 15000);
+      await t.frames(30); await g(`(ctx.broadway.debug.Room.sit(${R}), true)`); await t.until(`!!${R}.mode && !!${R}.data.bw.slide`, "on her way to the seat", 15000);
       await t.L(`(() => { const e = document.getElementById("tx_intUp"), o = { bubbles: true, cancelable: true, pointerId: 7 }; e.dispatchEvent(new PointerEvent("pointerdown", o)); setTimeout(() => e.dispatchEvent(new PointerEvent("pointerup", o)), 60); return true; })()`);
       await t.until(`!${R}.mode`, "up on the way", 15000); await t.frames(60);
       const w = await g(`(() => { const p = ${R}.lulu.obj.position, a = ${R}.data.bw.seat.aisle; return { d: +Math.hypot(p.x - a.x, p.z - a.z).toFixed(2), slide: !!${R}.data.bw.slide, mode: !!${R}.mode }; })()`);
