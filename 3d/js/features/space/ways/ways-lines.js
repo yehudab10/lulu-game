@@ -54,3 +54,4 @@ export const POWER = {
     sorry: { besen: "Sweep up the confetti", yitta: "Give her a sticker from up there", shaya: "Give him a spoon from up there" }, notYet: { yitta: "Sorry is a word. Bring me something from up there.", shaya: "Sorry? Bring me something that was up. Then I'll tell the dentist I sent you." },
 };
 Object.assign(RICH, { couch: ["There's you, and there's one couch next to you. Who's it for? The others get mission control, it has better snacks.", "Two couches. One's yours. Who's sitting next to you? Everybody else gets a headset and a cookie."], alone: "Nobody. I like it quiet" });
+UI.phone = ", on the phone";
