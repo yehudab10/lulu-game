@@ -68,6 +68,8 @@ export function groundOf(x, z, y) { const s = surfaceAt(x, z, y) || "gravel"; re
 // ── a foot came down (core/bodysound.js) ──
 const FRIENDS = new WeakSet();
 export const friendly = p => { if (p && !FRIENDS.has(p)) FRIENDS.add(p); };
+/** How loud a step is: a creep, a walk, a run. */
+const force = v => (v > 5.5 ? 1.15 : v < 1.8 ? 0.55 : 0.85);
 const runs = v => v > 5.5, vary = () => 0.85 + Math.random() * 0.3, pitch = () => 0.92 + Math.random() * 0.16;
 /** People close by: at most this many of their steps a second, all of them together (a crowd is a murmur, not a drum roll). */
 export const NEARBY = { far: 7, gain: 0.34, perS: 7, room: 6 };
@@ -105,7 +107,7 @@ function roomStep(p, v, how) {
     if (!mine && (ctx.dialogOpen || d > NEARBY.room || how < 1 || !p.obj.parent || !p.obj.visible || !spare())) return;
     const s = floorSound(R.def, R, a.x, a.z); if (!s) return;
     if (mine) { S.room++; S.last = s; }
-    spatial.flat(KIND[s] || "lifeStep", { gain: (mine ? (runs(v) ? 0.95 : 0.72) * how : 0.34 * (1 - d / (NEARBY.room * 1.3))) * vary(), rate: RATE[s] * pitch(), pan: panOf(a, ctx.view.camera) });
+    spatial.flat(KIND[s] || "lifeStep", { gain: (mine ? force(v) * 0.84 * how : 0.34 * (1 - d / (NEARBY.room * 1.3))) * vary(), rate: RATE[s] * pitch(), pan: panOf(a, ctx.view.camera) });
 }
 
 // ── her hands did something (core/bodysound.js › HANDS) ──
@@ -144,7 +146,7 @@ function step(v) {
     S.last = S.surf;
     if (S.surf === "puddle") footSplash(v);
     if (!soundsOn() || L.quiet) return;
-    play(KIND[S.surf] || "lifeStep", point(L.x, 0.05, L.z), { gain: (runs(v) ? 1.15 : 0.85) * vary(), rate: RATE[S.surf] * pitch() });
+    play(KIND[S.surf] || "lifeStep", point(L.x, 0.05, L.z), { gain: force(v) * vary(), rate: RATE[S.surf] * pitch() });
 }
 function landing(F) {
     if (!soundsOn() || L.quiet || S.surf === "puddle") return;          // (a puddle has its own splash: puddles.js › landed)

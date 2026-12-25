@@ -23,12 +23,12 @@ S = the slice it is done in · "ok" = looked at, already right.
 | 12 | a car passing | the peak late or early by the pitch it was played at | S2 |
 | 13 | the car's own doors | ok: latch as it starts to turn, thunk as it shuts (`cardoors`) | ok |
 | 14 | a truck / bus passing | as 12 | S2 |
-| 15 | subway doors: the chime | on arrival, not when the doors move | S2 |
-| 16 | subway / train rolling | | S2 |
+| 15 | subway doors | a chime on arrival, the doors themselves silent | S2 |
+| 16 | riding the Q, a train coming in upstairs | silent; the rumble stayed on after she went through a door | S2 |
 | 17 | the doorway of a room | latch + thump on entering | ok |
-| 18 | rain, heard from inside | none: the street's rain stops at the door | S4 |
-| 19 | a silent room (no music of its own) | nothing at all under the talk | S4 |
-| 20 | thunder after the flash | see S2 | S2 |
+| 18 | rain, heard from inside | the street's rain stopped dead at every door | S4 |
+| 19 | under the talk in a room | nothing at all | S4 |
+| 20 | thunder after the flash | ok: later the further off it struck (`atmos/weather.js`) | ok |
 | 21 | sirens passing | ok: positional, pitch bends (`spatial`) | ok |
 | 22 | engine, gears, tires | ok (`updateEngine`, polish-road) | ok |
 | 23 | the horn | ok: held as long as she holds it | ok |
@@ -37,8 +37,8 @@ S = the slice it is done in · "ok" = looked at, already right.
 | 26 | the theater's songs and beats | ok (`broadway`: the recording is put back on the clock) | ok |
 | 27 | item gestures (pan, broom, seltzer) | ok: on the gesture's own beat (`houseitems/act.js`) | ok |
 | 28 | sitting down | none | S2 |
-| 29 | an elevator | see S2 | S2 |
-| 30 | fountains, the sea | see S4 | S4 |
+| 29 | elevators | none of them moves in the picture; nothing to sync | — |
+| 30 | the sea at Coney Island and Tel Aviv | waves without a sound | S4 |
 
 ## Slice 1 — feet, hands, knocks
 `core/bodysound.js`: `Person.update` (everybody) and `LookPerson.plantFeet` (Lulu, friends) call `BODY.foot` in the frame a foot is put down, and
@@ -57,3 +57,44 @@ Inside, `spatial.flat` (the positional voices are shut behind a door), the floor
 A strike at a run is measured by HEIGHT (the foot touches), not by its speed: it slows down 13 to 17 cm above the ground, before it lands.
 Limits: people close by share 7 steps a second (2 at once), a room's own sounds 6 at once, the nodes go when they end. Loudness: no step or
 hand is louder than the old steps; a full crash is level with before (−21 LUFS), a half one 3 lower.
+
+Before: a crash of half strength had a full crash's glass and length. Now the glass starts at 0.55, the length is 0.36 to 0.76 s.
+
+## Slice 2 — trains, traffic, a seat
+- **The Q** (`features/subway/sound.js`): doors heard as the leaves start and as they arrive, a knock pair at every 11.9 m of rail really covered, a second
+  axle 2.1 m behind at the train's own speed. In the test: 4 door moments on their own frames, 5 knocks for 5 joints.
+- **Passing traffic**: the swell was started 0.60 s ahead (trucks 0.85) whatever pitch it was played at, so its top came up to 0.10 s early or 0.08 s late;
+  now by the pitch, and held back when the car is noticed too early.
+- **Sitting down**: heard as the seat takes the weight (33 ms before the hips stop), for everybody.
+- The train rumble in the street fades by itself half a second after nobody asks for it (it stayed on behind a door and in the pause menu).
+- The hotel tubes' and the pickpocket's own fake steps are gone: their feet speak.
+
+## Slice 3 — on the beat
+`scripts/beats.py` tracks 34 songs (15 s) into `js/beats.js` (6 KB). Against the theater's two known songs: off by 17 and 19 ms (median), 57 and 50 (80 %).
+The dancing and clapping poses take their pace from it: before 67 swings a minute under everything; now at most 15 ms off the table's beat, eased on
+at most 1.6 times the pace (nobody jumps). Songs quicker than 167 a minute are danced at half. Two people start with different arms.
+
+## Slice 4 — rooms and the sea
+| | level, no music (dB) | |
+|---|--:|---|
+| a room's air | −50 | most rooms |
+| a kitchen, a shop | −49 | a fridge |
+| an office, a bank | −46 | vents |
+| underground | −46 | |
+| a plane | −43 | |
+| rain on the windows | −43 | while it rains outside |
+
+With music 4 dB less. 2 to 5 nodes in a room, 0 when she has left (made = freed in the test). The sea: gain follows the first strip of foam, 0.70 coming in,
+0.40 going out on average; one voice.
+
+## Cost
+All of `life` (steps, sea and the rest) 0.1 ms a frame on this machine, at most 4 positional voices on her walk at Coney Island. Nothing allocated for a step but
+one buffer source and its gain.
+
+## Only an ear can judge
+Whether carpet and sand read as carpet and sand on a phone's speaker · whether her steps under a room's music are too present in a long visit (`steps.js`, 0.84) ·
+whether people's steps (0.34) are noticed at all · the fridge's hum on headphones · whether the clap is a clap. The beat of the songs with a rubato singer
+('Mailbox', 'Kugel') is right on average and may lag a held note.
+
+## Not done
+The marching band's own dance (`roadevents`) keeps its pace: it has its own tune. Fountains stay silent.

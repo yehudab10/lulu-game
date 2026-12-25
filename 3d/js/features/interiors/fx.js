@@ -571,7 +571,7 @@ function actx() {
     return ac;
 }
 /** The synth itself, for a looping sound (features/coneypark's wind): { ac, out } | null (muted / not unlocked yet). */
-export function synth() { const a = actx(); if (a) BODY.saidAt = performance.now(); return a ? { ac: a, out } : null; }
+export function synth() { const a = actx(); return a ? { ac: a, out } : null; }
 /** tone(freq, dur, type, vol, slideTo, when) — mirrors the 2D game's playTone. */
 export function tone(freq, dur = 0.1, type = "sine", vol = 0.12, slideTo = 0, when = 0) {
     const a = actx();

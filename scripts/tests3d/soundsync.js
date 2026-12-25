@@ -81,10 +81,16 @@ module.exports = {
       await t.frames(20); const a = await t.L(`__lulu3d.ctx.life.info().steps.room`), n0 = await t.L(`import("./js/audio.js").then(A => A.spatial.stats().flat)`);
       for (const [x, y] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { await t.stick(x, y); await t.frames(18); } await t.stick(0, 0); await t.frames(6);
       const b = await t.L(`__lulu3d.ctx.life.info().steps`), n1 = await t.L(`import("./js/audio.js").then(A => [A.spatial.stats().flat, A.audio.ready])`);
+      const tn = await t.L(`__lulu3d.ctx.life.info().tone`); t.check(`…and the room has its air (${tn.kind}), a few nodes`, !n1[1] || tn.on && tn.level > 0 && tn.nodes <= 5, JSON.stringify(tn));
+      if (id === "luluHome") { await t.L(`(__lulu3d.ctx.atmos.debug.weather("rain", 1, true), 1)`); await t.frames(4); const w = await t.L(`__lulu3d.ctx.life.info().tone`); await t.L(`(__lulu3d.ctx.atmos.debug.weather("clear", 1, true), 1)`); await t.frames(4); const v = await t.L(`__lulu3d.ctx.life.info().tone`); t.check("rain outside is heard on the windows, and stops with it", !n1[1] || w.rain > 0 && v.rain === 0, JSON.stringify([w, v])); }
       t.check(`inside (${id}) her steps are heard, on ${floor}`, b.room - a >= 2 && b.last === floor && (!n1[1] || n1[0] > n0), JSON.stringify({ a, b: b.room, last: b.last, n0, n1 }));
       await t.L(`(__interiors.room && __interiors.room.leave && __interiors.room.leave(), 1)`).catch(() => {}); await t.until(`!window.__interiors.room`, "out again", 20000);
     }
-    await t.L(`new Promise(r => { const c = new MessageChannel(), t0 = Date.now(); c.port1.onmessage = () => Date.now() - t0 > 700 ? r(1) : c.port2.postMessage(0); c.port2.postMessage(0); })`);
-    t.check("nothing of it is left behind", await t.L(`import("./js/audio.js").then(A => A.spatial.flatNow)`) === 0);
+    await t.L(`new Promise(r => { const c = new MessageChannel(), t0 = Date.now(); c.port1.onmessage = () => Date.now() - t0 > 900 ? r(1) : c.port2.postMessage(0); c.port2.postMessage(0); })`);
+    const left = await t.L(`import("./js/audio.js").then(A => ({ flat: A.spatial.flatNow, tone: __lulu3d.ctx.life.info().tone }))`);
+    t.check("nothing of it is left behind", left.flat === 0 && !left.tone.on && left.tone.made === left.tone.freed, JSON.stringify(left));
+    const tones = await t.L(`import("./js/features/life/roomtone.js").then(async R => { const o = []; for (const k in R.TONES) o.push(await R.measureTone(k)); o.push(await R.measureTone("air", true)); return o; })`);
+    for (const q of tones) console.log("   · tone", JSON.stringify(q));
+    t.check("a room's air is far under everything (−66 … −42 dB), the rain on the glass too", tones.every(q => q.db < -42 && q.db > -66), JSON.stringify(tones));
   },
 };

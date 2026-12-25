@@ -327,6 +327,15 @@ function click(sr) {
     return edges(norm(b, 0.6), sr, 0.5);
 }
 
+/** Breaking water, always (5 s, no seam): a low body and the hiss over it. How it rises and falls is the foam's: surf.js. */
+function surf(sr) {
+    const n = sr * 5, x = sr, m = n + x, a = mk(sr, 6), h = mk(sr, 6); for (let i = 0; i < m; i++) { a[i] = N(); h[i] = N(); }
+    lp(a, sr, 420); lp(a, sr, 700); bp(h, sr, 1300, 5200);
+    for (let i = 0; i < m; i++) { const t = i / sr; a[i] = a[i] * 3.2 + h[i] * 0.34 * (0.8 + 0.2 * Math.sin(TAU * 0.4 * t)); }
+    const b = a.slice(0, n); for (let i = 0; i < x; i++) { const k = i / x; b[i] = a[i] * Math.sqrt(k) + a[n + i] * Math.sqrt(1 - k); }
+    return norm(b, 0.7);
+}
+
 // ── register (kinds are built lazily by spatial on the first unlock) ─────
 const STEP = { ref: 2, max: 22, prio: 1, doppler: 0, lift: 0.05 };
 const AMB = { ref: 6, max: 70, prio: 1, doppler: 0 };
@@ -362,6 +371,7 @@ const KINDS = {
     lifeFlutter: Object.assign({ gen: flutter, gain: 0.34, lift: 1 }, AMB),
     lifeCoo: Object.assign({ gen: coo, gain: 0.2, lift: 0.3 }, AMB, { ref: 3, max: 30 }),
     lifeAlarm: { gen: alarmTail, ref: 8, max: 90, gain: 0.3, prio: 2, doppler: 0, lift: 0.8 },
+    lifeSurf: { gen: surf, loop: true, ref: 16, max: 150, gain: 0.2, prio: 1, doppler: 0, lift: 0.3 },
     lifeHiss: { gen: hiss, loop: true, ref: 2.5, max: 22, gain: 0.12, prio: 1, doppler: 0, lift: 0.3 },
     lifeTrain: { gen: trainHorn, ref: 30, max: 260, gain: 0.22, prio: 1, doppler: 0, lift: 4 },
     lifeRattle: { gen: rattle, ref: 3, max: 40, gain: 0.35, prio: 1, doppler: 0, lift: 0.8 },

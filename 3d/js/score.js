@@ -60,3 +60,15 @@ export function floorSound(def, room, x = 0, z = 0) {
     if (def.id === "home") return houseFloor(room, x);
     return FLOORS[def.id] || "tile";
 }
+
+// ── 🔈 …and the air in it (features/life/roomtone.js › TONES): "air" (what isn't listed) · "fridge" · "vents" · "deep" (underground) · "plane" · null = none (outdoors, or
+// a room that hums by itself). A room can say it: def.tone = "fridge".
+const AIR = {};
+for (const [kind, ids] of [
+    ["fridge", "home luluHome realestateHouse storefront playershop shopsPizza shopsBakery bar lanes schmaltz marketStore petstore campusCafe onpaperFlat ilCouch ilHostel ilShop roadsideClinic roadsideFirstAid"],
+    ["vents", "cityhall bank realty courthouse dmv corpOffice police hospital school terminal benGurion misrad campusLab campusAtrium phonestore wallstExchange wallstBroker wallstFund wallstFundFloor wallstRegulator wallstBank wallstBoiler richOffice spaceControl casino arcade bjPrinter"],
+    ["deep", "bunker potatoCellar kugelcellar subwayTrack subwayOld subwayHall"],
+    ["plane", "tkaCabin powerJet"],
+    [null, "beach richIsland km101 rentalLot subwayPlatform subwayCar yeshiva yachtSaloon sherutCabin ilstation filmset"],
+]) for (const id of ids.split(" ")) AIR[id] = kind;
+export function roomTone(def) { return !def || def.outdoor ? null : def.tone !== undefined ? def.tone : def.id in AIR ? AIR[def.id] : "air"; }
