@@ -40,6 +40,11 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 21. **"1 days left", "1 more points", "1 tickets"**: about 50 lines in 38 files say it right for one.
 22. **Loan paperwork sideways on a phone**: Sign and Not now were below the edge. Check: `bankloans`.
 23. **Work on Shabbos**: somebody on the street waved for a ride, a lost wallet paid a thank-you, Uncle Refael's trade-in waited at his shut showroom, a HELP WANTED board bounced. Now they wait till after. Checks: `earnjobs`, `parkinglot2`.
+24. **A bought thing never came** (Kilometer 101's milk to go): once the camera had looked at a thing on a counter, copying it threw, because the rooms engine kept a list of meshes in the mesh's own userData. It is kept beside it now, for every room. Check: `km101`.
+25. **The movie theater's counter**: "Something else…" (work there, the letter in the sign) did nothing at all: a name that didn't exist. Check: `cinemajob`. A linter over the whole game found no other one.
+26. **The ❚❚ that stands in for the phone in a scene** had its bars in the corner of the circle. Check: `unstuck`.
+27. **Messages at the top were cut after two lines** on an upright phone ("Don't lose t…") unless their author had marked them. All may use four now.
+28. Words: "The The Kugel" in the computer store, "I know a Avrum", the gym's signs could run past their edge.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
@@ -47,6 +52,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 - "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
 - Shomrim "the geese are after me" closes the phone at once when help is already on the way: the line about it is said right after.
 - The reload sweep: 214 saves from the middle of 51 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail). Then 97 rooms, in and out: the music returns, no error, nothing left on the screen; and 30 days of bills with zero coins and everything owned: never below zero, she plays on.
+- A black or orange slab over a dining table, for a moment, while a guest at supper (picture test, sideways): the software renderer cuts the big floor box under the camera wrongly. It comes and goes with a hair of camera movement, rays hit nothing there, and hiding any one piece doesn't remove it. Not the game as far as I can prove here.
+- The save grows nowhere without a limit (every list that is only added to was looked up).
+- Two tabs: the newest owns the save, the old one says so.
 
 ## Open / for others
 - `coach/index.js › gossip` asks `ctx.homes.safes.lead`, which nobody ever wrote: the gossip on the coach never names a real house. Nothing breaks.
