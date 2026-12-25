@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Bakes the maps of Earth for features/space (3d/assets/space/earth-*.webp), all our own work from public-domain Natural Earth coasts, lakes and rivers.
 
+Source: Natural Earth (naturalearthdata.com, public domain), taken from two npm packages that carry it as TopoJSON: world-atlas 2.0.2 (Michael Bostock, ISC license; used: land-50m, no countries)
+and sane-topojson 4.0.0 (Etienne Tetreault-Pinard, MIT license; used: lakes and rivers, no countries). Neither package is shipped: only what this script draws from them. Heights, climate, lamps, clouds: earthdata.py and noise.
+
     mkdir -p /tmp/ne && cd /tmp/ne && npm i world-atlas@2 sane-topojson@4 --ignore-scripts   (Natural Earth as TopoJSON)
     pip install numpy scipy pillow
     python3 scripts/space/earthmaps.py /tmp/ne/node_modules [land|form|light|cloud …] [--look dir]
@@ -15,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(__file__))
-from earthdata import RANGES, WET, CITIES
+from earthdata import RANGES, WET, CITIES, SHALLOW
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "../../3d/assets/space")
 A = sys.argv[1:]; LOOK = A[A.index("--look") + 1] if "--look" in A else None
@@ -57,16 +60,21 @@ def topo(path, name):
     return polys, lines
 BW, BH = 8192, 4096
 def px(p, w=BW, h=BH): return [((x + 180) / 360 * w, (90 - y) / 180 * h) for x, y in p]
+def turns(r):
+    """A ring that crosses the date line, laid out in one piece (three times, a turn apart); a ring round a pole is closed over the pole."""
+    x = np.degrees(np.unwrap(np.radians(r[:, 0]))); y = r[:, 1]
+    if abs(x[-1] - x[0]) > 180: e = -90 if y.mean() < 0 else 90; x = np.concatenate([x, [x[-1], x[0]]]); y = np.concatenate([y, [e, e]])
+    return [np.stack([x + k, y], 1) for k in (-360, 0, 360)]
 def raster():
     im = Image.new("L", (BW, BH), 0); d = ImageDraw.Draw(im); P, _ = topo(f"{NE}/world-atlas/land-50m.json", "land")
     area = lambda r: abs(np.sum(r[:-1, 0] * r[1:, 1] - r[1:, 0] * r[:-1, 1]))
     for p in sorted(P, key=lambda p: -area(p[0])):
-        d.polygon(px(p[0]), fill=255)
-        for h in p[1:]: d.polygon(px(h), fill=0)
+        [d.polygon(px(t), fill=255) for t in turns(p[0])]
+        for h in p[1:]: [d.polygon(px(t), fill=0) for t in turns(h)]
     L, _ = topo(f"{NE}/sane-topojson/dist/world_50m.json", "lakes")
     for p in L:
-        d.polygon(px(p[0]), fill=0)
-        for h in p[1:]: d.polygon(px(h), fill=255)
+        [d.polygon(px(t), fill=0) for t in turns(p[0])]
+        for h in p[1:]: [d.polygon(px(t), fill=255) for t in turns(h)]
     return np.asarray(im) > 127
 def rivers(wd):
     im = Image.new("L", (W, H), 0); d = ImageDraw.Draw(im); _, R = topo(f"{NE}/sane-topojson/dist/world_50m.json", "rivers")
@@ -105,7 +113,7 @@ BIG = ((3072, "-3k"), (2048, ""), (1536, "-15k"), (1024, "-1k"))
 hexc = lambda s: np.array([int(s[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
 
 if "form" in WHAT:
-    sea = 0.5 - 0.5 * (1 - np.exp(np.minimum(0, SD) * 0.08)); land = 0.5 + 0.2 * (1 - np.exp(-np.maximum(0, SD) * 0.2)) + 0.3 * HGT; save("form", np.where(SD > 0, land, sea), 88, "L", 86, BIG)
+    bank = np.clip(blob(SHALLOW), 0, 1) * smooth(-1.1, 0.7, fbm(LON, LAT, 30, 5, 180)); sea = 0.5 - 0.10 * smooth(0, 1.0, -SD) - 0.36 * bank * np.exp(np.minimum(0, SD) * 0.11) * smooth(0.0, 0.7, -SD); land = 0.5 + 0.2 * (1 - np.exp(-np.maximum(0, SD) * 0.2)) + 0.3 * HGT; save("form", np.where(SD > 0, land, sea), 88, "L", 86, BIG)
 
 if "land" in WHAT:
     print("land"); n1, n2, n3 = fbm(LON, LAT, 5, 6, 1), fbm(LON, LAT, 16, 6, 11, 0.6), fbm(LON, LAT, 60, 4, 21, 0.6); al = np.abs(LAT + n1 * 1.6)
@@ -132,7 +140,7 @@ if "light" in WHAT:
         cx, cy = (x + 180) / 360 * W, (90 - y) / 180 * H; m = 1 / max(0.25, math.cos(math.radians(y))); R = int(r * 7 + 3); ix = np.arange(int(cx - R * m), int(cx + R * m) + 1); iy = np.clip(np.arange(int(cy) - R, int(cy) + R + 1), 0, H - 1); X, Y = np.meshgrid(ix, iy); d = np.hypot((X + 0.5 - cx) / m, Y + 0.5 - cy) / r; k = X % W; d *= np.clip(1 - 0.28 * web[Y, k] - 0.12 * n4[Y, k], 0.35, 2.2); L[Y, k] = np.maximum(L[Y, k], s * (np.exp(-d * d * 1.6) + 0.22 * np.exp(-d * 0.95)))
     for x, y, s in C: dot(x, y, min(1, 0.5 + s * 0.7), 0.6 + 2.5 * s)
     # small towns: more of them where people are, along the shore and the rivers
-    rv = nd.gaussian_filter(rivers(3), 3) * 3; coast = np.exp(-np.maximum(0, SD) * 0.16); prob = near * (0.5 + 0.8 * coast + 1.2 * np.clip(rv, 0, 1) + 0.25 * np.clip(web, -1, 2)) * (LAND > 0.6) * np.cos(np.radians(LAT)) * (1 - smooth(0.2, 0.5, HGT) * 0.85) * np.where(np.abs(LAT) > 68, 0.1, 1); prob = np.clip(prob, 0, None) ** 1.7; cum = np.cumsum(prob.ravel()); pick = np.searchsorted(cum, rng.random(17000) * cum[-1])
+    rv = nd.gaussian_filter(rivers(3), 3) * 3; coast = np.exp(-np.maximum(0, SD) * 0.16); prob = near * (0.45 + 1.7 * coast + 1.2 * np.clip(rv, 0, 1) + 0.25 * np.clip(web, -1, 2)) * (LAND > 0.6) * np.cos(np.radians(LAT)) * (1 - smooth(0.2, 0.5, HGT) * 0.85) * np.where(np.abs(LAT) > 68, 0.1, 1); prob = np.clip(prob, 0, None) ** 1.7; cum = np.cumsum(prob.ravel()); pick = np.searchsorted(cum, rng.random(17000) * cum[-1])
     for p in pick: j, i = divmod(int(p), W); s = rng.random() ** 3; dot(i / W * 360 - 180 + 0.04, 90 - j / H * 180 - 0.04, 0.18 + 0.5 * s, 0.38 + 0.5 * s)
     # the roads between towns that are close: thin threads
     im = Image.new("L", (W * 2, H * 2), 0); d = ImageDraw.Draw(im)
@@ -141,7 +149,7 @@ if "light" in WHAT:
         for j in np.argsort(r)[:4]:
             if r[j] > 5.5 or s < 0.1: continue
             n = 10; t = np.linspace(0, 1, n + 1); w = rng.normal(0, 0.05 * r[j], n + 1) * np.sin(t * math.pi); q = [((mix(x, pts[j, 0], a) + 180 + b * dy[j] / r[j]) / 360 * W * 2, (90 - mix(y, pts[j, 1], a) + b * dx[j] / r[j]) / 180 * H * 2) for a, b in zip(t, w)]; d.line(q, fill=int(70 + 110 * min(1, s)), width=2)
-    road = np.asarray(im.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255; L = np.maximum(L, road * 0.42 * (0.55 + 0.45 * np.clip(n4, -1, 1)) * smooth(0.12, 0.4, near)); L *= smooth(-0.7, 0.6, SD) * np.clip(0.88 + 0.16 * n4, 0.4, 1.2); L += near ** 2 * 0.05 * (LAND > 0.5); save("light", np.clip(L, 0, 1) ** 0.8, 74, "L", 70, BIG)
+    road = np.asarray(im.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255; L = np.maximum(L, road * 0.42 * (0.55 + 0.45 * np.clip(n4, -1, 1)) * smooth(0.12, 0.4, near)); L *= smooth(-0.7, 0.6, SD) * np.clip(0.88 + 0.16 * n4, 0.4, 1.2); L += near ** 2 * 0.05 * (LAND > 0.5); L = np.maximum(L, near ** 1.3 * 0.42 * np.exp(-((SD - 1.3) / 0.9) ** 2) * smooth(0.0, 1.4, n4 + 0.7 * n3)); save("light", np.clip(L, 0, 1) ** 0.8, 74, "L", 70, BIG)
 
 if "cloud" in WHAT:
     print("cloud"); rng = np.random.default_rng(12); r0 = math.radians
