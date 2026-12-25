@@ -38,7 +38,7 @@ import * as Gold from "./gold.js";
 import * as Harbor from "./harbor.js";
 import { hookSeat, debug as showDebug } from "./show.js";
 
-const S = store("chopper", { v: 1, trips: 0, spent: 0, perfect: 0, pool: 0, shoes: 0, told: 0, met: 0, noise: 0, petition: 0, feld: "", feldFlew: 0, blech: 0, permit: 0, shown: 0, roofs: 0, toilet: 0, mine: 0, gilt: 0, owing: 0, day: 0, guest: 0 });
+const S = store("chopper", { v: 1, trips: 0, spent: 0, perfect: 0, pool: 0, shoes: 0, told: 0, met: 0, noise: 0, petition: 0, feld: "", feldFlew: 0, blech: 0, permit: 0, shown: 0, roofs: 0, toilet: 0, mine: 0, gilt: 0, owing: 0, day: 0, guest: 0, air: "", ticket: "" });
 /** more: what else he has for her at his desk (features/outwork): fn(site) → { label, act(io) → true: she's gone } | null. */
 const C = { more: [], call: null, site: null, wash: null, shoe: null, talking: false, t: 0, force: { shut: null, storm: null } };
 const TO = { midwood: "lakewood", lakewood: "midwood" };
@@ -127,7 +127,7 @@ function drop() {
 on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town] || e.town === "manhattan") { const up = () => { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } }; if (e.drove) soon("chopper", up); else up(); } });
 on("town:enter", e => { if (live() && e.town === "manhattan") try { Harbor.build(); } catch (err) { Harbor.drop(); console.error("[chopper] harbor", err); } });
 on("town:leave", () => { drop(); Harbor.drop(); });
-on("run:start", () => { abort("reset"); });
+on("run:start", () => { abort("reset"); owe(); });
 on("run:end", () => abort("reset"));
 on("title", () => { abort("title"); });
 /** She is coming in over this very town: what stands on its pad is the one she's in. */
@@ -170,7 +170,8 @@ function refuse() {
 /** The price in a row: hers flies for the fuel. */
 const lab = (id, t) => t.replace(/· \d+ coins$/, `· ${Own.cost(S, id)} coins`);
 /** Where he could take her from here: [{ id, label, to, exitS, price }] */
-export function offers() {
+export function offers() { return offersNow().map(o => (S.ticket !== o.id ? o : Object.assign(o, { price: 0, label: o.label.replace(/· [\d,]+ coins$/, "· he owes you this one") }))); }
+function offersNow() {
     const T = C.site; if (!T) return []; const out = [], to = TO[T.town]; let ex = null;
     if (T.town === "jfk") {          // (from the airport: whichever of the two is nearer comes first)
         for (const [id, t] of [["far", "midwood"], ["lake", "lakewood"]]) { const e = [ctx.town.exitOf(t, T.exitS - LAP + 61), ctx.town.exitOf(t, T.exitS)].filter(q => q != null && q > 0 && Math.abs(q - T.exitS) < JFK.reach && ctx.town.placement(t, q)).sort((a, b) => Math.abs(a - T.exitS) - Math.abs(b - T.exitS))[0]; if (e != null) out.push({ id, label: lab(id, L.where.far(PLACES[t])), to: t, exitS: e, price: Own.cost(S, id) }); }
@@ -201,12 +202,19 @@ async function talk() {
         }
     } finally { C.talking = false; }
 }
+/** A trip she paid for and never got (the game closed in the air, the title, a machine that wouldn't start): he owes her THAT trip, one free one. Never
+ *  coins: she may have paid less than the price (a discount) or with a card, and coins handed back would be made of nothing. */
+function owe() {
+    if (!S.air) return; S.ticket = S.air; S.air = ""; saveSoon();
+    if (ctx.phone && ctx.phone.text) setTimeout(() => { try { ctx.phone.text({ from: "HOCH AIR", emoji: "🚁", msg: "We never got there. I had my eyes closed, but I noticed. The next one like it is on me.", dur: 5 }); } catch (e) { /* no phone */ } }, 6000);
+}
 /** She goes: the form, the coins, up. → "" or why not. */
 export async function book(id, io = null) {
     const T = C.site, o = offers().find(q => q.id === id); if (!T || !o || R.on) return "Not today."; if (T.away) return L.hall.away; if (wallet.coins < o.price && !(ctx.bank && ctx.bank.canPay && ctx.bank.canPay(o.price))) return L.broke;
     if (io) await dlgSay(HOCH.name, pick(L.form), io); if (C.site !== T || !ctx.foot.active) return "";
-    const r = buyExtra("chopper", o.id, o.price); if (!r.ok) return L.broke; S.spent += o.price; S.trips++; saveSoon(); emit("stat", { id: "chopperTrips", n: 1 }); tone(988, 0.08, "square", 0.05);
-    if (fly(o)) { if (o.id !== "hall" && !o.sky && ctx.mp && ctx.mp.event) try { ctx.mp.event("chopper", { t: T.town, id: o.id }); } catch (e) { /* alone */ } return ""; } return "Something's stuck. Not me. Come back in a minute.";
+    const w0 = wallet.coins, r = buyExtra("chopper", o.id, o.price); if (!r.ok) return L.broke; if (S.ticket === o.id) S.ticket = ""; S.air = o.id; S.spent += o.price; S.trips++; saveSoon(); emit("stat", { id: "chopperTrips", n: 1 }); tone(988, 0.08, "square", 0.05);
+    if (fly(Object.assign({}, o, { price: w0 >= o.price ? w0 - wallet.coins : 0 }))) {          // (price from here on: what left her pocket; a card or the bank paid = 0, and then he owes her a trip, not coins)
+        if (o.id !== "hall" && !o.sky && ctx.mp && ctx.mp.event) try { ctx.mp.event("chopper", { t: T.town, id: o.id }); } catch (e) { /* alone */ } return ""; } owe(); return "Something's stuck. Not me. Come back in a minute.";
 }
 /** 👯 Somebody near has booked: for half a minute the ✋ by the desk says "go along with her" (one small event a trip). */
 on("mp:event", e => { if (e && e.k === "chopper" && !e.late && e.d && C.site && e.d.t === C.site.town && ["far", "round", "jfk", "lake"].includes(e.d.id)) C.call = { name: String((e.peer && e.peer.name) || "your friend").slice(0, 24), id: e.d.id, at: ctx.time }; });
@@ -230,7 +238,7 @@ function flySky(o) {
 function through(r, o, T, post, ok) {
     const back = !ok, to = back ? T.town : o.to, far = to !== "midwood", { heli, hoch, view } = r; C.carry = { heli, hoch }; detach(r);
     try {
-        if (back) { wallet.add(o.price); S.spent -= o.price; saveSoon(); }
+        if (back) { wallet.add(o.price); S.spent -= o.price; if (!o.price) S.ticket = o.id; S.air = ""; saveSoon(); }
         const W = far ? (x, z) => ({ x: post.origin.x + x, z: post.origin.z + z }) : placer("midwood", back ? T.exitS : o.exitS).w, c = far ? post.cloud : SKY.midwood.slice().reverse(), a = W(...c[0]), b = W(...c[1]), at = { x: a.x, z: a.z, h: Math.atan2(b.x - a.x, b.z - a.z) };
         if (!back) { if (!change({ town: to, exitS: far ? null : o.exitS, at: () => at })) throw new Error("no town on the other side"); park(POSTS.manhattan.origin); if (far && post.kind === "deck") build(to); }
         const N = C.site; if (!N) throw new Error("no pad on the other side"); const path = sky(N.pad, c.slice().reverse().map(([x, z]) => W(x, z)), true, FLY); solid(N, false);
@@ -242,7 +250,7 @@ function through(r, o, T, post, ok) {
 // ── afterwards ──
 function landed(q) {
     const T = C.site, F = footF(); if (T && T.kind === "deck" && !(pad() && pad().arrive()) && ctx.coney && ctx.coney.go) ctx.coney.go("boardwalk");          // (the ship was towed under them? then the boardwalk) if (!T || !T.heli) { const h = R.last; if (h) h.dispose(); }
-    if (q && q.how === "roof" && T) return stuck(T, q.to); if (T && T.hoch) stand(T, T.hoch); if (!q) return back(); if (T) solid(T, true); const me = ctx.foot.person && ctx.foot.person.obj; if (ctx.foot.clearSay && T && T.hoch) ctx.foot.clearSay(T.hoch.obj); if (q.how === "perfect" || q.how === "pool") S[q.how]++; saveSoon();
+    if (q) S.air = ""; else owe(); if (q && q.how === "roof" && T) return stuck(T, q.to); if (T && T.hoch) stand(T, T.hoch); if (!q) return back(); if (T) solid(T, true); const me = ctx.foot.person && ctx.foot.person.obj; if (ctx.foot.clearSay && T && T.hoch) ctx.foot.clearSay(T.hoch.obj); if (q.how === "perfect" || q.how === "pool") S[q.how]++; saveSoon();
     if (T && T.town === "midwood" && T.kind === "roof" && !S.told && ctx.phone && ctx.phone.text) { S.told = 1; saveSoon(); setTimeout(() => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: pick(L.ima), dur: 5 }); } catch (e) { /* no phone */ } }, 9000); }
     if (q.how === "guest") return void setTimeout(() => say(me, pick(L.guest.bye), 3.4), 900);
     if (q.how === "perfect") return void setTimeout(() => say(me, pick(L.shoeKept), 3.2), 900); if (T && T.kind === "deck") return void setTimeout(() => say(me, pick(L.shoeSea), 3.6), 900); if (T && F) dropShoe(T, F);

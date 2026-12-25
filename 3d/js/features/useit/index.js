@@ -275,6 +275,11 @@ Object.assign(GESTURES, {
         g.crouch = u * low; g.lean = (0.3 + 0.3 * low) * u; g.armR = (-1.25 + r * 0.16) * u; g.armRz = (0.02 + r * 0.05) * u; g.armL = -0.45 * u * low; g.armLz = -0.1 * u; } },
     // a crisp salute: hand to the brow, held, down
     salute: { dur: 1.2, beat: 0.25, fn(k, t, g) { const u = k < 0.2 ? _e(k / 0.2) : k > 0.82 ? 1 - _e((k - 0.82) / 0.18) : 1; g.armR = -2.45 * u; g.armRz = 0.95 * u; g.lean = -0.05 * u; } },
+    // (asked for all over the game and never there, so nobody moved: arms up after a win, a rap on wood, a shove at something heavy, a look at a phone)
+    cheer: { dur: 1.3, beat: 0.2, fn(k, t, g) { const u = k < 0.18 ? _e(k / 0.18) : k > 0.8 ? 1 - _e((k - 0.8) / 0.2) : 1, b = Math.sin(t * 13) * 0.16 * u; g.armR = -2.75 * u + b; g.armL = -2.75 * u - b; g.armRz = 0.28 * u; g.armLz = -0.28 * u; g.lean = -0.06 * u; } },
+    knock: { dur: 0.9, beat: 0.25, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.95) * Math.PI); g.armR = -1.45 * Math.min(1, u * 2.4) + Math.sin(t * 21) * 0.12 * u; g.armRz = 0.1 * u; g.lean = 0.08 * u; } },
+    push: { dur: 0.7, beat: 0.2, fn(k, t, g) { const u = Math.sin(k * Math.PI); g.armR = g.armL = -1.4 * Math.min(1, u * 1.8); g.lean = 0.26 * u; } },
+    phone: { dur: 2.6, beat: 0.3, fn(k, t, g) { const u = k < 0.15 ? _e(k / 0.15) : k > 0.85 ? 1 - _e((k - 0.85) / 0.15) : 1; g.armR = (-1.3 + Math.sin(t * 6) * 0.02) * u; g.armRz = -0.25 * u; g.lean = 0.1 * u; } },
     // a finger on a screen, tap tap tap
     tap: { dur: 1.1, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.95) * Math.PI); g.armR = (-1.45 + Math.max(0, Math.sin(k * Math.PI * 8)) * 0.12) * Math.min(1, u * 3); g.armRz = 0.1; g.lean = 0.08 * u; } },
     // two hands up, a set shot

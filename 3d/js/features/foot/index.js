@@ -287,7 +287,7 @@ function start(reason = "carWreck", opts = {}) {
     G.invT = 2.0; G.invSoft = true;        // (a courtesy shield as she climbs out: no blink — see line ~651)
     H.setHearts(G.hearts, G.maxHearts);
     A.sfxHorn(false);
-    if (opts.noIntro) {
+    if (opts.noIntro || opts.noCar) {          // (no car = nothing to climb out of: every arrival in Israel began with that shot, squeezed into her own middle)
         // the caller already showed her getting out (parking's walk-out): she starts on her feet beside the car
         F.pos.copy(F.hopTo);
         F.lulu.obj.position.copy(F.pos);
@@ -1414,10 +1414,12 @@ function footCamera(dt) {
             F.introCam = { k: c.k, f: Math.min(1, c.lim / c.D) };
         }
         const ic = F.introCam;
+        if (ic.f > 0.35) {          // (a wall right behind her on both sides: her own camera then, never a lens pressed into her)
         shot.from.set(mx + (-fx * 6.2 + rx * 2.4 * ic.k) * ic.f, 1.2 + 1.6 * ic.f, mz + (-fz * 6.2 + rz * 2.4 * ic.k) * ic.f);
         shot.look.set(mx + fx * 1.5, 1.0, mz + fz * 1.5);
         cam.cinematic(shot.from, shot.look, dt, 2.5, 52);
         return true;
+        }
     }
     if (F.phase === "arrest" && F.arrest) {
         const a = F.arrest;
