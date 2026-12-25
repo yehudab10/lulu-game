@@ -42,6 +42,7 @@ Something worn on a person's BODY node (a cap, a mustache, a made face): the hea
 | Israel's rooms are built faster | `jerusalem/geo.js › placed` | boxes and posts straight from a ready list of corners: 6,000 of them 195 → 71 ms, the same to 2 micrometres |
 | Longest frame going in (`hitch.js`, first visit) | | her room at the King Dovid 401 → 112 ms · km 101 276 → 141 |
 | The page's address isn't parsed for every person every frame; the save isn't parsed four times a frame | `skinrig.js › MID`, `core/save.js › shared.peek()` | the browser's own share of a frame in Midwood 2.7 → 1.5 ms here (runs under different load: about) |
+| Driving into a town, down the ramp | `core/soon.js`, `town/index.js › finishBuild`; `openworld/spots`, `chopper`, `storefronts` | the ramp builds the town and its shaders ahead already (the 1.5 s of slice 1 was the measuring script PUTTING her there); what was left was everybody's own thing put up in the frame she crosses the line: that frame's setup 251 → 137 ms, the features' part 159 → 47, its drawing 215 → 32 (`hitch.js drive`, both at once on one machine). They come one a frame now; a warp still does it all at once |
 | The street's crowd blinks | `homes/skinrig.js › BLINK` | one clock in the shader, no attribute, no draw |
 
 **`shared.peek()`** is for looking only, in what runs every frame: never change what it gives, never keep it. `get()` is a fresh copy as before.

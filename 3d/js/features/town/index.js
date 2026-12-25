@@ -315,6 +315,7 @@ function advanceBuilds(ms = BUILD_MS, target = null) {
 }
 function finishBuild(en, T) {
     en.T = T; en.ready = true; en.gen = null;
+    try { setupNearCars(T); } catch (e) { console.error("[town] near cars", e); }          // (here, on the way up to it: it took 30 ms in the frame she drove in)
     T.root.updateMatrixWorld(true);
     ctx.scene.add(T.root);
     ctx.scene.add(T.coinMesh);
