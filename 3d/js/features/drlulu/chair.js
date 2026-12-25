@@ -54,7 +54,8 @@ export async function shape(rt, c, q, F, o = {}) {
         const asp = innerWidth / Math.max(1, innerHeight), tall = asp < 0.9, k = snap ? 1 : 1 - Math.exp(-dt * 4.5), fov = 38, T = Math.tan(fov * Math.PI / 360), wd = tall ? 1.0 : 1.12 * asp, d = Math.min(3.3, wd / asp / 2 / T);
         from.set(C.x + (tall ? 0 : 0.1), C.y + (tall ? 0.3 : 0.12), C.z - d); look.set(C.x + (tall ? 0 : 0.1), C.y + (tall ? 0.16 : 0.03), C.z); cam.position.lerp(from, k); r.camLook.lerp(look, k); cam.lookAt(r.camLook); cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix();
         if (pic) { const e = 1 - Math.exp(-dt * 6), s = tall ? 1.2 : 1.12; pic.mesh.position.lerp(_v.set(C.x + (tall ? 0.16 : 0.78), C.y + (tall ? 0.72 : 0.06), C.z - 0.05), snap || S.t < 0.05 ? 1 : e); pic.mesh.scale.setScalar(s); pic.mesh.rotation.z = Math.sin(S.t * 1.1) * 0.015; }
-        mouth.position.set(C.x, tall ? C.y - 1.15 : C.y - 1.0, C.z - 0.35); S.perPx = 2 * d * T / innerHeight / rad; return true;
+        mouth.position.set(C.x, tall ? C.y - 2.95 : C.y - 1.0, C.z - 0.35);      // (upright: on the chest; over the head it lay on the picture she copies)
+        S.perPx = 2 * d * T / innerHeight / rad; return true;
     };
     rt.camFn = lens;
     // ── the finger ──

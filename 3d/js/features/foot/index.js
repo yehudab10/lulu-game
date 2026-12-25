@@ -360,7 +360,7 @@ function makeCarStub(pos, h, { drivable, ai = null, hazards = true }) {
         }
         c.obj.userData.footHaz = haz;
     }
-    return { stub: c, drivable, wrecked: !drivable, key: shell ? shell.key : key, colors, vtype: shell ? shell.vtype : null };
+    return { stub: c, drivable, wrecked: !drivable, key: shell ? shell.key : key, colors, vtype: shell ? shell.vtype : null, handling: shell ? shell.handling : null };      // (Ima's minivan stays Ima's after a stop)
 }
 
 /** Tear the session down. why: car | hail | own | gameover | er | arrest | title | runStart | restart … */
@@ -2894,7 +2894,7 @@ ctx.foot = {
     get parkedCar() {
         const c = F && F.car && F.car.stub;
         if (!c || !ctx.traffic.cars.includes(c)) return null;
-        return { x: c.x, z: c.z, h: c.h, key: F.car.key, paint: (F.car.colors && F.car.colors.Paint) || null, wrecked: !!F.car.wrecked, drivable: !!F.car.drivable };
+        return { x: c.x, z: c.z, h: c.h, key: F.car.key, paint: (F.car.colors && F.car.colors.Paint) || null, wrecked: !!F.car.wrecked, drivable: !!F.car.drivable, handling: F.car.handling || null };
     },
     /** Something that isn't a traffic car hit her (a friend's car in a party): src = { h, speed, who? }. */
     bump(src) {

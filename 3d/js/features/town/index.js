@@ -1308,6 +1308,8 @@ ctx.town = {
         const def = TOWNS[id], P = def && def.attach && ctx.world && ctx.world.highway ? placeAt(def, exitS, branchK(def, exitS)) : null;
         return P ? { x: P.at.x, z: P.at.z, rot: P.at.rot, cu: P.cu, d0: P.d0 } : null;
     },
+    /** A tree's trunk within r m of this spot (somebody put there would stand with her head in its leaves). */
+    treeAt(x, z, r = 2.2) { const T = S.T; return !!(T && T.near) && T.near(x, z).some(c => c.kind === "tree" && !c.off && Math.hypot(c.x - x, c.z - z) < r); },
     /** Add a solid (WORLD {x, z, r, kind}) to the town she's in — or to the one standing at `at` = { town, exitS }
      *  (Lulu's house on its empty lot: ci/hometown). → the collider, or null. */
     addCollider(c, at = null) {

@@ -23,6 +23,7 @@ import { addCoins } from "../../core/driving.js";
 import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
+import { MINIVAN } from "../cars/data.js";
 import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, REGULARS, HOUR_MS, MOTTEL, LINES, SHLOIMY, TRUNK, HELPER, PITCH } from "./data.js";
 import { SKINS } from "../../car.js";
 import * as R from "./rules.js";
@@ -292,9 +293,9 @@ const MO = { emoji: MOTTEL.emoji, color: "#5D4037" };
 let busy = false;
 /** The car she is driving (its key — Ima's minivan too) and how many items its trunk holds (data.js › TRUNK). */
 export function carNow() {
-    try { const F = ctx.foot; if (F && F.car && F.car.key === "town_minivan") return "town_minivan"; return (ctx.car && ctx.car.skinKey) || shared.get().selectedSkin || null; } catch (e) { return null; }
+    try { const F = ctx.foot, at = F && (F.active ? F.parkedCar && F.parkedCar.key : F.vehicle && F.vehicle.kind); if (at === "town_minivan") return at; return (ctx.car && ctx.car.skinKey) || shared.get().selectedSkin || null; } catch (e) { return null; }
 }
-const carName = k => k === "town_minivan" ? "Ima's minivan" : `a ${(SKINS[k] && SKINS[k].name) || "car"}`;
+const carName = k => k === "town_minivan" ? ((ctx.foot && ctx.foot.parkedCar || {}).handling === MINIVAN.handling ? "Ima's minivan" : "a minivan") : `a ${(SKINS[k] && SKINS[k].name) || "car"}`;
 export const trunkCases = () => R.trunkOf(carNow());
 export const trunkItems = () => trunkCases() * STOCK.case;
 const herSay = (text, sec = 2.6) => { try { const F = ctx.foot; if (F && F.say && F.obj) F.say(F.obj, text, sec); } catch (e) { /* */ } };

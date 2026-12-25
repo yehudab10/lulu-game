@@ -18,6 +18,7 @@ import { worldNow } from "../storefronts/hours.js";
 import { models, findNodes } from "../../models.js";
 import { store, saveSoon } from "../../core/save.js";
 import { defineInterior, pick, pool, roomClock } from "../interiors/engine.js";
+import { afterFloaters } from "../connect/talk.js";
 import * as D from "./data.js";
 
 // ── the room's measurements (metres) ─────────────────────────────────────
@@ -299,7 +300,7 @@ function build(rt) {
     hotspots(rt, V);
     // first sight
     rt.every(18, 34, ambient, { gate: true, first: 6 });
-    rt.wait(1.1).then(() => { if (!rt.disposed) rt.bubble(V.said(), rt.lulu.obj, 3.2); });
+    rt.wait(1.1).then(() => { if (!rt.disposed) afterFloaters(rt, () => rt.bubble(V.said(), rt.lulu.obj, 3.2)); });      // ("First time here" and the plaque first)
     emit("shul:enter", { kind: P.kind, chanukah: P.chanukah });
     SAVE.visits++; saveSoon();
 }

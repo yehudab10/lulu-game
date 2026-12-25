@@ -122,6 +122,8 @@ async function runFile(browser, base, file, run = {}) {
   const name = mod.name || file.replace(/\.js$/, "");
   const FAST = fastFor(mod);
   const page = fastPage(await browser.newPage({ viewport: VIEW || mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch, deviceScaleFactor: mod.deviceScaleFactor || undefined }), FAST);
+  if (VIEW) { const snap = page.screenshot; page.screenshot = async (o, ...a) => { const r = await snap(o, ...a);
+    for (const w of await page.evaluate(require("./lib/layoutaudit.js")).catch(() => [])) console.log(`    👀 ${path.basename((o && o.path) || "?", ".png")}: ${w}`); return r; }; }
   const newPage0 = browser.newPage;
   browser.newPage = async (...a) => fastPage(await newPage0.apply(browser, a), FAST);
   const errors = [];
@@ -229,7 +231,6 @@ async function runFile(browser, base, file, run = {}) {
       if (!SHOTS) return;
       fs.mkdirSync(path.join(ROOT, "smoke-shots"), { recursive: true });
       await page.screenshot({ path: path.join(ROOT, "smoke-shots", `3d-${name}-${label}${VIEW ? "-" + VIEW.width : ""}.png`) });
-      if (VIEW) for (const w of await page.evaluate(require("./lib/layoutaudit.js")).catch(() => [])) console.log(`    👀 ${label}: ${w}`);
     },
     async boot(query = mod.query || "") {
       // The game follows the REAL calendar (Erev Shabbos asks for the rush at the door, holidays dress the town), so a test
