@@ -64,6 +64,8 @@ let T = 0; hook("hud", dt => {
     if ((T += dt || 0) < 0.25) return; T = 0; const g = gone(), rt = ctx.state === "interior" && window.__interiors ? window.__interiors.room : null, p = rt && !rt.disposed ? rt.lulu : her();
     for (const q of [...W.on.keys()]) if (!g || q !== p) unlook(q); if (g && p && !W.hush) look(p); if (g && ctx.state === "playing") driving(); if (!g && (ctx.state === "playing" || ctx.state === "footRun") && !holy()) newDay(); chip();
 });
+// (through a door: in the coat from the first picture; the tick below put it on a moment later, in front of everybody)
+on("interior:enter", () => { const r = window.__interiors && window.__interiors.room; if (gone() && !W.hush && r && r.lulu) look(r.lulu); });
 export const hush = v => { W.hush = v; if (v) for (const q of [...W.on.keys()]) unlook(q); };
 /** Her own pink car, with the late Lulu in it: somebody waves (once a night). */
 function driving() { if (S.car === S.night || (ctx.G && ctx.G.borrowed) || (ctx.foot && ctx.foot.vehicle) || !ctx.car || ctx.car.speed < 5) return; S.car = S.night; noticed(1, "car"); H.toast(pick(L.car), ""); }

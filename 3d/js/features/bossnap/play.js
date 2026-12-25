@@ -129,7 +129,7 @@ const caught = () => R.verdict(N.doubt) === "caught";
 export async function play(rt, co, { S, finish, duo = null }) {
     const B = BOSS[co], st = N.boss, p = st.rec.p, A = N.aide, aide = l => rt.say(B.aide, l, { emoji: "😰", color: "#5D4037", person: A && A.rec.p }), F = film(rt), junk = new THREE.Group(), geos = [], again = (S.co[co] || {}).n > 0, off = []; let how = "", picks = [], dinner = false, L0 = null;
     const make = K => { const o = K.build("Nap", { shadow: true }); geos.push(o); junk.add(o); return o; };
-    F.to({ pos: [2.6, 1.75, 3.5], look: [4.4, 1.0, 5.6], fov: 46, up: { pos: [3.9, 1.7, 2.9], look: [4.15, 1.05, 5.6], fov: 62 } });
+    F.to({ pos: [4.0, 1.75, 2.75], look: [4.05, 1.02, 5.6], fov: 46, up: { pos: [3.9, 1.7, 2.9], look: [4.15, 1.05, 5.6], fov: 62 } });
     try {
         if (duo) { const d = DUO.begin(duo.role, duo.uid, co); Object.assign(N, { on: true, c0: 0, n0: 0, s0: 0, snores: 0 }); if (d.role === "voice") { for (const q of rt.hots) if (q.id === "bossnap") q.enabled = () => false; } }
         else if (!again) { await rt.say(B.name, B.last, { emoji: "😪", color: "#37474F", person: p }); rt.bubble(L.after, p.obj, 1.8, { hold: true }); snoreSound(); await aide(L.asleep()); } else await aide(pick(L.again));
@@ -139,7 +139,7 @@ export async function play(rt, co, { S, finish, duo = null }) {
         const me = rt.lulu.obj; L0 = { x: me.position.x, z: me.position.z, ry: me.rotation.y }; N.shade = SHADE(); geos.push(N.shade); junk.add(N.shade); if (duo) { N.plant = PLANT(); geos.push(N.plant); junk.add(N.plant); } const back = duo && duo.role === "voice" ? 1.5 : 0.72;
         const seat = N.seat = CHAIR(); geos.push(seat); junk.add(seat);
         N.mode = "ride"; const path = [[4.0, 4.0], [1.75, 3.2], [1.75, 1.5], [-0.4, 1.35], [-1.75, 1.6], [-1.75, 3.0]]; let i = 0, x = path[0][0], z = path[0][1], h = Math.PI, v = 0;
-        F.to({ pos: [-0.4, 2.0, -2.0], look: () => [x, 0.9, z], fov: 48, up: { pos: [-0.4, 2.1, -2.2], look: () => [x, 0.95, z], fov: 62 } }, { k: 3 });
+        F.to({ pos: [-0.4, 2.0, -2.0], look: () => [x, 0.9, z], fov: 48, up: { pos: [-0.4, 2.1, -2.2], look: () => [x, 0.95, z], fov: 62 } }, { k: 3, cut: true });
         await rt.runMode({ update: (r, dt) => { const [tx, tz] = path[Math.min(i, path.length - 1)], dx = tx - x, dz = tz - z, l = Math.hypot(dx, dz); v += (2.6 - v) * Math.min(1, dt * 2); if (l < 0.12) { if (++i >= path.length) return true; if (i > 1) { noise(0.08, 0.12, 400); N.bob = Math.max(N.bob, 0.6); } } else { x += dx / l * v * dt; z += dz / l * v * dt; let e = Math.atan2(dx, dz) - h; while (e > Math.PI) e -= 6.2832; while (e < -Math.PI) e += 6.2832; h += e * Math.min(1, dt * 7); }
             p.obj.position.set(x, SEAT_Y, z); p.obj.rotation.set(0, h, 0); seat.position.set(x, 0, z); seat.rotation.y = h; me.position.set(x - Math.sin(h) * back, 0, z - Math.cos(h) * back); me.rotation.y = h; rt.lulu.update && 0; if (Math.random() < dt * 9) tone(900 + Math.random() * 500, 0.03, "sine", 0.02); return false; } });
         if (rt.disposed) return ""; seat.visible = false;
@@ -162,7 +162,7 @@ export async function play(rt, co, { S, finish, duo = null }) {
         if (rt.disposed) return "";
         // back in the big chair, and up
         N.mode = "chair"; const C = AT.corner; p.obj.position.set(C.x, SEAT_Y, C.z); p.obj.rotation.set(0, C.ry, 0); st.rec.pose = { sit: true }; me.position.set(3.6, 0, 4.0); me.rotation.y = 0.45; for (const f of off.splice(0)) f(); if (A) { A.busy = true; A.rec.p.obj.position.set(2.75, 0, 3.7); A.rec.p.obj.rotation.y = 0.9; A.rec.pose = {}; }
-        F.to({ pos: [2.6, 1.75, 3.5], look: [4.4, 1.0, 5.6], fov: 46, up: { pos: [3.9, 1.7, 2.9], look: [4.15, 1.05, 5.6], fov: 62 } }, { k: 9 }); await rt.wait(1.1); N.lids(); N.mode = ""; p.idleRole = null; N.shade.visible = false; tone(520, 0.1, "triangle", 0.09); if (p.act) p.act("cheer");
+        F.to({ pos: [4.0, 1.75, 2.75], look: [4.05, 1.02, 5.6], fov: 46, up: { pos: [3.9, 1.7, 2.9], look: [4.15, 1.05, 5.6], fov: 62 } }, { k: 9, cut: true }); await rt.wait(1.1); N.lids(); N.mode = ""; p.idleRole = null; N.shade.visible = false; tone(520, 0.1, "triangle", 0.09); if (p.act) p.act("cheer");
         for (const l of L.up[how]) await rt.say(B.name, l, { emoji: how === "caught" ? "😳" : "😃", color: "#37474F", person: p });
         const du = DUO.D.on, half = !!(du && du.met && !du.gone),      // (a friend who walked out leaves it all to the one who stayed)
              pay = half ? Math.floor(R.T.pay[how] / 2) : R.T.pay[how], hers = !duo || duo.role === "arms"; if (pay) { wallet.add(pay); H.toast(L.envelope(pay), "gold"); } emit("stat", { id: "bossNaps", n: 1 }); if (!hers) { emit("bossnap:helped", { co, how, with: duo.uid }); return how; }

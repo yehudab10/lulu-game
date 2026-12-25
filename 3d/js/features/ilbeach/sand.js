@@ -27,6 +27,7 @@ const towelGeo = () => join([box(0.64, 0.03, 0.62, 0, 0.35, 0.06, "#FFFFFF", 0.1
 const hatGeo = () => { const c = new THREE.ConeGeometry(0.13, 0.3, 8); c.translate(0, 1.36, -0.18); return join([paint(c, "#FFFFFF"), ball(0.04, 0, 1.52, -0.18, "#FFF176", 1, 1, 1, 5)]); };
 export const CLOTH = ["#FFFFFF", "#FFE9B8", "#FFD3C2", "#D7F0D0", "#E3D6F5"], TOPS = ["#EF5350", "#42A5F5", "#FFCA28", "#66BB6A", "#AB47BC", "#FF7043", "#26C6DA", "#FFFFFF", "#5C6BC0"], BOTS = ["#1A237E", "#37474F", "#4E342E", "#00695C", "#5D4037", "#283593"], SKINS = ["#F1C9A5", "#E0B48C", "#C99A6E", "#B07A50", "#8D5524"], HATS = ["#EC407A", "#29B6F6", "#FFCA28", "#9CCC65", "#AB47BC"];
 
+const C3 = new THREE.Vector3();          // (walking away from the balloons, the lens went through them: nothing but blue)
 addPiece("ilbeach", root => {
     if (!live()) return {};
     const g = SD.group = new THREE.Group(); g.name = "IlBeach"; root.add(g); const own = SD.own = [], hold = o => { own.push(o); return o; }, L = low(), mat = hold(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }));
@@ -47,7 +48,7 @@ const put = (m, i, x, y, z, ry = 0, s = 1, col = "#ffffff", rx = 0, rz = 0) => {
 const Y = 0.05;
 function sandTick(dt) {
     const K = SD.K; if (!SD.group || !K.chair) return; let easing = false; for (const s of V.slots) if (s && s.who) { const w = s.who, to = w.going ? 0 : 1; if (w.k !== to) { w.k += Math.sign(to - w.k) * Math.min(Math.abs(to - w.k), (dt || 0.016) * 3.2); easing = true; if (w.going && w.k <= 0) s.who = null; } }
-    const b = V.insp && V.insp.party; SD.bal.visible = !!b; if (b) SD.bal.rotation.z = Math.sin((ctx.time || 0) * 1.7) * 0.05; SD.sign.visible = V.open; const f = b ? SD.faces[1] : SD.faces[0]; if (SD.plate.material !== f) SD.plate.material = SD.back.material = f;
+    const b = V.insp && V.insp.party; const cp = ctx.camera.position, wp = b && SD.bal.getWorldPosition(C3); SD.bal.visible = !!b && Math.hypot(wp.x - cp.x, wp.z - cp.z) > 2.6; if (b) SD.bal.rotation.z = Math.sin((ctx.time || 0) * 1.7) * 0.05; SD.sign.visible = V.open; const f = b ? SD.faces[1] : SD.faces[0]; if (SD.plate.material !== f) SD.plate.material = SD.back.material = f;
     ropes(); if (!V.dirty && !easing) return; V.dirty = false; let n = 0, t = 0, u = 0, w = 0, h = 0;
     for (let i = 0; i < N; i++) {
         const s = V.slots[i]; if (!s) continue; const p = slotAt(i); put(K.chair, n++, p.x, Y, p.z, ((i * 7) % 5 - 2) * 0.03, 1, CLOTH[p.r]);

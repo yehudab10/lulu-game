@@ -411,8 +411,9 @@ export class PlayerCar {
             const wz = this.pos.z - fz * 1.28 + rz * side * 0.8;
             this.skids.track(side > 0 ? 1 : 0, wx, wz, rx, rz, skidding);
             if (skidding && Math.random() < 0.5) this.fx.emit(wx, 0.25, wz, this.vx * 0.2, 0.8, this.vz * 0.2, 1.4, 0.9, [0.92, 0.92, 0.95]);
-            if (this.offroad > 0.3 && sp > 5 && Math.random() < 0.6) {
-                this.fx.emit(wx, 0.2, wz, -this.vx * 0.05 + (Math.random() - 0.5) * 2, 1.4, -this.vz * 0.05, 1.6, 1.1, [0.72, 0.62, 0.45]);
+            // (by the second, not by the frame, and thin enough to see the car through: on grass at speed it vanished in its own dust for a second or two)
+            if (this.offroad > 0.3 && sp > 5 && Math.random() < Math.min(0.6, 7 * dt)) {
+                this.fx.emit(wx, 0.2, wz, -this.vx * 0.05 + (Math.random() - 0.5) * 2, 1.4, -this.vz * 0.05, 0.8, 0.8, [0.72, 0.62, 0.45]);
             }
         }
         this.fx.update(dt);
@@ -500,6 +501,8 @@ export class Particles {
         });
         this.points = new THREE.Points(g, mat);
         this.points.frustumCulled = false;
+        // (a puff that drifts up to the lens would fill the picture: it thins out over the last 6 m, see update)
+        this.eye = null; this.points.onBeforeRender = (r, sc, cam) => { (this.eye = this.eye || new THREE.Vector3()).setFromMatrixPosition(cam.matrixWorld); };
         scene.add(this.points);
     }
     emit(x, y, z, vx, vy, vz, size, life, color) {
@@ -528,6 +531,7 @@ export class Particles {
             this.v[i * 3 + 1] -= 1.5 * dt;
             this.size[i] += this.grow[i] * dt;
             this.alpha[i] = t * 0.55;
+            if (this.eye) this.alpha[i] *= Math.min(1, Math.max(0, (Math.hypot(this.p[i * 3] - this.eye.x, this.p[i * 3 + 1] - this.eye.y, this.p[i * 3 + 2] - this.eye.z) - 1.5) / 6));
         }
         const a = this.geo.attributes;
         a.position.needsUpdate = a.aSize.needsUpdate = a.aAlpha.needsUpdate = a.color.needsUpdate = true;
