@@ -241,22 +241,24 @@ export function sfxBoost() {
     src.start(t); src.stop(t + 1);
 }
 
+/** A crash sounds as hard as it was (ci/soundsync): a tap is a short dull knock, a real one opens up, rings on longer, and only then is there glass. */
 export function sfxCrash(power = 1) {
     if (!ctx) return;
-    const t = ctx.currentTime;
+    const t = ctx.currentTime, p = Math.max(0.15, Math.min(1.2, power)), long = 0.3 + 0.38 * p, v = 0.92 + Math.random() * 0.16;
     const src = noiseSource();
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.setValueAtTime(3000, t);
-    lp.frequency.exponentialRampToValueAtTime(200, t + 0.6);
+    lp.frequency.setValueAtTime(900 + 2100 * Math.min(1, p) * v, t);
+    lp.frequency.exponentialRampToValueAtTime(200, t + long * 0.85);
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.6 * power, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    g.gain.setValueAtTime(0.6 * p, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + long);
     src.connect(lp).connect(g).connect(sfxBus);
-    src.start(t); src.stop(t + 0.8);
-    blip(90, 0.35, "sine", 0.5 * power, 0, 40);
-    // a little glass tinkle
-    for (let i = 0; i < 4; i++) blip(2400 + Math.random() * 2400, 0.08, "triangle", 0.05, 0.05 + i * 0.05);
+    src.start(t, Math.random() * 1.2); src.stop(t + long + 0.05);
+    blip(90 * v, 0.2 + 0.15 * p, "sine", 0.5 * p, 0, 40);
+    if (p > 0.35) noiseHit(620 * v, 0.12 + 0.1 * p, 0.16 * p, 0.035, 300, 3);          // (the panel giving)
+    const glass = p > 0.55 ? Math.round(p * 5) : 0;
+    for (let i = 0; i < glass; i++) blip(2400 + Math.random() * 2400, 0.08, "triangle", 0.05, 0.05 + i * 0.045 + Math.random() * 0.02);
 }
 
 /** A LOUD muffler backfiring as she lifts off (features/carcare): a short low crack + a thump (vol 0..1). */
@@ -368,8 +370,11 @@ export function sfxEngineStart(quick = false) {
     r.connect(rl).connect(rg).connect(sfxBus); r.start(c); r.stop(c + 0.65);
 }
 
-export function sfxBump() {
-    blip(70, 0.18, "sine", 0.3, 0, 40);
+/** A bump: p 0…1 = how hard (a nudge … nearly a crash); not said = the middling one. */
+export function sfxBump(p = 0.5) {
+    p = Math.max(0, Math.min(1, +p || 0)); const v = 0.93 + Math.random() * 0.14;
+    blip(74 * v, 0.13 + p * 0.1, "sine", 0.2 + p * 0.2, 0, 40);
+    noiseHit((300 + 500 * p) * v, 0.05 + 0.05 * p, 0.05 + 0.12 * p, 0, 180, 0.9);
 }
 
 /** On foot: a springy little "hup" (a jump; `h` 0–1 = how high she's going). */
