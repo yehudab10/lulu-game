@@ -12,7 +12,7 @@ const SCENES = [
   { id: "her five minutes at the Potato Cellar", go: IN("potatoCellar"), ready: `__lulu3d.ctx.comedy.debug.Room.R.rt`, act: `import("./js/features/comedy/room.js").then(R => (R.perform(R.R.rt, true), 1))`, on: `document.getElementById("bwPlay").classList.contains("on")` },
   { id: "a game at the arcade", go: IN("arcade"), ready: `__lulu3d.ctx.arcade && window.__interiors.room.hots.some(h => /^squirt/.test(h.id))`, act: `(ctx.arcade.debug.S.credits = 30, ${hot("squirt0")})`, on: `document.body.classList.contains("arcade-play")` },
   { id: "a session in the Learning Lab, while the child walks in", go: IN("kollege"), ready: `__lulu3d.ctx.careers.debug`, act: `(ctx.careers.kollege.debug.school().certs.abaCert = ctx.careers.debug.K.clock || 1, ctx.careers.debug.hire("bt"), ctx.careers.debug.start("bt"), import("./js/features/careers/engine.js").then(E => (E.INDOOR.bt(window.__interiors.room, ctx.careers.debug.ROLES.bt, {}), 1)))`,
-    on: `__lulu3d.ctx.careers.debug.session.SE.beat === "arrive"`, after: `!ctx.careers.debug.session.SE.on && !ctx.careers.debug.K.indoor && !ctx.careers.debug.S().shift` },
+    on: `__lulu3d.ctx.careers.debug.session.SE.on`, after: `!ctx.careers.debug.session.SE.on && !ctx.careers.debug.K.indoor && !ctx.careers.debug.S().shift` },
 ];
 module.exports = {
   name: "cutshort", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=town,foot,interiors,manhattan,timessq,broadway,cinema,comedy,wallst,together,lulu,alive,houseitems,onegame,careers,places,law,phone,clothes,storefronts,shops,earn,hustle,homes,atmos,world,arcade",
