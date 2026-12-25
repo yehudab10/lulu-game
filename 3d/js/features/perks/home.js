@@ -162,8 +162,9 @@ async function stash(rt) {
 // ── the hide-out ──
 const HIDE = { pend: null };
 /** Cool the cops: the chase ends, the fugitive stretch ends, a new face to the cops this run (law's own clearHeat). */
-export function hideout(line = true, rt = null) {
+export function hideout(line = true, rt = null, close = false) {
     if (!ctx.law || !ctx.law.clearHeat) return false;
+    if (close) { if (line && rt && !rt.disposed && rt.lulu) rt.bubble(L.hidNo, rt.lulu.obj, 2.8); note("hideout", { refused: true }); return false; }
     const was = (ctx.law.wanted | 0) > 0 || !!ctx.law.chasing;
     try { ctx.law.clearHeat(""); } catch (e) { console.error("[perks] hideout", e); return false; }
     note("hideout", { was });
@@ -171,12 +172,14 @@ export function hideout(line = true, rt = null) {
     return was;
 }
 // (she went in her own front door: was she wanted, was a cop right behind her? — foot is still running at this moment)
+/** Is a cop right behind her now? Then he saw where she went in, and hiding there doesn't count (her house, the bunker). */
+export const tailed = () => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, ch = F && F.chase && !F.chase.giveUp ? F.chase : null; return !!(ch && ch.dist < HIDE_CLOSE); };
 on("realestate:enter", e => {
     HIDE.pend = null;
     if (!e || e.mode !== "owner") return;
     const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, ch = F && F.chase && !F.chase.giveUp ? F.chase : null;
     const wanted = (ctx.law && (ctx.law.wanted | 0) > 0) || !!ch;
-    if (wanted) HIDE.pend = { close: !!(ch && ch.dist < HIDE_CLOSE), t: Date.now() };
+    if (wanted) HIDE.pend = { close: tailed(), t: Date.now() };
 });
 
 /** The bed + stash ✋ in ANY room (ci/hotel's room): spots { bed: {x, z}, stash: {x, z} } (either may be left out). */

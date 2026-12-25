@@ -45,7 +45,7 @@ function rebuild() { try { SITE.build(S.home ? null : hole(), S.home); } catch (
 export async function kobi() {
     if (G.busy || !here()) return; G.busy = true; const p = hole(); SITE.SITE.talking = "kobi";
     try {
-        if (shut()) return void say(SAY.shabbos, 3);
+        if (shut()) return void say(ctx.il.restSay(SAY.shabbos), 3);
         if (!p.mine) return await sell(p);
         const rows = [], add = (k, t) => rows.push([k, t]), can = p.day !== today();
         if (p.f < T.floors) add("floor", `${ASK.floor} · ${coin(R.due(p))}`); else add("keys", `${ASK.keys} · ${coin(R.due(p))}`);
@@ -108,7 +108,7 @@ export function moveIn() { const p = S.p; if (!p || !p.done || S.home) return fa
 export async function dentist() {
     if (G.busy || !here()) return; const p = S.p; if (!p || !p.mine) return; G.busy = true; SITE.SITE.talking = "buyer"; const B = (t, op) => (op ? choose(BUYER.who, t, op, o(BUYER, "buyer")) : dsay(BUYER.who, t, o(BUYER, "buyer")));
     try {
-        if (shut()) return void say(SAY.shabbos, 3);
+        if (shut()) return void say(ctx.il.restSay(SAY.shabbos), 3);
         if (p.gone) return await payout(p);
         if (p.said !== today()) { p.said = today(); const w = pick(BUYER.worry), L = ["g", "p", "b"].sort(() => Math.random() - 0.5), i = await B(BUYER.hello[0] + " " + w.q, L.map(k => w[k])); if (i < 0) { p.said = ""; return; } p.haggle = { g: "good", p: "plain", b: "bad" }[L[i]]; p.found = p.flaws.filter(() => Math.random() < T.find).length; saveSoon(); await B(BUYER.nephew(p.found)); }
         const v = R.worth(p, { found: p.found || 0, haggle: p.haggle || "plain", tired: S.tired || 0 }), i = await B(p.done ? BUYER.offerKeys(v) : BUYER.offer(v), [`${ASK.take} · ${coin(v)}`, ASK.keep]); if (i !== 0) return void await B(BUYER.no);

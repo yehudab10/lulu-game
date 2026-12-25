@@ -147,6 +147,7 @@ const tkaSay = (rt, text, agent, sp = L.tka) => { if (agent) { agent.talkT = 99;
 
 /** 🎫 Shira at the TKA island: buy · check in (the line) · a missed flight · just looking. */
 async function desk(rt, agent) {
+    TK.offPlane();
     const st = TK.status();
     if (st.phase === "none") return sell(rt, agent);
     if (st.phase === "missed") return missed(rt, agent);
@@ -366,7 +367,8 @@ function tick(rt, dt) {
     // standby: at the gate's close, she's airside (waited it out) → a seat
     if (st.standby && st.phase === "passport" && st.left <= SKED.gateClose + 2 && st.left > SKED.gateClose - 8 && d.side === "air") {
         S.ticket.out.standby = false;
-        rt.say(L.gate.who, L.standbyWon, SAY(L.gate)).then(() => { if (!rt.disposed) board(rt); });
+        TK.HOLD.k = st.f.k;          // (she has the seat: the doors don't close on her while she reads that)
+        rt.say(L.gate.who, L.standbyWon, SAY(L.gate)).then(() => { if (!rt.disposed) board(rt); else TK.HOLD.k = null; });
         return;
     }
     // missed: the gate closed without her

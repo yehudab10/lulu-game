@@ -517,7 +517,7 @@ const sabichSpot = {
 };
 export async function sabich(yes = null) {
     if (R.busy) return false;
-    if (shabbos()) { herSay(SABICH.closed); return false; }
+    if (shabbos()) { herSay(ctx.il.restSay(SABICH.closed)); return false; }
     R.busy = true;
     try {
         talking("sabich");
