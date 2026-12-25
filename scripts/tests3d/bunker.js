@@ -24,6 +24,10 @@ module.exports = {
       const c0 = await coins(); await g(`(${D}.Talk.mendy(), true)`); await say(/coming\?/); await say(/Plot 4/); await over(); const P = await g(`import("./js/features/bunker/data.js").then(m => m.PRICE.hatch)`); t.check("plot 4 is hers, for what he said", await SV("own") === "new" && c0 - await coins() === P, `${c0 - await coins()} ${P}`);
       await t.frames(20); t.check("…her hatch stands on it, Zalmen never met her", await g(`!!${D}.S.lids[4] && !${D}.S.folk.zalmen`)); await put(-5, 6.6); t.check("✋ CLIMB DOWN", /CLIMB DOWN/.test(await prompt()), await prompt()); await t.shot("hers");
     });
+    await step("a hide-out", async () => {
+      const wanted = () => g(`ctx.law.wanted`), warrant = () => g(`(ctx.law.addWarrant("JAYWALKING"), ctx.law.wanted)`);
+      await put(-5, 6.6); t.check("(she's wanted)", await warrant() > 0); await g(`(ctx.bunker.enter(), true)`); if (!await inside()) return; await t.frames(80); t.check("nobody looks for her under the lawn: they gave up", await wanted() === 0, String(await wanted())); await climbOut();
+    });
     await step("down, and up again", async () => {
       await put(-5, 6.6); await g(`(ctx.bunker.enter(), true)`); t.check("she goes down with her feet", await t.until(`__lulu3d.ctx.foot.obj && __lulu3d.ctx.foot.obj.position.y < -0.8`, "on the ladder", 15000)); if (!await inside()) return; await t.frames(10);
       t.check("the door is shut till she comes", await g(`${R}.data.shell.q < 0.05`)); t.check("nothing in it that she hasn't bought", await partsHere() === "", await partsHere()); await g(`(${R}.lulu.obj.position.set(0, 0, -6.4), true)`); t.check("…and it rolls", await t.until(`${R}.data.shell.q > 0.95`, "it rolls", 8000)); await g(`(${R}.lulu.obj.position.set(0, 0, -5), ${R}.vel.set(0, 0, 0), true)`); await t.frames(3); t.check("she fits through it", Math.abs(await g(`${R}.lulu.obj.position.z`) + 5) < 0.4);
