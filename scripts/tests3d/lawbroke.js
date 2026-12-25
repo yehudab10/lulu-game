@@ -26,12 +26,14 @@ module.exports = {
     }
     // she bribes the jury (paid BEFORE the verdict) and right then it breaks: exactly that is hers again
     { await clean(); await crash(0); await g(`(ctx.foot && ctx.foot.active && ctx.foot.end("test"), L3.state === "playing" || L3.setState("playing"), true)`); await t.frames(3);
-      await t.L(`import("./js/features/law/scene.js").then(m => { window.__bribe = 0; window.__onBribe = () => { m.CRASH.n = 1; }; return true; })`); const c0 = await coins();
+      await t.L(`import("./js/features/law/scene.js").then(m => { window.__bribe = 0; window.__onBribe = () => { m.CRASH.n = 1; }; return true; })`);
+      await t.L(`import("./js/features/law/data.js").then(m => { const P = m.DEFENSE_POOL; window.__pool = P.slice(); P.splice(0, P.length, ...window.__pool.filter(o => o.bribe)); return P.length; })`);          // (three of the pool are drawn: only the bribe in it)
+      const c0 = await coins();
       await g(`(L3.setState("lawCourt", { charges: ["SPEEDING"], sResume: 5200 }), true)`); let asked = false; const T = Date.now();
       while (Date.now() - T < 60000 && !await t.L(out)) { await t.frames(6);
         const at = await t.L(`(() => { const b = [...document.querySelectorAll("#dialog.open .opt")]; const x = b.find(e => /Bribe/.test(e.textContent)); if (x && getComputedStyle(x).opacity === "1") { x.click(); return 1; } return b.length ? 2 : 0; })()`);
         if (at === 1) asked = true; else if (!at) await t.key("Enter"); }
-      const paid = await t.L(`window.__bribe`), c1 = await coins(); await t.L(`(window.__onBribe = null, true)`); if (await left() === 0 && paid) mine++;
+      const paid = await t.L(`window.__bribe`), c1 = await coins(); await t.L(`import("./js/features/law/data.js").then(m => { window.__onBribe = null; m.DEFENSE_POOL.splice(0, m.DEFENSE_POOL.length, ...window.__pool); return true; })`); if (await left() === 0 && paid) mine++;
       t.check(`she bribed the jury (${paid}), then it broke: out, that sum is hers again, still on file`, asked && paid > 0 && await t.L(out) && c1 === c0 && await file() === 1, `${c0} -> ${c1}, asked ${asked}`); }
     // booked: a break on the way in goes on to the cell; back in the cell (a reload) it lets her out, still wanted
     const menu = `/BOOKED/.test((document.querySelector("#screenCard") || {}).textContent || "") && !document.querySelector("#screen").classList.contains("hidden")`;
