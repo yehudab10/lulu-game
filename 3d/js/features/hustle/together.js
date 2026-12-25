@@ -84,5 +84,5 @@ setInterval(() => {
         }
     } else if (T.was && q && q.x) { T.was = ""; T.driver = null; H.toast("The job is over. Nice teamwork!", "", { prio: 1 }); }
 }, 500);
-on("party:status", e => { if (!(e && e.want)) clear(); });
+on("party:status", e => { if (!(e && e.want)) { clear(); ctx.party.setX("hc", null); } });
 export const togetherDebug = () => ({ why, crew: T.crew, key: T.key, total: T.total, driver: T.driver, got: [...T.got] });

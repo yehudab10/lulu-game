@@ -230,6 +230,9 @@ function lightJoin(A) {
  *  dissolve hides it); she arrives ON FOOT beside the friend when the friend is walking / indoors (no climb-out scene),
  *  in her car just behind when the friend drives. → true once on her way, false = not yet (the caller tries again). */
 let roomOutAt = 0;
+/** How many of the group came before me (not counting friend t): each lands a car's length further back. Three who opened the same link landed in
+ *  one and the same spot, their cars inside each other. */
+function joinRow(t) { const L = members().filter(u => u !== t.uid); return Math.max(0, Math.min(6, L.indexOf(me()) - (L.includes(ctx.party.host) && ctx.party.host !== me() ? 1 : 0))); }
 const GT = { why: "" };          // (tests: why the last goToFriend didn't go)
 function goToFriend(t) {
     const r0 = goToFriend0(t);
@@ -253,8 +256,9 @@ function goToFriend0(t) {
         if (ctx.foot.drive) { const p = ctx.foot.pos; try { ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 }); } catch (e) { console.error("[openworld] join: her car for the cut", e); } }
         if (onFoot()) return "still on foot";
     }
-    if (t.zone) { if (!warpTo(t, t.foot ? 8 : 14)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t), t.zone); }
-    else { if (!warpTo({ zone: "", s: t.s, d: t.d }, t.foot ? 10 : 22)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t)); }
+    const row = joinRow(t) * 9;
+    if (t.zone) { if (!warpTo(t, (t.foot ? 8 : 14) + row)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t), t.zone); }
+    else { if (!warpTo({ zone: "", s: t.s, d: t.d }, (t.foot ? 10 : 22) + row)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t)); }
     return true;
 }
 /** ✈️ Beside friend t in one of Israel's places, on foot all the way (her own city's streets or another's). → true once on her way */
@@ -272,7 +276,7 @@ function besideAbroad(t) {
     ctx.town.load(t.zone).then(() => {
         if (!roam()) return;                                                                 // (the group was left while the place was loading)
         dissolve(() => {
-            const a = t.door ? 0 : (t.h || 0) + Math.PI, x = t.x + Math.sin(a) * (t.door ? 0 : 1.8), z = t.z + Math.cos(a) * (t.door ? 0 : 1.8), T = ctx.town;
+            const a = t.door ? 0 : (t.h || 0) + Math.PI + joinRow(t) * 0.8, x = t.x + Math.sin(a) * (t.door ? 0 : 1.8), z = t.z + Math.cos(a) * (t.door ? 0 : 1.8), T = ctx.town;
             if (zone() !== t.zone) {
                 if (onFoot() && ctx.foot.end) ctx.foot.end("friend");
                 if (T.active) T.leave("reset");
@@ -345,7 +349,7 @@ function besideFriend(uid, tries = 300, from = null) {
     if (!fp || !rc || !rc.shown) { if (tries > 0 && ctx.party.active) setTimeout(() => besideFriend(uid, tries - 1, from), 100); return; }
     if (Math.hypot(fp.x - from.x, fp.z - from.z) > 4 || Math.hypot(rc.x - fp.x, rc.z - fp.z) < 8) return;
     const ok = (x, z) => !(ctx.unstuck && ctx.unstuck.normal) || !ctx.unstuck.normal(x, z, "foot");
-    const a0 = Math.atan2(fp.x - rc.x, fp.z - rc.z);         // (the side she's coming from first)
+    const a0 = Math.atan2(fp.x - rc.x, fp.z - rc.z) + joinRow({ uid }) * 0.8;         // (the side she's coming from first; the next one who comes, beside her)
     for (const r of [1.8, 2.6, 3.2]) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) {
         const a = a0 + k * Math.PI / 4;
         const x = rc.x + Math.sin(a) * r, z = rc.z + Math.cos(a) * r;
@@ -427,7 +431,7 @@ function warpNow(at, back = 0) {
         return done();
     }
     if (T && T.active) T.leave("reset");
-    const s = Math.max(GRID_S, (at.s || 0) - back), d = at.d > 3.5 ? 5.25 : at.d < -3.5 ? -5.25 : at.d < 0 ? -1.75 : 1.75;
+    const own = !(roam() && ctx.G.mode === "party"), s = own ? (at.s || 0) - back : Math.max(GRID_S, (at.s || 0) - back), d = at.d > 3.5 ? 5.25 : at.d < -3.5 ? -5.25 : at.d < 0 ? -1.75 : 1.75;
     if (roam() && ctx.G.mode === "party") ctx.party.placeCar(s, Math.abs(d) < 1 ? 1.75 : d, 0);
     else { const p = ctx.world.road.point(s, d, {}); car.place(p.x, p.z, p.h); car.s = s; car.d = d; ctx.world.prebuild(s); }
     return done();
@@ -572,8 +576,9 @@ function launch(g, t) {
 }
 /** Opt in to the invitation that's open (once). */
 function optIn(g = getG()) {
-    if (!g || g.ph !== "in" || g.ps.includes(me()) || CL.optSent === g.n) return false;
-    CL.optSent = g.n;
+    const inv = (roam() ? ctx.party.code : "s") + ":" + g.n;           // (the group too: a second group's first game has the same number, and her yes was swallowed)
+    if (!g || g.ph !== "in" || g.ps.includes(me()) || CL.optSent === inv) return false;
+    CL.optSent = inv;
     send("owi", g.n);
     H.toast(`✅ You're in: ${GAMES[g.k].emoji} ${GAMES[g.k].name}!`, "gold");
     tone(660, 0.1, "triangle", 0.16, 990);
@@ -797,6 +802,7 @@ function tickGames() {
     if (!g) { if (CL.n !== -1) leaveGame(); return; }
     const key = src + ":" + g.n + (g.ph === "in" ? "i" : g.ph === "off" ? "x" : "");
     if (key !== CL.key) enterGame(g, key);
+    if (g.ph === "in" || g.ph === "go") CL.lived = src + ":" + g.n;
     const t = now(), mine = g.ps.includes(me());
     // an open invitation from a game spot: walking / driving up to the spot opts me in (one from the phone: the chip / 📱 only)
     if (g.ph === "in") {
@@ -818,7 +824,9 @@ function tickGames() {
         H.banner(`<b>GO!</b><small>${roleLine(g)}</small>`, 1600, { key: "ow", prio: 3 });
         tone(660, 0.18, "triangle", 0.2, 990); rumble(0.3, 0.6, 200, true);
     }
-    if (g.ph === "done" && CL.res !== key) { CL.res = key; finishGame(g); }
+    // (only a game this page has seen going on: the last one stays in the group's state, so a reload, or joining later, "finished" it
+    //  again: its scoreboard came up and a winner was paid once more for every reload)
+    if (g.ph === "done" && CL.res !== key) { CL.res = key; if (CL.lived === key) finishGame(g); }
     // a player who ended up in another zone mid-game (an on-ramp, a scene that sent her back to the highway): back in
     if (g.ph === "go" && mine && roam() && t > g.t0 && (g.at.zone || "") !== zone() && ctx.state === "playing" && !ctx.paused) {
         CL.away = (CL.away || 0) + 1;

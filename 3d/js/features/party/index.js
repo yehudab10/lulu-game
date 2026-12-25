@@ -276,7 +276,7 @@ function nameOf(uid) {
     // (features/accounts: their USERNAME — the server says whose ticket this is, never the text they sent)
     const un = p && p.x && p.x.un && p.rid && ctx.accounts && ctx.accounts.ghostName ? ctx.accounts.ghostName(N.room, p.rid, p.x.un, { always: true }) : null;
     if (un) return tag(un);
-    return (p && NET.NAMES.includes(p.n) && p.n) || "Friend";
+    return (p && NET.NAMES.includes(p.n) && p.n) || "A friend";
 }
 /** Display names: a duplicate gets a number so you can tell two Kugel Kids apart (cached, refreshed twice a second). */
 const names = { map: new Map(), at: -1 };
@@ -2145,7 +2145,10 @@ requestAnimationFrame(frame);
 
 let onRoad = false;
 /** Draw this friend on the road? (same activity, actually driving / parked, and we're looking at the road) */
-function showCar(p) { const act = ACTS[N.A.k]; return onRoad && p.aid === N.A.id && p.m >= 2 && p.m <= 4 && (ctx.state !== "partyResults" || N.A.k === "trip") && (!act || !act.show || act.show(p)); }
+// (gone = her line closed and she isn't back in a moment, or nothing heard for as long as she counts as a member. Her record is kept 30 – 90 s in
+//  case she comes back: her car stood there frozen all that time, beside the real her when she had only left the group)
+const goneFrom = p => (p.left ? performance.now() - p.leftAt > 2000 : !NET.fresh(p, 20000));
+function showCar(p) { const act = ACTS[N.A.k]; return onRoad && !goneFrom(p) && p.aid === N.A.id && p.m >= 2 && p.m <= 4 && (ctx.state !== "partyResults" || N.A.k === "trip") && (!act || !act.show || act.show(p)); }
 /** Is this friend in my world (same activity + zone, I'm looking at the road) — for their parked car, cops, tags. */
 function sameWorld(p) { const act = ACTS[N.A.k]; return onRoad && ctx.G && (ctx.G.mode === "party" || lightRoam()) && p.aid === N.A.id && (p.m === 7 || (p.m >= 2 && p.m <= 4)) && (!act || !act.show || act.show(p)); }
 function frameOf(p) { const act = ACTS[N.A.k]; return act && act.frame ? act.frame(p) : null; }
@@ -2232,5 +2235,5 @@ setInterval(() => { try { soloTick(); } catch (e) { console.error("[party] solo"
 /** A dropped socket usually comes straight back: only say goodbye after 5 s. */
 function farewells() {
     const t = performance.now();
-    for (const p of N.players.values()) if (p.left && !p.saidBye && t - p.leftAt > 5000) { p.saidBye = true; H.toast(`👋 ${(NET.NAMES.includes(p.n) && p.n) || "A friend"} left`, "", { prio: 1, key: "party:roster" }); }
+    for (const p of N.players.values()) if (p.left && !p.saidBye && t - p.leftAt > 5000) { p.saidBye = true; H.toast(`👋 ${nameOf(p.uid)} left`, "", { prio: 1, key: "party:roster" }); }
 }

@@ -10,6 +10,7 @@ const Q = `&enable=party,atmos,play&mpurl=${encodeURIComponent(URL)}`;
 
 async function room(run) {
   const net = await partyNet(URL, 3), [X, Y, Z] = net.copies, still = new Set();
+  for (const M of net.copies) M.N.evNonce0 = M.N.evNonce;
   for (const M of net.copies) M.onHostEvent((uid, k, a) => { const A = M.N.A; if (k === "fin" && A.id === a[0]) M.setA(Object.assign({}, A, { fin: Object.assign({}, A.fin, { [uid]: a[1] }) })); });
   const iv = setInterval(() => { for (const M of net.copies) if (!still.has(M)) { M.N.mode = 3; M.N.pose = [1000, 175, 2000, 0, 0, 0, 0, 0]; M.tick(); } }, 16);
   // a page standing still: no frames, no timers, its messages wait. (starve: no frames, but timers and messages run)
@@ -17,7 +18,7 @@ async function room(run) {
   try {
     const code = X.newCode(); X.start(code, true); await sleep(300); Y.start(code, false); Z.start(code, false); await sleep(2300);
     const race = ago => X.setA({ k: "race", id: 5, ph: "go", t0: Math.round(X.clock() - ago), seed: 9, ps: X.members(), fin: {} });
-    return await run({ X, Y, Z, race, freeze, hosts: () => [X, Y, Z].filter(M => M.N.isHost).length, others: () => [Y, Z].filter(M => M.N.isHost).length });
+    return await run({ X, Y, Z, race, freeze, hosts: () => [X, Y, Z].filter(M => M.N.isHost).length, still, others: () => [Y, Z].filter(M => M.N.isHost).length });
   } finally { clearInterval(iv); for (const M of net.copies) M.stop(true); net.done(); }
 }
 async function until(fn, ms) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return Date.now() - t0; await sleep(50); } return -1; }
@@ -51,6 +52,17 @@ async function netChecks(t) {
       X.sendEvent("fin", 5, 333); thaw(); await sleep(1800);                      // (she wakes up at the flag, still thinking she's the host)
       const all = [X, Y, Z].map(M => JSON.stringify(Object.entries(M.N.A.fin || {}).sort()));
       t.check("the old host's own finish isn't lost when she wakes up replaced: three times on every screen", hosts() === 1 && all.every(a => a === all[0]) && JSON.parse(all[0]).length === 3, all[0] + (all.every(a => a === all[0]) ? "" : " ≠ " + all.slice(1)));
+    }),
+    room(async ({ X, Y, Z, still }) => {
+      const got = []; X.onHostEvent((u, k, a) => { if (k === "say") got.push(a[0]); });
+      for (let i = 1; i <= 5; i++) Y.sendEvent("say", i);
+      await sleep(700);
+      // (Y reloads her page: the same uid from the tab's storage, everything else new. Z plays the new page; the clock has moved on a few seconds)
+      Y.stop(false); still.add(Y); Z.stop(false); Z.N.uid = Y.N.uid; Z.N.si = "new1"; Z.N.seq = 0; Z.N.evNonce = Z.N.evNonce0 + 60;
+      Z.start(X.N.code, false); await sleep(1500);
+      for (let i = 6; i <= 8; i++) Z.sendEvent("say", i);
+      await sleep(1200);
+      t.check("what a friend tells the host after a reload arrives (once each)", got.join() === "1,2,3,4,5,6,7,8", got.join());
     }),
   ]);
 }

@@ -81,7 +81,8 @@ export const N = {
     byRid: new Map(),            // relay id → uid
     host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
     seq: 0, sendT: 0, sends: [], urgent: false, lastSendAt: 0,
-    evNonce: 0, pending: [],     // my reliable events → host
+    evNonce: Math.floor((Date.now() - 1.78e12) / 100),      // (from the time, never from 0: after a reload she has the same uid, and the host drops every number it has already seen: nothing she told it arrived any more)
+    pending: [],                 // my reliable events → host
     own: [],                     // …the last few of the game's own, sent or handled by me: told again if a new host never heard them
     silentTicks: 0,              // frames the host's been silent (takeover hysteresis)
     bcNonce: rint(1, 1e6), bcast: [],
@@ -155,13 +156,17 @@ function rawSend(obj) {
 /** Start (or rejoin) party `code`. host = true: I'm creating it. */
 export function start(code, host) {
     if (!allowed() || !validCode(code)) return false;
+    const over = N.want || N.justLeft;          // (straight from one group into another: also ▶ Join, which leaves and joins in one breath)
     stop(false);
     if (!shared.get().mpName || !NAMES.includes(shared.get().mpName)) shared.update(s => { s.mpName = NAMES[rint(0, NAMES.length - 1)]; });
     // (expect: a joiner expects friends there — a group of one she joined dissolves by itself, index.js › soloTick; the
     //  one who hosts may wait alone for her first friend)
     Object.assign(N, { want: true, expect: !host, code, room: ROOM_PREFIX + code + (ctx.region && ctx.region.abroad ? "IL" : ""), connected: false, rid: null, joinedAt: now(), connectedAt: 0, everConnected: false,
         reconnectAt: 0, backoff: 500, attempts: 0, host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
-        pending: [], own: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: {} });
+        pending: [], own: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: over ? N.xk : {} });
+    // (xk: every feature says a thing once and then only when it changes. Straight from one group into the next none of them sees a moment
+    //  without a group, so an empty line stayed empty: her new friends saw no clothes, no pet, no home of hers until she changed something.
+    //  Whoever forgets on "party:status" what it has sent takes it off the line there itself)
     N.players.clear(); N.byRid.clear();
     C.synced = false; C.samples.length = 0; C.pend.clear(); C.nextPing = 0; C.hostLive = false;
     if (host) becomeHost(1, true);
@@ -174,6 +179,7 @@ export function start(code, host) {
 /** Leave the party (forget = don't auto-rejoin on reload). */
 export function stop(forget = true) {
     const was = N.want;
+    if (was) { N.justLeft = true; setTimeout(() => { N.justLeft = false; }, 0); }
     N.want = false; N.connected = false;
     if (N.sock) { const s = N.sock; N.sock = null; try { s.onclose = null; s.onmessage = null; s.close(); } catch (e) { /* gone */ } }
     N.players.clear(); N.byRid.clear(); N.isHost = false; N.host = null; N.roster = []; N.pending = []; N.silentTicks = 0; N.bcast = [];

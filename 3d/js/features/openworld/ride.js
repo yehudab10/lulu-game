@@ -15,6 +15,8 @@ import { spawnPerson } from "../../core/people.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import { tone } from "../parking/sfx.js";
+import { shared } from "../../core/save.js";
+import { personKey } from "../party/remote.js";
 
 /** Farther than this is another place (a warp): a cut. Nearer, the picture glides. (It was 40 m: a driver who stopped dead while her screen heard
  *  nothing for two seconds was 45 – 60 m behind her by then, and she was snapped back in one frame — qafriends 3b.) */
@@ -42,6 +44,16 @@ export function seatOf(uid) {
     for (const u of E.members()) { if (u === E.me()) continue; const p = ctx.party.peer(u); if (p && p.x && p.x.rd === uid && ctx.party.fresh(p, 6000)) return u; }
     return null;
 }
+/** Somebody else who wants the seat I'm in: another passenger of the same driver, or the driver herself, a passenger of mine. → uid | null */
+function rivalFor(driver) {
+    let r = null;
+    for (const u of E.members()) {
+        if (u === E.me()) continue;
+        const p = ctx.party.peer(u), rd = p && p.x && p.x.rd;
+        if (rd && (rd === driver || (u === driver && rd === E.me())) && ctx.party.fresh(p, 2500) && (!r || u < r)) r = u;
+    }
+    return r;
+}
 export function startRide(uid) {
     if (!roam() || RIDE.uid || !uid || uid === E.me()) return "Can't hop in right now";
     const taken = seatOf(uid);
@@ -62,7 +74,7 @@ export function startRide(uid) {
         if (ctx.foot.active) return "Can't hop in right now";
     }
     if (E.zoneOfPeer(p) !== E.zone()) E.warpToFriend(uid);
-    RIDE.uid = uid; RIDE.t = 0; RIDE.sat = false; RIDE.lost = 0; RIDE.gap = false; RIDE.ox = RIDE.oz = 0; RIDE.last = null; RIDE.vx = RIDE.vz = 0; RIDE.rcPrev = null;
+    RIDE.uid = uid; RIDE.t = 0; RIDE.sat = false; RIDE.lost = 0; RIDE.clash = 0; RIDE.gap = false; RIDE.ox = RIDE.oz = 0; RIDE.last = null; RIDE.vx = RIDE.vz = 0; RIDE.rcPrev = null;
     E.setRide(uid);
     // (into her friend's car: the picture glides over to it, too — it jumped 8–10 m in one frame; ci/polish-road)
     if (ctx.cam && ctx.cam.blend && ctx.state === "playing") ctx.cam.blend(0.6, seenAt);
@@ -175,7 +187,9 @@ function roll(dt) {
 // the rider's car follows the driver's (after physics: hooks.update runs after the car step)
 hook("update", (dt, P) => {
     if (!RIDE.uid) return;
-    if (!roam() || !E.members().includes(RIDE.uid)) { stopRide(true); return; }
+    // (the driver's line blinks: the members' list drops her that instant and has her back half a second later. The passenger stays in her seat)
+    RIDE.away = roam() && !E.members().includes(RIDE.uid) ? (RIDE.away || 0) + dt : 0;
+    if (!roam() || RIDE.away > 4) { RIDE.away = 0; stopRide(true); return; }
     const car = ctx.car, rc = ctx.party.remoteCar(RIDE.uid), p = ctx.party.peer(RIDE.uid);
     RIDE.t += dt;
     if (ctx.law && ctx.law.hold) ctx.law.hold(1);        // (never her ticket / chase: she isn't driving)
@@ -186,6 +200,16 @@ hook("update", (dt, P) => {
     const walks = !!(p && ((p.x && Array.isArray(p.x.f)) || p.m === 7));
     if (p && !walks) RIDE.sat = true;
     if (walks && RIDE.t > (RIDE.sat ? 0.6 : 3)) { stopRide(); return; }
+    // two pressed in the same moment, before either had heard of the other: one seat, two passengers in each other; or each in the other's
+    // car, and then there was no car at all. Every screen gives it to the same one of them (the earlier id), the other is let out where she is
+    const rival = rivalFor(RIDE.uid);
+    RIDE.clash = rival && rival < E.me() ? RIDE.clash + dt : 0;
+    if (RIDE.clash > 0.4) {
+        const mutual = rival === RIDE.uid, nm = E.nameOf(rival);
+        stopRide(true);
+        H.toast(mutual ? `🚗 ${nm} hopped in with you first!` : `💺 Seat's taken — ${nm} called shotgun`, "", { prio: 2 });
+        return;
+    }
     H.prompt(`${glyph("interact")} 🚪 Hop out`);
     hideCar(true);
     if (p && E.zoneOfPeer(p) !== E.zone()) {             // they took the exit: come along
@@ -232,14 +256,17 @@ hook("controls", ctl => { if (RIDE.uid) { ctl.throttle = 0; ctl.brake = 0; ctl.s
 // ── the passenger: a Lulu in the driver's passenger seat, on every screen ──
 function seatFor(riderUid) {
     let s = RIDE.seats.get(riderUid);
-    if (s) return s;
-    if (!models.luluPerson) return null;
-    // (her outfit: mine when I'm the rider, a friend's from her party record — features/clothes)
-    const me = ctx.party && riderUid === ctx.party.uid, q = !me && ctx.party && ctx.party.peer ? ctx.party.peer(riderUid) : null;
-    const person = spawnPerson("luluPerson", { outfit: me ? undefined : (ctx.clothes && q ? ctx.clothes.outfitOf(q) : false) });
+    if (!models.luluPerson) return s || null;
+    // (her outfit, hair colour and hairdo: mine when I'm the rider, a friend's from her party record — features/clothes. Whatever she looks like
+    //  NOW: it was the look of her first ride, and always the brown hair)
+    const me = ctx.party && riderUid === ctx.party.uid, q = !me && ctx.party && ctx.party.peer ? ctx.party.peer(riderUid) : null, sh = me ? shared.get() : null;
+    const hc = me ? sh.luluHair : q && q.hc, key = personKey(me ? sh.luluHairStyle : q && q.hs), look = `${key}|${hc || ""}|${me ? (ctx.clothes ? ctx.clothes.encode(ctx.clothes.current()) : "") : (q && q.x && q.x.ot) || ""}`;
+    if (s && (s.look === look || (q && !q.x))) return s;
+    if (s) s.person.obj.removeFromParent();
+    const person = spawnPerson(key, { colors: hc ? { Hair: hc } : null, outfit: me ? undefined : (ctx.clothes && q ? ctx.clothes.outfitOf(q) : false) });
     person.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
     person.obj.scale.setScalar(0.86);
-    s = { person, host: null };
+    s = { person, host: null, look };
     RIDE.seats.set(riderUid, s);
     return s;
 }
