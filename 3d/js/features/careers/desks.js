@@ -161,7 +161,7 @@ async function business(rt, r, o) {
         const side = sideOf(r.id, rec);
         const rk = rankName(r.id, rec) + (side === "def" ? ", for the defense" : ""), nx = RANKS[rec.rank];
         const wait = R.reviewWait(rec, now());
-        const status = `${rk}. ${wait ? L.review(wait) : nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
+        const status = `${rk}. ${wait ? L.review(wait) : nx ? `${Math.max(0, nx.sp - rec.sp)} more ${+(Math.max(0, nx.sp - rec.sp)) === 1 ? "point" : "points"} to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
         const opts = ["▶️ Start my shift", "🎒 Quit the job", "Not now"];
         if (wait) opts.splice(2, 0, L.reviewRow(REVIEW.fee));      // (the crooked way to an early review — ci/limits)
         if (side) opts.splice(1, 0, sides(r.id).L.switchRow);

@@ -422,7 +422,7 @@ async function trial(f, data) {
     clearWanted();
     if (verdict !== "jail") clearLockup();
     else if (!fedClaim) patchLockup({ mode: "serving", charges: [], bail: 0, days: 0, total: sentenceDays() });
-    UI.caption(served ? "🦺 GUILTY! PLEASE BEND" : big, served ? served : verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid ${paid} 💰` : `Paid ${paid} 💰`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} days · car impounded`) : "Free to go!");
+    UI.caption(served ? "🦺 GUILTY! PLEASE BEND" : big, served ? served : verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid ${paid} 💰` : `Paid ${paid} 💰`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} ${+(sentenceDays()) === 1 ? "day" : "days"} · car impounded`) : "Free to go!");
     await f.sleep(1.6, true);
     // (a co-defendant's own verdict, as her screen ruled it)
     if (st.co && st.co.length) {
