@@ -3,6 +3,8 @@
 // signs/screens, and a tiny WebAudio synth for the 2D game's blips and the
 // jukebox's klezmer loop.
 import { stage } from "../../core/showit.js";
+import { setGroove } from "../../beats.js";
+import { BODY } from "../../core/bodysound.js";
 import * as THREE from "three";
 import { save3d } from "../../core/save.js";
 import { ctx as game, hook } from "../../core/ctx.js";
@@ -574,6 +576,7 @@ export function synth() { const a = actx(); return a ? { ac: a, out } : null; }
 export function tone(freq, dur = 0.1, type = "sine", vol = 0.12, slideTo = 0, when = 0) {
     const a = actx();
     if (!a) return;
+    BODY.saidAt = performance.now();
     const t = a.currentTime + when;
     const o = a.createOscillator();
     o.type = type;
@@ -601,6 +604,7 @@ export const sfx = {
 export function noise(dur, vol, freq) {
     const a = actx();
     if (!a) return;
+    BODY.saidAt = performance.now();
     const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = a.createBufferSource(); s.buffer = buf;
@@ -635,5 +639,6 @@ export function klezmer(beats = 16, bpm = 150) {
         note(S[mel[i % mel.length]] * 2, t, spb * 0.8, "sawtooth", 0.035);          // clarinet-ish
         if (i % 4 === 3) note(S[mel[(i + 1) % mel.length]] * 2, t + spb / 2, spb * 0.4, "sawtooth", 0.03);
     }
-    return { spb, t0, ac: a, stop() { for (const o of nodes) { try { o.stop(); } catch (e) { /* already stopped */ } } nodes.length = 0; } };
+    const at = () => { const s = a.currentTime - t0; return s > beats * spb + 0.3 ? -1 : s; }; setGroove({ per: spb, at });          // (whoever dances to it is on its beat)
+    return { spb, t0, ac: a, stop() { setGroove(null); for (const o of nodes) { try { o.stop(); } catch (e) { /* already stopped */ } } nodes.length = 0; } };
 }
