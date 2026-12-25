@@ -386,7 +386,7 @@ function hopscotch(c) {
             say(o, hits >= 10 ? "PERFECT! Ten for ten!" : hits > best ? `${hits}/10 — new court record!` : `${hits}/10. ${hits >= 7 ? "Not bad!" : "My feet have opinions."}`, 2.4);
             if (hits > mine) { SAVE.hopBest = hits; saveSoon(); }
             if (hits > best && ctx.roomMemory && ctx.roomMemory.remember) {
-                const who = (ctx.player && ctx.player.name && ctx.player.name()) || "Lulu";
+                const who = (ctx.accounts && ctx.accounts.name) || (ctx.mp && ctx.mp.name) || "Lulu";
                 ctx.roomMemory.remember(hp.room, "best", { n: hits, who: String(who).slice(0, 14) }, { mins: 30 });
                 hp.best = { n: hits, who }; chalk(hp);
             }

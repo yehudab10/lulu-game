@@ -224,8 +224,6 @@ ctx.atmos = {
     look,
     /** Dress an outdoor cutscene set in that sky: dress(set, { lamps: [[x, y, z]…], sky, stars, fog, lights, weather }). */
     dress, undress,
-    /** How hard it rains right now, 0..1. */
-    get rain() { return S.rain; },
     info() {
         return Object.assign({ mode: S.mode, active: S.active, clock: S.clock, phase: phaseName(S.clock), w: S.w, night: S.night, lightsOn: S.lightsOn,
             day: S.day, baseNight: S.baseNight, quality: S.quality, fp: S.fp, biome: S.biome, cloud: S.cloud, said: said.slice() },
