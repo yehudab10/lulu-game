@@ -25,3 +25,7 @@ that doesn't exist in the running game, events nobody sends.
 - 5: ilstreet/war.js `react.deed`, iltrouble/street.js `town.here`, ilstreet/life.js `foot.quiet`, read.
 
 ## Seen, not fixed
+- **Open on Shabbos** (2026-11-21, noon, Midwood, looked at door by door): Kings County Savings, Brick by Brick Realty, Uncle Refael's car lots, Refael's Bling Bay,
+  Avenue J'Adore. Shut at the same moment: the pizza shop, the bakery, the makolet, the Dent, the DMV. The five never had hours, so it's a rule to decide, not a slip to
+  fix: asked the coordinator.
+- `ruckus` was now and then red ("she winds up again"): the test lost a race with the bubbe, who walks off as the winner after her one hit. Test fixed, the game was right.
