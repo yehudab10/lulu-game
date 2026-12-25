@@ -17,6 +17,7 @@
 //  ctx.storefronts = { fronts() (the town's fronts + live state), stateOf(f), enter(f), directory(list),
 //    leasable() (FOR LEASE, not kept for a feature), reservedFor(tag), claim(id, spec), release(id), debug }
 // ─────────────────────────────────────────────────────────────────────────
+import { soon, gone } from "../../core/soon.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, setState, claimHooks } from "../../core/ctx.js";
 import { setFrontNamer } from "../town/fronts.js";
@@ -57,7 +58,8 @@ export function stateOf(f, date) {
 }
 
 // ── the town's fronts (world coords), refreshed on the way in ───────────
-function refresh() {
+function refresh(later = false) {
+    gone("storefronts");
     clearLook();
     const T = ctx.town;
     if (!T || !T.active || !T.fronts) { F.town = null; F.list = []; return; }
@@ -75,11 +77,10 @@ function refresh() {
             nx: at.nx, nz: at.nz, ux: at.ux, uz: at.uz, w: dr ? 2.4 : 8, facade: null, landmark: R.landmark,
             gate: dr ? { x: sp.x, z: sp.z, nx: sp.nx, nz: sp.nz, ux: sp.ux, uz: sp.uz } : null });
     }
-    buildLook();
-    buildBoards();
-    hiddenPins();
+    const look = () => { buildLook(); buildBoards(); hiddenPins(); };
+    if (later) soon("storefronts", look); else look();
 }
-on("town:enter", () => refresh());
+on("town:enter", e => refresh(!!(e && e.drove)));
 on("town:built", e => { if (ctx.town && ctx.town.active && e && e.town === ctx.town.id) refresh(); });
 on("town:leave", () => { clearLook(); F.town = null; F.list = []; F.near = null; });
 on("title", () => { clearLook(); F.town = null; F.list = []; });

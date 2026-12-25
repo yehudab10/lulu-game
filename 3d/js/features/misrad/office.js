@@ -195,7 +195,7 @@ export class Office {
     /** ONE… TWO… both stamps come down together. */
     async three(o) {
         const rt = this.rt, a = rt.byId.dudi, b = rt.byId.bella, mid = (this.WIN[2] + this.WIN[4]) / 2; let tries = 0, res = "", t = 0, said = 0; const beat = 0.95, at = beat * 3, S = this.stamps || (this.stamps = this.twoStamps());
-        const T = tall(); this.lens.set([mid, T ? 2.5 : 2.0, T ? -0.4 : 0.6], [mid, 1.75, 4.6], T ? 76 : 50); this.lens.hold(); this.ring.g.position.set(mid, 1.75, 3.4); this.close(T); rt.lulu.obj.position.set(mid + 1.6, 0, 2.7); rt.lulu.obj.rotation.y = 0; S.g.visible = true;
+        const T = tall(); this.lens.set([mid, T ? 2.5 : 2.0, T ? -0.4 : 0.6], [mid, 1.75, 4.6], T ? 76 : 50); this.lens.hold(); this.ring.g.position.set(mid, 1.75, 3.4); rt.lulu.obj.visible = !T; rt.lulu.obj.position.set(mid + 1.6, 0, 2.7); rt.lulu.obj.rotation.y = 0; S.g.visible = true;
         await rt.runMode({ tap: true, prompt: () => (res ? "" : "Three!"), update: (r, dt, P) => {
             if (res) { t += dt; S.set(res === "both" ? 0 : t < 0.2 ? 0 : 1); if (t < 1.5) return false; if (res === "both") return true; res = ""; t = 0; said = 0; return false; }
             t += dt; const n = Math.floor(t / beat); if (n > said && n <= 2) { said = n; rt.bubble(n === 1 ? "ONE…" : "TWO…", (n === 1 ? a : b).p.obj, 0.9, { hold: true }); tone(330 + n * 60, 0.12, "triangle", 0.1); } S.set(1 + Math.sin(t * 6) * 0.03); this.ring.set(Math.min(1, t / at), dt, true);

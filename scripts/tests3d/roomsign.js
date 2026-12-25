@@ -63,7 +63,7 @@ module.exports = {
     await step("foot", async () => {
       const goal = () => t.L(`(() => { const e = document.querySelector(".foot-goal"); if (!e) return null; const r = e.getBoundingClientRect(); return { text: e.textContent.trim(), svg: e.querySelectorAll("svg").length, shown: e.offsetParent !== null && r.width > 4 }; })()`);
       for (const visit of [1, 2]) {
-        await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`);
+        await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true, noCar: true }), true)`);
         if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, `on foot (${visit})`, 30000)) return;
         await t.frames(10);
         const gl = await goal(), h = await hint();
@@ -77,6 +77,11 @@ module.exports = {
         await g(`(L3.setState("playing"), true)`); await t.frames(10);
         if (visit === 1) t.check("back in the car: the goal chip is gone", !(await goal()));
       }
+      // (her own car right there: nobody needs to borrow one, and the line doesn't say it: foot/index.js › goalChip)
+      await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`);
+      if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot beside her car", 30000)) return;
+      await t.frames(10); t.check("beside her own car nothing tells her to borrow one", await goal() === null, JSON.stringify(await goal()));
+      await g(`(ctx.foot.end("test"), true)`); await t.frames(4);
     });
 
     const ROOMS = [

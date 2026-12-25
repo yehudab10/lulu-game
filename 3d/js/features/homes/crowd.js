@@ -23,7 +23,7 @@ import { PL, streetPoint, streetCoords, otherAt, nodeAlong, headingOf as heading
 /** A street direction's WORLD heading (the town can stand turned at its interchange). */
 const headingOf = (st, dir) => wH(headingLocal(st, dir));
 import { Rig, LodCrowd, crowdMaterial } from "./rig.js";
-import { SkinRig, skinnable, skinWorks, townSkinWanted, TOWNSKIN, FAR as SKIN_FAR } from "./skinrig.js";
+import { BLINK, SkinRig, skinnable, skinWorks, townSkinWanted, TOWNSKIN, FAR as SKIN_FAR } from "./skinrig.js";
 import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock, tri } from "../town/shared.js";
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
@@ -681,6 +681,7 @@ export function tickCrowd(dt) {
     const cfx = Math.sin(car.h), cfz = Math.cos(car.h);
     const nearCap = C.nearCap || TUNE.MAX_NEAR, nearR = Math.min(TUNE.NEAR, C.nearR || TUNE.NEAR);
     let nNear = 0, nFar = 0, nHid = 0, nNight = 0, nHome = 0, cand = 0, cand2 = 0;
+    BLINK.value = (BLINK.value + dt) % 3600;
     for (const r of Object.values(C.rigs)) { r.begin(); r.keep = r.kept || 0; r.kept = 0; }      // (keep: last frame's full figures of this look not come to yet)
     let keep = C.kept || 0; C.kept = 0;
     for (const r of Object.values(C.props)) r.begin();

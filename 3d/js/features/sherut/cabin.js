@@ -260,7 +260,7 @@ function lens(rt, dt, snap) {
     const d = rt.data, cam = rt.set.camera; if (!d.out) return false;
     d.dl = (d.dl || 0) + ((ctx.dialogOpen ? 1 : 0) - (d.dl || 0)) * (snap ? 1 : Math.min(1, dt * 5));
     const v = view(d, rt, cam.aspect < 1), out = d.shot === "road", key = d.shot + d.whoId; d.shotT = (d.shotT || 0) + dt;
-    if (key !== d.lensKey) { const cut = snap || out || d.lensOut || !d.lensKey; d.lensKey = key; d.lensOut = out; d.glide = cut ? 1 : 0; P0.copy(cam.position); A0.copy(A); }
+    if (key !== d.lensKey) { const back = (A.x - cam.position.x) * (v[3] - v[0]) + (A.z - cam.position.z) * (v[5] - v[2]) < 0, cut = snap || out || d.lensOut || !d.lensKey || back;          /* (from the windshield round to a face: a cut. Gliding, the lens swept the floor) */ d.lensKey = key; d.lensOut = out; d.glide = cut ? 1 : 0; P0.copy(cam.position); A0.copy(A); }
     d.glide = Math.min(1, d.glide + dt / 0.75); const k = d.glide * d.glide * (3 - 2 * d.glide);
     const sway = d.v * 0.006; E.set(v[0] + Math.sin(d.t * 1.7) * sway, v[1] + Math.sin(d.t * 3.1) * sway * 0.7, v[2]);
     const lx = out ? 0 : (input.lookX || 0), ly = out ? 0 : (input.lookY || 0); d.lx = (d.lx || 0) + (Math.max(-1, Math.min(1, lx)) - (d.lx || 0)) * Math.min(1, dt * 4); d.ly = (d.ly || 0) + (Math.max(-1, Math.min(1, ly)) - (d.ly || 0)) * Math.min(1, dt * 4);

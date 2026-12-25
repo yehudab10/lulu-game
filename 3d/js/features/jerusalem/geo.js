@@ -37,6 +37,25 @@ export function hidden(g, solids) {
 export function facing(g, [x0, x1, z0, z1], top = 12) {
     return sift(g, (p, i, ny, nx, nz) => { const x = nx > 0 ? x1 : x0, z = nz > 0 ? z1 : z0, y = ny > 0 ? top : 0; return (x - p[i]) * nx + (y - p[i + 1]) * ny + (z - p[i + 2]) * nz > 0; });
 }
+// ── a box, a post: placed straight from a ready list of corners (ci/glowup6: a whole geometry made, indexed, turned and unindexed for each of a room's
+// hundreds of them was a third of the freeze on the way in) ──
+const READY = new Map();
+function ready(key, make) {
+    let t = READY.get(key); if (t) return t;
+    const g = make(), f = g.toNonIndexed(); t = { p: f.attributes.position.array, n: f.attributes.normal.array }; g.dispose(); f.dispose();
+    if (READY.size > 400) READY.clear(); READY.set(key, t); return t;
+}
+const UNIT = () => new THREE.BoxGeometry(1, 1, 1);
+/** Scaled, turned (about x, then z, then y, as the rotate calls did), put at x, y, z. */
+function placed({ p, n }, sx, sy, sz, rx, rz, ry, x, y, z) {
+    const N = p.length, P = new Float32Array(N), Q = new Float32Array(N), cx = Math.cos(rx), ax = Math.sin(rx), cz = Math.cos(rz), az = Math.sin(rz), cy = Math.cos(ry), ay = Math.sin(ry);
+    for (let i = 0; i < N; i += 3) for (let k = 0; k < 2; k++) {
+        const A = k ? n : p; let a = A[i], b = A[i + 1], c = A[i + 2], t; if (!k) { a *= sx; b *= sy; c *= sz; }
+        if (rx) { t = b * cx - c * ax; c = b * ax + c * cx; b = t; } if (rz) { t = a * cz - b * az; b = a * az + b * cz; a = t; } if (ry) { t = a * cy + c * ay; c = -a * ay + c * cy; a = t; }
+        if (k) { Q[i] = a; Q[i + 1] = b; Q[i + 2] = c; } else { P[i] = a + x; P[i + 1] = b + y; P[i + 2] = c + z; }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(Q, 3)); return g;
+}
 export class Parts {
     constructor() { this.lists = {}; this.tris = 0; }
     /** Add geometry g (already placed) in colour `hex` to list `look`. */
@@ -53,15 +72,11 @@ export class Parts {
         return g;
     }
     box(w, h, d, x, y, z, hex, { ry = 0, rx = 0, rz = 0, look = "solid" } = {}) {
-        const g = new THREE.BoxGeometry(w, h, d);
-        if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry);
-        g.translate(x, y, z);
+        const g = placed(ready("box", UNIT), w, h, d, rx, rz, ry, x, y, z);
         return this.add(g, hex, look);
     }
     cyl(r0, r1, h, x, y, z, hex, seg = 8, { ry = 0, rx = 0, rz = 0, look = "solid", open = false, arc = Math.PI * 2 } = {}) {
-        const g = new THREE.CylinderGeometry(r0, r1, h, seg, 1, open, 0, arc);
-        if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry);
-        g.translate(x, y, z);
+        const g = placed(ready(`${r0},${r1},${h},${seg},${open},${arc}`, () => new THREE.CylinderGeometry(r0, r1, h, seg, 1, open, 0, arc)), 1, 1, 1, rx, rz, ry, x, y, z);
         return this.add(g, hex, look);
     }
     sphere(r, x, y, z, hex, { sy = 1, look = "solid", seg = 7 } = {}) {
