@@ -136,6 +136,7 @@ function openCounter(rt, place, keeperId, focus) {
         return `${kit.punchRow(place)}${gd ? (off.special ? `<span class="sp-today"> · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b></span>` : `<span class="sp-today"> · ⭐ today's special (${gd.icon}) is gone</span>`) : ""} · <small>🕐 ${kit.todayLine(place)}</small>`;
     };
     return rt.runMode({
+        orbit: true,       // (a price card, not a mini-game: the lens stays by the counter)
         start() {
             openCard({ title: TITLES[place], tiles, focus: tiles.some(t => t.id === focus) ? focus : tiles[0].id, head,
                 onFocus: id => { if (goods) goods.focus(id); }, onPoor: () => react("poor") });

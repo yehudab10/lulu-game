@@ -751,7 +751,9 @@ function updateCamera(dt) {
     if (cfg.fp) {
         // Lulu's eyes: ride along in the driver's seat, with the car's pitch and roll
         car.tilt.updateMatrixWorld(true);
-        const eye = car.stats && car.stats.eye;       // (a car whose cabin is worth seeing: a seat further back, a look further down — features/roadster)
+        // (a car whose cabin is worth seeing: a seat further back, a look further down — features/roadster · a borrowed van, truck or bus:
+        //  the first place with nothing of itself in front of it — features/foot › eyeIn; it was a black wall)
+        const se = ctx.foot ? ctx.foot.shellEye : undefined, eye = se !== undefined ? se : car.stats && car.stats.eye;
         if (eye) _v.set(0.38, eye[0], eye[1]); else _v.set(0.38, 1.68, -0.06);
         car.tilt.localToWorld(_v);
         camera.position.copy(_v);

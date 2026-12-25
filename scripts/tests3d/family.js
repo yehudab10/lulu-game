@@ -252,6 +252,7 @@ module.exports = {
       };
       if (await wed()) {
         const c1 = await g(`ctx.G.coins`);
+        t.check("out of the wedding: on the ballroom's own street", await g(`ctx.town.active`));
         t.check("the bouquet pays (first wedding today)", c1 - c0 >= 15, `${c0} → ${c1}`);
         await t.frames(30);
         if (await wed()) t.check("…a second wedding the same real day: the dancing only, no coins", (await g(`ctx.G.coins`)) === c1);
