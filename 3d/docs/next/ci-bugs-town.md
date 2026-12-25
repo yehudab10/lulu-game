@@ -22,6 +22,8 @@ that doesn't exist in the running game, events nobody sends.
 15. **One robbery cut off (the title in the middle of the till) and no robbery anywhere started again** until the page was reloaded: `RB.job` was only cleared after a wait that never ends once the room is gone. All five jobs inside rooms. Test `robbery`.
 16. **Games in rooms went on listening after she was taken out of them**: Tunkel's plates, Dr. Lulu's chair, three of the villain jobs, both safes, the boss's hands, the late-notice counter, two in the wreck. Taps scrubbed an invisible plate, number keys turned an invisible safe. New `rt.onGone(fn)` in the rooms engine. Test `kugel`.
 17. **Mottel's cases of stock said "0 each"**; they cost 34. Test `route`. (Looked at every line of text in the game that is handed a value it doesn't use: the only one.)
+18. **The bank, the realtor (and her viewings), Uncle Refael's lots, Bling Bay and the clothes shop were open on Shabbos and Yom Tov** (decided by the coordinator: shut, like the rest). They ask the same hours as the pizza shop; the map's row says shut for all the stores. Whoever is inside finishes, round the back at night is as it was, the bank takes a payment that falls due by itself, 📱 and the ATM work. New test `shabbosshut`.
+19. **A place on the map whose line changes** (Tunkel's: "half yours") said for ever what it said first.
 
 Until 25 Dec 22:15 my pages ran without the features that name themselves in a test (farm, animals, market, phonestore, soldiers, react, secretary, Manhattan and more). What was only played before that is played again.
 
@@ -33,9 +35,6 @@ Until 25 Dec 22:15 my pages ran without the features that name themselves in a t
 - 5: ilstreet/war.js `react.deed`, iltrouble/street.js `town.here`, ilstreet/life.js `foot.quiet`, read.
 
 ## Seen, not fixed
-- **Open on Shabbos** (2026-11-21, noon, Midwood, looked at door by door): Kings County Savings, Brick by Brick Realty, Uncle Refael's car lots, Refael's Bling Bay,
-  Avenue J'Adore. Shut at the same moment: the pizza shop, the bakery, the makolet, the Dent, the DMV. The five never had hours, so it's a rule to decide, not a slip to
-  fix: asked the coordinator.
 - `ruckus` was now and then red ("she winds up again"): the test lost a race with the bubbe, who walks off as the winner after her one hit. Test fixed, the game was right.
 
 ## Every feature: played, when, what was found
