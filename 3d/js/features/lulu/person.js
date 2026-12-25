@@ -14,6 +14,7 @@
 // Kept cheap: a far / off-screen Lulu updates her skeleton less often (or not at all), her shadow is ONE draw, none
 // beyond 30 m; index.js keeps a budget of how many skinned Lulus there are at once per graphics level.
 import * as THREE from "three";
+import { BODY, handsOf, clapped } from "../../core/bodysound.js";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Person, GESTURES, seatedGesture, CUFFED, poseKey, smooth01, actWeight, jumped, sitDrop, SIT_S, POSE_S } from "../../core/people.js";
@@ -182,12 +183,13 @@ export class LookPerson extends Person {
         // (animation LOD: a far or off-screen person saves the skinning work; the time it skipped is caught up at once)
         const n = this.every();
         this.skipT += dt;
-        if (this.action) { this.action.t += dt; if (this.action.t >= this.action.dur) this.action = null; }
+        if (this.action) { const a = this.action; a.t += dt; if (BODY.hand !== null && dt > 0) handsOf(this, a.name, (a.t - dt) / a.dur, a.t / a.dur); if (a.t >= a.dur) this.action = null; }
         if (n === 0 || ++this.skipN < n) return;
         if (this.over) { opts = Object.assign({}, opts, this.over); this.over = null; }
         const since = this.skipT, unseen = since > 0.6;          // (she wasn't drawn: whatever she did meanwhile is done, not acted out now)
         dt = Math.min(this.skipT, 0.25); this.skipT = 0; this.skipN = 0;
         this.t += dt;
+        if (opts.clap && BODY.hand !== null && dt > 0 && clapped(this.t - dt, this.t)) BODY.hand(this, "clap");
         const sp = opts.walk || 0;
         // target blend by speed: standing → walking → running
         let ti = 0, tw = 0, tr = 0;
@@ -420,7 +422,7 @@ export class LookPerson extends Person {
         // (off the ground: the pinned feet let go in ONE frame, and a leg that had been reaching for its spot — she jumped
         //  mid-step, or off a foot she'd just shifted — sprang 25° straight. Where the legs were is kept: poses() eases out of it)
         const H = this.legWas || (this.legWas = { t: 1, q: [0, 1, 2, 3].map(() => new THREE.Quaternion()) });
-        if (!on) { H.t = opts.air ? Math.min(1, H.t + dt * 6) : 1; for (const k of L) { k.on = false; k.w = 0; } return; }
+        if (!on) { H.t = opts.air ? Math.min(1, H.t + dt * 6) : 1; for (const k of L) { k.on = false; k.w = 0; k.up = 0; } return; }
         this.rig.parent.updateWorldMatrix(true, false);          // (her root AND every node between it and the armature: where she is NOW)
         this.ankles(_ank);
         const sc = this.obj.matrixWorld.getMaxScaleOnAxis() || 1, win = W.run > W.walk ? G.runWin : G.walkWin;
@@ -431,7 +433,7 @@ export class LookPerson extends Person {
             // on the ground: walking / running, the clip's own contact window; standing, always
             const ph = (this.cyc + (i ? 0.5 : 0) - win[0] + 1) % 1, stance = still || ph < win[1];
             if (!k.on) {
-                if (stance && k.w < 0.05) { k.on = true; k.w = 1; k.arc = 0; k.p.copy(_gv); k.p.y = this.floorY(k.p.x, k.p.z); }      // (put down ON its floor)
+                if (stance && k.w < 0.05) { k.on = true; k.w = 1; k.arc = 0; k.p.copy(_gv); k.p.y = this.floorY(k.p.x, k.p.z); if (k.up) { k.up = 0; if (BODY.foot !== null) BODY.foot(this, sp, still ? 0.3 : 1); } }      // (put down ON its floor)
             } else {
                 const far = Math.hypot(_gv.x - k.p.x, _gv.z - k.p.z) / sc;
                 // lifted · stretched too far · standing and the pose wants it elsewhere → let go (standing: a small step)
@@ -440,6 +442,7 @@ export class LookPerson extends Person {
                 const other = L[1 - i];
                 if (!stance || far > 0.45 || behind > (W.run > W.walk ? 0.4 : 0.5) * G.leg || (still && far > 0.08 && other.on && other.w > 0.99)) { k.on = false; k.arc = still ? THREE.MathUtils.clamp(far * 0.5, 0.04, 0.08) * sc : 0; k.q.copy(k.p); }
             }
+            if (!stance || k.arc) k.up = 1;          // (it left the ground: the next time it's put down is heard)
             if (!k.on) k.w = Math.max(0, k.w - dt * (k.arc ? 7 : 10));
             k.t = k.t || new THREE.Vector3();
             k.t.copy(_gv).lerp(k.on ? k.p : k.q, k.w);

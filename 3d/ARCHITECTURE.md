@@ -1379,6 +1379,11 @@ Kinds (defined by `features/feel/kinds.js`): `siren` `sirenYelp` `rotor` `ambula
 Users: law (one siren loop per lit cruiser, `spatialSirens()`; the chopper's rotor), banter (`npcHorn(kind, vol,
 beeps, obj)`), roadevents (`sfx.bell/trainHorn/jingle/honk/ambulance(…, at)`), feel (passing traffic, the
 dragging bumper, the hubcap). For an ambience bed (a town square, a fountain) use `loop(kind, {x, y, z})`.
+**What a body does — `core/bodysound.js` (ci/soundsync).** Never time a step or a clap yourself: the animation calls `BODY.foot(person, speed, how)` in
+the frame a foot comes down and `BODY.hand(person, what)` where a gesture (`act("clap")`, `sweep`, `place`, `eat`, `write` …: `HANDS`) has its contact.
+`features/life/steps.js` plays them: the ground under it outside, that room's floor inside (`score.js › FLOORS`, or a room's own `def.floorSound` =
+"wood" / "carpet" / "tile" / "concrete" / "sand" / null, or a function). A gesture whose scene plays its own `tone` / `noise` stays quiet by itself.
+Inside a room use `A.spatial.flat(kind, { gain, rate, pan })`: the positional voices are the street's. Test `soundsync`.
 **The score — the 3D game's own music (2026-11-29):** 15 tracks in `3d/assets/music/` (written for the game; 64–80 kbps,
 levelled to the root tracks; the app bundle takes the folder with `3d/assets`). `js/score.js` is the one table:
 `TRACK` (chase · sneak/tiptoe · home · shops · office · bowling · terminal), `ROOM_MUSIC` (an interiors def id → its

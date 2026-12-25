@@ -9,6 +9,7 @@
 //   scene.add(bubbe.obj);
 //   bubbe.update(dt, { walk: speed_m_s, wave: true, talk: true, cheer: false, sit: false });
 import * as THREE from "three";
+import { BODY, handsOf, clapped } from "./bodysound.js";
 import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
 import { oneDraw } from "./onedraw.js";
@@ -273,7 +274,11 @@ export class Person {
         const L = this.limbs;
         const walk = opts.walk || 0;
         const swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0;
-        if (swing) this.phase += dt * stepRate(walk, swing, L.Leg_L ? L.Leg_L.userData.basePos.y * this.obj.scale.y : 0.8);
+        if (swing) {
+            const was = this.phase; this.phase += dt * stepRate(walk, swing, L.Leg_L ? L.Leg_L.userData.basePos.y * this.obj.scale.y : 0.8);
+            // (a foot comes down where the leg is furthest forward: a quarter turn and every half one after it)
+            if (BODY.foot !== null && dt > 0 && !opts.air && !opts.sit && Math.floor(this.phase / Math.PI + 0.5) !== Math.floor(was / Math.PI + 0.5)) BODY.foot(this, walk, 1);
+        }
         const s = Math.sin(this.phase);
         const breathe = Math.sin(this.t * 2.2) * 0.015;
         const leg = swing ? stride(this.phase) * swing : 0;
@@ -313,6 +318,7 @@ export class Person {
             this.seenAt = performance.now(); this.seenN = 8;
             if (!this.inLive) { this.inLive = true; IDLE_LIVE.list.push(this); }
         }
+        if (pk & CLAP && BODY.hand !== null && dt > 0 && clapped(this.t - dt, this.t)) BODY.hand(this, "clap");
         const posed = (pk & ~(SIT | TALK)) !== 0 || air;
         this.idleSit = (pk & SIT) !== 0;
         if (IDLE.on && this.idleOn !== false && opts.idle !== false && walk <= 0.05 && !posed) {
@@ -411,6 +417,7 @@ export class Person {
             const a = this.action;
             a.t += dt;
             const k = a.t / a.dur;
+            if (BODY.hand !== null && dt > 0) handsOf(this, a.name, k - dt / a.dur, k);
             if (k >= 1) this.action = null;
             else {
                 const w = actWeight(a.t, a.dur), g = _g;

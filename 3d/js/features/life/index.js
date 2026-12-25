@@ -34,7 +34,7 @@
 import { ctx, on, hook, addMenuItem, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { L, SAVE, seasonNow, setSeasonPin, stats, soundsOn, setColdPin, LINE } from "./common.js";
-import { probe, SOUND_KINDS } from "./sounds.js";
+import { probe, measure, SOUND_KINDS } from "./sounds.js";
 import { tickSteps, stepInfo } from "./steps.js";
 import { tickPuddles, puddleInfo, forceLevel, landed, clearSites, nearestPuddle, P as PUD } from "./puddles.js";
 import { tickWind, windHide, windClear, windInfo, gust, spawnFlyer, nearestPile, WS, WIND } from "./wind.js";
@@ -155,7 +155,7 @@ ctx.life = {
         happen(kind = "") { return happen(kind); },
         puddle(kind = "") { return nearestPuddle(kind); },
         pile() { return nearestPile(); },
-        probe(kind) { return probe(kind); },
+        probe(kind) { return probe(kind); }, measure,
         /** Pin a cold day (chimney smoke) on / off (null = the device's date). */
         cold(v = true) { setColdPin(v); return v; },
         /** The nearest smoking chimney / steaming manhole ("chimney" | "manhole" | "bakery" | "pizza") → {x, y, z} | null. */

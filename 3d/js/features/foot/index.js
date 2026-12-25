@@ -1160,7 +1160,7 @@ function knockout(c, sp) {
     G.crashes = (G.crashes || 0) + 1;
     H.setHearts(G.hearts, G.maxHearts);
     H.flash();
-    A.sfxCrash(0.7);
+    A.sfxCrash(0.5);          // (a body, not a windshield)
     rumble(1, 1, 450, true);
     S.knockouts++; saveSoon();
     if (!c.ai) { c.want = 0; c.speed *= 0.4; }
@@ -1182,6 +1182,7 @@ function updateKnock(dt) {
         F.pos.x += k.vx * dt; F.pos.z += k.vz * dt;
         k.vx *= Math.exp(-2 * dt); k.vz *= Math.exp(-2 * dt);
         k.vy -= 14 * dt; k.y = Math.max(0.05, k.y + k.vy * dt);
+        if (!k.down && k.vy < 0 && k.y <= 0.05) { k.down = true; if (!ctx.skipping) A.sfxLand(0.9); }      // (she's thrown, and lands: heard when she does)
         o.rotation.x += (-1.5 - o.rotation.x) * Math.min(1, dt * 9);
     } else if (t < (k.dazed ? 1.7 : 1.15)) {      // (knocked out: a beat longer flat on her back, seeing stars)
         k.y += (0.2 - k.y) * Math.min(1, dt * 10);
@@ -2907,6 +2908,8 @@ ctx.foot = {
     /** Her feet's height (m) and the ground under her (a bench 0.55, a car's hood / roof…). */
     get height() { return F ? F.y || 0 : 0; },
     get ground() { return F ? F.ground || 0 : 0; },
+    /** She stands on a floor of the place (a step, a deck), not on a thing she climbed · how hard she last landed (0…1). */
+    get softFloor() { return !!(F && F.floor); }, get landP() { return F ? F.landP || 0 : 0; },
     /** The yaw "up on the stick" walks toward (the free camera's) — moves' roll uses it too. */
     get frameYaw() { return F ? (F.frameYaw != null ? F.frameYaw : F.h) : null; },
     /** Jump now (features/moves' slide → LONG JUMP passes { long: true, vx, vz }): applied on her next walking frame. */
