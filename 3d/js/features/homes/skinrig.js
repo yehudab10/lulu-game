@@ -16,6 +16,7 @@
 import * as THREE from "three";
 import { LAP_GLSL, BARE, clothH, clothT } from "../../core/lap.js";
 import { ctx } from "../../core/ctx.js";
+import { Groups } from "../../core/groups.js";
 import { cullCopies } from "../../core/instcull.js";
 
 const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };
@@ -254,17 +255,17 @@ export const FAR = { at: 15, stag: 2, cell: 0.05, nq: 0.7, medium: { cell: 0.055
  *  → a new BufferGeometry (position, normal, color, sp, pv, index). */
 export function thinSkin(geo, cell = 0.04, nq = 1.4) {
     const A = geo.attributes, P = A.position.array, N = A.normal.array, Cc = A.color.array, S = A.sp.array, V = A.pv.array, n = A.position.count;
-    const key = new Map(), of = new Int32Array(n);
+    const G = new Groups(12, n), K = G.k, of = new Int32Array(n);
     const acc = [];         // per cluster: [count, px, py, pz, nx, ny, nz, r, g, b, i0 (first vertex: sp / pv)]
     for (let i = 0; i < n; i++) {
-        const k = [Math.floor(P[i * 3] / cell), Math.floor(P[i * 3 + 1] / cell), Math.floor(P[i * 3 + 2] / cell),
-            S[i * 3] | 0, Math.round(S[i * 3 + 1] * 10), Math.round(S[i * 3 + 2] * 4),
-            Math.round(Cc[i * 3] * 12), Math.round(Cc[i * 3 + 1] * 12), Math.round(Cc[i * 3 + 2] * 12),
-            Math.round(N[i * 3] * nq), Math.round(N[i * 3 + 1] * nq), Math.round(N[i * 3 + 2] * nq)].join(",");
-        let c = key.get(k);
-        if (c === undefined) { c = acc.length; key.set(k, c); acc.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, i]); }
+        const j = i * 3;
+        K[0] = Math.floor(P[j] / cell); K[1] = Math.floor(P[j + 1] / cell); K[2] = Math.floor(P[j + 2] / cell);
+        K[3] = S[j]; K[4] = Math.round(S[j + 1] * 10); K[5] = Math.round(S[j + 2] * 4);
+        K[6] = Math.round(Cc[j] * 12); K[7] = Math.round(Cc[j + 1] * 12); K[8] = Math.round(Cc[j + 2] * 12);
+        K[9] = Math.round(N[j] * nq); K[10] = Math.round(N[j + 1] * nq); K[11] = Math.round(N[j + 2] * nq);
+        const was = G.n, c = G.id(); if (G.n > was) acc.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, i]);
         const a = acc[c]; of[i] = c; a[0]++;
-        for (let j = 0; j < 3; j++) { a[1 + j] += P[i * 3 + j]; a[4 + j] += N[i * 3 + j]; a[7 + j] += Cc[i * 3 + j]; }
+        for (let q = 0; q < 3; q++) { a[1 + q] += P[j + q]; a[4 + q] += N[j + q]; a[7 + q] += Cc[j + q]; }
     }
     const m = acc.length, POS = new Float32Array(m * 3), NOR = new Float32Array(m * 3), COL = new Float32Array(m * 3), SP = new Float32Array(m * 3), PV = new Float32Array(m * 4);
     acc.forEach((a, c) => {

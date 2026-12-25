@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Person } from "../../core/people.js";
 import { keep, freeMaterial } from "../../core/kept.js";
+import { FrameTime } from "../../core/groups.js";
 import { LAP_GLSL } from "../../core/lap.js";
 import { NECK, bakeSkin, skinnable, skinWorks, townSkinWanted, thinSkin, FAR } from "../homes/skinrig.js";
 
@@ -248,12 +249,15 @@ function lod(p) {
         k = d > NPC.lod.far + (was === "far" ? -h : h) ? "far" : d > NPC.lod.mid + (was === "geo" ? h : -h) ? "mid" : "geo";
     }
     if (k === (p.tier || "geo")) return;
+    if (k !== "geo" && !B[k]) { if (!THINNING.may()) return; THINNING.spend(() => tierGeo(B, k)); }          // (a street she just came to: a few figures a frame, the full one till then)
     p.tier = k;
     mesh.geometry = k === "geo" ? B.geo : tierGeo(B, k);
     NPC.lod.swaps++;
 }
 /** index.js' prerender hook. */
+const THINNING = new FrameTime(3);
 export function npcHandOff() {
+    THINNING.frame();
     for (const p of NPC.live) {
         // (out of every scene that's drawn — the town she left, a cameo put away: kept ~1 s once it's been shown, ~10 s if
         //  it was just spawned and not added yet — then it no longer counts; it comes back the moment it's updated in a scene)
