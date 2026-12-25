@@ -38,9 +38,11 @@ export const MINS = { crook: 14, flight: 8 };
 /** 🔩 The screw off the floor. */
 export const SCREW = { souvenir: 60 };
 
-/** Where the ways stand, in the site's metres: { x, z, h (which way she faces) }. Coach Springer's yard is open ground between the hangar and the stand. */
+/** 🎪 Coach Springer's yard: the lawn by mission control, open to the walk. */
+export const YARD = { x0: -1.6, x1: 27.4, z0: 79.6, z1: 88.6, wash: { x: 4.6, z: 80.4 }, balls: { x: 20.4, z: 80.7 }, sign: { x: 13, z: 79.3 } };
+/** Where the ways stand, in the site's metres: { x, z, h (which way she faces), y (what the ground is there: the concrete lies a little over the grass) }. */
 export const PLACES = {
-    tower: { x: 47, z: -58, h: 0 },
-    yard: { x: 6, z: 26, h: 0 }, floor: { x: -40, z: 20, h: 0 }, hoses: { x: 26, z: -34, h: 0 }, cable: { x: 6, z: -20, h: 0 }, desk: { x: 15, z: 8, h: 0 }, pane: { x: -30, z: 34, h: 0 },
-    mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -30, z: 60, h: 0 }, soup: { x: -36, z: -2, h: 0 }, gate: { x: -52, z: 127, h: 0 }, zev: { x: -12, z: 88, h: 0 }, ribbon: { x: 12, z: 60, h: 0 },
+    tower: { x: 47, z: -58, h: 0 }, spin: { x: 7.3, z: 83.4, h: 0, y: 0.045 }, soup: { x: 24, z: 83.6, h: 0, y: 0.045 }, wall: { x: 17.6, z: 83, h: 0, y: 0.045 }, suit: { x: 1.4, z: 83.2, h: 0, y: 0.045 },
+    sweep: { x: -76, z: 48, h: 0, y: 0.05 }, pane: { x: -51, z: 60, h: 0, y: 0.05 }, cow: { x: 14, z: 4, h: 0 }, hoses: { x: 15.5, z: -41, h: -0.72, y: 0.06 }, check: { x: 16.5, z: 48, h: 0 }, count: { x: 10, z: 48, h: 0 },
+    mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -30, z: 60, h: 0 }, crate: { x: -36, z: -2, h: 0 }, gate: { x: -52, z: 127, h: 0 }, zev: { x: -12, z: 88, h: 0 }, ribbon: { x: 12, z: 60, h: 0 },
 };

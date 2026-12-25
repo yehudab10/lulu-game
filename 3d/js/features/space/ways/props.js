@@ -20,7 +20,7 @@ export function sweepMark(F) {
     const w = F.x1 - F.x0 + 1.6, h = F.z1 - F.z0 + 1.3, m = board(w, h, 1024, (g, W, H) => {
         g.fillStyle = "#C9C2B2"; g.fillRect(0, 0, W, H); for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? "rgba(90,80,66,.05)" : "rgba(255,255,255,.06)"; const r = Math.random() * 26; g.beginPath(); g.ellipse(Math.random() * W, Math.random() * H, r, r * 0.6, Math.random() * 3, 0, 7); g.fill(); }
         g.strokeStyle = "rgba(70,62,52,.35)"; g.lineWidth = 3; for (const x of [W * 0.333, W * 0.666]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } g.strokeStyle = "#F2B93B"; g.lineWidth = 12; g.setLineDash([46, 26]); g.strokeRect(W * 0.8 / w, H * 0.65 / h, W - W * 1.6 / w, H - H * 1.3 / h); g.setLineDash([]); brooms(g, W * 0.42, H * 0.55, H * 0.2, 0.55); g.fillStyle = "rgba(35,48,58,.55)"; g.textAlign = "center"; g.font = font(H * 0.09, 800); g.fillText("SCHLEP-X", W * 0.42, H * 0.86);
-    }); m.rotation.x = -Math.PI / 2; m.position.set((F.x0 + F.x1) / 2, 0.03, (F.z0 + F.z1) / 2); m.receiveShadow = true; m.name = "SweepFloor"; return m;
+    }); m.rotation.x = -Math.PI / 2; m.position.set((F.x0 + F.x1) / 2, 0.03, (F.z0 + F.z1) / 2); m.receiveShadow = true; m.name = "SweepFloor"; m.userData.flat = "#C9C2B2"; return m;
 }
 /** The tail of the next one, being built: the round belly, the bells, four round fins, hanging over the back of the floor. */
 export function tail(F) {

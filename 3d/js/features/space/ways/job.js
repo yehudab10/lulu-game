@@ -20,9 +20,9 @@ import * as Train from "./training.js";
 export const JB = { S: null, seat: null, busy: false };
 /** Every piece of work: who asks for it, where, the game, from which rank to which. */
 export const PIECE = {
-    sweep: { who: "besen", at: "floor", run: o => Floor.sweep(o), min: 1, max: 1 }, pane: { who: "besen", at: "pane", run: Floor.pane, min: 1, max: 1 }, cow: { who: "faivish", at: "cable", run: Floor.cow, min: 1, max: 2 },
-    hoses: { who: "faivish", at: "hoses", run: Ground.hoses, min: 2, max: 2 }, check: { who: "tzenner", at: "desk", run: Ground.check, min: 2, max: 2 }, count: { who: "tzenner", at: "desk", run: Ground.count, min: 2, max: 3 },
-    spin: { who: "springer", at: "yard", run: Train.spin, min: 3, max: 3 }, soup: { who: "springer", at: "yard", run: Train.soup, min: 3, max: 3 }, wall: { who: "springer", at: "yard", run: Train.wall, min: 3, max: 3 }, suit: { who: "springer", at: "yard", run: Train.suit, min: 3, max: 3 },
+    sweep: { who: "besen", at: "sweep", run: o => Floor.sweep(o), min: 1, max: 1 }, pane: { who: "besen", at: "pane", run: Floor.pane, min: 1, max: 1 }, cow: { who: "faivish", at: "cow", run: Floor.cow, min: 1, max: 2 },
+    hoses: { who: "faivish", at: "hoses", run: Ground.hoses, min: 2, max: 2 }, check: { who: "tzenner", at: "check", run: Ground.check, min: 2, max: 2 }, count: { who: "tzenner", at: "count", run: Ground.count, min: 2, max: 3 },
+    spin: { who: "springer", at: "spin", run: Train.spin, min: 3, max: 3 }, soup: { who: "springer", at: "soup", run: Train.soup, min: 3, max: 3 }, wall: { who: "springer", at: "wall", run: Train.wall, min: 3, max: 3 }, suit: { who: "springer", at: "suit", run: Train.suit, min: 3, max: 3 },
     flight: { who: "tzenner", at: "tower", min: 4, max: 5 },
 };
 export const ROW = {
@@ -107,9 +107,13 @@ export async function sellScrew() { const S = JB.S; if (S.screw !== "kept") retu
 /** What each of them has about the job. */
 export function offers(at, who) {
     if (!SWITCH.on || !EN.live("space")) return []; const r = rank(), S = JB.S, L = []; const add = (id, label, act) => L.push({ id, label, act });
-    if (at === "hangar") { if (!r) add("apply", JOB.row, () => apply(who === "faivish" ? "faivish" : "besen")); else if (r <= 2) add("shift", "Start my shift", () => shift(r === 1 ? "besen" : "faivish")); if (S.screw === "kept") add("screw", "Give Faivish the screw", giveScrew); if (r) add("quit", "Quit the job", () => quit("besen")); }
-    if (at === "yard") { if (r === 3) add("shift", "Start training", () => shift("springer")); else if (r === 2 || r === 1) add("ask", "Ask about training", () => tell("springer", r === 2 ? NOTYET.ground(Math.max(1, UP.ground - S.ground)) : JOB.yardNo, "no")); else if (r > 3) add("again", "Sit in the chair again", () => Train.spin()); }
-    if ((at === "control" || at === "tower") && r >= 4) add("shift", "Start my flight", () => shift("tzenner")); if (at === "control" && r === 2) add("shift", "Start my shift", () => shift("tzenner")); if (at === "fence" && S.screw === "kept") add("sell", `Sell the screw · ${SCREW$.souvenir} 💰`, sellScrew);
+    const by = who => { L[L.length - 1].who = who; };      // (site/folk.js shows everybody only their own)
+    if (at === "hangar") {
+        if (!r) for (const w of ["besen", "faivish"]) { add("apply", JOB.row, () => apply(w)); by(w); } else if (r <= 2) { const w = r === 1 ? "besen" : "faivish"; add("shift", "Start my shift", () => shift(w)); by(w); }
+        if (S.screw === "kept") { add("screw", "Give him the screw", giveScrew); by("faivish"); } if (r) { add("quit", "Quit the job", () => quit("besen")); by("besen"); }
+    }
+    if (at === "yard" || at === "tower") { if (r === 3) add("shift", "Start training", () => shift("springer")); else if (r === 2 || r === 1) add("ask", "Ask about training", () => tell("springer", r === 2 ? NOTYET.ground(Math.max(1, UP.ground - S.ground)) : JOB.yardNo, "no")); else if (r > 3) add("again", "Sit in the chair again", () => Train.spin()); if (r) by("springer"); }
+    if (at === "control") { if (r >= 4) add("shift", "Start my flight", () => shift("tzenner")); else if (r === 2) add("shift", "Start my shift", () => shift("tzenner")); if (r === 2 || r >= 4) by("tzenner"); } if (at === "fence" && S.screw === "kept") add("sell", `Sell the screw · ${SCREW$.souvenir} 💰`, sellScrew);
     if (at === "yitta" && r >= 3) add("yitta", "Ask how it's going", async () => { S.rival = Math.max(S.rival, 1); await tell("yitta", r === 3 ? YITTA.nice : YITTA.up, "sigh"); });
     return L;
 }

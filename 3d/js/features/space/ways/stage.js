@@ -12,6 +12,7 @@ import { coachOff } from "../../../core/coach.js";
 import { save3d } from "../../../core/save.js";
 import { tone, noise } from "../../interiors/fx.js";
 import { WHO } from "../data.js";
+import { siteDebug } from "../site/index.js";
 import { ZEV } from "../../dealers/data.js";
 import { MORE, UI } from "./ways-lines.js";
 
@@ -44,7 +45,7 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 
 /** A person of the scene: stands, turns, talks, walks where he is told. In the scene's metres. */
 class Cast {
-    constructor(S, id, at) { const d = this.d = PEOPLE[id]; this.id = id; this.S = S; this.p = spawnPerson(d.key, { colors: d.colors, scale: d.scale || 1 }); this.at = { x: at.x, z: at.z, h: at.h || 0, y: at.y || 0 }; this.opts = {}; this.walk = null; this.talkT = 0; this.p.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.G.add(this.p.obj); this.place(0); const real = (S.site && S.site.person && S.site.person(id)) || OURS[id]; if (real && real.obj && real.obj.visible) { real.obj.visible = false; this.real = real.obj; } }
+    constructor(S, id, at) { const d = this.d = PEOPLE[id]; this.id = id; this.S = S; this.p = spawnPerson(d.key, { colors: d.colors, scale: d.scale || 1 }); this.at = { x: at.x, z: at.z, h: at.h || 0, y: at.y || 0 }; this.opts = {}; this.walk = null; this.talkT = 0; this.p.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.G.add(this.p.obj); this.place(0); this.back = away(id); }
     place(dt) { const o = this.p.obj; let v = 0; if (this.walk) { const w = this.walk, dx = w.x - this.at.x, dz = w.z - this.at.z, l = Math.hypot(dx, dz); if (l < 0.06) { this.walk = null; if (w.h != null) this.at.h = w.h; if (w.then) w.then(); } else { v = Math.min(w.v || 1.5, l / Math.max(dt, 1e-3)); this.at.x += dx / l * v * dt; this.at.z += dz / l * v * dt; this.at.h = Math.atan2(dx, dz); } } o.position.set(this.at.x, this.at.y, this.at.z); if (dt > 0) o.rotation.y += wrap(this.at.h - o.rotation.y) * Math.min(1, dt * 8); else o.rotation.y = this.at.h; return v; }
     /** Something in the left hand, held before them (the right one talks): kit → void. `o`: { x, y, z, rx } in front of them. */
     hold(fn, o = {}) { this.prop = this.S.thing(fn, "SpaceHeld"); this.po = Object.assign({ x: 0.1, y: 1.12, z: 0.33, rx: -0.55 }, o); return this; }
@@ -57,11 +58,11 @@ class Cast {
     say(t, sec = 2.4) { this.talkT = sec * 0.7; this.S.quiet(); try { ctx.foot.say(this.p.obj, pick(t), sec, this.sayY ? { own: true, y: this.sayY } : { own: true }); } catch (e) { /* no bubbles */ } }
     act(g, d) { this.p.act(g, d); }
     go(x, z, o = {}) { this.walk = Object.assign({ x, z }, o); }
-    off() { if (this.real) this.real.visible = true; this.p.obj.removeFromParent(); }
+    off() { this.back(); this.p.obj.removeFromParent(); }
 }
 
 /** The scene's kit for the game that runs in it. */
-class Stage {
+export class Stage {
     constructor(o, F) {
         this.o = o; this.F = F; this.me = F.lulu; this.site = ctx.space.site; this.t = 0; this.over = 0; this.res = undefined; this.cast = []; this.junk = []; this.stay = !!o.stay; this.shake = 0; this.her = { x: 0, z: 1, y: 0, h: Math.PI, opts: {}, v: 0 };
         const f = this.f = ctx.space.frame(), a = o.at, w = f.w(a.x, a.y || 0, a.z), G = this.G = new THREE.Group(); G.name = "SpaceWay_" + o.id; G.position.copy(w); G.rotation.y = f.h + (a.h || 0); G.updateMatrixWorld(true); ctx.scene.add(G);
@@ -101,20 +102,25 @@ function read(S, dt, P) {
     I.press = !!(P && (P.interact || P.confirm)) || ptr.tap; ptr.tap = false; I.hold = !!input.interactHeld || ptr.down; I.left = !!(P && (P.navLeft || P.left)); return I;
 }
 
+/** Take a scene apart: its own pictures and shapes go first (disposeObj takes things off S.G, and what is off it isn't found any more). */
+export function strip(S) {
+    const own = m => { if (!m.isMesh || !m.userData.own) return; m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); for (const t of [].concat(m.material)) { if (t.map) t.map.dispose(); t.dispose(); } };
+    S.G.traverse(own); for (const g of S.junk) g.traverse(own); for (const c of S.cast) { c.p.obj.traverse(own); c.off(); } for (const g of S.junk) disposeObj(g); S.G.removeFromParent();
+}
+
 /**
  * Play one scene. o: { id, at: { x, z, h } (the site's metres), build(S), start?(S), step(S, dt, I) → sets S.end(result), cam(S, tall) → { from: [x,y,z], look, fov, rate },
  *   bot(S, I, q): a pair of hands of quality q (writes I), word: the ✋'s one word, stay: no walking away, hang: how long the last picture stays, end?(S) }
  * → the result | null (she left)
  */
 export function play(o) {
+    if (X.sketch) { X.sketch(o); return Promise.resolve(null); }      // (yard.js asks what stands there, nobody plays)
     return new Promise(done => {
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (!F || X.on || ctx.state !== "footRun") return done(null);
         const S = X.on = new Stage(o, F); X.last = S; document.body.classList.add("space-way"); F.coached = false; coachOff(); Object.assign(ptr, { down: false, tap: false, hover: false, moved: 0 }); let shut = false; if (ctx.G) ctx.G.hint = null; F.hintT = 0; if (ctx.foot.clearSay) ctx.foot.clearSay(F.lulu.obj);
         const quit = v => {
             if (shut) return; shut = true; if (v === undefined || v === null) S.quiet(); if (X.on === S) { X.on = null; document.body.classList.remove("space-way"); } H.prompt(""); try { if (o.end) o.end(S); } catch (e) { console.error("[space] scene end", e); } S.noHand(); if (S.undress) { S.undress(); S.undress = null; } if (S.me.obj) { S.me.obj.visible = true; S.me.obj.rotation.x = S.me.obj.rotation.z = 0; }
-// (the scene's own pictures and shapes go first: disposeObj takes things off S.G, and what is off it isn't found any more)
-            const own = m => { if (!m.isMesh || !m.userData.own) return; m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); for (const t of [].concat(m.material)) { if (t.map) t.map.dispose(); t.dispose(); } };
-            S.G.traverse(own); for (const g of S.junk) g.traverse(own); for (const c of S.cast) { c.p.obj.traverse(own); c.off(); } for (const g of S.junk) disposeObj(g); S.G.removeFromParent(); done(v === undefined ? null : v);
+strip(S); done(v === undefined ? null : v);
         };
         if (o.wear) S.undress = o.wear(S.me);
         try { o.build(S); if (o.start) o.start(S); } catch (e) { console.error("[space] scene", o.id, e); quit(null); return; }
@@ -152,10 +158,14 @@ export const calm = () => { try { return !!(save3d.settings && save3d.settings.c
 export async function need(...keys) { const k = keys.filter(q => !models[q]); if (k.length) try { await ensureModels(k); } catch (e) { /* it comes later */ } }
 
 // ── a line said to her, face to face (the talk camera frames them when the person stands there) ──
-const stands = id => { try { const s = ctx.space.site, r = s.person && s.person(id); if (r) return r; } catch (e) { /* */ } return OURS[id] || null; };
+/** Whoever has a place on the site stands there for everybody (site/folk.js); ours: Yitta and Getsh (folk.js). */
+export const stands = id => { try { const s = ctx.space.site, r = (s.person && s.person(id)) || (siteDebug.R.folk && siteDebug.R.folk.p[id]); if (r) return r; } catch (e) { /* */ } return OURS[id] || null; };
+/** Nobody is in two places: while a scene has its own copy of somebody, the one who stands about is gone. → put them back */
+function away(id) { const k = siteDebug.R.folk; if (k && k.p[id]) { k.off = k.off || {}; k.off[id] = (k.off[id] || 0) + 1; k.p[id].obj.visible = false; return () => { k.off[id]--; }; } const o = OURS[id] && OURS[id].obj; if (!o || !o.visible) return () => {}; o.visible = false; return () => { o.visible = true; }; }
+const close = id => { const p = stands(id), me = ctx.foot && ctx.foot.debug.F.pos; return p && p.obj && p.obj.visible && me && Math.hypot(p.obj.position.x - me.x, p.obj.position.z - me.z) < 7 ? p : null; };
 export const OURS = {};
-const how = id => { const d = PEOPLE[id]; return { emoji: d.emoji, color: d.colors.Top, person: stands(id) || undefined }; };
-export const tell = async (id, t, act) => { const p = stands(id); if (act && p && p.act) p.act(act); return X.quick ? 0 : dlgSay(PEOPLE[id].name, pick(t), how(id)); };
+const how = id => { const d = PEOPLE[id]; return { emoji: d.emoji, color: d.colors.Top, person: close(id) || undefined }; };
+export const tell = async (id, t, act) => { const p = close(id); if (act && p && p.act) p.act(act); return X.quick ? 0 : dlgSay(PEOPLE[id].name, pick(t), how(id)); };
 export const ask = (id, t, list) => X.pick != null ? Promise.resolve(X.pick) : choose(PEOPLE[id].name, pick(t), list, how(id));
 
 /** A flat picture made by a drawing function (thrown away with the scene). */
