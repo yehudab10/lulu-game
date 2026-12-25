@@ -30,6 +30,9 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
     `bigjobs/room`, `subway/acts`, `dealers/schlep`, `useit`, `abroad.clockOf`, `ilstreet`, `whatsnew`)
 22. **On Yom Kippur Tel Aviv danced**: the beach was full, the bars sold and the floor had its DANCE. That one day it is quiet by Israel's clock. (`jerusalem/clock.js › kippurIL`, `telaviv/night.js`)
 23. **Ima's text named the wrong hour** ("It's 4 a.m. here" at noon in New York): it reads her own clock now; on Shabbos nobody sends Lulu to the tram, and a room without a title no longer says "undefined". (`abroad/index.js`, `ilhotel/rooms.js`, `interiors/engine.js`)
+24. **The whole picture a wall, no Lulu** (every ✋ of both cities looked at from four sides, the lens held against what stands before it): her back to a stall of the shuk, to Mrs. Ganz's garden wall, to Jaffa Gate, to the Kotel's side walls, to the Sababa Sands' doors, by the building site's fence and under its booth's roof. Their stones were circles too thin for the lens to count as a wall (`tall` now says so), two had a gap; Jaffa Gate's towers were hollow, she walked right in. (`foot/jump.js`, `jerusalem/oldcity.js`, `shuk.js`, `index.js`, `sem/campus.js`, `dinner/index.js`, `ilhotel/outside.js`, `onpaper/site.js`; check in `jerusalem`)
+25. **Rothschild's fig trees and Jerusalem's trees and tram poles hid her**: they are cut away between the lens and her now, like every tree at home. (`jerusalem/geo.js › thin`)
+26. **The lost tour's own picture had the BEN YEHUDA sign in front of it**, Josh behind it: the shot is only taken from where everybody can be seen. (`purpose/tourjob.js`)
 
 ## Feature by feature (played how · found)
 | feature | played | found |

@@ -223,6 +223,20 @@ module.exports = {
       await t.frames(5);
     });
 
+    // the lens stays on her side of a wall: with her back to a stall of the shuk, to Jaffa Gate's tower or to the Kotel itself the whole
+    // picture was the wall's back (their stones were circles too thin for the lens to count); and the towers aren't hollow
+    await step("walls", async () => {
+      const at = (x, z, h) => t.L(`import("./js/features/town/plan.js").then(m => { const C = __lulu3d.ctx, w = m.toWorld(${x}, ${z}, {}), F = C.foot.debug.F, y = ${h} + m.PL.ROT; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.copy(F.pos); F.h = F.camYaw = F.lulu.obj.rotation.y = y; if (C.cam.free) { C.cam.free.yaw = y; C.cam.snap(); C.cam.free.yaw = y; } return true; })`);
+      const hid = () => t.L(`import("three").then(T => { const C = __lulu3d.ctx, F = C.foot.debug.F, a = C.camera.getWorldPosition(new T.Vector3()), list = []; C.scene.traverseVisible(o => { if (o.isMesh && /^Jlm_/.test(o.name)) list.push(o); });
+        return [0.75, 1.4].map(y => { const d = new T.Vector3(F.pos.x, y, F.pos.z).sub(a), L = d.length(), r = new T.Raycaster(a, d.normalize(), 0, L - 0.4), h = r.intersectObjects(list, false)[0]; return h ? h.object.name + "@" + h.distance.toFixed(1) + "/" + L.toFixed(1) : 0; }); })`);
+      const L = await g(`ctx.jerusalem.debug.shuk.lane()`), out = {};
+      for (const [n, x, z, h] of [["a stall", -51, L.z - L.front + 0.5, 0], ["the stall across", -30, L.z + L.front - 0.5, Math.PI], ["behind the stalls", -20, L.z - L.back - 1.2, Math.PI], ["Jaffa Gate", -4, 262, Math.PI], ["the Kotel", -30, 398, Math.PI]]) { await at(x, z, h); await t.frames(60); const q = await hid(); out[n] = q[0] && q[1] ? q : "seen"; }
+      t.check("her back to a wall of Jerusalem: Lulu is in the picture, not the wall's back", Object.values(out).every(v => v === "seen"), JSON.stringify(out));
+      await at(-4.4, 262, 0); await t.stick(0, -1); await t.frames(120); await t.stick(0, 0); await t.frames(6);
+      const z = await t.L(`import("./js/features/town/plan.js").then(m => m.toLocal(__lulu3d.ctx.foot.pos.x, __lulu3d.ctx.foot.pos.z).z)`);
+      t.check("…and she can't walk into the gate's towers", z < 264.4, z.toFixed(2));
+    });
+
     // 🚑 out of hearts in Jerusalem: stage 1's one rule (features/abroad › medic) — never an American ER
     await step("er", async () => {
       await t.L(`import("./js/core/ctx.js").then(m => { window.__med = null; window.__us = false; m.on("abroad:medic", e => { window.__med = e; }); m.on("town:enter", e => { if (e && e.id && e.id !== "jerusalem") window.__us = true; }); })`);

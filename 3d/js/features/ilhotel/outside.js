@@ -133,6 +133,7 @@ function grand(group, P, own) {
     const step = 2.0, r = 1.1;
     for (let u = u0; u <= u1 + 0.01; u += step) { if (Math.abs(u - cu) < 1.7) continue; cols.push([u - cu, -0.9, r]); cols.push([u - cu, -D + 0.9, r]); }
     for (let n = -D + 0.9; n <= -0.9 + 0.01; n += step) { cols.push([u0 - cu + 0.6, n, r]); cols.push([u1 - cu - 0.6, n, r]); }
+    cols.push([0, -1.5, r]);          // (behind the doors: the lens stays out too)
     // (the frame's x was the lot's own; the place's group is centred on the door → shift everything by −cu along x)
     return finish(group, A, W, 0, cols, F);
 }
@@ -198,6 +199,7 @@ function tower(group, P, own) {
     const step = 2.0, r = 1.1;
     for (let u = cu - Wd / 2; u <= cu + Wd / 2 + 0.01; u += step) { if (Math.abs(u - cu) < 1.7) continue; cols.push([u - cu, -0.9, r]); cols.push([u - cu, -D + 0.9, r]); }
     for (let n = -D + 0.9; n <= -0.9 + 0.01; n += step) { cols.push([-Wd / 2 + 0.6, n, r]); cols.push([Wd / 2 - 0.6, n, r]); }
+    cols.push([0, -1.5, r]);          // (…and behind the doors: the lens slipped in through their gap as she turned away from them, nothing but the painted lobby in the picture)
     return finish(group, A, W, 0, cols, F);
 }
 
