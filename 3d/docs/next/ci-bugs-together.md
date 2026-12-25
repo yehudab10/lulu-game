@@ -23,8 +23,13 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 16 | "Play with a friend: send a link" (title, that card, 📍 Nearby) opened a group and gave her no link | only 👯 › Add a friend did both (`party › hostAndInvite`) | `deadlink` |
 | 17 | Two friends who both opened an old link waited for each other for good ("Joining the party…") | nobody led, and nobody could (`party/net.js › electHost`) | `deadlink` |
 | 18 | Wrong words: "Leave the group: you go home" (she stays where she is), "other players show up see-through" (they don't) | from before the rules changed | read |
+| 19 | A player blocked while the server couldn't be reached was blocked on that one device only, for good; an unblock made then came back | marked as sent before it was (`friends/server.js`) | `accountsfriends` (the unblock shown red on main, the block by reading) |
+| 20 | Taken in together: in the arrest scene the friend wore MY clothes | nothing said about clothes means the player's own (`law/crew.js › escortPerson`) | `crimefriends` |
+| 21 | A rich player at home who leads a game: friends saw a car in her living room, no clothes, no name | the update was longer than the relay takes, and everything went at once (`party/net.js › BULKY`) | `partyfreeze` |
 
 ## Suspicions, not a bug or not reproduced
+- A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
+- Two friends who own the same home, with the world-wide registry off: whoever says the earlier date keeps it, on her word. Only then, and the coins come back. Left as it is.
 
 ## Every feature: played how, when, what was found
 | feature | played |
@@ -93,7 +98,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | finance | |
 | foot | |
 | fresh | |
-| friends | |
+| friends | 2–3 pages 12-25: list, join, jobs for two, blocks; #11, #19 |
 | fuel | |
 | gala | |
 | gallery | |
@@ -141,18 +146,18 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | misrad | |
 | missing | |
 | moves | |
-| multiplayer | |
+| multiplayer | 2–3 pages 12-25: EVERYONE beside a group, leaving a group; #9 |
 | native | |
 | netping | |
 | nozoom | |
 | onegame | |
 | oneinch | |
 | onpaper | |
-| openworld | |
+| openworld | 3 pages 12-25: games, joining, rides; #2, #5–8, #10 |
 | outwork | |
 | parking | |
 | partners | |
-| party | |
+| party | 2–4 pages 12-25: links, codes, reloads, leader changes, standing still; #1, #4, #9, #15–17, #21 |
 | perks | |
 | pets | |
 | phone | |
@@ -195,7 +200,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | tamper | |
 | telaviv | |
 | timessq | |
-| together | |
+| together | 2–3 pages 12-25: rooms, doors, pointers (tests), rides; #6–8 |
 | town | |
 | trade | |
 | underworld | |

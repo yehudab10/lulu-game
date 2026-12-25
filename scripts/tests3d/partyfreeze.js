@@ -53,6 +53,14 @@ async function netChecks(t) {
       const all = [X, Y, Z].map(M => JSON.stringify(Object.entries(M.N.A.fin || {}).sort()));
       t.check("the old host's own finish isn't lost when she wakes up replaced: three times on every screen", hosts() === 1 && all.every(a => a === all[0]) && JSON.parse(all[0]).length === 3, all[0] + (all.every(a => a === all[0]) ? "" : " ≠ " + all.slice(1)));
     }),
+    room(async ({ X, Y }) => {
+      // (very rich, at home, leading a game: more than the relay takes in one update)
+      const V = { f: [0, 0, 0], ot: "lk_blouse,mw_skirt,lk_tights,mw_sneakers,lk_coat,mw_bag,3a5", un: "a".repeat(56), in: ["ownHome", "midwood:-178:240", 123, -456, 157, 0], pr: ["in", "🏠", "in her own home"],
+        re: Array.from({ length: 10 }, (_, i) => `m-${178 + i},${240 + i},1h3k`), rd: Array.from({ length: 10 }, (_, i) => `-${178 + i},${240 + i}:3a52b1c4d21`), ps: Array.from({ length: 6 }, (_, i) => `${178 + i}:-240|grocery|a3b2c5d1e4f2`), gw: Array.from({ length: 13 }, (_, i) => `p${i},-${1200 + i},145,-${300 + i},157,3`) };
+      for (const k in V) X.setX(k, V[k]); X.setA({ k: "roam", id: 5, ph: "go", t0: 1, seed: 3123456789, ps: X.members(), fin: {}, arr: {}, g: { k: "photo", ps: X.members(), spots: Array.from({ length: 6 }, () => ({ x: 1234.5, z: -1234.5, name: "The Kosher Pizza Palace", icon: "🍕" })) } });
+      await sleep(1200); const x = (Y.N.players.get(X.N.uid) || {}).x || {};
+      t.check("too much for one update: friends still know what she wears, her name, that she walks and where she is", ["f", "ot", "un", "in", "pr"].every(k => JSON.stringify(x[k]) === JSON.stringify(V[k])), Object.keys(x).join() + `, ${X.N.maxLen} long`);
+    }),
     room(async ({ X, Y, Z, still }) => {
       const got = []; X.onHostEvent((u, k, a) => { if (k === "say") got.push(a[0]); });
       for (let i = 1; i <= 5; i++) Y.sendEvent("say", i);

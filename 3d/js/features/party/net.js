@@ -598,6 +598,8 @@ function hostTick(t) {
     if (keep.length !== N.roster.length) { N.roster = keep; N.urgent = true; emit("party:roster", {}); }
 }
 
+/** Extras a friend can do without for a while, the first to go first: the people in a house she visits, her pictures, her rooms, shelves, homes, … */
+const BULKY = ["hv", "gw", "rd", "ps", "hr", "ya", "wk", "re", "fam", "nc", "da", "pl", "cal"];
 function sendSnap(t, noPose = false) {
     N.lastSendAt = t;
     N.sends.push(t);
@@ -634,7 +636,9 @@ function sendSnap(t, noPose = false) {
         d.H = H;
     }
     let s = JSON.stringify({ t: "s", d });
-    if (s.length > 1900 && d.x?.hv) { delete d.x.hv; s = JSON.stringify({ t: "s", d }); }
+    // (too long for the relay: what she owns goes first, one thing after the other, never how she looks and moves. All of it went at once: a rich
+    //  player at home who led a game was a car standing in her living room, without clothes or a name)
+    if (hasXk) for (const k of BULKY) { if (s.length <= 1900) break; if (d.x[k] != null) { delete d.x[k]; s = JSON.stringify({ t: "s", d }); } }
     if (s.length > 1900 && d.x && hasXk) { d.x = Object.assign({}, N.extra, { pr: xk.pr }); s = JSON.stringify({ t: "s", d }); }   // the bulky extras go first (presence stays)
     // (the one-off broadcasts are the last to go: a ring's "pzs", a claim — repeated extras come back next packet)
     if (s.length > 1900 && d.x) { delete d.x; s = JSON.stringify({ t: "s", d }); N.slim = (N.slim | 0) + 1; }
