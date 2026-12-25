@@ -79,10 +79,11 @@ module.exports = {
       await t.L(`__lulu3d.ctx.interiors.${id}.enter({})`).catch(() => {});
       if (!await t.until(`window.__interiors.room && __interiors.room.ready && __interiors.room.def.id === "${id}" && __lulu3d.ctx.view`, "in " + id, 60000)) continue;
       await t.frames(20); const a = await t.L(`__lulu3d.ctx.life.info().steps.room`), n0 = await t.L(`import("./js/audio.js").then(A => A.spatial.stats().flat)`);
+      const rdy = await t.L(`import("./js/audio.js").then(A => A.audio.ready)`); t.check(`she is inside (${id})`, await t.L(`!!__interiors.room && __lulu3d.state === "interior"`));      // (asked before she walks: the way back can take her out of the door)
+      const tn = await t.L(`__lulu3d.ctx.life.info().tone`); t.check(`…and the room has its air (${tn.kind}), a few nodes`, !rdy || tn.on && tn.level > 0 && tn.nodes <= 5, JSON.stringify(tn));
+      if (id === "luluHome") { await t.L(`(__lulu3d.ctx.atmos.debug.weather("rain", 1, true), 1)`); await t.frames(4); const w = await t.L(`__lulu3d.ctx.life.info().tone`); await t.L(`(__lulu3d.ctx.atmos.debug.weather("clear", 1, true), 1)`); await t.frames(4); const v = await t.L(`__lulu3d.ctx.life.info().tone`); t.check("rain outside is heard on the windows, and stops with it", !rdy || w.rain > 0 && v.rain === 0, JSON.stringify([w, v])); }
       for (const [x, y] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { await t.stick(x, y); await t.frames(18); } await t.stick(0, 0); await t.frames(6);
       const b = await t.L(`__lulu3d.ctx.life.info().steps`), n1 = await t.L(`import("./js/audio.js").then(A => [A.spatial.stats().flat, A.audio.ready])`);
-      const tn = await t.L(`__lulu3d.ctx.life.info().tone`); t.check(`…and the room has its air (${tn.kind}), a few nodes`, !n1[1] || tn.on && tn.level > 0 && tn.nodes <= 5, JSON.stringify(tn));
-      if (id === "luluHome") { await t.L(`(__lulu3d.ctx.atmos.debug.weather("rain", 1, true), 1)`); await t.frames(4); const w = await t.L(`__lulu3d.ctx.life.info().tone`); await t.L(`(__lulu3d.ctx.atmos.debug.weather("clear", 1, true), 1)`); await t.frames(4); const v = await t.L(`__lulu3d.ctx.life.info().tone`); t.check("rain outside is heard on the windows, and stops with it", !n1[1] || w.rain > 0 && v.rain === 0, JSON.stringify([w, v])); }
       t.check(`inside (${id}) her steps are heard, on ${floor}`, b.room - a >= 2 && b.last === floor && (!n1[1] || n1[0] > n0), JSON.stringify({ a, b: b.room, last: b.last, n0, n1 }));
       await t.L(`(__interiors.room && __interiors.room.leave && __interiors.room.leave(), 1)`).catch(() => {}); await t.until(`!window.__interiors.room`, "out again", 20000);
     }
