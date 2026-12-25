@@ -111,3 +111,45 @@ export function glow(o = {}) {
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = o.order ?? 6; mesh.visible = false; mesh.name = "Space_glow";
     return { mesh, u, set(k, size) { mesh.visible = k > 0.004; u.uK.value = k; u.uSize.value = size; }, dispose() { mesh.removeFromParent(); g.dispose(); m.dispose(); } };
 }
+
+// ── the ribbon: one unbroken column from the ground up to whoever is making it, under the puffs. A strip that turns to the eye, widening and drifting the way they do. ──
+const RV = /* glsl */`
+attribute vec4 aC; attribute vec4 aW; uniform float uT, uLift, uFar; uniform vec3 uWind, uHead, uFire; uniform float uFireR, uFireK; varying vec2 vQ; varying float vA, vHot, vY; varying vec3 vR, vU, vF;
+#include <fog_pars_vertex>
+void main() {
+    float t = uT - aC.w, live = step(0.0, t); t = max(t, 0.0); vec3 c = live > 0.5 ? aC.xyz : uHead; vec3 wv = uWind * t * t / (t + 6.0); wv.y += uLift * t; float wob = aW.y; c += wv + vec3(sin(wob * 3.1), 0.0, cos(wob * 2.3)) * aW.x * 0.16 * (1.0 - exp(-0.1 * t));
+    float w = mix(aW.x * 0.34, aW.x * 1.5, 1.0 - exp(-0.13 * t)) * mix(0.3, 1.0, smoothstep(0.0, 1.1, t));
+    vec4 m = modelMatrix * vec4(c, 1.0), mvPosition = viewMatrix * m; vec3 tan = normalize((viewMatrix * modelMatrix * vec4(aW.z, sqrt(max(0.0, 1.0 - aW.z * aW.z - aW.w * aW.w)), aW.w, 0.0)).xyz), eye = normalize(mvPosition.xyz), side = cross(tan, eye); side /= max(0.25, length(side));
+    float df = distance(c, uFire); vHot = uFireK * exp(-df * df / (uFireR * uFireR)); if (uFar > 0.0) { float ff = uFar / max(uFar, length(mvPosition.xyz)); mvPosition.xyz *= ff; w *= ff; } mvPosition.xyz += side * position.x * w;
+    vQ = vec2(position.x, aW.y); vY = aC.y; vA = smoothstep(0.0, 0.35, t) * (1.0 - smoothstep(34.0, 88.0, t)); vR = (vec4(side, 0.0) * viewMatrix).xyz; vF = (vec4(-eye, 0.0) * viewMatrix).xyz;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+}`;
+const RF = /* glsl */`
+uniform sampler2D uNoise; uniform vec3 uSun, uLit, uShade, uHot; uniform float uT, uAlpha, uFogK; varying vec2 vQ; varying float vA, vHot, vY; varying vec3 vR, vU, vF;
+#include <fog_pars_fragment>
+void main() {
+    float n = texture2D(uNoise, vec2(vQ.x * 0.24 + 0.5, vQ.y * 0.31 - uT * 0.004)).r, m = texture2D(uNoise, vec2(vQ.x * 0.5, vQ.y * 0.9 + uT * 0.006)).g; float x = abs(vQ.x), a = smoothstep(1.0, 0.42, x + (n - 0.5) * 1.1 + (m - 0.5) * 0.35) * smoothstep(1.0, 0.86, x) * vA; if (a < 0.004) discard;
+    float q = clamp(vQ.x + (n - 0.5) * 0.9, -1.0, 1.0); vec3 nn = normalize(vR * q + vF * sqrt(max(0.05, 1.0 - q * q)) + vec3(0.0, (m - 0.5) * 1.1, 0.0)); float l = dot(nn, uSun) * 0.5 + 0.5; vec3 c = mix(uShade, uLit, l * l * (3.0 - 2.0 * l)) * (0.86 + 0.28 * m); c += uHot * vHot * (0.45 + 0.6 * m);
+    gl_FragColor = vec4(c, a * uAlpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #ifdef USE_FOG
+        #ifdef FOG_EXP2
+            float ff = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+        #else
+            float ff = smoothstep(fogNear, fogFar, vFogDepth);
+        #endif
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, ff * uFogK);
+    #endif
+}`;
+/** L = [{ p: [x, y, z], birth, w (half its width when grown) }] from the ground up. u is shared by name with puffs' (the same light on both): pass theirs. */
+export function ribbon(L, U, o = {}) {
+    const n = L.length, X = new Float32Array(n * 6), C = new Float32Array(n * 8), W = new Float32Array(n * 8), ix = []; let v = 0; for (let i = 0; i < n; i++) { const a = L[Math.max(0, i - 1)].p, b = L[Math.min(n - 1, i + 1)].p, d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; if (i) v += Math.hypot(...L[i].p.map((q, k) => q - L[i - 1].p[k])) / (L[i].w * 2); for (let s = 0; s < 2; s++) { const k = i * 2 + s; X[k * 3] = s ? 1 : -1; C.set([...L[i].p, L[i].birth], k * 4); W.set([L[i].w, v, (b[0] - a[0]) / d, (b[2] - a[2]) / d], k * 4); } if (i) ix.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(X, 3)); g.setAttribute("aC", new THREE.BufferAttribute(C, 4)); g.setAttribute("aW", new THREE.BufferAttribute(W, 4)); g.setIndex(ix);
+    const u = Object.assign({}, U, { uHead: { value: new THREE.Vector3() }, uAlpha: { value: o.alpha ?? 0.8 }, uLift: { value: o.lift ?? 0 } }), m = new THREE.ShaderMaterial({ vertexShader: RV, fragmentShader: RF, uniforms: u, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, name: "SpaceRibbon" }), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = o.order ?? 2; mesh.name = o.name || "Space_ribbon"; return { mesh, u, dispose() { mesh.removeFromParent(); g.dispose(); m.dispose(); } };
+}
+/** The long shadow of something coming down: a soft dark oval on the ground. set(k, w, len, a) */
+export function shade() {
+    const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), u = { uK: { value: 0 } }, m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: "varying vec2 vQ; void main() { vQ = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uK; varying vec2 vQ; void main() { float r = length(vQ); gl_FragColor = vec4(0.05, 0.07, 0.12, uK * smoothstep(1.0, 0.55, r)); }", transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, name: "SpaceShade" }), mesh = new THREE.Mesh(g, m); mesh.renderOrder = 2; mesh.visible = false; mesh.name = "Space_shade"; return { mesh, u, dispose() { mesh.removeFromParent(); g.dispose(); m.dispose(); } };
+}

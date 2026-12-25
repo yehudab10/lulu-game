@@ -12,6 +12,7 @@ import { ZEV } from "../../dealers/data.js";
 import * as clock from "../clock.js";
 import { SITE, SWITCH, WHO, N } from "../data.js";
 import { along, frame } from "../place.js";
+import { toWorld } from "../../town/plan.js";
 import { T, booster, up } from "../path.js";
 import { makeShip } from "./rocket.js";
 import { steps } from "./build.js";
@@ -20,6 +21,10 @@ import { canvas, clockFace } from "./art.js";
 import { Pad, Sky, clamp, ease, landing } from "./show.js";
 import { Folk } from "./folk.js";
 import { CAST, IMA, LULU, UI } from "./folk-data.js";
+import { watch, watchDebug } from "./watch.js";
+import { getzel, slow } from "./neighbors.js";
+import { DOORS, buy, enterRoom, wireRooms } from "./rooms.js";
+export const rooms = { DOORS, buy, enter: id => enterRoom(DOORS.find(d => d.id === id)) };
 import { bell, rumbleAt, stop as hush } from "./sound.js";
 import { BOARD, CLOCK, COUNT, GATE, HANGAR, LAMPS, LANDED, PAD, SCRUBS, TIPPED, TOWER, hardAt, heightAt, inYard } from "./site-data.js";
 
@@ -37,9 +42,9 @@ export const api = {
 };
 
 // ── making it, a step a frame ──
-function begin() { drop(); R.f = frame(R.at); R.base = R.f.s; R.it = steps(tier()); }
+function begin() { drop(); R.log = []; R.f = frame(R.at); R.base = R.f.s; R.it = steps(tier()); }
 function step() {
-    const a = performance.now(), q = R.it.next(); R.ms = performance.now() - a; R.longest = Math.max(R.longest, R.ms); if (!q.done) return; R.it = null; const S = R.S = q.value, f = R.f; S.group.position.set(f.o.x, 0, f.o.z); S.group.rotation.y = f.h;
+    const a = performance.now(), q = R.it.next(); R.ms = performance.now() - a; R.longest = Math.max(R.longest, R.ms); (R.log = R.log || []).push(+R.ms.toFixed(1)); if (!q.done) return; R.it = null; const S = R.S = q.value, f = R.f; S.group.position.set(f.o.x, 0, f.o.z); S.group.rotation.y = f.h;
     R.ship = makeShip({ tier: tier() }); R.ship.heatY(PAD.y); S.group.add(R.ship.obj); R.ship.obj.position.set(PAD.x, PAD.y, PAD.z);
     R.board = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), new THREE.MeshBasicMaterial({ map: canvas(tier() === "low" ? 384 : 640, tier() === "low" ? 167 : 278, (g, w, h) => clockFace(g, w, h, { head: "SCHLEP-X", time: "--:--", sub: "" })), toneMapped: false, color: "#EDEDED" })); R.board.position.set(BOARD.x, BOARD.y + BOARD.h / 2, BOARD.z + 0.45); R.board.name = "Space_clock"; S.group.add(R.board); R.boardS = "";
     R.lamps = LAMPS.map(([x, y, z, r, k]) => { const p = f.w(x, y, z); return { x: p.x, y: p.y, z: p.z, px: p.x, pz: p.z, r, k }; }); S.group.updateMatrixWorld(true); ctx.scene.add(S.group); solids(); emit("space:site", { on: true });
@@ -71,12 +76,13 @@ function face(A) {
 }
 function board(A) { const s = face(A), k = s.head + s.time + s.sub; if (k === R.boardS) return; R.boardS = k; const m = R.board.material.map, c = m.image, g = c.getContext("2d"); clockFace(g, c.width, c.height, s); m.needsUpdate = true; }
 /** Over the loudspeaker: from the clock by the stand; near enough to read lips it's Mrs. Tzenner herself (folk.js). */
-const mouth = new THREE.Object3D(); const loud = (text, who = "tzenner", dur = 3) => { if (api.hush || R.D > 210 || ctx.state === "title") return; const w = who === "zev" ? ZEV : WHO[who], p = R.folk && R.folk.p[who]; if (p && p.obj && p.obj.visible && Math.hypot(p.obj.position.x - R.me.x, p.obj.position.z - R.me.z) < 40) return R.folk.say(who, text, dur); if (!R.S) return; R.f.w(BOARD.x, BOARD.y + BOARD.h + 0.6, BOARD.z + 0.6, mouth.position); if (!mouth.parent) ctx.scene.add(mouth); mouth.updateMatrixWorld(); sayAt(text, mouth, { who: "📢 " + w.name, dur, y: 0.4 }); };
+const mouth = new THREE.Object3D(); const loud = (text, who = "tzenner", dur = 3) => { if (R.room) { const p = !R.room.disposed && R.room.byId[who]; if (p) R.room.bubble(text, p.p.obj, dur); return; } if (api.hush || R.D > 210 || ctx.state === "title") return; const w = who === "zev" ? ZEV : WHO[who], p = R.folk && R.folk.p[who]; if (p && p.obj && p.obj.visible && Math.hypot(p.obj.position.x - R.me.x, p.obj.position.z - R.me.z) < 40) return R.folk.say(who, text, dur); if (!R.S) return; R.f.w(BOARD.x, BOARD.y + BOARD.h + 0.6, BOARD.z + 0.6, mouth.position); if (!mouth.parent) ctx.scene.add(mouth); mouth.updateMatrixWorld(); sayAt(text, mouth, { who: "📢 " + w.name, dur, y: 0.4 }); };
 /** Things that happen at a second: only for who was there when it came by. */
 function moments(A, was) {
     const t = A.t, f = A.flight, hit = s => was < s && t >= s && t - was < 2.5, say = R.D < 230;
     if (A.phase !== R.phase || f.n !== R.n || (f.id || null) !== R.id) { const fresh = t - was < 5 && t >= was; if ((A.phase === "wake" || (A.phase === "count" && R.phase === "idle")) && R.phase !== "wake") emit("space:launch", { n: f.n, t0: f.t0, end: f.end, crewed: !!f.crewed }); if (A.phase === "scrubbed" && R.phase !== "scrubbed" && fresh) { const w = SCRUBS[Math.floor(f.why * SCRUBS.length)]; if (say) { bell(0.12); loud(w[1], w[0], 5.5); } emit("space:scrub", { why: w[1], who: w[0], n: f.n }); } R.phase = A.phase; R.n = f.n; R.id = f.id || null; }
     if (A.phase === "idle" || A.phase === "scrubbed") return; if (say) { for (const [s, x] of COUNT) if (hit(s)) { loud(x, "tzenner", s > -11 && s < 0 ? 1 : 3.4); if (s >= -10 && s < -2) tick(s); } if (hit(-60) || hit(-290) || hit(-12)) bell(clamp(0.24 * (1 - R.D / 260), 0.03, 0.24)); }
+    if (R.D < 900 && !inTown()) { if (hit(3)) getzel("up", f.why); if (hit(T.down + 3)) getzel("down", f.why); }
     if (hit(0) && (R.D < 1200 || inTown())) told(f, inTown());
     if (hit(0)) emit("space:zero", { n: f.n, t0: f.t0, end: f.end, crewed: !!f.crewed }); if (hit(T.down)) { emit("space:booster", { end: f.end, n: f.n }); if (say) R.late.push([T.down + (f.end === "tip" ? 6.4 : 2.4), () => loud((f.end === "tip" ? TIPPED : LANDED)[Math.floor(f.why * 2.99)], "zev", 5)]); }
     R.late = R.late.filter(([s, fn]) => { if (t < s) return t > s - 60; fn(); return false; });
@@ -87,6 +93,12 @@ function told(f, town) {
     R.late.push([24, () => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: IMA.near[Math.floor(f.why * 1.99)], dur: 5 }); } catch (e) { /* no phone */ } }]); if (f.end === "tip" && !town) R.late.push([140, () => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: IMA.tip, dur: 5 }); } catch (e) { /* */ } }]);
 }
 function tick(s) { const D = clamp(1 - R.D / 260, 0.1, 1); bell(0.05 * D); if (!calm() && s > -4 && R.D < 130) rumble(0.05, 0.12, 60); }
+
+/** Too near when it goes: first a word over the loudspeaker, then the wind itself walks her back to the rope. */
+function rope(A, dt, foot) {
+    if (!foot || !R.S || A.flight.end === "scrub" || A.rest || R.quiet() || R.holds.size || A.t < -100 || A.t > 24) return; const q = R.f.to(foot.x, foot.z, o3), x = q.x - PAD.x, z = q.z - PAD.z, d = Math.hypot(x, z); if (d > 47) return;
+    if (R.told !== A.flight.n && d < 34) { R.told = A.flight.n; loud("Lulu. Sweetheart. Behind the rope. I don't start with you there. I do, but I don't like it.", "tzenner", 4.5); } if (A.t < -5) return; const k = 7.5 * clamp((47 - d) / 6) * dt / (d || 1), p = R.f.w(q.x + x * k, 0, q.z + z * k, V); foot.x = p.x; foot.z = p.z;
+}
 
 // ── the picture ──
 const lightHemi = new THREE.Color(1, 0.62, 0.3);
@@ -123,20 +135,21 @@ function frameTick(dt, cam) {
     const T0 = clock.now(), A = clock.at(T0); A.now = T0; R.A = A; const t = A.t, f = A.flight, was = R.t; R.t = t; let B = null; moments(A, was); if (R.S && !town) { tickSite(A, dt, cam); B = ship(A, dt, cam); } else R.fire.k = 0;
     const flying = f.end !== "scrub" && !A.rest && t > -4 && t < 178, away = town ? 2600 : Math.min(FAR, Math.abs(along(ctx.car.s))), seen = flying && (town ? !!townSky() : away < FAR);
     if (seen && !R.sky) { R.sky = new Sky(tier()); ctx.scene.add(R.sky.g); } if (!seen && R.sky) { R.sky.dispose(); R.sky = null; }
-    if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2700, 0, me.z + Math.cos(q) * 2700); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
-    if (R.S && flying && D < 640) { if (!R.pad) { R.pad = new Pad(tier()); R.S.group.add(R.pad.g); } R.pad.set(t, night(), LIGHT.uFlood.value, R.fire, ctx.lights, f.end === "tip"); } else if (R.pad) { R.pad.dispose(); R.pad = null; }
+    if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2100, 0, me.z + Math.cos(q) * 2100); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
+    if (R.S && flying && D < 640) { if (!R.pad) { R.pad = new Pad(tier()); R.S.group.add(R.pad.g); } R.pad.set(t, night(), LIGHT.uFlood.value, R.fire, ctx.lights, f.end === "tip", R.f.h); } else if (R.pad) { R.pad.dispose(); R.pad = null; }
     if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, tier()); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
+    rope(A, dt, foot); if (D < 700 && (R.look = (R.look || 0) - dt) < 0) { R.look = 0.3; R.slowed = slow(A); }
     // its light on everything, its sound (late), the ground under her
     up(Math.min(t, T.cut), o3); const dist = town ? 2900 : D, k = flying ? (t < T.cut ? o3.flame : 0) : 0, lb = B ? B.k : 0; warm((k * Math.exp(-o3.y / 700) / (1 + (dist / 210) ** 2) + (B ? R.fire.k * 0.5 / (1 + (dist / 160) ** 2) : 0)) * (0.92 + 0.08 * Math.sin(T0 * 37)));
     const ts = t - dist / 340, h = flying && ts < T.cut ? up(ts, o3).flame * (ts > -3.2 ? 1 : 0) : 0, L = h * Math.exp(-o3.y / 2600) / (1 + (dist / (town ? 900 : 330)) ** 1.6) + (flying && t > T.seen && t < T.down + 0.3 ? (booster(Math.min(T.down, t - dist / 340)) || { flame: 0 }).flame * 0.45 / (1 + (dist / 260) ** 2) : 0); rumbleAt(ctx.paused ? 0 : clamp(L), dist, dt); R.loud = L;
-    if (L > 0.04 && !ctx.paused) { const G = ctx.G; if (G && !calm() && !R.holds.has("ride")) G.shake = Math.max(G.shake || 0, clamp(L * 0.42, 0, 0.4)); if ((R.shake -= dt) < 0) { R.shake = 0.18; rumble(clamp(L * 0.5) * (calm() ? 0.35 : 1), clamp(L * 0.35) * (calm() ? 0.35 : 1), 200); } }
+    if (L > 0.04 && !ctx.paused) { const G = ctx.G; if (G && !calm() && !R.room && !R.holds.has("ride")) G.shake = Math.max(G.shake || 0, clamp(L * 0.42, 0, 0.4)); if ((R.shake -= dt) < 0) { R.shake = 0.18; rumble(clamp(L * 0.5) * (calm() ? 0.35 : 1), clamp(L * 0.35) * (calm() ? 0.35 : 1), 200); } }
 }
-/** From a town: which way it is over the roofs (radians, the world's), or null where it can't be seen. Midwood and Lakewood lie either side of it. */
-function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id; return id === "midwood" ? 0.62 : id === "lakewood" ? -2.3 : null; }
+/** From a town: which way it is over the roofs (radians, the world's), or null where it can't be seen. Midwood and Lakewood lie either side of it: down the long avenues, a little beside the vanishing point, so whoever drives that way has it over the roofs at the end. */
+function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id, k = id === "midwood" ? 1 : id === "lakewood" ? -1 : 0; if (!k) return null; const a = toWorld(0, 0, o1.a || (o1.a = {})), b = toWorld(k, 0, o1.b || (o1.b = {})); return Math.atan2(b.x - a.x, b.z - a.z) + 0.1; }
 function all() { drop(); if (R.sky) R.sky.dispose(); R.sky = null; hush(); R.t = -1e9; R.phase = "idle"; }
 
 export function init(save) {
-    S = save; if (!SWITCH.on) return; const spots = () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const id in CAST) ctx.foot.addSpot({ r: 2.4, short: UI.talk, pos: () => { const p = R.folk && R.folk.p[id]; return p && p.obj.visible && ctx.state === "footRun" && !api.hush ? { x: p.obj.position.x, z: p.obj.position.z } : null; }, label: () => (id === "zev" ? ZEV.name : WHO[id].name), act: () => { R.folk.talk(id, R.A || clock.at()); } }); }; on("boot", spots);
+    S = save; if (!SWITCH.on) return; wireRooms(R, save); const spots = () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const id in CAST) ctx.foot.addSpot({ r: 2.4, short: UI.talk, pos: () => { const p = R.folk && R.folk.p[id]; return p && p.obj.visible && ctx.state === "footRun" && !api.hush ? { x: p.obj.position.x, z: p.obj.position.z } : null; }, label: () => (id === "zev" ? ZEV.name : WHO[id].name), act: () => { R.folk.talk(id, R.A || clock.at()); } }); }; on("boot", spots); on("boot", () => { if (ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(F => (R.S && live() ? watch(R, F) : null)); });
     const pin = hook("hud", () => { if (!ctx.pins || !ctx.pins.add) return; pin(); try { ctx.pins.add({ id: N.addr, name: N.company, icon: "🚀", cat: "town", lap: SITE.lap + GATE.x, d: -5.2, sub: N.tag }); } catch (e) { /* the registry's own rules */ } });
     hook("prerender", frameTick, -30); on("run:start", all); on("title", all); }
-export const siteDebug = { R, api, drop, all, face, townSky, frameTick, N };
+export const siteDebug = { R, W: watchDebug, api, drop, all, face, townSky, frameTick, N };
