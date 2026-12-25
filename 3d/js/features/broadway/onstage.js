@@ -57,8 +57,9 @@ async function now(rt) {
     return goOn(rt, { show: SHOWN[i], rung: c.r });
 }
 async function tonight(rt, o) {
-    const inS = -o.t, person = rt.byId.bluma; if (inS > 75 && !shared() && !force.t) { skip(inS - 24); return goOn(rt, { show: o.P.show, rung: car().r, real: true }); }
-    if (inS > 75) { S.on = o.P.n; saveSoon(); return rt.say(WHO, `Curtain's in ${Math.round(inS / 60)} minutes. I'm writing you down. Be back here a minute before. Not a minute after. I've been a minute after. It's cold there.`, { emoji: "📋", person }); }
+    // (the clock went on while she read Bluma's question: now, not then)
+    const o1 = state(), inS = -(o1 && o1.P.n === o.P.n ? o1 : o).t, person = rt.byId.bluma; if (o1 && o1.P.n !== o.P.n) o = o1; if (o1 && o1.on && !force.t) return rt.say(WHO, L.mid, { emoji: "🎭", person }); if (inS > 75 && !shared() && !force.t) { skip(inS - 24); return goOn(rt, { show: o.P.show, rung: car().r, real: true }); }
+    if (inS > 75) { S.on = o.P.n; saveSoon(); return rt.say(WHO, `Curtain's in ${inS < 90 ? "a minute" : Math.round(inS / 60) + " minutes"}. I'm writing you down. Be back here a minute before. Not a minute after. I've been a minute after. It's cold there.`, { emoji: "📋", person }); }
     return goOn(rt, { show: o.P.show, rung: car().r, real: true });
 }
 

@@ -12,7 +12,7 @@ import { SHOWS, POSTERS, lenOf } from "./shows/index.js";
 import { car, fame } from "./onstage.js";
 import { bulbs as herBulbs, tick as herTick } from "./producer.js";
 import { RUNGS } from "./career.js";
-import { S, state, giveTicket, ticketFor } from "./room.js";
+import { S, state, selling, giveTicket, ticketFor } from "./room.js";
 
 const live = () => SWITCH.on && !(ctx.G && ctx.G.mode === "dina") && !!(ctx.timessq && ctx.timessq.on);
 const me = () => { if (!S.me) { S.me = 1 + Math.floor(Math.random() * 1e6); saveSoon(); } return S.me; };
@@ -42,7 +42,7 @@ export const force = { win: null };
 
 // ── the booth in the back of the red steps ──
 async function booth() {
-    const o = state(), who = BOOTH.who; if (!o) return; if (holyNow()) return say(who, BOOTH.shut, { emoji: "🎟️" }); const title = SHOWS[o.P.show].title;
+    const o0 = state(), o = o0 && selling(o0), who = BOOTH.who; if (!o) return; if (holyNow()) return say(who, BOOTH.shut, { emoji: "🎟️" }); const title = SHOWS[o.P.show].title;
     // (whatever hasn't sold: the front goes fast, a box hardly ever comes back)
     const T = TICKETS.filter(t => C.dice(o.P.n, "left:" + t.id) < (t.id === "back" ? 1 : t.id === "front" ? 0.55 : 0.18)), opts = T.map(t => `${t.name} · ${Math.ceil(t.price * HALF)} 💰`);
     const i = await choose(who, o.t >= 0 ? BOOTH.on(title) : BOOTH.hi(title, perfAt(o.P.k)), [...opts, BOOTH.lotto, "Not now"], { emoji: "🎟️" });

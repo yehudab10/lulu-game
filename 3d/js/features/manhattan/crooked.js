@@ -48,13 +48,13 @@ export function mailNotice(where) {
 function callIn(msg) { try { if (ctx.law && ctx.law.callIn) ctx.law.callIn("toll evasion", { msg }); } catch (e) { /* the law's own rules */ } }
 
 // ── the plaza car (tailgating needs a car to tail): a puppet that rolls up the middle lane, pays, drives into the tube ──
-function npcCar(c) {
+function npcCar(c, her) {
     const src = models.sedan;
     if (!src) { ensureModels(["sedan"]).catch(() => null); return null; }     // (next time: a real car, never a box)
     const obj = src.clone(true);
     const g = new THREE.Group(); g.add(obj); g.name = "MhPlazaCar";
     c.group.add(g);
-    return { c, g, u: 22, v: 9, lane: 1, stop: 0, paid: false };
+    return { c, g, u: Math.max(22, her + 12) /* (ahead of her: it used to appear inside her car) */, v: 9, lane: 1, stop: 0, paid: false };
 }
 /** Each frame on the lap near a mouth (after toll.js). */
 export function tickCrooked(dt, copies, shutNow) {
@@ -63,12 +63,15 @@ export function tickCrooked(dt, copies, shutNow) {
     const at = mouthAt(car.s);
     const c = at && [...copies.values()].find(k => k.m.id === at.id && Math.abs(k.S + at.u * at.m.dir - car.s) < 1);
     // the plaza car: when she's coming up the slip / approach and the lanes are open
-    if (c && !CROOK.npc && !shutNow() && at.u > -60 && at.u < 30 && performance.now() > CROOK.nextNpc) { CROOK.npc = npcCar(c); if (!CROOK.npc) CROOK.nextNpc = performance.now() + 1500; }
+    if (c && !CROOK.npc && !shutNow() && at.u > -60 && at.u < 30 && performance.now() > CROOK.nextNpc) { CROOK.npc = npcCar(c, at.u); if (!CROOK.npc) CROOK.nextNpc = performance.now() + 1500; }
     const N = CROOK.npc;
     if (N) {
         const a = N.c.arms[N.lane];
-        if (!N.paid && N.u >= P.booths - 1) { N.stop += dt; N.v = 0; if (N.stop > 2.2) { N.paid = true; a.want = 1; a.by = "npc"; a.closeAt = 0; N.v = 2; } }
-        else if (N.paid) N.v = Math.min(9, N.v + dt * 3);
+        // (her car in front of it, or an arm that's up for HER: it waits behind, it doesn't drive through her)
+        const mine = c === N.c, gap = mine ? at.u - N.u : 99, front = gap > -1 && gap < 7.5 && Math.abs((car.d - RD) * at.m.dir - P.lanes[N.lane]) < 2.6;
+        if (front) N.v = 0;
+        else if (!N.paid && N.u >= P.booths - 1) { N.stop += dt; N.v = 0; if (N.stop > 2.2 && (a.want === 0 || a.broken)) { N.paid = true; if (!a.broken) { a.want = 1; a.by = "npc"; a.closeAt = 0; } N.v = 2; } }
+        else N.v = Math.min(9, N.v + dt * 3);
         N.u += N.v * dt;
         if (N.paid && N.u > P.arms + 5.5 && a.by === "npc" && !a.closeAt) a.closeAt = performance.now() + 1400;
         const p = N.c.F.pt(N.u, RD + N.c.m.dir * P.lanes[N.lane], {});

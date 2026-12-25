@@ -10,7 +10,7 @@ import { kit } from "../wallst/kit.js";
 import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
 import { LOTTO, ROOM, H, L, TICKETS, HALF, PERFS, XS, ROWS, rowZ, floorAt, NAME, CHAT } from "./data.js";
-import { onAt, nowS, fill, dice, hold, pause, skip, shared, force } from "./clock.js";
+import { onAt, perf, nowS, fill, dice, hold, pause, skip, shared, force } from "./clock.js";
 import { buildHouse } from "./house.js";
 import { Stage } from "./stage.js";
 import { Pit, preload, SFX, babble } from "./sound.js";
@@ -66,12 +66,14 @@ function stageFor(rt) {
     try { B.id = key; B.mishap = R.mishap !== undefined ? R.mishap : tonight(o.P.n); B.st = new Stage(rt, B.D, score(o.P.show), { mishap: B.mishap }); B.st.aside = (n, x, d, ink) => B.cap.say(n, x, d, ink || "#C5E3A0"); B.up = null; B.pit = new Pit(B.st); preload(o.P.show === "kugel" ? "show-kugel" : "show-radiator"); if (rt.set.scene.userData) B.st.g.updateMatrixWorld(true); const tk = ticketFor(o.P.n); B.seat = tk ? seatFor(rt, tk.kind) : null; B.strikes = 0; B.chosen = null; B.heck = 0; B.snuck = false; B.phone = { at: score(o.P.show).quietAt || 60, off: false, rung: false }; placeSeat(rt); } catch (e) { fail("stage", e); }
 }
 function placeSeat(rt) { const B = rt.data.bw, h = hotOf(rt, "seat"); if (B.seat && h) { h.x = B.seat.aisle.x; h.z = B.seat.aisle.z; } if (B.mark) { B.mark.visible = !!B.seat; if (B.seat) B.mark.position.set(B.seat.x, floorAt(B.seat.x, B.seat.z) + 0.55, B.seat.z); } }
+/** What the box office sells at o: the show that's on or coming; the one after it once this one has ended (it sold seats to a play that was over). */
+export const selling = o => { if (o.t <= o.len) return o; const P = perf(o.P.n + 1); return { P, t: Math.min(-1, nowS() - P.at), on: false, len: len(P.show) }; };
 const when = o => { const p = PERFS[o.P.k]; return o.t >= 0 ? "now" : p.at; };
 
 async function office(rt) {
-    const o = state(), who = L.office, person = rt.byId.office, title = SHOWS[o.P.show].title, have = ticketFor(o.P.n); if (!o) return;
+    const o0 = state(), o = o0 && selling(o0); if (!o) return; const who = L.office, person = rt.byId.office, title = SHOWS[o.P.show].title, have = ticketFor(o.P.n);
     const opts = TICKETS.map(t => `${t.name} · ${t.price} 💰`); const i = await rt.choose(who, have ? L.officeHas((TICKETS.find(t => t.id === have.kind) || {}).name || "a seat") : o.t >= 0 ? L.officeOn(title) : L.officeHi(title, when(o)), [...opts, "Not now"], { emoji: "🎟️", person }); const t = TICKETS[i]; if (!t) return;
-    if (!rt.pay(t.price)) return rt.say(who, L.poor, { emoji: "🎟️", person }); giveTicket(o.P.n, t.id, "office"); rt.data.bw.seat = seatFor(rt, t.id); rt.data.bw.stolen = false; placeSeat(rt); emit("stat", { id: "theaterTickets", n: 1 }); return rt.say(who, t.say, { emoji: "🎟️", person });
+    if (!rt.pay(t.price)) return rt.say(who, L.poor, { emoji: "🎟️", person }); giveTicket(o.P.n, t.id, "office"); if (rt.data.bw.id === o.P.n + "|" + o.P.show) { rt.data.bw.seat = seatFor(rt, t.id); rt.data.bw.stolen = false; placeSeat(rt); } emit("stat", { id: "theaterTickets", n: 1 }); return rt.say(who, t.say, { emoji: "🎟️", person });
 }
 async function usher(rt) {
     const B = rt.data.bw, o = state(), person = rt.byId.fein, tk = ticketFor(o.P.n), who = L.usher;
@@ -97,7 +99,7 @@ function squashed(rt, dt) {
 async function sit(rt) {
     const B = rt.data.bw, L0 = rt.lulu.obj; rt.busy = true; if (skipMates(B.seat.x, B.seat.z)) { const k = seatFor(rt, B.seat.kind); if (!!k.box === !!B.seat.box) { B.seat.x = k.x; B.seat.z = k.z; B.seat.r = k.r; B.seat.aisle = k.aisle; } } const seat = B.seat;      // (a friend sat down there meanwhile)
     // (her own day, nobody else's: she may shut her eyes till the curtain; the shared clock waits for nobody, so there Mr. Fein says how long)
-    { const o = state(), m = Math.round(-o.t / 60); if (!o.on && o.t < -45 && !force.t) { if (!shared()) { if (await rt.choose(L.usher, `Curtain in ${Math.max(1, m)} min. You want I should wake you?`, ["Wake me for the curtain", "I'll look around"], { emoji: "🔦" }) === 0) skip(-o.t - 14); } else setTimeout(() => { if (B.seated && !rt.disposed && state().t < -30) B.cap.say(L.usher, `Curtain in ${Math.max(1, m)} min. Talk to your neighbor. Quietly. No. Quieter.`, 4.5); }, 5200); } }
+    { const o = state(), m = Math.round(-o.t / 60); if (!o.on && o.t < -45 && !force.t) { if (!shared()) { if (await rt.choose(L.usher, `Curtain in ${Math.max(1, m)} min. You want I should wake you?`, ["Wake me for the curtain", "I'll look around"], { emoji: "🔦" }) === 0) skip(Math.max(0, -state().t - 14)); if (B.seat !== seat) return; } else setTimeout(() => { if (B.seated && !rt.disposed && state().t < -30) B.cap.say(L.usher, `Curtain in ${Math.max(1, m)} min. Talk to your neighbor. Quietly. No. Quieter.`, 4.5); }, 5200); } }
     if (seat.box) await new Promise(res => { dissolve(() => { L0.position.set(seat.x, floorAt(seat.x, seat.z), seat.z); res(); }); });
     // along the row: excuse me, excuse me
     slideTo(B, L0);
@@ -108,6 +110,7 @@ async function sit(rt) {
         act: (id, s) => behave(rt, id, s), leave: () => { why = "up"; left = true; return true; },
         tick: (dt, s) => { const o = state(); if (hinted > 0 && (hinted -= dt) <= 0) { ctx.G.hint = ""; document.body.classList.remove("bw-hint"); } document.body.classList.toggle("bw-dark", o.on); if (o.on && o.P.n === n0) seenT += dt; if (B.throwOut) { why = "out"; return true; } if (o.P.n !== n0 || o.t > o.len + 22) { why = "end"; return true; } return false; },
     }));
+    if (B.up && B.up.on) { B.up.on = false; B.up.out = true; }      // (up from her chair while she was in the line on the stage: it kept putting her back on her mark, with no button left to leave by)
     if (hinted) ctx.G.hint = ""; document.body.classList.remove("bw-hint"); B.seated = false; B.slide = null;      // (up before she got to her seat: the walk along the row ends too, or it put her back in it)
     rt.cols.forEach((c, i) => { if (/^(seats|box|rail)/.test(c.id)) c.on = B.cols[i]; }); const a = seat.aisle, o = state();
     if (seenT > 100) { const id = o0.P.show, s = S.seen[id] || (S.seen[id] = { n: 0, last: -1 }); if (s.last !== n0) { s.n++; s.last = n0; S.nights++; saveSoon(); emit("broadway:seen", { show: id, n: s.n, P: n0 }); emit("stat", { id: "showsSeen", n: 1 }); } }
