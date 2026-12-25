@@ -105,3 +105,4 @@ a black-sky light with hard shadows. Risks: length (keep the way there under 60 
 
 ## State
 2026-12-25: skeleton, rules and contracts; switch OFF.
+2026-12-25, slice 2: A's site, rocket and launch and C's job (broom → captain) merged; switch OFF. Crooked pay follows golden rule 5 (careful ahead, careless about even, greedy loses). D has started (`ci/space-d`).
