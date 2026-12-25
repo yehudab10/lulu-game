@@ -377,6 +377,7 @@ function done(how, auto, dist = 0, at = null) {
 function rescue(opts = {}) {
     const auto = opts.auto || null;
     const fades = clearFades();
+    if (!auto && H.screenOpen()) H.hideScreen();          // (a card that lay under the pause menu isn't what she wants back now)
     const st = ctx.state;
     // a passenger: out, beside the friend's car (the driver isn't moved)
     if (ctx.openworld && ctx.openworld.riding) {

@@ -148,10 +148,11 @@ function letGo() {
  *  GAS every button that waits for a click (📱, ❚❚, a chip, "Take exit") did nothing at all. So a short tap that had company is given its click here;
  *  if the browser sends one of its own after all, that one is dropped. */
 const tapped = new Map();      // (fingers down right now: pointerId → where, when, on what, was it ever not alone)
-const given = { t: -1e9, x: 0, y: 0 };
+const given = { t: -1e9, x: 0, y: 0, own: 0 };
 function bindSecondFinger() {
     addEventListener("pointerdown", e => {
         if (e.pointerType !== "touch") return;
+        if (e.isPrimary) tapped.clear();      // (the first finger on the glass: one that's still in the list lost its "up")
         const q = { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target, both: tapped.size > 0 };
         for (const o of tapped.values()) o.both = true;
         tapped.set(e.pointerId, q);
@@ -162,11 +163,12 @@ function bindSecondFinger() {
         if (!q || !q.both || !e.isTrusted || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 14 || performance.now() - q.t > 700) return;
         const b = q.el && q.el.closest && q.el.closest("button, a, [role=button], .opt, .btn, .nav, .pill"), at = document.elementFromPoint(e.clientX, e.clientY);
         if (!b || b.disabled || !at || !b.contains(at) || b.closest("#stickZone")) return;
-        // (after the button's own pointerup has been heard; not for one that already answered it)
-        setTimeout(() => { if (!b.isConnected || performance.now() - given.t < 60) return; given.t = performance.now(); given.x = q.x; given.y = q.y;
-            b.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: q.x, clientY: q.y, detail: 1 })); }, 0);
+        // (a moment later: the browser's own click, if it makes one, comes first and is the only one)
+        const own = given.own;
+        setTimeout(() => { if (!b.isConnected || given.own !== own || performance.now() - given.t < 60) return; given.t = performance.now(); given.x = q.x; given.y = q.y;
+            b.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: q.x, clientY: q.y, detail: 1 })); }, 40);
     }, { capture: true, passive: true });
-    addEventListener("click", e => { if (e.isTrusted && performance.now() - given.t < 400 && Math.hypot(e.clientX - given.x, e.clientY - given.y) < 16) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    addEventListener("click", e => { if (!e.isTrusted) return; given.own++; if (performance.now() - given.t < 400 && Math.hypot(e.clientX - given.x, e.clientY - given.y) < 16) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
 const TOUCH_DEAD = 0.08;      // the touch stick's dead zone (of its 60 px reach)
 export function bindTouch() {
