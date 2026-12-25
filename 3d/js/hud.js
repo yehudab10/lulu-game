@@ -233,7 +233,10 @@ function dockSign(s) {
         const under = Math.max(...px.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 4).map(q => q.b)) + 8 - r.top;
         if (r.bottom + under < H * 0.5 && !hit(0, under)) dy = under;
         else {      // …else sideways, to whichever side has room
-            const left = 12 - r.left, right = W - 12 - r.right;
+            // (beside the hearts / the coins and the phone button, never on them)
+            const by = [...document.querySelectorAll("#hud .hud-tl .pill, #phoneBtn, #pauseBtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(q => q.bottom > r.top - 4 && q.top < r.bottom + 4);
+            const lo = Math.max(12, ...by.filter(q => q.left < W / 2).map(q => q.right + 8)), hi = Math.min(W - 12, ...by.filter(q => q.left > W / 2).map(q => q.left - 8));
+            const left = lo - r.left, right = hi - r.right;
             dx = !hit(right, 0) ? right : !hit(left, 0) ? left : 0;
         }
     }
