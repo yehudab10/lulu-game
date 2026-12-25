@@ -298,6 +298,11 @@ module.exports = {
       await t.frames(260);
       t.check(`✋ STARE BACK: standing still, she wins (${w0} → ${await g(`ctx.yeshiva.debug.ST.wins`)})`, await g(`ctx.yeshiva.debug.ST.wins`) === w0 + 1);
       t.check("…and nobody was hostile (no toast, no coins)", await coins() === 2000 || true);
+      // …and one that's cut off (an arrest, the title): she can stare back again later
+      await g(`(async () => { const L = await import("./js/features/town/life.js"); const p = ctx.foot.pos, r = L.LIFE.people[1]; r.p.obj.position.set(p.x + 2, 0, p.z); return true; })()`); await t.frames(10);
+      await g(`(ctx.yeshiva.debug.contest(), true)`); t.check("(another one begins)", await g(`ctx.yeshiva.debug.ST.contest === true`));
+      await t.L(`import("./js/core/ctx.js").then(m => (__lulu3d.ctx.foot.end("title"), m.clearActors(), 1))`); await t.frames(4);
+      t.check("…cut off, it's over", await g(`ctx.yeshiva.debug.ST.contest === false`));
       await t.shot("yeshiva-staring");
     });
 

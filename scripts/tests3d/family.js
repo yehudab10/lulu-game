@@ -187,6 +187,13 @@ module.exports = {
       }
       // 3 · the lake — Raizy walks by: cover for them
       await g(`(${K}.nextDay(), true)`);
+      // (first: her walk is ended while Raizy walks up. The wait hears of it, nobody stays "busy", the beat can be met again)
+      if (await meet("lakewood", 4, 16, "lake")) {
+        for (let k = 0; k < 60 && !(await g(`${K}.extra() === "raizy"`)); k++) { if (await g(`ctx.dialogOpen`)) await t.L(`(document.querySelector("#dialog").click(), 1)`); await t.frames(6); }
+        t.check("(Raizy's on her way)", await g(`${K}.extra() === "raizy" && ${K}.CP.busy === true`));
+        await g(`(ctx.foot.end("test"), true)`); await t.frames(20); t.check("cut off there: they let go of her", await g(`${K}.CP.busy === false && ${K}.C.n === 2`));
+        await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on her feet again", 20000); await g(`(ctx.foot.debug.F.phase = "walk", true)`); await t.frames(10);
+      }
       if (await meet("lakewood", 4, 16, "lake")) {
         for (let k = 0; k < 60 && !await t.L(`[...document.querySelectorAll("#dialog button")].some(b => /LAWYER/.test(b.textContent))`); k++) { await t.frames(10); if (await g(`ctx.dialogOpen`) && !await t.L(`document.querySelectorAll("#dialog button").length`)) await t.tap(0); }
         t.check("…Raizy walks up (the near miss)", await g(`${K}.extra() === "raizy"`));

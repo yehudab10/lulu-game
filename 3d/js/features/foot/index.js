@@ -37,7 +37,7 @@ import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble, H
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
-import { lungeTick, lungeClear } from "./lunge.js";
+import { lungeTick, lungeClear, seeStars } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
 import { dropCrumb, target as chaseGoal, stride, walkOff } from "./pursuer.js";
@@ -2547,7 +2547,7 @@ function updateApproach(dt) {
 function startHotwire(pc) {
     const v = VEH[pc.vtype];
     const tm = ctx.buzz && ctx.buzz.timing ? ctx.buzz.timing() : null;     // (features/buzz: slow-motion / jittery hands)
-    F.hotwire = { pc, pins: v.pins, zoneW: v.zoneW * (tm ? tm.zone : 1), speed: v.speed * (tm ? tm.speed : 1), hit: 0, misses: 0, pos: 0, dir: 1, zoneC: rand(0.28, 0.72), result: null, resultT: 0 };
+    F.hotwire = { pc, pins: v.pins, zoneW: v.zoneW * (tm ? tm.zone : 1), speed: v.speed * (tm ? tm.speed : 1), hit: 0, misses: pc.slips || 0, pos: 0, dir: 1, zoneC: rand(0.28, 0.72), result: null, resultT: 0, armed: false };
     F.phase = "hotwire"; F.phaseT = 0;
     hotTap = false;
     bubble(F.lulu.obj, pick(L.FOOT_STEAL_LINES), 2.0);
@@ -2580,6 +2580,10 @@ function updateHotwire(dt, P) {
         drawHotwire();
         return;
     }
+    // (changed her mind: the stick, let go and pushed again, walks her off. It used to hold her there till the car was hers or its alarm went)
+    const push = Math.hypot(input.moveX, input.moveY);
+    if (push < 0.3) h.armed = true;
+    if ((h.armed && push > 0.6) || P.back) { hot.classList.add("hidden"); F.hotwire = null; F.phase = "walk"; F.phaseT = 0; hotTap = false; return; }
     const tap = P.interact || P.confirm || hotTap;
     hotTap = false;
     if (tap) {
@@ -2590,7 +2594,7 @@ function updateHotwire(dt, P) {
             if (h.hit >= h.pins) { h.result = "win"; h.resultT = 0; A.sfxCoin(6); }
             else { h.zoneC = rand(0.22, 0.78); h.speed *= 1.06; }
         } else {
-            h.misses++;
+            h.misses++; h.pc.slips = h.misses;      // (the car remembers: walking off doesn't take a slip back)
             A.sfxBump();
             rumble(0.5, 0.3, 160, true);
             floater(F.lulu.obj, "✖ slipped!", "#FF8A80", 1.0, 2.2);
@@ -2916,6 +2920,10 @@ ctx.foot = {
     /** Lulu's on-foot Object3D / Person (people.js) while walking. */
     get obj() { return F && F.lulu ? F.lulu.obj : null; },
     get person() { return F ? F.lulu : null; },
+    /** The same person by the name the street scenes call her (`ctx.foot.lulu.act("eat")`): it never existed, so she stood still in all of them. */
+    get lulu() { return F ? F.lulu : null; },
+    /** ★ Cartoon stars over somebody's head for a moment (robbery's BONKs). */
+    stars: seeStars,
     /** The borrowed ride she's driving (null in her own car): { kind, vtype, color }. */
     get vehicle() { return shell ? { kind: shell.key, vtype: shell.vtype, color: shell.colors && shell.colors.Paint || null } : null; },
     get borrowed() { return shell ? shell.vtype : null; },
