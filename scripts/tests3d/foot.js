@@ -192,6 +192,10 @@ module.exports = {
       await t.shot("borrowed-cop-car");
     }
     await t.game(`ctx.foot.force.hotwire = null`);
+    // "Lulu's eyes" in a closed body (a van, a truck): outside it, never a black wall; in a low car where they always were; her own car keeps its own
+    { const at = {}; for (const k of ["sedan", "van", "truck"]) { await t.game(`(ctx.foot.dropRide(), ctx.foot.drive({ vtype: "car", key: "${k}", colors: null, x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h, how: "car" }), true)`); await t.frames(4); at[k] = await t.game(`ctx.foot.shellEye`); }
+      t.check("her eyes: usual place in a sedan, in front of the bodywork in a van and a truck", at.sedan === null && !!at.van && at.van[1] > 1 && !!at.truck && at.truck[1] > 3, JSON.stringify(at));
+      await t.game(`(ctx.foot.dropRide(), true)`); t.check("…and her own car asks nobody", await t.game(`ctx.foot.shellEye === undefined`)); }
 
     // ── a wreck that left the car spun sideways: she still climbs out ONCE, framed from the road ──
     await t.L(EXIT_PROBE);

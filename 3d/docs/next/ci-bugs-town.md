@@ -14,6 +14,10 @@ that doesn't exist in the running game, events nobody sends.
 7. **Arrested while she looks frightening** (vanish): the bar stayed on the screen and nobody in that story spoke to her again. Test `vanish`.
 8. **Stare back** (Lakewood) cut off by the title: never offered again. Test `yeshiva2`.
 9. **Shloime + Toby's secret** cut off while Raizy walks up: the wait went on for ever (and threw an error twenty times a second), the couple never spoke to her again. Test `family`.
+10. **The porch pirate lay on the sidewalk for good** once she took the box (or the Shomrim, or another player, had him: he stood there frozen). He gets up and goes. Test `crime2`.
+11. **"Lulu's eyes" in a borrowed van, truck, bus or ambulance was a black wall**: the lens sat inside the bodywork. Now it sits in front of it; low cars and her own are as they were. Test `foot`.
+
+(Slice 1 = 1 to 9, handed over 21:50 UTC at 3c0687712.)
 
 ## Told the session it belongs to
 - 4: the cinema counter, "Something else…" crashes (`B is not defined`, cinema/room.js:52), played.
