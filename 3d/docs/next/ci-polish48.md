@@ -24,11 +24,20 @@ Shared with `ci/glowup6` (2026-12-25): it owns core/ (renderer, quality, camera)
 - Upright phones: the sergeant and the judge in Israel, the one-fry dinner, the film set's words (under the set), the two-player bank job's line, both feds whole (`feds/agents.js › twoShot`).
 - Sideways (844x390, 24 files looked at): a room's name plate stops beside the hearts / the phone button (`hud.js › dockSign`).
 - Slice 1 (46473fa1) is on main.
+- Slice 2 (96f92138) is on main.
+- **Slices 3 + 4: played, not only looked at.** `SMOKE3D_STRIP=<dir>` keeps a small picture every ~15 game frames of any test file, with what is said (`scripts/lib/playstrip.js`; one sheet: `python3 scripts/lib/playstrip.py <dir>/<test> [from] [count] [cols]`; `flags.txt` = slides, spins, lines said again, lines on each other). A test that TELEPORTS her gives odd pictures too: check with the test before believing one. All four groups went through it. Fixed:
+  - Jerusalem's office, sideways or on a desktop: the two stamps "on three" were played against the back of a wall (`misrad/office.js › three`; now a check in `misrad`).
+  - Coney's and Tel Aviv's sand and sea turned into pavement near the lens for a second: triangles kilometres long; now pieces of 60 m.
+  - Late Lulu's rooms and the boss nap: cuts instead of floor sweeps (`interiors/film.js`: `to(shot, { cut: true })`), nobody talks on top of the other or says the same line twice running, she walks in already in the coat.
+  - The raid ends on her and the crate, not on the back of her head. The shared taxi cuts from the windshield to a face. The balloons on the beach and the goat-hair tent no longer fill the picture.
+  - Off the road her car no longer vanishes in its own dust (`car.js`: by the second, thinner near the lens).
+- `darkround` (new test): the whole dark round switched on, by the REAL calendar (a weekday: they stand there; Shabbos: nobody does, no coin moves) and through a REAL reload in the middle of four stories.
+- `roomsign`: the test was stale (no line about borrowing a car when her own stands there is right); fixed, with a check for the other half.
 
 ## Seen, not fixed
 - `ruckus` ("she winds up again") is flaky on clean main too: 2 of 3 runs red there, 2 of 4 on this branch.
 - The bribe envelope still works only at the car window (agreed with the coordinator: each bribe is a place of its own).
 - One inch: the "?" over the sleeping man can lie on her words for a moment, sideways. It is what tells her he heard, so it stays.
-- `roomsign` ("Find a car to borrow" on the objective line) was red before this branch (99b3d87d).
+- On foot beside the highway, a truck that stops behind her can swallow the camera until it drives on (seen once, `roadsterget`). The camera is `ci/glowup6`'s.
 - The camera's 6.7 m jump near lap metre 10600: three drives from 9800 to 11400 on 2026-12-25 were calm. Not reproduced.
 - Slice 1 moved the wall clock in a home of her own onto the wall where pictures hang (`gallery` red); slice 2 puts it back and hangs her name card lower.
