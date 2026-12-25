@@ -29,6 +29,14 @@ module.exports = {
     const say = await L(`(e => ({ on: e.classList.contains("on"), t: e.textContent }))(document.getElementById("lpToast"))`);
     t.check("Go there, too soon: the handset says why", say.on && /Wait \d+ more/.test(say.t), JSON.stringify(say));
 
+    // a car in the impound: Tuvia doesn't say in one breath that all her cars are home and that this one isn't
+    await g(`(ctx.cars.leaveAt("gold", { kind: "impound", town: "midwood" }), 1)`); await open("community");
+    await L(`(() => { const m = document.querySelector("#lpApp .lp-more"); if (m) m.click(); const b = [...document.querySelectorAll("#lpApp button")].find(b => /Tuvia/.test(b.textContent)); if (b) b.click(); return 1; })()`); await t.frames(4);
+    const tv = await L(`document.querySelector("#lpApp").innerText`);
+    t.check("Tuvia: a car in the impound, and not \"all your cars are home\"", /impound/i.test(tv) && !/All your cars are home/.test(tv), tv.replace(/\s+/g, " ").slice(0, 200));
+    const nm = await L(`import("./js/features/yacht/data.js").then(m => m.NAMES.map(n => "The " + m.bare(n)))`);
+    t.check("no ship is \"The The\" anything", nm.length > 3 && nm.includes("The Wet Mistake") && !nm.some(n => /the the /i.test(n)), nm.join(" · "));
+
     await g(`(ctx.stocks.account(true), 1)`); await open("mine", { pin: "stocks" });
     const x = await L(`[...new Set([...document.querySelectorAll("#lpApp .sk-t .nm")].map(e => Math.round(e.getBoundingClientRect().left)))]`);
     t.check("Stocks: the names in one column", x.length === 1, JSON.stringify(x));

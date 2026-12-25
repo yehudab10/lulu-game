@@ -19,7 +19,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 6. **Contacts › the realtor with a home of her own:** the "Go there" buttons covered the addresses.
 7. **An answer nobody saw:** a phone page that said no ("Lose the cops first!") said it behind the open phone. It's on the handset now, for every page (`hud.js › setMenuToast`).
 8. **Stocks:** half the company names stood 30 px further right, and "Call Mendy" lay on his words.
-   Check for 5 to 8: `phonerich`.
+9. **Tuvia's Towing** said "All your cars are home or with you" right above the car of hers in the impound (`cars/index.js`).
+10. **A ship called "The Wet Mistake"** was "The The Wet Mistake" on the bills, at the broker's and on the helipad (`yacht/data.js › bare`).
+   Check for 5 to 10: `phonerich`.
 
 ## Looked at, not a bug
 

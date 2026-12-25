@@ -11,7 +11,7 @@ import { kit, shell, sign, redraw } from "../wallst/kit.js";
 import { shore } from "../coney/ride.js";
 import { SHARED } from "../together/rooms.js";
 import { S, mine, live, next, pick } from "./index.js";
-import { ROOM_SAY as T } from "./data.js";
+import { ROOM_SAY as T, bare } from "./data.js";
 import { Y } from "./decks.js";
 import { B, put } from "./berth.js";
 import * as SND from "./sound.js";
@@ -127,7 +127,7 @@ export function enter() {
     return I.enter({ from: "foot", door: ROOM, exit() { setState("footRun", { resume: "interior" }); put(19.9, 0.2, Y.main, -Math.PI / 2); } });
 }
 on("boot", () => {
-    if (ctx.art && ctx.art.addPlace) ctx.art.addPlace({ id: "yacht", room: ROOM, key: rt => (rt && rt.data && rt.data.own ? "yacht:saloon" : null), list: () => (live() && mine() && !S.towed ? [{ key: "yacht:saloon", name: `the ${S.name}` }] : []),
+    if (ctx.art && ctx.art.addPlace) ctx.art.addPlace({ id: "yacht", room: ROOM, key: rt => (rt && rt.data && rt.data.own ? "yacht:saloon" : null), list: () => (live() && mine() && !S.towed ? [{ key: "yacht:saloon", name: `the ${bare(S.name)}` }] : []),
         crate: () => ({ x: -1.6, z: -7.2, ry: 0 }) });
 });
 /** The walls that can hold a picture, for whoever asks (room metres; ry = the way the picture faces). */

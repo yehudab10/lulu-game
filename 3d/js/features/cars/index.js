@@ -442,7 +442,7 @@ function tuviaRender(el) {
     let h = `<div class="lp-note">${L.tuviaEmoji} <b>${L.tuvia}</b> · ${fill(L.tuviaTag, { fee })}</div>`;
     if (S.tv.msg) h += `<p class="lp-note cars-tv-msg">${S.tv.msg}</p>`;
     h += out.length ? `<div class="lp-note">${L.rowHead}</div>` + out.map(k => `<button class="btn lp-row cars-tow" data-tow="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${S.tv.arm === k ? fill(L.rowArm, { fee }) : fill(L.rowBring, { name: nameOf(k), fee })}</b><small>${whereLine(k)}</small></span></button>`).join("")
-        : `<p class="lp-empty">${L.rowNone}</p>`;
+        : imp.length ? "" : `<p class="lp-empty">${L.rowNone}</p>`;
     // (an impounded car: the same two taps as the Map — pay the release, Tuvia brings it; ci/towhome)
     h += imp.map(k => impoundOn() && ctx.impound.bringing !== k
         ? `<button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(S.mapArm === k ? IL.mapArm : IL.mapBring, { fee: ctx.impound.feeFor(k) })}</b><small>${nameOf(k)}: ${whereLine(k)}</small></span></button>${S.mapMsg && S.mapMsg.k === k ? `<p class="lp-note">${S.mapMsg.t}</p>` : ""}`
