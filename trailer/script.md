@@ -11,7 +11,7 @@ lulu.boats on a computer** (post them once the app is really there).
 | `lulu-nobody-asked-wide.mp4` · `-story.mp4` · `-story-whatsapp.mp4` | **The game nobody asked for** | wide · upright · **WhatsApp** |
 | `lulu-slow-game-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, BIG** (79 s · the short one 53 s) | wide · upright · upright, short |
 | `lulu-nobody-asked-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, BIG** (80 s · the short one 55 s) | wide · upright · upright, short |
-| `lulu-slow-game-huge-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, HUGE** (95 · 81 · 55 s) | wide · upright · upright, short |
+| `lulu-slow-game-huge-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, HUGE** (95 · 82 · 55 s) | wide · upright · upright, short |
 | `lulu-nobody-asked-huge-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, HUGE** (111 · 89 · 57 s) | wide · upright · upright, short |
 | `lulu-trailer-still.png` | a picture for film one | 1920 × 1080 |
 
