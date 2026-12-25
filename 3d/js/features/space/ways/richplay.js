@@ -59,7 +59,7 @@ export function bargain(o = {}) {
                 S.ph = "show"; S.looks = 0; S.next = rnd(1.0, 1.9); S.yay = 0; Z.say(SEATQ.show[ORDER[S.n]], 2.6); S.sayAt = S.t + 2.2; snd.pop();
             }
             if (S.shown !== S.price) { const d = Math.max(500, Math.abs(S.price - S.shown) * dt * 5); S.shown = Math.abs(S.price - S.shown) <= d ? S.price : S.shown + Math.sign(S.price - S.shown) * d; slate(S, S.shown); if ((S.ck = (S.ck || 0) - dt) < 0) { S.ck = 0.07; snd.tick(0.7); } }
-            if (S.ph === "deal") { S.tell(S.pt > 0.7 ? SEATQ.deal : ""); if (S.pt > 0.7 && (I.press || (I.bot != null && S.pt > 1.4))) { S.shook = S.t; snd.done(); S.end({ glad: S.glad, price: S.price, grade: clamp(1 - S.glad / 6, 0, 1) }); } }
+            if (S.ph === "deal") { S.tell(S.pt > 0.7 ? SEATQ.deal : ""); if (S.pt > 0.7 && (I.press || (I.bot != null && S.pt > 1.4))) { S.shook = S.t; snd.thud(); setTimeout(snd.thud, 350); setTimeout(snd.done, 500); S.end({ glad: S.glad, price: S.price, grade: clamp(1 - S.glad / 6, 0, 1) }); } }
         },
         start(S) { S.next = 9; },
         after: true,
@@ -67,10 +67,10 @@ export function bargain(o = {}) {
             const D = S.D, Z = S.zev, H = S.her, t = S.t; S.items.forEach((g, i) => { const on = i === S.n && S.ph === "show"; g.visible = on || (i === S.n && S.pt < 0.3); if (!g.visible) return; const k = S.ph === "show" ? ease(S.pt / 0.45) : 1 - ease(S.pt / 0.3), float = ORDER[i] === "spoon" ? Math.sin(t * 1.3) * 0.05 : 0; g.position.set(mix(0.2, -0.01, k), mix(0.98, 1.3, k) + Math.sin(t * 2) * 0.012 + float, 0.3); g.scale.setScalar(0.3 + 0.7 * k); g.rotation.set(0.1, ORDER[i] === "earth" ? t * 0.7 : Math.sin(t * 0.9) * 0.45, ORDER[i] === "spoon" ? Math.sin(t) * 0.8 : 0); });
             // where he looks is the whole game: head and shoulders, not a sign over him
             const look = S.eyeOn > 0, warn = S.warn > 0; Z.at.h = toward(Z.at.h, look ? -0.8 : warn ? -0.6 : S.ph === "deal" ? -0.7 : -0.15, dt, 9); if (look || S.ph === "deal") Z.p.lookAt(-D * 0.7, 0.32, 0.4); else if (S.ph === "show") Z.p.lookAt(0.2, 0.9, 0.3); Z.at.x = toward(Z.at.x, D - (look ? 0.1 : 0), dt, 7);
-            if (S.ph === "show" && !Z.p.act0) { S.G.localToWorld(_v.set(0.1, 1.2, 0.3)); Z.p.hand = { x: _v.x, y: _v.y, z: _v.z, w: 1, lean: 0.02 }; } else if (S.ph === "deal") { S.G.localToWorld(_v.set(0.06, 1.12, 0.2)); Z.p.hand = { x: _v.x, y: _v.y + (S.shook ? Math.sin((t - S.shook) * 16) * 0.05 * Math.max(0, 1 - (t - S.shook)) : 0), z: _v.z, w: 1, lean: 0.05 }; } else Z.p.hand = null;
+            if (S.ph === "show" && !Z.p.act0) { S.G.localToWorld(_v.set(0.1, 1.2, 0.3)); Z.p.hand = { x: _v.x, y: _v.y, z: _v.z, w: 1, lean: 0.02 }; } else if (S.ph === "deal") { S.G.localToWorld(_v.set(0.2, 0.93, 0.34)); Z.p.hand = { x: _v.x, y: _v.y + (S.shook ? Math.abs(Math.sin((t - S.shook - 0.3) * 9)) * 0.09 * clamp(1.1 - (t - S.shook), 0, 1) : 0), z: _v.z, w: 1, lean: 0.05 }; } else Z.p.hand = null;
             // her: the hand goes over her mouth when it's nearly out, and she shakes with it
             const tight = S.keep ? clamp(1.25 - S.air * 1.25, 0, 1) : 0; H.x = -D + (tight > 0.4 && !calm() ? Math.sin(t * 46) * 0.006 * tight : 0); H.y = !S.keep && S.joy > 0.5 && S.ph === "show" && !calm() ? Math.abs(Math.sin(t * 9)) * 0.05 * S.joy : 0;
-            if (S.shook) S.hand(0.0, 1.12 + Math.sin((t - S.shook) * 16) * 0.05 * Math.max(0, 1 - (t - S.shook)), 0.2, 1, true, 0.05); else if (S.keep && tight > 0.75) S.hand(-D + 0.16, 1.3, 0.24, 1, false, 0.03); else S.noHand();
+            if (S.shook) S.hand(-0.18, 0.93 + Math.abs(Math.sin((t - S.shook) * 9)) * 0.1 * clamp(0.9 - (t - S.shook), 0, 1), 0.34, 1, true, 0.05); else if (S.keep && tight > 0.75) S.hand(-D + 0.16, 1.3, 0.24, 1, false, 0.03); else S.noHand();
             S.face.set(S.shook ? 0.9 : S.smile > 0.3 ? S.smile : 0, S.keep ? 0.25 + 0.75 * (1 - S.air) : 0, t); wearOnHead(S, S.face.g, 0);
         },
         cam(S, up) { const k = S.eyeOn > 0 && !calm() ? 0.12 : 0, c = Math.sin(S.t * 0.4) * 0.03; return up ? { from: [c, 1.62, 3.35 - k], look: [0, 1.22, 0.1], fov: 50, rate: 5 } : { from: [c + 0.05, 1.56, 2.75 - k], look: [0, 1.27, 0.1], fov: 42, rate: 5 }; },

@@ -5,6 +5,7 @@ export const UI = { stop: "Stop" };
 export const MORE = {
     yitta: { name: "Yitta Zeiger", emoji: "📋", job: "the other trainee. She has a binder. The binder has a binder", key: "npcWoman", colors: { Top: "#7A5BA6", Bottom: "#2F3550", Hair: "#8A4B2A" } },
     getsh: { name: "Getsh", emoji: "🧺", job: "a blanket by the fence. Everything on it has been somewhere", key: "npcMan", colors: { Top: "#8C7A4F", Bottom: "#4A4238", Hair: "#5A5148" } },
+    moish: { name: "Moish", emoji: "👨‍🚀", job: "crew. He stretches", key: "npcMan", colors: { Top: "#F6F2E8", Bottom: "#F6F2E8", Hair: "#3B2A20" } }, berel: { name: "Berel", emoji: "👨‍🚀", job: "crew. He stretches after Moish", key: "npcMan", colors: { Top: "#F6F2E8", Bottom: "#F6F2E8", Hair: "#B5562E" } },
     shaya: { name: "Shaya", emoji: "🕶️", job: "the mayor's nephew. He was promised", key: "npcMan", colors: { Top: "#E8E3D6", Bottom: "#37506B", Hair: "#2C211B" } },
 };
 
