@@ -187,6 +187,7 @@ export function bindTouch() {
     });
     let cy = 0;
     const moveStick = e => {
+        if (stickId == null && e.type === "pointermove" && e.pointerType === "touch" && e.isTrusted) stickId = e.pointerId;      // (let go of for her — letGo — but the thumb never left the glass)
         if (e.pointerId !== stickId) return;
         const dx = Math.max(-60, Math.min(60, e.clientX - cx));
         const dy = Math.max(-60, Math.min(60, e.clientY - cy));
