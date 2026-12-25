@@ -29,8 +29,8 @@ export function townSkinWanted() {
     if (Q.get("look") === "0" || Q.get("townskin") === "0" || Q.get("crowdskin") === "0") return false;
     return Q.get("crowdskin") === "1" || Q.get("townskin") === "1" || TOWNSKIN.DEFAULT;
 }
-const NECK = 0.03;       // (m above the shoulders: where a head's turn begins)
-const SLOT = { Top: 1, Bottom: 2, Hair: 3 };
+export const NECK = 0.03;       // (m above the shoulders: where a head's turn begins)
+const SLOT = { Top: 1, Bottom: 2, Hair: 3, Eye: 4, EyeShine: 4, Mouth: 5 };          // (4, 5: a face that blinks and speaks — pv.w = the height it closes round)
 let MAT = null;
 /** The one material every skinned crowd template shares (vertex colours + per-instance slot colours + the limb turns). */
 export function skinMaterial() {
@@ -77,9 +77,9 @@ if (skPt >= 1 && skPt <= 4) {
 }
 objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
-            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair.xyz);\n#endif");
+            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5 && sp.x < 3.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair.xyz);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin8";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin9";
     return MAT;
 }
 
@@ -197,7 +197,9 @@ export function bakeSkin(template, colors = null) {
             const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
             _c.copy(mat.color || _c.set(1, 1, 1));
             if (colors && colors[mat.name]) _c.set(colors[mat.name]);
-            const slot = SLOT[mat.name] || 0, part = p ? PARTS[p] : 5, piv = p ? nodes[p].piv : null, J = p && out.joint[p];
+            const part = p ? PARTS[p] : 5, piv = p ? nodes[p].piv : null, J = p && out.joint[p];
+            let slot = SLOT[mat.name] || 0, mid = 0;
+            if (slot > 3) { if (part !== 0 || drape) slot = 0; else { let lo = 1e9, hi = -1e9; for (let i = 0; i < n; i++) { const y = _v.fromBufferAttribute(pos, i).applyMatrix4(m).y; lo = Math.min(lo, y); hi = Math.max(hi, y); } if (mat.name === "EyeShine" && out.eyeY) mid = out.eyeY; else mid = (lo + hi) / 2; if (mat.name === "Eye") out.eyeY = mid; if (hi - lo > 0.2) slot = 0; } }
             _n3.getNormalMatrix(m);
             for (let i = 0; i < n; i++) {
                 const k = ov + i;
@@ -211,6 +213,7 @@ export function bakeSkin(template, colors = null) {
                 if (piv) { PV[k * 4] = piv.x; PV[k * 4 + 1] = piv.y; PV[k * 4 + 2] = piv.z; }
                 if (nor) { _v.fromBufferAttribute(nor, i).applyMatrix3(_n3).normalize(); NOR[k * 3] = _v.x; NOR[k * 3 + 1] = _v.y; NOR[k * 3 + 2] = _v.z; }
                 if (p === "Body" && !drape) { const h = Math.min(1, Math.max(0, (POS[k * 3 + 1] - neckY) / 0.09)); SP[k * 3 + 2] = h * h * (3 - 2 * h); }      // (the head's share of a turn: none at the shoulders, all from the chin up)
+                if (slot > 3) PV[k * 4 + 3] = mid;
                 COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
                 SP[k * 3] = slot; SP[k * 3 + 1] = part + (out.skirt && (part === 3 || part === 4) ? 0.2 : 0);
                 if (drape) {
