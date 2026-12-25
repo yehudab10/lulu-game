@@ -142,7 +142,7 @@ module.exports = {
       t.check(`…the stall's ✋ says so: "${shl.label}"`, shl.at && /SHABBAT SHALOM/.test(shl.label), JSON.stringify(shl));
       t.check("…and the card won't open", await g(`${SK}.openVendor("shuk_rug") === false`));
       await t.shot("shuk-shabbos");
-      await g(`(ctx.il.IL.force = null, true)`);
+      await g(`(ctx.il.IL.force = { day: 1 }, true)`);
     });
 
     await step("oldcity", async () => {
@@ -202,7 +202,7 @@ module.exports = {
         console.log(`   PERF ${nm}, phone upright`, JSON.stringify(r));
         t.check(`phone upright at ${nm}: ≤ 260 draws, ≤ 600k triangles (${r.maxCalls} / ${r.maxTris})`, r.maxCalls <= 260 && r.maxTris <= 600000, JSON.stringify(r));
       }
-      await g(`(ctx.il.IL.force = null, true)`);
+      await g(`(ctx.il.IL.force = { day: 1 }, true)`);
       await put("Yaffo St", -30, -9.4, Math.PI);
       await t.frames(20);
       await t.page.setViewportSize({ width: 844, height: 390 });

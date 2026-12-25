@@ -14,7 +14,8 @@ export class Somebody {
     constructor(who, place, o = {}) { this.who = who; this.place = place; this.o = o; this.p = null; this.walk = null; this.pose = {}; this.turn = o.turn !== false; this.t = 4 + Math.random() * 6; }
     get pos() { return this.p ? this.p.obj.position : null; }
     up() { if (this.p || this.asked) return; const k = this.who.key; if (!models[k]) { this.asked = true; ensureModels([k]).then(() => { if (!models[k]) throw 0; }).catch(() => { this.who = Object.assign({}, this.who, { key: this.who.key === "npcMan" || /man$/i.test(k) && !/woman$/i.test(k) ? "npcMan" : "npcWoman" }); return ensureModels([this.who.key]).catch(() => { }); }).then(() => { this.asked = false; }); return; } const p = this.p = spawnPerson(k, { colors: this.who.colors }), w = this.place(); p.obj.position.set(w.x, 0.02, w.z); p.obj.rotation.y = this.h0 = w.h; p.obj.name = "Missing_" + this.who.name; if (this.who.wear && this.who.wear.length) try { this.off = wear(p, this.who.wear); } catch (e) { this.off = null; } if (this.o.built) this.o.built(p); ctx.scene.add(p.obj); }
-    down() { if (!this.p) return; if (this.off) try { this.off(); } catch (e) { /* gone */ } this.off = null; if (this.o.gone) this.o.gone(); this.p.obj.removeFromParent(); this.p = null; }
+    down() { if (!this.p) return; if (this.off) try { this.off(); } catch (e) { /* gone */ } this.off = null; if (this.o.gone) this.o.gone(); for (const c of this.p.obj.children.filter(c => /^Missing_/.test(c.name))) { c.removeFromParent(); disposeObj(c); } this.p.obj.removeFromParent();          // (what they carried — a tray, a torch — goes with them: it stayed in the graphics card's memory)
+        this.p = null; }
     say(t, sec) { bubble(this.p, t, sec); }
     act(g) { try { if (this.p) this.p.act(g); } catch (e) { /* no such gesture */ } }
     tick(dt) {

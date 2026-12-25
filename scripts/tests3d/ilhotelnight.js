@@ -10,7 +10,7 @@ module.exports = {
     const g = t.game, R = "window.__interiors.room"; await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`);
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "in Jerusalem", 60000)) return;
     // ── the two clocks: `real` = the clock in NEW YORK (Israel = + 7 h), `sky` = the hour on the street ──
-    await g(`(ctx.atmos.debug.freeze(true), window.__wd = ctx.worldDate, true)`); await t.L(`import("./js/features/sem/state.js").then(m => { window.__SM = m; return true; })`);
+    await g(`(ctx.atmos.debug.freeze(true), window.__wd = ctx.worldDate, ctx.il.IL.force = null, true)`); await t.L(`import("./js/features/sem/state.js").then(m => { window.__SM = m; return true; })`);
     const at = async (real, sky) => { await g(`(ctx.worldDate = () => new Date(${JSON.stringify(real)}), ctx.atmos.debug.time(${(((sky - 7.3) / 24) % 1 + 1) % 1}), true)`); await t.frames(3);
       return g(`(() => { const I = ctx.il, s = ctx.jerusalem.debug.shuk.SPOTS.shuk_rug; return { h: +I.ilHour().toFixed(1), real: I.realIlHour ? +I.realIlHour().toFixed(1) : null, day: I.ilDay(), shuk: I.shukState(), shabbos: I.shabbosIL(), thu: I.thursdayNight && I.thursdayNight(),
         sign: s.label(), curfew: ctx.sem.curfew(), cls: !!ctx.sem.classNow(), key: window.__SM.ilDayKey(), label: ctx.region.ilTime().label }; })()`); };
@@ -39,7 +39,7 @@ module.exports = {
     await at("2026-12-15T20:00:00", 12);
     const ru = await t.L(`import("./js/features/community/calls.js").then(m => { const c = m.CONTACTS.find(c => c.id === "ruchie"); if (!c) return null; const S = __lulu3d.ctx.jlmdo.S, l = S.led; S.led = 0; const before = c.when(); S.led = 1; const el = document.createElement("div"); c.render(el); const b = el.querySelector("button"); if (b) b.click(); const r = { before, on: c.when(), text: el.textContent, ping: __lulu3d.ctx.pins.current, btn: !!b }; S.led = l; return r; })`);
     t.check("📞 Dodah Ruchie in Contacts once she has texted: what's open, and a 📍 to her door", !!ru && !ru.before && ru.on && /shuk's open/.test(ru.text) && ru.btn && ru.ping === "ilhotel:jerusalem:ruchie", J(ru));
-    await g(`(ctx.pins.clear && ctx.pins.clear(), ctx.worldDate = window.__wd, ctx.atmos.debug.freeze(false), true)`);
+    await g(`(ctx.pins.clear && ctx.pins.clear(), ctx.worldDate = window.__wd, ctx.il.IL.force = { day: 1 }, ctx.atmos.debug.freeze(false), true)`);
     await g(`(ctx.atmos.debug.time(${(22 - 7.3) / 24}), true)`); await t.frames(20);
     t.check("ten at night in the street, ten at night at the desk", await g(`Math.abs(ctx.ilhotel.debug.ST.ilHour() - 22) < 0.6 && ctx.ilhotel.debug.ST.isNight()`), await g(`ctx.ilhotel.debug.ST.ilHour()`));
     const P = `ctx.ilhotel.debug.place("jerusalem:kingdovid")`;

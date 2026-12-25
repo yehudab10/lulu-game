@@ -185,7 +185,7 @@ module.exports = {
       await t.shot("beachbar-thursday");
       await t.L(`import("./js/features/shops/card.js").then(m => (m.closeCard(true), true))`);
       await t.frames(10);
-      await g(`(ctx.il.IL.force = null, true)`);
+      await g(`(ctx.il.IL.force = { day: 1 }, true)`);
       await time("noon");
     });
 
