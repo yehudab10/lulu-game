@@ -11,7 +11,7 @@ const VIEWS = {
 // (more of them from outside: EARTH={"views":{"a":[lat, lon, heading, altitude, down, side, fov, sun up, sun az, cloud turn in degrees]}})
 const extra = JSON.parse(process.env.EARTH || "{}"); Object.assign(VIEWS, extra.views || {}); if (extra.views) A.push(...Object.keys(extra.views));
 let W = A.slice(1).filter(a => VIEWS[a]); if (!W.length) W = Object.keys(VIEWS); const cols = extra.cols ? extra.cols : W.length > 6 ? 3 : W.length > 1 ? 2 : 1;
-const page = `<!doctype html><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"/3d/vendor/three/build/three.module.min.js"}}</script><script type="module">
+const page = `<!doctype html><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"/3d/vendor/three/build/three.module.min.js","three/addons/":"/3d/vendor/three/examples/jsm/"}}</script><script type="module">
 import * as THREE from "three"; import { makeEarth, weight } from "/3d/js/features/space/orbit/earth.js"; import { makeSky } from "/3d/js/features/space/orbit/sky.js"; import { over, sunAt, point } from "/3d/js/features/space/orbit/orbit.js"; import * as Light from "/3d/js/features/space/orbit/light.js";
 const V = ${JSON.stringify(VIEWS)}, L = ${JSON.stringify(W)}, W = ${size[0]}, H = ${size[1]}, C = ${cols}, X = ${JSON.stringify(extra)}, rows = Math.ceil(L.length / C);
 const rd = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rd.debug.checkShaderErrors = true; rd.setSize(W * C, H * rows); rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.05; document.body.append(rd.domElement); rd.setScissorTest(true); const log = [];
