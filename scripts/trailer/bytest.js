@@ -36,10 +36,10 @@ async function driven(s, file, when, { env = {}, hold = false } = {}) {
     m.run(shim(s, async () => 0)).then(() => on ? after(s) : no(new Error(`${file}: over before ${when}`)), e => on ? 0 : no(e));
   });
 }
-/** Plays up to a picture of the test's own, like until(), but there the test keeps its hands on the game: every frame the film takes is one the test asked for. */
-async function on(s, file, label, { n = 1, env = {} } = {}) {
+/** Plays up to a picture of the test's own, like until(), but there the test keeps its hands on the game: every frame the film takes is one the test asked for (lead = it waits that many first). */
+async function on(s, file, label, { n = 1, env = {}, lead = 0 } = {}) {
   Object.assign(process.env, env); if (!process.argv.includes("--shots")) process.argv.push("--shots"); const m = load(file); let seen = 0, going = false;
-  await new Promise((ok, no) => { m.run(shim(s, async l => { if (going || !(label instanceof RegExp ? label.test(l) : l === label) || ++seen !== n) return; going = true; s.rec = () => s.stepTest(); ok(); await new Promise(r => { s.go = r; }); })).then(() => going ? after(s) : no(new Error(`${file}: over before "${label}"`)), e => going ? console.log("    (the test:", String(e.message).slice(0, 200) + ")") : no(e)); });
+  await new Promise((ok, no) => { m.run(shim(s, async l => { if (going || !(label instanceof RegExp ? label.test(l) : l === label) || ++seen !== n) return; going = true; s.rec = () => s.stepTest(); ok(); await new Promise(r => { s.go = r; }); for (let i = 0; i < lead; i++) await s.stepTest(); })).then(() => going ? after(s) : no(new Error(`${file}: over before "${label}"`)), e => going ? console.log("    (the test:", String(e.message).slice(0, 200) + ")") : no(e)); });
 }
 module.exports = { openOf, until, driven, on };
 if (require.main === module) (async () => {

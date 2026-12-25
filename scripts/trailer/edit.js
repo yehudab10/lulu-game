@@ -48,6 +48,7 @@ const TITLES = {
   r7: { kind: "strip", text: "Let him rest.", y: 0.88, yTall: 0.755 },
   h1: { kind: "film", text: "SHE WAS HIRED<br>TO GET RID OF HIM.", tall: "SHE WAS<br>HIRED TO GET<br>RID OF HIM.", y: 0.5, yTall: 0.48 },
   h2: { kind: "film", text: "HE’S VERY HAPPY.", tall: "HE’S VERY<br>HAPPY.", y: 0.5, yTall: 0.48 },
+  l1: { kind: "film", text: "SHE FAKED<br>HER OWN DEATH.", tall: "SHE FAKED<br>HER OWN<br>DEATH.", y: 0.5, yTall: 0.48 },
   h3: { kind: "film", text: "THEN SHE WAS<br>INVITED TO DINNER.", tall: "THEN SHE<br>WAS INVITED<br>TO DINNER.", y: 0.5, yTall: 0.48 },
   // the two big ones
   p5: { kind: "polite", text: "Sorry about that.", y: 0.885, yTall: 0.675 },
@@ -279,15 +280,15 @@ const bignobodyshort = pick(bignobody, [["jvan", { bars: 1.5 }], ["g1"], ["nbank
 /** Put cuts in after a shot (or a card, by its first word's id). */
 const at = (list, k) => { const i = list.findIndex(c => c.shot === k || (c.black && c.words[0][0] === k)); if (i < 0) throw new Error("no such cut: " + k); return i; };
 const insert = (list, more) => { list = list.map(c => Object.assign({}, c)); for (const [k, ...cs] of more) list.splice(at(list, k) + 1, 0, ...cs); return list; };
-const INN = { gamma: 1.12, gain: 1.05, sat: 1.05 }, NIGHTIN = { gamma: 1.4, gain: 1.12, sat: 1.05 }, HGR = { gamma: 1.16, gain: 1.06, sat: 1.0 };
-const WAIT = ["drface"];      // (shots that wait for something in the game: left out until then)
+const INN = { gamma: 1.12, gain: 1.05, sat: 1.05 }, NIGHTIN = { gamma: 1.4, gain: 1.12, sat: 1.05 }, HGR = { gamma: 1.02, gain: 0.9, sat: 1.05 };
+const WAIT = [];      // (shots that wait for something in the game: left out until then)
 const hugeslow = insert(bigslow, [
-  ["chairs", { shot: "flip", from: 0.0, bars: 1.5, snd: 0, words: [["r1", 0.1, 9]] }],
+  ["chairs", { shot: "flip", from: 2.55, bars: 1.5, snd: 0, words: [["r1", 0.1, 9]] }],
   ["couch", { shot: "drface", from: 0.35, bars: 1.75, snd: 0, words: [["r2", 0.1, 9]] }],
   ["float", { shot: "kugel", from: 0.4, bars: 1.25, snd: 0, words: [["r3", 0.05, 9]], grade: INN }, { shot: "dishes", from: 0.0, bars: 1.5, snd: 0, words: [["r4", 0.1, 9]] }],
   ["isle", { shot: "inch", from: 0.0, bars: 1.5, snd: 0, words: [["r5", 0.1, 9]], grade: NIGHTIN }],
-  ["camels", { shot: "print2", from: 0.5, bars: 1.75, snd: 0, words: [["r6", 0.05, 9]], zoom: { wide: [1.25, 0.32, 0.5], tall: [1.12, 0.5, 0.45] } }],
-  ["piano", { shot: "boss", from: 0.7, bars: 2.25, snd: 2, words: [["r7", 0.1, 9]] }],
+  ["camels", { shot: "print2", from: 0.5, bars: 1.75, snd: 0, grade: { gamma: 0.62, gain: 0.97 }, words: [["r6", 0.05, 9]], zoom: { wide: [1.25, 0.32, 0.5], tall: [1.12, 0.5, 0.45] } }],
+  ["piano", { shot: "boss", from: 1.25, bars: 2.25, snd: 2, words: [["r7", 0.1, 9]] }],
 ]);
 /** The song goes back twelve bars (its own phrases) at this shot, so the longer first half still ends before its big hit. */
 const again = (list, k) => { const j = at(list, k), i = at(list, "boom"); list[j] = Object.assign({}, list[j], { song: BOOM + (list.slice(i, j).reduce((n, c) => n + c.bars, 0) - 12) * BAR }); return list; };
@@ -300,7 +301,7 @@ const DINNER = [
   card(1.6, [["h3", 0.05, 99]], { stop: true, bars: undefined, sec: 2.1, hit: 0.8, bed: 1 }),
   { shot: "hgtable", from: 0.2, sec: 3.2, snd: -4, hit: 0.7, grade: HGR },
   { shot: "hgsoup", from: 0.4, sec: 2.4, snd: 0, hit: 0.5, grade: HGR },
-  { shot: "hgpoint", from: 1.15, sec: 2.3, snd: 0, hit: 0.7, grade: HGR },
+  { shot: "hgpoint", from: 1.0, sec: 2.3, snd: 0, hit: 0.7, grade: HGR },
   { shot: "hgcarry", from: 0.6, sec: 2.9, snd: 0, hit: 0.5, grade: HGR },
   { shot: "hgforks", from: 0.6, sec: 2.2, snd: 0, hit: 0.5, grade: HGR },
   { shot: "hgduck", from: 0.3, sec: 2.6, snd: 3, bedEnd: true, grade: HGR },
@@ -309,16 +310,16 @@ const DINNER = [
 const hugenobody = (() => {
   let l = insert(bignobody, [
     ["n5", { shot: "bkopen", from: 0.1, bars: 1.75, snd: 0, hit: 0.7, grade: { sat: 0.85, gamma: 1.05 } }],
-    ["speech", card(1.35, [["h1", 0.05, 99]]), { shot: "hitphoto", from: 0.7, sec: 2.7, snd: 2, hit: 0.8 }, card(0.9, [["h2", 0.05, 99]]), { shot: "corn", from: 1.0, bars: 1.5, snd: 0, hit: 0.5 }],
-    ["g4", { shot: "fedsmen", from: 1.15, bars: 1.4, snd: 0, hit: 1, grade: NOIR }],
+    ["speech", card(1.35, [["h1", 0.05, 99]]), { shot: "hitphoto", from: 0.7, sec: 2.7, snd: 2, hit: 0.8, grade: { gamma: 0.95, gain: 0.94 }, zoom: { wide: [1.18, 0.45, 0.8], tall: [1, 0.5, 0.5] } }, card(0.9, [["h2", 0.05, 99]]), { shot: "corn", from: 1.0, bars: 1.5, snd: 0, hit: 0.5 }, card(1.1, [["l1", 0.05, 99]]), { shot: "latepull", from: 0.1, bars: 1.2, snd: 0, hit: 0.7 }, { shot: "latecoat", from: 0.05, bars: 1, snd: 0, hit: 0.7 }, { shot: "latehand", from: 0.4, bars: 1.1, snd: 0, hit: 0.5, zoom: { wide: [1.3, 0.38, 0.45], tall: [1, 0.5, 0.5] } }],
+    ["g4", { shot: "fedsmen", from: 0.95, bars: 1.4, snd: 0, hit: 1, grade: NOIR }],
     ["swap", { shot: "board", from: 0.0, bars: 1.25, snd: 0 }],
   ]);
   l[at(l, "nbank")] = { shot: "bkwalk", from: 0.2, bars: 1.5, snd: -3, hit: 1, grade: { sat: 0.8, gamma: 1.1, gain: 1.02 } }; l[at(l, "vault")] = { shot: "bkdial", from: 0.15, sec: 2.2, snd: 3, hit: 0.8, grade: { sat: 0.8, gamma: 1.12, gain: 1.03 } };
-  l = l.filter(c => !["jet", "cabin", "exchange"].includes(c.shot)); l.splice(at(l, "g6"), 1, ...DINNER); return l;
+  l = l.filter(c => !["jet", "cabin", "exchange", "pent", "river", "pickles"].includes(c.shot)); l.splice(at(l, "g6"), 1, ...DINNER); return l;
 })();
-const hugenobodyup = pick(hugenobody, [["jvan", { bars: 1.5 }], ["g1", { bars: 1 }], ["bkwalk", { bars: 1.25 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 2 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["bkopen", { bars: 1.5 }], ["closed", { sec: 2.6 }], ["g2", { bars: 0.85 }], ["crane", { bars: 0.75 }], ["tiara", { bars: 0.75 }], ["boat", { bars: 0.75 }], ["g3"], ["speech", { sec: 2.9 }], ["h1", { bars: 1.25 }], ["hitphoto", { sec: 2.6 }], ["h2"], ["corn", { bars: 1.25 }], ["g4"], ["fedsmen", { bars: 1.25, from: 1.35 }], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
-  ["n7", { bars: 1.5 }], ["nyc", { bars: 1.25 }], ["pickles", { bars: 1 }], ["swap", { bars: 1 }], ["board", { bars: 1 }], ["gala", { bars: 1.25 }], ["hatch", { bars: 1.5 }], ["h3", { sec: 1.9 }], ["hgtable", { sec: 2.9 }], ["hgsoup", { sec: 2 }], ["hgpoint", { sec: 2.1 }], ["hgcarry", { sec: 2.6 }], ["hgduck", { sec: 2.3 }], ["hgcake", { bars: 1.5 }], ["nyfly", { bars: 2.5 }], ["g7", { sec: 2.2 }], ["n8", { sec: 2.3 }], ["awaynight", { sec: 4.6 }]]);
-const hugenobodyshort = pick(hugenobody, [["g1", { bars: 1, bed: 1 }], ["bkwalk", { bars: 1 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 1.8 }], ["n3", { bars: 0.9 }], ["don", { sec: 3.1 }], ["n5"], ["bkopen", { bars: 1.25 }], ["closed", { sec: 2.5 }], ["h1", { bars: 1.2 }], ["hitphoto", { sec: 2.5 }], ["h2"], ["corn", { bars: 1.1 }], ["g4"], ["fedsmen", { bars: 1.1, from: 1.5 }], ["raid", { sec: 2.5 }],
+const hugenobodyup = pick(hugenobody, [["jvan", { bars: 1.5 }], ["g1", { bars: 1 }], ["bkwalk", { bars: 1.25 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 2 }], ["n3", { bars: 1 }], ["don", { sec: 3.2 }], ["n5"], ["bkopen", { bars: 1.5 }], ["closed", { sec: 2.6 }], ["g2", { bars: 0.85 }], ["tiara", { bars: 0.75 }], ["boat", { bars: 0.75 }], ["g3"], ["speech", { sec: 2.9 }], ["h1", { bars: 1.25 }], ["hitphoto", { sec: 2.6 }], ["h2"], ["corn", { bars: 1.25 }], ["l1"], ["latepull", { bars: 1.1 }], ["latecoat", { bars: 0.9 }], ["latehand", { bars: 1 }], ["g4"], ["fedsmen", { bars: 1.25, from: 1.35 }], ["raid", { sec: 2.6 }], ["n6"], ["judge"], ["bubbe"],
+  ["n7", { bars: 1.5 }], ["nyc", { bars: 1.25 }], ["swap", { bars: 1 }], ["board", { bars: 1 }], ["gala", { bars: 1.25 }], ["hatch", { bars: 1.5 }], ["h3", { sec: 1.9 }], ["hgtable", { sec: 2.9 }], ["hgsoup", { sec: 2 }], ["hgpoint", { sec: 2.1 }], ["hgcarry", { sec: 2.6 }], ["hgduck", { sec: 2.3 }], ["hgcake", { bars: 1.5 }], ["nyfly", { bars: 2.5 }], ["g7", { sec: 2.2 }], ["n8", { sec: 2.3 }], ["awaynight", { sec: 4.6 }]]);
+const hugenobodyshort = pick(hugenobody, [["g1", { bars: 1, bed: 1 }], ["bkwalk", { bars: 1 }], ["n2", { bars: 0.85 }], ["bkdial", { sec: 1.8 }], ["n3", { bars: 0.9 }], ["don", { sec: 3.1 }], ["n5"], ["bkopen", { bars: 1.25 }], ["closed", { sec: 2.5 }], ["h1", { bars: 1.2 }], ["hitphoto", { sec: 2.5 }], ["h2"], ["corn", { bars: 1.1 }], ["l1", { bars: 1 }], ["latecoat", { bars: 0.9 }], ["latehand", { bars: 0.9 }], ["g4"], ["fedsmen", { bars: 1.1, from: 1.5 }], ["raid", { sec: 2.5 }],
   ["n7", { bars: 1.4 }], ["nyc", { bars: 1 }], ["swap", { bars: 1 }], ["gala", { bars: 1 }], ["hatch", { bars: 1.5 }], ["h3", { sec: 1.8 }], ["hgtable", { sec: 2.5 }], ["hgpoint", { sec: 1.9 }], ["hgcarry", { sec: 2.3 }], ["hgduck", { sec: 2.1 }], ["nyfly", { bars: 2, song: STOP - 2 * BAR }], ["g7", { sec: 2.1 }], ["awaynight", { sec: 4.4 }]]);
 /** Two films that go out together never show the same thing: no shot in both, and no shot of one that is another angle on a shot of the other. */
 const TWINS = [["bank", "nbank"], ["pursuit", "nchase"], ["storm", "nchase"], ["convoy", "nchase"], ["pursuit", "nvan"], ["storm", "nvan"]];

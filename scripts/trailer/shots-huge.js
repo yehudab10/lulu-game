@@ -3,13 +3,13 @@
 // there, on() = the test keeps playing while we film. Same shape as shots.js.
 const BT = require("./bytest.js"), SHOTS = require("./shots-big.js"), { by, two, mv, quiet, bare, push, LIFT, HERS, ZERO } = SHOTS.K;
 /** The test goes on playing under our camera (or the game's own: cam = none). */
-const on = (file, label, dur, cam, { env = {}, more = {}, after, n } = {}) => ({ dur, get open() { Object.assign(process.env, env); return BT.openOf(file, more); }, async setup(s) { await BT.on(s, file, label, { env, n }); await quiet(s); if (after) await after(s); await cam(s); } });
+const on = (file, label, dur, cam, { env = {}, more = {}, after, n, lead } = {}) => ({ dur, get open() { Object.assign(process.env, env); return BT.openOf(file, more); }, async setup(s) { await BT.on(s, file, label, { env, n, lead }); await quiet(s); if (after) await after(s); await cam(s); } });
 /** …from the first frame where the game says so. */
 const when = (file, code, dur, cam, { env = {}, more = {}, after } = {}) => ({ dur, get open() { Object.assign(process.env, env); return BT.openOf(file, more); }, async setup(s) { await BT.driven(s, file, code, { env }); await quiet(s); if (after) await after(s); await cam(s); } });
 /** The same with the game's own box left in the picture (a joke is in it). */
 const said = (file, label, dur, env = {}, more = {}) => ({ dur, get open() { Object.assign(process.env, env); return BT.openOf(file, more); }, async setup(s) { await BT.until(s, file, label, { env }); await LIFT(s); } });
 const game = async s => { await s.g(`(T.cam = null, 1)`); }, HG = part => ({ env: { HUNGRY_SHOTS: "1", HUNGRY_PART: part } }), noon = `(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), 1)`;
-const EVE = async s => { await s.g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("dusk"), ctx.atmos.debug.freeze(true), 1)`); await s.frames(30); };
+const LATE = { env: { LATE_SHOTS: "1" } };
 const B = {
   // ── the slow game ──
   boss: on("bossnap", "shake", 4.4, s => push(s, s.tall ? 0.7 : 0.1, s.tall ? 1.3 : 0.5, 4.4, s.tall ? -0.05 : 0)),
@@ -18,7 +18,7 @@ const B = {
   kugel: by("kugel", "served", 3.6, s => push(s, 0.05, 0.5, 3.6, 0, s.tall ? 0 : 0.1), { env: { KUGEL_PART: "dinner" } }),
   dishes: on("kugel", "wash", 3.4, s => push(s, s.tall ? 0 : 0.18, s.tall ? 0.02 : 0.2, 3.4, 0, s.tall ? 0 : -0.1), { env: { KUGEL_PART: "cellar" } }),
   inch: when("oneinch", `ctx.oneinch.debug.Inside.I.st && ctx.oneinch.debug.Inside.I.st.x > 0.02`, 3.6, game),
-  flip: when("handskinds", `(h => h && h.p > 0.8)(ctx.hands.debug.THINGS.values().next().value)`, 3.6, s => push(s, s.tall ? 0.2 : 1.6, s.tall ? 0.5 : 2.2, 3.6, 0, s.tall ? -0.9 : -0.4), { env: { HK: "flipped" }, after: async s => { await s.g(noon); await bare(s); } }),
+  flip: when("handskinds", `(h => h && h.p > 0.8)(ctx.hands.debug.THINGS.values().next().value)`, 5.2, s => push(s, s.tall ? 0.2 : 1.6, s.tall ? 0.5 : 2.2, 5.2, 0, s.tall ? -0.9 : -0.4), { env: { HK: "flipped" }, after: async s => { await s.g(noon); await bare(s); } }),
   // (which line lies under the glass is ours to choose: it is one of the page's own)
   print2: { dur: 3.4, get open() { process.env.INSURE_SHOTS = "1"; return BT.openOf("insure"); }, async setup(s) { await BT.until(s, "insure", "insure-page1-up"); await s.L(`import("/3d/js/features/insure/window2.js").then(W => { const st = W.PP.mode, L = st.d.lines, i = Math.min(4, L.length - 1); L[i][1] = "Kugel is not a safety device."; L[i - 2] && (L[i - 2][1] = "A goose is not a witness."); st.to = i - 2; window.__p2 = { st, i }; return 1; })`); await s.frames(40); await bare(s); await SHOTS.K.H.upd(s, `__p2.st.to = t < 1.0 ? __p2.i - 2 : __p2.i`); await push(s, s.tall ? 0.05 : 0.02, s.tall ? 0.1 : 0.12, 3.4, 0, s.tall ? 0 : -0.05); } },
   // ── the game nobody asked for ──
@@ -33,6 +33,12 @@ const B = {
     await s.g(`(() => { const O = ctx.feds.debug.office, k = O.G.kerb, A = O.A, F = ctx.foot.debug.F, f = F.pos, h = k.h, c = Math.cos(h), n = Math.sin(h), sd = Math.sign((f.x - k.x) * c - (f.z - k.z) * n) || 1, b = T.fb = { x: k.x + c * 2.5 * sd - n * 1.5, y: 0, z: k.z - n * 2.5 * sd - c * 1.5, h }; A.trail.length = 0; A.sayT = 99; A.t = 0; A.two.forEach((m, i) => { m.x = b.x + c * (i ? -0.5 : 0.5); m.z = b.z - n * (i ? -0.5 : 0.5); m.p.obj.rotation.y = h; }); F.pos.set(b.x + n * 11.6, F.pos.y, b.z + c * 11.6); F.lulu.obj.position.set(F.pos.x, F.pos.y, F.pos.z); return 1; })()`); await s.frames(6); await SHOTS.K.H.upd(s, `for (const m of ctx.feds.debug.office.A.two || []) { m.p.obj.visible = true; m.p.obj.traverse(o => { o.frustumCulled = false; }); }`); } }),
   hitphoto: said("vanishroom", "print", 3.4),
   corn: by("gone", "corn", 4, s => two(s, mv(3.4, { p: [1.3, 1.7, 4.0], l: [0, 1.3, 0], f: 48 }, { p: [0.7, 1.7, 3.2], l: [0, 1.35, 0], f: 46 }), mv(3.4, { p: [0.9, 1.7, 4.4], l: [0, 1.5, 0], f: 56 }, { p: [0.5, 1.7, 3.6], l: [0, 1.5, 0], f: 54 }), `(() => { const o = ctx.gone.debug.V.up["tlv-corn"].folk[0].p.obj, q = { x: o.position.x, y: 0, z: o.position.z, h: o.rotation.y }; return () => q; })()`), { after: async s => { await s.g(noon); await bare(s); await s.g(`(() => { const o = ctx.gone.debug.V.up["tlv-corn"].folk[0].p, F = ctx.foot.debug.F, h = o.obj.rotation.y, x = o.obj.position.x + Math.sin(h) * 1.2 - Math.cos(h) * 2.2, z = o.obj.position.z + Math.cos(h) * 1.2 + Math.sin(h) * 2.2; F.pos.set(x, F.pos.y, z); F.lulu.obj.position.set(x, F.pos.y, z); F.h = Math.atan2(o.obj.position.x - x, o.obj.position.z - z); F.lulu.obj.rotation.y = F.h; T.wv = o; return 1; })()`); await SHOTS.K.H.upd(s, `if (!T.w0 && t > 1.2) { T.w0 = 1; T.wv.act && T.wv.act("wave"); }`); await s.frames(20); } }),
+  // she is late: the string in her hand (nobody is in that car, and it shows), the mustache, and the evening in her honor, where she bids on her own things
+  latepull: on("lateways", /late-pull/, 3.2, s => push(s, s.tall ? -3.4 : 0, s.tall ? -3 : 0.4, 3.2, 0, s.tall ? -0.5 : 0), { ...LATE, after: bare, lead: 20 }),
+  latecoat: by("lateways", /late-coat/, 3.2, s => push(s, s.tall ? 0.1 : 0.2, s.tall ? 0.7 : 1.1, 3.2, 0.05), { ...LATE, after: bare }),
+  latehand: on("latelulu", /late-bid/, 4.2, game, { ...LATE, after: bare }),
+  latehall: by("latelulu", /late-hall/, 3.2, s => push(s, 0, 1.4, 3.2), { ...LATE, after: bare }),
+  lateflam: by("lateways", /late-flamingo/, 3.2, game, { ...LATE, after: bare }),
   board: by("nudnikcaught", "payoff-sideways", 2.4, s => push(s, s.tall ? 3.5 : 1.5, s.tall ? 4.6 : 3.2, 2.4), { after: bare }),
   hgtable: by("hungryshots", /hg-table00/, 3.6, s => push(s, 0, 4.2, 3.6), HG("table")),
   hgsoup: by("hungryshots", /hg-soup05/, 3.6, game, HG("soup")),
