@@ -186,7 +186,9 @@ export const current = () => cur;
 // keep the controls hint in step with whatever the player picks up (pad ↔ keys ↔ touch)
 on("device", () => { if (cur) { if (cur.hintShown && ctx.G.hint === cur.hintWas) ctx.G.hint = ""; cur.hintShown = false; } });       // (re-drawn for the new device by update() — or dropped on touch)
 // the room's plaque comes back for 2 s when she's back in the room from something else: the pause menu, a minigame (update())
-on("pause", ({ paused }) => { if (!paused && cur && cur.ready && ctx.state === "interior") H.roomSignPing(2); });
+on("pause", ({ paused }) => { if (!paused && signFree(cur)) H.roomSignPing(2); });
+// (…never over what somebody is saying)
+const signFree = r => !!r && r.ready && ctx.state === "interior" && !(r.bubbles && r.bubbles.list.length) && !ctx.dialogOpen;
 
 /** Register an interior: ctx.interiors[def.id] = { name, emoji, enter({ exit }), warm(), ready() }. */
 export function defineInterior(def) {
@@ -1109,7 +1111,7 @@ export class Room {
             if (this.modeTap && this.mode.tap) P.interact = true;
             this.modeTap = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
-            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged) H.roomSignPing(2); }
+            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
             P = {};
         }
         this.updateLulu(dt);
