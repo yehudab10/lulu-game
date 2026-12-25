@@ -1,0 +1,14 @@
+// 🌍 SCHLEP-X, Earth (features/space/orbit/earth.js): its maps by tier, what it weighs, that it is lit from one side, blue at the rim, black above, dark with towns at night, and that nothing of it stays.
+module.exports = {
+  name: "spaceearth", query: "&space=1&enable=space", viewport: { width: 390, height: 600 }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const fs = require("fs"), path = require("path"), dir = path.join(__dirname, "../../3d/assets/space"), files = fs.readdirSync(dir).map(f => [f, fs.statSync(path.join(dir, f)).size]), all = files.reduce((a, b) => a + b[1], 0); t.check("all its maps together are small", all < 700 * 1024, files);
+    for (const tier of ["low", "medium", "high"]) {
+      const R = await t.L(`(async () => { const T = await import("three"), { makeEarth } = await import("./js/features/space/orbit/earth.js"), { over, sunAt } = await import("./js/features/space/orbit/orbit.js"), rd = __lulu3d.ctx.renderer, m0 = [rd.info.memory.geometries, rd.info.memory.textures], E = makeEarth({ tier: "${tier}" }); await E.load();
+        const W = 96, H = 160, rt = new T.WebGLRenderTarget(W, H), s = new T.Scene(), c = new T.PerspectiveCamera(62, W / H, 0.05, 1000), out = []; s.background = new T.Color("#000"); s.add(E.obj); c.rotation.x = -0.45; c.updateMatrixWorld(); const auto = rd.info.autoReset; rd.info.autoReset = true; let cost = null;
+        for (const el of [40, -40]) { E.set(c, { pos: new T.Vector3(0, 1.17, 0), rot: over(24, -84, 60), sun: sunAt(el, 40), t: 30 }); rd.setRenderTarget(rt); rd.clear(); rd.render(s, c); cost = [rd.info.render.calls, rd.info.render.triangles]; const px = new Uint8Array(W * H * 4); rd.readRenderTargetPixels(rt, 0, 0, W, H, px); rd.setRenderTarget(null); const band = (a, b) => { const q = [0, 0, 0]; let n = 0, hi = 0; for (let y = a; y < b; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; for (let k = 0; k < 3; k++) q[k] += px[i + k]; hi = Math.max(hi, px[i]); n++; } return q.map(v => v / n).concat(hi); }; out.push({ low: band(0, 60), top: band(150, 160) }); }
+        rd.info.autoReset = auto; s.remove(E.obj); E.dispose(); rt.dispose(); return { out, cost, left: [rd.info.memory.geometries - m0[0], rd.info.memory.textures - m0[1]] }; })()`);
+      const [day, night] = R.out, sum = a => a[0] + a[1] + a[2]; t.check(`${tier}: a few draws`, R.cost[0] <= 4 && R.cost[1] < 60000, R.cost); t.check(`${tier}: by day it is bright and blue, the sky over it black`, sum(day.low) > 90 && day.low[2] > day.low[0] && sum(day.top) < 12, day); t.check(`${tier}: by night it is dark, with lights`, sum(night.low) < sum(day.low) * 0.5 && night.low[3] > 40, JSON.stringify([day.low, night.low].map(a => a.map(Math.round)))); t.check(`${tier}: put away without a trace`, R.left[0] <= 0 && R.left[1] <= 0, R.left);
+    }
+  },
+};
