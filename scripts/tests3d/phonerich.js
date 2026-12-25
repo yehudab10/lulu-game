@@ -4,7 +4,7 @@
 //   • Stocks: the companies stand in one column
 module.exports = {
   name: "phonerich", viewport: { width: 390, height: 844 }, hasTouch: true, minutes: 1,
-  query: "&enable=all,stocks", save2d: { totalCoins: 200000, ownedSkins: ["pink", "gold", "ninja", "red", "lime", "ocean"], selectedSkin: "pink", cruiseUnlocked: true, cruisePlayed: true },
+  query: "&enable=all,stocks,trade", save2d: { totalCoins: 200000, ownedSkins: ["pink", "gold", "ninja", "red", "lime", "ocean"], selectedSkin: "pink", cruiseUnlocked: true, cruisePlayed: true },
   async run(t) {
     const g = t.game, L = t.L, open = async (app, arg) => { await g(`(ctx.phone.closePhone(), 1)`); await t.frames(3); await g(`ctx.phone.openPhone(${JSON.stringify(app)}, ${JSON.stringify(arg || null)})`); await t.frames(6); };
     await t.click(/PLAY/); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "home, on foot", 60000); await t.frames(20);
@@ -36,6 +36,14 @@ module.exports = {
     t.check("Tuvia: a car in the impound, and not \"all your cars are home\"", /impound/i.test(tv) && !/All your cars are home/.test(tv), tv.replace(/\s+/g, " ").slice(0, 200));
     const nm = await L(`import("./js/features/yacht/data.js").then(m => m.NAMES.map(n => "The " + m.bare(n)))`);
     t.check("no ship is \"The The\" anything", nm.length > 3 && nm.includes("The Wet Mistake") && !nm.some(n => /the the /i.test(n)), nm.join(" · "));
+
+    // a long clue is kept whole, and once
+    const nt = await L(`import("./js/features/homes/safes.js").then(async m => { const { save3d } = await import("./js/core/save.js"), h = { key: "midwood:9:9", town: "midwood", name: "Test", cast: [], names: {} }, long = "From EVERYBODY: " + "the year they bought the house, ".repeat(9) + "and the last number is 463."; m.note(h, long); m.note(h, long); const r = save3d.f.safes.h[h.key]; const out = r.notes.map(n => n.s); delete save3d.f.safes.h[h.key]; return { n: out.length, end: out[0].slice(-12) }; })`);
+    t.check("a house's notes: the whole clue, once", nt.n === 1 && /463\.$/.test(nt.end), JSON.stringify(nt));
+    // what she brought to sell: sentences across the page, not columns a word wide
+    await g(`(ctx.trade.debug.on(), ctx.trade.debug.give("halva", 2), 1)`); await open("mine", { pin: "trade" });
+    const tw = await L(`[...document.querySelectorAll("#lpApp .lp-card p")].map(e => Math.round(e.getBoundingClientRect().width))`);
+    t.check("Trade: each line as wide as the page", tw.length > 0 && tw.every(w => w > 240), JSON.stringify(tw));
 
     await g(`(ctx.stocks.account(true), 1)`); await open("mine", { pin: "stocks" });
     const x = await L(`[...new Set([...document.querySelectorAll("#lpApp .sk-t .nm")].map(e => Math.round(e.getBoundingClientRect().left)))]`);

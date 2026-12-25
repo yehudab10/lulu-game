@@ -21,7 +21,10 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 8. **Stocks:** half the company names stood 30 px further right, and "Call Mendy" lay on his words.
 9. **Tuvia's Towing** said "All your cars are home or with you" right above the car of hers in the impound (`cars/index.js`).
 10. **A ship called "The Wet Mistake"** was "The The Wet Mistake" on the bills, at the broker's and on the helipad (`yacht/data.js › bare`).
-   Check for 5 to 10: `phonerich`.
+11. **Notes about a house were cut in the middle of a word**, the last number of a safe's code gone with it; and the cut note never matched
+    itself, so it stood there several times and pushed other clues out (`homes/safes.js › note`).
+12. **My stuff › Trade** was squeezed into columns a word wide; **Pets:** the "at home" tag was a big empty blob.
+   Check for 5 to 12: `phonerich`.
 
 ## Looked at, not a bug
 
