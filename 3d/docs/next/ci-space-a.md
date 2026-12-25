@@ -35,7 +35,7 @@ Software drawing at 960×540. Site alone (with it − without it): draws / thous
 
 | | LOW | MED | HIGH |
 |---|---|---|---|
-| from the road, 250 m (budget 6/18 · 9/40 · 12/60) | 6 / @L | 9 / 36 | @H |
+| from the road, 250 m (budget 6/18 · 9/40 · 12/60) | 6 / 16 | 9 / 31 | 9 / 32 |
 | in the stand with the crowd (40/45 · 60/90 · 80/140) | 9 / 36 | 20 / 90 | 20 / 139 |
 | lift-off at night, from the stand | 19 / 44 | 31 / 98 | 32 / 135 |
 | the landing at sunset | 17 / 46 | 26 / 71 | 26 / 95 |

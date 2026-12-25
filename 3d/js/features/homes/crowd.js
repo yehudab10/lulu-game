@@ -610,7 +610,7 @@ export function crowdNotice(x, z, r, key, pick, secs = 3.2) {
 export function lookUp(at, secs = 6, { key = "sky", n = 8, r = 24 } = {}) {
     if (!C.on) return 0; const lp = luluPos(); let on = 0, best = null, bd = r;
     for (const p of C.peds) {
-        if (p.skyU > ctx.time && p.skyU - ctx.time < 30) { if (p.out) on++; continue; }
+        if (p.skyU > ctx.time && p.skyU - ctx.time < 30) { on++; continue; }
         if (p.skyK === key || !p.out || p.occ || p.stunt || p.flee || p.sit || p.skyB || p.chatT > 0 || p.holdT > 0 || p.jumpT > 0 || p.lemonade || (p.kind !== "walker" && p.kind !== "porch")) continue;
         const d = Math.hypot(p.x - lp.x, p.z - lp.z); if (d < bd) { bd = d; best = p; }
     }
