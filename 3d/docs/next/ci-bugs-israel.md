@@ -25,11 +25,11 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 19. **The van's driver announced the town she was leaving** ("The airport! Who has a flight?" on the way out of it). (`sherut/cabin.js`)
 20. **Jerusalem's tram ran on Shabbos**, right past her "Listen. No tram.", and she could ride it. It keeps Shabbos and Yom Tov by Israel's clock now; the board says so and the bench is a bench. (`town/rail.js › rests`, `useit/station.js`; check: `jerusalem`)
 21. **Names that don't exist in the running game** (every `ctx.x.y`, `import * as`, imported object and gesture in the source held against the live game): the station's man could come for her at the Kotel, or out of a wall; the courthouse took a
-22. **On Yom Kippur Tel Aviv danced**: the beach was full, the bars sold and the floor had its DANCE. That one day it is quiet by Israel's clock. (`jerusalem/clock.js › kippurIL`, `telaviv/night.js`)
-23. **Ima's text named the wrong hour** ("It's 4 a.m. here" at noon in New York): it reads her own clock now; on Shabbos nobody sends Lulu to the tram, and a room without a title no longer says "undefined". (`abroad/index.js`, `ilhotel/rooms.js`, `interiors/engine.js`)
     vending machine while her own case was on; the cats' choir under a window never came if the houses were a second late; "Calm screen" didn't calm the pushcart; the subway's conductor never knew her coins; a Tushla never told her what AUTO is; an
     app's flight board had no times; the falafel recipe found on her made nobody at home talk; the note about her new look reached nobody; thirteen winners stood still where they should cheer. (`iltrouble/street`, `route`, `animals/locals`,
     `bigjobs/room`, `subway/acts`, `dealers/schlep`, `useit`, `abroad.clockOf`, `ilstreet`, `whatsnew`)
+22. **On Yom Kippur Tel Aviv danced**: the beach was full, the bars sold and the floor had its DANCE. That one day it is quiet by Israel's clock. (`jerusalem/clock.js › kippurIL`, `telaviv/night.js`)
+23. **Ima's text named the wrong hour** ("It's 4 a.m. here" at noon in New York): it reads her own clock now; on Shabbos nobody sends Lulu to the tram, and a room without a title no longer says "undefined". (`abroad/index.js`, `ilhotel/rooms.js`, `interiors/engine.js`)
 
 ## Feature by feature (played how · found)
 | feature | played | found |
