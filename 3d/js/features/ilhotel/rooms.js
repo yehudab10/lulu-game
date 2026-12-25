@@ -20,6 +20,7 @@ import { buildView, viewMix } from "./view.js";
 import { buildBalcony } from "./balcony.js";
 import { STYLE, LULU, BUFFET, BREAKFAST, CONCIERGE } from "./data.js";
 import * as ST from "./stays.js";
+const rest = t => (ctx.il && ctx.il.restSay ? ctx.il.restSay(t) : t);          // ("It's Shabbos" on Yom Tov: jerusalem/clock.js)
 
 export const RM = { room: null, log: [] };
 const small = t => `<small>${t}</small>`;
@@ -239,7 +240,7 @@ function lobbyBuild(rt) {
     } });
     rt.every(9, 16, r => { const L = (I.lines && I.lines.guests) || []; if (L.length && !r.busy) r.bubble(pick(L), r.lulu.obj, 3.2); }, { first: 7 });
     rt.every(14, 22, r => { const L = (I.lines && I.lines.doorman) || []; if (L.length && d.door) r.bubble(pick(L), d.door.p.obj, 3); }, { first: 4 });
-    if (sh) rt.every(10, 16, r => r.bubble(pick(["Shabbat shalom!", "Gut Shabbos!", "Kids — NOT in the elevator!", "Who took my seat? I was sitting here since 1987."]), r.lulu.obj, 2.6), { first: 3 });
+    if (sh) rt.every(10, 16, r => r.bubble(rest(pick(["Shabbat shalom!", "Gut Shabbos!", "Kids — NOT in the elevator!", "Who took my seat? I was sitting here since 1987."])), r.lulu.obj, 2.6), { first: 3 });
     if (!rt.opts.via && !rt.used.arrive) { rt.used.arrive = true; const L = (I.lines && I.lines.arrive) || []; if (L.length) rt.wait(1.4).then(() => { if (!rt.disposed) rt.bubble(pick(L), rt.lulu.obj, 2.8); }); }
     note("lobby", { place: P.id, shabbos: sh });
     emit("ilhotel:lobby", { place: P.id, shabbos: sh });
@@ -261,13 +262,13 @@ async function deskTalk(rt, P) {
     faceTo(rt, rt.byId.desk);
     if (s) {
         const opts = ["Go up" + small(`${ST.shabbosAt(P) ? "the Shabbos elevator" : "the elevator"} to room ${s.room}`), s.late ? "Late checkout · you have it" + small("until 3 pm") : "Late checkout, nicely" + small("until 3 pm instead of noon"), "Check out" + small("the room's gone; nothing back"), "Just say hi"];
-        const i = await rt.choose(who, ST.shabbosAt(P) && L.shabbosBack ? L.shabbosBack(s.room) : L.back ? L.back(s.room) : `Room ${s.room}, welcome back.`, opts, o);
+        const i = await rt.choose(who, ST.shabbosAt(P) && L.shabbosBack ? rest(L.shabbosBack(s.room)) : L.back ? L.back(s.room) : `Room ${s.room}, welcome back.`, opts, o);
         if (i === 0) return ST.goUp(rt, P);
         if (i === 1) { const ok = ST.lateCheckout(); return rt.say(who, ok ? L.late || "Three o'clock. For you." : L.lateNo || "You have it already.", o); }
         if (i === 2) { ST.endStay("desk"); return rt.say(who, L.checkedOut || "Checked out. Come back!", o); }
         return rt.say(who, pick(L.desk || ["Welcome!"]), o);
     }
-    if (ST.shabbosAt(P)) return rt.say(who, L.shabbosNo || "It's Shabbos — no money at the desk until it's out.", o);
+    if (ST.shabbosAt(P)) return rt.say(who, rest(L.shabbosNo || "It's Shabbos — no money at the desk until it's out."), o);
     if (other && !(await otherBed(rt, P, who, o))) return;
     const R = P.rooms, keys = Object.keys(R), up = upgradeOffer(P);
     const opts = keys.map(k => `Book ${R[k].name.replace(/^(A|The) /, q => q.toLowerCase())} · ${R[k].price}` + small(R[k].perks || (k === "suite" ? I.suiteSmall || "the longest Rested · everything a guest gets" : I.roomSmall || "sleep → 😴 Rested, jet lag gone · breakfast → 🍽️ Fed · your day starts here")));
@@ -282,7 +283,7 @@ async function deskTalk(rt, P) {
     if (!r.ok) {
         note("no", { place: P.id, why: r.why });
         if (r.why === "poor") { pingCheap(P); return stranded(rt, P, who, o, L.poor || "Ah — not tonight. There's a hostel, and family never charges."); }
-        return rt.say(who, r.why === "shabbos" ? L.shabbosNo || "Shabbos!" : "Hmm. Not tonight.", o);
+        return rt.say(who, r.why === "shabbos" ? rest(L.shabbosNo || "Shabbos!") : "Hmm. Not tonight.", o);
     }
     rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#C9A227", "#FFFDF5", "#1F3B6B"], 14, 2.0, 0.05);
     // (features/bank: a hotel's own card — the King Dovid's — pitched AFTER the booking, once a real day, only when she'd qualify)
@@ -678,7 +679,7 @@ async function hostelDesk(rt, P) {
     faceTo(rt, rt.byId.host);
     const s = ST.stayAt(P);
     if (s) return rt.say(who, L.back || "Your bunk's still yours.", o);
-    if (ST.shabbosAt(P)) return rt.say(who, L.shabbosNo || "Shabbos — no money till it's out.", o);
+    if (ST.shabbosAt(P)) return rt.say(who, rest(L.shabbosNo || "Shabbos — no money till it's out."), o);
     if (ST.stays.current() && !(await otherBed(rt, P, who, o, `You're booked at ${(ST.stayPlace() || {}).name || "another place"}. One bed a night!`))) return;
     const i = await rt.choose(who, L.offer ? L.offer(P.price) : `A bunk? ${P.price}.`, [`A bunk · ${P.price}` + small("sleep → 😴 Rested (a bit), jet lag gone · your day starts here"), "Maybe later"], o);
     if (rt.disposed || i !== 0) return;
@@ -736,7 +737,7 @@ function couchBuild(rt) {
     rt.hot({ id: "ilRuchie", x: 1.8, z: 2.2, r: 1.3, who: "ruchie", label: () => `💜 Talk to ${(I.aunt && I.aunt.name) || "Family"}`, action: r => ruchie(r, P) });
     rt.hot({ id: "ilCouchBed", x: -2.4, z: -1.6, r: 1.1, label: () => (!ST.stayAt(P) ? "🛋️ Look at the couch" : d.morning ? "🛋️ Fold the couch (sort of)" : "😴 Sleep on the couch"), action: r => (ST.stayAt(P) ? sleep(r, P) : ruchie(r, P)) });
     rt.hot({ id: "ilCouchDoor", x: 3.2, z: Z1 - 0.3, r: 0.9, label: "🚪 Go out to the street", action: r => r.leave() });
-    if (!rt.opts.wake) rt.wait(1.2).then(() => { if (!rt.disposed) rt.bubble(ST.shabbosAt(P) && I.lines ? I.lines.shabbos : pick((I.lines && I.lines.hello) || ["Come in!"]), d.aunt.p.obj, 3); });
+    if (!rt.opts.wake) rt.wait(1.2).then(() => { if (!rt.disposed) rt.bubble(ST.shabbosAt(P) && I.lines ? rest(I.lines.shabbos) : pick((I.lines && I.lines.hello) || ["Come in!"]), d.aunt.p.obj, 3); });
     else { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = 0; d.afterSleep(rt); }
     note("couch", { place: P.id });
     emit("ilhotel:couch", { place: P.id });

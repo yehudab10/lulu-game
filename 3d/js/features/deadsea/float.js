@@ -140,7 +140,7 @@ function tick() {
     if (FL.on || !here()) return;
     const F = F_(); if (!F || F.phase !== "walk" || ctx.state !== "footRun") { WADE.d = 0; return; }
     const p = herLocal(), d = WADE.d = wade(); if (!p || d <= 0) return;
-    if (shut()) { if (d > 0.1) { F.pos.z += (toWorld(0, SHORE - 0.8).z - F.pos.z) * 0.2; if (F.vel) F.vel.z = Math.max(0, F.vel.z); if (once("shab", 14)) say(SAY.shabbos[0], 3); } return; }
+    if (shut()) { if (d > 0.1) { F.pos.z += (toWorld(0, SHORE - 0.8).z - F.pos.z) * 0.2; if (F.vel) F.vel.z = Math.max(0, F.vel.z); if (once("shab", 14)) say(ctx.il.restSay(SAY.shabbos[0]), 3); } return; }
     if (ctx.pets && 0) return;
     if (d > 0.04) F.lulu.obj.position.y = 0.05 - d * 0.72;
     if ((FL.ripT -= 0.016 * Math.hypot(F.vel.x, F.vel.z)) < 0) { FL.ripT = 0.45; rip(F.pos.x, F.pos.z, 0.6); }
