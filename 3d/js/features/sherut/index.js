@@ -49,9 +49,11 @@ function someonesVan(from, to, time) {
     }
     return null;
 }
+/** A van she was taken out of some other way (a friend's group, the police): that ride is over. It counted as "riding" till the title, and no stop in the country let her on again. */
+const over = () => { if (R.cur && R.cur.aboard && (!R.rt || R.rt.disposed) && ctx.state !== "abroadTransit") R.cur = null; };
 /** She's getting on: from → to, what she paid. Where she's going is where she is from now on (`S.at`), whoever called: a page closed on the way starts there. The van, then that place. → true when it set off */
 function ride({ from, to, pay = 0, tenth = null } = {}) {
-    if (!isOn() || R.cur || !to) return false; if (rest()) return quiet(from, to);
+    over(); if (!isOn() || R.cur || !to) return false; if (rest()) return quiet(from, to);
     const st = STOPS.get(to) || STOPS.get(from), D = (ctx.abroad.destinations() || []).find(q => q.id === to), bg = to === "benGurion"; if (!D && !bg) return false;
     from = from || "telaviv"; const lands = landsOf(from, to), time = st ? st.secs || RIDE.stop : bg || from === "benGurion" ? RIDE.airport : RIDE.city, t10 = tenth || HUNT.got || null;
     const F = someonesVan(from, to, time); let c;
@@ -79,7 +81,7 @@ function off() {
 }
 /** Off to `to` from wherever she is abroad — a street, a place's own scene, a room (she walks out of it first). → true when it set off */
 function go(to) {
-    if (!region.abroad || R.cur || AB.at === to || !ctx.abroad) return false;
+    over(); if (!region.abroad || R.cur || AB.at === to || !ctx.abroad) return false;
     const set = () => (to === "benGurion" ? ctx.abroad.sherut() : ctx.abroad.intercity(to)), r = current();
     if (!r || r.def.id === ROOM) return set();
     if (to !== "benGurion" && !ctx.abroad.destinations().some(d => d.id === to)) return false;
@@ -96,7 +98,7 @@ const reset = () => { R.cur = null; drop(); };
 on("title", reset); on("run:start", reset);
 
 ctx.sherut = {
-    get on() { return isOn(); }, get riding() { return R.cur ? { from: R.cur.from, to: R.cur.to } : null; },
+    get on() { return isOn(); }, get riding() { over(); return R.cur ? { from: R.cur.from, to: R.cur.to } : null; },
     go, stop, rest, stops: () => [...STOPS.values()], ask, label, ride, nameOf,
     debug: { S, R, STOPS, SWITCH, HUNT, street: streetDebug, castOf, newness, nap, deal, landsOf, off },
 };
