@@ -106,7 +106,7 @@ function frame(r, dt, cam) {
     }
     country(r, inSpace, cam); r.lens.shake = r.shake != null ? r.shake : r.inside ? r.pr.shake : 0; r.lens.step(dt); r.lens.put(cam);
     if (r.cab && r.open) {
-        const d = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(), inn = d < 3.42; r.eyeIn = inn; if (S.ship && !inSpace) S.ship.capsule.visible = !inn; r.punch.visible = !inn && !inSpace; const near = inn || r.lens.frame === r.cab.group ? 0.06 : r.near0; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } r.cab.eye(cam); r.hl.uVR.value.copy(r.cab.L.uVR.value);
+        const d = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(), inn = d < 3.62; r.eyeIn = inn; if (S.ship && !inSpace) S.ship.capsule.visible = !inn; r.punch.visible = !inn && !inSpace; const near = inn || r.lens.frame === r.cab.group ? 0.05 : r.near0; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } r.cab.eye(cam); r.hl.uVR.value.copy(r.cab.L.uVR.value);
     } else if (r.S.S) { eye(r.ol, cam, r.S.S.group); r.hl.uVR.value.copy(r.ol.uVR.value); }
     if (r.ol && r.curt && r.curt.visible) eye(r.ol, cam, r.S.S.group);
     if (r.head && r.her) { const b = r.her.bones && r.her.bones.Head; (b || r.her.obj).getWorldPosition(_v); if (!b) _v.y += 1.5; if (r.head.parent) r.head.parent.worldToLocal(_v); r.head.position.copy(_v); }
@@ -152,11 +152,12 @@ const PH = {
         if (!walk && r.touch > 2.8) { p.hand = null; go(r, "enter"); }
     },
     enter(r, dt) {
-        const p = r.her, WAY = [[3.98, 0], [2.6, 0], [1.25, -0.42], [-0.35, -0.62], [-SEAT.x, -0.42]], t = tall(); if (r.role === "stow" && !r.w) { r.open = true; } if (!r.w) { r.w = { i: 1, x: 3.98, z: 0, yaw: -Math.PI / 2, sit: 0 }; r.cab.group.updateMatrixWorld(true); r.cab.group.add(p.obj); }
-        const w = r.w, q = WAY[Math.min(w.i, WAY.length - 1)], dx = q[0] - w.x, dz = q[1] - w.z, d = Math.hypot(dx, dz); if (w.i < WAY.length) { const v = 1.5 * dt; if (d < Math.max(0.05, v)) w.i++; else { w.x += dx / d * v; w.z += dz / d * v; const yaw = Math.atan2(dx, dz); w.yaw += Math.atan2(Math.sin(yaw - w.yaw), Math.cos(yaw - w.yaw)) * (1 - Math.exp(-dt * 7)); } p.obj.position.set(w.x, FLOOR + (w.x > 3 ? 0.02 : 0) + 0.10 * clamp(1 - Math.abs(w.x - 3.1) * 2), w.z); p.obj.rotation.set(0, w.yaw, 0); p.update(dt, { walk: 1.5 }); if (w.x < 2.9) { r.inside = true; once(r, "in", () => { emit("space:inside", {}); lulu(r, L.inside, 2.6); }); } }
-        else { w.sit += dt; const u = sm(w.sit / 0.95); w.yaw += Math.atan2(Math.sin(Math.PI - w.yaw), Math.cos(Math.PI - w.yaw)) * (1 - Math.exp(-dt * 8)); p.obj.rotation.set(0, w.yaw, 0); p.obj.position.set(mix(w.x, SIT[0], u), mix(FLOOR, SIT[1], u), mix(w.z, SIT[2], u)); if (!r.seated) { r.seated = true; r.act.set("sit", 0, 40); r.act.snap(); r.act.stiff = 40; } }
+        const p = r.her, WAY = [[3.98, 0], [2.6, 0], [1.25, -0.42], [-0.35, -0.62], [-SEAT.x, -0.42]], t = tall(); if (r.role === "stow" && !r.w) { r.open = true; } if (!r.w) { r.w = { i: 1, x: 3.98, z: 0, yaw: -Math.PI / 2, sit: 0 }; r.cab.group.updateMatrixWorld(true); }      // (her feet know the world's metres, so she walks in those and is given to the room when she sits)
+        const G = r.cab.group;
+        const w = r.w, q = WAY[Math.min(w.i, WAY.length - 1)], dx = q[0] - w.x, dz = q[1] - w.z, d = Math.hypot(dx, dz); if (w.i < WAY.length) { const v = 1.5 * dt; if (d < Math.max(0.05, v)) w.i++; else { w.x += dx / d * v; w.z += dz / d * v; const yaw = Math.atan2(dx, dz); w.yaw += Math.atan2(Math.sin(yaw - w.yaw), Math.cos(yaw - w.yaw)) * (1 - Math.exp(-dt * 7)); } p.obj.position.set(w.x, FLOOR + (w.x > 3 ? 0.02 : 0) + 0.10 * clamp(1 - Math.abs(w.x - 3.1) * 2), w.z).applyMatrix4(G.matrixWorld); p.obj.rotation.set(0, r.S.f.h + w.yaw, 0); p.update(dt, { walk: 1.5 }); if (w.x < 2.9) { r.inside = true; once(r, "in", () => { emit("space:inside", {}); lulu(r, L.inside, 2.6); }); } }
+        else { if (p.obj.parent !== G) { G.add(p.obj); p.obj.position.set(w.x, FLOOR, w.z); p.obj.rotation.set(0, w.yaw, 0); } w.sit += dt; const u = sm(w.sit / 0.95); w.yaw += Math.atan2(Math.sin(Math.PI - w.yaw), Math.cos(Math.PI - w.yaw)) * (1 - Math.exp(-dt * 8)); p.obj.rotation.set(0, w.yaw, 0); p.obj.position.set(mix(w.x, SIT[0], u), mix(FLOOR, SIT[1], u), mix(w.z, SIT[2], u)); if (!r.seated) { r.seated = true; r.act.set("sit", 0, 40); r.act.snap(); r.act.stiff = 40; } }
         if (w.x < 2.0 && r.thru && r.lens.c.x < 2.6) { r.swing = Math.min(1, (r.swing || 0) + dt / 1.1); r.cab.swing(1 - sm(r.swing)); if (r.swing >= 1) r.S.ship.hatch(0); if (r.swing >= 1) once(r, "shut", () => { Hum.thunk(0.3); rumble(0.4, 0.5, 120); r.sealed = true; tz(r, one(L.tz.in), 3.4); }); }
-        const c = r.lens.c; r.lens.in(r.cab.group); r.lens.reach = [0.45, 0.3]; r.lens.hand(dt); if (!r.eyeIn && !r.thru) { r.lens.shot([w.x < 2.6 ? 3.1 : 4.6, -0.42, -0.05], [w.x < 2.4 ? 0.4 : 1.6, -0.75, -0.3], t ? 66 : 60, 2.6); } else { r.thru = true; if (c.x > 2.7) r.lens.shot([2.2, -0.25, -0.35], [-0.4, -0.65, 0.1], t ? 70 : 62, 2.8); else r.lens.shot(...SHOT.straps(t), 1.8); } door(r, L.out);
+        const c = r.lens.c; r.lens.in(r.cab.group); r.lens.reach = [0.45, 0.3]; r.lens.hand(dt); if (!r.eyeIn && !r.thru) { r.lens.shot([w.x < 2.6 ? 3.1 : 4.6, -0.42, -0.05], [w.x < 2.4 ? 0.4 : 1.6, -0.75, -0.3], t ? 66 : 60, 2.6); } else { r.thru = true; if (c.x > 2.7) r.lens.shot([2.2, -0.25, -0.35], [-0.4, -0.65, 0.1], t ? 70 : 62, 2.8); else { const Z = SHOT.straps(t); if (w.i < WAY.length) Z[1] = [w.x, -0.62, w.z]; r.lens.shot(...Z, 1.8); } } door(r, L.out);
         if (w.sit > 1.1 && r.sealed) go(r, "straps");
     },
     /** Three straps, by hand. The third one has opinions. */
@@ -217,6 +218,6 @@ export const SHOT = {
     string: t => (t ? [[-0.16, 0.72, -0.72], [-0.24, 0.62, -2.4], 66] : [[0.10, 0.70, -0.55], [-0.22, 0.52, -2.4], 54]),
     wonder: t => (t ? [[0.02, 0.36, -1.55], [-0.62, -0.10, 0.42], 60] : [[0.55, 0.40, -1.55], [-0.52, -0.02, 0.42], 54]),
     rise: t => (t ? [[1.62, 0.50, 0.75], [-0.62, -0.20, -0.35], 66] : [[1.75, 0.55, 0.95], [-0.45, -0.05, -0.55], 58]),
-    window: t => (t ? [[0.12, 0.46, -1.92], [0.04, 0.185, -3.1], 75] : [[0.20, 0.55, -1.22], [0.0, 0.26, -3.1], 58]),
-    glued: t => (t ? { p: [-0.30, -1.72, -2.36], r: [0.12, -0.12, 0.10] } : { p: [-0.98, -1.06, -1.98], r: [0.30, -0.42, 0.12] }),
+    window: t => (t ? [[0.12, 0.46, -2.12], [0.05, 0.225, -3.1], 75] : [[0.20, 0.55, -1.22], [0.0, 0.26, -3.1], 58]),
+    glued: t => (t ? { p: [-0.34, -1.66, -2.52], r: [0.10, -0.12, 0.10] } : { p: [-0.98, -1.06, -1.98], r: [0.30, -0.42, 0.12] }),
 };
