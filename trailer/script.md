@@ -12,7 +12,7 @@ lulu.boats on a computer** (post them once the app is really there).
 | `lulu-slow-game-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, BIG** (79 s · the short one 53 s) | wide · upright · upright, short |
 | `lulu-nobody-asked-big-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, BIG** (80 s · the short one 55 s) | wide · upright · upright, short |
 | `lulu-slow-game-huge-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The slow game, HUGE** (95 · 81 · 55 s) | wide · upright · upright, short |
-| `lulu-nobody-asked-huge-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, HUGE** (110 · 85 · 56 s) | wide · upright · upright, short |
+| `lulu-nobody-asked-huge-wide.mp4` · `-story.mp4` · `-short.mp4`, each upright one also `-whatsapp.mp4` | **The game nobody asked for, HUGE** (111 · 89 · 57 s) | wide · upright · upright, short |
 | `lulu-trailer-still.png` | a picture for film one | 1920 × 1080 |
 
 WhatsApp copies are 720 × 1280 and under 16 MB. Upright, words and faces stay out of the top 14 % and the bottom 18 %.
@@ -89,7 +89,7 @@ Film 4 with seven new things to do, each one a polite caption that comes back wr
 Film 5 with the bank from the inside, the feds, the hitwoman who can't, and a dinner.
 
 1. YOU KNOW GTA. *(she walks into the bank)* THIS IS THAT. *(the vault, by ear)* BUT JEWISH. … YOU CAN STEAL ANYTHING. *(the door swings open)* closed.
-2. SHE BUILT AN EMPIRE. SHE MADE ENEMIES. **SHE WAS HIRED TO GET RID OF HIM.** *("Oh. Oh, that's terrible. I'm so SORRY for me.")* **HE'S VERY HAPPY.** *(he sells corn on the beach)* THEY CAME FOR HER. *(two agents, the raid)* FACE JUSTICE. SHE DID HER TIME.
+2. SHE BUILT AN EMPIRE. SHE MADE ENEMIES. **SHE WAS HIRED TO GET RID OF HIM.** *("Oh. Oh, that's terrible. I'm so SORRY for me.")* **HE'S VERY HAPPY.** *(he sells corn on the beach)* **SHE FAKED HER OWN DEATH.** *(her hand pulls the string and an empty car rolls away; the mustache; the evening in her honor, where she bids on her own things)* THEY CAME FOR HER. *(two agents, the raid)* FACE JUSTICE. SHE DID HER TIME.
 3. NO RULES. *(her face on somebody's billboard is one of them)* The song stops. **THEN SHE WAS INVITED TO DINNER.** Seconds: thirteen at a table, people behind glass, one ladle each, everybody points, a sleeping man carried over the soufflés, one cake and two forks. What is behind the glass? A man showing slides of a duck. DESSERT! And the last climb.
 
 ## Music and sound

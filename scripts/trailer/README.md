@@ -31,4 +31,7 @@ python3 scripts/trailer/build.py wide [--draft]     # the cut + the sound → <w
 - `shots-huge.js` = the new stories (the bank from inside, the feds, Seconds, Dr. Lulu, the boss, Tunkel's, one inch, many hands, the Nudnik, window 2). `by()` = the test brings us there, then the game goes on alone; `on()` / `when()` = the test keeps playing while we film; `said()` = the game's own box stays in the picture. Cuts: `hugeslow` · `hugeslowup` · `hugeslowshort` · `hugenobody` · `hugenobodyup` · `hugenobodyshort`. `edit.js` throws when two films that go out together share a shot.
 - A survey of a test that takes no pictures: `EVERY=6 AS=_x node scripts/trailer/bytest.js <test>`.
 - **Cutting the dark stories** (3d/docs/next/DARK.md › The lines): somebody who is "gone" is happy in the very next shot; nobody goes in anywhere without coming out; no papers with LOST on them; prison and Seconds in different acts; no trains near any of it.
+- **The late Lulu**: never the car alone. She is in the picture with the string in her hand, nobody is in the car, and the mustache comes next.
+- **Dr. Lulu**: only on a build with the clay ducks on the shelves (2026-12-24 or later), never a row of heads.
+- `on(…, { lead: n })` = the test waits n frames before it does its thing, so the shot has a beat first.
 - `?enable=all` is not enough for some features: the rig names every one.
