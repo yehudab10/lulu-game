@@ -419,4 +419,4 @@ function tileTex() {
 
 // (tests) the room's slot spots
 export const HOUSE_SPOTS = SPOTS;
-on("interior:exit", ({ id }) => { if (id === DEF.id) RT = null; });
+on("interior:leave", ({ id }) => { if (id === DEF.id) RT = null; });

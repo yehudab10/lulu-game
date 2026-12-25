@@ -538,6 +538,7 @@ body.play-photo > :not(#scene):not(#screen):not(#pp-root):not(script):not(style)
   .pp-bar.cam .pp-btn.snap { width: 66px; height: 66px; order: 0; margin: 0; } .pp-bar.cam .pp-btn.snap .e { width: 54px; height: 54px; }
   .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); }
 }
+/* (with keys or a controller the panel is two rows and their letters, 190 px: the line that says how it works lay behind it) */ @media (min-aspect-ratio: 1/1) and (min-height: 421px) { body:not(.touch) .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 204px); } }
 @media (max-height: 420px) { .pp-bar.cam { flex-direction: row; gap: 14px; } .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 96px); } }
 body.tv .pp-bar.cam .pp-btn { width: 96px; font-size: 16px; } body.tv .pp-bar.cam .pp-btn .e { width: 72px; height: 72px; } body.tv .pp-bar.cam .pp-btn .e svg { width: 42px; height: 42px; }
 body.tv .pp-bar.cam .pp-btn.snap { width: 112px; height: 112px; } body.tv .pp-bar.cam .pp-btn.snap .e { width: 92px; height: 92px; }
@@ -616,7 +617,7 @@ export function refreshUI() {
         `</div><div class="pp-main">` +
         btn("album", last && last.img ? `<img src="${last.img}" alt="">` : icon("book", { size: 26 }), `Album${SAVE.album.length ? " " + SAVE.album.length : ""}`, G("pause", "Tab"), last && last.img ? "thumb" : "") +
         btn("snap", icon("camera", { size: 30 }), "", G("confirm", "Enter"), "snap", "📸 Take the photo") +
-        btn("exit", icon("check", { size: 26 }), "Done", G("back", "Esc")) +
+        btn("exit", icon("check", { size: 26 }), "Done", G("back", "Backspace")) +
         `</div>`;
 }
 on("device", () => refreshUI());

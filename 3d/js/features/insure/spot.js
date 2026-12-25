@@ -79,4 +79,4 @@ export async function fix(rt, at, K) {
     else if (st.done === "super") { const n = superPrice(), paid = sendSuper(); if (paid) { dry(K); await rt.say("The super", T.superCame(fmt(n)), { emoji: "🔧", color: "#5D4037" }); } else { over("fixed"); dry(K); await rt.say("The super", T.superFree, { emoji: "🔧", color: "#5D4037" }); } }
     else { K.up.visible = false; K.speed(1.5); await rt.say("Lulu", T.left, { emoji: "💧" }); }
 }
-on("interior:exit", () => { if (SP.mode && SP.close) SP.close(); });
+on("interior:leave", () => { if (SP.mode && SP.close) SP.close(); });

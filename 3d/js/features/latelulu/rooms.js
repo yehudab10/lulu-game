@@ -27,7 +27,7 @@ css("late-room", `.late-bar { position: fixed; left: 50%; bottom: max(16px, env(
 .late-bar button { min-height: 56px; border: 0; border-radius: 28px; background: #c2185b; color: #fff; font: 800 18px var(--font); cursor: pointer; touch-action: none; } .late-bar.go button { background: #e91e63; animation: lateGo2 .32s ease-in-out infinite alternate; } @keyframes lateGo2 { to { transform: scale(1.05); } } .late-bar i { height: 9px; border-radius: 5px; background: rgba(0,0,0,.4); overflow: hidden; } .late-bar i u { display: block; height: 100%; background: #ffb74d; }
 @media (max-height: 480px) { .late-bar { left: auto; right: max(14px, env(safe-area-inset-right)); transform: none; width: 280px; } } body.tv .late-bar { width: 760px; } body.tv .late-bar p, body.tv .late-bar button { font-size: 27px; }`);
 const bar = html => { const e = document.createElement("div"); e.className = "late-bar"; e.innerHTML = html; document.body.append(e); return e; };
-on("interior:exit", () => { document.querySelectorAll(".late-bar").forEach(e => e.remove()); hush(false); });
+on("interior:leave", () => { document.querySelectorAll(".late-bar").forEach(e => e.remove()); hush(false); });
 
 // ══════════ OVER THE PICKLES ══════════
 const RW = 6.4, RD = 6.4, RH = 2.9, MIRROR = { x: RW / 2 - 0.05, z: 0.6 }, BED = { x: -2.0, z: 1.9 };

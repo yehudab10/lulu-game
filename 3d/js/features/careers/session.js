@@ -12,7 +12,7 @@
 // session on her fieldwork chart (rules.js › n.btSessions — the BCBA path counts them).
 // A shift = one session (`indoor`): engine.js › INDOOR.bt. The game's own people only: nothing here touches another player.
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { ui } from "../../core/uisfx.js";
 import BT from "./roles/bt.js";
 import * as R from "./rules.js";
@@ -431,3 +431,5 @@ const O2 = (n, q) => ({ t: `✏️ ${n}`, q });
 HOOKS.tick.push((rt, dt) => tickLab(rt, dt));
 
 export const sessionDebug = { SE, sessionQ, tickLab, CLIP };
+// (she was taken out in the middle of it: the clipboard comes off the screen, and the next session can begin)
+on("interior:leave", () => { if (!SE.on) return; SE.on = false; SE.beat = ""; SE.cur = null; clip(null); });

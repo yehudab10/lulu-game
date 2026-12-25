@@ -49,4 +49,4 @@ export async function auction(rt, SEAT, bar) {
         AU.on = null; rt.luluPose = null; knees(); e.remove(); if (!rt.disposed) { F.off(); rt.lock = false; o.position.set(SEAT.x - 1.3, 0, SEAT.z - 0.4); man.p.obj.visible = false; } else if (A.sold > 0 && S.lots.some(l => !l.got)) { const n = hers(A.sold * M.N.auction.estate); wallet.add(n); S.got += n; saveSoon(); }
     }
 }
-on("interior:exit", () => { AU.on = null; });
+on("interior:leave", () => { AU.on = null; });
