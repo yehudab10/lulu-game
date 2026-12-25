@@ -23,22 +23,22 @@ import { makeBelow } from "./below.js";
 import * as Hum from "./hum.js";
 
 export const RD = { on: null, last: null };                      // the ride she is on; what the last one cost
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u => { u = clamp(u); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k, _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new THREE.Vector3(), _c = new THREE.Color(), o1 = {};
-const tall = () => ctx.camera.aspect < 0.8, tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", SITE_ = () => ctx.space.debug.Site.siteDebug.R, night = () => (ctx.atmos && ctx.atmos.night) || 0;
-const TW = SITE.tower, PAD = SITE.pad, CAP = PAD.y + SHIP.capsuleY, FLOOR = -1.75, SIT = [-SEAT.x, SEAT.y - 0.62, SEAT.z + 0.05];
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u => { u = clamp(u); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k, _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new THREE.Vector3(), _c = new THREE.Color(), o1 = {};
+export const tall = () => ctx.camera.aspect < 0.8, tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", SITE_ = () => ctx.space.debug.Site.siteDebug.R, night = () => (ctx.atmos && ctx.atmos.night) || 0;
+const TW = SITE.tower, PAD = SITE.pad, CAP = PAD.y + SHIP.capsuleY, FLOOR = -1.75, SIT = [-SEAT.x, SEAT.y - 0.62, SEAT.z + 0.05]; export const SEATED = SIT;
 
-css("spaceRide", `body.sp-ride .foot-goal, body.sp-ride #footPad, body.sp-ride #padHint, body.sp-ride #tripLabel, body.sp-ride #stickZone, body.sp-ride #skipBtn { display: none !important; }
+css("spaceRide", `body.sp-ride .foot-goal, body.sp-ride #footPad, body.sp-ride #padHint, body.sp-ride #tripLabel, body.sp-ride:not(.sp-steer) #stickZone, body.sp-ride #skipBtn { display: none !important; }
 body.sp-ride #hud > *:not(#toasts):not(#banner):not(.bottom):not(#spOut) { opacity: 0; transition: opacity .6s; pointer-events: none; } body.sp-ride #pauseBtn { opacity: .55 !important; pointer-events: auto !important; }
 #spOut { position: fixed; z-index: 45; left: calc(max(12px, env(safe-area-inset-left)) + 2px); top: calc(max(12px, env(safe-area-inset-top)) + 2px); border: none; border-radius: 999px; padding: 8px 14px; background: rgba(20,16,30,.42); color: #fff; font: 700 14px var(--font); opacity: 0; pointer-events: none; transition: opacity .5s; -webkit-tap-highlight-color: transparent; }
 #spOut.on { opacity: .82; pointer-events: auto; }`);
 
 // ── words ──
-const say = (r, who, t, s = 2.6, y = 0.42) => { if (!t || r.hushT > 0) return; try { ctx.foot.clearSay && ctx.foot.clearSay(who); ctx.foot.say(who, t, s, { own: true, y }); } catch (e) { /* nobody to say it over */ } };
-const lulu = (r, t, s) => { if (!t) return; r.act.talk(Math.min(2.4, 0.4 + t.length * 0.05)); say(r, r.head, t, s, 0.28); }, tz = (r, t, s) => { if (t) Hum.pop(0.035); say(r, r.cab.speaker, t, s, 0.05); };
-const once = (r, id, fn) => { if (r.said.has(id)) return false; r.said.add(id); fn && fn(); return true; };
-const one = v => (Array.isArray(v) ? pick(v) : v);
-function press(r, text, a = "interact") { const h = text ? `${glyph(a)} ${text}` : ""; if (r.press !== h) { r.press = h; r.word = text || ""; H.prompt(h); } }
-function door(r, text) { let e = r.btn; if (!e) { e = r.btn = document.createElement("button"); e.id = "spOut"; e.type = "button"; e.onclick = ev => { ev.stopPropagation(); r.leave = true; }; document.body.appendChild(e); } if (r.btnT !== text) { r.btnT = text; if (text) e.innerHTML = `${glyph("back")} ${text}`; e.classList.toggle("on", !!text); } }
+export const say = (r, who, t, s = 2.6, y = 0.42) => { if (!t || r.hushT > 0) return; try { ctx.foot.clearSay && ctx.foot.clearSay(who); ctx.foot.say(who, t, s, { own: true, y }); } catch (e) { /* nobody to say it over */ } };
+export const lulu = (r, t, s) => { if (!t) return; r.act.talk(Math.min(2.4, 0.4 + t.length * 0.05)); say(r, r.head, t, s, 0.28); }, tz = (r, t, s) => { if (t) Hum.pop(0.035); say(r, r.cab.speaker, t, s, 0.05); };
+export const once = (r, id, fn) => { if (r.said.has(id)) return false; r.said.add(id); fn && fn(); return true; };
+export const one = v => (Array.isArray(v) ? pick(v) : v);
+export function press(r, text, a = "interact") { const h = text ? `${glyph(a)} ${text}` : ""; if (r.press !== h) { r.press = h; r.word = text || ""; H.prompt(h); } }
+export function door(r, text) { let e = r.btn; if (!e) { e = r.btn = document.createElement("button"); e.id = "spOut"; e.type = "button"; e.onclick = ev => { ev.stopPropagation(); r.leave = true; }; document.body.appendChild(e); } if (r.btnT !== text) { r.btnT = text; if (text) e.innerHTML = `${glyph("back")} ${text}`; e.classList.toggle("on", !!text); } }
 
 // ── getting ready ──
 /** Her in the suit, the room, and what is outside of it: made in steps while the lift goes up, so no frame carries more than one of them. */
@@ -49,11 +49,13 @@ async function prepare(r) {
     r.land0 = await makeBelow(slice); r.land0.mesh.userData.warmIn = ctx.scene; if (r.over) r.land0.dispose(); else r.S.S.group.add(r.land0.mesh);
     await slice(); step("outside", () => { r.out = makeOutside({ tier: t }); }); r.ready = 1; await r.out.load(slice); r.ready = 2;
 }
-const order = (g, n) => g.traverse(o => { if (o.isMesh && !o.userData.sp) { o.renderOrder += n; o.userData.sp = 1; } });
+export const order = (g, n) => g.traverse(o => { if (o.isMesh && !o.userData.sp) { o.renderOrder += n; o.userData.sp = 1; } });
 /** The hole in the capsule: the room is drawn first, then a lid nobody sees over the open hatch, and the hull stays out of what is behind it. */
 function punch() { const n = 40, P = [0, 0, 0], ix = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, e = 3.2, c = Math.cos(a), s = Math.sin(a), q = 1.0 / Math.pow(Math.pow(Math.abs(c), e) + Math.pow(Math.abs(s), e), 1 / e), z = c * (HATCH.w / 2 + 0.03) * q, y = HATCH.y + s * (HATCH.h / 2 + 0.03) * q; P.push(Math.sqrt(3.4 * 3.4 - z * z - y * y) + 0.05, y, z); ix.push(0, i + 1, (i + 1) % n + 1); } P[0] = 3.44; P[1] = HATCH.y; const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(ix);
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: "hatchhole", side: THREE.DoubleSide, vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "void main() { gl_FragColor = vec4(0.0); }", colorWrite: false })); m.renderOrder = -4;
     const b = new THREE.Mesh(new THREE.SphereGeometry(3.7, 20, 14), new THREE.MeshBasicMaterial({ color: "#A9CBE6", side: THREE.BackSide, fog: false })); b.renderOrder = -7; b.name = "Space_hatchsky"; b.userData.sp = 1; m.add(b); m.userData.sp = 1; m.name = "Space_hatchhole"; m.frustumCulled = false; return m; }
+/** The same for a round window: seen from outside, the room is behind it. */
+export function lid(r, w) { const m = new THREE.Mesh(new THREE.CircleGeometry(w.r - 0.02, 36), r.punch.material); m.position.copy(w.n).multiplyScalar(3.56); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), w.n); m.renderOrder = -4; m.userData.sp = 1; m.frustumCulled = false; m.name = "Space_windowhole"; r.punch.add(m); return m; }
 /** The curtain of the lift: checkered, on a ring; it comes down round her and shoots up again. */
 function curtain(r) { const n = 96, h = 8, P = [], C = [], F = [], a = new THREE.Color(PAINT.tomato), b = new THREE.Color(PAINT.cream), at = (i, j) => { const t = i / n * Math.PI * 2, q = 1.02 + 0.055 * Math.sin(t * 16); return [Math.sin(t) * q, -j / h * 2.35, Math.cos(t) * q]; }; for (let j = 0; j < h; j++) for (let i = 0; i < n; i++) { const c = (Math.floor(i / 6) + j) % 2 ? a : b; for (const [x, y] of [[i, j], [i, j + 1], [i + 1, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) { P.push(...at(x, y)); C.push(c.r, c.g, c.b); F.push(0, 0.05); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.setAttribute("aFx", new THREE.Float32BufferAttribute(F, 2)); g.computeVertexNormals(); const m = new THREE.Mesh(g, paint(r.ol, { mat: { side: THREE.DoubleSide } })); m.name = "Space_curtain"; m.visible = false; m.frustumCulled = false; SITE_().S.group.add(m); return m; }
@@ -62,7 +64,7 @@ function curtain(r) { const n = 96, h = 8, P = [], C = [], F = [], a = new THREE
 export function start(o, done) {
     const F = ctx.foot.debug && ctx.foot.debug.F, me = ctx.foot.person, S = SITE_(); if (!F || !me || RD.on || !S.S || !S.ship) return false;
     const r = RD.on = Object.assign({ way: "test", role: "crew", quick: false }, o, { phase: "lift", t: 0, T: 0, F, me, S, hl: newLight(), ol: newLight(), lens: new Lens(), waits: [], said: new Set(), t0: 0, hushT: 0, shut: [0, 0, 0], stuck: 0, saw: [], secs: 0, orb: 0, done, near0: ctx.camera.near, far0: ctx.camera.far, exp0: ctx.renderer.toneMappingExposure, mem0: Object.assign({}, ctx.renderer.info.memory), prog0: ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0, longest: 0, night: night(), home: { x: F.pos.x, z: F.pos.z }, ship: new THREE.Group(), pr: { x: 0, y: 0, z: 0 }, spin: 0 });
-    r.T = -(r.quick ? RIDE.beforeQuick : RIDE.before); r.liftT = r.quick ? RIDE.liftQuick : RIDE.lift; if (r.role === "stow") r.T = -22;
+    r.T = -(r.quick ? RIDE.beforeQuick : RIDE.before); r.liftT = r.quick ? RIDE.liftQuick : RIDE.lift; if (r.role === "stow") r.T = -22; clearLeft();
     const ok = ctx.foot.script({ noPickups: true, get tap() { return !!r.word; }, get hand() { return !!r.word; }, get handWord() { return (r.word || "").replace(/^(Hold|Tap): /, "").slice(0, 14).toUpperCase(); }, footY: 0, update: (dt, P) => { try { return step(r, dt, P || {}); } catch (e) { console.error("[space ride]", e); finish(r, "abort"); return false; } }, camera: () => RD.on === r, abort: why => finish(r, "abort", why || "abort") });
     if (!ok) { RD.on = null; return false; } r.offs = [hook("prerender", (dt, cam) => frame(r, dt, cam), -60), hook("prerenderView", (dt, cam) => frame(r, dt, cam), -60)];
     document.body.classList.add("sp-ride"); S.holds.add("ride"); ctx.space.site.hold("ride"); book(r); prepare(r).catch(e => { console.error("[space ride] prepare", e); r.broken = true; }); emit("space:board", { way: r.way, role: r.role, t0: r.t0 }); return true;
@@ -70,23 +72,24 @@ export function start(o, done) {
 /** The clock everybody shares gets the second she leaves. */
 function book(r) { const c = ctx.space.clock; r.t0 = c.now() - r.T; c.book({ t0: r.t0, id: "ride", who: "Lulu", end: "go", crewed: true }); emit("space:book", { t0: r.t0 }); }
 export function finish(r, how = "home", why = "") {
-    if (RD.on !== r) return; RD.on = null; r.over = true; for (const q of r.waits.splice(0)) q(); for (const f of r.offs || []) f(); if (ctx.view && ctx.view.space) ctx.view = null; A.holdAll(false); Hum.stop(); Hum.give(); H.prompt(""); if (r.btn) r.btn.remove(); document.body.classList.remove("sp-ride", "sp-bare");
-    const cam = ctx.camera, S = r.S; cam.near = r.near0; cam.far = r.far0; cam.fov = 60; cam.updateProjectionMatrix(); ctx.renderer.toneMappingExposure = r.exp0; ctx.space.site.release("ride"); ctx.space.site.lift(0); if (r.T < 0) { ctx.space.clock.book(null); emit("space:book", { t0: null }); }
+    if (RD.on !== r) return; RD.on = null; r.over = true; for (const q of r.waits.splice(0)) q(); for (const f of r.offs || []) f(); if (ctx.view && ctx.view.space) ctx.view = null; A.holdAll(false); Hum.stop(); Hum.give(); H.prompt(""); if (r.btn) r.btn.remove(); document.body.classList.remove("sp-ride", "sp-bare", "sp-steer");
+    veil(r, false); if (r.fog0 && ctx.scene.fog && ctx.scene.fog.far === r.fogF) { ctx.scene.fog.near = r.fog0[0]; ctx.scene.fog.far = r.fog0[1]; } const cam = ctx.camera, S = r.S; cam.near = r.near0; cam.far = r.far0; cam.fov = 60; cam.updateProjectionMatrix(); ctx.renderer.toneMappingExposure = r.exp0; ctx.space.site.release("ride"); ctx.space.site.lift(0); if (r.T < 0) { ctx.space.clock.book(null); emit("space:book", { t0: null }); }
     if (ctx.foot.clearSay) for (const a of [r.head, r.cab && r.cab.speaker, r.her && r.her.obj]) if (a) ctx.foot.clearSay(a);
-    const free = () => { if (r.suit) r.suit.dispose(); if (r.her) { r.her.obj.removeFromParent(); if (r.her.dispose) r.her.dispose(); } if (r.cab) r.cab.dispose(); if (r.punch) { r.punch.traverse(m => { m.geometry.dispose(); m.material.dispose(); }); } if (r.curt) { r.curt.removeFromParent(); r.curt.geometry.dispose(); r.curt.material.dispose(); } if (r.out) r.out.dispose(); r.ship.removeFromParent(); if (r.head) r.head.removeFromParent(); }; free();
-    if (S.ship) { S.ship.capsule.visible = true; S.ship.hatch(0); } if (r.land0) r.land0.dispose(); if (ctx.world && ctx.world.ground) ctx.world.ground.visible = true; r.me.obj.visible = true; if (r.F && r.F.pos) { const at = r.land || (how === "home" ? field(ctx.car ? ctx.car.s : 0) : null) || (S.f ? S.f.w(TW.x + 3.6, 0, TW.z + 5) : r.home); r.F.pos.set(at.x, 0, at.z); r.me.obj.position.set(at.x, 0, at.z); r.me.obj.rotation.set(0, at.h || 0, 0); } if (ctx.cam) ctx.cam.snap();
+    const free = () => { if (r.suit) r.suit.dispose(); if (r.her) { r.her.obj.removeFromParent(); if (r.her.dispose) r.her.dispose(); } if (r.cab) r.cab.dispose(); if (r.punch) { r.punch.traverse(m => { m.geometry.dispose(); m.material.dispose(); }); } if (r.curt) { r.curt.removeFromParent(); r.curt.geometry.dispose(); r.curt.material.dispose(); } if (r.pod) r.pod.dispose(); if (r.drop) r.drop.removeFromParent(); if (r.out) r.out.dispose(); r.ship.removeFromParent(); if (r.head) r.head.removeFromParent(); }; free();
+    if (S.ship) { S.ship.capsule.visible = true; S.ship.hatch(0); } if (r.land0) r.land0.dispose(); if (ctx.world && ctx.world.ground) ctx.world.ground.visible = true; r.me.obj.visible = true; if (r.F && r.F.pos) { const at = r.land || (how === "home" ? field(ctx.car ? ctx.car.s : 0) : null) || (S.f ? S.f.w(TW.x + 3.6, 0, TW.z + 5) : r.home); r.F.pos.set(at.x, 0, at.z); r.me.obj.position.set(at.x, 0, at.z); r.me.obj.rotation.set(0, at.h || 0, 0); } if (ctx.cam) { if (r.glide) ctx.cam.blend(r.glide); else ctx.cam.snap(); }
     RD.last = { log: r.log, longest: r.longest, frames: r.frames, prog: [r.prog0, ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0], swapProg: r.swapProg, mem: [r.mem0, Object.assign({}, ctx.renderer.info.memory)] }; const res = r.T < 0 && how !== "home" ? null : { how, secs: Math.round(r.secs), saw: r.saw, job: r.job || null, walk: r.walk || null, vayter: r.vayter || 0, souvenir: r.souvenir || null, landed: r.landed || null }; if (r.done) r.done(res, why);
 }
 
 // ── one frame of it: what happens ──
-const go = (r, p) => { r.phase = p; r.t = 0; };
+export const go = (r, p) => { r.phase = p; r.t = 0; };
 function step(r, dt, P) {
     if (RD.on !== r) return false; r.t += dt; r.secs += dt; r.P = P; r.hushT = Math.max(0, r.hushT - dt); r.longest = Math.max(r.longest, dt); if (r.waits.length) r.waits.shift()(); if (r.broken) { finish(r, "abort", "broken"); return false; }
     // the ride's own seconds: they stand still while she isn't strapped in, and everybody's clock follows
     const wait = r.T < 0 && !r.strapped; r.T += dt; if (wait) r.T = Math.min(r.T, -RIDE.hold); const off = ctx.space.clock.now() - r.t0 - r.T; if (r.T < T.gone && Math.abs(off) > (r.T < 0 ? 1.2 : 3)) book(r); else if (r.T < 40) r.T += clamp(off, -0.2, 0.2) * dt * 0.8;
-    up(r.T, r.pr); PH[r.phase](r, dt, P); if (RD.on !== r) return false; sound(r, dt); things(r, dt);
+    up(r.T, r.pr); if (r.re) { const p = r.pr, e = r.re; p.flame = e.flame; p.shake = e.shake; p.white = 0; p.y = r.podY != null ? r.podY : 1e5; } PH[r.phase](r, dt, P); if (RD.on !== r) return false; sound(r, dt); things(r, dt);
     if ((P.back || r.leave) && r.btnT) { r.leave = false; if (r.T < T.wake) { tz(r, L.tz.off, 3); finish(r, "off"); } else if (r.out && ctx.view) goHome(r); } r.me.obj.visible = !!r.mine; return RD.on === r;
 }
+let clearLeft = () => {}; export const setClear = f => { clearLeft = f; };
 let goHome = r => finish(r, "home");
 export const setHome = f => { goHome = f; };
 /** The things in the room and who sits there. */
@@ -95,27 +98,29 @@ function things(r, dt) {
     c.step(dt, _v); c.lamps[6] = 1.9; for (let i = 0; i < 6; i++) c.lamps[i] = (0.5 + 1.3 * (Math.sin(r.secs * (0.9 + i * 0.37) + i * 2) > 0.1 ? 1 : 0.12));
     if (r.act && r.seated) { const k = r.pr.flame && r.T > 0 ? r.pr.shake : 0; r.act.update(dt, null); if (r.floaty) r.suit.hair(sm(r.floaty / 3), r.secs); else r.suit.hair(-0.10 * clamp(r.T > 0 ? r.pr.flame * r.T / 8 : 0), r.secs); void k; }
 }
-function sound(r, dt) { if (r.T < T.wake) { if (r.inside) Hum.fire(0, 0, 0, 0.6); return; } if (r.T < T.cut) { Hum.fire(r.pr.flame, r.pr.shake, clamp((r.T - 8) / 14) * clamp((46 - r.T) / 16)); if (!calm() && (r.rumT = (r.rumT || 0) - dt) < 0 && r.pr.shake > 0.05) { r.rumT = 0.16; rumble(r.pr.shake * 0.7, r.pr.shake * 0.4, 180); } } else if (!Hum.silent()) Hum.fire(0, 0, 0, clamp((r.T - T.cut - RIDE.silence) / 5)); }
+function sound(r, dt) { if (r.re) { Hum.fire(r.re.flame, r.re.shake, r.re.air, 1); return; } if (r.T < T.wake) { if (r.inside) Hum.fire(0, 0, 0, 0.6); return; } if (r.T < T.cut) { Hum.fire(r.pr.flame, r.pr.shake, clamp((r.T - 8) / 14) * clamp((46 - r.T) / 16)); if (!calm() && (r.rumT = (r.rumT || 0) - dt) < 0 && r.pr.shake > 0.05) { r.rumT = 0.16; rumble(r.pr.shake * 0.7, r.pr.shake * 0.4, 180); } } else if (!Hum.silent()) Hum.fire(0, 0, 0, clamp((r.T - T.cut - RIDE.silence) / 5)); }
 
 /** Before the picture, when the rocket stands where it stands: the room goes on it, the light comes into the room, the camera into its place. */
 function frame(r, dt, cam) {
     if (RD.on !== r || !cam) return; const S = r.S, inSpace = !!(ctx.view && ctx.view.space); r.frames = (r.frames || 0) + 1;
     if (r.cab) {
-        if (!inSpace && S.ship) { S.ship.obj.updateWorldMatrix(true, true); S.ship.capsule.matrixWorld.decompose(r.cab.group.position, r.cab.group.quaternion, _s); r.cab.group.updateMatrixWorld(true); }
+        const H = r.hull || (S.ship && S.ship.capsule); if (!inSpace && H) { (r.hull ? r.pod.g : S.ship.obj).updateWorldMatrix(true, true); H.matrixWorld.decompose(r.cab.group.position, r.cab.group.quaternion, _s); r.cab.group.updateMatrixWorld(true); }
         light(r, inSpace); r.cab.glass.uWhite.value = r.whiteK != null ? r.whiteK : clamp(r.pr.white); r.cab.group.visible = !!r.open;
     }
-    country(r, inSpace, cam); r.lens.shake = r.shake != null ? r.shake : r.inside ? r.pr.shake : 0; r.lens.step(dt); r.lens.put(cam);
+    veil(r, !inSpace && r.eyeIn && r.inside); country(r, inSpace, cam); r.lens.shake = r.shake != null ? r.shake : r.inside ? r.pr.shake : 0; r.lens.step(dt); r.lens.put(cam);
     if (r.cab && r.open) {
-        const d = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(), inn = d < 3.62; r.eyeIn = inn; if (S.ship && !inSpace) S.ship.capsule.visible = !inn; r.punch.visible = !inn && !inSpace; const near = inn || r.lens.frame === r.cab.group ? 0.05 : r.near0; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } r.cab.eye(cam); r.hl.uVR.value.copy(r.cab.L.uVR.value);
+        const d = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(), inn = d < 3.62; r.eyeIn = inn; const H = r.hull || (S.ship && S.ship.capsule); if (H && !inSpace) H.visible = !inn; r.punch.visible = !inn && !inSpace; const near = r.hull && !inn ? clamp((d - 3.6) * 0.3, 0.05, 1) : inn || r.lens.frame === r.cab.group ? 0.05 : r.near0; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } r.cab.eye(cam); r.hl.uVR.value.copy(r.cab.L.uVR.value);
     } else if (r.S.S) { eye(r.ol, cam, r.S.S.group); r.hl.uVR.value.copy(r.ol.uVR.value); }
-    if (r.ol && r.curt && r.curt.visible) eye(r.ol, cam, r.S.S.group);
+    if (r.ol && ((r.curt && r.curt.visible) || r.hull)) eye(r.ol, cam, r.S.S.group);
     if (r.head && r.her) { const b = r.her.bones && r.her.bones.Head; (b || r.her.obj).getWorldPosition(_v); if (!b) _v.y += 1.5; if (r.head.parent) r.head.parent.worldToLocal(_v); r.head.position.copy(_v); }
-    if (inSpace) r.out.draw(cam, dt, r.T);
+    if (inSpace) r.out.draw(cam, dt, r.vT || r.T);
 }
+/** The rocket's own trail goes through the room (the puffs don't know there is one): not drawn while she looks out from inside. */
+function veil(r, on) { const m = r.S.sky && r.S.sky.trail && r.S.sky.trail.mesh; if (m && !!r.veiled !== on) { r.veiled = on; m.layers.mask = on ? 0 : 1; } }
 /** From the window of the Kneidel: the country under it instead of the haze. */
 function country(r, inSpace, cam) {
-    const q = r.land0; if (!q) return; const y = r.pr.y, k = r.inside && !inSpace && r.eyeIn ? sm((y - 25) / 90) : 0; q.mesh.visible = k > 0.01; const G = ctx.world && ctx.world.ground; if (G) G.visible = k < 0.98; const far = k > 0.01 ? 16000 : r.far0; if (cam.far !== far) { cam.far = far; cam.updateProjectionMatrix(); } if (!q.mesh.visible) return;
-    const L0 = ctx.lights, F = ctx.scene.fog, u = q.U; u.uK.value = k; if (F) u.uFog.value.copy(F.color); u.uSky.value.copy(L0.hemi.color); u.uSun.value.set(L0.sun.color.r, L0.sun.color.g, L0.sun.color.b).multiplyScalar(L0.sun.intensity * 0.24); u.uAmb.value.set(L0.hemi.color.r, L0.hemi.color.g, L0.hemi.color.b).multiplyScalar(L0.hemi.intensity * 0.16); u.uHaze.value = 2600 + y * 7; u.uEye.value.copy(cam.position); q.mesh.worldToLocal(u.uEye.value);
+    const q = r.land0; if (!q) return; const y = r.pr.y, k = r.inside && !inSpace && (r.eyeIn || r.hull) ? sm((y - 25) / 90) : 0; q.mesh.visible = k > 0.01; const G = ctx.world && ctx.world.ground; if (G) G.visible = k < 0.98 || !!r.hull; const far = k > 0.01 ? 16000 : r.far0; if (cam.far !== far) { cam.far = far; cam.updateProjectionMatrix(); } if (!q.mesh.visible) return;
+    const L0 = ctx.lights, F = ctx.scene.fog, u = q.U; if (r.hull && F && F.isFog) { if (F.far !== r.fogF) { r.fog0 = [F.near, F.far]; } const w = 1 + 7 * sm(y / 300); F.near = r.fog0[0] * w; F.far = r.fogF = r.fog0[1] * w; } u.uK.value = k; if (F) u.uFog.value.copy(F.color); u.uSky.value.copy(L0.hemi.color); u.uSun.value.set(L0.sun.color.r, L0.sun.color.g, L0.sun.color.b).multiplyScalar(L0.sun.intensity * 0.24); u.uAmb.value.set(L0.hemi.color.r, L0.hemi.color.g, L0.hemi.color.b).multiplyScalar(L0.hemi.intensity * 0.16); u.uHaze.value = 2600 + y * 7; u.uEye.value.copy(cam.position); q.mesh.worldToLocal(u.uEye.value);
 }
 const E0 = new THREE.Vector3(), SKY = new THREE.Vector3(), SUN = new THREE.Vector3(), WHITE = new THREE.Vector3(0.95, 0.98, 1.0);
 /** What comes in at the windows. In the world from the world's own sun and sky, in the cloud from everywhere, up there from the sun and from Earth. */
@@ -127,7 +132,7 @@ function light(r, inSpace) {
     U.uRAmb.value.set(0.25, 0.232, 0.215).addScaledVector(E0, 0.085); const lamp = 1 - 0.35 * fire; U.uRLamp.value.set(1.25, 0.98, 0.64).multiplyScalar(lamp * (0.94 + 0.06 * Math.sin(r.secs * 19) * r.pr.shake)); const fl = fire * (0.8 + 0.2 * Math.sin(r.T * 41) * Math.sin(r.T * 27)); r.fk = clamp(1 - r.pr.y / 260) * fl;
     U.uRWinC.value[0].x += r.fk * 1.5; U.uRWinC.value[0].y += r.fk * 0.66; U.uRWinC.value[0].z += r.fk * 0.16; U.uRWinC.value[1].x += r.fk * 1.1; U.uRWinC.value[1].y += r.fk * 0.48; r.cab.glass.uWhiteK.value = wk * 1.05; if (r.heat) { U.uRWinC.value[0].set(2.6, 0.95, 0.25).multiplyScalar(r.heat); U.uRWinC.value[1].set(2.2, 0.75, 0.2).multiplyScalar(r.heat); }
     // under the open sky (the arm, the lift): the same function, open
-    if (!inSpace) { const O = r.ol; O.uROpen.value = 1; if (!r.seated) { _q.copy(r.S.S.group.quaternion).invert(); O.uRSun.value.copy(_w).applyQuaternion(_q); } O.uRSunC.value.copy(SUN).multiplyScalar(0.85); O.uRAmb.value.copy(SKY).multiplyScalar(1.1).addScalar(0.10); O.uREarth.value.copy(SKY).multiplyScalar(0.25); O.uRLamp.value.set(0.5, 0.38, 0.2).multiplyScalar(r.night); O.uRLampP.value.set(TW.x, 40, TW.z); }
+    if (!inSpace) { const O = r.ol; O.uROpen.value = 1; if (!r.seated || r.hull) { _q.copy(r.S.S.group.quaternion).invert(); O.uRSun.value.copy(_w).applyQuaternion(_q); } O.uRSunC.value.copy(SUN).multiplyScalar(0.85); O.uRAmb.value.copy(SKY).multiplyScalar(1.1).addScalar(0.10); O.uREarth.value.copy(SKY).multiplyScalar(0.25); O.uRLamp.value.set(0.5, 0.38, 0.2).multiplyScalar(r.night); O.uRLampP.value.set(TW.x, 40, TW.z); }
     under(r.hl, r.inside || r.lit ? U : r.ol, r.inside ? 1 : 1);
 }
 
@@ -202,7 +207,7 @@ let onward = r => goHome(r);
 export const setOnward = f => { onward = f; };
 export const phases = PH;
 /** She is in orbit: Earth turns, the room leans the way it leans. */
-export function orbit(r, dt) { r.orb += dt * (r.rate || 1); r.out.at(r.orb, r.T, r.night); const pitch = r.lean != null ? r.lean : r.pr.pitch, k = Math.min(1, dt * 0.5); r.out.room.rotation.x += (-pitch - r.out.room.rotation.x) * k; const b = r.T - T.part; if (b >= 0 && b < 42) { once(r, "part", () => emit("space:part", {})); r.out.booster(r.S.ship, b); } }
+export function orbit(r, dt) { r.orb += dt * (r.rate || 1); r.out.at(r.orb, r.T, r.night); const pitch = r.lean != null ? r.lean : r.pr.pitch, k = Math.min(1, dt * 0.5); if (r.roll) r.out.room.rotation.x = -pitch - r.roll; else r.out.room.rotation.x += (-pitch - r.out.room.rotation.x) * k; const b = r.T - T.part; if (b >= 0 && b < 42) { once(r, "part", () => emit("space:part", {})); r.out.booster(r.S.ship, b); } }
 /** ☁️ In the white: the same room, the same people, the same camera, in another scene. */
 function swap(r) {
     const P0 = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; r.out.room.rotation.x = -r.pr.pitch; r.out.at(0.01, r.T, r.night); r.orb = 0.01; const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; siteQuiet();
@@ -218,6 +223,6 @@ export const SHOT = {
     string: t => (t ? [[-0.16, 0.72, -0.72], [-0.24, 0.62, -2.4], 66] : [[0.10, 0.70, -0.55], [-0.22, 0.52, -2.4], 54]),
     wonder: t => (t ? [[0.02, 0.36, -1.55], [-0.62, -0.10, 0.42], 60] : [[0.55, 0.40, -1.55], [-0.52, -0.02, 0.42], 54]),
     rise: t => (t ? [[1.62, 0.50, 0.75], [-0.62, -0.20, -0.35], 66] : [[1.75, 0.55, 0.95], [-0.45, -0.05, -0.55], 58]),
-    window: t => (t ? [[0.12, 0.46, -2.12], [0.05, 0.225, -3.1], 75] : [[0.20, 0.55, -1.22], [0.0, 0.26, -3.1], 58]),
+    window: t => (t ? [[0.12, 0.46, -2.12], [0.05, 0.225, -3.1], 75] : [[0.20, 0.52, -1.58], [0.0, 0.25, -3.1], 60]),
     glued: t => (t ? { p: [-0.34, -1.66, -2.52], r: [0.10, -0.12, 0.10] } : { p: [-0.98, -1.06, -1.98], r: [0.30, -0.42, 0.12] }),
 };

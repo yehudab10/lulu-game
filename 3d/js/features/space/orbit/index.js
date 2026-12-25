@@ -2,7 +2,8 @@
 /** go({ way, role: "crew" | "guest" | "stow" | "owner" | "friend", with: [friends], suit, job: id | null, quick }) → Promise<result | null> (null = it didn't leave);
  *  result = { how: "home" | "abort", secs, saw: [ids], job: { id, grade 0..1 } | null, walk, vayter, souvenir, landed: { off (m from the middle), who } } · busy: she is on it · phase · warm(): make ready what the ride needs, in slices */
 import { ctx, emit } from "../../../core/ctx.js";
-import { RD, start, finish } from "./ride.js";
+import { RD, start, finish, setClear } from "./ride.js";
+import { clear } from "./home.js";
 
 let S = null;
 export const api = {
@@ -15,5 +16,5 @@ export const api = {
     },
     warm() {}, abort() { if (RD.on) finish(RD.on, "abort"); },
 };
-export function init(s) { S = s; }
+export function init(s) { S = s; setClear(clear); }
 export const debug = { RD, finish };

@@ -21,7 +21,7 @@ export function makeOutside({ tier = "medium" } = {}) {
         scene, room, earth: E, sky: K, st, way,
         async load(slice) { await E.load(slice); for (let i = 0; i < 9; i++) { await slice(); if (!E.upload(ctx.renderer, i)) break; } st.ready = true; return true; },
         /** o = seconds of orbit, T = seconds since liftoff (how high), night 0..1 (it left in the dark) */
-        at(o, T, night = 0) { st.o = o; st.alt = altitude(T); track(o, way); st.turn = sunTurn(o, night); sunOf(st.turn, st.sun); const q = Light.see(st.alt, st.sun); st.sunK = q.k; st.sunC = q.c; st.disc = q.disc; st.edge = q.edge; st.day = Light.day(st.alt, st.sun); },
+        at(o, T, night = 0, turn = null) { st.o = o; st.alt = altitude(T); track(o, way); st.turn = turn != null ? turn : sunTurn(o, night); sunOf(st.turn, st.sun); const q = Light.see(st.alt, st.sun); st.sunK = q.k; st.sunC = q.c; st.disc = q.disc; st.edge = q.edge; st.day = Light.day(st.alt, st.sun); },
         /** The booster lets go: a copy of it, on its own way back. t = seconds since */
         booster(ship, t) { if (!gone && t >= 0 && t < 40 && ship) { gone = ship.booster.clone(true); gone.name = "Space_booster"; gone.traverse(m => { if (m.isMesh && m.material.transparent) m.visible = false; }); scene.add(gone); } if (!gone) return; if (t > 40) { gone.removeFromParent(); gone = null; return; }
             // it slides out from under the floor, ahead and down, and turns over once, slowly, on its way to the blue
