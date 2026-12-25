@@ -12,17 +12,15 @@ import { spawnPerson } from "../../../core/people.js";
 import { personKey } from "../../party/remote.js";
 import * as clock from "../clock.js";
 import { SITE } from "../data.js";
-import { RD, SEATED, SHOT, later, lulu, order, say, tall, tier } from "../orbit/ride.js";
+import { RD, SEATED, SHOT, lulu, tall } from "../orbit/ride.js";
 import { RIDE } from "../orbit/orbit-data.js";
-import { suitUp } from "../orbit/suit.js";
-import { Actor } from "../orbit/actor.js";
 import { tell } from "../ways/stage.js";
 import { ROOM } from "../site/rooms-data.js";
 import { FRIEND as W } from "./after-data.js";
 
 /** Where somebody is: on the way to the site · by the tower · going in · on the couch · strapped in · loose in the cabin · in Far Rockaway · outside · on the way down · on the grass */
 export const AT = { coming: 0, here: 1, in: 2, seat: 3, tied: 4, loose: 5, station: 6, out: 7, down: 8, grass: 9 };
-const F = { role: 0, key: "", by: "", yes: new Map(), until: 0, mate: "", t0: 0, wait: 0, code: 0, on: null, mic: [0, 0], heard: [0, ""], seen: new Map(), q: [], qt: 0, said: new Set(), bye: 0, booked: 0, told: "", fig: null, last: null, lost: 0, sent: 0, events: 0, pub: "" };
+const F = { role: 0, key: "", by: "", yes: new Map(), until: 0, mate: "", t0: 0, wait: 0, code: 0, on: null, mic: [0, 0], heard: [0, ""], seen: new Map(), q: [], qt: 0, said: new Set(), bye: 0, booked: 0, told: "", fig: null, last: null, lost: 0, want: null, sent: 0, events: 0, pub: "" };
 const P = () => (ctx.party && ctx.party.active ? ctx.party : null), me = () => (P() ? P().uid : ""), fill = (t, f, w = "") => String(t).replace(/\{f\}/g, f).replace(/\{w\}/g, w), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const mates = () => (P() ? P().members().filter(u => u !== me()) : []);
 export const nameOf = uid => { let n = ""; try { n = P() && P().displayName ? P().displayName(uid) : ""; } catch (e) { /* gone */ } return String(n || "Your friend").slice(0, 24); };
@@ -64,30 +62,30 @@ export const riders = () => mates().map(uid => [uid, read(uid)]).filter(([, d]) 
 
 // ── one ride, from the friends' side ──
 export function codeOf(r) { if (r.phase === "field") return AT.grass; if (r.re) return AT.down; if (r.at === "out") return AT.out; if (r.at) return AT.station; if (r.phase === "lift" || r.phase === "arm" || r.phase === "enter") return r.seated ? AT.seat : AT.in; if (r.phase === "straps") return AT.seat; if (["count", "climb", "hush"].includes(r.phase)) return AT.tied; return AT.loose; }
-function begin(r) { F.on = r; F.role = F.role === 2 && r.way === "friend" ? 2 : 1; const m = (r.with || [])[0]; F.mate = typeof m === "string" ? m : ""; if (!F.key || (F.role === 1 && !F.mate)) F.key = Math.floor(Math.random() * 2 ** 31).toString(36); Object.assign(F, { t0: 0, wait: 0, lost: 0, last: null, q: [], qt: 0, bye: 0, heard: [0, ""] }); F.said.clear(); F.seen.clear(); show("going up"); }
+function begin(r) { F.on = r; F.role = F.role === 2 && r.way === "friend" ? 2 : 1; const m = (r.with || [])[0]; F.mate = typeof m === "string" ? m : ""; if (!F.key || (F.role === 1 && !F.mate)) F.key = Math.floor(Math.random() * 2 ** 31).toString(36); Object.assign(F, { t0: 0, wait: 0, lost: 0, want: null, last: null, q: [], qt: 0, bye: 0, heard: [0, ""] }); F.said.clear(); F.seen.clear(); show("going up"); if (F.mate) { r.pace = () => F.want; if (mates().includes(F.mate)) seat(r, F.mate).catch(e => console.error("[space] friends", e)); } }
 function end() { F.on = null; F.fig = null; F.yes.clear(); F.by = ""; F.t0 = 0; F.mate = ""; F.bye = 6; show(null); }
 let shown = null; const show = t => { if (shown === t) return; shown = t; try { if (P() && P().presence) P().presence(t ? { mode: "space", icon: "🚀", label: t } : null, t ? { sticky: true } : undefined); } catch (e) { /* no group */ } };
-/** Her ride's seconds are set to T, and the clock with them. (one place; B is asked for `go({ pace })`) */
+/** Her ride's seconds are set to T, and the clock with them (the wait itself is the ride's own: r.pace says "wait"). */
 function set(r, T, t0 = clock.now() - T) { r.T = T; if (Math.abs(r.t0 - t0) > 0.02) { r.t0 = t0; clock.book({ t0, id: "ride", who: "Lulu", end: "go", crewed: true }); emit("space:book", { t0 }); } }
-function alone(r, line) { const n = nameOf(F.mate); F.mate = ""; if (line) lulu(r, fill(line, n), 3); }
+function alone(r, line) { const n = nameOf(F.mate); F.mate = ""; F.want = null; if (F.fig) F.fig.leave(); if (line) lulu(r, fill(line, n), 3); }
 function pace(r, dt) {
     const now = clock.now(); if (F.t0) { if (F.mate && r.strapped && r.T < 25 && (Math.abs(r.t0 - F.t0) > 0.05 || Math.abs(now - F.t0 - r.T) > 0.5)) set(r, Math.min(25, now - F.t0), F.t0); return; }      // (a slow screen: the clock goes on without it, so it steps after it)
     const d = F.mate ? read(F.mate) : null, same = d && d.key === F.key;
     if (F.role === 1) {
-        if (!r.strapped) return; if (F.mate && same && d.code >= AT.here && d.code < AT.tied && F.wait < W.hold) { F.wait += dt; set(r, -RIDE.hold); return; }
-        if (F.mate && (!same || d.code < AT.tied)) alone(r, same ? W.lines.late : W.lines.left); F.t0 = r.t0; F.sent++; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("rkt", { t: Math.round(F.t0 * 10) }); } catch (e) { /* alone */ } return;
+        if (!r.strapped) return; if (F.mate && same && d.code >= AT.here && d.code < AT.tied && F.wait < W.hold && r.pace) { F.wait += dt; F.want = "wait"; return; }
+        if (F.mate && (!same || d.code < AT.tied)) alone(r, same ? W.lines.late : W.lines.left); F.t0 = now - r.T; F.want = F.t0; F.sent++; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("rkt", { t: Math.round(F.t0 * 10) }); } catch (e) { /* alone */ } return;
     }
-    if (!same || !F.mate) { if ((F.lost += dt) > 4 || !F.mate) { if (F.mate) alone(r, W.lines.left); F.role = 1; F.key = Math.floor(Math.random() * 2 ** 31).toString(36); } else if (r.strapped) set(r, -RIDE.hold); return; }
-    F.lost = 0; if (!d.t0) { if (r.strapped) set(r, -RIDE.hold); return; }
+    if (!same || !F.mate) { if ((F.lost += dt) > 4 || !F.mate) { if (F.mate) alone(r, W.lines.left); F.role = 1; F.key = Math.floor(Math.random() * 2 ** 31).toString(36); } else F.want = "wait"; return; }
+    F.lost = 0; if (!d.t0) { if (!r.pace) { alone(r, W.lines.alone); return; } F.want = "wait"; return; }
     const T = now - d.t0; if (!plausible(d.t0, now) || T > -4 || (d.seat && d.seat !== me())) { alone(r, W.lines.alone); return; }      // (too late for this one: hers goes a little after)
-    if (!r.strapped) { if (r.phase === "straps") r.shut.fill(1); return; } F.t0 = d.t0; set(r, T, d.t0);
+    if (!r.strapped) { if (r.phase === "straps") r.shut.fill(1); return; } F.t0 = F.want = d.t0; set(r, T, d.t0);
 }
 /** What the two of them say to each other, each line once, the same on both screens. */
 function pair(r) {
     if (!F.mate || !F.fig || r.hushT > 0) return; const c = codeOf(r), T = r.T, go = (id, x) => { if (F.said.has(id) || !x) return; F.said.add(id); const [who, t] = W.two[id], mine = (who === "a") === (F.role === 1); if (mine) lulu(r, t, 2.8); else speak(r, t); };
     const near2 = F.last && F.fig.where; go("seat", near2 && c === AT.seat && F.last.code >= AT.seat); go("ready", near2 && F.t0 && T > -12.5 && T < -10.5); go("up", near2 && T > 9 && T < 20); go("black", near2 && T > 50 && T < 55); go("loose", near2 && c === AT.loose && r.phase === "drift"); go("glass", near2 && r.phase === "window" && r.t > 11); go("home", near2 && c === AT.down && r.phase === "burn" && r.t > 16); go("grass", c === AT.grass && F.last && F.last.code >= AT.down && (r.legT || 0) > 1.5);
 }
-const speak = (r, t) => { const f = F.fig; if (!f) return; f.act.talk(Math.min(2.4, 0.4 + t.length * 0.05)); say(r, f.head, t, 2.8, 0.28); };
+const speak = (r, t) => { if (F.fig) F.fig.say(t, 2.8); };
 /** Somebody at the microphone: heard one after the other, when there's room for it, and answered. */
 function radio(r, dt) {
     for (const uid of mates()) { const d = read(uid); if (!d || d.role !== 0 || d.key !== F.key || !d.micN) continue; const was = F.seen.get(uid) || 0; if (d.micN > was) { F.seen.set(uid, d.micN); if (F.q.length < 3) F.q.push({ uid, n: d.micN, i: d.micI }); } }
@@ -97,23 +95,24 @@ function radio(r, dt) {
 
 // ── the friend, seen ──
 const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), COUCH = [-SEATED[0], SEATED[1], SEATED[2]];
-later.push(async (r, slice, step) => { const uid = (r.with || [])[0]; if (typeof uid !== "string" || !P() || !mates().includes(uid)) return; await slice(); if (r.over) return; step("friend", () => { F.fig = figure(r, uid); }); });
-function figure(r, uid) {
-    const p = P().peer(uid) || {}, k = personKey(p.hs), per = spawnPerson(models[k] ? k : "luluPerson", { colors: typeof p.hc === "string" && /^#[0-9a-f]{6}$/i.test(p.hc) ? { Hair: p.hc } : null }), suit = suitUp(per, r.hl, tier()), act = new Actor(per, 3), head = new THREE.Object3D(), f = { uid, p: per, obj: per.obj, act, suit, head, where: "", in: 0, bob: 0 };
-    per.obj.name = "Space_friend"; per.obj.visible = false; order(per.obj, -5); r.cab.group.add(per.obj); per.obj.add(head); head.position.set(0, 1.62, 0); act.set("sit"); r.trash.push({ dispose() { try { if (ctx.foot.clearSay) ctx.foot.clearSay(head); } catch (e) { /* said nothing */ } suit.dispose(); per.obj.removeFromParent(); if (per.dispose) per.dispose(); if (F.fig === f) F.fig = null; } }); return f;
+/** The friend comes in: a figure like theirs, put into the other couch by the ride itself (orbit/ride.js › couch: suit, straps, light). Out of the couch it is moved from here. */
+async function seat(r, uid) {
+    const p = P().peer(uid) || {}, k = personKey(p.hs), per = spawnPerson(models[k] ? k : "luluPerson", { colors: typeof p.hc === "string" && /^#[0-9a-f]{6}$/i.test(p.hc) ? { Hair: p.hc } : null }); per.obj.name = "Space_friend"; per.obj.visible = false; r.trash.push({ dispose() { per.obj.removeFromParent(); if (per.dispose) per.dispose(); if (F.fig && F.fig.p === per) F.fig = null; } });
+    const c = await ctx.space.ride.couch(per), m = r.mate; if (!c || !m || m.p !== per) return; if (r.over || F.on !== r || F.mate !== uid) { c.out(); return; }
+    F.fig = { uid, p: per, obj: per.obj, act: m.act, suit: m.suit, belt: m.belt, m, say: c.say, where: "", bob: 0, leave() { try { if (ctx.foot.clearSay) ctx.foot.clearSay(m.head); } catch (e) { /* said nothing */ } m.act = this.act; c.out(); F.fig = null; } }; per.obj.visible = m.belt.visible = false;
 }
 /** Where the friend is to be seen from where she is: "couch" | "glass" | "station" | "" */
 export function where(mine, d, asleep) { if (!d) return ""; const c = d.code; if (mine <= AT.tied) return mine >= AT.seat && c >= AT.seat && c < AT.down ? "couch" : ""; if (mine === AT.loose) return c === AT.loose ? "glass" : c === AT.tied || c === AT.seat || asleep ? "couch" : ""; if (mine === AT.station) return c === AT.station ? "station" : ""; if (mine === AT.down) return c === AT.down || (asleep && c <= AT.loose) ? "couch" : ""; return ""; }
 function draw(r, dt) {
     const f = F.fig; if (!f || RD.on !== r || !r.cab) return; const d = F.mate ? read(F.mate) : null; if (d && d.key === F.key) { F.last = d; f.gone = 0; } else if (F.last) f.gone = (f.gone || 0) + dt;
     const asleep = f.gone > 6, mine = codeOf(r), w = where(mine, F.last, asleep), o = f.obj, turn = f.where !== w; if (asleep && !F.said.has("gone") && w) { F.said.add("gone"); lulu(r, fill(W.lines.gone, nameOf(f.uid)), 3); } if (!w && turn && F.last && !asleep && F.last.code >= AT.down && mine < AT.down && !F.said.has("went")) { F.said.add("went"); lulu(r, fill(W.lines.went, nameOf(f.uid)), 3); }
-    o.visible = !!w && !(r.cab.group.visible === false && w !== "station"); if (!w) { f.where = w; return; } const g = w === "station" ? r.stn.g : r.cab.group; if (o.parent !== g) g.add(o); f.bob += dt; const t = f.bob, floating = w !== "couch", k = turn && (f.where === "" || w === "station" || f.where === "station") ? 1 : 1 - Math.exp(-dt * (w === "station" ? 5 : 1.6));
-    if (w === "couch") { _p.set(...COUCH); _q.setFromEuler(_e.set(0, Math.PI, 0)); f.act.set(asleep ? "seat" : r.T > -3.2 && r.T < 58 ? "grip" : r.re && r.phase === "burn" ? "grip" : "sit", floaty(r) ? 0.3 : 0, 20); }
+    o.visible = !!w && !(r.cab.group.visible === false && w !== "station"); f.belt.visible = o.visible && w === "couch"; f.m.act = w === "couch" ? f.act : null; if (!w) { f.where = w; return; } const g = w === "station" ? r.stn.g : r.cab.group; if (o.parent !== g) g.add(o); f.bob += dt; const t = f.bob, floating = w !== "couch", k = turn && (f.where === "" || w === "station" || f.where === "station") ? 1 : 1 - Math.exp(-dt * (w === "station" ? 5 : 1.6));
+    if (w === "couch") { _p.set(...COUCH); _q.setFromEuler(_e.set(0, Math.PI, 0)); }
     else if (w === "glass") { const G = SHOT.glued(tall()), x = tall() ? 0.62 : 0.98; _p.set(x + 0.014 * Math.sin(t * 0.37), G.p[1] + 0.05 + 0.03 * Math.sin(t * 0.47 + 2), G.p[2] + 0.12); _q.setFromEuler(_e.set(G.r[0], Math.PI - G.r[1], -G.r[2] + 0.03 * Math.sin(t * 0.3), "YXZ")); f.act.set(o.position.distanceTo(_p) > 0.5 ? "fly" : "look", 1, 6); }
     else { _q.setFromEuler(_e.set(0.15 + 0.05 * Math.sin(t * 0.4), F.last.yaw, 0.04 * Math.sin(t * 0.33), "YXZ")); const c = _v.set(0, 1, 0).applyQuaternion(_q); _p.set(F.last.x, F.last.y, F.last.z).sub(c); f.act.set(o.position.distanceTo(_p) > 0.25 ? "fly" : "float", 1, 6); }
-    o.position.lerp(_p, k); o.quaternion.slerp(_q, k); f.act.look.x += ((asleep ? 0.45 : 0) - f.act.look.x) * Math.min(1, dt * 2); f.act.look.y += ((asleep || floating ? 0 : 0.35 * Math.max(0, Math.sin(t * 0.21))) - f.act.look.y) * Math.min(1, dt * 2); f.act.update(dt, null); f.suit.hair(floating ? 1 : floaty(r) ? 0.8 : 0, r.secs); f.where = w;
+    o.position.lerp(_p, k); o.quaternion.slerp(_q, k); f.act.look.x += ((asleep ? 0.45 : 0) - f.act.look.x) * Math.min(1, dt * 2); f.act.look.y += ((asleep || floating ? 0 : 0.35 * Math.max(0, Math.sin(t * 0.21))) - f.act.look.y) * Math.min(1, dt * 2); f.m.y = f.act.look.y; if (floating) { f.act.update(dt, null); f.suit.hair(1, r.secs); } f.where = w;
 }
-const _v = new THREE.Vector3(), floaty = r => r.T >= 58 && !(r.weight > 0.1);
+const _v = new THREE.Vector3();
 
 // ── the microphone downstairs ──
 const stage = d => { const T = d.t0 ? clock.now() - d.t0 : -99; return d.code >= AT.down ? "down" : d.code >= AT.loose ? "there" : T >= 0 ? "up" : "pre"; };
