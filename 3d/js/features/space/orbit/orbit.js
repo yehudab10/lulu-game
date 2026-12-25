@@ -13,7 +13,7 @@ export const sunAt = (up, az, out = new THREE.Vector3()) => out.set(Math.cos(up 
 export const dip = alt => Math.acos(1 / (1 + alt));
 
 // ── the flight itself
-import { ROUTE, RIDE } from "./orbit-data.js";
+import { DAWN, ROUTE, RIDE } from "./orbit-data.js";
 let curve = null; const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u => { u = clamp(u); return u * u * (3 - 2 * u); }, _f = new THREE.Vector3();
 /** o = seconds of orbit (0 = out of the cloud) → out: { rot: Quaternion (scene → Earth), lat, lon } */
 export function track(o, out = {}) {
@@ -23,6 +23,12 @@ export function track(o, out = {}) {
 /** How high, in Earth's radii, T seconds after liftoff (from the cloud on). In truth it is slower and lower; this is how it feels. */
 export function altitude(T) { const a = 0.0034, b = 0.052, c = 0.17; if (T < 60) return a * Math.pow(b / a, Math.pow(clamp((T - 27) / 33), 0.92)); const u = 1 - clamp((T - 60) / 46); return c - (c - b) * u * u; }
 /** The sun's turn round her, radians: 0 = over her head, minus = still ahead, plus = behind. It goes down 121° past the top and comes back 121° before it. night = it was dark on the ground: then it comes up while she climbs. */
-export const sunTurn = (o, night = 0) => { const day = -1.08 + (o < 36 ? 0 : (o - 36) / RIDE.round * TAU); return day - night * 1.35 * (1 - sm((o - 2) / 34)); };
+export const sunTurn = (o, night = 0) => { return DAWN.day - night * 1.35 + (o < 36 ? 0 : (o - 36) / RIDE.round * TAU); };
+/** One step of the sun of a flight. s = { a: its turn, v, side, go: 0 it stands | 1 toward the first dawn | 2 it goes round as it does }, rate = how fast time goes by */
+export function sunStep(s, dt, rate = 1) {
+    if (s.go === 1) { const d = DAWN.up - DAWN.from - s.a, v = clamp(d * 0.9, -0.21, 0.21); s.v += (v - s.v) * Math.min(1, dt * 1.4); s.a += s.v * dt; s.side += (DAWN.side - s.side) * Math.min(1, dt * 0.45); if (s.run && Math.abs(d) < 0.03) s.go = 2; } else if (s.go === 2) { const q = s.a - DAWN.up, k = s.run && rate === 1 ? (q < 0 && q > -0.2 ? DAWN.from / DAWN.lead * RIDE.round / TAU : q < 0.75 && q >= 0 ? 0.5 + 1.6 * sm(q / 0.10) : 1) : 1; s.a += dt * rate * k * TAU / RIDE.round;      // (slowly up to the edge, then the morning comes over the sea)
+         const w = s.to != null ? s.to : s.side; s.side += (w - s.side) * Math.min(1, dt * 0.05); }
+    return s;
+}
 /** → sun in scene axes, a little to her right */
-export const sunOf = (turn, out = new THREE.Vector3()) => out.set(0.62, Math.cos(turn), Math.sin(turn)).normalize();
+export const sunOf = (turn, out = new THREE.Vector3(), side = 0.62) => out.set(side, Math.cos(turn), Math.sin(turn)).normalize();

@@ -12,6 +12,10 @@ export const POSES = {
     reach: { Spine: [0.20, 0, 0], Head: [-0.20, 0, 0], UpperArmL: [-1.0, 0.5], UpperArmR: [-1.75, -0.10], ForeArmL: [-0.7, 0], ForeArmR: [-0.12, 0], ThighL: [-0.25, 0.10], ThighR: [-0.05, -0.08], ShinL: [0.50, 0], ShinR: [0.35, 0], FootL: [0.5, 0], FootR: [0.5, 0] },
     fly: { Spine: [0.06, 0, 0], Head: [-0.55, 0, 0], UpperArmL: [-2.75, 0.28], UpperArmR: [-2.75, -0.28], ForeArmL: [-0.18, 0], ForeArmR: [-0.18, 0], ThighL: [-0.10, 0.06], ThighR: [0.06, -0.06], ShinL: [0.22, 0], ShinR: [0.34, 0], FootL: [0.7, 0], FootR: [0.7, 0] },
     catch: { Spine: [0.05, 0, 0], Head: [-0.1, 0, 0], UpperArmL: [-1.45, 0.22], UpperArmR: [-1.45, -0.22], ForeArmL: [-0.55, 0], ForeArmR: [-0.55, 0], ThighL: [-0.7, 0.12], ThighR: [-0.55, -0.12], ShinL: [0.95, 0], ShinR: [1.05, 0], FootL: [0.4, 0], FootR: [0.4, 0] },
+    /** pressed into the couch: knees up, a glove on each */
+    brace: { Spine: [-0.10, 0, 0], Head: [-0.05, 0, 0], UpperArmL: [-1.52, -0.10], UpperArmR: [-1.52, 0.10], ForeArmL: [-0.22, -0.12], ForeArmR: [-0.22, 0.12], ThighL: [-1.72, 0.10], ThighR: [-1.72, -0.10], ShinL: [1.45, 0], ShinR: [1.45, 0], FootL: [0, 0], FootR: [0, 0] },
+    /** the weight has just gone: arms and knees come up by themselves */
+    rise: { Spine: [0.02, 0, 0], Head: [-0.10, 0, 0], UpperArmL: [-1.75, 0.40], UpperArmR: [-1.92, -0.30], ForeArmL: [-0.62, 0], ForeArmR: [-0.50, 0], ThighL: [-1.50, 0.12], ThighR: [-1.44, -0.12], ShinL: [0.95, 0], ShinR: [1.08, 0], FootL: [0.3, 0], FootR: [0.3, 0] },
     seat: { Spine: [0.0, 0, 0], Head: [-0.08, 0, 0], UpperArmL: [-0.40, 0.15], UpperArmR: [-0.40, -0.15], ForeArmL: [-0.95, -0.2], ForeArmR: [-0.95, 0.2], ThighL: [-1.30, 0.12], ThighR: [-1.22, -0.12], ShinL: [1.05, 0], ShinR: [1.20, 0], FootL: [0.25, 0], FootR: [0.25, 0] },
 };
 export class Actor {

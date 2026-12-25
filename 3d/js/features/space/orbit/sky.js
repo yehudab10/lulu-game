@@ -1,6 +1,7 @@
 // features/space/orbit/sky.js: ✨ what is around Earth: stars that are points and not noise, the faint band of the galaxy, the moon with its seas, the sun and how it glares. Five draws at most, no
 // picture downloaded. All of it hangs on one group that follows the camera; `turn` = scene axes from sky axes, so the stars wheel past as she flies round.
 import * as THREE from "three";
+import { all } from "./steps.js";
 
 const rnd = s => () => { s = Math.imul(s ^ (s >>> 15), 1 | s); s ^= s + Math.imul(s ^ (s >>> 7), 61 | s); return ((s ^ (s >>> 14)) >>> 0) / 4294967296; };
 const POLE = new THREE.Vector3(0.42, 0.78, -0.46).normalize();          // the galaxy's band is the great circle round this
@@ -15,9 +16,10 @@ export function belt(u, v) {
 }
 const AX = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), POLE), WIDE = 0.62;
 /** Sizes in points, light by magnitude: a dust of faint ones, a few that you would name; half of the dust lies in the galaxy, thick where it is bright, none in its dark lanes. */
-function stars(n) {
+function* stars(n) {
     const R = rnd(91), P = new Float32Array(n * 3), C = new Float32Array(n * 3), S = new Float32Array(n), v = new THREE.Vector3(), c = new THREE.Color();
     for (let i = 0; i < n; i++) {
+        if (i % 300 === 299) yield;
         const dust = i % 2 === 0; if (dust) { let u, w, k = 0; do { u = R(); w = R() * 2 - 1; } while (belt(u, w) < R() * 0.62 && ++k < 40); const a = u * Math.PI * 2; v.set(Math.sin(a), Math.tan(w * WIDE * 0.75), Math.cos(a)).applyQuaternion(AX).normalize(); } else { do { v.set(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1); } while (v.lengthSq() > 1 || v.lengthSq() < 0.01); v.normalize(); }
         const m = dust ? Math.pow(R(), 9) * 0.6 : Math.pow(R(), 6), b = (dust ? 0.07 : 0.10) + 0.10 * R() + 1.5 * m; v.toArray(P, i * 3); const h = R(); c.set(TINT[h < 0.16 ? 0 : h < 0.36 ? 1 : h < 0.66 ? 2 : h < 0.82 ? 3 : h < 0.93 ? 4 : 5]).multiplyScalar(b); C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; S[i] = 1.25 + 1.9 * Math.pow(m, 0.5);
     }
@@ -27,8 +29,8 @@ function stars(n) {
     const o = new THREE.Points(g, m); o.frustumCulled = false; o.renderOrder = -40; o.name = "stars"; return o;
 }
 /** The glow of all the stars too small to see: one soft belt (one byte a dot). */
-function band() {
-    const W = 768, H = 104, D = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) D[y * W + x] = 255 * Math.sqrt(belt(x / W, y / (H - 1) * 2 - 1));
+function* band() {
+    const W = 768, H = 104, D = new Uint8Array(W * H); for (let y = 0; y < H; y++) { if (y % 4 === 3) yield; for (let x = 0; x < W; x++) D[y * W + x] = 255 * Math.sqrt(belt(x / W, y / (H - 1) * 2 - 1)); }
     const t = new THREE.DataTexture(D, W, H, THREE.RedFormat); t.unpackAlignment = 1; t.wrapS = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
     const g = new THREE.CylinderGeometry(FAR * 0.9, FAR * 0.9, FAR * 1.8 * Math.tan(WIDE * 0.75), 48, 1, true), m = new THREE.ShaderMaterial({ name: "galaxy", uniforms: { t: { value: t }, uK: { value: 1 } }, vertexShader: `varying vec2 vU; void main() { vU = uv; vec4 p = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.0); gl_Position = p.xyww; }`, fragmentShader: `uniform sampler2D t; uniform float uK; varying vec2 vU; void main() { float a = texture2D(t, vU).r; a = a * a * a; float w = 0.5 + 0.5 * cos((vU.x - 0.3) * 6.2832); vec3 c = mix(vec3(0.50, 0.62, 1.0), vec3(1.0, 0.86, 0.72), w * 0.75) * a * uK * 0.034; c += (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) - 0.5) * 0.0011 * min(1.0, a * 8.0); gl_FragColor = vec4(max(c, 0.0), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`, side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
     const o = new THREE.Mesh(g, m); o.quaternion.copy(AX); o.frustumCulled = false; o.renderOrder = -42; o.name = "galaxy"; return o;
@@ -46,8 +48,9 @@ const SUN = `varying vec2 vP; uniform vec3 uC; uniform float uK, uDisc; void mai
 
 export const LOOK = { sun: 0.93, disc: 0.0116 };
 /** makeSky({ tier }) → { obj, set({ sun, moon, turn, day 0..1, sunK, sunC, px }), dispose() }: sun / moon = directions in scene axes; day = how much of the lit Earth fills her eyes (stars step back); sunK = how much of the sun is seen */
-export function makeSky({ tier = "high" } = {}) {
-    const obj = new THREE.Group(), st = stars(tier === "low" ? 3600 : tier === "medium" ? 6400 : 9600), ga = tier === "low" ? null : band(), wheel = new THREE.Group(); wheel.add(st); if (ga) wheel.add(ga); obj.name = "sky";
+export const makeSky = o => all(skySteps(o));
+export function* skySteps({ tier = "high" } = {}) {
+    const obj = new THREE.Group(), st = yield* stars(tier === "low" ? 3600 : tier === "medium" ? 6400 : 9600), ga = tier === "low" ? null : yield* band(), wheel = new THREE.Group(); wheel.add(st); if (ga) wheel.add(ga); obj.name = "sky";
     const mo = quad(MOON, { uL: { value: new THREE.Vector3(0.6, 0.2, 0.4) }, uK: { value: 1 } }, -30, "moon", false), su = quad(SUN, { uC: { value: new THREE.Vector3(1, 0.96, 0.9) }, uK: { value: 1 }, uDisc: { value: 1 } }, -10, "sun"); mo.material.uniforms.uSize.value = 0.034; su.material.uniforms.uSize.value = LOOK.sun; su.material.depthTest = true;
     obj.add(wheel, mo, su); const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), x = new THREE.Vector3(), y = new THREE.Vector3();
     return {
