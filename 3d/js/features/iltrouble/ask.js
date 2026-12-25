@@ -17,7 +17,7 @@ export const held = () => !!(S.case && !S.case.wait && (S.case.phase === "ask" |
 /** The first thing that happens in the room, however she got here. */
 export async function arrive(rt) {
     const d = rt.data; let C = S.case;
-    if (C && shabbos()) { if (!C.wait) { C.wait = true; save(); } rt.busy = true; try { await rt.wait(0.8); if (!rt.disposed) await say(rt, HELLO.shabbos[S.n > 1 ? 1 : 0]); } finally { rt.busy = false; } log("shabbos"); return; }
+    if (C && shabbos()) { if (!C.wait) { C.wait = true; save(); } rt.busy = true; try { await rt.wait(0.8); if (!rt.disposed) await say(rt, ctx.il.restSay(HELLO.shabbos[S.n > 1 ? 1 : 0])); } finally { rt.busy = false; } log("shabbos"); return; }
     if (!C && S.slip && !shabbos()) { C = S.case = Object.assign({ what: "eating cake and running", kind: "any", cost: TUNE.fine.cost, phase: "ask" }, S.slip.case || {}, { phase: "ask", cake: true, facts: [], word: 0 }); S.slip = null; save(); }
     if (!C || C.phase === "scrub") { await rt.wait(1.2); if (!rt.disposed && !rt.busy) rt.bubble(C ? "The crates are in the SHUK, motek. These are chairs." : S.n ? "Look who came to visit! Shoshi! Without handcuffs!" : pick(HELLO.walkIn), rt.byId.miz.p.obj, 4); return; }
     const old = C.wait; C.wait = false; save(); rt.busy = true;

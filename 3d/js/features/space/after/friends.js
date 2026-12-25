@@ -1,10 +1,11 @@
 // features/space/after/friends.js: 👯 a friend beside her, and a friend at the microphone. Everybody flies their OWN whole ride on their own screen (orbit/ride.js), leaving at the same second of the clock they share:
 // nothing is handed over, so nobody can hold, hurt or lose anybody. A friend who loses the line just flies on and comes down by themselves; one who gets out, gets out. It costs a friend nothing and pays nothing.
 // Asked through friends' own quiet invitation (ctx.group.invitable "space.seat"): nobody goes up who didn't say yes. On the wire: one field on the update that goes out anyway, and ONE event a flight for whoever is around.
-//   d.x.rkt = [1, role 0 microphone · 1 asked · 2 came, key, liftoff (tenths of a second, 0 = not yet), where (AT), whose the other couch is, microphone: number, line · heard: number, from whom · x, y, z (cm), yaw (1/100)]
-//   ctx.mp.event("rkt", { t }) once the straps are shut: the same launch, the same second, for everybody around
+//   d.x.rkt = [1, role 0 microphone · 1 asked · 2 came, key, liftoff (tenths of a second, 0 = not yet), where (AT), whose the other couch is, microphone: number, line · heard: number, from whom · x, y, z (cm), yaw (1/100), the paint of her own rocket (site/livery.js › code) or -1]
+//   ctx.mp.event("rkt", { t, h: that paint }) once the straps are shut: the same launch, the same second, for everybody around
 // The count waits for a friend's straps (FRIEND.hold seconds, only her own flight, nobody else's launch), then goes. Everything read from a friend is checked in read().
 import * as THREE from "three";
+import * as Livery from "../site/livery.js";
 import { ctx, on, emit, hook } from "../../../core/ctx.js";
 import * as H from "../../../hud.js";
 import { models } from "../../../models.js";
@@ -30,14 +31,16 @@ const toast = t => H.toast(t, "pink", { prio: 2 });
 const num = (v, a, b) => (typeof v === "number" && Number.isFinite(v) && v >= a && v <= b), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, UID = /^[A-Za-z0-9_-]{0,24}$/;
 /** What one of them sent, checked; anything odd = nothing. Pure. */
 export function parse(a) {
-    if (!Array.isArray(a) || a.length !== 14 || a[0] !== 1 || !int(a[1], 0, 2) || typeof a[2] !== "string" || !/^[a-z0-9]{1,8}$/.test(a[2]) || !num(a[3], 0, 1e12) || !int(a[4], 0, 9) || typeof a[5] !== "string" || !UID.test(a[5]) || !int(a[6], 0, 1e6) || !int(a[7], 0, W.say.length - 1) || !int(a[8], 0, 1e6) || typeof a[9] !== "string" || !UID.test(a[9])) return null;
-    for (let i = 10; i < 14; i++) if (!num(a[i], -2000, 2000)) return null; return { role: a[1], key: a[2], t0: a[3] / 10, code: a[4], seat: a[5], micN: a[6], micI: a[7], heardN: a[8], heardBy: a[9], x: a[10] / 100, y: a[11] / 100, z: a[12] / 100, yaw: a[13] / 100 };
+    if (!Array.isArray(a) || (a.length !== 14 && a.length !== 15) || (a.length === 15 && !int(a[14], -1, 9999)) || a[0] !== 1 || !int(a[1], 0, 2) || typeof a[2] !== "string" || !/^[a-z0-9]{1,8}$/.test(a[2]) || !num(a[3], 0, 1e12) || !int(a[4], 0, 9) || typeof a[5] !== "string" || !UID.test(a[5]) || !int(a[6], 0, 1e6) || !int(a[7], 0, W.say.length - 1) || !int(a[8], 0, 1e6) || typeof a[9] !== "string" || !UID.test(a[9])) return null;
+    for (let i = 10; i < 14; i++) if (!num(a[i], -2000, 2000)) return null; return { role: a[1], key: a[2], t0: a[3] / 10, code: a[4], seat: a[5], micN: a[6], micI: a[7], heardN: a[8], heardBy: a[9], x: a[10] / 100, y: a[11] / 100, z: a[12] / 100, yaw: a[13] / 100, hull: a[14] ?? -1 };
 }
 /** A second of the shared clock somebody says they leave (or left): only if it can be true. */
 export const plausible = (t0, now = clock.now()) => Number.isFinite(t0) && t0 > now - clock.AFTER && t0 < now + 60;
 function read(uid) { const p = P(); if (!p || !uid || !p.members().includes(uid)) return null; const q = p.peer(uid); if (!q || (p.fresh && !p.fresh(q, 7000))) return null; return parse(q.x && q.x.rkt); }
+/** Her own rocket's paint as one small number (site/livery.js), when that is what goes up; -1 = the company's. */
+const hullOf = r => { if (!r || (r.way !== "own" && r.role !== "owner")) return -1; try { return Livery.code(ctx.space.ways.hull()) ?? -1; } catch (e) { return -1; } };
 function put(role, code, r = null) {
-    const f = r && r.fl && code === AT.station ? r.fl : null, c = v => clamp(Math.round((v || 0) * 100), -2000, 2000), a = role == null ? null : [1, role, F.key || "x", Math.round(F.t0 * 10), code, F.mate || "", F.mic[0], F.mic[1], F.heard[0], F.heard[1], f ? c(f.c.x) : 0, f ? c(f.c.y) : 0, f ? c(f.c.z) : 0, f ? c(Math.atan2(Math.sin(f.yaw), Math.cos(f.yaw))) : 0], k = JSON.stringify(a);
+    const f = r && r.fl && code === AT.station ? r.fl : null, c = v => clamp(Math.round((v || 0) * 100), -2000, 2000), a = role == null ? null : [1, role, F.key || "x", Math.round(F.t0 * 10), code, F.mate || "", F.mic[0], F.mic[1], F.heard[0], F.heard[1], f ? c(f.c.x) : 0, f ? c(f.c.y) : 0, f ? c(f.c.z) : 0, f ? c(Math.atan2(Math.sin(f.yaw), Math.cos(f.yaw))) : 0, hullOf(r)], k = JSON.stringify(a);
     if (k === F.pub || !P()) return; F.pub = k; try { P().setX("rkt", a); } catch (e) { console.error("[space] friends", e); }
 }
 
@@ -57,6 +60,8 @@ function start({ members, me: my, by, seed }) {
 }
 /** Friends who said yes and stand by the tower (ways' `near`). */
 export function near() { const L = []; if (F.role === 1) for (const [uid, t] of F.yes) { const d = t > ctx.time ? read(uid) : null; if (d && d.role === 2 && d.key === F.key && d.code === AT.here) L.push({ id: uid, name: nameOf(uid) }); } return L; }
+/** The paint of the rocket a friend is getting into or flying (a number for livery.js › decode), before its second is known: null = none of their own. */
+export const theirs = () => { for (const uid of mates()) { const d = read(uid); if (d && d.role === 1 && d.code >= AT.in && d.code <= AT.tied && d.hull >= 0) return d.hull; } return null; };
 /** Friends who are up there now. */
 export const riders = () => mates().map(uid => [uid, read(uid)]).filter(([, d]) => d && d.role > 0 && d.code >= AT.in && d.code <= AT.down).map(([uid, d]) => ({ uid, d, name: nameOf(uid) }));
 
@@ -73,7 +78,7 @@ function pace(r, dt) {
     const d = F.mate ? read(F.mate) : null, same = d && d.key === F.key;
     if (F.role === 1) {
         if (!r.strapped) return; if (F.mate && same && d.code >= AT.here && d.code < AT.tied && F.wait < W.hold && r.pace) { F.wait += dt; F.want = "wait"; return; }
-        if (F.mate && (!same || d.code < AT.tied)) alone(r, same ? W.lines.late : W.lines.left); F.t0 = now - r.T; F.want = F.t0; F.sent++; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("rkt", { t: Math.round(F.t0 * 10) }); } catch (e) { /* alone */ } return;
+        if (F.mate && (!same || d.code < AT.tied)) alone(r, same ? W.lines.late : W.lines.left); F.t0 = now - r.T; F.want = F.t0; F.sent++; try { if (ctx.mp && ctx.mp.event) ctx.mp.event("rkt", { t: Math.round(F.t0 * 10), h: hullOf(r) }); } catch (e) { /* alone */ } return;
     }
     if (!same || !F.mate) { if ((F.lost += dt) > 4 || !F.mate) { if (F.mate) alone(r, W.lines.left); F.role = 1; F.key = Math.floor(Math.random() * 2 ** 31).toString(36); } else F.want = "wait"; return; }
     F.lost = 0; if (!d.t0) { if (!r.pace) { alone(r, W.lines.alone); return; } F.want = "wait"; return; }
@@ -141,8 +146,8 @@ function guest() {
     if (d.seat !== me()) { if (F.told !== d.key) { F.told = d.key; toast(W.full); } return; } if (d.t0 || !ok || !free()) return; const go = ctx.space.ride.go({ way: "friend", role: "friend", with: [F.by], quick: (ctx.space.S.flights || 0) > 0 }); go.catch(e => console.error("[space] friends", e));
 }
 /** Friends' flights from the update: whoever comes by later sees the same launch, too. */
-function others() { if (!ctx.space.live() || clock.rest() || RD.on) return; for (const uid of mates()) { const d = read(uid); if (d && d.role > 0 && d.t0 && d.code >= AT.tied) book(d.t0, nameOf(uid)); } }
-function book(t0, who) { if (RD.on || !ctx.space.live() || clock.rest() || !plausible(t0) || Math.abs(F.booked - t0) < 0.5) return false; const now = clock.at().flight; if (now.crewed && Math.abs(now.t0 - t0) > 0.5 && clock.now() < now.t0 + clock.AFTER) return false; F.booked = t0; clock.book({ t0, id: "mate", who: String(who || "Somebody").slice(0, 24), end: "go", crewed: true }); F.events++; return true; }
+function others() { if (!ctx.space.live() || clock.rest() || RD.on) return; for (const uid of mates()) { const d = read(uid); if (d && d.role > 0 && d.t0 && d.code >= AT.tied) book(d.t0, nameOf(uid), d.hull); } }
+function book(t0, who, hull) { if (RD.on || !ctx.space.live() || clock.rest() || !plausible(t0) || Math.abs(F.booked - t0) < 0.5) return false; const now = clock.at().flight; if (now.crewed && Math.abs(now.t0 - t0) > 0.5 && clock.now() < now.t0 + clock.AFTER) return false; F.booked = t0; clock.book({ t0, id: "mate", who: String(who || "Somebody").slice(0, 24), end: "go", crewed: true, hull: int(hull, 0, 9999) ? hull : null }); F.events++; return true; }
 /** A friend who rides isn't also standing at the foot of the tower. */
 function hide() { const p = P(); if (!p || !p.remoteCar) return; for (const uid of mates()) { const d = read(uid); if (!d || d.role === 0 || d.code < AT.in || d.code > AT.grass) continue; const rc = p.remoteCar(uid), w = rc && rc.walker; if (w && w.obj && (d.code < AT.grass || F.on)) w.obj.visible = false; } }
 
@@ -152,8 +157,8 @@ export function wire() {
         if (at !== "tower" || !P() || !ctx.group || !ctx.group.roaming) return []; if (F.role === 2 && F.by) { const n = nameOf(F.by); return [{ id: "held", label: fill(W.held, n), act: () => tell("tzenner", fill(W.heldLine, n), "nod") }]; }
         return !why() && !F.yes.size ? [{ id: "ask", label: W.ask, act: () => { if (!mates().length) return tell("tzenner", W.nobody, "shrug"); const no = ctx.group.offer("space.seat"); return tell("tzenner", no || W.asked, no ? "no" : "nod"); } }] : [];
     });
-    on("mp:event", e => { if (e && e.k === "rkt" && e.d && typeof e.d.t === "number") book(e.d.t / 10, e.peer && e.peer.name); }); on("interior:enter", e => { if (e && e.id === ROOM.control) roomIn(); }); on("title", () => { F.yes.clear(); F.by = ""; F.role = 0; });
+    on("mp:event", e => { if (e && e.k === "rkt" && e.d && typeof e.d.t === "number") book(e.d.t / 10, e.peer && e.peer.name, e.d.h); }); on("interior:enter", e => { if (e && e.id === ROOM.control) roomIn(); }); on("title", () => { F.yes.clear(); F.by = ""; F.role = 0; });
     hook("tick", dt => { try { tick(dt); } catch (e) { console.error("[space] friends", e); } }, 40);      // ("tick": on foot, in a room and up there; "update" is only for driving)
     hook("prerender", dt => { if (F.on) draw(F.on, dt); hide(); }, -62); hook("prerenderView", dt => { if (F.on) draw(F.on, dt); }, -62);      // (up there the ride has a picture of its own: the world's hook sleeps)
 }
-export const friendsDebug = { F, AT, tick, draw, talk, roomIn, read, parse, plausible, cant, why, near, riders, where, codeOf, start, book, here, W };
+export const friendsDebug = { F, AT, theirs, hullOf, tick, draw, talk, roomIn, read, parse, plausible, cant, why, near, riders, where, codeOf, start, book, here, W };

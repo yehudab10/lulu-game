@@ -21,6 +21,8 @@ import * as Friends from "./friends.js";
 const P = People.P, W = { t: 0, l: null, back: false };
 export const api = {
     get tales() { return P.S ? Tales.all(P.S) : []; }, debug: null, tale: who => (P.S ? Tales.tale(P.S, who) : null), get n() { return P.S ? P.S.n : 0; }, news: () => (P.S && !P.quiet() && R.fresh(P.S.last, TUNE.paper, P.now()) ? P.S.last : null), sound: null,
+    /** The paint of the rocket a friend is getting into (site/livery.js › decode), told while they climb in; null = the company's. */
+    theirs: () => Friends.theirs(),
 };
 /** She's on the grass. */
 export function landed(e = {}) {
