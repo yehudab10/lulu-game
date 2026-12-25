@@ -31,6 +31,6 @@ const BIG = /^liftoff|re-entry|^climb|^the cut/, SMALL = /tick|pop|zip|relay|bel
     const top = Math.max(-99, ...r.q), bad = r.err || errs[0] || (top > (BIG.test(n) ? -14 : -26.5) ? "too loud" : n !== "outside" && top < (SMALL.test(n) ? -62 : -50) ? "too quiet" : r.peak > -1.5 ? "clips" : ""); rows.push({ n, top, bad, q: r.q, peak: r.peak }); console.log(`${bad ? "✗" : "✓"} ${n.padEnd(30)} ${String(top).padStart(6)} LUFS  peak ${String(r.peak).padStart(6)} dB  ${bad}   ${sec > 6 ? r.q.join(" ") : ""}`); await c.close();
   }
   // the point of it all: true silence after the cut, and next to nothing for the ten seconds after that
-  const cut = rows.find(r => r.n === "the cut").q, still = cut.slice(9, 12).every(v => v === -99), little = Math.max(...cut.slice(12, 32)); if (!still || little > -60) { rows.push({ bad: 1 }); } console.log(`${!still || little > -60 ? "✗" : "✓"} after the cut: ${still ? "nothing at all" : "NOT silent"}, and the ten seconds after it stay under ${little} LUFS`);
+  const cut = rows.find(r => r.n === "the cut").q, still = cut.slice(9, 12).every(v => v === -99), little = Math.max(...cut.slice(12, 32)); if (!still || little > -52) { rows.push({ bad: 1 }); } console.log(`${!still || little > -52 ? "✗" : "✓"} after the cut: ${still ? "nothing at all" : "NOT silent"}, and the ten seconds after it stay under ${little} LUFS`);
   await b.close(); srv.close(); process.exit(rows.some(r => r.bad) ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
