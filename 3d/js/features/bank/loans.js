@@ -251,6 +251,10 @@ function addCourtCase(L) {
     });
     return true;
 }
+// (the docket lives in memory: a hearing she was called to is put back on it after a reload)
+const summoned = () => { if (live()) for (const L of open()) if (L.court && !L.plan) addCourtCase(L); };
+on("boot", () => setTimeout(summoned, 0));
+on("town:enter", summoned);
 /** (tests / a hearing heard elsewhere) put a loan on the plan now. */
 export function toPlan(id) { const L = B().loans[id]; if (!L) return false; L.plan = true; L.planAt = S.played; saveSoon(); return true; }
 

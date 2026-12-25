@@ -70,6 +70,8 @@ export const hearingToday = (c = caseById("shloime")) => !!c && !caseDone(c) && 
  *  hearing of each case a real day (`oneADay`); her own trials (law/court.js, Abba in Midwood) never go through the docket. */
 export function caseIn(town) {
     const here = CASES.filter(c => !c.town || c.town === town).sort((a, b) => (b.priority || 0) - (a.priority || 0));   // (stable: same priority → registration order)
+    // (heard once, and there's something to hear again: the same loan behind a second time, an appeal filed anew, a judge who couldn't reach the Council)
+    for (const c of here) if (c.available && caseDone(c) && c.available()) { progress(c).n = 0; saveSoon(); }
     const open = here.filter(c => !caseDone(c) && (!c.available || c.available()));
     return open.find(c => hearingToday(c)) || open[0] || null;
 }

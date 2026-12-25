@@ -1,0 +1,207 @@
+# ci/bugs-money: bug hunter 7 of 7 (money, saves and reloads, the phone, her computers, court and prison)
+
+Started 2026-12-25 21:01 UTC, until 2026-12-26 21:00 UTC. Fixes only.
+
+How I look: (1) reading for holes, then playing each suspicion; (2) **the reload sweep**: while the existing test files play, the save is
+copied in the middle of every new state; each copy is then opened as a real reload on a phone (390x844), PLAY is tapped, and she must be able to
+walk or drive, with the same coins, no error and no broken word; (3) the phone, every row by real taps.
+
+## Fixed
+1. **A bank loan's court date was gone after a reload.** The letter said "Courtroom 2B", the docket had nothing. It is put back at boot (`bank/loans.js`).
+2. **A second hearing of the same kind never came** (behind on the same loan again; an appeal filed anew after losing; the Ordinance when the
+   Council couldn't be reached: the home stayed taken). A case heard once is heard again when there is something to hear (`places/courts.js`).
+3. **A fine could be paid twice.** The judge took it, and the case was closed only after the captions: the app closed in those seconds
+   brought her back to the cell, to be tried, fined and given a strike again. Closed at the verdict now; a jail sentence is kept the same way (`law/court.js`).
+   Check for 1 to 3: `scripts/tests3d/moneyreload.js`.
+
+## Looked at, not a bug
+
+## Open / for others
+
+## Every feature
+"reload" = went through the reload sweep; "taps" = played by hand with real taps; "read" = code only so far.
+
+| feature | how, when | found |
+|---|---|---|
+| abroad | | |
+| accounts | | |
+| adspend | | |
+| airport | | |
+| alive | | |
+| animals | | |
+| apps | | |
+| appschool | | |
+| arcade | | |
+| arrivals | | |
+| artblock | | |
+| atmos | | |
+| bank | | |
+| banter | | |
+| bigidea | | |
+| bigjobs | | |
+| bigshot | | |
+| bossnap | | |
+| broadway | | |
+| bugreport | | |
+| bunker | | |
+| buzz | | |
+| calm | | |
+| cameos | | |
+| cameras | | |
+| campus | | |
+| carcare | | |
+| cardoors | | |
+| careers | | |
+| cars | | |
+| casino | | |
+| chopper | | |
+| cinema | | |
+| cityhall | | |
+| clothes | | |
+| coach | | |
+| comedy | | |
+| community | | |
+| computer | | |
+| coney | | |
+| coneypark | | |
+| connect | | |
+| corporate | | |
+| crime | | |
+| deadsea | | |
+| dealers | | |
+| decor | | |
+| dina | | |
+| dinner | | |
+| dmv | | |
+| drlulu | | |
+| dualsense | | |
+| earn | | |
+| estate | | |
+| evil | | |
+| exits | | |
+| family | | |
+| farm | | |
+| fedprison | | |
+| feds | | |
+| feel | | |
+| finance | | |
+| foot | | |
+| fresh | | |
+| friends | | |
+| fuel | | |
+| gala | | |
+| gallery | | |
+| garage | | |
+| gone | | |
+| goodfor | | |
+| guys | | |
+| hands | | |
+| heist | | |
+| highlife | | |
+| highwaylook | | |
+| homes | | |
+| horizon | | |
+| hotel | | |
+| houseitems | | |
+| hungry | | |
+| hustle | | |
+| ilbeach | | |
+| ilhotel | | |
+| ilstreet | | |
+| iltrouble | | |
+| impound | | |
+| install | | |
+| insure | | |
+| interiors | | |
+| ipo | | |
+| jerusalem | | |
+| jewels | | |
+| journey | | |
+| km101 | | |
+| kugel | | |
+| landlady | | |
+| landmarks | | |
+| lanes | | |
+| latelulu | | |
+| law | | |
+| life | | |
+| looktest | | |
+| lottery | | |
+| lulu | | |
+| manhattan | | |
+| market | | |
+| memory | | |
+| meta | | |
+| misrad | | |
+| missing | | |
+| moves | | |
+| multiplayer | | |
+| native | | |
+| netping | | |
+| nozoom | | |
+| onegame | | |
+| oneinch | | |
+| onpaper | | |
+| openworld | | |
+| outwork | | |
+| parking | | |
+| partners | | |
+| party | | |
+| perks | | |
+| pets | | |
+| phone | | |
+| phonestore | | |
+| pins | | |
+| places | | |
+| play | | |
+| playershops | | |
+| power | | |
+| props | | |
+| purpose | | |
+| qtrain | | |
+| react | | |
+| realestate | | |
+| regulars | | |
+| rental | | |
+| repairs | | |
+| richcrime | | |
+| rides | | |
+| roadevents | | |
+| roadster | | |
+| robbery | | |
+| roll | | |
+| route | | |
+| ruckus | | |
+| scandal | | |
+| seasons | | |
+| secretary | | |
+| secrets | | |
+| sem | | |
+| shabbos | | |
+| sherut | | |
+| shops | | |
+| shul | | |
+| soldiers | | |
+| stocks | | |
+| storefronts | | |
+| streets | | |
+| subway | | |
+| tamper | | |
+| telaviv | | |
+| timessq | | |
+| together | | |
+| town | | |
+| trade | | |
+| underworld | | |
+| unstuck | | |
+| usables | | |
+| useit | | |
+| vanish | | |
+| wallst | | |
+| weave | | |
+| whatsnew | | |
+| works | | |
+| world | | |
+| wrecks | | |
+| yacht | | |
+| yeshiva | | |
