@@ -409,6 +409,7 @@ export function registerBays(restS) {
     P.add({
         id: "exits_garage", name: "Mendel's Mufflers", icon: "🔧", verb: `get the dents out for ${L.MECHANIC.cost} coins`, kind: "rest",
         where: mode => restS(mode).map(s => s + B.garage.u),
+        again: () => !!((ctx.feel && ctx.feel.damage && ctx.feel.damage.k > 0) || (ctx.streets && ctx.streets.flat)),      // (new dents since: he fixes those too)
         d: B.garage.d, bay: { half: B.garage.half, d0: B.garage.d0, d1: B.garage.d1 },
         host: sp => { const o = hostObj("mechanic", sp); return { x: o.position.x, y: 1.5, z: o.position.z }; },
         cam: cam(B.garage.u, B.garage.d - 4), dur: 3.6,

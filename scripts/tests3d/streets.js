@@ -295,5 +295,11 @@ module.exports = {
         JSON.stringify(await g(`(() => { const L = ${D}.L, w = window.__wit; return { chase: L.chase && L.chase.reason, witMode: w.mode, witIn: L.units.includes(w), witHit: !!(w.car && w.car.hit),
           units: L.units.map(u => u.mode + (u === w ? "*" : "")), jack: (window.__jk || null), st: ctx.state }; })()`)));
     }
+    // ── a flat belongs to the car: another one she drives off in has its own tires ──
+    await g(`(ctx.law.clearHeat && ctx.law.clearHeat("", { lowKey: false }), ctx.foot.active && ctx.foot.end("test"), L3.state === "playing" || L3.setState("playing"), true)`); await t.frames(4);
+    await g(`(ctx.streets.puncture(60), true)`); await t.frames(4);
+    t.check("a flat on the car she's in", await g(`!!ctx.streets.flat`));
+    await g(`(ctx.foot.drive({ vtype: "car", key: "sedan", x: ctx.car.pos.x + 12, z: ctx.car.pos.z, h: ctx.car.h }), true)`); await t.frames(6);
+    t.check("…she drives off in another one: no flat, nitro's back", await g(`!ctx.streets.flat && !ctx.G.noBoost`));
   },
 };

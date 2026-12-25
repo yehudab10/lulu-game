@@ -150,7 +150,7 @@ hook("hud", dt => {
     if (f >= 1) F.anim = null;
 });
 // the existing drive-up bays: Yanky's Gas 'n' Go (world) + the rest areas' pumps (exits)
-on("world:visit", e => { if (e && PUMPS.bays.includes(e.id)) fill(e.id); });
+on("world:visit", e => { if (e && PUMPS.bays.includes(e.id)) { F.pad.armed = false; fill(e.id); } });
 // the gas station at each town's interchange T (exitbuild.js: its canopy at u = X_IN + XW + 15, d = 64): stop on the cross
 // road alongside it (data.js PUMPS.towns)
 const _w = {};
@@ -164,15 +164,28 @@ function townPad() {
     }
     return null;
 }
+/** A drive-up bay on the highway she's standing in. Its little visit (the rugelach, the heart) comes once a drive and never with a warrant
+ *  out for her: the pump itself always works. It used to do nothing at all, without a word, and the next stop was an empty tank. */
+function bayPad() {
+    const hw = ctx.world && (ctx.world.highway || ctx.world.road), car = ctx.car, P = ctx.places;
+    if (!hw || !car || !P || !P.at || (ctx.town && ctx.town.active)) return null;
+    for (const id of PUMPS.bays) for (const s of P.at(id)) {
+        if (Math.abs(s - car.s) > 60) continue;
+        hw.point(s, PUMPS.bayD[id], _w);
+        const d = Math.hypot(car.pos.x - _w.x, car.pos.z - _w.z);
+        if (d < 40) return { bay: id, d, x: _w.x, z: _w.z };
+    }
+    return null;
+}
 hook("hud", dt => {
     if (ctx.state !== "playing" || !ctx.car || !key() || isEV(key())) return;
     if ((F.padT = (F.padT || 0) - dt) > 0) return;
     F.padT = 0.2;
-    const p = townPad();
+    const p = townPad() || bayPad();
     if (!p || p.d > PUMPS.towns.pad) { F.pad.armed = true; F.pad.t = 0; return; }
     if (Math.abs(ctx.car.speed) > 0.6) { F.pad.t = 0; return; }
     if (!F.pad.armed) return;
-    if ((F.pad.t += 0.2) >= 0.6) { F.pad.armed = false; fill("town"); }
+    if ((F.pad.t += 0.2) >= 0.6) { F.pad.armed = false; fill(p.bay || "town"); }
 });
 
 // ── the gauge (under the speedo) + the low badge ──

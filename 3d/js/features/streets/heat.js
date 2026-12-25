@@ -184,10 +184,12 @@ function checkStrips() {
     }
 }
 // ── flat tyres ──────────────────────────────────────────────────────────
+/** Which car is under her (a flat belongs to the car, not to her). */
+const wheels = () => { const v = ctx.foot && ctx.foot.vehicle; return v ? "ride:" + v.kind : (ctx.car && ctx.car.skinKey) || ""; };
 export function puncture(dur = 22) {
     const G = ctx.G;
     if (HEAT.flat) { HEAT.flat.t = 0; return; }
-    HEAT.flat = { t: 0, dur, side: Math.random() < 0.5 ? -1 : 1, scrape: sfx.scrape(), noBoostWas: !!G.noBoost };
+    HEAT.flat = { t: 0, dur, on: wheels(), side: Math.random() < 0.5 ? -1 : 1, scrape: sfx.scrape(), noBoostWas: !!G.noBoost };
     G.noBoost = true;
     sfx.pop();
     rumble(0.9, 0.8, 420, true);
@@ -210,6 +212,7 @@ function updateFlat(dt) {
     checkStrips();
     const f = HEAT.flat;
     if (!f) return;
+    if (f.on !== wheels()) { repairTyres(); return; }      // (she took another car: this one has its tires)
     f.t += dt;
     const car = ctx.car;
     if (f.scrape) f.scrape.set(clamp(car.speed / 30, 0, 1) * 0.16);

@@ -108,6 +108,19 @@ module.exports = {
       t.check("next paid fill pays the IOU + Chaverim's fee off too", r3.ok && await g(`ctx.fuel.debug.FS.iou`) === 0 && await g(`ctx.fuel.debug.FS.tab`) === 0 && 100 - await coins() === r3.cost + 8 + 10, `${JSON.stringify(r3)} · ${await coins()}`);
     });
 
+    await step("the same pump again, and with a warrant", async () => {
+      await t.L(`import("./js/core/save.js").then(m => m.wallet.add(100))`);
+      const S = await g(`ctx.places.at("gas").sort((a, b) => Math.abs(a - ctx.car.s) - Math.abs(b - ctx.car.s))[0]`);
+      const stop = async () => { await place(S - 80, 5.25); await t.frames(20); await g(`(ctx.fuel.set("pink", 0.4), true)`); await place(S, 12.6); await t.frames(40);
+        await t.until(`__lulu3d.state === "playing"`, "back on the road", 20000); await t.frames(150); return g(`ctx.fuel.level("pink")`); };
+      t.check("Yanky's pump fills her up", await stop() > 0.99);
+      t.check("…and again on the way back (it did nothing the second time in a drive, without a word)", await stop() > 0.99);
+      await g(`(ctx.law.addWarrant("SPEEDING"), true)`);
+      t.check("…and with a warrant on file", await stop() > 0.99);
+      await t.L(`import("./js/features/law/rules.js").then(m => m.clearWanted())`);
+      await place(S + 300, 5.25); await t.frames(5);
+    });
+
     await step("town pump", async () => {
       await t.frames(130);
       // (towns are off in a test that didn't opt in, so the run doesn't plan its exits; the lap map used to plan them
