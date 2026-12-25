@@ -29,6 +29,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 22 | The crash scene (and any cutscene straight from driving) began by looking up an empty road, or at the last scene's place, for a second and a half | it begins with what the lens sees and turns to the shot |
 | 23 | A helicopter trip cut off in the air (the game closed, the title) or a machine that wouldn't start: the 260 coins were gone | he owes her that same trip, free. Never coins (e767d8357 gave coins back: with a discount or a card that made coins out of nothing; don't land that commit) |
 | 24 | Asking for a vending spot with a warrant on file: at the precinct nothing happened at all, the courthouse didn't mind | both say no, in their own words |
+| 25 | If a script broke in the middle of an arrest, court, booking, the cell, a sentence or a walk-out, she sat there for good (⏭ too; only the title helped) | every scene ends its own way: taken in, postponed or the verdict runs its course, on to the cell, out but still wanted, served, outside. Nothing paid before a verdict (`lawbroke`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -137,7 +138,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | landmarks | not yet |
 | lanes | not yet |
 | latelulu | not yet |
-| law | by hand in chases, court and jail on an upright phone, four reloads in the cell (same charges, same bail) + robot: 10. Open: a script error inside a law scene leaves her there, SKIP doesn't help, only the title (only seen by forcing one) |
+| law | by hand in chases, court and jail on an upright phone, four reloads in the cell (same charges, same bail) + robot: 10, 25 |
 | life | not yet |
 | looktest | not yet |
 | lottery | not yet |

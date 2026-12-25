@@ -1,0 +1,38 @@
+// 🚓 A law scene whose script BREAKS (a bug throws in the middle of it) still ends: court is postponed or its verdict runs its course, booking goes on to
+// the cell, the cell lets her out still wanted, a sentence counts as served, an arrest still ends in jail, the walk-out still puts her outside. Broken on
+// purpose at one point after another (law/scene.js › CRASH: the n-th check() throws). Nothing is paid before a verdict, nothing is ever paid out.
+module.exports = {
+  name: "lawbroke", viewport: { width: 844, height: 390 }, query: "&enable=law,foot,atmos&randomCalls=0",
+  save2d: { totalCoins: 1000, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game, coins = () => t.L(`window.__law`), crash = n => t.L(`import("./js/features/law/scene.js").then(m => { m.CRASH.n = ${n}; return true; })`);
+    const left = () => t.L(`import("./js/features/law/scene.js").then(m => m.CRASH.n)`), file = () => g(`ctx.law.warrants.length`), out = `["playing", "footRun"].includes(__lulu3d.state)`;
+    const clean = () => t.L(`import("./js/features/law/rules.js").then(m => { m.clearWanted(); m.clearLockup(); return true; })`);
+    await g(`(L3.startRun({ mode: "cruise", quick: true, s: 5200 }), ctx.law.hold(99999), true)`); if (!await t.until(`__lulu3d.state === "playing"`, "driving", 30000)) return;
+    // (only what moves while a law scene is on: driving about between them she picks coins up off the road)
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__law = 0; m.on("wallet", e => { if (/^law/.test(__lulu3d.state)) window.__law += e.delta; }); return true; })`);
+    let mine = 0;
+    const go = async (state, data, n, label, end, ms = 60000) => {
+      await clean(); await g(`(ctx.foot && ctx.foot.active && ctx.foot.end("test"), L3.state === "playing" || L3.setState("playing"), true)`); await t.frames(3);
+      await crash(n); await g(`(L3.setState(${JSON.stringify(state)}, ${JSON.stringify(Object.assign({ sResume: 5200 }, data))}), true)`);
+      const T = Date.now(); let st = ""; while (Date.now() - T < ms) { await t.frames(6); st = await g(`ctx.state`); if (await t.L(end)) break; await t.key("Enter"); }
+      const broke = (await left()) === 0; await crash(0); if (broke) mine++;
+      return { ok: await t.L(end), st: await g(`ctx.state`), broke };
+    };
+    // court: at point after point, up to the walk out
+    for (const n of [1, 3, 5, 8, 12]) {
+      const c0 = await coins(), r = await go("lawCourt", { charges: ["SPEEDING"] }, n, "court", out), f = await file(), c1 = await coins();
+      t.check(`court breaks at point ${n}: she is out`, r.ok, JSON.stringify(r)); if (r.broke && f) t.check(`…postponed: nothing paid, still on file`, c1 === c0 && f === 1, `${c0} -> ${c1}, ${f}`); t.check("…no coins made", c1 <= c0, `${c0} -> ${c1}`);
+    }
+    // booked: a break on the way in goes on to the cell; back in the cell (a reload) it lets her out, still wanted
+    const menu = `/BOOKED/.test((document.querySelector("#screenCard") || {}).textContent || "") && !document.querySelector("#screen").classList.contains("hidden")`;
+    { const c0 = await coins(), r = await go("lawJail", { charges: ["SPEEDING"] }, 1, "jail", menu); t.check("booking breaks: on to the cell and its choices", r.ok && r.broke && r.st === "lawJail", JSON.stringify(r)); t.check("…nothing paid", await coins() === c0, `${c0} -> ${await coins()}`); }
+    { const c0 = await coins(); await clean(); const r = await go("lawJail", { resume: { charges: ["SPEEDING"], bail: 60 }, serve: null }, 1, "cell", out); t.check("back in the cell after a reload, it breaks: out, still wanted", r.ok && r.broke && await file() === 1, JSON.stringify(r)); t.check("…nothing paid", await coins() === c0, `${c0} -> ${await coins()}`); }
+    { const c0 = await coins(), r = await go("lawJail", { serve: { days: 29, total: 30 } }, 1, "serve", out, 90000); t.check("a sentence breaks: served, she is out, nobody after her", r.ok && await file() === 0, JSON.stringify(r)); t.check("…no fee twice, no coins made", await coins() <= c0); }
+    for (const n of [1, 4]) { const r = await go("lawArrest", { charges: ["SPEEDING"] }, n, "arrest", `__lulu3d.state === "lawJail"`); t.check(`an arrest breaks at point ${n}: she is taken in all the same`, r.ok && r.broke, JSON.stringify(r)); }
+    for (const n of [1, 3]) { const r = await go("lawExit", { kind: "police", dest: "foot", caption: "Out" }, n, "exit", out); t.check(`the walk-out breaks at point ${n}: she is outside`, r.ok, JSON.stringify(r)); }
+    t.check(`the script really broke, over and over (${mine} times)`, mine >= 8);
+    const E = t.errors.filter(e => !/scene's script broke/.test(e)); t.check("no other error", E.length === 0, E.slice(0, 3).join(" | ").slice(0, 400)); t.errors.length = 0;
+    await clean(); await g(`(L3.state === "playing" || L3.setState("playing"), true)`);
+  },
+};

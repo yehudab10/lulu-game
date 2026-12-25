@@ -135,7 +135,7 @@ registerState("lawBust", {
             u.mode = "pull"; u.siren = true; u.pullD = pullDAt(ctx.car.s); u.stopS = ctx.car.s - travelDir() * 7.2;
             if (!u.car.ai) { u.car.free = true; u.car.ai = (dt, c) => driveUnit(dt, c, u); }
         }
-        flow = runFlow(f => script(f, data));
+        flow = runFlow(f => script(f, data), release);
     },
     exit(next) {
         if (flow) flow.kill();
@@ -381,7 +381,7 @@ registerState("lawStop", {
         quietRoad();
         X.chirp();
         UI.header("🚨 YOU'RE THE LAW 🚨<small>Pulling them over…</small>");
-        sflow = runFlow(f => stopScript(f));
+        sflow = runFlow(f => stopScript(f), () => setState("playing"));
     },
     exit() { if (sflow) sflow.kill(); sflow = null; UI.hideAll(); restoreRoad(); if (ss && ss.c && ss.c.ai) ss.c.ai = null; ss = null; },
     update(dt, P) {

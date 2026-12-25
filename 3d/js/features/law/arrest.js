@@ -78,7 +78,7 @@ registerState("lawArrest", {
         X.chirp();
         X.wompWomp();
         rumble(0.6, 0.6, 400, true);
-        flow = runFlow(f => script(f));
+        flow = runFlow(f => script(f), toCell);
     },
     exit() {
         if (flow) flow.kill();
@@ -269,6 +269,12 @@ async function script(f) {
     // (taken to a town's real precinct: she'll walk out of ITS door, so no stand-in precinct steps on the way in)
     setState("lawJail", { charges: st.charges, arrive: !(st.place && ctx.civic), sResume });
     UI.fadeTo(false, 500);
+}
+/** The arrest's script broke (a bug): she's taken in all the same. */
+function toCell() {
+    const u = st.unit;
+    setState("lawJail", { charges: st.charges, arrive: false, sResume: u && u.car && Number.isFinite(u.car.s) ? u.car.s + 60 : ctx.car.s + 200 });
+    UI.fadeTo(false, 300);
 }
 function walk(f, p, x, z, speed) {
     const w = { p, x, z, speed };
