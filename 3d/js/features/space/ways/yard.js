@@ -10,7 +10,7 @@ import { X, Stage, strip, board, font } from "./stage.js";
 import { PLACES, YARD } from "./ways-data.js";
 
 /** Only a scene needs these (in her hand, on the wind, or where nobody has put them yet). */
-const SKIP = /^(SweepBroom|SweepScrew|PaneRag|CowCarrot|HoseHead|CheckClip|SpinNeedle|SoupSpoon|WallPointer|WallRing|WallHat|WallBrolly|SuitElbow|SpaceHeld|x)$/, SEE = { low: 46, medium: 70, high: 95 };
+const SKIP = /^(SweepBroom|SweepScrew|PaneRag|CowCarrot|HoseHead|CheckClip|SpinNeedle|SoupSpoon|WallPointer|WallRing|WallHat|WallBrolly|SuitElbow|SpaceHeld|RibbonPosts|TapeBag|x)$/, SEE = { low: 46, medium: 70, high: 95 };
 export const Y = { list: [], yard: null, q: null, things: {}, hide: null };
 const nobody = () => { const q = { obj: new THREE.Object3D(), act() {}, idleRole: null }; return { p: q, at: { x: 0, z: 0, h: 0 }, opts: {}, hold() { return this; }, busy() { return this; }, act() {}, say() {}, off() {}, go() {}, sayY: 0 }; };
 
@@ -49,10 +49,10 @@ function court() {
 }
 
 /** Hard things: where she can't walk through (a chair, a wall, a table). */
-const HARD = { spin: 0.55, wall: 0.7, soup: 0.6, suit: 0.7, sweep: 1.6, pane: 0.9, hoses: 0.8, check: 1.2, count: 0.7 };
+const HARD = { spin: 0.55, wall: 0.7, soup: 0.6, suit: 0.7, sweep: 1.6, pane: 0.9, hoses: 0.8, check: 1.2, count: 0.7, ribbon: 0.9, tape: 0.6 };
 function hard() {
     const w = ctx.world, f = siteDebug.R.f; if (!w || w.district || !f) return; for (const ch of w.activeChunks()) { if (f.s < ch.s0 || f.s >= ch.s1 || ch.ways === Y.yard) continue; ch.ways = Y.yard; ch.colliders = ch.colliders.filter(c => !c.ways); const add = (x, z, r) => { const p = f.w(x, 0, z); ch.addCollider({ x: p.x, z: p.z, r, kind: "rail", ways: true }); };
-        for (const id in HARD) { const P = PLACES[id], z = id === "sweep" ? P.z - 5.2 : id === "pane" || id === "hoses" || id === "wall" || id === "count" ? P.z - 0.5 : P.z; add(P.x, z, HARD[id]); if (id === "wall") for (const s of [-1, 1]) add(P.x + s * 0.9, z, 0.4); } for (let i = 0; i <= 16; i++) add(YARD.x0 + (YARD.x1 - YARD.x0) * i / 16, YARD.z0, 0.5); }
+        for (const id in HARD) { const P = PLACES[id], z = id === "sweep" ? P.z - 5.2 : id === "pane" || id === "hoses" || id === "wall" || id === "count" || id === "tape" ? P.z - 0.5 : id === "ribbon" ? P.z - 1.3 : P.z; add(P.x, z, HARD[id]); if (id === "wall") for (const s of [-1, 1]) add(P.x + s * 0.9, z, 0.4); } for (let i = 0; i <= 16; i++) add(YARD.x0 + (YARD.x1 - YARD.x0) * i / 16, YARD.z0, 0.5); }
 }
 let RUN = null; export const things = o => { RUN = o; };
 const all = () => { for (const k in Y.things) disposeObj(Y.things[k]); Y.things = {}; if (Y.yard) { const t = Y.yard.userData.sign; t.geometry.dispose(); t.material.map.dispose(); t.material.dispose(); disposeObj(Y.yard); Y.yard = null; } Y.f = null; };

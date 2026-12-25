@@ -55,7 +55,7 @@ export class Stage {
         this.o = o; this.F = F; this.me = F.lulu; this.site = ctx.space.site; this.t = 0; this.over = 0; this.res = undefined; this.cast = []; this.junk = []; this.stay = !!o.stay; this.shake = 0; this.her = { x: 0, z: 1, y: 0, h: Math.PI, opts: {}, v: 0 };
         const f = this.f = ctx.space.frame(), a = o.at, w = f.w(a.x, a.y || 0, a.z), G = this.G = new THREE.Group(); G.name = "SpaceWay_" + o.id; G.position.copy(w); G.rotation.y = f.h + (a.h || 0); G.updateMatrixWorld(true); ctx.scene.add(G);
         this.from = new THREE.Vector3(); this.look = new THREE.Vector3(); this.shot = { from: [0, 2, 4], look: [0, 1, 0], fov: 50, rate: 4 }; this.was = this.local(F.pos.x, F.pos.z); this.cold = true;
-        this.I = { x: 0, y: 0, press: false, hold: false, down: false, on: false, px: 0, py: 0 };
+        this.I = { x: 0, y: 0, press: false, ok: false, tap: false, hold: false, down: false, on: false, px: 0, py: 0 };
     }
     local(x, z) { _a.set(x, 0, z); this.G.worldToLocal(_a); return { x: _a.x, z: _a.z }; }
     /** the scene's point in the world */
@@ -87,7 +87,7 @@ export class Stage {
 
 function read(S, dt, P) {
     const I = S.I; ptr.t += dt; const drag = ptr.down && ptr.moved > 6; I.down = ptr.down; I.on = ptr.down || ptr.hover; const r = 70; I.x = clamp((input.moveX || 0) + (drag ? (ptr.px - ptr.x0) / r : 0), -1, 1); I.y = clamp(-(input.moveY || 0) + (drag ? (ptr.y0 - ptr.py) / r : 0), -1, 1); I.stick = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.12; if (I.stick) ptr.hover = false;
-    I.press = !!(P && (P.interact || P.confirm)) || ptr.tap; ptr.tap = false; I.hold = !!input.interactHeld || ptr.down; I.left = !!(P && (P.navLeft || P.left)); return I;
+    I.ok = !!(P && (P.interact || P.confirm)); I.tap = ptr.tap; I.press = I.ok || ptr.tap; ptr.tap = false; I.hold = !!input.interactHeld || ptr.down; I.left = !!(P && (P.navLeft || P.left)); return I;
 }
 
 /** Take a scene apart: its own pictures and shapes go first (disposeObj takes things off S.G, and what is off it isn't found any more). */
@@ -123,7 +123,7 @@ strip(S); done(v === undefined ? null : v);
         const frame = (dt, P) => {
             const I = read(S, dt, P); if (P && P.back && !S.stay && !S.asking && S.res === undefined) return false;
             if (S.walk) { const b = S.her, w = S.walk, dx = w.x - b.x, dz = w.z - b.z, l = Math.hypot(dx, dz); if (l < 0.05) { b.v = 0; if (w.h != null) b.h = w.h; S.walk = null; S.enter = false; } else { b.v = Math.min(w.v, l / Math.max(dt, 1e-3)); b.x += dx / l * b.v * dt; b.z += dz / l * b.v * dt; b.h = Math.atan2(dx, dz); } }
-            if (!S.asking) for (let left = Math.min(dt, 0.4); left > 1e-5;) { const h = Math.min(left, 1 / 30); left -= h; S.t += h; if (X.bot != null && o.bot && S.res === undefined) o.bot(S, I, X.bot); if (S.res === undefined || o.after) o.step(S, h, I); I.press = false; }
+            if (!S.asking) for (let left = Math.min(dt, 0.4); left > 1e-5;) { const h = Math.min(left, 1 / 30); left -= h; S.t += h; if (X.bot != null && o.bot && S.res === undefined) o.bot(S, I, X.bot); if (S.res === undefined || o.after) o.step(S, h, I); I.press = I.ok = I.tap = false; }
             if (S.res !== undefined) { S.over -= dt; if (S.over <= 0) return false; }
             her(); turn(dt); for (const c of S.cast) c.tick(dt); S.me.update(dt, Object.assign({ walk: S.her.v }, S.walk ? {} : S.her.opts)); if (o.late) o.late(S, dt); S.cold = false; if (!S.walk) S.her.v = S.her.vv || 0; return true;
         };

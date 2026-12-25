@@ -6,12 +6,14 @@ import { ctx, emit } from "../../../core/ctx.js";
 import { saveSoon } from "../../../core/save.js";
 import { X, need, tell } from "./talk.js";
 import { LD, load, soon } from "./load.js";
+import * as Rich from "./rich.js";
+import * as Power from "./power.js";
 import * as R from "./rules.js";
 import { PLACES, OWN } from "./ways-data.js";
 import { SEATS } from "./ways-lines.js";
 import * as Job from "./job.js";
 
-let S = R.blank(); const MORE = [], PARTS = [Job];
+let S = R.blank(); const MORE = [], PARTS = [Job, Rich, Power];
 export const STEPS = ["hired", "promoted", "seat", "caught", "aboard", "launch", "invited"];
 export const note = (id, step, more) => emit("space:way", Object.assign({ id, step }, more));
 /**
@@ -25,7 +27,7 @@ export const api = {
     },
     add(fn) { MORE.push(fn); return () => { const i = MORE.indexOf(fn); if (i >= 0) MORE.splice(i, 1); }; },
     get rank() { return Job.rank(); }, get ticket() { return S.tk || null; }, get busy() { return !!X.on || Job.JB.busy || !!(LD.m && LD.m.FK.busy); }, near: () => [],
-    seats() { const n = S.own ? OWN.seats : 1; return api.near().map((f, i) => Object.assign({ seat: i < n ? "beside" : "control" }, f)); }, board,
+    seats() { const n = S.own ? OWN.seats : 1; return api.near().map((f, i) => Object.assign({ seat: i < n ? "beside" : "control" }, f)); }, board, hull: Rich.hull, minds: Power.minds, sore: Power.sore,
     async talk(id, at) { const m = await soon(id); if (m) return m.talk(id, at); },
 };
 
@@ -33,13 +35,13 @@ export const api = {
 export async function board(t) {
     const sp = ctx.space; if (!t || !sp.live()) return null; if (sp.clock.rest()) { await tell("tzenner", SEATS.rest, "no"); return null; } const mates = api.seats(); let out = null; for (const m of mates) note(t.way, "invited", { friend: m.id, seat: m.seat });
     try { out = await sp.ride.go({ way: t.way, role: t.role, suit: t.suit, job: t.job || null, with: mates.filter(m => m.seat === "beside").map(m => m.id), quick: S.flown.length + S.seats + S.launches > 1 }); } catch (e) { console.error("[space] ride", e); }
-    if (!out) { note(t.way, "stayed"); return null; } if (out.how === "home") { if (S.tk && S.tk.way === t.way) S.tk = null; S.last = t.way; } saveSoon(); note(t.way, out.how === "home" ? "flew" : "back"); return out;
+    if (!out) { note(t.way, "stayed"); return null; } if (out.how === "home") { if (S.tk && S.tk.way === t.way) S.tk = null; S.last = t.way; S.up++; } saveSoon(); note(t.way, out.how === "home" ? "flew" : "back"); return out;
 }
 
-export function init(drawer) { S = Object.assign(drawer, R.clean(drawer)); if (!S.tk || typeof S.tk !== "object" || typeof S.tk.way !== "string") S.tk = null; Job.JB.seat = board; Job.register(S); LD.then.push(m => { m.FK.offers = (at, who) => api.offers(at, who); }); }
+export function init(drawer) { S = Object.assign(drawer, R.clean(drawer)); if (!S.tk || typeof S.tk !== "object" || typeof S.tk.way !== "string") S.tk = null; Job.JB.seat = board; Job.register(S); Object.assign(Rich.RB, { S, board, note }); Object.assign(Power.PW, { S, board, note }); LD.then.push(m => { m.FK.offers = (at, who) => api.offers(at, who); m.FK.sore = Power.sore; }); }
 
 export const debug = {
-    X, LD, PLACES, R, get Job() { return Object.assign({}, Job, LD.m && LD.m.Shift); }, get SCENES() { return LD.m && LD.m.SCENES; }, get FK() { return LD.m && LD.m.FK; }, get Y() { return LD.m && LD.m.Y; }, get S() { return S; }, run: (id, arg) => { X.mute = true; return load().then(() => need("npcWoman", "npcMan")).then(() => LD.m.SCENES[id](arg || {})).finally(() => { X.mute = false; }); },
+    X, LD, PLACES, R, get Job() { return Object.assign({}, Job, LD.m && LD.m.Shift); }, get SCENES() { return LD.m && LD.m.SCENES; }, get FK() { return LD.m && LD.m.FK; }, get Y() { return LD.m && LD.m.Y; }, Rich, Power, get RichPlay() { return LD.m && LD.m.Rich; }, get S() { return S; }, run: (id, arg) => { X.mute = true; return load().then(() => need("npcWoman", "npcMan")).then(() => LD.m.SCENES[id](arg || {})).finally(() => { X.mute = false; }); },
     reset() { for (const k in S) delete S[k]; Object.assign(S, R.blank()); S.tk = null; },
     /** She stands on the site, on foot (tests, pictures). */
     stand(x = 0, z = 60) { const f = ctx.space.frame(10305), p = f.w(x, 0, z); if (ctx.state !== "footRun") ctx.foot.start("parked", { noIntro: true, at: { x: p.x, z: p.z } }); const F = ctx.foot.debug.F; F.pos.set(p.x, 0, p.z); F.lulu.obj.position.set(p.x, 0.02, p.z); return true; },

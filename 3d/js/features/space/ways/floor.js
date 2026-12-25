@@ -106,7 +106,7 @@ export function pane() {
             let d = 0; for (const c of S.cell) d += c.d > 0.35 ? 1 : 0; const k = S.k = 1 - d / S.cell.length;
             if (k > 0.5 && !S.h1) { S.h1 = 1; S.say("lulu", PANE.hello, 2); S.me.act("wave", 1.2); } if (k > 0.72 && !S.h2) { S.h2 = 1; S.besen.say(PANE.half, 2.4); }
             S.tell(k < 0.3 ? PANE.how : ""); S.noWord = k < 0.7;
-            if (k > 0.985 || (I.press && k > 0.7) || S.t > 90) { const g = clamp((k - 0.55) / 0.42, 0, 1) * mix(1, 0.68, clamp((S.t - 30) / 50, 0, 1)); snd.done(); S.besen.say(PANE[g >= 0.66 ? "well" : g >= 0.34 ? "okay" : "bad"], 3.4); S.clean = 1; S.end({ grade: g, clean: k }); }
+            if (k > 0.94 || (I.press && k > 0.7) || S.t > 90) { const g = clamp((k - 0.55) / 0.42, 0, 1) * mix(1, 0.68, clamp((S.t - 30) / 50, 0, 1)); snd.done(); S.besen.say(PANE[g >= 0.66 ? "well" : g >= 0.34 ? "okay" : "bad"], 3.4); S.clean = 1; S.end({ grade: g, clean: k }); }
         },
         after: true,
         late(S, dt) {

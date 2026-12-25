@@ -37,6 +37,9 @@ export async function apply(who = "besen") {
 }
 export async function quit(who = "besen") { const j = await ask(who, JOB.quitAsk, [JOB.quitYes, "‹ Not now"]); if (j !== 0) return; EN.quit("space"); step("job", "quit"); await tell(who, JOB.quitSaid, "wave"); }
 
+/** Nobody stands under it with a hose while it goes up, or just before, or while it's still warm. */
+export function goesUp() { const C = ctx.space.clock, T = C.now(), n = C.next(T).t0 - T; return n < 130 || C.SLOT - n < 60; }
+
 /** The day's work: three things, or one flight. */
 export async function shift(who) {
     if (JB.busy || EN.K.indoor || !(await may(who))) return false; const S = JB.S, r = rank(); if (!EN.startShift("space")) { await tell(who, JOB.notYet.busy, "no"); return false; }
@@ -48,7 +51,8 @@ export async function shift(who) {
         await need("npcWoman", "npcMan");
         if (r <= 3) await tell(who, r === 1 ? JOB.clockIn : JOB.clockIn2, "point");
         while (mine() && sh.i < sh.calls.length) {
-            const c = sh.calls[sh.i], P = PIECE[c.id]; if (!P) { EN.pushResult("okay"); continue; }
+            const c = sh.calls[sh.i]; if (c.id === "hoses" && goesUp()) { const o = sh.calls.slice(sh.i + 1).find(q => q.id !== "hoses" && PIECE[q.id]); if (o) { c.id = o.id; o.id = "hoses"; } else c.id = sh.calls.some(q => q.id === "check") ? "count" : "check"; await tell("faivish", JOB.notHoses, "no"); }
+            const P = PIECE[c.id]; if (!P) { EN.pushResult("okay"); continue; }
             if (c.id === "flight") { const g = await fly(r); if (!mine()) break; if (g == null) { left = true; break; } EN.pushResult(R.word(g)); continue; }
             if (!(await goTo(P.at, WORK[c.id].go))) { left = true; break; } if (!mine()) break;
             const find = c.id === "sweep" && !S.screw && S.floors >= 1, out = await RUN[c.id]({ screw: find }); if (!mine()) break; if (!out) { left = true; await tell(P.who, JOB.early, "shrug"); break; }

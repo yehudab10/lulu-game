@@ -45,3 +45,13 @@ export function blanket() {
     put(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 16), 0.2, -0.15, P.cream, 0.12); put(new THREE.CylinderGeometry(0.104, 0.104, 0.08, 16), 0.2, -0.15, P.tomato, 0.13); put(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 16), 0.46, -0.2, P.cream, 0.12); put(new THREE.CylinderGeometry(0.104, 0.104, 0.08, 16), 0.46, -0.2, P.teal, 0.13); put(new THREE.BoxGeometry(0.34, 0.22, 0.24), 0.85, 0.1, "#B98650", 0.11); put(new THREE.BoxGeometry(0.36, 0.03, 0.05), 0.85, 0.1, "#F6EEDC", 0.225); put(new THREE.TorusGeometry(0.13, 0.03, 8, 20).rotateX(Math.PI / 2), 0.35, 0.32, "#AEB6BD", 0.03); put(new THREE.BoxGeometry(0.2, 0.012, 0.28), -0.55, 0.35, "#FFFDF4", 0.006);
     const m = meld(L, { rough: 0.8, name: "GetshBlanket" }); return m;
 }
+
+/** 😁 A grin that can't be kept in, and the cheeks that keep it (her own mouth is one small shape). In her head's standing metres: hang it with wearOnHead(S, face.g, 0). set(smile 0…1, puff 0…1, t) */
+export function grin() {
+    const g = new THREE.Group(), M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o)), add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.userData.own = true; g.add(m); return m; };
+    const mo = new THREE.Group(); mo.position.set(0, 1.482, 0.186); g.add(mo); const shape = (w, h, dip) => { const s = new THREE.Shape(); s.moveTo(-w, 0); s.quadraticCurveTo(0, -dip, w, 0); s.quadraticCurveTo(w * 0.72, -h, 0, -h); s.quadraticCurveTo(-w * 0.72, -h, -w, 0); return s; };
+    const put = (s, c, z) => { const q = new THREE.ShapeGeometry(s, 10), a = q.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, z - a.getX(i) ** 2 * 2.6 - a.getY(i) ** 2 * 1.2); q.computeVertexNormals(); const m = new THREE.Mesh(q, M(c, { side: 2 })); m.userData.own = true; mo.add(m); return m; };
+    put(shape(0.082, 0.082, 0.014), "#B3263A", 0.006); put(shape(0.074, 0.073, 0.016), "#5E1420", 0.0085); put(shape(0.07, 0.034, 0.015), "#FFFDF6", 0.011);
+    const tight = add(new THREE.TorusGeometry(0.02, 0.006, 6, 12), M("#B3263A"), 0, 1.466, 0.194), skin = "#F2C6A0", ck = [-1, 1].map(s => add(new THREE.SphereGeometry(0.056, 18, 14), M(skin), s * 0.088, 1.462, 0.138)), red = new THREE.Color("#F0697C"), pale = new THREE.Color("#F0A9A0");
+    return { g, set(k, p, t) { mo.visible = k > 0.08; mo.scale.set(0.45 + 0.55 * k, k * (1 + Math.sin(t * 13) * 0.05), 1); tight.visible = p > 0.02 && k < 0.1; for (let i = 0; i < 2; i++) { const c = ck[i], q = Math.max(0, p); c.visible = q > 0.02; c.scale.setScalar(0.72 + 0.62 * q + (q > 0.7 ? Math.sin(t * 40 + i) * 0.03 : 0)); c.material.color.copy(pale).lerp(red, q); } } };
+}

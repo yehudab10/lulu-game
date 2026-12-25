@@ -1,4 +1,4 @@
-// features/space/ways/folk.js: 🧍 the two who stand about for a seat's sake and aren't the site's own (those are site/folk.js): Yitta Zeiger with her binder in the yard, Getsh at his blanket by the fence.
+// features/space/ways/folk.js: 🧍 the three who stand about for a seat's sake and aren't the site's own (those are site/folk.js): Yitta Zeiger with her binder in the yard, Getsh at his blanket by the fence, Shaya by the seat with his name on it.
 // Built when she's near, gone when she isn't. ✋ on somebody = what they have for her (index.js › offers), and a way to say no.
 import { ctx, hook } from "../../../core/ctx.js";
 import { spawnPerson } from "../../../core/people.js";
@@ -8,8 +8,8 @@ import { FOLK } from "./scene-lines.js";
 import { blanket } from "./props.js";
 
 /** id → where (the site's metres), and what offers() calls the place. */
-const STAND = { yitta: { x: 21, z: 87.2, h: -0.5, at: "yitta", pose: "read" }, getsh: { x: -14, z: 126, h: 0.4, at: "fence" } };
-export const FK = { busy: false, offers: () => [], list: [], blanket: null };
+const STAND = { yitta: { x: 21, z: 87.2, h: -0.5, at: "yitta", pose: "read" }, getsh: { x: -14, z: 126, h: 0.4, at: "fence" }, shaya: { x: 32.6, z: 71.4, h: 0.3, at: "shaya" } };
+export const FK = { busy: false, offers: () => [], sore: () => null, list: [], blanket: null };
 const near = m => { const p = ctx.state === "footRun" ? ctx.foot && ctx.foot.debug.F.pos : ctx.state === "playing" && ctx.car ? ctx.car.pos : null; if (!p) return null; return p; };
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -30,7 +30,7 @@ hook("tick", dt => {
 export async function talk(id, at) {
     if (FK.busy || X.on) return; FK.busy = true;
     try {
-        const list = FK.offers(at, id).filter(o => !o.who || o.who === id), hi = FOLK.hi[id] || ["Hello."]; if (!list.length) { await tell(id, FOLK.none[id] || hi, "nod"); return; }
+        const list = FK.offers(at, id).filter(o => !o.who || o.who === id), hi = FK.sore(id) || FOLK.hi[id] || ["Hello."]; if (!list.length) { await tell(id, FOLK.none[id] || hi, "nod"); return; }
         const j = await ask(id, hi[Math.floor(Math.random() * hi.length)], list.map(o => o.label).concat("‹ Not now")); FK.busy = false; if (j >= 0 && j < list.length) await list[j].act();
     } catch (e) { console.error("[space] talk", e); } finally { FK.busy = false; }
 }

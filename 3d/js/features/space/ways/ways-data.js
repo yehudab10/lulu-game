@@ -13,6 +13,8 @@ export const UP = { floor: 3, screw: 2, ground: 3, flights: 3, flown: 0.55, pass
 export const SEAT = { open: 150000, floor: 120000, glad: 15000, calm: 30000, most: 240000, again: 0.8 };
 /** 🚀 Her own: the Long Schlep in her paint. `price` once, `fuel` a launch, `keep` a day on THE BILLS (two weeks behind → he paints it back); a friend's seat beside her is hers to give. */
 export const OWN = { price: 650000, fuel: 9000, keep: 700, lapse: 2, seats: 3, repaint: 4000 };
+/** 😐 The bargain: how fast it makes her glad, how long a straight face lasts, when he looks. */
+export const FACE = { joy: 2.4, shown: 0.35, hold: 2.6, rest: 1.5, look: [0.85, 1.5], gap: [0.9, 2.1], warn: 0.5, things: 5, looks: 2 };
 export const HULLS = [
     { id: "schlep", name: "SCHLEP-X's own", cream: "#F6EEDC", trim: "#D8432E", belt: "#2F8F8B" }, { id: "pink", name: "Her pink", cream: "#FBD7E3", trim: "#D6336C", belt: "#6A2C70" },
     { id: "mint", name: "Bubbe's kitchen", cream: "#DDF0E2", trim: "#2E7D5B", belt: "#F2B93B" }, { id: "plum", name: "The good curtains", cream: "#E9DDF2", trim: "#6A3E8E", belt: "#E0A43A" }, { id: "sky", name: "A nice Tuesday", cream: "#DCEBF7", trim: "#2B6CB0", belt: "#F28C5B" },
@@ -21,6 +23,9 @@ export const NOSES = [{ id: "kugel", name: "A kugel" }, { id: "teapot", name: "A
 export const NAMES = ["THE LONG SCHLEP", "NOT NOW, IMA", "UP AND BACK", "LULU'S BUBBLE", "FASTER THAN THE B6", "SOMEBODY'S COUSIN"];
 
 /** 🏛️ Favors: the rung of ctx.power each needs (somebody returns her calls), and who minds. */
+export const RIB = { n: 3, amp: [0.1, 0.17, 0.25], speed: [1.1, 1.7, 2.3], catch: 0.075 };
+/** Shaya's tape: how fast it can come off (metres a second) before it tears. */
+export const TAPE = { w: 0.62, fast: 0.3, tears: 0.16 };
 export const FAVOR = { ribbon: 1, photo: 2, nephew: 3 };
 
 /** 🕶️ The crooked ways. `base` + `slope` × (1 − how well her hands did it): somebody looks twice. `heat` a face they have seen lately, `cool` seconds until half of it is forgotten. */
@@ -44,5 +49,5 @@ export const YARD = { x0: -1.6, x1: 27.4, z0: 79.6, z1: 88.6, wash: { x: 4.6, z:
 export const PLACES = {
     tower: { x: 47, z: -58, h: 0 }, spin: { x: 7.3, z: 83.4, h: 0, y: 0.045 }, soup: { x: 24, z: 83.6, h: 0, y: 0.045 }, wall: { x: 17.6, z: 83, h: 0, y: 0.045 }, suit: { x: 1.4, z: 83.2, h: 0, y: 0.045 },
     sweep: { x: -76, z: 48, h: 0, y: 0.05 }, pane: { x: -51, z: 60, h: 0, y: 0.05 }, cow: { x: 14, z: 4, h: 0 }, hoses: { x: 9.5, z: -55, h: -1.3, y: 0.06 }, check: { x: 16.5, z: 48, h: 0, y: 0.045 }, count: { x: 10, z: 48, h: 0, y: 0.045 },
-    mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -30, z: 60, h: 0 }, crate: { x: -36, z: -2, h: 0 }, gate: { x: -52, z: 127, h: 0 }, zev: { x: -12, z: 88, h: 0 }, ribbon: { x: 12, z: 60, h: 0 },
+    mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -30, z: 60, h: 0 }, crate: { x: -36, z: -2, h: 0 }, gate: { x: -52, z: 127, h: 0 }, zev: { x: 25, z: 62, h: -0.13 }, little: { x: 33, z: 62, h: -0.17 }, ribbon: { x: 15, z: 66, h: -0.2 }, photo: { x: 27, z: -9, h: -0.2 }, tape: { x: 30, z: 73, h: -0.2 },
 };

@@ -5,7 +5,7 @@ export const UI = { stop: "Stop" };
 export const MORE = {
     yitta: { name: "Yitta Zeiger", emoji: "📋", job: "the other trainee. She has a binder. The binder has a binder", key: "npcWoman", colors: { Top: "#7A5BA6", Bottom: "#2F3550", Hair: "#8A4B2A" } },
     getsh: { name: "Getsh", emoji: "🧺", job: "a blanket by the fence. Everything on it has been somewhere", key: "npcMan", colors: { Top: "#8C7A4F", Bottom: "#4A4238", Hair: "#5A5148" } },
-    nephew: { name: "Shaya", emoji: "🕶️", job: "the mayor's nephew. He was promised", key: "npcMan", colors: { Top: "#E8E3D6", Bottom: "#37506B", Hair: "#2C211B" } },
+    shaya: { name: "Shaya", emoji: "🕶️", job: "the mayor's nephew. He was promised", key: "npcMan", colors: { Top: "#E8E3D6", Bottom: "#37506B", Hair: "#2C211B" } },
 };
 
 // ── the job ──
@@ -37,7 +37,19 @@ export const WORK = {
     spin: { e: "🌀", n: "The chair", go: "Go to the yard" }, soup: { e: "🥣", n: "Soup in the dark", go: "Go to the yard" }, wall: { e: "🔘", n: "The wall", go: "Go to the yard" }, suit: { e: "🧑‍🚀", n: "The long suit", go: "Go to the yard" },
     flight: { e: "🚀", n: "A flight", go: "Go to the tower", say: { well: "Mr. Vayter called. Nobody ever hears from Mr. Vayter. He said: \"The girl fixed it.\"", okay: "It works. It crackles, but it works. He likes a little crackle.", bad: "He gets one station, and it's you apologizing. Next time, both hands." } },
 };
-Object.assign(JOB, { clockIn2: "Good, you're here. We're almost ready. We've been almost ready since Tuesday.", yardNo: "You're on brooms? Good. First floors, then hoses, then me. I'm worth it." });
+Object.assign(JOB, { notHoses: ["Not the hoses now. She's going up. You don't stand under a kettle.", "Leave the hoses, she's still warm. There's other work, there's always other work."], clockIn2: "Good, you're here. We're almost ready. We've been almost ready since Tuesday.", yardNo: "You're on brooms? Good. First floors, then hoses, then me. I'm worth it." });
 export const SEATS = { up: "Go up. That's my seat", rest: "Nothing goes up today, sweetheart. Go home, set the table, sleep. It'll still be up there." };
 /** The download isn't here yet, or didn't come: somebody says so, and she can ask again. */
 export const WAIT = ["One second, sweetheart, I put it down somewhere. Come back in a minute.", "They're still bringing it from the truck. Come back in a minute."];
+/** What she can ask Reb Zev, and the tower with her own. */
+export const RICH = { seat: "Ask about a seat", own: "Ask about a rocket of my own", mine: { up: p => `Fill it up and go · ${p} 💰`, paint: p => `Paint it again · ${p} 💰` }, rest: "Not today. Nothing goes up today and nothing gets sold. Ask me after." };
+Object.assign(RICH, { bill: n => `The rocket · ${n} day${n === 1 ? "" : "s"}`, row: "The Long Schlep, yours", late: "It's Reb Zev. Two weeks nobody paid for the rocket. So it's back in our paint. It looks sad. Get even with Mr. Zeitlin and it's yours again.", even: "You're even. Faivish is up the ladder with your paint. Welcome home, both of you." });
+/** What a woman whose calls are returned can ask, and what the one she stepped on hears afterwards. */
+export const POWER = {
+    ribbon: "Offer to cut the ribbon", photo: "Ask for a picture with the rocket", seat: "Ask about that seat", say: "Say sorry",
+    ribbonNo: ["For a ribbon I need somebody they've heard of. I asked the baker. He also wasn't heard of.", "You? Sweetheart, first they have to turn around when you walk in. Then scissors."], photoNo: ["The newspaper comes for people who are in the newspaper. It's a circle. I didn't draw it.", "He's got one picture left. He's saving it for somebody."], seatNo: ["That's mine. My uncle's the mayor. Who's your uncle?", "It's got my name on it. On tape. My mother wrote it."],
+    ribbonDone: "It's cut. You can't cut it more. Go sit on the bench, it's yours practically.", photoDone: "We have your picture. We have eleven. In nine you're blinking.", rest: "Not today. Today nobody cuts, nobody counts.",
+    mind: { besen: ["Confetti. On MY floor. You know how small a confetti is?", "I'm still finding it. I found one in my soup."], yitta: ["I was next. It says so in the binder. You were a PICTURE.", "I practiced for eight months. You said cheese."], shaya: ["My mother made sandwiches for that seat.", "I told everybody. I told my DENTIST."] },
+    made: { besen: "You came back with a broom? Give me that. No, keep it. All right. We're even.", yitta: "You brought me the window sticker? From inside? I'm putting it in the binder. Under L.", shaya: "Is that a spoon that was up there? Fine. FINE. My mother says you're a nice girl." },
+    sorry: { besen: "Sweep up the confetti", yitta: "Give her a sticker from up there", shaya: "Give him a spoon from up there" }, notYet: { yitta: "Sorry is a word. Bring me something from up there.", shaya: "Sorry? Bring me something that was up. Then I'll tell the dentist I sent you." },
+};
