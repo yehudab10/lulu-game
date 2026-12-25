@@ -11,7 +11,6 @@ import { T, up } from "../path.js";
 import { home as field } from "../place.js";
 import { PAINT, SHIP, SITE } from "../data.js";
 import { Parts } from "../site/parts.js";
-import { stop as siteQuiet } from "../site/sound.js";
 import { DAWN, L, RIDE } from "./orbit-data.js";
 import { sunStep } from "./orbit.js";
 import { cabinSteps, HATCH, R as ROOM, SEAT } from "./cabin.js";
@@ -256,7 +255,7 @@ export function sky(r, dt = 0) { const s = r.sun || (r.sun = { a: DAWN.day - 1.3
 export function orbit(r, dt) { r.orb += dt * Math.min(1.6, r.rate || 1); sky(r, dt); const pitch = r.lean != null ? r.lean : r.pr.pitch, k = Math.min(1, dt * 0.5); if (r.roll) r.out.room.rotation.x = -pitch - r.roll; else r.out.room.rotation.x += (-pitch - r.out.room.rotation.x) * k; const b = r.T - T.part; if (b >= 0 && b < 42) { once(r, "part", () => emit("space:part", {})); r.out.booster(r.S.ship, b); } }
 /** ☁️ In the white: the same room, the same people, the same camera, in another scene. */
 function swap(r) {
-    const P0 = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; r.out.room.rotation.x = -r.pr.pitch; r.orb = 0.01; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; siteQuiet();
+    const P0 = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; r.out.room.rotation.x = -r.pr.pitch; r.orb = 0.01; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; Hum.hush();
     ctx.view = { space: true, scene: r.out.scene, camera: ctx.camera, frame: () => {} }; r.exp = ctx.renderer.toneMappingExposure; r.swapProg = [P0, 0]; emit("space:orbit", {}); }
 function cutNow(r) { Hum.cut(); r.cab.pencil.v.set(0.10, 0.34, 0.12); r.hushT = RIDE.silence; if (ctx.foot.clearSay) { ctx.foot.clearSay(r.head); ctx.foot.clearSay(r.cab.speaker); } setTimeout(() => { if (RD.on === r && r.phase === "hush" && r.t < RIDE.silence) A.holdAll(true); }, 40); r.swapProg[1] = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; }
 
