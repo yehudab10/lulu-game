@@ -376,7 +376,7 @@ export function choose(name, text, options, opts = {}) {
             b.innerHTML = optionHtml(o);
             b.style.visibility = "hidden";
             // (a finger that hurries the words along, or taps twice: the choices come up under it at that moment. It isn't an answer yet)
-            b.addEventListener("click", ev => { ev.stopPropagation(); if (ev.isTrusted && cur && cur.up != null && performance.now() - cur.up < 300) return; pickOption(i); });
+            b.addEventListener("click", ev => { ev.stopPropagation(); if (ev.isTrusted && ev.pointerType !== "mouse" && cur && cur.up != null && performance.now() - cur.up < 300) return; pickOption(i); });
             b.addEventListener("pointerenter", () => setFocus(i, false));
             $opts.appendChild(b);
         });
