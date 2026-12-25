@@ -27,6 +27,8 @@ export class Parts {
     box(x0, x1, y0, y1, z0, z1, color, o = {}) { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); return this.add(g, color, Object.assign({}, o, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2 })); }
     /** A box round its own middle, turned. */
     slab(x, y, z, w, h, d, color, o = {}) { return this.add(new THREE.BoxGeometry(w, h, d), color, Object.assign({ x, y, z }, o)); }
+    /** One flat three-cornered (or more) piece in the air, seen from the side its corners go round anticlockwise. */
+    flat3(P, color, o = {}) { const g = new THREE.BufferGeometry(), ix = []; g.setAttribute("position", new THREE.Float32BufferAttribute(P.flat(), 3)); for (let i = 1; i < P.length - 1; i++) ix.push(0, i, i + 1); g.setIndex(ix); g.computeVertexNormals(); return this.add(g, color, o); }
     cyl(x, y0, y1, z, r0, r1, color, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, y1 - y0, many(o.n || 10), 1, !!o.open), color, Object.assign({ x, y: (y0 + y1) / 2, z }, o)); }
     ball(x, y, z, r, color, o = {}) { return this.add(new THREE.SphereGeometry(r, many(o.n || 12), Math.ceil(many(o.n || 12) * 0.62)), color, Object.assign({ x, y, z }, o)); }
     /** A beam from a to b, square (w) or round (o.round = sides). */

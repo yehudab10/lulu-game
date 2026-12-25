@@ -8,7 +8,7 @@ import { CROSS, PAD } from "./site-data.js";
 
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = u => { u = clamp(u); return u * u * (3 - 2 * u); };
 const r1 = i => (i * 0.7548776662 + 0.13) % 1, r2 = i => (i * 0.5698402909 + 0.37) % 1, r3 = i => (i * 0.8191725134 + 0.71) % 1, TAU = Math.PI * 2;
-const N = { low: { trail: 44, bill: 40, dust: 12 }, medium: { trail: 80, bill: 84, dust: 22 }, high: { trail: 130, bill: 140, dust: 34 } };
+const N = { low: { trail: 48, bill: 40, dust: 18, w: 1.5 }, medium: { trail: 90, bill: 84, dust: 34, w: 1.1 }, high: { trail: 140, bill: 140, dust: 50, w: 1 } };
 
 /** How the light falls on the clouds: taken from the world's own sun and sky, so a cloud at dusk is a cloud at dusk. */
 const _a = new THREE.Color(), _b = new THREE.Color(), _v = new THREE.Vector3();
@@ -22,15 +22,15 @@ const when = y => { let a = 0, b = 70; const o = {}; for (let i = 0; i < 22; i++
 /** What is seen for miles: the trail she leaves, the light at its end. In the site's metres, its foot on the pad. Two draws. */
 export class Sky {
     constructor(tier) {
-        const n = N[tier] || N.medium, L = [], o = {}; this.g = new THREE.Group(); this.g.name = "Space_sky"; for (let i = 0; i < n.trail; i++) { const u = (i + r1(i) * 0.6) / n.trail, y = 26 + 3400 * Math.pow(u, 1.75), t = when(y); up(t, o); const w = 5 + y * 0.022; L.push({ p: [PAD.x + (r2(i) - 0.5) * w * 0.35, PAD.y + y, PAD.z - o.out + (r3(i) - 0.5) * w * 0.35], v: [(r3(i) - 0.5) * 2.4, -3 - 3 * r1(i), (r2(i) - 0.5) * 2.4], birth: t + 0.12, life: 78 + 30 * r2(i), s0: w * 0.9, s1: w * 2.6 + 10, grow: 0.09, fade: 0.3, k: r1(i + 9) }); }
+        const n = N[tier] || N.medium, L = [], o = {}; this.g = new THREE.Group(); this.g.name = "Space_sky"; for (let i = 0; i < n.trail; i++) { const u = (i + r1(i) * 0.6) / n.trail, y = 14 + 3400 * Math.pow(u, 2.2), t = when(y); up(t, o); const w = (9 + y * 0.022) * n.w; L.push({ p: [PAD.x + (r2(i) - 0.5) * w * 0.35, PAD.y + y, PAD.z - o.out + (r3(i) - 0.5) * w * 0.35], v: [(r3(i) - 0.5) * 2.4, -3 - 3 * r1(i), (r2(i) - 0.5) * 2.4], birth: t + 0.12, life: 78 + 30 * r2(i), s0: w * 1.15, s1: w * 2.6 + 12, grow: 0.12, fade: 0.3, k: r1(i + 9) }); }
         // where it goes through the cloud: the cloud opens like a curtain
         for (let i = 0; i < n.trail / 5; i++) { const a = i / (n.trail / 5) * TAU, t = 25.2 + r1(i) * 2.2; up(t, o); L.push({ p: [PAD.x + Math.cos(a) * 30, PAD.y + 690 + 60 * r2(i), PAD.z - o.out + Math.sin(a) * 30], v: [Math.cos(a) * 34, 3, Math.sin(a) * 34], birth: t, life: 70, s0: 50, s1: 150, grow: 0.12, fade: 0.25, k: r2(i) }); }
-        this.trail = puffs(L, { drag: 0.32, lift: 0.05, wind: [1.5, 0, -0.7], alpha: 0.86, soft: 0.7, fog: 0.22, fireR: 110, far: 1850, order: 2, name: "Space_trail" }); this.spark = glow({ color: [1.9, 1.05, 0.5], core: 1.6, over: 0.6, far: 1800, near: 0, order: 4 }); this.spark.mesh.name = "Space_spark"; this.g.add(this.trail.mesh, this.spark.mesh); this.at = new THREE.Vector3();
+        this.trail = puffs(L, { drag: 0.32, lift: 0.05, wind: [1.5, 0, -0.7], alpha: 0.86, soft: 0.7, fog: 0.22, fireR: 110, far: 1850, order: 2, name: "Space_trail" }); this.spark = glow({ color: [1.9, 0.92, 0.36], core: 1.8, over: 0.6, far: 1800, near: 0, order: 4 }); this.spark.mesh.name = "Space_spark"; this.g.add(this.trail.mesh, this.spark.mesh); this.at = new THREE.Vector3();
     }
     /** t, night 0..1, D = metres from her eye to the light, L = the world's lights, B = the booster coming back { x, y, z, k } or null */
     set(t, night, D, L, B = null) {
         const o = up(t, this.o || (this.o = {})), k = t > T.cut ? clamp((T.gone - t) / 9) * 0.35 : o.flame, u = this.trail.u; this.at.set(PAD.x, PAD.y + o.y, PAD.z - o.out); tone(u, L, night); this.trail.mesh.visible = t > 0.2 && t < 176; u.uT.value = t; u.uFire.value.copy(this.at); u.uFireK.value = k * (0.8 + 0.7 * night) * (1 - 0.6 * o.white);
-        const inCloud = 1 - 0.55 * o.white, fl = 1 + 0.07 * Math.sin(t * 41) * Math.sin(t * 23); if (B && B.k > 0.01) { this.spark.mesh.position.set(B.x, B.y, B.z); this.spark.set(B.k * fl * (0.55 + 0.35 * night), Math.max(9, B.D * 0.02)); } else { this.spark.mesh.position.copy(this.at); this.spark.mesh.position.y -= 3; const far = clamp((D - 260) / 500); this.spark.set(t > 1 ? k * fl * inCloud * far * (0.75 + 0.35 * night) : 0, Math.max(14, D * (0.022 + 0.02 * night))); } this.spark.u.uOver.value = 0.8 * (1 - night);
+        const inCloud = 1 - 0.55 * o.white, fl = 1 + 0.07 * Math.sin(t * 41) * Math.sin(t * 23); if (B && B.k > 0.01) { this.spark.mesh.position.set(B.x, B.y, B.z); this.spark.set(B.k * fl * (0.55 + 0.35 * night), Math.max(9, B.D * 0.02)); } else { this.spark.mesh.position.copy(this.at); this.spark.mesh.position.y -= 3; const far = clamp((D - 260) / 500); this.spark.set(t > 1 ? k * fl * inCloud * far * (0.75 + 0.35 * night) : 0, Math.max(14, D * (0.036 + 0.026 * night))); } this.spark.u.uOver.value = 0.8 * (1 - night);
     }
     dispose() { this.g.removeFromParent(); this.trail.dispose(); this.spark.dispose(); }
 }
