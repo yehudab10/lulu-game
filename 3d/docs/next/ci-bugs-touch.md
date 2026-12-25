@@ -21,11 +21,13 @@ presses anything at the wrong moment, and the game's own test stories played aga
     Only in the same spot (within 40 px): a quick tap somewhere else on a card that has just opened still counts.
 12. **A dead phone over a frozen game:** the pause menu's 📱, then 📸 Camera, while somebody was talking to her: the camera said no, the phone had already closed itself, and its picture stayed: Back, Menu and Esc did nothing, only a reload helped. The phone is still in her hand now (`phone/ui.js › handOff`; new test `phonecamera`).
 13. After the pause menu a room's name plate came up over what somebody was saying (`interiors/engine.js › signFree`; `roomuse`).
+14. Fabio's salon: once in the chair there was no way out without a new style and color, and her own hair was gone for good. "Not today" (and Back) lets her out with the hair she came with (`cameos/salon.js`; `cameos`).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
 - Kilometer 101, LEAVE does nothing: only when a test puts her there from a street at home (the van asks "Where to?" by `ctx.abroad.at`). A real visit always has it.
 - `houseitems` "twice quickly", `bossnaptwo`: red only because the interruption fell between two quick presses / paused one of two friends. The boss's scene goes on alone after 5 s.
+- `km101` "no bubble on the belt" (measured in the frames right after the phone was turned), `misradarrive` (the test holds a key the whole way; it's let go when the app is put away): the interruption, not the game.
 
 ## Every feature: played how, when, what was found
 (filled from the runs; an empty row is not played yet)
