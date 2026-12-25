@@ -141,7 +141,7 @@ export function little(o = {}) {
             const C = S.c, z = S.ph === "paint" ? (S.bz = S.bz || 0.42, S.zz = toward(S.zz || 0.42, C.y < 0.76 ? 0.62 : S.bz, dt, 12)) : 0; S.brush.visible = S.ph === "paint"; if (S.brush.visible) { S.brush.position.set(C.x, C.y, z); S.brush.rotation.set(0.9, 0, S.on ? Math.sin(S.t * 14) * 0.12 - 0.5 : -0.5); const r = S.her.x < 0; S.hand(clamp(C.x - 0.1, -1.1, 0.2), clamp(C.y + 0.12, 0.7, 1.75), z + 0.14, 0.9, r, 0.08); } else S.noHand();
             S.tray.forEach((g, i) => { if (g.visible) { const on = i === S.ni; g.rotation.y = on ? S.t * 1.6 : Math.sin(S.t + i) * 0.2; g.position.y = 0.53 + (on ? 0.05 + Math.sin(S.t * 4) * 0.012 : 0); } }); S.zev.p.lookAt(S.ph === "done" ? 0 : S.her.x, 0, 0.3);
         },
-        cam(S, up) { const c = Math.sin(S.t * 0.35) * 0.04, d = S.ph === "done"; return up ? { from: [c, d ? 1.5 : 1.55, d ? 4.1 : 3.35], look: [0, 1.5, 0], fov: 50, rate: 3 } : { from: [c, 1.62, d ? 3.9 : 3.35], look: [0, 1.5, 0], fov: 44, rate: 3 }; },
+        cam(S, up) { const c = Math.sin(S.t * 0.35) * 0.04, d = S.ph === "done"; return up ? { from: [c, d ? 1.5 : 1.55, d ? 4.1 : 3.35], look: [0, 1.5, 0], fov: 50, rate: 3 } : { from: [c, 1.6, d ? 3.95 : 3.75], look: [0, 1.24, 0], fov: 44, rate: 3 }; },
         bot(S, I, q) { void q; if (S.ph === "paint") { const t = S.pt; I.bot = t < 1 ? { x: S.px(o.pick || 1), y: 0.64 } : { x: Math.sin(t * 7) * 0.16, y: 0.8 + ((t * 0.32) % 1) * 1.6 }; if (t > 9 && S.cov > 0.6) I.ok = true; } else { I.bot = null; if (S.ph === "nose") { if (S.pt > 1 && !S.touched) I.pick = o.top != null ? o.top : 2; if (S.pt > 2.4) I.ok = true; } if (S.ph === "name") { if (S.pt > 0.8 && !S.nm) { S.nm = 1; I.pick = 1; } if (S.pt > 2) I.ok = true; } } },
     });
 }

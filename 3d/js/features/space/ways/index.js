@@ -4,13 +4,13 @@
 // 🔔 Hooks, one event each, all `space:way { id, step, … }` (STEPS):  hired · promoted { rank } · seat { role } a seat is hers · caught { charge } · aboard sneaked in · launch her own · invited { friend, seat }.  Finer steps (each piece of work, the screw, quit, fired, flew, stayed) use the same event.
 import { ctx, emit } from "../../../core/ctx.js";
 import { saveSoon } from "../../../core/save.js";
-import { X, need, tell } from "./talk.js";
+import { X, need, tell, ask } from "./talk.js";
 import { LD, load, soon } from "./load.js";
 import * as Rich from "./rich.js";
 import * as Power from "./power.js";
 import * as R from "./rules.js";
 import { PLACES, OWN } from "./ways-data.js";
-import { SEATS } from "./ways-lines.js";
+import { SEATS, RICH } from "./ways-lines.js";
 import * as Job from "./job.js";
 
 let S = R.blank(); const MORE = [], PARTS = [Job, Rich, Power];
@@ -27,13 +27,16 @@ export const api = {
     },
     add(fn) { MORE.push(fn); return () => { const i = MORE.indexOf(fn); if (i >= 0) MORE.splice(i, 1); }; },
     get rank() { return Job.rank(); }, get ticket() { return S.tk || null; }, get busy() { return !!X.on || Job.JB.busy || !!(LD.m && LD.m.FK.busy); }, near: () => [],
-    seats() { const n = S.own ? OWN.seats : 1; return api.near().map((f, i) => Object.assign({ seat: i < n ? "beside" : "control" }, f)); }, board, hull: Rich.hull, minds: Power.minds, sore: Power.sore,
+    seats() { const n = OWN.seats; return api.near().map((f, i) => Object.assign({ seat: i < n ? "beside" : "control" }, f)); }, board, hull: Rich.hull, minds: Power.minds, sore: Power.sore,
     async talk(id, at) { const m = await soon(id); if (m) return m.talk(id, at); },
 };
 
 /** 🚀 One door up, for every way. → the ride's result | null (it didn't leave, or she stayed) */
 export async function board(t) {
-    const sp = ctx.space; if (!t || !sp.live()) return null; if (sp.clock.rest()) { await tell("tzenner", SEATS.rest, "no"); return null; } const mates = api.seats(); let out = null; for (const m of mates) note(t.way, "invited", { friend: m.id, seat: m.seat });
+    const sp = ctx.space; if (!t || !sp.live()) return null; if (sp.clock.rest()) { await tell("tzenner", SEATS.rest, "no"); return null; } const mates = api.seats(); let out = null;
+    // (her rocket, her say: the couch beside her is one friend's, the others get the chairs and the headphones)
+    if (t.way === "own" && mates.length > 1) { const j = await ask("zev", RICH.couch, mates.map(m => m.name).concat(RICH.alone)); if (j < 0) return null; mates.forEach((m, i) => { m.seat = i === j ? "beside" : "control"; }); }
+    for (const m of mates) note(t.way, "invited", { friend: m.id, seat: m.seat });
     try { out = await sp.ride.go({ way: t.way, role: t.role, suit: t.suit, job: t.job || null, with: mates.filter(m => m.seat === "beside").map(m => m.id), quick: S.flown.length + S.seats + S.launches > 1 }); } catch (e) { console.error("[space] ride", e); }
     if (!out) { note(t.way, "stayed"); return null; } if (out.how === "home") { if (S.tk && S.tk.way === t.way) S.tk = null; S.last = t.way; S.up++; } saveSoon(); note(t.way, out.how === "home" ? "flew" : "back"); return out;
 }

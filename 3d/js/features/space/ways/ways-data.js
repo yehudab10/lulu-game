@@ -11,8 +11,8 @@ export const UP = { floor: 3, screw: 2, ground: 3, flights: 3, flown: 0.55, pass
 
 /** 💺 A seat, bought from Reb Zev in person. He starts at `open`; every time her face shows how much she wants it he adds `glad`; a straight face to the end takes `calm` off. */
 export const SEAT = { open: 150000, floor: 120000, glad: 15000, calm: 30000, most: 240000, again: 0.8 };
-/** 🚀 Her own: the Long Schlep in her paint. `price` once, `fuel` a launch, `keep` a day on THE BILLS (two weeks behind → he paints it back); a friend's seat beside her is hers to give. */
-export const OWN = { price: 650000, fuel: 9000, keep: 700, lapse: 2, seats: 3, repaint: 4000 };
+/** 🚀 Her own: the Long Schlep in her paint. `price` once, `fuel` a launch, `keep` a day on THE BILLS (two weeks behind → he paints it back); there's one couch beside hers, and on her own rocket she says whose it is. */
+export const OWN = { price: 650000, fuel: 9000, keep: 700, lapse: 2, seats: 1, repaint: 4000 };
 /** 😐 The bargain: how fast it makes her glad, how long a straight face lasts, when he looks. */
 export const FACE = { joy: 2.4, shown: 0.35, hold: 2.6, rest: 1.5, look: [0.85, 1.5], gap: [0.9, 2.1], warn: 0.5, things: 5, looks: 2 };
 export const HULLS = [

@@ -53,7 +53,7 @@ export async function shift(who) {
         while (mine() && sh.i < sh.calls.length) {
             const c = sh.calls[sh.i]; if (c.id === "hoses" && goesUp()) { const o = sh.calls.slice(sh.i + 1).find(q => q.id !== "hoses" && PIECE[q.id]); if (o) { c.id = o.id; o.id = "hoses"; } else c.id = sh.calls.some(q => q.id === "check") ? "count" : "check"; await tell("faivish", JOB.notHoses, "no"); }
             const P = PIECE[c.id]; if (!P) { EN.pushResult("okay"); continue; }
-            if (c.id === "flight") { const g = await fly(r); if (!mine()) break; if (g == null) { left = true; break; } EN.pushResult(R.word(g)); continue; }
+            if (c.id === "flight") { const g = await fly(r); if (!mine()) break; if (g == null) { left = true; break; } EN.pushResult(g >= 0.66 ? "well" : "okay"); continue; }          // (a flight is never paid less than the short end)
             if (!(await goTo(P.at, WORK[c.id].go))) { left = true; break; } if (!mine()) break;
             const find = c.id === "sweep" && !S.screw && S.floors >= 1, out = await RUN[c.id]({ screw: find }); if (!mine()) break; if (!out) { left = true; await tell(P.who, JOB.early, "shrug"); break; }
             const g = out.grade, q = R.word(g); if (q !== "bad") { if (r === 1) S.floors++; else if (r === 2) S.ground++; } if (r === 3 && EXN[c.id]) { S.tries[c.id] = (S.tries[c.id] || 0) + 1; S.ex[c.id] = Math.max(S.ex[c.id] || 0, Math.round(g * 100) / 100); }
@@ -71,7 +71,8 @@ export async function rise(who) {
 }
 /** 🚀 A crew's day: the ride itself, the antenna, home. → 0…1 | null (it didn't leave, she stayed) */
 export async function fly(r) {
-    const S = JB.S, out = await JB.seat({ way: "job", role: "crew", job: "antenna" }); if (!out) return null; if (out.how !== "home") return null; const g = out.job && typeof out.job.grade === "number" ? out.job.grade : 0.3; S.flown.push(Math.round(g * 100) / 100); while (S.flown.length > 6) { const i = S.flown.indexOf(Math.min(...S.flown)); S.flown.splice(i, 1); } saveSoon(); emit("space:way", { id: "job", step: "flown", grade: g, rank: r }); await tell("tzenner", WORK.flight.say[R.word(g)], g >= 0.66 ? "clap" : "nod"); return g;
+    const S = JB.S, out = await JB.seat({ way: "job", role: "crew", job: "antenna" }); if (!out) return null; if (out.how !== "home") return null; const done = !!(out.job && typeof out.job.grade === "number"), g = done ? out.job.grade : 0;          // (up and down without the antenna: a ride, the short end, and it's nobody's reason to make her captain)
+     S.flown.push(Math.round(g * 100) / 100); while (S.flown.length > 6) { const i = S.flown.indexOf(Math.min(...S.flown)); S.flown.splice(i, 1); } saveSoon(); emit("space:way", { id: "job", step: "flown", grade: g, rank: r }); await tell("tzenner", done ? WORK.flight.say[R.word(g)] : WORK.flight.say.none, g >= 0.66 ? "clap" : "nod"); return g;
 }
 
 // ── 🔩 the screw that's always left over ──
