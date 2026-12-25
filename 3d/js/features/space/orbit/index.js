@@ -2,25 +2,27 @@
 /** pace: () => the second it leaves on the shared clock | "wait" (friends on one rocket: the count stands still, 20 s at most) | nothing
  *  go({ way, role: "crew" | "guest" | "stow" | "owner" | "friend", with: [friends], suit, job: id | null, quick, pace }) → Promise<result | null> (null = it didn't leave);
  *  result = { how: "home" | "abort", secs, saw: [ids], job: { id, grade 0..1 } | null, walk, vayter, souvenir, landed: { off (m from the middle), who } } · busy: she is on it · phase · warm(): make ready what the ride needs, in slices */
-import { ctx, emit } from "../../../core/ctx.js";
-import { RD, start, finish, couch, setClear } from "./ride.js";
-import { clear } from "./home.js";
-import "./aboard.js";
-import "./net.js";
+import { ctx, emit, hook } from "../../../core/ctx.js";
+import { RD } from "./ride.js";
 
-let S = null;
+let S = null, M = null, coming = null, asked = false, T = 2;
+/** The ride's own code, fetched once she is on the site (or at the latest when she goes) → { start, finish, couch, clear, phases } */
+const load = () => (M ? Promise.resolve(M) : coming || (coming = import("./all.js").then(m => { M = m; coming = null; M.setClear(M.clear); return m; }, e => { coming = null; throw e; })));
+hook("tick", dt => { if (M || coming || (T -= dt) > 0) return; T = 3; if (ctx.space && ctx.space.live() && ctx.space.site.built()) load().catch(() => { T = 20; }); });
+const can = () => !RD.on && ctx.space.live() && ctx.state === "footRun" && ctx.space.site.built();
 export const api = {
-    get on() { return !!RD.on; }, get busy() { return !!RD.on; }, get phase() { return RD.on ? RD.on.phase : ""; }, get last() { return RD.last; },
-    go(o = {}) {
-        return new Promise(res => {
-            if (RD.on || !ctx.space.live() || ctx.state !== "footRun" || !ctx.space.site.built()) return res(null);
-            const ok = start(o, (r, why) => { if (r && S) { S.flights = (S.flights || 0) + (r.how === "home" ? 1 : 0); ctx.space.S.flights = (ctx.space.S.flights || 0) + (r.how === "home" ? 1 : 0); ctx.space.S.last = Date.now(); } if (r) emit("space:home", { way: o.way, role: o.role, how: r.how, saw: r.saw, grade: r.job ? r.job.grade : null, secs: r.secs, walk: r.walk, vayter: r.vayter, landed: r.landed }); void why; res(r); }); if (!ok) res(null);
-        });
+    get on() { return !!RD.on; }, get busy() { return !!RD.on || asked; }, get phase() { return RD.on ? RD.on.phase : ""; }, get last() { return RD.last; },
+    async go(o = {}) {
+        if (asked || !can()) return null; asked = true; try { await load(); } catch (e) { console.warn("[space ride] not here yet", e); return null; } finally { asked = false; } if (!can()) return null;
+        return new Promise(res => { const ok = M.start(o, r => {
+            if (r && S) { S.flights = (S.flights || 0) + (r.how === "home" ? 1 : 0); ctx.space.S.flights = (ctx.space.S.flights || 0) + (r.how === "home" ? 1 : 0); ctx.space.S.last = Date.now(); }
+            if (r) emit("space:home", { way: o.way, role: o.role, how: r.how, saw: r.saw, grade: r.job ? r.job.grade : null, secs: r.secs, walk: r.walk, vayter: r.vayter, landed: r.landed }); res(r); }); if (!ok) res(null); });
     },
     /** Before the engines wake: put a figure (spawnPerson) into the other couch. → Promise<{ say(text, secs), look(y), out() } | null>; when the ride ends the figure is back where it was, in its own clothes */
-    couch: person => couch(RD.on, person),
-    warm() {},   // (nothing to do before: the ride makes itself ready, a piece a frame, while she is in the lift and the straps)
-    abort() { if (RD.on) finish(RD.on, "abort"); },
+    couch: person => (M ? M.couch(RD.on, person) : Promise.resolve(null)),
+    /** Fetch the ride's code. (Its rooms make themselves, a piece a frame, while she is in the lift and the straps.) */
+    warm: () => load().then(() => true, () => false),
+    abort() { if (RD.on) M.finish(RD.on, "abort"); },
 };
-export function init(s) { S = s; setClear(clear); }
-export const debug = { RD, finish, clear };
+export function init(s) { S = s; }
+export const debug = { RD, load, get M() { return M; }, finish: (...a) => M && M.finish(...a), clear: () => { if (M) M.clear(); } };

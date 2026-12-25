@@ -6,7 +6,7 @@ import { spawnPerson } from "../../../core/people.js";
 import { input, rumble } from "../../../input.js";
 import { PAINT, WHO } from "../data.js";
 import { Parts } from "../site/parts.js";
-import { clamp, door, go, later, lulu, tale, mix, once, one, order, press, say, sm, SHOT, tall, orbit, phases as PH, setHome, setOnward } from "./ride.js";
+import { clamp, door, go, later, lulu, tale, mix, once, one, order, press, say, sm, SHOT, tall, orbit, phases as PH, setHome, setOnward } from "./trip.js";
 import { homeNow } from "./home.js"; 
 import { L as W } from "./orbit-data.js";
 import { stationSteps, parts, HALF, LOCK, R, SPOT, DOCK } from "./station.js";

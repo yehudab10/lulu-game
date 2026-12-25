@@ -35,3 +35,5 @@ export const L = {
         taut: "That's all the line there is.", laundry: "Laundry! Coming in!", inJob: "Good. Now the soup and the traffic.", inNo: "So? Big, no?",
     },
 };
+/** Her couch in the Kneidel, from the middle of the cabin. */
+export const SEAT = { x: 0.62, y: -1.33, z: 0.42 };

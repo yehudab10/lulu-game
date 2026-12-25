@@ -8,7 +8,7 @@ import { home as field, frame as siteFrame } from "../place.js";
 import { HOME, PAINT } from "../data.js";
 import { Parts } from "../site/parts.js";
 import { fieldDebug } from "../../roadster/field.js";
-import { clamp, door, finish, go, lulu, mix, once, one, press, say, sm, SEATED, SHOT, tall, tz, lid, phases as PH, orbit, setHome } from "./ride.js";
+import { clamp, door, finish, go, lulu, mix, once, one, press, say, sm, SEATED, SHOT, tall, tz, lid, phases as PH, orbit, setHome } from "./trip.js";
 import { L } from "./orbit-data.js";
 import { paint } from "./room.js";
 import { calm } from "./lens.js";

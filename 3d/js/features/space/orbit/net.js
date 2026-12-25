@@ -2,7 +2,7 @@
 // the tower; from the house up there or from outside, her own seat; from the seat or the climb, the fall; from the fall, the grass. Whatever happens she ends on her feet, in her own clothes, with her song back.
 import { ctx } from "../../../core/ctx.js";
 import * as Hum from "../after/sound.js";
-import { SHOT, clamp, door, finish, press, setNet, tall, SEATED } from "./ride.js";
+import { SHOT, clamp, door, finish, press, setNet, tall, SEATED } from "./trip.js";
 import { back, homeNow } from "./home.js";
 import * as A from "../../../audio.js";
 

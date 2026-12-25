@@ -1,6 +1,7 @@
 // features/space/orbit/cabin.js: 🥟 inside the Kneidel. A round quilted room for two and a pot of soup: the big window ahead of her (−z, the side that leans over Earth on the way up), the hatch at her right hand (+x),
 // a console with lamps, a rail to hold, straps she shuts by hand, a pencil on a string and a slice of kugel in a napkin that say where down is. Its own metres (0 = the capsule's middle). It is lit by room.js, so it looks
 // the same in the world and in space. No game state in here: ride.js tells it what is happening.
+import { SEAT } from "./orbit-data.js";
 import * as THREE from "three";
 import { all } from "./steps.js";
 import { PAINT, SHIP } from "../data.js";
@@ -8,7 +9,8 @@ import { CAPSULE } from "../site/rocket.js";
 import { Parts } from "../site/parts.js";
 import { newLight, paint, roomMat, eye } from "./room.js";
 
-export const R = 3.18, FLOOR = -1.75, SEAT = { x: 0.62, y: -1.33, z: 0.42 }, HATCH = CAPSULE.hatch;
+export { SEAT };
+export const R = 3.18, FLOOR = -1.75, HATCH = CAPSULE.hatch;
 const TAU = Math.PI * 2, at = (a, y, r = R) => { const q = Math.sqrt(r * r - y * y); return new THREE.Vector3(Math.sin(a) * q, y, Math.cos(a) * q); };
 export const WINDOWS = CAPSULE.windows.map(w => ({ r: w.r, c: at(w.a, w.y), n: at(w.a, w.y).normalize() })), FRONT = WINDOWS[2];
 const LIT = [2, 1, 0], f = v => v.toFixed(4), face = (w, out = 0) => new THREE.Matrix4().compose(w.c.clone().addScaledVector(w.n, out), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), w.n), new THREE.Vector3(1, 1, 1));
