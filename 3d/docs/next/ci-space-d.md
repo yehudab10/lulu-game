@@ -1,9 +1,9 @@
 # ci/space-d: what a trip changes (`features/space/after/`)
 
-Built: **step 1** (from up there to the ground) and **step 2** (from the ground to up there; what stays). Next: friends · the soundscape · the launch's small consequences · `spacewhole`.
+Built: what a trip changes, what stays, friends, the soundscape. Next: the launch's small consequences · `spacewhole`.
 
 ## Files
-`index.js` the service, `landed()` · `after-data.js` every word and number · `rules.js` the choosing and the sums (pure) · `people.js` who says what · `paper.js` the Shmooze · `office.js` the Office of Up, Nebech Mutual, what sticks to her · `market.js` Tushla · `keep.js` the jar, the little Kneidel · `line.js` Getzel's clothesline · `tales.js` the facts for up there.
+`index.js` the service, `landed()` · `after-data.js` every word and number · `rules.js` the choosing and the sums (pure) · `people.js` who says what · `paper.js` the Shmooze · `office.js` the Office of Up, Nebech Mutual, what sticks to her · `market.js` Tushla · `keep.js` the jar, the little Kneidel · `line.js` Getzel's clothesline · `tales.js` the facts for up there · `friends.js` a friend beside her or at the microphone · `sound.js` what it all sounds like.
 
 ## One event starts everything
 `space:home { way, role, how, saw, grade, secs }`. Read too if the ride sends them: `walk`, `vayter`, `landed: { off }` (metres from the middle). `space:walk` before it counts as a walk by itself. `how: "abort"` = nothing changes, Ima says "I made too much supper anyway".
@@ -13,6 +13,14 @@ Kinds: `crew · captain (rank 5) · rich (guest) · owner · friend · stow` (ro
 `ctx.space.after.tale("vayter")` → `{ id, fact, line }`, the next one to say, whole. `"lulu"` = what she says at the window. Ask when it's about to be said: it's remembered as said. `ctx.space.after.tales` = all of them, the most telling first. Read live from the other features:
 a warrant · somebody not talking to her · the jar Ima washed · a sign with her name · Midwood lit by her windows (3+ homes, shops, rides there) · ship · helicopter · bunker · evil company · guards · the kugel · homes · shop · ride · pet · been here before · "did you bring kugel".
 `ctx.space.after.news()` → what the town talks about now, or null.
+
+## Friends
+Everybody flies their OWN whole ride and leaves at the same second of the shared clock, so nobody can hold, hurt or lose anybody. Asked through friends' quiet invitation (`space.seat`, in the friends list or at the tower). One sits beside her, the others have a microphone in mission control (`W.say`: numbers of lines, no free text).
+Wire: `d.x.rkt` (14 numbers and names, checked in `parse()`, else ignored) on the update, plus one `mp.event("rkt", { t })` a flight. A liftoff heard of counts only if `plausible()`; who joins later reads it off the update.
+Her own count waits up to 20 s for the friend's straps (`r.pace`), nobody else's launch does. Who can't come hears why (`FRIEND.why`): chased, busy, in Dina's game, abroad, a day of rest. A lost line: the friend falls asleep on the other couch, she flies on; their own screen brings them home by itself. Costs and pays nothing.
+
+## Sound
+`ride(dt, from(r))` from inside, `outside(dt, o)` from the ground, one-shots by hum.js's old names, `cut()` … `hear()`. Levels in one place (`LEVEL`). `node scripts/space/sound.js [dir]` measures every one and writes .wav files; test `spacesound`. Between the cut and `hear()` the output is digital zero.
 
 ## Decisions
 - Everything asks one thing first: `live()` and not `clock.rest()`. So nothing on a day of rest, abroad or in Dina's mode. That's why the talk goes through doors with a `when` and not through `connect/tales.js` (tales are told on Shabbos and in Jerusalem's lobby).
@@ -28,10 +36,8 @@ Three tablecloths a trip on a clothesline at the back of Getzel's field (six tri
 ## Wished for (one line in somebody else's file, the master's call)
 - `connect/tales.js`: a `quiet()` on a tale; then the trip could be told by everybody the way other news is.
 
-- **B**, `orbit/index.js`: `space:home` leaves out `walk`, `vayter`, `landed`. With `walk: r.walk, vayter: r.vayter, landed: r.landed` in it, the onions, Mr. Vayter's man-up-there line and Nebech's refusals about them are heard.
-
 ## Weight
 The wash: 2 draws, 554 triangles after one trip, 3,014 from the sixth on; everything it makes is freed. It stands within 450 m only. The rest is words.
 
 ## Test and look
-`SMOKE3D_ONLY=spaceafter` · `scripts/testslot.sh node scripts/space/after.js <out> wash|room|phone|board [up|flat] [low|high] [n=3] [time=dusk]`
+`SMOKE3D_ONLY=spaceafter,spacefriends,spacesound` · `scripts/testslot.sh node scripts/space/after.js <out> wash|room|phone|board [up|flat] [low|high] [n=3] [time=dusk]`
