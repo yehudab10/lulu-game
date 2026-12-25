@@ -36,10 +36,15 @@ function introHtml(d, text) {
 /** Job modules register themselves: registerJob("cab", create). */
 export function registerJob(id, create) { J.makers[id] = create; }
 
+/** The jobs' places are laid out along the HIGHWAY: from a town's street the pickup came out in the middle of a block, hundreds of metres
+ *  off any road. Why she can't start one here, or "". */
+export const TOWN_WHY = "Get back on the highway first 🛣️";
+export const offRoad = () => (ctx.town && ctx.town.active ? TOWN_WHY : "");
 /** Start a side job now (Lulu must be driving). Returns the job or null. */
 export function startJob(id, opts = {}) {
     if (J.job || !J.makers[id]) return null;
     if (ctx.state !== "playing" && !opts.force) return null;
+    if (offRoad()) { H.toast(offRoad(), "", { key: "hustle:town" }); return null; }
     let job = null;
     try { job = J.makers[id](opts); } catch (e) { console.error("[hustle] start", id, e); return null; }
     if (!job) return null;
