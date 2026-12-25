@@ -70,7 +70,7 @@ export function tickCrooked(dt, copies, shutNow) {
         // (her car in front of it, or an arm that's up for HER: it waits behind, it doesn't drive through her)
         const mine = c === N.c, gap = mine ? at.u - N.u : 99, front = gap > -1 && gap < 7.5 && Math.abs((car.d - RD) * at.m.dir - P.lanes[N.lane]) < 2.6;
         if (front) N.v = 0;
-        else if (!N.paid && N.u >= P.booths - 1) { N.stop += dt; N.v = 0; if (N.stop > 2.2 && (a.want === 0 || a.broken)) { N.paid = true; if (!a.broken) { a.want = 1; a.by = "npc"; a.closeAt = 0; } N.v = 2; } }
+        else if (!N.paid && N.u >= P.booths - 1) { N.stop += dt; N.v = 0; const hers = a.want === 1 && a.by !== "npc" && mine && at.u > P.u0 && at.u < P.arms + 6 && Math.abs((car.d - RD) * at.m.dir - P.lanes[N.lane]) < 2.6; if (N.stop > 2.2 && !hers) { N.paid = true; if (!a.broken) { a.want = 1; a.by = "npc"; a.closeAt = 0; a.asked = false; } N.v = 2; } }
         else N.v = Math.min(9, N.v + dt * 3);
         N.u += N.v * dt;
         if (N.paid && N.u > P.arms + 5.5 && a.by === "npc" && !a.closeAt) a.closeAt = performance.now() + 1400;

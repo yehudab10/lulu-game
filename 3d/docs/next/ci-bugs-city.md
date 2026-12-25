@@ -22,6 +22,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
    - the engine now says `interior:leave` whenever a room goes, however; two files had listened for that word and nobody ever said it. 20 more clean-ups that only ran when she walked out by the door (auction, insurance, Dr. Lulu, the pet show, JFK's lines, the gallery's hanging, the mirror…) listen to it now.
 9. **Keyboard**: every "back" hint said "Esc" (51 places: get up, walk off, step away), but Esc opens the pause menu; Backspace is the key. The hints say Backspace.
 10. **The shows on a desktop**: the words of the play lay on top of the controls' hint and of "E Sit here".
+11. **Photo mode on a desktop**: the line with the controls lay behind the panel; Done said Esc (Backspace is the key).
 
 ## Seen, not fixed
 
