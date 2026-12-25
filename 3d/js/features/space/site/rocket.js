@@ -2,12 +2,13 @@
 // a spout the steam comes out of, a handle for the crane, a knob on the lid. Built in code, a handful of draws, usable in any scene (the pad, the hangar, space). No game state in here.
 //
 //   makeShip({ tier, paint }) → { obj (origin = the pad's top, y up; the hatch looks to +x, the big window to +z), booster, capsule (groups; capsule's origin = its middle), flame(k, t, o), legs(k), hatch(k 0..1), vent(k, t), dispose() }
-//   and: far(on) one draw instead of all of it · night(k) lit windows · heat(k) the fire's light on its own belly · fog(k) how much of the haze it takes (0 = none, high up) · tris · CAPSULE: where its windows and its hatch are
+//   and: far(on) one draw instead of all of it · night(k) lit windows · heat(k) the fire's light on its own belly · flood(k) the pad's lamps on it · fog(k) how much of the haze it takes (0 = none, high up) · tris · CAPSULE: where its windows and its hatch are
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { PAINT, SHIP } from "../data.js";
 import { fire, glow, puffs } from "./fx.js";
 import { badge, canvas, logo, words } from "./art.js";
+import { Parts, pipe } from "./parts.js";
 
 const _g = new THREE.Color(), _h = new THREE.Color(), GLASS = (x, y, z, i, n) => { const k = i ? Math.sin((i - 1) / (n - 2) * Math.PI * 2) : 0; return "#" + _g.set(k > 0 ? "#7FB4CA" : "#1B3240").lerp(_h.set("#3A6076"), 1 - Math.abs(k)).getHexString(); };          // (a pane: the sky in its upper half)
 const TAU = Math.PI * 2, STEEL = "#B9C1C6", DARK = "#2B3036", BRASS = "#D9A441";
@@ -20,49 +21,35 @@ export function hullR(y) {
     const L = LINE; if (y <= L[0][0]) return L[0][1]; for (let i = 0; i < L.length - 1; i++) if (y <= L[i + 1][0]) { const [y0, a] = L[i], [y1, b] = L[i + 1], h = y1 - y0, u = (y - y0) / h, m = k => { const p = L[Math.max(0, k - 1)], q = L[Math.min(L.length - 1, k + 1)]; return (q[1] - p[1]) / (q[0] - p[0]); }, m0 = m(i) * h, m1 = m(i + 1) * h, u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + m0 * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + m1 * (u3 - u2); } return L[L.length - 1][1];
 }
 
-// ── the bag of parts: every one with its color, how much it shines by itself (x: + = lit windows at night, − = hot metal under the fire) and how glossy it is (y) ──
-const _c = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
-class Parts {
-    constructor() { this.l = []; }
-    add(g, color, o = {}) {
-        if (!g.index) { const n = g.attributes.position.count, a = new Uint32Array(n); for (let i = 0; i < n; i++) a[i] = i; g.setIndex(new THREE.BufferAttribute(a, 1)); }
-        if (o.m) g.applyMatrix4(o.m); else { _m.compose(_p.set(o.x || 0, o.y || 0, o.z || 0), _q.setFromEuler(_e.set(o.rx || 0, o.ry || 0, o.rz || 0, o.order || "XYZ")), _s.set(o.sx ?? 1, o.sy ?? 1, o.sz ?? 1)); g.applyMatrix4(_m); }
-        const n = g.attributes.position.count, c = new Float32Array(n * 3), f = new Float32Array(n * 2), p = g.attributes.position; _c.set(typeof color === "function" ? "#fff" : color); for (let i = 0; i < n; i++) { if (typeof color === "function") _c.set(color(p.getX(i), p.getY(i), p.getZ(i), i, n)); c[i * 3] = _c.r; c[i * 3 + 1] = _c.g; c[i * 3 + 2] = _c.b; f[i * 2] = o.glow || 0; f[i * 2 + 1] = o.gloss ?? 0.6; }
-        for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal") g.deleteAttribute(k); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.setAttribute("aFx", new THREE.BufferAttribute(f, 2)); this.l.push(g); return this;
-    }
-    /** A round body from a line of [y, r]: cells with their own color, smooth to the eye. color(i up, j round, y) */
-    round(line, seg, color, o = {}) {
-        const pos = [], nor = [], col = [], idx = [], fx = []; for (let i = 0; i < line.length - 1; i++) for (let j = 0; j < seg; j++) {
-            const [y0, r0] = line[i], [y1, r1] = line[i + 1], a0 = j / seg * TAU, a1 = (j + 1) / seg * TAU, sl = k => { const p = line[Math.max(0, k - 1)], q = line[Math.min(line.length - 1, k + 1)], dy = q[0] - p[0], dr = q[1] - p[1], L = Math.hypot(dy, dr) || 1; return [dy / L, -dr / L]; }, N0 = o.crisp ? null : sl(i), N1 = o.crisp ? null : sl(i + 1), F = (() => { const dy = y1 - y0, dr = r1 - r0, L = Math.hypot(dy, dr) || 1; return [dy / L, -dr / L]; })();
-            const b = pos.length / 3; for (const [y, r, a, m] of [[y0, r0, a0, N0], [y0, r0, a1, N0], [y1, r1, a1, N1], [y1, r1, a0, N1]]) { const q = m || F; pos.push(Math.sin(a) * r, y, Math.cos(a) * r); nor.push(Math.sin(a) * q[0], q[1], Math.cos(a) * q[0]); } _c.set(typeof color === "function" ? color(i, j, (y0 + y1) / 2) : color); for (let k = 0; k < 4; k++) { col.push(_c.r, _c.g, _c.b); fx.push(o.glow || 0, o.gloss ?? 0.75); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-        }
-        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setAttribute("aFx", new THREE.Float32BufferAttribute(fx, 2)); g.setIndex(idx); if (o.m) g.applyMatrix4(o.m); this.l.push(g); return this;
-    }
-    build() { const l = this.l.map(g => { const a = g.index.array; if (!(a instanceof Uint32Array)) g.setIndex(new THREE.BufferAttribute(new Uint32Array(a), 1)); return g; }), out = mergeGeometries(l, false); for (const g of this.l) g.dispose(); this.l = []; out.computeBoundingSphere(); return out; }
-}
-/** A bent pipe through points, its thickness following r(u). */
-function pipe(pts, r, n = 18, m = 10) {
-    const C = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(C, n, 1, m, false), p = g.attributes.position, N = g.attributes.normal; let k = 0; const o = new THREE.Vector3();
-    for (let i = 0; i <= n; i++) { C.getPointAt(i / n, o); const R = typeof r === "function" ? r(i / n) : r; for (let j = 0; j <= m; j++, k++) p.setXYZ(k, o.x + N.getX(k) * R, o.y + N.getY(k) * R, o.z + N.getZ(k) * R); } return g;
-}
 /** Put a flat thing (made facing +z) on the round side: angle a, height y, out at radius r, leaning with the hull. */
 const onto = (a, y, r, lean = 0) => new THREE.Matrix4().makeRotationY(a).multiply(new THREE.Matrix4().makeTranslation(0, y, r)).multiply(new THREE.Matrix4().makeRotationX(-lean));
 
+
 /** The paint of the ship: enamel. One material a ship (its fire, its night and its haze are its own), one program for all of them. */
 function enamel(o = {}) {
-    const u = { uNight: { value: 0 }, uHeat: { value: 0 }, uHeatY: { value: 0 }, uFogK: { value: 0.75 }, uSky: { value: new THREE.Color("#cfe4f5") } }, m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.5, metalness: 0 }, o)); m.name = "SpaceShip"; m.userData.u = u;
+    const u = { uNight: { value: 0 }, uHeat: { value: 0 }, uHeatY: { value: 0 }, uFlood: { value: 0 }, uFogK: { value: 0.75 }, uSky: { value: new THREE.Color("#cfe4f5") } }, m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.5, metalness: 0 }, o)); m.name = "SpaceShip"; m.userData.u = u;
     m.onBeforeCompile = s => {
         Object.assign(s.uniforms, u);
         s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aFx; varying vec2 vFx; varying float vSy; uniform float uHeatY;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFx = aFx; vSy = (modelMatrix * vec4(position, 1.0)).y - uHeatY;");
-        s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vFx; varying float vSy; uniform float uNight, uHeat, uFogK; uniform vec3 uSky;")
+        s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vFx; varying float vSy; uniform float uNight, uHeat, uFogK, uFlood; uniform vec3 uSky;")
             .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(0.85, 0.24, vFx.y);")
             .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
                 { vec3 V0 = normalize(vViewPosition); float fr = pow(1.0 - clamp(dot(normal, V0), 0.0, 1.0), 4.0); vec3 up0 = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); totalEmissiveRadiance += uSky * fr * vFx.y * (0.16 + 0.22 * clamp(dot(normal, up0) + 0.4, 0.0, 1.0)) * (1.0 - 0.8 * uNight);
                   totalEmissiveRadiance += max(vFx.x, 0.0) * uNight * vec3(1.55, 1.02, 0.5) + max(vFx.x, 0.0) * (1.0 - uNight) * uSky * (0.1 + 0.5 * pow(clamp(dot(normal, up0) * 0.5 + 0.5, 0.0, 1.0), 3.0));
+                  totalEmissiveRadiance += diffuseColor.rgb * uFlood * (0.55 + 0.45 * clamp(0.5 - dot(normal, up0) * 0.6, 0.0, 1.0)) * mix(1.0, 0.35, clamp(vSy / 60.0, 0.0, 1.0));
                   float dn = clamp(0.62 - dot(normal, up0) * 0.75, 0.0, 1.2); totalEmissiveRadiance += uHeat * (exp(-max(vSy, 0.0) / 6.5) * dn + max(-vFx.x, 0.0) * 1.6) * vec3(1.7, 0.62, 0.16) * mix(vec3(0.5), diffuseColor.rgb, 0.7); }`)
             .replace("#include <fog_fragment>", THREE.ShaderChunk.fog_fragment.replace("mix( gl_FragColor.rgb, fogColor, fogFactor )", "mix( gl_FragColor.rgb, fogColor, fogFactor * uFogK )"));
     };
     m.customProgramCacheKey = () => "spaceship" + (o.map ? "m" : ""); return m;
+}
+
+/** The one in the hangar, lying down later: half her plates on, the ribs showing, two fins, no lid. → pieces, base at 0, y up. */
+export function partShip(P) {
+    const B = new Parts(), ys = [1.55, 2.6, 3.6, 4.6, 7, 9.5, 12, 14.5, 17, 19.5, 22, 24.4, 26.6], open = (i, j) => (i > 3 && i < 11 && ((j + i * 3) % 7 < 3 || (i > 6 && j % 24 > 13))) || (i > 8 && j % 3 !== 0);
+    B.round(ys.map(y => [y, hullR(y)]), 24, (i, j, y) => (open(i, j) ? null : y < 4.6 ? P.tomato : (i + j) % 5 === 0 ? "#D9C9A6" : P.cream), { gloss: 0.6 }); B.round(ys.map(y => [y, hullR(y) - 0.32]).reverse(), 24, "#B89A6A", { gloss: 0 });
+    for (const y of ys.slice(3)) B.add(new THREE.TorusGeometry(hullR(y) - 0.08, 0.13, 4, 24), STEEL, { y, rx: Math.PI / 2 }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; for (let k = 3; k < ys.length - 1; k++) B.beam([Math.sin(a) * (hullR(ys[k]) - 0.06), ys[k], Math.cos(a) * (hullR(ys[k]) - 0.06)], [Math.sin(a) * (hullR(ys[k + 1]) - 0.06), ys[k + 1], Math.cos(a) * (hullR(ys[k + 1]) - 0.06)], 0.14, STEEL); }
+    B.add(new THREE.CircleGeometry(2.9, 24).rotateX(Math.PI / 2), DARK, { y: 1.5 }); for (let i = 0; i < 3; i++) { const a = i * TAU / 4 + TAU / 8; B.cyl(Math.sin(a) * 1.72, 0.4, 1.5, Math.cos(a) * 1.72, 0.95, 0.45, "#6B5A54", { n: 12, open: true }); }
+    for (const a of [Math.PI / 2, Math.PI, -Math.PI / 2]) B.add(new THREE.SphereGeometry(1, 16, 8).rotateZ(Math.PI / 2).scale(0.36, 3.3, 2.75), a === Math.PI ? "#C9B99A" : P.tomato, { m: new THREE.Matrix4().makeRotationY(a).multiply(new THREE.Matrix4().makeTranslation(0, 4.55, 5.15)) }); return B.l;
 }
 
 /** What is painted on her side, one small sheet for the whole ship. */
@@ -151,7 +138,7 @@ export function makeShip(o = {}) {
     const vent = (k, t = 0) => { if (k > 0.004 && !steam) { const l = [], n = tier === "low" ? 14 : tier === "high" ? 40 : 26, r = i => (i * 0.7548776662) % 1, s = i => (i * 0.5698402909) % 1; for (let i = 0; i < n; i++) { const spout = i % 3 !== 2, a = r(i) * TAU, life = spout ? 5.2 : 6.5; l.push(spout ? { p: [-7.8, 15.3, 0], v: [-1.6 - r(i), 1.5 + s(i) * 0.9, (r(i + 7) - 0.5) * 1.4], birth: i / n * life, life, s0: 0.8, s1: 4.6, grow: 0.5, fade: 0.25 } : { p: [Math.sin(a) * 3.5, 26.9, Math.cos(a) * 3.5], v: [Math.sin(a) * 1.5, 0.2, Math.cos(a) * 1.5], birth: i / n * life, life, s0: 0.5, s1: 3, grow: 0.5, fade: 0.2 }); } steam = puffs(l, { loop: true, drag: 0.8, lift: 0, wind: [-0.55, -0.35, 0.25], alpha: 0.6, soft: 0.8, name: "Ship_steam" }); steam.u.uFire.value.set(0, -3, 0); booster.add(steam.mesh); } if (steam) { steam.mesh.visible = k > 0.004; steam.u.uT.value = t; steam.u.uAmount.value = k; steam.u.uAlpha.value = 0.6 * Math.min(1, k * 1.5); } };
     const U = mat.userData.u, D = dm.userData.u, both = (k, v) => { U[k].value = v; D[k].value = v; };
     const api = { obj, booster, capsule, flame, legs, vent, far, isFar: false, paint: P, mat, get steam() { return steam; },
-        hatch: k => { hinge.rotation.y = HATCH.a - 1.95 * k; }, night: k => { both("uNight", k); G.u.uOver.value = 0.75 * (1 - k); F.u.uDay.value = 1 - 0.25 * k; dark = k; }, heat: k => both("uHeat", k), heatY: y => both("uHeatY", y), fog: k => both("uFogK", k), sky: c => { U.uSky.value.copy(c); D.uSky.value.copy(c); },
+        hatch: k => { hinge.rotation.y = HATCH.a - 1.95 * k; }, night: k => { both("uNight", k); G.u.uOver.value = 0.75 * (1 - k); F.u.uDay.value = 1 - 0.25 * k; dark = k; }, heat: k => both("uHeat", k), flood: k => both("uFlood", k), heatY: y => both("uHeatY", y), fog: k => both("uFogK", k), sky: c => { U.uSky.value.copy(c); D.uSky.value.copy(c); },
         get tris() { return near.reduce((n, m) => n + m.geometry.index.count / 3 * (m.isInstancedMesh ? m.count : 1), 0); },
         dispose() { obj.removeFromParent(); for (const g of own) g.dispose(); mat.dispose(); dm.dispose(); tex.dispose(); F.dispose(); G.dispose(); if (steam) steam.dispose(); legM.dispose(); } };
     return api;
