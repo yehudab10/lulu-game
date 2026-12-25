@@ -12,7 +12,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Person } from "../../core/people.js";
-import { keep, freeMaterial } from "../../core/kept.js";
+import { keep, keptAs, freeMaterial } from "../../core/kept.js";
 import { FrameTime } from "../../core/groups.js";
 import { LAP_GLSL } from "../../core/lap.js";
 import { NECK, bakeSkin, skinnable, skinWorks, townSkinWanted, thinSkin, FAR } from "../homes/skinrig.js";
@@ -68,9 +68,18 @@ export function ownBake(p, geo) {
     if (gone) NPC.live.add(p);
     return () => { if (p.bake.geo === geo) release(p); };
 }
+/** 🎒 What somebody wore or carried goes with them (ci/glowup6): a cap, a tray, a torch made for this one person stayed on the graphics card after they
+ *  had left the street, in more than twenty features. Whoever shares such a shape gets it sent again the next time it is drawn; kept ones stay (core/kept.js). */
+function undress(p) {
+    p.obj.traverse(o => {
+        if (!o.isMesh || o.name === "NpcSkin" || o.userData.shared) return;
+        if (o.geometry && !keptAs(o.geometry)) o.geometry.dispose();
+        for (const m of [].concat(o.material || [])) if (m.map && m.map.isCanvasTexture && !keptAs(m.map) && !keptAs(m)) m.map.dispose();
+    });
+}
 function drop(p) {
     NPC.live.delete(p);
-    release(p);
+    release(p); undress(p);
     const m = p.obj.children[0];
     if (m && m.isMesh && m.name === "NpcSkin") { m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }
 }
