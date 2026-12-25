@@ -37,11 +37,11 @@ float cloudAt(vec2 u, vec2 dx, vec2 dy, vec2 q, vec2 qx, vec2 qy, float more) {
 }
 void main() {
     vec3 d = normalize(vD), o = uO; float b = dot(o, d); vec3 pp = o - b * d; float ip = length(pp), w = max(fwidth(ip), 1e-6);
-    if (b > 0.0 || ip > 1.0 + TOP) discard;
-    float far = smoothstep(1.0 - w, 1.0 + w, ip), cs = dot(d, uSun), sig = sqrt(H * 1.0);
+    bool inAir = dot(o, o) < (1.0 + TOP) * (1.0 + TOP); if (b > 0.0 ? !inAir : ip > 1.0 + TOP) discard;      // (she may still be in the air: then there is sky over her too)
+    float far = b > 0.0 ? 1.0 : smoothstep(1.0 - w, 1.0 + w, ip), cs = dot(d, uSun), sig = sqrt(H * 1.0);
     // ── the ground under it
     vec3 ground = vec3(0.0); float cover = 1.0 - far, sHit = 0.0;
-    if (ip < 1.0 + w) {
+    if (ip < 1.0 + w && b < 0.0) {
         sHit = -sqrt(max(0.0, 1.0 - ip * ip)); vec3 n = normalize(pp + d * sHit), q = uM * n; float mu = dot(n, uSun), mv = max(0.0, -dot(n, d)), day = smoothstep(-0.055, 0.17, mu);
         vec2 u = ball(q), ux, uy; grads(u, ux, uy); float mer = log(tan(PI * 0.25 + 0.5 * asin(clamp(q.y, -0.985, 0.985)))) / (2.0 * PI); vec2 k = vec2(u.x, mer) * 22.0, kx = vec2(ux.x, dFdx(mer)) * 22.0, ky = vec2(uy.x, dFdy(mer)) * 22.0;
         vec4 det = textureGrad(tDet, k, kx, ky); float fine = det.g;
@@ -90,9 +90,9 @@ void main() {
         cc += vec3(0.62, 0.74, 1.0) * uFlash.w * exp(-dot(q - uFlash.xyz, q - uFlash.xyz) * 1400.0) * cl * dark * (0.5 + det.r); ground = mix(ground, cc, cl * 0.97);
     }
     // ── the air in front of it: a few steps through the part that counts
-    float se = min(sHit, 0.0), s0 = ip > 1.0 - w ? -2.7 * sqrt(ip * H) : -sqrt(max(0.0, (1.0 + 5.5 * H) * (1.0 + 5.5 * H) - ip * ip)); s0 = min(s0, -sqrt(max(0.0, (1.0 + 5.5 * H) * (1.0 + 5.5 * H) - ip * ip))); vec3 sum = vec3(0.0); float od = 0.0, odM = 0.0; vec3 mie = vec3(0.0);
-    for (int i = 0; i < NS; i++) { float x0 = float(i) / float(NS), x1 = float(i + 1) / float(NS); x0 = 1.0 - (1.0 - x0) * (1.0 - x0); x1 = 1.0 - (1.0 - x1) * (1.0 - x1); float ds = (se - s0) * (x1 - x0), s = mix(s0, se, 0.5 * (x0 + x1)); vec3 p = pp + d * s; float r = length(p), m = dot(p, uSun) / r, e = exp(-(max(r, 1.0) - 1.0) / H); od += e * ds * 0.5; vec3 T = exp(-(BR + BM) * od) * sunAt(max(r, 1.0), m) * e * ds; sum += T; mie += T; od += e * ds * 0.5; }
-    float odN = od; if (far > 0.0) for (int i = 0; i < NS; i++) { float x0 = float(i) / float(NS), x1 = float(i + 1) / float(NS); x0 *= x0; x1 *= x1; float ds = -s0 * (x1 - x0) * far, s = -s0 * 0.5 * (x0 + x1); vec3 p = pp + d * s; float r = length(p), m = dot(p, uSun) / r, e = exp(-(max(r, 1.0) - 1.0) / H); od += e * ds * 0.5; vec3 T = exp(-(BR + BM) * od) * sunAt(max(r, 1.0), m) * e * ds; sum += T; od += e * ds * 0.5; }
+    float se = min(sHit, 0.0), s0 = ip > 1.0 - w ? -2.7 * sqrt(ip * H) : -sqrt(max(0.0, (1.0 + 5.5 * H) * (1.0 + 5.5 * H) - ip * ip)); s0 = min(s0, -sqrt(max(0.0, (1.0 + 5.5 * H) * (1.0 + 5.5 * H) - ip * ip))); float sOut = -s0; s0 = max(s0, b); float sIn = max(0.0, b); vec3 sum = vec3(0.0); float od = 0.0, odM = 0.0; vec3 mie = vec3(0.0);
+    if (se > s0) for (int i = 0; i < NS; i++) { float x0 = float(i) / float(NS), x1 = float(i + 1) / float(NS); x0 = 1.0 - (1.0 - x0) * (1.0 - x0); x1 = 1.0 - (1.0 - x1) * (1.0 - x1); float ds = (se - s0) * (x1 - x0), s = mix(s0, se, 0.5 * (x0 + x1)); vec3 p = pp + d * s; float r = length(p), m = dot(p, uSun) / r, e = exp(-(max(r, 1.0) - 1.0) / H); od += e * ds * 0.5; vec3 T = exp(-(BR + BM) * od) * sunAt(max(r, 1.0), m) * e * ds; sum += T; mie += T; od += e * ds * 0.5; }
+    float odN = od; if (far > 0.0) for (int i = 0; i < NS; i++) { float x0 = float(i) / float(NS), x1 = float(i + 1) / float(NS); x0 *= x0; x1 *= x1; float ds = max(0.0, sOut - sIn) * (x1 - x0) * far, s = mix(sIn, sOut, 0.5 * (x0 + x1)); vec3 p = pp + d * s; float r = length(p), m = dot(p, uSun) / r, e = exp(-(max(r, 1.0) - 1.0) / H); od += e * ds * 0.5; vec3 T = exp(-(BR + BM) * od) * sunAt(max(r, 1.0), m) * e * ds; sum += T; od += e * ds * 0.5; }
     float ph = 0.75 * (1.0 + cs * cs), gM = 0.80, pm = (1.0 - gM * gM) / pow(1.0 + gM * gM - 2.0 * gM * cs, 1.5); vec3 inS = sum * (BR * ph * 0.205 + vec3(BM) * pm * 0.11) * AIRSUN * mix(1.22, 0.46, cover * smoothstep(0.0, 0.42, 1.0 - ip)), Tv = exp(-(BR + BM) * od);
     vec3 night = vec3(0.0); { float hh = (ip - 1.0) / H, mt = dot(pp / ip, uSun); night = vec3(0.105, 0.170, 0.115) * exp(-(hh - 5.4) * (hh - 5.4) * 0.34) * smoothstep(0.05, -0.55, mt) * (0.55 + 0.45 * sin(atan(d.x, -d.z) * 3.0 + 1.1)) * 0.055 * uNight * uNear * far; }      // the night air has a breath of green in it, more here, less there; not seen from far off
     vec3 col = ground * cover * exp(-(BR * 0.8 + BM) * odN) + inS + night;
