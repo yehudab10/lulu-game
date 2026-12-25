@@ -29,5 +29,190 @@ presses anything at the wrong moment, and the game's own test stories played aga
 - `houseitems` "twice quickly", `bossnaptwo`: red only because the interruption fell between two quick presses / paused one of two friends. The boss's scene goes on alone after 5 s.
 - `km101` "no bubble on the belt" (measured in the frames right after the phone was turned), `misradarrive` (the test holds a key the whole way; it's let go when the app is put away): the interruption, not the game.
 
-## Every feature: played how, when, what was found
-(filled from the runs; an empty row is not played yet)
+## Every feature: played how, what was found
+Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a script with a player's interruptions in it, not by hand. An empty row is not played yet.
+
+| feature | |
+|---|---|
+| abroad | hotel elevator, the ride menu sideways: fine; the stalled card, fixed (4) |
+| accounts |  |
+| adspend |  |
+| airport |  |
+| alive |  |
+| animals |  |
+| apps |  |
+| appschool | 1 of its stories replayed with interruptions, nothing broke |
+| arcade |  |
+| arrivals |  |
+| artblock |  |
+| atmos |  |
+| bank |  |
+| banter |  |
+| bigidea |  |
+| bigjobs |  |
+| bigshot | 5 of its stories replayed with interruptions, nothing broke |
+| bossnap | 6 of its stories replayed with interruptions (looked at: bossnaptwo); two players, one pauses: goes on alone, fine |
+| broadway | 9 of its stories replayed with interruptions, nothing broke |
+| bugreport |  |
+| bunker | 7 of its stories replayed with interruptions, nothing broke |
+| buzz |  |
+| calm |  |
+| cameos | salon by hand and by the restless finger: no way out without new hair, fixed (14) |
+| cameras |  |
+| campus | 1 of its stories replayed with interruptions, nothing broke |
+| carcare |  |
+| cardoors | 2 of its stories replayed with interruptions, nothing broke |
+| careers |  |
+| cars |  |
+| casino | 5 of its stories replayed with interruptions, nothing broke; by hand, desktop and phone: table wiped by the pause menu, fixed (6) |
+| chopper | 7 of its stories replayed with interruptions, nothing broke |
+| cinema | 8 of its stories replayed with interruptions, nothing broke |
+| cityhall |  |
+| clothes | 1 of its stories replayed with interruptions, nothing broke |
+| coach | 1 of its stories replayed with interruptions, nothing broke; gossip, fixed (10) |
+| comedy | 1 of its stories replayed with interruptions, nothing broke |
+| community |  |
+| computer | 12 of its stories replayed with interruptions, nothing broke |
+| coney | 2 of its stories replayed with interruptions, nothing broke |
+| coneypark | 3 of its stories replayed with interruptions, nothing broke |
+| connect |  |
+| corporate |  |
+| crime |  |
+| deadsea | 2 of its stories replayed with interruptions, nothing broke |
+| dealers |  |
+| decor |  |
+| dina |  |
+| dinner | 1 of its stories replayed with interruptions, nothing broke |
+| dmv |  |
+| drlulu | 7 of its stories replayed with interruptions, nothing broke |
+| dualsense |  |
+| earn |  |
+| estate |  |
+| evil | 7 of its stories replayed with interruptions, nothing broke |
+| exits |  |
+| family |  |
+| farm |  |
+| fedprison |  |
+| feds |  |
+| feel |  |
+| finance | 1 of its stories replayed with interruptions, nothing broke |
+| foot |  |
+| fresh |  |
+| friends |  |
+| fuel |  |
+| gala | 2 of its stories replayed with interruptions, nothing broke |
+| gallery | 3 of its stories replayed with interruptions, nothing broke |
+| garage |  |
+| gone |  |
+| goodfor |  |
+| guys | 2 of its stories replayed with interruptions, nothing broke |
+| hands | 8 of its stories replayed with interruptions, nothing broke |
+| heist |  |
+| highlife |  |
+| highwaylook |  |
+| homes |  |
+| horizon |  |
+| hotel |  |
+| houseitems | 1 of its stories replayed with interruptions (looked at: houseitems) |
+| hungry | 10 of its stories replayed with interruptions, nothing broke |
+| hustle |  |
+| ilbeach |  |
+| ilhotel |  |
+| ilstreet |  |
+| iltrouble |  |
+| impound |  |
+| install |  |
+| insure | 3 of its stories replayed with interruptions, nothing broke |
+| interiors | about 85 rooms walked into, every ✋ pressed; dance (3), name plate (13), fixed |
+| ipo |  |
+| jerusalem |  |
+| jewels | 6 of its stories replayed with interruptions, nothing broke |
+| journey |  |
+| km101 | 1 of its stories replayed with interruptions (looked at: km101); see above: fine |
+| kugel | 1 of its stories replayed with interruptions, nothing broke |
+| landlady |  |
+| landmarks |  |
+| lanes |  |
+| latelulu | 1 of its stories replayed with interruptions, nothing broke |
+| law |  |
+| life |  |
+| looktest |  |
+| lottery | 1 of its stories replayed with interruptions, nothing broke |
+| lulu |  |
+| manhattan |  |
+| market | 1 of its stories replayed with interruptions, nothing broke |
+| memory |  |
+| meta | Back tapped twice in Quests / Scrapbook, fixed (11) |
+| misrad | 5 of its stories replayed with interruptions, nothing broke |
+| missing |  |
+| moves |  |
+| multiplayer |  |
+| native |  |
+| netping |  |
+| nozoom | 1 of its stories replayed with interruptions, nothing broke |
+| onegame | 1 of its stories replayed with interruptions, nothing broke; a new player's first minutes at 375x667: fine |
+| oneinch | 1 of its stories replayed with interruptions, nothing broke |
+| onpaper | 1 of its stories replayed with interruptions, nothing broke |
+| openworld |  |
+| outwork |  |
+| parking |  |
+| partners |  |
+| party |  |
+| perks | darts have a way out (3) |
+| pets | 1 of its stories replayed with interruptions, nothing broke |
+| phone | 3 of its stories replayed with interruptions (looked at: phonesimple); every page at 375x667 and 667x375; dead phone after the camera, fixed (12) |
+| phonestore | 3 of its stories replayed with interruptions, nothing broke |
+| pins | 1 of its stories replayed with interruptions, nothing broke |
+| places | hearing left mid-sentence, fixed (5) |
+| play |  |
+| playershops |  |
+| power |  |
+| props |  |
+| purpose |  |
+| qtrain | 6 of its stories replayed with interruptions, nothing broke |
+| react |  |
+| realestate |  |
+| regulars |  |
+| rental |  |
+| repairs |  |
+| richcrime | 8 of its stories replayed with interruptions, nothing broke |
+| rides |  |
+| roadevents |  |
+| roadster |  |
+| robbery |  |
+| roll |  |
+| route |  |
+| ruckus | 3 of its stories replayed with interruptions, nothing broke |
+| scandal |  |
+| seasons |  |
+| secretary | 1 of its stories replayed with interruptions, nothing broke |
+| secrets |  |
+| sem |  |
+| shabbos |  |
+| sherut |  |
+| shops |  |
+| shul |  |
+| soldiers |  |
+| stocks |  |
+| storefronts |  |
+| streets |  |
+| subway |  |
+| tamper |  |
+| telaviv |  |
+| timessq |  |
+| together |  |
+| town |  |
+| trade |  |
+| underworld |  |
+| unstuck | 1 of its stories replayed with interruptions, nothing broke; the card between two places, fixed (4) |
+| usables | 2 of its stories replayed with interruptions, nothing broke |
+| useit | 1 of its stories replayed with interruptions, nothing broke |
+| vanish |  |
+| wallst |  |
+| weave |  |
+| whatsnew |  |
+| works |  |
+| world |  |
+| wrecks |  |
+| yacht |  |
+| yeshiva |  |
