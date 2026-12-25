@@ -29,6 +29,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
     **What's new** ended in half a sentence. **Garage** said "You have 7 cars. to switch." on a phone.
 14. **With fingers, a page whose only button is Back opened scrolled to its end** (Side Jobs, sideways). A new screen starts at its top (`hud.js › showScreen`).
 15. **My stuff and the computer's Books** showed the picture of Trade and of her secretary twice (`phone/inbox.js › pinRow`; check in `phonerich`).
+16. **Out of prison by phone, and stuck on the title screen.** Inside the federal camp, 📱 My home › "Go there now" (and the town car, for 120 coins)
+    opened the locked room and dropped her on the title, still serving. A locked room opens for no ride now (`interiors/engine.js › leave`), the
+    house says why, the car takes no coins, and whoever ends up outside mid-sentence is fetched back (`fedprison/index.js`; check in `fedprison`).
 
 ## Looked at, not a bug
 - "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
@@ -100,7 +103,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | exits | | |
 | family | | |
 | farm | | |
-| fedprison | read whole; reloads | nothing wrong so far |
+| fedprison | read whole; the ride in, the search, 17 spots and the phone inside played; reloads | 16 |
 | feds | | |
 | feel | | |
 | finance | | |
@@ -116,7 +119,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | guys | | |
 | hands | | |
 | heist | | |
-| highlife | | |
+| highlife | Mr. Zeitlin by taps; the town car | 16 |
 | highwaylook | | |
 | homes | only her notes in the phone | 11 |
 | horizon | | |

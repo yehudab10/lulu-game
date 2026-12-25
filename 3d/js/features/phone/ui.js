@@ -338,7 +338,7 @@ export function phoneToast(text) {
 let tapAt = -1e9;
 for (const ev of ["click", "keydown"]) window.addEventListener(ev, () => { tapAt = performance.now(); }, true);
 H.setMenuToast((text, key, prio) => {
-    if (!PH.open || (prio < 2 && performance.now() - tapAt > 400)) return;
+    if (!PH.open || performance.now() - tapAt > (prio < 2 ? 400 : 1500) || !document.getElementById("lpApp")) return;      // (news from the world, "First time here +25", waits till the phone is away, as before)
     phoneToast(text);
     setTimeout(() => { if (PH.open) H.dropToast(key); }, 1200);
 });

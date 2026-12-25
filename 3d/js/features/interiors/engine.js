@@ -1010,6 +1010,7 @@ export class Room {
         if (i === 0) this.leave();
     }
     async leave() {
+        if (this.def.locked && this.def.locked(this)) return void this.askLeave();      // (…nor by a ride she sent for on the phone: it says why, and she stays)
         if (this.leaving || this.disposed) return;
         if (this.def.beforeLeave) {
             this.busy = true;
