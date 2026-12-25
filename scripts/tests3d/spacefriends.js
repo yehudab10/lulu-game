@@ -1,9 +1,9 @@
 // 👯 features/space/after/friends.js: a couch for a friend, a microphone for the others. First one page and a friend made of numbers (what's read is checked, who can and who can't, the wait for the straps, the same second,
-// a friend who gets out, sleeps, goes ahead); then two real pages in one group on the local relay. Pictures: SPACE_SHOTS=<dir>
+// a friend who gets out, sleeps, goes ahead); then two real pages in one group on the local relay. Pictures: SPACE_SHOTS=<dir>. SPACE_TIER=medium, SPACE_PART=one|two
 const LIB = require("../space/ridelib.js"), path = require("path"), { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
 const PORT = 29000 + ((process.pid + 977) % 20000), FR = "ctx.space.after.debug.Friends", F = `${FR}.F`, SHOTS = process.env.SPACE_SHOTS || "", ONLY = process.env.SPACE_PART || "";
 const Q = `&space=1&enable=party,openworld,friends,together,space,roadster,atmos,town,world,feel,foot,interiors,law&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
-const S2 = { totalCoins: 500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, S3 = { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } };
+const S2 = { totalCoins: 500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, S3 = { settings: { quality: process.env.SPACE_TIER || "low" }, f: { meta: { tutorialDone: true } } };
 module.exports = {
   name: "spacefriends", fast: "real", query: Q, viewport: { width: 844, height: 390 }, save2d: Object.assign({}, S2, { mpName: "Asker" }), save3d: S3,
   async run(t) {

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { ctx, emit } from "../../../core/ctx.js";
 import { input, rumble } from "../../../input.js";
 import { Parts } from "../site/parts.js";
-import { clamp, door, go, mix, once, press, sky, sm, tall, orbit, phases as PH } from "./ride.js";
+import { clamp, door, go, mix, once, press, sky, sm, tall, orbit, phases as PH } from "./trip.js";
 import { L as W, RIDE } from "./orbit-data.js";
 import { ANT, HOOK, HALF, LOCK, OUT, DOCK } from "./station.js";
 import { Float } from "./float.js";

@@ -19,6 +19,9 @@ const L = require("../looktest/lib.js"), path = require("path"), A = process.arg
       await at(`r.fl.c.set(S.ANT.x + 0.62, S.ANT.y - 0.5, 0.9)`); await K.step(0.3, undefined, false); await tap(); await K.step(1.2, undefined, false); await K.hold(true); await K.step(4, `r => r.job0 && r.job0.k > 0.77`, false); if (i === 0) await pic("bolt"); await K.hold(false); await K.step(0.4, undefined, false); }
     console.log("the antenna:", JSON.stringify(await g(`${on}.job`)));
   }
-  await K.step(1, undefined, false); await K.home(); await K.until(`r.phase === "field"`, "the field"); await pic("field"); await K.until("false", "over"); await s.frames(10); await pic("talk"); await talk(200); await s.frames(10); await pic("paid");
+  if (!none) await K.until(`r.phase === "walk"`, "both hands free", false, 40).catch(e => console.log(String(e)));
+  const where = () => g(`(r => r && JSON.stringify({ p: r.phase, at: r.at, T: Math.round(r.T), t: Math.round(r.t), leaving: !!r.leaving, word: r.word, stage: r.job0 && r.job0.stage }))(${on})`); console.log("before home", await where());
+  for (let i = 0; i < 12 && !(await g(`!${on} || !!${on}.re`)); i++) { await K.home(); await K.step(6, `r => !!r.re`); if (i % 3 === 0) console.log("  ", i, await where()); }
+  await K.until(`r.phase === "field"`, "the field", "auto", 200).catch(async e => { console.log(String(e), await where()); throw e; }); await pic("field"); await K.until("false", "over"); await s.frames(10); await pic("talk"); await talk(200); await s.frames(10); await pic("paid");
   console.log(JSON.stringify(await g(`({ shift: window.__r, paid: ctx.highlife.debug.purse() - ${c0}, flown: ${B}.S.flown, said: window.__said, st: ctx.state, shiftOn: ctx.careers.onShift(), script: !!ctx.foot.debug.F.script, view: !!ctx.view, stands: ctx.careers.debug.S().roles.space })`))); if (s.errors.length) console.log("ERRORS", s.errors.slice(0, 5)); await s.close();
 })().catch(e => { console.error(String(e && e.stack || e)); process.exit(1); });
