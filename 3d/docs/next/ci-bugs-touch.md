@@ -19,6 +19,9 @@ presses anything at the wrong moment, and the game's own test stories played aga
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
+- Kilometer 101, LEAVE does nothing: only when a test puts her there from a street at home (the van asks "Where to?" by `ctx.abroad.at`). A real visit always has it.
+- `houseitems` "twice quickly", `bossnaptwo`: red only because the interruption fell between two quick presses / paused one of two friends. The boss's scene goes on alone after 5 s.
+- Fixed after slice 1: the room's name plate came up over somebody's words after the pause menu (`interiors/engine.js › signFree`; `roomuse`).
 
 ## Every feature: played how, when, what was found
 (filled from the runs; an empty row is not played yet)
