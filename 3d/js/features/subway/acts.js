@@ -6,7 +6,7 @@
 //   d.focus = where the lens leans to while they talk (car.js › lens)
 import * as THREE from "three";
 import { ctx, on, emit, pick } from "../../core/ctx.js";
-import { saveSoon } from "../../core/save.js";
+import { saveSoon, wallet } from "../../core/save.js";
 import { ACTS, RARITY, NEXTCAR, TOWNTALK } from "./acts-data.js";
 import { PROPS } from "./acts-props.js";
 import { S } from "./fare.js";
@@ -36,7 +36,7 @@ const somebody = (key, h, holy) => { const l = ACTS.filter(a => a.tier === "odd"
 export const actFor = (key, h, holy) => castOf(key, h, holy) || (DBG.act === undefined && wanted() ? somebody(key, h, holy) : null);
 /** What the conductor knows about her: true things, said as if anybody could see them. */
 function fact() {
-    const n = ctx.wallet && ctx.wallet.coins != null ? ctx.wallet.coins : null, L = [];
+    const n = wallet.coins, L = [];
     if (S.hops > 2) L.push("She has gone over a turnstile. More than twice. Lovely form.");
     if (S.owes) L.push("She owes two coins to a woman in a booth. The woman isn't worried. The woman keeps a list.");
     if (n != null) L.push(n < 20 ? "She has very few coins, and she's holding them very tightly." : n > 3000 ? "She has a great many coins, and one sock with a hole. She knows which." : "She's got enough for a knish. She's been thinking about the knish.");

@@ -427,6 +427,8 @@ module.exports = {
       // no wall (ci/limits): pricey rented homes — vacancies + upkeep/tax per house; each one still adds (golden rule 14 › More never makes less)
       const cap = await g(`(() => { const R = ctx.realestate, reg = R.registry, S = R.debug.S; const ids = []; for (let k = 0; k < 8; k++) { const id = "lakewood:cap" + k; if (reg.claim(id, { town: "nowhere", address: "#" + k, price: 30000, paid: 0 }).ok) { ids.push(id); S.rent[id] = { tenant: 0, since: 0, pile: 0 }; } } const total = R.rentToday().reduce((a, r) => a + r.n, 0); for (const id of ids) { reg.release(id, "test"); delete S.rent[id]; } return { n: ids.length + 1, total }; })()`);
       t.check("no wall (ci/limits): nine pricey rented homes — the upkeep + property tax grow with each house, yet more never makes less (each still adds: between one house's rent and nine's)", cap.total > 300 * 0.9 && cap.total < 9 * 300 * 0.95, JSON.stringify(cap));
+      const left = await g(`(() => { const R = ctx.realestate, id = ${JSON.stringify(homeId)}, r = R.debug.S.rent[id]; r.pile = 77; R.tenantOut(id); R.findTenant(id); const n = R.rentPile(id); r.pile = 0; R.debug.S.rent[id].pile = 0; return n; })()`);
+      t.check("a new tenant before she's been to the mailbox: what the last one left is still in it", left === 77, String(left));
       await g(`(ctx.realestate.tenantOut(${JSON.stringify(homeId)}), true)`);
     });
     await step("selling", async () => {

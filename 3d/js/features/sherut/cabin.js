@@ -154,7 +154,7 @@ async function script(rt) {
     const d = rt.data, C = R.cur, until = async u => { while (d.t / d.time < u) await pause(rt, 0.25); };
     d.time = C.time; d.busy = 0; await Promise.resolve();
     shot(d, "road"); await pause(rt, 3.4); shot(d, "her");
-    await line(rt, "driver", pick(L.start[C.from] || L.start.any));
+    await line(rt, "driver", pick(L.start[C.to] || L.start.any));
     if (C.tenth && rt.byId[C.tenth]) await line(rt, C.tenth, PEOPLE[C.tenth].go);
     // somebody remembers her
     const old = d.ids.filter(id => S.mem[id] && id !== C.tenth); if (S.mem.driver) old.push("driver");

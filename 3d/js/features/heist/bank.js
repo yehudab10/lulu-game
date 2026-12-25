@@ -49,6 +49,8 @@ const def = defineInterior({
         // 🏛️ set-dressed (ci/roomdress): the name in gold, panels, an island, the loan desk, rates, pendants — bank-set.js
         try { yield* dressBank(rt); } catch (e) { console.error("[bank] dress", e); }
 
+        // (the teller's window is GLASS: the model's pane is a solid board. Nobody at the counter saw her, and a chat was filmed down its brass rail)
+        rt.root.traverse(o => { if (!o.isMesh || !o.material || o.material.name !== "GlassBank") return; const m = o.material = rt.own(o.material.clone()); m.transparent = true; m.opacity = 0.22; m.depthWrite = false; o.castShadow = false; });
         try { furniture(rt); } catch (e) { console.error("[bank] furniture", e); }
         // ── people ──
         rt.person("teller", "heistTeller", "teller", { name: "The Teller", collide: false });
@@ -193,9 +195,9 @@ const TOWN_INTERIORS = new Set(["richOffice", "richIsland", "richStudio", "yacht
 // from this town's street (or reached from another room) is IN the town — whatever its id. The list above only still
 // matters for a room that opens while she isn't on foot here (driving, a cutscene); a new walk-in room needs no entry
 // on it. (Leaving "quietly" from a stand-alone town — Manhattan — put her past its exit on the highway.)
-on("state", ({ from, to, data }) => {
+on("state", ({ to, data }) => {
     if (to !== "interior" || !inTown() || (data && TOWN_INTERIORS.has(data.id)) || !ctx.town.leave) return;
-    if ((from === "footRun" || from === "interior") && ctx.foot && ctx.foot.active) return;
+    if (ctx.foot && ctx.foot.active) return;       // (whatever stood between two rooms: down Tunkel's stairs, through to the pet show, the town was gone when she came out)
     // (…and a room somebody DROVE her to that puts her back where she was — `from: "car"`, features/highlife's town car: at
     //  her wheel in Midwood / Manhattan the town packed itself away under her car and she came out on the highway)
     if (data && data.from === "car") return;

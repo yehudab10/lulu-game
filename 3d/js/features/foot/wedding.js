@@ -295,6 +295,7 @@ function setPrompt(main, sub, bob = true) {
     if (W.prm !== html) { W.prm = html; $(".prm").innerHTML = html; $(".prm").classList.toggle("bob", bob); }
 }
 
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("footWedding"); });       // (the ballroom is on a town street: she came out of the wedding on the highway)
 registerState("footWedding", {
     hud: false, touch: false, pausable: true, world: false, driving: false,
     enter(opts = {}) {

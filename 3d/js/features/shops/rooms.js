@@ -63,6 +63,7 @@ function openMenu(rt, R, kind, focus) {
         return `${kit.punchRow(kind)}${gd ? (off.special ? `<span class="sp-today"> · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b></span>` : `<span class="sp-today"> · ⭐ today's special (${gd.icon}) is gone</span>`) : ""} · <small>🕐 ${kit.todayLine(kind)}</small>`;
     };
     return rt.runMode({
+        orbit: true,       // (a price card, not a mini-game: the lens flew 11 m back and the whole counter was a stamp on a phone)
         start() {
             // (ci/freedom: 🤏 Pocket it + 💸 pay what she owes — lift.js, the room's version: he stands between her and the door)
             const buttons = LF.buttons({ place: kind, start: gd => {

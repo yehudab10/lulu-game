@@ -394,8 +394,10 @@ export function railRun(tr, t) { const R = tr.prof || (tr.prof = railProfile(tr)
 /** The train of `trs` that way that stands at local z zc now, or gets there first → it | null. */
 export function railNext(trs, dir, zc, t) { let best = null, e0 = Infinity; for (const tr of trs) if (tr.cfg.local && tr.cfg.dir === dir) { const e = railEta(tr, zc, t); if (!best || e < e0) { best = tr; e0 = e; } } return best; }
 /** 🌍 Where train tr is at world time t (s): { on (running), z, v, dwell } — the same on every screen. */
+/** Jerusalem's tram keeps Shabbos and Yom Tov by Israel's clock (`rests` in the town's data): "Listen. No tram.", she says there, and one drove past. */
+export const rests = tr => { try { return !!(tr.cfg && tr.cfg.rests && ctx.il && ctx.il.shabbosIL()); } catch (e) { return false; } };
 export function railAt(tr, t, o = {}) {
-    if (tr.cfg && tr.cfg.weekdays && !weekday()) { o.on = false; return o; }       // (the B: weekdays only)
+    if (tr.cfg && ((tr.cfg.weekdays && !weekday()) || rests(tr))) { o.on = false; return o; }       // (the B: weekdays only)
     const R = tr.prof || (tr.prof = railProfile(tr)), ph = ((t + R.off) % R.P + R.P) % R.P;
     o.on = ph < R.dur;
     if (!o.on) return o;
