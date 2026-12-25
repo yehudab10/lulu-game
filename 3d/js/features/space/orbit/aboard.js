@@ -6,10 +6,10 @@ import { spawnPerson } from "../../../core/people.js";
 import { input, rumble } from "../../../input.js";
 import { PAINT, WHO } from "../data.js";
 import { Parts } from "../site/parts.js";
-import { clamp, door, go, later, lulu, mix, once, one, order, press, say, sm, SHOT, tall, orbit, phases as PH, setHome, setOnward } from "./ride.js";
+import { clamp, door, go, later, lulu, tale, mix, once, one, order, press, say, sm, SHOT, tall, orbit, phases as PH, setHome, setOnward } from "./ride.js";
 import { homeNow } from "./home.js"; 
 import { L as W } from "./orbit-data.js";
-import { makeStation, parts, HALF, R, SPOT, DOCK } from "./station.js";
+import { stationSteps, parts, HALF, R, SPOT, DOCK } from "./station.js";
 import { makeScope, HOME_AT } from "./scope.js";
 import { Actor } from "./actor.js";
 import { Float } from "./float.js";
@@ -20,11 +20,11 @@ import { wire } from "./walk.js";
 
 const V3 = THREE.Vector3, _v = new V3(), _w = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new V3(), _e = new THREE.Euler(), X0 = 3.45 - DOCK.x, L = W.st;
 void inRoom;
-later.push((r, slice, step) => build(r, slice, step));
+later.push((r, slice, step, grow) => build(r, slice, step, grow));
 /** Made while she straps in, a piece a frame. */
-export async function build(r, slice, step) {
-    const t = (ctx.gfx && ctx.gfx.tier) || "medium", geo = {}; await slice(); step("st-in", () => { geo.inn = parts.inside(t); }); await slice(); step("st-out", () => { geo.out = parts.outside(t); }); await slice(); if (r.over) { geo.inn.dispose(); geo.out.dispose(); return; }
-    step("st", () => { const S = r.stn = makeStation({ tier: t, pane: r.cab.pane, geo }); S.g.visible = false; S.g.userData.warmIn = ctx.scene; ctx.scene.add(S.g); r.trash.push(S); }); await slice(); if (r.over) return; step("vayter", () => { r.V = vayter(r); }); await slice(); if (r.over) return; const sc = await makeScope(slice); if (r.over) { sc.dispose(); return; } r.sc = sc; r.trash.push(sc); await slice(); step("soup", () => { r.soup = soup(r); });
+export async function build(r, slice, step, grow) {
+    const t = (ctx.gfx && ctx.gfx.tier) || "medium", geo = {}; await slice(); geo.inn = await grow("st-in", parts.inside(t)); await slice(); geo.out = await grow("st-out", parts.outside(t)); await slice(); if (r.over) { geo.inn.dispose(); geo.out.dispose(); return; }
+    const made = await grow("st", stationSteps({ tier: t, pane: r.cab.pane, geo })); if (r.over) { made.dispose(); return; } step("st-put", () => { const S = r.stn = made; S.g.visible = false; S.g.userData.warmIn = ctx.scene; ctx.scene.add(S.g); r.trash.push(S); }); await slice(); if (r.over) return; step("vayter", () => { r.V = vayter(r); }); await slice(); if (r.over) return; const sc = await makeScope(slice); if (r.over) { sc.dispose(); return; } r.sc = sc; r.trash.push(sc); await slice(); step("soup", () => { r.soup = soup(r); });
 }
 function vayter(r) {
     const w = WHO.vayter, p = spawnPerson(w.key, { colors: w.colors }), own = [], U = r.stn.L; p.obj.name = "Space_Vayter"; p.obj.traverse(o => { if (!o.isMesh) return; const f = m => { const q = m.clone(); if (m.onBeforeCompile) q.onBeforeCompile = m.onBeforeCompile; own.push(q); return roomMat(q, U, { id: "her" }); }; o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); o.castShadow = o.receiveShadow = false; o.frustumCulled = false; });
@@ -53,7 +53,7 @@ export function host(r, dt, eyeTo) {
 const upright = (r, yaw) => { r.V.want.setFromEuler(_e.set(0.1, yaw, 0, "YXZ")); };
 
 // ── coming in ──
-setOnward(r => { if (!r.stn || !r.V || !r.soup) return false; r.door0 = r.cab.group; r.stn.g.visible = true; r.stn.inn.visible = true; r.stn.out.visible = true; r.stn.shut(0); r.stn.doors(0); r.stn.outer(0); r.out.room.add(r.stn.g); r.stn.g.position.set(3.2, 3.4, -120); r.out.scene.add(r.sc.mesh); document.body.classList.remove("sp-bare"); go(r, "dock"); return true; });
+setOnward(r => { if (!r.stn || !r.V || !r.soup) return false; r.door0 = r.cab.group; r.stn.g.visible = true; r.stn.inn.visible = true; r.stn.out.visible = true; r.stn.shut(0); r.stn.doors(0); r.stn.outer(0); r.out.room.add(r.stn.g); r.stn.g.position.set(3.2, 3.4, -120); r.out.scene.add(r.sc.mesh); r.sun.to = 0.62; r.sun.go = 2; document.body.classList.remove("sp-bare"); go(r, "dock"); return true; });
 PH.dock = (r, dt) => {
     orbit(r, dt); const s = r.t, D = 15, u = clamp(s / D), k = 1 - Math.pow(1 - u, 2.6), t = tall(), g = r.stn.g; r.floaty += dt; g.position.set(mix(2.6, X0, sm(u * 1.5)), 3.2 * (1 - sm(u * 1.15)), -120 * (1 - k) + 0.02 * Math.sin(s)); g.rotation.set(0.16 * (1 - k), -0.42 * (1 - sm(u * 1.1)), 0.10 * (1 - k)); talking(r, dt); r.lens.reach = [0.5, 0.35]; r.lens.hand(dt, 1, 0.3); const f = r.lens.c; void f; const S = SHOT.window(t), b = Math.sin(s * 0.5); r.lens.shot(S[0], [mix(0.05, 0.75, sm((u - 0.55) / 0.4)), 0.30, -3.1], S[2], 0.6); r.her.obj.position.set(r.gp.x, r.gp.y + 0.03 * b, r.gp.z);
     if (s > 1.2) once(r, "dk0", () => chat(r, ["L", L.see], ["R", L.radio])); r.shake = 0; if (u >= 1) { const e = Math.exp(-(s - D) * 5); r.shake = 0.55 * e; once(r, "bump", () => { Hum.thunk(0.35); Hum.knock(0.12); rumble(0.5, 0.6, 160); r.cab.kugel.v.set(0.2, 0.15, 0.1); g.position.set(X0, 0, 0); g.rotation.set(0, 0, 0); }); g.position.set(X0, 0, 0); g.rotation.set(0, 0, 0); r.cab.swing(sm((s - D - 1.1) / 1.4)); if (s > D + 1.1) once(r, "hiss", () => { Hum.whoosh(0.08, 1.0); Hum.thunk(0.1); }); if (s > D + 2.3) { r.path = track0(r, false); go(r, "through"); } }
@@ -88,7 +88,7 @@ PH.room = (r, dt, P) => {
     life(r, dt); const F = r.fl, t = tall(); let best = null, bd = 1.15; for (const k in SP) { if (r.did[k] && SP[k].once) continue; const x = SP[k].label(r); if (!x) continue; const d = F.c.distanceTo(_v.fromArray(SPOT[k])); if (d < bd) { bd = d; best = [k, x]; } } press(r, best ? best[1] : r.roomT < 26 && r.roomT > 3 ? L.push : ""); door(r, W.home); document.body.classList.add("sp-steer");
     const hit = P.interact; if (hit && best) { press(r, ""); document.body.classList.remove("sp-steer"); r.did[best[0]] = r.did[best[0]] || (SP[best[0]].once ? 1 : 0); SP[best[0]].go(r); return; } if (hit && !F.kick) { Hum.whoosh(0.03, 0.4); rumble(0.08, 0.15, 60); }
     F.look(dt); F.step(dt, P.moveX || input.moveX || 0, P.moveY || input.moveY || 0, hit); F.put(r.her.obj); const s = F.s; r.act.set(s > 0.75 ? "fly" : "float", 1, 6); r.act.look.y += (0 - r.act.look.y) * dt; const [a, b] = F.eye(t); r.lens.in(r.stn.g); r.lens.reach = [0, 0]; r.lens.hand(dt); r.lens.lead = 0; r.lens.shot(a, b, t ? 72 : 62, 3.4);
-    if (r.roomT > 14 && quiet(r)) once(r, "tour", () => chat(r, ["V", L.tour])); if (r.roomT > 90 && quiet(r) && !r.did.sit) once(r, "sitme", () => chat(r, ["V", L.sitme]));
+    if (r.roomT > 14 && quiet(r)) once(r, "tour", () => { const q = tale("vayter"); chat(r, ["V", L.tour]); if (q) chat(r, ["V", q]); }); if (r.roomT > 90 && quiet(r) && !r.did.sit) once(r, "sitme", () => chat(r, ["V", L.sitme]));
 };
 /** Somewhere to be for a thing: she floats there and stays. */
 const stay = (r, dt, p, yaw, pitch, pose) => { const F = r.fl; F.hold = F.hold || { p: new V3(...p), yaw, pitch, k: 2.2 }; F.hold.p.set(...p); F.hold.yaw = yaw; F.hold.pitch = pitch; F.step(dt, 0, 0); F.put(r.her.obj); r.act.set(pose, 1, 7); };

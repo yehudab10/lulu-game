@@ -12,13 +12,15 @@ import { home as field } from "../place.js";
 import { PAINT, SHIP, SITE } from "../data.js";
 import { Parts } from "../site/parts.js";
 import { stop as siteQuiet } from "../site/sound.js";
-import { L, RIDE } from "./orbit-data.js";
-import { makeCabin, HATCH, R as ROOM, SEAT } from "./cabin.js";
+import { DAWN, L, RIDE } from "./orbit-data.js";
+import { sunStep } from "./orbit.js";
+import { cabinSteps, HATCH, R as ROOM, SEAT } from "./cabin.js";
 import { newLight, paint, under, eye } from "./room.js";
-import { suitUp } from "./suit.js";
+import { suitSteps } from "./suit.js";
+import { slow } from "./steps.js";
 import { Actor } from "./actor.js";
 import { Lens, calm } from "./lens.js";
-import { makeOutside } from "./outside.js";
+import { outsideSteps } from "./outside.js";
 import { makeBelow } from "./below.js";
 import * as Hum from "./hum.js";
 
@@ -30,12 +32,16 @@ const TW = SITE.tower, PAD = SITE.pad, CAP = PAD.y + SHIP.capsuleY, FLOOR = -1.7
 css("spaceRide", `body.sp-ride .foot-goal, body.sp-ride #footPad, body.sp-ride #padHint, body.sp-ride #tripLabel, body.sp-ride:not(.sp-steer) #stickZone, body.sp-ride #skipBtn { display: none !important; }
 body.sp-ride #hud > *:not(#toasts):not(#banner):not(.bottom):not(#spOut) { opacity: 0; transition: opacity .6s; pointer-events: none; } body.sp-ride #pauseBtn { opacity: .55 !important; pointer-events: auto !important; }
 #spOut { position: fixed; z-index: 45; left: calc(max(12px, env(safe-area-inset-left)) + 2px); top: calc(max(12px, env(safe-area-inset-top)) + 2px); border: none; border-radius: 999px; padding: 8px 14px; background: rgba(20,16,30,.42); color: #fff; font: 700 14px var(--font); opacity: 0; pointer-events: none; transition: opacity .5s; -webkit-tap-highlight-color: transparent; }
-#spOut.on { opacity: .82; pointer-events: auto; }`);
+#spOut.on { opacity: .82; pointer-events: auto; } body.sp-ride #coachOn { display: none !important; }
+body.sp-soft #spOut.on { opacity: .5; padding: 6px 11px; font-size: 12px; } body.sp-soft #prompt { font-size: 13px !important; padding: 6px 12px !important; opacity: .62 !important; transition: opacity .5s; } body.sp-soft #foot_hand { transform: scale(.72); opacity: .5 !important; transition: opacity .5s; }
+body.sp-soft.sp-look #spOut.on, body.sp-soft.sp-look #prompt, body.sp-soft.sp-look #foot_hand { opacity: 0 !important; }`);
 
 // ── words ──
 export const say = (r, who, t, s = 2.6, y = 0.42) => { if (!t || r.hushT > 0) return; try { ctx.foot.clearSay && ctx.foot.clearSay(who); ctx.foot.say(who, t, s, { own: true, y }); } catch (e) { /* nobody to say it over */ } };
 export const lulu = (r, t, s) => { if (!t) return; r.act.talk(Math.min(2.4, 0.4 + t.length * 0.05)); say(r, r.head, t, s, 0.28); }, tz = (r, t, s) => { if (t) Hum.pop(0.035); say(r, r.cab.speaker, t, s, 0.05); };
 export const once = (r, id, fn) => { if (r.said.has(id)) return false; r.said.add(id); fn && fn(); return true; };
+/** A line out of her own life on the ground (space/after/tales.js): "lulu" or "vayter" → the words, or null */
+export const tale = who => { try { const a = ctx.space.after, q = a && a.tale ? a.tale(who) : null; return q && q.line ? q.line : null; } catch (e) { return null; } };
 export const one = v => (Array.isArray(v) ? pick(v) : v);
 export function press(r, text, a = "interact") { const h = text ? `${glyph(a)} ${text}` : ""; if (r.press !== h) { r.press = h; r.word = text || ""; H.prompt(h); } }
 export function door(r, text) { let e = r.btn; if (!e) { e = r.btn = document.createElement("button"); e.id = "spOut"; e.type = "button"; e.onclick = ev => { ev.stopPropagation(); r.leave = true; }; document.body.appendChild(e); } if (r.btnT !== text) { r.btnT = text; if (text) e.innerHTML = `${glyph("back")} ${text}`; e.classList.toggle("on", !!text); } }
@@ -45,11 +51,11 @@ export function door(r, text) { let e = r.btn; if (!e) { e = r.btn = document.cr
 export const later = [];
 /** Her in the suit, the room, and what is outside of it: made in steps while the lift goes up, so no frame carries more than one of them. */
 async function prepare(r) {
-    const slice = () => new Promise(q => r.waits.push(q)), t = tier(); r.log = []; const step = (n, f) => { const a = performance.now(); f(); r.log.push([n, +(performance.now() - a).toFixed(1)]); };
-    await slice(); step("her", () => { r.her = spawnPerson("luluPerson"); r.her.obj.visible = false; r.her.obj.name = "Space_Lulu"; }); await slice(); step("suit", () => { r.suit = suitUp(r.her, r.hl, t); r.act = new Actor(r.her, 1); r.head = new THREE.Object3D(); r.head.name = "Space_say"; r.head.userData.atHead = false; ctx.scene.add(r.her.obj); }); r.dressed = true;
-    await slice(); step("curtain", () => { r.curt = curtain(r); }); await slice(); step("cabin", () => { r.cab = makeCabin({ tier: t }); r.cab.group.visible = false; r.cab.group.userData.warmIn = ctx.scene; order(r.cab.group, -6); ctx.scene.add(r.cab.group); r.cab.group.add(r.head); }); await slice(); step("punch", () => { r.punch = punch(); r.cab.group.add(r.punch); order(r.her.obj, -5); });
+    const slice = () => new Promise(q => r.waits.push(q)), t = tier(); r.log = []; const step = (n, f) => { const a = performance.now(); f(); r.log.push([n, +(performance.now() - a).toFixed(1)]); }, grow = async (n, g) => { let top = 0, sum = 0; const v = await slow(g, slice, ms => { top = Math.max(top, ms); sum += ms; }); r.log.push([n, +top.toFixed(1), +sum.toFixed(1)]); return v; };      // (name, its longest piece, all of it)
+    await slice(); step("her", () => { r.her = spawnPerson("luluPerson"); r.her.obj.visible = false; r.her.obj.name = "Space_Lulu"; }); await slice(); const sew = await grow("suit", suitSteps(r.her, r.hl, t)); if (r.over) { sew.dispose(); return; } step("dress", () => { r.suit = sew; r.act = new Actor(r.her, 1); r.head = new THREE.Object3D(); r.head.name = "Space_say"; r.head.userData.atHead = false; ctx.scene.add(r.her.obj); }); r.dressed = true;
+    await slice(); step("curtain", () => { r.curt = curtain(r); }); await slice(); const room = await grow("cabin", cabinSteps({ tier: t })); if (r.over) { room.dispose(); return; } step("cabin-in", () => { r.cab = room; r.cab.group.visible = false; r.cab.group.userData.warmIn = ctx.scene; order(r.cab.group, -6); ctx.scene.add(r.cab.group); r.cab.group.add(r.head); }); await slice(); step("punch", () => { r.punch = punch(); r.cab.group.add(r.punch); order(r.her.obj, -5); });
     r.land0 = await makeBelow(slice); r.land0.mesh.userData.warmIn = ctx.scene; if (r.over) r.land0.dispose(); else r.S.S.group.add(r.land0.mesh);
-    await slice(); step("outside", () => { r.out = makeOutside({ tier: t }); }); r.ready = 1; await r.out.load(slice); r.ready = 2; for (const f of later) { if (r.over) return; await f(r, slice, step); }
+    await slice(); const out = await grow("outside", outsideSteps({ tier: t })); if (r.over) { out.dispose(); return; } r.out = out; r.ready = 1; await r.out.load(slice); r.ready = 2; for (const f of later) { if (r.over) return; await f(r, slice, step, grow); } await slice(); step("kit", () => { r.suit.out(true); r.suit.out(false); });
 }
 export const order = (g, n) => g.traverse(o => { if (o.isMesh && !o.userData.sp) { o.renderOrder += n; o.userData.sp = 1; } });
 /** The hole in the capsule: the room is drawn first, then a lid nobody sees over the open hatch, and the hull stays out of what is behind it. */
@@ -74,7 +80,7 @@ export function start(o, done) {
 /** The clock everybody shares gets the second she leaves. */
 function book(r) { const c = ctx.space.clock; r.t0 = c.now() - r.T; c.book({ t0: r.t0, id: "ride", who: "Lulu", end: "go", crewed: true }); emit("space:book", { t0: r.t0 }); }
 export function finish(r, how = "home", why = "") {
-    if (RD.on !== r) return; RD.on = null; r.over = true; for (const q of r.waits.splice(0)) q(); for (const f of r.offs || []) f(); if (ctx.view && ctx.view.space) ctx.view = null; A.holdAll(false); Hum.stop(); Hum.give(); H.prompt(""); if (r.btn) r.btn.remove(); document.body.classList.remove("sp-ride", "sp-bare", "sp-steer");
+    if (RD.on !== r) return; RD.on = null; r.over = true; for (const q of r.waits.splice(0)) q(); for (const f of r.offs || []) f(); if (ctx.view && ctx.view.space) ctx.view = null; A.holdAll(false); Hum.stop(); Hum.give(); H.prompt(""); if (r.btn) r.btn.remove(); document.body.classList.remove("sp-ride", "sp-bare", "sp-steer", "sp-soft", "sp-look");
     veil(r, false); if (r.fog0 && ctx.scene.fog && ctx.scene.fog.far === r.fogF) { ctx.scene.fog.near = r.fog0[0]; ctx.scene.fog.far = r.fog0[1]; } const cam = ctx.camera, S = r.S; cam.near = r.near0; cam.far = r.far0; cam.fov = 60; cam.updateProjectionMatrix(); ctx.renderer.toneMappingExposure = r.exp0; ctx.space.site.release("ride"); ctx.space.site.lift(0); if (r.T < 0) { ctx.space.clock.book(null); emit("space:book", { t0: null }); }
     if (ctx.foot.clearSay) for (const a of [r.head, r.cab && r.cab.speaker, r.her && r.her.obj]) if (a) ctx.foot.clearSay(a);
     const free = () => { for (const x of r.trash) { try { x.dispose(); } catch (e) { console.error("[space ride] free", e); } } if (r.suit) r.suit.dispose(); if (r.her) { r.her.obj.removeFromParent(); if (r.her.dispose) r.her.dispose(); } if (r.cab) r.cab.dispose(); if (r.punch) { r.punch.traverse(m => { m.geometry.dispose(); m.material.dispose(); }); } if (r.curt) { r.curt.removeFromParent(); r.curt.geometry.dispose(); r.curt.material.dispose(); } if (r.pod) r.pod.dispose(); if (r.drop) r.drop.removeFromParent(); if (r.out) r.out.dispose(); r.ship.removeFromParent(); if (r.head) r.head.removeFromParent(); }; free();
@@ -107,9 +113,9 @@ function frame(r, dt, cam) {
     if (RD.on !== r || !cam) return; const S = r.S, inSpace = !!(ctx.view && ctx.view.space); r.frames = (r.frames || 0) + 1;
     if (r.cab) {
         const H = r.hull || (S.ship && S.ship.capsule); if (!inSpace && H) { (r.hull ? r.pod.g : S.ship.obj).updateWorldMatrix(true, true); H.matrixWorld.decompose(r.cab.group.position, r.cab.group.quaternion, _s); r.cab.group.updateMatrixWorld(true); }
-        light(r, inSpace); r.cab.glass.uWhite.value = r.whiteK != null ? r.whiteK : clamp(r.pr.white); r.cab.group.visible = !!r.open;
+        light(r, inSpace); { const G = r.cab.glass, x = r.T; let w = r.whiteK != null ? r.whiteK : clamp(r.pr.white); if (r.whiteK == null && !r.re && x > 23 && x < 31) w = x < T.swap ? Math.max(w, 0.42 * sm((x - 23.8) / 1.9)) : x < T.cloud1 - 0.75 ? 1 : 1 - Math.pow(clamp((x - T.cloud1 + 0.75) / 0.55), 1.5); r.cov = w; G.uWhite.value = w; G.uGo.value = (G.uGo.value + (r.re ? -0.8 : 1) * dt * mix(1, 1.5, w)) % 400; } r.cab.group.visible = !!r.open;
     }
-    veil(r, !inSpace && r.eyeIn && r.inside); country(r, inSpace, cam); r.lens.shake = r.shake != null ? r.shake : r.inside ? r.pr.shake : 0; r.lens.step(dt); r.lens.put(cam);
+    veil(r, !inSpace && r.eyeIn && r.inside); country(r, inSpace, cam); r.lens.shake = r.shake != null ? r.shake : r.inside ? r.pr.shake + (r.T < T.cut ? 0.45 * (r.cov || 0) : 0) : 0; r.lens.step(dt); r.lens.put(cam);
     if (r.cab && r.open) {
         const d = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(), inn = d < 3.62; r.eyeIn = inn; const H = r.hull || (S.ship && S.ship.capsule); if (H && !inSpace) H.visible = !inn; r.punch.visible = !inn && !inSpace; const near = r.hull && !inn ? clamp((d - 3.6) * 0.3, 0.05, 1) : inn || r.lens.frame === r.cab.group ? 0.05 : r.near0; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } r.cab.eye(cam); r.hl.uVR.value.copy(r.cab.L.uVR.value);
     } else if (!r.at && r.S.S) { eye(r.ol, cam, r.S.S.group); r.hl.uVR.value.copy(r.ol.uVR.value); }
@@ -128,12 +134,12 @@ function country(r, inSpace, cam) {
 const E0 = new THREE.Vector3(), SKY = new THREE.Vector3(), SUN = new THREE.Vector3(), WHITE = new THREE.Vector3(0.95, 0.98, 1.0);
 /** What comes in at the windows. In the world from the world's own sun and sky, in the cloud from everywhere, up there from the sun and from Earth. */
 function light(r, inSpace) {
-    const U = r.cab.L, g = r.cab.group, w = clamp(r.pr.white), sp = r.orb > 0 || inSpace, L0 = ctx.lights, fire = r.T < T.cut ? r.pr.flame : 0, wk = mix(1, 0.10, r.night) + 0; _q.copy(g.quaternion).invert();
+    const U = r.cab.L, g = r.cab.group, w = clamp(r.cov || 0), gust = 0.80 + 0.30 * Math.sin(r.T * 7.1) * Math.sin(r.T * 4.3 + 1) + 0.12 * Math.sin(r.T * 17), sp = r.orb > 0 || inSpace, L0 = ctx.lights, fire = r.T < T.cut ? r.pr.flame : 0, wk = mix(1, 0.10, r.night) + 0; _q.copy(g.quaternion).invert();
     if (!inSpace) { _w.copy(L0.sun.position); if (L0.sun.target) _w.sub(L0.sun.target.position); _w.normalize(); SUN.set(L0.sun.color.r, L0.sun.color.g, L0.sun.color.b).multiplyScalar(L0.sun.intensity * 0.72 * clamp(_w.y * 8)); SKY.set(L0.hemi.color.r, L0.hemi.color.g, L0.hemi.color.b).multiplyScalar(L0.hemi.intensity * 0.42); }
     else { const s = r.out.st, d = s.day; _w.copy(s.sun); SUN.set(s.sunC.x, s.sunC.y, s.sunC.z).multiplyScalar(2.75 * s.sunK); SKY.set(0.58, 0.88, 1.42).multiplyScalar(0.06 + 1.0 * d); }
-    r.sunR = (r.sunR || new THREE.Vector3()).copy(_w).applyQuaternion(_q); U.uRSun.value.copy(r.sunR); U.uRSunC.value.copy(SUN).multiplyScalar((1 - w) * (1 - w)); E0.copy(SKY).lerp(_v.copy(WHITE).multiplyScalar(1.5 * wk), w); U.uRWinC.value[0].copy(E0).multiplyScalar(1.15); U.uRWinC.value[1].copy(E0).multiplyScalar(0.6); U.uRWinC.value[2].copy(E0).multiplyScalar(inSpace ? mix(0.10, 1, w) : 0.8);
+    r.sunR = (r.sunR || new THREE.Vector3()).copy(_w).applyQuaternion(_q); U.uRSun.value.copy(r.sunR); U.uRSunC.value.copy(SUN).multiplyScalar((1 - w) * (1 - w)); if (w > 0.25 && !calm()) { const q = (r.T * 0.95) % 1, k = Math.sin(Math.PI * q); if (w > 0.6) { U.uRSun.value.set(0.10 + 0.25 * Math.sin(Math.floor(r.T * 0.95) * 2.4), mix(0.85, -0.45, q), -1).normalize(); U.uRSunC.value.set(1, 1, 1).multiplyScalar(1.7 * wk * k * k * sm((w - 0.6) / 0.3)); } } E0.copy(SKY).lerp(_v.copy(WHITE).multiplyScalar(2.1 * wk * gust), w); U.uRWinC.value[0].copy(E0).multiplyScalar(1.15); U.uRWinC.value[1].copy(E0).multiplyScalar(0.6); U.uRWinC.value[2].copy(E0).multiplyScalar(inSpace ? mix(0.10, 1, w) : 0.8);
     U.uRAmb.value.set(0.25, 0.232, 0.215).addScaledVector(E0, 0.085); const lamp = 1 - 0.35 * fire; U.uRLamp.value.set(1.25, 0.98, 0.64).multiplyScalar(lamp * (0.94 + 0.06 * Math.sin(r.secs * 19) * r.pr.shake)); const fl = fire * (0.8 + 0.2 * Math.sin(r.T * 41) * Math.sin(r.T * 27)); r.fk = clamp(1 - r.pr.y / 260) * fl;
-    U.uRWinC.value[0].x += r.fk * 1.5; U.uRWinC.value[0].y += r.fk * 0.66; U.uRWinC.value[0].z += r.fk * 0.16; U.uRWinC.value[1].x += r.fk * 1.1; U.uRWinC.value[1].y += r.fk * 0.48; r.cab.glass.uWhiteK.value = wk * 2.1; if (r.heat) { U.uRWinC.value[0].set(2.6, 0.95, 0.25).multiplyScalar(r.heat); U.uRWinC.value[1].set(2.2, 0.75, 0.2).multiplyScalar(r.heat); }
+    U.uRWinC.value[0].x += r.fk * 1.5; U.uRWinC.value[0].y += r.fk * 0.66; U.uRWinC.value[0].z += r.fk * 0.16; U.uRWinC.value[1].x += r.fk * 1.1; U.uRWinC.value[1].y += r.fk * 0.48; r.cab.glass.uWhiteK.value = wk * mix(1.55, 2.5, r.re ? 0.4 : sm((r.T - T.cloud0) / (T.cloud1 - 0.7 - T.cloud0))); if (r.heat) { U.uRWinC.value[0].set(2.6, 0.95, 0.25).multiplyScalar(r.heat); U.uRWinC.value[1].set(2.2, 0.75, 0.2).multiplyScalar(r.heat); }
     // under the open sky (the arm, the lift): the same function, open
     if (!inSpace) { const O = r.ol; O.uROpen.value = 1; if (!r.seated || r.hull) { _q.copy(r.S.S.group.quaternion).invert(); O.uRSun.value.copy(_w).applyQuaternion(_q); } O.uRSunC.value.copy(SUN).multiplyScalar(0.85); O.uRAmb.value.copy(SKY).multiplyScalar(1.1).addScalar(0.10); O.uREarth.value.copy(SKY).multiplyScalar(0.25); O.uRLamp.value.set(0.5, 0.38, 0.2).multiplyScalar(r.night); O.uRLampP.value.set(TW.x, 40, TW.z); }
     if (r.stn && r.stn.g.visible && inSpace) {
@@ -189,35 +195,37 @@ const PH = {
     /** From the pad to the white, and out of it into the sun; blue, dark, black. */
     climb(r, dt) {
         const t = tall(), x = r.T; door(r, ""); r.lens.hand(dt); if (x > 1.2) once(r, "up", () => emit("space:up", {})); if (x > 4.5) once(r, "c0", () => lulu(r, one(L.climb), 2.6)); if (x > 25) once(r, "c1", () => lulu(r, L.cloud, 2.2)); if (x > 46) once(r, "c2", () => lulu(r, L.black, 2.6));
-        const [s, w] = x < 11.5 ? [SHOT.face(t, x), 1.0] : x < 47 ? [SHOT.glass(t, x), 0.62] : [SHOT.string(t), 0.55]; r.lens.shot(...s, w); r.act.add.Head = [-0.10 * r.pr.shake, 0.05 * Math.sin(x * 23) * r.pr.shake * (calm() ? 0 : 1), 0]; r.act.look.x = 0; r.act.look.y = 0;
+        const [s, w] = x < 11.5 ? [SHOT.face(t, x), 1.0] : [SHOT.glass(t), x < 14 ? 1.5 : 1.1]; r.lens.shot(...s, w); if (x > 11.8) once(r, "brace", () => r.act.set("brace", 0, 30)); r.act.add.Head = [-0.10 * r.pr.shake, 0.05 * Math.sin(x * 23) * r.pr.shake * (calm() ? 0 : 1), 0]; r.act.look.x = 0; r.act.look.y = 0;
         if (x >= T.swap && !ctx.view) { if (r.ready >= 2 && r.out.st.ready) swap(r); else { r.whiteK = 1; r.T = Math.min(r.T, T.swap + 0.02); } }      // (the maps aren't here yet: the cloud lasts a little longer)
-        if (ctx.view) { r.orb += dt; r.out.at(r.orb, r.T, r.night); r.out.room.rotation.x = -r.pr.pitch; r.whiteK = null; } if (x >= T.cut) { cutNow(r); go(r, "hush"); }
+        if (ctx.view) { r.orb += dt; sky(r); r.out.room.rotation.x = -r.pr.pitch; r.whiteK = null; } if (x >= T.cut) { cutNow(r); go(r, "hush"); }
     },
     /** The engines stop. Two seconds of nothing at all. Then her breath, and a strap that gets up by itself. */
     hush(r, dt, P) {
-        const t = tall(); orbit(r, dt); if (r.t < RIDE.silence) { r.lens.shot(...SHOT.string(t), 0.55); r.act.set("grip", 0.15, 9); r.act.add = {}; return; } once(r, "hear", () => { A.holdAll(false); Hum.hear(); Hum.breath(0.07); r.act.set("seat", 0.35, 7); }); r.floaty = (r.floaty || 0) + dt;
-        r.lens.hand(dt); r.lens.shot(...(r.two >= 2 ? SHOT.rise(t) : SHOT.wonder(t)), 0.85); const k = clamp((r.t - 3.4) / 2.4); r.cab.free[0] = r.cab.free[1] = r.cab.free[2] = sm(r.floaty / 4); if (r.t > 3.4) { r.cab.shut[0] = 1 - sm(k); once(r, "free0", () => { Hum.buckle(0.35); }); r.act.look.y += (0.42 * (1 - sm((r.t - 7) / 2)) - r.act.look.y) * Math.min(1, dt * 2.2); r.act.look.x += (0.05 - r.act.look.x) * Math.min(1, dt * 2); } if (r.t > 4.2) once(r, "br2", () => Hum.breath(0.05)); if (r.t > 6.4) once(r, "ears", () => tz(r, L.tz.ears[0], 3.2));
+        const t = tall(); orbit(r, dt); if (r.t < RIDE.silence) { r.lens.shot(...SHOT.glass(t), 1.1); r.act.add = {}; if (r.t > 0.45) { r.act.set("rise", 0.55, 2.6); r.cab.free.fill(sm((r.t - 0.45) / 2.6)); } return; } once(r, "hear", () => { r.sun.go = 1; A.holdAll(false); Hum.hear(); Hum.breath(0.07); }); if (r.t > 4.0) once(r, "arms", () => r.act.set("seat", 0.5, 4)); r.floaty = (r.floaty || 0) + dt;
+        r.lens.hand(dt); r.lens.shot(...(r.two >= 2 ? SHOT.rise(t) : SHOT.wonder(t)), 0.85); const k = clamp((r.t - 3.4) / 2.4); r.cab.free.fill(Math.max(r.cab.free[0], sm((r.floaty + 1.5) / 3))); if (r.t > 3.4) { r.cab.shut[0] = 1 - sm(k); once(r, "free0", () => { Hum.buckle(0.35); }); r.act.look.y += (0.42 * (1 - sm((r.t - 7) / 2)) - r.act.look.y) * Math.min(1, dt * 2.2); r.act.look.x += (0.05 - r.act.look.x) * Math.min(1, dt * 2); } if (r.t > 4.2) once(r, "br2", () => Hum.breath(0.05)); if (r.t > 6.4) once(r, "ears", () => tz(r, L.tz.ears[0], 3.2));
         if (r.t > 5.4) { if (r.lap == null) { r.lap = 0; r.two = 1; } const q = r.two; press(r, q < 3 ? L.free : ""); if (P.interact) r.lap += 0.2; if (input.interactHeld) r.lap += dt / 0.6; if (q < 3) { r.act.add.Head = [0.20, 0, q === 1 ? 0.12 : 0]; r.cab.shut[q] = 1 - sm(r.lap) * 0.4; if (r.lap >= 1) { Hum.buckle(0.7); rumble(0.3, 0.4, 70); r.lap = 0; r.two++; r.open2 = r.open2 || {}; r.open2[q] = r.secs; } } for (const j in r.open2 || {}) r.cab.shut[j] = 0.6 * (1 - sm((r.secs - r.open2[j]) / 1.8)); if (r.two >= 3) { press(r, ""); r.act.add = {}; go(r, "drift"); r.from = r.her.obj.position.clone(); Hum.whoosh(0.03, 1.2); } }
     },
     /** Up out of the seat, round the pencil, to the glass. */
     drift(r, dt) {
-        orbit(r, dt); r.floaty += dt; const t = tall(), D = 6.2, u = clamp(r.t / D), G = SHOT.glued(t), a = r.from; r.cab.shut[1] = 0.6 * (1 - sm((r.secs - r.open2[1]) / 1.8)); r.cab.shut[2] = 0.6 * (1 - sm((r.secs - r.open2[2]) / 1.8)); const e = 1 - Math.pow(1 - u, 2.4), k = mix(u, e, 0.7) * sm(u * 5) ; const p = r.her.obj.position, w1 = 4 * k * (1 - k); p.set(mix(a.x, G.p[0], k) - 0.25 * w1, mix(a.y, G.p[1], k) + 0.55 * w1, mix(a.z, G.p[2], k)); r.her.obj.rotation.set(mix(0, G.r[0], k) - 0.55 * w1, Math.PI + mix(0, G.r[1], k) + 0.35 * w1, mix(0, G.r[2], k) + 0.22 * w1, "YXZ"); r.act.set(u < 0.12 ? "seat" : u < 0.6 ? "fly" : "look", 1, 5); r.act.look.x = 0.1 * w1; r.act.look.y = 0; r.lens.reach = [0.42, 0.30]; r.lens.lead = 0.35; r.lens.hand(dt); { const Z = u < 0.46 ? SHOT.rise(t) : SHOT.window(t); if (u < 0.46) Z[1] = [p.x + 0.10, p.y + 1.05, p.z - 0.25]; r.lens.shot(...Z, u < 0.46 ? 1.7 : 1.15); } if (u > 0.62) once(r, "rail", () => { Hum.thunk(0.05); rumble(0.05, 0.12, 50); }); if (u >= 1) { go(r, "window"); r.gp = p.clone(); r.gr = r.her.obj.rotation.clone(); r.orbWin = r.orb; }
+        orbit(r, dt); r.floaty += dt; if (r.t > 0.5) once(r, "dusk", () => { if (r.night < 0.5) lulu(r, L.dusk, 2.2); }); const t = tall(), D = 6.2, u = clamp(r.t / D), G = SHOT.glued(t), a = r.from; r.cab.shut[1] = 0.6 * (1 - sm((r.secs - r.open2[1]) / 1.8)); r.cab.shut[2] = 0.6 * (1 - sm((r.secs - r.open2[2]) / 1.8)); const e = 1 - Math.pow(1 - u, 2.4), k = mix(u, e, 0.7) * sm(u * 5) ; const p = r.her.obj.position, w1 = 4 * k * (1 - k); p.set(mix(a.x, G.p[0], k) - 0.25 * w1, mix(a.y, G.p[1], k) + 0.55 * w1, mix(a.z, G.p[2], k)); r.her.obj.rotation.set(mix(0, G.r[0], k) - 0.55 * w1, Math.PI + mix(0, G.r[1], k) + 0.35 * w1, mix(0, G.r[2], k) + 0.22 * w1, "YXZ"); r.act.set(u < 0.12 ? "seat" : u < 0.6 ? "fly" : "look", 1, 5); r.act.look.x = 0.1 * w1; r.act.look.y = 0; r.lens.reach = [0.42, 0.30]; r.lens.lead = 0.35; r.lens.hand(dt); { const Z = u < 0.46 ? SHOT.rise(t) : SHOT.window(t); if (u < 0.46) Z[1] = [p.x + 0.10, p.y + 1.05, p.z - 0.25]; r.lens.shot(...Z, u < 0.46 ? 1.7 : 1.15); } if (u > 0.62) once(r, "rail", () => { Hum.thunk(0.05); rumble(0.05, 0.12, 50); }); if (u >= 1) { go(r, "window"); r.gp = p.clone(); r.gr = r.her.obj.rotation.clone(); r.orbWin = r.orb; }
     },
     /** Earth. Nothing on the screen, nothing to press. As long as she likes. */
     window(r, dt, P) {
-        orbit(r, dt); r.floaty += dt; const t = tall(), s = r.t; r.lens.reach = [0.55, 0.38]; r.lens.lead = 0.35; r.lens.hand(dt, 1, 0.10); r.lens.shot(...SHOT.window(t), 0.7); const b = calm() ? 0.3 : 1; r.her.obj.position.set(r.gp.x + 0.014 * b * Math.sin(s * 0.41), r.gp.y + 0.030 * b * Math.sin(s * 0.53), r.gp.z + 0.010 * b * Math.sin(s * 0.33 + 1)); r.her.obj.rotation.set(r.gr.x + 0.028 * b * Math.sin(s * 0.37 + 2), r.gr.y + 0.03 * b * Math.sin(s * 0.29), r.gr.z + 0.030 * b * Math.sin(s * 0.31 + 1), "YXZ"); r.act.look.y += (-r.lens.yaw * 0.5 - r.act.look.y) * Math.min(1, dt * 1.5); r.act.look.x += (0.04 - r.lens.pitch * 0.5 - r.act.look.x) * Math.min(1, dt * 1.5);
-        document.body.classList.toggle("sp-bare", s < RIDE.prompt); if (s > RIDE.music) Hum.music(true, r.secs, 1); if (s > 5) once(r, "w1", () => lulu(r, L.first[0], 2.8)); if (s > 19) once(r, "w2", () => lulu(r, L.first[1], 3)); if (s > 34) once(r, "w3", () => lulu(r, L.first[2], 3.4)); r.winS = s;
-        if (s > RIDE.prompt) { press(r, L.on); door(r, L.home); if (P.interact || P.confirm) { press(r, ""); if (onward(r) === false) return; Hum.music(false); emit("space:window", { s: Math.round(s) }); r.saw.push("window"); } }
+        r.sun.run = true; orbit(r, dt); r.floaty += dt; const t = tall(), s = r.t; r.lens.reach = [0.55, 0.38]; r.lens.lead = 0.35; r.lens.hand(dt, 1, 0.10); r.lens.shot(...SHOT.window(t), 0.7); const b = calm() ? 0.3 : 1; r.her.obj.position.set(r.gp.x + 0.014 * b * Math.sin(s * 0.41), r.gp.y + 0.030 * b * Math.sin(s * 0.53), r.gp.z + 0.010 * b * Math.sin(s * 0.33 + 1)); r.her.obj.rotation.set(r.gr.x + 0.028 * b * Math.sin(s * 0.37 + 2), r.gr.y + 0.03 * b * Math.sin(s * 0.29), r.gr.z + 0.030 * b * Math.sin(s * 0.31 + 1), "YXZ"); r.act.look.y += (-r.lens.yaw * 0.5 - r.act.look.y) * Math.min(1, dt * 1.5); r.act.look.x += (0.04 - r.lens.pitch * 0.5 - r.act.look.x) * Math.min(1, dt * 1.5);
+        document.body.classList.toggle("sp-bare", s < RIDE.prompt); if (s > RIDE.music) Hum.music(true, r.secs, 1); if (s > 5) once(r, "w1", () => lulu(r, L.first[0], 2.8)); if (s > 11.5) once(r, "tale", () => { const q = tale("lulu"); if (q) lulu(r, q, Math.max(3, 1 + q.length * 0.055)); }); if (s > 36) once(r, "w2", () => lulu(r, L.first[1], 3)); if (s > 50) once(r, "w3", () => lulu(r, L.first[2], 3.4)); r.winS = s;
+        const B = document.body.classList; B.toggle("sp-soft", s > RIDE.prompt - 1); B.toggle("sp-look", r.lens.idle < 1.6 || (r.sun.a > DAWN.up - 0.05 && r.sun.a < DAWN.up + 0.11)); if (s > RIDE.prompt) { press(r, L.on); door(r, L.home); if (P.interact || P.confirm) { press(r, ""); B.remove("sp-soft", "sp-look"); if (onward(r) === false) return; Hum.music(false); emit("space:window", { s: Math.round(s) }); r.saw.push("window"); } }
     },
 };
 let onward = r => goHome(r);
 export const setOnward = f => { onward = f; };
 export const phases = PH;
+/** Where she is and where the sun is, now. */
+export function sky(r, dt = 0) { const s = r.sun || (r.sun = { a: DAWN.day - 1.35 * r.night, v: 0, side: 0.62, go: 0, to: null, run: false }); sunStep(s, dt, r.rate || 1); r.out.at(r.orb, r.T, r.night, s.a, s.side); }
 /** She is in orbit: Earth turns, the room leans the way it leans. */
-export function orbit(r, dt) { r.orb += dt * (r.rate || 1); r.out.at(r.orb, r.T, r.night); const pitch = r.lean != null ? r.lean : r.pr.pitch, k = Math.min(1, dt * 0.5); if (r.roll) r.out.room.rotation.x = -pitch - r.roll; else r.out.room.rotation.x += (-pitch - r.out.room.rotation.x) * k; const b = r.T - T.part; if (b >= 0 && b < 42) { once(r, "part", () => emit("space:part", {})); r.out.booster(r.S.ship, b); } }
+export function orbit(r, dt) { r.orb += dt * (r.rate || 1); sky(r, dt); const pitch = r.lean != null ? r.lean : r.pr.pitch, k = Math.min(1, dt * 0.5); if (r.roll) r.out.room.rotation.x = -pitch - r.roll; else r.out.room.rotation.x += (-pitch - r.out.room.rotation.x) * k; const b = r.T - T.part; if (b >= 0 && b < 42) { once(r, "part", () => emit("space:part", {})); r.out.booster(r.S.ship, b); } }
 /** ☁️ In the white: the same room, the same people, the same camera, in another scene. */
 function swap(r) {
-    const P0 = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; r.out.room.rotation.x = -r.pr.pitch; r.out.at(0.01, r.T, r.night); r.orb = 0.01; const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; siteQuiet();
+    const P0 = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; r.out.room.rotation.x = -r.pr.pitch; r.orb = 0.01; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; siteQuiet();
     ctx.view = { space: true, scene: r.out.scene, camera: ctx.camera, frame: () => {} }; r.exp = ctx.renderer.toneMappingExposure; r.swapProg = [P0, 0]; emit("space:orbit", {}); }
 function cutNow(r) { Hum.cut(); r.hushT = RIDE.silence; if (ctx.foot.clearSay) { ctx.foot.clearSay(r.head); ctx.foot.clearSay(r.cab.speaker); } setTimeout(() => { if (RD.on === r && r.phase === "hush" && r.t < RIDE.silence) A.holdAll(true); }, 40); r.swapProg[1] = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; }
 
@@ -226,10 +234,10 @@ export const SHOT = {
     straps: t => (t ? [[-0.36, 0.02, -1.62], [-0.62, -0.50, 0.42], 58] : [[0.42, 0.02, -1.45], [-0.46, -0.46, 0.42], 50]),
     count: t => (t ? [[-0.30, 0.10, -1.42], [-0.60, -0.28, 0.42], 56] : [[0.30, 0.10, -1.35], [-0.38, -0.26, 0.5], 50]),
     face: (t, x) => (t ? [[-0.38, 0.22, -1.62], [-0.60, -0.18, 0.42], 60] : [[0.55, 0.22, -1.52], [-0.30, -0.12, 0.42], 54]),
-    glass: (t, x) => (t ? [[-0.10, 0.62, -0.78], [-0.05, 0.10, -3.0], 74] : [[-0.05, 0.60, -0.55], [0, 0.22, -3.0], 60]),
-    string: t => (t ? [[-0.16, 0.72, -0.72], [-0.24, 0.62, -2.4], 66] : [[0.10, 0.70, -0.55], [-0.22, 0.52, -2.4], 54]),
+    /** out of her own eyes: her two gloves, the pencil on its string, the window */
+    glass: t => (t ? [[-0.62, -0.05, 0.52], [-0.42, -1.06, -3.0], 80] : [[-0.62, -0.03, 0.54], [-0.30, -0.80, -3.0], 74]),
     wonder: t => (t ? [[0.02, 0.36, -1.55], [-0.62, -0.10, 0.42], 60] : [[0.55, 0.40, -1.55], [-0.52, -0.02, 0.42], 54]),
     rise: t => (t ? [[1.62, 0.50, 0.75], [-0.62, -0.20, -0.35], 66] : [[1.75, 0.55, 0.95], [-0.45, -0.05, -0.55], 58]),
-    window: t => (t ? [[0.12, 0.46, -2.12], [0.05, 0.225, -3.1], 75] : [[0.20, 0.52, -1.58], [0.0, 0.25, -3.1], 60]),
-    glued: t => (t ? { p: [-0.34, -1.66, -2.52], r: [0.10, -0.12, 0.10] } : { p: [-0.98, -1.06, -1.98], r: [0.30, -0.42, 0.12] }),
+    window: t => (t ? [[0.12, 0.46, -2.12], [0.05, 0.225, -3.1], 75] : [[0.15, 0.32, -1.18], [0.10, 0.27, -3.1], 60]),
+    glued: t => (t ? { p: [-0.34, -1.66, -2.52], r: [0.10, -0.12, 0.10] } : { p: [-1.02, -1.25, -2.15], r: [0.30, -0.42, 0.0] }),
 };

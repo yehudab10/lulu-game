@@ -17,7 +17,7 @@ module.exports = {
     await trip(true); const a = await trip(false), b = await trip(false); t.check("the third trip leaves nothing the second didn't", b.geo <= a.geo + 4 && b.tex <= a.tex + 1 && b.prog <= a.prog + 1, { a, b });
     // cut short: in the lift, over the cloud, by leaving the game
     for (const [cond, n] of [[`r.phase === "lift" && r.t > 2`, "the lift"], [`r.T > 40`, "over the cloud"]]) { await K.pad(); await K.go({ quick: true }); await K.until(cond, n); await g(`(ctx.space.debug.Orbit.api.abort(), true)`); await t.frames(6); const f = await feet(); t.check(`cut short in ${n}: on her feet, everything put back`, f.st === "footRun" && !f.view && !f.script && !(await g(`!!${on}`)), f); }
-    await K.pad(); await K.go({ quick: true }); await K.until(`r.T > 40`, "over the cloud"); await g(`(L3.goTitle(), true)`); await t.frames(10); t.check("off to the title from up there: nothing holds on", await g(`!${on} && !ctx.view`));
+    await K.pad(); await K.go({ quick: true }); await K.until(`r.T > 40`, "over the cloud"); await g(`(L3.setState("title"), true)`); await t.frames(10); t.check("off to the title from up there: nothing holds on", await g(`!${on} && !ctx.view`));
     const words = await t.L(`import("./js/features/space/orbit/orbit-data.js").then(m => JSON.stringify(m.L))`), bad = words.match(/musk|elon|space ?x\b|nasa|tesla|missile|siren|\bshul\b|siddur|explo|we have a problem|\bdie[sd]?\b|israel|border/i); t.check("the words keep to the lines", !bad, bad && bad[0]);
   },
 };

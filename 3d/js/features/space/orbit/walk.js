@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { ctx, emit } from "../../../core/ctx.js";
 import { input, rumble } from "../../../input.js";
 import { Parts } from "../site/parts.js";
-import { clamp, door, go, mix, once, press, sm, tall, orbit, phases as PH } from "./ride.js";
-import { L as W, RIDE } from "./orbit-data.js";
+import { clamp, door, go, mix, once, press, sky, sm, tall, orbit, phases as PH } from "./ride.js";
+import { DAWN, L as W, RIDE } from "./orbit-data.js";
 import { ANT, HOOK, HALF, LOCK, OUT, DOCK } from "./station.js";
 import { Float } from "./float.js";
 import { calm } from "./lens.js";
@@ -53,7 +53,7 @@ PH.lock = (r, dt) => {
     talking(r, dt); r.floaty += dt; const F = r.fl, t = tall(), s = r.t; F.step(dt, 0, 0); F.put(r.her.obj); r.act.set("float", 0.7, 6); r.lens.in(r.stn.g); r.lens.lead = 0; const inn = F.c.x > 4.0; r.lens.shot(inn ? [3.98, 0.42, t ? 0.20 : 0.42] : [2.9, 0.40, 0.45], [5.2, 0.24, -0.10], t ? 80 : 68, 1.5); if (!r.shutD && r.lens.c.x > 3.86) r.shutD = 0.001;
     if (!r.shutD) { orbit(r, dt); host(r, dt, F.c); return; } r.shutD += dt; const q = r.shutD; r.stn.doors(1 - sm(q / 1.3)); if (q > 1.25) once(r, "lkshut", () => { Hum.thunk(0.35); rumble(0.4, 0.5, 120); });
     // the air goes out, and every sound with it
-    r.vac = sm((q - 1.8) / 4.2); if (q > 1.8) once(r, "pump", () => { Hum.whoosh(0.09, 3.6); r.stn.inn.visible = false; r.vayterHid = true; if (r.orbW == null) { const T = RIDE.round, o = Math.floor(r.orb / T) * T + RIDE.dawn; r.orb = o < r.orb ? o + T : o; r.out.at(r.orb, r.T, r.night); r.orbW = r.orb; } }); if (q > 4.6) once(r, "brw", () => Hum.breath(0.05)); if (q <= 1.8) orbit(r, dt); else { r.out.at(r.orb, r.T, r.night); }
+    r.vac = sm((q - 1.8) / 4.2); if (q > 1.8) once(r, "pump", () => { Hum.whoosh(0.09, 3.6); r.stn.inn.visible = false; r.vayterHid = true; if (r.orbW == null) { const T = RIDE.round, o = Math.floor(r.orb / T) * T + RIDE.dawn; r.orb = o < r.orb ? o + T : o; r.sun.go = 2; r.sun.a = DAWN.up - 0.40; r.sun.side = r.sun.to = 0.62; sky(r); r.orbW = r.orb; } }); if (q > 4.6) once(r, "brw", () => Hum.breath(0.05)); if (q <= 1.8) orbit(r, dt); else sky(r);
     if (q > 6.4) once(r, "od", () => { r.stn.out.visible = true; rumble(0.25, 0.1, 500); r.gear = r.gear || gear(r); r.gear.bolts.forEach(b => { b.visible = true; }); }); r.stn.outer(sm((q - 6.6) / 2.6)); if (q > 8.6) { r.at = "out"; F.hold = null; F.o = r.oOut; F.v.set(0.75, 0.02, 0); F.cy = -Math.PI / 2; F.cp = -0.05; F.idle = 0; r.job0 = r.job0 || { i: 0, stage: "go", q: [], caught: null, k: 0 }; rope(r, 0.016, true); r.act.set("float", 1, 5); go(r, "walk"); r.taut = 0; emit("space:walk", { on: true }); }
 };
 PH.walk = (r, dt, P) => {
