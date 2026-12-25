@@ -8058,3 +8058,12 @@ One thing in the world that whoever is there can put her hands on; one person ca
 ## 🥧 What's in the kugel? + 📏 One inch a night (roadmap 116, ci/oneinch)
 - **`features/kugel/`** takes ONE front that was closed for good on Kings Highway (`addGoneSign`, tag `kugel:front`; it keeps the town's shared CLOSED sign cell, its own board is drawn by `street.js`). Rooms `kugel` (dressed by `CUR.dark`: the dining room by day; the same room + the kitchen after closing) and `kugelcellar`; from one into the other: `rt.opts.exit` → `setState("kugelStairs")` → `enter` (a room's state entered twice closes the new room). Night: `nightTick` = hum / warn / quiet; moving while it's quiet fills `N.alarm`; `caught()` feeds her. People below come from `rules.js › below` + `ctx.gone.at("kugel-basement")` (optional). Everything costs or is free; nothing pays.
 - **`features/oneinch/`** dresses one of homes' own doors: `state.js › household()` sets the record's name, cast, `scenes` / `scene()` and `nudge(room, name, p)`. homes/house.js calls `home.nudge` in `build1` before a piece is built, so everything that stands on or by it follows. The door is kept off the market with real estate's own `rec.family` flag while it's his (a registry source would make homes give the door up).
+
+## People: heads, faces, steps, feet (`core/people.js`, `features/lulu/npc.js`, `core/feet.js`, `ci/glowup6`)
+A townsperson drawn in one draw (`NpcPerson`) has a head of its own: `person.vis` = [turn, nod, smoothed speed, seconds still speaking, mouth], worked out in
+`Person.update` when `person.headOwn` is true, and sent as the sixth limb matrix (`uM[5]`) + `uF` (eyes, mouth). `lookAt` / `glance` turn the head first, the
+shoulders follow. `person.speak(secs)` moves the mouth; every speech bubble over a person calls it. The bake (`homes/skinrig.js › SLOT`) marks eyes (4) and mouth (5) by their
+material's name. **Anything hung on `limbs.Body` keeps the head with the body** (hang a hat there and it stays on). Steps come from the leg's length (`stepRate`, `stride`): move a walker by
+the same speed you pass as `walk`, or the feet slide. On LOW `feetFrame` puts one shade under everybody live, one instanced mesh a scene (never carry an instanced mesh from a room that closes into the next).
+When the live budget lets somebody go (`npc.js › drop`), what they wore and carried is freed with them (`undress`); a shape to keep: `core/kept.js › keep`. Shapes that can wait a moment
+are made within a little time a frame: `core/groups.js › FrameTime`. Test: `livefaces`.
