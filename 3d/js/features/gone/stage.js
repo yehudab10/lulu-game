@@ -16,7 +16,7 @@ import { S, live, get, found, spawn, ready, HANDLE } from "./index.js";
 export const V = { up: {}, busy: false, t: 0, force: {} };         // up: place → { cart, cols, folk: [{ id, p, x, z, h, t }] }
 const NEAR = 58, FAR = 74, low = () => !!(ctx.gfx && ctx.gfx.tier === "low"), pick = (a, n) => a[(n == null ? Math.floor(Math.random() * a.length) : n) % a.length];
 const holy = P => { if (V.force.holy != null) return V.force.holy; try { if (P.region === "il") return !!ctx.il.shabbosIL(); const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; } };
-const hour = P => { if (V.force.hour != null) return V.force.hour; try { return P.region === "il" ? ctx.il.ilHour() : ctx.atmos.hour; } catch (e) { return 12; } };
+const hour = P => { if (V.force.hour != null) return V.force.hour; try { const h = P.region === "il" ? ctx.il.ilHour() : ctx.daytime.hourNow(); return h == null ? 12 : h; } catch (e) { return 12; } };
 /** Is anybody working now: seven to nine in the evening, never on Shabbos or Yom Tov. */
 export const working = P => { const h = hour(P); return !holy(P) && !(h < 7 || h >= 21); };
 const her = () => (ctx.state === "footRun" && ctx.foot && ctx.foot.active && ctx.foot.pos ? toLocal(ctx.foot.pos.x, ctx.foot.pos.z, {}) : null);

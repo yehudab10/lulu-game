@@ -20,6 +20,7 @@
 // Also on `ctx.il` (clock + region) for other features.
 import { ctx } from "../../core/ctx.js";
 import { hourNow } from "../../core/daytime.js";
+import { hebrewOf, classify, now as seasonNow } from "../seasons/calendar.js";
 
 const QUERY = typeof location !== "undefined" ? new URLSearchParams(location.search || "") : new URLSearchParams("");
 export const IL = { OFFSET_H: 7, force: QUERY.get("ilDay") ? { day: +QUERY.get("ilDay") } : null };          // (`?ilDay=1`: every test page, scripts/smoke3d.js: else the whole suite keeps Shabbos every Friday)
@@ -41,8 +42,21 @@ export function ilHour(d) { if (d || (IL.force && IL.force.hour != null)) return
 // Jerusalem's candle-lighting by month (hours, local; 40 min before sunset, summer time included) — close enough for a game
 const CANDLES = [16.4, 16.85, 17.2, 18.75, 19.05, 19.3, 19.35, 19.0, 18.35, 17.55, 16.1, 16.05];
 export function candleHour(d) { const m = IL.force && IL.force.month != null ? IL.force.month : ilDate(d).getMonth(); return CANDLES[m]; }
-/** Yom Tov today (the seasons' calendar; a test that pins Israel's weekday pins this away too). */
-export const yomTovIL = () => { if (IL.force && IL.force.day != null) return false; try { const y = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(y && y.yomtov); } catch (e) { return false; } };
+/** Yom Tov in Israel NOW: Israel's own days (one, where America keeps two: the second day of Pesach everybody there is back at work) and Israel's
+ *  hours (candles there are lit at ten in the morning in New York). A day somebody pinned by name (seasons' preview, a group's host) is that day;
+ *  a test that pins Israel's weekday pins this away. → { m, d, wd } or null */
+const YT = { Tishri: [1, 2, 10, 15, 22], Nisan: [15, 21], Sivan: [6] };
+let ytAt = "", ytWas = null;
+function chagDay() {
+    if (IL.force && IL.force.day != null) return null;
+    const y = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; if (!y) return null;
+    if (y.forced) return y.yomtov && y.heb ? { m: y.heb.m, d: y.heb.d, wd: y.wd } : null;
+    const t = ilDate(y.source === "pinned" ? seasonNow() : base()), k = Math.floor(t.getTime() / 60000) + ":" + (IL.force ? IL.force.hour + "," + IL.force.month : ""); if (k === ytAt) return ytWas;
+    const h = IL.force && IL.force.hour != null ? IL.force.hour : t.getHours() + t.getMinutes() / 60, c = CANDLES[IL.force && IL.force.month != null ? IL.force.month : t.getMonth()];
+    const on = add => { const q = new Date(t.getFullYear(), t.getMonth(), t.getDate() + add, 12), b = hebrewOf(q); return b && YT[b.m] && YT[b.m].includes(b.d) ? { m: b.m, d: b.d, wd: q.getDay() } : null; };
+    ytAt = k; return (ytWas = (h >= c && on(1)) || (h < c + 1.42 && on(0)) || null);
+}
+export const yomTovIL = () => { try { return !!chagDay(); } catch (e) { return false; } };
 /** Shabbos in Jerusalem now: Friday from candle-lighting to Saturday's havdala (≈ candles + 1 h 25). With no date asked for: Yom Tov too, everybody rests the same. */
 export function shabbosIL(d) {
     if (!d && yomTovIL()) return true;
@@ -69,10 +83,17 @@ export function shukShut() {
     return s === "shabbos" ? s : s !== "closed" ? "" : fridayOver() ? "friday" : ilDay() === 6 ? "sunday" : "night";
 }
 /** What a shut stall wishes on Yom Tov (nobody says "Chag Sameach" on Yom Kippur). */
-const chagIL = () => { const d = ctx.seasons.day().main; return d === "yomKippur" ? "G'MAR CHATIMA TOVA" : d === "roshHashana" ? "SHANA TOVA" : "CHAG SAMEACH"; };
+const chagIL = () => { const q = chagDay(), d = q && classify(q.m, q.d, q.wd)[0]; return d === "yomKippur" ? "G'MAR CHATIMA TOVA" : d === "roshHashana" ? "SHANA TOVA" : "CHAG SAMEACH"; };
+/** What somebody over there says on Shabbos, on whatever rest day it IS ("It's Shabbos, motek" on Pesach; "eat something" on Yom Kippur). */
+export function restSay(t) {
+    const q = ilDay() === 6 ? null : (() => { try { return chagDay(); } catch (e) { return null; } })(); if (!q) return t;
+    const yk = q.m === "Tishri" && q.d === 10, greet = yk ? "G'mar chatima tova" : q.m === "Tishri" && q.d < 3 ? "Shana tova" : "Chag sameach";
+    const s = String(t).replace(/Shabbat shalom|Gut Shabbos/g, greet).replace(/Shabbos(?! elevator)/g, yk ? "Yom Kippur" : "Yom Tov");
+    return yk ? s.replace(/ (Eat something|Sit, have a cookie|There's chulent|There's always chulent)[.,]/g, "") : s;
+}
 /** …as the word on its ✋. */
 export function shukSign() {
     const w = shukShut();
     return w === "shabbos" ? `${yomTovIL() && ilDay() !== 6 ? chagIL() : "SHABBAT SHALOM"} — SHUTTERS DOWN` : w === "friday" ? "CLOSED · almost Shabbos" : w === "sunday" ? "CLOSED · opens Sunday" : `CLOSED · opens ${ilDay() === 5 ? 7 : 8} am`;
 }
-ctx.il = { regionNow, ilDate, ilDay, ilHour, realIlHour, shabbosIL, yomTovIL, thursdayNight, shukState, shukShut, IL };
+ctx.il = { regionNow, ilDate, ilDay, ilHour, realIlHour, shabbosIL, yomTovIL, thursdayNight, shukState, shukShut, restSay, IL };
