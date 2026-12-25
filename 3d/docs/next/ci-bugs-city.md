@@ -13,25 +13,35 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 6. **The Schmaltz**: for 40 seconds after a show the window (and the half-price booth) sold seats, up to 180 coins, to the show that had just ended.
 7. **The Schmaltz**: a question left open too long (sit down / Bluma's "tonight's show") moved the clock past the curtain, or sat her down on a seat of a show that was gone.
 
+8. **Cut short in the middle** (the title screen, taken home, arrested, a friend's warp): a room's own waiting promise never comes back then, so whatever it had put up stayed. `scripts/tests3d/cutshort.js` (new: one row a scene).
+   - the Dent: after a shift or a film shoot broken off, a phone had **no walking stick** any more, anywhere, until the page was loaded again; its three big buttons stayed too
+   - the Schmaltz: her part on stage or the short of her own show broken off left the three dance keys (◄ E ►) on top of every screen, and the theater's clock stood still at the bus's private show
+   - careers: a class, a session in the Learning Lab, a window or office shift broken off never ended: she stayed "on shift", no other job could begin (`K.indoor`); the clipboard stayed on the screen
+   - the finance desks: the sheet and the trader's SHOUT! button stayed
+   - a seat's hint ("clap · get up") stayed at the bottom of the street
+   - the engine now says `interior:leave` whenever a room goes, however; two files had listened for that word and nobody ever said it. 20 more clean-ups that only ran when she walked out by the door (auction, insurance, Dr. Lulu, the pet show, JFK's lines, the gallery's hanging, the mirror…) listen to it now.
+9. **Keyboard**: every "back" hint said "Esc" (51 places: get up, walk off, step away), but Esc opens the pause menu; Backspace is the key. The hints say Backspace.
+10. **The shows on a desktop**: the words of the play lay on top of the controls' hint and of "E Sit here".
+
 ## Seen, not fixed
 
 ## Every feature
 
 | feature | played how | found |
 |---|---|---|
-| manhattan |  |  |
-| timessq |  |  |
-| broadway |  |  |
-| cinema |  |  |
-| comedy |  |  |
+| manhattan | tunnel toll in every order; the two streets by the automatic player at 3 sizes | 1, 2 |
+| timessq | the plaza by the automatic player, 3 sizes, 5 rounds | nothing |
+| broadway | office, usher, seat, called up, her part, cut short; 3 sizes | 5, 6, 7, 8, 10 |
+| cinema | tickets, seat, get up at once, the job, cut short; 3 sizes | 3, 4, 8, 10 |
+| comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
 | subway |  |  |
 | qtrain |  |  |
-| coney |  |  |
+| coney | the whole beach by the automatic player | nothing |
 | coneypark |  |  |
 | artblock |  |  |
-| wallst |  |  |
+| wallst | every room by the automatic player, with interruptions | nothing |
 | stocks |  |  |
-| finance |  |  |
+| finance | the desks' talks; cut short | 8 |
 | ipo |  |  |
 | corporate |  |  |
 | campus |  |  |
@@ -44,10 +54,10 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | works |  |  |
 | adspend |  |  |
 | cityhall |  |  |
-| outwork |  |  |
-| careers |  |  |
+| outwork | read; the boat's green faces repeated a line | one word |
+| careers | Learning Lab; indoor shifts cut short | 8 |
 | gallery |  |  |
-| gala |  |  |
+| gala | the whole evening by the automatic player, upright | nothing |
 | yacht |  |  |
 | jewels |  |  |
 | richcrime |  |  |
@@ -122,7 +132,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | impound |  |  |
 | install |  |  |
 | insure |  |  |
-| interiors |  |  |
+| interiors | left in the middle of 40 rooms | 8 |
 | jerusalem |  |  |
 | journey |  |  |
 | km101 |  |  |
