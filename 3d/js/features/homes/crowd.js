@@ -610,13 +610,14 @@ export function crowdNotice(x, z, r, key, pick, secs = 3.2) {
 export function lookUp(at, secs = 6, { key = "sky", n = 8, r = 24 } = {}) {
     if (!C.on) return 0; const lp = luluPos(); let on = 0, best = null, bd = r;
     for (const p of C.peds) {
-        if (p.skyT > 0) { on++; continue; }
+        if (p.skyU > ctx.time && p.skyU - ctx.time < 30) { on++; continue; }
         if (p.skyK === key || !p.out || p.occ || p.stunt || p.flee || p.sit || p.skyB || p.chatT > 0 || p.holdT > 0 || p.jumpT > 0 || p.lemonade || (p.kind !== "walker" && p.kind !== "porch")) continue;
         const d = Math.hypot(p.x - lp.x, p.z - lp.z); if (d < bd) { bd = d; best = p; }
     }
     if (!best || on >= n) return on; const p = best; p.skyK = key;
     if (p.av && p.blk) { const t = avenueClock(); for (let s = 2; s <= 16; s += 2) if (avenueAt(p, t + s, _rp).act === "in") return on; }      // (she's on her way into a shop: she'd be gone in the middle of it)
-    const T = p.blk ? Math.min(5, secs) : secs * (0.75 + (p.id % 7) / 14); p.skyT = p.chatT = p.lookAtT = T; if (p.blk) p.holdT = T; p.lookAt = { x: at.x, z: at.z }; return on + 1;
+    const T = p.blk ? Math.min(5, secs) : secs * (0.75 + (p.id % 7) / 14); p.skyT = p.chatT = p.lookAtT = T; p.skyU = ctx.time + T;      // (until when, on the clock: whoever goes out of sight meanwhile is done with it too)
+    if (p.blk) p.holdT = T; p.lookAt = { x: at.x, z: at.z }; return on + 1;
 }
 /** How she stands then: a little back, one arm up to show it, or a hand over her eyes. a = this frame's pose, k 0..1 */
 function skyPose(a, p, o) {
@@ -1034,7 +1035,8 @@ function notoriety() {
 }
 function react(p, dt, lp, foot, fast, cfx, cfz) {
     if (p.photoT > 0) p.photoT -= dt; if (p.waveT > 0) p.waveT -= dt; if (p.talkT > 0) p.talkT -= dt; if (p.pointT > 0) p.pointT -= dt; if (p.hopT > 0) p.hopT -= dt;
-    if (p.skyT > 0 || p.skyA > 0) { p.skyT -= dt; p.skyA = Math.max(0, Math.min(1, (p.skyA || 0) + dt * (p.skyT > 0 ? 2.4 : -2.8))); if (p.skyT <= 0) { p.skyT = 0; if (p.blk && (p.ox || p.oz)) p.skyB = 1; } }
+    if (p.skyT > 0 && p.skyU < ctx.time - 1) p.skyT = p.skyA = p.chatT = p.lookAtT = p.holdT = 0;      // (out of sight when the look ended: they come back into view as if nothing had been)
+    if (p.skyT > 0 || p.skyA > 0) { p.skyT = Math.min(p.skyT - dt, p.skyU - ctx.time); p.skyA = Math.max(0, Math.min(1, (p.skyA || 0) + dt * (p.skyT > 0 ? 2.4 : -2.8))); if (p.skyT <= 0) { p.skyT = 0; if (p.blk && (p.ox || p.oz)) p.skyB = 1; } }
     const dx = p.x - lp.x, dz = p.z - lp.z, d = Math.hypot(dx, dz);
     if (d > 30 || p.quiet) return;
     // a speeding car coming at them: out of the way!
