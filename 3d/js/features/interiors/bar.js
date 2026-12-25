@@ -167,6 +167,7 @@ async function jukebox(rt) {
     rt.burst(new THREE.Vector3(f.x, 1.0, f.z), CONFETTI, 18, 2.4, 0.07);
     let ring = null;
     const mode = {
+        up: "ENOUGH",
         tap: true,      // (a tap / a click anywhere is the beat press — the engine's modeTapOn)
         t: -0.5, hits: 0, judged: new Set(), beats: 16, spb: k.spb, lastBeat: -1,
         start(rt) {
@@ -177,7 +178,8 @@ async function jukebox(rt) {
             ring.innerHTML = glyph("interact");
             rt.extraEl.appendChild(ring);
         },
-        clock() { return k.ac ? k.ac.currentTime - k.t0 : this.t; },
+        // (the music's own clock, while it runs: a sound that is asleep — a call, a phone that hasn't let the page sing yet — stands still, and the dance never ended)
+        clock() { const c = k.ac && k.ac.state === "running" ? k.ac.currentTime - k.t0 : null; return c != null && Math.abs(c - this.t) < 1.5 ? (this.t = c) : this.t; },
         update(rt, dt, P) {
             this.t += dt;
             const ct = this.clock(), b = ct / this.spb, i = Math.round(b), ph = (b - i) * this.spb;
@@ -201,7 +203,7 @@ async function jukebox(rt) {
                 } else tone(196, 0.05, "square", 0.04);
             }
             if (Math.random() < dt * 14) rt.burst(rt.lulu.obj.position.clone().setY(0.2), CONFETTI, 1, 1.2, 0.04);
-            return ct >= this.beats * this.spb + 0.25;
+            return !!P.back || ct >= this.beats * this.spb + 0.25;
         },
         stop(rt) {
             rt.luluPose = null;

@@ -196,8 +196,8 @@ async function line(f, who, text) {
     // (whoever speaks has their own face in the box: it guessed at the nearest head — a juror's, over the judge's words)
     const P = H.cast[who] || (H.faces && H.faces[who]);
     await dlgSay(sp.name, text, { emoji: sp.emoji, color: sp.color, auto: 0, person: P && P.obj && P.obj.parent ? P : undefined });
+    check(f);                // (she may have left while it was being said: the hearing, H, is gone)
     H.speaker = null;
-    check(f);
 }
 function shotOn(who) {
     const C = H.C, own = H.c.shot && H.c.shot(who, H);

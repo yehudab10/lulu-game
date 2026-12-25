@@ -114,6 +114,13 @@ module.exports = {
       await advance();
       await t.frames(10);
       await t.shot("bar-after");
+      // (ci/bugs-touch) with the sound asleep — a call, a phone that hasn't let the page sing yet — its clock stands still: the dance never ended
+      await t.L(`import("./js/audio.js").then(a => { const c = a.sharedAudio(); return c ? c.suspend().then(() => true) : true; })`);
+      await use("jukebox", "bar: jukebox, no sound"); await t.frames(6); await advance(2); await t.until(`window.__interiors.room && window.__interiors.room.data.dancing`, "bar: she dances with the sound asleep", 20000);
+      t.check("bar: …and it ends all the same", await t.until(`!window.__interiors.room.data.dancing`, "bar: the silent dance ends", 15000)); await advance(); await t.frames(10);
+      await use("jukebox", "bar: jukebox, a third time"); await t.frames(6); await advance(2); await t.until(`window.__interiors.room && window.__interiors.room.data.dancing`, "bar: dancing again", 20000); await t.frames(20);
+      await t.tap(1); t.check("bar: she can have ENOUGH of it", await t.until(`!window.__interiors.room.data.dancing`, "bar: enough", 1500)); await advance(); await t.frames(10);
+      await t.L(`import("./js/audio.js").then(a => { const c = a.sharedAudio(); if (c) c.resume(); return true; })`);
       await leave("bar", "playing");
       // back on the road (the same run): ci/buzz moved the courage OFF the wheel — no shield, no 2×, no chip; 💪 Nerve on foot
       await t.frames(6);
