@@ -292,9 +292,11 @@ const hugeslow = insert(bigslow, [
 ]);
 /** The song goes back twelve bars (its own phrases) at this shot, so the longer first half still ends before its big hit. */
 const again = (list, k) => { const j = at(list, k), i = at(list, "boom"); list[j] = Object.assign({}, list[j], { song: BOOM + (list.slice(i, j).reduce((n, c) => n + c.bars, 0) - 12) * BAR }); return list; };
+// (the piano: long enough that he springs up again out of it)
+Object.assign(hugeslow[at(hugeslow, "piano")], { from: 0.6, bars: 2, zoom: { wide: [1.14, 0.47, 0.38], tall: [1.28, 0.45, 0.36] } });
 for (const k of WAIT) hugeslow.splice(at(hugeslow, k), 1);
 again(hugeslow, "bird");
-const hugeslowup = again(insert(slowkeep(hugeslow, { boom: 2, pursuit: 1.5, coaster: 1.25, chairs: 1.5, flip: 1.5, camel: 1.5, couch: 1.25, drface: 1.75, float: 1.5, kugel: 1.25, dishes: 1.25, bird: 1.5, inch: 1.5, knight: 1.25, shuk: 1.25, camels: 1.5, print2: 1.75, piano: 1.25, boss: 2.25, storm: 2, hoops: 1.75, snow: 1.5, parade: 1.25, gym: 1.25, qtrain: 0.75, beach: 1, fly: 1.75, ball: 2.5 }).map(c => { c = Object.assign({}, c); if (!["boom", "ball", "away"].includes(c.shot)) delete c.song; return c; }), []), "bird");
+const hugeslowup = again(insert(slowkeep(hugeslow, { boom: 2, pursuit: 1.5, coaster: 1.25, chairs: 1.5, flip: 1.5, camel: 1.5, couch: 1.25, drface: 1.75, float: 1.5, kugel: 1.25, dishes: 1.25, bird: 1.5, inch: 1.5, knight: 1.25, shuk: 1.25, camels: 1.5, print2: 1.75, piano: 2, boss: 2.25, storm: 2, hoops: 1.75, snow: 1.5, parade: 1.25, gym: 1.25, qtrain: 0.75, beach: 1, fly: 1.75, ball: 2.5 }).map(c => { c = Object.assign({}, c); if (!["boom", "ball", "away"].includes(c.shot)) delete c.song; return c; }), []), "bird");
 toStop(hugeslowup, "storm", c => c.shot === "ball");
 const hugeslowshort = toStop(slowkeep(hugeslow, { boom: 1.75, pursuit: 1.25, coaster: 1.25, flip: 1.25, drface: 1.5, camel: 1.25, kugel: 1, dishes: 1, inch: 1.25, camels: 1.25, boss: 2.25, storm: 1.75, hoops: 1.5, gym: 1, fly: 1.5, ball: 2.25 }).map(c => { c = Object.assign({}, c); if (!["boom", "ball", "away"].includes(c.shot)) delete c.song; return c; }), "storm", c => c.shot === "ball");
 const DINNER = [
