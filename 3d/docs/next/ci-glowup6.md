@@ -98,6 +98,7 @@ Nothing stands out: rooms 24–260 draws, towns up to 344, 375–401k triangles 
 |---|---|---|
 | 1 | Across from every street that ends in a T the sidewalk had a hole as wide as that street: a bright square of lawn in the middle of Avenue J's sidewalk. 15 places in Midwood, 16 in Manhattan, 11 in Tel Aviv, 6 in Coney Island, 14 in Jerusalem (there stone on stone, hardly seen); none in Lakewood | the sidewalk and its kerb go on (`town/build.js › goesOn`), never over a road that continues, asked of every street (test `towncorners`: 32 T's, 153 roads). `3d/docs/qa/glowup6-corner.jpg` (before, now) |
 | 2 | Where two streets both end in one corner a notch of lawn stuck into the roadway (four corners in Midwood) | the asphalt goes round |
+| 2 | The white stop line was painted right through half of every zebra crossing (a "#") | it lies just before the zebra; the stop signs stand where they stood |
 | 3 | The big trees of Tel Aviv's boulevard, which she walks under, were nearly black from below at noon | light through the leaves, painted into the corners, no draw (`telaviv/streets.js › underLeaves`). At night they are still dark shapes. `glowup6-telaviv-trees.jpg` (before, now) |
 | – | Manhattan's empty slab in the measuring pictures | not a place: `X.town` sets her down beyond the last street. Real ways in come out of the tunnels |
 

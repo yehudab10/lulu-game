@@ -285,7 +285,7 @@ export function* buildTownSteps(def) {
                 }
                 if (def.noStops || !stopsAt(st, n) || (st.oneway && dir !== st.oneway)) continue;      // (a town with no cars: no stop signs)
                 const dA = dir * 0.4, dB = dir * (st.curb - 0.2);
-                const uA = cutAt(st, n, dir, dA, cs.outer + 2), uB = cutAt(st, n, dir, dB, cs.outer + 2);
+                const uA = cutAt(st, n, dir, dA, cs.outer + 3.4), uB = cutAt(st, n, dir, dB, cs.outer + 3.4);          // (painted just before the zebra: it ran right through it, "#"; `along`, the stop sign's place, is where it was; ci/glowup6)
                 strip(marks, st, uA - 0.25, uA + 0.25, dA, dB, 0.041, "#F2F2EE", uB - 0.25, uB + 0.25);
                 T.stops.push({ street: st.id, dir, along, node: n, na });
             }
