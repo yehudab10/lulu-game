@@ -28,6 +28,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 21 | Pressed against the far fence in the fields the speedo said 75 mph while the car stood | it says 0 |
 | 22 | The crash scene (and any cutscene straight from driving) began by looking up an empty road, or at the last scene's place, for a second and a half | it begins with what the lens sees and turns to the shot |
 | 23 | A helicopter trip cut off in the air (the game closed, the title) or a machine that wouldn't start: the 260 coins were gone | that fare comes back, once |
+| 24 | Asking for a vending spot with a warrant on file: at the precinct nothing happened at all, the courthouse didn't mind | both say no, in their own words |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 

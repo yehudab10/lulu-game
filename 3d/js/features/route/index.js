@@ -352,7 +352,7 @@ export async function talkMottel() {
 // ── ✋ a spot: a person says yes or no ──
 function whyNo(id) {
     if (id === "precinct" && ctx.law && (ctx.law.chasing || ctx.law.fugitive || ctx.law.wanted > 0)) return SPOTS[id].no;
-    if (id === "court" && ctx.law && ctx.law.pendingCase && ctx.law.pendingCase()) return SPOTS[id].no;
+    if (id === "court" && ctx.law && (ctx.law.warrants || []).length) return SPOTS[id].no;
     return null;
 }
 export async function askSpot(id) {
