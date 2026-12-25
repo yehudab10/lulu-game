@@ -103,7 +103,7 @@ export function newDay(d = today()) {
 }
 /** A home has a ceiling: a spot first (somebody says so), a pipe two played days later. At most one in a dozen days, never for somebody who couldn't carry it. */
 function pipe() {
-    const q = S.spot; if (q) { if (S.days - q.day < 2) return; S.spot = null; S.leakAt = S.days; const h = homes().find(x => x.id === q.id); if (!h) return; const n = R.leakCost(h.price, q.u); superSays(L.leak(h.a, n)); if (ctx.highlife && ctx.highlife.on && ctx.highlife.tab) ctx.highlife.tab(`A pipe at ${h.a}`, n); else wallet.spend(Math.min(n, wallet.coins)); emit("insure:leak", { id: h.id, n }); claim("home", L.leakWhat(h.a), n); return; }
+    const q = S.spot; if (q) { if (S.days - q.day < 2) return; S.spot = null; S.leakAt = S.days; const h = homes().find(x => x.id === q.id); if (!h) return; const n = R.leakCost(h.price, q.u); let bill = n;      /* (Nebech pays a share of what it cost HER, not of what she hadn't got) */ superSays(L.leak(h.a, n)); if (ctx.highlife && ctx.highlife.on && ctx.highlife.tab) ctx.highlife.tab(`A pipe at ${h.a}`, n); else { bill = Math.min(n, wallet.coins | 0); if (bill > 0) wallet.spend(bill); } emit("insure:leak", { id: h.id, n }); claim("home", L.leakWhat(h.a), bill); return; }
     const l = homes().filter(h => h.price > 0); if (!l.length || S.days - S.leakAt < R.N.leak.days || wallet.coins < R.N.leak.rich || !(roll("leak") < R.N.leak.p)) return; const h = pick(l); S.spot = { id: h.id, day: S.days, u: Math.random() }; superSays(L.spot(h.a));
 }
 let dayT = 0; hook("hud", dt => { if ((dayT += dt || 0) < 2) return; dayT = 0; if (live() && (ctx.state === "footRun" || ctx.state === "playing") && !ctx.paused) newDay(); });
