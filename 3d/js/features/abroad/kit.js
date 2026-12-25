@@ -3,7 +3,7 @@
 // and a black travel card between rooms (transit: the old room → her seat → the next room, never a frame of the street).
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { ctx, registerState, setState, css } from "../../core/ctx.js";
+import { ctx, on, registerState, setState, css } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { signTexture } from "../cityhall/rooms.js";
 
@@ -76,6 +76,7 @@ document.body.insertBefore(card, document.getElementById("screen"));
 const TR = { on: false, next: null, t: 0 };
 export function cardShow(line, sub = "", mark = "") { card.innerHTML = `${MARKS[mark] || PLANE}<div class="ac-line">${line || ""}</div>${sub ? `<small>${sub}</small>` : ""}`; card.style.transition = "none"; card.classList.add("on"); void card.offsetWidth; card.style.transition = ""; }
 export function cardHide() { card.classList.remove("on"); }
+on("title", () => { TR.next = null; cardHide(); });          // (whatever it was on the way to: never a black card over the title)
 export const cardUp = () => card.classList.contains("on");
 
 registerState("abroadTransit", {

@@ -5,6 +5,7 @@
 // further than LINES.leave from her place and she's warned once, then she loses it. A line is never more than ~90 s.
 //   const q = new Line(rt, crowd, { id, slot(i) → {x, z}, face, ahead, step, mates, onTurn(), onLost() })
 //   q.join() · q.tick(dt) (the room's every()) · q.pos · q.done · q.dispose()
+import { Vector3 } from "three";
 import { pick } from "../interiors/engine.js";
 import { L as LINES_L, LINES } from "./data.js";
 
@@ -51,6 +52,9 @@ export class Line {
             if (!this.warned) { this.warned = true; this.warnT = 6; rt.bubble(LINES_L.lineLeft, rt.lulu.obj, 2.4); }
             else if ((this.warnT -= dt) <= 0) { this.lose(); return; }
         } else if (off < 1.2) this.warned = false;
+        // (in her place she looks up the line: the lens stayed in front of it, and for the whole wait she stood hidden behind the people ahead of her)
+        const see = off < 1.4 && !rt.auto && !rt.active && !this.done, f0 = this.slot(0);
+        if (see && !rt.focusAt) rt.focusAt = this.eye = new Vector3(f0.x, 1.2, f0.z); else if (!see) this.unsee();
         if ((this.t -= dt) > 0) return;
         this.t = this.step;
         // the one at the desk leaves; everyone shuffles up
@@ -73,7 +77,8 @@ export class Line {
         this.cleanup();
         if (this.onLost) this.onLost();
     }
-    cleanup() { const H = this.rt.hots; for (const h of this.hots) { const i = H.indexOf(h); if (i >= 0) H.splice(i, 1); } this.hots.length = 0; }
+    unsee() { if (this.eye && this.rt.focusAt === this.eye) this.rt.focusAt = null; this.eye = null; }
+    cleanup() { this.unsee(); const H = this.rt.hots; for (const h of this.hots) { const i = H.indexOf(h); if (i >= 0) H.splice(i, 1); } this.hots.length = 0; }
     /** The line's people go (the room is closing / she gave up). */
     dispose() { this.cleanup(); for (const a of this.q) this.crowd.remove(a); this.q.length = 0; this.done = true; }
 }

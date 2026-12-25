@@ -134,7 +134,7 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
     // (between two stops she can ring and hop off at the kerb: nobody is held on a bus)
     const hopOff = b => { phase = "off"; offT = t; H.prompt(""); cue("hiss"); const o = L.obj, d = door(b.c); o.position.set(d.x, 0, d.z); o.visible = true; pose(0); B.riding.off = { x: d.x + (d.x - b.c.x) * 0.6, z: d.z + (d.z - b.c.z) * 0.6 }; };
     ctx.foot.script({
-        get hand() { return phase === "ride"; },
+        get hand() { return phase === "ride"; }, handWord: "HOP OFF",
         update(dt, P = {}) {
             t += dt;
             const o = L.obj, b = busNow();

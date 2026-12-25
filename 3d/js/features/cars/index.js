@@ -446,7 +446,7 @@ function tuviaRender(el) {
     h += out.length ? `<div class="lp-note">${L.rowHead}</div>` + out.map(k => `<button class="btn lp-row cars-tow" data-tow="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${S.tv.arm === k ? fill(L.rowArm, { fee }) : fill(L.rowBring, { name: nameOf(k), fee })}</b><small>${whereLine(k)}</small></span></button>`).join("")
         : `<p class="lp-empty">${L.rowNone}</p>`;
     // (an impounded car: the same two taps as the Map — pay the release, Tuvia brings it; ci/towhome)
-    h += imp.map(k => impoundOn() && ctx.impound.bringing !== k
+    h += imp.map(k => impoundOn() && !ctx.impound.coming(k)
         ? `<button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(S.mapArm === k ? IL.mapArm : IL.mapBring, { fee: ctx.impound.feeFor(k) })}</b><small>${nameOf(k)}: ${whereLine(k)}</small></span></button>${S.mapMsg && S.mapMsg.k === k ? `<p class="lp-note">${S.mapMsg.t}</p>` : ""}`
         : `<p class="lp-note">${impoundOn() ? `${nameOf(k)}: ${whereLine(k)}` : fill(L.rowImp, { name: nameOf(k), town: townName(rec(k).town) })}</p>`).join("");
     el.innerHTML = h;
@@ -623,7 +623,7 @@ function distLine(k) {
 const impoundOn = () => !!(ctx.impound && ctx.impound.whereLine && ctx.enabled("impound"));
 /** An impounded car's row: one tap to pay + have Tuvia bring it (two taps), one to ping the lot (ci/towhome). */
 function impoundBtns(k) {
-    if (!impoundOn() || rec(k).kind !== "impound" || ctx.impound.bringing === k) return "";
+    if (!impoundOn() || rec(k).kind !== "impound" || ctx.impound.coming(k)) return "";
     const fee = ctx.impound.feeFor(k), arm = S.mapArm === k;
     const msg = S.mapMsg && S.mapMsg.k === k ? `<small class="cars-map-msg">${S.mapMsg.t}</small>` : "";
     return `<div class="cars-imp"><button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(arm ? IL.mapArm : IL.mapBring, { fee })}</b>${msg}</span></button>`

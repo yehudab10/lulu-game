@@ -17,7 +17,7 @@ import { FARES, CAB, PAY, TUNE, JOBS } from "./data.js";
 import { registerJob, finishJob } from "./jobs.js";
 import { payCrew } from "./together.js";
 import { boardRider, unboardRider, unseat, seatWorld } from "./rider.js";
-import { need, models, cloneWithColors, findNodes, pt, rand, pick, clamp, carDist, bubble, burst } from "./util.js";
+import { need, models, cloneWithColors, findNodes, pt, way, rand, pick, clamp, carDist, bubble, burst } from "./util.js";
 import * as SFX from "./sfx.js";
 
 registerKind("hustle_mark", { len: 4.4, halfW: 0.9, circles: [1.3, -1.3], r: 0.95, mass: 1.2, model: "sedan", colors: { Paint: "#1E66D0" } });
@@ -81,10 +81,10 @@ function nextFare(job) {
     if (job.i >= job.fares.length) { finishJob(job.paid > 0 ? "pass" : "fail", job.paid > 0 ? "shift" : "nofares"); return; }
     const fare = job.fares[job.i];
     const car = ctx.car;
-    const s = car.s + (job.i === 0 ? rand(230, 300) : rand(260, 360));
-    const c = { fare, s, stand: { x: 0, z: 0 }, drop: null, person: null, prop: null, wings: null, T: 0, rideT: 0, late: false,
+    const w = way(), s = car.s + w * (job.i === 0 ? rand(230, 300) : rand(260, 360));
+    const c = { fare, s, w, stand: { x: 0, z: 0 }, drop: null, person: null, prop: null, wings: null, T: 0, rideT: 0, late: false,
         tip: 0, cd: 1.5, talkT: 0, slowT: 0, fastT: 0, smoothT: 0, legalT: 0, flap: 0, cheer: 0, followT: 0, lostT: 0, revealed: false, mark: null, ready: false };
-    const p = pt(s, 9.4);
+    const p = pt(s, w * 9.4);
     c.stand.x = p.x; c.stand.z = p.z;
     job.cur = c;
     job.phase = "pickup";
@@ -162,17 +162,17 @@ function tick(job, dt) {
     if (job.phase === "pickup") {
         if (!c.ready) return;
         const d = carDist(c.stand.x, c.stand.z);
-        const ahead = c.s - car.s;
+        const ahead = (c.s - car.s) * c.w;
         const p = c.person;
         p.face(car.pos.x, car.pos.z, dt, 3);
         p.update(dt, { wave: ahead < 140 && ahead > -10 });
         if (d < 55 && car.speed > TUNE.stopSpeed) H.prompt(`🚕 Slow down next to ${c.fare.name} to pick up`);
         else if (d >= 55) H.prompt("");
         if (d < TUNE.stopR && car.speed < TUNE.stopSpeed) { H.prompt(""); board(job); return; }
-        if (ahead < -30) {
-            // drove right past them: they'll wait further up (a little grumpy)
+        if (ahead < -30 || (way() !== c.w && d > 120)) {
+            // drove right past them (or turned round on the highway): they'll wait further up (a little grumpy)
             bubble(pick(CAB.missed), p.obj, { dur: 2.2, y: 2.0, cls: "angry" });
-            const s = car.s + rand(200, 260), q = pt(s, 9.4);
+            const w = c.w = way(), s = car.s + w * rand(200, 260), q = pt(s, w * 9.4);
             c.s = s; c.stand.x = q.x; c.stand.z = q.z;
             p.obj.position.set(q.x, 0, q.z);
             c.tip -= 4;
@@ -211,8 +211,8 @@ function tick(job, dt) {
     if (d < 55 && car.speed > TUNE.stopSpeed) H.prompt(`🛑 Slow down to drop off ${c.fare.name}`);
     else if (d >= 55) H.prompt("");
     if (d < TUNE.stopR + 2 && car.speed < TUNE.stopSpeed + 1) { H.prompt(""); dropOff(job); return; }
-    if (c.dropS - car.s < -40) {           // overshot: they direct you to a spot a bit further on
-        const s = car.s + rand(90, 140), q = pt(s, 8.6);
+    if ((c.dropS - car.s) * c.w < -40) {           // overshot: they direct you to a spot a bit further on
+        const w = c.w = way(), s = car.s + w * rand(90, 140), q = pt(s, w * 8.6);
         c.dropS = s; c.drop.x = q.x; c.drop.z = q.z;
         speak(job, "slow", true);
         H.toast("↩️ Missed the stop — there's another spot just ahead", "", { key: "hs-overshoot" });
@@ -233,16 +233,17 @@ function startRide(job) {
     const c = job.cur, car = ctx.car;
     job.phase = "ride";
     c.rideT = 0;
+    const w = c.w = way();
     const D = c.fare.kind === "follow" ? 0 : rand(620, 900) + job.i * 60;
     c.T = c.fare.kind === "follow" ? FOLLOW_NEED + 42 : D / 23 * c.fare.time + 7;
     if (c.fare.kind === "follow") {
-        const s = car.s + 75;
+        const s = car.s + w * 75;
         // (partyLocal: in a 🎉 party it's MY fare's car — only I see it, the shared traffic keeps it)
-        c.mark = ctx.traffic.add("hustle_mark", s, 5.25, 1, 25, { keep: true, data: { hustleMark: true, partyLocal: true }, ai: (dt, m) => markAi(c, dt, m) });
+        c.mark = ctx.traffic.add("hustle_mark", s, w * 5.25, w, 25, { keep: true, data: { hustleMark: true, partyLocal: true }, ai: (dt, m) => markAi(c, dt, m) });
         c.mark.want = 25;
     } else {
-        c.dropS = car.s + D;
-        const q = pt(c.dropS, 8.6);
+        c.dropS = car.s + w * D;
+        const q = pt(c.dropS, w * 8.6);
         c.drop = { x: q.x, z: q.z };
     }
     speak(job, "board", true);
@@ -253,34 +254,34 @@ function startRide(job) {
 function markAi(c, dt, m) {
     const car = ctx.car;
     if (c.revealed) {
-        m.dTarget = 9.6;
+        m.dTarget = m.dir * 9.6;
         m.speed = Math.max(0, m.speed - 9 * dt);
     } else {
-        const gap = m.s - car.s;
+        const gap = (m.s - car.s) * m.dir;
         const want = gap > 120 ? 20 : gap < 25 ? 30 : 25.5;          // it never quite loses you on purpose
         m.speed += clamp(want - m.speed, -6 * dt, 4 * dt);
         m.laneT = (m.laneT || rand(5, 9)) - dt;
-        if (m.laneT <= 0) { m.laneT = rand(6, 11); m.dTarget = m.dTarget > 3 ? 1.75 : 5.25; }
+        if (m.laneT <= 0) { m.laneT = rand(6, 11); m.dTarget = m.dir * (Math.abs(m.dTarget) > 3 ? 1.75 : 5.25); }
     }
     const dd = m.dTarget - m.d;
     m.d += Math.sign(dd) * Math.min(Math.abs(dd), 1.8 * dt);
-    m.s += m.speed * dt;
+    m.s += m.dir * m.speed * dt;
 }
 function followTick(job, c, dt) {
     const m = c.mark, car = ctx.car;
-    if (!m || !ctx.traffic.cars.includes(m)) { c.revealed = true; revealAt(job, c, car.s + 60); return; }
-    const gap = m.s - car.s;
+    if (!m || !ctx.traffic.cars.includes(m)) { c.revealed = true; revealAt(job, c, car.s + c.w * 60); return; }
+    const gap = (m.s - car.s) * m.dir;
     if (gap > 10 && gap < 80) { c.followT += dt; c.lostT = Math.max(0, c.lostT - dt); if (c.cd < 0 && Math.random() < dt * 0.15) speak(job, "close"); }
     else if (gap <= 10) { if (c.cd < 0) speak(job, "close"); }
     else { c.lostT += dt; if (c.cd < 0) speak(job, "far"); }
-    if (c.lostT > 14 || gap > 280) { c.followT = 0; c.lostT = 0; m.s = car.s + 90; m.d = 5.25; m.dTarget = 5.25; H.toast("🕵️‍♀️ There he is again — don't lose him!", ""); }
-    if (c.followT >= FOLLOW_NEED) revealAt(job, c, m.s + 30);
+    if (c.lostT > 14 || gap > 280) { c.followT = 0; c.lostT = 0; c.w = m.dir = way(); m.s = car.s + m.dir * 90; m.d = m.dTarget = m.dir * 5.25; H.toast("🕵️‍♀️ There he is again — don't lose him!", ""); }
+    if (c.followT >= FOLLOW_NEED) revealAt(job, c, m.s + m.dir * 30);
     if (c.rideT >= c.T) { bail(job); }
 }
 function revealAt(job, c, s) {
     c.revealed = true;
     c.dropS = s;
-    const q = pt(s, 8.6);
+    const q = pt(s, c.w * 8.6);
     c.drop = { x: q.x, z: q.z };
     c.T = c.rideT + 20;            // a fresh, generous meter to pull in after him
     speak(job, "reveal", true);
@@ -308,7 +309,7 @@ function dropOff(job) {
     SFX.kaching();
     const cat = onTime ? "arrive" : "lateArrive";
     const line = pick(c.fare.lines[cat] || c.fare.lines.arrive);
-    const q = pt(car.s + 1, 10.4);
+    const w = way(), q = pt(car.s + w, w * 10.4);
     const person = c.person;
     c.lastLine = line;
     job.lastQuote = [c.fare.name.toUpperCase(), line];
@@ -322,7 +323,7 @@ function bail(job) {
     const c = job.cur, car = ctx.car;
     job.streak = 0;
     job.lost++;
-    const q = pt(car.s + 2, 10.4);
+    const w = way(), q = pt(car.s + 2 * w, w * 10.4);
     const person = c.person;
     if (person) unboardRider(person, q.x, q.z, { mood: "storm", linger: 2.4, walkAway: 1.6, onLand: () => bubble(pick(CAB.walkOff), person.obj, { dur: 2.4, y: 2.0, cls: "angry" }) });
     c.person = null;
@@ -398,4 +399,5 @@ export function cabHold(ctl) {
     if (!job || job.id !== "cab" || !(job.hold > 0)) return;
     ctl.throttle = 0;
     ctl.brake = Math.max(ctl.brake, 0.8);
+    ctl.hold = true;            // (a STOP: "brake" from a standstill is reverse, she backed away with the fare half in the door)
 }
