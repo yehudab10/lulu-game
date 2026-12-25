@@ -512,7 +512,7 @@ export function pause() {
     A.updateEngine(0, 0, 0, 0, false, false);
     A.duckMusic(0.12);
     ui("open");
-    if (H.screenOpen()) { H.stashScreen(); under = ctx.state; }
+    under = null; if (H.screenOpen()) { H.stashScreen(); under = ctx.state; }
     showPauseMenu();
     emit("pause", { paused: true });
 }

@@ -93,6 +93,15 @@ module.exports = {
       await f("touchStart", [[1, sx, sy]]); await f("touchMove", [[1, sx + 2, sy - 50]]); await t.frames(3); const was = await push(); await t.L(`(window.dispatchEvent(new Event("blur")), true)`); await t.frames(2);
       t.check("the app is put away with a thumb on the stick: she doesn't walk on by herself", was > 0.6 && await push() === 0 && await t.L(`!document.getElementById("stickKnob").style.transform`), String(was)); await f("touchEnd", []);
     }
+    // 💬 a double tap to hurry somebody along isn't an answer (ci/bugs-touch): the choices come up under the finger
+    {
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
+      await t.L(`(window.__pick = null, import("./js/core/dialog.js").then(d => { d.choose("A man", "A long question about nothing much, said slowly, so that she wants it over with.", ["Yes", "No", "Leave"]).then(i => { window.__pick = i; }); return true; }))`); await t.frames(4);
+      const [x, y] = await t.L(`(() => { const q = [...document.querySelectorAll("#dialog .opt")][1].getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; })()`);
+      await t.page.touchscreen.tap(x, y); await t.page.touchscreen.tap(x, y); await t.frames(3);
+      t.check("a double tap brings up the choices and answers nothing", await t.L(`window.__pick === null && [...document.querySelectorAll("#dialog .opt")].every(b => b.style.visibility === "visible")`), String(await t.L(`window.__pick`)));
+      await t.frames(20); const r = await t.L(`(() => { const q = [...document.querySelectorAll("#dialog .opt")][1].getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; })()`); await t.page.touchscreen.tap(...r); await t.frames(4); t.check("…a tap after a moment does", await t.L(`window.__pick === 1`), String(await t.L(`window.__pick`)));
+    }
     t.check("no errors", t.errors.length === 0, t.errors.slice(0, 3).join(" | "));
   },
 };
