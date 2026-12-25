@@ -240,6 +240,8 @@ export function updateBubbles(dt, show) {
         placeNpc(b, W, Hh);
     }
 }
+/** Lines of whoever isn't in the world any more (their town was put away). */
+export function dropGone() { for (const b of npc) if (b.target) { let o = b.target; while (o.parent) o = o.parent; if (o !== ctx.scene) over(b); } }
 export function clearBubbles() {
     hideLulu();
     for (const b of npc) if (b.on) over(b);

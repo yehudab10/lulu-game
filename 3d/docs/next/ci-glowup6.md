@@ -102,4 +102,6 @@ Nothing stands out: rooms 24–260 draws, towns up to 344, 375–401k triangles 
 | 3 | The big trees of Tel Aviv's boulevard, which she walks under, were nearly black from below at noon | light through the leaves, painted into the corners, no draw (`telaviv/streets.js › underLeaves`). At night they are still dark shapes. `glowup6-telaviv-trees.jpg` (before, now) |
 | – | Manhattan's empty slab in the measuring pictures | not a place: `X.town` sets her down beyond the last street. Real ways in come out of the tunnels |
 
+**A town that stayed in memory** (`banter/bubbles.js`): a finished speech bubble kept pointing at whoever had said the line, and a person of the town keeps the whole town (~40 MB) until that one of the five bubbles is used again. It hung on who spoke last, so `leakstown` was red only now and then; very likely the case `polish-engine.md` calls not explained. A bubble that is over lets go, and one whose speaker is no longer in the world is over (her own goodbye stays up). `leakstown` now gives five people of the town the last word before she leaves: red on the code before, every time it was tried (once).
+
 What didn't need anything: the highway at all hours, Coney Island, Jerusalem's streets (after the tram, slice 3), Lakewood, Midwood at night.
