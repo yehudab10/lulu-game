@@ -1048,6 +1048,16 @@ export function hideLoading() {
 // grid of shop cards is just as controller-friendly as a vertical list.
 let menu = null;
 
+// 👆👆 A DOUBLE TAP isn't two choices. The second tap of "Back Back" landed on what had just come up under the finger: "Title screen" in the pause
+// menu, and she was out of her game. Right after a card comes up, a click on ANOTHER button than the one just clicked is dropped (+ + + goes on).
+let cameUp = -1e9; const last = { t: -1e9, k: "" }, keyOf = b => b.id || b.textContent;
+document.addEventListener("click", e => {
+    if (!e.isTrusted || !e.detail || !e.target.closest) return;
+    const b = e.target.closest("button, .nav"), n = performance.now(), k = b ? keyOf(b) : "";
+    if (b && el.screenCard.contains(b) && cameUp >= last.t && n - cameUp < 350 && n - last.t < 400 && k !== last.k) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    last.t = n; last.k = k;
+}, true);
+
 /**
  * showScreen(html, buttons, opts)
  *   buttons: [{label, cls, action, id}] — appended as a vertical menu under html
@@ -1070,7 +1080,7 @@ export function showScreen(html, buttons = [], { onBack = null, focus = 0, onTab
         e.addEventListener("click", () => { sfxSelect(); b.action(e); });
         box.appendChild(e);
     });
-    menu = { onBack, onTab, onPause, focusEl: null };
+    menu = { onBack, onTab, onPause, focusEl: null }; cameUp = performance.now();
     el.screen.classList.remove("hidden");
     el.screenCard.style.animation = "none"; void el.screenCard.offsetWidth; el.screenCard.style.animation = "";
     const list = focusables();
