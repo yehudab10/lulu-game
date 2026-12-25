@@ -66,11 +66,20 @@ function landed(info = {}) {
 /** A run that starts abroad (a reload, ▶ PLAY): where she sleeps — a destination's own start, else Ben Gurion's hall.
  *  `card` { line, sub, hold } words the black card (the medics' patch-up below). */
 function startAbroad(card = null) {
+    if (TK.inAir()) return resumeFlight();
     // (ci/ilhotel: a bed she has there — a hotel room, a hostel bunk, a cousin's couch — starts her in it)
     for (const b of BEDS) { try { if (b(S.at, card) === true) return true; } catch (e) { console.warn("[abroad] bed", e); } }
     const d = DEST.find(x => x.id === S.at && typeof x.start === "function");
     if (d) { cardShow(card ? card.line : `🇮🇱 ${d.name}`, card ? card.sub : region.ilTime().label); arrive(() => d.start()).then(ok => { if (!ok) hall(card); }); return true; }
     return hall(card);
+}
+/** The page went away (a reload, the app put away, quit to the title) with her scanned and on her way to her seat: she's still on that
+ *  plane. (Her ticket said "on the plane" for good: no flight home from Ben Gurion ever again, no other ticket at JFK.) */
+function resumeFlight() {
+    const f = TK.status().f;
+    note("resume", { k: f.k, dir: f.dir });
+    transit(() => enterRoom("tkaCabin", { exit: () => { } }), `${f.no} · ${f.from} → ${f.to.replace(/ *\(.*\)$/, "")}`, "still in the air", 0.6);
+    return true;
 }
 /** Ben Gurion's hall (where a run abroad starts when there's nowhere else). */
 function hall(card = null) {
@@ -123,6 +132,13 @@ hook("runStart", (G, opts) => {
     if (ctx.party && ctx.party.active) return;
     G.introStart = () => startAbroad();
 }, -120);
+// …and one that starts with her still on a plane OUT: in her seat (before world's home start, −100, which steps aside for `quick`)
+hook("runStart", (G, opts) => {
+    if (region.abroad || !SWITCH.on || !TK.inAir() || dina() || !G || G.mode !== "cruise" || G.introStart) return;
+    if ((opts && opts.rolling) || (ctx.party && ctx.party.active)) return;
+    if (opts) opts.quick = true;
+    G.introStart = () => resumeFlight();
+}, -80);
 // caught abroad → the station (trouble() above)
 on("law:arrest", e => { if (region.abroad) setTimeout(() => trouble({ what: String(((e && e.charges) || []).slice(0, 2).join(" and ") || "running from a policeman").toLowerCase() }), 0); });
 // she crossed the ocean: a 🎉 group stays on its side (the party room is per region — features/party/net.js)
