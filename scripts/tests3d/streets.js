@@ -227,7 +227,12 @@ module.exports = {
     await t.frames(4);
     t.check("…on the in-car phone card, and the job is on", await t.L(`/Shmuel/.test((document.querySelector(".jphone") || {}).textContent || "")`) && await g(`!!ctx.streets.chop.job`));
     await g(`(ctx.phone.hangUp(true), true)`);
-
+    // …driving down the lap (the far carriageway): the wanted van and the drop-off are ahead of HER, on her side
+    const down = await g(`(() => { const J = ctx.streets.chop.job, W = ctx.world, car = ctx.car, d0 = W.dir; W.dir = -1;
+      const n0 = new Set(ctx.traffic.cars); for (let i = 0; i < 40 && ![...ctx.traffic.cars].some(c => c.data.chopTarget && !n0.has(c)); i++) ctx.streets.debug.spawnTarget(J);
+      const c = ctx.traffic.cars.find(c => c.data.chopTarget && !n0.has(c));
+      const r = c && { ds: Math.round(c.s - car.s), d: c.d, dir: c.dir }; if (c) ctx.traffic.remove(c); W.dir = d0; return r; })()`);
+    t.check("down the lap: the wanted car turns up ahead of her, in a lane going her way", !!down && down.ds < -200 && down.d < 0 && down.dir === -1, JSON.stringify(down));
 
     // ── 8. layouts: the star row + touch ✋ BAIL at TV / phone sizes ──
     const overlaps = () => t.L(`(() => {
@@ -295,5 +300,11 @@ module.exports = {
         JSON.stringify(await g(`(() => { const L = ${D}.L, w = window.__wit; return { chase: L.chase && L.chase.reason, witMode: w.mode, witIn: L.units.includes(w), witHit: !!(w.car && w.car.hit),
           units: L.units.map(u => u.mode + (u === w ? "*" : "")), jack: (window.__jk || null), st: ctx.state }; })()`)));
     }
+    // ── a flat belongs to the car: another one she drives off in has its own tires ──
+    await g(`(ctx.law.clearHeat && ctx.law.clearHeat("", { lowKey: false }), ctx.foot.active && ctx.foot.end("test"), L3.state === "playing" || L3.setState("playing"), true)`); await t.frames(4);
+    await g(`(ctx.streets.puncture(60), true)`); await t.frames(4);
+    t.check("a flat on the car she's in", await g(`!!ctx.streets.flat`));
+    await g(`(ctx.foot.drive({ vtype: "car", key: "sedan", x: ctx.car.pos.x + 12, z: ctx.car.pos.z, h: ctx.car.h }), true)`); await t.frames(6);
+    t.check("…she drives off in another one: no flat, nitro's back", await g(`!ctx.streets.flat && !ctx.G.noBoost`));
   },
 };

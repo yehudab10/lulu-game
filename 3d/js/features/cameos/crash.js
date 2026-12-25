@@ -190,8 +190,9 @@ registerState("cameosCrash", {
         const car = ctx.car, G = ctx.G;
         const c = data.cause || { kind: "other" };
         S = { t: 0, cause: c, info: data.info || {}, ents: [], revenge: [], kin: [], quote: null, force: (ctx.cameos && ctx.cameos.force) || {},
-            camA: Math.random() * Math.PI * 2, shot: "orbit", group: new THREE.Group(), fires: [], light: null, smokeT: 0, done: false };
+            camA: Math.atan2(ctx.camera.position.x - car.pos.x, ctx.camera.position.z - car.pos.z), shot: "orbit", group: new THREE.Group(), fires: [], light: null, smokeT: 0, done: false };
         ctx.scene.add(S.group);
+        // (camA: the circle starts where the lens is. From a random side it glided past the car, still looking up the road, and the first second and a half was an empty field)
         // no new traffic while it plays, and the road cleared round the wreck (only there — the rest of the road stays)
         S.trafficWas = ctx.traffic.config.enabled;
         ctx.traffic.config.enabled = false;

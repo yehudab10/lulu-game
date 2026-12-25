@@ -252,7 +252,7 @@ hook("hud", dt => {
         r.fadePeople(dt); } catch (e) { /* */ }       // (the room's own camera doesn't run under a staged shot: its fade is called from here)
 });
 export const shot = (rt, name, cut = true) => { if (!("staged" in rt)) Object.defineProperty(rt, "staged", { get: () => !!KL.shot && KL.shot.rt === rt, configurable: true }); if (!KL.shot) KL.shot = { rt, name, cut: true, pos: new THREE.Vector3() }; else { KL.shot.name = name; KL.shot.cut = cut; } };
-on("interior:leave", () => { KL.shot = null; KL.on = false; });
+on("interior:exit", () => { KL.shot = null; KL.on = false; });
 
 // ── small props ──
 function paddle(color) {
