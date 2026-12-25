@@ -53,7 +53,7 @@ export function claimFront(spec) {
     // (the town's fronts may be refreshed after the events above: once a second, in the right town, until it's claimed)
     let tick = 0;
     hook("hud", dt => { if ((tick += dt) < 1) return; tick = 0; if (!F.claimed && spec.on() && ctx.town && ctx.town.active && ctx.town.id === spec.town) claim(); else if (F.claimed && !spec.on()) claim(); });
-    on("interior:exit", () => { F.inside = false; });
+    on("interior:leave", () => { F.inside = false; });
     on("interior:enter", e => { if (e && e.id !== ROOM_ID) F.inside = false; });
     if (spec.role) {
         spec.role.home.at = () => (F.front ? { x: F.front.x, z: F.front.z } : null);

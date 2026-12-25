@@ -82,13 +82,16 @@ function sit(b) {
     const F = ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
     if (!L) return false;
     let t = 0, up = -1, wait = 0, y0 = 0; const G0 = b.floor || 0;
-    U.sitting = { kind: b.kind || "bench", x: b.x, z: b.z };
+    U.sitting = { kind: b.kind || "bench", x: b.x, z: b.z }; U.wantUp = false;
     U.stats.sits++;
     const sin = b.seat != null ? b.seat : 0.18, seatX = b.x + Math.sin(b.rot) * sin, seatZ = b.z + Math.cos(b.rot) * sin;
     // (where she stands to sit down: her heels where they'll be when she sits, so her feet stay put and only the hips go back)
     const nearX = seatX + Math.sin(b.rot) * TUNE.HEELS, nearZ = seatZ + Math.cos(b.rot) * TUNE.HEELS, hr = Math.sin(b.rot), hc = Math.cos(b.rot);
     const ok = ctx.foot.script({
-        update(dt) {
+        // (📱 the ✋ says how to get up: on a phone there was nothing at all on the glass, only a stick nobody told her about)
+        get hand() { return t > TUNE.WALK_IN + 0.4 && up < 0; }, handWord: "GET UP",
+        update(dt, P) {
+            if (P && P.interact && !ctx.dialogOpen && up < 0 && t > TUNE.WALK_IN + 0.4) U.wantUp = true;
             const o = L.obj, far = Math.hypot(o.position.x - nearX, o.position.z - nearZ);
             // (a seat a few steps off: she walks there first, then sits — never a slide into it)
             if (up < 0 && t + dt >= TUNE.WALK_IN && t < TUNE.WALK_IN && far > 0.06 && wait < 2.4) wait += dt; else t += dt;

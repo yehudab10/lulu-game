@@ -20,7 +20,8 @@ css("broadway", `
 .bw-acts button svg { width: 66%; height: 66%; display: block; } .bw-acts button.down, .bw-acts button:active { transform: translateY(3px) scale(.94); box-shadow: 0 0 0 #2B1B2E; } .bw-acts button.sel { background: #FFD54F; } .bw-acts button.hit { background: #69F0AE; } .bw-acts button.no { display: none; }
 .bw-acts button.call { animation: bwCall .5s infinite alternate; background: #FF80AB; } @keyframes bwCall { to { transform: scale(1.12); } }
 @media (orientation: portrait) { .bw-acts button { width: 52px; height: 52px; } .bw-acts { flex-direction: row; right: auto; left: 50%; top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); } body.bw-seat { --bw-up: 78px; } #bwCap { font-size: 19px; } }
-@media (orientation: landscape) { body.bw-seat #tx_intUp { position: fixed; left: calc(max(12px, env(safe-area-inset-left)) + 2px); right: auto; top: 96px; bottom: auto; } }
+@media (orientation: landscape) { body.bw-hint.bw-seat { --bw-up: 46px; } body.tv.bw-hint.bw-seat { --bw-up: 66px; } body.bw-seat #tx_intUp { position: fixed; left: calc(max(12px, env(safe-area-inset-left)) + 2px); right: auto; top: 96px; bottom: auto; } }
+/* (standing in the hall with a keyboard or a controller: "E Sit here" lay under the words) */ body.lulu-interior:not(.touch):not(.bw-seat):not(.bw-play):not(.dentshoot) { --bw-up: 98px; } body.tv.lulu-interior:not(.touch):not(.bw-seat):not(.bw-play):not(.dentshoot) { --bw-up: 160px; }
 @media (orientation: portrait) { body.bw-hint .bw-acts { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 52px); } body.bw-hint.bw-seat { --bw-up: 126px; } }
 body.tv #bwCap { font-size: 32px; } body.tv #bwCap b { font-size: 20px; } body.tv .bw-acts button { width: 74px; height: 74px; } 
 body.bw-seat #hud .int-chip, body.bw-seat #stickZone { opacity: 0; } body.bw-dark #hud .hud-top { opacity: .28; transition: opacity .6s; }
@@ -91,7 +92,7 @@ export function seatMode(rt, o) {
             if (S.pose === "laugh" && r.lulu.acting !== "laugh") r.lulu.act("laugh"); if (S.pose === "candy" && r.lulu.acting !== "squeeze") r.lulu.act("squeeze", 1.4); if (S.pose === "shout" && r.lulu.acting !== "point") r.lulu.act("point", 1.2);
             return o.tick(dt, S) === true;
         },
-        stop(r) { bar.classList.remove("on"); document.body.classList.remove("bw-seat", "bw-dark"); r.camFn = null; r.luluPose = null; r.data.seatS = null; o.cap.clear(); },
+        stop(r) { bar.classList.remove("on"); document.body.classList.remove("bw-seat", "bw-dark", "bw-hint"); r.camFn = null; r.luluPose = null; r.data.seatS = null; o.cap.clear(); },
     };
 }
 function camera(rt, dt, snap, S, o) {

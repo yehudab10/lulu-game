@@ -49,6 +49,20 @@ module.exports = {
       t.check("not a shortcut: the legal way through Manhattan takes at least as long as the highway between the mouths", T.legal >= T.highway, JSON.stringify(T));
     });
 
+    await step("paid, then a phone call", async () => {
+      await resetArms(); await place("a", 55, 0, 0); await t.frames(20);
+      const p1 = await g(`${M}.TOLLS.paid`); await t.frames(33 * 30);
+      const A = await g(`(() => { const c = [...${M}.MOUTH_STATE.copies.values()].find(c => c.m.id === "a"); return { arm: c.arms[0].want, paid: ${M}.TOLLS.paid }; })()`);
+      t.check("she paid and stays standing there half a minute: the arm waits for her, one toll", p1 >= 1 && A.arm === 1 && A.paid === p1, JSON.stringify([p1, A]));
+      await place("a", -40, 0, 0); await t.frames(20); await place("a", 55, 0, 0); await t.frames(20);
+      await place("a", 25, 1, 0); await g(`(${M}.CROOK.nextNpc = 0, ${M}.CROOK.npc && (${M}.CROOK.npc.g.removeFromParent(), ${M}.CROOK.npc = null), true)`); await t.frames(4);
+      const gap = await g(`${M}.CROOK.npc ? ${M}.CROOK.npc.u - ${M}.mouthAt(ctx.car.s).u : 99`);
+      await place("a", 55, 1, 0); await t.frames(300);
+      const N = await g(`(() => { const c = [...${M}.MOUTH_STATE.copies.values()].find(c => c.m.id === "a"), n = ${M}.CROOK.npc; return { by: c.arms[1].by, d: n ? ${M}.mouthAt(ctx.car.s).u - n.u : null }; })()`);
+      t.check("the plaza car comes up ahead of her, not inside her, and waits behind her when she's in front: her arm stays hers", gap > 8 && N.by === "her" && N.d > 5, JSON.stringify([gap, N]));
+      await g(`(${M}.CROOK.npc && (${M}.CROOK.npc.g.removeFromParent(), ${M}.CROOK.npc = null), true)`);
+    });
+
     await step("tailgate", async () => {
       await resetArms();
       await g(`(${M}.CROOK.force.caught = true, ${M}.CROOK.nextNpc = 0, true)`);

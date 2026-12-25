@@ -34,7 +34,7 @@ export const TYPES = {
 /** How she says a price: high · fair · low. */
 export const ASKS = ["The sign says", "The price", "Friend's price"];
 export const LULU = {
-    first: ["Two chairs. One sea. I'm basically a hotel.", "It's six in the morning and I own a ROW."], place: ["There. Facing the water. Like it was born there.", "A little to the left. A little… PERFECT."], rope: ["A rope! Now it's not sand. Now it's a SECTION.", "Row {r}. There was no Row {r} before me."],
+    first: ["Two chairs. One sea. I'm basically a hotel.", "An hour ago I owned nothing. Now I own a ROW."], place: ["There. Facing the water. Like it was born there.", "A little to the left. A little… PERFECT."], rope: ["A rope! Now it's not sand. Now it's a SECTION.", "Row {r}. There was no Row {r} before me."],
     sold: ["Enjoy! The sea's included!", "Somebody PAID me. To sit. On a BEACH.", "Right this way! Mind the rope!"], walked: ["Their loss. It's a very good chair.", "Fine! The sand's free! Sit in the FREE part!"], full: ["Not enough chairs together. I need more chairs. I always need more chairs."],
     birthday: ["IT'S A BIRTHDAY! EVERYBODY! HATS! YOU'RE FAMILY!", "HAPPY BIRTHDAY! …To somebody! We'll work it out!"], after: ["He ate TWO pieces. We don't even have a cake. Where did he get cake?", "I have twenty-two cousins I met this morning."], stackEmpty: "That's all of them. For now.", towel: ["Off. Off! This isn't a towel's chair!", "He put a towel on it. On MY chair. With my view."], pack: ["All stacked. My arms are a different length now.", "Home, chairs. We did a day."],
 };

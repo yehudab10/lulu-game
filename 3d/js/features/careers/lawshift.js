@@ -327,7 +327,7 @@ INDOOR[ID] = async function lawShift(rt, r, o) {
     } else call = r.calls.find(x => x.id === (LW.force.case || sh.calls[0].id)) || r.calls[0];
     const town = (ctx.town && ctx.town.active && ctx.town.id) || null;
     const dice = R.rng((sh.seed ^ 0x51ed270b) >>> 0);
-    K.indoor = true; LW.active = true; LW.pending = false;
+    K.indoor = "court"; LW.active = true; LW.pending = false;
     const def = C.addCase(caseDef(call, town, dice, (v, qs) => {
         // the hearing is over (played or skipped): the result is hers; the pay is said back in the lobby
         LW.last = { v, qs, case: call.id, side }; LW.stats.hearings++;
@@ -396,3 +396,4 @@ on("interior:enter", e => { if (e && e.id === "courthouse" && BAR.result) setTim
 on("state", e => { if (e && e.from === "placesHearing" && BAR.live) BAR.live = false; });
 
 export const lawDebug = { LW, BAR, verdictOf, caseDef, settle };
+on("run:start", () => { LW.active = LW.pending = false; });      // (taken home out of the hearing: it isn't waiting for her in tomorrow's court)

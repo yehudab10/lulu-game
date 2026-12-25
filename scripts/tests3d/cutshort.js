@@ -1,0 +1,31 @@
+// ✂️ GONE IN THE MIDDLE OF IT (ci/bugs-city, 2026-12-25): she's taken home (the same door as an arrest, a friend's warp, the title screen) while she sits, plays, works or dances
+// in a room. The room's own promise never comes back then, so whatever it had put on the screen stayed there: three dance keys over every dialog, a theater whose clock stood
+// still, and after a shift at the Dent a phone without a walking stick. Every scene here: begun, cut short, and the screen is what it was before. A new scene = one row.
+const F = `(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true }), 1)`, IN = id => `ctx.interiors.${id}.enter({ exit: () => L3.setState("footRun", { resume: "interior" }), from: "foot", door: "${id}" })`;
+const B = "ctx.broadway.debug", D = "ctx.cinema.debug", hot = id => `(() => { const r = window.__interiors.room, h = r.hots.find(q => q.id === "${id}"); r.busy = true; Promise.resolve(h.action(r, h)).catch(e => console.error(e)); return 1; })()`;
+const SCENES = [
+  { id: "her part at the Schmaltz (the bus's private show)", go: `(${B}.at("kvetch", -20), ${IN("schmaltz")})`, ready: `__lulu3d.ctx.broadway.debug.B && __lulu3d.ctx.broadway.debug.B.st`,
+    act: `(${B}.at(null), ${B}.Stage.car().r = 3, ${B}.Stage.goOn(${B}.Room.R.rt, { show: "kvetch", rung: 3, quiet: true }), 1)`, on: `document.getElementById("bwPlay").classList.contains("on") && __lulu3d.ctx.broadway.debug.B.role`, after: `!ctx.broadway.debug.C.force.t && !document.getElementById("bwPlay").classList.contains("on")` },
+  { id: "a seat at the Schmaltz", go: `(${B}.at("kvetch", 40), ${IN("schmaltz")})`, ready: `__lulu3d.ctx.broadway.debug.B && __lulu3d.ctx.broadway.debug.B.st`, act: `(ctx.broadway.ticket("front"), ${B}.Room.S.hint = 0, ${B}.Room.sit(${B}.Room.R.rt), 1)`, on: `document.getElementById("bwActs").classList.contains("on")`, end: `(${B}.at(null), 1)` },
+  { id: "a shift at the Dent", go: `(${D}.F.shut = false, ${D}.at("meir", 40), ${IN("dent")})`, ready: `__lulu3d.ctx.cinema.debug.B`, act: `import("./js/features/cinema/job.js").then(J => (J.shift(${D}.Room.R.rt, ${D}.B), 1))`, on: `document.body.classList.contains("dentshoot")` },
+  { id: "a seat at the Dent", go: `(${D}.at("meir", 40), ${IN("dent")})`, ready: `__lulu3d.ctx.cinema.debug.B`, act: `(${D}.Room.S.hint = 0, (() => { const p = window.__interiors.room.lulu.obj.position; p.x = 1.1; p.z = 0; })(), setTimeout(() => ${hot("seat")}, 200), 1)`, on: `document.body.classList.contains("bw-seat")`, end: `(${D}.at(null), 1)` },
+  { id: "her five minutes at the Potato Cellar", go: IN("potatoCellar"), ready: `__lulu3d.ctx.comedy.debug.Room.R.rt`, act: `import("./js/features/comedy/room.js").then(R => (R.perform(R.R.rt, true), 1))`, on: `document.getElementById("bwPlay").classList.contains("on")` },
+  { id: "a session in the Learning Lab, while the child walks in", go: IN("kollege"), ready: `__lulu3d.ctx.careers.debug`, act: `(ctx.careers.kollege.debug.school().certs.abaCert = ctx.careers.debug.K.clock || 1, ctx.careers.debug.hire("bt"), ctx.careers.debug.start("bt"), import("./js/features/careers/engine.js").then(E => (E.INDOOR.bt(window.__interiors.room, ctx.careers.debug.ROLES.bt, {}), 1)))`,
+    on: `__lulu3d.ctx.careers.debug.session.SE.beat === "arrive"`, after: `!ctx.careers.debug.session.SE.on && !ctx.careers.debug.K.indoor && !ctx.careers.debug.S().shift` },
+];
+module.exports = {
+  name: "cutshort", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=town,foot,interiors,manhattan,timessq,broadway,cinema,comedy,wallst,together,lulu,alive,houseitems,onegame,careers,places,law,phone,clothes,storefronts,shops,earn,hustle,homes,atmos,world",
+  save2d: { totalCoins: 5000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } }, SCENES,
+  async run(t) {
+    const g = t.game, ONLY = process.env.CUTSHORT;
+    const look = () => t.L(`(() => { const on = e => { const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false; let o = 1; for (let p = e; p && p !== document.documentElement; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === "none" || c.visibility === "hidden") return false; o *= +c.opacity; } return o > 0.15; };
+      return { body: [...document.body.classList].filter(c => !/^(dev-|touch|onfoot|phone-ok|tv)/.test(c)).sort().join(" "), up: [...document.querySelectorAll("body > *, body > * > button, body > * > canvas")].filter(e => (e.id || e.className) && !/^(hud|touch|game|c|view|screen|toasts)/i.test(e.id || "") && on(e)).map(e => e.tagName + "#" + e.id + "." + String(e.className)).filter(s => !/objLine|toast|pill|banner|bubble|CANVAS#(game|gl|c)?\\./i.test(s)).sort().join(" "), hint: __lulu3d.ctx.G.hint || "", stick: +getComputedStyle(document.getElementById("stickZone") || document.body).opacity }; })()`);
+    const home = async () => { await g(`(ctx.onegame.home(), 1)`); await t.until(`/^(footRun|playing)$/.test(__lulu3d.state) && !window.__interiors.room`, "home", 40000); await t.frames(20); await g(F); await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 20000); await t.frames(60); };
+    await t.L(`(window.dispatchEvent(new Event("touchstart")), 1)`); await g(`fetch("assets/music/shows.json").then(r => r.json()).then(() => 1)`); await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.frames(8); await g(`(ctx.law && ctx.law.hold && ctx.law.hold(900), ${B}.score("kvetch"), 1)`); await home(); const was = await look();
+    for (const S of SCENES) {
+      if (ONLY && !S.id.includes(ONLY)) continue; await g(`(${S.go}, 1)`); if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && (${S.ready})`, S.id + ": inside", 40000)) continue; await t.frames(12);
+      await g(S.act); if (!await t.until(S.on, S.id + ": begun", 20000)) { await home(); continue; } await t.frames(24); await home(); if (S.end) await g(S.end); await t.frames(10);
+      const now = await look(), ok = now.body === was.body && now.up === was.up && !now.hint && now.stick === was.stick && (!S.after || await g(S.after)); t.check(`${S.id}: cut short, and nothing of it is left on her screen`, ok, ok ? "" : JSON.stringify({ was, now }));
+    }
+  },
+};

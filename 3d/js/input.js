@@ -527,7 +527,7 @@ const GLYPHS = {
         pause: "+", look: "R-stick", lookBack: "R3", steer: "L-stick", move: "L-stick", fire: "D-pad ↑", item: "D-pad ↓",
         interact: "B", phone: "L3", radio: "−", tabPrev: "L", tabNext: "R", reverse: "ZL",
         jump: "A", footMove: "Y", emote: "X", recentre: "R3", freeLook: "R-stick" },
-    keyboard: { confirm: "Enter", back: "Esc", gas: "↑ / W", brake: "↓ / S", handbrake: "Space", camera: "C", boost: "Shift",
+    keyboard: { confirm: "Enter", back: "Backspace" /* (Esc pauses: a seat, a scene, a job said "Esc: get up" and got the pause menu) */, gas: "↑ / W", brake: "↓ / S", handbrake: "Space", camera: "C", boost: "Shift",
         honk: "H", pause: "P", look: "", lookBack: "V", steer: "← → / A D", music: "U", move: "WASD / arrows",
         fire: "M", item: "G", interact: "E", phone: "Tab", radio: "T", tabPrev: "Q", tabNext: "R", reverse: "↓ / S",
         jump: "Space", footMove: "C", emote: "B", recentre: "V", freeLook: "Mouse drag" },

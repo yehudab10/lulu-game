@@ -420,5 +420,5 @@ export function landAtJfk() {
 on("boot", () => { try { const T = api(); if (T && T.addBuilder) T.addBuilder(builder); } catch (e) { console.warn("[abroad] terminal", e); } });
 // security with a boarding pass = a step of the trip
 on("airport:scanned", () => { const st = TK.status(); if (tripOn() && st.dir === "out" && st.phase === "checkin") { TK.advance("security"); note("security", {}); } });
-on("interior:exit", e => { if (e && e.id === "terminal") { if (J.line) J.line.done = true; if (J.pc) J.pc.done = true; J.line = J.pc = null; J.rt = null; } });
+on("interior:leave", e => { if (e && e.id === "terminal") { if (J.line) J.line.done = true; if (J.pc) J.pc.done = true; J.line = J.pc = null; J.rt = null; } });
 export const JFK = { statusLine, lawFile, settleFile, desk, sell, board, leaveCar, landAtJfk, J };
