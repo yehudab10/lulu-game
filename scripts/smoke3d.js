@@ -241,6 +241,7 @@ async function runFile(browser, base, file, run = {}) {
       // run on a Friday afternoon / during Chanukah saw a different game. Pin an ordinary Monday unless the test says otherwise
       // (a test that wants a Friday sets ctx.shabbos.debug.date(...) / its own ?shabbosDate= / ?season=).
       if (!/[?&]shabbosDate=/.test(query)) query += "&shabbosDate=2026-11-16T15:00";
+      if (process.env.SMOKE3D_HOUR) query = query.replace(/([?&]enable=)(?!all)([^&]*)/, (a, k, v) => (v.split(",").includes("atmos") ? a : `${k}atmos,${v}`));      // (no sky, no night)
       if (!/[?&]ilDay=/.test(query)) query += "&ilDay=1";          // (Israel's weekday too: a run on a Friday found every van resting for Shabbos)
       if (!/[?&]season(Date)?=/.test(query)) query += "&seasonDate=2026-11-16T12:00";
       // Random incoming calls are PAUSED in the game (ctx.phone.randomCalls, off by default); the tests that wait for one
