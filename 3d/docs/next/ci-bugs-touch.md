@@ -152,7 +152,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | moves | 1 of its stories replayed with interruptions, nothing broke |
 | multiplayer | 1 of its stories replayed with interruptions (looked at: multiplayer) |
 | native |  |
-| netping |  |
+| netping | 1 of its stories replayed with interruptions, nothing broke |
 | nozoom | 1 of its stories replayed with interruptions, nothing broke |
 | onegame | 1 of its stories replayed with interruptions, nothing broke; a new player's first minutes at 375x667: fine |
 | oneinch | 1 of its stories replayed with interruptions, nothing broke |
@@ -164,9 +164,9 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | party | 2 of its stories replayed with interruptions (looked at: partyclock) |
 | perks | 1 of its stories replayed with interruptions, nothing broke; darts have a way out (3) |
 | pets | 1 of its stories replayed with interruptions, nothing broke |
-| phone | 1 of its stories replayed with interruptions, nothing broke; every page at 375x667 and 667x375; dead phone after the camera, fixed (12) |
+| phone | 3 of its stories replayed with interruptions (looked at: phonesimple); every page at 375x667 and 667x375; dead phone after the camera, fixed (12) |
 | phonestore | 3 of its stories replayed with interruptions, nothing broke |
-| pins |  |
+| pins | 1 of its stories replayed with interruptions, nothing broke |
 | places | 1 of its stories replayed with interruptions, nothing broke; hearing left mid-sentence, fixed (5) |
 | play |  |
 | playershops | 1 of its stories replayed with interruptions, nothing broke |
