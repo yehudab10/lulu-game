@@ -334,6 +334,8 @@ const SELF_FADE = { portrait: [3.0, 1.9], land: [1.6, 1.0], to: 0.12, cover: 0.3
 // …and in a chat / at someone's ✋ the camera sits this far (rad) off straight-behind, so she doesn't hide them
 const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
+/** Drawn, or drawn inside the room's one-mesh shell (onedraw.js hides the originals; their walls are still there). */
+const there = o => o.visible || o.userData.inShell === true;
 const FADE_AT = [0.95, 1.5];
 // (🎯 the camera's rays meet a mesh through its tree of boxes — core/raytree.js: the same hits, without sweeping every triangle)
 const INST_RAYCAST = THREE.InstancedMesh.prototype.raycast, MESH_RAYCAST = THREE.Mesh.prototype.raycast, NO_RAYCAST = THREE.Object3D.prototype.raycast, byDistance = (a, b) => a.distance - b.distance;
@@ -1519,7 +1521,7 @@ export class Room {
         for (let i = 0; i < 15; i++) for (let j = 0; j < 11; j++) {
             NV.set(-1 + (2 * i + 1) / 15, -1 + (2 * j + 1) / 11); RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = Math.max(0.1, dHer - 0.3);
             for (const h of this.rayNow()) {
-                const o = h.object; if (!o.isMesh || !o.visible) continue;
+                const o = h.object; if (!o.isMesh || !there(o)) continue;
                 const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m.transparent && m.opacity < 0.5) continue;
                 // (a piece counts as itself; a solid mesh that isn't a piece but is furniture-sized — not the shell — counts too)
                 const pc = this.pieceOf(o) || (this.fadeable(o) && !this.wallLike(o) ? o : null); if (pc) cnt.set(pc, (cnt.get(pc) || 0) + 1 / n);
@@ -1564,7 +1566,7 @@ export class Room {
             n++; _LC.set(-0.9 + i * 0.45, -0.9 + j * 0.45); RAY.setFromCamera(_LC, cam); RAY.near = 0.02; RAY.far = ENTRY.near;
             for (const h of this.rayHits(near)) {
                 const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
-                if (!x.isMesh || !x.visible || (m && m.opacity < 0.5) || h.point.y < L.y + 0.15) continue;
+                if (!x.isMesh || !there(x) || (m && m.opacity < 0.5) || h.point.y < L.y + 0.15) continue;
                 let mine = false; for (let a = x; a; a = a.parent) if (a === this.lulu.obj) mine = true;
                 if (!mine) { hit++; break; }
             }
@@ -1578,7 +1580,7 @@ export class Room {
         RAY.set(RV, RD.normalize()); RAY.near = 0; RAY.far = far;
         for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
             const m = h.object.material, op = Array.isArray(m) ? m[0].opacity : m.opacity;
-            if (h.object.isMesh && h.object.visible && !(op < 0.5)) {
+            if (h.object.isMesh && there(h.object) && !(op < 0.5)) {
                 const o = h.object; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
                 const b = o.geometry.boundingBox, sc = new THREE.Vector3(); o.getWorldScale(sc);
                 return `${o.name || "mesh"} @${h.distance.toFixed(2)} (${[(b.max.x - b.min.x) * sc.x, (b.max.y - b.min.y) * sc.y, (b.max.z - b.min.z) * sc.z].map(v => v.toFixed(1)).join("×")} at ${h.point.toArray().map(v => v.toFixed(1)).join(",")}; fade ${o.userData.fadeOk}, wall ${o.userData.wallLike})`;
@@ -1602,7 +1604,7 @@ export class Room {
             const far = RD.length();
             RAY.set(RV, RD.normalize()); RAY.near = 0.15; RAY.far = Math.max(0.2, far - LIFT_MARGIN);
             for (const h of this.rayNow()) {
-                if (!h.object.isMesh || !h.object.visible || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
+                if (!h.object.isMesh || !there(h.object) || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
                 const m = h.object.material, op = Array.isArray(m) ? m[0].opacity : m.opacity;
                 if (op < 0.5) continue;
                 return h.distance;

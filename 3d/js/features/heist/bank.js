@@ -49,6 +49,8 @@ const def = defineInterior({
         // 🏛️ set-dressed (ci/roomdress): the name in gold, panels, an island, the loan desk, rates, pendants — bank-set.js
         try { yield* dressBank(rt); } catch (e) { console.error("[bank] dress", e); }
 
+        // (the teller's window is GLASS: the model's pane is a solid board. Nobody at the counter saw her, and a chat was filmed down its brass rail)
+        rt.root.traverse(o => { if (!o.isMesh || !o.material || o.material.name !== "GlassBank") return; const m = o.material = rt.own(o.material.clone()); m.transparent = true; m.opacity = 0.22; m.depthWrite = false; o.castShadow = false; });
         try { furniture(rt); } catch (e) { console.error("[bank] furniture", e); }
         // ── people ──
         rt.person("teller", "heistTeller", "teller", { name: "The Teller", collide: false });
