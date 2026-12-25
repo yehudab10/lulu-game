@@ -3,7 +3,7 @@
 //   Stands from ~700 m (made in steps, one a frame), put away at 950. The light and the trail are seen for miles, and from the towns, without any of the place.
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../../core/ctx.js";
-import { save3d } from "../../../core/save.js";
+import { save3d, saveSoon } from "../../../core/save.js";
 import { LAP } from "../../../world.js";
 import { paved } from "../../../core/driving.js";
 import { rumble } from "../../../input.js";
@@ -18,11 +18,14 @@ import { steps } from "./build.js";
 import { LIGHT } from "./mat.js";
 import { canvas, clockFace } from "./art.js";
 import { Pad, Sky, clamp, ease, landing } from "./show.js";
+import { Folk } from "./folk.js";
+import { CAST, IMA, LULU, UI } from "./folk-data.js";
 import { bell, rumbleAt, stop as hush } from "./sound.js";
 import { BOARD, CLOCK, COUNT, GATE, HANGAR, LAMPS, LANDED, PAD, SCRUBS, TIPPED, TOWER, hardAt, heightAt, inYard } from "./site-data.js";
 
-const NEAR = 700, DROP = 950, FAR = 9000;
-export const R = { it: null, S: null, ship: null, f: null, base: null, sky: null, pad: null, t: -1e9, phase: "idle", n: null, lift: 0, arm: 1, holds: new Set(), D: 1e9, me: { x: 0, z: 0 }, q: { x: 0, z: 0 }, bar: 0, board: null, boardS: "", lamps: null, seen: null, shake: 0, late: [], ms: 0, longest: 0, empty: false, fire: { p: new THREE.Vector3(), k: 0 } };
+let S = null; const NEAR = 700, DROP = 950, FAR = 9000;
+export const R = { it: null, S: null, ship: null, f: null, base: null, sky: null, pad: null, t: -1e9, phase: "idle", n: null, lift: 0, arm: 1, holds: new Set(), D: 1e9, me: { x: 0, z: 0 }, q: { x: 0, z: 0 }, bar: 0, board: null, boardS: "", lamps: null, seen: null, shake: 0, late: [], ms: 0, longest: 0, empty: false, fire: { p: new THREE.Vector3(), k: 0 }, folk: null, quiet: () => api.hush || (ctx.space.ride && ctx.space.ride.on), day: r => { const h = hour(); return h >= 7 && h < 21 ? true : r < 0.4; } };
+const hour = () => { try { const w = ctx.atmos && ctx.atmos.hour; return typeof w === "function" ? w() : typeof w === "number" ? w : new Date().getHours(); } catch (e) { return 12; } };
 const o1 = {}, o2 = {}, o3 = {}, V = new THREE.Vector3(), W = new THREE.Vector3(), tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", live = () => !!(ctx.space && ctx.space.live()), night = () => (ctx.atmos && ctx.atmos.night) || 0, calm = () => !!(save3d.settings && save3d.settings.calm);
 const roadMode = () => ["cruise", "party"].includes((ctx.G && ctx.G.mode) || ""), inTown = () => !!(ctx.world && ctx.world.district) || !!(ctx.town && ctx.town.active);
 
@@ -42,7 +45,7 @@ function step() {
     R.lamps = LAMPS.map(([x, y, z, r, k]) => { const p = f.w(x, y, z); return { x: p.x, y: p.y, z: p.z, px: p.x, pz: p.z, r, k }; }); S.group.updateMatrixWorld(true); ctx.scene.add(S.group); solids(); emit("space:site", { on: true });
 }
 function drop() {
-    R.it = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
+    R.it = null; if (R.folk) R.folk.dispose(); R.folk = null; if (R.pad) R.pad.dispose(); R.pad = null; if (R.ship) R.ship.dispose(); R.ship = null; if (R.board) { R.board.geometry.dispose(); R.board.material.map.dispose(); R.board.material.dispose(); } R.board = null; R.lamps = null;
     if (R.S) { R.S.dispose(); R.S = null; for (const c of R.cols || []) c.off = true; R.cols = null; if (R.colsIn) for (const ch of R.colsIn) ch.colliders = ch.colliders.filter(c => !c.space); R.colsIn = null; emit("space:site", { on: false }); }
 }
 /** Everything hard, put into the stretch of road the site's middle belongs to. */
@@ -68,14 +71,20 @@ function face(A) {
 }
 function board(A) { const s = face(A), k = s.head + s.time + s.sub; if (k === R.boardS) return; R.boardS = k; const m = R.board.material.map, c = m.image, g = c.getContext("2d"); clockFace(g, c.width, c.height, s); m.needsUpdate = true; }
 /** Over the loudspeaker: from the clock by the stand; near enough to read lips it's Mrs. Tzenner herself (folk.js). */
-const mouth = new THREE.Object3D(); const loud = (text, who = "tzenner", dur = 3) => { if (api.hush || R.D > 210 || ctx.state === "title") return; const w = who === "zev" ? ZEV : WHO[who], p = R.people && R.people[who]; if (p && p.obj && p.obj.visible && Math.hypot(p.obj.position.x - R.me.x, p.obj.position.z - R.me.z) < 40) return sayAt(text, p.obj, { who: w.name, dur, y: 2 }); if (!R.S) return; R.f.w(BOARD.x, BOARD.y + BOARD.h + 0.6, BOARD.z + 0.6, mouth.position); if (!mouth.parent) ctx.scene.add(mouth); mouth.updateMatrixWorld(); sayAt(text, mouth, { who: "📢 " + w.name, dur, y: 0.4 }); };
+const mouth = new THREE.Object3D(); const loud = (text, who = "tzenner", dur = 3) => { if (api.hush || R.D > 210 || ctx.state === "title") return; const w = who === "zev" ? ZEV : WHO[who], p = R.folk && R.folk.p[who]; if (p && p.obj && p.obj.visible && Math.hypot(p.obj.position.x - R.me.x, p.obj.position.z - R.me.z) < 40) return R.folk.say(who, text, dur); if (!R.S) return; R.f.w(BOARD.x, BOARD.y + BOARD.h + 0.6, BOARD.z + 0.6, mouth.position); if (!mouth.parent) ctx.scene.add(mouth); mouth.updateMatrixWorld(); sayAt(text, mouth, { who: "📢 " + w.name, dur, y: 0.4 }); };
 /** Things that happen at a second: only for who was there when it came by. */
 function moments(A, was) {
     const t = A.t, f = A.flight, hit = s => was < s && t >= s && t - was < 2.5, say = R.D < 230;
     if (A.phase !== R.phase || f.n !== R.n || (f.id || null) !== R.id) { const fresh = t - was < 5 && t >= was; if ((A.phase === "wake" || (A.phase === "count" && R.phase === "idle")) && R.phase !== "wake") emit("space:launch", { n: f.n, t0: f.t0, end: f.end, crewed: !!f.crewed }); if (A.phase === "scrubbed" && R.phase !== "scrubbed" && fresh) { const w = SCRUBS[Math.floor(f.why * SCRUBS.length)]; if (say) { bell(0.12); loud(w[1], w[0], 5.5); } emit("space:scrub", { why: w[1], who: w[0], n: f.n }); } R.phase = A.phase; R.n = f.n; R.id = f.id || null; }
     if (A.phase === "idle" || A.phase === "scrubbed") return; if (say) { for (const [s, x] of COUNT) if (hit(s)) { loud(x, "tzenner", s > -11 && s < 0 ? 1 : 3.4); if (s >= -10 && s < -2) tick(s); } if (hit(-60) || hit(-290) || hit(-12)) bell(clamp(0.24 * (1 - R.D / 260), 0.03, 0.24)); }
+    if (hit(0) && (R.D < 1200 || inTown())) told(f, inTown());
     if (hit(0)) emit("space:zero", { n: f.n, t0: f.t0, end: f.end, crewed: !!f.crewed }); if (hit(T.down)) { emit("space:booster", { end: f.end, n: f.n }); if (say) R.late.push([T.down + (f.end === "tip" ? 6.4 : 2.4), () => loud((f.end === "tip" ? TIPPED : LANDED)[Math.floor(f.why * 2.99)], "zev", 5)]); }
     R.late = R.late.filter(([s, fn]) => { if (t < s) return t > s - 60; fn(); return false; });
+}
+/** Ima saw it too (once a flight she was near enough to see, at most one an hour), and Lulu has a word for it. */
+function told(f, town) {
+    if (!S || f.crewed) return; const now = clock.now(); if (R.D < 260 && !R.quiet() && ctx.banter && ctx.banter.say) R.late.push([5, () => { try { ctx.banter.say(LULU[Math.floor(f.why * LULU.length)]); } catch (e) { /* no banter */ } }]); if (now - (S.ima || 0) < 3600 && now > (S.ima || 0)) return; if (!town && R.D > 700) return; S.ima = Math.round(now); saveSoon();
+    R.late.push([24, () => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: IMA.near[Math.floor(f.why * 1.99)], dur: 5 }); } catch (e) { /* no phone */ } }]); if (f.end === "tip" && !town) R.late.push([140, () => { try { ctx.phone.text({ from: "IMA", emoji: "👩", msg: IMA.tip, dur: 5 }); } catch (e) { /* */ } }]);
 }
 function tick(s) { const D = clamp(1 - R.D / 260, 0.1, 1); bell(0.05 * D); if (!calm() && s > -4 && R.D < 130) rumble(0.05, 0.12, 60); }
 
@@ -111,11 +120,12 @@ function frameTick(dt, cam) {
     if (!cam || !ctx.world || !ctx.world.highway) return; const town = inTown(), ok = live() && roadMode() && ctx.state !== "title"; if (!ok) { if (R.S || R.it || R.sky) all(); return; }
     const foot = ctx.foot && ctx.foot.active && ctx.foot.pos, me = foot || ctx.car.pos; R.me = me; R.at = ctx.car.s; let D = 1e9; if (!town && Math.abs(along(ctx.car.s)) < 1500) { const f = R.S ? R.f : frame(ctx.car.s); if (!R.S) R.f = f; D = Math.hypot(me.x - f.o.x, me.z - f.o.z); } R.D = D;
     if (D < NEAR && !R.S && !R.it) begin(); if (R.it) step(); if (D > DROP && (R.S || R.it)) drop(); if (R.S) { if (R.S.group.visible !== !town) R.S.group.visible = !town; if (R.S.tier !== tier()) { drop(); return; } }
-    const T0 = clock.now(), A = clock.at(T0), t = A.t, f = A.flight, was = R.t; R.t = t; let B = null; moments(A, was); if (R.S && !town) { tickSite(A, dt, cam); B = ship(A, dt, cam); } else R.fire.k = 0;
+    const T0 = clock.now(), A = clock.at(T0); A.now = T0; R.A = A; const t = A.t, f = A.flight, was = R.t; R.t = t; let B = null; moments(A, was); if (R.S && !town) { tickSite(A, dt, cam); B = ship(A, dt, cam); } else R.fire.k = 0;
     const flying = f.end !== "scrub" && !A.rest && t > -4 && t < 178, away = town ? 2600 : Math.min(FAR, Math.abs(along(ctx.car.s))), seen = flying && (town ? !!townSky() : away < FAR);
     if (seen && !R.sky) { R.sky = new Sky(tier()); ctx.scene.add(R.sky.g); } if (!seen && R.sky) { R.sky.dispose(); R.sky = null; }
     if (R.sky) { if (town) { const q = townSky(); R.sky.g.position.set(me.x + Math.sin(q) * 2700, 0, me.z + Math.cos(q) * 2700); R.sky.g.rotation.y = q; } else { const fr = R.S ? R.f : frame(ctx.car.s); R.sky.g.position.set(fr.o.x, 0, fr.o.z); R.sky.g.rotation.y = fr.h; } R.sky.g.updateMatrixWorld(); up(Math.min(t, T.cut), o3); V.set(PAD.x, o3.y, PAD.z - o3.out).applyMatrix4(R.sky.g.matrixWorld); R.sky.set(t, night(), cam.position.distanceTo(V), ctx.lights, B); }
     if (R.S && flying && D < 640) { if (!R.pad) { R.pad = new Pad(tier()); R.S.group.add(R.pad.g); } R.pad.set(t, night(), LIGHT.uFlood.value, R.fire, ctx.lights, f.end === "tip"); } else if (R.pad) { R.pad.dispose(); R.pad = null; }
+    if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, tier()); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
     // its light on everything, its sound (late), the ground under her
     up(Math.min(t, T.cut), o3); const dist = town ? 2900 : D, k = flying ? (t < T.cut ? o3.flame : 0) : 0, lb = B ? B.k : 0; warm((k * Math.exp(-o3.y / 700) / (1 + (dist / 210) ** 2) + (B ? R.fire.k * 0.5 / (1 + (dist / 160) ** 2) : 0)) * (0.92 + 0.08 * Math.sin(T0 * 37)));
     const ts = t - dist / 340, h = flying && ts < T.cut ? up(ts, o3).flame * (ts > -3.2 ? 1 : 0) : 0, L = h * Math.exp(-o3.y / 2600) / (1 + (dist / (town ? 900 : 330)) ** 1.6) + (flying && t > T.seen && t < T.down + 0.3 ? (booster(Math.min(T.down, t - dist / 340)) || { flame: 0 }).flame * 0.45 / (1 + (dist / 260) ** 2) : 0); rumbleAt(ctx.paused ? 0 : clamp(L), dist, dt); R.loud = L;
@@ -125,5 +135,8 @@ function frameTick(dt, cam) {
 function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id; return id === "midwood" ? 0.62 : id === "lakewood" ? -2.3 : null; }
 function all() { drop(); if (R.sky) R.sky.dispose(); R.sky = null; hush(); R.t = -1e9; R.phase = "idle"; }
 
-export function init() { if (!SWITCH.on) return; hook("prerender", frameTick, -30); on("run:start", all); on("title", all); }
+export function init(save) {
+    S = save; if (!SWITCH.on) return; const spots = () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const id in CAST) ctx.foot.addSpot({ r: 2.4, short: UI.talk, pos: () => { const p = R.folk && R.folk.p[id]; return p && p.obj.visible && ctx.state === "footRun" && !api.hush ? { x: p.obj.position.x, z: p.obj.position.z } : null; }, label: () => (id === "zev" ? ZEV.name : WHO[id].name), act: () => { R.folk.talk(id, R.A || clock.at()); } }); }; on("boot", spots);
+    const pin = hook("hud", () => { if (!ctx.pins || !ctx.pins.add) return; pin(); try { ctx.pins.add({ id: N.addr, name: N.company, icon: "🚀", cat: "town", lap: SITE.lap + GATE.x, d: -5.2, sub: N.tag }); } catch (e) { /* the registry's own rules */ } });
+    hook("prerender", frameTick, -30); on("run:start", all); on("title", all); }
 export const siteDebug = { R, api, drop, all, face, townSky, frameTick, N };

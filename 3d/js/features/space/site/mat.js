@@ -20,7 +20,7 @@ export function siteMat(kind = "thing", o = {}) {
                 : sign ? "" : "diffuseColor.rgb *= 0.95 + 0.09 * n1; diffuseColor.rgb *= mix(0.8, 1.0, smoothstep(-0.2, 2.2, vSite.y));"} }`)
             .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = " + (kind === "ground" ? "0.95;" : "mix(0.92, 0.3, vFx.y);"))
             .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-                ${sign ? "totalEmissiveRadiance += diffuseColor.rgb * (0.1 + 0.75 * uNight);" : "totalEmissiveRadiance += max(vFx.x, 0.0) * mix(diffuseColor.rgb * 0.25, vec3(1.5, 0.98, 0.46), uNight);"}
+                ${kind === "lit" ? "totalEmissiveRadiance += diffuseColor.rgb * (vec3(0.1) + vec3(0.86, 0.66, 0.4) * uNight * smoothstep(-2.0, 11.0, vSite.y) + vec3(0.2, 0.15, 0.09) * uNight);" : ""} ${sign ? "totalEmissiveRadiance += diffuseColor.rgb * (0.1 + 0.75 * uNight);" : "totalEmissiveRadiance += max(vFx.x, 0.0) * mix(diffuseColor.rgb * 0.25, vec3(1.5, 0.98, 0.46), uNight);"}
                 { vec3 L = uFireP - vSite; float d = length(L); L /= max(d, 0.01); float at = 1.0 / (1.0 + d * d / (uFireR * uFireR)); at *= at; float nl = ${kind === "ground" ? "clamp(L.y * 0.9 + 0.12, 0.0, 1.0)" : "clamp(dot(normalize(vSn), L) * 0.85 + 0.15, 0.0, 1.0)"}; totalEmissiveRadiance += diffuseColor.rgb * vec3(2.6, 1.15, 0.38) * uFireK * at * nl;
                   float fl = uFlood * smoothstep(44.0, 8.0, length(vSite.xz - vec2(42.0, -62.0))); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.93, 0.78) * fl * 0.62; }`);
     };
