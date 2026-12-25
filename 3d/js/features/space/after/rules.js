@@ -1,15 +1,14 @@
 // features/space/after/rules.js: 📰 the sums and the choosing, pure (node test `spaceafter`): what kind of trip it was, what somebody says about it (nothing twice), the listing's price, the premium, the file, the tales.
 import { TUNE, NEBECH, TALES } from "./after-data.js";
-import { ENDS } from "../clock.js";
 
 export const DAY = 86400000, KINDS = ["crew", "captain", "rich", "owner", "friend", "stow"];
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d), obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
-export const blank = () => ({ v: 1, n: 0, kinds: {}, last: null, said: [], up: [], pol: { st: "", n: 0, no: 0 }, file: { n: 0, at: 0, end: 0 }, day: { go: "", me: "" }, dinner: 0, hung: 0 });
+export const blank = () => ({ v: 1, n: 0, kinds: {}, last: null, said: [], up: [], pol: { st: "", n: 0, no: 0 }, file: { n: 0, at: 0, end: 0 }, day: { go: "", me: "" }, tu: [], dinner: 0, hung: 0 });
 export function clean(s) {
     const b = blank(), q = obj(s), k = {}; for (const id of KINDS) if (num(obj(q.kinds)[id]) > 0) k[id] = q.kinds[id] | 0; const l = obj(q.last), p = obj(q.pol), f = obj(q.file), d = obj(q.day);
     return Object.assign(b, { n: Math.max(0, num(q.n) | 0), kinds: k, last: q.last && num(l.at) > 0 && KINDS.includes(l.kind) ? { at: l.at, kind: l.kind, n: Math.max(1, num(l.n, 1) | 0), walk: !!l.walk, off: num(l.off), vayter: !!l.vayter } : null,
         said: Array.isArray(q.said) ? q.said.filter(x => typeof x === "string").slice(-160) : [], up: Array.isArray(q.up) ? q.up.filter(x => typeof x === "string").slice(-40) : [], pol: { st: ["", "offer", "on", "no"].includes(p.st) ? p.st : "", n: Math.max(0, num(p.n) | 0), no: Math.max(0, num(p.no) | 0) },
-        file: { n: Math.max(0, num(f.n) | 0), at: num(f.at), end: num(f.end) }, day: { go: String(d.go || ""), me: String(d.me || "") }, dinner: num(q.dinner) | 0, hung: Math.max(0, Math.min(99, num(q.hung) | 0)) });
+        file: { n: Math.max(0, num(f.n) | 0), at: num(f.at), end: num(f.end) }, day: { go: String(d.go || ""), me: String(d.me || "") }, tu: Array.isArray(q.tu) ? q.tu.filter(x => Number.isFinite(x)).slice(-40) : [], dinner: num(q.dinner) | 0, hung: Math.max(0, Math.min(99, num(q.hung) | 0)) });
 }
 /** How she went. e = space:home's { way, role, … }; captain = she's the one in charge. */
 export function kindOf(e, captain) { const r = e && e.role, w = e && e.way; return r === "stow" || w === "crooked" ? "stow" : r === "owner" ? "owner" : r === "friend" || w === "friend" ? "friend" : r === "guest" ? "rich" : captain ? "captain" : "crew"; }
@@ -23,10 +22,13 @@ export function next(voice, table, l, said, { again = false, any = true } = {}) 
 }
 export const fresh = (l, days, now) => !!l && now - l.at < days * DAY && now >= l.at - DAY;
 
-/** 📈 The listing on Gelt Street. A launch nobody can foresee moves it a little: these three times how often each happens = nothing on the whole, so sitting by the fence earns nobody a coin.
- *  At most one launch a real day counts, and her own trip home once a day: what is still on its way into the price stays under what a trade costs. */
-export const MOVE = { go: 0.006, tip: -0.02, scrub: -0.0045, me: 0.005 };
-export const drift = (M = MOVE) => ENDS.go * M.go + ENDS.tip * M.tip + (1 - ENDS.go - ENDS.tip) * M.scrub;
+/** 📈 The listing on Gelt Street. The town's opinion of the last launch is worth a hair of the price: LEVEL, how far above or below its ordinary self it stands after one that flew, one that
+ *  fell over, one that didn't go. Each day's launch moves it from yesterday's opinion to today's, so launches never add up, whoever watches which. Best buy to best sale, her own trips on top
+ *  (`me`, fading in three days, so at most twice that), stays under what buying and selling costs: also for somebody who knows every launch ahead (the sim in `spaceafter`). */
+export const LEVEL = { go: 0.003, tip: -0.008, scrub: -0.002 }, ME = { pct: 0.003, days: 3 };
+export const most = (L = LEVEL, m = ME) => Math.max(L.go, L.tip, L.scrub) - Math.min(L.go, L.tip, L.scrub) + m.pct * (m.days + 1) / 2;
+/** What to move now. `kept` = the steps the exchange still remembers (its list has `keep` places, the oldest falls out as a new one comes in); it grows by this one. */
+export function step(kept, kind, keep = 40) { while (kept.length >= keep) kept.shift(); const p = kind === "me" ? ME.pct : Math.round((LEVEL[kind] - kept.reduce((a, b) => a + b, 0)) * 1e4) / 1e4; if (p) kept.push(kind === "me" ? 0 : p); return p; }
 
 export const premium = n => Math.min(TUNE.pol.max, TUNE.pol.base + TUNE.pol.more * Math.max(0, n));
 /** Why not, this time. */

@@ -32,14 +32,14 @@ export const ROOMS = {
     clerk: { first: ["You wore THAT up there? With the whole Earth looking up?"], any: ["If you go again, take a cardigan. It's one size. Everything is one size up there."] },
     ima: {
         first: ["You're back. Let me look at you. You got thinner. How does a person get thinner in half an hour?"], again: ["I told Mrs. Pinsky you were at the store. It's easier."], crew: ["You fix THEIR rocket. Our faucet has been dripping since Purim."], captain: ["My daughter the captain. Take your shoes off."],
-        rich: ["For that money you could have gone to Florida. There's air in Florida."], owner: ["You bought one. A whole one. And where do you think THAT is going to stand?"], friend: ["You went with a friend? Whose idea was it? I want to call her mother. I already called her mother."], stow: ["You went with no ticket. My daughter. I raised you to pay for the BUS."],
+        rich: ["For that money you could have gone to Florida. There's air in Florida."], owner: ["You bought one. A whole one. And where do you think THAT is going to stand?"], friend: ["You went with a friend? Whose idea was it? I want to call the mother. I already called the mother."], stow: ["You went with no ticket. My daughter. I raised you to pay for the BUS."],
         jar: ["There was a jar in your room with nothing in it. I washed it."], walk: ["You opened the DOOR? Up there? You were born in a barn?"], any: ["You were up there and you didn't wave? I was in the window. I waved."],
     },
 };
 /** Ima writes, a little after the grass. */
 export const TEXT = {
     first: ["I was on the porch the whole time. I didn't breathe. Did you eat up there? Come home. There's kugel."], again: ["Again! Tell me BEFORE. No. Don't tell me before."], crew: ["Mrs. Pinsky asked what you do. I said you work high up."], captain: ["They let you hold the wheel? You can't find your keys!"],
-    rich: ["You PAID for that? I would have been scared with you for free."], owner: ["Your father wants to know if it needs an oil change. He's in his coat already."], friend: ["Is your friend okay? Did she eat? Did ANYBODY eat?"], stow: ["Somebody called and asked if you were home. I said yes. WERE YOU HOME?"],
+    rich: ["You PAID for that? I would have been scared with you for free."], owner: ["Your father wants to know if it needs an oil change. He's in his coat already."], friend: ["Is your friend okay? Did they eat? Did ANYBODY eat?"], stow: ["Somebody called and asked if you were home. I said yes. WERE YOU HOME?"],
     off: ["I saw where you came down. That's an onion field. Wipe your feet."], walk: ["A lady at the bakery says you went outside. OUTSIDE outside? Without a hat?"], back: ["It didn't go? Good. I made too much supper anyway."],
 };
 /** Her last word at dinner; `then` = somebody else at the table. */
@@ -50,7 +50,7 @@ export const DINNER = {
 /** KVETCH 1450. */
 export const RADIO = {
     first: ["Caller says a girl from Avenue J went up in the rocket. He says there goes the neighborhood. I say it came back."], again: ["She went up AGAIN. We have a lady on line two who wants to know if she can take a package."], crew: ["The girl works on the rocket. Finally, somebody from Midwood who shows up."], captain: ["She was the captain. A caller asks: does it have a horn? Now THERE is a question."],
-    rich: ["What does a seat cost? Nobody will say. It's like asking a caterer."], owner: ["She has her own rocket. The alternate side rules don't mention it. I looked."], friend: ["Two girls went up together. Neither one looked out the window. They were talking. I'm guessing. I'm right."], stow: ["They counted heads and had one too many. That never happens at a minyan."],
+    rich: ["What does a seat cost? Nobody will say. It's like asking a caterer."], owner: ["She has her own rocket. The alternate side rules don't mention it. I looked."], friend: ["Two friends went up together. Nobody looked out the window. They were talking. I'm guessing. I'm right."], stow: ["They counted heads and had one too many. That never happens at a minyan."],
 };
 /** The Shmooze: [the headline, the story under it]. */
 export const PAPER = {
@@ -115,3 +115,9 @@ export const TALES = {
     again: { v: "You again. I put your cup away. Now I have to take out your cup.", l: "Hello again, everybody. You're all still so small." },
     any: { v: "Did you bring kugel? No? Two hundred miles and she comes with empty hands.", l: "Everybody I know is down there. They're all having a regular day." },
 };
+
+/** 📈 Tushla Motors on Gelt Street (market.js puts it in the listings while SCHLEP-X flies), and how many coins of it are on offer near the price. */
+export const ROW = {
+    t: "TUSHLA", co: null, name: "Tushla Motors", short: "Tushla", mark: "⚡", color: "#455A64", sector: "cars", p0: 64, beta: 1.4, vol: 0.32, mu: 0.09, div: 0, bust: 0.05, boom: 0.16, crash: 0.18, books: "growth",
+    what: "Cars that drive themselves. Somewhere. The owner has a hobby, and the price has feelings about it.",
+}, DEEP = 2500;
