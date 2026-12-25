@@ -218,7 +218,7 @@ function lateJoin(A) {
 /** → true once handled (joined beside the friend, or nothing to do); false = the friend's position hasn't come in yet. */
 function lightJoin(A) {
     if (ctx.party.isHost) return true;
-    if (ctx.state === "interior") { goToFriend(null); return false; }      // (out of her room first — then off to the friend)
+    if (ctx.state === "interior") { goToFriend(ctx.region && ctx.region.abroad ? findFriend(A) : null); return false; }      // (out of her room first — then off to the friend)
     const t = findFriend(A);
     if (!t) return false;
     if (!goToFriend(t)) return false;
@@ -238,6 +238,7 @@ function goToFriend(t) {
 }
 function goToFriend0(t) {
     if (ctx.state === "interior") {
+        const hold = noWayOut(t); if (hold) return hold;
         if (performance.now() - roomOutAt > 4000) { roomOutAt = performance.now(); const r = roomNow(); try { if (r && r.leave) r.leave(); } catch (e) { console.error("[openworld] out of the room", e); } }
         return "room";
     }
@@ -257,11 +258,30 @@ function goToFriend0(t) {
     else { if (!warpTo({ zone: "", s: t.s, d: t.d }, t.foot ? 10 : 22)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t)); }
     return true;
 }
+/** ✈️ The trip's own rooms have no street behind them: out of Ben Gurion's hall, or off a plane, she landed on the TITLE and out of the group.
+ *  In the air she joins once she's down; from the hall she goes straight over, behind the travel card. → why not (yet), or "" = just leave */
+function noWayOut(t) {
+    const r = roomNow(), id = r && r.def && r.def.id, tell = (k, msg) => { if (IL.said !== k) { IL.said = k; H.toast(msg, "pink", { prio: 2 }); } return k; };
+    if (id === "tkaCabin" || id === "tkaBridge") return tell("air", "✈️ You're on a plane. Land first, then join them.");
+    if (id !== "benGurion" || !ctx.abroad) return "";
+    if (!t) return "no friend";
+    if (!r.data.stamped) return tell("passport", "🛂 Passport control first, then you can join them.");
+    if (!ilZone(t)) return tell(t.uid, `🚐 ${HUD.esc(nameOf(t.uid))} is on the way somewhere. Try again when they get there.`);
+    r.opts.exit = () => { ctx.abroad.cardShow(`🚐 → ${HUD.esc(nameOf(t.uid))}`, ""); IL.card = performance.now(); setState("playing"); };
+    return "";
+}
+/** (the card goes once she stands there; the friend moved on, the group ended while she was between places → where she sleeps in Israel) */
+setInterval(() => {
+    if (!IL.card || IL.busy) return;
+    if (onFoot() && zone()) { IL.card = 0; ctx.abroad.cardHide(); }
+    else if (ctx.state !== "playing" || !roam() || performance.now() - IL.card > 15000) { IL.card = 0; if (ctx.state === "playing") ctx.abroad.startAbroad(); else ctx.abroad.cardHide(); }
+}, 200);
 /** ✈️ Beside friend t in one of Israel's places, on foot all the way (her own city's streets or another's). → true once on her way */
-const IL = { busy: false, said: "" };
+const IL = { busy: false, said: "", card: 0 };
+const ilZone = t => !!(t.zone && ctx.town.towns[t.zone] && ctx.town.towns[t.zone].region);
 function besideAbroad(t) {
     const nm = nameOf(t.uid);
-    if (!t.zone || !(ctx.town.towns[t.zone] && ctx.town.towns[t.zone].region)) {          // (at the airport, on the road between two places: nowhere to stand yet; the join tries for ~20 s)
+    if (!ilZone(t)) {          // (at the airport, on the road between two places: nowhere to stand yet; the join tries for ~20 s)
         if (IL.said !== t.uid) { IL.said = t.uid; H.toast(`🚐 ${HUD.esc(nm)} is on the way somewhere. Try again when they get there.`, "pink", { prio: 2 }); }
         return "on the road";
     }

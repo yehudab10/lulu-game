@@ -129,7 +129,7 @@ function deport(why = "law") {
 // ── a run from the title / ↺ restart while she's abroad: it starts abroad (world/depart.js + cars skip themselves) ──
 hook("runStart", (G, opts) => {
     if (!region.abroad || dina() || (G && (G.mode === "dina" || G.mode === "party"))) return;
-    if (ctx.party && ctx.party.active) return;
+    if (ctx.party && ctx.party.active && !(opts && opts.homeVia === "group")) return;          // (into a group from the title: her own run first, here as at home)
     G.introStart = () => startAbroad();
 }, -120);
 // …and one that starts with her still on a plane OUT: in her seat (before world's home start, −100, which steps aside for `quick`)
@@ -231,7 +231,10 @@ on("boot", () => {
     const og = ctx.onegame;
     if (!og || typeof og.home !== "function" || og.home.__abroad) return;
     const orig = og.home;
-    og.home = function (opts) { if (region.abroad && !dina() && !(opts && opts.via === "dina")) return startAbroad(); return orig.apply(this, arguments); };
+    // (with no run going, the title, a game's results: a run first, and that starts abroad — runStart above. Without one she stood in Israel in
+    //  nobody's game: a group joined from the title never took her to her friend)
+    const running = () => { const G = ctx.G || {}; return !!G.started && !G.ended && G.mode === "cruise" && ctx.state !== "title"; };
+    og.home = function (opts) { if (region.abroad && !dina() && !(opts && opts.via === "dina") && running()) return startAbroad(); return orig.apply(this, arguments); };
     og.home.__abroad = true;
 });
 
