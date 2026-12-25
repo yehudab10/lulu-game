@@ -82,7 +82,7 @@ function* build(rt) {
     // (in a small room off the big one the lens stays in there with her: through the arch it saw a wall with half of her in it)
     const own = [has("cellar") && Wall.CELLAR, has("cinema") && Wall.CINE].filter(Boolean).map(q => ({ x0: q.x0 + 0.45, x1: q.x1 - 0.45, z0: q.z0 + 0.45, z1: q.z1 - 0.45, q })), clip = rt.camClip; rt.camClip = function (t, ...a) { const Z = own.find(o => t.x > o.q.x0 + 0.5 && t.z > o.q.z0 && t.z < o.q.z1); if (!Z) return clip.call(this, t, ...a); const was = this.bounds; this.bounds = Z; try { return clip.call(this, t, ...a); } finally { this.bounds = was; } };
     hots(rt, show, has); if (show) mendy(rt); else if (CUR.drill) Drill.people(rt); else if (Object.keys(LS.stay).length) { Drill.stayed(rt); Drill.hello(rt); } if (!show && !CUR.drill && (SV.pf === "in" || SV.pf === "stays")) pfeffer(rt); if (!show) { SV.visits++; saveSoon(); }
-    if (!show && ctx.perks && ctx.perks.hideout && ctx.law && ctx.law.stars > 0) rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { try { ctx.perks.hideout(true, rt); } catch (e) { /* no law */ } } });
+    if (!show && ctx.perks && ctx.perks.hideout && ctx.law && ctx.law.wanted > 0) rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { try { ctx.perks.hideout(true, rt); } catch (e) { /* no law */ } } });
     if (CUR.drill) rt.timers.push({ once: true, t: 0.2, gate: false, fn: () => { Drill.run(rt).catch(e => console.error("[bunker] drill", e)); } });
     if (!show && !CUR.drill) rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && !rt.busy) rt.bubble(X.first ? pick(L.first) : SV.drip && Math.random() < 0.5 ? pick(L.leaks) : pick(L.back), rt.lulu.obj, 3); } });
 }

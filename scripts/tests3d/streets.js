@@ -227,7 +227,12 @@ module.exports = {
     await t.frames(4);
     t.check("…on the in-car phone card, and the job is on", await t.L(`/Shmuel/.test((document.querySelector(".jphone") || {}).textContent || "")`) && await g(`!!ctx.streets.chop.job`));
     await g(`(ctx.phone.hangUp(true), true)`);
-
+    // …driving down the lap (the far carriageway): the wanted van and the drop-off are ahead of HER, on her side
+    const down = await g(`(() => { const J = ctx.streets.chop.job, W = ctx.world, car = ctx.car, d0 = W.dir; W.dir = -1;
+      const n0 = new Set(ctx.traffic.cars); for (let i = 0; i < 40 && ![...ctx.traffic.cars].some(c => c.data.chopTarget && !n0.has(c)); i++) ctx.streets.debug.spawnTarget(J);
+      const c = ctx.traffic.cars.find(c => c.data.chopTarget && !n0.has(c));
+      const r = c && { ds: Math.round(c.s - car.s), d: c.d, dir: c.dir }; if (c) ctx.traffic.remove(c); W.dir = d0; return r; })()`);
+    t.check("down the lap: the wanted car turns up ahead of her, in a lane going her way", !!down && down.ds < -200 && down.d < 0 && down.dir === -1, JSON.stringify(down));
 
     // ── 8. layouts: the star row + touch ✋ BAIL at TV / phone sizes ──
     const overlaps = () => t.L(`(() => {
