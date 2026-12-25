@@ -15,6 +15,8 @@ presses anything at the wrong moment, and the game's own test stories played aga
 8. A tap that hurries somebody's words along could land on an answer that came up under the finger that moment: 0.3 s after they come up a finger doesn't answer yet (`core/dialog.js`; `movetouch`).
 9. WALK / STEER was written across the stick on a phone with a home bar: under it now (`style3d.css`).
 
+10. On the coach nobody ever whispered about a real safe: it asked homes by a name homes never had (found by hunter 3 reading; `coach › gossip`; check in `coachride`).
+
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
 
