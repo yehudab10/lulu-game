@@ -102,13 +102,13 @@ async function seat(r, uid) {
     F.fig = { uid, p: per, obj: per.obj, act: m.act, suit: m.suit, belt: m.belt, m, where: "", bob: 0, leave() { try { if (ctx.foot.clearSay) ctx.foot.clearSay(m.head); } catch (e) { /* said nothing */ } m.act = this.act; c.out(); F.fig = null; } }; per.obj.visible = m.belt.visible = false;
 }
 /** Where the friend is to be seen from where she is: "couch" | "glass" | "station" | "" */
-export function where(mine, d, asleep) { if (!d) return ""; const c = d.code; if (mine <= AT.tied) return mine >= AT.seat && c >= AT.seat && c < AT.down ? "couch" : ""; if (mine === AT.loose) return c === AT.loose ? "glass" : c === AT.tied || c === AT.seat || asleep ? "couch" : ""; if (mine === AT.station) return c === AT.station ? "station" : ""; if (mine === AT.down) return c === AT.down || (asleep && c <= AT.loose) ? "couch" : ""; return ""; }
+export function where(mine, d, asleep) { if (!d) return ""; const c = d.code; if (mine <= AT.tied) return mine >= AT.seat && c >= AT.seat && c < AT.down ? "couch" : ""; if (mine === AT.loose) return asleep ? "couch" : c === AT.loose ? "glass" : c === AT.tied || c === AT.seat ? "couch" : ""; if (mine === AT.station) return c === AT.station ? "station" : ""; if (mine === AT.down) return c === AT.down || (asleep && c <= AT.loose) ? "couch" : ""; return ""; }
 function draw(r, dt) {
     const f = F.fig; if (!f || RD.on !== r || !r.cab) return; const d = F.mate ? read(F.mate) : null; if (d && d.key === F.key) { F.last = d; f.gone = 0; } else if (F.last) f.gone = (f.gone || 0) + dt;
     const asleep = f.gone > 6, mine = codeOf(r), w = where(mine, F.last, asleep), o = f.obj, turn = f.where !== w; if (asleep && !F.said.has("gone") && w) { F.said.add("gone"); lulu(r, fill(W.lines.gone, nameOf(f.uid)), 3); } if (!w && turn && F.last && !asleep && F.last.code >= AT.down && mine < AT.down && !F.said.has("went")) { F.said.add("went"); lulu(r, fill(W.lines.went, nameOf(f.uid)), 3); }
     o.visible = !!w && !(r.cab.group.visible === false && w !== "station"); f.belt.visible = o.visible && w === "couch"; f.m.act = w === "couch" ? f.act : null; if (!w) { f.where = w; return; } const g = w === "station" ? r.stn.g : r.cab.group; if (o.parent !== g) g.add(o); f.bob += dt; const t = f.bob, floating = w !== "couch", k = turn && (f.where === "" || w === "station" || f.where === "station") ? 1 : 1 - Math.exp(-dt * (w === "station" ? 5 : 1.6));
     if (w === "couch") { _p.set(...COUCH); _q.setFromEuler(_e.set(0, Math.PI, 0)); }
-    else if (w === "glass") { const G = SHOT.glued(tall()), x = tall() ? 0.50 : 0.70; _p.set(x + 0.014 * Math.sin(t * 0.37), G.p[1] + 0.05 + 0.03 * Math.sin(t * 0.47 + 2), G.p[2] - 0.14); _q.setFromEuler(_e.set(G.r[0], Math.PI - G.r[1], -G.r[2] + 0.03 * Math.sin(t * 0.3), "YXZ")); f.act.set(o.position.distanceTo(_p) > 0.5 ? "fly" : "look", 1, 6); }
+    else if (w === "glass") { const G = SHOT.glued(tall()), x = tall() ? 0.52 : 0.82; _p.set(x + 0.014 * Math.sin(t * 0.37), G.p[1] + 0.05 + 0.03 * Math.sin(t * 0.47 + 2), G.p[2] - 0.14); _q.setFromEuler(_e.set(G.r[0], Math.PI - G.r[1], -G.r[2] + 0.03 * Math.sin(t * 0.3), "YXZ")); f.act.set(o.position.distanceTo(_p) > 0.5 ? "fly" : "look", 1, 6); }
     else { _q.setFromEuler(_e.set(0.15 + 0.05 * Math.sin(t * 0.4), F.last.yaw, 0.04 * Math.sin(t * 0.33), "YXZ")); const c = _v.set(0, 1, 0).applyQuaternion(_q); _p.set(F.last.x, F.last.y, F.last.z).sub(c); f.act.set(o.position.distanceTo(_p) > 0.25 ? "fly" : "float", 1, 6); }
     o.position.lerp(_p, k); o.quaternion.slerp(_q, k); f.act.look.x += ((asleep ? 0.45 : 0) - f.act.look.x) * Math.min(1, dt * 2); f.act.look.y += ((asleep || floating ? 0 : 0.35 * Math.max(0, Math.sin(t * 0.21))) - f.act.look.y) * Math.min(1, dt * 2); f.m.y = f.act.look.y; if (f.m.head.parent !== g) g.add(f.m.head); f.m.head.position.set(0, 1.62, 0).applyQuaternion(o.quaternion).add(o.position); if (floating) { f.act.update(dt, null); f.suit.hair(1, r.secs); } f.where = w;
 }
@@ -129,7 +129,7 @@ async function talk(rt) {
 let tick4 = 0;
 function tick(dt) {
     const r = RD.on; if (r && F.on !== r) begin(r); if (!r && F.on) end();
-    if (r) { pace(r, dt); if (F.mate || F.q.length || mates().length) { radio(r, dt); pair(r); } }
+    if (r && !ctx.paused) { pace(r, dt); if (F.mate || F.q.length || mates().length) { radio(r, dt); pair(r); } }
     if ((tick4 -= dt) > 0) return; tick4 = 0.12; if (!P()) { F.pub = ""; if (!r) { F.yes.clear(); F.by = ""; F.role = F.bye = 0; } return; }
     if (r) { const c = codeOf(r); put(F.role, c, r); show(c <= AT.tied ? "going up" : c === AT.down ? "coming down" : "in space"); return; }
     if (F.bye > 0) { F.bye -= 0.12; if (F.bye <= 0) { F.role = 0; put(null); } else if (!F.by && !F.yes.size) { if (F.role) put(F.role, AT.grass); others(); return; } }
@@ -153,6 +153,7 @@ export function wire() {
         return !why() && !F.yes.size ? [{ id: "ask", label: W.ask, act: () => { if (!mates().length) return tell("tzenner", W.nobody, "shrug"); const no = ctx.group.offer("space.seat"); return tell("tzenner", no || W.asked, no ? "no" : "nod"); } }] : [];
     });
     on("mp:event", e => { if (e && e.k === "rkt" && e.d && typeof e.d.t === "number") book(e.d.t / 10, e.peer && e.peer.name); }); on("interior:enter", e => { if (e && e.id === ROOM.control) roomIn(); }); on("title", () => { F.yes.clear(); F.by = ""; F.role = 0; });
-    hook("update", dt => { try { tick(dt); } catch (e) { console.error("[space] friends", e); } }, 40); hook("prerender", dt => { if (F.on) draw(F.on, dt); hide(); }, -62); hook("prerenderView", dt => { if (F.on) draw(F.on, dt); }, -62);      // (up there the ride has a picture of its own: the world's hook sleeps)
+    hook("tick", dt => { try { tick(dt); } catch (e) { console.error("[space] friends", e); } }, 40);      // ("tick": on foot, in a room and up there; "update" is only for driving)
+    hook("prerender", dt => { if (F.on) draw(F.on, dt); hide(); }, -62); hook("prerenderView", dt => { if (F.on) draw(F.on, dt); }, -62);      // (up there the ride has a picture of its own: the world's hook sleeps)
 }
 export const friendsDebug = { F, AT, tick, draw, talk, roomIn, read, parse, plausible, cant, why, near, riders, where, codeOf, start, book, here, W };
