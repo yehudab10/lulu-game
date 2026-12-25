@@ -16,6 +16,7 @@ that doesn't exist in the running game, events nobody sends.
 9. **Shloime + Toby's secret** cut off while Raizy walks up: the wait went on for ever (and threw an error twenty times a second), the couple never spoke to her again. Test `family`.
 10. **The porch pirate lay on the sidewalk for good** once she took the box (or the Shomrim, or another player, had him: he stood there frozen). He gets up and goes. Test `crime2`.
 11. **"Lulu's eyes" in a borrowed van, truck, bus or ambulance was a black wall**: the lens sat inside the bodywork. Now it sits in front of it; low cars and her own are as they were. Test `foot`.
+12. **Out of Tunkel's basement, the pet show and Avigail's wedding she stood on a country road, miles from Midwood**, her car left behind. The town keeps a list of scenes it can host; the two stairs between rooms and the wedding weren't on it, and the bank's own list threw the town out a second time. Now a room reached on foot in a town is always in that town. Tests `kugel`, `animalsshow`, `family`.
 
 (Slice 1 = 1 to 9, handed over 21:50 UTC at 3c0687712.)
 
@@ -41,7 +42,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | adspend |  |  |
 | airport |  |  |
 | alive |  |  |
-| animals |  |  |
+| animals | 25 Dec: through the store to the pet show and out | the town was gone when she came out |
 | apps |  |  |
 | appschool |  |  |
 | arcade |  |  |
@@ -93,7 +94,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | evil |  |  |
 | exits |  |  |
 | family |  |  |
-| farm |  |  |
+| farm | 25 Dec: Yankel's menu, bought a chick and a goat, petting | nothing wrong |
 | fedprison |  |  |
 | feds |  |  |
 | feel |  |  |
@@ -131,7 +132,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | jewels |  |  |
 | journey |  |  |
 | km101 |  |  |
-| kugel |  |  |
+| kugel | 25 Dec, 390x844: the whole dinner with a finger, "left my wallet", the cellar, out, in again, reload down there, the stairs from the restaurant | the town was gone when she came out |
 | landlady |  |  |
 | landmarks |  |  |
 | lanes | 25 Dec: left in the middle of 13 things | nothing wrong |
@@ -153,7 +154,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | netping |  |  |
 | nozoom |  |  |
 | onegame |  |  |
-| oneinch |  |  |
+| oneinch | 25 Dec: both people by day, the push cut off by leaving and by the title, in again | nothing wrong |
 | onpaper |  |  |
 | openworld |  |  |
 | outwork |  |  |
