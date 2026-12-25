@@ -211,7 +211,7 @@ css("whatsnew", `
 .wn-tx span { font-size: var(--fs-sm); line-height: 1.3; color: #5d4a60; }
 .wn-show { flex: none; width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
 .wn-show .ic { width: 24px; height: 24px; }
-.wn-tease { font-style: italic; font-size: var(--fs-sm); margin: 8px 0 2px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wn-tease { font-style: italic; font-size: var(--fs-sm); margin: 8px 0 2px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .wn-empty { text-align: center; }
 body.tv .wn-card { max-width: 900px; } body.tv .wn-list { max-height: min(66vh, 760px); } body.tv .wn-tx b { font-size: 26px; } body.tv .wn-tx span, body.tv .wn-tease { font-size: 20px; }
 body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .ic { width: 46px; height: 46px; }
@@ -228,7 +228,7 @@ body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .i
   .wn-ic { width: 38px; height: 38px; font-size: 20px; } .wn-ic .ic { width: 25px; height: 25px; }
   .wn-tx b { font-size: 15px; } .wn-tx span { font-size: 12.5px; line-height: 1.25; }
   .wn-show { width: 44px; height: 44px; min-height: 44px; }
-  .wn-tease { margin: 6px 0 0; font-size: 12.5px; -webkit-line-clamp: 1; }
+  .wn-tease { margin: 6px 0 0; font-size: 12.5px; -webkit-line-clamp: 2; }
   .wn-card .menu { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .wn-item { animation: wnFade .15s both; } @keyframes wnFade { from { opacity: 0; } } }

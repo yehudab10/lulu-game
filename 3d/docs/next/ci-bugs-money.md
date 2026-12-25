@@ -25,8 +25,13 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
     itself, so it stood there several times and pushed other clues out (`homes/safes.js › note`).
 12. **My stuff › Trade** was squeezed into columns a word wide; **Pets:** the "at home" tag was a big empty blob.
    Check for 5 to 12: `phonerich`.
+13. **Settings:** the rows other features add had their names in the middle and their explanations in a third column (`core/screens.js › settingRow`; check in `phonerich`).
+    **What's new** ended in half a sentence. **Garage** said "You have 7 cars. to switch." on a phone.
 
 ## Looked at, not a bug
+- "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
+- Shomrim "the geese are after me" closes the phone at once when help is already on the way: the line about it is said right after.
+- The reload sweep so far: 108 saves from the middle of 28 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail).
 
 ## Open / for others
 

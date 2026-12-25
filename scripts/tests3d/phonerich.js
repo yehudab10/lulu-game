@@ -7,6 +7,11 @@ module.exports = {
   query: "&enable=all,stocks,trade", save2d: { totalCoins: 200000, ownedSkins: ["pink", "gold", "ninja", "red", "lime", "ocean"], selectedSkin: "pink", cruiseUnlocked: true, cruisePlayed: true },
   async run(t) {
     const g = t.game, L = t.L, open = async (app, arg) => { await g(`(ctx.phone.closePhone(), 1)`); await t.frames(3); await g(`ctx.phone.openPhone(${JSON.stringify(app)}, ${JSON.stringify(arg || null)})`); await t.frames(6); };
+    // ⚙️ Settings: the rows other features add stand like the game's own (the name left, the value right)
+    await L(`import("./js/core/screens.js").then(m => (m.showSettings(() => m.showTitle(true)), 1))`); await t.frames(4);
+    const sr = await L(`[...document.querySelectorAll("#screenCard .btn.setting")].map(b => { const n = b.firstElementChild.getBoundingClientRect(), r = b.getBoundingClientRect(), v = b.querySelector(":scope > b"); return { t: b.innerText.replace(/\\s+/g, " ").slice(0, 24), l: Math.round(n.left - r.left), r: v ? Math.round(r.right - v.getBoundingClientRect().right) : 14 }; })`);
+    t.check("Settings: every name on the left, every value on the right", sr.length > 15 && sr.every(x => Math.abs(x.l - sr[0].l) <= 2 && Math.abs(x.r - sr[0].r) <= 2), JSON.stringify(sr.filter(x => Math.abs(x.l - sr[0].l) > 2 || Math.abs(x.r - sr[0].r) > 2)));
+    await L(`import("./js/core/screens.js").then(m => (m.showTitle(true), 1))`); await t.frames(4);
     await t.click(/PLAY/); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "home, on foot", 60000); await t.frames(20);
     await g(`ctx.realestate.listings().slice(0, 3).map(h => ctx.realestate.debug.buyNow(h.id))`);
 
