@@ -82,6 +82,8 @@ import { WHO3, PLAYERS as P3 } from "../3d/js/features/robbery/players.js";
 import { simAll as routeSim } from "./route-sim.mjs";
 import { ownRows, ownMixed } from "./earnown-rows.mjs";
 import * as INS from "../3d/js/features/insure/rules.js";
+import * as SPD from "../3d/js/features/space/ways/ways-data.js";
+import * as SPR from "../3d/js/features/space/ways/rules.js";
 
 const require = createRequire(import.meta.url);
 
@@ -156,6 +158,8 @@ const ROLE_LIST = [
     ...Object.entries(FIN).map(([id, pay]) => ({ id, pay, mins: ROLES.cop.shift.mins })),
     // the office job (corporate/data.js › PAY): added to careers' ROLES when the game starts, the same engine
     { id: "corp", pay: CORP, mins: ROLES.cop.shift.mins },
+    // SCHLEP-X (space/ways/ways-data.js › PAY): the same engine, the site off the highway
+    { id: "space", pay: SPD.PAY, mins: SPD.SHIFT.mins },
 ];
 export function careerDay(who, rank, hours = 1) {
     const P = PLAYER[who], q = P.q;
@@ -525,6 +529,13 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         { const L = Object.fromEntries([["careful", "careful"], ["careless", "careless"], ["reckless", "greedy"]].map(([k, w]) => [k, FFR.sideRun(w, ED.decent[1]).perJob])), once = FFX.spy - FFR.foundChance(0) * (FFX.spy + FFX.sorry + FFX.mendMins * ED.decent[1] / 60);
             row("ilstreet", "secrets between the falafel brothers, one and then two honest shifts; a secret", "careful", L.careful, 0, 1.2, "comes out = every coin of it back + flowers for their mother", "sim:ilstreet/rules.sideRun");
             three({ group: "ilstreet", job: "the falafel brothers' secrets", size: "small", mins: 1.2, days: 1, clean: FFX.spy, once, ...L, bust: "all she made on the side back, banned till it's mended", src: "sim:ilstreet/rules.sideRun" }); }
+        // 🚀 SCHLEP-X (features/space/ways): the job alone by rank, a seat and a rocket (sinks), and a flight in somebody else's suit with things sewn in it
+        for (const w of WHO) for (const rk of [1, 3, 5]) { const len = SPD.SHIFT.mins.reduce((a, b) => a + b) / 2 * (w === "lazy" ? 1.3 : 1) + PACE.career[w], [lo, hi] = SPD.PAY[rk - 1]; row("space", `the job, rank ${rk} (${SPD.RANKS[rk - 1]})`, w, (w === "excellent" ? hi : w === "decent" ? (lo + hi) / 2 : lo) * 60 * (1 - PLAYER[w].idle) / len, 0, 60, "none; overtime thins (careers' payroll)", "import"); }
+        row("space", `a seat, bought (${SPR.seatPrice(0).toLocaleString("en-US")} with a straight face, ${SPR.seatPrice(5).toLocaleString("en-US")} without)`, "any", 0, SPR.seatPrice(0), SPD.MINS.flight, "a sink", "import");
+        row("space", `a rocket of her own: a played year, a launch a week (${SPR.ownCost(364, 52).toLocaleString("en-US")})`, "any", 0, SPD.OWN.price, SPD.MINS.flight, "a sink: THE BILLS", "import");
+        curves.push({ name: "space › things sewn into the suit, 1…9 (all of them through)", tot: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => SPR.parcels(n)) });
+        curves.push({ name: "space › one more crew flight a day, 1…8 (captain, well)", tot: cum([1, 2, 3, 4, 5, 6, 7, 8].map((n, i, a) => CR.capPay(SPR.flightPay(5, 1), SPR.flightPay(5, 1) * i, CD.CAREER_DAY, CR.roleMult(i)))) });
+        { const T = SPR.three({ runs: 800 }); three({ group: "space", job: "a stranger's suit, things sewn in", size: "evening", mins: SPD.MINS.crook, days: 1 / 2, clean: T.clean, once: T.once, careful: T.careful.per, careless: T.careless.per, reckless: T.greedy.per, bust: `the things gone, Zanvil, a charge, about ${SPD.CROOK.fine} all in all`, src: "sim:space/ways/rules.simulate" }); }
         ownRows(row);      // 🏚️ what she owns, worked by her own hands (roadmap 105)
         // 🧰 the side jobs + 🏆 the best mixed player (before = the careful crook's jobs weren't worth her minutes)
         const side = sideJobs();
