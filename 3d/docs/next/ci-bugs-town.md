@@ -29,3 +29,192 @@ that doesn't exist in the running game, events nobody sends.
   Avenue J'Adore. Shut at the same moment: the pizza shop, the bakery, the makolet, the Dent, the DMV. The five never had hours, so it's a rule to decide, not a slip to
   fix: asked the coordinator.
 - `ruckus` was now and then red ("she winds up again"): the test lost a race with the bubbe, who walks off as the winner after her one hit. Test fixed, the game was right.
+
+## Every feature: played, when, what was found
+
+Empty = not played yet. A feature that was only read, or only ran inside a random player's walk, is empty too.
+
+| feature | played | found |
+|---|---|---|
+| abroad |  |  |
+| accounts |  |  |
+| adspend |  |  |
+| airport |  |  |
+| alive |  |  |
+| animals |  |  |
+| apps |  |  |
+| appschool |  |  |
+| arcade |  |  |
+| arrivals |  |  |
+| artblock |  |  |
+| atmos |  |  |
+| bank |  |  |
+| banter |  |  |
+| bigidea |  |  |
+| bigjobs |  |  |
+| bigshot |  |  |
+| bossnap |  |  |
+| broadway |  |  |
+| bugreport |  |  |
+| bunker |  |  |
+| buzz |  |  |
+| calm |  |  |
+| cameos |  |  |
+| cameras |  |  |
+| campus |  |  |
+| carcare |  |  |
+| cardoors |  |  |
+| careers |  |  |
+| cars | 25 Dec: every borrowed body and every car she can buy, through her eyes | black wall in closed cars |
+| casino |  |  |
+| chopper |  |  |
+| cinema |  |  |
+| cityhall |  |  |
+| clothes |  |  |
+| coach |  |  |
+| comedy |  |  |
+| community |  |  |
+| computer |  |  |
+| coney |  |  |
+| coneypark |  |  |
+| connect |  |  |
+| corporate |  |  |
+| crime | 25 Dec: the porch pirate by hand; cart, cups table: read only | porch pirate stays down |
+| deadsea |  |  |
+| dealers |  |  |
+| decor |  |  |
+| dina |  |  |
+| dinner |  |  |
+| dmv |  |  |
+| drlulu |  |  |
+| dualsense |  |  |
+| earn |  |  |
+| estate |  |  |
+| evil |  |  |
+| exits |  |  |
+| family |  |  |
+| farm |  |  |
+| fedprison |  |  |
+| feds |  |  |
+| feel |  |  |
+| finance |  |  |
+| foot | 25 Dec: by hand with a finger (hotwire, doors, cut off mid-scene), random players in both towns by day and night | hotwire, gestures, stars, eyes (list above) |
+| fresh |  |  |
+| friends |  |  |
+| fuel |  |  |
+| gala |  |  |
+| gallery |  |  |
+| garage |  |  |
+| gone |  |  |
+| goodfor |  |  |
+| guys |  |  |
+| hands |  |  |
+| heist |  |  |
+| highlife |  |  |
+| highwaylook |  |  |
+| homes | 25 Dec: by hand (knock, lock, title in the wait), random players, walked out of a house in the middle of 48 things | 1 (front doors) |
+| horizon |  |  |
+| hotel |  |  |
+| houseitems |  |  |
+| hungry |  |  |
+| hustle |  |  |
+| ilbeach |  |  |
+| ilhotel |  |  |
+| ilstreet |  |  |
+| iltrouble |  |  |
+| impound |  |  |
+| install |  |  |
+| insure |  |  |
+| interiors | 25 Dec: police, hospital, school, bar, bank left in the middle of every ✋ | nothing wrong |
+| ipo |  |  |
+| jerusalem |  |  |
+| jewels |  |  |
+| journey |  |  |
+| km101 |  |  |
+| kugel |  |  |
+| landlady |  |  |
+| landmarks |  |  |
+| lanes | 25 Dec: left in the middle of 13 things | nothing wrong |
+| latelulu |  |  |
+| law |  |  |
+| life |  |  |
+| looktest |  |  |
+| lottery |  |  |
+| lulu |  |  |
+| manhattan |  |  |
+| market |  |  |
+| memory |  |  |
+| meta |  |  |
+| misrad |  |  |
+| missing |  |  |
+| moves |  |  |
+| multiplayer |  |  |
+| native |  |  |
+| netping |  |  |
+| nozoom |  |  |
+| onegame |  |  |
+| oneinch |  |  |
+| onpaper |  |  |
+| openworld |  |  |
+| outwork |  |  |
+| parking |  |  |
+| partners |  |  |
+| party |  |  |
+| perks |  |  |
+| pets |  |  |
+| phone |  |  |
+| phonestore |  |  |
+| pins |  |  |
+| places |  |  |
+| play |  |  |
+| playershops |  |  |
+| power |  |  |
+| props |  |  |
+| purpose |  |  |
+| qtrain |  |  |
+| react |  |  |
+| realestate | 25 Dec: bought, walked in, sold from inside (by code); realtor by random players | nothing wrong |
+| regulars |  |  |
+| rental |  |  |
+| repairs |  |  |
+| richcrime |  |  |
+| rides |  |  |
+| roadevents |  |  |
+| roadster |  |  |
+| robbery |  |  |
+| roll |  |  |
+| route |  |  |
+| ruckus | 25 Dec: only through its test, plus reading | test lost a race, fixed |
+| scandal |  |  |
+| seasons | 25 Dec: Friday night and Shabbos noon, door by door | five places open on Shabbos: asked |
+| secretary |  |  |
+| secrets |  |  |
+| sem |  |  |
+| shabbos |  |  |
+| sherut |  |  |
+| shops | 25 Dec: bakery left in the middle of every ✋, pizza in and out by day and night | nothing wrong |
+| shul | 25 Dec: left in the middle of every ✋ | nothing wrong |
+| soldiers |  |  |
+| stocks |  |  |
+| storefronts |  |  |
+| streets |  |  |
+| subway |  |  |
+| tamper |  |  |
+| telaviv |  |  |
+| timessq |  |  |
+| together |  |  |
+| town |  |  |
+| trade |  |  |
+| underworld |  |  |
+| unstuck |  |  |
+| usables |  |  |
+| useit |  |  |
+| vanish | 25 Dec: by hand: the corner, the frightening (phone, too early, arrested), the room half way and out again. The picture itself: not yet | arrested mid-scene |
+| wallst |  |  |
+| weave |  |  |
+| whatsnew |  |  |
+| works |  |  |
+| world |  |  |
+| wrecks |  |  |
+| yacht |  |  |
+| yeshiva |  |  |
