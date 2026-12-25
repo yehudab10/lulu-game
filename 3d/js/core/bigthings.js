@@ -10,6 +10,7 @@
 //   bigClip(p, dx, dy, dz, D) → how far from p the lens may stand along the line (≥ 1 m), null = nothing in the way
 //   withBig(clip) → the same clip (its own props kept) that knows the big things too (its answer says `big`: come in at once,
 //   never glide through it)
+import { ctx } from "./ctx.js";
 const LIVE = new Set();
 const PAD = 0.35, MIN = 1;
 
@@ -52,13 +53,27 @@ export function bigClip(p, dx, dy, dz, D) {
     }
     return best == null ? null : Math.max(MIN, best);
 }
+/** 🚚 (ci/glowup6) On foot by a road a truck stops behind her and the walking camera stood in its box, one flat color, till it drove on (the driving camera has its own
+ *  look at the traffic: core/camera.js › trafficClip). Only something tall, standing or crawling, with the lens's own spot INSIDE it: what drives past, and a car, never moves the lens. */
+const CRAWL = 5, TALL = 3.8;
+export function truckClip(p, dx, dy, dz, D) {
+    const T = ctx.traffic; if (!T || !T.cars || p.y + dy * D > TALL) return null;
+    let best = null;
+    for (const c of T.cars) {
+        const o = c.obj, sp = c.spec; if (!o || !sp || !o.parent || !o.visible || Math.abs(c.speed || 0) > CRAWL || !((sp.mass || 1) >= 2.5 || sp.len > 6.5)) continue;
+        const ox = o.position.x - p.x, oz = o.position.z - p.z, reach = D + sp.len * 0.5 + 1; if (ox * ox + oz * oz > reach * reach) continue;
+        const r = lineBox(p, dx, dz, D, o.position.x, o.position.z, Number.isFinite(c.h) ? c.h : o.rotation.y, sp.len * 0.5 + PAD, (sp.halfW || 1) + PAD);
+        if (r && r[1] >= D - 0.4 && (best == null || r[0] - 0.3 < best)) best = r[0] - 0.3;
+    }
+    return best == null ? null : Math.max(MIN, best);
+}
 const WRAP = new WeakMap();
 export function withBig(clip) {
-    if (!clip || !LIVE.size) return clip;
+    if (!clip) return clip;
     let w = WRAP.get(clip);
     if (!w) {
         w = (p, dx, dy, dz, D) => {
-            const r = clip(p, dx, dy, dz, D), b = bigClip(p, dx, dy, dz, D);
+            const r = clip(p, dx, dy, dz, D), g = bigClip(p, dx, dy, dz, D), k = truckClip(p, dx, dy, dz, D), b = g == null ? k : k == null ? g : Math.min(g, k);
             return b != null && (r == null || b < (typeof r === "number" ? r : r.d != null ? r.d : r.leaves)) ? { d: b, noLift: true, big: true } : r;
         };
         WRAP.set(clip, Object.assign(w, clip));

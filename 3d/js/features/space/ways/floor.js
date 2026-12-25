@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { ctx } from "../../../core/ctx.js";
 import { play, snd, clamp, mix, ease, toward, pick, tall, board, font, X } from "./stage.js";
 import { PLACES } from "./ways-data.js";
-import { SWEEP, PANE, COW } from "./ways-lines.js";
+import { SWEEP, PANE, COW } from "./scene-lines.js";
 import { PAINT } from "../data.js";
 import { sweepMark, tail, trestles } from "./props.js";
 
@@ -15,7 +15,7 @@ const TALL = { x0: -1.65, x1: 1.65, z0: -2.5, z1: 2.3, pan: { x: 0.85, z: -1.85,
 export function sweep(o = {}) {
     const FL = tall() ? TALL : WIDE;
     return play({
-        id: "sweep", ask: ["besen", SWEEP.ask], at: PLACES.floor, word: SWEEP.done, hang: 1.6,
+        id: "sweep", ask: ["besen", SWEEP.ask], at: PLACES.sweep, word: SWEEP.done, hang: 1.6,
         build(S) {
             S.add(sweepMark(FL)); S.add(tail(FL)); S.thing(k => trestles(k, FL), "SweepStand"); const P = FL.pan;
             S.thing(k => { k.box(P.w * 2, 0.02, P.d * 2, "#C94F3A", P.x, 0.035, P.z); for (const s of [-1, 1]) k.box(0.03, 0.14, P.d * 2, "#B23F2C", P.x + s * P.w, 0.1, P.z); k.box(P.w * 2 + 0.03, 0.16, 0.03, "#B23F2C", P.x, 0.11, P.z - P.d); k.cyl(0.028, 0.028, 0.7, "#8A5A3B", P.x, 0.34, P.z - P.d - 0.2, { rx: -0.7 }, 8); }, "SweepPan");
@@ -106,7 +106,7 @@ export function pane() {
             let d = 0; for (const c of S.cell) d += c.d > 0.35 ? 1 : 0; const k = S.k = 1 - d / S.cell.length;
             if (k > 0.5 && !S.h1) { S.h1 = 1; S.say("lulu", PANE.hello, 2); S.me.act("wave", 1.2); } if (k > 0.72 && !S.h2) { S.h2 = 1; S.besen.say(PANE.half, 2.4); }
             S.tell(k < 0.3 ? PANE.how : ""); S.noWord = k < 0.7;
-            if (k > 0.985 || (I.press && k > 0.7) || S.t > 90) { const g = clamp((k - 0.55) / 0.42, 0, 1) * mix(1, 0.68, clamp((S.t - 30) / 50, 0, 1)); snd.done(); S.besen.say(PANE[g >= 0.66 ? "well" : g >= 0.34 ? "okay" : "bad"], 3.4); S.clean = 1; S.end({ grade: g, clean: k }); }
+            if (k > 0.94 || (I.press && k > 0.7) || S.t > 90) { const g = clamp((k - 0.55) / 0.42, 0, 1) * mix(1, 0.68, clamp((S.t - 30) / 50, 0, 1)); snd.done(); S.besen.say(PANE[g >= 0.66 ? "well" : g >= 0.34 ? "okay" : "bad"], 3.4); S.clean = 1; S.end({ grade: g, clean: k }); }
         },
         after: true,
         late(S, dt) {
@@ -122,7 +122,7 @@ export function pane() {
 const CW = { goal: 3.6, near: 0.5, far: 1.55, carrots: 3 };
 export function cow() {
     return play({
-        id: "cow", ask: ["faivish", COW.ask], at: PLACES.cable, hang: 2,
+        id: "cow", ask: ["faivish", COW.ask], at: PLACES.cow, hang: 2,
         build(S) {
             S.thing(k => { for (const [z, c] of [[-0.12, "#2B3036"], [0.1, "#3A4148"], [0.3, "#2B3036"]]) for (let i = 0; i < 9; i++) k.cyl(0.055, 0.055, 1.06, c, -0.35 + Math.sin(i * 0.9 + z) * 0.05 + z, 0.06, 2.4 - i * 1.0, { rx: Math.PI / 2 }, 8); k.box(0.9, 0.8, 0.5, PAINT.cream, -0.3, 0.42, -6.6); k.box(0.92, 0.12, 0.52, PAINT.teal, -0.3, 0.8, -6.6); }, "CowCable");
             S.lamp = S.thing(k => { k.cyl(0.02, 0.02, 0.6, "#4A5058", -1.15, 0.3, -1.2, {}, 6); k.box(0.62, 0.34, 0.06, "#F6EEDC", -1.15, 0.72, -1.2); k.box(0.5, 0.05, 0.02, "#23303A", -1.15, 0.78, -1.16); k.box(0.36, 0.05, 0.02, "#23303A", -1.15, 0.68, -1.16); }, "CowSign"); S.thing(k => { for (let i = 0; i < 26; i++) { const a = Math.random() * 6.3, r = Math.sqrt(Math.random()) * 0.95; k.cone(0.03, 0.22, i % 3 ? "#5E9A3E" : "#79B356", CW.goal + Math.cos(a) * r, 0.1, Math.sin(a) * r * 0.8, { rz: (Math.random() - 0.5) * 0.5 }, 5); } for (let i = 0; i < 7; i++) k.ball(0.04, i % 2 ? "#FFFFFF" : "#F2B93B", CW.goal + (Math.random() - 0.5) * 1.6, 0.16, (Math.random() - 0.5) * 1.3, {}, 7); }, "CowGrass");

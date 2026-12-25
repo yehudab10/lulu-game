@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { ctx } from "../../../core/ctx.js";
 import { play, snd, clamp, mix, ease, toward, pick, tall, board, font } from "./stage.js";
 import { PLACES } from "./ways-data.js";
-import { HOSE, CHECK, COUNT } from "./ways-lines.js";
+import { HOSE, CHECK, COUNT } from "./scene-lines.js";
 import { PAINT } from "../data.js";
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), say3 = (o, L, g) => o.say(L[g >= 0.66 ? "well" : g >= 0.34 ? "okay" : "bad"], 3.2);
@@ -64,7 +64,7 @@ const wood = "#A9743F", GOOD = {
 };
 export function check() {
     return play({
-        id: "check", ask: ["tzenner", CHECK.ask], at: PLACES.desk, word: CHECK.word, hang: 2.2,
+        id: "check", ask: ["tzenner", CHECK.ask], at: PLACES.check, word: CHECK.word, hang: 2.2,
         build(S) {
             const ids = Object.keys(GOOD).sort(() => Math.random() - 0.5).slice(0, 8), bad = new Set([1 + (Math.random() * 2 | 0), 3 + (Math.random() * 2 | 0), 5 + (Math.random() * 3 | 0)]); S.items = ids.map((id, i) => ({ id, bad: bad.has(i), a: i / 8 * Math.PI * 2 })); S.T = new THREE.Group(); S.T.position.set(0, 0.86, 0); S.add(S.T);
             const R = 0.98; S.T.add(S.thing(k => { k.cyl(1.42, 1.42, 0.07, "#F1E4C8", 0, -0.035, 0, {}, 48); k.cyl(1.45, 1.45, 0.04, PAINT.tomato, 0, -0.07, 0, {}, 48); k.cyl(0.3, 0.34, 0.1, "#D9A441", 0, 0.03, 0, { m: "shiny" }, 24); for (let i = 0; i < 16; i++) k.box(0.12, 0.012, 0.05, i % 2 ? PAINT.teal : "#FFFFFF", Math.sin(i / 16 * 6.283) * 1.34, 0.002, Math.cos(i / 16 * 6.283) * 1.34, { ry: i / 16 * 6.283 }); }, "CheckTable")); S.thing(k => { k.cyl(0.16, 0.5, 0.78, "#8A5A3B", 0, 0.4, 0, {}, 18); }, "CheckFoot");
@@ -92,7 +92,7 @@ export function check() {
 // ══ 🔢 THE COUNT ══ ten cards on a ring, a bell that swings, and a woman who stops at four.
 export function count() {
     return play({
-        id: "count", ask: ["tzenner", COUNT.ask], at: PLACES.desk, word: COUNT.word, hang: 2.4,
+        id: "count", ask: ["tzenner", COUNT.ask], at: PLACES.count, word: COUNT.word, hang: 2.4,
         build(S) {
             S.thing(k => { for (const s of [-1, 1]) { k.box(0.09, 2.1, 0.09, PAINT.teal, s * 0.66, 1.05, -0.5); k.box(0.5, 0.08, 0.4, PAINT.teal, s * 0.66, 0.04, -0.5); } k.box(1.42, 0.09, 0.12, PAINT.teal, 0, 2.08, -0.5); for (const x of [-0.3, 0.3]) k.torus(0.06, 0.012, "#D9A441", x, 1.98, -0.46, { ry: Math.PI / 2, m: "shiny" }, 6.29, 16); k.box(1.26, 0.06, 0.05, PAINT.steel, 0, 0.62, -0.52); }, "CountFrame");
             S.cards = []; for (let i = 10; i >= 0; i--) { const c = board(1.08, 1.2, 256, (g, W, H) => { g.fillStyle = "#FBF5E6"; g.fillRect(0, 0, W, H); g.fillStyle = i === 4 ? PAINT.tomato : i === 0 ? PAINT.teal : PAINT.ink; g.textAlign = "center"; g.textBaseline = "middle"; g.font = font(i === 10 ? H * 0.66 : H * 0.84, 800); g.fillText(i === 0 ? "GO" : String(i), W / 2, H * (i === 0 ? 0.52 : 0.55)); g.fillStyle = "#23303A"; for (const x of [W * 0.22, W * 0.78]) { g.beginPath(); g.arc(x, H * 0.05, 9, 0, 7); g.fill(); } if (i === 4) { g.font = font(H * 0.08, 700); g.fillStyle = "#8A5A3B"; g.fillText("did everybody eat?", W / 2, H * 0.95); } if (i === 0) g.font = font(H * 0.4, 800); }, { double: true }); c.geometry.translate(0, -0.6, 0); c.position.set(0, 1.95, -0.47 - (10 - i) * 0.006); c.castShadow = true; S.add(c); S.cards.push({ m: c, n: i, a: 0 }); }
