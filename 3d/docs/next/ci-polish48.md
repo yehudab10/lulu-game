@@ -29,3 +29,6 @@ Shared with `ci/glowup6` (2026-12-25): it owns core/ (renderer, quality, camera)
 - `ruckus` ("she winds up again") is flaky on clean main too: 2 of 3 runs red there, 2 of 4 on this branch.
 - The bribe envelope still works only at the car window (agreed with the coordinator: each bribe is a place of its own).
 - One inch: the "?" over the sleeping man can lie on her words for a moment, sideways. It is what tells her he heard, so it stays.
+- `roomsign` ("Find a car to borrow" on the objective line) was red before this branch (99b3d87d).
+- The camera's 6.7 m jump near lap metre 10600: three drives from 9800 to 11400 on 2026-12-25 were calm. Not reproduced.
+- Slice 1 moved the wall clock in a home of her own onto the wall where pictures hang (`gallery` red); slice 2 puts it back and hangs her name card lower.
