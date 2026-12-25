@@ -83,9 +83,16 @@ export function store(id, defaults = {}) {
 }
 
 // ── the shared 2D save ────────────────────────────────────────────────────
+let seen = null, seenRaw = null;
 export const shared = {
     /** A fresh copy of the 2D save (or {} if there is none yet). Don't hold on to it. */
     get() { return readJSON(KEY2D) || {}; },
+    /** The same, only to LOOK at, for what is asked every frame: parsed again only when it was written since. Never change it, never keep it. */
+    peek() {
+        let raw = null; try { raw = localStorage.getItem(KEY2D); } catch (e) { /* no storage */ }
+        if (raw !== seenRaw || !seen) { seen = readJSON(KEY2D) || {}; seenRaw = raw; }
+        return seen;
+    },
     /** Read-modify-write: fn(save2d) mutates it; returns the written object. */
     update(fn) {
         const s = readJSON(KEY2D) || {};

@@ -634,6 +634,8 @@ export class Room {
             this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave(), hush: rt => rt.outArmed === false });
         }
         { const m = roomMusic(def); if (m) A.setMusic(m); }          // (which room plays what: js/score.js › ROOM_MUSIC)
+        // (what the camera's rays will meet, sorted a piece at a time while the room isn't shown yet: the first ray sorted all of it in one frame, 109 ms in the King Dovid; ci/glowup6)
+        if (slow && this.orbitOn()) { NLO.copy(this.lulu.obj.position).y += 1.4; for (const x of this.rayList(NLO, 9)) if (x.isMesh && !x.isInstancedMesh && !x.isSkinnedMesh && !x.isBatchedMesh && x.raycast === MESH_RAYCAST && x.material && x.geometry.attributes.position.count > 200) { rayTree(x.geometry, x.material); yield "rays"; } }
         // (the free camera starts behind her as she comes in through the door, at the pitch it had outside — ci/doors)
         if (this.orbitOn() && ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = this.lulu.obj.rotation.y; ctx.cam.free.release(); }
         // the way out (stage 2): walking back into the door spot, heading out, IS leaving — armed once she's stepped in

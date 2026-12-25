@@ -8,6 +8,7 @@
 //  ctx.chopper = { on, flying, sites(), offers() → what she is offered here, book("far" | "lake" | "jfk" | "manhattan" | "round" | "hall"), more: [fn(site) → { label, act }] (what else he has for her at his desk), debug }
 //  events: chopper:board { from, to } · chopper:up { from, to } · chopper:wind { x, z, r } · chopper:down { at, how, round }
 // ─────────────────────────────────────────────────────────────────────────
+import { soon } from "../../core/soon.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, pick, css } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -123,7 +124,7 @@ function drop() {
     Block.dress(S, null); const T = C.site; if (!T) return; C.site = null; if (C.carry && T.heli === C.carry.heli) { T.heli = null; T.people = T.people.filter(p => p !== C.carry.hoch); } if (R.on && (R.on.from === T || R.on.to === T)) { if (R.on.heli === T.heli) { T.heli = null; T.people = T.people.filter(p => p !== R.on.hoch); } }
     for (const c of T.cols) c.r = 0; for (const c of T.hcols || []) c.r = 0; disposeObj(T.group); if (T.group) T.group.traverse(o => { if (o.material && o.material.map && o.material.name === "") { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); if (T.heli) T.heli.dispose(); for (const p of T.people) p.obj.removeFromParent(); if (T.up) T.up.obj.removeFromParent(); Roof.gone(); unshoe();
 }
-on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town] || e.town === "manhattan") { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } } });
+on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town] || e.town === "manhattan") { const up = () => { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } }; if (e.drove) soon("chopper", up); else up(); } });
 on("town:enter", e => { if (live() && e.town === "manhattan") try { Harbor.build(); } catch (err) { Harbor.drop(); console.error("[chopper] harbor", err); } });
 on("town:leave", () => { drop(); Harbor.drop(); });
 on("run:start", () => { abort("reset"); });

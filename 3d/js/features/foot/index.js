@@ -2781,7 +2781,7 @@ function hud() {
     const carries = (ctx.G.mode === "story" && ctx.trip) || F.coins || B.chip(F);
     if (!carries) { if (chipEl) { chipEl.remove(); chipEl = null; chipText = ""; } }
     else if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
-    const f = frac(F), best = Math.max(shared.get().footRunHigh || 0, F.maxFrac);
+    const f = frac(F), best = Math.max(shared.peek().footRunHigh || 0, F.maxFrac);
     const label = ctx.G.mode === "story" && ctx.trip ? "trip" : "🏡";
     // (the "🏡 %" was the old walk-to-Bubbe's run's progress: in the open world it read "🏡 100% · best 100%" in every town
     //  and room and meant nothing to a player — only a story trip, where it's the trip's progress, shows it; ci/sweep-phone)
