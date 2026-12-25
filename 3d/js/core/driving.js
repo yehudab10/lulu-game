@@ -492,10 +492,10 @@ export function autopilot(dt) {
     if (car.s > 2600) resetRun();
 }
 
-/** Drive the car along the road toward lane d at a target speed (cutscenes, arrivals). */
-export function autoDrive(dt, d = 1.75, speed = 12) {
+/** Drive the car along the road toward lane d at a target speed (cutscenes, arrivals). dir −1: down the lap. */
+export function autoDrive(dt, d = 1.75, speed = 12, dir = 1) {
     const { car, world } = ctx;
-    const tgt = world.road.point(car.s + 14, d, {});
+    const tgt = world.road.point(car.s + dir * 14, d, {});
     const want = Math.atan2(tgt.x - car.pos.x, tgt.z - car.pos.z);
     const diff = wrapAngle(want - car.h);
     return { steer: THREE.MathUtils.clamp(-diff * 3, -1, 1), throttle: car.speed < speed ? 0.5 : 0, brake: car.speed > speed + 3 ? 0.4 : 0, handbrake: false, analog: true, fine: false, pull: 0 };

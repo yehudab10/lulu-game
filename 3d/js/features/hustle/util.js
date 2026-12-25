@@ -28,6 +28,9 @@ export const fmt = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s 
 const _p = {};
 /** World point at road (s, d) → {x, z, h}. (Reuses one object: copy what you need.) */
 export function pt(s, d) { return ctx.world.road.point(s, d, _p); }
+/** Which way she's travelling: +1 up the lap · −1 down it, on the far carriageway ("ahead" is then −s and her shoulder is −d).
+ *  A job keeps the way it was placed in (its own `w`): what it asks for is ahead of her, on her own side. */
+export const way = () => (ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1);
 /** Put an Object3D at road (s, d), its FRONT facing the road from `side` (±1). */
 export function placeFacing(obj, s, d, side = 1) {
     const p = pt(s, d);
@@ -57,9 +60,9 @@ export function bubble(text, target, { dur = 2.6, y = 1.55, cls = "nice" } = {})
  * reserve() there still keeps the trees and houses out of the way.
  */
 export function unbuiltAhead(min, half = 20) {
-    const w = ctx.world, C = CHUNK;
-    let s = ctx.car.s + min;
-    for (let i = 0; i < 12 && w && w.chunks && (w.chunks.has(Math.floor((s - half) / C)) || w.chunks.has(Math.floor((s + half) / C))); i++) s += 40;
+    const w = ctx.world, C = CHUNK, D = way();
+    let s = ctx.car.s + D * min;
+    for (let i = 0; i < 12 && w && w.chunks && (w.chunks.has(Math.floor((s - half) / C)) || w.chunks.has(Math.floor((s + half) / C))); i++) s += D * 40;
     return s;
 }
 /** Keep a stretch of roadside clear (before its chunk is built). Returns an undo function. */
