@@ -23,7 +23,7 @@ export const PH = { open: false, app: null, arg: null, fromPause: false, focus: 
 /** 📏 NO LONG LISTS (ci/phone, roadmap 81 — the owner 2026-12-21: "a cluttered ui of scrolling. I want simplicity"): ANY list
  *  in ANY app with more than `over` rows shows its first `keep` and ONE "Show all · N" row — the phone does it after the app
  *  draws, so no feature can bring the long scroll back. An app opts out with `fold: false` (a page that IS a list to read). */
-export const FOLD = { over: 7, keep: 5, row: ".lp-row:not(.lp-mini):not(.lp-more), .pin-row, .lp-thr" };
+export const FOLD = { over: 7, keep: 5, row: ".lp-row:not(.lp-mini):not(.lp-more), .pin-row, .lp-thr", head: ".pin-grp" };
 /** The home screen's notification cards (inbox.js): () => html with [data-open="<app>"][data-thread] buttons. */
 export function setHomeWidget(fn) { PH.widget = fn; }
 
@@ -278,6 +278,12 @@ function fold(el, app) {
         const key = app.id + ":" + (n++);
         if (PH.unfold.has(key)) continue;
         const hide = rows.slice(FOLD.keep).filter(r => !r.matches(".on, .next, .focus"));
+        // (a heading whose every row is folded away folds with them: four names of towns with nothing under them said nothing)
+        const left = new Set(hide); let head = null, some = false;
+        const shut = () => { if (head && !some) hide.push(head); };
+        let last = null;      // (.lp-with: a row's own buttons under it go where it goes)
+        for (const c of box.children) { if (rows.includes(c)) last = c; else if (c.matches(".lp-with") && last && left.has(last)) hide.push(c); if (c.matches(FOLD.head)) { shut(); head = c; some = false; } else if (rows.includes(c) && !left.has(c)) some = true; }
+        shut();
         for (const r of hide) r.classList.add("lp-folded");
         const more = document.createElement("button");
         more.className = "btn lp-row lp-more";
@@ -325,8 +331,17 @@ export function phoneToast(text) {
     t.textContent = String(text);
     t.classList.remove("on"); void t.offsetWidth; t.classList.add("on");
     clearTimeout(PH.toastT);
-    PH.toastT = setTimeout(() => t.classList.remove("on"), 1800);
+    PH.toastT = setTimeout(() => t.classList.remove("on"), 1800 + Math.min(2400, Math.max(0, String(text).length - 30) * 45));
 }
+
+// (an answer to what she just tapped, said by a feature as an ordinary toast: here, on the handset — it isn't said again when she puts the phone away)
+let tapAt = -1e9;
+for (const ev of ["click", "keydown"]) window.addEventListener(ev, () => { tapAt = performance.now(); }, true);
+H.setMenuToast((text, key, prio) => {
+    if (!PH.open || performance.now() - tapAt > (prio < 2 ? 400 : 1500) || !document.getElementById("lpApp")) return;      // (news from the world, "First time here +25", waits till the phone is away, as before)
+    phoneToast(text);
+    setTimeout(() => { if (PH.open) H.dropToast(key); }, 1200);
+});
 
 /** What render(el, api) gets. */
 export const api = {

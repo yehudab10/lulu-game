@@ -388,6 +388,7 @@ export function toast(text, cls = "", opts = {}) {
     cls = cls || "";
     const key = opts.key || toastKey(text, cls);
     let prio = prioOf(text, cls, opts);
+    if (menu && NT.inMenu) NT.inMenu(text, key, prio);
     if (opts.merge !== false) {
         const live = NT.toasts.find(t => t.key === key && !t.out);
         if (live) {
@@ -416,6 +417,8 @@ export function toast(text, cls = "", opts = {}) {
     NT.waiting.push({ text, cls, key, n: 1, age: 0, summed: false, prio, src: srcNow() });
     pumpToasts();
 }
+/** Somebody whose screen is up over the HUD says it there (features/phone: "Lose the cops first!" was said behind the handset). fn(text, key, prio) */
+export function setMenuToast(fn) { NT.inMenu = fn; }
 /** Take a toast down early (its words stopped being true — e.g. the cops' "you're not hidden" once she IS hidden). */
 export function dropToast(key) {
     for (let i = NT.waiting.length - 1; i >= 0; i--) if (NT.waiting[i].key === key) NT.waiting.splice(i, 1);
@@ -1076,6 +1079,8 @@ export function showScreen(html, buttons = [], { onBack = null, focus = 0, onTab
     const list = focusables();
     const f = typeof focus === "string" ? findIn(focus, list) : list[Math.min(focus, list.length - 1)];
     setFocusEl(f || list[0], false);
+    // (with fingers a new screen starts at its top: a page whose only button is Back opened scrolled to its end)
+    if (focus === 0 && document.body.classList.contains("dev-touch")) for (const e of [el.screenCard, el.screenCard.parentElement]) if (e) e.scrollTop = 0;
     pumpBanners();                                     // hold the banner out of sight while the card is up
     return el.screenCard;
 }
