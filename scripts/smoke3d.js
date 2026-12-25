@@ -12,6 +12,7 @@
 //
 //   SMOKE3D_QUERY="&newlulu=1"   added to every page's address (a file run with a switch on)
 //   SMOKE3D_STOP_MIN=<n>    no new file after n minutes: says what it didn't play, and what was red so far (CI)
+//   SMOKE3D_VIEW=390x844    every page at this size; with --shots it also prints what is cut off / on top of each other (lib/layoutaudit.js)
 //   SMOKE3D_FAST=0          every file on the old clock (default: the fast test clock, except `fast: false` files)
 //   SMOKE3D_PROF=1          a PROF line per file: wall, boot, game frames, draws, ms per game frame
 //   SMOKE3D_TIMES=<file>    each file's seconds + pass, as JSON (CI → scripts/durations.js)
@@ -41,6 +42,8 @@ const SHOTS = process.argv.includes("--shots");
 // hundred of them answer it with a PICTURE TOUR for whoever is building the thing (both phone shapes, the slow clock: 22 files took 9,800 s
 // instead of 2,000 and careersmayor went red on a picture). No check lives in a tour; the night run plays what everybody plays at home.
 if (process.env.SMOKE3D_TOURS === "0") process.argv = process.argv.filter(a => a !== "--shots");
+// SMOKE3D_VIEW=390x844   every page at this size (to LOOK at a file's --shots on a phone; a check that measures its own size may differ)
+const VIEW = (m => m && { width: +m[1], height: +m[2] })(/^(\d+)x(\d+)$/.exec(process.env.SMOKE3D_VIEW || ""));
 const NAN = require("./lib/nantrap.js");
 const PROF = !!process.env.SMOKE3D_PROF;
 // THE FAST TEST CLOCK (3d/js/core/testclock.js): the picture is drawn every 6th frame on a small canvas, the game runs
@@ -118,7 +121,7 @@ async function runFile(browser, base, file, run = {}) {
   const mod = require(path.join(TESTS, file));
   const name = mod.name || file.replace(/\.js$/, "");
   const FAST = fastFor(mod);
-  const page = fastPage(await browser.newPage({ viewport: mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch, deviceScaleFactor: mod.deviceScaleFactor || undefined }), FAST);
+  const page = fastPage(await browser.newPage({ viewport: VIEW || mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch, deviceScaleFactor: mod.deviceScaleFactor || undefined }), FAST);
   const newPage0 = browser.newPage;
   browser.newPage = async (...a) => fastPage(await newPage0.apply(browser, a), FAST);
   const errors = [];
@@ -225,7 +228,8 @@ async function runFile(browser, base, file, run = {}) {
     async shot(label) {
       if (!SHOTS) return;
       fs.mkdirSync(path.join(ROOT, "smoke-shots"), { recursive: true });
-      await page.screenshot({ path: path.join(ROOT, "smoke-shots", `3d-${name}-${label}.png`) });
+      await page.screenshot({ path: path.join(ROOT, "smoke-shots", `3d-${name}-${label}${VIEW ? "-" + VIEW.width : ""}.png`) });
+      if (VIEW) for (const w of await page.evaluate(require("./lib/layoutaudit.js")).catch(() => [])) console.log(`    👀 ${label}: ${w}`);
     },
     async boot(query = mod.query || "") {
       // The game follows the REAL calendar (Erev Shabbos asks for the rush at the door, holidays dress the town), so a test
