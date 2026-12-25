@@ -346,7 +346,7 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
             emit("crash", { impact: imp, kind: c.kind, collider: c });
             if (c.onHit && c.onHit(imp) === false) continue;
             if (imp > 10) damage(imp / 20, c.kind === "tree" ? "Lulu vs. a tree: the tree won" : "That wasn't on the GPS", c.kind);
-            else if (imp > 2.5) { A.sfxBump(); rumble(0.6, 0.4, 160, true); G.shake = Math.max(G.shake, 0.3); }
+            else if (imp > 2.5) { A.sfxBump((imp - 2) / 8); rumble(0.6, 0.4, 160, true); G.shake = Math.max(G.shake, 0.3); }
         }
         for (const coin of ch.coins) {
             if (coin.taken || G.selfDriving) continue;      // (a self-driving car doesn't collect: no AFK coins — features/dealers)
@@ -415,7 +415,7 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
             emit("crash", e);
             if (e.car && e.car.onCrash && e.car.onCrash(e) === false) continue;
             if (e.impact > 6.5) damage(e.impact / 16, e.fault === "them" ? "They drove right into you!" : e.oncoming ? "Head-on? REALLY, Lulu?" : "Tailgating doesn't pay", e.kind, { fault: e.fault });
-            else if (e.impact > 1.5) { A.sfxBump(); rumble(0.5, 0.5, 150, true); G.shake = Math.max(G.shake, 0.25); }
+            else if (e.impact > 1.5) { A.sfxBump((e.impact - 1) / 5.5); rumble(0.5, 0.5, 150, true); G.shake = Math.max(G.shake, 0.25); }
         } else if (e.type === "nearMiss" && controlsOn && G.invT <= 0 && !G.selfDriving && !car.aloft) closeCall(e.oncoming);   // (self-driving: no bonus)
         else if (e.type === "moved") H.toast("📣 Move it, buddy!", "");
         else if (e.type === "oncomingHonk") { if (!car.aloft) honkFromAfar(); }
@@ -469,7 +469,7 @@ export function updateActors(dt, onFoot) {
             if (hit) {
                 emit("crash", Object.assign({ actor: a }, hit));
                 if (hit.impact > 6.5 && !hit.harmless) damage(hit.impact / 16, hit.why || "Watch the road, Lulu!", hit.source || "actor");
-                else if (hit.impact > 1.5) { A.sfxBump(); rumble(0.5, 0.5, 150, true); ctx.G.shake = Math.max(ctx.G.shake, 0.25); }
+                else if (hit.impact > 1.5) { A.sfxBump((hit.impact - 1) / 5.5); rumble(0.5, 0.5, 150, true); ctx.G.shake = Math.max(ctx.G.shake, 0.25); }
             }
         }
     }
