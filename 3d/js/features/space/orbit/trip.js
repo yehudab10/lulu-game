@@ -47,12 +47,14 @@ export function door(r, text) { let e = r.btn; if (!e) { e = r.btn = document.cr
 // ── getting ready ──
 /** What else is made on the way up: (r, slice, step) → Promise. Its things go into r.trash. */
 export const later = [];
+/** The name of the rocket she goes up in, when it is her own. */
+const mine = r => { if (r.role !== "owner" && r.way !== "own") return ""; try { const h = ctx.space.ways.hull(); return (h && h.name) || ""; } catch (e) { return ""; } };
 /** Her in the suit, the room, and what is outside of it: made in steps while the lift goes up, so no frame carries more than one of them. */
 const slices = r => () => (r.over ? Promise.resolve() : new Promise(q => r.waits.push(q)));
 async function prepare(r) {
     const slice = slices(r), t = tier(); r.log = []; const step = (n, f) => { const a = performance.now(); f(); r.log.push([n, +(performance.now() - a).toFixed(1)]); }, grow = async (n, g) => { let top = 0, sum = 0; const v = await slow(g, slice, ms => { top = Math.max(top, ms); sum += ms; }); r.log.push([n, +top.toFixed(1), +sum.toFixed(1)]); return v; };      // (name, its longest piece, all of it)
     await slice(); step("her", () => { r.her = spawnPerson("luluPerson"); r.her.obj.visible = false; r.her.obj.name = "Space_Lulu"; }); await slice(); const sew = await grow("suit", suitSteps(r.her, r.hl, t)); if (r.over) { sew.dispose(); return; } step("dress", () => { r.suit = sew; r.act = new Actor(r.her, 1); r.head = new THREE.Object3D(); r.head.name = "Space_say"; r.head.userData.atHead = false; ctx.scene.add(r.her.obj); }); r.dressed = true;
-    await slice(); step("curtain", () => { r.curt = curtain(r); }); await slice(); const room = await grow("cabin", cabinSteps({ tier: t })); if (r.over) { room.dispose(); return; } step("cabin-in", () => { r.cab = room; r.cab.group.visible = false; r.cab.group.userData.warmIn = ctx.scene; order(r.cab.group, -6); ctx.scene.add(r.cab.group); r.cab.group.add(r.head); }); await slice(); step("punch", () => { r.punch = punch(); r.cab.group.add(r.punch); order(r.her.obj, -5); });
+    await slice(); step("curtain", () => { r.curt = curtain(r); }); await slice(); const room = await grow("cabin", cabinSteps({ tier: t, name: mine(r) })); if (r.over) { room.dispose(); return; } step("cabin-in", () => { r.cab = room; r.cab.group.visible = false; r.cab.group.userData.warmIn = ctx.scene; order(r.cab.group, -6); ctx.scene.add(r.cab.group); r.cab.group.add(r.head); }); await slice(); step("punch", () => { r.punch = punch(); r.cab.group.add(r.punch); order(r.her.obj, -5); });
     r.land0 = await makeBelow(slice); r.land0.mesh.userData.warmIn = ctx.scene; if (r.over) r.land0.dispose(); else r.S.S.group.add(r.land0.mesh);
     await slice(); const out = await grow("outside", outsideSteps({ tier: t })); if (r.over) { out.dispose(); return; } r.out = out; r.ready = 1; await r.out.load(slice); r.ready = 2; for (const f of later) { if (r.over) return; await f(r, slice, step, grow); } await slice(); step("kit", () => { r.suit.out(true); r.suit.out(false); });
 }

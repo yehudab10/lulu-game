@@ -28,6 +28,12 @@ module.exports = {
       await K.pad(); await K.go({ quick: true }); await g(`(window.__spFps = ${fps}, window.__spPace = "wait", ${on}.pace = () => window.__spPace, true)`); await strapped(); const a0 = await g(`${on}.T`), was = await g(`${on}.held || 0`); await K.step(5); const a1 = await g(`${on}.T`), none = await g(`window.__spBooks.length`); await K.step(21 - 5 - was); const a2 = await g(`${on}.T`), B = await g(`window.__spBooks`), T0 = await g(`${on}.t0`);
       t.check(`${fps} steps a second: 'wait' for 5 s holds 5 s, after 20 it goes on by itself, one booking`, Math.abs(a1 - a0) < 0.02 && none === 0 && a2 - a0 > 0.5 && a2 - a0 < 1.6 && B.length === 1 && Math.abs(B[0] - T0) < 0.05, [a0, a1, a2, none, B.length, was]); await g(`(ctx.space.debug.Orbit.api.abort(), true)`); await t.frames(6);
     }
+    // its code comes late: when that is slow, or fails, somebody says so and the next press works
+    for (const [n, get] of [["lost", "() => Promise.reject(new Error('no net'))"], ["slow", "() => new Promise(() => {})"]]) {
+      await K.pad(); await g(`(() => { const D = ctx.space.debug.Orbit.debug.LATE; window.__spGet = window.__spGet || D.get; D.forget(); D.get = ${get}; D.wait = 0.4; window.__spDone = undefined; ctx.space.ride.go({ way: "test", role: "crew", quick: true }).then(r => { window.__spDone = r; }); return true; })()`); let said = ""; for (let i = 0; i < 120 && !/minute/.test(said); i++) { await t.frames(3); said = await g(`ctx.dialogOpen ? document.querySelector("#dialog").textContent : ""`); }
+      await t.L(`import("./js/core/dialog.js").then(m => { m.closeDialog(); return true; })`); await t.frames(3); t.check(`the ride's code is ${n}: Mrs. Tzenner says so, she's on her feet`, /Tzenner/.test(said) && /minute/.test(said) && (await K.done()) === null && !(await g(`ctx.space.ride.busy`)) && (await feet()).st === "footRun", said);
+      await g(`(() => { const D = ctx.space.debug.Orbit.debug.LATE; D.forget(); D.get = window.__spGet; D.wait = 3; return true; })()`); await K.go({ quick: true }); t.check(`and pressed again (${n}), it goes`, await g(`!!${on}`)); await g(`(ctx.space.debug.Orbit.api.abort(), true)`); await t.frames(4);
+    }
     const words = await t.L(`import("./js/features/space/orbit/orbit-data.js").then(m => JSON.stringify(m.L))`), bad = words.match(/musk|elon|space ?x\b|nasa|tesla|missile|siren|\bshul\b|siddur|explo|we have a problem|\bdie[sd]?\b|israel|border/i); t.check("the words keep to the lines", !bad, bad && bad[0]);
   },
 };
