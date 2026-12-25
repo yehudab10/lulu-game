@@ -108,7 +108,8 @@ async function sit(rt) {
         act: (id, s) => behave(rt, id, s), leave: () => { why = "up"; left = true; return true; },
         tick: (dt, s) => { const o = state(); if (hinted > 0 && (hinted -= dt) <= 0) { ctx.G.hint = ""; document.body.classList.remove("bw-hint"); } document.body.classList.toggle("bw-dark", o.on); if (o.on && o.P.n === n0) seenT += dt; if (B.throwOut) { why = "out"; return true; } if (o.P.n !== n0 || o.t > o.len + 22) { why = "end"; return true; } return false; },
     }));
-    if (hinted) ctx.G.hint = ""; document.body.classList.remove("bw-hint"); B.seated = false; rt.cols.forEach((c, i) => { if (/^(seats|box|rail)/.test(c.id)) c.on = B.cols[i]; }); const a = seat.aisle, o = state();
+    if (hinted) ctx.G.hint = ""; document.body.classList.remove("bw-hint"); B.seated = false; B.slide = null;      // (up before she got to her seat: the walk along the row ends too, or it put her back in it)
+    rt.cols.forEach((c, i) => { if (/^(seats|box|rail)/.test(c.id)) c.on = B.cols[i]; }); const a = seat.aisle, o = state();
     if (seenT > 100) { const id = o0.P.show, s = S.seen[id] || (S.seen[id] = { n: 0, last: -1 }); if (s.last !== n0) { s.n++; s.last = n0; S.nights++; saveSoon(); emit("broadway:seen", { show: id, n: s.n, P: n0 }); emit("stat", { id: "showsSeen", n: 1 }); } }
     if (seat.box) await new Promise(res => { dissolve(() => { L0.position.set(a.x > 0 ? H.aisle : -H.aisle, floorAt(0, a.z), a.z); res(); }); }); else L0.position.set(a.x, floorAt(0, a.z), a.z); L0.rotation.y = Math.PI; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.PI;
     if (why === "out") { B.throwOut = false; S.out++; S.tix = null; B.seat = null; saveSoon(); await rt.say(L.usher, L.out, { emoji: "🔦", person: rt.byId.fein }); L0.position.set(0, 0, H.z0 + 2.4); L0.rotation.y = Math.PI; } else if (left && o.on) rt.bubble(L.leaveMid, rt.byId.fein.p.obj, 3);

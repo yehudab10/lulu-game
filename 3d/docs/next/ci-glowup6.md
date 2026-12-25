@@ -91,3 +91,17 @@ The crowd's skins are baked again at every town visit (~96 ms once, `homes/crowd
 Nothing stands out: rooms 24–260 draws, towns up to 344, 375–401k triangles in Jerusalem. The road by Tushla, 968 draws in the table of 2026-12-23, is 344 at its dearest now.
 **A trap in the tool:** `evilroom` opened by itself puts her out again at once, so its row (735 draws, 153 on LOW) is one frame of the changeover on the highway, not a place: played by hand the road there is 176–185. Not in the table.
 `roaddraws.js` = who asks for the highway's draws (`PEAK=1` = the dearest moment of a drive).
+
+## Slice 4 — the picture list (six towns and the highway, by the hour, ranked by eye; `looks.js`, `tees.js`)
+
+| rank | what was wrong | now |
+|---|---|---|
+| 1 | Across from every street that ends in a T the sidewalk had a hole as wide as that street: a bright square of lawn in the middle of Avenue J's sidewalk. 15 places in Midwood, 16 in Manhattan, 11 in Tel Aviv, 6 in Coney Island, 14 in Jerusalem (there stone on stone, hardly seen); none in Lakewood | the sidewalk and its kerb go on (`town/build.js › goesOn`), never over a road that continues, asked of every street (test `towncorners`: 32 T's, 153 roads). `3d/docs/qa/glowup6-corner.jpg` (before, now) |
+| 2 | Where two streets both end in one corner a notch of lawn stuck into the roadway (four corners in Midwood) | the asphalt goes round |
+| 2 | The white stop line was painted right through half of every zebra crossing (a "#") | it lies just before the zebra; the stop signs stand where they stood |
+| 3 | The big trees of Tel Aviv's boulevard, which she walks under, were nearly black from below at noon | light through the leaves, painted into the corners, no draw (`telaviv/streets.js › underLeaves`). At night they are still dark shapes. `glowup6-telaviv-trees.jpg` (before, now) |
+| – | Manhattan's empty slab in the measuring pictures | not a place: `X.town` sets her down beyond the last street. Real ways in come out of the tunnels |
+
+**A town that stayed in memory** (`banter/bubbles.js`): a finished speech bubble kept pointing at whoever had said the line, and a person of the town keeps the whole town (~40 MB) until that one of the five bubbles is used again. It hung on who spoke last, so `leakstown` was red only now and then; very likely the case `polish-engine.md` calls not explained. A bubble that is over lets go, and one whose speaker is no longer in the world is over (her own goodbye stays up). `leakstown` now gives five people of the town the last word before she leaves: red on the code before, every time it was tried (once).
+
+What didn't need anything: the highway at all hours, Coney Island, Jerusalem's streets (after the tram, slice 3), Lakewood, Midwood at night.

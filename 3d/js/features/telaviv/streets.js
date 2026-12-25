@@ -73,12 +73,18 @@ export function cafeTable(P, x, z, n, seed, umb = true) {
         { sit: true, y: 0.02, seed: seed * 3 + i, skirt: (seed + i) % 2 === 1, top: i % 3 === 0 ? "#FFFFFF" : null }));
     solid(x, z, 0.85, "table");
 }
+/** The light that comes through a canopy and up off the pale street (ci/glowup6): she walks UNDER these, and their undersides were nearly black at noon and black over lit
+ *  lamps at night. Painted into the corners: warmer and lighter the more they face down, nothing at the top. No new draw. */
+function underLeaves(g) {
+    const N = g.attributes.normal, C = g.attributes.color; if (!C) return;
+    for (let i = 0; i < N.count; i++) { const k = Math.max(0, Math.min(1, 0.35 - N.getY(i))); C.setXYZ(i, Math.min(1, C.getX(i) * (1 + 2.6 * k)), Math.min(1, C.getY(i) * (1 + 1.7 * k)), Math.min(1, C.getZ(i) * (1 + 1.1 * k))); }
+}
 /** A ficus: a short thick trunk + a wide flat canopy that meets its neighbours'. */
 function ficus(P, x, z, k) {
     P.cyl(0.32, 0.45, 3.4, x, 1.7, z, "#6D6A5F", 7);
     P.cyl(0.12, 0.16, 1.6, x + 0.5, 3.6, z, "#6D6A5F", 5, { rz: -0.5 });
     const g = ["#3E6B2E", "#4A7A35", "#35602A"][k % 3];
-    P.sphere(3.3, x, 4.9, z, g, { sy: 0.42, seg: 8 }); P.sphere(2.2, x + 1.2, 5.5, z + 0.8, "#4C7F38", { sy: 0.5 }); P.sphere(2.0, x - 1.0, 5.4, z - 1.2, "#3B6A2C", { sy: 0.5 });
+    for (const b of [P.sphere(3.3, x, 4.9, z, g, { sy: 0.42, seg: 8 }), P.sphere(2.2, x + 1.2, 5.5, z + 0.8, "#4C7F38", { sy: 0.5 }), P.sphere(2.0, x - 1.0, 5.4, z - 1.2, "#3B6A2C", { sy: 0.5 })]) underLeaves(b);
     solid(x, z, 0.55, "tree");
 }
 /** A bench facing local heading h at (x, z) (the seat's back behind her). */
