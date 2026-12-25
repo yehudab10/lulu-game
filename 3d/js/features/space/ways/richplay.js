@@ -14,7 +14,7 @@ import { grin } from "./props.js";
 import { wearOnHead } from "./training.js";
 import { makeShip, hullR } from "../site/rocket.js";
 
-const _v = new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a);
+const _v = new THREE.Vector3(), UP$ = new THREE.Vector3(0, 1, 0), rnd = (a, b) => a + Math.random() * (b - a);
 
 // ══ 💺 THE BARGAIN ══ five lovely things come out of his box. The gladness has to go somewhere: out, while he isn't looking; in, while he is.
 const THINGS = {
@@ -110,7 +110,7 @@ export function little(o = {}) {
             }, "LittleTable");
             S.px = i => (i - (HULLS.length - 1) / 2) * 0.215; S.pots = S.thing(k => { HULLS.forEach((h, i) => { const x = S.px(i); k.cyl(0.08, 0.07, 0.14, h.trim, x, 0.59, 0.62, {}, 18); k.torus(0.08, 0.009, "#F6F8F9", x, 0.66, 0.62, { rx: Math.PI / 2 }, 6.283, 18); k.cyl(0.074, 0.074, 0.008, h.cream, x, 0.657, 0.62, {}, 18); k.cyl(0.081, 0.077, 0.036, h.cream, x, 0.636, 0.62, {}, 18); for (const [q, l] of [[-0.03, 0.05], [0.012, 0.075], [0.045, 0.04]]) k.ball(0.014, h.cream, x + q, 0.618 - l / 2, 0.62 + Math.sqrt(0.0062 - q * q), { sy: l / 0.028, sz: 0.5 }, 8); k.cyl(0.0755, 0.074, 0.022, h.belt, x, 0.545, 0.62, {}, 18); }); }, "LittlePots");
             S.nx = i => (i - (NOSES.length - 1) / 2) * 0.27; S.tray = NOSES.map((n, i) => { const g = S.thing(k => NOSE[n.id](k), "LittleNose"); g.scale.setScalar(0.075); g.position.set(S.nx(i), 0.53, 0.62); g.visible = false; return g; });
-            S.brush = S.thing(k => { k.cyl(0.012, 0.016, 0.3, "#B98650", 0, 0.2, 0, {}, 8); k.cyl(0.02, 0.02, 0.05, "#C9D0D6", 0, 0.045, 0, { m: "shiny" }, 10); k.cone(0.024, 0.075, "#F4EFE2", 0, -0.01, 0, { rx: Math.PI }, 10); }, "SpaceHeld"); S.tip = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 9), new THREE.MeshStandardMaterial({ roughness: 0.3 })); S.tip.userData.own = true; S.tip.scale.set(1, 1.35, 1); S.brush.add(S.tip); S.tip.visible = false;
+            S.stick = S.thing(k => { k.cyl(0.013, 0.019, 1, "#B98650", 0, 0.5, 0, {}, 8); }, "SpaceHeld"); S.brush = S.thing(k => { k.cyl(0.02, 0.02, 0.05, "#C9D0D6", 0, 0.045, 0, { m: "shiny" }, 10); k.cone(0.024, 0.075, "#F4EFE2", 0, -0.01, 0, { rx: Math.PI }, 10); }, "SpaceHeld"); S.tip = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 9), new THREE.MeshStandardMaterial({ roughness: 0.3 })); S.tip.userData.own = true; S.tip.scale.set(1, 1.35, 1); S.brush.add(S.tip); S.tip.visible = false;
             S.plate = board(0.86, 0.17, 768, () => {}, {}); S.plate.userData.flat = PAINT.mustard; S.plate.position.set(0, 0.6, 0.62); S.plate.rotation.x = -0.25; S.plate.visible = false; S.add(S.plate);
             S.hub = new THREE.Group(); S.hub.position.set(0, B, 0); S.hub.scale.setScalar(K); S.add(S.hub); S.hats = {}; S.wear = id => { for (const n of NOSES) { if (n.id === id && !S.hats[id]) { const g = S.hats[id] = S.thing(k => NOSE[id](k), "LittleHat"); S.hub.add(g); g.position.y = TOP; } if (S.hats[n.id]) S.hats[n.id].visible = n.id === id; } S.nose = id; S.hatT = S.t; };
             Object.assign(S, PAINTS); S.set(S.kind); S.cov = 0;
@@ -138,7 +138,9 @@ export function little(o = {}) {
         end(S) { if (S.ship) S.ship.dispose(); S.ship = null; },
         late(S, dt) {
             if (S.fill > 0 && S.fill < 2) { S.fill += dt * 1.4; S.pour((S.fill - 1) * 40); } if (S.ph === "done") S.spin = toward(S.spin, Math.round(S.spin / Math.PI) * Math.PI, dt, 4); S.hub.rotation.y = S.spin; const hat = S.hats[S.nose]; if (hat) { const k = clamp((S.t - S.hatT) / 0.35, 0, 1); hat.position.y = TOP + (1 - ease(k)) * 5; hat.scale.setScalar(k < 1 ? 1 : 1 + Math.max(0, 0.12 - (S.t - S.hatT - 0.35) * 0.4) * Math.sin((S.t - S.hatT) * 26)); }
-            const C = S.c, z = S.ph === "paint" ? (S.bz = S.bz || 0.42, S.zz = toward(S.zz || 0.42, C.y < 0.76 ? 0.62 : S.bz, dt, 12)) : 0; S.brush.visible = S.ph === "paint"; if (S.brush.visible) { S.brush.position.set(C.x, C.y, z); S.brush.rotation.set(0.9, 0, S.on ? Math.sin(S.t * 14) * 0.12 - 0.5 : -0.5); const r = S.her.x < 0; S.hand(clamp(C.x - 0.1, -1.1, 0.2), clamp(C.y + 0.12, 0.7, 1.75), z + 0.14, 0.9, r, 0.08); } else S.noHand();
+            const C = S.c, z = S.ph === "paint" ? (S.bz = S.bz || 0.42, S.zz = toward(S.zz || 0.42, C.y < 0.76 ? 0.62 : S.bz, dt, 12)) : 0; S.brush.visible = S.ph === "paint"; if (S.brush.visible) { S.brush.position.set(C.x, C.y, z); const r = S.her.x < 0; S.hand(clamp(C.x - 0.1, -1.1, 0.2), clamp(C.y + 0.12, 0.7, 1.75), z + 0.14, 1, r, 0.1);
+                // (a long handle: from the bristles to wherever her hand really is, and a little past it)
+                S.palm(_v, r); const P = S.pm = S.pm || _v.clone(); P.lerp(_v, 1 - Math.exp(-24 * dt)); _v.set(P.x - C.x, P.y - C.y + (S.on ? Math.sin(S.t * 14) * 0.02 : 0), P.z - z); const l = Math.max(0.28, _v.length() + 0.09); S.brush.quaternion.setFromUnitVectors(UP$, _v.normalize()); S.stick.quaternion.copy(S.brush.quaternion); S.stick.position.set(C.x, C.y, z).addScaledVector(_v, 0.05); S.stick.scale.set(1, l - 0.05, 1); } else S.noHand(); S.stick.visible = S.brush.visible;
             S.tray.forEach((g, i) => { if (g.visible) { const on = i === S.ni; g.rotation.y = on ? S.t * 1.6 : Math.sin(S.t + i) * 0.2; g.position.y = 0.53 + (on ? 0.05 + Math.sin(S.t * 4) * 0.012 : 0); } }); S.zev.p.lookAt(S.ph === "done" ? 0 : S.her.x, 0, 0.3);
         },
         cam(S, up) { const c = Math.sin(S.t * 0.35) * 0.04, d = S.ph === "done"; return up ? { from: [c, d ? 1.5 : 1.55, d ? 4.1 : 3.35], look: [0, 1.5, 0], fov: 50, rate: 3 } : { from: [c, 1.6, d ? 3.95 : 3.75], look: [0, 1.24, 0], fov: 44, rate: 3 }; },
