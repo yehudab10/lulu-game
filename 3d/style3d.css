@@ -904,6 +904,7 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
 #objLine .law-wanted .mtr { width: 64px; flex: none; }
 #objLine .law-wanted .mtr .lbl { font-size: 9px; letter-spacing: 0.04em; white-space: nowrap; text-align: left; }
 #objLine .law-wanted .hint, #objLine .law-wanted .crew { display: none; }
+#objLine .law-wanted:not(:has(.tag, .stars, .mtr)) .crew { display: block; font-size: 12px; padding: 3px 9px; }      /* (partners and no stars yet: the tag is all there is; hidden, it left an empty pill) */
 #objLine .hs-job { flex-wrap: nowrap; justify-content: center; gap: 4px; }
 #objLine .hs-obj { flex: 0 1 auto; font-size: 13px; padding: 3px 9px; gap: 5px; }
 #objLine .hs-dist { font-size: 11px; padding: 2px 7px 2px 4px; }
@@ -913,6 +914,7 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
 #objLine .heist-chip b { font-size: 12px; padding: 4px 10px; }
 #objLine .heist-chip small { font-size: 10px; padding: 2px 8px; }
 #objLine .heist-chip .heist-meter { width: 40px; flex: none; }
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) { #objLine .heist-chip:not(.crime-news) { flex-direction: column; gap: 3px; } #objLine .heist-chip:not(.crime-news) small { font-size: 12px; } #objLine .heist-chip:not(.crime-news) .heist-meter { width: 90px; } }      /* (upright: under each other, not three things squeezed under the phone button) */
 #objLine .day-chip { display: flex; align-items: center; gap: 6px; padding: 5px 11px; font-size: 13px; }
 #objLine .day-chip small { display: inline; font-size: 13.5px; }      /* (ci/artpass: short words now — readable, ≥ 11 px on a phone after the HUD zoom) */
 #objLine .re-badge { font-size: 13px; padding: 4px 12px; }

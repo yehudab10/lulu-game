@@ -68,7 +68,7 @@ export function tickFlying(rt, D, dt) {
         const f = D.fly[i], S = f.b.S, on = f.tum.update(dt) && f.tum.ph !== "done";
         if (on) { f.b.apply(dt); continue; }
         f.b.free(); D.fly.splice(i, 1);
-        if (f.q) { f.q.home2 = { t: 0, x: S.x, z: S.z }; D.home.push(f.q); if (Math.random() < 0.7) rt.bubble(pick(BRAWL.after), f.q.p.obj, 2.4); } else { D.her = null; rt.lock = false; rt.lulu.obj.position.y = 0; rt.bubble(pick(BRAWL.lulu), rt.lulu.obj, 2.6); }
+        if (f.q) { f.q.home2 = { t: 0, x: S.x, z: S.z }; D.home.push(f.q); if (Math.random() < 0.7 && quiet(rt)) rt.bubble(pick(BRAWL.after), f.q.p.obj, 2.4); } else { D.her = null; rt.lock = false; rt.lulu.obj.position.y = 0; rt.bubble(pick(BRAWL.lulu), rt.lulu.obj, 2.6); }
     }
     for (let i = D.home.length - 1; i >= 0; i--) {          // (back to the stool, limping with dignity)
         const q = D.home[i], w = q.rkWas, H = q.home2, o = q.p.obj, dx = w.x - H.x, dz = w.z - H.z, d = Math.hypot(dx, dz); H.t += dt;
@@ -89,6 +89,8 @@ export function startBrawl(rt, hers = false) {
     D.hot = rt.hot({ id: "brawl", x: f.x, z: f.z, r: 1.9, label: "🫴 PULL SOMEBODY OUT", action: r => pull(r) }); D.hot.enabled = () => rt.data.brawl === D && D.ph === "cloud" && D.inside.length > 0 && !D.her;
     BR.last = ctx.time; BR.n++; rt.bubble(BRAWL.spark[0], rt.byId.drunkA.p.obj, 1.6); BR.tell("brawl", { what: "start", hers }); return true;
 }
+/** Nobody's words are up: a line that is only color waits its turn (one at a time in a brawl; the shove itself doesn't wait). */
+export const quiet = rt => !(rt.bubbles && rt.bubbles.list.some(b => b.t > 0.4));
 /** ✋ An ankle, a good heave: one of them's out of it. */
 function pull(rt) { const D = rt.data.brawl; if (!D || !D.inside.length || D.her) return; try { rt.lulu.act("give"); } catch (e) { /* */ } D.pulled++; const q = D.inside[Math.floor(Math.random() * D.inside.length)]; rt.bubble(pick(BRAWL.pull), rt.lulu.obj, 2); fling(rt, D, q, 0.55); if (D.inside.length < 2) D.end = Math.min(D.end, D.t + 1.2); }
 /** 🥊 In she goes. */
@@ -109,7 +111,7 @@ export function brawlTick(rt, dt) {
         // it wanders about the floor, never over a table, never out of the room
         const a = Math.sin(D.t * 0.7) * 3 + D.t * 0.5, nx = D.x + Math.sin(a) * 0.75 * dt, nz = D.z + Math.cos(a) * 0.75 * dt; if (inside(rt, nx, nz, 1.3) && !rt.cols.some(c => c.on && nx > c.x0 - 0.9 && nx < c.x1 + 0.9 && nz > c.z0 - 0.9 && nz < c.z1 + 0.9)) { D.x = nx; D.z = nz; }
         D.hot.x = D.x; D.hot.z = D.z;
-        if (D.t > D.next && D.t < D.end - 3) { D.next = D.t + 2.6; const q = IDS.map(i => rt.byId[i]).find(q => q && !q.stunt && !D.home.includes(q)); if (q) { rt.bubble(pick(BRAWL.join), q.p.obj.parent ? D.c.g : q.p.obj, 1.8, { yOff: 1.9 }); into(D, q); snd("whoosh", 0.8); } }
+        if (D.t > D.next && D.t < D.end - 3) { D.next = D.t + 2.6; const q = IDS.map(i => rt.byId[i]).find(q => q && !q.stunt && !D.home.includes(q)); if (q) { if (quiet(rt)) rt.bubble(pick(BRAWL.join), q.p.obj.parent ? D.c.g : q.p.obj, 1.8, { yOff: 1.9 }); into(D, q); snd("whoosh", 0.8); } }
         // her: the item button (near it) = in · walking into it only bumps her off
         BR.near = near < 2.6 && !D.her; const P = input.itemHeld; if (P && !D.wasDown && near < 2.3 && !D.her && !rt.busy && !ctx.dialogOpen) jumpIn(rt); D.wasDown = !!P;
         if (!D.her && near < 1.15 && near > 0.01) { L.position.x += (L.position.x - D.x) / near * (1.15 - near); L.position.z += (L.position.z - D.z) / near * (1.15 - near); }

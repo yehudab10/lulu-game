@@ -41,6 +41,12 @@ async function body(t, guests) {
   const his = await A.L(`(() => { const out = []; for (const o of __lulu3d.ctx.scene.children) if (o.visible && o.userData && o.userData.blockKind) out.push([o.userData.blockKind, o.position.x, o.position.z]); return out; })()`);
   const has = (k, p) => his.some(q => q[0] === k && Math.hypot(q[1] - p[0], q[2] - p[1]) < 0.5);
   t.check(`the friend sees the ${mine ? mine.bar.length : 0} barricades and the spike strip of the roadblock where they stand`, !!mine && mine.bar.length === 2 && mine.bar.every(p => has("barrier", p)) && !!mine.sp && has("spikes", mine.sp), JSON.stringify([mine, his]));
+  // …and who is out there on foot: the officers by the roadblock, a dog on its way (law › partyOut)
+  await g(`(${D}.spawnK9(), true)`); await H.until(`[...${D}.L.threats].some(q => q.kind === "k9" && q.obj)`, "a dog", 20000);
+  const outs = `__lulu3d.ctx.scene.children.filter(o => o.visible && o.userData && o.userData.outKind).map(o => [o.userData.outKind, o.position.x, o.position.z])`;
+  t.check("the friend sees the dog run", await A.until(`${outs}.some(o => o[0] === "lawK9")`, "the dog", 20000));
+  const cops = await g(`ctx.streets.debug.HEAT.blocks[0].cops.map(c => [c.p.obj.position.x, c.p.obj.position.z])`), oh = await A.L(outs);
+  t.check(`…and the ${cops.length} officers standing by the roadblock, where they stand`, cops.length === 2 && cops.every(c => oh.some(o => o[0] === "copPerson" && Math.hypot(o[1] - c[0], o[2] - c[1]) < 1.5)), JSON.stringify([cops, oh]));
   // two cruisers crash into each other: they spin on her friend's screen too
   await g(`(() => { const L = ${D}.L, U = L.units.filter(u => u.car && u.mode === "chase"), a = U[0]; window.__spin = a; a.car.hit = true; a.car.hitT = 0; a.car.vx = a.car.vz = 0; a.car.spinV = 5; return true; })()`);
   const hs = []; for (let i = 0; i < 6; i++) { await A.frames(6); const q = await g(`({ x: __spin.car.x, z: __spin.car.z })`), o = (await A.L(`__see()`)).filter(o => o.k === "cop").sort((a, b) => Math.hypot(a.x - q.x, a.z - q.z) - Math.hypot(b.x - q.x, b.z - q.z))[0]; if (o) hs.push(o.h); }

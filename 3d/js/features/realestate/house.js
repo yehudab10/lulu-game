@@ -138,11 +138,11 @@ function build(rt) {
         // a welcome card on the wall (hers: not over a tenant's couch)
         if (!tn) {
             const c = document.createElement("canvas"); c.width = 512; c.height = 160; const g = c.getContext("2d");
-            g.fillStyle = "#FFF3F8"; g.fillRect(0, 0, 512, 160); g.fillStyle = "#AD1457"; g.font = "bold 52px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-            g.fillText("LULU'S PLACE ♥", 256, 62); g.font = "bold 26px sans-serif"; g.fillStyle = "#6D4C41"; g.fillText(rec ? rec.address : "", 256, 122);
+            g.fillStyle = "#FFF3F8"; g.fillRect(0, 0, 512, 160); g.fillStyle = "#AD1457"; g.font = "700 52px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+            g.fillText("LULU'S PLACE ♥", 256, 62); g.font = "600 26px Fredoka, sans-serif"; g.fillStyle = "#6D4C41"; g.fillText(rec ? rec.address : "", 256, 122);
             const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
             const p = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.6, 0.5)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })));
-            p.position.set(lx - 0.2, 1.9, bz + 0.01); rt.add(p);
+            p.position.set(lx - 0.2, 1.9, bz + 0.01); p.userData.keepClear = true; rt.add(p);      // (the wall clock hung over her name)
         }
     } else {
         // the sellers' things, half packed

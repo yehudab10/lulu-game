@@ -33,8 +33,9 @@ export async function arrive(rt) {
 export function up(rt) { rt.luluPose = null; rt.camFn = null; rt.faceTo = null; rt.data.sitting = false; }
 /** The lens: over her shoulder at whoever she talks to, both of them above the words. */
 export function frame(rt, who) {
-    const A = who === "judge" ? { from: [2.05, 1.9, -0.75], look: [-0.25, 0.98, 2.75], tall: [1.7, 2.35, -2.5] } : { from: [0.7, 1.75, -1.75], look: [3.35, 0.82, 0.45], tall: [-0.35, 2.2, -2.9] };
-    rt.camFn = (r, dt, snap) => { const c = r.set.camera, up_ = innerWidth < innerHeight, f = up_ ? A.tall : A.from, k = snap ? 1 : 1 - Math.exp(-dt * 3.2); c.position.x += (f[0] - c.position.x) * k; c.position.y += (f[1] - c.position.y) * k; c.position.z += (f[2] - c.position.z) * k; r.camLook.x += (A.look[0] - r.camLook.x) * k; r.camLook.y += (A.look[1] - (up_ ? 0.45 : 0.1) - r.camLook.y) * k; r.camLook.z += (A.look[2] - r.camLook.z) * k; c.lookAt(r.camLook); return !r.disposed; };
+    const A = who === "judge" ? { from: [2.05, 1.9, -0.75], look: [-0.25, 0.98, 2.75], tall: [2.7, 2.35, -2.2] } : { from: [0.7, 1.75, -1.75], look: [3.35, 0.82, 0.45], tall: [-0.35, 2.2, -2.9] };
+    let cut = true;      // (a cut, not a glide: on the way it went through her head)
+    rt.camFn = (r, dt, snap) => { if (cut) { cut = false; snap = true; } const c = r.set.camera, up_ = innerWidth < innerHeight, f = up_ ? A.tall : A.from, k = snap ? 1 : 1 - Math.exp(-dt * 3.2); c.position.x += (f[0] - c.position.x) * k; c.position.y += (f[1] - c.position.y) * k; c.position.z += (f[2] - c.position.z) * k; r.camLook.x += (A.look[0] - r.camLook.x) * k; r.camLook.y += (A.look[1] - (up_ ? 0.45 : 0.1) - r.camLook.y) * k; r.camLook.z += (A.look[2] - r.camLook.z) * k; c.lookAt(r.camLook); return !r.disposed; };
 }
 async function questions(rt, C, old) {
     const n = S.n, st = stage(); let word = 0; const act = g => { const p = rt.byId.miz.p; if (p.act) p.act(g); };

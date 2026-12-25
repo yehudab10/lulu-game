@@ -100,7 +100,7 @@ async function shoot(rt, d) {
         d.n = n; d.phase = "slate"; d.on.length = 0; rt.bubble(`${d.scene.name}, take ${["one", "two", "three… thousand"][n]}!`, rt.byId.scout.p.obj, 2, { hold: true }); await W8(1.5); if (gone()) return; tone(1500, 0.03, "square", 0.14); rt.bubble(FILM.action, rt.byId.dir.p.obj, 1.8, { hold: true }); await W8(1.2); if (gone()) return;
         d.phase = "take"; d.cut = 0; const N = 3 + n, len = 21 + n * 2, due = Array.from({ length: N }, (_, i) => 0.6 + i * (len - 7) / N + Math.random() * 0.8), T1 = { t: 0, n: 0 }; let li = -1; d.stopped = 0;
         while (T1.t < len && !d.cut) {
-            await rt.wait(0.1); if (gone()) return; T1.t += 0.1 * (d.quick ? 6 : 1); const l = Math.min(2, Math.floor(T1.t / (len / 3))); if (l > li) { li = l; const s = l % 2 ? "b" : "a"; d.speaks = s; rt.bubble(d.scene.lines[l], rt.byId[s].p.obj, Math.min(len / 3 - 0.3, 6.4), { hold: true }); }
+            await rt.wait(0.1); if (gone()) return; T1.t += 0.1 * (d.quick ? 6 : 1); const l = Math.min(2, Math.floor(T1.t / (len / 3))); if (l > li) { li = l; const s = l % 2 ? "b" : "a"; d.speaks = s; rt.bubble(d.scene.lines[l], d.up ? SUB : rt.byId[s].p.obj, Math.min(len / 3 - 0.3, 6.4), { hold: true }); }
             if (T1.n < N && T1.t > due[T1.n] && d.on.length < 2) { T1.n++; let id = bag[bi++ % bag.length]; if (d.on.some(q => q.id === id)) id = bag[bi++ % bag.length]; start(rt, d, id, [9, 8.2, 7.4][n]); }
         }
         // (whatever is still going when the line is over: he heard that, too, unless it had only just begun)
@@ -113,6 +113,7 @@ async function shoot(rt, d) {
 /** One view with every corner of it in the picture: she has to SEE what makes the noise. Sideways from where the front wall would be; upright from the end of the room, its
  *  long side up the screen (from the front the telephone and the window were off both edges, and he heard them anyway). */
 const _c = new THREE.Vector3(), _l = new THREE.Vector3();
+const SUB = new THREE.Vector3(X + 1.35, -2.1, -0.35);      // (upright: the scene's words under the set, like a film's; over the actors they hid her and what makes the noise)
 function lens(rt, dt, snap) {
     const cam = rt.set.camera, d = rt.data.f, up = cam.aspect < 1, L = rt.lulu.obj.position, turned = d && d.up !== up, k = snap || turned || !rt.data.lp ? 1 : 1 - Math.exp(-dt * 3), x = L.x * 0.12;
     if (up) { _c.set(9.3, 11.2, L.z * 0.1 - 0.35); _l.set(1.55, 0.4, L.z * 0.1 - 0.35); } else { _c.set(x, 4.7, 8.6); _l.set(x * 0.8, 0.95, -0.7); } rt.yaw = up ? Math.PI / 2 : 0; if (d && d.end) { d.up = up; d.end.visible = !up; d.low.visible = up; }          // (…and up on the stick goes up the picture)

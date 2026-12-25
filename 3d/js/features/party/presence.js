@@ -23,6 +23,7 @@ import { models, cloneWithColors, findNodes, ensureModels } from "../../models.j
 import * as AU from "../../audio.js";
 import { N, clock, fresh, setX } from "./net.js";
 import * as R from "./remote.js";
+import { spawnPerson } from "../../core/people.js";
 
 // ── my presence ──────────────────────────────────────────────────────────
 const ME = { explicit: null, expState: "", sticky: false, pr: null };
@@ -164,9 +165,9 @@ class Heli {
         this.rotor = findNodes(this.obj, "Rotor")[0]; this.tail = findNodes(this.obj, "TailRotor")[0];
         this.bar = ctx.law && ctx.law.lightBar ? ctx.law.lightBar(this.obj) : null; this.on = false;
     }
-    tick(dt, hc) {
+    tick(dt, hc, at) {
         const o = this.obj;
-        if (!hc) { o.visible = this.on = false; return; }
+        if (!hc) { o.visible = this.on = false; if (this.lt) { this.lt.dispose(); this.lt = null; } return; }
         const k = this.on ? Math.min(1, dt * 5) : 1, x = hc[0] / 10, z = hc[1] / 10, y = Math.max(5, Math.min(200, hc[3] / 10));
         o.position.x += (x - o.position.x) * k; o.position.z += (z - o.position.z) * k; o.position.y += (y - o.position.y) * k;
         o.rotation.y += wrapAngle(hc[2] / 1000 - o.rotation.y) * k;
@@ -174,8 +175,11 @@ class Heli {
         if (this.rotor) this.rotor.rotation.y += dt * 38;
         if (this.tail) this.tail.rotation.x += dt * 50;
         if (this.bar) this.bar.set(true, ctx.time);
+        // (its light, on her: a little behind her, as over there)
+        if (!this.lt && at && ctx.law && ctx.law.searchlight) { this.lt = ctx.law.searchlight(); ctx.scene.add(this.lt.cone, this.lt.pool); this.lx = at.x; this.lz = at.z; }
+        if (this.lt && at) { const q = Math.min(1, dt * 3.2); this.lx += (at.x - this.lx) * q; this.lz += (at.z - this.lz) * q; this.lt.aim(o.position.x, y - 0.9, o.position.z, this.lx, this.lz, ctx.law.nightness()); if (Math.hypot(o.position.x - at.x, o.position.z - at.z) > 45) this.lt.cone.visible = this.lt.pool.visible = false; }
     }
-    dispose() { this.obj.removeFromParent(); }
+    dispose() { this.obj.removeFromParent(); if (this.lt) this.lt.dispose(); }
 }
 
 const BLOCK_MODELS = ["streets_barrier", "streets_spikes"];
@@ -191,6 +195,33 @@ function blockTick(w, rb) {
         o.position.set(rb[i + 1] / 10, 0.01, rb[i + 2] / 10); o.rotation.y = rb[i + 3] / 1000;
         o.userData.blockKind = rb[i] ? "spikes" : "barrier";
         ctx.scene.add(o); w.rbObj.push(o);
+    }
+}
+
+/** 🐕 What is out after a friend, on foot or in the air (law › partyOut): dogs, missiles, officers. Eased from update to update; scenery, it can't touch anybody here. */
+const OUT_MODELS = ["lawK9", "lawMissile", "copPerson"];
+function outTick(w, list, dt) {
+    const F = w.out || (w.out = []), seen = new Set();
+    if (list) for (let i = 0; i < list.length; i += 4) {
+        const k = list[i], x = list[i + 1] / 10, z = list[i + 2] / 10, h = list[i + 3] / 1000, m = OUT_MODELS[k];
+        if (!m) continue;
+        if (!models[m]) { ensureModels([m]).catch(() => { }); continue; }
+        let f = null, bd = 14; for (const q of F) if (q.k === k && !seen.has(q)) { const d = Math.hypot(q.tx - x, q.tz - z); if (d < bd) { bd = d; f = q; } }
+        if (!f) {
+            const p = k === 2 ? spawnPerson(m) : null, o = p ? p.obj : cloneWithColors(models[m], null);
+            o.scale.multiplyScalar(k === 0 ? 1.25 : k === 1 ? 1.3 : 1); o.position.set(x, k === 1 ? 1 : 0.03, z); o.rotation.y = h; o.userData.outKind = m; ctx.scene.add(o);
+            f = { k, p, o, tx: x, tz: z, th: h, legs: k ? [] : ["Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR"].map(n => findNodes(o, n)[0]).filter(Boolean) }; F.push(f);
+        }
+        f.tx = x; f.tz = z; f.th = h; seen.add(f);
+    }
+    for (let i = F.length - 1; i >= 0; i--) {
+        const f = F[i], o = f.o;
+        if (!seen.has(f)) { o.removeFromParent(); F.splice(i, 1); continue; }
+        const e = Math.min(1, dt * 7), dx = (f.tx - o.position.x) * e, dz = (f.tz - o.position.z) * e, v = Math.hypot(dx, dz) / Math.max(1e-3, dt);
+        o.position.x += dx; o.position.z += dz; o.rotation.y += wrapAngle(f.th - o.rotation.y) * e;
+        if (f.p) f.p.update(dt, v > 0.3 ? { walk: Math.min(2.4, v) } : {});
+        else if (f.k === 1) o.rotation.z = Math.sin(ctx.time * 9) * 0.3;
+        else { o.position.y = v > 0.5 ? Math.abs(Math.sin(ctx.time * 9)) * 0.12 : 0.03; f.legs.forEach((l, j) => { l.rotation.x = v > 0.5 ? Math.sin(ctx.time * 18 + (j % 2 ? 0 : Math.PI) + (j > 1 ? 1.2 : 0)) * 0.8 : 0; }); }
     }
 }
 
@@ -216,7 +247,7 @@ export function tick(dt, sameWorld, nameOf) {
         const here = !!x && sameWorld(p) && fresh(p, 8000);
         const pc = here && Array.isArray(x.pc) ? x.pc : null, cp = here && Array.isArray(x.cp) ? x.cp : null;
         const away = here && p.m === 7;
-        if (!w) { if (!pc && !cp && !away && !(here && (x.hx || x.bx))) continue; w = { parked: null, cops: [], seq: -1 }; W.set(uid, w); }
+        if (!w) { if (!pc && !cp && !away && !(here && (x.hx || x.bx || x.fo))) continue; w = { parked: null, cops: [], seq: -1 }; W.set(uid, w); }
         // 🚗 the parked car
         if (pc && pc.length >= 3) {
             if (!w.parked) w.parked = new ParkedCar();
@@ -261,9 +292,10 @@ export function tick(dt, sameWorld, nameOf) {
         // 🚁 the police helicopter over them
         const hc = here && Array.isArray(x.hx) && x.hx.length === 4 && x.hx.every(Number.isFinite) ? x.hx : null;
         if (hc && !w.heli) { if (models.lawChopper) w.heli = new Heli(); else ensureModels(["lawChopper"]).catch(() => { }); }
-        if (w.heli) w.heli.tick(dt, hc);
+        { const rc = w.heli && R.cars.get(uid); if (w.heli) w.heli.tick(dt, hc, rc && Number.isFinite(rc.x) ? rc : null); }
         // 🚧 their roadblock's barricades + spikes: you'd drive into thin air that stops THEM
         blockTick(w, here && Array.isArray(x.bx) && x.bx.length <= 16 && x.bx.length % 4 === 0 && x.bx.every(Number.isFinite) ? x.bx : null);
+        outTick(w, here && Array.isArray(x.fo) && x.fo.length <= 24 && x.fo.length % 4 === 0 && x.fo.every(Number.isFinite) ? x.fo : null, dt);
         // 🏷 inside somewhere: the nametag over their parked car / the door they went in
         const tag = (away || (w.tag && w.tag.sp.visible)) ? tagFor(uid) : null;
         if (tag) {
@@ -287,7 +319,7 @@ function dropWorld(uid, w) {
     if (w.parked) w.parked.dispose();
     for (const pu of w.cops) pu.dispose();
     if (w.heli) w.heli.dispose();
-    blockTick(w, null);
+    blockTick(w, null); outTick(w, null, 0);
     const t = tagCache.get(uid);
     if (t) { t.dispose(); tagCache.delete(uid); }
     W.delete(uid);
@@ -297,7 +329,7 @@ export function hideAll() {
     for (const w of W.values()) {
         if (w.parked) w.parked.root.visible = false;
         if (w.heli) w.heli.tick(0, null);
-        blockTick(w, null);
+        blockTick(w, null); outTick(w, null, 0);
         for (const pu of w.cops) { pu.obj.visible = false; if (pu.snd) pu.snd = pu.snd.stop() || null; }
     }
     for (const t of tagCache.values()) t.sp.visible = false;

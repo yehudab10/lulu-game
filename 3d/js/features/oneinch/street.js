@@ -16,7 +16,8 @@ export const V = { g: null, sheet: null, key: "", cols: [], him: null, ten: null
 const herPos = () => (onFoot() ? ctx.foot.pos : null), face = r => Math.atan2(r.nx, r.nz);
 /** From the front walk: x along the street, z out toward it. */
 export const at = (r, x, z) => { const a = face(r); return { x: r.ap.x + Math.cos(a) * x + Math.sin(a) * z, z: r.ap.z - Math.sin(a) * x + Math.cos(a) * z }; };
-const HIM = { x: -1.15, z: 0.35 }, TENS = { x: 2.7, z: 2.0 };
+const HIM = { x: -1.15, z: 0.35 }, TENS = { x: 2.7, z: 2.0 }, CLEAR = [TENS, { x: 2.5, z: 0.9 }, { x: 3.6, z: 0.9 }, { x: 3.6, z: 2.6 }, { x: 1.4, z: 2.6 }, { x: -3.6, z: 1.8 }];      // (not with her head in the kerb tree's leaves)
+const tens = r => CLEAR.find(P => { const q = at(r, P.x, P.z); return !(ctx.town.treeAt && ctx.town.treeAt(q.x, q.z)); }) || TENS;
 const mood = () => (rest() ? "rest" : night() ? "night" : S.end || (S.met || S.moves ? R.mood(S) : "calm"));
 function sign(b, sh, x, z, L, bg, fg) { for (const s of [-0.5, 0.5]) b.box(0.06, 1.15, 0.06, "#8D6E63", x + s, 0.55, z); sh.add(1.4, 0.78, x, 1.12, z + 0.045, 0, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 5; g.strokeRect(5, 5, w - 10, h - 10); words(g, L[0], w / 2, h * 0.36, h * 0.3, fg, w * 0.9); words(g, L[1], w / 2, h * 0.72, h * 0.16, fg, w * 0.9); }, { px: 150 }); b.box(1.46, 0.84, 0.04, "#6D4C41", x, 1.12, z); }
 function build(r) {
@@ -38,7 +39,7 @@ function person(k, W, r, P, h) { if (V[k]) return; if (!models[W.key]) { ensureM
     if (k === "him") { const b = new Bag(); b.box(0.1, 0.1, 0.06, "#C62828", 0, 0, 0); b.box(0.02, 0.42, 0.04, "#F2C94C", 0, -0.24, 0.02); const t = b.build("Tape"), a = p.limbs && p.limbs.Arm_R; t.position.set(0, -0.47, 0.05); if (a && S.moves) a.add(t); } }
 LIVE.push(() => {
     const r = rec(); if (!r || !r.ap || (S.end && !his())) { clear(); return; } const me = herPos(), d = V.dist = me ? Math.hypot(me.x - r.ap.x, me.z - r.ap.z) : 1e9; if (d > 60) { clear(); return; }
-    const k = [Math.round(r.ap.x), mood(), R.wantsExpert(S), S.end].join("|"); if (k !== V.key) { V.key = k; off("him"); build(r); } const day = !night() && !rest(); if (day) { person("him", GRUB, r, HIM, face(r) + 0.5); person("ten", TENANT, r, TENS, face(r) - 0.7); } else { off("him"); off("ten"); } if (day && !S.met && d < 16) { S.met = 1; saveSoon(); pin(r); } if (S.met) pin(r);
+    const k = [Math.round(r.ap.x), mood(), R.wantsExpert(S), S.end].join("|"); if (k !== V.key) { V.key = k; off("him"); build(r); } const day = !night() && !rest(); if (day) { person("him", GRUB, r, HIM, face(r) + 0.5); person("ten", TENANT, r, V.ten ? TENS : tens(r), face(r) - 0.7); } else { off("him"); off("ten"); } if (day && !S.met && d < 16) { S.met = 1; saveSoon(); pin(r); } if (S.met) pin(r);
 });
 function clear() { drop(); off("him"); off("ten"); V.key = ""; V.dist = 1e9; }
 function pin(r) { if (V.pin === S.id + S.end) return; try { const l = ctx.town.plan.local(r.ap.x, r.ap.z, {}); ctx.pins.add({ id: "midwood:grubman", town: "midwood", local: [Math.round(l.x), Math.round(l.z)], cat: "town", icon: "📏", name: S.end === "likes" ? "The House That Moves" : "Mr. Grubman's house", get sub() { return S.end === "sells" ? "for sale. restless" : S.end === "likes" ? "come in. sit. wait" : "everything is exactly where he put it"; }, hidden: () => !live() || !S.met || (S.end && !his()) }); V.pin = S.id + S.end; } catch (e) { V.pin = S.id + S.end; } }
@@ -53,6 +54,7 @@ const O = c => ({ emoji: c.W.emoji, color: c.W.color, person: c.p }), tell = (c,
 export async function talkHim() {
     const c = V.him; if (V.busy || !c) return; V.busy = "him"; try { ctx.foot.clearSay(c.p.obj); } catch (e) { /* */ }
     try {
+        { const w = ctx.weave && ctx.weave.aside ? ctx.weave.aside("grubman") : ""; if (w) await tell(c, w); }
         if (S.end === "sells") return void await sell(c); if (S.end === "likes") { await tell(c, next("likes", LIKES.hi)); if (!S.said.gift) { S.said.gift = 1; const i = await ask(c, "Well? Sit or stand?", [LIKES.ask, "‹ I'll wait outside"]); if (i === 0) await tell(c, LIKES.no); await tell(c, LIKES.gift); try { ctx.perks && ctx.perks.give("charm", { from: "Mr. Grubman's tape" }); } catch (e) { /* */ } did("gift", {}); } return; }
         if (S.end === "wise") return void await wise(c); const m = mood(), L = DAY[m] || DAY.odd; await tell(c, next("t_" + m, L));
         const M = DAY.menu, r = rec(), rows = [[M.ask, async () => tell(c, next("t_" + m, L))]]; if (R.wantsExpert(S)) rows.push([M.expert, () => expert(c)]); rows.push([M.bye, null]); const i = await ask(c, S.moves ? "What are you looking at my floor for?" : "Everything's where I put it. You I didn't put.", rows.map(q => q[0])); if (i >= 0 && rows[i][1]) await rows[i][1](); void r;
