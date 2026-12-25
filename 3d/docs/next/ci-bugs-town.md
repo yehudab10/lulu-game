@@ -20,7 +20,9 @@ that doesn't exist in the running game, events nobody sends.
 13. **At the bank nobody could see the teller**: her window was a solid board, and every chat with her was filmed down a brass rail that filled half the phone. It's glass now. Behind it: in six rooms (bank, police, hospital, courthouse, school, bar) the walls and counters are drawn in one piece and the originals hidden, and the talk camera skipped everything hidden. Test `bank`.
 14. **Buying at the bakery, the pizza shop and the market's counters** threw the lens 11 m back: the counter was a stamp under a blank wall. It stays with her. Tests `shops3`, `market`.
 
-(Slice 1 = 1 to 9, handed over 21:50 UTC at 3c0687712.)
+Until 25 Dec 22:15 my pages ran without the features that name themselves in a test (farm, animals, market, phonestore, soldiers, react, secretary, Manhattan and more). What was only played before that is played again.
+
+(Slice 1 = 1 to 9, handed over 21:50 UTC at 3c0687712. Slice 2 = 10 to 14, handed over 22:45 UTC.)
 
 ## Told the session it belongs to
 - 4: the cinema counter, "Something else…" crashes (`B is not defined`, cinema/room.js:52), played.
@@ -47,19 +49,19 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | animals | 25 Dec: through the store to the pet show and out | the town was gone when she came out |
 | apps |  |  |
 | appschool |  |  |
-| arcade |  |  |
+| arcade | 25 Dec: every ✋ inside, three times with other answers | nothing wrong |
 | arrivals |  |  |
 | artblock |  |  |
 | atmos |  |  |
-| bank |  |  |
+| bank | 25 Dec: every ✋ inside, three times with other answers; the teller by hand | a board for a window, a brass rail over the picture |
 | banter |  |  |
-| bigidea |  |  |
+| bigidea | 25 Dec: the sheet at City Hall, the title under it | nothing wrong |
 | bigjobs |  |  |
 | bigshot |  |  |
 | bossnap |  |  |
 | broadway |  |  |
 | bugreport |  |  |
-| bunker |  |  |
+| bunker | 25 Dec: every ✋ inside, three times with other answers | slice 1: the cops |
 | buzz |  |  |
 | calm |  |  |
 | cameos |  |  |
@@ -72,8 +74,8 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | casino |  |  |
 | chopper |  |  |
 | cinema |  |  |
-| cityhall |  |  |
-| clothes |  |  |
+| cityhall | 25 Dec: every ✋ inside, three times with other answers | nothing wrong |
+| clothes | 25 Dec: every ✋ inside, three times with other answers; both racks looked at | nothing wrong |
 | coach |  |  |
 | comedy |  |  |
 | community |  |  |
@@ -145,7 +147,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | lottery |  |  |
 | lulu |  |  |
 | manhattan |  |  |
-| market |  |  |
+| market | 25 Dec: every ✋ inside, three times with other answers; the deli by hand | the lens flew off at the counter |
 | memory |  |  |
 | meta |  |  |
 | misrad |  |  |
@@ -164,9 +166,9 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | partners |  |  |
 | party |  |  |
 | perks |  |  |
-| pets |  |  |
+| pets | 25 Dec: every ✋ inside, three times with other answers in the store; a dog walked round with a random player | nothing wrong |
 | phone |  |  |
-| phonestore |  |  |
+| phonestore | 25 Dec: every ✋ inside, three times with other answers; cards looked at | nothing wrong |
 | pins |  |  |
 | places |  |  |
 | play |  |  |
@@ -192,7 +194,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | seasons | 25 Dec: Friday night and Shabbos noon, door by door | five places open on Shabbos: asked |
 | secretary |  |  |
 | secrets |  |  |
-| sem |  |  |
+| sem | 25 Dec: every ✋ inside, three times with other answers, both buildings | nothing wrong |
 | shabbos |  |  |
 | sherut |  |  |
 | shops | 25 Dec: bakery left in the middle of every ✋, pizza in and out by day and night | nothing wrong |
@@ -220,4 +222,4 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | world |  |  |
 | wrecks |  |  |
 | yacht |  |  |
-| yeshiva |  |  |
+| yeshiva | 25 Dec: every ✋ inside, three times with other answers | nothing wrong (slice 1: stare back) |
