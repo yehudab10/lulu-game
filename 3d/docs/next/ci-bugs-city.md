@@ -23,8 +23,12 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 9. **Keyboard**: every "back" hint said "Esc" (51 places: get up, walk off, step away), but Esc opens the pause menu; Backspace is the key. The hints say Backspace.
 10. **The shows on a desktop**: the words of the play lay on top of the controls' hint and of "E Sit here".
 11. **Photo mode on a desktop**: the line with the controls lay behind the panel; Done said Esc (Backspace is the key).
+12. **The arcade**: taken out in the middle of a cabinet game, its scoreboard stayed on every screen and a phone had no walking stick and no ✋ (another area's file, same mistake as 8).
 
 ## Seen, not fixed
+
+- Speech bubbles of two passers-by can lie on each other for a second on a busy sidewalk (plaza, boardwalk).
+- Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
 
 ## Every feature
 
@@ -44,24 +48,24 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | stocks |  |  |
 | finance | the desks' talks; cut short | 8 |
 | ipo |  |  |
-| corporate |  |  |
-| campus |  |  |
+| corporate | its room by the automatic player, broken off in the middle, begun again | nothing |
+| campus | its room by the automatic player, broken off in the middle, begun again | nothing |
 | secretary |  |  |
 | bossnap |  |  |
 | scandal |  |  |
 | highlife |  |  |
 | bigshot |  |  |
 | bigidea |  |  |
-| works |  |  |
+| works | its room by the automatic player, broken off in the middle, begun again | nothing |
 | adspend |  |  |
-| cityhall |  |  |
+| cityhall | its room by the automatic player, broken off in the middle, begun again | nothing |
 | outwork | read; the boat's green faces repeated a line | one word |
 | careers | Learning Lab; indoor shifts cut short | 8 |
-| gallery |  |  |
+| gallery | its room by the automatic player, broken off in the middle, begun again | nothing |
 | gala | the whole evening by the automatic player, upright | nothing |
-| yacht |  |  |
-| jewels |  |  |
-| richcrime |  |  |
+| yacht | its room by the automatic player, broken off in the middle, begun again | nothing |
+| jewels | its room by the automatic player, broken off in the middle, begun again | nothing |
+| richcrime | its room by the automatic player, broken off in the middle, begun again | nothing |
 | hungry |  |  |
 | dinner |  |  |
 | evil |  |  |
@@ -72,7 +76,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | animals |  |  |
 | apps |  |  |
 | appschool |  |  |
-| arcade |  |  |
+| arcade | squirt game cut short; automatic player | 12 |
 | arrivals |  |  |
 | atmos |  |  |
 | bank |  |  |
@@ -170,7 +174,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | phonestore |  |  |
 | pins |  |  |
 | places |  |  |
-| play |  |  |
+| play | photo mode on a desktop | 11 |
 | playershops |  |  |
 | power |  |  |
 | props |  |  |
