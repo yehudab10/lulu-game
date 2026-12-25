@@ -1,9 +1,9 @@
 // 👯 features/space/after/friends.js: a couch for a friend, a microphone for the others. First one page and a friend made of numbers (what's read is checked, who can and who can't, the wait for the straps, the same second,
-// a friend who gets out, sleeps, goes ahead); then two real pages in one group on the local relay. Pictures: SPACE_SHOTS=<dir>
+// a friend who gets out, sleeps, goes ahead); then two real pages in one group on the local relay. Pictures: SPACE_SHOTS=<dir>. SPACE_TIER=medium, SPACE_PART=one|two
 const LIB = require("../space/ridelib.js"), path = require("path"), { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
 const PORT = 29000 + ((process.pid + 977) % 20000), FR = "ctx.space.after.debug.Friends", F = `${FR}.F`, SHOTS = process.env.SPACE_SHOTS || "", ONLY = process.env.SPACE_PART || "";
 const Q = `&space=1&enable=party,openworld,friends,together,space,roadster,atmos,town,world,feel,foot,interiors,law&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
-const S2 = { totalCoins: 500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, S3 = { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } };
+const S2 = { totalCoins: 500, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" }, S3 = { settings: { quality: process.env.SPACE_TIER || "low" }, f: { meta: { tutorialDone: true } } };
 module.exports = {
   name: "spacefriends", fast: "real", query: Q, viewport: { width: 844, height: 390 }, save2d: Object.assign({}, S2, { mpName: "Asker" }), save3d: S3,
   async run(t) {
@@ -47,6 +47,7 @@ module.exports = {
       await clear(); await come(904); await step(`r.strapped`, "her straps"); await K.step(2); await g(`(window.__mate.on = false, true)`); await K.step(8); t.check("the one who asked is gone during the count: she isn't stuck, hers goes", (await g(`!!${F}.t0 && ${on}.T > -12`)), await g(`${on} && ${on}.T`)); await g(`(ctx.space.debug.Orbit.api.abort(), true)`); await t.frames(4);
       // a launch heard of: only one that can be true
       const bk = await g(`(() => { const C = ctx.space.clock, B = ${FR}.book, n = C.now(); ${F}.booked = 0; C.book(null); const a = B(n + 400, "X"), b = B("soon", "X"); C.force.rest = true; const c = B(n + 5, "X"); C.force.rest = false; const d = B(n + 5, "X"), e = B(n + 5, "X"), f = C.at().flight; return [a, b, c, d, e, f.crewed, f.who]; })()`); t.check("a launch by word of mouth: not in seven minutes, not on a day of rest, once", bk.join() === "false,false,false,true,false,true,X", bk.join());
+      const hl = await g(`(() => { const C = ctx.space.clock, n = C.now(), B = ${FR}.book, a = ["me"]; window.__mate.on = window.__mate.live = true; const row = h => [1, 1, "zz", 0, 3, "", 0, 0, 0, "", 0, 0, 0, 0, h]; const see = h => { window.__mate.x.rkt = row(h); return ${FR}.theirs(); }; const s = [see(7), see(-1), see(1.5), see(99999)]; ${F}.booked = 0; C.book(null); B(n + 6, "X", 7); s.push(C.at().flight.hull); ${F}.booked = 0; C.book(null); B(n + 7, "X", "red"); s.push(C.at().flight.hull); C.book(null); window.__mate.x.rkt = null; s.push(${FR}.hullOf({ way: "job", role: "crew" })); return JSON.stringify(s); })()`); t.check("a friend's own rocket: its paint comes along as one number, nonsense doesn't", hl === "[7,null,null,null,7,null,-1]", hl);
       t.check("nothing of it complained", !t.errors.filter(e => /space/.test(e)).length, t.errors.slice(0, 3).join(" | "));
     }
 

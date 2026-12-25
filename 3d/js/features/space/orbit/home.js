@@ -8,11 +8,11 @@ import { home as field, frame as siteFrame } from "../place.js";
 import { HOME, PAINT } from "../data.js";
 import { Parts } from "../site/parts.js";
 import { fieldDebug } from "../../roadster/field.js";
-import { clamp, door, finish, go, lulu, mix, once, one, press, say, sm, SEATED, SHOT, tall, tz, lid, phases as PH, orbit, setHome } from "./ride.js";
+import { clamp, door, finish, go, lulu, mix, once, one, press, say, sm, SEATED, SHOT, tall, tz, phases as PH, orbit, setHome } from "./trip.js";
 import { L } from "./orbit-data.js";
 import { paint } from "./room.js";
 import { calm } from "./lens.js";
-import { WINDOWS } from "./cabin.js";
+import { WINDOWS, HATCH, R as WALL } from "./cabin.js";
 import * as Hum from "../after/sound.js";
 
 const _v = new THREE.Vector3(), REST = 3.05, BURN = 25, f1 = {};
@@ -26,9 +26,16 @@ function cloth(a, b, hi) {
     for (let i = 0; i < 8; i++) { const q = pt((i + 0.5) / 8 * n, m); P.beam([0, 0, 0], q, 0.035, "#EFE7D4", { round: 3, gloss: 0 }); } return P.build();
 }
 /** Everything the landing needs, made while she straps in: a copy of the hull (its geometry is the ship's), the cloths, the dust, the cloth on the grass. */
+/** Her hull on the way down, with the back window and the doorway really cut out of it: from outside one looks in, and out again on the far side. */
+const CUT = (() => { const w = WINDOWS[0], v = q => `vec3(${q.x.toFixed(4)}, ${q.y.toFixed(4)}, ${q.z.toFixed(4)})`; return `{ if (dot(normalize(vCut), ${v(w.n)}) > ${Math.cos(Math.asin((w.r - 0.02) / WALL)).toFixed(5)}) discard; if (vCut.x > 2.0) { vec2 q = abs(vec2(vCut.z, vCut.y - ${HATCH.y.toFixed(4)})) / vec2(${(HATCH.w / 2 + 0.03).toFixed(4)}, ${(HATCH.h / 2 + 0.03).toFixed(4)}); if (pow(q.x, 3.2) + pow(q.y, 3.2) < 1.0) discard; } }`; })();
+function cutOut(m) {
+    const q = m.clone(), was = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : ""; q.userData = { u: m.userData.u };
+    q.onBeforeCompile = (s, g) => { was.call(m, s, g); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vCut;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvCut = position;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCut;").replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n" + CUT); };
+    q.customProgramCacheKey = () => key + "|cut"; return q;
+}
 function pod(r) {
     const g = new THREE.Group(), S = r.S.ship, own = [], keep = x => (own.push(x), x), mat = keep(paint(r.ol, { mat: { side: THREE.DoubleSide } })), hi = ctx.gfx && ctx.gfx.tier === "high"; g.name = "Space_pod"; const C = S.capsule.clone(true); C.position.set(0, 0, 0); C.quaternion.identity(); C.visible = true; C.traverse(o => { if (o.isMesh) { o.visible = true; o.frustumCulled = true; } }); g.add(C);
-    let hinge = null; C.traverse(o => { if (o.name === "Kneidel_hatch") hinge = o.parent; }); const h0 = hinge ? hinge.rotation.y : 0;
+    let hinge = null; C.traverse(o => { if (o.name === "Kneidel_hatch") hinge = o.parent; }); const h0 = hinge ? hinge.rotation.y : 0; { const M = new Map(), door = new Set(); if (hinge) hinge.traverse(o => door.add(o)); C.traverse(o => { if (!o.isMesh || door.has(o) || !o.material || o.material.isMeshBasicMaterial) return; if (!M.has(o.material)) M.set(o.material, keep(cutOut(o.material))); o.material = M.get(o.material); }); }
     const cl = [[PAINT.tomato, PAINT.cream], [PAINT.teal, PAINT.cream], [PAINT.mustard, "#FBF6E8"]].map(([a, b], i) => { const m = new THREE.Mesh(keep(cloth(a, b, hi)), mat); m.name = "Space_cloth"; m.castShadow = !!hi; m.position.y = 3.35; m.visible = false; m.frustumCulled = false; g.add(m); return m; });
     const dg = keep(new THREE.IcosahedronGeometry(1, 2)), n = dg.attributes.position.count, col = new Float32Array(n * 3), c = new THREE.Color("#DCCBA2"); for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3); dg.setAttribute("color", new THREE.BufferAttribute(col, 3)); dg.setAttribute("aFx", new THREE.BufferAttribute(new Float32Array(n * 2), 2)); const dust = new THREE.Group(); dust.name = "Space_dust"; for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(dg, mat); m.visible = false; dust.add(m); }
     const TP = new Parts(); { const w = 10, s = 1.05; for (let i = 0; i < w; i++) for (let j = 0; j < w; j++) TP.rect((i - w / 2) * s, (i + 1 - w / 2) * s, (j - w / 2) * s, (j + 1 - w / 2) * s, (i + j) % 2 ? PAINT.cream : PAINT.tomato); } const mark = new THREE.Mesh(keep(TP.build()), mat); mark.name = "Space_mark"; const sh = new THREE.Mesh(keep(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2)), keep(new THREE.MeshBasicMaterial({ color: "#101418", transparent: true, opacity: 0.3, depthWrite: false }))); sh.name = "Space_shadow"; sh.renderOrder = 1;
@@ -63,7 +70,7 @@ PH.burn = (r, dt) => {
 /** ☁️ White again: the room goes back into the world, over the field. */
 export function back(r) {
     const p = r.pod || (r.pod = pod(r)), f = r.f0 = siteFrame(r.S.base || (ctx.car ? ctx.car.s : 0)), at = field(ctx.car ? ctx.car.s : 0); r.heat = 0; r.cab.glass.uHeat.value = 0; const q = f.to(at.x, at.z); r.goal = { x: q.x, z: q.z }; const a = Math.random() * 6.28, d = HOME.drift * (0.55 + 0.35 * Math.random()); r.dr = { x: Math.cos(a) * d, z: Math.sin(a) * d, vx: 0, vz: 0 };
-    ctx.view = null; ctx.renderer.toneMappingExposure = r.exp0; const g = r.cab.group; ctx.scene.add(g); g.position.set(0, 0, 0); r.hull = p.C; p.g.visible = true; p.g.rotation.y = f.h; r.drop = new THREE.Group(); r.drop.name = "Space_drop"; ctx.scene.add(r.drop); r.win = lid(r, WINDOWS[0]); r.punch.children[0].visible = false; f.w(r.goal.x, 0.09, r.goal.z, p.mark.position); p.mark.rotation.y = f.h + 0.2; p.mark.visible = true; p.sh.visible = true; stand(r, FALL.from, 0); r.re.flame = 0;
+    ctx.view = null; ctx.renderer.toneMappingExposure = r.exp0; const g = r.cab.group; ctx.scene.add(g); g.position.set(0, 0, 0); r.hull = p.C; p.g.visible = true; p.g.rotation.y = f.h; r.drop = new THREE.Group(); r.drop.name = "Space_drop"; ctx.scene.add(r.drop); r.punch.visible = false; f.w(r.goal.x, 0.09, r.goal.z, p.mark.position); p.mark.rotation.y = f.h + 0.2; p.mark.visible = true; p.sh.visible = true; stand(r, FALL.from, 0); r.re.flame = 0;
 }
 /** Put the Kneidel in the air, y metres over the grass. */
 function stand(r, y, sway) { const p = r.pod, f = r.f0, d = r.dr; f.w(r.goal.x + d.x, y + REST, r.goal.z + d.z, p.g.position); r.drop.position.copy(p.g.position); r.drop.rotation.y = f.h; p.g.rotation.set(0, f.h, 0); if (sway) { p.g.rotateZ(sway); p.g.rotateX((r.tilt || 0)); } const q = 1 - clamp((y - 4) / 260); p.sh.position.set(p.g.position.x, 0.12, p.g.position.z); p.sh.scale.setScalar(3.2 + (1 - q) * 5); p.sh.material.opacity = 0.10 + 0.30 * q * q; r.podY = y; }
@@ -79,7 +86,7 @@ PH.fall = (r, dt, P) => {
 /** Down. */
 PH.touch = (r, dt) => {
     document.body.classList.remove("sp-steer"); const t = tall(), s = r.t, p = r.pod, w = calm() ? 0.4 : 1; r.weight = 1 + 2.2 * Math.exp(-s * 6); r.re.air = 0; r.re.shake = 0; if (s <= dt * 1.5) { Hum.touch(1); Hum.thunk(0.3); Hum.whoosh(0.06, 1.4); rumble(1, 0.9, 260); } const e = Math.exp(-s * 1.9); stand(r, -0.35 * Math.exp(-s * 2.4) * Math.sin(s * 7 + 0.6) * w, (0.085 * e * Math.sin(s * 5.2)) * w || 1e-5); cloths(p, 1, r.secs, sm((s - 0.4) / 2.6)); puffs(r, s); r.act.set("sit", 0, 30); r.act.add.Head = [0.35 * e, 0, 0];
-    r.lens.in(r.drop); r.lens.reach = [0.8, 0.35]; r.lens.hand(dt); r.lens.shot([t ? 8.6 : 9.4, 0.4, t ? 8.6 : 6.6], [1.2, -0.9, 0], t ? 62 : 52, 0.95); if (s > 1.5) once(r, "ld", () => lulu(r, one(L.landed), 2.4)); if (s > 2.4) { r.punch.visible = true; r.open = true; const k = sm((s - 2.4) / 1.1); r.cab.swing(k); p.hatch(k); once(r, "hop", () => { Hum.thunk(0.2); Hum.whoosh(0.05, 0.7); }); r.cab.shut.fill(0); }
+    r.lens.in(r.drop); r.lens.reach = [0.8, 0.35]; r.lens.hand(dt); r.lens.shot([t ? 8.6 : 9.4, 0.4, t ? 8.6 : 6.6], [1.2, -0.9, 0], t ? 62 : 52, 0.95); if (s > 1.5) once(r, "ld", () => lulu(r, one(L.landed), 2.4)); if (s > 2.4) { r.open = true; const k = sm((s - 2.4) / 1.1); r.cab.swing(k); p.hatch(k); once(r, "hop", () => { Hum.thunk(0.2); Hum.whoosh(0.05, 0.7); }); r.cab.shut.fill(0); }
     if (s > 3.6) { r.seated = false; r.inside = true; const q = r.her.obj; if (q.parent !== ctx.scene) { r.cab.group.updateMatrixWorld(true); ctx.scene.add(q); } r.wk = { x: 1.6, y: -1.75, i: 0, w: 1, air: 0 }; go(r, "field"); r.gm = r.pod.g.position.clone(); }
 };
 /** Out, and down on her own two legs, which have other ideas. */

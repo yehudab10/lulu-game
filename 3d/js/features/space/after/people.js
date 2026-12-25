@@ -1,9 +1,9 @@
 // features/space/after/people.js: 👋 how people greet her when she has been up: on the street, over a counter, at home, at dinner, on the talk station. Everybody through the door they already speak by; each has a line once.
-import { ctx } from "../../../core/ctx.js";
+import { ctx, on } from "../../../core/ctx.js";
 import { saveSoon } from "../../../core/save.js";
 import { HOOKS as CROWD } from "../../homes/crowd.js";
 import * as R from "./rules.js";
-import { TUNE, STREET, ROOMS, TEXT, DINNER, RADIO } from "./after-data.js";
+import { TUNE, STREET, ROOMS, TEXT, DINNER, RADIO, FOUND } from "./after-data.js";
 
 export const P = { S: null, quiet: () => true, now: () => Date.now(), roll: Math.random, last: null };
 const news = days => !P.quiet() && R.fresh(P.S.last, days, P.now());
@@ -18,6 +18,9 @@ export function wire() {
     if (ctx.react && ctx.react.addLine) ctx.react.addLine({ when: () => news(TUNE.street) && passing(), get line() { return passed(); } });
     // (a counter: `said` is spent only when they really say it, so `when` only looks)
     if (ctx.connect && ctx.connect.add) for (const [id, who, where, person] of DOORS) ctx.connect.add({ id: "space:" + id, who, where, person, cap: { days: 2 }, when: () => news(TUNE.room) && !!R.next(id, ROOMS[id], P.S.last, P.S.said.slice(), {}), line: () => say(id, ROOMS[id], {}) || "", effect() {}, knows: () => (P.S.n === 1 ? "She went up once. They still talk about it." : `She went up ${P.S.n} times. They stopped counting. No, they didn't.`) });
+    // (something from the rocket place's shop: Ima finds it, the next time she's home)
+    on("space:souvenir", e => { const id = e && e.id; if (!P.S || !FOUND[id] || P.S.got.includes(id) || P.S.said.includes("found:" + id)) return; P.S.got.push(id); saveSoon(); });
+    if (ctx.connect && ctx.connect.add) ctx.connect.add({ id: "space:found", who: "ima", where: "luluHome", person: ["ima"], cap: { days: 1 }, when: () => !P.quiet() && !!P.S.got.length, line: () => { const id = P.S.got.shift(); if (!id) return ""; P.S.said.push("found:" + id); P.last = { voice: "ima", t: FOUND[id] }; saveSoon(); return FOUND[id]; }, effect() {}, knows: () => "She buys things at the rocket place. Her mother finds them." });
     if (ctx.houseHours && ctx.houseHours.words) ctx.houseHours.words.unshift(() => { const l = P.S.last; if (!news(TUNE.dinner) || P.S.dinner === l.n) return ""; const w = R.next("dinner", DINNER, l, P.S.said, { any: false }); if (!w) return ""; P.S.dinner = l.n; saveSoon(); return w[1] ? { line: w[0], then: w[1] } : w[0]; });
     if (ctx.hustle && ctx.hustle.radio && ctx.hustle.radio.topical) ctx.hustle.radio.topical(st => (st && st.id === "talk" && news(TUNE.radio) && P.roll() < TUNE.radioOdds ? say("radio", RADIO, { any: false }) : null));
 }

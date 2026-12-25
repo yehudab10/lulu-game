@@ -9,7 +9,12 @@ exports.KINDS = {
     both: "buys when the bad news is in, goes up every day, sells after three trips or the moment one tips",
     reader: "knows every launch ahead and picks which one she's there for: buys at the bottom, sells at the top, trips in between",
 };
-exports.run = async function ({ days = 220, seeds = 120, sizes = [60, 250, 1000, 5000, 50000] } = {}) {
+/** Her listing stands in the exchange only while this runs: the other tests share this process, and a company more is another market for them. */
+exports.run = async function (o) {
+    const D = await load("stocks/data.js"), A = await load("space/after/after-data.js"), had = D.LIST.some(r => r.t === A.ROW.t);
+    try { return await sim(o); } finally { if (!had) { const i = D.LIST.findIndex(r => r.t === A.ROW.t); if (i >= 0) D.LIST.splice(i, 1); delete D.DEPTH[A.ROW.t]; } }
+};
+async function sim({ days = 220, seeds = 120, sizes = [60, 250, 1000, 5000, 50000] } = {}) {
     const R = await load("stocks/rules.js"), D = await load("stocks/data.js"), A = await load("space/after/after-data.js"), S = await load("space/after/rules.js"), { ENDS } = await clockEnds();
     if (!D.LIST.some(r => r.t === A.ROW.t)) { D.LIST.push(A.ROW); D.DEPTH[A.ROW.t] = A.DEEP; }
     const calm = Object.assign({}, A.ROW, { beta: 0, vol: 0, mu: 0, bust: 0, boom: 0, crash: 0 }), YEARS = 70 * 365 * DAY;
@@ -37,7 +42,7 @@ exports.run = async function ({ days = 220, seeds = 120, sizes = [60, 250, 1000,
     }
     const stat = (kind, size, row, N) => { const x = [], r = []; let n = 0; for (let i = 0; i < N; i++) { const p = player(kind, i, size, row); x.push(p.net); n += p.n; r.push(p.cap ? p.net / p.cap : 0); } const m = a => a.reduce((p, q) => p + q, 0) / a.length, rate = m(r), se = Math.sqrt(m(r.map(q => (q - rate) ** 2)) / N); return { net: m(x), best: Math.max(...x), rate, se, ahead: x.filter(q => q > 0).length / N, trades: n / N }; };
     const out = []; for (const kind of Object.keys(exports.KINDS)) for (const size of sizes) out.push({ kind, size, still: stat(kind, size, calm, 12), real: stat(kind, size, A.ROW, seeds) }); return { days, seeds, rows: out, most: S.most(), cost: 2 * (D.FEES.rate + D.FEES.spread) };
-};
+}
 /** How often each end comes (clock.js stands on the game, so its one line is read, not run). */
 async function clockEnds() { const s = require("fs").readFileSync(path.join(js, "space", "clock.js"), "utf8"), m = s.match(/ENDS = \{ go: ([\d.]+), tip: ([\d.]+) \}/); return { ENDS: { go: +m[1], tip: +m[2] } }; }
 if (require.main === module) exports.run().then(o => { console.log(o.most, o.cost); for (const r of o.rows) console.log(r.kind.padEnd(9), String(r.size).padStart(6), "still", r.still.net.toFixed(1), "best", r.still.best, "| real", (r.real.rate * 100).toFixed(2) + "%", "±" + (r.real.se * 200).toFixed(2), "ahead", r.real.ahead.toFixed(2), "trades", r.real.trades.toFixed(0)); });

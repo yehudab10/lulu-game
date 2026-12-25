@@ -1,6 +1,6 @@
 # ci/space-d: what a trip changes (`features/space/after/`)
 
-Built: what a trip changes, what stays, friends, the soundscape. Next: the launch's small consequences · `spacewhole`.
+Built: what a trip changes, what stays, friends, the soundscape, the small things (Ima finds what she bought at the shop: `space:souvenir`), and the whole trip as a test, `spacewhole`.
 
 ## Files
 `index.js` the service, `landed()` · `after-data.js` every word and number · `rules.js` the choosing and the sums (pure) · `people.js` who says what · `paper.js` the Shmooze · `office.js` the Office of Up, Nebech Mutual, what sticks to her · `market.js` Tushla · `keep.js` the jar, the little Kneidel · `line.js` Getzel's clothesline · `tales.js` the facts for up there · `friends.js` a friend beside her or at the microphone · `sound.js` what it all sounds like.
@@ -18,6 +18,7 @@ a warrant · somebody not talking to her · the jar Ima washed · a sign with he
 Everybody flies their OWN whole ride and leaves at the same second of the shared clock, so nobody can hold, hurt or lose anybody. Asked through friends' quiet invitation (`space.seat`, in the friends list or at the tower). One sits beside her, the others have a microphone in mission control (`W.say`: numbers of lines, no free text).
 Wire: `d.x.rkt` (14 numbers and names, checked in `parse()`, else ignored) on the update, plus one `mp.event("rkt", { t })` a flight. A liftoff heard of counts only if `plausible()`; who joins later reads it off the update.
 Her own count waits up to 20 s for the friend's straps (`r.pace`), nobody else's launch does. Who can't come hears why (`FRIEND.why`): chased, busy, in Dina's game, abroad, a day of rest. A lost line: the friend falls asleep on the other couch, she flies on; their own screen brings them home by itself. Costs and pays nothing.
+A friend's own rocket: its paint, nose and name travel as one number (`site/livery.js` › `code`), in the event (`h`) and as the last field of `rkt`; the booked flight has it as `flight.hull`, `ctx.space.after.theirs()` gives it while they are still climbing in. The site repaints only when nothing is about to fly (over 40 s before), so today a friend on the ground still sees the ship that stands there.
 
 ## Sound
 `ride(dt, from(r))` from inside, `outside(dt, o)` from the ground, one-shots by hum.js's old names, `cut()` … `hear()`. Levels in one place (`LEVEL`). `node scripts/space/sound.js [dir]` measures every one and writes .wav files; test `spacesound`. Between the cut and `hear()` the output is digital zero.
@@ -40,4 +41,4 @@ Three tablecloths a trip on a clothesline at the back of Getzel's field (six tri
 The wash: 2 draws, 554 triangles after one trip, 3,014 from the sixth on; everything it makes is freed. It stands within 450 m only. The rest is words.
 
 ## Test and look
-`SMOKE3D_ONLY=spaceafter,spacefriends,spacesound` · `scripts/testslot.sh node scripts/space/after.js <out> wash|room|phone|board [up|flat] [low|high] [n=3] [time=dusk]`
+`SMOKE3D_ONLY=spaceafter,spacefriends,spacesound,spacewhole` · `scripts/testslot.sh node scripts/space/after.js <out> wash|room|phone|board [up|flat] [low|high] [n=3] [time=dusk]`

@@ -16,7 +16,7 @@ const OFF = typeof location !== "undefined" && new URLSearchParams(location.sear
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const W = { door: null, glow: null };
 /** Shabbos in Jerusalem, or Yom Tov. */
-export function shut() { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return D.force.shut != null ? D.force.shut : !!(ctx.il && ctx.il.shabbosIL()) || !!(d && d.yomtov); }
+export function shut() { return D.force.shut != null ? D.force.shut : !!(ctx.il && ctx.il.shabbosIL()); }
 
 function buildFront(group) {
     const g = new THREE.Group(), P = new Parts(), G = new Parts(), own = []; g.position.set(F.x, 0, F.z); g.rotation.y = F.ry; group.add(g);

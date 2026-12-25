@@ -19,7 +19,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), o3 = {}, live = 
 /** The ship and the ride's hand on it. */
 export const api = {
     built: () => !!R.S, rocket: () => (R.ship && R.ship.obj.visible ? R.ship : null),
-    hold(who) { R.holds.add(who || "?"); return !!R.ship; }, release(who) { R.holds.delete(who || "?"); },
+    hold(who) { if (M && !R.holds.size) M.repaint(true); R.holds.add(who || "?"); return !!R.ship; }, release(who) { R.holds.delete(who || "?"); },
     lift(k) { if (k != null) R.lift = clamp(k); return R.lift; }, arm(k) { if (k != null) R.arm = clamp(k); return R.arm; }, hush: false,
     /** One of ours as they stand there now (a person of core/people.js), or null. Whoever hides them (obj.visible = false) has them until they're shown again. */
     person: id => (R.folk && R.folk.p[id]) || null,
