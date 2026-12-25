@@ -240,6 +240,7 @@ async function kerb(rt) {
     rt.leave();
 }
 async function desk(rt) {
+    TK.offPlane();
     const o = SAY(L.tka), st = TK.status(), who = rt.data.A.tka;
     if (!S.ticket) {
         const k = await rt.choose(L.tka.who, "No ticket home? Motek. Standby on the next one — it's on us. Don't tell anyone.", ["🧍 Standby home, please", "‹ Not yet"], o);
