@@ -359,7 +359,7 @@ function dormBuild(rt) {
     rt.hot({ id: "semDormDoor", x: DOORP.x, z: Z1 - 0.35, r: 0.9, label: "🚪 Go out to the courtyard", action: r => r.leave() });
     rt.every(9, 15, r => { if (!r.busy && d.tzippy && !d.late) r.bubble(pick(ROOM.tzippy), d.tzippy.p.obj, 3.2); }, { first: 5 });
     if (late && !wake) startSneak(rt);
-    else if (!wake) rt.wait(1.0).then(() => { if (rt.disposed) return; const first = !SM.S.enrolled; if (first) { SM.enrol("dorm"); rt.bubble(LIST.dorm, d.eim.p.obj, 4.2); } else rt.bubble(SM.onTime() ? pick(EIM.onTime) : (SM.shabbos() ? EIM.shabbos : pick(EIM.hello)), d.eim.p.obj, 3.4); });
+    else if (!wake) rt.wait(1.0).then(() => { if (rt.disposed) return; const first = !SM.S.enrolled; if (first) { SM.enrol("dorm"); rt.bubble(LIST.dorm, d.eim.p.obj, 4.2); } else rt.bubble(SM.onTime() ? pick(EIM.onTime) : (SM.shabbos() ? ctx.il.restSay(EIM.shabbos) : pick(EIM.hello)), d.eim.p.obj, 3.4); });
     if (wake) rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(ROOM.morning), rt.lulu.obj, 2.8); } });
     note("dorm", { late, wake });
     emit("sem:room", { id: "semDorm", late, wake });
@@ -370,7 +370,7 @@ async function eimTalk(rt) {
     faceTo(rt, rt.byId.eim);
     if (!SM.S.enrolled) { SM.enrol("dorm"); await rt.say(who, LIST.dorm, o); if (rt.disposed) return; }
     const keys = ["bed", "hi"];
-    const i = await rt.choose(who, SM.shabbos() ? EIM.shabbos : pick(EIM.hello), [SM.dormStay() ? "My bed tonight" + small("it's yours · free · sleep → 😴 Rested") : EIM.opts.bed + small("free · sleep → 😴 Rested · your day starts here"), EIM.opts.hi], o);
+    const i = await rt.choose(who, SM.shabbos() ? ctx.il.restSay(EIM.shabbos) : pick(EIM.hello), [SM.dormStay() ? "My bed tonight" + small("it's yours · free · sleep → 😴 Rested") : EIM.opts.bed + small("free · sleep → 😴 Rested · your day starts here"), EIM.opts.hi], o);
     if (rt.disposed || i < 0 || keys[i] === "hi") return;
     if (await bookBed(rt, who, o)) return rt.say(who, EIM.bedOk, o);
 }
