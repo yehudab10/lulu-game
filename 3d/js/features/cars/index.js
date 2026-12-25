@@ -624,7 +624,7 @@ function impoundBtns(k) {
     if (!impoundOn() || rec(k).kind !== "impound" || ctx.impound.bringing === k) return "";
     const fee = ctx.impound.feeFor(k), arm = S.mapArm === k;
     const msg = S.mapMsg && S.mapMsg.k === k ? `<small class="cars-map-msg">${S.mapMsg.t}</small>` : "";
-    return `<div class="cars-imp"><button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(arm ? IL.mapArm : IL.mapBring, { fee })}</b>${msg}</span></button>`
+    return `<div class="cars-imp lp-with"><button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(arm ? IL.mapArm : IL.mapBring, { fee })}</b>${msg}</span></button>`
         + (ctx.pins && ctx.pins.get && ctx.pins.get("impound") ? `<button class="btn lp-row cars-ping" data-imping="${k}"><span class="lp-tx"><b>${IL.mapPing}</b></span></button>` : "") + `</div>`;
 }
 /** The 🚛 Bring it to me button: the first tap arms it, the second pays + Tuvia brings it. */

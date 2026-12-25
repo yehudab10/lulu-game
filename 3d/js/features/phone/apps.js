@@ -40,9 +40,10 @@ addApp({
         const inTown = ctx.town && ctx.town.active ? ctx.town.def && ctx.town.def.name : "";
         // (ci/lookpass: two groups — the map + where she is, and the list beside it. Upright they're invisible wrappers
         //  (display: contents): one column as before; a phone held sideways sets them side by side, the list scrolling alone)
+        // (each card in a box of its own, .lp-xtra: eight cars in ONE list with the places folded every place away)
         el.innerHTML = `<div class="lp-mapl"><div class="lp-card" style="padding:0;overflow:hidden;border-radius:16px;position:relative"><canvas class="lp-lapmap pin-map" width="600" height="420" style="display:block;width:100%;height:auto"></canvas></div>
             ${roomHere() ? `<p class="lp-note">📍 You're inside ${esc(roomHere().name)}${inTown ? `, ${esc(inTown)}` : ""}.</p>` : inTown ? `<p class="lp-note">📍 You're in ${esc(inTown)}.</p>` : ""}</div>
-            <div class="lp-mapr">${MAP_EXTRAS.map(x => { try { return x.html() || ""; } catch (e) { console.error("[phone] map extra", x.id, e); return ""; } }).join("")}
+            <div class="lp-mapr">${MAP_EXTRAS.map(x => { try { const h = x.html(); return h ? `<div class="lp-xtra">${h}</div>` : ""; } catch (e) { console.error("[phone] map extra", x.id, e); return ""; } }).join("")}
             ${PINS.html()}
             <p class="lp-fine">One loop — keep driving and you're back where you started.</p></div>`;
         const cv = el.querySelector("canvas"), w = Math.max(200, cv.clientWidth || 300), dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));

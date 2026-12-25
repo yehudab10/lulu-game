@@ -1,0 +1,36 @@
+// 📱💼 THE PHONE OF SOMEBODY WHO OWNS THINGS (ci/bugs-money): five cars, three homes, an account — what a new player's phone never shows.
+//   • Map: a chip (Shops, Town…) shows places, never only the names of towns; a car's picture stands beside its words
+//   • Contacts › the realtor: the address can be read beside "Go there"; why she can't go is said on the handset, not behind it
+//   • Stocks: the companies stand in one column
+module.exports = {
+  name: "phonerich", viewport: { width: 390, height: 844 }, hasTouch: true, minutes: 1,
+  query: "&enable=all,stocks", save2d: { totalCoins: 200000, ownedSkins: ["pink", "gold", "ninja", "red", "lime", "ocean"], selectedSkin: "pink", cruiseUnlocked: true, cruisePlayed: true },
+  async run(t) {
+    const g = t.game, L = t.L, open = async (app, arg) => { await g(`(ctx.phone.closePhone(), 1)`); await t.frames(3); await g(`ctx.phone.openPhone(${JSON.stringify(app)}, ${JSON.stringify(arg || null)})`); await t.frames(6); };
+    await t.click(/PLAY/); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "home, on foot", 60000); await t.frames(20);
+    await g(`ctx.realestate.listings().slice(0, 3).map(h => ctx.realestate.debug.buyNow(h.id))`);
+
+    await open("lapmap");
+    for (const c of ["", "shops", "town", "help"]) {
+      await L(`(() => { const b = document.querySelector('#lpApp [data-pcat="${c}"]'); if (b) b.click(); return 1; })()`); await t.frames(4);
+      const r = await L(`(() => { const on = e => e.offsetParent !== null, A = [...document.querySelectorAll("#lpApp .pin-grp, #lpApp .pin-row")].filter(on), bare = A.filter((e, i) => e.matches(".pin-grp") && !(A[i + 1] && A[i + 1].matches(".pin-row"))).map(e => e.innerText); return { rows: A.filter(e => e.matches(".pin-row")).length, bare }; })()`);
+      t.check(`Map › ${c || "all"}: places, and no town's name with nothing under it`, r.rows > 0 && !r.bare.length, JSON.stringify(r));
+    }
+    const car = await L(`(() => { const e = [...document.querySelectorAll("#lpApp .cars-row")].filter(e => e.offsetParent); return e.map(e => { const a = e.querySelector(".lp-av").getBoundingClientRect(), b = e.querySelector(".lp-tx").getBoundingClientRect(); return b.left >= a.right && b.top < a.bottom; }); })()`);
+    t.check("Map: a car's picture beside its words", car.length >= 4 && car.every(Boolean), JSON.stringify(car));
+
+    await open("community", { org: "ct:realtor" });
+    if (!await L(`!!document.querySelector("#lpApp .re-mine")`)) await L(`(() => { const m = document.querySelector("#lpApp .lp-more"); if (m) m.click(); const b = [...document.querySelectorAll("#lpApp button")].find(b => /The realtor/.test(b.textContent)); if (b) b.click(); return 1; })()`);
+    await t.frames(4);
+    const w = await L(`[...document.querySelectorAll("#lpApp .re-mine .lp-tx b")].map(b => Math.round(b.getBoundingClientRect().width))`);
+    t.check("the realtor: every address of hers can be read", w.length === 3 && w.every(x => x > 60), JSON.stringify(w));
+    await L(`import("./js/features/realestate/goto.js").then(m => { m.GO.last = performance.now() / 1000; return 1; })`);
+    const at = await L(`(() => { const r = document.querySelector("#lpApp .re-go").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await t.page.touchscreen.tap(...at); await t.frames(2);
+    const say = await L(`(e => ({ on: e.classList.contains("on"), t: e.textContent }))(document.getElementById("lpToast"))`);
+    t.check("Go there, too soon: the handset says why", say.on && /Wait \d+ more/.test(say.t), JSON.stringify(say));
+
+    await g(`(ctx.stocks.account(true), 1)`); await open("mine", { pin: "stocks" });
+    const x = await L(`[...new Set([...document.querySelectorAll("#lpApp .sk-t .nm")].map(e => Math.round(e.getBoundingClientRect().left)))]`);
+    t.check("Stocks: the names in one column", x.length === 1, JSON.stringify(x));
+  },
+};

@@ -13,6 +13,13 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 3. **A fine could be paid twice.** The judge took it, and the case was closed only after the captions: the app closed in those seconds
    brought her back to the cell, to be tried, fined and given a strike again. Closed at the verdict now; a jail sentence is kept the same way (`law/court.js`).
    Check for 1 to 3: `scripts/tests3d/moneyreload.js`.
+4. **Rent left in the mailbox was gone** when a new tenant was found before she had been there (`realestate/rent.js`; check in `realestate`).
+5. **The phone's Map with a few cars of her own:** Shops, Town and Help showed only names of towns, no place (her cars used up the five rows a
+   folded list shows); a car's picture stood on a line of its own above its words.
+6. **Contacts › the realtor with a home of her own:** the "Go there" buttons covered the addresses.
+7. **An answer nobody saw:** a phone page that said no ("Lose the cops first!") said it behind the open phone. It's on the handset now, for every page (`hud.js › setMenuToast`).
+8. **Stocks:** half the company names stood 30 px further right, and "Call Mendy" lay on his words.
+   Check for 5 to 8: `phonerich`.
 
 ## Looked at, not a bug
 

@@ -388,6 +388,7 @@ export function toast(text, cls = "", opts = {}) {
     cls = cls || "";
     const key = opts.key || toastKey(text, cls);
     let prio = prioOf(text, cls, opts);
+    if (menu && NT.inMenu) NT.inMenu(text, key, prio);
     if (opts.merge !== false) {
         const live = NT.toasts.find(t => t.key === key && !t.out);
         if (live) {
@@ -416,6 +417,8 @@ export function toast(text, cls = "", opts = {}) {
     NT.waiting.push({ text, cls, key, n: 1, age: 0, summed: false, prio, src: srcNow() });
     pumpToasts();
 }
+/** Somebody whose screen is up over the HUD says it there (features/phone: "Lose the cops first!" was said behind the handset). fn(text, key, prio) */
+export function setMenuToast(fn) { NT.inMenu = fn; }
 /** Take a toast down early (its words stopped being true — e.g. the cops' "you're not hidden" once she IS hidden). */
 export function dropToast(key) {
     for (let i = NT.waiting.length - 1; i >= 0; i--) if (NT.waiting[i].key === key) NT.waiting.splice(i, 1);
