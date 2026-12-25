@@ -177,6 +177,10 @@ module.exports = {
     await t.until(`__lulu3d.ctx.foot.phase === "hotwire"`, "she sidles up and the hotwire challenge opens", 30000);
     t.check("hotwire slider is on screen", await t.L(`!document.querySelector("#footHot").classList.contains("hidden")`));
     await t.shot("hotwire");
+    // (changed her mind: the stick walks her off, no alarm, the car stays; ✋ again brings the slider back)
+    await t.stick(0, 0); await t.frames(3); await t.stick(0, 1); const off = await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "the stick walks her away from the car", 3000); await t.stick(0, 0);
+    t.check("…the slider's gone, no alarm", off && await t.game(`document.querySelector("#footHot").classList.contains("hidden") && !ctx.foot.debug.F.parked.some(p => p.busted)`));
+    await t.frames(4); await t.tap(0); await t.until(`__lulu3d.ctx.foot.phase === "hotwire"`, "…and she can change it back", 30000);
     await t.game(`ctx.foot.force.hotwire = true`);
     await t.tap(0); await t.tap(0);
     if (await t.until(`__lulu3d.state === "playing"`, "two clean pins → she drives off in it", 30000)) {
@@ -262,6 +266,12 @@ module.exports = {
       await t.game(`(ctx.foot.chasing && ctx.foot.dropChase(), true)`);
       await t.until(`!__lulu3d.ctx.foot.chasing`, "the chase over", 12000);
     }
+
+    // ── her own gestures in street scenes, and the stars of a BONK (both were asked for by a name that didn't exist) ──
+    t.check("ctx.foot.lulu is her, and she can act", await t.game(`!!ctx.foot.lulu && ctx.foot.lulu === ctx.foot.person && typeof ctx.foot.lulu.act === "function"`));
+    await t.game(`ctx.foot.stars(ctx.foot.obj, 0.6)`);
+    t.check("a bonk: stars over her head", await t.game(`!!ctx.foot.obj.getObjectByName("lungeStars")`));
+    t.check("…gone again", await t.until(`!__lulu3d.ctx.foot.obj.getObjectByName("lungeStars")`, "no stars", 4000));
 
     // ── out of hearts on foot → a KNOCK-OUT: she sits up and walks it off (no game over; ER forced off) ──
     await t.until(`__lulu3d.state === "footRun"`, "walking again before the last test", 240000);
