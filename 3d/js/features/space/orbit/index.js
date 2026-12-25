@@ -15,7 +15,8 @@ export const api = {
             const ok = start(o, (r, why) => { if (r && S) { S.flights = (S.flights || 0) + (r.how === "home" ? 1 : 0); ctx.space.S.flights = (ctx.space.S.flights || 0) + (r.how === "home" ? 1 : 0); ctx.space.S.last = Date.now(); } if (r) emit("space:home", { way: o.way, role: o.role, how: r.how, saw: r.saw, grade: r.job ? r.job.grade : null, secs: r.secs }); void why; res(r); }); if (!ok) res(null);
         });
     },
-    warm() {}, abort() { if (RD.on) finish(RD.on, "abort"); },
+    warm() {},   // (nothing to do before: the ride makes itself ready, a piece a frame, while she is in the lift and the straps)
+    abort() { if (RD.on) finish(RD.on, "abort"); },
 };
 export function init(s) { S = s; setClear(clear); }
-export const debug = { RD, finish };
+export const debug = { RD, finish, clear };
