@@ -2,7 +2,7 @@
 // Mission control's window is the real one: the place outside is drawn behind the room (features/subway/window.js), so the ship on the pad, the count and the launch are the ones everybody else sees.
 import * as THREE from "three";
 import { models } from "../../../models.js";
-import { ctx, on, emit, hook, pick } from "../../../core/ctx.js";
+import { ctx, emit, hook, pick } from "../../../core/ctx.js";
 import { save3d, saveSoon } from "../../../core/save.js";
 import { defineInterior } from "../../interiors/engine.js";
 import { canvasPlane } from "../../interiors/fx.js";
@@ -98,7 +98,7 @@ function buildShop(rt) {
     put(rt, P); plane(rt, 5.2, 1.0, 0, 3.05, d - 0.03, ry, (g, a, b) => { g.fillStyle = PAINT.teal; g.fillRect(0, 0, a, b); logo(g, a / 2, b * 0.52, b * 0.62, PAINT.cream, { w: a - 40, wood: "#FFE3B0" }); }); plane(rt, 2.6, 0.5, 0, 3.0, -d + 0.12, 0, (g, a, b) => { g.fillStyle = PAINT.mustard; g.fillRect(0, 0, a, b); words(g, "EXIT THROUGH SPACE", a / 2, b / 2 + 2, b * 0.5, PAINT.ink, a - 24); });
     plane(rt, 2.5, 1.7, w - 0.03, 2.2, -1, -Math.PI / 2, (g, a, b) => { g.fillStyle = PAINT.ink; g.fillRect(0, 0, a, b); words(g, "THE SHELVES", a / 2, b * 0.13, b * 0.12, "#FFD27A"); GOODS.forEach((x, i) => { const y = b * (0.3 + i * 0.145); words(g, x.label.replace(/^\S+\s/, ""), a * 0.07, y, b * 0.085, PAINT.cream, a * 0.68, { align: "left", wt: 600 }); words(g, String(x.price), a * 0.93, y, b * 0.09, "#FFD27A", 0, { align: "right" }); }); });
     rt.pointLight("space", "#ffeccc", 6, 12).position.set(0, Q.H - 0.8, 0); rt.person("breindy", "npcWoman", { x: 4.65, z: -1.2, ry: -Math.PI / 2 }, { name: L.shop.clerk, colors: { Top: "#8E5AA8", Bottom: "#2F6F73", Hair: "#8d6e63" } });
-    rt.hot({ id: "shelves", x: 2.4, z: -1.2, r: 1.5, who: "breindy", label: L.shop.buy, action: r => shop(r) }); rt.hot({ id: "hill", x: 0, z: -1.2, r: 1.1, label: "🥟 The hill of Kneidels", action: r => r.say("", "Forty of them, all smiling. The one on top is the boss.") });
+    rt.hot({ id: "shelves", x: 2.4, z: -1.2, r: 1.5, who: "breindy", label: L.shop.buy, action: r => shop(r) }); rt.hot({ id: "hill", x: 0, z: -1.2, r: 1.1, label: "Look at the hill of Kneidels", action: r => r.say("", "Forty of them, all smiling. The one on top is the boss.") });
 }
 async function shop(rt) {
     const who = L.shop.clerk, o = { emoji: "🛍️", color: PAINT.tomato, person: rt.byId.breindy }, i = await rt.choose(who, pick(L.shop.hi), [...GOODS.map(g => `${g.label} · ${g.price} 💰`), L.shop.bye], o), g = GOODS[i]; if (!g) return null; return rt.say(who, buy(g.id) ? g.line : L.shop.none, o);
@@ -113,6 +113,6 @@ export let enterRoom = () => {};
 export function wireRooms(run, save) {
     R = run; S = save; const open = () => !clock.rest(), at = D => { const f = R.f, a = f.w(D.x + D.nx * 1.2, 0, D.z + D.nz * 1.2, new THREE.Vector3()), b = f.w(D.x, 0, D.z, new THREE.Vector3()), nx = (a.x - b.x) / 1.2, nz = (a.z - b.z) / 1.2; return { x: a.x, z: a.z, ux: nz, uz: -nx, nx, nz, door: { x: b.x, z: b.z } }; }, here = () => R.S && ctx.foot && ctx.foot.active && ctx.foot.pos && R.D < 260 && !R.quiet();
     const enter = enterRoom = D => { if (ctx.state !== "footRun" || !R.S) return; if (!open()) { const o = ctx.foot.obj; if (o && ctx.foot.say) ctx.foot.say(o, D.l.closed, 3); return; } const F = at(D), n = ctx.world.highway.nearest(F.x, F.z, R.f.s, {}); emit("space:enter", { room: D.room }); ctx.foot.handoff(D.room, { s: n.s, d: n.d, side: Math.sign(n.d) || -1 }); };
-    on("boot", () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const D of DOORS) { const spot = { r: 2.6, door: true, short: "ENTER", pos: () => (here() ? at(D) : null), label: () => (open() ? "🚪 " + D.l.name : `🔒 ${D.l.name} · closed`), act: () => enter(D) }; Object.defineProperty(spot, "walkIn", { get: () => (open() ? { id: D.room } : null) }); ctx.foot.addSpot(spot); } });
+    if (ctx.foot && ctx.foot.addSpot) for (const D of DOORS) { const spot = { r: 2.6, door: true, short: "ENTER", pos: () => (here() ? at(D) : null), label: () => (open() ? "🚪 " + D.l.name : `🔒 ${D.l.name} · closed`), act: () => enter(D) }; Object.defineProperty(spot, "walkIn", { get: () => (open() ? { id: D.room } : null) }); ctx.foot.addSpot(spot); }
     let wt = 0; hook("hud", dt => { if ((wt -= dt || 0.03) > 0 || !here()) return; wt = 0.5; const p = ctx.foot.pos; for (const D of DOORS) { const F = at(D), reg = ctx.interiors && ctx.interiors[D.room]; if (reg && reg.warm && Math.hypot(F.x - p.x, F.z - p.z) < 24) reg.warm(); } });
 }

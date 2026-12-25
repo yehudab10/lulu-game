@@ -55,3 +55,53 @@ Work every frame in Midwood on foot (`idlework.js`): spread thin, no feature ove
 **Left, and why:** Ima's house is 171 draws (the most of any room), nearly all furniture part by part (`roomdraws.js home`). One draw a piece would make it ~70, but the pieces are recoloured and faded one by one by many features, and it is still lighter than any street. Before that, try `?onedraw=ab` on a phone.
 The crowd's skins are baked again at every town visit (~96 ms once, `homes/crowd.js › startCrowd`). Rooms `perfplaces.js` can't open by itself: salon, subway, jewels, gala, dinner, gallery, film set, wreck room: not measured.
 **Tools added:** `idlework.js`, `towntrips.js`, `roomdraws.js`.
+
+## Slice 3 — MEDIUM and HIGH measured, wheels, the tram
+
+| what | where | before → now |
+|---|---|---|
+| The tram in Jerusalem has windows | `town/rail.js › skyGlass` | plain near-black glass: beside the lens a black hole over half the picture (LOW, MEDIUM, HIGH) → the hour's sky in it and heads behind it by day; lit from inside at night, whoever sits there dark against it. No draw, no triangle. Pictures: `3d/docs/qa/glowup6-tram.jpg` (before, now, before at night, now) |
+| A passing car's wheel is one draw | `core/onedraw.js › oneWheels`, `lod.js`, `?onewheel=0` | tire, rim (and cap) apart, four times over → one a wheel, once a model for all its copies: 4 draws a car less (sedan 14 → 10, bus 21 → 17), the same picture near and far for 18 kinds (test `onewheel`: 0 dots differ). Small: two drives through traffic can't show it (344 and 342 at the dearest moment, the traffic is never the same) |
+| A house in town: 171 → 112 draws | `interiors/pieces.js`, `?pieces=0` | a chair, a bookcase, a window came as a mesh a color. Once the room stands in its own colors each piece's plain paints are one mesh (52 pieces: 202 meshes → 62), kept for the next house; a third visit leaves nothing more. A piece in the camera's way fades by itself as before, and whole. Doors, screens and lamps are left alone, and so are the rooms she decorates herself (test `onepieces`). These are the houses of the whole town, not only Ima's |
+| A truck that stops behind her on foot no longer swallows the picture | `core/bigthings.js › truckClip` | the walking camera knew walls and trains, not the traffic: it stood in the truck's box → it comes in to her side while something tall stands or crawls there. A car, or a truck driving past, moves nothing (test `lenstruck`) |
+
+### The same places on MEDIUM and HIGH (`perfplaces.js`, 2026-12-25; draws · triangles with the sun's shadow pass, then pictures + shapes in MB)
+| place | MEDIUM | HIGH | MEDIUM MB | HIGH MB |
+|---|--:|--:|--:|--:|
+| lakewood | 318 · 163k | 344 · 192k | 56 + 40 | 68 + 40 |
+| lakewood, on foot | 246 · 124k | 263 · 150k | – | – |
+| midwood | 305 · 218k | 314 · 251k | 66 + 66 | 76 + 66 |
+| midwood, on foot | 220 · 149k | 235 · 199k | – | – |
+| jerusalem | 247 · 375k | 274 · 401k | 77 + 66 | 84 + 66 |
+| jerusalem, on foot | 223 · 222k | 238 · 260k | – | – |
+| manhattan | 225 · 198k | 232 · 229k | 78 + 42 | 85 + 42 |
+| manhattan, on foot | 172 · 172k | 152 · 152k | – | – |
+| hospital | 138 · 81k | 148 · 81k | 74 + 15 | 83 + 15 |
+| home | 215 · 58k | 225 · 58k | 71 + 16 | 80 + 16 |
+| bank | 88 · 93k | 98 · 93k | 73 + 18 | 82 + 18 |
+| luluHome | 123 · 61k | 133 · 61k | 77 + 19 | 85 + 19 |
+| casino | 113 · 181k | 123 · 181k | 102 + 22 | 112 + 23 |
+| hotelLobby | 94 · 146k | 104 · 146k | 102 + 21 | 112 + 22 |
+| km101 | 42 · 61k | 52 · 61k | 74 + 21 | 84 + 22 |
+| ilRoom | 24 · 27k | 34 · 27k | 73 + 21 | 82 + 21 |
+| marketStore | 248 · 178k | 260 · 178k | 76 + 25 | 83 + 24 |
+| yachtSaloon | 72 · 26k | 82 · 26k | 89 + 21 | 97 + 20 |
+| bunker | 54 · 34k | 64 · 34k | 83 + 22 | 91 + 21 |
+
+Nothing stands out: rooms 24–260 draws, towns up to 344, 375–401k triangles in Jerusalem. The road by Tushla, 968 draws in the table of 2026-12-23, is 344 at its dearest now.
+**A trap in the tool:** `evilroom` opened by itself puts her out again at once, so its row (735 draws, 153 on LOW) is one frame of the changeover on the highway, not a place: played by hand the road there is 176–185. Not in the table.
+`roaddraws.js` = who asks for the highway's draws (`PEAK=1` = the dearest moment of a drive).
+
+## Slice 4 — the picture list (six towns and the highway, by the hour, ranked by eye; `looks.js`, `tees.js`)
+
+| rank | what was wrong | now |
+|---|---|---|
+| 1 | Across from every street that ends in a T the sidewalk had a hole as wide as that street: a bright square of lawn in the middle of Avenue J's sidewalk. 15 places in Midwood, 16 in Manhattan, 11 in Tel Aviv, 6 in Coney Island, 14 in Jerusalem (there stone on stone, hardly seen); none in Lakewood | the sidewalk and its kerb go on (`town/build.js › goesOn`), never over a road that continues, asked of every street (test `towncorners`: 32 T's, 153 roads). `3d/docs/qa/glowup6-corner.jpg` (before, now) |
+| 2 | Where two streets both end in one corner a notch of lawn stuck into the roadway (four corners in Midwood) | the asphalt goes round |
+| 2 | The white stop line was painted right through half of every zebra crossing (a "#") | it lies just before the zebra; the stop signs stand where they stood |
+| 3 | The big trees of Tel Aviv's boulevard, which she walks under, were nearly black from below at noon | light through the leaves, painted into the corners, no draw (`telaviv/streets.js › underLeaves`). At night they are still dark shapes. `glowup6-telaviv-trees.jpg` (before, now) |
+| – | Manhattan's empty slab in the measuring pictures | not a place: `X.town` sets her down beyond the last street. Real ways in come out of the tunnels |
+
+**A town that stayed in memory** (`banter/bubbles.js`): a finished speech bubble kept pointing at whoever had said the line, and a person of the town keeps the whole town (~40 MB) until that one of the five bubbles is used again. It hung on who spoke last, so `leakstown` was red only now and then; very likely the case `polish-engine.md` calls not explained. A bubble that is over lets go, and one whose speaker is no longer in the world is over (her own goodbye stays up). `leakstown` now gives five people of the town the last word before she leaves: red on the code before, every time it was tried (once).
+
+What didn't need anything: the highway at all hours, Coney Island, Jerusalem's streets (after the tram, slice 3), Lakewood, Midwood at night.

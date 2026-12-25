@@ -11,7 +11,6 @@ import { T, up } from "../path.js";
 import { home as field } from "../place.js";
 import { PAINT, SHIP, SITE } from "../data.js";
 import { Parts } from "../site/parts.js";
-import { stop as siteQuiet } from "../site/sound.js";
 import { DAWN, L, RIDE } from "./orbit-data.js";
 import { sunStep } from "./orbit.js";
 import { cabinSteps, HATCH, R as ROOM, SEAT } from "./cabin.js";
@@ -29,7 +28,7 @@ export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u =>
 export const tall = () => ctx.camera.aspect < 0.8, tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", SITE_ = () => ctx.space.debug.Site.siteDebug.R, night = () => (ctx.atmos && ctx.atmos.night) || 0;
 const TW = SITE.tower, PAD = SITE.pad, CAP = PAD.y + SHIP.capsuleY, FLOOR = -1.75, SIT = [-SEAT.x, SEAT.y - 0.62, SEAT.z + 0.05]; export const SEATED = SIT;
 
-css("spaceRide", `body.sp-ride .foot-goal, body.sp-ride #footPad, body.sp-ride #padHint, body.sp-ride #tripLabel, body.sp-ride:not(.sp-steer) #stickZone, body.sp-ride #skipBtn { display: none !important; }
+css("spaceRide", `body.sp-ride .foot-goal, body.sp-ride #footPad, body.sp-ride #padHint, body.sp-ride #tripLabel, body.sp-ride:not(.sp-steer) #stickZone, body.sp-ride #skipBtn { display: none !important; } body.sp-ride #stickZone span { visibility: hidden; }
 body.sp-ride #hud > *:not(#toasts):not(#banner):not(.bottom):not(#spOut) { opacity: 0; transition: opacity .6s; pointer-events: none; } body.sp-ride #pauseBtn { opacity: .55 !important; pointer-events: auto !important; }
 #spOut { position: fixed; z-index: 45; left: calc(max(12px, env(safe-area-inset-left)) + 2px); top: calc(max(12px, env(safe-area-inset-top)) + 2px); border: none; border-radius: 999px; padding: 8px 14px; background: rgba(20,16,30,.42); color: #fff; font: 700 14px var(--font); opacity: 0; pointer-events: none; transition: opacity .5s; -webkit-tap-highlight-color: transparent; }
 #spOut.on { opacity: .82; pointer-events: auto; } body.sp-ride #coachOn { display: none !important; }
@@ -83,10 +82,10 @@ function mate(r, dt) { const m = r.mate; if (!m || !m.act) return; const up = r.
 /** Somebody else's second of liftoff (friends on one rocket): o.pace() → the second it leaves on the shared clock, or "wait" (the count stands still, all in all no longer than HOLD), or nothing. */
 const HOLD = 20;
 function paced(r, dt) {
-    let v; try { v = r.pace(); } catch (e) { console.error("[space ride] pace", e); r.pace = null; return; } const wait = v === "wait"; if (!wait && !Number.isFinite(v)) return; const now = ctx.space.clock.now(), want = wait ? r.T - dt : now - v;
-    if (want < r.T - 0.04) { r.held = (r.held || 0) + dt; if (r.held > HOLD) { r.pace = null; return; } r.T = Math.max(r.T - dt, want); if (r.held > 3) once(r, "held", () => tz(r, L.tz.hold, 3)); }
-    else if (want > r.T + 0.04) r.T = r.T < -11.5 ? Math.min(want, -11.5) : Math.min(want, r.T + 0.3 * dt);
-    else if (!wait && Math.abs(r.t0 - v) > 0.01) { r.T = want; book(r); }
+    let v; try { v = r.pace(); } catch (e) { console.error("[space ride] pace", e); r.pace = null; return false; } const wait = v === "wait"; if (!wait && !Number.isFinite(v)) return false; const now = ctx.space.clock.now(), want = wait ? r.T - dt : now - v;
+    if (wait || want < r.T - 0.04) { r.held = (r.held || 0) + dt; if (r.held > HOLD) { r.pace = null; return false; } r.T = Math.max(r.T - dt, want); if (r.held > 3) once(r, "held", () => tz(r, L.tz.hold, 3)); return true; }
+    if (want > r.T + 0.04) { r.T = r.T < -11.5 ? Math.min(want, -11.5) : Math.min(want, r.T + 0.3 * dt); return true; }
+    r.T = want; r.held1 = r.held1 || Math.abs(r.t0 - v) > 0.01; return false;
 }
 
 // ── begin / end ──
@@ -94,19 +93,21 @@ export function start(o, done) {
     const F = ctx.foot.debug && ctx.foot.debug.F, me = ctx.foot.person, S = SITE_(); if (!F || !me || RD.on || !S.S || !S.ship) return false;
     const r = RD.on = Object.assign({ way: "test", role: "crew", quick: false }, o, { jobId: typeof o.job === "string" ? o.job : null, job: null, phase: "lift", t: 0, T: 0, F, me, S, hl: newLight(), ol: newLight(), lens: new Lens(), waits: [], said: new Set(), t0: 0, hushT: 0, shut: [0, 0, 0], stuck: 0, saw: [], secs: 0, orb: 0, trash: [], did: {}, done, near0: ctx.camera.near, far0: ctx.camera.far, exp0: ctx.renderer.toneMappingExposure, mem0: Object.assign({}, ctx.renderer.info.memory), prog0: ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0, longest: 0, night: night(), home: { x: F.pos.x, z: F.pos.z }, ship: new THREE.Group(), pr: { x: 0, y: 0, z: 0 }, spin: 0 });
     r.T = -(r.quick ? RIDE.beforeQuick : RIDE.before); r.liftT = r.quick ? RIDE.liftQuick : RIDE.lift; if (r.role === "stow") r.T = -22; clearLeft();
-    const ok = ctx.foot.script({ noPickups: true, get tap() { return !!r.word; }, get hand() { return !!r.word; }, get handWord() { return (r.word || "").replace(/^(Hold|Tap): /, "").slice(0, 14).toUpperCase(); }, footY: 0, update: (dt, P) => { try { return step(r, dt, P || {}); } catch (e) { console.error("[space ride]", e); finish(r, "abort"); return false; } }, camera: () => RD.on === r, abort: why => finish(r, "abort", why || "abort") });
-    if (!ok) { RD.on = null; return false; } r.offs = [hook("prerender", (dt, cam) => frame(r, dt, cam), -60), hook("prerenderView", (dt, cam) => frame(r, dt, cam), -60)];
+    const ok = ctx.foot.script({ noPickups: true, get tap() { return !!r.word; }, get hand() { return !!r.word; }, get handWord() { return (r.word || "").replace(/^(Hold|Tap): /, "").slice(0, 14).toUpperCase(); }, footY: 0, update: (dt, P) => { try { return step(r, dt, P || {}); } catch (e) { net.rescue(r, e); return RD.on === r; } }, camera: () => RD.on === r, abort: why => finish(r, "abort", why || "abort") });
+    if (!ok) { RD.on = null; return false; } const pic = (dt, cam) => { try { frame(r, dt, cam); r.badF = 0; } catch (e) { if ((r.badF = (r.badF || 0) + 1) > 2) { r.badF = 0; r.fault = e; } } }; r.offs = [hook("prerender", pic, -60), hook("prerenderView", pic, -60)];
     document.body.classList.add("sp-ride"); S.holds.add("ride"); ctx.space.site.hold("ride"); book(r); prepare(r).catch(e => { console.error("[space ride] prepare", e); r.broken = true; }); emit("space:board", { way: r.way, role: r.role, t0: r.t0 }); return true;
 }
 /** The clock everybody shares gets the second she leaves. */
-function book(r) { const c = ctx.space.clock; r.t0 = c.now() - r.T; c.book({ t0: r.t0, id: "ride", who: "Lulu", end: "go", crewed: true }); emit("space:book", { t0: r.t0 }); }
+function book(r) { const c = ctx.space.clock; r.t0 = r.told = c.now() - r.T; r.bk = c.book({ t0: r.t0, id: "ride", who: "Lulu", end: "go", crewed: true }); emit("space:book", { t0: r.t0 }); }
 export function finish(r, how = "home", why = "") {
-    if (RD.on !== r) return; RD.on = null; r.over = true; for (const q of r.waits.splice(0)) q(); for (const f of r.offs || []) f(); if (ctx.view && ctx.view.space) ctx.view = null; A.holdAll(false); Hum.stop(); Hum.give(); H.prompt(""); if (r.btn) r.btn.remove(); document.body.classList.remove("sp-ride", "sp-bare", "sp-steer", "sp-soft", "sp-look");
-    veil(r, false); if (r.fog0 && ctx.scene.fog && ctx.scene.fog.far === r.fogF) { ctx.scene.fog.near = r.fog0[0]; ctx.scene.fog.far = r.fog0[1]; } const cam = ctx.camera, S = r.S; cam.near = r.near0; cam.far = r.far0; cam.fov = 60; cam.updateProjectionMatrix(); ctx.renderer.toneMappingExposure = r.exp0; ctx.space.site.release("ride"); ctx.space.site.lift(0); if (r.T < 0) { ctx.space.clock.book(null); emit("space:book", { t0: null }); }
+    if (RD.on !== r) return; RD.on = null; r.over = true; for (const q of r.waits.splice(0)) q(); for (const f of r.offs || []) f(); if (ctx.view && ctx.view.space) ctx.view = null; document.body.classList.remove("sp-ride", "sp-bare", "sp-steer", "sp-soft", "sp-look"); if (r.btn) r.btn.remove();
+    const safe = f => { try { f(); } catch (e) { console.warn("[space ride] putting back", e); } };      // (one thing that won't go back must not keep the others)
+    safe(() => A.holdAll(false)); safe(() => Hum.stop()); safe(() => Hum.give()); safe(() => H.prompt("")); safe(() => veil(r, false));
+    if (r.fog0 && ctx.scene.fog && ctx.scene.fog.far === r.fogF) { ctx.scene.fog.near = r.fog0[0]; ctx.scene.fog.far = r.fog0[1]; } const cam = ctx.camera, S = r.S; cam.near = r.near0; cam.far = r.far0; cam.fov = 60; cam.updateProjectionMatrix(); ctx.renderer.toneMappingExposure = r.exp0; ctx.space.site.release("ride"); ctx.space.site.lift(0); if (r.T < 0) { ctx.space.clock.book(null); emit("space:book", { t0: null }); }
     if (ctx.foot.clearSay) for (const a of [r.head, r.cab && r.cab.speaker, r.her && r.her.obj]) if (a) ctx.foot.clearSay(a);
-    const free = () => { unseat(r); for (const x of r.trash) { try { x.dispose(); } catch (e) { console.error("[space ride] free", e); } } if (r.suit) r.suit.dispose(); if (r.her) { r.her.obj.removeFromParent(); if (r.her.dispose) r.her.dispose(); } if (r.cab) r.cab.dispose(); if (r.punch) { r.punch.traverse(m => { m.geometry.dispose(); m.material.dispose(); }); } if (r.curt) { r.curt.removeFromParent(); r.curt.geometry.dispose(); r.curt.material.dispose(); } if (r.pod) r.pod.dispose(); if (r.drop) r.drop.removeFromParent(); if (r.out) r.out.dispose(); r.ship.removeFromParent(); if (r.head) r.head.removeFromParent(); }; free();
-    if (S.ship) { S.ship.capsule.visible = true; S.ship.hatch(0); } if (r.land0) r.land0.dispose(); if (ctx.world && ctx.world.ground) ctx.world.ground.visible = true; r.me.obj.visible = true; if (r.F && r.F.pos) { const at = r.land || (how === "home" ? field(ctx.car ? ctx.car.s : 0) : null) || (S.f ? S.f.w(TW.x + 3.6, 0, TW.z + 5) : r.home); r.F.pos.set(at.x, 0, at.z); r.me.obj.position.set(at.x, 0, at.z); r.me.obj.rotation.set(0, at.h || 0, 0); if (r.land) { r.F.camYaw = at.h; const c = ctx.cam && ctx.cam.free; if (c) c.yaw = at.h; } } if (ctx.cam) { if (r.glide) ctx.cam.blend(r.glide); else ctx.cam.snap(); }
-    RD.last = { log: r.log, longest: r.longest, frames: r.frames, prog: [r.prog0, ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0], swapProg: r.swapProg, mem: [r.mem0, Object.assign({}, ctx.renderer.info.memory)] }; const res = r.T < 0 && how !== "home" ? null : { how, secs: Math.round(r.secs), saw: r.saw, job: r.job || null, walk: r.walk || null, vayter: r.vayter || 0, souvenir: r.souvenir || null, landed: r.landed || null }; if (r.done) r.done(res, why);
+    safe(() => unseat(r)); for (const x of r.trash) safe(() => x.dispose()); safe(() => r.suit && r.suit.dispose()); safe(() => { if (r.her) { r.her.obj.removeFromParent(); if (r.her.dispose) r.her.dispose(); } }); safe(() => r.cab && r.cab.dispose()); safe(() => { if (r.punch) r.punch.traverse(m => { m.geometry.dispose(); m.material.dispose(); }); }); safe(() => { if (r.curt) { r.curt.removeFromParent(); r.curt.geometry.dispose(); r.curt.material.dispose(); } }); safe(() => r.pod && r.pod.dispose()); safe(() => r.out && r.out.dispose()); for (const x of [r.drop, r.ship, r.head]) if (x) x.removeFromParent();
+    safe(() => { if (S.ship) { S.ship.capsule.visible = true; S.ship.hatch(0); } }); safe(() => r.land0 && r.land0.dispose()); if (ctx.world && ctx.world.ground) ctx.world.ground.visible = true; r.me.obj.visible = true; if (r.F && r.F.pos) { const at = r.land || (how === "home" ? field(ctx.car ? ctx.car.s : 0) : null) || (S.f ? S.f.w(TW.x + 3.6, 0, TW.z + 5) : r.home); r.F.pos.set(at.x, 0, at.z); r.me.obj.position.set(at.x, 0, at.z); r.me.obj.rotation.set(0, at.h || 0, 0); if (r.land) { r.F.camYaw = at.h; const c = ctx.cam && ctx.cam.free; if (c) c.yaw = at.h; } } if (ctx.cam) { if (r.glide) ctx.cam.blend(r.glide); else ctx.cam.snap(); }
+    RD.last = { nets: r.nets || [], log: r.log, longest: r.longest, frames: r.frames, prog: [r.prog0, ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0], swapProg: r.swapProg, mem: [r.mem0, Object.assign({}, ctx.renderer.info.memory)] }; const res = r.T < 0 && how !== "home" ? null : { how, secs: Math.round(r.secs), saw: r.saw, job: r.job || null, walk: r.walk || null, vayter: r.vayter || 0, souvenir: r.souvenir || null, landed: r.landed || null }; if (r.done) r.done(res, why);
 }
 
 // ── one frame of it: what happens ──
@@ -114,11 +115,16 @@ export const go = (r, p) => { r.phase = p; r.t = 0; };
 function step(r, dt, P) {
     if (RD.on !== r) return false; r.t += dt; r.secs += dt; r.P = P; r.hushT = Math.max(0, r.hushT - dt); r.longest = Math.max(r.longest, dt); if (r.waits.length) r.waits.shift()(); if (r.broken) { finish(r, "abort", "broken"); return false; }
     // the ride's own seconds: they stand still while she isn't strapped in, and everybody's clock follows
-    const wait = r.T < 0 && !r.strapped; r.T += dt; if (wait) r.T = Math.min(r.T, -RIDE.hold); else if (r.pace && r.T < T.wake) paced(r, dt); const off = ctx.space.clock.now() - r.t0 - r.T; if (r.T < T.gone && Math.abs(off) > (r.T < 0 ? 1.2 : 3)) book(r); else if (r.T < 40) r.T += clamp(off, -0.2, 0.2) * dt * 0.8;
-    up(r.T, r.pr); if (r.re) { const p = r.pr, e = r.re; p.flame = e.flame; p.shake = e.shake; p.white = 0; p.y = r.podY != null ? r.podY : 1e5; } PH[r.phase](r, dt, P); if (RD.on !== r) return false; sound(r, dt); things(r, dt);
-    if ((P.back || r.leave) && r.btnT) { r.leave = false; if (r.T < T.wake) { tz(r, L.tz.off, 3); finish(r, "off"); } else if (r.out && ctx.view) goHome(r); } r.me.obj.visible = !!r.mine; return RD.on === r;
+    const wait = r.T < 0 && !r.strapped; r.T += dt; let still = wait && r.T >= -RIDE.hold; if (wait) r.T = Math.min(r.T, -RIDE.hold); else if (r.pace && r.T < T.wake) still = paced(r, dt);
+    // while the count is held, liftoff moves along with the clock without a word to anybody; it is told once, when it runs again (or every few seconds while a strap takes its time)
+    const now = ctx.space.clock.now(); if (still) { r.t0 = now - r.T; if (r.bk) r.bk.t0 = r.t0; r.held1 = true; if (wait && r.t0 - r.told > 8) book(r); } else if (r.held1) { r.held1 = false; if (r.T < T.gone) book(r); }
+    const off = now - r.t0 - r.T; if (r.T < T.gone && Math.abs(off) > (r.T < 0 ? 1.2 : 3)) book(r); else if (r.T < 40) r.T += clamp(off, -0.2, 0.2) * dt * 0.8;
+    up(r.T, r.pr); if (r.re) { const p = r.pr, e = r.re; p.flame = e.flame; p.shake = e.shake; p.white = 0; p.y = r.podY != null ? r.podY : 1e5; } net.watch(r, dt); if (RD.on !== r) return false; PH[r.phase](r, dt, P); if (RD.on !== r) return false; sound(r, dt); things(r, dt);
+    if ((P.back || r.leave) && r.btnT) { r.leave = false; if (r.T < T.wake) { tz(r, L.tz.off, 3); finish(r, "off"); } else if (r.out && ctx.view && goHome(r) === false) r.leave = true; }      // (not from here: then as soon as it can)
+    r.me.obj.visible = !!r.mine; return RD.on === r;
 }
 let clearLeft = () => {}; export const setClear = f => { clearLeft = f; };
+const net = { watch() {}, rescue: r => finish(r, "abort") }; export const setNet = (watch, rescue) => { net.watch = watch; net.rescue = rescue; };
 let goHome = r => finish(r, "home");
 export const setHome = f => { goHome = f; };
 /** The things in the room and who sits there. */
@@ -139,7 +145,7 @@ function frame(r, dt, cam) {
         const H = r.hull || (S.ship && S.ship.capsule); if (!inSpace && H) { (r.hull ? r.pod.g : S.ship.obj).updateWorldMatrix(true, true); H.matrixWorld.decompose(r.cab.group.position, r.cab.group.quaternion, _s); r.cab.group.updateMatrixWorld(true); }
         light(r, inSpace); { const G = r.cab.glass, x = r.T; let w = r.whiteK != null ? r.whiteK : clamp(r.pr.white); if (r.whiteK == null && !r.re && x > 23 && x < 31) w = x < T.swap ? Math.max(w, 0.42 * sm((x - 23.8) / 1.9)) : x < T.cloud1 - 0.75 ? 1 : 1 - Math.pow(clamp((x - T.cloud1 + 0.75) / 0.55), 1.5); r.cov = w; G.uWhite.value = w; G.uGo.value = (G.uGo.value + (r.re ? -0.8 : 1) * dt * mix(1, 1.5, w)) % 400; } r.cab.group.visible = !!r.open;
     }
-    veil(r, !inSpace && r.eyeIn && r.inside); country(r, inSpace, cam); r.lens.shake = r.shake != null ? r.shake : r.inside ? r.pr.shake + (r.T < T.cut ? 0.45 * (r.cov || 0) : 0) : 0; r.lens.step(dt); r.lens.put(cam);
+    veil(r, !inSpace && r.eyeIn && r.inside); country(r, inSpace, cam); r.lens.shake = r.shake != null ? r.shake : r.inside ? r.pr.shake + (r.T < T.cut ? 0.45 * (r.cov || 0) : 0) : 0; r.lens.step(dt); r.lens.put(cam); if (r.skin) r.skin(cam);
     if (r.cab && r.open) {
         const d = _v.copy(cam.position).applyMatrix4(_m.copy(r.cab.group.matrixWorld).invert()).length(), inn = d < 3.62; r.eyeIn = inn; const H = r.hull || (S.ship && S.ship.capsule); if (H && !inSpace) H.visible = !inn; r.punch.visible = !inn && !inSpace; const near = r.hull && !inn ? clamp((d - 3.6) * 0.3, 0.05, 1) : inn || r.lens.frame === r.cab.group ? 0.05 : r.near0; if (Math.abs(cam.near - near) > 1e-4) { cam.near = near; cam.updateProjectionMatrix(); } r.cab.eye(cam); r.hl.uVR.value.copy(r.cab.L.uVR.value);
     } else if (!r.at && r.S.S) { eye(r.ol, cam, r.S.S.group); r.hl.uVR.value.copy(r.ol.uVR.value); }
@@ -198,7 +204,7 @@ const PH = {
         const G = r.cab.group;
         const w = r.w, q = WAY[Math.min(w.i, WAY.length - 1)], dx = q[0] - w.x, dz = q[1] - w.z, d = Math.hypot(dx, dz); if (w.i < WAY.length) { const v = 1.5 * dt; if (d < Math.max(0.05, v)) w.i++; else { w.x += dx / d * v; w.z += dz / d * v; const yaw = Math.atan2(dx, dz); w.yaw += Math.atan2(Math.sin(yaw - w.yaw), Math.cos(yaw - w.yaw)) * (1 - Math.exp(-dt * 7)); } p.obj.position.set(w.x, FLOOR + (w.x > 3 ? 0.02 : 0) + 0.10 * clamp(1 - Math.abs(w.x - 3.1) * 2), w.z).applyMatrix4(G.matrixWorld); p.obj.rotation.set(0, r.S.f.h + w.yaw, 0); p.update(dt, { walk: 1.5 }); if (w.x < 2.9) { r.inside = true; once(r, "in", () => { emit("space:inside", {}); lulu(r, L.inside, 2.6); }); } }
         else { if (p.obj.parent !== G) { G.add(p.obj); p.obj.position.set(w.x, FLOOR, w.z); p.obj.rotation.set(0, w.yaw, 0); } w.sit += dt; const u = sm(w.sit / 0.95); w.yaw += Math.atan2(Math.sin(Math.PI - w.yaw), Math.cos(Math.PI - w.yaw)) * (1 - Math.exp(-dt * 8)); p.obj.rotation.set(0, w.yaw, 0); p.obj.position.set(mix(w.x, SIT[0], u), mix(FLOOR, SIT[1], u), mix(w.z, SIT[2], u)); if (!r.seated) { r.seated = true; r.act.set("sit", 0, 40); r.act.snap(); r.act.stiff = 40; } }
-        if (w.x < 2.0 && r.thru && r.lens.c.x < 2.6) { r.swing = Math.min(1, (r.swing || 0) + dt / 1.1); r.cab.swing(1 - sm(r.swing)); if (r.swing >= 1) r.S.ship.hatch(0); if (r.swing >= 1) once(r, "shut", () => { Hum.thunk(0.3); rumble(0.4, 0.5, 120); r.sealed = true; tz(r, one(L.tz.in), 3.4); }); }
+        if (w.x < 2.0 && ((r.thru && r.lens.c.x < 2.6) || w.sit > 3)) { r.swing = Math.min(1, (r.swing || 0) + dt / 1.1); r.cab.swing(1 - sm(r.swing)); if (r.swing >= 1) r.S.ship.hatch(0); if (r.swing >= 1) once(r, "shut", () => { Hum.thunk(0.3); rumble(0.4, 0.5, 120); r.sealed = true; tz(r, one(L.tz.in), 3.4); }); }
         const c = r.lens.c; r.lens.in(r.cab.group); r.lens.reach = [0.45, 0.3]; r.lens.hand(dt); if (!r.eyeIn && !r.thru) { r.lens.shot([w.x < 2.6 ? 3.1 : 4.6, -0.42, -0.05], [w.x < 2.4 ? 0.4 : 1.6, -0.75, -0.3], t ? 66 : 60, 2.6); } else { r.thru = true; if (c.x > 2.7) r.lens.shot([2.2, -0.25, -0.35], [-0.4, -0.65, 0.1], t ? 70 : 62, 2.8); else { const Z = SHOT.straps(t); if (w.i < WAY.length) Z[1] = [w.x, -0.62, w.z]; r.lens.shot(...Z, 1.8); } } door(r, L.out);
         if (w.sit > 1.1 && r.sealed) go(r, "straps");
     },
@@ -246,10 +252,10 @@ export const phases = PH;
 /** Where she is and where the sun is, now. */
 export function sky(r, dt = 0) { const s = r.sun || (r.sun = { a: DAWN.day - 1.35 * r.night, v: 0, side: 0.62, go: 0, to: null, run: false }); sunStep(s, dt, r.rate || 1); r.out.at(r.orb, r.T, r.night, s.a, s.side); }
 /** She is in orbit: Earth turns, the room leans the way it leans. */
-export function orbit(r, dt) { r.orb += dt * (r.rate || 1); sky(r, dt); const pitch = r.lean != null ? r.lean : r.pr.pitch, k = Math.min(1, dt * 0.5); if (r.roll) r.out.room.rotation.x = -pitch - r.roll; else r.out.room.rotation.x += (-pitch - r.out.room.rotation.x) * k; const b = r.T - T.part; if (b >= 0 && b < 42) { once(r, "part", () => emit("space:part", {})); r.out.booster(r.S.ship, b); } }
+export function orbit(r, dt) { r.orb += dt * Math.min(1.6, r.rate || 1); sky(r, dt); const pitch = r.lean != null ? r.lean : r.pr.pitch, k = Math.min(1, dt * 0.5); if (r.roll) r.out.room.rotation.x = -pitch - r.roll; else r.out.room.rotation.x += (-pitch - r.out.room.rotation.x) * k; const b = r.T - T.part; if (b >= 0 && b < 42) { once(r, "part", () => emit("space:part", {})); r.out.booster(r.S.ship, b); } }
 /** ☁️ In the white: the same room, the same people, the same camera, in another scene. */
 function swap(r) {
-    const P0 = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; r.out.room.rotation.x = -r.pr.pitch; r.orb = 0.01; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; siteQuiet();
+    const P0 = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; r.out.room.rotation.x = -r.pr.pitch; r.orb = 0.01; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; Hum.hush();
     ctx.view = { space: true, scene: r.out.scene, camera: ctx.camera, frame: () => {} }; r.exp = ctx.renderer.toneMappingExposure; r.swapProg = [P0, 0]; emit("space:orbit", {}); }
 function cutNow(r) { Hum.cut(); r.cab.pencil.v.set(0.10, 0.34, 0.12); r.hushT = RIDE.silence; if (ctx.foot.clearSay) { ctx.foot.clearSay(r.head); ctx.foot.clearSay(r.cab.speaker); } setTimeout(() => { if (RD.on === r && r.phase === "hush" && r.t < RIDE.silence) A.holdAll(true); }, 40); r.swapProg[1] = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; }
 
@@ -259,7 +265,7 @@ export const SHOT = {
     count: t => (t ? [[-0.30, 0.10, -1.42], [-0.60, -0.28, 0.42], 56] : [[0.30, 0.10, -1.35], [-0.38, -0.26, 0.5], 50]),
     face: (t, x) => (t ? [[-0.38, 0.22, -1.62], [-0.60, -0.18, 0.42], 60] : [[0.55, 0.22, -1.52], [-0.30, -0.12, 0.42], 54]),
     /** out of her own eyes: her two gloves, the pencil on its string, the window */
-    glass: t => (t ? [[-0.62, 0.0, 0.42], [-0.42, -1.10, -3.0], 82] : [[-0.60, 0.04, 0.36], [-0.34, -1.20, -3.0], 74]),
+    glass: t => (t ? [[-0.62, 0.0, 0.42], [-0.42, -1.10, -3.0], 82] : [[-0.60, 0.04, 0.36], [-0.34, -1.34, -3.0], 74]),
     wonder: t => (t ? [[0.02, 0.36, -1.55], [-0.62, -0.10, 0.42], 60] : [[0.55, 0.40, -1.55], [-0.52, -0.02, 0.42], 54]),
     rise: t => (t ? [[1.62, 0.50, 0.75], [-0.62, -0.20, -0.35], 66] : [[1.75, 0.55, 0.95], [-0.45, -0.05, -0.55], 58]),
     window: t => (t ? [[0.12, 0.46, -2.12], [0.05, 0.225, -3.1], 75] : [[0.13, 0.32, -1.24], [0.06, 0.25, -3.1], 57]),

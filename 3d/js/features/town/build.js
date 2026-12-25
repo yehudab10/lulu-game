@@ -241,6 +241,21 @@ export function* buildTownSteps(def) {
                 else for (let u = m0; u < m1 - 1; u += 6) laneLine(marks, st, u, Math.min(m1, u + 3), off, w, color, strip);
             }
         }
+        // (two streets that both end in one corner: the road goes right round it. A corner of lawn stuck into the roadway between their two square ends)
+        for (const [c, dir, end] of [[cr[0], 1, a0], [cr[n - 1], -1, a1]]) {
+            if (!c || Math.abs(c.a - end) > 14) continue; const o = PL.STREETS[c.node.ns === st.id ? c.node.ew : c.node.ns], oa = nodeAlong(o, c.node); if (Math.min(Math.abs(oa - o.a0), Math.abs(oa - o.a1)) > 14) continue;
+            const L = stretchEnd(st, c, dir, -st.curb, q => q.curb), R_ = stretchEnd(st, c, dir, st.curb, q => q.curb); if ((end - Math.min(L, R_)) * dir <= 0.05 && (end - Math.max(L, R_)) * dir <= 0.05) continue;
+            if (dir > 0) strip(asphalt, st, Math.min(L, end), end, -st.curb, st.curb, 0.03, null, Math.min(R_, end), end); else strip(asphalt, st, end, Math.max(L, end), -st.curb, st.curb, 0.03, null, end, Math.max(R_, end));
+        }
+        // (a side street that ENDS here, a T: the sidewalk across from it goes on. It was cut there too, as wide as the street that isn't there: a square of lawn in
+        //  the middle of Avenue J's sidewalk; ci/glowup6)
+        for (const c of cr) for (const side of [-1, 1]) {
+            if (goesOn(st, c, side, def)) continue;
+            const dA = side * st.outer, dB = side * (def.paveToFronts ? st.front + 0.8 : st.walk), E = (dir, d) => stretchEnd(st, c, dir, d, o => o.outer), u0 = E(1, dA), u1 = E(-1, dA);
+            if (!(u1 - u0 > 1) || u1 - u0 > 60) continue;
+            strip(walks, st, u0, u1, dA, dB, 0.045, null, E(1, dB), E(-1, dB)); (T.tees || (T.tees = [])).push({ st: st.id, a: c.a, side });
+            const cp = streetPoint(st, (u0 + u1) / 2, side * (st.outer + 0.08), {}), g = new THREE.BoxGeometry(0.18, 0.12, u1 - u0); g.rotateY(st.h); g.translate(cp.x, 0.06, cp.z); addColored(merge, g, "#B8B4AC", cp.x, cp.z, "flat");
+        }
         yield "ground@201";
     }
     // the boulevard's malls + service roads, frontage strips, the skyline (landmarks.js) — they add to these lists
@@ -270,7 +285,7 @@ export function* buildTownSteps(def) {
                 }
                 if (def.noStops || !stopsAt(st, n) || (st.oneway && dir !== st.oneway)) continue;      // (a town with no cars: no stop signs)
                 const dA = dir * 0.4, dB = dir * (st.curb - 0.2);
-                const uA = cutAt(st, n, dir, dA, cs.outer + 2), uB = cutAt(st, n, dir, dB, cs.outer + 2);
+                const uA = cutAt(st, n, dir, dA, cs.outer + 3.4), uB = cutAt(st, n, dir, dB, cs.outer + 3.4);          // (painted just before the zebra: it ran right through it, "#"; `along`, the stop sign's place, is where it was; ci/glowup6)
                 strip(marks, st, uA - 0.25, uA + 0.25, dA, dB, 0.041, "#F2F2EE", uB - 0.25, uB + 0.25);
                 T.stops.push({ street: st.id, dir, along, node: n, na });
             }
@@ -970,6 +985,13 @@ export function lotSpot(spot) {
         return lotSpotOf(fr, fr.len / 2 + (uses[kind].u || 0), Object.assign({ dims: uses[kind].dims }, uses[kind]));
     }
     return null;
+}
+/** Does the street crossing st at c go on past st's `side`? (Where the town meets the interchange's road, and at a traffic circle: yes, that ground is somebody else's.) */
+function goesOn(st, c, side, def) {
+    const o = PL.STREETS[c.node.ns === st.id ? c.node.ew : c.node.ns]; if (!o || PL.circle && Math.hypot(PL.circle.x - c.node.x, PL.circle.z - c.node.z) < 30 || st.boulevard || o.boulevard) return true;
+    const p = streetPoint(st, c.a, side * (st.outer + 4), {}), q = streetCoords(o, p.x, p.z, {}); if (q.along > o.a0 - 1 && q.along < o.a1 + 1) return true;
+    for (const w of PL.STREETS) { if (w === st || w === o) continue; const k = streetCoords(w, p.x, p.z, {}); if (Math.abs(k.d) < w.outer + 1 && k.along > w.a0 - 1 && k.along < w.a1 + 1) return true; }          // (two streets from either side that meet here: Dizengoff Square)
+    const e = def.entry && street(def.entry.street); return !!e && e.id === o.id && Math.abs(q.along - (def.entry.dir === -1 ? o.a1 : o.a0)) < 40;
 }
 /** The storefront models whose fronts are paved to the sidewalk (ci/lookpass). */
 const PAVE_SHOPS = /^(town_mw_store|town_mw_bakery|town_shop|town_pizza)$/;

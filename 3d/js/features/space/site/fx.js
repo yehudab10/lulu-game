@@ -4,12 +4,14 @@ import * as THREE from "three";
 
 // ── the noise: one small tile for all of it (R: soft, G: finer, B: stretched) ──
 let NOISE = null;
-export function noise() {
-    if (NOISE) return NOISE; const N = 128, d = new Uint8Array(N * N * 4); let a = 90210; const R = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export function noise() { if (!NOISE) for (const q = noiseSteps(); !q.next().done;); return NOISE; }
+/** The same, a layer a step: for whoever has the time. */
+export function* noiseSteps() {
+    if (NOISE) return; const N = 128, d = new Uint8Array(N * N * 4); let a = 90210; const R = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const layer = (cx, cy) => { const g = new Float32Array(cx * cy).map(R), o = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * cx, v = y / N * cy, i = u | 0, j = v | 0, f = u - i, h = v - j, p = f * f * (3 - 2 * f), q = h * h * (3 - 2 * h), at = (m, n) => g[(n % cy) * cx + (m % cx)]; o[y * N + x] = (at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q; } return o; };
-    const L = [layer(4, 4), layer(8, 8), layer(16, 16), layer(32, 32), layer(32, 8), layer(16, 4)];
+    const L = []; for (const [cx, cy] of [[4, 4], [8, 8], [16, 16], [32, 32], [32, 8], [16, 4]]) { L.push(layer(cx, cy)); yield; } if (NOISE) return;
     for (let i = 0; i < N * N; i++) { d[i * 4] = 255 * (L[0][i] * 0.5 + L[1][i] * 0.28 + L[2][i] * 0.15 + L[3][i] * 0.07); d[i * 4 + 1] = 255 * (L[1][i] * 0.45 + L[2][i] * 0.33 + L[3][i] * 0.22); d[i * 4 + 2] = 255 * (L[5][i] * 0.6 + L[4][i] * 0.4); d[i * 4 + 3] = 255; }
-    NOISE = new THREE.DataTexture(d, N, N); NOISE.wrapS = NOISE.wrapT = THREE.RepeatWrapping; NOISE.magFilter = THREE.LinearFilter; NOISE.minFilter = THREE.LinearMipmapLinearFilter; NOISE.generateMipmaps = true; NOISE.needsUpdate = true; return NOISE;
+    yield; if (NOISE) return; NOISE = new THREE.DataTexture(d, N, N); NOISE.wrapS = NOISE.wrapT = THREE.RepeatWrapping; NOISE.magFilter = THREE.LinearFilter; NOISE.minFilter = THREE.LinearMipmapLinearFilter; NOISE.generateMipmaps = true; NOISE.needsUpdate = true;
 }
 
 // ── puffs: soft round clouds, lit from the sun's side, warm on the side of the fire. One draw however many. ──
@@ -17,7 +19,7 @@ export function noise() {
 const PV = /* glsl */`
 attribute vec4 aP; attribute vec4 aV; attribute vec4 aL; attribute vec3 aS;
 uniform float uT, uLoop, uDrag, uLift, uFloor, uAmount, uFar; uniform vec3 uWind, uFire; uniform float uFireR, uFireK, uPitch;
-varying vec2 vQ; varying float vA, vSeed, vHot, vAge; varying vec3 vR, vU, vF;
+varying vec2 vQ; varying float vA, vSeed, vHot, vAge, vUp; varying vec3 vR, vU, vF;
 #include <fog_pars_vertex>
 void main() {
     float t = uT - aL.x, life = aL.y; if (uLoop > 0.0) t = mod(t, life);
@@ -27,6 +29,7 @@ void main() {
     vA = on * smoothstep(0.0, min(0.07, 0.7 / life), a) * (1.0 - smoothstep(aS.z, 1.0, a)); vSeed = aL.z; vAge = a;
     vec4 w = modelMatrix * vec4(c, 1.0); float df = distance(c, uFire); vHot = uFireK * exp(-df * df / (uFireR * uFireR));
     vec4 mvPosition = viewMatrix * w; float r = aL.z * 6.283 + (aL.w - 0.5) * t * 0.18, cs = cos(r), sn = sin(r); vQ = position.xy * 2.0; vec2 q = vec2(position.x * cs - position.y * sn, position.x * sn + position.y * cs);
+    { vec2 co = q * size * vec2(1.0, uPitch); vUp = uFloor < -999.0 ? 1.0 : (w.y + dot(viewMatrix[1].xy, co)) / clamp(size * 0.34, 0.8, 4.2); }      // (how high this corner is over the grass: the cloud lies down on it, it isn't cut off by it)
     size *= on; if (uFar > 0.0) { float ff = uFar / max(uFar, length(mvPosition.xyz)); mvPosition.xyz *= ff; size *= ff; } mvPosition.xy += q * size * vec2(1.0, uPitch);
     vR = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]); vU = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]); vF = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
     vec3 R0 = vR * cs + vU * sn, U0 = vU * cs - vR * sn; vR = R0; vU = U0;
@@ -34,12 +37,12 @@ void main() {
     #include <fog_vertex>
 }`;
 const PF = /* glsl */`
-uniform sampler2D uNoise; uniform vec3 uSun, uLit, uShade, uHot, uTint; uniform float uSoft, uT, uAlpha, uFogK, uFlat; varying vec2 vQ; varying float vA, vSeed, vHot, vAge; varying vec3 vR, vU, vF;
+uniform sampler2D uNoise; uniform vec3 uSun, uLit, uShade, uHot, uTint; uniform float uSoft, uT, uAlpha, uFogK, uFlat; varying vec2 vQ; varying float vA, vSeed, vHot, vAge, vUp; varying vec3 vR, vU, vF;
 #include <fog_pars_fragment>
 void main() {
     float r2 = dot(vQ, vQ); if (r2 > 1.0 || vA < 0.004) discard;
     vec2 q = vQ * 0.21 + vec2(vSeed * 7.13, vSeed * 3.71); float n = texture2D(uNoise, q + vec2(0.0, uT * 0.004)).r, m = texture2D(uNoise, q * 2.3 - vec2(uT * 0.006, 0.0)).g;
-    float body = 1.0 - r2, d = body * 1.25 + (n - 0.5) * 1.5 + (m - 0.5) * 0.55 - 0.16 - vAge * 0.22; float a = smoothstep(0.0, uSoft, d) * smoothstep(0.0, 0.16, body); if (a < 0.004) discard;
+    float body = 1.0 - r2, d = body * 1.25 + (n - 0.5) * 1.5 + (m - 0.5) * 0.55 - 0.16 - vAge * 0.22; float a = smoothstep(0.0, uSoft, d) * smoothstep(0.0, 0.16, body) * smoothstep(0.0, 1.0, vUp - (n - 0.42) * 1.5); if (a < 0.004) discard;
     vec3 nn = normalize(vR * (vQ.x + (n - 0.5) * 1.3) + vU * (vQ.y + (m - 0.5) * 1.3) + vF * sqrt(max(0.05, body)));
     float l = dot(nn, uSun) * 0.5 + 0.5; l = mix(l, 0.75, uFlat); vec3 c = mix(uShade, uLit, l * l * (3.0 - 2.0 * l)) * uTint; c *= 0.86 + 0.28 * m;
     c += uHot * vHot * (0.35 + 0.65 * m) * (0.55 + 0.45 * clamp(-nn.y + 0.4, 0.0, 1.0));

@@ -50,7 +50,7 @@ void main() {
 #else
         vec4 det2 = det;
 #endif
-        float f0 = pic(tForm, u, ux, uy).r, polar = smoothstep(0.80, 0.97, abs(q.y)), fm = f0 + (fine - 0.5) * 0.085 * smoothstep(0.96, 0.80, abs(q.y)), soft = 0.010 + 0.075 * polar, land = smoothstep(0.5 - soft, 0.5 + soft, fm), high = clamp((fm - 0.7) / 0.3, 0.0, 1.0);
+        float f0 = pic(tForm, u, ux, uy).r, polar = smoothstep(0.80, 0.97, abs(q.y)), fm = f0 + (fine - 0.5) * 0.125 * smoothstep(0.96, 0.80, abs(q.y)), soft = 0.010 + 0.075 * polar, land = smoothstep(0.5 - soft, 0.5 + soft, fm), high = clamp((fm - 0.7) / 0.3, 0.0, 1.0);
         vec3 east = normalize(cross(vec3(0.0, 1.0, 0.0), q) + 1e-5), north = cross(q, east), ls = uM * uSun, lv = uM * d;
         // clouds: a shell a little higher, so they slide over the ground, and their shadow lies where the sun puts it
         vec3 qc = q; { float ic2 = AIRC * AIRC - ip * ip; vec3 pc = pp - d * sqrt(max(0.0, ic2)); qc = uM * normalize(pc); } float ca = uTurn; vec3 qr = vec3(qc.x * cos(ca) + qc.z * sin(ca), qc.y, qc.z * cos(ca) - qc.x * sin(ca)); vec2 uc = ball(qr), cx, cy; grads(uc, cx, cy);

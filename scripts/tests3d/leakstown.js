@@ -25,6 +25,8 @@ module.exports = Object.assign({ name: "leakstown", async run(t) {
   const b = await P.snap(); console.log(`   Midwood, + ${MIN} min: ` + P.line(b));
   probe.judge(t, b, "Midwood");
   probe.flat(t, a, b, "round Midwood");
+  // (somebody of the town has the last word as she leaves: a bubble that is over must not hold on to who said it, and so to the whole town)
+  await t.L(`Promise.all([import("./js/features/banter/bubbles.js")]).then(([B]) => { const T = __lulu3d.ctx.town.debug.S.T, o = new __lulu3d.ctx.THREE.Object3D(); T.root.add(o); for (let i = 0; i < 5; i++) { const q = o.clone(); T.root.add(q); B.npcBubble("Nu?", q, { dur: 0.3, own: true }); } return true; })`); await t.frames(20);
   // the town itself, once she's out: nobody holds it (ci/polish-engine: a jam's lamp posts and the town's own road chunk kept all of Midwood, ~40 MB)
   await t.game(`(window.__was = new WeakRef(ctx.town.debug.S.T.root), ctx.town.debug.S.T.root.name = "DEADTOWN", ctx.foot.active && ctx.foot.end("car"), ctx.town.leave("reset"), true)`);
   await t.until(`!__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "out of Midwood", 30000); await t.frames(30); await P.snap(); await t.frames(5); await P.snap();
