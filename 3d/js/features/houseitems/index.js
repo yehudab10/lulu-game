@@ -49,7 +49,7 @@ const CARRY = [], carried = () => CARRY.filter(d => { try { return d.on(); } cat
 const ext = () => { const d = R.ext ? carried().find(x => x.id === R.ext) : null; if (R.ext && !d) R.ext = ""; return d || null; };
 const cur = () => (!R.ext && !S.away && S.hand < S.bag.length ? S.bag[S.hand] : null);
 const pocketed = () => !!(!R.ext && S.away && S.bag.length);
-const pepperN = () => { try { return shared.get().pepperSpray | 0; } catch (e) { return 0; } };
+const pepperN = () => { try { return shared.peek().pepperSpray | 0; } catch (e) { return 0; } };
 const plain = () => S.bag.length + (pepperN() > 0 ? 1 : 0), slots = () => plain() + carried().length;
 const driving = () => !!(ctx.state === "playing" && ctx.car && !(ctx.foot && ctx.foot.active));
 
