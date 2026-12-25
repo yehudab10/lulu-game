@@ -209,8 +209,9 @@ function beams() {
     const m = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } }, vertexShader: "attribute float aK; varying float vK; varying vec3 vN, vV; void main() { vK = aK; vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }", fragmentShader: "uniform float uK; varying float vK; varying vec3 vN, vV; void main() { float f = abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(vec3(1.0, 0.92, 0.74) * uK * vK * vK * f * f * f * 0.24, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, name: "SpaceBeams" }), q = new THREE.Mesh(g, m); q.name = "Space_beams"; q.renderOrder = 4; q.visible = false; return q;
 }
 
-export function* steps(tier = "medium") {
-    noise(); yield; const own = [], mats = { thing: siteMat("thing"), ground: siteMat("ground"), flag: siteMat("flag", { side: THREE.DoubleSide }) }, todo = [], sheet = boards(undefined, todo); mats.sign = siteMat("sign", { map: sheet }); const S = { solid: [] }, group = new THREE.Group(), W = {}; group.name = "Schlep_X"; group.matrixAutoUpdate = true;
+/** warmIn: the scene it will stand in: its shaders are made while it is being built (core/warm.js). */
+export function* steps(tier = "medium", warmIn = null) {
+    noise(); yield; const own = [], mats = { thing: siteMat("thing"), ground: siteMat("ground"), flag: siteMat("flag", { side: THREE.DoubleSide }) }, todo = [], sheet = boards(undefined, todo); mats.sign = siteMat("sign", { map: sheet }); const S = { solid: [] }, group = new THREE.Group(), W = {}; group.name = "Schlep_X"; group.matrixAutoUpdate = true; if (warmIn) group.userData.warmIn = warmIn;
     const mesh = (g, m, name, cast = true) => { const q = new THREE.Mesh(g, m); own.push(g); q.name = name; q.castShadow = cast; q.receiveShadow = true; group.add(q); return q; }, F = [], D = [], T = new Boards(), Q = new Boards(), I = new Parts();
     // (each piece is put together by itself, then the whole: no step makes more than one thing)
     const lean = tier === "low", q = lean ? 0.55 : tier === "high" ? 1.25 : 1; yield; for (let i = 0; i < todo.length; i += 2) { todo[i](); if (todo[i + 1]) todo[i + 1](); yield; }
