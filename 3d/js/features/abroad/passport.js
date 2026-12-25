@@ -51,7 +51,7 @@ addWindowHook("permits", async (rt, who, name, how) => {
     if (rt.disposed || k < 0 || k > 1) return true;
     const r = applyPassport({ expedite: k === 1, photo: ph });
     if (!r.ok) { await rt.say(name, "The machine says your card says no. The machine is never wrong. Except about everything else.", o); return true; }
-    await rt.say(name, k === 1 ? `Expedited. ${PASSPORT.expediteMins} minutes. It'll come to your phone — the 📘 in Messages › ✈️ TKA.` : `${PASSPORT.days} days. Business days. Ours, not yours.`, o);
+    await rt.say(name, k === 1 ? `Expedited. ${PASSPORT.expediteMins} minutes. It'll come to your phone — the 📘 in My stuff › ✈️ TKA.` : `${PASSPORT.days} days. Business days. Ours, not yours.`, o);
     return true;
 }, 5, () => {
     if (!SWITCH.on || !(ctx.region && !ctx.region.abroad)) return null;

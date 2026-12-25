@@ -73,7 +73,7 @@ export const LINES = {
     lose: ["Nothing. The silver was the best part.", "Not a winner. \"Next time,\" says the card, smugly.", "Nope. Somewhere, a kugel laughs.", "Nothing. Still — she scratched it beautifully."],
     big: w => `🏛️ ${w}! That's a big one — claim it at City Hall (the Taxes window).`,
     keep: "She folds it into her bag. It'll wait — scratch it at any lotto machine.",
-    drawBought: (nums, when) => `🌙 Kvetch 5 — her numbers: ${nums}. Drawn ${when}. The 📱 shows it live (💬 Messages › 🎟️).`,
+    drawBought: (nums, when) => `🌙 Kvetch 5 — her numbers: ${nums}. Drawn ${when}. The 📱 shows it live (🔑 My stuff › 🎟️).`,
     checked: (n, w) => w ? `🧾 ${n} ticket${n === 1 ? "" : "s"} checked — +${w} paid. The machine prints a receipt the length of a tallis bag.` : `🧾 ${n} ticket${n === 1 ? "" : "s"} checked. Nothing this time. The machine is sorry. (It isn't.)`,
     // 🏛️ City Hall
     claimOpts: (w, fee) => [`🎟️ Claim ${w} (${fee} goes to the city)`, "💬 Never mind"],

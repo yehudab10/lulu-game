@@ -11,7 +11,38 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 6. **Yom Tov in Israel by America's calendar**: shut on America's second day (nobody there keeps it), open on the evening it came in. Now one day, by Israel's candles and stars. (`jerusalem/clock.js › chagDay`; check: `ilround`)
 7. **"It's Shabbos, motek" on Yom Tov**: the sergeant, the building site, Kilometer 101, the Dead Sea, the hotels, the shuk, the sem. (`clock.js › restSay`; same check)
 8. A standby who had just won her seat: the doors could close on her while she read it. (`jfk.js`)
+9. **A van she was taken out of (a friend's JOIN, the police) never ended**: every other van in the country refused her from then on. (`sherut/index.js`, `street.js`; check: `sherut`)
+10. **The little car's dash stayed on the glass** when the road ended some other way. (`rental/drive.js`; check: `rentalreload`)
+11. **Nothing on a phone said how to get up**: a bench, the sea wall, a sunbed, the fountain, a see-saw, a lamp post, a bus, a tram, at home and abroad. The ✋ stays and says GET UP / GET OFF / STAY ON. The swing and the hopscotch had nothing at all to press: PUMP, HOP. (`useit/*`; checks: `useit`, `useitplay`)
+12. In an airport line the lens looked at her back and the queue stood under the words: it looks up the line now. (`abroad/line.js`; `abroad`)
+13. The dark travel card could stay over the title screen. (`abroad/kit.js`)
+14. Side jobs and the Parking Challenge told her to go out driving while she stood in Tel Aviv; Contacts said "On the road" there. (`phone/apps.js`, `onegame/index.js`, `community/calls.js`)
+15. On a Shabbos morning at the beach she said "Friday on the beach". (`telaviv/night.js`; check: `telaviv`)
+16. Words: the terminal doors' ✋ had none (GO IN), "Messages" named for two rows that live in "My stuff", a beach line at the wrong hour.
+17. **With a friend at the beach:** having a swim she stood ON the sea on the other's screen; on a rented scooter she ran at nine metres a second on nothing. (`telaviv/beach.js › sunk`, `scooter.js › pals`, `party/remote.js › poseWalker`; check: `abroadjoin`)
 
 ## Feature by feature (played how · found)
 | feature | played | found |
 |---|---|---|
+| airport | JFK end to end on a phone: her car parked off the highway, check-in, security, passport, gate, home again with Ima · every ✋ in the terminal (32) and Ben Gurion's hall with random answers · pulled out in the middle of each | 12, 16 |
+| arrivals | landing at home and in Israel, Ima at the doors | nothing |
+| abroad | tickets, missed, standby, deported, stowed away, reload at every step, 0 coins (the way home is always free) | 1, 2, 8, 12, 13 |
+| hotel | lobby (46 ✋), the plane, the room (service, robe, window, night, breakfast), the pool, the lift, leaving in the robe, landscape phone | nothing |
+| ilhotel | all five houses, the desk on Shabbos and Yom Tov, reload in each | 7 |
+| telaviv | every ✋ on the street to its end, sunbeds, wall, fountain, scooter (hop off, doors, sitting, sand), ten corners by day / night / rain / Shabbos | 11, 15 |
+| jerusalem | every ✋ on the street to its end, tour, shuk, the wall, ten corners by day / night / snow / Shabbos, reload | 6, 7, 11 |
+| ilstreet | stands, shops, snowman, sneaking, interrupted | nothing |
+| ilbeach | chairs business on a phone, interrupted | 16 |
+| iltrouble | station, sergeant, scrubbing, every answer | 7 |
+| guys | calls, carrying, posts: read + the tests | nothing |
+| misrad | every ✋, his chair, pulled out | nothing left after 7 |
+| km101 | every ✋, the meal, reload inside | 7 |
+| deadsea | floating, mud, paper, kiosk, reload | 7 |
+| rental | both ways on a phone, upright and wide, every stop, reload on the road and at the desk, Shabbos | 3, 4, 5, 10 |
+| sherut | all routes, pulled into it from the middle of every ✋ in both cities, taken out of it | 9 |
+| onpaper | Kobi, the columns, moving in, the elevator and the tank on a phone, left alone, pulled out | 7 |
+| sem | main house and dorm, every ✋, Shabbos | 7 |
+| dinner | What There Is: the long meal to its end, pulled out | nothing |
+| useit | with Israel's seats | 11 |
+
+Not yet: accounts, adspend, alive, animals, apps, appschool, arcade, artblock, atmos, bank, banter, bigidea, bigjobs, bigshot, bossnap, broadway, bugreport, bunker, buzz, calm, cameos, cameras, campus, carcare, cardoors, careers, cars, casino, chopper, cinema, cityhall, clothes, coach, comedy, community, computer, coney, coneypark, connect, corporate, crime, dealers, decor, dina, dmv, drlulu, dualsense, earn, estate, evil, exits, family, farm, fedprison, feds, feel, finance, foot, fresh, friends, fuel, gala, gallery, garage, gone, goodfor, hands, heist, highlife, highwaylook, homes, horizon, houseitems, hungry, hustle, impound, install, insure, interiors, ipo, jewels, journey, kugel, landlady, landmarks, lanes, latelulu, law, life, looktest, lottery, lulu, manhattan, market, memory, meta, missing, moves, multiplayer, native, netping, nozoom, onegame, oneinch, openworld, outwork, parking, partners, party, perks, pets, phone, phonestore, pins, places, play, playershops, power, props, purpose, qtrain, react, realestate, regulars, repairs, richcrime, rides, roadevents, roadster, robbery, roll, route, ruckus, scandal, seasons, secretary, secrets, shabbos, shops, shul, soldiers, stocks, storefronts, streets, subway, tamper, timessq, together, town, trade, underworld, unstuck, usables, vanish, wallst, weave, whatsnew, works, world, wrecks, yacht, yeshiva

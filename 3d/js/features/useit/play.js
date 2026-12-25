@@ -220,11 +220,12 @@ function swing(c) {
     const Fd = footF(), L = Fd && Fd.lulu;
     if (!L) return;
     const s = c.s, F = P.yardF;
-    U.busy = true; s.busy = true; U.sitting = { kind: "swing" };
+    U.busy = true; s.busy = true; U.sitting = { kind: "swing" }; U.wantUp = false;
     let t = 0, up = -1, peak = 0, wheee = false;
     s.th = 0; s.om = 1.1;
     pressed();
     ctx.foot.script({
+        hand: true, handWord: "PUMP",          // (📱 a script hides the walk's ✋: there was nothing to pump with)
         update(dt) {
             t += dt;
             const o = L.obj, base = at(F, s.lx, 0);
@@ -234,7 +235,7 @@ function swing(c) {
                 L.update(dt, { walk: 1.2 });
                 if (t + dt >= 0.6) {
                     pose(11, { prop: s.id }); cue("creak");
-                    if (!SAVE.pumpTip) { SAVE.pumpTip = 1; saveSoon(); say(o, "Tap ✋ to pump. Higher! HIGHER!", 2.6); }
+                    if (!SAVE.pumpTip) { SAVE.pumpTip = 1; saveSoon(); say(o, "Tap ✋ to pump! Walk off to stop.", 2.6); }
                     emit("useit:swing", {}); first("swing", "Your first go on the swings");
                 }
             } else {
@@ -283,12 +284,14 @@ function sawSpot() {
 function seesaw(c) {
     const Fd = footF(), L = Fd && Fd.lulu, S = P.saw, F = P.yardF;
     if (!L) return;
-    U.busy = true; S.busy = true; U.sitting = { kind: "seesaw" };
+    U.busy = true; S.busy = true; U.sitting = { kind: "seesaw" }; U.wantUp = false;
     let t = 0, up = -1, kidT = -1, said = false;
     const e = c.e, other = -e, faceIn = Math.atan2(at(F, S.lx, 0).x - at(F, S.lx + e, 0).x, at(F, S.lx, 0).z - at(F, S.lx + e, 0).z);
     ctx.foot.script({
-        update(dt) {
+        get hand() { return t > 1.4 && up < 0; }, handWord: "GET OFF",
+        update(dt, Pd) {
             t += dt;
+            if (Pd && Pd.interact && t > 1.4 && up < 0) U.wantUp = true;
             const o = L.obj;
             if (t < 0.6) {
                 const seat = at(F, S.lx + e * 1.75, 0);
@@ -360,7 +363,8 @@ function hopscotch(c) {
     pressed();
     const face = Math.atan2(hp.ux, hp.uz);
     ctx.foot.script({
-        update(dt) {
+        hand: true, tap: true, handWord: "HOP",          // (📱 one press on the beat: the ✋ stays up, and a tap on the picture is it too)
+        update(dt, Pd) {
             t += dt;
             const o = L.obj, b = Math.floor(t / BEAT), f = (t % BEAT) / BEAT;
             if (b !== lastBeat) {
@@ -370,7 +374,7 @@ function hopscotch(c) {
                 if (b >= 1 && b <= 10) { n = b; cue("click"); }
             }
             // a tap near the beat (just before or just after it) counts
-            if (pressed() && b >= 1 && b <= 10 && (f < WIN / BEAT || f > 1 - WIN / BEAT)) hitThis = true;
+            if ((pressed() || (Pd && Pd.interact)) && b >= 1 && b <= 10 && (f < WIN / BEAT || f > 1 - WIN / BEAT)) hitThis = true;
             const along = Math.min(10, Math.max(0, b - 1 + f)) * 0.38 + 0.2;
             o.position.set(hp.x0 + hp.ux * along, b >= 1 && b <= 10 ? Math.sin(f * Math.PI) * 0.28 : 0, hp.z0 + hp.uz * along);
             o.rotation.y = face;
@@ -410,11 +414,13 @@ function freethrows(c) {
     U.busy = true;
     ballGeo = ballGeo || new THREE.SphereGeometry(0.12, 12, 8); ballMat = ballMat || new THREE.MeshStandardMaterial({ color: "#E65100", roughness: 0.8 });
     const balls = [];
-    let t = 0, next = 0.6, shots = 0, made = 0, streak = 0;
+    let t = 0, next = 0.6, shots = 0, made = 0, streak = 0; U.wantUp = false;
     const DUR = 30, face = Math.atan2(c.rx - c.x, c.rz - c.z), RIM = P.court.rim.y;
     ctx.foot.script({
-        update(dt) {
+        get hand() { return t > 3; }, handWord: "DONE",
+        update(dt, Pd) {
             t += dt;
+            if (Pd && Pd.interact && t > 3) U.wantUp = true;
             const o = L.obj;
             o.position.x += (c.x - o.position.x) * Math.min(1, dt * 6); o.position.z += (c.z - o.position.z) * Math.min(1, dt * 6);
             o.rotation.y = face;
