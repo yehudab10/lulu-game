@@ -121,7 +121,7 @@ addPiece("crowd", root => {
             if (!sets) { CROWD.extra.length = 0; if (!models.npcMan || !models.npcWoman) return; const c0 = FAR.cell; FAR.cell = N.cell; try { sets = crowd({ add: o => g.add(o), set: { camera: ctx.camera } }, N.near + N.mid, "timessq"); } finally { FAR.cell = c0; } }
             const o = ctx.manhattan.origin; cam.copy(ctx.camera.position); cam.x -= o.x; cam.z -= o.z; ctx.camera.getWorldDirection(dir);
             const close = cam.z > 60; g.visible = close; if (!close) { sfx.hum(0); CROWD.extra.length = 0; return; }
-            yelp -= dt; frame++; lodT = frame % N.slow; const t = secs(), n = night(), rain = ((ctx.atmos && ctx.atmos.rain) || (ctx.atmos && ctx.atmos.weather === "rain" ? 1 : 0)) > 0.3, holy = !!T.holy, mood = holy ? "calm" : CROWD.mood;
+            yelp -= dt; frame++; lodT = frame % N.slow; const t = secs(), n = night(), rain = ((ctx.atmos && ctx.atmos.rain) || 0) > 0.3, holy = !!T.holy, mood = holy ? "calm" : CROWD.mood;
             const eve = mood === "look" || mood === "count" || mood === "cheer" || mood === "party", hour = ctx.wallst ? hourOfDay() : 14, full = eve || mood === "wait" ? 1 : holy ? 0.3 : FULL(hour) * (rain ? 0.75 : 1);
             const nS = Math.round((eve ? N.eve : mood === "wait" ? (N.eve + N.stand) / 2 : N.stand) * full), nW = Math.round(N.walk * full * (eve ? 0.6 : 1));
             CROWD.standing = nS; for (const R of Object.values(sets)) R.begin(); if (lodT === 0) lod.begin();

@@ -20,6 +20,11 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 15. On a Shabbos morning at the beach she said "Friday on the beach". (`telaviv/night.js`; check: `telaviv`)
 16. Words: the terminal doors' ✋ had none (GO IN), "Messages" named for two rows that live in "My stuff", a beach line at the wrong hour.
 17. **With a friend at the beach:** having a swim she stood ON the sea on the other's screen; on a rented scooter she ran at nine metres a second on nothing. (`telaviv/beach.js › sunk`, `scooter.js › pals`, `party/remote.js › poseWalker`; check: `abroadjoin`)
+18. **Names that don't exist in the running game** (every `ctx.x.y`, `import * as`, imported object and gesture in the source held against the live game): nobody in Times Square opened an umbrella in the rain;
+    the station's man could come for her at the Kotel, or out of a wall; the courthouse took a vending machine while her own case was on; the cats' choir under a window never came if the houses were a second late; "Calm screen" didn't
+    calm the pushcart; the subway's conductor never knew her coins; a Tushla never told her what AUTO is; the hopscotch's best was always "Lulu's"; an app's flight board had no times; the falafel recipe found on her made
+    nobody at home talk; the note about her new look reached nobody; thirteen winners stood still where they should cheer. (`atmos.rain`, `timessq/crowd`, `iltrouble/street`, `route`, `animals/locals`, `bigjobs/room`, `subway/acts`, `dealers/schlep`,
+    `useit`, `abroad.clockOf`, `ilstreet`, `whatsnew`; the tests of each)
 
 ## Feature by feature (played how · found)
 | feature | played | found |
