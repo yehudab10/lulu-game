@@ -42,6 +42,12 @@ export function jumped(F, obj, dt) {
     F.x = P.x; F.z = P.z; F.up = up;
     return j;
 }
+/** 👣 How fast the legs go round at `walk` m/s so that the foot on the ground stands still under her: a step is twice the leg times the sine of the
+ *  swing. (It was one line for everybody: children slid along, a stroll skated by a fifth.) ?steps=0 = that line. */
+const STEPS = !(typeof location !== "undefined" && /[?&]steps=0\b/.test(location.search));
+export const stepRate = (walk, swing, leg) => (STEPS && leg > 0.1 ? Math.max(1.6, Math.min(17, Math.PI * walk / (2 * leg * Math.sin(swing)))) : 2.2 + walk * 2.4);
+/** …and at an even pace, turning round only at the ends of a step (a plain sine raced through the middle: the foot slid there by half). −1…1 */
+export const stride = ph => (STEPS ? Math.asin(0.993 * Math.sin(ph)) / 1.4524 : Math.sin(ph));
 /** How far the hips are down (m) when a sit is `s` of the way (0…1, the thighs' share of their turn): the feet stay on the floor. */
 export const sitDrop = s => (s <= 0 ? 0 : s >= 1 ? 0.35 : 0.35 * (1 - Math.cos(1.4 * s)) / 0.830033);
 export const smooth01 = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
@@ -266,11 +272,12 @@ export class Person {
         this.t += dt;
         const L = this.limbs;
         const walk = opts.walk || 0;
-        this.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
         const swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0;
+        if (swing) this.phase += dt * stepRate(walk, swing, L.Leg_L ? L.Leg_L.userData.basePos.y * this.obj.scale.y : 0.8);
         const s = Math.sin(this.phase);
         const breathe = Math.sin(this.t * 2.2) * 0.015;
-        let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06;
+        const leg = swing ? stride(this.phase) * swing : 0;
+        let legL = leg, legR = -leg, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06;
         const pk = poseKey(opts), air = opts.air, talk = (pk & TALK) !== 0;          // (what's asked, read once: options come in many shapes, each look costs)
         if (pk & SIT) { legL = legR = -1.4; armL = armR = -0.5; }
         if (pk & DANCE) {
