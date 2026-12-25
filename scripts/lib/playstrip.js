@@ -7,7 +7,7 @@ function inPage(EVERY) {
   const send = (k, d) => { try { window.__stripOut(k, d); } catch (e) { /* the page is going */ } };
   const lines = (L3, ctx) => { const out = [], d = document.querySelector("#dialog:not(.hidden)"); if (d && ctx.dialogOpen) { const t = d.querySelector(".text"), n = d.querySelector(".name"); if (t) out.push([(n ? n.textContent.trim() + ": " : "") + t.textContent.trim(), "dialog"]); }
     const rt = window.__interiors && window.__interiors.room; if (rt && !rt.disposed && rt.bubbles) for (const b of rt.bubbles.list) if (!b.gone && b.t > 0) out.push([b.shown || b.text, "room", b]);
-    for (const e of document.querySelectorAll(".foot-bubble, .bubble3d, [class*=bubble]")) { if (!e.offsetParent || +getComputedStyle(e).opacity < 0.3) continue; const t = e.textContent.trim(); if (t && t.length < 160) out.push([t, "street", e]); } return out; };
+    for (const e of document.querySelectorAll(".fbub:not(.calm-off)")) { if (!e.offsetParent || +getComputedStyle(e).opacity < 0.3) continue; const t = e.textContent.trim(); if (t && t.length < 160) out.push([t, "street", e]); } return out; };
   const watch = (L3, ctx) => {
     const f = L3.frames; if (f === S.f || !(f > 0)) return; const df = Math.max(1, f - S.f); S.f = f;
     const rt = window.__interiors && window.__interiors.room, inRoom = L3.state === "interior" && rt && rt.set, scene = inRoom ? rt.set.scene : ctx.scene, cam = inRoom ? rt.set.camera : ctx.camera; if (!scene || !cam || !cam.position) return;
