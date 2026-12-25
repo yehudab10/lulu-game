@@ -5,7 +5,7 @@ export const RIDE = { lift: 18, liftQuick: 9, before: 74, beforeQuick: 47, hold:
 export const ROUTE = [[39.5, -44], [42.6, -12], [42.8, 5], [39.5, 21], [41, 34], [36, 52], [21.5, 82], [24, 108], [32.5, 129], [38, 152], [37, 180], [33, -152], [34.5, -121], [38.5, -97], [38.5, -72]];
 export const CLOUDS = 220 * Math.PI / 180;                     // (a swirl to the left of the first look, the boot and its coasts clear)
 /** The sun of the first look: up = when it clears the edge (its turn), lead = so many seconds after she gets to the glass, side = how far to her right. Till then the day goes by in front of her face. */
-export const DAWN = { up: -2.105, lead: 24, side: 0.15, day: -1.08 };
+export const DAWN = { up: -2.105, lead: 21, from: 0.085, side: 0.15, day: -1.08 };      // (from = how far under the edge it waits, radians: the edge glows already)
 export const L = {
     lift: ["In you go. It's an elevator. It only has two buttons and one of them is a sticker.", "Don't look down. Everybody says that. Look down, it's gorgeous."],
     curtain: "Nobody look! She's changing!", dressed: ["It's snug. It's snug where I wasn't expecting snug.", "Trousers. I'm only wearing trousers because it's space."], view: ["I can see my exit. I can see everybody's exit.", "That's the highway? It's so quiet from here."],
