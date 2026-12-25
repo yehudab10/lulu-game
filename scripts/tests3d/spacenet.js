@@ -24,7 +24,7 @@ module.exports = {
     await trip("Go home while he reels her in", async () => { await walk(); await at([8, 5, 0]); await g(`(${on}.reelIn(${on}, false, true), true)`); await K.step(0.5, undefined, false); });
     await trip("Go home while the door shuts behind her", async () => { await walk(); await g(`(${on}.reelIn(${on}, false), true)`); await K.until(`r.phase === "comein" && r.t > 2`, "coming in", false); });
     // broken on purpose
-    const broken = async (name, there, id, body, nets = 1) => { await trip(name, there, () => g(`(__spPH["${id}"] = ${body}, ${on}.leave = ${id === "leave"}, true)`), nets); await g(`(Object.assign(__spPH, __spWas), true)`); };
+    const broken = async (name, there, id, body, nets = 1) => { await trip(name, there, () => g(`(__spPH["${id}"] = ${body}, ${on}.leave = ${on}.leave || ${id === "leave"}, true)`), nets); await g(`(Object.assign(__spPH, __spWas), true)`); };
     await broken("the way in breaks: the straps, the fall, the field", async () => { await win(); await press(); await K.until(`r.phase === "dock" && r.t > 1`, "the house"); }, "through", `() => { throw new Error("on purpose"); }`);
     await broken("the way out never ends: the same", room, "leave", `() => {}`);
     await broken("the walk breaks", async () => { await room(); await spot("lock"); await K.until(`r.phase === "lock" && r.t > 3`, "the lock"); }, "walk", `() => { throw new Error("on purpose"); }`);
