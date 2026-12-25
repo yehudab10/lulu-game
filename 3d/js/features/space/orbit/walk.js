@@ -9,7 +9,7 @@ import { L as W, RIDE } from "./orbit-data.js";
 import { ANT, HOOK, HALF, LOCK, OUT, DOCK } from "./station.js";
 import { Float } from "./float.js";
 import { calm } from "./lens.js";
-import { chat, host, leave, quiet, release, talking } from "./aboard.js";
+import { chat, host, leave, release, talking } from "./aboard.js";
 import * as Hum from "./hum.js";
 
 const V3 = THREE.Vector3, _v = new V3(), _w = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), UPV = new V3(0, 1, 0), ONE = new V3(1, 1, 1), L = W.wk, LEN = 11, N = 16, WORK = [ANT.x + 0.62, ANT.y - 0.78, 0.72], MID = [4.55, 0, 0];
@@ -57,7 +57,7 @@ PH.lock = (r, dt) => {
     if (q > 6.4) once(r, "od", () => { r.stn.out.visible = true; rumble(0.25, 0.1, 500); r.gear = r.gear || gear(r); r.gear.bolts.forEach(b => { b.visible = true; }); }); r.stn.outer(sm((q - 6.6) / 2.6)); if (q > 8.6) { r.at = "out"; F.hold = null; F.o = r.oOut; F.v.set(0.75, 0.02, 0); F.cy = -Math.PI / 2; F.cp = -0.05; F.idle = 0; r.job0 = r.job0 || { i: 0, stage: "go", q: [], caught: null, k: 0 }; rope(r, 0.016, true); r.act.set("float", 1, 5); go(r, "walk"); r.taut = 0; emit("space:walk", { on: true }); }
 };
 PH.walk = (r, dt, P) => {
-    const F = r.fl, t = tall(), J = r.job0, s = r.t, G = r.gear, S = r.stn; talking(r, dt); r.floaty += dt; r.walkT = (r.walkT || 0) + dt; const dawn = r.jobDone ? (r.out.st.turn < r.sunA ? 3.2 : 1) : 0.22; r.rate = (r.rate || 1) + (dawn - (r.rate || 1)) * Math.min(1, dt * 0.5); r.cityT = 0; orbit(r, dt); document.body.classList.toggle("sp-bare", s < 9 && r.walkT < 12); document.body.classList.toggle("sp-steer", J.stage !== "turn");
+    const F = r.fl, t = tall(), J = r.job0, s = r.t, G = r.gear, S = r.stn; talking(r, dt); r.floaty += dt; r.walkT = (r.walkT || 0) + dt; if (J.wait > 0 && (J.wait -= dt) <= 0) G.bolts[1].visible = true; const dawn = r.jobDone ? (r.out.st.turn < r.sunA ? 3.2 : 1) : 0.22; r.rate = (r.rate || 1) + (dawn - (r.rate || 1)) * Math.min(1, dt * 0.5); r.cityT = 0; orbit(r, dt); document.body.classList.toggle("sp-bare", s < 9 && r.walkT < 12); document.body.classList.toggle("sp-steer", J.stage !== "turn");
     if ((r.brT = (r.brT ?? 2) - dt) < 0) { r.brT = 5.2; Hum.breath(0.034); }
     // the first look: the door goes by, the camera tips down, and there it is
     const mx = s > 4 ? P.moveX || input.moveX || 0 : 0, my = s > 4 ? P.moveY || input.moveY || 0 : 0; if (s < 6.5 && F.idle > 1 && r.walkT < 8) F.cp += (-0.62 - F.cp) * Math.min(1, dt * 0.55); F.look(dt); const turn = J.stage === "turn"; let hit = P.interact; const near = F.c.distanceTo(_v.fromArray(WORK));
@@ -79,7 +79,7 @@ function flyoff(r, dt) {
     const J = r.job0, F = r.fl, b = r.gear.bolts[1]; J.ft += dt; b.position.addScaledVector(J.fv, dt); b.rotateX(dt * 2.2); b.rotateZ(dt * 1.3); _w.set(0, 0.25, 0.45).applyQuaternion(r.her.obj.quaternion).add(F.c); const d = b.position.distanceTo(_w); if (F.idle > 0.8 && J.ft < 9) { _v.copy(b.position).sub(F.c); const cy = Math.atan2(-_v.x, -_v.z); F.cy += Math.atan2(Math.sin(cy - F.cy), Math.cos(cy - F.cy)) * Math.min(1, dt * 1.6); F.cp += (clamp(Math.atan2(_v.y, Math.hypot(_v.x, _v.z)), -1, 1) - F.cp) * Math.min(1, dt * 1.4); }
     if (d < BOLT.catch) { J.caught = true; J.stage = "go"; b.visible = false; rumble(0.6, 0.8, 140); chat(r, ["L", L.got], ["V", L.back]); setBack(r); } else if (b.position.distanceTo(_v.fromArray(WORK)) > BOLT.far || J.ft > 28) { J.caught = false; J.stage = "go"; b.visible = false; chat(r, ["L", L.gone], ["V", L.extra]); setBack(r); }
 }
-const setBack = r => { const b = r.gear.bolts[1]; r.job0.st = 0; seat(b); r.job0.wait = 1; setTimeout(() => { if (r.gear) b.visible = true; }, 1200); };
+const setBack = r => { const b = r.gear.bolts[1]; r.job0.st = 0; seat(b); r.job0.wait = 1.2; };
 function done(r) {
     const J = r.job0; J.stage = "done"; r.fl.hold = null; r.fl.v.set(0.12, 0.10, 0.25); r.fl.idle = 0; r.fl.cy = Math.PI * 0.5; r.fl.cp = -0.12; r.jobDone = 0.001; r.sunA = r.out.st.turn + 1; { const T = r.out.st.turn, base = Math.floor(T / 6.2832) * 6.2832; let a = base + 4.17; if (a < T - 0.02) a += 6.2832; r.sunA = a; } const g = grade(J.q, J.caught); r.job = { id: r.jobId || "antenna", grade: g }; r.saw.push("antenna"); emit("space:job", { id: "antenna", grade: g }); chat(r, ["R", L.kvetch], ["V", L.kvetch2], ["V", L.stay]);
 }
@@ -96,4 +96,3 @@ PH.comein = (r, dt) => {
     if (s > 10.4) { r.stn.doors(0); r.rate = 1; r.did.lock = 1; r.walk = { secs: Math.round(r.walkT), caught: r.job0 ? r.job0.caught : null }; r.saw.push("walk"); emit("space:walk", { on: false, secs: r.walk.secs }); F.o = r.oIn; release(r); F.cy = Math.PI / 2; F.cp = -0.05; chat(r, ["V", r.jobDone ? L.inJob : L.inNo]); if (r.goingHome) leave(r); else go(r, "room"); }
 };
 export function wire(r) { r.toWalk = toWalk; r.reelIn = reelIn; r.oIn = r.fl.o; r.oOut = { push: 1.25, drag: 0.16, top: 1.9, kick: 0.9, dist: 3.1, low: -1.35, high: 0.9, keep: keepOut, see: seeOut, thud: k => rumble(0.3 * k, 0.4 * k, 80) }; r.stn.lock.visible = true; }
-void quiet;
