@@ -238,7 +238,7 @@ function addCourtCase(L) {
     if (CT.added.has(cid)) return true;
     CT.added.add(cid);
     C.addCase({
-        id: cid, town: null, oneADay: false, solo: true, priority: 7,
+        id: cid, town: null, oneADay: false, solo: true, priority: 7, again: true,
         title: LC.title, label: LC.label, docket: () => LC.docket,
         available: () => { const x = B().loans[L.id]; return !!x && x.court && !x.plan && x.due > 0; },
         cast: { bank: Object.assign({ seat: "respCounsel", model: "npcMan", colors: { Top: "#004D40", Bottom: "#263238" } }, LC.counsel) },
