@@ -13,6 +13,7 @@
 //   SMOKE3D_QUERY="&newlulu=1"   added to every page's address (a file run with a switch on)
 //   SMOKE3D_STOP_MIN=<n>    no new file after n minutes: says what it didn't play, and what was red so far (CI)
 //   SMOKE3D_VIEW=390x844    every page at this size; with --shots it also prints what is cut off / on top of each other (lib/layoutaudit.js)
+//   SMOKE3D_HOUR=21.5       the sky held at this hour whatever the file sets (to LOOK at a visit by night; what is shut then stays shut: a red check is no news)
 //   SMOKE3D_STRIP=<dir>     a small picture every half second of play + who jumps, spins or repeats a line (lib/playstrip.js; sheets: lib/playstrip.py)
 //   SMOKE3D_FAST=0          every file on the old clock (default: the fast test clock, except `fast: false` files)
 //   SMOKE3D_PROF=1          a PROF line per file: wall, boot, game frames, draws, ms per game frame
@@ -125,6 +126,7 @@ async function runFile(browser, base, file, run = {}) {
   const page = fastPage(await browser.newPage({ viewport: VIEW || mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch, deviceScaleFactor: mod.deviceScaleFactor || undefined }), FAST);
   if (VIEW) { const snap = page.screenshot.bind(page); page.screenshot = async (o, ...a) => { const r = await snap(o, ...a);
     for (const w of await page.evaluate(require("./lib/layoutaudit.js")).catch(() => [])) console.log(`    👀 ${path.basename((o && o.path) || "?", ".png")}: ${w}`); return r; }; }
+  if (process.env.SMOKE3D_HOUR) await page.addInitScript(h => setInterval(() => { try { const c = window.__lulu3d && window.__lulu3d.ctx; if (c && c.atmos && c.atmos.debug && c.daytime) { c.atmos.debug.freeze(true); c.atmos.debug.time(c.daytime.clockFor(h)); } } catch (e) { /* not up yet */ } }, 400), +process.env.SMOKE3D_HOUR);
   if (process.env.SMOKE3D_STRIP) await require("./lib/playstrip.js")(page, path.resolve(process.env.SMOKE3D_STRIP), name);      // 🎞️ the visit as a strip of small pictures
   const newPage0 = browser.newPage;
   browser.newPage = async (...a) => fastPage(await newPage0.apply(browser, a), FAST);
