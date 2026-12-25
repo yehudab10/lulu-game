@@ -109,6 +109,17 @@ export function markMissed(t = nowS()) {
     emit("abroad:missed", { k: L.k, dir: tk.leg });
     return true;
 }
+/** Is she scanned and not landed yet (the jet bridge, the cabin)? */
+export const inAir = () => { const L = leg(); return !!(L && L.k != null && L.step === "boarded"); };
+/** She stands at a TKA desk with a ticket that says she's on the plane (a friend's room took her out of her seat…): she isn't. That
+ *  flight went without her; the desk goes on from there. */
+export function offPlane() {
+    if (!inAir()) return false;
+    const L = leg();
+    Object.assign(L, { step: "booked", standby: false, missedK: L.k });
+    saveSoon();
+    return true;
+}
 /** After a miss: the next flight she could still make. */
 export function nextAfterMiss(t = nowS()) { return onSale(S.ticket ? S.ticket.leg : "out", t)[0]; }
 /** The change fee for her ticket now (business + the way home: free). */

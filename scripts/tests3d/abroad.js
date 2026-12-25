@@ -12,7 +12,7 @@
 //   RELOAD    a reload abroad starts abroad; her cars never move; Dina's mode gets nothing; no coins ever come out
 //   DEPORT    caught abroad → the next flight home, the return forfeited (no second court)
 //   KERB      the kerb → a city (addDestination: the card lifts when it's there) · 📱 the sherut back to the airport
-// Set ABROAD_PART=gate,passport,trip,missed,wanted,broke,kerb,er,deport,reload to run parts.
+// Set ABROAD_PART=gate,passport,trip,missed,wanted,broke,kerb,er,deport,midair,reload to run parts.
 const W = require("../lib/qawatch.js");
 
 const PART = (process.env.ABROAD_PART || "").split(",").filter(Boolean);
@@ -498,6 +498,29 @@ async function body(t) {
     await g(`${D}.reset()`);
     await g(`(${R}.leave(), true)`);
     await t.until(`__lulu3d.state !== "interior"`, "deport: out", 20000);
+  });
+
+  // ════ a reload in the air: she's still on that plane, out and home (her ticket said "on the plane" for good: she never left Israel again) ════
+  await step("midair", async () => {
+    const again = async label => {
+      await t.L(`import("./js/core/save.js").then(m => (m.saveSoon(), true))`); await t.frames(60);
+      await t.L(`sessionStorage.setItem("__seeded", "1")`);
+      await t.page.reload();
+      await t.until(`window.__lulu3d && __lulu3d.state === "title"`, `${label}: boots`, 120000);
+      await g(`(L3.startRun({ mode: "cruise" }), true)`);
+      return inRoom("tkaCabin", `${label}: ▶ PLAY: in her seat`);
+    };
+    await g(`(${D}.reset(), ${D}.passport(), ctx.abroad.buy(ctx.abroad.onSale("out")[0].k, "economy"), ${D}.TK.advance("boarded"), ${D}.enterCabin(), true)`);
+    await inRoom("tkaCabin", "midair: the way out");
+    if (!await again("midair out")) return;
+    t.check("midair out: still America, still her flight", await g(`ctx.region.id === "us" && ctx.abroad.flying && ctx.abroad.status().dir === "out"`));
+    await g(`(${D}.TK.landed(), ctx.abroad.debug.setRegion("il"), ${D}.TK.pickBack(), ${D}.TK.advance("boarded"), true)`);
+    if (!await again("midair home")) return;
+    t.check("midair home: the plane home, not Ben Gurion's hall", await g(`ctx.region.id === "il" && ctx.abroad.status().dir === "back" && ctx.abroad.flying`));
+    // out of her seat some other way (a friend's room): TKA's desk doesn't say "Go, go!" to somebody who stands in front of it
+    await g(`(${R}.opts.exit = () => ${D}.enterBG(false), ${R}.leave(), true)`); await inRoom("benGurion", "midair: at TKA's desk after all");
+    await use("bgDesk"); await talk(`!ctx.dialogOpen && ctx.abroad.status().phase === "booked"`, "midair: the desk puts her on the next one, free", null, 40);
+    await g(`(${D}.reset(), ${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "midair: out", 20000);
   });
 
   // ════ reload abroad starts abroad · Dina gets nothing ════
