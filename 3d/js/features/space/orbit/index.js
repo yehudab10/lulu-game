@@ -6,6 +6,7 @@ import { ctx, emit } from "../../../core/ctx.js";
 import { RD, start, finish, couch, setClear } from "./ride.js";
 import { clear } from "./home.js";
 import "./aboard.js";
+import "./net.js";
 
 let S = null;
 export const api = {

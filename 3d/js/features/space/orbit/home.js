@@ -61,7 +61,7 @@ PH.burn = (r, dt) => {
     r.whiteK = sm((s - (BURN - 1.8)) / 1.6); if (s >= BURN) { back(r); go(r, "fall"); }
 };
 /** ☁️ White again: the room goes back into the world, over the field. */
-function back(r) {
+export function back(r) {
     const p = r.pod || (r.pod = pod(r)), f = r.f0 = siteFrame(r.S.base || (ctx.car ? ctx.car.s : 0)), at = field(ctx.car ? ctx.car.s : 0); r.heat = 0; r.cab.glass.uHeat.value = 0; const q = f.to(at.x, at.z); r.goal = { x: q.x, z: q.z }; const a = Math.random() * 6.28, d = HOME.drift * (0.55 + 0.35 * Math.random()); r.dr = { x: Math.cos(a) * d, z: Math.sin(a) * d, vx: 0, vz: 0 };
     ctx.view = null; ctx.renderer.toneMappingExposure = r.exp0; const g = r.cab.group; ctx.scene.add(g); g.position.set(0, 0, 0); r.hull = p.C; p.g.visible = true; p.g.rotation.y = f.h; r.drop = new THREE.Group(); r.drop.name = "Space_drop"; ctx.scene.add(r.drop); r.win = lid(r, WINDOWS[0]); r.punch.children[0].visible = false; f.w(r.goal.x, 0.09, r.goal.z, p.mark.position); p.mark.rotation.y = f.h + 0.2; p.mark.visible = true; p.sh.visible = true; stand(r, FALL.from, 0); r.re.flame = 0;
 }
