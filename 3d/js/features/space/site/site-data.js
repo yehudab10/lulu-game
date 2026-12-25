@@ -30,3 +30,18 @@ export function hardAt(x, z) {
     for (let i = 0; i < CRAWL.length - 1; i++) { const [a, b] = CRAWL[i], [c, d] = CRAWL[i + 1], L = (c - a) ** 2 + (d - b) ** 2, u = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / L)); if (Math.hypot(x - a - u * (c - a), z - b - u * (d - b)) < 7) return true; } return Math.hypot(x - PAD.x, z - PAD.z) < 30 || Math.hypot(x - CROSS.x, z - CROSS.z) < 16 || Math.hypot(x - HANGAR.x, (z - 14) * 0.7) < 17;
 }
 export const BOARDS = { tag: "Up. And back. Usually in that order.", stand: "WATCHING FROM HERE", line: "THIS IS THE LINE", screw: "DAYS SINCE THE LAST EXTRA SCREW", lift: "UP ↑", exit: "EXIT THROUGH SPACE" };
+
+/** What the big clock says. */
+export const CLOCK = {
+    idle: ["did everybody eat?", "bring a sweater", "it's colder up there", "nobody touch anything", "somebody call Reb Zev", "the floor is clean. keep it clean"],
+    wake: "she's drinking up. stand behind the rope", count: "hold your hat", fly: "wave. they like it", back: "watch the brooms", landed: "and that's how you park", tipped: "it's resting", scrub: "not today", shut: ["CLOSED TODAY", "go home. eat. rest"], going: "somebody is IN it",
+};
+/** Why it didn't go (the clock's number picks one: everybody hears the same reason). who = data.js › WHO */
+export const SCRUBS = [
+    ["besen", "Stop! There's a crumb on the pad. Nobody flies over a crumb."], ["tzenner", "Hold the count. Somebody's mother is on the phone."], ["faivish", "Wait. I have a screw in my pocket. I didn't have one before."],
+    ["besen", "Who left the kugel in the engine? It's still warm. It's good, but still."], ["tzenner", "It's a little windy. My sheitel says no."], ["zanvil", "There's a cow on the line. From across the road. She has a ticket."],
+    ["faivish", "The door was painted shut. It's a very nice paint job."], ["tzenner", "I lost count. I'm not starting again, my throat."], ["besen", "The rocket is parked on somebody's hose. We'll wait till they're done watering."], ["zanvil", "It's not on my list. I can't let it leave."],
+];
+/** The count: second → what comes over the loudspeaker (Mrs. Tzenner). */
+export const COUNT = [[-120, "Two minutes. If you need to go, go now."], [-60, "One minute. Behind the rope. BEHIND it, Mister."], [-30, "Thirty seconds. Put your phones up. Not that high."], [-10, "Ten."], [-9, "Nine."], [-8, "Eight."], [-7, "Seven."], [-6, "Six."], [-5, "Five."], [-4, "Four. Did everybody eat?"], [-2.6, "Fine. Three, two…"], [0.4, "GO! Go, go, go!"], [9, "Look at that. Like an elevator with ambition."], [27, "It's in the cloud. It's fine. I'm fine."], [86, "Here comes the bottom half. Move your cars."]];
+export const LANDED = ["It stood! Somebody write that down.", "Right on the brooms. I want that floor swept again.", "Perfect. My nephew can't park a Honda like that."], TIPPED = ["It's resting. It had a long day.", "That's called a horizontal landing. We invented it.", "Nobody saw that. You. Did you see that? You didn't."];

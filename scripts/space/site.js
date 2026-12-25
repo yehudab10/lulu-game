@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // 🚀 The things of features/space/site alone on a bare page (a few seconds): LOOK at them after every change.
 //   node scripts/space/site.js <what> out.jpg [night] [low|medium|high] [up]      what: ship · fire · (more in VIEWS)
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), root = path.join(__dirname, "../.."), A = process.argv.slice(2), what = A[0] || "ship", out = A[1] || "space.jpg", night = A.includes("night"), tier = A.find(a => ["low", "medium", "high"].includes(a)) || "medium";
@@ -8,6 +7,7 @@ const VIEWS = {          // [name, camera, look at, seconds or state]
     fire: { c: 4, w: 420, h: 480, v: [["fly 0.4", [20, 12, 44], [0, 8, 0]], ["fly 1", [26, 6, 60], [0, 4, 0]], ["fly 1", [6, -34, 14], [0, 0, 0]], ["fly 1 thin", [60, 10, 90], [0, -10, 0]], ["fly 0.7", [0, 60, 30], [0, 0, 0]], ["fly 1", [10, 4, 22], [0, 0, 0]], ["pad 1", [30, 8, 60], [0, 8, 0]], ["pad 0.6", [16, 4, 30], [0, 6, 0]]] },
     site: { c: 2, w: 840, h: 470, v: [["road", [-110, 2.2, 148], [10, 12, 0]], ["road", [-20, 1.7, 150], [10, 14, 0]], ["lot", [-52, 2, 118], [4, 12, 20]], ["gate", [-46, 1.8, 158], [-52, 7, 120]], ["control", [10, 3, 112], [44, 6, 90]], ["shop", [-46, 2, 92], [-62, 4, 72]], ["hangar", [-40, 3, 66], [-66, 8, 30]], ["inside", [-54, 2.4, 34], [-68, 5, 6]], ["stand", [-14, 3, 70], [22, 12, -40]], ["mound", [10, 4, -30], [42, 17, -62]], ["top", [51, 34.4, -62], [-40, 0, 60]], ["cross", [-30, 14, -80], [-48, 0, -104]], ["air", [-150, 110, 190], [0, 0, 0]], ["air", [130, 70, -190], [0, 0, 0]]] },
 };
+if (what === "game") { require("./site-game.js"); return; }
 const only = A.find(a => a.startsWith("only=")), V = Object.assign({}, VIEWS[what]); if (only) { V.v = V.v.filter(q => only.slice(5).split(",").includes(q[0].split(" ")[0])); V.c = Math.min(V.c, V.v.length); }
 const page = `<!doctype html><body style="margin:0"><script type="importmap">{"imports":{"three":"/3d/vendor/three/build/three.module.min.js","three/addons/":"/3d/vendor/three/examples/jsm/"}}</script><script type="module">
 import * as THREE from "three"; import { makeShip } from "/3d/js/features/space/site/rocket.js"; ${what === "site" ? `import { buildAll, steps } from "/3d/js/features/space/site/build.js"; import { LIGHT } from "/3d/js/features/space/site/mat.js"; import { clockFace, canvas } from "/3d/js/features/space/site/art.js"; import { BOARD } from "/3d/js/features/space/site/site-data.js";` : ""}

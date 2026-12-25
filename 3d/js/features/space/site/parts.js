@@ -5,6 +5,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const TAU = Math.PI * 2;
 // ── the bag of parts: every one with its color, how much it shines by itself (x: + = lit windows at night, − = hot metal under the fire) and how glossy it is (y) ──
 const _c = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+const many = n => (Parts.q === 1 ? n : Math.max(5, Math.round(n * Parts.q)));
 export class Parts {
     constructor() { this.l = []; }
     add(g, color, o = {}) {
@@ -15,6 +16,7 @@ export class Parts {
     }
     /** A round body from a line of [y, r]: cells with their own color, smooth to the eye. color(i up, j round, y) (null = a plate that isn't on yet) */
     round(line, seg, color, o = {}) {
+        if (Parts.q !== 1) seg = Math.max(6, seg > 11 ? Math.round(seg * Parts.q / 4) * 4 : seg);
         const pos = [], nor = [], col = [], idx = [], fx = []; for (let i = 0; i < line.length - 1; i++) for (let j = 0; j < seg; j++) {
             const [y0, r0] = line[i], [y1, r1] = line[i + 1], a0 = j / seg * TAU, a1 = (j + 1) / seg * TAU, sl = k => { const p = line[Math.max(0, k - 1)], q = line[Math.min(line.length - 1, k + 1)], dy = q[0] - p[0], dr = q[1] - p[1], L = Math.hypot(dy, dr) || 1; return [dy / L, -dr / L]; }, N0 = o.crisp ? null : sl(i), N1 = o.crisp ? null : sl(i + 1), F = (() => { const dy = y1 - y0, dr = r1 - r0, L = Math.hypot(dy, dr) || 1; return [dy / L, -dr / L]; })();
             const cc = typeof color === "function" ? color(i, j, (y0 + y1) / 2) : color; if (cc == null) continue; const b = pos.length / 3; for (const [y, r, a, m] of [[y0, r0, a0, N0], [y0, r0, a1, N0], [y1, r1, a1, N1], [y1, r1, a0, N1]]) { const q = m || F; pos.push(Math.sin(a) * r, y, Math.cos(a) * r); nor.push(Math.sin(a) * q[0], q[1], Math.cos(a) * q[0]); } _c.set(cc); for (let k = 0; k < 4; k++) { col.push(_c.r, _c.g, _c.b); fx.push(o.glow || 0, o.gloss ?? 0.75); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
@@ -25,8 +27,8 @@ export class Parts {
     box(x0, x1, y0, y1, z0, z1, color, o = {}) { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); return this.add(g, color, Object.assign({}, o, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2 })); }
     /** A box round its own middle, turned. */
     slab(x, y, z, w, h, d, color, o = {}) { return this.add(new THREE.BoxGeometry(w, h, d), color, Object.assign({ x, y, z }, o)); }
-    cyl(x, y0, y1, z, r0, r1, color, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, y1 - y0, o.n || 10, 1, !!o.open), color, Object.assign({ x, y: (y0 + y1) / 2, z }, o)); }
-    ball(x, y, z, r, color, o = {}) { return this.add(new THREE.SphereGeometry(r, o.n || 12, Math.ceil((o.n || 12) * 0.62)), color, Object.assign({ x, y, z }, o)); }
+    cyl(x, y0, y1, z, r0, r1, color, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, y1 - y0, many(o.n || 10), 1, !!o.open), color, Object.assign({ x, y: (y0 + y1) / 2, z }, o)); }
+    ball(x, y, z, r, color, o = {}) { return this.add(new THREE.SphereGeometry(r, many(o.n || 12), Math.ceil(many(o.n || 12) * 0.62)), color, Object.assign({ x, y, z }, o)); }
     /** A beam from a to b, square (w) or round (o.round = sides). */
     beam(a, b, w, color, o = {}) { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (L < 1e-3) return this; const g = o.round ? new THREE.CylinderGeometry(w / 2, w / 2, L, o.round, 1, true) : new THREE.BoxGeometry(w, L, o.d || w); _q.setFromUnitVectors(_p.set(0, 1, 0), _s.set((b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L)); return this.add(g, color, Object.assign({}, o, { m: new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), _q, new THREE.Vector3(1, 1, 1)) })); }
     /** Flat pieces on the ground, painted one over the other in the order they come (site/mat.js › ground). pts = [[x, z] …], a fan. */
@@ -43,3 +45,5 @@ export function pipe(pts, r, n = 18, m = 10) {
     const C = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(C, n, 1, m, false), p = g.attributes.position, N = g.attributes.normal; let k = 0; const o = new THREE.Vector3();
     for (let i = 0; i <= n; i++) { C.getPointAt(i / n, o); const R = typeof r === "function" ? r(i / n) : r; for (let j = 0; j <= m; j++, k++) p.setXYZ(k, o.x + N.getX(k) * R, o.y + N.getY(k) * R, o.z + N.getZ(k) * R); } return g;
 }
+/** How round the round things are made (1 = as written): the maker of a place sets it for a while. */
+Parts.q = 1;

@@ -16,7 +16,7 @@ export function noise() {
 // Each one is: born at `birth`, lives `life` s, starts at p, thrown with v and braked by the air (drag), lifted, carried by the wind, swelling from s0 to s1.
 const PV = /* glsl */`
 attribute vec4 aP; attribute vec4 aV; attribute vec4 aL; attribute vec3 aS;
-uniform float uT, uLoop, uDrag, uLift, uFloor, uAmount, uGain; uniform vec3 uWind, uFire; uniform float uFireR, uFireK, uPitch;
+uniform float uT, uLoop, uDrag, uLift, uFloor, uAmount, uFar; uniform vec3 uWind, uFire; uniform float uFireR, uFireK, uPitch;
 varying vec2 vQ; varying float vA, vSeed, vHot, vAge; varying vec3 vR, vU, vF;
 #include <fog_pars_vertex>
 void main() {
@@ -24,10 +24,10 @@ void main() {
     float on = step(0.0, t) * step(t, life) * step(aL.w, uAmount), a = clamp(t / life, 0.0, 1.0);
     float run = (1.0 - exp(-uDrag * t)) / uDrag; vec3 c = aP.xyz + aV.xyz * run + uWind * t * t / (t + 6.0); c.y += uLift * t * (0.6 + aL.w * 0.8);
     float size = mix(aS.x, aS.y, 1.0 - exp(-aP.w * t)); c.y = max(c.y, uFloor + size * 0.36);
-    vA = on * smoothstep(0.0, 0.07, a) * (1.0 - smoothstep(aS.z, 1.0, a)); vSeed = aL.z; vAge = a;
+    vA = on * smoothstep(0.0, min(0.07, 0.7 / life), a) * (1.0 - smoothstep(aS.z, 1.0, a)); vSeed = aL.z; vAge = a;
     vec4 w = modelMatrix * vec4(c, 1.0); float df = distance(c, uFire); vHot = uFireK * exp(-df * df / (uFireR * uFireR));
     vec4 mvPosition = viewMatrix * w; float r = aL.z * 6.283 + (aL.w - 0.5) * t * 0.18, cs = cos(r), sn = sin(r); vQ = position.xy * 2.0; vec2 q = vec2(position.x * cs - position.y * sn, position.x * sn + position.y * cs);
-    size *= on; mvPosition.xy += q * size * vec2(1.0, uPitch);
+    size *= on; if (uFar > 0.0) { float ff = uFar / max(uFar, length(mvPosition.xyz)); mvPosition.xyz *= ff; size *= ff; } mvPosition.xy += q * size * vec2(1.0, uPitch);
     vR = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]); vU = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]); vF = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
     vec3 R0 = vR * cs + vU * sn, U0 = vU * cs - vR * sn; vR = R0; vU = U0;
     gl_Position = projectionMatrix * mvPosition;
@@ -61,7 +61,7 @@ export function puffs(list, o = {}) {
     const P = new Float32Array(n * 4), V = new Float32Array(n * 4), L = new Float32Array(n * 4), S = new Float32Array(n * 3);
     list.forEach((e, i) => { P.set([...e.p, e.grow ?? 0.6], i * 4); V.set([...(e.v || [0, 0, 0]), 0], i * 4); L.set([e.birth || 0, e.life || 8, e.seed ?? (i * 0.618) % 1, e.k ?? (i * 0.381) % 1], i * 4); S.set([e.s0 ?? 1, e.s1 ?? 4, e.fade ?? 0.45], i * 3); });
     g.setAttribute("aP", new THREE.InstancedBufferAttribute(P, 4)); g.setAttribute("aV", new THREE.InstancedBufferAttribute(V, 4)); g.setAttribute("aL", new THREE.InstancedBufferAttribute(L, 4)); g.setAttribute("aS", new THREE.InstancedBufferAttribute(S, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-    const u = Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uNoise: { value: noise() }, uT: { value: 0 }, uLoop: { value: o.loop ? 1 : 0 }, uDrag: { value: o.drag ?? 0.5 }, uLift: { value: o.lift ?? 0.3 }, uFloor: { value: o.floor ?? -1e4 }, uAmount: { value: 1 }, uGain: { value: 1 }, uWind: { value: new THREE.Vector3(...(o.wind || [0, 0, 0])) },
+    const u = Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { uNoise: { value: noise() }, uT: { value: 0 }, uLoop: { value: o.loop ? 1 : 0 }, uDrag: { value: o.drag ?? 0.5 }, uLift: { value: o.lift ?? 0.3 }, uFloor: { value: o.floor ?? -1e4 }, uAmount: { value: 1 }, uFar: { value: o.far || 0 }, uWind: { value: new THREE.Vector3(...(o.wind || [0, 0, 0])) },
         uFire: { value: new THREE.Vector3(0, -1e4, 0) }, uFireR: { value: o.fireR ?? 20 }, uFireK: { value: 0 }, uPitch: { value: o.pitch ?? 1 }, uSun: { value: new THREE.Vector3(0.4, 0.8, 0.4).normalize() }, uLit: { value: new THREE.Color("#ffffff") }, uShade: { value: new THREE.Color("#8f9db4") }, uHot: { value: new THREE.Color(1.9, 0.72, 0.2) }, uTint: { value: new THREE.Color(o.tint || "#ffffff") }, uSoft: { value: o.soft ?? 0.55 }, uAlpha: { value: o.alpha ?? 0.85 }, uFogK: { value: o.fog ?? 1 }, uFlat: { value: o.flat ?? 0 } });
     const m = new THREE.ShaderMaterial({ vertexShader: PV, fragmentShader: PF, uniforms: u, transparent: true, depthWrite: false, fog: true, name: "SpacePuffs" }), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = o.order ?? 3; mesh.name = o.name || "Space_puffs";
     return { mesh, u, n, dispose() { mesh.removeFromParent(); g.dispose(); q.dispose(); m.dispose(); } };
@@ -106,8 +106,8 @@ const GF = /* glsl */`uniform vec3 uCol; uniform float uK, uCore, uOver; varying
     #include <colorspace_fragment>
 }`;
 export function glow(o = {}) {
-    const g = new THREE.PlaneGeometry(2, 2), u = { uCol: { value: new THREE.Color(...(o.color || [1.9, 0.95, 0.4])) }, uK: { value: 0 }, uCore: { value: o.core ?? 0 }, uOver: { value: o.over ?? 0 }, uSize: { value: 1 }, uNear: { value: o.near || 0 } };
-    const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: "uniform float uSize, uNear; varying vec2 vQ; void main() { vQ = position.xy; vec4 p = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); p.xy += position.xy * uSize; gl_Position = projectionMatrix * p; p.z = min(p.z + uNear, -0.2); vec4 q = projectionMatrix * p; gl_Position.z = q.z / q.w * gl_Position.w; }", fragmentShader: GF, transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, depthTest: o.depth !== false, name: "SpaceGlow" });
+    const g = new THREE.PlaneGeometry(2, 2), u = { uCol: { value: new THREE.Color(...(o.color || [1.9, 0.95, 0.4])) }, uK: { value: 0 }, uCore: { value: o.core ?? 0 }, uOver: { value: o.over ?? 0 }, uSize: { value: 1 }, uNear: { value: o.near || 0 }, uFar: { value: o.far || 1e5 } };
+    const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: "uniform float uSize, uNear, uFar; varying vec2 vQ; void main() { vQ = position.xy; vec4 p = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); float ff = uFar / max(uFar, length(p.xyz)); p.xyz *= ff; p.xy += position.xy * uSize * ff; gl_Position = projectionMatrix * p; p.z = min(p.z + uNear, -0.2); vec4 q = projectionMatrix * p; gl_Position.z = q.z / q.w * gl_Position.w; }", fragmentShader: GF, transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, depthTest: o.depth !== false, name: "SpaceGlow" });
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = o.order ?? 6; mesh.visible = false; mesh.name = "Space_glow";
     return { mesh, u, set(k, size) { mesh.visible = k > 0.004; u.uK.value = k; u.uSize.value = size; }, dispose() { mesh.removeFromParent(); g.dispose(); m.dispose(); } };
 }
