@@ -40,6 +40,7 @@ export const SCREW = { souvenir: 60 };
 
 /** Where the ways stand, in the site's metres: { x, z, h (which way she faces) }. Coach Springer's yard is open ground between the hangar and the stand. */
 export const PLACES = {
-    yard: { x: 6, z: 26, h: 0 }, floor: { x: -40, z: 20, h: 0 }, hoses: { x: 26, z: -34, h: 0 }, cable: { x: 6, z: -20, h: 0 }, desk: { x: 26, z: 84, h: 0 }, pane: { x: -30, z: 34, h: 0 },
+    tower: { x: 47, z: -58, h: 0 },
+    yard: { x: 6, z: 26, h: 0 }, floor: { x: -40, z: 20, h: 0 }, hoses: { x: 26, z: -34, h: 0 }, cable: { x: 6, z: -20, h: 0 }, desk: { x: 15, z: 8, h: 0 }, pane: { x: -30, z: 34, h: 0 },
     mutty: { x: -14, z: 127, h: 0 }, laundry: { x: -30, z: 60, h: 0 }, soup: { x: -36, z: -2, h: 0 }, gate: { x: -52, z: 127, h: 0 }, zev: { x: -12, z: 88, h: 0 }, ribbon: { x: 12, z: 60, h: 0 },
 };

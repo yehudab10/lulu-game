@@ -44,7 +44,7 @@ class Cast {
     constructor(S, id, at) { const d = this.d = PEOPLE[id]; this.id = id; this.S = S; this.p = spawnPerson(d.key, { colors: d.colors, scale: d.scale || 1 }); this.at = { x: at.x, z: at.z, h: at.h || 0, y: at.y || 0 }; this.opts = {}; this.walk = null; this.talkT = 0; this.p.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.G.add(this.p.obj); this.place(0); const real = S.site && S.site.person && S.site.person(id); if (real && real.obj && real.obj.visible) { real.obj.visible = false; this.real = real.obj; } }
     place(dt) { const o = this.p.obj; let v = 0; if (this.walk) { const w = this.walk, dx = w.x - this.at.x, dz = w.z - this.at.z, l = Math.hypot(dx, dz); if (l < 0.06) { this.walk = null; if (w.h != null) this.at.h = w.h; if (w.then) w.then(); } else { v = Math.min(w.v || 1.5, l / Math.max(dt, 1e-3)); this.at.x += dx / l * v * dt; this.at.z += dz / l * v * dt; this.at.h = Math.atan2(dx, dz); } } o.position.set(this.at.x, this.at.y, this.at.z); if (dt > 0) o.rotation.y += wrap(this.at.h - o.rotation.y) * Math.min(1, dt * 8); else o.rotation.y = this.at.h; return v; }
     tick(dt) { const v = this.place(dt); this.talkT -= dt; this.p.update(dt, Object.assign({ walk: v, talk: this.talkT > 0 }, this.opts)); }
-    say(t, sec = 2.4) { this.talkT = sec * 0.7; try { ctx.foot.say(this.p.obj, pick(t), sec, { own: true }); } catch (e) { /* no bubbles */ } }
+    say(t, sec = 2.4) { this.talkT = sec * 0.7; this.S.quiet(); try { ctx.foot.say(this.p.obj, pick(t), sec, { own: true }); } catch (e) { /* no bubbles */ } }
     act(g, d) { this.p.act(g, d); }
     go(x, z, o = {}) { this.walk = Object.assign({ x, z }, o); }
     off() { if (this.real) this.real.visible = true; this.p.obj.removeFromParent(); }
@@ -67,12 +67,14 @@ class Stage {
     add(o) { this.G.add(o); this.junk.push(o); return o; }
     /** Her hand (left: the other) goes to a point of the scene. */
     hand(x, y, z, w = 1, left = false, lean = 0.06) { this.G.localToWorld(_b.set(x, y, z)); this.me.hand = { x: _b.x, y: _b.y, z: _b.z, w, left, lean }; }
+    /** One voice at a time: whoever speaks next has the air. */
+    quiet() { if (ctx.foot.clearSay) { for (const c of this.cast) ctx.foot.clearSay(c.p.obj); if (this.t - (this.herSaid || -9) > 1.2) ctx.foot.clearSay(this.me.obj); } }
     noHand() { this.me.hand = null; }
     /** Where her palm is, in the scene. */
     palm(out = new THREE.Vector3(), left = false) { this.me.palm(out, left); return this.G.worldToLocal(out); }
     /** She walks there (or stands there now). */
     go(x, z, v = 2.2, h = null) { this.walk = { x, z, v, h }; }
-    say(who, t, sec = 2.4) { if (who === "lulu" || !who) { try { ctx.foot.say(this.me.obj, pick(t), sec, { own: true, cls: "pink" }); } catch (e) { /* */ } } else who.say(t, sec); }
+    say(who, t, sec = 2.4) { if (who === "lulu" || !who) { this.herSaid = this.t; for (const c of this.cast) if (ctx.foot.clearSay) ctx.foot.clearSay(c.p.obj); try { ctx.foot.say(this.me.obj, pick(t), sec, { own: true, cls: "pink" }); } catch (e) { /* */ } } else who.say(t, sec); }
     /** What her hands do here: { touch, key, pad } or one text. */
     tell(o) { const t = !o ? "" : typeof o === "string" ? o : input.device === "touch" ? o.touch : o.key; if (t !== this.told) { this.told = t; H.prompt(t ? t.replace("{e}", glyph("interact")) : ""); } }
     dust(x, y, z, n = 3, c = [0.8, 0.76, 0.7], v = 0.5, size = 0.35) { const fx = ctx.car && ctx.car.fx; if (!fx) return; this.G.localToWorld(_b.set(x, y, z)); for (let i = 0; i < n; i++) fx.emit(_b.x + (Math.random() - 0.5) * 0.2, _b.y, _b.z + (Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * v, 0.3 + Math.random() * v, (Math.random() - 0.5) * v, size, 0.7, c); }
@@ -99,7 +101,7 @@ export function play(o) {
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (!F || X.on || ctx.state !== "footRun") return done(null);
         const S = X.on = new Stage(o, F); X.last = S; Object.assign(ptr, { down: false, tap: false, hover: false, moved: 0 }); let shut = false; if (ctx.G) ctx.G.hint = null; F.hintT = 0; if (ctx.foot.clearSay) ctx.foot.clearSay(F.lulu.obj);
         const quit = v => {
-            if (shut) return; shut = true; if (X.on === S) X.on = null; H.prompt(""); try { if (o.end) o.end(S); } catch (e) { console.error("[space] scene end", e); } S.noHand(); if (S.me.obj) { S.me.obj.visible = true; S.me.obj.rotation.x = S.me.obj.rotation.z = 0; }
+            if (shut) return; shut = true; if (v === undefined || v === null) S.quiet(); if (X.on === S) X.on = null; H.prompt(""); try { if (o.end) o.end(S); } catch (e) { console.error("[space] scene end", e); } S.noHand(); if (S.me.obj) { S.me.obj.visible = true; S.me.obj.rotation.x = S.me.obj.rotation.z = 0; }
             for (const c of S.cast) c.off(); for (const g of S.junk) disposeObj(g); S.G.removeFromParent(); S.G.traverse(m => { if (m.isMesh && m.userData.own) { m.geometry.dispose(); for (const t of [].concat(m.material)) { if (t.map) t.map.dispose(); t.dispose(); } } }); done(v === undefined ? null : v);
         };
         try { o.build(S); if (o.start) o.start(S); } catch (e) { console.error("[space] scene", o.id, e); quit(null); return; }
@@ -109,10 +111,12 @@ export function play(o) {
         const turn = (dt) => { const L = S.me.obj, want = S.G.rotation.y + S.her.h; L.rotation.y += wrap(want - L.rotation.y) * (S.cold ? 1 : Math.min(1, dt * 9)); };
         // she walks into the scene from where she stood (never a jump): a few metres at most, else she is simply there
         const from = S.was, far = Math.hypot(from.x - S.her.x, from.z - S.her.z); if (far > 0.3 && far < 6 && !X.quick) { const to = { x: S.her.x, z: S.her.z, h: S.her.h }; S.her.x = from.x; S.her.z = from.z; S.her.h = wrap(S.me.obj.rotation.y - S.G.rotation.y); S.walk = { x: to.x, z: to.z, v: 3, h: to.h }; S.enter = true; }
+        // whoever asks for it says so first, standing there; her hands wait for the last word
+        if (o.ask && !X.quick) { S.wait = true; const d = PEOPLE[o.ask[0]]; setTimeout(() => { if (shut) return; dlgSay(d.name, pick(o.ask[1]), { emoji: d.emoji, color: d.colors.Top }).then(() => { S.wait = false; S.t0 = S.t; ptr.tap = false; }, () => { S.wait = false; }); }, 450); }
         const frame = (dt, P) => {
-            const I = read(S, dt, P); if (P && P.back && !S.stay && S.res === undefined) return false;
+            const I = read(S, dt, P); if (P && P.back && !S.stay && !S.wait && S.res === undefined) return false;
             if (S.walk) { const b = S.her, w = S.walk, dx = w.x - b.x, dz = w.z - b.z, l = Math.hypot(dx, dz); if (l < 0.05) { b.v = 0; if (w.h != null) b.h = w.h; S.walk = null; S.enter = false; } else { b.v = Math.min(w.v, l / Math.max(dt, 1e-3)); b.x += dx / l * b.v * dt; b.z += dz / l * b.v * dt; b.h = Math.atan2(dx, dz); } }
-            for (let left = Math.min(dt, 0.4); left > 1e-5;) { const h = Math.min(left, 1 / 30); left -= h; S.t += h; if (X.bot != null && o.bot && S.res === undefined) o.bot(S, I, X.bot); if (S.res === undefined || o.after) o.step(S, h, I); I.press = false; }
+            if (!S.wait) for (let left = Math.min(dt, 0.4); left > 1e-5;) { const h = Math.min(left, 1 / 30); left -= h; S.t += h; if (X.bot != null && o.bot && S.res === undefined) o.bot(S, I, X.bot); if (S.res === undefined || o.after) o.step(S, h, I); I.press = false; }
             if (S.res !== undefined) { S.over -= dt; if (S.over <= 0) return false; }
             her(); turn(dt); for (const c of S.cast) c.tick(dt); S.me.update(dt, Object.assign({ walk: S.her.v }, S.walk ? {} : S.her.opts)); if (o.late) o.late(S, dt); S.cold = false; if (!S.walk) S.her.v = S.her.vv || 0; return true;
         };

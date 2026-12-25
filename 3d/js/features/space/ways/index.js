@@ -3,6 +3,7 @@ import { ctx, on, emit } from "../../../core/ctx.js";
 import { X } from "./stage.js";
 import * as Floor from "./floor.js";
 import * as Ground from "./ground.js";
+import * as Train from "./training.js";
 import { PLACES } from "./ways-data.js";
 
 /** offers(at: "gate" | "control" | "hangar" | "zev" | "tower"): what the person there has for her [{ id, label, act }] · add(fn): one more offer from another feature (golden rule 13: they ask, she picks) · rank: 0 none … 5 */
@@ -10,7 +11,7 @@ export const api = { offers: () => [], add: () => () => {}, rank: 0, ticket: nul
 export function init() {}
 
 /** Every played scene by name (the pictures and the tests run them one by one). */
-export const SCENES = { sweep: Floor.sweep, pane: Floor.pane, cow: Floor.cow, hoses: Ground.hoses, check: Ground.check, count: Ground.count, screw: () => Floor.sweep({ screw: true }) };
+export const SCENES = { sweep: Floor.sweep, pane: Floor.pane, cow: Floor.cow, hoses: Ground.hoses, check: Ground.check, count: Ground.count, spin: Train.spin, soup: Train.soup, wall: Train.wall, suit: Train.suit, screw: () => Floor.sweep({ screw: true }) };
 export const debug = {
     X, SCENES, PLACES, run: (id, arg) => Promise.resolve(SCENES[id](arg)),
     /** She stands on the site, on foot (tests, pictures). */
