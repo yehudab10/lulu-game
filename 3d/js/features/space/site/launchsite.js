@@ -15,6 +15,7 @@ import { toWorld } from "../../town/plan.js";
 import { T, booster, up } from "../path.js";
 import { shipSteps } from "./rocket.js";
 import * as Livery from "./livery.js";
+import { RD } from "../orbit/ride.js";
 import { steps } from "./build.js";
 import { LIGHT } from "./mat.js";
 import { sparks } from "./fx.js";
@@ -51,7 +52,7 @@ function* make(q) {
 function* hers(q) { const h = Livery.whose(clock.at().flight); for (let i = 0; i < 300 && !Livery.ready(h); i++) yield; const s = yield* shipSteps(Object.assign({ tier: q }, Livery.look(h))); s.key = Livery.key(h); return s; }
 /** Painted again (or taken back): a new one is made meanwhile, a piece a frame; it's put there while nobody looks that way, or from far off, or as she gets into it. Never in the middle of a flight. */
 export function repaint(now = false) {
-    if (!R.S || !R.ship || R.it || R.show) return; if (!R.fresh && !R.re && (now || performance.now() > (R.lookT || 0))) { R.lookT = performance.now() + 700; if (Livery.key(Livery.whose(R.A && R.A.flight)) !== R.ship.key) R.re = hers(tier()); }
+    if (!R.S || !R.ship || R.it || R.show || (now ? (RD.on && RD.on.way === "friend") || Livery.visitor() : R.holds.size)) return; if (!R.fresh && !R.re && (now || performance.now() > (R.lookT || 0))) { R.lookT = performance.now() + 700; if (Livery.key(Livery.whose(R.A && R.A.flight)) !== R.ship.key) R.re = hers(tier()); }
     if (R.re) { let q = R.re.next(); for (let i = 0; now && i < 60 && !q.done; i++) q = R.re.next(); if (q.done) { R.re = null; R.fresh = q.value; if (ctx.renderer) R.fresh.obj.traverse(m => { if (m.material && m.material.map) ctx.renderer.initTexture(m.material.map); }); } if (!now) return; } if (!R.fresh) return;
     if (Livery.key(Livery.whose(R.A && R.A.flight)) !== R.fresh.key) { R.fresh.dispose(); R.fresh = null; return; }
     if (!now) { const t = R.A ? R.A.t : -999; if (R.holds.size || (R.A && R.A.phase !== "idle" && R.A.phase !== "scrubbed" && t > -40 && t < 240)) return; const c = ctx.camera, p = V.setFromMatrixPosition(R.ship.obj.matrixWorld), d = c.position.distanceTo(p); p.y += 18; c.getWorldDirection(W); if (R.ship.obj.visible && d < 420 && p.sub(c.position).normalize().dot(W) > 0.35) return; }

@@ -51,8 +51,7 @@ Drive past at 45 m/s while it is built (software drawing, 960x540, a loaded mach
 - Nothing here was measured on a real phone, and nobody has listened to a whole launch.
 - People more than 11–13 m away are the crowd's plain figures: no faces (except behind the rope). More would cost HIGH its budget.
 - In bright daylight the glow over the roofs is hardly there: the people and the sound tell her.
-- A friend sees SCHLEP-X's paint on Lulu's own flight until the event carries `h` (below).
 
 ## Her own ship (`livery.js`)
 `whose(flight)` → `ways.hull()` or, for a friend's booked flight, `decode(flight.hull)`. A new one is made a piece a frame and put there while she looks elsewhere, from over 420 m, or as the ride takes hold. The thing on the nose comes from `ways/richplay.js › NOSE`.
-For friends: one number 0..119, `code(ctx.space.ways.hull())`, in the `rkt` event next to `t`, handed to `clock.book({ …, hull })`.
+A friend's own rocket: one number 0..119 (`code` / `decode`). `after.theirs()` says it while they climb in, `flight.hull` once their second is known. Never swapped in the last 40 s before anything goes, nor in sight; as a guest beside them she never sees it change.
