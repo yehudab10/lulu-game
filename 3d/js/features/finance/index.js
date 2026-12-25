@@ -86,7 +86,7 @@ on("interior:enter", e => {
     if (!rt || !rt.hot) return;
     const at = deskAt(e.id);
     if (!at || !at.jobs.some(k => SWITCH[k])) return;
-    if (ctx.party && ctx.party.active) return;            // (her own business: not in a party game)
+    if (ctx.party && ctx.party.active && !(ctx.group && ctx.group.roaming)) return;            // (her own business: not in a party game; out with friends the desk is there, it was missing)
     const S = at.S;
     const SIGN = { regulator: { title: "INVESTIGATIONS", sub: "Inspector Gittel · the filing window", color: "#8E1B1B" }, fundFloor: { title: "THE FUND'S DESK", sub: "Chutzpah Capital · Mr. Kessler", color: "#3E2723" } }[at.key]
         || { title: "INVESTMENT DESK", sub: `${at.host.name} · jobs on Gelt Street`, color: "#1B5E20" };

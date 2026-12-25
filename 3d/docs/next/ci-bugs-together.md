@@ -27,6 +27,10 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 20 | Taken in together: in the arrest scene the friend wore MY clothes | nothing said about clothes means the player's own (`law/crew.js › escortPerson`) | `crimefriends` |
 | 21 | A rich player at home who leads a game: friends saw a car in her living room, no clothes, no name | the update was longer than the relay takes, and everything went at once (`party/net.js › BULKY`) | `partyfreeze` |
 | 22 | A passenger who asked the phone to take her to another friend stood there on foot and invisible to the group, still counted as sitting in the first friend's car, with no way out | going there never let her out of the seat (`openworld/index.js › goToFriend0, warpBack`, `openworld/ride.js`) | `rideclash` |
+| 23 | The moment a friend joined, every car she had left parked vanished off the streets and from her kerb, until the group was over | the car records rested in ANY group, also when each plays on her own run; only a party game has none (`cars/index.js › gaming`) | `friendscars` |
+| 24 | Nobody ever came up to her with a big job while she was in a group | "in a group" was read as "in the middle of a game" (`bigjobs/state.js › inGame`) | `bigjobs` |
+| 25 | The investment desk was gone from the bank (and Gelt Street) while a friend was in the group | the same mistake (`finance/index.js`) | `friendscars` |
+| 26 | A robbery could be started in the middle of a party race on foot | it asked the group in a way that always failed, silently (`robbery/index.js › inParty`) | read |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
