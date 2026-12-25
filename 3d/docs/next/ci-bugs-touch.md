@@ -28,6 +28,8 @@ presses anything at the wrong moment, and the game's own test stories played aga
 - Kilometer 101, LEAVE does nothing: only when a test puts her there from a street at home (the van asks "Where to?" by `ctx.abroad.at`). A real visit always has it.
 - `houseitems` "twice quickly", `bossnaptwo`: red only because the interruption fell between two quick presses / paused one of two friends. The boss's scene goes on alone after 5 s.
 - `km101` "no bubble on the belt" (measured in the frames right after the phone was turned), `misradarrive` (the test holds a key the whole way; it's let go when the app is put away): the interruption, not the game.
+- `playershop`, an error at the counter: only when a script opens the room without a shop; her own and a friend's door always say whose it is.
+- `multiplayer` (one look after 0.8 s of real time), `partyclock` (10.1 ms, the limit is 10): a busy machine with four games on it. `partyclock` is played again.
 
 ## Every feature: played how, what was found
 Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a script with a player's interruptions in it, not by hand. An empty row is not played yet.
@@ -46,8 +48,8 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | arrivals |  |
 | artblock |  |
 | atmos |  |
-| bank |  |
-| banter |  |
+| bank | 1 of its stories replayed with interruptions, nothing broke |
+| banter | 1 of its stories replayed with interruptions, nothing broke |
 | bigidea |  |
 | bigjobs |  |
 | bigshot | 5 of its stories replayed with interruptions, nothing broke |
@@ -55,15 +57,15 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | broadway | 9 of its stories replayed with interruptions, nothing broke |
 | bugreport | 1 of its stories replayed with interruptions, nothing broke |
 | bunker | 7 of its stories replayed with interruptions, nothing broke |
-| buzz |  |
+| buzz | 1 of its stories replayed with interruptions, nothing broke |
 | calm |  |
 | cameos | salon by hand and by the restless finger: no way out without new hair, fixed (14) |
-| cameras |  |
+| cameras | 1 of its stories replayed with interruptions, nothing broke |
 | campus | 1 of its stories replayed with interruptions, nothing broke |
 | carcare |  |
 | cardoors | 2 of its stories replayed with interruptions, nothing broke |
-| careers |  |
-| cars |  |
+| careers | 1 of its stories replayed with interruptions, nothing broke |
+| cars | 2 of its stories replayed with interruptions, nothing broke |
 | casino | 5 of its stories replayed with interruptions, nothing broke; by hand, desktop and phone: table wiped by the pause menu, fixed (6) |
 | chopper | 7 of its stories replayed with interruptions, nothing broke |
 | cinema | 7 of its stories replayed with interruptions, nothing broke |
@@ -76,7 +78,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | coney | 2 of its stories replayed with interruptions, nothing broke |
 | coneypark | 3 of its stories replayed with interruptions, nothing broke |
 | connect |  |
-| corporate |  |
+| corporate | 1 of its stories replayed with interruptions, nothing broke |
 | crime |  |
 | deadsea | 2 of its stories replayed with interruptions, nothing broke |
 | dealers | 1 of its stories replayed with interruptions, nothing broke |
@@ -86,10 +88,10 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | dmv | 1 of its stories replayed with interruptions, nothing broke |
 | drlulu | 7 of its stories replayed with interruptions, nothing broke |
 | dualsense |  |
-| earn |  |
+| earn | 1 of its stories replayed with interruptions, nothing broke |
 | estate |  |
 | evil | 7 of its stories replayed with interruptions, nothing broke |
-| exits |  |
+| exits | 1 of its stories replayed with interruptions, nothing broke |
 | family |  |
 | farm |  |
 | fedprison |  |
@@ -98,8 +100,8 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | finance | 1 of its stories replayed with interruptions, nothing broke |
 | foot |  |
 | fresh |  |
-| friends |  |
-| fuel |  |
+| friends | 1 of its stories replayed with interruptions, nothing broke |
+| fuel | 1 of its stories replayed with interruptions, nothing broke |
 | gala | 2 of its stories replayed with interruptions, nothing broke |
 | gallery | 3 of its stories replayed with interruptions, nothing broke |
 | garage | 1 of its stories replayed with interruptions, nothing broke |
@@ -108,7 +110,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | guys | 2 of its stories replayed with interruptions, nothing broke |
 | hands | 8 of its stories replayed with interruptions, nothing broke |
 | heist |  |
-| highlife |  |
+| highlife | 1 of its stories replayed with interruptions, nothing broke |
 | highwaylook |  |
 | homes |  |
 | horizon |  |
@@ -124,7 +126,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | install |  |
 | insure | 3 of its stories replayed with interruptions, nothing broke |
 | interiors | about 85 rooms walked into, every ✋ pressed; dance (3), name plate (13), fixed |
-| ipo |  |
+| ipo | 1 of its stories replayed with interruptions, nothing broke |
 | jerusalem |  |
 | jewels | 6 of its stories replayed with interruptions, nothing broke |
 | journey |  |
@@ -136,7 +138,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | latelulu | 1 of its stories replayed with interruptions, nothing broke |
 | law | 1 of its stories replayed with interruptions, nothing broke |
 | life |  |
-| looktest |  |
+| looktest | 1 of its stories replayed with interruptions, nothing broke |
 | lottery | 1 of its stories replayed with interruptions, nothing broke |
 | lulu | 1 of its stories replayed with interruptions, nothing broke |
 | manhattan | 1 of its stories replayed with interruptions, nothing broke |
@@ -146,7 +148,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | misrad | 5 of its stories replayed with interruptions, nothing broke |
 | missing |  |
 | moves |  |
-| multiplayer |  |
+| multiplayer | 1 of its stories replayed with interruptions (looked at: multiplayer) |
 | native |  |
 | netping |  |
 | nozoom | 1 of its stories replayed with interruptions, nothing broke |
@@ -157,21 +159,21 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | outwork |  |
 | parking |  |
 | partners |  |
-| party |  |
+| party | 1 of its stories replayed with interruptions (looked at: partyclock) |
 | perks | darts have a way out (3) |
 | pets | 1 of its stories replayed with interruptions, nothing broke |
 | phone | 1 of its stories replayed with interruptions, nothing broke; every page at 375x667 and 667x375; dead phone after the camera, fixed (12) |
 | phonestore | 3 of its stories replayed with interruptions, nothing broke |
 | pins |  |
-| places | hearing left mid-sentence, fixed (5) |
+| places | 1 of its stories replayed with interruptions, nothing broke; hearing left mid-sentence, fixed (5) |
 | play |  |
-| playershops |  |
+| playershops | 1 of its stories replayed with interruptions, nothing broke |
 | power |  |
 | props | 1 of its stories replayed with interruptions, nothing broke |
 | purpose | 1 of its stories replayed with interruptions, nothing broke |
 | qtrain | 6 of its stories replayed with interruptions, nothing broke |
 | react |  |
-| realestate |  |
+| realestate | 1 of its stories replayed with interruptions, nothing broke |
 | regulars |  |
 | rental |  |
 | repairs |  |
@@ -183,14 +185,14 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | roll |  |
 | route |  |
 | ruckus | 3 of its stories replayed with interruptions, nothing broke |
-| scandal |  |
+| scandal | 1 of its stories replayed with interruptions, nothing broke |
 | seasons |  |
 | secretary | 1 of its stories replayed with interruptions, nothing broke |
-| secrets |  |
+| secrets | 1 of its stories replayed with interruptions, nothing broke |
 | sem |  |
 | shabbos |  |
 | sherut |  |
-| shops |  |
+| shops | 2 of its stories replayed with interruptions, nothing broke |
 | shul |  |
 | soldiers |  |
 | stocks | 1 of its stories replayed with interruptions, nothing broke |
@@ -202,7 +204,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | timessq | 1 of its stories replayed with interruptions, nothing broke |
 | together |  |
 | town |  |
-| trade |  |
+| trade | 1 of its stories replayed with interruptions, nothing broke |
 | underworld |  |
 | unstuck | 1 of its stories replayed with interruptions, nothing broke; the card between two places, fixed (4) |
 | usables | 2 of its stories replayed with interruptions, nothing broke |
@@ -210,9 +212,9 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | vanish |  |
 | wallst | 1 of its stories replayed with interruptions, nothing broke |
 | weave |  |
-| whatsnew |  |
+| whatsnew | 1 of its stories replayed with interruptions, nothing broke |
 | works |  |
 | world |  |
 | wrecks |  |
 | yacht |  |
-| yeshiva |  |
+| yeshiva | 1 of its stories replayed with interruptions, nothing broke |
