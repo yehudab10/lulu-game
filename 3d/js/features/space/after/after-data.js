@@ -91,7 +91,7 @@ export const SHELF = {
 };
 /** Getzel's wash: a sign on the first post, a word when she looks. */
 export const WASH = {
-    spot: "The tablecloths", sign: n => ["DRYING", n === 1 ? "LULU WAS UP ONCE" : `LULU WAS UP ${n} TIMES`, "DON'T TOUCH"],
+    spot: "Look at the tablecloths", sign: n => ["DRYING", n === 1 ? "LULU WAS UP ONCE" : `LULU WAS UP ${n} TIMES`, "DON'T TOUCH"],
     look: ["Those are mine. I came down under those.", "He washed them. He ironed them. He won't admit it.", "They smell like onions, and a little like up there."], getzel: "They fall in my field, so I wash them. That's all it is. Don't make it a thing.",
 };
 

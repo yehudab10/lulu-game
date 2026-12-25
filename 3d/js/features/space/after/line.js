@@ -40,7 +40,7 @@ function drop() { if (!V.g) return; V.g.removeFromParent(); V.g.traverse(o => { 
 function tick() {
     const S = P.S, w = ctx.world; if (!S) return; const ok = S.hung > 0 && ctx.space.live() && w && w.highway && !w.district && !(ctx.town && ctx.town.active) && ["cruise", "party"].includes((ctx.G && ctx.G.mode) || "") && ctx.car && ctx.state !== "title"; if (!ok) return drop();
     const H = home(ctx.car.s), base = H.s - HOME.u, D = Math.abs(ctx.car.s - base); if (V.g && (D > 560 || Math.abs(V.base - base) > 50 || V.n !== S.hung)) drop(); if (!V.g && D < 450) build(base, S.hung); if (!V.g) return;
-    V.U.uT.value = (ctx.time || 0) % 3600; V.U.uSun.value = 0.34 * (1 - ((ctx.atmos && ctx.atmos.night) || 0)); V.U.uK.value = save3d.settings && save3d.settings.calm ? 0.55 : 1;
+    V.U.uT.value = (ctx.time || 0) % 3600; { const d = 1 - ((ctx.atmos && ctx.atmos.night) || 0); V.U.uSun.value = 0.34 * d * d; } V.U.uK.value = save3d.settings && save3d.settings.calm ? 0.55 : 1;
 }
 /** She looks at the wash. Getzel, if he hears it, has an explanation. */
 function look() { const F = ctx.foot, S = P.S; F.say(F.obj, WASH.look[V.look % WASH.look.length], 4); if (V.look++ === 0) { const m = fieldDebug.B.man && fieldDebug.B.man.obj; if (m && m.visible) setTimeout(() => { try { sayAt(WASH.getzel, m, { who: "Getzel", dur: 5, y: 2.2 }); } catch (e) { /* he's gone in */ } }, 2600); } return S.hung; }

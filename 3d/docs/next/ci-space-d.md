@@ -29,5 +29,10 @@ Three tablecloths a trip on a clothesline at the back of Getzel's field (six tri
 - `power`: a door that adds a little standing for a thing done (there's one down, `scandal()`, none up). Now it goes through react only (`trusted` for crew, `wild` for the rest).
 - `connect/tales.js`: a `quiet()` on a tale; then the trip could be told by everybody the way other news is.
 
+- **B**, `orbit/index.js`: `space:home` leaves out `walk`, `vayter`, `landed`. With `walk: r.walk, vayter: r.vayter, landed: r.landed` in it, the onions, Mr. Vayter's man-up-there line and Nebech's refusals about them are heard.
+
+## Weight
+The wash: 2 draws, 554 triangles after one trip, 3,014 from the sixth on; everything it makes is freed. It stands within 450 m only. The rest is words.
+
 ## Test and look
-`SMOKE3D_ONLY=spaceafter` · `scripts/testslot.sh node scripts/space/after.js <out> wash|room|phone|street [up|flat] [low|high] [n=3] [time=dusk]`
+`SMOKE3D_ONLY=spaceafter` · `scripts/testslot.sh node scripts/space/after.js <out> wash|room|phone|board [up|flat] [low|high] [n=3] [time=dusk]`
