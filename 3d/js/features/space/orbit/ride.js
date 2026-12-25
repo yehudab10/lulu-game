@@ -29,7 +29,7 @@ export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = u =>
 export const tall = () => ctx.camera.aspect < 0.8, tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", SITE_ = () => ctx.space.debug.Site.siteDebug.R, night = () => (ctx.atmos && ctx.atmos.night) || 0;
 const TW = SITE.tower, PAD = SITE.pad, CAP = PAD.y + SHIP.capsuleY, FLOOR = -1.75, SIT = [-SEAT.x, SEAT.y - 0.62, SEAT.z + 0.05]; export const SEATED = SIT;
 
-css("spaceRide", `body.sp-ride .foot-goal, body.sp-ride #footPad, body.sp-ride #padHint, body.sp-ride #tripLabel, body.sp-ride:not(.sp-steer) #stickZone, body.sp-ride #skipBtn { display: none !important; }
+css("spaceRide", `body.sp-ride .foot-goal, body.sp-ride #footPad, body.sp-ride #padHint, body.sp-ride #tripLabel, body.sp-ride:not(.sp-steer) #stickZone, body.sp-ride #skipBtn { display: none !important; } body.sp-ride #stickZone span { visibility: hidden; }
 body.sp-ride #hud > *:not(#toasts):not(#banner):not(.bottom):not(#spOut) { opacity: 0; transition: opacity .6s; pointer-events: none; } body.sp-ride #pauseBtn { opacity: .55 !important; pointer-events: auto !important; }
 #spOut { position: fixed; z-index: 45; left: calc(max(12px, env(safe-area-inset-left)) + 2px); top: calc(max(12px, env(safe-area-inset-top)) + 2px); border: none; border-radius: 999px; padding: 8px 14px; background: rgba(20,16,30,.42); color: #fff; font: 700 14px var(--font); opacity: 0; pointer-events: none; transition: opacity .5s; -webkit-tap-highlight-color: transparent; }
 #spOut.on { opacity: .82; pointer-events: auto; } body.sp-ride #coachOn { display: none !important; }
