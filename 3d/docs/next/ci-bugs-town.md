@@ -24,6 +24,8 @@ that doesn't exist in the running game, events nobody sends.
 17. **Mottel's cases of stock said "0 each"**; they cost 34. Test `route`. (Looked at every line of text in the game that is handed a value it doesn't use: the only one.)
 18. **The bank, the realtor (and her viewings), Uncle Refael's lots, Bling Bay and the clothes shop were open on Shabbos and Yom Tov** (decided by the coordinator: shut, like the rest). They ask the same hours as the pizza shop; the map's row says shut for all the stores. Whoever is inside finishes, round the back at night is as it was, the bank takes a payment that falls due by itself, 📱 and the ATM work. New test `shabbosshut`.
 19. **A place on the map whose line changes** (Tunkel's: "half yours") said for ever what it said first.
+20. **Somebody telling her a story went on with it on the title screen, and into the next run** (the phone in the middle of a chat, "Title screen"): Mendy, and every story that doesn't look at the answer. Nobody talks on the title now. Test `sweeplogic2`.
+21. **Arrested in the middle of a chat, the chat ran on through the arrest** and the officer's own lines were lost. Whoever is cut off is finished; the one who cut in keeps the floor. Test `sweeplogic2`.
 
 Until 25 Dec 22:15 my pages ran without the features that name themselves in a test (farm, animals, market, phonestore, soldiers, react, secretary, Manhattan and more). What was only played before that is played again.
 

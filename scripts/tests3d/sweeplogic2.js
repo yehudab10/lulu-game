@@ -80,6 +80,14 @@ module.exports = {
         if (await g(`__lulu3d.state`) === "footRun") { await g(`(ctx.foot.end("test"), true)`); await t.frames(6); }
         if (await g(`__lulu3d.state`) !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(4); }
       }
+      // …somebody cuts a story off: the one who cut in keeps the floor (the story's next line used to open over a cop's in the middle of an arrest, and the cop's was lost)
+      await t.L(`import("./js/core/dialog.js").then(m => { window.__story = []; window.__cop = null; (async () => { for (const w of ["One", "Two", "Three"]) __story.push(await m.say("A", w)); __story.push("end"); })(); setTimeout(() => { m.say("Officer", "Hands!").then(i => { window.__cop = i; }); }, 200); return true; })`); await t.frames(30);
+      const cut = await t.L(`({ story: window.__story, cop: window.__cop, says: (document.querySelector("#dialog") || {}).textContent || "" })`); t.check("a story that's cut off is over: the officer still has the floor", cut.story.join() === "-1,-1,-1,end" && cut.cop === null && /Hands/.test(cut.says), JSON.stringify(cut).slice(0, 200)); await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`);
+      // …nor the rest of what somebody was telling her: a story's next lines opened on the title and went on in the next run (Mendy in Lakewood)
+      await t.L(`import("./js/core/dialog.js").then(m => { window.__story = []; (async () => { for (const w of ["One", "Two", "Three"]) __story.push(await m.say("A", w)); __story.push(await m.choose("A", "Well?", ["Yes", "No"])); __story.push("end"); })(); return true; })`); await t.frames(8);
+      await g(`(L3.setState("title"), true)`); await t.frames(60); const st = await t.L(`import("./js/core/dialog.js").then(m => ({ open: m.isOpen(), story: window.__story }))`);
+      t.check("title in the middle of a story: nobody talks on, all of it is answered \"closed\"", !st.open && st.story.join() === "-1,-1,-1,-1,end", JSON.stringify(st));
+      await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000);
       // two features' lines at once: the one replaced answers -1 (closed) — its await used to hang forever
       const sup = await t.L(`import("./js/core/dialog.js").then(async m => { let a = null; m.choose("A", "Pay the meter maid?", ["Yes", "No"]).then(i => { a = i; }); const b = m.say("B", "Hey, Lulu!"); await null; await null; const r = { a, open: m.isOpen() }; m.closeDialog(); await b; return r; })`);
       t.check("two lines at once: the question that got covered answers -1 (closed), never hangs", sup.a === -1 && sup.open === true, JSON.stringify(sup));
