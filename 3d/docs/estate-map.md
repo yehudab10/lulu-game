@@ -186,6 +186,7 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | kugel | `kugel` |  |  | the rest |  | The kugel place has a new customer, a gentleman with a mustache. He ordered what she always orders. The man who hums didn't ask. |
 | oneinch | `oneinch` | bad: wise |  | the rest |  | The man with the moving furniture sleeps better. He doesn't know why. The lamp does. |
 | hands | `hands` |  |  | the rest |  |  |
+| space | `space` |  |  | the rest |  | Three tablecloths in a field, washed and ironed. Getzel says he's holding them for somebody. |
 | bank | `bank` | debt: book, called, repoAt | acct | the rest |  | The account is frozen. The teller cried, then asked for a form. |
 | dmv | `dmv` | trouble: recs, susp, warned, forged |  | the rest |  | Her points died with her. The photo they kept. |
 | goodfor | `goodfor` |  |  | the rest |  |  |
