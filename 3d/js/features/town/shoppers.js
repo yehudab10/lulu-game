@@ -28,7 +28,7 @@ export function planOf(id, n) {
 }
 
 on("interior:enter", () => { SP.inRoom = true; });
-on("interior:exit", () => { SP.inRoom = false; });
+on("interior:leave", () => { SP.inRoom = false; });
 on("town:leave", () => { for (const s of SP.list) returnPerson(s.p); SP.list.length = 0; SP.seen.clear(); });
 
 const _fr = new THREE.Frustum(), _m4 = new THREE.Matrix4(), _v = new THREE.Vector3();

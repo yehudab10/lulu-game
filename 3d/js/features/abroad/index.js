@@ -163,7 +163,7 @@ function pinHtml() {
             h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString()} 💰</small></span></button>`;
         }
     }
-    if (region.abroad && !inBG()) h += `<button class="btn lp-row ab-sherut"><span class="lp-av">🚐</span><span class="lp-tx"><b>Sherut to Ben Gurion</b><small>${esc(statusLine())}</small></span></button>`;
+    if (region.abroad && !inBG() && !onVan()) h += `<button class="btn lp-row ab-sherut"><span class="lp-av">🚐</span><span class="lp-tx"><b>Sherut to Ben Gurion</b><small>${esc(statusLine())}</small></span></button>`;
     if (V.confirm) h += `<button class="btn lp-row ab-yes"><span class="lp-av">✅</span><span class="lp-tx"><b>Buy ${esc(V.confirm.no)} · ${V.confirm.price.toLocaleString()} 💰</b><small>${esc(V.confirm.cls)} · round trip</small></span></button>`;
     if (V.msg) h += `<p class="lp-note">${esc(V.msg)}</p>`;
     h += `<p class="lp-fine">A departure every 20 minutes. Check-in closes ${TK.mmss(240)} before, the gate 1:00 before. Miss it and it's gone.</p>`;
@@ -172,9 +172,11 @@ function pinHtml() {
 }
 const V = { confirm: null, msg: "" };
 const inBG = () => { const r = current(); return !!(r && r.def && r.def.id === "benGurion") || ctx.state === "abroadTransit"; };
+/** (in the van already: there's no other one to call) */
+const onVan = () => !!(ctx.sherut && ctx.sherut.riding);
 /** Back to the airport from wherever she is abroad (a destination's streets): the sherut, behind the card. */
 function sherut() {
-    if (!region.abroad || inBG()) return false;
+    if (!region.abroad || inBG() || onVan()) return false;
     try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
     IC.at = S.at; S.at = "benGurion"; BG.arriving = false; saveSoon();
     note("sherut", {});
@@ -187,7 +189,7 @@ function sherut() {
 const IC = { n: 0, last: null };
 function intercity(to) {
     const d = DEST.find(x => x.id === to);
-    if (!d || !region.abroad || dina() || inBG() || S.at === to) return false;
+    if (!d || !region.abroad || dina() || inBG() || onVan() || S.at === to) return false;
     try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
     const from = DEST.find(x => x.id === S.at), pay = Math.max(0, Math.min(ctx.sherut && ctx.sherut.on && ctx.sherut.rest() ? 0 : d.fare != null ? d.fare : INTERCITY.fare, wallet.coins | 0));
     if (pay > 0) wallet.spend(pay);

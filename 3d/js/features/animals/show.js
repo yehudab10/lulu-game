@@ -197,7 +197,7 @@ const ROUND = {
 
 defineInterior({ id: ROOM, name: "The Pet Show", short: "the show", emoji: "🏆", title: "🏆 THE GRAND PET SHOW", tagline: "All animals. No refunds.", model: "petshow_kit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#f6e7cc", bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.3, z1: D / 2 - 0.35 }, cam: { dist: 7.2, height: 3.6, yaw: Math.PI, lookY: 0.4 }, ceil: 3.6,
     build, tick, beforeLeave(rt) { if (PW.comp) PW.comp.group.visible = true; ui(false); return Promise.resolve(); } });
-on("interior:exit", e => { if (e && e.id === ROOM) { SW.rt = null; ui(false); if (PW.comp) PW.comp.group.visible = true; } });
+on("interior:leave", e => { if (e && e.id === ROOM) { SW.rt = null; ui(false); if (PW.comp) PW.comp.group.visible = true; } });
 on("title", () => ui(false));
 
 // (one breath between two rooms: the store's is gone before the hall's begins, like features/subway's stairs)

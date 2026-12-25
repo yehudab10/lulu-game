@@ -509,6 +509,9 @@ function chipTick(sh, inside = false) {
         H.objective(K.chip, { prio: H.OBJ.timed, id: "careers", icon: r.icon, badge: ".ok", at: () => (ctx.state === "interior" ? null : beaconAt("careers:call")) }); }
     if (txt !== K.chipText) { K.chipText = txt; K.chip.innerHTML = txt; }
 }
+// (cut short in the middle of an indoor shift, she stayed "on shift" for good: the rule below ends one that's found outside its room. "court": the hearing is its own state, the room is left for it)
+on("interior:leave", () => { if (K.indoor === true) K.indoor = false; });
+on("run:start", () => { K.indoor = false; });
 function clearChip() { if (K.chip) { K.chip.remove(); K.chip = null; K.chipText = ""; } }
 
 hook("hud", dt => {

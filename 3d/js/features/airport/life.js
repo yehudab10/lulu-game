@@ -347,7 +347,7 @@ export function doorSpot(S) {
     const WALK = { id: "terminal", n: 0.4, at: () => { const F = S.G && S.G.F, d = sp.door; return F && d ? { x: d.x, z: d.z, ux: F.fx, uz: F.fz, nx: -F.rx, nz: -F.rz } : null; } };
     const sp = {
         get walkIn() { return sp.door && canIn(term()) ? WALK : null; },
-        r: 2.6, short: "🚪",
+        r: 2.6, short: "GO IN",
         pos() {
             const G = S.G, p = ctx.foot && ctx.foot.pos;
             if (!G || !S.ready || !p) return null;

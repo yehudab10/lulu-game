@@ -3,7 +3,7 @@
 // a drawn paper beside the talk (the order ticket, the tape, the books) redrawn as she fills it. When ci/wallst's rooms land
 // (`ctx.wallst.room(id)` → spots) the same kit stages there: only the spot map changes (desk.js › spots()).
 import * as THREE from "three";
-import { css } from "../../core/ctx.js";
+import { css, on } from "../../core/ctx.js";
 import { ensureModels } from "../../models.js";
 import * as H from "../../hud.js";
 
@@ -159,3 +159,5 @@ export function stamp(g, text, x, y, color = "#C62828", rot = -0.22) {
     g.fillStyle = color; g.font = "900 22px Fredoka, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(text, 0, 1); g.restore();
 }
+// (she was taken out in the middle of a shift: the sheet and the trader's SHOUT! button come off her screen with the room)
+on("interior:leave", () => { hideSheet(); const b = document.getElementById("finShout"); if (b) b.classList.remove("on", "hit"); });

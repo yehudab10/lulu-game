@@ -22,13 +22,14 @@ import { Score, SFX, MORE } from "./score.js";
 import * as Star from "./star.js";
 import { S } from "./state.js";
 import * as Job from "./job.js";
+import * as Shoot from "./shoot.js";
 import * as F from "./friends.js";
 import { seatMode, hintText, eyeOf } from "./seat.js";
 
 kit("dent_kit", -H.z0 * 2); SHARED[ROOM] = () => "dent";
 export const R = { rt: null, err: null };
 const fail = (w, e) => { if (!R.err) R.err = w + ": " + String((e && e.stack) || e).slice(0, 500); console.error("[cinema]", w, e); };
-const mates = () => (ctx.together && ctx.together.mates ? ctx.together.mates() : []), pick = a => a[Math.floor(Math.random() * a.length)], mins = s => (s < 75 ? "a minute" : Math.round(s / 60) + " minutes");
+const mates = () => (ctx.together && ctx.together.mates ? ctx.together.mates() : []), pick = a => a[Math.floor(Math.random() * a.length)], mins = s => (s < 90 ? "a minute" : Math.round(s / 60) + " minutes");
 export const upstairs = o => o.phase === "jam" || (o.phase === "pre" && o.t < 16) || (o.phase === "doors" && o.u > DOORS - 5);
 const price = o => (o.n % 2 ? PRICE.ticket : PRICE.matinee), mine = o => S.tix === o.n;
 const ZEL = { x: H.W / 2 - 0.75, z: -11.9 };
@@ -138,7 +139,9 @@ defineInterior({
     bounds: { x0: -H.W / 2 + 0.4, x1: H.W / 2 - 0.4, z0: H.z0 + 0.5, z1: 5.2 }, ground: (x, z) => { const B = R.rt && R.rt.data.dent; return B && B.floor != null ? B.floor : floorAt(x, z); }, cam: { dist: 5.6, height: 2.9 },
     shareBits: F.shareBits, mate: F.mate,
     build(rt) { try { build(rt); } catch (e) { fail("build", e); } }, tick(rt, dt) { try { tick(rt, dt); } catch (e) { fail("tick", e); } },
-    dispose(rt) { const B = rt.data.dent; R.rt = null; hold(false); if (!B) return; B.score.stop(); B.cap.clear(); F.clear(); document.body.classList.remove("bw-seat", "bw-dark"); if (B.film) B.film.dispose(); B.D.dispose(); rt.data.dent = null; },
+    dispose(rt) { const B = rt.data.dent; R.rt = null; hold(false); if (!B) return; B.score.stop(); B.cap.clear(); F.clear(); document.body.classList.remove("bw-seat", "bw-dark");
+        // (gone in the middle of a shift or a shoot: its big buttons stayed on the screen, and with them the rule that takes her walking stick away)
+        Shoot.uiRoot.classList.remove("on", "job"); document.body.classList.remove("dentshoot"); Shoot.keys(); if (B.film) B.film.dispose(); B.D.dispose(); rt.data.dent = null; },
 });
 on("pause", ({ paused }) => { if (R.rt && R.rt.data.dent) pause(paused); });
 export { sit, near, fix, thread, nowS, S };

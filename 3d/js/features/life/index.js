@@ -34,7 +34,7 @@
 import { ctx, on, hook, addMenuItem, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { L, SAVE, seasonNow, setSeasonPin, stats, soundsOn, setColdPin, LINE } from "./common.js";
-import { probe, SOUND_KINDS } from "./sounds.js";
+import { probe, measure, SOUND_KINDS } from "./sounds.js";
 import { tickSteps, stepInfo } from "./steps.js";
 import { tickPuddles, puddleInfo, forceLevel, landed, clearSites, nearestPuddle, P as PUD } from "./puddles.js";
 import { tickWind, windHide, windClear, windInfo, gust, spawnFlyer, nearestPile, WS, WIND } from "./wind.js";
@@ -47,6 +47,8 @@ import { tickWindows, windowsHide, windowsClear, windowInfo, nearestPane, neares
 import { tickRadio, radioInfo, radioOffer } from "./radio.js";
 import { tickStorm, stormClear, stormInfo } from "./storm.js";
 import { tickBreath, breathClear, breathInfo, setMistPin, BREATH, BR } from "./breath.js";
+import { sea, tickSurf, surfStop, SEA } from "./surf.js";          // 🌊 the sea, by its own foam
+import { roomToneInfo } from "./roomtone.js";          // 🔈 the air in a room, the rain on its windows
 import { tickNight, nightClear, nightHide, nightInfo, NIGHT as NIGHTS, NT } from "./night.js";
 
 let lastT = -1, seasonT = 0, wasOn = false, off = false;
@@ -91,6 +93,7 @@ function tick(dt) {
     const t0 = performance.now();
     try { tickSteps(L.dt); } catch (e) { console.error("[life] steps", e); }
     try { tickPuddles(L.dt); } catch (e) { console.error("[life] puddles", e); }
+    try { tickSurf(); } catch (e) { console.error("[life] surf", e); }
     try { tickWind(L.dt); } catch (e) { console.error("[life] wind", e); }
     try { tickAmbience(L.dt); } catch (e) { console.error("[life] ambience", e); }
     try { tickPigeons(L.dt); } catch (e) { console.error("[life] pigeons", e); }
@@ -105,7 +108,7 @@ function tick(dt) {
     const ms = performance.now() - t0;
     stats.ms = stats.ms * 0.95 + ms * 0.05; stats.maxMs = Math.max(stats.maxMs, ms); stats.ticks++;
 }
-function hideAll() { windHide(); ambienceStop(); if (PUD.mesh) PUD.mesh.visible = false; puffsHide(); pigeonsHide(); alarmClear(); windowsHide(); nightHide(); }
+function hideAll() { surfStop(); windHide(); ambienceStop(); if (PUD.mesh) PUD.mesh.visible = false; puffsHide(); pigeonsHide(); alarmClear(); windowsHide(); nightHide(); }
 hook("hud", dt => tick(dt));
 hook("update", dt => { const def = ctx.states[ctx.state]; if (!def || !def.hud) tick(dt); }, -62);
 
@@ -133,6 +136,8 @@ addMenuItem("settings", {
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.life = {
+    /** 🌊 From a shore's own frame: where the water's edge is and how the foam runs (surf.js). */
+    sea,
     /** A parked car's alarm goes off at (x, z), heading h: lights, the wail, its owner's word (features/chopper: the wind off the blades). */
     alarmAt: (x, z, h) => alarmAt(x, z, h),
     get sounds() { return soundsOn(); },
@@ -142,7 +147,7 @@ ctx.life = {
             sounds: soundsOn(), steps: Object.assign({ n: stats.steps, kinds: Object.assign({}, stats.stepKinds) }, stepInfo()),
             puddles: puddleInfo(), wind: windInfo(), ambience: ambienceInfo(),
             splashes: stats.splashes, carSplashes: stats.carSplashes, soaked: stats.soaked, flyersRead: stats.read, pilesKicked: stats.kicked,
-            puffs: puffInfo(), pigeons: pigeonInfo(), alarm: alarmInfo(), friends: friendStepInfo(), windows: windowInfo(), breath: breathInfo(), radio: radioInfo(), storm: stormInfo(), night: nightInfo(), lines: LINE.said };
+            puffs: puffInfo(), pigeons: pigeonInfo(), alarm: alarmInfo(), friends: friendStepInfo(), windows: windowInfo(), breath: breathInfo(), radio: radioInfo(), storm: stormInfo(), night: nightInfo(), tone: roomToneInfo(), sea: { on: !!SEA.h, gain: +SEA.gain.toFixed(2), k: +SEA.k.toFixed(2) }, lines: LINE.said };
     },
     debug: {
         stats, L, WIND, SOUND_KINDS, PUFF, PIG, PG, ALARM, LINE, WIN, WN, BREATH, BR, NIGHT: NIGHTS, NT,
@@ -155,7 +160,7 @@ ctx.life = {
         happen(kind = "") { return happen(kind); },
         puddle(kind = "") { return nearestPuddle(kind); },
         pile() { return nearestPile(); },
-        probe(kind) { return probe(kind); },
+        probe(kind) { return probe(kind); }, measure,
         /** Pin a cold day (chimney smoke) on / off (null = the device's date). */
         cold(v = true) { setColdPin(v); return v; },
         /** The nearest smoking chimney / steaming manhole ("chimney" | "manhole" | "bakery" | "pizza") → {x, y, z} | null. */

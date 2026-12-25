@@ -222,6 +222,8 @@ function leave(D, where) { D.done = true; H.prompt(""); const O = OUT(); O.at = 
 /** ○ / Backspace: what the car can do for her that isn't driving (turning round is a wheel's business). */
 async function back(D) { if (D.asking) return; D.asking = true; try { await told("GPS", "You want OUT? Here? At the next opportunity, turn around.", { emoji: "🧭" }); } finally { D.asking = false; } }
 
-registerState("rentalDrive", { hud: true, touch: true, pausable: true, driving: true, camera() { }, world: false, enter() { ctx.G.noBoost = true; document.body.classList.add("rd-on"); H.prompt(""); }, exit() { ctx.G.noBoost = false; document.body.classList.remove("rd-on"); H.prompt(""); if (X.D && ctx.state !== "rentalDrive") stop(); }, update(dt, P) { if (P.back && X.D) back(X.D); update(dt, P); } });
+registerState("rentalDrive", { hud: true, touch: true, pausable: true, driving: true, camera() { }, world: false, enter() { ctx.G.noBoost = true; document.body.classList.add("rd-on"); H.prompt(""); }, exit() { ctx.G.noBoost = false; document.body.classList.remove("rd-on"); H.prompt(""); }, update(dt, P) { if (P.back && X.D) back(X.D); update(dt, P); } });
+// (taken off the road some other way, the sherut from her phone, the police, a friend: the dash and the big hand stayed on the glass wherever she went)
+on("state", e => { if (e && e.to !== "rentalDrive") stop(); });
 on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("rentalDrive"); });
 export const driveDebug = { update, hand, knock, tractorMan, parkAt, leave, RENT };

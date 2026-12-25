@@ -234,10 +234,11 @@ function launchTick(dt) {
 function draftTick(dt) {
     const car = ctx.car, tr = ctx.traffic;
     let best = null, bestTail = 1e9;
+    const D = ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1;      // (down the lap too: the cars going her way)
     if (car.vF > TUNE.draft.minV && tr) {
         for (const c of tr.cars) {
-            if (c.hit || c.dir < 0) continue;
-            const gap = c.s - car.s;
+            if (c.hit || (c.dir || 1) !== D) continue;
+            const gap = (c.s - car.s) * D;
             if (gap < 1 || gap > 20) continue;
             if (Math.abs(c.d - car.d) > TUNE.draft.lat) continue;
             const tail = gap - ((c.spec && c.spec.len) || 4.4) / 2 - 2.2;
@@ -259,7 +260,7 @@ function draftTick(dt) {
     }
     const c = DR.car;
     if (c) {
-        const gap = c.s - car.s;
+        const gap = (c.s - car.s) * D;
         if (DR.charge >= 0.999 && !c.hit && Math.abs(car.d - c.d) > TUNE.draft.out && gap > -3 && gap < 20) {
             const big = DR.k > 1.5;
             DR.car = null; DR.charge = 0;

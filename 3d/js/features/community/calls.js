@@ -185,7 +185,7 @@ const inRoom = () => ctx.state === "interior";
 const STEP_OUT = "🚪 Step outside and call again — they come to the street, not in here.";
 function where() {
     if (inRoom()) return "Inside";
-    const cfg = townCfg();
+    const cfg = townCfg() || (ctx.region && ctx.region.abroad);
     if (cfg && ctx.town && ctx.town.name) return ctx.town.name;
     if (ctx.exits && ctx.exits.inside) return ctx.exits.inside;
     return "On the road";

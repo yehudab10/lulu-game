@@ -296,7 +296,7 @@ function realFrame() {
 function step(dt, P) {
     ctx.time += dt;
     ctx.stateT += dt;
-    const def = ctx.states[ctx.state];
+    const def = ctx.states[ctx.state], card = H.menuLive();
     try {
         // a question / a line takes the controls — except ☰ / Esc, which pause (they used to ADVANCE it: ☰ is "start"
         // too, so it picked the highlighted answer); while paused the pause card has them and the question waits
@@ -305,6 +305,8 @@ function step(dt, P) {
         if (ctx.paused) {
             H.menuInput(P);
         } else if (def) {
+            // (Esc on an open card is its "back", as its button says; it opened the pause menu over the card. A pad's ☰ still pauses)
+            if (P.pause && P.back && !P.start && card) P = Object.assign({}, P, { pause: false });
             if (P.pause && (def.pausable || ctx.pauseHatch)) pause();     // (pauseHatch: a scene that has hung — features/unstuck)
             else {
                 if (P.camera && def.driving && !def.camera) H.toast("🎥 " + cam.cycle());   // (a cutscene runs its own camera)
@@ -328,7 +330,7 @@ function step(dt, P) {
             if (w.road && w.road.at && c && !w.district) {
                 const rh = w.road.at(c.s, _rh).h, v = (c.vx || 0) * Math.sin(rh) + (c.vz || 0) * Math.cos(rh);
                 const facingDown = Math.sin(c.h) * Math.sin(rh) + Math.cos(c.h) * Math.cos(rh) < -0.3;      // (reversing never counts)
-                if (v > 3) { _backT = 0; w.dir = 1; }
+                if (v > 3 && !(facingDown && c.vF < 0)) { _backT = 0; w.dir = 1; }      // (backing up a bit on the far carriageway isn't turning round)
                 else if (v < -6 && facingDown && Math.abs(c.d) < 11) { _backT += dt; if (_backT > 2) w.dir = -1; }      // (on the highway's carriageways only: JFK's / a ramp's own roads never flip it)
                 else _backT = 0;
             }

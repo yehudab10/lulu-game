@@ -131,9 +131,45 @@ window.addEventListener("keyup", e => {
     const a = keyAction(e);
     if (a) keys.delete(a);
 });
-window.addEventListener("blur", () => keys.clear());
+window.addEventListener("blur", () => { keys.clear(); letGo(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { keys.clear(); letGo(); } });
 
 // ── touch controls ─────────────────────────────────────────────────────
+/** Nothing on the glass is held any more: the stick back in the middle, the pedals and buttons up. (The app put away, the screen locked, a call
+ *  coming in: the finger that lets go is never heard of, and she walked on / the car stayed on the gas.) */
+let stickOff = null;
+function letGo() {
+    if (stickOff) stickOff();
+    touch.gas = touch.brake = touch.boost = touch.honk = false; touch.held.clear();
+    drag.id = null; tapped.clear();
+    for (const b of document.querySelectorAll("#touch .tbtn.down")) b.classList.remove("down");
+}
+/** A SECOND FINGER PRESSES BUTTONS TOO. A browser makes a "click" only of a tap that's alone on the glass: with a thumb on the stick or on
+ *  GAS every button that waits for a click (📱, ❚❚, a chip, "Take exit") did nothing at all. So a short tap that had company is given its click here;
+ *  if the browser sends one of its own after all, that one is dropped. */
+const tapped = new Map();      // (fingers down right now: pointerId → where, when, on what, was it ever not alone)
+const given = { t: -1e9, x: 0, y: 0, own: 0 };
+function bindSecondFinger() {
+    addEventListener("pointerdown", e => {
+        if (e.pointerType !== "touch") return;
+        if (e.isPrimary) tapped.clear();      // (the first finger on the glass: one that's still in the list lost its "up")
+        const q = { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target, both: tapped.size > 0 };
+        for (const o of tapped.values()) o.both = true;
+        tapped.set(e.pointerId, q);
+    }, { capture: true, passive: true });
+    addEventListener("pointercancel", e => tapped.delete(e.pointerId), { capture: true, passive: true });
+    addEventListener("pointerup", e => {
+        const q = tapped.get(e.pointerId); tapped.delete(e.pointerId);
+        if (!q || !q.both || !e.isTrusted || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 14 || performance.now() - q.t > 700) return;
+        const b = q.el && q.el.closest && q.el.closest("button, a, [role=button], .opt, .btn, .nav, .pill"), at = document.elementFromPoint(e.clientX, e.clientY);
+        if (!b || b.disabled || !at || !b.contains(at) || b.closest("#stickZone")) return;
+        // (a moment later: the browser's own click, if it makes one, comes first and is the only one)
+        const own = given.own;
+        setTimeout(() => { if (!b.isConnected || given.own !== own || performance.now() - given.t < 60) return; given.t = performance.now(); given.x = q.x; given.y = q.y;
+            b.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: q.x, clientY: q.y, detail: 1 })); }, 40);
+    }, { capture: true, passive: true });
+    addEventListener("click", e => { if (!e.isTrusted) return; given.own++; if (performance.now() - given.t < 400 && Math.hypot(e.clientX - given.x, e.clientY - given.y) < 16) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
 const TOUCH_DEAD = 0.08;      // the touch stick's dead zone (of its 60 px reach)
 export function bindTouch() {
     const zone = document.getElementById("stickZone");
@@ -151,6 +187,7 @@ export function bindTouch() {
     });
     let cy = 0;
     const moveStick = e => {
+        if (stickId == null && e.type === "pointermove" && e.pointerType === "touch" && e.isTrusted) stickId = e.pointerId;      // (let go of for her — letGo — but the thumb never left the glass)
         if (e.pointerId !== stickId) return;
         const dx = Math.max(-60, Math.min(60, e.clientX - cx));
         const dy = Math.max(-60, Math.min(60, e.clientY - cy));
@@ -166,6 +203,7 @@ export function bindTouch() {
         if (e.pointerId !== stickId) return;
         stickId = null; touch.steer = 0; touch.moveY = 0; knob.style.transform = "";
     };
+    stickOff = () => { if (stickId != null) endStick({ pointerId: stickId }); };
     zone.addEventListener("pointerup", endStick);
     zone.addEventListener("pointercancel", endStick);
 
@@ -197,6 +235,9 @@ export function bindTouch() {
         el.addEventListener("pointerleave", off);
     }
     bindLookDrag();
+    bindSecondFinger();
+    // (the last finger is off the glass: whatever still counts as held lost its own "up" on the way)
+    for (const ev of ["touchend", "touchcancel"]) window.addEventListener(ev, e => { if (!e.touches || !e.touches.length) letGo(); }, { passive: true });
     window.addEventListener("touchstart", () => setDevice("touch"), { passive: true });
 }
 
@@ -486,7 +527,7 @@ const GLYPHS = {
         pause: "+", look: "R-stick", lookBack: "R3", steer: "L-stick", move: "L-stick", fire: "D-pad ↑", item: "D-pad ↓",
         interact: "B", phone: "L3", radio: "−", tabPrev: "L", tabNext: "R", reverse: "ZL",
         jump: "A", footMove: "Y", emote: "X", recentre: "R3", freeLook: "R-stick" },
-    keyboard: { confirm: "Enter", back: "Esc", gas: "↑ / W", brake: "↓ / S", handbrake: "Space", camera: "C", boost: "Shift",
+    keyboard: { confirm: "Enter", back: "Backspace" /* (Esc pauses: a seat, a scene, a job said "Esc: get up" and got the pause menu) */, gas: "↑ / W", brake: "↓ / S", handbrake: "Space", camera: "C", boost: "Shift",
         honk: "H", pause: "P", look: "", lookBack: "V", steer: "← → / A D", music: "U", move: "WASD / arrows",
         fire: "M", item: "G", interact: "E", phone: "Tab", radio: "T", tabPrev: "Q", tabNext: "R", reverse: "↓ / S",
         jump: "Space", footMove: "C", emote: "B", recentre: "V", freeLook: "Mouse drag" },

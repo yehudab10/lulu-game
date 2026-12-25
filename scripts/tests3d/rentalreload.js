@@ -18,5 +18,8 @@ module.exports = {
     // Shabbos came in while she stood at the desk: nobody settles anything, and she can still go
     await g(`(ctx.rental.S.out = ${JSON.stringify(Object.assign({}, out, { at: "lot", crates: 0, bags: 0 }))}, ctx.sherut.debug.R.force.rest = true, true)`); for (let i = 0; i < 60 && await g(`!!ctx.dialogOpen || !!${R}.busy`); i++) { await t.tap(0); await t.frames(4); }
     await g(`(${R}.askLeave(), true)`); for (let i = 0; i < 60 && await g(`ctx.state === "interior"`); i++) { if (await g(`!!ctx.dialogOpen`)) await t.tap(0); await t.frames(5); } t.check("Shabbos at the lot: she's let go, the car waits", await g(`ctx.state !== "interior" && !!ctx.rental.S.out`), await g(`ctx.state`));
+    // taken off the road some other way (the sherut from her phone, the police): nothing of the dash stays on the glass
+    await g(`(ctx.sherut.debug.R.force.rest = false, ctx.rental.S.out = ${JSON.stringify(out)}, ctx.rental.debug.road(), true)`); if (!await t.until(`__lulu3d.state === "rentalDrive" && !!__lulu3d.ctx.rental.debug.X.D`, "on the road again", 60000)) return; await t.frames(20);
+    await g(`(ctx.abroad.sherut(), true)`); await t.until(`__lulu3d.state === "interior"`, "in the van", 60000); t.check("the dash and the hand are gone with the car", await t.L(`!document.querySelector("#rdHud").classList.contains("on") && !document.querySelector("#rdHand").classList.contains("on")`) && await g(`!ctx.rental.debug.X.D`));
   },
 };

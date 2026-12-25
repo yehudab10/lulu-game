@@ -206,8 +206,11 @@ module.exports = {
     if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits in Midwood", 10000)) {
       await t.frames(60);
       await t.shot("useit-bench-midwood");
-      await g(`ctx.useit.debug.standUp()`);
-      t.check("…sat and got up again in Midwood", await t.until(`!__lulu3d.ctx.useit.sitting`, "up", 10000));
+      // (📱 a phone had nothing on the glass here but a stick: the ✋ stays, says GET UP, and does it)
+      const ub = await t.page.evaluate(() => { const b = document.getElementById("tx_foot_hand"); return { up: b.style.display !== "none", text: b.innerText }; });
+      t.check("…the ✋ stays while she sits and says GET UP", ub.up && /GET UP/.test(ub.text), JSON.stringify(ub));
+      await t.key("e");
+      t.check("…sat and got up again in Midwood (by the ✋)", await t.until(`!__lulu3d.ctx.useit.sitting`, "up", 10000));
     }
     await townUse("Midwood's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");
     await townUse("Midwood's mayor statue", STAT_AT, "🫡 SALUTE", "salute");

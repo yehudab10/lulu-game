@@ -1093,10 +1093,27 @@ function findIn(id, list) {
 
 export function hideScreen() {
     el.screen.classList.add("hidden");
-    menu = null;
+    menu = null; stash = null;
     pumpToasts();
     pumpBanners();
 }
+
+/** The pause menu opens OVER a card (a blackjack hand, a shop's shelf): the card is put by as it is, and is back when she plays on. It was wiped, and with
+ *  it the game she sat at: she put the app away in the middle of a hand and it was played out without her. (Whoever closes his card meanwhile: gone.) */
+let stash = null, fed = 0;
+export function stashScreen() {
+    if (!menu) return;
+    const c = el.screenCard, f = document.createDocumentFragment(), top = c.scrollTop, scr = [...c.querySelectorAll("*")].filter(e => e.scrollTop).map(e => [e, e.scrollTop]);
+    f.append(...c.childNodes); stash = { f, cls: c.className, menu, top, scr };
+}
+export function unstashScreen() {
+    const s = stash; stash = null; if (!s) return false;
+    const c = el.screenCard; c.className = s.cls; c.replaceChildren(s.f); menu = s.menu;
+    el.screen.classList.remove("hidden"); c.scrollTop = s.top; for (const [e, y] of s.scr) e.scrollTop = y;
+    pumpBanners(); return true;
+}
+/** Once a game step: does the open card answer "back" right now? (somebody fed it the buttons the step before, and it has a way out) */
+export const menuLive = () => fed > 0 && --fed >= 0 && !!menu && !!menu.onBack;
 
 /** Move the menu cursor to an element (or the id of one) on the open card. */
 export function setFocus(target) {
@@ -1173,6 +1190,7 @@ function move(dx, dy) {
 export function menuInput(P) {
     if (modal) { modalInput(P); return true; }
     if (!menu) return false;
+    fed = 2;
     refreshFocus(true);
     if (P.pause && !P.back && menu.onPause) { ui("back"); menu.onPause(); }
     else if (P.up) move(0, -1);
