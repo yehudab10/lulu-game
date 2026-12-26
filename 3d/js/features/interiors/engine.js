@@ -2024,6 +2024,24 @@ export class Room {
     }
     /** Everything the camera had faded out of its way is solid again (a room that takes the camera itself: camFn; leaving). */
     clearFades() { if (this.someGone) { for (const [o, f] of this.someGone) { o.material = f.m0; for (const m of f.ms) m.dispose(); } this.someGone.clear(); } if (this.faded) { for (const [o, f] of this.faded) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); } }
+    /** The fixed shot steps back on an upright screen — 1.6 times — and stood behind the front wall of a room that has one: a beam ran across her head.
+     *  `to` comes in along the line from her until the room's shell is no longer between them (furniture fades / may stand there). */
+    shellClip(to, snap) {
+        if (!this.root) return;
+        const L = this.lulu.obj.position, S = this.shellC || (this.shellC = { n: 0, k: 1 });
+        RV.set(L.x, L.y + 1.5, L.z); RD.copy(to).sub(RV); const len = RD.length(); if (len < 2) return;
+        if (snap || S.n++ % 5 === 0) {
+            const shell = h => { if (!h.object.isMesh || !there(h.object) || (this.fadeable(h.object) && !this.wallLike(h.object))) return false; const m = h.object.material; return !((Array.isArray(m) ? m[0].opacity : m.opacity) < 0.5); };
+            S.k = 1;
+            for (const y of [1.5, 0.9]) {          // (her head, her waist)
+                // (seen from the lens first: a wall drawn on its inside only hides nothing from out there)
+                RV2.set(L.x, L.y + y, L.z); RAY.set(to, RD2.copy(RV2).sub(to).normalize()); RAY.near = 0.02; RAY.far = to.distanceTo(RV2) - 0.3; if (!this.rayNow().some(shell)) continue;
+                RAY.set(RV2, RD2.negate()); RAY.near = 0.3; RAY.far = to.distanceTo(RV2); const h = this.rayNow().find(shell);
+                if (h) S.k = Math.min(S.k, Math.max(1.2, h.distance - LIFT_IN) / len);
+            }
+        }
+        if (S.k < 1) to.copy(RV).addScaledVector(RD, S.k);
+    }
     updateCamera(dt, snap) {
         // (camFn(rt, dt, snap) → true: the room holds the camera itself for now — features/broadway: her seat at a show)
         if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } if (this.camFn && this.camFn.fades) this.fadeOccluders(); return; }      // (camFn.fades: what stands between that lens and her fades as it does for the room's own — a mirror)
@@ -2049,6 +2067,7 @@ export class Room {
         V.x = clamp(V.x, Math.min(0, B.x0 + m), Math.max(0, B.x1 - m));
         const yaw = this.yaw + this.look.x;
         V2.set(V.x + Math.sin(yaw) * dist, V.y + height + this.look.y, V.z + Math.cos(yaw) * dist);
+        this.shellClip(V2, snap);
         const pk = snap ? 1 : 1 - Math.exp(-dt * 3.2);
         cam.position.lerp(V2, pk);
         V.y += C.lookY != null ? C.lookY : 0.9;
