@@ -26,6 +26,7 @@
 //  ruled|warrant|served> · stats camFlashes, camPaid…
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
+import { signPlane as twoFaced } from "../../core/signplane.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, emit, hook, claimHooks, css, MPH } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -85,7 +86,7 @@ function signPlane(lines, bg, fg) {
     g.font = "700 34px Fredoka, Arial, sans-serif"; g.fillText(lines[0], 128, 58, 230);
     g.font = "700 20px Fredoka, Arial, sans-serif"; g.fillText(lines[1], 128, 112, 236);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.56), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide }));
+    const mesh = new THREE.Mesh(twoFaced(0.9, 0.56, { blank: true }), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
     mesh.userData.tex = tex;
     return mesh;
 }

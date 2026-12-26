@@ -9,6 +9,7 @@
 //     is built;
 //   • with the 18+ switch off: a "CLOSED FOR RENOVATIONS" banner across the doors + a barrier (index.js says when).
 import * as THREE from "three";
+import { signPlane } from "../../core/signplane.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
 import { SITE, NAME, TAG } from "./data.js";
@@ -139,7 +140,7 @@ function build() {
     const pm = new THREE.MeshBasicMaterial({ map: pt, toneMapped: false, side: THREE.DoubleSide }); B.mats.push(pm, pt);
     const py = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 4.8), pm); py.position.set(-W / 2 + 1.6, 5.4, zf + 2.32); g.add(py);
     // the roadside sign's face (both sides, the same canvas as the tower's)
-    const rs = new THREE.Mesh(new THREE.PlaneGeometry(POLE.w, POLE.sh), new THREE.MeshBasicMaterial({ map: st, toneMapped: false, side: THREE.DoubleSide }));
+    const rs = new THREE.Mesh(signPlane(POLE.w, POLE.sh), new THREE.MeshBasicMaterial({ map: st, toneMapped: false }));
     B.mats.push(rs.material); rs.position.set(POLE.x, POLE.h + POLE.sh / 2 - 0.3, POLE.z + 0.42); rs.name = "CasinoRoadSign"; g.add(rs);
     // THE MARQUEE: bulbs round the canopy's edge + along the tower's top — one instanced mesh, a light that chases
     const bulbs = [];

@@ -8,6 +8,7 @@
 // sign one — 4 draw calls (+ the opaque mesh's shadow). Every number here is a look, not a rule: the colliders are in
 // index.js (from HEAD / the plane's spots).
 import * as THREE from "three";
+import { signPlane } from "../../core/signplane.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { HEAD, SIGN } from "./data.js";
 
@@ -262,7 +263,7 @@ function signMesh() {
     g.font = `700 42px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`; g.fillText(SIGN.line, 256, 186);
     g.fillStyle = "#8D6E63"; g.font = `600 20px Fredoka, Arial, sans-serif`; g.fillText(SIGN.sub, 256, 232);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    return new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide }));
+    return new THREE.Mesh(signPlane(6.4, 3.2), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
 }
 
 /** The glass's look without geometry (JFK's kerb view has no triangles to spare): by day a soft sky reflection (lighter

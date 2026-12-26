@@ -3,6 +3,7 @@
 // at a time), so the whole ship is 6–7 draws: solid · shiny · glass · bulbs · teak · the rails' panes · the name.
 // Frame: x = u (stern → bow), y up from the water, z = v (decks.js).
 import * as THREE from "three";
+import { signPlane } from "../../core/signplane.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx } from "../../core/ctx.js";
 import { Parts, nightK } from "../coney/kit.js";
@@ -207,7 +208,7 @@ export function buildPlank(M, sign) {
     for (const s of [-0.7, 0.7]) { const top = [[-8.6, 0.05], [-6.7, 1.32], [-5.3, 1.32], [-2.6, 0.95], [0, 0.6]]; top.forEach(([u, y]) => { P.cyl(0.03, 0.035, 0.95, u, y + 0.47, s, "#C9A227", 6, { look: "shiny" }); P.sphere(0.055, u, y + 0.97, s, "#C9A227", { look: "shiny", seg: 6 }); }); for (let i = 0; i < 4; i++) { const [a, b] = [top[i], top[i + 1]], c = new THREE.CatmullRomCurve3([new THREE.Vector3(a[0], a[1] + 0.9, s), new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.76, s), new THREE.Vector3(b[0], b[1] + 0.9, s)]); P.add(new THREE.TubeGeometry(c, 6, 0.024, 4), "#F5F5F5"); } }
     P.cyl(0.05, 0.05, 1.9, -8.9, 0.95, -1.15, "#ECEFF1", 6); P.build(g, M);
     const c = document.createElement("canvas"); c.width = 512; c.height = 192; const x = c.getContext("2d"); x.fillStyle = "#1E5A8A"; x.fillRect(0, 0, 512, 192); x.strokeStyle = "#FFFFFF"; x.lineWidth = 9; x.strokeRect(9, 9, 494, 174); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#FFFFFF"; x.font = "800 62px Fredoka, Arial, sans-serif"; x.fillText(sign[0], 256, 76, 470); x.font = "600 34px Fredoka, Arial, sans-serif"; x.fillStyle = "#BFE3F7"; x.fillText(sign[1], 256, 138, 470);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const mt = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, side: THREE.DoubleSide, emissive: new THREE.Color("#FFFFFF"), emissiveMap: t, emissiveIntensity: 0.14 }), m = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.51), mt); m.rotation.y = -Math.PI / 2; m.position.set(-8.96, 1.72, -1.15); g.add(m);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const mt = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: new THREE.Color("#FFFFFF"), emissiveMap: t, emissiveIntensity: 0.14 }), m = new THREE.Mesh(signPlane(1.35, 0.51), mt); m.rotation.y = -Math.PI / 2; m.position.set(-8.96, 1.72, -1.15); g.add(m);
     g.userData.free = () => { t.dispose(); mt.dispose(); };
     return g;
 }

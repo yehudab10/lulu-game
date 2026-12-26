@@ -1,11 +1,12 @@
 // features/wrecks/shell.js — the look of a wreck from the street, as one Kit: what fell off it, what was nailed on, what somebody put there since.
 import * as THREE from "three";
+import { signPlane } from "../../core/signplane.js";
 
 /** A painted board: its own little canvas. */
 export function board(w, h, px, draw, lit = 0.12) {
     const c = document.createElement("canvas"); c.width = px; c.height = Math.round(px * h / w); draw(c.getContext("2d"), c.width, c.height);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: lit, side: THREE.DoubleSide })); m.userData.board = true; return m;
+    const m = new THREE.Mesh(signPlane(w, h, { blank: true }), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: lit })); m.userData.board = true; return m;
 }
 const words = (a, b, bg = "#E8D9B5", fg = "#5D2F1A") => (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(60,30,10,.35)"; g.lineWidth = 3; for (let y = h * 0.33; y < h; y += h * 0.33) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 4); g.stroke(); } g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; const f = (t, y, s) => { let k = s; do g.font = `700 ${k}px Fredoka, Arial, sans-serif`; while (g.measureText(t).width > w * 0.9 && --k > 8); g.save(); g.translate(w / 2, y); g.rotate(-0.03); g.fillText(t, 0, 0); g.restore(); }; f(a, h * (b ? 0.36 : 0.5), h * 0.42); if (b) f(b, h * 0.76, h * 0.26); };
 const rnd = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };

@@ -28,10 +28,10 @@ function canvasSign(lines, w, h, { bg, fg, font = 96, sub = 0 }) {
     g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
     g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = fg;
     lines.forEach((t, i) => {
-        let s = i === 0 ? font : sub || font * 0.5;
+        const two = lines.length > 1; let s = Math.min(i === 0 ? font : sub || font * 0.5, c.height * (!two ? 0.98 : i === 0 ? 0.5 : 0.34));          // (two lines never lie on each other)
         g.font = `800 ${s}px Arial, sans-serif`;
         while (g.measureText(t).width > c.width * 0.9 && s > 14) { s -= 4; g.font = `800 ${s}px Arial, sans-serif`; }
-        g.fillText(t, c.width / 2, c.height * (lines.length === 1 ? 0.5 : i === 0 ? 0.38 : 0.74));
+        g.fillText(t, c.width / 2, c.height * (!two ? 0.5 : i === 0 ? 0.32 : 0.77));
     });
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return t;

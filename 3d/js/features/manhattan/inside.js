@@ -3,6 +3,7 @@
 // hoarding round every lot nobody has claimed yet, Kugel Green's paving, the fence + board round the Times Square block,
 // Dead Battery Park's sign. Everything goes in ctx.manhattan.root() (town-local metres) and leaves with the town.
 import * as THREE from "three";
+import { signPlane } from "../../core/signplane.js";
 import { ctx } from "../../core/ctx.js";
 import { signTexture } from "../../world.js";
 import { seeThrough } from "../../core/seethrough.js";
@@ -42,8 +43,8 @@ function boxes(list) {
     return out;
 }
 /** A board facing `ry` (a sign texture on a plane, both faces). */
-function board(lines, x, y, z, w, h, ry, bg = "#1B5E20", fg = "#FFFFFF") {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), seeThrough(new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)), side: THREE.DoubleSide }), { all: true }));      // (it stands on the sidewalk: cut away while it is between the lens and her)
+function board(lines, x, y, z, w, h, ry, bg = "#1B5E20", fg = "#FFFFFF", blank = false) {
+    const m = new THREE.Mesh(signPlane(w, h, { blank }), seeThrough(new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)) }), { all: true }));      // (it stands on the sidewalk: cut away while it is between the lens and her)
     m.position.set(x, y, z); m.rotation.y = ry; m.name = "MhBoard";
     return m;
 }
@@ -58,7 +59,7 @@ export function buildInside(root, claimed) {
         add(T.group); own.push(T);
         cols.push(...T.colliders);
         // the boards inside: the limit, every 300 m, over the way out
-        for (let t = 120; t < P.len - 200; t += 300) for (const [dt, ry] of [[0, P.h + Math.PI], [24, P.h]]) { const a = P.P(t + dt, 0, {}); add(board(L.SIGNS.tubeLimit, a.x, 5.6, a.z, 6, 0.9, ry, "#FFFFFF", "#111111")); }
+        for (let t = 120; t < P.len - 200; t += 300) for (const [dt, ry] of [[0, P.h + Math.PI], [24, P.h]]) { const a = P.P(t + dt, 0, {}); add(board(L.SIGNS.tubeLimit, a.x, 5.6, a.z, 6, 0.9, ry, "#FFFFFF", "#111111", true)); }
     }
     const B = [];
     // the site hoardings round the lots nobody has claimed yet (plywood, a COMING SOON board on the street side) — one

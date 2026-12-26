@@ -199,8 +199,10 @@ function disguise(B, on) {
 }
 function blendCam(by, dt) {
     const lp = ctx.foot.pos, S = by.spot;
-    _a.set(lp.x + S.nx * 6.2 - S.ux * 2.2, 4.8, lp.z + S.nz * 6.2 - S.uz * 2.2);   // (high enough to clear the parked minivans)
-    _b.set(lp.x + S.ux * 1.5, 1.1, lp.z + S.uz * 1.5);
+    // (a phone held upright sees a third as wide: a step back, and at her, not ahead of her — she walked along outside her own picture)
+    const tall = innerHeight > innerWidth, out = tall ? 8.4 : 6.2, on = tall ? 0.2 : 1.5;
+    _a.set(lp.x + S.nx * out - S.ux * 2.2, tall ? 6 : 4.8, lp.z + S.nz * out - S.uz * 2.2);   // (high enough to clear the parked minivans)
+    _b.set(lp.x + S.ux * on, 1.1, lp.z + S.uz * on);
     ctx.cam.cinematic(_a, _b, dt, 2.2, 52);
 }
 

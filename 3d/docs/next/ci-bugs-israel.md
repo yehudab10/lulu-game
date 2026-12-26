@@ -60,6 +60,12 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 
 46. **Every room she had ever been in stayed in the phone's memory, 5 to 30 MB a visit**: after an hour or two of going in and out of places a phone would have thrown the page away. Her clothes kept a list of every figure of her ever made, the shops one of every keeper she had met, and each held its whole room. The page stays level now (24 visits: 959 → 957 MB; before, 28 visits: 1,186 → 1,544 MB). (`clothes/wear.js › mine`, `shops/kit.js › last`; test `leaksrooms` counts the rooms that are still alive.) What's left of it, about 1 MB a family house, is in the people's shadow batch (`lod.js`): told the session that owns it.
 
+47. **The Bais Yaakov line, phone upright: Lulu wasn't in the picture of her own game** (the lens looked ahead of her). (`community/by.js › blendCam`; test `community`)
+48. **On the coaster with a friend, the friend's name filled the top of the picture**: its size was reckoned from where she had got on. (`party/remote.js`; test `coneyparkpals`)
+49. **Signs in mirror writing**: speed limits, street directories, the coach's board, the tunnels' limit, Dead Battery Park, a wreck's sign, the yacht's, the casino's by the road: one plane drawn from both sides. Two faces now, the back the same words or bare. (`core/signplane.js`; test `storefronts` looks for such planes in every street)
+50. Avigail's MAZEL TOV lay on itself (the big word and the kallah's bubble); on Lulu's hangar the two lines lay in each other. (`foot/wedding.js`, `power/jetstand.js`)
+51. **In Coney's midway nothing was solid at three booths and the big wheel**: she walked over the counter, through the walls, through Mr. Fink. (`coneypark/booths.js`, `wheel.js`; test `coneypark`)
+
 How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
 
 ## Feature by feature (played how · found)
