@@ -48,6 +48,7 @@ css("shops-card", `
 .shops-card .dp-opt.na { opacity: .62; }
 .shops-card .dp-opt { position: relative; }
 .shops-card .dp-opt em s { opacity: .6; font-weight: 400; margin-right: 2px; }
+.shops-card .dp-opt em.nowas s { display: none; }
 .shops-card .dp-opt u.sp-ch { position: absolute; top: -5px; right: -3px; text-decoration: none; font-size: 9.5px; font-weight: 800; letter-spacing: .02em;
   padding: 1px 6px; border-radius: 999px; background: #E91E63; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); white-space: nowrap; pointer-events: none; }
 .shops-card .dp-opt u.sp-ch.sold { background: #546E7A; }
@@ -220,6 +221,8 @@ setInterval(() => {
 /** "Buy · 5 💰?" is wider than a small tile on a phone: it broke in two lines over the thing's name. Too wide → without the coin. */
 function askFit() {
     for (const em of C.card.querySelectorAll(".dp-opt em.tight")) em.classList.remove("tight");
+    // (the old price + today's, wider than the tile: today's alone — the line under the tiles says what came off)
+    for (const x of C.card.querySelectorAll(".dp-opt em s")) { const em = x.parentElement; em.classList.remove("nowas"); if (em.offsetWidth > em.parentElement.clientWidth - 4) em.classList.add("nowas"); }
     // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin)
     for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
 }
@@ -289,6 +292,7 @@ function hero(card, t) {
     else if (t.dot) inner = t.dotIcon ? icon(t.dotIcon, { a: t.dot }) : `<i class="sp-hdot" style="background:${t.dot}"></i>`;
     else inner = "";
     h.style.setProperty("--hero", t.dot || "#FF8FBF");
+    h.dataset.hero = t.id;          // (a thing that paints its own pack puts it here as on its tile: purpose/goods.js)
     h.innerHTML = inner;
     h.classList.remove("swap"); void h.offsetWidth; h.classList.add("swap");
 }

@@ -113,6 +113,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 106 | The phone, "On my screen": "Delivery: THE NOSH PIT0.3 mi", with the icon twice, once alone over the words | the words apart, the icon once, one line (`hud.js` awayList, `phone/onscreen.js`; check in `hudaway`, red before) |
 | 107 | In a room: a new line came up on top of the one before ("...hello?" across the owner's words) and slid off it in half a second | it comes up in its free place (`interiors/fx.js`; check in `artpass`, red before) |
 | 108 | With friends on the road: the "Day 1 +25" chip lay on the title and first name of the party's board | it goes under the board (`meta/progress.js` dockStreak; check in `lookpass6drive`, both ways up, red before) |
+| 109 | Tzvika's shop in the shuk: the big picture of "Dead-ish Sea Mud" was a bottle of nail polish, the one of "Bomba" a red bag of chips | the pack itself, as on its tile (`shops/card.js`, `purpose/goods.js`; check in `purpose3pics2`, red before) |
+| 110 | The phone shop, 7 Pro Max Ultra with a trade-in: the old and the new price together stuck out over the tile | too wide: today's price alone, "−240 trade-in" stands below (`shops/card.js` askFit; check in `phonestore2`, red before) |
 
 The gowns (bride, detective, judge, the Shabbos coat: upside down, wide at the waist and narrow at the hem) were given to `ci/glowup6` (models), who rebuilt them on that branch.
 
@@ -137,8 +139,6 @@ Left open, seen in the last pictures, after the code was frozen for the last tes
 
 - In the woods past Lakewood's last street, sideways: right after she passes a thick trunk the camera is squeezed between it and her back, and her hair fills the picture until she walks on (`foot/jump.js` camClip: a trunk of 0.8 m or more is a wall; picture `qa3-lakewood-edge` at 844x390).
 - On the lost tour in Jerusalem a café parasol close to the camera can cover half the picture, and half of her (`purpose3pics2-tc-tour-following`). Nothing makes a parasol see-through there.
-- Tzvika's shop in the shuk: the big preview of "Dead-ish Sea Mud" is a bottle of nail polish and the one of "Bomba" a red tin, not what their tiles show (`purpose3pics2-v-shuk-bought`, `-u-shuk-card`).
-- The phone shop: on the 7 Pro Max Ultra tile the old and the new price together stick out over the tile's edge (`phonestore2-card-phones-sideways`).
 
 ## Every feature folder
 "auto:" = the test files of the feature, driven by their own steps on an upright phone (390x844), and I looked at the pictures; not my own fingers.
