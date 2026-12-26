@@ -57,6 +57,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 50 | In the middle of a race or a chase with friends: Ima calls and turns the steering round, texts, an old grudge, a payphone job | they all asked `ctx.multiplayer.inRace`, which nothing had answered since the old race room went (`openworld/index.js`) | `gamesfair` |
 | 51 | The King Dovid's doorman never heard that she had slept in the TKA suite | he waited for an event nobody sends (`ilhotel/index.js`) | read |
 | 52 | A friend who lay down in a bed stood upright in the mattress; up on a balcony she stood on the floor below, through the wall | friends only got her place, her facing and five poses (`together/rooms.js › offFloor`). Found by trying every ✋ of 97 rooms and comparing | `roomjoinlate` |
+| 53 | Two friends sit down on one bench (couch, bed): one sits inside the other | a seat had one spot, and nobody looked whether it is taken. Beside each other now (three on a bench), a chair for one is taken, and if both sit down at the same moment one moves over (`useit/index.js › freeSpot`, `usables/index.js › freeSeat`) | `friendssit` |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.

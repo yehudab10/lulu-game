@@ -50,6 +50,27 @@ function seatsNear(x, z, r) {
     for (const fn of U.providers) { try { const l = fn(); if (l) for (const b of l) _list.push(b); } catch (e) { console.error("[useit] seats", e); } }
     return _list.filter(b => Math.abs(b.x - x) < r && Math.abs(b.z - z) < r);
 }
+/** 👯 Who else sits on this seat (friends and everyone, where this screen draws them) → [{ off (m along it), uid }]. A seat had ONE spot: two
+ *  friends who sat down on one bench sat inside each other. */
+const _ow = new THREE.Vector3();
+function sitters(b) {
+    const out = [], c = Math.cos(b.rot), s = Math.sin(b.rot);
+    const add = (x, z, uid) => { const dx = x - b.x, dz = z - b.z, off = dx * c - dz * s; if (Math.abs(off) < 1 && Math.abs(dx * s + dz * c) < 0.8) out.push({ off, uid }); };
+    try {
+        const P = ctx.party, ps = new Set();
+        if (P && P.active) for (const uid of P.members()) { const rc = uid !== P.uid && P.remoteCar(uid); if (rc && rc.shown && rc.foot && rc.anim === 11 && rc.walker) { rc.walker.obj.getWorldPosition(_ow); add(_ow.x, _ow.z, uid); ps.add(uid); } }
+        if (!ps.size && ctx.mp && ctx.mp.drawnPeers) for (const q of ctx.mp.drawnPeers()) if (q.foot && Array.isArray(q.f) && q.f[0] === 11) add(q.x, q.z, "");
+    } catch (e) { console.error("[useit] sitters", e); }
+    return out;
+}
+/** Room beside them on a bench (1.8 m: three people) → m along it, or null: a chair for one is taken, a bench is full. `side`: where she stands. */
+const wide = b => (b.kind || "bench") === "bench";
+function freeSpot(b, L, side) {
+    if (!L.length) return 0;
+    if (!wide(b)) return null;
+    for (const o of side < 0 ? [-0.62, 0.62, 0] : [0.62, -0.62, 0]) if (L.every(q => Math.abs(q.off - o) > 0.45)) return o;
+    return null;
+}
 /** The seat she'd sit on: the nearest one within reach whose sitting spot (in front of it) she's facing / standing at. */
 let nearSeat = null;
 function pickSeat() {
@@ -63,6 +84,7 @@ function pickSeat() {
         if (d > bd) continue;
         // (facing it: the seat is ahead of her, or she's right on its spot)
         if (d > 0.6 && (dx * fx + dz * fz) / d < TUNE.FACE) continue;
+        if (freeSpot(b, sitters(b), 1) == null) continue;           // (somebody sits there)
         bd = d; best = Object.assign({}, b, { sx, sz });
     }
     nearSeat = best;
@@ -84,9 +106,19 @@ function sit(b) {
     let t = 0, up = -1, wait = 0, y0 = 0; const G0 = b.floor || 0;
     U.sitting = { kind: b.kind || "bench", x: b.x, z: b.z }; U.wantUp = false;
     U.stats.sits++;
-    const sin = b.seat != null ? b.seat : 0.18, seatX = b.x + Math.sin(b.rot) * sin, seatZ = b.z + Math.cos(b.rot) * sin;
+    const sin = b.seat != null ? b.seat : 0.18;
+    let seatX, seatZ, nearX, nearZ, off = 0, lookT = 0;
     // (where she stands to sit down: her heels where they'll be when she sits, so her feet stay put and only the hips go back)
-    const nearX = seatX + Math.sin(b.rot) * TUNE.HEELS, nearZ = seatZ + Math.cos(b.rot) * TUNE.HEELS, hr = Math.sin(b.rot), hc = Math.cos(b.rot);
+    const hr = Math.sin(b.rot), hc = Math.cos(b.rot);
+    const place = o => { off = o; seatX = b.x + hr * sin + hc * o; seatZ = b.z + hc * sin - hr * o; nearX = seatX + hr * TUNE.HEELS; nearZ = seatZ + hc * TUNE.HEELS; };
+    const o0 = L.obj.position, side = (o0.x - b.x) * hc - (o0.z - b.z) * hr;
+    place(freeSpot(b, sitters(b), side) || 0);
+    /** Somebody sat down on the same spot in the same moment: the one whose name comes later moves over (a chair for one: gets up). */
+    const clash = () => {
+        const me = ctx.party && ctx.party.uid, S = sitters(b); if (!S.some(q => Math.abs(q.off - off) < 0.3 && q.uid && q.uid < me)) return;
+        const o = freeSpot(b, S, side); if (o == null) { U.wantUp = true; return; }
+        place(o); b.off = o; share(b);
+    };
     const ok = ctx.foot.script({
         // (📱 the ✋ says how to get up: on a phone there was nothing at all on the glass, only a stick nobody told her about)
         get hand() { return t > TUNE.WALK_IN + 0.4 && up < 0; }, handWord: "GET UP",
@@ -113,12 +145,13 @@ function sit(b) {
                 y0 = o.position.y;
             } else if (up < 0 || t - up < TUNE.STAND) {
                 // her hips go back into the seat exactly as she sits (SIT_S), and come out of it as she stands
-                const s = up < 0 ? _e((t - TUNE.WALK_IN) / SIT_S) : 1 - _e((t - up) / SIT_S), k = up < 0 && s < 1 ? Math.min(1, dt * 14) : 1;
+                if (up < 0 && t > TUNE.WALK_IN + SIT_S && (lookT += dt) > 0.4) { lookT = 0; clash(); }
+                const s = up < 0 ? _e((t - TUNE.WALK_IN) / SIT_S) : 1 - _e((t - up) / SIT_S), k = up < 0 && (s < 1 || off) ? Math.min(1, dt * 14) : 1;
                 o.position.x += (nearX + (seatX - nearX) * s - o.position.x) * k; o.position.z += (nearZ + (seatZ - nearZ) * s - o.position.z) * k;
                 if (b.y) o.position.y = y0 + (b.y - y0) * s;
                 L.face(o.position.x + Math.sin(b.rot) * 2, o.position.z + Math.cos(b.rot) * 2, dt, 14);          // (the last of the turn, never a snap)
                 L.update(dt, { sit: up < 0, talk: up < 0 && t > TUNE.LEAN_AFTER && Math.sin(t * 0.7) > 0.85 });
-                if (up < 0 && t - dt < TUNE.WALK_IN + 0.05) seated(b);
+                if (up < 0 && t - dt < TUNE.WALK_IN + 0.05) { b.off = off; seated(b); }
             } else if (Math.hypot(o.position.x - b.sx, o.position.z - b.sz) > 0.05 && t - up < TUNE.STAND + 2.4) {
                 // …and a step clear of it (off the porch: the way she came)
                 const sp = stepTo(o, b.sx, b.sz, dt, 3.2);
@@ -190,8 +223,10 @@ function installSitSpot() {
 }
 function getSeat() { return seatDispatch; }
 installSitSpot(); on("boot", installSitSpot);
+/** Others see her sit: snapped to the seat's own spot (its number), or, beside somebody, just where she is. */
+function share(b) { if (b.id != null) pose(11, b.off ? {} : { prop: b.id }); }
 function seated(b) {
-    if (b.id != null) pose(11, { prop: b.id });
+    share(b);
     cue("creak");
     emit("useit:sit", { kind: b.kind || "bench", x: b.x, z: b.z });
     emit("stat", { id: "useitSits", n: 1 });
