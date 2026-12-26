@@ -64,6 +64,10 @@ export function startRide(uid) {
     if (g && g.ph === "go" && g.ps.includes(E.me())) return "Not in the middle of a game!";
     const p = ctx.party.peer(uid);
     if (!p || !ctx.party.fresh(p)) return "📶 Can't see them right now";
+    // (a friend who's walking, or in a house, has no car around her: she sat down in nothing, driving controls and all, and was put out seconds later)
+    const drawn = ctx.party.remoteCar(uid);
+    if (p.m === 7) return `${E.nameOf(uid)} isn't in their car right now`;
+    if (p.x && Array.isArray(p.x.f) && drawn && drawn.foot) return `${E.nameOf(uid)} is on foot right now`;
     // (after the checks: a "no" leaves her on her feet)
     // (ci/friendsfix — the owner: "having to be on a car to join a friend": on foot she just hops in; her own car comes
     //  along out of sight — the same as joining a friend — and is beside the driver when she hops out)

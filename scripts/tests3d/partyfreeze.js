@@ -24,6 +24,7 @@ async function room(run) {
 async function until(fn, ms) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return Date.now() - t0; await sleep(50); } return -1; }
 
 async function netChecks(t) {
+  const seen = []; globalThis.__partyNetLog = (n, p) => { if (n === "party:player" && p && p.joined) seen.push(p.p.n); };
   // (each in its own room, side by side: every one of them waits for real seconds)
   await Promise.all([
     room(async ({ X, Y, Z, race, freeze, others }) => {
@@ -73,6 +74,7 @@ async function netChecks(t) {
       t.check("what a friend tells the host after a reload arrives (once each)", got.join() === "1,2,3,4,5,6,7,8", got.join());
     }),
   ]);
+  globalThis.__partyNetLog = null; t.check("whoever joins is told by her name (it said \"A friend joined\")", seen.length > 5 && seen.every(n => n === "Kugel Kid"), JSON.stringify([...new Set(seen)]));
 }
 
 module.exports = {

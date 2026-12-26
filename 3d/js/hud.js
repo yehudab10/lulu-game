@@ -711,7 +711,8 @@ export function objective(e, opts = {}) {
     if (o.away && !e.dataset.awayBound) {
         e.dataset.awayBound = 1;
         e.addEventListener("pointerdown", ev => {
-            if (e.parentElement !== OB.main || (ev.target.closest && ev.target.closest("button, a, input, .nav"))) return;
+            // (a chip whose own tap DOES something says so with the class "tap": "tap to join" put the invitation away instead, before the tap got there)
+            if (e.parentElement !== OB.main || e.classList.contains("tap") || (ev.target.closest && ev.target.closest("button, a, input, .nav"))) return;
             ev.preventDefault(); ev.stopPropagation(); putAwayObj(o, true);
         });
     }

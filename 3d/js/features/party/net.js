@@ -241,17 +241,17 @@ function peerJoined(rid, name) {
     const uid = parseUid(name);
     if (!uid || uid === N.uid) return;
     N.byRid.set(rid, uid);
-    const p = player(uid);
+    const nm = String(name).slice(0, String(name).lastIndexOf("|")), p = player(uid, nm);          // (her name first: "A friend joined" was all anybody read)
     if (p.left) emit("party:player", { p, back: true });
     p.rid = rid; p.left = false;
-    if (!p.n) p.n = String(name).slice(0, String(name).lastIndexOf("|"));
+    if (!p.n) p.n = nm;
 }
 
 /** A remote player record (created on first sight). */
-function player(uid) {
+function player(uid, name = "") {
     let p = N.players.get(uid);
     if (!p) {
-        p = { uid, rid: null, si: "", q: -1, n: "", sk: "pink", hn: "beep", hc: "", rd: 0, m: 0, f: 0, cs: false,
+        p = { uid, rid: null, si: "", q: -1, n: name, sk: "pink", hn: "beep", hc: "", rd: 0, m: 0, f: 0, cs: false,
             lastRecv: now(), firstRecv: now(), left: false, leftAt: 0, samples: [], bcSeen: -1, aid: 0, rs: 0, data: {} };
         N.players.set(uid, p);
         emit("party:player", { p, joined: true });
@@ -272,7 +272,7 @@ function onMyLap(p, d) {
 }
 function applySnap(rid, d, hello) {
     if (!d || d.pv !== PV || typeof d.u !== "string" || d.u === N.uid) return;
-    const p = player(d.u);
+    const p = player(d.u, typeof d.n === "string" ? d.n : "");
     if (p.rid !== rid) { p.rid = rid; N.byRid.set(rid, d.u); }
     p.left = false;
     if (d.si !== p.si) {   // a new page load (or first sight): forget per-session state

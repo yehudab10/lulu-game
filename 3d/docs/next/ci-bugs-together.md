@@ -42,6 +42,9 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 35 | A reload more than a quarter of an hour after she had joined took her out of the group | the time was written down once, when she joined (`party/net.js › remember`) | read |
 | 36 | She came by a friend's link and left the group: the next reload took her straight back in | the link stayed in the address (`party/index.js › dropLink`) | `friendsreload` |
 | 37 | In a bar, a shul, a hospital, a school, a court: whoever was inside already when the group started never saw the friend who came in after her, nor the friend her | which copy of a room she is in goes by its door, written down only while a group was on (`together/index.js › DOOR`) | `roomjoinlate` |
+| 38 | **A friend's invitation to a game: "tap to join", and the tap only put the invitation away** (the same for "tap to start now", and for the friends' line that opens 👯) | every line up there is put away the moment a finger touches it, before the tap itself (`hud.js › objective`: a line whose own tap does something says so with the class `tap`) | `gamesfair` |
+| 39 | "Ride with" a friend who was walking: she sat in nothing, with the driving controls, until she was put out somewhere | nobody asked whether there is a car (`openworld/ride.js › startRide`) | `rideclash` |
+| 40 | "A friend joined": never her name | the name came a line after the news (`party/net.js › player`) | `partyfreeze` |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.

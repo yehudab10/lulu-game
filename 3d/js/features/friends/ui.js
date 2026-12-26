@@ -570,6 +570,7 @@ function chipTick() {
     chipEl.dataset.tap = tap || "";
     chipEl.dataset.ask = ask;
     chipEl.innerHTML = html;
+    chipEl.classList.toggle("tap", !!html);          // (it opens 👯; hud.js › objective)
     chipEl.style.display = html ? "flex" : "none";
 }
 /** Open the friends views on the phone (the 👯 app, or in a party's Free Roam openworld's 👯 at "My friends"). */
