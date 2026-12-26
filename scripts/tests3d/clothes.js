@@ -96,7 +96,10 @@ module.exports = {
     await run(`return D.tryOn(rt, P("lk_blouse"))`);
     await t.until(`__lulu3d.ctx.dialogOpen`, "the mirror's question", 12000);
     await t.frames(20);
+    await t.frames(20);
     await t.shot("tryon-mirror");
+    const glass = await t.L(`import("three").then(T => { const r = __interiors.room, c = r.set.camera, o = r.lulu.obj, f = new T.Vector3(Math.sin(o.rotation.y), 0, Math.cos(o.rotation.y)), d = c.position.clone().sub(o.position).setY(0).normalize(); c.updateMatrixWorld(); const y = h => (1 - new T.Vector3(o.position.x, o.position.y + h, o.position.z).project(c).y) / 2 * innerHeight, card = document.querySelector("#dialog").getBoundingClientRect(); return { front: +f.dot(d).toFixed(2), head: Math.round(y(1.75)), feet: Math.round(y(0.05)), card: Math.round(card.top) }; })`);
+    t.check("🪞 she sees what she has on: from the front, head to feet, above the question", glass.front > 0.9 && glass.head > 0 && glass.feet <= glass.card + 4 && glass.feet - glass.head > 120, JSON.stringify(glass));
     t.check("trying on: she's wearing the white blouse in the fitting room", await topOf(lulu) === "#ffffff", await topOf(lulu));
     t.check("…it's free and nothing is saved yet", await coins() === W0 && await g(`!ctx.clothes.current().top`));
     await t.click(/Take it off/);

@@ -78,6 +78,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 60. "MASTER PARKER … ★ 24 ·" left its dot hanging: the amount after it has a box of its own. (`hud.js › paintToast`)
 61. **An ambulance behind her stopped car could stand there for 45 seconds**: it pulled out right in front of an oncoming bus, the two stood nose to nose, and it came back in through her car; or the bus waited at its line for the crossing the ambulance stood in. (`community/fleet.js › goAi`, `town/cars.js › boxBusy`; test `community`)
 62. **Words cut off at the edge of their sign**: "(the oven, not the pizza)", "PRIVATE BANKING · BY APPOINTMENT", "ELEVATOR · FLOORS 1–4 · STAFF", "TOMORROW: ALSO MEATLOAF", "MR. SHTICK — KNOCK FIRST", DOWNSTAIRS at Fayge's, the bus stop's small print, the coach's side, the casino's banner, MINOR and JACKPOT on the babka tower. (`interiors/fx.js › drawLines` and five more; test `silentline`)
+63. **Trying clothes on in the shops she saw the back of her head, from above** (sideways also under the question): never what she had on. The lens stands in front of her now, she looks into it, head to feet, above the question; the same at the shop's standing mirror and after buying. (`clothes/stage.js › mirrorOn`; test `clothes`)
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
@@ -89,7 +90,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | feature | played | found |
 |---|---|---|
 | abroad | tickets, missed, standby, deported, stowed away, reload at every step, 0 coins (the way home is always free) | 1, 2, 8, 12, 13 |
-| accounts | its page alone, without a server | nothing |
+| accounts | its page alone, without a server · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | adspend | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | airport | JFK end to end on a phone: her car parked off the highway, check-in, security, passport, gate, home again with Ima · every ✋ in the terminal (32) and Ben Gurion's hall with random answers · pulled out in the middle of each | 12, 16 |
 | alive | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -110,7 +111,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | bugreport | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | bunker | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | buzz | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| calm | with every page of the phone at 320 and 390 wide | nothing |
+| calm | with every page of the phone at 320 and 390 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cameos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cameras | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | campus | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -122,7 +123,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | chopper | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cinema | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cityhall | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| clothes | the shop, every ✋; what she wears in every room · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 46 |
+| clothes | a blouse, a coffee and a coat tried on and bought, upright, sideways and on a computer · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 63 |
 | coach | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | comedy | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | community | Yom Kippur and Shabbos on the street, fifteen weeks of them by the clock · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 56 |
@@ -152,7 +153,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | finance | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | foot | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | fresh |  |  |
-| friends | its page from the phone and the title, alone | nothing |
+| friends | its page from the phone and the title, alone · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | fuel | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | gala | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | gallery | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -175,7 +176,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | ilstreet | stands, shops, snowman, sneaking, interrupted | nothing |
 | iltrouble | station, sergeant, scrubbing, every answer | 7 |
 | impound | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| install | its row in the Menu, looked at only (a real phone installs it) | nothing |
+| install | its row in the Menu, looked at only (a real phone installs it) · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | insure | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | interiors | the bar, the school, the hospital, the precinct, the bank: every ✋ to its end; a map of where her feet can go in every room · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 31–34, 46 |
 | ipo | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -186,12 +187,12 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | kugel | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | landlady | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | landmarks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| lanes | every ✋ of the room, paused in the middle, 🆘, Shabbos coming in | 45 |
+| lanes | every ✋ of the room, paused in the middle, 🆘, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 45 |
 | latelulu | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | law | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | life | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | looktest | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| lottery | a card bought and scratched with a finger, kept, left | nothing |
+| lottery | a card bought and scratched with a finger, kept, left · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | lulu | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | manhattan | every ✋ of its streets to the end; the way in and out · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 29 |
 | market | every ✋ of the makolet, bought, paused, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -207,7 +208,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | onegame | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | oneinch | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | onpaper | Kobi, the columns, moving in, the elevator and the tank on a phone, left alone, pulled out | 7 |
-| openworld | the hunts and the time trial in Israel, Coney and Manhattan, on foot | 43 |
+| openworld | the hunts and the time trial in Israel, Coney and Manhattan, on foot · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 43 |
 | outwork | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | parking | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | partners | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -255,19 +256,19 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | telaviv | every ✋ on the street to its end, sunbeds, wall, fountain, scooter (hop off, doors, sitting, sand), ten corners by day / night / rain / Shabbos | 11, 15 |
 | timessq | the schmaltz and the dreidel shop, and every ✋ on the square · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | together | the way to a place, at 320, 390, 844 and 1280 wide | 57 |
-| town | every street of every town walked by a bot, every ✋ reached; in and out by every road · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 27–30 |
+| town | every street of every town walked by a bot, every ✋ reached; in and out by every road · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 27–30 |
 | trade | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| underworld | the Fixer's jobs broken off five ways | nothing |
+| underworld | the Fixer's jobs broken off five ways · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | unstuck | 🆘 in the middle of every ✋ of 13 rooms and of seven road jobs · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| usables | with every ✋ of the rooms · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| usables | with every ✋ of the rooms · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | useit | with Israel's seats | 11 |
 | vanish | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| wallst | every ✋ of its 12 rooms · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| wallst | every ✋ of its 12 rooms · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | weave | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | whatsnew | its card from the title and the Menu, at 320, 390, 568 and 844 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | works | 11 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| world | a first start with an empty save on a phone; her porch, the car; home built again and again · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 55 |
+| world | a first start with an empty save on a phone; her porch, the car; home built again and again · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 55 |
 | wrecks | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | yacht | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| yeshiva | every ✋ of the room · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| yeshiva | every ✋ of the room · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 

@@ -1,7 +1,7 @@
 // features/clothes/stage.js — the two moments every change of clothes shares (the shop's fitting room, a closet):
 //   changeAnim(rt, apply)  ≈ 1.1 s: a curtain closes (if the room has one), a spin with a sparkle — the clothes change at the
 //                          middle of it — and it opens; ✕ / ○ / skipping jumps to the end (the change still happens)
-//   mirrorOn(rt, on)       the mirror view: the room's own camera eases in close in front of her (no cut) and back
+//   mirrorOn(rt, on)       the mirror view: the lens stands in front of her, she looks into it (besideCard), and back
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { input } from "../../input.js";
@@ -104,18 +104,16 @@ export function changeAnim(rt, apply) {
     });
 }
 
-// the mirror camera: the room def's camera, swapped for a close one in front of her, put back however the room ends
-const MIRROR_CAM = { dist: 3.4, height: 1.4, lookY: 0.7, clampX: 0 };
-let CAM = null;           // { def, cam } while a mirror view is on
+// the mirror: the lens stands in front of her and she looks into it, whole, above (or beside) whatever is asked. (It was the room's own
+// camera, only closer: since that one follows from behind, all she saw of a blouse she tried on was the back of her head.)
+let CAM = null;           // { rt, stop } while a mirror view is on
 export function mirrorOn(rt, on) {
-    if (on) {
-        if (CAM && CAM.def === rt.def) return;
-        mirrorOff();
-        CAM = { def: rt.def, cam: rt.def.cam };
-        rt.def.cam = Object.assign({}, CAM.cam, MIRROR_CAM);
-    } else mirrorOff();
+    if (!on) { mirrorOff(); return; }
+    if (CAM && CAM.rt === rt) return;
+    mirrorOff();
+    CAM = { rt, stop: besideCard(rt, () => (ctx.dialogOpen ? document.querySelector("#dialog") : null)) };
 }
-function mirrorOff() { if (CAM) { CAM.def.cam = CAM.cam; CAM = null; } }
+function mirrorOff() { const c = CAM; CAM = null; if (c) { c.rt.faceTo = null; c.stop(); } }
 on("interior:leave", mirrorOff);
 on("state", ({ to }) => { if (to !== "interior") mirrorOff(); });
 export const mirrorShown = () => !!CAM;
