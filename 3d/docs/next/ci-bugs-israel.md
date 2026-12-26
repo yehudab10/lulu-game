@@ -56,6 +56,8 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 
 44. **Dina's tablet showed her bedroom, not the game**: the driving buttons lay over the picture of her room and the road was nowhere. And at "Pick a Bruck Sister" both girls stood with the sun behind them, faces nearly black, and "Tap a sister" didn't answer a tap on the girl, only on her card. (`dina/index.js`, `dina/select.js`; test `dina`)
 
+45. **Shabbos coming in while she stood in the lanes or the arcade changed nothing**: lanes were rented, knishes and credits sold, machines played. What runs ends, nothing new begins. (`lanes/index.js`, `arcade/index.js › resting`; test `lanes`)
+
 How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
 
 ## Feature by feature (played how · found)
