@@ -1104,7 +1104,7 @@ export function showScreen(html, buttons = [], { onBack = null, focus = 0, onTab
         e.addEventListener("click", () => { sfxSelect(); b.action(e); });
         box.appendChild(e);
     });
-    menu = { onBack, onTab, onPause, focusEl: null }; cameUp = performance.now();
+    menu = { onBack, onTab, onPause, focusEl: null, steered: !!(menu && menu.steered) }; cameUp = performance.now();
     el.screen.classList.remove("hidden");
     el.screenCard.style.animation = "none"; void el.screenCard.offsetWidth; el.screenCard.style.animation = "";
     const list = focusables();
@@ -1228,15 +1228,16 @@ export function menuInput(P) {
     fed = 2;
     refreshFocus(true);
     if (P.pause && !P.back && menu.onPause) { ui("back"); menu.onPause(); }
-    else if (P.up) move(0, -1);
-    else if (P.down) move(0, 1);
-    else if (P.navLeft) move(-1, 0);
-    else if (P.navRight) move(1, 0);
-    else if (P.confirm || P.start) {
-        const b = menu.focusEl;
-        if (b) b.click();
-    } else if (P.back && menu.onBack) { ui("back"); menu.onBack(); }
-    else if ((P.tabPrev || P.tabNext) && menu.onTab) { sfxMove(); menu.onTab(P.tabNext ? 1 : -1); }
+    // (a button is never lost to the stick: held, it steps again and again, and it ate the ✕ / ○ / Esc of the same frame —
+    //  on a slow phone nearly every one. A step she just made still comes before her ✕: that row is the one
+    //  she means. And a stick still pushed from the walk or the drive doesn't run through a menu that has just come up)
+    else if (P.back && menu.onBack) { ui("back"); menu.onBack(); }
+    else {
+        const ok = P.confirm || P.start;
+        if (!P.navHeld || (!ok && menu.steered)) { if (P.up || P.down || P.navLeft || P.navRight) menu.steered = true; if (P.up) move(0, -1); else if (P.down) move(0, 1); else if (P.navLeft) move(-1, 0); else if (P.navRight) move(1, 0); }
+        if (ok) { if (menu.focusEl) menu.focusEl.click(); }
+        else if ((P.tabPrev || P.tabNext) && menu.onTab) { sfxMove(); menu.onTab(P.tabNext ? 1 : -1); }
+    }
     return true;
 }
 

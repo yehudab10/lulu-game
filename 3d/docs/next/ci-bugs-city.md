@@ -79,6 +79,11 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 53. In the gallery the painter's name was never readable on an upright phone ("THE CARP IN THE BATHTUB, THURSDAY · …") → the title is whole, and the painter is named in the words.
 54. The kugel cellar: "That's 1 plates.", the egg stand: "1 eggs", the car dealer: "1 little kisses on the paint" → one plate, one egg, one little kiss.
 
+55. **With a controller, ☰ / OPTIONS in the pause menu pressed the highlighted row instead of going on:** with a thumb on the stick the highlight wanders, and ☰ on "Title screen" ended the drive → ☰ opens the menu and ☰ closes it, whatever is highlighted.
+
+56. **A pushed stick swallowed buttons in every menu** (the held stick steps on and on, and the ✕ / ○ / Esc of the same picture was lost; on a slow phone nearly every one) → buttons first.
+57. **Walking up to somebody with the stick pushed, the highlighted answer ran down by itself** (the pause menu did the same) → a stick pushed since before counts from her next push.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.

@@ -583,8 +583,9 @@ export function dialogUpdate(dt, P) {
         if (cur.shown >= cur.full.length) { finishTyping(); if (cur && cur.options) cur.fresh = cur.t; }
     }
     if (cur.options && !cur.typing) {
-        if (P.up || P.navLeft) setFocus(cur.focus - 1);
-        else if (P.down || P.navRight) setFocus(cur.focus + 1);
+        // (a stick still pushed from walking up to somebody doesn't run through the answers: it counts from her first new push; and never in the frame of her ✕)
+        const nav = P.up || P.navLeft ? -1 : P.down || P.navRight ? 1 : 0;
+        if (nav && !(P.navHeld && (!cur.steered || P.confirm || P.interact || P.start))) { cur.steered = true; setFocus(cur.focus + nav); }
     }
     if (P.pause) return;            // (☰ / Options / Esc pause the game — app.js — never answer the question)
     if (P.confirm || P.interact || P.start) advance();
