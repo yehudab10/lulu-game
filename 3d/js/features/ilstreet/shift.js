@@ -204,6 +204,7 @@ export function work(id, o = {}) {
             return Math.abs(st.r - r) < 0.05 && st.spoon <= 0;
         };
         const def = {
+            finger: true,
             hand: true, get handWord() { return st.ph === "duel" ? "shout" : st.ph === "peek" ? "read" : st.ph === "fill" ? (st.r > AT.give - 0.32 ? "give" : "spoon") : "catch"; }, noPickups: true,
             update(dt, P) {
                 if (F.lulu !== L || ctx.paused) return true;

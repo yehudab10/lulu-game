@@ -59,7 +59,7 @@ export function paintMode(rt, easel, label, input) {
     const lens = (r, dt, snap) => { const asp = innerWidth / Math.max(1, innerHeight), fov = asp < 1 ? 55 : 40, need = Math.max(easel.H * 1.5, easel.W * 1.22 / asp) / 2 / Math.tan(fov * Math.PI / 360); easel.mesh.getWorldPosition(look); V.set(0, 0, 1).applyQuaternion(easel.mesh.getWorldQuaternion(new THREE.Quaternion())); from.copy(look).addScaledVector(V, Math.min(3.7, need)); from.y += 0.06; const c = r.set.camera, k = snap ? 1 : 1 - Math.exp(-dt * 5); c.position.lerp(from, k); r.camLook.lerp(look, k); c.lookAt(r.camLook); c.fov += (fov - c.fov) * k; c.updateProjectionMatrix(); return true; };
     rt.camFn = lens; const fov0 = rt.set.camera.fov;
     const P2 = rt.runMode({
-        up: "THAT'S ART",
+        up: "THAT'S ART", finger: true,
         prompt: () => (res ? "" : got.done > 0.12 ? "That's art" : ""),
         update(r, dt, P) {
             t += dt; if (ctx.G && ctx.G.hint === HINT && got.done > 0.12) ctx.G.hint = ""; if (res) return (hold += dt) > 1.1;
