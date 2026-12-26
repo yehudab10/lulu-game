@@ -215,9 +215,8 @@ export function planTown(day, recipes) {
                 let p = null, y = 0;
                 if (h.key === "town_duplex" && h01(hs, "sk") < 0.85) { p = F.at(7.0, -0.6); y = 3.12; }        // the duplex's sukkah deck
                 else if (h.key === "town_mw_house" && h01(hs, "sk") < 0.5) {                                      // a Midwood front yard
-                    // (never under a tree: a street tree every 13 m, and one yard in five had its trunk standing in the sukkah and the crown over it)
-                    const a = [3.2, 4.6, 2.2].find(q => !T.treeAt || !T.treeAt(h.lotX + h.nx * 1.25 - h.ux * q, h.lotZ + h.nz * 1.25 - h.uz * q, 2.5));
-                    if (a) p = { x: h.lotX + h.nx * 1.25 - h.ux * a, z: h.lotZ + h.nz * 1.25 - h.uz * a };
+                    // (under the open sky, or it isn't one: 24 of 59 stood in a yard tree, the trunk in the doorway. Left of the path, further left, right of it; a yard with no clear spot has none)
+                    p = [-3.2, -4.6, 4.6].map(o => ({ x: h.lotX + h.nx * 1.25 + h.ux * o, z: h.lotZ + h.nz * 1.25 + h.uz * o })).find(q => !(T.treeAt && T.treeAt(q.x, q.z, 2.9))) || null;
                 }
                 if (p) out.push({ kind: up ? "sukkah" : "sukkahFrame", x: p.x, y, z: p.z, rot: F.rot, s: y > 0 ? 0.98 : 0.92, lit: up ? "lamp" : null });
             }

@@ -396,6 +396,8 @@ module.exports = {
       const ima = await g(`(() => { let d = null; ctx.scene.traverse(o => { if (o.name === "Deco_sukkah" && Math.abs(o.getWorldPosition(o.position.clone()).x) > 1) d = o; }); if (!d) return null; const T = ctx.town.debug.S.T, h = d.parent; h.updateMatrixWorld(true);
         const p = d.localToWorld(d.position.clone().set(8.4, 0, 7.2)), L = ctx.town.plan.local(p.x, p.z, {}); return (T.boxes || []).filter(b => { const dx = L.x - b.x, dz = L.z - b.z, c = Math.cos(b.rot), q = Math.sin(b.rot); return Math.abs(dx * c - dz * q) < b.w / 2 + 1 && Math.abs(dx * q + dz * c) < b.d / 2 + 1; }).length; })()`);
       t.check("midwood: Ima's sukkah stands on her own lawn, not in the neighbours' house", ima === 0 || ima === null, String(ima));
+      const shade = await g(`ctx.seasons.debug.items("sukkah").filter(i => i.set === "town" && !(i.y > 0.5) && ctx.town.treeAt(i.x, i.z, 2.6)).length`);
+      t.check("midwood: none of them stands under a tree", shade === 0, String(shade));
       await noon();
       if (ms[2]) await look(ms[2].x + 8, ms[2].z + 8, ms[2].x, ms[2].z, 3.6, 1.2);
       await t.frames(8);
