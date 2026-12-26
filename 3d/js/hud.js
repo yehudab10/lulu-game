@@ -655,12 +655,14 @@ export function hudRects() {
     const now = performance.now();
     if (now - bubAt < 400 && now >= bubAt) return bubRects;
     bubAt = now; bubRects = []; readEdges();
-    for (const sel of BUB_SEL) for (const e of document.querySelectorAll(sel)) {
+    const room = document.body.classList.contains("lulu-interior");
+    for (const sel of ["#slot-left .jtext", "#tripLabel", ...BUB_SEL]) for (const e of document.querySelectorAll(sel)) {
+        if (room && e.id === "tripLabel") continue;          // (the road sign: a driver's words lay on "Brooklyn 1.9 mi". A room's plaque steps aside by itself)
         const r = e.getBoundingClientRect();
         if (!r.width || !r.height) continue;
         const cs = getComputedStyle(e);
         if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
-        bubRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+        bubRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, card: e.classList.contains("jtext") });
     }
     return bubRects;
 }
@@ -681,6 +683,8 @@ export function bubbleSpot(x, y, w, h, tail = 10) {
     const R = hudRects(), E = edges, lo = hw + Math.max(g, E.l), hi = W - hw - Math.max(g, E.r);
     x = lo < hi ? Math.max(lo, Math.min(hi, x)) : W / 2;
     let top = Math.max(g, E.t), bot = Hh - Math.max(g, E.b) - tail;
+    // (a text that came in stands at the left: beside it where there's room, its tail still at the speaker. "Where…" ended under somebody's "Spoons!")
+    for (const r of R) if (r.card && r.right > x - hw - 4 && r.left < x + hw && y > r.top && y - h < r.bottom + 4) { const q = r.right + hw + 6; if (q <= hi && q - x < hw * 1.2) x = q; }
     for (const r of R) {
         if (r.right < x - hw - 4 || r.left > x + hw + 4) continue;
         if ((r.top + r.bottom) / 2 < Hh * 0.5) { if (r.bottom + 6 > top && y - h < r.bottom + 6) top = r.bottom + 6; }
@@ -1028,11 +1032,14 @@ function dockPrompt(slot) {
     const drive = !hand && pill && b.classList.contains("touch") && !b.classList.contains("onfoot") && innerWidth > innerHeight && st && shownEl(st);
     const col = drive && [...document.querySelectorAll("#tBoost, #tHonk, #tCam, #tBrake")].filter(shownEl).map(e => e.getBoundingClientRect().left);
     if (drive && col.length) {
-        const to = Math.min(...col) - 12, room = to - from;
+        const to = Math.min(...col) - 12;
+        // (GET OUT / BAIL and the gadgets' buttons stand between the stick and there: right of them. A long hint lay behind them, was lifted over them and across her car)
+        const xb = [...document.querySelectorAll("#touchExtra > *")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(r => r.left >= from - 14 && r.right < innerWidth * 0.5).map(r => r.right + 10), after = Math.max(from, ...xb);
+        const lo = to - after >= DOCK_MIN ? after : from, room = to - lo;
         if (room >= DOCK_MIN) {
             pill.style.whiteSpace = "normal"; pill.style.fontSize = ""; pill.style.maxWidth = room + "px";
             if (pill.offsetHeight > 64) pill.style.fontSize = "14px";
-            slot.style.left = Math.round(from + (room - Math.min(room, pill.offsetWidth)) / 2) + "px"; slot.style.right = "auto"; slot.style.transform = "none";
+            slot.style.left = Math.round(lo + (room - Math.min(room, pill.offsetWidth)) / 2) + "px"; slot.style.right = "auto"; slot.style.transform = "none";
             slot.style.bottom = Math.round(Math.max(8, innerHeight - st.getBoundingClientRect().bottom + 4)) + "px";
             slot.dataset.dock = "drive";
             return;

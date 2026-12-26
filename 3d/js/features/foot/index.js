@@ -1056,11 +1056,15 @@ function landed() {
     F.longJump = false;
 }
 
+const _famP = new THREE.Vector3();
 /** Push her out of what's solid at her height (jump.js), find the ground under her. */
 function collideStatic() {
     return collideAll(F, (p, reach) => {
         if (F.booth) pushC(p, F.booth.x, F.booth.z, 0.95);
         if (F.y < 1.6) for (const ped of F.peds) pushC(p, ped.p.obj.position.x, ped.p.obj.position.z, 0.3);
+        // (her own family on the porch: Ima in the doorway, Dina on the step. She walked right into them, two heads in one)
+        const fam = F.phase === "walk" && F.y < 1.6 && ctx.places && ctx.places.home && ctx.places.home.people;
+        if (fam) for (const k of ["ima", "dina"]) { const o = fam[k] && fam[k].obj; if (!o || !o.visible || !o.parent || !o.parent.visible) continue; o.getWorldPosition(_famP); if (Math.abs(_famP.x - p.x) < 2 && Math.abs(_famP.z - p.z) < 2) pushC(p, _famP.x, _famP.z, k === "dina" ? 0.18 : 0.26); }
         // a stopped car she can hop onto (her own, a stopped traffic car): two boxes, hood + roof
         for (const c of ctx.traffic.cars) {
             if (!standable(c)) continue;

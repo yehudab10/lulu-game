@@ -1078,7 +1078,7 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     // a wave as she passes
     if (d < 5.5 && ctx.time - p.waved > 30 && RND() < 0.05) {
         p.waved = ctx.time; p.waveT = 1.6; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2; C.said = 2.2;
-        if (RND() < 0.45) sayAt(p, pick(waveWords()), 1.8, "nice");
+        if (RND() < 0.45) { const w = waveWords().filter(x => !(ctx.time - (SAID.get(x) ?? -99) < 35 && ctx.time >= SAID.get(x))); if (w.length) sayAt(p, pick(w), 1.8, "nice"); }          // (not what somebody else said half a minute ago)
         emit("homes:wave", { id: p.id });
     }
 }
@@ -1148,8 +1148,10 @@ export function crowdStare(r = 14, n = 4, lines = null, kidLines = null) {
 // greeting, a wave) stay her own.
 const pkey = p => p.blk ? String(p.id) : p.home ? `porch:${p.home.key}:${p.look}` : p.tourKey || "p" + p.id;
 export const sayPick = (p, what, list, every = 4) => (ctx.mp && ctx.mp.pick ? ctx.mp.pick(`homes:${(C.def && C.def.id) || ""}:${pkey(p)}:${what}`, list, { every }) : pick(list));
+const SAID = new Map();          // line → when it was last said in the street
 export function sayAt(p, text, dur = 2.2, cls = "nice", own = false) {
     if (ctx.skipping) return;
+    if (SAID.size > 80) SAID.clear(); SAID.set(text, ctx.time);
     const a = C.anchors.find(x => x.t <= 0) || C.anchors[0];
     a.ped = p; a.t = dur;
     a.obj.position.set(p.x, (p.look === "kid" ? 1.3 : 1.85) + (p.kind === "bike" ? 0.45 : 0), p.z);
