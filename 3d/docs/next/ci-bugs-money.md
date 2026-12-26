@@ -160,6 +160,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 127. Avigail's wedding: a pole of the chuppah stood right in front of the couple, and what people said lay under the title and the pause button (`foot/wedding.js`, `hud.js` BUB_SEL). (`foot` was red once at 390x844, "HAIL RIDE" prompt; green twice after.)
 128. **A party's lobby on a phone's side: START wasn't on the screen at all** (143 px under the card's edge); upright "Leave party" was cut in half (`party/ui.js`; check in `party`).
 129. **With a controller or the keyboard a long page whose only button is Back (the jobs log, letters, credits) opened at its end, and nothing scrolled it up**: its top could not be read. It opens at the top; up / down scroll it (`hud.js` showScreen, readOn; check in `hustle`).
+130. STORY COMPLETE on a phone's side: its title and its last two buttons were off the card (`journey/trip.js`; check in `journey`). Test only: `foot`'s "HAIL RIDE" check counted browser frames, not the game's own steps, and was red now and then.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
