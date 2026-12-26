@@ -152,9 +152,9 @@ export const DOOR_LINES = {
     // the Commission
     gAppeal: "📝 Appeal the ban (form 7-B)",
     gPile: (n, odds) => `📂 "Could my file go to the bottom of the pile?" · ${n} · ${odds}`,
-    gAppealAsk: d => `Mr. Gornisht: "An appeal. Form 7-B, in triplicate. The committee meets in ${d} days. They'll cut it in half. They always cut it in half. It's the only thing they agree on."`,
+    gAppealAsk: d => `Mr. Gornisht: "An appeal. Form 7-B, in triplicate. The committee meets in ${d} ${+d === 1 ? "day" : "days"}. They'll cut it in half. They always cut it in half. It's the only thing they agree on."`,
     gAppealOpts: ["📝 Fill in form 7-B", "Not now"],
-    gFiled: d => `Mr. Gornisht stamps it three times. "${d} days. Don't call. They hate calls."`,
+    gFiled: d => `Mr. Gornisht stamps it three times. "${d} ${+d === 1 ? "day" : "days"}. Don't call. They hate calls."`,
     gWaiting: d => `Mr. Gornisht: "The committee meets in ${d === 1 ? "a day" : d + " days"}. Form 7-B is in a pile. A good pile."`,
     gCut: "Mr. Gornisht: \"The committee met. Your ban is cut in half. Congratulations, I think.\"",
     gPileAsk: (n, odds) => `Mr. Gornisht looks at the ceiling. "Files get lost. Files get… moved. ${n}, and yours goes under the cooler. ${odds}."`,

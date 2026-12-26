@@ -106,3 +106,15 @@ a black-sky light with hard shadows. Risks: length (keep the way there under 60 
 ## State
 2026-12-25: skeleton, rules and contracts; switch OFF.
 2026-12-25, slice 2: A's site, rocket and launch and C's job (broom → captain) merged; switch OFF. Crooked pay follows golden rule 5 (careful ahead, careless about even, greedy loses). D has started (`ci/space-d`).
+2026-12-25, today: all four parts are finished and merged on `ci/space` (A the place and the launch · B the ride, Earth, the station, the way home · C the job, rich, powerful, crooked · D what it changes, friends, sound); switch OFF. The first trip in the test takes about six minutes with everything done up there. Section 3's numbers are the plan; what is true now is in the code and in ARCHITECTURE › SCHLEP-X. The papers for the day the switch goes on are written; the note for ✨ What's new waits as the last commit of `ci/space-d`.
+
+**Known and left**
+- **No real phone.** Every number in the notes comes from software drawing on a shared machine. Nobody has held a phone through a launch or a ride.
+- **No ear.** The sounds were measured, not listened to, from a launch's first bell to the field.
+- **By day** the glow over the roofs is hardly there. In town the people who look up and the sound tell her.
+- **The lookers' heads:** whoever is more than 11 to 13 m away is one of the crowd's plain figures, without a face (behind the rope they have one). Faces for all would cost HIGH its budget.
+- **Triangles in C's wide scenes:** up to 122,000 on MEDIUM (budget 90,000), 131,000 on HIGH, 66,000 to 88,000 on LOW (budget 45,000), people and site included. The yard with nobody working: 82,000 LOW, 107,000 MEDIUM, 157,000 HIGH. From the yard toward the road there are 202 to 229 draws; about 160 are the highway's own.
+- **Building the place** while she drives by: most steps are short, the longest took 16 to 27 ms on the software machine.
+- **A friend's paint:** on the ground a friend sees the owner's own rocket once she has climbed in, if nothing is about to fly. Beside her as a guest they never see it change.
+- **`connect/tales.js`** has no `quiet()` for a tale, so the trip is told through doors with a `when` and not the way other news travels.
+- **The moon** (section 12) is a plan only. Nothing of it is in the code.

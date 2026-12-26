@@ -292,7 +292,7 @@ async function hired(rt, who, o, id, how, line) {
 async function myJob(rt, who, o, r) {
     const id = r.id, rec = CS().roles[id], sh = CS().shift, nx = RANKS[rec.rank];
     if (sh && sh.role === id) return true;
-    const status = `${rankName(id, rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(id, rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left(id)}.`;
+    const status = `${rankName(id, rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more ${+(Math.max(0, nx.sp - rec.sp)) === 1 ? "point" : "points"} to ${rankName(id, rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left(id)}.`;
     // 🛣️ the firm's own Easy-Peasy pass (ci/tunnel): Mr. Feivish gives it to a broker of rank 3 — once; it still bills her by mail
     if (id === "broker" && rec.rank >= 3 && !SAVE.n.firmPass && passOn() && !ctx.manhattan.pass.has) {
         if (ctx.manhattan.pass.give("own")) { SAVE.n.firmPass = 1; saveSoon(); emit("finance:pass", { kind: "own", from: "broker" }); if (!F.force.quiet) await rt.say(who, BOILER.firmPass, o); }

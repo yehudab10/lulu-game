@@ -171,7 +171,7 @@ export const FAM = {
 export const TR = {
     raya: { name: "Mrs. Glazer", key: "npcWoman", emoji: "📝", color: "#C62828", colors: { Top: "#C62828", Bottom: "#263238", Hair: "#BDBDBD" }, at: { x: -27, z: 80.6 }, label: "📝 THE LADY WITH THE CLIPBOARD" },
     pet: { steps: [18, 60, 140], bench: 600, trip: 250, tripTab: "The yacht · an hour at sea for the whole petition", dirt: "a yacht in front of the ocean", head: n => `WHO TOOK THE OCEAN? ${n} SIGN, ONE FLOATS`,
-        hello: [n => `Sign here. "GIVE US BACK THE OCEAN." ${n} names. It's about that boat, whoever's it is. …Why are you looking at me like that?`, n => `${n} signatures! Two of them are seagulls. We let them. They're affected.`],
+        hello: [n => `Sign here. "GIVE US BACK THE OCEAN." ${n} ${+n === 1 ? "name" : "names"}. It's about that boat, whoever's it is. …Why are you looking at me like that?`, n => `${n} ${+n === 1 ? "signature" : "signatures"}! Two of them are seagulls. We let them. They're affected.`],
         rows: { sign: "Sign it", benches: n => `Buy the boardwalk taller benches · ${n} coins`, trip: "Invite everybody on it out to sea", no: "It's a very nice boat, though" },
         signed: "Thank you, sweetheart. …Lulu. L-U… YOU'RE the boat!", benches: "Four-foot legs! We can see right over it! My feet haven't touched the ground since lunch. The petition is resolved.",
         tripSay: ["The WHOLE petition? On the BOAT?", "Two hundred people, forty towels, one pool. Mrs. Glazer blew the horn herself. Twice.", "It's a lovely ocean, from in front of it. I'm tearing this up. …I'm keeping the clipboard."],
