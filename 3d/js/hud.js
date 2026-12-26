@@ -967,6 +967,8 @@ export function fitHud() {
     keepClear(el.padHint, BOTTOM, -1);
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
+    // (a small phone held sideways: a message under the middle column's chips — "2 riders" lay across "Your first game with friends")
+    keepClear(el.toasts, innerWidth > innerHeight && document.body.classList.contains("touch") ? ["#slot-center > * > *"] : []);
 }
 /** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
 const DOCK_MIN = 150;

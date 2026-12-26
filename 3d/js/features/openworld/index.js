@@ -128,6 +128,8 @@ const FLAT = {
 // (g2: this copy knows the old lobby games as world games — games.js NEW_GAMES; an older copy in the group blocks them)
 const ROAM = { zone: null, exitS: null, leftExit: null, leftT: -9, extra: { z: "", ex: 0, g2: 1 } };
 const POSE = { s: 0, d: 0, h: 0 };
+/** The road metre of the town she's in, from the town itself (the note kept by town:enter / town:leave can be empty, and then a friend stayed on the lap she was on before). */
+const exNow = () => { const T = ctx.town; return Math.round((T && T.active && T.highwayS) || ROAM.exitS || 0); };
 function registerRoam() {
     if (!ctx.party || !ctx.party.addActivity) return;
     ctx.party.addActivity("roam", {
@@ -147,7 +149,7 @@ function registerRoam() {
         pose() {
             const z = zone();
             if (z !== ROAM.zone) { ROAM.zone = z; ctx.party.respawned(); }       // a new frame: friends restart my track
-            ROAM.extra.z = z; ROAM.extra.ex = Math.round(ROAM.exitS || 0);
+            ROAM.extra.z = z; ROAM.extra.ex = exNow();
             ctx.party.setExtra(ROAM.extra);
             if (!z) return null;
             const c = ctx.car;
@@ -329,7 +331,7 @@ setInterval(() => {
     const cv = kind && pl && !pl.hw && typeof pl.id === "string" && pl.id ? [kind, pl.id, Math.round(pl.exitS || 0)] : null;
     const cvKey = cv ? cv.join(":") : "";
     if (ctx.state !== "interior" && !cv && !ROAM.extra.cv) return;
-    const z = zone(), ex = Math.round(ROAM.exitS || 0);
+    const z = zone(), ex = exNow();
     if (ROAM.extra.z === z && ROAM.extra.ex === ex && (ROAM.extra.cv ? ROAM.extra.cv.join(":") : "") === cvKey) return;
     ROAM.extra.z = z; ROAM.extra.ex = ex; ROAM.extra.cv = cv;
     ctx.party.setExtra(ROAM.extra);
@@ -661,7 +663,7 @@ function requestGame(k, opts = {}) {
 }
 function here() {
     const c = ctx.car, z = zone();
-    if (z) { const p = clearOfJams(c.pos.x, c.pos.z, c.h); return { zone: z, ex: Math.round(ROAM.exitS || 0), x: +p.x.toFixed(1), z: +p.z.toFixed(1), h: +c.h.toFixed(3) }; }
+    if (z) { const p = clearOfJams(c.pos.x, c.pos.z, c.h); return { zone: z, ex: exNow(), x: +p.x.toFixed(1), z: +p.z.toFixed(1), h: +c.h.toFixed(3) }; }
     return { zone: "", s: +c.s.toFixed(1), d: +c.d.toFixed(2) };
 }
 /** A town start spot that isn't inside one of the town's forever-jams (Route 9): the line-up goes behind the jam. */
