@@ -37,6 +37,13 @@ module.exports = {
       await t.until(`document.getElementById("dialog").classList.contains("open")`, `${label} dialogue opens`);
       await t.frames(20);
       if (re) t.check(`${label} interlude line`, await t.L(`${re}.test(document.querySelector("#dialog .text").textContent)`));
+      if (label !== "bubbe") {          // (somebody is standing there: she and they are both in the picture, upright too)
+        const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(75);
+        const at = await t.game(`(() => { const cam = ctx.camera; let who = null; ctx.scene.traverse(o => { if (o.userData && /^(heshy|avigail)Person$/.test(o.userData.personKey || "") && o.visible) who = o; }); if (!who) return null; cam.updateMatrixWorld(true); const V = p => { const v = cam.position.clone().set(p.x, 1.4, p.z).project(cam); return [+v.x.toFixed(2), +v.y.toFixed(2), v.z < 1]; }; return { who: V(who.position), car: V(ctx.car.pos) }; })()`);
+        const seen = q => q && q[2] && Math.abs(q[0]) < 0.9 && Math.abs(q[1]) < 0.9;
+        t.check(`${label}: upright, she and whoever she talks to are both in the picture`, !!at && seen(at.who) && seen(at.car), JSON.stringify(at));
+        await shot(`interlude-${label}-up`); await t.page.setViewportSize(v0); await t.frames(3);
+      }
       await shot(`interlude-${label}`);
       for (let k = 0; k < 24 && await t.L(`__lulu3d.state`) === "storyTalk"; k++) { await t.tap(0); await t.frames(3); }
       return t.check(`back on the road after the ${label} interlude`, await t.L(`__lulu3d.state`) === "playing");

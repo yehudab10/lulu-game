@@ -44,6 +44,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 37 | Every time she rolled out of Paint & Pray the camera sat in the booth's roof for half a second: a yellow wall over the whole screen | the scene's own camera follows her until there is room behind her (`streets/paint.js`; check in `streets`) |
 | 38 | On an upright phone a rider's line was cut off ("To the wedding — STEP O…") and the bubbles on the road had lost their little tails | two lines, whole, with the tail (`roadevents/common.js`; check in `roadevents`) |
 | 39 | A loose ♂ stood in Fabio's lines at the salon beside the drawn icon (and wherever an icon is joined with ♂ / ♀) | swapped as one (`core/icons.js`; check in `icons`) |
+| 40 | Story, upright phone: Heshy and Avigail talk to her at the roadside and nobody saw them: both stood off the sides of the picture | over her shoulder: she, they and Avigail's smoking car are in it (`journey/story.js`; check in `journey`) |
+| 41 | Story: Ima's and Avigail's lines beside her car ran off the edge of an upright screen ("Two hands on the") | the bubble slides over so the line is whole (`journey/story.js`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
