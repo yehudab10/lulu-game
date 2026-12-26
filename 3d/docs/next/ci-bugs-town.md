@@ -297,4 +297,6 @@ Up to eleven ✋ in each of some 95 rooms pressed once upright and once sideways
 
 **Left open (26 Dec):** right beside a house front, looking along it, the lens can stand behind a piece of the front (some 2 of 100 looks from there): the rule that would stop it pulled the lens in five times as often for nothing. The see-through can't help: it is a wall.
 
+**Not looked at closely (26 Dec, seen from above only):** something red, 0.8 m high, in Times Square (local -117…-101, 223) has no obstacle; the last quarter of Manhattan wasn't scanned from above.
+
 **A question, not touched:** on Shabbos and Yom Tov Tuvia tows her car and brings it for money, like any day (`cars/index.js › towTick`, `impound/`). It is written down nowhere whether he rests; the shops, the showroom and the lottery do.
