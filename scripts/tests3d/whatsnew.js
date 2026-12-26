@@ -40,6 +40,9 @@ module.exports = {
       if (why.length) bad.push(n.id + ": " + why.join(", "));
     }
     t.check(`every note has its fields, a real date (not ahead), text ≤ 140, a unique id (${NOTES.length} notes)`, NOTES.length > 0 && bad.length === 0, bad.join(" | "));
+    // ("pizza" for "midwood:pizza": no such place, so the note never had its 📍)
+    const lost = [...new Set(NOTES.map(n => n.where).filter(w => w && !w.includes(":")))].filter(w => { const has = d => fs.readdirSync(d, { withFileTypes: true }).some(f => f.isDirectory() ? has(path.join(d, f.name)) : /\.js$/.test(f.name) && f.name !== "notes.js" && new RegExp(`pins[^\\n]*id: "${w}"|id: "${w}"[^\\n]*pin|addr: "${w}"`).test(fs.readFileSync(path.join(d, f.name), "utf8"))); return !has(path.join(__dirname, "..", "..", "3d", "js", "features")); });
+    t.check("every note's 📍 names a place (town:shop, or one with a pin of its own)", lost.length === 0, lost.join(" "));
     t.check("notes are newest first", NOTES.every((n, i) => i === 0 || NOTES[i - 1].date >= n.date));
     const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
     const BIG = new Function("return " + /const BIG_RE = (\/.*\/i);/.exec(sw)[1])(), PAGE = new Function("return " + /const PAGE_RE = (\/.*\/i);/.exec(sw)[1])();

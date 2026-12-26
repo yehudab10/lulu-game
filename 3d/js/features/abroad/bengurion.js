@@ -139,6 +139,7 @@ function build(rt) {
     for (const z of PC.zs) { const c = { id: "lane" + z, x0: PC.x + 0.7, x1: PC.x + 0.9, z0: z - 0.35, z1: z + 0.55, on: true }; rt.cols.push(c); d.gate.push(c); }
     // THE HALL: the rail + the greeters with balloons and signs
     B.box(0.06, 0.95, 6.0, "#B0BEC5", 1.2, 0.95, 1.6);
+    for (const z of [-1.35, 0.12, 1.6, 3.08, 4.55]) B.box(0.07, 0.5, 0.07, "#78909C", 1.2, 0.25, z);      // (its posts: the rail hung in the air)
     B.col("rail", 1.16, 1.24, -1.4, 4.6);
     const BAL = ["#E53935", "#1E88E5", "#FDD835", "#43A047", "#8E24AA", "#FB8C00", "#FFFFFF"];
     for (let i = 0; i < 9; i++) { const z = -0.6 + i * 0.6; B.box(0.01, 1.1, 0.01, "#ECEFF1", 2.2 + (i % 2) * 0.3, 2.0, z); const s = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.2, 10, 8)), B.mat(BAL[i % BAL.length])); s.position.set(2.2 + (i % 2) * 0.3, 2.7 + (i % 3) * 0.12, z); s.scale.y = 1.2; rt.add(s); }

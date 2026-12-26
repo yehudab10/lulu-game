@@ -51,6 +51,9 @@ module.exports = {
     for (let k = 0; k < 12; k++) if (await g(`ctx.earn.first("prop${k}", "A prop")`)) smallN++;
     t.check(`…no day cap any more (ci/limits): all 13 paid, once each (${smallN})`, smallN === 13);
     t.check("…and each is marked as had (never again)", await g(`ctx.earn.firsts().some(f => f.key === "use:prop11")`) && !(await g(`ctx.earn.first("prop11", "A prop")`)));
+    // (somebody in her passenger seat — a cab fare, the car salesman on a test drive — is no hitchhiker)
+    { const stat = id => t.L(`import("./js/core/ctx.js").then(m => { m.emit("stat", { id: "${id}", n: 1 }); return 1; })`), had = () => g(`ctx.earn.firsts().some(f => f.key === "do:passengers")`), a0 = await coins(); await stat("passengers"); await t.frames(3); const a1 = await coins(), h1 = await had(); await stat("hitchhikers"); await t.frames(3); const a2 = await coins(); await stat("hitchhikers"); await t.frames(3);
+      t.check("a rider isn't \"your first hitchhiker\"; a real one is, once", !h1 && a1 === a0 && a2 === a1 + 50 && await had() && await coins() === a2, `${a0} → ${a1} → ${a2} → ${await coins()}`); }
     c0 = await coins();
 
     // no day cap (ci/limits): even past the old 300 of firsts a day, a new place pays — once ever
