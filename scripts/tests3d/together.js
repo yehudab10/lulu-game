@@ -384,7 +384,7 @@ async function car(t, g, Hp, A, hostUid, guestUid) {
   await A.until(`ctx.state === "playing"`, "guest in her car", 30000);
   // (…and the last packet from the driver still says "on foot" for a second after she got in: she stays in)
   await A.game(`(() => { const P = ctx.party, real = P.peer, end = ctx.frames + 60; P.peer = u => { const p = real(u); if (ctx.frames >= end) P.peer = real; return p && p.x && ctx.frames < end ? Object.assign({}, p, { x: Object.assign({}, p.x, { f: [0, 0, 0] }) }) : p; }; return true; })()`);
-  await A.game(`ctx.openworld.ride(${HU})`);
+  await A.until(`ctx.openworld.ride(${HU}) === "" || ctx.openworld.riding === ${HU}`, "she taps till she's in (on a slow machine the driver is still drawn on foot at the first tap: \"is on foot right now\")", 10000);
   await A.until(`ctx.openworld.riding === ${HU}`, "riding before the exit", 20000);
   await A.frames(75);
   t.check("she hopped in the moment her friend drove off: she's still in the seat", await A.game(`ctx.openworld.riding`) === hostUid);
