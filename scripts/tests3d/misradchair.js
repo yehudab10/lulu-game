@@ -15,5 +15,8 @@ module.exports = {
     const pay = async () => { await at(-5.6, 109.3); await t.until(`__lulu3d.${C}.a && __lulu3d.${C}.a.p`, "waiting by the chair", 30000); await t.frames(10); const c = await coins(); await g(`(${C}.talk(), true)`); await talk(`!${S}.errand && !ctx.dialogOpen && !${C}.busy`); await t.frames(20); return [c, await coins()]; };
     const [a, b] = await pay(); t.check(`paid for it, said by a person (${b - a})`, b - a >= 30 && b - a <= 150); t.check("nobody else right away", await g(`${S}.wait > 300 && !${S}.client`));
     await g(`(${D}.F.u = 0, ${S}.errand = Object.assign(${C}.client(), { done: 1, fake: 1, q: 0.4, secs: 50 }), true)`); const c0 = await coins(); await pay(); await t.until(`true`, "", 100); await t.frames(60); const c1 = await coins(); await g(`(${D}.F.u = null, true)`); t.check(`a potato in somebody else's name costs more than it paid (${c1 - c0})`, c1 < c0 && await g(`${S}.forged === 1`));
+    // (she reloaded before the client came back for it: it is still owed)
+    await g(`(${S}.owed = { back: 5, first: "Yossi", top: "#1565C0" }, true)`); const c2 = await coins(); await t.L(`import("./js/core/ctx.js").then(m => m.emit("state", { from: "title", to: "footRun" }))`); await t.frames(60); const c3 = await coins();
+    t.check("…also after a reload, once", c3 === Math.max(0, c2 - 5) && await g(`!${S}.owed`), [c2, c3].join(" → "));
   },
 };

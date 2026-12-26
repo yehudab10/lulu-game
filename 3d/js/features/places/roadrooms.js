@@ -57,13 +57,13 @@ const ROOMS = {
     roadsideCourt: {
         name: "the Highway Traffic Court", short: "the traffic court", emoji: "⚖️", title: "⚖️ HIGHWAY TRAFFIC COURT — (IT'S A TRAILER)", tagline: "Judge Kessler presiding · tee time at 2",
         wall: "#a1887f", trim: "#5d4037", floor: ["#6d4c41", "#795548"], sky: "#e8d9c4", music: "../story-relax.mp3",
-        boxes: [["#4e342e", -2.0, 2.0, 0, 1.3, -3.2, -2.2], ["#3e2723", -2.1, 2.1, 1.3, 1.38, -3.3, -2.1],                    // the bench
+        boxes: [["#4e342e", -2.0, 2.0, 0, 1.3, -2.75, -2.2], ["#3e2723", -2.1, 2.1, 1.3, 1.38, -2.8, -2.1],                    // the bench
             ["#90a4ae", -3.4, -1.8, 0.45, 0.5, 0.4, 0.9], ["#90a4ae", -1.0, 0.6, 0.45, 0.5, 0.4, 0.9], ["#90a4ae", 1.4, 3.0, 0.45, 0.5, 0.4, 0.9],   // folding chairs
             ["#1b5e20", 2.6, 3.0, 0, 1.0, -3.3, -2.9], ["#cfd8dc", 2.65, 2.95, 1.0, 1.3, -3.25, -2.95],                   // the golf bag
             ["#c62828", -4.6, -4.5, 0, 2.2, -3.4, -3.3]],
         legs: [[-3.4, -1.8, 0.4, 0.9, 0.45], [-1.0, 0.6, 0.4, 0.9, 0.45], [1.4, 3.0, 0.4, 0.9, 0.45]],
         board: { x: -3.2, y: 1.9, z: -3.55, w: 1.6, h: 0.9, bg: "#fffde7", fg: "#4e342e", text: "TODAY'S DOCKET\n1. you\n2. lunch\n3. golf" },
-        people: [["judge", "homesDad", { x: 0, z: -2.7, ry: 0 }, { name: "Judge Kessler", colors: { Top: "#212121", Bottom: "#212121", Hair: "#e0e0e0" }, y: 0.4 }],
+        people: [["judge", "homesDad", { x: 0, z: -3.12, ry: 0 }, { name: "Judge Kessler", colors: { Top: "#212121", Bottom: "#212121", Hair: "#e0e0e0" }, y: 0.4 }],
             ["clerk", "npcWoman", { x: -3.6, z: -1.6, ry: Math.PI / 2 }, { name: "Rhoda, the clerk", colors: { Top: "#7e57c2", Hair: "#ffcc80" }, faceLulu: false, collide: false }]],
         cols: [[-2.1, 2.1, -3.3, -2.0], [2.5, 3.1, -3.4, -2.8]],
         hots: [

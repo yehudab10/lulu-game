@@ -16,6 +16,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { models, findNodes } from "../../models.js";
 import { signTexture } from "../../world.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 
 const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 const UP = new THREE.Vector3(0, 1, 0);
@@ -73,6 +74,7 @@ export function baked(name, tints = null) {
             const nm = (mat && mat.name) || "";
             const c = new THREE.Color().copy(mat && mat.color ? mat.color : new THREE.Color(1, 1, 1));
             if (tints && tints[nm]) c.set(tints[nm]);
+            if (/^(Sukkah|SukkahFrame|Stand)$/.test(name)) c.r += LEAF_FLAG;      // (she goes in and sits down in there: its walls between the lens and her are cut away, like leaves)
             (/^Flame/.test(nm) ? flame : solid).push({ g: o.geometry, m: local, c });
         } else if (/^Light_(S|\d)/.test(o.name)) {
             // (one file holds every prop, so the exporter numbers repeated names: Light_1.001 → "Light_1001" — the
@@ -92,7 +94,7 @@ export function baked(name, tints = null) {
 
 // ── the shared materials ─────────────────────────────────────────────────
 let SOLID = null, FLAME = null;
-const solidMat = () => SOLID || (SOLID = Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.08 }), { name: "SeasonsSolid" }));
+const solidMat = () => SOLID || (SOLID = seeThrough(Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.08 }), { name: "SeasonsSolid" })));
 const flameMat = () => FLAME || (FLAME = Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), { name: "SeasonsFlame" }));
 
 let glowTex = null;

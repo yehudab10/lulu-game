@@ -53,7 +53,7 @@ export function buildHall(rt, p, n) {
     // the kitchen door, the table of cakes, the stand for the ice
     K.group("things"); const kx = W / 2 - 0.05; B("#8D9AA5", kx - 0.08, kx, 0, 2.3, -3.0, -1.6); B(Lk.trim, kx - 0.1, kx + 0.02, 2.3, 2.42, -3.12, -1.48); C("#CFE8F0", kx - 0.1, -2.3, 0.2, 0.2, 1.5, 1.52, 12);
     B(Lk.cloth, CAKES.x - 1.1, CAKES.x + 1.1, 0, 0.78, CAKES.z - 0.45, CAKES.z + 0.45); K.col("cakes", CAKES.x - 1.15, CAKES.x + 1.15, CAKES.z - 0.5, CAKES.z + 0.5);
-    C("#E3EDF2", ICE.x, ICE.z, 0.62, 0.7, 0, 0.5, 20); C(Lk.trim, ICE.x, ICE.z, 0.66, 0.66, 0.46, 0.5, 20); K.col("ice", ICE.x - 0.65, ICE.x + 0.65, ICE.z - 0.65, ICE.z + 0.65);
+    C("#E3EDF2", ICE.x, ICE.z, 0.62, 0.7, 0, 0.5, 20); C(Lk.trim, ICE.x, ICE.z, 0.66, 0.66, 0.46, 0.494, 20); K.col("ice", ICE.x - 0.65, ICE.x + 0.65, ICE.z - 0.65, ICE.z + 0.65);
     // chandeliers: a ring, arms, drops (more of them the more she paid)
     K.group("top"); const lamps = []; for (const [x, z] of [[0, 1], [0, -6.5], [4.8, 5], [-4.8, 5]].slice(0, 1 + Lk.lamp)) { C(Lk.trim, x, z, 0.02, 0.02, H - 1.0, H, 6); C(Lk.trim, x, z, 0.62, 0.62, H - 1.06, H - 1.0, 20); C(Lk.trim, x, z, 0.32, 0.36, H - 0.8, H - 0.76, 14); for (let k = 0; k < 10; k++) { const a = k * 0.6283; lamps.push([x + Math.cos(a) * 0.6, H - 0.94, z + Math.sin(a) * 0.6]); lamps.push([x + Math.cos(a) * 0.3, H - 1.2 - (k % 2) * 0.12, z + Math.sin(a) * 0.3]); } }
     const n0 = (rt.built || []).length; K.bake(); const top = (rt.built || []).slice(n0).pop();          // (the chandeliers: out of the way when she looks from above)

@@ -58,6 +58,9 @@ export function buildInside(root, claimed) {
         const T = buildTube({ len: P.len, P: P.P, style: id, berm: true, sign: id === "a" ? L.SIGNS.tunnelA : L.SIGNS.tunnelB, name: "MhTube" + id.toUpperCase() });
         add(T.group); own.push(T);
         cols.push(...T.colliders);
+        // (the grass bank over it, as far as the water and a bit: she walked into it from the side and stood inside the hill)
+        const wall = (t, r, q) => { const a = P.P(t, r, {}); cols.push([a.x, a.z, q]); };
+        for (const side of [-1, 1]) { for (let t = 0; t <= 78; t += 2.8) wall(t, side * 21.5, 2); for (let r = 11.5; r < 21; r += 2.8) wall(1.8, side * r, 1.8); }
         // the boards inside: the limit, every 300 m, over the way out
         for (let t = 120; t < P.len - 200; t += 300) for (const [dt, ry] of [[0, P.h + Math.PI], [24, P.h]]) { const a = P.P(t + dt, 0, {}); add(board(L.SIGNS.tubeLimit, a.x, 5.6, a.z, 6, 0.9, ry, "#FFFFFF", "#111111")); }
     }
