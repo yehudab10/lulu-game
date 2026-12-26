@@ -133,9 +133,12 @@ export function closePhone(how = "close") {
     return true;
 }
 function handOff(app, arg) {
-    if (PH.open && PH.fromPause && app.fromPause) { closePhone("keep"); try { app.fromPause(arg); } catch (e) { console.error(`[phone] ${app.id}.fromPause`, e); } return; }
-    if (PH.open) closePhone("handoff");
-    try { app.open(arg); } catch (e) { console.error(`[phone] ${app.id}.open`, e); }
+    const was = PH.open, pausing = PH.fromPause, over = was && pausing && app.fromPause; let ok;
+    if (was) closePhone(over ? "keep" : "handoff");
+    try { ok = over ? app.fromPause(arg) : app.open(arg); } catch (e) { console.error(`[phone] ${app.id}.open`, e); ok = false; }
+    // (it said no — the camera, while somebody is talking to her —: the phone is still in her hand. It was left on the screen as a picture of a
+    //  phone, closed for itself: Back, Menu and Esc did nothing, over a paused game)
+    if (was && ok === false && ctx.paused) { PH.open = true; PH.fromPause = pausing; PH.app = null; document.body.classList.add("phone-open"); shell(); renderHome(app.id); }
 }
 
 /** ○ / ‹: an app's own back (a thread → the inbox), then the home grid, then close. */

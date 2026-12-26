@@ -14,6 +14,15 @@ that doesn't exist in the running game, events nobody sends.
 7. **Arrested while she looks frightening** (vanish): the bar stayed on the screen and nobody in that story spoke to her again. Test `vanish`.
 8. **Stare back** (Lakewood) cut off by the title: never offered again. Test `yeshiva2`.
 9. **Shloime + Toby's secret** cut off while Raizy walks up: the wait went on for ever (and threw an error twenty times a second), the couple never spoke to her again. Test `family`.
+10. **The porch pirate lay on the sidewalk for good** once she took the box (or the Shomrim, or another player, had him: he stood there frozen). He gets up and goes. Test `crime2`.
+11. **"Lulu's eyes" in a borrowed van, truck, bus or ambulance was a black wall**: the lens sat inside the bodywork. Now it sits in front of it; low cars and her own are as they were. Test `foot`.
+12. **Out of Tunkel's basement, the pet show and Avigail's wedding she stood on a country road, miles from Midwood**, her car left behind. The town keeps a list of scenes it can host; the two stairs between rooms and the wedding weren't on it, and the bank's own list threw the town out a second time. Now a room reached on foot in a town is always in that town. Tests `kugel`, `animalsshow`, `family`.
+13. **At the bank nobody could see the teller**: her window was a solid board, and every chat with her was filmed down a brass rail that filled half the phone. It's glass now. Behind it: in six rooms (bank, police, hospital, courthouse, school, bar) the walls and counters are drawn in one piece and the originals hidden, and the talk camera skipped everything hidden. Test `bank`.
+14. **Buying at the bakery, the pizza shop and the market's counters** threw the lens 11 m back: the counter was a stamp under a blank wall. It stays with her. Tests `shops3`, `market`.
+
+Until 25 Dec 22:15 my pages ran without the features that name themselves in a test (farm, animals, market, phonestore, soldiers, react, secretary, Manhattan and more). What was only played before that is played again.
+
+(Slice 1 = 1 to 9, handed over 21:50 UTC at 3c0687712. Slice 2 = 10 to 14, handed over 22:45 UTC.)
 
 ## Told the session it belongs to
 - 4: the cinema counter, "Something else…" crashes (`B is not defined`, cinema/room.js:52), played.
@@ -21,3 +30,196 @@ that doesn't exist in the running game, events nobody sends.
 - 5: ilstreet/war.js `react.deed`, iltrouble/street.js `town.here`, ilstreet/life.js `foot.quiet`, read.
 
 ## Seen, not fixed
+- **Open on Shabbos** (2026-11-21, noon, Midwood, looked at door by door): Kings County Savings, Brick by Brick Realty, Uncle Refael's car lots, Refael's Bling Bay,
+  Avenue J'Adore. Shut at the same moment: the pizza shop, the bakery, the makolet, the Dent, the DMV. The five never had hours, so it's a rule to decide, not a slip to
+  fix: asked the coordinator.
+- `ruckus` was now and then red ("she winds up again"): the test lost a race with the bubbe, who walks off as the winner after her one hit. Test fixed, the game was right.
+
+## Every feature: played, when, what was found
+
+Empty = not played yet. A feature that was only read, or only ran inside a random player's walk, is empty too.
+
+| feature | played | found |
+|---|---|---|
+| abroad |  |  |
+| accounts |  |  |
+| adspend |  |  |
+| airport |  |  |
+| alive |  |  |
+| animals | 25 Dec: through the store to the pet show and out | the town was gone when she came out |
+| apps |  |  |
+| appschool |  |  |
+| arcade | 25 Dec: every ✋ inside, three times with other answers | nothing wrong |
+| arrivals |  |  |
+| artblock |  |  |
+| atmos |  |  |
+| bank | 25 Dec: every ✋ inside, three times with other answers; the teller by hand | a board for a window, a brass rail over the picture |
+| banter |  |  |
+| bigidea | 25 Dec: the sheet at City Hall, the title under it | nothing wrong |
+| bigjobs |  |  |
+| bigshot |  |  |
+| bossnap |  |  |
+| broadway |  |  |
+| bugreport |  |  |
+| bunker | 25 Dec: every ✋ inside, three times with other answers | slice 1: the cops |
+| buzz |  |  |
+| calm |  |  |
+| cameos |  |  |
+| cameras |  |  |
+| campus |  |  |
+| carcare |  |  |
+| cardoors |  |  |
+| careers |  |  |
+| cars | 25 Dec: every borrowed body and every car she can buy, through her eyes | black wall in closed cars |
+| casino |  |  |
+| chopper |  |  |
+| cinema |  |  |
+| cityhall | 25 Dec: every ✋ inside, three times with other answers | nothing wrong |
+| clothes | 25 Dec: every ✋ inside, three times with other answers; both racks looked at | nothing wrong |
+| coach |  |  |
+| comedy |  |  |
+| community |  |  |
+| computer |  |  |
+| coney |  |  |
+| coneypark |  |  |
+| connect |  |  |
+| corporate |  |  |
+| crime | 25 Dec: the porch pirate by hand; cart, cups table: read only | porch pirate stays down |
+| deadsea |  |  |
+| dealers |  |  |
+| decor |  |  |
+| dina |  |  |
+| dinner |  |  |
+| dmv |  |  |
+| drlulu |  |  |
+| dualsense |  |  |
+| earn |  |  |
+| estate |  |  |
+| evil |  |  |
+| exits |  |  |
+| family |  |  |
+| farm | 25 Dec: Yankel's menu, bought a chick and a goat, petting | nothing wrong |
+| fedprison |  |  |
+| feds |  |  |
+| feel |  |  |
+| finance |  |  |
+| foot | 25 Dec: by hand with a finger (hotwire, doors, cut off mid-scene), random players in both towns by day and night | hotwire, gestures, stars, eyes (list above) |
+| fresh |  |  |
+| friends |  |  |
+| fuel |  |  |
+| gala |  |  |
+| gallery |  |  |
+| garage |  |  |
+| gone |  |  |
+| goodfor |  |  |
+| guys |  |  |
+| hands |  |  |
+| heist |  |  |
+| highlife |  |  |
+| highwaylook |  |  |
+| homes | 25 Dec: by hand (knock, lock, title in the wait), random players, walked out of a house in the middle of 48 things | 1 (front doors) |
+| horizon |  |  |
+| hotel |  |  |
+| houseitems |  |  |
+| hungry |  |  |
+| hustle |  |  |
+| ilbeach |  |  |
+| ilhotel |  |  |
+| ilstreet |  |  |
+| iltrouble |  |  |
+| impound |  |  |
+| install |  |  |
+| insure |  |  |
+| interiors | 25 Dec: police, hospital, school, bar, bank left in the middle of every ✋ | nothing wrong |
+| ipo |  |  |
+| jerusalem |  |  |
+| jewels |  |  |
+| journey |  |  |
+| km101 |  |  |
+| kugel | 25 Dec, 390x844: the whole dinner with a finger, "left my wallet", the cellar, out, in again, reload down there, the stairs from the restaurant | the town was gone when she came out |
+| landlady |  |  |
+| landmarks |  |  |
+| lanes | 25 Dec: left in the middle of 13 things | nothing wrong |
+| latelulu |  |  |
+| law |  |  |
+| life |  |  |
+| looktest |  |  |
+| lottery |  |  |
+| lulu |  |  |
+| manhattan |  |  |
+| market | 25 Dec: every ✋ inside, three times with other answers; the deli by hand | the lens flew off at the counter |
+| memory |  |  |
+| meta |  |  |
+| misrad |  |  |
+| missing |  |  |
+| moves |  |  |
+| multiplayer |  |  |
+| native |  |  |
+| netping |  |  |
+| nozoom |  |  |
+| onegame |  |  |
+| oneinch | 25 Dec: both people by day, the push cut off by leaving and by the title, in again | nothing wrong |
+| onpaper |  |  |
+| openworld |  |  |
+| outwork |  |  |
+| parking |  |  |
+| partners |  |  |
+| party |  |  |
+| perks |  |  |
+| pets | 25 Dec: every ✋ inside, three times with other answers in the store; a dog walked round with a random player | nothing wrong |
+| phone |  |  |
+| phonestore | 25 Dec: every ✋ inside, three times with other answers; cards looked at | nothing wrong |
+| pins |  |  |
+| places |  |  |
+| play |  |  |
+| playershops |  |  |
+| power |  |  |
+| props |  |  |
+| purpose |  |  |
+| qtrain |  |  |
+| react |  |  |
+| realestate | 25 Dec: bought, walked in, sold from inside (by code); realtor by random players | nothing wrong |
+| regulars |  |  |
+| rental |  |  |
+| repairs |  |  |
+| richcrime |  |  |
+| rides |  |  |
+| roadevents |  |  |
+| roadster |  |  |
+| robbery |  |  |
+| roll |  |  |
+| route |  |  |
+| ruckus | 25 Dec: only through its test, plus reading | test lost a race, fixed |
+| scandal |  |  |
+| seasons | 25 Dec: Friday night and Shabbos noon, door by door | five places open on Shabbos: asked |
+| secretary |  |  |
+| secrets |  |  |
+| sem | 25 Dec: every ✋ inside, three times with other answers, both buildings | nothing wrong |
+| shabbos |  |  |
+| sherut |  |  |
+| shops | 25 Dec: bakery left in the middle of every ✋, pizza in and out by day and night | nothing wrong |
+| shul | 25 Dec: left in the middle of every ✋ | nothing wrong |
+| soldiers |  |  |
+| stocks |  |  |
+| storefronts |  |  |
+| streets |  |  |
+| subway |  |  |
+| tamper |  |  |
+| telaviv |  |  |
+| timessq |  |  |
+| together |  |  |
+| town |  |  |
+| trade |  |  |
+| underworld |  |  |
+| unstuck |  |  |
+| usables |  |  |
+| useit |  |  |
+| vanish | 25 Dec: by hand: the corner, the frightening (phone, too early, arrested), the room half way and out again. The picture itself: not yet | arrested mid-scene |
+| wallst |  |  |
+| weave |  |  |
+| whatsnew |  |  |
+| works |  |  |
+| world |  |  |
+| wrecks |  |  |
+| yacht |  |  |
+| yeshiva | 25 Dec: every ✋ inside, three times with other answers | nothing wrong (slice 1: stare back) |

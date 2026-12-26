@@ -117,7 +117,7 @@ function connected() {
     const s = S(), ck = Math.max((s.roles.clerk && s.roles.clerk.rank) || 0, (s.past.clerk && s.past.clerk.rank) || 0);
     return reference() && ck >= 3;
 }
-const rungNow = () => { try { return (ctx.power && ctx.power.rung && ctx.power.rung()) | 0; } catch (e) { return 0; } };
+const rungNow = () => { try { return (ctx.power && ctx.power.rung) | 0; } catch (e) { return 0; } };      // (a number, not a call: called, it was always 0 and nobody could ever be a judge)
 function greet(r) {
     const rec = S().roles[r.id];
     if (!rec && r.L.greet) return r.L.greet;

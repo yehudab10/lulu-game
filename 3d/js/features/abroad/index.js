@@ -22,7 +22,7 @@ import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { SWITCH, L, JETLAG, CLASSES, MEDIC, INTERCITY } from "./data.js";
+import { SWITCH, L, JETLAG, CLASSES, MEDIC, INTERCITY, IL as ILT } from "./data.js";
 import { region, S } from "./region.js";
 import * as TK from "./tickets.js";
 import "./passport.js";
@@ -34,6 +34,8 @@ import { BG } from "./bengurion.js";
 import { transit, enterRoom, cardHide, cardShow, arrive } from "./kit.js";
 import { PHOTOS } from "./passport.js";
 import * as CO from "./courier.js";
+/** What time it is at Ima's right now, the way she writes it ("3am"): seven hours behind the clock over here. */
+const homeHour = () => { const h = Math.floor(((ctx.il && ctx.il.ilHour ? ctx.il.ilHour() : region.ilTime().h) - ILT.dh + 24) % 24); return `${h % 12 || 12}${h < 12 ? "am" : "pm"}`; };
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
@@ -56,7 +58,7 @@ function landed(info = {}) {
         S.at = "benGurion"; saveSoon();
         BG.arriving = true;
         // Ima texts, with the time difference
-        setTimeout(() => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "IMA", emoji: "👩", msg: L.texts.first, dur: 4 }); } catch (e) { /* */ } }, 6000);
+        setTimeout(() => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "IMA", emoji: "👩", msg: L.texts.first.replace("{time}", homeHour()), dur: 4 }); } catch (e) { /* */ } }, 6000);
         return enterRoom("benGurion", { exit: () => { } });
     }
     region.set("us", "landed");
@@ -260,7 +262,7 @@ ctx.abroad = {
     status: () => TK.status(), statusLine,
     get ticket() { return S.ticket ? JSON.parse(JSON.stringify(S.ticket)) : null; },
     passport: () => TK.passport(),
-    onSale: dir => TK.onSale(dir), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
+    onSale: dir => TK.onSale(dir), clockOf: dep => TK.clockOf(dep), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
     landed, startAbroad, deport, trouble,
     /** 🛫 THE ONE WAY ONTO A PLANE (bridge.js; JFK's gate 18, Ben Gurion's C4 — business / the private jet reuse it): from a gate
      *  room `rt`, she walks `o.walk` ([[x, z]…]: the podium → the door), then down the jet bridge; at the plane's door `o.next()`

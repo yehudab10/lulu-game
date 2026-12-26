@@ -673,7 +673,11 @@ function liveTick() {
 V.beforeLeave = async rt => {
     if (S.loose > 0) { const n = countLoose(); const b = rt.byId.bubbe; rt.bubble(LINES.leaveCount(fmt(n)), b ? b.p.obj : rt.lulu.obj, 3); await rt.wait(1.2); }
 };
-V.dispose = () => { A.cam = null; A.busy = false; if (S.loose > 0) countLoose(); };
+V.dispose = () => {
+    A.cam = null; A.busy = false; if (S.loose > 0) countLoose();
+    // (taken out in the middle of a game: its scoreboard stayed on every screen, and with it the rule that takes her walking stick and her ✋ away)
+    A.hid = false; A.mini = null; atMachine(false); endOff(); endMine();
+};
 
 // ── the door: Midwood, Avenue M (south side), across from the lanes ──
 // With features/storefronts: the COMING SOON front it keeps for us (data.js › FRONT; storefronts/data.js › ARCADE) is CLAIMED

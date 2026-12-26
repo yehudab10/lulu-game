@@ -239,7 +239,7 @@ function gone(rt, rec) {
     const i = rt.people.indexOf(rec); if (i >= 0) rt.people.splice(i, 1);
     if (rt.byId[rec.id] === rec) delete rt.byId[rec.id];
 }
-on("interior:exit", () => { CK.cur = null; CK.shot = null; });
+on("interior:leave", () => { CK.cur = null; CK.shot = null; });
 // 🎬 her window's own shot for the whole shift, from HER side of the glass (she is the hero of her shift): over her
 // shoulder from behind the desk — her hands, the form on the counter, the stamp, and the line's FACES through the
 // window coming up to it. (The room's follow + talk cameras have no room behind a counter.) Eased in; a small shake when

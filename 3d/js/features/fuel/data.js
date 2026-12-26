@@ -47,6 +47,7 @@ export const BORROWED = [0.3, 0.9];
  *  exits: their visit fills the tank); the towns' pumps are the gas stations standing at each interchange's T. */
 export const PUMPS = {
     bays: ["gas", "exits_pump"],                 // ctx.places ids whose visit fills her up
+    bayD: { gas: 12.8, exits_pump: 28.6 },       // …how far off the highway's centre line each stands
     // the towns' pad: ON the paved cross road, alongside the station (its canopy stands 15 m off it at d 64 — solid, and at
     // the world's edge): stop within `pad` m of (u = the cross road's canopy-side edge, d) and the attendant walks over
     towns: { d: 64, pad: 8 },

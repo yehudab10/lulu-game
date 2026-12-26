@@ -28,10 +28,13 @@ module.exports = {
     t.check("…which is stage 1's ctx.region (features/abroad) — one source of truth", await g(`!ctx.region || typeof ctx.region !== "object" || (ctx.region.id === "il" && ctx.il.regionNow() === ctx.region.id)`));
 
     // ── the debug entry: ▶ PLAY → on foot on Yaffo St ──
+    // (the lens never starts inside her: the "climbing out of the car" shot, with no car there, was pressed into her own middle for half a second)
+    await g(`(window.__near = 99, window.__nearIv = setInterval(() => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, c = ctx.camera && ctx.camera.position; if (!F || !F.lulu || ctx.state !== "footRun" || !c) return; const o = F.lulu.obj.position, d = Math.hypot(c.x - o.x, Math.max(0, Math.abs(c.y - 0.9) - 0.8), c.z - o.z); if (d < window.__near) window.__near = d; }, 8), true)`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "?abroad=il&town=jerusalem puts her on foot in Jerusalem", 120000)) return;
     await g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     await t.frames(20);
+    const near = await g(`(clearInterval(window.__nearIv), window.__near)`); t.check("from the first frame on the lens stands outside her", near > 0.75, String(near));
     const hers = await g(`(() => { const F = ctx.foot.debug.F, pr = ctx.foot.debug.interactables(); return { car: !!F.car, own: ctx.foot.ownCar, label: pr ? pr.label : "" }; })()`);
     t.check("her car stayed in America: no car of hers on Yaffo St, no 🚗 GET BACK IN", !hers.car && hers.own === "gone" && !/GET BACK IN|GET IN/.test(hers.label), JSON.stringify(hers));
     t.check("the code-built pieces are up (Ben Yehuda's street)", (await g(`ctx.jerusalem.built`)).includes("streets"), JSON.stringify(await g(`ctx.jerusalem.built`)));
@@ -142,6 +145,9 @@ module.exports = {
       t.check(`…the stall's ✋ says so: "${shl.label}"`, shl.at && /SHABBAT SHALOM/.test(shl.label), JSON.stringify(shl));
       t.check("…and the card won't open", await g(`${SK}.openVendor("shuk_rug") === false`));
       await t.shot("shuk-shabbos");
+      // (she says "Listen. No tram." when she comes on Shabbos: there is none, and nothing on the bench or the board says one is coming)
+      const tr0 = await g(`(() => { const T = ctx.town.debug.S.T, D = ctx.useit.debug.station; D.ensure(); D.paint(true); return { out: T.trains.filter(q => q.obj.visible).length, seat: D.ST.list[0].seat.label, ride: D.ST.list.some(q => !!D.qIn(q)) }; })()`);
+      t.check("…and no tram runs: none on the street, the bench is only a bench", tr0.out === 0 && !tr0.ride && !/TRAM/.test(tr0.seat), JSON.stringify(tr0));
       await g(`(ctx.il.IL.force = { day: 1 }, true)`);
     });
 
@@ -215,6 +221,20 @@ module.exports = {
       await t.shot("benyehuda");
       await t.page.setViewportSize({ width: 390, height: 844 });
       await t.frames(5);
+    });
+
+    // the lens stays on her side of a wall: with her back to a stall of the shuk, to Jaffa Gate's tower or to the Kotel itself the whole
+    // picture was the wall's back (their stones were circles too thin for the lens to count); and the towers aren't hollow
+    await step("walls", async () => {
+      const at = (x, z, h) => t.L(`import("./js/features/town/plan.js").then(m => { const C = __lulu3d.ctx, w = m.toWorld(${x}, ${z}, {}), F = C.foot.debug.F, y = ${h} + m.PL.ROT; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.copy(F.pos); F.h = F.camYaw = F.lulu.obj.rotation.y = y; if (C.cam.free) { C.cam.free.yaw = y; C.cam.snap(); C.cam.free.yaw = y; } return true; })`);
+      const hid = () => t.L(`import("three").then(T => { const C = __lulu3d.ctx, F = C.foot.debug.F, a = C.camera.getWorldPosition(new T.Vector3()), list = []; C.scene.traverseVisible(o => { if (o.isMesh && /^Jlm_/.test(o.name)) list.push(o); });
+        return [0.75, 1.4].map(y => { const d = new T.Vector3(F.pos.x, y, F.pos.z).sub(a), L = d.length(), r = new T.Raycaster(a, d.normalize(), 0, L - 0.4), h = r.intersectObjects(list, false)[0]; return h ? h.object.name + "@" + h.distance.toFixed(1) + "/" + L.toFixed(1) : 0; }); })`);
+      const L = await g(`ctx.jerusalem.debug.shuk.lane()`), out = {};
+      for (const [n, x, z, h] of [["a stall", -51, L.z - L.front + 0.5, 0], ["the stall across", -30, L.z + L.front - 0.5, Math.PI], ["behind the stalls", -20, L.z - L.back - 1.2, Math.PI], ["Jaffa Gate", -4, 262, Math.PI], ["the Kotel", -30, 398, Math.PI]]) { await at(x, z, h); await t.frames(60); const q = await hid(); out[n] = q[0] && q[1] ? q : "seen"; }
+      t.check("her back to a wall of Jerusalem: Lulu is in the picture, not the wall's back", Object.values(out).every(v => v === "seen"), JSON.stringify(out));
+      await at(-4.4, 262, 0); await t.stick(0, -1); await t.frames(120); await t.stick(0, 0); await t.frames(6);
+      const z = await t.L(`import("./js/features/town/plan.js").then(m => m.toLocal(__lulu3d.ctx.foot.pos.x, __lulu3d.ctx.foot.pos.z).z)`);
+      t.check("…and she can't walk into the gate's towers", z < 264.4, z.toFixed(2));
     });
 
     // 🚑 out of hearts in Jerusalem: stage 1's one rule (features/abroad › medic) — never an American ER

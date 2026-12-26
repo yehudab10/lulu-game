@@ -3,7 +3,7 @@
 // the end of the ramp, Shimon calls the right town, and the coach still stands there when she's off it. Nobody steals a car miles away.
 module.exports = {
   name: "coachride", viewport: { width: 390, height: 844 }, hasTouch: true,
-  query: "&enable=coach,foot,town,useit,world,cars,law,atmos,heist,connect&randomCalls=0",
+  query: "&enable=coach,homes,foot,town,useit,world,cars,law,atmos,heist,connect&randomCalls=0",
   save2d: { totalCoins: 200 }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, rail = s => t.L(`import("./js/features/town/rail.js").then(m => m.railSkip(${s}))`), RD = `__lulu3d.ctx.coach.riding`, R = `__lulu3d.ctx.coach.debug.CO.ride`;
@@ -12,6 +12,8 @@ module.exports = {
     await g(`(ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood"), speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active`, "in Lakewood", 60000);
     await g(`(ctx.foot.start("droveOff"), ctx.atmos.debug.time("night"), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.phase === "walk" && !!__lulu3d.ctx.coach.stop`, "on foot", 30000);
     await rail(await g(`ctx.coach.next("lakewood").in - 9`)); await t.frames(20);
+    // (ci/bugs-touch) what they whisper about a safe is true: it asked homes for it by a name homes never had, and nobody ever said it
+    const who = await g(`(() => { const n = ctx.coach.debug.gossip(), h = ctx.homes.homes().filter(h => h.name === n).map(h => ctx.homes.debug.byId(h.key)); return { n, safe: h.some(x => !!ctx.homes.debug.safes.leadFor({ key: "x", ap: x.ap }, { list: [x] })) }; })()`); t.check("the family they gossip about has a safe", !!who.n && who.safe, JSON.stringify(who));
     await g(`(() => { const b = ctx.coach.stop.board, F = ctx.foot.debug.F; F.pos.set(b.x, 0, b.z); F.lulu.obj.position.set(b.x, 0, b.z); return true; })()`); await t.frames(6);
     t.check("✋ says what it is, short enough for an upright phone", await t.L(`(() => { const p = document.querySelector("#hud .prompt, .prompt"), r = p && p.getBoundingClientRect(); return !!r && /RIDE TO BROOKLYN/.test(p.textContent) && r.left >= 4 && r.right <= innerWidth - 4; })()`), String(await t.L(`(document.querySelector(".prompt") || {}).textContent`)));
     if (!t.check("she boards", await g(`ctx.coach.board()`))) return;

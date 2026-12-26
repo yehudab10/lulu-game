@@ -239,7 +239,8 @@ export function camClip(F, tgt, dx, dy, dz, D) {
                 if (nCrown < _crowns.length) _crowns[nCrown++] = c;
                 continue;
             }
-            if (c.r < 0.8 || topOf(c) != null || (blocks && c.kind === "house" && !c.camWall)) continue;
+            // (`tall`: a wall made of small circles — Jerusalem's: a thin wall is a wall for the lens too)
+            if ((c.r < 0.8 && !c.tall) || topOf(c) != null || (blocks && c.kind === "house" && !c.camWall)) continue;
             const ox = tgt.x - c.x, oz = tgt.z - c.z;
             // (the traffic circle's island is a 6 m lawn — only its statue in the middle stands tall)
             const cr = c.kind === "island" ? Math.min(c.r, 2.8) : c.r;

@@ -73,9 +73,10 @@ module.exports = {
     }
     t.check("nothing of it paid a coin", (await g(`ctx.G.coins`)) <= c0, `${c0} → ${await g(`ctx.G.coins`)}`);
 
-    // ── somebody hits back ──
+    // ── somebody hits back ── (landed = -9: one hit is all a bubbe wants, then she walks off as the winner; that was now and then quicker than the
+    //    line below that makes her stay for the roll, and the file was red for it)
     await meet("bubbe"); await t.frames(4);
-    const one = await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, a = D.join(window.__p, D.NATURES.bubbe); a.cool = 0; ctx.G.invT = 0; return !!a; })()`);
+    const one = await g(`(() => { const D = ${D}, f = ctx.foot.debug.F, a = D.join(window.__p, D.NATURES.bubbe); a.cool = 0; a.landed = -9; ctx.G.invT = 0; return !!a; })()`);
     await t.until(`window.__ev.some(e => e[0] === "hurt")`, "her handbag lands", 30000);
     t.check("standing there: over she goes, one heart", one && (await g(`ctx.G.hearts`)) === 2, String(await g(`ctx.G.hearts`)));
     await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "she's up", 30000);
