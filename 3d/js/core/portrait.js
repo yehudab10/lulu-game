@@ -96,6 +96,17 @@ function clearSide(scene, obj, hh, dist) {
     return bd;
 }
 
+/** _box = all of obj. (A skinned mesh keeps the box it was first measured with: measured in the frame she is set down somewhere it stood
+ *  metres from her, and her face was a piece of wall for the whole visit. Not round her head = measured again.) */
+function wholeBox(obj, head) {
+    _box.setFromObject(obj);
+    if (!head || _box.isEmpty()) return;
+    head.getWorldPosition(_o); _box.getCenter(_d);
+    if (Math.hypot(_o.x - _d.x, _o.z - _d.z) < 0.4 && _o.y < _box.max.y + 0.05 && _o.y > _box.max.y - 0.9) return;
+    obj.traverse(m => { if (m.isSkinnedMesh) m.boundingBox = null; });
+    _box.setFromObject(obj);
+}
+
 /** A canvas with the speaker's head, or null. */
 export function portrait(name, opts = {}) {
     const r = ctx.renderer;
@@ -109,13 +120,13 @@ export function portrait(name, opts = {}) {
     if (c && now - c.t < PORTRAIT_TTL) { PS.cached++; PS.last = "cached"; return c.cv; }
     try {
         const { obj, head } = headOf(p);
-        obj.updateWorldMatrix(true, true);          // (somebody who has just walked up: measured a step behind, the picture was cut through the middle of their head)
+        obj.updateWorldMatrix(true, false); obj.updateMatrixWorld(true);          // (the second, not updateWorldMatrix(…, true): a skinned mesh follows its own move only there; somebody who has just walked up: measured a step behind, the picture was cut through the middle of their head)
         if (head && obj.userData.doll) { head.getWorldPosition(_h); const k = obj.scale ? obj.scale.y : 1; _box.min.set(_h.x - 0.2 * k, _h.y - 0.07 * k, _h.z - 0.2 * k); _box.max.set(_h.x + 0.2 * k, _h.y + 0.43 * k, _h.z + 0.2 * k); }          // (the new Lulu: one mesh, her head is a bone)
         else if (head) _box.setFromObject(head); else _box.makeEmpty();
         // (a townsperson with a broom, a shopping cart, a fishing rod: measured with it, the middle of the picture was the thing. Their own body only)
         const q = p.p || p, skin = q && q.npc && obj.children[0] && obj.children[0].name === "NpcSkin" ? obj.children[0] : null;
         if (skin && !head) { const G = skin.geometry; if (!G.boundingBox) G.computeBoundingBox(); _box.copy(G.boundingBox); const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }
-        if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { const off = obj.userData.portraitHide; if (off) { _box.makeEmpty(); for (const k of obj.children) if (!off.includes(k)) _box.expandByObject(k); } if (!off || _box.isEmpty()) _box.setFromObject(obj);      /* (what isn't in the picture doesn't say where the head is: a balloon high over a boy) */ const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }      // (a child is a third head: Dina at the table was a parting and a wall)
+        if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { const off = obj.userData.portraitHide; if (off) { _box.makeEmpty(); for (const k of obj.children) if (!off.includes(k)) _box.expandByObject(k); } if (!off || _box.isEmpty()) wholeBox(obj, head);      /* (what isn't in the picture doesn't say where the head is: a balloon high over a boy) */ const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }      // (a child is a third head: Dina at the table was a parting and a wall)
         if (_box.isEmpty()) { PS.last = "empty"; return null; }
         PS.who = obj.userData.personKey || "?";
         _box.getCenter(_h);

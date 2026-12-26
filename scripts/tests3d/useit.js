@@ -222,6 +222,9 @@ module.exports = {
       t.check("…the ✋ stays while she sits and says GET UP", ub.up && /GET UP/.test(ub.text), JSON.stringify(ub));
       await t.key("e");
       t.check("…sat and got up again in Midwood (by the ✋)", await t.until(`!__lulu3d.ctx.useit.sitting`, "up", 10000));
+      // (…and by ○, as from every seat indoors: outdoors it did nothing)
+      await t.frames(20); await g(`(() => { const F = ctx.foot.debug.F, b = ${JSON.stringify(mb)}, fx = Math.sin(b.rot), fz = Math.cos(b.rot), x = b.x + fx * 2.1, z = b.z + fz * 2.1; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz); return 1; })()`); await t.frames(8);
+      await t.key("e"); if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits again", 10000)) { await t.frames(60); await t.tap(1); t.check("…○ gets her up from a bench", await t.until(`!__lulu3d.ctx.useit.sitting`, "up by ○", 6000)); }
     }
     await walkUpAtm("Midwood");
     await townUse("Midwood's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");

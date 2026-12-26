@@ -344,6 +344,9 @@ module.exports = {
     t.check("serving is persisted (lockup 'serving')", (await save2d()).lockup.mode === "serving");
     await t.frames(30);
     await t.shot("serving");
+    { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20);          // (the phone on its side: the plaque, the bar and her words covered the two of them)
+      const q = await t.L(`(() => { const R = s => { const e = document.querySelector(s); if (!e || e.classList.contains("hidden")) return null; const r = e.getBoundingClientRect(); return { l: r.left | 0, r: r.right | 0, t: r.top | 0, b: r.bottom | 0 }; }, J = __lulu3d.ctx.law._dbg.jail(); return { cap: R("#lawUI .law-cap"), bar: R("#lawUI .law-bar .track"), mid: innerWidth / 2, w: innerWidth }; })()`);
+      t.check("serving, sideways: the plaque and its bar stand in the corner, off the cell and off each other", q.cap && q.bar && q.cap.l >= 0 && q.cap.r < q.mid - 60 && q.bar.r < q.mid - 60 && q.bar.t >= q.cap.b, JSON.stringify(q)); await t.page.setViewportSize(v0); await t.frames(10); }
     await t.game(`${D}.jail().serve.serveDays = ${D}.jail().serve.total - 2`);
     for (let i = 0; i < 6; i++) await t.tap(0);
     await t.until(`["lawExit", "intro", "playing", "interior", "footRun"].includes(__lulu3d.state)`, "time served → walk out", 300000);

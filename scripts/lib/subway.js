@@ -7,6 +7,8 @@ module.exports = t => {
     /** In the car, seated, the picture on. */
     car: (what = "in the car") => t.until(`${R}.rt && ${R}.rt.ready && __lulu3d.state === "interior"`, what, 25000),
     /** Run the timetable on till her train is `u` of the way to its next stop. */
+    /** …and back to there, when a busy machine let the train run on (the checks ahead take seconds: it had arrived, the car was gone). */
+    back: async u => { await t.L(`import("./js/features/town/rail.js").then(m => { const N = ${R}.now; if (!N) return -1; const span = N.to.zc - N.from.zc; for (let i = 0; i < 900; i++) { const r = m.railAt(N.tr, m.railNow(), {}); if (!r.on || (r.z - N.from.zc) / span <= ${u}) return i; m.railSkip(-0.1); } return -2; })`); await t.frames(2); },
     at: async u => { const n = await t.L(`import("./js/features/town/rail.js").then(m => { const N = ${R}.now; if (!N) return -1; const span = N.to.zc - N.from.zc; for (let i = 0; i < 900; i++) { const r = m.railAt(N.tr, m.railNow(), {}); if (!r.on || (r.z - N.from.zc) / span >= ${u}) return i; m.railSkip(0.1); } return -2; })`); await t.frames(4); return n; },
     /** Run the timetable on till no Q stands in that station and none comes for a while (✋ GO IN). */
     gap: async name => { const n = await t.L(`import("./js/features/town/rail.js").then(m => { const S = __lulu3d.ctx.useit.debug.station; S.ensure(); const s = S.ST.list.find(q => q.name === "${name}"); for (let i = 0; i < 1200; i++) { const n = m.railNow(); if (S.trains().filter(tr => tr.cfg.local).every(tr => { const e = m.railEta(tr, s.zc, n); return e > 14; })) return true; m.railSkip(1); } return false; })`); await t.frames(4); return n; },
