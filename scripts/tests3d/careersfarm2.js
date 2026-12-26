@@ -56,6 +56,8 @@ module.exports = {
       if (!await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.foot.vehicle && __lulu3d.ctx.foot.vehicle.kind === "farm_tractor"`, "on the tractor", 10000)) return;
       await t.frames(6);
       t.check("she drives it: the tractor's shell (four wheels that turn), very slow handling, the parked one hidden", await g(`ctx.foot.shellObj && ctx.foot.shellObj.getObjectByName("Wheel_RL") && ctx.car.stats.top <= 0.35 && !${TR}.TC.obj.visible`));
+      t.check("…Lulu sits on it (an open seat: it drove by itself)", await g(`(() => { const o = ctx.foot.shellObj.getObjectByName("TractorLulu"); return !!o && o.visible && Math.abs(o.position.x) < 0.1; })()`));
+      t.check("a two-sided farm sign reads the right way from behind too", await t.L(`import("./js/features/farm/geo.js").then(m => { const T = new m.Geo(1); T.face([0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1,1],true); const at = i => T.uv[i * 2], x = i => T.pos[i * 3]; return [0,1,2,3,4,5].every(i => at(i) === x(i)) && [6,7,8,9,10,11].every(i => at(i) === 1 - x(i)); })`));
       await shots("tractor-drive");
       const c0 = await coins();
       await g(`(${TR}.TC.force.lanes = true, true)`);

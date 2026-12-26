@@ -118,6 +118,10 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 85. The same supper: a friend in an apron walks out, and the apron stays behind, hanging in the air (`hungry/table.js › apronOn`; pictures).
 86. Settings: the first heading ("SCREEN") was half under the ring of the row that is picked; the scrapbook's tab arrows were two different pictures; "tackles" had a picture no phone page draws (`style3d.css`, `input.js`, `core/icons.js`; looked at).
 87. JFK: every talk in the terminal left the camera where it was — ducking under the ropes, Officer Segal's whole scene was the top of Lulu's head. The hall's people are drawn as one crowd: the talk camera now finds who of them is speaking and keeps the others out of its way (`core/talkcam.js crowdTalker`: also the flight, Ben Gurion, the seminary); Segal comes through the arch to her side (`airport/terminal.js`; check in `airport-terminal`).
+88. The farm's tractor drove by itself: a borrowed ride hides its driver, and this one has no roof. Lulu sits on the seat (`careers/tractor.js rider`; `careersfarm2`).
+89. Signs with two sides stood in a mirror from behind: PETTING ZOO over the farm's gate, the stand, the pond, the pens, the college's PARK board, a ladder of Times Square's (`farm/geo.js face`, used by all three; `careersfarm2`).
+90. "Your beds 1 wants you" → "1 bed wants you" (`careers/farmwork.js`).
+91. The Lab: the boy on the trampoline was a ghost while Lulu counted his jumps, and so was the family at the goodbye. Whoever the walking camera had made see-through stayed so in the pictures set by hand (`careers/kollege/klass.js`; looked at).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
