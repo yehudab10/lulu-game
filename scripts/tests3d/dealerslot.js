@@ -86,6 +86,7 @@ module.exports = {
       t.check("Sal is in the seat beside her", await g(`(() => { let k = 0; ctx.car.obj.traverse(o => { if (o.name === "SalSeat") k++; }); return k === 1; })()`));
       t.check("the line says where to: the Lookout", /Lookout/.test(await t.L(`(document.querySelector("#objLine") || document.body).textContent`)));
       await t.shot("drive-start");
+      t.check("nothing else starts meanwhile (one activity at a time)", await g(`ctx.engaged()`) === "dealerdrive", String(await g(`ctx.engaged()`)));
       await t.frames(30); t.check("she is driving: no arrival scene on his forecourt", await t.L(`window.__visits`) === 0 && await g(`ctx.state`) === "playing", await g(`ctx.state`));
       await g(`(ctx.emit ? 0 : 0, true)`);
       await t.L(`import("./js/core/ctx.js").then(m => { m.emit("crash", { impact: 9, kind: "test" }); return true; })`);

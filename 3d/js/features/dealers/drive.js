@@ -41,6 +41,8 @@ function chip(html) {
     if (!T.chip) { T.chip = document.createElement("div"); T.chip.className = "day-chip"; H.hudSlot("left").appendChild(T.chip); H.objective(T.chip, { prio: H.OBJ.errand, id: "dealerdrive", icon: "🔑" }); }
     if (T.chip.dataset.t !== html) { T.chip.dataset.t = html; T.chip.innerHTML = html; }
 }
+// (one activity at a time, like Uncle Refael's test drive: a robbery, a cameo or a job's call used to start in the middle of it. Reported stolen, it is just the car she drives)
+ctx.addActivity("dealerdrive", () => T.on && !T.hot);
 /** Can she start one from here? "" or the line saying what he wants first. */
 export function whyNot(brand) {
     const D = brand === "sal" ? SAL.drive : EV_CONFIG.drive;
