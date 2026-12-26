@@ -177,7 +177,7 @@ function teardown(next, external) {
 }
 
 // ── the orbit camera ──────────────────────────────────────────────────────
-const _v = new THREE.Vector3(), _dir = new THREE.Vector3();
+const _v = new THREE.Vector3(), _dir = new THREE.Vector3(), HEM = 0.42;
 function subjectPoint(out) {
     const kind = PH.poseKind;
     if (kind === "foot") { const o = ctx.foot.obj; return out.set(o.position.x, o.position.y + 1.0, o.position.z); }
@@ -209,7 +209,8 @@ function applyCamera() {
     const cam = PH.saved.camObj, T = PH.target;
     const cp = Math.cos(PH.pitch);
     cam.position.set(T.x + Math.sin(PH.yaw) * cp * PH.dist, T.y + PH.rise + Math.sin(PH.pitch) * PH.dist, T.z + Math.cos(PH.yaw) * cp * PH.dist);
-    if (cam.position.y < 0.22) cam.position.y = 0.22;
+    // (never lower than the hem of her skirt, wherever she stands: up on steps, a terrace or a deck the lens sank to her feet)
+    cam.position.y = Math.max(cam.position.y, 0.22, PH.poseKind === "foot" ? T.y - 1.0 + HEM : 0);
     // glide from where the game camera was looking onto the subject
     const e = Math.min(1, PH.t / 0.45), k = e * e * (3 - 2 * e);
     PH.look.set(T.x, T.y + PH.rise, T.z).lerp(PH.lookFrom, 1 - k);
