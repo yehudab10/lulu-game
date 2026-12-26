@@ -17,10 +17,10 @@ module.exports = {
       t.check(label, false, "never: " + done + " · " + await P.game(`(document.getElementById("dialog") || {}).textContent || ""`)); return false;
     };
     const use = (P, id) => P.game(`(() => { const r = ${R}, h = r.hots.find(h => h.id === "${id}"), o = r.lulu.obj; o.position.x = h.x; o.position.z = h.z; r.use(h); return true; })()`);
-    const tube = async (P, next, label) => {          // (she walks it herself: here she's put near its end)
+    const tube = async (P, next, label) => {          // (she walks it behind the passengers ahead: a step at a time)
       if (!await P.until(room("tkaBridge"), `${label}: in the tube`, 90000)) return false;
       await P.frames(20);
-      for (let i = 0; i < 90; i++) { if (!await P.game(`${room("tkaBridge")}`)) break; await P.game(`(() => { const r = ${R}, o = r.lulu.obj.position; o.z += r.data.on ? -0.35 : 0.35; return true; })()`); await P.frames(3); }
+      for (let i = 0; i < 260; i++) { if (!await P.game(`${room("tkaBridge")}`)) break; await P.game(`(() => { const r = ${R}, o = r.lulu.obj.position; o.z += r.data.on ? -0.35 : 0.35; return true; })()`); await P.frames(6); }
       return P.until(room(next), `${label}: → ${next}`, 90000);
     };
     const left = P => P.game(`ctx.abroad.status().left`), sync = async sec => { const l = await left(A); for (const P of both) await P.game(`(${D}.skip(${l - sec}), true)`); };
@@ -47,7 +47,7 @@ module.exports = {
     await use(A, "flight"); await A.until(`document.querySelectorAll("#dialog .opt").length > 1`, "A: the menu", 10000); await A.frames(20);
     t.check("…with a way to go without her", await A.game(`[...document.querySelectorAll("#dialog .opt")].some(o => /Go without/.test(o.textContent))`)); await talk(A, `!ctx.dialogOpen`, "A: just sits", "/Just sit/");
     await sync(178);
-    if (!await B.until(`ctx.dialogOpen`, "B: called", 30000)) return;
+    if (!await B.until(`ctx.dialogOpen && /doors close in \\d:\\d\\d/i.test(document.getElementById("dialog").textContent)`, "B: called", 30000)) return;
     t.check("B is called two minutes before the doors close", /doors close in [12]:\d\d/i.test(await B.game(`document.getElementById("dialog").textContent`)), await B.game(`document.getElementById("dialog").textContent`));
     await talk(B, `!ctx.dialogOpen`, "B: read"); await use(B, "gateDesk"); if (!await talk(B, room("tkaBridge"), "B: walks on")) return;
     if (!await tube(B, "tkaCabin", "B boards")) return;
