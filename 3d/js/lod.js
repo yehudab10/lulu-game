@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bakeGeometry as bake } from "./merge.js";
 import { keep } from "./core/kept.js";
+import { roundShadows } from "./core/shadowpass.js";
 import { FrameTime } from "./core/groups.js";
 import { thin } from "./core/thin.js";
 import { madeOf } from "./core/onedraw.js";
@@ -304,8 +305,9 @@ export function shadowProxy(root, opts = {}) { return new ShadowProxy(root, opts
 
 /** app.js, once: the proxies cast only inside the renderer's shadow pass. */
 export function installShadowProxies(renderer) {
-    const sm = renderer.shadowMap, orig = sm.render, shown = [];
-    sm.render = function (lights, scene) {
+    const shown = [];
+    roundShadows(renderer, orig => function (lights, scene) {
+        const sm = renderer.shadowMap;
         if (!sm.enabled || !SH.on || (!SH.live.size && !PB.roots.size) || !lights || !lights.length || (sm.autoUpdate === false && sm.needsUpdate === false)) return orig.apply(this, arguments);
         SH.frame++;
         for (const p of SH.live) if (p.prepare()) for (const m of p.meshes) { m.visible = true; shown.push(m); }
@@ -313,7 +315,7 @@ export function installShadowProxies(renderer) {
         if (batch) for (const m of batch) { m.visible = true; shown.push(m); }
         try { return orig.apply(this, arguments); }
         finally { for (const m of shown) m.visible = false; shown.length = 0; }
-    };
+    });
 }
 
 // ── The people's shadow batch (MEDIUM / HIGH) ───────────────────────────────────────────────────────────────

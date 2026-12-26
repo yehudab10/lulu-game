@@ -105,3 +105,8 @@ Nothing stands out: rooms 24–260 draws, towns up to 344, 375–401k triangles 
 **A town that stayed in memory** (`banter/bubbles.js`): a finished speech bubble kept pointing at whoever had said the line, and a person of the town keeps the whole town (~40 MB) until that one of the five bubbles is used again. It hung on who spoke last, so `leakstown` was red only now and then; very likely the case `polish-engine.md` calls not explained. A bubble that is over lets go, and one whose speaker is no longer in the world is over (her own goodbye stays up). `leakstown` now gives five people of the town the last word before she leaves: red on the code before, every time it was tried (once).
 
 What didn't need anything: the highway at all hours, Coney Island, Jerusalem's streets (after the tram, slice 3), Lakewood, Midwood at night.
+
+## Slice 5: the graphics taken away and given back (found by ci/bugs-israel)
+A phone may take the graphics from a game in the background. three then makes a NEW `renderer.shadowMap`, and all that was wrapped round the old one's `render` was gone: no cast shadow till a reload; the sky in the
+paint was a dead picture (red instead of pink car). Now: **wrap the shadow pass only through `core/shadowpass.js` › `roundShadows`** (it goes round the new one again, in the same order); `core/gfx.js` › `envAgain` makes the
+sky's picture anew; `core/warm.js` forgets the programs that went. Test `contextback` (red on the old code: 1182 of 25600 points differ, now 9). Not looked at: other pictures drawn ONCE into a texture of their own; a real phone.
