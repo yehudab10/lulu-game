@@ -51,6 +51,9 @@ body.title-mode.title-mode .screen:has(> .card.sg-card) { justify-content: cente
   .card.sg-card .menu .btn:not(.sg-row):only-of-type, .card.sg-card .menu .btn:not(.sg-row):last-child:nth-child(odd) { grid-column: 1 / -1; }
   .sg-more { display: none !important; } .btn.sg-row.focus .sg-short { display: block; }
   .card.sg-card .menu .btn.sg-row { min-height: 54px; } .sg-ic { width: 40px; height: 40px; } .sg-ic .ic { width: 26px; height: 26px; } .sg-sub { margin-bottom: 6px; font-size: 13px; } }
+/* (a short phone upright: nothing said there was a way out further down) */
+@media (max-height: 760px) and (max-width: 600px) { .card.sg-card .menu .btn:not(.sg-row):not(.sg-play) { position: sticky; bottom: 0; z-index: 2; min-height: 46px; box-shadow: 0 4px 0 #D9D0CC, 0 26px 0 10px var(--cream), 0 -12px 12px 6px var(--cream); }
+  .btn.sg-row:has(.sg-pin) { flex-wrap: wrap; } .btn.sg-row .sg-tx { flex-basis: 60%; } .btn.sg-row .sg-pin { margin-left: 58px; } }
 @media (prefers-reduced-motion: reduce) { .card.sg-card .menu .btn.sg-row { animation: none; transition: none; } }
 body.tv .card.sg-card .menu .btn.sg-row { font-size: 24px; padding: 14px 22px 14px 14px; } body.tv .sg-tx b { font-size: 24px; } body.tv .sg-tx small { font-size: 18px; }
 body.tv .sg-ic { width: 66px; height: 66px; } body.tv .sg-ic .ic { width: 44px; height: 44px; }

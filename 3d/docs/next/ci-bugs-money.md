@@ -174,6 +174,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 141. In the cell with a cellmate or a friend: who spoke last lay across the other's words. The older line goes above it, or waits (`law/ui.js`; check in `partners`, red without it).
 142. Naming the yacht on a small phone's side: "Not now" was cut in half (`yacht/broker.js`; looked at).
 143. **A party's lobby on a short upright phone (640 high: a small phone, or a browser with its bars) with two friends in: START was cut in half, "Leave party" off the card**; the results' last button too (`party/ui.js`; looked at).
+144. **The phone turned while somebody asks her something long: the end of the question was hidden, with nothing to say so** (Sal's offer in the prison yard: "…and thick books get audited"). Every talk box in the game (`core/dialog.js`; check in `dialoglong`, red without it).
+145. Small upright phones (360x640; looked at): Uncle Refael's and "Where to shop"'s Done were off the card; "Keep driving → Avigail's place" ran out of both ends of its button; STORY COMPLETE lost its title and its last two buttons (`shops/card.js`, `shops/guide.js`, `journey/trip.js`).
  Test only: `laptopcarry` (its car stood in the wall of the house, where no player can park; it stands at its own place now) and `bubbletail` (measured a line in the middle of its slide when a passer-by spoke that moment; one that stays on another still fails) and `earnplay` (one random play against one: when the first pair doesn't show it, two more pairs are played and all of them count).
 
 ## Looked at, not a bug

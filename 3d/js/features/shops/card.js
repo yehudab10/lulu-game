@@ -34,6 +34,8 @@ css("shops-card", `
 .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex-basis: 100%; }
 @media (min-width: 561px) { .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) { flex-wrap: nowrap; }
   .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn, .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex: 1 1 0; } }
+/* (a short phone upright: two buttons share a row at the card's foot; Done was off it) */
+@media (max-height: 760px) and (max-width: 560px) { .card.decor-card.shops-card { max-height: 78vh; } .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) { flex-wrap: nowrap; position: sticky; bottom: -6px; z-index: 3; } .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) .btn { flex: 1 1 0; min-width: 0; width: auto; padding: 9px 8px; font-size: 14.5px; } .card.decor-card.shops-card .menu .btn[data-spbtn="test"] { flex-grow: 1.7 !important; } }
 /* (a small phone on its side: "Test drive" and "Done" stood on two rows, over the last car) */
 @media (max-height: 460px) and (min-width: 561px) { .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) { flex-wrap: nowrap; } .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) .btn { flex: 0 1 auto; min-width: 0; } }
 .sp-head { margin: 0 2px 8px; color: #3b2140; font-size: 14px; }

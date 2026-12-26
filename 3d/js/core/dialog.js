@@ -499,7 +499,8 @@ function capOpts() {
     if (extra > 0 && extra <= ($opts.children.length <= 4 ? Math.max(12, H * 0.15) : 12)) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
     moreFade();
 }
-window.addEventListener("resize", () => { if (cur && cur.options) { capOpts(); setFocus(cur.focus, false); } });
+// (the phone turned while a question is up: measured again for the new width, and its END in view — half of it was hidden, with nothing to say so)
+window.addEventListener("resize", () => { if (!cur) return; fitText(); if (cur.options) { capOpts(); setFocus(cur.focus, false); } textEnd(); });
 // (the box's own size can change after the cap was measured — the speaker's face arrives, the line steps its type down:
 //  measure again on the next frame; ci/cardui2)
 if (typeof ResizeObserver !== "undefined") {
