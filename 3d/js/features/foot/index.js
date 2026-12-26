@@ -1362,8 +1362,14 @@ function beginWalk() {
         const hs = S.hints || (S.hints = {});
         if (input.device !== "touch" && !hs[input.device]) { hs[input.device] = 1; saveSoon(); ctx.G.hint = `${glyph("interact")} to interact · ${glyph("boost")} run`; }
     }
-    F.hintT = F.home && F.home.hintT ? F.home.hintT : 6;
+    F.hintT = F.home && F.home.hintT ? F.home.hintT : 6; F.hintOwn = ctx.G.hint;
 }
+// (a finger after a controller: "L-stick … A to hop in" stayed up beside the WALK pad)
+on("device", () => {
+    if (!F || F.hintOwn == null || ctx.G.hint !== F.hintOwn) return;
+    if (F.home && typeof F.home.hint === "function") ctx.G.hint = F.home.hint(); else if (!(F.home && F.home.hint) && input.device === "touch") ctx.G.hint = "";
+    F.hintOwn = ctx.G.hint;
+});
 
 function updateStub(dt) {
     const c = F.car && F.car.stub;

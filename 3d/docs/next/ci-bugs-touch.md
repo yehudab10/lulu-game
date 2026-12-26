@@ -52,6 +52,9 @@ presses anything at the wrong moment, and the game's own test stories played aga
 42. The arcade held upright: STEP AWAY stood halfway up the left side, right under the dance game's left arrow: a thumb tapping "left" walked her out of the game. It is in the bottom corner for every machine now (`arcade/play.js`; check in `arcadetouch`). In Dina's bus scene the words stood on "Skip" with a controller (`dina/common.js`).
 43. Dina's mode on an iPhone with a camera cut-out, held sideways: the pause button lay on the end of her bar ("Mom: kitchen"); the bar makes room (`dina/common.js`; check in `dinaroompause`).
 44. **Viewing a house for sale on a phone: at 6 of Lakewood's 7 houses you didn't see both of them** (Lulu outside the picture, hidden behind the realtor, or behind a fir: one fixed camera for every house, made for a wide screen). The lens picks a clear spot, steps back upright until both fit, leaves before her are cut, and the realtor stands across the walk from her (`realestate/index.js › lawnSpot`; test `lawnshot`, new).
+45. **The title with a controller, a holiday and a streak at once, phone upright: the chips ran off both sides of the screen** (an old rule kept them in one row to save the logo; the logo moves by itself now). They wrap (`style3d.css`; `notch` counts chips off the side).
+46. The menu's Scrapbook tab read "Scrapbo…" on 360 px phones too: no tab pictures up to 380 px (`notch` at 320, 360, 375).
+47. Picking up the phone's glass after a controller: the help line still said "(L-stick) · A to hop in" beside the WALK pad. It goes with the controller and comes back with it (`foot/index.js`, check in `world`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
