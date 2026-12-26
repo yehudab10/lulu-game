@@ -1323,6 +1323,8 @@ ctx.town = {
         const def = TOWNS[id], P = def && def.attach && ctx.world && ctx.world.highway ? placeAt(def, exitS, branchK(def, exitS)) : null;
         return P ? { x: P.at.x, z: P.at.z, rot: P.at.rot, cu: P.cu, d0: P.d0 } : null;
     },
+    /** Anything that stands on the pavement (a post, a sign, a bench, a car…) within r m of its edge — not the houses' ring. */
+    thingAt(x, z, r = 0.25) { const T = S.T; return !!(T && T.near) && T.near(x, z).some(c => !c.off && c.kind !== "house" && c.kind !== "town" && Math.hypot(c.x - x, c.z - z) < c.r + r); },
     /** Open ground BEHIND the houses of a block that has an empty lot: she walks in over the lot, and between the buildings it's grass
      *  (build.js › wallsOf: those buildings are solid). `pad`: how far off their walls. The camera and the rescue ask. */
     yardAt(x, z, pad = 0.1) {

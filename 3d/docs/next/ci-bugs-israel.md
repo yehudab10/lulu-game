@@ -103,6 +103,9 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 76. **Sukkos: a tree grew through one sukkah in five in Midwood** (14 of 65), and before Pesach a street tree through 8 of 68 piles at Lakewood's kerbs. They stand beside the tree, or on the other side of the door. (`seasons/places.js`; test `seasons`)
 77. **Ima's own sukkah stood inside the neighbours' house:** built for a wider lot, nobody could see it or get in. It's on the front lawn, and "Sit in the sukkah" with it. (`world/home.js`, `useit/yard.js`; test `seasons`)
 78. **Inside any sukkah she was gone from three sides of four:** its walls between the lens and her are cut away, like leaves. (`seasons/dress.js`, `world/home.js`)
+79. **Chanukah in Midwood: the strings of lights hung in the sky over the roofs.** They went over the highest window, and that is the one in the roof; now under the eaves. (`seasons/places.js`; test `seasons`)
+80. **On Sukkos and Yom Kippur the people on their way to shul walked through a lamp post in Midwood, a stop sign and a hydrant in Lakewood:** they take the side of the pavement with nothing on it. (`seasons/places.js`, `ctx.town.thingAt`)
+81. **One bad number for one frame stayed in the engine's sound for ever:** every frame an error from then on, and getting out, the phone and the pause menu fell over with it, also after the rescue had put the car right. (`audio.js`; test `roadfeel`)
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
@@ -116,7 +119,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | abroad | tickets, missed, standby, deported, stowed away, reload at every step, 0 coins (the way home is always free) | 1, 2, 8, 12, 13 |
 | accounts | its page alone, without a server · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | adspend | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| airport | JFK end to end on a phone: her car parked off the highway, check-in, security, passport, gate, home again with Ima · every ✋ in the terminal (32) and Ben Gurion's hall with random answers · pulled out in the middle of each | 12, 16 |
+| airport | 26 Dec: the parking lot and the kerb of JFK, what stops her against what she sees · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing wrong |
 | alive | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | animals | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | apps | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -263,7 +266,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | route | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | ruckus | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | scandal | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| seasons | 26 Dec: Midwood and Lakewood dressed for twelve days, everything on the ground against the trees and signs · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 76, 77, 78 |
+| seasons | 26 Dec: Midwood and Lakewood dressed for twelve days, everything on the ground against the trees and signs · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 76, 77, 78, 79, 80 |
 | secretary | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | secrets | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | sem | main house and dorm, every ✋, Shabbos | 7 |

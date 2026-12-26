@@ -283,7 +283,12 @@ const DARK = "#212121", HAIRS = ["#3E2723", "#5D4037", "#212121", "#6D4C41"], SH
 const TOPS = ["#5C6BC0", "#26A69A", "#8E24AA", "#EF6C00", "#43A047", "#EC407A", "#1E88E5"];
 const pickH = (list, ...k) => list[Math.floor(h01(...k) * list.length) % list.length];
 /** A sidewalk route through a town spot (its middle; n points to the street). */
-function walkRoute(sp, len, phase, speed) { return { x: sp.x + sp.nx * 1.4, z: sp.z + sp.nz * 1.4, ux: sp.ux, uz: sp.uz, nx: sp.nx, nz: sp.nz, len, phase, speed }; }
+function walkRoute(sp, len, phase, speed) {
+    // (the first line along the pavement with nothing standing on it: they walked through a lamp post, a stop sign, a hydrant)
+    const T = ctx.town, clear = n => { for (let u = -len / 2; u <= len / 2; u += 0.4) for (const v of [-0.45, 0.45]) if (T.thingAt(sp.x + sp.nx * (n + v) + sp.ux * u, sp.z + sp.nz * (n + v) + sp.uz * u)) return false; return true; };
+    const n = !T.thingAt ? 1.4 : [1.4, 1.0, 1.8, 0.6, 2.2, 0.2].find(clear) || 1.4;
+    return { x: sp.x + sp.nx * n, z: sp.z + sp.nz * n, ux: sp.ux, uz: sp.uz, nx: sp.nx, nz: sp.nz, len, phase, speed };
+}
 /** The lawn in front of a landmark (the same spots the big menorah uses): {x, z, rot, sp}. */
 function lawn(T, along = 11) {
     for (const [name, back, al] of [["hall", 2.2, along], ["shul", 1.25, along * 0.56], ["yeshiva", 0.8, along * 0.8], ["school", 0.8, along * 0.8]]) {
