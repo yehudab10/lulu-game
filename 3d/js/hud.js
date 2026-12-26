@@ -217,6 +217,8 @@ export function roomSignClear(rects) {
 }
 /** The room's plaque is coming or up (not yet faded): toasts wait for it. */
 const plaqueBusy = () => !!SG.room && !(SG.kind === "room" && SG.quiet === true);
+/** The big 3-2-1 of a game with friends (openworld/hud.js) has the middle: "Your first game with friends" was printed across "GELT DASH". */
+const counting = () => { const e = document.getElementById("owCount"); return !!e && e.style.display === "flex"; };
 function dockSign(s) {
     const want = SG.kind === "room" && !SG.quiet && SG.clear && NT.now - (SG.clearT || 0) < 0.5;
     if (!want) { if (s.style.translate) s.style.translate = ""; SG.dockXY = null; return; }
@@ -428,7 +430,7 @@ function pumpToasts() {
     if (popupsBlocked()) return;
     // (ci/artpass: a room's name plaque and a toast never share the screen — the plaque first, then the toast; a toast
     //  that waited behind it doesn't go stale for it)
-    if (plaqueBusy()) { for (const w of NT.waiting) w.age = Math.min(w.age, 0.5); return; }
+    if (NT.waiting.length && (plaqueBusy() || counting())) { for (const w of NT.waiting) w.age = Math.min(w.age, 0.5); return; }
     const max = toastMax();
     while (NT.waiting.length && NT.toasts.filter(t => !t.out).length < max) {
         NT.waiting.sort((a, b) => b.prio - a.prio);

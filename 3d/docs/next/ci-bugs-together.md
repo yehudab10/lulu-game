@@ -71,6 +71,9 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 64 | The Parking Challenge with a friend in the group: the course is open (they take turns), but the attendant's booth and its card under Jobs, the only places to unlock it, were gone | the old rule for party games (`onegame/index.js › parkOpen`) | the card looked at |
 | 65 | With a friend in the group the Jobs app was gone from her phone in every town, with the town's shifts in it | it asked whether side jobs are on, and a town switches those off (`phone/apps.js`) | `friendshome` |
 | 66 | …and on the highway, Nearby showed no place up the road (Lookout, Hatzalah station…) and no ringing payphone | the old rule for party games (`openworld/apps.js › roadAhead`) | looked at |
+| 67 | "Cop Tag", "End game", +20 coins, and again, every ten seconds: a game with friends that was called off still paid its winner | the payout never asked whether the game had been called off (`openworld/index.js › finishGame`); a race she really finished still pays | `gamesfair` (red, then green) |
+| 68 | A full group of eight: "Your first game with friends +50" was printed across the big "GELT DASH 3-2-1" | messages now wait for the countdown, as they do for a room's name (`hud.js › pumpToasts`) | looked at (375x667, 667x375) |
+| 69 | Phone held sideways: a friend's arrow lay on the radio station's name, and the countdown's line ran into the speedometer | the arrows only kept off the button, not what hangs below it (`together/pointers.js`); the line is narrower | looked at (667x375) |
 
 ## Suspicions, not a bug or not reproduced
 - Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.

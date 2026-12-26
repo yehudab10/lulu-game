@@ -972,7 +972,8 @@ function finishGame(g) {
         tone(90, 0.5, "sawtooth", 0.22, 40); rumble(0.9, 1, 500, true);
     }
     if (!mine) { H.toast(`${G.emoji} ${CL.lastTitle.replace(/<[^>]+>/g, "")}`, "gold"); return; }
-    const won = winners(g).includes(me());
+    // (called off before anybody won it: nobody's 20 coins — "Cop Tag", "Call it off", 20 coins, and again; a race somebody really finished stays hers)
+    const won = winners(g).includes(me()) && (!g.cut || !!(g.fin && g.fin[me()] != null));
     SAVE.games++;
     if (won) { SAVE.wins++; emit("stat", { id: "owWins", n: 1 }); if (g.ps.length > 1 && !G.coop) addCoins(20, "openworld"); }
     if (g.k === "pin" && g.ps.length === 1 && g.fin[me()] != null) {
