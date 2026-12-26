@@ -32,6 +32,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 25 | If a script broke in the middle of an arrest, court, booking, the cell, a sentence or a walk-out, she sat there for good (⏭ too; only the title helped) | every scene ends its own way: taken in, postponed or the verdict runs its course, on to the cell, out but still wanted, served, outside. Nothing paid before a verdict (`lawbroke`) |
 | 26 | Pulled over with a suspended license (or drunk): the officer said why, and then "Know why I pulled you over?" | "And do you know what ELSE you did?" |
 | 27 | While one of her cars was in the impound, another one she left by the road was never written down as left (it turned up at home by itself), and swapping cars could mark the wrong one as impounded: 60 coins to get back a car nobody took | the law has only the car it has |
+| 28 | For as long as an old warrant lay on file (weeks): the PS5 controller flashed police red and blue, the college never held her graduation, Ima never rang before Shabbos on the road, the ad for one more build said "busy" | only while somebody is after her right now (`ctx.law.hunted`). The controller's light: changed by reading, no controller here to look at |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
