@@ -970,11 +970,18 @@ export function fitHud() {
     else { const br = document.querySelector("#hud .hud-br"); if (br && br.dataset.fitDy) { br.dataset.fitDy = 0; br.style.translate = ""; } }
     keepClear(s("left"), TOPS);
     keepClear(s("right"), TOPS.concat("#slot-left > *"));
+    tuckWords(s("right"));
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
     toastsClear();
     keepClear(el.padHint, BOTTOM, -1);
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
+}
+/** The small words under the round buttons (the station's name, the 📱 key) step aside while the chips at the right are over them: half of "LULU FM" looked out from behind the gadgets. */
+function tuckWords(slot) {
+    const W = document.querySelectorAll("#radioBtn .rb-nm, #phoneBtn .lp-key"); if (!slot || !W.length) return;
+    const C = [...slot.children].filter(shownEl).map(e => e.getBoundingClientRect());
+    for (const e of W) { const r = e.getBoundingClientRect(), on = r.width > 0 && C.some(c => c.left < r.right && c.right > r.left && c.top < r.bottom && c.bottom > r.top); if (on !== (e.style.visibility === "hidden")) e.style.visibility = on ? "hidden" : ""; }
 }
 /** The news lines step down under a banner (a phone held sideways: both have the middle, and "COMBO ×1.5" was read through "NEW MOVE: DODGE ROLL!");
  *  on a small phone held upright they step up, off the speedometer. */
@@ -984,7 +991,11 @@ function toastsClear() {
     if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - 26); if (room >= 140) mw = room + "px"; }
     if (el.toasts.style.maxWidth !== mw) el.toasts.style.maxWidth = mw;          // (a controller on a phone held sideways: beside the banner, narrower, above the speedometer)
     const sp = document.querySelector("#hud .hud-br .speedo");          // (in a room there is none: the chips on the right are what they'd lie on — "REPORTED — get out!")
-    if (low && sp && shownEl(sp) || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)", "#slot-right > *"].concat(wide && touch ? ["#slot-center > * > *"] : []));      // (…and under the middle column's chips: "2 riders" lay across "Your first game with friends")
+    const up = low && sp && shownEl(sp), mr0 = parseFloat(el.toasts.style.marginRight) || 0; let mr = 0;
+    if (up || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)", "#slot-right > *"].concat(wide && touch ? ["#slot-center > * > *"] : []));      // (…and under the middle column's chips: "2 riders" lay across "Your first game with friends")
+    // (there, between the gadgets' chips and the speedometer there's no room for a line: to the left of the chips it stands beside. "Chase cam" was read through a shield)
+    if (up) { const r = el.toasts.getBoundingClientRect(), R = r.right + mr0; for (const c of document.querySelectorAll("#slot-right > *, #slot-right .gx-hud > *")) { if (!shownEl(c) || c.classList.contains("gx-hud")) continue; const q = c.getBoundingClientRect(); if (q.left < R && q.top < r.bottom + 2 && q.bottom > r.top - 2) mr = Math.max(mr, Math.round(R - q.left + 6)); } }
+    if (mr !== mr0) el.toasts.style.marginRight = mr ? mr + "px" : "";
 }
 /** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
 const DOCK_MIN = 150;

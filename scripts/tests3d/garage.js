@@ -68,6 +68,9 @@ module.exports = {
     await t.game(`ctx.garage.setDistracted(true)`);
     await t.tap(3); await t.tap(3); await t.frames(8);     // △ △ → Lulu's eyes: the phone in her hand
     await t.shot("phone");
+    { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20); await t.L(`import("./js/hud.js").then(H => (H.toast("🎥 Chase cam, with a few more words", "", { merge: false }), 1))`); const seen = [];          // (a phone on its side with a controller: the news lay behind the gadgets, half a "LULU FM" looked out over them)
+      for (let k = 0; k < 6; k++) { await t.frames(9); const q = await t.L(`(() => { const S = s => [...document.querySelectorAll(s)].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== "hidden").map(e => e.getBoundingClientRect()), C = S(".gx-chip"), T = S("#toasts .toast"), W = S("#radioBtn .rb-nm, #phoneBtn .lp-key.on"), on = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1; return T.length && C.length ? { news: T.filter(a => C.some(b => on(a, b))).length, words: W.filter(a => C.some(b => on(a, b))).length, left: Math.min(...T.map(a => a.left)) | 0 } : null; })()`); if (q) seen.push(q); }
+      t.check("sideways with a controller: neither the news nor the small words lie under the gadgets", seen.length >= 3 && seen.slice(1).every(q => !q.news && !q.words && q.left > 0), JSON.stringify(seen)); await t.shot("sideways"); await t.page.setViewportSize(v0); await t.frames(20); }
     await t.tap(3); await t.game(`ctx.garage.setDistracted(false)`);
 
     // honk: the shofar plays (L1)
