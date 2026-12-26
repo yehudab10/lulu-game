@@ -212,6 +212,10 @@ module.exports = {
             return { ok: b && pts.every(([x, y]) => x > 0 && x < innerWidth && y > 0 && y < innerHeight && !(x > k.left && x < k.right && y > k.top && y < k.bottom)) && (pts[2][1] - pts[0][1]) / innerHeight > 0.3, b, pts, card: [k.left, k.top, k.right, k.bottom] }; })()`);
     }
     t.check("…with nothing see-through left over her, and the day's list off her face", await g(`!(__interiors.room.faded && __interiors.room.faded.size) && [...document.querySelectorAll(".day-chip")].every(e => getComputedStyle(e).visibility === "hidden")`));
+    // (her dog lay down before the lens, over the shoes she was choosing)
+    { let seen = null; await t.L(`Promise.all([import("./js/features/pets/world.js"), import("./js/core/ctx.js")]).then(([{ W }, { emit }]) => { const was = [W.comp, W.where], c = { group: { visible: true } }, q = window.__pet = {}; W.comp = c; W.where = "room"; emit("mirror", { on: true }); q.on = c.group.visible; emit("mirror", { on: false }); q.off = c.group.visible; W.comp = was[0]; W.where = was[1]; return true; })`); seen = await t.L("[__pet.on, __pet.off]"); t.check("a dog waits outside the mirror's picture, and comes back", seen[0] === false && seen[1] === true, JSON.stringify(seen)); }
+    await t.page.setViewportSize({ width: 375, height: 667 }); await t.frames(40); t.check("…and on a phone the hearts and the pills aren't on her face (or on a hat)", await g(`(() => { const r = __interiors.room, c = r.set.camera, o = r.lulu.obj, v = o.position.clone(); v.y += 1.7; c.updateMatrixWorld(true); v.project(c); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+        return ![...document.querySelectorAll("#hud .hud-tl .pill, #objLine .obj-main > *")].some(e => { const q = e.getBoundingClientRect(); return q.width && getComputedStyle(e).visibility !== "hidden" && q.left < x + 45 && q.right > x - 45 && q.top < y + 30 && q.bottom > y - 40; }); })()`));
     await t.page.setViewportSize(vp); await t.frames(6);
     t.check("…and she stands beside the card, whole and big, on every screen", Object.values(seen).every(q => q.ok), JSON.stringify(seen));
     await t.click(/Put it on/);
@@ -224,7 +228,7 @@ module.exports = {
     await t.frames(3);
     await t.click(/Save look/);
     t.check("…💾 save this look: kept as Look 1", await g(`ctx.clothes.debug.S.saved.length === 1 && ctx.clothes.debug.S.saved[0].outer === "lk_coat"`));
-    await t.click(/^Done/);
+    await t.click(/^Done/); await t.frames(6); t.check("…the hearts are back after the closet", await t.L(`!document.body.classList.contains("mirror-up")`));
     await idle("closet closed");
     t.check("…Done without putting it on: back in what she wore", await g(`!ctx.clothes.current().outer`) && await shapes(lulu) === 0);
     await W.pause(t, false);

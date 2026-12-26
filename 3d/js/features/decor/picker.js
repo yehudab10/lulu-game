@@ -5,7 +5,7 @@
 // on something she owns puts it there (free); on something new, the first press asks "Buy · 120 💰?" and the
 // second one buys it — no accidental buys on a phone. ○ / B / Esc / Done closes the card (the preview goes back to
 // what's placed). The host calls pickerTick(P) every frame while it's open (inside a Room mode or a foot script).
-import { css } from "../../core/ctx.js";
+import { ctx, css } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { SETS } from "./data.js";
 import { glyph } from "../../input.js";
@@ -139,12 +139,20 @@ function choose(id, btn) {
 }
 function shake(b) { if (!b) return; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
 
+/** On a phone (upright or sideways) the card takes the lower half: the picture moves up into the free part above it (the bed she was choosing stood behind the card). */
+const LIFT = { cam: null, y: 0 };
+function lift() {
+    const c = ctx.view && ctx.view.camera, W = innerWidth, h = innerHeight, r = PK.open && H.screenCard().getBoundingClientRect(), want = r && r.height > 40 && (h > W || h <= 500) ? Math.max(0, 0.5 - r.top / 2 / h) : 0;
+    if (LIFT.cam && LIFT.cam !== c) { LIFT.cam.clearViewOffset(); LIFT.y = 0; } LIFT.cam = c || null; if (!c) return;
+    LIFT.y += (want - LIFT.y) * 0.18; if (!PK.open || LIFT.y < 0.002 && !want) { c.clearViewOffset(); c.updateProjectionMatrix(); LIFT.cam = null; LIFT.y = 0; return; }
+    c.setViewOffset(W, h, 0, LIFT.y * h, W, h); c.updateProjectionMatrix();
+}
 /** Put the card away (the preview goes back to what's placed). */
 export function closePicker(silent = false) {
     if (!PK.open) return;
     const { api, slot, onClose } = PK;
     PK.open = false; PK.card = null; PK.confirm = null;
-    document.body.classList.remove("decor-picking");
+    document.body.classList.remove("decor-picking"); try { lift(); } catch (e) { /* the room is gone */ }
     try { api.preview(slot.id, null); } catch (e) { console.error("[decor] preview", e); }
     if (H.screenOpen() && H.screenCard().querySelector(".dp")) H.hideScreen();
     if (!silent && typeof onClose === "function") { try { onClose(); } catch (e) { console.error("[decor] close", e); } }
@@ -157,6 +165,7 @@ export function pickerTick(P) {
     if (!H.screenOpen() || !H.screenCard().querySelector(".dp")) { closePicker(); return false; }
     H.menuInput(P);
     if (!PK.open) return false;
+    lift();
     const f = H.screenCard().querySelector(".dp-opt.focus");
     const id = f ? f.dataset.opt : null;
     if (id && id !== PK.focusId) {

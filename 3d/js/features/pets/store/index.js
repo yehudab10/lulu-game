@@ -45,7 +45,7 @@ css("petstore", `
 .pst-card .dp-desc { margin: 4px 2px 0; }
 .card.decor-card.shops-card.pst-card .menu { flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 6px; margin-top: 6px; }
 .pst-card .menu .btn { width: auto; min-width: 0; margin: 0; white-space: nowrap; }
-.pst-card .menu .btn.pst-adopt { flex: 1 1 auto; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.pst-card .menu .btn.pst-adopt { flex: 1 1 auto; font-size: 17px; display: inline-flex; flex-wrap: wrap; white-space: normal; line-height: 1.15; text-wrap: balance; align-items: center; justify-content: center; gap: 2px 6px; }      /* (four pets at home: Ima's answer ran out of the button on both sides) */
 .pst-card .menu .btn.pst-adopt .ic { width: 18px; height: 18px; }
 .pst-card .menu .btn.pst-name, .pst-card .menu .btn.alt { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; font-size: 14px; }
 @media (max-width: 560px) { .card.decor-card.shops-card.pst-card .menu { flex-wrap: wrap; } .pst-card .menu .btn.pst-adopt { flex-basis: 100%; font-size: 16px; } .pst-card .menu .btn.pst-name, .pst-card .menu .btn.alt { flex: 1 1 0; } }
