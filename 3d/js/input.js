@@ -177,6 +177,10 @@ function bindSecondFinger() {
     }, { capture: true, passive: true });
     addEventListener("click", e => { if (!e.isTrusted) return; given.own++; if (performance.now() - given.t < 400 && Math.hypot(e.clientX - given.x, e.clientY - given.y) < 16) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
+/** A game played with the finger ON the picture (a mode / a script that says `finger: true`: washing a plate, turning a dial): the walking stick is put away.
+ *  Its touch zone is the lower left 45 × 60 % of the screen, unseen: a finger set down there did nothing, or pushed the sponge the other way. */
+let fingerOn = false;
+export const fingerPlay = on => { if (on !== fingerOn) { fingerOn = on; document.body.classList.toggle("finger-play", on); if (on && stickOff) stickOff(); } };
 const TOUCH_DEAD = 0.08;      // the touch stick's dead zone (of its 60 px reach)
 export function bindTouch() {
     const zone = document.getElementById("stickZone");

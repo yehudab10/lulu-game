@@ -173,7 +173,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         walk(rt, sib, [[2.9, -2.0], [4.6, -2.15], [AT.sibling.x, AT.sibling.z]], 1.45, { x: RUG_KID.x, z: RUG_KID.z });
         await walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [RUG_KID.x, RUG_KID.z]], 2.4, { x: RUG_KID.x, z: RUG_KID.z + 3 });
         if (rt.disposed) return;
-        kid.p.obj.position.y = -0.36; kid.pose = { sit: true };                 // (down on the rug, at the game)
+        kid.p.obj.position.y = -0.12; kid.pose = { sit: true };                 // (down on the rug, at the game)
         SE.beat = "hello";
         await say(`${call.emoji} ${NAME}, ${call.age}`, call.hello, { emoji: call.emoji, color: r.color });
         if (rt.disposed) return;
@@ -253,7 +253,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         // back to the rug, by their own choice; the rest of the asks she'll have to count happen here
         cur.bounce = false; kid.pose = {}; kid.p.obj.position.set(AT.tramp.x + 0.75, 0, AT.tramp.z + 0.5);
         shot(rt, "lab");
-        walk(rt, kid, [[RUG_KID.x, RUG_KID.z]], 1.9, { x: RUG_KID.x, z: RUG_KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
+        walk(rt, kid, [[RUG_KID.x, RUG_KID.z]], 1.9, { x: RUG_KID.x, z: RUG_KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.12; kid.pose = { sit: true }; });
         rt.faceTo = null;
         if (!SE.force.fast) await rt.walkTo(HER.x, HER.z, 4);
         me.obj.position.set(HER.x, 0, HER.z); rt.data.luluY = -0.38; rt.faceTo = { x: 3.05, z: -2.3 }; rt.luluPose = { sit: true }; cur.onRug = true;

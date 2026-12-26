@@ -24,7 +24,7 @@ import { spawnPerson, readableSkirt } from "../../core/people.js";
 import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dialog.js";
 import { rayTree, treeHits, instHits } from "../../core/raytree.js";
 import { talkRoom } from "../../core/talkcam.js";
-import { input, glyph, addTouchButton } from "../../input.js";
+import { input, glyph, addTouchButton, fingerPlay } from "../../input.js";
 import * as A from "../../audio.js";
 import { ui } from "../../core/uisfx.js";
 import { roomMusic } from "../../score.js";
@@ -159,7 +159,7 @@ function fadeAway() { fade.style.transition = "opacity .35s"; fade.style.opacity
 // ── touch buttons (shown only inside) ────────────────────────────────────
 // (a mini-game that waits for ✋ — `tap: true` on its mode: darts, the dance floor — keeps the ✋ up while it runs: `near` is
 //  null during a mode, so on a phone there was NOTHING to press and the game could not be played; the owner, 2026-12-21)
-addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && cur.mode.tap))) });
+addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && (cur.mode.tap || cur.modeWord && !ctx.dialogOpen)))) });      // (a small game that shows "✋ Fasten the red one" has a ✋ to press: only those with `tap` had one, the others could not be played by touch)
 addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => canLeave(cur) });
 // (B always answered while a ✋ ran on by itself — a shift at a window, a class, a seminar — but the button went the moment the room was busy: a finger was
 //  held there till the end. It comes back once nobody is talking to her for a second; not for the blink between two lines)
@@ -274,7 +274,7 @@ registerState("interior", {
         H.padHint("");
     },
     exit() {
-        document.body.classList.remove("lulu-interior");
+        document.body.classList.remove("lulu-interior"); fingerPlay(false);
         if (!ctx.skipping) ui("doorOut");
         input.stick2d = prevStick2d;
         H.prompt("");
@@ -944,7 +944,7 @@ export class Room {
     /** Run a mode (mini-activity) that owns input until update(dt, P) returns true. */
     runMode(mode) {
         if (mode.tap) this.modeTapOn();
-        return new Promise(res => { this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
+        return new Promise(res => { this.modeWord = ""; this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
     }
     /** When she's taken out of the room in the middle of a mode (the title, an arrest, warped to a friend) its promise never settles, so nothing after
      *  `await runMode` runs. What must not outlive the room (listeners on the window, a sheet) is let go here: fn runs when the room is torn down. */
@@ -1134,9 +1134,10 @@ export class Room {
             if (this.modeTap && this.mode.tap) P.interact = true;
             this.modeTap = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
-            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
+            if (done) { const m = this.mode; this.mode = null; fingerPlay(false); if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
             P = {};
         }
+        fingerPlay(!!(this.mode && this.mode.finger));
         this.updateLulu(dt);
         if (P.recentre && this.orbiting) ctx.cam.free.recentre(this.lulu.obj.rotation.y);     // (R3 / V: behind her, as outside)
         this.checkWalkOut();
@@ -1151,7 +1152,7 @@ export class Room {
         //  safe's dial) takes B itself and closes, and the next B asks)
         // (a hot with `hush(rt)` true works, but says nothing yet — the door, until she has stepped in)
         // (a mode's own words for ✋: `prompt`, a string or "" — features/dinner: what's on the next fork)
-        if (this.mode && this.mode.prompt != null) { const w = typeof this.mode.prompt === "function" ? this.mode.prompt() : this.mode.prompt; H.prompt(w && !ctx.dialogOpen ? `${glyph("interact")} ${w}` : ""); }
+        if (this.mode && this.mode.prompt != null) { const w = this.modeWord = typeof this.mode.prompt === "function" ? this.mode.prompt() : this.mode.prompt; H.prompt(w && !ctx.dialogOpen ? `${glyph("interact")} ${w}` : ""); }
         else H.prompt(this.near && !(this.near.hush && this.near.hush(this)) ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;
@@ -1505,8 +1506,9 @@ export class Room {
             const all = !!(this.camFn && this.camFn.fades), want = hit.has(o) ? (all || gone.has(o) ? 0 : ORBIT.fadeTo) : 1;      // (before a mirror: wholly gone, no pale wash over her)
             f.a += (want - f.a) * (this.entry ? 0.85 : 0.35);
             if (want === 1 && f.a > 0.97) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); faded.delete(o); continue; }
-            // (what changes on the real one meanwhile shows on the see-through one: her laptop lit up on a faded desk and stayed dark)
-            (Array.isArray(f.m0) ? f.m0 : [f.m0]).forEach((q, i) => { const m = f.ms[i]; m.opacity = f.a; if (!q || q.isShaderMaterial) return; if (q.map !== m.map) { if (!q.map !== !m.map) m.needsUpdate = true; m.map = q.map; } if (q.color && m.color) m.color.copy(q.color); });
+            // (the see-through copy keeps up with the thing itself: a laptop on a faded desk lit its screen, and it stayed dark)
+            const m0 = Array.isArray(f.m0) ? f.m0 : [f.m0];
+            f.ms.forEach((m, i) => { m.opacity = f.a; const q = m0[i]; if (!q) return; if (q.map !== undefined && m.map !== q.map) { m.map = q.map; m.needsUpdate = true; } if (q.color && m.color) m.color.copy(q.color); });
             o.visible = f.a > 0.03 || !(all || gone.has(o));
         }
     }

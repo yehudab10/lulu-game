@@ -68,6 +68,14 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 61 | A friend keeps watch in town and leaves the group right after her crime paid: the friend's 20 % was held back and never came back | it's hers at once (`partners/lookout.js`; check in `crimefriends`, red before: 8 of 10); the same car flagged down a second time counts as a new flag (`partners/index.js`; read, not played) |
 | 62 | Caught on foot beside her own car: the officer walked through the car and stood in its seat, she was walked through it and through the cruiser's hood, and on an upright phone her hood filled the picture | both walk round (`law/roundcar.js`, `law/arrest.js`), the lens stands where neither the car nor a wall is in the way; check in `arrestfix`, red before; by eye on the highway (3 places) and on Ocean Parkway |
 | 63 | (red on main) her sideways phone, in through the passenger door: the lens swung 0.63 m a frame, over its own 0.6 limit | the swing is a touch slower (`core/camera.js` ARC_MPS); `camgarage` green again |
+| 64 | Into the shul: she stood in the middle of the room with her back to it, looking at the way out (the door's place was only known after she'd been put down) | in from her own door, the shul before her (`shul/room.js`; check in `shul`); all 116 rooms measured, no other does this |
+| 65 | Gumballs, soda, coffee, ice pops, the jukebox: "1... — a classic." (the *clink* and the coin are taken out of a bubble, the number stayed) | the lines say what she got (`shops/rooms.js`, `shops/makoletprops.js`, `lanes/index.js`) |
+| 66 | The sock man on Agrippas: a red sock hung down the middle of his face in the talk box | their own cart is left out of their picture (`gone/stage.js`; check in `weavejlm`, red before) |
+| 67 | Coney's rides: riders with green faces, red hands (the shirt's color dyed the whole figure), her own ride and the coaster | only the shirt is dyed (`coneypark/kit.js` shirts; check in `worksride`; by eye) |
+| 68 | Down in Tunkel's cellar: the ladies' skirts came through their aprons, a dark triangle in the middle of the picture | the apron hangs over the skirt (`kugel/cellar.js`; by eye) |
+| 69 | Every visit to the fund's floor, the regulator, the pet show left something on the graphics card (30 meshes and a sign, 11 and a sign, the animals), the prison camp a fence texture | gone with the room (`finance/stage.js`, `animals/show.js`, `fedprison/camp.js`; 100 rooms in and out four times each: what still grows is 1 to 3 small things in all, then level; check in `leaksrooms` for the show, red before) |
+| 70 | Out of the theater (the comedy, the gala, the cinema, a gallery opening) while they clap: the audience went on, loud, over the street and the title | quiet when she's out of the door (`broadway/sound.js`; check in `broadway`; found by listening for what still sounds on the title after 90 test files: nothing else did) |
+| 71 | Paint & Pray's roll-up door was a whisper, and `soundmix` red by chance about every third time (−47 to −51 dB, the limit is −50) | 2.5 dB louder (`streets/common.js`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -81,188 +89,193 @@ Reloads: 31 at random moments (driving, on foot, a few in rooms; three screen si
 
 Cross-checks over the whole game's code (without `space`), all clean unless a fix above says otherwise: services and members that don't exist, events and event fields nobody sends, states that don't exist, exports, hooks nobody runs, badges and counters nobody counts, {placeholders} nobody fills, delayed actions that don't check whether she is still there.
 
+Checked across the whole game and found in order (26 Dec): what still sounds on the title and on the road after 90 test files (only no. 70); 100 rooms in and out four times, what stays on the graphics card (no. 69);
+a wallet of 98,765,432 coins on a 360x640 phone (66 pictures); a spelling list over every line a player can read (330 odd words, all Yiddish, sounds or on purpose); keys and fingers held while the window, the phone or the app goes away.
+
 ## Every feature folder
+"auto:" = the test files of the feature, driven by their own steps on an upright phone (390x844), and I looked at the pictures; not my own fingers.
+
 | feature | how it was played, what was found |
 |---|---|
-| abroad | not yet |
+| abroad | auto: 1 of its tests played on an upright phone (abroad), 19 pictures looked at |
 | accounts | not yet |
 | adspend | not yet |
-| airport | not yet |
-| alive | not yet |
-| animals | not yet |
-| apps | not yet |
+| airport | auto: 3 of its tests played on an upright phone (airport, airport-stage3, airport-terminal), 41 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| alive | auto: 8 of its tests played on an upright phone (alive, polish1door, polish1pics, polish1skirt …), 47 pictures looked at |
+| animals | auto: 12 of its tests played on an upright phone (animals, animalscity, animalsherd, animalsherdmp …), 45 pictures looked at |
+| apps | auto: 3 of its tests played on an upright phone (apps, appsbuild, appsgrove), 21 pictures looked at |
 | appschool | not yet |
-| arcade | not yet |
+| arcade | auto: 4 of its tests played on an upright phone (arcade, arcade2, arcade3, arcadetouch), 57 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | arrivals | not yet |
-| artblock | not yet |
+| artblock | auto: 6 of its tests played on an upright phone (artblock, artblockcheck, artblockcloth, artblockoff …), 1 pictures looked at |
 | atmos | by eye: night rain, noon fog, night snow, dusk rain, up and down the lap: played, nothing wrong; 2026-12-26: weather + hours, picture by picture: nothing wrong |
-| bank | not yet |
-| banter | not yet |
-| bigidea | not yet |
+| bank | auto: 18 of its tests played on an upright phone (bank, bankcards, bankcrew, bankcrew3 …), 52 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| banter | auto: 1 of its tests played on an upright phone (banter), 13 pictures looked at |
+| bigidea | auto: 6 of its tests played on an upright phone (bigidea, bigideaagainst, bigideapermit, bigideastreet …), 18 pictures looked at |
 | bigjobs | 2026-12-26: its getaway tests + pictures: nothing wrong |
-| bigshot | not yet |
+| bigshot | auto: 5 of its tests played on an upright phone (bigshot, bigshotfry, bigshotpay, bigshotshop …), 26 pictures looked at |
 | bossnap | not yet |
-| broadway | not yet |
-| bugreport | not yet |
-| bunker | not yet |
-| buzz | not yet |
+| broadway | auto: 1 of its tests played on an upright phone (broadway), 0 pictures looked at |
+| bugreport | auto: 1 of its tests played on an upright phone (bugreport), 3 pictures looked at |
+| bunker | auto: 7 of its tests played on an upright phone (bunker, bunkerart, bunkerdrill, bunkerdrill2 …), 25 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| buzz | auto: 2 of its tests played on an upright phone (buzz, buzzhabit), 10 pictures looked at |
 | calm | not yet |
 | cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22; 2026-12-26: picture by picture (salon, ER, porch): 39 |
 | cameras | driven past on Ocean Parkway, twice in her own car (a ticket each time) and once in a stranger's (a flash, no ticket): nothing wrong. The ladder after it only read |
-| campus | not yet |
+| campus | auto: 3 of its tests played on an upright phone (campus, campuslab, campusrooms), 0 pictures looked at; its rooms: every ✋ (up to 12 a room) broken off and tried again |
 | carcare | by hand on a Tuesday: the wash, the body shop, tires, the muffler, Gas & Gossip: in, one Back, out; three crashes = three dents: played, nothing wrong |
 | cardoors | 2026-12-26: its tests + pictures: nothing wrong |
-| careers | not yet |
+| careers | auto: 33 of its tests played on an upright phone (careers1, careers2, careersadvisor, careersbcba …), 50 pictures looked at |
 | cars | by hand with the impound: 11 |
-| casino | not yet |
+| casino | auto: 7 of its tests played on an upright phone (casino, casinobd, casinobj, casinocr …), 36 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | chopper | by hand: a chase on the stairs, pause and phone in the air, a reload in the air: 23 |
-| cinema | not yet |
-| cityhall | not yet |
-| clothes | not yet |
-| coach | not yet |
+| cinema | auto: 2 of its tests played on an upright phone (cinema, cinemastar), 0 pictures looked at |
+| cityhall | auto: 4 of its tests played on an upright phone (cityhall, cityhall3, cityhall4, cityhall5), 25 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| clothes | auto: 2 of its tests played on an upright phone (clothes, clothesjfk), 9 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| coach | auto: 1 of its tests played on an upright phone (coach), 5 pictures looked at |
 | comedy | not yet |
-| community | not yet |
-| computer | not yet |
-| coney | not yet |
-| coneypark | not yet |
-| connect | not yet |
-| corporate | not yet |
+| community | auto: 2 of its tests played on an upright phone (calls, community), 23 pictures looked at |
+| computer | auto: 13 of its tests played on an upright phone (computer, computerbag, computerbooks, computerevidence …), 82 pictures looked at |
+| coney | auto: 7 of its tests played on an upright phone (coney, coneylife, coneylook, coneypark …), 31 pictures looked at |
+| coneypark | auto: 2 of its tests played on an upright phone (coneypark, coneyparktouch), 28 pictures looked at |
+| connect | auto: 1 of its tests played on an upright phone (connected), 3 pictures looked at |
+| corporate | auto: 3 of its tests played on an upright phone (corporate, corporate2, corporate3), 0 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | crime | 2026-12-26: pictures: nothing wrong |
-| deadsea | not yet |
+| deadsea | auto: 4 of its tests played on an upright phone (deadsea, deadseapals, deadseashabbos, deadseatouch), 10 pictures looked at |
 | dealers | self-driving, cruise, test drive by hand: 9, 15; 2026-12-26: cards, tablet, showroom: nothing wrong |
-| decor | not yet |
-| dina | not yet |
+| decor | auto: 1 of its tests played on an upright phone (decor), 6 pictures looked at |
+| dina | auto: 1 of its tests played on an upright phone (dina), 25 pictures looked at |
 | dinner | not yet |
 | dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office played whole on an upright phone (number, chair, fee, test, pause in it, booking, reload, road test in the bay): 33 |
-| drlulu | not yet |
+| drlulu | auto: 3 of its tests played on an upright phone (drlulu, drlulumore, drlulustories), 16 pictures looked at |
 | dualsense | not yet |
-| earn | not yet |
+| earn | auto: 3 of its tests played on an upright phone (earnjobs, earnshifts, earnvalet), 4 pictures looked at |
 | estate | not yet |
-| evil | not yet |
+| evil | auto: 7 of its tests played on an upright phone (evil, evilends, evilmore, evilrest …), 49 pictures looked at |
 | exits | Mendel, rest areas by hand: 14; 2026-12-26: picture by picture by day + night: nothing wrong |
-| family | not yet |
+| family | auto: 1 of its tests played on an upright phone (family), 2 pictures looked at |
 | farm | not yet |
-| fedprison | not yet |
+| fedprison | auto: 1 of its tests played on an upright phone (fedprison), 8 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office, the box, the marshals, the audit: looked at picture by picture on an upright phone: 34, 35 |
 | feel | 2026-12-26: 35 |
-| finance | not yet |
+| finance | auto: 3 of its tests played on an upright phone (finance7, financepics, financerooms), 9 pictures looked at |
 | foot | out and in at 20 awkward spots: 19; 2026-12-26: pictures: nothing wrong |
 | fresh | not yet |
 | friends | not yet |
 | fuel | by hand (dry, reverse, borrowed, can, pumps twice, warrant) + robot: 1-5, 12 |
-| gala | not yet |
-| gallery | not yet |
+| gala | auto: 1 of its tests played on an upright phone (gala), 0 pictures looked at |
+| gallery | auto: its room: every ✋ (up to 12 a room) broken off and tried again |
 | garage | cars left, swapped, borrowed, a reload at each step (Midwood, the far shoulder): 27; 2026-12-26: missiles, shield, spray, picture by picture: nothing wrong |
-| gone | not yet |
+| gone | auto: 3 of its tests played on an upright phone (gone, gonehome, gonejlm), 10 pictures looked at |
 | goodfor | not yet |
-| guys | not yet |
-| hands | not yet |
-| heist | not yet |
-| highlife | not yet |
+| guys | auto: 2 of its tests played on an upright phone (guys, guysjobs), 2 pictures looked at |
+| hands | auto: 5 of its tests played on an upright phone (hands, handsgetaway, handskinds, handspad …), 19 pictures looked at |
+| heist | auto: 1 of its tests played on an upright phone (heist), 20 pictures looked at |
+| highlife | auto: 7 of its tests played on an upright phone (highlife, highlifeevening, highlifepenthouse, highlifeplaces …), 31 pictures looked at |
 | highwaylook | 2026-12-26: its test: nothing wrong |
-| homes | not yet |
+| homes | auto: its room: every ✋ (up to 12 a room) broken off and tried again |
 | horizon | 12-26, six places on the lap, noon to night, upright: fine |
-| hotel | not yet |
+| hotel | auto: 3 of its tests played on an upright phone (hotel, hotel2, hotelwake), 32 pictures looked at; its rooms: every ✋ (up to 12 a room) broken off and tried again |
 | houseitems | not yet |
 | hungry | not yet |
 | hustle | by hand, every job up and down the lap: 6-8 |
-| ilbeach | not yet |
-| ilhotel | not yet |
+| ilbeach | auto: 4 of its tests played on an upright phone (ilbeach, ilbeachpals, ilbeachpaper, ilbeachparty), 9 pictures looked at |
+| ilhotel | auto: 1 of its tests played on an upright phone (ilhotel), 22 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | ilstreet | not yet |
-| iltrouble | not yet |
+| iltrouble | auto: 4 of its tests played on an upright phone (iltrouble, iltroublecake, iltroublenames, iltroublework), 18 pictures looked at |
 | impound | by hand, two cars held: 11 |
-| install | not yet |
-| insure | not yet |
-| interiors | not yet |
+| install | auto: 1 of its tests played on an upright phone (install), 1 pictures looked at |
+| insure | auto: 3 of its tests played on an upright phone (insure, insurespot, insurestop), 0 pictures looked at |
+| interiors | auto: 5 of its tests played on an upright phone (interiors, roomdress, roomlight, roomsign …), 70 pictures looked at; its rooms: every ✋ (up to 12 a room) broken off and tried again |
 | ipo | not yet |
-| jerusalem | not yet |
-| jewels | not yet |
+| jerusalem | auto: 5 of its tests played on an upright phone (gonejlm, jerusalem, jlmdo, jlmlook …), 72 pictures looked at |
+| jewels | auto: 5 of its tests played on an upright phone (jewels, jewelscrook, jewelsmoney, jewelsstreet …), 1 pictures looked at |
 | journey | 2026-12-26: story whole, picture by picture upright: 40, 41 |
-| km101 | not yet |
-| kugel | not yet |
-| landlady | not yet |
+| km101 | auto: 1 of its tests played on an upright phone (km101), 0 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| kugel | auto: 1 of its tests played on an upright phone (kugel), 32 pictures looked at; its rooms: every ✋ (up to 12 a room) broken off and tried again |
+| landlady | auto: 1 of its tests played on an upright phone (landlady), 6 pictures looked at |
 | landmarks | 2026-12-26: its test + pictures: nothing wrong |
 | lanes | 2026-12-26: bowling, picture by picture upright: nothing wrong |
-| latelulu | not yet |
+| latelulu | auto: 3 of its tests played on an upright phone (latelinks, latelulu, lateways), 0 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | law | by hand in chases, court and jail on an upright phone, four reloads in the cell (same charges, same bail) + robot: 10, 25 |
-| life | not yet |
-| looktest | not yet |
-| lottery | not yet |
-| lulu | not yet |
-| manhattan | not yet |
-| market | not yet |
-| memory | not yet |
-| meta | not yet |
-| misrad | not yet |
-| missing | not yet |
+| life | auto: 3 of its tests played on an upright phone (life, life2, life3), 24 pictures looked at |
+| looktest | auto: 1 of its tests played on an upright phone (looktest), 1 pictures looked at |
+| lottery | auto: 1 of its tests played on an upright phone (lottery), 5 pictures looked at |
+| lulu | auto: 3 of its tests played on an upright phone (lulu, luluskeleton, newlulu), 5 pictures looked at |
+| manhattan | auto: 3 of its tests played on an upright phone (manhattandrive, manhattangelt, manhattanground), 0 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| market | auto: 1 of its tests played on an upright phone (market), 8 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| memory | auto: 1 of its tests played on an upright phone (memory), 9 pictures looked at |
+| meta | auto: 1 of its tests played on an upright phone (meta), 19 pictures looked at |
+| misrad | auto: 4 of its tests played on an upright phone (misrad, misradarrive, misradchair, misradstation), 5 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| missing | auto: 9 of its tests played on an upright phone (missing, missingfeds, missinglook, missinglook2 …), 29 pictures looked at |
 | moves | draft and drift with the autopilot: 9; 2026-12-26: every move, picture by picture: nothing wrong |
-| multiplayer | not yet |
-| native | not yet |
-| netping | not yet |
-| nozoom | not yet |
-| onegame | not yet |
-| oneinch | not yet |
-| onpaper | not yet |
+| multiplayer | auto: 1 of its tests played on an upright phone (multiplayer), 10 pictures looked at |
+| native | auto: 1 of its tests played on an upright phone (native), 2 pictures looked at |
+| netping | auto: 1 of its tests played on an upright phone (netping), 1 pictures looked at |
+| nozoom | auto: 1 of its tests played on an upright phone (nozoom), 1 pictures looked at |
+| onegame | auto: 2 of its tests played on an upright phone (flow, onegame), 14 pictures looked at |
+| oneinch | auto: 1 of its tests played on an upright phone (oneinch), 11 pictures looked at |
+| onpaper | auto: 3 of its tests played on an upright phone (onpaper, onpaperpaths, onpapertouch), 15 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | openworld | the solo time trial and photo hunt: 32 |
-| outwork | not yet |
+| outwork | auto: 5 of its tests played on an upright phone (outworkboat, outworkfilm, outworkparade, outworksky …), 0 pictures looked at |
 | parking | by hand (box, unlock, leave, out of the car): 19, 20 |
 | partners | 12-26, two pages on the local relay (`crimefriends`), its pictures upright, the code read: no. 61 |
-| party | not yet |
-| perks | not yet |
-| pets | not yet |
-| phone | not yet |
-| phonestore | not yet |
-| pins | not yet |
-| places | not yet |
-| play | not yet |
-| playershops | not yet |
-| power | not yet |
-| props | not yet |
-| purpose | not yet |
-| qtrain | not yet |
-| react | not yet |
-| realestate | not yet |
+| party | auto: 1 of its tests played on an upright phone (party), 11 pictures looked at |
+| perks | auto: 1 of its tests played on an upright phone (perks), 5 pictures looked at |
+| pets | auto: 1 of its tests played on an upright phone (pets), 25 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| phone | auto: 6 of its tests played on an upright phone (phone, phoneaudit, phonestore, phonestore2 …), 50 pictures looked at |
+| phonestore | auto: 3 of its tests played on an upright phone (phonestore, phonestore2, phonestore3), 20 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| pins | auto: 1 of its tests played on an upright phone (pins), 3 pictures looked at |
+| places | auto: 2 of its tests played on an upright phone (places, places2), 24 pictures looked at |
+| play | auto: 3 of its tests played on an upright phone (play, playershops, playgate), 31 pictures looked at |
+| playershops | auto: 1 of its tests played on an upright phone (playershops), 5 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| power | auto: 2 of its tests played on an upright phone (power, powerjet), 26 pictures looked at |
+| props | auto: 2 of its tests played on an upright phone (propsanim, propsbag), 0 pictures looked at |
+| purpose | auto: 4 of its tests played on an upright phone (purpose1, purpose2, purpose2c, purpose3court), 10 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| qtrain | auto: 4 of its tests played on an upright phone (qtrain, qtraincar, qtrainstops, qtraintouch), 5 pictures looked at |
+| react | auto: 1 of its tests played on an upright phone (react), 16 pictures looked at |
+| realestate | auto: 5 of its tests played on an upright phone (realestate, realestatego, realestatehome, realestateworld …), 25 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | regulars | not yet |
 | rental | not yet |
 | repairs | 2026-12-26: its test + pictures: nothing wrong |
-| richcrime | not yet |
+| richcrime | auto: 1 of its tests played on an upright phone (richcrimeisle), 0 pictures looked at |
 | rides | every vehicle by hand (in, trick, out, in, wreck): played, nothing wrong; 2026-12-26: 42 |
 | roadevents | every event by hand with an ill-timed get-out, crash, chase or call: played, nothing wrong; 2026-12-26: every event, picture by picture: 38 |
 | roadster | by hand, 15 flights at random spots up and down the lap: 21, otherwise nothing wrong |
-| robbery | not yet |
+| robbery | auto: 1 of its tests played on an upright phone (robbery), 6 pictures looked at |
 | roll | 2026-12-26: its two tests + pictures: nothing wrong |
 | route | asked for spots with and without a warrant: 24 |
-| ruckus | not yet |
-| scandal | not yet |
-| seasons | not yet |
-| secretary | not yet |
-| secrets | not yet |
-| sem | not yet |
-| shabbos | not yet |
-| sherut | not yet |
-| shops | not yet |
-| shul | not yet |
-| soldiers | not yet |
+| ruckus | auto: 1 of its tests played on an upright phone (ruckustouch), 1 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| scandal | auto: 2 of its tests played on an upright phone (scandal, scandalher), 4 pictures looked at |
+| seasons | auto: 1 of its tests played on an upright phone (seasons), 22 pictures looked at |
+| secretary | auto: 3 of its tests played on an upright phone (secretary, secretaryclerk, secretarywork), 0 pictures looked at |
+| secrets | auto: 5 of its tests played on an upright phone (secrets, secrets2, secrets3, secrets4 …), 12 pictures looked at |
+| sem | auto: 1 of its tests played on an upright phone (sem), 13 pictures looked at; its rooms: every ✋ (up to 12 a room) broken off and tried again |
+| shabbos | auto: 1 of its tests played on an upright phone (shabbos), 17 pictures looked at |
+| sherut | auto: 1 of its tests played on an upright phone (sherut), 0 pictures looked at |
+| shops | auto: 4 of its tests played on an upright phone (shops, shops2, shops2orders, shops3), 44 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| shul | auto: 1 of its tests played on an upright phone (shul), 15 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| soldiers | auto: 1 of its tests played on an upright phone (soldiers), 28 pictures looked at |
 | stocks | not yet |
-| storefronts | not yet |
+| storefronts | auto: 2 of its tests played on an upright phone (storefrontrefuge, storefronts), 10 pictures looked at |
 | streets | by hand (paint booth in a chase with a pause, flat, chop shop): 13, 17; 2026-12-26: picture by picture: 36, 37 |
-| subway | not yet |
+| subway | auto: 2 of its tests played on an upright phone (subway, subwaytouch), 4 pictures looked at |
 | tamper | by hand: the hold let go, paused, a chase in the middle of it, a reload with three things messed with: played, nothing wrong; 2026-12-26: picture by picture: nothing wrong |
-| telaviv | not yet |
-| timessq | not yet |
+| telaviv | auto: 1 of its tests played on an upright phone (telaviv), 6 pictures looked at |
+| timessq | auto: 1 of its tests played on an upright phone (timessq), 0 pictures looked at |
 | together | not yet |
-| town | not yet |
+| town | auto: 4 of its tests played on an upright phone (town, townlaps, towntraffic, towntraffic2), 28 pictures looked at |
 | trade | 2026-12-26: market, customs, Pinter, picture by picture both ways: nothing wrong |
 | underworld | by hand, jobs both ways: 7 |
-| unstuck | not yet |
-| usables | not yet |
-| useit | not yet |
-| vanish | not yet |
-| wallst | not yet |
-| weave | not yet |
-| whatsnew | not yet |
-| works | not yet |
+| unstuck | auto: 3 of its tests played on an upright phone (unstuck, unstuck-air, unstuck2), 6 pictures looked at |
+| usables | auto: 1 of its tests played on an upright phone (usables), 2 pictures looked at |
+| useit | auto: 4 of its tests played on an upright phone (useit, useitbus, useitplay, useitplay2), 32 pictures looked at |
+| vanish | auto: 6 of its tests played on an upright phone (vanish, vanishafter, vanishhands, vanishkeep …), 19 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| wallst | auto: 2 of its tests played on an upright phone (wallst, wallststreet), 0 pictures looked at; its rooms: every ✋ (up to 12 a room) broken off and tried again |
+| weave | auto: 7 of its tests played on an upright phone (weave, weavedark, weavedrive, weavegone …), 35 pictures looked at |
+| whatsnew | auto: 1 of its tests played on an upright phone (whatsnew), 1 pictures looked at |
+| works | auto: 11 of its tests played on an upright phone (works, workspals, workspower, worksride …), 85 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | world | the map's doors with a warrant: 16; 2026-12-26: title in every size + holiday pictures: nothing wrong |
 | wrecks | 2026-12-26: picture by picture: nothing wrong |
-| yacht | not yet |
-| yeshiva | not yet |
+| yacht | auto: 7 of its tests played on an upright phone (yacht, yachtart, yachtlook, yachtpad …), 3 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| yeshiva | auto: 1 of its tests played on an upright phone (yeshiva), 9 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |

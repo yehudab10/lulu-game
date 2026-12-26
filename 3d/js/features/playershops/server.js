@@ -111,7 +111,7 @@ export async function pushTick(S) {
         if (!sh) continue;
         if (told.has(id)) await settleNow(id, sh);
         const shelf = sh.shelf.map((x, s) => (x && x.n > 0 && listed(x, s) > 0 ? { s, g: x.g, n: listed(x, s), p: x.price, st: x.stars || 0 } : null)).filter(Boolean);
-        try { const r = await req("/shops/stock", { id: wire(id), shelf }); if (r.j && r.j.ok) tell(id, shelf); log("stock", { id, ok: !!(r.j && r.j.ok), why: r.j && r.j.why }); } catch (e) { SV.dirty.add(id); }
+        try { const r = await req("/shops/stock", { id: wire(id), shelf }); if (r.j && r.j.ok) tell(id, shelf); log("stock", { id, ok: !!(r.j && r.j.ok), why: r.j && r.j.why }); } catch (e) { SV.dirty.add(id); told.delete(id); }      // (did it get there or not? then nothing is taken for sold until the relay has said yes again)
     }
 }
 /** Now and then out in the world: say hello (her shops stay hers), see what sold, bring the till home. → { coins, sold } */
@@ -152,7 +152,10 @@ export async function clerk(id, on) { if (!SV.on) return { ok: false, why: "off"
 /** Stage 3: she's at her own counter (a visitor can tip her) — pinged while she's inside her shop; off when she leaves. */
 export async function counter(id, off = false) { if (!SV.on) return false; try { const r = await req("/shops/counter", { id: wire(id), off: !!off }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 /** 📦 shops2 stage 4: her wholesale boxes (≤ 4: [{ s, g, n, p, st }]) → { ok, why } */
-export async function wsell(id, list) { if (!SV.on || !(SV.cfg && SV.cfg.ws)) return { ok: false, why: "off" }; try { const r = await req("/shops/wsell", { id: wire(id), list }); return r.j || { ok: false }; } catch (e) { return { ok: false, why: "offline" }; } }
+export async function wsell(id, list) { if (!SV.on || !(SV.cfg && SV.cfg.ws)) return { ok: false, why: "off" }; try { const r = await req("/shops/wsell", { id: wire(id), list }); return r.j || { ok: false }; } catch (e) {
+    // (the answer got lost: did the list get there? A box on offer AND still in her back room was sold twice over, one taken back was gone)
+    const v = await view(id), key = l => l.map(b => `${b.s}:${b.g}:${b.n}`).sort().join(); return v && v.ok && Array.isArray(v.ws) && key(v.ws) === key(list) ? { ok: true } : { ok: false, why: "offline" };
+} }
 /** 📦 buy a whole wholesale box from another's shop → { ok, why, g, n, st, p, total } */
 export async function wbuy(id, slot, p) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await req("/shops/wbuy", { id: wire(id), slot, p }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; } catch (e) { return { ok: false, why: "offline" }; } }
 export async function thumb(id) { try { const r = await req("/shops/thumb", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }

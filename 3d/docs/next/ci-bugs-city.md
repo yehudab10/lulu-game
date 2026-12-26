@@ -84,7 +84,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 56. **A pushed stick swallowed buttons in every menu** (the held stick steps on and on, and the ✕ / ○ / Esc of the same picture was lost; on a slow phone nearly every one) → buttons first.
 57. **Walking up to somebody with the stick pushed, the highlighted answer ran down by itself** (the pause menu did the same) → a stick pushed since before counts from her next push.
 
-58. Her laptop's screen stayed dark while the desk was see-through (since the batch of 08:05 UTC, when things began to fade along with the desk they stand on: a see-through copy didn't take over what changed on the real thing) → it lights up.
+58. Her laptop's screen stayed dark while the desk was see-through. Another hunter had fixed it at the same time; theirs is the one that stays.
 59. Test `robbery5b` was red since December 25 (it files an insurance claim without a room, and a repair had come to need one) → green. Players weren't affected.
 
 ## Seen, not fixed
