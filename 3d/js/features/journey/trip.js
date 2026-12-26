@@ -64,6 +64,8 @@ css("journey-trip", `
 .jstops { font-size: 30px; letter-spacing: 6px; margin: 6px 0; }
 @keyframes jpulse { from { transform: scale(.96); } to { transform: scale(1.05); } }
 body.tv .jarr .top { font-size: 52px; } body.tv .jarr .stopname { font-size: 34px; } body.tv .jarr .pill2 { font-size: 24px; }
+/* (a small phone on its side: "NEXT STOP" broke over two lines and the banner lay on her car) */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) { #banner .jleg { gap: 1px; } #banner .jleg .lg { font-size: 11px; padding: 1px 10px; } #banner .jleg .nx { font-size: 16px; } #banner .jleg .tk { font-size: 12.5px; } #banner .jleg .vb { display: none; } }
 body.tv .hud-chip.jtask { font-size: 22px; padding: 8px 18px; } body.tv #banner .jleg .nx { font-size: 36px; } body.tv #banner .jleg .tk { font-size: 22px; }
 @media (max-width: 600px) { .jarr .top { font-size: 26px; } .jarr .quote { font-size: 16px; } .jarr .stats .stat { min-width: 70px; padding: 6px 8px; } }
 /* ci/cardui2: shown, not written — the car / stop pictures drawn, the reward a coin chip, the stats line + the story beat only
