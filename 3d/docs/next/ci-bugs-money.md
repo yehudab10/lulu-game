@@ -203,7 +203,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 - `coach/index.js › gossip` asks `ctx.homes.safes.lead`, which nobody ever wrote: the gossip on the coach never names a real house. Nothing breaks.
 
 - Left alone: shops sell chametz food on the middle days of Pesach; a few lamp posts, the Jerusalem tram stop's glass, a menu board and the bunker lot's scopes can still be walked through.
-- Pictures: the tests that take them, on a phone upright and on its side, except 88 I never ran for pictures (mostly cameras, leaks, friends' rooms). 44 of them also at 667x375 and 20 at 360x640; the others not at those two sizes.
+- Pictures: the tests that take them, on a phone upright and on its side, except 60 I never ran for pictures (mostly cameras, leaks, looks at one thing). 44 of them also at 667x375 and 20 at 360x640; the others not at those two sizes.
 
 ## Every feature
 "reload" = went through the reload sweep; "taps" = played by hand with real taps; "read" = code only so far.
