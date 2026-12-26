@@ -117,7 +117,7 @@ function chevrons() {
     chevMat = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, depthWrite: false,
         polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     chevGeo = new THREE.PlaneGeometry(2.4, 2.4);
-    chevGeo.rotateX(-Math.PI / 2);
+    chevGeo.rotateX(-Math.PI / 2); chevGeo.rotateY(Math.PI);          // (they point up the road, at the ramp: they pointed back at her)
 }
 
 export function placeRamp(chunk, world, s, d, k) {
