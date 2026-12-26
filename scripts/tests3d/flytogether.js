@@ -24,7 +24,7 @@ module.exports = {
       return P.until(room(next), `${label}: → ${next}`, 90000);
     };
     const left = P => P.game(`ctx.abroad.status().left`), sync = async sec => { const l = await left(A); for (const P of both) await P.game(`(${D}.skip(${l - sec}), true)`); };
-    const cab = P => P.game(`(() => { const d = ${R}.data, p = ${R}.lulu.obj.position; return { ph: d.phase, t: d.t, x: p.x, z: p.z, seat: ctx.abroad.status().seat, pals: ${D}.FLY.pals(d.f.k, d.dir).length, mates: (${R}.others ? (${R}.others() || []).length : -1) }; })()`);
+    const cab = P => P.game(`(() => { const d = ${R}.data, p = ${R}.lulu.obj.position; return { ph: d.phase, t: d.t, x: p.x, z: p.z, seat: ctx.abroad.status().seat, pals: ${D}.FLY.pals(d.f.k, d.dir).length, mates: ctx.together.debug.room().mates }; })()`);
 
     for (const P of both) { await P.game(`L3.startRun({ mode: "cruise", quick: true })`); if (!await P.until(`ctx.state === "footRun" || ctx.state === "playing"`, `${P.label}: out`, 90000)) return; await P.game(S.CALM); }
     const h = await F.host(t, A); if (!h) return;
@@ -56,8 +56,9 @@ module.exports = {
     t.check("one take-off: as far on both screens", Math.abs(a.t - b.t) < 3, `${a.t.toFixed(1)} ${b.t.toFixed(1)}`);
     t.check(`side by side (${a.seat} · ${b.seat})`, a.x === b.x && Math.abs(Math.abs(a.z - b.z) - 0.5) < 0.02 && parseInt(a.seat, 10) === parseInt(b.seat, 10) && a.seat !== b.seat, JSON.stringify([a, b]));
     for (const P of both) await P.game(`(${R}.data.t = Math.max(${R}.data.t, 14), true)`); await A.frames(60); await B.frames(30);
-    for (const P of both) t.check(`${P.label} sees her friend in the seat beside her`, await P.game(`(() => { const c = ${R}.set.camera, r = ${R}; let n = 0; r.set.scene.traverse(o => { if (o.isSprite && o.visible) n++; }); return n; })()`) >= 0);
-    if (t.shot) { await t.shot("cabin-A"); if (B.page.screenshot && t.shotPath) await B.page.screenshot({ path: t.shotPath("cabin-B") }); }
+    a = await cab(A); b = await cab(B);
+    t.check("each sees the other in the seat beside her", [[a, b], [b, a]].every(([me, o]) => me.mates.length === 1 && Math.abs(me.mates[0].x - o.x) < 0.05 && Math.abs(me.mates[0].z - o.z) < 0.05), JSON.stringify([a.mates, b.mates, a.z, b.z]));
+    await t.shot("cabin-A"); if (process.env.FT_SHOT) await B.page.screenshot({ path: process.env.FT_SHOT });
     // asleep one by one: it lands when both are
     await use(A, "flight"); await talk(A, `${R}.data.napping === true`, "A: sleeps", "/Sleep/"); await A.frames(60);
     t.check("A sleeps, B is awake: the plane flies on", await A.game(room("tkaCabin")) && (await cab(A)).ph === "seat");
