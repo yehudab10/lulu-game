@@ -282,6 +282,8 @@ module.exports = {
       await g(`(L3.setState("title"), 1)`); await t.frames(30);
       const w = await t.L(`(async () => { const { home } = await import("./js/features/world/home.js"), { env } = await import("./js/features/journey/env.js"), c = __lulu3d.ctx, q = c.world.highway.point(home.park.s, home.park.d, {}); return { site: home.site, off: Math.round(Math.hypot(q.x - home.park.x, q.z - home.park.z)), d: Math.round(home.park.d), sand: +env.sand.toFixed(2) }; })()`);
       t.check("from Tel Aviv to the title: her house is found by the highway, its lawn is grass", w.site === "town" && Math.abs(w.d) < 2000 && w.sand === 0, JSON.stringify(w));
+      const sub = await t.L(`(document.querySelector("#screen") || document.body).innerText`);
+      t.check("▶ PLAY says where she goes on, not \"Start at home\"", /Go on in Tel Aviv/.test(sub) && !/Start at home/.test(sub), sub.slice(0, 120));
     });
   },
 };
