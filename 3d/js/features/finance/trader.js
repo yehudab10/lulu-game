@@ -53,9 +53,10 @@ function drawTape(o) {
 
 css("finShout", `
 #finShout { position: fixed; left: 50%; bottom: calc(14% + env(safe-area-inset-bottom)); transform: translateX(-50%) scale(.8); z-index: 30; opacity: 0;
-  transition: opacity .2s ease, transform .2s ease; pointer-events: auto; touch-action: none; border: 0; border-radius: 999px; padding: 16px 30px;
+  transition: opacity .2s ease, transform .2s ease; pointer-events: none; touch-action: none; border: 0; border-radius: 999px; padding: 16px 30px;
   background: #D84315; color: #fff; font: 900 22px Fredoka, Arial, sans-serif; letter-spacing: .04em; box-shadow: 0 6px 0 #8D2A0B, 0 10px 18px rgba(0,0,0,.3); }
-#finShout.on { opacity: 1; transform: translateX(-50%) scale(1); }
+#finShout.on { opacity: 1; transform: translateX(-50%) scale(1); pointer-events: auto; }      /* (only while it's there: unseen, it went on eating taps in the middle of the screen after the shift) */
+body:has(#finShout.on) #stickZone { visibility: hidden; }
 #finShout.hit { background: #2E7D32; box-shadow: 0 6px 0 #1B5E20; }
 `);
 function shoutEl() {

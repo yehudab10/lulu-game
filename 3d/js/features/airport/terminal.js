@@ -527,9 +527,10 @@ async function duckLine(rt) {
     // the guard zooms to the arch
     const g = A.guard; g.path = null;
     const so = rt.spot("scanOut");
-    const zoom = d.crowd.walkTo(g, so.x + 0.4, so.z, 4.2);
+    // (through the arch to HER side: with the arch between them there was no room for a lens anywhere but on top of her head)
+    const zoom = d.crowd.walkTo(g, so.x + 0.4, so.z, 4.2).then(() => rt.disposed ? null : d.crowd.walkTo(g, 11.1, so.z, 3));
     await rt.walkTo(9.0, -2.4, 3);
-    await rt.walkTo(11.2, -3.6, 2);
+    await rt.walkTo(10.3, -2.65, 2);
     d.crouch = false;
     await zoom;
     g.faceTo = L;
@@ -541,6 +542,9 @@ async function duckLine(rt) {
     if (i === 1) {
         await say(rt, "Officer Segal", D.LINE.pleadGuard, S_GUARD, g);
         g.faceTo = null;
+        await d.crowd.walkTo(g, so.x + 0.4, so.z, 4.2);
+        if (rt.disposed) return;
+        await rt.walkTo(11.2, -3.6, 2);
         await scanner(rt, true);
     } else {
         await rt.walkTo(10.9, -2.65, 2); await rt.walkTo(5.5, -1.9, 3); await rt.walkTo(4.2, -1.2, 2);

@@ -262,7 +262,7 @@ export const EMOJI = {
     "💇‍♀️": "scissors", "🪧": "sign", "🚜": "tractor",
     "🥔": "knish", "🍭": "lollipop", "🍬": "lollipop", "🍞": "bread", "🥯": "bagel", "🍩": "food", "🥨": "food", "🍪": "food", "🧇": "food",
     "🥞": "food", "🍰": "food", "🎂": "gift", "🧃": "cup", "🍷": "cup", "🫖": "coffee",
-    "🏊": "swim", "🏊‍♀️": "swim", "🌊": "swim", "🌀": "swirl", "💅": "polish", "🏈": "ball", "⚽": "ball", "🧸": "gift",
+    "🏊": "swim", "🏊‍♀️": "swim", "🌊": "swim", "🌀": "swirl", "💅": "polish", "🏈": "ball", "🤼": "ball", "⚽": "ball", "🧸": "gift",
     "🐦": "paw", "🐟": "food", "🥒": "pickle", "🍣": "sushi", "🍱": "platter", "🧋": "jug", "🥜": "chips", "🍋": "food", "🧊": "drop", "🛋️": "sit",
     "🥴": "woozy", "💪": "muscle", "🍻": "mugs", "🍫": "brownie", "💊": "pill", "🤕": "hangover", "🐌": "snail",
     "🤤": "drool", "😪": "sleepy", "🫨": "shaky", "🥱": "yawn",

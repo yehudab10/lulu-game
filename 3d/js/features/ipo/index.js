@@ -154,7 +154,7 @@ function render(el) {
         if (L.lockOver) h += `<div class="sk-btns"><button class="btn ipo-sellown">Sell 50 of yours (the funds pay as the shop pays)</button></div>`;
         h += `</div>`;
     } else if (L && L.state === "delisted") h += `<div class="sk-box"><h4>${esc(L.t)}</h4><div>${esc(LINES.delisted[L.why] || "delisted")}</div></div>`;
-    if (m.due > 0) h += `<div class="sk-box"><div>💰 ${m.due} coins waiting (escrow, dividends, buy-outs)</div><div class="sk-btns"><button class="btn ipo-collect">Collect</button></div></div>`;
+    if (m.due > 0) h += `<div class="sk-box"><div>💰 ${m.due} coin${m.due === 1 ? "" : "s"} waiting (escrow, dividends, buy-outs)</div><div class="sk-btns"><button class="btn ipo-collect">Collect</button></div></div>`;
     h += `<div class="sk-box"><h4>📈 Players' shops on the board</h4>`;
     if (!b.length) h += `<span class="sk-fine">Nobody's gone public yet. Window 3 at the Fairness Commission, Gelt Street.</span>`;
     for (const x of b) {
@@ -174,7 +174,7 @@ function render(el) {
         await poll(true); again();
     }));
     el.querySelectorAll(".ipo-mv").forEach(btn => btn.addEventListener("click", async () => { if (!PV.pend || PV.pend.m !== btn.dataset.m) { PV.pend = { m: btn.dataset.m }; return again(); } PV.pend = null; const r = await move(btn.dataset.m, btn.dataset.m === "dividend" ? { coins: 100 } : {}); PV.say = r && r.ok ? "Done. The tape will say what it thinks." : sorry(r); await poll(true); again(); }));
-    const c = el.querySelector(".ipo-collect"); if (c) c.addEventListener("click", async () => { c.disabled = true; const r = await collect(); PV.say = r && r.ok ? `+${r.coins} coins.` : "Not now."; await poll(true); again(); });
+    const c = el.querySelector(".ipo-collect"); if (c) c.addEventListener("click", async () => { c.disabled = true; const r = await collect(); PV.say = r && r.ok ? `+${r.coins} coin${r.coins === 1 ? "" : "s"}.` : "Not now."; await poll(true); again(); });
     const so = el.querySelector(".ipo-sellown"); if (so) so.addEventListener("click", async () => { so.disabled = true; const r = await sell(L.t, 50);          // (a double tap sold a hundred)
         PV.say = r && r.ok ? `Sold 50 to the funds: ${r.paid} now, ${r.later} as the shop pays.` : sorry(r); await poll(true); again(); });
 }
