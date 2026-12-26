@@ -170,7 +170,8 @@ module.exports = {
     await inCar(t);
     if (await g(`ctx.town.active`)) { await g(`ctx.town.leave("quiet")`); await t.until(`!__lulu3d.ctx.town.active`, "back on the highway", 20000); }
     await setSave(`m.shared.update(s => { s.parkingUnlocked = true; });`);
-    await g(`ctx.exits.debug.restAhead(320)`);
+    // (she's back at her town's own exit, and the next rest area is a drive away: up to it, its lot is built when she's near)
+    await g(`(() => { const r = ctx.world.road, s = ctx.exits.debug.restAhead(320) - 320, p = r.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);
     if (!await t.until(`__lulu3d.ctx.parking.debug.courses().length > 0`, "a rest area's 🅿️ course", 30000)) return;
     await g(`ctx.parking.debug.toBox()`);
     if (!await t.until(`__lulu3d.state === "parking" && __lulu3d.ctx.parking._debug.phase === "drive"`, "the challenge's level 1", 30000)) return;
