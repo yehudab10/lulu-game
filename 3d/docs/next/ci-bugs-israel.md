@@ -70,31 +70,198 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 53. **The same at the highway's school (every one of them), at the plane in front of the hotel, and at Kumquat Park's Visitor Center, Keynote Hall and Atrium**: the walls had a gap at the door, and the lens went in. (`foot/street.js`, `campus/build.js › doorSolid`; every `doorsweep-…` test now looks, after every door, whether she is in the picture)
 
 54. **On a phone set to German (Spanish, Arabic …) sums in a row went wrong**: four tips of 900 read 900, 1.800, 900, 1.800, and "1,500" stood beside "1.500". The game speaks English, so do its numbers. (every `toLocaleString()`, `hud.js › mergeText`)
+55. **Every time home stood somewhere else (a lap on, back from Lakewood) one more Lulu went on living in the house that was gone**: her bones and dress worked out every frame, with the whole house, for the rest of the day. The longer the evening the slower the phone. (`world/home.js › dropHome`; test `leakstown`)
+56. **On Shabbos and Yom Kippur a man with a flat phoned Chaverim and Lulu got 15 coins for calling them; Ima picked up her phone to talk about a sweater.** Now only somebody hurt needs help on those days (Hatzalah), and Ima doesn't answer. (`community/scenes.js › carsOut`, `community/party.js`, `community/calls.js`; test `community`)
+57. **On a phone the way to a place broke off**: "a plane from JFK first: leave…", with room beside it. The whole line is there now, in two rows. (`together/pointers.js`; test `together`)
+58. **Drivers' honks at her and the police siren's yelp were never heard, and while one should have sounded every other sound round her stood still** (louder / nearer stopped changing): a sound that is cut short was told to stop before it started. (`spatial.js › bind`; test `feel`)
+
+55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs.
 
 How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
 
 ## Feature by feature (played how · found)
 | feature | played | found |
 |---|---|---|
-| airport | JFK end to end on a phone: her car parked off the highway, check-in, security, passport, gate, home again with Ima · every ✋ in the terminal (32) and Ben Gurion's hall with random answers · pulled out in the middle of each | 12, 16 |
-| arrivals | landing at home and in Israel, Ima at the doors | nothing |
 | abroad | tickets, missed, standby, deported, stowed away, reload at every step, 0 coins (the way home is always free) | 1, 2, 8, 12, 13 |
-| hotel | lobby (46 ✋), the plane, the room (service, robe, window, night, breakfast), the pool, the lift, leaving in the robe, landscape phone | nothing |
-| ilhotel | all five houses, the desk on Shabbos and Yom Tov, reload in each | 7 |
-| telaviv | every ✋ on the street to its end, sunbeds, wall, fountain, scooter (hop off, doors, sitting, sand), ten corners by day / night / rain / Shabbos | 11, 15 |
-| jerusalem | every ✋ on the street to its end, tour, shuk, the wall, ten corners by day / night / snow / Shabbos, reload | 6, 7, 11 |
-| ilstreet | stands, shops, snowman, sneaking, interrupted | nothing |
-| ilbeach | chairs business on a phone, interrupted | 16 |
-| iltrouble | station, sergeant, scrubbing, every answer | 7 |
-| guys | calls, carrying, posts: read + the tests | nothing |
-| misrad | every ✋, his chair, pulled out | nothing left after 7 |
-| km101 | every ✋, the meal, reload inside | 7 |
+| accounts | its page alone, without a server | nothing |
+| adspend | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| airport | JFK end to end on a phone: her car parked off the highway, check-in, security, passport, gate, home again with Ima · every ✋ in the terminal (32) and Ben Gurion's hall with random answers · pulled out in the middle of each | 12, 16 |
+| alive | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| animals | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| apps | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| appschool | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| arcade | every machine started, paused in the middle, 🆘, Shabbos coming in · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 45 |
+| arrivals | landing at home and in Israel, Ima at the doors | nothing |
+| artblock | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| atmos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bank | 16 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| banter | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bigidea | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bigjobs | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bigshot | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bossnap | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| broadway | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bugreport | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bunker | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| buzz | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| calm | with every page of the phone at 320 and 390 wide | nothing |
+| cameos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| cameras | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| campus | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| carcare | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| cardoors | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| careers | 36 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| cars | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| casino | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| chopper | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| cinema | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| cityhall | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| clothes | the shop, every ✋; what she wears in every room · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 46 |
+| coach | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| comedy | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| community | Yom Kippur and Shabbos on the street, fifteen weeks of them by the clock · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 56 |
+| computer | 15 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| coney | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| coneypark | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| connect | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| corporate | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| crime | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | deadsea | floating, mud, paper, kiosk, reload | 7 |
-| rental | both ways on a phone, upright and wide, every stop, reload on the road and at the desk, Shabbos | 3, 4, 5, 10 |
-| sherut | all routes, pulled into it from the middle of every ✋ in both cities, taken out of it | 9 |
-| onpaper | Kobi, the columns, moving in, the elevator and the tank on a phone, left alone, pulled out | 7 |
-| sem | main house and dorm, every ✋, Shabbos | 7 |
+| dealers | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| decor | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| dina | the whole evening on a phone: the sisters, the bus, the race, the porch, every thing in her room, the tablet, the pause | 44 |
 | dinner | What There Is: the long meal to its end, pulled out | nothing |
+| dmv | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| drlulu | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| dualsense |  |  |
+| earn | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| estate | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| evil | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| exits | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| family | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| farm | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| fedprison | every ✋ of the yard · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| feds | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| feel | which sounds still run after a room, a vehicle and an arrest · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 58 |
+| finance | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| foot | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| fresh |  |  |
+| friends | its page from the phone and the title, alone | nothing |
+| fuel | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| gala | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| gallery | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| garage | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| gone | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| goodfor | the desk, the box at the bank, the permit, the coffee: as ✋ of their rooms | nothing |
+| guys | calls, carrying, posts: read + the tests | nothing |
+| hands |  |  |
+| heist | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| highlife | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| highwaylook | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| homes | about 94 homes of Midwood walked through, every ✋; what they hold in memory · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 34, 46 |
+| horizon |  |  |
+| hotel | lobby (46 ✋), the plane, the room (service, robe, window, night, breakfast), the pool, the lift, leaving in the robe, landscape phone | nothing |
+| houseitems | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| hungry | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| hustle | seven jobs, each broken off by getting out, 🆘, going home, an arrest, the pause · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| ilbeach | chairs business on a phone, interrupted | 16 |
+| ilhotel | all five houses, the desk on Shabbos and Yom Tov, reload in each | 7 |
+| ilstreet | stands, shops, snowman, sneaking, interrupted | nothing |
+| iltrouble | station, sergeant, scrubbing, every answer | 7 |
+| impound | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| install | its row in the Menu, looked at only (a real phone installs it) | nothing |
+| insure | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| interiors | the bar, the school, the hospital, the precinct, the bank: every ✋ to its end; a map of where her feet can go in every room · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 31–34, 46 |
+| ipo | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| jerusalem | every ✋ on the street to its end, tour, shuk, the wall, ten corners by day / night / snow / Shabbos, reload | 6, 7, 11 |
+| jewels | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| journey | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| km101 | every ✋, the meal, reload inside | 7 |
+| kugel | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| landlady | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| landmarks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| lanes | every ✋ of the room, paused in the middle, 🆘, Shabbos coming in | 45 |
+| latelulu | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| law | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| life | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| looktest | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| lottery | a card bought and scratched with a finger, kept, left | nothing |
+| lulu | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| manhattan | every ✋ of its streets to the end; the way in and out · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 29 |
+| market | every ✋ of the makolet, bought, paused, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| memory | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| meta | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| misrad | every ✋, his chair, pulled out | nothing left after 7 |
+| missing | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| moves | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| multiplayer | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| native | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| netping | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| nozoom | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| onegame | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| oneinch | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| onpaper | Kobi, the columns, moving in, the elevator and the tank on a phone, left alone, pulled out | 7 |
+| openworld | the hunts and the time trial in Israel, Coney and Manhattan, on foot | 43 |
+| outwork | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| parking | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| partners | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| party | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| perks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| pets | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| phone | every page and every button of it pressed in Midwood, Coney, Manhattan, Jerusalem and on the road, and the answers read · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 40, 41 |
+| phonestore | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| pins | every place on the map asked for its direction, from every town; every pin walked to · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 35 |
+| places | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| play | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| playershops | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| power | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| props | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| purpose | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| qtrain | the Q's car at both ends, every ✋ · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| react | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| realestate | the realtor's and a house for sale, every ✋ · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| regulars | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| rental | both ways on a phone, upright and wide, every stop, reload on the road and at the desk, Shabbos | 3, 4, 5, 10 |
+| repairs | with tampering: the crews come after she was away | nothing |
+| richcrime | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| rides | bus, ambulance, ice cream truck, truck, police car, each left by foot, home, 🆘, arrest, a town, a flight, the phone; what still sounds afterwards · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 58 |
+| roadevents | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| roadster | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| robbery | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| roll | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| route | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| ruckus | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| scandal | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| seasons | the whole year in Midwood, 20 days and evenings: stalls, sukkahs, menorahs, the parade, the groups, the van | 56 |
+| secretary | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| secrets | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| sem | main house and dorm, every ✋, Shabbos | 7 |
+| shabbos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| sherut | all routes, pulled into it from the middle of every ✋ in both cities, taken out of it | 9 |
+| shops | the pizza shop and the bakery, every ✋; Shabbos coming in · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 46 |
+| shul | every ✋, paused in the middle · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| soldiers | the three scenes on Yaffo and Ben Yehuda, left in the middle by 🆘, phone, home | nothing |
+| stocks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| storefronts | every shop front of the seven towns: its ✋ can be walked to · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| streets | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| subway | the hall, the platform, the car, the old station: every ✋; the random player rode it · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| tamper | the four things on the street, then away to Lakewood and back · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| telaviv | every ✋ on the street to its end, sunbeds, wall, fountain, scooter (hop off, doors, sitting, sand), ten corners by day / night / rain / Shabbos | 11, 15 |
+| timessq | the schmaltz and the dreidel shop, and every ✋ on the square · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| together | the way to a place, at 320, 390, 844 and 1280 wide | 57 |
+| town | every street of every town walked by a bot, every ✋ reached; in and out by every road · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 27–30 |
+| trade | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| underworld | the Fixer's jobs broken off five ways | nothing |
+| unstuck | 🆘 in the middle of every ✋ of 13 rooms and of seven road jobs · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| usables | with every ✋ of the rooms · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | useit | with Israel's seats | 11 |
+| vanish | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| wallst | every ✋ of its 12 rooms · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| weave | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| whatsnew | its card from the title and the Menu, at 320, 390, 568 and 844 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| works | 11 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| world | a first start with an empty save on a phone; her porch, the car; home built again and again · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 55 |
+| wrecks | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| yacht | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| yeshiva | every ✋ of the room | nothing |
 
-Not yet: accounts, adspend, alive, animals, apps, appschool, arcade, artblock, atmos, bank, banter, bigidea, bigjobs, bigshot, bossnap, broadway, bugreport, bunker, buzz, calm, cameos, cameras, campus, carcare, cardoors, careers, cars, casino, chopper, cinema, cityhall, clothes, coach, comedy, community, computer, coney, coneypark, connect, corporate, crime, dealers, decor, dina, dmv, drlulu, dualsense, earn, estate, evil, exits, family, farm, fedprison, feds, feel, finance, foot, fresh, friends, fuel, gala, gallery, garage, gone, goodfor, hands, heist, highlife, highwaylook, homes, horizon, houseitems, hungry, hustle, impound, install, insure, interiors, ipo, jewels, journey, kugel, landlady, landmarks, lanes, latelulu, law, life, looktest, lottery, lulu, manhattan, market, memory, meta, missing, moves, multiplayer, native, netping, nozoom, onegame, oneinch, openworld, outwork, parking, partners, party, perks, pets, phone, phonestore, pins, places, play, playershops, power, props, purpose, qtrain, react, realestate, regulars, repairs, richcrime, rides, roadevents, roadster, robbery, roll, route, ruckus, scandal, seasons, secretary, secrets, shabbos, shops, shul, soldiers, stocks, storefronts, streets, subway, tamper, timessq, together, town, trade, underworld, unstuck, usables, vanish, wallst, weave, whatsnew, works, world, wrecks, yacht, yeshiva
