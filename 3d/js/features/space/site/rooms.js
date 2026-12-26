@@ -2,7 +2,7 @@
 // Mission control's window is the real one: the place outside is drawn behind the room (features/subway/window.js), so the ship on the pad, the count and the launch are the ones everybody else sees.
 import * as THREE from "three";
 import { models } from "../../../models.js";
-import { ctx, on, emit, hook, pick } from "../../../core/ctx.js";
+import { ctx, emit, hook, pick } from "../../../core/ctx.js";
 import { save3d, saveSoon } from "../../../core/save.js";
 import { defineInterior } from "../../interiors/engine.js";
 import { canvasPlane } from "../../interiors/fx.js";
@@ -113,6 +113,6 @@ export let enterRoom = () => {};
 export function wireRooms(run, save) {
     R = run; S = save; const open = () => !clock.rest(), at = D => { const f = R.f, a = f.w(D.x + D.nx * 1.2, 0, D.z + D.nz * 1.2, new THREE.Vector3()), b = f.w(D.x, 0, D.z, new THREE.Vector3()), nx = (a.x - b.x) / 1.2, nz = (a.z - b.z) / 1.2; return { x: a.x, z: a.z, ux: nz, uz: -nx, nx, nz, door: { x: b.x, z: b.z } }; }, here = () => R.S && ctx.foot && ctx.foot.active && ctx.foot.pos && R.D < 260 && !R.quiet();
     const enter = enterRoom = D => { if (ctx.state !== "footRun" || !R.S) return; if (!open()) { const o = ctx.foot.obj; if (o && ctx.foot.say) ctx.foot.say(o, D.l.closed, 3); return; } const F = at(D), n = ctx.world.highway.nearest(F.x, F.z, R.f.s, {}); emit("space:enter", { room: D.room }); ctx.foot.handoff(D.room, { s: n.s, d: n.d, side: Math.sign(n.d) || -1 }); };
-    on("boot", () => { if (!ctx.foot || !ctx.foot.addSpot) return; for (const D of DOORS) { const spot = { r: 2.6, door: true, short: "ENTER", pos: () => (here() ? at(D) : null), label: () => (open() ? "🚪 " + D.l.name : `🔒 ${D.l.name} · closed`), act: () => enter(D) }; Object.defineProperty(spot, "walkIn", { get: () => (open() ? { id: D.room } : null) }); ctx.foot.addSpot(spot); } });
+    if (ctx.foot && ctx.foot.addSpot) for (const D of DOORS) { const spot = { r: 2.6, door: true, short: "ENTER", pos: () => (here() ? at(D) : null), label: () => (open() ? "🚪 " + D.l.name : `🔒 ${D.l.name} · closed`), act: () => enter(D) }; Object.defineProperty(spot, "walkIn", { get: () => (open() ? { id: D.room } : null) }); ctx.foot.addSpot(spot); }
     let wt = 0; hook("hud", dt => { if ((wt -= dt || 0.03) > 0 || !here()) return; wt = 0.5; const p = ctx.foot.pos; for (const D of DOORS) { const F = at(D), reg = ctx.interiors && ctx.interiors[D.room]; if (reg && reg.warm && Math.hypot(F.x - p.x, F.z - p.z) < 24) reg.warm(); } });
 }
