@@ -44,6 +44,8 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 
 **A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 5,200 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck, and in the last 1,300 no "undefined", "NaN" or unfilled {word} on the screen.
 
+Reloads: 31 at random moments (driving, on foot, a few in rooms; three screen sizes), the whole save compared before and after: coins the same every time, nothing lost.
+
 Cross-checks over the whole game's code (without `space`), all clean unless a fix above says otherwise: services and members that don't exist, events and event fields nobody sends, states that don't exist, exports, hooks nobody runs, badges and counters nobody counts, {placeholders} nobody fills, delayed actions that don't check whether she is still there.
 
 ## Every feature folder
@@ -73,7 +75,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | buzz | not yet |
 | calm | not yet |
 | cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22 |
-| cameras | the ladder (mail, late, summons, court, warrant, arrest) read through and followed, not driven through by hand |
+| cameras | driven past on Ocean Parkway, twice in her own car (a ticket each time) and once in a stranger's (a flash, no ticket): nothing wrong. The ladder after it only read |
 | campus | not yet |
 | carcare | by hand on a Tuesday: the wash, the body shop, tires, the muffler, Gas & Gossip: in, one Back, out; three crashes = three dents: played, nothing wrong |
 | cardoors | not yet |
