@@ -15,6 +15,7 @@ import { beacon, hideBeacon } from "../openworld/marks.js";
 import { kerbAt } from "../places/out.js";
 import { VALET } from "./data.js";
 import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, payJob } from "./common.js";
+import { solidProps, along } from "../town/props.js";
 
 const PAINT = ["#37474F", "#ECEFF1", "#1A237E", "#4A148C", "#B71C1C", "#212121", "#C0A060"];
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -40,13 +41,15 @@ function podiumMesh() {
     for (const ry of [0, Math.PI]) { const s = new THREE.Mesh(geo, m); s.position.set(0, 1.45, ry ? -0.02 : 0.02); s.rotation.y = ry; g.add(s); }
     return g;
 }
+const solid = solidProps();      // (she stood in the middle of it, the sign through her head)
 function podiumTick() {
     const want = open() ? podiumAt() : null;
-    if (!want) { if (VA.podium) VA.podium.removeFromParent(); return; }
+    if (!want) { solid.clear(); if (VA.podium) VA.podium.removeFromParent(); return; }
     if (!VA.podium) VA.podium = podiumMesh();
     VA.podium.position.set(want.x, 0, want.z);
     VA.podium.rotation.y = Math.atan2(want.sp.ux, want.sp.uz);
     if (!VA.podium.parent && ctx.scene) ctx.scene.add(VA.podium);
+    { const r = VA.podium.rotation.y; solid.set(`${want.x.toFixed(1)}:${want.z.toFixed(1)}`, along(want.x, want.z, Math.cos(r), -Math.sin(r), 0.8, 0.26)); }
 }
 const near = (p, r) => { const f = onFoot() ? ctx.foot.pos : null; return f && p && Math.hypot(p.x - f.x, p.z - f.z) < r; };
 const podiumSpot = {

@@ -24,6 +24,7 @@ module.exports = {
           const w = (${where})(T.townDebug, P, c, X.placesDebug, H, Y.yardDebug, W.fountainDebug); if (!w) return null; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(w.px - w.x, w.pz - w.z); return w; })`);
       if (!t.check(`${name}: there is one here`, !!at)) return;
       await t.frames(8);
+      for (let i = 0; i < 12 && (await label()) !== lab; i++) await t.frames(4);          // (what is in reach is looked for a few times a second, not every frame)
       t.check(`facing ${name}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
       const n0 = await t.L(`(window.__useN["${evt}"] || 0)`);
       await t.key("e");
@@ -60,6 +61,7 @@ module.exports = {
           F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(b.x - x, b.z - z); return { id: b.id, x: b.x, z: b.z }; })()`);
       if (!t.check(`${name}: there is one`, !!b)) return;
       await t.frames(8);
+      for (let i = 0; i < 12 && (await label()) !== lab; i++) await t.frames(4);          // (what is in reach is looked for a few times a second, not every frame)
       t.check(`facing ${name}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
       await t.key("e");
       if (!await t.until(`!!__lulu3d.ctx.useit.sitting`, `she sits: ${name}`, 10000)) return;
