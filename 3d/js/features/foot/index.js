@@ -2823,7 +2823,7 @@ function hud() {
         if (!chaseEl) { chaseEl = document.createElement("div"); chaseEl.className = "foot-chase"; H.hudSlot("center").appendChild(chaseEl); H.objective(chaseEl, { prio: H.OBJ.chase, id: "footchase" }); }
         const gp = clamp(ch.dist / 32, 0, 1);
         const col = gp > 0.6 ? "#7CFC4F" : gp > 0.3 ? "#FFD740" : "#FF5252";
-        chaseEl.innerHTML = `🚨 COP CHASING — RUN! ⚡ <small>${glyph("boost")} sprint</small><div class="meter"><i style="width:${(gp * 100).toFixed(0)}%;background:${col}"></i></div>${chaseLine(ch)}`;
+        chaseEl.innerHTML = `🚨 COP CHASING — RUN! ⚡ <small>${input.device === "touch" ? "stick all the way" : `${glyph("boost")} sprint`}</small><div class="meter"><i style="width:${(gp * 100).toFixed(0)}%;background:${col}"></i></div>${chaseLine(ch)}`;
     } else if (chaseEl) { chaseEl.remove(); chaseEl = null; }
 }
 

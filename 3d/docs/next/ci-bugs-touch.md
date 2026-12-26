@@ -60,6 +60,14 @@ presses anything at the wrong moment, and the game's own test stories played aga
 50. In the Loft and on the Chutzpah floor the room's name plate lay on Lulu's head: it followed the objective line, which had hopped under the window. The plate goes by its own rule, never lower than her hair; a window wider than the screen isn't a sign (`hud.js`).
 51. Sneaking in a house on a phone: the meter showed the pepper spray's 🌶️ as the button for "crouch" (hers says SNEAK), and its bar stuck out of its box (`homes/house.js`, check in `homes`).
 52. Up to four answers are all there to see: since the squashed-answers fix (34) "Maybe later" at the King Dovid's desk was under the fold (`core/dialog.js`; `hotel2`).
+53. **⚠️ TV mode switched on in a phone held sideways: a long question filled the box and the answers under it had no height: nothing to press, no way out.** On a phone the TV layout keeps the phone's type; on a real TV a long line steps down too; and whatever the sizes, the question gives way before the answers do (`core/dialog.js`; `dialoglong` in TV mode at four sizes, 7 px → 64 px and more).
+54. The Potato Cellar on a phone, standing: the comedian's words lay on the stick and on LEAVE. They stand between the thumbs (sideways) / over them (upright); the theatres' halls share the caption (`broadway/watch.js`; check in `comedy`).
+55. A police chase on foot on a phone: "NITRO sprint", a button that isn't there. It says "stick all the way" (`foot/index.js`; check in `footbounds`).
+56. TV mode on a phone: the title's pictures lay on "Garage" and "Scrapbook", the menu's tabs read "Gar…" (`style3d.css`; `notch` at four sizes).
+57. A new run starting where another car of hers was left: the lens took that car for a truck behind her and sat in Lulu's hair through the countdown (`core/camera.js › trafficClip`; check in `lenstraffic`).
+58. **Many hands on a phone: "Let go" lay on HEAVE (sideways), on the stick and on ROLL (upright): she pulled, and let go of the rope.** The ring and "Let go" stand beside / above the stick, the words and the bar up top (`hands/hud.js`; check in `hands`).
+59. The bunker's periscope sideways: what she sees was written over the stick and DONE (`bunker/scope.js`; check in `bunker`). Both found by a new watcher that plays every story as a touch phone and reports what lies on a button; `scripts/lib/thumbs.js` is the same question for a test.
+60. Somebody far away in a shop spoke in letters 6 px tall on a sideways phone ("No dogs! Health department!"): a bubble doesn't shrink below a readable size (`interiors/fx.js`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 

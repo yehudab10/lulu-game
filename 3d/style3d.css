@@ -1157,6 +1157,12 @@ body.tv #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 22px; paddi
 body.tv #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 22px; }
 body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 84px; }
 body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 34px; }
+/* (TV mode on a phone — it is one tap in the settings: the tiles' pictures lay on their words, the tabs read "Gar…") */
+@media (max-height: 540px), (max-width: 600px) {
+    body.tv.title-mode #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 14px; } body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 20px; }
+    body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 52px; } body.tv .tsub-tab { font-size: 14px; padding: 6px 4px; } body.tv .tsub-tab .ie { display: none; }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) { body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { display: none; } }
 body.tv #screenCard.home-card .tile.hero { min-height: 116px; } body.tv #screenCard.home-card .tile.hero .t-l { font-size: 46px; }
 @media (min-aspect-ratio: 5/4) { body.tv.title-mode #screenCard.home-card { width: min(640px, 40vw); } }
 @media (prefers-reduced-motion: reduce) {
