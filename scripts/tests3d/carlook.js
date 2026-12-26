@@ -18,11 +18,11 @@ module.exports = {
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game;
-    // TAILLIGHTS AT THE BACK, on the body (the van, the town minivan and Chaverim's van had them in the middle, a red plate out of each side: ci/bugs-israel)
+    // TAILLIGHTS AT THE BACK, on the body (the van, the town minivan and Chaverim's van had them in the middle, a red plate out of each side: ci/bugs-israel; a very round tail, Avigail's, has them at 75 %)
     { const fs = require("fs"), dir = require("path").join(__dirname, "../../3d/assets"), bad = [], files = fs.readdirSync(dir).filter(f => /^carlook_.*\.glb$/.test(f)); let n = 0;
       for (const f of files) { const b = fs.readFileSync(require("path").join(dir, f)), j = JSON.parse(b.toString("utf8", 20, 20 + b.readUInt32LE(12))); let back = 0, lamp = -Infinity;
         for (const m of j.meshes) for (const p of m.primitives) { const a = j.accessors[p.attributes.POSITION]; back = Math.min(back, a.min[2]); if (/Taillight/.test((j.materials[p.material] || {}).name)) { n++; lamp = Math.max(lamp, a.max[2]); } }
-        if (lamp !== -Infinity && lamp > back * 0.8) bad.push(`${f}: lamps at ${lamp.toFixed(2)}, the back at ${back.toFixed(2)}`); }
+        if (lamp !== -Infinity && lamp > back * 0.7) bad.push(`${f}: lamps at ${lamp.toFixed(2)}, the back at ${back.toFixed(2)}`); }
       t.check("every car's taillights are at its back", n >= 30 && !bad.length, `${n} looked at ${bad.join(" · ")}`); }
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "footRun" || __lulu3d.state === "playing"`, "a run starts", 60000)) return;
