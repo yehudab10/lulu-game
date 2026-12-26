@@ -544,7 +544,7 @@ function openCard() {
     btns.push({ id: "unstuckBack", label: "↩ Back", cls: "ghost", action: () => showPauseMenu() });
     const body = no ? no : cd ? `One moment — you can use it again in ${cd} s.`
         : `Lulu goes ${where} — the nearest spot that's surely clear. Nothing else changes: coins, hearts, a wanted level or a job's clock stay just as they are.`;
-    H.showScreen(`<div class="pause-menu unstuck-card"><h2>🆘 Stuck?</h2><p>${body}</p></div>`, btns, { onBack: () => showPauseMenu(), cls: "pause-card" });
+    H.showScreen(`<div class="pause-menu unstuck-card"><h2>🆘 Stuck?</h2><p>${body}</p></div>`, btns, { onBack: () => showPauseMenu(), onPause: resume, cls: "pause-card" });
 }
 addMenuItem("pause", {
     id: "unstuck", order: 8, group: "main",
