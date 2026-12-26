@@ -44,7 +44,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 30. **Bar stools** (the hotel's, the bowling alley's): she sat with her lap through the top. **The yacht's bed and both its sofas' end seats** threw her off after a blink (a long thing only let go if its middle was near). In the prison's visiting room the ✋ was for the agent's own chair, with him in it: gone, and no seat offers itself any more while somebody sits there. **The pool's loungers**: her feet came out underneath (`seats`).
 31. **The casino's host** turned see-through while he was the one talking to her at the private table.
 
-32. **Shut on Yom Tov, but the door said Shabbos.** On a weekday Yom Tov (Pesach, a Tuesday) some 35 shut doors, signs and people said "Closed for Shabbos". Now they say Yom Tov, and Yom Kippur on Yom Kippur (`seasons/restword.js`; Israel already had its own). Check in `seasons`.
+32. **Shut on Yom Tov, but the door said Shabbos.** On a weekday Yom Tov (Pesach, a Tuesday) some 35 shut doors, signs and people said "Closed for Shabbos". Now they say Yom Tov, and Yom Kippur on Yom Kippur; the subway's ticket booth and the hotel's pool too (`seasons/restword.js`; Israel already had its own). Check in `seasons`.
 33. **"Opens tomorrow" on the first day of a two-day Yom Tov.** It doesn't open tomorrow. The door now names the first real day; a day-and-night shop says "opens after Yom Tov". Check in `storefronts`.
 34. **The Sunday farmers' market stood on a Yom Tov Sunday.** It rests now. (No check of its own: only read and changed.)
 35. **Coney's gulls and ship ran a thousand times too fast.** The clock counts milliseconds and was read as seconds: 18 of 22 gulls changed their post within 1.2 seconds, the ship crossed the horizon in about a second. Now 1 of 22, and the ship takes its 20 minutes. Check in `coneylife`.
@@ -64,6 +64,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - City Hall, the DMV and the courthouse work on Shabbos and Yom Tov. No document says they shouldn't, so it is left as it is: the owner's word.
 - Read for the whole game, nothing wrong: every event somebody waits for has a sender and brings what the listener needs; every badge counts something that is really counted; every button drawn is wired; every place a map button names exists.
 - Every ✋ on the streets of Midwood, Lakewood and Manhattan (Midwood's and Lakewood's 185 shop doors one by one, on a Tuesday): each one answers. Not done this way: Coney, Tel Aviv, Jerusalem.
+- Which doors open on Shabbos and on Yom Tov (Midwood, Lakewood, Manhattan): only the police, the courthouse, the hospital, the shul, the yeshiva, City Hall and the DMV.
+- **New Year's Eve, live:** the whole game with a New York clock from 11:58 pm on December 31 over midnight in Times Square: the count, the ball, 2027 on every screen, no error. Reopened on January 1, 2 and 3: the streak goes on 1, 2, 3, 4, each day paid once.
 
 ## Every feature
 
