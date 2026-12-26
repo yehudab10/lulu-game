@@ -52,6 +52,7 @@ that doesn't exist in the running game, events nobody sends.
 44. **A controller on an upright phone: its chip lay on the title's logo** once the coins had six digits. By eye, 390, 360 and 320 px wide.
 45. **Going public: stuck for good at Window 3.** The app shut (or the police) between paying for Form G-1 and choosing an auditor: Gittel said "the audit first" for ever, and no auditor came. The same if she gave up the shop she had filed for. And a lawyer or auditor who was paid just before she was called away charged again. Each step now goes on where it was. Test `ipo`.
 46. **Paid, and called away in the middle of the answer: the coins were gone and nothing was hers.** Looked for in every feature; put right where it is real money: the dean's gift (up to 12,000) and his second building (5,000), the evening at Tushla's lot (2,500; also lost by any reload that evening, now her name stays on the list until the drive), the two agents (paid, and the file stayed open), the votes on the boardwalk, the landlady's answers, the spoons; and the errand in Saadia's chair, where it was her PAY that got lost. Left: things of 60 coins and less. Tests `richcrimecousin`, `roadstereve`; the others by reading, their own tests run.
+47. **Coins without end at the house called Seconds.** Her own evening upstairs pays (up to 1,800), then Mr. Swain says two lines, and only then was the evening over. The app shut on those lines: he let her back in, and paid again, as often as she liked; and a knock at the door could be shut away the same way. How it ends is settled once now, the takings too. Test `hungryup` (without the fix 1,800 for 900). Looked for in every feature: nowhere else.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -153,7 +154,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | horizon |  |  |
 | hotel |  |  |
 | houseitems | 26 Dec: random players with a full bag; the chip in rain | words cut off on a phone |
-| hungry |  |  |
+| hungry | 26 Dec: her own evening upstairs, called away on the last lines and back | 47 |
 | hustle |  |  |
 | ilbeach |  |  |
 | ilhotel |  |  |
@@ -231,7 +232,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | sherut |  |  |
 | shops | 25 Dec: bakery left in the middle of every ✋, pizza in and out by day and night | nothing wrong |
 | shul | 25 Dec: left in the middle of every ✋ | nothing wrong |
-| soldiers |  |  |
+| soldiers | 26 Dec, Tel Aviv, 390x844, by finger: caught twice on a scooter (the warning, the bench), every answer of the post, the falafel and the bag, the title in the middle of a talk | nothing wrong |
 | stocks |  |  |
 | storefronts | 25 Dec: every front door in both towns, cut off by leaving, the title, an arrest; day and night | nothing new |
 | streets |  |  |
