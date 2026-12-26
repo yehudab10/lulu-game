@@ -132,6 +132,8 @@ css("dealers-config", `
 #screenCard.card.tsl-card > .tsl { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); }
 #screenCard.card.tsl-card > .menu { position: static !important; flex: none; margin: 6px 0 0 !important; padding: 0 !important; background: none !important; }
+/* (the car stays in the picture while she goes through paint and wheels: on a phone's side it had scrolled away) */
+@media (min-width: 561px) { .tsl-body > :first-child { position: sticky; top: 0; } }
 body.tv .tsl-stage { height: 260px; }
 body.tv #screenCard.card.tsl-card { width: min(1200px, calc(100vw - 80px)); } body.tv .tsl-model { font-size: 48px; } body.tv .tsl-opts .btn { font-size: 18px; padding: 10px 16px; } body.tv .tsl-sum b { font-size: 36px; }
 `);

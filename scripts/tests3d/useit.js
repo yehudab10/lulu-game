@@ -165,6 +165,8 @@ module.exports = {
           F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = m.wH(Math.PI / 2); return true; })`);
         if (t.check("Lakewood has its lake", ok)) {
           await t.frames(6);
+          // (a goose that has wandered up is nearer than the water: a moment, and she turns to the lake again)
+          for (let i = 0; i < 40 && (await label()) === "🍞 FEED THE GEESE"; i++) { await t.L(`import("./js/features/town/life.js").then(m => { for (const q of m.LIFE.geese) if (Math.hypot(q.obj.position.x - __lulu3d.ctx.foot.pos.x, q.obj.position.z - __lulu3d.ctx.foot.pos.z) < 30) { q.mode = "graze"; q.calmT = 60; q.x = q.obj.position.x += 60; if (q.home) q.home.x += 60; } return true; })`); await t.frames(6); }
           t.check("at the water's edge facing the lake: 🪨 SKIP A STONE", (await label()) === "🪨 SKIP A STONE", String(await label()));
           const n0 = await t.L(`import("./js/features/useit/lake.js").then(m => m.lakeDebug.SAVE.skips)`);
           await t.key("e");
