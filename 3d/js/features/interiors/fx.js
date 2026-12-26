@@ -180,7 +180,7 @@ hook("prerenderView", (dt, cam) => { for (const B of LIVE) { if (B.set.camera ==
 export class Bubbles {
     constructor(set) { this.set = set; this.list = []; }
     /** say(text, anchorObj | Vector3, secs, {color, bg, yOff}) */
-    say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false, hideOff = false } = {}) {
+    say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false, hideOff = false, answer = false } = {}) {
         // 🎬 its *stage directions* are played on the speaker (a gesture, a sound + a drawn burst), never written —
         // a whisper is a smaller italic bubble with a dashed edge, a yell a bigger one, a song gets notes (core/showit.js)
         const raw = String(text), st = stage(raw, at, { lulu: !!cap });
@@ -235,7 +235,7 @@ export class Bubbles {
         sp.scale.set(sw, sw * c.height / W, 1);
         sp.renderOrder = 10;
         this.set.add(sp);
-        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, text: raw.slice(0, 80), shown: String(text).slice(0, 80), tailF: 0.5 };
+        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, answer, text: raw.slice(0, 80), shown: String(text).slice(0, 80), tailF: 0.5 };
         b.repaint = tf => { paint(tf); tex.needsUpdate = true; b.tailF = tf; };
         this.list.push(b);
         if (!fontsReady) fontWaiters.add(() => {
@@ -513,8 +513,8 @@ export class Bubbles {
             b.t -= dt;
             const p = b.at.isVector3 ? b.at : b.at.position;
             const rise = Math.min(1, (b.life - b.t) * 6);
-            b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z);
             b.gone = this.away(b, cam);
+            if (!this.aside(b, cam)) b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z);
             this.fit(b);
             this.layout(b, i, dt);
             b.card = this.offCard(b, cam);
@@ -540,15 +540,24 @@ export class Bubbles {
         for (let i = L.length - 1; i >= 0; i--) {
             const b = L[i], p = b.at.isVector3 ? b.at : b.at.position;
             const rise = Math.min(1, (b.life - b.t) * 6);
-            const place = () => { b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z); this.fit(b); this.layout(b, i, 0); };
+            b.gone = this.away(b, cam);
+            const place = () => { if (!this.aside(b, cam)) b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z); this.fit(b); this.layout(b, i, 0); };
             b.reT = 0;                                   // (aimed against the lens that draws; update() eases toward it)
             place();
             // (the first frame under a moved lens: straight to its place — no slide across the picture; eased from then on)
             if (!b.lateOn) { b.lateOn = true; b.nx = b.tx || 0; b.ny = b.ty || 0; place(); }
-            b.gone = this.away(b, cam);
             b.card = this.offCard(b, cam);
             if (b.off || b.gone || b.card) b.mat.opacity = 0;
         }
+    }
+    /** The ANSWER to what she just did (b.answer: engine.js › bubble) comes even when whoever gives it is out of the picture: at the edge on their side.
+     *  (No credits at an arcade machine: Dovid said so behind her back, and the ✋ looked dead.) → true = placed; the line is drawn. */
+    aside(b, cam) {
+        if (!b.answer || !b.gone || !cam || !cam.isPerspectiveCamera) return false;
+        b.at.getWorldPosition(TMP).sub(cam.position); SC.setFromMatrixColumn(cam.matrixWorld, 0); UP.setFromMatrixColumn(cam.matrixWorld, 1); cam.getWorldDirection(FWD);
+        const d = 4, hh = d * Math.tan(cam.fov * Math.PI / 360), to = TMP.dot(SC) < 0 ? -1 : 1;
+        b.sp.position.copy(cam.position).addScaledVector(FWD, d).addScaledVector(SC, to * hh * cam.aspect * 0.9).addScaledVector(UP, hh * 0.34);
+        b.gone = false; return true;
     }
     /** Is this bubble's speaker out of her picture (SPEAKER)? → true = don't draw it. */
     away(b, cam) {

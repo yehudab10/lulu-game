@@ -56,6 +56,12 @@ module.exports = {
 
     // ── 💳 the card: a game with no credits → nothing; load it through the machine's own choice ──
     t.check("no credits → the game doesn't start", await g(`(() => { ${D}.S.credits = 0; ${D}.use("roller0"); return true; })()`) && await t.frames(10) === undefined && await g(`!__interiors.room.mode && ${D}.S.credits === 0`));
+    await t.frames(110);
+    // …and she's told why, by a real press: Dovid answers from behind her back, out of the picture (nothing at all came: a dead button)
+    await g(`(() => { const r = window.__interiors.room, h = r.hots.find(x => x.id === "roller0"); r.lulu.obj.position.set(h.x, 0, h.z); r.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.frames(30);
+    await t.tap(0); await t.frames(16);
+    const told = await g(`(() => { const r = window.__interiors.room, b = r.bubbles.list.find(q => /No credits/.test(q.text)); if (!b) return null; const q = r.bubbles.box(b, r.set.camera), d = r.byId.dovid.p.obj.position, v = r.set.camera.position.clone().set(d.x, d.y + 1.6, d.z).project(r.set.camera); return { drawn: !b.gone && b.mat.opacity > 0.5, whole: !!q && q.x0 > -1.01 && q.x1 < 1.01 && q.y0 > -1 && q.y1 < 1, dovidOut: !(v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) }; })()`);
+    t.check("a ✋ at a machine with no credits: the answer is on the screen, though Dovid is not", !!told && told.dovidOut && told.drawn && told.whole, JSON.stringify(told));
     await t.frames(30);
     await g(`(${D}.use("card"), true)`);
     await t.until(`__lulu3d.ctx.dialogOpen`, "the card machine asks", 8000);
