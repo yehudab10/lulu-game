@@ -159,7 +159,7 @@ function fadeAway() { fade.style.transition = "opacity .35s"; fade.style.opacity
 // ── touch buttons (shown only inside) ────────────────────────────────────
 // (a mini-game that waits for ✋ — `tap: true` on its mode: darts, the dance floor — keeps the ✋ up while it runs: `near` is
 //  null during a mode, so on a phone there was NOTHING to press and the game could not be played; the owner, 2026-12-21)
-addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && cur.mode.tap))) });
+addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && (cur.mode.tap || cur.modeWord && !ctx.dialogOpen)))) });      // (a small game that shows "✋ Fasten the red one" has a ✋ to press: only those with `tap` had one, the others could not be played by touch)
 addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => canLeave(cur) });
 // (B always answered while a ✋ ran on by itself — a shift at a window, a class, a seminar — but the button went the moment the room was busy: a finger was
 //  held there till the end. It comes back once nobody is talking to her for a second; not for the blink between two lines)
@@ -944,7 +944,7 @@ export class Room {
     /** Run a mode (mini-activity) that owns input until update(dt, P) returns true. */
     runMode(mode) {
         if (mode.tap) this.modeTapOn();
-        return new Promise(res => { this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
+        return new Promise(res => { this.modeWord = ""; this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
     }
     /** When she's taken out of the room in the middle of a mode (the title, an arrest, warped to a friend) its promise never settles, so nothing after
      *  `await runMode` runs. What must not outlive the room (listeners on the window, a sheet) is let go here: fn runs when the room is torn down. */
@@ -1152,7 +1152,7 @@ export class Room {
         //  safe's dial) takes B itself and closes, and the next B asks)
         // (a hot with `hush(rt)` true works, but says nothing yet — the door, until she has stepped in)
         // (a mode's own words for ✋: `prompt`, a string or "" — features/dinner: what's on the next fork)
-        if (this.mode && this.mode.prompt != null) { const w = typeof this.mode.prompt === "function" ? this.mode.prompt() : this.mode.prompt; H.prompt(w && !ctx.dialogOpen ? `${glyph("interact")} ${w}` : ""); }
+        if (this.mode && this.mode.prompt != null) { const w = this.modeWord = typeof this.mode.prompt === "function" ? this.mode.prompt() : this.mode.prompt; H.prompt(w && !ctx.dialogOpen ? `${glyph("interact")} ${w}` : ""); }
         else H.prompt(this.near && !(this.near.hush && this.near.hush(this)) ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;
