@@ -50,6 +50,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 31. **Kings Highway swallowed her**: with her back to a shop there the lens stood inside it and she was gone behind the lit window. The street is slanted, and its two rows of shops were in no list of walls (those are straight). They have boxes of their own now, for the lens only (`town/plan.js › ROWS`). Check: `storefronts`.
 32. **The weekly simcha at the ballroom**: she arrived inside the wall between its two rooms, the lens in her face. By the door now. Every other room looked at: fine. Check: `purpose2`.
 33. The Kumquat store's name plate lay over her head on an upright phone for its first seconds.
+34. The broker at Nickel & Dime was called "[object Object]"; a stage direction left its full stop behind ("I'm stamping it.. That's"). Checks: `stocks`, `showit`.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
