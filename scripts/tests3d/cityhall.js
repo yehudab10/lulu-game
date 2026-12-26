@@ -146,6 +146,7 @@ module.exports = {
           t.check(`${id} ${label}: window ${f.closed} is the closed one (${info.labels.join(" / ")})`, info.closed === f.closed && /back in 5/i.test(info.labels[f.closed]) && info.labels.filter(l => /back in 5/i.test(l)).length === 1);
           t.check(`${id} ${label}: two clerks at the open windows`, info.people.filter(q => /^clerk_/.test(q.id)).length === 2);
           t.check(`${id} ${label}: the mayor is ${f.mayorOut ? "out (no mayor, an empty chair)" : "in his office"}`, f.mayorOut ? (!info.mayor && !info.people.some(q => q.id === "mayor")) : (info.mayor && info.people.some(q => q.id === "mayor")));
+          if (!f.mayorOut) t.check(`${id} ${label}: he SITS in his chair (he stood right through it)`, await g(`(q => !!(q && q.pose.sit))(__interiors.room.byId.mayor)`));
           t.check(`${id} ${label}: a handful of people (${info.people.length} rigs ≤ 8)`, info.people.length <= 8);
           for (const h of ["ticket", "board", "poster", "secretary", "mayor", "scissors", "win_permits", "win_taxes", "win_complaints"]) t.check(`${id} ${label}: has ${h}`, info.hots.includes(h));
           const bad = info.people.filter(q => !/^wait|^expediter/.test(q.id) && info.cols.some(c => q.x > c[0] - 0.05 && q.x < c[1] + 0.05 && q.z > c[2] - 0.05 && q.z < c[3] + 0.05));

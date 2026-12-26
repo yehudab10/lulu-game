@@ -126,6 +126,7 @@ module.exports = {
       t.check("in through the brokerage's door", await enterRoom("broker"));
       let h = await hots();
       t.check("the brokerage: ci/stocks on → Mendy at the desk, take a number, the pamphlets", ["broker", "number", "pamphlets"].every(k => h.includes(k)) && !h.includes("desk"), JSON.stringify(h));
+      t.check("Mendy sits on his chair (he stood right through it)", await g(`(q => !!(q && q.pose.sit))(__interiors.room.byId.broker)`));
       await hot("broker"); await t.frames(3);
       t.check("…his ✋ runs ctx.stocks.broker.desk(rt, the person we drew)", await g(`window.__mendy`) === "Mendy Gelbart (your broker)");
       t.check("something moves: the ceiling fan", (await moves(["Fan"])).includes("Fan"));
