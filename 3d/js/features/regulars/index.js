@@ -57,7 +57,7 @@ export async function talk(id) {
         const was = r.ch ? p.ch[r.ch - 1] : null;
         if (was) { const list = was.a.slice(), right = list[0]; if ((S.played + r.ch) % 2) list.reverse(); list.push(L.who); const i = await choose(p.name, was.q, list, o); if (i < 0) return; const ok = list[i] === right, how = R.answered(r, ok); saveSoon(); act(ok ? "hop" : "shrug"); note("asked", { id, ok }); await say(p.name, list[i] === L.who ? L.whoHurt : pick(how === "warm" ? L.warm : L.hurt), o); if (!ok) return; }
         const c = p.ch[r.ch]; await say(p.name, c.t, o); r.ch++; saveSoon(); emit("regulars:chapter", { id, ch: r.ch }); note("chapter", { id, ch: r.ch });
-        if (r.cousin === 1) { r.cousin = 2; saveSoon(); await say(p.name, p.cousin, o); } if (r.ch >= p.ch.length && !r.end) { r.end = 1; saveSoon(); act("give"); await say(p.name, L.end(R.TUNE.end), o); addCoins(R.TUNE.end, "regular:end"); emit("regulars:end", { id, name: p.name }); }
+        if (r.cousin === 1) { r.cousin = 2; saveSoon(); await say(p.name, p.cousin, o); } if (r.ch >= p.ch.length && !r.end) { r.end = 1; addCoins(R.TUNE.end, "regular:end"); saveSoon(); act("give"); await say(p.name, L.end(R.TUNE.end), o); emit("regulars:end", { id, name: p.name }); }
     } finally { W.busy = false; if (a) a.talking = false; }
 }
 

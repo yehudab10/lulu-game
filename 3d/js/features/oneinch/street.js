@@ -61,7 +61,7 @@ export async function talkHim() {
     } catch (e) { console.error("[oneinch] talk", e); } finally { V.busy = false; V.key = ""; }
 }
 export async function expert(c) {
-    for (const l of EXPERT.hi) await tell(c, l); c.p.act("place"); const i = await ask(c, EXPERT.ask, EXPERT.menu); if (i < 0) return; const n = R.expert(S, i); if (n) { await tell(c, EXPERT.re[i]); wallet.add(n); H.toast(`+${n} 💰`, "gold"); await tell(c, EXPERT.fee); did("expert", { how: i }); if (S.end) did("end", { how: S.end }); }
+    for (const l of EXPERT.hi) await tell(c, l); c.p.act("place"); const i = await ask(c, EXPERT.ask, EXPERT.menu); if (i < 0) return; const n = R.expert(S, i); if (n) { wallet.add(n); saveSoon(); await tell(c, EXPERT.re[i]); H.toast(`+${n} 💰`, "gold"); await tell(c, EXPERT.fee); did("expert", { how: i }); if (S.end) did("end", { how: S.end }); }
 }
 export async function sell(c) {
     const r = rec(); if (!r) return; const worth = ctx.realestate.valueOf(r) || r.price, n = R.price(worth); for (const l of SELL.hi) await tell(c, l);
