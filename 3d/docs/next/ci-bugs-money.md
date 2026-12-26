@@ -130,7 +130,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 97. JFK's customs walk (weak phones): people without a face or arms stood in the front of the picture. The named ones, however far off, used up the places; the six nearest the lens are always whole now, in every hall with this crowd (`airport/terminal-crowd.js`; `tradewalk`).
 98. The bank job's own line broke right after its bracket, "Crack the vault (" and a hand alone on the next: said without one (`heist/crew.js`).
 99. City Hall, her own window as a clerk: the customer was all eyebrows and arms, and the line behind were ghosts. A person faded to nothing still cut a hole in whoever stood behind (`interiors/engine.js fadeObj`, every room), and the walking camera's fades stayed on in her window's picture (`careers/clerkshift.js`; `careers2`).
-100. The face in the talk box was cut through the middle, or showed hair, whenever a townsperson leaned over a counter or bowed: their body moves in its drawing, and the picture looked for the head where they stood upright (`core/portrait.js`; looked at).
+100. The face in the talk box was cut through the middle, showed hair, a wall, a broom or nobody: a townsperson who leaned, bowed or slumped (their body moves in its drawing), who carried something (the middle of the picture was the thing), or who looked over a shoulder. All 312 people in all rooms looked at, before and after (`core/portrait.js`).
+101. The bar's bouncer held his arms before his eyes: folded for arms without elbows (`interiors/bar.js`; looked at).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

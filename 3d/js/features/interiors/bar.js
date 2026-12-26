@@ -323,8 +323,9 @@ export default defineInterior({
                 if (l) l.rotateX(polishing ? -0.8 : -0.2);
             } });
         rt.hold(sol.p, "Glass", { y: -0.44 });
+        // (his arms folded on his chest: an arm bends at the elbow now, and as high as before his hands covered his eyes)
         rt.person("bouncer", "interiorsBouncer", "bouncer", { name: "Big Schlomo", r: 0.55,
-            post(p) { for (const [k, s] of [["Arm_L", -1], ["Arm_R", 1]]) if (p.limbs[k]) { p.limbs[k].rotateX(-1.15); p.limbs[k].rotateZ(s * 0.8); } } });
+            post(p) { for (const [k, s] of [["Arm_L", -1], ["Arm_R", 1]]) if (p.limbs[k]) { p.limbs[k].rotateX(-0.62); p.limbs[k].rotateZ(s * 0.62); } } });
         const wob = (amp) => (p, dt, t) => { p.obj.rotation.z = Math.sin(t * 1.7) * amp; };
         const drunkA = rt.person("drunkA", "npcMan", "drunkA", { name: "Tipsy regular", colors: { Top: "#FF8A65", Bottom: "#37474F", Hair: "#5D4037" },
             post: (p, dt, t, rt) => { wob(0.07)(p, dt, t); if (p.limbs.Arm_R && !rt.data.dancing) p.limbs.Arm_R.rotateX(-0.7); } });

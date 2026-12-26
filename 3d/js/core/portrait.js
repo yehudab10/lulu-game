@@ -84,7 +84,7 @@ function clearSide(scene, obj, hh, dist) {
     for (const a of SIDES) {
         _d.copy(_f).applyAxisAngle(THREE.Object3D.DEFAULT_UP, a); _side.set(_d.z, 0, -_d.x);
         let near = dist;
-        for (const k of [-0.42, 0, 0.42]) {
+        for (const k of [-0.42, -0.21, 0, 0.21, 0.42]) {
             _ray.set(_o.copy(_h).addScaledVector(_side, hh * k), _d); _ray.near = 0; _ray.far = dist;
             _hits.length = 0; _ray.intersectObjects(things, false, _hits);
             if (_hits.length) near = Math.min(near, _hits[0].distance);
@@ -112,18 +112,22 @@ export function portrait(name, opts = {}) {
         obj.updateWorldMatrix(true, true);          // (somebody who has just walked up: measured a step behind, the picture was cut through the middle of their head)
         if (head && obj.userData.doll) { head.getWorldPosition(_h); const k = obj.scale ? obj.scale.y : 1; _box.min.set(_h.x - 0.2 * k, _h.y - 0.07 * k, _h.z - 0.2 * k); _box.max.set(_h.x + 0.2 * k, _h.y + 0.43 * k, _h.z + 0.2 * k); }          // (the new Lulu: one mesh, her head is a bone)
         else if (head) _box.setFromObject(head); else _box.makeEmpty();
+        // (a townsperson with a broom, a shopping cart, a fishing rod: measured with it, the middle of the picture was the thing. Their own body only)
+        const q = p.p || p, skin = q && q.npc && obj.children[0] && obj.children[0].name === "NpcSkin" ? obj.children[0] : null;
+        if (skin && !head) { const G = skin.geometry; if (!G.boundingBox) G.computeBoundingBox(); _box.copy(G.boundingBox); const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }
         if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { _box.setFromObject(obj); const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }      // (a child is a third head: Dina at the table was a parting and a wall)
         if (_box.isEmpty()) { PS.last = "empty"; return null; }
         PS.who = obj.userData.personKey || "?";
         _box.getCenter(_h);
-        const hh = Math.max(0.12, Math.min(0.9, _box.max.y - _box.min.y));
-        _h.y -= hh * 0.04;
+        const k0 = skin && !head && obj.scale ? obj.scale.y : 1, hh = Math.max(0.12, Math.min(0.9, (_box.max.y - _box.min.y) * k0));
         // (a townsperson's body moves in its shader — features/lulu/npc.js — sits down, leans over a counter — so the drawn head is not where its geometry
         //  says: a seated one's portrait was the wall above their head, and City Hall's customers were cut through the middle of theirs. The same move here)
-        { const q = p.p || p, B = q && q.npc && q.limbs && q.limbs.Body, v = B && q.piv && q.piv.Body; if (v) { B.updateMatrix(); obj.worldToLocal(_h).sub(v).applyMatrix4(B.matrix); obj.localToWorld(_h); } }
+        if (skin && !head) { const B = q.limbs && q.limbs.Body, v = B && q.piv && q.piv.Body; if (v) { B.updateMatrix(); _h.sub(v).applyMatrix4(B.matrix); } obj.localToWorld(_h); }
+        _h.y -= hh * 0.04;
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
         _f.normalize();
+        if (skin && q.headOwn && q.vis) _f.applyAxisAngle(THREE.Object3D.DEFAULT_UP, q.vis[0] || 0);          // (…and they look where their head is turned: one looking over a shoulder was the back of a head)
         let dist = hh * 3.5, free = dist;
         pcam.up.set(0, 1, 0);
         // (somebody lying in a bed looks at the ceiling: from over their face, the top of the head up. It was a blur of blanket)
