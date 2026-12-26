@@ -229,6 +229,8 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   cache), write with `shared.update(s => { s.missiles++; })` (read-modify-write, safe with an open 2D tab).
   `shared.stat(id, n)` / `shared.best(id, v)` feed the 2D scrapbook's `save.stats`.
 * `wallet.coins`, `wallet.add(n)`, `wallet.spend(n) → bool`.
+  **Paid, written down, THEN said:** what a price bought and that a reward was given go into the save in the same breath as the coins, before the
+  next `await` (the next line anybody says): the app can be shut on any line. `node scripts/paidfirst.js` names the places (test `paidfirst`).
 * **`ctx.player`** (`js/core/player.js`) — ONE player identity for every online feature (👯 friends, 🏘️ the property
   registry): `id()` a random public id (16 base32 chars, made on first use, nothing personal) · `secret()` a separate
   192-bit secret that leaves the device ONLY to prove "I am id X" to a server keeping its hash (never in a party / Shared

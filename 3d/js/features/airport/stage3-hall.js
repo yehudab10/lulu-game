@@ -298,8 +298,8 @@ async function dovidScene(rt) {
     lifetime.met = (lifetime.met || 0) + 1; saveSoon();
     emit("stat", { id: "airportDovid", n: 1 });
     emit("airport:dovid", { phase: "meet", choice, pay });
+    if (pay > 0 && !rt.disposed) rt.coins(pay, `+${pay} 💰 gas money (from a "stranger" 🤫)`);          // (with the claim, before the words: scripts/paidfirst.js)
     await say(rt, DOVID.who, pay > 0 ? DOVID.gift : DOVID.noGift, S_DOV, P);
-    if (pay > 0 && !rt.disposed) rt.coins(pay, `+${pay} 💰 gas money (from a "stranger" 🤫)`);
     if (rt.disposed) return;
     await say(rt, DOVID.who, DOVID.bye, S_DOV, P);
     dovidLeave(rt, true);
