@@ -200,6 +200,7 @@ function build(rt) {
     const door = kit(rt, "Door"); if (door) { door.position.set(DOOR.x, 0, Z1); add(door); }
     const mdoor = kit(rt, "Door"); if (mdoor) { mdoor.position.set(-5.5, 0, Z1); add(mdoor); }
     rt.spots.door = { x: DOOR.x, z: DOOR.z, ry: Math.PI };
+    rt.lulu.obj.position.set(DOOR.x, 0, DOOR.z - 1.6); rt.lulu.obj.rotation.y = Math.PI;      // (in from her door, the shul before her: she stood in the middle of the room, looking at the way out)
 
     // ── the lobby: the coat rack with a hundred identical black hats, the memorial board, the candy man's seat ──
     S.box(2.9, 0.1, 0.5, 4.9, 1.05, Z0 + 0.3, WOOD).box(2.9, 0.1, 0.5, 4.9, 1.55, Z0 + 0.3, WOOD).box(2.9, 0.1, 0.5, 4.9, 2.05, Z0 + 0.3, WOOD)

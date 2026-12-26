@@ -40,7 +40,7 @@ css("petshow", `
 #petShow .ps-big { font-weight: 900; font-size: clamp(24px, 7.4vw, 40px); color: #fff; text-shadow: 0 3px 0 #2B1B2E, 0 0 14px rgba(0,0,0,.5); text-align: center; max-width: 92vw; min-height: 1.2em; }
 #petShow .ps-dots { display: flex; gap: 6px; } #petShow .ps-dots i { width: 13px; height: 13px; border-radius: 50%; background: rgba(43,27,46,.45); border: 2px solid #FFF8EE; } #petShow .ps-dots i.y { background: #58C36B; } #petShow .ps-dots i.n { background: #E5484D; }
 @media (max-height: 460px) { #petShow { top: 8px; gap: 3px; } #petShow .ps-t { font-size: 14px; padding: 3px 12px; max-width: 54vw; } #petShow .ps-t small { font-size: 11.5px; } #petShow .ps-big { font-size: 23px; } #petShow .ps-dots i { width: 9px; height: 9px; } #petShowKeys { bottom: 10px; justify-content: flex-start; padding-left: max(16px, env(safe-area-inset-left)); } #petShowKeys button { width: 76px; height: 54px; font-size: 22px; } }
-body.petshow-on #tripLabel { visibility: hidden !important; }
+body.petshow-on #tripLabel { visibility: hidden !important; } body:has(#petShowKeys) #stickZone { visibility: hidden; }      /* (her thumbs are on the three arrows: the stick lay under the left one) */
 #petShowKeys { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; z-index: 31; }
 #petShowKeys button { width: 88px; height: 72px; border-radius: 18px; border: 0; background: #FFF8EE; color: #2B1B2E; font: 800 30px var(--font); box-shadow: 0 4px 0 rgba(43,27,46,.4); } #petShowKeys button:active { transform: translateY(3px); } #petShowKeys button small { display: block; font-size: 11px; font-weight: 700; }
 `);
@@ -81,7 +81,7 @@ function build(rt) {
     rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => !rt.disposed && rt.bubble(pickOf(L.hello), rt.byId.tzippy.p.obj, 4) });
 }
 /** An animal on this floor: { a, x, z, h, v } — moved by the show, not by the pet system. */
-function beast(rt, sp, look, scale, wear) { const a = makeAnimal(sp, { look, wear, scale: scale || SIZE[sp + "." + look] || SIZE[sp] || 1 }); rt.set.add(a.group); const b = { a, sp, x: 0, z: 0, h: 0, v: 0, to: null, act: "", put(x, z, h) { this.x = x; this.z = z; this.h = h; } }; rt.data.zoo.push(b); return b; }
+function beast(rt, sp, look, scale, wear) { const a = makeAnimal(sp, { look, wear, scale: scale || SIZE[sp + "." + look] || SIZE[sp] || 1 }); rt.set.add(a.group); rt.own(a); const b = { a, sp, x: 0, z: 0, h: 0, v: 0, to: null, act: "", put(x, z, h) { this.x = x; this.z = z; this.h = h; } }; rt.data.zoo.push(b); return b; }
 /** Hers: whoever came with her, else Shmulik the turtle. */
 function entry(rt) { const p = ctx.pets && ctx.pets.active(); const mine = p && p.species !== "hamster" ? p : null; rt.data.mine = mine; const b = mine ? beast(rt, mine.species, mine.look, 0, wearDefs(mine.wear)) : beast(rt, "turtle", "box", 3); b.name = mine ? mine.name : "Shmulik"; b.put(0.9, -3.9, 0); rt.data.me = b; }
 function rivals(rt, P) { useKit(RIG, defineFarmSpecies); const Dt = rt.data;          // (Zalmen's Professor is a chicken: the farm teaches the kit its animals only once it is built, and the door was stuck for who had never been near it)

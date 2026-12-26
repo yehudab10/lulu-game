@@ -242,7 +242,7 @@ function jukebox(rt) {
     const i = JK.i + 1 + Math.floor(Math.random() * Math.max(1, JUKE.length - 1));
     playJuke(i);
     const title = String(SONGS[JUKE[JK.i]] || "a song").split(" — ")[0].replace(/^'|'$/g, "");
-    rt.bubble(`*clink* ${JUKE_COIN} 💰 … 🎵 ${title}`, rt.lulu.obj, 2.8);
+    rt.bubble(`*clink* 🎵 ${title}`, rt.lulu.obj, 2.8);
     try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ljuke", { i: JK.i }); } catch (e) { /* offline */ }
 }
 // (another player in the alley picked a song: the same one here — only while she's in the lanes too)

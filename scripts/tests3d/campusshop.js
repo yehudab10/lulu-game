@@ -30,6 +30,9 @@ module.exports = {
     const openShelf = async () => { await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "accessories"); h.action(rt, h); return true; })()`); return t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="kqbuds"]')`, "the accessories card", 8000); };
     await step("the card", async () => {
       t.check("the accessories wall opens the shops' buy card with Kumquat's goods", await openShelf());
+      // (upright the shot stood behind the front wall: a beam ran right across her head)
+      await g(`(() => { const r = __interiors.room, h = r.hots.find(x => x.id === "accessories"); r.lulu.obj.position.set(h.x, r.lulu.obj.position.y, h.z); return true; })()`); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(80);
+      const wall = await g(`__interiors.room.debugBlocked()`); t.check("on an upright phone no wall stands between the picture and her", !/fade false|wall true/.test(wall), wall); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20);
       const ids = await t.L(`[...document.querySelectorAll('#screenCard .dp-opt')].map(b => b.dataset.opt)`);
       t.check("…buds, a lanyard, coffee", ["kqbuds", "kqlanyard", "coffee"].every(i => ids.includes(i)), JSON.stringify(ids));
       t.check(`🤏 "Pocket it" is on it (ci/freedom's engine: ${await btn("lift")})`, /Pocket it/.test((await btn("lift")) || ""));

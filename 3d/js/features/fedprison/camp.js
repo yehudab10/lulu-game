@@ -189,7 +189,7 @@ function build(rt) {
     // ── THE YARD: chain-link (posts + a painted mesh), razor coil, the tower ──
     const fenceMat = M("#ffffff", { map: (() => { const t = canvasPlane(rt.set, 1, 1, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = "#90a4ae"; g.lineWidth = w * 0.06; for (let i = -4; i < 8; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4 + h, h); g.moveTo(i * w / 4 + h, 0); g.lineTo(i * w / 4, h); g.stroke(); } }, { px: 64 }); t.mesh.visible = false; const m = t.mesh.material.map; m.wrapS = m.wrapT = THREE.RepeatWrapping; return m; })(), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
     const fence = (x0, x1, z0, z1) => {
-        const len = Math.hypot(x1 - x0, z1 - z0), mat = fenceMat.clone(); rt.own(mat); mat.map = fenceMat.map.clone(); mat.map.needsUpdate = true; mat.map.repeat.set(len / 0.6, 2.6 / 0.6);
+        const len = Math.hypot(x1 - x0, z1 - z0), mat = fenceMat.clone(); rt.own(mat); mat.map = rt.own(fenceMat.map.clone()); mat.map.needsUpdate = true; mat.map.repeat.set(len / 0.6, 2.6 / 0.6);
         const g = rt.own(new THREE.PlaneGeometry(len, 2.6)), m = new THREE.Mesh(g, mat);
         m.position.set((x0 + x1) / 2, 1.3, (z0 + z1) / 2); m.rotation.y = Math.atan2(-(z1 - z0), x1 - x0); rt.add(m);
         const n = Math.ceil(len / 2.4);
