@@ -2,6 +2,7 @@
 // the graphics card once she's back in Midwood (scripts/lib/leakprobe.js). QTRAIN_TRIPS=n for a longer run.
 const probe = require("../lib/leakprobe.js"), { LEAK, cruise } = require("../lib/leaktrips.js"), trip = require("../lib/qtrip.js");
 const TRIPS = +(process.env.QTRAIN_TRIPS || 4);
+// (a small picture: what is counted is the same, and at 960 × 540 the software renderer took 14 minutes on one machine, over 20 on GitHub's: cut off)
 module.exports = Object.assign({ name: "qtrainleaks", async run(t) {
   const P = await probe(t), q = trip(t);
   if (!await cruise(t) || !await q.midwood()) return;
@@ -19,4 +20,4 @@ module.exports = Object.assign({ name: "qtrainleaks", async run(t) {
   // (made by features/qtrain itself; the riders' tinted clothes are the people library's: counted above)
   const own = s => ["geo", "tex", "mat"].flatMap(k => s[k].rows.filter(r => /qtrain/.test(r[3].split(" < ")[0])).map(r => `${r[0]}× ${k} ${r[2]} ← ${r[3].split(" < ")[0]}`));
   t.check("none of the Q's own things are left behind", own(b).length === 0, own(b).join(" ;; "));
-} }, LEAK, { query: "&enable=all&qtrain=1", fast: false });
+} }, LEAK, { query: "&enable=all&qtrain=1", fast: false, viewport: { width: 480, height: 270 } });
