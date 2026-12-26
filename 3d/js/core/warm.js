@@ -129,7 +129,7 @@ export function warmPass(renderer) {
 const FINISH = !(typeof location !== "undefined" && /[?&]finish=0\b/.test(location.search)), BUDGET = 4;
 let open = [];
 // (the graphics were taken away and came back: what was built went with them, and a question about a program that is gone is never answered)
-if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", () => { open = []; NEWP.length = 0; seen = new WeakMap(); }, true);
+if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", () => { open = []; NEWP.length = 0; seen = new WeakMap(); hold = null; }, true);
 /** Players' pages don't read the driver's log (app.js), but a shader that didn't build must not pass in silence. (free: the answer came with the uniforms) */
 function linked(renderer, p) {
     const gl = renderer.getContext();
