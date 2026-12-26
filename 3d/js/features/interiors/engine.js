@@ -1741,7 +1741,14 @@ export class Room {
         const who = this.active && this.active.who && this.byId[this.active.who];
         // (a THING she's being walked past — a turnstile, a door — isn't looked at: the lens turned round to it, and once she was
         //  through it stood in front of her face, "forward" on the stick leading back out)
-        const thing = !who && this.active && !this.auto && Math.abs(wrapAngle(Math.atan2(this.active.x - L.x, this.active.z - L.z) - yawOf(this.lulu.obj))) < 1.75 ? this.active : null;
+        let thing = !who && this.active && !this.auto && Math.abs(wrapAngle(Math.atan2(this.active.x - L.x, this.active.z - L.z) - yawOf(this.lulu.obj))) < 1.75 ? this.active : null;
+        // (…nor one she has her back to a wall for: there's no room behind her on that line, and the lens stood inside her head for as
+        //  long as the words lasted — one brown screen. ROOMY's way out of her hair looks after that picture)
+        if (!this.active) this.backTo = this.offLook = null;
+        if (thing && !this.focusAt && ROOMY.on && C.roomy !== false) {
+            if (this.backTo !== thing && this.offLook !== thing) { this.backTo = thing; if (this.gapBehind(Math.atan2(thing.x - L.x, thing.z - L.z)) < ROOMY.pin.hd + 0.25) this.offLook = thing; }
+            if (this.offLook === thing) thing = null;
+        }
         const at = this.focusAt || (who ? who.p.obj.position : thing);
         // (standing at someone's ✋ — she walked up to them — the camera eases over her shoulder too: straight behind her,
         //  on a phone held upright her head + back hid the shopkeeper / the mom she's facing; ci/sweep-phone)
@@ -1875,6 +1882,11 @@ export class Room {
             }
         }
         return R.yaw == null ? null : { yaw: R.yaw, k: ROOMY.k };
+    }
+    /** How far behind her, on the floor, the lens could stand if she were seen toward `yaw`. */
+    gapBehind(yaw) {
+        const F = ctx.cam.free, L = this.lulu.obj.position, cp = Math.cos(F.pitch), r = this.camClip(RV2.set(L.x, L.y + ORBIT.look, L.z), -Math.sin(yaw) * cp, Math.sin(F.pitch), -Math.cos(yaw) * cp, 3);
+        return (typeof r === "number" ? r : r.d) * cp;
     }
     /** The lens stands at the wall, right at her head, and she isn't going anywhere (ROOMY.pin). */
     pinned(cam) {
