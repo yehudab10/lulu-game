@@ -155,6 +155,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 122. The lawyers with Abba among them on an upright phone: Back was cut off (`law/ui.js`).
 123. Two speed-camera letters at once on a phone's side: the card opened at its end, the button half off (`cameras/index.js`).
 124. Chez Fabio on a phone's side: his line lay on the card's title, which says the same (`cameos/salon.js`).
+125. TRIP COMPLETE on a phone's side: the last two buttons were under the edge (`journey/trip.js`).
+126. The day an evil shop is closed: the detective had her word standing in the hood of a parked car (`evil/front.js` clearTo).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
