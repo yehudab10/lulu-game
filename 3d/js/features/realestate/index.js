@@ -267,7 +267,7 @@ function backOut() {
     const rec = INSIDE; INSIDE = null;
     const f = ctx.foot && ctx.foot.pos;
     if (!rec || !f) return;
-    f.set(rec.ap.x + rec.nx * 0.4, 0.05, rec.ap.z + rec.nz * 0.4);
+    f.set(rec.ap.x + rec.nx * 1.4, 0.05, rec.ap.z + rec.nz * 1.4);      // (a step down the path, as out of anybody else's house: closer, the lens sat on her back and it filled the screen)
     if (ctx.foot.obj) { ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.set(0, Math.atan2(rec.nx, rec.nz), 0); }
     if (ctx.cam && ctx.cam.snap) ctx.cam.snap();
     if (CUR.bought && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(MINE.door), 2.8);

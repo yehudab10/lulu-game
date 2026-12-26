@@ -34,6 +34,8 @@ that doesn't exist in the running game, events nobody sends.
 26. **Wrong words**: "the Kleins lives here" (sign inside, ✋ at the door, 🏠 in the phone), "A handy things (4 licenses left)" at the landlord's. Test `landlady`.
 27. **The baking panel lay on the title screen**, and on the next run, for half a minute after leaving in the middle of baking in her own shop. Test `playershops`.
 28. **The Fixer's jobs showed their picture twice** in the line at the top ("📦 📦 Deliver it").
+29. **Out of her own house, Lulu's back filled the whole phone**: she stood so close to the door that the camera had 1.2 m. She comes out a step down the path, as out of everybody else's house. Test `realestatehome`.
+30. **Held sideways, what Lulu says lay on the words of the BLEND IN panel** (and of any panel in the middle). Test `community`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -92,7 +94,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | clothes | 25 Dec: every ✋ inside, three times with other answers; both racks looked at | nothing wrong |
 | coach |  |  |
 | comedy |  |  |
-| community |  |  |
+| community | 26 Dec: every call to Hatzalah, Chaverim, Shomrim and 911 on foot; the BLEND IN line with a random player | 30 |
 | computer |  |  |
 | coney |  |  |
 | coneypark |  |  |
@@ -101,7 +103,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | crime | 25 Dec: the porch pirate by hand; cart, cups table: read only | porch pirate stays down |
 | deadsea |  |  |
 | dealers |  |  |
-| decor |  |  |
+| decor | 26 Dec, 390x844, her own home with a rich save: every ✋, couch bought by finger, walls, bed, the stash | nothing wrong (29 at the door) |
 | dina | 26 Dec: a random finger through the bus, the race home, her room, stickers, nap, 390x844 and 844x390 | nothing wrong |
 | dinner |  |  |
 | dmv |  |  |
@@ -125,7 +127,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | gallery |  |  |
 | garage |  |  |
 | gone | 26 Dec: Herschel sent to Tel Aviv, kept over a reload | slice 1: carts at night |
-| goodfor |  |  |
+| goodfor | 25 Dec with the rooms: check-up, watch sheet, permit, safe box, coffee, nap | nothing wrong |
 | guys |  |  |
 | hands | 26 Dec, 390x844: hands on the van in the pothole, then the title, an arrest, the phone, home | nothing wrong |
 | heist | 26 Dec, 390x844 by finger: dial, pull, three bags, out the front with them, into a shop with them, the title halfway and on the street | 23: no job ever again |
@@ -193,7 +195,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | qtrain |  |  |
 | react |  |  |
 | realestate | 25 Dec: bought, walked in, sold from inside (by code); realtor by random players | nothing wrong |
-| regulars |  |  |
+| regulars | 26 Dec: met four, talked to three of them two days running, the hurt one | nothing wrong |
 | rental |  |  |
 | repairs |  |  |
 | richcrime |  |  |
