@@ -38,7 +38,9 @@ if (!S.mem || typeof S.mem !== "object") S.mem = {};
 if (!Array.isArray(S.bag)) S.bag = [];
 const R = { hidSeq: 0, lampHid: 0, arm: "", armT: 0, keepT: 0, chipT: 0, chipKey: "", eat: 0, prop: null, propId: "", worn: null, pressT: -1, log: [], force: {}, acts: 0, lastAct: "", hideT: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+// (…and the town she says it in: "You're welcome, Midwood" with a broom in Jerusalem)
+const here = s => { const T = ctx.town; return T && T.active && T.id !== "midwood" && T.name ? s.replace(/\b(Midwood|Brooklyn)\b(?! water)/g, T.name) : s; };
+const fill = (s, o) => here(String(s)).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const log = (ev, d = {}) => { R.log.push(Object.assign({ ev }, d)); if (R.log.length > 60) R.log.shift(); emit("houseitems:" + ev, d); };
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun" && ctx.foot.phase === "walk");
 const F = () => (ctx.foot && ctx.foot.debug && ctx.foot.debug.F) || null;
@@ -150,7 +152,7 @@ function anchor(x, z, y = 2.0) {
 }
 // (ci/props: every line here answers what SHE just pressed — `own`: never rationed away by the pop-up budget)
 function say(text, obj = null, dur = 2.6) {
-    try { if (ctx.foot && ctx.foot.say) return !!ctx.foot.say(obj || ctx.foot.obj, text, dur, { own: true }); } catch (e) { /* */ }
+    try { if (ctx.foot && ctx.foot.say) return !!ctx.foot.say(obj || ctx.foot.obj, here(String(text)), dur, { own: true }); } catch (e) { /* */ }
     return false;
 }
 
