@@ -118,6 +118,7 @@ module.exports = {
           await g(`(() => { const s = ctx.play.photo.state; s.t = 2; s.yaw = ${k} * Math.PI / 6; s.pitch = 0.25; s.dist = 12; return 1; })()`); await t.frames(3); shotsN++;
           const q = await g(`(() => { const r = __interiors.room, B = r.bounds, p = r.set.camera.position; return [p.x, p.z, p.x > B.x0 - 0.7 && p.x < B.x1 + 0.7 && p.z > B.z0 - 0.7 && p.z < B.z1 + 0.7]; })()`); if (!q[2]) out.push(`${k}: ${q[0].toFixed(1)}/${q[1].toFixed(1)}`);
         }
+        const nm = await g(`[ctx.play.photo.state.info.place, __interiors.room.def.name]`); t.check("📸 …and it's called what the room is called, not the open road", nm[0] === nm[1] && !!nm[0], nm.join(" / "));
         await g(`(ctx.play.photo.close(), 1)`); await t.frames(10);
       }
       t.check("📸 in a room: the lens stays inside its walls, whichever way she's turned", shotsN === 12 && !out.length, `${shotsN} looks; ${out.join(", ")}`);

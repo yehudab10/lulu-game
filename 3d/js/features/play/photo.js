@@ -348,6 +348,8 @@ function photoInfo() {
         if (st) place = G.jArriving || /^arriv/.test(PH.saved ? PH.saved.state : "") ? st.nice : `the road to ${st.nice}`;
     } catch (e) { /* journey optional */ }
     if (PH.saved && /^foot/.test(PH.saved.state)) place = place === "the open road" ? "the sidewalk" : place;
+    // (a picture taken in the bank was "the open road" too: a room says its own name)
+    if (PH.saved && PH.saved.state === "interior") { const r = current(), nm = r && r.def && (r.def.name || r.def.short); if (nm) place = nm; }
     const now = new Date();
     const M = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][now.getMonth()];
     const wanted = ctx.law && ctx.law.wanted ? ctx.law.wanted : 0;
