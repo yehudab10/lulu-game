@@ -104,6 +104,7 @@ async function body(t, guests) {
   await t.frames(6);
   t.check("…one beam over them", await g(`ctx.openworld.debug.beaconCount() >= 1`));
   t.check("…their pointer is the destination's", await t.L(`!!document.querySelector(".tg-p.dest")`));
+  t.check("…and the way there is never cut off, however long", await t.L(`(() => { const e = document.querySelector(".tg-p.dest small"); if (!e) return false; const was = [e.textContent, e.style.display]; e.style.display = ""; e.textContent = "a plane from JFK first: leave Midwood, then 3.2 mi on the highway"; const ok = e.scrollWidth <= e.clientWidth + 2 && e.clientHeight > 0; e.textContent = was[0]; e.style.display = was[1]; return ok; })()`));
   await t.shot("destination");
   // meet up → it clears
   await A.game(`ctx.party._debug.place(408, 1.75, 0)`);
@@ -382,9 +383,10 @@ async function car(t, g, Hp, A, hostUid, guestUid) {
   await Hp.until(`ctx.state === "playing"`, "host driving", 30000);
   await A.game(`(() => { const p = ctx.foot.pos; ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 }); return true; })()`);
   await A.until(`ctx.state === "playing"`, "guest in her car", 30000);
+  await A.until(`(() => { const r = ctx.party.remoteCar(${HU}); return !!r && r.shown && !r.foot; })()`, "her friend is drawn in the car again (drawn on foot, she's told so)", 30000);
   // (…and the last packet from the driver still says "on foot" for a second after she got in: she stays in)
   await A.game(`(() => { const P = ctx.party, real = P.peer, end = ctx.frames + 60; P.peer = u => { const p = real(u); if (ctx.frames >= end) P.peer = real; return p && p.x && ctx.frames < end ? Object.assign({}, p, { x: Object.assign({}, p.x, { f: [0, 0, 0] }) }) : p; }; return true; })()`);
-  await A.game(`ctx.openworld.ride(${HU})`);
+  await A.until(`ctx.openworld.ride(${HU}) === "" || ctx.openworld.riding === ${HU}`, "she taps till she's in (on a slow machine the driver is still drawn on foot at the first tap: \"is on foot right now\")", 10000);
   await A.until(`ctx.openworld.riding === ${HU}`, "riding before the exit", 20000);
   await A.frames(75);
   t.check("she hopped in the moment her friend drove off: she's still in the seat", await A.game(`ctx.openworld.riding`) === hostUid);

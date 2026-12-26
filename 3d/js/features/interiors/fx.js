@@ -86,8 +86,8 @@ function hudCorners() {
     const W = innerWidth || 1, H = innerHeight || 1;
     const rs = hudRects().slice();
     // (ci/lookpass3: and a toast — "First time here +25" printed over the rebbetzin's line in the shul)
-    for (const e of document.querySelectorAll("#toasts .toast")) { const q = e.getBoundingClientRect(); if (q.width && q.height && +getComputedStyle(e).opacity > 0.05) rs.push(q); }
-    for (const r of rs) hudBoxes.push({ x0: r.left / W * 2 - 1 - 0.02, x1: r.right / W * 2 - 1 + 0.02, y0: 1 - r.bottom / H * 2 - 0.03, y1: 1 - r.top / H * 2 + 0.02 });
+    for (const e of document.querySelectorAll("#toasts .toast")) { const q = e.getBoundingClientRect(); if (q.width && q.height && +getComputedStyle(e).opacity > 0.05) { q.news = true; rs.push(q); } }
+    for (const r of rs) hudBoxes.push({ x0: r.left / W * 2 - 1 - 0.02, x1: r.right / W * 2 - 1 + 0.02, y0: 1 - r.bottom / H * 2 - 0.03, y1: 1 - r.top / H * 2 + 0.02, news: r.news });
     return hudBoxes;
 }
 
@@ -180,7 +180,7 @@ hook("prerenderView", (dt, cam) => { for (const B of LIVE) { if (B.set.camera ==
 export class Bubbles {
     constructor(set) { this.set = set; this.list = []; }
     /** say(text, anchorObj | Vector3, secs, {color, bg, yOff}) */
-    say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false, hideOff = false } = {}) {
+    say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false, hideOff = false, answer = false } = {}) {
         // 🎬 its *stage directions* are played on the speaker (a gesture, a sound + a drawn burst), never written —
         // a whisper is a smaller italic bubble with a dashed edge, a yell a bigger one, a song gets notes (core/showit.js)
         const raw = String(text), st = stage(raw, at, { lulu: !!cap });
@@ -235,7 +235,7 @@ export class Bubbles {
         sp.scale.set(sw, sw * c.height / W, 1);
         sp.renderOrder = 10;
         this.set.add(sp);
-        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, text: raw.slice(0, 80), shown: String(text).slice(0, 80), tailF: 0.5 };
+        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, answer, text: raw.slice(0, 80), shown: String(text).slice(0, 80), tailF: 0.5 };
         b.repaint = tf => { paint(tf); tex.needsUpdate = true; b.tailF = tf; };
         this.list.push(b);
         if (!fontsReady) fontWaiters.add(() => {
@@ -337,7 +337,7 @@ export class Bubbles {
     /** Never on the corner HUD (the pills, ❚❚, 📱): a bubble that would overlap one slides down below it; if there's no room
      *  below, it shrinks (≥ half its size) until it clears. */
     clearHud(b, k, cam, tn, FW) {
-        const boxes = hudCorners();
+        const boxes = hudCorners().filter(r => !r.news);      // (a passing toast: layout() rests the words on top of it — under it they lay on her coat)
         if (!boxes.length) return;
         const P = b.sp.position;
         SC.setFromMatrixColumn(cam.matrixWorld, 0); UP.setFromMatrixColumn(cam.matrixWorld, 1);
@@ -392,11 +392,11 @@ export class Bubbles {
             if (!h || !h.visible) continue;
             h.getWorldPosition(TMP);
             const y = TMP.y;
-            C[0].set(TMP.x, y + 1.35, TMP.z); C[1].set(TMP.x, y + 1.95, TMP.z);
+            C[0].set(TMP.x, y + 1.35, TMP.z); C[1].set(TMP.x, y + 1.95, TMP.z); C[2].set(TMP.x, y + 0.05, TMP.z);
             const a = R([C[0]]), b = R([C[1]]);
             if (!a || !b) continue;
-            const hw = Math.abs(a.y0 - b.y0) * 0.45;
-            out.heads.push({ o: h, x0: b.x0 - hw, x1: b.x0 + hw, y0: a.y0, y1: b.y0 });
+            const hw = Math.abs(a.y0 - b.y0) * 0.45; const f = R([C[2]]);
+            out.heads.push({ o: h, x0: b.x0 - hw, x1: b.x0 + hw, y0: a.y0, y1: b.y0, yf: f ? f.y0 : a.y0 });
         }
         return (this._obs = out);
     }
@@ -432,26 +432,31 @@ export class Bubbles {
             let base = 0, baseX = 0;
             if (head) {
                 const top = head.y1, full = halfH / (b.shrink || 1), fullW = halfW / (b.shrink || 1);
+                // (a passing toast is no ceiling: it made the words small and pushed them down over her; they rest on top of it, below)
                 // the ceiling over him for a bubble at dx (the HUD over it, else the screen's top) — pick the dx (≤ 0.5 m) with the most room
-                const ceilAt = dx => { let c = 0.97; for (const r of hudCorners()) if (r.x1 > cx + dx - fullW && r.x0 < cx + dx + fullW && r.y0 > top - 0.02) c = Math.min(c, r.y0); return c; };
+                const ceilAt = dx => { let c = 0.97; for (const r of hudCorners()) if (!r.news && r.x1 > cx + dx - fullW && r.x0 < cx + dx + fullW && r.y0 > top - 0.02) c = Math.min(c, r.y0); return c; };
                 let ceil = -9;
                 for (const dx of [0, mx0, -mx0]) { const c = ceilAt(dx); if (c > ceil + 0.01) { ceil = c; baseX = dx; } }
                 const room = ceil - top - 0.015;
                 // (ci/polish3: down to 0.6 — a close upright shot has little room over his head, and the bubble went on his face)
-                const k = room > 0 && room < 2 * full ? Math.max(0.6, room / (2 * full)) : 1;
+                // (…and never under ~20 px a line, its air and tail included = letters of 8 px: far away already, "No dogs! Health department!" came out 6 px tall on a phone; it goes beside him instead)
+                const line = full * (typeof innerHeight === "number" ? innerHeight : 800) / Math.max(1, b.h / (b.w * 0.2)), least = Math.max(0.6, Math.min(1, 20 / Math.max(1, line)));
+                const k = Math.min(b.tight ? Math.max(b.tight, least) : 1, room > 0 && room < 2 * full ? Math.max(least, room / (2 * full)) : 1);
                 if (Math.abs(k - (b.shrink || 1)) > 0.03) { b.sp.scale.multiplyScalar(k / (b.shrink || 1)); halfW *= k / (b.shrink || 1); halfH *= k / (b.shrink || 1); b.shrink = k; }
                 // (its tail on the top of his head: never lower than that, never above the ceiling)
                 if (cy - halfH < top) base = Math.min(top + halfH - cy, Math.max(0, ceil - halfH - cy));
             }
             // (ci/polish3: his OWN face weighs nearly what the HUD does — a close room shot put "Kids? Is someone up?" right over
             //  the speaker's face: over his chest or beside him reads, over his face never does)
-            const groups = [[hudCorners(), 30], [mine, 24], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
+            // (and the rest of him costs more than a face behind him: with a toast over Lulu's head and somebody further back, her words lay on her own coat)
+            const body = ob.heads.filter(h => owner(h.o)).map(h => ({ x0: h.x0 - (h.x1 - h.x0) * 0.4, x1: h.x1 + (h.x1 - h.x0) * 0.4, y0: h.yf, y1: h.y0 - (h.y1 - h.y0) * 0.9 })).filter(r => r.y1 > r.y0);
+            const groups = [[hudCorners(), 30], [mine, 24], [body, 14], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
             const olds = []; for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b && q.at !== own) olds.push(q.rect); }
             groups.push([olds, 6]);
-            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 ? 50 : 0); }
+            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 && ox > 0.015 && oy > 0.015 ? 50 : 0); }
                 // (rule 1, before everything: the whole bubble on screen — a speaker high in the frame never pushes it off the top)
                 if (ax - halfW < -0.98 || ax + halfW > 0.98 || ay + halfH > 0.97 || ay - halfH < -0.97) c += 1000;
-                return c; };      // (any HUD overlap at all: out)
+                return c; };      // (any HUD overlap at all: out — the boxes carry a margin of 0.02: that may touch)
             // stays BY its speaker: sideways ≤ 0.5 m (its tail still on them), up ≤ one bubble height, down a little
             const mx = Math.min(halfW * 0.5, 0.5 / hw);
             let best = { dx: baseX, dy: base, cost: cost(cx + baseX, cy + base) };
@@ -467,13 +472,17 @@ export class Bubbles {
                 // (…and the exact places just clear of what's in the way — resting on top of a toast that clips its corner, or
                 //  just past its side: between the steps above, so the casino greeter's words hopped down beside him, 2 m from
                 //  his head, for a toast a few pixels into the bubble; the same reach: ≤ 0.5 m sideways, ≤ a height up)
-                if (best.cost > 0.5) for (const [boxes, w] of groups) if (w >= 6) for (const r of boxes) for (const [ax, ay] of [[cx + baseX, r.y1 + halfH + 0.01], [r.x1 + halfW + 0.01, cy + base], [r.x0 - halfW - 0.01, cy + base]]) {
+                //  (both at once too: over the toast AND just past WANTED)
+                const hud = hudCorners(), xs = [cx + baseX]; for (const q of hud) xs.push(q.x1 + halfW + 0.01, q.x0 - halfW - 0.01);
+                if (best.cost > 0.5) for (const [boxes, w] of groups) if (w >= 6) for (const r of boxes) for (const [ax, ay] of [...xs.filter(x => Math.abs(x - cx - baseX) <= mx).map(x => [x, r.y1 + halfH + 0.01]), [r.x1 + halfW + 0.01, cy + base], [r.x0 - halfW - 0.01, cy + base]]) {
                     const dx = ax - cx, dy = ay - cy, fx = Math.abs(dx - baseX) / Math.max(1e-6, mx), fy = (dy - base) / (2 * halfH);
                     if (fx > 1 || fy < 0 || fy > 1) continue;
                     const c = cost(ax, ay) + fx * 0.25 + fy * 0.3;
                     if (c < best.cost) best = { dx, dy, cost: c };
                 }
             }
+            // (nowhere clear while a toast is up: a fifth smaller for as long as it's said — a wide line missed the gap over the toast by a few pixels and lay on her)
+            if (best.cost > 1.5 && head && !b.tight && hudCorners().some(r => r.news)) { b.tight = 0.78; b.reT = 0; }
             b.tx = best.dx; b.ty = best.dy;
         }
         const k = Math.min(1, dt * 7);
@@ -508,8 +517,8 @@ export class Bubbles {
             b.t -= dt;
             const p = b.at.isVector3 ? b.at : b.at.position;
             const rise = Math.min(1, (b.life - b.t) * 6);
-            b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z);
             b.gone = this.away(b, cam);
+            if (!this.aside(b, cam)) b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z);
             this.fit(b);
             this.layout(b, i, dt);
             b.card = this.offCard(b, cam);
@@ -535,15 +544,24 @@ export class Bubbles {
         for (let i = L.length - 1; i >= 0; i--) {
             const b = L[i], p = b.at.isVector3 ? b.at : b.at.position;
             const rise = Math.min(1, (b.life - b.t) * 6);
-            const place = () => { b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z); this.fit(b); this.layout(b, i, 0); };
+            b.gone = this.away(b, cam);
+            const place = () => { if (!this.aside(b, cam)) b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z); this.fit(b); this.layout(b, i, 0); };
             b.reT = 0;                                   // (aimed against the lens that draws; update() eases toward it)
             place();
             // (the first frame under a moved lens: straight to its place — no slide across the picture; eased from then on)
             if (!b.lateOn) { b.lateOn = true; b.nx = b.tx || 0; b.ny = b.ty || 0; place(); }
-            b.gone = this.away(b, cam);
             b.card = this.offCard(b, cam);
             if (b.off || b.gone || b.card) b.mat.opacity = 0;
         }
+    }
+    /** The ANSWER to what she just did (b.answer: engine.js › bubble) comes even when whoever gives it is out of the picture: at the edge on their side.
+     *  (No credits at an arcade machine: Dovid said so behind her back, and the ✋ looked dead.) → true = placed; the line is drawn. */
+    aside(b, cam) {
+        if (!b.answer || !b.gone || !cam || !cam.isPerspectiveCamera) return false;
+        b.at.getWorldPosition(TMP).sub(cam.position); SC.setFromMatrixColumn(cam.matrixWorld, 0); UP.setFromMatrixColumn(cam.matrixWorld, 1); cam.getWorldDirection(FWD);
+        const d = 4, hh = d * Math.tan(cam.fov * Math.PI / 360), to = TMP.dot(SC) < 0 ? -1 : 1;
+        b.sp.position.copy(cam.position).addScaledVector(FWD, d).addScaledVector(SC, to * hh * cam.aspect * 0.9).addScaledVector(UP, hh * 0.34);
+        b.gone = false; return true;
     }
     /** Is this bubble's speaker out of her picture (SPEAKER)? → true = don't draw it. */
     away(b, cam) {
@@ -601,7 +619,7 @@ export const sfx = {
     splash() { tone(160, 0.25, "sine", 0.1, 70); noise(0.4, 0.12, 900); },
     bell() { tone(1320, 0.13, "square", 0.1); tone(990, 0.18, "square", 0.08, 0, 0.13); },
 };
-export function noise(dur, vol, freq) {
+export function noise(dur, vol, freq, delay = 0) {
     const a = actx();
     if (!a) return;
     BODY.saidAt = performance.now();
@@ -610,7 +628,7 @@ export function noise(dur, vol, freq) {
     const s = a.createBufferSource(); s.buffer = buf;
     const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 0.8;
     const g = a.createGain(); g.gain.value = vol;
-    s.connect(f).connect(g).connect(out); s.start();
+    s.connect(f).connect(g).connect(out); s.start(a.currentTime + delay);
 }
 
 /**

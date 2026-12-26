@@ -56,7 +56,7 @@ function html() {
         return `<div class="hl-r ${r.r}">${icon(r.r === "pass" ? "check" : r.r === "fail" ? "close" : "back", { size: 16 })}<span class="hl-l">${esc(r.line)}</span>${r.pay ? chip("coin", "+" + r.pay) : ""}</div>`;
     }).join("") : `<div class="hl-empty">${icon("phone", { size: 18 })} No jobs yet</div>`;
     return `<div class="hs-log"><h2>${icon("jobs", { size: 26 })} Side jobs</h2>
-        <div class="grid">${cell(LOG.passed, "DONE", "check")}${cell(LOG.earned.toLocaleString(), "EARNED", "coin")}${cell(LOG.failed, "BOTCHED", "close")}</div>
+        <div class="grid">${cell(LOG.passed, "DONE", "check")}${cell(LOG.earned.toLocaleString("en-US"), "EARNED", "coin")}${cell(LOG.failed, "BOTCHED", "close")}</div>
         <div class="jobs">${jobs}</div>
         <div class="recent">${recent}</div></div>`;
 }
@@ -67,6 +67,6 @@ export function openLog(from = "title") {
 
 addMenuItem("title", {
     id: "hustleJobs", order: 57, group: "book", short: "Jobs", label: "💼 Side Jobs",
-    sub: () => LOG.jobs ? `${LOG.passed} done, ${LOG.earned.toLocaleString()} coins earned` : "Cab rides, getaways and deliveries",
+    sub: () => LOG.jobs ? `${LOG.passed || 0} done, ${(LOG.earned || 0).toLocaleString("en-US")} coins earned` : "Cab rides, getaways and deliveries",
     action: () => openLog("title"),
 });

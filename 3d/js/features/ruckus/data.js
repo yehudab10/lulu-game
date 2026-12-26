@@ -1,6 +1,7 @@
 // features/ruckus — 💥 cartoon fighting: the DATA (roadmap 90, ci/ruckus; plan + the lines that hold: 3d/docs/next/ci-ruckus.md).
 // A hit = WHO × WITH WHAT × WHERE THEY STAND. Add a weapon = a row in WEAPONS. Add a person's answer = a row in NATURES
 // (+ its `after` in answers.js if it does something new). Nothing here pays coins, ever.
+import { restWord } from "../seasons/restword.js";
 export const ID = "ruckus";
 /** ON since 2026-12-22 (the store's review note says so: store/RESUBMIT_18PLUS.md). `?ruckus=0` = off for a page. */
 export const SWITCH = { on: true };
@@ -164,7 +165,7 @@ export const LINES = {
     eye: ["Why are you holding that like THAT?", "…you wouldn't.", "Sweetheart, put that DOWN.", "Is this about the parking?"],
     kids: ["Not in front of the kids. …later.", "*hides it behind her back* Hi, sweetie! Nothing!"],
     holy: ["Not HERE. *puts it down*", "Here? No. Even I know that."],
-    day: ["Not today.", "It's Shabbos. Today even I'm nice."],
+    get day() { return restWord(["Not today.", "It's Shabbos. Today even I'm nice."]); },
     miss: ["*whiff* …I was AIMING there.", "*spins all the way round* …everything's fine."],
     ow: ["OW! …okay. I had that coming.", "*sees birds* …pretty.", "Is my hair okay?"],
     yum: ["*licks* …banana cream. Okay.", "In my HAIR?!", "*wipes one eye* Who threw that. WHO."],

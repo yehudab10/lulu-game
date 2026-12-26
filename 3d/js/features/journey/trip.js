@@ -67,7 +67,7 @@ body.tv .jarr .top { font-size: 52px; } body.tv .jarr .stopname { font-size: 34p
 body.tv .hud-chip.jtask { font-size: 22px; padding: 8px 18px; } body.tv #banner .jleg .nx { font-size: 36px; } body.tv #banner .jleg .tk { font-size: 22px; }
 @media (max-width: 600px) { .jarr .top { font-size: 26px; } .jarr .quote { font-size: 16px; } .jarr .stats .stat { min-width: 70px; padding: 6px 8px; } }
 /* ci/cardui2: shown, not written — the car / stop pictures drawn, the reward a coin chip, the stats line + the story beat only
-   on big screens, the greeting at most two lines on a phone, the card eases in; ONE pink button (the rest white) */
+   on big screens, the greeting whole on a phone held upright, one line on one held sideways (the words are clamped, not the box: its padding showed the tops of the next line), the card eases in; ONE pink button (the rest white) */
 .card.jarr { animation: jarrIn .18s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes jarrIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
 .jstops .ic { width: 44px; height: 44px; }
@@ -77,12 +77,13 @@ body.tv .hud-chip.jtask { font-size: 22px; padding: 8px 18px; } body.tv #banner 
 .card.jarr .menu .btn.purple { background: #fff; color: var(--ink); }
 @media (max-width: 560px), (max-height: 460px) {
   .jarr .line, .jarr .beat { display: none; }
-  .jarr .quote { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; padding: 7px 11px; }
+  .jarr .quote { font-size: 15px; padding: 7px 11px; }
+  .jarr .quote .q { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .jarr .quote small { display: none; }
 }
 @media (max-height: 460px) { .jarr .top { font-size: 26px; } .jarr .stats { margin: 4px 0; } .jstops { margin: 2px 0; } .jstops .ic { width: 34px; height: 34px; }
   .card.jarr { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; padding: 8px 14px 10px; }
-  .jarr .top { font-size: 24px; } .jarr .stopname { font-size: 18px; margin: 2px 0; } .jarr .quote { margin: 5px 0; padding: 5px 10px; -webkit-line-clamp: 1; }
+  .jarr .top { font-size: 24px; } .jarr .stopname { font-size: 18px; margin: 2px 0; } .jarr .quote { margin: 5px 0; padding: 5px 10px; } .jarr .quote .q { -webkit-line-clamp: 1; }
   .jarr .rw { margin: 4px 0 2px; gap: 6px; } .jarr .pill2.grey { display: none; } .jarr .pill2 { font-size: 14px; padding: 3px 11px; } .jarr .pill2.gold { font-size: 17px; }
   .btn.jboon { margin-top: 4px; padding: 4px 12px; font-size: 15px; } .btn.jboon small { display: none; }
   .card.jarr .menu { margin-top: 6px; gap: 6px; } .card.jarr .menu .btn#jKeep { font-size: 16px; padding: 8px 14px; } .card.jarr .menu .btn { padding: 6px 14px; min-height: 42px; font-size: 15px; } }
@@ -521,10 +522,10 @@ function arrivalHtml(D) {
     lines.push(`<div class="stopname"><span>${st.icon} ${st.name}</span></div>`);
     if (fin) {
         lines.push(`<div class="tour">TOUR ${D.tourNum} unlocked — longer roads, same mishpacha</div>`);
-        if (D.jackpot) lines.push(`<div class="jack">🎰 TOUR JACKPOT +${D.jackpot.toLocaleString()} 💰</div>`);
+        if (D.jackpot) lines.push(`<div class="jack">🎰 TOUR JACKPOT +${D.jackpot.toLocaleString("en-US")} 💰</div>`);
         lines.push(`<div class="epi"><i>${st.beat}</i><br>${EPILOGUE}<b>THE END — until Tour ${D.tourNum} 🎲</b></div>`);
     } else {
-        lines.push(`<div class="quote">"${D.greet}"<small>— ${st.greeter}</small>${isStory() ? `<span class="beat">${st.beat}</span>` : ""}</div>`);
+        lines.push(`<div class="quote"><span class="q">"${D.greet}"</span><small>— ${st.greeter}</small>${isStory() ? `<span class="beat">${st.beat}</span>` : ""}</div>`);
     }
     const rw = [`<span class="pill2 gold">+${D.reward} ${D.tourMult > 1 ? ` <small>(tour ×${D.tourMult})</small>` : ""} 💰</span>`];
     rw.push(D.newPostcard ? `<span class="pill2 blue">📮 postcard collected!</span>` : `<span class="pill2 grey">stop #${D.stopsThisRun} this trip</span>`);
@@ -534,7 +535,7 @@ function arrivalHtml(D) {
     else if (D.taskMet === false) rw.push(`<span class="pill2 grey">task: not this time</span>`);
     lines.push(`<div class="rw">${rw.join("")}</div>`);
     const G = ctx.G, mi = ((ctx.car.s - (G.startS || 0)) / 1609).toFixed(1);
-    lines.push(`<p class="line">score <b>${Math.floor(G.score).toLocaleString()}</b> · <b>${G.coins}</b> coins · <b>${mi}</b> mi · leg <b>${fmtTime(D.legTime)}</b>${D.fastest ? " 🏆" : ""}
+    lines.push(`<p class="line">score <b>${Math.floor(G.score).toLocaleString("en-US")}</b> · <b>${G.coins}</b> coins · <b>${mi}</b> mi · leg <b>${fmtTime(D.legTime)}</b>${D.fastest ? " 🏆" : ""}
         · arrival bonus <b>+${D.bonus}</b> (${"❤️".repeat(Math.max(0, G.hearts))}${G.tickets ? `, ${G.tickets} ticket${G.tickets > 1 ? "s" : ""} 🙈` : ""})</p>`);
     const b = st.boon;
     // (ci/cardui2: the boon's picture drawn — the set's icon for its emoji, else a gift; the emoji stays as hidden text)
@@ -626,7 +627,7 @@ registerState("tripDone", {
             <div class="jstops">${(G.jNames || []).join(" ") || `${icon("car")}<span class="ic-vh">🚗</span>`}</div>
             <p><b>${G.jStops || 0}</b> stop${G.jStops === 1 ? "" : "s"} this trip · ✈️ furthest trip: <b>${s2.tripBest || 0}</b></p>
             ${statsHtml()}
-            <div class="quote">"Lulu, mamele — you call that a road trip? I call it a MITZVAH. Call me when you get home!" <small>— Bubbe 📞</small></div></div>`,
+            <div class="quote"><span class="q">"Lulu, mamele — you call that a road trip? I call it a MITZVAH. Call me when you get home!"</span> <small>— Bubbe 📞</small></div></div>`,
             [
                 { label: `🚗 Next chapter: ${next.icon} ${next.nice} ${glyph("confirm")}`, action: () => { H.hideScreen(); nextChapter(); } },
                 { label: "🗺️ Story map", cls: "alt", action: () => { H.hideScreen(); if (ctx.journey.openMap) ctx.journey.openMap({ from: "trip" }); } },

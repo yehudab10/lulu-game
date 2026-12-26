@@ -246,7 +246,7 @@ setHomeWidget(() => threads().filter(t => t.unread).slice(0, 1).map(t => `<butto
 export const view = V;
 
 // ── 👨‍👩‍👧 Mishpacha: the family group chat reacts to the run ───────────────────
-const fmt = n => Math.round(n).toLocaleString();
+const fmt = n => Math.round(n).toLocaleString("en-US");
 export function familyLines(r) {
     const G = r.G || {}, mi = Math.max(0, (r.distance || 0) / 1609), out = [];
     const tickets = G.tickets || 0, crashes = G.crashes || 0, close = G.closeCalls || 0, coins = r.coins || 0;

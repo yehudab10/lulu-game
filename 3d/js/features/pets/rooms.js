@@ -191,3 +191,5 @@ on("pets:adopt", () => { const rt = current(); if (rt && RM.rt === rt && isHome(
 on("pets:active", () => { const rt = current(); if (rt && RM.rt === rt && isHome(RM.id, rt)) buildHome(rt); });
 
 export const roomsApi = { RM, buildHome, isHome };
+// (she looks in the mirror: the dog lay down before the lens, over the shoes she was choosing. It waits outside the picture)
+on("mirror", ({ on: m }) => { const c = W.comp; if (c && W.where === "room") c.group.visible = !m; });

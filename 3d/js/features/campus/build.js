@@ -200,6 +200,8 @@ function ground(G, T, GL, S, rnd) {
 }
 
 // ── the buildings ──────────────────────────────────────────────────────────────────────────────────────────────────────
+/** The doorway itself, from its glass (z) in: a wall for her lens. The gap that lets her up to the door let the lens into the building: whoever came out saw a wall, not herself. */
+function doorSolid(S, x, z, w = 2) { for (let k = -w; k <= w + 0.01; k += 0.8) S.solid.push([x + k, z - 0.85, 0.9, "building"]); }
 function visitorCentre(G, GL, T, S) {
     const V = VISITOR, h = V.h;
     G.box(V.x0 - 0.6, V.x1 + 0.6, 0, 0.35, V.z0 - 0.6, V.z1 + 0.6, COL.stone);                       // the plinth
@@ -212,7 +214,8 @@ function visitorCentre(G, GL, T, S) {
     G.box(V.door.x - 0.06, V.door.x + 0.06, 0.35, 3.3, V.z1 + 0.06, V.z1 + 0.12, COL.metal);
     const uv = uvOf("vis"), y0 = h - 2.4, y1 = h - 0.95, x0 = V.x0 + 4, x1 = V.x1 - 4;
     T.face([x0, y0, V.z1 + 0.55], [x1, y0, V.z1 + 0.55], [x1, y1, V.z1 + 0.55], [x0, y1, V.z1 + 0.55], uv);
-    rectSolid(S, V.x0, V.x1, V.z0, V.z1, "building", [V.door.x - 1.8, V.door.x + 1.8]);
+    rectSolid(S, V.x0, V.x1, V.z0, V.z1, "building", [V.door.x - 1.8, V.door.x + 1.8]); doorSolid(S, V.door.x, V.z1);
+    for (let x = V.x0 + 1; x < V.x1 - 0.5; x += 1) if (Math.abs(x - V.door.x) > 2.4) S.solid.push([x, V.z1 - 0.2, 0.8, "building"]);          // (its orange fins stand out half a meter: the lens stays before them)
 }
 function keynoteHall(G, GL, T, S) {
     const K = KEYNOTE;
@@ -237,7 +240,7 @@ function keynoteHall(G, GL, T, S) {
     // colliders: a ring round the drum + a big middle + the portal's sides
     for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, x = K.x + Math.sin(a) * (K.r - 0.6), z = K.z + Math.cos(a) * (K.r - 0.6); if (Math.abs(x - K.x) < 4.4 && z > K.z) continue; S.solid.push([x, z, 0.8, "building"]); }
     S.solid.push([K.x, K.z - 1, K.r - 3, "building"]);
-    rectSolid(S, K.x - 4.2, K.x - 2.3, pz, K.door.z - 0.6); rectSolid(S, K.x + 2.3, K.x + 4.2, pz, K.door.z - 0.6);
+    rectSolid(S, K.x - 4.2, K.x - 2.3, pz, K.door.z - 0.6); rectSolid(S, K.x + 2.3, K.x + 4.2, pz, K.door.z - 0.6); doorSolid(S, K.x, K.door.z - 0.6);
 }
 function rind(G, GL, T, S) {
     const R = RING, fh = R.h / R.floors, ri = [R.rx - R.depth / 2, R.rz - R.depth / 2], ro = [R.rx + R.depth / 2, R.rz + R.depth / 2];
@@ -293,7 +296,7 @@ function atrium(G, GL, T, S) {
     T.face([A.x - 3.6, 4.2, dz + 0.5], [A.x + 3.6, 4.2, dz + 0.5], [A.x + 3.6, 5.9, dz + 0.5], [A.x - 3.6, 5.9, dz + 0.5], uvOf("atr"));
     G.box(A.x - 3.7, A.x + 3.7, 4.1, 6.0, dz + 0.3, dz + 0.48, COL.white2);
     for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2, x = A.x + Math.sin(a) * (A.r - 0.6), z = A.z + Math.cos(a) * (A.r - 0.6); if (Math.abs(x - A.x) < 2 && z > A.z) continue; S.solid.push([x, z, 0.8, "building"]); }
-    S.solid.push([A.x, A.z - 1.5, A.r - 2.5, "building"]);
+    S.solid.push([A.x, A.z - 1.5, A.r - 2.5, "building"]); doorSolid(S, A.x, dz);
 }
 function cafe(G, GL, T, S, rnd) {
     const C = CAFE, x0 = C.x - C.w / 2, x1 = C.x + C.w / 2, z0 = C.z - C.d / 2, z1 = C.z + C.d / 2;

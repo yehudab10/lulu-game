@@ -17,6 +17,7 @@
 //  ctx.storefronts = { fronts() (the town's fronts + live state), stateOf(f), enter(f), directory(list),
 //    leasable() (FOR LEASE, not kept for a feature), reservedFor(tag), claim(id, spec), release(id), debug }
 // ─────────────────────────────────────────────────────────────────────────
+import { readBoth } from "../../core/twoway.js";
 import { soon, gone } from "../../core/soon.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, setState, claimHooks } from "../../core/ctx.js";
@@ -426,7 +427,7 @@ function buildBoards() {
         const obj = new THREE.Group();
         const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.2, 0.12), new THREE.MeshStandardMaterial({ color: "#263238" }));
         post.position.set(0, 0.6, 0); obj.add(post);
-        const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshBasicMaterial({ map: boardTex(names[list]), side: THREE.DoubleSide, toneMapped: false }));
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), readBoth(new THREE.MeshBasicMaterial({ map: boardTex(names[list]), side: THREE.DoubleSide, toneMapped: false })));
         panel.position.set(0, 1.55, 0); obj.add(panel);
         obj.position.set(x, 0, z); obj.rotation.y = Math.atan2(first.nx, first.nz);
         ctx.scene.add(obj);

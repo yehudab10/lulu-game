@@ -6,6 +6,7 @@
 // through the SAME 500-a-day career cap as Yankel's stand. Anyone else: a stallholder's one line and a taste.
 // Built only while she's in Midwood on a market morning; gone when she leaves or the market packs up. Nothing is sent:
 // the market is on the world clock, so every player in Midwood sees the same stalls at the same time (golden rule 11 (a)).
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
@@ -13,6 +14,7 @@ import { ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { canvasTex } from "../../world.js";
 import * as H from "../../hud.js";
+import { holyNow } from "../storefronts/hours.js";
 import * as FM from "./farming.js";
 import FARMER from "./roles/farmer.js";
 import { S, K, now, live, payCareer, ledger } from "./engine.js";
@@ -35,9 +37,10 @@ const STALLS = [
 const on_ = () => live("farm") && live("farmx");
 const farmer = () => !!S().roles.farmer;
 const wdate = () => (MK.force.date ? new Date(MK.force.date) : K.clock != null || !ctx.worldDate ? new Date(now()) : ctx.worldDate());
-/** Is the market up right now? (Sunday, 8–3, by the world's clock) */
+/** Is the market up right now? (Sunday, 8–3, by the world's clock; not on a Yom Tov Sunday) */
 export function open() {
     if (MK.force.open != null) return !!MK.force.open;
+    if (!MK.force.date && holyNow()) return false;
     const d = wdate(), h = d.getHours();
     return d.getDay() === MK.day && h >= MK.from && h < MK.to;
 }
@@ -60,7 +63,7 @@ function stall(def) {
     for (const [x, z] of [[-1.3, -0.6], [1.3, -0.6], [-1.3, 0.6], [1.3, 0.6]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6), pole); l.position.set(x, 1.2, z); g.add(l); }
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.5), new THREE.MeshStandardMaterial({ map: awning(def.awn[0], def.awn[1]), side: THREE.DoubleSide, roughness: 0.9 }));
     aw.rotation.x = -Math.PI / 2 + 0.22; aw.position.set(0, 2.38, 0); aw.castShadow = true; g.add(aw);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.42), new THREE.MeshBasicMaterial({ map: signTex(def.name, def.awn[1], def.awn[0]), side: THREE.DoubleSide }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.42), readBoth(new THREE.MeshBasicMaterial({ map: signTex(def.name, def.awn[1], def.awn[0]), side: THREE.DoubleSide })));
     sign.position.set(0, 2.05, 0.66); g.add(sign);
     // crates of drawn goods on the table
     const crate = std("#A1887F"), ball = new THREE.SphereGeometry(1, 8, 6);

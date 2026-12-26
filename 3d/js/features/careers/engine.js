@@ -166,7 +166,7 @@ export function rankName(id, rec, rank = rec.rank) { const d = sideDef(id, rec),
 /** One of the role's lines (`L.<key>`), her side's own when it has one. */
 export function sideLine(id, key, rec = S().roles[id]) { const d = sideDef(id, rec); return d && d.L && d.L[key] != null ? d.L[key] : ROLES[id].L[key]; }
 /** Real days before she may switch sides again (0 = now). The first pick never waits. */
-export function sideWait(id, rec = S().roles[id]) { const sd = sides(id); if (!sd || !rec || !rec.branch || !rec.branchAt) return 0; return Math.max(0, Math.ceil((rec.branchAt + sd.every * DAY - now()) / DAY)); }
+export function sideWait(id, rec = S().roles[id]) { const sd = sides(id); if (!sd || !rec || !rec.branch || !rec.branchAt) return 0; const w = Math.ceil((rec.branchAt + sd.every * DAY - now()) / DAY); return w > sd.every + 1 ? 0 : Math.max(0, w); }
 /** Pick (or switch) her side. → true when it changed. */
 export function pickSide(id, b) {
     const rec = S().roles[id], sd = sides(id);
@@ -393,7 +393,7 @@ function promoted(id, rank) {
     emit("stat", { id: "careersRank" + rank, n: 1 });
     log("promoted", { role: id, rank });
     const line = sideLine(id, "promoted")(rank);
-    if (line && !K.quiet) setTimeout(() => { say(`${r.icon} ${r.home.who}`, line).catch(() => {}); }, 0);
+    if (line && !K.quiet) setTimeout(() => { say(`${r.icon} ${r.home.who}`, line, { noPerson: true }).catch(() => {}); }, 0);
 }
 
 // ── a call (picked lines through core/dialog.js; the one at the door decides "well" / "okay" / "bad") ──

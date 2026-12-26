@@ -11,7 +11,7 @@ const ONLINE = process.env.ARREST_ONLINE === "1";
 const PORT = 27000 + ((process.pid + 23) % 20000);
 let relay = null;
 const ONLY = (process.env.ARREST_ONLY || "").split(",").filter(Boolean);
-const DEFAULT = ["car", "reload", "reloadBail", "covered", "bump", "loop"];
+const DEFAULT = ["car", "reload", "reloadBail", "covered", "beside", "bump", "loop"];
 const want = k => (ONLY.length ? ONLY : DEFAULT).includes(k);
 
 module.exports = {
@@ -273,6 +273,34 @@ async function body(t) {
       await drive(2 * 16000 - 300, 1, 600, "forwards over the next lap's end (32 km)");
       const runs = (await evs()).filter(e => /^run:(start|end)/.test(e));
       t.check("loop: no run reset / no trip end on the way", !runs.length, JSON.stringify(runs));
+    });
+
+    // ── 1c½. CAUGHT ON FOOT BESIDE HER OWN CAR (the car between her and the road): the officer walks round it, never through it or into its
+    //  seat; she goes round it to the cruiser too; and on an upright phone both are in the picture while they talk ──
+    if (want("beside")) await step("beside", async () => {
+      await home();
+      if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.end("test"), true)`); await t.frames(5); }
+      if (await g(`ctx.town.active`)) { await g(`(ctx.town.leave("quiet"), true)`); await t.frames(10); }
+      if (await g(`L3.state`) !== "playing") await g(`(L3.setState("playing"), true)`);
+      await g(`(() => { const c = ctx.car, p = ctx.world.road.point(5000, 5.25, {}); c.place(p.x, p.z, ctx.world.road.at(5000).h); c.s = 5000; c.d = 5.25; ctx.world.prebuild(5000); ctx.cam.snap(); return true; })()`);
+      await t.frames(20);
+      const at = await g(`(() => { const p = ctx.world.road.point(5000, 7.4, {}); return { x: p.x, z: p.z, h: ctx.car.h }; })()`);
+      await g(`(ctx.law.arrest(["JAYWALKING"], { foot: true, onFoot: true, x: ${at.x}, z: ${at.z}, h: ${at.h} }), true)`);
+      const rows = [];
+      for (let i = 0; i < 140 && (i < 3 || await t.L(`__lulu3d.state`) === "lawArrest"); i++) {
+        await t.frames(4);
+        const q = await g(`(() => { const c = ctx.car, s = Math.sin(c.h), k = Math.cos(c.h), who = {}; ctx.scene.traverse(o => { const key = o.visible && o.userData && o.userData.personKey; if (!key) return;
+          const n = /^lulu/i.test(key) ? "lulu" : key === "copPerson" ? "cop" : ""; if (!n || Math.hypot(o.position.x - c.pos.x, o.position.z - c.pos.z) > 15) return;
+          const dx = o.position.x - c.pos.x, dz = o.position.z - c.pos.z, v = o.position.clone(); v.y = 1.2; v.project(ctx.camera); who[n] = [+(dx * k - dz * s).toFixed(2), +(dx * s + dz * k).toFixed(2), +v.x.toFixed(2)]; });
+          who.talk = !!document.querySelector("#dialog.open"); return who; })()`);
+        rows.push(q);
+      }
+      const inCar = p => p && Math.abs(p[0]) < 0.9 && Math.abs(p[1]) < 2.1, talk1 = rows.filter(r => r.talk && r.cop && r.lulu);
+      t.check(`beside her car: the officer never walks through it (${rows.filter(r => r.cop).length} looks)`, rows.filter(r => r.cop).length > 10 && !rows.some(r => inCar(r.cop)), JSON.stringify(rows.filter(r => inCar(r.cop)).slice(0, 4)));
+      t.check("…nor does she, on the way to the cruiser", !rows.some(r => inCar(r.lulu)), JSON.stringify(rows.filter(r => inCar(r.lulu)).slice(0, 4)));
+      t.check("…and both are in the picture while they talk (upright)", talk1.length > 3 && talk1.slice(2).every(r => Math.abs(r.cop[2]) < 0.95 && Math.abs(r.lulu[2]) < 0.95), JSON.stringify(talk1.slice(0, 12)));
+      if (!await talk(CELL, "beside: booked")) return;
+      await t.L(`document.querySelector("#lawBail") && document.querySelector("#lawBail").click()`); await t.frames(20);
     });
 
     // ── 1d. HUMAN PACE: in her car in Midwood, sitting in the cell + the court a while before tapping ──

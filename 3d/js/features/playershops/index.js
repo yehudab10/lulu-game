@@ -20,6 +20,7 @@ import * as H from "../../hud.js";
 import { SKINS } from "../../car.js";
 import { CAP, TOTAL, FOR_LEASE, LEASE, BUY, BUY_TERMS, BUY_DOWN, SELL_FEE, PERMIT_KIND, TAX_RATE, EDICT, KINDS, LICENCES, GOODS,
     BAND, DEPOT, CARRY, HANDS, SHELF, STOCKROOM, ID, HEARING, CEILING, aShop } from "./data.js";
+import { holyNow } from "../storefronts/hours.js";
 import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
 import { bindRoom, enterShop, ROOM, ROOM_HOOKS } from "./room.js";
@@ -161,6 +162,8 @@ async function landlord(f) {
     try {
         const town = f.town, E = EDICT[town] || EDICT.lakewood;
         await say(LANDLORD.who, `${f.address}. A lovely shop. The last tenant sold umbrellas. In a drought. Lease it or buy the building.`, o);
+        // (a lease signed and a building bought in the middle of Shabbos; every shop on the street shuts, and he sat there with a pen)
+        if (holyNow()) { await say(LANDLORD.who, "Business? Today? It's a day of rest. Come tonight, after dark. It'll still be empty. Believe me.", o); return; }
         const why = capBlock(town);
         if (why) { await say(LANDLORD.who, why, o); return; }
         const price = BUY[town] || BUY.lakewood;
@@ -317,6 +320,7 @@ function dayTick() {
         if (lost) SVR.dirty(s.id);
         if (lost) text(`🗑️ ${lost} thing${lost === 1 ? "" : "s"} went stale at ${sh.address}. Into the bin. The pigeons say thank you.`);
         if (sh.how !== "lease") continue;
+        if (d < sh.last - 1) sh.last = d;      // (a day that hasn't come: the phone's clock stood ahead and was put back)
         if (d > sh.last) {
             if (sh.due) {
                 sh.missed = (sh.missed || 0) + 1;

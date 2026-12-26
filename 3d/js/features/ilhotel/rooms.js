@@ -682,7 +682,7 @@ async function hostelDesk(rt, P) {
     if (s) return rt.say(who, L.back || "Your bunk's still yours.", o);
     if (ST.shabbosAt(P)) return rt.say(who, rest(L.shabbosNo || "Shabbos — no money till it's out."), o);
     if (ST.stays.current() && !(await otherBed(rt, P, who, o, `You're booked at ${(ST.stayPlace() || {}).name || "another place"}. One bed a night!`))) return;
-    const i = await rt.choose(who, L.offer ? L.offer(P.price) : `A bunk? ${P.price}.`, [`A bunk · ${P.price}` + small("sleep → 😴 Rested (a bit), jet lag gone · your day starts here"), "Maybe later"], o);
+    const i = await rt.choose(who, typeof L.offer === "function" ? L.offer(P.price) : `A bunk? ${P.price}.`, [`A bunk · ${P.price}` + small("sleep → 😴 Rested (a bit), jet lag gone · your day starts here"), "Maybe later"], o);
     if (rt.disposed || i !== 0) return;
     const r = ST.book(P, "bunk");
     if (!r.ok) { note("no", { place: P.id, why: r.why }); if (r.why === "poor") { pingCheap(P); return stranded(rt, P, who, o, L.poor || "No coins, no bunk."); } return rt.say(who, "Hmm. Not tonight.", o); }

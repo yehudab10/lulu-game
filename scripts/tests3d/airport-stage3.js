@@ -267,13 +267,14 @@ async function taxi(t) {
   await g(`(${S3}.debug.SV.taxi = 2, true)`);
   const c2 = await coins(t);
   await fareTo("yenta", "yenta");
+  const c3 = await coins(t);
   const tg2 = await g(`(() => { const p = ctx.hustle.job.target(); return p ? { x: p.x, z: p.z, key: p.key } : null; })()`);
   t.check("the yenta's landmark (the Simcha Palace / a fallback)", !!tg2, JSON.stringify(tg2));
   if (tg2) {
     await g(`(() => { const c = ctx.car, p = ${JSON.stringify(tg2)}; c.place(p.x + 4, p.z + 4, c.h); c.vx = 0; c.vz = 0; c.speed = 0; ctx.cam.snap(); return true; })()`);
     await t.until(`__lulu3d.state === "hustleResult"`, "the 3rd drop-off", 20000);
     await t.frames(40);
-    t.check("the 3rd run pays +60", (await coins(t)) - c2 === 60);
+    { const c4 = await coins(t); t.check("the 3rd run pays +60", c4 - c3 === 60, `${c2} → ${c3} in the car → ${c4}`); }
     await t.L(`document.getElementById("hsKeep").click()`);
     await t.until(`__lulu3d.state === "playing"`, "keep driving (2)", 20000);
   }

@@ -195,5 +195,27 @@ module.exports = {
     // a man / woman joined on to an icon ("💇‍♂️"): the whole of it is swapped, no ♂ left standing in the words
     const zwj = await t.L(`import("./js/core/icons.js").then(m => ["💇\u200D♂️ And zee", "🏃\u200D♀️ run", "💇 x"].map(x => { const d = document.createElement("div"); d.innerHTML = m.iconize(x); return d.querySelectorAll(".ie").length + [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(""); }).join("|"))`);
     t.check("an icon with a ♂ / ♀ joined on leaves no loose sign behind", zwj === "1 And zee|1 run|1 x", zwj);
+    // 🗨️ she speaks right at a wall, in a room: her face, never the wall's (the lens stood behind it)
+    await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => L3.setState("title") })), true)`);
+    if (!await t.until(`__lulu3d.state === "interior" && window.__interiors && window.__interiors.room && window.__interiors.room.lulu`, "home, inside", 60000)) return;
+    await t.frames(10);
+    const wall = await t.L(`import("./js/core/portrait.js").then(m => { const rt = window.__interiors.room, o = rt.lulu.obj;
+      o.position.set(2, 0, 2); for (let i = 0; i < 300; i++) { o.position.x += 0.05; rt.collide(o.position, 0.32); } o.rotation.y = Math.PI / 2; o.updateMatrixWorld(true);
+      const cv = m.portrait("LULU", { person: rt.lulu }); if (!cv) return null; const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d"); x.drawImage(cv, 0, 0, 40, 40);
+      const d = x.getImageData(10, 32, 20, 8).data; let blue = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i] + 40) blue++; return +(blue / (d.length / 4)).toFixed(2); })`);
+    t.check("🗨️ right at a wall her portrait is still her (her blouse under her face, not the wall)", wall > 0.3, String(wall));
+    // …and a face taken after the frame was drawn (a line said when a promise lands) leaves the picture as it was: it stood big in the corner for one frame
+    await t.L(`Promise.all([import("./js/core/portrait.js"), import("./js/core/ctx.js")]).then(([m, C]) => { const rt = window.__interiors.room, { ctx } = window.__lulu3d, D = ctx.renderer.domElement;
+      const grab = () => { const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d"), n = Math.round(130 * ctx.renderer.getPixelRatio()); x.drawImage(D, 0, D.height - n, n, n, 0, 0, 40, 40); return x.getImageData(0, 0, 40, 40).data; };
+      let done = false; C.hook("prerenderView", () => { if (done) return; done = true; Promise.resolve().then(() => {
+      const n0 = m.PS.drawn; m.portrait("Ima", { person: rt.byId.ima.p }); const b = grab(); ctx.repaint(); const a = grab(); let off = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40) off++;
+      window.__corner = { drawn: m.PS.drawn - n0, off: +(off / 1600).toFixed(2) }; }); }); return true; })`);
+    await t.until(`!!window.__corner`, "a frame, then a face", 8000); const corner = await t.L(`window.__corner || {}`);
+    t.check("🗨️ a portrait taken after the frame leaves no big face in the corner of the screen", corner.drawn === 1 && corner.off < 0.05, JSON.stringify(corner));
+    // …and one taken between two frames, when the next would not draw (a paused picture, shaders on their way): that frame draws, or the whole screen is sky-blue until something does
+    const next = await t.L(`Promise.all([import("./js/core/portrait.js"), import("./js/core/testclock.js")]).then(([m, K]) => new Promise(done => { const { ctx } = window.__lulu3d, rt = window.__interiors.room, I = ctx.renderer.info.render, every = K.TC.every; K.TC.every = 1e6;
+      setTimeout(() => { const n0 = m.PS.drawn; try { performance.now = (f => () => f.call(performance) + 6e4)(performance.now); m.portrait("Lulu", { person: rt.lulu }); delete performance.now; } catch (e) { return done({ err: String(e) }); } const f0 = I.frame, g0 = ctx.frames, t0 = Date.now();
+        const look = () => { if (ctx.frames - g0 < 3 && Date.now() - t0 < 8000) return requestAnimationFrame(look); K.TC.every = every; done({ face: m.PS.drawn - n0, frames: ctx.frames - g0, draws: I.frame - f0 }); }; look(); }, 60); }))`);
+    t.check("🗨️ …and one taken between two frames is painted over by the very next", next.face === 1 && next.frames >= 1 && next.draws >= 1, JSON.stringify(next));
   },
 };

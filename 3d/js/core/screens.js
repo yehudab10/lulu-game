@@ -124,7 +124,7 @@ function homeHtml(items, info) {
     const bar = info.filter(x => x.bar).map(x => x.label).filter(Boolean).join("");
     const notes = info.filter(x => !x.bar && !x.for && !x.group).map(x => x.label).filter(Boolean).join("");
     return `<div class="home" data-title-seq="${T.seq}">
-        <div class="home-bar"><span class="hb coins" title="Coins (shared with the 2D game)"><span class="coin"></span><b>${wallet.coins.toLocaleString()}</b></span>${bar}<span class="hb-sp"></span>${input.padConnected ? controllerLine() : ""}</div>
+        <div class="home-bar"><span class="hb coins" title="Coins (shared with the 2D game)"><span class="coin"></span><b>${wallet.coins.toLocaleString("en-US")}</b></span>${bar}<span class="hb-sp"></span>${input.padConnected ? controllerLine() : ""}</div>
         <div class="logo"><span class="l1">LULU'S</span><span class="l2">ROAD TRIP</span><span class="l3">2.0</span></div>
         ${hero ? `<div class="home-hero">${tileHtml(hero, info, "hero")}</div>` : ""}
         ${tiles.length ? `<div class="home-tiles" data-n="${tiles.length}">${tiles.map(i => tileHtml(i, info, "")).join("")}</div>` : ""}
@@ -512,11 +512,13 @@ export function applyUiSettings() {
 
 // ── pause overlay ────────────────────────────────────────────────────────
 let pauseFocus = null, padLost = false;
+let hers = false, acting = false;      // (paused by pause(), not by a phone / a camera with their own way back · one of its buttons is being pressed)
+const pauseUp = () => H.screenOpen() && !!H.screenCard().querySelector(".pause-menu");
 let under = null;      // (the state whose own card lies under the pause menu: hud.js › stashScreen)
 export function pause() {
     const def = ctx.states[ctx.state];
     if (ctx.paused || !def || !(def.pausable || ctx.pauseHatch)) return;     // (pauseHatch: features/unstuck — a hung scene)
-    ctx.paused = true;
+    ctx.paused = hers = true;
     pauseFocus = null;
     A.sfxHorn(false);
     A.updateEngine(0, 0, 0, 0, false, false);
@@ -526,16 +528,29 @@ export function pause() {
     showPauseMenu();
     emit("pause", { paused: true });
 }
+/** The pause is over, whatever is on the screen now (the scene changed under the pause menu / the phone). */
+export function unpause() { if (!ctx.paused) return; ctx.paused = false; under = null; padLost = false; A.duckMusic(0.32); emit("pause", { paused: false }); }
+on("state", ({ to }) => { if (to === "title") unpause(); });
 export function resume() {
     if (!ctx.paused) return;
-    if (!(under && under === ctx.state && H.unstashScreen())) H.hideScreen();
+    if (!(under && under === ctx.state && H.unstashScreen())) H.hideScreen(true);
     under = null;
-    ctx.paused = false;
+    ctx.paused = hers = false;
     padLost = false;
     ui("close");
     A.duckMusic(0.32);
     emit("pause", { paused: false });
 }
+// ❚❚ pressed while a scene was leaving on its own clock (the salon's, the hospital's fade: 0.4 s): the scene went on under the menu, put "its" card away — hers —
+// and the game stood still for good, no menu, no way back. Her menu stays up over whatever comes; where there is no pausing, or once another card has
+// taken its place and is closed, the game goes on.
+H.gateHide(() => {
+    if (!ctx.paused || !hers || acting) return false;
+    if (pauseUp()) return true;
+    queueMicrotask(() => { if (ctx.paused && hers && !H.screenOpen() && !(ctx.phone && ctx.phone.isOpen) && ctx.state !== "playPhoto") resume(); });
+    return false;
+});
+on("state", ({ to }) => { const d = ctx.states[to]; if (ctx.paused && hers && !(d && d.pausable) && to !== "playPhoto") { if (pauseUp()) H.hideScreen(true); under = null; ctx.paused = hers = false; padLost = false; A.duckMusic(0.32); emit("pause", { paused: false }); } });
 // a controller that drops mid-drive pauses the game (app.js) → say why on the card
 on("pad", ({ connected }) => {
     padLost = !connected;
@@ -558,7 +573,7 @@ export function showPauseMenu() {
         if (!it) return;
         A.sfxSelect();
         pauseFocus = it.id;
-        try { it.action(b); } catch (e) { console.error(`[pause] ${it.id}`, e); }
+        acting = true; try { it.action(b); } catch (e) { console.error(`[pause] ${it.id}`, e); } finally { acting = false; }
     }));
     return card;
 }

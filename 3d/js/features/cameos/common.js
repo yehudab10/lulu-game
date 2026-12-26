@@ -1,6 +1,7 @@
 // features/cameos — shared helpers: spawn timers (port of 2D 01b-spawn-tuning),
 // in-world speech bubbles, roadside spot finding, captions / chips / fades,
 // a tiny WebAudio synth for the cameo stings, and wallet helpers.
+import { keepInView } from "../../core/frame.js";
 import { iconize } from "../../core/icons.js";
 import { stage } from "../../core/showit.js";
 import * as THREE from "three";
@@ -204,14 +205,15 @@ export function bubble(text, { bg = "#ffffff", fg = "#2b1b2e", tail = true, size
         g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
         lines.forEach((l, i) => g.fillText(l, c.width / 2, y0 + 22 + lh * (i + 0.5)));
         tex.needsUpdate = true;
-        sp.userData.text = t;
+        sp.userData.text = t; sp.userData.wide = boxW / c.width;
     };
     sp.tick = (dt, camera = ctx.view ? ctx.view.camera : ctx.camera) => {
         sp.userData.age += dt;
         const d = camera ? camera.position.distanceTo(sp.getWorldPosition(_w)) : 10;
         const pop = Math.min(1, sp.userData.age * 6);
         const s = clamp(d * 0.17, 1.2, 10) * sp.userData.base * (0.6 + 0.4 * ease(pop));
-        sp.scale.set(s * 2.1, s * 2.1 * BUBBLE_H / BUBBLE_W, 1);
+        const k = keepInView(sp, camera, s * 2.1 * (sp.userData.wide || 1), s * 2.1);          // (whole on an upright phone)
+        sp.scale.set(s * 2.1 * k, s * 2.1 * k * BUBBLE_H / BUBBLE_W, 1);
     };
     sp.dispose = () => { tex.dispose(); mat.dispose(); if (sp.parent) sp.parent.remove(sp); };
     sp.setText(text);

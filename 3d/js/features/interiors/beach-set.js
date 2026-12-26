@@ -31,7 +31,7 @@ export function dressBeach(rt) {
         const [a, b] = STRIPES[k % STRIPES.length];
         canopy(x, z, a, b, k); D.cluster("under" + k);
         D.box(0.8, 0.012, 1.7, b === "#FFFFFF" ? a : b, x + 0.55, 0.012, z + 0.3, { ry: 0.25 });
-        if (!low) {           // a folding chair: a slanted back + a seat, wooden arms
+        if (!low || x === 13.5) {           // a folding chair: a slanted back + a seat, wooden arms (on any phone where somebody sits in it: beach.js › zaidy)
             const cx = x - 0.75, cz = z - 0.1;      // (they all sat with their backs to the sea)
             D.box(0.52, 0.04, 0.5, a, cx, 0.32, cz); D.box(0.52, 0.62, 0.04, a, cx, 0.6, cz + 0.3, { rx: 0.45 });
             for (const s of [-1, 1]) { D.box(0.03, 0.03, 0.6, "#8D6E63", cx + s * 0.27, 0.45, cz); D.box(0.03, 0.34, 0.03, "#B0BEC5", cx + s * 0.25, 0.16, cz - 0.2); D.box(0.03, 0.5, 0.03, "#B0BEC5", cx + s * 0.25, 0.25, cz + 0.25, { rx: -0.4 }); }

@@ -82,7 +82,7 @@ export function html() {
     for (const g of groups) {
         const ps = g.places.filter(p => PN.shown(p) && (!F.cat || p.cat === F.cat)).map((p, i) => ({ p, i, r: rankOf(p) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.p);
         if (!ps.length) continue;
-        const far = g.ahead < 0 ? "you're here" : g.ahead < 200 ? "right here" : g.ahead < 1e8 ? `${dist(g.ahead)} up the road` : "";
+        const far = g.ahead < 0 ? "you're here" : g.off ? "" : g.ahead < 200 ? "right here" : g.ahead < 1e8 ? `${dist(g.ahead)} up the road` : "";
         out += `<div class="pin-grp">${g.icon} ${esc(g.name)} <span>${far}</span></div>`;
         for (const p of ps) {
             let meta = "";

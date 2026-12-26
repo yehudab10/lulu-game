@@ -17,6 +17,7 @@
 // Pays: NOTHING. The lane (and the shoes) is a small sink; a first 200+ game → the LANES bowling shirt (features/clothes)
 // + a badge; her best on the board with her username. Dina's mode: never here (no Lulu).
 import * as kit from "../shops/kit.js";
+import { holyNow } from "../storefronts/hours.js";
 import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -89,6 +90,7 @@ function drawHi(rt) {
 async function counter(rt) {
     const sh = rt.byId.sheldon;
     if (G.game && order(G.game).next) { await rt.say(`🎳 ${NAME}`, `You're on lane ${G.game.lane}. It's waiting for you. Lanes don't wait forever. They do, actually. But I don't.`, { person: sh }); return; }
+    if (holyNow()) { rt.bubble(LINES.shabbos, sh.p.obj, 3.4); return; }          // (it came in while she's here: her game ends, no new one)
     const free = freeLane();
     if (!free) { await rt.say(`🎳 ${NAME}`, "Every lane's taken. Watch a game, have a knish. Or join somebody — they don't bite. Mostly.", { person: sh }); return; }
     const i = await rt.choose(`🎳 ${SHEL()}`, pick(LINES.hello), [`🎳 A game — 10 frames · ${TUNE.fee}`, `⚡ A quick game — 3 frames · ${TUNE.fee}`, `🥇 Me vs. Shimmy · ${TUNE.fee}`, "👀 Just looking"], { person: sh });
@@ -126,6 +128,7 @@ function laneLabel(k) {
 }
 async function snack(rt) {
     const rv = rt.byId.rivky;
+    if (holyNow()) { rt.bubble(LINES.shabbosKnish, rv.p.obj, 3.4); return; }
     if (S.knishDay === today()) { await rt.say("🥔 Rivky", LINES.knishDone, { person: rv }); return; }
     const i = await rt.choose("🥔 Rivky", `A knish? ${TUNE.knishPrice}. One a day.`, [`🥔 A knish · ${TUNE.knishPrice}`, "Not now"], { person: rv });
     if (i !== 0) return;
@@ -218,7 +221,7 @@ function useThings(rt) {
     // the snack bar's two stools (room.js builds them into the merged room)
     for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
         const x = SNACK.x - 0.78, z = SNACK.z + dz;
-        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, z, ry: Math.PI / 2 }, col: "stool" + i });
+        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, y: 0.29, z, ry: Math.PI / 2 }, col: "stool" + i });
     }
 }
 

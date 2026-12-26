@@ -3,6 +3,7 @@
 // second floor there answers from the window: each door its own tenant (the same one every time), each ring the next thing they say. They
 // know what time it is, and whether she's wanted. Nobody comes down, nothing is sold, no coins: a window and a mouth.
 // Shabbos + Yom Tov: she doesn't ring. Her own scene (a friend sees her at the door).
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { tone } from "../interiors/fx.js";
@@ -39,7 +40,7 @@ export const TENANTS = {
         dentist: ["*a machine* If you have a toothache, press one. With the other side.", "The dentist went home. I'm the drill guy. I'm just… oiling it.", "*a machine* We're closed. Don't chew."] },
     wanted: { office: ["Don't say ANYTHING. That's free. The next word isn't.", "Is that a siren for YOU? Mazel tov! I mean, come up. I mean, don't come up.", "I never saw you. That's my professional opinion."],
         dentist: ["You want to hide? Sit in the chair. Nobody ever looks in the chair.", "Is that a siren? Good. My patient thought it was the drill."] },
-    holy: ["It's Shabbos. The bell can wait. So can the accountant.", "Not today. Even the drill is resting."],
+    get holy() { return restWord(["It's Shabbos. The bell can wait. So can the accountant.", "Not today. Even the drill is resting."]); },
 };
 export const BELL = { at: null, n: 0, until: 0, q: [], rung: 0, log: [] };
 const now = () => ctx.time || 0;

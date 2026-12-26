@@ -14,5 +14,10 @@ module.exports = {
     t.check("🆘 is in it", await tap('#screenCard [data-pi="unstuck"]')); t.check("…yes, out", await tap("#unstuckGo"));
     t.check("she's on her feet at home, the card is gone", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && !document.getElementById("abroadCard").classList.contains("on")`, "out", 20000));
     t.check("for free", await g(`L3.wallet.coins`) >= c0);
+    // somebody else takes her out of it before she got there (a friend's host starts the game): the card stayed over everything, for good
+    await t.L(`import("./js/features/abroad/kit.js").then(k => (window.__went = 0, k.transit(() => { window.__went = 1; }, "Israel", "", 9), true))`); await t.frames(2); await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.frames(60);
+    t.check("taken out of the trip: no card over the road, and the trip is off", await g(`ctx.state === "playing" || ctx.state === "intro" || ctx.state === "footRun"`) && await t.L(`!document.getElementById("abroadCard").classList.contains("on") && !window.__went`), await g("ctx.state"));
+    await t.L(`(__lulu3d.ctx.interiors.ilCouch.warm = () => new Promise(ok => { window.__warm = ok; }), import("./js/features/abroad/kit.js").then(k => (k.transit(() => k.enterRoom("ilCouch", { exit: () => 0 }), "Up", "", 0.1), true)))`); await t.until(`!!window.__warm`, "asked for the room", 9000);
+    await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.frames(10); await t.L(`(window.__warm(), true)`); await t.frames(60); t.check("the room is there at last: it doesn't pull her out of where she is", await g(`ctx.state`) !== "interior" && await t.L(`!document.getElementById("abroadCard").classList.contains("on")`), await g("ctx.state"));
   },
 };

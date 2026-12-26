@@ -943,10 +943,12 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
 /* …and at 320 px (a small iPhone, or any iPhone on "Display Zoom: Larger") the pedals and ROLL step aside too: REVERSE lay on a third of the stick */
 @media (max-aspect-ratio: 1/1) and (max-width: 350px) {
     body.touch .pedals { right: 10px; gap: 8px; }
-    .tsub-tab .ie { display: none; }          /* ("Scrap…") */
     body.touch .tbtn.pedal { width: 80px; padding: 0 4px; } body.touch .tbtn.brake { width: 72px; } body.touch .tbtn.brake.rev { font-size: 11.5px; letter-spacing: 0; }
     body.touch #footPad { right: 10px; gap: 8px; } body.touch #tJump { width: 86px; height: 86px; } body.touch #tRoll { width: 58px; height: 58px; }
 }
+@media (max-aspect-ratio: 1/1) and (max-width: 380px) { .tsub-tab .ie { display: none; } }          /* ("Scrapbo…" up to 375 px: many a phone is 360) */
+/* a mirror (the closet, the jewels): nothing of the HUD on her face */
+body.decor-picking #tripLabel, body.mirror-up #hud .hud-tl, body.mirror-up #objLine, body.mirror-up #slot-left, body.mirror-up #tripLabel { visibility: hidden; }
 /* a controller / keyboard on a phone held upright (no touch layout): the touch-portrait arrangement — the pills in a
    row (two once the score is long), the trip bar full width under them, the chips under that, a compact speedo. The
    desktop column of pills ran into the trip label, and the bottom prompt + hint sat on the big speedo. */
@@ -1157,6 +1159,12 @@ body.tv #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 22px; paddi
 body.tv #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 22px; }
 body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 84px; }
 body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 34px; }
+/* (TV mode on a phone — it is one tap in the settings: the tiles' pictures lay on their words, the tabs read "Gar…") */
+@media (max-height: 540px), (max-width: 600px) {
+    body.tv.title-mode #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 14px; } body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 20px; }
+    body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 52px; } body.tv .tsub-tab { font-size: 14px; padding: 6px 4px; } body.tv .tsub-tab .ie { display: none; }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) { body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { display: none; } }
 body.tv #screenCard.home-card .tile.hero { min-height: 116px; } body.tv #screenCard.home-card .tile.hero .t-l { font-size: 46px; }
 @media (min-aspect-ratio: 5/4) { body.tv.title-mode #screenCard.home-card { width: min(640px, 40vw); } }
 @media (prefers-reduced-motion: reduce) {

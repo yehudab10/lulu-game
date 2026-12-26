@@ -245,6 +245,14 @@ module.exports = {
       t.check("Friday: the challah & flowers stall", (await items("Goods_Challah")).length >= 1);
       t.check("ctx.seasons.day() / is(): the stable 'what is today' API says Friday", await g(`ctx.seasons.day().erev === true && ctx.seasons.is("friday") && !ctx.seasons.is("shabbos")`));
       await season("shabbos");
+      // shut doors name the day it is: on a weekday Yom Tov they all said "Closed for Shabbos"
+      const doors = () => t.L(`(async () => { const F = "./js/features/", G = async f => import(F + f);
+        const [ci, lo, je, co, se, ch, ga, ya, ar, ap, ca, ho] = await Promise.all(["cinema/data.js", "lottery/data.js", "jewels/data.js", "corporate/data.js", "secretary/data.js", "chopper/data.js", "gallery/data.js", "yacht/data.js", "arcade/data.js", "appschool/data.js", "campus/data.js", "storefronts/hours.js"].map(G));
+        const out = [], walk = (o, d) => { if (!o || typeof o !== "object" || d > 4) return; for (const k of Object.keys(o)) { const g = (Object.getOwnPropertyDescriptor(o, k) || {}).get; if (g) out.push([].concat(o[k]).join(" ")); else walk(o[k], d + 1); } };
+        for (const m of [ci, lo, je, co, se, ch, ga, ya, ar, ap, ca]) for (const k of Object.keys(m)) walk(m[k], 0);
+        return out.concat(ho.todayText("0-4 9-17")); })()`);
+      const all = await doors(), names = l => l.filter((_, i) => /shabbos/i.test(all[i])), onShb = names(all); await season("pesach"); const onYt = names(await doors()); await season("yomKippur"); const onYk = names(await doors()); await season("shabbos");
+      t.check(`a shut door says Shabbos on Shabbos, Yom Tov on Yom Tov, Yom Kippur on Yom Kippur (${onYt.length} doors)`, onYt.length >= 13 && onYt.every(s => /yom tov/i.test(s) && !/shabbos/i.test(s)) && onYk.every(s => /yom kippur/i.test(s) && !/shabbos/i.test(s)), JSON.stringify([onShb, onYt]).slice(0, 900));
       const c = await items("candles");
       t.check("Shabbos: candles in a front window of most houses, two burning", c.length >= 40 && c.every(i => i.lights === 2), `${c.length}`);
       const h = await g(`ctx.town.homes.find(h => h.key === "town_duplex")`);

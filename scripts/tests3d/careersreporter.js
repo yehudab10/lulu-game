@@ -65,7 +65,7 @@ module.exports = {
     const leave = async () => {
       await closeAll();
       await g(`(${R}.leave(), true)`);
-      for (let i = 0; i < 40 && await st() !== "footRun"; i++) { await t.tap(0); await t.frames(3); }
+      for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
       await t.until(`__lulu3d.state === "footRun"`, "back out (footRun)", 30000);
       await t.frames(6);
     };

@@ -130,6 +130,17 @@ module.exports = {
       await g(`${C}.debug.reset()`);
     });
 
+    // ── 4a. Yom Kippur / Shabbos: nobody of theirs is out with a car (a minivan with a flat phoned Chaverim, and she got coins for phoning) ──
+    await step("holy", async () => {
+      if (!await inTown()) return;
+      const kinds = await g(`(() => { const out = []; ctx.seasons.debug.date("2027-10-11T12:00"); for (let i = 0; i < 14; i++) { ${C}.debug.reset(); ctx.community.startScene(null, { minD: 25, maxD: 160 }); const s = ctx.community.scene; if (s) out.push(s.kind); } ${C}.debug.reset(); return out; })()`);
+      t.check("on Yom Kippur only somebody hurt needs help", kinds.length > 0 && kinds.every(k => k === "hurt"), kinds.join(" "));
+      const n0 = await g(`ctx.phone.busy()`); await g(`(${C}.call("ima"), true)`); await t.frames(6);
+      const ima = await g(`[ctx.phone.busy(), !!ctx.dialogOpen, [...document.querySelectorAll("#toasts > *")].map(e => e.innerText).join(" ")]`);
+      t.check("…and Ima doesn't pick up her phone", !n0 && !ima[0] && !ima[1] && /Yom Kippur/.test(ima[2]), JSON.stringify(ima));
+      await g(`(ctx.seasons.debug.date(new URLSearchParams(location.search).get("seasonDate")), true)`);          // (the test's own day again, not the real one: that may be Shabbos)
+    });
+
     // ── 4b. …with her own car stopped in the ambulance's lane on its way (the old test's "Hatzalah is there" wait read red
     //    whenever the scene happened to start on her side of the street: the responder queued behind her car until its 45 s
     //    give-up and "arrived" without driving up) — now it pulls out round her ──
@@ -184,6 +195,19 @@ module.exports = {
         console.log("   DIAG", await g(`JSON.stringify({ help: ${C}.help && { kind: ${C}.help.kind, phase: ${C}.help.phase, t: ${C}.help.t, hop: ${C}.help.hop }, veh: ${C}.vehicles.map(v => [v.org, v.mode, Math.round(Math.hypot(v.x - ctx.car.pos.x, v.z - ctx.car.pos.z))]), speed: ctx.car.speed, state: __lulu3d.state })`));
       await t.until(`__lulu3d.state === "playing"`, "…done", 30000);
       t.check("patched: +❤️", await g(`ctx.G.hearts >= 2`));
+    });
+
+    // ── 5b. on foot, her car a few streets away: they come to HER (they drove to the car, and round it till they gave up) ──
+    await step("on foot, far from her car", async () => {
+      if (!await inTown()) return;
+      await g(`(${C}.debug.reset(), ${D}.place("Clifton Ave", 120, 1.75, 0, 0), true)`); await stop();
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 20000)) return;
+      const far = await g(`(() => { const p = ctx.town.plan, c = ctx.car.pos, F = ctx.foot.debug.F, w = p.STREETS.filter(st => st.axis !== "diag").flatMap(st => [st.a0 + 25, st.a1 - 25].map(a => (st.axis === "ns" ? p.world(st.c - 7.5, a, {}) : p.world(a, st.c + 7.5, {})))).sort((a, b) => Math.hypot(b.x - c.x, b.z - c.z) - Math.hypot(a.x - c.x, a.z - c.z))[0]; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.copy(F.pos); return Math.round(Math.hypot(w.x - ctx.car.pos.x, w.z - ctx.car.pos.z)); })()`);
+      await t.frames(6); t.check(`Hatzalah sets out for her (her car is ${far} m away)`, far > 100 && await g(`${C}.request("fine")`), far);
+      const came = await t.until(`(() => { const c = __lulu3d.ctx, h = c.community.help; return !h || Math.hypot(h.V.car.x - c.foot.pos.x, h.V.car.z - c.foot.pos.z) < 15; })()`, "the ambulance is beside her", 30000);
+      t.check("…and stands beside her", came);
+      await t.until(`!__lulu3d.ctx.community.help`, "somebody gets out", 20000); for (let i = 0; i < 40 && await g(`ctx.foot.phase !== "walk" || ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(8); }
+      await g(`(ctx.foot.end("test"), L3.setState("playing"), ${C}.debug.reset(), true)`); await t.frames(6);
     });
 
     // ── 6. Shomrim: lead → the HOLD → talk your way out ───────────────────
@@ -253,7 +277,10 @@ module.exports = {
       const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20);
       await g(`(ctx.foot.say(ctx.foot.obj, "Act normal. What do normal people do with their arms?", 6), true)`); await t.frames(30);
       const bl = await t.L(`(() => { const a = document.querySelector(".cm-blend"), b = [...document.querySelectorAll(".fbub")].find(e => /normal people/.test(e.textContent)); if (!a || !b) return { a: !!a, b: !!b }; const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return { over: Math.round(Math.min(Math.min(p.right, q.right) - Math.max(p.left, q.left), Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top))), p: [p.top, p.bottom], q: [q.top, q.bottom] }; })()`);
-      t.check("📱 sideways: her bubble keeps off the BLEND IN panel", bl.over != null && bl.over <= 0, JSON.stringify(bl)); await t.shot("blend-sideways"); await t.page.setViewportSize(vp); await t.frames(10);
+      t.check("📱 sideways: her bubble keeps off the BLEND IN panel", bl.over != null && bl.over <= 0, JSON.stringify(bl)); await t.shot("blend-sideways");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(60); await t.shot("blend-upright");
+      const at = await g(`(() => { const v = ctx.foot.obj.position.clone(); v.y += 1.2; v.project(ctx.camera); return [v.x, v.y].map(n => +n.toFixed(2)); })()`);
+      t.check("📱 upright: she is in the picture of her own walk", Math.abs(at[0]) < 0.6 && Math.abs(at[1]) < 0.7, JSON.stringify(at)); await t.page.setViewportSize(vp); await t.frames(10);
       // fail path: too suspicious → cover blown
       await g(`(${C}.debug.CM.by.blend.sus = 0.97, true)`);
       await t.until(`__ev.some(e => e.startsWith("community:by") && e.includes('"fail"'))`, "a missed beat at 97% suspicion: the menahel blows her cover", 12000);
@@ -265,6 +292,10 @@ module.exports = {
       t.check("blend again (auto = the ⏭ perfect walk)", started);
       await t.frames(30);
       await t.shot("blend-look");
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(40);
+        const at = await g(`(() => { const p = ctx.foot.pos, v = ctx.camera.position.clone().set(p.x, 1.1, p.z).project(ctx.camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; })()`);
+        t.check("upright: Lulu herself is in the picture, not only the girls", Math.abs(at[0]) < 0.75 && Math.abs(at[1]) < 0.9, JSON.stringify(at));
+        await t.page.setViewportSize(v0); }
       await t.until(`__ev.some(e => e.startsWith("community:by") && e.includes('"win"'))`, "ten clean steps + a survived look: BLENDED IN", 40000);
       t.check("…the heat's off (no chase, no Shomrim)", await g(`!ctx.law.chasing && !${C}.chase`));
       await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "…and she walks on", 6000);

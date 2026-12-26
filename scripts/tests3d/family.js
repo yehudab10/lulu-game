@@ -203,6 +203,8 @@ module.exports = {
         await choose(/LAWYER/); await talkThrough(); await t.until(`!__lulu3d.ctx.dialogOpen`, "beat 3 over", 20000); await t.frames(10);
         t.check("beat 3 (the lake): Lulu covered for them (\"he's my LAWYER\")", await g(`${K}.C.n === 3 && ${K}.C.cover[2] === 1`), await g(`JSON.stringify(${K}.C)`));
       }
+      const guess = await t.L(`import("./js/core/portrait.js").then(m => ["Shloime", "Toby", "Raizy"].map(n => { const p = m.speaker(n, { emoji: "🧔" }, __lulu3d.ctx.scene, __lulu3d.ctx.camera); return p ? (p.obj || p).userData.personKey : null; }))`);
+      t.check("nobody speaks with a passing baby's face", !guess.some(k => /baby/i.test(k || "")), JSON.stringify(guess));
       t.check("story only: no coins from the couple", (await g(`ctx.G.coins`)) === g0 && (await coins()) === j0);
     });
     await step("Avigail", async () => {

@@ -30,7 +30,7 @@ import { pick } from "../interiors/engine.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { walkPath } from "../clothes/stage.js";
 import { toW } from "../together/where.js";
-import { holyNow, openAt } from "../storefronts/hours.js";
+import { holyNow, openAt, nextOpen, worldNow } from "../storefronts/hours.js";
 import { V, ARCADE_DEF, COUNTER, MUNCHER, CARD as CARDSPOT, dayKey } from "./room.js";
 import { prizeSpot, prizeOwned, prizeOff, grantPrize, WALL, allPrizes } from "./prizes.js";
 import { rng, hashStr } from "./rules.js";
@@ -69,6 +69,8 @@ export function loadCard(i) {
     emit("arcade:card", { coins: L.coins, credits: L.credits });
     return true;
 }
+/** Shabbos came in while she's inside: what's running ends, nothing new begins. */
+const resting = rt => { if (A.force.open != null || !holyNow()) return false; rt.bubble(LINES.closedShabbos, rt.lulu.obj, 3.4); return true; };
 /** A game's credits off the card. → true if paid */
 export function payGame(game) {
     const G = ALL[game];
@@ -120,7 +122,7 @@ function challengeHere(m) {
 }
 async function playCab(rt, m) {
     const G = ALL[m.cab.game];
-    if (!G || busy()) return;
+    if (!G || busy() || resting(rt)) return;
     if (npcAt(m.cab.id)) { const q = V.people[m.cab.id]; rt.bubble(pick(LINES.videoWatch), q.p.obj, 2.6); return; }
     const f = V.busy && V.busy.get(m.cab.id), ch = challengeHere(m);
     if (f && !ch) { rt.bubble(`*${nameOf(f)}'s on it* …next!`, rt.lulu.obj, 2.2); return; }
@@ -302,7 +304,7 @@ function jackpotTick(rt) {
 
 // ── 🎂 a birthday party in the corner (some days — the same for everyone — and every Sunday afternoon) ──
 function partyToday() {
-    const d = ctx.worldDate ? ctx.worldDate() : new Date(), h = d.getHours();
+    const d = ctx.worldDate ? ctx.worldDate() : new Date(), h = worldNow().getHours();      // (the real day, the sky's hour — as its door)
     if (h < PARTY.from || h >= PARTY.to) return null;
     const R = rng(hashStr("arcade:party:" + dayKey()));
     if (d.getDay() !== 0 && R() > PARTY.chance) return null;
@@ -372,7 +374,7 @@ V.handAt = () => { const rt = V.rt; if (!rt || !rt.lulu) return null; const o = 
 
 // ── the FUN CARD machine ──
 async function cardMachine(rt) {
-    if (busy()) return;
+    if (busy() || resting(rt)) return;
     A.busy = true;
     try {
         const opts = CARD.loads.map(L => `💳 ${L.credits} credits · ${L.coins} 💰`);
@@ -685,6 +687,8 @@ V.dispose = () => {
 const inTown = () => !!(ctx.town && ctx.town.active && ctx.town.id === FRONT.town);
 const herPos = () => (ctx.foot && ctx.foot.active && ctx.foot.pos) || null;
 export const isOpen = () => (A.force.open != null ? !!A.force.open : !holyNow() && openAt(HOURS));
+/** The ✋ at the door: it said GO INTO on Yom Kippur and at night too, and then she stood outside. */
+const doorLabel = () => { if (isOpen()) return `🕹️ GO INTO ${NAME.toUpperCase()}`; const n = nextOpen(HOURS); return `🕹️ ${NAME.toUpperCase()}: CLOSED${n ? " · " + n : ""}`; };
 function closedLine() {
     if (holyNow()) return LINES.closedShabbos;
     return "CLOSED · the machines are sleeping. Back at 10.";
@@ -700,7 +704,7 @@ function claimed() {
     const SF = ctx.storefronts;
     if (!SF || !SF.reservedFor || !SF.claim) return null;
     const r = SF.reservedFor(ID) || [], key = r.map(f => f.id).join(",");
-    if (key !== DOOR.claims) { DOOR.claims = key; for (const f of r) SF.claim(f.id, { label: `🕹️ GO INTO ${NAME.toUpperCase()}`, get walkIn() { return isOpen() ? { id: ID } : null; }, enter: fr => enterArcade({ front: fr }) }); }
+    if (key !== DOOR.claims) { DOOR.claims = key; for (const f of r) SF.claim(f.id, { get label() { return doorLabel(); }, get walkIn() { return isOpen() ? { id: ID } : null; }, enter: fr => enterArcade({ front: fr }) }); }
     return r;
 }
 export function doorWorld() {
@@ -737,7 +741,7 @@ function doorPos() {
 }
 function addDoor() {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: ID }, short: "ARCADE", label: () => `🕹️ GO INTO ${NAME.toUpperCase()}`, act: () => enterArcade() });
+    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: ID }, short: "ARCADE", label: () => doorLabel(), act: () => enterArcade() });
 }
 function addPinAndBadges() {
     if (ctx.pins && ctx.pins.add && !A.pinned) { A.pinned = true; try { ctx.pins.add({ id: "midwood:arcade", town: FRONT.town, local: [FRONT.x, FRONT.z], cat: "town", icon: "🕹️", name: NAME, sub: TAG }); } catch (e) { console.error("[arcade] pin", e); } }

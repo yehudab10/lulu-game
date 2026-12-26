@@ -90,7 +90,7 @@ on("state", ({ from, to }) => {
         unbindPointer();
         L.show(false);
         disposeStreet();
-        if (!Tablet.on) { disposeRoom(); homeDisposed(); }
+        if (Tablet.on) ctx.view = null; else { disposeRoom(); homeDisposed(); }          // (on the tablet: her room waits, but the picture is the road's)
         document.body.classList.remove("dina-run", "dina-room", "dina-bus", "dina-result-on", "dina-select-on");
     }
     if (to === "dinaBus") canvasTap(true); else if (from === "dinaBus") canvasTap(false);

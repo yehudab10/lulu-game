@@ -72,9 +72,11 @@ export function attach(rt, spec) {
     L.push(u);
     // (a seat: its ✋ reaches the seat too — sitting there, the prompt is "🧍 Stand up")
     if (K.hold && spec.seat) u.r = Math.max(u.r, Math.hypot(spec.seat.x - spec.x, spec.seat.z - spec.z) + 0.25);
-    u.hot = rt.hot({ id: "use_" + spec.id, x: spec.x, z: spec.z, r: u.r, label: () => labelOf(u), enabled: r2 => (!spec.enabled || spec.enabled(r2)) && !r2.data.sitting || r2.data.sitting === u, action: r2 => use(r2, u) });
+    u.hot = rt.hot({ id: "use_" + spec.id, x: spec.x, z: spec.z, r: u.r, label: () => labelOf(u), enabled: r2 => (!spec.enabled || spec.enabled(r2)) && !r2.data.sitting && !(K.hold && taken(r2, spec)) || r2.data.sitting === u, action: r2 => use(r2, u) });
     return u;
 }
+/** Somebody is in that seat already (they'd be pushed through each other, and she out of it again). */
+const taken = (rt, spec) => { const s = spec.seat || spec; return (rt.people || []).some(q => q.p && q.p.obj.visible && Math.hypot(q.p.obj.position.x - s.x, q.p.obj.position.z - s.z) < 0.45); };
 export const SPACING = 0.6;
 /** Free floor for her (her radius, the room's colliders, inside its bounds)? */
 export function floorOk(rt, x, z) {
@@ -220,11 +222,11 @@ function sitDown(rt, u) {
     rt.data.sitting = u;
     rt.data.sitFrom = { x: o.position.x, z: o.position.z };
     // (the furniture's own collider would push her straight back off it: off while she sits)
-    u.cols = u.col ? rt.cols.filter(c => c.id === u.col && Math.abs((c.x0 + c.x1) / 2 - s.x) < 1.6 && Math.abs((c.z0 + c.z1) / 2 - s.z) < 1.6 && c.on) : [];
+    u.cols = u.col ? rt.cols.filter(c => c.id === u.col && s.x > c.x0 - 1.1 && s.x < c.x1 + 1.1 && s.z > c.z0 - 1.1 && s.z < c.z1 + 1.1 && c.on) : [];      // (from its edge, not its middle: a long sofa's end seats threw her off)
     for (const c of u.cols) c.on = false;
     // 🎞️ she eases onto the seat (0.25 s) instead of snapping there — tick() moves her; the seat hold waits (ci/animate)
     rt.data.seatGlide = { x0: o.position.x, z0: o.position.z, r0: o.rotation.y, x1: s.x, z1: s.z, r1: s.ry || 0, t: 0, dur: 0.25, lx: o.position.x, lz: o.position.z };
-    rt.luluPose = { sit: true };
+    rt.luluPose = { sit: true }; rt.seatY = s.y != null ? s.y : null;      // (a bar stool is higher than a chair: she sat with her lap through its top)
     rt.vel.x = 0; rt.vel.z = 0;
     // (NOT rt.lock: a locked room shows no ✋ and doesn't answer B — she must always be able to leave; the seat holds
     //  her in place in tick() instead — QA 2026-11-29, stuck in a house after "Flop on the bed")
@@ -237,7 +239,7 @@ function sitDown(rt, u) {
 export function standUp(rt, { stay = false } = {}) {
     const u = rt.data.sitting;
     if (!u) return;
-    rt.data.sitting = null; rt.data.seat = null; rt.data.seatGlide = null;
+    rt.data.sitting = null; rt.data.seat = null; rt.data.seatGlide = null; rt.seatY = null;
     const o = rt.lulu.obj, f = rt.data.sitFrom;
     // 🎞️ back up onto her feet where she stood, eased (0.18 s) — the stick cuts it short
     if (f && !stay) rt.data.standGlide = { x0: o.position.x, z0: o.position.z, x1: f.x, z1: f.z, t: 0, dur: 0.18, lx: o.position.x, lz: o.position.z };

@@ -24,6 +24,7 @@
 //  ctx.coach = { stops(town?) · next(town) → { dep, in, boarding } · riding · service() · ride(…tests) · debug }
 //  Events: coach:board {from, to} · coach:depart · coach:arrive {town} · coach:off {why} · coach:nap
 // ─────────────────────────────────────────────────────────────────────────
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, pick } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -214,8 +215,9 @@ function buildProps(sp) {
     const lc = (mx, mz) => ({ x: sp.shelter.x + mx * Math.cos(rot) + mz * Math.sin(rot), z: sp.shelter.z - mx * Math.sin(rot) + mz * Math.cos(rot) });
     const bp = lc(-2.6, 0.2);
     post.position.set(bp.x, 1.45, bp.z); g.add(post);
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.85), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
-    board.position.set(bp.x, 2.35, bp.z); board.rotation.y = rot; board.name = "CoachBoard"; g.add(board);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.85), readBoth(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide })));
+    board.position.set(bp.x + Math.sin(rot) * 0.09, 2.35, bp.z + Math.cos(rot) * 0.09);          // (in front of its post, not round it)
+    board.rotation.y = rot; board.name = "CoachBoard"; g.add(board);
     // the ARRIVALS post across the street (where she steps off)
     const can2 = document.createElement("canvas"); can2.width = 256; can2.height = 128;
     const c2 = can2.getContext("2d");
@@ -224,8 +226,8 @@ function buildProps(sp) {
     c2.font = "bold 20px sans-serif"; c2.fillText("ARRIVALS · " + TOWN_NAME[CO.town].toUpperCase(), 128, 84);
     const t2 = new THREE.CanvasTexture(can2); if ("colorSpace" in t2) t2.colorSpace = THREE.SRGBColorSpace;
     const pole = post.clone(); pole.position.set(sp.sign.x, 1.45, sp.sign.z); g.add(pole);
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), new THREE.MeshBasicMaterial({ map: t2, toneMapped: false, side: THREE.DoubleSide }));
-    plate.position.set(sp.sign.x, 2.6, sp.sign.z); plate.rotation.y = sp.hOut + Math.PI / 2; g.add(plate);
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), readBoth(new THREE.MeshBasicMaterial({ map: t2, toneMapped: false, side: THREE.DoubleSide })));
+    plate.position.set(sp.sign.x, 3.1, sp.sign.z); plate.rotation.y = sp.hOut + Math.PI / 2; g.add(plate);
     // a bench seat for useit (the shelter's bench: 1.15 m behind its front)
     const bs = lc(0, -1.15);
     sp.seat = { x: bs.x, z: bs.z, rot, kind: "bench", id: SEAT_BENCH + (CO.town === "lakewood" ? 1 : 0), label: "🚌 SIT AND WAIT FOR THE COACH",
@@ -372,6 +374,25 @@ function refuse() {
 }
 const seatIdx = () => { const uid = ctx.party && ctx.party.active && ctx.party.uid; if (!uid) return 0; let h = 0; for (const ch of String(uid)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % SEATS.length; };
 
+/** Who sits where on this coach, as this screen hears it: seat → true (it's hers to move over, if I'm in it too) | false (mine to stay). Friends by their
+ *  id in the group, everybody else by their id in the world: the same answer the other way round on their screen (coneypark/kit.js › yields). */
+function sitters(I) {
+    const out = new Map(), from = SEAT_COACH + (((I.n % 8) + 8) % 8) * SEATS.length;
+    const add = (f, id, me) => { if (Array.isArray(f) && f[0] === 11 && f[3] >= from && f[3] < from + SEATS.length && !out.has(f[3] - from)) out.set(f[3] - from, String(me || "") > String(id || "")); };
+    try {
+        const P = ctx.party, me = ctx.mp && ctx.mp.myId;
+        if (P && P.active) for (const uid of P.members()) { const q = uid !== P.uid && P.peer(uid); if (q && q.x) add(q.x.f, uid, P.uid); }
+        if (ctx.mp && ctx.mp.drawnPeers) for (const q of ctx.mp.drawnPeers()) if (q.foot) add(q.f, q.id, me);
+    } catch (e) { console.error("[coach] seats", e); }
+    return out;
+}
+const seatFree = (k, T) => (!T.has(k) ? k : SEATS.findIndex((q, i) => !T.has(i)));       // (−1: a full coach)
+/** Two on one seat (without a group everybody got the first one, in a group a seat by her id alone: one pair in four sat in each other on every ride): one moves. */
+function makeRoom(R) {
+    const T = sitters(R.I); if (!T.get(R.k)) return;
+    const k = seatFree(R.k, T); if (k < 0) return;
+    R.k = k; R.lens.seat = SEATS[k]; seatPose(R);
+}
 /** Board departure n from the stop she's at (the ✋, or tests). → true | false (the driver's line says why). */
 export function board(n = null) {
     const F = footF(), Lp = F && F.lulu;
@@ -391,7 +412,7 @@ export function board(n = null) {
     if (!CO.inst.has(I.key)) CO.inst.set(I.key, I);
     // (the town ahead loads its models now: on foot nothing else asks for them — driving, the interchange does from 1.5 km)
     try { if (ctx.town.load) Promise.resolve(ctx.town.load(I.to)).catch(() => {}); } catch (e) { /* */ }
-    const k = seatIdx();
+    const k0 = seatIdx(), k = Math.max(0, seatFree(k0, sitters(I)));
     CO.ride = { I, k, phase: "in", t: 0, offT: 0, said: 0, paid: false, free: false, snack: false, nap: false, napT: 0, cast: [], lamps: [], lens: new Lens(SEATS[k]), scene: null, sceneAt: SCENE.first, played: 0, bill: null, wanted: !!(ctx.law && ctx.law.wanted > 0) };
     let greet = "";
     try { greet = !CO.ride.wanted && ctx.connect && ctx.connect.greet ? ctx.connect.greet("coach") : ""; } catch (e) { /* */ }
@@ -424,6 +445,7 @@ function rideTick(dt, P = {}) {
         return true;
     }
     if (R.phase === "wait" || R.phase === "ride") {
+        if ((R.roomT = (R.roomT || 0) + dt) > 0.6) { R.roomT = 0; makeRoom(R); }
         // the fare: as it pulls out
         if (R.phase === "wait" && tau >= 0) {
             if (!pay(R)) { putOff(R, "fare"); return true; }
