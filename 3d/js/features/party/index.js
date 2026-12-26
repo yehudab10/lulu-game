@@ -2140,6 +2140,9 @@ function frame() {
         updateRate();
         publish();
         if (N.isHost) hostTick();
+        // (two of them out in the world, each on her own run, and the group still "in the lobby": it is started once, and once it wasn't — the one who led changed
+        //  in that very moment. They stood in one group and never saw each other)
+        if (N.isHost && N.connected && N.A && N.A.k === "lobby" && !P.autoAct && !P.syncWait && openRun() && NET.members().length > 1) { if ((P.strayT = (P.strayT || 0) + dt) > 4) { P.strayT = 0; P.autoAct = ACTS.roam ? "roam" : null; } } else P.strayT = 0;
         // hosted straight into an activity (🌍 Hang out): start it the moment we're the connected host
         if (P.autoAct && N.isHost && N.connected && N.A && N.A.k === "lobby" && NET.clockSynced()) { const k = P.autoAct; P.autoAct = null; hostStart(k); }
         syncTick();

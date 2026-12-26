@@ -91,6 +91,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 84 | A cab, delivery or getaway for two: her line was gone for seven seconds just as the job ended, and her half of the last pay was lost | the driver showed the total for six seconds after the end; now 45, and says that it is over (`hustle/together.js`) | `friendsjobs` (red, then green) |
 | 85 | …and when her phone loaded the game again in the middle of the job, she went on riding along and was paid nothing any more, while the driver went on giving half away | she no longer knew whose crew she was on; now she reads it off the driver, and what she has had is kept for the tab, so nothing is paid twice | `friendsjobs` (red, then green) |
 | 86 | A robbery the two of them had foiled: her line gone in that second, and her share of the reward never came | it was announced once, for a second and a half (`heist/party.js`); it now stays up for 45 seconds | `friendsjobs` (red, then green) |
+| 87 | Two in one group, each out in her own world, and neither saw the other: the group itself was still "in the lobby", for good | it is started once, by whoever leads; seen once by random players (a reload, two joins and "home" within seconds). **What exactly went between wasn't found** (45 tries at chosen moments: all fine); now whoever leads starts it after 4 s (`party/index.js › frame`) | `roomjoinlate` (the state is put there by hand) |
 
 ## Tests
 
