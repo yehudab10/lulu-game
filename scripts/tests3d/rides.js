@@ -78,6 +78,8 @@ module.exports = {
         t.check("cop: a ticket was written from the book", (await g(`ctx.rides.current.data.tickets`)) === 3);
         await t.frames(20);
         await t.shot("cop-pullover");
+        await t.frames(80); const seen = await g(`(() => { const c = ctx.camera, r = ctx.world.road; return [[__ahead.s, __ahead.d], [ctx.car.s, ctx.car.d]].map(([s, d]) => { const p = r.point(s, d, {}), v = c.position.clone().set(p.x, 0.8, p.z).project(c); return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3)]; }); })()`);
+        t.check(`cop: the car she stopped is in the picture, and her cruiser (it was behind the lens: ${JSON.stringify(seen)})`, seen.every(v => Math.abs(v[0]) < 1 && Math.abs(v[1]) < 1 && v[2] < 1));
         await t.hold(1, 1); await t.frames(30); await t.hold(1, 0);
         await t.until(`__lulu3d.state === "playing"`, "cop: ⏭ the pull-over lands back on the road", 60000);
       }

@@ -75,6 +75,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
     through, and her picture beside her words was a dark square. The hall is drawn from inside now and she stands in it (`cameos/avigail.js`; check in `cameos`).
 46. In the Story Trip, when Heshy or Avigail flags her down, an upright phone showed the end of her car and nobody. Both are in the picture now
     (`journey/story.js`; check in `journey`).
+47. When she plays the cop and pulls somebody over, the picture looked back down the road: the car she stopped, and the driver she was talking to, were behind the
+    lens. Over her cruiser at the other car now (`law/bust.js › lawStop`; check in `rides`).
+48. Race to a pin: a place's name ended in the middle of a word ("ST. SHLOIMY'S MEDICAL CEN…") (`openworld/index.js`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

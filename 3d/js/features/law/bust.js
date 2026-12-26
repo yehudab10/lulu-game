@@ -395,7 +395,14 @@ registerState("lawStop", {
         autoLulu(dt, pullDAt(car.s), gap < 9 || ss.t > 5);
         if (sflow) sflow.tick(dt, P);
     },
-    camera(dt) { roadsideShot(dt); return true; },
+    // (over her cruiser at the car she stopped: her own stop's shot looks back down the road, and the driver she talks to was behind the lens)
+    camera(dt) {
+        if (!ss || !ss.c) { roadsideShot(dt); return true; }
+        const car = ctx.car, road = ctx.world.road, D = travelDir(), gap = Math.max(6, Math.min(40, (ss.c.s - car.s) * D));
+        road.point(car.s - D * 8, car.d - D * 3.6, tmp); road.point(car.s + D * gap * 0.55, (car.d + ss.c.d) / 2, tmpB);
+        ctx.cam.cinematic(_a.set(tmp.x, 3.2, tmp.z), _b.set(tmpB.x, 0.9, tmpB.z), dt, 1.6, 46);
+        return true;
+    },
 });
 async function stopScript(f) {
     await f.until(() => ss.t > 1.4 && ss.c.speed < 0.5, 5);
