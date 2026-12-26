@@ -17,7 +17,7 @@
 //    ctx.dmv.roadTest()); level 1 parked → the licence is back. A test run pays no coins and ends after level 1.
 //  • buzz's second DUI suspends through here while this is live (features/buzz/habit.js asks ctx.dmv.live()).
 //  • THE 📱: a pinned row in 💬 Messages → her licence (card.js).
-//  Behind THE SWITCH (data.js › SWITCH; `?dmv=1`); US-only (ctx.region.allows("dmv")); never Dina's mode or a party game.
+//  Behind THE SWITCH (data.js › SWITCH; `?dmv=1`); US-only (ctx.region.allows("dmv")); never Dina's mode or a party.
 //  ctx.dmv { live, points, records, suspended, suspend, reinstate, roadTest, enter, spot, debug } · events dmv:<…>
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
@@ -39,8 +39,7 @@ if (QD === "0" || QD === "off") SWITCH.on = false;
 if (ctx.TEST && QD == null) SWITCH.on = /[?&]enable=[^&]*\bdmv\b/.test(Q);
 
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
-// (a party GAME: beside friends on her own run she has a license like anybody. The door, its card and the stops were gone while a friend was in the group)
-const party = () => !!((ctx.party && ctx.party.active && !(ctx.group && ctx.group.roaming)) || (ctx.G && ctx.G.mode === "party"));
+const party = () => !!((ctx.party && ctx.party.active) || (ctx.G && ctx.G.mode === "party"));
 const us = () => !ctx.region || !ctx.region.allows || ctx.region.allows(ID);
 /** Is the licence system on for her right now? */
 export const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && us();

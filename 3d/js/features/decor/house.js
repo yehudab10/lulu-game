@@ -365,7 +365,7 @@ async function talkIma(rt) {
 }
 
 /** Dina's room is open: solo (not a visit with friends) and her mode is in this build. */
-const dinaRoomOpen = () => (!API || API.allowed()) && !(ctx.party && ctx.party.active) && !!(ctx.dina && ctx.dina.start && ctx.onegame && ctx.onegame.dina);
+const dinaRoomOpen = () => (!API || API.allowed()) && !!(ctx.dina && ctx.dina.start && ctx.onegame && ctx.onegame.dina);
 async function dinaRoom(rt) {
     if (!dinaRoomOpen()) return;
     const i = await rt.choose("👧 Dina's room", "\"KNOCK FIRST!!\" …it's open. Dina's stuff is everywhere.", ["👧 Play as Dina", "💬 Not now"], { emoji: "🦄" });
