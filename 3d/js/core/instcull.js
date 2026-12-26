@@ -12,6 +12,7 @@
 // A mesh that throws a shadow keeps the copies near the view too (its shadow may reach in); those in the sun's box come first
 // in it, and the sun's pass draws only them. ?instcull=0 = off. Test: instcull.js.
 import * as THREE from "three";
+import { whenBack } from "./comeback.js";
 
 export const CULL = { on: !(typeof location !== "undefined" && /[?&]instcull=0\b/.test(location.search)), shadow: 9, seen: 0, all: 0, tris: 0, ms: 0, only: null };
 const LIST = new Set(), F = new THREE.Frustum(), M = new THREE.Matrix4(), W = new THREE.Matrix4(), S = new THREE.Sphere();
@@ -64,6 +65,8 @@ function sunny(im) {
 }
 /** Left out of it this time (switched off): the card gets every copy again, not the last view's. */
 function whole(im) { const E = im.userData.cullE; if (!E || E.k < 0) return; E.k = E.sig = -1; for (const a of E.A) { a.clearUpdateRanges(); a.version++; } }
+// (the card is empty after the graphics were taken away: three.js would send the whole list, and the first k of it are not the ones in view)
+whenBack(() => { for (const im of each()) whole(im); });
 /** Right before the world is drawn with `cam`. */
 export function cullBegin(scene, cam, shadows, sun = null) {
     if (busy) return false;

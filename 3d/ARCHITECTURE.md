@@ -8077,6 +8077,7 @@ One thing in the world that whoever is there can put her hands on; one person ca
 
 ## Wrapping the shadow pass
 Never assign `renderer.shadowMap.render` yourself: a lost graphics context gives a new shadowMap and the wrapper is gone. Use `roundShadows(renderer, render => function () {…})` (`core/shadowpass.js`). Test `contextback`.
+A picture you draw ONCE into a render target is empty after such a loss, and so is all you trust the card to hold: say `whenBack(renderer => draw it again)` (`core/comeback.js`). Test `contextback2`.
 
 ## People: heads, faces, steps, feet (`core/people.js`, `features/lulu/npc.js`, `core/feet.js`, `ci/glowup6`)
 A townsperson drawn in one draw (`NpcPerson`) has a head of its own: `person.vis` = [turn, nod, smoothed speed, seconds still speaking, mouth], worked out in
