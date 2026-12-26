@@ -66,6 +66,8 @@ that doesn't exist in the running game, events nobody sends.
 58. **In every room: walking towards the lens until the wall stopped it left nothing but her hair in the picture,** for as long as she stood there (at 7 of 8 places in the bar). Standing still there the lens goes round her to where there is room (`interiors/engine.js › ROOMY.pin`; not while she steers, not at the door). Test `roomcam`.
 59. **Court in Midwood: Abba's stomach stood through the front of the lectern** every time he spoke; he stands a step further back. Looked at, upright phone.
 60. **📱 The Community service page ended in "[object Object]"** for everybody who has hours to do. Test `richcrime`.
+61. **Sal Mazel, haggling:** "On the table: 12,000 · his patience: 👤👤👤 💰": the coin stood behind his patience, the faces were little busts, and out of patience it read "his patience: 💰". Price, coin, faces; with none left it says one more word and he's done. Looked at.
+62. **"⭐ Your first hitchhiker +50"** for anybody at all in her passenger seat: a cab fare, the car salesman on a test drive. Only for a hitchhiker now, still once (whoever had it keeps it). Test `earn`.
     The test `airport-stage3` was red on main: it started taxi rides inside a town, which no player can any more (side jobs begin on the road). The test drives in now.
     49 to 52 come from two searches through everything: places that wait for something that never comes, and a walk (flood fill, `scripts/lib/reach.js`) from the door to every ✋ of 93 rooms and 125 houses (17 rooms need a real way in and weren't walked). The rest of those rooms: every ✋ can be walked to. A third search played every ✋ of the same rooms, went out the moment coins came, back in, and once more after a reload: nothing paid twice; no "undefined", no {name} left open in any text or sign.
     For the owner to decide, not changed: on Shabbos City Hall, the DMV, the court and the Kollege are open and take coins (shops, the bank and offices are shut).
@@ -135,7 +137,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | corporate | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | crime | 25 Dec: the porch pirate by hand; cart, cups table: read only | porch pirate stays down |
 | deadsea |  |  |
-| dealers |  |  |
+| dealers | 26 Dec, 390x844: the lot, a car's card, haggling with Sal, a test drive with the camera, the phone and a reload in the middle | 61, 62 |
 | decor | 26 Dec, 390x844, her own home with a rich save: every ✋, couch bought by finger, walls, bed, the stash | nothing wrong (29 at the door) |
 | dina | 26 Dec: a random finger through the bus, the race home, her room, stickers, nap, 390x844 and 844x390 | nothing wrong |
 | dinner | 26 Dec: its rooms only (Whatever There Is): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
