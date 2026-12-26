@@ -1,6 +1,7 @@
 // features/space/orbit/trip.js: 🚀 THE RIDE, one shot from the lift's door to the window. A foot script (as the helicopter): she stands on the ground of the site, goes up the tower, over the arm and into the Kneidel in the world;
 // in the white of the cloud (path.js T.swap) the room, the people in it and the camera go over into a scene of their own (outside.js), and nothing in the picture says so. Each part of the ride is one function of PH.
 import * as THREE from "three";
+import { clearBubbles } from "../../foot/bubbles.js";
 import { ctx, css, emit, hook, pick } from "../../../core/ctx.js";
 import { spawnPerson } from "../../../core/people.js";
 import { dissolve } from "../../../core/transition.js";
@@ -95,7 +96,7 @@ export function start(o, done) {
     r.T = -(r.quick ? RIDE.beforeQuick : RIDE.before); r.liftT = r.quick ? RIDE.liftQuick : RIDE.lift; if (r.role === "stow") r.T = -22; clearLeft();
     const ok = ctx.foot.script({ noPickups: true, get tap() { return !!r.word; }, get hand() { return !!r.word; }, get handWord() { return (r.word || "").replace(/^(Hold|Tap): /, "").slice(0, 14).toUpperCase(); }, footY: 0, update: (dt, P) => { try { return step(r, dt, P || {}); } catch (e) { net.rescue(r, e); return RD.on === r; } }, camera: () => RD.on === r, abort: why => finish(r, "abort", why || "abort") });
     if (!ok) { RD.on = null; return false; } const pic = (dt, cam) => { try { frame(r, dt, cam); r.badF = 0; } catch (e) { if ((r.badF = (r.badF || 0) + 1) > 2) { r.badF = 0; r.fault = e; } } }; r.offs = [hook("prerender", pic, -60), hook("prerenderView", pic, -60)];
-    document.body.classList.remove("sp-rest"); document.body.classList.add("sp-ride"); S.holds.add("ride"); ctx.space.site.hold("ride"); book(r); prepare(r).catch(e => { console.error("[space ride] prepare", e); r.broken = true; }); emit("space:board", { way: r.way, role: r.role, t0: r.t0 }); return true;
+    document.body.classList.remove("sp-rest"); document.body.classList.add("sp-ride"); F.introSaid = true; clearBubbles(); S.holds.add("ride"); ctx.space.site.hold("ride"); book(r); prepare(r).catch(e => { console.error("[space ride] prepare", e); r.broken = true; }); emit("space:board", { way: r.way, role: r.role, t0: r.t0 }); return true;
 }
 /** The clock everybody shares gets the second she leaves. */
 function book(r) { const c = ctx.space.clock; r.t0 = r.told = c.now() - r.T; r.bk = c.book({ t0: r.t0, id: "ride", who: "Lulu", end: "go", crewed: true }); emit("space:book", { t0: r.t0 }); }
