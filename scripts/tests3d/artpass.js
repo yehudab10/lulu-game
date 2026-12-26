@@ -219,6 +219,14 @@ module.exports = {
           both: !!document.querySelector("#tripLabel.room:not(.quiet)") && [...document.querySelectorAll("#toasts .toast")].some(e => !e.classList.contains("out")) }; })()`);
       t.check(`indoors upright the objective is a left-column pill off the room's signs, and never on screen with a toast + the plaque at once (${JSON.stringify(ob)})`, ob.none || (ob.left < 40 && ob.hit === 0 && !ob.both));
       await shot("hotel-plaque-up");
+      // ── 7. news over Lulu's head and somebody standing behind her: her words go above the news, not down over her own coat ──
+      const coat = await t.L(`(async () => { const r = __interiors.room, L = r.lulu.obj, cam = r.set.camera, V = L.position.constructor; if (!r.people.length) return "nobody here";
+        const head = L.getWorldPosition(new V()); head.y += 1.9; head.project(cam); const T = document.getElementById("toasts"), e = document.createElement("div"); e.className = "toast"; e.textContent = "📍 First time here +25"; e.style.cssText = "position:fixed;left:" + ((head.x + 1) / 2 * innerWidth - 20) + "px;top:" + ((1 - head.y) / 2 * innerHeight - 34) + "px;opacity:1;animation:none"; T.appendChild(e);
+        const from = cam.position, a = L.getWorldPosition(new V()), dx = a.x - from.x, dz = a.z - from.z, l = Math.hypot(dx, dz) || 1, q = r.people[0].p.obj, was = q.position.clone(), keep = () => { q.position.set(a.x + dx / l * 3 + 0.2, 0, a.z + dz / l * 3); };
+        keep(); r.bubbles._obsT = 0; const b = r.bubble("JFK! It smells like jet fuel and somebody's tuna sandwich.", L, 9); const f0 = __lulu3d.frames; await new Promise(ok => { const w = () => { keep(); __lulu3d.frames - f0 > 50 ? ok() : setTimeout(w, 5); }; w(); });
+        const B = r.bubbles.list.filter(x => x.at === L).pop(), R = B && B.rect, p = y => { const v = L.getWorldPosition(new V()); v.y += y; return v.project(cam); }, top = p(1.2), bot = p(0.1), hw = Math.abs(top.y - bot.y) * 0.25 / cam.aspect; q.position.copy(was); e.remove(); if (!R) return "no words";
+        const ox = Math.min(R.x1, top.x + hw) - Math.max(R.x0, top.x - hw), oy = Math.min(R.y1, top.y) - Math.max(R.y0, bot.y); return { over: ox > 0 && oy > 0 ? +(oy / (top.y - bot.y)).toFixed(2) : 0, words: [R.y0, R.y1].map(v => +v.toFixed(2)), coat: [bot.y, top.y].map(v => +v.toFixed(2)) }; })()`);
+      t.check("news over her head and somebody behind her: her words aren't laid over her own coat", coat && coat.over === 0, JSON.stringify(coat)); await shot("own-coat");
     }
   },
 };

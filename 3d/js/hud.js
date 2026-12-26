@@ -210,8 +210,9 @@ export function roomSignPing(sec = 2) { if (SG.room) { SG.room.n++; SG.room.hold
 export function roomSignHide() { if (SG.room) SG.loudT = 0; }
 /** ci/artpass — the room's signs on screen (NDC rects, the interiors engine): the plaque slides sideways off the biggest one
  *  it would cover (to the side with room), else stays. Re-sent every frame while the plaque is up. */
-export function roomSignClear(rects) {
-    SG.clear = rects && rects.length ? rects : null; SG.clearT = NT.now;
+export function roomSignClear(rects, her = null) {      // (her: Lulu's head, the same way)
+    rects = (rects || []).filter(q => q.x1 - q.x0 < 2);      // (wider than the screen: a window's view, not a sign)
+    SG.clear = rects.length ? rects : null; SG.clearT = NT.now; SG.her = her;
     // (the objective line indoors keeps off them too — re-placed twice a second while she's in a room)
     if (OB.line && OB.phone && NT.now - (SG.lineT || 0) > 0.5) { SG.lineT = NT.now; try { placeLine(OB.line, document.querySelector("#hud .hud-top")); } catch (e) { /* not laid out yet */ } }
 }
@@ -231,7 +232,8 @@ function dockSign(s) {
     if (hit(0, 0)) {
         // just under the sign it covers (the plaque stays centred, the board stays readable), if that's still the top half…
         const under = Math.max(...px.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 4).map(q => q.b)) + 8 - r.top;
-        if (r.bottom + under < H * (H > W ? 0.42 : 0.5) && !hit(0, under)) dy = under;      // (upright her head is there: it lay over her face in the Kumquat store)
+        const q = SG.her, top = q && (q.x1 + 1) / 2 * W > r.left && (q.x0 + 1) / 2 * W < r.right ? (1 - q.y1) / 2 * H - 6 : H;
+        if (r.bottom + under < Math.min(top, H * (H > W ? 0.42 : 0.5)) && !hit(0, under)) dy = under;      // (upright her head is there: it lay over her face in the Kumquat store, on her hair in the Loft)
         else {      // …else sideways, to whichever side has room
             // (beside the hearts / the coins and the phone button, never on them)
             const by = [...document.querySelectorAll("#hud .hud-tl .pill, #phoneBtn, #pauseBtn, #radioBtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(q => q.bottom > r.top - 4 && q.top < r.bottom + 4);
@@ -922,7 +924,7 @@ function placeLine(line, trip) {
     }
     // (ci/artpass: inside a room on an upright phone the line is a small pill in the left column under the coins, never
     //  centre-top over the room — and it keeps off the room's own signs, as the plaque does: below one it would cover)
-    const room = W <= H && document.body.classList.contains("lulu-interior");
+    const room = W <= H && document.body.classList.contains("lulu-interior"), free = top;
     line.classList.toggle("in-room", room);
     if (room && SG.clear && NT.now - (SG.clearT || 0) < 1) {
         const lw = Math.min(W * 0.6, line.getBoundingClientRect().width || 120);
@@ -933,10 +935,11 @@ function placeLine(line, trip) {
         }
     }
     line.style.top = Math.round(top) + "px"; line.style.left = Math.round(left) + "px"; line.style.right = room ? "auto" : Math.round(right) + "px";
-    if (trip) trip.style.top = W > H ? "" : Math.round(top) + "px";
+    if (trip) trip.style.top = W > H ? "" : Math.round(free) + "px";      // (the room's plaque steps off the signs by itself — dockSign: following the line it lay on Lulu's head in the Loft)
     // (the trip bar outranks everything that's on — the Shabbos countdown, a story leg: the badges go right under it)
     if (OB.tripWins && trip && shownEl(trip)) { const r = trip.getBoundingClientRect(), down = SG.dockXY && SG.dockXY[1] > 10;
-        line.style.top = Math.round(down ? r.top : r.bottom + 6) + "px"; }      // (down: a room's plaque that stepped under the room's own sign left the top free; the 🚨 lay in the middle of its name)
+        const pl = room && el.tripLabel ? el.tripLabel.getBoundingClientRect() : null;
+        line.style.top = Math.round(pl && pl.height ? Math.max(top, pl.bottom + 6) : down ? r.top : r.bottom + 6) + "px"; }      // (down: a room's plaque that stepped under the room's own sign left the top free; the 🚨 lay in the middle of its name)
 }
 /** A long objective shrinks a little (to 78 %), then wraps — never cut off with "…". */
 function fitMain() {
@@ -1115,7 +1118,11 @@ function findIn(id, list) {
     return e && list.includes(e) ? e : null;
 }
 
-export function hideScreen() {
+let hideGate = null;
+/** core/screens.js: asked before a card is put away (true = it stays: she has the game paused, and that card is her way back). */
+export function gateHide(fn) { hideGate = fn; }
+export function hideScreen(own) {
+    if (own !== true && hideGate && hideGate()) { stash = null; return; }
     el.screen.classList.add("hidden");
     menu = null; stash = null;
     pumpToasts();
