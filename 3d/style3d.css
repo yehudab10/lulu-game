@@ -167,7 +167,7 @@ body.hud-clean #tripLabel.xsign { font-size: 14px; }
     position: absolute;
     top: max(12px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));
-    pointer-events: auto;
+    pointer-events: auto; display: flex; gap: 8px; align-items: flex-start;          /* (📻 beside 📱: in a line of text it hung 8 px lower and touched it) */
 }
 .round-btn {
     width: 48px; height: 48px; border-radius: 50%; border: none;
@@ -329,7 +329,7 @@ body.onfoot #footPad { display: flex; }
 
 /* ── screens ─────────────────────────────────────────────── */
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-    body.title-mode .screen { justify-content: flex-start; padding-left: max(5vw, 24px); background: linear-gradient(90deg, rgba(43, 27, 46, 0.35), rgba(43, 27, 46, 0) 60%); }
+    body.title-mode .screen { justify-content: flex-start; padding-left: max(5vw, 24px, env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(43, 27, 46, 0.35), rgba(43, 27, 46, 0) 60%); }
     body.title-mode .card { width: min(500px, 46vw); }
 }
 .screen {
@@ -938,6 +938,12 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
     body.touch #stickBase { width: 128px; height: 128px; }
     body.touch #stickZone { padding-left: max(14px, env(safe-area-inset-left)); }
     body.touch #stickZone span { left: max(14px, env(safe-area-inset-left)); width: 128px; }
+}
+/* …and at 320 px (a small iPhone, or any iPhone on "Display Zoom: Larger") the pedals and ROLL step aside too: REVERSE lay on a third of the stick */
+@media (max-aspect-ratio: 1/1) and (max-width: 350px) {
+    body.touch .pedals { right: 10px; gap: 8px; }
+    body.touch .tbtn.pedal { width: 80px; padding: 0 4px; } body.touch .tbtn.brake { width: 72px; } body.touch .tbtn.brake.rev { font-size: 11.5px; letter-spacing: 0; }
+    body.touch #footPad { right: 10px; gap: 8px; } body.touch #tJump { width: 86px; height: 86px; } body.touch #tRoll { width: 58px; height: 58px; }
 }
 /* a controller / keyboard on a phone held upright (no touch layout): the touch-portrait arrangement — the pills in a
    row (two once the score is long), the trip bar full width under them, the chips under that, a compact speedo. The

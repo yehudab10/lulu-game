@@ -11,5 +11,13 @@ module.exports = {
       const r = await t.L(`(() => { const box = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(Math.round); }, vis = e => e && e.offsetWidth > 0, R = document.getElementById("radioBtn"); if (!vis(R)) return null; const a = box(R), hit = [...document.querySelectorAll("#objLine .obj-badge, #objLine .obj-main > *")].filter(vis).map(box); const o = document.elementFromPoint((a[0] + a[2]) / 2, (a[1] + a[3]) / 2); return { radio: a, n: hit.length, over: hit.filter(b => Math.min(a[2], b[2]) > Math.max(a[0], b[0]) + 1 && Math.min(a[3], b[3]) > Math.max(a[1], b[1]) + 1), top: !!o && (o === R || R.contains(o)) }; })()`);
       t.check(`${w}×${h}: 📻 is on the screen with badges beside it`, !!r && r.n >= 2, JSON.stringify(r)); if (r) t.check(`${w}×${h}: nothing lies on it`, !r.over.length && r.top, JSON.stringify(r));
     }
+    // the narrowest phones: a thumb pushing the stick to the right must not land on REVERSE (at 320 px it lay on a third of the stick), nor on ROLL on foot
+    await t.page.touchscreen.tap(200, 300); await t.frames(4);
+    const at = async (w, h) => { await t.page.setViewportSize({ width: w, height: h }); await t.frames(20); return t.L(`(() => { const q = s => { const e = document.querySelector(s); if (!e || !e.offsetWidth) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; return { stick: q("#stickBase"), brake: q("#tBrake"), gas: q("#tGas"), roll: q("#tRoll"), jump: q("#tJump"), radio: q("#radioBtn"), phone: q("#phoneBtn"), w: innerWidth }; })()`); };
+    for (const [w, h] of [[320, 640], [344, 882], [360, 740], [390, 844]]) { const r = await at(w, h);
+      t.check(`${w} px, driving: the pedals stand clear of the stick and inside the glass`, !!r.stick && !!r.brake && r.brake[0] >= r.stick[2] && r.gas[2] <= w && r.gas[0] >= r.brake[2] + 4 && r.brake[2] - r.brake[0] >= 64, JSON.stringify(r));
+      t.check(`${w} px: 📻 and 📱 side by side, not touching`, !!r.radio && r.radio[1] === r.phone[1] && r.phone[0] - r.radio[2] >= 4, JSON.stringify([r.radio, r.phone])); }
+    await g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`); if (!await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot")) return;
+    for (const [w, h] of [[320, 640], [360, 740]]) { const r = await at(w, h); t.check(`${w} px, on foot: ROLL and JUMP stand clear of the stick`, !!r.roll && r.roll[0] >= r.stick[2] && r.jump[0] > r.roll[2] && r.jump[2] <= w, JSON.stringify(r)); }
   },
 };
