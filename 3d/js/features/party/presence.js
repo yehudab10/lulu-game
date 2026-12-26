@@ -73,7 +73,7 @@ export function myPresence() {
         if (ctx.law && ctx.law.chasing) return ["chase", "🚨", `on the run ${"★".repeat(Math.max(1, w))}`];
         if (v) {
             const r = ctx.rides && ctx.rides.current, nm = r && r.def && r.def.name ? String(r.def.name).toLowerCase() : "";
-            return ["drive", rideIcon(v.kind, v.vtype), nm ? `driving a ${nm}` : "driving a “borrowed” ride"];
+            return ["drive", rideIcon(v.kind, v.vtype), nm ? `driving ${/^[aeiou]/.test(nm) ? "an" : "a"} ${nm}` : "driving a “borrowed” ride"];
         }
         return ["drive", "🚗", "driving"];
     }

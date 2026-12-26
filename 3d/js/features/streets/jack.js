@@ -488,7 +488,9 @@ hook("hud", dt => {
 });
 let camBase = null, camKind = null;
 function fitCamera() {
-    const v = ctx.foot && ctx.foot.vehicle;
+    // (in a friend's passenger seat: her friend's bus or truck — she had its back wall for a picture)
+    const u = ctx.openworld && ctx.openworld.riding, rp = u && ctx.party && ctx.party.peer(u), rv = rp && rp.x && Array.isArray(rp.x.v) ? { kind: rp.x.v[0] } : null;
+    const v = u ? rv : ctx.foot && ctx.foot.vehicle;
     const want = v && BIG_CAM[v.kind] && (ctx.state === "playing" || ctx.state === "intro") ? v.kind : null;
     if (want === camKind) return;
     if (!camBase) camBase = CAMS.map(c => ({ dist: c.dist, height: c.height }));
