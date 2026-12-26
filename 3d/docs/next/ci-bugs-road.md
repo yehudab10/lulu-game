@@ -72,6 +72,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 65 | Gumballs, soda, coffee, ice pops, the jukebox: "1... — a classic." (the *clink* and the coin are taken out of a bubble, the number stayed) | the lines say what she got (`shops/rooms.js`, `shops/makoletprops.js`, `lanes/index.js`) |
 | 66 | The sock man on Agrippas: a red sock hung down the middle of his face in the talk box | their own cart is left out of their picture (`gone/stage.js`; check in `weavejlm`, red before) |
 | 67 | Coney's rides: riders with green faces, red hands (the shirt's color dyed the whole figure), her own ride and the coaster | only the shirt is dyed (`coneypark/kit.js` shirts; check in `worksride`; by eye) |
+| 68 | Down in Tunkel's cellar: the ladies' skirts came through their aprons, a dark triangle in the middle of the picture | the apron hangs over the skirt (`kugel/cellar.js`; by eye) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
