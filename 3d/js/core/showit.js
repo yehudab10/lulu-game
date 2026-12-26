@@ -390,11 +390,11 @@ function place(p) {
             else return false;
         }
     }
-    if (x < 0 && p.el2 && p.el2.isConnected) {
+    if (x < 0 && p.el2 && p.el2.isConnected && !p.el2.closest("#dialog")) {
         const r = p.el2.getBoundingClientRect();
         if (r.width) { x = r.right - 6; y = r.top - 6; }
     }
-    if (x < 0) { const d = document.getElementById("dialog"); const r = d && d.classList.contains("open") ? d.getBoundingClientRect() : null; if (r) { x = r.left + 70; y = r.top - 30; } else { x = W * 0.5; y = H * 0.34; } }
+    if (x < 0) { const d = document.querySelector("#dialog.open .box"), r = d && d.getBoundingClientRect(); if (r) { x = r.left + 70; y = r.top - 50; /* (over the name on the box: it covered it and the first words) */ } else { x = W * 0.5; y = H * 0.34; } }
     x = Math.max(56, Math.min(W - 56, x)); y = Math.max(46, Math.min(H - 40, y));
     if (Math.abs(x - p.x) > 0.5 || Math.abs(y - p.y) > 0.5) { p.x = x; p.y = y; p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
 }

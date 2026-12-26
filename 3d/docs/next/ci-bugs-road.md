@@ -88,6 +88,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 81 | The radio's card, the phone on its side: the station's name and the 📱 key showed through its words | those two step aside while the card is up, it says both itself (`hustle/ui.js`; check in `hustle`, red before) |
 | 82 | Three lines at once near the top of a sideways screen: one lay half under another, neither could be read. A line nobody sees (the calm budget) also pushed the others about | the older one goes wherever there is room beside all the newer ones, or waits unseen; a hidden line takes no room (`foot/bubbles.js`; check in `bubbletail`, red before) |
 | 83 | Driving with a controller on a sideways phone, gadgets bought: the news ("Chase cam", "+50") was read through the rocket and shield chips, and half of "LULU FM" looked out over them | the news stands beside the chips; the small words step aside while a chip is over them (`hud.js`; check in `garage`, red before) |
+| 84 | A drawn noise in the dialogue box ("BEEEEP!" at the court's metal detector) covered the speaker's name and the first words | it pops over the box (`core/showit.js`; check in `showit`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
