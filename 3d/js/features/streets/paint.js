@@ -222,6 +222,7 @@ export function start(g) {
     return true;
 }
 
+const OUT = 11;                  // m past the booth where she takes the wheel again
 // ── the cutscene ────────────────────────────────────────────────────────
 let P = null;
 registerState("streetsPaint", {
@@ -234,8 +235,10 @@ registerState("streetsPaint", {
         A.duckMusic(0.2);
         H.prompt("");
     },
-    exit() {
+    exit(next) {
         if (!P) return;
+        // (told when she has the wheel again: the scene itself shows no banners)
+        if (P.sparkled && next === "playing") H.banner(`<b>🎨 FRESH PAINT — HEAT'S OFF!</b><small>${P.color.name}${P.stars ? ` · ${P.stars}★ shaken` : ""}</small>`, 2400, { key: "streets:paint", prio: 2 });
         if (P.hiss) P.hiss.stop();
         if (P.g.built) { P.g.built.grp.position.set(0, 0, 0); }
         A.duckMusic(0.32);
@@ -297,7 +300,6 @@ registerState("streetsPaint", {
                 const c = new THREE.Color(P.color.body);
                 car.fx.burst(car.pos.x, 1.3, car.pos.z, 26, 3.2, [1, 1, 0.85], 0.5, 0.9);
                 car.fx.burst(car.pos.x, 1.0, car.pos.z, 18, 2.4, [c.r, c.g, c.b], 0.8, 1.0);
-                H.banner(`<b>🎨 FRESH PAINT — HEAT'S OFF!</b><small>${P.color.name}${P.stars ? ` · ${P.stars}★ shaken` : ""}</small>`, 2400, { key: "streets:paint", prio: 2 });
             }
             if (P.tt >= 0.9) { P.phase = "out"; P.tt = 0; }
         } else if (P.phase === "out") {
@@ -305,7 +307,8 @@ registerState("streetsPaint", {
             const want = Math.atan2(tmp.x - car.pos.x, tmp.z - car.pos.z);
             const diff = wrap(want - car.h);
             updateDriving(dt, {}, false, { steer: clamp(-diff * 2.6, -1, 1), throttle: car.speed < 11 ? 0.6 : 0, brake: 0, handbrake: false, analog: true });
-            if (car.s > g.s + HALF + 4.5 || P.tt > 3.2) {
+            // (far enough for the chase lens behind her to stand OUTSIDE the booth too: it handed over from inside the roof)
+            if (car.s > g.s + HALF + OUT || P.tt > 4.4) {
                 B.inDoor = 0.06;
                 luluSays(pick(["Ooh, I LOVE this color!", "New car, who dis?", "Officer? Never met her."]), true);
                 setState("playing");
@@ -325,7 +328,7 @@ registerState("streetsPaint", {
             rd.point(g.s, D, tmp); _b.set(tmp.x, 2.6, tmp.z);
             ctx.cam.cinematic(_a, _b, dt, 1.4, 52);
         } else {
-            rd.point(g.s + HALF + 13, 7.5, tmp); _a.set(tmp.x, 2.4, tmp.z);
+            rd.point(g.s + HALF + OUT + 8, 3.6, tmp); _a.set(tmp.x, 2.6, tmp.z);
             _b.set(car.pos.x, 1.0, car.pos.z);
             ctx.cam.cinematic(_a, _b, dt, 2.2, 48);
         }
