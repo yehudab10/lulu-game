@@ -440,7 +440,7 @@ export function updateInput(dt) {
             if (dir < 0) P.up = true; else if (dir > 0) P.down = true;
         } else if (dir !== 0) {
             navRepeat.t -= dt;
-            if (navRepeat.t <= 0) { navRepeat.t = 0.16; if (dir < 0) P.up = true; else P.down = true; }
+            if (navRepeat.t <= 0) { navRepeat.t = 0.16; P.navHeld = true; if (dir < 0) P.up = true; else P.down = true; }
         }
         prevButtons = gp.buttons.map(x => !!(x && (x.pressed || x.value > 0.5)));
     }
