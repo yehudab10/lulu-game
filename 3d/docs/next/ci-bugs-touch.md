@@ -36,6 +36,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 26. The narrowest phones (320 px: a small iPhone, or any iPhone on "Display Zoom: Larger"): the REVERSE pedal lay on a third of the steering stick, and ROLL on its edge on foot. They step aside (`style3d.css`; check in `radiobadge`).
 27. 📻 hung 8 px lower than 📱 and touched it on every phone: side by side now (`style3d.css`; same check).
 28. The arcade's hoops: the word on the power bar was cut to "OWE" on every screen: POWER stands on its side now (`arcade/play.js`).
+29. A sound of somebody in the room (the bank's sleeper: "SNORE!") burst right over an open card, on the sum she was about to sign for: heard, not drawn, while a card is up (`core/showit.js`; check in `showit`).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
