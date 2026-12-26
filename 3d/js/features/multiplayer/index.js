@@ -477,6 +477,7 @@ ctx.worldDate = () => {
     }
     return new Date(WD.t);
 };
+ctx.worldDate.own = true;                 // (the real one, not a test's: features/jerusalem/clock.js)
 ctx.mp.setFr = N.setFr;                 // (features/friends: ➕ a friend from 📍 Nearby)
 ctx.mp.relabel = N.relabel;             // (features/friends: a friend recognised in EVERYONE → 👯 + her name over her ghost)
 // Tap a NAME over a car (a ghost in EVERYONE) → 📍 Nearby's page for that driver (➕ ask to be friends — features/friends).

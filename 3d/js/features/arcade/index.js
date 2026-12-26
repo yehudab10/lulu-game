@@ -30,7 +30,7 @@ import { pick } from "../interiors/engine.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { walkPath } from "../clothes/stage.js";
 import { toW } from "../together/where.js";
-import { holyNow, openAt } from "../storefronts/hours.js";
+import { holyNow, openAt, worldNow } from "../storefronts/hours.js";
 import { V, ARCADE_DEF, COUNTER, MUNCHER, CARD as CARDSPOT, dayKey } from "./room.js";
 import { prizeSpot, prizeOwned, prizeOff, grantPrize, WALL, allPrizes } from "./prizes.js";
 import { rng, hashStr } from "./rules.js";
@@ -302,7 +302,7 @@ function jackpotTick(rt) {
 
 // ── 🎂 a birthday party in the corner (some days — the same for everyone — and every Sunday afternoon) ──
 function partyToday() {
-    const d = ctx.worldDate ? ctx.worldDate() : new Date(), h = d.getHours();
+    const d = ctx.worldDate ? ctx.worldDate() : new Date(), h = worldNow().getHours();      // (the real day, the sky's hour — as its door)
     if (h < PARTY.from || h >= PARTY.to) return null;
     const R = rng(hashStr("arcade:party:" + dayKey()));
     if (d.getDay() !== 0 && R() > PARTY.chance) return null;
