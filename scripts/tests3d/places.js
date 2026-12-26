@@ -70,7 +70,7 @@ module.exports = {
     const walkOut = async (kind) => {
       await g(`(window.__interiors.room.leave(), true)`);
       // (the precinct's sneak-out gag can play on the way out: tap through it)
-      for (let i = 0; i < 40 && await st() !== "footRun"; i++) await t.tap(0);
+      for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); else await t.frames(6); }      // (only a line that's up: a tap too many was the ✋ of the door she had just come out of, and she was back inside)
       if (!await t.until(`__lulu3d.state === "footRun"`, `back out of the ${kind} (footRun)`, 30000))
         // (roomperf saw this fail 3 runs of 4 on a loaded machine — a metal-detector line "holding the room": say what the room is doing)
         console.log("   DIAG held in the room", JSON.stringify(await g(`(() => { const r = window.__interiors && window.__interiors.room; return r ? { id: r.def.id, leaving: r.leaving, leaveT: r.leaveT, busy: r.busy, mode: !!r.mode, lock: !!r.lock, asking: r.asking, dialog: ctx.dialogOpen, state: ctx.state, active: r.active && r.active.who, opts: [...document.querySelectorAll("#dialog .opt")].map(b => b.textContent) } : { room: null, state: ctx.state }; })()`)));
