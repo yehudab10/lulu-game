@@ -9,6 +9,11 @@ module.exports = {
     t.check("(the page really has a notch now)", await t.L(`(() => { const e = document.createElement("i"); e.style.cssText = "position:fixed;padding-left:env(safe-area-inset-left)"; document.body.appendChild(e); const p = getComputedStyle(e).paddingLeft; e.remove(); return p; })()`) === "59px");
     const look = async where => { for (const [width, height] of SIZES) { await t.page.setViewportSize({ width, height }); await t.frames(12); const w = await t.page.evaluate(AUDIT); t.check(`${where}, ${width}×${height}: nothing under the camera or the home bar`, !w.length, w.join(" | ")); } };
     await look("the title");
+    // (a wide card opened from the title: Shared Road, the scrapbook, "Where to shop" ran under the camera; TV mode on a phone too)
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(8);
+    const pads = await t.L(`(() => { const s = document.querySelector(".screen"), c = document.getElementById("screenCard"), k = c.className, b = document.body, o = {}, m = () => { const q = getComputedStyle(s); return Math.min(parseFloat(q.paddingLeft), parseFloat(q.paddingRight)); };
+      c.className = "card wide"; o.wide = m(); b.classList.add("meta-open"); o.book = m(); b.classList.remove("meta-open"); c.className = "card sg-card"; o.guide = m(); c.className = k; const tv = b.classList.contains("tv"); b.classList.add("tv"); o.tv = m(); b.classList.toggle("tv", tv); return o; })()`);
+    t.check("844×390: every kind of card keeps off both sides", Object.values(pads).every(v => v >= 59), JSON.stringify(pads)); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
     // the title's three doors and the menu's tabs on the smallest phones: the whole word, its picture beside it (sideways the book lay on "Scrapbook", upright a tab read "Scrap…")
     for (const [width, height] of [[667, 375], [568, 320], [841, 673], [320, 568], [375, 667]]) { await t.page.setViewportSize({ width, height }); await t.frames(10);
       const w = await t.L(`(() => [...document.querySelectorAll("#screenCard .tile")].filter(e => e.offsetWidth).map(e => { const l = e.querySelector(".t-l"), i = e.querySelector(".t-ic"), a = i && i.getBoundingClientRect(), b = l && l.getBoundingClientRect(), q = e.getBoundingClientRect(); return !a || !b ? null : { t: l.textContent.trim(), ok: b.right <= q.right + 1 && b.left >= q.left - 1 && (a.right <= b.left + 1 || a.bottom <= b.top + 3) && l.scrollWidth <= l.clientWidth + 1 }; }).filter(Boolean))()`); t.check(`the title, ${width}×${height}: every door's word whole, off its picture`, w.length >= 4 && w.every(x => x.ok), JSON.stringify(w));
@@ -36,6 +41,10 @@ module.exports = {
       t.check(`${width}×${height}: the belt, GIVE, the hand, the dash and the bug tab too`, Object.values(r).every(Boolean), JSON.stringify(r)); }
     await t.L(`(document.querySelectorAll("[data-nt]").forEach(e => e.remove()), true)`);
     await g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`); await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot"); await look("on foot");
+    // (words over somebody at the edge of the picture: they slid under the camera — every such bubble asks hud.js › bubbleSpot)
+    for (const [width, height] of SIZES) { await t.page.setViewportSize({ width, height }); await t.frames(30);
+      const q = await t.L(`import("./js/hud.js").then(H => { const a = H.bubbleSpot(-50, innerHeight / 2, 180, 40), b = H.bubbleSpot(innerWidth + 50, innerHeight / 2, 180, 40); return [Math.round(a.x - 90), Math.round(innerWidth - b.x - 90)]; })`), m = width > height ? 59 : 8;
+      t.check(`${width}×${height}: words over somebody at either edge keep clear of the camera`, q[0] >= m && q[1] >= m, q.join()); }
     await g(`(ctx.law.arrest(["JAYWALKING"], { skipCinematic: true }), true)`); if (await t.until(`!!document.getElementById("lawCourtBtn") && !document.getElementById("screen").classList.contains("hidden")`, "the cell", 60000)) { await t.frames(10); await look("the cell"); }
   },
 };
