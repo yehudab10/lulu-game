@@ -141,6 +141,13 @@ body.law-scene .law-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1
 body.law-scene .law-grid .btn { min-height: 64px; }
 body.law-scene .law-emotes { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
 body.law-scene .law-emotes .btn { min-height: 0; min-width: 0; padding: 6px 12px; font-size: 22px; flex: 0 0 auto; }
+/* (…and on its side with a friend in the cell the waves to her were under the card's edge) */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  body.law-scene #screenCard .law-grid .btn { font-size: 14.5px; padding: 6px 7px; } body.law-scene #screenCard .law-grid .btn .lbl { flex-flow: row wrap; justify-content: center; gap: 0 5px; } body.law-scene #screenCard .law-grid .btn small { flex-basis: 100%; }
+  body.law-scene #screenCard h2 { font-size: 19px; margin: 0; } body.law-scene #screenCard .fine2 { font-size: 11.5px; margin: 2px 0; } body.law-scene #screenCard .sheet { font-size: 11px; padding: 4px 8px; margin: 4px 0; } body.law-scene #screenCard .law-grid { gap: 6px; margin-top: 6px; } body.law-scene #screenCard .law-grid .btn { min-height: 46px; }
+  body.law-scene .law-emotes { margin-top: 3px; } body.law-scene #screenCard .law-emotes .btn { width: auto; font-size: 17px; padding: 3px 10px; }
+  body.law-scene #lawHelp { padding: 5px 8px !important; font-size: 14.5px !important; }
+}
 body.law-scene .btn.locked { background: #757575; }
 body.law-scene .btn.gold { background: #F9A825; } body.law-scene .btn.teal { background: #00897B; } body.law-scene .btn.blue { background: #1E88E5; }
 body.law-scene .sheet { background: #F3EBD3; border: 2px solid #9E8A5A; border-radius: 8px; padding: 8px 12px; font: 700 13px "Courier New", monospace;
