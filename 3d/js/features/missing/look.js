@@ -66,7 +66,8 @@ async function arrived() { Q.mode = "end"; chip(""); if (Q.him) Q.him.walk = nul
 
 // ── being him ──
 async function hire() {
-    if (wallet.coins < TUNE.hire) return void await tell(K.broke); wallet.spend(TUNE.hire); H.toast(`−${TUNE.hire} 💰`, "red", { key: "missing" }); saveSoon(); await tell(K.hire[0]); await tell(K.hire[1]); await say("Lulu", F_(K.like[f().t]), { emoji: "🤫", color: "#E91E63", other: Q.him && Q.him.p }); await tell(K.ready); drop(Q.crowd); Q.mode = "act"; if (!Q.him) return; bubble(Q.him.p, K.coming, 2, true); let good = 0;
+    // (S.look.paid: he has her coins. Cut off in the middle — the police, the title — she doesn't pay him again)
+    if (!S.look.paid) { if (wallet.coins < TUNE.hire) return void await tell(K.broke); wallet.spend(TUNE.hire); S.look.paid = 1; H.toast(`−${TUNE.hire} 💰`, "red", { key: "missing" }); saveSoon(); } await tell(K.hire[0]); await tell(K.hire[1]); await say("Lulu", F_(K.like[f().t]), { emoji: "🤫", color: "#E91E63", other: Q.him && Q.him.p }); await tell(K.ready); drop(Q.crowd); Q.mode = "act"; if (!Q.him) return; bubble(Q.him.p, K.coming, 2, true); let good = 0;
     for (let i = 0; i < 4; i++) {
         const w = FACES[i], a = new Somebody(w, spotLocal(7 - i % 2 * 14, 0.6, 0), { turn: false }); Q.crowd.push(a); a.up(); a.walk = { to: () => (Q.him && Q.him.pos) || a.pos, stop: 1.35, speed: 3.4, then: () => { a.turn = false; } }; for (let k = 0; k < 60 && a.walk && a.p; k++) await new Promise(r => setTimeout(r, 60)); if (!Q.him) return;
         const q = K.qs[i], o = { emoji: w.emoji, color: w.color, person: a.p }, tr = f().t, other = R.TRAITS.find(x => x !== tr), A = [q.a[tr], q.a[other], q.bad], k = [0, 1, 2].map((_, j) => (j + i * 2 + 1 + (R.hash(f().id) % 3)) % 3); a.act("point"); if (await say(w.name, F_(q.q), o) < 0) return void stop(good);
@@ -81,19 +82,20 @@ const stop = good => { note("acted", { good, stop: 1 }); clear(); };
 async function told() { const c = Q.crowd[1] || Q.crowd[0]; for (const a of Q.crowd) a.act("clap"); await tell(K.told[0]); await say(FACES[3].name, F_(K.told[1]), { emoji: FACES[3].emoji, color: FACES[3].color, person: c && c.p }); ends("told", "stuck"); drop(Q.crowd); ladders(4); Q.st = "stuck"; }
 async function stuck() {
     await tell(K.stuck[0]); const i = await choose(S.look.m, F_(K.stuck[1]), K.stuckOpts.map(t => F_(t, { c: TUNE.stay })), { emoji: himWho().emoji, color: "#3949AB", person: Q.him && Q.him.p }); if (i < 0) return;
-    if (i === 0) { await say("Everybody", F_(K.truth[0]), { emoji: "👥", color: "#5E35B1" }); if (Q.him) Q.him.act("eat"); await tell(K.truth[1]); ends("truth"); clear(); } else if (i === 1) { if (wallet.coins < TUNE.stay) return void await tell(K.broke); wallet.spend(TUNE.stay); H.toast(`−${TUNE.stay} 💰`, "red", { key: "missing" }); await tell(K.stay); ends("paid", "stays"); clear(); } else { await tell(K.ruin); ends("ruined"); clear(); }
+    if (i === 0) { await say("Everybody", F_(K.truth[0]), { emoji: "👥", color: "#5E35B1" }); if (Q.him) Q.him.act("eat"); await tell(K.truth[1]); ends("truth"); clear(); } else if (i === 1) { if (wallet.coins < TUNE.stay) return void await tell(K.broke); wallet.spend(TUNE.stay); H.toast(`−${TUNE.stay} 💰`, "red", { key: "missing" }); ends("paid", "stays"); await tell(K.stay); clear(); } else { await tell(K.ruin); ends("ruined"); clear(); }
 }
 async function talk() {
     const af = K.after[st()]; if (af) return void await tell(next("af" + st(), af));
     if (st() === "stays") return void await tell(next("happy", K.happy)); if (st() === "stuck") return stuck(); if (st() !== "in") return;
-    if (!S.look.met) { S.look.met = 1; saveSoon(); for (const t of K.ask) if (await tell(t) < 0) return; } const i = await choose(S.look.m, "One bagel. That's all. What do I DO?", K.opts.map(t => F_(t, { c: TUNE.hire })), { emoji: himWho().emoji, color: "#3949AB", person: Q.him && Q.him.p }); note("chose", { i });
+    if (!S.look.met) { S.look.met = 1; saveSoon(); for (const t of K.ask) if (await tell(t) < 0) return; } const i = await choose(S.look.m, "One bagel. That's all. What do I DO?", K.opts.map(t => F_(S.look.paid ? t.replace(" ({c} 💰)", "") : t, { c: TUNE.hire })), { emoji: himWho().emoji, color: "#3949AB", person: Q.him && Q.him.p }); note("chose", { i });
     if (i === 0) await start(); else if (i === 1) await hire(); else if (i === 2) await told(); else if (i === 3) await tell(K.later);
 }
 const run = fn => { if (Q.busy) return; Q.busy = true; Promise.resolve().then(fn).catch(e => { Q.err = Q.err || String((e && e.stack) || e).slice(0, 500); oops("look", e); clear(); }).finally(() => { Q.busy = false; }); };
 
 let t0 = 0;
 function stand() {
-    if (Q.busy) return; if (Q.mode === "walk") { if (!inTown() || !out() || !me()) clear(); return; } turn(); const m = inTown() && out() && me(), on_ = m && !!S.look && dist(m, at(AT.look)) < TUNE.far;
+    if (Q.busy) { if (Q.mode === "act" && /^law/.test(ctx.state)) clear(); return; }          // (arrested in the middle: no neighbor asks about his ladder over the handcuffs)
+    if (Q.mode === "walk") { if (!inTown() || !out() || !me()) clear(); return; } turn(); const m = inTown() && out() && me(), on_ = m && !!S.look && dist(m, at(AT.look)) < TUNE.far;
     if (on_) { if (Q.him && (Q.st !== st() || Q.week !== S.look.week)) clear(); Q.week = S.look.week; gather(); } else if (Q.him && (!m || !S.look || dist(m, Q.him.pos || at(AT.look)) > 20)) clear();
 }
 hook("prerender", dt => {

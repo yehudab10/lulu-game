@@ -15,7 +15,7 @@ module.exports = {
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: PICS ? 2 : 1,
   fast: !PICS,
-  query: "&enable=town,law,atmos,world,perks,seasons,react,underworld,homes,storefronts,shops,robbery",
+  query: "&enable=town,law,atmos,world,perks,seasons,react,underworld,homes,storefronts,shops,robbery,tamper",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -96,6 +96,9 @@ module.exports = {
     const lifted = tag != null && await t.until(`!!__lulu3d.ctx.rob.debug.street.PK.T.pcars[${tag}].live`, "it lifts out as she walks up", 10000);
     const clab = lifted ? await g(`ctx.rob.debug.street.carSpot.pos() ? ctx.rob.debug.street.carSpot.label() : ""`) : "";
     t.check(`✋ at its back end: "${clab}"`, /glovebox/.test(clab));
+    // (…and it's what she is offered there: tamper's KICK THE BUMPER stood at the same end and won every time)
+    if (lifted) { await g(`(() => { const b = ctx.rob.debug.street.carSpot.pos(), F = ctx.foot.debug.F; F.pos.set(b.x, 0.05, b.z); F.vel.set(0, 0, 0); return 1; })()`); await t.frames(20); }
+    const offer = await g(`(ctx.foot.debug.interactables() || {}).label || ""`); t.check(`…and it is what she's offered there: "${offer}"`, await g(`!!(ctx.tamper && ctx.tamper.live)`) && /glovebox/.test(offer));
     // 🍼 a kid near the car → she won't
     await g(`(window.__near0 = ctx.homes.near, ctx.homes.near = () => [{ top: 1.1, look: "kid" }], true)`);
     const ck = lifted ? await g(`ctx.rob.debug.street.glovebox(ctx.rob.debug.street.PK.T.pcars[${tag}])`) : "kid";

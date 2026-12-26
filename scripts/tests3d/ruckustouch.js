@@ -31,6 +31,12 @@ function make(UP) {
       await finger("touchStart", r2.x, r2.y); await t.frames(34); const wind = await g(`${D}.R.mode`); await finger("touchEnd");
       t.check("a finger holds: the wind-up; lets go: the hit", wind === "wind" && await t.until(`__lulu3d.ctx.ruckus.debug.S.hits > ${h0}`, "the hit", 15000), wind);
       t.check("no pepper toast on that press either", !(await t.L(`/pepper/i.test(document.body.innerText)`)));
+      // (they walk off, or her fists come down, in the very moment the finger does)
+      for (const gone of ["they walk off", "her fists come down"]) {
+        await t.until(`__lulu3d.ctx.ruckus.debug.ACT.length === 0`, "the street's whole again", 60000); await meet(); await t.frames(12); if (gone !== "they walk off") await g(`(${D}.R.dukes = 0.5, 1)`); await t.frames(2);
+        await t.L(`(() => { const D = __lulu3d.${D}, f = __lulu3d.ctx.foot.debug.F; D.R.dukes = 0; f.pos.x += 900; D.R.near = null; D.R.nearT = 9; return 1; })()`); await t.page.keyboard.press("KeyG"); await t.frames(4);          // (the same press as the button, which is on its way out by now)
+        t.check(`${gone} as she taps: nobody asks about pepper spray`, !(await t.L(`/pepper/i.test(document.body.innerText)`))); await t.L(`(() => { __lulu3d.ctx.foot.debug.F.pos.x -= 900; __lulu3d.${D}.R.nearT = 0; return 1; })()`); await t.frames(20);
+      }
       await t.until(`__lulu3d.ctx.ruckus.debug.ACT.length === 0`, "the street's whole again", 60000);
       // a controller: D-pad ↓
       await meet(); await t.frames(12); const h1 = await g(`${D}.S.hits`);

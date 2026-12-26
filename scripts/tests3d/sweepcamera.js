@@ -79,6 +79,14 @@ module.exports = {
     await CJ.install(t);
     if (process.env.SWEEPCAM_NOSEE) await t.L(`import("./js/core/seethrough.js").then(m => { m.SEE.set = () => m.SEE.off(); return true; })`);     // (before / after pictures)
 
+    // ── 0. what is flagged to be cut away: a shop's awning with its white stripes (one hid her completely on Main Street), not the
+    //    window frames of a house; and the trees of a building of hers ──
+    const FL = await t.L(`Promise.all([import("./js/core/seethrough.js"), import("./js/features/works/building.js")]).then(([m, B]) => { const b = B.buildThing({ what: "tower", seed: 5, opts: {} }); let n = 0, bad = 0;
+      b.group.traverse(o => { const c = o.isMesh && o.geometry.attributes.color; if (!c) return; let k = 0; for (let i = 0; i < c.count; i++) if (c.getX(i) > 3) k++; n += k; if (k && !m.isSeeThrough(o.material)) bad++; }); b.dispose();
+      return { awning: m.seeFlag("Awning", "town_shop"), stripes: ["town_shop", "town_pizza", "town_mw_store", "town_mw_bakery"].map(k => m.seeFlag("Trim", k)), other: m.seeFlag("Trim", "town_house"), wall: m.seeFlag("Wall", "town_shop"), leaf: m.LEAF_FLAG, n, bad }; })`);
+    t.check("a shop's awning and the trees at a building of hers are cut away between the lens and her; walls and window frames aren't",
+      FL.awning === FL.leaf && FL.stripes.every(v => v === FL.leaf) && FL.other === 0 && FL.wall === 0 && FL.n > 100 && FL.bad === 0, JSON.stringify(FL));
+
     // ── 1. street trees: walk past every street tree with the tree behind her (the camera's side) ──
     if (only.includes("trees")) for (const town of ["lakewood", "midwood"]) {
       if (!await inTown(t, town)) continue;
