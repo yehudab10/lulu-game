@@ -87,6 +87,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 58. Her laptop's screen stayed dark while the desk was see-through. Another hunter had fixed it at the same time; theirs is the one that stays.
 59. Test `robbery5b` was red since December 25 (it files an insurance claim without a room, and a repair had come to need one) → green. Players weren't affected.
 
+60. ☰ from Settings, Controls and "Stuck?" under the pause menu switched the highlighted setting → it goes on with the game (as no. 55).
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
