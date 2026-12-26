@@ -605,7 +605,7 @@ function edge(x, z, foot, hint) {
 function insideCar(x, z) {
     if (townOn()) {
         toLocal(x, z, _l);
-        if (!onLot(x, z)) for (const r of PL.OCCLUDERS) if (_l.x > r.x0 + 0.5 && _l.x < r.x1 - 0.5 && _l.z > r.z0 + 0.5 && _l.z < r.z1 - 0.5) return true;
+        if (!onLot(x, z) && !(ctx.town.yardAt && ctx.town.yardAt(x, z))) for (const r of PL.OCCLUDERS) if (_l.x > r.x0 + 0.5 && _l.x < r.x1 - 0.5 && _l.z > r.z0 + 0.5 && _l.z < r.z1 - 0.5) return true;
         const def = ctx.town.def;
         for (const W of (def && def.water) || []) if (_l.x > W.x0 + 5 && _l.x < W.x1 + 3 && _l.z > W.z0 + 2 && _l.z < W.z1 - 2) return true;
     }
@@ -624,7 +624,8 @@ function insideFoot(F) {
     if (pr && (pr.kind === "enter" || (pr.kind === "spot" && e && (e.door || e.walkIn)))) return false;
     if (townOn()) {
         toLocal(x, z, _l);
-        if (!onLot(x, z)) for (const r of PL.OCCLUDERS) if (_l.x > r.x0 + 0.3 && _l.x < r.x1 - 0.3 && _l.z > r.z0 + 0.3 && _l.z < r.z1 - 0.3) return true;
+        // (a back yard behind an empty lot is ground: two seconds of standing still there and the rescue put her out on the street)
+        if (!onLot(x, z) && !(ctx.town.yardAt && ctx.town.yardAt(x, z))) for (const r of PL.OCCLUDERS) if (_l.x > r.x0 + 0.3 && _l.x < r.x1 - 0.3 && _l.z > r.z0 + 0.3 && _l.z < r.z1 - 0.3) return true;
         const def = ctx.town.def;
         for (const W of (def && def.water) || []) if (_l.x > W.x0 + 5 && _l.x < W.x1 + 3 && _l.z > W.z0 + 2 && _l.z < W.z1 - 2) return true;
     }

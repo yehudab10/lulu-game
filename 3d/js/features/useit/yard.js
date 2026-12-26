@@ -96,8 +96,9 @@ function homeSeats(out) {
     if (!d || !d.visible) return;
     // (assets_world.py: the yard sukkah's table at house-local (8.6, 7.0), open toward the street: she sits at its side)
     h.updateMatrixWorld();
-    const s = h.localToWorld(_v.set(7.55, 0, 7.0)), sx = s.x, sz = s.z, st = h.localToWorld(_v.set(7.55, 0, 8.9)), stx = st.x, stz = st.z;
-    const cf = h.localToWorld(_v.set(8.6, 1.9, 11.6)), cfx = cf.x, cfz = cf.z;
+    const ox = d.position.x, oz = d.position.z;      // (world/home.js moves it on the lot in town)
+    const s = h.localToWorld(_v.set(7.55 + ox, 0, 7.0 + oz)), sx = s.x, sz = s.z, st = h.localToWorld(_v.set(7.55 + ox, 0, 8.9 + oz)), stx = st.x, stz = st.z;
+    const cf = h.localToWorld(_v.set(8.6 + ox, 1.9, 11.6 + oz)), cfx = cf.x, cfz = cf.z;
     out.push({ x: sx, z: sz, rot: h.rotation.y + Math.PI / 2, kind: "sukkah", id: 3599, seat: 0, stand: { x: stx, z: stz }, label: "🌿 SIT IN THE SUKKAH",
         cam: { from: { x: cfx, y: 1.9, z: cfz }, look: { x: sx + 0.0, y: 0.95, z: sz } },
         first: "sukkah", firstText: "Your first sit in a sukkah", onSit: (b, L) => L && say(L.obj, pick(LSUK)) });

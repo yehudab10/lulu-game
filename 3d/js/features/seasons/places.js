@@ -65,7 +65,10 @@ function modelTop(key) {
 const BLUE = [0.05, 0.22, 1.0], WHITE = [0.95, 0.97, 1];
 /** A string of bulbs scalloped along the front, just under the eave (above the top row of windows). */
 function stringItem(out, key, F) {
-    const w = frontWindows(key);
+    let w = frontWindows(key);
+    // (the top ROW of windows: a Midwood house has one more alone up in the roof, and the lights hung in the sky over the house)
+    const row = w.filter(o => w.filter(q => Math.abs(q.y1 - o.y1) < 0.4).length > 1);
+    if (row.length) { const up = Math.max(...row.map(o => o.y1)); w = row.filter(o => o.y1 > up - 0.4); }
     if (!w.length) return;
     const x0 = Math.min(...w.map(o => o.x - o.w / 2)) - 0.9, x1 = Math.max(...w.map(o => o.x + o.w / 2)) + 0.9;
     const top = Math.max(...w.map(o => o.y1)), roof = modelTop(key);
@@ -225,7 +228,9 @@ export function planTown(day, recipes) {
             if (R.planters && h01(hs, "pl") < R.planters) out.push({ kind: "planter", x: d.door.x + n.x * 0.45 - u.x * 1.05, y, z: d.door.z + n.z * 0.45 - u.z * 1.05, rot, s: 0.75 });
             if (R.kerb && h01(hs, "kb") < R.kerb) {
                 // on the strip between the sidewalk and the lot, beside (not in front of) the door
-                const side = h01(hs, "kbs") < 0.5 ? -1 : 1;
+                let side = h01(hs, "kbs") < 0.5 ? -1 : 1;
+                const tree = q => T.treeAt && T.treeAt(d.ap.x + n.x * 1.3 + u.x * q * 1.9, d.ap.z + n.z * 1.3 + u.z * q * 1.9, 1.3);      // (a street tree grew up through the old chairs)
+                if (tree(side)) { side = -side; if (tree(side)) return; }
                 out.push({ kind: "kerb", x: d.ap.x + n.x * 1.3 + u.x * side * 1.9, y: 0, z: d.ap.z + n.z * 1.3 + u.z * side * 1.9, rot: rot + (h01(hs, "kbr") - 0.5) * 0.6, s: 0.9 });
             }
         });
@@ -277,7 +282,12 @@ const DARK = "#212121", HAIRS = ["#3E2723", "#5D4037", "#212121", "#6D4C41"], SH
 const TOPS = ["#5C6BC0", "#26A69A", "#8E24AA", "#EF6C00", "#43A047", "#EC407A", "#1E88E5"];
 const pickH = (list, ...k) => list[Math.floor(h01(...k) * list.length) % list.length];
 /** A sidewalk route through a town spot (its middle; n points to the street). */
-function walkRoute(sp, len, phase, speed) { return { x: sp.x + sp.nx * 1.4, z: sp.z + sp.nz * 1.4, ux: sp.ux, uz: sp.uz, nx: sp.nx, nz: sp.nz, len, phase, speed }; }
+function walkRoute(sp, len, phase, speed) {
+    // (the first line along the pavement with nothing standing on it: they walked through a lamp post, a stop sign, a hydrant)
+    const T = ctx.town, clear = n => { for (let u = -len / 2; u <= len / 2; u += 0.4) for (const v of [-0.45, 0.45]) if (T.thingAt(sp.x + sp.nx * (n + v) + sp.ux * u, sp.z + sp.nz * (n + v) + sp.uz * u)) return false; return true; };
+    const n = !T.thingAt ? 1.4 : [1.4, 1.0, 1.8, 0.6, 2.2, 0.2].find(clear) || 1.4;
+    return { x: sp.x + sp.nx * n, z: sp.z + sp.nz * n, ux: sp.ux, uz: sp.uz, nx: sp.nx, nz: sp.nz, len, phase, speed };
+}
 /** The lawn in front of a landmark (the same spots the big menorah uses): {x, z, rot, sp}. */
 function lawn(T, along = 11) {
     for (const [name, back, al] of [["hall", 2.2, along], ["shul", 1.25, along * 0.56], ["yeshiva", 0.8, along * 0.8], ["school", 0.8, along * 0.8]]) {

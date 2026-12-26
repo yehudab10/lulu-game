@@ -398,6 +398,12 @@ async function body(t, guests) {
   await t.page.setViewportSize({ width: 390, height: 844 });
   await t.game(`(ctx.party.hostParty(), true)`);     // (the lobby has no hub button any more: games are votes in 🌍 Free Roam — ci/friends stage 2)
   await hostUntil(t, `ctx.state === "partyLobby" && ctx.party.connected`, "portrait lobby", 20000);
+  // (on a phone's side START was not on the screen at all)
+  for (const [w, h] of [[844, 390], [667, 375], [390, 844]]) {
+    await t.page.setViewportSize({ width: w, height: h }); await t.frames(20);
+    const r = await t.L(`(() => { const c = document.getElementById("screenCard").getBoundingClientRect(); return ["pt_go", "pt_leave"].map(i => Math.round(document.getElementById(i).getBoundingClientRect().bottom - Math.min(c.bottom, innerHeight))); })()`);
+    t.check(`${w}x${h}: START and Leave are whole on the lobby's card`, r.every(v => v <= 0), r.join());
+  }
   await sleep(800);
   await t.shot("lobby-portrait");
   t.check("portrait: lobby card fits the width", await t.L(`document.getElementById("screenCard").getBoundingClientRect().right <= innerWidth + 1`));
