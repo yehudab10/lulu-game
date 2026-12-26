@@ -171,6 +171,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 138. A small phone on its side (667x375; looked at): Uncle Refael's two buttons stood on two rows over the last car; "Test drive · 60 s" broke over three lines; a party's results lost the top of their title and the foot of their buttons (`shops/card.js`, `shops/dealer.js`, `party/ui.js`).
 139. A small phone on its side: a phone call's card and the "NEXT STOP" banner lay on the car she steers (`journey/phone.js`, `journey/trip.js`; looked at, 667 and 844 wide).
 140. Ordering a Tushla on a phone's side: the car had scrolled away while she picked its paint and wheels; it stays beside them now (`dealers/config.js`; looked at).
+141. In the cell with a cellmate or a friend: who spoke last lay across the other's words. The older line goes above it, or waits (`law/ui.js`; check in `partners`, red without it).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

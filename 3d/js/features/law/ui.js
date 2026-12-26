@@ -240,12 +240,13 @@ export function flashWhite() {
 
 // ── world-anchored speech bubbles ────────────────────────────────────────
 const _v = new THREE.Vector3();
+let said = 0;
 const live = new Map();   // key → { el, obj, y, until }
 /** Show `text` over a 3D object (or Vector3) for `sec` seconds. */
 export function bubble(key, obj, text, { who = "", y = 2.1, sec = 3 } = {}) {
     let b = live.get(key);
     if (!b) { const el = document.createElement("div"); el.className = "law-bubble"; bubbles.appendChild(el); b = { el }; live.set(key, b); }
-    b.obj = obj; b.y = y; b.until = performance.now() + sec * 1000;
+    b.obj = obj; b.y = y; b.until = performance.now() + sec * 1000; b.n = ++said;
     const sp = stage(text, obj, { el: b.el });                            // 🎬 core/showit.js
     fill(b.el, sp, { html: (who ? `<b>${who}</b>` : "") + sp.text });
     b.el.style.display = "";
@@ -259,7 +260,8 @@ const keepClear = () => {
 /** Call every frame from the scene that owns the bubbles. */
 export function updateBubbles(camera) {
     const now = performance.now(), W = window.innerWidth, Hh = window.innerHeight;
-    for (const [k, b] of live) {
+    const placed = [];          // (the newest first: two in the cell talk at once and the one's words lay across the other's)
+    for (const [k, b] of [...live].sort((p, q) => q[1].n - p[1].n)) {
         if (now > b.until) { b.el.remove(); live.delete(k); continue; }
         if (b.obj.isObject3D) { b.obj.getWorldPosition(_v); _v.y += b.y; } else _v.set(b.obj.x, b.obj.y + b.y, b.obj.z);
         _v.project(camera);
@@ -274,6 +276,14 @@ export function updateBubbles(camera) {
         for (const r of keepClear()) if (x + bw / 2 > r.left && x - bw / 2 < r.right && y > r.top && y - bh < r.bottom) y = Math.max(y, r.bottom + bh + 12);
         // (ci/polish1: + the one safe area every world bubble keeps to — hud.js › bubbleSpot)
         const sp = bw ? H.bubbleSpot(x, Math.min(Hh - 20, y), bw, bh, 9) : { x, y: Math.min(Hh - 20, y) };
+        // (an older line goes above the newer one; no room up there, it waits unseen till that is gone)
+        let lost = false;
+        if (bw) {
+            const on = yy => placed.find(o => Math.abs(o.x - sp.x) < (o.w + bw) / 2 + 4 && yy > o.y - o.h - 4 && yy - bh < o.y + 12), o = on(sp.y);
+            if (o) { const up = o.y - o.h - 12; if (!on(up) && up - bh > 8 && Math.abs(H.bubbleSpot(sp.x, up, bw, bh, 9).y - up) < 2) sp.y = up; else lost = true; }
+            if (!lost) placed.push({ x: sp.x, y: sp.y, w: bw, h: bh });
+        }
+        if (lost !== !!b.lost) { b.lost = lost; b.el.style.visibility = lost ? "hidden" : ""; }
         // (the tail points AT the speaker: it slides along the edge toward them; pushed below them, it points up — foot/bubbles.js)
         const under = !!bw && sp.y - bh > sy - 2, tx = H.tailShift(sx - sp.x, bw / 2);
         if (under !== !!b.under) { b.under = under; b.el.classList.toggle("under", under); }
