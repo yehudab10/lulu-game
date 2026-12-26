@@ -281,6 +281,28 @@ export function pitch(rec) {
     out.push(pick(PATTER));
     return out;
 }
+/** Where the realtor stops: by the front walk, or, when the kerb's tree stands between that and Lulu, on Lulu's side of it. */
+export function lawnSpot(rec, her) {
+    const P = (x, z) => ({ x, z }), walk = P(rec.ap.x + rec.ux * 1.3 + rec.nx * 0.4, rec.ap.z + rec.uz * 1.3 + rec.nz * 0.4), me = { x: her.x, y: 1.3, z: her.z }, C = [walk];
+    for (const d of [1.7, 2.2]) for (const [u, n] of [[1, 0], [-1, 0], [0.7, 0.7], [-0.7, 0.7], [0, 1]]) C.push(P(her.x + (rec.ux * u + rec.nx * n) * d, her.z + (rec.uz * u + rec.nz * n) * d));
+    const free = p => { for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (!c.off && Math.hypot(c.x - p.x, c.z - p.z) < c.r + 0.35) return false; return true; };
+    for (const p of C) { try { if ((p === walk || free(p)) && ctx.cam.lineBlock({ x: p.x, y: 1.3, z: p.z }, me) < 1) return p; } catch (e) { break; } }
+    return walk;
+}
+/** Where the lens stands on the sidewalk for it: the usual place, unless the tree at the kerb (a wall, a car) stands between it and one of the two. */
+export function lawnShot(rec, her, to) {
+    const rel = { x: to.x, y: 1.3, z: to.z }, me = { x: her.x, y: 1.3, z: her.z };
+    const at = (out, along, y) => new THREE.Vector3(rec.ap.x + rec.nx * out + rec.ux * along, y, rec.ap.z + rec.nz * out + rec.uz * along);
+    const mx = (rel.x + me.x) / 2, mz = (rel.z + me.z) / 2, C = [at(4.6, -2.2, 2.7)];
+    for (const r of [5.4, 4.2, 7]) for (const d of [-25, 25, -50, 50, 0, -75, 75, -100, 100]) { const a = d * Math.PI / 180, c = Math.cos(a) * r, k = Math.sin(a) * r; C.push(new THREE.Vector3(mx + rec.nx * c + rec.ux * k, 1.6 + r * 0.22, mz + rec.nz * c + rec.uz * k)); }
+    let best = C[0], bs = 1e9;
+    C.forEach((p, i) => {
+        let bad = i * 0.05;
+        try { bad += ctx.cam.lineBlock(p, rel) + ctx.cam.lineBlock(p, me) + (ctx.foot.debug.camSolid(p.x, p.z) ? 4 : 0); } catch (e) { /* no colliders here */ }
+        if (bad < bs) { bs = bad; best = p; }
+    });
+    return best;
+}
 async function viewing(rec) {
     if (W.busy || !ctx.foot || !ctx.foot.script) return;
     if (locked()) { H.toast("🏘️ " + OFFICE.party, "pink"); return; }
@@ -305,8 +327,8 @@ async function viewing(rec) {
             if (!sc.cam) {
                 const look = new THREE.Vector3();
                 cam.getWorldDirection(look).multiplyScalar(6).add(cam.position);
-                sc.cam = { pos: cam.position.clone(), look, tgt: new THREE.Vector3(rec.ap.x + rec.nx * 4.6 - rec.ux * 2.2, 2.7, rec.ap.z + rec.nz * 4.6 - rec.uz * 2.2),
-                    aim: new THREE.Vector3(rec.ap.x - rec.nx * 1.2 + rec.ux * 0.6, 1.35, rec.ap.z - rec.nz * 1.2 + rec.uz * 0.6) };
+                sc.cam = { pos: cam.position.clone(), look, tgt: lawnShot(rec, ctx.foot.pos, sc.to || lawnSpot(rec, ctx.foot.pos)),
+                    aim: (h => { const to = sc.to || lawnSpot(rec, h); return new THREE.Vector3((to.x + h.x) / 2, 1.35, (to.z + h.z) / 2); })(ctx.foot.pos) };          // (between the two of them)
             }
             const k = 1 - Math.exp(-dt * 3.5);
             sc.cam.pos.lerp(sc.cam.tgt, k); sc.cam.look.lerp(sc.cam.aim, k);
@@ -326,21 +348,21 @@ async function viewing(rec) {
         if (!sc.done) {
             const p = spawnPerson(key, { colors: R.colors });
             p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
-            sc.to = { x: rec.ap.x + rec.ux * 1.3 + rec.nx * 0.4, z: rec.ap.z + rec.uz * 1.3 + rec.nz * 0.4 };
+            sc.to = lawnSpot(rec, ctx.foot.pos);
             sc.from = { x: sc.to.x + rec.ux * 7, z: sc.to.z + rec.uz * 7 };
             p.obj.position.set(sc.from.x, 0.02, sc.from.z);
             ctx.scene.add(p.obj);
             sc.rel = p; sc.t = 0;
         }
         const v = valueOf(rec);
-        await say(R.name, pick(VIEWING.hello), { emoji: R.emoji });
-        for (const l of pitch(rec).slice(0, 3)) { if (sc.done) break; await say(R.name, l, { emoji: R.emoji }); }
+        await say(R.name, pick(VIEWING.hello), { emoji: R.emoji, person: sc.rel });
+        for (const l of pitch(rec).slice(0, 3)) { if (sc.done) break; await say(R.name, l, { emoji: R.emoji, person: sc.rel }); }
         while (!sc.done) {
-            const i = await choose(R.name, `${rec.address} — ${rec.label}. ${fmt(v)} coins.${ctx.perks && ctx.perks.homeLine ? " " + ctx.perks.homeLine() : ""}`, ["🏠 Look inside", `💰 Buy it — ${fmt(v)} 💰`, "🏦 A mortgage?", "✖ Not today"], { emoji: R.emoji });
+            const i = await choose(R.name, `${rec.address} — ${rec.label}. ${fmt(v)} coins.${ctx.perks && ctx.perks.homeLine ? " " + ctx.perks.homeLine() : ""}`, ["🏠 Look inside", `💰 Buy it — ${fmt(v)} 💰`, "🏦 A mortgage?", "✖ Not today"], { emoji: R.emoji, person: sc.rel });
             if (i === 0) { into = true; break; }
             if (i === 1) { if (await buy(rec, { realtor: R })) break; continue; }
-            if (i === 2) { await say(R.name, mortgageLine(rec), { emoji: R.emoji }); continue; }
-            await say(R.name, pick(["Think about it! But not too long. My cousin's VERY interested. (He has no money.)", "Sleep on it! On a mattress. In THIS house. Ideally.", "No pressure! (Pressure.)"]), { emoji: R.emoji });
+            if (i === 2) { await say(R.name, mortgageLine(rec), { emoji: R.emoji, person: sc.rel }); continue; }
+            await say(R.name, pick(["Think about it! But not too long. My cousin's VERY interested. (He has no money.)", "Sleep on it! On a mattress. In THIS house. Ideally.", "No pressure! (Pressure.)"]), { emoji: R.emoji, person: sc.rel });
             break;
         }
     } catch (e) { console.error("[realestate] viewing", e); }

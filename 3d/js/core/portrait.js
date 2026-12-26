@@ -16,7 +16,7 @@ const PORTRAIT_TTL = 25;          // s: the same person's face is reused this lo
 const cache = new WeakMap();      // Person | Object3D → { cv, t }
 const pcam = new THREE.PerspectiveCamera(28, 1, 0.04, 60);
 const _v = new THREE.Vector3(), _f = new THREE.Vector3(), _h = new THREE.Vector3(), _c = new THREE.Vector3(), _l = new THREE.Vector3();
-const _rc = new THREE.Color(), _vp = new THREE.Vector4(), _sc = new THREE.Vector4(), _box = new THREE.Box3();
+const _q = new THREE.Quaternion(), _u = new THREE.Vector3(), _z = new THREE.Vector3(), _sc0 = new THREE.Color(), _rc = new THREE.Color(), _vp = new THREE.Vector4(), _sc = new THREE.Vector4(), _box = new THREE.Box3();
 export const PS = { drawn: 0, cached: 0, none: 0, last: "" };
 
 // emoji that stand for a PERSON (a face, a person, a profession): only then may a nearby person be guessed
@@ -43,7 +43,7 @@ export function speaker(name, opts = {}, scene, cam) {
     if (opts.person) { const q = asPerson(opts.person); if (q) return q; }
     if (opts.noPerson) return null;
     const want = namedOf(name);
-    if (!want && opts.emoji && !FACE.test(opts.emoji)) return null;          // (a note, a phone, a sign: not a person)
+    if (!want && (opts.emoji && !FACE.test(opts.emoji) || !/\p{L}/u.test(String(name || "")))) return null;          // (a note, a phone, a sign, a line with nobody's name: not a person)
     cam.getWorldPosition(_c); cam.getWorldDirection(_l);
     let best = null, bs = Infinity;
     const L = !ctx.view && !want && ctx.foot && ctx.foot.active && ctx.foot.pos; let near = 0;
@@ -100,8 +100,13 @@ export function portrait(name, opts = {}) {
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
         _f.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32);   // (a three-quarter view: friendlier than a mugshot)
-        const dist = hh * 3.5;
-        pcam.position.copy(_h).addScaledVector(_f, dist); pcam.position.y += hh * 0.08;
+        let dist = hh * 3.5;
+        pcam.up.set(0, 1, 0);
+        // (somebody lying in a bed looks at the ceiling: from over their face, the top of the head up. It was a blur of blanket)
+        obj.getWorldQuaternion(_q); _u.set(0, 1, 0).applyQuaternion(_q);
+        const lies = _u.y < 0.5 && _z.set(0, 0, 1).applyQuaternion(_q).y > 0.7;
+        if (lies) { const k = obj.scale ? obj.scale.y : 1; if (head) head.getWorldPosition(_h).addScaledVector(_u, 0.18 * k); else obj.getWorldPosition(_h).addScaledVector(_u, 1.5 * k); dist = 0.5 * k * 3.5; _f.copy(_z).addScaledVector(_u, -0.25).normalize(); pcam.up.copy(_u); }
+        pcam.position.copy(_h).addScaledVector(_f, dist); if (!lies) pcam.position.y += hh * 0.08;
         pcam.near = Math.max(0.02, dist * 0.62);       // (anything between the lens and her face — a porch post — is cut away)
         pcam.lookAt(_h); pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
         // draw into the corner of the real canvas (so the picture gets the game's own tone mapping + colours), copy it
@@ -123,10 +128,13 @@ export function portrait(name, opts = {}) {
         // (after dark everybody who spoke was a black oval: their own little lamp, for this one picture)
         const sky = scene === ctx.scene && ctx.lights && ctx.lights.hemi, sky0 = sky ? sky.intensity : 0;
         if (sky && ctx.atmos && ctx.atmos.night > 0.12) sky.intensity = Math.max(sky0, 2.6);
+        // (…and under any dark sky, a purple evening too: hers was a black square)
+        const gloom = sky && !(ctx.atmos && ctx.atmos.night > 0.12) && (sky.color.r * 0.3 + sky.color.g * 0.6 + sky.color.b * 0.1) * sky0 < 0.4;
+        if (gloom) { _sc0.copy(sky.color); sky.color.set("#FFF1DE"); sky.intensity = 1.9; }
         // (…and in a room with its lights down — a theater after the show, a cinema — the same)
         const room = !sky && scene.children.find(o => o.isHemisphereLight), room0 = room ? room.intensity : 0, dim = room && room0 < 1.1;
         if (dim) { _rc.copy(room.color); room.intensity = 1.9; room.color.set("#FFF1DE"); }
-        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (sky) sky.intensity = sky0; if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; for (const m of ghost) m.material = m.userData.selfFade.mat; }
+        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (sky) sky.intensity = sky0; if (gloom) sky.color.copy(_sc0); if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; for (const m of ghost) m.material = m.userData.selfFade.mat; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";

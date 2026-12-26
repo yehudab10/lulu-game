@@ -393,7 +393,7 @@ function promoted(id, rank) {
     emit("stat", { id: "careersRank" + rank, n: 1 });
     log("promoted", { role: id, rank });
     const line = sideLine(id, "promoted")(rank);
-    if (line && !K.quiet) setTimeout(() => { say(`${r.icon} ${r.home.who}`, line).catch(() => {}); }, 0);
+    if (line && !K.quiet) setTimeout(() => { say(`${r.icon} ${r.home.who}`, line, { noPerson: true }).catch(() => {}); }, 0);
 }
 
 // ── a call (picked lines through core/dialog.js; the one at the door decides "well" / "okay" / "bad") ──
