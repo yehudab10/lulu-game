@@ -688,6 +688,8 @@ body.tv .card.pause-card { width: min(680px, 100%); }
 body.tv .btn.sm { font-size: 24px; min-height: 70px; }
 body.tv .btn.ghost { font-size: 24px; }
 body.tv .settings .set-h { font-size: 17px; }
+/* (TV mode on a phone held upright: the big letters broke "Graphics" into "Grap / hics" beside its value) */
+@media (max-width: 560px) { body.tv .settings .btn { font-size: 15px; padding: 10px 12px; min-height: 48px; gap: 6px; } body.tv .settings .btn b { font-size: 12.5px; } }
 @media (min-aspect-ratio: 5/4) { body.tv.title-mode .card.title-card { width: min(780px, 46vw); } }
 /* a console / TV browser at 720p: the same 10-foot layout, one notch smaller so the home screen still fits */
 @media (max-height: 820px) {
