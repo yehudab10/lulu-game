@@ -18,7 +18,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { PL, toWorld, toLocal, wH } from "../town/plan.js";
-import { Parts, person, SKIN, nearOnly } from "../jerusalem/geo.js";
+import { Parts, person, SKIN, nearOnly, thin } from "../jerusalem/geo.js";
 import { Patches } from "../town/spill.js";
 import { fireTick, fireRests, fireGone, FS } from "./fire.js";
 import { solid, inTlv, herLocal } from "./index.js";
@@ -112,11 +112,11 @@ function umbrella(P, x, z, col) {
 function palm(P, x, z, k) {
     const lean = 0.08 + (k % 3) * 0.05, dir = k % 2 ? 1 : -1;
     let px = x, py = 0;
-    for (let i = 0; i < 6; i++) { P.cyl(0.2 - i * 0.012, 0.24 - i * 0.012, 1.25, px, py + 0.62, z, i % 2 ? "#8D7355" : "#7C6448", 6, { rz: -dir * lean }); px += dir * Math.sin(lean) * 1.25; py += Math.cos(lean) * 1.22; }
+    for (let i = 0; i < 6; i++) { thin(P.cyl(0.2 - i * 0.012, 0.24 - i * 0.012, 1.25, px, py + 0.62, z, i % 2 ? "#8D7355" : "#7C6448", 6, { rz: -dir * lean })); px += dir * Math.sin(lean) * 1.25; py += Math.cos(lean) * 1.22; }
     for (let f = 0; f < 8; f++) {
         const a = f * Math.PI / 4 + k, g = new THREE.BoxGeometry(0.5, 0.05, 2.6);
         g.translate(0, 0, 1.2); g.rotateX(0.5 + (f % 2) * 0.2); g.rotateY(a); g.translate(px, py + 0.2, z);
-        P.add(g, f % 2 ? "#4E8F3A" : "#3F7A2E");
+        thin(P.add(g, f % 2 ? "#4E8F3A" : "#3F7A2E"));
     }
     P.sphere(0.35, px, py - 0.05, z, "#6D5B2E", { seg: 6 });
     solid(x, z, 0.45, "tree");

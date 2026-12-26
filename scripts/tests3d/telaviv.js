@@ -58,6 +58,10 @@ module.exports = {
         probe("Rothschild Blvd", -335, -126, 2.6); probe("Rothschild Blvd", -335, -126, -12.7); probe("Rothschild Blvd", -335, -126, 12.7);
         probe("Gordon St", -96, 48, 6); probe("Gordon St", -96, 48, -6); probe("Dizengoff St", -185, 185, 6.4); probe("Tayelet", -245, 245, 7.7); probe("Tayelet", -245, 245, -7.7); return bad.slice(0, 8); })()`);
       t.check("Rothschild (the walk + both sidewalks) → Gordon → the Tayelet, Dizengoff: nothing solid in the way", blocked.length === 0, JSON.stringify(blocked));
+      // …nor standing over it: the skyline's last tower came down in the shops at both ends of Dizengoff, across the sidewalk, and she walked through it
+      const over = await t.L(`import("three").then(T => { const D = __lulu3d.ctx.town.debug, r = D.S.T.root, o = D.PL.ORIGIN, L = [], bad = []; r.updateMatrixWorld(true); r.traverse(m => { if (m.isMesh && !m.isInstancedMesh) L.push(m); });
+        for (let a = -185; a <= 185; a += 6) for (const d of [-8.4, 8.4]) { const p = D.pt("Dizengoff St", a, d), h = new T.Raycaster(new T.Vector3(o.x + p.x, 90, o.z + p.z), new T.Vector3(0, -1, 0)).intersectObjects(L, false)[0]; if (h && h.point.y > 9) bad.push(a + ":" + d + ":" + h.point.y.toFixed(0)); } return bad; })`);
+      t.check("no building stands on Dizengoff's sidewalks", over.length === 0, over.join(" "));
       await at(-2.6, -300, 0);
       const z0 = await g(`ctx.foot.debug.F.pos.z`);
       await t.stick(0, -1);

@@ -45,6 +45,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 26. **The ❚❚ that stands in for the phone in a scene** had its bars in the corner of the circle. Check: `unstuck`.
 27. **Messages at the top were cut after two lines** on an upright phone ("Don't lose t…") unless their author had marked them. All may use four now.
 28. Words: "The The Kugel" in the computer store, "I know a Avrum", the gym's signs could run past their edge.
+29. **No stick and no pedals on a phone**: the title screen (or anything else that ends the room) in the middle of an arcade game, or of the mini cabinet at home, left the machine's look on the page, which hides them; only a reload brought them back. Check: `arcade`.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

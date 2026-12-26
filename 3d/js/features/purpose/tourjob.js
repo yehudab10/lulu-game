@@ -73,6 +73,15 @@ async function ask() {
 /** 🎬 THE STREET SHOT: for the ask and for each "tell them" the picture eases from the play camera to a side view of
  *  Lulu and the group facing each other (a post-step, like core/talkcam.js; at weight 0 it is the play camera). */
 const SHOT = { on: false, w: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), tmp: new THREE.Vector3(), dir: new THREE.Vector3() };
+/** Does the lens at p see her and every one of the four? (the BEN YEHUDA sign stood right in front of it and hid Josh) */
+const _ray = new THREE.Raycaster(), _from = new THREE.Vector3(), _to = new THREE.Vector3();
+function clearView(a, p, y) {
+    const up = window.innerWidth < window.innerHeight, f = up ? 1.3 : 1, L = [];
+    ctx.scene.children.forEach(o => { if (/^Town:|^Jerusalem$/.test(o.name)) o.traverseVisible(m => { if (m.isMesh && !m.isInstancedMesh) L.push(m); }); });
+    _from.set(a.x + (p.x - a.x) * f, y * (up ? 1.2 : 1), a.z + (p.z - a.z) * f);
+    const near = [0.35, 0.65].map(k => ({ x: _from.x + (a.x - _from.x) * k, z: _from.z + (a.z - _from.z) * k, y: 0.2 }));      // (…nor over the pavement at the picture's foot)
+    return [a, ...near, ...T.ppl.map(q => q.obj.position)].every(q => { _to.set(q.x, q.y > 0.1 ? q.y : 1.1, q.z).sub(_from); _ray.far = _to.length() - 0.5; _ray.set(_from, _to.normalize()); return !_ray.intersectObjects(L, false).length; });
+}
 /** a = Lulu, b = the group's middle. mode "tell": the lens stands behind + beside HER (over her shoulder), so the four
  *  faces read and she is in profile; mode "ask": lifted and pulled back behind her, so she and the four are a normal size. */
 function shotOn(a, b, mode = "tell") {
@@ -84,8 +93,9 @@ function shotOn(a, b, mode = "tell") {
     const peds = (CROWD && CROWD.on && CROWD.peds) || [];
     const clearOfPeople = p => !peds.some(q => q && !q.hidden && Number.isFinite(q.x) && Math.hypot(q.x - p.x, q.z - p.z) < 1.5);
     const open = p => [0.4, 0.75, 1].every(k => free(a.x + (p.x - a.x) * k, a.z + (p.z - a.z) * k)) && clearOfPeople(p);
-    let p = null, y = 0;
-    for (const [bk, lat, yy] of C) { for (const sg of [1, -1]) { const q = { x: a.x - ux * bk + sg * -uz * lat, z: a.z - uz * bk + sg * ux * lat }; if (open(q)) { p = q; y = yy; break; } } if (p) break; }
+    let p = null, y = 0, first = null;
+    for (const [bk, lat, yy] of C) { for (const sg of [1, -1]) { const q = { x: a.x - ux * bk + sg * -uz * lat, z: a.z - uz * bk + sg * ux * lat }; if (!open(q)) continue; if (!first) first = [q, yy]; if (clearView(a, q, yy)) { p = q; y = yy; break; } } if (p) break; }
+    if (!p && first) [p, y] = first;
     // (the ask is always at the group's own spot on Zion Square — open paving the town's blocks count as a lot: stand there anyway)
     if (!p && mode === "ask") { p = { x: a.x - ux * 3.8 - uz * 1.2, z: a.z - uz * 3.8 + ux * 1.2 }; y = 4.3; }
     if (!p) { SHOT.on = false; return false; }          // (no open street for the lens: the street's own camera frames it)
