@@ -110,7 +110,7 @@ function tick(s) { const D = clamp(1 - R.D / 260, 0.1, 1); Snd.padBell(0.05 * D)
 /** Too near when it goes: first a word over the loudspeaker, then the wind itself walks her back to the rope. */
 function rope(A, dt, foot) {
     if (!foot || !R.S || A.flight.end === "scrub" || A.rest || R.quiet() || R.holds.size || A.t < -100 || A.t > 24) return; const q = R.f.to(foot.x, foot.z, o3), x = q.x - PAD.x, z = q.z - PAD.z, d = Math.hypot(x, z); if (d > 47) return;
-    if (R.told !== A.flight.n && d < 34) { R.told = A.flight.n; loud("Lulu. Sweetheart. Behind the rope. I don't start with you there. I do, but I don't like it.", "tzenner", 4.5); } if (A.t < -5) return; const k = 7.5 * clamp((47 - d) / 6) * dt / (d || 1), p = R.f.w(q.x + x * k, 0, q.z + z * k, V); foot.x = p.x; foot.z = p.z;
+    if (R.told !== A.flight.n && d < 34) { R.told = A.flight.n; loud(seated() ? pick(LIFT.full) : "Lulu. Sweetheart. Behind the rope. I don't start with you there. I do, but I don't like it.", "tzenner", 4.5); } if (A.t < -5) return; const k = 7.5 * clamp((47 - d) / 6) * dt / (d || 1), p = R.f.w(q.x + x * k, 0, q.z + z * k, V); foot.x = p.x; foot.z = p.z;
 }
 
 // ── the picture ──
@@ -155,7 +155,7 @@ export function frameTick(dt, cam) {
     if (town && flying) { const q = townSky(); if (q != null) townLooks(A, q, tier(), me); }
     if (R.S && soon && D < 640) { if (!R.pad) { R.pad = new Pad(tier()); R.S.group.add(R.pad.g); } R.pad.set(t, night(), LIGHT.uFlood.value, R.fire, ctx.lights, f.end === "tip", R.f.h); } else if (R.pad) { R.pad.dispose(); R.pad = null; }
     if (R.S && !town && D < 330) { if (!R.folk) R.folk = new Folk(R, R.S.tier); R.S.casts.begin(); R.folk.tick(dt, A, flying && !town, me); } else if (R.folk && D > 380) { R.folk.dispose(); R.folk = null; }
-    if (R.S && !town) R.S.casts.end(R.D < 330 && !!R.folk);
+    if (R.S && !town) R.S.casts.end(R.D < 330 && !!R.folk); if (R.S && !town) called();
     rope(A, dt, foot); if (D < 700 && (R.look = (R.look || 0) - dt) < 0) { R.look = 0.3; R.slowed = slow(A); }
     // its light on everything, its sound (late), the ground under her
     up(Math.min(t, T.cut), o3); const dist = town ? 2900 : D, k = flying ? (t < T.cut ? o3.flame : 0) : 0, lb = B ? B.k : 0; warm((k * Math.exp(-o3.y / 700) / (1 + (dist / 210) ** 2) + (town ? k * 0.05 * night() * Math.exp(-o3.y / 900) : 0) + (B ? R.fire.k * 0.5 / (1 + (dist / 160) ** 2) : 0)) * (0.92 + 0.08 * Math.sin(T0 * 37)));
@@ -164,13 +164,17 @@ export function frameTick(dt, cam) {
 }
 /** From a town: which way it is over the roofs (radians, the world's), or null where it can't be seen. Midwood and Lakewood lie either side of it: down the long avenues, a little beside the vanishing point, so whoever drives that way has it over the roofs at the end. */
 export function townSky() { const id = ctx.town && ctx.town.active && ctx.town.id, k = id === "midwood" ? 1 : id === "lakewood" ? -1 : 0; if (!k) return null; const a = toWorld(0, 0, o1.a || (o1.a = {})), b = toWorld(k, 0, o1.b || (o1.b = {})); return Math.atan2(b.x - a.x, b.z - a.z) - 0.12; }
-/** ✋ at the lift: whatever the ways have for her here; without a seat, a word from above. */
-async function up1() { if (R.asked) return; R.asked = true; try { let L = []; try { L = ctx.space.ways.offers("tower") || []; } catch (e) { console.error("[space] offers", e); } if (!L.length) { loud(pick(LIFT.none), "tzenner", 4.5); return; } const i = L.length === 1 ? 0 : await choose(LIFT.label, "", [...L.map(o => o.label), UI.bye], { emoji: "🛗", color: "#2F8F8B" }); if (L[i]) await L[i].act(); } finally { R.asked = false; } }
+/** Is the lift shut because a rocket is just going, or isn't back? The seconds till it opens again, or 0. */
+const OUT = 240, shutFor = A => (A && !A.rest && A.flight.end !== "scrub" && A.t > -20 && A.t < OUT ? OUT - A.t : 0), seated = () => { try { return !!ctx.space.ways.ticket; } catch (e) { return false; } };
+/** Whoever has a seat and was here while it was out is called when it's hers. */
+function called() { const n = shutFor(R.A); if (n) { if (R.D < 260 && !R.A.flight.crewed && seated()) R.due = R.A.flight.n; return; } if (R.due == null) return; R.due = null; if (seated() && !(R.A && R.A.rest)) loud(pick(LIFT.mine), "tzenner", 5); }
+/** ✋ at the lift: whatever the ways have for her here; without a seat, a word from above; while it's out, how long. */
+async function up1() { if (R.asked) return; const out = shutFor(R.A); if (out) { const m = Math.round(out / 60); loud(seated() ? pick(LIFT.wait).replace("{n}", m > 1 ? LIFT.min.replace("{n}", m) : LIFT.one) : pick(LIFT.none), "tzenner", 4.5); return; } R.asked = true; try { let L = []; try { L = ctx.space.ways.offers("tower") || []; } catch (e) { console.error("[space] offers", e); } if (!L.length) { loud(pick(LIFT.none), "tzenner", 4.5); return; } const i = L.length === 1 ? 0 : await choose(LIFT.label, "", [...L.map(o => o.label), UI.bye], { emoji: "🛗", color: "#2F8F8B" }); if (L[i]) await L[i].act(); } finally { R.asked = false; } }
 export function all() { drop("off"); if (R.sky) R.sky.dispose(); R.sky = null; Snd.hush(); R.t = -1e9; R.phase = "idle"; }
 
 /** Once, when this part arrives (index.js › load). */
 export function init(save) {
     S = save; wireRooms(R, save); const F = ctx.foot; if (!F) return; if (F.addSpot) { for (const id in CAST) F.addSpot({ r: 2.4, short: UI.talk, pos: () => { const p = R.folk && R.folk.p[id]; return p && p.obj.visible && ctx.state === "footRun" && !api.hush ? { x: p.obj.position.x, z: p.obj.position.z } : null; }, label: () => (id === "zev" ? ZEV.name : WHO[id].name), act: () => { R.folk.talk(id, R.A || clock.at()); } });
-        F.addSpot({ r: 2.6, short: LIFT.short, label: () => LIFT.label, act: () => { up1(); }, pos: () => (R.S && ctx.state === "footRun" && !api.hush && !R.holds.size && !(R.A && (R.A.rest || (R.A.t > -20 && R.A.t < 240 && R.A.flight.end !== "scrub"))) ? R.f.w(TOWER.x - 4.6, 0, TOWER.z + 4) : null) }); }
+        F.addSpot({ r: 2.6, short: LIFT.short, label: () => LIFT.label, act: () => { up1(); }, pos: () => (R.S && ctx.state === "footRun" && !api.hush && !R.holds.size && !(R.A && (R.A.rest || (shutFor(R.A) && R.A.t < 40))) ? R.f.w(TOWER.x - 4.6, 0, TOWER.z + 4) : null) }); }
     if (F.addFrame) F.addFrame(f => (R.S && live() ? watch(R, f) : null));
 }
