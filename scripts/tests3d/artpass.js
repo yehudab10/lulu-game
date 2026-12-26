@@ -235,6 +235,13 @@ module.exports = {
         const B = r.bubbles.list.filter(x => x.at === L).pop(), R = B && B.rect, p = y => { const v = L.getWorldPosition(new V()); v.y += y; return v.project(cam); }, top = p(1.2), bot = p(0.1), hw = Math.abs(top.y - bot.y) * 0.25 / cam.aspect; const q1 = e.getBoundingClientRect(); q.position.copy(was); e.remove(); if (!R) return "no words";
         const ox = Math.min(R.x1, top.x + hw) - Math.max(R.x0, top.x - hw), oy = Math.min(R.y1, top.y) - Math.max(R.y0, bot.y); return { news: [q1.top, q1.bottom].map(v => +(1 - v / innerHeight * 2).toFixed(2)), over: ox > 0 && oy > 0 ? +(oy / (top.y - bot.y)).toFixed(2) : 0, words: [R.y0, R.y1].map(v => +v.toFixed(2)), coat: [bot.y, top.y].map(v => +v.toFixed(2)) }; })()`);
       t.check("news over her head and somebody behind her: her words aren't laid over her own coat", coat && coat.over === 0, JSON.stringify(coat)); await shot("own-coat");
+      // ── 8. somebody right behind her has the floor: her own new line comes up clear of his, it doesn't pop up on it and slide off ──
+      const pop = await t.L(`(async () => { const r = __interiors.room, L = r.lulu.obj, cam = r.set.camera, V = L.position.constructor, q = r.people[0] && r.people[0].p.obj; if (!q) return null; const was = q.position.clone(), from = cam.position, a = L.getWorldPosition(new V()), dx = a.x - from.x, dz = a.z - from.z, l = Math.hypot(dx, dz) || 1, keep = () => q.position.set(a.x + dx / l * 1.2, 0, a.z + dz / l * 1.2);
+        const wait = n => new Promise(ok => { const f0 = __lulu3d.frames, w = () => { keep(); __lulu3d.frames - f0 >= n ? ok() : setTimeout(w, 1); }; w(); }); for (const b of r.bubbles.list) b.t = Math.min(b.t, 0.02); keep(); await wait(12);
+        r.bubbles.say("Is somebody there? The pudding is for MONSEY! It has a name on it!", q, 9); await wait(45); r.bubbles.say("...hello?", L, 6, { cap: true }); const out = [];
+        for (let i = 0; i < 10; i++) { await wait(1); const A = r.bubbles.list.find(b => b.at === q), B = r.bubbles.list.find(b => b.at === L); if (!A || !B || !A.rect || !B.rect) continue; const o = Math.max(0, Math.min(A.rect.x1, B.rect.x1) - Math.max(A.rect.x0, B.rect.x0)) * Math.max(0, Math.min(A.rect.y1, B.rect.y1) - Math.max(A.rect.y0, B.rect.y0)); out.push(+(o / ((B.rect.x1 - B.rect.x0) * (B.rect.y1 - B.rect.y0))).toFixed(2)); }
+        q.position.copy(was); for (const b of r.bubbles.list) b.t = Math.min(b.t, 0.05); return out; })()`);
+      t.check("a new line in a room comes up clear of the one before (its share on it, frame by frame)", pop && pop.length > 4 && Math.max(...pop) < 0.1, JSON.stringify(pop));
     }
   },
 };

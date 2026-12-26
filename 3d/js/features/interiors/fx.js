@@ -488,7 +488,7 @@ export class Bubbles {
             if (best.cost > 1.5 && head && !b.tight && hudCorners().some(r => r.news)) { b.tight = 0.78; b.reT = 0; }
             b.tx = best.dx; b.ty = best.dy;
         }
-        const k = Math.min(1, dt * 7);
+        const k = b.nx == null ? 1 : Math.min(1, dt * 7);          // (a new line comes up in its free place: it came up on the one before, "...hello?" across the owner's words, and slid off it)
         b.nx = (b.nx || 0) + ((b.tx || 0) - (b.nx || 0)) * k;
         b.ny = (b.ny || 0) + ((b.ty || 0) - (b.ny || 0)) * k;
         // (ci/lookpass3 — THE HARD RULE, LAST: whatever the search aimed for and however far the easing has got, the whole
