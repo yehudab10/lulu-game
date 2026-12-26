@@ -385,7 +385,7 @@ function paintToast(t) {
     if (t.n > 1 && !t.summed) { const c = document.createElement("span"); c.className = "ct"; c.textContent = "×" + t.n; t.el.appendChild(c); }
 }
 
-/** A small toast on the right edge. opts: { key (merge id), merge: false (never merge), prio: 1 flavour | 2 | 3 must-see }. */
+/** A small toast on the right edge. opts: { key (merge id), last: true (a switch she flips: only the last word counts — it replaces the one up, no ×2), merge: false (never merge), prio: 1 flavour | 2 | 3 must-see }. */
 export function toast(text, cls = "", opts = {}) {
     text = String(text);
     if (text.indexOf("*") >= 0) { const pl = parseLine(text); if (pl.only) return; text = pl.text; }      // (🎬 a *stage direction* is never written on screen — core/showit.js)
@@ -396,10 +396,10 @@ export function toast(text, cls = "", opts = {}) {
     if (opts.merge !== false) {
         const live = NT.toasts.find(t => t.key === key && !t.out);
         if (live) {
-            const sum = mergeText(live.text, text);
+            const sum = opts.last ? "" : mergeText(live.text, text);
             live.summed = live.summed || !!sum;
             live.text = sum || text;
-            live.n++;
+            live.n += opts.last ? 0 : 1;
             live.t = 0;
             paintToast(live);
             live.el.style.animation = "none"; void live.el.offsetWidth; live.el.style.animation = "";
@@ -407,7 +407,7 @@ export function toast(text, cls = "", opts = {}) {
             return;
         }
         const w = NT.waiting.find(t => t.key === key);
-        if (w) { const sum = mergeText(w.text, text); w.summed = w.summed || !!sum; w.text = sum || text; w.age = 0; w.n++; return; }
+        if (w) { if (opts.last) { w.text = text; w.age = 0; return; } const sum = mergeText(w.text, text); w.summed = w.summed || !!sum; w.text = sum || text; w.age = 0; w.n++; return; }
     }
     const c = prio === 1 ? NT.calm() || {} : null;
     if (prio === 1 && c.acted) prio = 2;                  // the answer to a button she just pressed (🎥 camera, "not here") — always shows
