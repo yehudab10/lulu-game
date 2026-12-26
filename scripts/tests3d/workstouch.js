@@ -17,7 +17,7 @@ function make(UP) {
       const opt = async (re, what) => {
         const js = `[...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent))`;
         if (!await t.until(`!!(${js})`, "asked " + re, 15000)) return false; await t.frames(24); for (let i = 0; i < 40 && !await rect(js); i++) await t.frames(4);          /* (the choices show once he has said it) */
-        await t.L(`(${js}).scrollIntoView({ block: "nearest" })`); await t.frames(3); const r = await rect(js); t.check(`${what}: a finger can press it`, !!r && r.on && r.top && r.h >= 28, JSON.stringify(r)); if (r) await poke(r.x, r.y); await t.frames(8); return true;
+        await t.L(`(${js}).scrollIntoView({ block: "nearest" })`); await t.frames(3); const r = await rect(js); t.check(`${what}: a finger can press it`, !!r && r.on && r.top && r.h >= 28, JSON.stringify(r)); await t.page.waitForTimeout(340); /* (a tap in the first 0.3 s hurries him along, it is no answer: core/dialog.js) */ if (r) await poke(r.x, r.y); await t.frames(8); return true;
       };
       const onCard = async () => { const r = await rect(`document.querySelector("#dialog")`); if (r) await poke(r.x, r.y); await t.frames(16); };       // a tap on the card someone's talking in
       if (!await lib.there(t)) return; const c0 = await coins();

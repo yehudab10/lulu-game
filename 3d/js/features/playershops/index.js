@@ -23,7 +23,7 @@ import { CAP, TOTAL, FOR_LEASE, LEASE, BUY, BUY_TERMS, BUY_DOWN, SELL_FEE, PERMI
 import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
 import { bindRoom, enterShop, ROOM, ROOM_HOOKS } from "./room.js";
-import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt, stockRun } from "./depot.js";
+import { depotSpot, depotTick, depotFrame, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt, stockRun } from "./depot.js";
 import * as LOOK from "./look.js";
 import { bindOrders, ordersApi, stockCap } from "./orders.js";   // 📋 shops2 stage 3: orders from the world, upgrades, looks
 import { publish, friendShops, SHOP_PARTY, bindParty } from "./party.js";
@@ -625,6 +625,7 @@ on("town:leave", () => { clearSigns(); dropClaims(); });
 on("title", clearSigns);
 on("town:enter", () => { W.key = ""; W.built = ""; dropClaims(); });
 hook("hud", dt => {
+    depotFrame(dt);
     if ((W.t += dt) < 0.5) return;
     W.t = 0;
     // (each step on its own: one failing never stops the others — the claims must follow the party / the relay)
