@@ -27,6 +27,9 @@ that doesn't exist in the running game, events nobody sends.
 19. **A place on the map whose line changes** (Tunkel's: "half yours") said for ever what it said first.
 20. **Somebody telling her a story went on with it on the title screen, and into the next run** (the phone in the middle of a chat, "Title screen"): Mendy, and every story that doesn't look at the answer. Nobody talks on the title now. Test `sweeplogic2`.
 21. **Arrested in the middle of a chat, the chat ran on through the arrest** and the officer's own lines were lost. Whoever is cut off is finished; the one who cut in keeps the floor. Test `sweeplogic2`.
+22. **The line about what's in her hand was cut off on a phone** when her bag had more in it ("Pan on your head — it's pou"), and the bag's pictures sat on each other. Test `houseitems`.
+
+(Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
 Until 25 Dec 22:15 my pages ran without the features that name themselves in a test (farm, animals, market, phonestore, soldiers, react, secretary, Manhattan and more). What was only played before that is played again.
 
@@ -96,7 +99,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | dina | 26 Dec: a random finger through the bus, the race home, her room, stickers, nap, 390x844 and 844x390 | nothing wrong |
 | dinner |  |  |
 | dmv |  |  |
-| drlulu |  |  |
+| drlulu | 25 Dec: test and the locked door on Shabbos | chair went on listening |
 | dualsense |  |  |
 | earn |  |  |
 | estate |  |  |
@@ -115,7 +118,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | gala |  |  |
 | gallery |  |  |
 | garage |  |  |
-| gone |  |  |
+| gone | 26 Dec: Herschel sent to Tel Aviv, kept over a reload | slice 1: carts at night |
 | goodfor |  |  |
 | guys |  |  |
 | hands |  |  |
@@ -125,7 +128,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | homes | 25 Dec: by hand (knock, lock, title in the wait), random players, walked out of a house in the middle of 48 things | 1 (front doors) |
 | horizon |  |  |
 | hotel |  |  |
-| houseitems |  |  |
+| houseitems | 26 Dec: random players with a full bag; the chip in rain | words cut off on a phone |
 | hungry |  |  |
 | hustle |  |  |
 | ilbeach |  |  |
@@ -156,7 +159,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | memory |  |  |
 | meta |  |  |
 | misrad |  |  |
-| missing |  |  |
+| missing | 25 Dec: read; its street spots by the ✋ tours, cut off | nothing wrong |
 | moves |  |  |
 | multiplayer |  |  |
 | native |  |  |
@@ -219,7 +222,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | unstuck |  |  |
 | usables |  |  |
 | useit |  |  |
-| vanish | 25 Dec: by hand: the corner, the frightening (phone, too early, arrested), the room half way and out again. The picture itself: not yet | arrested mid-scene |
+| vanish | 25 + 26 Dec, 390x844, by finger from the collar to the pay: frightening him, the flat, the photograph, a reload before the money | slice 1: the bar stayed |
 | wallst |  |  |
 | weave |  |  |
 | whatsnew |  |  |
