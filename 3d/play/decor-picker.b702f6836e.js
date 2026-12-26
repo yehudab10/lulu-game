@@ -23,6 +23,8 @@ body.decor-picking .screen { align-items: flex-end; background: linear-gradient(
 .dp-desc { min-height: 1.3em; margin: 8px 2px 4px; font-size: 14px; color: #5d4a60; }
 .decor-card .menu { margin-top: 4px; }
 .decor-card .menu .btn { padding: 8px 14px; font-size: 15px; }
+/* (a small phone upright: a shop's card, a clothes rack, the closet were taller than their room: Buy or Try it on was cut, Done under the edge. They keep to the foot, the shelves scroll behind them) */
+@media (max-width: 560px) { .card.decor-card .menu { position: sticky; bottom: -10px; z-index: 3; margin-bottom: -10px; padding: 6px 0 10px; background: linear-gradient(rgba(255, 249, 240, 0), #FFF9F0 16px); } }
 @media (max-width: 560px), (max-height: 460px) {
   .card.decor-card { padding: 8px 10px 8px; max-height: 58vh; }
   .dp-row { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
