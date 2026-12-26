@@ -2213,6 +2213,9 @@ function autoJoin() {
 }
 
 on("party:status", () => { if (ctx.state === "partyLobby") renderLobby(false); });
+// (she opened the game in another tab, an invitation's link does just that: this one falls asleep, and leaves. It stayed in the group: her friends saw
+//  her twice, her old car standing on the road for good, and a group she had started was led by a sleeping tab. "Play here instead" comes back to it.)
+on("save:elsewhere", () => { if (N.want) NET.stop(false); });
 on("party:adopted", () => { P.autoAct = ACTS.roam ? "roam" : null; });          // (nobody led the group they came for: out into the world together, as any group)
 on("party:host", e => {
     if (!N.want) return;

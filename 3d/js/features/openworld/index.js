@@ -440,7 +440,8 @@ function warpNow(at, back = 0) {
     };
     if (at.zone) {
         if (!T || !T.enter) return false;
-        if (T.active && T.id !== at.zone) T.leave("reset");
+        // (…or the same town a lap away: its streets stand at another exit, and she was put down where they would be on the friend's)
+        if (T.active && (T.id !== at.zone || at.ex && T.attached && Math.abs((T.highwayS || at.ex) - at.ex) > 1000)) T.leave("reset");
         if (!T.active) {
             const go = () => {
                 if (!T.active && !T.enter({ town: at.zone, exitS: at.ex || ROAM.exitS || car.s, speed: 0 })) { H.toast("🚧 Couldn't get into town — try again", "red"); return; }
