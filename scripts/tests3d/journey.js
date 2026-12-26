@@ -37,10 +37,12 @@ module.exports = {
       await t.until(`document.getElementById("dialog").classList.contains("open")`, `${label} dialogue opens`);
       await t.frames(20);
       if (re) t.check(`${label} interlude line`, await t.L(`${re}.test(document.querySelector("#dialog .text").textContent)`));
-      if (label === "heshy") {          // on an upright phone both of them are in the picture (it was half a car and nobody)
-        const size = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(50);
-        const at = await t.L(`import("./js/features/journey/story.js").then(m => { const c = __lulu3d.ctx, o = m.talkPerson(); if (!o) return null; return [o.position, c.car.pos].map(p => { const v = p.clone(); v.y = 1.1; v.project(c.camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }); })`);
-        t.check(`upright, Heshy and her car are both in the picture (${JSON.stringify(at)})`, !!at && at.every(q => Math.abs(q[0]) < 0.85 && q[1] < 0.95 && q[1] > -0.8)); await t.page.setViewportSize(size); await t.frames(20);
+      if (label !== "bubbe") {          // (somebody is standing there: she and they are both in the picture, upright too)
+        const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(75);
+        const at = await t.game(`(() => { const cam = ctx.camera; let who = null; ctx.scene.traverse(o => { if (o.userData && /^(heshy|avigail)Person$/.test(o.userData.personKey || "") && o.visible) who = o; }); if (!who) return null; cam.updateMatrixWorld(true); const V = p => { const v = cam.position.clone().set(p.x, 1.4, p.z).project(cam); return [+v.x.toFixed(2), +v.y.toFixed(2), v.z < 1]; }; return { who: V(who.position), car: V(ctx.car.pos) }; })()`);
+        const seen = q => q && q[2] && Math.abs(q[0]) < 0.9 && Math.abs(q[1]) < 0.9;
+        t.check(`${label}: upright, she and whoever she talks to are both in the picture`, !!at && seen(at.who) && seen(at.car), JSON.stringify(at));
+        await shot(`interlude-${label}-up`); await t.page.setViewportSize(v0); await t.frames(3);
       }
       await shot(`interlude-${label}`);
       for (let k = 0; k < 24 && await t.L(`__lulu3d.state`) === "storyTalk"; k++) { await t.tap(0); await t.frames(3); }

@@ -728,14 +728,15 @@ function updateDriveOff(dt, P, controlsOn) {
         start("droveOff");
         return;
     }
-    const ok = ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
+    const rides = !!(ctx.openworld && ctx.openworld.riding);      // (in a friend's passenger seat it's "Hop out", openworld/ride.js: this took its place as soon as the friend stopped)
+    const ok = !rides && ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
         (Math.abs(car.d) > 6.4 || atTownKerb(car)) && car.speed < 0.8 && input.throttle < 0.05 &&
         !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());      // (stopped in the 🅿️ START box: that's the challenge)
     driveOff.t = ok ? driveOff.t + dt : 0;
     const show = driveOff.t > 1.3;
     // (ci/exit-car: stopped ANYWHERE else — mid-street, a lot — keys / a pad are told the held way out: hold E / △; ✕ /
     //  E's tap stays the kerb's, where it can't be mistaken for the gas. Touch has the one 🚪 button all along — ./exit.js)
-    const mid = !ok && ctx.state === "playing" && controlsOn && EXIT.mode === "out" && !EXIT.braking && car.speed < 0.8 &&
+    const mid = !ok && !rides && ctx.state === "playing" && controlsOn && EXIT.mode === "out" && !EXIT.braking && car.speed < 0.8 &&
         input.throttle < 0.05 && !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());
     driveOff.mt = mid ? (driveOff.mt || 0) + dt : 0;
     midPrompt(driveOff.mt > 1.3);
@@ -2777,6 +2778,8 @@ function chaseLine(ch) {
     if (ch.dist < 9 && (S.coach.dodge || 0) < 2 && ctx.moves && ctx.moves.on) return `<small>${roll} when he grabs</small>`;
     return "<small>distance</small>";
 }
+// (this HUD stands still in a room: "RUN! Shift sprint" stayed over the whole film she had ducked into. He's still out there when she comes out, and so is the banner)
+on("interior:enter", () => { if (chaseEl) { chaseEl.remove(); chaseEl = null; } });
 function clearChips() {
     if (chipEl) { chipEl.remove(); chipEl = null; }
     if (goalEl) { goalEl.remove(); goalEl = null; }
@@ -2861,6 +2864,13 @@ ctx.foot = {
     get pos() { return F ? F.pos : null; },
     /** Her walking velocity (world m/s) — null when she isn't on foot. */
     get vel() { return F ? F.vel : null; },
+    /** How fast she really goes, for the other players' screens: a script moves her itself, so there it is measured (her friends saw her glide on still legs). */
+    get netVel() {
+        if (!F || F.phase !== "script" || Math.hypot(F.vel.x, F.vel.z) > 0.3) { if (F) F.nv = null; return F ? F.vel : null; }
+        const o = F.lulu.obj.position, n = F.nv || (F.nv = { x: 0, z: 0, px: o.x, pz: o.z, t: ctx.time }), dt = ctx.time - n.t;
+        if (dt > 0.08) { const x = (o.x - n.px) / dt, z = (o.z - n.pz) / dt, far = Math.hypot(x, z) > 9; n.x = far ? 0 : x; n.z = far ? 0 : z; n.px = o.x; n.pz = o.z; n.t = ctx.time; }          // (> 9 m/s: put somewhere, not walked)
+        return n;
+    },
     /** What she's doing, as a small code for the party's friends (remote.js): 0 walk/run · 1 roll · 2 slide · 3 vault
      *  · 4 knocked flat · 5 dance (busk) · 6 wave · 7 busy (hotwire / approach) · 8 sit (sliding into a car) · 9 talk · 10 in the air (a jump)
      *  · 11 sitting on a prop · 12 reach · 13 toss · 14 lean · 15 crouching to stroke (pose() below — what a prop / a room's thing set)
@@ -2883,7 +2893,10 @@ ctx.foot = {
             if (F.script && F.script.netAnim != null) return F.script.netAnim | 0;          // (a script's own word for it: features/deadsea lies on the water, 4)
             const mv = ctx.moves && ctx.moves.debug && ctx.moves.debug.foot ? ctx.moves.debug.foot() : null;
             if (mv && mv.on) return mv.kind === "roll" ? 1 : mv.kind === "slide" ? 2 : 3;
-            return 8;
+            // (the pose she is in on her own screen — core/people.js › poseKey: 1 sit · 2 dance · 4 cheer · 8 wave · 16 point · 256 talk. Every script
+            //  went out as 8: at the lottery machine, over a dealer's card, walking up to a bench, friends saw her sitting in the air)
+            const k = F.lulu && F.lulu.from ? F.lulu.from.key : -1;
+            return k < 0 || k & 1 ? 8 : k & 2 ? 5 : k & 4 ? 3 : k & 8 ? 6 : k & 16 ? 7 : k & 256 ? 9 : 0;
         }
         if (F.buskT > 0) return 5;
         if (F.waveT > 0) return 6;

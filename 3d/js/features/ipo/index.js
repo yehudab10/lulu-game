@@ -141,6 +141,8 @@ async function move(m, extra = {}) {
 }
 
 // ── 📱 one pinned row: "🔔 Going public" — her listing, what's due, the players' shops on the board ──
+/** The market's no, in words. */
+const sorry = r => { const w = r && r.why; return LINES.no[w] || (["thin", "short", "banned", "off", "offline"].includes(w) ? LINES.kNo[w] : LINES.no.other); };
 const PV = { open: null, pend: null, say: "" };
 function render(el) {
     const m = N.NV.mine || {}, L = m.listing, b = N.NV.board || [];
@@ -168,12 +170,12 @@ function render(el) {
         if (!PV.pend || PV.pend.t !== t || PV.pend.side !== side || PV.pend.n !== n) { PV.pend = { t, side, n, est: row ? SR.buyCost(row.price, n).paid : 0 }; return again(); }
         PV.pend = null;
         const r = side === "buy" ? await buy(t, n) : await sell(t, n);
-        PV.say = r && r.ok ? `${side === "buy" ? "Bought" : "Sold"} ${r.n || n} ${t} at ${r.price} (${r.paid} coins, fee ${r.fee}).${r.thin ? ` ${LINES.kNo.thin}` : ""}${r.held ? ` ${r.held} of it waits three days on the relay (the Commission reads the tape).` : ""}` : r && LINES.kNo[r.why] && (r.why === "thin" || r.why === "short") ? LINES.kNo[r.why] : `No — ${r && r.why}${r && r.why === "float" ? ": nobody's selling more near this price" : ""}.`;
+        PV.say = r && r.ok ? `${side === "buy" ? "Bought" : "Sold"} ${r.n || n} ${t} at ${r.price} (${r.paid} coins, fee ${r.fee}).${r.thin ? ` ${LINES.kNo.thin}` : ""}${r.held ? ` ${r.held} of it waits three days on the relay (the Commission reads the tape).` : ""}` : sorry(r);
         await poll(true); again();
     }));
-    el.querySelectorAll(".ipo-mv").forEach(btn => btn.addEventListener("click", async () => { if (!PV.pend || PV.pend.m !== btn.dataset.m) { PV.pend = { m: btn.dataset.m }; return again(); } PV.pend = null; const r = await move(btn.dataset.m, btn.dataset.m === "dividend" ? { coins: 100 } : {}); PV.say = r && r.ok ? "Done. The tape will say what it thinks." : `No — ${r && r.why}.`; await poll(true); again(); }));
+    el.querySelectorAll(".ipo-mv").forEach(btn => btn.addEventListener("click", async () => { if (!PV.pend || PV.pend.m !== btn.dataset.m) { PV.pend = { m: btn.dataset.m }; return again(); } PV.pend = null; const r = await move(btn.dataset.m, btn.dataset.m === "dividend" ? { coins: 100 } : {}); PV.say = r && r.ok ? "Done. The tape will say what it thinks." : sorry(r); await poll(true); again(); }));
     const c = el.querySelector(".ipo-collect"); if (c) c.addEventListener("click", async () => { const r = await collect(); PV.say = r && r.ok ? `+${r.coins} coins.` : "Not now."; await poll(true); again(); });
-    const so = el.querySelector(".ipo-sellown"); if (so) so.addEventListener("click", async () => { const r = await sell(L.t, 50); PV.say = r && r.ok ? `Sold 50 to the funds: ${r.paid} now, ${r.later} as the shop pays.` : `No — ${r && r.why}.`; await poll(true); again(); });
+    const so = el.querySelector(".ipo-sellown"); if (so) so.addEventListener("click", async () => { const r = await sell(L.t, 50); PV.say = r && r.ok ? `Sold 50 to the funds: ${r.paid} now, ${r.later} as the shop pays.` : sorry(r); await poll(true); again(); });
 }
 
 let timer = 0;

@@ -192,6 +192,9 @@ module.exports = {
       await t.key("Escape");
       await t.frames(10);
     }
+    // a man / woman joined on to an icon ("💇‍♂️"): the whole of it is swapped, no ♂ left standing in the words
+    const zwj = await t.L(`import("./js/core/icons.js").then(m => ["💇\u200D♂️ And zee", "🏃\u200D♀️ run", "💇 x"].map(x => { const d = document.createElement("div"); d.innerHTML = m.iconize(x); return d.querySelectorAll(".ie").length + [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(""); }).join("|"))`);
+    t.check("an icon with a ♂ / ♀ joined on leaves no loose sign behind", zwj === "1 And zee|1 run|1 x", zwj);
     // 🗨️ she speaks right at a wall, in a room: her face, never the wall's (the lens stood behind it)
     await g(`(ctx.interiors.luluHome.warm().then(() => ctx.interiors.luluHome.enter({ exit: () => L3.setState("title") })), true)`);
     if (!await t.until(`__lulu3d.state === "interior" && window.__interiors && window.__interiors.room && window.__interiors.room.lulu`, "home, inside", 60000)) return;

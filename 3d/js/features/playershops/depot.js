@@ -59,15 +59,16 @@ export function depotTick() {
         // (the warehouse is solid on foot: its walls, the pallets + the forklift — once per lot, on the lot's own chunk)
         if (best.chunk && best.chunk.addCollider && best.chunk !== best.depotChunk) {
             best.depotChunk = best.chunk;
-            for (const [x, z, r] of DEPOT_COLS) { const q = toWorld(best, AT.x + x, AT.z + z, {}); best.chunk.addCollider({ x: q.x, z: q.z, r, kind: "house" }); }
+            for (const [x, z, r, tall] of DEPOT_COLS) { const q = toWorld(best, AT.x + x, AT.z + z, {}); best.chunk.addCollider({ x: q.x, z: q.z, r, kind: "house", tall: !!tall }); }
         }
     }
     if (!D.group.parent && ctx.scene) ctx.scene.add(D.group);
     // her near the door → the roll-up door goes up (Feldman's open); she walks off → down
     const s = spotOf(best);
     depotDoorTick(!!p && Math.hypot(s.x - p.x, s.z - p.z) < 14);
-    if (D.feldman) D.feldman.update(0.5, { talk: !!D.busy });
 }
+/** Every frame (depotTick looks only twice a second: he moved in jerks). */
+export function depotFrame(dt) { if (D.feldman && D.group && D.group.parent) D.feldman.update(dt, { talk: !!D.busy }); }
 const spotOf = c => toWorld(c, AT.x - 1.6, AT.z, {});
 export const depotSpot = {
     r: 2.6, short: "DEPOT",

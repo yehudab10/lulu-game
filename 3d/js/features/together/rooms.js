@@ -113,7 +113,10 @@ function myBits(rt) {
     const p = rt.luluPose || {}, o = rt.lulu.obj;
     let own = 0;
     if (rt.def && rt.def.shareBits) { try { own = (rt.def.shareBits(rt) | 0) & ROOM_BITS; } catch (e) { own = 0; } }
-    return (p.sit ? 1 : 0) | (p.dance ? 2 : 0) | (p.point ? 4 : 0) | (p.cheer ? 8 : 0) | (o.scale.y < 0.88 ? 16 : 0) | (ctx.dialogOpen ? 32 : 0) | own;
+    // (the pose she is really in, core/people.js › poseKey: 1 sit · 2 dance · 4 cheer · 16 point. A room that seats her itself — the Kugel's booth — never told
+    //  rt.luluPose, and her friends saw her stand on the bench. Hidden, for a close look at something: what the room says)
+    const k = o.visible && rt.lulu.from && rt.lulu.from.key >= 0 ? rt.lulu.from.key : (p.sit ? 1 : 0) | (p.dance ? 2 : 0) | (p.cheer ? 4 : 0) | (p.point ? 16 : 0);
+    return (k & 1 ? 1 : 0) | (k & 2 ? 2 : 0) | (k & 16 ? 4 : 0) | (k & 4 ? 8 : 0) | (o.scale.y < 0.88 ? 16 : 0) | (ctx.dialogOpen ? 32 : 0) | own;
 }
 /** She isn't simply standing on the floor: lying in a bed, up on a balcony, in the water → [height × 100, tilt x × 100, tilt z × 100], else null.
  *  (Friends saw her standing upright in the mattress. Three more numbers in d.x.in, only then; an older client ignores them.) */

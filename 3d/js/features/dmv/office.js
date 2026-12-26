@@ -269,9 +269,9 @@ async function certificate(rt, o, d) {
     if (rt.disposed || k !== 1) return;
     const man = rt.byId.wait0 || rt.byId.wait1, mo = { emoji: C.manEmoji, color: "#5D4037", person: man };
     if (!(wallet.coins >= TUNE.cert.fee) || !rt.pay(TUNE.cert.fee)) return rt.say(C.man, C.broke, mo);
+    const n = LC.forge();                              // (paid = done, before he talks: leaving mid-whisper must not eat her coins)
     await rt.say(C.man, C.sell, mo);
     if (rt.disposed) return;
-    const n = LC.forge();
     try { if (ctx.react && ctx.react.did) ctx.react.did("dmvCert", { crooked: 1 }, [], ""); } catch (e) { /* no react */ }
     await rt.say(L.clerk.name, n ? C.done(n) : C.none, o);
 }

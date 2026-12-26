@@ -19,6 +19,7 @@ function make(wide) {
       const HAND = `document.querySelector("#tx_foot_hand")`, USE = `document.querySelector("#tx_intTalk")`;
       const opt = async re => { const js = `[...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent) && getComputedStyle(b).visibility === "visible")`;
         for (let i = 0; i < 4 && !await t.L(`!!(${js})`); i++) { const r = await rect(`document.querySelector("#dialog .box")`); if (r) { await finger("touchStart", [[r.x, r.y]]); await finger("touchEnd", []); } await t.frames(12); }
+        await t.page.waitForTimeout(340);      // (a tap in the first 0.3 s is no answer: core/dialog.js)
         return tapAt("the choice " + re, js); };
       const label = () => g(`(ctx.foot.debug.interactables() || {}).label || ""`);
       const put = (x, z, h = 0) => g(`(() => { const o = ctx.coney.origin, F = ctx.foot.debug.F; F.pos.set(o.x + ${x}, 0, o.z + ${z}); if (F.vel) F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = ${h}; F.h = F.camYaw = ${h}; if (ctx.cam.free) ctx.cam.free.yaw = ${h}; ctx.cam.snap(); return true; })()`);

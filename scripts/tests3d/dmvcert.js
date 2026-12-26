@@ -48,7 +48,11 @@ module.exports = {
     await pickOpt(0); await drain();
     t.check("‹ wait: nothing spent, the points stay", await coins() === c0 && await pts() === p0);
     // 2. the certificate
-    await klass(); await waitOpts(); await pickOpt(1); await drain();
+    await klass(); await waitOpts(); await pickOpt(1);
+    // (paid = done: walking out or a reload while Mendy is still whispering must not eat her 25 coins)
+    await t.until(`document.querySelector("#dialog.open") && /laminated/i.test(document.querySelector("#dialog").textContent)`, "Mendy's whisper", 8000);
+    t.check("🧾 while he's still whispering: paid AND already on her file", await coins() === c0 - 25 && await pts() < p0);
+    await drain();
     const p1 = await pts();
     t.check(`🧾 a certificate: exactly 25, the points come off (${p0} → ${p1})`, await coins() === c0 - 25 && p1 < p0 && await g(`${D}.LC.forgedNow()`));
     t.check("…the real class's week is untouched", await g(`${D}.LC.classIn() > 0`));

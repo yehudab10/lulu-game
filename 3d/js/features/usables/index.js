@@ -155,7 +155,7 @@ export function use(rt, u) {
     // the room's camera frames her + the thing while she uses it (interiors' use shot — ci/roomcam; a seat: while she sits)
     rt.useShot = K.hold ? null : { u, t: 2.8 };
     // she does it
-    if (K.hold) { if (next) sitDown(rt, u); else standUp(rt); }
+    if (K.hold) { if (next) { if (!sitDown(rt, u)) return 0; } else standUp(rt); }
     else { reach(rt, K.pose); }
     // a line only the first time in this room (then just the motion + the sound: quiet)
     if (u.used === 1 && K.lines && K.lines.length) { try { rt.bubble(pick(K.lines), rt.lulu.obj, 2.6); } catch (e) { /* */ } }
@@ -202,8 +202,20 @@ function reach(rt, code) {
     rt.luluPose = Object.assign({}, rt.luluPose || {}, { wave: true });
     rt.timers.push({ once: true, t: 0.7, gate: false, fn: () => { if (!rt.disposed && rt.luluPose && rt.luluPose.wave) { const p = Object.assign({}, rt.luluPose); delete p.wave; rt.luluPose = p; } } });
 }
+// 👯 Somebody else in the room sits on this seat already → a spot beside her (a couch, a bench, a bed: toward the middle of the thing), or null: a chair for one.
+const WIDE = /couch|sofa|bench|bed/, SIDE = 0.62;
+const matesIn = () => { try { return ctx.together && ctx.together.mates ? ctx.together.mates().filter(m => m.sit) : []; } catch (e) { return []; } };
+function freeSeat(u, M = matesIn()) {
+    const s = u.seat || { x: u.x, z: u.z, ry: 0 }, on = (x, z) => M.some(m => Math.hypot(m.x - x, m.z - z) < 0.42);
+    if (!on(s.x, s.z)) return s;
+    if (!WIDE.test(String(u.what || ""))) return null;
+    const c = Math.cos(s.ry || 0), n = -Math.sin(s.ry || 0), k = u.obj && (u.obj.position.x - s.x) * c + (u.obj.position.z - s.z) * n < -0.05 ? -1 : 1;
+    for (const d of [k, -k]) { const x = s.x + c * SIDE * d, z = s.z + n * SIDE * d; if (!on(x, z)) return { x, y: s.y, z, ry: s.ry, beside: true }; }
+    return null;
+}
 function sitDown(rt, u) {
-    const s = u.seat || { x: u.x, z: u.z, ry: 0 };
+    const s = freeSeat(u);
+    if (!s) { u.state = 0; try { rt.bubble("Taken.", rt.lulu.obj, 1.6); } catch (e) { /* */ } return false; }
     const o = rt.lulu.obj;
     rt.data.sitting = u;
     rt.data.sitFrom = { x: o.position.x, z: o.position.z };
@@ -217,9 +229,10 @@ function sitDown(rt, u) {
     // (NOT rt.lock: a locked room shows no ✋ and doesn't answer B — she must always be able to leave; the seat holds
     //  her in place in tick() instead — QA 2026-11-29, stuck in a house after "Flop on the bed")
     rt.data.seat = { x: s.x, z: s.z };
-    try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(11, { prop: u.i }); } catch (e) { /* */ }
+    try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(11, s.beside ? {} : { prop: u.i }); } catch (e) { /* */ }
     if (u.kind === "lie") rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && rt.data.sitting === u) rt.bubble("zzz…", o, 1.6); } });
     log("sit", { id: u.id, kind: u.kind });
+    return true;
 }
 export function standUp(rt, { stay = false } = {}) {
     const u = rt.data.sitting;
@@ -273,7 +286,14 @@ export function tick(rt, dt, P) {
         else if (S) { o.position.x = S.x; o.position.z = S.z; rt.vel.x = 0; rt.vel.z = 0; }
     }
     UZ.friendT += dt;
-    if (UZ.friendT > 0.5) { UZ.friendT = 0; friends(rt); }
+    if (UZ.friendT > 0.5) { UZ.friendT = 0; friends(rt); if (sat && rt.data.seat) clash(rt, rt.data.sitting); }
+}
+/** Two sat down on one spot in the same moment: the one whose name comes later moves over, or gets up. */
+function clash(rt, u) {
+    const S = rt.data.seat, me = ctx.party && ctx.party.active ? ctx.party.uid : ""; if (!u || !S || !me) return;
+    const M = matesIn(); if (!M.some(m => !/^mp:/.test(m.uid) && m.uid < me && Math.hypot(m.x - S.x, m.z - S.z) < 0.3)) return;
+    const s = freeSeat(u, M); if (!s) { standUp(rt); return; }
+    S.x = s.x; S.z = s.z; rt.lulu.obj.position.x = s.x; rt.lulu.obj.position.z = s.z;
 }
 // ── friends in the same room (golden rule 11) ─────────────────────────────
 const inst = rt => String((rt.data.V && rt.data.V.home && rt.data.V.home.key) || rt.data.inst || "");
