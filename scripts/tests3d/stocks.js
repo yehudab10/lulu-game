@@ -1,5 +1,5 @@
 // 📈 THE STOCK MARKET, played (features/stocks — ci/stocks, roadmap 74 C). The rules + the long-run sim are `stocksrules`.
-//   • the listings (9, six letters, the game's own companies) + every reader's shape; the same price for the same instant
+//   • the listings (9 + Tushla once she flies, six letters, the game's own companies) + every reader's shape; the same price for the same instant
 //   • the broker (ctx.stocks.broker.desk(rt) — ci/wallst's desk API, driven by a scripted room): three sentences, a PRACTICE
 //     account first, an order he prices and asks again for → paper shares, the wallet untouched
 //   • the real account (for everyone): a dry order never spends; a buy takes exactly `paid` from the SAVED wallet; NO caps —
@@ -24,12 +24,13 @@ module.exports = {
     await t.until(`__lulu3d.state === "title"`, "title", 90000);
 
     await step("readers", async () => {
-      const r = await g(`(() => { const S = ctx.stocks, T = S.tickers(), q = S.quote("KUMQAT"), h = S.history("KUMQAT", 10), b = S.board(), o = S.open();
-        return { on: S.on, n: T.length, six: T.every(x => /^[A-Z]{6}$/.test(x.t)), q, h: h.length, rows: b.rows.length, idx: b.index, o, same: S.quote("KUMQAT", 1.8e12).price === S.quote("KUMQAT", 1.8e12).price, ts: T.map(x => x.t).join() }; })()`);
-      const all = 9 + (/\bTUSHLA\b/.test(r.ts) ? 1 : 0);      // (the nine of stocks/data.js + Tushla, listed while SCHLEP-X flies: features/space/after/market.js)
-      t.check(`${all} listings, every ticker six letters (no real listing has one): ${r.n}`, r.on && r.n === all && /STICKR.*SLICES/.test(r.ts) && r.six);
+      const r = await g(`(() => { const S = ctx.stocks, T = S.tickers(), own = "STICKR NEBECH SHTARK ASFALT KUMQAT MAHALL KUGAIR TRAILZ SLICES".split(" "), q = S.quote("KUMQAT"), h = S.history("KUMQAT", 10), b = S.board(), o = S.open();
+        return { on: S.on, n: T.length, own: own.every(k => T.some(x => x.t === k)), six: T.every(x => /^[A-Z]{6}$/.test(x.t)), q, h: h.length, rows: b.rows.length, idx: b.index, o, same: S.quote("KUMQAT", 1.8e12).price === S.quote("KUMQAT", 1.8e12).price }; })()`);
+      t.check(`its own nine listings (+ what another feature lists: Tushla), every ticker six letters (no real listing has one): ${r.n}`, r.on && r.own && r.n >= 9 && r.n <= 10 && r.six);
       t.check(`a quote has its shape (${JSON.stringify(r.q)})`, r.q.price > 0 && r.q.open > 0 && typeof r.q.change === "number" && r.q.ask > r.q.price && r.q.bid < r.q.price && /up|down|flat/.test(r.q.mood));
-      t.check(`history + the board + the index (${r.idx}) + open() answer`, r.h === 10 && r.rows === all && r.idx > 0 && typeof r.o.open === "boolean" && r.same);
+      const dawn = await g(`(() => { const S = ctx.stocks, d = new Date(2026, 10, 17, 8, 0), f = T => S.tickers().map(x => S.quote(x.t, T)); const a = f(d.getTime()), b = f(d.getTime() + 4 * 36e5); return { moved: a.filter(q => q.change !== 0).length, free: a.every(q => q.cost === 0), noon: b.every(q => q.cost === q.change) }; })()`);
+      t.check("at eight in the morning the day's change counts from yesterday's bell (it said +0.0 % from midnight to nine), a trade costs what it did", dawn.moved >= 6 && dawn.free && dawn.noon, JSON.stringify(dawn));
+      t.check(`history + the board + the index (${r.idx}) + open() answer`, r.h === 10 && r.rows === r.n && r.idx > 0 && typeof r.o.open === "boolean" && r.same);
     });
 
     await step("the broker (a practice account)", async () => {

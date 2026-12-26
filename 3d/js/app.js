@@ -379,7 +379,8 @@ function paintWorld() {
 }
 /** The picture as it is now once more, onto the canvas (core/transition.js holds it): with the glow of HIGH and the nearer fog of LOW,
  *  or the held picture is another one than the frame before it. */
-ctx.uncorner = () => { if (performance.now() - paintedAt < 5 && !pictureHeld()) ctx.repaint(); };      // (a face drawn into the corner AFTER this frame's draw — a line said when a promise lands: it stood there, big, for one frame)
+let cornered = false;         // (a face was drawn into the canvas and nothing has painted over it: the next frame draws, whatever else would let it stand — a paused picture, shaders on their way. It was one sky-blue screen)
+ctx.uncorner = () => { if (performance.now() - paintedAt < 5 && !pictureHeld()) ctx.repaint(); else cornered = STILL.due = true; };      // (a face drawn into the corner AFTER this frame's draw — a line said when a promise lands: it stood there, big, for one frame)
 let paintedAt = -1e9;
 ctx.repaint = () => { const v = ctx.view; if (!v) paintWorld(); else if (!v.hold) (post || renderer).render(v.scene, v.camera); };
 
@@ -389,6 +390,7 @@ function present(dt, draw = true) {
     refreshTouchButtons();
     warmPass(renderer);                 // (what was added since the last frame: its shaders, before it is drawn — core/warm.js)
     if (!mayDraw(renderer)) draw = false;          // (a race's first picture waits for its shaders: the last one stays — core/warm.js)
+    if (cornered) { cornered = false; draw = true; }
     const v = ctx.view;
     vignette(!!(v && v.frame && v.scene && v.scene.userData.vignette));
     if (v) {

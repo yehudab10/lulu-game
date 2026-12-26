@@ -320,6 +320,7 @@ function dayTick() {
         if (lost) SVR.dirty(s.id);
         if (lost) text(`🗑️ ${lost} thing${lost === 1 ? "" : "s"} went stale at ${sh.address}. Into the bin. The pigeons say thank you.`);
         if (sh.how !== "lease") continue;
+        if (d < sh.last - 1) sh.last = d;      // (a day that hasn't come: the phone's clock stood ahead and was put back)
         if (d > sh.last) {
             if (sh.due) {
                 sh.missed = (sh.missed || 0) + 1;

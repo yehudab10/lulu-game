@@ -18,6 +18,7 @@ import { pick, chargeDialogueFor } from "./rules.js";
 import { runFlow, check, line, person, lulu, walkTo, cuffs, disposeCuffs, quietRoad, restoreRoad } from "./scene.js";
 import { cast, windowSpot, copDoor, roadsideShot } from "./bust.js";
 import { escort } from "./crew.js";
+import { wayRound, besideHer, lensBeside } from "./roundcar.js";
 
 const CUFFS_ON = { cuffed: true };
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), tmp = {};
@@ -107,7 +108,10 @@ registerState("lawArrest", {
         }
         for (const w of st.walkers) {
             if (w.done) continue;
-            if (walkTo(w.p, w.x, w.z, w.speed, dt, w.p === st.lulu && st.cuffs ? CUFFS_ON : w.opts || {})) { w.done = true; if (w.then) w.then(); }
+            if (walkTo(w.p, w.x, w.z, w.speed, dt, w.p === st.lulu && st.cuffs ? CUFFS_ON : w.opts || {})) {
+                if (w.way && w.way.length) { const n = w.way.shift(); w.x = n.x; w.z = n.z; continue; }      // (round her car, a corner at a time)
+                w.done = true; if (w.then) w.then();
+            }
         }
         if (cast.cop && !st.walkers.some(w => w.p === cast.cop && !w.done)) {
             if (st.lulu && st.lulu.obj.visible) cast.cop.face(st.lulu.obj.position.x, st.lulu.obj.position.z, dt, 6);
@@ -145,20 +149,23 @@ registerState("lawArrest", {
                     const rd = ctx.world.road, n = rd.nearest(p.x, p.z, ctx.car.s, {}), q = rd.point(n.s, 0, {}), q2 = rd.point(n.s + 1, 0, {});
                     let dx = q.x - p.x, dz = q.z - p.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
                     let ax = q2.x - q.x, az = q2.z - q.z; const al = Math.hypot(ax, az) || 1; ax /= al; az /= al;
-                    st.footCam = { dx, dz, ax, az };
+                    const o = lensBeside(p.x, p.z, { dx, dz, ax, az });      // (her own car in between: past its end)
+                    st.footCam = { x: o[0], z: o[1] };
                 }
                 const c = st.footCam;
-                _a.set(p.x + c.dx * 5.2 + c.ax * 2.2, 2.3, p.z + c.dz * 5.2 + c.az * 2.2);
+                _a.set(p.x + c.x, 2.3, p.z + c.z);
             } else _a.set(p.x + Math.cos(h) * 4.6 + Math.sin(h) * 3.2, 2.0, p.z - Math.sin(h) * 4.6 + Math.cos(h) * 3.2);
             _b.set(p.x, 1.1, p.z);
             // (ci/artpass2) the arrest is a two-person moment: with the officer beside her, aim between them and, on a narrow
             //  (upright) screen, step back until both fit across — he was only an arm at the edge
             const cop = cast.cop && cast.cop.obj && cast.cop.obj.visible ? cast.cop.obj.position : null;
             if (cop && Math.hypot(cop.x - p.x, cop.z - p.z) < 6) {
-                const mx = (p.x + cop.x) / 2, mz = (p.z + cop.z) / 2, sep = Math.hypot(cop.x - p.x, cop.z - p.z);
+                const sep = Math.hypot(cop.x - p.x, cop.z - p.z), asp = Math.max(0.3, innerWidth / Math.max(1, innerHeight)), hf = Math.atan(Math.tan(23 * Math.PI / 180) * asp);
+                // (he's still on his way: no further back than NEAR, she stays in the picture and he walks into it — a lens 20 m off stood behind trees)
+                const NEAR = 9, all = (sep / 2 + 0.9) / Math.tan(hf), need = Math.min(NEAR, all), k0 = (all > NEAR ? Math.max(0, NEAR * Math.tan(hf) - 0.7) : sep / 2) / (sep || 1);
+                const mx = p.x + (cop.x - p.x) * k0, mz = p.z + (cop.z - p.z) * k0;
                 _a.x += mx - p.x; _a.z += mz - p.z; _b.set(mx, 1.1, mz);
-                const asp = Math.max(0.3, innerWidth / Math.max(1, innerHeight)), hf = Math.atan(Math.tan(23 * Math.PI / 180) * asp);
-                const need = (sep / 2 + 0.9) / Math.tan(hf), have = Math.hypot(_a.x - mx, _a.z - mz);
+                const have = Math.hypot(_a.x - mx, _a.z - mz);
                 if (need > have) { const k = need / have; _a.x = mx + (_a.x - mx) * k; _a.z = mz + (_a.z - mz) * k; _a.y += Math.min(2, (k - 1) * 1.2); }
             }
             ctx.cam.cinematic(_a, _b, dt, 1.8, 46);
@@ -180,7 +187,7 @@ async function script(f) {
         cop.obj.position.copy(copDoor(u));
         ctx.scene.add(cop.obj);
         cast.cop = cop;
-        const w = d.onFoot && d.x != null ? _a.set(d.x + 1.2, 0, d.z) : windowSpot();
+        const w = d.onFoot && d.x != null ? besideHer(d.x, d.z, cop.obj.position.x, cop.obj.position.z, st.footCam) : windowSpot();
         await walk(f, cop, w.x, w.z, 2.4);
         // back-and-forth: the cop barks, Lulu sasses
         const cd = chargeDialogueFor(st.charges);
@@ -211,7 +218,7 @@ async function script(f) {
         cast.cop = cop;
     }
     const lp = l.obj.position;
-    st.walkers.push({ p: l, x: lp.x + Math.cos(car.h) * 0.9, z: lp.z - Math.sin(car.h) * 0.9, speed: 1.4 });
+    if (!d.onFoot) st.walkers.push({ p: l, x: lp.x + Math.cos(car.h) * 0.9, z: lp.z - Math.sin(car.h) * 0.9, speed: 1.4 });      // (on foot she's out already: that step went into her own car)
     st.phase = "cuff";
     await f.sleep(0.7);
     check(f);      // (the state may have been left meanwhile: pause → title)
@@ -237,9 +244,9 @@ async function script(f) {
     const c = u.car || { x: car.pos.x - Math.sin(car.h) * 6, z: car.pos.z - Math.cos(car.h) * 6, h: car.h };
     const rear = _a.set(c.x + Math.cos(c.h) * 1.3 - Math.sin(c.h) * 0.8, 0, c.z - Math.sin(c.h) * 1.3 - Math.cos(c.h) * 0.8);
     const rx = rear.x, rz = rear.z;
-    st.walkers.push({ p: l, x: rx, z: rz, speed: 1.5 });
-    st.walkers.push({ p: cast.cop, x: rx + Math.cos(c.h) * 0.8, z: rz - Math.sin(c.h) * 0.8, speed: 1.5 });
-    await f.until(() => st.walkers.every(w => w.done), 5);
+    st.walkers.push(leg(l, rx, rz, 1.5));
+    st.walkers.push(leg(cast.cop, rx + Math.cos(c.h) * 0.8, rz - Math.sin(c.h) * 0.8, 1.5));
+    await f.until(() => st.walkers.every(w => w.done), d.onFoot ? 8 : 5);
     check(f);
     l.obj.visible = false;
     X.doorThunk();
@@ -276,8 +283,15 @@ function toCell() {
     setState("lawJail", { charges: st.charges, arrive: false, sResume: u && u.car && Number.isFinite(u.car.s) ? u.car.s + 60 : ctx.car.s + 200 });
     UI.fadeTo(false, 300);
 }
+/** Somebody on the way to x, z: round her car when she's caught on foot beside it. */
+function leg(p, x, z, speed) {
+    const way = st.data.onFoot ? wayRound(p.obj.position.x, p.obj.position.z, x, z) : [{ x, z }], cr = st.unit && st.unit.car;
+    if (st.data.onFoot && cr) { const a = way.length > 1 ? way[way.length - 2] : p.obj.position; way.splice(way.length - 1, 1, ...wayRound(a.x, a.z, x, z, cr)); }      // (…and round the cruiser to its door)
+    const n = way.shift();
+    return { p, x: n.x, z: n.z, way, speed };
+}
 function walk(f, p, x, z, speed) {
-    const w = { p, x, z, speed };
+    const w = leg(p, x, z, speed);
     st.walkers.push(w);
     return f.until(() => w.done, 8).then(() => check(f));
 }

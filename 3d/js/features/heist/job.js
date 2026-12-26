@@ -29,7 +29,7 @@ if (!Array.isArray(S.recent)) S.recent = [];
 /** How hot the banks are about her (0–3: her bank jobs of the last days, cooling while she lies low). */
 export const bankHeat = () => heatOf(S.recent);
 /** What the court could still trace of her clean takes (it goes cold day by day — rules.js › traced). */
-export const onFile = () => traced(S.onFile | 0, S.fileAt ? (Date.now() - S.fileAt) / 86400000 : 0);
+export const onFile = () => traced(S.onFile | 0, S.fileAt ? Math.abs(Date.now() - S.fileAt) / 86400000 : 0);
 export const J = { plan: null, job: null, done: false, tipT: 0, tipping: false, bypass: false };
 
 export const planById = id => PLANS.find(p => p.id === id) || PLANS[1];
@@ -37,7 +37,7 @@ export const planById = id => PLANS.find(p => p.id === id) || PLANS[1];
 export function cooldownLeft() {
     if (J.bypass) return 0;
     const ms = (S.lastJob || 0) + HEIST.cooldownMin * 60000 - Date.now();
-    return ms > 0 ? Math.ceil(ms / 60000) : 0;
+    return ms > 0 && ms <= HEIST.cooldownMin * 60000 + 6e4 ? Math.ceil(ms / 60000) : 0;      // (longer than the wait itself: the phone's clock was put back)
 }
 /** Why a CREW can't plan one right now ("" = it can; crew.js + missions.js). */
 export function blocked() {
@@ -126,7 +126,7 @@ function outside(o) {
     if (o.stars) { H.banner(JOB.go, 2600, { key: "heist:job", prio: 3 }); sfx.siren(1.2); setTimeout(() => { if (J.job === job) luluSays(pick(JOB.lulu), true); }, 1800); }
     else setTimeout(() => { if (J.job === job) luluSays(o.exit === "escort" ? W.out.escort : W.street.none, true); }, 900);
 }
-function heatUp() { S.recent = S.recent.filter(t => Date.now() - t < CHASE.days * 86400000); S.recent.push(Date.now()); saveSoon(); }
+function heatUp() { S.recent = S.recent.filter(t => Math.abs(Date.now() - t) < CHASE.days * 86400000); S.recent.push(Date.now()); saveSoon(); }
 /** 🚗 Lane nine: what she sent down the tube waits by the drive-thru, at the side of the bank. She walks up to it (or stops the car there). */
 function laneNine(job, n) {
     const sp = job.door; if (!sp) return null; const x = sp.x - sp.ux * 11.5 + sp.nx * 1.6, z = sp.z - sp.uz * 11.5 + sp.nz * 1.6, objs = [];

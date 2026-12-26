@@ -20,7 +20,7 @@ const H = () => (API.S.met.hearing = API.S.met.hearing || {});
 export function fileBlock() {
     if (struck()) return "struck";
     const h = H();
-    if (h.lost != null && API.today() - h.lost < HEARING.retryDays) return HEARING.wait(HEARING.retryDays - (API.today() - h.lost));
+    if (h.lost != null && API.today() >= h.lost && API.today() - h.lost < HEARING.retryDays) return HEARING.wait(HEARING.retryDays - (API.today() - h.lost));
     return "";
 }
 /** ⚖️ ci/freedom: after a loss — the clerk can hurry it (a fee) or take an envelope (a risk that grows: reported =
