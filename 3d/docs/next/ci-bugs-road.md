@@ -38,6 +38,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 31 | A robbery, a cameo or a job's call could start in the middle of Sal's (or the Tushla's) test drive | one thing at a time, as with Uncle Refael's |
 | 32 | A robbery, a cameo or a job's call could start in the middle of her race against the clock or photo hunt (and of a game with friends) | one thing at a time |
 | 33 | At the DMV: she paid Mendy 25 for his certificate, but it only counted once he had finished whispering; leaving or reloading during his line ate the coins | it counts the moment she pays (`dmv/office.js`; check in `dmvcert`, red before) |
+| 34 | Marshal Dooley: his check was paid (45) but counted only after his thank-you; a reload in between ate it | it counts the moment she pays (`feds/marshals.js`; check in `fedsmarshal`, red before) |
+| 35 | At every police stop on the highway the row of road coins stayed: the officer walked through them and one hung in front of his face, as big as a wheel | not drawn round her car while a scene plays there, back right after, none taken (`feel/coinsaway.js`; check in `feel`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -111,7 +113,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | family | not yet |
 | farm | not yet |
 | fedprison | not yet |
-| feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office / marshals not yet |
+| feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office, the box, the marshals, the audit: looked at picture by picture on an upright phone: 34, 35 |
 | feel | not yet |
 | finance | not yet |
 | foot | out and in at 20 awkward spots: 19 |
