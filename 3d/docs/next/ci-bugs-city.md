@@ -52,6 +52,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 
 37. **Three knocks on the door were one thump** (Lulu with a mustache, the bedroom): the sound's delay was handed over and ignored. Now they come one after the other. (Changed by reading; nobody has listened to it.)
 
+38. **Brooklyn Kollege was open on Yom Tov and Shabbos**, the only one of Midwood's 166 doors (tried one by one on Simchas Torah), with everything else in careers at rest. Now its door says so and she stays outside. Check in `careerskollege`.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
