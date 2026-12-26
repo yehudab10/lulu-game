@@ -154,6 +154,7 @@ body.law-scene .fine2 { font-size: 13px; opacity: .7; margin: 4px 0; }
   body.law-scene .sheet { font-size: 11.5px; padding: 5px 9px; }
   body.law-scene .law-grid .btn { min-height: 54px; font-size: 15px; }
 }
+@media (max-aspect-ratio: 1/1) and (max-height: 760px) { body.law-scene #screenCard { max-height: 60vh; padding: 9px 12px; } body.law-scene #screenCard h2 { margin: 0 0 2px; font-size: 21px; } body.law-scene .fine2 { margin: 2px 0; } }          /* (a short phone: Court and the clock under it were cut off) */
 body.tv.law-scene #screenCard { width: min(640px, 100%); } body.tv.law-scene #screenCard .btn { font-size: 24px; }
 /* ci/cardui2: the lawyers as rows — a face on a disc, the name + pitch, the fee a coin chip */
 .law-lawyers h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
