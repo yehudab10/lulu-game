@@ -97,7 +97,7 @@ export function status(t = nowS()) {
     const f = flight(L.k, tk.leg), left = f.dep - t;
     let phase = L.step;
     if (L.missedK === L.k) phase = "missed";
-    else if (L.step !== "boarded" && HOLD.k !== L.k && (left < SKED.gateClose || (L.step === "booked" && !L.standby && left < SKED.checkinClose))) phase = "missed";
+    else if (L.step !== "boarded" && HOLD.k !== L.k && (left < SKED.gateClose - (L.standby && L.step === "passport" ? SKED.standbyGrace : 0) || (L.step === "booked" && !L.standby && left < SKED.checkinClose))) phase = "missed";
     return { phase, f, left, dir: tk.leg, standby: L.standby, cls: tk.cls, group: L.group, seat: L.seat };
 }
 /** Mark the current leg's flight as missed (once — tick() does it when the clock passes the closing time). */

@@ -376,7 +376,7 @@ async function body(t) {
     t.check("missed: standby costs nothing", (await coins()) === c0 && await g(`ctx.abroad.status().standby`));
     await g(`(ctx.abroad.debug.TK.advance("passport"), ${R}.data.side = "air", true)`);
     await g(`(() => { const r = ${R}; r.lulu.obj.position.set(24, 0, 0); return true; })()`);
-    await skipTo(61);
+    await skipTo(50);           // (ten seconds past the close: the menu was up, or another app — the seat is still hers)
     await talk(`ctx.abroad.status().phase === "boarded" || (window.__interiors.room && window.__interiors.room.def.id === "tkaCabin")`, "missed: standby — she waited it out → a seat", null, 80);
     await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaBridge"`, "missed: onto the plane", null, 40);
     await walkTube("missed: standby");

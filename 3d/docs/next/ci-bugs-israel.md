@@ -90,6 +90,9 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
     - the arrivals barrier at Ben Gurion, the seats in the plane, JFK's baggage scale screen, the casino's three slot signs;
     - in Jerusalem the braces on every tram pole and the washing on the balconies; the café chairs on Rothschild;
     - rows of bulbs with no wire: Kilometer 101, the hostel, Rothschild, the comedy club, the wedding.
+    - the benches in the beis medrash of the yeshiva, the porch bench of the houses in Midwood, the sign of the Kugel Lounge.
+68. **Waiting for a standby seat to Tel Aviv, twenty minutes, and it went without her** when the pause menu, or another app, was up at the moment the gate closed: she had two seconds. The ten the code meant were cut off by another line; it is 25 now. (`abroad/tickets.js`, `jfk.js`; test `abroad`.)
+69. **Straight through a glass wall**: Mr. Shtick's office on Gelt Street had a hole in its barrier, not in its glass; his desk and the Kugel Lounge's armchairs at JFK could be walked through too. Every room was compared: what stops her against what she sees. (`wallst/boiler.js`, `abroad/jfk.js`; test `wallst`.)
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 

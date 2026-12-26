@@ -50,7 +50,7 @@ function buildBoiler(rt) {
     const glass = rt.own(new THREE.MeshStandardMaterial({ color: "#d7eef7", transparent: true, opacity: 0.28, depthWrite: false, roughness: 0.1 }));
     S.box(glass, 2.8, 2.86, 0, H - 0.2, 2.6, D / 2); S.box(glass, 2.8, W / 2, 0, H - 0.2, 2.56, 2.62);
     S.box("#90a4ae", 2.76, 2.9, 0, H - 0.2, 2.56, 2.7);
-    S.col("officeA", 2.7, 2.95, 2.6, D / 2); S.col("officeB", 4.2, W / 2, 2.5, 2.7);
+    S.col("officeDesk", 3.95, 5.85, 3.95, 4.85); S.col("officeA", 2.7, 2.95, 2.6, D / 2); S.col("officeB", 2.7, W / 2, 2.5, 2.7);
     S.box("#c9a227", 5.15, 5.25, 0, 1.9, -2.45, -2.35); S.box("#c9a227", 4.9, 5.5, 0, 0.06, -2.7, -2.1); S.col("bell", 4.9, 5.5, -2.7, -2.1);
     rt.pointLight("boiler", "#fff4dd", 6, 13).position.set(0, H - 0.6, 0);
     S.bake();

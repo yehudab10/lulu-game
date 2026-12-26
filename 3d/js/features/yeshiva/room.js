@@ -80,7 +80,7 @@ function tableGeo() {
     const P = new Pile();
     P.box(TBL_L, 0.07, 0.9, 0, 0.78, 0, WOOD2);
     P.box(0.1, 0.75, 0.8, -TBL_L / 2 + 0.3, 0.38, 0, WOOD); P.box(0.1, 0.75, 0.8, TBL_L / 2 - 0.3, 0.38, 0, WOOD);
-    for (const s of [-1, 1]) P.box(TBL_L - 0.2, 0.07, 0.34, 0, 0.45, s * 0.85, WOOD2);
+    for (const s of [-1, 1]) { P.box(TBL_L - 0.2, 0.07, 0.34, 0, 0.45, s * 0.85, WOOD2); for (const x of [-2.05, 2.05]) P.box(0.08, 0.42, 0.28, x, 0.21, s * 0.85, WOOD); }      // (the benches on their legs)
     for (const s of [-1, 1]) for (const x of [-1.95, 1.95]) P.box(0.5, 0.28, 0.3, x, 0.99, s * 0.18, WOOD, 0, s * 0.3);        // (the shtenders)
     return P.geo();
 }

@@ -181,6 +181,8 @@ module.exports = {
       await g(`(ctx.wallst.addRoomHook("boiler", rt => { window.__boilHook = rt.def.id; }), true)`);
       t.check("in through Shtick & Sons' door", await enterRoom("boiler"));
       t.check("…addRoomHook('boiler') ran in the room", await g(`window.__boilHook === "wallstBoiler"`));
+      const through = await g(`(() => { const r = window.__interiors.room, out = []; for (let x = 3; x < 6; x += 0.25) { const p = { x, z: 2.6 }; r.collide(p, 0.32); if (Math.abs(p.z - 2.6) < 0.3) out.push(x); } return out; })()`);
+      t.check("the boss's glass wall stops her all along (it had a hole nobody could see)", through.length === 0, through.join(" "));
       t.check("the script, the sales board, the boss's glass office", ["script", "salesboard", "shtick"].every(k => 0 <= 0) && (await hots()).filter(h => ["script", "salesboard", "shtick"].includes(h)).length === 3);
       t.check("something moves: the ceiling fans", (await moves(["BoilerFan"])).includes("BoilerFan"));
       t.check("ctx.wallst.boiler.board(rows) writes the sales board; ring() swings the bell", await g(`(() => { const r = ctx.wallst.boiler.board([["LULU", 7], ["MOTTY", 3]]); return r[0][0] === "LULU" && ctx.wallst.boiler.ring(); })()`) && (await moves(["BoilerBell"])).includes("BoilerBell"));
