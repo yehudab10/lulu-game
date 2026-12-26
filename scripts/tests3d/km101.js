@@ -42,7 +42,7 @@ module.exports = {
     // broke: cucumbers
     await g(`import("/3d/js/core/save.js").then(m => { m.wallet.spend(m.wallet.coins - 2); return true; })`); await start(`${K}.meal`); await talk([/looking/], () => g(`!!(${M} && ${R}.data.shot === "seat" && ${M}.n > 0)`)); await g(`(${M}.full = 0.99)`); for (let k = 0; k < 20 && !await g(`!!${M}.over`); k++) { await t.tap(0); await t.frames(6); }
     await talk([/move/], () => g(`window.__done === true`)); t.check("no money: she cuts cucumbers, owes nothing", await coins() === 2 && (await g(`ctx.km101.S.peeled`)) === 1 && await g(`!${R}.data.owe`)); t.check("the box is remembered as a compliment, \"I can't move\" isn't", ["insulted", "mother"].includes(await g(`ctx.km101.S.last`)));
-    // LEAVE put her back at the same counter, every time: it asks what the van asks
+    // LEAVE asks what the van asks
     const same = () => g(`${R} === window.__rt101 && !${R}.leaving && !${R}.busy`), leave = () => g(`(window.__rt101 = ${R}, ${R}.askLeave(), true)`); let asked = "";
     await leave(); await talk([/^🚪/, /Not now/], async () => { const o = await opts(); if (o.some(x => /Jerusalem/.test(x))) asked = o.join(" | "); return !!asked && !await g(`!!ctx.dialogOpen`); }); await t.frames(10); t.check("LEAVE asks where to; Not now: she's still there, and free to walk", /Jerusalem/.test(asked) && /Not now/.test(asked) && await same(), asked);
     // out again, by the van; Ima finds what she brought
