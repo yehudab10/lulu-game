@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { packSheet } from "../../core/packtex.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 import { Geo } from "./geo.js";
 import { Patches } from "../town/spill.js";
 import { COL, LOT, BARN, SILO, MILL, STAND, SIGN, POND, FEED, YARDS, PLOTS, SCARECROW, CLIMB, STALLS, FOOT, PLOTS_SIGN, NEIGH } from "./data.js";
@@ -143,7 +144,7 @@ function yard(G, S, Y) {
     G.rbox(ex, 0, ez, ang, 0.1, 1.2, 0.1, COL.woodLight);
 }
 function tree(G, S, x, z, k = 1, kind = "oak") {
-    const r = G.rnd;
+    const r = G.rnd; G.see = LEAF_FLAG;      // (cut away between the lens and her, like every tree: a poplar behind the beds hid all of her on a phone)
     if (kind === "pine") {
         G.prim("cyl", x, 0, z, 0, 0.22 * k, 1.5 * k, 0.22 * k, "#6b4a2f");
         for (let i = 0; i < 3; i++) G.prim("cone", x, (1.0 + i * 1.7) * k, z, r() * 6, (2.2 - i * 0.55) * k, 2.9 * k, (2.2 - i * 0.55) * k, i % 2 ? "#2f6b3a" : "#3a7a44", 0.1);
@@ -158,7 +159,7 @@ function tree(G, S, x, z, k = 1, kind = "oak") {
         for (let i = 0; i < n; i++) { const a = r() * 6.28, d = i ? 1.1 * k : 0; G.prim("ico1", x + Math.cos(a) * d, (3.6 + (i ? r() * 0.9 : 0.5)) * k, z + Math.sin(a) * d, r() * 6, (2.1 - i * 0.25) * k, (1.7 - i * 0.2) * k, (2.1 - i * 0.25) * k, cc[i % cc.length], 0.1); }
         if (apple) for (let i = 0; i < 6; i++) { const a = r() * 6.28, e = r() * 1.2 - 0.3, rr = 1.95 * k * Math.cos(e * 0.6); G.prim("ico0", x + Math.cos(a) * rr, (3.9 + e) * k, z + Math.sin(a) * rr, 0, 0.17, 0.17, 0.17, COL.apple); }
     }
-    S.solid.push([x, z, 0.45 * k, "tree"]);
+    G.see = 0; S.solid.push([x, z, 0.45 * k, "tree"]);
 }
 function haybale(G, x, y, z, rot = 0, round = false) {
     if (round) { G.prim("cyl12", x, y, z, rot, 0.75, 1.2, 0.75, COL.hay, 0.08, [Math.PI / 2, 0]); return; }
@@ -656,7 +657,7 @@ export function buildFarm() {
     const group = new THREE.Group(); group.name = "KugelAcres";
     const mesh = (name, geo, mat, cast = false) => { const m = new THREE.Mesh(geo.geometry(), mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
     const flat = o => Object.assign(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, flatShading: true, roughness: 0.94 }, o)), { name: o.name });
-    mesh("FarmStatic", G, flat({ name: "FarmStatic" }), true);
+    mesh("FarmStatic", G, seeThrough(flat({ name: "FarmStatic" })), true);
     mesh("FarmInside", I, Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), { name: "FarmInside" })).receiveShadow = false;
     mesh("FarmRoof", R, flat({ name: "FarmRoof", side: THREE.DoubleSide, roughness: 0.8 }), true);
     packSheet(mesh("FarmSigns", T, Object.assign(new THREE.MeshStandardMaterial({ map: atlas(), roughness: 0.85 }), { name: "FarmSigns" })).material, ctx.renderer);      // (a quarter of the memory: core/packtex.js)

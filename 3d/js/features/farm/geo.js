@@ -24,9 +24,9 @@ function prim(name) {
 export const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 export class Geo {
-    constructor(seed = 7) { this.pos = []; this.col = []; this.uv = []; this.rnd = mulberry(seed); }
+    constructor(seed = 7) { this.pos = []; this.col = []; this.uv = []; this.rnd = mulberry(seed); this.see = 0; }      // (see: LEAF_FLAG while a tree is drawn — core/seethrough.js)
     get tris() { return this.pos.length / 9; }
-    _v(x, y, z, r, g, b, u = 0, v = 0) { this.pos.push(x, y, z); this.col.push(r, g, b); this.uv.push(u, v); }
+    _v(x, y, z, r, g, b, u = 0, v = 0) { this.pos.push(x, y, z); this.col.push(r + this.see, g, b); this.uv.push(u, v); }
     /** a primitive: base centre (x, y, z), yaw `rot`, scaled; `jit` = a little brightness per face; `tilt` = [rx, rz] */
     prim(name, x, y, z, rot, sx, sy, sz, color, jit = 0, tilt = null) {
         const P = prim(name);
