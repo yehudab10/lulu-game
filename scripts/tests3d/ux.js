@@ -153,6 +153,12 @@ module.exports = {
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.G.invT = 1e6, true)`);
     await t.tap(9);
     t.check("pause: Resume first and focused", await t.L(`document.querySelector(".pm-main .btn").id === "resume"`) && await focusId() === "resume");
+    await t.L(`(() => { const b = document.querySelector("#title"); b.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse" })); return 1; })()`); for (let i = 0; i < 14 && await focusId() !== "title"; i++) { await t.tap(13); await t.frames(2); } const onT = await focusId();
+    await t.tap(9); await t.frames(6); t.check("pause: ☰ / OPTIONS again goes on, also with 'Title screen' highlighted", onT === "title" && await g(`ctx.state`) === "playing" && !(await g(`ctx.paused`)), [onT, await g(`ctx.state`), await g(`ctx.paused`)].join()); await t.tap(9); await t.frames(4);
+    const both = await t.L(`import("./js/hud.js").then(async H => { const c = __lulu3d.ctx, F = () => (document.querySelector("#screenCard .focus") || {}).id, go = () => new Promise(r => setTimeout(r, 0)), a = F(); H.menuInput({ down: true, navHeld: true, confirm: true, interact: true }); await go(); const b = c.paused; import("./js/core/screens.js").then(m => m.pause()); await new Promise(r => setTimeout(r, 120)); H.menuInput({ down: true, navHeld: true, back: true }); await go(); return [a, b, c.paused, c.state]; })`);
+    t.check("a pushed stick doesn't eat the ✕ or the ○ of the same frame", both[0] === "resume" && both[1] === false && both[2] === false && both[3] === "playing", JSON.stringify(both)); await t.tap(9); await t.frames(4);
+    await t.tap(9); await t.frames(6); await t.stick(0, 1); await t.frames(40); await t.tap(9); await t.frames(30); const wander = await focusId(); await t.stick(0, 0); await t.frames(6); await t.stick(0, 1); await t.frames(4); const fresh = await focusId(); await t.stick(0, 0); await t.frames(6);
+    t.check("a stick still pushed from the drive doesn't run through the pause menu; a new push does", await g(`ctx.paused`) && wander === "resume" && fresh !== "resume", [wander, fresh].join()); await t.tap(9); await t.frames(6); await t.tap(9); await t.frames(4);
     t.check("pause: tools in a compact grid, quit buttons at the bottom", await t.L(`!!document.querySelector(".pm-tools #settings") && !!document.querySelector(".pm-exit #title")`));
     f = await fits();
     t.check("pause fits 720p", f.ok, JSON.stringify(f));

@@ -149,11 +149,10 @@ registerState("lawArrest", {
                     const rd = ctx.world.road, n = rd.nearest(p.x, p.z, ctx.car.s, {}), q = rd.point(n.s, 0, {}), q2 = rd.point(n.s + 1, 0, {});
                     let dx = q.x - p.x, dz = q.z - p.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
                     let ax = q2.x - q.x, az = q2.z - q.z; const al = Math.hypot(ax, az) || 1; ax /= al; az /= al;
-                    const o = lensBeside(p.x, p.z, { dx, dz, ax, az });      // (her own car in between: past its end)
-                    st.footCam = { x: o[0], z: o[1] };
+                    st.footCam = lensBeside(p.x, p.z, { dx, dz, ax, az });      // (her own car, a wall, a tree in between: past it)
                 }
                 const c = st.footCam;
-                _a.set(p.x + c.x, 2.3, p.z + c.z);
+                _a.set(p.x + c.x, c.y, p.z + c.z);
             } else _a.set(p.x + Math.cos(h) * 4.6 + Math.sin(h) * 3.2, 2.0, p.z - Math.sin(h) * 4.6 + Math.cos(h) * 3.2);
             _b.set(p.x, 1.1, p.z);
             // (ci/artpass2) the arrest is a two-person moment: with the officer beside her, aim between them and, on a narrow

@@ -196,7 +196,7 @@ function sign(text, w, h, bg = "#FFF8E1", fg = "#4E342E") {
     const g = cv.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = fg;
     const lines = text.split("\n"); g.textAlign = "center"; g.textBaseline = "middle";
     const fs = Math.min(cv.height / (lines.length + 0.6), 34); g.font = `bold ${fs}px sans-serif`;
-    lines.forEach((l, i) => g.fillText(l, cv.width / 2, cv.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.15));
+    lines.forEach((l, i) => g.fillText(l, cv.width / 2, cv.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.15, cv.width - 16));
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshBasicMaterial({ map: tex }), geo = new THREE.PlaneGeometry(w, h);
     F.owned.push(tex, mat, geo);

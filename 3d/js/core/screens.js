@@ -566,7 +566,7 @@ export function showPauseMenu() {
         <div class="pm-main">${main.map((i, k) => btn(i, k === 0 ? "" : "alt")).join("")}</div>
         ${tools.length ? `<div class="pm-tools">${tools.map(i => btn(i, "alt sm")).join("")}</div>` : ""}
         ${exit.length ? `<div class="pm-exit">${exit.map(i => btn(i, "ghost sm")).join("")}</div>` : ""}</div>`;
-    const card = H.showScreen(html, [], { onBack: resume, focus: pauseFocus || 0, cls: "pause-card" });
+    const card = H.showScreen(html, [], { onBack: resume, onPause: resume, focus: pauseFocus || 0, cls: "pause-card" });          // (☰ again = go on. It used to press whatever was highlighted, "Title screen" too)
     const byId = new Map(items.map(i => [i.id, i]));
     card.querySelectorAll("[data-pi]").forEach(b => b.addEventListener("click", () => {
         const it = byId.get(b.dataset.pi);
