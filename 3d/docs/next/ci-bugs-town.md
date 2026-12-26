@@ -74,6 +74,8 @@ that doesn't exist in the running game, events nobody sends.
     The test `airport-stage3` was red on main: it started taxi rides inside a town, which no player can any more (side jobs begin on the road). The test drives in now.
     49 to 52 come from two searches through everything: places that wait for something that never comes, and a walk (flood fill, `scripts/lib/reach.js`) from the door to every ✋ of 93 rooms and 125 houses (17 rooms need a real way in and weren't walked). The rest of those rooms: every ✋ can be walked to. A third search played every ✋ of the same rooms, went out the moment coins came, back in, and once more after a reload: nothing paid twice; no "undefined", no {name} left open in any text or sign.
     For the owner to decide, not changed: on Shabbos City Hall, the DMV, the court and the Kollege are open and take coins (shops, the bank and offices are shut).
+66. **A shop's awning, a pine of the bunker lot, a tree at the Kumquat park or at a building of hers could stand between the lens and her and hide her completely** (looking along Main Street there was only awning). They are cut away now like every other tree. Tests `sweepcamera`, `bunker`, `campus`.
+67. **Reporting the three-cup man worked once:** she calls 911, is gone before the cop gets there (the title, a drive home, the other town), and for the rest of the day "Report him" did nothing and no cop made him fold any more. He starts afresh now each time she comes to town. Test `crime2`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -138,7 +140,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | coneypark |  |  |
 | connect |  |  |
 | corporate | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| crime | 25 Dec: the porch pirate by hand; cart, cups table: read only | porch pirate stays down |
+| crime | 25 + 26 Dec, 390x844: the porch pirate by hand; the cups table, the watches and the shopping cart by finger, the cart both ways and into the wall, twelve rides in a row | porch pirate stays down, 67 |
 | deadsea |  |  |
 | dealers | 26 Dec, 390x844: the lot, a car's card, haggling with Sal, a test drive with the camera, the phone and a reload in the middle | 61, 62 |
 | decor | 26 Dec, 390x844, her own home with a rich save: every ✋, couch bought by finger, walls, bed, the stash | nothing wrong (29 at the door) |

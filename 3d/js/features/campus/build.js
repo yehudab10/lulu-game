@@ -6,6 +6,7 @@
 // The same build returns the colliders: [x, z, r, kind] in model-local metres (+x along the road, +z toward the road).
 import * as THREE from "three";
 import { Geo, mulberry } from "../farm/geo.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 import { drawKumquat } from "../phonestore/art.js";
 import { COL, LOT, PLAZA, BOOTH, VISITOR, KEYNOTE, LAWN, RING, PATHS, ATRIUM, CAFE, LAB, SCULPT, MONUMENT, PLOTS, TRUCK, FOOT, GREEN } from "./data.js";
 
@@ -75,9 +76,10 @@ function rectSolid(S, x0, x1, z0, z1, kind = "building", gap = null) {
     }
 }
 function tree(G, S, x, z, s = 1, rnd) {
-    const h = (3.2 + rnd() * 1.4) * s, cr = (1.9 + rnd() * 0.7) * s;
+    const h = (3.2 + rnd() * 1.4) * s, cr = (1.9 + rnd() * 0.7) * s, c0 = G.col.length;
     G.prim("cyl", x, 0, z, 0, 0.18 * s, h * 0.55, 0.18 * s, COL.trunk);
     G.prim("ico1", x, h * 0.55 + cr * 0.65, z, rnd() * 6, cr, cr * 0.95, cr, rnd() < 0.5 ? COL.leaf : COL.leaf2, 0.14);
+    for (let i = c0; i < G.col.length; i += 3) G.col[i] += LEAF_FLAG;          // (cut away between the lens and her, like every tree of the towns: core/seethrough.js)
     S.solid.push([x, z, 0.35, "tree"]);
 }
 function bench(G, S, x, z, rot) {
@@ -450,7 +452,7 @@ export function buildPark() {
     const group = new THREE.Group(); group.name = "KumquatPark";
     const mesh = (name, geo, mat, cast = false) => { const m = new THREE.Mesh(geo.geometry(), mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
     const flat = o => Object.assign(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, flatShading: true, roughness: 0.9 }, o)), { name: o.name });
-    mesh("CampusStatic", G, flat({ name: "CampusStatic", side: THREE.DoubleSide }), true);
+    mesh("CampusStatic", G, seeThrough(flat({ name: "CampusStatic", side: THREE.DoubleSide })), true);
     glassUv(GL);
     // (the same kind of material as the signs — a picture + a night picture, one-sided —, so the glass brings no shader of its own)
     mesh("CampusGlass", GL, Object.assign(new THREE.MeshStandardMaterial({ map: panes(0), roughness: 0.3, metalness: 0.05, color: new THREE.Color(1.35, 1.35, 1.35), emissive: "#ffd59a", emissiveMap: panes(1), emissiveIntensity: 0.0 }), { name: "CampusGlass" }));

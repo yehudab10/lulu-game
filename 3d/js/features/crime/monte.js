@@ -68,6 +68,7 @@ export function buildMonte() {
     MONTE.berel = new Character({ key: "npcMan", colors: { Shirt: "#F9A825", Pants: "#37474F" }, name: "Berel" });
     MONTE.berel.place(at.x + at.nx * 0.75 + at.ux * 0.5, at.z + at.nz * 0.75 + at.uz * 0.5, at.yaw + Math.PI);
     MONTE.state = mem("yanky").mood === "snitch" ? "wary" : "open";
+    MONTE.reported = false;          // (a report she walked away from before the cop came — or one in the other town — is over)
     // 🧠 somebody reported him a little while ago (ctx.roomMemory — a note the place keeps): still packed up
     if (roomMem() && ctx.roomMemory.recall(room(), "folded")) { MONTE.state = "busted"; MONTE.reported = true; hideTable(true); }
     if (ctx.foot && ctx.foot.addSpot) MONTE.spotRm = ctx.foot.addSpot(spot);
