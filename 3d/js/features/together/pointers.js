@@ -11,7 +11,7 @@
 import * as THREE from "three";
 import { ctx, css } from "../../core/ctx.js";
 import { fmtDist } from "./where.js";
-import { clearWindow, phoneHud } from "../../hud.js";
+import { clearWindow, phoneHud, phoneEdges } from "../../hud.js";
 
 css("together-ptr", `
 #tgPtrs { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -37,7 +37,7 @@ body.tv .tg-p small { font-size: 15px; max-width: 320px; }
 const AVOID = ["#hud .hud-tl", "#hud .hud-top", "#hud .hud-tr", "#hud .hud-br", "#slot-center > *", "#hud .hud-slot.left > *", "#hud .hud-slot.right > *",
     "#hud .hud-slot.bottom > *", "#banner", "#toasts > *", "#touch .tbtn", "#stickZone", "#touchExtra > *", "#phoneBtn", "#phoneBtn > *", "#radioBtn", "#radioBtn > *" /* (the station's name, the pad's L3: they hang below their button) */, "#pauseBtn", "#ptChip", "#owChip", "#owBoard", "#skipBtn", "#padHint", "#objLine:not(.empty)"];
 const MAX = 3;                    // the nearest few friends only
-const D = { root: null, pills: new Map(), avoid: [], avoidT: 0, W: 0, Hh: 0 };
+const D = { root: null, pills: new Map(), avoid: [], avoidT: 0, W: 0, Hh: 0, E: { l: 0, r: 0 } };
 const _v = new THREE.Vector3(), _dir = new THREE.Vector3();
 
 function root() {
@@ -72,6 +72,7 @@ function setText(p, l, dest) {
     if (resize) { p.w = 0; }
 }
 function measureAvoid() {
+    D.E = phoneEdges();
     D.avoid.length = 0;
     for (const sel of AVOID) for (const e of document.querySelectorAll(sel)) {
         if (!e || e.offsetParent === null && getComputedStyle(e).position !== "fixed") continue;
@@ -91,16 +92,16 @@ const hits = (a, list) => list.some(q => a.l < q.r && a.r > q.l && a.t < q.b && 
  * sides to ±1 (behind me: ~70 % of the way down — the bottom stays clear for the road, the car, the pedals).
  * → the pill's top-left corner for a pill w × h.
  */
-function edgeAt(u, w, h, out) {
-    const W = D.W, Hh = D.Hh, m = 10;
+export function edgeAt(u, w, h, out) {
+    const W = D.W, Hh = D.Hh, m = 10, ml = Math.max(m, D.E.l), mr = Math.max(m, D.E.r);          // (an iPhone on its side: not under its camera)
     const top = Math.max(m, Math.round(Hh * 0.17)), bottom = Math.round(Hh * 0.70) - h;
     const TU = 0.28, au = Math.abs(u);
     if (au <= TU) {
-        const span = W / 2 - m - w / 2 - 4;
+        const span = W / 2 - Math.max(ml, mr) - w / 2 - 4;
         out.x = W / 2 + (u / TU) * span - w / 2; out.y = top;
     } else {
         const k = (au - TU) / (1 - TU);
-        out.x = u > 0 ? W - m - w : m; out.y = top + k * Math.max(0, bottom - top);
+        out.x = u > 0 ? W - mr - w : ml; out.y = top + k * Math.max(0, bottom - top);
     }
     return out;
 }
@@ -143,7 +144,7 @@ export function tick(dt, list, dest, on) {
         // screen-right is −a (a bearing to the left is positive in three.js's yaw)
         let u = Math.max(-1, Math.min(1, -a / Math.PI * (1 / 0.62)));          // (±112° and beyond: down the sides as far as they go)
         // in front and inside the picture's width: the top edge right above where they really are
-        if (_v.z < 1 && Math.abs(a) < Math.PI / 2 && Math.abs(_v.x) < 0.95) u = 0.28 * Math.max(-1, Math.min(1, (_v.x * W / 2) / Math.max(1, W / 2 - 14 - p.w / 2)));
+        if (_v.z < 1 && Math.abs(a) < Math.PI / 2 && Math.abs(_v.x) < 0.95) u = 0.28 * Math.max(-1, Math.min(1, (_v.x * W / 2) / Math.max(1, W / 2 - Math.max(10, D.E.l, D.E.r) - 4 - p.w / 2)));
         const pos = { x: 0, y: 0 };
         let ok = false;
         for (let k = 0; k <= 24 && !ok; k++) {

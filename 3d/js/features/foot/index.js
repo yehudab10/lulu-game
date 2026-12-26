@@ -941,6 +941,7 @@ function updateScript(dt, P) {
     if (!F || F.phase !== "script" || F.script !== sc) return;
     const word = sc.handWord ? (sc.hand ? sc.handWord : "") : sc.tap ? "TAP" : "";      // (a game played with one press and no word of its own: the ✋ went on saying what it said before, DRIVE under a protest chant)
     if (handBtn && word) { const html = `👉<small>${word}</small>`; if (handBtn.dataset.html !== html) { handBtn.dataset.html = html; handBtn.classList.add("has"); handBtn.innerHTML = html; } }      // (what the ✋ does in this script, in one word: features/chopper)
+    if (!more && P && (sc.hand || sc.tap)) P.interact = false;          // (the ✋ that ended it is spent: the same press, the same frame, began the nearest ✋ again. "DONE" in the Dead Sea's mud put her back in the mud)
     if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
 }
 

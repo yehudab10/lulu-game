@@ -39,6 +39,7 @@ css("cityhall-chant", `
 .ch-chant span.on { opacity: 1; transform: scale(1.18); background: #E91E63; color: #fff; }
 .ch-chant span.hit { background: #43A047; color: #fff; opacity: 1; }
 @media (max-width: 560px) and (min-height: 481px) { body.touch .ch-chant { bottom: 356px; } }      /* (upright: over the ✋ she claps with, not on it) */
+@media (max-height: 480px) { body.touch .ch-chant { bottom: 142px; max-width: calc(100vw - 420px); gap: 5px; } body.touch .ch-chant span { font-size: 15px; padding: 4px 11px; } }      /* (sideways: the same) */
 `);
 export const PR = { on: null, log: [], said: false, honkT: 0, cheers: 0, seen: {}, peers: {}, pend: null, pendT: 0, bumpT: 0, bumps: 0, carBumps: 0 };
 function log(ev, d = {}) { PR.log.push(Object.assign({ ev }, d)); if (PR.log.length > 40) PR.log.shift(); }

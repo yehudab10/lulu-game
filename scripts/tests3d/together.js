@@ -155,6 +155,9 @@ async function body(t, guests) {
     t.check(`${w}×${h}: the pointer is on screen and over no button / HUD bit`, !!pl && pl.x >= 0 && pl.y >= 0 && pl.x + pl.w <= w && pl.y + pl.h <= h && hit.length === 0, JSON.stringify({ pl, hit }));
     await t.shot(`touch-${w}x${h}`);
   }
+  // (an iPhone on its side: "30 m" stood under its camera)
+  const plain = await require("../lib/notchaudit.js").safeEdges(t.page); await t.frames(30);
+  const ed = await t.L(`import("./js/features/together/pointers.js").then(P => [P.edgeAt(-1, 90, 24, {}).x, innerWidth - 90 - P.edgeAt(1, 90, 24, {}).x, P.edgeAt(-0.28, 90, 24, {}).x])`); t.check("the edge a pointer runs along is beside an iPhone's camera, not under it", ed.every(v => v >= 59), ed.join()); await plain();
   await t.page.setViewportSize({ width: 1280, height: 720 });
   await t.L(`(__lulu3d.input && (__lulu3d.input.device = "gamepad"), 0)`);
   await t.frames(6);
