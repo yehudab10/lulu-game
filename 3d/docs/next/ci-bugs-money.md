@@ -133,6 +133,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 100. The face in the talk box was cut through the middle, showed hair, a wall, a broom or nobody: a townsperson who leaned, bowed or slumped (their body moves in its drawing), who carried something (the middle of the picture was the thing), or who looked over a shoulder. All 312 people in all rooms looked at, before and after (`core/portrait.js`).
 101. The bar's bouncer held his arms before his eyes: folded for arms without elbows (`interiors/bar.js`; looked at).
 102. The greenhouse on a phone's side: two big leaves covered Yanky and half the picture while he spoke. The bushes were unknown to the camera (`rt.set.add`), and only what stood before LULU's face ever faded, never before the other's (`appschool/room.js`, `interiors/engine.js fadeOccluders`; looked at).
+103. Tushla's tablet on a phone's side: "MODEL" was half under the picked car's frame, a five-figure price dropped its coin to a line of its own, the last pick stood half in the fade (`dealers/config.js`; looked at).
+104. In court as a witness on a TV the answers covered her mouth (`places/courts.js` SHOT.stand; looked at).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
