@@ -92,6 +92,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 59. Dawn mist, steam and exhaust: a big soft puff ended in a hard straight line where it met the road, and a bank of mist right at the lens was a white sheet over the scene (seen over an arrest). They thin out at the ground and at the lens (`life/puffs.js`).
 60. A speaker's face flashed BIG in the bottom left corner of the screen for one frame, whenever a line was said after the frame was drawn (`app.js › ctx.uncorner`, `core/portrait.js`, `drlulu/chair.js`; check in `icons`, red on the old code).
 61. Arrested on foot by somebody who didn't say where she stood (a bribe that was a trap, another player, the pills): she sat at the wheel of her car from one moment to the next. She stands where she stood (`law/service.js › arrest`; check in `impoundfix`).
+62. An exam passed, then the phone's clock put back a day: the desk (police, sanitation, …) said nothing at all when she came for the job, ever, until that day came round (`careers/desks.js › licence`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
