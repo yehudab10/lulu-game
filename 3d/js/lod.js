@@ -308,7 +308,7 @@ export function installShadowProxies(renderer) {
     const shown = [];
     roundShadows(renderer, orig => function (lights, scene) {
         const sm = renderer.shadowMap;
-        if (!sm.enabled || !SH.on || (!SH.live.size && !PB.roots.size) || !lights || !lights.length || (sm.autoUpdate === false && sm.needsUpdate === false)) return orig.apply(this, arguments);
+        if (!sm.enabled || !SH.on || (!SH.live.size && !PB.roots.size && !PB.away.size) || !lights || !lights.length || (sm.autoUpdate === false && sm.needsUpdate === false)) return orig.apply(this, arguments);
         SH.frame++;
         for (const p of SH.live) if (p.prepare()) for (const m of p.meshes) { m.visible = true; shown.push(m); }
         const batch = prepareBatch(scene);
@@ -328,7 +328,10 @@ export function installShadowProxies(renderer) {
 // that person back to casting on their own; a person out of the scene for ~10 s is let go.
 //
 //   shadowBatch(personRoot, { skip })   (core/people.js does it for every spawned person; car.js for Lulu at the wheel)
-const PB = { roots: new Map(), sides: new Map(), on: true, frame: 0 };
+// WHO HOLDS WHOM: PB.roots (person → Batched) only those in the scene being drawn, and up to 600 passes after. Everybody else is in PB.away, a list that holds nobody
+// (PB.of finds their Batched while they exist): a pooled room's people join again when it's back, a room that was thrown away goes with everyone in it. (They were kept as
+// long as they had a parent, and a dead room's people have one: 4 of 10 rooms stayed for good; found by ci/bugs-israel. Test: shadowpeople.js)
+const PB = { away: new Set(), of: new WeakMap(), at: 0, roots: new Map(), sides: new Map(), on: true, frame: 0 };
 /** One shadow-only BatchedMesh per material side (the shadow pass renders a FrontSide part's BACK faces etc.). */
 function sideBatch(side) {
     let sb = PB.sides.get(side);
@@ -417,16 +420,19 @@ class Batched {
     }
 }
 function inScene(o, scene) { for (let a = o; a; a = a.parent) if (a === scene) return true; return false; }
+const weakly = o => (typeof WeakRef === "function" ? new WeakRef(o) : { deref: () => o });
+function unhold(root, b) { if (b.parts.length) b.release(0); b.gone = 0; PB.roots.delete(root); PB.away.add(weakly(root)); }
 function prepareBatch(scene) {
-    if (!PB.on || !PB.roots.size) return null;
-    PB.frame++;
+    if (!PB.on || !(PB.roots.size + PB.away.size)) return null;
+    PB.frame++; PB.at = performance.now();
+    for (const w of PB.away) { const root = w.deref(); if (!root) PB.away.delete(w); else if (inScene(root, scene)) { PB.away.delete(w); PB.roots.set(root, PB.of.get(root)); } }
     for (const sb of PB.sides.values()) sb.used = false;
     for (const [root, b] of PB.roots) {
         if (!inScene(root, scene)) {
             // (not in the scene being drawn — an interior set, pooled: its instances stay hidden; after ~10 s its slots are
-            //  freed (it re-joins when it's back in view), and one that left the world altogether is forgotten)
+            //  freed and nobody holds it here any more; it re-joins when it's back in view)
             for (const p of b.parts) p.sb.mesh.setVisibleAt(p.id, false);
-            if (++b.gone > 600) { if (b.parts.length) b.release(0); if (!root.parent) PB.roots.delete(root); }
+            if (++b.gone > 600) unhold(root, b);
             continue;
         }
         b.gone = 0;
@@ -434,15 +440,15 @@ function prepareBatch(scene) {
         b.sync();
     }
     const out = [];
-    for (const sb of PB.sides.values()) if (sb.used) { if (sb.mesh.parent !== scene) scene.add(sb.mesh); out.push(sb.mesh); }
+    for (const sb of PB.sides.values()) if (sb.used) { if (sb.mesh.parent !== scene) scene.add(sb.mesh); out.push(sb.mesh); } else if (sb.mesh.parent && sb.mesh.parent !== scene) sb.mesh.removeFromParent();      // (…or it holds the last room)
     return out.length ? out : null;
 }
 /** Put a moving person's shadow into the people's shadow batch (see above). opts: { skip(node) }. */
 export function shadowBatch(root, opts = {}) {
-    if (!root || PB.roots.has(root)) return;
-    // (LOW never draws a shadow pass, where the out-of-the-world ones are let go: sweep them here so the list stays small)
-    if (PB.roots.size >= 256) for (const [r, b] of PB.roots) if (!r.parent) { b.release(0); PB.roots.delete(r); }
-    PB.roots.set(root, new Batched(root, opts));
+    if (!root || PB.of.has(root)) return;
+    // (no shadow pass for a while — she went down to LOW: nobody is let go there, so here)
+    if (PB.roots.size && performance.now() - PB.at > 10000) for (const [r, b] of PB.roots) unhold(r, b);
+    PB.of.set(root, new Batched(root, opts)); PB.away.add(weakly(root));
 }
 /** Tests: { people, parts, geometries, multiDraw (the extension is there), on }. */
 export function shadowBatchInfo(renderer) {
@@ -451,7 +457,7 @@ export function shadowBatchInfo(renderer) {
     let md = null;
     try { md = renderer ? !!renderer.extensions.get("WEBGL_multi_draw") : null; } catch (e) { md = null; }
     let geometries = 0; for (const sb of PB.sides.values()) geometries += sb.geos.size;
-    return { people, parts, registered: PB.roots.size, geometries, sides: PB.sides.size, multiDraw: md, on: PB.on };
+    return { people, parts, registered: PB.roots.size + [...PB.away].filter(w => w.deref()).length, held: PB.roots.size, geometries, sides: PB.sides.size, multiDraw: md, on: PB.on };
 }
 /** Tests: every person's parts cast on their own again (false) / back in the batch (true). */
 export function shadowBatchOn(on) { PB.on = !!on; if (!on) for (const b of PB.roots.values()) b.release(0); }
