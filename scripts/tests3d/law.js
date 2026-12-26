@@ -29,7 +29,7 @@ module.exports = {
         const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
         if (opts.length && pickRe) {
           const idx = opts.findIndex(o => pickRe.test(o));
-          if (idx >= 0) { await t.L(`document.querySelectorAll("#dialog .opt")[${idx}].click()`); await t.frames(3); continue; }
+          if (idx >= 0) { await t.L(`(o => o && o.click())(document.querySelectorAll("#dialog .opt")[${idx}])`); await t.frames(3); continue; }
         }
         await t.tap(0);
       }

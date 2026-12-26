@@ -1419,6 +1419,25 @@ export class Room {
         for (let g = o.parent; g && g !== this.root; g = g.parent) if (g.userData.fadeWhole) return true;
         return false;
     }
+    /** What she sits on, while the lens sees her from the front or the side: that never fades (it's not in front of her, it's under her: in the loft she
+     *  squatted over a sofa's shadow). From behind its back is in the way like anything else. → { has(o), copy(o, i) } or null */
+    seatNow(cam, L) {
+        const lu = this.lulu, h = lu.obj.rotation.y; if (!((lu.sitK || 0) > 0.5) || !lu.obj.visible) { this.seatK = null; return null; }
+        const tx = cam.position.x - L.x, tz = cam.position.z - L.z; if ((tx * Math.sin(h) + tz * Math.cos(h)) / (Math.hypot(tx, tz) || 1) < -0.3) return null;
+        const S = this.seatK; if (S && S.n-- > 0 && Math.hypot(S.x - L.x, S.z - L.z) < 0.08) return S;
+        const set = new Set(), cp = new Map(), M = new THREE.Matrix4(), B = new THREE.Box3(), hold = q => { const a = 0.06; return q.min.x < L.x + a && q.max.x > L.x - a && q.min.z < L.z + a && q.max.z > L.z - a && q.min.y < L.y + 0.4 && q.max.y > L.y + 0.22; }, bases = [];
+        const box = (o, i) => { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); B.copy(o.geometry.boundingBox); if (i != null) { o.getMatrixAt(i, M); B.applyMatrix4(M); } return B.applyMatrix4(o.matrixWorld); };
+        // (a sofa baked into one piece with the table beside it: is there really something under her?)
+        const under = (x, b) => { if (b.max.x - b.min.x < 2.4 && b.max.z - b.min.z < 2.4) return true; RAY.set(RV.set(L.x, L.y + 1, L.z), RD.set(0, -1, 0)); RAY.near = 0; RAY.far = 0.8; const v = x.visible; x.visible = true; const q = RAY.intersectObject(x, false)[0]; x.visible = v; return !!q; };
+        const walk = (x, keep) => { if (!x.visible && !(this.faded && this.faded.has(x)) || x === lu.obj || x.userData.person) return; if (x.isMesh && !x.isSkinnedMesh && !x.isBatchedMesh && x.geometry && x.geometry.attributes.position) {
+            if (x.isInstancedMesh && this.manyOf(x)) { for (let i = 0; i < x.count; i++) { const b = box(x, i); if (keep ? keep(b) : hold(b)) { let c = cp.get(x); if (!c) cp.set(x, c = new Set()); c.add(i); if (!keep) bases.push(b.clone()); } } }
+            else { const b = box(x).clone(); if (keep ? keep(b) : hold(b) && under(x, b)) { set.add(x); if (!keep) bases.push(b.clone()); } } }
+            for (const c of x.children) walk(c, keep); };
+        for (const q of this.rayRoots()) walk(q, null);
+        // (its back, arms and cushions are often meshes of their own: whatever lies inside the seat's own ground, or touches it and is no wider)
+        if (bases.length) { const G = bases.sort((a, b) => (b.max.x - b.min.x) * (b.max.z - b.min.z) - (a.max.x - a.min.x) * (a.max.z - a.min.z))[0], a = 0.16; for (const q of this.rayRoots()) walk(q, b => b.min.x > G.min.x - a && b.max.x < G.max.x + a && b.min.z > G.min.z - a && b.max.z < G.max.z + a && b.max.y < L.y + 1.7); }
+        return this.seatK = { x: L.x, z: L.z, n: 45, has: o => set.has(o), copy: (o, i) => { const c = cp.get(o); return !!c && c.has(i); } };
+    }
     /** Fade whatever furniture-sized thing stands between the lens and her (restored once it's clear). */
     fadeOccluders() {
         // (🚪 during the entry swing the lens moves fast: every frame, and quick — a hanger mustn't sit solid across her face)
@@ -1499,6 +1518,8 @@ export class Room {
         }
         // (a crowd whose hats, heads and arms are numbered each their own way says who belongs together: `mesh.userData.wholeOf(i)` → [[mesh, i]…])
         for (const [o, ids] of [...copies]) if (o.userData.wholeOf) for (const i of [...ids]) for (const [m, j] of o.userData.wholeOf(i)) { let s = copies.get(m); if (!s) copies.set(m, s = new Set()); s.add(j); }
+        const seat = hit.size || copies.size ? this.seatNow(cam, L) : null;
+        if (seat) { for (const o of [...hit]) if (seat.has(o)) { hit.delete(o); gone.delete(o); } for (const [o, ids] of [...copies]) { for (const i of [...ids]) if (seat.copy(o, i)) ids.delete(i); if (!ids.size) copies.delete(o); } }
         const some = this.someGone || (this.someGone = new Map());
         for (const [o, ids] of copies) {
             let f = some.get(o);
