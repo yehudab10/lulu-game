@@ -90,6 +90,7 @@ export function hello(force = false) {
             // the server doesn't know my name (a save code from before the server kept it, a reset server): take it back
             const t = await call("/acct/name", { name: cached });
             if (t.j && t.j.ok) { me.name = cached; }
+            else if (t.st !== 200) { me.name = cached; }          // (no answer, or "a moment too soon": she keeps it, the next hello asks again. Her name was gone for a dead spot)
             else { ctx.player.setName(null); dropTickets(); emit("accounts:me", { name: null }); }
         } else if (cached) { ctx.player.setName(null); dropTickets(); emit("accounts:me", { name: null }); }
         emit("accounts:view", { view: A.view });
