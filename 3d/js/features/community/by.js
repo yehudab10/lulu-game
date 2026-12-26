@@ -34,6 +34,7 @@ css("community-by", `
 .cm-blend small { display: block; font-size: 12px; opacity: .92; margin-top: 3px; font-weight: 600; }
 .cm-blend.look { background: rgba(183, 28, 28, .94); }
 .cm-blend .glyph { min-width: 20px; height: 20px; font-size: 11px; background: #fff; color: var(--ink); }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .cm-blend { min-width: 0; width: 214px; padding: 6px 10px 7px; } .cm-blend b { font-size: 13px; } .cm-blend .dots i { width: 12px; height: 12px; } }
 body.tv .cm-blend { min-width: 420px; padding: 12px 22px; } body.tv .cm-blend b { font-size: 24px; } body.tv .cm-blend small { font-size: 17px; }
 body.tv .cm-blend .dots i { width: 20px; height: 20px; }
 .cm-chip { background: rgba(26, 42, 108, .9); color: #fff; border-radius: 14px; padding: 5px 12px 6px; font-weight: 700; font-size: 13.5px; text-align: center;
@@ -318,7 +319,9 @@ export function endBlend(by, result) {
     emit("community:by", { phase: "end", result });
 }
 function render(by, B, final = false) {
-    if (!card) { card = document.createElement("div"); card.className = "cm-blend"; H.hudSlot("center").appendChild(card); }
+    if (!card) { card = document.createElement("div"); card.className = "cm-blend"; H.dropBanners(b => String(b.html || "").includes(BY.hint)); }      // (she's in the line: the card telling her to walk up to it goes)
+    // (a phone held sideways: at the left, under the hearts. In the middle it stood on her and on the girls she hides among)
+    { const slot = H.hudSlot(innerWidth > innerHeight && innerHeight <= 480 ? "left" : "center"); if (card.parentNode !== slot) slot.appendChild(card); }
     const look = B.look > 0;
     const dots = Array.from({ length: NEED }, (_, i) => `<i class="${i < B.ok ? "on" : ""}${i === B.ok && !final ? " now" : ""}"></i>`).join("");
     const k = B.nextBeat != null ? clamp(1 - Math.abs(B.t - B.nextBeat) / PERIOD, 0, 1) : 0;

@@ -294,9 +294,22 @@ function prepare(root) {
 // to a plain A-line: fitted at the waist, a little wider at the hem, the same length, the same vertices and triangles
 // (no .glb regenerated). An apron that hung behind the old skirt is brought out to lie over the new one.
 const _ALINED = new WeakSet();
+/** ✂️ the ring at the knee: in the cloth `o` of a Body and in both its legs. */
+function kneeOf(o) {
+    const person = o.parent.parent, legs = person ? person.children.filter(c => /^Leg_[LR]/.test(c.name)) : [];
+    if (legs.length !== 2) return;
+    let low = 1e9; const piv = legs[0].position.y;
+    for (const L of legs) L.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); low = Math.min(low, m.geometry.boundingBox.min.y); } });
+    const knee = piv + low / 2;                                  // (in the person's frame; low is in the leg's)
+    addRing(o.geometry, knee - o.parent.position.y);
+    for (const L of legs) L.traverse(m => { if (m.isMesh && !_ALINED.has(m.geometry) && addRing(m.geometry, low / 2)) _ALINED.add(m.geometry); });
+}
 function aLineSkirts(root) {
     root.traverse(o => {
-        if (!o.isMesh || !o.material || o.material.name !== "Bottom" || !o.parent || !/^Body/.test(o.parent.name || o.name)) return;
+        if (!o.isMesh || !o.material || !o.parent || !/^Body/.test(o.parent.name || o.name)) return;
+        // (a dress: one piece with the top, the generator's A-line — its cloth has its knee already, lib_people.py; her legs get theirs here: ci/glowup6)
+        if (o.material.name === "Top") { if (!_ALINED.has(o.geometry)) { o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.min.y + o.parent.position.y < 0.6) { _ALINED.add(o.geometry); kneeOf(o); } } return; }
+        if (o.material.name !== "Bottom") return;
         const g = o.geometry, P = g.attributes.position, N = g.attributes.normal;
         if (_ALINED.has(g) || !P || P.count > 200) return;
         let lo = 1e9, hi = -1e9, cx = 0, cz = 0;
@@ -336,14 +349,7 @@ function aLineSkirts(root) {
         // could only be one straight line hip → foot and the skirt one slide down it. One more ring in each, at the
         // knee (where skinrig.js › bakeSkin bends them: halfway down the leg, shoe included) — seated the shins hang
         // from it and the skirt lies flat on the lap to it, then falls (+16 + 10 + 10 triangles a woman).
-        const person = o.parent.parent, legs = person ? person.children.filter(c => /^Leg_[LR]/.test(c.name)) : [];
-        if (legs.length === 2) {
-            let low = 1e9; const piv = legs[0].position.y;
-            for (const L of legs) L.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); low = Math.min(low, m.geometry.boundingBox.min.y); } });
-            const knee = piv + low / 2;                                  // (in the person's frame; low is in the leg's)
-            addRing(g, knee - o.parent.position.y);
-            for (const L of legs) L.traverse(m => { if (m.isMesh && !_ALINED.has(m.geometry) && addRing(m.geometry, low / 2)) _ALINED.add(m.geometry); });
-        }
+        kneeOf(o);
         // an apron over it (the homes' mother): each height of it at least just in front of the new skirt
         for (const a of o.parent.children) {
             if (!a.isMesh || !a.material || a.material.name !== "Apron" || _ALINED.has(a.geometry)) continue;

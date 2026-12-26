@@ -15,7 +15,7 @@ import { seeThrough } from "../../core/seethrough.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { save3d, shared } from "../../core/save.js";
 import { models, cloneWithColors, findNodes, ensureModels, needAtHome, instanced } from "../../models.js";
-import { ribbon, facingRoad, worldMaterials, canvasTex, SHOULDER, paved } from "../../world.js";
+import { ribbon, facingRoad, worldMaterials, canvasTex, SHOULDER, paved, LAP } from "../../world.js";
 import { spawnPerson } from "../../core/people.js";
 import { shadowProxy } from "../../lod.js";
 import { facadeModel } from "../town/facade.js";
@@ -170,7 +170,10 @@ function buildHouse(g, lot) {
 export function parkRoad() {
     const P = home.park;
     if (!P || !ctx.world || !ctx.world.road) return P;
-    const n = ctx.world.road.nearest(P.x, P.z, ctx.car ? ctx.car.s : 0, {});
+    const R = ctx.world.road; let n = R.nearest(P.x, P.z, ctx.car ? ctx.car.s : 0, {});
+    // (it looks round a hint only: from a town off the map — Tel Aviv, Jerusalem, Manhattan, Coney — it found a beach 24 km away, and the title
+    //  drew her lawn as sand under the beach's sky. Then: once round the lap)
+    if (Math.abs(n.d) > 250) { let best = 1e9, at = 0; for (let s = 0; s < LAP; s += 60) { const q = R.point(s, 0, {}), d = Math.hypot(q.x - P.x, q.z - P.z); if (d < best) { best = d; at = s; } } n = R.nearest(P.x, P.z, at, {}); }
     P.s = n.s; P.d = n.d;
     return P;
 }

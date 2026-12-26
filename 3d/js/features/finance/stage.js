@@ -152,8 +152,9 @@ export function paper(g, w, h, head, color = "#1B5E20") {
 export function line(g, label, value, y, w, { color = "#263238", hand = false } = {}) {
     g.textAlign = "left"; g.textBaseline = "alphabetic";
     g.fillStyle = "#8D6E63"; g.font = "700 12px Fredoka, Arial, sans-serif"; g.fillText(label, 14, y);
+    const room = w - 14 - 14 - g.measureText(label).width - 8;      // (what's written stays beside its label: "Bubbe Raizy (Mr. Feivish's cousin)" ran over CLIENT and off the ticket)
     g.fillStyle = color; g.font = hand ? "700 17px 'Comic Sans MS', 'Fredoka', cursive" : "800 16px Fredoka, Arial, sans-serif";
-    g.textAlign = "right"; g.fillText(value || "—", w - 14, y);
+    g.textAlign = "right"; g.fillText(value || "—", w - 14, y, room);
 }
 export function stamp(g, text, x, y, color = "#C62828", rot = -0.22) {
     g.save(); g.translate(x, y); g.rotate(rot);

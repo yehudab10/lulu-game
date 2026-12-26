@@ -129,3 +129,7 @@ The van, the town minivan and Chaverim's van (improved builds) had their taillig
 ## Slice 9: the new Lulu down on the floor keeps her skirt closed (seen by ci/bugs-money)
 On a rug (0.38 m lower than a chair) her shins slope away and the skirt hung straight down behind them: from near the ground 60 points of leg showed (the gauge allows 8). `lulu/cloth.js` lays the cloth along both shins,
 down to her ankles. `modestsit` / `modestsitnew` look at the floor too now, on the way down as well. Today's Lulu needs `ci/bugs-money` 4bb445fba for it (`person.js` shinA): land the two together.
+
+## Slice 10: no dress is an upside-down bucket (seen by ci/bugs-road)
+The bride, the detective (Inspector Pinchas too), the judge and the man in the long coat were built before the generator's A-line fix, and `aLineSkirts` only turns round a skirt of its own colour. Built again; a one-piece
+dress gets its ring at the knee in `lib_people.py` now, her legs theirs at load (`models.js › kneeOf`): without it the wider hem showed 14 points of leg when she sat (8 are allowed), now 0. Check over every model in `modestsit`.
