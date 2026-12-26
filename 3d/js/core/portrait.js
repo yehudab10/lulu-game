@@ -124,6 +124,7 @@ export function portrait(name, opts = {}) {
         pcam.position.copy(_h).addScaledVector(_f, dist); pcam.position.y += hh * 0.08;
         // (anything between the lens and her face — a porch post, the wall she stands at — is cut away)
         pcam.near = Math.max(0.02, dist * 0.62, Math.min(dist - hh * 0.55, dist - free + 0.02));
+        pcam.far = scene === ctx.scene ? 1200 : 60;      // (out of doors as far as the sky: on the open sea a face hung in a black square)
         pcam.lookAt(_h); pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
         // draw into the corner of the real canvas (so the picture gets the game's own tone mapping + colours), copy it
         // out at once, put everything back: the next frame paints over it
@@ -142,7 +143,8 @@ export function portrait(name, opts = {}) {
         const ghost = []; obj.traverse(m => { const f = m.isMesh && m.userData.selfFade; if (f && m.material === f.mat) { ghost.push(m); m.material = f.m0; } });
         // (after dark everybody who spoke was a black oval: their own little lamp, for this one picture)
         const sky = scene === ctx.scene && ctx.lights && ctx.lights.hemi, sky0 = sky ? sky.intensity : 0;
-        if (sky && ctx.atmos && ctx.atmos.night > 0.12) sky.intensity = Math.max(sky0, 2.6);
+        // (…and by day somebody in the shade of a roof or a ship was nearly one: a little of it)
+        if (sky) sky.intensity = Math.max(sky0, ctx.atmos && ctx.atmos.night > 0.12 ? 2.6 : 1.8);
         // (…and in a room with its lights down — a theater after the show, a cinema — the same)
         const room = !sky && scene.children.find(o => o.isHemisphereLight), room0 = room ? room.intensity : 0, dim = room && room0 < 1.1;
         if (dim) { _rc.copy(room.color); room.intensity = 1.9; room.color.set("#FFF1DE"); }

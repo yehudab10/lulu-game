@@ -95,6 +95,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 62. An exam passed, then the phone's clock put back a day: the desk (police, sanitation, …) said nothing at all when she came for the job, ever, until that day came round (`careers/desks.js › licence`).
 63. **A phone that doesn't store (all cookies blocked, storage full): coins she earned were gone a second later, and what she bought cost nothing.** What can't be written is kept while the page is open and written as soon as the storage takes it again (`core/save.js`; new test `savefull`). Started with the storage blocked from the first moment: the title, PLAY, walking and coins all work.
 64. A phone that took the graphics back while the game lay in the background: everything came back, but the shine in the cars' paint stayed away till the sky changed (`core/gfx.js › watchLoss`; title, road, street and room looked at before and after; check in `gfx`).
+65. A face in the dialogue box on the open sea was a dark head in a black square (nothing is drawn behind it that near, and somebody in the shade by day got no light): the sky is behind them now, and a little light on them (`core/portrait.js`; Sergeant Wasser looked at).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
