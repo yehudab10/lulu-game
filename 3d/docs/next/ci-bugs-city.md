@@ -74,6 +74,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 
 51. The golden toilet said "Good morning" at midnight, and Ima's line about the last coach home came by the phone's clock (both asked the phone what time it is) → they go by the sky outside, like everybody else.
 
+52. The neighbors' chat after a break-in: "Someone was IN THEIR HOUSE. With a pepper." (the game's own short word for the pepper spray; the same for the leaf blower and the rubber chicken) → the thing by its name.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
