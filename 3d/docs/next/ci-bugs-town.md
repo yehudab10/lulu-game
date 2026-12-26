@@ -66,9 +66,20 @@ that doesn't exist in the running game, events nobody sends.
 58. **In every room: walking towards the lens until the wall stopped it left nothing but her hair in the picture,** for as long as she stood there (at 7 of 8 places in the bar). Standing still there the lens goes round her to where there is room (`interiors/engine.js › ROOMY.pin`; not while she steers, not at the door). Test `roomcam`.
 59. **Court in Midwood: Abba's stomach stood through the front of the lectern** every time he spoke; he stands a step further back. Looked at, upright phone.
 60. **📱 The Community service page ended in "[object Object]"** for everybody who has hours to do. Test `richcrime`.
+61. **Sal Mazel, haggling:** "On the table: 12,000 · his patience: 👤👤👤 💰": the coin stood behind his patience, the faces were little busts, and out of patience it read "his patience: 💰". Price, coin, faces; with none left it says one more word and he's done. Looked at.
+62. **"⭐ Your first hitchhiker +50"** for anybody at all in her passenger seat: a cab fare, the car salesman on a test drive. Only for a hitchhiker now, still once (whoever had it keeps it). Test `earn`.
+63. **The secret of Shloime and Toby could hardly begin:** beside them outside the pizza shop she was offered the meter, a bumper or somebody's car (their own ✋ at 3 places of 81), and they sat on air at the kerb between the bumpers: the "little table" was never built. They come first now, and sit by the shop's wall at a table with one slice; the same ✋ at the makolet. Test `family` (it had only asked whether a ✋ exists).
+64. **Nobody could ever open a glovebox:** "Check the glovebox" and "Kick the bumper" stood at the same end of every parked car, and the kick won each time (0 of 30). Right behind the car it is the glovebox now, beside it the kick, at the front the hotwire. Test `robbery3` (it had run without the other one).
+65. **The junction boxes, cameras and bumpers took the ✋ from up to three metres off:** standing at the lawyer Gimpel, the stairs to the Q, a goat's rope or a shop door she was offered "flip the big switch" / "kick the bumper". They come first only right at them. Every ✋ in both towns looked at from 16 places: whatever still loses is meant to. Test `tamper`.
     The test `airport-stage3` was red on main: it started taxi rides inside a town, which no player can any more (side jobs begin on the road). The test drives in now.
     49 to 52 come from two searches through everything: places that wait for something that never comes, and a walk (flood fill, `scripts/lib/reach.js`) from the door to every ✋ of 93 rooms and 125 houses (17 rooms need a real way in and weren't walked). The rest of those rooms: every ✋ can be walked to. A third search played every ✋ of the same rooms, went out the moment coins came, back in, and once more after a reload: nothing paid twice; no "undefined", no {name} left open in any text or sign.
     For the owner to decide, not changed: on Shabbos City Hall, the DMV, the court and the Kollege are open and take coins (shops, the bank and offices are shut).
+66. **A shop's awning, a pine of the bunker lot, a tree at the Kumquat park or at a building of hers could stand between the lens and her and hide her completely** (looking along Main Street there was only awning). They are cut away now like every other tree. Tests `sweepcamera`, `bunker`, `campus`.
+67. **Reporting the three-cup man worked once:** she calls 911, is gone before the cop gets there (the title, a drive home, the other town), and for the rest of the day "Report him" did nothing and no cop made him fold any more. He starts afresh now each time she comes to town. Test `crime2`.
+68. **"Where is everybody?": the sandwich nobody picked up could not be looked at.** It is one of the clues, but Mr. Swain stands a step from it and took the ✋ wherever she stood (0 of 48 places, 20 now). Right at it, it's the sandwich. Test `missing`.
+69. **The lookalike took her 90 coins twice:** hired to be the man, and the police or the title in the middle: her coins were gone and he wanted them again. He remembers being paid now. The same for the 90 he gets to stay. And a neighbor went on asking for his ladder over her handcuffs. Test `missinglook2`.
+70. **"🌶️ No pepper spray!" in red when she put her fists up or hit:** if the other one walked off, or her fists came down, just as the finger touched the button, the tap went to the pepper spray (with some in her pocket it sprayed). That tap is the fists' now. Test `ruckustouch`. (The test `ruckus` was red on main since the traffic of Midwood was put right: a patrol car now passes just as she hits somebody, and she is arrested in the middle of the test, as she should be. The test keeps the police away now, as the crime tests do.)
+71. **One brown screen for as long as somebody talked:** in any room, using something with her back to a wall (the chair in the tea shop on Kings Highway), the camera turned to have the thing before her, into the wall and her own head, and stayed there till the last tap. It goes round to where there's room now. Test `roomcam`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -133,9 +144,9 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | coneypark |  |  |
 | connect |  |  |
 | corporate | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| crime | 25 Dec: the porch pirate by hand; cart, cups table: read only | porch pirate stays down |
+| crime | 25 + 26 Dec, 390x844: the porch pirate by hand; the cups table, the watches and the shopping cart by finger, the cart both ways and into the wall, twelve rides in a row | porch pirate stays down, 67 |
 | deadsea |  |  |
-| dealers |  |  |
+| dealers | 26 Dec, 390x844: the lot, a car's card, haggling with Sal, a test drive with the camera, the phone and a reload in the middle | 61, 62 |
 | decor | 26 Dec, 390x844, her own home with a rich save: every ✋, couch bought by finger, walls, bed, the stash | nothing wrong (29 at the door) |
 | dina | 26 Dec: a random finger through the bus, the race home, her room, stickers, nap, 390x844 and 844x390 | nothing wrong |
 | dinner | 26 Dec: its rooms only (Whatever There Is): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
@@ -146,7 +157,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | estate | 26 Dec: the list of everything she owns with a rich save; its counter in the late story in slice 3 | nothing wrong |
 | evil | 26 Dec: its rooms only (its room): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | exits |  |  |
-| family |  |  |
+| family | 26 Dec, 390x844: all six of Shloime + Toby's scenes, played to the end, four of them cut off at the title too | 63 |
 | farm | 25 Dec: Yankel's menu, bought a chick and a goat, petting | nothing wrong |
 | fedprison | 26 Dec: its rooms only (the block): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | feds | 26 Dec: read the talk with the two agents | 46 |
@@ -200,7 +211,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | memory | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | meta |  |  |
 | misrad | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| missing | 25 Dec: read; its street spots by the ✋ tours, cut off | nothing wrong |
+| missing | 26 Dec, 390x844: every ✋ of each of its days by finger, played to the end, walked out of, and arrested in the middle | 68, 69 |
 | moves |  |  |
 | multiplayer |  |  |
 | native |  |  |
@@ -238,7 +249,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | robbery | 25 Dec: the pizza till cut off by the title; the makolet's till, the rest by the ✋ tours | every robbery dead after a cut-off job |
 | roll |  |  |
 | route | 25 Dec: Mottel's menu (seen by a random player) | cases said "0 each" |
-| ruckus | 25 Dec: only through its test, plus reading | test lost a race, fixed |
+| ruckus | 26 Dec, 390x844: some 900 presses and holds at people in both towns, bare-handed and with all 18 things, knocked out, rolled, reloaded; the gym: a bout to the end, left, photographed, arrested out of it | 70 |
 | scandal | 26 Dec, by finger: three secrets, each answer, her own story and both ways back, upright and wide; read | nothing wrong |
 | seasons | 25 Dec: Friday night and Shabbos noon, door by door | five places open on Shabbos: asked |
 | secretary |  |  |
@@ -272,3 +283,5 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | wrecks |  |  |
 | yacht | 26 Dec: its rooms only (the saloon): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | yeshiva | 25 Dec: every ✋ inside, three times with other answers | nothing wrong (slice 1: stare back) |
+
+**Left open (26 Dec):** right beside a house front, looking along it, the lens can stand behind a piece of the front (some 2 of 100 looks from there): the rule that would stop it pulled the lens in five times as often for nothing. The see-through can't help: it is a wall.
