@@ -15,7 +15,7 @@ module.exports = {
   fast: "real",     // (real time, few draws: core/testclock.js › REAL)
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  query: "&enable=town,useit,foot,homes,unstuck,interiors,phone,perks,shops,jerusalem,purpose,airport,abroad,market,law,trade&abroad=il&town=jerusalem",
+  query: "&seasonDate=2026-11-18T12:00&enable=town,useit,foot,homes,unstuck,interiors,phone,perks,shops,jerusalem,purpose,airport,abroad,market,law,trade&abroad=il&town=jerusalem",
   save2d: { totalCoins: 5000, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "high" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -31,6 +31,7 @@ module.exports = {
     const pickOpt = async re => {
       const d = await toChoice(), i = d.opts.findIndex(o => re.test(o));
       if (i < 0) return { ok: false, d };
+      await t.frames(14);      // (choices don't take a finger in their first 0.3 s: core/dialog.js, a tap that hurried the words along isn't an answer)
       const r = await t.L(`(() => { const e = [...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${i}]; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
       await t.page.waitForTimeout(320);          // (a finger that comes sooner than that is still hurrying the last line along: core/dialog.js)
       await t.page.touchscreen.tap(r.x, r.y);
@@ -191,7 +192,7 @@ module.exports = {
       if (!h) return;
       await g(`(() => { const r = __interiors.room; r.lulu.obj.position.set(${h.x}, 0, ${h.z} + 0.5); r.lulu.obj.rotation.y = Math.PI; return true; })()`);
       await t.frames(30);
-      await g(`(__interiors.room.hots.find(x => x.id === "manager").action(__interiors.room), true)`);
+      await g(`(__interiors.room.use(__interiors.room.hots.find(x => x.id === "manager")), true)`);      // (through the room's own ✋: it's busy while he talks. Without that the test's next press started his talk a second time over the first)
       const d = await toChoice();
       t.check(`his menu: the halva to sell, the cases to take to Israel, just talk, not now (${d.opts.join(" | ")})`, d.opts.length === 6 && /halva/.test(d.opts[0]) && /To take: Frosted Shmakes/.test(d.opts[1]) && /Just talk/.test(d.opts[4]));
       await shots("trade-e-pinter");

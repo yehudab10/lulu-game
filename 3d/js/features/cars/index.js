@@ -84,6 +84,9 @@ function migrate() {
     //  are at home, where the driveway / kerb shows them)
     const cur = sel();
     for (const k of have) if (k !== cur && SAVE.cars[k].kind === "with") { SAVE.cars[k] = { kind: "home" }; log("repair", { key: k }); }
+    // (repair, ci/bugs-road 2026-12-26: a car she swapped out of was put down as "impounded" because ANOTHER one of hers was. Every real impound has
+    //  always said why and since when; only that mistake said neither. Nobody has such a car: it is at home. One Tuvia is on his way with comes by itself)
+    for (const k of have) { const r = SAVE.cars[k]; if (r.kind === "impound" && r.why == null && r.day == null && !(ctx.impound && ctx.impound.coming && ctx.impound.coming(k))) { SAVE.cars[k] = { kind: k === cur ? "with" : "home" }; log("repair", { key: k, was: "impound" }); } }
     // a walk that never finished (the page closed with her car parked out in a town): it's still there
     const p = SAVE.pend;
     if (p && p.key && SAVE.cars[p.key] && SAVE.cars[p.key].kind === "with" && p.at) {

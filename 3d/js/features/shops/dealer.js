@@ -28,6 +28,7 @@ import { LOT, LOT_GAP } from "./lot.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay, cardFocus } from "./card.js";
 import { REFAEL, PASS_DEALER } from "./data.js";
+import * as kit from "./kit.js";
 import { carPic } from "./carpic.js";
 import { store, saveSoon } from "../../core/save.js";
 
@@ -79,7 +80,7 @@ function lotSpot(k) {
         // (her car's whole bay: from the kerb side of the sidewalk to the back of the lot, half a gap either side)
         r: 2.1, short: "CAR",
         pos() {
-            if (!canShop() || D.busy) return null;
+            if (!canShop() || D.busy || !kit.open("dealer")) return null;       // (shut: the door says so, the cars just stand there)
             const sp = spot("lot_" + k);
             return sp && near(sp, 30) ? reach(sp, 0, 0, -6.2, 2.6) : null;
         },
@@ -95,8 +96,9 @@ const doorSpot = {
         const sp = spot("dealer");
         return sp && near(sp, 30) ? reach(sp, -3.2, 1.2, -1.2, 2.6) : null;
     },
-    label: () => "🚗 UNCLE REFAEL'S — BROWSE",
+    label: () => (kit.open("dealer") ? "🚗 UNCLE REFAEL'S — BROWSE" : `🚗 UNCLE REFAEL'S — ${kit.closedLine("dealer")}`),
     act() {
+        if (kit.shutSay("dealer")) return false;
         syncInv();
         const k = LOT.filter(x => !inv.ownedSkins.includes(x)).sort((a, b) => SKIN_SHOP[a].price - SKIN_SHOP[b].price)[0] || LOT[0];
         if (D.refael) refaelSay(pick(REFAEL.hello), 3.2);
@@ -111,7 +113,7 @@ function refaelTick(dt) {
     const sp = inTown() ? spot("dealer") : null;
     const p = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
     // (only while she's on foot nearby: a person is ~15 draw calls — the town's budget is measured driving through)
-    const want = !!(sp && p && ctx.foot && ctx.foot.active && (ctx.state === "footRun" || cardOpen()) && (sp.x - p.x) ** 2 + (sp.z - p.z) ** 2 < 45 * 45);
+    const want = !!(sp && p && (kit.open("dealer") || cardOpen() || TD.on) && ctx.foot && ctx.foot.active && (ctx.state === "footRun" || cardOpen()) && (sp.x - p.x) ** 2 + (sp.z - p.z) ** 2 < 45 * 45);
     if (!want) { dropRefael(); return; }
     if (!D.refael) {
         if (!models.npcMan) { ensureModels(["npcMan"]).catch(() => {}); return; }

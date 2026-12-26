@@ -40,8 +40,9 @@ async function talk() {
         const v = { n: fmt(TUNE.spoons), w: fmt(s.back) }, i = await choose(P.name, U.ask(TUNE.spoons), U.a.map(a => a[0].replace(/\{(\w)\}/g, (m, k) => v[k])).concat(["‹ Not now"]), o);
         if (sc.done || i < 0 || i >= U.a.length) return;
         const [, line, x] = U.a[i];
-        if ((x.cost && !pay(TUNE.spoons)) || (x.wages && !pay(s.back))) { await say(P.name, "I can see your pocket from here. It's all right. I'm here till six.", o); return; }
-        SP.p.act(i === 3 ? "panic" : "nod", 1.2); await say(P.name, line, o);
+        const due = s.paid === i ? 0 : x.cost ? TUNE.spoons : x.wages ? s.back : 0;          // (paid, and cut off before the end: not twice)
+        if (due && !pay(due)) { await say(P.name, "I can see your pocket from here. It's all right. I'm here till six.", o); return; }
+        if (due) { s.paid = i; saveSoon(); } SP.p.act(i === 3 ? "panic" : "nod", 1.2); await say(P.name, line, o);
         if (x.end === "back" && !S.crew[s.who]) { S.crew[s.who] = Object.assign(R.blank(S.played), { done: (S.ex[s.who] || []).filter(q => q !== "sold"), mood: 3 }); delete S.ex[s.who]; C.from = { x: SP.at.x, z: SP.at.z }; emit("bigshot:hire", { id: s.who, name: P.short, n: 1, back: true }); }
         react("spoons:" + x.end, x.react); S.spoons = null; saveSoon(); note("spoons", { end: x.end }); emit("bigshot:spoons", { end: x.end, name: P.short });
         setTimeout(() => ima(U.imaBack[x.end]), 5000);

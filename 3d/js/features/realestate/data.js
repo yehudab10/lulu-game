@@ -271,6 +271,8 @@ export const BANK_TEXTS = {
 };
 
 // ── tenants (stage 3): the realtor finds one; rent piles up in that home's mailbox (RENT caps it) ──
+/** "Shmerel lives here", "the Kleins live here". */
+export const does = (tn, one, many) => (/^the /i.test(tn.name) ? many : one);
 export const TENANTS = [
     { name: "Shmerel", emoji: "🎺", key: "npcMan", colors: { Top: "#6D4C41" }, line: "Rent's in the mailbox! Also I practice the shofar at 6 a.m. For Elul. It's ALWAYS Elul for me.", lines: ["Is it okay if I keep a goat? A small one. A mini-goat.", "The faucet drips in G-sharp. I've been composing."] },
     { name: "Mrs. Feigenbaum", emoji: "👵", key: "npcWoman", colors: { Top: "#8E24AA", Hair: "#BDBDBD" }, line: "Your rent, darling. Exact change. In a kugel tin. Return the tin.", lines: ["You look thin. Sit. Eat. It's YOUR house, I'm just living in it.", "I re-arranged the kitchen. It's better now. Don't argue."] },

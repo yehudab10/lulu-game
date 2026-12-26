@@ -80,6 +80,9 @@ module.exports = {
       await t.stick(0.3, -1); await t.frames(20); await t.stick(0, 0); await t.frames(4);
       const z1 = await t.game(`__it.room().lulu.obj.position.z`);
       t.check("bar: the stick walks Lulu into the room", z1 < z0 - 1, `${z0.toFixed(2)} → ${z1.toFixed(2)}`);
+      // a ✋ that has no words right now isn't there (a dried-up leak, a seat after the speeches: they said "null")
+      const mute = await t.game(`(() => { const r = window.__interiors.room, p = r.lulu.obj.position, h = { id: "mute", x: p.x, z: p.z, r: 3, pull: 9, label: () => null, action() { } }; r.hots.push(h); const a = r.findNear(); h.label = () => "words"; const b = r.findNear(); r.hots.pop(); return [a ? a.id : null, b ? b.id : null]; })()`);
+      t.check("a ✋ without words isn't offered, with words it is", mute[0] !== "mute" && mute[1] === "mute", JSON.stringify(mute));
       // Sol: free seltzer ⭐ + 3 coins (first time only)
       let w0 = await t.L(W);
       await use("bartender", "bar: Sol");

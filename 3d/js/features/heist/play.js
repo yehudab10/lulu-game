@@ -274,6 +274,8 @@ export function finish() {
 }
 /** The job's off and she's still in the bank (gave it back): the room is an ordinary bank again. */
 export function callOff(p) { K.mid = null; if (p.open) delete K.know[p.o.town]; if (p.guest) K.guest = p.guest; saveSoon(); setBags(p, 0); clear(p); }
+/** The title in the middle of it: she only dreamed it (job.js › runStart says so), but the dream is over: it stayed, and no job in any bank ever started again. */
+export function dreamed() { if (PL.p) clear(PL.p); }
 function clear(p) {
     const rt = p.rt; PL.p = null; p.film.drop(); rt.def.walkSpeed = p.walk0; if (rt.data.alarm) rt.data.alarm.intensity = 0; if (p.el) p.el.remove();
     for (const h of p.hots) if (h.id === "door" && p.doorHot) h.label = p.doorHot; if (!rt.disposed) { strip(p); tieBalloon(rt); for (const b of p.hands) b.removeFromParent(); rt.hots = p.hots; }

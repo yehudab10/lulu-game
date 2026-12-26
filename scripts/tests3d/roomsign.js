@@ -144,5 +144,12 @@ module.exports = {
     await toStreet();
     await t.frames(10);
     t.check("back outside: the road sign again (no plaque)", !/\broom\b/.test((await plaque()).cls), (await plaque()).cls);
+    // 🚨 wanted, on a phone held sideways: where the plaque stepped under the room's own sign, the small badge lay in the middle of its name
+    await step("wanted", async () => {
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.L(`import("./js/features/law/rules.js").then(m => (m.addWanted(["JAYWALKING"]), true))`); await t.frames(10);
+      await g(`ctx.interiors.wallstFund.enter(${back})`); if (!await t.until(inRoom("wallstFund"), "Chutzpah Capital", 60000)) return; await t.frames(30);
+      const b = await t.L(`(() => { const s = document.getElementById("tripLabel").getBoundingClientRect(); return [...document.querySelectorAll("#objLine .obj-badge, #objLine .obj-main > *")].filter(e => e.offsetWidth).map(e => { const q = e.getBoundingClientRect(); return Math.round(Math.min(Math.min(s.right, q.right) - Math.max(s.left, q.left), Math.min(s.bottom, q.bottom) - Math.max(s.top, q.top))); }); })()`);
+      t.check("wanted, sideways: the 🚨 keeps off the room's name", b.length > 0 && b.every(o => o <= 0), JSON.stringify(b)); await t.shot("wanted-sideways");
+    });
   },
 };

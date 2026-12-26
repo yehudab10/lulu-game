@@ -249,5 +249,7 @@ ctx.dealers = {
     tablet: openTablet, schlep,
     /** Other players' Tushlas (multiplayer / party): her configuration on our copy of the car — config.js. */
     otherKit, myCfg,
+    /** She is out in one of theirs, on trial (Sal's, a Tushla). */
+    get trying() { return !!driveDebug.T.on; },
     debug: { D, DS, LUX_AT, nearSpot, padWorld, talk, perks: perksDebug, ev: evDebug, lux: luxDebug, drive: driveDebug, sal: { salAt, cameAs } },
 };

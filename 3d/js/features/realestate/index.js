@@ -27,7 +27,7 @@ import { ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
-import { PITCH, PATTER, OFFICE, SIGNING, SOLD, MINE, PASS_SIGN, VIEWING, BASE } from "./data.js";
+import { PITCH, PATTER, OFFICE, SIGNING, SOLD, MINE, PASS_SIGN, VIEWING, BASE, does } from "./data.js";
 import { registry, S, NAMES, plateName } from "./registry.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
 import { A as ACC } from "../accounts/index.js";
@@ -42,6 +42,7 @@ import * as RN from "./rent.js";
 import { tick as partyTick, roam, P as PP, nearest as nearTen, friendDecor } from "./party.js";
 import { SHARED } from "../together/rooms.js";
 import * as SVR from "./server.js";
+import * as kit from "../shops/kit.js";
 import * as GOTO from "./goto.js";
 import "./phone.js";
 import * as VISIT from "./visit.js";
@@ -155,8 +156,8 @@ function nearest(list, key, r) {
 const signSpot = {
     r: 2.4, short: "FOR SALE",
     pos() { W.sign = canAct() ? nearest(W.listed, "sign", 2.4) : null; return W.sign ? W.sign.sign : null; },
-    label() { return W.sign ? `🪧 FOR SALE · ${fmt(valueOf(W.sign))} 💰 — VIEW` : null; },
-    act() { if (W.sign) viewing(W.sign); },
+    label() { return W.sign ? `🪧 FOR SALE · ${fmt(valueOf(W.sign))} 💰 — ${kit.open("realty") ? "VIEW" : kit.closedLine("realty")}` : null; },
+    act() { if (W.sign && !kit.shutSay("realty")) viewing(W.sign); },      // (the realtor comes over for it: not on Shabbos)
 };
 // her own front door: the key
 /** A house's doorway as foot's walk-in wants it (ap is the front step; n points to the street). */
@@ -169,7 +170,7 @@ const doorSpot = {
         if (W.door && ctx.interiors.realestateHouse && ctx.interiors.realestateHouse.warm) ctx.interiors.realestateHouse.warm();
         return W.door ? W.at : null;      // (the nearest point of its doorway strip — ci/doors)
     },
-    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} LIVES HERE — GO IN` : W.door ? "🔑 GO INTO YOUR HOUSE" : null; },
+    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} ${does(tn, "LIVES", "LIVE")} HERE — GO IN` : W.door ? "🔑 GO INTO YOUR HOUSE" : null; },
     act() { if (W.door) goIn(W.door, "owner"); },
 };
 // her mailbox
@@ -229,7 +230,7 @@ const officeSpot = {
         if (ctx.interiors.realty && ctx.interiors.realty.warm && Math.hypot(sp.x - p.x, sp.z - p.z) < 24) ctx.interiors.realty.warm();
         return sp;          // (with its axes: the ✋ reaches across the shopfront — ci/doors)
     },
-    label() { return `🏘️ ENTER ${realtorOf(townId()).firm.toUpperCase()}`; },
+    label() { const n = realtorOf(townId()).firm.toUpperCase(); return kit.open("realty") ? `🏘️ ENTER ${n}` : `🏘️ ${n} — ${kit.closedLine("realty")}`; },
     act() { enterOffice(); },
 };
 
@@ -241,7 +242,7 @@ function roadDoor(at, id) {
 }
 function enterOffice() {
     const sp = ctx.town.spot("realty");
-    if (!sp || !ctx.interiors.realty) return false;
+    if (!sp || !ctx.interiors.realty || kit.shutSay("realty")) return false;
     nameOffice(townId());
     const dr = roadDoor(sp, "realty");
     stat("reOfficeVisits");
@@ -266,7 +267,7 @@ function backOut() {
     const rec = INSIDE; INSIDE = null;
     const f = ctx.foot && ctx.foot.pos;
     if (!rec || !f) return;
-    f.set(rec.ap.x + rec.nx * 0.4, 0.05, rec.ap.z + rec.nz * 0.4);
+    f.set(rec.ap.x + rec.nx * 1.4, 0.05, rec.ap.z + rec.nz * 1.4);      // (a step down the path, as out of anybody else's house: closer, the lens sat on her back and it filled the screen)
     if (ctx.foot.obj) { ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.set(0, Math.atan2(rec.nx, rec.nz), 0); }
     if (ctx.cam && ctx.cam.snap) ctx.cam.snap();
     if (CUR.bought && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(MINE.door), 2.8);
