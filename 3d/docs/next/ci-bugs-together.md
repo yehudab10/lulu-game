@@ -95,6 +95,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 88 | Keeping watch for a friend: her line blinked for half a second, and the watch was over, the time at the post and the lookout's cut with it | not hearing from her was taken for her having gone (`partners/lookout.js › blinking`); found by playing the tests for two with a line that drops every 11 s | `crimefriends` (red, then green) |
 | 89 | Two friends run from the police and split up: with a shaky line the cops never picked one of them, and the one who was out of sight didn't get away | the count towards the split began again with every blink (`law/crew.js › hostTick`) | `partners` played with a line that drops every 11 s: 0 of 3, then 2 of 2 |
 | 90 | Dr. Lulu with a friend in her chair: "She left!" at every blink of the line, and there she sat | not hearing for half a second was leaving; now 4 s, as for the other two (`drlulu/pal.js`) | read; `drluluhands` green |
+| 91 | **Made by #79:** a warp to a friend in a town that stands at no real exit (only tests make those) left her on the road | the check asked for "not the same exit", now for "the same exit, whole laps apart" (`openworld/index.js › lapsOff`) | `drluluhands` (0 of 3, then 4 of 4) |
 
 ## Tests
 
