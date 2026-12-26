@@ -34,6 +34,8 @@ css("shops-card", `
 .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex-basis: 100%; }
 @media (min-width: 561px) { .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) { flex-wrap: nowrap; }
   .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn, .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex: 1 1 0; } }
+/* (a small phone on its side: "Test drive" and "Done" stood on two rows, over the last car) */
+@media (max-height: 460px) and (min-width: 561px) { .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) { flex-wrap: nowrap; } .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) .btn { flex: 0 1 auto; min-width: 0; } }
 .sp-head { margin: 0 2px 8px; color: #3b2140; font-size: 14px; }
 .sp-head:empty { display: none; }
 .sp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; margin-top: 4px; }
@@ -218,8 +220,8 @@ setInterval(() => {
 /** "Buy · 5 💰?" is wider than a small tile on a phone: it broke in two lines over the thing's name. Too wide → without the coin. */
 function askFit() {
     for (const em of C.card.querySelectorAll(".dp-opt em.tight")) em.classList.remove("tight");
-    // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin)
-    for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
+    // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin, but for a sale's two prices: they lay over the next card)
+    for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em, .dp-opt em:has(s)")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
 }
 function paint() {
     const card = C.card;

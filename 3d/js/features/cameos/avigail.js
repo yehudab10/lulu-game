@@ -216,13 +216,15 @@ export async function spawnAvigailWalker(opts = {}) {
 
 // ── the porch scene ──────────────────────────────────────────────────────
 // Dialogue pools (src/10-dina-nap-salon.js), assembled FRESH each visit.
+/** ("It's 2 in the afternoon", at whatever hour she really stands there) */
+function whatTime() { const h = Math.floor(ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 14) % 24; return h === 0 ? "It's midnight." : h === 12 ? "It's noon." : `It's ${h % 12} ${h < 12 ? "in the morning" : h < 18 ? "in the afternoon" : h < 21 ? "in the evening" : "at night"}.`; }
 const OPENERS = [
     { prompt: "Nobody's home! This is her cat speaking.", expr: "suspicious", rugelachIdx: 2, choices: [
         { label: "Cats can't talk.", reply: "...Meow. Dang it. Hold on, I'm getting dressed.", expr: "annoyed" },
         { label: "I see your feet under the door.", reply: "These are DECORATIVE feet. Very on-trend this season.", expr: "suspicious" },
         { label: "I brought rugelach.", reply: "WHY didn't you LEAD with that?! Door's basically open.", expr: "excited" }] },
     { prompt: "I'm not coming out. I'm in my pajamas and my FEELINGS.", expr: "dramatic", rugelachIdx: 1, choices: [
-        { label: "It's 2 in the afternoon.", reply: "Time is a SOCIAL CONSTRUCT, Lulu. So is your invitation.", expr: "smug" },
+        { get label() { return whatTime(); }, reply: "Time is a SOCIAL CONSTRUCT, Lulu. So is your invitation.", expr: "smug" },
         { label: "There's rugelach out here.", reply: "...Pajamas ARE a fashion statement. I'll be RIGHT out.", expr: "excited" },
         { label: "Same hat. Let me in.", reply: "Oh you GET it. Ugh, fine. Unlocking the door of doom.", expr: "love" }] },
     { prompt: "State your business! And NO, I did not order a salad.", expr: "suspicious", rugelachIdx: 0, choices: [

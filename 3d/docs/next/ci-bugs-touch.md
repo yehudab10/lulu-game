@@ -112,11 +112,16 @@ It presses the way out each time and must be walking again. Whoever moves about 
 98. Controller and keyboard: ○ / Esc did nothing on a bench, a bus stop, a swing or the see-saw, while it gets her up from every seat indoors. It does outdoors too (`useit/index.js`, `useit/play.js`; check in `useit`).
 99. **A talk with more answers than an upright phone can show (Mottel, Mordy, the ride builder): "Not now" was under the fold.** The box stays as low as it was; the way out is held at its foot, the other answers scroll behind it (`core/dialog.js`; check in `dialoglong`, by finger and by controller).
 100. **The smallest phones upright (320×568): in the clothes shop and in a shop with a few perks running, Buy or Try it on was cut and Done lay under the edge.** They keep to the foot of every such card, the shelves scroll behind them (`decor/picker.js`; check in `market`).
+101. **She sat down and the seat faded away under her**: the rule that clears what stands between the lens and her also took the very chair or sofa she was on (pizza shop, bakery, courthouse, the flats on Wall Street), and she squatted over its shadow. Seen from the front or the side her seat stays now; from behind it still clears (`interiors/engine.js seatNow`; check in `highlifeplaces`).
+102. **The four Wall Street flats: she did not sit ON the sofa.** It is solid and pushed her off its own seat, by the loveseat onto nothing at all; and the stick slid her about the room sitting. She sits on it, and the stick or ○ gets her up (`wallst/penthouse.js`; `highlifeplaces`). A script then sat her down on every seat of every room and measured what is under her: 68 seats, all right but these four.
+103. Jerusalem, clapping along with the busker, on a phone: the song's name lay on the ✋ she claps with, and held upright the row ran off both sides of the screen. The name goes over the claps and the row stands above the buttons, both ways round (`jerusalem/do.js`; check in `jlmdo`).
+104. Kilometer 101 (Israel): 🚪 LEAVE and ○ took her out of the door and stood her at the same counter again, every time; only the van's own spot got her away. LEAVE asks where to, like the van does (or offers her rented car), on Shabbos too; "Not now" and she stays (`km101/index.js`; `interiors/engine.js`: a room's `beforeLeave` can say she's staying; check in `km101`).
 Also played with a real finger: holding ✋ at a prank in town (the button goes away under the finger, the hold counts): fine, new test `tampertouch`.
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
 ## Seen, not a bug / not reproduced
+- Typing on a phone whose keyboard makes the page itself shorter (some Android browsers): bug note, save code, Notes app, plaque, yacht name keep the finger's field in view and what was typed, both ways round. Only on a phone's side the box for a save code is under the card's buttons then; pasting works. Left.
 - Tablet upright, two long speech bubbles up and a news line arrives: it can lie over a corner of the older bubble for the few seconds it stays (no free place within reach of its speaker). Left.
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
 - Kilometer 101, LEAVE does nothing: only when a test puts her there from a street at home (the van asks "Where to?" by `ctx.abroad.at`). A real visit always has it.
@@ -124,6 +129,8 @@ Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a t
 - `km101` "no bubble on the belt" (measured in the frames right after the phone was turned), `misradarrive` (the test holds a key the whole way; it's let go when the app is put away): the interruption, not the game.
 - `playershop`, an error at the counter: only when a script opens the room without a shop; her own and a friend's door always say whose it is.
 - `multiplayer` (one look after 0.8 s of real time), `partyclock` (10.1 ms, the limit is 10): a busy machine with four games on it. `partyclock` is played again.
+- Memory (an iPhone closes a tab that grows too big): four rounds through all seven towns and three laps of the highway: script memory grows about 1 to 4 MB a round, pictures and shapes stay level. Nothing piles up.
+- Code an iPhone wouldn't understand: the page needs iOS 16.4 (its module map) and says so on an older one; everything newer than that is asked for first, with another way beside it. By reading, not on a phone.
 
 ## Every feature: played how, what was found
 Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a script with a player's interruptions in it, not by hand. An empty row is not played yet.

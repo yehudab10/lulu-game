@@ -135,6 +135,7 @@ css("careersRing", `
 #careersRing.hit svg .trk { stroke: #66BB6A; } #careersRing.miss svg .trk { stroke: #EF5350; }
 #careersRing .wr { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font: 800 14px system-ui, sans-serif; color: #fff;
   text-shadow: 0 1px 3px rgba(0,0,0,.6); letter-spacing: .04em; }
+@media (max-aspect-ratio: 1/1) { body.touch #careersRing { bottom: calc(25% + env(safe-area-inset-bottom)); } }      /* (over the walk stick: "WRAP 2 / 3" lay behind it) */
 #careersSheet { position: fixed; right: max(14px, env(safe-area-inset-right)); top: 18%; width: 168px; z-index: 29; pointer-events: none;
   opacity: 0; transform: translateY(-12px) rotate(3deg); transition: opacity .25s ease, transform .25s ease; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
 #careersSheet.on { opacity: 1; transform: translateY(0) rotate(2deg); }

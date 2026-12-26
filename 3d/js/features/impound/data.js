@@ -121,8 +121,8 @@ export const TOW = {
 
 export const TL = {
     // one line, the same everywhere: the Map, the objective line, the lot, City Hall, 📞 (only {fee} / {where} / {car} change)
-    where: "{car} is at the {where} impound. Pay {fee} and Tuvia brings it to you.",
-    whereShort: "at the {where} impound · {fee} 💰 and Tuvia brings it",
+    where: "{car} is at {where}. Pay {fee} and Tuvia brings it to you.",
+    whereShort: "at {where} · {fee} 💰 and Tuvia brings it",
     coming: "🚛 Tuvia's bringing your {car}", comingSub: "stay on foot — he'll find you",
     comingDrive: "get out anywhere — he'll find you",
     comingRow: "on Tuvia's truck — coming to you",

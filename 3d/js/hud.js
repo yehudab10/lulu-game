@@ -526,6 +526,7 @@ export function hideBanner() {
 }
 /** A fresh start (new run): forget queued banners / waiting toasts and the current banner. */
 export function clearNotices() {
+    SG.place = null;            // ("WELCOME TO MANHATTAN" hung over her own porch: quit there, PLAY at home)
     NT.bq.length = 0;
     NT.waiting.length = 0;
     NT.cur = null;
@@ -982,7 +983,7 @@ export function fitHud() {
     const s = id => document.getElementById("slot-" + id);
     if (OB.phone && innerWidth > innerHeight) keepClear(document.querySelector("#hud .hud-br"), ["#objLine:not(.empty)"]);
     else { const br = document.querySelector("#hud .hud-br"); if (br && br.dataset.fitDy) { br.dataset.fitDy = 0; br.style.translate = ""; } }
-    keepClear(s("left"), TOPS);
+    keepClear(s("left"), TOPS.concat("#banner.side:not(.hidden)"));          // (a town's WELCOME docked there: it lay on the top of a text, "Your license is SUSPENDED" with no sender)
     keepClear(s("right"), TOPS.concat("#slot-left > *", "#radioBtn .rb-nm", "#phoneBtn .lp-key"));          // (the station's name and the pad's L3 hang below their buttons: "DISTRACTED 2×" lay on them)
     tuckWords(s("right"));          // (…and where there is no room below them, the small words step aside)
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
@@ -1043,6 +1044,15 @@ function dockPrompt(slot) {
             slot.style.bottom = Math.round(Math.max(8, innerHeight - st.getBoundingClientRect().bottom + 4)) + "px";
             slot.dataset.dock = "drive";
             return;
+        }
+    }
+    // (no ✋ just now, but other buttons down there — the helicopter's VIEW: beside those, in the same row. Lifted over them, "Stick: hold it over the H" lay on the H)
+    if (pill && b.classList.contains("touch") && b.classList.contains("onfoot") && innerWidth > innerHeight && st && shownEl(st) && !(hand && shownEl(hand))) {
+        const B = [...document.querySelectorAll("#touchExtra > *, #touch .tbtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(r => r.left > from && r.bottom > innerHeight * 0.75), to = Math.min(...B.map(r => r.left)) - 10;
+        if (B.length && to - from >= DOCK_MIN) {
+            pill.style.maxWidth = to - from + "px"; pill.style.whiteSpace = "normal"; pill.style.fontSize = pill.offsetHeight > 64 ? "14px" : "";
+            slot.style.left = "auto"; slot.style.transform = "none"; slot.style.right = Math.round(innerWidth - to) + "px"; slot.style.bottom = Math.round(Math.max(8, innerHeight - Math.max(...B.map(r => r.bottom)) + 2)) + "px";
+            slot.dataset.dock = "1"; return;
         }
     }
     if (!pill || !hand || !shownEl(hand) || hand.getBoundingClientRect().left - 10 - from < DOCK_MIN) {
