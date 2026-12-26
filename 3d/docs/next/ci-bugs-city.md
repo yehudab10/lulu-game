@@ -93,6 +93,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 63. The pose job in Times Square: a touch on ☰ (or on "Keep playing") during "three, two, one" struck the pose, a spoiled picture → only touches on the picture count. Check in `timessqhustle`.
 64. From the helicopter over Manhattan the tunnels' roads lay on the river, dark, out to the haze (seen by hunter 5) → the river is whole from the air. Check in `choppercloud` reads the picture.
 65. Whoever flew into Manhattan and then joined a friend at home in Midwood was put down 468 km from her (since December 25: Manhattan stands at no exit, and its street's metre was counted as 33 laps) → she lands beside her. Check: `doorexits-friends`, red in the night run, green again.
+66. After a flight or a train ride straight from one town into another (Manhattan, Coney) the map had "you are here" anywhere on the loop, and the pins' distances were off: her street's own metre was taken for the highway's → she is where she left the road, Midwood's exit. The root of 65. Check in `choppercloud`.
 
 ## Seen, not fixed
 
