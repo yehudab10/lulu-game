@@ -74,6 +74,8 @@ presses anything at the wrong moment, and the game's own test stories played aga
 64. On stage in the Potato Cellar upright, her jokes lay on WALK OFF (`broadway/play.js`).
 65. **⚠️ The travel card ("Israel · Ben Gurion") could stay over everything for good**: when somebody else took her out of the trip in that second (a friend's host starting the game), nobody lifted it any more, and there's no pausing under it. The plane's, the elevator's and the Q's cards clean up when they are left early, and a room that has finished loading late doesn't pull her out of where she is by then (`abroad/kit.js`, `ilhotel/stays.js`, `qtrain/engine.js`; check in `unstuckbetween`). Found by the restless finger.
 66. In the middle of something in a room (a film, a mirror, a lane of bowling) LEAVE was shown and did nothing, now and then right under the button that does ("GET UP"). There only that thing's own way out is shown (`interiors/engine.js › canLeave`; check in `waysout`).
+67. A dog of hers lay down before the closet's mirror, over the shoes and tights she was choosing: it waits outside the picture (`pets/rooms.js`; check in `clothes`).
+68. Hanging a picture on a phone: the stick stood under the buttons (it was meant to be hidden; the rule had a wrong name) (`gallery/hang.js`; check in `gallery`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
