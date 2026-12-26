@@ -76,6 +76,8 @@ that doesn't exist in the running game, events nobody sends.
     For the owner to decide, not changed: on Shabbos City Hall, the DMV, the court and the Kollege are open and take coins (shops, the bank and offices are shut).
 66. **A shop's awning, a pine of the bunker lot, a tree at the Kumquat park or at a building of hers could stand between the lens and her and hide her completely** (looking along Main Street there was only awning). They are cut away now like every other tree. Tests `sweepcamera`, `bunker`, `campus`.
 67. **Reporting the three-cup man worked once:** she calls 911, is gone before the cop gets there (the title, a drive home, the other town), and for the rest of the day "Report him" did nothing and no cop made him fold any more. He starts afresh now each time she comes to town. Test `crime2`.
+68. **"Where is everybody?": the sandwich nobody picked up could not be looked at.** It is one of the clues, but Mr. Swain stands a step from it and took the ✋ wherever she stood (0 of 48 places, 20 now). Right at it, it's the sandwich. Test `missing`.
+69. **The lookalike took her 90 coins twice:** hired to be the man, and the police or the title in the middle: her coins were gone and he wanted them again. He remembers being paid now. The same for the 90 he gets to stay. And a neighbor went on asking for his ladder over her handcuffs. Test `missinglook2`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -207,7 +209,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | memory | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | meta |  |  |
 | misrad | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| missing | 25 Dec: read; its street spots by the ✋ tours, cut off | nothing wrong |
+| missing | 26 Dec, 390x844: every ✋ of each of its days by finger, played to the end, walked out of, and arrested in the middle | 68, 69 |
 | moves |  |  |
 | multiplayer |  |  |
 | native |  |  |
@@ -245,7 +247,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | robbery | 25 Dec: the pizza till cut off by the title; the makolet's till, the rest by the ✋ tours | every robbery dead after a cut-off job |
 | roll |  |  |
 | route | 25 Dec: Mottel's menu (seen by a random player) | cases said "0 each" |
-| ruckus | 25 Dec: only through its test, plus reading | test lost a race, fixed |
+| ruckus | 26 Dec, 390x844: some 900 presses and holds at people in both towns, bare-handed and with all 18 things, knocked out, rolled, reloaded; the gym: a bout to the end, left, photographed, arrested out of it | nothing wrong (25 Dec: its test lost a race) |
 | scandal | 26 Dec, by finger: three secrets, each answer, her own story and both ways back, upright and wide; read | nothing wrong |
 | seasons | 25 Dec: Friday night and Shabbos noon, door by door | five places open on Shabbos: asked |
 | secretary |  |  |
