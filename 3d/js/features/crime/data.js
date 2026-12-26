@@ -190,7 +190,7 @@ export const LINES = {
         start: ["One second! ONE SECOND!", "Hazards on. Totally legal."],
         honk: ["*HONK*", "*HOOONK*", "MOVE IT!", "Lady, the HAZARDS aren't a permit!", "One second my foot!"],
         order: "🍕 The order's ready — the counter guy brings it out",
-        done: "{name} — {n} cars held up",
+        done: "{name} — {n} held up",
         legal: ["🚓 \"…hazards are on. Carry on.\"", "🚓 *shrugs at the hazards* — it's Midwood."],
         capped: "🅿️ Nobody honks anymore. The whole block knows your car by now — they just go round.",
     },

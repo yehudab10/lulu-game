@@ -119,4 +119,7 @@ a black-sky light with hard shadows. Risks: length (keep the way there under 60 
 - **A friend's paint:** on the ground a friend sees the owner's own rocket once she has climbed in, if nothing is about to fly. Beside her as a guest they never see it change.
 - **`connect/tales.js`** has no `quiet()` for a tale, so the trip is told through doors with a `when` and not the way other news travels.
 - **The moon** (section 12) is a plan only. Nothing of it is in the code.
-- **Not ours, seen while landing (2026-12-26):** `together` is red on plain main (65cf69859 … 780da4aa6) the same way as with SCHLEP-X in it: "riding before the exit", "she hopped in the moment her friend drove off: she's still in the seat" and what follows from it. For `ci/bugs-together`.
+- **The full run of 2026-12-26 (51964800488, 71543968e, the first with SCHLEP-X on), read against the day before (51809942197):** every `space*` file green; 25 other files newly red. On 598c6c488, on one machine, 18 of them pass with SCHLEP-X on; the other seven are red with `SWITCH.on = false` too, so not ours, open for the bug hunters:
+  - `bankline`: "B is out of the split", nobody is paid the take · `doorexits-friends`: B joins A from a Manhattan room and stands 468 km from the door · `houseswalk`: lakewood Goldberg / Lipschitz, the armchair's prompt is the zeidy's / the chicken's · `nudnikcaught`: "he gets her: it's gone for good" · `ruckusfly`: throws (reading 'pos' of null) · `abroadjoin`: the friend's scooter in Tel Aviv never shows
+  - `friendsswitch`: now and then ("A's first game: it can start"), red and green on the same code, with SCHLEP-X on and off
+  - `together` was red on main before the landing; green since d54b36cdb.

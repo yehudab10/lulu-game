@@ -98,7 +98,7 @@ export const L = {
     // ✋ on duty: a greeting the first time, then their own lines
     hello: ["Shalom! Need something? Directions? Water? We have SO much water.", "Hi! You look lost. Everybody looks lost here. It's the stone.",
         "Shalom! Yes, it's heavy. No, you can't try it on."],
-    duty: ["We're on until six. Then falafel. Then sleep for a week.", "My mother called twice already. It's eleven in the morning.",
+    duty: ["We're on until the next two come. Then falafel. Then sleep for a week.", "My mother called twice already. This hour.",
         "Drink water. Everyone tells you that because it's TRUE.", "Tourists ask if we're bored. We're nineteen. We're always bored AND tired.",
         "Best part of this corner? The bakery. Worst part? Also the bakery. I can smell it ALL day."],
     off: {
