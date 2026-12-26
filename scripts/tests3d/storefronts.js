@@ -51,6 +51,9 @@ module.exports = {
         for (const f of fr) count[f.s] = (count[f.s] || 0) + 1;
         console.log(`   STOREFRONTS ${id}`, JSON.stringify(count));
         t.check(`${id}: every front has a door + a façade point`, fr.every(f => f.door && (f.facade || f.landmark)), JSON.stringify(fr.filter(f => !f.door || !(f.facade || f.landmark)).slice(0, 3)));
+        // (Kings Hwy runs slanted, and its shops stood outside every wall the lens knows: with her back to one, the camera was inside it and she was gone)
+        const bare = JSON.parse(await g(`JSON.stringify(ctx.storefronts.fronts().filter(f => { if (!f.door) return false; for (let a = 0; a < 16; a++) if (ctx.foot.debug.camSolid(f.door.x + Math.sin(a * Math.PI / 8) * 5, f.door.z + Math.cos(a * Math.PI / 8) * 5)) return false; return true; }).map(f => f.name))`));
+        t.check(`${id}: every shop is a wall to the lens behind her`, bare.length === 0, bare.join(", "));
         if (id === "midwood") t.check("midwood: Brooklyn Kollege's registrar has a door too (a landmark)", fr.some(f => f.landmark === "college" && f.s === "open"));
         if (id === "midwood") t.check("midwood: the long Avenue M front is kept for the bowling alley (COMING SOON: EAST MIDWOOD LANES)", fr.filter(f => f.bowl).length >= 4, String(fr.filter(f => f.bowl).length));
         const sc = await g(`ctx.town.debug.S.T.signs.scale`);
