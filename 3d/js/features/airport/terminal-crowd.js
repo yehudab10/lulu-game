@@ -207,15 +207,18 @@ export class Crowd {
         camera.updateMatrixWorld();
         _f.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
         const cx = camera.position.x, cz = camera.position.z;
-        const vis = [];
+        const vis = [], close = [];
         for (const a of this.agents) {
             _sph.center.set(a.x, 0.9, a.z); _sph.radius = 1.2;
             a.onScreen = _f.intersectsSphere(_sph);
             if (!a.onScreen) continue;
-            a.cd = Math.hypot(a.x - cx, a.z - cz) - (a.named ? 100 : 0);
+            const near = Math.hypot(a.x - cx, a.z - cz); a.cd = near - (a.named ? 100 : 0);
+            // (whoever stands right at the lens is drawn whole: the named ones, however far off, came first and used up the places — at JFK's
+            //  customs four people without a face or arms stood in the front of the picture)
+            if (near < 8 && !a.named) close.push(a);
             vis.push(a);
         }
-        vis.sort((p, q) => p.cd - q.cd);
+        vis.sort((p, q) => p.cd - q.cd); close.sort((p, q) => p.cd - q.cd); close.length = Math.min(close.length, 4);
         for (const r of Object.values(this.rigs)) r.begin();
         this.lod.begin();
         let full = 0, nb = 0;
@@ -224,7 +227,8 @@ export class Crowd {
             if (lie) _e.set(-Math.PI / 2, a.ry, 0, "YXZ"); else _e.set(0, a.ry, 0, "XYZ");
             _q.setFromEuler(_e);
             _m.compose(_v.set(a.x, a.y, a.z), _q, _s.setScalar(a.scale));
-            if (full < this.fullMax || a.named) {
+            a.whole = full < this.fullMax || !!a.named || close.includes(a);
+            if (a.whole) {
                 const rig = this.rigs[a.look], i = rig ? rig.add(a, a.colors) : -1;
                 if (i >= 0) { full++; this.posePerson(rig, i, a); }
             } else {
