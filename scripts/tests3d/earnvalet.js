@@ -38,6 +38,8 @@ module.exports = {
       t.check(`…✋ VALET — ${VP0} A CAR (5 TONIGHT)`, new RegExp(`VALET — ${VP0}`).test(await label() || ""), await label());
       await t.shot("podium");
       t.check("the stand between the lens and her is cut away (a black box on a phone held upright)", await g(`${VA}.debug.VA.podium.children[0].material.userData.seeThrough === "all"`));
+      { const d = await g(`Math.hypot(ctx.foot.pos.x - (${p.x}), ctx.foot.pos.z - (${p.z}))`);
+        t.check("the stand is solid: put in the middle of it, she steps out of it", d > 0.45, d.toFixed(2)); }
       t.check("a guest's car pulls up", await g(`${VA}.bringCar()`) && !!(await g(`${VA}.car`)));
       const c = await g(`${VA}.car`);
       await at(c.x + 1.2, c.z + 1.2); await t.frames(4);

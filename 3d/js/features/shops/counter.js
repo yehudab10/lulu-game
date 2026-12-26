@@ -21,6 +21,7 @@ import { ITEMS as ITEMS_ } from "../garage/data.js";
 import { MAKOLET, BLACK, STOCK } from "./data.js";
 import * as kit from "./kit.js";
 import { shelf, serve } from "./goods.js";
+import { solidProps, along } from "../town/props.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const inTown = () => !!(ctx.town && ctx.town.active);
@@ -159,6 +160,7 @@ function keeperSay(id, text, sec = 2.8, opts = undefined) { const k = K[id]; if 
 const S = { id: null, cam: null };
 const R = { id: null, rack: null, table: null, group: null };
 const tableMat = { makolet: new THREE.MeshStandardMaterial({ color: "#ECEFF1", roughness: 0.6 }), black: new THREE.MeshStandardMaterial({ color: "#5D4037", roughness: 0.8 }) };
+const rackSolid = solidProps();       // (the counter is solid: she walked straight through it)
 const tableGeo = new THREE.BoxGeometry(1, 1, 1);
 function rackShow(id, f) {
     if (R.id === id && R.group) return;
@@ -176,10 +178,12 @@ function rackShow(id, f) {
     g.rotation.y = Math.atan2(f.n[0], f.n[1]);       // (the tags face the street, where she stands)
     ctx.scene.add(g);
     Object.assign(R, { id, rack, table: tb, group: g });
+    rackSolid.set(id, along(f.stand.x, f.stand.z, f.n[1], -f.n[0], w, 0.25));
 }
 function dropRack() {
     if (R.group) ctx.scene.remove(R.group);
     if (R.rack) R.rack.dispose();
+    rackSolid.clear();
     Object.assign(R, { id: null, rack: null, table: null, group: null });
 }
 

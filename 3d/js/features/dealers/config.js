@@ -91,17 +91,18 @@ css("dealers-config", `
 .tsl-sub { text-align: center; font-size: 13px; color: #5C5E62; margin-bottom: 10px; }
 .tsl-specs { display: flex; justify-content: center; gap: 22px; margin: 4px 0 12px; flex-wrap: wrap; }
 .tsl-specs div { text-align: center; } .tsl-specs b { display: block; font-size: 22px; font-weight: 500; } .tsl-specs small { font-size: 11px; color: #5C5E62; }
-.tsl-g { text-align: left; margin: 10px 0 2px; font-size: 12px; font-weight: 700; color: #5C5E62; letter-spacing: .08em; text-transform: uppercase; }
+.tsl-g { text-align: left; margin: 10px 0 6px; font-size: 12px; font-weight: 700; color: #5C5E62; letter-spacing: .08em; text-transform: uppercase; }
 .tsl-g span { font-weight: 400; text-transform: none; letter-spacing: 0; color: #171A20; margin-left: 6px; }
 .tsl-opts { display: flex; flex-wrap: wrap; gap: 8px; }
 #screenCard.tsl-card .tsl-opts .btn { width: auto; flex: 0 0 auto; margin: 0; display: inline-flex; align-items: center; }
 .tsl-opts .btn { min-height: 0; padding: 7px 12px; font-size: 13px; background: #F4F4F4; color: #171A20; border: 2px solid transparent; border-radius: 8px; box-shadow: none; font-weight: 500; }
 .tsl-opts .btn.on { border-color: #3E6AE1; background: #FFFFFF; }
 .tsl-opts .btn.focus { outline: 3px solid #3E6AE1; outline-offset: 2px; }
+#screenCard.tsl-card .btn { scroll-margin: 40px 0 84px; }          /* (the one picked isn't half under the fade over the buttons) */
 .tsl-opts .btn i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -4px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
 .tsl-opts .btn em { font-style: normal; color: #5C5E62; margin-left: 6px; font-size: 12px; }
 .tsl-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 14px; border-top: 1px solid #E4E6EA; padding-top: 10px; }
-.tsl-sum span { font-size: 13px; color: #5C5E62; } .tsl-sum b { font-size: 26px; font-weight: 500; }
+.tsl-sum span { font-size: 13px; color: #5C5E62; } .tsl-sum b { font-size: 26px; font-weight: 500; white-space: nowrap; }
 .tsl-msg { font-size: 13px; color: #3E6AE1; min-height: 18px; margin-top: 4px; text-align: center; }
 .tsl-post { font-size: 12px; color: #5C5E62; text-align: center; margin-top: 4px; }
 #screenCard.tsl-card .menu { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -110,7 +111,7 @@ css("dealers-config", `
 #screenCard.tsl-card .menu .btn.secondary { background: #F4F4F4; color: #171A20; }
 @media (max-width: 560px) { .tsl-model { font-size: 26px; } #screenCard.card.tsl-card { padding: 14px 12px 10px; } .tsl-specs { gap: 14px; } .tsl-specs b { font-size: 18px; } }
 @media (max-height: 480px) { #screenCard.card.tsl-card { padding: 8px 14px 6px; } .tsl-model { font-size: 22px; margin: 0; } .tsl-sub { margin-bottom: 2px; font-size: 12px; } .tsl-specs { margin: 2px 0 4px; }
-  .tsl-specs b { font-size: 16px; } .tsl-g { margin: 4px 0 1px; } .tsl-opts .btn { padding: 4px 9px; font-size: 12px; } .tsl-sum { margin-top: 6px; padding-top: 5px; } .tsl-sum b { font-size: 20px; } .tsl-post { display: none; } }
+  .tsl-specs b { font-size: 16px; } .tsl-g { margin: 4px 0 6px; } .tsl-opts .btn { padding: 4px 9px; font-size: 12px; } .tsl-sum { margin-top: 6px; padding-top: 5px; } .tsl-sum b { font-size: 20px; } .tsl-post { display: none; } }
 /* lookpass4: the car you're building, on the screen — its picture in the paint / wheels / interior picked (each look drawn
    once: core/thumbs.js); sideways the car + the price on the left, the options on the right; Order pinned at the foot */
 .tsl-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 24px; align-items: start; }

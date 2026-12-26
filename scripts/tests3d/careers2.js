@@ -90,6 +90,8 @@ module.exports = {
       t.check(`…he asks, three picked answers + "Not now" (${JSON.stringify(o).slice(0, 140)})`, (o.length === 4 || (o.length === 5 && /💵/.test(o[3]))) && /Not now/.test(o[o.length - 1])          /* (some have a fee to offer besides) */);
       t.check("…his own face in the box", await t.L(`!!document.querySelector("#dialog .dlg-face")`));
       await t.frames(SHOTS ? 40 : 4);
+      const gone = await g(`__interiors.room.people.filter(q => q.p && q.p.obj.visible && q.p.obj.userData.fadedNow).map(q => q.id)`);
+      t.check("nobody in her window's picture is see-through (one was all eyebrows and arms)", !gone.length, gone.join(", "));
       await shots("line-ask");
       // answer the first one by hand (whatever is first), the rest forced "well"
       await t.L(`(() => { const b = document.querySelector("#dialog .opt"); b.click(); b.click(); return true; })()`);

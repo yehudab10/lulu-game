@@ -337,7 +337,8 @@ function snap() {
 
 // ── the cell: escape / bail / lawyer / court ─────────────────────────────
 function cellShot() {
-    J.shot.set(V(-0.9, 1.75, 5.4), V(0.25, 1.25, -1.9), 50);
+    // (from further left the lock on the gate hung right across her face)
+    J.shot.set(V(0.15, 1.75, 5.4), V(innerWidth < innerHeight ? 0.12 : 0.45, 1.25, -1.9), 50);
 }
 async function cellPhase(f) {
     st.phase = "cell";
@@ -793,7 +794,8 @@ function animate(dt) {
     }
     cellTick(dt, j);          // (🔗 partners in the cell — crew.js)
     const portrait = window.innerWidth < window.innerHeight;
-    frameFor(j.set.camera, H.screenOpen() ? (portrait ? 1 : 1) : 0);
+    // (serving time on a phone's side: the plaque, its bar and the line under it took the top half, and what she said lay right across her)
+    frameFor(j.set.camera, H.screenOpen() ? 1 : 0, pose.who === "serve" && !portrait && window.innerHeight < 500 ? 0.22 : 0);
     j.shot.update(dt);
     UI.updateBubbles(j.set.camera);
 }

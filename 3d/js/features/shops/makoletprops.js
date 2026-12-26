@@ -14,9 +14,11 @@ import { ctx, on, addActor } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { tween } from "../../core/tween.js";
 import { addUse, useAt, facing, footF } from "../useit/index.js";
+import { solidProps, along } from "../town/props.js";
 
 const VIS = 45, REACH = 1.6, COIN = 1;
 const M = { key: "", g: null, lid: null, freezer: null, gumball: null, actor: null };
+const solid = solidProps();        // (she walks round the freezer, never through it)
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 /** A box / cylinder with one colour, placed — for merging. */
@@ -66,15 +68,17 @@ function build(sp) {
     M.freezer = { x: fx - ix * 1.0, z: fz - iz * 1.0, px: fx, pz: fz };
     M.gumball = { x: gx - ix * 0.75, z: gz - iz * 0.75, px: gx, pz: gz };
     M.g = g; M.hinge = hinge; M.knob = knob;
+    M.solid = [...along(fx, fz, sp.ux, sp.uz, 1.2, 0.34), [gx, gz, 0.16]];
     return g;
 }
-function clear() { if (M.g) { M.g.removeFromParent(); M.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); } M.g = null; M.key = ""; M.freezer = M.gumball = null; }
+function clear() { if (M.g) { M.g.removeFromParent(); M.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); } solid.clear(); M.g = null; M.key = ""; M.freezer = M.gumball = null; }
 
 function tick() {
     const T = ctx.town, sp = T && T.active && T.spot ? T.spot("makolet") : null;
     if (!sp || !ctx.scene) { if (M.g) clear(); return true; }
     const key = `${T.id}:${sp.x.toFixed(1)}:${sp.z.toFixed(1)}`;
     if (key !== M.key) { clear(); M.key = key; ctx.scene.add(build(sp)); }
+    solid.set(key, M.solid);
     const her = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
     M.g.visible = !!her && Math.hypot(her.x - sp.x, her.z - sp.z) < VIS;
     return true;
