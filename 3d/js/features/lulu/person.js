@@ -283,9 +283,10 @@ export class LookPerson extends Person {
             // (the dip between the knees: the middle of the cloth on top sinks a little — straight down)
             const D = this.bones.LapD; if (D) D.position.add(_dip.set(0, -Math.cos(a), -Math.sin(a)).multiplyScalar(0.075 * k));
             // (past the knee: turned back to hang straight down, a little in at the sides and front-to-back)
-            // (… and out in front of the shins, a hand forward of the knees)
+            // (… and out in front of the shins, a hand forward of the knees — on the floor itself they slope away: the hem goes with them, or
+            //  they came straight through it)
             const H = this.bones.Hem;
-            if (H) { const p0 = H.userData.p0 || (H.userData.p0 = H.position.clone()); poseBone(H, a); H.scale.set(1 - 0.22 * k, 1 + 0.4 * k, 1 - 0.36 * k + 0.6 * up);
+            if (H) { const p0 = H.userData.p0 || (H.userData.p0 = H.position.clone()); poseBone(H, a - (cr ? 0 : (this.shinA || 0) * k)); H.scale.set(1 - 0.22 * k, 1 + 0.4 * k, 1 - 0.36 * k + 0.6 * up);
                      H.position.set(0, -Math.sin(a), Math.cos(a)).multiplyScalar(0.05 * k - 0.03 * up).add(p0).add(_dip.set(0, Math.cos(a), Math.sin(a)).multiplyScalar(-0.13 * k - 0.05 * up)); }
             // (her thighs fold away under it, from the first moment: nothing to come out behind, beside or below — core/lap.js' way)
             for (const n of TUCKS) { const b = this.bones[n], w = 1 - 0.92 * Math.min(1, k * 8); if (b) b.scale.set(w, 1, w); }
@@ -577,7 +578,7 @@ export class LookPerson extends Person {
         if (this.airK > 0 && !o.sit && !o.dance) { const u = this.airU == null ? 0 : this.airU; legs = set2(_legs, -0.95, 0.35); const a = -1.6 - 0.9 * u, z = 0.9 - 0.6 * u; armL = set2(_armL, a, z); armR = set2(_armR, a, -z); airW = this.airK; }
         let knee = 1.4;
         if (o.sit && !o.dance && !o.air) { const f = this.lowSeat(o.seatDrop || 0); legs = set2(_legs, -f.thigh, -f.thigh); knee = f.knee; }
-        if (o.sit && legs) this.lapA = -legs[0]; else if (this.sitK < 0.01) this.lapA = 1.4;          // (getting up from a low seat: the skirt comes up from where it lay)
+        if (o.sit && legs) { this.lapA = -legs[0]; this.shinA = Math.max(0, this.lapA - knee); } else if (this.sitK < 0.01) { this.lapA = 1.4; this.shinA = 0; }          // (getting up from a low seat: the skirt comes up from where it lay)
         const jw = this.airK > 0 && !o.sit && !o.dance ? airW : 1, jumping = this.airK > 0 && !o.sit && !o.dance;
         if (legs) {
             poseBone(B.ThighL, legs[0], 0, 0, jw); poseBone(B.ThighR, legs[1], 0, 0, jw);

@@ -69,6 +69,8 @@ export function loadCard(i) {
     emit("arcade:card", { coins: L.coins, credits: L.credits });
     return true;
 }
+/** Shabbos came in while she's inside: what's running ends, nothing new begins. */
+const resting = rt => { if (A.force.open != null || !holyNow()) return false; rt.bubble(LINES.closedShabbos, rt.lulu.obj, 3.4); return true; };
 /** A game's credits off the card. → true if paid */
 export function payGame(game) {
     const G = ALL[game];
@@ -120,7 +122,7 @@ function challengeHere(m) {
 }
 async function playCab(rt, m) {
     const G = ALL[m.cab.game];
-    if (!G || busy()) return;
+    if (!G || busy() || resting(rt)) return;
     if (npcAt(m.cab.id)) { const q = V.people[m.cab.id]; rt.bubble(pick(LINES.videoWatch), q.p.obj, 2.6); return; }
     const f = V.busy && V.busy.get(m.cab.id), ch = challengeHere(m);
     if (f && !ch) { rt.bubble(`*${nameOf(f)}'s on it* …next!`, rt.lulu.obj, 2.2); return; }
@@ -372,7 +374,7 @@ V.handAt = () => { const rt = V.rt; if (!rt || !rt.lulu) return null; const o = 
 
 // ── the FUN CARD machine ──
 async function cardMachine(rt) {
-    if (busy()) return;
+    if (busy() || resting(rt)) return;
     A.busy = true;
     try {
         const opts = CARD.loads.map(L => `💳 ${L.credits} credits · ${L.coins} 💰`);

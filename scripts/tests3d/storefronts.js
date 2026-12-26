@@ -169,6 +169,9 @@ module.exports = {
         await onFoot();
         const boards = await g(`ctx.storefronts.debug.F.boards.map(b => ({ list: b.list, name: b.name, x: b.x + b.nx * 0.8, z: b.z + b.nz * 0.8 }))`);
         t.check(`${id}: a street directory board on each shopping street (${boards.map(b => b.name).join(", ")})`, boards.length >= (id === "midwood" ? 4 : 1));
+        // (walked round, they said it in mirror writing: core/twoway.js › readBoth turns the picture round on the back)
+        const mirror = await g(`(() => { const out = []; ctx.scene.traverse(o => { const m = o.material; if (!o.isMesh || !m || m.side !== 2 || m.readsBoth || !m.map || !m.map.isCanvasTexture || o.geometry.type !== "PlaneGeometry") return; const p = o.geometry.parameters, c = m.map.image; if (c && c.width >= 128 && p.width < 5 && o.matrixWorld.elements[13] < 8 && o.matrixWorld.elements[13] > 1.2) out.push((o.name || (o.parent && o.parent.name) || "?") + " " + c.width + "x" + c.height); }); return out; })()`);
+        t.check(`${id}: no sign on the street reads backwards from behind`, !mirror.length, mirror.join(", "));
         if (!boards.length) return;
         const b = boards[0];
         await at(b.x, b.z); await t.frames(8);

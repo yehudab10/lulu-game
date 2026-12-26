@@ -42,7 +42,7 @@ addApp({
         //  (display: contents): one column as before; a phone held sideways sets them side by side, the list scrolling alone)
         // (each card in a box of its own, .lp-xtra: eight cars in ONE list with the places folded every place away)
         el.innerHTML = `<div class="lp-mapl"><div class="lp-card" style="padding:0;overflow:hidden;border-radius:16px;position:relative"><canvas class="lp-lapmap pin-map" width="600" height="420" style="display:block;width:100%;height:auto"></canvas></div>
-            ${roomHere() ? `<p class="lp-note">📍 You're inside ${esc(roomHere().name)}${inTown ? `, ${esc(inTown)}` : ""}.</p>` : inTown ? `<p class="lp-note">📍 You're in ${esc(inTown)}.</p>` : ""}</div>
+            ${roomHere() ? `<p class="lp-note">📍 You're inside ${esc(roomHere().name.replace(/^An? /, a => a.toLowerCase()))}${inTown ? `, ${esc(inTown)}` : ""}.</p>` : inTown ? `<p class="lp-note">📍 You're in ${esc(inTown)}.</p>` : ""}</div>
             <div class="lp-mapr">${MAP_EXTRAS.map(x => { try { const h = x.html(); return h ? `<div class="lp-xtra">${h}</div>` : ""; } catch (e) { console.error("[phone] map extra", x.id, e); return ""; } }).join("")}
             ${PINS.html()}
             <p class="lp-fine">One loop — keep driving and you're back where you started.</p></div>`;
@@ -124,7 +124,7 @@ function jobsBlock() {
 }
 addApp({
     id: "jobs", icon: "💼", name: "Jobs", order: 15, color: "#FFA000", color2: "#E65100",
-    visible: () => !!(ctx.hustle && ctx.hustle.start) && (!partyOn() || ctx.enabled("hustle")),
+    visible: () => !!(ctx.hustle && ctx.hustle.start) && (!partyOn() || (ctx.enabledBase || ctx.enabled)("hustle")),      // (enabledBase: a town switches the highway's side jobs off, not the app with her shifts in it: with a friend in the group it was gone from her phone in every town)
     badge: () => (ctx.streets && ctx.streets.chop && ctx.streets.chop.job ? "!" : null),
     render(el, api) {
         const h = ctx.hustle, job = h.job, why = jobsBlock();

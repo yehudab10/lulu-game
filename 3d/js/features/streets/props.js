@@ -265,7 +265,7 @@ function showChip() {
         chipEl.className = "streets-dmg hud-secondary";
         H.hudSlot("left").appendChild(chipEl);
     }
-    chipEl.innerHTML = `💥 Damage <b>$${(ctx.G.streetDamage || 0).toLocaleString()}</b>`;
+    chipEl.innerHTML = `💥 Damage <b>$${(ctx.G.streetDamage || 0).toLocaleString("en-US")}</b>`;
     chipEl.classList.remove("off");
     chipT = 4.5;
 }

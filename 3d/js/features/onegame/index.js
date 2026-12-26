@@ -42,7 +42,7 @@ import * as H from "../../hud.js";
 import { home } from "../world/home.js";
 import { STOPS, N_STOPS } from "../journey/data.js";
 import { storySub } from "../journey/index.js";
-import { partyOn, esc } from "../phone/ui.js";
+import { esc } from "../phone/ui.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { ensureModels } from "../../models.js";
 import { UNLOCK_COST, parkBlock as parkBlockOf } from "../parking/index.js";
@@ -220,18 +220,21 @@ function tuneDinaRange() {
 // lot (features/parking/course.js — the challenge is PLAYED there, on the real lot). On foot, ✋ at the booth: the
 // attendant unlocks it (once, 1,000 💰) and sends her for her car; in the car, pulling into the START box starts it. ──
 const BT = { list: [] };
+// (open beside friends on her own run, like the course itself (features/parking/friends.js: they take turns): with a friend in the group the booth and its
+//  card were gone, the only two places to unlock it)
+const parkOpen = () => solo() || !!(ctx.group && ctx.group.roaming && ctx.G && ctx.G.mode === "cruise");
 const liveBooths = () => (ctx.parking && ctx.parking.debug ? ctx.parking.debug.courses() : []);
 const boothSpot = {
     r: 2.2,
     pos: () => {
-        if (ctx.state !== "footRun" || !solo() || !(ctx.parking && ctx.parking.debug)) return null;
+        if (ctx.state !== "footRun" || !parkOpen() || !(ctx.parking && ctx.parking.debug)) return null;
         const CO = ctx.parking.debug.CO;
         let best = null, bd = 9;
         for (const c of CO.liveCourses()) { const p = CO.boothPoint(c), d = Math.hypot(p.x - ctx.foot.pos.x, p.z - ctx.foot.pos.z); if (d < bd) { bd = d; best = p; } }
         boothSpot.cur = best;
         return best ? { x: best.x, z: best.z } : null;
     },
-    label: () => parkingUnlocked() ? "🅿️ PARKING CHALLENGE — 10 levels" : `🅿️ PARKING CHALLENGE — 🔒 ${UNLOCK_COST.toLocaleString()} 💰`,
+    label: () => parkingUnlocked() ? "🅿️ PARKING CHALLENGE — 10 levels" : `🅿️ PARKING CHALLENGE — 🔒 ${UNLOCK_COST.toLocaleString("en-US")} 💰`,
     short: "PARKING",
     act: () => boothTalk(),
 };
@@ -245,8 +248,8 @@ async function boothTalk() {
         const o = { emoji: ATT.emoji, color: ATT.color };
         if (!parkingUnlocked()) {
             const have = wallet.coins;
-            const i = await choose(ATT.who, `Ten levels of parallel parking — tighter spots, nosy cameras, cones, pedestrians… and Sasquatch. A one-time ${UNLOCK_COST.toLocaleString()} 💰 and it's yours forever.`,
-                [have >= UNLOCK_COST ? `🔓 Unlock it — ${UNLOCK_COST.toLocaleString()} 💰` : `🔒 ${UNLOCK_COST.toLocaleString()} 💰 (you've got ${have.toLocaleString()})`, "🙅‍♀️ Not now"], o);
+            const i = await choose(ATT.who, `Ten levels of parallel parking — tighter spots, nosy cameras, cones, pedestrians… and Sasquatch. A one-time ${UNLOCK_COST.toLocaleString("en-US")} 💰 and it's yours forever.`,
+                [have >= UNLOCK_COST ? `🔓 Unlock it — ${UNLOCK_COST.toLocaleString("en-US")} 💰` : `🔒 ${UNLOCK_COST.toLocaleString("en-US")} 💰 (you've got ${have.toLocaleString("en-US")})`, "🙅‍♀️ Not now"], o);
             if (i !== 0) return;
             if (!unlockParking()) { await say(ATT.who, "Come back with the coins, sweetheart. Jobs on the 📱 pay — and so do the levels, once you're in!", o); return; }
             await say(ATT.who, "Unlocked! Now go get your car and pull into the START box. Level one's a nice wide spot. …They get worse. 😬", o);
@@ -272,7 +275,7 @@ function parkBlock() {
 function startParking(via) {
     const why = parkBlock();
     if (why) { H.toast(why, "red"); return false; }
-    if (!parkingUnlocked()) { try { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, `The attendant waves from his booth: “${UNLOCK_COST.toLocaleString()} at my booth, hon, and the course is yours.”`, 3.2); else H.toast(`🅿️ The attendant: “${UNLOCK_COST.toLocaleString()} at my booth, hon.”`); } catch (e) { /* */ } return false; }   // (ci/freedom: a person, not a 🔒 toast)
+    if (!parkingUnlocked()) { try { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, `The attendant waves from his booth: “${UNLOCK_COST.toLocaleString("en-US")} at my booth, hon, and the course is yours.”`, 3.2); else H.toast(`🅿️ The attendant: “${UNLOCK_COST.toLocaleString("en-US")} at my booth, hon.”`); } catch (e) { /* */ } return false; }   // (ci/freedom: a person, not a 🔒 toast)
     OG.booth++; saveSoon();
     if (ctx.paused) resume();
     ctx.parking.start({ challenge: true, from: via });
@@ -282,11 +285,11 @@ function startParking(via) {
 // ── 📱 the phone (it stays one 3 × 3 screen — no new apps): the 🧳 road trip is the 🗺️ Map app (a stop launches that
 // leg through roadTrip — journey/map.js), the 🅿️ Parking Challenge is a card at the bottom of 💼 Jobs ──
 function parkHtml() {
-    if (partyOn() || !(ctx.parking && ctx.parking.start) || (ctx.region && ctx.region.abroad)) return "";          // (its rest areas are in America)
+    if (!parkOpen() || !(ctx.parking && ctx.parking.start) || (ctx.region && ctx.region.abroad)) return "";          // (its rest areas are in America)
     const s2 = shared.get(), unlocked = parkingUnlocked(), why = parkBlock();
     return `<div class="lp-card lp-park"><span class="lp-av">🅿️</span><span class="lp-tx"><b>Parking Challenge</b><small>${unlocked ? (s2.parkingBestLevel ? `best: level ${s2.parkingBestLevel} of 10` : "ten levels of parallel parking") : "ten levels · tighter spots, cameras, cones… Sasquatch"}</small></span></div>
         ${unlocked ? `<button class="btn lp-row" id="lpPark"${why ? " disabled" : ""}><span class="lp-av">📍</span><span class="lp-tx"><b>Show me the course</b><small>pull into the START box by the attendant</small></span>${why ? "" : '<span class="lp-meta lp-go">Go</span>'}</button>`
-            : `<button class="btn lp-row" id="lpParkUnlock"><span class="lp-av">🔓</span><span class="lp-tx"><b>Unlock — ${UNLOCK_COST.toLocaleString()} 💰</b><small>once, forever · you have ${wallet.coins.toLocaleString()}</small></span></button>`}
+            : `<button class="btn lp-row" id="lpParkUnlock"><span class="lp-av">🔓</span><span class="lp-tx"><b>Unlock — ${UNLOCK_COST.toLocaleString("en-US")} 💰</b><small>once, forever · you have ${wallet.coins.toLocaleString("en-US")}</small></span></button>`}
         <p class="lp-fine">Every rest area has one — in the truck lot, by the garage.</p>
         ${why && unlocked ? `<p class="lp-note">${esc(why)}</p>` : ""}`;
 }
@@ -297,7 +300,7 @@ JOB_EXTRAS.push({
         const p = el.querySelector("#lpPark");
         if (p) p.addEventListener("click", () => { const w = parkBlock(); if (w) { api.toast(w); return; } api.close(); startParking("phone"); });
         const u = el.querySelector("#lpParkUnlock");
-        if (u) u.addEventListener("click", () => { if (unlockParking()) { api.toast("🅿️ Unlocked!"); api.refresh(); } else api.toast(`🔒 It costs ${UNLOCK_COST.toLocaleString()} coins. Side jobs on your phone pay well.`); });
+        if (u) u.addEventListener("click", () => { if (unlockParking()) { api.toast("🅿️ Unlocked!"); api.refresh(); } else api.toast(`🔒 It costs ${UNLOCK_COST.toLocaleString("en-US")} coins. Side jobs on your phone pay well.`); });
     },
 });
 

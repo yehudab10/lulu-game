@@ -130,6 +130,9 @@ module.exports = {
     if (await tile("cholent")) { await click("cholent"); await t.frames(8); }
     const btns = await t.L(`[...document.querySelectorAll("#screenCard .menu .btn")].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim().slice(0, 12), Math.round(r.top), Math.round(r.bottom)]; })`);
     t.check("…with its buttons on the screen, whatever is picked", btns.length > 0 && btns.every(b => b[2] <= 391), JSON.stringify(btns));
+    // (what it does stood in an 85 px column, its last words under the buttons, beside half an empty card)
+    const words = await t.L(`(() => { const d = document.querySelector("#screenCard .dp-desc").getBoundingClientRect(), m = document.querySelector("#screenCard .menu").getBoundingClientRect(); return { w: Math.round(d.width), end: Math.round(d.bottom), buttons: Math.round(m.top) }; })()`);
+    t.check("…and what it does in whole lines above them", words.w > 300 && words.end <= words.buttons + 4, JSON.stringify(words));
     await t.shot("deli-card-landscape");
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
     await t.tap(1); await t.frames(8);

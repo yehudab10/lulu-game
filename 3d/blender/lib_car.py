@@ -445,6 +445,7 @@ def build_vehicle(sp, detail="traffic", M=None):
         parts.append(Part(coll, "indicator", bm_box(0.11, 0.03, 0.04), AMBER, loc=(s * (hx + 0.02), end_y(sp, s * (hx + 0.02), iz) + 0.012, iz)).bevel(0.012, 1))
         tx, tz = sp.tail
         ty = end_y(sp, s * tx, tz, front=False) if sp.kind != "box" else sp.cargo[1]
+        assert ty > 1.0, sp.name + ": the taillights aren't at the back (their middle must be on the body, below the deck line)"
         tw, th = sp.tail_size
         parts.append(Part(coll, "taillight", bm_box(tw, 0.06, th), TAIL, loc=(s * tx, ty + 0.012, tz)).bevel(0.03, D["bev"]))
         parts.append(Part(coll, "tlRim", bm_box(tw + 0.04, 0.04, th + 0.04), CHROME, loc=(s * tx, ty - 0.004, tz)).bevel(0.035, D["bev"]))

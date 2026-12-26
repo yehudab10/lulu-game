@@ -24,7 +24,7 @@ import { spawnPerson, readableSkirt } from "../../core/people.js";
 import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dialog.js";
 import { rayTree, treeHits, instHits } from "../../core/raytree.js";
 import { talkRoom } from "../../core/talkcam.js";
-import { input, glyph, addTouchButton } from "../../input.js";
+import { input, glyph, addTouchButton, fingerPlay } from "../../input.js";
 import * as A from "../../audio.js";
 import { ui } from "../../core/uisfx.js";
 import { roomMusic } from "../../score.js";
@@ -159,15 +159,16 @@ function fadeAway() { fade.style.transition = "opacity .35s"; fade.style.opacity
 // ── touch buttons (shown only inside) ────────────────────────────────────
 // (a mini-game that waits for ✋ — `tap: true` on its mode: darts, the dance floor — keeps the ✋ up while it runs: `near` is
 //  null during a mode, so on a phone there was NOTHING to press and the game could not be played; the owner, 2026-12-21)
-addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && cur.mode.tap))) });
+addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && (cur.mode.tap || cur.modeWord && !ctx.dialogOpen)))) });      // (a small game that shows "✋ Fasten the red one" has a ✋ to press: only those with `tap` had one, the others could not be played by touch)
 addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => canLeave(cur) });
 // (B always answered while a ✋ ran on by itself — a shift at a window, a class, a seminar — but the button went the moment the room was busy: a finger was
 //  held there till the end. It comes back once nobody is talking to her for a second; not for the blink between two lines)
 let heldT = 0;
 function canLeave(r) {
     if (!r || !r.ready || r.leaving || r.asking || (r.def.locked && r.def.locked(r))) { heldT = 0; return false; }
+    if (r.mode) { heldT = 0; return false; }      // (in the middle of something: its own button is the way out — GET UP, WALK OFF, Press it on; LEAVE stood there and did nothing)
     if (!r.busy) { heldT = 0; return true; }
-    if (r.mode || ctx.dialogOpen) { heldT = 0; return false; }
+    if (ctx.dialogOpen) { heldT = 0; return false; }
     const n = performance.now(); if (!heldT) heldT = n;
     return n - heldT > 1000;
 }
@@ -273,7 +274,7 @@ registerState("interior", {
         H.padHint("");
     },
     exit() {
-        document.body.classList.remove("lulu-interior");
+        document.body.classList.remove("lulu-interior"); fingerPlay(false);
         if (!ctx.skipping) ui("doorOut");
         input.stick2d = prevStick2d;
         H.prompt("");
@@ -943,7 +944,7 @@ export class Room {
     /** Run a mode (mini-activity) that owns input until update(dt, P) returns true. */
     runMode(mode) {
         if (mode.tap) this.modeTapOn();
-        return new Promise(res => { this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
+        return new Promise(res => { this.modeWord = ""; this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
     }
     /** When she's taken out of the room in the middle of a mode (the title, an arrest, warped to a friend) its promise never settles, so nothing after
      *  `await runMode` runs. What must not outlive the room (listeners on the window, a sheet) is let go here: fn runs when the room is torn down. */
@@ -1133,9 +1134,10 @@ export class Room {
             if (this.modeTap && this.mode.tap) P.interact = true;
             this.modeTap = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
-            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
+            if (done) { const m = this.mode; this.mode = null; fingerPlay(false); if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
             P = {};
         }
+        fingerPlay(!!(this.mode && this.mode.finger));
         this.updateLulu(dt);
         if (P.recentre && this.orbiting) ctx.cam.free.recentre(this.lulu.obj.rotation.y);     // (R3 / V: behind her, as outside)
         this.checkWalkOut();
@@ -1150,7 +1152,7 @@ export class Room {
         //  safe's dial) takes B itself and closes, and the next B asks)
         // (a hot with `hush(rt)` true works, but says nothing yet — the door, until she has stepped in)
         // (a mode's own words for ✋: `prompt`, a string or "" — features/dinner: what's on the next fork)
-        if (this.mode && this.mode.prompt != null) { const w = typeof this.mode.prompt === "function" ? this.mode.prompt() : this.mode.prompt; H.prompt(w && !ctx.dialogOpen ? `${glyph("interact")} ${w}` : ""); }
+        if (this.mode && this.mode.prompt != null) { const w = this.modeWord = typeof this.mode.prompt === "function" ? this.mode.prompt() : this.mode.prompt; H.prompt(w && !ctx.dialogOpen ? `${glyph("interact")} ${w}` : ""); }
         else H.prompt(this.near && !(this.near.hush && this.near.hush(this)) ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;
@@ -1479,6 +1481,8 @@ export class Room {
             let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
             if (g && g !== this.root) g.traverse(m => { if (m === o || !m.isInstancedMesh) return; let s = copies.get(m); if (!s) copies.set(m, s = new Set()); for (const i of ids) s.add(i); });
         }
+        // (a crowd whose hats, heads and arms are numbered each their own way says who belongs together: `mesh.userData.wholeOf(i)` → [[mesh, i]…])
+        for (const [o, ids] of [...copies]) if (o.userData.wholeOf) for (const i of [...ids]) for (const [m, j] of o.userData.wholeOf(i)) { let s = copies.get(m); if (!s) copies.set(m, s = new Set()); s.add(j); }
         const some = this.someGone || (this.someGone = new Map());
         for (const [o, ids] of copies) {
             let f = some.get(o);
@@ -1499,11 +1503,13 @@ export class Room {
         for (const [o, f] of faded) {
             // (ci/camfix2: a piece nearer the lens than her — the front wall + the open front door behind her at Ima's
             //  door — goes ALL the way: a 0.18 wash across a phone read as a pale fog band, not as "see-through")
-            const want = hit.has(o) ? (gone.has(o) ? 0 : ORBIT.fadeTo) : 1;
+            const all = !!(this.camFn && this.camFn.fades), want = hit.has(o) ? (all || gone.has(o) ? 0 : ORBIT.fadeTo) : 1;      // (before a mirror: wholly gone, no pale wash over her)
             f.a += (want - f.a) * (this.entry ? 0.85 : 0.35);
             if (want === 1 && f.a > 0.97) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); faded.delete(o); continue; }
-            for (const m of f.ms) m.opacity = f.a;
-            o.visible = f.a > 0.03 || !gone.has(o);
+            // (the see-through copy keeps up with the thing itself: a laptop on a faded desk lit its screen, and it stayed dark)
+            const m0 = Array.isArray(f.m0) ? f.m0 : [f.m0];
+            f.ms.forEach((m, i) => { m.opacity = f.a; const q = m0[i]; if (!q) return; if (q.map !== undefined && m.map !== q.map) { m.map = q.map; m.needsUpdate = true; } if (q.color && m.color) m.color.copy(q.color); });
+            o.visible = f.a > 0.03 || !(all || gone.has(o));
         }
     }
     /** The small loose things that stand on (or in) one piece of furniture: a monitor and its screen on a desk, a bag on a
@@ -2023,9 +2029,27 @@ export class Room {
     }
     /** Everything the camera had faded out of its way is solid again (a room that takes the camera itself: camFn; leaving). */
     clearFades() { if (this.someGone) { for (const [o, f] of this.someGone) { o.material = f.m0; for (const m of f.ms) m.dispose(); } this.someGone.clear(); } if (this.faded) { for (const [o, f] of this.faded) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); } }
+    /** The fixed shot steps back on an upright screen — 1.6 times — and stood behind the front wall of a room that has one: a beam ran across her head.
+     *  `to` comes in along the line from her until the room's shell is no longer between them (furniture fades / may stand there). */
+    shellClip(to, snap) {
+        if (!this.root) return;
+        const L = this.lulu.obj.position, S = this.shellC || (this.shellC = { n: 0, k: 1 });
+        RV.set(L.x, L.y + 1.5, L.z); RD.copy(to).sub(RV); const len = RD.length(); if (len < 2) return;
+        if (snap || S.n++ % 5 === 0) {
+            const shell = h => { if (!h.object.isMesh || !there(h.object) || (this.fadeable(h.object) && !this.wallLike(h.object))) return false; const m = h.object.material; return !((Array.isArray(m) ? m[0].opacity : m.opacity) < 0.5); };
+            S.k = 1;
+            for (const y of [1.5, 0.9]) {          // (her head, her waist)
+                // (seen from the lens first: a wall drawn on its inside only hides nothing from out there)
+                RV2.set(L.x, L.y + y, L.z); RAY.set(to, RD2.copy(RV2).sub(to).normalize()); RAY.near = 0.02; RAY.far = to.distanceTo(RV2) - 0.3; if (!this.rayNow().some(shell)) continue;
+                RAY.set(RV2, RD2.negate()); RAY.near = 0.3; RAY.far = to.distanceTo(RV2); const h = this.rayNow().find(shell);
+                if (h) S.k = Math.min(S.k, Math.max(1.2, h.distance - LIFT_IN) / len);
+            }
+        }
+        if (S.k < 1) to.copy(RV).addScaledVector(RD, S.k);
+    }
     updateCamera(dt, snap) {
         // (camFn(rt, dt, snap) → true: the room holds the camera itself for now — features/broadway: her seat at a show)
-        if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } return; }
+        if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } if (this.camFn && this.camFn.fades) this.fadeOccluders(); return; }      // (camFn.fades: what stands between that lens and her fades as it does for the room's own — a mirror)
         if (this.orbitOn()) return this.orbitCamera(dt, snap);
         if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); }      // (a mini-game's / a fixed camera's shot: she's solid)
         if (this.orbiting) { this.orbiting = false; if (ctx.cam && ctx.cam.free) ctx.cam.free.release(); }
@@ -2048,6 +2072,7 @@ export class Room {
         V.x = clamp(V.x, Math.min(0, B.x0 + m), Math.max(0, B.x1 - m));
         const yaw = this.yaw + this.look.x;
         V2.set(V.x + Math.sin(yaw) * dist, V.y + height + this.look.y, V.z + Math.cos(yaw) * dist);
+        this.shellClip(V2, snap);
         const pk = snap ? 1 : 1 - Math.exp(-dt * 3.2);
         cam.position.lerp(V2, pk);
         V.y += C.lookY != null ? C.lookY : 0.9;

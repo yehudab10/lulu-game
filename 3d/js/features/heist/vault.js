@@ -69,7 +69,7 @@ export function dial(rt, st, film, hooks = {}) {
         dv += l > 14 && l < R * 1.5 ? -(rx * dy - ry * dx) / (l * l) / TAU * N : -dx / 13; drag.x = e.clientX; drag.y = e.clientY; };
     const upf = e => { if (drag && e.pointerId === drag.id) drag = null; };
     return rt.runMode({
-        orbit: true, up: "STEP AWAY", prompt: () => "", id: "bankDial",
+        orbit: true, finger: true, up: "STEP AWAY", prompt: () => "", id: "bankDial",
         start() { place(rt, stand.dial); hint = input.device === "touch" ? W.vault.drag : `${glyph("move")} ${W.vault.stick}`; if (ctx.G) ctx.G.hint = hint; document.addEventListener("pointerdown", dn, true); document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", upf, true); document.addEventListener("pointercancel", upf, true);
             film.shot((r, tall) => tall ? { eye: [5.85, 1.95, -1.6], look: [4.98, 1.72, -4.3], fov: 50 } : { eye: [6.25, 1.85, -2.35], look: [4.95, 1.5, -4.3], fov: 46 }, { inS: 0.5 }); },
         update(r, dt, In) {

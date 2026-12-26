@@ -38,7 +38,7 @@ function score(rolls) {
 module.exports = {
   name: "lanes",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,world,party,foot,homes,openworld" + MP,
+  query: "&seasonDate=2026-12-02T14:00&enable=town,law,atmos,world,party,foot,homes,openworld" + MP,
   save2d: { totalCoins: 300, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
   async run(t) {
     const guests = [];
@@ -107,6 +107,10 @@ module.exports = {
     await g(`(${D}.play.endGame("test"), ${D}.G.done = false, true)`);
     const c1 = await coins();
     const USE = id => g(`(() => { const rt = __interiors.room; const h = rt.hots.find(x => x.id === ${JSON.stringify(id)}); rt.use(h); return true; })()`);
+    // (Shabbos comes in while she stands there: he rents no lane any more)
+    const day = iso => t.L(`import("./js/features/seasons/calendar.js").then(C => (C.setDate(${JSON.stringify(iso)}), true))`);
+    await day("2026-12-05T13:00:00"); await t.frames(4); await USE("counter"); await t.frames(20);
+    t.check("Shabbos came in while she's inside: no new lane, no coins gone", !await g(`ctx.dialogOpen`) && await coins() === c1); await day("2026-12-02T14:00:00"); await t.frames(4);
     await USE("counter");
     await t.until(`!!document.querySelector("#dialog .choice, .dlg-choice, [data-choice]") || __lulu3d.ctx.dialogOpen`, "Sheldon asks", 8000);
     await t.frames(30);
@@ -116,6 +120,7 @@ module.exports = {
     t.check("the counter: a quick 3-frame game", quick);
     t.check(`…for the lane fee (${c1} → ${await coins()})`, await coins() === c1 - 12);
     await t.until(`__interiors.room.mode && __lulu3d.ctx.lanes.debug.G.cam`, "at the lane (the bowling camera)", 20000);
+    t.check("at the lane a swipe may begin anywhere, the walking stick is put away", await require("../lib/nostick.js")(t));
     await t.frames(20);
     await t.shot("at-lane");
     // a swipe: up = a throw; a sideways drag first = a step

@@ -132,6 +132,13 @@ window.addEventListener("keyup", e => {
     if (a) keys.delete(a);
 });
 window.addEventListener("blur", () => { keys.clear(); letGo(); });
+// (an iPhone pushes the whole page up to show a text field over its keyboard, and may leave it there afterwards — every button then sits
+//  above where a finger finds it: no field in use any more = the page goes back to its place. The game itself never scrolls the page)
+const typingNow = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+document.addEventListener("focusout", () => setTimeout(() => {
+    if (typingNow()) return; const b = document.body;
+    if (window.scrollX || window.scrollY || b.scrollTop) { window.scrollTo(0, 0); b.scrollTop = 0; }
+}, 150));
 document.addEventListener("visibilitychange", () => { if (document.hidden) { keys.clear(); letGo(); } });
 
 // ── touch controls ─────────────────────────────────────────────────────
@@ -170,6 +177,10 @@ function bindSecondFinger() {
     }, { capture: true, passive: true });
     addEventListener("click", e => { if (!e.isTrusted) return; given.own++; if (performance.now() - given.t < 400 && Math.hypot(e.clientX - given.x, e.clientY - given.y) < 16) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
+/** A game played with the finger ON the picture (a mode / a script that says `finger: true`: washing a plate, turning a dial): the walking stick is put away.
+ *  Its touch zone is the lower left 45 × 60 % of the screen, unseen: a finger set down there did nothing, or pushed the sponge the other way. */
+let fingerOn = false;
+export const fingerPlay = on => { if (on !== fingerOn) { fingerOn = on; document.body.classList.toggle("finger-play", on); if (on && stickOff) stickOff(); } };
 const TOUCH_DEAD = 0.08;      // the touch stick's dead zone (of its 60 px reach)
 export function bindTouch() {
     const zone = document.getElementById("stickZone");
@@ -533,7 +544,7 @@ const GLYPHS = {
         jump: "Space", footMove: "C", emote: "B", recentre: "V", freeLook: "Mouse drag" },
     touch: { confirm: "Tap", back: "Back", gas: "GAS", brake: "BRAKE", handbrake: "", camera: "CAM", boost: "NITRO",
         honk: "HONK", pause: "❚❚", steer: "STEER", move: "STICK", fire: "🚀", item: "🌶️", interact: "✋", phone: "📱", radio: "📻",
-        tabPrev: "◀", tabNext: "▶", reverse: "REVERSE",
+        tabPrev: "‹", tabNext: "›", reverse: "REVERSE",
         jump: "JUMP", footMove: "ROLL", emote: "😀", recentre: "", freeLook: "drag the picture" },
 };
 

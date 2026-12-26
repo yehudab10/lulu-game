@@ -428,7 +428,6 @@ function stomp() {
     const hideAt = ctx.time + 2.4;
     const hide = () => { if (!W) return; if (ctx.time >= hideAt) mz.style.display = "none"; else setTimeout(hide, 50); };
     setTimeout(hide, 50);
-    bubble(W.bride.obj, "MAZEL TOV!!!", 2.4, { cls: "big" });
     for (const gu of W.guests) gu.cheerT = 2.2 + Math.random();
 }
 

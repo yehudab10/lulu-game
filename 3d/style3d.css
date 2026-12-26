@@ -287,6 +287,7 @@ body.touch .toast { font-size: 16px; padding: 2px 10px 2px 20px; } body.touch .t
     position: absolute; left: 0; bottom: 0; width: 45%; height: 60%;
     pointer-events: auto; display: flex; align-items: flex-end; padding: 0 0 max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
 }
+body.finger-play #stickZone { visibility: hidden; }      /* (input.js › fingerPlay) */
 #stickZone span { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: calc(max(24px, env(safe-area-inset-bottom)) - 16px);
     width: 150px; text-align: center; color: #fff; font-weight: 700; font-size: 12px; letter-spacing: 0.2em;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
@@ -511,7 +512,7 @@ body.touch .hud-slot.center { top: calc(max(12px, env(safe-area-inset-top)) + 10
 /* (a long value — a 16-letter username — ends in "…" instead of pushing every row past the card's edge; ci/sweep-phone) */
 .btn.setting > span > small { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; margin-top: 2px; }
 .btn.setting b { flex: 0 1 auto; min-width: 0; max-width: min(62%, 11em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #FCE4EC; color: var(--pink-dark); border-radius: 999px; padding: 2px 10px; font-size: 14px; }
-.settings .set-h { grid-column: 1 / -1; text-align: left; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .55; margin: 6px 2px -4px; }
+.settings .set-h { grid-column: 1 / -1; text-align: left; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .55; margin: 6px 2px 0; }
 .settings .set-h:first-child { margin-top: 0; }
 @media (max-width: 600px) { .settings { grid-template-columns: minmax(0, 1fr); } }
 .controls.ctl3 { grid-template-columns: 1.4fr 1fr 1fr; }
@@ -947,6 +948,8 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
     body.touch #footPad { right: 10px; gap: 8px; } body.touch #tJump { width: 86px; height: 86px; } body.touch #tRoll { width: 58px; height: 58px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-width: 380px) { .tsub-tab .ie { display: none; } }          /* ("Scrapbo…" up to 375 px: many a phone is 360) */
+/* a mirror (the closet, the jewels): nothing of the HUD on her face */
+body.decor-picking #tripLabel, body.mirror-up #hud .hud-tl, body.mirror-up #objLine, body.mirror-up #slot-left, body.mirror-up #tripLabel { visibility: hidden; }
 /* a controller / keyboard on a phone held upright (no touch layout): the touch-portrait arrangement — the pills in a
    row (two once the score is long), the trip bar full width under them, the chips under that, a compact speedo. The
    desktop column of pills ran into the trip label, and the bottom prompt + hint sat on the big speedo. */

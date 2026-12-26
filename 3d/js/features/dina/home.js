@@ -141,7 +141,7 @@ registerState("dinaHome", {
 
         // ── HUD + labels ──
         const mv = Home.momVisit;
-        L.hud(`<span class="t">🏠 Dina's Bedroom</span><span class="chip gold">💰 ${coinsNow().toLocaleString()}</span>
+        L.hud(`<span class="t">🏠 Dina's Bedroom</span><span class="chip gold">💰 ${coinsNow().toLocaleString("en-US")}</span>
             <span class="chip" style="color:${mv ? "#FFD54F" : "#B8E0D2"}">${mv ? "Mom: here! 👋" : "Mom: kitchen"}</span>`);
         const camera = rm.set.camera;
         if (hover) bubble("hover", `${hover.label}${isTouch() ? ` <span class="glyph">TAP</span>` : g("interact")}`, _p.set(...hover.anchor), camera, "label");

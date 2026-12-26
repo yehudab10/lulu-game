@@ -67,6 +67,18 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 45. **Her own Broadway show, paid for and gone:** the coins left first, then she played the whole opening, and only then was the show written down. The app shut or a call in between, and there was neither show nor coins. The night is kept now: "It's my opening night" at the producer's. With her in the lead it goes on without her, half as good as it could be, so a bad night can't be played over. Check in `broadwayown`. (From the road hunter.)
 46. **The graduation had no confetti:** it called for something that doesn't exist. (From the town hunter.)
 
+47. The bank's window: the coin and the bank pictures, "On you" and "In the bank" stood in the middle over a number on the left (the computer's bookkeeping program has a style by the same name, and it reached the bank too) → label and number stand together again.
+48. The pet store's titles were written in the phone shop's orange, spread-out lettering (same cause: one style name in two shops) → the pet store's own look.
+49. The electric cars' card lost its own small print style (two pieces of style were filed under one name; the game takes only the first) → both are there. `platform` now checks every feature's styles for both mistakes.
+50. "1 coins" in the works' boxes, the mailboxes, Gelt Street's collect line and an evil shop's till → "1 coin". "You're inside An apartment on the second floor" on the phone's map → "an apartment".
+
+51. The golden toilet said "Good morning" at midnight, and Ima's line about the last coach home came by the phone's clock (both asked the phone what time it is) → they go by the sky outside, like everybody else.
+
+52. The neighbors' chat after a break-in: "Someone was IN THEIR HOUSE. With a pepper." (the game's own short word for the pepper spray; the same for the leaf blower and the rubber chicken) → the thing by its name.
+
+53. In the gallery the painter's name was never readable on an upright phone ("THE CARP IN THE BATHTUB, THURSDAY · …") → the title is whole, and the painter is named in the words.
+54. The kugel cellar: "That's 1 plates.", the egg stand: "1 eggs", the car dealer: "1 little kisses on the paint" → one plate, one egg, one little kiss.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -90,6 +102,12 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - By the real clock on purpose, left as it is: "Go to bed" or "Take a nap" at her own bed, the guests at her door in the evening, the farmers' market (Sundays 8 to 3).
 - The directions people give ("the Dent, on Avenue L"), compared with the street the place stands on: all true in Midwood.
 - Code that a phone other than the newest can't run (Safari's gaps, dates written its way): none found by reading. Not tried on a real older iPhone.
+- **Saves from older versions:** the game as it was on December 8 was played by its own tests, and what it had saved (houses, a shop, impounded cars, loans, City Hall bills, apps) was opened in today's game: the phone's pages and every ✋ in 90 rooms, no error. What each feature starts a new save with was also compared over 14 versions since November 6: everything added later is filled in for an old save.
+- **A rich save** (450,000 coins, five cars, three houses, a shop, a dog, a yacht, a helicopter, shares, two jobs, a warrant): every ✋ in 90 rooms and all her phone pages, no error, no number cut off.
+- **A phone held sideways (844 × 390):** every ✋ and the first answers of every conversation in 90 rooms: nothing cut off or outside the screen.
+- **The smallest phone (320 × 568):** the same pass. Only names over a speech box and a few ✋ labels end in "…" there; every answer can be read and pressed.
+- The city's other 206 test files on a phone set to Los Angeles: all green (two needed a second run on a quiet machine).
+- Going in and out of the same room: police 26 times, 44 other rooms five times each; the graphics memory stays level.
 
 ## Every feature
 

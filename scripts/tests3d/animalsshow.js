@@ -18,9 +18,9 @@ module.exports = {
     const leave = async () => { await g(`(${SW}.rt && ${SW}.rt.leave(), true)`); await U(`ctx.state === "footRun"`, "out", 20000); };
     const desk = async re => { await g(`(() => { const r = ${SW}.rt, h = r.hots.find(h => h.id === "tzippy"); r.lulu.obj.position.set(h.x, 0, h.z - 0.4); r.use(h); return true; })()`); return opt(re); };
     /** Play the whole show: an automatic player with this much skill (1 = every pull, every face, no press). */
-    const auto = async (rounds, skill) => {
+    let keysSeen = false; const auto = async (rounds, skill) => {
       await g(`(() => { const r = ${SW}.rt; r.data.P.rounds = ${JSON.stringify(rounds)}; window.__sk = ${skill}; ${X}.eachTick = () => { const r = ${SW}.rt, m = r && r.mode && r.mode.dbg; if (!m) return; if (m.open && __sk) r.modeTap = true; if (m.want && m.press) m.press(__sk ? m.want : m.want === "L" ? "R" : "L"); if (m.t > 5 && !__sk) r.modeTap = true; }; return true; })()`);
-      for (let i = 0; i < 400; i++) { const st = await g(`({ end: ${SW}.log.some(l => l.ev === "end"), d: ctx.dialogOpen, S: !!(${SW}.rt && ${SW}.rt.data.S) })`); if (st.end && !st.S) break; if (st.d) await opt(skill ? /./ : /./); await t.frames(20); if (PICS && i % 5 === 0 && i < 110) await shot(`${rounds[0]}-${String(i).padStart(3, "0")}`); }
+      for (let i = 0; i < 400; i++) { const st = await g(`({ end: ${SW}.log.some(l => l.ev === "end"), d: ctx.dialogOpen, S: !!(${SW}.rt && ${SW}.rt.data.S) })`); if (st.end && !st.S) break; if (!keysSeen && await t.L(`!!document.querySelector("#petShowKeys")`)) { keysSeen = true; const on = await require("../lib/thumbs.js")(t, "#petShowKeys button"); t.check("the three arrows stand on no stick", on.every(q => !q.hit.length), JSON.stringify(on)); } if (st.d) await opt(skill ? /./ : /./); await t.frames(20); if (PICS && i % 5 === 0 && i < 110) await shot(`${rounds[0]}-${String(i).padStart(3, "0")}`); }
       await g(`(${X}.eachTick = null, true)`); return (await log("end")).pop();
     };
     const fresh = () => g(`(${SW}.log.length = 0, ${X}.S.show && (${X}.S.show.kugel = [], ${X}.S.show.shame = null), Object.assign(${SW}.force, { crumbs: null, squeak: null, goat: null, place: null }), true)`);

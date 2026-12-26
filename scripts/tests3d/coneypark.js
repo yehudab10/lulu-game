@@ -26,6 +26,12 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.foot && __lulu3d.ctx.foot.phase === "walk" && ["coaster", "wheel", "skee", "rings", "fink"].every(i => (__lulu3d.ctx.coney.attraction(i) || {}).ready)`, "in Coney Island, all five standing", 45000)) { console.log(await g(`JSON.stringify([ctx.coney.debug.C.err, L3.state, ctx.foot.phase, !!ctx.coney.go])`)); return; }
     // she stands at (x, z) of an attraction's plot, facing it; h turns her from there
     const near = async (id, x, z, h = Math.PI) => { await g(`(() => { const E = ctx.coney.attraction("${id}"), F = ctx.foot.debug.F, w = E.kit.toWorld(${x}, ${z}), y = E.kit.heading(${h}); F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.h = y; F.lulu.obj.rotation.y = y; ctx.cam.free.reset(y); ctx.cam.snap(); return true; })()`); await t.frames(20); };
+    // the huts are huts: she can't walk in over the counter or through a wall (she could, from all four sides), nor through the wheel's deck
+    const inside = {}; for (const [id, x, z, h, x1, z1] of [["fink", 0, 6, Math.PI, 0, 0], ["fink", 6, 0, -Math.PI / 2, 0, 0], ["rings", -7.5, 0, Math.PI / 2, 0, 0], ["skee", 0, 6, Math.PI, 0, 0], ["wheel", 3.6, 10.5 - 5, Math.PI, 3.6, 2]]) {
+      await near(id, x, z, h); await t.frames(4); await t.page.keyboard.down("KeyW"); await t.frames(75); await t.page.keyboard.up("KeyW"); await t.frames(6);
+      inside[id + "@" + x + "," + z] = await g(`(() => { const E = ctx.coney.attraction("${id}"), w = E.kit.toWorld(${x1}, ${z1}), p = ctx.foot.pos; return +Math.hypot(p.x - w.x, p.z - w.z).toFixed(1); })()`);
+    }
+    t.check("she walks at a hut and stays outside it (how near to its middle)", Object.values(inside).every(d => d > 2), JSON.stringify(inside));
     const pickOpt = async re => { await t.until(`__lulu3d.ctx.dialogOpen`, "asked", 8000); await t.frames(20); await t.click(re); await t.frames(4); if (await g(`ctx.dialogOpen`)) await t.click(re); await t.frames(4); };
     const c0 = await coins();
     const left = await t.L(`(() => { const vis = q => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== "none"; }; return [vis(".pill.score") && "SCORE", vis(".foot-goal") && "the car goal", (document.body.innerText.match(/[^\\n]*(ored of driving|BETTER ride)[^\\n]*/) || [])[0]].filter(Boolean); })()`);

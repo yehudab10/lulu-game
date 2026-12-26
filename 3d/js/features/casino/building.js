@@ -9,6 +9,7 @@
 //     is built;
 //   • with the 18+ switch off: a "CLOSED FOR RENOVATIONS" banner across the doors + a barrier (index.js says when).
 import * as THREE from "three";
+import { readBoth } from "../../core/twoway.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
 import { SITE, NAME, TAG } from "./data.js";
@@ -96,6 +97,9 @@ function build() {
     for (const { color, o, list } of groups.values()) {
         const merged = mergeGeometries(list, false); for (const x of list) x.dispose();
         const m = o.e ? new THREE.MeshBasicMaterial({ color, toneMapped: false }) : new THREE.MeshStandardMaterial({ color, roughness: color === "#E0B23A" ? 0.35 : 0.8, metalness: color === "#E0B23A" ? 0.6 : 0.05 });
+        // (coming out of the door the lens can stand right behind a palm: its trunk was the whole picture until she moved. The palms open along the
+        //  line of sight, like the pillars; the pylon and the poles only right at the lens)
+        if (/8D6E63|2E7D32/i.test(color)) seeThrough(m, { all: true }); else if (color === RED || color === TRIM) seeThrough(m, { near: true });
         B.mats.push(m);
         const mesh = new THREE.Mesh(merged, m); mesh.name = "casino_" + color; mesh.castShadow = !o.e && color === "#3A1F5C"; mesh.receiveShadow = !o.e;
         g.add(mesh);
@@ -139,7 +143,7 @@ function build() {
     const pm = new THREE.MeshBasicMaterial({ map: pt, toneMapped: false, side: THREE.DoubleSide }); B.mats.push(pm, pt);
     const py = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 4.8), pm); py.position.set(-W / 2 + 1.6, 5.4, zf + 2.32); g.add(py);
     // the roadside sign's face (both sides, the same canvas as the tower's)
-    const rs = new THREE.Mesh(new THREE.PlaneGeometry(POLE.w, POLE.sh), new THREE.MeshBasicMaterial({ map: st, toneMapped: false, side: THREE.DoubleSide }));
+    const rs = new THREE.Mesh(new THREE.PlaneGeometry(POLE.w, POLE.sh), readBoth(new THREE.MeshBasicMaterial({ map: st, toneMapped: false })));
     B.mats.push(rs.material); rs.position.set(POLE.x, POLE.h + POLE.sh / 2 - 0.3, POLE.z + 0.42); rs.name = "CasinoRoadSign"; g.add(rs);
     // THE MARQUEE: bulbs round the canopy's edge + along the tower's top — one instanced mesh, a light that chases
     const bulbs = [];

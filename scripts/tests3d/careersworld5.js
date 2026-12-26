@@ -98,6 +98,7 @@ module.exports = {
       t.check("🛏️ the right answer (on the chart) + three snug wraps = a good call", JSON.stringify(res) === JSON.stringify(["well"]), JSON.stringify(res));
       t.check("🩹 three white bands on him", await g(`${BS}.BS.bands.length`) === 3);
       t.check("📋 the chart + the ring are put away", !await t.L(`!!document.querySelector("#careersSheet.on") || !!document.querySelector("#careersRing.on")`));
+      await t.frames(20); t.check("…and nothing unseen of the ring goes on eating taps in the middle of the screen", await t.L(`(() => { const e = document.querySelector("#careersRing"); if (!e) return true; const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !(q && e.contains(q)); })()`));
       t.check("📟 the next call is out in town (not inside)", await g(`(() => { const t = ${D}.target(); return !!t && !t.inside; })()`));
       await closeAll();
       await g(`(${D}.K.quiet = true, true)`);
