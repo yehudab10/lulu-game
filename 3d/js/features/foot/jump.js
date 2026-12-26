@@ -279,9 +279,11 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             if (ax > x0 && ax < x1 && az > z0 && az < z1) {
                 // (she's INSIDE the block: an open lot in it — features/shops' car lot. The camera stays over the lot: it stops
                 //  where the lot ends and the block goes on — the backyards behind it)
-                if (openLot(tgt.x, tgt.z)) for (let t = 0.3; t < best; t += 0.3) {
+                // (…or in a back yard behind the lot: over the grass, up to the next house's wall. The lens went straight through the neighbours' house)
+                const lot = openLot(tgt.x, tgt.z), yard = !lot && ctx.town.yardAt ? (x, z) => ctx.town.yardAt(x, z, 0.3) : () => false;
+                if (lot || yard(tgt.x, tgt.z)) for (let t = 0.3; t < best; t += 0.3) {
                     const px = tgt.x + wx * t, pz = tgt.z + wz * t, Lp = pl.local(px, pz, _cl2);
-                    if (Lp.x > r.x0 && Lp.x < r.x1 && Lp.z > r.z0 && Lp.z < r.z1 && !openLot(px, pz)) { best = Math.max(CAM_MIN, t - 0.3); hard = Math.min(hard, best); exitAt = Infinity; break; }
+                    if (Lp.x > r.x0 && Lp.x < r.x1 && Lp.z > r.z0 && Lp.z < r.z1 && !openLot(px, pz) && !yard(px, pz)) { best = Math.max(CAM_MIN, t - 0.3); hard = Math.min(hard, best); exitAt = Infinity; break; }
                 }
                 continue;
             }
