@@ -71,6 +71,17 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
     Whole now (`cameras/index.js`, `wallst/exchange.js › whole`; check in `wallst`).
 44. At the casino's door a gold pillar of the canopy stood between the lens and her and hid all of her on a phone. The pillars open along the line of sight now,
     as lamp posts do (`casino/building.js`; check in `casino`).
+45. **Nobody ever saw Avigail at her own door.** The hall behind it is a solid box, and its front stood in the open doorway with Avigail behind: only her hand came
+    through, and her picture beside her words was a dark square. The hall is drawn from inside now and she stands in it (`cameos/avigail.js`; check in `cameos`).
+46. In the Story Trip, when Heshy or Avigail flags her down, an upright phone showed the end of her car and nobody. Both are in the picture now
+    (`journey/story.js`; check in `journey`).
+47. When she plays the cop and pulls somebody over, the picture looked back down the road: the car she stopped, and the driver she was talking to, were behind the
+    lens. Over her cruiser at the other car now (`law/bust.js › lawStop`; check in `rides`).
+48. Race to a pin: a place's name ended in the middle of a word ("ST. SHLOIMY'S MEDICAL CEN…") (`openworld/index.js`).
+49. The same with Officer Krupnik on the shoulder and Velvel at his shed: upright, he talked and the picture was a field (`underworld/deal.js`; looked at again).
+50. Back from a flight at Hoch Air, the lens came to rest inside the house, under its stairs: a black screen without her. The house is a wall to the lens now and the
+    stairs open along the line of sight (`chopper/model.js, index.js`; check in `outworksky`).
+51. Avigail's wedding in the hall: on a narrow phone the title ran under the ❚❚ button (`foot/wedding.js`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
@@ -111,7 +122,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | bigjobs | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
 | bigshot | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | bossnap | ⟨1 of its stories played⟩ |  |
-| broadway | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
+| broadway | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
 | bugreport | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | bunker | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | buzz | ⟨pictures of 2 of its stories on an upright phone looked at⟩ |  |
@@ -123,132 +134,132 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | cardoors | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | careers | ⟨pictures of 10 of its stories on an upright phone looked at⟩ |  |
 | cars | Map + Tuvia by taps; ⟨every ✋ on the streets of six towns; pictures of 1 of its stories on an upright phone looked at⟩ | 5, 9 |
-| casino | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; pictures of 1 of its stories on an upright phone looked at⟩ |  |
-| chopper | ⟨1 of its stories played⟩ |  |
-| cinema | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
-| cityhall | taxes read; phone page by taps; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ | nothing wrong |
-| clothes | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| coach | ⟨every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
+| casino | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| chopper | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| cinema | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| cityhall | taxes read; phone page by taps; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ | nothing wrong |
+| clothes | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| coach | ⟨every ✋ on the streets of six towns; pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | comedy |  |  |
-| community | every contact by taps, both ways up; ⟨every ✋ on the streets of six towns⟩ | nothing wrong |
-| computer | home screen + five pages by taps, upright; 6 reloads; ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ | 15 |
-| coney | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| coneypark |  |  |
-| connect |  |  |
-| corporate | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
-| crime | ⟨every ✋ on the streets of six towns⟩ |  |
-| deadsea |  |  |
-| dealers | ⟨every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
-| decor | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| community | every contact by taps, both ways up; ⟨every ✋ on the streets of six towns; pictures of 1 of its stories on an upright phone looked at⟩ | nothing wrong |
+| computer | home screen + five pages by taps, upright; 6 reloads; ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ | 15 |
+| coney | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| coneypark | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| connect | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| corporate | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| crime | ⟨every ✋ on the streets of six towns; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| deadsea | ⟨pictures of 2 of its stories on an upright phone looked at⟩ |  |
+| dealers | ⟨every ✋ on the streets of six towns; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| decor | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | dina |  |  |
 | dinner |  |  |
-| dmv | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
-| drlulu |  |  |
+| dmv | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| drlulu | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | dualsense |  |  |
-| earn | read whole but valet's art, 25 Dec; ⟨1 of its stories played⟩ | 23 |
+| earn | read whole but valet's art, 25 Dec; ⟨pictures of 1 of its stories on an upright phone looked at⟩ | 23 |
 | estate | read; reload | nothing wrong so far |
-| evil | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| exits | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| family | ⟨every ✋ on the streets of six towns⟩ |  |
-| farm |  |  |
+| evil | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| exits | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| family | ⟨every ✋ on the streets of six towns; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| farm | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | fedprison | read whole; the ride in, the search, 17 spots and the phone inside played; reloads; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 2 of its stories played⟩ | 16 |
-| feds |  |  |
-| feel |  |  |
-| finance | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 2 of its stories played⟩ |  |
-| foot |  |  |
+| feds | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| feel | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| finance | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| foot | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | fresh |  |  |
-| friends |  |  |
+| friends | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | fuel | ⟨every ✋ on the streets of six towns⟩ |  |
 | gala |  |  |
-| gallery | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
-| garage | title menu by taps | 13 |
-| gone |  |  |
+| gallery | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| garage | title menu by taps; ⟨pictures of 1 of its stories on an upright phone looked at⟩ | 13 |
+| gone | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | goodfor |  |  |
-| guys | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
-| hands |  |  |
-| heist |  |  |
-| highlife | Mr. Zeitlin by taps; the town car; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ | 16 |
-| highwaylook |  |  |
-| homes | only her notes in the phone; ⟨every ✋ on the streets of six towns⟩ | 11 |
+| guys | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| hands | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| heist | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| highlife | Mr. Zeitlin by taps; the town car; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ | 16 |
+| highwaylook | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| homes | only her notes in the phone; ⟨every ✋ on the streets of six towns; pictures of 1 of its stories on an upright phone looked at⟩ | 11 |
 | horizon |  |  |
-| hotel | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| hotel | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | houseitems |  |  |
-| hungry | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| hustle | Side Jobs log by taps; 4 reloads | 14 |
-| ilbeach |  |  |
-| ilhotel | ⟨its 4 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| hungry | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| hustle | Side Jobs log by taps; 4 reloads; ⟨pictures of 1 of its stories on an upright phone looked at⟩ | 14 |
+| ilbeach | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| ilhotel | ⟨its 4 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | ilstreet |  |  |
-| iltrouble |  |  |
+| iltrouble | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | impound |  |  |
 | install |  |  |
-| insure | ⟨1 of its stories played⟩ |  |
+| insure | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | interiors | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle; 1 of its stories played⟩ |  |
 | ipo |  |  |
-| jerusalem |  |  |
-| jewels | ⟨1 of its stories played⟩ |  |
-| journey |  |  |
-| km101 | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
-| kugel | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| jerusalem | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| jewels | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| journey | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| km101 | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| kugel | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
 | landlady | ⟨1 of its stories played⟩ |  |
 | landmarks |  |  |
 | lanes | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| latelulu |  |  |
-| law | court + jail read; cell, bail, judge, breaking out played with 60,000, 25 and 0 coins; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle; 1 of its stories played⟩ | 3 |
+| latelulu | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| law | court + jail read; cell, bail, judge, breaking out played with 60,000, 25 and 0 coins; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle; 2 of its stories played⟩ | 3 |
 | life | ⟨every ✋ on the streets of six towns⟩ |  |
 | looktest |  |  |
-| lottery |  |  |
+| lottery | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | lulu |  |  |
-| manhattan |  |  |
+| manhattan | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | market | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| memory |  |  |
+| memory | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | meta | scrapbook (all tabs), quests, settings, save codes read; ⟨1 of its stories played⟩ | 13 |
 | misrad | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| missing |  |  |
-| moves |  |  |
-| multiplayer |  |  |
-| native |  |  |
+| missing | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| moves | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| multiplayer | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| native | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | netping |  |  |
 | nozoom |  |  |
 | onegame | ⟨1 of its stories played⟩ |  |
-| oneinch |  |  |
-| onpaper |  |  |
-| openworld |  |  |
-| outwork |  |  |
+| oneinch | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| onpaper | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| openworld | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| outwork | ⟨pictures of 2 of its stories on an upright phone looked at⟩ |  |
 | parking | ⟨every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
-| partners |  |  |
-| party |  |  |
-| perks |  |  |
-| pets | phone page by taps; ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps; 2 of its stories played⟩ | 12 |
+| partners | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| party | ⟨pictures of 2 of its stories on an upright phone looked at⟩ |  |
+| perks | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| pets | phone page by taps; ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 2 of its stories played⟩ | 12 |
 | phone | every app and row by taps, upright + sideways, rich and new player; ⟨4 of its stories played⟩ | 5 to 8, 15 |
 | phonestore | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
 | pins | ⟨every ✋ on the streets of six towns⟩ |  |
 | places | courts read, played (cell, bail, judge) 25 Dec; ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle⟩ | 2 |
-| play |  |  |
-| playershops | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
-| power | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
-| props |  |  |
+| play | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| playershops | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| power | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| props | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | purpose | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
-| qtrain | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
-| react |  |  |
+| qtrain | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| react | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | realestate | phone pages by taps; rent + mortgage read; ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 3 of its stories played⟩ | 4, 6 |
 | regulars |  |  |
 | rental | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| repairs |  |  |
-| richcrime | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
-| rides |  |  |
-| roadevents |  |  |
-| roadster |  |  |
-| robbery |  |  |
-| roll |  |  |
-| route |  |  |
+| repairs | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| richcrime | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| rides | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| roadevents | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| roadster | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| robbery | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| roll | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| route | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | ruckus | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
-| scandal |  |  |
-| seasons |  |  |
+| scandal | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| seasons | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | secretary | phone page by taps; ⟨2 of its stories played⟩ | 15 |
-| secrets |  |  |
+| secrets | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | sem | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| shabbos |  |  |
-| sherut |  |  |
+| shabbos | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| sherut | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | shops | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; every ✋ on the streets of six towns; 3 of its stories played⟩ |  |
 | shul | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
 | soldiers | ⟨every ✋ on the streets of six towns⟩ |  |
@@ -256,22 +267,22 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | storefronts | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle; every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
 | streets | ⟨every ✋ on the streets of six towns⟩ |  |
 | subway | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
-| tamper |  |  |
-| telaviv |  |  |
+| tamper | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| telaviv | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | timessq |  |  |
-| together |  |  |
+| together | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | town | ⟨every ✋ on the streets of six towns⟩ |  |
 | trade | phone page by taps; first half read; ⟨2 of its stories played⟩ | 12 |
-| underworld |  |  |
+| underworld | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | unstuck | ⟨1 of its stories played⟩ |  |
-| usables |  |  |
+| usables | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
 | useit | ⟨every ✋ on the streets of six towns⟩ |  |
-| vanish | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| vanish | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
 | wallst | ⟨its 5 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
 | weave | ⟨1 of its stories played⟩ |  |
 | whatsnew | by taps, both ways up; ⟨1 of its stories played⟩ | 13 |
-| works | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| works | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
 | world | ⟨every ✋ on the streets of six towns⟩ |  |
-| wrecks |  |  |
-| yacht | its rows and names; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ | 10 |
-| yeshiva | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| wrecks | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| yacht | its rows and names; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ | 10 |
+| yeshiva | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |

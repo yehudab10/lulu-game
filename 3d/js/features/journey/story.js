@@ -186,6 +186,8 @@ registerState("storyTalk", {
     },
 });
 
+/** (tests) who stands on the shoulder now. */
+export const talkPerson = () => (talk.person ? talk.person.obj : null);
 /** In-person scenes: Heshy / Avigail (+ her smoking car) are waiting on the shoulder where Lulu stops. */
 function meet() {
     const id = STOPS[talk.i].id, key = IN_PERSON[id];
