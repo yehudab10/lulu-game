@@ -106,6 +106,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **A rich save** (450,000 coins, five cars, three houses, a shop, a dog, a yacht, a helicopter, shares, two jobs, a warrant): every ✋ in 90 rooms and all her phone pages, no error, no number cut off.
 - **A phone held sideways (844 × 390):** every ✋ and the first answers of every conversation in 90 rooms: nothing cut off or outside the screen.
 - **The smallest phone (320 × 568):** the same pass. Only names over a speech box and a few ✋ labels end in "…" there; every answer can be read and pressed.
+- The city's other 206 test files on a phone set to Los Angeles: all green (two needed a second run on a quiet machine).
+- Going in and out of the same room: police 26 times, 44 other rooms five times each; the graphics memory stays level.
 
 ## Every feature
 
