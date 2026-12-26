@@ -62,6 +62,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 55 | Coney Island: a friend sitting under a tree was drawn 76 to 280 m away, at the coach stop | seat numbers used twice, and the coach answered first (`useit/index.js › sitSpot`): only a seat near her counts | played (`friendssit` for the rest) |
 | 56 | Pause menu, phone, a friend, "Catch up" (or a side job, a place on the map): it began, and the pause menu stood over it | closing the phone after doing something went back like ‹ Back (`phone/ui.js › api.close`) | `phone` |
 | 57 | In a booth at the Kugel a friend stood on the bench while she sat on her own screen | the room seats her itself and never says so; friends get the pose she is really in (`together/rooms.js › myBits`). Found by the second round through all rooms | read (`roomjoinlate`, `together` for the rest) |
+| 58 | The driver leaves a town another way than over its line (she catches up with somebody, a game takes her along): her passenger flips in and out of the town on every frame, for good, alone in the seat | the crossing was tried again and again, and each try put off the fallback that brings her along (`openworld/ride.js`) | `rideclash` |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
