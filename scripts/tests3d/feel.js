@@ -83,6 +83,12 @@ module.exports = {
     await A(`(A.spatial.setMaxVoices(8), __capH.forEach(h => h.stop()), A.spatial.stopAll(), true)`);
     await t.frames(4);
     t.check("stopAll frees every emitter", (await A(`A.spatial.stats().emitters`)) === 0);
+    // a sound cut short (one honk at her, the police siren's yelp): it was told to stop before it started, so it never sounded and no other sound round her moved until its time was up
+    await A(`(globalThis.__cutH = A.spatial.play("horn", { x: ctx.car.pos.x + 5, y: 1, z: ctx.car.pos.z }, { dur: 1.5 }), true)`);
+    await t.frames(4);
+    const cut = await A(`A.spatial.voices.filter(v => v.src && v.em && v.em.kind === "horn").length`);
+    t.check("a sound cut short is heard too", cut === 1, String(cut));
+    await A(`(A.spatial.stopAll(), true)`);
 
     // ── passing traffic whooshes ──
     const p0 = await g(`ctx.feel.debug.passes().n`);

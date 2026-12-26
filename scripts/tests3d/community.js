@@ -133,8 +133,12 @@ module.exports = {
     // ── 4a. Yom Kippur / Shabbos: nobody of theirs is out with a car (a minivan with a flat phoned Chaverim, and she got coins for phoning) ──
     await step("holy", async () => {
       if (!await inTown()) return;
-      const kinds = await g(`(() => { const out = []; ctx.seasons.debug.date("2027-10-11T12:00"); for (let i = 0; i < 14; i++) { ${C}.debug.reset(); ctx.community.startScene(null, { minD: 25, maxD: 160 }); const s = ctx.community.scene; if (s) out.push(s.kind); } ${C}.debug.reset(); ctx.seasons.debug.date(null); return out; })()`);
+      const kinds = await g(`(() => { const out = []; ctx.seasons.debug.date("2027-10-11T12:00"); for (let i = 0; i < 14; i++) { ${C}.debug.reset(); ctx.community.startScene(null, { minD: 25, maxD: 160 }); const s = ctx.community.scene; if (s) out.push(s.kind); } ${C}.debug.reset(); return out; })()`);
       t.check("on Yom Kippur only somebody hurt needs help", kinds.length > 0 && kinds.every(k => k === "hurt"), kinds.join(" "));
+      const n0 = await g(`ctx.phone.busy()`); await g(`(${C}.call("ima"), true)`); await t.frames(6);
+      const ima = await g(`[ctx.phone.busy(), !!ctx.dialogOpen, [...document.querySelectorAll("#toasts > *")].map(e => e.innerText).join(" ")]`);
+      t.check("…and Ima doesn't pick up her phone", !n0 && !ima[0] && !ima[1] && /Yom Kippur/.test(ima[2]), JSON.stringify(ima));
+      await g(`(ctx.seasons.debug.date(null), true)`);
     });
 
     // ── 4b. …with her own car stopped in the ambulance's lane on its way (the old test's "Hatzalah is there" wait read red
