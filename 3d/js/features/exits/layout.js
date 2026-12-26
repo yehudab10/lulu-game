@@ -102,10 +102,10 @@ export const BAYS = {
     garage: { u: 143.5, d: 59, half: 4.6, d0: 55.6, d1: 63.6 },
 };
 
-/** Static colliders (u, d, r), the props' footprints as circles. */
+/** Static colliders (u, d, r[, tall]), the props' footprints as circles (tall: a wall made of small ones — the lens on foot stops at it too, foot/jump.js). */
 export function colliderList() {
     const out = [];
-    const run = (u0, u1, d, r, step) => { for (let u = u0; u <= u1 + 0.01; u += step) out.push([u, d, r]); };
+    const run = (u0, u1, d, r, step, tall) => { for (let u = u0; u <= u1 + 0.01; u += step) out.push([u, d, r, tall]); };
     // the building (40 × 12): two rows of circles + the porch posts
     run(62, 98, 54.6, 3.4, 4); run(62, 98, 59.8, 3.4, 4);
     out.push([79.4, 47.9, 0.3], [71.4, 47.9, 0.3]);
@@ -113,9 +113,9 @@ export function colliderList() {
     out.push([203, 31.5, 0.4], [189, 31.5, 0.4]);
     run(190, 202, 31.5, 0.75, 1.5);
     // the garage: back wall, sides, the office block
-    run(134, 148, 64.6, 0.6, 1.4);
-    for (let d = 55.5; d <= 64.5; d += 1.5) { out.push([133.6, d, 0.5], [148.4, d, 0.5]); }
-    run(133.8, 138.4, 55.2, 0.6, 1.1);
+    run(134, 148, 64.6, 0.6, 1.4, true);
+    for (let d = 55.5; d <= 64.5; d += 1.5) { out.push([133.6, d, 0.5, true], [148.4, d, 0.5, true]); }
+    run(133.8, 138.4, 55.2, 0.6, 1.1, true);
     // the kiosk, the vending bank, the picnic tables
     out.push([111, 50.2, 1.0], [113, 50.2, 1.0], [104, 50.2, 1.1], [102.9, 50.2, 0.6], [105.1, 50.2, 0.6]);
     out.push([36, 52, 1.05], [47, 56, 1.05], [38, 61.5, 1.05]);

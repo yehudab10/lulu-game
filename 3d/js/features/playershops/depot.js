@@ -59,7 +59,7 @@ export function depotTick() {
         // (the warehouse is solid on foot: its walls, the pallets + the forklift — once per lot, on the lot's own chunk)
         if (best.chunk && best.chunk.addCollider && best.chunk !== best.depotChunk) {
             best.depotChunk = best.chunk;
-            for (const [x, z, r] of DEPOT_COLS) { const q = toWorld(best, AT.x + x, AT.z + z, {}); best.chunk.addCollider({ x: q.x, z: q.z, r, kind: "house" }); }
+            for (const [x, z, r, tall] of DEPOT_COLS) { const q = toWorld(best, AT.x + x, AT.z + z, {}); best.chunk.addCollider({ x: q.x, z: q.z, r, kind: "house", tall: !!tall }); }
         }
     }
     if (!D.group.parent && ctx.scene) ctx.scene.add(D.group);

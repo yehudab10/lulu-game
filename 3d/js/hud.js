@@ -686,7 +686,8 @@ export function inClearWindow(x, y) { const c = clearWindow(); return x > c.x0 *
  *  not a phone (place it as you like). banter's bubbles ask it. */
 export function dockSpot(w, h) {
     if (!phoneHud() || el.hud.classList.contains("hidden")) return undefined;
-    const W = innerWidth, Hh = innerHeight, x = Math.max(12, Math.min(W - w - 12, 12)), c = clearWindow();
+    const tl = document.querySelector("#hud .hud-tl"), lx = tl ? Math.max(12, Math.min(80, tl.getBoundingClientRect().left)) : 12;          // (where the hearts start: past an iPhone's camera, held sideways)
+    const W = innerWidth, Hh = innerHeight, x = Math.max(12, Math.min(W - w - 12, lx)), c = clearWindow();
     let top = 12;
     for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#radioBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
@@ -976,7 +977,8 @@ function toastsClear() {
     const touch = document.body.classList.contains("touch"), wide = !PORTRAIT.matches, low = wide && !touch && innerHeight <= 480; let mw = "";
     if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - 26); if (room >= 140) mw = room + "px"; }
     if (el.toasts.style.maxWidth !== mw) el.toasts.style.maxWidth = mw;          // (a controller on a phone held sideways: beside the banner, narrower, above the speedometer)
-    if (low || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)"]);
+    const sp = document.querySelector("#hud .hud-br .speedo");          // (in a room there is none: the chips on the right are what they'd lie on — "REPORTED — get out!")
+    if (low && sp && shownEl(sp) || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)", "#slot-right > *"]);
 }
 /** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
 const DOCK_MIN = 150;
