@@ -101,6 +101,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 68. **At the front door of JFK's hotel, looking away from it, the whole screen was one flat wall and no Lulu** (3 of 8 directions, everybody who comes out of it): its glass front leans out over her and the lens only knew the wall's foot. It stays outside the glass now, on foot and in the car (`hotel/index.js › camClip`, `foot/index.js › airClip`; looked at from 8 sides; check in `hotel`).
 69. **Signs on posts read in a mirror from behind** ("LETOH AKT" from the hotel's own door): the hotel's, the coach stop's two, a street's directory, the market stands', the cameras', the tunnel's toll boards, Mordy's board, the photo man's sign, the flags, the yacht's plate, the banner behind the little plane. New `core/twoway.js › readBoth(material)` turns the picture round on the back.
 70. On Shabbos the landlord behind every FOR LEASE sign signed a lease or sold her the building; he does no business on a holy day (`playershops/index.js`; check in `playershops`). (The lots, the realtor, Bling Bay and the lanes: hunter 3's list, 18.)
+71. **The pet store on a phone held upright: she pays for the wash and sees a brown plank** (the lens stood inside the wall of tanks beside the tub), and a post stood before the vet's table. Straight on now (`pets/store/layout.js`; looked at; check in `petstore`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
