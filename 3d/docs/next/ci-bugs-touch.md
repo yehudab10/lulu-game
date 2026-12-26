@@ -63,6 +63,8 @@ presses anything at the wrong moment, and the game's own test stories played aga
 53. **⚠️ TV mode switched on in a phone held sideways: a long question filled the box and the answers under it had no height: nothing to press, no way out.** On a phone the TV layout keeps the phone's type; on a real TV a long line steps down too; and whatever the sizes, the question gives way before the answers do (`core/dialog.js`; `dialoglong` in TV mode at four sizes, 7 px → 64 px and more).
 54. The Potato Cellar on a phone, standing: the comedian's words lay on the stick and on LEAVE. They stand between the thumbs (sideways) / over them (upright); the theatres' halls share the caption (`broadway/watch.js`; check in `comedy`).
 55. A police chase on foot on a phone: "NITRO sprint", a button that isn't there. It says "stick all the way" (`foot/index.js`; check in `footbounds`).
+56. TV mode on a phone: the title's pictures lay on "Garage" and "Scrapbook", the menu's tabs read "Gar…" (`style3d.css`; `notch` at four sizes).
+57. A new run starting where another car of hers was left: the lens took that car for a truck behind her and sat in Lulu's hair through the countdown (`core/camera.js › trafficClip`; check in `lenstraffic`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
