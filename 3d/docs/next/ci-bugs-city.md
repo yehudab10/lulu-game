@@ -50,6 +50,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 35. **Coney's gulls and ship ran a thousand times too fast.** The clock counts milliseconds and was read as seconds: 18 of 22 gulls changed their post within 1.2 seconds, the ship crossed the horizon in about a second. Now 1 of 22, and the ship takes its 20 minutes. Check in `coneylife`.
 36. **At JFK with friends, the planes had the same mistake with the party's clock.** Found by reading and shown with a made-up party clock, not with two real players. Check in `airport`.
 
+37. **Three knocks on the door were one thump** (Lulu with a mustache, the bedroom): the sound's delay was handed over and ignored. Now they come one after the other. (Changed by reading; nobody has listened to it.)
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -66,6 +68,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - Every ✋ on the streets of Midwood, Lakewood and Manhattan (Midwood's and Lakewood's 185 shop doors one by one, on a Tuesday): each one answers. Not done this way: Coney, Tel Aviv, Jerusalem.
 - Which doors open on Shabbos and on Yom Tov (Midwood, Lakewood, Manhattan): only the police, the courthouse, the hospital, the shul, the yeshiva, City Hall and the DMV.
 - **New Year's Eve, live:** the whole game with a New York clock from 11:58 pm on December 31 over midnight in Times Square: the count, the ball, 2027 on every screen, no error. Reopened on January 1, 2 and 3: the streak goes on 1, 2, 3, 4, each day paid once.
+- A linter and a type checker over all of `3d/js`: no name that isn't defined, no function missing from another module, no text asked for that no list has. The one real slip they showed is no. 37.
+- Read for the whole game, nothing wrong: 69 questions that cost something, closed without an answer (nothing is bought); 11 lists whose rows change (each row does what it says); things counted per frame instead of per second; moments saved by the clock that restarts with every reload.
+- `ctx.chopper.addPad` (the H on the yacht's roof) is asked for by the yacht and doesn't exist: the helicopter can't land there. Unfinished work, not a bug of this hunt.
 
 ## Every feature
 
