@@ -6,6 +6,7 @@
 // leaves the wallet BEFORE anything shows, the outcome is drawn then and SAVED (purse.js), every game's return is well
 // under 1 (scripts/tests3d/lottery.js checks each from these tables — odds.js › rtp / drawRtp), never below 0.
 
+import { restWord } from "../seasons/restword.js";
 export const NAME = "Tri-State Mazel Lottery";
 export const SHORT = "MAZEL LOTTO";
 export const SLOGAN = "You gotta be in it to kvetch about it.";
@@ -64,7 +65,7 @@ export const LINES = {
     machine: "🎟️ LOTTO",
     out: "🚧 Lotto — out of order",
     outBubble: ["*a sign taped on it* OUT OF ORDER. Since 2019. Probably.", "*taps the screen* …it shows a screensaver of a fish.", "*the machine hums* It's thinking about it. It has been thinking about it for years."],
-    shabbos: "🕯️ Lotto — closed for Shabbos",
+    get shabbos() { return restWord("🕯️ Lotto — closed for Shabbos"); },
     shabbosBubble: ["A paper bag over the screen: \"CLOSED. GO HOME. EAT.\"", "*the machine is covered with a tablecloth* Even the lotto rests."],
     welcome: ["The machine wakes up and plays a tiny fanfare. Then a tinier one.", "\"PLEASE PLAY RESPONSIBLY,\" it says. Then: \"PLEASE PLAY.\"", "The screen says GOOD LUCK in six fonts at once."],
     broke: "Not enough coins. The machine looks at her. She looks at the machine.",

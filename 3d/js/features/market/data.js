@@ -2,6 +2,7 @@
 // ci/supermarket). A parody: its own name, its own brands, nobody real. Tune here; the code reads nothing else.
 // The jokes are about shoppers, lines and kugel — never about anything holy, never a people.
 
+import { restWord } from "../seasons/restword.js";
 /** THE SWITCH — ON for players since 2026-12-07 (it landed off). Off: the towns keep their old houses / stores on the two lots and nothing here runs. `?market=1` / `?market=0`;
  *  a test page only with `&enable=…market…`. (Parsed HERE, at import: the town files read it while they lay out.) */
 export const SWITCH = { on: true };
@@ -137,7 +138,7 @@ export const LINES = {
     numberWait: ["Twelve… thirteen… a man from 1987 just got served…", "Fourteen! …Fourteen went home. FIFTEEN!"],
     numberGone: ["*crumples the ticket* …I'll just order at the counter like a person."],
     // closed (Shabbos / Yom Tov — the ✋ at the door)
-    closed: ["Closed for Shabbos. The carts are all lined up. The carts look peaceful.", "Closed! The parking lot is EMPTY. It's beautiful. It's unsettling."],
+    get closed() { return restWord(["Closed for Shabbos. The carts are all lined up. The carts look peaceful.", "Closed! The parking lot is EMPTY. It's beautiful. It's unsettling."]); },
     rush: ["It's FRIDAY. Everybody in Lakewood is in here. Some of them twice.", "The Friday rush. Shopping carts, nine kids, one challah left. Godspeed."],
     thursday: ["Thursday night. Cholent's on. The whole town is here 'just for a minute.'"],
 };

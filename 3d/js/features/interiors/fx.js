@@ -615,7 +615,7 @@ export const sfx = {
     splash() { tone(160, 0.25, "sine", 0.1, 70); noise(0.4, 0.12, 900); },
     bell() { tone(1320, 0.13, "square", 0.1); tone(990, 0.18, "square", 0.08, 0, 0.13); },
 };
-export function noise(dur, vol, freq) {
+export function noise(dur, vol, freq, delay = 0) {
     const a = actx();
     if (!a) return;
     BODY.saidAt = performance.now();
@@ -624,7 +624,7 @@ export function noise(dur, vol, freq) {
     const s = a.createBufferSource(); s.buffer = buf;
     const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 0.8;
     const g = a.createGain(); g.gain.value = vol;
-    s.connect(f).connect(g).connect(out); s.start();
+    s.connect(f).connect(g).connect(out); s.start(a.currentTime + delay);
 }
 
 /**

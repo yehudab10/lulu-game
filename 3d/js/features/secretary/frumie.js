@@ -7,6 +7,7 @@
 //      in the family (a member: careers' points) · 🐟 just hello. Never coins.
 //   🗞️ the Kishke brothers (dirt → features/scandal; never about Zalman) · 👀 her bag (she notices) · 🧶 hold the wool.
 // The scarf on the floor gets longer with every envelope. Shut on Shabbos / Yom Tov like the shop.
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { saveSoon, wallet } from "../../core/save.js";
@@ -76,7 +77,7 @@ on("interior:enter", e => {
 // ── what does she need? (golden rule 13: one menu) ──
 export async function talk(rt) {
     const o = { emoji: "🧶", color: "#6A1B9A", person: rt.byId.frumie }, say = t => rt.say(F.name, t, o);
-    if (kit.holy()) return say("Shabbos, bubbele. The needles are resting. So is everybody.");
+    if (kit.holy()) return say(restWord("Shabbos, bubbele. The needles are resting. So is everybody."));
     const d = D(), p = S().played | 0, ready = d.meet.zalman && d.meet.zalman.day <= p;
     const rows = [[ready ? L.rows.now : L.rows.see, see], [L.rows.kishke, kishke], [L.rows.bag, bag], [L.rows.wool, async () => { log("wool"); await say(pick(L.wool)); }]];
     const i = await rt.choose(F.name, d.cold.frumie ? L.cross : pick(L.hello), rows.map(r => r[0]).concat([L.rows.nah]), o);
