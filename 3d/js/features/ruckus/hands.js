@@ -65,7 +65,10 @@ export const lit = () => R.live() && (R.dukes > 0 || !!R.near);
 export const owns = () => R.live() && (R.dukes > 0 || R.mode !== "" || (R.down >= TUNE.hold && !!R.near));
 
 /** Empty-handed beside somebody the item button waits to see: a tap or a hold (features/garage's pepper spray asks — a tap still sprays, if she has any). */
-export const takes = () => R.live() && emptyHands() && lit();
+export const takes = () => R.live() && emptyHands() && (lit() || just());
+/** The FISTS / HIT button was there a moment ago (her fists came down, or they walked off, as the finger came down): the tap was meant for it,
+ *  not for the pepper spray — it read "No pepper spray!" in red, and with some in her pocket it sprayed. */
+const just = () => ctx.time - (R.upAt ?? -9) < 0.45 || (pepper() <= 0 && ctx.time - (R.litAt ?? -9) < 0.45);
 export const pepper = () => { try { return shared.get().pepperSpray | 0; } catch (e) { return 0; } };
 
 TY.R = R; R.refuse = why => refuse(why);
@@ -238,6 +241,8 @@ export function tickHands(dt) {
         R.dukes = fighting() ? Math.max(R.dukes, 0.5) : R.dukes - dt;
         if (P.interact) lower();                                               // (she'd rather talk)
     }
+    if (R.dukes > 0) R.upAt = ctx.time;
+    if (lit()) R.litAt = ctx.time;
     const held = input.itemHeld || R.force.held;
     if ((P.item && R.cool <= 0.05) || (R.pend && held)) {
         R.down = 0; R.near = aim();                                             // (who she means stands still from the PRESS: a fast walker was 2 m further on before the wind-up began)
