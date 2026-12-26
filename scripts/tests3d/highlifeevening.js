@@ -52,11 +52,19 @@ module.exports = {
     t.check("three people at the round table", await g(`!!(__interiors.room.byId.hlCousin && __interiors.room.byId.hlCeo && __interiors.room.byId.hlBupkis)`));
     await g(`(() => { const r = __interiors.room, s = ctx.wallst.spots("grill").her; r.lulu.obj.position.set(s.x - 1.2, 0, s.z - 1.2); r.lulu.obj.rotation.y = 0.35; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = 0.35; r.updateCamera && r.updateCamera(0, true); return true; })()`);
     await shots("grill");
+    // she gets up in the middle (out of the door before the cheque), comes back to the same table: what she has answered isn't asked again
+    await g(`(${EV}.EV.force = { pitch: [0], quiet: true }, ${HD}.coins(60000), true)`);
+    await hot("hlTable"); await t.until(`__lulu3d.ctx.dialogOpen && ${EV.replace(/^ctx/, "__lulu3d.ctx")}.state.heard === 1`, "the cousin has his money, the CEO is asking", 15000);
+    await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out before the cheque", 30000); await t.frames(20);
+    const mid = await g(`${HD}.S.eve.deals.length`);
+    await g(`(ctx.interiors.wallstGrill.enter({ exit: () => L3.setState("footRun", { resume: "interior" }), from: "foot", door: "wallstGrill" }), true)`); if (!await inRoom("wallstGrill")) return;
+    await t.until(`!!__interiors.room.byId.hlCousin`, "they are still sitting there", 8000); await hush();
     // the dinner: cousin 2,000 · the CEO 5,000 · the merger WITH the envelope · pick up the cheque
     await g(`(${EV}.EV.force = { pitch: [0, 0, 1], cheque: 0, quiet: true }, ${HD}.coins(60000), true)`);
     await hot("hlTable");
     await t.until(`__lulu3d.ctx.highlife.evening.state.done === true`, "the dinner's done", 15000);
     const st = await g(`${EV}.state`);
+    t.check(`out before the cheque and back in: Shloimy doesn't ask again (${mid} deal, then the other two)`, mid === 1 && await g(`${HD}.S.eve.deals.filter(d => d.kind === "cousin").length`) === 1);
     const after = await g(`(() => { const S = ${HD}.S; return { deals: S.eve.deals.length, env: S.eve.deals.some(d => d.kind === "merger" && d.env), rep: S.eve.rep }; })()`);
     t.check(`the dinner: three pitches taken (${after.deals}), the merger with an envelope, the cheque picked up (rep ${after.rep})`, after.deals === 3 && after.env && after.rep === 1 && st.done);
     t.check("the evening goes on tonight (Lenny's table, the suite's party)", await g(`${HD}.S.eve.night === ${HD}.S.played`));
