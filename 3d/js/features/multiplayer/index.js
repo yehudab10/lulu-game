@@ -331,6 +331,7 @@ hook("update", (dt, P, controlsOn) => {
 // my honks go out to the room (rate-limited)
 on("honk", () => { if (MP.connected && honkCd <= 0) { honkCd = 0.5; N.sendEvent("honk"); } });
 // a peer honks nearby → 📣 + a little two-tone honk
+on("save:elsewhere", () => { if (MP.want) N.disconnect(false); });      // (the game is open in another tab: this one sleeps, and isn't on the road any more)
 on("mp:honk", ({ peer }) => {
     if (!(peer && peer.onScreen && Math.abs(peer.rel) < 320)) return;
     // (her own horn — d.hn, the one she bought — the way friends hear it; without the garage: the old two-tone)

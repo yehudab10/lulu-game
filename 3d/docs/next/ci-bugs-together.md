@@ -82,6 +82,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 75 | On a slow line: a house she had just bought (7,400 coins) was "seized and gone" at once, and one she had just let go was hers again, to sell a second time | the regular hello was answered from before the change (`realestate/server.js › changedAt`) | `realestateworld` (red, then green) |
 | 76 | The exchange (players' companies): the line dropped just as an order went through: she had 200 shares and had not paid; or she had sold them, or collected her money, and got nothing | the relay answers a repeated request with its first answer, but the game never repeated one (`ipo/net.js › write`: the same number, up to 3 times) | `ipomp` (red, then green) |
 | 77 | …the same with a wholesale box of her own: on offer and still in her back room | `playershops/server.js › wsell` looks whether the list got there | `playershopsworld` |
+| 78 | An invitation's link opens a new tab: the old one fell asleep but stayed in the group. Her friends saw her twice, her old car on the road for good, and a group she had started was led by a sleeping tab | nothing told the group (`party/index.js`, `multiplayer/index.js`, `friends/bell.js` on "save:elsewhere"); "Play here instead" comes back to it | new test `friendstabs` (red, then green) |
 
 ## Suspicions, not a bug or not reproduced
 - Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.
@@ -99,7 +100,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | feature | played |
 |---|---|
 | abroad | its own test played with a friend in the group, 26-12: same as alone |
-| accounts | |
+| accounts | its own tests with two accounts on the local relay, 26-12: green |
 | adspend | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
 | airport | its own test played with a friend in the group, 26-12: the planes and the kerb the same; airport security rests (list above) |
 | alive | its own test played with a friend in the group, 26-12: same as alone |
@@ -120,13 +121,13 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | bugreport | its own test played with a friend in the group, 26-12: same as alone |
 | bunker | its own test played with a friend in the group, 26-12: same; one look at the neighbours too early |
 | buzz | its own test played with a friend in the group, 26-12: same as alone |
-| calm | |
+| calm | its own test played with a friend in the group, 26-12: same as alone |
 | cameos | its own test played with a friend in the group, 26-12: same; the crash story's skip not (story is alone) |
 | cameras | its own test played with a friend in the group, 26-12: same as alone |
 | campus | its own test played with a friend in the group, 26-12: same as alone |
 | carcare | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
 | cardoors | its own test played with a friend in the group, 26-12: same as alone |
-| careers | |
+| careers | its own test played with a friend in the group, 26-12: same as alone: ten of its tests; `careersreporter`: the group chat rests with a friend (react, list above) |
 | cars | 2 pages 12-25: her parked cars while a friend is there, changing cars; #23; its own test played with a friend in the group, 26-12: #63 (home), else the same |
 | casino | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
 | chopper | its own test played with a friend in the group, 26-12: same as alone |
@@ -174,7 +175,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | heist | read: the crew's job, a robbery together; tests bankcrew, partyheist; #12; its own test played with a friend in the group, 26-12: with friends it's the crew's job, on purpose |
 | highlife | its own test played with a friend in the group, 26-12: same as alone |
 | highwaylook | its own test played with a friend in the group, 26-12: same as alone |
-| homes | |
+| homes | its own test played with a friend in the group, 26-12: same as alone; no e-bikes in a group (written down) |
 | horizon | |
 | hotel | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
 | houseitems | its own test played with a friend in the group, 26-12: same as alone |
@@ -188,7 +189,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | install | its own test played with a friend in the group, 26-12: same as alone |
 | insure | its own test played with a friend in the group, 26-12: same as alone |
 | interiors | its own test played with a friend in the group, 26-12: same as alone |
-| ipo | |
+| ipo | two players on the local relay, 26-12; #76 |
 | jerusalem | its own test played with a friend in the group, 26-12: same as alone |
 | jewels | its own test played with a friend in the group, 26-12: same as alone |
 | journey | its own test played with a friend in the group, 26-12: the road trip is for one |
@@ -196,7 +197,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | kugel | its own test played with a friend in the group, 26-12: same as alone |
 | landlady | its own test played with a friend in the group, 26-12: rests (list above) |
 | landmarks | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
-| lanes | |
+| lanes | its own test played with a friend in the group, 26-12: same as alone |
 | latelulu | its own test played with a friend in the group, 26-12: same as alone |
 | law | its own test played with a friend in the group, 26-12: same |
 | life | its own test played with a friend in the group, 26-12: same as alone |
@@ -218,9 +219,9 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | oneinch | its own test played with a friend in the group, 26-12: same as alone |
 | onpaper | its own test played with a friend in the group, 26-12: same as alone |
 | openworld | 3 pages 12-25: games, joining, rides, 390x844 and 844x390 pictures; #2, #5–8, #10, #22, #30, #31 |
-| outwork | |
+| outwork | its own test played with a friend in the group, 26-12: same as alone: boat, film, sky, tower, parade |
 | parking | its own test played with a friend in the group, 26-12: #64 |
-| partners | |
+| partners | its own test played with a friend in the group, 26-12: same as alone: five of its tests |
 | party | 2–4 pages 12-25: links, codes, reloads, leader changes, standing still; a relay that is gone for 8 / 40 / 110 s, a full group, a phone that reloads; #1, #4, #9, #15–17, #21, #27–29, #32, #34–36 |
 | perks | its own test played with a friend in the group, 26-12: same as alone |
 | pets | its own test played with a friend in the group, 26-12: same as alone |
@@ -232,7 +233,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | playershops | its own test played with a friend in the group, 26-12: same as alone |
 | power | its own test played with a friend in the group, 26-12: same as alone |
 | props | its own test played with a friend in the group, 26-12: same as alone |
-| purpose | |
+| purpose | its own test played with a friend in the group, 26-12: same as alone: three of its tests |
 | qtrain | its own test played with a friend in the group, 26-12: same as alone |
 | react | its own test played with a friend in the group, 26-12: rests (list above) |
 | realestate | its own test played with a friend in the group, 26-12: same; decorating rests (list above) |
