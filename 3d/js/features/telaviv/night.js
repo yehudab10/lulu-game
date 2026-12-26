@@ -70,13 +70,14 @@ export function bigNight() {
     const il = IL(); if (!il) return false;
     return isNight() && il.thursdayNight();          // (dark by the sky, Thursday by the calendar: jerusalem/clock.js)
 }
+const kippur = () => { const il = IL(); return !!(il && il.kippurIL && il.kippurIL()); };          // (nobody dances, nobody sells, the beach is only a beach)
 export function beachDay() {
     const il = IL(); if (!il || isNight()) return false;
     const d = il.ilDay(), h = il.ilHour();
     return (d === 5 && h >= 11) || il.shabbosIL();
 }
 /** "day" | "night" | "thursday" | "friday" (a full beach: Friday afternoon / Shabbos) */
-export function nightState() { return bigNight() ? "thursday" : isNight() ? "night" : beachDay() ? "friday" : "day"; }
+export function nightState() { return kippur() ? "day" : bigNight() ? "thursday" : isNight() ? "night" : beachDay() ? "friday" : "day"; }
 /** What a bar sells now: its day goods + (18+ only, never in Dina's mode) its drinks — the kiosk's only after dark. */
 export function barGoods(id, adult = !!ctx.adult && !dina()) {
     const p = NIGHT.places[id]; if (!p) return [];
@@ -262,7 +263,7 @@ function barSpot(id) {
     return {
         r: 2.2, short: "BUY",
         pos() {
-            if (!N.built || !canShop() || cardOpen()) return null;
+            if (!N.built || !canShop() || cardOpen() || kippur()) return null;
             const L = herLocal(), a = AT[id]();
             if (!L || Math.hypot(L.x - a.x, L.z - a.z) > 8) return null;
             const w = toWorld(a.x, a.z, {});
@@ -276,7 +277,7 @@ function danceSpot() {
     return {
         r: 2.6, short: "DANCE",
         pos() {
-            if (!N.built || !isNight() || !canShop()) return null;
+            if (!N.built || !isNight() || !canShop() || kippur()) return null;
             const L = herLocal(); if (!L || Math.hypot(L.x - NIGHT.floor.x, L.z - NIGHT.floor.z) > 7) return null;
             const F = ctx.foot.debug && ctx.foot.debug.F; return F && F.buskT > 0 ? null : { x: ctx.foot.pos.x, z: ctx.foot.pos.z };
         },

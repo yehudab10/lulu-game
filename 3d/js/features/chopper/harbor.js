@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Bag, rng } from "../works/parts.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 import { disposeObj } from "../decor/props.js";
 import { ORIGIN } from "../manhattan/data.js";
 
@@ -27,7 +28,9 @@ function court(b, b2, x, z, w, d, col, inner) {
     for (const s of [-1, 1]) { rect(b, x - w / 2, z + s * d / 2 - l / 2, x + w / 2, z + s * d / 2 + l / 2, C.line, 2); rect(b, x + s * w / 2 - l / 2, z - d / 2, x + s * w / 2 + l / 2, z + d / 2, C.line, 2); ring(b, x, z + s * (d / 2 - 4.4), 3.6, l, C.line); b2.cyl(0.09, 0.11, 3.4, "#5A6470", x, 1.7, z + s * (d / 2 + 0.7), {}, 6); b2.box(1.7, 1.1, 0.08, "#FFF6DC", x, 3.4, z + s * (d / 2 + 0.3)); }
     rect(b, x - w / 2, z - l / 2, x + w / 2, z + l / 2, C.line, 2); ring(b, x, z, 2.6, l, C.line);
 }
-function tree(b, x, z, r, R, cols) { const h = 2.0 + R() * 1.1; b.cyl(0.16, 0.22, h, "#7A5A3A", x, h / 2, z, {}, 5); const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, 0.92 + R() * 0.2, 1); g.rotateY(R() * 6); b.add(g, ["#4E8F45", "#5C9C4C", "#6BA653", "#43803F"][Math.floor(R() * 4)], x, h + r * 0.66, z); cols.push([x, z, 0.4]); }
+/** (a tree between the lens and her is cut away like every town's own: core/seethrough.js) */
+let LEAFY = null; const leafy = () => (LEAFY = LEAFY || seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, name: "HarborSolid" })));
+function tree(b, x, z, r, R, cols) { const n0 = b.parts.solid.length, h = 2.0 + R() * 1.1; b.cyl(0.16, 0.22, h, "#7A5A3A", x, h / 2, z, {}, 5); const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, 0.92 + R() * 0.2, 1); g.rotateY(R() * 6); b.add(g, ["#4E8F45", "#5C9C4C", "#6BA653", "#43803F"][Math.floor(R() * 4)], x, h + r * 0.66, z); for (const q of b.parts.solid.slice(n0)) { const c = q.attributes.color; for (let i = 0; i < c.count; i++) c.setX(i, c.getX(i) + LEAF_FLAG); } cols.push([x, z, 0.4]); }
 function boat(b, x, z, h, s, sail) { b.sub(k => { k.box(1.5, 0.7, 4.6, "#FFFFFF", 0, 0.35, 0); k.box(1.1, 0.7, 1.4, "#FFFFFF", 0, 0.35, 2.6, { ry: Math.PI / 4 }); k.box(1.2, 0.1, 3.8, "#B98468", 0, 0.74, 0); k.cyl(0.06, 0.08, 7, "#E8EEF2", 0, 4, 0.5, {}, 5); const t = new THREE.BufferGeometry(); t.setAttribute("position", new THREE.Float32BufferAttribute([0, 1.3, 0.3, 0, 7.3, 0.4, 0.5, 1.3, -2.5, 0, 1.3, 0.3, 0.5, 1.3, -2.5, 0, 7.3, 0.4, 0, 1.3, 0.8, 0, 6.6, 0.6, -0.3, 1.3, 2.7, 0, 1.3, 0.8, -0.3, 1.3, 2.7, 0, 6.6, 0.6], 3)); t.setAttribute("uv", new THREE.Float32BufferAttribute(new Array(24).fill(0), 2)); t.setIndex([...Array(12).keys()]); t.computeVertexNormals(); k.add(t, sail, 0, 0, 0); }, x, 0.05, z, { ry: h, s }); }
 
 function park() {
@@ -96,7 +99,7 @@ function cut(root) {
 const far = (k, x, z) => { const [a, b, c, d] = PIECES[k]; return Math.hypot(Math.max(Math.max(a, H.west) - x, 0, x - c), Math.max(Math.max(b, H.south) - z, 0, z - d)); };
 
 export function build() {
-    drop(); const g = new THREE.Group(); g.name = "HarborPark"; g.position.set(ORIGIN.x, 0, ORIGIN.z); const k = park(), flats = k.f.build("HarborGround"), solid = k.b.build("HarborThings"); g.add(flats, solid); const cuts = [...cut(flats), ...cut(solid)]; g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = o.parent === flats || o === flats; } });
+    drop(); const g = new THREE.Group(); g.name = "HarborPark"; g.position.set(ORIGIN.x, 0, ORIGIN.z); const k = park(), flats = k.f.build("HarborGround"), solid = k.b.build("HarborThings"); for (const m of solid.children) if (m.isMesh && m.material.name === "DecorSolid") m.material = leafy(); g.add(flats, solid); const cuts = [...cut(flats), ...cut(solid)]; g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = o.parent === flats || o === flats; } });
     P = { g, flats, solid, cuts, sky: null, up: false, cols: [], trees: k.trees, hid: [] }; for (const [x, z, r] of k.cols) { const c = ctx.town.addCollider({ x: ORIGIN.x + x, z: ORIGIN.z + z, r, kind: "tree" }); if (c) P.cols.push(c); } g.visible = false; ctx.scene.add(g); return P;
 }
 /** The sky's own things: made the first time she is up there, kept while the town stands. */

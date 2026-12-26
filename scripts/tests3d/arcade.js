@@ -276,8 +276,11 @@ module.exports = {
       await t.tap(0);
       t.check("…and in she goes", await t.until(inArcade, "in through the door", 60000));
       await t.frames(10);
-      await g(`(__interiors.room.leave(), true)`);
-      await t.until(`__lulu3d.state === "footRun"`, "back out on Avenue M", 30000);
+      // (off to the title screen in the middle of a game: the machine's look stayed on the page, and on a phone the stick and the pedals with it)
+      await g(`(ctx.arcade.debug.S.credits += 20, ${D}.use("roller0"), true)`);
+      const at = await t.until(`document.body.classList.contains("arcade-play")`, "at the machine", 20000);
+      await g(`(L3.setState("title"), true)`); await t.frames(5);
+      t.check("the title screen in the middle of a game: nothing of the machine stays on the page", at && !(await t.L(`document.body.classList.contains("arcade-play")`)));
     }
     await g(`(${D}.A.force.open = null, true)`);
   },

@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { toWorld, wH } from "../town/plan.js";
-import { Parts, mats, person, nearOnly } from "../jerusalem/geo.js";
+import { Parts, mats, person, nearOnly, thin } from "../jerusalem/geo.js";
 import { Patches } from "../town/spill.js";
 import { solid, inTlv } from "./index.js";
 import { atlas, Boards } from "./signs.js";
@@ -81,10 +81,9 @@ function underLeaves(g) {
 }
 /** A ficus: a short thick trunk + a wide flat canopy that meets its neighbours'. */
 function ficus(P, x, z, k) {
-    P.cyl(0.32, 0.45, 3.4, x, 1.7, z, "#6D6A5F", 7);
-    P.cyl(0.12, 0.16, 1.6, x + 0.5, 3.6, z, "#6D6A5F", 5, { rz: -0.5 });
+    thin(P.cyl(0.32, 0.45, 3.4, x, 1.7, z, "#6D6A5F", 7), P.cyl(0.12, 0.16, 1.6, x + 0.5, 3.6, z, "#6D6A5F", 5, { rz: -0.5 }));
     const g = ["#3E6B2E", "#4A7A35", "#35602A"][k % 3];
-    for (const b of [P.sphere(3.3, x, 4.9, z, g, { sy: 0.42, seg: 8 }), P.sphere(2.2, x + 1.2, 5.5, z + 0.8, "#4C7F38", { sy: 0.5 }), P.sphere(2.0, x - 1.0, 5.4, z - 1.2, "#3B6A2C", { sy: 0.5 })]) underLeaves(b);
+    for (const b of [P.sphere(3.3, x, 4.9, z, g, { sy: 0.42, seg: 8 }), P.sphere(2.2, x + 1.2, 5.5, z + 0.8, "#4C7F38", { sy: 0.5 }), P.sphere(2.0, x - 1.0, 5.4, z - 1.2, "#3B6A2C", { sy: 0.5 })]) { underLeaves(b); thin(b); }
     solid(x, z, 0.55, "tree");
 }
 /** A bench facing local heading h at (x, z) (the seat's back behind her). */

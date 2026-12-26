@@ -95,7 +95,7 @@ export function start(o, done) {
     const r = RD.on = Object.assign({ way: "test", role: "crew", quick: false }, o, { jobId: typeof o.job === "string" ? o.job : null, job: null, phase: "lift", t: 0, T: 0, F, me, S, hl: newLight(), ol: newLight(), lens: new Lens(), waits: [], said: new Set(), t0: 0, hushT: 0, shut: [0, 0, 0], stuck: 0, saw: [], secs: 0, orb: 0, trash: [], did: {}, done, near0: ctx.camera.near, far0: ctx.camera.far, exp0: ctx.renderer.toneMappingExposure, mem0: Object.assign({}, ctx.renderer.info.memory), prog0: ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0, longest: 0, night: night(), home: { x: F.pos.x, z: F.pos.z }, ship: new THREE.Group(), pr: { x: 0, y: 0, z: 0 }, spin: 0 });
     r.T = -(r.quick ? RIDE.beforeQuick : RIDE.before); r.liftT = r.quick ? RIDE.liftQuick : RIDE.lift; if (r.role === "stow") r.T = -22; clearLeft();
     const ok = ctx.foot.script({ noPickups: true, get tap() { return !!r.word; }, get hand() { return !!r.word; }, get handWord() { return (r.word || "").replace(/^(Hold|Tap): /, "").slice(0, 14).toUpperCase(); }, footY: 0, update: (dt, P) => { try { return step(r, dt, P || {}); } catch (e) { net.rescue(r, e); return RD.on === r; } }, camera: () => RD.on === r, abort: why => finish(r, "abort", why || "abort") });
-    if (!ok) { RD.on = null; return false; } const pic = (dt, cam) => { try { frame(r, dt, cam); r.badF = 0; } catch (e) { if ((r.badF = (r.badF || 0) + 1) > 2) { r.badF = 0; r.fault = e; } } }; r.offs = [hook("prerender", pic, -60), hook("prerenderView", pic, -60)];
+    if (!ok) { RD.on = null; return false; } const pic = (dt, cam) => { try { rehearse(r); frame(r, dt, cam); r.badF = 0; } catch (e) { if ((r.badF = (r.badF || 0) + 1) > 2) { r.badF = 0; r.fault = e; } } }; r.offs = [hook("prerender", pic, -60), hook("prerenderView", pic, -60)];
     document.body.classList.remove("sp-rest"); document.body.classList.add("sp-ride"); F.introSaid = true; clearBubbles(); S.holds.add("ride"); ctx.space.site.hold("ride"); book(r); prepare(r).catch(e => { console.error("[space ride] prepare", e); r.broken = true; }); emit("space:board", { way: r.way, role: r.role, t0: r.t0 }); return true;
 }
 /** The clock everybody shares gets the second she leaves. */
@@ -263,6 +263,14 @@ export function sky(r, dt = 0) { const s = r.sun || (r.sun = { a: DAWN.day - 1.3
 /** She is in orbit: Earth turns, the room leans the way it leans. */
 export function orbit(r, dt) { r.orb += dt * Math.min(1.6, r.rate || 1); sky(r, dt); const pitch = r.lean != null ? r.lean : r.pr.pitch, k = Math.min(1, dt * 0.5); if (r.roll) r.out.room.rotation.x = -pitch - r.roll; else r.out.room.rotation.x += (-pitch - r.out.room.rotation.x) * k; const b = r.T - T.part; if (b >= 0 && b < 42) { once(r, "part", () => emit("space:part", {})); r.out.booster(r.S.ship, b); } }
 /** ☁️ In the white: the same room, the same people, the same camera, in another scene. */
+/** Everything of space is drawn once before it's needed, a piece a frame while she straps in: the frame that is drawn right after covers it. (A shader that is ready still costs a long frame the first time something is drawn with it: all of them at once stood in the cloud, at the change.) */
+function rehearse(r) {
+    if (r.reh === null || ctx.view || (r.phase !== "straps" && r.phase !== "count") || r.T > -1 || r.ready < 2 || !r.out.st.ready || (r.rehN = (r.rehN || 0) + 1) % 2) return;
+    const sc = r.out.scene; if (!r.reh) { r.reh = []; sc.traverse(m => { if (m.isMesh || m.isPoints || m.isSprite) r.reh.push(m); }); } const m = r.reh.shift(); if (!m) { r.reh = null; return; }
+    const was = [], sm0 = ctx.renderer.shadowMap.needsUpdate, cull = m.frustumCulled, up = new Set([sc]); for (let o = m; o; o = o.parent) up.add(o);
+    sc.traverse(o => { if (o.isLight) return; const on = up.has(o); if (o.visible !== on && (on || o.isMesh || o.isPoints || o.isSprite)) { was.push(o); o.visible = on; } }); m.frustumCulled = false;
+    try { ctx.view = { space: true, scene: sc, camera: ctx.camera }; ctx.repaint(); } finally { ctx.view = null; m.frustumCulled = cull; for (const o of was) o.visible = !o.visible; ctx.renderer.shadowMap.needsUpdate = sm0; }
+}
 function swap(r) {
     const P0 = ctx.renderer.info.programs ? ctx.renderer.info.programs.length : 0; r.out.room.rotation.x = -r.pr.pitch; r.orb = 0.01; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; Hum.hush();
     ctx.view = { space: true, scene: r.out.scene, camera: ctx.camera, frame: () => {} }; r.exp = ctx.renderer.toneMappingExposure; r.swapProg = [P0, 0]; emit("space:orbit", {}); }
