@@ -110,7 +110,8 @@ function builder(rt, api) {
     // 🛋️ the Kugel Lounge: a gold rope round two armchairs + a tray of rugelach
     const Lg = LOUNGE;
     B.box(1.2, 0.45, 0.8, "#6D4C41", Lg.x - 0.7, 0.23, Lg.z); B.box(1.2, 0.45, 0.8, "#6D4C41", Lg.x + 0.7, 0.23, Lg.z);
-    B.box(0.5, 0.5, 0.5, "#D7CCC8", Lg.x, 0.25, Lg.z);
+    B.box(0.5, 0.5, 0.5, "#D7CCC8", Lg.x, 0.25, Lg.z); B.col("tkaLounge", Lg.x - 1.3, Lg.x + 1.3, Lg.z - 0.4, Lg.z + 0.4);      // (she walked straight through them)
+    for (const s of [-1, 1]) B.box(0.05, 1.8, 0.04, "#C9A227", Lg.x + s * 0.62, 0.9, Lg.z - 0.58);      // (the sign's two posts)
     B.sign(["KUGEL LOUNGE", "BUSINESS CLASS"], Lg.x, 1.6, Lg.z - 0.55, 1.4, 0.42, { bg: "#3E2723", fg: ["#FFD54F", "#FFFFFF"], font: 70 });
     // 🛫 a gate you can find (gate.js): the signs at each decision point, TKA's board, the podium, the lantern, the jet-bridge door
     dressGate(rt, B);
@@ -365,7 +366,7 @@ function tick(rt, dt) {
         }
     }
     // standby: at the gate's close, she's airside (waited it out) → a seat
-    if (st.standby && st.phase === "passport" && st.left <= SKED.gateClose + 2 && st.left > SKED.gateClose - 8 && d.side === "air") {
+    if (st.standby && st.phase === "passport" && st.left <= SKED.gateClose + 2 && st.left > SKED.gateClose - SKED.standbyGrace && d.side === "air") {
         S.ticket.out.standby = false;
         TK.HOLD.k = st.f.k;          // (she has the seat: the doors don't close on her while she reads that)
         rt.say(L.gate.who, L.standbyWon, SAY(L.gate)).then(() => { if (!rt.disposed) board(rt); else TK.HOLD.k = null; });

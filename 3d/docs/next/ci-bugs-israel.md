@@ -74,18 +74,38 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 56. **On Shabbos and Yom Kippur a man with a flat phoned Chaverim and Lulu got 15 coins for calling them; Ima picked up her phone to talk about a sweater.** Now only somebody hurt needs help on those days (Hatzalah), and Ima doesn't answer. (`community/scenes.js › carsOut`, `community/party.js`, `community/calls.js`; test `community`)
 57. **On a phone the way to a place broke off**: "a plane from JFK first: leave…", with room beside it. The whole line is there now, in two rows. (`together/pointers.js`; test `together`)
 58. **Drivers' honks at her and the police siren's yelp were never heard, and while one should have sounded every other sound round her stood still** (louder / nearer stopped changing): a sound that is cut short was told to stop before it started. (`spatial.js › bind`; test `feel`)
-59. **The writing on the road lay upside down for the driver**: TOLL AHEAD, SLOW, SCHOOL, R X R, the arrows before the toll (they pointed back at her) and START on the parking lots. (`roadevents/common.js › roadPaint`, `parking/course.js`; test `roadevents`)
+59. **The writing on the road lay upside down for the driver**: TOLL AHEAD, SLOW, SCHOOL, R X R, the arrows before the toll (they pointed back at her) and START on the parking lots, the yellow chevrons before every jump ramp. (`roadevents/common.js › roadPaint`, `parking/course.js`, `play/spots.js`; tests `roadevents`, `play`)
 60. "MASTER PARKER … ★ 24 ·" left its dot hanging: the amount after it has a box of its own. (`hud.js › paintToast`)
+61. **An ambulance behind her stopped car could stand there for 45 seconds**: it pulled out right in front of an oncoming bus, the two stood nose to nose, and it came back in through her car; or the bus waited at its line for the crossing the ambulance stood in. (`community/fleet.js › goAi`, `town/cars.js › boxBusy`; test `community`)
+62. **Words cut off at the edge of their sign**: "(the oven, not the pizza)", "PRIVATE BANKING · BY APPOINTMENT", "ELEVATOR · FLOORS 1–4 · STAFF", "TOMORROW: ALSO MEATLOAF", "MR. SHTICK — KNOCK FIRST", DOWNSTAIRS at Fayge's, the bus stop's small print, the coach's side, the casino's banner, MINOR and JACKPOT on the babka tower. (`interiors/fx.js › drawLines` and five more; test `silentline`)
+63. **Trying clothes on in the shops she saw the back of her head, from above** (sideways also under the question): never what she had on. The lens stands in front of her now, she looks into it, head to feet, above the question; the same at the shop's standing mirror and after buying. (`clothes/stage.js › mirrorOn`; test `clothes`)
+64. **Shuki's lot: seventeen flags hung in the sky with nothing holding them.** The rope they hang on was never drawn; it is now, from pole to pole, and swings with them. (`rental/lot.js`; test `rental`.)
+65. **"One hand in the drawer" in What's new never had its 📍** although it is about a place on the Map: it named a place that doesn't exist (`whatsnew/notes.js`; test `whatsnew` asks for the place of every note).
+66. **The road sign on a small phone sideways cut its line off** ("BUBBE'S HOUSE · GOOD S…", "PARTY RACE · 2.4 k…"): it takes a second line there. A town's welcome lost its end sideways too, on every phone ("the beach is that way → (everything is that …"). (`style3d.css`; test `exitsign`.)
+67. **Things that hung in the air.** Every one of the 116 rooms, all of Jerusalem and more was measured: cut into its pieces, which of them touch nothing? (`scripts/lib/floating.js` does the same in the tests.) Found and put on something:
+    - the traffic court's and Doc-in-a-Box's benches (planks), Hatzalah's ambulance (no wheels), the first-aid screen (`places/roadrooms*.js`; test `roomdress`);
+    - every chair on Wall Street (Shtick & Sons, the Grill, the Goat, the penthouse and the three homes) (`wallst/`; test `wallst`);
+    - Kumquat Park's cafeteria seats and the keynote hall's chairs (`campus/rooms.js`; test `campusrooms`), the DMV's three stools (`dmv/office.js`; test `dmv`);
+    - the federal camp's mess benches and visitors' chairs, and its signs LAW LIBRARY, VISITING, LAUNDRY and YARD (`fedprison/camp.js`; test `fedprison`);
+    - the arrivals barrier at Ben Gurion, the seats in the plane, JFK's baggage scale screen, the casino's three slot signs;
+    - in Jerusalem the braces on every tram pole and the washing on the balconies; the café chairs on Rothschild;
+    - rows of bulbs with no wire: Kilometer 101, the hostel, Rothschild, the comedy club, the wedding.
+    - the benches in the beis medrash of the yeshiva, the porch bench of the houses in Midwood, the sign of the Kugel Lounge.
+    - the pennants over Uncle Refael's car lot had no line; the pretzel and candy carts in Coney had wheels on one side only; the phones in Times Square hung a foot above the hands; the lifeguard at the Dead Sea spoke from a tower with nobody on it: his chair stood on the sand underneath, his thatch cut through the platform. He sits up there now.
+68. **Waiting for a standby seat to Tel Aviv, twenty minutes, and it went without her** when the pause menu, or another app, was up at the moment the gate closed: she had two seconds. The ten the code meant were cut off by another line; it is 25 now. (`abroad/tickets.js`, `jfk.js`; test `abroad`.)
+69. **Straight through a glass wall**: Mr. Shtick's office on Gelt Street had a hole in its barrier, not in its glass; his desk and the Kugel Lounge's armchairs at JFK could be walked through too. Every room was compared: what stops her against what she sees. (`wallst/boiler.js`, `abroad/jfk.js`; test `wallst`.)
 
-55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs.
+55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
 How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
+
+Reported, not mine to fix: the taillights of the van, the town minivan and Chaverim's van stand in the middle of the car (`3d/blender/lib_car.py › end_y`; to `ci/glowup6`, 26 Dec 10:20).
 
 ## Feature by feature (played how · found)
 | feature | played | found |
 |---|---|---|
 | abroad | tickets, missed, standby, deported, stowed away, reload at every step, 0 coins (the way home is always free) | 1, 2, 8, 12, 13 |
-| accounts | its page alone, without a server | nothing |
+| accounts | its page alone, without a server · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | adspend | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | airport | JFK end to end on a phone: her car parked off the highway, check-in, security, passport, gate, home again with Ima · every ✋ in the terminal (32) and Ben Gurion's hall with random answers · pulled out in the middle of each | 12, 16 |
 | alive | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -106,7 +126,7 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | bugreport | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | bunker | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | buzz | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| calm | with every page of the phone at 320 and 390 wide | nothing |
+| calm | with every page of the phone at 320 and 390 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cameos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cameras | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | campus | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -118,7 +138,7 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | chopper | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cinema | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cityhall | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| clothes | the shop, every ✋; what she wears in every room · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 46 |
+| clothes | a blouse, a coffee and a coat tried on and bought, upright, sideways and on a computer · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 63 |
 | coach | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | comedy | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | community | Yom Kippur and Shabbos on the street, fifteen weeks of them by the clock · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 56 |
@@ -148,7 +168,7 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | finance | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | foot | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | fresh |  |  |
-| friends | its page from the phone and the title, alone | nothing |
+| friends | its page from the phone and the title, alone · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | fuel | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | gala | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | gallery | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -171,7 +191,7 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | ilstreet | stands, shops, snowman, sneaking, interrupted | nothing |
 | iltrouble | station, sergeant, scrubbing, every answer | 7 |
 | impound | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| install | its row in the Menu, looked at only (a real phone installs it) | nothing |
+| install | its row in the Menu, looked at only (a real phone installs it) · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | insure | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | interiors | the bar, the school, the hospital, the precinct, the bank: every ✋ to its end; a map of where her feet can go in every room · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 31–34, 46 |
 | ipo | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -182,12 +202,12 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | kugel | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | landlady | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | landmarks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| lanes | every ✋ of the room, paused in the middle, 🆘, Shabbos coming in | 45 |
+| lanes | every ✋ of the room, paused in the middle, 🆘, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 45 |
 | latelulu | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | law | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | life | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | looktest | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| lottery | a card bought and scratched with a finger, kept, left | nothing |
+| lottery | a card bought and scratched with a finger, kept, left · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | lulu | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | manhattan | every ✋ of its streets to the end; the way in and out · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 29 |
 | market | every ✋ of the makolet, bought, paused, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -203,7 +223,7 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | onegame | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | oneinch | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | onpaper | Kobi, the columns, moving in, the elevator and the tank on a phone, left alone, pulled out | 7 |
-| openworld | the hunts and the time trial in Israel, Coney and Manhattan, on foot | 43 |
+| openworld | the hunts and the time trial in Israel, Coney and Manhattan, on foot · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 43 |
 | outwork | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | parking | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | partners | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -251,19 +271,19 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | telaviv | every ✋ on the street to its end, sunbeds, wall, fountain, scooter (hop off, doors, sitting, sand), ten corners by day / night / rain / Shabbos | 11, 15 |
 | timessq | the schmaltz and the dreidel shop, and every ✋ on the square · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | together | the way to a place, at 320, 390, 844 and 1280 wide | 57 |
-| town | every street of every town walked by a bot, every ✋ reached; in and out by every road · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 27–30 |
+| town | every street of every town walked by a bot, every ✋ reached; in and out by every road · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 27–30 |
 | trade | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| underworld | the Fixer's jobs broken off five ways | nothing |
+| underworld | the Fixer's jobs broken off five ways · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | unstuck | 🆘 in the middle of every ✋ of 13 rooms and of seven road jobs · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| usables | with every ✋ of the rooms · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| usables | with every ✋ of the rooms · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | useit | with Israel's seats | 11 |
 | vanish | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| wallst | every ✋ of its 12 rooms · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| wallst | every ✋ of its 12 rooms · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | weave | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | whatsnew | its card from the title and the Menu, at 320, 390, 568 and 844 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | works | 11 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| world | a first start with an empty save on a phone; her porch, the car; home built again and again · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 55 |
+| world | a first start with an empty save on a phone; her porch, the car; home built again and again · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 55 |
 | wrecks | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | yacht | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| yeshiva | every ✋ of the room · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| yeshiva | every ✋ of the room · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 

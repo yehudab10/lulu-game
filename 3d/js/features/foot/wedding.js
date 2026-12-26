@@ -204,6 +204,8 @@ function build(opts) {
         bulbs.setMatrixAt(i, m4);
     }
     set.add(bulbs);
+    const wireMat = set.own(new THREE.MeshBasicMaterial({ color: "#5D4037" }));      // (the wires they hang on)
+    for (const x of [-2.5, 0, 2.5]) set.add(new THREE.Mesh(set.own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 1, 2, 3, 4, 5, 6].map(k => new THREE.Vector3(x, 3.45 - Math.sin(k / 6 * Math.PI) * 0.35, 8 - k / 6 * 13.3))), 24, 0.009, 3)), wireMat));
 
     // the chuppah + flower stands down the aisle
     const ch = models.foot_chuppah.clone(true);
