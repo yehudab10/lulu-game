@@ -51,6 +51,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 32. **The weekly simcha at the ballroom**: she arrived inside the wall between its two rooms, the lens in her face. By the door now. Every other room looked at: fine. Check: `purpose2`.
 33. The Kumquat store's name plate lay over her head on an upright phone for its first seconds.
 34. The broker at Nickel & Dime was called "[object Object]"; a stage direction left its full stop behind ("I'm stamping it.. That's"). Checks: `stocks`, `showit`.
+35. **A shut door told the wrong hour on Shabbos and Yom Tov**: day-and-night Glatt Mahal "opens tomorrow 12 am" on Shabbos, a shop "opens 10 am" on the
+    morning of Yom Tov. It says "opens after Shabbos" / "after Yom Tov", or the true next day (`storefronts/hours.js › nextOpen`; check in `storefronts`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

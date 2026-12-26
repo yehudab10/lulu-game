@@ -131,6 +131,10 @@ module.exports = {
           t.check("Cholent & Chill: shut Tuesday, open Thursday night", tue11["CHOLENT & CHILL"] === "closed" && thu20["CHOLENT & CHILL"] === "open", `${tue11["CHOLENT & CHILL"]}/${thu20["CHOLENT & CHILL"]}`);
           t.check("Friday night (Shabbos): every shop is shut", Object.values(fri20).every(s => s === "closed"), JSON.stringify(Object.entries(fri20).filter(([, s]) => s !== "closed")));
           t.check("Motzei Shabbos: Sushi Shmushi is open again, the butcher isn't", sat2130["SUSHI SHMUSHI"] === "open" && sat2130["GLATT-ITUDE BUTCHER"] === "closed", `${sat2130["SUSHI SHMUSHI"]}/${sat2130["GLATT-ITUDE BUTCHER"]}`);
+          // a holy day's sign: day-and-night Glatt Mahal opens when Shabbos goes out (it said "opens tomorrow 12 am"), and nobody opens "10 am" on the morning of Yom Tov
+          const N = async (iso, ...hs) => { await setDate(iso); return g(`import("/3d/js/features/storefronts/hours.js").then(m => ${JSON.stringify(hs)}.map(h => m.nextOpen(h)))`); };
+          const shb = await N("2026-11-28T11:00", "0-6 0-24", "0-4 7-24; 5 7-13", "0-4 0-24; 6 20.5-24"), yt = await N("2026-09-13T09:00", "0-4 10-19", "0-4 7-24");
+          t.check(`a shut door on Shabbos and Yom Tov says a true hour (${JSON.stringify([shb, yt])})`, shb.join("|") === "opens after Shabbos|opens tomorrow 7 am|opens 8:30 pm" && yt.join("|") === "opens tomorrow 10 am|opens after Yom Tov");
           // the closed door says so (✋ label + her bubble), and the walk-through door doesn't open
           await setDate("2026-11-24T13:00");
           const fid = await g(`(ctx.storefronts.fronts().find(f => f.st && f.st.shop === "RUGELACH RUSH") || {}).id`);
