@@ -37,6 +37,8 @@ that doesn't exist in the running game, events nobody sends.
 29. **Out of her own house, Lulu's back filled the whole phone**: she stood so close to the door that the camera had 1.2 m. She comes out a step down the path, as out of everybody else's house. Test `realestatehome`.
 30. **Held sideways, what Lulu says lay on the words of the BLEND IN panel** (and of any panel in the middle). Test `community`.
 31. **At a shop's counter held sideways, Done (and Buy) were under the edge of the screen** when the thing picked had a long line (Thursday-night cholent). They stay at the bottom of the card. Test `market`.
+32. **Photo mode opened inside a tree** (on the very street where ▶ PLAY starts: a green screen, no Lulu): the leaves before the lens thin out there too now. Test `pets`.
+33. **Her pet vanished the moment she took out the camera.** It stays where it stands, rope and all. Test `pets`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -62,16 +64,16 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | accounts |  |  |
 | adspend |  |  |
 | airport |  |  |
-| alive |  |  |
+| alive | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | animals | 25 Dec: through the store to the pet show and out | the town was gone when she came out |
 | apps |  |  |
 | appschool |  |  |
 | arcade | 25 Dec: every ✋ inside, three times with other answers | nothing wrong |
 | arrivals |  |  |
-| artblock |  |  |
+| artblock | 26 Dec: a random player on the block with `?artblock=1`, afternoon to night | nothing wrong |
 | atmos |  |  |
 | bank | 25 Dec: every ✋ inside, three times with other answers; the teller by hand | a board for a window, a brass rail over the picture |
-| banter |  |  |
+| banter | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | bigidea | 25 Dec: the sheet at City Hall, the title under it | nothing wrong |
 | bigjobs |  |  |
 | bigshot |  |  |
@@ -111,7 +113,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | drlulu | 25 Dec: test and the locked door on Shabbos | chair went on listening |
 | dualsense |  |  |
 | earn |  |  |
-| estate |  |  |
+| estate | 26 Dec: the list of everything she owns with a rich save; its counter in the late story in slice 3 | nothing wrong |
 | evil |  |  |
 | exits |  |  |
 | family |  |  |
@@ -159,13 +161,13 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | lanes | 25 Dec: left in the middle of 13 things | nothing wrong |
 | latelulu |  |  |
 | law |  |  |
-| life |  |  |
+| life | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | looktest |  |  |
 | lottery |  |  |
-| lulu |  |  |
+| lulu | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | manhattan |  |  |
 | market | 25 Dec: every ✋ inside, three times with other answers; the deli by hand | the lens flew off at the counter |
-| memory |  |  |
+| memory | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | meta |  |  |
 | misrad |  |  |
 | missing | 25 Dec: read; its street spots by the ✋ tours, cut off | nothing wrong |
@@ -188,13 +190,13 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | phonestore | 25 Dec: every ✋ inside, three times with other answers; cards looked at | nothing wrong |
 | pins |  |  |
 | places |  |  |
-| play |  |  |
+| play | 26 Dec, 390x844 by finger: camera on foot, poses, filter, frame, the picture, the album, delete, out again | 32 |
 | playershops | 26 Dec, 390x844: the lease at the landlord's, every shelf, stocking, price, the oven by finger, orders shut on Shabbos, the title while baking | 26, 27 |
 | power |  |  |
-| props |  |  |
+| props | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | purpose |  |  |
 | qtrain |  |  |
-| react |  |  |
+| react | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | realestate | 25 Dec: bought, walked in, sold from inside (by code); realtor by random players | nothing wrong |
 | regulars | 26 Dec: met four, talked to three of them two days running, the hurt one | nothing wrong |
 | rental |  |  |
