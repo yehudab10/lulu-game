@@ -1,9 +1,9 @@
 // features/space/data.js: 🚀 SCHLEP-X, the shared part: the switch, the names, where the site is. Every part has numbers and words of its own beside it
 // (site-data.js, orbit-data.js, ways-data.js, after-data.js); what two parts need stands HERE. Pure (tests import it in node).
 
-/** OFF for players until the ride from the gate to space and home is whole. `?space=1` on for a page, `?space=0` off. */
+/** On for players since 2026-12-26. `?space=0` off for a page, `?space=1` on. */
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("space") : null;
-export const SWITCH = { on: Q === "1" || (Q !== "0" && false) };
+export const SWITCH = { on: Q === "1" || (Q !== "0" && true) };
 
 export const N = {
     company: "SCHLEP-X", tag: "Up. And back. Usually in that order.", addr: "hw:space",

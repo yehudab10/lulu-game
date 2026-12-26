@@ -30,7 +30,7 @@ export const live = () => SWITCH.on && !OFF && ctx.enabled("bigjobs") && !dina()
 export const holy = () => (F.holy != null ? F.holy : holyNow());
 /** She is walking about, nothing else has her. */
 export const onFoot = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.active && ctx.foot.pos) && ctx.foot.phase === "walk" && !ctx.view;
-const inGame = () => { try { const a = ctx.party && ctx.party.activity; return !!(a && a.k && a.k !== "lobby"); } catch (e) { return false; } };
+const inGame = () => { try { const a = ctx.party && ctx.party.activity; return !!(a && a.k && !/^(lobby|roam|trip)$/.test(a.k)); } catch (e) { return false; } };
 export const free = () => onFoot() && !ctx.dialogOpen && !ctx.foot.chasing && !(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) && !inGame();
 export const me = () => (ctx.foot && ctx.foot.active && ctx.foot.pos ? ctx.foot.pos : null);
 export const dist = (p, x, z) => (p ? Math.hypot(p.x - x, p.z - z) : 1e9);

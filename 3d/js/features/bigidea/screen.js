@@ -1,7 +1,7 @@
 // features/bigidea/screen.js — 📐 the sentence IS the screen (roadmap 88). Tap a word, pick a card, read who's for it and who
 // isn't, DO IT. Never typing, never a slider. Two pages over the paused game (hud.js › showScreen: fingers, pad and keys all
 // work): the sentence · one idea she's started (its fights, four ways to answer each). The 📱 row lists what's going.
-import { ctx, css, emit } from "../../core/ctx.js";
+import { ctx, css, emit, on } from "../../core/ctx.js";
 import { resume } from "../../core/screens.js";
 import { ui } from "../../core/uisfx.js";
 import { icon, hasIcon } from "../../core/icons.js";
@@ -112,16 +112,18 @@ export function open(o = {}) {
     fresh({ where: o.where, how: o.how || (mayor ? "order" : undefined) });
     if (o.idea && !I.check(o.idea)) { V.idea = I.clean(o.idea); V.fixed = I.WHERE[V.idea.where].town; }
     for (const k of ["do", "what"]) if (o[k]) V.idea = I.put(V.idea, k, o[k], Object.assign(o0(), { town }));
-    return paint("biW_do");          // (a word, never "do it": one press too many at the end of a talk used to start an idea and pay for it)
+    try { return paint("biW_do"); } catch (e) { console.error("[bigidea] card", e); close(); return false; }          // (never paused behind nothing · a word, never "do it": one press too many at the end of a talk used to start an idea and pay for it)
 }
 export function close() {
     if (!V.open) return;
     V.open = false; V.idea = null; V.ans = null;
     resume();
 }
+// (taken off to the title screen from under it: it's shut, not open for good — it never came up again until a reload)
+on("state", ({ to }) => { if (to === "title" && V.open) { V.open = false; V.idea = null; V.ans = null; } });
 /** 🎲 another whole sentence: of a handful, the one people have the most to say about (and that she can start). */
 function fresh(fix = {}) {
-    let best = null, bs = -1;
+    let best = null, bs = -Infinity;      // (whatever stops them all, no coins or a day of rest: still a sentence. It was "better than -1", so there was none, and the game stood still behind a card that never came)
     for (let k = 0; k < 14; k++) {
         const i = I.surprise(++V.seed, Object.assign(o0(), { town: V.fixed }, fix.where ? { where: fix.where } : {}, fix.how ? { how: fix.how } : {}));
         const W = E.worldOf(i), s = I.voices(i, W).reduce((a, v) => a + Math.min(4, Math.abs(v.score)), 0) - (E.why(i) ? 30 : 0) + I.roll(V.seed, "j") * 8;

@@ -44,7 +44,9 @@ const S = { t: 0, last: null, props: {}, swapping: false, migrated: false, log: 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const log = (ev, d = {}) => { S.log.push(Object.assign({ ev, t: +(ctx.time || 0).toFixed(2) }, d)); if (S.log.length > 60) S.log.shift(); };
-const live = () => ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && ctx.G.mode !== "party" && !(ctx.party && ctx.party.active);
+// (with friends on her own run her cars are where she left them, as ever: only a party GAME has none. They all vanished off the street the moment somebody joined)
+const gaming = () => !!(ctx.party && ctx.party.active && !(ctx.group && ctx.group.roaming));
+const live = () => ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && ctx.G.mode !== "party" && !gaming();
 const T = () => ctx.traffic;
 const footF = () => (ctx.foot && ctx.foot.debug ? ctx.foot.debug.F : null);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -195,6 +197,9 @@ function track() {
     }
     resolve("tick");
 }
+/** Does the impound hold THIS car? (Another car of hers in there says nothing about it: one she left by the road was never written down as left, and the
+ *  one she swapped out of could end up "impounded" too, 60 coins to get back what was never taken.) */
+function lawHas(k) { const h = ctx.impound && ctx.impound.held; return !!h && (!h.key || h.key === k); }
 /** Foot's stub of her car is gone: decide what happened to the car (or wait for it to be clear). */
 function resolve(why) {
     const last = S.last;
@@ -203,7 +208,7 @@ function resolve(why) {
     if (k !== sel() || r.kind !== "with") { S.last = null; return; }
     const footHas = F && F.car && F.car.stub === last.obj;
     if (footHas && T().cars.includes(last.obj)) return;                     // still hers on foot
-    if (ctx.impound && ctx.impound.held) { S.last = null; return; }           // the law has it (features/impound)
+    if (lawHas(k)) { S.last = null; return; }           // the law has it (features/impound)
     if (riding()) return leaveIt(k, last, "ride");                           // she drove off in something else
     if (footHas) return leaveIt(k, last, "cleared");                         // the town was torn down round it while she walks
     if (F && !F.car) { S.last = null; return; }                              // a carless start: the law has it / the ER (it's at the hospital's kerb when it's hers)
@@ -331,7 +336,7 @@ function getIn(k) {
         const cr = rec(cur), fc = ownStub();
         if (cr.kind === "with") {
             if (fc && T().cars.includes(fc.stub)) { const pose = poseOf(fc.stub); leaveIt(cur, { obj: null, pose, legal: legalHere(pose), wrecked: !fc.drivable, key: cur }, "swap"); }
-            else if (ctx.impound && ctx.impound.held) setRec(cur, { kind: "impound", town: ctx.impound.held.town });
+            else if (lawHas(cur)) setRec(cur, { kind: "impound", town: ctx.impound.held.town });
             else setRec(cur, { kind: "home" });
         }
     }
@@ -537,7 +542,7 @@ on("skin", ({ key }) => {
 on("title", () => { if (live()) { try { resolve("title"); } catch (e) { console.error("[cars] title", e); } } dropAll(); });
 // a new run: the car she uses comes from where her cars ARE — the one she left out there stays out there
 hook("runStart", (G, opts) => {
-    if (!ctx.enabled(ID) || (G && (G.mode === "dina" || G.mode === "party")) || (ctx.party && ctx.party.active)) return;
+    if (!ctx.enabled(ID) || (G && (G.mode === "dina" || G.mode === "party")) || gaming()) return;
     if (ctx.region && ctx.region.abroad) return;              // (✈️ her cars stay in America: nothing is picked up or moved while she's away)
     try {
         if (!S.migrated) migrate();

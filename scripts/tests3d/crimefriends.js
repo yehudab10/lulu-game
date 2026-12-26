@@ -188,10 +188,12 @@ async function body(t, guests) {
 
   // ══ 4. TAKEN IN TOGETHER: she's beside me in the arrest + the ride-in; her hairdo in the cell ══
   await g(`(window.__esc = new Set(), setInterval(() => { const e = __lulu3d.ctx.law.crew.debug.escorts(); for (const k in e) for (const u of e[k]) window.__esc.add(k + ":" + u); }, 30), true)`);
+  await g(`(ctx.clothes.give("lk_blouse"), ctx.clothes.wear({ top: "lk_blouse" }), true)`);          // (something of my own on: she wore MY clothes in this scene)
   await g(`(() => { const F = ctx.foot.debug.F; ctx.foot.dropChase(); return ctx.law.arrest(["SERIAL JAYWALKING", "KEEPING LOOKOUT"], { onFoot: true, x: F.pos.x, z: F.pos.z, h: ctx.foot.facing || 0 }); })()`);
   await A.frames(10);
   await A.game(`(ctx.foot.dropChase(), ctx.law.arrest(["SERIAL JAYWALKING"], { skipCinematic: true }))`);
   if (await Hp.until(`(${CR}.debug.escorts().arrest || []).includes(${GU})`, "host: she's beside me in the arrest scene", 30000)) {
+    const look = await g(`(${CR}.debug.escortLook(${GU}) || {}).top`); t.check("…in HER clothes (the sky-blue top), not my blouse", String(look).toLowerCase() === "#4fc3f7", look);
     await Hp.frames(40);
     await Hp.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "crimefriends-arrest.png") }).catch(() => { });
   }

@@ -11,7 +11,7 @@ import { css } from "../../core/ctx.js";
 css("appsdesk", `
 .pa.lc-make { display: grid; height: 100%; min-height: 0; gap: 8px; padding: 8px 10px 10px; box-sizing: border-box; }
 .lc-make > .lc-code { grid-area: code; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 3px 6px 8px; }
-.lc-make > .pw-tabs { grid-area: tabs; position: static; margin: 0; padding: 0; background: none; }
+.lc-make > .pw-tabs { grid-area: tabs; position: static; margin: 0; padding: 0; background: none; box-shadow: none; }
 .lc-make > .lc-side { grid-area: side; min-height: 0; min-width: 0; display: flex; }
 .lc-make > .as-bar { grid-area: bar; position: static; margin: 0; }
 .lc-ph { position: relative; flex: none; box-sizing: border-box; background: linear-gradient(150deg, #4a3550, #1a1020 60%); border-radius: 34px; padding: 9px; box-shadow: inset 0 0 0 2px #6d5872, 0 10px 26px rgba(20, 8, 26, .28); display: flex; }

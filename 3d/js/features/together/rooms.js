@@ -410,4 +410,4 @@ export function debug() {
     for (const [uid, m] of M.mates) { const o = m.person.obj; out.push({ uid, x: +o.position.x.toFixed(2), z: +o.position.z.toFixed(2), leaving: m.leaving > 0, visible: o.visible && !!o.parent, tag: !!(m.tag && m.tag.sp.parent) }); }
     return { room: M.id, inst: M.inst, mates: out, sent: M.sent };
 }
-on("party:status", e => { if (e && e.want === false) { clearMates(); M.rt = null; M.sent = null; } });
+on("party:status", e => { if (e && e.want === false) { clearMates(); M.rt = null; M.sent = null; M.sentCast = ""; ctx.party.setX("in", null); ctx.party.setX("rc", null); } });

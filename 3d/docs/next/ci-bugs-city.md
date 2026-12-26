@@ -32,11 +32,18 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 18. **Leaving in the middle of a talk on the street** (the title screen, taken home): the person talking went on with the next line over PLAY's buttons, or on her own porch in the new run, with a price on it. The talk ends where she left it.
 19. **Moti in the Kumquat lot and Mr. Feldman at his depot** moved twice a second, in jerks.
 20. **The parade**: said yes to twice while the cars were still coming (a slow phone), the first parade stood on Avenue K for good.
+21. **The Learning Lab** (behavior technician, BCBA): saying goodbye and at the write-up she stood on the toy train and inside a small chair.
+22. **The farms**: a tree between the lens and her filled the whole screen; its leaves thin out now, as the towns' do.
+23. **Shpilkis's back table**: the card players floated 40 cm over their stools; and a shift's clock broke onto a second line of its chip.
+24. **A chair or a person in the camera's way in a room**: things drawn many times all went at once. One seat in the way and all 180 of the Schmaltz were gone, its audience sitting in the air; one customer at the Dent, and all of them. Somebody made of parts lost only the body: at City Hall's comment night a neighbour was two arms and two legs. Only the one in the way goes now, and goes whole.
+25. **The mayor, the realtor and the broker** stood right through their own chairs. They sit.
+26. **A stranger's name** in the next seat of the coaster (a ride with somebody not in her group) was wider than the phone.
 
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
 - Speech bubbles of two passers-by can lie on each other for a second on a busy sidewalk (plaza, boardwalk).
+- Midwood walked at 180 random spots of its streets on a phone held upright: the camera never sat behind a wall (the back yards behind the houses can't be walked into).
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
 
 ## Every feature
@@ -45,15 +52,15 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 |---|---|---|
 | manhattan | tunnel toll in every order; the two streets by the automatic player at 3 sizes | 1, 2 |
 | timessq | the plaza by the automatic player, 3 sizes, 5 rounds | nothing |
-| broadway | office, usher, seat, called up, her part, cut short; 3 sizes | 5, 6, 7, 8, 10 |
-| cinema | tickets, seat, get up at once, the job, cut short; 3 sizes | 3, 4, 8, 10 |
+| broadway | office, usher, seat, called up, her part, cut short; 3 sizes | 5, 6, 7, 8, 10, 24 |
+| cinema | tickets, seat, get up at once, the job, cut short; 3 sizes | 3, 4, 8, 10, 24 |
 | comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
 | subway |  |  |
 | qtrain | a ride cut short at five moments, both ways | nothing |
 | coney | the whole beach by the automatic player | nothing |
-| coneypark | coaster, wheel, herring race, bagels, prizes: really ridden, broken off at the walk, in the queue, on the ride | 14 |
+| coneypark | coaster, wheel, herring race, bagels, prizes: really ridden, broken off at the walk, in the queue, on the ride | 14, 26 |
 | artblock |  |  |
-| wallst | every room by the automatic player, with interruptions | nothing |
+| wallst | every room by the automatic player, with interruptions | 25 |
 | stocks | read: orders, dividends, accounts | nothing |
 | finance | the desks' talks; cut short | 8 |
 | ipo |  |  |
@@ -67,9 +74,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | bigidea | street, permit, ways: cut | nothing |
 | works | the plans, the ride, the towns' lots by finger; read | nothing |
 | adspend | cut; read all but the studio | nothing |
-| cityhall | its room by the automatic player, broken off in the middle, begun again | nothing |
+| cityhall | its room broken off, begun again; comment night; every picture on a phone | 24, 25 |
 | outwork | read; the boat's green faces repeated a line; the parade | one word, 20 |
-| careers | Learning Lab; indoor shifts cut short | 8 |
+| careers | Learning Lab; indoor shifts cut short; every picture on a phone, upright | 8, 21, 23 |
 | gallery | its room by the automatic player, broken off in the middle, begun again | nothing |
 | gala | the whole evening by the automatic player, upright | nothing |
 | yacht | its room by the automatic player, broken off in the middle, begun again | nothing |
@@ -119,7 +126,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | estate |  |  |
 | exits |  |  |
 | family |  |  |
-| farm |  |  |
+| farm | its trees on a phone | 22 |
 | fedprison |  |  |
 | feds |  |  |
 | feel |  |  |
@@ -134,7 +141,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | hands |  |  |
 | heist |  |  |
 | highwaylook |  |  |
-| homes |  |  |
+| homes | Midwood on foot at 180 spots, upright; a supper as a guest |  |
 | horizon |  |  |
 | hotel |  |  |
 | houseitems |  |  |
@@ -146,7 +153,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | impound |  |  |
 | install |  |  |
 | insure |  |  |
-| interiors | left in the middle of 40 rooms | 8 |
+| interiors | left in the middle of 40 rooms | 8, 24 |
 | jerusalem |  |  |
 | journey |  |  |
 | km101 |  |  |
@@ -166,7 +173,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | misrad |  |  |
 | missing |  |  |
 | moves |  |  |
-| multiplayer |  |  |
+| multiplayer | the coaster beside a stranger | 26 |
 | native |  |  |
 | netping |  |  |
 | nozoom |  |  |
@@ -189,7 +196,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | props |  |  |
 | purpose |  |  |
 | react |  |  |
-| realestate |  |  |
+| realestate | the office | 25 |
 | regulars |  |  |
 | rental |  |  |
 | repairs |  |  |
