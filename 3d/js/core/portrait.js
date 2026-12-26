@@ -70,6 +70,29 @@ export function speaker(name, opts = {}, scene, cam) {
     return best;
 }
 
+const _ray = new THREE.Raycaster(), _o = new THREE.Vector3(), _d = new THREE.Vector3(), _side = new THREE.Vector3(), _hits = [];
+const SIDES = [0.32, -0.32, 0, 0.8, -0.8];
+/** In a room: turn _f (the way she faces) to the side of her face the lens sees best; → how far (m) it is clear in front of
+ *  her head there. (Somebody right at a wall, a shelf or a curtain spoke with a picture of that wall for a face.) */
+function clearSide(scene, obj, hh, dist) {
+    const things = [];
+    (function walk(o) { if (!o.visible || o === obj) return; if (o.isMesh && !o.isSkinnedMesh && o.layers.mask) things.push(o); for (const c of o.children) walk(c); })(scene);
+    let best = SIDES[0], bd = -1;
+    for (const a of SIDES) {
+        _d.copy(_f).applyAxisAngle(THREE.Object3D.DEFAULT_UP, a); _side.set(_d.z, 0, -_d.x);
+        let near = dist;
+        for (const k of [-0.42, 0, 0.42]) {
+            _ray.set(_o.copy(_h).addScaledVector(_side, hh * k), _d); _ray.near = 0; _ray.far = dist;
+            _hits.length = 0; _ray.intersectObjects(things, false, _hits);
+            if (_hits.length) near = Math.min(near, _hits[0].distance);
+        }
+        if (near > bd + 0.05) { bd = near; best = a; }
+        if (bd >= dist * 0.38) break;                  // (the cut in front of the face takes care of the rest)
+    }
+    _f.applyAxisAngle(THREE.Object3D.DEFAULT_UP, best);
+    return bd;
+}
+
 /** A canvas with the speaker's head, or null. */
 export function portrait(name, opts = {}) {
     const r = ctx.renderer;
@@ -96,10 +119,11 @@ export function portrait(name, opts = {}) {
         { const q = p.p || p; if (q && q.npc && q.idleSit) _h.y -= 0.35 * (obj.scale ? obj.scale.y : 1); }
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
-        _f.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32);   // (a three-quarter view: friendlier than a mugshot)
-        const dist = hh * 3.5;
+        _f.normalize();
+        const dist = hh * 3.5, free = ctx.view ? clearSide(scene, obj, hh, dist) : (_f.applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32), dist);   // (0.32: a three-quarter view, friendlier than a mugshot)
         pcam.position.copy(_h).addScaledVector(_f, dist); pcam.position.y += hh * 0.08;
-        pcam.near = Math.max(0.02, dist * 0.62);       // (anything between the lens and her face — a porch post — is cut away)
+        // (anything between the lens and her face — a porch post, the wall she stands at — is cut away)
+        pcam.near = Math.max(0.02, dist * 0.62, Math.min(dist - hh * 0.55, dist - free + 0.02));
         pcam.lookAt(_h); pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
         // draw into the corner of the real canvas (so the picture gets the game's own tone mapping + colours), copy it
         // out at once, put everything back: the next frame paints over it

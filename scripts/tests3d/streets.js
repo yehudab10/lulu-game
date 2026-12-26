@@ -109,6 +109,8 @@ module.exports = {
       await t.shot("paint-spray");
       await t.until(`__lulu3d.state === "playing"`, "she rolls out the far end", 40000);
       await t.frames(4);
+      const lens = await g(`(() => { const c = ctx.camera.position, n = ctx.world.road.nearest(c.x, c.z, window.__gar.s, {}); return n.s - window.__gar.s; })()`);
+      t.check("she takes the wheel with the lens OUTSIDE the booth (it stood in the roof: a purple wall, no car)", lens > 4.5, lens.toFixed(1) + " m past its middle");
       await t.shot("paint-out");
       const lens = await g(`(() => { const c = ctx.camera.position, n = ctx.world.road.nearest(c.x, c.z, window.__gar.s + 10, {}); return { ds: n.s - window.__gar.s, d: n.d }; })()`);
       t.check("…and the camera behind her is out of the booth too", lens.ds > 8.2 || lens.d < 8, JSON.stringify(lens));

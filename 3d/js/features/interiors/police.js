@@ -107,7 +107,7 @@ const CLEAN = ["...waltzed right out the front door. 🚶‍♀️💨", "The co
     "Out clean — she even swiped a lollipop. 🍭", "Smooth. Nobody saw a thing.", "Strolled past three cops. Confidence is a disguise."];
 const CAUGHT = [
     { line: "The desk cop looks up mid-bite: 'Goin' SOMEWHERE?' 🍩👮", visual: "donut" },
-    { line: "A K9 clamps onto her pant leg. Good boy. 🐕🚔", visual: "k9" },
+    { line: "A K9 clamps onto her shoe. Good boy. 🐕🚔", visual: "k9" },
     { line: "The front door swings open — backup's already there. 🚓", visual: "backup" },
 ];
 const COP_S = { emoji: "👮", color: "#1A237E" }, PERP_S = { emoji: "🦹", color: "#424242" }, BOARD_S = { emoji: "📌", color: "#B71C1C" },
@@ -410,7 +410,7 @@ export default defineInterior({
         // the fire alarm (sneak-out)
         if (d.alarm > 0) { d.alarm -= dt; d.alarmLight.intensity = Math.sin(t * 14) > 0 ? 12 : 2; if (Math.floor(t * 3) !== d.alarmTick) { d.alarmTick = Math.floor(t * 3); sfx.bell(); } }
         else d.alarmLight.intensity = 0;
-        // the K9 tugging at her pant leg
+        // the K9 tugging at her shoe
         if (d.dog) d.dog.rotation.z = Math.sin(t * 20) * 0.08;
         // the perp procession crossing the back hall
         if (d.haul) {

@@ -12,7 +12,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
 
 module.exports = {
   name: "impoundfix",
-  query: "&enable=impound,cars,town,foot,law,places,cityhall,community,phone,world",
+  query: "&enable=impound,cars,town,foot,law,places,cityhall,community,phone,world,pins",
   viewport: { width: 844, height: 390 },
   hasTouch: true,
   save2d: { totalCoins: 900, cruiseUnlocked: true, ownedSkins: SKINS, selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
@@ -51,6 +51,18 @@ module.exports = {
     const onlyHeld = k => g(`(() => { for (const x of ${JSON.stringify(SKINS)}) if (x !== "${k}" && ctx.cars.where(x) && ctx.cars.where(x).kind === "impound") ctx.cars.leaveAt(x, { kind: "home" }); return true; })()`);
     const carShown = k => g(`(o => { if (!o || !o.parent) return "none"; let col = ""; o.traverse(m => { if (m.isMesh && m.material && m.material.name === "Body") col = "#" + m.material.color.getHexString(); }); return col; })(ctx.civic.impound.car())`);
     const body = k => t.L(`import("./js/car.js").then(m => m.SKINS["${k}"].body.toLowerCase())`);
+
+    // 📍 two cars in two towns' lots: the one fetched, the Map's pin moves on to the other one's town (it stayed at the empty lot)
+    await step("two lots", async () => {
+      const pinTown = () => g(`((ctx.pins.list().find(p => p.id === "impound") || {}).town || "none")`);
+      await highway();
+      await g(`(ctx.cars.leaveAt("purple", { kind: "impound", town: "midwood" }), true)`); await t.frames(20);
+      t.check("a car held in Midwood: its pin is there", await pinTown() === "midwood", await pinTown());
+      await g(`(ctx.cars.leaveAt("orange", { kind: "impound", town: "lakewood" }), ctx.cars.leaveAt("purple", { kind: "home" }), true)`); await t.frames(20);
+      t.check("…that one's home, the other is held in Lakewood: the pin is at Lakewood's lot", await pinTown() === "lakewood", await pinTown());
+      await g(`(ctx.cars.leaveAt("orange", { kind: "home" }), true)`); await t.frames(20);
+      t.check("…nothing held: no pin", await pinTown() === "none", await pinTown());
+    });
 
     const D = "ctx.impound.debug", DU = "__lulu3d.ctx.impound.debug";
     const fs = require("fs"), path = require("path");
