@@ -33,7 +33,7 @@ hook("tick", dt => {
 export async function talk(id, at) {
     if (FK.busy || X.on) return; FK.busy = true;
     try {
-        const list = FK.offers(at, id).filter(o => !o.who || o.who === id), hi = FK.sore(id) || FOLK.hi[id] || ["Hello."]; if (!list.length) { await tell(id, FOLK.none[id] || hi, "nod"); return; }
+        const list = FK.offers(at, id).filter(o => !o.who || o.who === id), hi = FK.sore(id) || FOLK.hi[id] || ["Hello."]; if (!list.length) { await tell(id, FK.sore(id) || FOLK.none[id] || hi, "nod"); return; }
         const j = await ask(id, hi[Math.floor(Math.random() * hi.length)], list.map(o => o.label).concat("‹ Not now")); FK.busy = false; if (j >= 0 && j < list.length) await list[j].act();
     } catch (e) { console.error("[space] talk", e); } finally { FK.busy = false; }
 }

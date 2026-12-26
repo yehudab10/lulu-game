@@ -104,7 +104,7 @@ export function work(id, o = {}) {
         const yaw = outYaw(id), S = L.obj;
         wpos(id, st.r, AT.herN, 0, V); S.position.copy(V); S.rotation.y = yaw; F.pos.copy(V);
         L.hand = { x: 0, y: 0, z: 0, w: 1, lean: 0.06 };
-        if (ctx.cam.blendTo) try { ctx.cam.blendTo(0.5); } catch (e) { /* a straight cut */ }
+        if (ctx.cam.blend) try { ctx.cam.blend(0.5); } catch (e) { /* a straight cut */ }
         const dots = () => { let h = ""; for (let i = 0; i < st.n; i++) { const q = st.list[i]; h += `<i class="${q ? (q.s > 0.8 ? "ok" : q.s >= SHIFT.back ? "so" : "bad") : i === st.k ? "now" : ""}"></i>`; } const c = Math.max(0, st.coins); top.innerHTML = h + (o.noCoins ? "" : `<b>+${c}</b>`); };
         const phase = p => { st.ph = p; st.t = 0; };
         const bubble = (html, cls = "") => { bub.innerHTML = html; bub.className = "on" + (cls ? " " + cls : ""); };

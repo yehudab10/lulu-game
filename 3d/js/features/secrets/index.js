@@ -54,7 +54,7 @@ function holy() {
     try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; }
 }
 const adult = () => { try { return !!adultOk() && !!(ctx.buzz ? (ctx.buzz.live ? ctx.buzz.live() : true) : true); } catch (e) { return false; } };
-const inParty = () => !!(ctx.party && ctx.party.activity && ctx.party.activity());
+const inParty = () => !!(ctx.party && ctx.party.activity);
 /** On at all for this player (the switch + who she is right now). */
 export const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !abroad() && !(ctx.G && ctx.G.tutorial);
 const townId = () => (ctx.town && ctx.town.active && ctx.town.def ? ctx.town.def.id : "");

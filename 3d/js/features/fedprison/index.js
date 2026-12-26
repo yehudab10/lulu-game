@@ -55,7 +55,7 @@ function begin(charges, { resume = false } = {}) {
 function claim(charges) {
     if (!canSend() || !R.federalOf(charges).length) return null;
     const total = R.sentenceFor(charges, S.priors | 0);
-    return { caption: `${total} days · federal time`, go: () => begin(charges) };
+    return { caption: `${total} ${+total === 1 ? "day" : "days"} · federal time`, go: () => begin(charges) };
 }
 on("boot", () => {
     if (ctx.law && ctx.law.onSentence) ctx.law.onSentence(claim);
@@ -81,6 +81,20 @@ on("state", ({ to }) => {
         if (S.term && live()) setTimeout(() => { if (S.term && ctx.state === "title") begin(null, { resume: true }); }, 0);
     }
 });
+// ── …and none by a ride she sends for on the phone (a car to a dinner, a house of hers): it set her down in the street, or on the title ──
+const OUTSIDE = new Set(["playing", "footRun"]);
+let back = 0;
+function fetched() {
+    if (back) return;
+    back = setTimeout(() => {
+        back = 0; const room = ctx.state === "interior" ? inRoom : "";
+        if (!S.term || !live() || isReleasing() || !(OUTSIDE.has(ctx.state) || (ctx.state === "interior" && room && room !== "fedprison"))) return;
+        note("fetched", { from: room || ctx.state }); begin(null, { resume: true });
+    }, 0);
+}
+let inRoom = "";
+on("interior:enter", e => { inRoom = (e && e.id) || ""; if (S.term && inRoom !== "fedprison") fetched(); });
+on("state", ({ from, to }) => { if (S.term && OUTSIDE.has(to) && from === "interior") fetched(); });
 on("run:start", () => {
     if (!S.term || !live() || isReleasing()) return;
     // (a run started from inside — the phone, a menu — doesn't walk her out of a federal camp)

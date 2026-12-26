@@ -70,6 +70,8 @@ module.exports = {
     if (await t.until(`!!__interiors.room.mode && __lulu3d.ctx.arcade.debug.V.cabs.roller0.game`, "at Roll-a-Latke", 20000)) {
       t.check("a game costs its credits (4), not coins", await g(`ctx.arcade.card === 51`) && await coins() === c1);
       await t.frames(20);
+      { const v = JSON.parse(await g(`(() => { const h = document.querySelector("#arcBoard .how"); return JSON.stringify({ said: h.textContent, cap: !!h.querySelector(".glyph"), out: [...document.querySelectorAll("#arcBoard .cell")].filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.textContent) }); })()`));
+        t.check("the scoreboard's line shows its key caps, not their code, and every number and label stays in its box", /step away/.test(v.said) && !/[<>]/.test(v.said) && v.cap && !v.out.length, JSON.stringify(v)); }
       await t.shot("roller");
       const holds = [16, 15, 17, 14, 16, 15, 18, 13, 16];
       for (let i = 0; i < 9; i++) {

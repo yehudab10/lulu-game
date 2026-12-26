@@ -156,7 +156,7 @@ function factsHtml(i) {
     if (P.keep.town) L.push(`<span>${icon("clock", { size: 20 })}then ${fmt(P.keep.town)} from the town, morning and evening</span>`);
     if (P.brings) L.push(`<span>${icon("bank", { size: 20 })}brings the town ${fmt(P.brings)}, morning and evening</span>`);
     if (I.isBusiness(i)) L.push(`<span>${icon("store", { size: 20 })}earns you ${P.till > 0 ? `about ${fmt(P.till)}` : "a little"}, morning and evening</span>`);
-    if (P.beats > 1) L.push(`<span>${icon("clock", { size: 20 })}ready in about ${minutes(i, P.beats)} minutes</span>`);
+    if (P.beats > 1) L.push(`<span>${icon("clock", { size: 20 })}ready in about ${minutes(i, P.beats)} ${+(minutes(i, P.beats)) === 1 ? "minute" : "minutes"}</span>`);
     return `<div class="bi-facts">${L.join("")}</div>`;
 }
 const tug = (p, text) => `<div class="bi-tug ${p >= 50 ? "l" : "r"}" style="--p:${Math.round(Math.max(6, Math.min(94, p)))}%"><u>${icon("user", { size: 20 })}</u><span>${esc(text)}</span></div>`;

@@ -11,7 +11,7 @@
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { holyNow } from "../storefronts/hours.js";
-import { SWITCH, L, PRICE, KEEP, TOW_FEE } from "./data.js";
+import { SWITCH, L, PRICE, KEEP, TOW_FEE, bare } from "./data.js";
 import { SHIPS } from "./decks.js";
 import * as R from "./rules.js";
 
@@ -62,7 +62,7 @@ export function newDay(d = today()) { if (S.day === d) return false; const first
 const KEEPER = {
     id: "yacht", owns: () => live() && (S.own != null || S.repairs > 0),
     lines: () => (live() ? R.lines(S, L.bill) : []),
-    rows: () => (live() && S.own != null ? [[`The ${S.name}`, S.towed ? "with the harbor" : `${(KEEP.dock[S.own] + (S.crewGone ? 0 : KEEP.crew[S.own])).toLocaleString("en-US")} a week`]] : []),
+    rows: () => (live() && S.own != null ? [[`The ${bare(S.name)}`, S.towed ? "with the harbor" : `${(KEEP.dock[S.own] + (S.crewGone ? 0 : KEEP.crew[S.own])).toLocaleString("en-US")} a week`]] : []),
     billed() { S.nights = 0; S.trips = 0; S.repairs = 0; saveSoon(); },
     behind(k) {
         if (!live() || S.own == null) return;
