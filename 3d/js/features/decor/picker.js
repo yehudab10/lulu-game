@@ -139,10 +139,10 @@ function choose(id, btn) {
 }
 function shake(b) { if (!b) return; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
 
-/** Upright the card takes the lower half: the picture moves up into the free part above it (the bed she was choosing stood behind the card). */
+/** On a phone (upright or sideways) the card takes the lower half: the picture moves up into the free part above it (the bed she was choosing stood behind the card). */
 const LIFT = { cam: null, y: 0 };
 function lift() {
-    const c = ctx.view && ctx.view.camera, W = innerWidth, h = innerHeight, r = PK.open && H.screenCard().getBoundingClientRect(), want = r && r.height > 40 && h > W ? Math.max(0, 0.5 - r.top / 2 / h) : 0;
+    const c = ctx.view && ctx.view.camera, W = innerWidth, h = innerHeight, r = PK.open && H.screenCard().getBoundingClientRect(), want = r && r.height > 40 && (h > W || h <= 500) ? Math.max(0, 0.5 - r.top / 2 / h) : 0;
     if (LIFT.cam && LIFT.cam !== c) { LIFT.cam.clearViewOffset(); LIFT.y = 0; } LIFT.cam = c || null; if (!c) return;
     LIFT.y += (want - LIFT.y) * 0.18; if (!PK.open || LIFT.y < 0.002 && !want) { c.clearViewOffset(); c.updateProjectionMatrix(); LIFT.cam = null; LIFT.y = 0; return; }
     c.setViewOffset(W, h, 0, LIFT.y * h, W, h); c.updateProjectionMatrix();
