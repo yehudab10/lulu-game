@@ -130,7 +130,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **Only a controller** (a pretend one; walking, ✋, answers, ☰, phone) through about 60 rooms with the rich save: she never got stuck.
 - `drluluhands` is red now and then on main since December 26: a joiner's town is left and entered again when the host sits at an exit that town doesn't have. The host in the test uses such a number; hunter 6 knows.
 - A phone that blocks storage altogether: the game starts, she walks, no error (nothing is kept, of course).
-- Tests that were red in the night run and aren't bugs: `ruckusfly` (starting a food fight is a crime, an officer came and took her in: the test now keeps the officers off), `artblock` (the notice boards on the pavement are solid now and come a moment later), `ilshops` (the page never reloaded: GitHub's browser lost its place), `gfx` (green alone).
+- Tests that were red in the night run and aren't bugs: `ruckusfly` (starting a food fight is a crime, an officer came and took her in: the test now keeps the officers off), `artblock` (the notice boards on the pavement are solid now and come a moment later), `ilshops` (the page never reloaded: GitHub's browser lost its place), `gfx` (green alone), `computermake` (the pretend writer was done before the slow machine had her up from the computer: it waits for her now), `houseswalk` (zeidy sits in his armchair, and a seat with somebody in it doesn't offer itself any more: the test allows that, and only that), `qtrainleaks` (it doesn't hang, it was too long: a smaller picture, half the time, the same things counted).
+- **Joining a friend from one place to another**, two pages, the ways there the game has: Midwood, Manhattan, Coney, Lakewood, and Lakewood a lap further on, nine pairs: always beside her, at most two laps apart by the numbers and shown at the same spot.
+- The city's test files once more after everybody's landings of December 26: 65 of 66 main files and all 110 others green; the one red was the test `artblock` (above).
 
 ## Every feature
 

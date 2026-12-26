@@ -67,6 +67,8 @@ module.exports = {
         for (const u of uses) {
           const ps = reach[u.i];
           if (!ps) continue;
+          // (zeidy is in his armchair: since December 26 a seat with somebody in it doesn't offer itself. Only then: a thing switched off with nobody at it is still a problem)
+          if (!u.en) { const by = await g(`${C}.rt.people.some(q => q.p && q.p.obj.visible && Math.hypot(q.p.obj.position.x - ${u.x}, q.p.obj.position.z - ${u.z}) < 1.45)`); if (!by) problems.push(`${tag}: ${u.id} is switched off, and nobody is in it`); continue; }
           // (she can come at it from any side she can reach: one of them must show ITS prompt)
           let near = null;
           for (const p of ps) {
