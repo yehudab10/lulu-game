@@ -703,7 +703,8 @@ export function* buildTownSteps(def) {
     // night: lamp halos + pools of light (2 draw calls, hidden by day)
     const glowTex = canvasTex(64, 64, (g, w, h) => {
         const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-        gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,255,0.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        // (it runs out gently: with a straight ramp to the rim, HIGH — which draws in linear light — made every lamp's halo a ball with an edge)
+        for (const [at, a] of [[0, 1], [0.3, 0.45], [0.6, 0.2], [0.8, 0.055], [0.92, 0.01], [1, 0]]) gr.addColorStop(at, `rgba(255,255,255,${a})`);
         g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }, false);
     const haloGeo = new THREE.BufferGeometry();
