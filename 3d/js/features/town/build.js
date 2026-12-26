@@ -604,7 +604,7 @@ export function* buildTownSteps(def) {
                 const x = x0 + (x1 - x0) * t + nx * off + (R() - 0.5) * 2, z = z0 + (z1 - z0) * t + nz * off + (R() - 0.5) * 2;
                 const key = R() < 0.55 ? "treePine" : "treeRound", rot = R() * 6.28, tint = { Leaves: leaf(R), PineLeaves: R() < 0.5 ? "#2F8F46" : "#3C7D4A" }, scale = 1.1 + R() * 0.5;
                 // (a GLADE — def.glades: room for something among the trees, features/bunker — : its dice thrown, the tree left out, so nothing else in the town moves)
-                if ((def.glades || []).some(g => x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1)) continue;
+                if ((def.glades || []).concat(def.noTrees || []).some(g => x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1)) continue;
                 place(key, x, z, rot, tint, { scale, noShadow: true });
                 if (off === 0) col(x, z, 1.4, "tree");
             }
@@ -1263,7 +1263,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
     if (kind === "homes" || kind === "townhouses" || kind === "mwhomes" || kind === "rowhouses" || kind === "shtiebel") {   // yard / street trees between the sidewalk and the lots
         for (let u = 6; u < fr.len - 4; u += 13 + R() * 6) {
             const tx = fr.ox + fr.ux * u + fr.nx * 1.6, tz = fr.oz + fr.uz * u + fr.nz * 1.6;
-            const how = [R() < 0.8 ? "treeRound" : "treePine", tx, tz, R() * 6.28, { Leaves: leaf(R), PineLeaves: "#2F8F46" }, { scale: 0.75 + R() * 0.3 }]; if (gaps.length && inGap(u, 1)) continue; place(...how);
+            const how = [R() < 0.8 ? "treeRound" : "treePine", tx, tz, R() * 6.28, { Leaves: leaf(R), PineLeaves: "#2F8F46" }, { scale: 0.75 + R() * 0.3 }]; if (gaps.length && inGap(u, 1) || (B.def.noTrees || []).some(q => tx > q.x0 && tx < q.x1 && tz > q.z0 && tz < q.z1)) continue; place(...how);          // (noTrees: a place kept free for something of a feature's; the dice are thrown all the same)
             col(tx, tz, 0.4, "tree");
         }
     }

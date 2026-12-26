@@ -24,8 +24,9 @@ const SAVE = store("useitPlay", { hopBest: 0, ftBest: 0, pumpTip: 0 });
 // where each town has what: a spot (ctx.town.spot, world, with its axes) + u along the face, b back from the sidewalk
 // (side: the yard is the narrow strip beside the building, so the 10.4 m of it run back from the street and it looks at the side
 //  street. Along the front it lay across that street's whole sidewalk, its edge on the roadway, in both towns. wall: how far behind the swings the building begins)
+// (court: its fence stood at the kerb of the street beside it, over the whole sidewalk; at u 57.6 the sidewalk is free — the trees there are the town's `noTrees`)
 const SITES = {
-    lakewood: { yard: { spot: "yeshiva", u: -18.4, b: 10.7, side: true, wall: 2.9 }, court: { spot: "buses", u: 54, b: 11 } },
+    lakewood: { yard: { spot: "yeshiva", u: -18.4, b: 10.7, side: true, wall: 2.9 }, court: { spot: "buses", u: 57.6, b: 11 } },
     midwood: { yard: { spot: "school", u: -20.5, b: 10.7, side: true, wall: 5 }, hop: 3 },
 };
 // seat ids other screens get (ctx.foot.pose 11; 0–4095): swings 3800 + town × 4 + i, see-saw ends 3810 + town × 2 + end
