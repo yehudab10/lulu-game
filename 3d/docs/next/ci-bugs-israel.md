@@ -107,6 +107,13 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 80. **On Sukkos and Yom Kippur the people on their way to shul walked through a lamp post in Midwood, a stop sign and a hydrant in Lakewood:** they take the side of the pavement with nothing on it. (`seasons/places.js`, `ctx.town.thingAt`)
 81. **One bad number for one frame stayed in the engine's sound for ever:** every frame an error from then on, and getting out, the phone and the pause menu fell over with it, also after the rescue had put the car right. (`audio.js`; test `roadfeel`)
 82. **The client whose forged paper was found out took back nothing if she had spent the coins in those 45 seconds** (the letter named the sum all the same), and forgot it altogether after a reload. She takes what is there, and comes back for it. (`misrad/chair.js`; test `misradchair`)
+83. **It rained inside Manhattan's tunnels, under the shuk's tin roof and in the barn.** (`ctx.atmos.shelter`: a roof out of doors says where it is; tests `manhattanground`)
+84. **The river flickered through the roadway of the tunnels:** the two lay a centimetre apart. The water leaves the tubes out. (`town/build.js`; test `manhattanground`)
+85. **Deep in a tunnel the game thought she was on Canal Street:** the sign said so, and everything that asks for the road at her place got one over there. A street longer than 500 m from its middle has a place of its own now. (`town/plan.js › streetOfS`)
+86. **One bad speed for one frame, and the picture was black for good:** the rescue put the car back on the road, but the lens, the springs under the car, its lean and its wheels kept the bad number, and sometimes the rescue itself said "too far". On foot her legs stayed stiff for ever. (`unstuck/index.js › healLens`, `car.js › place`, `foot`; test `unstuck`)
+87. **In the rain the town got darker with every shop she visited, until it was black** (phones on LOW and MEDIUM). While the picture is drawn there the fog is pulled in, and the sky, ticking in the middle of that, took its own rained-on light for the day's: 64 m of sight, then 26, then 10. It ticks before the drawing now. (`atmos/index.js`; test `atmos`) Autumn leaves no longer blow through a tunnel.
+88. **On HIGH graphics every street lamp wore a ball of light with a hard edge.** HIGH draws in linear light, where the straight ramp of the halo's picture ends in a rim. It runs out gently now, on LOW too. (`town/build.js`, `atmos/lights.js`)
+89. **The body shop, the tire man and the muffler man all said "We wash cars… I make the foam"**, and Gitty in Lakewood said "Hershel says it's the cleanest car". Each keeper talks about their own trade, under their own name. (`carcare/data.js`; test `carcare`)
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
@@ -128,7 +135,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | arcade | every machine started, paused in the middle, 🆘, Shabbos coming in · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 45 |
 | arrivals | landing at home and in Israel, Ima at the doors | nothing |
 | artblock | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| atmos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| atmos | 26 Dec: rain in every covered place out of doors: tunnels, the shuk, the vaults of the Old City, the barn · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83 |
 | bank | 16 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | banter | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | bigidea | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -174,7 +181,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | evil | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | exits | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | family | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| farm | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| farm | 26 Dec: the barn in the rain · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83 |
 | fedprison | every ✋ of the yard · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | feds | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | feel | which sounds still run after a room, a vehicle and an arrest · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 58 |
@@ -208,7 +215,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | insure | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | interiors | the bar, the school, the hospital, the precinct, the bank: every ✋ to its end; a map of where her feet can go in every room · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 31–34, 46 |
 | ipo | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| jerusalem | every ✋ on the street to its end, tour, shuk, the wall, ten corners by day / night / snow / Shabbos, reload | 6, 7, 11 |
+| jerusalem | 26 Dec: the shuk in the rain · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83 |
 | jewels | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | journey | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | km101 | every ✋, the meal, reload inside | 7 |
@@ -222,7 +229,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | looktest | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | lottery | a card bought and scratched with a finger, kept, left · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | lulu | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| manhattan | 26 Dec: the whole shore, the tunnels' banks and the far houses, on foot · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 75 |
+| manhattan | 26 Dec: both tunnels from the highway to the street, dry and in the rain · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83, 84, 85 |
 | market | every ✋ of the makolet, bought, paused, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | memory | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | meta | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -287,7 +294,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | town | 26 Dec: every spot of Midwood, Manhattan and Tel Aviv she can reach, against what she sees there; over the empty lots into the back yards · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 73, 74 |
 | trade | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | underworld | the Fixer's jobs broken off five ways · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| unstuck | 26 Dec: standing still in back yards · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 74 |
+| unstuck | 26 Dec: bad numbers in her car's place and speed, in her own place, speed, height and heading · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 86 |
 | usables | with every ✋ of the rooms · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | useit | with Israel's seats | 11 |
 | vanish | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |

@@ -418,6 +418,7 @@ function forceable() {
 /** Never a long trip: an automatic rescue further than (her distance from the road + 100 m) means a check or a lookup
  *  went wrong — it backs off for 30 s instead (a press: + 200 m). */
 function tooFar(sp, auto) {
+    if (auto === "nan") return false;      // (she's nowhere at all: any road is nearer)
     // (out on the river there is no nearer ground: Manhattan's tubes run under it, and the ❚❚ button did nothing at all out there)
     const F = ctx.state === "footRun" ? footF() : null, me = F && F.pos ? F.pos : ctx.car && ctx.car.pos;
     if (me && fin(me.x) && normal(me.x, me.z, F ? "foot" : "car") === "water") return false;
@@ -647,7 +648,17 @@ function remember() {
     if (p && fin(p.x) && fin(p.z)) U.good = { x: p.x, z: p.z, s: fin(s) ? s : U.good ? U.good.s : 0 };
 }
 const WAIT = { nan: 0, under: 1, edge: 1, inside: 2 };
+/** The lens's own numbers glide from the last frame's: one bad speed and its angle stayed NaN, a black picture for good, long after the car was right again. */
+function healLens() {
+    const c = ctx.camera;
+    if (!c || (fin(c.fov) && fin(c.position.x + c.position.y + c.position.z) && fin(c.quaternion.x + c.quaternion.w))) return;
+    if (!fin(c.fov)) c.fov = 62;
+    if (!fin(c.position.x + c.position.y + c.position.z)) { const p = ctx.state === "footRun" && footF() ? footF().pos : ctx.car.pos; c.position.set(fin(p.x) ? p.x : 0, 3, fin(p.z) ? p.z : 0); }
+    if (!fin(c.quaternion.x + c.quaternion.w)) c.quaternion.set(0, 0, 0, 1);
+    c.updateProjectionMatrix(); try { ctx.cam.snap(); } catch (e) { /* no free camera here */ }
+}
 function autoTick() {
+    healLens();
     if (U.autoOff || ctx.paused || ctx.skipping || ctx.view) { U.bad = null; U.badT = 0; return; }
     if (ctx.time - U.autoLast < 3 || ctx.time - U.last < 1) return;    // (it just did one: let it settle)
     const why = badNow();

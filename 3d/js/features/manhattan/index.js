@@ -20,7 +20,7 @@ import { SWITCH, NAME, TOWN, ADDR, ORIGIN, MOUTHS, MOUTH, TOLL, GRID, LOTS, KERB
 import { tickMouths, reserveMouths, mouthAt, MOUTH_STATE, copyNear, slipD, slipHalf, roadEdges } from "./mouth.js";
 import { tickToll, TOLLS } from "./toll.js";
 import { tickCrooked, CROOK, CR, passApi } from "./crooked.js";
-import { tickSwap, SWAP } from "./swap.js";
+import { tickSwap, SWAP, lensInTube } from "./swap.js";
 import * as TL from "../town/towns/manhattan-lines.js";
 import "./models.js";
 import { buildInside } from "./inside.js";
@@ -72,6 +72,7 @@ hook("hud", () => {
 });
 // ── every frame: the mouths near her, the toll, Manhattan built ahead while she comes up to a tube, the swap ──
 const RUN = { err: null, ahead: false };
+on("boot", () => { if (ctx.atmos && ctx.atmos.shelter) ctx.atmos.shelter(lensInTube); });
 hook("hud", dt => {
     if (!manhattanSwitch()) return;
     try {
