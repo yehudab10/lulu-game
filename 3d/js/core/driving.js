@@ -337,6 +337,14 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
         if (out > 0) { car.vx -= out * nx; car.vz -= out * nz; }          // (against the fence she stands: it used to say 75 mph there)
     }
 
+    // (water, a hill: places off the road that nobody drives into — world.keepOut: (x, z) → the edge { x, z, nx, nz } | null)
+    if (absd > 14 && !world.district && world.keepOut) for (const f of world.keepOut) {
+        const q = f(car.pos.x, car.pos.z); if (!q) continue;
+        const k = Math.min(1, dt * 12), into = car.vx * q.nx + car.vz * q.nz;
+        car.pos.x += (q.x - car.pos.x) * k; car.pos.z += (q.z - car.pos.z) * k;
+        if (into < 0) { car.vx -= into * q.nx; car.vz -= into * q.nz; }
+    }
+
     // static obstacles, coins, hearts, speed traps
     for (const ch of world.activeChunks()) {
         if (Math.abs(ch.s0 + 100 - car.s) > 220) continue;

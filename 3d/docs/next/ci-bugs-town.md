@@ -84,6 +84,7 @@ that doesn't exist in the running game, events nobody sends.
 73. **A photo taken in the bank was called "the open road"** (on the postcard, the polaroid and in the album). A room says its own name now. Test `roomcam`.
 74. **The boss who falls asleep at his desk was hidden behind her hair** from two of the six sides she can press ✋ from: the picture is a fixed one and she stood in it wherever she was. She steps beside the desk. Tests `bossnap…`.
 75. **On the coast she drove out on the sea, and walked on it** (some 20 to 40 m: the water begins 26 to 39 m from the road, the car's limit was 70 m, hers 52). Both stop at the water's edge. And two places by the road stood in it with their backs, up to 8 m: the weigh station and the lot with the fancy cars; they have dry ground now. (`journey/env.js › seaAt`, `core/driving.js`, `foot/bounds.js`; test `drywater`. Told hunter 2.)
+76. **Round the end of the Lookout's fence the car drove on over the lake and through the hills**, on foot the same. Both keep to the shore and the foot of the hills. (`world/places.js › lookoutEdge`, asked by `core/driving.js` and `foot/bounds.js`; test `world`.)
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 

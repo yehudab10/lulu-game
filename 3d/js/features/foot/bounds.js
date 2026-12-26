@@ -386,6 +386,10 @@ export function damp(F) {
 export const FREE = [];
 /** Position limit (after the move). The soft edges keep her well inside it; it's only a safety net. */
 export function limit(F, near, dt = 1 / 30) {
+    if (ctx.world && ctx.world.keepOut && !ctx.world.district && Math.abs(near.d) > 14) for (const f of ctx.world.keepOut) {
+        const q = f(F.pos.x, F.pos.z); if (!q) continue;          // (a lake, a hill: core/driving.js)
+        const k = Math.min(1, dt * 12), into = F.vel.x * q.nx + F.vel.z * q.nz; F.pos.x += (q.x - F.pos.x) * k; F.pos.z += (q.z - F.pos.z) * k; if (into < 0) { F.vel.x -= into * q.nx; F.vel.z -= into * q.nz; }
+    }
     if (FREE.length && FREE.some(f => f(F.pos.x, F.pos.z))) return;
     // (on a road off the highway — a ramp, an interchange's cross road on to an attached town — there's no fence: the
     //  road goes somewhere. Midwood's line is ~75 m out along its cross road, and the fence turned her back before it)
