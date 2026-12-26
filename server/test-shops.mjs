@@ -130,7 +130,9 @@ try {
     r = await post("/shops/buy", { ...B, id: S1, slot: 0, p: 12 });
     check("an old price → told the real one", r.j.ok === false && r.j.why === "price" && r.j.p === 15, JSON.stringify(r.j));
     let n = 0;
-    for (let k = 0; k < 3; k++) { r = await post("/shops/buy", { ...B, id: S1, slot: 0, p: 15 }); if (r.j.ok) n++; }
+    { const k = { ...B, id: S1, slot: 0, p: 15, rid: "test-buy-1" }, one = await post("/shops/buy", k), two = await post("/shops/buy", k), v2 = await get(`/shops/view?id=${S1}`); if (one.j.ok) n++;
+      check("a buy asked again with the same number (the answer got lost) → the same answer, one sold", one.j.ok && JSON.stringify(one.j) === JSON.stringify(two.j) && v2.j.shelf.find((x) => x.s === 0).n === 3, JSON.stringify([one.j, two.j, v2.j.shelf])); }
+    for (let k = 0; k < 2; k++) { r = await post("/shops/buy", { ...B, id: S1, slot: 0, p: 15 }); if (r.j.ok) n++; }
     check("B buys 3 potato kugels", n === 3 && r.j.g === "kugel" && r.j.st === 3 && r.j.left === 1, JSON.stringify(r.j));
     r = await post("/shops/buy", { ...B, id: S1, slot: 0, p: 15 });
     check("…a 4th from the same shop today: no (3 a day)", r.j.ok === false && r.j.why === "buys", JSON.stringify(r.j));
@@ -147,7 +149,10 @@ try {
     // the till: 85 % of each price
     r = await post("/shops/hello", A);
     check("A's till: 85 % of what was paid (3 × 12 + 21 + 12 = 69)", r.j.till === 69, JSON.stringify(r.j.till));
-    r = await post("/shops/collect", A);
+    { const k = { ...A, rid: "test-collect-1" }, one = await post("/shops/collect", k), two = await post("/shops/collect", k), other = await post("/shops/collect", { ...A, rid: "test-collect-2" });
+      check("collect asked again with the same number (the answer got lost) → the same coins, a new number → 0", one.j.ok && one.j.coins === 69 && two.j.coins === 69 && other.j.coins === 0, JSON.stringify([one.j, two.j, other.j]));
+      check("…somebody else's request with that number gets nothing of hers", (await post("/shops/collect", { ...B, rid: "test-collect-1" })).j.coins === 0);
+      check("…and the config says a client may ask again", (await get("/shops/config")).j.cfg.rid === 1); r = one; }
     check("collect → 69, and the till is empty", r.j.ok && r.j.coins === 69 && (await post("/shops/hello", A)).j.till === 0, JSON.stringify(r.j));
     // 👍
     r = await post("/shops/thumb", { ...B, id: S1 });

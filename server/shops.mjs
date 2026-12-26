@@ -58,6 +58,7 @@ const PID_RE = /^[A-Z2-7]{16}$/;
 const SEC_RE = /^[A-Za-z0-9_-]{32}$/;
 const SHOP_RE = /^(midwood|lakewood):-?\d{1,4}:-?\d{1,4}$/;
 const DAY = 86400000;
+const RID_RE = /^[A-Za-z0-9_-]{4,40}$/, RIDS = 2000, RID_KEEP = 10 * 60 * 1000;      // (request numbers, below: how many, how long)
 async function sha(s) {
   const b = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s)));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -67,7 +68,7 @@ async function sha(s) {
 export function createShops(q, opts = {}) {
   const cfg = Object.assign({}, CONFIG, opts.config || {});
   const clock = opts.clock || (() => Date.now());
-  const hits = new Map();
+  const hits = new Map(), rids = new Map();
   let ready = false, sweptAt = -1e15;
   function schema() {
     if (ready) return;
@@ -120,7 +121,7 @@ export function createShops(q, opts = {}) {
     const on = opts.on ? !!opts.on() : true;
     if (method === "GET" && path === "/shops/config" && !on) return ok({ v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };
-    if (method === "GET" && path === "/shops/config") return ok({ v: cfg.v, cfg: { cap: cfg.cap, total: cfg.total, licences: cfg.licences, ownerDayProfit: cfg.ownerDayProfit, buyerPerOwner: cfg.buyerPerOwner, buysPerShop: cfg.buysPerShop, salesTax: cfg.salesTax, clerkShare: cfg.clerkShare, tips: cfg.tips, mindMin: Math.round(cfg.mindMs / 60000), slots: cfg.slots, perSlot: cfg.perSlot, ws: cfg.ws } });
+    if (method === "GET" && path === "/shops/config") return ok({ v: cfg.v, cfg: { cap: cfg.cap, total: cfg.total, licences: cfg.licences, ownerDayProfit: cfg.ownerDayProfit, buyerPerOwner: cfg.buyerPerOwner, buysPerShop: cfg.buysPerShop, salesTax: cfg.salesTax, clerkShare: cfg.clerkShare, tips: cfg.tips, mindMin: Math.round(cfg.mindMs / 60000), slots: cfg.slots, perSlot: cfg.perSlot, ws: cfg.ws, rid: 1 } });
     if (method === "GET" && path === "/shops/list") {
       const town = String(query.town || "");
       if (!cfg.cap[town]) return { status: 400, body: { error: "bad town" } };
@@ -137,6 +138,12 @@ export function createShops(q, opts = {}) {
     if (method !== "POST") return { status: 404, body: { error: "not found" } };
     const pid = await auth(body);
     if (!pid) return { status: 403, body: { error: "who are you" } };
+    // (optional, as on /stocks/*: a buy / collect that carries a request number and is asked again, because the answer got lost on
+    //  the way, gets the first answer and moves nothing a second time. Only what went through is kept, in memory: a few numbers for
+    //  ten minutes. Without a number everything is as before; "rid: 1" in /shops/config tells a client that it may ask again)
+    const rid = (path === "/shops/buy" || path === "/shops/collect") && RID_RE.test(String(body.rid || "")) ? `${pid}:${path}:${body.rid}` : "";
+    if (rid && rids.has(rid)) { const m = rids.get(rid); if (now - m.at < RID_KEEP) return m.res; rids.delete(rid); }
+    const once = (res) => { if (rid) { rids.set(rid, { at: now, res }); for (const [k, v] of rids) { if (rids.size <= RIDS && now - v.at < RID_KEEP) break; rids.delete(k); } } return res; };
     if (!rate("p:" + pid, cfg.writeGapMs, now) || !rate("i:" + ip, cfg.ipGapMs, now)) return { status: 429, body: { ok: false, why: "rate" } };
     q("UPDATE shops SET seen = ?, seized = 0 WHERE owner = ? AND (seized = 0 OR seized > ?)", now, pid, now - cfg.holdDays * DAY);
     const id = String(body.id || "");
@@ -255,7 +262,7 @@ export function createShops(q, opts = {}) {
       let cut = 0;
       if (opts.onSale) { try { cut = Math.max(0, Math.min(share, Math.floor(Number(opts.onSale(id, row.owner, pid, share, margin, now)) || 0))); } catch (e) { cut = 0; } }
       q("INSERT INTO shop_till (owner, coins) VALUES (?, ?) ON CONFLICT (owner) DO UPDATE SET coins = coins + excluded.coins", row.owner, share - cut);
-      return ok({ ok: true, g: it.good, st: it.stars, p: paid + fee, tip, clerk, left: it.n - 1, ...(fee ? { fee } : {}) });
+      return once(ok({ ok: true, g: it.good, st: it.stars, p: paid + fee, tip, clerk, left: it.n - 1, ...(fee ? { fee } : {}) }));
     }
     if (path === "/shops/clerk") {
       if (!mineRow) return no("not yours");
@@ -270,7 +277,7 @@ export function createShops(q, opts = {}) {
     if (path === "/shops/collect") {
       const coins = (q("SELECT coins FROM shop_till WHERE owner = ?", pid)[0] || {}).coins || 0;
       if (coins > 0) q("UPDATE shop_till SET coins = 0 WHERE owner = ?", pid);
-      return ok({ ok: true, coins });
+      return once(ok({ ok: true, coins }));
     }
     if (path === "/shops/thumb") {
       if (!row || row.owner === pid) return no("no");
