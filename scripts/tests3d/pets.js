@@ -162,6 +162,15 @@ module.exports = {
       t.check("she comes out: it is right there, and delighted", b.where === "foot" && b.d >= 0 && b.d < 3 && !b.room, JSON.stringify(b));
     });
 
+    // taken out of a room without walking out (arrested, home from the menu): the room is gone at once, and "she walked out" is never said
+    await step("taken", async () => {
+      await reset("dog", "fluffy"); await t.frames(20); if (!await g(`ctx.state === "footRun"`)) return t.check("taken: on foot first", false); await g(`(ctx.interiors.luluHome.enter({ exit: () => L3.setState("footRun", { resume: "interior" }), from: "foot" }), true)`);
+      if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room.ready`, "in her house with the dog", 30000)) return;
+      await t.frames(10); await t.L(`import("./js/features/interiors/engine.js").then(m => { m.current().dispose(); __lulu3d.setState("footRun", { resume: "interior" }); return true; })`); await t.frames(30);
+      const b = await g(`(() => { let o = ${W}.comp && ${W}.comp.group; while (o && o.parent) o = o.parent; return { where: ${W}.where, room: ${W}.room, street: o === ctx.scene, home: !!ctx.pets.rooms.RM.home }; })()`);
+      t.check("taken out of the middle of a room: her dog is on the street with her, not left behind in it", b.where === "foot" && !b.room && b.street && !b.home, JSON.stringify(b));
+    });
+
     await step("home", async () => {
       await reset("dog", "fluffy", `ctx.pets.adopt("cat", { look: "tuxedo", free: true }), ctx.pets.adopt("goldfish", { free: true }), ctx.pets.adopt("hamster", { free: true }), ctx.pets.give("kibble"), (ctx.pets.debug.S.list[0].mood = 40)`);
       if (!await g(`!!(ctx.interiors && ctx.interiors.luluHome)`)) { t.check("home: her house exists in this page", false); return; }

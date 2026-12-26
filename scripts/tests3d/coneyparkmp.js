@@ -52,6 +52,10 @@ function make(friends, second = false) {
     const tg = await tag(A); t.check(`her name hangs over her head in the train, not at the gate (${tg.toFixed(2)} m)`, tg < 2.6);
     await A.game(`(${S}.ride.view = 1, ${S}.ride.snap = true)`);
     await B.page.keyboard.down("Space"); const code = `${D}.K.others().some(o => o.f && o.f[3] >= 4068)`;
+    if (!friends) {
+      const wide = await A.L(`(() => { const c = __lulu3d.ctx.camera; let g = null; __eachGhost((id, p, x) => { if (x.tag && x.obj.visible) g = x; }); if (!g) return 9; const V = c.position.constructor, d = g.tag.getWorldPosition(new V()).distanceTo(c.getWorldPosition(new V())); return g.tag.scale.x / (2 * d * Math.tan(c.fov * Math.PI / 360) * c.aspect); })()`);
+      t.check(`her name in the next seat isn't the whole screen (${wide.toFixed(2)} of its width)`, wide < 0.95);
+    }
     t.check("her hands up are seen on the other screen", await A.until(code, "hands up", 20000)); await A.frames(12); await t.shot(name + "-train"); await B.page.keyboard.up("Space");
     // ── her connection goes in the middle ──
     const T = await A.game(`(T => ({ drop: T.tDrop, brake: T.tBrake }))(${D}.coaster.track())`);

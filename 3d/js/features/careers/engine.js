@@ -504,7 +504,7 @@ function chipTick(sh, inside = false) {
     const here = inside && atHome(r) && (sh.back || (cd && cd.at === "home"));
     const far = t && p ? Math.hypot(t.x - p.x, t.z - p.z) : null;
     const what = sh.back ? "Clock out" : cd ? `${cd.emoji} ${sh.leg === 1 && cd.then ? "Walk him home" : cd.name}` : "";
-    const txt = `${r.icon} ${what} <span class="ok">${sh.res.length}/${sh.calls.length}</span> · ${fmtT(sh.t)}<small>${here ? (sh.back ? "at the desk" : "right here") : inside ? "outside" : t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
+    const txt = `${r.icon} ${what} <span class="ok">${sh.res.length}/${sh.calls.length}</span> ·&nbsp;${fmtT(sh.t)}<small>${here ? (sh.back ? "at the desk" : "right here") : inside ? "outside" : t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
     if (!K.chip) { K.chip = document.createElement("div"); K.chip.className = "earn-chip day-chip careers-chip"; H.hudSlot("left").appendChild(K.chip); K.chipText = "";
         H.objective(K.chip, { prio: H.OBJ.timed, id: "careers", icon: r.icon, badge: ".ok", at: () => (ctx.state === "interior" ? null : beaconAt("careers:call")) }); }
     if (txt !== K.chipText) { K.chipText = txt; K.chip.innerHTML = txt; }

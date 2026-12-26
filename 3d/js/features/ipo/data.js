@@ -128,6 +128,11 @@ export const LINES = {
     kBell: "🔔 Ring the bell",
     kRang: (r) => `DING. ${r.t} opens at ${r.p}. The funds bought ${r.gross} of it — ${r.bell} is yours now${r.later > 0 ? ` (${r.later} more as the funds' bid allows — the shop's books are young)` : ""}, the rest as the shop keeps paying them, over ${r.weeks} ${+r.weeks === 1 ? "week" : "weeks"}. Mazel tov. Don't do anything stupid.`,
     kNo: { thin: "The funds' bid is thin today — you got your money back now; the rest comes when there are buyers (📱 › Collect).", short: "Going private costs more than the relay holds for you. Come back with the coins.", young: "The shop's too young. Four weeks of books.", books: "The books are empty. Sell something first.", taken: "That ticker's taken. Another.", banned: "The Commission says no. I can't ring a bell the Commission unplugs.", listed: "That shop's already on the board.", ticker: "Six letters. Not a real one. Not one of the board's own.", text: "The Commission won't print that.", f: "Twenty, thirty or forty-five.", mine: "That's not your shop.", off: "The Exchange is dark today — the board isn't on.", offline: "The line's dead. Try again later." },
+    // (📱: what the market says no with — its word for it is a code)
+    no: { coins: "Not enough coins.", float: "Nobody's selling that many near this price.", halted: "Trading in it is stopped for today.", size: "Not that many at once.", own: "You can't buy your own shop's shares.",
+        lockup: "The lock-up. Four weeks, you don't sell a share of yours. Kessler repeats himself.", shares: "You don't have that many.", branch: "You announced that already.", shelf: "Cut what? The shelf's prices are where they were.",
+        till: "The till doesn't have that much. Anything it had is waiting for you below.", none: "It isn't on the board.", delisted: "It isn't on the board any more.", ticker: "It isn't on the board any more.", rate: "One at a time. A moment.",
+        other: "Not now. Try again in a minute." },
     // her moves (📱)
     mBranch: "🏬 Announce a second branch", mCut: "🏷️ Announce a price cut", mDiv: (c) => `💸 Pay an extra dividend (${c} from the till)`,
     mPump: "📣 A word to KVETCH about your shop (a rumor)", mHide: "🙈 Report next week like last week (hide it)",

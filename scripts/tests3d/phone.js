@@ -99,6 +99,10 @@ module.exports = {
     t.check("○ goes back to the pause menu", !(await isOpen()) && await g(`ctx.paused`) && await t.L(`!!document.querySelector(".pause-menu")`));
     await t.click(/Resume/);
     t.check("resume → driving", !(await g(`ctx.paused`)));
+    // …but a row that DOES something (Catch up, a side job, a place on the map) lets her play on: the pause menu came back over what she had started
+    await t.tap(9); await t.frames(4); await clickSel(".pm-tools #phone"); const over = await isOpen();
+    await t.page.evaluate(() => import("./js/features/phone/ui.js").then(m => (m.api.close(), true))); await t.frames(4);
+    t.check("a row that did something, opened from the pause menu: she plays on", over && !(await isOpen()) && !(await g(`ctx.paused`)) && !(await t.L(`!!document.querySelector("#screen:not(.hidden) .pause-menu")`)));
 
     // ── 💬 Messages: texts land in the inbox, unread badges, threads ────────
     await g(`ctx.phone.inbox.clear()`);

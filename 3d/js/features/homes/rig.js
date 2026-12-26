@@ -82,6 +82,7 @@ export class Rig {
         this.max = max;
         this.group = new THREE.Group();
         this.group.name = "HomesRig:" + name;
+        this.group.userData.fadeWhole = true;          // (in a room: the camera takes away a whole person, not the body out from between the arms and legs)
         template.updateMatrixWorld(true);
         const rootInv = template.matrixWorld.clone().invert();
         const nodes = {};

@@ -1700,7 +1700,7 @@ function publish() {
         const fx = Math.sin(h), fz = Math.cos(h), rx = -Math.cos(h), rz = Math.sin(h);
         const k = rate.r;
         // on foot the car is an invisible anchor that follows her: publish HER (velocity, facing, a hop / vault)
-        const fv = foot ? ctx.foot.vel : null;
+        const fv = foot ? ctx.foot.netVel : null;
         const vx = fv ? fv.x : car.vx, vz = fv ? fv.z : car.vz;
         const yaw = foot && ctx.foot.facing != null ? ctx.foot.facing : car.h;
         const y = foot ? Math.max(0, ((ctx.foot.obj && ctx.foot.obj.position.y) || 0.05) - 0.05)

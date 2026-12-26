@@ -364,6 +364,13 @@ export function pullOver() {
     setState("lawStop", { target: best });
     return true;
 }
+/** She is the law: the car she stopped stands in FRONT of her — from behind her own, past her shoulder, on to it (the shot for when she is
+ *  pulled over looks back at the cruiser behind her: whoever she talked to was never in the picture). */
+function theirsShot(dt, c) {
+    const car = ctx.car, h = car.h, dx = c ? c.x - car.pos.x : 0, dz = c ? c.z - car.pos.z : 0, L = Math.hypot(dx, dz), ok = L > 2 && L < 40, tall = ctx.camera.aspect < 1;
+    const fx = ok ? dx / L : Math.sin(h), fz = ok ? dz / L : Math.cos(h), lx = fz, lz = -fx, side = tall ? 2.3 : 3.4, back = tall ? 8.8 : 7, on = ok ? Math.min(L, 12) * 0.7 : 5;
+    ctx.cam.cinematic(_a.set(car.pos.x - fx * back + lx * side, 3.6, car.pos.z - fz * back + lz * side), _b.set(car.pos.x + fx * on, 1.0, car.pos.z + fz * on), dt, 2, 46);
+}
 registerState("lawStop", {
     hud: false, touch: false, pausable: true, driving: true, skip: true,
     enter(data) {
@@ -395,7 +402,7 @@ registerState("lawStop", {
         autoLulu(dt, pullDAt(car.s), gap < 9 || ss.t > 5);
         if (sflow) sflow.tick(dt, P);
     },
-    camera(dt) { roadsideShot(dt); return true; },
+    camera(dt) { theirsShot(dt, ss && ss.c); return true; },
 });
 async function stopScript(f) {
     await f.until(() => ss.t > 1.4 && ss.c.speed < 0.5, 5);

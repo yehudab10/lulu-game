@@ -113,7 +113,7 @@ function myPose() {
     if (foot) {
         const fp = footPos();
         if (fp) { wx = fp.x; wz = fp.z; }
-        const fv = ctx.foot.vel;
+        const fv = ctx.foot.netVel;
         me.sp = fv ? Math.hypot(fv.x, fv.z) : typeof ctx.foot.speed === "number" ? ctx.foot.speed : 1.3;
         if (typeof ctx.foot.facing === "number") yaw = ctx.foot.facing;
         if (fp && ctx.world && !inTown) {

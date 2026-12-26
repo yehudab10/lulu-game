@@ -84,11 +84,12 @@ addTouchButton({ id: "owLeave", emoji: "🏠", label: "LEAVE", action: "back", v
 addTouchButton({ id: "owView", emoji: "👀", label: "MY CARS", action: "camera", visible: () => !!PR.on && PR.on.phase === "go" && PR.on.t > OPEN });
 const OPEN = 3.4, _a = new THREE.Object3D(), spot = (V, a, d, y = 0) => { const p = V.at(a, d); _a.position.set(p.x, y, p.z); _a.updateMatrixWorld(true); const o = new THREE.Object3D(); o.position.copy(_a.position); o.updateMatrixWorld(true); return o; }, shout = (V, a, d, t, s = 2.6) => { try { ctx.foot.say(spot(V, a, d), t, s, { own: true }); } catch (e) { /* */ } };
 export async function begin(home) {
-    if (PR.on) return false; const L = cars(), first = ctx.car && L.includes(ctx.car.skinKey) ? ctx.car.skinKey : L[0], keys = [first, ...L.filter(k => k !== first)]; await ensureModels(["npcMan", "npcWoman", "lulu"]).catch(() => null);
-    dissolve(() => { try { roll(keys, home); } catch (e) { fail("parade", e); if (PR.on) finish(PR.on, true); } }, { ms: 700 }); return true;
+    if (PR.on || PR.wait) return false; PR.wait = true;          // (the cars and the band can take a while to come on a phone: she said yes twice, and the first parade stood on the street for good)
+    const L = cars(), first = ctx.car && L.includes(ctx.car.skinKey) ? ctx.car.skinKey : L[0], keys = [first, ...L.filter(k => k !== first)]; await ensureModels(["npcMan", "npcWoman", "lulu"]).catch(() => null);
+    dissolve(() => { PR.wait = false; try { roll(keys, home); } catch (e) { fail("parade", e); if (PR.on) finish(PR.on, true); } }, { ms: 700 }); return true;
 }
 function roll(keys, home) {
-    const F = ctx.foot.debug.F, V = show(keys, other("parade", PARADE.reasons)); if (!V || !F) return; const q = PR.on = { V, F, keys, home, t: 0, b: 14, c: 0, v: 0, bv: 0, phase: "go", plan: [], stopT: 0, close: 0, all: 0, bumps: 0, candy: 0, sweet: {}, note: 0, beat: 0, sayT: 3, view: 1, yaw: 0, hid: new Set() }; q.stops = [34, 80, 128, 176, 238].map(a => a + (h01(a + V.t + keys.length + Math.floor(ctx.time)) - 0.5) * 16); q.obj = F.lulu.obj;
+    const F = ctx.foot.debug.F; if (!F || ctx.state !== "footRun" || PR.on) return; const V = show(keys, other("parade", PARADE.reasons)); if (!V) return; const q = PR.on = { V, F, keys, home, t: 0, b: 14, c: 0, v: 0, bv: 0, phase: "go", plan: [], stopT: 0, close: 0, all: 0, bumps: 0, candy: 0, sweet: {}, note: 0, beat: 0, sayT: 3, view: 1, yaw: 0, hid: new Set() }; q.stops = [34, 80, 128, 176, 238].map(a => a + (h01(a + V.t + keys.length + Math.floor(ctx.time)) - 0.5) * 16); q.obj = F.lulu.obj;
     const ok = ctx.foot.script({ noPickups: true, hand: true, handWord: PARADE.candy, update: (dt, P) => step(q, dt, P || {}), camera: dt => lens(q, dt), abort: () => finish(q, true) }); if (!ok) { finish(q, true); return; }
     document.body.classList.add("ow-parade"); how(PARADE.how); setTimeout(() => { if (PR.on === q) herSay2(q, PARADE.start); }, 900); log("parade", { cars: keys.length });
 }

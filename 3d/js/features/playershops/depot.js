@@ -66,8 +66,9 @@ export function depotTick() {
     // her near the door → the roll-up door goes up (Feldman's open); she walks off → down
     const s = spotOf(best);
     depotDoorTick(!!p && Math.hypot(s.x - p.x, s.z - p.z) < 14);
-    if (D.feldman) D.feldman.update(0.5, { talk: !!D.busy });
 }
+/** Every frame (depotTick looks only twice a second: he moved in jerks). */
+export function depotFrame(dt) { if (D.feldman && D.group && D.group.parent) D.feldman.update(dt, { talk: !!D.busy }); }
 const spotOf = c => toWorld(c, AT.x - 1.6, AT.z, {});
 export const depotSpot = {
     r: 2.6, short: "DEPOT",

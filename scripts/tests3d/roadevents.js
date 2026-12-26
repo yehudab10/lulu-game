@@ -230,5 +230,9 @@ module.exports = {
     }
     await g(`ctx.roadevents.autopilot = null`);
     t.check("still driving at the end", await g(`["playing", "wrecked"].includes(ctx.state)`), await g(`ctx.state`));
+    // what a rider says is never cut off ("To the wedding — STEP O…")
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    const cut = await g(`import("./js/features/roadevents/common.js").then(async m => { const { HITCH_LINES } = await import("./js/features/roadevents/config.js"); const bad = []; for (const l of HITCH_LINES) { const b = m.bubble(l, ctx.car.obj, { t: 1 }), e = b.el; if (e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth) bad.push(l); m.killBubble && m.killBubble(b); } return bad; })`);
+    t.check("on an upright phone every rider's line is whole", cut.length === 0, JSON.stringify(cut));
   },
 };
