@@ -52,7 +52,7 @@ function buildGrill(rt) {
     S.group("table");
     S.cyl("#fafafa", TBL.x, TBL.z, TBL.r, TBL.r, 0.72, 0.78, 24); S.cyl("#eeeeee", TBL.x, TBL.z, TBL.r + 0.04, TBL.r + 0.06, 0.45, 0.72, 24); S.cyl("#3e2723", TBL.x, TBL.z, 0.12, 0.3, 0, 0.45, 10);
     S.cyl("#c9a227", TBL.x, TBL.z, 0.08, 0.1, 0.78, 1.05, 8); S.cyl("#fff8e1", TBL.x, TBL.z, 0.05, 0.05, 1.05, 1.2, 8);                         // the candle
-    for (const s of SEATS) { S.box("#6d1b1b", s.x - 0.26, s.x + 0.26, 0.42, 0.5, s.z - 0.26, s.z + 0.26); const bx = s.x - Math.sin(s.ry) * 0.27, bz = s.z - Math.cos(s.ry) * 0.27; S.box("#6d1b1b", bx - 0.2, bx + 0.2, 0.5, 1.05, bz - 0.2, bz + 0.2); }
+    for (const s of SEATS) { S.box("#6d1b1b", s.x - 0.26, s.x + 0.26, 0.42, 0.5, s.z - 0.26, s.z + 0.26); for (const a of [-0.2, 0.2]) for (const b of [-0.2, 0.2]) S.box("#3e2723", s.x + a - 0.025, s.x + a + 0.025, 0, 0.42, s.z + b - 0.025, s.z + b + 0.025); const bx = s.x - Math.sin(s.ry) * 0.27, bz = s.z - Math.cos(s.ry) * 0.27; S.box("#6d1b1b", bx - 0.2, bx + 0.2, 0.5, 1.05, bz - 0.2, bz + 0.2); }
     S.col("table", TBL.x - TBL.r - 0.4, TBL.x + TBL.r + 0.4, TBL.z - TBL.r - 0.3, TBL.z + TBL.r + 0.4);
     // the maître d's stand by the door + the velvet rope
     S.group("stand");
@@ -127,10 +127,10 @@ function buildGoat(rt) {
     S.col("backA", BACK.x0, -1.2, BACK.z0 - 0.2, BACK.z0 + 0.2); S.col("backB", 0.1, 0.46, BACK.z0, BACK.z1);
     S.cyl("#4e342e", -3.6, 3.5, 0.9, 0.9, 0.72, 0.78, 20); S.cyl("#3e2723", -3.6, 3.5, 0.1, 0.25, 0, 0.72, 8); S.col("backTable", -4.5, -2.7, 2.6, 4.4);
     S.box("#1b5e20", -4.4, -2.8, 0.78, 0.785, 2.7, 4.3);                                    // the green baize
-    for (const s of SPOTS.goat.backSeats) S.box("#5d4037", s.x - 0.22, s.x + 0.22, 0.42, 0.48, s.z - 0.22, s.z + 0.22);
+    for (const s of SPOTS.goat.backSeats) { S.box("#5d4037", s.x - 0.22, s.x + 0.22, 0.42, 0.48, s.z - 0.22, s.z + 0.22); for (const a of [-0.17, 0.17]) for (const b of [-0.17, 0.17]) S.box("#4e342e", s.x + a - 0.02, s.x + a + 0.02, 0, 0.42, s.z + b - 0.02, s.z + b + 0.02); }
     // the bench by the window (where the man who lost it all sits) + two little tables
     S.group("floor");
-    S.box("#5d4037", -5.6, -3.6, 0.42, 0.5, -3.0, -2.4); S.box("#5d4037", -5.6, -3.6, 0.5, 1.0, -3.0, -2.92); S.col("bench", -5.7, -3.5, -3.1, -2.3);
+    S.box("#5d4037", -5.6, -3.6, 0.42, 0.5, -3.0, -2.4); S.box("#5d4037", -5.6, -3.6, 0.5, 1.0, -3.0, -2.92); for (const x of [-5.5, -3.8]) S.box("#4e342e", x, x + 0.1, 0, 0.42, -2.95, -2.45); S.col("bench", -5.7, -3.5, -3.1, -2.3);
     for (const [x, z] of [[-1.6, -1.6], [0.4, -0.2]]) { S.cyl("#4e342e", x, z, 0.45, 0.45, 0.7, 0.76, 14); S.cyl("#3e2723", x, z, 0.06, 0.2, 0, 0.7, 8); S.col("t" + x, x - 0.5, x + 0.5, z - 0.5, z + 0.5); }
     rt.pointLight("goat", "#ffd59a", 5, 12).position.set(1, H - 0.6, -0.5);
     rt.pointLight("back", "#ffb74d", 2.6, 6).position.set(-3.6, H - 0.7, 3.5);

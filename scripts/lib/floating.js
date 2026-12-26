@@ -4,6 +4,7 @@
 // up at the ceiling of a room (`room`), because the walls themselves may be faded for the camera.
 //   const floating = require("../lib/floating.js");
 //   await floating(t, { room: true, ignore: "Scratch" })                       → the room she is in: ["Name 1.6×0.05×0.5 at 1,0.47,2", …]
+//   await floating(t, { room: true, below: 1 })                                → only what begins under 1 m: chairs, benches, tables
 //   await floating(t, { at: [x, y, z], r: 8 })                                 → the world around a point (r metres each way)
 const code = o => `(() => {
     const O = ${JSON.stringify(o)}, L = window.__lulu3d.ctx, rm = O.room ? window.__interiors.room : null, root = rm ? rm.set.scene : L.world.scene;
@@ -41,7 +42,7 @@ const code = o => `(() => {
     const q = O.gap || 2; for (const [k, id] of cell) for (let z = -q; z <= q; z++) for (let y = -q; y <= q; y++) for (let x = -q; x <= q; x++) { const w = cell.get(k + x + NX * (y + NY * z)); if (w != null && w !== id) par[find(w)] = find(id); }
     const all = new Map(); piece.forEach((p, i) => { if (!p.seen) return; const f = find(i), g = all.get(f); if (!g) all.set(f, { b: p.b.slice(), n: 1, o: p.o }); else { g.n++; for (let k = 0; k < 3; k++) { g.b[k] = Math.min(g.b[k], p.b[k]); g.b[k + 3] = Math.max(g.b[k + 3], p.b[k + 3]); } } });
     const L2 = [...all.values()].sort((a, b) => b.n - a.n), m = L2[0].b, name = o => { for (let p = o; p; p = p.parent) if (p.name) return p.name; return "?"; };
-    return L2.slice(1).filter(({ b }) => b[1] > c0[1] + 0.12 && b[3] - b[0] + b[4] - b[1] + b[5] - b[2] > 0.3
+    return L2.slice(1).filter(({ b }) => b[1] > c0[1] + 0.12 && b[1] < c0[1] + (O.below || 99) && b[3] - b[0] + b[4] - b[1] + b[5] - b[2] > 0.3
         && (rm ? b[0] > m[0] + 0.7 && b[3] < m[3] - 0.7 && b[2] > m[2] + 0.7 && b[4] < m[4] - 0.6 : [0, 2].every(k => b[k] > R[k] + 1 && b[k + 3] < R[k + 3] - 1) && b[4] < R[4] - 1))
         .map(({ b, o }) => name(o) + " " + [0, 1, 2].map(k => (b[k + 3] - b[k]).toFixed(2)).join("×") + " at " + [0, 1, 2].map(k => ((b[k] + b[k + 3]) / 2).toFixed(2)).join());
 })()`;

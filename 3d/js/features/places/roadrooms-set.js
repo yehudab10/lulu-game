@@ -99,7 +99,7 @@ export function dressRoad(rt, R) {
             const cross = D_.paint("redCross", 200, 200, (g, w) => { g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, w); g.fillStyle = "#C62828"; g.fillRect(w * 0.38, w * 0.12, w * 0.24, w * 0.76); g.fillRect(w * 0.12, w * 0.38, w * 0.76, w * 0.24); });
             onWall("R", 0.4, 2.1, 0.7, 0.7, cross);
             D_.cluster("screen");
-            for (let i = 0; i < 3; i++) { const x = -0.65 + 0.02 * i, z = -2.75 + i * 0.5 - 0.5; D_.box(0.04, 1.55, 0.5, i % 2 ? "#CFE6EE" : "#B9DCE8", x, 0.95, z + 0.5, { ry: (i % 2 ? 0.25 : -0.25) }); }
+            for (let i = 0; i < 3; i++) { const x = -0.65 + 0.02 * i, z = -2.75 + i * 0.5 - 0.5; D_.box(0.04, 1.55, 0.5, i % 2 ? "#CFE6EE" : "#B9DCE8", x, 0.95, z + 0.5, { ry: (i % 2 ? 0.25 : -0.25) }); D_.box(0.26, 0.19, 0.04, "#78909C", x, 0.095, z + 0.5); }      // (on its feet)
             D_.col(-0.85, -0.45, -3.0, -1.6);
         },
         roadsideWeigh() {

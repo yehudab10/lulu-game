@@ -67,6 +67,7 @@ export function cafeTable(P, x, z, n, seed, umb = true) {
     for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
         const cx = x + Math.sin(a) * 0.72, cz = z + Math.cos(a) * 0.72;
         P.box(0.4, 0.05, 0.4, cx, 0.45, cz, "#B0BEC5"); P.box(0.4, 0.4, 0.05, cx + Math.sin(a) * 0.18, 0.66, cz + Math.cos(a) * 0.18, "#B0BEC5", { ry: a });
+        P.box(0.05, 0.43, 0.05, cx, 0.215, cz, "#455A64"); P.box(0.3, 0.03, 0.3, cx, 0.02, cz, "#455A64");      // (each chair on its foot)
     }
     if (umb) { P.cyl(0.03, 0.03, 2.3, x, 1.15, z, "#ECEFF1", 4); P.cone(1.35, 0.5, x, 2.35, z, UMB[seed % UMB.length], 8); }
     [0, Math.PI, Math.PI / 2].slice(0, n).forEach((a, i) => person(P, x + Math.sin(a) * 0.78, z + Math.cos(a) * 0.78, a + Math.PI,

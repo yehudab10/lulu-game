@@ -41,7 +41,7 @@ function buildBoiler(rt) {
         S.box("#a1887f", d.x - 0.85, d.x + 0.85, 0.72, 0.76, d.z + 0.35, d.z + 1.05); S.box("#6d4c41", d.x - 0.8, d.x - 0.74, 0, 0.72, d.z + 0.4, d.z + 1.0); S.box("#6d4c41", d.x + 0.74, d.x + 0.8, 0, 0.72, d.z + 0.4, d.z + 1.0);
         S.box("#212121", d.x - 0.18, d.x + 0.18, 0.76, 0.84, d.z + 0.55, d.z + 0.8); S.box("#424242", d.x - 0.2, d.x + 0.05, 0.84, 0.88, d.z + 0.6, d.z + 0.7);     // the phone
         S.box("#fafafa", d.x + 0.3, d.x + 0.62, 0.76, 0.8 + ((d.row + d.col) % 3) * 0.03, d.z + 0.5, d.z + 0.9);                                           // the lead sheets
-        S.box("#455a64", d.x - 0.22, d.x + 0.22, 0.42, 0.47, d.z - 0.22, d.z + 0.22); S.box("#455a64", d.x - 0.22, d.x + 0.22, 0.47, 0.9, d.z - 0.28, d.z - 0.22);
+        S.box("#455a64", d.x - 0.22, d.x + 0.22, 0.42, 0.47, d.z - 0.22, d.z + 0.22); S.box("#455a64", d.x - 0.22, d.x + 0.22, 0.47, 0.9, d.z - 0.28, d.z - 0.22); S.box("#616161", d.x - 0.03, d.x + 0.03, 0, 0.42, d.z - 0.03, d.z + 0.03); S.box("#616161", d.x - 0.18, d.x + 0.18, 0, 0.03, d.z - 0.18, d.z + 0.18);      // (on its foot)
         S.col("d" + d.x + d.z, d.x - 0.85, d.x + 0.85, d.z + 0.35, d.z + 1.05);
     }
     // the boss's glass office (back right) + its desk; the bell on its brass post

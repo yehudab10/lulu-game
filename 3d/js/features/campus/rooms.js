@@ -328,7 +328,7 @@ function buildCafe(rt) {
     const seats = [];
     for (const [x, z] of [[-4, -1.5], [0, -1.5], [4, -1.5], [-4, 1.2], [4, 1.2]]) {
         S.box("#fafafa", x - 0.7, x + 0.7, 0.72, 0.76, z - 0.5, z + 0.5); S.box("#9e9e9e", x - 0.05, x + 0.05, 0, 0.72, z - 0.05, z + 0.05);
-        for (const s of [-1, 1]) { S.box(ORANGE, x - 0.25, x + 0.25, 0.42, 0.46, z + s * 0.85 - 0.22, z + s * 0.85 + 0.22); seats.push([x, z + s * 0.85, s < 0 ? 0 : Math.PI]); }
+        for (const s of [-1, 1]) { S.box(ORANGE, x - 0.25, x + 0.25, 0.42, 0.46, z + s * 0.85 - 0.22, z + s * 0.85 + 0.22); S.box("#9e9e9e", x - 0.04, x + 0.04, 0, 0.42, z + s * 0.85 - 0.04, z + s * 0.85 + 0.04); S.box("#9e9e9e", x - 0.17, x + 0.17, 0, 0.03, z + s * 0.85 - 0.17, z + s * 0.85 + 0.17); seats.push([x, z + s * 0.85, s < 0 ? 0 : Math.PI]); }      // (each on its foot)
         S.col("t" + x + z, x - 0.75, x + 0.75, z - 0.55, z + 0.55);
     }
     rt.pointLight("cafe", "#fff1dc", 6, 13).position.set(0, H - 1, 0);
@@ -415,7 +415,7 @@ function buildHall(rt) {
     for (let r = 0; r < HALL.rows; r++) {
         S.group("row" + r);
         const z = 4.0 - r * 1.5, y = 0;
-        for (const s of SEATS.filter(q => q.r === r)) { S.box(ORANGE, s.x - 0.32, s.x + 0.32, y + 0.4, y + 0.48, s.z - 0.3, s.z + 0.25); S.box("#e8590c", s.x - 0.32, s.x + 0.32, y + 0.48, y + 1.0, s.z - 0.36, s.z - 0.28); }
+        for (const s of SEATS.filter(q => q.r === r)) { S.box(ORANGE, s.x - 0.32, s.x + 0.32, y + 0.4, y + 0.48, s.z - 0.3, s.z + 0.25); S.box("#e8590c", s.x - 0.32, s.x + 0.32, y + 0.48, y + 1.0, s.z - 0.36, s.z - 0.28); S.box("#3a3f44", s.x - 0.04, s.x + 0.04, y, y + 0.4, s.z - 0.26, s.z + 0.16); }      // (each on its leg)
         S.col("row" + r + "a", -7.4, -0.9, z - 0.45, z + 0.3); S.col("row" + r + "b", 0.9, 7.4, z - 0.45, z + 0.3);
     }
     rt.pointLight("stage", "#fff1dc", 7, 16).position.set(0, H - 1, 7.5);
