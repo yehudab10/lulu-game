@@ -52,7 +52,7 @@ css("foot-wedding", `
 @keyframes wedBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
 @keyframes wedPop { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 body.tv #footWed .ttl { font-size: 32px; } body.tv #footWed .prm { font-size: 36px; } body.tv #footWed .mazel { font-size: 110px; }
-@media (max-width: 600px) { #footWed .ttl { font-size: 16px; } #footWed .prm { font-size: 19px; white-space: normal; width: 92vw; } #footWed .mazel { font-size: 44px; } }
+@media (max-width: 600px) { #footWed .ttl { font-size: 16px; } #footWed .ttl small { display: block; margin: 0; font-size: 12px; text-align: center; } #footWed .prm { font-size: 19px; white-space: normal; width: 92vw; } #footWed .mazel { font-size: 44px; } }
 `);
 const ui = document.createElement("div");
 ui.id = "footWed";

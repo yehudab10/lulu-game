@@ -59,6 +59,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 52 | Under a dark evening sky the face beside the words was a black square | its own little lamp there too (`core/portrait.js`) |
 | 53 | "The file" and lines nobody says (signs, phones) came with the face of whoever stood near; the realtor and a promotion too | none, or the right one (`portrait.js`, `corporate`, `careers/engine.js`, `realestate`) |
 | 54 | "Buy a pickle (1 coins)" | "Buy a pickle · 1" with the coin (`cityhall/data.js`) |
+| 55 | Out of the airport hotel in the morning: one flat grey screen, no Lulu, until she was walked away blind (the lens stood inside the leaning glass front) | she stands on the carpet, the lens stops at the glass (`hotel/index.js`, `airport/index.js`; check in `hotelwake`, red before) |
+| 56 | Avigail's wedding, narrow phone: "(bestie seating)" ran under the pause button | on its own line (`foot/wedding.js`; by eye not yet) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
