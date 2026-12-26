@@ -101,7 +101,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | decor | not yet |
 | dina | not yet |
 | dinner | not yet |
-| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office: the certificate: 33 |
+| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office played whole on an upright phone (number, chair, fee, test, pause in it, booking, reload, road test in the bay): 33 |
 | drlulu | not yet |
 | dualsense | not yet |
 | earn | not yet |
