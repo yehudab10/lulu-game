@@ -68,6 +68,10 @@ presses anything at the wrong moment, and the game's own test stories played aga
 58. **Many hands on a phone: "Let go" lay on HEAVE (sideways), on the stick and on ROLL (upright): she pulled, and let go of the rope.** The ring and "Let go" stand beside / above the stick, the words and the bar up top (`hands/hud.js`; check in `hands`).
 59. The bunker's periscope sideways: what she sees was written over the stick and DONE (`bunker/scope.js`; check in `bunker`). Both found by a new watcher that plays every story as a touch phone and reports what lies on a button; `scripts/lib/thumbs.js` is the same question for a test.
 60. Somebody far away in a shop spoke in letters 6 px tall on a sideways phone ("No dogs! Health department!"): a bubble doesn't shrink below a readable size (`interiors/fx.js`).
+61. The closet and the jewel mirror on a phone: the hearts, the coins and "Put it away" lay on her face and on any hat she tried. They step aside while she looks (`style3d.css › mirror-up`; check in `clothes`).
+62. Decorating her own house on a phone upright: the bed she was choosing stood behind the card. The picture moves up into the free part (`decor/picker.js › lift`; check in `realestate`).
+63. The pet store with four pets at home: Ima's answer ran out of the button on both sides (`pets/store`; check in `petstore`). Only somebody with four pets ever sees it: found with the rich save.
+64. On stage in the Potato Cellar upright, her jokes lay on WALK OFF (`broadway/play.js`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
