@@ -174,6 +174,9 @@ async function solo(t) {
   await use(t, "line", "the security line");
   await talk(t, `__at.opts().some(o => /Duck/.test(o))`, "the line asks", null, 20);
   await talk(t, `__at.opts().some(o => /Bubbe/.test(o))`, "duck → the line's outrage → the guard stops her", /Duck/, 200);
+  // (2026-12-26: the talk camera didn't know who was speaking in the hall — it hung straight over her own head)
+  const lens = await g(`(() => { const r = ${R}, c = r.set.camera.position, l = r.lulu.obj.position; return { mode: ctx.talkcam.mode, d: Math.hypot(c.x - l.x, c.z - l.z) }; })()`);
+  t.check("Officer Segal stops her: the camera frames the two of them, not the top of her head", lens.mode === "two" && lens.d > 1.6, JSON.stringify(lens));
   await t.shot("security-duck");
   await talk(t, `!!(${R}.data.scan && ${R}.data.scan.done) && ${idle}`, "plead → the BEEP-O-MATIC", /Bubbe/, 300);
   const scan = await g(`${R}.data.scan`);

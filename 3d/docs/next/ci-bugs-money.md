@@ -117,6 +117,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 84. The supper with friends, on a phone held upright: Mr. Swain and she were both cut in half when he hands her the apron (and she had her back to us, the apron out of sight), and a friend who had just gone through the floor still had a name tag down there (`hungry/table.js › fall`, `together/rooms.js`; pictures).
 85. The same supper: a friend in an apron walks out, and the apron stays behind, hanging in the air (`hungry/table.js › apronOn`; pictures).
 86. Settings: the first heading ("SCREEN") was half under the ring of the row that is picked; the scrapbook's tab arrows were two different pictures; "tackles" had a picture no phone page draws (`style3d.css`, `input.js`, `core/icons.js`; looked at).
+87. JFK: every talk in the terminal left the camera where it was — ducking under the ropes, Officer Segal's whole scene was the top of Lulu's head. The hall's people are drawn as one crowd: the talk camera now finds who of them is speaking and keeps the others out of its way (`core/talkcam.js crowdTalker`: also the flight, Ben Gurion, the seminary); Segal comes through the arch to her side (`airport/terminal.js`; check in `airport-terminal`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
