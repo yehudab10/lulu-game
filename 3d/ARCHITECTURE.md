@@ -2692,6 +2692,10 @@ in a box, so no AI. Friends: on the highway the party's road-frame netcode; in a
 corner never snaps; a frame / zone change bumps the respawn counter (friends poof instead of sliding); friends in
 another zone are hidden (`show(p)`), the 👯 app says where they are and **🚀 warps** you there. My extras ride in `d.x`
 (`{z: zone, ex: exit s}`), town coin pickups reuse the party's `"k"` broadcast (`"c-1:i"`, chunk −1 = the town).
+🔁 **Laps** (`party/laps.js`; tests `partylaps`, `friendslaps`): the road is a loop, but every lap (and its copy of a town) lies
+~15 km further on in a screen's world, and each friend's own run is on its own lap. Whatever a friend sends is moved onto MY lap as it comes in
+(`net.js › onMyLap`), so readers of a peer (`p.samples`, `p.x`, `party:bc`, host events, `A.g`) never think about laps. **A new extra / broadcast / event that
+carries world x, z or a road metre goes into the tables at the top of `laps.js`** (or is sent in the town's local metres).
 **Games** (`games.js`): the host owns `A.g` (a plain object in the activity state: the whole truth in every host
 snapshot); screens claim only what they saw (reliable events `owg` start · `owf` finish · `owb` bust · `owd` delivered
 · `owk` kugel pass · `owp` snap) and the host validates against `g` (game number, holder, head start…). Solo, the
@@ -2834,7 +2838,7 @@ discount: a home's value never depends on it, so nothing to flip); her FIRST hom
 owned, nothing bought yet) asks 10 / 20 / 35 % down over 30 or 45 played days; one goal line at the top of 📞 the realtor's
 contact (`moveOutStep()`: office → look inside a starter home → buy → "Start my days here"; gone once her days start at a home
 of her own). A played day earns ~500–650; starter homes are ~5,200 (Midwood) / ~7,000 (Lakewood). **d2**: a friend in her home
-sees HER decorations — `party.js` publishes them as `d.x.rd` (one base-36 char per decor slot, parallel to `d.x.re`; a separate
+sees HER decorations — `party.js` publishes them as `d.x.rdc` (one base-36 char per decor slot, parallel to `d.x.re`; a separate
 key so older clients ignore it) → `friendDecor(id)` → `house.js` (inside) + `yard.js` (outside); 👯 "Come to my place"
 (`visit.js`, a `ctx.group.invitable`): the home's id rides as `d.x.rv` for 30 s, friends who say yes get 🏠 Go there to it
 (`goBlock(id, { friend: true })`). The five things Ima's house had that her homes didn't: the couch (inside — the kit couch in

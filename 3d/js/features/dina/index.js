@@ -106,6 +106,7 @@ css("dina-misc", `
 #dinaLayer .dl-skip .glyph { background: #fff; color: var(--ink); }
 #dinaLayer .dl-pause { right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); width: 48px; height: 48px;
   padding: 0; justify-content: center; border-radius: 50%; background: var(--glass); color: var(--ink); }
+body.dev-touch #dinaLayer .dl-back .glyph { display: none; }          /* (it said BACK Back) */
 #dinaLayer .dl-back { left: max(12px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 62px); background: #66BB6A; }
 body.tv #dinaLayer .dl-pause { right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); width: 48px; height: 48px;
   padding: 0; justify-content: center; border-radius: 50%; background: var(--glass); color: var(--ink); }

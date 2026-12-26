@@ -38,6 +38,7 @@ css("skip", `
   background: rgba(20,16,30,.5); color: #fff; font: 700 14px var(--font); letter-spacing: .05em; cursor: pointer; opacity: .8;
   box-shadow: 0 2px 10px rgba(0,0,0,.22); -webkit-tap-highlight-color: transparent; pointer-events: auto; }
 #skipBtn.show { display: inline-flex; animation: skipIn .35s ease-out; }
+body.dev-touch #skipBtn { min-height: 44px; }          /* (32 px was thin for a thumb) */
 #skipBtn:hover, #skipBtn.holding { opacity: 1; }
 #skipBtn .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #FF4FA3, #E91E63); z-index: -1; }
 #skipBtn .g { font-size: 12px; background: rgba(255,255,255,.2); border-radius: 6px; padding: 1px 7px; letter-spacing: 0; }
