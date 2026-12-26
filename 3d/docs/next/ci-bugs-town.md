@@ -68,6 +68,7 @@ that doesn't exist in the running game, events nobody sends.
 60. **📱 The Community service page ended in "[object Object]"** for everybody who has hours to do. Test `richcrime`.
 61. **Sal Mazel, haggling:** "On the table: 12,000 · his patience: 👤👤👤 💰": the coin stood behind his patience, the faces were little busts, and out of patience it read "his patience: 💰". Price, coin, faces; with none left it says one more word and he's done. Looked at.
 62. **"⭐ Your first hitchhiker +50"** for anybody at all in her passenger seat: a cab fare, the car salesman on a test drive. Only for a hitchhiker now, still once (whoever had it keeps it). Test `earn`.
+63. **The secret of Shloime and Toby could hardly begin:** beside them outside the pizza shop she was offered the meter, a bumper or somebody's car (their own ✋ at 3 places of 81), and they sat on air at the kerb between the bumpers: the "little table" was never built. They come first now, and sit by the shop's wall at a table with one slice; the same ✋ at the makolet. Test `family` (it had only asked whether a ✋ exists).
     The test `airport-stage3` was red on main: it started taxi rides inside a town, which no player can any more (side jobs begin on the road). The test drives in now.
     49 to 52 come from two searches through everything: places that wait for something that never comes, and a walk (flood fill, `scripts/lib/reach.js`) from the door to every ✋ of 93 rooms and 125 houses (17 rooms need a real way in and weren't walked). The rest of those rooms: every ✋ can be walked to. A third search played every ✋ of the same rooms, went out the moment coins came, back in, and once more after a reload: nothing paid twice; no "undefined", no {name} left open in any text or sign.
     For the owner to decide, not changed: on Shabbos City Hall, the DMV, the court and the Kollege are open and take coins (shops, the bank and offices are shut).
@@ -148,7 +149,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | estate | 26 Dec: the list of everything she owns with a rich save; its counter in the late story in slice 3 | nothing wrong |
 | evil | 26 Dec: its rooms only (its room): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | exits |  |  |
-| family |  |  |
+| family | 26 Dec, 390x844: all six of Shloime + Toby's scenes, played to the end, four of them cut off at the title too | 63 |
 | farm | 25 Dec: Yankel's menu, bought a chick and a goat, petting | nothing wrong |
 | fedprison | 26 Dec: its rooms only (the block): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | feds | 26 Dec: read the talk with the two agents | 46 |
