@@ -1235,7 +1235,8 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   fades too, `narrow()`). `cam.open: { x0, x1, z0, z1 }` lets a room's lens step out past an open side (Ima's house and,
   since ci/lookpass3, every stranger's house + her own bought ones: `z1: 1.0`, the dollhouse cut-away front — sweepcamera
   allows the declared side). Standing still with the lens pinned at a wall against her head (`ROOMY.pin`), it goes round to
-  where there is room; never while she steers or at the way out. `def.cam.roomy: false` / `?roomy=0` = the old behaviour. Test `camfix` (Ima's
+  where there is room; never while she steers or at the way out. A thing she uses with her back to a wall (`gapBehind`) isn't
+  turned to: that line has no room for the lens. `def.cam.roomy: false` / `?roomy=0` = the old behaviour. Test `camfix` (Ima's
   3 rooms, a shop, the hotel lobby, the plane lounge, the casino floor; opacity 1, 15–52 % of the picture's height).
 - **🎥 Look pass 3 — the room camera** (ci/lookpass3, `engine.js`): `PEOPLE_FADE.cover / tall` — a person nearer the lens
   than her covering > 9 % of the picture (or 45 % of its height) goes for the frame (never the one she talks to / faces);

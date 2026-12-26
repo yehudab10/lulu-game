@@ -101,6 +101,15 @@ module.exports = {
         seen++; await t.frames(130); const h1 = await g(hd); if (h1 < 1.5) bad.push(`${k} ${yaw.toFixed(1)}: ${h0.toFixed(1)} → ${h1.toFixed(1)}`);
       }
       t.check("the lens pinned at the wall against her head: it goes round to where there's room", seen > 0 && !bad.length, `${seen} places; ${bad.join(", ")}`);
+      // (…and the same while she uses something that stands in front of her, her back to the wall: a chair in a tea shop. The camera
+      //  turned to have the thing before her, into the wall and her head, and stayed there for all the words)
+      let used = 0; const stuck = [];
+      for (const k of [0.3, 0.5, 0.7]) for (const [x, z, yaw] of [["B.x0", `B.z0 + (B.z1 - B.z0) * ${k}`, Math.PI / 2], ["B.x1", `B.z0 + (B.z1 - B.z0) * ${k}`, -Math.PI / 2], [`B.x0 + (B.x1 - B.x0) * ${k}`, "B.z0", 0]]) {
+        const far = await put(x, z, yaw); await g(`(() => { const r = __interiors.room, o = r.lulu.obj; o.rotation.y = ${yaw}; r.active = { id: "a chair", x: o.position.x + Math.sin(${yaw}) * 0.7, z: o.position.z + Math.cos(${yaw}) * 0.7 }; return 1; })()`);
+        await t.frames(2); const h0 = await g(hd); if (far && h0 <= 0.9) { used++; await t.frames(130); const h1 = await g(hd); if (h1 < 1.2) stuck.push(`${k} ${yaw.toFixed(1)}: ${h0.toFixed(1)} → ${h1.toFixed(1)}`); }
+        await g(`(__interiors.room.active = null, 1)`); await t.frames(4);
+      }
+      t.check("…nor while she uses something with her back to the wall", used > 0 && !stuck.length, `${used} places; ${stuck.join(", ")}`);
       await g(`(window.__interiors.room.leave(), true)`);
       await t.frames(60);
     });

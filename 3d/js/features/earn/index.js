@@ -52,7 +52,7 @@ function first(key, pay, line) {
 on("interior:enter", e => { if (e && e.id && !SKIP_ROOMS.has(e.id)) first(`room:${townId()}:${e.id}`, PLACE, e.id === "luluHome" || (e.id === "realestateHouse" && window.__interiors && window.__interiors.room && window.__interiors.room.data.V && window.__interiors.room.data.V.owner && !window.__interiors.room.data.V.tenant) ? "🏠 Home sweet home" : "📍 First time here"); });
 on("storefronts:enter", e => { if (e && e.shop) first(`shop:${e.town || townId()}:${e.shop}`, PLACE, "📍 First time here"); });
 on("world:visit", e => { if (e && e.id) first(`stop:${e.id}`, PLACE, "📍 First time here"); });
-on("stat", e => { const F = e && FIRSTS[e.id]; if (F && (e.n || 1) > 0) first(`do:${e.id}`, F.pay, `⭐ ${F.text}`); });
+on("stat", e => { const F = e && FIRSTS[e.id]; if (F && (e.n || 1) > 0) first(`do:${F.key || e.id}`, F.pay, `⭐ ${F.text}`); });
 
 /** 🪑 A small first from another feature: once for good per id, SMALL_FIRST coins, ≤ SMALL_DAY of them a real day. */
 function small(id, text) {

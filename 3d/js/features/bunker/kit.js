@@ -1,10 +1,10 @@
 // features/bunker/kit.js — 🛖 the drawing board: one sheet for every painted thing of a place (signs, name plates, posters: one texture, one
 // mesh), the hatch, the periscope, and Lulu's hands on a ladder. No game state.
 import * as THREE from "three";
-import { Bag, words, TAU } from "../works/parts.js";
+import { Bag, leafy, words, TAU } from "../works/parts.js";
 import { GESTURES } from "../../core/people.js";
 
-export { Bag, words, TAU };
+export { Bag, leafy, words, TAU };
 export const FONT = "Fredoka, Arial, sans-serif", STEEL = "#7C8A83", DARK = "#33403D", MINT = "#8FBFA6", CREAM = "#F2E7CC", PINK = "#E4679A", RUST = "#A8603C", BULB = "#FFE3A1";
 export const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 

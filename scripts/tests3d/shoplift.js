@@ -71,10 +71,13 @@ module.exports = {
     await click("coffee"); await t.frames(2);
     t.check(`🤏 "Pocket it" sits on the card for the good in focus (${await btn("lift")})`, /Pocket it/.test((await btn("lift")) || ""));
     t.check("…no \"Pay for it\" while she owes nothing", (await btn("settle")) === null);
+    const one = () => t.L(`(() => { const e = document.querySelector("#screenCard .dp-opt.confirm em"); if (!e) return null; const b = e.closest(".dp-opt"), r = e.getBoundingClientRect(), q = b.getBoundingClientRect(), n = b.querySelector("b").getBoundingClientRect(); return { h: Math.round(r.height), inside: r.left >= q.left && r.right <= q.right, clear: r.top >= n.bottom - 2, text: e.textContent }; })()`), okOne = o => !!o && o.h < 24 && o.inside && o.clear;
+    let pill = await one(); t.check("the asking price is one line inside its tile, under the name", okOne(pill), JSON.stringify(pill));
     await t.shot("card-portrait");
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(6);
     const fit = await t.L(`(() => { const c = document.getElementById("screenCard"), r = c.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1; })()`);
     t.check("…and the card still fits a phone held sideways", fit);
+    await t.until(`(() => { const e = document.querySelector("#screenCard .dp-opt.confirm em"); return !!e && e.getBoundingClientRect().height < 24; })()`, "the phone is turned", 3000); pill = await one(); t.check("…with the phone turned on its side while it asks", okOne(pill), JSON.stringify(pill));
     await t.shot("card-landscape");
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
 
