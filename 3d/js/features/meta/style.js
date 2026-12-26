@@ -4,7 +4,7 @@ import { css } from "../../core/ctx.js";
 
 css("meta", `
 /* centred, wide cards even over the title screen's left-aligned layout */
-body.title-mode.meta-open .screen { justify-content: center !important; padding-left: 16px !important; }
+body.title-mode.meta-open .screen { justify-content: center !important; padding-left: max(16px, env(safe-area-inset-left)) !important; }
 body.title-mode .card.meta-book, body.title-mode .card.meta-quests { width: min(900px, 100%); }
 .card.nopop { animation: none !important; }
 /* short screens (phones on their side): the long book / quest cards scroll — keep ⬅ Back in reach */

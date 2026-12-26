@@ -98,6 +98,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 88. **The party-games board and cabinet on a phone: nine rows, and Back far under the edge.** Back stays at the foot of the card, the rows scroll behind it (`openworld/hud.js`; check in `cartouch` at three sizes). Found by a script that walks a whole town, presses every ✋ it is offered with a real finger and looks for the way out: Midwood and Lakewood, about 130 different ones, no trap.
 89. The gala's seating chart on an iPhone held sideways: the outer chairs and "They can come in" ran under the camera and the round corners. The chart is laid out between the phone's edges (`gala/chart.js`, `hud.js phoneEdges`; check in `gala`).
 90. Dina's plushie game: BACK had the TV's size and place on every phone, a corner of it under an iPhone's camera (one style rule had lost its "TV only"; `dina/index.js`; check in `dina`).
+91. An iPhone held sideways: wide cards opened from the title (Shared Road, the scrapbook, "Where to shop") began under the camera, and every card in TV mode (`style3d.css`, `meta/style.js`, `shops/guide.js`; check in `notch`).
 Also played with a real finger: holding ✋ at a prank in town (the button goes away under the finger, the hold counts): fine, new test `tampertouch`.
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.

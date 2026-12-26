@@ -538,7 +538,7 @@ body.tv #banner { font-size: 34px; padding: 22px 36px; } body.tv #banner small {
 body.tv #banner.compact { font-size: 26px; padding: 10px 26px; } body.tv #banner.compact small { font-size: 18px; }
 body.tv #padHint, body.tv .prompt { font-size: 22px; padding: 10px 24px; }
 body.tv .glyph { min-width: 32px; height: 32px; font-size: 18px; }
-body.tv .screen { padding: 5vh 5vw; }
+body.tv .screen { padding: 5vh max(5vw, env(safe-area-inset-right)) 5vh max(5vw, env(safe-area-inset-left)); }
 body.tv .card { width: min(900px, 100%); padding: 32px 40px; border-radius: 34px; }
 body.tv .card.wide { width: min(1300px, 100%); }
 body.tv .card h2 { font-size: 44px; } body.tv .card p { font-size: 24px; } body.tv .card .quote { font-size: 28px; }
@@ -639,7 +639,7 @@ body.tv .hud-chip { font-size: 22px; padding: 8px 18px; }
 .pm-exit .btn { flex: 1; }
 
 /* settings + controls: centred and wide, even over the title's left-hand layout */
-body.title-mode .screen:has(> .card.wide) { justify-content: center; padding-left: 16px; }
+body.title-mode .screen:has(> .card.wide) { justify-content: center; padding-left: max(16px, env(safe-area-inset-left)); }
 body.title-mode .card.wide { width: min(820px, 100%); }
 .card.settings-card { width: min(760px, 100%); }
 /* A laptop / 720p screen: the settings list has grown (online, names, pointers, ping, move to another device…) — three
@@ -690,7 +690,7 @@ body.tv .settings .set-h { font-size: 17px; }
 @media (min-aspect-ratio: 5/4) { body.tv.title-mode .card.title-card { width: min(780px, 46vw); } }
 /* a console / TV browser at 720p: the same 10-foot layout, one notch smaller so the home screen still fits */
 @media (max-height: 820px) {
-    body.tv .screen { padding: 3vh 4vw; }
+    body.tv .screen { padding: 3vh max(4vw, env(safe-area-inset-right)) 3vh max(4vw, env(safe-area-inset-left)); }
     body.tv .card.title-card { padding: 16px 22px 18px; }
     body.tv .home { gap: 10px; }
     body.tv .home-bar > *:not(.hb-sp) { font-size: 18px; padding: 4px 12px; }

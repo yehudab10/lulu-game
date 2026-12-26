@@ -44,7 +44,7 @@ css("shops-guide", `
 .card.sg-card .menu .btn.sg-row.sg-on.focus { box-shadow: var(--ring), 0 3px 0 rgba(43, 27, 46, .12); }
 .card.sg-card .menu .btn.sg-play { width: 100%; }
 body.title-mode .card.sg-card { width: min(760px, 100%); }
-body.title-mode.title-mode .screen:has(> .card.sg-card) { justify-content: center; padding-left: 16px; }
+body.title-mode.title-mode .screen:has(> .card.sg-card) { justify-content: center; padding-left: max(16px, env(safe-area-inset-left)); }
 @media (max-height: 520px) { .card.sg-card .menu { grid-template-columns: 1fr 1fr; }
   /* PLAY + Done side by side, pinned to the card's foot (never below the fold): the last row of the grid, sticky */
   .card.sg-card .menu .btn:not(.sg-row) { grid-column: auto; width: 100%; min-height: 46px; position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 12px var(--cream), 0 4px 0 rgba(43, 27, 46, .12); }
