@@ -124,6 +124,8 @@ Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a t
 - `km101` "no bubble on the belt" (measured in the frames right after the phone was turned), `misradarrive` (the test holds a key the whole way; it's let go when the app is put away): the interruption, not the game.
 - `playershop`, an error at the counter: only when a script opens the room without a shop; her own and a friend's door always say whose it is.
 - `multiplayer` (one look after 0.8 s of real time), `partyclock` (10.1 ms, the limit is 10): a busy machine with four games on it. `partyclock` is played again.
+- Memory (an iPhone closes a tab that grows too big): four rounds through all seven towns and three laps of the highway: script memory grows about 1 to 4 MB a round, pictures and shapes stay level. Nothing piles up.
+- Code an iPhone wouldn't understand: the page needs iOS 16.4 (its module map) and says so on an older one; everything newer than that is asked for first, with another way beside it. By reading, not on a phone.
 
 ## Every feature: played how, what was found
 Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a script with a player's interruptions in it, not by hand. An empty row is not played yet.
