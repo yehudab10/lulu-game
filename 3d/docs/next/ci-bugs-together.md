@@ -92,6 +92,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 85 | …and when her phone loaded the game again in the middle of the job, she went on riding along and was paid nothing any more, while the driver went on giving half away | she no longer knew whose crew she was on; now she reads it off the driver, and what she has had is kept for the tab, so nothing is paid twice | `friendsjobs` (red, then green) |
 | 86 | A robbery the two of them had foiled: her line gone in that second, and her share of the reward never came | it was announced once, for a second and a half (`heist/party.js`); it now stays up for 45 seconds | `friendsjobs` (red, then green) |
 | 87 | Two in one group, each out in her own world, and neither saw the other: the group itself was still "in the lobby", for good | it is started once, by whoever leads; seen once by random players (a reload, two joins and "home" within seconds). **What exactly went between wasn't found** (45 tries at chosen moments: all fine); now whoever leads starts it after 4 s (`party/index.js › frame`) | `roomjoinlate` (the state is put there by hand) |
+| 88 | Keeping watch for a friend: her line blinked for half a second, and the watch was over, the time at the post and the lookout's cut with it | not hearing from her was taken for her having gone (`partners/lookout.js › blinking`); found by playing the tests for two with a line that drops every 11 s | `crimefriends` (red, then green) |
 
 ## Tests
 
