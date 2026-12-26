@@ -109,6 +109,12 @@ module.exports = {
 
     await step("shuk", async () => {
       const SK = `ctx.jerusalem.debug.shuk`;
+      // Israel's calendar is Jerusalem's real time, not "this phone + 7 h": offline in Jerusalem the shuk was open on Shabbos at noon
+      const jl = await g(`(() => { const I = ctx.il, f = I.IL.force, D = window.Date, day = ctx.seasons && ctx.seasons.day, out = []; let at = 0; I.IL.force = null; if (ctx.seasons) ctx.seasons.day = () => ({ source: "device", yomtov: false, shabbos: false, ids: [] });
+        window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } };
+        try { for (const ms of [D.UTC(2027, 0, 8, 8), D.UTC(2027, 0, 8, 15), D.UTC(2027, 0, 9, 10), D.UTC(2027, 0, 9, 17, 30), D.UTC(2027, 2, 20, 10)]) { at = ms; const d = I.ilDate(); out.push([d.getDay(), d.getHours(), I.shabbosIL(), ctx.region && ctx.region.ilTime ? ctx.region.ilTime().shabbos : null]); } }
+        finally { window.Date = D; I.IL.force = f; if (day) ctx.seasons.day = day; } return out; })()`);
+      t.check(`Shabbos in Israel goes by Jerusalem's own clock, wherever the phone is (${JSON.stringify(jl)})`, jl.map(x => x.slice(0, 3).join()).join(" ") === "5,10,false 5,17,true 6,12,true 6,19,false 6,12,true" && jl.every(x => x[3] === null || x[3] === x[2]));
       await g(`(ctx.il.IL.force = { day: 2, hour: 11 }, true)`);           // a Tuesday morning in Jerusalem
       await t.frames(6);
       t.check("the shuk is built (frame, produce, shutters, the boards)", await g(`(() => { const M = ${SK}.SH.meshes; return ctx.jerusalem.built.includes("shuk") && ["frame", "goods", "shut", "boards"].every(k => M[k] && M[k].length); })()`));

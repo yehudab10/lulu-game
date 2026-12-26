@@ -30,7 +30,7 @@ export function part(P) { const wrong = [...P.a, ...P.z].filter(r => r[0] === "s
 
 /** Rows at Bluma's (onstage.js › bluma asks). */
 export function extras(rt) {
-    const out = [], b = box(), p = running(); if (b > 0) out.push([`My show's box · ${fmt(b)} 💰`, () => collect(rt)]); if (p) out.push(["My show…", () => mine(rt)]); else out.push(["I want my OWN show", () => pitch(rt)]); return out;
+    const out = [], b = box(), p = running(); if (b > 0) out.push([`My show's box · ${fmt(b)} 💰`, () => collect(rt)]); if (p) out.push(["My show…", () => mine(rt)]); else if (S.due && row(S.due.id)) out.push(["It's my opening night", () => opening(rt, S.due, true)]); else out.push(["I want my OWN show", () => pitch(rt)]); return out;
 }
 const say = (rt, t, e = "🎩") => rt.say(WHO, t, { emoji: e });
 export function take() { const b = box(); if (b > 0) { S.prod.got += b; addCoins(b, "her show's box"); saveSoon(); emit("broadway:box", { coins: b }); } return b; }
@@ -45,16 +45,18 @@ async function pitch(rt) {
     i = await rt.choose(WHO, "What's on the stage?", [...M.SETS.map(l => `${l.name} · ${fmt(l.cost)} 💰`), "Not now"], { emoji: "🔨" }); if (!M.SETS[i]) return; o.set = i;
     i = await rt.choose(WHO, "And who do we tell?", [...M.NOISE.map(l => l.name + (l.cost ? ` · ${l.cost} 💰` : "")), "Not now"], { emoji: "📣" }); if (!M.NOISE[i]) return; o.noise = i;
     const cost = M.costOf(o), again = before(); i = await rt.choose(WHO, `${P.title}. That's ${fmt(cost)}.${again ? " They've already seen a lot of you this week, I'm just saying." : ""} The critic from the Shmooze has row C. He likes an envelope. He also likes writing about envelopes.`, [`Open it · ${fmt(cost)} 💰`, `…and an envelope for the critic · ${fmt(cost + M.ENVELOPE.cost)} 💰`, "Not now"], { emoji: "🧾" }); if (!(i === 0 || i === 1)) return;
-    if (!rt.pay(cost + (i ? M.ENVELOPE.cost : 0))) return say(rt, "With THAT? With that I can give you the curtain. Closed."); if (i) o.env = 1; return opening(rt, o);
+    if (!rt.pay(cost + (i ? M.ENVELOPE.cost : 0))) return say(rt, "With THAT? With that I can give you the curtain. Closed."); if (i) o.env = 1; S.due = Object.assign({}, o); saveSoon(); return opening(rt, o);
 }
 const before = () => (S.opens || (S.opens = [])).filter(t => Date.now() - t < M.WEEK).length;
-/** Opening night. o: { id, lead, set, noise, env, quiet }. (paid already) */
-export async function opening(rt, o) {
+/** Opening night. o: { id, lead, set, noise, env, quiet }. (paid already: S.due keeps it until the night is
+ *  written down — called away, or the app shut, in the middle: the coins were gone and there was no show. `again` = such a night: with
+ *  her in the lead it went on without her, half as good as it could be, so a bad night can't be played over.) */
+export async function opening(rt, o, again = false) {
     const P = mount(o), me = M.LEADS[o.lead].id === "me"; let night = M.LEADS[o.lead].k; saveSoon();
-    if (me) { const r = await Stage.goOn(rt, { show: "hers", rung: Math.max(2, Stage.car().r), part: part(P), own: true, quiet: o.quiet }); night = r ? r.k : 0.1; } else { night = Math.max(0.05, Math.min(1, night + (roll() - 0.5) * 0.4)); await watch(rt); }
+    if (me && again) { night = 0.5; await watch(rt); } else if (me) { const r = await Stage.goOn(rt, { show: "hers", rung: Math.max(2, Stage.car().r), part: part(P), own: true, quiet: o.quiet }); night = r ? r.k : 0.1; } else { night = Math.max(0.05, Math.min(1, night + (roll() - 0.5) * 0.4)); await watch(rt); }
     let env = 0, caught = false; if (o.env) { if (roll() < M.ENVELOPE.odds) env = M.ENVELOPE.up; else { env = M.ENVELOPE.down; caught = true; } }
     const n = before(), res = M.open({ lead: o.lead, set: o.set, noise: o.noise, taste: P.taste, night, fame: Stage.fame(), ms: Date.now(), before: n, envelope: env }, D.r1 != null ? D.r1 : Math.random(), D.r2 != null ? D.r2 : Math.random());
-    const left = box(); if (left) take(); S.opens = S.opens.filter(t => Date.now() - t < M.WEEK).concat(Date.now()); S.puts = (S.puts || 0) + 1; S.prod = { id: o.id, lead: o.lead, set: o.set, noise: o.noise, stars: res.stars, total: res.total, at: Date.now(), got: 0, over: 0 }; Stage.seen((me ? 9 : 5) * (0.3 + res.stars / 5), 92); saveSoon(); screen(); emit("broadway:opened", { id: o.id, stars: res.stars, total: res.total, caught }); emit("stat", { id: "ownShows", n: 1 }); if (caught) shame("LULU PAID FOR A GOOD REVIEW. WE KEPT THE ENVELOPE.");
+    const left = box(); if (left) take(); S.opens = S.opens.filter(t => Date.now() - t < M.WEEK).concat(Date.now()); S.puts = (S.puts || 0) + 1; S.due = null; S.prod = { id: o.id, lead: o.lead, set: o.set, noise: o.noise, stars: res.stars, total: res.total, at: Date.now(), got: 0, over: 0 }; Stage.seen((me ? 9 : 5) * (0.3 + res.stars / 5), 92); saveSoon(); screen(); emit("broadway:opened", { id: o.id, stars: res.stars, total: res.total, caught }); emit("stat", { id: "ownShows", n: 1 }); if (caught) shame("LULU PAID FOR A GOOD REVIEW. WE KEPT THE ENVELOPE.");
     if (!o.quiet) { applause(1.6, 0.4); const st = "★".repeat(Math.floor(res.stars)) + (res.stars % 1 ? "½" : "") || "no stars"; await rt.say("The Midwood Shmooze, page 9", caught ? `${st}. "The best thing in it was the envelope I was handed in the lobby. It's a nice envelope. It's in evidence."` : review(P, res.stars, st), { emoji: "🗞️" }); await say(rt, res.stars >= 4 ? "Do you hear that? That's a LINE. Outside! People! For US! Bluma will keep your box." : res.stars >= 2.5 ? "It'll run. It'll limp, but it'll run. Bluma keeps your box." : "You know what we do with a review like that? We put it on the marquee, very small. Bluma keeps your box. It's a small box."); }
     return Object.assign(res, { night, caught });
 }

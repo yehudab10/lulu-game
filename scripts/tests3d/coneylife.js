@@ -29,6 +29,10 @@ module.exports = {
     const c1 = await g(`JSON.parse(localStorage.getItem("luluSaveV2")).totalCoins`);
     t.check("it cost 7 coins", c1 === c0 - 7, `${c0} → ${c1}`);
     if (shots) { await put(21, 77, 0.6); await t.frames(20); await t.shot("frank"); }
+    // the hour is the sky's, as at every shop and on her 📱 (it was the real one: at half past eleven at night Frieda was shut under the noon sun)
+    const noon = await g(`(() => { const A = ctx.atmos.debug, C = ctx.coney.debug.C, D = window.Date, w = ctx.worldDate, c0 = ctx.atmos.clock, op = C.force.open; delete C.force.open; A.time("noon"); ctx.worldDate = () => new D(2026, 10, 16, 23, 30);
+      try { const s = C.defs.find(d => d.id === "hotdogs"), l = s && s.actions[0].label; return { label: typeof l === "function" ? l() : l, phone: ctx.daytime.hourNow() }; } finally { A.time(c0); ctx.worldDate = w; if (op !== undefined) C.force.open = op; } })()`);
+    t.check(`Frieda goes by the sun over her stand (${JSON.stringify(noon)})`, /ORDER/.test(noon.label || "") && noon.phone > 11 && noon.phone < 14);
     // the sea goes at the sea's pace (the clock was read in milliseconds: the ship crossed the horizon in a second, every gull changed its post at every frame)
     const sea = () => g(`(() => { const G = ctx.coney.debug.gulls, s = ctx.coney.debug.shore.S.ship; return { at: Date.now(), k: G.list.map(b => b.k), c: G.list.filter(b => b.circ).map(b => [b.x, b.z]), ship: s ? s.position.x : null }; })()`);
     const s0 = await sea(); await t.page.waitForTimeout(1200); const s1 = await sea(), sec = (s1.at - s0.at) / 1000, moved = s1.k.filter((k, i) => k !== s0.k[i]).length;
