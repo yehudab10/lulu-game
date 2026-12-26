@@ -1,6 +1,7 @@
 // features/jewels/mirror.js — THE MIRROR: the lens stands in front of her, close, on the part of her the piece is on (her throat, her ear, her hand held up beside her face), in the part of the picture the card
 // leaves free. Never from below. A drag on the picture, or the right stick, turns her.
 import * as THREE from "three";
+import { emit } from "../../core/ctx.js";
 import { input } from "../../input.js";
 /** place → { y: what's in the middle (m, on her), span: how much of her the picture is high, yaw: how far round the lens stands (+ = her left), hand: where she holds it (her own metres) } */
 export const POSES = {
@@ -11,7 +12,7 @@ export const POSES = {
 export const solid = rt => { try { if (rt.clearFades) rt.clearFades(); rt.fadePeople(0, true); } catch (e) { /* an older room */ } };
 /** → stop(). card(): the element beside the picture; place(): which part of her */
 export function lens(rt, card, place, face = Math.PI) {
-    const cam = rt.set.camera, fov0 = cam.fov, o = rt.lulu.obj, to = new THREE.Vector3(), look = new THREE.Vector3(), v = new THREE.Vector3(); let turn = 0, t = 0, n = 0, sx = 0, sy = 0, fx = 0.5, fy = 0.5, fw = 1, fh = 1, drag = null, was = null, w = 0, done = false; solid(rt); document.body.classList.add("mirror-up");
+    const cam = rt.set.camera, fov0 = cam.fov, o = rt.lulu.obj, to = new THREE.Vector3(), look = new THREE.Vector3(), v = new THREE.Vector3(); let turn = 0, t = 0, n = 0, sx = 0, sy = 0, fx = 0.5, fy = 0.5, fw = 1, fh = 1, drag = null, was = null, w = 0, done = false; solid(rt); document.body.classList.add("mirror-up"); emit("mirror", { on: true });
     const down = e => { if (!e.target.closest || !e.target.closest(".jw-bar, .card, button")) drag = e.clientX; }, move = e => { if (drag != null) { turn += (e.clientX - drag) * 0.010; drag = e.clientX; } }, up = () => { drag = null; }; addEventListener("pointerdown", down); addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
     const measure = () => { const e = card(), W = innerWidth, H = innerHeight, r = e && e.isConnected ? e.getBoundingClientRect() : { left: W, top: H }, side = r.left * H > r.top * W; fw = side ? r.left / W : 1; fh = side ? 1 : r.top / H; fx = fw / 2; fy = fh / 2; };
     rt.camFn = (r, dt, snap) => {
@@ -20,5 +21,5 @@ export function lens(rt, card, place, face = Math.PI) {
         const tall = Q.span / Math.max(0.3, fh * 0.96), wide = 0.62 / Math.max(0.2, fw) * innerHeight / innerWidth, span = Math.max(tall, wide), dist = 1.55, a = face + Q.yaw, k = snap ? 1 : 1 - Math.exp(-dt * 5); look.set(o.position.x, o.position.y + Q.y, o.position.z); if (Q.hand) { look.x += Math.sin(face) * 0.12 - Math.cos(face) * Q.hand[0] * -0.35; look.z += Math.cos(face) * 0.12; }
         to.set(look.x + Math.sin(a) * dist, look.y + 0.13, look.z + Math.cos(a) * dist); cam.position.lerp(to, k); r.camLook.lerp(look, k); cam.lookAt(r.camLook); cam.fov += (Math.min(62, 2 * Math.atan(span / 2 / dist) * 180 / Math.PI) - cam.fov) * k; sx += (0.5 - fx - sx) * k; sy += (0.5 - fy - sy) * k; cam.setViewOffset(innerWidth, innerHeight, sx * innerWidth, sy * innerHeight, innerWidth, innerHeight); cam.updateProjectionMatrix(); return true;
     };
-    const mine = rt.camFn; return () => { if (done) return; done = true; document.body.classList.remove("mirror-up"); removeEventListener("pointerdown", down); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); if (rt.camFn === mine) rt.camFn = null; cam.fov = fov0; cam.clearViewOffset(); cam.updateProjectionMatrix(); rt.lulu.hand = null; rt.faceTo = null; };
+    const mine = rt.camFn; return () => { if (done) return; done = true; document.body.classList.remove("mirror-up"); emit("mirror", { on: false }); removeEventListener("pointerdown", down); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); if (rt.camFn === mine) rt.camFn = null; cam.fov = fov0; cam.clearViewOffset(); cam.updateProjectionMatrix(); rt.lulu.hand = null; rt.faceTo = null; };
 }
