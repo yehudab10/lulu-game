@@ -120,7 +120,9 @@ export function portrait(name, opts = {}) {
         if (PS.who === "bubbe") _h.y -= hh * 0.5;          // (her bun is a head of its own on top of her head: the picture was the bun)
         // (a SEATED townsperson's figure lowers itself in its shader — features/lulu/npc.js — so its drawn head is 0.35 m
         //  under where its geometry says: without this a seated person's portrait was the wall above their head)
-        { const q = p.p || p; const low = q && q.npc ? Math.max(q.npc.low || 0, q.idleSit ? 0.35 : 0) : 0; if (low) _h.y -= low * (obj.scale ? obj.scale.y : 1); }
+        //  … and bends forward in it too (Mr. Tunkel with a plate: his head is over the table, the picture was the wallpaper over his shoes)
+        { const q = p.p || p, B = q && q.npc && q.limbs && q.limbs.Body, v = q && q.piv && q.piv.Body;
+          if (B && v) { B.updateMatrix(); const y = q.neck + 0.2; _v.set(-v.x, y - v.y, -v.z).applyMatrix4(B.matrix); _v.y -= y; if (q.idleSit && _v.y > -0.3) _v.y = -0.35; obj.getWorldQuaternion(_q); _h.add(_v.multiplyScalar(obj.scale ? obj.scale.y : 1).applyQuaternion(_q)); } }
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
         _f.normalize();

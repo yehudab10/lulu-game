@@ -79,6 +79,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 72 | Careers: the lost boy's face in the talk box was a red balloon, Bubbe Raizy's was her bun | their faces (`core/portrait.js`, `careers/scene.js`; check in `careerspics`, red before) |
 | 73 | Caught at somebody's front door with a tree by it: the tree in front of her, the officer behind its trunk | the lens and he keep clear of trees, posts and stands (`law/roundcar.js`; check in `homes`) |
 | 74 | Ima at the stove, a clerk at a shelf, anybody who only turns their head to her: their face in the talk box was the back of it, for the whole conversation (one picture is kept 25 s) | the picture is taken from where the head looks (`core/portrait.js`; check in `icons`, red before) |
+| 75 | Mr. Tunkel bends over the table with the kugel: in the talk box the wallpaper over his shoes, his ear in the corner | the picture follows a head that bends (`core/portrait.js`; by eye, eight faces in `kugel`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
