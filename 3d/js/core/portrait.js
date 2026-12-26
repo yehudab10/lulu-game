@@ -111,18 +111,23 @@ export function portrait(name, opts = {}) {
         const { obj, head } = headOf(p);
         if (head && obj.userData.doll) { head.getWorldPosition(_h); const k = obj.scale ? obj.scale.y : 1; _box.min.set(_h.x - 0.2 * k, _h.y - 0.07 * k, _h.z - 0.2 * k); _box.max.set(_h.x + 0.2 * k, _h.y + 0.43 * k, _h.z + 0.2 * k); }          // (the new Lulu: one mesh, her head is a bone)
         else if (head) _box.setFromObject(head); else _box.makeEmpty();
-        if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { _box.setFromObject(obj); const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }      // (a child is a third head: Dina at the table was a parting and a wall)
+        if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { const off = obj.userData.portraitHide; if (off) { _box.makeEmpty(); for (const k of obj.children) if (!off.includes(k)) _box.expandByObject(k); } if (!off || _box.isEmpty()) _box.setFromObject(obj);      /* (what isn't in the picture doesn't say where the head is: a balloon high over a boy) */ const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }      // (a child is a third head: Dina at the table was a parting and a wall)
         if (_box.isEmpty()) { PS.last = "empty"; return null; }
         PS.who = obj.userData.personKey || "?";
         _box.getCenter(_h);
         const hh = Math.max(0.12, Math.min(0.9, _box.max.y - _box.min.y));
         _h.y -= hh * 0.04;
+        if (PS.who === "bubbe") _h.y -= hh * 0.5;          // (her bun is a head of its own on top of her head: the picture was the bun)
         // (a SEATED townsperson's figure lowers itself in its shader — features/lulu/npc.js — so its drawn head is 0.35 m
         //  under where its geometry says: without this a seated person's portrait was the wall above their head)
-        { const q = p.p || p; if (q && q.npc && q.idleSit) _h.y -= 0.35 * (obj.scale ? obj.scale.y : 1); }
+        //  … and bends forward in it too (Mr. Tunkel with a plate: his head is over the table, the picture was the wallpaper over his shoes)
+        { const q = p.p || p, B = q && q.npc && q.limbs && q.limbs.Body, v = q && q.piv && q.piv.Body;
+          if (B && v) { B.updateMatrix(); const y = q.neck + 0.2; _v.set(-v.x, y - v.y, -v.z).applyMatrix4(B.matrix); _v.y -= y; if (q.idleSit && _v.y > -0.3) _v.y = -0.35; obj.getWorldQuaternion(_q); _h.add(_v.multiplyScalar(obj.scale ? obj.scale.y : 1).applyQuaternion(_q)); } }
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
         _f.normalize();
+        // (their face is where their HEAD looks: somebody at the stove who looks round at her showed the back of it, and it was kept for the whole talk)
+        { const q = p.p || p; if (q && q.npc && q.from && q.from.a) _f.applyAxisAngle(THREE.Object3D.DEFAULT_UP, (q.from.a[8] || 0) + (q.headOwn && q.vis ? q.vis[0] || 0 : 0)); }
         let dist = hh * 3.5, free = dist;
         pcam.up.set(0, 1, 0);
         // (somebody lying in a bed looks at the ceiling: from over their face, the top of the head up. It was a blur of blanket)

@@ -76,6 +76,11 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 69 | Every visit to the fund's floor, the regulator, the pet show left something on the graphics card (30 meshes and a sign, 11 and a sign, the animals), the prison camp a fence texture | gone with the room (`finance/stage.js`, `animals/show.js`, `fedprison/camp.js`; 100 rooms in and out four times each: what still grows is 1 to 3 small things in all, then level; check in `leaksrooms` for the show, red before) |
 | 70 | Out of the theater (the comedy, the gala, the cinema, a gallery opening) while they clap: the audience went on, loud, over the street and the title | quiet when she's out of the door (`broadway/sound.js`; check in `broadway`; found by listening for what still sounds on the title after 90 test files: nothing else did) |
 | 71 | Paint & Pray's roll-up door was a whisper, and `soundmix` red by chance about every third time (−47 to −51 dB, the limit is −50) | 2.5 dB louder (`streets/common.js`) |
+| 72 | Careers: the lost boy's face in the talk box was a red balloon, Bubbe Raizy's was her bun | their faces (`core/portrait.js`, `careers/scene.js`; check in `careerspics`, red before) |
+| 73 | Caught at somebody's front door with a tree by it: the tree in front of her, the officer behind its trunk | the lens and he keep clear of trees, posts and stands (`law/roundcar.js`; check in `homes`) |
+| 74 | Ima at the stove, a clerk at a shelf, anybody who only turns their head to her: their face in the talk box was the back of it, for the whole conversation (one picture is kept 25 s) | the picture is taken from where the head looks (`core/portrait.js`; check in `icons`, red before) |
+| 75 | Mr. Tunkel bends over the table with the kugel: in the talk box the wallpaper over his shoes, his ear in the corner | the picture follows a head that bends (`core/portrait.js`; by eye, eight faces in `kugel`) |
+| 76 | The camera button pressed twice: "Far chase" over the view through Lulu's eyes, always the name before (the signs stood in line); music off and on again the same | the sign up is replaced (`hud.js` toast `last`, `app.js`; check in `atmos`; measured before: 7 presses, 6 wrong names) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -91,6 +96,8 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 
 Checked across the whole game and found in order (26 Dec): what still sounds on the title and on the road after 90 test files (only no. 70); 100 rooms in and out four times, what stays on the graphics card (no. 69);
 a wallet of 98,765,432 coins on a 360x640 phone (66 pictures); a spelling list over every line a player can read (330 odd words, all Yiddish, sounds or on purpose); keys and fingers held while the window, the phone or the app goes away.
+
+Suspicion, not reproduced: on a badly overloaded machine the first picture of a new start (from a town to the highway, or a party race's grid) once had no road yet: her car on black, or a plain blue screen, under the "3". On a machine with room the old picture is held until the road's shaders are in (`core/warm.js`).
 
 ## Every feature folder
 "auto:" = the test files of the feature, driven by their own steps on an upright phone (390x844), and I looked at the pictures; not my own fingers.

@@ -36,15 +36,28 @@ export function wayRound(ax, az, bx, bz, c = mine()) {
     }
     return best ? [...best.map(p => from(c, p[0], p[1])), end] : [end];
 }
-/** Where the officer stops beside her (1.2 m): never in the car or across it, not behind her or before her for the lens (it looks from her + o), the
- *  shortest way for him. */
+/** What stands about her: the town's own round things (trees, posts, stands, parked cars), within 9 m. */
+function about(x, z) {
+    let cs = [];
+    try { const T = ctx.town && ctx.town.active ? ctx.town.built : null; cs = T && T.near ? T.near(x, z) : (ctx.world && ctx.world.activeChunks ? ctx.world.activeChunks() : []).flatMap(c => (c.colliders ? [...c.colliders] : [])); } catch (e) { cs = []; }
+    return cs.filter(c => c && c.r != null && !c.off && Math.hypot(c.x - x, c.z - z) < 9);
+}
+/** How many of them stand between the two places (a tree with its crown). */
+function between(list, ax, az, bx, bz) {
+    const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1; let n = 0;
+    for (const c of list) { const k = Math.max(0, Math.min(1, ((c.x - ax) * dx + (c.z - az) * dz) / L2)); if (Math.hypot(ax + dx * k - c.x, az + dz * k - c.z) < (c.kind === "tree" ? 1.5 : c.r + 0.1)) n++; }
+    return n;
+}
+/** Where the officer stops beside her (1.2 m): never in the car or across it, nor in a tree or behind one for the lens (it looks from her + o), not
+ *  behind her or before her for it either; the shortest way for him. */
 export function besideHer(x, z, ax, az, o = null, r = 1.2) {
-    const c = mine(), ol = o ? Math.hypot(o.x, o.z) || 1 : 1;
+    const c = mine(), ol = o ? Math.hypot(o.x, o.z) || 1 : 1, list = about(x, z);
     let best = { x: x + r, z }, bl = Infinity;
     for (let i = 0; i < 12; i++) {
         const a = i * Math.PI / 6, p = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r };
         if (near(c, x, z) && (inside(to(c, p.x, p.z)) || carBetween(p.x, p.z, x, z))) continue;
-        let n = o ? 12 * Math.max(0, Math.abs((p.x - x) * o.x + (p.z - z) * o.z) / r / ol - 0.5) : 0, q = { x: ax, z: az };
+        if (list.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.r + 0.3)) continue;
+        let n = o ? 12 * Math.max(0, Math.abs((p.x - x) * o.x + (p.z - z) * o.z) / r / ol - 0.5) + 6 * between(list, x + o.x, z + o.z, p.x, p.z) : 0, q = { x: ax, z: az };
         for (const w of wayRound(ax, az, p.x, p.z)) { n += Math.hypot(w.x - q.x, w.z - q.z); q = w; }
         if (n < bl) { bl = n; best = p; }
     }
@@ -57,15 +70,16 @@ function room(x, z, o, D) {
     const L = Math.hypot(o[0], 1.2, o[1]);
     try { const r = fn({ x, y: 1.1, z }, o[0] / L, 1.2 / L, o[1] / L, D), d = r == null ? D : typeof r === "number" ? r : r.d; return Math.min(D, d); } catch (e) { return D; }
 }
-/** The lens for her at x, z: c = { dx, dz } to the road's middle, { ax, az } along it. The street side as ever; with her car or a wall in the way,
- *  along the road past its end, wherever there's room for two in the picture. → the offset from her. */
+/** The lens for her at x, z: c = { dx, dz } to the road's middle, { ax, az } along it. The street side as ever; with her car, a wall or a tree in the
+ *  way, along the road past its end, wherever there's room for two in the picture. → the offset from her, y: how high it stands (under a crown lower). */
 export function lensBeside(x, z, c) {
+    const list = about(x, z), low = list.some(q => q.kind === "tree" && Math.hypot(q.x - x, q.z - z) < 4);
     const O = [[5.2, 2.2], [5.2, -2.2], [2.4, 5.1], [2.4, -5.1], [0.6, 5.6], [0.6, -5.6], [-2.4, 5.1], [-2.4, -5.1]].map(([m, n]) => [c.dx * m + c.ax * n, c.dz * m + c.az * n]);
-    let best = O[0], bd = -1;
+    let best = O[0], bd = -1e9;
     for (const o of O) {
         if (carBetween(x + o[0], z + o[1], x, z)) continue;
-        const d = room(x, z, o, 8);
+        const d = room(x, z, o, 8) - 3 * between(list, x + o[0] * 1.3, z + o[1] * 1.3, x + o[0] * 0.12, z + o[1] * 0.12);
         if (d > bd + 0.3) { bd = d; best = o; }
     }
-    return best;
+    return { x: best[0], z: best[1], y: low ? 1.5 : 2.3 };
 }
