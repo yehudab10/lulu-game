@@ -4,6 +4,10 @@ How it is played: a live game in a phone's size with real fingers (two at once t
 presses anything at the wrong moment, and the game's own test stories played again with a player's interruptions put between their steps
 (the app put away and back, the phone turned, the 📱 opened and shut).
 
+Outdoors (2026-12-26): a script walks all seven towns and one whole lap of the highway (every 3 m), collects each different ✋ it is offered and presses it with
+a real finger: towns upright (379), sideways with an iPhone's edges (323), upright again with a save that is far along; the highway upright (55); Midwood with a controller only.
+It presses the way out each time and must be walking again. Whoever moves about (a pet, a passer-by, a parked car) is often gone by the time it presses: those were met by chance only.
+
 ## Fixed
 1. A thumb on the stick or on GAS: every button that waits for a click (📱, ❚❚, a chip, an answer) was dead, because a browser makes no click of a tap that has company. The second finger's tap counts now (`input.js › bindSecondFinger`; check in `movetouch`).
 2. The app put away with a thumb on the glass: she could walk on, the car could stay on the gas, a button stay down. All let go now (`input.js › letGo`; `movetouch`).
