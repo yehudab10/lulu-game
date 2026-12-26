@@ -88,10 +88,12 @@ presses anything at the wrong moment, and the game's own test stories played aga
 78. The yeshiva: a man who stood between the camera and her was faded out of the way, but only his body: his hat, his head and one arm hung in the air beside her. He goes whole (`interiors/engine.js` userData.wholeOf, `yeshiva/crowd.js`; check in `yeshiva`). The other room crowds are one mesh a person or already go whole.
 79. An upright phone or tablet at a shelf card or a small game without a camera of its own (the Kumquat store, the bowling alley, the hotel, the yeshiva and others): the picture was taken from behind the room's front wall, with a beam across her head or nothing but wall. The camera stops in front of the wall (`interiors/engine.js › shellClip`; every room measured at 390x844 before and after; check in `campusshop`).
 80. Phone upright: the arrows on the crate under the dripping ceiling, the three arrows of the pet show and the two buttons at a picture swap lay on the stick, which does nothing there. It is put away (`insure/spot.js`, `animals/show.js`, `gallery/crook.js`; checks in `insurespot`, `animalsshow`, `gallery3`).
+81. The bunker's one bathroom: while she was in there the picture stood squashed in a corner (a slab of orange pipe, or the floor). It shows the closed door from the hall (`bunker/room.js`; check in `bunker`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
 ## Seen, not a bug / not reproduced
+- Tablet upright, two long speech bubbles up and a news line arrives: it can lie over a corner of the older bubble for the few seconds it stays (no free place within reach of its speaker). Left.
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
 - Kilometer 101, LEAVE does nothing: only when a test puts her there from a street at home (the van asks "Where to?" by `ctx.abroad.at`). A real visit always has it.
 - `houseitems` "twice quickly", `bossnaptwo`: red only because the interruption fell between two quick presses / paused one of two friends. The boss's scene goes on alone after 5 s.
