@@ -81,9 +81,6 @@ function build(rt) {
     rt.walkNpc = (id, pts, end = null) => new Promise(res => { const q = rt.byId[id]; if (q.walk) q.walk.res(); q.want = null; q.walk = { pts: pts.map(p => ({ x: p[0], z: p[1] })), res, t: 0, end }; });
 }
 /** Where to? The driver by the van (a car of hers when the rental brought her: features/rental). */
-/** LEAVE, or ○: there is no street outside, only the road: the same question as at the van. (The room's own way out starts her where she "is", which is here: she was out of the door and
- *  back at the counter, every time.) A way out somebody gave her (the rental's car) is let be. */
-async function goOut(rt) { await beforeLeave(rt); if (rt.disposed || rt.opts.exit !== HOME || !ctx.sherut || !ctx.sherut.on || ctx.sherut.riding || !ctx.abroad.at) return true; await go2(rt); return false; }
 async function go2(rt) { if (ctx.rental && ctx.rental.leave101 && ctx.rental.leave101(rt)) return; if (rt.data.owe > 0) await beforeLeave(rt); if (!rt.disposed && ctx.sherut) await ctx.sherut.ask(); }
 
 // ── 🥛 Ask for The Milk: bite the corner, hold ✋ to squeeze, let go before it bursts ──
@@ -147,11 +144,10 @@ defineInterior({
     id: ROOM, name: NAME, short: NAME, emoji: "🐪", title: "🐪 KILOMETER 101", tagline: L.tag, model: "homesKit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3",
     light: "day", sky: "#8FC6E8", fog: [70, 230], outdoor: true, noWalkOut: true, ceil: 3.1, cam: { dist: 5.6, height: 2.8 }, walkSpeed: 3.6,
     build(rt) { try { build(rt); } catch (e) { console.error("[km101] build", e); } }, tick(rt, dt) { try { tick(rt, dt); } catch (e) { console.error("[km101] tick", e); } }, luluPost: post,
-    beforeLeave: goOut, shareBits, dispose(rt) { if (X.rt === rt) X.rt = null; for (const id of ["kmBelt", "kmGive"]) { const e = document.getElementById(id); if (e) e.classList.remove("on"); } if (rt.lulu) rt.lulu.hand = null; },
+    beforeLeave, shareBits, dispose(rt) { if (X.rt === rt) X.rt = null; for (const id of ["kmBelt", "kmGive"]) { const e = document.getElementById(id); if (e) e.classList.remove("on"); } if (rt.lulu) rt.lulu.hand = null; },
 });
-const HOME = () => { if (ctx.state === "interior" || !ctx.sherut || !ctx.sherut.riding) ctx.abroad.startAbroad(); };
 /** Stand her there. → a promise of true */
-export function go() { AB.at = ID; saveSoon(); return enterRoom(ROOM, { exit: HOME }); }
+export function go() { AB.at = ID; saveSoon(); return enterRoom(ROOM, { exit: () => { if (ctx.state === "interior" || !ctx.sherut || !ctx.sherut.riding) ctx.abroad.startAbroad(); } }); }
 on("boot", () => { if (SWITCH.on && ctx.sherut && ctx.enabled("km101")) ctx.sherut.stop({ id: ID, name: NAME, emoji: "🐪", line: "there is food", land: "desert", secs: 70, go }); });
 // ── what she carried home: Ima finds it in the refrigerator ──
 on("abroad:home", () => { try { const T = ctx.phone && ctx.phone.text; if (!T) return; if (S.milk) { const n = S.milk; S.milk = 0; saveSoon(); setTimeout(() => T({ from: "IMA", emoji: "👩", msg: L.home.milk(n), dur: 5 }), 14000); } if (S.box) { S.box = false; saveSoon(); setTimeout(() => T({ from: "IMA", emoji: "👩", msg: L.home.box, dur: 5 }), 32000); } } catch (e) { console.error("[km101] home", e); } });

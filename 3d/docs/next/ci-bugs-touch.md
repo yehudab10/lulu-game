@@ -115,7 +115,7 @@ It presses the way out each time and must be walking again. Whoever moves about 
 101. **She sat down and the seat faded away under her**: the rule that clears what stands between the lens and her also took the very chair or sofa she was on (pizza shop, bakery, courthouse, the flats on Wall Street), and she squatted over its shadow. Seen from the front or the side her seat stays now; from behind it still clears (`interiors/engine.js seatNow`; check in `highlifeplaces`).
 102. **The four Wall Street flats: she did not sit ON the sofa.** It is solid and pushed her off its own seat, by the loveseat onto nothing at all; and the stick slid her about the room sitting. She sits on it, and the stick or ○ gets her up (`wallst/penthouse.js`; `highlifeplaces`). A script then sat her down on every seat of every room and measured what is under her: 68 seats, all right but these four.
 103. Jerusalem, clapping along with the busker, on a phone: the song's name lay on the ✋ she claps with, and held upright the row ran off both sides of the screen. The name goes over the claps and the row stands above the buttons, both ways round (`jerusalem/do.js`; check in `jlmdo`).
-104. Kilometer 101 (Israel): 🚪 LEAVE and ○ took her out of the door and stood her at the same counter again, every time; only the van's own spot got her away. LEAVE asks where to, like the van does (or offers her rented car), on Shabbos too; "Not now" and she stays (`km101/index.js`; `interiors/engine.js`: a room's `beforeLeave` can say she's staying; check in `km101`).
+104. Taken back: Kilometer 101's LEAVE was no bug (it asks where to on every real visit; it does nothing only when a script puts her there from home, see below). The change made for it is out again; the check that LEAVE asks where to, on Shabbos too, stays in `km101`.
 105. Jerusalem on the smallest phones: the bar for lifting a sign and for the snowman's head lay over the top of the ✋ she holds. It stands above it (`ilstreet/sneak.js`; check in `waysoutjlm` at 320×568).
 Also played with a real finger: holding ✋ at a prank in town (the button goes away under the finger, the hold counts): fine, new test `tampertouch`.
 
@@ -123,6 +123,7 @@ Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a t
 
 ## Seen, not a bug / not reproduced
 - Typing on a phone whose keyboard makes the page itself shorter (some Android browsers): bug note, save code, Notes app, plaque, yacht name keep the finger's field in view and what was typed, both ways round. Only on a phone's side the box for a save code is under the card's buttons then; pasting works. Left.
+- The page thrown away and opened again (an iPhone does that to a tab it needs the memory of), from inside 94 rooms at home and seven places in Israel, then PLAY: she stands on her feet, no error, no coins gone.
 - Tablet upright, two long speech bubbles up and a news line arrives: it can lie over a corner of the older bubble for the few seconds it stays (no free place within reach of its speaker). Left.
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
 - Kilometer 101, LEAVE does nothing: only when a test puts her there from a street at home (the van asks "Where to?" by `ctx.abroad.at`). A real visit always has it.
