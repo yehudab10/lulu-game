@@ -138,7 +138,7 @@ css("dina", `
 #dinaLayer { position: fixed; inset: 0; pointer-events: none; font-family: var(--font); color: var(--ink); overflow: hidden; }
 #dinaLayer.off { display: none; }
 #dinaLayer .dl-hud { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  width: min(760px, calc(100% - 132px)); display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  width: min(760px, calc(100% - 108px - 2 * max(12px, env(safe-area-inset-left), env(safe-area-inset-right)))); display: flex; gap: 10px; align-items: center; justify-content: space-between;
   background: rgba(43, 27, 46, .66); color: #fff; border-radius: 18px; padding: 7px 14px; font-weight: 700; font-size: 16px;
   box-shadow: 0 4px 0 rgba(0,0,0,.18); }
 #dinaLayer .dl-hud:empty { display: none; }

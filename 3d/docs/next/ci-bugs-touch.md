@@ -50,6 +50,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 40. The title: "Open warrants" was dark red words on a dark road: on a light ground now (`style3d.css`).
 41. Avigail's wedding on a phone held upright: the heading ran under ❚❚; it wraps beside it (`foot/wedding.js`).
 42. The arcade held upright: STEP AWAY stood halfway up the left side, right under the dance game's left arrow: a thumb tapping "left" walked her out of the game. It is in the bottom corner for every machine now (`arcade/play.js`; check in `arcadetouch`). In Dina's bus scene the words stood on "Skip" with a controller (`dina/common.js`).
+43. Dina's mode on an iPhone with a camera cut-out, held sideways: the pause button lay on the end of her bar ("Mom: kitchen"); the bar makes room (`dina/common.js`; check in `dinaroompause`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
