@@ -125,7 +125,7 @@ export const PLACES = {
             lateNo: "You already have late checkout. Any later and you'd need a lifeguard license.",
             checkedOut: "Checked out! The sea isn't going anywhere. Come back.",
             doorman: ["Shalom! Shoes optional, smile required.", "Beach is that way. Everything is that way, actually.", "My brother teaches surfing. He's very bad at it. Very fun."],
-            piano: ["The DJ is playing something with waves in it. Real waves are right there, but okay.", "The lounge DJ takes requests. He plays them three hours later.", "Somebody's dancing by the pool. It's eleven in the morning."],
+            piano: ["The DJ is playing something with waves in it. Real waves are right there, but okay.", "The lounge DJ takes requests. He plays them three hours later.", "Somebody's dancing by the pool. The music's in here."],
             guests: ["A family from Brooklyn is comparing sunburns.", "A man in a towel is on a work call. With video.", "Two grandmothers have taken every beach chair 'for the grandchildren'. The grandchildren are in Haifa."],
         },
         tips: [
