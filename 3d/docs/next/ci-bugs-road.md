@@ -61,6 +61,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 54 | "Buy a pickle (1 coins)" | "Buy a pickle · 1" with the coin (`cityhall/data.js`) |
 | 55 | Out of the airport hotel in the morning: one flat grey screen, no Lulu, until she was walked away blind (the lens stood inside the leaning glass front) | she stands on the carpet, the lens stops at the glass (`hotel/index.js`, `airport/index.js`; check in `hotelwake`, red before) |
 | 56 | Avigail's wedding, narrow phone: "(bestie seating)" ran under the pause button | on its own line (`foot/wedding.js`; by eye not yet) |
+| 57 | The board on her own hangar: the two lines were painted into each other | one under the other (`power/jetstand.js`; by eye) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
