@@ -301,7 +301,7 @@ export function dockStreak() {
     for (const p of tl.querySelectorAll(".pill")) { if (p.offsetParent === null) continue; const r = p.getBoundingClientRect(); if (r.width) { top = Math.max(top, r.bottom); left = Math.min(left, r.left); } }
     if (!Number.isFinite(left)) left = 12;
     const w = streakEl.getBoundingClientRect().width || 160;
-    for (const sel of ["#objLine:not(.empty)", "#hud .hud-top"]) {
+    for (const sel of ["#objLine:not(.empty)", "#hud .hud-top", "#ptBoard"]) {        // (#ptBoard: a party's own board — the chip sat on its title and first name)
         const o = document.querySelector(sel); if (!o || o.offsetParent === null) continue;
         const r = o.getBoundingClientRect();
         if (r.width && r.height && r.left < left + w && r.right > left && r.top < top + 60) top = Math.max(top, r.bottom);

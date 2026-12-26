@@ -109,6 +109,12 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 102 | Landing the helicopter on a sideways phone: "Stick: hold it over the H" lay on the H itself, at every landing spot | with no ✋ up the hint stands low, between the stick and the other buttons (`hud.js` dockPrompt; check in `radiobadge`, red before) |
 | 103 | Hiding from a cop in the school line, sideways: the panel and the card "blend into the line" (she was in it already) covered her and the girls | the card goes when she's in, the panel stands at the left (`community/by.js`; check in `community`, red before) |
 | 104 | Arriving in a town, sideways: the WELCOME card lay on the top of a text ("Your license is SUSPENDED", from nobody) | the text stands under the card (`hud.js`; check in `bubbletail`, red before) |
+| 105 | Driving into a town, sideways: that WELCOME card lay on the speedometer too | it ends before it (`style3d.css`; check in `radiobadge`, red before) |
+| 106 | The phone, "On my screen": "Delivery: THE NOSH PIT0.3 mi", with the icon twice, once alone over the words | the words apart, the icon once, one line (`hud.js` awayList, `phone/onscreen.js`; check in `hudaway`, red before) |
+| 107 | In a room: a new line came up on top of the one before ("...hello?" across the owner's words) and slid off it in half a second | it comes up in its free place (`interiors/fx.js`; check in `artpass`, red before) |
+| 108 | With friends on the road: the "Day 1 +25" chip lay on the title and first name of the party's board | it goes under the board (`meta/progress.js` dockStreak; check in `lookpass6drive`, both ways up, red before) |
+
+The gowns (bride, detective, judge, the Shabbos coat: upside down, wide at the waist and narrow at the hem) were given to `ci/glowup6` (models), who rebuilt them on that branch.
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -125,7 +131,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 Checked across the whole game and found in order (26 Dec): what still sounds on the title and on the road after 90 test files (only no. 70); 100 rooms in and out four times, what stays on the graphics card (no. 69);
 a wallet of 98,765,432 coins on a 360x640 phone (66 pictures); a spelling list over every line a player can read (330 odd words, all Yiddish, sounds or on purpose); keys and fingers held while the window, the phone or the app goes away.
 
-Suspicion, not reproduced: on a badly overloaded machine the first picture of a new start (from a town to the highway, or a party race's grid) once had no road yet: her car on black, or a plain blue screen, under the "3". On a machine with room the old picture is held until the road's shaders are in (`core/warm.js`).
+Left open, given to `ci/glowup6` (renderer): a party race's countdown over plain blue. While the race's shaders are made the game draws nothing and the last picture stays (`core/warm.js` hold). If the canvas is resized in that time it is emptied, and stays empty until the hold ends (up to ~6 s). Seen in every `party-grid` picture, where the test's own picture tool does the resizing; AUTO graphics does the same calls when it slides the resolution (`app.js` applyGfxPending), which was not caught happening. Wanted: that change waits until the hold is over. Its neighbour was seen once and never again: a new start on a badly overloaded machine with her car on black and no road yet.
 
 ## Every feature folder
 "auto:" = the test files of the feature, driven by their own steps on an upright phone (390x844), and I looked at the pictures; not my own fingers.

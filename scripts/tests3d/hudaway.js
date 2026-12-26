@@ -33,6 +33,8 @@ module.exports = {
     const onScreen = async () => { await g(`(ctx.phone.isOpen && ctx.phone.closePhone(), ctx.phone.openPhone("mine"), true)`); await t.frames(6); await t.L(`(document.querySelector('[data-pin="onscreen"]') || { click() {} }).click()`); await t.frames(4); };      // (ci/phone: a tool → 🔑 My stuff)
     const press = async act => { const ok = await t.L(`(() => { const b = document.querySelector('.lp-onscreen [data-id="delivery"][data-act="${act}"]'); if (b) b.click(); return !!b; })()`); await t.frames(4); await g(`(ctx.phone.closePhone(), true)`); await t.frames(20); return ok; };
     await onScreen(); if (t.shot) await t.shot("phone-onscreen");
+    { const q = await t.L(`(() => { const e = document.querySelector('.lp-onscreen .lp-bub span'), b = e && e.querySelector("b"); if (!b) return null; const r = document.createRange(); r.selectNodeContents(e.firstChild); return { text: e.textContent.trim(), up: Math.abs(r.getBoundingClientRect().top - b.getBoundingClientRect().top) }; })()`);
+      t.check("On my screen: the line's words stand apart, beside its icon (once)", q && q.up < 8 && !/[a-z]\d/i.test(q.text) && (q.text.match(/\p{Extended_Pictographic}/gu) || []).length <= 1, JSON.stringify(q)); }
     t.check("📱 › On my screen lists it with Show → the line is back", await press("show") && await chipOn());
     await onScreen();
     t.check("…with Put away → off the screen", await press("away") && !await chipOn());
