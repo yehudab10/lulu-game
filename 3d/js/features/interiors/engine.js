@@ -159,7 +159,8 @@ function fadeAway() { fade.style.transition = "opacity .35s"; fade.style.opacity
 // ── touch buttons (shown only inside) ────────────────────────────────────
 // (a mini-game that waits for ✋ — `tap: true` on its mode: darts, the dance floor — keeps the ✋ up while it runs: `near` is
 //  null during a mode, so on a phone there was NOTHING to press and the game could not be played; the owner, 2026-12-21)
-addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy) || (cur.mode && (cur.mode.tap || cur.modeWord && !ctx.dialogOpen)))) });      // (a small game that shows "✋ Fasten the red one" has a ✋ to press: only those with `tap` had one, the others could not be played by touch)
+// (a hushed ✋, the door she just came in by, shows none: USE stood there lit without a word, and pressed it threw her out again)
+addTouchButton({ id: "intTalk", emoji: "✋", label: "USE", action: "interact", visible: () => !!(cur && cur.ready && ((cur.near && !cur.busy && !(cur.near.hush && cur.near.hush(cur))) || (cur.mode && (cur.mode.tap || cur.modeWord && !ctx.dialogOpen)))) });      // (a small game that shows "✋ Fasten the red one" has a ✋ to press: only those with `tap` had one, the others could not be played by touch)
 addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", visible: () => canLeave(cur) });
 // (B always answered while a ✋ ran on by itself — a shift at a window, a class, a seminar — but the button went the moment the room was busy: a finger was
 //  held there till the end. It comes back once nobody is talking to her for a second; not for the blink between two lines)
