@@ -110,6 +110,11 @@ module.exports = {
       await t.frames(10);
       await g(`(__interiors.room.hots.find(h => h.id === "phSofa").action(__interiors.room), true)`);
       t.check("✋ the sofa: she sits", await g(`!!(__interiors.room.luluPose && __interiors.room.luluPose.sit)`));
+      // (the sofa pushed her off its own seat; the lens faded it from under her; the stick slid her about sitting)
+      const seated = () => t.L(`import("three").then(THREE => { const r = window.__interiors.room, L = r.lulu.obj.position, h = r.lulu.obj.rotation.y, on = r.cols.filter(c => c.on && L.x > c.x0 && L.x < c.x1 && L.z > c.z0 && L.z < c.z1).length, M = [], R = new THREE.Raycaster(); for (const q of r.rayRoots()) q.traverse(m => { if (!m.isMesh || m.isSkinnedMesh || !m.geometry.attributes.position) return; for (let p = m; p; p = p.parent) if (p === r.lulu.obj || p.userData.person) return; M.push(m); });
+        R.camera = r.set.camera; R.set(new THREE.Vector3(L.x - Math.sin(h) * 0.1, L.y + 0.95, L.z - Math.cos(h) * 0.1), new THREE.Vector3(0, -1, 0)); const q = R.intersectObjects(M, false)[0], f = q && r.faded && r.faded.get(q.object); return { sit: !!(r.luluPose && r.luluPose.sit), on, seat: q ? +(q.point.y - L.y).toFixed(2) : 0, ghost: f ? +f.a.toFixed(2) : 1 }; })`);
+      await t.L(`import("./js/core/dialog.js").then(m => { for (let k = 0; k < 6 && m.isOpen(); k++) { m.dialogFastForward(); m.closeDialog(); } return true; })`); await t.frames(60); const s0 = await seated(); t.check("…on the sofa, not beside it, and the sofa is there to see", s0.sit && s0.seat > 0.35 && s0.seat < 0.6 && s0.ghost > 0.9 && !s0.on, JSON.stringify(s0));
+      await t.stick(1, 0); await t.frames(14); await t.stick(0, 0); await t.frames(6); t.check("…the stick gets her up", !(await seated()).sit); await g(`(__interiors.room.hots.find(h => h.id === "phSofa").action(__interiors.room), true)`); await t.frames(4);
       await g(`(__interiors.room.hots.find(h => h.id === "phSofa").action(__interiors.room), __interiors.room.hots.find(h => h.id === "phPiano").action(__interiors.room), true)`);
       t.check("…stands again; ✋ the piano plays", await g(`!__interiors.room.luluPose && __interiors.room.data.played === 1`));
       await t.L(`import("./js/core/dialog.js").then(m => { for (let k = 0; k < 6 && m.isOpen(); k++) { m.dialogFastForward(); m.closeDialog(); } return true; })`);
