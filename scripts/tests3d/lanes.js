@@ -116,6 +116,7 @@ module.exports = {
     t.check("the counter: a quick 3-frame game", quick);
     t.check(`…for the lane fee (${c1} → ${await coins()})`, await coins() === c1 - 12);
     await t.until(`__interiors.room.mode && __lulu3d.ctx.lanes.debug.G.cam`, "at the lane (the bowling camera)", 20000);
+    t.check("at the lane a swipe may begin anywhere, the walking stick is put away", await require("../lib/nostick.js")(t));
     await t.frames(20);
     await t.shot("at-lane");
     // a swipe: up = a throw; a sideways drag first = a step
