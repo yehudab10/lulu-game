@@ -102,6 +102,9 @@ body.tv .pt-lobby { width: min(760px, 100%) !important; } body.tv .pt-opts .btn,
 body.tv #ptBoard { font-size: 20px; min-width: 240px; } body.tv #ptBoard .t { font-size: 16px; } body.tv #ptChip { font-size: 22px; }
 body.tv #ptWheel .disc { height: 92px; min-width: 120px; } body.tv #ptWheel .disc b { font-size: 40px; } body.tv #ptWheel .disc span { font-size: 19px; }
 @media (max-width: 600px), (max-height: 520px) { .pt-acts .btn small, .pt-link, .pt-lobby .pt-h { display: none; } .pt-acts .btn { padding: 9px 4px; } .pt-lobby .pt-opts { margin-top: 8px; } .pt-lobby .pt-acts { margin-top: 8px; } }
+/* (a phone on its side: half the letters, Join and Back were under the edge of the card) */
+@media (max-height: 460px) and (min-width: 601px) { .card.pt-join { width: min(700px, 96vw); padding: 10px 16px; } .pt-join h2 { font-size: 21px; margin: 0; } .pt-join .pt-sub { font-size: 13px; margin: 0; } .pt-join .pt-code { margin: 4px 0; } .pt-join .pt-code span { width: 40px; height: 44px; font-size: 27px; line-height: 44px; }
+  .pt-join .pt-keys { grid-template-columns: repeat(10, 1fr); gap: 6px; width: 100%; margin-top: 8px; } .pt-join .pt-keys .btn { min-height: 44px; padding: 6px 0; font-size: 20px; } .pt-join .menu { flex-direction: row; margin-top: 10px; gap: 8px; } .pt-join .menu .btn { flex: 1; width: auto; min-width: 0; padding: 8px; font-size: 16px; } }
 @media (max-width: 600px) { #ptChip.place { display: none !important; } #ptBoard { min-width: 0; font-size: 12px; } #ptBoard .r .n { max-width: 84px; } #ptCount .n { font-size: 92px; } .pt-code span { width: 44px; height: 54px; font-size: 32px; line-height: 54px; } }
 `);
 

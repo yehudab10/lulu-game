@@ -151,6 +151,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 118. Getting out of the car 8 m past a road sign: the lens stood in the sign, the whole screen was one green letter. A sign right at the lens is cut away (`world.js` signMaterial, exit signs, Chez Fabio, Shmuel's, Paint & Pray; check in `foot`).
 119. Photo mode on a computer: two rows of buttons and the help line lay across her and her car. One row (`play/photo.js`).
 120. Riding the cart down aisle 3: a ceiling light lay across the whole picture (`market/room.js`; looked at).
+121. Joining a friend on a phone's side: half the letters, Join and Back were under the edge of the card (`party/ui.js`).
+122. The lawyers with Abba among them on an upright phone: Back was cut off (`law/ui.js`).
+123. Two speed-camera letters at once on a phone's side: the card opened at its end, the button half off (`cameras/index.js`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
