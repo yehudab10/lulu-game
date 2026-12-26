@@ -95,6 +95,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - By the real clock on purpose, left as it is: "Go to bed" or "Take a nap" at her own bed, the guests at her door in the evening, the farmers' market (Sundays 8 to 3).
 - The directions people give ("the Dent, on Avenue L"), compared with the street the place stands on: all true in Midwood.
 - Code that a phone other than the newest can't run (Safari's gaps, dates written its way): none found by reading. Not tried on a real older iPhone.
+- **Saves from older versions:** the game as it was on December 8 was played by its own tests, and what it had saved (houses, a shop, impounded cars, loans, City Hall bills, apps) was opened in today's game: the phone's pages and every ✋ in 90 rooms, no error. What each feature starts a new save with was also compared over 14 versions since November 6: everything added later is filled in for an old save.
+- **A rich save** (450,000 coins, five cars, three houses, a shop, a dog, a yacht, a helicopter, shares, two jobs, a warrant): every ✋ in 90 rooms and all her phone pages, no error, no number cut off.
+- **A phone held sideways (844 × 390):** every ✋ and the first answers of every conversation in 90 rooms: nothing cut off or outside the screen.
 
 ## Every feature
 
