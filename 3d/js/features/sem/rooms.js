@@ -329,6 +329,7 @@ function dormBuild(rt) {
     B.box(1.4, 0.06, 0.7, "#A1887F", SHIRA.x, 0.74, SHIRA.z - 0.6); for (const [a, b] of [[-0.65, -0.3], [0.65, -0.3], [-0.65, 0.3], [0.65, 0.3]]) B.box(0.05, 0.72, 0.05, "#6D4C41", SHIRA.x + a, 0.36, SHIRA.z - 0.6 + b);
     for (const [i, c] of [[0, "#FFEB3B"], [1, "#F48FB1"], [2, "#76FF03"]]) B.box(0.14, 0.03, 0.03, c, SHIRA.x - 0.2 + i * 0.12, 0.79, SHIRA.z - 0.45);
     B.box(0.5, 0.02, 0.36, "#FFFFFF", SHIRA.x + 0.3, 0.78, SHIRA.z - 0.6); B.col("sdesk", SHIRA.x - 0.72, SHIRA.x + 0.72, SHIRA.z - 0.98, SHIRA.z - 0.22);
+    B.box(0.44, 0.05, 0.42, "#A1887F", SHIRA.x, 0.42, SHIRA.z + 0.07); B.box(0.44, 0.44, 0.05, "#A1887F", SHIRA.x, 0.7, SHIRA.z + 0.28); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(0.04, 0.4, 0.04, "#6D4C41", SHIRA.x + a * 0.19, 0.2, SHIRA.z + 0.07 + b * 0.18);      // (the chair she sits on)
     B.box(0.7, 2.1, 0.55, "#D7CCC8", CLOSET.x, 1.05, CLOSET.z); B.box(0.03, 1.9, 0.02, "#8D6E63", CLOSET.x - 0.01, 1.05, CLOSET.z + 0.28); B.col("closet", CLOSET.x - 0.36, CLOSET.x + 0.36, CLOSET.z - 0.3, CLOSET.z + 0.3);
     B.box(0.75, 0.5, 0.35, "#EC407A", CLOSET.x, 2.35, CLOSET.z);                                         // (Tzippy's suitcase, on top, waiting)
     sign(rt, ["ROOM 7 · LULU, TZIPPY, SHIRA, BRACHA"], 8.5, 2.85, Z0 + 0.08, 3.6, 0.32, { bg: "#FFFDF5", fg: ["#1F3B2C"], font: 54 });
