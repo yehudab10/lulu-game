@@ -35,6 +35,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 26. **The lost tour's own picture had the BEN YEHUDA sign in front of it**, Josh behind it: the shot is only taken from where everybody can be seen. (`purpose/tourjob.js`)
 27. **A 26 m tower stood in Dizengoff's shops at both ends of the street, across the sidewalk**, and she walked through it: the skyline's rows end before the town's own houses now. Every street of every town checked from above for the same: nothing else. (`town/towns/telaviv.js`; check in `telaviv`)
 28. **The same hidden Lulu elsewhere** (every sidewalk of every town walked from three sides): Coney's terminal, the hot dog stand, the midway's poles and THE OCEAN sign; the harbor park's trees by West St; the palms of Tel Aviv and the Dead Sea. (`coney/kit.js`, `shore.js`, `stand.js`, `index.js`, `chopper/harbor.js`, `deadsea/shore.js`, `telaviv/beach.js`)
+29. **A building stood across the road inside the Hollandaise Tunnel**, hedge and trees and all: everybody who drove into or out of Manhattan that way went through it. The far bank's skyline has a gap there now. (`town/towns/manhattan.js`; check in `manhattanground`, red before)
 
 ## Feature by feature (played how · found)
 | feature | played | found |
