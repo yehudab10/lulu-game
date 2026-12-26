@@ -67,6 +67,11 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 45. **Her own Broadway show, paid for and gone:** the coins left first, then she played the whole opening, and only then was the show written down. The app shut or a call in between, and there was neither show nor coins. The night is kept now: "It's my opening night" at the producer's. With her in the lead it goes on without her, half as good as it could be, so a bad night can't be played over. Check in `broadwayown`. (From the road hunter.)
 46. **The graduation had no confetti:** it called for something that doesn't exist. (From the town hunter.)
 
+47. The bank's window: the coin and the bank pictures, "On you" and "In the bank" stood in the middle over a number on the left (the computer's bookkeeping program has a style by the same name, and it reached the bank too) → label and number stand together again.
+48. The pet store's titles were written in the phone shop's orange, spread-out lettering (same cause: one style name in two shops) → the pet store's own look.
+49. The electric cars' card lost its own small print style (two pieces of style were filed under one name; the game takes only the first) → both are there. `platform` now checks every feature's styles for both mistakes.
+50. "1 coins" in the works' boxes, the mailboxes, Gelt Street's collect line and an evil shop's till → "1 coin". "You're inside An apartment on the second floor" on the phone's map → "an apartment".
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.

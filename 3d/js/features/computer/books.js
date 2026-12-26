@@ -22,7 +22,7 @@ export const L = { books: "Books", booksSub: n => (n === 1 ? "One thing with num
 const V = { books: null, gelt: null, mail: null, range: 0, page: "" };
 css("computerbooks", `
 .lc-body > .pa.bk { max-width: 1240px !important; } .lc-body > .pa.bk.two { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px, 320px) minmax(0, 1fr); gap: 14px; }
-.bk-l, .bk-r { min-width: 0; display: flex; flex-direction: column; gap: 8px; } .bk.two .bk-l, .bk.two .bk-r { overflow: auto; overscroll-behavior: contain; padding: 3px 4px 8px; }
+.bk > .bk-l, .bk > .bk-r { min-width: 0; display: flex; flex-direction: column; gap: 8px; } .bk.two .bk-l, .bk.two .bk-r { overflow: auto; overscroll-behavior: contain; padding: 3px 4px 8px; }
 .bk.two .bk-r { background: #fff; border-radius: 20px; padding: 14px 16px; box-shadow: inset 0 0 0 2px rgba(43, 27, 46, .07); } .bk-r > * { flex: none; } .bk-r .lp-chat { max-height: none; overflow: visible; } .bk.two .bk-r .lp-bub { background: #F1F3FC; box-shadow: none; } .bk-r .lp-bub :is(i, small, em) { font-size: 12px; }
 .lphone .bk .btn.lp-row.on { background: #E4E7FA; box-shadow: inset 0 0 0 2px #4553A8; }
 .gk-row b { font-size: 15px; } .gk-px { flex: none; text-align: right; font-weight: 700; font-size: 14.5px; font-variant-numeric: tabular-nums; } .gk-px i { display: block; font-style: normal; font-size: 13px; } .gk-up { color: #1B6B34; } .gk-dn { color: #B3261E; }
