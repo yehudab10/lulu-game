@@ -36,7 +36,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 
 
 
-**A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named.
+**A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 1,900 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck.
 
 ## Every feature folder
 | feature | how it was played, what was found |
