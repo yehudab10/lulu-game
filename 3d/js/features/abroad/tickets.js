@@ -41,7 +41,7 @@ export function fare(f, cls = "economy", t = nowS()) {
 export const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
 /** "2:25 PM" for a departure (the device's clock face — New York time). */
 export function clockOf(dep) {
-    const r = roomClock(), d = new Date((dep - T.skip) * 1000 - (r != null ? r - Date.now() : 0));
+    const w = ctx.worldClock, d = new Date((dep - T.skip) * 1000 - (w ? w.now() - Date.now() : 0));
     let h = d.getHours(); const m = d.getMinutes(), ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
     return `${h}:${String(m).padStart(2, "0")} ${ap}`;
 }
