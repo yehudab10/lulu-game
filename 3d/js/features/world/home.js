@@ -122,6 +122,8 @@ function buildHouse(g, lot) {
     for (const k of ["sukkah", "chanukah"]) {
         const d = findNodes(house, "Deco_" + k)[0];
         if (d) { d.visible = false; home.deco[k] = d; }
+        // (she goes in and sits down: its walls between the lens and her are cut away, like the street's sukkahs')
+        if (d && k === "sukkah") d.traverse(o => { if (o.isMesh) { const c = mats().sukkah || (mats().sukkah = new Map()), m = o.material, k = m.name + m.color.getHexString(); if (!c.has(k)) c.set(k, seeThrough(m.clone(), { all: true })); o.material = c.get(k); } });
     }
     // MEDIUM / HIGH: the house casts its shadow in one draw (lod.js) — the title shot + every run's start; the holiday
     // decorations and anything hung on an anchor keep their own
@@ -258,6 +260,9 @@ function buildTownHome(spot, town) {
     const dr = spot.drive || { x: spot.x + spot.nx * (spot.d || 24) / 2, z: spot.z + spot.nz * (spot.d || 24) / 2 };
     const want = { x: dr.x - spot.nx * 3.2, z: dr.z - spot.nz * 3.2 };
     buildHouse(g, { x: want.x - pa.x, z: want.z - pa.z, rot });
+    // (Sukkos: the model has the sukkah beside the house, where a row house stands here — it was wholly inside the neighbours'. On this lot it's
+    //  on the front lawn, between the driveway and the path; features/useit's seat in it follows)
+    if (home.deco.sukkah) home.deco.sukkah.position.set(-11.3, 0, 2.7);
     // the driveway: a pale slab from the kerb to the garage door
     const P = home.park, len = Math.hypot(dr.x - P.x, dr.z - P.z) + 3.6;
     const dg = new THREE.PlaneGeometry(3.4, len);

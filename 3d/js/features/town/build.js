@@ -343,6 +343,7 @@ export function* buildTownSteps(def) {
             }
             for (const c of clearingsOf(def, b.key)) lots.push(lotSpotOf(railSplit(faceFrame(lot, c.face), def.rail)[0], railSplit(faceFrame(lot, c.face), def.rail)[0].len / 2 + (c.u || 0), { dims: c }));
             B.gappy = lots.length > 0;          // (she can walk in over the lot: the buildings themselves are solid there — wallsOf)
+            if (B.gappy) (T.yards || (T.yards = [])).push(b);          // (…and what's between them is ground: ctx.town.yardAt)
             const open = (x, z) => lots.some(sp => { const dx = x - sp.lotX, dz = z - sp.lotZ; return Math.abs(dx * sp.ux + dz * sp.uz) < sp.w / 2 + 0.3 && -(dx * sp.nx + dz * sp.nz) < 8; });
             const ring = (x, z, r, k) => { if (!lots.length || !open(x, z)) col(x, z, r, k); };
             if (!b.quad) {
@@ -1008,6 +1009,7 @@ const clearingsOf = (def, key) => (def.clearings || []).filter(c => c.block === 
 /** A building's footprint as solid circles just inside its walls. Only a block with an open lot needs it: the ring round the
  *  block has a gap there, and from behind she walked through the back walls of every shop and house of the block. */
 function wallsOf(B, x, z, rot, w, d, R = 1.2, kind = "house") {
+    if (kind === "house") (B.T.boxes || (B.T.boxes = [])).push({ x, z, rot, w, d });
     const r = Math.min(R, w / 2, d / 2), c = Math.cos(rot), s = Math.sin(rot), W = w / 2 - r, D = d / 2 - r;
     const at = (mx, mz, q = r) => B.col(x + mx * c + mz * s, z - mx * s + mz * c, q, kind);
     const run = L => { const n = Math.max(1, Math.ceil(2 * L / (r * 1.42))); return Array.from({ length: n + 1 }, (_, i) => -L + 2 * L * i / n); };
@@ -1093,7 +1095,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         }
         if (it.use) {                  // a landmark another feature models (the town's `uses`: data, see layoutFace)
             const u = it.use;
-            if (B.gappy && !u.walls && !it.own) wallsOf(B, cx, cz, fr.rot, D.w, D.d);
+            if (B.gappy) { if (!u.walls && !it.own) wallsOf(B, cx, cz, fr.rot, D.w, D.d); else (T.boxes || (T.boxes = [])).push({ x: cx, z: cz, rot: fr.rot, w: D.w, d: D.d }); }
             // (a `tag: true` landmark can be lifted out of the merge — features/shops' cars on the dealer's lot: its
             //  Fixed_* nodes, the pad and the price board, stay put; the tag is on its spot)
             const tag = u.tag ? {} : null;

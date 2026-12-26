@@ -389,6 +389,11 @@ module.exports = {
       await season("sukkos");
       const ms = (await items("sukkah")).filter(i => i.set === "town");
       t.check("midwood: sukkahs in the front yards", ms.length >= 8, String(ms.length));
+      const under = await g(`${JSON.stringify(ms.map(i => [i.x, i.z]))}.filter(p => ctx.town.treeAt(p[0], p[1], 2.4)).length`);
+      t.check("midwood: no sukkah stands under a tree", under === 0, String(under));
+      const ima = await g(`(() => { let d = null; ctx.scene.traverse(o => { if (o.name === "Deco_sukkah" && Math.abs(o.getWorldPosition(o.position.clone()).x) > 1) d = o; }); if (!d) return null; const T = ctx.town.debug.S.T, h = d.parent; h.updateMatrixWorld(true);
+        const p = d.localToWorld(d.position.clone().set(8.4, 0, 7.2)), L = ctx.town.plan.local(p.x, p.z, {}); return (T.boxes || []).filter(b => { const dx = L.x - b.x, dz = L.z - b.z, c = Math.cos(b.rot), q = Math.sin(b.rot); return Math.abs(dx * c - dz * q) < b.w / 2 + 1 && Math.abs(dx * q + dz * c) < b.d / 2 + 1; }).length; })()`);
+      t.check("midwood: Ima's sukkah stands on her own lawn, not in the neighbours' house", ima === 0 || ima === null, String(ima));
       await noon();
       if (ms[2]) await look(ms[2].x + 8, ms[2].z + 8, ms[2].x, ms[2].z, 3.6, 1.2);
       await t.frames(8);

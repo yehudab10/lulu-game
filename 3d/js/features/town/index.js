@@ -56,7 +56,7 @@ import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } f
 import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
 import "./shoppers.js";                  // (🛍️ customers walk in and out of the open shops through their doors)
 import { coinPose } from "../../core/coin.js";
-const _cpose = {}, _here = {}, _hsc = {};
+const _cpose = {}, _here = {}, _hsc = {}, _yard = {};
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
 /** The models a town needs: Lakewood's set, or the town's own list (def.models). */
@@ -1322,6 +1322,14 @@ ctx.town = {
     placement(id, exitS) {
         const def = TOWNS[id], P = def && def.attach && ctx.world && ctx.world.highway ? placeAt(def, exitS, branchK(def, exitS)) : null;
         return P ? { x: P.at.x, z: P.at.z, rot: P.at.rot, cu: P.cu, d0: P.d0 } : null;
+    },
+    /** Open ground BEHIND the houses of a block that has an empty lot: she walks in over the lot, and between the buildings it's grass
+     *  (build.js › wallsOf: those buildings are solid). `pad`: how far off their walls. The camera and the rescue ask. */
+    yardAt(x, z, pad = 0.1) {
+        const T = S.T; if (!T || !T.yards || !T.boxes) return false;
+        const L = toLocal(x, z, _yard);
+        if (!T.yards.some(b => L.x > b.x0 && L.x < b.x1 && L.z > b.z0 && L.z < b.z1)) return false;
+        return !T.boxes.some(b => { const dx = L.x - b.x, dz = L.z - b.z, c = Math.cos(b.rot), s = Math.sin(b.rot); return Math.abs(dx * c - dz * s) < b.w / 2 + pad && Math.abs(dx * s + dz * c) < b.d / 2 + pad; });
     },
     /** A tree's trunk within r m of this spot (somebody put there would stand with her head in its leaves). */
     treeAt(x, z, r = 2.2) { const T = S.T; return !!(T && T.near) && T.near(x, z).some(c => c.kind === "tree" && !c.off && Math.hypot(c.x - x, c.z - z) < r); },
