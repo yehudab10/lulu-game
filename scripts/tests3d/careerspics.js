@@ -113,6 +113,9 @@ module.exports = {
         await waitOpts(); await t.frames(50);
         if (process.env.PICS_DBG) console.log("    dbg: " + JSON.stringify(await t.L(`import("./js/core/portrait.js").then(m => { const c = __lulu3d.ctx.world.activeChunks(); const cs = c.flatMap(k => [...(k.colliders || [])]); const sc = __lulu3d.ctx.careers.debug.scene.SC.cur; const o = sc.p.obj.position; return { PS: m.PS, n: cs.length, kinds: [...new Set(cs.map(x => x.kind))], near: cs.filter(x => Math.hypot(x.x - o.x, x.z - o.z) < 4).slice(0, 6), face: !!document.querySelector("#dialog .dlg-face"), who: document.querySelector("#dialog .who, #dialog [class*=who]") && document.querySelector("#dialog .who, #dialog [class*=who]").innerHTML.slice(0, 200) }; })`)).slice(0, 1800));
         await t.shot(`g-${role}-${id}-ask-390x844`);
+        // (whoever speaks has a face in the box: a boy was a balloon, a bubbe a bun)
+        const skin = await t.L(`(() => { const c = document.querySelector("#dialog.open canvas"); if (!c) return -1; const w = c.width, h = c.height, d = c.getContext("2d").getImageData(w * 0.25 | 0, h * 0.25 | 0, w * 0.5 | 0, h * 0.5 | 0).data; let n = 0, m = 0; for (let i = 0; i < d.length; i += 4) { m++; const r = d[i], q = d[i + 1], b = d[i + 2]; if (r > 70 && r > q * 1.12 && q > b * 1.02 && q > r * 0.5) n++; } return +(n / m).toFixed(2); })()`);
+        if (/lostkid|bubbe/.test(id)) t.check(`${id}: a face in the talk box (${skin} of its middle is skin)`, skin > 0.2);
         if (process.env.PICS_WIDE) { await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(14); await t.shot(`g-${role}-${id}-ask-844x390`); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4); }
         const want = process.env.PICS_Q || "well";
         const o = await opts();
