@@ -116,3 +116,8 @@ sky's picture anew; `core/warm.js` forgets the programs that went. Test `context
 again; the coaster's photo can't be, so the board shows none (it sold an empty one for 3 coins); `core/instcull.js` drew the FIRST k copies instead of the k in view until the view changed. Test `contextback2` (all four red
 before). Fine as they are: the minimap and signs (2D canvases), portraits, thumbnails and prints (read back at once), mirrors, bloom, the cinema and Times Square's screen (drawn again as they run), the packed sheets (their
 blocks are kept). Not touched: `features/space` (another account's; `ways/powerplay.js` has a target of its own).
+
+## Slice 7: the people's shadow batch holds nobody who isn't there (found by ci/bugs-israel)
+`lod.js` kept a person as long as they had a parent, and the people of a room thrown away have one: the room stayed for good. Now a person is held only while in the scene being drawn (and 600 passes after); else a WeakRef,
+so a pooled room's people join again when it is back, and on LOW nobody is held. Five Midwood houses twice each: 5 of 10 rooms stayed, now 1 (the last one; three's draw lists and `interiors/pieces.js` keep it until the next).
+Test `shadowpeople`.

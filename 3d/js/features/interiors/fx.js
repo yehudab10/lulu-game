@@ -439,7 +439,9 @@ export class Bubbles {
                 for (const dx of [0, mx0, -mx0]) { const c = ceilAt(dx); if (c > ceil + 0.01) { ceil = c; baseX = dx; } }
                 const room = ceil - top - 0.015;
                 // (ci/polish3: down to 0.6 — a close upright shot has little room over his head, and the bubble went on his face)
-                const k = room > 0 && room < 2 * full ? Math.max(0.6, room / (2 * full)) : 1;
+                // (…and never under ~20 px a line, its air and tail included = letters of 8 px: far away already, "No dogs! Health department!" came out 6 px tall on a phone; it goes beside him instead)
+                const line = full * (typeof innerHeight === "number" ? innerHeight : 800) / Math.max(1, b.h / (b.w * 0.2)), least = Math.max(0.6, Math.min(1, 20 / Math.max(1, line)));
+                const k = Math.min(b.tight ? Math.max(b.tight, least) : 1, room > 0 && room < 2 * full ? Math.max(least, room / (2 * full)) : 1);
                 if (Math.abs(k - (b.shrink || 1)) > 0.03) { b.sp.scale.multiplyScalar(k / (b.shrink || 1)); halfW *= k / (b.shrink || 1); halfH *= k / (b.shrink || 1); b.shrink = k; }
                 // (its tail on the top of his head: never lower than that, never above the ceiling)
                 if (cy - halfH < top) base = Math.min(top + halfH - cy, Math.max(0, ceil - halfH - cy));
@@ -448,7 +450,7 @@ export class Bubbles {
             //  the speaker's face: over his chest or beside him reads, over his face never does)
             // (and the rest of him costs more than a face behind him: with a toast over Lulu's head and somebody further back, her words lay on her own coat)
             const body = ob.heads.filter(h => owner(h.o)).map(h => ({ x0: h.x0 - (h.x1 - h.x0) * 0.4, x1: h.x1 + (h.x1 - h.x0) * 0.4, y0: h.yf, y1: h.y0 - (h.y1 - h.y0) * 0.9 })).filter(r => r.y1 > r.y0);
-            const groups = [[hudCorners(), 30], [mine, 24], [body, 6], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
+            const groups = [[hudCorners(), 30], [mine, 24], [body, 14], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
             const olds = []; for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b && q.at !== own) olds.push(q.rect); }
             groups.push([olds, 6]);
             const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 && ox > 0.015 && oy > 0.015 ? 50 : 0); }
@@ -479,6 +481,8 @@ export class Bubbles {
                     if (c < best.cost) best = { dx, dy, cost: c };
                 }
             }
+            // (nowhere clear while a toast is up: a fifth smaller for as long as it's said — a wide line missed the gap over the toast by a few pixels and lay on her)
+            if (best.cost > 1.5 && head && !b.tight && hudCorners().some(r => r.news)) { b.tight = 0.78; b.reT = 0; }
             b.tx = best.dx; b.ty = best.dy;
         }
         const k = Math.min(1, dt * 7);

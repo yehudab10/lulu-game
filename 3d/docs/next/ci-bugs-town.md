@@ -59,6 +59,13 @@ that doesn't exist in the running game, events nobody sends.
 51. **The DMV: the photo camera stood in the only opening to the test desks and the eye chart.** It takes up what it is now, not half a metre. Test `dmv`.
 52. **The Exchange: at the foot of the gallery's stairs nothing happened;** ✋ was offered only from behind the side wall, and somebody up on the gallery was in her way down on the floor. Test `wallst`.
 53. **Coins that came a line too late:** the regulars' present at the end of their story, the expert's fee on Mr. Grubman's floor, the stranger's gas money at JFK, the wall she let them take out for the film. Called away on that line, she got nothing and it couldn't be asked for again. The search is a test now: `paidfirst` (`node scripts/paidfirst.js` names file and line; 54 places read and written down in `scripts/lib/paidfirst.json`), the rule stands in ARCHITECTURE beside the wallet.
+54. **📱 Going public: tapping "Sell 50 of yours" twice quickly sold a hundred;** the button now goes grey on the first tap (so does "Collect").
+55. **📸 Photo mode, standing on something high (steps, a terrace, a deck): two fingers up brought the lens down to her feet,** a little under the hem of her skirt. It stops at the hem everywhere now, like the camera she walks with. Test `play`.
+56. **🛍️ Where to shop on a phone held sideways:** the pinned Done button was narrower than the list, half words stuck out left and right of it. It is as wide as the list. Looked at, three pictures.
+57. **📸 She takes out the camera and what she wanted a picture of is gone:** the runaway goats with their kugel wagon, stray cats, pigeons, her bodyguards, the parking spot and the searchers of `missing`, Mr. Swain. Two dozen features ask "is she on foot?" on every frame, heard "she's in photo mode" and cleared up. While the camera is out they run as behind the pause menu now (`app.js › worldHooks`). Compared at 157 places in both towns, before: things gone at most of them; after: only somebody who walks in at a door. Tests `bigshot`, `missing`.
+58. **In every room: walking towards the lens until the wall stopped it left nothing but her hair in the picture,** for as long as she stood there (at 7 of 8 places in the bar). Standing still there the lens goes round her to where there is room (`interiors/engine.js › ROOMY.pin`; not while she steers, not at the door). Test `roomcam`.
+59. **Court in Midwood: Abba's stomach stood through the front of the lectern** every time he spoke; he stands a step further back. Looked at, upright phone.
+60. **📱 The Community service page ended in "[object Object]"** for everybody who has hours to do. Test `richcrime`.
     The test `airport-stage3` was red on main: it started taxi rides inside a town, which no player can any more (side jobs begin on the road). The test drives in now.
     49 to 52 come from two searches through everything: places that wait for something that never comes, and a walk (flood fill, `scripts/lib/reach.js`) from the door to every ✋ of 93 rooms and 125 houses (17 rooms need a real way in and weren't walked). The rest of those rooms: every ✋ can be walked to. A third search played every ✋ of the same rooms, went out the moment coins came, back in, and once more after a reload: nothing paid twice; no "undefined", no {name} left open in any text or sign.
     For the owner to decide, not changed: on Shabbos City Hall, the DMV, the court and the Kollege are open and take coins (shops, the bank and offices are shut).
@@ -83,14 +90,14 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 
 | feature | played | found |
 |---|---|---|
-| abroad |  |  |
+| abroad | 26 Dec: its rooms only (the bridge, the cabin, Ben Gurion): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | accounts |  |  |
 | adspend |  |  |
-| airport |  |  |
+| airport | 26 Dec: its rooms only (JFK's hall): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | the stranger's gas money: 53 |
 | alive | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | animals | 25 Dec: through the store to the pet show and out | the town was gone when she came out |
 | apps |  |  |
-| appschool |  |  |
+| appschool | 26 Dec: its rooms only (the greenhouse): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | arcade | 25 Dec: every ✋ inside, three times with other answers | nothing wrong |
 | arrivals |  |  |
 | artblock | 26 Dec: a random player on the block with `?artblock=1`, afternoon to night | nothing wrong |
@@ -98,86 +105,86 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | bank | 25 Dec: every ✋ inside, three times with other answers; the teller by hand | a board for a window, a brass rail over the picture |
 | banter | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | bigidea | 25 Dec: the sheet at City Hall, the title under it | nothing wrong |
-| bigjobs |  |  |
+| bigjobs | 26 Dec: its rooms only (the printer, the wedding, the stairs): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | bigshot |  |  |
 | bossnap |  |  |
-| broadway |  |  |
+| broadway | 26 Dec: its rooms only (the Schmaltz): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | bugreport |  |  |
 | bunker | 25 Dec: every ✋ inside, three times with other answers | slice 1: the cops |
 | buzz |  |  |
 | calm |  |  |
 | cameos |  |  |
 | cameras |  |  |
-| campus |  |  |
+| campus | 26 Dec: its rooms only (five of them): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | carcare |  |  |
 | cardoors |  |  |
-| careers |  |  |
+| careers | 26 Dec: its rooms only (the Kollege): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | the lab at the Kollege couldn't be reached: 50 |
 | cars | 25 Dec: every borrowed body and every car she can buy, through her eyes | black wall in closed cars |
 | casino | 26 Dec: every ✋ with three answers, left and back in, reload | nothing wrong |
 | chopper |  |  |
-| cinema |  |  |
+| cinema | 26 Dec: its rooms only (the Dent): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | cityhall | 25 Dec: every ✋ inside, three times with other answers | nothing wrong |
 | clothes | 25 Dec: every ✋ inside, three times with other answers; both racks looked at | nothing wrong |
 | coach |  |  |
 | comedy |  |  |
 | community | 26 Dec: every call to Hatzalah, Chaverim, Shomrim and 911 on foot; the BLEND IN line with a random player | 30 |
 | computer |  |  |
-| coney |  |  |
+| coney | 26 Dec: its rooms only (its train station): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | coneypark |  |  |
 | connect |  |  |
-| corporate |  |  |
+| corporate | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | crime | 25 Dec: the porch pirate by hand; cart, cups table: read only | porch pirate stays down |
 | deadsea |  |  |
 | dealers |  |  |
 | decor | 26 Dec, 390x844, her own home with a rich save: every ✋, couch bought by finger, walls, bed, the stash | nothing wrong (29 at the door) |
 | dina | 26 Dec: a random finger through the bus, the race home, her room, stickers, nap, 390x844 and 844x390 | nothing wrong |
-| dinner |  |  |
+| dinner | 26 Dec: its rooms only (Whatever There Is): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | dmv | 26 Dec: every ✋ walked to; Shabbos | 51 |
 | drlulu | 25 Dec: test and the locked door on Shabbos | chair went on listening |
 | dualsense |  |  |
 | earn |  |  |
 | estate | 26 Dec: the list of everything she owns with a rich save; its counter in the late story in slice 3 | nothing wrong |
-| evil |  |  |
+| evil | 26 Dec: its rooms only (its room): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | exits |  |  |
 | family |  |  |
 | farm | 25 Dec: Yankel's menu, bought a chick and a goat, petting | nothing wrong |
-| fedprison |  |  |
+| fedprison | 26 Dec: its rooms only (the block): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | feds | 26 Dec: read the talk with the two agents | 46 |
 | feel |  |  |
-| finance |  |  |
+| finance | 26 Dec: its rooms only (the bank and the desks on Gelt Street): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | foot | 25 Dec: by hand with a finger (hotwire, doors, cut off mid-scene), random players in both towns by day and night | hotwire, gestures, stars, eyes (list above) |
 | fresh |  |  |
 | friends |  |  |
 | fuel |  |  |
-| gala |  |  |
-| gallery |  |  |
+| gala | 26 Dec: its rooms only (the hall and the party in the garage): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
+| gallery | 26 Dec: its rooms only (Mr. Nu's): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | garage |  |  |
 | gone | 26 Dec: Herschel sent to Tel Aviv, kept over a reload | slice 1: carts at night |
 | goodfor | 25 Dec with the rooms: check-up, watch sheet, permit, safe box, coffee, nap | nothing wrong |
 | guys |  |  |
 | hands | 26 Dec, 390x844: hands on the van in the pothole, then the title, an arrest, the phone, home | nothing wrong |
 | heist | 26 Dec, 390x844 by finger: dial, pull, three bags, out the front with them, into a shop with them, the title halfway and on the street | 23: no job ever again |
-| highlife |  |  |
+| highlife | 26 Dec: its rooms only (the penthouse and the three flats): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | highwaylook |  |  |
 | homes | 25 Dec: by hand (knock, lock, title in the wait), random players, walked out of a house in the middle of 48 things | 1 (front doors) |
 | horizon |  |  |
-| hotel |  |  |
+| hotel | 26 Dec: its rooms only (the lobby and the lounge): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | houseitems | 26 Dec: random players with a full bag; the chip in rain | words cut off on a phone |
 | hungry | 26 Dec: her own evening upstairs, called away on the last lines and back | 47 |
 | hustle |  |  |
 | ilbeach |  |  |
-| ilhotel |  |  |
+| ilhotel | 26 Dec: its rooms only (four of them): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | ilstreet |  |  |
-| iltrouble |  |  |
+| iltrouble | 26 Dec: its rooms only (the station): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | impound |  |  |
 | install |  |  |
 | insure |  |  |
 | interiors | 25 Dec: police, hospital, school, bar, bank left in the middle of every ✋ | nothing wrong |
 | ipo | 26 Dec: read to the end; Window 3, the auditor, the lawyer cut off after each payment, against the local relay | 45 |
 | jerusalem |  |  |
-| jewels |  |  |
+| jewels | 26 Dec: its rooms only (the shop): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | journey |  |  |
-| km101 |  |  |
+| km101 | 26 Dec: its rooms only (the stop): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | kugel | 25 Dec, 390x844: the whole dinner with a finger, "left my wallet", the cellar, out, in again, reload down there, the stairs from the restaurant | the town was gone when she came out |
 | landlady | 26 Dec, 390x844: all five jobs, auction by finger to the hammer, sign / poach / rumor / offer, the title in the middle of the auction | 25, 26 |
 | landmarks |  |  |
@@ -192,7 +199,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | market | 25 Dec: every ✋ inside, three times with other answers; the deli by hand | the lens flew off at the counter |
 | memory | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | meta |  |  |
-| misrad |  |  |
+| misrad | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | missing | 25 Dec: read; its street spots by the ✋ tours, cut off | nothing wrong |
 | moves |  |  |
 | multiplayer |  |  |
@@ -201,9 +208,9 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | nozoom |  |  |
 | onegame |  |  |
 | oneinch | 25 Dec: both people by day, the push cut off by leaving and by the title, in again | nothing wrong |
-| onpaper |  |  |
+| onpaper | 26 Dec: its rooms only (the flat): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | openworld |  |  |
-| outwork |  |  |
+| outwork | 26 Dec: its rooms only (the film set): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | the wall she let them take out: 53 |
 | parking |  |  |
 | partners |  |  |
 | party |  |  |
@@ -215,14 +222,14 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | places |  |  |
 | play | 26 Dec, 390x844 by finger: camera on foot, poses, filter, frame, the picture, the album, delete, out again | 32 |
 | playershops | 26 Dec, 390x844: the lease at the landlord's, every shelf, stocking, price, the oven by finger, orders shut on Shabbos, the title while baking | 26, 27 |
-| power |  |  |
+| power | 26 Dec: its rooms only (the jet): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | props | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | purpose | 26 Dec: the graduation cut off on the way and after it; gifts and the shelf read | 49 |
-| qtrain |  |  |
+| qtrain | 26 Dec: its rooms only (the Q in Manhattan and Coney): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | react | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | realestate | 25 Dec: bought, walked in, sold from inside (by code); realtor by random players | nothing wrong |
 | regulars | 26 Dec: met four, talked to three of them two days running, the hurt one | nothing wrong |
-| rental |  |  |
+| rental | 26 Dec: its rooms only (the lot): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | repairs |  |  |
 | richcrime | 26 Dec: the dean's table cut off after the gift | 46 |
 | rides |  |  |
@@ -260,8 +267,8 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | wallst | 26 Dec: every ✋ walked to | 52 |
 | weave |  |  |
 | whatsnew |  |  |
-| works |  |  |
+| works | 26 Dec: its rooms only (the plans): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | world |  |  |
 | wrecks |  |  |
-| yacht |  |  |
+| yacht | 26 Dec: its rooms only (the saloon): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | yeshiva | 25 Dec: every ✋ inside, three times with other answers | nothing wrong (slice 1: stare back) |
