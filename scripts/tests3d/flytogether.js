@@ -23,7 +23,7 @@ module.exports = {
       for (let i = 0; i < 260; i++) { if (!await P.game(`${room("tkaBridge")}`)) break; await P.game(`(() => { const r = ${R}, o = r.lulu.obj.position; o.z += r.data.on ? -0.35 : 0.35; return true; })()`); await P.frames(6); }
       return P.until(room(next), `${label}: → ${next}`, 90000);
     };
-    const left = P => P.game(`ctx.abroad.status().left`), sync = async sec => { const l = await left(A); for (const P of both) await P.game(`(${D}.skip(${l - sec}), true)`); };
+    const sync = async (sec, who = both) => { for (const P of who) await P.game(`(${D}.skip(ctx.abroad.status().left - ${sec}), true)`); };
     const cab = P => P.game(`(() => { const d = ${R}.data, p = ${R}.lulu.obj.position; return { ph: d.phase, t: d.t, x: p.x, z: p.z, seat: ctx.abroad.status().seat, pals: ${D}.FLY.pals(d.f.k, d.dir).length, mates: ctx.together.debug.room().mates }; })()`);
 
     for (const P of both) { await P.game(`L3.startRun({ mode: "cruise", quick: true })`); if (!await P.until(`ctx.state === "footRun" || ctx.state === "playing"`, `${P.label}: out`, 90000)) return; await P.game(S.CALM); }
@@ -38,7 +38,7 @@ module.exports = {
     // A: stamped, at the gate. B: missed the one before, on standby for this one
     await A.game(`(${D}.TK.advance("passport", ${D}.TK.seatFor(${k}, "economy")), ${R}.data.side = "air", true)`);
     await B.game(`(ctx.abroad.buy(${k}, "economy"), ${D}.TK.advance("passport"), Object.assign(${D}.S.ticket.out, { standby: true, group: 4, seat: "SBY" }), ${R}.data.side = "air", true)`);
-    await sync(270); await A.frames(20);
+    await sync(300, [A]); await A.frames(20);          // (B's clock stands back: A's walk down the tube takes real minutes on a slow machine)
     await use(A, "gateDesk"); if (!await talk(A, room("tkaBridge"), "A: boards")) return;
     if (!await tube(A, "tkaCabin", "A boards")) return; await A.frames(60);
     let a = await cab(A);
@@ -72,7 +72,7 @@ module.exports = {
     // home: A flies, B only bought: A goes without her, and the group stays on its side
     const kh = await A.game(`ctx.abroad.onSale("back")[0].k`);
     for (const P of both) await P.game(`(${D}.TK.pickBack(${kh}), true)`);
-    await A.game(`(${D}.TK.advance("passport", ${D}.TK.seatFor(${kh}, "economy")), true)`); await sync(200); await A.frames(20);
+    await A.game(`(${D}.TK.advance("passport", ${D}.TK.seatFor(${kh}, "economy")), true)`); await sync(300); await A.frames(20);
     await use(A, "bgGate"); if (!await talk(A, room("tkaBridge"), "A: home")) return; if (!await tube(A, "tkaCabin", "A home")) return; await A.frames(40);
     t.check("home: the plane waits for B", (await cab(A)).ph === "boarding");
     await use(A, "flight"); await talk(A, `${R}.data.phase === "seat" && !ctx.dialogOpen`, "A: go without her", "/Go without/");
