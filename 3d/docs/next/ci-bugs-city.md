@@ -67,7 +67,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
 - City Hall, the DMV and the courthouse work on Shabbos and Yom Tov. No document says they shouldn't, so it is left as it is: the owner's word.
 - Read for the whole game, nothing wrong: every event somebody waits for has a sender and brings what the listener needs; every badge counts something that is really counted; every button drawn is wired; every place a map button names exists.
-- Every ✋ on the streets of Midwood, Lakewood and Manhattan (Midwood's and Lakewood's 185 shop doors one by one, on a Tuesday): each one answers. Not done this way: Coney, Tel Aviv, Jerusalem.
+- Every ✋ on the streets of Midwood, Lakewood and Manhattan (Midwood's and Lakewood's 185 shop doors one by one, on a Tuesday): each one answers. Coney (8 at once), Tel Aviv (1) and Jerusalem (11) too.
 - Which doors open on Shabbos and on Yom Tov (Midwood, Lakewood, Manhattan): only the police, the courthouse, the hospital, the shul, the yeshiva, City Hall and the DMV.
 - **New Year's Eve, live:** the whole game with a New York clock from 11:58 pm on December 31 over midnight in Times Square: the count, the ball, 2027 on every screen, no error. Reopened on January 1, 2 and 3: the streak goes on 1, 2, 3, 4, each day paid once.
 - A linter and a type checker over all of `3d/js`: no name that isn't defined, no function missing from another module, no text asked for that no list has. The one real slip they showed is no. 37.
