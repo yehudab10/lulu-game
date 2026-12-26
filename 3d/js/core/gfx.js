@@ -160,7 +160,12 @@ const gone = e => { ENV.tagged.delete(e.target); e.target.removeEventListener("d
 // (from its first picture on: a new car stood there dull for up to 1.5 s, then popped into its shine, and its shader was compiled twice — her
 //  own pink car was red on her drive when a game began; ci/polish-engine)
 atFirstSight((o, sc) => { if (ENV.rt && sc === ctx.scene) shine(o); });
+// (a phone that took the graphics back while the game lay in the background hands them out again empty: the pictures come back by themselves,
+//  this one is drawn, not loaded. Every car stood dull until the sky happened to change)
+let listening = false;
+function watchLoss() { if (listening || !ctx.renderer) return; listening = true; ctx.renderer.domElement.addEventListener("webglcontextrestored", () => { ENV.sig = Infinity; }); }
 function updateEnv(dt) {
+    watchLoss();
     const T = gfx.T;
     if (!T.shadows || !ctx.world || !ctx.world.sky) { if (ENV.rt) dropEnv(); return; }   // (MEDIUM / HIGH only)
     envScene();
