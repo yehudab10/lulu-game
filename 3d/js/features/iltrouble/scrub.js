@@ -63,7 +63,7 @@ export function start() {
     const EV = [["pointerdown", pd], ["pointermove", pm], ["pointerup", pu], ["pointercancel", pu]]; for (const [n, f] of EV) addEventListener(n, f, true);
     const quit = why => { for (const [n, f] of EV) removeEventListener(n, f, true); if (cr) freeCrate(cr); disposeObj(brush); root.removeFromParent(); G.sc = null; G.key = ""; H.prompt(""); log("scrubbed", { why, left: S.case ? S.case.left : 0 }); if (why === "left" && need()) { talk(fill(SCRUB.left, { n: S.case.left }), 4); } };
     const ok = ctx.foot.script({
-        hand: true, handWord: "DIP",      // (a finger scrubs the crate itself; the brush is dipped with the ✋)
+        hand: true, finger: true, handWord: "DIP",      // (a finger scrubs the crate itself; the brush is dipped with the ✋)
         update(dt, P, F) {
             sc.t += dt; F.pos.x = st.x; F.pos.z = st.z; F.vel.set(0, 0, 0); sc.dip = Math.max(0, sc.dip - dt); sc.slide = Math.max(0, (sc.slide || 0) - dt * 3.2);
             const mx = input.moveX || 0, my = input.moveY || 0, mag = Math.hypot(mx, my); const u = cr.userData;

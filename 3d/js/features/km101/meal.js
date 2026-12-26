@@ -107,7 +107,7 @@ function eating(rt, m) {
     const down = e => { const t = e.target; if (ctx.dialogOpen || (t && t.closest && t.closest("button, a, input"))) return; const cam = rt.set.camera; let b = -1, best = 0.012; m.plates.forEach((p, i) => { if ((!p.lemon && p.k <= 0.02) || (p.lemon && !m.lemon)) return; V.set(p.x, TOP + 0.03, p.z).project(cam); const x = (V.x + 1) / 2, y = (1 - V.y) / 2, q = ((x - e.clientX / innerWidth) * cam.aspect) ** 2 + (y - e.clientY / innerHeight) ** 2; if (q < best) { best = q; b = i; } }); if (b >= 0) { m.sel = b; tapAt = b; } };
     const click = () => { m.wantGive = true; }; give.innerHTML = `${CAMEL_SVG}<span>Slip it to Madam</span>`; give.onclick = click; document.addEventListener("pointerdown", down, true);
     return rt.runMode({
-        up: "ENOUGH",
+        up: "ENOUGH", finger: true,
         prompt: () => { const p = m.plates[m.sel]; return m.bite || m.give || !has(m, p) ? "" : p.lemon ? "Drink the lemonade" : (p.tasted ? "Finish the " : "Taste the ") + p.s.name; },
         update(r, dt, P) {
             m.t += dt; if (P.back) { m.quit = true; return true; }

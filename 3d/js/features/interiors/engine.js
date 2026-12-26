@@ -24,7 +24,7 @@ import { spawnPerson, readableSkirt } from "../../core/people.js";
 import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dialog.js";
 import { rayTree, treeHits, instHits } from "../../core/raytree.js";
 import { talkRoom } from "../../core/talkcam.js";
-import { input, glyph, addTouchButton } from "../../input.js";
+import { input, glyph, addTouchButton, fingerPlay } from "../../input.js";
 import * as A from "../../audio.js";
 import { ui } from "../../core/uisfx.js";
 import { roomMusic } from "../../score.js";
@@ -274,7 +274,7 @@ registerState("interior", {
         H.padHint("");
     },
     exit() {
-        document.body.classList.remove("lulu-interior");
+        document.body.classList.remove("lulu-interior"); fingerPlay(false);
         if (!ctx.skipping) ui("doorOut");
         input.stick2d = prevStick2d;
         H.prompt("");
@@ -1134,9 +1134,10 @@ export class Room {
             if (this.modeTap && this.mode.tap) P.interact = true;
             this.modeTap = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
-            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
+            if (done) { const m = this.mode; this.mode = null; fingerPlay(false); if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
             P = {};
         }
+        fingerPlay(!!(this.mode && this.mode.finger));
         this.updateLulu(dt);
         if (P.recentre && this.orbiting) ctx.cam.free.recentre(this.lulu.obj.rotation.y);     // (R3 / V: behind her, as outside)
         this.checkWalkOut();
