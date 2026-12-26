@@ -445,7 +445,8 @@ function enterTown(e = null, opts = {}) {
     setPlan(def, en ? en.at : null);
     S.def = S.lastDef = def;
     S.att = en; S.at = en ? en.at : null;
-    S.exitS = en ? en.exitS : e ? e.s : (opts.exitS != null ? opts.exitS : car.s);
+    // (from one town into the next with no highway between, the subway from Manhattan to Coney: car.s is a metre of the last town's street then, 641 km out. Her last real exit stays)
+    S.exitS = en ? en.exitS : e ? e.s : opts.exitS != null ? opts.exitS : car.s < 400000 ? car.s : S.exitS < 400000 ? S.exitS : 0;
     // (a stand-alone town built ahead in slices — prebuildFar: Manhattan, built while she drives up to its tunnel)
     const far = !en && S.far && S.far.def === def && S.far.ready ? S.far : null;
     if (far) S.far = null;

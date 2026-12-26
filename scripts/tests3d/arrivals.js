@@ -24,7 +24,7 @@ module.exports = {
     t.check("she's left looking at the square (not back down Broadway)", await g(`Math.cos(ctx.cam.free.yaw) > 0.7`));
 
     await go("coney", "coney"); await there();
-    { const n = await g(`ctx.atmos.info()`); t.check("from Manhattan to Coney at noon: it's day there (it was the Vegas Strip's night)", n.night < 0.1 && n.baseNight < 0.1, JSON.stringify({ night: n.night, base: n.baseNight, clock: n.clock })); }
+    { const n = await g(`ctx.atmos.info()`), ex = await g(`ctx.town.highwayS`); t.check("from Manhattan to Coney at noon: it's day there (it was the Vegas Strip's night)", n.night < 0.1 && n.baseNight < 0.1 && ex < 400000, JSON.stringify({ exit: ex, night: n.night, base: n.baseNight, clock: n.clock })); }
     await t.until(`${W}.shot === "coney"`, "Coney's look", 15000); await t.frames(30);
     await t.page.keyboard.down("KeyW"); const cut = await t.until(`!${W}.shot && __lulu3d.ctx.foot.phase === "walk"`, "cut short", 2500); await t.page.keyboard.up("KeyW");
     t.check("a push on the stick ends the look at once", cut);
