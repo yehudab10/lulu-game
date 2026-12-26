@@ -1131,6 +1131,10 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
     #screenCard.home-card .logo .l2 { margin-left: 0; font-size: clamp(22px, 6.4vw, 38px); }
     #screenCard.home-card .logo .l3 { margin: -10px -10px 0 0; align-self: flex-end; }
     #screenCard.home-card .home-bar { left: max(12px, env(safe-area-inset-left)); max-width: none; justify-content: center; flex-direction: row; flex-wrap: wrap; }
+    /* (three chips — a controller too — and six digits: the third fell onto the logo) */
+    #screenCard.home-card .home-bar:has(> .pad-status.on) { gap: 5px; flex-wrap: nowrap; }
+    #screenCard.home-card .home-bar:has(> .pad-status.on) > *:not(.hb-sp) { font-size: 12px; padding: 4px 9px; white-space: nowrap; }
+    #screenCard.home-card .home-bar:has(> .pad-status.on) > .coins { font-size: 14px; padding: 4px 10px 4px 6px; }
     #screenCard.home-card .home-foot { position: static; max-width: none; }
     #screenCard.home-card .home-foot .pad-status { text-align: center; }
     #screenCard.home-card .home-notes { align-items: center; }
