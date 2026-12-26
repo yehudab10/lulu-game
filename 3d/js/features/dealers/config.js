@@ -134,6 +134,8 @@ css("dealers-config", `
 #screenCard.card.tsl-card > .menu { position: static !important; flex: none; margin: 6px 0 0 !important; padding: 0 !important; background: none !important; }
 /* (the car stays in the picture while she goes through paint and wheels: on a phone's side it had scrolled away) */
 @media (min-width: 561px) { .tsl-body > :first-child { position: sticky; top: 0; } }
+@media (max-width: 560px) { .tsl-l { display: contents; } .tsl-stage { position: sticky; top: 0; z-index: 2; background: #fff; } #screenCard.tsl-card .btn { scroll-margin: 160px 0 24px; } }
+@media (max-width: 560px) and (max-height: 760px) { .tsl-stage { height: 104px; } #screenCard.tsl-card .btn { scroll-margin-top: 122px; } #screenCard.card.tsl-card > .menu { flex-wrap: nowrap; gap: 6px; } #screenCard.card.tsl-card > .menu .btn { flex: 1 1 0; width: auto; min-width: 0; padding: 6px 5px; font-size: 13px; line-height: 1.15; white-space: normal; } #screenCard.card.tsl-card > .menu .btn.tsl-order { flex-grow: 1.4; } }
 body.tv .tsl-stage { height: 260px; }
 body.tv #screenCard.card.tsl-card { width: min(1200px, calc(100vw - 80px)); } body.tv .tsl-model { font-size: 48px; } body.tv .tsl-opts .btn { font-size: 18px; padding: 10px 16px; } body.tv .tsl-sum b { font-size: 36px; }
 `);

@@ -91,6 +91,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 61. Baking in her own shop went on by the real clock while the game was paused (☰, or a phone call: she came back to a one-star bake), and taps behind the menu counted → the oven waits with her. Check in `playershops`.
 62. The job at the cinema: a phone call while she threads the film threw her out of the booth, and a quarter of the shift's pay was gone → only the time she plays counts. Check in `cinemajob`.
 63. The pose job in Times Square: a touch on ☰ (or on "Keep playing") during "three, two, one" struck the pose, a spoiled picture → only touches on the picture count. Check in `timessqhustle`.
+64. From the helicopter over Manhattan the tunnels' roads lay on the river, dark, out to the haze (seen by hunter 5) → the river is whole from the air. Check in `choppercloud` reads the picture.
+65. Whoever flew into Manhattan and then joined a friend at home in Midwood was put down 468 km from her (since December 25: Manhattan stands at no exit, and its street's metre was counted as 33 laps) → she lands beside her. Check: `doorexits-friends`, red in the night run, green again.
+66. After a flight or a train ride straight from one town into another (Manhattan, Coney) the map had "you are here" anywhere on the loop, and the pins' distances were off: her street's own metre was taken for the highway's → she is where she left the road, Midwood's exit. The root of 65. Check in `choppercloud`.
 
 ## Seen, not fixed
 
@@ -127,6 +130,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **Only a controller** (a pretend one; walking, ✋, answers, ☰, phone) through about 60 rooms with the rich save: she never got stuck.
 - `drluluhands` is red now and then on main since December 26: a joiner's town is left and entered again when the host sits at an exit that town doesn't have. The host in the test uses such a number; hunter 6 knows.
 - A phone that blocks storage altogether: the game starts, she walks, no error (nothing is kept, of course).
+- Tests that were red in the night run and aren't bugs: `ruckusfly` (starting a food fight is a crime, an officer came and took her in: the test now keeps the officers off), `artblock` (the notice boards on the pavement are solid now and come a moment later), `ilshops` (the page never reloaded: GitHub's browser lost its place), `gfx` (green alone).
 
 ## Every feature
 
@@ -190,7 +194,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | cardoors | only the general passes above |  |
 | cars | only the general passes above |  |
 | casino | talks through the lens, reload in the middle | 31 |
-| chopper | only the general passes above |  |
+| chopper | the flight into Manhattan | 64 |
 | clothes | only the general passes above |  |
 | coach | only the general passes above |  |
 | community | only the general passes above |  |
