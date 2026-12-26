@@ -331,6 +331,8 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
         const push = (absd - 70) * Math.sign(rp.d);
         car.pos.x -= -Math.cos(rp.h) * push;
         car.pos.z -= Math.sin(rp.h) * push;
+        const nx = -Math.cos(rp.h) * Math.sign(rp.d), nz = Math.sin(rp.h) * Math.sign(rp.d), out = car.vx * nx + car.vz * nz;
+        if (out > 0) { car.vx -= out * nx; car.vz -= out * nz; }          // (against the fence she stands: it used to say 75 mph there)
     }
 
     // static obstacles, coins, hearts, speed traps

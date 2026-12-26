@@ -448,7 +448,7 @@ function contactHtml() {
     h += `<div class="lp-note"><b>🔑 Your places</b>${mine.length ? ` (${mine.length})` : ""}</div>`;
     if (!mine.length) h += `<p class="lp-empty">No houses yet. ${here ? "Look for the FOR SALE signs on the lawns!" : "Drive into Lakewood or Midwood and look for the FOR SALE signs!"}</p>`;
     // (each home: the row shows the way; "🏠 Go there" takes her to its front door — goto.js)
-    h += mine.map(m => `<div class="re-home" style="display:flex;gap:6px;align-items:stretch"><button class="btn lp-row re-mine" style="flex:1;min-width:0" data-id="${m.id}"><span class="lp-av">🔑</span><span class="lp-tx"><b>${m.address}</b><small>${m.label} in ${m.town === "midwood" ? "Midwood" : "Lakewood"}${m.town === here ? ". Tap to show the way." : ""}</small></span></button><button class="btn re-go" style="flex:none;white-space:nowrap" data-go="${m.id}">🏠 Go there</button></div>`).join("");
+    h += mine.map(m => `<div class="re-home" style="display:flex;gap:6px;align-items:stretch"><button class="btn lp-row re-mine" style="flex:1;min-width:0" data-id="${m.id}"><span class="lp-av">🔑</span><span class="lp-tx"><b>${m.address}</b><small>${m.label} in ${m.town === "midwood" ? "Midwood" : "Lakewood"}${m.town === here ? ". Tap to show the way." : ""}</small></span></button><button class="btn re-go" style="flex:none;width:auto;min-width:0;margin:0;padding:6px 12px;font-size:14px;white-space:nowrap" data-go="${m.id}">🏠 Go there</button></div>`).join("");
     if (here) {
         const list = locked() ? [] : listings();
         h += `<div class="lp-note"><b>🪧 For sale in ${ctx.town.name || here}</b>. New listings every day.</div>`;

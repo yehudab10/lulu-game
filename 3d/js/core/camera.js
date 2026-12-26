@@ -145,6 +145,15 @@ export const cam = {
     /** Ease the camera toward a shot (cutscenes, arrivals). */
     cinematic(from, look, dt, rate = 2, fov = 50, opts = null) {
         const camera = ctx.camera;
+        // a new scene (no shot in the last moment) begins with what the lens sees NOW. The look point used to be the last scene's, or the
+        // world's middle: the crash scene, straight from driving, looked up the empty road for a second and a half. (Too far to glide: a cut)
+        const now = ctx.time || 0;
+        if (!st.snap && !(Math.abs(now - st.cineAt) < 0.3)) {
+            const far = camera.position.distanceTo(from);
+            if (far > BLEND_MAX) st.snap = true;
+            else { st.pos.copy(camera.position); camera.getWorldDirection(st.look).multiplyScalar(Math.max(2, camera.position.distanceTo(look))).add(camera.position); }
+        }
+        st.cineAt = now;
         if (st.snap) { st.pos.copy(from); st.look.copy(look); st.snap = false; }
         st.pos.lerp(from, Math.min(1, dt * rate));
         st.look.lerp(look, Math.min(1, dt * rate * 1.5));
@@ -742,7 +751,9 @@ function updateCamera(dt) {
     if (cfg.fp) {
         // Lulu's eyes: ride along in the driver's seat, with the car's pitch and roll
         car.tilt.updateMatrixWorld(true);
-        const eye = car.stats && car.stats.eye;       // (a car whose cabin is worth seeing: a seat further back, a look further down — features/roadster)
+        // (a car whose cabin is worth seeing: a seat further back, a look further down — features/roadster · a borrowed van, truck or bus:
+        //  the first place with nothing of itself in front of it — features/foot › eyeIn; it was a black wall)
+        const se = ctx.foot ? ctx.foot.shellEye : undefined, eye = se !== undefined ? se : car.stats && car.stats.eye;
         if (eye) _v.set(0.38, eye[0], eye[1]); else _v.set(0.38, 1.68, -0.06);
         car.tilt.localToWorld(_v);
         camera.position.copy(_v);

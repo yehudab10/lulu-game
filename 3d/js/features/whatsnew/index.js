@@ -39,7 +39,7 @@ const on_ = () => !ctx.TEST || ctx.enabled("whatsnew");
 // Notes of the update the app is about to switch to (incoming() below) — the ones this copy's notes.js doesn't have.
 let INCOMING = [];
 const allNotes = () => (INCOMING.length ? [...INCOMING, ...NOTES] : NOTES);
-const visibleNotes = () => allNotes().filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult) && (!n.web || !isNative()) && (!n.her || (ctx.lulu && ctx.lulu.look === "new")));      // (`web: true`: not in the iPhone app)  // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
+const visibleNotes = () => allNotes().filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult) && (!n.web || !isNative()) && (!n.her || (ctx.lulu && ctx.lulu.her && ctx.lulu.her.look === "new")));      // (`web: true`: not in the iPhone app)  // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
 
 /** She played on an EARLIER visit (decided once, as the page loads — playing today counts from the next visit). */
 const RETURNING = (() => {
@@ -211,7 +211,7 @@ css("whatsnew", `
 .wn-tx span { font-size: var(--fs-sm); line-height: 1.3; color: #5d4a60; }
 .wn-show { flex: none; width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
 .wn-show .ic { width: 24px; height: 24px; }
-.wn-tease { font-style: italic; font-size: var(--fs-sm); margin: 8px 0 2px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wn-tease { font-style: italic; font-size: var(--fs-sm); margin: 8px 0 2px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .wn-empty { text-align: center; }
 body.tv .wn-card { max-width: 900px; } body.tv .wn-list { max-height: min(66vh, 760px); } body.tv .wn-tx b { font-size: 26px; } body.tv .wn-tx span, body.tv .wn-tease { font-size: 20px; }
 body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .ic { width: 46px; height: 46px; }
@@ -222,13 +222,13 @@ body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .i
 @media (max-height: 520px) and (min-aspect-ratio: 4/3) {
   #screenCard.wn-card { width: min(820px, 96vw); max-width: min(820px, 96vw); padding-top: 10px; padding-bottom: 8px; }
   .wn-card h2 { font-size: 20px; margin: 0 0 6px; }
-  .wn-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; max-height: calc(100vh - 136px); max-height: calc(100dvh - 136px); align-content: start; }
+  .wn-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; max-height: calc(100vh - 162px); max-height: calc(100dvh - 162px); align-content: start; }
   .wn-head { grid-column: 1 / -1; }
   .wn-item { padding: 6px 10px 6px 6px; gap: 8px; }
   .wn-ic { width: 38px; height: 38px; font-size: 20px; } .wn-ic .ic { width: 25px; height: 25px; }
   .wn-tx b { font-size: 15px; } .wn-tx span { font-size: 12.5px; line-height: 1.25; }
   .wn-show { width: 44px; height: 44px; min-height: 44px; }
-  .wn-tease { margin: 6px 0 0; font-size: 12.5px; -webkit-line-clamp: 1; }
+  #screenCard .wn-tease { margin: 4px 0 0; font-size: 12.5px; line-height: 1.25; -webkit-line-clamp: 2; }
   .wn-card .menu { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .wn-item { animation: wnFade .15s both; } @keyframes wnFade { from { opacity: 0; } } }

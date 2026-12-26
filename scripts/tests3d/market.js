@@ -116,6 +116,7 @@ module.exports = {
     const click = id => t.L(`(document.querySelector('#screenCard .dp-opt[data-opt="${id}"]').click(), true)`);
     await use("number"); await t.frames(8);
     t.check("🥪 her number → the deli's buy card (the shop kit)", await t.until(`!!document.querySelector("#screenCard .dp-opt")`, "the deli card", 5000) && await tile("deli"));
+    await t.frames(50); const lens = await g(`(() => { const c = ctx.view.camera.position, o = __interiors.room.lulu.obj.position; return Math.hypot(c.x - o.x, c.y - o.y, c.z - o.z); })()`); t.check("…and the lens stays by the counter while she picks", lens < 6.5, `${lens.toFixed(1)} m`);
     const price = await g(`ctx.shops.debug.kit.offer("mktDeli", ctx.shops.debug.kit.goodOf("deli")).price`), W1 = await coins();
     await click("deli"); await t.frames(2); await click("deli"); await t.frames(6);
     const paid = W1 - await coins();

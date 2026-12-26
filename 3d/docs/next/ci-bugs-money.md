@@ -1,0 +1,235 @@
+# ci/bugs-money: bug hunter 7 of 7 (money, saves and reloads, the phone, her computers, court and prison)
+
+Started 2026-12-25 21:01 UTC, until 2026-12-26 21:00 UTC. Fixes only.
+
+How I look: (1) reading for holes, then playing each suspicion; (2) **the reload sweep**: while the existing test files play, the save is
+copied in the middle of every new state; each copy is then opened as a real reload on a phone (390x844), PLAY is tapped, and she must be able to
+walk or drive, with the same coins, no error and no broken word; (3) the phone, every row by real taps.
+
+## Fixed
+1. **A bank loan's court date was gone after a reload.** The letter said "Courtroom 2B", the docket had nothing. It is put back at boot (`bank/loans.js`).
+2. **A second hearing of the same kind never came** (behind on the same loan again; an appeal filed anew after losing; the Ordinance when the
+   Council couldn't be reached: the home stayed taken). A case heard once is heard again when there is something to hear (`places/courts.js`).
+3. **A fine could be paid twice.** The judge took it, and the case was closed only after the captions: the app closed in those seconds
+   brought her back to the cell, to be tried, fined and given a strike again. Closed at the verdict now; a jail sentence is kept the same way (`law/court.js`).
+   Check for 1 to 3: `scripts/tests3d/moneyreload.js`.
+4. **Rent left in the mailbox was gone** when a new tenant was found before she had been there (`realestate/rent.js`; check in `realestate`).
+5. **The phone's Map with a few cars of her own:** Shops, Town and Help showed only names of towns, no place (her cars used up the five rows a
+   folded list shows); a car's picture stood on a line of its own above its words.
+6. **Contacts › the realtor with a home of her own:** the "Go there" buttons covered the addresses.
+7. **An answer nobody saw:** a phone page that said no ("Lose the cops first!") said it behind the open phone. It's on the handset now, for every page (`hud.js › setMenuToast`).
+8. **Stocks:** half the company names stood 30 px further right, and "Call Mendy" lay on his words.
+9. **Tuvia's Towing** said "All your cars are home or with you" right above the car of hers in the impound (`cars/index.js`).
+10. **A ship called "The Wet Mistake"** was "The The Wet Mistake" on the bills, at the broker's and on the helipad (`yacht/data.js › bare`).
+11. **Notes about a house were cut in the middle of a word**, the last number of a safe's code gone with it; and the cut note never matched
+    itself, so it stood there several times and pushed other clues out (`homes/safes.js › note`).
+12. **My stuff › Trade** was squeezed into columns a word wide; **Pets:** the "at home" tag was a big empty blob.
+   Check for 5 to 12: `phonerich`.
+13. **Settings:** the rows other features add had their names in the middle and their explanations in a third column (`core/screens.js › settingRow`; check in `phonerich`).
+    **What's new** ended in half a sentence. **Garage** said "You have 7 cars. to switch." on a phone.
+14. **With fingers, a page whose only button is Back opened scrolled to its end** (Side Jobs, sideways). A new screen starts at its top (`hud.js › showScreen`).
+15. **My stuff and the computer's Books** showed the picture of Trade and of her secretary twice (`phone/inbox.js › pinRow`; check in `phonerich`).
+16. **Out of prison by phone, and stuck on the title screen.** Inside the federal camp, 📱 My home › "Go there now" (and the town car, for 120 coins)
+    opened the locked room and dropped her on the title, still serving. A locked room opens for no ride now (`interiors/engine.js › leave`), the
+    house says why, the car takes no coins, and whoever ends up outside mid-sentence is fetched back (`fedprison/index.js`; check in `fedprison`).
+17. **The Commission never looked at a trade on a fresh tip:** the trade kept the mark but didn't say it out loud (`stocks/index.js`; check in `stocks`; its test had
+    handed itself a made-up one). **The clerk** never saw a ban on her own company (`secretary/doors.js` asked a function that doesn't exist). Both found by hunter 2.
+18. **A burst pipe** was claimed at its full cost even when her pocket only covered part of it (`insure/index.js`; only without Mr. Zeitlin's tab).
+
+## Looked at, not a bug
+- An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
+- A car left standing in Manhattan when the app closes: it's written down as left there at the next start, not lost.
+- "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
+- Shomrim "the geese are after me" closes the phone at once when help is already on the way: the line about it is said right after.
+- The reload sweep: 214 saves from the middle of 51 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail). Then 97 rooms, in and out: the music returns, no error, nothing left on the screen; and 30 days of bills with zero coins and everything owned: never below zero, she plays on.
+
+## Open / for others
+- `coach/index.js › gossip` asks `ctx.homes.safes.lead`, which nobody ever wrote: the gossip on the coach never names a real house. Nothing breaks.
+
+## Every feature
+"reload" = went through the reload sweep; "taps" = played by hand with real taps; "read" = code only so far.
+
+| feature | how, when | found |
+|---|---|---|
+| abroad | | |
+| accounts | read | nothing wrong so far |
+| adspend | | |
+| airport | | |
+| alive | | |
+| animals | | |
+| apps | | |
+| appschool | | |
+| arcade | | |
+| arrivals | | |
+| artblock | | |
+| atmos | | |
+| bank | read whole; taps 390 + 844; test, 25 Dec | 1, 2 |
+| banter | | |
+| bigidea | | |
+| bigjobs | | |
+| bigshot | | |
+| bossnap | | |
+| broadway | | |
+| bugreport | | |
+| bunker | | |
+| buzz | | |
+| calm | | |
+| cameos | | |
+| cameras | | |
+| campus | | |
+| carcare | | |
+| cardoors | | |
+| careers | | |
+| cars | Map + Tuvia by taps | 5, 9 |
+| casino | | |
+| chopper | | |
+| cinema | | |
+| cityhall | taxes read; phone page by taps | nothing wrong |
+| clothes | | |
+| coach | | |
+| comedy | | |
+| community | every contact by taps, both ways up | nothing wrong |
+| computer | home screen + five pages by taps, upright; 6 reloads | 15 |
+| coney | | |
+| coneypark | | |
+| connect | | |
+| corporate | | |
+| crime | | |
+| deadsea | | |
+| dealers | | |
+| decor | | |
+| dina | | |
+| dinner | | |
+| dmv | | |
+| drlulu | | |
+| dualsense | | |
+| earn | | |
+| estate | read; reload | nothing wrong so far |
+| evil | | |
+| exits | | |
+| family | | |
+| farm | | |
+| fedprison | read whole; the ride in, the search, 17 spots and the phone inside played; reloads | 16 |
+| feds | | |
+| feel | | |
+| finance | | |
+| foot | | |
+| fresh | | |
+| friends | | |
+| fuel | | |
+| gala | | |
+| gallery | | |
+| garage | title menu by taps | 13 |
+| gone | | |
+| goodfor | | |
+| guys | | |
+| hands | | |
+| heist | | |
+| highlife | Mr. Zeitlin by taps; the town car | 16 |
+| highwaylook | | |
+| homes | only her notes in the phone | 11 |
+| horizon | | |
+| hotel | | |
+| houseitems | | |
+| hungry | | |
+| hustle | Side Jobs log by taps; 4 reloads | 14 |
+| ilbeach | | |
+| ilhotel | | |
+| ilstreet | | |
+| iltrouble | | |
+| impound | | |
+| install | | |
+| insure | | |
+| interiors | | |
+| ipo | | |
+| jerusalem | | |
+| jewels | | |
+| journey | | |
+| km101 | | |
+| kugel | | |
+| landlady | | |
+| landmarks | | |
+| lanes | | |
+| latelulu | | |
+| law | court + jail read; cell, bail, judge, breaking out played with 60,000, 25 and 0 coins | 3 |
+| life | | |
+| looktest | | |
+| lottery | | |
+| lulu | | |
+| manhattan | | |
+| market | | |
+| memory | | |
+| meta | scrapbook (all tabs), quests, settings, save codes read | 13 |
+| misrad | | |
+| missing | | |
+| moves | | |
+| multiplayer | | |
+| native | | |
+| netping | | |
+| nozoom | | |
+| onegame | | |
+| oneinch | | |
+| onpaper | | |
+| openworld | | |
+| outwork | | |
+| parking | | |
+| partners | | |
+| party | | |
+| perks | | |
+| pets | phone page by taps | 12 |
+| phone | every app and row by taps, upright + sideways, rich and new player | 5 to 8, 15 |
+| phonestore | | |
+| pins | | |
+| places | courts read, played (cell, bail, judge) 25 Dec | 2 |
+| play | | |
+| playershops | | |
+| power | | |
+| props | | |
+| purpose | | |
+| qtrain | | |
+| react | | |
+| realestate | phone pages by taps; rent + mortgage read | 4, 6 |
+| regulars | | |
+| rental | | |
+| repairs | | |
+| richcrime | | |
+| rides | | |
+| roadevents | | |
+| roadster | | |
+| robbery | | |
+| roll | | |
+| route | | |
+| ruckus | | |
+| scandal | | |
+| seasons | | |
+| secretary | phone page by taps | 15 |
+| secrets | | |
+| sem | | |
+| shabbos | | |
+| sherut | | |
+| shops | | |
+| shul | | |
+| soldiers | | |
+| stocks | phone page by taps | 8 |
+| storefronts | | |
+| streets | | |
+| subway | | |
+| tamper | | |
+| telaviv | | |
+| timessq | | |
+| together | | |
+| town | | |
+| trade | phone page by taps; first half read | 12 |
+| underworld | | |
+| unstuck | | |
+| usables | | |
+| useit | | |
+| vanish | | |
+| wallst | | |
+| weave | | |
+| whatsnew | by taps, both ways up | 13 |
+| works | | |
+| world | | |
+| wrecks | | |
+| yacht | its rows and names | 10 |
+| yeshiva | | |

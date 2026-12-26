@@ -225,6 +225,9 @@ module.exports = {
       await t.until(`__lulu3d.state === "wrecked"`, "out of hearts → wrecked");
       await t.until(`__lulu3d.state === "cameosCrash"`, "the crash aftermath claims the wreck", 90000);
       t.check("the crash aftermath claims the wreck (hooks.wreck)", true);
+      await t.frames(4);
+      const lens = await t.game(`(() => { const q = ctx.car.pos.clone().project(ctx.camera); return { x: +q.x.toFixed(2), y: +q.y.toFixed(2), z: +q.z.toFixed(3) }; })()`);
+      t.check("…and the lens is on her car from the start, not up an empty road", Math.abs(lens.x) < 1 && Math.abs(lens.y) < 1 && lens.z < 1, JSON.stringify(lens));
       await t.frames(70);
       await t.shot("crash-driver");
       await t.until(`__lulu3d.ctx.cameos.crash.crashScene() && __lulu3d.ctx.cameos.crash.crashScene().slammed`, "the revenge car flattens the angry driver", 90000);

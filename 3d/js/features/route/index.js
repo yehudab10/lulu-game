@@ -350,9 +350,11 @@ export async function talkMottel() {
 }
 
 // ── ✋ a spot: a person says yes or no ──
+/** A case of her OWN is still open at Courtroom 2B (places/courts.js: a summons, a lien, something she filed: priority 5 and up; the others are other people's). */
+const myCase = () => { const C = ctx.civic && ctx.civic.courts, c = C && ctx.town && ctx.town.active ? C.caseIn(ctx.town.id) : null; return !!(c && (c.priority || 0) >= 5); };
 function whyNo(id) {
-    if (id === "precinct" && ctx.law && (ctx.law.chasing || ctx.law.fugitive || (ctx.law.wanted && ctx.law.wanted() > 0))) return SPOTS[id].no;
-    if (id === "court" && ctx.law && ctx.law.pendingCase && ctx.law.pendingCase()) return SPOTS[id].no;
+    if (id === "precinct" && ctx.law && (ctx.law.chasing || ctx.law.fugitive || ctx.law.wanted > 0)) return SPOTS[id].no;
+    if (id === "court" && (myCase() || (ctx.law && (ctx.law.warrants || []).length))) return SPOTS[id].no;
     return null;
 }
 export async function askSpot(id) {
