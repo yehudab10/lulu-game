@@ -1,5 +1,5 @@
 // features/space/after/after-data.js: 📰 every word and number of what a trip changes on the ground. Pure (the node test reads it).
-// Lines are chosen by HOW she went (rules.js › kindOf): crew · captain · rich (a paid seat) · owner (her own) · friend (beside one) · stow (nobody asked her), and by what happened.
+// Lines are chosen by HOW she went (rules.js › kindOf): crew · captain · rich (a paid seat) · owner (her own) · friend (beside one) · guest (a seat somebody gave her: nobody asks what it cost; the general lines) · stow (nobody asked her), and by what happened.
 
 export const TUNE = {
     street: 3, paper: 3, room: 4, dinner: 2, radio: 3,      // real days a trip stays news, by who talks about it
