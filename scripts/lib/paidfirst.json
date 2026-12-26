@@ -17,7 +17,7 @@
  "cinema/room.js paid rt.pay(PRICE.bill) : true; await rt.say(L.who, b",
  "coney/stand.js paid wallet.spend(M[k].price)) { await say(who, pick(",
  "connect/door.js paid pay(fx.pay)) await rt.say(name, o.poor, op);",
- "feds/marshals.js paid wallet.spend(R.MT.check)) continue; await D(L.ch",
+ "feds/marshals.js paid wallet.spend(R.MT.check)) continue; free(true); ",
  "finance/boiler.js paid wallet.spend(B.party)) { BL.stats.parties++; if ",
  "gallery/crook.js paid pay(K.pass.fine); wanted(1, C.head); await rt.sa",
  "gallery/theft.js paid pay(R.fraudFine(o.paid)); wanted(2); await rt.sa",
