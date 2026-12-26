@@ -624,7 +624,7 @@ export const COURT = [
         lulu: ["It was unlocked! That's basically an invitation!", "I was looking for the owner's manual! To return it!"],
         arg: "the vehicle was unlocked, your honor, and my client was performing a free safety inspection.",
         prosecutor: ["The defendant went through a stranger's glovebox like it was her own purse."],
-        judge: ["A glovebox. In Lakewood. Somebody lock their car for once. Proceed."] },
+        judge: ["A glovebox. An OPEN glovebox. Somebody lock their car for once. Proceed."] },
     { key: "ATM BURGLARY (THE SERVICE HATCH)", weight: 4, fine: 350,
         cop: ["The ATM's own camera, your honor. She waved at it.", "She opened the service hatch with a 'service key'. It snapped. It's in an evidence bag. Both halves."],
         lulu: ["I was SERVICING it!", "It said OUT OF ORDER! I was putting it IN order!"],

@@ -42,7 +42,7 @@ class Glows {
                 }`,
             fragmentShader: `varying vec2 vUv; varying vec4 vC;
                 void main() { float r = dot(vUv, vUv); if (r > 1.0) discard;
-                    float a = exp(-r * 5.5) * 0.85 + exp(-r * 40.0) * 1.2;
+                    float e = 1.0 - r, a = exp(-r * 5.5) * 0.85 * e * e + exp(-r * 40.0) * 1.2;      // (exactly 0 at the rim: on HIGH, which draws in linear light, what was left there made every lamp's halo a ball with an edge)
                     gl_FragColor = vec4(vC.rgb * a * vC.a, 1.0); }`,
         });
         this.mesh = new THREE.Mesh(g, this.mat);

@@ -22,6 +22,7 @@ body.arcade-play #tripLabel { visibility: hidden !important; }      /* (the scor
 #arcBoard .cell { background: rgba(20,10,40,.86); border: 2px solid var(--ac, #FF4F9A); border-radius: 12px; padding: 2px 10px 3px; min-width: 52px;
   text-align: center; color: #fff; box-shadow: 0 0 12px rgba(255,79,154,.35); }
 #arcBoard .cell b { display: block; font-size: 24px; line-height: 1.05; font-weight: 800; color: var(--ac, #FFE14F); font-variant-numeric: tabular-nums; }
+#arcBoard .cell.long b { font-size: 15px; line-height: 1.65; } @media (min-width: 521px) { #arcBoard .cell.long b { white-space: nowrap; } } @media (max-width: 520px) { #arcBoard .cell.long b { line-height: 1.1; } }      /* (a prize's whole name: "Winter scarf (for a pet)" lay on her coins on a sideways phone) */
 #arcBoard .cell small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; opacity: .85; text-transform: uppercase; }
 #arcBoard .how { background: rgba(255,248,238,.93); color: #2B1B2E; border-radius: 999px; padding: 3px 14px; font-weight: 700; font-size: 14px;
   white-space: nowrap; transition: opacity .8s; max-width: calc(100vw - 150px); overflow: hidden; text-overflow: ellipsis; }
@@ -92,7 +93,7 @@ export function cells(list, color = "#FF4F9A") {
     const k = JSON.stringify(list) + color;
     if (k === B.key) return;
     B.key = k;
-    B.row.innerHTML = (list || []).map(([l, v, c]) => `<div class="cell" style="--ac:${c || color}"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("");
+    B.row.innerHTML = (list || []).map(([l, v, c]) => `<div class="cell${String(v).length > 12 ? " long" : ""}" style="--ac:${c || color}"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("");
     show();
 }
 /** The controls, in a few words for the device in her hands — said once (it fades after a few seconds; a new line shows).

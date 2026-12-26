@@ -66,7 +66,7 @@ export async function shift(rt, B) {
             if (c.left <= 0) { SFX.shh && SFX.shh(); leave(true); } return false;
         }, stop(r) { r.luluPose = null; },
     });
-    keys(); uiRoot.classList.remove("on", "job"); const served = st.got / N; if (!walked) B.cap.say("Zelig", T.up, 1.6, "#FFE082"); let up = 0; const t0 = performance.now(), ok = walked ? false : AUTO.on ? !AUTO.fail : await thread(rt, B, () => performance.now() - t0 < 26000); for (const c of cols) c.on = false; up = ok ? 1 : 0;
+    keys(); uiRoot.classList.remove("on", "job"); const served = st.got / N; if (!walked) B.cap.say("Zelig", T.up, 1.6, "#FFE082"); let up = 0; let left = 26; const ok = walked ? false : AUTO.on ? !AUTO.fail : await thread(rt, B, (o, dt) => (left -= dt) > 0); for (const c of cols) c.on = false; up = ok ? 1 : 0;
     // a man who'd rather not have a ticket
     st.k = 0.75 * served + 0.25 * up; const side = walked ? 1 : !AUTO.on && Math.random() < 0.5 ? await rt.choose("A man in a hurry", T.side, T.sideOpts, { emoji: "🤫" }) : AUTO.side ? 0 : 1; let caught = false; if (side === 0) { caught = Math.random() < risk(w.side); w.side++; w.at = Date.now(); }
     await new Promise(res => dissolve(() => { off(); rt.camFn = null; rt.luluPose = null; o.position.copy(was); o.rotation.y = ry; zel.position.copy(zw); G.removeFromParent(); for (const c of cols) c.on = true; document.body.classList.remove("dentshoot"); B.cap.clear(); res(); })); B.job = null; rt.busy = false;

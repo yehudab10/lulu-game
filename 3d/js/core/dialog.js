@@ -87,6 +87,10 @@ body.tv #dialog .name { left: 120px; font-size: 18px; top: -15px; }
 #dialog .opts { flex: 0 1 auto; min-height: 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 4px 5px 6px; margin-left: -5px; margin-right: -5px; }
 #dialog .opts::-webkit-scrollbar { display: none; }
 #dialog .opts.dl-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+/* (a list that has to scroll: the way out stays at its foot, the rest scrolls behind it. "Not now" was under the fold of a phone with five offers above it) */
+#dialog .opts.dl-pinned { -webkit-mask-image: none; mask-image: none; }
+#dialog .opts.dl-pinned .opt.dl-pin { position: sticky; bottom: 0; top: 0; z-index: 2; box-shadow: 0 3px 0 rgba(0,0,0,.15), 0 0 0 5px #FFF8EE, 0 9px 0 5px #FFF8EE, 0 -9px 8px 4px #FFF8EE; }
+#dialog .opts.dl-pinned .opt.dl-pin.focus { box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--pink), 0 9px 0 5px #FFF8EE, 0 -9px 8px 5px #FFF8EE; }
 #dialog .opt { position: relative; display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
 #dialog .opt .dl-l { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 #dialog .opt .dl-l > span:first-child { overflow-wrap: anywhere; }
@@ -137,7 +141,7 @@ body.tv #dialog .opt { min-height: 60px; }
    question filled it to the brim, the answers lay under it with no height at all, and there was no way out */
 body.tv #dialog .text.dl-step { font-size: 24px; } body.tv #dialog .text.dl-step2 { font-size: 22px; }
 @media (max-height: 540px), (max-width: 600px) {
-  body.tv #dialog { width: calc(100% - 28px); bottom: max(8px, env(safe-area-inset-bottom)); }
+  body.tv #dialog { width: calc(100% - 2 * max(14px, env(safe-area-inset-left), env(safe-area-inset-right))); bottom: max(8px, env(safe-area-inset-bottom)); }
   body.tv #dialog .text { font-size: 17px; } body.tv #dialog .text.dl-step { font-size: 15px; } body.tv #dialog .text.dl-step2 { font-size: 14.5px; }
   body.tv #dialog .who { width: 48px; height: 48px; font-size: 30px; } body.tv #dialog .name { left: 68px; top: -10px; font-size: 12px; }
   body.tv #dialog .opt { font-size: 16px; min-height: 44px; }
@@ -468,12 +472,13 @@ function fitText() {
 /** The box's height cap (≤ 45 % of a wide screen, ≤ 40 % of a tall one, the name plate included): a long list of choices
  *  scrolls inside the box instead. Measured while the choices are still invisible (no jump when they slide in). */
 function optsContentH() {
+    if ($opts.classList.contains("dl-pinned")) return $opts.scrollHeight;          // (the last one may be the pinned one: its offset is where it's held)
     const last = $opts.lastElementChild;
     return last ? last.offsetTop + last.offsetHeight - $opts.offsetTop + (parseFloat(getComputedStyle($opts).paddingBottom) || 0) : 0;
 }
 function capOpts() {
     if (!cur || !cur.options) return;
-    $opts.style.maxHeight = ""; $opts.style.flexShrink = ""; el.style.maxHeight = "";
+    $opts.style.maxHeight = ""; $opts.style.flexShrink = ""; el.style.maxHeight = ""; $opts.classList.remove("dl-pinned");
     const keep = $text.innerHTML;
     if (cur.typing) $text.innerHTML = lineHtml(cur.segs, cur.full.length);       // (measure with the whole line in)
     const H = window.innerHeight || 1, W = window.innerWidth || 1;
@@ -497,6 +502,9 @@ function capOpts() {
     const extra = $opts.scrollHeight - $opts.clientHeight;
     // (and up to four answers are all there to see, when a seventh of the screen more is enough: the King Dovid's "Maybe later" was under the fold)
     if (extra > 0 && extra <= ($opts.children.length <= 4 ? Math.max(12, H * 0.15) : 12)) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
+    // (still too long: the way out is held at the foot, when there's room for an answer and a peek of the next over it; one column only)
+    const out = cancelIndex(cur.options), pin = $opts.children[out], h0 = pin ? pin.offsetHeight : 0, far = pin && pin.offsetTop - $opts.offsetTop + h0 > $opts.clientHeight - 4 && H > W && $opts.clientHeight > h0 * 2.6;
+    [...$opts.children].forEach(b => b.classList.toggle("dl-pin", b === pin)); $opts.classList.toggle("dl-pinned", !!far);
     moreFade();
 }
 // (the phone turned while a question is up: measured again for the new width, and its END in view — half of it was hidden, with nothing to say so)
@@ -527,8 +535,10 @@ function setFocus(i, sound = true) {
     [...$opts.children].forEach((b, k) => b.classList.toggle("focus", k === cur.focus));
     // (a long list: the focused choice scrolls into the box — a pad / keyboard player never picks blind)
     const fb = $opts.children[cur.focus];
-    if (fb && optsContentH() > $opts.clientHeight + 2) {
-        const top = fb.offsetTop - $opts.offsetTop, bot = top + fb.offsetHeight;
+    const held = $opts.classList.contains("dl-pinned") ? $opts.querySelector(".dl-pin") : null;
+    if (fb && fb !== held && optsContentH() > $opts.clientHeight + 2) {
+        const room = held ? held.offsetHeight + 8 : 0, past = held && cur.focus > [...$opts.children].indexOf(held);          // (an answer listed after the way out: that one is held over it then)
+        const top = fb.offsetTop - $opts.offsetTop - (past ? room : 0), bot = fb.offsetTop - $opts.offsetTop + fb.offsetHeight + (past ? 0 : room);
         if (top < $opts.scrollTop) $opts.scrollTop = top - 4;
         else if (bot > $opts.scrollTop + $opts.clientHeight - 20) $opts.scrollTop = Math.min(top - 4, bot - $opts.clientHeight + 24);          // (never past its own first line)
         moreFade();

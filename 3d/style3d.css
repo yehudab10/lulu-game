@@ -762,6 +762,8 @@ body.dev-touch .btn .glyph, body.dev-touch .tsub-g { display: none; }
 @media (min-aspect-ratio: 1/1) {
     body.touch .hud-slot.right { flex-direction: row-reverse; flex-wrap: wrap; align-items: flex-start; max-width: 46vw; top: calc(max(12px, env(safe-area-inset-top)) + 58px); }
     body.touch #toasts { top: 30%; right: calc(max(16px, env(safe-area-inset-right)) + 172px); max-width: 34vw; }
+    /* (on foot there are no pedals to keep clear of up there: at the edge, off her own speech bubble. "−14 medical bill" had its number behind it) */
+    body.touch.onfoot #toasts { right: max(16px, env(safe-area-inset-right)); max-width: max(150px, min(34vw, calc(50vw - 160px))); }
 }
 /* portrait: one row of pills, the trip bar under it, feature chips below that,
    extra touch buttons (🚀 fire…) on the left above NITRO, clear of the speedo */

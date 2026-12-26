@@ -1209,7 +1209,7 @@ ctx.town = {
     above(on) {
         S.above = !!on;
         // (its water lies 2 cm over the ground: too little to tell apart from hundreds of meters up, so up there it lies higher)
-        for (const w of (S.active && S.T && S.T.waters) || []) { w.position.y = on ? 0.4 : 0; w.updateMatrix(); }
+        for (const w of (S.active && S.T && S.T.waters) || []) { w.position.y = on ? 0.4 : 0; w.updateMatrix(); const R = w.userData.river; if (R) w.geometry = on ? R.sky : R.street; }
     },
     /**
      * Build the attached town `id` at the interchange `exitS` AHEAD of a warp, in slices (~ms per call) — features/places
