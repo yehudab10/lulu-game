@@ -133,3 +133,7 @@ down to her ankles. `modestsit` / `modestsitnew` look at the floor too now, on t
 ## Slice 10: no dress is an upside-down bucket (seen by ci/bugs-road)
 The bride, the detective (Inspector Pinchas too), the judge and the man in the long coat were built before the generator's A-line fix, and `aLineSkirts` only turns round a skirt of its own colour. Built again; a one-piece
 dress gets its ring at the knee in `lib_people.py` now, her legs theirs at load (`models.js › kneeOf`): without it the wider hem showed 14 points of leg when she sat (8 are allowed), now 0. Check over every model in `modestsit`.
+
+## Slice 11: a held picture is never emptied (found by ci/bugs-road)
+While `ctx.picture.hold()` keeps the last picture (a party race's countdown, up to 6 s), a resolution or level change AUTO had queued emptied the canvas and nothing drew it again: plain blue. `applyGfxPending` waits for the hold's
+end now; the tests' full-size pictures leave a held one alone; a lost graphics context ends the hold. Check in `gfx`. (A level she picks herself in the menu during a countdown still empties it.)
