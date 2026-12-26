@@ -180,7 +180,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | heist | 26 Dec, 390x844 by finger: dial, pull, three bags, out the front with them, into a shop with them, the title halfway and on the street | 23: no job ever again |
 | highlife | 26 Dec: its rooms only (the penthouse and the three flats): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | highwaylook |  |  |
-| homes | 25 Dec: by hand (knock, lock, title in the wait), random players, walked out of a house in the middle of 48 things | 1 (front doors) |
+| homes | 25 Dec: by hand (knock, lock, title in the wait), random players, walked out of a house in the middle of 48 things; 26 Dec: 80 houses of both towns, 532 places in them, the picture looked at | 1 (front doors) |
 | horizon |  |  |
 | hotel | 26 Dec: its rooms only (the lobby and the lounge): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | houseitems | 26 Dec: random players with a full bag; the chip in rain | words cut off on a phone |
@@ -234,7 +234,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | phonestore | 25 Dec: every ✋ inside, three times with other answers; cards looked at | nothing wrong |
 | pins |  |  |
 | places |  |  |
-| play | 26 Dec, 390x844 by finger: camera on foot, poses, filter, frame, the picture, the album, delete, out again | 32 |
+| play | 26 Dec, 390x844 by finger: camera on foot, poses, filter, frame, the picture, the album, delete, out again; 26 Dec: photo mode in six rooms, turned right round | 32, 72, 73 |
 | playershops | 26 Dec, 390x844: the lease at the landlord's, every shelf, stocking, price, the oven by finger, orders shut on Shabbos, the title while baking | 26, 27 |
 | power | 26 Dec: its rooms only (the jet): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | props | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
@@ -264,7 +264,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | shul | 25 Dec: left in the middle of every ✋ | nothing wrong |
 | soldiers | 26 Dec, Tel Aviv, 390x844, by finger: caught twice on a scooter (the warning, the bench), every answer of the post, the falafel and the bag, the title in the middle of a talk | nothing wrong |
 | stocks |  |  |
-| storefronts | 25 Dec: every front door in both towns, cut off by leaving, the title, an arrest; day and night | nothing new |
+| storefronts | 25 Dec: every front door in both towns, cut off by leaving, the title, an arrest; day and night; 26 Dec: into 45 shops of Midwood, the ✋ and the owner, seen from all sides | 71 |
 | streets |  |  |
 | subway | 26 Dec, 390x844 and 844x390, rich save: booth, bench, tap, stairs, platform, on the train at Avenue J, off at Broadway; over the turnstile in front of the officer; title, reload and arrest in the hall, on the platform, in the car | nothing wrong |
 | tamper |  |  |
@@ -286,5 +286,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | wrecks |  |  |
 | yacht | 26 Dec: its rooms only (the saloon): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | yeshiva | 25 Dec: every ✋ inside, three times with other answers | nothing wrong (slice 1: stare back) |
+
+Every ✋ of some 95 rooms pressed once upright and once sideways, the picture measured while somebody talks (400 talks): 71 and 74 came from that. The same at 700 places in the streets of both towns (83 talks). Rooms that need a real way in (the subway, a wedding, the film set, the coach) were not in it.
 
 **Left open (26 Dec):** right beside a house front, looking along it, the lens can stand behind a piece of the front (some 2 of 100 looks from there): the rule that would stop it pulled the lens in five times as often for nothing. The see-through can't help: it is a wall.
