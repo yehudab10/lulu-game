@@ -47,6 +47,16 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 40 | "A friend joined": never her name | the name came a line after the news (`party/net.js › player`) | `partyfreeze` |
 | 41 | Her friend code, and the 4 letters of a group, in pale yellow on cream: hardly to be read; the box to type in grey on grey | colors from when the phone was dark (`friends/ui.js`) | looked at |
 | 42 | A race nobody finished: "Nobody made it!", and a trophy and a silver medal in the list | the place alone decided (`openworld/apps.js`) | looked at |
+| 43 | The crew bank job started from the highway: "Head to [object Object]'s bank", and at no bank did it go on. Nobody could play it unless it was started in a town | `ctx.town.home` is `{ town, exitS }`, taken for a name (`heist/crew.js › jobTown`); a town without a bank sent them nowhere too | `friendsjobs` |
+| 44 | A friend offers a job, her line opens Friends, and "Join in" is behind "Show all", under eleven games (it lasts half a minute) | missions stood below the games (`openworld/apps.js`) | `friendsjobs` |
+| 45 | Whoever offered a job or a game read "1 in · 30 s" for ever; "Go now" never came, and the page stayed up over the job when it began | the page was drawn once (`openworld/apps.js › keepUp`, `friends/missions.js › begin`) | `friendsjobs` |
+| 46 | A job for two from a town: "Side jobs are off right now." (it only wants the highway) | the wrong reason (`hustle/together.js`) | played |
+| 47 | "Run the same stop sign or speed trap…" ran off the left edge of an upright phone (the bank crew's line too) | one line that never wrapped (`partners/missions.js`, `heist/common.js`) | looked at |
+| 48 | With friends, the Hatzalah / Shomrim car of a town stood still in the street for the rest of the evening after somebody left the town at the wrong moment | it steered by a town that was already gone, and its driver switched off after the error (`openworld/index.js › townLoops`) | random play |
+| 49 | "Your first game with friends +50" for starting a photo hunt all alone, even stopped at once | every game counted, also with one player (`openworld/index.js › enterGame`) | `openworld` |
+| 50 | In the middle of a race or a chase with friends: Ima calls and turns the steering round, texts, an old grudge, a payphone job | they all asked `ctx.multiplayer.inRace`, which nothing had answered since the old race room went (`openworld/index.js`) | `gamesfair` |
+| 51 | The King Dovid's doorman never heard that she had slept in the TKA suite | he waited for an event nobody sends (`ilhotel/index.js`) | read |
+| 52 | A friend who lay down in a bed stood upright in the mattress; up on a balcony she stood on the floor below, through the wall | friends only got her place, her facing and five poses (`together/rooms.js › offFloor`). Found by trying every ✋ of 97 rooms and comparing | `roomjoinlate` |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
