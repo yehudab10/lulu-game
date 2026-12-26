@@ -162,11 +162,11 @@ function pinHtml() {
     if (!S.ticket && pp.state === "ready" && !region.abroad) {
         for (const f of TK.onSale("out")) for (const cls of ["economy", "business"]) {
             const p = TK.fare(f, cls);
-            h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString()} 💰</small></span></button>`;
+            h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString("en-US")} 💰</small></span></button>`;
         }
     }
     if (region.abroad && !inBG() && !onVan()) h += `<button class="btn lp-row ab-sherut"><span class="lp-av">🚐</span><span class="lp-tx"><b>Sherut to Ben Gurion</b><small>${esc(statusLine())}</small></span></button>`;
-    if (V.confirm) h += `<button class="btn lp-row ab-yes"><span class="lp-av">✅</span><span class="lp-tx"><b>Buy ${esc(V.confirm.no)} · ${V.confirm.price.toLocaleString()} 💰</b><small>${esc(V.confirm.cls)} · round trip</small></span></button>`;
+    if (V.confirm) h += `<button class="btn lp-row ab-yes"><span class="lp-av">✅</span><span class="lp-tx"><b>Buy ${esc(V.confirm.no)} · ${V.confirm.price.toLocaleString("en-US")} 💰</b><small>${esc(V.confirm.cls)} · round trip</small></span></button>`;
     if (V.msg) h += `<p class="lp-note">${esc(V.msg)}</p>`;
     h += `<p class="lp-fine">A departure every 20 minutes. Check-in closes ${TK.mmss(240)} before, the gate 1:00 before. Miss it and it's gone.</p>`;
     void st;

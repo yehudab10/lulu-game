@@ -25,6 +25,10 @@ module.exports = Object.assign({ name: "leakstown", async run(t) {
   const b = await P.snap(); console.log(`   Midwood, + ${MIN} min: ` + P.line(b));
   probe.judge(t, b, "Midwood");
   probe.flat(t, a, b, "round Midwood");
+  // home is built again wherever her Midwood stands now: nobody of the old one stays among the living (each kept a Lulu whose bones were worked out every frame, and her house)
+  const alive = () => t.L(`import("./js/features/world/home.js").then(() => __lulu3d.ctx.lulu.info().alive)`), n0 = await alive();
+  for (let i = 0; i < 3; i++) { await t.L(`import("./js/features/world/home.js").then(H => H.relocate(true))`); await t.frames(6); }
+  const n1 = await alive(); t.check("home built three times over: no Lulu more among the living", n1 <= n0, `${n0} → ${n1}`);
   // (somebody of the town has the last word as she leaves: a bubble that is over must not hold on to who said it, and so to the whole town)
   await t.L(`Promise.all([import("./js/features/banter/bubbles.js")]).then(([B]) => { const T = __lulu3d.ctx.town.debug.S.T, o = new __lulu3d.ctx.THREE.Object3D(); T.root.add(o); for (let i = 0; i < 5; i++) { const q = o.clone(); T.root.add(q); B.npcBubble("Nu?", q, { dur: 0.3, own: true }); } return true; })`); await t.frames(20);
   // the town itself, once she's out: nobody holds it (ci/polish-engine: a jam's lamp posts and the town's own road chunk kept all of Midwood, ~40 MB)

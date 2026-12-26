@@ -36,6 +36,11 @@ function hut(group, w, back, stripe, name, tag, bg) {
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.5, h - 0.4), new THREE.MeshBasicMaterial({ color: "#FFB060", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); glow.position.set(0, h / 2, -5.2); group.add(glow);
     return t => { const nt = K.isNight(); bl.userData.tick(t, nt); sg.material.emissiveIntensity = nt ? 0.75 : 0.12; glow.material.opacity = nt ? 0.24 : 0.07; };
 }
+/** What of a hut she can't walk through: the back, the sides, the counter ([x, z, r, kind, tall]). It had nothing: she walked in through the walls, and out through Mr. Fink. */
+const hutSolids = w => {
+    const L = [], put = (x0, z0, x1, z1, kind, tall) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.6); for (let i = 0; i <= n; i++) L.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, 0.34, kind, tall]); };
+    const x = w / 2 - 0.25; put(-x, -5.2, x, -5.2, "wall", true); for (const s of [-1, 1]) put(s * x, -4.7, s * x, 2.6, "wall", true); put(-x, 3.0, x, 3.0, "counter"); return L;
+};
 const person = (group, d, x, z, ry, y = 0) => { const p = spawnPerson(d.key, { colors: d.colors, scale: d.key === "npcKid" ? 0.8 : 1 }); p.obj.position.set(x, y, z); p.obj.rotation.y = ry; p.obj.name = "cp_" + d.name; group.add(p.obj); return p; };
 const local = (S, x, y, z, v) => v.set(x, y, z).applyMatrix4(S.group.matrixWorld);
 const tickets = (n, title, score, line) => { if (ctx.arcade && ctx.arcade.addTickets) ctx.arcade.addTickets(n); endCard(title, score, n, (ctx.arcade && ctx.arcade.tickets) || 0, line); K.sfxWin(n > 9); };
@@ -137,7 +142,7 @@ export const skee = {
     },
     dispose() { Object.assign(H, { group: null, wall: null, fish: null, balls: null, host: null, riv: null, fly: [], with: [] }); },
 };
-skee.actions = [{ id: "skee", x: 0, z: 5.4, r: 4.2, label: () => `RACE A HERRING · ${SKEE.cost} coins`, act: () => skee.start() }];
+skee.solids = hutSolids(13); skee.actions = [{ id: "skee", x: 0, z: 5.4, r: 4.2, label: () => `RACE A HERRING · ${SKEE.cost} coins`, act: () => skee.start() }];
 
 // ── 🥯 BAGEL TOSS ──
 const B = { group: null, game: null }, neck = i => { const c = i % RINGS.cols, r = Math.floor(i / RINGS.cols); return [(c - 2) * 0.95, 1.5 + r * 0.42, 0.6 - r * 1.15]; };
@@ -187,7 +192,7 @@ export const rings = {
     },
     dispose() { Object.assign(B, { group: null, hold: null, bottles: null, bagels: null, host: null, ribbon: null, on: [], gold: null }); },
 };
-rings.actions = [{ id: "rings", x: 0, z: 5.4, r: 3.4, label: () => `TOSS BAGELS · ${RINGS.cost} coins`, act: () => rings.start() }];
+rings.solids = hutSolids(9); rings.actions = [{ id: "rings", x: 0, z: 5.4, r: 3.4, label: () => `TOSS BAGELS · ${RINGS.cost} coins`, act: () => rings.start() }];
 
 // ── 🎁 FINK'S FINEST JUNK ──
 const LOOK = {
@@ -240,4 +245,4 @@ export const fink = {
     },
     dispose() { Object.assign(F, { group: null, tags: null, frame: null, host: null }); },
 };
-fink.actions = [{ id: "fink", x: 0, z: 5.6, r: 3.4, label: "LOOK AT THE PRIZES", act: () => fink.start() }];
+fink.solids = hutSolids(9); fink.actions = [{ id: "fink", x: 0, z: 5.6, r: 3.4, label: "LOOK AT THE PRIZES", act: () => fink.start() }];

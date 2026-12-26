@@ -453,7 +453,7 @@ export function roadPaint(text, color = "#F5F5DC", w = 6.4, h = 2.4) {
         paintCache.set(key, mat);
     }
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-    plane.rotation.x = -Math.PI / 2;
+    plane.rotation.set(-Math.PI / 2, 0, Math.PI);          // (its top away from the driver: SLOW, SCHOOL, R X R and TOLL AHEAD lay upside down before her, the arrows pointing back at her)
     plane.renderOrder = 1;
     const g = new THREE.Group();
     g.add(plane);

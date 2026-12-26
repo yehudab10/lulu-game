@@ -177,7 +177,7 @@ async function shelfMenu(rt, k) {
     if (cur) {
         const j = await rt.choose("Shelf " + (k + 1), slotLine(cur, i), ["➕ Add more from the back", "💲 Change the price", "↩️ Take it off the shelf", "‹ Back"]);
         if (j === 0) return addTo(rt, slot, cur);
-        if (j === 1) return pricePick(rt, slot, cur.g, cur.stars).then(p => { if (p) { cur.price = p; API.S.shops[c.id].shelf[slot] = cur; } });
+        if (j === 1) return pricePick(rt, slot, cur.g, cur.stars).then(p => { if (p && sh.shelf[slot] === cur) { cur.price = p; saveSoon(); if (API.SVR) API.SVR.dirty(c.id); } });     // (the new price goes out like any other change: customers went on paying the old one)
         if (j === 2) { if (!API.unshelve(c.id, slot)) await say(rt, "The back room's full. No room to put it back."); }
         return;
     }
@@ -192,7 +192,7 @@ async function addTo(rt, slot, cur) {
     const it = opts[i].x;
     const p = cur ? cur.price : await pricePick(rt, slot, it.g, it.stars);
     if (!p) return;
-    if (!API.shelve(c.id, opts[i].k, slot, p)) await say(rt, `It won't fit. ${SHELF.perSlot} to a spot — I'm not running a jenga shop.`);
+    if (!API.shelve(c.id, sh.stock.indexOf(it), slot, p)) await say(rt, `It won't fit. ${SHELF.perSlot} to a spot — I'm not running a jenga shop.`);
     else if (rt.lulu && rt.lulu.act) rt.lulu.act("place");
 }
 async function pricePick(rt, slot, g, stars) {
@@ -244,18 +244,23 @@ async function wsOffer(rt, sh) {
     const steps = [...new Set([lo, Math.round((lo + hi) / 2), hi])];
     const j = await rt.choose("📦 Wholesale", `${GOODS[it.g].name}: the town allows ${lo}–${hi} a piece wholesale (it cost ${c}). Other shop owners buy the whole box.`, steps.map(p => `🏷️ ${p} 💰 a piece`).concat(["‹ Back"]));
     if (j < 0 || j >= steps.length) return;
+    await API.SVR.settleNow(ROOM.cur.id, sh);           // (a box sold a moment ago doesn't go back on offer)
+    if (!sh.stock.includes(it)) return;
     const n = Math.min(W.perBox, it.n), free = [0, 1, 2, 3].find(s => !sh.ws.some(b => b.s === s));
     const box = { s: free, g: it.g, n, p: steps[j], st: it.stars || 0 };
     const r = await API.SVR.wsell(ROOM.cur.id, sh.ws.concat([box]).map(b => ({ s: b.s, g: b.g, n: b.n, p: b.p, st: b.st })));
     if (!r || !r.ok) { await say(rt, "The town's computer said no. Try again in a moment."); return; }
-    it.n -= n; if (it.n <= 0) sh.stock.splice(opts[i].k, 1);
+    it.n -= n; if (it.n <= 0) sh.stock.splice(sh.stock.indexOf(it), 1);
     sh.ws.push(box); saveSoon();
     await say(rt, `On offer: ${n} ${GOODS[it.g].name} at ${steps[j]} each. Other shops can buy the box. The coins come to my till.`);
 }
 async function wsTakeBack(rt, sh) {
     const i = await rt.choose("📦 Wholesale", "Take which box back?", sh.ws.map(b => `${GOODS[b.g].emoji} ${GOODS[b.g].name} ×${b.n} · ${b.p} 💰`).concat(["‹ Back"]));
     if (i < 0 || i >= sh.ws.length) return;
-    const b = sh.ws[i], rest = sh.ws.filter((_, k) => k !== i);
+    const b = sh.ws[i];
+    await API.SVR.settleNow(ROOM.cur.id, sh);
+    if (!sh.ws.includes(b)) { await say(rt, "Too late — another shop just bought that one. The coins are in my till."); return; }
+    const rest = sh.ws.filter(x => x !== b);
     const r = await API.SVR.wsell(ROOM.cur.id, rest.map(x => ({ s: x.s, g: x.g, n: x.n, p: x.p, st: x.st })));
     if (!r || !r.ok) { await say(rt, "The town's computer is thinking. Try again in a moment."); return; }
     sh.ws = rest; sh.stock.push({ g: b.g, n: b.n, stars: b.st || 0, day: API.today(), ing: false }); saveSoon();

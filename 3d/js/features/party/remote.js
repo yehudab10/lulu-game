@@ -597,7 +597,9 @@ function step(rc, p, dt, road, cam) {
     if (honk && !rc.honkWas) { rc.pop.show("📣"); rc.v.wave(); rc.honked = true; }
     rc.honkWas = honk;
     // sprites stay readable at a distance — and get out of the way when a car is right by the camera
-    const dist = Math.hypot(tmpP.x - cam.x, tmpP.z - cam.z);
+    // (carried somewhere — the coaster, the wheel —: from where she sits, not from where she got on: her name filled the picture of the one beside her)
+    const seatM = rc.foot && rc.tilted && rc.walker && rc.walker.obj && rc.walker.obj.matrixWorld.elements;
+    const dist = seatM ? Math.hypot(seatM[12] - cam.x, seatM[13] - cam.y, seatM[14] - cam.z) : Math.hypot(tmpP.x - cam.x, tmpP.z - cam.z);
     const kk = Math.max(1, Math.min(4, dist / 14));
     const near = Math.max(0, Math.min(1, (dist - 7) / 8));
     rc.tag.sp.scale.set(rc.tag.base * kk, rc.tag.base * rc.tag.aspect * kk, 1);

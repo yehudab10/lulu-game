@@ -132,6 +132,13 @@ window.addEventListener("keyup", e => {
     if (a) keys.delete(a);
 });
 window.addEventListener("blur", () => { keys.clear(); letGo(); });
+// (an iPhone pushes the whole page up to show a text field over its keyboard, and may leave it there afterwards — every button then sits
+//  above where a finger finds it: no field in use any more = the page goes back to its place. The game itself never scrolls the page)
+const typingNow = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+document.addEventListener("focusout", () => setTimeout(() => {
+    if (typingNow()) return; const b = document.body;
+    if (window.scrollX || window.scrollY || b.scrollTop) { window.scrollTo(0, 0); b.scrollTop = 0; }
+}, 150));
 document.addEventListener("visibilitychange", () => { if (document.hidden) { keys.clear(); letGo(); } });
 
 // ── touch controls ─────────────────────────────────────────────────────
@@ -533,7 +540,7 @@ const GLYPHS = {
         jump: "Space", footMove: "C", emote: "B", recentre: "V", freeLook: "Mouse drag" },
     touch: { confirm: "Tap", back: "Back", gas: "GAS", brake: "BRAKE", handbrake: "", camera: "CAM", boost: "NITRO",
         honk: "HONK", pause: "❚❚", steer: "STEER", move: "STICK", fire: "🚀", item: "🌶️", interact: "✋", phone: "📱", radio: "📻",
-        tabPrev: "◀", tabNext: "▶", reverse: "REVERSE",
+        tabPrev: "‹", tabNext: "›", reverse: "REVERSE",
         jump: "JUMP", footMove: "ROLL", emote: "😀", recentre: "", freeLook: "drag the picture" },
 };
 

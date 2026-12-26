@@ -124,7 +124,7 @@ function jobsBlock() {
 }
 addApp({
     id: "jobs", icon: "💼", name: "Jobs", order: 15, color: "#FFA000", color2: "#E65100",
-    visible: () => !!(ctx.hustle && ctx.hustle.start) && (!partyOn() || ctx.enabled("hustle")),
+    visible: () => !!(ctx.hustle && ctx.hustle.start) && (!partyOn() || (ctx.enabledBase || ctx.enabled)("hustle")),      // (enabledBase: a town switches the highway's side jobs off, not the app with her shifts in it: with a friend in the group it was gone from her phone in every town)
     badge: () => (ctx.streets && ctx.streets.chop && ctx.streets.chop.job ? "!" : null),
     render(el, api) {
         const h = ctx.hustle, job = h.job, why = jobsBlock();
