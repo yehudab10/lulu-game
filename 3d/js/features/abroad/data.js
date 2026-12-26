@@ -13,6 +13,7 @@ export const SKED = {
     boardOpen: 420,        // boarding starts 7:00 before the departure
     checkinClose: 240,     // check-in closes 4:00 before
     gateClose: 60,         // the gate closes 1:00 before
+    standbyGrace: 25,      // (…and stays open this much longer for somebody on standby who is there: a pause, a look at another app right then cost her the seat)
     buyMin: 300,           // the soonest flight on sale departs ≥ 5:00 from now (check-in still open)
     show: 3,               // flights on sale at once
     lastMinute: 1500,      // departs within 25:00 → a last-minute fare

@@ -141,8 +141,11 @@ export function drawLines(g, text, x, y, size, fill, { stroke = null, lw = 0, fo
     g.font = `${weight} ${size}px ${font}`;
     g.textAlign = "center"; g.textBaseline = "middle";
     const y0 = y - (lines.length - 1) * size * lh / 2;
+    // (no width asked for: never wider than the sign itself. "(the oven, not the pizza)" and four more ran off both edges)
+    const T = !maxW && g.canvas && g.getTransform ? g.getTransform() : null, room = T && T.a === 1 && !T.b && !T.e && x > 0 && x < g.canvas.width ? 2 * Math.min(x, g.canvas.width - x) - 10 : 0;
     lines.forEach((l, i) => {
         const yy = y0 + i * size * lh;
+        if (room > 20) { g.font = `${weight} ${size}px ${font}`; const w = g.measureText(l).width + lw; if (w > room) g.font = `${weight} ${size * room / w}px ${font}`; }
         if (stroke && lw) { g.lineJoin = "round"; g.strokeStyle = stroke; g.lineWidth = lw; g.strokeText(l, x, yy, maxW || undefined); }
         g.fillStyle = fill; g.fillText(l, x, yy, maxW || undefined);
     });

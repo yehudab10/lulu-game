@@ -72,7 +72,7 @@ function yaffo(P, G, Y, RL, n) {
         P.cyl(0.3, 0.34, 0.35, x0, 0.18, z, "#8C857A", 8);
         thin(P.cyl(0.13, 0.17, 6.5, x0, 3.4, z, "#55605A", 8));
         P.box(Math.abs(tracks[1] - tracks[0]) + 1.0, 0.12, 0.12, x0, 6.35, z, "#55605A");
-        for (const tx of tracks) { P.box(0.04, 0.12, 0.6, tx, 6.25, z, "#3B3F3C", { rx: 0.0 }); P.box(0.05, 0.75, 0.05, tx, 5.95, z, "#3B3F3C"); P.box(0.9, 0.06, 0.06, (tx + x0) / 2, 5.8, z, "#55605A", { rz: (tx > x0 ? -1 : 1) * 0.55 }); }
+        for (const tx of tracks) { P.box(0.04, 0.12, 0.6, tx, 6.25, z, "#3B3F3C", { rx: 0.0 }); P.box(0.05, 0.75, 0.05, tx, 5.95, z, "#3B3F3C"); P.box(1.62, 0.06, 0.06, x0 + Math.sign(tx - x0) * 0.8, 5.92, z, "#55605A", { rz: Math.sign(tx - x0) * 0.52 }); }      // (the brace, from the pole up to its arm)
         P.cyl(0.18, 0.18, 0.12, x0, 6.65, z, "#3B3F3C", 8);
         solid(x0, z, 0.25, "pole");
         n.poles++;

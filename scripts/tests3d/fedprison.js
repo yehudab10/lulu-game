@@ -87,6 +87,7 @@ module.exports = {
     await t.frames(150);
     await keep("bus-sideways");
     await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "fedprison"`, "Shlufy Pines: inside", 60000);
+    { const air = await require("../lib/floating.js")(t, { room: true }); t.check("Shlufy Pines: the benches have legs, the signs hang on something", air.length === 0, air.slice(0, 5).join(" | ")); }
     await talk(`(() => { const r = window.__interiors && __interiors.room; return !!(r && ctx.fedprison.term && ctx.fedprison.term.searched && !r.busy && !document.querySelector("#dialog.open")); })()`, "the search at the gate plays", null, 60);
     t.check("🔒 the room is locked: no 🚪 LEAVE, Back says why", await g(`(() => { const r = __interiors.room; return r.def.locked(r) === true && !r.spots.door; })()`));
     await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);

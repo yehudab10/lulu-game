@@ -120,6 +120,8 @@ for (const id of ["roadsideTrooper", "roadsideCourt", "roadsideHatzalah", "roads
         const d = await g(`(() => { const D = window.__interiors.room.data.dress; return D ? { pieces: D.pieces, tier: D.tier, gfx: ctx.gfx && ctx.gfx.tier, q: ctx.gfx && ctx.gfx.quality } : null; })()`);
         console.log("roomdress", room, q, JSON.stringify(d));
         if (QA !== "before") t.check(`${room} on ${q.toUpperCase()}: dressed (${d && d.pieces} pieces)`, !!d && d.pieces > (q === "low" ? 8 : /^(roadside|realty)/.test(room) ? 10 : 20));
+        // (the traffic court's benches were planks in the air, the ambulance had no wheels: what stands in a roadside room stands on something)
+        if (q === "low" && /^roadside/.test(room)) { const air = await require("../lib/floating.js")(t, { room: true }); t.check(`${room}: nothing hangs in the air`, air.length === 0, air.slice(0, 5).join(" | ")); }
         // nothing new on a ✋ spot: each hotspot and the door stay reachable (she can stand within its radius)
         const blocked = await g(`(() => { const r = window.__interiors.room, out = []; for (const h of r.hots) { if (h.x == null) continue;
           const p = { x: h.x, z: h.z }; r.collide(p, 0.32); if (Math.hypot(p.x - h.x, p.z - h.z) > (h.r || 1) * 0.9) out.push(h.id); } return out; })()`);
