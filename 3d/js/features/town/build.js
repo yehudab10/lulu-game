@@ -119,7 +119,7 @@ export function* buildTownSteps(def) {
     const colliders = [];
     const T = { def, root, colliders, coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [], litFronts: [] };
 
-    const col = (lx, lz, r, kind = "town") => colliders.push({ x: wx(lx, lz), z: wz(lx, lz), r, kind });
+    const col = (lx, lz, r, kind = "town") => { const c = { x: wx(lx, lz), z: wz(lx, lz), r, kind }; colliders.push(c); return c; };
     const sign = (spec, x, y, z, yaw, w, h, twoSided = false) => {
         const uv = atlas.sign(spec);
         atlas.quad(uv, x, y, z, yaw, w, h);
@@ -340,6 +340,10 @@ export function* buildTownSteps(def) {
             for (const [face, kind] of Object.entries(b.faces)) {
                 const use = def.uses && def.uses[kind];
                 if (use && use.lot) { const fr = railSplit(faceFrame(lot, face), def.rail)[0]; lots.push(lotSpotOf(fr, fr.len / 2 + (use.u || 0), Object.assign({ dims: use.dims }, use))); }
+                // (features/shops' car lot is open too: the ✋, the camera and the watchdog all took her for standing on it, and an invisible
+                //  wall behind the price boards kept her off)
+                const row = use && (use.with || []).filter(w => w.tag);
+                if (row && row.length) { const us = row.map(w => w.u), a = Math.min(...us), z = Math.max(...us), D = row[0].dims, fr = railSplit(faceFrame(lot, face), def.rail)[0]; lots.push(lotSpotOf(fr, fr.len / 2 + (a + z) / 2, { dims: { w: z - a + D.w, d: D.d } })); }
             }
             for (const c of clearingsOf(def, b.key)) lots.push(lotSpotOf(railSplit(faceFrame(lot, c.face), def.rail)[0], railSplit(faceFrame(lot, c.face), def.rail)[0].len / 2 + (c.u || 0), { dims: c }));
             B.gappy = lots.length > 0;          // (she can walk in over the lot: the buildings themselves are solid there — wallsOf)
@@ -1095,10 +1099,11 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         }
         if (it.use) {                  // a landmark another feature models (the town's `uses`: data, see layoutFace)
             const u = it.use;
-            if (B.gappy) { if (!u.walls && !it.own) wallsOf(B, cx, cz, fr.rot, D.w, D.d); else (T.boxes || (T.boxes = [])).push({ x: cx, z: cz, rot: fr.rot, w: D.w, d: D.d }); }
+            if (B.gappy && !u.tag) { if (!u.walls && !it.own) wallsOf(B, cx, cz, fr.rot, D.w, D.d); else (T.boxes || (T.boxes = [])).push({ x: cx, z: cz, rot: fr.rot, w: D.w, d: D.d }); }
             // (a `tag: true` landmark can be lifted out of the merge — features/shops' cars on the dealer's lot: its
             //  Fixed_* nodes, the pad and the price board, stay put; the tag is on its spot)
             const tag = u.tag ? {} : null;
+            if (tag) tag.cols = [-1.15, 0, 1.15].map(m => col(cx + fr.nx * m, cz + fr.nz * m, 0.9, "car"));          // (a car on the lot is solid: she walked through it)
             if (tag) { place(it.key, cx, cz, fr.rot, u.tints || null, { dark: false, tag, skip: /^Fixed_/ }); place(it.key, cx, cz, fr.rot, u.tints || null, { dark: false, skip: /^(?!Fixed_)/ }); }
             else place(it.key, cx, cz, fr.rot, u.tints || null, { dark: false });
             // (`walls: [w, d]` — the model's footprint, front + sides, as solid circles: an OPEN lot inside the block (features/shops'
