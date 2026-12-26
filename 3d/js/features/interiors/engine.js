@@ -166,8 +166,9 @@ addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", 
 let heldT = 0;
 function canLeave(r) {
     if (!r || !r.ready || r.leaving || r.asking || (r.def.locked && r.def.locked(r))) { heldT = 0; return false; }
+    if (r.mode) { heldT = 0; return false; }      // (in the middle of something: its own button is the way out — GET UP, WALK OFF, Press it on; LEAVE stood there and did nothing)
     if (!r.busy) { heldT = 0; return true; }
-    if (r.mode || ctx.dialogOpen) { heldT = 0; return false; }
+    if (ctx.dialogOpen) { heldT = 0; return false; }
     const n = performance.now(); if (!heldT) heldT = n;
     return n - heldT > 1000;
 }
