@@ -172,6 +172,14 @@ async function body(t, guests) {
   await all(p => p.frames(10));
   const pa5 = await coins(A), ph5 = await coins(Hp);
   t.check(`a lookout on an older copy (no answer): she gets all 10 back, he 0 (${pa4}→${pa5}, ${ph4}→${ph5})`, pa5 - pa4 === 10 && ph5 === ph4);
+  // the group is over while the cut is still held (he left at once): it's hers, right away — not gone with him
+  await A.game(day(0));
+  const pa6 = await coins(A);
+  await A.game(`(ctx.crime.debug.pay("jaywalk", 10, 12), window.__p0 = ctx.party, ctx.party = Object.create(window.__p0, { active: { value: false } }), true)`);
+  await A.frames(8);
+  const pa7 = await coins(A);
+  await A.game(`(ctx.party = window.__p0, true)`);
+  t.check(`the group ends with her cut still held: she has all 10 (${pa6}→${pa7})`, pa7 - pa6 === 10);
   await g(`(ctx.party.broadcast = window.__bc0, true)`);
   await A.game(day(0)); await g(day(0));
 

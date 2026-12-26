@@ -65,6 +65,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 58 | Chaverim at the roadside, upright phone: the man who fixes her car worked off the edge of the picture, she sat there alone | both in it (`community/help.js`; check in `calls`, red before) |
 | 59 | On foot with her own car right behind her, looking all the way up: the lens was inside the car, now and then a seat or a door filled the whole screen | the car isn't drawn while the lens is in it (`feel/lensincar.js`; check in `feel`, red before) |
 | 60 | Dovid & Bubbe's arcade without credits: she presses at a machine and nothing happens. The answer ("the card machine's by the door") was said by Dovid behind her back, and what somebody out of the picture says is never drawn. The same at every ✋ in every room whose answer comes from somebody she isn't looking at | the direct answer to her ✋ is always shown, at the edge on their side (`interiors/engine.js`, `fx.js`; check in `arcade`) |
+| 61 | A friend keeps watch in town and leaves the group right after her crime paid: the friend's 20 % was held back and never came back | it's hers at once (`partners/lookout.js`; check in `crimefriends`, red before: 8 of 10); the same car flagged down a second time counts as a new flag (`partners/index.js`; read, not played) |
+| 62 | Caught on foot beside her own car: the officer walked through the car and stood in its seat, she was walked through it and through the cruiser's hood, and on an upright phone her hood filled the picture | both walk round (`law/roundcar.js`, `law/arrest.js`), the lens stands where neither the car nor a wall is in the way; check in `arrestfix`, red before; by eye on the highway (3 places) and on Ocean Parkway |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -158,7 +160,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | highlife | not yet |
 | highwaylook | 2026-12-26: its test: nothing wrong |
 | homes | not yet |
-| horizon | not yet |
+| horizon | 12-26, six places on the lap, noon to night, upright: fine |
 | hotel | not yet |
 | houseitems | not yet |
 | hungry | not yet |
@@ -203,7 +205,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | openworld | the solo time trial and photo hunt: 32 |
 | outwork | not yet |
 | parking | by hand (box, unlock, leave, out of the car): 19, 20 |
-| partners | not yet by hand |
+| partners | 12-26, two pages on the local relay (`crimefriends`), its pictures upright, the code read: no. 61 |
 | party | not yet |
 | perks | not yet |
 | pets | not yet |
