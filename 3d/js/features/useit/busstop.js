@@ -78,7 +78,7 @@ function paint(force = false) {
         g.font = "bold 24px monospace"; g.fillText("LINE 18", 128, 34);
         g.fillStyle = "#E3F2FD"; g.font = "18px monospace"; g.fillText(e <= 0 ? "THE BUS IS HERE" : "NEXT BUS", 128, 66);
         g.fillStyle = e <= 0 ? "#69F0AE" : "#FFFFFF"; g.font = "bold 44px monospace"; g.fillText(e <= 0 ? "🚌" : txt, 128, 122);
-        g.fillStyle = "#90A4AE"; g.font = "12px monospace"; g.fillText("times are approximate. like everything.", 128, 150);
+        g.fillStyle = "#90A4AE"; g.font = "12px monospace"; g.fillText("times are approximate. like everything.", 128, 150, 244);
         sh.tex.needsUpdate = true;
     }
 }

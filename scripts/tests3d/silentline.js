@@ -49,6 +49,9 @@ async function body(t, guests) {
     await A.game(DEAF(`${M}.sock`)); await A.game(`(window.dispatchEvent(new Event("online")), true)`);
     s = await back(`${M}.sock`, `ctx.mp.connected`, 20); t.check("the shared world: a new line within 10 s as well", s >= 0 && s <= 10, `${s} s`);
     // a phone in another language writes "1.800": then the next sum in the row could not be read any more (four tips of 900 ended at 1.800)
+    // a sign in a room holds its own words ("(the oven, not the pizza)" was half again as wide as its board)
+    const wide = await t.L(`import("./js/features/interiors/fx.js").then(F => { const c = document.createElement("canvas"); c.width = 256; c.height = 183; const g = c.getContext("2d"), f0 = g.fillText; let w = 0; g.fillText = function (s) { w = Math.max(w, g.measureText(s).width); return f0.apply(g, arguments); }; F.drawLines(g, "DOUGH\\n(the oven, not the pizza)", 128, 90, 34, "#000"); return Math.round(w); })`);
+    t.check("a room's sign: no line wider than the sign", wide > 100 && wide <= 256, String(wide));
     const sums = await t.L(`import("./js/hud.js").then(async H => { const o = Number.prototype.toLocaleString, out = []; Number.prototype.toLocaleString = function (l, ...r) { return o.call(this, l || "de-DE", ...r); };
       try { for (let i = 0; i < 4; i++) { H.toast("Tips +900 💰", "gold", { key: "sumtest" }); await new Promise(q => setTimeout(q, 60)); } out.push(...[...document.querySelectorAll("#toasts .toast")].map(e => e.textContent).filter(x => /Tips/.test(x))); } finally { Number.prototype.toLocaleString = o; } return out; })`);
     t.check("sums in a row add up whatever language the phone speaks", sums.some(x => x.includes("+3,600")), JSON.stringify(sums));

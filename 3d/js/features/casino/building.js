@@ -156,7 +156,7 @@ function build() {
         c.fillStyle = "#FFEB3B"; c.fillRect(0, 0, w, h);
         c.fillStyle = "#111"; for (let x = -h; x < w; x += 48) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 24, h); c.lineTo(x + 24 + h, 0); c.lineTo(x + h, 0); c.fill(); }
         c.fillStyle = "#FFEB3B"; c.fillRect(20, 26, w - 40, h - 52);
-        c.fillStyle = "#111"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 44px ${FONT}`; c.fillText("CLOSED FOR RENOVATIONS", w / 2, h / 2 + 2);
+        c.fillStyle = "#111"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 44px ${FONT}`; c.fillText("CLOSED FOR RENOVATIONS", w / 2, h / 2 + 2, w - 64);
     });
     const cm = new THREE.MeshBasicMaterial({ map: ct }); B.mats.push(cm, ct);
     const closed = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), cm); closed.position.set(0, 2.2, zf + 1.4); closed.name = "CasinoClosed"; g.add(closed);
