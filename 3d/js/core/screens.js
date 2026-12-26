@@ -328,8 +328,8 @@ export function setControlRow(action, label, after = null) {
 // / Anywhere, each a drawn button + a short name (a feature's long note stays as hidden text); a touch phone gets a
 // PICTURE of its two layouts instead of rows. Same rows, same bindings: nothing about play changes.
 const GROUPS = [
-    ["drive", "Driving", ["steer", "gas", "brake", "handbrake", "boost", "honk", "camera", "fire", "item", "radio", "bail", "rideAct"]],
-    ["foot", "On foot", ["interact", "footMove", "jump", "freeLook", "recentre", "lookBack"]],
+    ["drive", "Driving", ["steer", "gas", "brake", "handbrake", "boost", "honk", "camera", "lookBack", "fire", "item", "radio", "bail", "rideAct"]],
+    ["foot", "On foot", ["interact", "footMove", "jump", "freeLook", "recentre"]],
     ["any", "Anywhere", null],
 ];
 const vhEsc = t => esc(t);
@@ -356,8 +356,10 @@ function groupedRows() {
 export function controlsHtml(dev = "pad") {
     const kind = dev === "keyboard" ? "keyboard" : input.padConnected ? input.padKind : "ps";
     const G = glyphSet(kind);
-    return `<div class="ctl4" data-dev="${dev}">${groupedRows().map(gr => `<section class="ctl-g ctl-${gr.id}"><h3>${icon(gr.id === "drive" ? "steer" : gr.id === "foot" ? "foot" : "pad")}${gr.name}</h3>
-        <div class="ctl-rows">${gr.rows.map(([a, t]) => `<div class="ctl-r"><span class="glyph${dev === "keyboard" ? " k" : ""}">${G[a] || "—"}</span><span class="ctl-t">${shortLabel(t, gr.id)}</span></div>`).join("")}</div></section>`).join("")}</div>`;
+    // (a row this device has no button for isn't a row: "— Map / scrapbook" told an Xbox pad and a keyboard nothing. "Look behind" is the wheel's: on foot the same button puts the camera behind her)
+    const rows = groupedRows().map(gr => ({ ...gr, rows: gr.rows.filter(([a]) => G[a]) })).filter(gr => gr.rows.length);
+    return `<div class="ctl4" data-dev="${dev}">${rows.map(gr => `<section class="ctl-g ctl-${gr.id}"><h3>${icon(gr.id === "drive" ? "steer" : gr.id === "foot" ? "foot" : "pad")}${gr.name}</h3>
+        <div class="ctl-rows">${gr.rows.map(([a, t]) => `<div class="ctl-r"><span class="glyph${dev === "keyboard" ? " k" : ""}">${G[a]}</span><span class="ctl-t">${shortLabel(t, gr.id)}</span></div>`).join("")}</div></section>`).join("")}</div>`;
 }
 /** The touch screen's two layouts, drawn from where the real buttons sit (measured from the game, as fractions of the
  *  screen — keep in step with style3d.css's touch layout: polish6 put NITRO / HONK / CAM in a column beside the brake on a

@@ -51,6 +51,12 @@ module.exports = {
         t.check(`the drawn ${mode === "drive" ? "driving" : "on-foot"} layout (${shape}) is where the real buttons are (${JSON.stringify(off)})`, off.length === 0);
       }
     }
+    // every row has a button, and a button does one thing in a column ("— Map / scrapbook"; "Look behind" stood On foot, where it does nothing, with the same R3 as the row over it)
+    for (const kind of ["pad", "keyboard"]) {
+      const o = await t.L(`import("./js/core/screens.js").then(m => { const d = document.createElement("div"); d.innerHTML = m.controlsHtml("${kind}"); return [...d.querySelectorAll(".ctl-g")].map(g => ({ id: g.className, rows: [...g.querySelectorAll(".ctl-r")].map(r => [r.querySelector(".glyph").textContent.trim(), r.querySelector(".ctl-t").textContent]) })); })`);
+      const none = o.flatMap(g => g.rows).filter(r => !r[0] || r[0] === "—"), twice = o.flatMap(g => g.rows.filter((r, i) => g.rows.findIndex(q => q[0] === r[0]) !== i)), at = (o.find(g => g.rows.some(r => /Look behind/.test(r[1]))) || {}).id;
+      t.check(`the ${kind} guide: every row has a button, none twice in a column, "Look behind" with the driving`, !none.length && !twice.length && /ctl-drive/.test(at || ""), JSON.stringify({ none, twice, at }));
+    }
     const html = await t.L(`import("./js/core/screens.js").then(m => m.controlsHtml())`);
     t.check("the long notes stay as hidden text (carjack, Ride trick, Bail out, Jump, Look around, the phone)", /carjack/.test(html) && /Ride trick/.test(html) && /bail out/i.test(html) && /Jump/.test(html) && /Look around/.test(html) && /Lulu's phone/.test(html));
     t.check("no row says 'On foot:' twice (the group says it)", !/On foot: /.test(html.replace(/<span class="ic-vh">.*?<\/span>/g, "")));

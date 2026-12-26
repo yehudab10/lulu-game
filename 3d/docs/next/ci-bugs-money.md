@@ -178,6 +178,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 145. Small upright phones (360x640; looked at): Uncle Refael's and "Where to shop"'s Done were off the card; "Keep driving → Avigail's place" ran out of both ends of its button; STORY COMPLETE lost its title and its last two buttons (`shops/card.js`, `shops/guide.js`, `journey/trip.js`).
 146. Ordering a Tushla on any upright phone: the car had scrolled away while she picked its paint; it stays on top now (`dealers/config.js`; looked at, 360 and 390 wide).
 147. BOOKED! on a short upright phone: Court was cut off (`law/ui.js`; looked at).
+148. **The Controls page told her wrong:** "Look behind" stood under On foot, where it does nothing (it's the wheel's, and Driving didn't have it), with the same button as the row over it; "Map / scrapbook" had a dash for a button on an Xbox or Nintendo pad and the keyboard (`core/screens.js`; check in `lookpass4controls`, red without it). No button does anything else than before.
  Test only: `laptopcarry` (its car stood in the wall of the house, where no player can park; it stands at its own place now) and `bubbletail` (measured a line in the middle of its slide when a passer-by spoke that moment; one that stays on another still fails) and `earnplay` (one random play against one: when the first pair doesn't show it, two more pairs are played and all of them count).
 
 ## Looked at, not a bug
