@@ -170,11 +170,11 @@ export async function sell(rt, agent) {
     if (pp.state === "applied") { await tkaSay(rt, fill(L.passportWait, { left: TK.mmss(pp.left) }), agent); return; }
     const offers = [];
     for (const f of TK.onSale("out")) for (const cls of ["economy", "business"]) offers.push({ f, cls, price: TK.fare(f, cls) });
-    const opts = offers.map(o => `${CLASSES[o.cls].emoji} ${o.f.no} · ${TK.clockOf(o.f.dep)} (in ${TK.mmss(o.f.dep - TK.nowS())})${o.f.redeye ? " · red-eye" : ""} · ${CLASSES[o.cls].name} · ${o.price.toLocaleString()} 💰`).concat(["‹ Just looking"]);
+    const opts = offers.map(o => `${CLASSES[o.cls].emoji} ${o.f.no} · ${TK.clockOf(o.f.dep)} (in ${TK.mmss(o.f.dep - TK.nowS())})${o.f.redeye ? " · red-eye" : ""} · ${CLASSES[o.cls].name} · ${o.price.toLocaleString("en-US")} 💰`).concat(["‹ Just looking"]);
     const i = await rt.choose(L.tka.who, L.pickFlight, opts, SAY(L.tka));
     if (rt.disposed || i < 0 || i >= offers.length) return;
     const o = offers[i];
-    const k = await rt.choose(L.tka.who, fill(L.confirm, { no: o.f.no, when: TK.clockOf(o.f.dep), cls: CLASSES[o.cls].name, price: o.price.toLocaleString() }), [`✅ Buy · ${o.price.toLocaleString()} 💰`, "‹ No"], SAY(L.tka));
+    const k = await rt.choose(L.tka.who, fill(L.confirm, { no: o.f.no, when: TK.clockOf(o.f.dep), cls: CLASSES[o.cls].name, price: o.price.toLocaleString("en-US") }), [`✅ Buy · ${o.price.toLocaleString("en-US")} 💰`, "‹ No"], SAY(L.tka));
     if (rt.disposed || k !== 0) return;
     const r = TK.buy(o.f.k, o.cls);
     if (!r.ok) { await tkaSay(rt, r.why === "broke" ? L.broke : r.why === "gone" ? "That one just closed. Pick another?" : "Hmm.", agent); return; }

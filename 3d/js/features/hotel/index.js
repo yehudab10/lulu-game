@@ -71,7 +71,7 @@ function colliderSpecs() {
     for (let x = -16; x <= 16.01; x += 2) add(x, glassZ(x) + 2.6, 1.4, "wall");
     // the plane (on the plaza): its gear, its stairs, along the fuselage (she can't walk through it; under the wings is fine)
     const px = AT.plane.f - AT.f, pz = AT.plane.r - AT.r, L = PLANE_DIM.len;
-    for (let z = pz - L / 2 + 1.5; z <= pz + L / 2 - 1; z += 1.1) add(px, z, 1.5, "wall");          // (as round as its hull: down the stairs again, the lens stood inside the plane)
+    for (let z = pz - L / 2 + 1.5; z <= pz + L / 2 - 1; z += 2.2) add(px, z, 1.25, "wall");
     for (const ex of [-7.2, -3.6, 3.6, 7.2]) add(px + ex, pz - L * 0.06 - 1.0, 0.7, "pole");
     if (H_.info && H_.info.stairs) add(H_.info.stairs.x - 0.9, H_.info.stairs.z, 0.8, "prop");
     // the sign's posts + the valet stand, the self-park machine, the road signs (valet.js)
@@ -83,6 +83,8 @@ function colliderSpecs() {
 // (it leans out over the carpet, 0.7 m by the height of the lens + its white posts: so does the box)
 const LEAN_AT = 1.0;
 const CAM_WALLS = [[-18.4, -14], [-14, -9], [-9, 9], [9, 14], [14, 18.4]].map(([a, b]) => ({ f0: AT.f + a, f1: AT.f + b, r0: AT.r + Math.min(glassZ(a), glassZ(b), a < 0 && b > 0 ? glassZ(0) : 0) - LEAN_AT, r1: AT.r + 8.6, y1: 8 }));
+// (and the plane's hull: down its stairs again, the lens stood inside it)
+CAM_WALLS.push({ f0: AT.plane.f - PLANE_DIM.R - 0.1, f1: AT.plane.f + PLANE_DIM.R + 0.1, r0: AT.plane.r - PLANE_DIM.len / 2, r1: AT.plane.r + PLANE_DIM.len / 2, y1: PLANE_DIM.y + PLANE_DIM.R });
 function camWalls(on) {
     const L = ctx.airport && ctx.airport.camBoxes; if (!L) return;
     for (const b of CAM_WALLS) { const i = L.indexOf(b); if (on && i < 0) L.push(b); else if (!on && i >= 0) L.splice(i, 1); }

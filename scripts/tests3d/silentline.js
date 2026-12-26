@@ -48,6 +48,10 @@ async function body(t, guests) {
   if (await A.game(`(ctx.mp.connect && !ctx.mp.connected && ctx.mp.connect(), true)`) && await A.until(`ctx.mp.connected`, "the guest is in the shared world too", 40000)) {
     await A.game(DEAF(`${M}.sock`)); await A.game(`(window.dispatchEvent(new Event("online")), true)`);
     s = await back(`${M}.sock`, `ctx.mp.connected`, 20); t.check("the shared world: a new line within 10 s as well", s >= 0 && s <= 10, `${s} s`);
+    // a phone in another language writes "1.800": then the next sum in the row could not be read any more (four tips of 900 ended at 1.800)
+    const sums = await t.L(`import("./js/hud.js").then(async H => { const o = Number.prototype.toLocaleString, out = []; Number.prototype.toLocaleString = function (l, ...r) { return o.call(this, l || "de-DE", ...r); };
+      try { for (let i = 0; i < 4; i++) { H.toast("Tips +900 💰", "gold", { key: "sumtest" }); await new Promise(q => setTimeout(q, 60)); } out.push(...[...document.querySelectorAll("#toasts .toast")].map(e => e.textContent).filter(x => /Tips/.test(x))); } finally { Number.prototype.toLocaleString = o; } return out; })`);
+    t.check("sums in a row add up whatever language the phone speaks", sums.some(x => x.includes("+3,600")), JSON.stringify(sums));
   }
   // 4. quiet isn't dead
   const a = await LINE(A); await sleep(15000); const b = await LINE(A);

@@ -40,7 +40,7 @@ const VIEWS = {
     head:  { t: [0.38, 1.78, -0.38], R: 1.0, elev: 0.18, turn: -0.75 },
     prop:  { t: [0, 1.42, 0], R: 1.5, elev: 0.2, turn: null },
 };
-const fmt = n => Math.round(n).toLocaleString();
+const fmt = n => Math.round(n).toLocaleString("en-US");
 
 const shop = {
     open: false, tab: "cars", focusKey: null, focusT: 0, armed: null, set: null, env: null,
