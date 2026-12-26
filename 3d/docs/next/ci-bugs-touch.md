@@ -29,6 +29,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 19. The emergency room and Avigail's porch on a narrow phone: the chips at the top left lay on the start of the words beside them. The words go under them (`cameos/common.js › --under-chips`; looked at 16 moments of a visit, none overlap).
 20. Upright, a room's sign lost the end of a long line ("a TV nobody should …"): and so did a city's welcome ("everything costs mor…"): they may take a second line (`style3d.css › #tripLabel.room .xs-sub`; five rooms looked at at 375x667).
 21. The Tushla dealer on a small phone sideways: "Test drive to the Lookou" was cut at both ends (`dealers/config.js`; looked at in `dealersui` at 667x375).
+22. A phone sideways while driving: the badges of tucked-away messages sat right on the 📻 button, so a tap for the next station opened a message instead. The line only knew about the hearts, ❚❚ and 📱 (`hud.js`, four lists). Test `radiobadge` (new).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
@@ -51,7 +52,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | animals | 1 of its stories replayed with interruptions, nothing broke |
 | apps | 2 of its stories replayed with interruptions, nothing broke |
 | appschool | 1 of its stories replayed with interruptions, nothing broke |
-| arcade | 1 of its stories replayed with interruptions, nothing broke |
+| arcade | 3 of its stories replayed with interruptions, nothing broke |
 | arrivals | 1 of its stories replayed with interruptions, nothing broke |
 | artblock | 2 of its stories replayed with interruptions, nothing broke |
 | atmos | 1 of its stories replayed with interruptions, nothing broke |
@@ -73,17 +74,17 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | cardoors | 2 of its stories replayed with interruptions, nothing broke |
 | careers | 1 of its stories replayed with interruptions, nothing broke |
 | cars | 2 of its stories replayed with interruptions, nothing broke |
-| casino | 5 of its stories replayed with interruptions, nothing broke; by hand, desktop and phone: table wiped by the pause menu, fixed (6) |
+| casino | 7 of its stories replayed with interruptions, nothing broke; by hand, desktop and phone: table wiped by the pause menu, fixed (6) |
 | chopper | 7 of its stories replayed with interruptions, nothing broke |
 | cinema | 7 of its stories replayed with interruptions, nothing broke |
 | cityhall | 1 of its stories replayed with interruptions, nothing broke |
-| clothes | 1 of its stories replayed with interruptions, nothing broke |
+| clothes | 2 of its stories replayed with interruptions, nothing broke |
 | coach | 1 of its stories replayed with interruptions, nothing broke; gossip, fixed (10) |
 | comedy | 1 of its stories replayed with interruptions, nothing broke |
 | community | 1 of its stories replayed with interruptions, nothing broke |
 | computer | 12 of its stories replayed with interruptions, nothing broke |
 | coney | 2 of its stories replayed with interruptions, nothing broke |
-| coneypark | 3 of its stories replayed with interruptions, nothing broke |
+| coneypark | 5 of its stories replayed with interruptions, nothing broke |
 | connect | 1 of its stories replayed with interruptions, nothing broke |
 | corporate | 1 of its stories replayed with interruptions, nothing broke |
 | crime | 1 of its stories replayed with interruptions, nothing broke |
@@ -168,7 +169,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | partners | 1 of its stories replayed with interruptions, nothing broke |
 | party | 2 of its stories replayed with interruptions (looked at: partyclock) |
 | perks | 1 of its stories replayed with interruptions, nothing broke; darts have a way out (3) |
-| pets | 1 of its stories replayed with interruptions, nothing broke |
+| pets | 4 of its stories replayed with interruptions, nothing broke |
 | phone | 5 of its stories replayed with interruptions (looked at: phonesimple); every page at 375x667 and 667x375; dead phone after the camera, fixed (12) |
 | phonestore | 3 of its stories replayed with interruptions, nothing broke |
 | pins | 1 of its stories replayed with interruptions, nothing broke |
@@ -215,7 +216,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | underworld | 1 of its stories replayed with interruptions, nothing broke |
 | unstuck | 2 of its stories replayed with interruptions, nothing broke; the card between two places, fixed (4) |
 | usables | 2 of its stories replayed with interruptions, nothing broke |
-| useit | 2 of its stories replayed with interruptions, nothing broke |
+| useit | 5 of its stories replayed with interruptions, nothing broke |
 | vanish | 7 of its stories replayed with interruptions, nothing broke |
 | wallst | 1 of its stories replayed with interruptions, nothing broke |
 | weave | 1 of its stories replayed with interruptions, nothing broke |
