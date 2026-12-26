@@ -139,8 +139,9 @@ export function buildShuk(group) {
             frame.cyl(0.2, 0.2, 3.15, x, 3.05, zf - s * 0.05, sc, 8, { rz: Math.PI / 2 });
         }
     }
-    // the counters as a wall of colliders (circles every 1.4 m along both rows: she walks the lane, not through a stall)
-    for (const s of [-1, 1]) for (let x = L.x0 + 1; x <= L.x1 - 1; x += 1.4) solid(x, L.z + s * (L.front + 0.75), 0.75, "stall");
+    // the counters as a wall of colliders (circles every 1.4 m along both rows: she walks the lane, not through a stall.
+    // r 0.8: the size from which the lens too counts a thing as a wall — a hair less and it stood behind the stall she turned her back to, nothing but boards in the picture)
+    for (const s of [-1, 1]) for (let x = L.x0 + 1; x <= L.x1 - 1; x += 1.4) { solid(x, L.z + s * (L.front + 0.8), 0.8, "stall"); solid(x, L.z + s * (L.back - 0.7), 0.8, "stall"); }      // (…and their back boards, from behind)
     // the roof: steel arches every 8 m + corrugated panels (a shallow gable at 6–7 m)
     const half = L.back + 0.4;
     for (let x = L.x0; x <= L.x1; x += 8) {

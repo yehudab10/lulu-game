@@ -1,19 +1,19 @@
 // features/space/ways/rules.js: 🎟️ the sums of the ways in, pure (node: scripts/tests3d/spacemoney.js; the table: scripts/money-benchmark.mjs). No ctx, no picture, no clock of its own.
-import { UP, SEAT, OWN, CROOK, PARCEL, MINS, PAY, SCREW } from "./ways-data.js";
+import { UP, SEAT, OWN, CROOK, PARCEL, MINS, PAY, SCREW, HULLS, NOSES, NAMES } from "./ways-data.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, a, b, d = 0) => (typeof v === "number" && isFinite(v) ? clamp(v, a, b) : d);
 
 // ── the drawer (S.ways: small numbers only) ──
 export const blank = () => ({
     v: 1, floors: 0, ground: 0, ex: {}, tries: {}, flown: [], screw: "", screwAt: 0, seats: 0, bestSeat: 0, last: "",
-    own: 0, hull: "schlep", nose: "kugel", name: "THE LONG SCHLEP", launches: 0, days: 0, day: 0,
-    ribbon: 0, photo: 0, nephew: 0, minds: {}, heat: 0, heatAt: 0, caught: 0, open: 0, suit: 0, papers: 0, shelf: 0, shelfAt: 0, sewn: 0, up: 0, met: {}, rival: 0, called: 0,
+    own: 0, hull: "schlep", nose: "kugel", name: "THE LONG SCHLEP", launches: 0, days: 0, day: 0, late: 0, fuel: 0, spent: 0,
+    ribbon: 0, photo: 0, nephew: 0, minds: {}, heat: 0, heatAt: 0, caught: 0, open: 0, suit: 0, soup: 0, papers: 0, shelf: 0, shelfAt: 0, sewn: 0, up: 0, met: {}, rival: 0, called: 0, been: 0, bill: 0,
 });
 /** A save from disk, made safe: what is broken is new. */
 export function clean(S) {
     const b = blank(); for (const k in b) if (S[k] == null || typeof S[k] !== typeof b[k] || Array.isArray(S[k]) !== Array.isArray(b[k])) S[k] = b[k];
-    for (const k of ["floors", "ground", "seats", "launches", "days", "ribbon", "photo", "nephew", "caught", "suit", "papers", "sewn", "up", "rival", "called"]) S[k] = Math.floor(num(S[k], 0, 1e6));
-    S.heat = num(S.heat, 0, 12); S.shelf = num(S.shelf, 0, 400); S.own = S.own ? 1 : 0; S.flown = S.flown.filter(x => typeof x === "number" && x >= 0 && x <= 1).slice(-6);
+    for (const k of ["floors", "ground", "seats", "launches", "days", "spent", "ribbon", "photo", "nephew", "caught", "suit", "soup", "papers", "sewn", "up", "rival", "called", "been", "bill"]) S[k] = Math.floor(num(S[k], 0, 1e6));
+    S.heat = num(S.heat, 0, 12); S.shelf = num(S.shelf, 0, 400); S.own = S.own ? 1 : 0; S.late = S.late ? 1 : 0; S.fuel = S.fuel ? 1 : 0; if (!HULLS.some(h => h.id === S.hull)) S.hull = b.hull; if (!NOSES.some(n => n.id === S.nose)) S.nose = b.nose; if (!NAMES.includes(S.name)) S.name = b.name; S.flown = S.flown.filter(x => typeof x === "number" && x >= 0 && x <= 1).slice(-6);
     for (const k in S.ex) S.ex[k] = num(S.ex[k], 0, 1); if (!["", "found", "faivish", "kept", "sold"].includes(S.screw)) S.screw = ""; S.name = String(S.name).slice(0, 20); return S;
 }
 

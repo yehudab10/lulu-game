@@ -6,7 +6,7 @@
 //     today's best), the controls said ONCE in a few words for the device in her hands (touch words on touch), a "+2" that
 //     pops where she can see it, and at the end what she scored + the tickets the machine paid ON TO HER CARD.
 // No pop-up: nothing here waits for a press; it's the HUD's own layer (pointer-events: none — taps go to the game).
-import { css } from "../../core/ctx.js";
+import { css, on } from "../../core/ctx.js";
 import { input, addTouchButton } from "../../input.js";
 
 css("arcadeplay", `
@@ -82,6 +82,8 @@ export function atMachine(on) {
     document.body.classList.toggle("arcade-play", on);
     if (!on) { boardOff(); power(null); arrows(false); }
 }
+// (out of the room by any other way, the title screen, an arrest: the machine's look goes with it. It stayed, and with it no stick and no pedals on a phone until a reload)
+on("state", ({ to }) => { if (to !== "interior" && B.on) atMachine(false); });
 export const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 /** The scoreboard's numbers: [[label, value, colour?], …] (the game's own: score, time / balls, tickets so far, best). */
 export function cells(list, color = "#FF4F9A") {

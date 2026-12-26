@@ -31,6 +31,11 @@ module.exports = {
         if (Math.abs(s.x - P.x) > 1.2 || Math.abs(s.z - P.z) > 1.2 || Math.abs(ex[0] - P.w) > 1 || Math.abs(ex[1] - P.d) > 1) bad.push(P.id + ": engine " + [Math.round(s.x), Math.round(s.z), ex].join(" ") + " vs " + [P.x, P.z, P.w, P.d].join(" ")); }
       return bad; })()`);
     t.check("the lots stand empty exactly where ctx.manhattan.plots() says (the engine's own lot spots)", S.length === 0, JSON.stringify(S));
+    // (a tower of the far bank, its hedge and its trees stood across the road INSIDE the Hollandaise Tunnel)
+    const inWay = await t.L(`Promise.all([import("three"), import("./js/features/manhattan/data.js")]).then(([T, D]) => { const root = __lulu3d.ctx.town.debug.S.T.root, L = [], o = D.ORIGIN, bad = []; root.updateMatrixWorld(true); root.traverse(m => { if (m.isMesh && !m.isInstancedMesh) L.push(m); });
+      for (const k of ["a", "b"]) { const q = D.GRID.tunnels[k], len = q.portal - q.swap; for (const off of [-3.6, 3.6]) for (const y of [1.2, 2.6]) { const p = q.axis === "ns" ? [q.c + off, q.portal - 4] : [q.portal - 4, q.c + off], d = q.axis === "ns" ? [0, -1] : [-1, 0];
+        const h = new T.Raycaster(new T.Vector3(o.x + p[0], y, o.z + p[1]), new T.Vector3(d[0], 0, d[1]), 0, len).intersectObjects(L, false)[0]; if (h) bad.push(k + " " + off + "/" + y + ": " + Math.round(h.distance) + " m in"); } } return bad; })`);
+    t.check("nothing of the town stands on the road inside either tunnel, from the portal to where the highway takes over", inWay.length === 0, inWay.join(" · "));
     await shot("tunnel");
     for (const [name, at] of [["gelt", "gelt"], ["broke", { x: 75, z: -60, h: Math.PI }], ["battery", { x: -161.75, z: -300, h: Math.PI }], ["river", { x: -236, z: 100, h: -Math.PI / 2 }], ["bway", { x: -84, z: 150, h: 0 }]]) {
       await g(`(window.__mhIn = null, ctx.manhattan.debug.go(${JSON.stringify(at)}, 0).then(r => (window.__mhIn = r)), true)`);

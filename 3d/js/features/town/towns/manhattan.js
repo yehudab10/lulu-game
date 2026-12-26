@@ -108,7 +108,8 @@ export default {
     // the city beyond: tall boxes past every edge (landmarks.js › skyline, `skylineH` = Manhattan heights)
     skyline: [
         [XR + 40, ZB - 20, XR + 40, ZC + 30], [XW - 30, ZC + 30, -200, ZC + 30], [40, ZC + 30, XR + 40, ZC + 30],
-        ...(TSQ.on ? [[-215, 476, 45, 476]] : [[-200, 440, 40, 440]]), [XW - 720, ZB - 260, XW - 720, ZC + 260],      // (the last one: the far bank, across the river)
+        ...(TSQ.on ? [[-215, 476, 45, 476]] : [[-200, 440, 40, 440]]), [XW - 720, ZB - 260, XW - 720, TB.c - 44], [XW - 720, TB.c + 16, XW - 720, ZC + 260],      // (the last two: the far bank, across the river,
+        // with a gap where the Hollandaise Tunnel runs: one of its towers, hedge, trees and all, stood across the road INSIDE the tube. A row's last block ends up to 28 m past its line)
     ],
     skylineH: { min: 30, max: 110 },
     skylineWalls: STONE.concat(GLASS, BRICK, ["#9EA7AD", "#B0B6BA"]),

@@ -50,7 +50,7 @@ export const winter = () => { const m = month(); return m >= 10 || m <= 2; };
 /** LOW: a small thing at town-local (x, z) that nobody can make out from r metres isn't drawn from there (→ the object). */
 export function farOff(o, x, z, r) { if (tier() === "low") C.far.push({ o, x, z, r }); return o; }
 /** A collider at town-local (x, z). */
-export function solid(x, z, r, kind = "wall") { const w = toWorld(x, z); return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind }) : null; }
+export function solid(x, z, r, kind = "wall", tall = false) { const w = toWorld(x, z); return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind, tall }) : null; }          // (tall: a wall for the lens too, however small its circles)
 /** Her place in the town's frame, on foot in Coney Island — else null. */
 export function herLocal() { const p = here() && ctx.foot && ctx.foot.active && ctx.foot.pos; return p ? toLocal(p.x, p.z) : null; }
 
@@ -59,7 +59,7 @@ function kitOf(def, plot, group) {
     const K = {
         group, plot, dist: 1e9, owned: [], walls: [],
         own(x) { K.owned.push(x); return x; },
-        solid(x, z, r, kind) { const p = plotToTown(plot, x, z), c = solid(p.x, p.z, r, kind); if (c) K.walls.push(c); return c; },
+        solid(x, z, r, kind, tall) { const p = plotToTown(plot, x, z), c = solid(p.x, p.z, r, kind, tall); if (c) K.walls.push(c); return c; },
         toWorld(x, z) { const p = plotToTown(plot, x, z); return toWorld(p.x, p.z); },
         heading: (h = 0) => h + plot.h,
         her() { const p = herLocal(); if (!p) return null; const dx = p.x - plot.x, dz = p.z - plot.z, c = Math.cos(plot.h), s = Math.sin(plot.h); return { x: dx * c - dz * s, z: dx * s + dz * c }; },

@@ -41,7 +41,7 @@ function buildFront(group) {
     board([HE, NAME.toUpperCase()], 5.4, 1.2, 0.4, 4.22, 0.04, { bg: "#1A6E78", fg: ["#FFF6DF", "#FFE2A0"], font: 130, sizes: [1, 0.8], border: "#F3EBDD" });
     board(["MENU:", "NO."], 0.75, 1.0, 1.75, 0.55, 0.62, { bg: "#26332B", fg: ["#FFF6DF", "#FFD54F"], font: 330, sizes: [0.9, 1.1], border: "#8D5A33" }, -0.16);
     const lit = new Patches(); lit.front({ x: F.x, z: F.z + 0.1, nx: 0, nz: 1, ux: 1, uz: 0, w: 7.5, d: 4.2, k: 1 }); W.spill = lit.build(group, { y: 0.085 });
-    for (let x = -4.4; x <= 4.4; x += 1.1) if (Math.abs(x) > 1) solid(F.x + x, F.z - 0.75, 0.75, "wall"); solid(F.x, F.z - 1.3, 0.9, "wall");
+    for (let x = -4.4; x <= 4.4; x += 1.1) if (Math.abs(x) > 1) solid(F.x + x, F.z - 0.75, 0.75, "wall", true); solid(F.x, F.z - 1.3, 0.9, "wall");
     W.door = toWorld(F.x, F.z + 0.35, {}); const o = toWorld(F.x, F.z + 1.35, {}), n = toWorld(F.x, F.z + 2.35, {}); W.out = { x: o.x, z: o.z, h: Math.atan2(n.x - o.x, n.z - o.z) };
     return { tick() { const n1 = (ctx.atmos && ctx.atmos.night) || 0, open = !shut(); glowMat.emissiveIntensity = open ? 0.15 + n1 * 0.75 : 0; if (W.spill && W.spill.visible != null) W.spill.visible = open && n1 > 0.15; }, dispose() { W.door = null; W.glow = W.spill = null; for (const x of own) x.dispose(); } };
 }
