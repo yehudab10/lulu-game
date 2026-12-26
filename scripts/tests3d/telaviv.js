@@ -43,6 +43,17 @@ module.exports = {
     t.check("the code-built pieces are up", (await g(`ctx.telaviv.built`)).includes("streets"), JSON.stringify(await g(`ctx.telaviv.built`)));
     const look = await g(`(() => { const D = ctx.town.debug, T = D.S.T; return { stops: T.stops.length, parked: T.pcars.length, stores: T.stores.length, fronts: T.fronts.length, homes: T.homes.length, scale: T.signs.scale }; })()`);
     t.check("no cars, no parked cars, no stop signs; no US storefront states / FOR LEASE fronts", look.stops === 0 && look.parked === 0 && look.homes === 0 && look.stores === 0 && look.fronts === 0 && look.scale >= 0.5, JSON.stringify(look));
+    // she stays in the town: past the end of a street she used to walk on without end
+    {
+      const walk = async (x, z, a, b, n) => {
+        await g(`(() => { const F = ctx.foot.debug.F, at = ctx.town.debug.world(${x}, ${z}); window.__was = window.__was || [F.pos.x, F.pos.z]; F.pos.set(at.x, 0, at.z); return true; })()`); await t.frames(2);
+        for (let i = 0; i < n; i++) { await g(`(ctx.foot.debug.F.pos.x += ${a} * 0.4, ctx.foot.debug.F.pos.z += ${b} * 0.4, true)`); await t.frames(1); }
+        return g(`(() => { const F = ctx.foot.debug.F, l = ctx.town.debug.local(F.pos.x, F.pos.z); return [+l.x.toFixed(1), +l.z.toFixed(1)]; })()`);
+      };
+      const far = [await walk(-240, -40, -1, 0, 260), await walk(110, -330, 0, -1, 260)];
+      t.check("past the ends of the streets she stops within 60 m", far[0][0] > -312 && far[1][1] > -406, JSON.stringify(far));
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(window.__was[0], 0, window.__was[1]); return true; })()`); await t.frames(4);
+    }
     const bh = await t.L(`import("./js/models.js").then(m => { const def = __lulu3d.ctx.town.def, keys = ["tlv_b3", "tlv_b4", "tlv_b4a", "tlv_sea8", "tlv_sea6", "tlv_upper"], mats = k => { const n = new Set(); m.models[k] && m.models[k].traverse(o => o.material && n.add(o.material.name)); return [...n]; };
       return { fill: def.faceKinds.bauhaus.fill, upper: def.upper.town_mw_store.key, pave: !!def.paveToFronts, solar: !!def.solar,
         ok: keys.every(k => { const n = mats(k); return n.includes("Tank") && n.includes("Panel") && n.includes("Window") && !n.includes("TankWood") && !n.includes("TankRoof") && !n.includes("FireEscape"); }) }; })`);

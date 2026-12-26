@@ -172,6 +172,8 @@ export default {
     water: [],
     woods: [],
     // the city beyond: stone blocks with solar heaters (gaps where the tram runs out west)
+    // (past the ends of the streets she stops; the Old City + the plaza lie beyond Yaffo's: ctx.town.edgeAt)
+    edge: 50, open: [{ x0: -80, x1: 80, z0: 240, z1: 480 }],
     skyline: [
         [-150, -285, -150, 250], [160, -110, 160, 250], [-140, -290, -14, -290], [14, -290, 150, -290], [44, -232, 44, -290],
     ],

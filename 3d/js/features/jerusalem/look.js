@@ -32,6 +32,8 @@ export function buildLook(group) {
     const FS = [0, 1, 2, 3].map(() => new Parts()), sec = (x, z) => FS[(x < 0 ? 0 : 1) + (z < 60 ? 0 : 2)];
     const F = { box: (...a) => sec(a[3], a[5]).box(...a), sphere: (...a) => sec(a[1], a[3]).sphere(...a), cyl: (...a) => sec(a[3], a[5]).cyl(...a) };
     beyond(F, n);
+    // (the terraces behind the corner of Strauss + HaNevi'im: she walked round the last house and into them)
+    for (const [x0, z0, x1, z1] of [[122, -121.6, 156, -121.6], [156, -121.6, 156, -152]]) { const m = Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.6); for (let i = 0; i <= m; i++) solid(x0 + (x1 - x0) * i / m, z0 + (z1 - z0) * i / m, 1.1, "wall"); }
     hills(F, n);
     LK.stats = { n, tris: Math.round(P.tris + G.tris), far: Math.round(FS.reduce((s, p) => s + p.tris, 0)) };
     for (const p of FS) for (const k in p.lists) p.lists[k] = p.lists[k].map(g => facing(g, SEEN)).filter(g => g.attributes.position.count);      // (the far side of a far house)
