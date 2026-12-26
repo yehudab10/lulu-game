@@ -284,7 +284,10 @@ async function script(f, data) {
             scene = tactic.scene ? tactic.scene(outcome) : pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));
         }
     }
-    for (const [who, text] of scene.lines) {
+    // (he already said why, and had her papers — data.beat: not from the top again)
+    const AGAIN = data.beat && data.beat.length ? { "Know why I pulled you over?": "And do you know what ELSE you did?", "License and registration.": "Anything to say for yourself?" } : {};
+    for (const [who, line0] of scene.lines) {
+        const text = AGAIN[line0] || line0;
         st.talking = who === "cop";
         await line(f, who, text, { auto: COP_LINE_DUR + text.length / 55 });
     }

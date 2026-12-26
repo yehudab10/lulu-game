@@ -66,10 +66,12 @@ module.exports = {
       const lines = sourceLines();
       const r = await L(`import("./js/core/showit.js").then(m => { const RX = ${RXS}; const L = ${JSON.stringify(lines)};
         const bad = L.map(l => m.parse(l).text).filter(s => RX.test(s));
+        const dots = L.map(l => m.parse(l)).filter(p => /[a-z)]\\.\\.(?!\\.)/i.test(p.text) && !/[a-z)]\\.\\.(?!\\.)/i.test(p.raw)).map(p => p.text);
         const empty = L.filter(l => !m.parse(l).text.trim());
         const cov = m.coverage(L);
-        return { n: L.length, bad: bad.slice(0, 5), nBad: bad.length, empty: empty.slice(0, 3), dirs: cov.dirs, known: cov.known, unk: cov.unknown.slice(0, 12) }; })`);
+        return { n: L.length, bad: bad.slice(0, 5), dots: dots.slice(0, 5), nBad: bad.length, empty: empty.slice(0, 3), dirs: cov.dirs, known: cov.known, unk: cov.unknown.slice(0, 12) }; })`);
       t.check(`no line of the ${r.n} with a direction ever shows a *…* (${r.dirs} directions)`, r.n > 300 && r.nBad === 0, JSON.stringify(r.bad));
+      t.check("…and none keeps the direction's own full stop (“stamping it.. That's”)", r.dots.length === 0, JSON.stringify(r.dots));
       t.check("…and none is shown empty (a direction-only line is a drawn \"…\")", r.empty.length === 0, JSON.stringify(r.empty));
       const pct = r.known / Math.max(1, r.dirs);
       t.check(`≥ 90 % of the directions are known by verb / sound / manner / label (${(pct * 100).toFixed(1)} %)`, pct >= 0.9, JSON.stringify(r.unk));

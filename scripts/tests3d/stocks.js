@@ -35,11 +35,14 @@ module.exports = {
       const r = await g(`(async () => { const S = ctx.stocks; ${D}.FORCE.open = true; const before = S.buy("STICKR", 1, { practice: true }).why;
         const said = [], picks = [0, 0, 0, 0, 0, 99]; const rt = { say: async (w, x) => { said.push(x); }, choose: async (w, x, o) => { said.push("? " + x + " [" + o.join(" | ") + "]"); return picks.shift(); } };
         await S.broker.desk(rt, "Mendy");
-        return { before, said, h: S.holdings(true), acc: S.accounts() }; })()`);
+        // (at Nickel & Dime the man at the desk himself is handed over: he was called "[object Object]")
+        const names = []; await S.broker.desk({ say: async w => { names.push(w); }, choose: async w => { names.push(w); return 99; } }, { name: "Mendy Gelbart (your broker)", p: {} });
+        return { names, before, said, h: S.holdings(true), acc: S.accounts() }; })()`);
       const all = r.said.join("\n");
       t.check(`before an account an order says "account" (${r.before})`, r.before === "account");
       t.check("Mendy explains it in three sentences and says it's not advice", /slice of a company/.test(all) && /how I eat/.test(all) && /not advice|Not your adviser/i.test(all), all.slice(0, 600));
       t.check("practice (to learn) and a real account are both offered, side by side", /\[📝 A practice account[^\]]*\| 🪙 A real account/.test(all));
+      t.check(`handed the person at the desk, the box says his name (${r.names[0]})`, r.names.length > 0 && r.names.every(n => /Mendy/.test(n)));
       t.check("he prices the order and asks again before it happens", /plus my \d+ — that's \d+ practice coins\. Sure\?/.test(all));
       t.check(`→ 1 Gold Star in paper shares, ${r.h.cash} practice coins left, a practice account only`, r.acc.practice && !r.acc.real && r.h.rows.length === 1 && r.h.rows[0].t === "STICKR" && r.h.cash < 1000, JSON.stringify(r.h));
       t.check("the wallet is untouched by practice", (await coins()) === 1000);

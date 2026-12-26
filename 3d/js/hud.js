@@ -231,7 +231,7 @@ function dockSign(s) {
     if (hit(0, 0)) {
         // just under the sign it covers (the plaque stays centred, the board stays readable), if that's still the top half…
         const under = Math.max(...px.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 4).map(q => q.b)) + 8 - r.top;
-        if (r.bottom + under < H * 0.5 && !hit(0, under)) dy = under;
+        if (r.bottom + under < H * (H > W ? 0.42 : 0.5) && !hit(0, under)) dy = under;      // (upright her head is there: it lay over her face in the Kumquat store)
         else {      // …else sideways, to whichever side has room
             // (beside the hearts / the coins and the phone button, never on them)
             const by = [...document.querySelectorAll("#hud .hud-tl .pill, #phoneBtn, #pauseBtn, #radioBtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(q => q.bottom > r.top - 4 && q.top < r.bottom + 4);
