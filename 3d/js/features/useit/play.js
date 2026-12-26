@@ -22,16 +22,19 @@ const say = (o, text, dur = 2.4) => { if (o && ctx.foot.say) ctx.foot.say(o, tex
 const first = (id, text) => { if (ctx.earn && ctx.earn.first) ctx.earn.first(id, text); };
 const SAVE = store("useitPlay", { hopBest: 0, ftBest: 0, pumpTip: 0 });
 // where each town has what: a spot (ctx.town.spot, world, with its axes) + u along the face, b back from the sidewalk
+// (side: the yard is the narrow strip beside the building, so the 10.4 m of it run back from the street and it looks at the side
+//  street. Along the front it lay across that street's whole sidewalk, its edge on the roadway, in both towns. wall: how far behind the swings the building begins)
 const SITES = {
-    lakewood: { yard: { spot: "yeshiva", u: -22, b: 9 }, court: { spot: "buses", u: 54, b: 11 } },
-    midwood: { yard: { spot: "school", u: -27, b: 9 }, hop: 3 },
+    lakewood: { yard: { spot: "yeshiva", u: -18.4, b: 10.7, side: true, wall: 2.9 }, court: { spot: "buses", u: 54, b: 11 } },
+    midwood: { yard: { spot: "school", u: -20.5, b: 10.7, side: true, wall: 5 }, hop: 3 },
 };
 // seat ids other screens get (ctx.foot.pose 11; 0–4095): swings 3800 + town × 4 + i, see-saw ends 3810 + town × 2 + end
 const TOWN_I = { lakewood: 0, midwood: 1 };
 
 // ── the frame: a site's point → world, and its build axes (x along the face, z toward the street) ──
-function frame(sp, u, b) {
+function frame(sp, u, b, side) {
     const s = (sp.ux * sp.nz - sp.uz * sp.nx) >= 0 ? 1 : -1;        // (is the face's u the group's +x or −x?)
+    if (side) return { x: sp.x + sp.ux * u - sp.nx * b, z: sp.z + sp.uz * u - sp.nz * b, rot: Math.atan2(-sp.ux, -sp.uz), s: -s, sp };          // (the swings toward the front)
     return { x: sp.x + sp.ux * u - sp.nx * b, z: sp.z + sp.uz * u - sp.nz * b, rot: Math.atan2(sp.nx, sp.nz), s, sp };
 }
 /** A point in a site's own frame (lx along the face, lz toward the street) → world. */
@@ -66,7 +69,7 @@ function buildYard(root, F, ti) {
     const M = mats(), g = new THREE.Group();
     g.position.set(F.x, 0, F.z); g.rotation.y = F.rot;
     const X = v => v * F.s;
-    // (centred on the site: the swings at x −3, the see-saw at +3 — 10.4 m in all, clear of the corner and the building)
+    // (centred on the site: the swings at x −3, the see-saw at +3 — 10.4 m in all)
     const pad = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.04, 5.0), M.mulch); pad.position.set(0, 0.02, 0); pad.receiveShadow = true; g.add(pad);
     // the A-frames + the top bar
     for (const sx of [-2.3, 2.3]) for (const sz of [-0.7, 0.7]) { const l = cyl(g, M.steel, 0.05, 2.5, X(SWX + sx), 1.2, sz * 0.5); l.rotation.x = sz > 0 ? 0.28 : -0.28; }
@@ -168,6 +171,17 @@ function buildHops(root) {
 }
 on("room:mem", e => { for (const hp of P.hops) if (e && e.room === hp.room && e.key === "best") { hp.best = e.data || null; chalk(hp); } });
 
+/** A town's block is solid behind its lot line (town/build.js: an unseen ring); the yard is open to the side street, and its
+ *  other sides are the building and a row at the back: she walks in and out the way she sees it. Once per built town. */
+const YARD = 7.4;
+function openYard(F, wall) {
+    const T = ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T; if (!T || !T.colliders || T.yardOpen) return; T.yardOpen = true;
+    const c = Math.cos(F.rot), n = Math.sin(F.rot);
+    for (const k of T.colliders) { if (k.kind !== "house") continue; const dx = k.x - F.x, dz = k.z - F.z, lx = (dx * c - dz * n) * F.s, lz = dx * n + dz * c; if (Math.abs(lx) < YARD && lz > 0 && lz < 5) k.off = true; }
+    const add = (lx, lz) => { const w = at(F, lx, lz); ctx.town.addCollider({ x: w.x, z: w.z, r: 1.25, kind: "house" }); }, deep = lx => { const w = at(F, lx, 0); return -((w.x - F.x) * F.sp.nx + (w.z - F.z) * F.sp.nz); }, back = deep(1) > 0 ? 1 : -1;
+    for (let lx = -YARD - 1.2; lx <= YARD + 1.3; lx += 2) add(lx, -wall - 1.2);
+    for (let lz = -wall; lz < 4; lz += 2) add(back * (YARD + 0.1), lz);
+}
 function ensure() {
     const id = ctx.town && ctx.town.active && ctx.town.spot && ctx.town.id;
     if (!id || !SITES[id] || !ctx.enabled("useit")) { if (P.group) drop(); return false; }
@@ -175,7 +189,7 @@ function ensure() {
     drop();
     const S = SITES[id], root = new THREE.Group(); root.name = "useit_play";
     const ti = TOWN_I[id] || 0;
-    if (S.yard) { const sp = ctx.town.spot(S.yard.spot); if (sp && sp.ux != null) { const F = frame(sp, S.yard.u, S.yard.b), y = buildYard(root, F, ti); P.yardF = F; P.swings = y.swings; P.saw = y.saw; } }
+    if (S.yard) { const sp = ctx.town.spot(S.yard.spot); if (sp && sp.ux != null) { const F = frame(sp, S.yard.u, S.yard.b, S.yard.side), y = buildYard(root, F, ti); if (S.yard.side) openYard(F, S.yard.wall); P.yardF = F; P.swings = y.swings; P.saw = y.saw; } }
     if (S.court) { const sp = ctx.town.spot(S.court.spot); if (sp && sp.ux != null) { const F = frame(sp, S.court.u, S.court.b); P.court = Object.assign(buildCourt(root, F), { F }); } }
     if (S.hop) P.hops = buildHops(root);
     ctx.scene.add(root); oneDraw(root);          // (swings, see-saw, hoop, hopscotch: one draw — core/onedraw.js)
