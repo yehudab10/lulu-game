@@ -45,6 +45,8 @@ css("journey-phone", `
 @keyframes jphOut { to { transform: translateX(-120%); opacity: 0; } }
 @keyframes jphBuzz { 0%, 60%, 100% { transform: none; } 65% { transform: translateX(-3px) rotate(-1deg); } 75% { transform: translateX(3px) rotate(1deg); } 85% { transform: translateX(-2px); } }
 @keyframes jphWave { from { transform: scale(1); opacity: 1; } to { transform: scale(1.45); opacity: 0; } }
+/* (a small phone on its side: Ima's call lay over the car she steers) */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) { .jphone { width: min(340px, 39vw); padding: 8px 10px 8px 8px; gap: 9px; } .jphone .av { width: 44px; height: 44px; font-size: 25px; } .jphone .nm, .jphone .ln { font-size: 14px; } .jphone .sub { font-size: 12px; } }
 body.tv .jphone { width: min(560px, 40vw); padding: 14px 18px; } body.tv .jphone .av { width: 76px; height: 76px; font-size: 44px; }
 body.tv .jphone .nm { font-size: 22px; } body.tv .jphone .ln { font-size: 24px; } body.tv .jphone .sub { font-size: 18px; } body.tv .jtext { font-size: 22px; max-width: 520px; }
 `);

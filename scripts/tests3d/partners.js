@@ -209,6 +209,11 @@ async function body(t, guests) {
     if (await p.until(`${CR}.debug.cell().includes(${JSON.stringify(other)})`, `${p.label}: sees the partner in the cell`, 60000)) t.check(`${p.label}: the partner is drawn in HER cell`, true);
   }
   t.check("the cell card names the cellmate", /Latke Legend/.test(await t.L(`(document.querySelector("#lawCrew") || {}).textContent || ""`)), await t.L(`(document.querySelector("#lawCrew") || {}).textContent || ""`));
+  // two of them talking at once: both read, or the older one waits (the newer lay across it)
+  { const lap = await t.L(`import("./js/features/law/ui.js").then(async U => { const c = __lulu3d.ctx, cam = (c.view && c.view.camera) || c.camera, mate = cam.position.clone(); { const f = cam.position.clone(); cam.getWorldDirection(f); mate.addScaledVector(f, 5); mate.y -= 2; } U.bubble("t:old", mate, "Tammy still owes me for the dreidel. With interest. Compound.", { who: "CELLMATE", y: 2, sec: 9 }); U.bubble("t:new", mate, "This is all your fault. All of it. Every bit.", { who: "SOMEBODY", y: 2.05, sec: 9 });
+      for (let i = 0; i < 12; i++) await new Promise(r => requestAnimationFrame(r)); const all = [...document.querySelectorAll("#lawUI .law-bubble")].filter(e => /dreidel|Every bit/.test(e.textContent)).map(e => ({ r: e.getBoundingClientRect(), seen: getComputedStyle(e).visibility !== "hidden" }));
+      const V = all.filter(q => q.seen), hit = V.length === 2 && V[0].r.left < V[1].r.right && V[1].r.left < V[0].r.right && V[0].r.top < V[1].r.bottom && V[1].r.top < V[0].r.bottom; U.clearBubbles(); return { n: all.length, seen: V.length, hit }; })`);
+    t.check("two talk at once in the cell: no line lies across another", lap.n === 2 && lap.seen >= 1 && !lap.hit, JSON.stringify(lap)); }
   await t.shot("same-cell-host");
   await A.page.screenshot({ path: path.join(__dirname, "..", "..", "smoke-shots", "partners-same-cell-guest.png") }).catch(() => { });
   // an emote in the cell: the guest waves → the host's screen shows it on her partner
