@@ -24,6 +24,8 @@ presses anything at the wrong moment, and the game's own test stories played aga
 14. Fabio's salon: once in the chair there was no way out without a new style and color, and her own hair was gone for good. "Not today" (and Back) lets her out with the hair she came with (`cameos/salon.js`; `cameos`).
 15. Dina's bedroom on a phone: no ❚❚ (her run and her cookie game have it), so no settings and no way out in sight, and the door is off an upright picture. The button stands in the gap that was left for it (`dina/home.js`; new test `dinaroompause`).
 16. ⏭ SKIP was 32 px tall for a finger: 44 now (`core/skip.js`).
+17. Court on a small upright phone: the JURY MOOD card lay across the verdict ("GUILTY, FINED"). The verdict stands under it (`law/ui.js › --under-meter`; new test `courtphone`).
+18. The thumb that points at a button on the street went on tapping at the courtroom's empty floor after an arrest: it goes with any change of scene (`core/coach.js`; `courtphone`).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
@@ -138,7 +140,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | landmarks | 1 of its stories replayed with interruptions, nothing broke |
 | lanes | 1 of its stories replayed with interruptions, nothing broke |
 | latelulu | 1 of its stories replayed with interruptions, nothing broke |
-| law | 1 of its stories replayed with interruptions, nothing broke |
+| law | 1 of its stories replayed with interruptions, nothing broke; arrest, booking, cell, lock and court by finger at 375x667: 17, 18, fixed |
 | life | 1 of its stories replayed with interruptions, nothing broke |
 | looktest | 1 of its stories replayed with interruptions, nothing broke |
 | lottery | 1 of its stories replayed with interruptions, nothing broke |
@@ -208,9 +210,9 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | town | 1 of its stories replayed with interruptions, nothing broke |
 | trade | 1 of its stories replayed with interruptions, nothing broke |
 | underworld | 1 of its stories replayed with interruptions, nothing broke |
-| unstuck | 1 of its stories replayed with interruptions, nothing broke; the card between two places, fixed (4) |
+| unstuck | 2 of its stories replayed with interruptions, nothing broke; the card between two places, fixed (4) |
 | usables | 2 of its stories replayed with interruptions, nothing broke |
-| useit | 1 of its stories replayed with interruptions, nothing broke |
+| useit | 2 of its stories replayed with interruptions, nothing broke |
 | vanish | 7 of its stories replayed with interruptions, nothing broke |
 | wallst | 1 of its stories replayed with interruptions, nothing broke |
 | weave | 1 of its stories replayed with interruptions, nothing broke |
