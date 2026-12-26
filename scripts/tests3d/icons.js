@@ -212,5 +212,10 @@ module.exports = {
       window.__corner = { drawn: m.PS.drawn - n0, off: +(off / 1600).toFixed(2) }; }); }); return true; })`);
     await t.until(`!!window.__corner`, "a frame, then a face", 8000); const corner = await t.L(`window.__corner || {}`);
     t.check("🗨️ a portrait taken after the frame leaves no big face in the corner of the screen", corner.drawn === 1 && corner.off < 0.05, JSON.stringify(corner));
+    // …and one taken between two frames, when the next would not draw (a paused picture, shaders on their way): that frame draws, or the whole screen is sky-blue until something does
+    const next = await t.L(`Promise.all([import("./js/core/portrait.js"), import("./js/core/testclock.js")]).then(([m, K]) => new Promise(done => { const { ctx } = window.__lulu3d, rt = window.__interiors.room, I = ctx.renderer.info.render, every = K.TC.every; K.TC.every = 1e6;
+      setTimeout(() => { const n0 = m.PS.drawn; try { performance.now = (f => () => f.call(performance) + 6e4)(performance.now); m.portrait("Lulu", { person: rt.lulu }); delete performance.now; } catch (e) { return done({ err: String(e) }); } const f0 = I.frame, g0 = ctx.frames, t0 = Date.now();
+        const look = () => { if (ctx.frames - g0 < 3 && Date.now() - t0 < 8000) return requestAnimationFrame(look); K.TC.every = every; done({ face: m.PS.drawn - n0, frames: ctx.frames - g0, draws: I.frame - f0 }); }; look(); }, 60); }))`);
+    t.check("🗨️ …and one taken between two frames is painted over by the very next", next.face === 1 && next.frames >= 1 && next.draws >= 1, JSON.stringify(next));
   },
 };
