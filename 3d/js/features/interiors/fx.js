@@ -439,7 +439,9 @@ export class Bubbles {
                 for (const dx of [0, mx0, -mx0]) { const c = ceilAt(dx); if (c > ceil + 0.01) { ceil = c; baseX = dx; } }
                 const room = ceil - top - 0.015;
                 // (ci/polish3: down to 0.6 — a close upright shot has little room over his head, and the bubble went on his face)
-                const k = Math.min(b.tight || 1, room > 0 && room < 2 * full ? Math.max(0.6, room / (2 * full)) : 1);
+                // (…and never under ~20 px a line, its air and tail included = letters of 8 px: far away already, "No dogs! Health department!" came out 6 px tall on a phone; it goes beside him instead)
+                const line = full * (typeof innerHeight === "number" ? innerHeight : 800) / Math.max(1, b.h / (b.w * 0.2)), least = Math.max(0.6, Math.min(1, 20 / Math.max(1, line)));
+                const k = Math.min(b.tight ? Math.max(b.tight, least) : 1, room > 0 && room < 2 * full ? Math.max(least, room / (2 * full)) : 1);
                 if (Math.abs(k - (b.shrink || 1)) > 0.03) { b.sp.scale.multiplyScalar(k / (b.shrink || 1)); halfW *= k / (b.shrink || 1); halfH *= k / (b.shrink || 1); b.shrink = k; }
                 // (its tail on the top of his head: never lower than that, never above the ceiling)
                 if (cy - halfH < top) base = Math.min(top + halfH - cy, Math.max(0, ceil - halfH - cy));
