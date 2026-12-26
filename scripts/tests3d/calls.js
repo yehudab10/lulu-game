@@ -155,6 +155,10 @@ module.exports = {
       await t.until(`!!__lulu3d.ctx.community.help`, "chaverim coming (lot)", 48000);
       t.check("…Chaverim drive across the lot to her", await t.until(`__lulu3d.state === "communityScene"`, "lot scene", 120000), await g(`JSON.stringify(${C}.vehicles.map(v => [v.org, v.mode, Math.round(Math.hypot(v.x - ctx.car.pos.x, v.z - ctx.car.pos.z))]))`));
       await t.shot("chaverim-lot");
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); let seen = 0, off = 0;
+        for (let i = 0; i < 26 && await t.L(`__lulu3d.state`) === "communityScene"; i++) { await t.frames(10); if (i < 6) continue;
+          const q = await g(`(() => { let who = null; ctx.scene.traverse(o => { if (!who && o.visible && o.userData && o.userData.personKey && !/lulu/i.test(o.userData.personKey) && Math.hypot(o.position.x - ctx.car.pos.x, o.position.z - ctx.car.pos.z) < 4) who = o; }); if (!who) return null; const v = who.position.clone(); v.y = 1.2; v.project(ctx.camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; })()`); if (q) Math.abs(q[0]) < 0.95 && Math.abs(q[1]) < 0.95 ? seen++ : off++; }
+        t.check("upright: the volunteer is in the picture while he works on her car", seen > 3 && off === 0, JSON.stringify([seen, off])); await t.page.setViewportSize(v0); }
       await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.community.help`, "scene over", 72000);
       t.check("…fixed: +❤️", await g(`ctx.G.hearts`) === 2, String(await g(`ctx.G.hearts`)));
     });
