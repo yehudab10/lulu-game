@@ -145,6 +145,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 112. In the cell the lock on the gate hung right across her face (`law/jail.js` cellShot).
 113. The save code on a phone's side: three buttons one over the other lay on its own line of text. One row (`meta/style.js`).
 114. ⚙️ › Your name on a phone's side: Back was under the edge of the card. Two columns (`accounts/ui.js`).
+115. Driving with things in her pockets on a phone's side (controller): the chips lay on the station's name and the pad's key, and the news lines lay under the chips (`hud.js` fitHud / toastsClear).
+116. The bank's card on a phone's side: "Withdraw all" and Done stood alone on a second row. One row (`bank/ui.js`).
+117. The title's drawers with a controller on an upright phone: "Scrap…" (`style3d.css`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
