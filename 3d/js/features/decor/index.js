@@ -18,7 +18,7 @@
 // THE RULES: a coin SINK only (AGENTS golden rule 5). Buying spends from the shared wallet (`wallet.spend`, which
 // never goes below 0); everything bought is hers for good and swapping between owned things is free; nothing
 // here pays coins, refunds or resells. Themed SETS (data.js) are only noticed — a banner + a scrapbook stat.
-// Personal: in a 🎉 party nothing is sold and nothing is moved (your decorations still show outside on your own
+// Personal: in a 🎉 party's game (not beside friends on her own run) nothing is sold and nothing is moved (your decorations still show outside on your own
 // screen). With friends in 🌍 Free Roam the house is a place to HANG OUT (features/together): ✋ GO INSIDE works,
 // and the first friend through the door hosts the visit — whoever comes in after sees THAT friend's decorations
 // (d.x.dc, published by everyone inside) and the friends inside see each other. Looking only: no picker, no
@@ -63,8 +63,8 @@ export function placed(slot) {
     const id = S.placed[slot];
     return id && optOf(s, id) && owns(slot, id) ? id : s.opts[0].id;
 }
-/** Decorating is personal: never in a 🎉 party. */
-export function allowed() { return !(ctx.party && ctx.party.active) && (!ctx.G || ctx.G.mode !== "party"); }
+/** Decorating is personal: never in the middle of a 🎉 party's game. (With friends on her own run it's her own home as ever: she couldn't buy a lamp for it while a friend was in the group.) */
+export function allowed() { return !(ctx.party && ctx.party.active && !(ctx.group && ctx.group.roaming)) && (!ctx.G || ctx.G.mode !== "party"); }
 /** Going inside: solo, or with friends in 🌍 Free Roam (a visit — features/together shares the room). */
 export function canEnter() {
     if (allowed()) return true;
