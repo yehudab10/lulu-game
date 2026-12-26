@@ -584,7 +584,7 @@ function updateBail(dv, dt, F) {
         dv.rx = lerp(dv.rx0, dv.rx1, k);
         dv.y = lerp(0.35, BODY, k);
         p.update(dt, { sit: k < 0.6 });
-        if (k >= 1) { dv.phase = "shake"; dv.t0 = dv.t; o.rotation.x = 0; }
+        if (k >= 1) { dv.phase = "shake"; dv.t0 = dv.t; dv.rx = 0; }          // (whole turns counted out: walking eases her tilt back to 0, and she spun three times through the road)
     } else {
         const k = (dv.t - dv.t0) / 0.5;
         o.rotation.z = Math.sin(k * 14) * 0.1 * (1 - k);

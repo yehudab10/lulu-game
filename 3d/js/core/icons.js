@@ -270,7 +270,8 @@ export const EMOJI = {
 // (longest first, so "🚶‍♀️" wins over "🚶")
 const EMOJI_KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length);
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const EMOJI_RE = new RegExp("(" + EMOJI_KEYS.map(esc).join("|") + ")\\uFE0F?", "gu");
+// (+ a man / woman joined on to one of them — "💇‍♂️": the whole of it is swapped, or its ♂ stayed behind as a sign of its own)
+const EMOJI_RE = new RegExp("(" + EMOJI_KEYS.map(esc).join("|") + ")\\uFE0F?(?:\\u200D[\\u2640\\u2642]\\uFE0F?)?", "gu");
 
 // ── the CSS every icon needs (once, on first use) ────────────────────────────────────────────────────────────
 const CSS = `
