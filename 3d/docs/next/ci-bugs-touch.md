@@ -76,6 +76,12 @@ presses anything at the wrong moment, and the game's own test stories played aga
 66. In the middle of something in a room (a film, a mirror, a lane of bowling) LEAVE was shown and did nothing, now and then right under the button that does ("GET UP"). There only that thing's own way out is shown (`interiors/engine.js › canLeave`; check in `waysout`).
 67. A dog of hers lay down before the closet's mirror, over the shoes and tights she was choosing: it waits outside the picture (`pets/rooms.js`; check in `clothes`).
 68. Hanging a picture on a phone: the stick stood under the buttons (it was meant to be hidden; the rule had a wrong name) (`gallery/hang.js`; check in `gallery`).
+69. Signing or arguing at the insurance window on a phone upright: "Hold to sign" lay on the stick, which does nothing there: the stick is put away while the paper is on the counter (`insure/window2.js`; check in `insure`, red on the old game).
+70. Driving on a phone held sideways with many chips on the left: Lulu's line could land on the stick (once the chips reached down past its top, the stick no longer counted as in the way) (`hud.js › dockSpot`; check in `artpass`).
+71. A shop counter on a phone held sideways: what the thing does was squeezed into a column 85 px wide, its end cut off under the buttons, beside half an empty card. It has the whole width under the tiles now, and the card is lower, so more of the room shows (`shops/card.js`; check in `market`).
+72. The swan boat in the Late Lulu story, phone upright: the words she presses to fall in lay on the stick she steers with, so steering could tip the boat too early. They stand above the stick (`latelulu/swan.js`; check in `latelulu`).
+73. The insurer's visit in the same story: LEAVE peeked out from under his words between two questions (`latelulu/rooms.js`).
+74. The stock exchange: "Go up to the visitors' gallery", "Up you come!", and she stayed at the foot of the steps. She calls up to it and is answered from above, as it always was (`wallst/exchange.js`; words only).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 

@@ -695,7 +695,7 @@ export function dockSpot(w, h) {
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
     let bottom = W > Hh ? Hh : c.y0 * Hh;                       // upright: above the window; on its side: the left column
     for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn", "#metaTutBox > *"]) for (const o of document.querySelectorAll(sel)) {
-        if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6 && r.top > top) bottom = Math.min(bottom, r.top - 6); }
+        if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6 && r.bottom > top) bottom = Math.min(bottom, r.top - 6); }      // (r.top > top: with a tall left stack the stick was no longer in the way, and her line lay on it)
     if (W > Hh && x + w > c.x0 * W) return null;                 // (too wide for the left column)
     return top + h <= bottom ? { x, y: Math.round(top) } : null;
 }

@@ -165,6 +165,12 @@ css("shops-card-look", `
   .shops-card .dp-opt > i .ic.ic-garment { width: 30px; height: 30px; }
   .sp-feat .dp-desc { font-size: 11px; line-height: 1.25; }
 }
+/* …with one row of tiles, what the thing DOES gets the whole width under them (it stood in an 85 px column beside half an empty card, its end cut off) */
+@media (max-height: 460px) and (min-width: 561px) {
+  .shops-card:not(.closet-card):not(.cc-card):not(.pst-card) .sp-main:not(:has(.dp-opt:nth-child(7))) > .sp-feat { display: contents; }
+  .shops-card:not(.closet-card):not(.cc-card):not(.pst-card) .sp-main:not(:has(.dp-opt:nth-child(7))) > .dp-row { grid-row: 1; }
+  .shops-card:not(.closet-card):not(.cc-card):not(.pst-card) .sp-main:not(:has(.dp-opt:nth-child(7))) > .sp-feat > .dp-desc { grid-column: 1 / -1; text-align: left; font-size: 13px; line-height: 1.45; padding: 2px 2px 4px; }
+}
 body.tv .sp-main { grid-template-columns: 220px minmax(0, 1fr); } body.tv .sp-hero { width: 210px; height: 180px; } body.tv .sp-hero .ic, body.tv .sp-hero svg { width: 120px; height: 120px; }
 body.tv .shops-card .dp-opt i.sp-img { width: 84px; height: 72px; } body.tv .shops-card .dp-opt b { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .sp-hero.swap > * { animation: none; } }
