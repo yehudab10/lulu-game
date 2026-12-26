@@ -110,6 +110,8 @@ module.exports = {
       await t.until(`__lulu3d.state === "playing"`, "she rolls out the far end", 40000);
       await t.frames(4);
       await t.shot("paint-out");
+      const lens = await g(`(() => { const c = ctx.camera.position, n = ctx.world.road.nearest(c.x, c.z, window.__gar.s + 10, {}); return { ds: n.s - window.__gar.s, d: n.d }; })()`);
+      t.check("…and the camera behind her is out of the booth too", lens.ds > 8.2 || lens.d < 8, JSON.stringify(lens));
       t.check("Paint & Pray: the heat's gone", await g(`!ctx.law.chasing && !ctx.law.fugitive`));
       t.check("…new colour on the car", await g(`!!ctx.streets.paint.color`));
       t.check("…the tyres are fixed", await g(`!ctx.streets.flat && !ctx.G.noBoost`));
@@ -176,6 +178,8 @@ module.exports = {
       t.check("the abandoned car coasted on without her", s1 - s0 > 8, `${(s1 - s0).toFixed(1)} m`);
       t.check("the camera came back to her (one dive, no extra anim)", await g(`ctx.foot.phase === "walk" && ctx.foot.obj.visible`));
       await t.shot("bail-up");
+      let tilt = 0; for (let i = 0; i < 12; i++) { tilt = Math.max(tilt, Math.abs(await g(`ctx.foot.obj.rotation.x`))); await t.frames(2); }
+      t.check("…and she stays on her feet (no more turns through the road)", tilt < 0.5, tilt.toFixed(2));
     }
 
     // ── 5b. jack a box truck: heavy handling, camera pulled back ──

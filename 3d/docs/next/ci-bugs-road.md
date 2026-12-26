@@ -40,6 +40,10 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 33 | At the DMV: she paid Mendy 25 for his certificate, but it only counted once he had finished whispering; leaving or reloading during his line ate the coins | it counts the moment she pays (`dmv/office.js`; check in `dmvcert`, red before) |
 | 34 | Marshal Dooley: his check was paid (45) but counted only after his thank-you; a reload in between ate it | it counts the moment she pays (`feds/marshals.js`; check in `fedsmarshal`, red before) |
 | 35 | At every police stop on the highway the row of road coins stayed: the officer walked through them and one hung in front of his face, as big as a wheel | not drawn round her car while a scene plays there, back right after, none taken (`feel/coinsaway.js`; check in `feel`, red before) |
+| 36 | After every dive out of a moving car she stood up, and then spun three times through the asphalt (only her shoes stuck out) | she stays on her feet (`streets/jack.js`; check in `streets`, red before) |
+| 37 | Every time she rolled out of Paint & Pray the camera sat in the booth's roof for half a second: a yellow wall over the whole screen | the scene's own camera follows her until there is room behind her (`streets/paint.js`; check in `streets`) |
+| 38 | On an upright phone a rider's line was cut off ("To the wedding — STEP O…") and the bubbles on the road had lost their little tails | two lines, whole, with the tail (`roadevents/common.js`; check in `roadevents`) |
+| 39 | A loose ♂ stood in Fabio's lines at the salon beside the drawn icon (and wherever an icon is joined with ♂ / ♀) | swapped as one (`core/icons.js`; check in `icons`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 

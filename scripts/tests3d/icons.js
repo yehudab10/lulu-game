@@ -192,5 +192,8 @@ module.exports = {
       await t.key("Escape");
       await t.frames(10);
     }
+    // a man / woman joined on to an icon ("💇‍♂️"): the whole of it is swapped, no ♂ left standing in the words
+    const zwj = await t.L(`import("./js/core/icons.js").then(m => ["💇\u200D♂️ And zee", "🏃\u200D♀️ run", "💇 x"].map(x => { const d = document.createElement("div"); d.innerHTML = m.iconize(x); return d.querySelectorAll(".ie").length + [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(""); }).join("|"))`);
+    t.check("an icon with a ♂ / ♀ joined on leaves no loose sign behind", zwj === "1 And zee|1 run|1 x", zwj);
   },
 };
