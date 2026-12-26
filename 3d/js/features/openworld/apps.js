@@ -12,7 +12,19 @@ import { glyph } from "../../input.js";
 import { esc, fmtRace } from "./hud.js";
 
 let E = null;
-const V = { party: null, nearby: null };
+const V = { party: null, nearby: null, key: "", down: false };
+// 👯 The page she is looking at keeps up: who joined ("Go now" appears), the seconds left, a friend who came or went. (It stood still:
+// whoever offered a job read "1 in · 30 s" until she closed the phone.) Never while a finger is down: the row under it would be gone.
+for (const [ev, d] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false]]) window.addEventListener(ev, () => { V.down = d; }, true);
+const homeKey = () => { const g = E.getG(), o = ctx.group && ctx.group.offerNow ? ctx.group.offerNow() : null; return JSON.stringify([g && [g.n, g.k, g.ph, g.ps.length], o && [o.n, o.id, o.ins.length], E.members().length, ctx.party.isHost]); };
+function keepUp() {
+    const P = ctx.phone; if (!E || V.party || V.down || !P || !P.isOpen || !P._dbg || !P._dbg.PH.app || P._dbg.PH.app.id !== "owparty") return;
+    if (homeKey() !== V.key) { P._dbg.refresh(); return; }
+    const g = E.getG(), o = ctx.group && ctx.group.offerNow && ctx.group.offerNow(), a = document.getElementById("owLeft"), b = document.getElementById("msLeft");
+    if (a && g) a.textContent = String(Math.max(0, Math.ceil((g.until - E.now()) / 1000)));
+    if (b && o) b.textContent = String(o.left);
+}
+setInterval(() => { try { keepUp(); } catch (e) { /* the phone just closed */ } }, 500);
 const mi = m => (m >= 1000 ? `${(m / 1609).toFixed(1)} mi` : `${Math.round(m / 5) * 5} m`);
 const row = (id, av, title, sub, meta = "", dis = false, data = "") =>
     `<button class="btn lp-row" id="${id}"${data}${dis ? " disabled" : ""}><span class="lp-av">${av}</span><span class="lp-tx"><b>${title}</b><small>${sub}</small></span>${meta ? `<span class="lp-meta ow-d">${meta}</span>` : ""}</button>`;
@@ -68,10 +80,11 @@ function wireDrivers(el, api) {
 function partyHome(el, api) {
     const g = E.getG(), t = E.now(), host = ctx.party.isHost;
     const mem = E.members().filter(u => u !== E.me());
+    V.key = homeKey();
     let html = `<div class="lp-card ow-head"><span class="lp-av">🌍</span><span class="lp-tx"><b>Playing with friends</b><small>${mem.length ? `${mem.length + 1} of you${host ? ", and you started it" : ""}. Code: ${esc(ctx.party.code)}` : `Just you so far. Share the code: ${esc(ctx.party.code)}`}</small></span></div>`;
     if (g && g.ph === "in") {                           // an invitation is open: join it (or, as its starter, go now / call it off)
         const G = E.GAMES[g.k], left = Math.max(0, Math.ceil((g.until - t) / 1000)), mine = g.ps.includes(E.me());
-        html += `<div class="lp-card"><span class="lp-av">${G.emoji}</span><span class="lp-tx"><b>${esc(G.name)} is starting${g.spot ? " at " + esc(g.spot.name) : ""}</b><small>${g.ps.length} in · ${left} s · ${esc(E.nameOf(g.by))} started it</small></span></div>`;
+        html += `<div class="lp-card"><span class="lp-av">${G.emoji}</span><span class="lp-tx"><b>${esc(G.name)} is starting${g.spot ? " at " + esc(g.spot.name) : ""}</b><small>${g.ps.length} in · <span id="owLeft">${left}</span> s · ${esc(E.nameOf(g.by))} started it</small></span></div>`;
         if (!mine) html += row("owJoin", "✅", `Join ${esc(G.name)}`, "You'll line up at the start when it goes");
         else if (g.by === E.me()) html += row("owGoNow", "▶", "Start now", `${g.ps.length} playing`) + row("owCallOff", "✖", "Call it off", "Nobody minds");
         else html += `<p class="lp-note">✅ You're in — it starts in ${left} s.</p>`;
@@ -82,6 +95,9 @@ function partyHome(el, api) {
         if (host) html += row("owEnd", "✋", "End this game", "Everyone gets the scoreboard");
         if (g.ps.includes(E.me()) && (g.at.zone || "") !== E.zone()) html += row("owBack", "🚀", "Warp back to the game", g.at.zone ? "It's in town" : "It's on the highway");
     }
+    // (a job a friend offers right now stands up here too: the line on her screen opens this page, and "Join in" was behind "Show all", for half a minute only)
+    const ms = ctx.friends && ctx.friends.ui && ctx.friends.ui.missionRows ? ctx.friends.ui.missionRows() : "", open = !!(ctx.group && ctx.group.offerNow && ctx.group.offerNow());
+    if (open) html += ms;
     if (E.riding()) html += row("owHopH", "🚪", `Hop out of ${esc(E.nameOf(E.riding()))}'s car`, "Back in your own");
     html += `<div class="ow-sec">Friends</div>`;
     if (!mem.length) html += `<p class="lp-note">Nobody else yet. The code is <b>${esc(ctx.party.code)}</b>.</p>`;
@@ -98,7 +114,7 @@ function partyHome(el, api) {
         html += row("owG_" + k, G.emoji, esc(G.name), esc(why || G.blurb), why ? "" : "Start", !!why && !/already on/.test(why), ` data-k="${k}"`);
     }
     if (ctx.friends && ctx.friends.ui && ctx.friends.ui.voteRows) html += ctx.friends.ui.voteRows();
-    if (ctx.friends && ctx.friends.ui && ctx.friends.ui.missionRows) html += ctx.friends.ui.missionRows();   // (missions together: what friends can join)     // (🏁 race · 🏡 road trip · 🕎 dash · 🚓 tag — everyone says yes)
+    if (!open) html += ms;   // (missions together: what friends can join)     // (🏁 race · 🏡 road trip · 🕎 dash · 🚓 tag — everyone says yes)
     if (E.CL.last) html += `<div class="ow-sec">Last game</div>` + row("owLast", "🏆", E.CL.lastTitle, "See the scoreboard, or play again");
     if (ctx.friends && ctx.friends.ui) html += row("owFL", "📇", "My friends list", "See who's playing, join them, or add a friend");
     html += `<div class="ow-sec">Your group</div>`;

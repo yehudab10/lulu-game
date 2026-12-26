@@ -903,7 +903,7 @@ function enterGame(g, key) {
         if (far) { CL.before = Object.assign(here(), { n: g.n }); warpTo(g.at, back); } else CL.before = null;
     }
     emit("openworld:start", { k: g.k, n: g.n });
-    emit("stat", { id: "owGames", n: 1 });
+    if (g.ps.length > 1) emit("stat", { id: "owGames", n: 1 });          // ("Your first game with friends +50" came for a time trial all alone)
 }
 /** Where an invitation is: the spot it was started from, else the starter. */
 function invitePos(g) { return g.spot ? { x: g.spot.x, z: g.spot.z } : posOf(g.by); }
@@ -1193,7 +1193,7 @@ ctx.openworld = {
     /** world(local {x, z, h}) → the same pose in world coords (in place): the town can stand turned at its interchange */
     /** 🌍 The live town loop cars (traffic cars; data.key is the seeded loop key) — the Purim van dresses one. */
     townCars: () => [...TT.cars.values()],
-    townLoops: () => (TT.plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; TT.plan.world(o.x, o.z, o); if (h != null) o.h = TT.plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null),
+    townLoops: () => { const plan = TT.plan; return plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; plan.world(o.x, o.z, o); if (h != null) o.h = plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null; },      // (its own plan: the community's cars still steer by it in the frame the town goes, and stopped for good on an error)
     debug: {
         findFriend: A => findFriend(A), get goWhy() { return GT.why; },
         CL, SOLO, NP, TT, townCarsAt, townLive, townClaims, rideLog: () => RLOG.slice(), townSpot, beaconCount, sights: townSights, pins, hostTick, getG, here,
