@@ -1478,6 +1478,8 @@ export class Room {
             let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
             if (g && g !== this.root) g.traverse(m => { if (m === o || !m.isInstancedMesh) return; let s = copies.get(m); if (!s) copies.set(m, s = new Set()); for (const i of ids) s.add(i); });
         }
+        // (a crowd whose hats, heads and arms are numbered each their own way says who belongs together: `mesh.userData.wholeOf(i)` → [[mesh, i]…])
+        for (const [o, ids] of [...copies]) if (o.userData.wholeOf) for (const i of [...ids]) for (const [m, j] of o.userData.wholeOf(i)) { let s = copies.get(m); if (!s) copies.set(m, s = new Set()); s.add(j); }
         const some = this.someGone || (this.someGone = new Map());
         for (const [o, ids] of copies) {
             let f = some.get(o);
@@ -1498,11 +1500,11 @@ export class Room {
         for (const [o, f] of faded) {
             // (ci/camfix2: a piece nearer the lens than her — the front wall + the open front door behind her at Ima's
             //  door — goes ALL the way: a 0.18 wash across a phone read as a pale fog band, not as "see-through")
-            const want = hit.has(o) ? (gone.has(o) ? 0 : ORBIT.fadeTo) : 1;
+            const all = !!(this.camFn && this.camFn.fades), want = hit.has(o) ? (all || gone.has(o) ? 0 : ORBIT.fadeTo) : 1;      // (before a mirror: wholly gone, no pale wash over her)
             f.a += (want - f.a) * (this.entry ? 0.85 : 0.35);
             if (want === 1 && f.a > 0.97) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); faded.delete(o); continue; }
             for (const m of f.ms) m.opacity = f.a;
-            o.visible = f.a > 0.03 || !gone.has(o);
+            o.visible = f.a > 0.03 || !(all || gone.has(o));
         }
     }
     /** The small loose things that stand on (or in) one piece of furniture: a monitor and its screen on a desk, a bag on a
@@ -2024,7 +2026,7 @@ export class Room {
     clearFades() { if (this.someGone) { for (const [o, f] of this.someGone) { o.material = f.m0; for (const m of f.ms) m.dispose(); } this.someGone.clear(); } if (this.faded) { for (const [o, f] of this.faded) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); } }
     updateCamera(dt, snap) {
         // (camFn(rt, dt, snap) → true: the room holds the camera itself for now — features/broadway: her seat at a show)
-        if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } return; }
+        if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } if (this.camFn && this.camFn.fades) this.fadeOccluders(); return; }      // (camFn.fades: what stands between that lens and her fades as it does for the room's own — a mirror)
         if (this.orbitOn()) return this.orbitCamera(dt, snap);
         if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); }      // (a mini-game's / a fixed camera's shot: she's solid)
         if (this.orbiting) { this.orbiting = false; if (ctx.cam && ctx.cam.free) ctx.cam.free.release(); }
