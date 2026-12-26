@@ -222,7 +222,7 @@ function tick(dt, t, p) {
     if (ctx.scene.fog) S.sea.material.emissive.copy(ctx.scene.fog.color).multiplyScalar(0.3);
     hands();
     // (the ship: one crossing in 20 minutes on the world's clock — the same ship for a friend beside her)
-    const wt = ctx.worldClock && ctx.worldClock.now ? ctx.worldClock.now() : Date.now() / 1000; S.ship.position.x = 900 - ((wt / 1200) % 1) * 1800; S.ship.position.y = Math.sin(t * 0.3) * 0.25;
+    const wt = (ctx.worldClock && ctx.worldClock.now ? ctx.worldClock.now() : Date.now()) / 1000; S.ship.position.x = 900 - ((wt / 1200) % 1) * 1800; S.ship.position.y = Math.sin(t * 0.3) * 0.25;
     if (p) water(p, dt);
 }
 /** The sea says no by itself: it's cold (winter) / she's in her clothes. She may paddle; a wave sends her back up the sand. */
