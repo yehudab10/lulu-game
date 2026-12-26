@@ -92,6 +92,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 85 | Sukkos in Midwood: 24 of 59 front-yard sukkahs stood in or under a tree, the trunk in the doorway; sitting inside she was behind it | each takes a clear spot in the same yard, all 59 still there (`seasons/places.js`; check in `seasons`) |
 | 86 | The Greenhouse, the phone on its side: the talk with Yanky was filmed from inside a bush, half the picture was leaf | the plants belong to the room now, so the camera steps round them (`appschool/room.js`; check in `computerschool`, red before) |
 | 87 | Scrubbing the crates in Jerusalem, the phone on its side: her head was cut off at the eyes | she fits (`iltrouble/scrub.js`; by eye) |
+| 88 | Serving her sentence, the phone on its side: the plaque, the bar and her own words stood over the two of them, nobody was seen doing the time | the plaque is in the corner, the lens closer (`law/ui.js`, `law/jail.js`; check in `law`, red before) |
+| 89 | On foot, sideways, thumb buttons: news stood half behind her own words, "−14 medical bill" with its number hidden | at the edge, there are no pedals up there on foot (`style3d.css`; check in `radiobadge`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 

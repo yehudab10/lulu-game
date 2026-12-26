@@ -34,6 +34,12 @@ css("law", `
 #lawUI .law-bar .track { height: 12px; border-radius: 6px; background: rgba(0,0,0,.5); overflow: hidden; border: 2px solid rgba(255,255,255,.4); }
 #lawUI .law-bar .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FF5252, #FFB300); }
 #lawUI .law-bar .lbl { color: #fff; font-weight: 700; font-size: 14px; margin-top: 4px; text-shadow: 0 2px 0 #000; }
+/* (a phone held sideways: the plaque, its bar and her own words stood one under the other over the middle of the cell, nobody was seen doing the time. In the corner) */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  #lawUI:has(.law-bar:not(.hidden)) .law-cap { left: max(14px, env(safe-area-inset-left)); top: 14px; transform: none; width: 292px; max-width: 292px; box-sizing: border-box; font-size: 17px; padding: 7px 10px 8px; animation: none; }
+  #lawUI:has(.law-bar:not(.hidden)) .law-cap small { font-size: 13px; }
+  #lawUI .law-bar { left: max(14px, env(safe-area-inset-left)); top: 110px; transform: none; width: 292px; }
+  #lawUI .law-bar .lbl { font-size: 13px; } }
 #lawUI .law-bubble { position: absolute; transform: translate(-50%, -100%); background: #fff; color: var(--ink); border-radius: 16px;
   padding: 8px 14px; font-weight: 700; font-size: 16px; max-width: 280px; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.2);
   white-space: normal; animation: lawPop .3s cubic-bezier(.2,1.6,.4,1); }
