@@ -67,6 +67,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 60 | A passenger read "Get out & walk" as soon as the friend stopped, not "Hop out"; "driving a ambulance", "a ice-cream truck" | the driver's own prompt took its place (`foot/index.js`); no "an" (`party/presence.js`) | looked at |
 | 61 | On the coach between the towns everybody sat in the first seat, in each other; in a group one pair of friends in four, on every ride | the seat went by the player's id alone (`coach/index.js › sitters, makeRoom`) | `coachfriends` |
 | 62 | A small phone held sideways: "2 riders" lay across the middle of a message | the messages knew nothing of the middle column (`hud.js › fitHud`) | looked at (667x375) |
+| 63 | With a friend in the group, everything that brings her home (out of prison, Shabbos starting on the road, "I'm stuck", a sweet too many) left her in her car on the highway's first metre | a run with a group on never began at home, a rule from the old party games (`world/depart.js › wantsDeparture`). Found by playing the single-player tests while she is in a group | `friendshome` |
 
 ## Suspicions, not a bug or not reproduced
 - Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.
