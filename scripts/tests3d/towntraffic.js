@@ -122,6 +122,19 @@ module.exports = {
       await t.frames(6);
       const off = await g(`(() => { const l = ctx.town.plan.local(ctx.foot.pos.x, ctx.foot.pos.z, {}); return Math.hypot(l.x + 205, l.z + 20); })()`);
       if (!t.check(`she stands on a kerb, off every lane (${off.toFixed(1)} m from the spot)`, off < 3)) return;
+      // 🚌 a driver on Ocean Pkwy turns left across the city bus, 240 times at every moment (4 in 200 stood nose to nose with it in the crossing, for good)
+      const jam = await t.L(`Promise.all([import("./js/core/ctx.js"), import("./js/features/town/cars.js"), import("./js/features/town/plan.js"), import("./js/features/openworld/towntraffic.js")]).then(([m, C, P, M]) => {
+        const c = m.ctx, PL = c.town.plan, rnd = P.rng(77), st = PL.STREETS.find(s => s.name === "Ocean Pkwy"), at = st.cross.find(x => Math.abs(x.a - 45) < 4).a, bus = () => { const b = c.useit.debug.bus.busNow(); return b && b.c; }, far = []; let n = 0;
+        const step = () => { c.frames++; c.time += 1 / 30; c.traffic.update(1 / 30, c.car, c.car.s, c.car.d, 0, false, c.time); m.runHooks("update", 1 / 30, {}, false); };
+        for (let k = 0; k < 240 && bus(); k++) {
+          for (const o of [...C.C.cars]) if (!o.data.town.hazard) { c.traffic.remove(o); C.C.cars.splice(C.C.cars.indexOf(o), 1); } C.C.patrol = null;
+          const D = bus().data, now = M.TT.clock(); let ms = 0; for (; ms < 6e5; ms += 100) { const p = M.loopPoint(D.loop, M.loopAt(D.loop, D.phase, D.v, (now + ms) / 1000, {}).u, {}); if (Math.hypot(p.x + 215, p.z - 43) < 1.2) break; }
+          M.TT.holdMs -= ms - rnd() * 9000; step(); step();
+          const car = C.spawnDriver("town_carsvc", st.id, at - 27 - rnd() * 50, 1, { speed: rnd() * 8 }); let cur = 0, max = 0;
+          for (let i = 0; i < 960; i++) { step(); const b = bus(); cur = b && b.speed < 0.1 ? cur + 1 : 0; max = Math.max(max, cur); }
+          n++; if (max > 400) { const l = PL.local(car.x, car.z, {}); far.push([car.data.town.mode, Math.round(l.x), Math.round(l.z), Math.round(max / 30)]); } }
+        return { n, far }; })`);
+      t.check(`🚌 a driver turning left across the bus: they never stand nose to nose in the crossing (${jam.n} tries)`, jam.n === 240 && !jam.far.length, JSON.stringify(jam.far.slice(0, 6)));
       for (const seed of (process.env.TT_SEEDS || "10,20,30").split(",").map(Number)) {
         const r = await t.L(`Promise.all([import("./js/core/ctx.js"), import("./js/features/town/cars.js"), import("./js/features/town/plan.js"), import("./js/features/openworld/towntraffic.js")]).then(([m, C, P, M]) => { const c = m.ctx, bad = [], last = new Map(); C.C.rnd = P.rng(${seed}); let moved = 0, of = 0; const stood = {}, bus = { n: 0, max: 0, why: '', at: '', total: 0 };
           for (const o of c.traffic.cars.filter(o => /^foot_wreck_/.test(o.kind))) c.traffic.remove(o);
