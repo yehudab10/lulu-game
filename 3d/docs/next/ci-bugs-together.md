@@ -56,6 +56,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 49 | "Your first game with friends +50" for starting a photo hunt all alone, even stopped at once | every game counted, also with one player (`openworld/index.js › enterGame`) | `openworld` |
 | 50 | In the middle of a race or a chase with friends: Ima calls and turns the steering round, texts, an old grudge, a payphone job | they all asked `ctx.multiplayer.inRace`, which nothing had answered since the old race room went (`openworld/index.js`) | `gamesfair` |
 | 51 | The King Dovid's doorman never heard that she had slept in the TKA suite | he waited for an event nobody sends (`ilhotel/index.js`) | read |
+| 52 | A friend who lay down in a bed stood upright in the mattress; up on a balcony she stood on the floor below, through the wall | friends only got her place, her facing and five poses (`together/rooms.js › offFloor`). Found by trying every ✋ of 97 rooms and comparing | `roomjoinlate` |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
