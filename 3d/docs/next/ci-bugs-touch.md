@@ -108,7 +108,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | gallery | 3 of its stories replayed with interruptions, nothing broke |
 | garage | 1 of its stories replayed with interruptions, nothing broke |
 | gone | 1 of its stories replayed with interruptions, nothing broke |
-| goodfor | no story of its own; not played |
+| goodfor | in `places2`: check-up, watch sheet, permit, deposit box, coffee, nap; nothing broke |
 | guys | 2 of its stories replayed with interruptions, nothing broke |
 | hands | 8 of its stories replayed with interruptions, nothing broke |
 | heist | 1 of its stories replayed with interruptions, nothing broke |
@@ -164,7 +164,7 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | party | 2 of its stories replayed with interruptions (looked at: partyclock) |
 | perks | 1 of its stories replayed with interruptions, nothing broke; darts have a way out (3) |
 | pets | 1 of its stories replayed with interruptions, nothing broke |
-| phone | 4 of its stories replayed with interruptions (looked at: phonesimple); every page at 375x667 and 667x375; dead phone after the camera, fixed (12) |
+| phone | 5 of its stories replayed with interruptions (looked at: phonesimple); every page at 375x667 and 667x375; dead phone after the camera, fixed (12) |
 | phonestore | 3 of its stories replayed with interruptions, nothing broke |
 | pins | 1 of its stories replayed with interruptions, nothing broke |
 | places | 1 of its stories replayed with interruptions, nothing broke; hearing left mid-sentence, fixed (5) |
@@ -217,6 +217,6 @@ Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a scri
 | whatsnew | 1 of its stories replayed with interruptions, nothing broke |
 | works | 5 of its stories replayed with interruptions, nothing broke |
 | world | 1 of its stories replayed with interruptions, nothing broke |
-| wrecks | 2 of its stories replayed with interruptions, nothing broke |
-| yacht | 3 of its stories replayed with interruptions, nothing broke |
+| wrecks | 3 of its stories replayed with interruptions, nothing broke |
+| yacht | 7 of its stories replayed with interruptions, nothing broke |
 | yeshiva | 1 of its stories replayed with interruptions, nothing broke |
