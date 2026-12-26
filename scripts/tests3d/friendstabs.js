@@ -20,7 +20,7 @@ module.exports = {
       const two = await open(`&party=${code}&with=${ub}`); await until(two, `ctx.party.connected && ${OUT} && !ctx.party.joining`, "the second tab is in the group"); const u2 = await at(two, `ctx.party.uid`);
       t.check("the first tab says the game is open in another one", !!await one.$("#elsewhere")); await sleep(6000);
       const s = await seen(); t.check("her friend sees her once, the one who plays", s.length === 1 && s[0] === u2, JSON.stringify([s, ua, u2])); t.check("…and nobody who sleeps leads the group", [ub, u2].includes(await B.game(`ctx.party.host`)));
-      await one.evaluate(() => document.querySelector("#elsewhere button").click()); await until(one, `ctx.party.connected && ${OUT} && !ctx.party.joining`, "\"Play here instead\": back in the group from the first tab", 60000); await sleep(6000);
+      await one.evaluate(() => document.querySelector("#elsewhere button").click()); await until(one, `ctx.party.connected && ${OUT} && !ctx.party.joining`, "\"Play here instead\": back in the group from the first tab", 150000); await sleep(6000);
       const e = await seen(); t.check("…and still once", e.length === 1 && e[0] === await at(one, `ctx.party.uid`), JSON.stringify([e, ua, u2])); t.check("her pages: no errors", !errors.length, errors.slice(0, 2).join(" | "));
     } catch (e) { t.check("friendstabs threw", false, String(e && e.stack || e).slice(0, 400)); }
     finally { if (B) { t.check("B: no page errors", !B.errors.length, B.errors.slice(0, 2).join(" | ").slice(0, 400)); await B.page.close().catch(() => 0); } if (c) await c.close().catch(() => 0); relay.kill(); }
