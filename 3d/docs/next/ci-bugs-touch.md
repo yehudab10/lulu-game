@@ -31,6 +31,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 21. The Tushla dealer on a small phone sideways: "Test drive to the Lookou" was cut at both ends (`dealers/config.js`; looked at in `dealersui` at 667x375).
 22. A phone sideways while driving: the badges of tucked-away messages sat right on the 📻 button, so a tap for the next station opened a message instead. The line only knew about the hearts, ❚❚ and 📱 (`hud.js`, four lists). Test `radiobadge` (new).
 23. The Apps workshop on the phone: scrolled text peeked out in a strip above the Try · Steps · Pip · Book tabs (`apps/workshop.js`; check in `appsbuild`). My own `courtphone` check depended on luck (one trial in ten is a mistrial, without a verdict): it always gets a witness and a fine now.
+24. A real iPhone's camera cut-out: sideways it sat right on the GIVE button and the belt at Kilometer 101, on the rented car's hand button and on the bug tab; upright on the little car's dash and what is said over it. They keep to the safe edges now (`km101/meal.js`, `rental/drive.js`, `rental/lot.js`, `bugreport/index.js`; test `notch`, new, with `lib/notchaudit.js`: the title, driving and the phone with a notch, both ways).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
