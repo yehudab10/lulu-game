@@ -211,7 +211,8 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     if (h2 < 1e-4) return D;
     // (raised ground — the red steps — is solid under the lens too)
     if (FLOORS.length && floorAt(tgt.x + dx * D, tgt.z + dz * D) + floorAt(tgt.x + dx * D * 0.5, tgt.z + dz * D * 0.5) > 0) for (let s = 0.6; s < D; s += 0.3) if (tgt.y + dy * s < floorAt(tgt.x + dx * s, tgt.z + dz * s) + CAM_PAD) { D = Math.max(0.6, s - 0.3); break; }
-    if (LIDS.length && dy > 0) { const h0 = lidAt(tgt.x, tgt.z); if (h0 && tgt.y < h0) for (let s = 0.6; s < D; s += 0.3) { const h = lidAt(tgt.x + dx * s, tgt.z + dz * s); if (!h) break; if (tgt.y + dy * s > h - 0.3) { D = Math.max(0.6, s - 0.3); break; } } }
+    if (LIDS.length && dy > 0) { const h0 = lidAt(tgt.x, tgt.z); let under = !!h0;          // (she out in the open, the lens in under one and up through it — the barn's loft: the same)
+        if (!h0 || tgt.y < h0) for (let s = 0.6; s < D; s += 0.3) { const h = lidAt(tgt.x + dx * s, tgt.z + dz * s); if (!h) { if (under) break; continue; } if (tgt.y + dy * s > h - 0.3) { if (under) D = Math.max(0.6, s - 0.3); break; } under = true; } }
     const wdx = dx, wdz = dz;      // (the world direction: the town blocks below turn dx / dz into the town's frame)
     let best = D, under = false, outOf = 0, hard = D;      // (hard: the nearest house / wall / block — never gone through)
     // (out: where the line LEAVES what stops the camera at `best` (∞: unknown / it never leaves). A camera already past it is
