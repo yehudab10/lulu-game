@@ -36,6 +36,7 @@ that doesn't exist in the running game, events nobody sends.
 28. **The Fixer's jobs showed their picture twice** in the line at the top ("📦 📦 Deliver it").
 29. **Out of her own house, Lulu's back filled the whole phone**: she stood so close to the door that the camera had 1.2 m. She comes out a step down the path, as out of everybody else's house. Test `realestatehome`.
 30. **Held sideways, what Lulu says lay on the words of the BLEND IN panel** (and of any panel in the middle). Test `community`.
+31. **At a shop's counter held sideways, Done (and Buy) were under the edge of the screen** when the thing picked had a long line (Thursday-night cholent). They stay at the bottom of the card. Test `market`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
