@@ -1106,6 +1106,7 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 #screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 15px; }
 #screenCard.home-card .tile.grp .t-s { display: none; }
 #screenCard.home-card .home-notes { align-items: flex-start; animation: tFade .4s .5s both ease-out; }
+#screenCard.home-card .home-notes > p { background: rgba(255, 250, 244, .94); border-radius: 14px; padding: 4px 12px; opacity: 1 !important; }          /* (its words stand on the street: "Open warrants" was dark red on a dark road) */
 #screenCard.home-card .home-notes > * { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); }
 @keyframes tLogo { 0% { opacity: 0; transform: translateY(-18px) scale(.7) rotate(-6deg); } 60% { opacity: 1; transform: translateY(2px) scale(1.06) rotate(1deg); }
     100% { opacity: 1; transform: none; } }
@@ -1137,7 +1138,7 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
     body.title-mode .screen:has(> #screenCard.home-card) { align-items: flex-end; justify-content: center;
         background: linear-gradient(0deg, rgba(24, 12, 34, .5), rgba(24, 12, 34, 0) 42%), linear-gradient(180deg, rgba(24, 12, 34, .30), rgba(24, 12, 34, 0) 26%); }
     body.title-mode #screenCard.home-card { width: min(440px, 100%); }
-    #screenCard.home-card .logo { position: fixed; left: 50%; top: max(58px, calc(env(safe-area-inset-top) + 46px)); align-items: center; transform-origin: 50% 50%;
+    #screenCard.home-card .logo { position: fixed; left: 50%; top: max(58px, calc(env(safe-area-inset-top) + 46px), calc(var(--bar-b, 0px) + 10px)); align-items: center; transform-origin: 50% 50%;
         translate: -50% 0; }
     #screenCard.home-card .logo .l1 { font-size: clamp(56px, 17vw, 96px); }
     #screenCard.home-card .logo .l2 { margin-left: 0; font-size: clamp(22px, 6.4vw, 38px); }
