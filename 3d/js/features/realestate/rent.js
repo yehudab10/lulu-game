@@ -70,6 +70,8 @@ export function rentToday(d = today()) {
 export function tick() {
     const d = today();
     if (S.days.rent == null) { S.days.rent = d; return; }
+    // (the phone's clock stood days ahead and was put back: no rent came until that day came round. It starts again from today, nothing paid for it)
+    if (d < S.days.rent - 1) { S.days.rent = d; for (const id in S.rent) if (S.rent[id] && S.rent[id].since > d + 1) S.rent[id].since = d + 1; saveSoon(); return; }
     if (d <= S.days.rent) return;
     S.days.rent = d;
     let total = 0;

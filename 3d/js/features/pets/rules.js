@@ -136,6 +136,7 @@ export function adopt(S, sp, look, name, today) {
 export function newDay(p, today, rest = () => false) {
     if (!p.day) { p.day = today; return { days: 0, ima: false }; }
     const n = daysBetween(p.day, today);
+    if (n < -1) { p.day = today; p.pets = 0; p.plays = 0; }      // (the phone's clock was put back: the pet's day begins again, or it was petted out until that day)
     if (n <= 0) return { days: 0, ima: false };
     let lost = 0;
     for (let i = 1; i <= Math.min(n, 30); i++) if (!rest(addDays(p.day, i))) lost += TUNE.moodDay;
@@ -196,7 +197,7 @@ export function practice(p, today) {
     const t = learning(p);
     if (!t || feeling(p) === "sulk") return { learnt: "", reps: p.learn.reps | 0, need: TUNE.trickReps, wait: false, sulk: !!t };
     p.learn.reps = Math.min(TUNE.trickReps, (p.learn.reps | 0) + 1);
-    const rested = !p.learn.day || daysBetween(p.learn.day, today) >= TUNE.trickGapDays;
+    const rested = !p.learn.day || Math.abs(daysBetween(p.learn.day, today)) >= TUNE.trickGapDays;
     if (p.learn.reps >= TUNE.trickReps && rested) { p.tricks.push(t.id); p.learn = { reps: 0, day: today }; return { learnt: t.id, reps: 0, need: TUNE.trickReps, wait: false }; }
     return { learnt: "", reps: p.learn.reps, need: TUNE.trickReps, wait: p.learn.reps >= TUNE.trickReps };
 }

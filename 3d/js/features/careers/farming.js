@@ -87,6 +87,8 @@ export function grown(bed, day, rest = saturday) {
  * She waters it in when she plants (day d), then once on every growing day before it's ripe.
  */
 export function bedAt(bed, day, rest = saturday) {
+    // (planted on a day that hasn't come: the phone's clock was put back. The bed grows from today — it stood still, and taken, until that day)
+    if (bed.d > day) { const k = bed.d - day; bed.d = day; bed.w = bed.w.map(w => w - k); }
     const C = CROPS[bed.c], days = grown(bed, day, rest), ripe = days >= C.days;
     // the days it wanted water: the planting day + each growing day before the last
     let want = 0, got = 0, n = 0;
