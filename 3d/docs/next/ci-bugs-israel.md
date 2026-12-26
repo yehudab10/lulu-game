@@ -125,6 +125,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 98. **Joining a friend who was inside a place far up the highway** (the weigh station, Hatzalah's, a rest area's precinct) set her car down kilometres short of it and herself beside a door the game took to be 8 km off the road: the same narrow search as in 96. (`openworld/index.js › hwAt`; test `openworld`)
 99. **Jerusalem at noon in a brown dusk, Tel Aviv paved with desert sand:** the light came from the stretch of highway where her car stood in America (from her second round on it on), and on foot it never changed again. A country across the ocean has its own light now, and every town sets its light when she is put down in it. (`journey/env.js`; test `telaviv`)
 100. **Shesh-besh: Zvika takes two pieces off the board and says "One home!"** (or three with a double). He counts them now.
+101. Out strolling she said "I walked in here for one thing" on a promenade → "I went in for one thing".
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 

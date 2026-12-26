@@ -91,7 +91,7 @@ export const MINE = [
 ];
 export const STROLL = {
     any: ["Forty shops and I need the one that's closed.", "Something smells like onions. Good onions.", "Walk like you know where you're going.", "I should call Bubbe. …after this.", "Everybody's double-parked. EVERYBODY.",
-        "I walked in here for one thing. I'm carrying four things. None of them is the thing.", "If I walk slowly it's a stroll. If I walk fast it's late.",
+        "I went in for one thing. I'm carrying four things. None of them is the thing.", "If I walk slowly it's a stroll. If I walk fast it's late.",
         "Somebody's baby waved at me. I waved back for a whole block.", "There's a sale. There's always a sale. What was it before the sale?", "I know that dog. I don't know that lady. I know that dog.",
         "One day I'll go left here instead of right. Not today. One day.", "My shoes are pink and my conscience is mostly clean.", "What's that song? It's been in my head since the traffic light.", "Two people are arguing about a parking spot. Neither of them drives.",
         "It smells like somebody's Thursday.", "I should get a hobby. Do errands count? I have eleven hobbies."],
