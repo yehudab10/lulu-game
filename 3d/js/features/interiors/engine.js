@@ -455,6 +455,7 @@ const PIECE = new WeakMap();
 export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6, close: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
 const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
+const RIDERS = new WeakMap();      // a faded piece → what stands on it (ridersOf)
 const NEAR_GONE = 0.6;     // (a faded piece in the nearer 60 % of the way from the lens to her goes fully clear — ci/camfix2)
 const LIFT_MARGIN = 0.05, LIFT_IN = 0.3;     // (liftClear: a shell piece this close BEHIND the lens doesn't count — only one between her and it)     // (…and pulls in only for an edge this close to the lens)
 
@@ -1462,6 +1463,11 @@ export class Room {
             let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
             if (g && g !== this.root) g.traverse(m => { if (m.isMesh) { hit.add(m); if (gone.has(o)) gone.add(m); } });
         }
+        // (what stands ON a piece goes with it: the precinct's desk faded and left its glowing monitor hanging on her back)
+        for (const o of [...hit]) {
+            if (!faded.has(o)) RIDERS.set(o, this.ridersOf(o));
+            const on = RIDERS.get(o); if (on) for (const m of on) { hit.add(m); if (gone.has(o)) gone.add(m); }
+        }
         for (const [o, ids] of copies) {
             // (somebody's body, arms and legs are a mesh each, the same number in all of them: whoever goes, goes whole)
             let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
@@ -1493,6 +1499,30 @@ export class Room {
             for (const m of f.ms) m.opacity = f.a;
             o.visible = f.a > 0.03 || !gone.has(o);
         }
+    }
+    /** The small loose things that stand on (or in) one piece of furniture: a monitor and its screen on a desk, a bag on a
+     *  counter. Never a person, never copies, never something bigger than it stands on. → [Mesh] */
+    ridersOf(o) {
+        const out = o.picturesOn ? o.picturesOn() : [];
+        if (o.isInstancedMesh || o.isSkinnedMesh || !this.fadeable(o) || this.wallLike(o)) return out;
+        const boxOf = (m, B) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); return B.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); };
+        const A = boxOf(o, new THREE.Box3()); if (A.max.y - A.min.y < 0.15) return out;
+        const small = [];
+        const walk = x => {
+            if (!x.visible || x.userData.person) return;
+            if (x.isMesh && x !== o && !out.includes(x) && !x.isInstancedMesh && !x.isSkinnedMesh && x.geometry && x.geometry.attributes.position) {
+                const B = boxOf(x, new THREE.Box3()); if (B.max.y - B.min.y <= 0.9 && B.min.x > A.min.x - 0.1 && B.max.x < A.max.x + 0.1 && B.min.z > A.min.z - 0.1 && B.max.z < A.max.z + 0.1) small.push([x, B]);
+            }
+            for (const c of x.children) walk(c);
+        };
+        for (const r of this.rayRoots()) walk(r);
+        const bases = [A];
+        for (let pass = 0; pass < 2; pass++) for (let i = small.length - 1; i >= 0; i--) {
+            const [m, B] = small[i], cx = (B.min.x + B.max.x) / 2, cy = (B.min.y + B.max.y) / 2, cz = (B.min.z + B.max.z) / 2;
+            if (!bases.some(b => cx > b.min.x - 0.05 && cx < b.max.x + 0.05 && cz > b.min.z - 0.05 && cz < b.max.z + 0.05 && (Math.abs(B.min.y - b.max.y) < 0.1 || (cy > b.min.y && cy < b.max.y)))) continue;
+            out.push(m); bases.push(B); small.splice(i, 1);
+        }
+        return out;
     }
     /** 🎥 NEARFADE: the meshes of the furniture pieces that fill a share of the picture right at the lens (→ an array,
      *  re-measured every NEARFADE.every fade ticks, kept in between). */

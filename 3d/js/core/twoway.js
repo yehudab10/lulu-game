@@ -7,12 +7,12 @@ const chunk = (name, v) => THREE.ShaderChunk[name].split(v).join(turned(v));
 export function readBoth(m) {
     if (!m || m.readsBoth) return m;
     m.readsBoth = true;
-    const prev = Object.prototype.hasOwnProperty.call(m, "onBeforeCompile") ? m.onBeforeCompile : null, key = prev ? prev.toString() : "";
+    const prev = Object.prototype.hasOwnProperty.call(m, "onBeforeCompile") ? m.onBeforeCompile : null, prevKey = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null, key = prev ? prev.toString() : "";
     m.onBeforeCompile = function (sh, r) {
         if (prev) prev.call(this, sh, r);
         sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", chunk("map_fragment", "vMapUv")).replace("#include <emissivemap_fragment>", chunk("emissivemap_fragment", "vEmissiveMapUv"));
     };
-    m.customProgramCacheKey = () => "readBoth|" + key;
+    m.customProgramCacheKey = () => "readBoth|" + (prevKey ? prevKey.call(m) : key);      // (what was patched on before keeps its own key: seeThrough's kinds have the same text)
     m.side = THREE.DoubleSide;
     m.needsUpdate = true;
     return m;

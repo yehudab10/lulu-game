@@ -104,6 +104,10 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 71. **The pet store on a phone held upright: she pays for the wash and sees a brown plank** (the lens stood inside the wall of tanks beside the tub), and a post stood before the vet's table. Straight on now (`pets/store/layout.js`; looked at; check in `petstore`).
 72. Robbing somebody set off two red lines on top of each other ("SCORCHING — the street's talking" and "A cop's after you — RUN!"): a line that rises over her head keeps off the news lines (`foot/bubbles.js › news`; check in `sweeplogic2`).
 73. The bar and the cheder on Main Street were open on Shabbos and Yom Tov (jukebox, a class at its desks), the last doors that were: they keep the shops' hours now and the ✋ says when they open again (`foot/index.js › rests`; check in `foot`).
+74. The boards in Manhattan's tunnel and on its streets ("TIMIL DEEPS"), the bank's hanging sign, the HELP WANTED card and the suitcase tag were mirror writing from behind. Found with a scan of every two-sided picture in five towns and every room that opened. (`core/twoway.js › readBoth`; check in `manhattanground`)
+75. The wedding valet's stand stood as a black box between the camera and her on a phone held upright: it is cut away now (`earn/valet.js`; check in `earnvalet`).
+76. Road and tunnel signs with three lines had them on top of each other in the middle of an empty board: they share the board's height (`world.js › signEntry`).
+77. In a room, a desk that fades because it stands between the camera and her left its glowing monitor hanging in the air on her back (precinct, and any painted picture or loose thing on faded furniture): what stands on a piece goes with it (`interiors/engine.js › ridersOf`, `interiors/dress.js › picturesOn`; check in `careersworld2`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
