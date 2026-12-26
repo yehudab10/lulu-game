@@ -259,7 +259,7 @@ export function* buildTownSteps(def) {
         yield "ground@201";
     }
     // the boulevard's malls + service roads, frontage strips, the skyline (landmarks.js) — they add to these lists
-    const B = { def, R, T, S, O, root, own, merge, mergeFar, atlas, mats, colliders, col, sign, place, anchorAt, anchorOf, parkedCar, pt, strip, asphalt, walks, marks,
+    const B = { def, R, T, S, O, root, own, merge, mergeFar, atlas, mats, colliders, col, sign, place, anchorAt, anchorOf, parkedCar, wallsOf, pt, strip, asphalt, walks, marks,
         addColored, poleAt, pickOf, layoutFace, placeFace, DIMS, PARKED, BRICK, STUCCO, clearAt };
     buildBoulevards(B);
     yield "ground@207";
@@ -332,6 +332,7 @@ export function* buildTownSteps(def) {
     const counters = {};
     for (const b of PL.BLOCKS) {
         const lot = blockPoly(b);
+        B.gappy = false;
         if (b.solid) {
             const step = 2.1, rad = 1.25;
             // an empty lot's street side stays OPEN (its driveway: Lulu drives out of it — ci/hometown); its back and sides stay solid
@@ -341,6 +342,8 @@ export function* buildTownSteps(def) {
                 if (use && use.lot) { const fr = railSplit(faceFrame(lot, face), def.rail)[0]; lots.push(lotSpotOf(fr, fr.len / 2 + (use.u || 0), Object.assign({ dims: use.dims }, use))); }
             }
             for (const c of clearingsOf(def, b.key)) lots.push(lotSpotOf(railSplit(faceFrame(lot, c.face), def.rail)[0], railSplit(faceFrame(lot, c.face), def.rail)[0].len / 2 + (c.u || 0), { dims: c }));
+            B.gappy = lots.length > 0;          // (she can walk in over the lot: the buildings themselves are solid there — wallsOf)
+            if (B.gappy) (T.yards || (T.yards = [])).push(b);          // (…and what's between them is ground: ctx.town.yardAt)
             const open = (x, z) => lots.some(sp => { const dx = x - sp.lotX, dz = z - sp.lotZ; return Math.abs(dx * sp.ux + dz * sp.uz) < sp.w / 2 + 0.3 && -(dx * sp.nx + dz * sp.nz) < 8; });
             const ring = (x, z, r, k) => { if (!lots.length || !open(x, z)) col(x, z, r, k); };
             if (!b.quad) {
@@ -619,6 +622,7 @@ export function* buildTownSteps(def) {
         addColored(merge, sg, "#E3D3A6", x0, (z0 + z1) / 2, "flat");
         for (let z = z0 + 6; z < z1 - 4; z += 2.4) col(x0 + 4.2, z, 1.4, "lake");
         for (let k = 0; k < 16; k++) place("town_reeds", x0 + 3 + R() * 3, z0 + 10 + R() * (z1 - z0 - 20), R() * 6, null, { scale: 0.8 + R() * 0.6 });
+        shoreOf(B, W);
         if (W.geese) T.spots.lake = { x: x0 - 1.5, z: (z0 + z1) / 2, z0: z0 + 20, z1: z1 - 30, x0 };
     }
     // the railway on its embankment, the skyline, the barricades (rail.js / landmarks.js)
@@ -1002,6 +1006,33 @@ const PAVE_PUBLIC = /^(town_hall|town_yeshiva|town_mw_shul|town_mw_apts)$/, NO_W
  *  face is laid out as ever, with the same dice, and the houses in the gap are left out: nothing else in the town moves, so no
  *  front door gets another address (features/works' lots; a `uses` lot re-rolls the whole town after it). */
 const clearingsOf = (def, key) => (def.clearings || []).filter(c => c.block === key);
+/** A building's footprint as solid circles just inside its walls. Only a block with an open lot needs it: the ring round the
+ *  block has a gap there, and from behind she walked through the back walls of every shop and house of the block. */
+function wallsOf(B, x, z, rot, w, d, R = 1.2, kind = "house") {
+    if (kind === "house") (B.T.boxes || (B.T.boxes = [])).push({ x, z, rot, w, d });
+    const r = Math.min(R, w / 2, d / 2), c = Math.cos(rot), s = Math.sin(rot), W = w / 2 - r, D = d / 2 - r;
+    const at = (mx, mz, q = r) => B.col(x + mx * c + mz * s, z - mx * s + mz * c, q, kind);
+    const run = L => { const n = Math.max(1, Math.ceil(2 * L / (r * 1.42))); return Array.from({ length: n + 1 }, (_, i) => -L + 2 * L * i / n); };
+    for (const mx of run(W)) { at(mx, -D); at(mx, D); }
+    for (const mz of run(D).slice(1, -1)) { at(-W, mz); at(W, mz); }
+    for (const a of [-1, 1]) for (const b of [-1, 1]) at(a * (w / 2 - r * 0.42), b * (d / 2 - r * 0.42), r * 0.42);          // (its corners)
+}
+/** The water's edge: solid on the three sides the sand strip isn't on (Manhattan's harbour and river lie WEST and SOUTH of the
+ *  streets: she walked out over them). A street that runs through it — the tunnels — stays open. */
+function shoreOf(B, W) {
+    const x0 = W.x0 + 4, x1 = W.x1 + 4, { z0, z1 } = W, others = (B.def.water || []).filter(o => o !== W);
+    for (const [ax, az, bx, bz, nx, nz] of [[x1, z0, x1, z1, -1, 0], [x0, z0, x1, z0, 0, 1], [x0, z1, x1, z1, 0, -1]]) {
+        const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len;
+        for (let u = 0; u <= len;) {
+            const x = ax + ux * u, z = az + uz * u;
+            let free = 6;
+            for (const s of PL.STREETS) { const ex = x - s.px, ez = z - s.pz, a = ex * s.ux + ez * s.uz; if (a > s.a0 && a < s.a1) free = Math.min(free, Math.abs(ex * s.rx + ez * s.rz) - 11); }
+            // (no edge where one water runs on into the next)
+            if (free >= 1 && !others.some(o => x + nx * -2 > o.x0 + 4 && x + nx * -2 < o.x1 + 4 && z + nz * -2 > o.z0 && z + nz * -2 < o.z1)) B.col(x + nx * free, z + nz * free, free, "lake");
+            u += Math.max(1.4, Math.min(6, free));
+        }
+    }
+}
 /** Lay out one block face (or a frontage strip) of `kind` along the frame `fr` and place everything on it. */
 function* placeFace(B, kind, fr, counters, clear = null) {
     const { R, T, S, merge, place, sign, anchorAt, parkedCar, col, PARKED } = B;
@@ -1064,6 +1095,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         }
         if (it.use) {                  // a landmark another feature models (the town's `uses`: data, see layoutFace)
             const u = it.use;
+            if (B.gappy) { if (!u.walls && !it.own) wallsOf(B, cx, cz, fr.rot, D.w, D.d); else (T.boxes || (T.boxes = [])).push({ x: cx, z: cz, rot: fr.rot, w: D.w, d: D.d }); }
             // (a `tag: true` landmark can be lifted out of the merge — features/shops' cars on the dealer's lot: its
             //  Fixed_* nodes, the pad and the price board, stay put; the tag is on its spot)
             const tag = u.tag ? {} : null;
@@ -1099,6 +1131,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         const shift = k === "town_duplex" ? -1.5 : 0;
         const sx = cx + Math.cos(fr.rot) * shift, sz = cz - Math.sin(fr.rot) * shift;
         const dark = R() < 0.32; if (cut) continue;          // (the dice are thrown all the same)
+        if (B.gappy) wallsOf(B, cx, cz, fr.rot, D.w, D.d);
         // 🏡 each house its own front (housefronts.js — its own seeded roll: trim / door colours, shutters, window boxes, an
         //    awning, porch things; the tints ride the house itself — free on every tier —, the things are merged into the
         //    "fronts" clusters, drawn on MEDIUM + HIGH and near: index.js › cullClusters)

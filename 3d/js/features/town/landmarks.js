@@ -284,6 +284,7 @@ export function* buildSkyline(B) {
             const body = new THREE.BoxGeometry(d, h, w); body.rotateY(rot); body.translate(x, h / 2, z);
             const wall = WALLS[Math.floor(R() * WALLS.length)];
             addColored(merge, body, wall, x, z, "far");
+            B.wallsOf(B, x, z, rot, d + 0.3, w + 0.3, 3, "wall");          // (past the end of the hedge she gets behind it: a building, not a picture of one)
             const cap = new THREE.BoxGeometry(d + 0.6, 0.6, w + 0.6); cap.rotateY(rot); cap.translate(x, h + 0.3, z);
             addColored(merge, cap, "#D7CFC2", x, z, "far");
             // floors of windows (some lit at night, some not)

@@ -107,7 +107,7 @@ body.tv .lp-notif { padding: 10px 14px; } body.tv .lp-notif .lp-av { width: 44px
 .lp-av { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 21px;
   background: color-mix(in srgb, var(--c, #F48FB1) 25%, #fff); }
 .lp-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.lp-tx b { font-size: 14.5px; line-height: 1.2; }
+.lp-tx b { font-size: 14.5px; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; }
 .lp-tx small { font-size: 12px; font-weight: 500; opacity: .72; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .lp-meta { flex: none; font-size: 12px; font-weight: 600; opacity: .7; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .lp-meta .lp-badge { position: static; box-shadow: none; }

@@ -151,6 +151,16 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 118. Getting out of the car 8 m past a road sign: the lens stood in the sign, the whole screen was one green letter. A sign right at the lens is cut away (`world.js` signMaterial, exit signs, Chez Fabio, Shmuel's, Paint & Pray; check in `foot`).
 119. Photo mode on a computer: two rows of buttons and the help line lay across her and her car. One row (`play/photo.js`).
 120. Riding the cart down aisle 3: a ceiling light lay across the whole picture (`market/room.js`; looked at).
+121. Joining a friend on a phone's side: half the letters, Join and Back were under the edge of the card (`party/ui.js`).
+122. The lawyers with Abba among them on an upright phone: Back was cut off (`law/ui.js`).
+123. Two speed-camera letters at once on a phone's side: the card opened at its end, the button half off (`cameras/index.js`).
+124. Chez Fabio on a phone's side: his line lay on the card's title, which says the same (`cameos/salon.js`).
+125. TRIP COMPLETE on a phone's side: the last two buttons were under the edge (`journey/trip.js`).
+126. The day an evil shop is closed: the detective had her word standing in the hood of a parked car (`evil/front.js` clearTo).
+127. Avigail's wedding: a pole of the chuppah stood right in front of the couple, and what people said lay under the title and the pause button (`foot/wedding.js`, `hud.js` BUB_SEL). (`foot` was red once at 390x844, "HAIL RIDE" prompt; green twice after.)
+128. **A party's lobby on a phone's side: START wasn't on the screen at all** (143 px under the card's edge); upright "Leave party" was cut in half (`party/ui.js`; check in `party`).
+129. **With a controller or the keyboard a long page whose only button is Back (the jobs log, letters, credits) opened at its end, and nothing scrolled it up**: its top could not be read. It opens at the top; up / down scroll it (`hud.js` showScreen, readOn; check in `hustle`).
+130. STORY COMPLETE on a phone's side: its title and its last two buttons were off the card (`journey/trip.js`; check in `journey`). Test only: `foot`'s "HAIL RIDE" check counted browser frames, not the game's own steps, and was red now and then.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

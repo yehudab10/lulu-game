@@ -598,10 +598,10 @@ function updateCamera(dt) {
         if (k >= 1) _from.set(1.6, 1.9, Math.max(CENTER.z + 1.5, b.z - 4.4));
         _look.set(0, 1.25, b.z);
     } else if (W.phase === 1 && !W.stomped && W.circles >= 7) {
-        _from.set(2.3, 1.05, CENTER.z + 1.6);
-        _look.set(0.45, 0.45, W.glass.position.z);
+        _from.set(0.35, 1.7, CENTER.z + 3.4);
+        _look.set(0.25, 1.0, W.glass.position.z);
     } else if (W.phase === 1) {
-        _from.set(3.4, 2.5, CENTER.z + 3.4);
+        _from.set(0.75, 2.3, CENTER.z + 4.3);          // (from the aisle, between the poles: from the corner one stood right in front of the two of them)
         _look.set(0, 1.15, CENTER.z - 0.2);
     } else if (W.phase === 2 && W.tossed) {
         const lp = W.lulu.obj.position;

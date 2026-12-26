@@ -139,6 +139,7 @@ module.exports = {
       t.check("…his ✋ runs ctx.stocks.broker.desk(rt, the person we drew)", await g(`window.__mendy`) === "Mendy Gelbart (your broker)");
       t.check("something moves: the ceiling fan", (await moves(["Fan"])).includes("Fan"));
       await budget("the brokerage", 70, 60000);
+      t.check("the investment man isn't inside the take-a-number machine", await g(`(q => !q || Math.abs(q.p.obj.position.x - 4.25) > 0.6 || Math.abs(q.p.obj.position.z + 2.3) > 0.6)(__interiors.room.byId.finHost)`));
       await t.L(`(__lulu3d.ctx.stocks = window.__realStocks, true)`);
       await shot("broker");
       await hot("number"); await t.frames(6);

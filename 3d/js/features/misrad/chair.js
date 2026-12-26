@@ -77,8 +77,17 @@ async function talk() {
 export function own() { S.chair = 1; S.wait = 0; M.saveSoon(); emit("misrad:chair", {}); emit("stat", { id: "misradChair", n: 1 }); if (CH.g) { const p = CH.g.getWorldPosition(new THREE.Vector3()); try { ctx.foot.say(ctx.foot.obj, L.sit[1], 3.4); } catch (e) { /* */ } } setTimeout(() => { try { if (M.live()) ctx.phone.text({ from: "🪑 Saadia", emoji: "🪑", color: OLD.color, msg: L.text, thread: "saadia", title: "Saadia", need: true, dur: 5 }); } catch (e) { /* no phone */ } }, ctx.TEST ? 200 : 90000); }
 async function pay(o) {
     const E = S.errand, n = R.payOf({ fee: E.fee, secs: E.secs, wrong: E.wrong }), how = E.secs <= R.ERRAND.quick && !E.wrong ? "good" : E.secs < R.ERRAND.slow * 0.8 ? "ok" : "late"; S.errand = null; S.today = today() + 1; S.day = day(); S.wait = R.ERRAND.per; S.earned += n; addCoins(n, "misrad:errand"); M.saveSoon(); await say(E.first, pick(L.paid[how]) + (E.wrong ? " " + L.wrong : ""), o); H.toast(`+${n} 💰`, "gold"); emit("misrad:errand", { phase: "done", pay: n, how }); emit("stat", { id: "misradErrands", n: 1 });
-    if (E.fake && M.roll() < R.caughtP(E.q || 0.5, 1, true)) { S.forged = 1; const back = Math.min(wallet.coins, Math.round(n * 1.5)); setTimeout(() => { if (back > 0) wallet.spend(back); M.saveSoon(); emit("misrad:errand", { phase: "fake", back }); try { ctx.phone.text({ from: "🧾 " + E.first, emoji: "🧾", color: E.colors.Top, msg: `${L.fake} (${back} coins)`, thread: "misrad:client", title: E.first, need: true, dur: 6 }); } catch (e) { /* no phone */ } }, ctx.TEST ? 200 : 45000); }
+    if (E.fake && M.roll() < R.caughtP(E.q || 0.5, 1, true)) { S.forged = 1; S.owed = { back: Math.round(n * 1.5) + (S.owed ? S.owed.back : 0), first: E.first, top: E.colors.Top }; M.saveSoon(); later(); }
 }
+/** The one whose forged paper was found out wants the money back, 45 s on: whatever she has by then (it was reckoned when she was paid: spent in
+ *  between, nothing was taken and the letter still named the sum), and also after a reload. */
+let owing = 0;
+function later() { if (!owing && S.owed) owing = setTimeout(fakeBack, ctx.TEST ? 200 : 45000); }
+function fakeBack() {
+    owing = 0; const o = S.owed; if (!o) return; S.owed = null; const back = Math.min(Math.max(0, wallet.coins), o.back); if (back > 0) wallet.spend(back); M.saveSoon(); emit("misrad:errand", { phase: "fake", back });
+    try { ctx.phone.text({ from: "🧾 " + o.first, emoji: "🧾", color: o.top, msg: `${L.fake} (${back === 1 ? "1 coin" : back + " coins"})`, thread: "misrad:client", title: o.first, need: true, dur: 6 }); } catch (e) { /* no phone */ }
+}
+on("state", e => { if (S.owed && (e.to === "footRun" || e.to === "playing")) later(); });
 
 // ── she sits ──
 export function sit() {

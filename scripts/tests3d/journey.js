@@ -212,6 +212,11 @@ module.exports = {
     await t.page.setViewportSize({ width: 390, height: 844 });
     await t.frames(8);
     await shot("arrived-vegas-portrait");
+    // (…and held sideways: its title and its last two buttons were off the card)
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(8);
+    { const r = await t.L(`(() => { const c = document.getElementById("screenCard"), q = c.getBoundingClientRect(), b = [...c.querySelectorAll(".menu .btn")].map(e => e.getBoundingClientRect().bottom); return [c.scrollHeight - c.clientHeight, Math.round(Math.max(...b) - q.bottom), Math.round(c.querySelector(".top").getBoundingClientRect().top - q.top)]; })()`);
+      t.check("a phone's side: the finale card is whole, title and buttons", r[0] <= 2 && r[1] <= 0 && r[2] >= 0, r.join()); }
+    await shot("arrived-vegas-side"); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
     t.check("portrait: Keep cruising button reachable", await t.L(`(() => { const b = document.getElementById("jKeep"); return !!b && b.getBoundingClientRect().width > 100; })()`));
     await t.page.setViewportSize({ width: 960, height: 540 });
     await t.frames(4);
