@@ -30,6 +30,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 23 | A helicopter trip cut off in the air (the game closed, the title) or a machine that wouldn't start: the 260 coins were gone | he owes her that same trip, free. Never coins (e767d8357 gave coins back: with a discount or a card that made coins out of nothing; don't land that commit) |
 | 24 | Asking for a vending spot with a warrant on file: at the precinct nothing happened at all, the courthouse didn't mind | both say no, in their own words |
 | 25 | If a script broke in the middle of an arrest, court, booking, the cell, a sentence or a walk-out, she sat there for good (⏭ too; only the title helped) | every scene ends its own way: taken in, postponed or the verdict runs its course, on to the cell, out but still wanted, served, outside. Nothing paid before a verdict (`lawbroke`) |
+| 26 | Pulled over with a suspended license (or drunk): the officer said why, and then "Know why I pulled you over?" | "And do you know what ELSE you did?" |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -89,7 +90,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | decor | not yet |
 | dina | not yet |
 | dinner | not yet |
-| dmv | not yet |
+| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office itself not yet (Shabbos) |
 | drlulu | not yet |
 | dualsense | not yet |
 | earn | not yet |
@@ -99,7 +100,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | family | not yet |
 | farm | not yet |
 | fedprison | not yet |
-| feds | not yet |
+| feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office / marshals not yet |
 | feel | not yet |
 | finance | not yet |
 | foot | out and in at 20 awkward spots: 19 |
