@@ -95,7 +95,7 @@ export function till() { tone(1568, 0.05, "square", 0.06); tone(2093, 0.18, "tri
 
 // ── the keeper ───────────────────────────────────────────────────────────
 const GEST = { enter: null, buy: "thanks", free: "give", poor: "flinch", special: "show", nothing: "lean", bye: null, sold: "flinch" };
-const last = new Map();
+const last = new WeakMap();          // (weak: it kept every keeper she had met, and the whole room behind them)
 /**
  * The keeper reacts: a line from KIT.keeper[place][ev] (or the place's own `lines`), a gesture on top, and a short wave on
  * `enter` / `bye` (the caller's update draws it: `waving(person)`). `say(text)` shows the line (the room's bubble / foot's).

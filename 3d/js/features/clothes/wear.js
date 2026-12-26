@@ -216,14 +216,16 @@ export function dress(obj, outfit) {
 }
 
 // ── her Lulus: every one people.js spawns for HER is dressed + remembered (a change re-dresses them in place) ──
-const mine = new Set();
+// (held lightly: held hard, the Lulu of every room she had ever been in stayed, and her room with her — some megabytes a visit, for good)
+const mine = { refs: new Set(), all: new WeakSet(), add(o) { if (!this.all.has(o)) { this.all.add(o); this.refs.add(typeof WeakRef === "function" ? new WeakRef(o) : { deref: () => (o.parent ? o : null) }); } }, has(o) { return this.all.has(o); },
+    *[Symbol.iterator]() { for (const w of this.refs) { const o = w.deref(); if (o) yield o; else this.refs.delete(w); } } };
 setDresser((obj, outfit) => {
     dress(obj, outfit);
-    if (outfit === undefined) mine.add(obj);
+    if (outfit === undefined) { mine.add(obj); if (mine.refs.size > 24) for (const _ of mine) { /* the empty ones go */ } }
 });
 function redressMine() {
     for (const obj of mine) {
-        if (!obj.parent) { mine.delete(obj); continue; }
+        if (!obj.parent) continue;
         dress(obj);
     }
     if (ctx.foot && ctx.foot.obj && !mine.has(ctx.foot.obj) && ctx.foot.lookCode === 0) dress(ctx.foot.obj);
