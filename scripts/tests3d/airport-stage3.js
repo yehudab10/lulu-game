@@ -273,7 +273,7 @@ async function taxi(t) {
     await g(`(() => { const c = ctx.car, p = ${JSON.stringify(tg2)}; c.place(p.x + 4, p.z + 4, c.h); c.vx = 0; c.vz = 0; c.speed = 0; ctx.cam.snap(); return true; })()`);
     await t.until(`__lulu3d.state === "hustleResult"`, "the 3rd drop-off", 20000);
     await t.frames(40);
-    t.check("the 3rd run pays +60", (await coins(t)) - c2 === 60);
+    { const c4 = await coins(t); t.check("the 3rd run pays +60", c4 - c3 === 60, `${c2} → ${c3} in the car → ${c4}`); }
     await t.L(`document.getElementById("hsKeep").click()`);
     await t.until(`__lulu3d.state === "playing"`, "keep driving (2)", 20000);
   }

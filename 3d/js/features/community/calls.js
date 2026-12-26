@@ -47,7 +47,7 @@ export const GAS_GAP = 90;
 const gasReady = () => ctx.time - (CM.gasAt == null ? -1e9 : CM.gasAt) >= GAS_GAP;
 /** The line an org says when there's nothing to call about right now. */
 export function nothingLine(org) {
-    if (org === "shomrim" && !shomrimHere()) return NOTHING_BY.shomrimRoad;
+    if (org === "shomrim" && !shomrimHere()) return ctx.town && ctx.town.active ? NOTHING_BY.shomrimFar : NOTHING_BY.shomrimRoad;
     return local(NOTHING_BY[org] || NOTHING);
 }
 
@@ -185,8 +185,7 @@ const inRoom = () => ctx.state === "interior";
 const STEP_OUT = "🚪 Step outside and call again — they come to the street, not in here.";
 function where() {
     if (inRoom()) return "Inside";
-    const cfg = townCfg() || (ctx.region && ctx.region.abroad);
-    if (cfg && ctx.town && ctx.town.name) return ctx.town.name;
+    if (ctx.town && ctx.town.name && (ctx.town.active || (ctx.region && ctx.region.abroad))) return ctx.town.name;          // (Coney and Manhattan too: it said "On the road")
     if (ctx.exits && ctx.exits.inside) return ctx.exits.inside;
     return "On the road";
 }

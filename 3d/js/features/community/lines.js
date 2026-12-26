@@ -164,6 +164,7 @@ export const NOTHING_BY = {
     chaverim: "\"You're on FOOT. We fix cars. …Want us to look at your shoes?\"",
     hatzalah: "\"Not a scratch? Then why are you calling? …Eat something.\"",
     shomrim: "\"Nothing suspicious? In LAKEWOOD? Keep looking. It's out there.\"",
+    shomrimFar: "\"Shomrim patrols the NEIGHBORHOOD. Ours, not that one. …Call us from Midwood or Lakewood. We're ALWAYS there.\"",
     shomrimRoad: "\"Shomrim patrols the NEIGHBORHOOD. This is a highway. …Call us from town. We're ALWAYS in town.\"",
     police: NOTHING,
 };
