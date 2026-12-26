@@ -130,6 +130,8 @@ export async function play(rt, co, { S, finish, duo = null }) {
     const B = BOSS[co], st = N.boss, p = st.rec.p, A = N.aide, aide = l => rt.say(B.aide, l, { emoji: "😰", color: "#5D4037", person: A && A.rec.p }), F = film(rt), junk = new THREE.Group(), geos = [], again = (S.co[co] || {}).n > 0, off = []; let how = "", picks = [], dinner = false, L0 = null;
     const make = K => { const o = K.build("Nap", { shadow: true }); geos.push(o); junk.add(o); return o; };
     F.to({ pos: [4.0, 1.75, 2.75], look: [4.05, 1.02, 5.6], fov: 46, up: { pos: [3.9, 1.7, 2.9], look: [4.15, 1.05, 5.6], fov: 62 } });
+    // (she stood wherever she had pressed ✋, right at the lens as often as not: her hair hid the man who is falling asleep)
+    { const o = rt.lulu.obj; if (o.position.z < 4.5) { o.position.x = 3.0; o.position.z = 4.9; rt.vel.set(0, 0, 0); } o.rotation.y = Math.atan2(4.1 - o.position.x, 5.6 - o.position.z); }
     try {
         if (duo) { const d = DUO.begin(duo.role, duo.uid, co); Object.assign(N, { on: true, c0: 0, n0: 0, s0: 0, snores: 0 }); if (d.role === "voice") { for (const q of rt.hots) if (q.id === "bossnap") q.enabled = () => false; } }
         else if (!again) { await rt.say(B.name, B.last, { emoji: "😪", color: "#37474F", person: p }); rt.bubble(L.after, p.obj, 1.8, { hold: true }); snoreSound(); await aide(L.asleep()); } else await aide(pick(L.again));

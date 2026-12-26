@@ -68,6 +68,7 @@ body.tv .hud-chip.jtask { font-size: 22px; padding: 8px 18px; } body.tv #banner 
 @media (max-width: 600px) { .jarr .top { font-size: 26px; } .jarr .quote { font-size: 16px; } .jarr .stats .stat { min-width: 70px; padding: 6px 8px; } }
 /* ci/cardui2: shown, not written — the car / stop pictures drawn, the reward a coin chip, the stats line + the story beat only
    on big screens, the greeting whole on a phone held upright, one line on one held sideways (the words are clamped, not the box: its padding showed the tops of the next line), the card eases in; ONE pink button (the rest white) */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) { .jarr .stats { flex-wrap: nowrap; gap: 6px; } .jarr .stats .stat { min-width: 0; flex: 1; padding: 5px 4px; } .jstops { margin: 2px 0; } .jstops .ic { width: 32px; height: 32px; } }          /* (its four numbers took two rows: the last buttons were under the edge) */
 .card.jarr { animation: jarrIn .18s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes jarrIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
 .jstops .ic { width: 44px; height: 44px; }
@@ -88,6 +89,8 @@ body.tv .hud-chip.jtask { font-size: 22px; padding: 8px 18px; } body.tv #banner 
   .btn.jboon { margin-top: 4px; padding: 4px 12px; font-size: 15px; } .btn.jboon small { display: none; }
   .card.jarr .menu { margin-top: 6px; gap: 6px; } .card.jarr .menu .btn#jKeep { font-size: 16px; padding: 8px 14px; } .card.jarr .menu .btn { padding: 6px 14px; min-height: 42px; font-size: 15px; } }
 .card.jarr .menu .btn#jKeep { white-space: nowrap; flex-wrap: nowrap; }
+/* (the story's last card on a phone's side: its title and its last two buttons were off the card. Wider, its three buttons in one row) */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) { .card.jarr:has(.epi) { width: min(760px, 94vw); } .jarr .epi { font-size: 13px; line-height: 1.32; padding: 6px 12px; } .jarr .epi b { font-size: 15px; margin-top: 2px; } .card.jarr:has(.epi) .menu { flex-wrap: nowrap; } .card.jarr:has(.epi) .menu .btn#jKeep { width: auto; } }
 @media (max-width: 560px) { .card.jarr .menu .btn#jKeep { font-size: 16px; padding: 11px 10px; } .btn.jboon .em .ic { width: 30px; height: 30px; } }
 @media (prefers-reduced-motion: reduce) { .card.jarr { animation: jarrFade .15s both; } @keyframes jarrFade { from { opacity: 0; } } }
 `);

@@ -368,7 +368,7 @@ function drawStickers(g, w, h, info) {
     sticker(g, w - 25 * u, h - 7 * u, 4 * u, 0.25, "🍭");
     sticker(g, 7 * u, h * 0.45, 4.2 * u, 0.15, "😎");
     labelSticker(g, 22 * u, h - 10 * u, "LULU WAS HERE ✌", 3.6 * u, -0.07, "#FF4FA3", "#FFFFFF");
-    labelSticker(g, w * 0.5, 6.5 * u, info.place === "the open road" ? "ROAD TRIP!!" : info.place.toUpperCase(), 2.8 * u, 0.03, "#FFE45C", "#6A1B4D");
+    labelSticker(g, w * 0.5, 6.5 * u, info.place === "the open road" ? "ROAD TRIP!!" : info.place.toUpperCase(), 2.8 * u * Math.min(1, 18 / Math.max(1, info.place.length)), 0.03, "#FFE45C", "#6A1B4D");
 }
 
 function drawWanted(g, w, h, info) {

@@ -220,9 +220,10 @@ css("cameras", `#camFlash { position: fixed; inset: 0; background: #fff; opacity
 .cn-chip.late { background: #FFE0CC; color: #B23C00; } .cn-chip.court { background: #EDE7F6; color: #4527A0; }
 .cn-where { margin-top: 6px; font-size: 13px; font-weight: 600; color: #6d5a70; }
 .card.cam-card .menu { margin-top: 10px; }
+.card.cam-card .menu { position: sticky; bottom: -10px; z-index: 3; margin: 6px -16px -10px; padding: 12px 16px 10px; background: linear-gradient(rgba(255, 247, 236, 0), #FFF7EC 12px); }          /* (two letters: with a pad the card opened at its end, on the button) */
 @media (max-width: 560px) { .cn-body { grid-template-columns: 1fr; gap: 10px; } .cam-notice h2.cn-h { font-size: 19px; } .cn-speed { justify-content: center; } .cn-chips, .cn-where { justify-content: center; text-align: center; } }
 @media (max-height: 460px) { .card.cam-card { padding: 10px 14px 8px; } .cn-top { margin-bottom: 4px; } .cn-top .cn-ic { width: 32px; height: 32px; } .cn-top .cn-ic .ic { width: 21px; height: 21px; }
-  .cam-notice h2.cn-h { font-size: 19px; } .cn-mph { width: 58px; height: 58px; font-size: 25px; } .cn-limit { width: 50px; height: 62px; font-size: 25px; } .cn-chips { margin-top: 6px; } .card.cam-card .menu { margin-top: 6px; } }
+  .cam-notice h2.cn-h { font-size: 19px; } .cn-mph { width: 58px; height: 58px; font-size: 25px; } .cn-limit { width: 50px; height: 62px; font-size: 25px; } .cn-chips { margin-top: 6px; } .card.cam-card .menu { margin-top: 2px; } }
 body.tv .card.cam-card { width: min(980px, 100%); } body.tv .cam-notice h2.cn-h { font-size: 34px; } body.tv .cn-mph { width: 104px; height: 104px; font-size: 44px; }
 body.tv .cn-limit { width: 86px; height: 106px; font-size: 44px; } body.tv .cn-chip { font-size: 24px; } body.tv .cn-where { font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { .cam-notice .cn-photo, .cn-stamp { transform: none; } }`);
