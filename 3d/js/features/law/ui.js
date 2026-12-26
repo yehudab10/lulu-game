@@ -117,7 +117,7 @@ body.tv .law-wanted .stars { font-size: 40px; } body.tv .law-wanted .tag { font-
 @keyframes lawPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 @keyframes lawPop { from { transform: translate(-50%, -100%) scale(.7); opacity: 0; } to { opacity: 1; } }
 /* law scenes: the menu card sits off to the side so the 3D set stays visible */
-body.law-scene #screen { background: linear-gradient(90deg, rgba(10,6,20,0) 40%, rgba(10,6,20,.55)); justify-content: flex-end; align-items: center; padding-right: max(3vw, 14px); }
+body.law-scene #screen { background: linear-gradient(90deg, rgba(10,6,20,0) 40%, rgba(10,6,20,.55)); justify-content: flex-end; align-items: center; padding-right: max(3vw, 14px, env(safe-area-inset-right)); }
 body.law-scene #screenCard { width: min(430px, 100%); }
 /* (ci/artpass2) on a phone held sideways the cell card docks narrow on the right — the cell, the bars and Lulu stay in view */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {

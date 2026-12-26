@@ -45,7 +45,7 @@ body.arcade-play #arcBoard.on { display: flex; }
 #arcPow .z { position: absolute; left: 0; right: 0; background: rgba(124,255,107,.45); border-top: 2px solid #7CFF6B; border-bottom: 2px solid #7CFF6B; }
 #arcPow .f { position: absolute; left: 3px; right: 3px; bottom: 3px; border-radius: 8px; background: #FF4F9A; }
 #arcPow .f.in { background: #7CFF6B; }
-#arcPow::after { content: "POWER"; position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%); font: 800 8px var(--font); color: #fff; }
+#arcPow::after { content: "POWER"; position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%) rotate(180deg); writing-mode: vertical-rl; letter-spacing: 1.5px; font: 800 13px/1 var(--font); color: #fff; text-shadow: 0 0 3px #1D1530, 0 0 3px #1D1530; }          /* (it stands on its side: across, the bar cut it to "OWE") */
 #arcArrows { position: fixed; inset: 0; z-index: 39; pointer-events: none; display: none; }
 body.arcade-play #arcArrows.on { display: block; }
 #arcArrows i { position: absolute; font: 900 44px var(--font); font-style: normal; color: rgba(255,255,255,.5); text-shadow: 0 0 10px #FF4F9A; }

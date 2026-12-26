@@ -138,6 +138,8 @@ module.exports = {
       await shot("foot-click");
       await t.frames(40);
       t.check("…gone in under a second (0 live: nothing to place while idle)", (await g(`ctx.showit.live().length`)) === 0);
+      const s1 = await g(`ctx.showit.stats().bursts`); await L(`(document.getElementById("screen").classList.remove("hidden"), true)`); await said("*click*"); await t.frames(3);
+      t.check("…never drawn over an open card (the bank's sleeper: SNORE! lay on the sum she signs for)", (await g(`ctx.showit.stats().bursts`)) === s1); await L(`(document.getElementById("screen").classList.add("hidden"), true)`); await t.frames(30);
     });
 
     await step("a silent action nobody sees", async () => {

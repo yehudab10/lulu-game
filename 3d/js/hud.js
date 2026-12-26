@@ -440,7 +440,7 @@ function pumpToasts() {
         if (w.prio >= 2 && !EARNED.test(w.text) && !SPENT.test(w.text)) ui("toast");      // (money has the wallet's own sound)
         popSrc(t.el, w.src);
         paintToast(t);
-        el.toasts.appendChild(t.el);
+        el.toasts.appendChild(t.el); toastsClear();
         NT.toasts.push(t);
     }
 }
@@ -644,7 +644,7 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#hud .hud-tl .pill", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
+const BUB_SEL = ["#hud .hud-tl .pill", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
 let bubAt = -1e9, bubRects = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
@@ -965,9 +965,19 @@ export function fitHud() {
     keepClear(s("left"), TOPS);
     keepClear(s("right"), TOPS.concat("#slot-left > *"));
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
+    toastsClear();
     keepClear(el.padHint, BOTTOM, -1);
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
+}
+/** The news lines step down under a banner (a phone held sideways: both have the middle, and "COMBO ×1.5" was read through "NEW MOVE: DODGE ROLL!");
+ *  on a small phone held upright they step up, off the speedometer. */
+function toastsClear() {
+    if (!el.toasts.childElementCount && !+el.toasts.dataset.fitDy) return;
+    const touch = document.body.classList.contains("touch"), wide = !PORTRAIT.matches, low = wide && !touch && innerHeight <= 480; let mw = "";
+    if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - 26); if (room >= 140) mw = room + "px"; }
+    if (el.toasts.style.maxWidth !== mw) el.toasts.style.maxWidth = mw;          // (a controller on a phone held sideways: beside the banner, narrower, above the speedometer)
+    if (low || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)"]);
 }
 /** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
 const DOCK_MIN = 150;

@@ -52,7 +52,7 @@ css("party", `
 .pt-leave { width: auto !important; font-size: 14px !important; padding: 8px 16px !important; background: #A1887F !important; margin-top: 4px; }
 .pt-status { font-size: 14px; font-weight: 700; margin-top: 8px; opacity: .8; }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  body.party-stage .screen { justify-content: flex-start; padding-left: max(4vw, 20px); background: linear-gradient(90deg, rgba(43,27,46,.4), rgba(43,27,46,0) 55%); }
+  body.party-stage .screen { justify-content: flex-start; padding-left: max(4vw, 20px, env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(43,27,46,.4), rgba(43,27,46,0) 55%); }
   body.party-stage .card { width: min(500px, 44vw); }
 }
 @media (max-aspect-ratio: 1/1) {
