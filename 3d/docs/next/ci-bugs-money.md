@@ -124,6 +124,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 91. The Lab: the boy on the trampoline was a ghost while Lulu counted his jumps, and so was the family at the goodbye. Whoever the walking camera had made see-through stayed so in the pictures set by hand (`careers/kollege/klass.js`; looked at).
 92. The Lab's rug: the child sat in the carpet up to the chest (he is moved down twice: by the pose and by the scene); he kneels on it (`careers/session.js`, `bcbawork.js`; looked at).
 93. On the floor itself Lulu's shins came straight through her skirt: the hem goes with them now (`lulu/person.js shinA`; looked at, both Lulus; `modestsit`, `modestsitnew`).
+94. Out of the casino's door the picture was one dark wall until she moved: the lens stood right behind a palm. The palms open along the line of sight like the pillars (`casino/building.js`; `carthief`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
