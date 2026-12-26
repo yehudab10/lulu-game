@@ -111,6 +111,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 104 | Arriving in a town, sideways: the WELCOME card lay on the top of a text ("Your license is SUSPENDED", from nobody) | the text stands under the card (`hud.js`; check in `bubbletail`, red before) |
 | 105 | Driving into a town, sideways: that WELCOME card lay on the speedometer too | it ends before it (`style3d.css`; check in `radiobadge`, red before) |
 
+Left open, given to `ci/glowup6` (models): the bride's gown at Avigail's wedding is upside down, wide at the waist and narrow at the hem; by the numbers in the files the detective / Inspector Pinchas and the judge have it too (`models.js` aLineSkirts only turns skirts in the "Bottom" colour round).
+
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
 
