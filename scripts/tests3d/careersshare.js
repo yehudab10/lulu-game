@@ -76,7 +76,7 @@ async function body(t, guests) {
   const seen = await B.game(`(() => { const rt = __interiors.room, out = []; rt.set.scene.traverse(o => { if (o.userData && /^npcKid|^npcWoman|^npcMan/.test(o.userData.personKey || "") && !rt.people.some(p => p.p.obj === o)) out.push([o.userData.personKey, +o.position.x.toFixed(1), +o.position.z.toFixed(1), +o.position.y.toFixed(2)]); }); return out; })()`);
   t.check(`ON THE FRIEND's SCREEN: the child, the parent and the brother / sister of her session are in the hall (${JSON.stringify(seen)})`, seen.length === 3 && seen.filter(s => s[0] === "npcKid").length === 2);
   const kid = seen.find(s => s[0] === "npcKid" && Math.abs(s[1] - 2.75) < 0.6 && Math.abs(s[2] + 3.95) < 0.6);
-  t.check(`…the child on the rug, where she sees him, sitting (${JSON.stringify(kid || null)})`, !!kid && kid[3] < -0.2);
+  t.check(`…the child on the rug, where she sees him, sitting (${JSON.stringify(kid || null)})`, !!kid && kid[3] < -0.05 && kid[3] > -0.2);          // (she kneels on it: 12 cm down, on both screens)
   t.check("…and nothing of it is the friend's: no session, no shift, no clipboard on the friend's side", await B.game(`!${SE}.on && !ctx.careers.onShift() && !document.querySelector("canvas.careers-clip")`));
   t.check(`cheap on the wire: ids + poses only (${await g(`JSON.stringify(ctx.party.debug && ctx.party.debug.X ? ctx.party.debug.X().rc : "n/a").slice(0, 160)`)})`, true);
   // (she joins his game: down on the rug beside him — the friend's picture has both of them and the family)

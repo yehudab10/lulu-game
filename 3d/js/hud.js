@@ -648,7 +648,7 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
+const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box", "#footWed.on .ttl", "#footWed.on .pz", "#footWed.on .prm" /* (the wedding has a title, a pause button and a prompt of its own) */];
 let bubAt = -1e9, bubRects = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
@@ -1133,7 +1133,8 @@ export function showScreen(html, buttons = [], { onBack = null, focus = 0, onTab
     const f = typeof focus === "string" ? findIn(focus, list) : list[Math.min(focus, list.length - 1)];
     setFocusEl(f || list[0], false);
     // (with fingers a new screen starts at its top: a page whose only button is Back opened scrolled to its end)
-    if (focus === 0 && document.body.classList.contains("dev-touch")) for (const e of [el.screenCard, el.screenCard.parentElement]) if (e) e.scrollTop = 0;
+    // (…with keys and a controller too: its top could not be read at all. Up / down scroll such a page: readOn)
+    if (focus === 0 && (list.length < 2 || document.body.classList.contains("dev-touch"))) for (const e of [el.screenCard, el.screenCard.parentElement]) if (e) e.scrollTop = 0;
     pumpBanners();                                     // hold the banner out of sight while the card is up
     return el.screenCard;
 }
@@ -1215,8 +1216,16 @@ export function refreshFocus(keep = true) {
     if (!keep || !menu.focusEl || !list.includes(menu.focusEl)) setFocusEl(list[0], false);
 }
 
+/** A page to read (one button, or none): up / down scroll it. → false when it has nowhere to go that way (a short card). */
+function readOn(dy) {
+    const c = el.screenCard, scrolls = e => e && e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY);
+    const e = [c, c.parentElement].find(scrolls) || [...c.querySelectorAll("*")].find(scrolls); if (!e) return false;
+    const to = Math.max(0, Math.min(e.scrollHeight - e.clientHeight, e.scrollTop + dy * e.clientHeight * 0.6)); if (Math.abs(to - e.scrollTop) < 2) return false;
+    e.scrollTop = to; return true;
+}
 function move(dx, dy) {
     const list = focusables();
+    if (list.length < 2 && dy && readOn(dy)) return;
     if (!list.length) return;
     const cur = menu.focusEl && list.includes(menu.focusEl) ? menu.focusEl : null;
     if (!cur) { setFocusEl(list[0]); return; }

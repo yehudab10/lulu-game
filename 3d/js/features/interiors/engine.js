@@ -1943,7 +1943,8 @@ export class Room {
         const lens = LA ? null : this.set.camera, dHer = Math.hypot(sx, sz);
         const who = this.active && this.active.who && this.byId[this.active.who], nw = this.near && this.near.who && this.byId[this.near.who], tk = ctx.dialogOpen ? this.talker : null;      // (tk: whoever is speaking, if the ✋ was somebody else's — the casino's host at the private table)
         if (lens) lens.updateMatrixWorld();
-        for (const q of this.people) {
+        // (…and the other players in here, features/together: a friend a step behind her was a head as wide as the phone)
+        for (const q of this.others && this.others.length ? this.people.concat(this.others) : this.people) {
             const o = q.p && q.p.obj;
             if (!o) continue;
             let want = 1;
