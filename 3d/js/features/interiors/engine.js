@@ -1447,6 +1447,18 @@ export class Room {
                 if (this.fadeable(o)) hit.add(o);        // (the room's shell: never — the camera is clipped to it)
             }
         }
+        // (…and whoever she talks to: the talk camera counts on furniture to fade before BOTH faces, and only hers was cleared — in the greenhouse a bush
+        //  stood across Yanky. Their head, and only what stands in the nearer part of the way: never the counter or the window they are at)
+        const T = ctx.talkcam, they = T && T.w > 0.05 && T.mode === "two" ? T.partner : null;
+        if (they) {
+            they.getWorldPosition(RV2); const q = this.people.find(x => x.p && x.p.obj === they);
+            RD.set(RV2.x, RV2.y + (1.45 - (q && q.p.low || 0)) * (they.scale.y || 1), RV2.z).sub(cam.position);
+            const far = RD.length() * 0.6;
+            if (far > 0.3) {
+                RAY.set(RV.copy(cam.position), RD.normalize()); RAY.near = 0.02; RAY.far = far;
+                for (const h of this.rayHits(this.rayList(cam.position, far))) { const o = h.object; if (!o.isMesh || one(h) || !this.fadeable(o) || this.wallLike(o)) continue; hit.add(o); if (h.distance < far * NEAR_GONE) gone.add(o); }
+            }
+        }
         // (ci/camfix: + a clear zone round her — lines to ~0.9 m either side of her chest + knees; what stands on those in
         //  the nearer 85 % of the way, between the lens and her, fades too: stepped back out through a dollhouse's open
         //  front, the open front door stood as a big red slab beside her in the first picture of Ima's house)
