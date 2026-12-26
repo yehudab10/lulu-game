@@ -62,7 +62,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
     every board and poster a room draws itself now (`alive/index.js › drawn`; every room looked at, see below).
 39. The message after a deportation was cut after four lines on an upright phone. A long one shows whole now (up to six lines).
 40. **"Everything moves with a save code": her own apps didn't.** What she built in the Workshop lives beside the save and stayed on the old phone; unless she had
-    sent it to the Grove it was gone. It rides along now, joins what is on the new phone, and neither side loses an app (`apps/workshop.js › merge`,
+    sent it to the Grove it was gone. It rides along now, with what her apps remember (her Notes), joins what is on the new phone, and neither side loses an app (`apps/workshop.js › merge`,
     `meta/screens.js`; check in `appsbuild`).
 
 ## Looked at, not a bug
