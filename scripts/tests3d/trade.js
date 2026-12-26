@@ -32,6 +32,7 @@ module.exports = {
       const d = await toChoice(), i = d.opts.findIndex(o => re.test(o));
       if (i < 0) return { ok: false, d };
       const r = await t.L(`(() => { const e = [...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${i}]; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
+      await t.page.waitForTimeout(320);          // (a finger that comes sooner than that is still hurrying the last line along: core/dialog.js)
       await t.page.touchscreen.tap(r.x, r.y);
       await t.frames(6);
       return { ok: true, d };

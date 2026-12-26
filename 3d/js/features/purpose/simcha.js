@@ -164,6 +164,8 @@ function build(rt) {
             try { if (ctx.perks && ctx.perks.give) ctx.perks.give("fed", { from: "simcha" }); } catch (e) { /* */ }
             return r.say("", pick(L.food), tag); } });
     rt.hot({ id: "purpose:dance", x: DF + 2.0, z: 1.5, r: 1.1, label: "💃 Join the circle", action: r => { try { r.lulu.act("wave", 1.2); } catch (e) { /* */ } return r.say("", pick(L.dance), tag); } });
+    // (in by the front door, like the other rooms of this kit: she arrived inside the wall between the two rooms, the lens in her face)
+    rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9); rt.lulu.obj.rotation.y = Math.PI;
     for (const g of GUESTS) { try { g(rt, { DF, SM, tag }); } catch (e) { console.error("[purpose] guest", e); } }
 }
 const DEF = defineInterior({
