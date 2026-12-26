@@ -79,6 +79,14 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 53. In the gallery the painter's name was never readable on an upright phone ("THE CARP IN THE BATHTUB, THURSDAY · …") → the title is whole, and the painter is named in the words.
 54. The kugel cellar: "That's 1 plates.", the egg stand: "1 eggs", the car dealer: "1 little kisses on the paint" → one plate, one egg, one little kiss.
 
+55. **With a controller, ☰ / OPTIONS in the pause menu pressed the highlighted row instead of going on:** with a thumb on the stick the highlight wanders, and ☰ on "Title screen" ended the drive → ☰ opens the menu and ☰ closes it, whatever is highlighted.
+
+56. **A pushed stick swallowed buttons in every menu** (the held stick steps on and on, and the ✕ / ○ / Esc of the same picture was lost; on a slow phone nearly every one) → buttons first.
+57. **Walking up to somebody with the stick pushed, the highlighted answer ran down by itself** (the pause menu did the same) → a stick pushed since before counts from her next push.
+
+58. Her laptop's screen stayed dark while the desk was see-through. Another hunter had fixed it at the same time; theirs is the one that stays.
+59. Test `robbery5b` was red since December 25 (it files an insurance claim without a room, and a repair had come to need one) → green. Players weren't affected.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -108,6 +116,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **The smallest phone (320 × 568):** the same pass. Only names over a speech box and a few ✋ labels end in "…" there; every answer can be read and pressed.
 - The city's other 206 test files on a phone set to Los Angeles: all green (two needed a second run on a quiet machine).
 - Going in and out of the same room: police 26 times, 44 other rooms five times each; the graphics memory stays level.
+- Can she get to every ✋, and is it the one that's offered there? The floor of 85 rooms walked in steps of 22 cm and the game's own choice asked at each: none out of reach, none always hidden behind another one. (The airport, the hotel, the beach and the yeshiva are bigger than what one walk measures, so only partly.)
 
 ## Every feature
 
