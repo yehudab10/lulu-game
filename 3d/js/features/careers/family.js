@@ -120,8 +120,8 @@ function showCards(h, reveal) {
 function hideCards() { const el = document.getElementById("careersCards"); if (el) el.classList.remove("on"); }
 
 const TABLE = { x: 2.55, z: -1.1 };
-const PALS = [{ id: "pal1", name: "Feivel the Accountant", colors: { Top: "#37474F", Bottom: "#263238", Hair: "#9E9E9E" }, dx: 0.62, dz: 0.1, ry: -Math.PI / 2 },
-              { id: "pal2", name: "Shloimy Two-Lox", colors: { Top: "#5D4037", Bottom: "#3E2723", Hair: "#212121" }, dx: 0, dz: 0.66, ry: Math.PI }];
+const PALS = [{ id: "pal1", name: "Feivel the Accountant", colors: { Top: "#37474F", Bottom: "#263238", Hair: "#9E9E9E" }, dx: 0.86, dz: 0.1, ry: -Math.PI / 2 },
+              { id: "pal2", name: "Shloimy Two-Lox", colors: { Top: "#5D4037", Bottom: "#3E2723", Hair: "#212121" }, dx: 0, dz: 0.88, ry: Math.PI }];
 function buildTable(rt) {
     const g = new THREE.Group(); g.name = "ShpilkisCardTable";
     const wood = rt.own(new THREE.MeshStandardMaterial({ color: "#5D4037", roughness: 0.7 })), felt = rt.own(new THREE.MeshStandardMaterial({ color: "#2E7D32", roughness: 0.95 }));
@@ -137,7 +137,8 @@ function buildTable(rt) {
     rt.add(g);
     rt.cols.push({ id: "cardtable", x0: TABLE.x - 0.7, x1: TABLE.x + 0.7, z0: TABLE.z - 0.7, z1: TABLE.z + 0.7, on: true });
     for (const p of PALS) {
-        try { const rec = rt.person(p.id, "npcMan", { x: TABLE.x + p.dx, z: TABLE.z + p.dz, ry: p.ry }, { name: p.name, colors: p.colors, pose: { sit: true }, y: 0.42, faceLulu: false, collide: false }); FAM.pals = FAM.pals || []; FAM.pals.push(rec); } catch (e) { /* */ }
+        // (y: a sitting body is as high as its stool, a hand's breadth; at 0.42 they floated over the table with their legs on the cards)
+        try { const rec = rt.person(p.id, "npcMan", { x: TABLE.x + p.dx, z: TABLE.z + p.dz, ry: p.ry }, { name: p.name, colors: p.colors, pose: { sit: true }, y: 0.02, faceLulu: false, collide: false }); FAM.pals = FAM.pals || []; FAM.pals.push(rec); } catch (e) { /* */ }
     }
     FAM.table = g;
 }
