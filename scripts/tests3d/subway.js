@@ -22,15 +22,15 @@ module.exports = {
     t.check("the living town is behind the glass", px.calls > 20 && px.tris > 5000, JSON.stringify(px));
     const p0 = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`); await q.at(0.25); const p1 = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`);
     t.check("the car goes with the train", Math.hypot(p1.x - p0.x, p1.z - p0.z) > 15, JSON.stringify([p0, p1]));
-    await t.frames(25); t.check("the doors are shut on the way", (await g(`ctx.subway.debug.RIDING.rt.data.car.open`)) < 0.05);
+    await q.back(0.3); await t.frames(25); t.check("the doors are shut on the way", (await g(`ctx.subway.debug.RIDING.rt.data.car.open`)) < 0.05);
     r = await q.ride(); t.check("the town is drawn where the windows are, not behind the walls", r.rect && (r.rect[2] - r.rect[0]) * (r.rect[3] - r.rect[1]) < 0.62, JSON.stringify(r.rect));
     // the look button
-    await t.tap(3); await t.frames(6); r = await q.ride(); t.check("△: the train from outside", r.out === true && await g(`ctx.view.scene === ctx.scene && ctx.subway.debug.S3.outside === true`), JSON.stringify(r));
+    await q.back(0.3); await t.tap(3); await t.frames(6); r = await q.ride(); t.check("△: the train from outside", r.out === true && await g(`ctx.view.scene === ctx.scene && ctx.subway.debug.S3.outside === true`), JSON.stringify(r));
     const d = await g(`(() => { const c = ctx.camera.position, tr = ctx.subway.debug.RIDING.now.tr.obj, v = c.clone(); tr.worldToLocal(v); return [v.x, v.y, v.z, tr.visible]; })()`);
     t.check("…it flies beside it", d[3] && Math.abs(d[0]) > 8 && Math.abs(d[2]) < 40, JSON.stringify(d));
     await t.tap(3); await t.frames(6); t.check("△ again: back inside", (await q.ride()).out === false && await g(`ctx.view.scene !== ctx.scene`));
     // the stick stands her up; ✋ sits her down
-    await t.stick(0, -1); await t.frames(16); await t.stick(0, 0); r = await q.ride(); t.check("the stick: she's up and walking", r && r.up === true, JSON.stringify(r));
+    await q.back(0.3); await t.stick(0, -1); await t.frames(16); await t.stick(0, 0); r = await q.ride(); t.check("the stick: she's up and walking", r && r.up === true, JSON.stringify(r));
     await t.frames(4);
     const a = await q.ride(); if (a) await q.at(0.6); await t.frames(3);
     // stay on → Avenue J
