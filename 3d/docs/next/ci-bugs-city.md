@@ -54,6 +54,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 
 38. **Brooklyn Kollege was open on Yom Tov and Shabbos**, the only one of Midwood's 166 doors (tried one by one on Simchas Torah), with everything else in careers at rest. Now its door says so and she stays outside. Check in `careerskollege`.
 
+39. **Mrs. Shtark was "he".** Selling a secret to her: "Mrs. Shtark told everyone where he got it"; asking her for hush money: "your name next to his"; and a broker's voice about Mrs. Lefkowitz: "when his order hits". The lines take any name now. Check in `scandalrules`.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -79,24 +81,24 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | feature | played how | found |
 |---|---|---|
 | manhattan | tunnel toll in every order; the two streets by the automatic player at 3 sizes | 1, 2 |
-| timessq | the plaza by the automatic player, 3 sizes, 5 rounds | nothing |
+| timessq | the plaza by the automatic player, 3 sizes, 5 rounds; New Year's Eve live over midnight | nothing new |
 | broadway | office, usher, seat, called up, her part, cut short; 3 sizes | 5, 6, 7, 8, 10, 24 |
 | cinema | tickets, seat, get up at once, the job, cut short; 3 sizes | 3, 4, 8, 10, 24 |
 | comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
 | subway | halls, platforms, cars by the automatic player: six rounds from three stations | nothing |
 | qtrain | a ride cut short at five moments, both ways | nothing |
-| coney | the whole beach by the automatic player | nothing |
+| coney | the whole beach by the automatic player; the gulls and the ship by the clock | 35 |
 | coneypark | coaster, wheel, herring race, bagels, prizes: really ridden, broken off at the walk, in the queue, on the ride | 14, 26 |
-| artblock |  |  |
+| artblock | walked on medium quality, upright-sideways phone size, both sidewalks, day and night | nothing |
 | wallst | every room by the automatic player, with interruptions | 25 |
 | stocks | read: orders, dividends, accounts | nothing |
-| finance | the desks' talks; cut short | 8 |
+| finance | the desks' talks; cut short; the lines that take a client's name | 8, 39 |
 | ipo | read; the phone page against a relay on this machine | 27 |
 | corporate | its room by the automatic player, broken off in the middle, begun again | nothing |
 | campus | its rooms by the automatic player, broken off, begun again; the lab, the leak and the keynote read; cut at three points | 19 |
 | secretary | read the desk and the clerk; fidget; reloaded in the middle | nothing |
 | bossnap | played by the automatic player; cut at three points; fidget | nothing |
-| scandal |  |  |
+| scandal | every way with real taps, four fast taps, no coins, sorry, make it right, the days after, Shabbos | 39 |
 | highlife | dinner, table, places: cut at two points; the whole evening read; read the evening line by line | 29 |
 | bigshot | shop, suit, pay: cut at three points | nothing |
 | bigidea | street, permit, ways: cut | nothing |
@@ -104,7 +106,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | adspend | cut; read all but the studio | nothing |
 | cityhall | its room broken off, begun again; comment night; every picture on a phone | 24, 25 |
 | outwork | read; the boat's green faces repeated a line; the parade | one word, 20 |
-| careers | Learning Lab; indoor shifts cut short; every picture on a phone, upright | 8, 21, 23 |
+| careers | Learning Lab; indoor shifts cut short; every picture on a phone, upright; the Kollege's door and the farmers' market on Yom Tov | 8, 21, 23, 34, 38 |
 | gallery | its room by the automatic player, broken off in the middle, begun again | nothing |
 | gala | the whole evening by the automatic player, upright | nothing |
 | yacht | its room by the automatic player, broken off in the middle, begun again; its bed and sofa | 30 |
@@ -115,7 +117,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | evil | every scheme that would start, by the automatic player | nothing |
 | abroad |  |  |
 | accounts |  |  |
-| airport |  |  |
+| airport | the planes in a party | 36 |
 | alive |  |  |
 | animals |  |  |
 | apps |  |  |
@@ -189,7 +191,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | landlady |  |  |
 | landmarks |  |  |
 | lanes | its seats | 30 |
-| latelulu | the will's sheet broken off | 16 |
+| latelulu | the will's sheet broken off; the knocks | 16, 37 |
 | law |  |  |
 | life |  |  |
 | looktest |  |  |
@@ -235,7 +237,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | roll |  |  |
 | route |  |  |
 | ruckus |  |  |
-| seasons |  |  |
+| seasons | which doors open on Shabbos and Yom Tov | 32, 33 |
 | secrets |  |  |
 | sem | everybody in the rooms | 28 |
 | shabbos |  |  |
@@ -243,7 +245,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | shops | reloaded in the middle | nothing |
 | shul |  |  |
 | soldiers |  |  |
-| storefronts |  |  |
+| storefronts | 185 doors one by one, on a Tuesday and on Yom Tov; doorbells | 32, 33 |
 | streets |  |  |
 | tamper |  |  |
 | telaviv |  |  |
