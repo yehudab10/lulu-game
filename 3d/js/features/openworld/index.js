@@ -1167,6 +1167,9 @@ const E = {
 registerApps(E);
 on("boot", () => initSpots(E));
 initRide(E);
+/** Is she playing a game with friends (or a time trial) right now? What Ima's steering-flipping call, texts, grudges, payphones and Dvorah's
+ *  jobs ask before they come: the old race room answered it, and since that room went nobody did: they came in the middle of a race. */
+ctx.multiplayer = { get inRace() { const g = getG(); return !!(g && g.ph === "go" && g.ps.includes(me())); } };
 ctx.openworld = {
     /** Towns in a 🎉 party: only while the party free-roams (town/index.js asks). */
     partyTowns: () => roam(),

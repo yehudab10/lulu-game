@@ -18,8 +18,8 @@ module.exports = {
       };
       t.check("a yes to an invitation that isn't there any more: nothing happens", await B.game(`ctx.openworld.join()`) === false);
       // ── called off early ──
-      t.check("cop tag is on", await play("tag")); const cop = await A.game(`${GAME}.it`); await A.game(`ctx.openworld.end()`); await A.until(`${GAME}.ph === "done"`, "over"); const end = await A.L(`import("./js/features/openworld/games.js").then(m => { const g = __lulu3d.ctx.openworld.game; return { held: g.held, win: m.winners(g) }; })`);
-      t.check("called off: the cop has her seconds, and the other one wins", end.held[cop] > 2000 && end.win[0] === (cop === ua ? ub : ua), JSON.stringify([cop, end]));
+      t.check("cop tag is on", await play("tag")); t.check("no job from Dvorah in the middle of a game (Ima's calls and texts ask the same)", await A.game(`ctx.multiplayer.inRace`) === true && await B.game(`ctx.multiplayer.inRace`) === true); const cop = await A.game(`${GAME}.it`); await A.game(`ctx.openworld.end()`); await A.until(`${GAME}.ph === "done"`, "over"); const end = await A.L(`import("./js/features/openworld/games.js").then(m => { const g = __lulu3d.ctx.openworld.game; return { held: g.held, win: m.winners(g) }; })`);
+      t.check("…and after it they may come again", await A.game(`ctx.multiplayer.inRace`) === false); t.check("called off: the cop has her seconds, and the other one wins", end.held[cop] > 2000 && end.win[0] === (cop === ua ? ub : ua), JSON.stringify([cop, end]));
       // ── her line blinks, just as it starts and in the middle ──
       const CUT = `(() => { const P = ctx.party.peer("${ub}"); return { ps: ${GAME}.ps, ph: ${GAME}.ph }; })()`; t.check("cops and robbers starts while B's line blinks", await play("cnr", true)); t.check("…with both of them in it", (await A.game(CUT)).ps.length === 2, JSON.stringify(await A.game(CUT)));
       await B.game(`(ctx.party._debug.blink(), 1)`); await sleep(3500); t.check("a blink in the middle: the game goes on", (await A.game(CUT)).ph === "go", JSON.stringify(await A.game(GAME))); await A.game(`ctx.openworld.end()`); await A.until(`${GAME}.ph === "done"`, "over");

@@ -54,6 +54,8 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 47 | "Run the same stop sign or speed trap…" ran off the left edge of an upright phone (the bank crew's line too) | one line that never wrapped (`partners/missions.js`, `heist/common.js`) | looked at |
 | 48 | With friends, the Hatzalah / Shomrim car of a town stood still in the street for the rest of the evening after somebody left the town at the wrong moment | it steered by a town that was already gone, and its driver switched off after the error (`openworld/index.js › townLoops`) | random play |
 | 49 | "Your first game with friends +50" for starting a photo hunt all alone, even stopped at once | every game counted, also with one player (`openworld/index.js › enterGame`) | `openworld` |
+| 50 | In the middle of a race or a chase with friends: Ima calls and turns the steering round, texts, an old grudge, a payphone job | they all asked `ctx.multiplayer.inRace`, which nothing had answered since the old race room went (`openworld/index.js`) | `gamesfair` |
+| 51 | The King Dovid's doorman never heard that she had slept in the TKA suite | he waited for an event nobody sends (`ilhotel/index.js`) | read |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
