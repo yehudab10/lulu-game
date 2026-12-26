@@ -72,6 +72,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 49. The electric cars' card lost its own small print style (two pieces of style were filed under one name; the game takes only the first) → both are there. `platform` now checks every feature's styles for both mistakes.
 50. "1 coins" in the works' boxes, the mailboxes, Gelt Street's collect line and an evil shop's till → "1 coin". "You're inside An apartment on the second floor" on the phone's map → "an apartment".
 
+51. The golden toilet said "Good morning" at midnight, and Ima's line about the last coach home came by the phone's clock (both asked the phone what time it is) → they go by the sky outside, like everybody else.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
