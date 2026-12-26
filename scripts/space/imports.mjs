@@ -1,0 +1,9 @@
+// After every merge: does each import under a folder point at a file that exists and at a name it exports? (git sees no conflict when one branch deletes what another imports)
+//   node scripts/space/imports.mjs [3d/js/features/space]
+import fs from "fs"; import path from "path"; const root = process.argv[2] || "3d/js/features/space", bad = []; let n = 0;
+const files = []; (function w(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const q = path.join(d, f.name); f.isDirectory() ? w(q) : f.name.endsWith(".js") && files.push(q); } })(root);
+const names = f => { const s = fs.readFileSync(f, "utf8"), S = new Set(); if (/export\s*\*\s*from/.test(s)) S.add("*"); for (const m of s.matchAll(/export\s+(?:async\s+)?(?:function\*?|class)\s+([\w$]+)/g)) S.add(m[1]); for (const m of s.matchAll(/export\s*\{([^}]*)\}/g)) for (const p of m[1].split(",")) { const q = p.trim().split(/\s+as\s+/).pop(); if (q) S.add(q); } if (/export\s+(const|let|var)/.test(s)) S.add("?" ); for (const m of s.matchAll(/export\s+(?:const|let|var)\s+([\w$]+)/g)) S.add(m[1]); S.src = s; return S; };
+for (const f of files) { const s = fs.readFileSync(f, "utf8"); for (const m of s.matchAll(/^\s*(?:import|export)\s+(?:([^"';]*?)\s+from\s+)?["'](\.[^"']+)["']|import\(\s*["'](\.[^"']+)["']\s*\)/gm)) { const rel = m[2] || m[3], t = path.resolve(path.dirname(f), rel); n++; if (!fs.existsSync(t)) { bad.push(`${path.relative(root, f)} → ${rel} MISSING FILE`); continue; }
+  const b = m[1] && m[1].match(/\{([^}]*)\}/); if (b) { const N = names(t); for (const p of b[1].split(",")) { const q = p.trim().split(/\s+as\s+/)[0]; if (q && !N.has(q) && !N.has("*") && !new RegExp(`[,{\\s]${q.replace("$", "\\$")}\\s*(=|,|;)`).test(N.src)) bad.push(`${path.relative(root, f)} → ${rel} has no ${q}`); } } } }
+console.log(files.length, "files", n, "imports", bad.length ? "BAD:\n" + bad.join("\n") : "all fine");
+if (bad.length) process.exitCode = 1;
