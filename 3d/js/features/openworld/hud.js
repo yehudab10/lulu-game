@@ -31,7 +31,7 @@ css("openworld", `
 #owCount small { font-size: 16px; font-weight: 700; text-shadow: 0 2px 0 rgba(0,0,0,.6); max-width: 90vw; text-align: center; }
 body.tv #owChip { font-size: 22px; padding: 7px 20px; } body.tv #owBoard { font-size: 19px; min-width: 220px; } body.tv #owCount .n { font-size: 160px; }
 @media (max-width: 600px) { #owChip { font-size: 13px; padding: 4px 11px; max-width: 94vw; } #owBoard { font-size: 12px; min-width: 0; } #owBoard .r .n { max-width: 80px; } #owCount .n { font-size: 84px; } }
-@media (max-height: 430px) { #owBoard { display: none !important; } #owCount .n { font-size: 72px; } }
+@media (max-height: 430px) { #owBoard { display: none !important; } #owCount .n { font-size: 72px; } #owCount small { max-width: 62vw; } }
 /* the phone apps */
 .ow-head { display: flex; align-items: center; gap: 10px; }
 .ow-res .lp-row.me { box-shadow: inset 0 0 0 2px #E91E63; }

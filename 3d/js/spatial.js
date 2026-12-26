@@ -147,7 +147,6 @@ function bind(e, v, now) {
     if (!e.loop && e.cut) {
         const end = e.t0 + e.cut;
         v.env.gain.setTargetAtTime(0, Math.max(when, end - 0.05), 0.02);
-        src.stop(end + 0.15);
     }
     // start where the emitter is: no fade-in sweep from the last voice's position
     v.gain.gain.cancelScheduledValues(now);
@@ -157,7 +156,9 @@ function bind(e, v, now) {
     else v.pan.setPosition(e.lx, e.ly, e.lz);
     v.filt.frequency.cancelScheduledValues(now);
     v.filt.frequency.setValueAtTime(e.cutoff, now);
-    try { src.start(when, offset); } catch (err) { return false; }
+    // (the end is set once it runs: a stop before the start is an error — the sound cut short was never heard, and until its time
+    //  was up every frame's update broke off here, so all the other sounds round her stood still)
+    try { src.start(when, offset); if (!e.loop && e.cut) src.stop(e.t0 + e.cut + 0.15); } catch (err) { return false; }
     v.src = src; v.em = e; e.voice = v;
     return true;
 }

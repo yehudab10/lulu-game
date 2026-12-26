@@ -8,7 +8,7 @@
 //     Council's letter, no rent / mortgage billed
 //   • an OLD server (no /homes): the client quietly stays local — buying still works
 //   • a hacked client can't release someone else's home
-const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, sleep } = require("../lib/party3d.js");
 const PORT = 28000 + (process.pid % 20000);
 const RELAY = `http://127.0.0.1:${PORT}`;
 const Q = `&enable=town,foot&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
@@ -88,6 +88,13 @@ async function body(t, guests) {
   // a hacked client can't release A's home (B's own creds)
   const hack = await B.L(`fetch(${JSON.stringify(RELAY)} + "/homes/release", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pid: __lulu3d.ctx.player.id(), sec: __lulu3d.ctx.player.secret(), h: ${XJ} }) }).then(r => r.json())`);
   t.check("a hacked client can't release someone else's home", hack.ok === false, JSON.stringify(hack));
+  // a slow line: her regular hello is answered from BEFORE what she did meanwhile (the house she bought was "seized and gone", the one she sold came back to her)
+  { await A.L(`(() => { const f = window.fetch; window.__slow = false; window.fetch = async (u, o) => { const slow = window.__slow && /homes\\/hello/.test(String(u)), r = await f(u, o); if (slow) { window.__slowGot = true; await new Promise(k => setTimeout(k, 6000)); } return r; }; return true; })()`);
+    const W1 = JSON.stringify(await A.game(`ctx.realestate.listings().map(r => r.id).find(i => ![${XJ}, ${YJ}, ${ZJ}].includes(i))`)), late = () => A.L(`(() => { window.__slow = true; window.__slowGot = false; window.__hello = null; __lulu3d.ctx.realestate.debug.SVR.hello().then(r => { window.__hello = !!r; }); window.__slow = true; return true; })()`);
+    await sleep(3500); await late(); await A.until(`window.__slowGot`, "the hello is on its way", 8000); const b = await A.game(`ctx.realestate.debug.buyServer(${W1})`); await A.until(`window.__hello === true`, "…and lands", 15000);
+    t.check("a slow hello from before she bought: the house stays hers", b.ok && await A.game(`(h => !!h && !h.lost)(ctx.realestate.debug.S.owned[${W1}])`), JSON.stringify([b, await A.game(`ctx.realestate.debug.S.owned[${W1}] || null`)]));
+    await sleep(3500); await late(); await A.until(`window.__slowGot`, "the next hello is on its way", 8000); await A.game(`(ctx.realestate.debug.refundLost(${W1}, null), 1)`); const gone = await A.until(`!ctx.realestate.debug.SV.q.length && !ctx.realestate.debug.S.owned[${W1}]`, "she let it go, the server knows", 5500); await A.until(`window.__hello === true`, "…and lands", 15000);
+    t.check("…and one from before she let a house go doesn't give it back to her", gone && !(await A.game(`!!ctx.realestate.debug.S.owned[${W1}]`))); await A.L(`(window.__slow = false, 1)`); }
   // THE GOVERNMENT: 15 days without A → seized
   await t.L(`fetch(${JSON.stringify(RELAY)} + "/homes/_clock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offset: 15 * 86400000 }) }).then(r => r.json())`);
   await B.game(`(ctx.realestate.debug.SVR.poll("lakewood"), true)`);    // (any call runs the sweep)

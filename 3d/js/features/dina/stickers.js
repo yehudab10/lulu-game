@@ -91,7 +91,7 @@ function render(focusId) {
         return `<button class="sb-tile${poor ? " poor" : ""}${held ? " held" : ""}" id="sbt${i}" data-i="${i}"><span class="em">${k.e}</span>${k.cost} 💰</button>`;
     }).join("");
     const html = `<div class="sb">
-        <div class="sb-head"><button class="sb-back" id="sbBack">◀ ${g("back")}</button><h2>📖 Dina's Sticker Book</h2><div class="sb-coins">💰 ${coins.toLocaleString()}</div></div>
+        <div class="sb-head"><button class="sb-back" id="sbBack">◀ ${g("back")}</button><h2>📖 Dina's Sticker Book</h2><div class="sb-coins">💰 ${coins.toLocaleString("en-US")}</div></div>
         <div class="sb-msg"></div>
         <div class="sb-main">
             <div class="sb-pagewrap"><div class="sb-page"></div><div class="sb-rings"></div></div>

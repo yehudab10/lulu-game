@@ -16,6 +16,8 @@ import { callFor } from "./scenes.js";
 import { startShomrim } from "./shomrim.js";
 import { ORGS, SCENES, LULU_CALL, SHOMRIM, POLICE, NOTHING, NOTHING_BY, DISPATCH, IMA_CALL } from "./lines.js";
 import { face } from "../phone/faces.js";
+import { holyNow } from "../storefronts/hours.js";
+import { restWord } from "../seasons/restword.js";
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const inCar = () => ctx.state === "playing" && !onFoot();
@@ -128,6 +130,7 @@ function dispatch(org, kind) {
 }
 /** 👩 Ima: one call, one line about a sweater. No reward. */
 function callIma() {
+    if (holyNow()) { sfx.dial(); H.toast(restWord("📵 It rings and rings. It's Shabbos. Ima isn't picking up, and neither should you."), "", { prio: 2 }); return; }          // (like Dvorah's machine and Dodah Ruchie: she talked about a sweater on Shabbos)
     const ln = pick(IMA_CALL);
     stat("imaCalls", 1);
     callOut("ima", ln, null, "🧥 Wear a sweater.");
