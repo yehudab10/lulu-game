@@ -9,6 +9,7 @@
 //             (canopy, pylon, a car at the pump), "Welcome to …", the first houses along the road into town
 //   faces     every bit of text on those props is one quad mesh from a shared atlas
 import * as THREE from "three";
+import { seeThrough } from "../../core/seethrough.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
 import { packSheet } from "../../core/packtex.js";
@@ -419,7 +420,7 @@ function addGantry(chunk, world, e) {
     const anchor = findNodes(g, "Anchor_sign")[0];
     if (anchor) {
         const lines = e.two ? INTERCHANGE.signs.exitOnly.map(l => fillLine(l, e.towns)) : e.town.lines.SIGNS.gantry;
-        const mat = new THREE.MeshStandardMaterial({ map: signTexture(lines, "#1f7a46", "#ffffff", 768, 340), roughness: 0.6 });
+        const mat = seeThrough(new THREE.MeshStandardMaterial({ map: signTexture(lines, "#1f7a46", "#ffffff", 768, 340), roughness: 0.6 }), { near: true });
         const q = new THREE.Mesh(new THREE.PlaneGeometry(6.9, 3.1), mat);
         anchor.getWorldPosition(q.position);
         q.position.x -= Math.sin(p.h) * 0.02; q.position.z -= Math.cos(p.h) * 0.02;

@@ -81,8 +81,10 @@ function build(root) {
     const { x: TX, z: TZ } = TOWER;
     for (const [a, b] of [[-0.8, -0.7], [0.8, -0.7], [-0.8, 0.7], [0.8, 0.7]]) P.box(0.14, 2.3, 0.14, TX + a, 1.15, TZ + b, "#F5F5F5");
     P.box(2.0, 0.12, 1.8, TX, 2.3, TZ, "#E53935"); for (let k = 0; k < 4; k++) P.box(0.9, 0.07, 0.12, TX, 0.45 + k * 0.5, TZ + 0.78, "#F5F5F5");
-    chair(P, TX, TZ - 0.05, Math.PI, "#FFFFFF"); 
-    thatch(P, TX + 1.35, TZ + 0.3, 1); solid(TX, TZ, 1.25, "tower"); BUMPS.push({ x: TX, z: TZ, r: 1.4, kind: "tower" });
+    // (Shuka sits UP there: his chair stood on the sand under him, his thatch cut through the platform, and nobody was in it)
+    const top = 2.36, U = { box: (w, h, d, x, y, z, ...r) => P.box(w, h, d, x, y + top, z, ...r), cyl: (a, b, h, x, y, z, ...r) => P.cyl(a, b, h, x, y + top, z, ...r), cone: (r, h, x, y, z, ...q) => P.cone(r, h, x, y + top, z, ...q) };
+    chair(U, TX, TZ - 0.05, Math.PI, "#FFFFFF"); person(D, TX, TZ - 0.1, Math.PI, { sit: true, y: top + 0.02, seed: 431, top: "#E53935", bottom: "#1A237E", hat: "#FFFFFF" });
+    thatch(U, TX + 0.8, TZ + 0.65, 1); solid(TX, TZ, 1.25, "tower"); BUMPS.push({ x: TX, z: TZ, r: 1.4, kind: "tower" });
     // ── the showers: a slab, three posts, the big one with a chain ──
     const { x: SX, z: SZ } = SHOWER;
     P.box(6.2, 0.1, 2.6, SX, 0.06, SZ + 0.4, "#CFC8BC"); P.box(6.2, 1.5, 0.18, SX, 0.8, SZ + 1.65, "#3FA7B5"); P.box(6.3, 0.12, 0.26, SX, 1.6, SZ + 1.65, "#FFFFFF");

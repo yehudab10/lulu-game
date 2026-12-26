@@ -47,7 +47,7 @@ export const MAX_TAKE = Math.round((Math.max(...Object.values(HEIST.base)) * Mat
 // getaway is one car — the driver waits out front, the vault hops in (openworld/ride.js: one passenger a car)
 const ORDER = ["vault", "driver", "talker", "lookout"];
 export const ROLE = {
-    vault: { emoji: "🔓", name: "the vault", task: "Crack the vault (✋ at the vault, inside)", doing: "cracking the vault", inside: true },
+    vault: { emoji: "🔓", name: "the vault", task: "Crack the vault: ✋ at it, inside", doing: "cracking the vault", inside: true },
     talker: { emoji: "🗣️", name: "the talker", task: "Distract the teller (✋ at the window, inside)", doing: "distracting the teller", inside: true },
     driver: { emoji: "🏎️", name: "the driver", task: "Park your car right out front", doing: "parking out front", inside: false },
     lookout: { emoji: "👀", name: "the lookout", task: "Keep watch (✋ by the guard, inside)", doing: "keeping watch", inside: true },

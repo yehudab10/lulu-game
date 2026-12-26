@@ -305,6 +305,8 @@ module.exports = {
       t.check("footRunHigh saved to the shared 2D save", (await save2d("footRunHigh")) > 0, String(await save2d("footRunHigh")));
       await t.shot("knockout");
     }
+    // (she got out 8 m past LEAVING LAKEWOOD: the lens stood in the sign, the whole screen was one green letter)
+    t.check("a road sign right at the lens is cut away", await t.L(`(() => { let n = 0, bad = 0; __lulu3d.ctx.world.signs.length && __lulu3d.ctx.scene.traverse(o => { const m = o.isMesh && (Array.isArray(o.material) ? o.material : [o.material]).find(m => m.isMeshStandardMaterial && m.map && m.map.image && m.map.image.width === 512 && m.map.image.height === 256 && m.roughness === 0.6 && !m.emissiveMap); if (m) { n++; if (m.userData.seeThrough !== "near") bad++; } }); return n > 0 && !bad; })()`));
     await t.game(`(ctx.foot.end("test"), true)`);
   },
 };
