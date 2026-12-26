@@ -618,7 +618,7 @@ function enterActivity(A) {
 function lightEnter(A) {
     // (the teleport needs the friend's position: until her snapshots are in, keep it pending — tried each frame, ~20 s max)
     const first = !P.lightTry;
-    if (first) { P.lightTry = performance.now(); if (ctx.traffic) ctx.traffic.config.enabled = true; NET.sendEvent("in", A.id); }
+    if (first) { P.lightTry = performance.now(); T.roadTrafficOn(); NET.sendEvent("in", A.id); }
     if (ctx.state === "interior") P.lightTry = performance.now();      // (ci/friendsfix: walking out of a room first — the ~20 s start once she's out)
     // (…but she went somewhere else on her own meanwhile — into a town, out of one: that's her answer, no late teleport back.
     //  partyworld's town checks: a still-pending join pulled the guest out of Lakewood a few seconds after she drove in)
