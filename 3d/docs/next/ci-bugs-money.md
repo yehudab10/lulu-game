@@ -64,6 +64,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 40. **"Everything moves with a save code": her own apps didn't.** What she built in the Workshop lives beside the save and stayed on the old phone; unless she had
     sent it to the Grove it was gone. It rides along now, with what her apps remember (her Notes), joins what is on the new phone, and neither side loses an app (`apps/workshop.js › merge`,
     `meta/screens.js`; check in `appsbuild`).
+41. **A double tap on "Buy it" bought two** (two pairs of Kumquat Buds, 44 coins). The same thing isn't bought again within half a second
+    (`shops/card.js`; check in `evening`).
+42. The coach asked the device's own date for Shabbos, not the game's calendar like everything else (`coach/index.js › service`; `evening` was red every Saturday).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

@@ -37,7 +37,7 @@ import { gfx } from "../../core/quality.js";
 import { freeTree } from "../../core/kept.js";
 import { railNow } from "../town/rail.js";
 import { buyExtra } from "../garage/buy.js";
-import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
+import { hebrewOf, classify, isYomTov, DAYS, now as calNow } from "../seasons/calendar.js";
 import { build, poseAt, stopAt, stopLocalOf, pathDebug } from "./path.js";
 import { buildCoach, buildInside, DIM } from "./model.js";
 import { HUSH } from "../foot/bubbles.js";
@@ -68,7 +68,7 @@ const say = (obj, text, sec = 2.8, opts) => { try { if (obj && ctx.foot && ctx.f
 /** "ok" | "shabbos" | "yomtov" | "friday" (past the last Friday coach). */
 export function service() {
     if (CO.force.service) return CO.force.service;
-    const d = new Date(), wd = d.getDay(), hr = CO.force.hour != null ? CO.force.hour : d.getHours();
+    const d = calNow(), wd = d.getDay(), hr = CO.force.hour != null ? CO.force.hour : d.getHours();
     if (wd === 6) return "shabbos";
     try {
         const h = hebrewOf(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12));

@@ -45,6 +45,10 @@ module.exports = {
       t.check("…and sideways every button is on the screen", low <= 360, String(low)); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
       const c0 = await g("L3.wallet.coins"); await t.L(`(document.querySelector('.shops-card [data-spbtn="buy"]') || { click() {} }).click()`); await t.frames(6);
       t.check("…one press and it's hers, paid", (await g("L3.wallet.coins")) < c0, `${c0} → ${await g("L3.wallet.coins")}`);
+      // a double tap is one buy (two pairs of Kumquat Buds for one hurried thumb); a moment later she may well want another
+      const one = c0 - await g("L3.wallet.coins"), hungry = () => g(`(ctx.G.shopsSnack = false, ctx.G.hearts = 1, true)`), buy = `(document.querySelector('.shops-card [data-spbtn="buy"]') || { click() {} }).click()`; await t.frames(40); await hungry(); const c1 = await g("L3.wallet.coins"); await t.L(`(${buy}, ${buy}, true)`); await t.frames(6); const c2 = await g("L3.wallet.coins");
+      await t.frames(40); await hungry(); await t.L(`(${buy}, true)`); await t.frames(6); const c3 = await g("L3.wallet.coins");
+      t.check(`…two quick presses buy one, a third later buys again (${one}: ${c1} → ${c2} → ${c3})`, c1 - c2 > 0 && c1 - c2 <= one * 1.5 && c2 - c3 > 0);
       await t.tap(1); await t.frames(20); await g(`(${room} && ${room}.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out again", 20000);
     });
 
