@@ -305,6 +305,15 @@ module.exports = {
       await t.until(`__lulu3d.state === "footRun"`, "back on the sidewalk again", 20000);
     });
 
+    // ════ 6b. four pets at home: Ima's answer on the button is there to read (it ran out of it on both sides) ════
+    await step("a full house", async () => {
+      await g(`(["cat", "hamster", "goldfish", "turtle"].forEach(k => ctx.pets.adopt(k, { free: true })), true)`); const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 375, height: 667 });
+      await g(`${D}.enter(ctx.storefronts.debug.F.list.find(f => f.id === ${JSON.stringify(front.id)}))`); if (!await t.until(`__lulu3d.state === "interior" && !!${R} && ${R}.ready`, "inside again", 40000)) return; await t.frames(20);
+      await t.L(`(${R}.hots.find(h => h.id === "puppies").action(${R}), true)`); await t.until(`!!document.querySelector("#screenCard .pst-adopt")`, "the puppies' card", 20000); await t.frames(10);
+      const q = await t.L(`(() => { const b = document.querySelector("#screenCard .pst-adopt"), R = document.createRange(); R.selectNodeContents(b); const a = R.getBoundingClientRect(), c = b.getBoundingClientRect(); return { text: b.textContent, in: a.left >= c.left && a.right <= c.right && a.top >= c.top && a.bottom <= c.bottom }; })()`); t.check("a full house: the whole answer is on the button", /ENOUGH/.test(q.text) && q.in, JSON.stringify(q));
+      await t.click(/^Done/); await t.frames(20); await t.L(`(${R}.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 20000); await t.page.setViewportSize(vp);
+    });
+
     // ════ 7. the switch ════
     await step("switch", async () => {
       await g(`(ctx.petstore.on_(false), true)`);
