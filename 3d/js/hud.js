@@ -648,7 +648,7 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#tripLabel", "#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
+const BUB_SEL = ["#slot-left .jtext", "#tripLabel", "#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
 let bubAt = -1e9, bubRects = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
@@ -662,7 +662,7 @@ export function hudRects() {
         if (!r.width || !r.height) continue;
         const cs = getComputedStyle(e);
         if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
-        bubRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+        bubRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, card: e.classList.contains("jtext") });
     }
     return bubRects;
 }
@@ -673,6 +673,8 @@ export function bubbleSpot(x, y, w, h, tail = 10) {
     const W = innerWidth, Hh = innerHeight, g = 8, hw = Math.min(w / 2, W / 2 - g);
     x = Math.max(hw + g, Math.min(W - hw - g, x));
     let top = g, bot = Hh - g - tail;
+    // (a text that came in stands at the left: beside it where there's room, its tail still at the speaker. "Where…" ended under somebody's "Spoons!")
+    for (const r of hudRects()) if (r.card && r.right > x - hw - 4 && r.left < x + hw && y > r.top && y - h < r.bottom + 4) { const q = r.right + hw + 6; if (q <= W - hw - g && q - x < hw * 1.2) x = q; }
     for (const r of hudRects()) {
         if (r.right < x - hw - 4 || r.left > x + hw + 4) continue;
         if ((r.top + r.bottom) / 2 < Hh * 0.5) { if (r.bottom + 6 > top && y - h < r.bottom + 6) top = r.bottom + 6; }

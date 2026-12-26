@@ -101,6 +101,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 94 | Two passers-by could wave with the same word ("Shalom!") within half a minute | not what somebody else just said (`homes/crowd.js`; `calm` caught it once, by chance) |
 | 95 | JFK arrivals: the people with signs held their arms out at the chest while the signs hung in the air above them, two half behind each other ("LOMO? (THE TALL ONE)") | the signs are in their raised hands, side by side (`airport/terminal.js`, `terminal-crowd.js`; check in `awaytrip`, red before) |
 | 96 | The arcade's prize counter, sideways: a prize's long name lay on her coins; the app handbook wrote "store...." | smaller letters for a long name (`arcade/play.js`; check in `arcade`, red before); one dot (`apps/workshop.js`) |
+| 97 | On foot, sideways: a text from Ima at the left, and somebody's words over the end of it ("the bent one. Where…") | the words stand beside it (`hud.js` bubbleSpot; check in `bubbletail`, red before) |
+| 98 | The bank crew's parts: the line broke right after "(", the hand alone on the next one | "Crack the vault: ✋ at the vault, inside" (`heist/crew.js`; by eye not yet) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
