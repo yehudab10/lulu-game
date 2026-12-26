@@ -888,7 +888,7 @@ export function freeSpot() {
  *  house's porch + front door, her car and LULU herself are measured on screen and fitted into the space the title's
  *  pieces leave free (freeRect: beside the column sideways, between the logo and the buttons upright) — turned toward
  *  it and pulled back when they don't fit; all eased, so the slow sway of titleShot reads as a drift. */
-export const FIT = { k: 1, sx: 0, sy: 0, init: false, last: null, off: (() => { try { return new URLSearchParams(location.search).get("titlefit") === "0"; } catch (e) { return false; } })() };
+export const FIT = { town: 1.45, k: 1, sx: 0, sy: 0, init: false, last: null, off: (() => { try { return new URLSearchParams(location.search).get("titlefit") === "0"; } catch (e) { return false; } })() };
 const _fp = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 export function titleCamera(dt, camera) {
     if (!home.ready || ctx.state !== "title") return false;
@@ -937,7 +937,8 @@ function fitOf(camera, pos, look) {
     if (x0 > x1) return { k: 1, sx: 0, sy: 0 };
     // pull back so the group takes ≤ ~78 % of the free space (a little in when it's tiny), then centre it there
     const need = Math.max((x1 - x0) / Math.max(0.1, (fr.x1 - fr.x0) * 0.76), (y1 - y0) / Math.max(0.1, (fr.y1 - fr.y0) * 0.8));
-    const k = Math.max(0.8, Math.min(2.4, need < 0.55 ? 0.85 : need > 1 ? need : 1));
+    // (in town no further than her own street is wide: behind a tall card, What's new or Where to shop, the lens stood in the house across and the lower half was bare brick)
+    const k = Math.max(0.8, Math.min(home.site === "town" ? (camera.aspect < 1 ? FIT.town : FIT.town * 1.3) : 2.4, need < 0.55 ? 0.85 : need > 1 ? need : 1));
     // (pulling back by k shrinks offsets from the screen's middle by ~1/k)
     const cx = (x0 + x1) / 2 / k, cy = (y0 + y1) / 2 / k;
     return { k, sx: (fr.x0 + fr.x1) / 2 - cx, sy: (fr.y0 + fr.y1) / 2 - cy };
