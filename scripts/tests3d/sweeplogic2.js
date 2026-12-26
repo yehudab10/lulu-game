@@ -164,6 +164,9 @@ module.exports = {
       await g(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
 
+      // 👉 a game on the street played with one tap (a chant, a clap): the ✋ says TAP, not the last thing it said (DRIVE)
+      await g(`(ctx.foot.script({ tap: true, update: () => !window.__tapEnd, abort() { } }), true)`); await t.frames(6);
+      t.check("a one-tap game on the street: the ✋ says TAP", /TAP/.test(await t.L(`document.getElementById("tx_foot_hand").textContent`)), await t.L(`document.getElementById("tx_foot_hand").textContent`)); await g(`(window.__tapEnd = true)`); await t.frames(6);
       // 🚨 a rising line over her head starts under the chase panel: "A cop's after you" lay across "COP CHASING" when the camera was close
       await g(`(() => { const P = ctx.foot.debug.F.pos; ctx.foot.debug.startChase({ x: P.x + 25, z: P.z }); return true; })()`); await t.frames(4);
       const vp0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10);
