@@ -397,7 +397,10 @@ function dropHome() {
     if (!g) return;
     g.removeFromParent();
     for (const k of ["houseShadow", "vanShadow"]) { try { if (home[k] && home[k].dispose) home[k].dispose(); } catch (e) { /* (lod's own) */ } home[k] = null; }
-    home.group = null; home.house = null; home.ready = false;
+    // (the people leave it too: still hanging in a house nobody sees, each Lulu stayed one of the living — her bones and dress worked
+    //  out every frame, with her whole house, one more every time home was built somewhere else)
+    for (const p of Object.values(home.people)) if (p && p.obj) p.obj.removeFromParent();
+    home.group = null; home.house = null; home.ready = false; HB.house = null;
     home.people = {}; home.van = null; home.vanPath = null; home.neighbours = [];
     home.decoFor = null; home.extras = []; home.flames = [];
 }

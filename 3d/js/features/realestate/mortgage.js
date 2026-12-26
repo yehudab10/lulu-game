@@ -180,6 +180,7 @@ export function tick() {
         if (!(K ? K.owns(id) : registry.mine(id))) { delete S.mortgage[id]; changed = true; continue; }   // (sold / gone some other way)
         const hh = K ? null : S.owned[id];
         if (hh && (hh.seized || hh.lost)) { if (d > m.last) { m.last = d; m.due = false; changed = true; } continue; }   // (the government holds it: nothing billed)
+        if (d < m.last - 1) { m.last = d; changed = true; }      // (a day that hasn't come: the phone's clock stood ahead and was put back)
         if (d > m.last) {
             changed = true;
             if (m.due) {

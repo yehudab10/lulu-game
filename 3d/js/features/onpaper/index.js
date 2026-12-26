@@ -38,7 +38,7 @@ export function hole() {
 const bill = c => { if (c < 0) { if (!wallet.spend(-c)) return false; } else if (c > 0) wallet.add(c); S.net = (S.net | 0) + c; if (S.p) S.p.net = (S.p.net | 0) + c; saveSoon(); return true; };
 const o = (who, id) => ({ emoji: who.emoji, color: who.color, person: SITE.SITE.folk[id] || undefined });
 const K = (t, opts) => (opts ? choose(KOBI.who, t, opts, o(KOBI, "kobi")) : dsay(KOBI.who, t, o(KOBI, "kobi")));
-const coin = n => `${Math.abs(n).toLocaleString()} 💰`;
+const coin = n => `${Math.abs(n).toLocaleString("en-US")} 💰`;
 function rebuild() { try { SITE.build(S.home ? null : hole(), S.home); } catch (e) { fail("site", e); } }
 
 // ── 👷 Kobi ──
@@ -115,7 +115,7 @@ export async function dentist() {
         await B(BUYER.yes); finishDeal(p, v); say(pick(SAY.sold), 3.2);
     } catch (e) { fail("dentist", e); } finally { G.busy = false; SITE.SITE.talking = null; }
 }
-function finishDeal(p, v) { bill(v); S.tired = Math.min(T.tired.max, (S.tired || 0) * 0.6 + T.tired.keep); const net = p.net | 0; p.mine = false; p.end = today(); p.sold = v; saveSoon(); tone(660, 0.12, "sine", 0.07, 990); H.toast(`📄 ${net >= 0 ? "+" : ""}${net.toLocaleString()} 💰 on the whole deal`, net >= 0 ? "gold" : "", { prio: 3, key: "onpaper" }); emit("onpaper:sold", { v, net }); emit("stat", { id: "onpaperSold", n: 1 }); rebuild(); }
+function finishDeal(p, v) { bill(v); S.tired = Math.min(T.tired.max, (S.tired || 0) * 0.6 + T.tired.keep); const net = p.net | 0; p.mine = false; p.end = today(); p.sold = v; saveSoon(); tone(660, 0.12, "sine", 0.07, 990); H.toast(`📄 ${net >= 0 ? "+" : ""}${net.toLocaleString("en-US")} 💰 on the whole deal`, net >= 0 ? "gold" : "", { prio: 3, key: "onpaper" }); emit("onpaper:sold", { v, net }); emit("stat", { id: "onpaperSold", n: 1 }); rebuild(); }
 async function payout(p) { const v = R.worth(p); say(p.bank ? GONE.bank(v) : GONE.none(v), 4); finishDeal(p, v); }
 
 // ── 👵 Mazal: what is really true, said her way ──

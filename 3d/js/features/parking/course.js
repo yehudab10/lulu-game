@@ -238,7 +238,7 @@ function buildStatic(c, chunk) {
     // the START box: an outline + the word, by the attendant
     const S = C.start, bl = 5.2, bw = 2.7;
     L.white.push(stripe(bl, 0.14, S.x, S.z - bw / 2), stripe(bl, 0.14, S.x, S.z + bw / 2), stripe(0.14, bw, S.x - bl / 2, S.z), stripe(0.14, bw, S.x + bl / 2, S.z));
-    { const g = new THREE.PlaneGeometry(2.2, 1.1); g.rotateX(-Math.PI / 2); g.rotateY(-Math.PI / 2); g.translate(S.x + bl / 2 - 0.9, 0.05, S.z); L.start.push(g); }
+    { const g = new THREE.PlaneGeometry(2.2, 1.1); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); g.translate(S.x + bl / 2 - 0.9, 0.05, S.z); L.start.push(g); }          // (read from behind her car, not over its nose)
     // the closed end: bollards along the lot's edge (solid) + two planter-ish blocks at the corners
     const cols = [];
     for (let z = -0.6; z <= C.farZ + 0.6; z += 1.45) { L.yellow.push(cyl(0.12, 0.14, 0.9, C.x0 - 0.5, 0.45, z)); cols.push([C.x0 - 0.5, z, 0.2]); }

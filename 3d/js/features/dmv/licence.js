@@ -131,7 +131,7 @@ export const certOdds = () => Math.min(TUNE.cert.max, TUNE.cert.caught + TUNE.ce
 export const forgedNow = () => Object.keys(S.forged || {}).length > 0;
 /** Spotted: the points go back on (the forged records count again). */
 export function unforge() { for (const k of Object.keys(S.forged || {})) delete S.spent[k]; S.forged = {}; saveSoon(); note("unforge", {}); }
-export const classIn = () => Math.max(0, (S.classAt || -99) + TUNE.classDays - today());
+export const classIn = () => { const d = (S.classAt || -99) + TUNE.classDays - today(); return d > TUNE.classDays + 1 ? 0 : Math.max(0, d); };
 
 function text(msg, need) {
     try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: L.who.name, emoji: L.who.emoji, color: L.who.color, msg, thread: "the DMV", need: !!need, dur: 6 }); } catch (e) { /* no phone */ }
@@ -139,6 +139,7 @@ function text(msg, need) {
 /** Once a second: points over the line → suspended; a suspension that ran out → back; the heads-up text. */
 export function licenceTick(liveNow) {
     if (!liveNow) return;
+    if (S.susp && S.susp.day > today() + 1) { S.susp.ends = Math.min(S.susp.ends, today() + TUNE.wait); S.susp.day = today(); if (S.susp.road != null) S.susp.road = Math.min(S.susp.road, today()); saveSoon(); }      // (the phone's clock was put back: the wait starts today, not on a day months away)
     if (S.susp) { if (today() >= S.susp.ends) reinstate("time"); return; }
     const p = points();
     if (p >= TUNE.limit) { suspend("points"); return; }

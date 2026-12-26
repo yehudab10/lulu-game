@@ -130,7 +130,7 @@ export function addMove(id, pts, label, opts = {}) {
     if (id === "vault") bestOf("vaultCombo", C.kinds[id]);
     saveSoon();
     emit("stat", { id: "moves3d", n: 1 });
-    callout(label, C.n > 1 ? `×${fmtMult(C.mult)} · ${(C.pts).toLocaleString()}` : `+${pts.toLocaleString()}`, opts.color || "", 1.6);
+    callout(label, C.n > 1 ? `×${fmtMult(C.mult)} · ${(C.pts).toLocaleString("en-US")}` : `+${pts.toLocaleString("en-US")}`, opts.color || "", 1.6);
     if (!ctx.skipping) A.sfxCloseCall(Math.min(10, 2 + C.n));
     firstTime(fam);
     emit("moves:move", { id, pts, combo: C.n, mult: C.mult });
@@ -172,8 +172,8 @@ export function bank(why = "time") {
         addScore(total - C.pts, "combo");          // the moves' own points are already in (each move scored as it landed)
         if (!C.foot && G.boost != null) G.boost = Math.min(1, G.boost + Math.min(0.5, 0.035 * C.n));
         if (C.mult >= 3) { res.coins = comboCoins(); if (res.coins > 0) addCoins(res.coins, "combo"); }
-        H.toast(`🔗 COMBO ×${fmtMult(C.mult)} · +${total.toLocaleString()}${res.coins ? ` · +${res.coins} 💰` : ""}`, C.mult >= 3 ? "gold" : "", { merge: false });
-        callout(`COMBO ×${fmtMult(C.mult)}`, `+${total.toLocaleString()}${res.coins ? ` · +${res.coins} 💰` : ""}`, "gold", 1.8);
+        H.toast(`🔗 COMBO ×${fmtMult(C.mult)} · +${total.toLocaleString("en-US")}${res.coins ? ` · +${res.coins} 💰` : ""}`, C.mult >= 3 ? "gold" : "", { merge: false });
+        callout(`COMBO ×${fmtMult(C.mult)}`, `+${total.toLocaleString("en-US")}${res.coins ? ` · +${res.coins} 💰` : ""}`, "gold", 1.8);
         if (!ctx.skipping) A.sfxCoin(Math.min(12, C.n));
         rumble(0.25, 0.6, 160, true);
         flashPad(C.mult >= 6 ? [180, 90, 255] : [255, 200, 40], 0.35);
