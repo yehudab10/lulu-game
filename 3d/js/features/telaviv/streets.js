@@ -112,7 +112,8 @@ function rothschild(P, Bd, Sm, L) {
         for (const s of [-1, 1]) {
             ficus(P, s * 5.0, z, k++);
             // (a string of little bulbs from tree to tree down both sides of the walk: the boulevard after dark)
-            if (Sm.bulbs && z + 9.5 < Z1 - 2 && !inGap(z + 9.5) && !inGap(z + 4.75)) for (let i = 0; i < 8; i++) { const u = i / 8; Sm.bulbs.sphere(0.075, s * 4.4, 3.55 - Math.sin(u * Math.PI) * 0.4, z + 9.5 * u, i % 3 ? "#FFE3A6" : "#FFD07A", { seg: 4 }); }
+            if (Sm.bulbs && z + 9.5 < Z1 - 2 && !inGap(z + 9.5) && !inGap(z + 4.75)) for (let i = 0; i < 8; i++) { const u = i / 8; Sm.bulbs.sphere(0.075, s * 4.4, 3.55 - Math.sin(u * Math.PI) * 0.4, z + 9.5 * u, i % 3 ? "#FFE3A6" : "#FFD07A", { seg: 4 });
+                P.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map(u => new THREE.Vector3(s * 4.4, 3.61 - Math.sin(u * Math.PI) * 0.4, z + 9.5 * u))), 8, 0.012, 3), "#37474F"); }      // (…on its wire)
             // a bench between this tree and the next, facing the walk (every other gap: some are taken — people on them)
             const bz = z + 4.75;
             if (bz < Z1 - 2 && !inGap(bz)) {

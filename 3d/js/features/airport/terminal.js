@@ -285,6 +285,8 @@ function makeBoards(rt) {
     }, { px: 256 });
     d.scaleScreen.mesh.position.set(sf.x, sf.y + 0.5, sf.z + 0.08);
     rt.add(d.scaleScreen.mesh);
+    const post = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.07, 0.6, 0.05)), rt.own(new THREE.MeshStandardMaterial({ color: "#37474F", roughness: 0.6 })));      // (up from the scale's stand: the screen hung in the air)
+    post.position.set(sf.x, sf.y + 0.24, sf.z + 0.045); post.name = "ScalePost"; rt.add(post);
 }
 
 function makeSigns(rt) {

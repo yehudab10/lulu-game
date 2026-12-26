@@ -93,7 +93,7 @@ function balcony(box, x, y0, fz, kind, n) {
     box("Iron", 0.05, 0.05, bd, x - bw / 2 + 0.03, by + 1.0, fz + bd / 2); box("Iron", 0.05, 0.05, bd, x + bw / 2 - 0.03, by + 1.0, fz + bd / 2);
     for (let k = 0; k < 6; k++) box("Iron", 0.035, 1.0, 0.035, x - bw / 2 + 0.1 + k * (bw - 0.2) / 5, by + 0.5, zf - 0.03);
     if (kind === "laundry") {
-        box("Iron", bw - 0.2, 0.02, 0.02, x, by + 1.75, zf - 0.25);
+        box("Iron", bw - 0.06, 0.03, 0.03, x, by + 1.75, zf - 0.25); for (const s of [-1, 1]) box("Iron", 0.04, 0.78, 0.04, x + s * (bw / 2 - 0.03), by + 1.38, zf - 0.25);      // (the line and its two posts, on the rail)
         const tones = ["Laundry1", "Laundry2", "Laundry3", "Laundry2"];
         for (let k = 0; k < 4; k++) box(tones[(k + n) % 4], 0.42, 0.5 + (k % 2) * 0.15, 0.03, x - 0.75 + k * 0.5, by + 1.45 - (k % 2) * 0.07, zf - 0.25);
     } else {

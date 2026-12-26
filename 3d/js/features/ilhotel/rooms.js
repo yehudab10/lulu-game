@@ -651,6 +651,7 @@ function hostelBuild(rt) {
     B.box(2.6, 1.4, 0.04, -1.8, 2.0, Z0 + 0.04, "#90CAF9"); B.box(2.3, 1.1, 0.05, -1.8, 2.0, Z0 + 0.05, "#A5D6A7");
     { const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.6, 1.4)), rt.own(new THREE.MeshBasicMaterial())); m.position.set(-1.8, 2.0, Z0 + 0.06); m.visible = false; m.userData.keepClear = true; rt.add(m); }      // (the map is baked into the room: this keeps the wall clock off it)
     for (let i = 0; i < 14; i++) lamp(rt, X0 + 0.4 + i * 0.7, H - 0.25 - Math.sin(i / 13 * Math.PI) * 0.35, Z1 - 0.6 - (i % 2) * 0.05, ["#FFE082", "#FF8A80", "#80D8FF", "#B9F6CA"][i % 4]).scale.setScalar(0.35);
+    rt.add(new THREE.Mesh(rt.own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 1, 2, 3, 4, 5, 6].map(k => new THREE.Vector3(X0 + 0.4 + k / 6 * 9.1, H - 0.19 - Math.sin(k / 6 * Math.PI) * 0.35, Z1 - 0.62))), 20, 0.01, 3)), rt.own(new THREE.MeshBasicMaterial({ color: "#37474F" }))));      // (the wire they hang on)
     for (let i = 0; i < 4; i++) B.box(0.4, 0.55, 0.28, -2.4 + i * 0.6, 0.28, 2.6, COLS[(i + 2) % COLS.length]);
     // the night desk by the door (front right): a counter, a bell, a sign with the rules
     B.box(1.6, 1.0, 0.6, 3.6, 0.5, 2.2, "#6D4C41"); B.box(1.7, 0.05, 0.7, 3.6, 1.02, 2.2, "#A1887F"); B.col("hdesk", 2.8, 4.4, 1.9, 2.5);

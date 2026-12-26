@@ -308,6 +308,7 @@ function build(rt) {
             K.box(0.54, 0.08, 0.54, "#8E1B3A", x, 0.48, z + 1.05);          // (its red seat)
         }
         K.box(4.6, 0.12, 0.2, "#E0B23A", b.x, 2.5, b.z - 0.9, { metal: 0.6, rough: 0.3 });
+        for (const sx of [-1, 1]) K.box(0.05, CEIL - 2.5, 0.05, "#E0B23A", b.x + sx * 2.26, (CEIL + 2.5) / 2, b.z - 0.9, { metal: 0.6, rough: 0.3 });      // (it hangs from the ceiling)
         bankSign(rt, m, b.x, b.z - 0.9);
         col("bank" + b.id, b.x - 2.25, b.x + 2.25, b.z - 1.3, b.z - 0.5);
         V.banks.push({ id: b.id, x: b.x, z: b.z });

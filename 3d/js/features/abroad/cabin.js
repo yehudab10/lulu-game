@@ -108,7 +108,7 @@ function build(rt) {
         const zs = bizRow ? [-1.15, 2.25] : [-1.45, -0.95, -0.45, 1.55, 2.05, 2.55];
         for (const z of zs) {
             const w = bizRow ? 1.0 : 0.46, col = bizRow ? "#3E2723" : "#283593";
-            B.box(0.48, 0.12, w, col, x, 0.44, z);
+            B.box(0.48, 0.12, w, col, x, 0.44, z); B.box(0.34, 0.39, 0.06, "#78909C", x, 0.195, z);      // (on its foot, not in the air)
             B.box(0.1, bizRow ? 0.9 : 0.72, w, col, x + 0.26, bizRow ? 0.9 : 0.82, z);
             B.box(0.48, 0.06, 0.06, "#9E9E9E", x, 0.62, z + w / 2);
             d.seats.push({ r, x, z, biz: bizRow });
