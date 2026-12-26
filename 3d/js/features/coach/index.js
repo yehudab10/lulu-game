@@ -37,7 +37,7 @@ import { gfx } from "../../core/quality.js";
 import { freeTree } from "../../core/kept.js";
 import { railNow } from "../town/rail.js";
 import { buyExtra } from "../garage/buy.js";
-import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
+import { hebrewOf, classify, isYomTov, DAYS, now as calNow } from "../seasons/calendar.js";
 import { build, poseAt, stopAt, stopLocalOf, pathDebug } from "./path.js";
 import { buildCoach, buildInside, DIM } from "./model.js";
 import { HUSH } from "../foot/bubbles.js";
@@ -68,7 +68,7 @@ const say = (obj, text, sec = 2.8, opts) => { try { if (obj && ctx.foot && ctx.f
 /** "ok" | "shabbos" | "yomtov" | "friday" (past the last Friday coach). */
 export function service() {
     if (CO.force.service) return CO.force.service;
-    const d = new Date(), wd = d.getDay(), hr = CO.force.hour != null ? CO.force.hour : d.getHours();
+    const d = calNow(), wd = d.getDay(), hr = CO.force.hour != null ? CO.force.hour : d.getHours();
     if (wd === 6) return "shabbos";
     try {
         const h = hebrewOf(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12));
@@ -595,9 +595,9 @@ function direct(R, dt) {
     if (Z.name === "road" ? Z.t > SHOTS.road : Z.name === "window" ? Z.t > SHOTS.window : Z.name !== "her") Z.go("her");
     else if (Z.name === "her" && Z.t > SHOTS.her) Z.go("window");
 }
-/** A real lead: the family name of a safe house homes/safes-street.js would name (if that feature says one). */
+/** A real lead: the family of the nearest house with a safe she could still crack (homes/safes.js › leadFor). */
 function gossip() {
-    try { const h = ctx.homes && ctx.homes.safes && ctx.homes.safes.lead && ctx.homes.safes.lead(); return h && h.family ? h.family : null; } catch (e) { return null; }
+    try { const p = ctx.foot.pos, l = ctx.homes.debug.safes.leadFor({ key: "coach", ap: { x: p.x, z: p.z } }); return l && l.home.name ? l.home.name : null; } catch (e) { return null; }
 }
 function snack(R) {
     R.snack = true;
@@ -715,5 +715,5 @@ ctx.coach = {
     get riding() { const R = CO.ride; return R ? { phase: R.phase, from: R.I.from, to: R.I.to, tau: tauOf(R.I), dur: R.I.P.dur, nap: R.nap, held: R.held || 0 } : null; },
     get stop() { return CO.stop; },
     stops: town => stopAt(town || CO.town, !town || town === CO.town ? CO.exitS : (ctx.town.exitOf(town) || 0)),
-    debug: { CO, CS, SEATS, refuse, instFor, want, placeAll, tauOf, nap: () => CO.ride && nap(CO.ride), snack: () => CO.ride && snack(CO.ride), getOff: () => CO.ride && CO.ride.phase === "wait" && putOff(CO.ride, "off"), path: pathDebug },
+    debug: { CO, CS, SEATS, gossip, refuse, instFor, want, placeAll, tauOf, nap: () => CO.ride && nap(CO.ride), snack: () => CO.ride && snack(CO.ride), getOff: () => CO.ride && CO.ride.phase === "wait" && putOff(CO.ride, "off"), path: pathDebug },
 };

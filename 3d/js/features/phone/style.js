@@ -52,7 +52,7 @@ body.dev-touch .lp-fb { min-height: 44px; min-width: 64px; padding: 6px 14px; fo
 .lphone .btn.lp-more .lp-av { font-weight: 900; letter-spacing: 1px; }
 body.dev-touch .lp-foot { padding-bottom: 6px; }
 .lp-hb { width: 72px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .85); }
-.lp-toast { position: absolute; top: 40px; left: 50%; transform: translate(-50%, -8px); background: rgba(26, 16, 32, .9); color: #fff; border-radius: 999px;
+.lp-toast { position: absolute; top: 40px; left: 50%; transform: translate(-50%, -8px); background: rgba(26, 16, 32, .9); color: #fff; border-radius: 18px; width: max-content;
   padding: 6px 14px; font-weight: 700; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; max-width: 85%; text-align: center; z-index: 3; }
 .lp-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -152,7 +152,8 @@ body.tv .lp-notif { padding: 10px 14px; } body.tv .lp-notif .lp-av { width: 44px
   .lp-head { padding: 5px 12px 6px; font-size: 15px; }
 }
 /* the Map's two groups (ci/lookpass): invisible wrappers upright — one column as before; side by side when held sideways */
-.lp-mapl, .lp-mapr { display: contents; }
+.lp-mapl, .lp-mapr, .lp-xtra { display: contents; }
+.lp-row:not(.btn) { display: flex; align-items: center; gap: 12px; flex: none; min-height: 50px; padding: 4px 12px 4px 8px; text-align: left; }      /* (a line that only says something: not a button) */
 /* a phone held SIDEWAYS (ci/lookpass item 10): a wide handset — a 330 px column showed 1–2 rows of an app. Lists read in
    order (Messages, Contacts, chats, Friends, Radio) stay ONE full-width column; a list of cards to pick from (💼 the shifts,
    🗺️ the places) goes two across; an info card (a hero, the side-jobs strip, a 🔒 line, a note) always spans the width.

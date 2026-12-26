@@ -116,7 +116,7 @@ export function mirrorOn(rt, on) {
     } else mirrorOff();
 }
 function mirrorOff() { if (CAM) { CAM.def.cam = CAM.cam; CAM = null; } }
-on("interior:exit", mirrorOff);
+on("interior:leave", mirrorOff);
 on("state", ({ to }) => { if (to !== "interior") mirrorOff(); });
 export const mirrorShown = () => !!CAM;
 

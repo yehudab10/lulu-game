@@ -359,12 +359,13 @@ function ringStep(p, dt, t) {
     else if (p.holdT > 0) {                      // (💥 ci/ruckus: she's winding up at them / a fight close by — they stop and stare; the block's clock goes on)
         p.holdT -= dt; const x = p.x, z = p.z; toWorld(_rp.x, _rp.z, p); p.ox = x - p.x; p.oz = z - p.z;
     }
+    else if (p.skyB) { const l = Math.hypot(p.ox, p.oz), k = Math.max(0, 1 - 1.1 * dt / (l || 1)); p.ox *= k; p.oz *= k; if (l < 0.05) p.ox = p.oz = p.skyB = 0; }      // (lookUp: she stood a while; a brisk walk back to where the clock has her)
     else if (p.ox || p.oz) { const l = Math.hypot(p.ox, p.oz), k = Math.max(Math.exp(-1.6 * dt), l > 2 ? 1 - 3.2 * dt / l : 0); p.ox *= k; p.oz *= k; if (Math.abs(p.ox) + Math.abs(p.oz) < 0.01) p.ox = p.oz = 0; }          // (a long way behind: at a run, not a slide)
     toWorld(_rp.x, _rp.z, p);
     p.x += p.ox; p.z += p.oz;
     p.lh = wH(_rp.h);
     if (p.av) p.base = _rp.v;
-    p.speed = p.base;
+    p.speed = p.base + (p.skyB ? 1.1 : 0);
 }
 const _tb = {}, _tb2 = {};
 /** A delivery bike on its tour for world time t. */
@@ -602,6 +603,26 @@ export function crowdNotice(x, z, r, key, pick, secs = 3.2) {
         if (a === "point") p.pointT = Math.min(secs, 2);
     }
     return n;
+}
+
+/** 👀 Something in the sky at { x, z } (features/space: a launch): whoever of the people round her has a moment stops, turns that way and looks up; some point. One more person a call, each once per key, never
+ *  more than n at a time. Her own screen only, like every reaction. secs: how long one of them looks (somebody on the shared round no longer than 5 s, then she walks a little faster for a while). → how many are looking */
+export function lookUp(at, secs = 6, { key = "sky", n = 8, r = 24 } = {}) {
+    if (!C.on) return 0; const lp = luluPos(); let on = 0, best = null, bd = r;
+    for (const p of C.peds) {
+        if (p.skyU > ctx.time && p.skyU - ctx.time < 30) { on++; continue; }
+        if (p.skyK === key || !p.out || p.occ || p.stunt || p.flee || p.sit || p.skyB || p.chatT > 0 || p.holdT > 0 || p.jumpT > 0 || p.lemonade || (p.kind !== "walker" && p.kind !== "porch")) continue;
+        const d = Math.hypot(p.x - lp.x, p.z - lp.z); if (d < bd) { bd = d; best = p; }
+    }
+    if (!best || on >= n) return on; const p = best; p.skyK = key;
+    if (p.av && p.blk) { const t = avenueClock(); for (let s = 2; s <= 16; s += 2) if (avenueAt(p, t + s, _rp).act === "in") return on; }      // (she's on her way into a shop: she'd be gone in the middle of it)
+    const T = p.blk ? Math.min(5, secs) : secs * (0.75 + (p.id % 7) / 14); p.skyT = p.chatT = p.lookAtT = T; p.skyU = ctx.time + T;      // (until when, on the clock: whoever goes out of sight meanwhile is done with it too)
+    if (p.blk) p.holdT = T; p.lookAt = p.skyAt = { x: at.x, z: at.z }; return on + 1;
+}
+/** How she stands then: a little back, one arm up to show it, or a hand over her eyes. a = this frame's pose, k 0..1 */
+function skyPose(a, p, o) {
+    const u = p.skyA * p.skyA * (3 - 2 * p.skyA), to = (n, v) => { a[n] += (v - a[n]) * u; }; a.bodyX -= 0.13 * u; if (o.push || o.bike || o.stunt || o.hold || p.dogPos) return a;
+    if (p.id % 3 === 0) { to("armR", -2.1); to("armRz", -0.08); if (a.elbowR != null) to("elbowR", 0.06); } else if (p.id % 3 === 1) { to("armR", -1.75); to("armRz", 0.3); to("elbowR", 1.95); } return a;
 }
 
 // ── e-bikes ──────────────────────────────────────────────────────────────
@@ -945,6 +966,7 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; sway = ia.sway; bodyX += ia.lean; }
     if (o.phone) { armR = -1.25; armRz = -0.2; }
+    if (p.skyA > 0) ({ armR, armRz, bodyX } = skyPose({ armR, armRz, bodyX }, p, p.id % 3 === 1 ? { hold: true } : o));      // (no elbows on this rig: whoever would shade her eyes only looks)
     const sp = o.stunt && p.stunt ? p.stunt.pose : null;
     if (sp && sp.w > 0) { const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w; }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
@@ -993,6 +1015,7 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
     if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; bodyX += ia.lean; }
     if (o.phone) { armR = -0.72; armRz = -0.22; elbowR = 1.25; bodyX += 0.05; }
+    if (p.skyA > 0) ({ armR, armRz, bodyX, elbowR } = skyPose({ armR, armRz, bodyX, elbowR }, p, o));
     const sp = o.stunt && p.stunt ? p.stunt.pose : null;
     if (sp && sp.w > 0) {
         const w = sp.w; armL += (sp.armL - armL) * w; armR += (sp.armR - armR) * w; armLz += (sp.armLz - armLz) * w; armRz += (sp.armRz - armRz) * w; legL += (sp.legL - legL) * w; legR += (sp.legR - legR) * w; bodyX += sp.lean * w;
@@ -1012,6 +1035,8 @@ function notoriety() {
 }
 function react(p, dt, lp, foot, fast, cfx, cfz) {
     if (p.photoT > 0) p.photoT -= dt; if (p.waveT > 0) p.waveT -= dt; if (p.talkT > 0) p.talkT -= dt; if (p.pointT > 0) p.pointT -= dt; if (p.hopT > 0) p.hopT -= dt;
+    if (p.skyT > 0 && p.skyU < ctx.time - 1) p.skyT = p.skyA = p.chatT = p.lookAtT = p.holdT = 0;      // (out of sight when the look ended: they come back into view as if nothing had been)
+    if (p.skyT > 0 || p.skyA > 0) { p.skyT = Math.min(p.skyT - dt, p.skyU - ctx.time); const see = p.skyT > 0 && p.lookAt === p.skyAt && Math.cos(Math.atan2(p.skyAt.x - p.x, p.skyAt.z - p.z) - p.h) > 0.6; p.skyA = Math.max(0, Math.min(1, (p.skyA || 0) + dt * (see ? 2.4 : -2.8))); if (p.skyT <= 0) { p.skyT = 0; if (p.blk && (p.ox || p.oz)) p.skyB = 1; } }
     const dx = p.x - lp.x, dz = p.z - lp.z, d = Math.hypot(dx, dz);
     if (d > 30 || p.quiet) return;
     // a speeding car coming at them: out of the way!
@@ -1025,6 +1050,7 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
         return;
     }
     const slow = foot || ctx.car.speed < 6;
+    if (p.skyT > 0) return;      // (she can walk past: they're looking at something else just now)
     if (!slow || C.said > 0 || p.kind === "bike") return;
     // the gossip: is that THE Lulu?
     // (🗣️ what she's known for these days — memory/talk.js: the mayor, the stage, the robber she stopped, the night in the precinct)

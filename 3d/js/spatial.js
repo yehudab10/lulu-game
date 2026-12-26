@@ -27,13 +27,14 @@ const MAX_EMITTERS = 40;
 const SR = 24000;                 // buffer sample rate (plenty for road sounds, half the synth time)
 const C_SOUND = 343;
 
-let ac = null, bus = null;
+let ac = null, bus = null, flatOut = null, flats = 0;
+const FLAT = 6;                    // (spatial.flat: how many of a room's own one-shots at once)
 let maxVoices = 8;
 let gateOpen = true;
 const KINDS = Object.create(null);
 const voices = [];
 const ems = [];
-const stats = { played: 0, loops: 0, stolen: 0, dropped: 0, peak: 0, generated: 0 };
+const stats = { played: 0, loops: 0, stolen: 0, dropped: 0, peak: 0, generated: 0, flat: 0, flatNo: 0 };
 // listener (camera axes) — written each frame
 const LM = new Float32Array(16);
 let fcx = 0, fcy = 0, fcz = 0;
@@ -82,6 +83,7 @@ export function initSpatial(audioCtx, destination) {
         bus = ac.createGain();
         bus.gain.value = 1;
         bus.connect(destination);
+        flatOut = destination;          // (flat(): not through the gate)
         for (let i = 0; i < 12; i++) voices.push(makeVoice(i));
         // synthesize the kinds in the background, one per tick, so the first siren doesn't hitch
         const names = Object.keys(KINDS);
@@ -329,6 +331,17 @@ export const spatial = {
     loop(kind, target, opts) {
         try { return grab(kind, target, opts, true); } catch (e) { console.warn("[spatial] loop", e); return null; }
     },
+    /** The same sounds INSIDE (ci/soundsync): the positional bus is the street's and shut behind a door; a room's one-shot goes straight out —
+     *  opts: gain, rate, pan (−1…1), delay. At most FLAT at once; the nodes go when it ends. → true if it sounds. */
+    flat(kind, opts) {
+        const K = KINDS[kind]; if (!ac || ac.state !== "running" || !K || flats >= FLAT || !ensureBuf(K)) { if (K) stats.flatNo++; return false; }
+        const src = ac.createBufferSource(), g = ac.createGain(), P = opts && opts.pan && ac.createStereoPanner ? ac.createStereoPanner() : null;
+        src.buffer = K.buf; src.playbackRate.value = opts && opts.rate || 1; g.gain.value = (K.gain != null ? K.gain : 1) * (opts && opts.gain != null ? opts.gain : 1);
+        src.connect(g); if (P) { P.pan.value = opts.pan; g.connect(P); P.connect(flatOut); } else g.connect(flatOut);
+        flats++; stats.flat++; src.onended = () => { flats--; src.disconnect(); g.disconnect(); if (P) P.disconnect(); };
+        src.start(ac.currentTime + (opts && opts.delay || 0)); return true;
+    },
+    get flatNow() { return flats; },
     /** Silence and free every emitter (a new run, the title). */
     stopAll() { if (!ac) return; for (const e of ems) if (e.active) stopEmitter(e, 0.1); },
     update(dt, camera, focus, open = true) { try { update(dt, camera, focus, open); } catch (e) { console.warn("[spatial] update", e); } },

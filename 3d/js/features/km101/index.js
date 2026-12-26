@@ -29,7 +29,7 @@ import { keepClear } from "../sherut/clear.js";
 
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("km101") === "0") SWITCH.on = false;
 const pick = a => a[Math.floor(Math.random() * a.length)];
-export function shut() { if (X.shut == null && ctx.sherut && ctx.sherut.rest) return ctx.sherut.rest(); const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return X.shut != null ? X.shut : !!(ctx.il && ctx.il.shabbosIL()) || !!(d && d.yomtov); }
+export function shut() { if (X.shut == null && ctx.sherut && ctx.sherut.rest) return ctx.sherut.rest(); return X.shut != null ? X.shut : !!(ctx.il && ctx.il.shabbosIL()); }
 SHARED[ROOM] = () => "101";
 const as = (rt, id) => { const w = WHO[id] || VISITORS[id] || PEOPLE[id]; return { emoji: w.emoji || "💬", color: w.color || w.colors.Top, person: rt.byId[id] }; };
 
@@ -66,7 +66,7 @@ function build(rt) {
     // what she can do
     rt.hot({ id: "sit", x: CHAIR.x - 0.1, z: CHAIR.z + 1.5, r: 1.5, label: "🪑 Sit down", enabled: () => !d.closed && !d.C, action: r => meal(r) });
     rt.hot({ id: "moshiko", x: 0.9, z: -3.1, r: 1.5, who: "moshiko", label: () => (d.closed ? "Talk to Moshiko" : "🍽️ Ask for lunch"), enabled: () => !d.C && Math.hypot(rt.byId.moshiko.p.obj.position.x - 0.9, rt.byId.moshiko.p.obj.position.z + 4) < 1, action: r => meal(r) });
-    if (d.closed) rt.hot({ id: "shut", x: 6.2, z: 2.2, r: 1.5, who: "moshiko", label: "Talk to Moshiko", action: r => r.say(WHO.moshiko.name, L.shut, as(r, "moshiko")) });
+    if (d.closed) rt.hot({ id: "shut", x: 6.2, z: 2.2, r: 1.5, who: "moshiko", label: "Talk to Moshiko", action: r => r.say(WHO.moshiko.name, ctx.il ? ctx.il.restSay(L.shut) : L.shut, as(r, "moshiko")) });
     rt.hot({ id: "milk", x: MILK.x + 1.4, z: MILK.z, r: 1.4, who: "mazal", label: "🥛 Ask for The Milk", enabled: () => !d.closed, action: milk });
     rt.hot({ id: "tea", x: RUG.x - 1.0, z: RUG.z + 0.7, r: 1.6, who: "salim", label: "🫖 Sit with Salim", enabled: () => !d.C, action: tea });
     rt.hot({ id: "camel", x: CAMEL.x - 0.1, z: CAMEL.z + 1.5, r: 1.6, label: "🐪 Say hello to Madam", enabled: () => !d.C, action: hello });

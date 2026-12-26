@@ -27,16 +27,17 @@ const OUT = () => S.out;
 // ── her own little dash: the speed, the gas (the light is always on), the milk behind her, one line of talk ──
 css("rental", `
 #rdHud { position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0; transition: opacity .3s; font-family: var(--font, Fredoka, Arial, sans-serif); } #rdHud.on { opacity: 1; }
-#rdHud .rd-dash { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; background: rgba(29,21,48,.82); color: #fff; border-radius: 22px; padding: 7px 16px; box-shadow: 0 4px 0 rgba(43,27,46,.35); }
+#rdHud .rd-dash { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 12px; align-items: center; background: rgba(29,21,48,.82); color: #fff; border-radius: 22px; padding: 7px 16px; box-shadow: 0 4px 0 rgba(43,27,46,.35); }
 #rdHud .rd-v { font-weight: 800; font-size: 26px; min-width: 46px; text-align: right; } #rdHud .rd-v small { font-size: 12px; font-weight: 700; opacity: .7; display: block; margin-top: -6px; }
 #rdHud svg { display: block; } #rdHud .rd-milk { font-weight: 800; font-size: 18px; display: none; align-items: center; gap: 5px; } #rdHud .rd-milk.on { display: flex; }
 #rdHud .rd-say { position: absolute; left: 50%; top: 66px; transform: translate(-50%, -8px); max-width: min(560px, 74vw); opacity: 0; transition: opacity .22s, transform .22s; background: #FFF8EE; color: #2b1b2e; border-radius: 18px; padding: 8px 15px; font-weight: 700; font-size: 17px; text-align: center; box-shadow: 0 4px 0 rgba(43,27,46,.35); }
 #rdHud .rd-say.on { opacity: 1; transform: translate(-50%, 0); } #rdHud .rd-say b { display: inline-block; color: #fff; border-radius: 9px; padding: 0 8px; margin-right: 7px; font-size: 13px; vertical-align: 1px; }
 #rdHud .rd-hint { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); color: #fff; font-weight: 700; font-size: 15px; background: rgba(29,21,48,.7); border-radius: 14px; padding: 5px 13px; opacity: 0; transition: opacity .3s; white-space: nowrap; } #rdHud .rd-hint.on { opacity: 1; }
-#rdHand { position: fixed; right: 18px; bottom: 236px; z-index: 41; display: none; border: 0; border-radius: 50%; width: 66px; height: 66px; background: #FFF8EE; box-shadow: 0 4px 0 rgba(43,27,46,.35); } #rdHand.on { display: block; } #rdHand:active { transform: translateY(3px); } #rdHand svg { width: 40px; height: 40px; }
+#rdHand { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 220px); z-index: 41; display: none; border: 0; border-radius: 50%; width: 66px; height: 66px; background: #FFF8EE; box-shadow: 0 4px 0 rgba(43,27,46,.35); } #rdHand.on { display: block; } #rdHand:active { transform: translateY(3px); } #rdHand svg { width: 40px; height: 40px; }
 #rdHand.hot { background: #FFD54F; } #rdHud .rd-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
-@media (orientation: portrait) { #rdHud .rd-say { top: 84px; max-width: 88vw; } #rdHud .rd-dash { bottom: auto; top: 14px; padding: 4px 12px; } #rdHud .rd-hint { bottom: 400px; white-space: normal; width: 78vw; text-align: center; } #rdHand { bottom: 292px; } }
-body.rd-on #tBoost { display: none !important; }
+@media (orientation: landscape) { body.rd-on .hud-slot.bottom { bottom: 112px !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; } } /* (over the dash) */
+@media (orientation: portrait) { #rdHud .rd-say { top: calc(max(14px, env(safe-area-inset-top)) + 70px); max-width: 88vw; } #rdHud .rd-dash { bottom: auto; top: max(14px, env(safe-area-inset-top)); padding: 4px 12px; } #rdHud .rd-hint { bottom: 400px; white-space: normal; width: 78vw; text-align: center; } #rdHand { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 276px); } }
+body.rd-on #tBoost, body.rd-on #hud .hud-tl, body.rd-on #hud .hud-top, body.rd-on #hud .hud-br, body.rd-on #objLine, body.rd-on #banner, body.rd-on #slot-left, body.rd-on #slot-right, body.rd-on #slot-center { display: none !important; } /* (of the game's own HUD: ❚❚, what a stop is for, coins paid. It was all hidden: no way to pause on a phone, "Kilometer 101" never said) */
 body.tv #rdHud .rd-dash { transform: translateX(-50%) scale(1.5); transform-origin: bottom; } body.tv #rdHud .rd-say { font-size: 28px; }
 `);
 const HAND = `<svg viewBox="0 0 24 24"><path d="M7 21c-2-2-4-6-5-8 0-2 2-2 3-1l2 2V5c0-2 3-2 3 0v5-7c0-2 3-2 3 0v7-6c0-2 3-2 3 0v7-4c0-2 3-2 3 0v8c0 3-2 6-4 6z" fill="#F3C79C" stroke="#2b1b2e" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
@@ -221,6 +222,8 @@ function leave(D, where) { D.done = true; H.prompt(""); const O = OUT(); O.at = 
 /** ○ / Backspace: what the car can do for her that isn't driving (turning round is a wheel's business). */
 async function back(D) { if (D.asking) return; D.asking = true; try { await told("GPS", "You want OUT? Here? At the next opportunity, turn around.", { emoji: "🧭" }); } finally { D.asking = false; } }
 
-registerState("rentalDrive", { hud: false, touch: true, pausable: true, driving: true, camera() { }, world: false, enter() { ctx.G.noBoost = true; document.body.classList.add("rd-on"); H.prompt(""); }, exit() { ctx.G.noBoost = false; document.body.classList.remove("rd-on"); H.prompt(""); if (X.D && ctx.state !== "rentalDrive") stop(); }, update(dt, P) { if (P.back && X.D) back(X.D); update(dt, P); } });
+registerState("rentalDrive", { hud: true, touch: true, pausable: true, driving: true, camera() { }, world: false, enter() { ctx.G.noBoost = true; document.body.classList.add("rd-on"); H.prompt(""); }, exit() { ctx.G.noBoost = false; document.body.classList.remove("rd-on"); H.prompt(""); }, update(dt, P) { if (P.back && X.D) back(X.D); update(dt, P); } });
+// (taken off the road some other way, the sherut from her phone, the police, a friend: the dash and the big hand stayed on the glass wherever she went)
+on("state", e => { if (e && e.to !== "rentalDrive") stop(); });
 on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("rentalDrive"); });
 export const driveDebug = { update, hand, knock, tractorMan, parkAt, leave, RENT };

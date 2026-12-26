@@ -26,7 +26,7 @@ export function parkedCar(set, hits = 0) {
     const g = new THREE.Group(), m = cloneWithColors(models.lulu, CAR.paint); paint(m, CAR.paint, o => set.own(o)); m.traverse(o => { if (o.name === "Driver" || /^Hair_/.test(o.name)) o.visible = false; }); g.add(m, scratchMesh(set, m, 41 + Math.min(20, hits))); g.userData.model = m; set.add(g); return g;
 }
 css("rentalCam", `#rdCam { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; transition: opacity .25s; } #rdCam.on { opacity: 1; } #rdCam i { position: absolute; width: 34px; height: 34px; border: 4px solid #fff; filter: drop-shadow(0 2px 0 rgba(43,27,46,.5)); } #rdCam .f { position: absolute; left: 50%; top: 46%; width: min(46vw, 46vh); height: min(46vw, 46vh); transform: translate(-50%, -50%); } #rdCam i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 9px 0 0 0; } #rdCam i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 9px 0 0; } #rdCam i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 9px; } #rdCam i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; }
-#rdCam .n { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(29,21,48,.82); color: #fff; border-radius: 999px; padding: 6px 16px; font: 800 19px var(--font, Fredoka, Arial, sans-serif); } #rdCam .w { position: absolute; inset: 0; background: #fff; opacity: 0; } @media (orientation: portrait) { #rdCam .n { top: 74px; } }`);
+#rdCam .n { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(29,21,48,.82); color: #fff; border-radius: 999px; padding: 6px 16px; font: 800 19px var(--font, Fredoka, Arial, sans-serif); } #rdCam .w { position: absolute; inset: 0; background: #fff; opacity: 0; } @media (orientation: portrait) { #rdCam .n { top: calc(env(safe-area-inset-top, 0px) + 74px); } }`);
 const cam = document.createElement("div"); cam.id = "rdCam"; cam.innerHTML = `<div class="w"></div><div class="f"><i></i><i></i><i></i><i></i></div><div class="n"></div>`; document.body.appendChild(cam);
 
 function build(rt) {
@@ -57,7 +57,7 @@ function build(rt) {
     rt.lulu.obj.position.set(O ? 2.6 : 0.5, 0, O ? 1.2 : 7); rt.lulu.obj.rotation.y = Math.PI + (O ? 0.6 : 0.1); if (O && O.gone) rt.wait(0.9).then(() => { if (!rt.disposed && !rt.busy) { rt.busy = true; back(rt).finally(() => { rt.busy = false; }); } }); else rt.wait(1.4).then(() => { if (!rt.disposed && !rt.busy) rt.bubble(LOT.hello[S.n ? 1 : 0], rt.byId.shuki.p.obj, 3.4); });
     void carGeo;
 }
-async function out(rt) { if (S.out && S.out.gone) return desk(rt); if (S.out) { const i = await rt.choose(SHUKI.name, "You've got my key in your hand.", [LOT.keysRow, "Give the key back"], as(rt)); if (rt.disposed || i < 0) return; if (i === 0) return go(rt); refund(rt, S.out.dep); S.out = null; saveSoon(); } X.leave = "city"; rt.leave(); }
+async function out(rt) { if (S.out && S.out.gone) { if (!(await resting(rt))) return desk(rt); if (!rt.disposed) { X.leave = "rest"; rt.leave(); } return; } if (S.out) { const i = await rt.choose(SHUKI.name, "You've got my key in your hand.", [LOT.keysRow, "Give the key back"], as(rt)); if (rt.disposed || i < 0) return; if (i === 0) return go(rt); refund(rt, S.out.dep); S.out = null; saveSoon(); } X.leave = "city"; rt.leave(); }
 const resting = async rt => { if (!(ctx.sherut && ctx.sherut.rest && ctx.sherut.rest())) return false; await rt.say(SHUKI.name, "Not today. Today nobody drives and nobody pays. Come, sit. After the stars.", as(rt)); return true; };
 async function go(rt) { if (await resting(rt)) return; S.out.gone = true; saveSoon(); X.leave = "drive"; rt.leave(); }
 function refund(rt, n) { if (n > 0) { wallet.add(n); H.toast(`+${n} 💰`, "gold"); tone(880, 0.12, "triangle", 0.08); } }
@@ -87,8 +87,8 @@ const E = new THREE.Vector3();
 /** The milk first (it's getting warm), then the desk. */
 export async function back(rt) {
     const O = S.out, P = as(rt), n = SHUKI.name; if (O.crates) {
-        const now = playT(); S.q = thirst(S.q, now - S.qT); S.qT = now; const all = O.crates * 12, r = sell(O.bags, O.cold, S.q), low = bagPrice(S.q) < 4.6; if (r.coins > 0) { S.q = r.q; wallet.add(r.coins); H.toast(`+${r.coins} 💰`, "gold"); S.runs++; S.best = Math.max(S.best, r.coins); for (const f of [523, 659, 784]) { tone(f, 0.12, "triangle", 0.07); await rt.wait(0.1); } }
-        emit("rental:milk", { bags: O.bags, of: all, coins: r.coins, cold: O.cold }); const who = rt.byId.buyer1; const line = !O.bags ? MILKRUN.none : O.bags < all * 0.6 ? MILKRUN.soldFew(O.bags) : MILKRUN.sold(O.bags, r.coins); O.crates = O.bags = 0; O.cold = 0; saveSoon(); await rt.say("Lulu", line, { emoji: "🥛" }); if (rt.disposed) return; if (low && who) { await rt.say(MILKRUN.buyers, MILKRUN.tired, { emoji: "🥛", person: who }); if (rt.disposed) return; }
+        const now = playT(); S.q = thirst(S.q, now - S.qT); S.qT = now; const all = O.crates * 12, r = sell(O.bags, O.cold, S.q), low = bagPrice(S.q) < 4.6, bags = O.bags, cold = O.cold; O.crates = O.bags = 0; O.cold = 0; if (r.coins > 0) { S.q = r.q; wallet.add(r.coins); H.toast(`+${r.coins} 💰`, "gold"); S.runs++; S.best = Math.max(S.best, r.coins); saveSoon(); for (const f of [523, 659, 784]) { tone(f, 0.12, "triangle", 0.07); await rt.wait(0.1); } }
+        emit("rental:milk", { bags, of: all, coins: r.coins, cold }); const who = rt.byId.buyer1; const line = !bags ? MILKRUN.none : bags < all * 0.6 ? MILKRUN.soldFew(bags) : MILKRUN.sold(bags, r.coins); saveSoon(); await rt.say("Lulu", line, { emoji: "🥛" }); if (rt.disposed) return; if (low && who) { await rt.say(MILKRUN.buyers, MILKRUN.tired, { emoji: "🥛", person: who }); if (rt.disposed) return; }
         const i = await rt.choose(n, LOT.out, ["Give the car back", "I'm going again"], P); if (rt.disposed) return; if (i === 1) { O.at = "lot"; O.s = 8; O.dir = 1; return go(rt); }
     } else { await rt.say(n, LOT.out, P); if (rt.disposed) return; }
     return desk(rt);
@@ -106,8 +106,10 @@ export async function desk(rt) {
         else if (r.id === "favor") { const q = await ctx.guys.drop("rental", { name: n, emoji: SHUKI.emoji, person: rt.byId.shuki }); if (q && q.ok) ok = "favor"; else rows.splice(rows.indexOf(r), 1); } else { dep -= RENT.scratch42; S.wall++; ok = "pay"; } if (rt.disposed) return;
     }
     const own = O.ins ? Math.max(0, O.hits - (O.camel | 0)) : O.hits; if (own) { dep -= own * RENT.hit; await rt.say(n, LOT.hits(own, own * RENT.hit), P); } else await rt.say(n, LOT.noHits, P); if (rt.disposed) return; if (O.cam) { dep -= RENT.photo * O.cam; await rt.say(n, LOT.camera(RENT.photo * O.cam), P); if (rt.disposed) return; } if (O.mirror) { await rt.say(n, LOT.mirror, P); if (rt.disposed) return; }
+    S.out = null; saveSoon();          // (it's settled HERE: the deposit was paid out, and a page closed on his last sentence gave it to her again, every time)
+    emit("rental:back", { how: ok, dep: Math.max(0, dep), hits: O.hits, photos: O.photos.length });
     const due = Math.min(Math.max(0, -dep), wallet.coins | 0); if (dep > 0) { refund(rt, dep); await rt.say(n, LOT.back(dep), P); } else { if (due) wallet.spend(due); await rt.say(n, dep === 0 || due >= -dep ? LOT.backNone : LOT.owe, P); }
-    emit("rental:back", { how: ok, dep: Math.max(0, dep), hits: O.hits, photos: O.photos.length }); S.out = null; saveSoon(); if (rt.disposed) return; rt.data.desk = false; for (const q of rt.people) if (/^buyer/.test(q.id)) q.p.obj.visible = false;
+    if (rt.disposed) return; rt.data.desk = false; for (const q of rt.people) if (/^buyer/.test(q.id)) q.p.obj.visible = false;
 }
 defineInterior({
     id: ROOM, name: "Shuki's lot", short: "the lot", emoji: "🚗", title: "🚗 " + LOT.title, tagline: LOT.tag, model: "homesKit", models: ["npcMan", "npcWoman", "lulu"], music: "../walking.mp3", light: "day", sky: "#8FC6E8", fog: [70, 220], outdoor: true, noWalkOut: true, ceil: 6, cam: { dist: 5.6, height: 2.8 }, walkSpeed: 3.6,

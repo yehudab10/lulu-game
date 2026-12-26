@@ -108,7 +108,7 @@ body.tv #lawUI .law-head { font-size: 30px; } body.tv #lawUI .law-cap { font-siz
 body.tv #lawUI .law-bubble { font-size: 24px; max-width: 420px; } body.tv #lawUI .law-toast { font-size: 36px; }
 body.tv #lawUI .law-meter { width: 320px; } body.tv #lawUI .law-meter .f { font-size: 18px; }
 body.tv .law-wanted .stars { font-size: 40px; } body.tv .law-wanted .tag { font-size: 20px; }
-@media (max-aspect-ratio: 1/1) { #lawUI .law-cap { font-size: 18px; top: calc(max(12px, env(safe-area-inset-top)) + 60px); padding: 7px 14px 8px; }
+@media (max-aspect-ratio: 1/1) { #lawUI .law-cap { font-size: 18px; top: var(--under-meter, calc(max(12px, env(safe-area-inset-top)) + 60px)); padding: 7px 14px 8px; }
   #lawUI .law-cap small { font-size: 13px; } #lawUI .law-bar { top: calc(max(12px, env(safe-area-inset-top)) + 136px); }
   #lawUI .law-head { left: max(10px, env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 172px); font-size: 15px; padding: 5px 12px; text-align: left; white-space: normal;
     animation: lawPulse 0.9s ease-in-out infinite alternate; }
@@ -117,7 +117,7 @@ body.tv .law-wanted .stars { font-size: 40px; } body.tv .law-wanted .tag { font-
 @keyframes lawPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 @keyframes lawPop { from { transform: translate(-50%, -100%) scale(.7); opacity: 0; } to { opacity: 1; } }
 /* law scenes: the menu card sits off to the side so the 3D set stays visible */
-body.law-scene #screen { background: linear-gradient(90deg, rgba(10,6,20,0) 40%, rgba(10,6,20,.55)); justify-content: flex-end; align-items: center; padding-right: max(3vw, 14px); }
+body.law-scene #screen { background: linear-gradient(90deg, rgba(10,6,20,0) 40%, rgba(10,6,20,.55)); justify-content: flex-end; align-items: center; padding-right: max(3vw, 14px, env(safe-area-inset-right)); }
 body.law-scene #screenCard { width: min(430px, 100%); }
 /* (ci/artpass2) on a phone held sideways the cell card docks narrow on the right — the cell, the bars and Lulu stay in view */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
@@ -277,11 +277,12 @@ export function updateBubbles(camera) {
 
 // ── the jury-mood meter ──────────────────────────────────────────────────
 export function juryMeter(court) {
-    if (!court || !court.factors.length) { meter.classList.add("hidden"); return; }
+    if (!court || !court.factors.length) { meter.classList.add("hidden"); root.style.removeProperty("--under-meter"); return; }
     const lp = Math.max(0.04, Math.min(0.96, 0.5 + (court.lean || 0) * 0.22));
     meter.innerHTML = `<div class="t">⚖️ JURY MOOD</div><div class="g"><div class="n" style="left:${(lp * 100).toFixed(1)}%"></div></div>` +
         court.factors.slice(-3).map(f => `<div class="f ${f.a >= 0 ? "p" : "m"}">${f.a >= 0 ? "▲" : "▼"} ${f.t}</div>`).join("");
     meter.classList.remove("hidden", "blip"); void meter.offsetWidth; meter.classList.add("blip");
+    root.style.setProperty("--under-meter", `${meter.offsetTop + meter.offsetHeight + 8}px`);      // (upright the verdict goes under it: the card lay across "GUILTY")
 }
 
 // ── the lockpick bar ─────────────────────────────────────────────────────

@@ -33,7 +33,7 @@ export function findTenant(id, who = null) {
     const taken = new Set(Object.values(S.rent).filter(r => r && r.tenant != null).map(r => r.tenant % TENANTS.length));
     const all = TENANTS.map((x, i) => i).filter(i => !TENANTS[i].only), free = all.filter(i => !taken.has(i)), L = free.length ? free : all;
     const k = who != null && TENANTS[who] ? who : L[Math.floor(Math.random() * L.length)];
-    S.rent[id] = { tenant: k, since: today() + 1, pile: 0 };
+    S.rent[id] = { tenant: k, since: today() + 1, pile: (S.rent[id] && S.rent[id].pile) || 0 };      // (what the last one left in the mailbox is still there)
     saveSoon();
     emit("realestate:tenant", { id, phase: "in", who: TENANTS[k].name });
     emit("stat", { id: "reTenants", n: 1 });

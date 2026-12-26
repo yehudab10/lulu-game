@@ -25,6 +25,10 @@ module.exports = {
       const p1 = await g(`${D}.R.pile(${D}.S)`); await g(`(${D}.F.day = 101, true)`); await t.frames(30); await g(`(${D}.F.day = 102, true)`); await t.frames(30); await g(`(${D}.F.day = 103, true)`); await t.frames(30); const p2 = await g(`${D}.R.pile(${D}.S)`); t.check("more stands outside every day she comes by", p2.more > p1.more && p2.of.length >= 5, JSON.stringify([p1, p2])); await put(-0.6, 4.2, 0); await t.frames(14); await t.shot("street2");
       await put(3.3, 4.0, 0); await t.frames(20); await run(`${D}.Street.talkZil()`); await t.frames(30); await t.shot("zil"); await say(/So where do they go/); await say(/Nice notebook/); t.check("she has shown her the notebook", await over() && await g(`${D}.S.met`) === 1);
       await g(`(${D}.F.night = true, true)`); await t.frames(40); await put(0.3, 4.1, 0); await t.frames(20); await t.shot("streetnight"); t.check("at night the notebook goes home", await g(`!${D}.Street.V.zil`)); t.check("the door can be tried", await g(`/TRY THE DOOR/.test(ctx.storefronts.debug.F.claims.get(${D}.Street.V.id).label)`)); await g(`(${D}.F.night = false, true)`);
+      // (down his stairs and out again: Midwood is still there — the town used to pack itself away between the two rooms, and she came out on a country road)
+      const keep = await g(`JSON.stringify(${D}.S)`), z0 = await g(`ctx.foot.pos.z`); await g(`(${D}.S.down = 1, ctx.interiors.kugel.enter({ from: "foot", exit: () => __lulu3d.setState("footRun", { resume: "interior" }) }), true)`); await t.until(`${R} && ${R}.ready && ${R}.def.id === "kugel"`, "in by the street", 60000); await t.frames(20);
+      await hot("kg_down"); await t.until(`${R} && ${R}.ready && ${R}.def.id === "kugelcellar"`, "down the stairs", 60000); await t.frames(20); t.check("in the basement she is still in Midwood", await g(`ctx.town.active && ctx.town.id === "midwood"`)); await leave(); await t.until(`__lulu3d.state === "footRun"`, "out", 20000); await t.frames(20);
+      t.check("out of the basement: on Tunkel's own street", await g(`ctx.town.active`) && Math.abs(await g(`ctx.foot.pos.z`) - z0) < 40, `${z0} → ${await g(`ctx.foot.pos.z`)}`); await g(`(Object.assign(${D}.S, ${keep}), delete ${D}.S.seen.outside, true)`);
       await g(`(ctx.town.leave("reset"), true)`); await t.frames(20);
     });
     await step("dinner", async () => {
@@ -58,6 +62,11 @@ module.exports = {
       const touch = (ty, u, v) => t.L(`(() => { const x = ${box.a[0]} + ${box.b[0] - box.a[0]} * ${u} + ${box.c[0] - box.a[0]} * ${v}, y = ${box.a[1]} + ${box.b[1] - box.a[1]} * ${u} + ${box.c[1] - box.a[1]} * ${v}; (document.elementFromPoint(x, y) || document.body).dispatchEvent(new PointerEvent("${ty}", { pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x, clientY: y, bubbles: true })); return 1; })()`);
       for (let pass = 0; pass < 3 && await g(`${R}.data.wash && ${R}.data.wash.n`) === 0; pass++) { await touch("pointerdown", 0.05, 0.05); for (let r = 0; r <= 8; r++) for (let k = 0; k <= 6; k++) await touch("pointermove", r % 2 ? 1 - k / 6 : k / 6, r / 8); await touch("pointerup", 0.5, 0.5); await t.frames(3); }
       t.check("a finger cleans a plate, and it's off his bill", await g(`${R}.data.wash.n`) >= 1 && o - await g(`${D}.R.owes(${D}.S, "vogel")`) >= 5); await t.tap(1); await t.until(`!${R}.data.wash`, "B dries her hands", 15000); await over(); await leave();
+    });
+    await step("cut", async () => {      // (the title in the middle of a plate: the finger's listeners stayed on the page for good)
+      await g(`(window.__li = 0, ["add", "remove"].forEach(k => { const f = window[k + "EventListener"]; window[k + "EventListener"] = function (n, h, c) { if (/^pointer/.test(n) && c === true) window.__li += k === "add" ? 1 : -1; return f.call(this, n, h, c); }; }), true)`);
+      await g(`(${D}.S.down = Math.max(1, ${D}.S.down), true)`); if (!await into("kugelcellar")) return; await run(`${D}.Cellar.debug.washFor(${R}, "vogel")`); await t.until(`${R}.data.wash`, "at the bowl", 30000); const n = await g(`window.__li`);
+      await g(`(L3.setState("footRun", { resume: "interior" }), true)`); await t.frames(10); t.check("cut off over a plate: nothing of it listens any more", n >= 4 && await g(`window.__li`) === 0, `${n} → ${await g(`window.__li`)}`);
     });
     await step("onfoot", async () => {
       await g(`(${D}.S.seen.caught = 0, true)`); if (!await into("kugel", true)) return; let stops = 0;

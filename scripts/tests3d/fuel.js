@@ -108,6 +108,19 @@ module.exports = {
       t.check("next paid fill pays the IOU + Chaverim's fee off too", r3.ok && await g(`ctx.fuel.debug.FS.iou`) === 0 && await g(`ctx.fuel.debug.FS.tab`) === 0 && 100 - await coins() === r3.cost + 8 + 10, `${JSON.stringify(r3)} · ${await coins()}`);
     });
 
+    await step("the same pump again, and with a warrant", async () => {
+      await t.L(`import("./js/core/save.js").then(m => m.wallet.add(100))`);
+      const S = await g(`ctx.places.at("gas").sort((a, b) => Math.abs(a - ctx.car.s) - Math.abs(b - ctx.car.s))[0]`);
+      const stop = async () => { await place(S - 80, 5.25); await t.frames(20); await g(`(ctx.fuel.set("pink", 0.4), true)`); await place(S, 12.6); await t.frames(40);
+        await t.until(`__lulu3d.state === "playing"`, "back on the road", 20000); await t.frames(150); return g(`ctx.fuel.level("pink")`); };
+      t.check("Yanky's pump fills her up", await stop() > 0.99);
+      t.check("…and again on the way back (it did nothing the second time in a drive, without a word)", await stop() > 0.99);
+      await g(`(ctx.law.addWarrant("SPEEDING"), true)`);
+      t.check("…and with a warrant on file", await stop() > 0.99);
+      await t.L(`import("./js/features/law/rules.js").then(m => m.clearWanted())`);
+      await place(S + 300, 5.25); await t.frames(5);
+    });
+
     await step("town pump", async () => {
       await t.frames(130);
       // (towns are off in a test that didn't opt in, so the run doesn't plan its exits; the lap map used to plan them
@@ -171,6 +184,9 @@ module.exports = {
     await step("dry", async () => {
       await t.L(`import("./js/features/garage/buy.js").then(m => m.equipSkin("pink"))`); await t.frames(6);
       await t.L(`import("./js/core/ctx.js").then(m => { window.__dry = []; for (const n of ["fuel:empty", "fuel:rescue"]) m.on(n, e => __dry.push(n + ":" + JSON.stringify(e))); })`);
+      // (a real stretch of highway: from the town it stood against the far fence, and "driving" was only a speedo that said so)
+      const tw = await g(`(ctx.town.active && ctx.town.id) || "midwood"`);
+      await g(`(L3.startRun({ mode: "cruise", quick: true, s: 5200 }), true)`); await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.town.active`, "on the highway", 20000);
       await place(`ctx.car.s + 300`, 5.25, 25);
       await g(`(ctx.pins.clear(), ctx.fuel.set("pink", 0.0002), true)`);
       await g(`(window.__auto = true, true)`);
@@ -193,13 +209,15 @@ module.exports = {
       await g(`(ctx.fuel.set("pink", 0), true)`);
       await g(`(ctx.fuel.debug.dry.callChaverim(), ctx.fuel.debug.dry.D.chav.at = ctx.time, true)`); await t.frames(6);
       t.check("…the second time today: 10 coins", c0 - await coins() === 10, `${c0 - await coins()}`);
-      // 🛢️ the can, on foot
+      // 🛢️ the can, on foot (at the town's pumps)
+      await g(`(ctx.town.enter({ town: "${tw}", exitS: ctx.town.exitOf("${tw}"), speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && __lulu3d.state === "playing" && __lulu3d.ctx.fuel.debug.pads(-1.85).some(p => Math.hypot(p.x - __lulu3d.ctx.car.pos.x, p.z - __lulu3d.ctx.car.pos.z) < 1500)`, `in ${tw}, the pumps stand`, 60000);
       await g(`(ctx.fuel.set("pink", 0), true)`);
-      await g(`(() => { const P = ctx.fuel.debug.pads(-1.85)[0]; ctx.car.place(P.x, P.z, P.h); ctx.car.s = P.hs; ctx.car.d = P.hd; ctx.car.vx = ctx.car.vz = 0; ctx.car.vF = 0; return true; })()`);
+      await g(`(() => { const P = ctx.fuel.debug.pads(-1.85).sort((a, b) => Math.hypot(a.x - ctx.car.pos.x, a.z - ctx.car.pos.z) - Math.hypot(b.x - ctx.car.pos.x, b.z - ctx.car.pos.z))[0]; ctx.car.place(P.x, P.z, P.h); ctx.car.s = P.hs; ctx.car.d = P.hd; ctx.car.vx = ctx.car.vz = 0; ctx.car.vF = 0; return true; })()`);
       await t.frames(6);
       await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "out on foot", 8000);
-      t.check("🛢️ on foot by a pump: ✋ a can of gas", !!await g(`ctx.fuel.debug.dry.canSpot.pos()`));
+      await t.until(`!!__lulu3d.ctx.fuel.debug.dry.canSpot.pos()`, "the ✋ by the pump", 6000);
+      t.check("🛢️ on foot by a pump: ✋ a can of gas", !!await g(`ctx.fuel.debug.dry.canSpot.pos()`), JSON.stringify(await g(`[ctx.town.id, ctx.fuel.key(), ctx.fuel.level(), ctx.foot.pos, ctx.fuel.debug.pads(-1.85)[0]]`)));
       const c1 = await coins();
       await g(`(ctx.fuel.debug.dry.canSpot.act(), true)`);
       t.check("…5 coins, a can in hand → ✋ pour it in at her car", c1 - await coins() === 5 && !!await g(`ctx.fuel.debug.dry.pourSpot.pos()`));
@@ -207,6 +225,23 @@ module.exports = {
       t.check("…+15 %", Math.abs(await g(`ctx.fuel.level("pink")`) - 0.15) < 0.01);
       await g(`(ctx.foot.end("test"), true)`); await t.frames(3);
       if (await g(`L3.state`) !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(3); }
+      // an empty tank and the brake: she stops, she doesn't back up the highway for nothing
+      await g(`(ctx.fuel.set("pink", 0), ctx.fuel.debug.FS.fumes.pink = 0, ctx.fuel.debug.FS.dryAt.pink = Date.now(), ctx.car.vx = ctx.car.vz = 0, ctx.car.vF = 0, true)`);
+      const rs = await g(`ctx.car.s`); await t.page.keyboard.down("ArrowDown"); await t.frames(90); await t.page.keyboard.up("ArrowDown");
+      t.check("dry: the brake doesn't drive her backwards either", Math.abs(await g(`ctx.car.s`) - rs) < 1.5, `${(await g(`ctx.car.s`) - rs).toFixed(1)} m`);
+      // a borrowed car: out of it and back in = the same tank; ANOTHER one of its kind isn't dry because the last one was
+      const borrow = dx => g(`(ctx.foot.drive({ vtype: "car", key: "sedan", x: ctx.car.pos.x + ${dx}, z: ctx.car.pos.z, h: ctx.car.h }), true)`);
+      await borrow(0); await t.frames(6); await g(`(ctx.fuel.set("ride:sedan", 0.42), true)`); await borrow(1); await t.frames(6);
+      t.check("a borrowed car she gets back into has the tank it had", Math.abs(await g(`ctx.fuel.level()`) - 0.42) < 0.01, String(await g(`ctx.fuel.level()`)));
+      await g(`(ctx.fuel.set("ride:sedan", 0), ctx.fuel.debug.FS.fumes["ride:sedan"] = 0, ctx.fuel.debug.FS.dryAt["ride:sedan"] = 1, true)`);
+      await borrow(40); await t.frames(6);
+      t.check("…another one of the same kind drives", await g(`ctx.fuel.level() > 0.2 && !ctx.fuel.dry()`), String(await g(`[ctx.fuel.level(), ctx.fuel.dry()]`)));
+      await g(`(ctx.foot.drive({ own: true, x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h }), true)`); await t.frames(3);
+      // nearly full, no coins: on account only for what went in
+      const w0 = await coins(); await t.L(`import("./js/core/save.js").then(m => m.wallet.spend(m.wallet.coins))`);
+      await g(`(ctx.fuel.set("pink", 0.9), ctx.fuel.debug.FS.iou = 0, true)`); const io = await g(`ctx.fuel.fill("test")`);
+      t.check("0 coins, nearly full: only what went in is on account", io.ok && io.iou === 3, JSON.stringify(io));
+      await t.L(`import("./js/core/save.js").then(m => m.wallet.add(${w0}))`); await g(`(ctx.fuel.debug.FS.iou = 0, ctx.fuel.debug.F.anim = null, true)`);
       // a job starting near E
       await g(`(ctx.pins.clear(), ctx.fuel.set("pink", 0.1), true)`);
       await t.L(`import("./js/core/ctx.js").then(m => m.emit("hustle:start", { id: "test" }))`); await t.frames(3);

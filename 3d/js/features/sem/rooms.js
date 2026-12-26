@@ -47,6 +47,7 @@ function drawTex(rt, w, h, fn) {
 }
 function plane(rt, tex, w, h, x, y, z, ry = 0, basic = false) {
     const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), rt.own(basic ? new THREE.MeshBasicMaterial({ map: tex }) : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })));
+    m.userData.keepClear = true;      // (the wall clock hung on the whiteboard, over the lesson)
     m.position.set(x, y, z); m.rotation.y = ry; rt.add(m); return m;
 }
 const faceTo = (rt, rec) => { if (rec && rec.p) rec.faceTo = rt.lulu.obj.position; };
@@ -79,7 +80,7 @@ const MB = { X0: -15, X1: 15, Z0: -5, Z1: 5, H: 3.5, bay: 0.6, office: [-15, -5.
 const SEAT = { x: 2.2, z: -1.6 }, URN = { x: 5.6, z: 0.0 }, DESK = { x: -10.4, z: -2.9 }, BOARDP = { x: -2.6, z: 2.4 }, FOOD = { x: 10.8, z: -3.4 };
 export const MAIN = { MB, SEAT, URN, DESK, BOARDP, FOOD };
 export const semMainDef = defineInterior({
-    id: "semMain", name: NAME.name, short: "the sem", emoji: "🍋", title: "MIDRESHET TEQUILA", tagline: "",
+    id: "semMain", name: NAME.name, short: "the sem", emoji: "🎓", title: "MIDRESHET TEQUILA", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#D8CCB2",
     ceil: MB.H, cam: { dist: 6.4, height: 4.0, lookY: 1.0, clampX: 12, orbitDist: 4.8, open: { z1: 4 } }, walkSpeed: 3.2, noWalkOut: true, sharedLife: false,
     bounds: { x0: MB.X0 + 0.45, x1: MB.X1 - 0.45, z0: MB.Z0 + 0.45, z1: MB.Z1 - 0.4 },
@@ -287,7 +288,7 @@ const DB = { X0: -13, X1: 13, Z0: -4.6, Z1: 4.6, H: 3.2, bay: 1.0, lounge: [-6.5
 const EIMP = { x: -2.0, z: -1.5 }, DOORP = { x: -11.2, z: 3.9 }, BUNK = { x: 11.0, z: -3.6 }, CLOSET = { x: 12.45, z: -0.6 }, WIN = { x: 8.4, z: DB.Z0 }, SHIRA = { x: 7.6, z: -1.6 };
 export const DORM = { DB, EIMP, DOORP, BUNK, CLOSET, WIN, SHIRA };
 export const semDormDef = defineInterior({
-    id: "semDorm", name: "the dorm", short: "the dorm", emoji: "🍋", title: "THE DORM", tagline: "",
+    id: "semDorm", name: "the dorm", short: "the dorm", emoji: "🛏️", title: "THE DORM", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#C9B79A",
     ceil: DB.H, cam: { dist: 6.0, height: 3.8, lookY: 1.0, clampX: 10, orbitDist: 4.4, open: { z1: 4 } }, walkSpeed: 3.0, noWalkOut: true, sharedLife: false,
     bounds: { x0: DB.X0 + 0.45, x1: DB.X1 - 0.45, z0: DB.Z0 + 0.45, z1: DB.Z1 - 0.4 },
@@ -359,7 +360,7 @@ function dormBuild(rt) {
     rt.hot({ id: "semDormDoor", x: DOORP.x, z: Z1 - 0.35, r: 0.9, label: "🚪 Go out to the courtyard", action: r => r.leave() });
     rt.every(9, 15, r => { if (!r.busy && d.tzippy && !d.late) r.bubble(pick(ROOM.tzippy), d.tzippy.p.obj, 3.2); }, { first: 5 });
     if (late && !wake) startSneak(rt);
-    else if (!wake) rt.wait(1.0).then(() => { if (rt.disposed) return; const first = !SM.S.enrolled; if (first) { SM.enrol("dorm"); rt.bubble(LIST.dorm, d.eim.p.obj, 4.2); } else rt.bubble(SM.onTime() ? pick(EIM.onTime) : (SM.shabbos() ? EIM.shabbos : pick(EIM.hello)), d.eim.p.obj, 3.4); });
+    else if (!wake) rt.wait(1.0).then(() => { if (rt.disposed) return; const first = !SM.S.enrolled; if (first) { SM.enrol("dorm"); rt.bubble(LIST.dorm, d.eim.p.obj, 4.2); } else rt.bubble(SM.onTime() ? pick(EIM.onTime) : (SM.shabbos() ? ctx.il.restSay(EIM.shabbos) : pick(EIM.hello)), d.eim.p.obj, 3.4); });
     if (wake) rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(ROOM.morning), rt.lulu.obj, 2.8); } });
     note("dorm", { late, wake });
     emit("sem:room", { id: "semDorm", late, wake });
@@ -370,7 +371,7 @@ async function eimTalk(rt) {
     faceTo(rt, rt.byId.eim);
     if (!SM.S.enrolled) { SM.enrol("dorm"); await rt.say(who, LIST.dorm, o); if (rt.disposed) return; }
     const keys = ["bed", "hi"];
-    const i = await rt.choose(who, SM.shabbos() ? EIM.shabbos : pick(EIM.hello), [SM.dormStay() ? "My bed tonight" + small("it's yours · free · sleep → 😴 Rested") : EIM.opts.bed + small("free · sleep → 😴 Rested · your day starts here"), EIM.opts.hi], o);
+    const i = await rt.choose(who, SM.shabbos() ? ctx.il.restSay(EIM.shabbos) : pick(EIM.hello), [SM.dormStay() ? "My bed tonight" + small("it's yours · free · sleep → 😴 Rested") : EIM.opts.bed + small("free · sleep → 😴 Rested · your day starts here"), EIM.opts.hi], o);
     if (rt.disposed || i < 0 || keys[i] === "hi") return;
     if (await bookBed(rt, who, o)) return rt.say(who, EIM.bedOk, o);
 }

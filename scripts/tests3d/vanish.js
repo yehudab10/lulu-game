@@ -21,5 +21,8 @@ module.exports = Object.assign(base("midwood"), {
     await g(`(${D}.at("ladder", "show", { q: 40, shot: { good: ["chair", "umbrella", "plant"], bad: ["suitcase"], him: false, mid: 0.5 }, photo: ${JSON.stringify(pic)}, place: "jlm-tea" }), 1)`); await near(c); const c3 = await coins(); await act(); t.check("he sees the suitcase; she calls it art", await K.answer(/artistic/)); await K.through(`!ctx.vanish.job && !ctx.dialogOpen && !${D}.V.busy`, 200); t.check("…half", (await coins()) - c3 === 75);
     await g(`(${D}.send("carrot", 0), 1)`); await near(c); await act(); t.check("she can say no", await K.answer(/I don't do that/)); await K.idle(); t.check("…and nobody holds it against her", await g(`!ctx.vanish.offer && !ctx.vanish.job && ${D}.S.next > ${D}.S.played`)); await err("no");
     await t.frames(30); t.check("nothing's left behind", await g(`!${D}.V.busy && !${D}.Street.debug.print() && !document.querySelector("#vanishVf, .vanish-bar")`));
+    // arrested while she holds the frightening look: nobody waits for it for ever (the bar stayed on the screen, and nobody in this story spoke to her again)
+    await g(`(${D}.F.hold = null, ${D}.at("hum", "find"), 1)`); await near(T0, 2.4); await act(); for (let i = 0; i < 6 && await g(`ctx.dialogOpen`); i++) { await K.line(); await t.frames(5); } t.check("(she's holding it)", await t.until(`!!document.querySelector(".vanish-bar") && ${W}V.busy`, "the bar", 8000));
+    await g(`(ctx.foot.end("arrest"), 1)`); await t.frames(20); t.check("cut off: no bar, nobody busy", await g(`!${D}.V.busy && !document.querySelector(".vanish-bar")`)); await err("cut off");
   },
 });

@@ -331,7 +331,7 @@ function carBad(F) {
 }
 
 // ── stuck full-screen fades ────────────────────────────────────────────────
-const FADES = ["townFade", "footWash", "intFade", "cameosFade", "lawFade", "softCut"];
+const FADES = ["townFade", "footWash", "intFade", "cameosFade", "lawFade", "softCut", "abroadCard", "qCard"];
 function fadeUp(el) {
     if (!el) return false;
     const cs = getComputedStyle(el);
@@ -351,6 +351,9 @@ function clearFades() {
     for (const id of FADES) { const el = document.getElementById(id); if (fadeUp(el)) { clearFade(el); n++; } }
     return n;
 }
+/** BETWEEN two places (a card with one line on it: the elevator, the plane, the Q's doors): a moment, until the next room's models are here. On a
+ *  line that stalls that moment never ended, and nothing on the screen could be pressed: the way out is offered here too. */
+const BETWEEN = /^(abroadTransit|ilLift|qRide|petShowStep|richStep|subwayStep|kugelStairs)$/;
 const anyFadeUp = () => FADES.some(id => fadeUp(document.getElementById(id)));
 
 // ── the rescue ─────────────────────────────────────────────────────────────
@@ -374,6 +377,7 @@ function done(how, auto, dist = 0, at = null) {
 function rescue(opts = {}) {
     const auto = opts.auto || null;
     const fades = clearFades();
+    if (!auto && H.screenOpen()) H.hideScreen();          // (a card that lay under the pause menu isn't what she wants back now)
     const st = ctx.state;
     // a passenger: out, beside the friend's car (the driver isn't moved)
     if (ctx.openworld && ctx.openworld.riding) {
@@ -384,6 +388,12 @@ function rescue(opts = {}) {
     if (st === "interior") return roomRescue(auto);
     if (st === "footRun") return footRescue(opts);
     if (st === "playing") return carRescue(auto);
+    if (BETWEEN.test(st) && !auto) {
+        // (the elevator: the town is still outside; the others: home, where everything is here already)
+        try { if (st === "ilLift" && footF() && townOn()) setState("footRun", { resume: "interior" }); else if (ctx.onegame && ctx.onegame.home) ctx.onegame.home(); else setState("playing"); } catch (e) { console.error("[unstuck] between", e); }
+        done("between", null);
+        return "between";
+    }
     // a scene that has hung: end it the way ⏭ does, then put her right if she still isn't
     if (!auto && canSkip()) {
         U.pendingSkip = true;
@@ -510,6 +520,7 @@ function offer() {
     const st = ctx.state, def = ctx.states[st];
     if (!def || st === "title" || st === "loading") return false;
     if (WALKABLE.has(st)) return true;
+    if (BETWEEN.test(st)) return ctx.stateT > U.HUNG;
     if (def.world === false || /^(dina|party|playPhoto|shop|parking)/.test(st)) return false;
     return ctx.stateT > U.HUNG || anyFadeUp();
 }
@@ -520,6 +531,7 @@ function openCard() {
         : ctx.state === "interior" ? "back by this room's door"
         : ctx.state === "footRun" ? (townOn() ? "on the nearest sidewalk" : "on the nearest shoulder")
         : ctx.state === "playing" ? (townOn() ? "on the nearest street, in her lane" : "on the nearest lane")
+        : ctx.state === "ilLift" ? "back out on the street" : BETWEEN.test(ctx.state) ? "home"
         : "out of this scene and back on the road";
     const cd = cooldown();
     const btns = [];
@@ -645,9 +657,11 @@ function autoTick() {
 // ── the pause hatch: the pause menu is reachable in every world state ─────
 css("unstuck", `
 #unstuckPause { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 45; display: none; }
-#unstuckPause.on { display: flex; }
+#unstuckPause.on { display: flex; align-items: center; justify-content: center; }
 /* (⏭ SKIP has the corner in a scene: this one goes under it. It lay right on top of SKIP at every long traffic stop) */
 body:has(#skipBtn.show:not(.lower)) #unstuckPause { top: calc(max(12px, env(safe-area-inset-top)) + 58px); }
+/* (upright, on the way to the station, that spot is the caption's: "TAKING LULU TO THE STATION" ran under it. The arrest sign leaves room beside SKIP, unless SKIP shows a key) */
+@media (max-aspect-ratio: 1/1) { body:has(#lawUI .law-head:not(.hidden)):has(#skipBtn.show:not(.lower) .g:empty) #unstuckPause { top: max(10px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 92px); } }
 body.unstuck-paused #screen { z-index: 60; }
 .unstuck-card p { margin: 6px 0 12px; line-height: 1.4; }
 `);
@@ -662,10 +676,12 @@ function hatchTick() {
         && def.world !== false && !/^(dina|party|playPhoto|shop|parking)/.test(st)) {
         open = ctx.stateT > U.HUNG || stuck;
     }
+    const between = BETWEEN.test(st) && !ctx.paused && !ctx.dialogOpen && !H.screenOpen() && ctx.stateT > U.HUNG;
+    open = open || between;
     ctx.pauseHatch = open;
     // a touch ❚❚ where the HUD's is hidden (a cutscene that has run long, a stuck fade)
     const hudHidden = document.getElementById("hud").classList.contains("hidden");
-    const show = !ctx.paused && !H.screenOpen() && st !== "title" && st !== "loading" && def && def.world !== false
+    const show = between || !ctx.paused && !H.screenOpen() && st !== "title" && st !== "loading" && def && def.world !== false
         && (open || (def.pausable && (hudHidden || stuck) && (ctx.stateT > U.HUNG || stuck)));
     pBtn.classList.toggle("on", !!show);
 }

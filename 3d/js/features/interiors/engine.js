@@ -186,7 +186,9 @@ export const current = () => cur;
 // keep the controls hint in step with whatever the player picks up (pad ↔ keys ↔ touch)
 on("device", () => { if (cur) { if (cur.hintShown && ctx.G.hint === cur.hintWas) ctx.G.hint = ""; cur.hintShown = false; } });       // (re-drawn for the new device by update() — or dropped on touch)
 // the room's plaque comes back for 2 s when she's back in the room from something else: the pause menu, a minigame (update())
-on("pause", ({ paused }) => { if (!paused && cur && cur.ready && ctx.state === "interior") H.roomSignPing(2); });
+on("pause", ({ paused }) => { if (!paused && signFree(cur)) H.roomSignPing(2); });
+// (…never over what somebody is saying)
+const signFree = r => !!r && r.ready && ctx.state === "interior" && !(r.bubbles && r.bubbles.list.length) && !ctx.dialogOpen;
 
 /** Register an interior: ctx.interiors[def.id] = { name, emoji, enter({ exit }), warm(), ready() }. */
 export function defineInterior(def) {
@@ -334,6 +336,8 @@ const SELF_FADE = { portrait: [3.0, 1.9], land: [1.6, 1.0], to: 0.12, cover: 0.3
 // …and in a chat / at someone's ✋ the camera sits this far (rad) off straight-behind, so she doesn't hide them
 const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
+/** Drawn, or drawn inside the room's one-mesh shell (onedraw.js hides the originals; their walls are still there). */
+const there = o => o.visible || o.userData.inShell === true;
 const FADE_AT = [0.95, 1.5];
 // (🎯 the camera's rays meet a mesh through its tree of boxes — core/raytree.js: the same hits, without sweeping every triangle)
 const INST_RAYCAST = THREE.InstancedMesh.prototype.raycast, MESH_RAYCAST = THREE.Mesh.prototype.raycast, NO_RAYCAST = THREE.Object3D.prototype.raycast, byDistance = (a, b) => a.distance - b.distance;
@@ -446,6 +450,7 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
 // (ci/lookpass3: …and a piece that fills over `big` of the picture goes too when it's merely nearer the lens than her by
 //  `ahead2` m — the pizza shop's chair + table across the bottom of an upright phone, a stranger's TV + hat stand at a
 //  house's door: big, dark, and not quite "at the lens")
+const PIECE = new WeakMap();
 export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6, close: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
 const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
@@ -456,6 +461,7 @@ export class Room {
     constructor(def, opts) {
         this.def = def;
         this.opts = opts;
+        this.hint0 = (ctx.G && ctx.G.hint) || "";      // (what the bottom line said when she came in)
         this.ready = false;
         this.disposed = false;
         this.t = 0;
@@ -607,7 +613,7 @@ export class Room {
         const slot = H.hudSlot("right");
         this.chip = document.createElement("div");
         this.chip.className = "int-chip";
-        this.chip.innerHTML = `<div class="int-title">${def.title}</div><div class="int-extra"></div>`;
+        this.chip.innerHTML = `<div class="int-title">${def.title || def.name || ""}</div><div class="int-extra"></div>`;
         // the controls: at the bottom like every other screen, the FIRST visit of this room only, never on touch (update())
         const seen = store("interiors", { seen: {} }).seen, rid = def.id || def.name || def.title;
         this.hintFirst = !seen[rid]; seen[rid] = 1; saveSoon();
@@ -931,6 +937,9 @@ export class Room {
         if (mode.tap) this.modeTapOn();
         return new Promise(res => { this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
     }
+    /** When she's taken out of the room in the middle of a mode (the title, an arrest, warped to a friend) its promise never settles, so nothing after
+     *  `await runMode` runs. What must not outlive the room (listeners on the window, a sheet) is let go here: fn runs when the room is torn down. */
+    onGone(fn) { (this.goneFns || (this.goneFns = [])).push(fn); }
     /** 📱🖱️ A mode with `tap: true` is played with ONE press (throw the dart, hit the beat): a tap / a click ANYWHERE on the
      *  picture — or on the mode's own drawing — is that press, the same as ✋ / ✕ / E. (Not a tap on a real button: those
      *  press what they say.) Bound once a room, taken off in dispose(). */
@@ -1010,6 +1019,7 @@ export class Room {
         if (i === 0) this.leave();
     }
     async leave() {
+        if (this.def.locked && this.def.locked(this)) return void this.askLeave();      // (…nor by a ride she sent for on the phone: it says why, and she stays)
         if (this.leaving || this.disposed) return;
         if (this.def.beforeLeave) {
             this.busy = true;
@@ -1047,10 +1057,16 @@ export class Room {
         if (this.cut) { melt(this.cut); this.cut = 0; }
         if (this.mode && this.mode.stop) { try { this.mode.stop(this); } catch (e) { console.error(e); } }
         if (this.modeTapOff) { this.modeTapOff(); this.modeTapOff = null; }
+        for (const fn of this.goneFns || []) { try { fn(); } catch (e) { console.error(e); } }
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
+        // ("interior:exit" is said when she walks out; this one ALWAYS, also when she's taken out of the middle of it: arrested, home, the title screen. What waited in here, a mode, rt.wait,
+        //  rt.walkTo, never comes back then: a "somebody's at it" flag of a module is cleared by this, not by a finally)
+        emit("interior:leave", { id: this.def.id });
         if (this.chip) this.chip.remove();
         H.roomSign(null);
         if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; }
+        // (…and the one a seat or a job in here put up: arrested or taken home in the middle of it, "E clap · get up" stayed at the bottom of the street)
+        if (ctx.G && ctx.G.hint && ctx.G.hint !== this.hint0) ctx.G.hint = "";
         H.prompt("");
         if (dialogIsOpen()) closeDialog();   // never strand a half-read line on the next screen
         if (H.dropBanners) H.dropBanners(b => b.key === "room");      // (…nor its title banner in the next place)
@@ -1109,7 +1125,7 @@ export class Room {
             if (this.modeTap && this.mode.tap) P.interact = true;
             this.modeTap = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
-            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged) H.roomSignPing(2); }
+            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
             P = {};
         }
         this.updateLulu(dt);
@@ -1228,6 +1244,7 @@ export class Room {
             const x = h.track && who ? who.p.obj.position.x : h.x, z = h.track && who ? who.p.obj.position.z : h.z;
             const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz);
             if (d > h.r) continue;
+            if (typeof h.label === "function" && h.label(this) == null) continue;          // (no words for it right now = not there: a leak that's dry, a seat after the speeches said "null")
             const facing = d > 0.01 ? (dx * fx + dz * fz) / d : 1;
             // (the one she FACES wins over one just beside her: two ✋ a step apart — a house's leaf blower + its broom —
             //  standing at one and facing it, the prompt was the other; ci/sweep-phone)
@@ -1493,8 +1510,8 @@ export class Room {
     }
     /** The furniture piece a mesh belongs to → { box, meshes } (cached), or null (the shell, a wall-like slab, a big merged
      *  cluster). The piece = the highest ancestor under the room's root that is still furniture-sized (a wardrobe's group). */
-    pieceOf(o) {
-        if (o.userData.nearPiece !== undefined) return o.userData.nearPiece;
+    pieceOf(o) {      // (kept beside the mesh, not in its userData: a mesh copies that as JSON, and a piece holds the mesh, so copying a bag off a counter threw)
+        if (PIECE.has(o)) return PIECE.get(o);
         let pc = null;
         if (this.fadeable(o) && (!this.wallLike(o) || narrow(o))) {
             const roots = new Set(this.rayRoots()), sizeOf = x => { NB.setFromObject(x); return NB.isEmpty() ? 99 : NB.getSize(NP).length() / 2; };
@@ -1505,8 +1522,8 @@ export class Room {
                 if (meshes.every(m => !this.wallLike(m) || narrow(m))) pc = { box: new THREE.Box3().setFromObject(top), meshes };
             }
         }
-        if (pc) for (const m of pc.meshes) m.userData.nearPiece = pc;
-        else o.userData.nearPiece = null;
+        if (pc) for (const m of pc.meshes) PIECE.set(m, pc);
+        else PIECE.set(o, null);
         return pc;
     }
     /** Tests: the near-lens pieces faded right now → [{ n (meshes), share, box }]. */
@@ -1519,7 +1536,7 @@ export class Room {
         for (let i = 0; i < 15; i++) for (let j = 0; j < 11; j++) {
             NV.set(-1 + (2 * i + 1) / 15, -1 + (2 * j + 1) / 11); RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = Math.max(0.1, dHer - 0.3);
             for (const h of this.rayNow()) {
-                const o = h.object; if (!o.isMesh || !o.visible) continue;
+                const o = h.object; if (!o.isMesh || !there(o)) continue;
                 const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m.transparent && m.opacity < 0.5) continue;
                 // (a piece counts as itself; a solid mesh that isn't a piece but is furniture-sized — not the shell — counts too)
                 const pc = this.pieceOf(o) || (this.fadeable(o) && !this.wallLike(o) ? o : null); if (pc) cnt.set(pc, (cnt.get(pc) || 0) + 1 / n);
@@ -1564,7 +1581,7 @@ export class Room {
             n++; _LC.set(-0.9 + i * 0.45, -0.9 + j * 0.45); RAY.setFromCamera(_LC, cam); RAY.near = 0.02; RAY.far = ENTRY.near;
             for (const h of this.rayHits(near)) {
                 const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
-                if (!x.isMesh || !x.visible || (m && m.opacity < 0.5) || h.point.y < L.y + 0.15) continue;
+                if (!x.isMesh || !there(x) || (m && m.opacity < 0.5) || h.point.y < L.y + 0.15) continue;
                 let mine = false; for (let a = x; a; a = a.parent) if (a === this.lulu.obj) mine = true;
                 if (!mine) { hit++; break; }
             }
@@ -1578,7 +1595,7 @@ export class Room {
         RAY.set(RV, RD.normalize()); RAY.near = 0; RAY.far = far;
         for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
             const m = h.object.material, op = Array.isArray(m) ? m[0].opacity : m.opacity;
-            if (h.object.isMesh && h.object.visible && !(op < 0.5)) {
+            if (h.object.isMesh && there(h.object) && !(op < 0.5)) {
                 const o = h.object; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
                 const b = o.geometry.boundingBox, sc = new THREE.Vector3(); o.getWorldScale(sc);
                 return `${o.name || "mesh"} @${h.distance.toFixed(2)} (${[(b.max.x - b.min.x) * sc.x, (b.max.y - b.min.y) * sc.y, (b.max.z - b.min.z) * sc.z].map(v => v.toFixed(1)).join("×")} at ${h.point.toArray().map(v => v.toFixed(1)).join(",")}; fade ${o.userData.fadeOk}, wall ${o.userData.wallLike})`;
@@ -1602,7 +1619,7 @@ export class Room {
             const far = RD.length();
             RAY.set(RV, RD.normalize()); RAY.near = 0.15; RAY.far = Math.max(0.2, far - LIFT_MARGIN);
             for (const h of this.rayNow()) {
-                if (!h.object.isMesh || !h.object.visible || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
+                if (!h.object.isMesh || !there(h.object) || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
                 const m = h.object.material, op = Array.isArray(m) ? m[0].opacity : m.opacity;
                 if (op < 0.5) continue;
                 return h.distance;

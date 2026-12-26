@@ -685,14 +685,17 @@ export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
         if (!rc.seated) POSE.seats++;
         rc.seated = true;
     } else if (rc.seated) { rc.seated = false; ob.position.x = 0; ob.position.z = 0; }
+    // (in the sea she's IN it on this screen too — ctx.sinkAt(x, z) → { y, rx } | null: features/telaviv/beach.js; she used to stand on top of the water)
+    let sea = null;
+    if (ctx.sinkAt && a !== 11 && !seat && ob.parent) { const e = ob.parent.matrixWorld.elements; sea = ctx.sinkAt(e[12], e[14]); }
     const ease = k => Math.min(1, dt * k);
     let rx = 0;
     if (a === 1) { rc.rollA = (rc.rollA || 0) + dt * 12.5; rx = rc.rollA; }
-    else { rc.rollA = 0; rx = a === 2 ? -1.05 : a === 4 ? -1.5 : sp > 5.3 ? 0.14 : 0; }
+    else { rc.rollA = 0; rx = a === 2 ? -1.05 : a === 4 ? -1.5 : sea && sea.rx ? sea.rx : sp > 5.3 ? 0.14 : 0; }
     ob.rotation.x = a === 1 ? rx : ob.rotation.x + (rx - ob.rotation.x) * ease(9);
     // her height rides in at ~10 Hz: ease toward it (a jump's arc, up on a bench / a car roof)
     rc.jy = (rc.jy || 0) + ((rc.footY || 0) - (rc.jy || 0)) * ease(14);
-    ob.position.y = (a === 1 ? 0.45 * (1 - Math.cos(rc.rollA)) : 0) + rc.jy;
+    ob.position.y = (a === 1 ? 0.45 * (1 - Math.cos(rc.rollA)) : 0) + rc.jy + (sea ? sea.y : 0) + (rc.deck || 0);          // (rc.deck: she stands on something with wheels — features/telaviv/scooter.js)
     const em = rc.emote && a === 0 ? rc.emote : null;                // an emote (emotes.js) plays over a plain walk
     if (em) {
         w.update(dt, Object.assign({ walk: sp }, em.pose));
@@ -703,7 +706,7 @@ export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
     if (seat && seat.abs && ob.parent) { ob.position.y = _seatV.y; if (seat.q) ob.quaternion.copy(_seatQ.invert().multiply(seat.q)); rc.tilted = true; rc.seatY = ob.position.y - 0.4; } else if (rc.tilted) { rc.tilted = false; rc.seatY = 0; ob.rotation.set(0, 0, 0); }
     // (…and her name over her head there, not over the spot where she got on)
     { const tg = rc.tag && (rc.tag.sp || rc.tag); if (tg && tg.position && tg.parent === ob.parent && (rc.tilted || rc.tagOff)) { rc.tagOff = rc.tilted; tg.position.x = rc.tilted ? ob.position.x : 0; tg.position.z = rc.tilted ? ob.position.z : 0; } }
-    w.update(dt, { walk: a === 0 || a === 3 || (a >= 12 && a < 16) ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3 || !!(seat && seat.cheer), air: a === 10 ? 1 : 0, cuffed: a === 16 });
+    w.update(dt, { walk: !rc.deck && (a === 0 || a === 3 || (a >= 12 && a < 16)) ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3 || !!(seat && seat.cheer), air: a === 10 ? 1 : 0, cuffed: a === 16 });
 }
 
 // a friend's emote (emotes.js reads d.x.e and sets rc.emote = { i, t, dur, pose, hop })

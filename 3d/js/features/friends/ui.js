@@ -49,9 +49,9 @@ const JOIN_SUB = { always: "Friends can join you any time", ask: "You get a litt
 const partyRoam = () => !!(ctx.party && ctx.party.active && ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns());
 
 css("friends", `
-.fr-code { font: 700 34px/1.1 var(--font); letter-spacing: .18em; text-align: center; padding: 6px 0 2px; color: #FFE082; }
+.fr-code { font: 700 34px/1.1 var(--font); letter-spacing: .18em; text-align: center; padding: 6px 0 2px; color: #8E24AA; }
 .fr-in { width: 100%; box-sizing: border-box; font: 700 22px var(--font); letter-spacing: .14em; text-transform: uppercase; text-align: center;
-  border-radius: 12px; border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: #fff; padding: 6px; margin: 4px 0; }
+  border-radius: 12px; border: 2px solid rgba(43,27,46,.28); background: #fff; color: var(--ink, #2b1b2e); padding: 6px; margin: 4px 0; }
 .lp-row .fr-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .lp-row.fr-off { opacity: .62; }
 /* a row with a tap on it (▶ Join · ✓ Yes / ✗ No): two buttons side by side — the D-pad's ← → moves between them */
@@ -516,7 +516,7 @@ export function missionRows() {
     let h = "";
     if (o) {
         const who = ctx.party.players.find(m => m.uid === o.by);
-        h += `<div class="lp-card"><span class="lp-av">${o.def.icon}</span><span class="lp-tx"><b>${esc(o.def.title)} · ${o.ins.length} in</b><small>${esc(who ? who.name : "A friend")} offered it · ${o.left} s · ${esc(o.def.blurb || "")}</small></span></div>`;
+        h += `<div class="lp-card"><span class="lp-av">${o.def.icon}</span><span class="lp-tx"><b>${esc(o.def.title)} · ${o.ins.length} in</b><small>${esc(who ? who.name : "A friend")} offered it · <span id="msLeft">${o.left}</span> s · ${esc(o.def.blurb || "")}</small></span></div>`;
         if (!o.iAmIn) h += row("msJoin", "✅", "Join in", "Play it together");
         if (o.mine && o.ins.length >= 2) h += row("msGo", "▶", "Go now", `${o.ins.length} playing`);
         if (o.mine) h += row("msOff", "✖", "Call it off", "Nobody minds");
@@ -527,7 +527,7 @@ export function missionRows() {
     return `<div class="ow-sec">Missions</div>` + L.map(d => row("msO_" + d.id.replace(/[^a-z0-9]/g, "_"), d.icon, esc(d.title), esc(d.blurb || "Friends can join in"), "Offer", ` data-ms="${esc(d.id)}"`)).join("");
 }
 export function wireMissions(el, api) {
-    onc(el, "[data-ms]", b => { const why = MIS.offer(b.dataset.ms); if (why) api.toast(why); else api.refresh(); });
+    onc(el, "[data-ms]", b => { const why = MIS.offer(b.dataset.ms); if (why) api.toast(why); else api.refresh({ top: true }); });      // (the offer, with "Go now", stands at the top of the page)
     onc(el, "#msJoin", () => { MIS.joinOffer(); api.refresh(); });
     onc(el, "#msGo", () => { MIS.goNow(); api.close(); });
     onc(el, "#msOff", () => { MIS.callOffOffer(); api.refresh(); });
@@ -570,6 +570,7 @@ function chipTick() {
     chipEl.dataset.tap = tap || "";
     chipEl.dataset.ask = ask;
     chipEl.innerHTML = html;
+    chipEl.classList.toggle("tap", !!html);          // (it opens 👯; hud.js › objective)
     chipEl.style.display = html ? "flex" : "none";
 }
 /** Open the friends views on the phone (the 👯 app, or in a party's Free Roam openworld's 👯 at "My friends"). */

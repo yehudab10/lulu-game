@@ -329,7 +329,7 @@ on("interior:enter", e => {
     if (!BU.inside) return;
     setTimeout(() => { try { if (ctx.state === "interior" && knockReady() === "inside") knock("inside"); } catch (err) { console.error("[bureau] knock", err); } }, 1400);
 });
-on("interior:exit", () => { BU.inside = false; });
+on("interior:leave", () => { BU.inside = false; });
 on("purpose:disguise", () => { try { if (on_()) { BR.disguise(B()); saveSoon(); } } catch (e) { /* */ } });
 on("law:release", e => {
     if (!e || e.how !== "fed" || !SV.bureau || !SV.bureau.mail) return;

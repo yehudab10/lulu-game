@@ -91,6 +91,8 @@ module.exports = {
       console.log("  RIGS", JSON.stringify(await g(`Object.entries(__interiors.room.data.rigs).map(([k, R]) => [k, !!R.skinned, R.n, R.nMid, R.tris, R.midTris])`)), JSON.stringify(await g(`(() => { const c = __interiors.room.set.camera.position; return [c.x, c.y, c.z].map(v => +v.toFixed(1)); })()`)));
       console.log("  TOP", JSON.stringify(await g(`(() => { const o = []; __interiors.room.set.scene.traverse(n => { if (n.isMesh && n.visible && n.geometry) { const gi = n.geometry, tri = (gi.index ? gi.index.count : gi.attributes.position.count) / 3 * (n.isInstancedMesh ? n.count : 1); let top = n; while (top.parent && top.parent !== __interiors.room.set.scene) top = top.parent; o.push([top.name || top.type, n.name, Math.round(tri)]); } }); const m = {}; for (const [a, b, c] of o) m[a] = (m[a] || 0) + c; return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 12); })()`)));
       await budget("the exchange (full floor)", 100, 110000);
+      const nm = await t.L(`import("./js/features/wallst/exchange.js").then(m => ["Gold Star Behavioral Group", "Feldstein Paving & Sons", "Kumquat", "Shtark Holdings"].map(n => m.whole(n)).join("|"))`);
+      t.check(`the big board writes a company's name in whole words (${nm})`, nm === "Gold Star|Feldstein Paving|Kumquat|Shtark Holdings");
       await shot("exchange");
       if (SHOTS) {
         const at = (x, z, ry) => g(`(() => { const L = __interiors.room.lulu.obj; L.position.set(${x}, 0, ${z}); L.rotation.y = ${ry}; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = ${ry}; return true; })()`);

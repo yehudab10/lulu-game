@@ -41,6 +41,8 @@ const EXTRAS = [
 for (let i = TRADERS.length - 1; i >= 0; i--) { const t = TRADERS[i]; if (Math.abs(t.x) < 1.2 && t.z < -3) TRADERS.splice(i, 1); }
 
 /** The big board's art: a black board, amber letters, green up / red down; a PRACTICE banner until ci/stocks is on. */
+/** A company's name in whole words, as many as there is room for ("Gold Star", not "Gold Star Beha"). */
+export const whole = (n, max = 16) => { const W = String(n).split(" "); while (W.length > 1 && W.join(" ").length > max) { W.pop(); while (W.length > 1 && /^\W+$/.test(W[W.length - 1])) W.pop(); } return W.join(" "); };
 export function boardArt(g, w, h, B, b) {
     g.fillStyle = "#0d1110"; g.fillRect(0, 0, w, h);
     g.fillStyle = "#1a2320"; g.fillRect(0, 0, w, h * 0.16);
@@ -53,7 +55,7 @@ export function boardArt(g, w, h, B, b) {
     rows.forEach((r, i) => {
         const c = Math.floor(i / per), k = i % per, x0 = w * (0.04 + c * 0.5), y = h * (0.56 - (per - 1) * 0.0575 + k * 0.115), up = r.chg >= 0, fs = h * 0.085;
         g.font = `700 ${fs}px "Courier New", monospace`; g.textAlign = "left"; g.fillStyle = "#ffcc66"; g.fillText(r.sym, x0, y);
-        g.font = `500 ${fs * 0.62}px Fredoka, Arial`; g.fillStyle = "#b0bec5"; g.fillText(r.name.slice(0, 14), x0 + w * 0.11, y);
+        g.font = `500 ${fs * 0.62}px Fredoka, Arial`; g.fillStyle = "#b0bec5"; g.fillText(whole(r.name), x0 + w * 0.11, y, w * 0.155);
         g.font = `700 ${fs}px "Courier New", monospace`; g.textAlign = "right"; g.fillStyle = "#ffffff"; g.fillText(r.price.toFixed(2), x0 + w * 0.36, y);
         g.fillStyle = up ? "#7cff8a" : "#ff6e6e"; g.fillText(`${up ? "▲" : "▼"}${Math.abs(r.chg).toFixed(1)}%`, x0 + w * 0.46, y);
     });

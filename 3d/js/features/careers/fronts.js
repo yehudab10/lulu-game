@@ -8,6 +8,7 @@
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { dress, ROOM_ID } from "../storefronts/room.js";
 import { addClaimSign } from "../storefronts/assign.js";
+import * as kit from "../shops/kit.js";
 
 /** spec: { id, town, list?, label, row, on(), role?, style? } */
 export function claimFront(spec) {
@@ -25,7 +26,7 @@ export function claimFront(spec) {
     });
     function enter(f) {
         const reg = ctx.interiors && ctx.interiors[ROOM_ID];
-        if (!reg || !f || !f.door) return false;
+        if (!reg || !f || !f.door || kit.shutSay("careers")) return false;       // (Shabbos / Yom Tov: nobody is at work)
         dress(spec.id, spec.row);
         const dr = f.door, n = ctx.world.road.nearest(dr.x, dr.z, ctx.car.s, {});
         const ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
@@ -43,7 +44,7 @@ export function claimFront(spec) {
         const list = SF.leasable().slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
         const f = kept[0] || (spec.list && list.find(x => x.list === spec.list)) || list[0];
         if (!f) return;
-        SF.claim(f.id, { label: spec.label, walkIn: { id: ROOM_ID }, enter: () => enter(SF.fronts().find(x => x.id === f.id) || f) });
+        SF.claim(f.id, { get label() { return kit.open("careers") ? spec.label : `${spec.label} — ${kit.closedLine("careers")}`; }, walkIn: { id: ROOM_ID }, enter: () => enter(SF.fronts().find(x => x.id === f.id) || f) });
         F.claimed = f.id; F.front = { x: f.x, z: f.z };
     }
     on("town:enter", () => setTimeout(claim, 0));
@@ -53,7 +54,7 @@ export function claimFront(spec) {
     // (the town's fronts may be refreshed after the events above: once a second, in the right town, until it's claimed)
     let tick = 0;
     hook("hud", dt => { if ((tick += dt) < 1) return; tick = 0; if (!F.claimed && spec.on() && ctx.town && ctx.town.active && ctx.town.id === spec.town) claim(); else if (F.claimed && !spec.on()) claim(); });
-    on("interior:exit", () => { F.inside = false; });
+    on("interior:leave", () => { F.inside = false; });
     on("interior:enter", e => { if (e && e.id !== ROOM_ID) F.inside = false; });
     if (spec.role) {
         spec.role.home.at = () => (F.front ? { x: F.front.x, z: F.front.z } : null);

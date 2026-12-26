@@ -487,7 +487,7 @@ INDOOR[ID] = async function nightShift(rt, r, o) {
     sh.calls = want.map((id, i) => ({ id, pick: (sh.calls[i] && sh.calls[i].pick) | 0 }));
     const calls = want.map(id => r.calls.find(x => x.id === id)).filter(Boolean);
     const dice = R.rng((sh.seed ^ 0x2b7e1516) >>> 0);
-    K.indoor = true; NC.active = true; NC.pending = false;
+    K.indoor = "court"; NC.active = true; NC.pending = false;
     const def = C.addCase(caseDef(calls, dice, res => {
         // the sitting is over (played or skipped): what she ruled on is hers; the pay is said back in the lobby
         NC.last = { res }; NC.stats.sittings++;
@@ -512,3 +512,4 @@ on("interior:enter", e => { if (e && e.id === "courthouse" && NC.pending) setTim
 export const nightDebug = { NC, SHOTS, caseDef, settle, undress, docket, SHARE };
 /** For nightwatch.js (a friend's copy of the room): the night dressing, the gavel, the bailiff's lids, her arms. */
 export const NIGHT = { dress, undress: () => { if (NC.night) { try { NC.night(); } catch (e) { /* */ } NC.night = null; } clearZ(); }, gavelFor, lids, poseBone, ARM, MODEL, SHOTS, BENCH, tickZ, mix, ease };
+on("run:start", () => { NC.active = NC.pending = false; });

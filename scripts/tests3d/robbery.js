@@ -124,6 +124,11 @@ module.exports = {
     await g(`(ctx.foot.dropChase(), true)`);
     await t.until(`!__lulu3d.ctx.foot.chasing`, "the chase over", 12000);
 
+    // (taken out of the shop in the middle of a job — the title, an arrest: "she's at it" stayed on, and no robbery anywhere started again)
+    await g(`(${RB}.RB.force.roll = false, ${RB}.S.robbed = {}, ${RB}.S.places = {}, true)`); await intoPizza(); await useTill(); await pickOpt(`/back to turn/`);
+    t.check("🫳 at the till, waiting for his back", await t.until(`!!__lulu3d.${RB}.RB.job && !!__interiors.room.mode`, "the job", 12000));
+    await g(`(L3.setState("footRun", { resume: "interior" }), true)`); await t.frames(20); t.check("…taken out in the middle: she's free for the next one", await g(`!${RB}.RB.job && ctx.state === "footRun"`));
+
     // 4 ── the note works: everything in the till, and everyone saw her (a warrant, always)
     await g(`(${RB}.RB.force.roll = false, ${RB}.S.robbed = {}, ${RB}.S.places = {}, true)`);
     t.check("🍕 back in", await intoPizza());

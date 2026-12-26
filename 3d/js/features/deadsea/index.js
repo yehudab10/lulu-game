@@ -32,7 +32,7 @@ export const pick = a => a[Math.floor(Math.random() * a.length)];
 export const S = store("deadsea", { floats: 0, stings: 0, best: 0, statues: 0, day: "", clue: 0, clueDay: "", met: {}, swam: 0 });
 export const C = { root: null, pieces: [], parts: [], t: 0, err: null, force: {}, swim: false, dry: 0, going: false };
 export const shut = () => (C.force.shut != null ? !!C.force.shut : !!(ctx.il && ctx.il.shabbosIL && (typeof ctx.il.shabbosIL === "function" ? ctx.il.shabbosIL() : ctx.il.shabbosIL)));
-export const today = () => { const d = ctx.il && ctx.il.now ? new Date(ctx.il.now()) : new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+export const today = () => { const d = ctx.il && ctx.il.ilDate ? ctx.il.ilDate() : new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 /** One of the beach's people leaves for good: out of the picture, skeleton and skin given back. */
 export function gone(p) {
     p.obj.removeFromParent(); try { freeSkeleton(p.obj); } catch (e) { /* */ }

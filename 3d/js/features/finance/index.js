@@ -86,7 +86,7 @@ on("interior:enter", e => {
     if (!rt || !rt.hot) return;
     const at = deskAt(e.id);
     if (!at || !at.jobs.some(k => SWITCH[k])) return;
-    if (ctx.party && ctx.party.active) return;            // (her own business: not in a party game)
+    if (ctx.party && ctx.party.active && !(ctx.group && ctx.group.roaming)) return;            // (her own business: not in a party game; out with friends the desk is there, it was missing)
     const S = at.S;
     const SIGN = { regulator: { title: "INVESTIGATIONS", sub: "Inspector Gittel · the filing window", color: "#8E1B1B" }, fundFloor: { title: "THE FUND'S DESK", sub: "Chutzpah Capital · Mr. Kessler", color: "#3E2723" } }[at.key]
         || { title: "INVESTMENT DESK", sub: `${at.host.name} · jobs on Gelt Street`, color: "#1B5E20" };
@@ -292,7 +292,7 @@ async function hired(rt, who, o, id, how, line) {
 async function myJob(rt, who, o, r) {
     const id = r.id, rec = CS().roles[id], sh = CS().shift, nx = RANKS[rec.rank];
     if (sh && sh.role === id) return true;
-    const status = `${rankName(id, rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(id, rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left(id)}.`;
+    const status = `${rankName(id, rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more ${+(Math.max(0, nx.sp - rec.sp)) === 1 ? "point" : "points"} to ${rankName(id, rec, rec.rank + 1)}.` : "Top of the ladder. Your name's on the door."} Shifts left today: ${left(id)}.`;
     // 🛣️ the firm's own Easy-Peasy pass (ci/tunnel): Mr. Feivish gives it to a broker of rank 3 — once; it still bills her by mail
     if (id === "broker" && rec.rank >= 3 && !SAVE.n.firmPass && passOn() && !ctx.manhattan.pass.has) {
         if (ctx.manhattan.pass.give("own")) { SAVE.n.firmPass = 1; saveSoon(); emit("finance:pass", { kind: "own", from: "broker" }); if (!F.force.quiet) await rt.say(who, BOILER.firmPass, o); }

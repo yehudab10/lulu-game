@@ -37,7 +37,7 @@ import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble, H
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
-import { lungeTick, lungeClear } from "./lunge.js";
+import { lungeTick, lungeClear, seeStars } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
 import { dropCrumb, target as chaseGoal, stride, walkOff } from "./pursuer.js";
@@ -287,7 +287,7 @@ function start(reason = "carWreck", opts = {}) {
     G.invT = 2.0; G.invSoft = true;        // (a courtesy shield as she climbs out: no blink — see line ~651)
     H.setHearts(G.hearts, G.maxHearts);
     A.sfxHorn(false);
-    if (opts.noIntro) {
+    if (opts.noIntro || opts.noCar) {          // (no car = nothing to climb out of: every arrival in Israel began with that shot, squeezed into her own middle)
         // the caller already showed her getting out (parking's walk-out): she starts on her feet beside the car
         F.pos.copy(F.hopTo);
         F.lulu.obj.position.copy(F.pos);
@@ -602,6 +602,17 @@ function updateGetIn(dt, P) {
 const _hd = new THREE.Vector3(), _hv = new THREE.Vector3();
 let doorBehind = null;     // { side, k, dur } — the door she just came through, still open: the driven car's shuts behind her
 
+/** "Lulu's eyes" (core/camera.js) sit where her head is in her own open car: in a van, a truck, a bus that's INSIDE the bodywork, and she drove
+ *  looking at a black wall. → null: that place is fine · [height, forward, look]: the nearest one with nothing of the car itself in front of it. */
+function eyeIn(obj) {
+    const T = ctx.car.tilt, R = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), Y = 1.68, Z = -0.06;
+    T.updateWorldMatrix(true, true); T.getWorldQuaternion(q);
+    let front = 0; obj.traverse(m => { if (m.isMesh && m.geometry && m.visible) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); for (const c of [g.boundingBox.min, g.boundingBox.max]) front = Math.max(front, T.worldToLocal(m.localToWorld(o.copy(c))).z); } });
+    const seen = h => { for (let a = h.object; a; a = a.parent) if (!a.visible) return false; const m = h.object.material; return !(m && m.transparent && m.opacity < 0.6); };
+    const wall = (z, side, up = -0.035) => { R.set(T.localToWorld(o.set(0.38, Y, z)), d.set(side, up, 1).normalize().applyQuaternion(q)); R.near = 0; R.far = front - z + 0.4; return R.far > 0 && R.intersectObject(obj, true).some(seen); };
+    for (let z = Z; z < front + 0.2; z += 0.15) if (!wall(z, 0) && !wall(z, 0, 0.16) && !(wall(z, 0.35) && wall(z, -0.35))) return z === Z ? null : [Y, z + 0.08, -0.035];
+    return [Y, front + 0.1, -0.035];
+}
 function attachShell(v) {
     // (ci/carlook: the vehicle she drives is its FULL improved build on MEDIUM / HIGH — loaded the first time, swapped in
     //  under her when it arrives; until then, and on LOW, the one every car on the road uses)
@@ -617,6 +628,7 @@ function attachShell(v) {
     shutDoorBehind(obj);
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     ctx.car.setRide(obj, shell.wheels);
+    try { shell.eye = eyeIn(obj); } catch (e) { console.error("[foot] eyes", e); }
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
     if (v.handling) ctx.car.stats = Object.assign({}, SKINS[ctx.car.skinKey] || ctx.car.stats, v.handling);
 }
@@ -648,6 +660,7 @@ function swapShellFull(key, fk) {
     shell.wheels = findNodes(obj, "Wheel_");
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     ctx.car.setRide(obj, shell.wheels);
+    try { shell.eye = eyeIn(obj); } catch (e) { console.error("[foot] eyes", e); }
 }
 function restoreCar() {
     const car = ctx.car;
@@ -922,7 +935,8 @@ function updateScript(dt, P) {
     scriptTap = false;
     try { more = !!(sc && sc.update(dt, P, F)); } catch (e) { console.error("[foot] script", e); }
     if (!F || F.phase !== "script" || F.script !== sc) return;
-    if (handBtn && sc.hand && sc.handWord) { const html = `👉<small>${sc.handWord}</small>`; if (handBtn.dataset.html !== html) { handBtn.dataset.html = html; handBtn.classList.add("has"); handBtn.innerHTML = html; } }      // (what the ✋ does in this script, in one word: features/chopper)
+    const word = sc.handWord ? (sc.hand ? sc.handWord : "") : sc.tap ? "TAP" : "";      // (a game played with one press and no word of its own: the ✋ went on saying what it said before, DRIVE under a protest chant)
+    if (handBtn && word) { const html = `👉<small>${word}</small>`; if (handBtn.dataset.html !== html) { handBtn.dataset.html = html; handBtn.classList.add("has"); handBtn.innerHTML = html; } }      // (what the ✋ does in this script, in one word: features/chopper)
     if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
 }
 
@@ -1160,7 +1174,7 @@ function knockout(c, sp) {
     G.crashes = (G.crashes || 0) + 1;
     H.setHearts(G.hearts, G.maxHearts);
     H.flash();
-    A.sfxCrash(0.7);
+    A.sfxCrash(0.5);          // (a body, not a windshield)
     rumble(1, 1, 450, true);
     S.knockouts++; saveSoon();
     if (!c.ai) { c.want = 0; c.speed *= 0.4; }
@@ -1182,6 +1196,7 @@ function updateKnock(dt) {
         F.pos.x += k.vx * dt; F.pos.z += k.vz * dt;
         k.vx *= Math.exp(-2 * dt); k.vz *= Math.exp(-2 * dt);
         k.vy -= 14 * dt; k.y = Math.max(0.05, k.y + k.vy * dt);
+        if (!k.down && k.vy < 0 && k.y <= 0.05) { k.down = true; if (!ctx.skipping) A.sfxLand(0.9); }      // (she's thrown, and lands: heard when she does)
         o.rotation.x += (-1.5 - o.rotation.x) * Math.min(1, dt * 9);
     } else if (t < (k.dazed ? 1.7 : 1.15)) {      // (knocked out: a beat longer flat on her back, seeing stars)
         k.y += (0.2 - k.y) * Math.min(1, dt * 10);
@@ -1413,10 +1428,12 @@ function footCamera(dt) {
             F.introCam = { k: c.k, f: Math.min(1, c.lim / c.D) };
         }
         const ic = F.introCam;
+        if (ic.f > 0.35) {          // (a wall right behind her on both sides: her own camera then, never a lens pressed into her)
         shot.from.set(mx + (-fx * 6.2 + rx * 2.4 * ic.k) * ic.f, 1.2 + 1.6 * ic.f, mz + (-fz * 6.2 + rz * 2.4 * ic.k) * ic.f);
         shot.look.set(mx + fx * 1.5, 1.0, mz + fz * 1.5);
         cam.cinematic(shot.from, shot.look, dt, 2.5, 52);
         return true;
+        }
     }
     if (F.phase === "arrest" && F.arrest) {
         const a = F.arrest;
@@ -2547,7 +2564,7 @@ function updateApproach(dt) {
 function startHotwire(pc) {
     const v = VEH[pc.vtype];
     const tm = ctx.buzz && ctx.buzz.timing ? ctx.buzz.timing() : null;     // (features/buzz: slow-motion / jittery hands)
-    F.hotwire = { pc, pins: v.pins, zoneW: v.zoneW * (tm ? tm.zone : 1), speed: v.speed * (tm ? tm.speed : 1), hit: 0, misses: 0, pos: 0, dir: 1, zoneC: rand(0.28, 0.72), result: null, resultT: 0 };
+    F.hotwire = { pc, pins: v.pins, zoneW: v.zoneW * (tm ? tm.zone : 1), speed: v.speed * (tm ? tm.speed : 1), hit: 0, misses: pc.slips || 0, pos: 0, dir: 1, zoneC: rand(0.28, 0.72), result: null, resultT: 0, armed: false };
     F.phase = "hotwire"; F.phaseT = 0;
     hotTap = false;
     bubble(F.lulu.obj, pick(L.FOOT_STEAL_LINES), 2.0);
@@ -2580,6 +2597,10 @@ function updateHotwire(dt, P) {
         drawHotwire();
         return;
     }
+    // (changed her mind: the stick, let go and pushed again, walks her off. It used to hold her there till the car was hers or its alarm went)
+    const push = Math.hypot(input.moveX, input.moveY);
+    if (push < 0.3) h.armed = true;
+    if ((h.armed && push > 0.6) || P.back) { hot.classList.add("hidden"); F.hotwire = null; F.phase = "walk"; F.phaseT = 0; hotTap = false; return; }
     const tap = P.interact || P.confirm || hotTap;
     hotTap = false;
     if (tap) {
@@ -2590,7 +2611,7 @@ function updateHotwire(dt, P) {
             if (h.hit >= h.pins) { h.result = "win"; h.resultT = 0; A.sfxCoin(6); }
             else { h.zoneC = rand(0.22, 0.78); h.speed *= 1.06; }
         } else {
-            h.misses++;
+            h.misses++; h.pc.slips = h.misses;      // (the car remembers: walking off doesn't take a slip back)
             A.sfxBump();
             rumble(0.5, 0.3, 160, true);
             floater(F.lulu.obj, "✖ slipped!", "#FF8A80", 1.0, 2.2);
@@ -2907,6 +2928,8 @@ ctx.foot = {
     /** Her feet's height (m) and the ground under her (a bench 0.55, a car's hood / roof…). */
     get height() { return F ? F.y || 0 : 0; },
     get ground() { return F ? F.ground || 0 : 0; },
+    /** She stands on a floor of the place (a step, a deck), not on a thing she climbed · how hard she last landed (0…1). */
+    get softFloor() { return !!(F && F.floor); }, get landP() { return F ? F.landP || 0 : 0; },
     /** The yaw "up on the stick" walks toward (the free camera's) — moves' roll uses it too. */
     get frameYaw() { return F ? (F.frameYaw != null ? F.frameYaw : F.h) : null; },
     /** Jump now (features/moves' slide → LONG JUMP passes { long: true, vx, vz }): applied on her next walking frame. */
@@ -2916,9 +2939,15 @@ ctx.foot = {
     /** Lulu's on-foot Object3D / Person (people.js) while walking. */
     get obj() { return F && F.lulu ? F.lulu.obj : null; },
     get person() { return F ? F.lulu : null; },
+    /** The same person by the name the street scenes call her (`ctx.foot.lulu.act("eat")`): it never existed, so she stood still in all of them. */
+    get lulu() { return F ? F.lulu : null; },
+    /** ★ Cartoon stars over somebody's head for a moment (robbery's BONKs). */
+    stars: seeStars,
     /** The borrowed ride she's driving (null in her own car): { kind, vtype, color }. */
     get vehicle() { return shell ? { kind: shell.key, vtype: shell.vtype, color: shell.colors && shell.colors.Paint || null } : null; },
     get borrowed() { return shell ? shell.vtype : null; },
+    /** Where her eyes are in it (core/camera.js): undefined = her own car · null = the usual place · [height, forward, look]. */
+    get shellEye() { return shell ? shell.eye || null : undefined; },
     /** Her OWN car this run: "ok" (she's in it / fine) | "parked" (left on the road, in one piece) | "wrecked" | "gone" (impounded / left behind). */
     get ownCar() { return ownCar; },
     /** Her own parked car takes ctx.car's current skin (features/shops: picking which car to drive in her driveway). */

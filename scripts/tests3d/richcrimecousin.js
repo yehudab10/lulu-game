@@ -25,6 +25,12 @@ module.exports = {
       const ev = await t.L(`import("./js/features/law/court.js").then(m => { const e = m.EVENT_HOOKS.map(h => { try { return h({ charges: ["JAYWALKING"] }, { solo: true }); } catch (x) { return null; } }).find(e => e && e.id === "rcDudi"); return e ? { n: e.nudge, p: e.lines.map(l => l.p), w: !!m.WITNESSES.rc_dudi() } : null; })`); t.check(`⚖️ he comes to court for her (${JSON.stringify(ev)})`, !!ev && ev.n === "help" && ev.w);
       await g(`(${D}.reset(), ${D}.cousin.C(), Object.assign(${D}.S.cousin, { stage: "in", know: 1, act: "birds", since: 0 }), ${D}.FORCE.rolls = [0.99, 0.5], ${D}.days(4), true)`); t.check("🌊 unprepared, it can end in a flooded library, a bill and page one", (await I()).stage === "cart" && await g(`${D}.LOG.some(l => l.ev === "story" && /FLOODS/.test(l.head))`)); await g(`(${D}.reset(), true)`);
     });
+    await step("given, and called away before his answer", async () => {
+      await g(`(${D}.reset(), ${D}.cousin.C(), Object.assign(${D}.S.cousin, { stage: "apply", know: 5, act: "birds" }), true)`); await hall(); await meet(); await toOpts(); const c0 = await coins();
+      await pick(/dean/); await K.until(`!!__lulu3d.ctx.richcrime.debug.cousin.G.scene`, "at his table"); await t.frames(20); await dean([[/Let him answer/, /Let him answer/]]); await pick(/A chair/); await t.frames(10); const c1 = await coins();
+      await hall(); await meet(); await toOpts(); await g(`(${D}.FORCE.rolls = [0.99], true)`); await pick(/dean/); await K.until(`!!__lulu3d.ctx.richcrime.debug.cousin.G.scene`, "at his table"); await t.frames(20); const left = await dean([[/Let him answer/, /Let him answer/]]); await drain(90);
+      t.check("🪑 the chair is paid once, he remembers it, and doesn't ask again", c1 === c0 - 300 && !left && await coins() === c1 && await g(`(c => c.tries === 1 && c.gift === 0 && c.given == null)(${D}.S.cousin)`), JSON.stringify([c0, c1, await coins(), left, await I()]));
+    });
     t.check("no errors", !await g(`${D}.cousin.G.err || ${D}.studio.G.err`), await g(`${D}.cousin.G.err || ${D}.studio.G.err || ""`));
   },
 };

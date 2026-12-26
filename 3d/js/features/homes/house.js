@@ -198,7 +198,7 @@ function build(rt) {
     const allCast = home.cast;
     // ── the floor plan: this door's house TYPE (types.js — seeded from the door's stable id, the family, the building) ──
     const plan = planOf(home, cast, sd, R), T = plan.T, D = plan.D, WALL = plan.wall;
-    V.htype = plan.id; V.D = D; V.wall = WALL;
+    V.htype = plan.id; V.floors = T.floors || null; V.D = D; V.wall = WALL;
     // (the camera's ceiling follows the type's: under a starter's 2.6 m or a basement's 2.25 m walls the default 3 m let
     //  the lens rise over the back wall's top and look at it from behind; the family home keeps the engine's default)
     DEF.ceil = WALL >= 2.7 ? undefined : WALL + 0.05;
@@ -446,7 +446,7 @@ function build(rt) {
     // ── loot ──
     if (surf.couch) rt.hot({ id: "couch", x: surf.couch.x - 0.6, z: surf.couch.z, r: 1.2, label: "🛋️ Dig in the couch cushions", action: r2 => couch(r2) });
     const cho = sd.cholent || "ready";
-    if (surf.stove && cho !== "none") rt.hot({ id: "cholent", x: surf.stove.x + 0.2, z: surf.stove.z + 0.75, r: 1.0,
+    if (surf.stove && cho !== "none") rt.hot({ id: "cholent", x: surf.stove.x + 0.2, z: surf.stove.z + 0.75, r: 1.0, pull: 0.6,          // (the tap and the oven, a step off, won everywhere she could stand)
         label: () => cho === "notYet" ? "🍲 Peek at the cholent (it's not ready…)" : V.mode === "guest" ? "🍲 Have some cholent" : "🍲 Eat the cholent", enabled: () => !RUN.cholent.has(home.key), action: r2 => cholent(r2) });
     const sv = surf.fridge || surf.souvenir || surf.dsouvenir;
     if (sv) rt.hot({ id: "souvenir", x: sv.x, z: sv.z, r: 1.1, label: "🎁 Pocket a souvenir", enabled: () => !RUN.souvenir.has(home.key), action: r2 => souvenir(r2) });

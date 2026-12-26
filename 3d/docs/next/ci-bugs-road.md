@@ -1,0 +1,233 @@
+# ci/bugs-road: bugs on the road and with the law (bug hunter 2 of 7, 2026-12-25 21:00 → 12-26 21:00 UTC)
+
+Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x720 with keys and taps, plus a robot that presses at random for hours.
+
+## Fixed
+| # | what a player saw | now |
+|---|---|---|
+| 1 | Out of gas: the line that says so was black letters on the night sky | the pill every other line has |
+| 2 | Out of gas, the brake drove her backwards up the highway for ever | the brake only stops her |
+| 3 | A borrowed car that ran dry: every later car of that kind had no gas pedal either, whatever its gauge said (saved, too) | another car is another tank; getting out and in again no longer rolls a new level |
+| 4 | A gas can she had paid for was gone after a reload | it is still in her hand |
+| 5 | 0 coins and a nearly full tank: a whole quarter tank went on account | only what went in |
+| 6 | A driving job taken in a town (📱 Jobs, first thing in her own driveway): the pickup lay hundreds of metres off any street | "Get back on the highway first", as it always was with friends |
+| 7 | Driving DOWN the lap (the far carriageway) every job was laid out for the other side: the fare waited behind her, a payphone she could never reach held all other offers back, the Fixer's tail could not be shaken off | pickups, drop-offs, payphones, the hall, the tail are ahead of her on her own side |
+| 8 | A cab fare climbing in: the car rolled backwards at 9 mph | it stands still |
+| 9 | Self-driving switched on going down the lap: the car turned round in the road; adaptive cruise and the draft saw nobody ahead | they work both ways |
+| 10 | In a police car going down the lap she pulled over somebody behind her on the other side | somebody ahead of her |
+| 11 | Two of her cars in the impound, both paid from the Map: the second payment wiped out the first, the coins were gone and the car stayed there | each payment is its own; Tuvia brings one after the other |
+| 12 | The highway's gas pumps did nothing on a second visit, or with any warrant on file | they fill, every time |
+| 13 | A flat tire followed her into the next car, also into another car of the same kind | a flat stays with its car |
+| 14 | Mendel's garage took the coins once and then never offered again for new dents | he does |
+| 15 | A test drive taken off the wrong way wasn't missed by the dealer | it is |
+| 16 | "Go there" to her own house and the doors on the map were shut for as long as an old warrant was on file | only while somebody is after her |
+| 17 | Shmuel's wanted car and his drop-off always lay up the lap, behind her when she drove down | ahead of her, on her side |
+| 18 | Nobody could ever be a judge at the desk (the rung was always read as 0); the class and the clerk's shift kept their camera and their case after she walked out | fixed |
+| 19 | The Parking Challenge: "Hold E to unlock" got her out of the car | it unlocks; that hold is used up |
+| 20 | The Parking Challenge: ❚❚ › Leave while she stood in the START box began level 1 again half a second later, over and over | it stays left till she pulls out and in again |
+| 21 | Pressed against the far fence in the fields the speedo said 75 mph while the car stood | it says 0 |
+| 22 | The crash scene (and any cutscene straight from driving) began by looking up an empty road, or at the last scene's place, for a second and a half | it begins with what the lens sees and turns to the shot |
+| 23 | A helicopter trip cut off in the air (the game closed, the title) or a machine that wouldn't start: the 260 coins were gone | he owes her that same trip, free. Never coins (e767d8357 gave coins back: with a discount or a card that made coins out of nothing; don't land that commit) |
+| 24 | Asking for a vending spot with a warrant on file: at the precinct nothing happened at all, the courthouse didn't mind | both say no, in their own words |
+| 25 | If a script broke in the middle of an arrest, court, booking, the cell, a sentence or a walk-out, she sat there for good (⏭ too; only the title helped) | every scene ends its own way: taken in, postponed or the verdict runs its course, on to the cell, out but still wanted, served, outside. Nothing paid before a verdict (`lawbroke`) |
+| 26 | Pulled over with a suspended license (or drunk): the officer said why, and then "Know why I pulled you over?" | "And do you know what ELSE you did?" |
+| 27 | While one of her cars was in the impound, another one she left by the road was never written down as left (it turned up at home by itself), and swapping cars could mark the wrong one as impounded: 60 coins to get back a car nobody took | the law has only the car it has; a save that already holds such a car gets it back home at load, free (it alone has neither a reason nor a day; checked in every version since 11-27) |
+| 28 | For as long as an old warrant lay on file (weeks): the PS5 controller flashed police red and blue, the college never held her graduation, Ima never rang before Shabbos on the road, the ad for one more build said "busy" | only while somebody is after her right now (`ctx.law.hunted`). The controller's light: changed by reading, no controller here to look at |
+| 29 | The lunch cart on a phone: the stick, JUMP and ROLL lay on the three dishes, upright and sideways (seen by hunter 3) | they step aside while she serves |
+| 30 | Sal's test drive began with the "pulling in" scene when she had come to him on foot | she just drives off |
+| 31 | A robbery, a cameo or a job's call could start in the middle of Sal's (or the Tushla's) test drive | one thing at a time, as with Uncle Refael's |
+| 32 | A robbery, a cameo or a job's call could start in the middle of her race against the clock or photo hunt (and of a game with friends) | one thing at a time |
+
+Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
+
+
+
+**A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 5,200 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck, and in the last 1,300 no "undefined", "NaN" or unfilled {word} on the screen.
+
+Cross-checks over the whole game's code (without `space`), all clean unless a fix above says otherwise: services and members that don't exist, events and event fields nobody sends, states that don't exist, exports, hooks nobody runs, badges and counters nobody counts, {placeholders} nobody fills, delayed actions that don't check whether she is still there.
+
+## Every feature folder
+| feature | how it was played, what was found |
+|---|---|
+| abroad | not yet |
+| accounts | not yet |
+| adspend | not yet |
+| airport | not yet |
+| alive | not yet |
+| animals | not yet |
+| apps | not yet |
+| appschool | not yet |
+| arcade | not yet |
+| arrivals | not yet |
+| artblock | not yet |
+| atmos | by eye: night rain, noon fog, night snow, dusk rain, up and down the lap: played, nothing wrong |
+| bank | not yet |
+| banter | not yet |
+| bigidea | not yet |
+| bigjobs | not yet |
+| bigshot | not yet |
+| bossnap | not yet |
+| broadway | not yet |
+| bugreport | not yet |
+| bunker | not yet |
+| buzz | not yet |
+| calm | not yet |
+| cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22 |
+| cameras | the ladder (mail, late, summons, court, warrant, arrest) read through and followed, not driven through by hand |
+| campus | not yet |
+| carcare | by hand on a Tuesday: the wash, the body shop, tires, the muffler, Gas & Gossip: in, one Back, out; three crashes = three dents: played, nothing wrong |
+| cardoors | not yet |
+| careers | not yet |
+| cars | by hand with the impound: 11 |
+| casino | not yet |
+| chopper | by hand: a chase on the stairs, pause and phone in the air, a reload in the air: 23 |
+| cinema | not yet |
+| cityhall | not yet |
+| clothes | not yet |
+| coach | not yet |
+| comedy | not yet |
+| community | not yet |
+| computer | not yet |
+| coney | not yet |
+| coneypark | not yet |
+| connect | not yet |
+| corporate | not yet |
+| crime | not yet |
+| deadsea | not yet |
+| dealers | self-driving, cruise, test drive by hand: 9, 15 |
+| decor | not yet |
+| dina | not yet |
+| dinner | not yet |
+| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office itself not yet (Shabbos) |
+| drlulu | not yet |
+| dualsense | not yet |
+| earn | not yet |
+| estate | not yet |
+| evil | not yet |
+| exits | Mendel, rest areas by hand: 14 |
+| family | not yet |
+| farm | not yet |
+| fedprison | not yet |
+| feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office / marshals not yet |
+| feel | not yet |
+| finance | not yet |
+| foot | out and in at 20 awkward spots: 19 |
+| fresh | not yet |
+| friends | not yet |
+| fuel | by hand (dry, reverse, borrowed, can, pumps twice, warrant) + robot: 1-5, 12 |
+| gala | not yet |
+| gallery | not yet |
+| garage | cars left, swapped, borrowed, a reload at each step (Midwood, the far shoulder): 27 |
+| gone | not yet |
+| goodfor | not yet |
+| guys | not yet |
+| hands | not yet |
+| heist | not yet |
+| highlife | not yet |
+| highwaylook | not yet |
+| homes | not yet |
+| horizon | not yet |
+| hotel | not yet |
+| houseitems | not yet |
+| hungry | not yet |
+| hustle | by hand, every job up and down the lap: 6-8 |
+| ilbeach | not yet |
+| ilhotel | not yet |
+| ilstreet | not yet |
+| iltrouble | not yet |
+| impound | by hand, two cars held: 11 |
+| install | not yet |
+| insure | not yet |
+| interiors | not yet |
+| ipo | not yet |
+| jerusalem | not yet |
+| jewels | not yet |
+| journey | not yet |
+| km101 | not yet |
+| kugel | not yet |
+| landlady | not yet |
+| landmarks | not yet |
+| lanes | not yet |
+| latelulu | not yet |
+| law | by hand in chases, court and jail on an upright phone, four reloads in the cell (same charges, same bail) + robot: 10, 25 |
+| life | not yet |
+| looktest | not yet |
+| lottery | not yet |
+| lulu | not yet |
+| manhattan | not yet |
+| market | not yet |
+| memory | not yet |
+| meta | not yet |
+| misrad | not yet |
+| missing | not yet |
+| moves | draft and drift with the autopilot: 9 |
+| multiplayer | not yet |
+| native | not yet |
+| netping | not yet |
+| nozoom | not yet |
+| onegame | not yet |
+| oneinch | not yet |
+| onpaper | not yet |
+| openworld | the solo time trial and photo hunt: 32 |
+| outwork | not yet |
+| parking | by hand (box, unlock, leave, out of the car): 19, 20 |
+| partners | not yet by hand |
+| party | not yet |
+| perks | not yet |
+| pets | not yet |
+| phone | not yet |
+| phonestore | not yet |
+| pins | not yet |
+| places | not yet |
+| play | not yet |
+| playershops | not yet |
+| power | not yet |
+| props | not yet |
+| purpose | not yet |
+| qtrain | not yet |
+| react | not yet |
+| realestate | not yet |
+| regulars | not yet |
+| rental | not yet |
+| repairs | not yet |
+| richcrime | not yet |
+| rides | every vehicle by hand (in, trick, out, in, wreck): played, nothing wrong |
+| roadevents | every event by hand with an ill-timed get-out, crash, chase or call: played, nothing wrong |
+| roadster | by hand, 15 flights at random spots up and down the lap: 21, otherwise nothing wrong |
+| robbery | not yet |
+| roll | not yet |
+| route | asked for spots with and without a warrant: 24 |
+| ruckus | not yet |
+| scandal | not yet |
+| seasons | not yet |
+| secretary | not yet |
+| secrets | not yet |
+| sem | not yet |
+| shabbos | not yet |
+| sherut | not yet |
+| shops | not yet |
+| shul | not yet |
+| soldiers | not yet |
+| stocks | not yet |
+| storefronts | not yet |
+| streets | by hand (paint booth in a chase with a pause, flat, chop shop): 13, 17 |
+| subway | not yet |
+| tamper | by hand: the hold let go, paused, a chase in the middle of it, a reload with three things messed with: played, nothing wrong |
+| telaviv | not yet |
+| timessq | not yet |
+| together | not yet |
+| town | not yet |
+| trade | not yet |
+| underworld | by hand, jobs both ways: 7 |
+| unstuck | not yet |
+| usables | not yet |
+| useit | not yet |
+| vanish | not yet |
+| wallst | not yet |
+| weave | not yet |
+| whatsnew | not yet |
+| works | not yet |
+| world | the map's doors with a warrant: 16 |
+| wrecks | not yet |
+| yacht | not yet |
+| yeshiva | not yet |

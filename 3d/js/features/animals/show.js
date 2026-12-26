@@ -147,10 +147,10 @@ async function finish(rt, R) {
     const Dt = rt.data, S = save(), me = Dt.me, name = me.name, say = t => t.replace(/\{pet\}/g, name), tz = rt.byId.tzippy.p.obj; S.last = Dt.P.rounds[0];
     lens(rt, "face"); me.to = null; me.put(0, CZ - 0.2, 0); rt.lulu.obj.position.set(0.95, 0, CZ - 0.3); rt.lulu.obj.rotation.y = 0;
     if (R.place === 1) {
-        S.wins++; title(say(pickOf(L.win)), `${R.me} points`); A.sfxFanfare(); crowd(rt, "cheer"); act(me, "happy", 1.4); for (let i = 0; i < 3; i++) { rt.burst(new THREE.Vector3(me.x, 1.1, me.z), CONFETTI, 18, 2.4, 0.06); await wait(rt, 0.6); }
+        S.wins++; title(say(pickOf(L.win)), `${R.me} ${+R.me === 1 ? "point" : "points"}`); A.sfxFanfare(); crowd(rt, "cheer"); act(me, "happy", 1.4); for (let i = 0; i < 3; i++) { rt.burst(new THREE.Vector3(me.x, 1.1, me.z), CONFETTI, 18, 2.4, 0.06); await wait(rt, 0.6); }
         if (Dt.mine) { S.champ = { name, day: dayNo() }; LS.store.news = { day: dayNo(), kind: "showWin", pet: name.slice(0, 20) }; if (!Dt.mine.guest && ctx.pets.give) { const g = ctx.pets.give("showRosette", {}); if (["dog", "cat", "rabbit", "parrot"].includes(Dt.mine.species)) { ctx.pets.wear(Dt.mine.id, "showRosette"); me.a.dress(wearDefs({ neck: "showRosette" })); } note("rosette", { fresh: g.ok }); const food = { parrot: "seeds", rabbit: "greens", turtle: "flakes" }[Dt.mine.species] || "kibble"; ctx.pets.give(food, {}); } if (ctx.earn && ctx.earn.first) try { ctx.earn.first("animals.show", "First place at the pet show"); } catch (e) { /* earn's own rules */ } }
         if (ctx.react && ctx.react.did) try { ctx.react.did("petShow", { trusted: 1 }, [], "block"); } catch (e) { /* react is off */ }
-    } else { if (!R.dq) { title(say(R.place === 2 ? pickOf(L.second) : pickOf(L.last)), `${R.me} points · place ${R.place}`); rt.bubble(R.place === 2 ? "Clap for Lulu! Clap like you mean it!" : "Everybody's a winner. Except by points.", tz, 3.2); crowd(rt, R.place === 2 ? "cheer" : ""); } await wait(rt, 2.6); }
+    } else { if (!R.dq) { title(say(R.place === 2 ? pickOf(L.second) : pickOf(L.last)), `${R.me} ${+R.me === 1 ? "point" : "points"} · place ${R.place}`); rt.bubble(R.place === 2 ? "Clap for Lulu! Clap like you mean it!" : "Everybody's a winner. Except by points.", tz, 3.2); crowd(rt, R.place === 2 ? "cheer" : ""); } await wait(rt, 2.6); }
     saveSoon(); note("end", { place: R.place, me: R.me, o: R.o.join(), dq: R.dq, out: R.out }); emit("stat", { id: "petShows", n: 1 }); emit("animals:show", { ev: "end", place: R.place, dq: R.dq }); await wait(rt, 1.2);
 }
 
@@ -197,11 +197,12 @@ const ROUND = {
 
 defineInterior({ id: ROOM, name: "The Pet Show", short: "the show", emoji: "🏆", title: "🏆 THE GRAND PET SHOW", tagline: "All animals. No refunds.", model: "petshow_kit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#f6e7cc", bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.3, z1: D / 2 - 0.35 }, cam: { dist: 7.2, height: 3.6, yaw: Math.PI, lookY: 0.4 }, ceil: 3.6,
     build, tick, beforeLeave(rt) { if (PW.comp) PW.comp.group.visible = true; ui(false); return Promise.resolve(); } });
-on("interior:exit", e => { if (e && e.id === ROOM) { SW.rt = null; ui(false); if (PW.comp) PW.comp.group.visible = true; } });
+on("interior:leave", e => { if (e && e.id === ROOM) { SW.rt = null; ui(false); if (PW.comp) PW.comp.group.visible = true; } });
 on("title", () => ui(false));
 
 // (one breath between two rooms: the store's is gone before the hall's begins, like features/subway's stairs)
 registerState("petShowStep", { hud: true, touch: true, pausable: false, world: false, driving: false, enter() {}, exit() {}, update() {} });
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("petShowStep"); });       // (the town stays up behind it: she came out of the show on a country road)
 /** Tzippy's row in the store (pets/store/shop.js › ask): the door to the back. rt = the store's room. */
 export function toShow(rt) {
     if (!showOpen()) { rt.bubble(pickOf(L.shut), rt.byId.clerk.p.obj, 3.6); return false; }

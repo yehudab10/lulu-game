@@ -10,7 +10,7 @@
 // Everything is known without the ship being built: the berth never moves.
 import { ctx, on, emit } from "../../core/ctx.js";
 import { ORIGIN } from "../coney/layout.js";
-import { BERTH, L } from "./data.js";
+import { BERTH, L, bare } from "./data.js";
 import { PAD, Y } from "./decks.js";
 import { B, put } from "./berth.js";
 import { S, live, mine, shut, next } from "./index.js";
@@ -20,7 +20,7 @@ import { PP } from "./people.js";
 const X = ORIGIN.x + BERTH.x, Z = ORIGIN.z + BERTH.z, OFF = { u: 38.4, v: 2.3 };
 const here = () => live() && mine() && !S.towed && !SL.on && !B.away && !shut();
 export const pad = {
-    id: "yacht", town: "coney", get name() { return S.name ? `the ${S.name}` : "the yacht"; },
+    id: "yacht", town: "coney", get name() { return S.name ? `the ${bare(S.name)}` : "the yacht"; },
     open: here,
     at: () => (here() ? { x: X + PAD.u, y: PAD.y, z: Z + PAD.v, h: Math.PI / 2, r: PAD.r } : null),
     off: () => (here() ? { x: X + OFF.u, y: Y.fly, z: Z + OFF.v, h: -Math.PI / 2 } : null),

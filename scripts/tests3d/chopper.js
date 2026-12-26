@@ -41,5 +41,11 @@ module.exports = {
     if (E.shoe) { await g(`(() => { const o = ctx.chopper.debug.C.shoe.obj.position, F = ctx.foot.debug.F; F.pos.set(o.x + 0.8, 0, o.z + 0.8); F.lulu.obj.position.copy(F.pos); return true; })()`); await t.frames(16); await shot("shoe"); await t.key("KeyE"); await t.frames(10); t.check("she finds it", await g(`!ctx.chopper.debug.C.shoe`)); }
     t.check("coins only went out", await coins() === c0 - 260);
     const back = await g(`ctx.chopper.offers()`); t.check("and he'd take her home", back.map(o => o.id + ":" + o.to).join() === "far:midwood,jfk:jfk,round:lakewood,hall:lakewood", JSON.stringify(back));
+    // a trip that never came down (the game closed in the air, the title): he owes her that trip, one free one. Never coins
+    const c1 = await coins(), T = () => g(`JSON.stringify([ctx.chopper.debug.S.air, ctx.chopper.debug.S.ticket])`); t.check("the trip that landed owes her nothing", await T() === '["",""]', await T());
+    await g(`(ctx.chopper.debug.S.air = "far", true)`); await t.frames(2); const F = await g(`(ctx.chopper.debug.landed(null), ctx.chopper.offers().find(o => o.id === "far"))`);
+    t.check("a trip cut off in the air: the same one again is free, the others aren't, and no coins", F && F.price === 0 && /owes you/.test(F.label) && await g(`ctx.chopper.offers().every(o => o.id === "far" || o.price > 0)`) && await coins() === c1 && await T() === '["","far"]', JSON.stringify(F));
+    t.check("she flies it: nothing paid, and the ticket is used", await g(`ctx.chopper.book("far").then(r => r === "")`) && await coins() === c1 && await T() === '["far",""]', await T());
+    await g(`(ctx.chopper.debug.abort("title"), true)`); await t.frames(4); t.check("cut off again: still owed, still no coins", await T() === '["","far"]' && await coins() === c1, await T());
   },
 };

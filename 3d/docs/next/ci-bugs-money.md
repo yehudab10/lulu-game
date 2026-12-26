@@ -1,0 +1,277 @@
+# ci/bugs-money: bug hunter 7 of 7 (money, saves and reloads, the phone, her computers, court and prison)
+
+Started 2026-12-25 21:01 UTC, until 2026-12-26 21:00 UTC. Fixes only.
+
+How I look: (1) reading for holes, then playing each suspicion; (2) **the reload sweep**: while the existing test files play, the save is
+copied in the middle of every new state; each copy is then opened as a real reload on a phone (390x844), PLAY is tapped, and she must be able to
+walk or drive, with the same coins, no error and no broken word; (3) the phone, every row by real taps.
+
+## Fixed
+1. **A bank loan's court date was gone after a reload.** The letter said "Courtroom 2B", the docket had nothing. It is put back at boot (`bank/loans.js`).
+2. **A second hearing of the same kind never came** (behind on the same loan again; an appeal filed anew after losing; the Ordinance when the
+   Council couldn't be reached: the home stayed taken). A case heard once is heard again when there is something to hear (`places/courts.js`).
+3. **A fine could be paid twice.** The judge took it, and the case was closed only after the captions: the app closed in those seconds
+   brought her back to the cell, to be tried, fined and given a strike again. Closed at the verdict now; a jail sentence is kept the same way (`law/court.js`).
+   Check for 1 to 3: `scripts/tests3d/moneyreload.js`.
+4. **Rent left in the mailbox was gone** when a new tenant was found before she had been there (`realestate/rent.js`; check in `realestate`).
+5. **The phone's Map with a few cars of her own:** Shops, Town and Help showed only names of towns, no place (her cars used up the five rows a
+   folded list shows); a car's picture stood on a line of its own above its words.
+6. **Contacts › the realtor with a home of her own:** the "Go there" buttons covered the addresses.
+7. **An answer nobody saw:** a phone page that said no ("Lose the cops first!") said it behind the open phone. It's on the handset now, for every page (`hud.js › setMenuToast`).
+8. **Stocks:** half the company names stood 30 px further right, and "Call Mendy" lay on his words.
+9. **Tuvia's Towing** said "All your cars are home or with you" right above the car of hers in the impound (`cars/index.js`).
+10. **A ship called "The Wet Mistake"** was "The The Wet Mistake" on the bills, at the broker's and on the helipad (`yacht/data.js › bare`).
+11. **Notes about a house were cut in the middle of a word**, the last number of a safe's code gone with it; and the cut note never matched
+    itself, so it stood there several times and pushed other clues out (`homes/safes.js › note`).
+12. **My stuff › Trade** was squeezed into columns a word wide; **Pets:** the "at home" tag was a big empty blob.
+   Check for 5 to 12: `phonerich`.
+13. **Settings:** the rows other features add had their names in the middle and their explanations in a third column (`core/screens.js › settingRow`; check in `phonerich`).
+    **What's new** ended in half a sentence. **Garage** said "You have 7 cars. to switch." on a phone.
+14. **With fingers, a page whose only button is Back opened scrolled to its end** (Side Jobs, sideways). A new screen starts at its top (`hud.js › showScreen`).
+15. **My stuff and the computer's Books** showed the picture of Trade and of her secretary twice (`phone/inbox.js › pinRow`; check in `phonerich`).
+16. **Out of prison by phone, and stuck on the title screen.** Inside the federal camp, 📱 My home › "Go there now" (and the town car, for 120 coins)
+    opened the locked room and dropped her on the title, still serving. A locked room opens for no ride now (`interiors/engine.js › leave`), the
+    house says why, the car takes no coins, and whoever ends up outside mid-sentence is fetched back (`fedprison/index.js`; check in `fedprison`).
+17. **The Commission never looked at a trade on a fresh tip:** the trade kept the mark but didn't say it out loud (`stocks/index.js`; check in `stocks`; its test had
+    handed itself a made-up one). **The clerk** never saw a ban on her own company (`secretary/doors.js` asked a function that doesn't exist). Both found by hunter 2.
+18. **A burst pipe** was claimed at its full cost even when her pocket only covered part of it (`insure/index.js`; only without Mr. Zeitlin's tab).
+19. **Court: a heard case could be re-opened too widely** (my own line in 892ae899): any heard case whose matter still stood was new again the same moment, the neighbours' lawsuits too. Now only a case that says `again` (the bank's loan, the Ordinance, the shop's appeal). A hearing that PAYS her: once, proven. Check: `moneyreload`.
+20. **Arcade: raw code in the hint** with keys or a controller ("<span class="glyph k">Esc</span> step away") at every machine; and the scoreboard only got half of a phone's width, so its words ran out of their boxes. Check: `arcade`.
+21. **"1 days left", "1 more points", "1 tickets"**: about 50 lines in 38 files say it right for one.
+22. **Loan paperwork sideways on a phone**: Sign and Not now were below the edge. Check: `bankloans`.
+23. **Work on Shabbos**: somebody on the street waved for a ride, a lost wallet paid a thank-you, Uncle Refael's trade-in waited at his shut showroom, a HELP WANTED board bounced. Now they wait till after. Checks: `earnjobs`, `parkinglot2`.
+24. **A bought thing never came** (Kilometer 101's milk to go): once the camera had looked at a thing on a counter, copying it threw, because the rooms engine kept a list of meshes in the mesh's own userData. It is kept beside it now, for every room. Check: `km101`.
+25. **The movie theater's counter**: "Something else…" (work there, the letter in the sign) did nothing at all: a name that didn't exist. Check: `cinemajob`. A linter over the whole game found no other one.
+26. **The ❚❚ that stands in for the phone in a scene** had its bars in the corner of the circle. Check: `unstuck`.
+27. **Messages at the top were cut after two lines** on an upright phone ("Don't lose t…") unless their author had marked them. All may use four now.
+28. Words: "The The Kugel" in the computer store, "I know a Avrum", the gym's signs could run past their edge.
+29. **No stick and no pedals on a phone**: the title screen (or anything else that ends the room) in the middle of an arcade game, or of the mini cabinet at home, left the machine's look on the page, which hides them; only a reload brought them back. Check: `arcade`.
+30. **The game stood still behind nothing** ("💡 Put something here nobody's tried", an empty lot, 📱): when she could start none of the ideas the card had drawn (no coins, a day of rest), it had no idea to show, threw, and left the game paused with no card and no button. It always has a sentence now, and a card that can't be drawn lets go. The title screen from under it (and from under the ad studio) no longer leaves it "open" for good. Check: `bigidea`.
+31. **Kings Highway swallowed her**: with her back to a shop there the lens stood inside it and she was gone behind the lit window. The street is slanted, and its two rows of shops were in no list of walls (those are straight). They have boxes of their own now, for the lens only (`town/plan.js › ROWS`). Check: `storefronts`.
+32. **The weekly simcha at the ballroom**: she arrived inside the wall between its two rooms, the lens in her face. By the door now. Every other room looked at: fine. Check: `purpose2`.
+33. The Kumquat store's name plate lay over her head on an upright phone for its first seconds.
+34. The broker at Nickel & Dime was called "[object Object]"; a stage direction left its full stop behind ("I'm stamping it.. That's"). Checks: `stocks`, `showit`.
+35. **A shut door told the wrong hour on Shabbos and Yom Tov**: day-and-night Glatt Mahal "opens tomorrow 12 am" on Shabbos, a shop "opens 10 am" on the
+    morning of Yom Tov. It says "opens after Shabbos" / "after Yom Tov", or the true next day (`storefronts/hours.js › nextOpen`; check in `storefronts`).
+36. **The suitcase trade's "all 5 · 400 💰"** left out the better price of an order the buyer had given her: it paid more than it said (`trade/index.js › quote`;
+    check in `tradefarm`).
+37. **The daily streak was lost without missing a day**: its day turned at midnight in London, 7 in the evening in New York. Monday before supper and Tuesday after
+    it counted as a missed day, and the badge for seven days began again. It goes by her own midnight now; the classic game shares the count and got the same line
+    (`meta/progress.js › dayNum, streakOn`; check in `meta`).
+38. **A wall clock on the corner of the realtor's listings**, and "Everything's sold! Come back tomorrow." written into the board's frame. The clock keeps off
+    every board and poster a room draws itself now (`alive/index.js › drawn`; every room looked at, see below).
+39. The message after a deportation was cut after four lines on an upright phone. A long one shows whole now (up to six lines).
+40. **"Everything moves with a save code": her own apps didn't.** What she built in the Workshop lives beside the save and stayed on the old phone; unless she had
+    sent it to the Grove it was gone. It rides along now, with what her apps remember (her Notes), joins what is on the new phone, and neither side loses an app (`apps/workshop.js › merge`,
+    `meta/screens.js`; check in `appsbuild`).
+41. **A double tap on "Buy it" bought two** (two pairs of Kumquat Buds, 44 coins). The same thing isn't bought again within half a second
+    (`shops/card.js`; check in `evening`).
+42. The coach asked the device's own date for Shabbos, not the game's calendar like everything else (`coach/index.js › service`; `evening` was red every Saturday).
+43. Words cut in the middle on pictures: a speed camera's photo ("LIMIT 25 · OCEAN") and the companies on the Gelt Street Exchange's board ("Gold Star Beha").
+    Whole now (`cameras/index.js`, `wallst/exchange.js › whole`; check in `wallst`).
+44. At the casino's door a gold pillar of the canopy stood between the lens and her and hid all of her on a phone. The pillars open along the line of sight now,
+    as lamp posts do (`casino/building.js`; check in `casino`).
+
+## Looked at, not a bug
+- An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
+- A car left standing in Manhattan when the app closes: it's written down as left there at the next start, not lost.
+- "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
+- Shomrim "the geese are after me" closes the phone at once when help is already on the way: the line about it is said right after.
+- The reload sweep: 214 saves from the middle of 51 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail). Then 97 rooms, in and out: the music returns, no error, nothing left on the screen; and 30 days of bills with zero coins and everything owned: never below zero, she plays on.
+- A black or orange slab over a dining table, for a moment, while a guest at supper (picture test, sideways): the software renderer cuts the big floor box under the camera wrongly. It comes and goes with a hair of camera movement, rays hit nothing there, and hiding any one piece doesn't remove it. Not the game as far as I can prove here.
+- Her computer "doesn't open again" after Close: only when Close is tapped twice within a frame and it is asked for in the same instant (about 60 times by finger); the
+  next press always opens it.
+- The shops take a little less than the tag says: that is the perk (😎), never more than the tag.
+- The save grows nowhere without a limit (every list that is only added to was looked up).
+- Two tabs: the newest owns the save, the old one says so.
+
+## Open / for others
+- `coach/index.js › gossip` asks `ctx.homes.safes.lead`, which nobody ever wrote: the gossip on the coach never names a real house. Nothing breaks.
+
+## Every feature
+"reload" = went through the reload sweep; "taps" = played by hand with real taps; "read" = code only so far.
+
+| feature | how, when | found |
+|---|---|---|
+| abroad | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| accounts | read; ⟨1 of its stories played⟩ | nothing wrong so far |
+| adspend | ⟨2 of its stories played⟩ |  |
+| airport | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| alive | ⟨1 of its stories played⟩ |  |
+| animals | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| apps | pictures at 390 + 844, 25 Dec; ⟨pictures of 4 of its stories on an upright phone looked at⟩ | nothing wrong |
+| appschool | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 3 of its stories played⟩ |  |
+| arcade | all machines, pictures at 390, 25 Dec; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 3 of its stories on an upright phone looked at⟩ | 20 |
+| arrivals | ⟨1 of its stories played⟩ |  |
+| artblock | ⟨1 of its stories played⟩ |  |
+| atmos | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| bank | read whole; taps 390 + 844; test, 25 Dec; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle; pictures of 5 of its stories on an upright phone looked at⟩ | 1, 2 |
+| banter | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| bigidea | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| bigjobs | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| bigshot | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| bossnap | ⟨1 of its stories played⟩ |  |
+| broadway | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
+| bugreport | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| bunker | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| buzz | ⟨pictures of 2 of its stories on an upright phone looked at⟩ |  |
+| calm | ⟨1 of its stories played⟩ |  |
+| cameos | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| cameras | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| campus | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| carcare | ⟨every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
+| cardoors | ⟨pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| careers | ⟨pictures of 10 of its stories on an upright phone looked at⟩ |  |
+| cars | Map + Tuvia by taps; ⟨every ✋ on the streets of six towns; pictures of 1 of its stories on an upright phone looked at⟩ | 5, 9 |
+| casino | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; pictures of 1 of its stories on an upright phone looked at⟩ |  |
+| chopper | ⟨1 of its stories played⟩ |  |
+| cinema | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
+| cityhall | taxes read; phone page by taps; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ | nothing wrong |
+| clothes | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| coach | ⟨every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
+| comedy |  |  |
+| community | every contact by taps, both ways up; ⟨every ✋ on the streets of six towns⟩ | nothing wrong |
+| computer | home screen + five pages by taps, upright; 6 reloads; ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ | 15 |
+| coney | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| coneypark |  |  |
+| connect |  |  |
+| corporate | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
+| crime | ⟨every ✋ on the streets of six towns⟩ |  |
+| deadsea |  |  |
+| dealers | ⟨every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
+| decor | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| dina |  |  |
+| dinner |  |  |
+| dmv | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| drlulu |  |  |
+| dualsense |  |  |
+| earn | read whole but valet's art, 25 Dec; ⟨1 of its stories played⟩ | 23 |
+| estate | read; reload | nothing wrong so far |
+| evil | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| exits | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| family | ⟨every ✋ on the streets of six towns⟩ |  |
+| farm |  |  |
+| fedprison | read whole; the ride in, the search, 17 spots and the phone inside played; reloads; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 2 of its stories played⟩ | 16 |
+| feds |  |  |
+| feel |  |  |
+| finance | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 2 of its stories played⟩ |  |
+| foot |  |  |
+| fresh |  |  |
+| friends |  |  |
+| fuel | ⟨every ✋ on the streets of six towns⟩ |  |
+| gala |  |  |
+| gallery | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| garage | title menu by taps | 13 |
+| gone |  |  |
+| goodfor |  |  |
+| guys | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
+| hands |  |  |
+| heist |  |  |
+| highlife | Mr. Zeitlin by taps; the town car; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ | 16 |
+| highwaylook |  |  |
+| homes | only her notes in the phone; ⟨every ✋ on the streets of six towns⟩ | 11 |
+| horizon |  |  |
+| hotel | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| houseitems |  |  |
+| hungry | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| hustle | Side Jobs log by taps; 4 reloads | 14 |
+| ilbeach |  |  |
+| ilhotel | ⟨its 4 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| ilstreet |  |  |
+| iltrouble |  |  |
+| impound |  |  |
+| install |  |  |
+| insure | ⟨1 of its stories played⟩ |  |
+| interiors | ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle; 1 of its stories played⟩ |  |
+| ipo |  |  |
+| jerusalem |  |  |
+| jewels | ⟨1 of its stories played⟩ |  |
+| journey |  |  |
+| km101 | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ |  |
+| kugel | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| landlady | ⟨1 of its stories played⟩ |  |
+| landmarks |  |  |
+| lanes | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| latelulu |  |  |
+| law | court + jail read; cell, bail, judge, breaking out played with 60,000, 25 and 0 coins; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle; 1 of its stories played⟩ | 3 |
+| life | ⟨every ✋ on the streets of six towns⟩ |  |
+| looktest |  |  |
+| lottery |  |  |
+| lulu |  |  |
+| manhattan |  |  |
+| market | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| memory |  |  |
+| meta | scrapbook (all tabs), quests, settings, save codes read; ⟨1 of its stories played⟩ | 13 |
+| misrad | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| missing |  |  |
+| moves |  |  |
+| multiplayer |  |  |
+| native |  |  |
+| netping |  |  |
+| nozoom |  |  |
+| onegame | ⟨1 of its stories played⟩ |  |
+| oneinch |  |  |
+| onpaper |  |  |
+| openworld |  |  |
+| outwork |  |  |
+| parking | ⟨every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
+| partners |  |  |
+| party |  |  |
+| perks |  |  |
+| pets | phone page by taps; ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps; 2 of its stories played⟩ | 12 |
+| phone | every app and row by taps, upright + sideways, rich and new player; ⟨4 of its stories played⟩ | 5 to 8, 15 |
+| phonestore | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| pins | ⟨every ✋ on the streets of six towns⟩ |  |
+| places | courts read, played (cell, bail, judge) 25 Dec; ⟨its 3 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle⟩ | 2 |
+| play |  |  |
+| playershops | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| power | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| props |  |  |
+| purpose | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| qtrain | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| react |  |  |
+| realestate | phone pages by taps; rent + mortgage read; ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 3 of its stories played⟩ | 4, 6 |
+| regulars |  |  |
+| rental | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| repairs |  |  |
+| richcrime | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| rides |  |  |
+| roadevents |  |  |
+| roadster |  |  |
+| robbery |  |  |
+| roll |  |  |
+| route |  |  |
+| ruckus | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| scandal |  |  |
+| seasons |  |  |
+| secretary | phone page by taps; ⟨2 of its stories played⟩ | 15 |
+| secrets |  |  |
+| sem | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| shabbos |  |  |
+| sherut |  |  |
+| shops | ⟨its 2 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; every ✋ on the streets of six towns; 3 of its stories played⟩ |  |
+| shul | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| soldiers | ⟨every ✋ on the streets of six towns⟩ |  |
+| stocks | phone page by taps; ⟨1 of its stories played⟩ | 8 |
+| storefronts | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, reload in the middle, title screen in the middle; every ✋ on the streets of six towns; 1 of its stories played⟩ |  |
+| streets | ⟨every ✋ on the streets of six towns⟩ |  |
+| subway | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle⟩ |  |
+| tamper |  |  |
+| telaviv |  |  |
+| timessq |  |  |
+| together |  |  |
+| town | ⟨every ✋ on the streets of six towns⟩ |  |
+| trade | phone page by taps; first half read; ⟨2 of its stories played⟩ | 12 |
+| underworld |  |  |
+| unstuck | ⟨1 of its stories played⟩ |  |
+| usables |  |  |
+| useit | ⟨every ✋ on the streets of six towns⟩ |  |
+| vanish | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| wallst | ⟨its 5 rooms: every ✋ pressed by a player, rich, 0 coins, double taps, title screen in the middle; 1 of its stories played⟩ |  |
+| weave | ⟨1 of its stories played⟩ |  |
+| whatsnew | by taps, both ways up; ⟨1 of its stories played⟩ | 13 |
+| works | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |
+| world | ⟨every ✋ on the streets of six towns⟩ |  |
+| wrecks |  |  |
+| yacht | its rows and names; ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps; 1 of its stories played⟩ | 10 |
+| yeshiva | ⟨its room: every ✋ pressed by a player, rich, 0 coins, double taps⟩ |  |

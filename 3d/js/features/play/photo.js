@@ -14,7 +14,7 @@
 // preserveDrawingBuffer), graded, framed, downloaded as a PNG, and a small JPEG
 // thumbnail goes into the album (store("play").album, last 6).
 import * as THREE from "three";
-import { ctx, registerState, setState, addMenuItem, css, emit, on } from "../../core/ctx.js";
+import { ctx, registerState, setState, addMenuItem, css, emit, on, hook } from "../../core/ctx.js";
 import { showPauseMenu } from "../../core/screens.js";
 import { shared } from "../../core/save.js";
 import { input, glyph, rumble } from "../../input.js";
@@ -24,6 +24,7 @@ import { icon } from "../../core/icons.js";
 import { SAVE, saveSoon, sfx, stat, ALBUM_MAX, lift, clamp } from "./common.js";
 import { FILTERS, FRAMES, filterCss, applyMatrix, drawOverlay, compositeOverlay } from "./frames.js";
 import { poseTarget, posesFor, setPose, updatePose, clearPose } from "./poses.js";
+import { SEE } from "../../core/seethrough.js";
 
 const PH = {
     on: false, saved: null, t: 0, lock: 0,
@@ -203,6 +204,7 @@ function initCamera(cam) {
     cam.getWorldDirection(_dir);
     PH.lookFrom.copy(cam.position).addScaledVector(_dir, _v.length());
 }
+hook("prerender", () => { if (PH.on && PH.saved) SEE.set(PH.saved.camObj.position, PH.target); });      // (the camera rig, which isn't holding the lens now, turns it off every frame)
 function applyCamera() {
     const cam = PH.saved.camObj, T = PH.target;
     const cp = Math.cos(PH.pitch);
@@ -214,6 +216,7 @@ function applyCamera() {
     cam.up.set(0, 1, 0);
     cam.lookAt(PH.look);
     if (PH.roll) cam.rotateZ(PH.roll);
+    SEE.set(cam.position, PH.target);      // (a tree's leaves between the lens and her thin out here too: it opened inside a tree's crown on her own street, and she wasn't in the picture)
 }
 
 // ── per frame ─────────────────────────────────────────────────────────────
@@ -538,6 +541,7 @@ body.play-photo > :not(#scene):not(#screen):not(#pp-root):not(script):not(style)
   .pp-bar.cam .pp-btn.snap { width: 66px; height: 66px; order: 0; margin: 0; } .pp-bar.cam .pp-btn.snap .e { width: 54px; height: 54px; }
   .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); }
 }
+/* (with keys or a controller the panel is two rows and their letters, 190 px: the line that says how it works lay behind it) */ @media (min-aspect-ratio: 1/1) and (min-height: 421px) { body:not(.touch) .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 204px); } }
 @media (max-height: 420px) { .pp-bar.cam { flex-direction: row; gap: 14px; } .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 96px); } }
 body.tv .pp-bar.cam .pp-btn { width: 96px; font-size: 16px; } body.tv .pp-bar.cam .pp-btn .e { width: 72px; height: 72px; } body.tv .pp-bar.cam .pp-btn .e svg { width: 42px; height: 42px; }
 body.tv .pp-bar.cam .pp-btn.snap { width: 112px; height: 112px; } body.tv .pp-bar.cam .pp-btn.snap .e { width: 92px; height: 92px; }
@@ -616,7 +620,7 @@ export function refreshUI() {
         `</div><div class="pp-main">` +
         btn("album", last && last.img ? `<img src="${last.img}" alt="">` : icon("book", { size: 26 }), `Album${SAVE.album.length ? " " + SAVE.album.length : ""}`, G("pause", "Tab"), last && last.img ? "thumb" : "") +
         btn("snap", icon("camera", { size: 30 }), "", G("confirm", "Enter"), "snap", "📸 Take the photo") +
-        btn("exit", icon("check", { size: 26 }), "Done", G("back", "Esc")) +
+        btn("exit", icon("check", { size: 26 }), "Done", G("back", "Backspace")) +
         `</div>`;
 }
 on("device", () => refreshUI());

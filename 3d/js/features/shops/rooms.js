@@ -14,7 +14,7 @@ import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines, sfx } from "../interiors/fx.js";
-import { ROOMS, STOCK } from "./data.js";
+import { ROOMS, STOCK, KIT } from "./data.js";
 import { wallet } from "../../core/save.js";
 import * as kit from "./kit.js";
 import { shelf, serve } from "./goods.js";
@@ -63,6 +63,7 @@ function openMenu(rt, R, kind, focus) {
         return `${kit.punchRow(kind)}${gd ? (off.special ? `<span class="sp-today"> · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b></span>` : `<span class="sp-today"> · ⭐ today's special (${gd.icon}) is gone</span>`) : ""} · <small>🕐 ${kit.todayLine(kind)}</small>`;
     };
     return rt.runMode({
+        orbit: true,       // (a price card, not a mini-game: the lens flew 11 m back and the whole counter was a stamp on a phone)
         start() {
             // (ci/freedom: 🤏 Pocket it + 💸 pay what she owes — lift.js, the room's version: he stands between her and the door)
             const buttons = LF.buttons({ place: kind, start: gd => {
@@ -298,7 +299,7 @@ function doorPos(kind) {
     if (d < 24) { const I = ctx.interiors[DOORS[kind].def.id]; if (I && I.warm) I.warm(); }
     return d < 30 ? sp : null;      // (with its axes: the ✋ reaches across the shopfront — ci/doors)
 }
-const CLOSED_LINES = ["Closed. The chairs are on the tables. The chairs look happy.", "Closed! The sign has the hours. I'll be back. Hungry."];
+const CLOSED_LINES = KIT.shut;
 export function enterShop(kind) {
     const D0 = DOORS[kind], sp = inTown() && ctx.town.spot(D0.spot);
     if (!kit.open(kind)) { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(CLOSED_LINES), 2.6); return false; }

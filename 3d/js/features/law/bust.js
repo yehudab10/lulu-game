@@ -135,7 +135,7 @@ registerState("lawBust", {
             u.mode = "pull"; u.siren = true; u.pullD = pullDAt(ctx.car.s); u.stopS = ctx.car.s - travelDir() * 7.2;
             if (!u.car.ai) { u.car.free = true; u.car.ai = (dt, c) => driveUnit(dt, c, u); }
         }
-        flow = runFlow(f => script(f, data));
+        flow = runFlow(f => script(f, data), release);
     },
     exit(next) {
         if (flow) flow.kill();
@@ -284,7 +284,10 @@ async function script(f, data) {
             scene = tactic.scene ? tactic.scene(outcome) : pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));
         }
     }
-    for (const [who, text] of scene.lines) {
+    // (he already said why, and had her papers — data.beat: not from the top again)
+    const AGAIN = data.beat && data.beat.length ? { "Know why I pulled you over?": "And do you know what ELSE you did?", "License and registration.": "Anything to say for yourself?" } : {};
+    for (const [who, line0] of scene.lines) {
+        const text = AGAIN[line0] || line0;
         st.talking = who === "cop";
         await line(f, who, text, { auto: COP_LINE_DUR + text.length / 55 });
     }
@@ -345,14 +348,15 @@ let sflow = null, ss = null;
 export function pullOver() {
     if (ctx.state !== "playing") return false;
     const car = ctx.car;
+    const D = travelDir();              // (somebody ahead of her, going her way: down the lap too)
     let best = null, bd = 1e9;
     // (a 🎉 party's shared car can't just stop — it's a pure function of the party clock — so features/party CLAIMS it:
     // it pulls over the same way on every friend's screen; a car she already claimed counts too)
     const shared = c => !!(c.data && ((c.data.party && ctx.party && ctx.party.canClaim && ctx.party.canClaim(c)) || (c.data.partyClaim && c.data.local)));
     for (const c of ctx.traffic.cars) {
         const sh = shared(c);
-        if (c.hit || (c.immune && !sh) || (c.data && (c.data.law || (c.data.party && !sh) || (c.data.partyClaim && !sh))) || c.dir < 0) continue;
-        const gap = c.s - car.s;
+        if (c.hit || (c.immune && !sh) || (c.data && (c.data.law || (c.data.party && !sh) || (c.data.partyClaim && !sh))) || c.dir !== D) continue;
+        const gap = (c.s - car.s) * D;
         if (gap > 4 && gap < 60 && gap < bd) { bd = gap; best = c; }
     }
     if (best && best.data && best.data.party && !ctx.party.claim(best, { L: Math.max(14, best.speed * best.speed / 18), how: "stop" })) best = null;
@@ -368,25 +372,26 @@ registerState("lawStop", {
         const outcome = r < 0.35 ? "bribe" : r < 0.70 ? "jail" : r < 0.90 ? "letgo" : "runs";
         const sc = pick(COP_STOP_SCENES.filter(s => s.outcome === outcome));
         ss = { c, sc, outcome, t: 0 };
+        const D = c.dir;
         c.ai = (dt, car) => {        // the busted car drifts onto the shoulder and stops
             const pd = pullDAt(car.s);
             car.dTarget = pd;
             car.d += Math.sign(pd - car.d) * Math.min(Math.abs(pd - car.d), 2.2 * dt);
             if (!ss || ss.outcome !== "runs" || !ss.bolt) car.speed = Math.max(0, car.speed - 9 * dt);
             else car.speed = Math.min(40, car.speed + 14 * dt);
-            car.s += car.speed * dt;
+            car.s += D * car.speed * dt;
         };
         quietRoad();
         X.chirp();
         UI.header("🚨 YOU'RE THE LAW 🚨<small>Pulling them over…</small>");
-        sflow = runFlow(f => stopScript(f));
+        sflow = runFlow(f => stopScript(f), () => setState("playing"));
     },
     exit() { if (sflow) sflow.kill(); sflow = null; UI.hideAll(); restoreRoad(); if (ss && ss.c && ss.c.ai) ss.c.ai = null; ss = null; },
     update(dt, P) {
         if (!ss) return;
         ss.t += dt;
         const c = ss.c, car = ctx.car;
-        const gap = c.s - car.s;
+        const gap = (c.s - car.s) * travelDir();
         autoLulu(dt, pullDAt(car.s), gap < 9 || ss.t > 5);
         if (sflow) sflow.tick(dt, P);
     },

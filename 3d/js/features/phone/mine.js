@@ -66,7 +66,7 @@ addApp({
         }
         V.house = false;
         const house = hn ? `<button class="btn lp-row lp-thr lp-own" id="lpHouse">${tileAv("🏠", "#8E24AA")}
-            <span class="lp-tx"><b>Things for my house</b><small class="lp-one">${hn.s.bought.length} things · ${hn.near.length ? "So close: " + esc(hn.near[0].icon + " " + hn.near[0].name) + " (" + hn.near[0].have + "/" + hn.near[0].need + ")" : hn.s.sets.filter(x => x.done).length + "/" + hn.s.sets.length + " sets complete"}</small></span></button>` : "";
+            <span class="lp-tx"><b>Things for my house</b><small class="lp-one">${hn.s.bought.length} ${+hn.s.bought.length === 1 ? "thing" : "things"} · ${hn.near.length ? "So close: " + esc(hn.near[0].icon + " " + hn.near[0].name) + " (" + hn.near[0].have + "/" + hn.near[0].need + ")" : hn.s.sets.filter(x => x.done).length + "/" + hn.s.sets.length + " sets complete"}</small></span></button>` : "";
         const line = ([p, r]) => `<button class="btn lp-row lp-thr lp-own${r.badge ? " new" : ""}" data-pin="${esc(p.id)}">
             ${tileAv(r.icon, r.color || "#78909C")}<span class="lp-tx"><b>${esc(String(r.title || p.id))}</b><small class="lp-one">${esc(r.sub || "")}</small></span>${r.badge ? `<span class="lp-meta"><i class="lp-badge">${esc(r.badge)}</i></span>` : ""}</button>`;
         const hers = rows(), list = hers.map(line), more = notYet();

@@ -205,6 +205,15 @@ module.exports = {
       t.check("on-foot Lulu model (luluPerson_bouncy) is loaded for the foot feature", await t.game(`ctx.cameos.salon.hasFootModel("bouncy")`));
       await t.frames(20);
       await t.shot("car-new-hair");
+      // (ci/bugs-touch) she only looked in: "Not today", by finger, upright, and she's out with the hair she came with. There was no way out without a new one
+      if (await t.game(`ctx.state === "playing"`)) {
+        await t.page.setViewportSize({ width: 390, height: 844 }); const hair = () => t.L(`(() => { const s = JSON.parse(localStorage.luluSaveV2); return [s.luluHair, s.luluHairStyle].join(); })()`); await t.L(`import("./js/core/save.js").then(m => (m.flushShared(), true))`); const h0 = await hair();
+        await t.game(`(window.__out = 0, ctx.interiors.salon.enter({ from: "foot", exit: () => { window.__out = 1; L3.setState("playing"); } }), true)`); await t.until(`__lulu3d.state === "cameosSalon"`, "in at the door", 20000);
+        await mash(`/SILHOUETTE/.test(document.getElementById("screenCard").textContent) && !document.getElementById("screen").classList.contains("hidden")`, 40); await t.frames(12);
+        const b = await t.L(`(() => { const b = [...document.querySelectorAll(".salon-card .btn")].find(b => /Not today/.test(b.textContent)), q = b && b.getBoundingClientRect(); if (!b) return null; const x = q.x + q.width / 2, y = q.y + q.height / 2, o = document.elementFromPoint(x, y); return { x, y, top: !!o && (o === b || b.contains(o)), h: q.height }; })()`);
+        t.check("the styles have a way out: Not today", !!b && b.top && b.h >= 40, JSON.stringify(b)); await t.shot("salon-nottoday"); if (b) { await t.L(`(document.elementFromPoint(${b.x}, ${b.y}).closest("button").click(), true)`); await t.until(`window.__out === 1`, "out of the salon", 20000); t.check("…out, with the hair she came with", await hair() === h0, h0 + " → " + await hair()); }
+        await t.page.setViewportSize({ width: 960, height: 540 });
+      }
     }
 
     if (want("crash")) {
@@ -216,6 +225,9 @@ module.exports = {
       await t.until(`__lulu3d.state === "wrecked"`, "out of hearts → wrecked");
       await t.until(`__lulu3d.state === "cameosCrash"`, "the crash aftermath claims the wreck", 90000);
       t.check("the crash aftermath claims the wreck (hooks.wreck)", true);
+      await t.frames(4);
+      const lens = await t.game(`(() => { const q = ctx.car.pos.clone().project(ctx.camera); return { x: +q.x.toFixed(2), y: +q.y.toFixed(2), z: +q.z.toFixed(3) }; })()`);
+      t.check("…and the lens is on her car from the start, not up an empty road", Math.abs(lens.x) < 1 && Math.abs(lens.y) < 1 && lens.z < 1, JSON.stringify(lens));
       await t.frames(70);
       await t.shot("crash-driver");
       await t.until(`__lulu3d.ctx.cameos.crash.crashScene() && __lulu3d.ctx.cameos.crash.crashScene().slammed`, "the revenge car flattens the angry driver", 90000);

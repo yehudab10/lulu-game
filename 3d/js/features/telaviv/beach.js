@@ -18,7 +18,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { PL, toWorld, toLocal, wH } from "../town/plan.js";
-import { Parts, person, SKIN, nearOnly } from "../jerusalem/geo.js";
+import { Parts, person, SKIN, nearOnly, thin } from "../jerusalem/geo.js";
 import { Patches } from "../town/spill.js";
 import { fireTick, fireRests, fireGone, FS } from "./fire.js";
 import { solid, inTlv, herLocal } from "./index.js";
@@ -112,11 +112,11 @@ function umbrella(P, x, z, col) {
 function palm(P, x, z, k) {
     const lean = 0.08 + (k % 3) * 0.05, dir = k % 2 ? 1 : -1;
     let px = x, py = 0;
-    for (let i = 0; i < 6; i++) { P.cyl(0.2 - i * 0.012, 0.24 - i * 0.012, 1.25, px, py + 0.62, z, i % 2 ? "#8D7355" : "#7C6448", 6, { rz: -dir * lean }); px += dir * Math.sin(lean) * 1.25; py += Math.cos(lean) * 1.22; }
+    for (let i = 0; i < 6; i++) { thin(P.cyl(0.2 - i * 0.012, 0.24 - i * 0.012, 1.25, px, py + 0.62, z, i % 2 ? "#8D7355" : "#7C6448", 6, { rz: -dir * lean })); px += dir * Math.sin(lean) * 1.25; py += Math.cos(lean) * 1.22; }
     for (let f = 0; f < 8; f++) {
         const a = f * Math.PI / 4 + k, g = new THREE.BoxGeometry(0.5, 0.05, 2.6);
         g.translate(0, 0, 1.2); g.rotateX(0.5 + (f % 2) * 0.2); g.rotateY(a); g.translate(px, py + 0.2, z);
-        P.add(g, f % 2 ? "#4E8F3A" : "#3F7A2E");
+        thin(P.add(g, f % 2 ? "#4E8F3A" : "#3F7A2E"));
     }
     P.sphere(0.35, px, py - 0.05, z, "#6D5B2E", { seg: 6 });
     solid(x, z, 0.45, "tree");
@@ -343,6 +343,7 @@ function tick(dt) {
     if (B.sandMats) { const k = ((ctx.atmos && ctx.atmos.night) || 0) * 0.75; for (const m of B.sandMats) m.emissiveIntensity = k; }
     const T = TEX;
     if (T) { T.sea.offset.x = (T.sea.offset.x + dt * 0.006) % 1; T.sea.offset.y = (T.sea.offset.y + dt * 0.004) % 1; T.foam.offset.x = (T.foam.offset.x + dt * 0.01) % 1; }
+    if (ctx.life && ctx.life.sea) { const q = ctx.car.pos, l = toLocal(q.x, q.z, {}), a = B.t * 0.55, w = toWorld(l.x, BEACH.SHORE + Math.sin(a) * 1.6, {}); ctx.life.sea(w.x, w.z, Math.max(0, -Math.cos(a))); }      // (heard as the first strip runs up)
     B.foam.forEach((m, k) => { const s = Math.sin(B.t * 0.55 + k * 1.9); m.position.z = s * 1.6; m.material.opacity = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(B.t * 0.55 + k * 1.9 + 1.2)); });
     // the pairs' balls: an arc from one paddle to the other and back
     if (B.balls) {
@@ -368,6 +369,14 @@ function tick(dt) {
 // ── 🌊 swimming ──
 function F_() { return ctx.foot && ctx.foot.debug && ctx.foot.debug.F; }
 function endSwim() { B.wet = false; B.deep = false; B.slow = 1; if (B.ring) B.ring.visible = false; }
+/** How far down somebody is `past` metres into the sea (and how far she leans into the swim). */
+function sunk(past) {
+    const depth = Math.min(1.25, past * BEACH.DEPTH), bob = Math.sin(B.t * 2.4) * 0.05;
+    return depth >= BEACH.SWIM_AT ? { y: -0.67 + bob, rx: 1.05 } : { y: -depth * 0.75 + bob * 0.4, rx: 0 };
+}
+// (…her friends too: party/remote.js asks this for every walker it draws, else a friend having a swim stood on top of the water)
+const _sk = {};
+ctx.sinkAt = (x, z) => { if (!B.built || !inTlv()) return null; const past = toLocal(x, z, _sk).z - BEACH.SHORE; return past > 0.5 && Math.abs(_sk.x) < 1500 ? sunk(past) : null; };
 function swimTick(dt) {
     const F = F_(), L = herLocal();
     if (!F || !L || !F.lulu || ctx.state !== "footRun" || F.phase !== "walk") { if (B.wet) endSwim(); return; }
@@ -390,9 +399,9 @@ function swimTick(dt) {
     B.deep = deep;
     B.slow = deep ? BEACH.SWIM : 1 - (1 - BEACH.WADE) * Math.min(1, depth / BEACH.SWIM_AT);
     // her figure: sunk to the waist, then to the shoulders and pitched forward into a swim, bobbing on the swell
-    const o = F.lulu.obj, bob = Math.sin(B.t * 2.4) * 0.05;
-    if (deep) { o.rotation.x = 1.05; o.position.y = -0.62 + bob; }
-    else o.position.y = 0.05 - depth * 0.75 + bob * 0.4;
+    const o = F.lulu.obj, w = sunk(past);
+    if (deep) o.rotation.x = w.rx;
+    o.position.y = 0.05 + w.y;
     // the ring she makes on the water
     if (B.ring) { B.ring.visible = true; B.ring.position.set(o.position.x, 0.1, o.position.z); const s = 1 + 0.25 * Math.sin(B.t * 3); B.ring.scale.set(s, 1, s); }
 }

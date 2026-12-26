@@ -13,7 +13,10 @@ import { addCoins } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { toLocal, PL } from "../town/plan.js";
 
-export const SH = { force: {}, credited: new Set(), log: [], held: null };
+// (what a friend's pot has paid her already, kept for the tab: the pot stays on the friend's line for a while, and after a reload it was paid again)
+const PAID = "luluSafePaid";
+function paidBefore() { try { const a = JSON.parse(sessionStorage.getItem(PAID) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+export const SH = { force: {}, credited: new Set(paidBefore()), log: [], held: null };
 const log = (ev, d = {}) => { SH.log.push(Object.assign({ ev }, d)); if (SH.log.length > 40) SH.log.shift(); emit("safes:" + ev, d); };
 const ROOM = key => "sf:" + key;
 const OPEN_MINS = 20;
@@ -118,6 +121,7 @@ setInterval(() => {
         const q = P.peer(uid), sp = q && q.x && q.x.sp;
         if (!Array.isArray(sp) || typeof sp[0] !== "string" || !Array.isArray(sp[2]) || !sp[2].includes(P.uid) || SH.credited.has(sp[0])) continue;
         SH.credited.add(sp[0]);
+        try { sessionStorage.setItem(PAID, JSON.stringify([...SH.credited].slice(-20))); } catch (e) { /* private mode */ }
         const each = Math.max(0, Math.min(320, Math.round(+sp[1] || 0)));
         if (!each) continue;
         addCoins(each, "safe");

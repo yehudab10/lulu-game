@@ -21,7 +21,7 @@ import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { Parts, mats } from "./geo.js";
 import { solid } from "./index.js";
-import { shukState, shukShut, shukSign, ilDay } from "./clock.js";
+import { shukState, shukShut, shukSign, restSay, ilDay } from "./clock.js";
 
 // ── the data: goods, vendors, boards, lines ──────────────────────────────
 export const SHUK = {
@@ -139,8 +139,9 @@ export function buildShuk(group) {
             frame.cyl(0.2, 0.2, 3.15, x, 3.05, zf - s * 0.05, sc, 8, { rz: Math.PI / 2 });
         }
     }
-    // the counters as a wall of colliders (circles every 1.4 m along both rows: she walks the lane, not through a stall)
-    for (const s of [-1, 1]) for (let x = L.x0 + 1; x <= L.x1 - 1; x += 1.4) solid(x, L.z + s * (L.front + 0.75), 0.75, "stall");
+    // the counters as a wall of colliders (circles every 1.4 m along both rows: she walks the lane, not through a stall.
+    // r 0.8: the size from which the lens too counts a thing as a wall — a hair less and it stood behind the stall she turned her back to, nothing but boards in the picture)
+    for (const s of [-1, 1]) for (let x = L.x0 + 1; x <= L.x1 - 1; x += 1.4) { solid(x, L.z + s * (L.front + 0.8), 0.8, "stall"); solid(x, L.z + s * (L.back - 0.7), 0.8, "stall"); }      // (…and their back boards, from behind)
     // the roof: steel arches every 8 m + corrugated panels (a shallow gable at 6–7 m)
     const half = L.back + 0.4;
     for (let x = L.x0; x <= L.x1; x += 8) {
@@ -304,7 +305,7 @@ function tick(dt) {
     }
     if (inLane && !SH.near) {
         const s = SH.state, key = "in:" + s;
-        if (!SH.said[key]) { SH.said[key] = 1; lulu(pick(s === "crush" ? SHUK.crush : s === "shabbos" ? SHUK.shabbos : s === "closed" ? SHUK.closed : SHUK.enter), 3.6); }
+        if (!SH.said[key]) { SH.said[key] = 1; lulu(pick(s === "crush" ? SHUK.crush : s === "shabbos" ? SHUK.shabbos.map(restSay) : s === "closed" ? SHUK.closed : SHUK.enter), 3.6); }
     }
     SH.near = inLane;
     for (const v of SHUK.vendors) vendorTick(v, L, F, dt);
@@ -336,7 +337,7 @@ function canShop() {
 export function openVendor(id) {
     const v = SHUK.vendors.find(x => x.id === id), L = lane();
     if (!v || !L || !canShop() || cardOpen() || !ctx.foot.script) return false;
-    if (!openNow()) { lulu(pick(SHUK[shukShut()] || SHUK.closed)); return false; }
+    if (!openNow()) { lulu(restSay(pick(SHUK[shukShut()] || SHUK.closed))); return false; }
     SH.cur = id;
     const k = () => SH.K[id], ksay = t => { const kk = k(); if (kk) say(kk.p.obj, t, 2.8); };
     const lk = toWorld(v.x, L.z + v.s * (L.front + 1), {});

@@ -240,7 +240,7 @@ css("cameos", `
 @keyframes camPop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 body.tv #cameosCap .cap { font-size: 26px; padding: 12px 26px; } body.tv #cameosCap .cap.big { font-size: 40px; }
 body.tv #cameosChips .hud-chip { font-size: 22px; padding: 8px 18px; }
-@media (max-width: 600px) { #cameosCap { top: max(64px, env(safe-area-inset-top)); } #cameosCap .cap { font-size: 15px; } #cameosCap .cap.big { font-size: 22px; } }
+@media (max-width: 600px) { #cameosCap { top: max(64px, env(safe-area-inset-top), var(--under-chips, 0px)); } #cameosCap .cap { font-size: 15px; } #cameosCap .cap.big { font-size: 22px; } }
 body.cameos-panel #screen { background: none; justify-content: flex-end; align-items: center; }
 body.cameos-panel #screen .card { width: min(430px, 46vw); }
 @media (max-aspect-ratio: 1/1) { body.cameos-panel #screen { align-items: flex-end; justify-content: center; }
@@ -276,6 +276,7 @@ export function clearCaptions() { for (const t of capTimers) clearTimeout(t); ca
 export function chips(list) {
     const e = overlay("cameosChips");
     e.innerHTML = list.map(t => `<div class="hud-chip">${t}</div>`).join("");
+    document.body.style.setProperty("--under-chips", list.length ? `${Math.round(e.getBoundingClientRect().bottom + 6)}px` : "0px");      // (narrow phones: the words go under them, not behind)
 }
 /** Show a showScreen card as a side panel so the 3D scene stays visible. */
 export function sidePanel(on) { document.body.classList.toggle("cameos-panel", !!on); }

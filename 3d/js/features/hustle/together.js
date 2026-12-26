@@ -10,6 +10,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { addCoins } from "../../core/driving.js";
 import { holyNow } from "../storefronts/hours.js";
+import { offRoad } from "./jobs.js";
 
 const T = { crew: null, key: "", total: 0, clearAt: 0, driver: null, got: new Map(), was: "" };
 const PER_JOB_MAX = 5000;                            // a sanity cap on what one job's shares can add up to
@@ -19,10 +20,13 @@ const JOB_DEF = {
     getaway: { icon: "💰", title: "The Getaway for two", blurb: "One of you drives, the other keeps watch. You split the money." },
 };
 
+/** Is she still in it? A line that blinks is (20 s, as the group itself waits); one who left or went silent isn't: her half was paid to nobody. */
+const stillIn = u => { if (u === ctx.party.uid) return true; const p = ctx.party.peer(u), w = performance.now(); return !!p && !(p.left && w - p.leftAt > 20000) && w - p.lastRecv < 60000; };
 /** The pay line of a job (cab.js / delivery.js / getaway.js): → what the DRIVER keeps (the full pay when solo). */
 export function payCrew(job, pay) {
-    const crew = job && Array.isArray(job.crew) ? job.crew : null;
-    if (!crew || crew.length < 2 || !(pay > 0) || !(ctx.party && ctx.party.active) || job.crewKey !== T.key) return pay;
+    const all = job && Array.isArray(job.crew) ? job.crew : null;
+    if (!all || all.length < 2 || !(pay > 0) || !(ctx.party && ctx.party.active) || job.crewKey !== T.key) return pay;
+    const crew = all.filter(stillIn); if (crew.length < 2) return pay;
     const each = Math.floor(pay / crew.length), mine = pay - each * (crew.length - 1);
     T.total += each;
     ctx.party.setX("hc", [T.key, T.total, crew.filter(u => u !== ctx.party.uid)]);
@@ -31,6 +35,7 @@ export function payCrew(job, pay) {
 }
 
 const why = id => {
+    const town = offRoad(); if (town) return town;      // (a town switches the highway's jobs off: "Side jobs are off right now." sounded broken)
     if (!ctx.hustle || !ctx.enabled("hustle")) return "Side jobs are off right now.";
     if (ctx.hustle.job) return "Finish the job you're doing first.";
     if (holyNow()) return "Dispatch is closed today. Nobody's sending anybody anywhere.";
@@ -84,5 +89,5 @@ setInterval(() => {
         }
     } else if (T.was && q && q.x) { T.was = ""; T.driver = null; H.toast("The job is over. Nice teamwork!", "", { prio: 1 }); }
 }, 500);
-on("party:status", e => { if (!(e && e.want)) clear(); });
+on("party:status", e => { if (!(e && e.want)) { clear(); ctx.party.setX("hc", null); } });
 export const togetherDebug = () => ({ why, crew: T.crew, key: T.key, total: T.total, driver: T.driver, got: [...T.got] });

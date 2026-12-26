@@ -33,7 +33,7 @@ const spot = {
         let best = null, bd = 3.4;
         for (const uid of friends()) {
             const rc = ctx.party.remoteCar(uid), p = ctx.party.peer(uid);
-            if (!rc || !rc.shown || rc.foot || !p || (p.x && (p.x.rd || p.x.v)) || Math.abs(rc.speed) > CRAWL) continue;
+            if (!rc || !rc.shown || rc.foot || !p || (p.x && (typeof p.x.rd === "string" || p.x.v)) || Math.abs(rc.speed) > CRAWL) continue;
             const d = doorOf(rc), dist = Math.hypot(rc.x - f.x, rc.z - f.z);
             if (dist < bd) { bd = dist; best = { uid, rc, d }; }
         }

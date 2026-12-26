@@ -88,7 +88,7 @@ function banNow() {
     if (!C || !C.banned) return null;
     try {
         let b = C.banned();
-        if (!b && ctx.ipo && ctx.ipo.mine) { const m = ctx.ipo.mine(); const t = m && (m.ticker || m.t); if (t) b = C.banned(t); }
+        if (!b && ctx.ipo && ctx.ipo.listing) { const m = ctx.ipo.listing(); const t = m && (m.ticker || m.t); if (t) b = C.banned(t); }
         return b || null;
     } catch (e) { return null; }
 }

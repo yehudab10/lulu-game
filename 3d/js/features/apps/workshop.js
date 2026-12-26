@@ -33,7 +33,7 @@ const TABS = [["try", "Try"], ["steps", "Steps"], ["pip", "Pip"], ["book", "Book
 
 css("appsws", `
 .pa.pw { flex-shrink: 0; }          /* (as tall as what is in it: the tabs can only stay put inside their own box) */
-.pw-tabs { display: flex; gap: 5px; flex: none; order: -3; position: sticky; top: -7px; z-index: 3; margin: -7px -4px 0; padding: 7px 4px 6px; background: #FFF8EE; }          /* (the tabs stay put while a long page scrolls) */
+.pw-tabs { display: flex; gap: 5px; flex: none; order: -3; position: sticky; top: -7px; z-index: 3; margin: -7px -4px 0; padding: 7px 4px 6px; background: #FFF8EE; box-shadow: 0 -14px 0 #FFF8EE; }          /* (…and nothing peeks out above them: the page's own top padding is taller than 7) */          /* (the tabs stay put while a long page scrolls) */
 .lphone .btn.pw-tab { flex: 1; min-width: 0; min-height: 38px; padding: 4px 2px; border-radius: 13px; font-size: 13.5px; background: rgba(43, 27, 46, .07); color: var(--ink); box-shadow: none; }
 .lphone .btn.pw-tab.on { background: var(--pc, #2FA6A0); color: #fff; }
 .lphone .btn.pw-tab.focus { transform: none; box-shadow: 0 0 0 3px var(--pc, #2FA6A0); }
@@ -92,7 +92,22 @@ function load() {
     }
     for (const d of D.list) sync(d);
 }
-function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify({ n: D.n, list: D.list.map(d => Object.assign({ id: d.id, src: d.src, at: d.at }, d.g ? { g: d.g, gs: d.gs } : {}, d.ai ? { ai: 1 } : {}, d.fresh ? { fresh: true } : {}, d.les ? { les: d.les } : {})) })); return true; }, false); }
+/** Her drafts as they are kept (and as they ride along in a save code). */
+const pack = () => ({ n: D.n, list: D.list.map(d => Object.assign({ id: d.id, src: d.src, at: d.at }, d.g ? { g: d.g, gs: d.gs } : {}, d.ai ? { ai: 1 } : {}, d.fresh ? { fresh: true } : {}, d.les ? { les: d.les } : {})) });
+function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify(pack())); return true; }, false); }
+const titled = src => { const m = /^\s*app\s+"([^"\n]{1,30})"/m.exec(src); return m ? m[1] : ""; };
+/** 📥 A save code came in from another device: her apps from there join the ones that are here. Nothing is lost: the same app = the newer text; two
+ *  different ones under one number = the one that was here gets a new number (her phone's pictures, in the save, mean the one that came). → { old number: new } */
+function merge(v) {
+    const good = d => !!d && typeof d.src === "string" && /^my\.\d{1,6}$/.test(d.id), come = v && Array.isArray(v.list) ? v.list.filter(good) : [], moved = {}; if (!come.length) return moved;
+    const j = safe(() => JSON.parse(localStorage.getItem(TUNE.draftKey) || "null"), null), list = j && Array.isArray(j.list) ? j.list.filter(good) : []; let n = Math.max(1, (j && j.n) | 0, v.n | 0);
+    for (const d of come.concat(list)) n = Math.max(n, +d.id.slice(3) + 1);
+    for (const d of come) {
+        const k = list.findIndex(x => x.id === d.id), mine = list[k]; if (!mine) { if (!list.some(x => x.src === d.src)) list.push(d); continue; } if (mine.src === d.src) continue;
+        if (titled(mine.src) === titled(d.src)) { if ((+d.at || 0) > (+mine.at || 0)) list[k] = d; } else { list[k] = d; moved[d.id] = "my." + n; list.push(Object.assign({}, mine, { id: "my." + n++ })); }
+    }
+    safe(() => localStorage.setItem(TUNE.draftKey, JSON.stringify({ n, list }))); D.loaded = false; D.list.length = 0; return moved;
+}
 /** Room for her own apps: at least the same for everybody (never fewer than her phone did), more with a better computer; without computers it is the phone's. */
 const cap = () => (H.moved() ? Math.max(DESK_DRAFTS, H.room(), DRAFTS[H.tier()] || 0) : DRAFTS[H.tier()] || (COACH.loan && COACH.loan() ? 1 : 0));
 /** What she hears when there is no room for one more. */
@@ -433,7 +448,7 @@ function homeHtml() {
 export function init(hands) {
     H = hands;
     const WS = {
-        draw, back, homeHtml, open, create, destroy, load, write,
+        draw, back, homeHtml, open, create, destroy, load, write, pack: () => { load(); return pack(); }, merge,
         /** Her draft at a line of its text: that card in Steps (or the text itself when Steps can't read it). */
         atLine(d, ln) { open(d.id, "steps"); const m = model(d); if (!m.ok) { H.NAV.tab = "pip"; return; } let c = null; for (const y of m.cards) if (y.ln <= ln && (!c || y.ln >= c.ln)) c = y; if (c && ln > 0) H.NAV.card = c.ln; },
         /** A copy of app `id` to change (→ its page), or null when her phone is full of her own. */

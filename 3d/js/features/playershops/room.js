@@ -117,7 +117,7 @@ function build(rt) {
         rt.hot({ id: "wholesale", x: SF + 2.2, z: 1.9, r: 1.0, label: () => `📦 Wholesale boxes (${(c.friend.ws || []).length})`, action: wsBuy });
     }
     // the back room: her boxes, the oven (baking kinds), the desk + keys
-    rt.hot({ id: "stock", x: BR - 1.6, z: -0.8, r: 1.3, label: () => `📦 Look in the back room (${owner && sh ? sh.stock.length : 0} boxes)`, action: r => (owner ? stockList(r) : r.say("Lulu", "The back room's private. Even friends don't see the back room. Especially friends.", { emoji: "💁‍♀️" })) });
+    rt.hot({ id: "stock", x: BR - 1.6, z: -0.8, r: 1.3, label: () => `📦 Look in the back room (${owner && sh ? sh.stock.length : 0} ${+(owner && sh ? sh.stock.length : 0) === 1 ? "box" : "boxes"})`, action: r => (owner ? stockList(r) : r.say("Lulu", "The back room's private. Even friends don't see the back room. Especially friends.", { emoji: "💁‍♀️" })) });
     if (kind.bake) {
         B.col("oven", BR + 1.4, BR + 2.4, -D / 2, -D / 2 + 0.85);
         rt.hot({ id: "oven", x: BR + 1.9, z: -D / 2 + 1.5, r: 1.1, label: "🔥 Bake in the oven", action: r => (owner ? bakeMenu(r) : r.say("Lulu", "Don't touch the oven. It's her oven. It has feelings.", { emoji: "💁‍♀️" })) });
@@ -401,7 +401,7 @@ css("playershops-bake", `
 `);
 const STEPS = ["Mix it", "Into the oven", "Out — golden"];
 /** One bake: 3 beats; press when the marker is in the green. → stars 1–3 */
-function bakeGame() {
+function bakeGame(rt) {
     if (ROOM.bakeAuto != null) return Promise.resolve(ROOM.bakeAuto);
     return new Promise(res => {
         const el = document.createElement("div"); el.className = "ps-bake";
@@ -420,6 +420,7 @@ function bakeGame() {
         };
         const finish = () => { done = true; el.removeEventListener("pointerdown", press); el.remove(); res(Math.max(1, hits)); };
         el.addEventListener("pointerdown", press);
+        if (rt) rt.onGone(() => { done = true; el.remove(); });      // (taken out of the shop in the middle: the panel lay on the title for half a minute)
         const loop = now => {
             if (done) return;
             const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -441,7 +442,7 @@ async function bakeMenu(rt) {
     if (i < 0 || i >= ing.length) return;
     if (rt.lulu && rt.lulu.act) rt.lulu.act("reach");
     oven(true);
-    const stars = await bakeGame();
+    const stars = await bakeGame(rt);
     oven(false);
     API.bakeDone(c.id, ing[i].k, stars);
     ROOM.last = { stars };

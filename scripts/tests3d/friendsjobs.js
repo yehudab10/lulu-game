@@ -102,6 +102,7 @@ async function body(t, pages) {
   await B.frames(60);
   t.check("shares are counted once (no repeats from the running total)", (await B.game(COINS)) === b0 + 20, String(await B.game(COINS)));
   t.check("the driver's wallet didn't move (the job's own pay line adds her share)", (await A.game(COINS)) === a0);
+  t.check("the one who rode along left the group: nobody's half goes missing, the driver has it all", await A.L(`import("./js/features/hustle/together.js").then(m => m.payCrew({ crew: [__lulu3d.ctx.party.uid, "zzzzzzzz"], crewKey: m.togetherDebug().key }, 31))`) === 31);
   // ── a solo job pays in full ──
   t.check("solo (no crew) payCrew → the whole pay", await A.L(`import("./js/features/hustle/together.js").then(m => m.payCrew({ def: { id: "cab" } }, 31))`) === 31);
   // ── the job ends → shift over; no more shares ──
@@ -114,6 +115,10 @@ async function body(t, pages) {
   const off2 = await A.game(`ctx.group.offer("partners.dare")`);
   t.check("A offers 🎲 Double dare", off2 === "", off2);
   if (!await B.until(`(ctx.group.offerNow() || {}).id === "partners.dare"`, "B: the dare offer arrives", 30000)) return;
+  // The offer lasts half a minute: "Join in" must stand at the top of the page her line opens (it was behind "Show all", below eleven games).
+  const seen = await B.game(`(() => { ctx.phone.openPhone(); ctx.phone._dbg.openApp("owparty"); const app = document.getElementById("lpApp"), rows = [...app.querySelectorAll(".lp-row")]; const i = rows.findIndex(e => e.id === "msJoin"), a0 = app.closest(".lp-appbody") || app, r = i >= 0 ? rows[i].getBoundingClientRect() : null; const out = { i, y: r && Math.round(r.top - app.getBoundingClientRect().top), h: r && Math.round(r.height), H: a0.clientHeight || innerHeight }; ctx.phone.closePhone(); return out; })()`);
+  t.check("B's phone shows Join in at the top, on the screen", seen && seen.i >= 0 && seen.i <= 1 && seen.h > 20 && seen.y < seen.H, JSON.stringify(seen));
+  await A.game(`(ctx.phone.openPhone(), ctx.phone._dbg.openApp("owparty"), 1)`);
   await B.game(`ctx.group.joinOffer()`);
   // (ci/crimefix: the plan stays on the objective line — "🎲 Double dare with <partner>" — instead of a 5-second banner)
   const PLAN = `(() => { const b = document.querySelector(".pz-plan.on"); return b ? b.textContent : ""; })()`;
@@ -121,6 +126,19 @@ async function body(t, pages) {
   const ba = await A.until(`/Double dare/.test(${PLAN})`, "A: the dare briefing", 30000), bb = await B.until(`/Double dare/.test(${PLAN})`, "B: the dare briefing", 30000);
   const bt = await B.L(PLAN);
   t.check("both get the 🎲 briefing, naming the partner", ba && bb && /Kugel Kid/.test(bt), bt);
+  t.check("the job starts: nobody's phone stays up over it", await A.game(`!ctx.phone.isOpen`) && await B.game(`!ctx.phone.isOpen`));
+  // ── the bank job from the highway: a real town's bank (it was "[object Object]'s bank", and no town was ever the right one) ──
+  await A.game(`ctx.group.offer("heist.bank")`);
+  if (await B.until(`(ctx.group.offerNow() || {}).id === "heist.bank"`, "B: the bank offer arrives", 30000)) {
+    // the one who offered it sees her join on the page she has open, without touching it: "2 in" and "Go now"
+    await A.game(`(ctx.phone.openPhone(), ctx.phone._dbg.openApp("owparty"), 1)`); const PAGE = `((document.getElementById("lpApp") || {}).innerText || "").replace(/\\s+/g, " ").slice(0, 200)`;
+    const one = await A.L(PAGE); await B.game(`ctx.group.joinOffer()`);
+    const two = await A.until(`!!document.getElementById("msGo") && /2 in/.test(document.getElementById("lpApp").innerText)`, "A: her page", 15000);
+    t.check("A's open page keeps up: 2 in, Go now", /1 in/.test(one) && two, one); await A.game(`(document.getElementById("msGo").click(), 1)`);
+    await A.until(`/bank/.test((document.querySelector(".heist-chip.on small") || {}).textContent || "")`, "A: where to", 30000);
+    const said = await A.L(`(document.querySelector(".heist-chip.on small") || {}).textContent || ""`);
+    t.check("the crew is sent to Midwood's bank", /Midwood/.test(said) || await A.game(`ctx.town.active`) && /bank/.test(said) && !/object/.test(said), said);
+  }
 
 
 }

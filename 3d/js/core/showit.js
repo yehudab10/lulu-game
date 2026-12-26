@@ -135,7 +135,8 @@ export function parse(raw) {
         if (d.manner && !manner) manner = d.manner;
         return " ";
     });
-    const text = (dirs.length ? t0.replace(/\*+/g, "") : t0).replace(/[ \t]{2,}/g, " ").replace(/ *\n */g, "\n").replace(/ +([,.!?])/g, "$1").replace(/([–—])\s*[–—]/g, "$1").trim().replace(/^[,:;–—-]+\s*/u, "").replace(/\s*[,:;–—-]+$/u, "").trim();
+    // ("I'm stamping it. *STAMP*. That's …": the direction's own full stop goes with it, it used to stay behind: "stamping it.. That's")
+    const text = (dirs.length ? t0.replace(/\*+/g, "") : t0).replace(/[ \t]{2,}/g, " ").replace(/([.!?…,;:)”♪])[ \t]+[.,](?=\s|$)/g, "$1").replace(/ *\n */g, "\n").replace(/ +([,.!?])/g, "$1").replace(/([–—])\s*[–—]/g, "$1").trim().replace(/^[,:;–—-]+\s*/u, "").replace(/\s*[,:;–—-]+$/u, "").trim();
     const only = dirs.length > 0 && !/[\p{L}\p{N}]/u.test(text.replace(/[…]/g, ""));
     hit = { text: only ? "…" : text, raw: s, dirs, manner, only, has: dirs.length > 0 || text !== s };
     cache.set(s, hit);
@@ -241,10 +242,14 @@ export function stage(text, who = null, opts = {}) {
         n++;
         S.sounds++;
         try { sfxFoley(d.sound, delay); } catch (e) { /* no audio yet */ }
+        // (somebody in the room behind an open card: heard, not drawn — a sleeper's SNORE! burst over the sum she was about to sign for)
+        if (who && !who.nodeType && cardUp()) continue;
         burst(d.burst, who && !who.nodeType ? who : null, opts.el || (who && who.nodeType ? who : null), delay);
     }
     return out;
 }
+
+const cardUp = () => { const e = document.getElementById("screen"); return !!e && !e.classList.contains("hidden"); };
 
 // ── her quarter turn toward the camera (see stage) ──
 const turns = [];

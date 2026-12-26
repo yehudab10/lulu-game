@@ -178,6 +178,7 @@ module.exports = {
       t.check("✋ RETURN at the family's door", await press(`${O}.PORCH.E && ${O}.PORCH.E.phase === "done"`));
       t.check(`the family's thanks: +38 (${c0} → ${await coins()})`, (await coins()) - c0 === 38);
       t.check("…and the household hears who brought it back (crime:porch → features/homes)", (await t.L(`window.__porch.some(e => e.phase === "back")`)));
+      t.check("…and the one she knocked over gets up and goes, box or no box (he lay there for good)", await t.until(`!${OU}.PORCH.E || !${OU}.PORCH.E.p`, "he's off", 9000));
       await g(`${O}.dropPorch()`);
       // 📞 Shomrim
       await stand(22);
@@ -187,6 +188,7 @@ module.exports = {
       await g(`${O}.porchShomrim()`);
       t.check("📞 a Shomer runs him down and brings it back", await t.until(`${OU}.PORCH.E && ${OU}.PORCH.E.phase === "done"`, "the Shomer", 30000));
       t.check(`…a little thank-you (+${(await coins()) - c1})`, (await coins()) - c1 === 18);
+      t.check("…he's led away, nobody stands there frozen", await t.until(`!${OU}.PORCH.E || !${OU}.PORCH.E.p`, "led away", 9000));
       await g(`${O}.dropPorch()`);
       // let him go
       await stand(22);

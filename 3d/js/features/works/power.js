@@ -112,15 +112,17 @@ export const DONE = {
     earplugs: () => false, asleep: () => !!night(), drink: () => ["hot", "cold"].includes(FOOD.kind), pawn: () => false,
     ride: o => D().rides > (D().asked[o.id + ":r"] ?? 1e9), shells: () => (coneySave().shells | 0) >= 6, crowd: () => votes() >= 3,
 };
-export function win(o) { const p = D(), was = seated(); p.votes[o.id] = now(); saveNow(); K.sfxWin(false); emit("works:vote", { id: o.id, n: votes() }); if (!was && seated()) { K.sfxWin(true); setTimeout(() => { if (PW.L && !ctx.dialogOpen) bubble(CH[3].x, CH[3].z, POWER.seated, 6); }, 4800); } draw(); return true; }
+export function win(o, was = seated()) { const p = D(); p.votes[o.id] = now(); saveNow(); K.sfxWin(false); emit("works:vote", { id: o.id, n: votes() }); if (!was && seated()) { K.sfxWin(true); setTimeout(() => { if (PW.L && !ctx.dialogOpen) bubble(CH[3].x, CH[3].z, POWER.seated, 6); }, 4800); } draw(); return true; }
+/** A vote she paid for is hers from that moment (not after his line: the app may be shut on it). */
+async function bought(o, line, A) { const was = seated(); D().votes[o.id] = now(); saveNow(); await dlgSay(o.name, line, A); win(o, was); }
 async function ask(i) {
     const o = OLD[i], p = D(), c = CH[i], said = t => bubble(c.x, c.z, t, 5), A = { emoji: "🪑", person: PW.L && PW.L.real && PW.L.real.on ? PW.L.real.list[i] : undefined }; if (voted(o.id)) return said(pick(o.with)); const first = !p.asked[o.id]; p.asked[o.id] = 1; if (o.want === "ride" && p.asked[o.id + ":r"] == null) p.asked[o.id + ":r"] = p.rides; saveSoon();
     if (DONE[o.want](o)) { if (o.want === "drink") { lose(); FOOD.robbed = 0; } await dlgSay(o.name, o.yes, A); return void win(o); }
     const L = []; if (o.want === "earplugs") L.push([`${o.act} · ${o.cost} coins`, "buy"]); if (o.want === "pawn") L.push(["The left hand", "left"], ["The right hand", "right"]); L.push([`${POWER.slip} · ${TUNE.vote.slip} coins`, "slip"], [first ? "I'll see what I can do" : "Not now", ""]);
     const k = await choose(o.name, first ? o.no : o.again, L.map(q => q[0]), A), a = k < 0 ? "" : L[k][1]; if (!a) return;
-    if (a === "buy") { if (!K.pay(o.cost)) return said(POWER.short); await dlgSay(o.name, o.yes, A); return void win(o); }
+    if (a === "buy") { if (!K.pay(o.cost)) return said(POWER.short); return bought(o, o.yes, A); }
     if (a === "left" || a === "right") { const hit = Math.random() < 0.5; if (now() - (p.pawn || 0) < 3e5) return said(o.wait); p.pawn = now(); saveSoon(); if (hit) { await dlgSay(o.name, o.yes, A); return void win(o); } return said(pick(o.miss)); }
-    if (a === "slip") { if (!K.pay(TUNE.vote.slip)) return said(POWER.short); if (Math.random() < TUNE.vote.p) { await dlgSay(o.name, POWER.slipYes, A); return void win(o); } const other = OLD.filter(q => q !== o && voted(q.id))[0]; if (other) { delete p.votes[other.id]; saveSoon(); draw(); } return said(other ? POWER.slipLost(other.name) : pick(POWER.slipNo)); }
+    if (a === "slip") { if (!K.pay(TUNE.vote.slip)) return said(POWER.short); if (Math.random() < TUNE.vote.p) return bought(o, POWER.slipYes, A); const other = OLD.filter(q => q !== o && voted(q.id))[0]; if (other) { delete p.votes[other.id]; saveSoon(); draw(); } return said(other ? POWER.slipLost(other.name) : pick(POWER.slipNo)); }
 }
 /** How likely he is to take that walk, by who's behind her. */
 export const nerve = () => { let w = {}; try { const B = ctx.bigidea; if (B && B.on) w = B.debug.E.world("coney"); } catch (e) { /* */ } return Math.min(0.92, 0.15 + (w.rung || 0) * 0.06 + (w.fear || 0) * 0.12 + (seated() ? 0.3 : 0)); };

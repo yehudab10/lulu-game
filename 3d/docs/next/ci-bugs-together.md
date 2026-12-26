@@ -1,0 +1,253 @@
+# ci/bugs-together: bugs when two and more play together (hunter 6 of 7, from 2026-12-25 21:00 UTC)
+
+How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`), at the wrong moment, twice, at once; every fix is shown red on main's code first (a worktree) and green here.
+
+## Fixed
+| # | what a player saw | cause | check |
+|---|---|---|---|
+| 1 | After she reloaded her page, nothing she told the group arrived any more: a yes to a game, a finish, a bank job's result, a gelt | same uid, but the numbers of her reliable events began at 0 again and the leader drops numbers it has seen (`party/net.js › evNonce`) | `partyfreeze`, `friendsswitch` |
+| 2 | Whoever won a game with friends got the 20 coins again at every reload, with the old scoreboard | the last game stays in the group's state and was "finished" again (`openworld › CL.lived`) | `friendsswitch` |
+| 3 | A friend's share of a safe was paid again after a reload | what's paid was only remembered by the page (`homes/safes-shared.js`) | read + `safes3` |
+| 4 | From one group into another (▶ Join): the new friends saw no clothes, no pet, no home, no friend's name of hers until she changed something | the wire was wiped, every feature thought it had said it (`party/net.js › over`; whoever resets on `party:status` clears its own line) | `friendsswitch` |
+| 5 | "Tap to join" did nothing for the first game of a second group | the yes was remembered by number only | `friendsswitch` |
+| 6 | Two hop into one passenger seat at once: both sat in it, in each other | nobody gave way (`openworld/ride.js › rivalFor`) | `rideclash` |
+| 7 | Two hop into each other's car at once: both cars gone from every screen | the same | `rideclash` |
+| 8 | A passenger always had brown hair, and the clothes of her first ride | the seat's figure was made once (`ride.js › seatFor`) | `rideclash` |
+| 9 | A friend who had left stood there frozen for half a minute, beside the real her | her record is kept 30 – 90 s in case she's back (`party › goneFrom`) | `friendsgone` |
+| 10 | Friends who opened the same link together stood inside each other; joining somebody near metre 0 put them ahead of her | one landing spot (`openworld › joinRow`) | `friendsgone` |
+| 11 | A job for two never started after the leader changed; a job went on though whoever offered it had left | the new leader counts from 1 again (`friends/missions.js`) | `missionsagain` |
+| 12 | A robbery foiled with a friend standing by: the reward was split with her, and she never got her part | only who rammed or tackled took a share (`heist/party.js`) | `partyheist` (no check of the sum yet) |
+| 13 | A passenger was thrown out of a moving car when the driver's line blinked for half a second | the members' list drops her that instant | `friendsride`, `qafriends` |
+| 14 | "Kugel Kid left" about a friend with a username of her own | the old rider's name | read |
+| 15 | A link to a group that's over → "Host my own party" led into the old lobby and a separate run (her hearts and coins gone) | an old button nobody had moved along with the rest | `deadlink` |
+| 16 | "Play with a friend: send a link" (title, that card, 📍 Nearby) opened a group and gave her no link | only 👯 › Add a friend did both (`party › hostAndInvite`) | `deadlink` |
+| 17 | Two friends who both opened an old link waited for each other for good ("Joining the party…") | nobody led, and nobody could (`party/net.js › electHost`) | `deadlink` |
+| 18 | Wrong words: "Leave the group: you go home" (she stays where she is), "other players show up see-through" (they don't) | from before the rules changed | read |
+| 19 | A player blocked while the server couldn't be reached was blocked on that one device only, for good; an unblock made then came back | marked as sent before it was (`friends/server.js`) | `accountsfriends` (the unblock shown red on main, the block by reading) |
+| 20 | Taken in together: in the arrest scene the friend wore MY clothes | nothing said about clothes means the player's own (`law/crew.js › escortPerson`) | `crimefriends` |
+| 21 | A rich player at home who leads a game: friends saw a car in her living room, no clothes, no name | the update was longer than the relay takes, and everything went at once (`party/net.js › BULKY`) | `partyfreeze` |
+| 22 | A passenger who asked the phone to take her to another friend stood there on foot and invisible to the group, still counted as sitting in the first friend's car, with no way out | going there never let her out of the seat (`openworld/index.js › goToFriend0, warpBack`, `openworld/ride.js`) | `rideclash` |
+| 23 | The moment a friend joined, every car she had left parked vanished off the streets and from her kerb, until the group was over | the car records rested in ANY group, also when each plays on her own run; only a party game has none (`cars/index.js › gaming`) | `friendscars` |
+| 24 | Nobody ever came up to her with a big job while she was in a group | "in a group" was read as "in the middle of a game" (`bigjobs/state.js › inGame`) | `bigjobs` |
+| 25 | The investment desk was gone from the bank (and Gelt Street) while a friend was in the group | the same mistake (`finance/index.js`) | `friendscars` |
+| 26 | A robbery could be started in the middle of a party race on foot | it asked the group in a way that always failed, silently (`robbery/index.js › inParty`) | read |
+| 27 | **Two friends at the same spot didn't see each other** when one of them had driven once round the loop more (a few minutes of driving, or a reload): on the road and in town, each pointer said "15 km", though the map showed them together; a game's pin, a chase together, the car left behind: all a lap away | positions were sent in plain world metres and every lap lies 15 km further on (only strangers were placed by the town's own frame). A friend's update is now moved onto my lap as it comes in (`party/laps.js`, `party/net.js › onMyLap`, `party/index.js › setFrame`) | `partylaps`, `friendslaps` |
+| 28 | After a reload her first wave wasn't seen | it had the number friends had heard already (`party/emotes.js › ME.seq`) | read |
+| 29 | One hiccup of a phone's connection (a second) ended Cops & Robbers for everybody, dropped her from a game that was starting, ended a chase together, took back a job she had offered | the list of who's there dropped her that instant (`party/net.js › members`, 4.5 s now; "X left" comes after 5) | `gamesfair` |
+| 30 | Cop tag called off early: "You were the cop the least, you win!" for the one who had been the cop all along, 0 s for everybody | only Hot Kugel counted the running turn (`openworld/index.js › endGameNow`) | `gamesfair` |
+| 31 | The others left in the middle of Hot Kugel or Cop tag: the last one was told to bump somebody until the clock ran out | nobody left to pass it to wasn't an end (`openworld/games.js`) | `gamesfair` |
+| 32 | A link to a group that's full (8), opened in the middle of a run: her run was thrown away and she stood on the title | leaving a group she never was in went the title's way (`party/index.js › noRoom, onOwnRun`) | `friendsfull` |
+| 33 | A cab, a delivery or a getaway for two after the friend had left: half of every fare was paid to nobody | the crew was counted as it had started (`hustle/together.js › stillIn`) | `friendsjobs` |
+| 34 | **She starts a group, sends the link from another app, and her phone loads the game again: "No party called ABCD", and the link she has just sent is dead** (the same for whoever comes back when all the others are gone) | a page that comes back to its own group found nobody and took it for a wrong code; now it leads the group again (`party/net.js › remember, electHost`) | `friendsreload` |
+| 35 | A reload more than a quarter of an hour after she had joined took her out of the group | the time was written down once, when she joined (`party/net.js › remember`) | read |
+| 36 | She came by a friend's link and left the group: the next reload took her straight back in | the link stayed in the address (`party/index.js › dropLink`) | `friendsreload` |
+| 37 | In a bar, a shul, a hospital, a school, a court: whoever was inside already when the group started never saw the friend who came in after her, nor the friend her | which copy of a room she is in goes by its door, written down only while a group was on (`together/index.js › DOOR`) | `roomjoinlate` |
+| 38 | **A friend's invitation to a game: "tap to join", and the tap only put the invitation away** (the same for "tap to start now", and for the friends' line that opens 👯) | every line up there is put away the moment a finger touches it, before the tap itself (`hud.js › objective`: a line whose own tap does something says so with the class `tap`) | `gamesfair` |
+| 39 | "Ride with" a friend who was walking: she sat in nothing, with the driving controls, until she was put out somewhere | nobody asked whether there is a car (`openworld/ride.js › startRide`) | `rideclash` |
+| 40 | "A friend joined": never her name | the name came a line after the news (`party/net.js › player`) | `partyfreeze` |
+| 41 | Her friend code, and the 4 letters of a group, in pale yellow on cream: hardly to be read; the box to type in grey on grey | colors from when the phone was dark (`friends/ui.js`) | looked at |
+| 42 | A race nobody finished: "Nobody made it!", and a trophy and a silver medal in the list | the place alone decided (`openworld/apps.js`) | looked at |
+| 43 | The crew bank job started from the highway: "Head to [object Object]'s bank", and at no bank did it go on. Nobody could play it unless it was started in a town | `ctx.town.home` is `{ town, exitS }`, taken for a name (`heist/crew.js › jobTown`); a town without a bank sent them nowhere too | `friendsjobs` |
+| 44 | A friend offers a job, her line opens Friends, and "Join in" is behind "Show all", under eleven games (it lasts half a minute) | missions stood below the games (`openworld/apps.js`) | `friendsjobs` |
+| 45 | Whoever offered a job or a game read "1 in · 30 s" for ever; "Go now" never came, and the page stayed up over the job when it began | the page was drawn once (`openworld/apps.js › keepUp`, `friends/missions.js › begin`) | `friendsjobs` |
+| 46 | A job for two from a town: "Side jobs are off right now." (it only wants the highway) | the wrong reason (`hustle/together.js`) | played |
+| 47 | "Run the same stop sign or speed trap…" ran off the left edge of an upright phone (the bank crew's line too) | one line that never wrapped (`partners/missions.js`, `heist/common.js`) | looked at |
+| 48 | With friends, the Hatzalah / Shomrim car of a town stood still in the street for the rest of the evening after somebody left the town at the wrong moment | it steered by a town that was already gone, and its driver switched off after the error (`openworld/index.js › townLoops`) | random play |
+| 49 | "Your first game with friends +50" for starting a photo hunt all alone, even stopped at once | every game counted, also with one player (`openworld/index.js › enterGame`) | `openworld` |
+| 50 | In the middle of a race or a chase with friends: Ima calls and turns the steering round, texts, an old grudge, a payphone job | they all asked `ctx.multiplayer.inRace`, which nothing had answered since the old race room went (`openworld/index.js`) | `gamesfair` |
+| 51 | The King Dovid's doorman never heard that she had slept in the TKA suite | he waited for an event nobody sends (`ilhotel/index.js`) | read |
+| 52 | A friend who lay down in a bed stood upright in the mattress; up on a balcony she stood on the floor below, through the wall | friends only got her place, her facing and five poses (`together/rooms.js › offFloor`). Found by trying every ✋ of 97 rooms and comparing | `roomjoinlate` |
+
+## Suspicions, not a bug or not reproduced
+- A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
+- Two friends who own the same home, with the world-wide registry off: whoever says the earlier date keeps it, on her word. Only then, and the coins come back. Left as it is.
+
+- **Rests while a friend is in the group, on purpose or left over? For the owner to decide, not changed:** people who come up to talk (`connect/talk.js`), the
+  knock at the door (`connect/door.js`), how the street sees her (`react`), the pushers of Coney (`ruckus`, written down), the federal agents (`feds`, written
+  down), the music van of the seasons, "ask inside" at the bakery and the pizza shop (`earn/shifts.js`), Bigshot's fry line and shop (`bigshot`).
+
+## Every feature: played how, when, what was found
+| feature | played |
+|---|---|
+| abroad | |
+| accounts | |
+| adspend | |
+| airport | |
+| alive | |
+| animals | |
+| apps | |
+| appschool | |
+| arcade | |
+| arrivals | |
+| artblock | |
+| atmos | |
+| bank | |
+| banter | |
+| bigidea | |
+| bigjobs | with a friend in the group 12-25; #24 (the jobs themselves: not yet) |
+| bigshot | |
+| bossnap | |
+| broadway | |
+| bugreport | |
+| bunker | |
+| buzz | |
+| calm | |
+| cameos | |
+| cameras | |
+| campus | |
+| carcare | |
+| cardoors | |
+| careers | |
+| cars | 2 pages 12-25: her parked cars while a friend is there, changing cars; #23 |
+| casino | |
+| chopper | |
+| cinema | |
+| cityhall | |
+| clothes | |
+| coach | |
+| comedy | |
+| community | |
+| computer | |
+| coney | |
+| coneypark | |
+| connect | |
+| corporate | |
+| crime | |
+| deadsea | |
+| dealers | |
+| decor | |
+| dina | |
+| dinner | |
+| dmv | |
+| drlulu | |
+| dualsense | |
+| earn | |
+| estate | |
+| evil | |
+| exits | |
+| family | |
+| farm | |
+| fedprison | |
+| feds | |
+| feel | |
+| finance | the desk in the bank with a friend there; #25 |
+| foot | |
+| fresh | |
+| friends | 2–3 pages 12-25: list, join, jobs for two, blocks, a first-time player by link; #11, #19, #34–36 |
+| fuel | |
+| gala | |
+| gallery | |
+| garage | |
+| gone | |
+| goodfor | |
+| guys | |
+| hands | read 12-25 (join, let go, leaving a group); its two-page test; one small leftover cleared |
+| heist | read: the crew's job, a robbery together; tests bankcrew, partyheist; #12 |
+| highlife | |
+| highwaylook | |
+| homes | |
+| horizon | |
+| hotel | |
+| houseitems | |
+| hungry | |
+| hustle | read: jobs for two; #33 |
+| ilbeach | |
+| ilhotel | |
+| ilstreet | |
+| iltrouble | |
+| impound | |
+| install | |
+| insure | |
+| interiors | |
+| ipo | |
+| jerusalem | |
+| jewels | |
+| journey | |
+| km101 | |
+| kugel | |
+| landlady | |
+| landmarks | |
+| lanes | |
+| latelulu | |
+| law | |
+| life | |
+| looktest | |
+| lottery | |
+| lulu | |
+| manhattan | |
+| market | |
+| memory | |
+| meta | |
+| misrad | |
+| missing | |
+| moves | |
+| multiplayer | 2–3 pages 12-25: EVERYONE beside a group, leaving a group; #9 |
+| native | |
+| netping | read; nothing |
+| nozoom | |
+| onegame | |
+| oneinch | |
+| onpaper | |
+| openworld | 3 pages 12-25: games, joining, rides, 390x844 and 844x390 pictures; #2, #5–8, #10, #22, #30, #31 |
+| outwork | |
+| parking | |
+| partners | |
+| party | 2–4 pages 12-25: links, codes, reloads, leader changes, standing still; a relay that is gone for 8 / 40 / 110 s, a full group, a phone that reloads; #1, #4, #9, #15–17, #21, #27–29, #32, #34–36 |
+| perks | |
+| pets | |
+| phone | |
+| phonestore | |
+| pins | |
+| places | |
+| play | |
+| playershops | |
+| power | |
+| props | |
+| purpose | |
+| qtrain | |
+| react | |
+| realestate | |
+| regulars | |
+| rental | |
+| repairs | |
+| richcrime | |
+| rides | |
+| roadevents | |
+| roadster | |
+| robbery | read: when it may start; #26 |
+| roll | |
+| route | |
+| ruckus | |
+| scandal | |
+| seasons | |
+| secretary | |
+| secrets | |
+| sem | |
+| shabbos | |
+| sherut | |
+| shops | |
+| shul | |
+| soldiers | |
+| stocks | |
+| storefronts | |
+| streets | |
+| subway | |
+| tamper | |
+| telaviv | |
+| timessq | |
+| together | 2–3 pages 12-25: rooms, doors, pointers (tests), rides; #6–8 |
+| town | |
+| trade | |
+| underworld | |
+| unstuck | |
+| usables | |
+| useit | |
+| vanish | |
+| wallst | |
+| weave | |
+| whatsnew | |
+| works | |
+| world | |
+| wrecks | |
+| yacht | |
+| yeshiva | |

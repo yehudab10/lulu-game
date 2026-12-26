@@ -70,6 +70,8 @@ module.exports = {
     if (await t.until(`!!__interiors.room.mode && __lulu3d.ctx.arcade.debug.V.cabs.roller0.game`, "at Roll-a-Latke", 20000)) {
       t.check("a game costs its credits (4), not coins", await g(`ctx.arcade.card === 51`) && await coins() === c1);
       await t.frames(20);
+      { const v = JSON.parse(await g(`(() => { const h = document.querySelector("#arcBoard .how"); return JSON.stringify({ said: h.textContent, cap: !!h.querySelector(".glyph"), out: [...document.querySelectorAll("#arcBoard .cell")].filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.textContent) }); })()`));
+        t.check("the scoreboard's line shows its key caps, not their code, and every number and label stays in its box", /step away/.test(v.said) && !/[<>]/.test(v.said) && v.cap && !v.out.length, JSON.stringify(v)); }
       await t.shot("roller");
       const holds = [16, 15, 17, 14, 16, 15, 18, 13, 16];
       for (let i = 0; i < 9; i++) {
@@ -274,8 +276,11 @@ module.exports = {
       await t.tap(0);
       t.check("…and in she goes", await t.until(inArcade, "in through the door", 60000));
       await t.frames(10);
-      await g(`(__interiors.room.leave(), true)`);
-      await t.until(`__lulu3d.state === "footRun"`, "back out on Avenue M", 30000);
+      // (off to the title screen in the middle of a game: the machine's look stayed on the page, and on a phone the stick and the pedals with it)
+      await g(`(ctx.arcade.debug.S.credits += 20, ${D}.use("roller0"), true)`);
+      const at = await t.until(`document.body.classList.contains("arcade-play")`, "at the machine", 20000);
+      await g(`(L3.setState("title"), true)`); await t.frames(5);
+      t.check("the title screen in the middle of a game: nothing of the machine stays on the page", at && !(await t.L(`document.body.classList.contains("arcade-play")`)));
     }
     await g(`(${D}.A.force.open = null, true)`);
   },

@@ -177,6 +177,10 @@ module.exports = {
     await t.until(`__lulu3d.ctx.foot.phase === "hotwire"`, "she sidles up and the hotwire challenge opens", 30000);
     t.check("hotwire slider is on screen", await t.L(`!document.querySelector("#footHot").classList.contains("hidden")`));
     await t.shot("hotwire");
+    // (changed her mind: the stick walks her off, no alarm, the car stays; ✋ again brings the slider back)
+    await t.stick(0, 0); await t.frames(3); await t.stick(0, 1); const off = await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "the stick walks her away from the car", 3000); await t.stick(0, 0);
+    t.check("…the slider's gone, no alarm", off && await t.game(`document.querySelector("#footHot").classList.contains("hidden") && !ctx.foot.debug.F.parked.some(p => p.busted)`));
+    await t.frames(4); await t.tap(0); await t.until(`__lulu3d.ctx.foot.phase === "hotwire"`, "…and she can change it back", 30000);
     await t.game(`ctx.foot.force.hotwire = true`);
     await t.tap(0); await t.tap(0);
     if (await t.until(`__lulu3d.state === "playing"`, "two clean pins → she drives off in it", 30000)) {
@@ -188,6 +192,10 @@ module.exports = {
       await t.shot("borrowed-cop-car");
     }
     await t.game(`ctx.foot.force.hotwire = null`);
+    // "Lulu's eyes" in a closed body (a van, a truck): outside it, never a black wall; in a low car where they always were; her own car keeps its own
+    { const at = {}; for (const k of ["sedan", "van", "truck"]) { await t.game(`(ctx.foot.dropRide(), ctx.foot.drive({ vtype: "car", key: "${k}", colors: null, x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h, how: "car" }), true)`); await t.frames(4); at[k] = await t.game(`ctx.foot.shellEye`); }
+      t.check("her eyes: usual place in a sedan, in front of the bodywork in a van and a truck", at.sedan === null && !!at.van && at.van[1] > 1 && !!at.truck && at.truck[1] > 3, JSON.stringify(at));
+      await t.game(`(ctx.foot.dropRide(), true)`); t.check("…and her own car asks nobody", await t.game(`ctx.foot.shellEye === undefined`)); }
 
     // ── a wreck that left the car spun sideways: she still climbs out ONCE, framed from the road ──
     await t.L(EXIT_PROBE);
@@ -262,6 +270,12 @@ module.exports = {
       await t.game(`(ctx.foot.chasing && ctx.foot.dropChase(), true)`);
       await t.until(`!__lulu3d.ctx.foot.chasing`, "the chase over", 12000);
     }
+
+    // ── her own gestures in street scenes, and the stars of a BONK (both were asked for by a name that didn't exist) ──
+    t.check("ctx.foot.lulu is her, and she can act", await t.game(`!!ctx.foot.lulu && ctx.foot.lulu === ctx.foot.person && typeof ctx.foot.lulu.act === "function"`));
+    await t.game(`ctx.foot.stars(ctx.foot.obj, 0.6)`);
+    t.check("a bonk: stars over her head", await t.game(`!!ctx.foot.obj.getObjectByName("lungeStars")`));
+    t.check("…gone again", await t.until(`!__lulu3d.ctx.foot.obj.getObjectByName("lungeStars")`, "no stars", 4000));
 
     // ── out of hearts on foot → a KNOCK-OUT: she sits up and walks it off (no game over; ER forced off) ──
     await t.until(`__lulu3d.state === "footRun"`, "walking again before the last test", 240000);

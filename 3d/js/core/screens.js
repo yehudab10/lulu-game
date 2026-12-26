@@ -284,7 +284,7 @@ addMenuItem("title", { id: "play", order: 5, group: "play", label: () => `▶ PL
 addMenuItem("title", { id: "skin", order: 32, group: "garage", short: "Car", label: () => `🚗 Car: ${SKINS[ctx.car.skinKey].name}`,
     pic: () => { const k = SKINS[ctx.car.skinKey]; return `<span class="t-car" style="--p:${k.light}">${icon("car", { size: 40, a: k.body, b: "#cfeaff" })}</span>`; },
     sub: () => { const n = ownedSkins().length, m = ownedSkins(true).length;
-        return n > 1 ? (m > 1 ? `You have ${n} cars. ${glyph("confirm")} to switch.` : `You have ${n} cars — the others aren't at home (📱 🗺️ Map)`) : "Buy more at Uncle Refael's in town"; }, action: cycleSkin });
+        return n > 1 ? (m > 1 ? `You have ${n} cars. Switch to the next one.` : `You have ${n} cars — the others aren't at home (📱 🗺️ Map)`) : "Buy more at Uncle Refael's in town"; }, action: cycleSkin });
 addMenuItem("title", { id: "controls", order: 86, group: "more", label: "🎮 Controls", action: () => showControls(() => showTitle(true)) });
 addMenuItem("title", { id: "settings", order: 80, group: "more", label: "⚙️ Settings", sub: "Sound, graphics and the screen", action: () => showSettings(() => showTitle(true)) });
 addMenuItem("title", { id: "back2d", order: 99, group: "more", short: "Classic 2D", label: "🕹️ Classic 2D", sub: "The original game, with the same coins and cars", action: () => { location.href = "../classic.html"; } });
@@ -448,6 +448,12 @@ const QUALITY = ["auto", "high", "medium", "low"];
 const TV = ["auto", "on", "off"];
 const CHATTER = ["chatty", "normal", "quiet"];
 const cap = s => s[0].toUpperCase() + s.slice(1);
+/** A setting another feature added ("📍 Name <b>ON</b> <small>what it is</small>") laid out like ours: the name and what it is on the left, the value on the right. */
+export function settingRow(label) {
+    const h = String(label), v = /<b[\s>][\s\S]*?<\/b>/.exec(h);
+    if (/^\s*<span>/.test(h)) return h;
+    return v ? `<span>${(h.slice(0, v.index) + h.slice(v.index + v[0].length)).trim()}</span>${v[0]}` : `<span>${h}</span>`;
+}
 export function showSettings(back, focusId = null) {
     const S = save3d.settings;
     // (ci/phoneui: an ON / OFF setting shows a switch — the word stays in the text for screen readers + tests)
@@ -469,7 +475,7 @@ export function showSettings(back, focusId = null) {
         ${row("steer", "🛞 Steering", Math.round(S.steerSens * 100) + "%")}
         ${row("invert", "🔃 Invert look", S.invertLook ? "ON" : "OFF")}
         ${row("lookSens", "🎥 Look speed", Math.round((S.lookSens || 1) * 100) + "%")}
-        ${menuItems("settings").map(i => `<button class="btn alt setting nav" id="set_x_${i.id}">${i.label}</button>`).join("")}
+        ${menuItems("settings").map(i => `<button class="btn alt setting nav" id="set_x_${i.id}">${settingRow(i.label)}</button>`).join("")}
         <button class="btn alt setting nav" id="set_controls"><span>🎮 Button guide</span><b>›</b></button>
     </div>`;
     const card = H.showScreen(html, [{ label: `Done ${glyph("back")}`, action: () => back() }], { onBack: () => back(), focus: focusId || (H.screenOpen() && H.screenCard().querySelector(".settings") ? H.currentFocus() : 0), wide: true, cls: "settings-card" });
@@ -502,6 +508,7 @@ export function applyUiSettings() {
 
 // ── pause overlay ────────────────────────────────────────────────────────
 let pauseFocus = null, padLost = false;
+let under = null;      // (the state whose own card lies under the pause menu: hud.js › stashScreen)
 export function pause() {
     const def = ctx.states[ctx.state];
     if (ctx.paused || !def || !(def.pausable || ctx.pauseHatch)) return;     // (pauseHatch: features/unstuck — a hung scene)
@@ -511,12 +518,14 @@ export function pause() {
     A.updateEngine(0, 0, 0, 0, false, false);
     A.duckMusic(0.12);
     ui("open");
+    under = null; if (H.screenOpen()) { H.stashScreen(); under = ctx.state; }
     showPauseMenu();
     emit("pause", { paused: true });
 }
 export function resume() {
     if (!ctx.paused) return;
-    H.hideScreen();
+    if (!(under && under === ctx.state && H.unstashScreen())) H.hideScreen();
+    under = null;
     ctx.paused = false;
     padLost = false;
     ui("close");

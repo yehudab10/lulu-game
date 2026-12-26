@@ -11,7 +11,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { defineInterior, pick, pool } from "../interiors/engine.js";
 import { rooms, movingBoxes, W, D } from "./rooms.js";
-import { VIEWING, MINE, PATTER, TENANTS } from "./data.js";
+import { VIEWING, MINE, PATTER, TENANTS, does } from "./data.js";
 import { realtorOf } from "./office.js";
 import { TYPES as HOUSE_TYPES } from "../homes/types.js";
 import { S } from "./registry.js";
@@ -44,7 +44,7 @@ export function nameHouse(rec, mode, owner = null) {
     HOUSE_DEF.title = mode === "owner" ? `🔑 ${rec.address.toUpperCase()} — YOURS` : mode === "visit" ? `🏠 ${String(owner).toUpperCase()}'S PLACE` : `🪧 FOR SALE — ${rec.address.toUpperCase()}`;
     HOUSE_DEF.tagline = mode === "owner" ? "home sweet (empty) home" : mode === "visit" ? `${rec.address} · friends over 👯` : `${rec.label} · ${fmt(API ? API.valueOf(rec) : rec.price)} 💰`;
     const r = mode === "owner" && rec && S.rent[rec.id], tn = r && r.tenant != null ? TENANTS[r.tenant % TENANTS.length] : null;
-    if (tn) { HOUSE_DEF.title = `🔑 ${rec.address.toUpperCase()}`; HOUSE_DEF.tagline = `${tn.name.replace(/ \(.*/, "")} lives here`; HOUSE_DEF.short = "your tenant's house"; }
+    if (tn) { HOUSE_DEF.title = `🔑 ${rec.address.toUpperCase()}`; HOUSE_DEF.tagline = `${tn.name.replace(/ \(.*/, "")} ${does(tn, "lives", "live")} here`; HOUSE_DEF.short = "your tenant's house"; }
     if (ctx.interiors.realestateHouse) ctx.interiors.realestateHouse.name = HOUSE_DEF.name;
 }
 
@@ -106,7 +106,7 @@ function build(rt) {
         // her FIRST own home: the pieces she'd picked at Ima's go up here by themselves, free (ci/moveout — roadmap 23)
         if (!visit && !tn && rec && !S.decor[rec.id] && ctx.moveout && ctx.moveout.seed && ctx.moveout.seed(rec.id, S.decor)) saveSoon();
         // decorations she placed here (features/decor's catalogue + props; the room is decor's size)
-        // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rd)
+        // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rdc)
         const fdc = visit && rec ? friendDecor(rec.id) : null;
         for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) show(rt, id, o); }
         // 🕹️ (features/arcade) the mini cabinet she won for her shelf PLAYS — its ✋ and its little screen are the arcade's

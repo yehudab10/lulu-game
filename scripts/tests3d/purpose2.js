@@ -120,6 +120,8 @@ module.exports = {
       const R = `__interiors.room`;
       const ids = await g(`${R}.hots.map(h => h.id).join(",")`);
       t.check(`dressed: the door opens — the simcha's own room (${ids})`, /purpose:host/.test(ids) && /purpose:food/.test(ids) && /purpose:bubbe/.test(ids) && (await t.L(`__door.slice(-1)[0]`)) === true);
+      const at = await g(`(() => { const r = window.__interiors.room, l = r.lulu.obj.position, d = r.spots.door; return Math.hypot(l.x - d.x, l.z - d.z); })()`);
+      t.check(`she comes in by the door, not in the wall between the two rooms (${at.toFixed(1)} m)`, at < 1.5);
       t.check("a scrapbook stat, once a simcha", (await g(`${SD}.W.been`)) !== been0);
       const useHot = async id => { await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === ${JSON.stringify(id)}); rt.use(h); return true; })()`); await t.frames(60); const d = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); await closeAll(); return d; };
       const host = await useHot("purpose:host");
