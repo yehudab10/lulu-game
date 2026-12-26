@@ -88,6 +88,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 55. Whoever speaks right at a wall, a shelf or a curtain had a picture of that WALL for a face in the dialogue box. In rooms the portrait takes the side of the face that is clear, and cuts what is left in front of it (`core/portrait.js › clearSide`); check in `icons`.
 56. Paint & Pray gave her the wheel back while the lens behind her still stood inside the booth's roof: a second of purple wall, no car. She rolls 7 m further first, and "FRESH PAINT" shows when she has the wheel (`streets/paint.js`; upright + sideways; check in `streets`).
 57. Two cars impounded in two towns: once the first was fetched, the Map's pin stayed at the EMPTY lot. It moves to the other town (`impound/index.js › chipTick`; check in `impoundfix`).
+58. Two payments were booked as paid, then somebody talked, and only THEN came the coins: closing the page on his last words lost them for good (a Misrad errand, the last chapter of a regular's story). The coins come first now (`misrad/chair.js`, `regulars/index.js`). Closing a hurt regular's question with ✕ no longer counts as the wrong name.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
