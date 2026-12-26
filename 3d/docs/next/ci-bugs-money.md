@@ -102,6 +102,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 69. **Signs on posts read in a mirror from behind** ("LETOH AKT" from the hotel's own door): the hotel's, the coach stop's two, a street's directory, the market stands', the cameras', the tunnel's toll boards, Mordy's board, the photo man's sign, the flags, the yacht's plate, the banner behind the little plane. New `core/twoway.js › readBoth(material)` turns the picture round on the back.
 70. On Shabbos the landlord behind every FOR LEASE sign signed a lease or sold her the building; he does no business on a holy day (`playershops/index.js`; check in `playershops`). (The lots, the realtor, Bling Bay and the lanes: hunter 3's list, 18.)
 71. **The pet store on a phone held upright: she pays for the wash and sees a brown plank** (the lens stood inside the wall of tanks beside the tub), and a post stood before the vet's table. Straight on now (`pets/store/layout.js`; looked at; check in `petstore`).
+72. Robbing somebody set off two red lines on top of each other ("SCORCHING — the street's talking" and "A cop's after you — RUN!"): a line that rises over her head keeps off the news lines (`foot/bubbles.js › news`; check in `sweeplogic2`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
