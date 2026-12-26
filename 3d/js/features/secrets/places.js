@@ -208,7 +208,7 @@ function open(w) {
 function shedCols(p) {
     const w = ctx.world, J = PLACES.jfk, out = [];
     if (!w || !w.road || !w.chunks) return null;
-    const put = (lx, lz, r) => out.push({ x: p.x + p.ux * lx + p.nx * lz, z: p.z + p.uz * lx + p.nz * lz, r, kind: "house" });
+    const put = (lx, lz, r) => out.push({ x: p.x + p.ux * lx + p.nx * lz, z: p.z + p.uz * lx + p.nz * lz, r, kind: "house", tall: true });          // (tall: a wall for the lens too)
     for (let x = -J.w / 2 + 0.8; x <= J.w / 2 - 0.8; x += 1.4) { put(x, -J.d + 0.5, 0.8); if (Math.abs(x) > 2.2) put(x, -0.3, 0.6); }
     for (let z = -J.d + 0.8; z <= -0.6; z += 1.4) { put(-J.w / 2 + 0.4, z, 0.7); put(J.w / 2 - 0.4, z, 0.7); }
     const n = w.road.nearest(p.x, p.z, ctx.airport && ctx.airport.planned ? ctx.airport.planned.s + 330 : undefined, {});

@@ -194,11 +194,11 @@ export function buildChunk(R, chunk, world, s0, s1) {
     const w = addMerged(chunk, walk, MT.walk); if (w) w.castShadow = false;
 
     // colliders
-    for (const [u, d, r] of R.colliders) {
+    for (const [u, d, r, tall] of R.colliders) {
         const s = E + u;
         if (s < s0 || s >= s1) continue;
         road.point(s, d, _p);
-        chunk.addCollider({ x: _p.x, z: _p.z, r, kind: "prop" });
+        chunk.addCollider({ x: _p.x, z: _p.z, r, kind: "prop", tall: !!tall });
     }
     // props (merged): models must be loaded — else they come in when they are
     if (MODELS.every(k => models[k])) buildProps(R, chunk, s0, s1);
