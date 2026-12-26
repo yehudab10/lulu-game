@@ -87,7 +87,7 @@ export function nameCard(tier, price, start = "") {
         card.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => { inp.value = b.dataset.t; show(); SND.tone(520, 0.05, "triangle", 0.05); H.setFocus("ynUse"); }));
         inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); use(); } if (e.key === "Escape") inp.blur(); }); inp.addEventListener("click", () => inp.focus()); inp.addEventListener("input", show); show();
         BK.card = { use, input: inp, close: () => done(null) };
-        ctx.foot.script({ update(dt, P) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#ynStern")) { open = false; res(null); return false; } H.menuInput(P); return true; } });
+        ctx.foot.script({ update(dt, P) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#ynStern")) { open = false; res(null); return false; } H.menuInput(P); return true; }, abort() { if (open) { open = false; if (H.screenOpen() && H.screenCard().querySelector("#ynStern")) H.hideScreen(); res(null); } } });      // (the title screen with the card up: he never talked again)
     });
 }
 Object.assign(ctx.yacht.debug, { BK, table, take, nameCard, paintStern });

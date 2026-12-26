@@ -162,7 +162,7 @@ export function openTabletCard(focus) {
         act: () => chargerHere(),
     });
     openCard({ title: "⚡ Tushla Motors", head: id => headHtml(id), tiles, focus: focus || EV_IDS.find(k => !owns("car", k)) || "schlep" });
-    return ctx.foot.script({ update(dt, P) { return cardTick(P); } });
+    return ctx.foot.script({ update(dt, P) { return cardTick(P); }, abort() { if (cardOpen()) closeCard(true); } });
 }
 function buyHere(k) {
     const c = EV_CARS[k];

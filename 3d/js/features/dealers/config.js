@@ -182,7 +182,7 @@ export function openConfig(id) {
     Object.assign(CF, { open: true, id, cfg: cfgOf(id), schlep: false, armed: false, msg: "", post: pick(ZEV.posts) });
     paint("tsl-m-" + id);
     CF.log.push({ ev: "open", id });
-    return ctx.foot.script({ update(dt, P) { if (!CF.open) return false; if (!H.screenOpen() || !H.screenCard().querySelector(".tsl")) { CF.open = false; preview(null); return false; } H.menuInput(P); return CF.open; } });
+    return ctx.foot.script({ update(dt, P) { if (!CF.open) return false; if (!H.screenOpen() || !H.screenCard().querySelector(".tsl")) { CF.open = false; preview(null); return false; } H.menuInput(P); return CF.open; }, abort() { if (H.screenOpen() && H.screenCard().querySelector(".tsl")) close(); else if (CF.open) { CF.open = CF.armed = false; preview(null); } } });
 }
 /** features/bank: Tushla Credit on the car's price (the options + the subscription stay cash) — the 2nd term, or null. */
 function finQ(id = CF.id) {

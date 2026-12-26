@@ -202,7 +202,7 @@ export function openStand() {
         ta.addEventListener("focus", () => setTimeout(fit, 60)); ta.addEventListener("blur", () => setTimeout(fit, 60));
         ta.addEventListener("click", () => ta.focus());
         KN.input = ta;
-        if (!ctx.foot.script({ update(dt, Pd) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#knTa")) { open = false; KN.writing = false; res(null); return false; } if (document.activeElement !== ta) H.menuInput(Pd); return open; } })) { open = false; KN.writing = false; H.hideScreen(); res(null); }
+        if (!ctx.foot.script({ update(dt, Pd) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#knTa")) { open = false; KN.writing = false; res(null); return false; } if (document.activeElement !== ta) H.menuInput(Pd); return open; }, abort() { if (H.screenOpen() && H.screenCard().querySelector("#knTa")) done(null); else if (open) { open = false; KN.writing = false; res(null); } } })) { open = false; KN.writing = false; H.hideScreen(); res(null); }
     });
 }
 /** She takes the slip (text "" = blank): folds it, holds it. */

@@ -357,7 +357,7 @@ function journal(P, text) {
         let open = true;
         const close = () => { if (!open) return; open = false; H.hideScreen(); res(); };
         H.showScreen(`<h2>The dinner journal</h2>${journalHtml(P, text)}`, [{ label: `Continue ${glyph("confirm")}`, id: "pqJournalOk", action: close }], { onBack: close, cls: "pq-card", focus: 0 });
-        ctx.foot.script({ update(dt, Pd) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector(".pq-journal")) { open = false; res(); return false; } H.menuInput(Pd); return open; } });
+        ctx.foot.script({ update(dt, Pd) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector(".pq-journal")) { open = false; res(); return false; } H.menuInput(Pd); return open; }, abort() { if (H.screenOpen() && H.screenCard().querySelector(".pq-journal")) close(); else if (open) { open = false; res(); } } });
     });
 }
 
@@ -394,7 +394,7 @@ export function dedicationCard(P, price, start = "") {
         inp.addEventListener("input", show);
         show();
         CARD.use = use; CARD.input = inp; CARD.close = () => done(null);
-        ctx.foot.script({ update(dt, Pd) { if (seq !== CARD.seq || !CARD.open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#pqPrev")) { CARD.open = false; res(null); return false; } H.menuInput(Pd); return true; } });
+        ctx.foot.script({ update(dt, Pd) { if (seq !== CARD.seq || !CARD.open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#pqPrev")) { CARD.open = false; res(null); return false; } H.menuInput(Pd); return true; }, abort() { if (H.screenOpen() && H.screenCard().querySelector("#pqPrev")) done(null); else if (seq === CARD.seq && CARD.open) { CARD.open = false; res(null); } } });
     });
 }
 
