@@ -440,7 +440,7 @@ function pumpToasts() {
         if (w.prio >= 2 && !EARNED.test(w.text) && !SPENT.test(w.text)) ui("toast");      // (money has the wallet's own sound)
         popSrc(t.el, w.src);
         paintToast(t);
-        el.toasts.appendChild(t.el);
+        el.toasts.appendChild(t.el); toastsClear();
         NT.toasts.push(t);
     }
 }
@@ -963,10 +963,13 @@ export function fitHud() {
     keepClear(s("left"), TOPS);
     keepClear(s("right"), TOPS.concat("#slot-left > *"));
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
+    toastsClear();
     keepClear(el.padHint, BOTTOM, -1);
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
 }
+/** The news lines step down under a banner (a phone held sideways: both have the middle, and "COMBO ×1.5" was read through "NEW MOVE: DODGE ROLL!"). */
+function toastsClear() { if (el.toasts.childElementCount || +el.toasts.dataset.fitDy) keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)"]); }
 /** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
 const DOCK_MIN = 150;
 /** A phone held SIDEWAYS, on foot: the ✋ pill docks on the bottom row, right beside the ✋ button it's about, between it and

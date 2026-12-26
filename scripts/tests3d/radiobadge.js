@@ -23,5 +23,12 @@ module.exports = {
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20);
     const spot = await t.L(`(async () => { const H = await import("./js/hud.js"), b0 = document.getElementById("unstuckPause"); if (!b0) return null; const b = b0.cloneNode(true); b.className = "round-btn on"; document.body.appendChild(b); const p = document.getElementById("phoneBtn"), d = p.style.display; p.style.display = "none"; const f0 = __lulu3d.frames; while (__lulu3d.frames < f0 + 40) await new Promise(r => requestAnimationFrame(r)); const q = b.getBoundingClientRect(), s = H.bubbleSpot(innerWidth - 90, 50, 170, 42); b.remove(); p.style.display = d; return { btn: [q.top, q.bottom], top: s.y - 42 }; })()`);
     t.check("a bubble stands under the stand-in ❚❚, not behind it", !!spot && spot.btn[1] > 20 && spot.top >= spot.btn[1] && spot.top < 70, JSON.stringify(spot));
+    // (≤ 12 px: the banner's own bounce as it comes and goes)
+    // a news line and a banner at once, sideways: both have the middle of the glass, and one was read through the other
+    for (const [w, h] of [[844, 390], [667, 375], [390, 844]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(20);
+      await t.L(`import("./js/hud.js").then(H => (H.toast("🔗 COMBO ×1.5 · +258 · and a long line of news behind it", "", { merge: false }), 1))`); await t.frames(3);
+      await t.L(`import("./js/hud.js").then(H => (H.banner("<b>NEW MOVE: DODGE ROLL!</b><small>Practice it: Moves, in your Scrapbook</small>"), 1))`);
+      const seen = []; for (let i = 0; i < 9; i++) { await t.frames(6); const q = await t.L(`(() => { const b = document.getElementById("banner"), T = [...document.querySelectorAll("#toasts .toast")].filter(e => e.offsetWidth); if (!b.offsetWidth || !T.length) return null; const a = b.getBoundingClientRect(); return T.map(e => { const r = e.getBoundingClientRect(); return [Math.round(Math.min(a.right, r.right) - Math.max(a.left, r.left)), Math.round(Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top))]; }); })()`); if (q) seen.push(q); }
+      t.check(`${w}×${h}: a news line never lies on a banner`, seen.length >= 2 && seen.every(q => q.every(([x, y]) => x <= 1 || y <= 12)) && seen.filter(q => q.every(([x, y]) => x <= 1 || y <= 1)).length >= seen.length / 2, JSON.stringify(seen)); await t.frames(150); }
   },
 };
