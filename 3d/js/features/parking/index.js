@@ -169,7 +169,7 @@ function markCourse() {
     if (!c) {
         const R = ((ctx.exits && ctx.exits.rests) || []).filter(r => r.s > car.s - 150).sort((a, b) => a.s - b.s)[0];
         if (R) c = CO.courseAt(R.s);
-        if (c) H.toast(`🅿️ The Parking Challenge is at the ${R.name} rest area — pull up to the attendant`, "gold");
+        if (c) H.toast(`🅿️ The Parking Challenge is at ${R.name} — pull up to the attendant`, "gold");
         else { H.toast("🅿️ Every rest area has a Parking Challenge — pull in at the next one", "gold"); return false; }
     } else H.toast("🅿️ Drive into the START box by the attendant", "gold");
     S.mark = c;

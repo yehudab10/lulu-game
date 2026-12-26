@@ -204,6 +204,11 @@ module.exports = {
       await t.tap(0);
       await t.frames(30);
       t.check("the realtor hurries up the sidewalk + her pitch", (await dlg()).open && (await evs(/realestate:view/)).length === 1);
+      await t.frames(50);
+      const see = await g(`(() => { const c = ctx.camera, me = ctx.foot.pos, a = { x: c.position.x, y: c.position.y, z: c.position.z }, v = c.position.clone().set(me.x, 1.2, me.z).project(c); return { block: ctx.cam.lineBlock(a, { x: me.x, y: 1.3, z: me.z }), at: [+v.x.toFixed(2), +v.y.toFixed(2)], hemi: ctx.lights.hemi.intensity, night: ctx.atmos && ctx.atmos.night }; })()`);
+      // (leaves on the way to her are cut open round her — core/seethrough.js, held on HER: she's seen. A single tree counts 1.5 – 1.6; a car is 1 and is NOT cut)
+      const cut = await t.L(`import("./js/core/seethrough.js").then(m => { const d = m.SEE.debug, p = __lulu3d.ctx.foot.pos; return !!d.on && Math.hypot(d.b[0] - p.x, d.b[2] - p.z) < 0.9; })`);
+      t.check("…and she is in the picture, no tree before the lens", (see.block < 1 || see.block >= 1.5 && see.block < 1.7 && cut) && Math.abs(see.at[0]) < 0.95 && Math.abs(see.at[1]) < 0.95, JSON.stringify(see));
       await t.shot("viewing-lawn");
       const o = await toChoice();
       t.check("…then: look inside / buy / a mortgage / not today", o.length === 4 && /Look inside/.test(o[0]) && /Buy it/.test(o[1]), o.join(" | "));

@@ -233,6 +233,8 @@ async function business(rt, r, o) {
 /** The exam passed: hired now, or the licence's wait (a reference skips it). */
 async function licence(rt, r, o, ex) {
     const t = now(), who = (o && o.name) || r.home.who;
+    // (a phone's clock put back since the exam: never a longer wait than the job has, and none at a job without one — its desk has no words for it and said nothing at all)
+    ex.ready = Math.min(ex.ready, t + (r.licenceWait || 0) * DAY);
     if (ex.ready > t && !reference()) { await rt.say(who, r.L.wait(Math.ceil((ex.ready - t) / DAY)), o); return false; }
     if (ex.ready > t) { ex.ready = t; await rt.say(who, r.L.refSkip, o); }
     if (!hire(r.id)) return true;

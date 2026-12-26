@@ -14,16 +14,24 @@ import { emit } from "./ctx.js";
 const KEY3D = "lulu3dSave";
 const KEY2D = "luluSaveV2";
 
+// (a phone that doesn't store — cookies blocked, a full storage: what couldn't be written is kept here and read back from here, until a
+//  write goes through again. Coins she earned were gone a second later, and what she bought cost nothing.)
+const last = {}, held = {};
+function textOf(key) {
+    if (held[key]) return last[key];
+    try { return (last[key] = localStorage.getItem(key)); } catch (e) { return last[key] || null; }
+}
 function readJSON(key) {
     try {
-        const raw = localStorage.getItem(key);
+        const raw = textOf(key);
         if (!raw) return null;
         let o; try { o = JSON.parse(raw); } catch (e) { localStorage.setItem(key + "_bad", raw); return null; }     // (unreadable: kept aside, never just written over)
         return o && typeof o === "object" && !Array.isArray(o) ? o : null;
     } catch (e) { return null; }
 }
 function writeJSON(key, obj) {
-    try { localStorage.setItem(key, JSON.stringify(obj)); return true; } catch (e) { return false; }
+    last[key] = JSON.stringify(obj);
+    try { localStorage.setItem(key, last[key]); held[key] = false; return true; } catch (e) { held[key] = true; return false; }
 }
 
 // ── 3D save ───────────────────────────────────────────────────────────────
@@ -65,6 +73,7 @@ if (document.hidden || document.prerendering) {
 let dirty = false;
 export function saveNow() {
     if (!ownSave()) return;
+    if (held[KEY2D]) writeJSON(KEY2D, readJSON(KEY2D) || {});
     dirty = false; const s = JSON.stringify(save3d);
     try { localStorage.setItem(KEY3D, s); } catch (e) { if (!saveNow.full) { saveNow.full = true; console.error("[save] the 3D save doesn't fit any more:", s.length, String(e && e.name)); } }
 }
@@ -89,7 +98,7 @@ export const shared = {
     get() { return readJSON(KEY2D) || {}; },
     /** The same, only to LOOK at, for what is asked every frame: parsed again only when it was written since. Never change it, never keep it. */
     peek() {
-        let raw = null; try { raw = localStorage.getItem(KEY2D); } catch (e) { /* no storage */ }
+        const raw = textOf(KEY2D);
         if (raw !== seenRaw || !seen) { seen = readJSON(KEY2D) || {}; seenRaw = raw; }
         return seen;
     },

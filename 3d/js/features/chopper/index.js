@@ -45,7 +45,7 @@ const TO = { midwood: "lakewood", lakewood: "midwood" };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 export const live = () => SWITCH.on && !dina() && ctx.enabled("chopper");
 const shut = () => (C.force.shut != null ? C.force.shut : holyNow());
-const storm = () => { if (C.force.storm != null) return C.force.storm; const w = ctx.atmos && ctx.atmos.weather; const r = typeof w === "function" ? w() : w; return !!(r && r.rain > 0.55); };
+const storm = () => { if (C.force.storm != null) return C.force.storm; try { const w = ctx.atmos.info().weather; return !!(w && w.rain > 0.55); } catch (e) { return false; } };          // (ctx.atmos.weather is only a word, "rain": asked for its strength it never rained)
 const footF = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
 const say = (o, t, s = 3.6) => { try { if (o && t) ctx.foot.say(o, t, s, { own: true }); } catch (e) { /* not on foot */ } };
 
@@ -165,7 +165,7 @@ hook("tick", dt => {
 
 // ── his business ──
 function refuse() {
-    if ((ctx.law && ctx.law.chasing) || (footF() && footF().chase)) return L.chased; if (storm()) return pick(L.storm); return "";
+    if ((ctx.law && ctx.law.chasing) || (footF() && footF().chase)) return L.chased; if (!(C.site && C.site.kind === "deck") && storm()) return pick(L.storm); return "";          // (out at sea he takes her home in any weather)
 }
 /** The price in a row: hers flies for the fuel. */
 const lab = (id, t) => t.replace(/· \d+ coins$/, `· ${Own.cost(S, id)} coins`);

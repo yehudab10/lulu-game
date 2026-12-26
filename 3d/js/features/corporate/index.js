@@ -398,7 +398,7 @@ async function readFile(rt) {
     const co = CUR.co, row = COMPANIES[co], b = books(co), bossIn = !!inNow(co, "boss");
     const lines = [`📁 "${row.short.toUpperCase()} — PRIVATE." Income ${b.income.toLocaleString()} a day, costs ${b.costs.toLocaleString()}. Reputation ${b.rep}. A sticky note: "Ask about the printer. AGAIN."`];
     if (!isStaff()) lines.push(`Another sticky note: "Front desk — hire someone who can find 22-B."`);
-    await rt.say("📁 The file", lines.join(" "), {});
+    await rt.say("📁 The file", lines.join(" "), { emoji: "📁" });
     emit("corp:file", { co, seen: bossIn });
     log("file", { co, bossIn });
     if (bossIn && !rt.disposed) {

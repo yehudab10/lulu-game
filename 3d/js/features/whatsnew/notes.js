@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-26 ──
     { id: "schlepx", date: "2026-12-26", kind: "big", emoji: "🚀", title: "Lulu goes to space", where: "hw:space",
       text: "There's a rocket across the highway from a cow. Get a job there, or a seat. Go up. Look out of the window. Then call Ima, she's worried." },
+    { id: "sit-up-straight", date: "2026-12-26", kind: "small", emoji: "🍽️", title: "People sit ON the chairs",
+      text: "Not in them. Not through them. Also: pausing at the wrong second no longer pauses you forever. We're sorry about the salon." },
     { id: "move-over", date: "2026-12-26", kind: "small", emoji: "🪑", title: "Move over",
       text: "Sit down next to a friend. A bench holds three now. Before, you sat inside each other. Nobody wants to talk about it." },
     { id: "there-you-are", date: "2026-12-26", kind: "small", emoji: "👯", title: "There you are!",

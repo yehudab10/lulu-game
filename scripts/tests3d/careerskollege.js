@@ -100,6 +100,7 @@ module.exports = {
       if (!went) await g(`(${KD}.enterNow(), true)`);
       if (!await inHall()) return;
       await t.frames(SHOTS ? 60 : 10);
+      { const far = await require("../lib/reach.js")(t); t.check("she can walk to every ✋ in it, and it is offered there", far.length === 0, far.join(" · ")); }
       const P = await g(`(() => { const rt = ${R}; return { people: rt.people.map(p => p.id).join(), hots: rt.hots.map(h => h.id).join(), seated: rt.people.filter(p => /^mate/.test(p.id) && p.pose && p.pose.sit).length, screen: rt.data.screen.mesh.visible }; })()`);
       t.check(`its own hall: the Registrar at her counter, seven classmates seated, a seat for her, the screen rolled up — ${JSON.stringify(P)}`, /registrar/.test(P.people) && P.seated === 7 && /registrar/.test(P.hots) && /seat/.test(P.hots) && !P.screen);
       t.check("…and Midwood is still there around it (a room the town hosts: walking in doesn't send her back to the highway)", await g(`ctx.town.active && ctx.town.id === "midwood"`));
