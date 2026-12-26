@@ -135,7 +135,7 @@ body.lulu-interior #stickZone span { visibility: hidden; }
   white-space: nowrap; transition: opacity .6s; }
 .int-hint.gone { opacity: 0; }
 .int-meter { background: rgba(43,27,46,.82); color: #fff; border-radius: 16px; padding: 6px 14px; font-weight: 700; font-size: 15px; text-align: center; }
-.int-meter .bar { margin-top: 5px; height: 7px; width: 150px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+.int-meter .bar { margin-top: 5px; height: 7px; width: 150px; max-width: 100%; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
 .int-meter .bar i { display: block; height: 100%; background: linear-gradient(90deg, #FFD740, #FF4081); }
 .int-beat { width: 64px; height: 64px; border-radius: 50%; border: 5px solid #FFD740; display: flex; align-items: center; justify-content: center;
   font-size: 26px; font-weight: 700; color: #fff; background: rgba(43,27,46,.6); }
@@ -1208,7 +1208,7 @@ export class Room {
         this.updateCamera(dt, false);
         this.bubbles.update(dt);
         // (ci/artpass: the room's name plaque docks away from the room's signs / boards — the TKA lobby's split-flap board)
-        try { H.roomSignClear(this.bubbles.obstacles().signs); } catch (e) { /* no camera yet */ }      // (the plaque + the objective line keep off them)
+        try { const ob = this.bubbles.obstacles(), L = this.lulu && this.lulu.obj; H.roomSignClear(ob.signs, ob.heads.find(h => h.o === L)); } catch (e) { /* no camera yet */ }      // (the plaque + the objective line keep off them)
     }
 
     /** ci/doors stage 2: walking out through the room's door = leaving (no question, no fade). */

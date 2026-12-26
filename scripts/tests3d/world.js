@@ -82,6 +82,8 @@ module.exports = {
     t.check("Cruise starts on foot at home", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.places.home.depart().live`, "home start", 4000));
     await t.frames(20);
     await t.shot("home-start");
+    const hl = await t.L(`import("./js/input.js").then(m => { const c = __lulu3d.ctx, dev = d => { m.input.device = d; m.input.onDeviceChange(d); return String(c.G.hint || ""); }, was = m.input.device, r = [String(c.G.hint || ""), dev("touch"), dev(was)]; return r; })`);
+    t.check("a finger instead of the controller: the help line about the stick and the button goes, and comes back with the controller", /hop in/.test(hl[0]) && !hl[1] && hl[2] === hl[0], JSON.stringify(hl));
     t.check("✋ GET IN → her car", await g(`ctx.foot.debug.getIn()`));
     if (!await t.until(`__lulu3d.state === "worldPullOut"`, "the driveway pull-out", 4000)) return;
     await t.hold(7, 1);

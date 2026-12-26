@@ -943,10 +943,10 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
 /* …and at 320 px (a small iPhone, or any iPhone on "Display Zoom: Larger") the pedals and ROLL step aside too: REVERSE lay on a third of the stick */
 @media (max-aspect-ratio: 1/1) and (max-width: 350px) {
     body.touch .pedals { right: 10px; gap: 8px; }
-    .tsub-tab .ie { display: none; }          /* ("Scrap…") */
     body.touch .tbtn.pedal { width: 80px; padding: 0 4px; } body.touch .tbtn.brake { width: 72px; } body.touch .tbtn.brake.rev { font-size: 11.5px; letter-spacing: 0; }
     body.touch #footPad { right: 10px; gap: 8px; } body.touch #tJump { width: 86px; height: 86px; } body.touch #tRoll { width: 58px; height: 58px; }
 }
+@media (max-aspect-ratio: 1/1) and (max-width: 380px) { .tsub-tab .ie { display: none; } }          /* ("Scrapbo…" up to 375 px: many a phone is 360) */
 /* a controller / keyboard on a phone held upright (no touch layout): the touch-portrait arrangement — the pills in a
    row (two once the score is long), the trip bar full width under them, the chips under that, a compact speedo. The
    desktop column of pills ran into the trip label, and the bottom prompt + hint sat on the big speedo. */
