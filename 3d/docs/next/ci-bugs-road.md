@@ -46,6 +46,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 39 | A loose ♂ stood in Fabio's lines at the salon beside the drawn icon (and wherever an icon is joined with ♂ / ♀) | swapped as one (`core/icons.js`; check in `icons`) |
 | 40 | Story, upright phone: Heshy and Avigail talk to her at the roadside and nobody saw them: both stood off the sides of the picture | over her shoulder: she, they and Avigail's smoking car are in it (`journey/story.js`; check in `journey`) |
 | 41 | Story: Ima's and Avigail's lines beside her car ran off the edge of an upright screen ("Two hands on the") | the bubble slides over so the line is whole (`journey/story.js`) |
+| 42 | Driving a borrowed police car she pulls somebody over, and the car she stopped was never in the picture: the scene looked backwards, at nothing | from behind her cruiser on to the car in front (`law/bust.js`; check in `rides`, upright and sideways) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -71,11 +72,11 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | arcade | not yet |
 | arrivals | not yet |
 | artblock | not yet |
-| atmos | by eye: night rain, noon fog, night snow, dusk rain, up and down the lap: played, nothing wrong |
+| atmos | by eye: night rain, noon fog, night snow, dusk rain, up and down the lap: played, nothing wrong; 2026-12-26: weather + hours, picture by picture: nothing wrong |
 | bank | not yet |
 | banter | not yet |
 | bigidea | not yet |
-| bigjobs | not yet |
+| bigjobs | 2026-12-26: its getaway tests + pictures: nothing wrong |
 | bigshot | not yet |
 | bossnap | not yet |
 | broadway | not yet |
@@ -83,11 +84,11 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | bunker | not yet |
 | buzz | not yet |
 | calm | not yet |
-| cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22 |
+| cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22; 2026-12-26: picture by picture (salon, ER, porch): 39 |
 | cameras | driven past on Ocean Parkway, twice in her own car (a ticket each time) and once in a stranger's (a flash, no ticket): nothing wrong. The ladder after it only read |
 | campus | not yet |
 | carcare | by hand on a Tuesday: the wash, the body shop, tires, the muffler, Gas & Gossip: in, one Back, out; three crashes = three dents: played, nothing wrong |
-| cardoors | not yet |
+| cardoors | 2026-12-26: its tests + pictures: nothing wrong |
 | careers | not yet |
 | cars | by hand with the impound: 11 |
 | casino | not yet |
@@ -103,9 +104,9 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | coneypark | not yet |
 | connect | not yet |
 | corporate | not yet |
-| crime | not yet |
+| crime | 2026-12-26: pictures: nothing wrong |
 | deadsea | not yet |
-| dealers | self-driving, cruise, test drive by hand: 9, 15 |
+| dealers | self-driving, cruise, test drive by hand: 9, 15; 2026-12-26: cards, tablet, showroom: nothing wrong |
 | decor | not yet |
 | dina | not yet |
 | dinner | not yet |
@@ -115,27 +116,27 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | earn | not yet |
 | estate | not yet |
 | evil | not yet |
-| exits | Mendel, rest areas by hand: 14 |
+| exits | Mendel, rest areas by hand: 14; 2026-12-26: picture by picture by day + night: nothing wrong |
 | family | not yet |
 | farm | not yet |
 | fedprison | not yet |
 | feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office, the box, the marshals, the audit: looked at picture by picture on an upright phone: 34, 35 |
-| feel | not yet |
+| feel | 2026-12-26: 35 |
 | finance | not yet |
-| foot | out and in at 20 awkward spots: 19 |
+| foot | out and in at 20 awkward spots: 19; 2026-12-26: pictures: nothing wrong |
 | fresh | not yet |
 | friends | not yet |
 | fuel | by hand (dry, reverse, borrowed, can, pumps twice, warrant) + robot: 1-5, 12 |
 | gala | not yet |
 | gallery | not yet |
-| garage | cars left, swapped, borrowed, a reload at each step (Midwood, the far shoulder): 27 |
+| garage | cars left, swapped, borrowed, a reload at each step (Midwood, the far shoulder): 27; 2026-12-26: missiles, shield, spray, picture by picture: nothing wrong |
 | gone | not yet |
 | goodfor | not yet |
 | guys | not yet |
 | hands | not yet |
 | heist | not yet |
 | highlife | not yet |
-| highwaylook | not yet |
+| highwaylook | 2026-12-26: its test: nothing wrong |
 | homes | not yet |
 | horizon | not yet |
 | hotel | not yet |
@@ -153,12 +154,12 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | ipo | not yet |
 | jerusalem | not yet |
 | jewels | not yet |
-| journey | not yet |
+| journey | 2026-12-26: story whole, picture by picture upright: 40, 41 |
 | km101 | not yet |
 | kugel | not yet |
 | landlady | not yet |
-| landmarks | not yet |
-| lanes | not yet |
+| landmarks | 2026-12-26: its test + pictures: nothing wrong |
+| lanes | 2026-12-26: bowling, picture by picture upright: nothing wrong |
 | latelulu | not yet |
 | law | by hand in chases, court and jail on an upright phone, four reloads in the cell (same charges, same bail) + robot: 10, 25 |
 | life | not yet |
@@ -171,7 +172,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | meta | not yet |
 | misrad | not yet |
 | missing | not yet |
-| moves | draft and drift with the autopilot: 9 |
+| moves | draft and drift with the autopilot: 9; 2026-12-26: every move, picture by picture: nothing wrong |
 | multiplayer | not yet |
 | native | not yet |
 | netping | not yet |
@@ -200,13 +201,13 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | realestate | not yet |
 | regulars | not yet |
 | rental | not yet |
-| repairs | not yet |
+| repairs | 2026-12-26: its test + pictures: nothing wrong |
 | richcrime | not yet |
-| rides | every vehicle by hand (in, trick, out, in, wreck): played, nothing wrong |
-| roadevents | every event by hand with an ill-timed get-out, crash, chase or call: played, nothing wrong |
+| rides | every vehicle by hand (in, trick, out, in, wreck): played, nothing wrong; 2026-12-26: 42 |
+| roadevents | every event by hand with an ill-timed get-out, crash, chase or call: played, nothing wrong; 2026-12-26: every event, picture by picture: 38 |
 | roadster | by hand, 15 flights at random spots up and down the lap: 21, otherwise nothing wrong |
 | robbery | not yet |
-| roll | not yet |
+| roll | 2026-12-26: its two tests + pictures: nothing wrong |
 | route | asked for spots with and without a warrant: 24 |
 | ruckus | not yet |
 | scandal | not yet |
@@ -221,14 +222,14 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | soldiers | not yet |
 | stocks | not yet |
 | storefronts | not yet |
-| streets | by hand (paint booth in a chase with a pause, flat, chop shop): 13, 17 |
+| streets | by hand (paint booth in a chase with a pause, flat, chop shop): 13, 17; 2026-12-26: picture by picture: 36, 37 |
 | subway | not yet |
-| tamper | by hand: the hold let go, paused, a chase in the middle of it, a reload with three things messed with: played, nothing wrong |
+| tamper | by hand: the hold let go, paused, a chase in the middle of it, a reload with three things messed with: played, nothing wrong; 2026-12-26: picture by picture: nothing wrong |
 | telaviv | not yet |
 | timessq | not yet |
 | together | not yet |
 | town | not yet |
-| trade | not yet |
+| trade | 2026-12-26: market, customs, Pinter, picture by picture both ways: nothing wrong |
 | underworld | by hand, jobs both ways: 7 |
 | unstuck | not yet |
 | usables | not yet |
@@ -238,7 +239,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | weave | not yet |
 | whatsnew | not yet |
 | works | not yet |
-| world | the map's doors with a warrant: 16 |
-| wrecks | not yet |
+| world | the map's doors with a warrant: 16; 2026-12-26: title in every size + holiday pictures: nothing wrong |
+| wrecks | 2026-12-26: picture by picture: nothing wrong |
 | yacht | not yet |
 | yeshiva | not yet |
