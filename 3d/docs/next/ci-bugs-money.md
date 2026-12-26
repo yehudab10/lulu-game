@@ -72,6 +72,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 - Shomrim "the geese are after me" closes the phone at once when help is already on the way: the line about it is said right after.
 - The reload sweep: 214 saves from the middle of 51 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail). Then 97 rooms, in and out: the music returns, no error, nothing left on the screen; and 30 days of bills with zero coins and everything owned: never below zero, she plays on.
 - A black or orange slab over a dining table, for a moment, while a guest at supper (picture test, sideways): the software renderer cuts the big floor box under the camera wrongly. It comes and goes with a hair of camera movement, rays hit nothing there, and hiding any one piece doesn't remove it. Not the game as far as I can prove here.
+- Her computer "doesn't open again" after Close: only when Close is tapped twice within a frame and it is asked for in the same instant (about 60 times by finger); the
+  next press always opens it.
+- The shops take a little less than the tag says: that is the perk (😎), never more than the tag.
 - The save grows nowhere without a limit (every list that is only added to was looked up).
 - Two tabs: the newest owns the save, the old one says so.
 
