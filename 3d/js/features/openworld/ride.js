@@ -217,7 +217,9 @@ hook("update", (dt, P) => {
     H.prompt(`${glyph("interact")} 🚪 Hop out`);
     hideCar(true);
     if (p && E.zoneOfPeer(p) !== E.zone()) {             // they took the exit: come along
-        if (crossWith(p)) { rlog("cross"); RIDE.lost = 0; roll(dt); return; }
+        // (only beside the town's line. A driver who left it another way — she caught up with somebody, a game took her along — is far off, and the town took her
+        //  passenger back in the next moment: out and in on every frame for good, alone in the seat. Then she is brought after her, below)
+        const again = ctx.time - (RIDE.crossT != null ? RIDE.crossT : -9) < 2; if (!again && crossWith(p)) { RIDE.crossT = ctx.time; rlog("cross"); RIDE.lost = 0; roll(dt); return; }
         roll(dt);
         RIDE.lost += dt;
         // (the town on this screen is still building at its interchange: keep rolling with the driver a while longer — a
