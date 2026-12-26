@@ -62,7 +62,7 @@ function driversHtml() {
     if (!near.length) html += `<p class="lp-note">${online ? "Nobody near you right now. When somebody is, you'll see them on the road." : "Play online is off, so it's just you out here."}</p>`;
     const clock = M._debug.clock;
     for (const p of near.slice(0, 4)) {
-        const rec = p.rec && clock - p.rec.at < 120 ? ` · 🎉 a record: ${Math.round(p.rec.score).toLocaleString()}` : "";   // (never a pop-up: ci/calm)
+        const rec = p.rec && clock - p.rec.at < 120 ? ` · 🎉 a record: ${Math.round(p.rec.score).toLocaleString("en-US")}` : "";   // (never a pop-up: ci/calm)
         const fr = ctx.friends && ctx.friends.ui ? ctx.friends.ui.driverNote(p.id) : "";          // (features/friends: ➕ ask a driver — a line here, never a pop-up)
         html += row("owN_" + esc(p.id), p.m === 1 ? "🚶‍♀️" : "👻", esc(p.name), (p.m === 1 ? "on foot" : "driving") + rec + (fr ? " · " + fr : ""), mi(d2({ x: p.ws, z: p.wd })), false, ` data-drv="${esc(p.id)}" data-nm="${esc(p.name)}"`);
     }

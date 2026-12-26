@@ -421,7 +421,7 @@ function setupCast(e) {
     updateChips(e);
 }
 function updateChips(e) {
-    chips([`<span class="coin"></span> <b>${wallet.coins.toLocaleString()}</b>`, `🏥 visit #${e.visits}`]);
+    chips([`<span class="coin"></span> <b>${wallet.coins.toLocaleString("en-US")}</b>`, `🏥 visit #${e.visits}`]);
 }
 
 /** A bedside visitor walks in from behind the curtain. */

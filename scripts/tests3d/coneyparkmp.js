@@ -56,7 +56,9 @@ function make(friends, second = false) {
       const wide = await A.L(`(() => { const c = __lulu3d.ctx.camera; let g = null; __eachGhost((id, p, x) => { if (x.tag && x.obj.visible) g = x; }); if (!g) return 9; const V = c.position.constructor, d = g.tag.getWorldPosition(new V()).distanceTo(c.getWorldPosition(new V())); return g.tag.scale.x / (2 * d * Math.tan(c.fov * Math.PI / 360) * c.aspect); })()`);
       t.check(`her name in the next seat isn't the whole screen (${wide.toFixed(2)} of its width)`, wide < 0.95);
     }
-    t.check("her hands up are seen on the other screen", await A.until(code, "hands up", 20000)); await A.frames(12); await t.shot(name + "-train"); await B.page.keyboard.up("Space");
+    t.check("her hands up are seen on the other screen", await A.until(code, "hands up", 20000)); await A.frames(12); await t.shot(name + "-train");
+    if (friends) { const nt = await A.game(`(() => { const u = ctx.party.members().find(u => u !== ctx.party.uid), tg = ctx.party.remoteCar(u).tag.sp; const V = tg.position.constructor; return { on: tg.visible, d: +tg.getWorldPosition(new V()).distanceTo(ctx.camera.position).toFixed(1) }; })()`); t.check("her name doesn't fill the picture of the one beside her", !nt.on || nt.d > 6, JSON.stringify(nt)); }
+    await B.page.keyboard.up("Space");
     // ── her connection goes in the middle ──
     const T = await A.game(`(T => ({ drop: T.tDrop, brake: T.tBrake }))(${D}.coaster.track())`);
     await B.until(`${S}.ride.rt > ${T.drop} - 20`, "on the hill", 90000);          // (time enough left for A's screen to notice, on a slow machine too)

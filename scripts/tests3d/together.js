@@ -104,6 +104,7 @@ async function body(t, guests) {
   await t.frames(6);
   t.check("…one beam over them", await g(`ctx.openworld.debug.beaconCount() >= 1`));
   t.check("…their pointer is the destination's", await t.L(`!!document.querySelector(".tg-p.dest")`));
+  t.check("…and the way there is never cut off, however long", await t.L(`(() => { const e = document.querySelector(".tg-p.dest small"); if (!e) return false; const was = [e.textContent, e.style.display]; e.style.display = ""; e.textContent = "a plane from JFK first: leave Midwood, then 3.2 mi on the highway"; const ok = e.scrollWidth <= e.clientWidth + 2 && e.clientHeight > 0; e.textContent = was[0]; e.style.display = was[1]; return ok; })()`));
   await t.shot("destination");
   // meet up → it clears
   await A.game(`ctx.party._debug.place(408, 1.75, 0)`);

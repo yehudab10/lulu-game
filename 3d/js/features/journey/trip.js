@@ -522,7 +522,7 @@ function arrivalHtml(D) {
     lines.push(`<div class="stopname"><span>${st.icon} ${st.name}</span></div>`);
     if (fin) {
         lines.push(`<div class="tour">TOUR ${D.tourNum} unlocked — longer roads, same mishpacha</div>`);
-        if (D.jackpot) lines.push(`<div class="jack">🎰 TOUR JACKPOT +${D.jackpot.toLocaleString()} 💰</div>`);
+        if (D.jackpot) lines.push(`<div class="jack">🎰 TOUR JACKPOT +${D.jackpot.toLocaleString("en-US")} 💰</div>`);
         lines.push(`<div class="epi"><i>${st.beat}</i><br>${EPILOGUE}<b>THE END — until Tour ${D.tourNum} 🎲</b></div>`);
     } else {
         lines.push(`<div class="quote"><span class="q">"${D.greet}"</span><small>— ${st.greeter}</small>${isStory() ? `<span class="beat">${st.beat}</span>` : ""}</div>`);
@@ -535,7 +535,7 @@ function arrivalHtml(D) {
     else if (D.taskMet === false) rw.push(`<span class="pill2 grey">task: not this time</span>`);
     lines.push(`<div class="rw">${rw.join("")}</div>`);
     const G = ctx.G, mi = ((ctx.car.s - (G.startS || 0)) / 1609).toFixed(1);
-    lines.push(`<p class="line">score <b>${Math.floor(G.score).toLocaleString()}</b> · <b>${G.coins}</b> coins · <b>${mi}</b> mi · leg <b>${fmtTime(D.legTime)}</b>${D.fastest ? " 🏆" : ""}
+    lines.push(`<p class="line">score <b>${Math.floor(G.score).toLocaleString("en-US")}</b> · <b>${G.coins}</b> coins · <b>${mi}</b> mi · leg <b>${fmtTime(D.legTime)}</b>${D.fastest ? " 🏆" : ""}
         · arrival bonus <b>+${D.bonus}</b> (${"❤️".repeat(Math.max(0, G.hearts))}${G.tickets ? `, ${G.tickets} ticket${G.tickets > 1 ? "s" : ""} 🙈` : ""})</p>`);
     const b = st.boon;
     // (ci/cardui2: the boon's picture drawn — the set's icon for its emoji, else a gift; the emoji stays as hidden text)

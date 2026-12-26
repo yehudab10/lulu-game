@@ -116,6 +116,11 @@ function camera(R, dt, me) {
     if (R.snap || !R.c) { R.c = _v.clone(); R.l = _look.clone(); R.snap = false; } else { R.c.lerp(_v, Math.min(1, dt * 9)); R.l.lerp(_look, Math.min(1, dt * 9)); }
     cam.position.copy(R.view === 0 ? _v : R.c); cam.up.set(0, 1, 0); cam.lookAt(R.l); cam.fov += (fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); ctx.cam.snap(); return true;
 }
+/** The deck it stands on, its four feet, the ticket box, the sign's posts. */
+export const solids = [];
+for (let x = -4.6; x <= 4.7; x += 0.92) for (const z of [-1.2, 0, 1.2]) solids.push([x, Z + z, 0.6, "deck"]);
+for (const x of [-6.6, 6.6]) for (const z of [-3.1, 3.1]) solids.push([x, Z + z, 0.45, "post"]);
+solids.push([3.0, 6.6, 0.42, "counter"], [3.8, 6.6, 0.42, "counter"], [-9.8, 9.06, 0.2, "post"], [-3, 9.06, 0.2, "post"]);
 export const actions = [{ id: "wheel", x: 2.2, z: 9.2, r: 2.8, label: () => `SIT ON ${W.name} · ${W.cost} coins`, act: talk }];
 export function dispose() { if (S.ride && ctx.foot && ctx.foot.person) finish(S.ride, ctx.foot.person, ctx.foot.debug.F, true); if (S.unseat) S.unseat(); Object.assign(S, { group: null, rotor: null, cars: null, bulbs: null, sign: null, op: null, unseat: null }); }
 export const debug = { S, low, turned, still };

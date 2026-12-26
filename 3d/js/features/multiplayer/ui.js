@@ -115,7 +115,7 @@ function boardHtml() {
     if (!list || !list.length) return "";
     const me = shared.get().mpName;
     return `<div class="mp-board"><b>🏁 TODAY'S TOP RIDERS</b>${list.slice(0, 5).map((e, i) =>
-        `<div class="${e.name === me ? "me" : ""}"><span>${i + 1}. ${esc(e.name || "Rider")}</span><span>${(e.score || 0).toLocaleString()}</span></div>`).join("")}</div>`;
+        `<div class="${e.name === me ? "me" : ""}"><span>${i + 1}. ${esc(e.name || "Rider")}</span><span>${(e.score || 0).toLocaleString("en-US")}</span></div>`).join("")}</div>`;
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 
@@ -196,7 +196,7 @@ export function titleCrewHtml() {
 export function titleBoardHtml() {
     const list = scoresList();
     if (!list || !list.length) return "";
-    return `<div class="mp-titlebox">🏁 TODAY'S TOP RIDERS: ${list.slice(0, 3).map((e, i) => `${i + 1}. ${esc(e.name)} ${(e.score || 0).toLocaleString()}`).join(" · ")}</div>`;
+    return `<div class="mp-titlebox">🏁 TODAY'S TOP RIDERS: ${list.slice(0, 3).map((e, i) => `${i + 1}. ${esc(e.name)} ${(e.score || 0).toLocaleString("en-US")}`).join(" · ")}</div>`;
 }
 
 // ── driving HUD: chips + race standings ──────────────────────────────────
@@ -275,7 +275,7 @@ export function overlayTick() {
         vis(O.results, "results", true);
     } else vis(O.results, "results", false);
     // party record toasts
-    setHtml(O.toasts, "toasts", MP.toasts.slice(0, 2).map(t => `<div style="opacity:${t.t < 0.25 ? t.t / 0.25 : t.t > 2.5 ? Math.max(0, 1 - (t.t - 2.5) / 0.5) : 1}">🎉 ${esc(t.name)} set a record: ${t.score.toLocaleString()}!</div>`).join(""));
+    setHtml(O.toasts, "toasts", MP.toasts.slice(0, 2).map(t => `<div style="opacity:${t.t < 0.25 ? t.t / 0.25 : t.t > 2.5 ? Math.max(0, 1 - (t.t - 2.5) / 0.5) : 1}">🎉 ${esc(t.name)} set a record: ${t.score.toLocaleString("en-US")}!</div>`).join(""));
 }
 
 // ── the EMOTE WHEEL ──────────────────────────────────────────────────────

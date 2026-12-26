@@ -87,8 +87,8 @@ function coinSound(d) {
     ui("coin");
 }
 // (one formatter, made once: Number#toLocaleString builds a new one on every call — ~0.3 ms a frame while the score ticks)
-const scoreFmt = (() => { try { return new Intl.NumberFormat(); } catch (e) { return null; } })();
-export function setScore(n) { n = Math.floor(n); if (n !== lastScore) { lastScore = n; el.score.textContent = scoreFmt ? scoreFmt.format(n) : n.toLocaleString(); } }
+const scoreFmt = (() => { try { return new Intl.NumberFormat("en-US"); } catch (e) { return null; } })();
+export function setScore(n) { n = Math.floor(n); if (n !== lastScore) { lastScore = n; el.score.textContent = scoreFmt ? scoreFmt.format(n) : n.toLocaleString("en-US"); } }
 export function setSpeed(mph) { mph = Math.round(mph); if (mph !== lastMph) { lastMph = mph; el.mph.textContent = mph; } }
 let lastBoostW = "", lastBoostFull = null;
 export function setBoost(frac, key) {
@@ -365,7 +365,7 @@ function signedNum(text) {
 function mergeText(oldT, newT) {
     const a = signedNum(oldT), b = signedNum(newT);
     if (!a || !b || (a.sign === "+") !== (b.sign === "+")) return null;
-    return newT.slice(0, b.at) + b.sign + (a.n + b.n).toLocaleString() + newT.slice(b.at + b.len);
+    return newT.slice(0, b.at) + b.sign + (a.n + b.n).toLocaleString("en-US") + newT.slice(b.at + b.len);
 }
 // a trailing reward ("… +25 💰", "−40 🪙", "+1 ⭐") is its own piece: never wrapped, never cut — the words before it may
 // take two lines (ci/icons: "First time …" hid the +25 on an upright phone)
@@ -375,7 +375,7 @@ function paintToast(t) {
     const m = AMT.exec(t.text);
     if (m) {
         t.el.textContent = "";
-        const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = m[1] + m[2];
+        const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = m[1].replace(/\s*·$/u, "") + m[2];      // (the amount has its own box: the dot before it hung there alone)
         const am = document.createElement("span"); am.className = "amt"; am.textContent = m[3];
         t.el.append(tx, am);
     } else {      // (one span: a toast is a flex row, so words around a drawn icon would each become a column of their own)

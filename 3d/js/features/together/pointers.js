@@ -29,6 +29,8 @@ css("together-ptr", `
 body.tv .tg-p { font-size: 19px; padding: 5px 16px 5px 5px; gap: 9px; } body.tv .tg-p .ar { width: 30px; height: 30px; }
 body.tv .tg-p small { font-size: 15px; max-width: 320px; }
 @media (max-width: 600px), (max-height: 430px) { .tg-p { font-size: 11px; padding: 2px 8px 2px 2px; gap: 5px; } .tg-p .ar { width: 17px; height: 17px; } .tg-p small { font-size: 9.5px; max-width: 130px; } }
+/* (where she is going: this line is the way there, "a plane from JFK first: leave Midwood, then 3.2 mi on the highway". It broke off after "leave…") */
+.tg-p.dest small { white-space: normal; max-width: 210px; text-overflow: clip; } body.tv .tg-p.dest small { max-width: 420px; }
 `);
 
 /** Every HUD bit / touch control a pointer must never cover. */
