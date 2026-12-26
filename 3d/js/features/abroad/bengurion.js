@@ -23,6 +23,7 @@ import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom, arrive } from "./kit.js";
 import { boardVia } from "./bridge.js";
+import * as FLY from "./fly.js";
 import { Line } from "./line.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
@@ -256,7 +257,7 @@ async function desk(rt) {
     }
     const pickReturn = async () => {
         const fl = TK.onSale("back");
-        const i = await rt.choose(L.tka.who, L.bgDesk, fl.map(f => `🛫 ${f.no} · ${TK.clockOf(f.dep)} (in ${TK.mmss(f.dep - TK.nowS())})`).concat(["‹ Not yet — I'm staying"]), o);
+        const i = await rt.choose(L.tka.who, L.bgDesk, fl.map(f => { const l = FLY.pals(f.k, "back"); return `🛫 ${f.no} · ${TK.clockOf(f.dep)} (in ${TK.mmss(f.dep - TK.nowS())})${l.length ? ` · 👯 ${FLY.names(l)}` : ""}`; }).concat(["‹ Not yet — I'm staying"]), o);
         if (rt.disposed || i < 0 || i >= fl.length) return;
         TK.pickBack(fl[i].k);
         note("pickBack", { k: fl[i].k });
@@ -309,9 +310,10 @@ async function gate(rt) {
         if (!r.ok || rt.disposed) return;
     }
     TK.HOLD.k = st.f.k;
+    FLY.claim(st); st.seat = S.ticket.back.seat || st.seat;
     try { await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), o); } catch (e) { TK.HOLD.k = null; throw e; }
     if (rt.disposed) { TK.HOLD.k = null; return; }
-    TK.advance("boarded");
+    TK.advance("boarded"); FLY.publish();
     note("board", { k: st.f.k });
     emit("abroad:board", { k: st.f.k, dir: "back" });
     // (ci/jfk2: through Gate C4's door and down the jet bridge — the same one entry as JFK's gate 18)

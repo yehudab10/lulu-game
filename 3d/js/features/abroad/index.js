@@ -32,6 +32,8 @@ import { JFK, J, statusLine, tripOn } from "./jfk.js";
 import { CB } from "./cabin.js";
 import { BR, boardVia, walk as bridgeWalk } from "./bridge.js";
 import { BG } from "./bengurion.js";
+import * as FLY from "./fly.js";
+const { FLYING, landedTogether, pals, names } = FLY;
 import { transit, enterRoom, cardHide, cardShow, arrive } from "./kit.js";
 import { PHOTOS } from "./passport.js";
 import * as CO from "./courier.js";
@@ -153,13 +155,15 @@ hook("runStart", (G, opts) => {
 on("law:arrest", e => { if (region.abroad) setTimeout(() => trouble({ what: String(((e && e.charges) || []).slice(0, 2).join(" and ") || "running from a policeman").toLowerCase() }), 0); });
 // she crossed the ocean: a 🎉 group stays on its side (the party room is per region — features/party/net.js)
 on("region", e => {
-    try { if (ctx.party && ctx.party.active && ctx.party.leave) { ctx.party.leave(false); H.toast(L.partyLeft, "", { key: "abroad:party" }); } } catch (err) { console.warn("[abroad] party", err); }
+    // (👯 …except whoever flew over with her: the same group goes on on this side)
+    try { if (ctx.party && ctx.party.active && landedTogether() && ctx.party.cross) { ctx.party.cross(); note("together", { n: FLYING.mates.size }); }
+        else if (ctx.party && ctx.party.active && ctx.party.leave) { ctx.party.leave(false); H.toast(L.partyLeft, "", { key: "abroad:party" }); } } catch (err) { console.warn("[abroad] party", err); }
     // (the EVERYONE world is per region too — multiplayer/net.js lobbyName(): hop to this side's room)
     try { const N = ctx.mpNet, M = N && N.MP; if (M && M.want && (M.roomKind === "everyone" || M.roomKind === "place")) N.switchRoom("lobby", "everyone"); } catch (err) { /* */ }
     note("region", e);
 });
 // the clock ticks on the title too: a missed flight is missed whether she's looking or not
-setInterval(() => { try { if (!SWITCH.on || !S.ticket) return; const st = TK.status(); if (st.phase === "missed" && S.ticket[S.ticket.leg].missedK !== st.f.k) TK.markMissed(); } catch (e) { /* */ } }, 2000);
+setInterval(() => { try { if (!SWITCH.on || !S.ticket) return; JFK.holdSeat(); const st = TK.status(); if (st.phase === "missed" && S.ticket[S.ticket.leg].missedK !== st.f.k) TK.markMissed(); } catch (e) { /* */ } }, 2000);
 
 // ── 📱 Messages › ✈️ TKA (a row, not an app tile) ──
 function pinHtml() {
@@ -169,8 +173,8 @@ function pinHtml() {
     h += `<div class="btn lp-row"><span class="lp-av">🎫</span><span class="lp-tx"><b>${S.ticket ? esc(S.ticket.cls === "business" ? "Business" : "Economy") + " · round trip" : "No ticket"}</b><small>${esc(S.ticket ? statusLine() : pp.state === "ready" ? L.pickNone : L.passFirst)}</small></span></div>`;
     if (!S.ticket && pp.state === "ready" && !region.abroad) {
         for (const f of TK.onSale("out")) for (const cls of ["economy", "business"]) {
-            const p = TK.fare(f, cls);
-            h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString("en-US")} 💰</small></span></button>`;
+            const p = TK.fare(f, cls), l = pals(f.k, "out");
+            h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString("en-US")} 💰${l.length ? ` · 👯 ${esc(names(l))}` : ""}</small></span></button>`;
         }
     }
     if (region.abroad && !inBG() && !onVan()) h += `<button class="btn lp-row ab-sherut"><span class="lp-av">🚐</span><span class="lp-tx"><b>Sherut to Ben Gurion</b><small>${esc(statusLine())}</small></span></button>`;
@@ -216,7 +220,7 @@ const PIN_ROW = () => ({ icon: "✈️", color: "#1A237E", title: region.abroad 
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
-        ctx.phone.addPin({ id: "abroad", order: 56, visible: () => tripOn() && !(ctx.party && ctx.party.active),
+        ctx.phone.addPin({ id: "abroad", order: 56, visible: () => tripOn() && !(ctx.party && ctx.party.active && !ctx.party.ownRun),          // (with friends in the world too: they buy the same flight)
             row: PIN_ROW,
             render(el, api) {
                 el.innerHTML = pinHtml();
@@ -302,7 +306,7 @@ ctx.abroad = {
     debug: {
         SW, boardingLine,
         IC,
-        S, TK, LOG, J, CB, BG, BR, JFK, SWITCH, MED, pinRow: PIN_ROW,
+        S, TK, FLY, LOG, J, CB, BG, BR, JFK, SWITCH, MED, pinRow: PIN_ROW,
         on(v = true) { SWITCH.on = !!v; },
         /** A ready passport now (tests). */
         passport() { S.passport = { at: Date.now(), readyAt: Date.now() - 1, exp: false, photo: 0, paid: 0 }; saveSoon(); return true; },

@@ -120,7 +120,7 @@ ctx.party = {
     get activity() { return N.A; },
     /** Playing with a friend is possible here (online, the relay set) — the 📱 👯 rows' on/off. */
     get allowed() { return NET.allowed(); },
-    hostParty, hostRoam, hostAndInvite, joinParty, leave,
+    hostParty, hostRoam, hostAndInvite, joinParty, leave, cross,
     /** Join by code; opts.with = the uid to land next to (features/friends' one-tap JOIN). */
     join: (code, opts) => { if (opts && typeof opts.with === "string" && /^[A-Za-z0-9_-]{1,24}$/.test(opts.with)) P.with = opts.with; return joinParty(code); }, openHub, openJoin: code => openJoin(code || ""),
     /** Share / copy the invite link (it lands friends right next to ME in Free Roam). → a promise of the message. */
@@ -337,6 +337,19 @@ function joinParty(code, back = null) {
     if (!keep) setState("partyLobby");
     return true;
 }
+/** ✈️ The group crosses the ocean together (features/abroad › fly.js): its room is per side (net.js › start), so everybody who was on the plane goes
+ *  into the same group's room over there, a few seconds apart. Nobody is taken anywhere, and it waits CROSS_MS for the ones still in the tube. */
+const CROSS_MS = 120000;
+function cross() {
+    if (!N.want || !NET.validCode(N.code)) return false;
+    const code = N.code;
+    P.lightPending = null; P.lightTry = 0; P.joinMsg = ""; P.lostShown = false; P.with = "";
+    R.clearCars();
+    NET.start(code, false, { w: 0 });
+    P.ready = false; P.actId = -1; P.autoAct = null; P.crossAt = performance.now();
+    return true;
+}
+const crossing = () => !!P.crossAt && performance.now() - P.crossAt < CROSS_MS;
 /** She left: the friend's link she came by goes out of the page's address, or the next reload took her straight back in. */
 function dropLink() {
     try { const q = location.search; if (!/[?&]party=/.test(q)) return; const l = q.slice(1).split("&").filter(x => !/^(party|with)=/.test(x)); history.replaceState(history.state, "", location.pathname + (l.length ? "?" + l.join("&") : "") + location.hash); } catch (e) { /* fine */ }
@@ -619,6 +632,7 @@ function lightEnter(A) {
     // (the teleport needs the friend's position: until her snapshots are in, keep it pending — tried each frame, ~20 s max)
     const first = !P.lightTry;
     if (first) { P.lightTry = performance.now(); if (ctx.traffic) ctx.traffic.config.enabled = true; NET.sendEvent("in", A.id); }
+    if (crossing()) { P.lightPending = null; P.lightTry = 0; return; }          // (they just landed together: nobody is carried to anybody)
     if (ctx.state === "interior") P.lightTry = performance.now();      // (ci/friendsfix: walking out of a room first — the ~20 s start once she's out)
     // (…but she went somewhere else on her own meanwhile — into a town, out of one: that's her answer, no late teleport back.
     //  partyworld's town checks: a still-pending join pulled the guest out of Lakewood a few seconds after she drove in)
@@ -2250,6 +2264,7 @@ function soloTick() {
     if (!N.want || !N.connected) { SOLO.since = 0; return; }
     if (NET.members().length >= 2) N.expect = true;
     if (NET.othersHere()) { SOLO.since = 0; return; }
+    if (crossing()) { SOLO.since = 0; return; }          // (✈️ her friends are still walking off the plane)
     // (✈️ ci/il-office: she came by a code or a link and nobody has EVER been here. The group is per side of the ocean (net.js › room), so with a
     //  friend in Israel and her at home this lasted for good, without a word)
     if (N.expect && N.A && N.A.k === "lobby" && NET.members().length < 2 && (openRun() || ctx.state === "interior") && performance.now() - N.connectedAt > SOLO_MS) {

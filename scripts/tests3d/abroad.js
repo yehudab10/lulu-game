@@ -376,7 +376,13 @@ async function body(t) {
     t.check("missed: standby costs nothing", (await coins()) === c0 && await g(`ctx.abroad.status().standby`));
     await g(`(ctx.abroad.debug.TK.advance("passport"), ${R}.data.side = "air", true)`);
     await g(`(() => { const r = ${R}; r.lulu.obj.position.set(24, 0, 0); return true; })()`);
-    await skipTo(50);           // (ten seconds past the close: the menu was up, or another app — the seat is still hers)
+    // two minutes before the doors close she's called, and walks on when she's ready (owner 2026-12-27)
+    await skipTo(176);
+    await t.until(`ctx.dialogOpen`, "missed: standby — called", 20000);
+    t.check("missed: standby — the agent says how long the doors stay open", /doors close in [12]:\d\d/i.test(await dialog()), await dialog());
+    await talk(idle, "missed: standby — read", null, 20); await t.frames(60);
+    t.check("missed: standby — nobody drags her on: still at the gate, the row says her seat is ready", await phase() === "passport" && /seat is ready.*\d:\d\d/.test(await g(`ctx.abroad.statusLine()`)) && await g(`${GW}.pulse === 1`), await g(`ctx.abroad.statusLine()`));
+    await skipTo(-90);           // (the phone lay on the table right through the close and the departure: a seat she was called for is still hers)
     await talk(`ctx.abroad.status().phase === "boarded" || (window.__interiors.room && window.__interiors.room.def.id === "tkaCabin")`, "missed: standby — she waited it out → a seat", null, 80);
     await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaBridge"`, "missed: onto the plane", null, 40);
     await walkTube("missed: standby");

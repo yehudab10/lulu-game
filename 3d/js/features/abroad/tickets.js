@@ -98,8 +98,12 @@ export function status(t = nowS()) {
     let phase = L.step;
     if (L.missedK === L.k) phase = "missed";
     else if (L.step !== "boarded" && HOLD.k !== L.k && (left < SKED.gateClose - (L.standby && L.step === "passport" ? SKED.standbyGrace : 0) || (L.step === "booked" && !L.standby && left < SKED.checkinClose))) phase = "missed";
-    return { phase, f, left, dir: tk.leg, standby: L.standby, cls: tk.cls, group: L.group, seat: L.seat };
+    return { phase, f, left, dir: tk.leg, standby: L.standby, cls: tk.cls, group: L.group, seat: L.seat, place: L.place };
 }
+/** On standby and her seat is there: she can walk on (the last `standbyOpen` seconds before the gate closes, and the grace after). */
+export const standbyReady = (st = status()) => !!st.standby && st.phase === "passport" && st.left <= SKED.gateClose + SKED.standbyOpen;
+/** …how long the door is still open for her (s). */
+export const standbyLeft = (st = status()) => Math.max(0, st.left - (SKED.gateClose - SKED.standbyGrace));
 /** Mark the current leg's flight as missed (once — tick() does it when the clock passes the closing time). */
 export function markMissed(t = nowS()) {
     const tk = S.ticket, L = tk && tk[tk.leg];
@@ -134,13 +138,21 @@ export function rebook(how = "fee", t = nowS()) {
         fee = rebookFee();
         if (fee) { const r = buyExtra("rebook", f.no, fee); if (!r.ok) return { ok: false, why: "broke", fee, f }; }
     }
-    L.k = f.k; L.missedK = null; L.standby = how === "standby";
+    L.k = f.k; L.missedK = null; L.standby = how === "standby"; delete L.place;
     if (L.step === "boarded") L.step = "passport";
     if (how === "standby" && L.step === "booked") L.step = "checkin";
     if (how === "standby") { L.group = SKED.groups; L.seat = "SBY"; }
     saveSoon();
     emit("abroad:rebook", { how, k: f.k, fee });
     return { ok: true, fee, f };
+}
+export const rowOf = seat => Math.max(4, Math.min(9, parseInt(seat, 10) || 6));
+/** Her seat on her pass once it's scanned (fly.js › claim: next to her friends): n = row·10 + place. */
+export function sitAt(n) {
+    const L = leg(), tk = S.ticket; if (!L || !(n >= 0) || L.place === n) return L ? L.seat : "";
+    const row = Math.floor(n / 10), i = n % 10;
+    L.seat = tk.cls === "business" ? ["1A", "1F", "2A", "2F"][i % 4] : `${row + Math.floor(i / 3)}${"ABC"[i % 3]}`;
+    L.place = n; saveSoon(); return L.seat;
 }
 /** Pick the flight home (Ben Gurion's desk; already paid) — the soonest on sale unless k given. */
 export function pickBack(k = null, t = nowS()) {
