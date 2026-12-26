@@ -65,6 +65,9 @@ presses anything at the wrong moment, and the game's own test stories played aga
 55. A police chase on foot on a phone: "NITRO sprint", a button that isn't there. It says "stick all the way" (`foot/index.js`; check in `footbounds`).
 56. TV mode on a phone: the title's pictures lay on "Garage" and "Scrapbook", the menu's tabs read "Gar…" (`style3d.css`; `notch` at four sizes).
 57. A new run starting where another car of hers was left: the lens took that car for a truck behind her and sat in Lulu's hair through the countdown (`core/camera.js › trafficClip`; check in `lenstraffic`).
+58. **Many hands on a phone: "Let go" lay on HEAVE (sideways), on the stick and on ROLL (upright): she pulled, and let go of the rope.** The ring and "Let go" stand beside / above the stick, the words and the bar up top (`hands/hud.js`; check in `hands`).
+59. The bunker's periscope sideways: what she sees was written over the stick and DONE (`bunker/scope.js`; check in `bunker`). Both found by a new watcher that plays every story as a touch phone and reports what lies on a button; `scripts/lib/thumbs.js` is the same question for a test.
+60. Somebody far away in a shop spoke in letters 6 px tall on a sideways phone ("No dogs! Health department!"): a bubble doesn't shrink below a readable size (`interiors/fx.js`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
