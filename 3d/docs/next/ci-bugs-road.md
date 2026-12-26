@@ -97,6 +97,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 90 | Chez Fabio, sideways: the caption lay across the card's title, with the same words the card says; Avigail's porch showed "\*knock knock knock\*" with the stars | the card says it alone; plain words (`cameos/salon.js`, `cameos/avigail.js`; by eye) |
 | 91 | Drifting (or tailgating) right after a WHEELSPIN: "DRIFT · BLUE" with "a hair too early" still under it | a new name clears the old small line (`moves/common.js`; check in `moves`, red before) |
 | 92 | Driving on a sideways phone, a long hint ("EXIT ONLY…", "Uncle Refael's: get out and walk up…") lay across her car | it stands low, between GET OUT and the buttons (`hud.js`; check in `radiobadge`, red before) |
+| 93 | A driver's or the parking attendant's words lay on the road sign ("Brooklyn 1.9 mi") | every bubble keeps under the sign, as the ones on foot did (`hud.js`; check in `radiobadge`, red before) |
+| 94 | Two passers-by could wave with the same word ("Shalom!") within half a minute | not what somebody else just said (`homes/crowd.js`; `calm` caught it once, by chance) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 

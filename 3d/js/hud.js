@@ -648,14 +648,16 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
+const BUB_SEL = ["#tripLabel", "#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
 let bubAt = -1e9, bubRects = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
     const now = performance.now();
     if (now - bubAt < 400 && now >= bubAt) return bubRects;
     bubAt = now; bubRects = [];
+    const room = document.body.classList.contains("lulu-interior");
     for (const sel of BUB_SEL) for (const e of document.querySelectorAll(sel)) {
+        if (room && e.id === "tripLabel") continue;          // (the road sign: a driver's words lay on "Brooklyn 1.9 mi". A room's plaque steps aside by itself)
         const r = e.getBoundingClientRect();
         if (!r.width || !r.height) continue;
         const cs = getComputedStyle(e);
