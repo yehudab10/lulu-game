@@ -18,6 +18,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { kindSpec } from "../../traffic.js";
 import * as A from "../../audio.js";
 import "./kinds.js";
+import "./coinsaway.js";
 import { tickDamage, addHit, undo, repair, wear, info, D, sideOf } from "./damage.js";
 
 const MUFFLE_ON_FOOT = 0.72;          // lowpass ≈ 1.4 kHz: the radio is in the car, she's out here

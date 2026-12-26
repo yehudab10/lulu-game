@@ -32,6 +32,7 @@ import * as H from "../../hud.js";
 import { icon, emojiIcon } from "../../core/icons.js";
 import { Particles, Bubbles, sfx, tone } from "./fx.js";
 import { groundRoom, groundTick, ungroundRoom, groundClone } from "./ground.js";
+import { goneClone, goneSet, GONE_MAX } from "./onegone.js";
 import { frontWall } from "./frontwall.js";
 import { oneDraw } from "./onedraw.js";
 import { onePieces } from "./pieces.js";
@@ -1248,6 +1249,7 @@ export class Room {
             const x = h.track && who ? who.p.obj.position.x : h.x, z = h.track && who ? who.p.obj.position.z : h.z;
             const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz);
             if (d > h.r) continue;
+            if (typeof h.label === "function" && h.label(this) == null) continue;          // (no words for it right now = not there: a leak that's dry, a seat after the speeches said "null")
             const facing = d > 0.01 ? (dx * fx + dz * fz) / d : 1;
             // (the one she FACES wins over one just beside her: two ✋ a step apart — a house's leaf blower + its broom —
             //  standing at one and facing it, the prompt was the other; ci/sweep-phone)
@@ -1400,12 +1402,24 @@ export class Room {
         }
         return o.userData.fadeOk;
     }
+    /** Many of something, all over the room (not one thing made of copies): the camera fades a single copy of it. */
+    manyOf(o) {
+        if (!o.isInstancedMesh || o.count < 2) return false;
+        if (o.boundingSphere === null) o.computeBoundingSphere();
+        if (RS.copy(o.boundingSphere).applyMatrix4(o.matrixWorld).radius > ORBIT.fadeR) return true;
+        for (let g = o.parent; g && g !== this.root; g = g.parent) if (g.userData.fadeWhole) return true;
+        return false;
+    }
     /** Fade whatever furniture-sized thing stands between the lens and her (restored once it's clear). */
     fadeOccluders() {
         // (🚪 during the entry swing the lens moves fast: every frame, and quick — a hanger mustn't sit solid across her face)
-        if (!this.root || ((this.fadeTick = (this.fadeTick || 0) + 1) % 2 && !this.entry)) return;
+        if (!this.root) return;
+        if ((this.fadeTick = (this.fadeTick || 0) + 1) % 2 && !this.entry) { if (this.someGone) for (const [o, f] of this.someGone) goneSet(f.ms, o, f.left); return; }      // (they walk: where they are now)
         const cam = this.set.camera, L = this.lulu.obj.position;
         const faded = this.faded || (this.faded = new Map()), hit = new Set(), gone = new Set();
+        // (one of MANY — a chair of a hall's 180, somebody in a crowd: that copy alone goes, never all of them; onegone.js)
+        const copies = this.copyHits || (this.copyHits = new Map()); copies.clear();
+        const one = h => { if (faded.has(h.object) || !this.manyOf(h.object)) return false; if (this.fadeable(h.object)) { let s = copies.get(h.object); if (!s) copies.set(h.object, s = new Set()); s.add(h.instanceId); } return true; };
         // (every ray below starts at the lens and ends within ~1.7 m of her: what they can meet, gathered once)
         const list = this.rayList(cam.position, cam.position.distanceTo(L) + 2.5);
         // (two lines: her chest AND her head — one line at chest height slipped just under a thin clothes rail 1.2 m from
@@ -1419,7 +1433,7 @@ export class Room {
             RAY.set(RV.copy(cam.position), RD.normalize()); RAY.near = 0.02; RAY.far = far;
             for (const h of this.rayHits(list)) {
                 const o = h.object;
-                if (!o.isMesh) continue;
+                if (!o.isMesh || one(h)) continue;
                 if (h.distance < far * NEAR_GONE) gone.add(o);
                 if (hit.has(o)) continue;
                 if (this.fadeable(o)) hit.add(o);        // (the room's shell: never — the camera is clipped to it)
@@ -1437,6 +1451,7 @@ export class Room {
                 RAY.set(RV.copy(cam.position), RD.normalize()); RAY.near = 0.02; RAY.far = far;
                 for (const h of this.rayHits(list)) {
                     const x = h.object;
+                    if (x.isMesh && one(h)) continue;
                     if (x.isMesh && h.distance < far / 0.85 * NEAR_GONE) gone.add(x);
                     if (!x.isMesh || hit.has(x)) continue;
                     // (a tall but narrow thing — a door standing open — fades here too; a partition / a room's wall never)
@@ -1451,7 +1466,24 @@ export class Room {
             let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
             if (g && g !== this.root) g.traverse(m => { if (m.isMesh) { hit.add(m); if (gone.has(o)) gone.add(m); } });
         }
-        for (const o of hit) if (!faded.has(o)) {
+        for (const [o, ids] of copies) {
+            // (somebody's body, arms and legs are a mesh each, the same number in all of them: whoever goes, goes whole)
+            let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
+            if (g && g !== this.root) g.traverse(m => { if (m === o || !m.isInstancedMesh) return; let s = copies.get(m); if (!s) copies.set(m, s = new Set()); for (const i of ids) s.add(i); });
+        }
+        const some = this.someGone || (this.someGone = new Map());
+        for (const [o, ids] of copies) {
+            let f = some.get(o);
+            if (!f) { const m0 = o.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(goneClone); some.set(o, f = { m0, ms, left: new Map() }); o.material = Array.isArray(m0) ? ms : ms[0]; }
+            for (const i of ids) if (!f.left.has(i) && f.left.size < GONE_MAX) f.left.set(i, 1);
+        }
+        for (const [o, f] of some) {
+            const ids = copies.get(o);
+            for (const [i, a] of f.left) { const want = ids && ids.has(i) ? 0 : 1, b = a + (want - a) * (this.entry ? 0.85 : 0.35); if (want && b > 0.97) f.left.delete(i); else f.left.set(i, b); }
+            if (!f.left.size) { o.material = f.m0; for (const m of f.ms) m.dispose(); some.delete(o); continue; }
+            goneSet(f.ms, o, f.left);
+        }
+        for (const o of hit) if (!faded.has(o) && !some.has(o)) {
             const m0 = o.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(m => { const c = groundClone(m); c.transparent = true; c.depthWrite = false; return c; });
             faded.set(o, { m0, ms, a: 1 });
             o.material = Array.isArray(m0) ? ms : ms[0];
@@ -1957,7 +1989,7 @@ export class Room {
         return S.off;
     }
     /** Everything the camera had faded out of its way is solid again (a room that takes the camera itself: camFn; leaving). */
-    clearFades() { if (this.faded) { for (const [o, f] of this.faded) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); } }
+    clearFades() { if (this.someGone) { for (const [o, f] of this.someGone) { o.material = f.m0; for (const m of f.ms) m.dispose(); } this.someGone.clear(); } if (this.faded) { for (const [o, f] of this.faded) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); } }
     updateCamera(dt, snap) {
         // (camFn(rt, dt, snap) → true: the room holds the camera itself for now — features/broadway: her seat at a show)
         if (this.camFn && this.camFn(this, dt, snap)) { if (this.selfFaded) { this.selfA = 1; this.fadeSelf(1); } return; }

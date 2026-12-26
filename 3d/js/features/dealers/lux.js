@@ -142,7 +142,7 @@ export function openLux(id, onTalk) {
     Object.assign(V, { open: true, i: Math.max(0, V.ids.indexOf(id)), talk: onTalk });
     paint(2);
     V.log.push({ ev: "open", id });
-    return ctx.foot.script({ update(dt, P) { if (!V.open) return false; if (!H.screenOpen() || !H.screenCard().querySelector(".lux")) { V.open = false; return false; } H.menuInput(P); return V.open; } });
+    return ctx.foot.script({ update(dt, P) { if (!V.open) return false; if (!H.screenOpen() || !H.screenCard().querySelector(".lux")) { V.open = false; return false; } H.menuInput(P); return V.open; }, abort() { if (H.screenOpen() && H.screenCard().querySelector(".lux")) close(); else V.open = false; } });
 }
 function paint(focus = null) {
     const id = V.ids[V.i], own = owns("car", id);

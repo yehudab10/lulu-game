@@ -297,7 +297,7 @@ export function openCard(spec) {
     //  player's first slice was a theft. BUY IT is the big one there)
     if ((spec.buttons || []).some(b => b.id === "lift") && !spec.buttons.some(b => b.id === "buy")) {
         const buys = id => { const t = tileOf(id); return !!(t && t.buy && stateOf(t) === "buy"); };
-        spec.buttons = [{ id: "buy", cls: "pink", visible: buys, label: id => (buys(id) ? `Buy it · ${pr(tileOf(id)) ? fmt(pr(tileOf(id))) + " 💰" : "free"}` : "Buy it"), action: id => { if (buys(id)) C.confirm = id; press(id); } }, ...spec.buttons];
+        spec.buttons = [{ id: "buy", cls: "pink", visible: buys, label: id => (buys(id) ? `Buy it · ${pr(tileOf(id)) ? fmt(pr(tileOf(id))) + " 💰" : "free"}` : "Buy it"), action: id => { if (C.just && C.just.id === id && performance.now() - C.just.at < 450) return; if (buys(id)) C.confirm = id; press(id); } }, ...spec.buttons];
     }
     const tiles = spec.tiles.map(t => `<button class="dp-opt" data-opt="${t.id}">${tilePic(t)}<b>${t.name}</b><em></em>${t.chip ? `<u class="sp-ch"></u>` : ""}</button>`).join("");
     const html = `<div class="dp sp"><div class="dp-head"><span class="dp-title">${spec.title}</span><span class="dp-coins"></span></div>
@@ -347,7 +347,7 @@ export function press(id, btn = null) {
     if (C.confirm !== id) { C.confirm = id; A.sfxMove(); paint(); return; }
     C.confirm = null;
     const r = t.buy() || { ok: false };
-    if (r.ok) { S.sfxBuy(); rumble(0.3, 0.6, 200, true); C.bought++; }
+    if (r.ok) { S.sfxBuy(); rumble(0.3, 0.6, 200, true); C.bought++; C.just = { id, at: performance.now() }; }          // (just: a double tap on Buy it bought two)
     else { S.sfxDeny(); shake(btn); }
     paint();
 }

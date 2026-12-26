@@ -71,6 +71,7 @@ function begin(n, id, ins, seed, by) {
     if (!p || started.has(key)) return;
     started.add(key);
     if (!def || !ins.includes(p.uid)) return;                 // (not mine to play: carry on)
+    try { if (ctx.phone && ctx.phone.isOpen && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* fine */ }      // (it starts: the phone goes away, as for a game; it stayed up over the job for whoever had offered or joined)
     try { def.start({ members: ins.slice(), me: p.uid, by, seed }); } catch (e) { console.error("[friends] mission start", id, e); }
     emit("group:missionStart", { id, members: ins.slice() });
 }

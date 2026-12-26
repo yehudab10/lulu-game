@@ -186,6 +186,12 @@ module.exports = {
     await step("graduation on the quad", async () => {
       const GR = `ctx.careers.kollege.debug.grad.GR`, GRP = `__lulu3d.ctx.careers.kollege.debug.grad.GR`;
       t.check("a ceremony is owed (saved: she can walk out whenever she likes)", await g(`${KD}.school().walk`) === "abaCert" && !await g(`ctx.decor.owns("art", "diploma")`));
+      // (an old warrant on file is no chase: nobody is after her, and it doesn't cost her the ceremony)
+      if (await g(`!!(ctx.law && ctx.law.addWarrant)`)) {
+        const W = await g(`(() => { const D = ctx.careers.kollege.debug.grad.due, b = !!D(); ctx.law.addWarrant("SPEEDING"); return { b, a: !!D(), wanted: ctx.law.wanted, hunted: ctx.law.hunted }; })()`);
+        t.check("an old warrant on file: wanted 1, but nobody after her, and the ceremony is owed as before", W.a === W.b && W.wanted === 1 && W.hunted === false, JSON.stringify(W));
+        await t.L(`import("./js/features/law/rules.js").then(m => (m.clearWanted(), true))`);
+      }
       await g(`(${GR}.force.slow = ${SHOTS ? 4 : 1}, true)`);
       await useHot("door");
       await t.until(`__lulu3d.state === "footRun"`, "out on the quad", 60000);

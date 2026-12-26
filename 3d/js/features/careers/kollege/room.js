@@ -404,9 +404,11 @@ function build(rt) {
         grp = "labfence";
         for (let x = 1.25; x <= 5.2; x += 0.33) { if (x > 2.3 && x < 3.5) continue; box(["#F28482", "#F6BD60", "#84A59D", "#8ECAE6"][Math.round(x * 3) % 4], x - 0.05, x + 0.05, 0, 0.5, -2.5, -2.44); }
         box("#FFFDF5", 1.2, 2.3, 0.3, 0.36, -2.5, -2.46); box("#FFFDF5", 3.5, 5.25, 0.3, 0.36, -2.5, -2.46);
-        for (let z = -5.3; z <= -2.6; z += 0.33) box(["#F28482", "#F6BD60", "#84A59D", "#8ECAE6"][Math.round(-z * 3) % 4], 1.22, 1.28, 0, 0.5, z - 0.05, z + 0.05);
-        box("#FFFDF5", 1.22, 1.26, 0.3, 0.36, -5.35, -2.5);
-        col("labfenceA", 1.15, 2.3, -2.56, -2.38); col("labfenceB", 3.5, 5.3, -2.56, -2.38); col("labfenceC", 1.15, 1.33, -5.5, -2.45);
+        // (…and the way in from the AISLE: the front gap has the last row of desks right in front of it, 42 cm — nobody fits
+        //  through there, so she could never walk up to Mrs. Adler; the side fence stops at the trampoline)
+        for (let z = -5.3; z <= -2.6; z += 0.33) if (z < -3.95 || z > -2.7) box(["#F28482", "#F6BD60", "#84A59D", "#8ECAE6"][Math.round(-z * 3) % 4], 1.22, 1.28, 0, 0.5, z - 0.05, z + 0.05);
+        box("#FFFDF5", 1.22, 1.26, 0.3, 0.36, -5.35, -3.98); box("#FFFDF5", 1.22, 1.26, 0.3, 0.36, -2.7, -2.5);
+        col("labfenceA", 1.15, 2.3, -2.56, -2.38); col("labfenceB", 3.5, 5.3, -2.56, -2.38); col("labfenceC", 1.15, 1.33, -5.5, -3.93); col("labfenceD", 1.15, 1.33, -2.72, -2.45);
         // the toy shelf along the door wall: cubbies with bins
         grp = "labshelf";
         const sx = AT.shelf.x;

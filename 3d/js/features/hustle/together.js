@@ -10,6 +10,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { addCoins } from "../../core/driving.js";
 import { holyNow } from "../storefronts/hours.js";
+import { offRoad } from "./jobs.js";
 
 const T = { crew: null, key: "", total: 0, clearAt: 0, driver: null, got: new Map(), was: "" };
 const PER_JOB_MAX = 5000;                            // a sanity cap on what one job's shares can add up to
@@ -34,6 +35,7 @@ export function payCrew(job, pay) {
 }
 
 const why = id => {
+    const town = offRoad(); if (town) return town;      // (a town switches the highway's jobs off: "Side jobs are off right now." sounded broken)
     if (!ctx.hustle || !ctx.enabled("hustle")) return "Side jobs are off right now.";
     if (ctx.hustle.job) return "Finish the job you're doing first.";
     if (holyNow()) return "Dispatch is closed today. Nobody's sending anybody anywhere.";

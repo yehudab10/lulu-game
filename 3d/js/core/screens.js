@@ -157,6 +157,9 @@ function groupHtml(g, items, info) {
     </div>`;
 }
 
+/** Upright the chips at the top (coins, the streak, a holiday, the controller) wrap into two or three rows: the logo stands under the LAST one
+ *  (style3d.css reads --bar-b; it stood at a fixed height and the chips lay on LULU'S). */
+const barRO = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(l => { const b = l[l.length - 1].target; if (b.isConnected) document.documentElement.style.setProperty("--bar-b", Math.ceil(b.getBoundingClientRect().bottom) + "px"); });
 /** Re-render the current title view (keeps the focus on the same element when it still exists). */
 function renderTitle(focusId) {
     const items = menuItems("title"), info = menuItems("titleInfo");
@@ -171,6 +174,7 @@ function renderTitle(focusId) {
         onTab: home ? null : d => { const tabs = subTabs(items); const k = tabs.indexOf(T.view); openView(tabs[(k + d + tabs.length) % tabs.length]); },
         cls: home ? "title-card home-card" : "title-card tsub-card",
     });
+    if (barRO) { barRO.disconnect(); const b = card.querySelector(".home-bar"); if (b) barRO.observe(b); }
     const seq = T.seq;
     const byId = new Map(items.map(i => [i.id, i]));
     card.querySelectorAll("[data-ti]").forEach(b => b.addEventListener("click", () => {

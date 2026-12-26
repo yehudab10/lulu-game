@@ -40,10 +40,10 @@ function boardTex(rows, title) {
     g.textAlign = "left"; g.font = "bold 21px sans-serif";
     rows.slice(0, 8).forEach((r, i) => {
         const y = 92 + i * 36;
-        g.fillStyle = "#FFFFFF"; g.fillText(r[0], 28, y);
+        g.fillStyle = "#FFFFFF"; g.fillText(r[0], 28, y, 448 - g.measureText(r[1]).width);          // (a long address never runs into its price)
         g.fillStyle = "#A5D6A7"; g.textAlign = "right"; g.fillText(r[1], 486, y); g.textAlign = "left";
     });
-    if (!rows.length) { g.fillStyle = "#FFFFFF"; g.font = "bold 24px sans-serif"; g.fillText("Everything's sold! Come back tomorrow.", 40, 190); }
+    if (!rows.length) { g.fillStyle = "#FFFFFF"; g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.fillText("Everything's sold!", 256, 180); g.fillText("Come back tomorrow.", 256, 222); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     return t;
 }
@@ -86,7 +86,7 @@ function build(rt) {
     try { dressOffice(rt, { OF, WA, bz, R }); } catch (e) { console.error("[realestate] office dress", e); }
     // the realtor at the desk
     try {
-        rt.person("realtor", R.name === "Mendel Brick" ? "npcMan" : "npcWoman", { x: OF - 0.6, z: -1.75, ry: 0 }, { name: R.name, colors: R.colors, pose: {} });
+        rt.person("realtor", R.name === "Mendel Brick" ? "npcMan" : "npcWoman", { x: OF - 0.6, z: -1.8, ry: 0 }, { name: R.name, colors: R.colors, pose: { sit: true }, y: 0.05 });
         rt.hot({ id: "realtor", x: OF - 0.6, z: -0.2, who: "realtor", r: 1.5, label: () => `💬 Talk to ${R.name.split(" ")[0]}`, action: talkRealtor });
     } catch (e) { console.warn("[realestate] realtor", e); }
     rt.hot({ id: "board", x: OF + 1.25, z: bz + 0.95, r: 1.3, label: "📋 See today's listings", action: openBoard });

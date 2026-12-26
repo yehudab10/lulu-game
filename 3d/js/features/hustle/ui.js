@@ -96,7 +96,7 @@ body.tv #hsCap { font-size: 30px; padding: 14px 28px; } body.tv #hsCap b { font-
 /* the pass / fail card (its own state; the car rolls to a stop behind it) */
 .card.hs-card { width: min(500px, 100%); padding: 14px 18px 16px; }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  .screen:has(.card.hs-card) { justify-content: flex-start; padding-left: max(3vw, 18px); background: linear-gradient(90deg, rgba(20,12,30,.45), rgba(20,12,30,0) 62%); }
+  .screen:has(.card.hs-card) { justify-content: flex-start; padding-left: max(3vw, 18px, env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(20,12,30,.45), rgba(20,12,30,0) 62%); }
   .card.hs-card { width: min(470px, 46vw); }
 }
 .hs-res .top { font-size: 34px; font-weight: 700; line-height: 1; margin-top: 2px; letter-spacing: .02em; color: #2E7D32; text-shadow: 0 3px 0 rgba(0,0,0,.1); }
