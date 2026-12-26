@@ -87,6 +87,8 @@ export const CLERKS = {
     ],
 };
 /** "📣 File a complaint" → the options + what the clerk says back. */
+/** 🕯️ Shabbos + Yom Tov: the building is open to walk about in, no window does anything (taxes can be paid from the 📱 the day before or after). */
+export const RESTS = ["Closed for {day}. Even the take-a-number machine is resting.", "A sign: \"{day}. Come back after. The forms will still be here. The forms are always here.\""];
 export const COMPLAINTS = [
     { opt: "🦢 The geese", reply: "The geese. Yes. Number 4,112 this year. The geese have a lawyer now." },
     { opt: "🚗 Double parking", reply: "Double parking! Noted. The man who takes these notes is double-parked right now." },

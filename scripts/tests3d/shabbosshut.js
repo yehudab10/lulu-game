@@ -5,7 +5,7 @@ const S = require("../lib/doorsweep.js");
 const WEEKDAY = "2026-11-18T12:00", SHABBOS = "2026-11-21T12:00", YOMTOV = "2026-09-12T12:00";
 const DOORS = [["bank", "SAVINGS", "bank"], ["realty", "REALTY", "realty"], ["clothes", "ADORE", "clothesShop"], ["dealer", "REFAEL'S —", null], ["bling", "BLING BAY", null]];
 module.exports = {
-  name: "shabbosshut", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=world,town,life,atmos,seasons,storefronts,foot,homes,interiors,places,shops,lanes,careers,clothes,garage,realestate,bank,heist,law,phone,pins,together,useit,cars",
+  name: "shabbosshut", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=world,town,dmv,cityhall,life,atmos,seasons,storefronts,foot,homes,interiors,places,shops,lanes,careers,clothes,garage,realestate,bank,heist,law,phone,pins,together,useit,cars",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, coins = () => g(`L3.wallet.coins`), setDate = iso => t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate(${JSON.stringify(iso)}), true))`).then(() => t.frames(20));
@@ -44,5 +44,16 @@ await g(`(() => { const D = ctx.bank.debug, q = ctx.bank.quotes({ kind: "car", w
     const L = () => g(`(l => l && { due: l.due, missed: l.missed, owed: l.owed })(Object.values(ctx.bank.debug.S.book.loans)[0])`), a = await L(), b0 = await g(`ctx.bank.balance`); t.check("a payment is due, on Shabbos", a && a.due > 0, JSON.stringify(a));
     await g(`(ctx.bank.debug.days(8), true)`); const b = await L(), b1 = await g(`ctx.bank.balance`); t.check("…the bank takes it by itself: nothing missed because its door was shut", b.missed === 0 && b1 < b0, JSON.stringify([a, b, b0, b1]));
     await g(`(ctx.bank.debug.days(6), true)`); if (await g(`ctx.bank.due`) > 0) t.check("…or she pays it from the 📱", await g(`ctx.bank.payDue()`) > 0 && await g(`ctx.bank.due`) === 0);
+    // 🕯️ City Hall's windows + the DMV: she may walk in, no window takes a coin or starts anything; on a weekday they do
+    await g(`(ctx.interiors.cityhall && ctx.interiors.cityhall.warm && ctx.interiors.cityhall.warm(), __interiors.room && __interiors.room.leave(), true)`); await S.waitFor(t, `L3.state === "footRun"`, 400);
+    for (const [day, iso, shut] of [["Shabbos", SHABBOS, true], ["Yom Tov", "2026-09-13T12:00", true], ["Wednesday", WEEKDAY, false]]) for (const [room, rx] of [["cityhall", "^win"], ["dmv", "^win1$"]]) {
+      await setDate(iso); await g(`(ctx.interiors[${JSON.stringify(room)}].enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) }), true)`);
+      if (!await S.waitFor(t, `L3.state === "interior" && __interiors.room && __interiors.room.ready`, 900)) { t.check(`${day}: into ${room}`, false); continue; }
+      const c0 = await coins(), had = await g(`(() => { const r = __interiors.room, h = r.hots.find(h => new RegExp(${JSON.stringify(rx)}).test(h.id) && (!h.enabled || h.enabled(r))); if (h) h.action(r, h); return h ? h.id : ""; })()`); await t.frames(20);
+      const said = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`), opts = await t.L(`document.querySelectorAll("#dialog .opt").length`);
+      t.check(`${day}, ${room}: the window ${shut ? "is shut, in words, and starts nothing" : "is open"}`, !!had && (shut ? new RegExp(day).test(said) && opts === 0 && await coins() === c0 : !!said && !/Shabbos|Yom Tov/.test(said)), JSON.stringify([had, opts, said.slice(0, 160)]));
+      for (let k = 0; k < 8 && await g(`!!ctx.dialogOpen`); k++) { await t.tap(1); await t.frames(8); }
+      await g(`(__interiors.room && __interiors.room.leave(), true)`); await S.waitFor(t, `L3.state === "footRun"`, 400);
+    }
   },
 };
