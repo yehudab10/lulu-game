@@ -164,6 +164,14 @@ module.exports = {
       await g(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
 
+      // 🚨 a rising line over her head starts under the chase panel: "A cop's after you" lay across "COP CHASING" when the camera was close
+      await g(`(() => { const P = ctx.foot.debug.F.pos; ctx.foot.debug.startChase({ x: P.x + 25, z: P.z }); return true; })()`); await t.frames(4);
+      const vp0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10);
+      await t.L(`import("./js/features/foot/bubbles.js").then(m => (m.clearBubbles(), m.floater(__lulu3d.ctx.foot.obj, "RUN", "#FF5252", 2, 4.5), true))`); await t.frames(6);
+      const fl = await t.L(`(() => { const a = document.querySelector(".foot-chase"), b = [...document.querySelectorAll(".ffloat")].find(e => /RUN/.test(e.textContent)); return a && b ? { panel: Math.round(a.getBoundingClientRect().bottom), line: Math.round(b.getBoundingClientRect().top), shown: b.style.display !== "none" } : null; })()`);
+      t.check("🚨 the line over her head keeps under the chase panel", fl && fl.shown && fl.line >= fl.panel, JSON.stringify(fl));
+      await g(`(() => { const F = ctx.foot.debug.F; if (F.chase) { ctx.scene.remove(F.chase.p.obj); F.chase = null; } return true; })()`); await t.page.setViewportSize(vp0); await t.frames(4);
+
       // 📞 Phone › Police › turn myself in, in Midwood: arrested HERE (Midwood's precinct, out of its door) — the call used
       // to leave the town first, so she was cuffed on the highway out of nowhere
       await t.L(`import("./js/features/law/rules.js").then(m => (m.addWanted(["JAYWALKING"]), true))`);
@@ -173,6 +181,13 @@ module.exports = {
       if (await t.until(`__lulu3d.state === "lawArrest"`, "the surrender arrest", 30000)) {
         const at = await g(`({ town: ctx.town.active && ctx.town.id, place: ctx.civic && ctx.civic.names ? ctx.civic.names().police || null : null })`);
         t.check("📞 turning herself in in Midwood: the arrest plays in Midwood (its own precinct), not on the highway", at.town === "midwood", JSON.stringify(at));
+        // (📱 upright: the ❚❚ of a long scene lay on "TAKING LULU TO THE STATION"; it stands between the arrest sign and SKIP)
+        const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.L(`import("./js/input.js").then(m => (m.input.device = "touch", true))`);
+        if (await t.until(`document.querySelector("#unstuckPause.on") && document.querySelector("#skipBtn.show")`, "the scene's own ❚❚ (upright)", 60000)) {
+          const at = await t.L(`(() => { const R = q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; return { p: R("#unstuckPause"), s: R("#skipBtn"), h: R("#lawUI .law-head") }; })()`);
+          t.check("📱 upright: ❚❚ stands between UNDER ARREST and SKIP, above the caption's line", at.p[0] >= at.h[2] && at.p[2] <= at.s[0] && at.p[3] <= 66, JSON.stringify(at));
+        }
+        await t.page.setViewportSize(vp);
         await g(`(L3.setState("title"), true)`); await t.frames(10);
       }
       await setDate(null);

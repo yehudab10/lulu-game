@@ -27,7 +27,7 @@ import { ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
-import { PITCH, PATTER, OFFICE, SIGNING, SOLD, MINE, PASS_SIGN, VIEWING, BASE } from "./data.js";
+import { PITCH, PATTER, OFFICE, SIGNING, SOLD, MINE, PASS_SIGN, VIEWING, BASE, does } from "./data.js";
 import { registry, S, NAMES, plateName } from "./registry.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
 import { A as ACC } from "../accounts/index.js";
@@ -170,7 +170,7 @@ const doorSpot = {
         if (W.door && ctx.interiors.realestateHouse && ctx.interiors.realestateHouse.warm) ctx.interiors.realestateHouse.warm();
         return W.door ? W.at : null;      // (the nearest point of its doorway strip — ci/doors)
     },
-    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} LIVES HERE — GO IN` : W.door ? "🔑 GO INTO YOUR HOUSE" : null; },
+    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} ${does(tn, "LIVES", "LIVE")} HERE — GO IN` : W.door ? "🔑 GO INTO YOUR HOUSE" : null; },
     act() { if (W.door) goIn(W.door, "owner"); },
 };
 // her mailbox

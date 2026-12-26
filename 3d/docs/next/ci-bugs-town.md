@@ -28,6 +28,10 @@ that doesn't exist in the running game, events nobody sends.
 20. **Somebody telling her a story went on with it on the title screen, and into the next run** (the phone in the middle of a chat, "Title screen"): Mendy, and every story that doesn't look at the answer. Nobody talks on the title now. Test `sweeplogic2`.
 21. **Arrested in the middle of a chat, the chat ran on through the arrest** and the officer's own lines were lost. Whoever is cut off is finished; the one who cut in keeps the floor. Test `sweeplogic2`.
 22. **The line about what's in her hand was cut off on a phone** when her bag had more in it ("Pan on your head — it's pou"), and the bag's pictures sat on each other. Test `houseitems`.
+23. **After the title screen in the middle of a bank job, no bank job ever started again** until the page was reloaded: "Do it now, as I am" did nothing, in any bank. The job she dreamed is put away now. Test `bankplay3`.
+24. **Three texts on each other / cut off on a phone**: "A cop's after you — RUN!" across the COP CHASING panel when the camera was close; the ❚❚ of a long arrest on "TAKING LULU TO THE STATION"; a long room name ("Beis Medrash Gadol Ha…") takes two lines when it must. Test `sweeplogic2` (the name by eye).
+25. **The carrot stayed in her hand** in a tenant's house when Moish got the goat out after all (or the goat stays). Test `landlady`.
+26. **Wrong words**: "the Kleins lives here" (sign inside, ✋ at the door, 🏠 in the phone), "A handy things (4 licenses left)" at the landlord's. Test `landlady`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -122,7 +126,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | goodfor |  |  |
 | guys |  |  |
 | hands |  |  |
-| heist |  |  |
+| heist | 26 Dec, 390x844 by finger: dial, pull, three bags, out the front with them, into a shop with them, the title halfway and on the street | 23: no job ever again |
 | highlife |  |  |
 | highwaylook |  |  |
 | homes | 25 Dec: by hand (knock, lock, title in the wait), random players, walked out of a house in the middle of 48 things | 1 (front doors) |
@@ -145,7 +149,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | journey |  |  |
 | km101 |  |  |
 | kugel | 25 Dec, 390x844: the whole dinner with a finger, "left my wallet", the cellar, out, in again, reload down there, the stairs from the restaurant | the town was gone when she came out |
-| landlady |  |  |
+| landlady | 26 Dec, 390x844: all five jobs, auction by finger to the hammer, sign / poach / rumor / offer, the title in the middle of the auction | 25, 26 |
 | landmarks |  |  |
 | lanes | 25 Dec: left in the middle of 13 things | nothing wrong |
 | latelulu |  |  |
