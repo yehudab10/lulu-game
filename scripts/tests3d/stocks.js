@@ -25,10 +25,11 @@ module.exports = {
 
     await step("readers", async () => {
       const r = await g(`(() => { const S = ctx.stocks, T = S.tickers(), q = S.quote("KUMQAT"), h = S.history("KUMQAT", 10), b = S.board(), o = S.open();
-        return { on: S.on, n: T.length, six: T.every(x => /^[A-Z]{6}$/.test(x.t)), q, h: h.length, rows: b.rows.length, idx: b.index, o, same: S.quote("KUMQAT", 1.8e12).price === S.quote("KUMQAT", 1.8e12).price }; })()`);
-      t.check(`9 listings, every ticker six letters (no real listing has one): ${r.n}`, r.on && r.n === 9 && r.six);
+        return { on: S.on, n: T.length, six: T.every(x => /^[A-Z]{6}$/.test(x.t)), q, h: h.length, rows: b.rows.length, idx: b.index, o, same: S.quote("KUMQAT", 1.8e12).price === S.quote("KUMQAT", 1.8e12).price, ts: T.map(x => x.t).join() }; })()`);
+      const all = 9 + (/\bTUSHLA\b/.test(r.ts) ? 1 : 0);      // (the nine of stocks/data.js + Tushla, listed while SCHLEP-X flies: features/space/after/market.js)
+      t.check(`${all} listings, every ticker six letters (no real listing has one): ${r.n}`, r.on && r.n === all && /STICKR.*SLICES/.test(r.ts) && r.six);
       t.check(`a quote has its shape (${JSON.stringify(r.q)})`, r.q.price > 0 && r.q.open > 0 && typeof r.q.change === "number" && r.q.ask > r.q.price && r.q.bid < r.q.price && /up|down|flat/.test(r.q.mood));
-      t.check(`history + the board + the index (${r.idx}) + open() answer`, r.h === 10 && r.rows === 9 && r.idx > 0 && typeof r.o.open === "boolean" && r.same);
+      t.check(`history + the board + the index (${r.idx}) + open() answer`, r.h === 10 && r.rows === all && r.idx > 0 && typeof r.o.open === "boolean" && r.same);
     });
 
     await step("the broker (a practice account)", async () => {

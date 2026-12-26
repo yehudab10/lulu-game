@@ -192,7 +192,7 @@ function* dressStore(rt) {
     yield "dress";
     // the front windows (lit: the parking lot at night / by day — a painted view) + the doors' frame
     const lot = D2.paint("lot", 512, 200, (g, w, h) => {
-        const hr = new Date().getHours(), night = hr < 6 || hr >= 19;
+        const hr = worldNow().getHours(), night = hr < 6 || hr >= 19;      // (the sky's hour: it was night in the window at noon)
         const sky = g.createLinearGradient(0, 0, 0, h * 0.55); sky.addColorStop(0, night ? "#0D1B3E" : "#8EC5E8"); sky.addColorStop(1, night ? "#33406B" : "#D8ECF6");
         g.fillStyle = sky; g.fillRect(0, 0, w, h * 0.55);
         g.fillStyle = "#6E6E6E"; g.fillRect(0, h * 0.55, w, h * 0.45);

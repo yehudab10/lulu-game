@@ -26,6 +26,9 @@ module.exports = {
     const ids = Object.keys(D.OFFICIALS);
     t.check(`${ids.length} officials, each with dirt (2+), a rival, a deputy and what "under fire" closes`, ids.length >= 10 && ids.every(k => (D.DIRT[k] || []).length >= 2 && D.OFFICIALS[k].rival && D.OFFICIALS[k].deputy && D.LINES.under[D.OFFICIALS[k].under]));
     t.check("every piece of dirt: a size 1–3, a headline ≤ 140, unique ids per official", ids.every(k => D.DIRT[k].every(d => d.size >= 1 && d.size <= 3 && d.head.length <= 140 && d.what.length > 10) && new Set(D.DIRT[k].map(d => d.id)).size === D.DIRT[k].length));
+    // the lines that take a name take any name: Mrs. Shtark "told everyone where HE got it"
+    const F = await import("../../3d/js/features/finance/data.js"), S0 = D.LINES.said, sh = D.OFFICIALS.shtark, pl = D.OFFICIALS.plotkin, he = s => /\b(he|his|him)\b/i.test(s);
+    t.check("nobody is called he who isn't (Mrs. Shtark as the rival and as the one asked; Mrs. Lefkowitz's order)", !he(S0.rivalBad(pl, 900)) && !he(S0.hushBad(sh)) && !he(F.L5.frontAsk({ name: "Mrs. Lefkowitz" })), S0.rivalBad(pl, 900));
     const words = JSON.stringify([D.OFFICIALS, D.DIRT, D.LINES], (k, v) => (typeof v === "function" ? String(v) : v));
     t.check("nothing holy (no shul, sefer, tefillin, davening, Torah, siddur, mezuzah, rabbi)", !/\b(shul|sefer|tefillin|daven|torah|siddur|mezuzah|rabbi|rebbe|kosher certif)\w*/i.test(words));
     t.check("nothing sexual, no affairs", !/\b(affair|mistress|lover|kiss|romance|date with|sex|naked|seduc)\w*/i.test(words.replace(/internal affairs/gi, "")));
