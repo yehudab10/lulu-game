@@ -115,6 +115,11 @@ module.exports = {
       { const tx = await dlgText(); t.check("Shabbos: the gallery's shut (Mrs. Edelstein says so)", /Shabbos/i.test(tx), tx.slice(0, 200)); }
       await closeDlg();
       await g(`(${W}.MKT.force.shut = false, true)`); await t.frames(6);
+      // Mr. Klinger on his balcony: the picture goes up to him (he was above it, only in his little portrait) and comes back
+      await hot("bell"); await t.frames(40);
+      const kl = await g(`(() => { const R = __interiors.room, c = R.set.camera, q = R.byId.klinger.p.obj, v = c.position.clone(); q.getWorldPosition(v); v.y += 1.45; const far = v.distanceTo(c.position); v.project(c); return { x: +v.x.toFixed(2), y: +v.y.toFixed(2), far: +far.toFixed(1) }; })()`);
+      await closeDlg(); await t.frames(10);
+      t.check(`🔔 the bell ringer is in the picture while he talks (${JSON.stringify(kl)})`, Math.abs(kl.x) < 0.6 && kl.y > 0 && kl.y < 0.85 && kl.far < 8 && await g(`!__interiors.room.camFn`));
       await hot("gallery"); await lines();
       const o = await optsNow();
       t.check("the gallery: Mrs. Edelstein ASKS (the floor, the bell, advice?, not now)", o.length === 4 && /advice/i.test(o[2]) && /not now/i.test(o[3]), JSON.stringify(o));

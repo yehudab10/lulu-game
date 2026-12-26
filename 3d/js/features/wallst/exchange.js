@@ -209,6 +209,16 @@ function readBoard(rt) {
 async function askBell(rt) {
     const o = rt.byId.klinger, S = { emoji: "🔔", color: BRASS, person: o }, b = bell();
     const hi = lineFor({ mayor: ["Madam Mayor! You want to ring it? You can't. But I'll let you LOOK at it."], ceo: ["A CEO on my floor! Your stock went up when you walked in. Or down. I wasn't watching."], crook: ["I know you. Keep your hands where the bell can see them."], any: ["Klinger. I ring the bell. Forty years. Never missed. Once I sneezed."] });
+    rt.camFn = bellLens; S.framed = true;
+    try { return await bellTalk(rt, hi, b, S); } finally { if (rt.camFn === bellLens) rt.camFn = null; }
+}
+/** He stands on his balcony, above any picture a talk makes (and from below the bell hangs in front of his face): from its side, at his height. */
+function bellLens(rt) {
+    const c = rt.set.camera, o = rt.byId.klinger.p.obj.position, up = c.aspect < 1, f = up ? 58 : 50;
+    c.position.set(o.x + 3.3, o.y + 1.9, o.z - 4); c.lookAt(o.x - 0.2, o.y + (up ? 0.1 : 0.7), o.z);
+    if (c.fov !== f) { c.fov = f; c.updateProjectionMatrix(); } return true;
+}
+async function bellTalk(rt, hi, b, S) {
     const i = await rt.choose(L.bellMan, hi, ["🔔 When's the bell?", "🙋 Can I ring it?", "Not now"], S);
     if (i === 0) return rt.say(L.bellMan, b.phase === "shut" ? "Not today. Today even the bell rests." : b.open ? `Close is ${inWords(b.inH)}. At five o'clock — DING — and three hundred people stop shouting at once.` : `The open is ${inWords(b.inH)}. Nine o'clock — DING — and they're off.`, S);
     if (i === 1) return rt.say(L.bellMan, "Ring it? Kid, people pay a fortune to ring this bell. Companies on their big day. Not you. Not today. Maybe if you take a company public.", S);
