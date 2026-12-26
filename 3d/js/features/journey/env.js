@@ -439,12 +439,11 @@ function coastRange() {
 
 /** Where the sea begins, in metres right of the highway at metre s (∞: no coast there). Whoever leaves the road stops at the water:
  *  the car's limit out in the fields is 70 m, hers 52 m, and the sea begins at some 32: she drove and walked on it. */
-const seaMemo = { t: -9, m: new Map() };
 export function seaAt(s) {
     const [c0, c1] = coastRange(); if (!(s > c0 && s < c1)) return Infinity;
-    if (Math.abs(ctx.time - seaMemo.t) > 3) { seaMemo.t = ctx.time; seaMemo.m.clear(); seaMemo.dry = dryPlaces(); }
-    const k = Math.round(s / 2); let v = seaMemo.m.get(k); if (v === undefined) seaMemo.m.set(k, v = shoreDry(k * 2, seaMemo.dry));
-    return v;
+    // (the shore as it was DRAWN with this piece of road: the dry places known now may have come since, and she drove on the difference)
+    for (const ch of ctx.world.activeChunks()) if (ch.seaDry && s >= ch.s0 && s < ch.s1) return shoreDry(s, ch.seaDry);
+    return shoreDry(s, dryPlaces());
 }
 
 // live set pieces per stop: { chunk, greeters: {...}, anim }
@@ -794,7 +793,7 @@ on("chunk:build", ({ chunk, world, rnd, s0, s1 }) => {
     const [c0, c1] = coastRange();
     if (s1 > c0 && s0 < c1) {
         const a = Math.max(s0, c0), b = Math.min(s1, c1);
-        const MM = mats(), dry = dryPlaces(), sh = s => shoreDry(s, dry);
+        const MM = mats(), dry = chunk.seaDry = dryPlaces(), sh = s => shoreDry(s, dry);
         chunk.addMesh(band(road, a, b, s => sh(s) - 4.5, s => sh(s), 0.011, 10), MM.wet);
         const foam = chunk.addMesh(band(road, a, b, s => sh(s) - 1.0, s => sh(s) + 1.2, 0.016, 10), MM.foam);
         foam.renderOrder = 1;

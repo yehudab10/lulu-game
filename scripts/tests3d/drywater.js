@@ -104,6 +104,9 @@ module.exports = {
       await G(`(ctx.journey.seaAt = window.__sea, 1)`);
       const sea = await G(`ctx.journey.seaAt(${open})`);
       await G(`(() => { const p = ctx.world.road.point(${open}, 12, {}); ctx.car.place(p.x, p.z, p.h - 1.2); ctx.car.s = ${open}; const o = ctx.car.vF; ctx.car.vx = Math.sin(p.h - 1.2) * 14; ctx.car.vz = Math.cos(p.h - 1.2) * 14; return o; })()`);
+      // (a dry place planned after this piece of sea was drawn doesn't move the edge: it's the drawn water that counts)
+      const late = await G(`(() => { const p = { s0: ${open} - 40, s1: ${open} + 40, d: 900 }; (ctx.world.dry = ctx.world.dry || []).push(p); const v = ctx.journey.seaAt(${open}); ctx.world.dry.splice(ctx.world.dry.indexOf(p), 1); return v; })()`);
+      t.check("the edge is where the sea was drawn, whatever is planned there later", Math.abs(late - sea) < 0.1, `${late} / ${sea}`);
       let far = -99, wet = 0; for (let i = 0; i < 24; i++) { await t.frames(5); const q = await G(`[ctx.car.pos.x, ctx.car.pos.z, ctx.car.d]`); far = Math.max(far, q[2]); wet += await oceanHits([[q[0], q[1]]]); if (i % 6 === 5) await G(`(ctx.car.vx = -Math.cos(ctx.world.road.at(${open}).h) * 14, ctx.car.vz = Math.sin(ctx.world.road.at(${open}).h) * 14, 1)`); }
       t.check("the car stops at the water's edge", far > sea - 8 && far < sea + 0.6 && wet === 0, `${far.toFixed(1)} m, the sea begins at ${sea.toFixed(1)} m; ${wet} times on it`);
       await G(`(() => { const p = ctx.world.road.point(${open}, 12, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${open}; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.foot.start("parked", { noIntro: true }); return 1; })()`);
