@@ -70,6 +70,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 63 | (red on main) her sideways phone, in through the passenger door: the lens swung 0.63 m a frame, over its own 0.6 limit | the swing is a touch slower (`core/camera.js` ARC_MPS); `camgarage` green again |
 | 64 | Into the shul: she stood in the middle of the room with her back to it, looking at the way out (the door's place was only known after she'd been put down) | in from her own door, the shul before her (`shul/room.js`; check in `shul`); all 116 rooms measured, no other does this |
 | 65 | Gumballs, soda, coffee, ice pops, the jukebox: "1... — a classic." (the *clink* and the coin are taken out of a bubble, the number stayed) | the lines say what she got (`shops/rooms.js`, `shops/makoletprops.js`, `lanes/index.js`) |
+| 66 | The sock man on Agrippas: a red sock hung down the middle of his face in the talk box | their own cart is left out of their picture (`gone/stage.js`; check in `weavejlm`, red before) |
+| 67 | Coney's rides: riders with green faces, red hands (the shirt's color dyed the whole figure), her own ride and the coaster | only the shirt is dyed (`coneypark/kit.js` shirts; check in `worksride`; by eye) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
