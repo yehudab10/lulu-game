@@ -969,8 +969,12 @@ export function fitHud() {
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
 }
-/** The news lines step down under a banner (a phone held sideways: both have the middle, and "COMBO ×1.5" was read through "NEW MOVE: DODGE ROLL!"). */
-function toastsClear() { if (el.toasts.childElementCount || +el.toasts.dataset.fitDy) keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)"]); }
+/** The news lines step down under a banner (a phone held sideways: both have the middle, and "COMBO ×1.5" was read through "NEW MOVE: DODGE ROLL!");
+ *  on a small phone held upright they step up, off the speedometer. */
+function toastsClear() {
+    if (!el.toasts.childElementCount && !+el.toasts.dataset.fitDy) return;
+    if (PORTRAIT.matches && document.body.classList.contains("touch")) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)"]);
+}
 /** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
 const DOCK_MIN = 150;
 /** A phone held SIDEWAYS, on foot: the ✋ pill docks on the bottom row, right beside the ✋ button it's about, between it and

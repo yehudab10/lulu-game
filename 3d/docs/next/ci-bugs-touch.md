@@ -39,6 +39,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 29. A sound of somebody in the room (the bank's sleeper: "SNORE!") burst right over an open card, on the sum she was about to sign for: heard, not drawn, while a card is up (`core/showit.js`; check in `showit`).
 30. A speech bubble stood behind the stand-in ❚❚ of a scene without a phone (Avigail's wedding: a word was gone); it keeps off that button and SKIP now (`hud.js`; check in `radiobadge`).
 31. A phone held sideways: news lines stood where the banner opens ("COMBO ×1.5" read through "NEW MOVE: DODGE ROLL!"): they step down under it (`hud.js › toastsClear`; check in `radiobadge`).
+32. A small phone held upright (375x667), driving: every news line stood right on the speedometer: it steps up now (`hud.js › toastsClear`; check in `radiobadge`).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
