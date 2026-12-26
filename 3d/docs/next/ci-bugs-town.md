@@ -86,6 +86,7 @@ that doesn't exist in the running game, events nobody sends.
 75. **On the coast she drove out on the sea, and walked on it** (some 20 to 40 m: the water begins 26 to 39 m from the road, the car's limit was 70 m, hers 52). Both stop at the water's edge. And two places by the road stood in it with their backs, up to 8 m: the weigh station and the lot with the fancy cars; they have dry ground now. (`journey/env.js › seaAt`, `core/driving.js`, `foot/bounds.js`; test `drywater`. Told hunter 2.)
 76. **Round the end of the Lookout's fence the car drove on over the lake and through the hills**, on foot the same. Both keep to the shore and the foot of the hills. (`world/places.js › lookoutEdge`, asked by `core/driving.js` and `foot/bounds.js`; test `world`.)
 77. **Uncle Refael's car lot lies open to the street, but an invisible wall behind the price boards kept her off it**, in Lakewood and in Midwood; and the cars on it were air. The camera, the watchdog and the ✋ all took her for standing there, and the test put her there instead of walking. She walks in between the cars now, and a car stops her at its bumper, unless it's out on a test drive. (`town/build.js`, `town/kit.js › hideTagged`; test `shops`.) The same mistake looked for in every town but Manhattan, by a walk over all open ground from where she arrives: every place with a name can be walked to.
+78. **Coney: two things she walked into.** The hot-dog stand was open at both sides (she stood in the grill), and either side of its station the coaster's track, at the height of her chest, went through her with the train on it. Both are solid. Found by a look from above at everything between 0.5 and 1.7 m high that has no obstacle under it, in Midwood, Lakewood, Coney and at the Dead Sea; everything else it named was leaves, traffic or a bumper's edge. (`coney/stand.js`, `coneypark/coaster.js`; test `coney`.)
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -146,8 +147,8 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | comedy |  |  |
 | community | 26 Dec: every call to Hatzalah, Chaverim, Shomrim and 911 on foot; the BLEND IN line with a random player | 30 |
 | computer |  |  |
-| coney | 26 Dec: its rooms only (its train station): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| coneypark |  |  |
+| coney | 26 Dec: every place walked to, everything seen from above that isn't solid | 78 |
+| coneypark | 26 Dec: walked round, from above | 78 |
 | connect |  |  |
 | corporate | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | crime | 25 + 26 Dec, 390x844: the porch pirate by hand; the cups table, the watches and the shopping cart by finger, the cart both ways and into the wall, twelve rides in a row | porch pirate stays down, 67 |

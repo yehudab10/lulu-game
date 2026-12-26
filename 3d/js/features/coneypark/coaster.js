@@ -156,6 +156,8 @@ function friendSeat(id) {
 
 // ── build / update ──
 export function build(group) {
+    // (the track at the height of her chest, either side of the station: she walked through the rails, and the train through her)
+    if (solids.length === 14) { const T = track(), n = Math.round(1.6 / T.ds); for (let i = 0; i < T.N; i += n) { const p = T.P[i]; if (p[1] < 2.1 && Math.abs(p[0]) > 13) solids.push([p[0], p[2], 1.1, "wall"]); } }
     S.group = group; group.updateMatrixWorld(true);
     for (const m of structure()) group.add(m);
     station(group); trains(group);
