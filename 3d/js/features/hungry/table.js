@@ -164,9 +164,10 @@ function over(X, how, with_ = null) {
 // ── every frame ──
 const AP = 64;
 /** An apron over whoever is excused, hers and her friends'. */
-function apronOn(B, key, person) { let m = B.aprons.get(key); const b = person.limbs && person.limbs.Body; if (!m) { const g = new Bag(); g.slab("#FFFFFF", 0, 0.88, 0.235, 0.36, 0.52, 0.014, -0.04).slab("#F1EDE4", 0, 0.8, 0.25, 0.2, 0.14, 0.012, -0.04).cyl("#FFFFFF", 0, 1.12, 0.01, 0.2, 0.03, { seg: 14 }); m = g.mesh(B.T.own); m.name = "HgApron"; m.castShadow = false; m.matrixAutoUpdate = false; B.rt.add(m); B.aprons.set(key, m); } const s = b || person.obj; s.updateWorldMatrix(true, false); m.matrix.copy(s.matrixWorld); m.matrixWorldNeedsUpdate = true; m.visible = person.obj.visible; }
+function apronOn(B, key, person) { let m = B.aprons.get(key); const b = person.limbs && person.limbs.Body; if (!m) { const g = new Bag(); g.slab("#FFFFFF", 0, 0.88, 0.235, 0.36, 0.52, 0.014, -0.04).slab("#F1EDE4", 0, 0.8, 0.25, 0.2, 0.14, 0.012, -0.04).cyl("#FFFFFF", 0, 1.12, 0.01, 0.2, 0.03, { seg: 14 }); m = g.mesh(B.T.own); m.name = "HgApron"; m.castShadow = false; m.matrixAutoUpdate = false; B.rt.add(m); B.aprons.set(key, m); } const s = b || person.obj; s.updateWorldMatrix(true, false); m.matrix.copy(s.matrixWorld); m.matrixWorldNeedsUpdate = true; m.visible = person.obj.visible; m.userData.worn = 0; }
 function tick(rt, dt) {
-    const B = rt.data.hg; if (!B || !F.FR.t) return; F.tick(dt); if (B.poll) { try { B.poll(dt); } catch (e) { B.poll = null; fail("poll", e); } } houseTick(rt, dt); if (B.aproned) apronOn(B, "me", rt.lulu); const I = B.T.I.bib; let i = I.count; if (I.count === 1 && !B.Q.size) i = 0;
+    const B = rt.data.hg; if (!B || !F.FR.t) return; F.tick(dt); if (B.poll) { try { B.poll(dt); } catch (e) { B.poll = null; fail("poll", e); } } houseTick(rt, dt); for (const m of B.aprons.values()) if (++m.userData.worn > 3) m.visible = false;          // (nobody in it any more: a friend walked out and her apron stayed, in the air)
+    if (B.aproned) apronOn(B, "me", rt.lulu); const I = B.T.I.bib; let i = I.count; if (I.count === 1 && !B.Q.size) i = 0;
     for (const u of B.seat) { if (u === B.X.me) continue; const f = figure(u); if (!f || !B.bibbed && !B.aproned || i >= 13) continue; const b = (f.limbs && f.limbs.Body) || f.obj; b.updateWorldMatrix(true, false); I.setMatrixAt(i++, _m.copy(b.matrixWorld)); } if (i > I.count) { I.count = i; I.instanceMatrix.needsUpdate = true; }
 }
 defineInterior(Object.assign({}, HOUSE_ROOM, {
