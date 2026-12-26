@@ -979,8 +979,8 @@ export function fitHud() {
     if (OB.phone && innerWidth > innerHeight) keepClear(document.querySelector("#hud .hud-br"), ["#objLine:not(.empty)"]);
     else { const br = document.querySelector("#hud .hud-br"); if (br && br.dataset.fitDy) { br.dataset.fitDy = 0; br.style.translate = ""; } }
     keepClear(s("left"), TOPS);
-    keepClear(s("right"), TOPS.concat("#slot-left > *"));
-    tuckWords(s("right"));
+    keepClear(s("right"), TOPS.concat("#slot-left > *", "#radioBtn .rb-nm", "#phoneBtn .lp-key"));          // (the station's name and the pad's L3 hang below their buttons: "DISTRACTED 2×" lay on them)
+    tuckWords(s("right"));          // (…and where there is no room below them, the small words step aside)
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
     toastsClear();
     keepClear(el.padHint, BOTTOM, -1);
@@ -997,8 +997,11 @@ function tuckWords(slot) {
  *  on a small phone held upright they step up, off the speedometer. */
 function toastsClear() {
     if (!el.toasts.childElementCount && !+el.toasts.dataset.fitDy) return;
-    const touch = document.body.classList.contains("touch"), wide = !PORTRAIT.matches, low = wide && !touch && innerHeight <= 480; let mw = "";
-    if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - 26); if (room >= 140) mw = room + "px"; }
+    const touch = document.body.classList.contains("touch"), wide = !PORTRAIT.matches, low = wide && !touch && innerHeight <= 480; let mw = "", side = 0;
+    // (…and beside the chips on the right — missiles, pepper spray —, not under them)
+    if (low) { const sr = document.getElementById("slot-right"); if (sr) for (const c of sr.children) if (shownEl(c)) side = Math.max(side, innerWidth - c.getBoundingClientRect().left); }
+    const rt = side ? Math.round(side + 8) + "px" : ""; if (el.toasts.style.right !== rt) el.toasts.style.right = rt;
+    if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - (side ? side + 20 : 26)); if (room >= (side ? 110 : 140)) mw = room + "px"; }
     if (el.toasts.style.maxWidth !== mw) el.toasts.style.maxWidth = mw;          // (a controller on a phone held sideways: beside the banner, narrower, above the speedometer)
     const sp = document.querySelector("#hud .hud-br .speedo");          // (in a room there is none: the chips on the right are what they'd lie on — "REPORTED — get out!")
     const up = low && sp && shownEl(sp), mr0 = parseFloat(el.toasts.style.marginRight) || 0; let mr = 0;

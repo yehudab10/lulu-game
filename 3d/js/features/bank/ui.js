@@ -49,6 +49,7 @@ css("bank-ui", `
 @media (max-height: 460px) { .card.bk-card { padding: 8px 14px 8px; } .bk-top { margin-bottom: 6px; } .bk-ic { width: 36px; height: 36px; } .bk-top h2 { font-size: 18px; }
   .bk-tile b { font-size: 24px; } .bk-debit, .bk-fine { display: none; } .card.bk-card .menu { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); margin-top: 8px; gap: 6px; } .bk-letter { margin: 2px 0 4px; padding: 4px 8px; font-size: 13px; }
   .card.bk-card .menu .btn.bk-done { grid-column: auto; }
+  .card.bk-card:not(.bk-loanc) .menu:has(.wd) { grid-template-columns: repeat(7, minmax(0, 1fr)); } .card.bk-card:not(.bk-loanc) .menu:has(.wd) .btn { padding: 6px 3px; min-width: 0; } .card.bk-card:not(.bk-loanc) .menu:has(.wd) .btn small { font-size: 11px; }
   .card.bk-loanc .bk-lrs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; } .card.bk-loanc .menu { grid-template-columns: 1fr 1fr; } .card.bk-loanc .menu .btn.bk-sign { grid-column: auto; } }
 body.tv .card.bk-card { width: min(900px, 100%); } body.tv .bk-tile b { font-size: 48px; } body.tv .bk-top h2 { font-size: 34px; }
 @media (prefers-reduced-motion: reduce) { .bk-tile.bump b { animation: none; } }

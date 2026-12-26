@@ -120,11 +120,14 @@ export function portrait(name, opts = {}) {
         PS.who = obj.userData.personKey || "?";
         _box.getCenter(_h);
         const k0 = skin && !head && obj.scale ? obj.scale.y : 1, hh = Math.max(0.12, Math.min(0.9, (_box.max.y - _box.min.y) * k0));
-        // (a townsperson's body moves in its shader — features/lulu/npc.js — sits down, leans over a counter — so the drawn head is not where its geometry
-        //  says: a seated one's portrait was the wall above their head, and City Hall's customers were cut through the middle of theirs. The same move here)
-        if (skin && !head) { const B = q.limbs && q.limbs.Body, v = B && q.piv && q.piv.Body; if (v) { const y0 = _h.y; B.updateMatrix(); _h.sub(v).applyMatrix4(B.matrix); if (q.idleSit && _h.y - y0 > -0.3) _h.y = y0 - 0.35; } obj.localToWorld(_h); }
+        if (skin && !head) obj.localToWorld(_h);
         _h.y -= hh * 0.04;
         if (PS.who === "bubbe") _h.y -= hh * 0.5;          // (her bun is a head of its own on top of her head: the picture was the bun)
+        // (a SEATED townsperson's figure lowers itself in its shader — features/lulu/npc.js — so its drawn head is 0.35 m
+        //  under where its geometry says: without this a seated person's portrait was the wall above their head)
+        //  … and bends forward in it too (Mr. Tunkel with a plate: his head is over the table, the picture was the wallpaper over his shoes)
+        { const q = p.p || p, B = q && q.npc && q.limbs && q.limbs.Body, v = q && q.piv && q.piv.Body;
+          if (B && v) { B.updateMatrix(); const y = q.neck + 0.2; _v.set(-v.x, y - v.y, -v.z).applyMatrix4(B.matrix); _v.y -= y; if (q.idleSit && _v.y > -0.3) _v.y = -0.35; obj.getWorldQuaternion(_q); _h.add(_v.multiplyScalar(obj.scale ? obj.scale.y : 1).applyQuaternion(_q)); } }
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
         _f.normalize();

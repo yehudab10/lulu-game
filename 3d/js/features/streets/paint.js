@@ -11,6 +11,7 @@
 // In a 🎉 party the booths come from the party's seeded road plan (ctx.party.road, kind streets:paint — the same
 // s on every friend's screen, planned ~1.4 km ahead so the world reserves them before their chunks are built);
 // the solo booths stand down. The drive-through is personal (friends keep driving; they see "🎨 at Paint & Pray").
+import { seeThrough } from "../../core/seethrough.js";
 import * as THREE from "three";
 import { ctx, on, hook, emit, registerState, setState, addActor } from "../../core/ctx.js";
 import { updateDriving } from "../../core/driving.js";
@@ -124,7 +125,7 @@ function build(g) {
     sign.position.set(tmp.x, 0, tmp.z);
     sign.rotation.y = sh + Math.PI;
     const tex = signTexture(["PAINT & PRAY", "DRIVE THRU · 250 m ➜"], "#4A148C", "#FFE082", 512, 256);
-    const signMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.25 });
+    const signMat = seeThrough(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.25 }), { near: true });
     const boardGeo = new THREE.BoxGeometry(3.6, 1.8, 0.08);
     const board = new THREE.Mesh(boardGeo, [M.metal, M.metal, M.metal, M.metal, signMat, M.metal]);
     board.position.y = 3.2; board.castShadow = true;
