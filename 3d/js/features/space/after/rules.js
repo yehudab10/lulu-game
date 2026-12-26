@@ -1,7 +1,7 @@
 // features/space/after/rules.js: 📰 the sums and the choosing, pure (node test `spaceafter`): what kind of trip it was, what somebody says about it (nothing twice), the listing's price, the premium, the file, the tales.
 import { TUNE, NEBECH, TALES, FOUND } from "./after-data.js";
 
-export const DAY = 86400000, KINDS = ["crew", "captain", "rich", "owner", "friend", "stow"];
+export const DAY = 86400000, KINDS = ["crew", "captain", "rich", "owner", "friend", "guest", "stow"];
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d), obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 export const blank = () => ({ v: 1, n: 0, kinds: {}, last: null, said: [], up: [], pol: { st: "", n: 0, no: 0 }, file: { n: 0, at: 0, end: 0 }, day: { go: "", me: "" }, tu: [], dinner: 0, hung: 0, got: [] });
 export function clean(s) {
@@ -11,7 +11,7 @@ export function clean(s) {
         file: { n: Math.max(0, num(f.n) | 0), at: num(f.at), end: num(f.end) }, day: { go: String(d.go || ""), me: String(d.me || "") }, tu: Array.isArray(q.tu) ? q.tu.filter(x => Number.isFinite(x)).slice(-40) : [], dinner: num(q.dinner) | 0, hung: Math.max(0, Math.min(99, num(q.hung) | 0)), got: Array.isArray(q.got) ? [...new Set(q.got.filter(x => typeof x === "string" && FOUND[x]))] : [] });
 }
 /** How she went. e = space:home's { way, role, … }; captain = she's the one in charge. */
-export function kindOf(e, captain) { const r = e && e.role, w = e && e.way; return r === "stow" || w === "crooked" ? "stow" : r === "owner" ? "owner" : r === "friend" || w === "friend" ? "friend" : r === "guest" ? "rich" : captain ? "captain" : "crew"; }
+export function kindOf(e, captain) { const r = e && e.role, w = e && e.way; return r === "stow" || w === "crooked" ? "stow" : r === "owner" ? "owner" : r === "friend" || w === "friend" ? "friend" : r === "guest" ? (w === "rich" ? "rich" : "guest") : captain ? "captain" : "crew"; }
 
 /** Which drawers of lines fit this trip, the most telling first. */
 export function pools(l) { const L = []; if (!l) return L; if (l.n === 1) L.push("first"); L.push(l.kind); if (l.walk) L.push("walk"); if (l.off > 9) L.push("off"); if (l.vayter) L.push("vayter"); if (l.n >= 3) L.push("again"); return L; }
