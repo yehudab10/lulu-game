@@ -82,9 +82,9 @@ module.exports = {
     if (!await t.until(`!!__lulu3d.ctx.secrets.debug.PL.cur && !!__lulu3d.ctx.secrets.debug.PL.cur.guard && !!__lulu3d.ctx.secrets.debug.PL.cur.guard.p`, "Murray is there with his flashlight", 30000)) return;
     await t.frames(40);
     await shotAt("secrets-storage-night", 10, 3, 4.2);
-    // step into his light and stay there
+    // step into his light and stay there (till she's seen: he's gone from then on, and following his empty body took her to the world's origin)
     await g(`(() => { const C = ${D}.PL.cur, G = C.guard.p.obj, y = G.rotation.y; window.__inLight = () => { const G2 = ${D}.PL.cur && ${D}.PL.cur.guard && ${D}.PL.cur.guard.p ? ${D}.PL.cur.guard.p.obj : G; const yy = G2.rotation.y; ctx.foot.pos.set(G2.position.x + Math.sin(yy) * 3, 0, G2.position.z + Math.cos(yy) * 3); ctx.foot.vel.set(0, 0, 0); }; return true; })()`);
-    for (let i = 0; i < 40 && !(await g(`!${D}.PL.cur || ${D}.PL.cur.done`)); i++) { await g(`(window.__inLight(), true)`); await t.frames(6); }
+    for (let i = 0; i < 40 && !(await g(`ctx.secrets.trails().shark.warned`)); i++) { await g(`(window.__inLight(), true)`); await t.frames(6); }
     t.check("in his light → seen", await g(`ctx.secrets.trails().shark.warned === true && ctx.secrets.trails().shark.step === 2`));
     await t.frames(30);
     t.check("…what she came for is gone for today (moved)", await bare());

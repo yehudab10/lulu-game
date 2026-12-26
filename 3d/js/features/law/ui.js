@@ -163,7 +163,8 @@ body.law-scene .law-lawyers .btn.lw-btn { padding: 8px 12px 8px 8px; min-height:
 .law-lawyers .lw-fee { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 11px 3px 6px; border-radius: 999px; background: #FFF3C4; color: #5C4300; font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .18); }
 .law-lawyers .lw-fee .ic { width: 18px; height: 18px; } .law-lawyers .lw-fee.free { background: #FFE1EE; color: #AD1457; }
 body.law-scene .law-lawyers .btn.locked .lw-fee { background: #E0E0E0; color: #616161; }
-@media (max-height: 460px) { .law-lawyers .lw-note { display: none; } body.law-scene .law-lawyers .btn.lw-btn { min-height: 46px; padding: 5px 10px 5px 6px; } .law-lawyers .lw-ic { width: 34px; height: 34px; } .law-lawyers .lw-ic .ic { width: 24px; height: 24px; } }
+@media (max-aspect-ratio: 1/1) and (max-width: 560px) { body.law-scene #screenCard.law-lawyers .btn.lw-btn { min-height: 50px; padding: 4px 12px 4px 8px; } }          /* (with Abba they are five rows: Back was under the edge) */
+@media (max-height: 460px) { .law-lawyers .lw-note { display: none; } body.law-scene #screenCard.law-lawyers .btn.lw-btn { min-height: 46px; padding: 5px 10px 5px 6px; } .law-lawyers .lw-ic { width: 34px; height: 34px; } .law-lawyers .lw-ic .ic { width: 24px; height: 24px; } }
 `);
 
 const root = document.createElement("div");

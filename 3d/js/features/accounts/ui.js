@@ -92,6 +92,7 @@ body.tv .acct-ideas .btn { font-size: 22px; } body.tv .acct-in { font-size: 26px
   .acct-v2 .acct-ideas:not(.wrap) { flex-wrap: nowrap; gap: 6px; }
   .acct-v2 .acct-ideas:not(.wrap) .chip { flex: 1 1 0; padding: 0 6px; text-overflow: clip; }
 }
+/* (a phone on its side: Back was under the edge of the card, four buttons down) */ @media (max-height: 520px) and (min-aspect-ratio: 1/1) { #screenCard.acct-card:not(.acct-v2) { width: min(620px, calc(100vw - 32px)); padding: 12px 18px; } .acct-card:not(.acct-v2) .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .acct-card:not(.acct-v2) .menu .btn { width: 100%; padding: 8px 12px; font-size: 15px; } .acct-card:not(.acct-v2) .menu .btn:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (max-height: 520px) { .acct-v2 .acct-inw .acct-dice { width: 34px; height: 34px; top: calc(50% - 17px); } }
 body.tv .card.acct-card.acct-v2 { width: min(640px, 60vw); } body.tv .acct-v2 h2 { font-size: 34px; } body.tv .acct-v2 .acct-ideas .chip { font-size: 22px; height: 54px; }
 `);

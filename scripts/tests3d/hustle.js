@@ -47,6 +47,10 @@ module.exports = {
     await t.click(/Side Jobs/);
     t.check("…and opens the jobs log", await t.L(`!!document.querySelector("#screenCard .hs-log")`));
     await t.shot("log");
+    // (with a pad a long page whose only button is Back opened at its end, and nothing scrolled it up: its top could not be read)
+    { const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.L(`(() => { const b = document.querySelector("#screenCard .btn"); b && b.click(); })()`); await t.frames(6); await t.click(/Side Jobs/); await t.frames(6);
+      const y = () => t.L(`Math.round(document.getElementById("screenCard").scrollTop)`), y0 = await y(); await t.tap(13); await t.frames(3); const y1 = await y(); await t.tap(12); await t.frames(3); const y2 = await y();
+      t.check("a pad: the log opens at its top, down and up scroll it", y0 === 0 && y1 > 20 && y2 === 0, [y0, y1, y2].join()); await t.page.setViewportSize(vp); await t.frames(4); }
     await t.tap(1);
     t.check("○ comes back to the Scrapbook group", await g(`L3.titleView`) === "book");
 
@@ -83,6 +87,9 @@ module.exports = {
     t.check("…still off the road", offRoad(tk), JSON.stringify(tk));
     await t.shot("radio-talk");
     t.check("an ad reads as an AD", await g(`ctx.hustle.radio.debugSay("ad")`) && await t.L(`/^\\s*AD\\b/.test(document.querySelector(".hs-radio .tx").textContent)`));
+    { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20); await g(`ctx.hustle.radio.debugSay("ad")`); await t.frames(30);          // (the phone on its side: the words under the round buttons showed through the card)
+      const on = await t.L(`(() => { const R = e => e && e.offsetParent && getComputedStyle(e).visibility !== "hidden" ? e.getBoundingClientRect() : null, a = R(document.querySelector(".hs-radio:not(.off)")), W = ["#radioBtn .rb-nm", "#phoneBtn .lp-key.on"].map(s => R(document.querySelector(s))).filter(Boolean); return { card: !!a, on: a ? W.filter(q => a.left < q.right && a.right > q.left && a.top < q.bottom && a.bottom > q.top).length : -1 }; })()`);
+      t.check("sideways, the station's name and the phone's key don't show through the radio card", on.card && !on.on, JSON.stringify(on)); await t.page.setViewportSize(v0); await t.frames(20); }
     await t.tap(8);
     // 🎤 DOVID DOV FM: one real song, the whole thing, on a loop; Lulu knows whose brother that is
     t.check("→ DOVID DOV FM", await st() === "dovid");

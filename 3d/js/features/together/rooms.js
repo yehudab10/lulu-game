@@ -238,7 +238,7 @@ class Mate {
             const k = Math.min(1.2, dist / 9);
             this.tag.sp.position.set(o.position.x, o.position.y + 2.25 * o.scale.y, o.position.z);
             this.tag.sp.scale.set(this.tag.base * k * 0.62, this.tag.base * this.tag.aspect * k * 0.62, 1);
-            this.tag.sp.visible = dist > 1.6 && o.position.y > -1 && !(rt.bubbles && rt.bubbles.list && rt.bubbles.list.some(b => b.at === o));
+            this.tag.sp.visible = dist > 1.6 && o.position.y > -1 && !(this.lens && this.lens.camA < 0.6) && !(rt.bubbles && rt.bubbles.list && rt.bubbles.list.some(b => b.at === o));
         }
     }
     /** The people of the scene my friend is in (d.x.rc), as puppets in my copy of the room. */
@@ -280,7 +280,7 @@ function strangerCast(m, uid) {
     for (const [k, o] of M.mates) { if (k === uid) break; if (o.mpView && o.castMap) used += o.castMap.size; }
     return rows.slice(0, Math.max(0, STRANGER_CAST - used));
 }
-function clearMates() { for (const m of M.mates.values()) m.dispose(); M.mates.clear(); }
+function clearMates() { if (M.rt) M.rt.others = null; for (const m of M.mates.values()) m.dispose(); M.mates.clear(); }
 
 /** Per frame (features/together's rAF). */
 import { shareVisit } from "../homes/sharedVisit.js";
@@ -352,6 +352,7 @@ export function tick(dt) {
         try { m.syncCast(rc, dt); } catch (e) { /* another player's scene never breaks my room */ }
         if (m.gone) { m.dispose(); M.mates.delete(uid); }
     }
+    rt.others = [...M.mates.values()].map(m => { const q = m.lens || (m.lens = {}); q.p = m.person; return q; });       // (whoever of them stands between the lens and her is faded as the room's own people are: engine.js › fadePeople)
 }
 /** A friend inside room `id` / instance `inst` right now (in my zone) → their name, or null (homes' door menu asks). */
 export function friendIn(id, inst) {

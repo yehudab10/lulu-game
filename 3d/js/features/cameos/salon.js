@@ -5,6 +5,7 @@
 // (car.addHairStyle) and on foot (luluPerson_<style> models).
 // Entered from the road (pull into the pink lot and stop) or on foot through
 // ctx.interiors.salon (the foot feature shows the door).
+import { seeThrough } from "../../core/seethrough.js";
 import { drapeCape, restHands } from "../lulu/cape.js";
 import { ctx, on, emit, registerState, setState, addActor, rand, css } from "../../core/ctx.js";
 import { registerModels, ensureModels } from "../../models.js";
@@ -137,7 +138,7 @@ export async function spawnSalonShop(opts = {}) {
     sign.position.set(sp.x, 0, sp.z);
     sign.rotation.y = road.at(S - 120).h + Math.PI;
     const tex = signTexture(["💇 CHEZ FABIO", "PULL IN →"], "#AD1457", "#ffffff", 512, 256);
-    const boardMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
+    const boardMat = seeThrough(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), { near: true });
     const board = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, 0.1), [M.metal, M.metal, M.metal, M.metal, boardMat, M.metal]);
     board.position.y = 3.4;
     board.castShadow = true;
@@ -447,7 +448,7 @@ async function runSalon(S) {
     S.phase = 2;
     let style = null, color = null;
     while (salon === S && !color) {
-        caption("💇‍♂️ And zee SILHOUETTE, darling?", "pink");
+        caption("");          // (the card says it: twice, one lay on the other on a phone's side)
         const cur = Math.max(0, SALON_STYLES.findIndex(x => x.style === S.style));
         const si = await panel(`<h2>💇 Chez Fabio</h2><p>And zee <b>SILHOUETTE</b>, darling?</p><p class="fine">${glyph("move")} preview on Lulu · ${glyph("confirm")} pick</p>`,
             SALON_STYLES.map(st => ({ label: `${st.icon} ${st.label}`, cls: "pink" })).concat({ label: "‹ Not today", cls: "alt" }),

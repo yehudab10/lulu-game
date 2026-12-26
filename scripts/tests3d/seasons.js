@@ -381,6 +381,8 @@ module.exports = {
       await season("chanukah", 8);
       await t.frames(4);
       t.check("midwood: menorahs in the windows + the big menorah", (await items("menorah")).filter(i => i.set === "town").length >= 60 && (await items("bigMenorah")).length === 1);
+      const hi = await g(`Math.max(0, ...(ctx.seasons.debug.D.sets.get("town").strings || []).map(q => q.pts[1]))`);
+      t.check("midwood: the strings of lights hang under the eaves, not over the roof", hi > 3 && hi < 7.2, hi.toFixed(2));
       const h = await g(`ctx.town.homes.find(h => h.key === "town_mw_house") || ctx.town.homes[0]`);
       await night();
       await look(h.lotX + h.nx * 9 - h.ux * 12, h.lotZ + h.nz * 9 - h.uz * 12, h.x + h.ux * 6, h.z + h.uz * 6, 2.0, 2.4);
@@ -389,6 +391,11 @@ module.exports = {
       await season("sukkos");
       const ms = (await items("sukkah")).filter(i => i.set === "town");
       t.check("midwood: sukkahs in the front yards", ms.length >= 8, String(ms.length));
+      const shade = await g(`ctx.seasons.debug.items("sukkah").filter(i => i.set === "town" && !(i.y > 0.5) && ctx.town.treeAt(i.x, i.z, 2.6)).length`);
+      t.check("midwood: none of them stands under a tree", shade === 0, String(shade));
+      const ima = await g(`(() => { let d = null; ctx.scene.traverse(o => { if (o.name === "Deco_sukkah" && Math.abs(o.getWorldPosition(o.position.clone()).x) > 1) d = o; }); if (!d) return null; const T = ctx.town.debug.S.T, h = d.parent; h.updateMatrixWorld(true);
+        const p = d.localToWorld(d.position.clone().set(8.4, 0, 7.2)), L = ctx.town.plan.local(p.x, p.z, {}); return (T.boxes || []).filter(b => { const dx = L.x - b.x, dz = L.z - b.z, c = Math.cos(b.rot), q = Math.sin(b.rot); return Math.abs(dx * c - dz * q) < b.w / 2 + 1 && Math.abs(dx * q + dz * c) < b.d / 2 + 1; }).length; })()`);
+      t.check("midwood: Ima's sukkah stands on her own lawn, not in the neighbours' house", ima === 0 || ima === null, String(ima));
       await noon();
       if (ms[2]) await look(ms[2].x + 8, ms[2].z + 8, ms[2].x, ms[2].z, 3.6, 1.2);
       await t.frames(8);

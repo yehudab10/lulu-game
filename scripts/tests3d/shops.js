@@ -330,6 +330,19 @@ module.exports = {
       if (!await town(townId)) return;
       t.check(`${townId}: the makolet stands in town (town data)`, await g(`!!ctx.town.spot("makolet")`));
       await atCounter("makolet");
+      // (she walked straight through the counter, the freezer and the lotto machine)
+      { const thru = [];
+        await W.pause(t, false);
+        for (const n of ["ShopsRack_makolet", "makoletProps", "lottoMachine"]) {
+          const c = await g(`(() => { const o = ctx.scene.getObjectByName("${n}"); if (!o) return null; const q = (n => n === "makoletProps" ? o.children[0] : o)("${n}").position; const F = ctx.foot.debug.F; F.pos.set(q.x, 0.05, q.z); F.phase = "walk"; return [q.x, q.z]; })()`);
+          if (!c) continue;
+          await t.frames(12);
+          const d = await g(`Math.hypot(ctx.foot.pos.x - (${c[0]}), ctx.foot.pos.z - (${c[1]}))`);
+          if (d < 0.45) thru.push(`${n} ${d.toFixed(2)}`); else thru.n = (thru.n || 0) + 1;
+        }
+        await W.pause(t, true); await W.moved(t);
+        t.check(`${townId}: what stands outside the makolet is solid (${thru.n || 0} things)`, !thru.length && thru.n >= 2, thru.join(", ")); }
+      await atCounter("makolet");
       const l1 = await label();
       t.check(`${townId}: ✋ at the makolet door (${l1})`, /MAKOLET/.test(l1));
       await t.tap(0); await t.frames(6);
