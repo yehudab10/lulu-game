@@ -24,6 +24,7 @@ import * as UI from "./ui.js";
 import { SPAWN, SPEEDING_MPH, APB_FAST, COP_PULLOVER, WARN_LINES, BOLO_MSG, LOOK_MSG, RADIO } from "./data.js";
 import * as Team from "./tactics.js";
 import * as Glow from "./glow.js";
+import { whenBack } from "../../core/comeback.js";
 import { rand, pick, clamp, S, stat, patchLockup, clearLockup, fugitiveStars } from "./rules.js";
 
 registerModels({ lawBillboard: "law_billboard", lawK9: "law_k9", lawMissile: "law_missile", lawChopper: "law_chopper" });
@@ -1206,11 +1207,15 @@ export function prisonClothes(on) {
 }
 
 // ── WANTED posters ───────────────────────────────────────────────────────
-let mugTex = null;
+let mugTex = null, mugRT = null;
+whenBack(() => { if (mugRT) shootMug(mugRT); });
 /** A real 3D mugshot (Lulu in the jumpsuit vs. the height lines) rendered once to a texture. */
 export function mugshot() {
     if (mugTex || !models.luluPerson || !ctx.renderer) return mugTex;
-    const rt = new THREE.WebGLRenderTarget(256, 256);
+    mugRT = new THREE.WebGLRenderTarget(256, 256); shootMug(mugRT);
+    return mugTex = mugRT.texture;
+}
+function shootMug(rt) {
     const sc = new THREE.Scene();
     sc.background = new THREE.Color("#C9D3DC");
     sc.add(new THREE.HemisphereLight("#ffffff", "#8a8a8a", 2.2));
@@ -1226,8 +1231,6 @@ export function mugshot() {
     cam.position.set(0, 1.5, 2.2); cam.lookAt(0, 1.42, 0);
     const r = ctx.renderer, prev = r.getRenderTarget();
     r.setRenderTarget(rt); r.render(sc, cam); r.setRenderTarget(prev);
-    mugTex = rt.texture;
-    return mugTex;
 }
 let posterMat = null;
 function spawnPoster() {
