@@ -167,6 +167,17 @@ export function updateBubbles(dt, camera) {
         const C = b.float ? chase() : null, topC = C && x + hw > C.l - 6 && x - hw < C.r + 6 ? C.b + 8 + bh : 60;
         let sy = Math.max(60, top, topC, (-_v.y * 0.5 + 0.5) * H);
         if (b.float) for (const T of news()) if (x + hw > T.l - 4 && x - hw < T.r + 4 && sy > T.t - 2 && sy - bh < T.b + 2) sy = T.b + 6 + bh;
+        // (two rising words at the same spot: "BONK!" lay across "A cop's after you, RUN!", neither could be read. The older one makes room: above the newer, or under it when the news / the chase panel is up there)
+        if (b.float) {
+            let go = 0;
+            for (let j = live.length - 1; j > i; j--) {
+                const o = live[j];
+                if (!o.float || o.pf !== frame || Math.abs(o.px - x) > o.phw + hw + 4) continue;
+                if (o.py > sy + go - bh - 2 && o.py - o.pbh < sy + go + 2) { const up = o.py - o.pbh - 4, lim = Math.max(60, top, topC, ...news().filter(T => x + hw > T.l - 4 && x - hw < T.r + 4).map(T => T.b + 6 + bh)); go = (up >= lim ? up : o.py + bh + 4) - sy; }
+            }
+            b.up = b.up == null ? go : b.up + (go - b.up) * Math.min(1, dt * 12);
+            sy += b.up; b.px = x; b.py = sy; b.phw = hw; b.pbh = bh; b.pf = frame;
+        }
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
         //  objective line, over the ✋ prompt and the thumbs' buttons. A rising "+1" floater is not a bubble: left alone.)
         const sp = b.float ? null : bubbleSpot(x, sy, hw * 2, bh, 8);

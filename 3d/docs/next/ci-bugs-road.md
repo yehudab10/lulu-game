@@ -83,6 +83,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 76 | The camera button pressed twice: "Far chase" over the view through Lulu's eyes, always the name before (the signs stood in line); music off and on again the same | the sign up is replaced (`hud.js` toast `last`, `app.js`; check in `atmos`; measured before: 7 presses, 6 wrong names) |
 | 77 | Two people talking under a banner, the phone on its side: the older line was moved up over the newer one and lay across the banner's words | beside it where there's room (`foot/bubbles.js`; check in `bubbletail`, red before) |
 | 78 | Knocked out, the phone on its side: the stars round her head twinkled through the words "BACK ON YOUR FEET" | a rising floater starts under the banner, as it does under the news lines (`foot/bubbles.js`; check in `bubbletail`, red before) |
+| 79 | Hitting a cop on foot: "BONK!" lay across "A cop's after you, RUN!", neither could be read | two rising words at one spot make room for each other (`foot/bubbles.js`; check in `bubbletail`, red before) |
+| 80 | Somebody looking down at their work when the talk began (Sergeant Mizrahi at his papers) was the top of their head in the little portrait, for the whole talk | they lift their head for that one picture (`core/portrait.js`; check in `icons`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 

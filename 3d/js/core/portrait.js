@@ -166,7 +166,10 @@ export function portrait(name, opts = {}) {
         // (…and in a room with its lights down — a theater after the show, a cinema — the same)
         const room = !sky && scene.children.find(o => o.isHemisphereLight), room0 = room ? room.intensity : 0, dim = room && room0 < 1.1;
         if (dim) { _rc.copy(room.color); room.intensity = 1.9; room.color.set("#FFF1DE"); }
-        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (sky) sky.intensity = sky0; if (gloom) sky.color.copy(_sc0); if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; for (const m of ghost) m.material = m.userData.selfFade.mat; }
+        // (somebody looking down at his papers lifts his head for it: Sergeant Mizrahi was the top of his cap for the whole talk)
+        const nod = p.p || p, V = nod && nod.npc && nod.headOwn && nod.livelyFace && nod.vis, bend = V && nod.limbs.Body ? nod.limbs.Body.rotation.x : 0, v1 = V ? V[1] : 0, up = V && v1 + bend > 0.12;
+        if (up) { V[1] = -Math.min(0.7, Math.max(0, bend)); nod.livelyFace(); }
+        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (up) { V[1] = v1; nod.livelyFace(); } if (sky) sky.intensity = sky0; if (gloom) sky.color.copy(_sc0); if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; for (const m of ghost) m.material = m.userData.selfFade.mat; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";
