@@ -256,7 +256,8 @@ function boxBusy(node, self) {
         if (o === self || o.hit || o.data && o.data.flowCar && o.speed > 2) continue;      // (the through traffic: clearToGo looked at where it WILL be; one is always somewhere in the box at rush hour)
         const T = o.data && o.data.town;
         if (T && T.mode === "turn" && T.turn.node === node) return true;
-        if (!T && Math.hypot(o.x - nx, o.z - nz) < r) return true;
+        // (…one that stands there itself, an ambulance behind Lulu's stopped car: after a while he goes, and looks out as he turns. The two waited for each other)
+        if (!T && Math.hypot(o.x - nx, o.z - nz) < r && !(mine && mine.waited > 5 && o.speed < 0.3)) return true;
         // (a loop car — the city bus on its clock, a world-loop van — never stops for the box: one heading in counts too)
         if (!T && o.data && o.data.loop && o.speed > 0.5) {
             const dx = nx - o.x, dz = nz - o.z, dd = Math.hypot(dx, dz);

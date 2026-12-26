@@ -163,6 +163,11 @@ function laneGap(c) {
     }
     return gap;
 }
+/** Is somebody on the line at `d`, from `back` m behind this car to `fwd` m ahead of it? */
+function onLine(c, d, back, fwd) {
+    const at = o => { const g = (o.s - c.s) * c.dir; return Math.abs(o.d - d) < 1.9 && g > -back && g < fwd; };
+    return ctx.traffic.cars.some(o => o !== c && !o.free && at(o)) || at(ctx.car);
+}
 function goAi(dt, c, V) {
     V.t += dt;
     const g = V.go;
@@ -174,13 +179,16 @@ function goAi(dt, c, V) {
     // (stuck behind a car that isn't going anywhere — hers, stopped in the lane, or a parked / broken-down one — for 2 s: pull
     //  out round it through the other lane for a few seconds, then back in (its lane gap clears as it moves over, so it speeds up by itself). Before, it queued behind her until its 45 s
     //  give-up and then "arrived" without ever driving up.)
-    if (V.passT > 0) V.passT -= dt;
-    else if (gap < 14 && rem > 14 && c.speed < 1.5) { V.stuckT = (V.stuckT || 0) + dt; if (V.stuckT > 2) { V.passT = 6; V.stuckT = 0; } }
+    // (…when nobody is coming in it, and back in only once it is past: it pulled out in front of an oncoming van, the two stood nose to
+    //  nose, and it came back in through her car; `outT`: never out there for good)
+    const out = V.laneD - c.dir * 3.5;
+    if (V.passT > 0) { V.passT -= dt; V.outT = (V.outT || 0) + dt; if (V.passT <= 0 && V.outT < 14 && onLine(c, V.laneD, 7, 7)) V.passT = 0.2; }
+    else if (gap < 14 && rem > 14 && c.speed < 1.5) { V.stuckT = (V.stuckT || 0) + dt; if (V.stuckT > 2 && (V.stuckT > 14 || !onLine(c, out, 7, 45))) { V.passT = 6; V.stuckT = V.outT = 0; } }
     else V.stuckT = 0;
     c.speed += clamp(v - c.speed, -10 * dt, 4 * dt);
     c.speed = Math.max(0, c.speed);
     c.s += c.speed * c.dir * dt;
-    const dW = rem < 24 ? g.d : V.passT > 0 ? V.laneD - c.dir * 3.5 : V.laneD;
+    const dW = rem < 24 ? g.d : V.passT > 0 ? out : V.laneD;
     c.dTarget = dW;
     c.d += clamp(dW - c.d, -1.7 * dt, 1.7 * dt);
     if ((rem < 0.8 && c.speed < 0.4) || rem < -2 || V.t > 45) {
