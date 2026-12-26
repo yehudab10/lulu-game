@@ -700,7 +700,7 @@ function spotName(key, plan) {
     const S = plan && plan.def && plan.def.lines && plan.def.lines.SIGNS;
     const sign = S && (S[key] || (key === "band" && S.bandBus));
     const raw = SPOT_FALLBACK[key] || (sign && sign[0]) || key;
-    return raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
+    return raw.length > 26 ? raw.slice(0, 27).replace(/\s+\S*$/, "") : raw;          // (whole words: "ST. SHLOIMY'S MEDICAL", not "…MEDICAL CEN…")
 }
 /** A spot (local) moved onto the nearest street's curb lane so a car can get right up to it → world {x, z}. */
 function onStreet(plan, lx, lz) {
