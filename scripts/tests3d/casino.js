@@ -52,6 +52,8 @@ module.exports = {
     const l = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
     t.check(`✋ at the door: ${l}`, /RESORTS WHIRLED/.test(l));
     t.check("📍 the casino is on the Map", await g(`!!(ctx.pins && ctx.pins.get && ctx.pins.get("jfk:casino"))`));
+    // (one of the canopy's gold pillars stands in the lens's way here: it opens along the line of sight, she is never behind it)
+    t.check("the canopy's pillars open between the lens and her", await g(`(() => { let n = 0, ok = 0; ctx.scene.traverse(o => { if (o.name === "casinoPillar") { n++; if (o.material.customProgramCacheKey && /see/i.test(String(o.material.customProgramCacheKey()) + String(o.material.onBeforeCompile))) ok++; } }); return n === 2 && ok === 2; })()`));
     await t.shot("outside");
     // (a step back for the picture: the whole front from the aisle — then back to the door)
     await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${door.x + door.nx * 40}, 0.05, ${door.z + door.nz * 40}); ctx.foot.obj.position.copy(F.pos); ctx.foot.obj.rotation.y = Math.atan2(-${door.nx}, -${door.nz}); if (ctx.cam.free && ctx.cam.free.recentre) ctx.cam.free.recentre(ctx.foot.obj.rotation.y); ctx.cam.snap(); return true; })()`);
