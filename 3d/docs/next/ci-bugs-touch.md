@@ -46,6 +46,9 @@ presses anything at the wrong moment, and the game's own test stories played aga
 36. The same phones: the book's picture lay on the word "Scrapbook" on the title; at 320 px the menu's tab read "Scrap…" (same check). And a long room name ("First Minivan Bank of La…") wraps there (check in `roomsign`).
 37. **At a rest area, beside Mendel's garage or Feldman's depot, the whole picture could be one grey wall, no Lulu:** their walls are rows of small circles, and the lens took only big ones for walls (`exits/layout.js`, `exits/build.js`, `playershops/look.js`, `depot.js`; test `restlens`, new). Found by replaying `unstuck` with interruptions. The old shed at the airport had the same walls (`secrets/places.js`; check in `secrets4`).
 38. In a room, held sideways: news lay on the chips at the right ("The Schwartzes called it in!" on "REPORTED — get out!"), and on an iPhone with a camera cut-out Lulu's comment while driving slid under the camera (`hud.js`; check in `radiobadge`).
+39. **The title on any phone held upright, on a day with a streak or a holiday: the chips at the top lay on LULU'S.** The logo stands under the last row of them now (`core/screens.js`, `style3d.css`; check in `notch`).
+40. The title: "Open warrants" was dark red words on a dark road: on a light ground now (`style3d.css`).
+41. Avigail's wedding on a phone held upright: the heading ran under ❚❚; it wraps beside it (`foot/wedding.js`).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
