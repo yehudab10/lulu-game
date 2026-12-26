@@ -267,6 +267,7 @@ async function taxi(t) {
   await g(`(${S3}.debug.SV.taxi = 2, true)`);
   const c2 = await coins(t);
   await fareTo("yenta", "yenta");
+  const c3 = await coins(t);
   const tg2 = await g(`(() => { const p = ctx.hustle.job.target(); return p ? { x: p.x, z: p.z, key: p.key } : null; })()`);
   t.check("the yenta's landmark (the Simcha Palace / a fallback)", !!tg2, JSON.stringify(tg2));
   if (tg2) {
