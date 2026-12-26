@@ -140,7 +140,11 @@ module.exports = {
       await answer(`!!${D}.R.clap`, [/Request a song/, /Hava Nagila/], "the busker plays");
       await t.frames(40);
       await t.shot("busker-clap");
-      await sideways("busker-clap");
+      // (held upright the song's name lay on the ✋ she claps with, and the row was wider than the phone)
+      const CLEAR = `(() => { const q = s => { const e = document.querySelector(s); return e && e.offsetWidth ? e.getBoundingClientRect() : null; }, c = q("#jlmClap"), h = q("#tx_foot_hand"); return !c || !h ? "not both up" : c.left < 0 || c.right > innerWidth ? "off the screen" : c.right > h.left && c.left < h.right && c.bottom > h.top && c.top < h.bottom ? "on the hand" : ""; })()`;
+      const finger = async () => { await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`); await t.frames(6); return t.L(CLEAR); };
+      const up = await finger(); let side = "not looked"; await sideways("busker-clap", async () => { side = await finger(); });
+      t.check("👏 the row of claps is on the screen and clear of the ✋, upright and sideways", up === "" && side === "", `upright: ${up}; sideways: ${side}`);
       await t.until(`!__lulu3d.ctx.jlmdo.debug.R.clap`, "the song ends", 30000);
       const best = await g(`ctx.jlmdo.S.best`);
       t.check(`👏 clap along on the beat: ${best} of 8 → the street claps; done`, best >= 6 && (await g(`ctx.jlmdo.S.done.busker >= 1`)), String(best));

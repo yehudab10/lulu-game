@@ -114,11 +114,13 @@ It presses the way out each time and must be walking again. Whoever moves about 
 100. **The smallest phones upright (320×568): in the clothes shop and in a shop with a few perks running, Buy or Try it on was cut and Done lay under the edge.** They keep to the foot of every such card, the shelves scroll behind them (`decor/picker.js`; check in `market`).
 101. **She sat down and the seat faded away under her**: the rule that clears what stands between the lens and her also took the very chair or sofa she was on (pizza shop, bakery, courthouse, the flats on Wall Street), and she squatted over its shadow. Seen from the front or the side her seat stays now; from behind it still clears (`interiors/engine.js seatNow`; check in `highlifeplaces`).
 102. **The four Wall Street flats: she did not sit ON the sofa.** It is solid and pushed her off its own seat, by the loveseat onto nothing at all; and the stick slid her about the room sitting. She sits on it, and the stick or ○ gets her up (`wallst/penthouse.js`; `highlifeplaces`). A script then sat her down on every seat of every room and measured what is under her: 68 seats, all right but these four.
+103. Jerusalem, clapping along with the busker, on a phone: the song's name lay on the ✋ she claps with, and held upright the row ran off both sides of the screen. The name goes over the claps and the row stands above the buttons, both ways round (`jerusalem/do.js`; check in `jlmdo`).
 Also played with a real finger: holding ✋ at a prank in town (the button goes away under the finger, the hold counts): fine, new test `tampertouch`.
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
 ## Seen, not a bug / not reproduced
+- Typing on a phone whose keyboard makes the page itself shorter (some Android browsers): bug note, save code, Notes app, plaque, yacht name keep the finger's field in view and what was typed, both ways round. Only on a phone's side the box for a save code is under the card's buttons then; pasting works. Left.
 - Tablet upright, two long speech bubbles up and a news line arrives: it can lie over a corner of the older bubble for the few seconds it stays (no free place within reach of its speaker). Left.
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
 - Kilometer 101, LEAVE does nothing: only when a test puts her there from a street at home (the van asks "Where to?" by `ctx.abroad.at`). A real visit always has it.
