@@ -165,6 +165,8 @@ module.exports = {
     await t.frames(6);
     await t.tap(13);                      // D-pad ↓ = belly
     await t.shot("morgan");
+    // (its big size and place are the TV's; for a while every phone had them, its corner under an iPhone's camera)
+    const bk = await t.L(`(() => { const e = document.querySelector("#dinaLayer .dl-back"), c = getComputedStyle(e); return [document.body.classList.contains("tv"), c.fontSize, c.left]; })()`); t.check("BACK has the TV's size on a TV only", bk[0] ? bk[1] === "24px" : bk[1] === "16px" && bk[2] === "12px", bk.join());
     const m1 = await S(`s.totalCoins`);
     for (let i = 0; i < 7; i++) await t.tap(0);
     await t.frames(4);
