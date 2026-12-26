@@ -82,6 +82,7 @@ export function crosserAt(w, t) {
 }
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _m2 = new THREE.Matrix4();
+const _ph = new THREE.Vector3();
 const mat4 = (x, y, z, h, s, lean = 0) => _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(lean, h, 0, "YXZ")), _s.set(s, s, s));
 function props(geo, mat, n, name) { const m = new THREE.InstancedMesh(geo, mat, n); m.name = name; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return m; }
 
@@ -135,7 +136,10 @@ addPiece("crowd", root => {
                 if (d > 150 || (d < 10 && inTheWay(x, z, d))) return; if (d < 16 && !a.sit) nearest.push({ d, x, z });
                 const R = sets[p.look] || sets.man, far = d > N.d[1] || (p.thrift && tier === "low" && d > 7) || (R.skinned ? R.n >= N.near && R.nMid >= N.mid : R.n >= N.near + 4);
                 const hand = pose(p, x, z, h, a, d, far);
-                if (a.phone && np < 48 && d < 60 && lodT === lodT) { const c = Math.cos(h), s = Math.sin(h), q = a.phone === 2 ? [0.1, 1.78, 0.62] : [0.06, 1.72, 0.5]; ph.setMatrixAt(np++, _m2.makeRotationY(h).setPosition(x + (q[0] * c + q[2] * s) * p.s, q[1] * p.s + 0.08, z + (-q[0] * s + q[2] * c) * p.s)); }
+                if (a.phone && np < 48 && d < 60 && lodT === lodT) { const c = Math.cos(h), s = Math.sin(h), q = a.phone === 2 ? [0.1, 1.78, 0.62] : [0.06, 1.72, 0.5]; _m2.makeRotationY(h).setPosition(x + (q[0] * c + q[2] * s) * p.s, q[1] * p.s + 0.08, z + (-q[0] * s + q[2] * c) * p.s);
+                    if (hand) { _ph.set(0, -0.47, 0.04).applyMatrix4(hand); _m2.setPosition(_ph.x, _ph.y + 0.06, _ph.z); }      // (IN the hand: close by it hung a foot above it)
+                    else if (far) _m2.setPosition(x + (0.05 * c + 0.2 * s) * p.s, 1.4 * p.s + 0.08, z + (-0.05 * s + 0.2 * c) * p.s);      // (far off their arms hang: the phone against the chest)
+                    ph.setMatrixAt(np++, _m2); }
                 if (rain && !a.sit && p.i % 5 && nu < 90 && d < 80) { um.setColorAt(nu, uc[p.i % 6]); um.setMatrixAt(nu++, _m2.makeRotationY(h).setPosition(x, 0.08, z)); }
                 return hand;
             };

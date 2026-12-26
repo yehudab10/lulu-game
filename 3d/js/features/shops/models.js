@@ -68,10 +68,12 @@ function buildDealer() {
     cyl(g, pole, 0.08, 0.1, y1 + 0.2, x1, (y1 + 0.2) / 2, zf, 6);
     cyl(g, pole, 0.08, 0.1, y1 + 0.2, (x0 + x1) / 2, (y1 + 0.2) / 2, zf, 6);
     const cols = ["#E53935", "#FFEB3B", "#1E88E5", "#43A047", "#FB8C00", "#E91E63"].map((c, i) => mat("Flag" + i, c, { side: THREE.DoubleSide }));
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0, px = 0, py = 0; i < 25; i++) {
         const t = i / 24, x = x0 + (x1 - x0) * t, sag = Math.sin(t * Math.PI * 2) * 0.45;
         const y = y0 + (y1 - y0) * t - Math.abs(sag);
         tri(g, cols[i % cols.length], [x - 0.42, y, zf], [x + 0.42, y, zf], [x, y - 0.7, zf]);
+        if (i) box(g, pole, Math.hypot(x - px, y - py) + 0.02, 0.03, 0.03, (x + px) / 2, (y + py) / 2, zf, 0, 0, Math.atan2(y - py, x - px));      // (the line itself: the pennants hung in the air)
+        px = x; py = y;
     }
     // the wacky waving inflatable tube guy (resting — it's a Tuesday)
     const tube = mat("Tube", "#FF3D00");

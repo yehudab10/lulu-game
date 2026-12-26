@@ -91,6 +91,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
     - in Jerusalem the braces on every tram pole and the washing on the balconies; the café chairs on Rothschild;
     - rows of bulbs with no wire: Kilometer 101, the hostel, Rothschild, the comedy club, the wedding.
     - the benches in the beis medrash of the yeshiva, the porch bench of the houses in Midwood, the sign of the Kugel Lounge.
+    - the pennants over Uncle Refael's car lot had no line; the pretzel and candy carts in Coney had wheels on one side only; the phones in Times Square hung a foot above the hands; the lifeguard at the Dead Sea spoke from a tower with nobody on it: his chair stood on the sand underneath, his thatch cut through the platform. He sits up there now.
 68. **Waiting for a standby seat to Tel Aviv, twenty minutes, and it went without her** when the pause menu, or another app, was up at the moment the gate closed: she had two seconds. The ten the code meant were cut off by another line; it is 25 now. (`abroad/tickets.js`, `jfk.js`; test `abroad`.)
 69. **Straight through a glass wall**: Mr. Shtick's office on Gelt Street had a hole in its barrier, not in its glass; his desk and the Kugel Lounge's armchairs at JFK could be walked through too. Every room was compared: what stops her against what she sees. (`wallst/boiler.js`, `abroad/jfk.js`; test `wallst`.)
 

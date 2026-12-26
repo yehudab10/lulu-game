@@ -41,7 +41,7 @@ function tree(k, x, z, n) {
 function cart(k, x, z, a, what) {
     const { P } = k, b = (sx, sy, sz, dx, y, dz, c, o) => { const [px, pz] = rot(x, z, a, dx, dz); P.box(sx, sy, sz, px, y, pz, c, Object.assign({ ry: a }, o)); }, candy = what === "candy", main = candy ? "#EC87B5" : "#C98A3A";
     b(1.8, 0.75, 0.95, 0, 0.85, 0, main); b(1.9, 0.06, 1.05, 0, 1.25, 0, "#FFFFFF"); b(1.9, 0.1, 1.05, 0, 0.45, 0, "#FFFFFF");
-    for (const s of [-1, 1]) { const [px, pz] = rot(x, z, a, s * 0.62, 0.5); P.cyl(0.34, 0.34, 0.07, px, 0.36, pz, "#37474F", 12, { rx: Math.PI / 2, ry: a }); for (const q of [-0.45, 0.45]) b(0.05, 1.3, 0.05, s * 0.85, 1.9, q, "#ECEFF1"); }
+    for (const s of [-1, 1]) { for (const f of [-0.5, 0.5]) { const [px, pz] = rot(x, z, a, s * 0.62, f); P.cyl(0.34, 0.34, 0.07, px, 0.36, pz, "#37474F", 12, { rx: Math.PI / 2, ry: a }); } b(0.03, 0.62, 0.03, s * 0.7, 1.57, 0.2, "#B0BEC5"); for (const q of [-0.45, 0.45]) b(0.05, 1.3, 0.05, s * 0.85, 1.9, q, "#ECEFF1"); }
     for (let i = 0; i < 6; i++) b(0.35, 0.06, 1.35, -0.875 + i * 0.35, 2.58, 0, i % 2 ? "#FFFFFF" : main);
     if (candy) for (let i = 0; i < 4; i++) { const [px, pz] = rot(x, z, a, -0.6 + i * 0.4, 0.2); P.cyl(0.015, 0.015, 0.4, px, 1.45, pz, "#FFFFFF", 4); P.sphere(0.19, px, 1.78, pz, ["#F8BBD9", "#B3E5FC"][i % 2], { sy: 1.2, seg: 7 }); }
     else for (let i = 0; i < 5; i++) { const [px, pz] = rot(x, z, a, -0.6 + i * 0.3, 0.2); P.cyl(0.11, 0.11, 0.04, px, 1.72, pz, "#9a5b22", 8, { rx: Math.PI / 2, ry: a }); }
