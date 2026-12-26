@@ -86,6 +86,13 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 79 | "Catch up with…" a friend in the same town a lap away put her where the friend's town stands, not her own (seen only when a test pressed two things in one moment) | the warp asked for the town's name, not its exit (`openworld/index.js › warpNow`) | random players |
 | 80 | **Made by #62, on main for a few hours:** on a small phone held upright the news lay on the speedometer again | the new rule ran after the old one and undid it (`hud.js › toastsClear` has both now) | `radiobadge` (red, then green) |
 
+## Tests
+
+26-12, 12:35 to 14:30 UTC, on 25828ba9: **every test with two or more players (169 files; `space` left out)**, four side by side. Red: `careersshare` (the child kneels on the rug since today,
+the test asked for the old height: fixed), and `multiplayer`, `partyplus`, `partyfoot`, `subwayfriends`, `tillfriend`, green on their own (a loaded machine; `partyplus` counts street props that are
+dealt at random). `perf` ran out of time and says nothing about playing. Before that `friendsworld` (it measured in bare world metres; since #27 a friend lands on her own lap) and `friendsswitch`
+(its prize came from a game that was called off, #67): both corrected. 14 of them again with the second phone's clock three hours fast: green.
+
 ## Suspicions, not a bug or not reproduced
 - Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.
 - My random players once showed one friend a whole lap (15,106 m) off from the other two, in Midwood. Not seen again in 25 minutes of the same steps; the random players now print the numbers.
