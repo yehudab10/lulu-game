@@ -20,7 +20,7 @@ import { auction, waiting } from "./auction.js";
 import { morning } from "./town.js";
 import { newFace } from "./links.js";
 import { arrest } from "./counter.js";
-import { EV, publish, rowOf, keptFace, leave } from "./friends.js";
+import { EV, publish, rowOf, blinks, keptFace, leave } from "./friends.js";
 
 export const RT = { force: {}, ev: null, vis: null, mir: null };          // (force: mirror 0…1 · speech / visit = "auto" (right) | "miss" · fast)
 const LU = { emoji: "🥸" }, fmt = n => `${Math.round(n).toLocaleString("en-US")} 💰`, face = "Fredoka, Arial, sans-serif", me = (rt, t, s = 3) => rt.bubble(t, rt.lulu.obj, s, { hold: true });
@@ -146,7 +146,7 @@ async function visitor(rt) {
     let last = null, n = -1, kept = 0, seen = null, lost = 0, stood = false; try {
         F.to(shot2, { k: 4 }); P0.textContent = L.evWait(G.name);
         while (!rt.disposed) {
-            const v = row(); if (v) { seen = v; lost = 0; } else if ((lost += 0.15) > 1.2) break; if (!v || v.i <= n) { let up = false; await rt.runMode({ up: false, prompt: "", update(r, dt, P) { this.t = (this.t || 0) + dt; if (P.back) up = true; return up || this.t > 0.15; } }); if (up) { stood = true; break; } continue; }
+            const v = row(); if (v) { seen = v; lost = 0; } else if (blinks(G.uid)) lost = 0; else if ((lost += 0.15) > 1.2) break; if (!v || v.i <= n) { let up = false; await rt.runMode({ up: false, prompt: "", update(r, dt, P) { this.t = (this.t || 0) + dt; if (P.back) up = true; return up || this.t > 0.15; } }); if (up) { stood = true; break; } continue; }
             n = v.i; const q = SPEECH[v.list[n]]; if (!q) break; if (last) last.p.obj.visible = false; const [key, colors] = CAST[q.who] || ["npcMan", { Top: ["#5D4037", "#1565C0", "#33691E", "#455A64"][n % 4], Bottom: "#263238", Hair: ["#3E2723", "#9E9E9E", "#212121"][n % 3] }]; last = rt.person("sp" + n, key, { x: MIC.x, z: MIC.z, ry: Math.PI, y: STAGE.y }, { name: q.who, colors, collide: false, faceLulu: false }); last.pose = { talk: true };
             F.to(speak, { k: 9 }); e.classList.remove("go"); P0.innerHTML = `<b>${q.who}:</b> “${q.t}”`; await rt.wait(RT.force.fast ? 0.1 : 1.5 + q.t.length * 0.03); if (rt.disposed) return; F.to(shot2, { k: 9 }); e.classList.add("go"); P0.textContent = L.evHow2; ate = false; let t = 0, got = false; await rt.runMode({ up: false, prompt: "", update(r, dt, P) { t += dt; if (RT.force.speech && t > 0.2) got = RT.force.speech === "auto"; if (ate || P.interact || P.confirm) got = true; return got || t > 1.7; } }); if (rt.disposed) return; e.classList.remove("go");
             if (got) { kept++; keptFace(n); rt.lulu.act("eat"); me(rt, pick(L.evKept), 1.4); } else { rt.lulu.act("laugh"); me(rt, pick(L.evHa), 1.5); } P0.textContent = got ? "" : pick(L.heads); if (!got) await rt.wait(0.8);

@@ -104,6 +104,8 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 97 | The leader's line is gone for a moment, another one leads: the open offer for a job for two was gone, joining did nothing | whoever leads next knew nothing of it; she goes on with it now (`friends/missions.js`) | `missionsagain` (red, then green) |
 | 98 | The bank job, still gathering: the leader's line blinks and everybody is thrown out ("… called it off"), while she still counts them in | the state of the gathering was not kept for a moment, only that of the job itself (`heist/crew.js › memberTick`) | `bankcrew` (red, then green) |
 | 99 | The bank job: "I'm in" said while nothing reached the leader: she waited in a crew that never heard of her | said once, never again; it is repeated until she is in, as everything else there (`heist/crew.js › again`) | `bankcrew` (red, then green) |
+| 100 | Along on a friend's yacht: the captain's line blinks and the friend is put off the ship's wheel, the ship is gone, a moment later both are back | her ship was dropped at once instead of after eight seconds (`yacht/friends.js › shipOfFriend`) | `yachtpals` (red, then green) |
+| 101 | A guest at a friend's evening for Lou: her line is away for a second and a half and the evening is over for the guest | eight seconds for a line that blinks, as elsewhere (`latelulu/rooms.js › visitor`) | `latefriends` |
 
 ## Tests
 

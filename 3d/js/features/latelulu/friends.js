@@ -30,6 +30,8 @@ export const readEv = v => (Array.isArray(v) && Number.isInteger(v[0]) && v[0] >
 export function publish(i, list) { const v = list && party() ? [i, list] : null, key = JSON.stringify(v); if (key === EV.sent) return; EV.sent = key; EV.inst = v ? ctx.party.uid : EV.guest ? EV.guest.uid : null; if (i <= 0) EV.kept.clear(); try { ctx.party.setX("le", v); } catch (e) { /* not in a group */ } }
 export const rowOf = uid => { try { const p = ctx.party.peer(uid); return p && p.x && (!ctx.party.fresh || ctx.party.fresh(p, 8000)) ? readEv(p.x.le) : null; } catch (e) { return null; } };
 /** Friends whose evening is on right now */
+/** Her line is gone, a moment ago: she isn't. */
+export const blinks = uid => { try { const p = ctx.party.peer(uid); return !!p && !!p.left && performance.now() - p.leftAt < 8000; } catch (e) { return false; } };
 export const evenings = () => (live() ? others().map(uid => (rowOf(uid) ? { uid, name: nameOf(uid) } : null)).filter(Boolean) : []);
 export const come = o => { EV.guest = o; EV.inst = o.uid; }, leave = () => { EV.guest = null; EV.inst = null; };
 /** She kept a straight face at speech i: Lou hears about it. */

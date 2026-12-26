@@ -16,9 +16,10 @@ import { SL, buildSea, place, wake, floaters } from "./sail.js";
 const party = () => !!(ctx.party && ctx.party.active), friends = () => (party() ? ctx.party.members().filter(u => u !== ctx.party.uid) : []);
 export const FR = { sent: "", K: null, uid: null, t: 0, on: false, seat: -1 };
 const num = v => typeof v === "number" && isFinite(v);
+// (her line blinks: the ship sails on for eight seconds. Whoever sat by the wheel was put off it at once, and back on a moment later)
 /** A friend's ship, read off her update → { uid, tier, name, at: [x, z, a, v, gate] | null } | null (checked: another player's words and numbers). */
 export function shipOfFriend(uid) {
-    const p = ctx.party.peer(uid), a = p && p.x && Array.isArray(p.x.ya) ? p.x.ya : null; if (!a || !ctx.party.fresh(p, 8000) || !SHIPS[a[0]] || typeof a[1] !== "string") return null; const name = a[1].slice(0, 18);
+    const p = ctx.party.peer(uid), a = p && p.x && Array.isArray(p.x.ya) ? p.x.ya : null; if (!a || !(ctx.party.fresh(p, 8000) || performance.now() - p.lastRecv < 8000) || !SHIPS[a[0]] || typeof a[1] !== "string") return null; const name = a[1].slice(0, 18);
     return { uid, tier: a[0], name: checkText(name, 18) ? "The Yacht" : name, at: a.length === 7 && a.slice(2).every(num) && Math.abs(a[2]) < 900 && a[3] > 100 && a[3] < 900 ? a.slice(2) : null };
 }
 OTHERS.push(() => { if (!party() || !live()) return null; for (const u of friends()) { const s = shipOfFriend(u); if (s) return { uid: u, tier: s.tier, name: s.name, paint: "lulu" }; } return null; });
