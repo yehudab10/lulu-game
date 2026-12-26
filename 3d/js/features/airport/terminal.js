@@ -530,7 +530,7 @@ async function duckLine(rt) {
     // (through the arch to HER side: with the arch between them there was no room for a lens anywhere but on top of her head)
     const zoom = d.crowd.walkTo(g, so.x + 0.4, so.z, 4.2).then(() => rt.disposed ? null : d.crowd.walkTo(g, 11.1, so.z, 3));
     await rt.walkTo(9.0, -2.4, 3);
-    await rt.walkTo(9.6, -2.65, 2);
+    await rt.walkTo(10.3, -2.65, 2);
     d.crouch = false;
     await zoom;
     g.faceTo = L;
