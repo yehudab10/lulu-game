@@ -19,6 +19,7 @@ module.exports = {
 
     await step("the bench", async () => {
       const c = await g(`ctx.pins.target("midwood:coach")`);
+      await g(`(ctx.coach.debug.CO.force.service = "ok", true)`);          // (the coach rests by the real calendar: on a Saturday she only said "No coaches today")
       await put(c.x + 1, c.z); await t.frames(60);
       const s = await g(`(() => { const s = ctx.coach.debug.CO.stop && ctx.coach.debug.CO.stop.seat; return s && { x: s.x, z: s.z, rot: s.rot, cam: s.cam || null }; })()`);
       t.check("the coach stop's bench brings its own picture, from the street side", !!s && !!s.cam && (s.cam.from.x - s.x) * Math.sin(s.rot) + (s.cam.from.z - s.z) * Math.cos(s.rot) > 2, JSON.stringify(s));
