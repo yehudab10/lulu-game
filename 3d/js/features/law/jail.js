@@ -337,7 +337,8 @@ function snap() {
 
 // ── the cell: escape / bail / lawyer / court ─────────────────────────────
 function cellShot() {
-    J.shot.set(V(-0.9, 1.75, 5.4), V(0.25, 1.25, -1.9), 50);
+    // (from further left the lock on the gate hung right across her face)
+    J.shot.set(V(0.15, 1.75, 5.4), V(innerWidth < innerHeight ? 0.12 : 0.45, 1.25, -1.9), 50);
 }
 async function cellPhase(f) {
     st.phase = "cell";

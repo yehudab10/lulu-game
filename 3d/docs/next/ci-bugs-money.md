@@ -142,6 +142,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 109. The scrapbook and the quests on a TV: a strip of the list showed under the Back button (`meta/style.js`).
 110. My cars: "In the driveway" ran out of its tile (`shops/home.js`, `card.js`).
 111. The Drain (Tunkel's cellar) on a phone's side: the button lay on the paper's last line (`kugel/cellar.js`).
+112. In the cell the lock on the gate hung right across her face (`law/jail.js` cellShot).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
