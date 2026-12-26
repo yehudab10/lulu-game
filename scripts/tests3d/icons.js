@@ -225,5 +225,10 @@ module.exports = {
       setTimeout(() => { const n0 = m.PS.drawn; try { performance.now = (f => () => f.call(performance) + 6e4)(performance.now); m.portrait("Lulu", { person: rt.lulu }); delete performance.now; } catch (e) { return done({ err: String(e) }); } const f0 = I.frame, g0 = ctx.frames, t0 = Date.now();
         const look = () => { if (ctx.frames - g0 < 3 && Date.now() - t0 < 8000) return requestAnimationFrame(look); K.TC.every = every; done({ face: m.PS.drawn - n0, frames: ctx.frames - g0, draws: I.frame - f0 }); }; look(); }, 60); }))`);
     t.check("🗨️ …and one taken between two frames is painted over by the very next", next.face === 1 && next.frames >= 1 && next.draws >= 1, JSON.stringify(next));
+    // …and set down somewhere and speaking in the same frame, measured for the first time (at the court's metal detector her face was a piece of wall, for the whole visit)
+    const setDown = await t.L(`import("./js/core/portrait.js").then(m => { const rt = window.__interiors.room, o = rt.lulu.obj, at = o.position.clone(), ry = o.rotation.y, now = performance.now; o.traverse(k => { if (k.isSkinnedMesh) k.boundingBox = null; });
+      const blue = dt => { performance.now = () => now.call(performance) + dt; let cv; try { cv = m.portrait("LULU", { person: rt.lulu }); } finally { performance.now = now; delete performance.now; } const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d"); x.drawImage(cv, 0, 0, 40, 40); const d = x.getImageData(10, 32, 20, 8).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i] + 40) n++; return +(n / (d.length / 4)).toFixed(2); };
+      o.position.set(2, 0, 2); o.rotation.y = 0; const first = blue(40e4), again = blue(48e4); o.position.copy(at); o.rotation.y = ry; o.updateMatrixWorld(true); return { first, again }; })`);
+    t.check("🗨️ set down somewhere and speaking at once: her face, then and afterwards", setDown.first > 0.3 && setDown.again > 0.3, JSON.stringify(setDown));
   },
 };

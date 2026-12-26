@@ -189,5 +189,39 @@ module.exports = {
     await t.shot("chanukah-story");
     await g(`L3.setState("title")`);
     await t.frames(4);
+
+    // ── rain in a town, in and out of a shop: outside it is as light as it was ───────────
+    // (LOW pulls the fog in while it draws; a tick in the middle of that picture took the rained-on light for the day's own, and with
+    //  every shop she had been in the town was darker: black after four or five)
+    if (!await t.boot("&enable=atmos,town,foot,homes,interiors,parking")) return;
+    await g(`L3.startRun({ mode: "cruise", s: 560 })`);
+    if (!await t.until(`__lulu3d.state === "playing"`, "a drive to Midwood")) return;
+    await g(`(ctx.town.load("midwood"), true)`);
+    if (!await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models load", 90000)) return;
+    await g(`(ctx.town.enter({ town: "midwood", speed: 0 }), true)`);
+    if (!await t.until(`__lulu3d.ctx.town.active`, "into Midwood", 20000)) return;
+    if (await g(`L3.state !== "footRun"`)) await g(`(ctx.foot.start("droveOff"), true)`);
+    if (await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot in Midwood", 60000)) {
+      await g(`(ctx.law.hold(9999), ctx.atmos.debug.freeze(true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.weather("rain", 1, true), true)`);
+      await g(`(ctx.gfx.T.draw = 0.65, 1)`);
+      await t.frames(40);
+      const light = () => g(`[ctx.scene.fog.near, ctx.scene.fog.far, ctx.lights.hemi.intensity, ctx.lights.sun.intensity]`);
+      const L0 = await light(), all = [];
+      for (const id of ["bank", "police", "bank"]) {
+        await g(`(ctx.interiors[${JSON.stringify(id)}].enter({ exit() { L3.setState("footRun", { resume: "interior" }); } }), 1)`);
+        if (!await t.until(`__lulu3d.state === "interior" && !!window.__interiors.room && window.__interiors.room.ready`, `in the ${id}`, 60000)) break;
+        await t.frames(10);
+        await g(`(window.__interiors.room.leave(), 1)`);
+        if (!await t.until(`__lulu3d.state === "footRun"`, "out in the rain again", 60000)) break;
+        // (a picture of a moment nothing ticked in, as when the door closes: drawn here for sure, the test clock skips most draws)
+        await g(`(ctx.time += 0.001, ctx.repaint(), 1)`);
+        await t.frames(20);
+        all.push(await light());
+      }
+      t.check("rain, in and out of three shops: the town is as light as before (LOW)", all.length === 3 && await g(`ctx.gfx.T.draw < 1`) && all.every(a => a.every((v, i) => Math.abs(v / L0[i] - 1) < 0.08)),
+        [L0, ...all].map(a => a.map(v => v.toFixed(2)).join("/")).join(" → "));
+    }
+    await g(`L3.setState("title")`);
+    await t.frames(6);
   },
 };
