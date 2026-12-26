@@ -90,6 +90,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 83 | Driving with a controller on a sideways phone, gadgets bought: the news ("Chase cam", "+50") was read through the rocket and shield chips, and half of "LULU FM" looked out over them | the news stands beside the chips; the small words step aside while a chip is over them (`hud.js`; check in `garage`, red before) |
 | 84 | A drawn noise in the dialogue box ("BEEEEP!" at the court's metal detector) covered the speaker's name and the first words | it pops over the box (`core/showit.js`; check in `showit`, red before) |
 | 85 | Sukkos in Midwood: 24 of 59 front-yard sukkahs stood in or under a tree, the trunk in the doorway; sitting inside she was behind it | each takes a clear spot in the same yard, all 59 still there (`seasons/places.js`; check in `seasons`) |
+| 86 | The Greenhouse, the phone on its side: the talk with Yanky was filmed from inside a bush, half the picture was leaf | the plants belong to the room now, so the camera steps round them (`appschool/room.js`; check in `computerschool`, red before) |
+| 87 | Scrubbing the crates in Jerusalem, the phone on its side: her head was cut off at the eyes | she fits (`iltrouble/scrub.js`; by eye) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
