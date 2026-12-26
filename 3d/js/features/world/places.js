@@ -379,6 +379,25 @@ export const placesApi = {
     visit: key => { const sp = SPOTS.get(key); if (!sp) return false; visit(sp); return true; },
 };
 
+// ── the lake and the hills behind the Lookout: nobody drives or walks into them (the fence only stops her head-on; round its end the car went
+//    on over the water, and through a hill). Ellipses in the model's own metres (blender/assets_world.py › build_lookout: x, z, rx, rz).
+const SHAPES = [[0, -26, 27.4, 19.2], [-30, -58, 24, 15.2], [4, -66, 30, 18.8], [36, -56, 22, 14]];
+/** Is (x, z) in one of them? → the nearest way out { x, z, nx, nz } (n: outward), or null. */
+export function lookoutEdge(x, z) {
+    for (const sp of SPOTS.values()) {
+        if (!sp.place || sp.place.id !== "lookout" || Math.hypot(sp.x - x, sp.z - z) > 110) continue;
+        const c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = x - sp.x, dz = z - sp.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
+        for (const [cx, cz, rx, rz] of SHAPES) {
+            const u = (lx - cx) / rx, v = (lz - cz) / rz, k = Math.hypot(u, v); if (k >= 1) continue;
+            const a = k > 1e-3 ? u / k : 0, b = k > 1e-3 ? v / k : 1, gx = a / rx, gz = b / rz, g = Math.hypot(gx, gz) || 1;
+            const o = local(sp, cx + a * rx, cz + b * rz, {}), n = local({ x: 0, z: 0, rot: sp.rot }, gx / g, gz / g, {});
+            return { x: o.x, z: o.z, nx: n.x, nz: n.z };
+        }
+    }
+    return null;
+}
+on("boot", () => { const w = ctx.world; if (w) (w.keepOut = w.keepOut || []).push(lookoutEdge); });
+
 /** Keep the clear stretches for the fixed spots (trees off the bay + the lake). */
 export function reservePlaces(world) {
     for (const s of GAS_AT) world.reserve(s - 14, s + 14, 1, 8.5, 30);

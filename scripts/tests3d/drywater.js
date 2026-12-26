@@ -12,7 +12,7 @@ const path = require("path");
 const W = require("../lib/qawatch.js");
 module.exports = {
   name: "drywater",
-  query: "&enable=town,exits",
+  query: "&enable=town,exits,places,world,dealers",
   async run(t) {
     const G = code => t.game(code);
     await G(`L3.startRun({ mode: "cruise", quick: true })`);
@@ -72,6 +72,12 @@ module.exports = {
         await topShot("rest-" + Math.round(sMid), p[0], p[1]);
       }
     }
+    // …and what stands right by the road there: the weigh station's back and the fancy cars' lot stood in it
+    for (const [name, at] of [["the weigh station", 15700], ["the fancy car lot", 16800]]) {
+      await goTo(at); await t.frames(60);
+      const cs = await G(`(() => { const o = []; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) { const q = ctx.world.highway.nearest(c.x, c.z, ${at}, {}); if (/building|prop/.test(c.kind) && q.d > 9 && q.d < 50 && Math.abs(q.s - ${at}) < 34) o.push([c.x, c.z]); } return o; })()`), n = cs.length ? await oceanHits(cs) : -1;
+      t.check(`${name} by the road stands on dry land`, cs.length > 10 && n === 0, `${n} of ${cs.length} on the sea`);
+    }
     t.check("the coast stretch has Lakewood's town (lap 1)", towns.some(e => e.id === "lakewood"), JSON.stringify(towns));
     t.check("…every place in the coast stretch was checked (towns + rest areas)", checked >= 2, `${towns.map(e => e.id + "@" + Math.round(e.s)).join(", ")} · rests ${rests.map(o => Math.round((o.a + o.b) / 2)).join(", ")}`);
     // the control: the open coast away from every place still has its sea
@@ -88,10 +94,26 @@ module.exports = {
       await t.frames(40);
       let r = await W.report(t);
       t.check("the watchdog's water check is quiet on the highway", !r.issues.some(i => i.kind === "water"), JSON.stringify(r.issues.filter(i => i.kind === "water").slice(0, 2)));
+      // (the car no longer stays out there by itself — the check after this one — so for the watchdog's sake the limit is off)
+      await G(`(window.__sea = ctx.journey.seaAt, ctx.journey.seaAt = () => Infinity, 1)`);
       await G(`(() => { const p = ctx.world.road.point(${open}, 200, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; return true; })()`);
       await t.frames(40);
       r = await W.report(t);
       t.check("(control) …and fires with the car put down on the sea", r.issues.some(i => i.kind === "water"), JSON.stringify(r.counts));
+      // …and she can't get there: the car and her feet stop at the water's edge
+      await G(`(ctx.journey.seaAt = window.__sea, 1)`);
+      const sea = await G(`ctx.journey.seaAt(${open})`);
+      await G(`(() => { const p = ctx.world.road.point(${open}, 12, {}); ctx.car.place(p.x, p.z, p.h - 1.2); ctx.car.s = ${open}; const o = ctx.car.vF; ctx.car.vx = Math.sin(p.h - 1.2) * 14; ctx.car.vz = Math.cos(p.h - 1.2) * 14; return o; })()`);
+      // (a dry place planned after this piece of sea was drawn doesn't move the edge: it's the drawn water that counts)
+      const late = await G(`(() => { const p = { s0: ${open} - 40, s1: ${open} + 40, d: 900 }; (ctx.world.dry = ctx.world.dry || []).push(p); const v = ctx.journey.seaAt(${open}); ctx.world.dry.splice(ctx.world.dry.indexOf(p), 1); return v; })()`);
+      t.check("the edge is where the sea was drawn, whatever is planned there later", Math.abs(late - sea) < 0.1, `${late} / ${sea}`);
+      let far = -99, wet = 0; for (let i = 0; i < 24; i++) { await t.frames(5); const q = await G(`[ctx.car.pos.x, ctx.car.pos.z, ctx.car.d]`); far = Math.max(far, q[2]); wet += await oceanHits([[q[0], q[1]]]); if (i % 6 === 5) await G(`(ctx.car.vx = -Math.cos(ctx.world.road.at(${open}).h) * 14, ctx.car.vz = Math.sin(ctx.world.road.at(${open}).h) * 14, 1)`); }
+      t.check("the car stops at the water's edge", far > sea - 8 && far < sea + 0.6 && wet === 0, `${far.toFixed(1)} m, the sea begins at ${sea.toFixed(1)} m; ${wet} times on it`);
+      await G(`(() => { const p = ctx.world.road.point(${open}, 12, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${open}; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.foot.start("parked", { noIntro: true }); return 1; })()`);
+      if (await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot on the sand", 20000)) {
+        let fd = -99, fw = 0; for (let i = 0; i < 40; i++) { await G(`(() => { const F = ctx.foot.debug.F, h = ctx.world.road.at(F.s || ${open}).h; F.vel.x = -Math.cos(h) * 7; F.vel.z = Math.sin(h) * 7; F.pos.x += -Math.cos(h) * 0.8; F.pos.z += Math.sin(h) * 0.8; return 1; })()`); await t.frames(3); const q = await G(`[ctx.foot.pos.x, ctx.foot.pos.z, ctx.foot.debug.F.d]`); fd = Math.max(fd, q[2]); if (i > 34) fw += await oceanHits([[q[0], q[1]]]); }
+        t.check("…and so does she", fd > sea - 8 && fd < sea + 1.5 && fw === 0, `${fd.toFixed(1)} m; ${fw} times on it`);
+      }
     } else t.check("(control) an open stretch of coast to check", false);
   },
 };

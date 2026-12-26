@@ -21,6 +21,15 @@ module.exports = {
     // the way she walks: terminal → Stillwell → the boards → the pier's end, the ramps to the sand: nothing solid on it
     const bad = await g(`(() => { const T = ctx.town.debug.S.T, o = ctx.coney.origin, out = []; const line = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0)); for (let i = 0; i <= n; i++) { const x = o.x + x0 + (x1 - x0) * i / n, z = o.z + z0 + (z1 - z0) * i / n; for (const c of T.near(x, z)) if (!c.off && Math.hypot(c.x - x, c.z - z) < c.r + 0.3) out.push([Math.round(x - o.x), Math.round(z - o.z), c.kind]); } }; line(2.5, -9, 2.5, 86); line(-225, 86.4, -2, 86.4); line(2, 86.4, 245, 86.4); line(-62, 88, -62, 200); line(3, 92, 3, 148); line(155, 92, 155, 148); return out.slice(0, 8); })()`);
     t.check("nothing solid on her way", bad.length === 0, JSON.stringify(bad));
+    // …and what she sees there is solid: the hot-dog stand from its two sides (she stood in the grill), the coaster's track where it runs at
+    // the height of her chest (the train went through her)
+    const walks = await g(`(() => { const o = ctx.coney.origin, C = ctx.town.built.colliders, hit = (x, z) => C.some(c => !c.off && Math.hypot(c.x - x, c.z - z) < c.r + 0.42), out = [];
+      const st = Object.values(ctx.coney.debug.PLOTS).find(p => p.id === "hotdogs"), co = Math.cos(st.h), si = Math.sin(st.h), W = (x, z) => [o.x + st.x + x * co + z * si, o.z + st.z - x * si + z * co];
+      for (const s of [-1, 1]) for (let z = 1; z <= 3; z += 0.25) { let open = true; for (let x = 9; x > 4; x -= 0.2) if (hit(...W(s * x, z))) { open = false; break; } if (open) out.push("stand " + s + "/" + z); }
+      const D = ctx.coneypark.debug.coaster, T = D.track(), v = ctx.camera.position.clone(); let n = 0;
+      for (let i = 0; i < T.N; i++) { const p = T.P[i]; if (p[1] >= 2 || Math.abs(p[0]) < 13) continue; n++; D.S.group.localToWorld(v.set(p[0], 0, p[2])); if (!hit(v.x, v.z)) out.push("track " + p.map(Math.round)); }
+      return { n, out }; })()`);
+    t.check("the stand's sides and the coaster's low track are solid", walks.n > 40 && walks.out.length === 0, JSON.stringify(walks).slice(0, 300));
     // a place back home, asked for here: first the Q (there is no road out, and every place in the world had no direction at all)
     const way = await g(`(() => { const q = ctx.pins.target("midwood:makolet"), s = ctx.pins.target("coney:q"); return q && s && { kind: q.kind, label: q.label, off: Math.round(Math.hypot(q.x - s.x, q.z - s.z)) }; })()`);
     t.check("a place in Midwood from here: the light stands over the Q home", way && way.kind === "via" && /the Q home first/.test(way.label) && way.off === 0, JSON.stringify(way));

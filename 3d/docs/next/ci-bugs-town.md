@@ -83,6 +83,10 @@ that doesn't exist in the running game, events nobody sends.
 72. **📸 in a shop or at home: turn the picture round and there was only the back of a wall** (3 of 12 pictures in six rooms). The lens stops at the walls now, as it does while she walks about in there. Test `roomcam`.
 73. **A photo taken in the bank was called "the open road"** (on the postcard, the polaroid and in the album). A room says its own name now. Test `roomcam`.
 74. **The boss who falls asleep at his desk was hidden behind her hair** from two of the six sides she can press ✋ from: the picture is a fixed one and she stood in it wherever she was. She steps beside the desk. Tests `bossnap…`.
+75. **On the coast she drove out on the sea, and walked on it** (some 20 to 40 m: the water begins 26 to 39 m from the road, the car's limit was 70 m, hers 52). Both stop at the water's edge. And two places by the road stood in it with their backs, up to 8 m: the weigh station and the lot with the fancy cars; they have dry ground now. (`journey/env.js › seaAt`, `core/driving.js`, `foot/bounds.js`; test `drywater`. Told hunter 2.)
+76. **Round the end of the Lookout's fence the car drove on over the lake and through the hills**, on foot the same. Both keep to the shore and the foot of the hills. (`world/places.js › lookoutEdge`, asked by `core/driving.js` and `foot/bounds.js`; test `world`.)
+77. **Uncle Refael's car lot lies open to the street, but an invisible wall behind the price boards kept her off it**, in Lakewood and in Midwood; and the cars on it were air. The camera, the watchdog and the ✋ all took her for standing there, and the test put her there instead of walking. She walks in between the cars now, and a car stops her at its bumper, unless it's out on a test drive. (`town/build.js`, `town/kit.js › hideTagged`; test `shops`.) The same mistake looked for in every town but Manhattan, by a walk over all open ground from where she arrives: every place with a name can be walked to.
+78. **Coney: two things she walked into.** The hot-dog stand was open at both sides (she stood in the grill), and either side of its station the coaster's track, at the height of her chest, went through her with the train on it. Both are solid. Found by a look from above at everything between 0.5 and 1.7 m high that has no obstacle under it, in Midwood, Lakewood, Coney and at the Dead Sea; everything else it named was leaves, traffic or a bumper's edge. (`coney/stand.js`, `coneypark/coaster.js`; test `coney`.)
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -143,8 +147,8 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | comedy |  |  |
 | community | 26 Dec: every call to Hatzalah, Chaverim, Shomrim and 911 on foot; the BLEND IN line with a random player | 30 |
 | computer |  |  |
-| coney | 26 Dec: its rooms only (its train station): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| coneypark |  |  |
+| coney | 26 Dec: every place walked to, everything seen from above that isn't solid | 78 |
+| coneypark | 26 Dec: walked round, from above | 78 |
 | connect |  |  |
 | corporate | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | crime | 25 + 26 Dec, 390x844: the porch pirate by hand; the cups table, the watches and the shopping cart by finger, the cart both ways and into the wall, twelve rides in a row | porch pirate stays down, 67 |
@@ -159,7 +163,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | earn |  |  |
 | estate | 26 Dec: the list of everything she owns with a rich save; its counter in the late story in slice 3 | nothing wrong |
 | evil | 26 Dec: its rooms only (its room): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| exits |  |  |
+| exits | 26 Dec: with the road players only | nothing wrong |
 | family | 26 Dec, 390x844: all six of Shloime + Toby's scenes, played to the end, four of them cut off at the title too | 63 |
 | farm | 25 Dec: Yankel's menu, bought a chick and a goat, petting | nothing wrong |
 | fedprison | 26 Dec: its rooms only (the block): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
@@ -197,7 +201,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | ipo | 26 Dec: read to the end; Window 3, the auditor, the lawyer cut off after each payment, against the local relay | 45 |
 | jerusalem |  |  |
 | jewels | 26 Dec: its rooms only (the shop): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| journey |  |  |
+| journey | 26 Dec: two random road players, upright and sideways, 6000 steps each, half of them on the coast; the whole lap looked at from above for things without an obstacle | 75 |
 | km101 | 26 Dec: its rooms only (the stop): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | kugel | 25 Dec, 390x844: the whole dinner with a finger, "left my wallet", the cellar, out, in again, reload down there, the stairs from the restaurant | the town was gone when she came out |
 | landlady | 26 Dec, 390x844: all five jobs, auction by finger to the hammer, sign / poach / rumor / offer, the title in the middle of the auction | 25, 26 |
@@ -233,7 +237,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | phone |  |  |
 | phonestore | 25 Dec: every ✋ inside, three times with other answers; cards looked at | nothing wrong |
 | pins |  |  |
-| places |  |  |
+| places | 26 Dec: every room's ✋; the weigh station from the road | 75 |
 | play | 26 Dec, 390x844 by finger: camera on foot, poses, filter, frame, the picture, the album, delete, out again; 26 Dec: photo mode in six rooms, turned right round | 32, 72, 73 |
 | playershops | 26 Dec, 390x844: the lease at the landlord's, every shelf, stocking, price, the oven by finger, orders shut on Shabbos, the title while baking | 26, 27 |
 | power | 26 Dec: its rooms only (the jet): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
@@ -260,7 +264,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | sem | 25 Dec: every ✋ inside, three times with other answers, both buildings | nothing wrong |
 | shabbos | 25 Dec: Shabbos coming in with a price card open and in a test car | five stores were open |
 | sherut |  |  |
-| shops | 25 Dec: bakery left in the middle of every ✋, pizza in and out by day and night | nothing wrong |
+| shops | 25 Dec: bakery left in the middle of every ✋, pizza in and out by day and night; 26 Dec: Refael's lot in both towns, on foot | 77 |
 | shul | 25 Dec: left in the middle of every ✋ | nothing wrong |
 | soldiers | 26 Dec, Tel Aviv, 390x844, by finger: caught twice on a scooter (the warning, the bench), every answer of the post, the falafel and the bag, the title in the middle of a talk | nothing wrong |
 | stocks |  |  |
@@ -282,7 +286,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | weave |  |  |
 | whatsnew |  |  |
 | works | 26 Dec: its rooms only (the plans): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
-| world |  |  |
+| world | 26 Dec: the Lookout by car and on foot, round both ends of its fence | 76 |
 | wrecks |  |  |
 | yacht | 26 Dec: its rooms only (the saloon): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | yeshiva | 25 Dec: every ✋ inside, three times with other answers | nothing wrong (slice 1: stare back) |
@@ -290,3 +294,5 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 Up to eleven ✋ in each of some 95 rooms pressed once upright and once sideways, the picture measured while somebody talks (400 talks): 71 and 74 came from that. The same at 700 places in the streets of both towns (83 talks). Rooms that need a real way in (the subway, a wedding, the film set, the coach) were not in it.
 
 **Left open (26 Dec):** right beside a house front, looking along it, the lens can stand behind a piece of the front (some 2 of 100 looks from there): the rule that would stop it pulled the lens in five times as often for nothing. The see-through can't help: it is a wall.
+
+**A question, not touched:** on Shabbos and Yom Tov Tuvia tows her car and brings it for money, like any day (`cars/index.js › towTick`, `impound/`). It is written down nowhere whether he rests; the shops, the showroom and the lottery do.
