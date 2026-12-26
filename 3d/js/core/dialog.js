@@ -89,7 +89,7 @@ body.tv #dialog .name { left: 120px; font-size: 18px; top: -15px; }
 #dialog .opts.dl-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
 /* (a list that has to scroll: the way out stays at its foot, the rest scrolls behind it. "Not now" was under the fold of a phone with five offers above it) */
 #dialog .opts.dl-pinned { -webkit-mask-image: none; mask-image: none; }
-#dialog .opts.dl-pinned .opt.dl-pin { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 3px 0 rgba(0,0,0,.15), 0 0 0 5px #FFF8EE, 0 9px 0 5px #FFF8EE, 0 -9px 8px 4px #FFF8EE; }
+#dialog .opts.dl-pinned .opt.dl-pin { position: sticky; bottom: 0; top: 0; z-index: 2; box-shadow: 0 3px 0 rgba(0,0,0,.15), 0 0 0 5px #FFF8EE, 0 9px 0 5px #FFF8EE, 0 -9px 8px 4px #FFF8EE; }
 #dialog .opts.dl-pinned .opt.dl-pin.focus { box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--pink), 0 9px 0 5px #FFF8EE, 0 -9px 8px 5px #FFF8EE; }
 #dialog .opt { position: relative; display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
 #dialog .opt .dl-l { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
@@ -502,8 +502,8 @@ function capOpts() {
     const extra = $opts.scrollHeight - $opts.clientHeight;
     // (and up to four answers are all there to see, when a seventh of the screen more is enough: the King Dovid's "Maybe later" was under the fold)
     if (extra > 0 && extra <= ($opts.children.length <= 4 ? Math.max(12, H * 0.15) : 12)) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
-    // (still too long: the way out is held at the foot, when there's room for a few answers over it; one column only)
-    const out = cancelIndex(cur.options), pin = $opts.children[out], h0 = pin ? pin.offsetHeight : 0, far = pin && pin.offsetTop - $opts.offsetTop + h0 > $opts.clientHeight - 4 && H > W && $opts.clientHeight > h0 * 3;
+    // (still too long: the way out is held at the foot, when there's room for an answer and a peek of the next over it; one column only)
+    const out = cancelIndex(cur.options), pin = $opts.children[out], h0 = pin ? pin.offsetHeight : 0, far = pin && pin.offsetTop - $opts.offsetTop + h0 > $opts.clientHeight - 4 && H > W && $opts.clientHeight > h0 * 2.6;
     [...$opts.children].forEach(b => b.classList.toggle("dl-pin", b === pin)); $opts.classList.toggle("dl-pinned", !!far);
     moreFade();
 }
@@ -536,7 +536,8 @@ function setFocus(i, sound = true) {
     const fb = $opts.children[cur.focus];
     const held = $opts.classList.contains("dl-pinned") ? $opts.querySelector(".dl-pin") : null;
     if (fb && fb !== held && optsContentH() > $opts.clientHeight + 2) {
-        const top = fb.offsetTop - $opts.offsetTop, bot = top + fb.offsetHeight + (held ? held.offsetHeight + 8 : 0);
+        const room = held ? held.offsetHeight + 8 : 0, past = held && cur.focus > [...$opts.children].indexOf(held);          // (an answer listed after the way out: that one is held over it then)
+        const top = fb.offsetTop - $opts.offsetTop - (past ? room : 0), bot = fb.offsetTop - $opts.offsetTop + fb.offsetHeight + (past ? 0 : room);
         if (top < $opts.scrollTop) $opts.scrollTop = top - 4;
         else if (bot > $opts.scrollTop + $opts.clientHeight - 20) $opts.scrollTop = Math.min(top - 4, bot - $opts.clientHeight + 24);          // (never past its own first line)
         moreFade();

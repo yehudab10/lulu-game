@@ -22,15 +22,15 @@ module.exports = {
       await t.L(`(import("./js/core/dialog.js").then(d => d.closeDialog()), true)`); await t.frames(6);
     }
     // more answers than fit an upright phone: the way out stays at the foot ("Not now" was under the fold), the rest scroll behind it, and whatever a stick picks is in the clear
-    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
+    for (const [W2, H2] of [[390, 844], [320, 568]]) { await t.page.setViewportSize({ width: W2, height: H2 }); await t.frames(6);
     for (const [opts, out] of [[["A dented one · 90", "A new one · 260", "Cases of stock · 34 each", "A tip?", "Not now", "A little something for the officer", "Hire Shlomo"], 4], [["Build it · 2660 coins", "It is a big wheel", "It's about a shoe sale", "Size: enormous", "Speed: slow", "Safety: some", "I'll do it myself", "Surprise me", "Not today"], 8]]) {
       await t.L(`(import("./js/core/dialog.js").then(d => { window.__dl = null; d.choose("Mottel", "Anything else?", ${JSON.stringify(opts)}).then(r => { window.__dl = r; }); }), true)`);
       await t.until(`document.querySelectorAll("#dialog.open .opt").length === ${opts.length} && [...document.querySelectorAll("#dialog .opt")].every(e => e.style.visibility === "visible")`, "the answers are there", 20000); await t.frames(30);
       const see = k => t.L(`(() => { const b = document.querySelectorAll("#dialog .opt")[${k}], r = b.getBoundingClientRect(), hit = y => { const e = document.elementFromPoint(r.x + r.width / 2, y); return !!e && b.contains(e); }; return hit(r.top + 6) && hit(r.bottom - 6); })()`), bad = [];
-      t.check(`${opts.length} answers, 390×844: "${opts[out]}" is in view`, await see(out)); const seen = new Set(); for (let k = 0; k <= opts.length; k++) { await t.tap(13); await t.frames(4); const f = await t.L(`[...document.querySelectorAll("#dialog .opt")].findIndex(b => b.classList.contains("focus"))`); seen.add(f); if (!await see(f) || !await see(out)) bad.push(f); }
+      t.check(`${opts.length} answers, ${W2}×${H2}: "${opts[out]}" is in view`, await see(out)); const seen = new Set(); for (let k = 0; k <= opts.length; k++) { await t.tap(13); await t.frames(4); const f = await t.L(`[...document.querySelectorAll("#dialog .opt")].findIndex(b => b.classList.contains("focus"))`); seen.add(f); if (!await see(f) || !await see(out)) bad.push(f); }
       t.check("…and with a controller every answer comes into view in turn, the way out always", !bad.length && seen.size === opts.length, bad.join() + " of " + [...seen].join()); const p = await t.L(`(() => { const r = document.querySelectorAll("#dialog .opt")[${out}].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await t.page.mouse.click(...p); await t.frames(10); t.check("…pressed, it is that answer", await t.L("window.__dl") === out, String(await t.L("window.__dl")));
       await t.L(`(import("./js/core/dialog.js").then(d => d.closeDialog()), true)`); await t.frames(6);
-    }
+    } }
     // B on a controller takes the way out, however it is worded; it never picks an answer that decides something
     for (const [opts, want] of [[["What's for sale?", "💬 Just saying hi"], 1], [["Work here", "Not yet"], 1], [["A coffee", "Tea", "Nothing, thanks"], 2], [["Just saying hi", "What's for sale?"], null], [["Tell him", "Tell nobody"], null], [["Play a hand", "Stand up"], 1], [["Take him along", "Leave him there"], null]]) {
       await t.L(`(import("./js/core/dialog.js").then(d => { window.__dl = null; d.choose("Malka", "Nu?", ${JSON.stringify(opts)}).then(r => { window.__dl = r; }); }), true)`);
