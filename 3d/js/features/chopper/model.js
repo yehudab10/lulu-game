@@ -2,6 +2,11 @@
 // on its roof (front +z, the lot's middle at 0, 0), the landing field behind the trees in Lakewood, a shoe. No game state in here.
 import * as THREE from "three";
 import { Bag, board, words } from "../works/parts.js";
+import { seeThrough } from "../../core/seethrough.js";
+import { keep } from "../../core/kept.js";
+const STAIR = new Map();
+/** A shared material that opens along the line of sight (made once, kept like the ones it comes from). */
+const stairMat = m => { if (!STAIR.has(m)) STAIR.set(m, keep(seeThrough(m.clone(), { all: true }), "shared")); return STAIR.get(m); };
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 export const HELI = { floor: 0.92, seatZ: 0.62, seatX: 0.52, rotorY: 3.36, rotorR: 5.1, doorX: 1.55 };
@@ -114,9 +119,11 @@ export function buildBase() {
     for (const z of [-7, -3.5, 0]) b.box(0.1, 1.4, 1.2, "#2F3A44", x0 - 0.02, 5.0, z);
     // the iron stairs up the side: treads, two rails, a landing
     const sx = STAIRS[1][0], z3 = STAIRS[1][2], z4 = STAIRS[2][2], n = 24;
-    for (let i = 0; i <= n; i++) { const u = i / n; b.box(1.5, 0.07, 0.42, "#4B4F59", sx, H * u, z3 + (z4 - z3) * u); }
-    for (const s of [-1, 1]) { const x = sx + s * 0.78; b.beam([x, 0, z3], [x, H, z4], 0.1, "#3A3D46", 0.2); b.beam([x, 1.0, z3], [x, H + 1.0, z4], 0.07, "#E4572E"); for (let i = 0; i <= 8; i++) { const u = i / 8; b.beam([x, H * u, z3 + (z4 - z3) * u], [x, H * u + 1.0, z3 + (z4 - z3) * u], 0.05, "#3A3D46"); } }
-    b.box(2.6, 0.12, 2.2, "#4B4F59", sx - 0.5, H - 0.02, z4 - 1.0); for (const z of [z4 + 0.0, z4 - 2.05]) b.beam([sx + 0.78, 0, z], [sx + 0.78, H, z], 0.12, "#3A3D46"); b.beam([sx + 0.78, H + 1.0, z4], [sx + 0.78, H + 1.0, z4 - 2.05], 0.07, "#E4572E"); b.beam([sx - 1.6, H + 1.0, z4 - 2.05], [sx + 0.78, H + 1.0, z4 - 2.05], 0.07, "#E4572E");
+    // (a Bag of their own: her chase lens comes to rest under them, so they open between it and her, like a lamp post)
+    const st = new Bag();
+    for (let i = 0; i <= n; i++) { const u = i / n; st.box(1.5, 0.07, 0.42, "#4B4F59", sx, H * u, z3 + (z4 - z3) * u); }
+    for (const s of [-1, 1]) { const x = sx + s * 0.78; st.beam([x, 0, z3], [x, H, z4], 0.1, "#3A3D46", 0.2); st.beam([x, 1.0, z3], [x, H + 1.0, z4], 0.07, "#E4572E"); for (let i = 0; i <= 8; i++) { const u = i / 8; st.beam([x, H * u, z3 + (z4 - z3) * u], [x, H * u + 1.0, z3 + (z4 - z3) * u], 0.05, "#3A3D46"); } }
+    st.box(2.6, 0.12, 2.2, "#4B4F59", sx - 0.5, H - 0.02, z4 - 1.0); for (const z of [z4 + 0.0, z4 - 2.05]) st.beam([sx + 0.78, 0, z], [sx + 0.78, H, z], 0.12, "#3A3D46"); st.beam([sx + 0.78, H + 1.0, z4], [sx + 0.78, H + 1.0, z4 - 2.05], 0.07, "#E4572E"); st.beam([sx - 1.6, H + 1.0, z4 - 2.05], [sx + 0.78, H + 1.0, z4 - 2.05], 0.07, "#E4572E");
     // on the roof: the windsock's pole, a water tank on legs, his fire bucket, the edge lights
     b.cyl(0.06, 0.08, 3.4, "#E8EEF2", x0 + 0.8, H + 1.7, z0 + 0.8, {}, 8);
     b.cyl(0.95, 0.95, 1.5, "#8A6242", x0 + 1.5, H + 1.85, z1 - 1.5, {}, 14); b.cone(1.08, 0.6, "#5E4330", x0 + 1.5, H + 2.9, z1 - 1.5, {}, 14); for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.beam([x0 + 1.5 + a * 0.6, H, z1 - 1.5 + c * 0.6], [x0 + 1.5 + a * 0.6, H + 1.15, z1 - 1.5 + c * 0.6], 0.1, "#5E4330");
@@ -127,6 +134,7 @@ export function buildBase() {
     b.box(1.9, 0.06, 0.4, "#8A6242", 1.0, 0.5, 6.0); b.box(1.9, 0.06, 0.4, "#8A6242", 1.0, 0.95, 5.85); for (const s of [-1, 1]) b.box(0.07, 1.1, 0.5, "#6E4B30", 1.0 + s * 0.95, 0.55, 5.9);
     ["#D81B60", "#212121", "#3949AB", "#F9A825", "#6D4C41", "#00897B"].forEach((c, i) => shoe(b, 0.36 + (i % 3) * 0.62, i < 3 ? 0.53 : 0.98, i < 3 ? 6.0 : 5.85, c, 0.25 - i * 0.1));
     g.add(b.build("HochAirBody", { shadow: true }));
+    { const o = st.build("HochAirStairs", { shadow: true }); o.traverse(q => { if (q.isMesh) q.material = stairMat(q.material); }); g.add(o); }
     const mark = padMark(5.2, "HOCH AIR"); mark.position.set(BASE.pad.x, H + 0.075, BASE.pad.z); mark.rotation.z = Math.PI / 2; g.add(mark);
     const sg = board(9.4, 1.36, 1024, (q, w, h) => { q.fillStyle = "#1F7A78"; q.beginPath(); q.roundRect(2, 2, w - 4, h - 4, 26); q.fill(); q.strokeStyle = "#FFD54F"; q.lineWidth = 7; q.beginPath(); q.roundRect(12, 12, w - 24, h - 24, 20); q.stroke(); words(q, "HOCH AIR", w * 0.29, h * 0.54, 92, "#FFF6DC", w * 0.46, "#0E3F3E", 10); words(q, "WE GO UP.", w * 0.76, h * 0.34, 40, "#FFD54F", w * 0.4); words(q, "WE COME RIGHT BACK DOWN.", w * 0.76, h * 0.66, 34, "#FFF6DC", w * 0.42); });
     sg.position.set(-1.6, 3.96 - 0.02, F + 0.24); g.add(sg); g.userData.sign = sg;
@@ -134,7 +142,8 @@ export function buildBase() {
     const sock = windsock(); sock.position.set(x0 + 0.8, H + 3.3, z0 + 0.8); g.add(sock); g.userData.sock = sock;
     // what a walker bumps into (circles, the building's frame)
     g.userData.solid = []; const ring = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), m = Math.ceil(l / 1.7); for (let i = 0; i <= m; i++) g.userData.solid.push([ax + (bx - ax) * i / m, az + (bz - az) * i / m, 1.0]); };
-    ring(x0 + 1, z1 - 1, x1 - 1, z1 - 1); ring(x0 + 1, z0 + 1, x0 + 1, z1 - 1); ring(x1 - 1, z0 + 1, x1 - 1, z1 - 1); ring(x0 + 1, z0 + 1, x1 - 1, z0 + 1); g.userData.solid.push([K.x, K.z, 0.8], [1.0, 5.9, 0.9], [-2.7, 7.1, 0.34]); ring(sx, 5.2, sx, z4 - 1);
+    ring(x0 + 1, z1 - 1, x1 - 1, z1 - 1); ring(x0 + 1, z0 + 1, x0 + 1, z1 - 1); ring(x1 - 1, z0 + 1, x1 - 1, z1 - 1); ring(x0 + 1, z0 + 1, x1 - 1, z0 + 1); for (const q of g.userData.solid) q.push(true);          // (true: the house itself, a wall to the lens too; the open stairs and what stands on the lot are not)
+    g.userData.solid.push([K.x, K.z, 0.8], [1.0, 5.9, 0.9], [-2.7, 7.1, 0.34]); ring(sx, 5.2, sx, z4 - 1);
     return g;
 }
 function windsock() { const b = new Bag(), c = ["#E4572E", "#FFF6DC", "#E4572E", "#FFF6DC"]; for (let i = 0; i < 4; i++) b.cyl(0.24 - i * 0.04, 0.2 - i * 0.04, 0.42, c[i], 0, 0, 0.24 + i * 0.42, { rx: -Math.PI / 2 }, 10); return b.build("Windsock"); }

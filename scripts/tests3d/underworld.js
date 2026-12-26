@@ -77,6 +77,9 @@ module.exports = {
     await t.until(`__lulu3d.state === "underworldDeal"`, "pulling onto his pad starts the deal", 20000);
     await t.frames(30);
     await t.shot("krupnik-shoulder");
+    { const size = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(60);          // (upright, he talked beside an empty field)
+      const at = await g(`(() => { const c = ctx.camera, O = ${D}.O, w = O.who && O.who(), f = q => { const v = c.position.clone().set(q.x, 1.2, q.z).project(c); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }; return w ? [f(w), f(ctx.car.pos)] : null; })()`);
+      t.check(`upright, Krupnik and her car are both in the picture (${JSON.stringify(at)})`, !!at && at.every(v => Math.abs(v[0]) < 0.9 && Math.abs(v[1]) < 0.95)); await t.page.setViewportSize(size); await t.frames(10); }
     await talk(`__lulu3d.state === "playing"`, "pay the Kugel Fund", /Donate/);
     let bribes = await logOf("bribe");
     t.check("PAID: the warning disappears", (await g(`ctx.law.suspicion`)) < 0.01 && bribes.some(b => b.result === "paid" && b.via === "warn"), JSON.stringify(bribes));

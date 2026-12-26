@@ -78,6 +78,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 47. When she plays the cop and pulls somebody over, the picture looked back down the road: the car she stopped, and the driver she was talking to, were behind the
     lens. Over her cruiser at the other car now (`law/bust.js › lawStop`; check in `rides`).
 48. Race to a pin: a place's name ended in the middle of a word ("ST. SHLOIMY'S MEDICAL CEN…") (`openworld/index.js`).
+49. The same with Officer Krupnik on the shoulder and Velvel at his shed: upright, he talked and the picture was a field (`underworld/deal.js`; looked at again).
+50. Back from a flight at Hoch Air, the lens came to rest inside the house, under its stairs: a black screen without her. The house is a wall to the lens now and the
+    stairs open along the line of sight (`chopper/model.js, index.js`; check in `outworksky`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
