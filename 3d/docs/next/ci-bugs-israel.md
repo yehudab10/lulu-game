@@ -115,7 +115,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 88. **On HIGH graphics every street lamp wore a ball of light with a hard edge.** HIGH draws in linear light, where the straight ramp of the halo's picture ends in a rim. It runs out gently now, on LOW too. (`town/build.js`, `atmos/lights.js`)
 89. **The body shop, the tire man and the muffler man all said "We wash cars… I make the foam"**, and Gitty in Lakewood said "Hershel says it's the cleanest car". Each keeper talks about their own trade, under their own name. (`carcare/data.js`; test `carcare`)
 90. **Just inside many rooms a yellow USE button was lit with no word what for, and pressed it threw her straight out again.** The door she came in by waits till she has stepped in before it says "Leave"; its button on a phone waits with it now. (`interiors/engine.js`; test `interiors`)
-91. "That man said good morning like he meant it" at midnight → she only thinks it in the morning. (`memory/talk-data.js`)
+91. "That man said good morning like he meant it" at midnight → she only thinks it in the morning. (`memory/talk-data.js`) "Nice day!" at midnight in the rain, "Snow on a Friday" on a Tuesday, the mailman's "Morning!" at four in the afternoon → only when it fits. (`homes/crowd.js › fits`; test `pull`)
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
