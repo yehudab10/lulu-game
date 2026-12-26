@@ -36,6 +36,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 29 | The lunch cart on a phone: the stick, JUMP and ROLL lay on the three dishes, upright and sideways (seen by hunter 3) | they step aside while she serves |
 | 30 | Sal's test drive began with the "pulling in" scene when she had come to him on foot | she just drives off |
 | 31 | A robbery, a cameo or a job's call could start in the middle of Sal's (or the Tushla's) test drive | one thing at a time, as with Uncle Refael's |
+| 32 | A robbery, a cameo or a job's call could start in the middle of her race against the clock or photo hunt (and of a game with friends) | one thing at a time |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -167,10 +168,10 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | onegame | not yet |
 | oneinch | not yet |
 | onpaper | not yet |
-| openworld | not yet |
+| openworld | the solo time trial and photo hunt: 32 |
 | outwork | not yet |
 | parking | by hand (box, unlock, leave, out of the car): 19, 20 |
-| partners | not yet |
+| partners | not yet by hand |
 | party | not yet |
 | perks | not yet |
 | pets | not yet |
