@@ -121,3 +121,7 @@ blocks are kept). Not touched: `features/space` (another account's; `ways/powerp
 `lod.js` kept a person as long as they had a parent, and the people of a room thrown away have one: the room stayed for good. Now a person is held only while in the scene being drawn (and 600 passes after); else a WeakRef,
 so a pooled room's people join again when it is back, and on LOW nobody is held. Five Midwood houses twice each: 5 of 10 rooms stayed, now 1 (the last one; three's draw lists and `interiors/pieces.js` keep it until the next).
 Test `shadowpeople`.
+
+## Slice 8: taillights at the back (found by ci/bugs-israel)
+The van, the town minivan and Chaverim's van (improved builds) had their taillights in the middle: their `tail` height lay above the body, where `end_y` finds nothing and says 0. Lower and a little further in
+(`assets_carlook.py`), and `lib_car.py` stops the build if a lamp isn't at the back. Check in `carlook`. The other cars of the module were rebuilt too, same shapes; their files are left as they were.
