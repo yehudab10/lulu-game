@@ -168,6 +168,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 135. The cell card on a phone's side with a friend in the cell: the waves to her were under the card's edge (`law/ui.js`; looked at).
 136. **Lulu set down somewhere and speaking in that same moment (the court's metal detector) had a piece of wall for a face, for the whole visit**: her head was looked for where she had stood before (`core/portrait.js`; check in `icons`, red without it).
 137. In a foot chase the red "A cop's after you" lay across the name of the move she just made (`foot/bubbles.js`; looked at).
+138. A small phone on its side (667x375; looked at): Uncle Refael's two buttons stood on two rows over the last car; "Test drive · 60 s" broke over three lines; a party's results lost the top of their title and the foot of their buttons (`shops/card.js`, `shops/dealer.js`, `party/ui.js`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
