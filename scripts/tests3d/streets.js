@@ -112,8 +112,8 @@ module.exports = {
       const lens = await g(`(() => { const c = ctx.camera.position, n = ctx.world.road.nearest(c.x, c.z, window.__gar.s, {}); return n.s - window.__gar.s; })()`);
       t.check("she takes the wheel with the lens OUTSIDE the booth (it stood in the roof: a purple wall, no car)", lens > 4.5, lens.toFixed(1) + " m past its middle");
       await t.shot("paint-out");
-      const lens = await g(`(() => { const c = ctx.camera.position, n = ctx.world.road.nearest(c.x, c.z, window.__gar.s + 10, {}); return { ds: n.s - window.__gar.s, d: n.d }; })()`);
-      t.check("…and the camera behind her is out of the booth too", lens.ds > 8.2 || lens.d < 8, JSON.stringify(lens));
+      const lens2 = await g(`(() => { const c = ctx.camera.position, n = ctx.world.road.nearest(c.x, c.z, window.__gar.s + 10, {}); return { ds: n.s - window.__gar.s, d: n.d }; })()`);
+      t.check("…and the camera behind her is out of the booth too", lens2.ds > 8.2 || lens2.d < 8, JSON.stringify(lens2));
       t.check("Paint & Pray: the heat's gone", await g(`!ctx.law.chasing && !ctx.law.fugitive`));
       t.check("…new colour on the car", await g(`!!ctx.streets.paint.color`));
       t.check("…the tyres are fixed", await g(`!ctx.streets.flat && !ctx.G.noBoost`));
