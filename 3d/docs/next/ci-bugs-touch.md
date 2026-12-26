@@ -42,6 +42,8 @@ presses anything at the wrong moment, and the game's own test stories played aga
 32. A small phone held upright (375x667), driving: every news line stood right on the speedometer: it steps up now (`hud.js › toastsClear`; check in `radiobadge`).
 33. **A long question on any phone held upright broke off after its fourth line: she had to answer something she couldn't read.** The end of the line stays in view as it is typed, what went up is faded and a finger pulls it back (`core/dialog.js › textEnd`; test `dialoglong`, new).
 34. An answer of two or three lines was squashed to one line's height once the list had to scroll: its words hung out above and below the button. And on the lowest phones the first answer was scrolled half out of view (same file, same test).
+35. **A small iPhone held sideways (667x375, any phone 540 to 820 px wide): the first picture of the game was a brown wall.** The menu stood in the middle, her house had no room beside it and the lens backed into the neighbours' house. The menu stands on the left there too, the house beside it (`style3d.css`; check in `notch`).
+36. The same phones: the book's picture lay on the word "Scrapbook" on the title; at 320 px the menu's tab read "Scrap…" (same check).
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 

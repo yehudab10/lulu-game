@@ -11,10 +11,10 @@ const AUDIT = () => { const W = innerWidth, Hh = innerHeight, land = W > Hh, I =
   else { if (r.top < I.t - T) why.push("top " + Math.round(r.top)); if (r.bottom > Hh - (btn ? 14 : 8)) why.push("bottom " + Math.round(Hh - r.bottom)); }
   if (!why.length) continue; const id = (e.id ? "#" + e.id : "." + String(e.className).split(" ")[0]) + " “" + (e.textContent || "").trim().slice(0, 34) + "”", k = why + id.replace(/\d/g, ""); if (seen.has(k)) continue; seen.add(k); out.push(why.join(", ") + ": " + id); }
  return out; }
-/** Give a page an iPhone's real edges, upright and sideways (they follow t.page.setViewportSize). */
+/** Give a page an iPhone's real edges, upright and sideways (none on the short phones: those have a home button) (they follow t.page.setViewportSize). */
 async function safeEdges(page) {
   const cdp = await page.context().newCDPSession(page), vs = page.setViewportSize.bind(page);
-  const set = () => { const v = page.viewportSize(); return cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: v.width > v.height ? { left: 59, right: 59, top: 0, bottom: 21 } : { left: 0, right: 0, top: 59, bottom: 34 } }); };
+  const set = () => { const v = page.viewportSize(); return cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: Math.max(v.width, v.height) < 780 ? { left: 0, right: 0, top: 0, bottom: 0 } : v.width > v.height ? { left: 59, right: 59, top: 0, bottom: 21 } : { left: 0, right: 0, top: 59, bottom: 34 } }); };
   page.setViewportSize = async v => { await vs(v); await set(); }; await set();
 }
 module.exports = { AUDIT, safeEdges };

@@ -942,6 +942,7 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
 /* …and at 320 px (a small iPhone, or any iPhone on "Display Zoom: Larger") the pedals and ROLL step aside too: REVERSE lay on a third of the stick */
 @media (max-aspect-ratio: 1/1) and (max-width: 350px) {
     body.touch .pedals { right: 10px; gap: 8px; }
+    .tsub-tab .ie { display: none; }          /* ("Scrap…") */
     body.touch .tbtn.pedal { width: 80px; padding: 0 4px; } body.touch .tbtn.brake { width: 72px; } body.touch .tbtn.brake.rev { font-size: 11.5px; letter-spacing: 0; }
     body.touch #footPad { right: 10px; gap: 8px; } body.touch #tJump { width: 86px; height: 86px; } body.touch #tRoll { width: 58px; height: 58px; }
 }
@@ -1110,8 +1111,12 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 @keyframes tFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 /* short landscape (a phone on its side): a compact column, everything on one screen */
+/* a small phone held sideways too (560 to 820 px): the menu on the left. In the middle it left the house no room, and the lens backed into the neighbours' wall */
+@media (min-aspect-ratio: 5/4) and (min-width: 540px) and (max-width: 819.9px) {
+    body.title-mode .screen:has(> #screenCard.home-card) { justify-content: flex-start; padding-left: max(3.5vw, 16px, env(safe-area-inset-left)); }
+}
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-    body.title-mode #screenCard.home-card { width: min(380px, 46vw); }
+    body.title-mode #screenCard.home-card { width: clamp(352px, 46vw, 380px); }          /* (narrower, the book lay on the word "Scrapbook": a small iPhone held sideways) */
     #screenCard.home-card .home { display: flex; gap: 8px; }
     #screenCard.home-card .logo .l1 { font-size: clamp(40px, 12vh, 58px); }
     #screenCard.home-card .logo .l2 { font-size: clamp(16px, 5vh, 24px); padding: 3px 12px 5px; }
