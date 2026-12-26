@@ -31,13 +31,20 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 24 | Asking for a vending spot with a warrant on file: at the precinct nothing happened at all, the courthouse didn't mind | both say no, in their own words |
 | 25 | If a script broke in the middle of an arrest, court, booking, the cell, a sentence or a walk-out, she sat there for good (⏭ too; only the title helped) | every scene ends its own way: taken in, postponed or the verdict runs its course, on to the cell, out but still wanted, served, outside. Nothing paid before a verdict (`lawbroke`) |
 | 26 | Pulled over with a suspended license (or drunk): the officer said why, and then "Know why I pulled you over?" | "And do you know what ELSE you did?" |
-| 27 | While one of her cars was in the impound, another one she left by the road was never written down as left (it turned up at home by itself), and swapping cars could mark the wrong one as impounded: 60 coins to get back a car nobody took | the law has only the car it has |
+| 27 | While one of her cars was in the impound, another one she left by the road was never written down as left (it turned up at home by itself), and swapping cars could mark the wrong one as impounded: 60 coins to get back a car nobody took | the law has only the car it has; a save that already holds such a car gets it back home at load, free (it alone has neither a reason nor a day; checked in every version since 11-27) |
+| 28 | For as long as an old warrant lay on file (weeks): the PS5 controller flashed police red and blue, the college never held her graduation, Ima never rang before Shabbos on the road, the ad for one more build said "busy" | only while somebody is after her right now (`ctx.law.hunted`). The controller's light: changed by reading, no controller here to look at |
+| 29 | The lunch cart on a phone: the stick, JUMP and ROLL lay on the three dishes, upright and sideways (seen by hunter 3) | they step aside while she serves |
+| 30 | Sal's test drive began with the "pulling in" scene when she had come to him on foot | she just drives off |
+| 31 | A robbery, a cameo or a job's call could start in the middle of Sal's (or the Tushla's) test drive | one thing at a time, as with Uncle Refael's |
+| 32 | A robbery, a cameo or a job's call could start in the middle of her race against the clock or photo hunt (and of a game with friends) | one thing at a time |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
 
 
-**A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 2,600 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck.
+**A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 5,200 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck, and in the last 1,300 no "undefined", "NaN" or unfilled {word} on the screen.
+
+Cross-checks over the whole game's code (without `space`), all clean unless a fix above says otherwise: services and members that don't exist, events and event fields nobody sends, states that don't exist, exports, hooks nobody runs, badges and counters nobody counts, {placeholders} nobody fills, delayed actions that don't check whether she is still there.
 
 ## Every feature folder
 | feature | how it was played, what was found |
@@ -66,7 +73,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | buzz | not yet |
 | calm | not yet |
 | cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22 |
-| cameras | not yet |
+| cameras | the ladder (mail, late, summons, court, warrant, arrest) read through and followed, not driven through by hand |
 | campus | not yet |
 | carcare | by hand on a Tuesday: the wash, the body shop, tires, the muffler, Gas & Gossip: in, one Back, out; three crashes = three dents: played, nothing wrong |
 | cardoors | not yet |
@@ -161,10 +168,10 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | onegame | not yet |
 | oneinch | not yet |
 | onpaper | not yet |
-| openworld | not yet |
+| openworld | the solo time trial and photo hunt: 32 |
 | outwork | not yet |
 | parking | by hand (box, unlock, leave, out of the car): 19, 20 |
-| partners | not yet |
+| partners | not yet by hand |
 | party | not yet |
 | perks | not yet |
 | pets | not yet |

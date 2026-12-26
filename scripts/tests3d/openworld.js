@@ -150,11 +150,13 @@ async function solo(t) {
   t.check("the pin is far (a real trip across town) and marked", Math.hypot(G1.pin.x - (await g(`ctx.car.pos.x`)), G1.pin.z - (await g(`ctx.car.pos.z`))) > 150 && await g(`ctx.openworld.debug.beaconCount() >= 1`));
   t.check("one objective chip while it runs (+ arrow)", await t.L(`/Race to/.test(document.getElementById("owChip").textContent) && getComputedStyle(document.querySelector("#owChip .ar")).display !== "none"`));
   await t.shot("trial-chip");
+  t.check("nothing else starts in the middle of it (one activity at a time)", await g(`ctx.engaged()`) === "owgame", String(await g(`ctx.engaged()`)));
   await g(PLACE(G1.pin.x, G1.pin.z));
   await t.until(`__lulu3d.ctx.openworld.game && __lulu3d.ctx.openworld.game.ph === "done"`, "reaching the pin finishes the trial", 10000);
   await t.until(`__lulu3d.ctx.phone.isOpen`, "the scoreboard opens in the phone", 8000);
   t.check("scoreboard: a time + 🔁 Rematch", await t.L(`/Rematch/.test(document.getElementById("lpApp").textContent) && /\\d:\\d\\d\\.\\d/.test(document.getElementById("lpApp").textContent)`));
   await t.shot("trial-results");
+  t.check("…and afterwards she is free again", await g(`ctx.engaged()`) === "", String(await g(`ctx.engaged()`)));
   await t.L(`document.getElementById("owDone").click()`);
   await t.frames(4);
 
