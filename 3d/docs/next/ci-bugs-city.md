@@ -133,7 +133,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | feature | played how | found |
 |---|---|---|
 | manhattan | tunnel toll in every order; the two streets by the automatic player at 3 sizes | 1, 2 |
-| timessq | the plaza by the automatic player, 3 sizes, 5 rounds; New Year's Eve live over midnight; ☰ in the pose job | nothing new, 63 |
+| timessq | the plaza by the automatic player, 3 sizes, 5 rounds; New Year's Eve live over midnight; ☰ in the pose job | 63 |
 | broadway | office, usher, seat, called up, her part, cut short; 3 sizes | 5, 6, 7, 8, 10, 24 |
 | cinema | tickets, seat, get up at once, the job, cut short; 3 sizes; a phone call in the booth | 3, 4, 8, 10, 24, 62 |
 | comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
