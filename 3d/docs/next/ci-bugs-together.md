@@ -88,6 +88,9 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 81 | Her username was gone from her phone: the server had forgotten it (a reset, an old save code), the game told it again, and just that request found no line | no answer was taken for a no (`accounts/index.js › hello`) | `accounts` (red, then green) |
 | 82 | In a room with friends: one who stood a step behind her was a head as wide as the phone, and she herself was gone behind it (pizza shop, bank, casino, bowling; upright and sideways) | a room fades its own people out of the way, but not the other players (`interiors/engine.js › fadePeople`, `together/rooms.js`: `rt.others`); her name goes with her | `roomjoinlate` (red, then green), looked at with eight |
 | 83 | Friends and Map on a small phone: a username of sixteen wide letters ran into the distance beside it | one word never broke (`phone/style.js`) | measured (315 px, the distance begins at 299; now 273) and looked at with eight long names |
+| 84 | A cab, delivery or getaway for two: her line was gone for seven seconds just as the job ended, and her half of the last pay was lost | the driver showed the total for six seconds after the end; now 45, and says that it is over (`hustle/together.js`) | `friendsjobs` (red, then green) |
+| 85 | …and when her phone loaded the game again in the middle of the job, she went on riding along and was paid nothing any more, while the driver went on giving half away | she no longer knew whose crew she was on; now she reads it off the driver, and what she has had is kept for the tab, so nothing is paid twice | `friendsjobs` (red, then green) |
+| 86 | A robbery the two of them had foiled: her line gone in that second, and her share of the reward never came | it was announced once, for a second and a half (`heist/party.js`); it now stays up for 45 seconds | `friendsjobs` (red, then green) |
 
 ## Tests
 
