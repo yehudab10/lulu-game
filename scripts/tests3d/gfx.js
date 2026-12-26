@@ -164,5 +164,13 @@ module.exports = {
     t.check("…and that frame is drawn right after it (the emptied canvas is never shown)", rs.drawnAfter === true, JSON.stringify(rs));
     await g(`(L3.gfx.pixelRatio = L3.gfx.prCap, ctx.gfxDebug.queue("res"), true)`);
     await t.frames(3);
+    // the phone took the graphics back in the background: the sky in the cars' paint is made anew (it stayed empty: dull cars)
+    const paint = `(() => { let m = null; ctx.scene.traverse(o => { if (!m && o.isMesh && o.material && o.material.name === "Body" && o.material.envMap) m = o.material; }); return m; })()`;
+    await t.frames(60);
+    if (await g(`!!${paint}`)) {
+      await g(`(globalThis.__env0 = ${paint}.envMap, globalThis.__lx = ctx.renderer.getContext().getExtension("WEBGL_lose_context"), globalThis.__lx.loseContext(), true)`);
+      await t.frames(6); await g(`(globalThis.__lx.restoreContext(), true)`);
+      t.check("after the graphics were taken away and given back, the shine in the paint is made anew", await t.until(`(() => { const ctx = __lulu3d.ctx; const m = ${paint}; return !!m && m.envMap !== globalThis.__env0; })()`, "a new sky in the paint", 15000));
+    } else console.log("    (this level has no shine: nothing to look at)");
   },
 };

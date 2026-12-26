@@ -322,5 +322,17 @@ module.exports = {
       await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen()) m.closeDialog(); })`);
     });
 
+    // ⚖️ arrested on foot by somebody who doesn't say where she stands (a bribe that was a trap…): there, not at the wheel
+    await step("arrested on foot, no spot given", async () => {
+      await g(`(L3.setState("title"), true)`); await t.frames(5);
+      await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a new run", 20000);
+      if (!await toLot("lakewood")) return;
+      await t.L(`(window.__arr = [], true)`);
+      const at = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`);
+      await g(`(ctx.law.arrest(["BRIBERY"]), true)`);
+      if (!await t.until(`__lulu3d.state === "lawArrest"`, "arrested", 20000)) return;
+      const e = (await t.L(`window.__arr`)).find(q => q.onFoot != null) || {};
+      t.check("arrested on foot without a spot: she stands where she stood, nobody at the wheel", !!e.standing && !e.drv && Math.hypot(e.x - at.x, e.z - at.z) < 1, JSON.stringify(e));
+    });
   },
 };
