@@ -85,6 +85,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 78 | An invitation's link opens a new tab: the old one fell asleep but stayed in the group. Her friends saw her twice, her old car on the road for good, and a group she had started was led by a sleeping tab | nothing told the group (`party/index.js`, `multiplayer/index.js`, `friends/bell.js` on "save:elsewhere"); "Play here instead" comes back to it | new test `friendstabs` (red, then green) |
 | 79 | "Catch up with…" a friend in the same town a lap away put her where the friend's town stands, not her own (seen only when a test pressed two things in one moment) | the warp asked for the town's name, not its exit (`openworld/index.js › warpNow`) | random players |
 | 80 | **Made by #62, on main for a few hours:** on a small phone held upright the news lay on the speedometer again | the new rule ran after the old one and undid it (`hud.js › toastsClear` has both now) | `radiobadge` (red, then green) |
+| 81 | Her username was gone from her phone: the server had forgotten it (a reset, an old save code), the game told it again, and just that request found no line | no answer was taken for a no (`accounts/index.js › hello`) | `accounts` (red, then green) |
 
 ## Tests
 
@@ -123,7 +124,7 @@ dealt at random). `perf` ran out of time and says nothing about playing. Before 
 | bank | its own test played with a friend in the group, 26-12: same as alone |
 | banter | its own test played with a friend in the group, 26-12: billboards and roadside people rest |
 | bigidea | its own test played with a friend in the group, 26-12: same, but the game doesn't stand still while she reads (never with friends) |
-| bigjobs | with a friend in the group 12-25; #24 (the jobs themselves: not yet); its own test played with a friend in the group, 26-12: same as alone |
+| bigjobs | with a friend in the group 12-25; #24 (the jobs are hers alone, a friend has no part in them); its own test played with a friend in the group, 26-12: same as alone |
 | bigshot | its own test played with a friend in the group, 26-12: her men the same; the town's talk about them rests (list above) |
 | bossnap | its own test played with a friend in the group, 26-12: same as alone |
 | broadway | its own test played with a friend in the group, 26-12: same as alone |
