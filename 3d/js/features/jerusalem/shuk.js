@@ -142,6 +142,8 @@ export function buildShuk(group) {
     // the counters as a wall of colliders (circles every 1.4 m along both rows: she walks the lane, not through a stall.
     // r 0.8: the size from which the lens too counts a thing as a wall — a hair less and it stood behind the stall she turned her back to, nothing but boards in the picture)
     for (const s of [-1, 1]) for (let x = L.x0 + 1; x <= L.x1 - 1; x += 1.4) { solid(x, L.z + s * (L.front + 0.8), 0.8, "stall"); solid(x, L.z + s * (L.back - 0.7), 0.8, "stall"); }      // (…and their back boards, from behind)
+    // (…and the row's last stall to its very end: the circles above stop short of it, and she stood among the oranges)
+    for (const s of [-1, 1]) for (let d = L.front + 0.8; d < L.back; d += 0.8) solid(L.x1 - 1.55, L.z + s * d, 0.55, "stall");          // (…and no further: the crowd's line down the sidewalk runs along its end)
     // the roof: steel arches every 8 m + corrugated panels (a shallow gable at 6–7 m)
     const half = L.back + 0.4;
     for (let x = L.x0; x <= L.x1; x += 8) {

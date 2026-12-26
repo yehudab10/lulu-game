@@ -56,7 +56,7 @@ import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } f
 import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
 import "./shoppers.js";                  // (🛍️ customers walk in and out of the open shops through their doors)
 import { coinPose } from "../../core/coin.js";
-const _cpose = {}, _here = {}, _hsc = {}, _yard = {};
+const _cpose = {}, _here = {}, _hsc = {}, _yard = {}, _edge = {};
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
 /** The models a town needs: Lakewood's set, or the town's own list (def.models). */
@@ -1336,6 +1336,20 @@ ctx.town = {
         const L = toLocal(x, z, _yard);
         if (!T.yards.some(b => L.x > b.x0 && L.x < b.x1 && L.z > b.z0 && L.z < b.z1)) return false;
         return !T.boxes.some(b => { const dx = L.x - b.x, dz = L.z - b.z, c = Math.cos(b.rot), s = Math.sin(b.rot); return Math.abs(dx * c - dz * s) < b.w / 2 + pad && Math.abs(dx * s + dz * c) < b.d / 2 + pad; });
+    },
+    /** Past the end of every street of a stand-alone town (its data: `edge` = how many metres from the nearest street she may be, `open` =
+     *  the places beyond them): → { x, z } the way back to the edge, or null. foot/bounds.js asks: its own limit only counts metres to the
+     *  SIDE of a street, so off the end of one she walked out of Jerusalem and never stopped. */
+    edgeAt(x, z) {
+        const def = S.active && S.def; if (!def || !def.edge) return null;
+        const L = toLocal(x, z, _edge); let bd = 1e9, bx = 0, bz = 0;
+        if ((def.open || []).some(o => L.x > o.x0 && L.x < o.x1 && L.z > o.z0 && L.z < o.z1)) return null;
+        for (const st of PL.STREETS) {
+            const a = Math.max(st.a0, Math.min(st.a1, (L.x - st.px) * st.ux + (L.z - st.pz) * st.uz)), px = st.px + st.ux * a, pz = st.pz + st.uz * a, d = Math.hypot(L.x - px, L.z - pz);
+            if (d < bd) { bd = d; bx = px; bz = pz; }
+        }
+        if (bd <= def.edge) return null;
+        const k = def.edge / bd; return toWorld(bx + (L.x - bx) * k, bz + (L.z - bz) * k, {});
     },
     /** A tree's trunk within r m of this spot (somebody put there would stand with her head in its leaves). */
     treeAt(x, z, r = 2.2) { const T = S.T; return !!(T && T.near) && T.near(x, z).some(c => c.kind === "tree" && !c.off && Math.hypot(c.x - x, c.z - z) < r); },

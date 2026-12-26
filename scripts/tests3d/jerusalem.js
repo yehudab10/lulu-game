@@ -49,6 +49,21 @@ module.exports = {
       return { fill: def.faceKinds.jstone.fill, upper: def.upper && def.upper.town_mw_store && def.upper.town_mw_store.key, pave: !!def.paveToFronts,
         ok: keys.every(k => { const n = mats(k); return n.includes("Tank") && n.includes("Panel") && n.includes("Stone") && !n.includes("TankWood") && !n.includes("TankRoof"); }) }; })`);
     t.check("Jerusalem's own buildings: flat roofs with solar tanks, balconies, no water towers or fire escapes; stone to the fronts", jl.ok && jl.fill.every(k => /^jlm_/.test(k)) && jl.upper === "jlm_upper" && jl.pave, JSON.stringify(jl));
+    // she stays in the town: past the end of a street she used to walk on without end (and into the houses drawn behind the town)
+    {
+      const walk = async (x, z, a, b, n) => {
+        await g(`(() => { const F = ctx.foot.debug.F, at = ctx.town.debug.world(${x}, ${z}); window.__was = window.__was || [F.pos.x, F.pos.z]; F.pos.set(at.x, 0, at.z); return true; })()`); await t.frames(2);
+        for (let i = 0; i < n; i++) { await g(`(ctx.foot.debug.F.pos.x += ${a} * 0.4, ctx.foot.debug.F.pos.z += ${b} * 0.4, true)`); await t.frames(1); }
+        return g(`(() => { const F = ctx.foot.debug.F, l = ctx.town.debug.local(F.pos.x, F.pos.z); return [+l.x.toFixed(1), +l.z.toFixed(1)]; })()`);
+      };
+      const far = [await walk(-105, -105, 0, 1, 260), await walk(129.5, 112, 0, 1, 260)], corner = await walk(129.5, -105, 0, -1, 120);
+      t.check("past the ends of the streets she stops within 50 m", far[0][1] < -45 && far[1][1] < 165, JSON.stringify(far));
+      t.check("…and at the corner of Strauss + HaNevi'im at the terrace, not in it", corner[1] > -121.5 && corner[1] < -115, JSON.stringify(corner));
+      const side = await walk(-1, 276, 1, 0, 40), lane = await walk(0, 262, 0, 1, 90), stall = await walk(-1, -163.9, -1, 0, 40);
+      t.check("Jaffa Gate: the low terraces beside the way are solid, the way itself is free", side[0] < 3.2 && lane[1] > 290, JSON.stringify({ side, lane }));
+      t.check("the market's last stall is solid from the street", stall[0] > -9.6, JSON.stringify(stall));
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(window.__was[0], 0, window.__was[1]); return true; })()`); await t.frames(4);
+    }
 
     await step("walk", async () => {
       // the walking line down Yaffo (both sidewalks) + Ben Yehuda: nothing solid on it

@@ -391,6 +391,8 @@ export function limit(F, near, dt = 1 / 30) {
         const k = Math.min(1, dt * 12), into = F.vel.x * q.nx + F.vel.z * q.nz; F.pos.x += (q.x - F.pos.x) * k; F.pos.z += (q.z - F.pos.z) * k; if (into < 0) { F.vel.x -= into * q.nx; F.vel.z -= into * q.nz; }
     }
     if (FREE.length && FREE.some(f => f(F.pos.x, F.pos.z))) return;
+    const e = ctx.town && ctx.town.active && ctx.town.edgeAt ? ctx.town.edgeAt(F.pos.x, F.pos.z) : null;
+    if (e) { const ex = e.x - F.pos.x, ez = e.z - F.pos.z, l = Math.hypot(ex, ez) || 1, k = Math.min(l, 12 * dt) / l; F.pos.x += ex * k; F.pos.z += ez * k; const vo = -(F.vel.x * ex + F.vel.z * ez) / l; if (vo > 0) { F.vel.x += ex / l * vo; F.vel.z += ez / l * vo; } }
     // (on a road off the highway — a ramp, an interchange's cross road on to an attached town — there's no fence: the
     //  road goes somewhere. Midwood's line is ~75 m out along its cross road, and the fence turned her back before it)
     // (and once she's been out there, stepping off the road onto the verge mustn't drag her back 15 m: the fence widens)

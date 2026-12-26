@@ -85,8 +85,10 @@ that doesn't exist in the running game, events nobody sends.
 74. **The boss who falls asleep at his desk was hidden behind her hair** from two of the six sides she can press ✋ from: the picture is a fixed one and she stood in it wherever she was. She steps beside the desk. Tests `bossnap…`.
 75. **On the coast she drove out on the sea, and walked on it** (some 20 to 40 m: the water begins 26 to 39 m from the road, the car's limit was 70 m, hers 52). Both stop at the water's edge. And two places by the road stood in it with their backs, up to 8 m: the weigh station and the lot with the fancy cars; they have dry ground now. (`journey/env.js › seaAt`, `core/driving.js`, `foot/bounds.js`; test `drywater`. Told hunter 2.)
 76. **Round the end of the Lookout's fence the car drove on over the lake and through the hills**, on foot the same. Both keep to the shore and the foot of the hills. (`world/places.js › lookoutEdge`, asked by `core/driving.js` and `foot/bounds.js`; test `world`.)
-77. **Uncle Refael's car lot lies open to the street, but an invisible wall behind the price boards kept her off it**, in Lakewood and in Midwood; and the cars on it were air. The camera, the watchdog and the ✋ all took her for standing there, and the test put her there instead of walking. She walks in between the cars now, and a car stops her at its bumper, unless it's out on a test drive. (`town/build.js`, `town/kit.js › hideTagged`; test `shops`.) The same mistake looked for in every town but Manhattan, by a walk over all open ground from where she arrives: every place with a name can be walked to.
+77. **Uncle Refael's car lot lies open to the street, but an invisible wall behind the price boards kept her off it**, in Lakewood and in Midwood; and the cars on it were air. The camera, the watchdog and the ✋ all took her for standing there, and the test put her there instead of walking. She walks in between the cars now, and a car stops her at its bumper, unless it's out on a test drive. (`town/build.js`, `town/kit.js › hideTagged`; test `shops`.) The same mistake looked for in every town, by a walk over all open ground from where she arrives: every place with a name can be walked to.
 78. **Coney: two things she walked into.** The hot-dog stand was open at both sides (she stood in the grill), and either side of its station the coaster's track, at the height of her chest, went through her with the train on it. Both are solid. Found by a look from above at everything between 0.5 and 1.7 m high that has no obstacle under it, in Midwood, Lakewood, Coney and at the Dead Sea; everything else it named was leaves, traffic or a bumper's edge. (`coney/stand.js`, `coneypark/coaster.js`; test `coney`.)
+79. **She walked out of Jerusalem, Tel Aviv and Manhattan past the end of a street and on without end**, over the empty plain behind the town; at the corner of Strauss and HaNevi'im right through the houses that are only drawn there. The limit on foot counted metres to the side of a street, never past its end. Now 50 to 62 m past the last street is the end; the Old City, the beach and Dead Battery Park are open as before, and that corner's terrace is solid. (`town/index.js › edgeAt`, `foot/bounds.js › limit`, a line of data per town, `jerusalem/look.js`; tests `jerusalem`, `telaviv`.)
+80. **Jerusalem: she waded to her waist through the stone terraces either side of the way inside Jaffa Gate, and stood among the oranges in the market's last stall.** Both are solid; the way to the Kotel is as wide as the lane after it. (`jerusalem/oldcity.js`, `jerusalem/shuk.js`; test `jerusalem`.)
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -152,7 +154,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | connect |  |  |
 | corporate | 26 Dec: its rooms only (the office): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | crime | 25 + 26 Dec, 390x844: the porch pirate by hand; the cups table, the watches and the shopping cart by finger, the cart both ways and into the wall, twelve rides in a row | porch pirate stays down, 67 |
-| deadsea |  |  |
+| deadsea | 26 Dec: from above, every place walked to | nothing wrong |
 | dealers | 26 Dec, 390x844: the lot, a car's card, haggling with Sal, a test drive with the camera, the phone and a reload in the middle | 61, 62 |
 | decor | 26 Dec, 390x844, her own home with a rich save: every ✋, couch bought by finger, walls, bed, the stash | nothing wrong (29 at the door) |
 | dina | 26 Dec: a random finger through the bus, the race home, her room, stickers, nap, 390x844 and 844x390 | nothing wrong |
@@ -199,7 +201,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | insure |  |  |
 | interiors | 25 Dec: police, hospital, school, bar, bank left in the middle of every ✋ | nothing wrong |
 | ipo | 26 Dec: read to the end; Window 3, the auditor, the lawyer cut off after each payment, against the local relay | 45 |
-| jerusalem |  |  |
+| jerusalem | 26 Dec: walked out at every street's end, everything seen from above that isn't solid | 79, 80 |
 | jewels | 26 Dec: its rooms only (the shop): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | journey | 26 Dec: two random road players, upright and sideways, 6000 steps each, half of them on the coast; the whole lap looked at from above for things without an obstacle | 75 |
 | km101 | 26 Dec: its rooms only (the stop): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
@@ -213,7 +215,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | looktest |  |  |
 | lottery |  |  |
 | lulu | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
-| manhattan |  |  |
+| manhattan | 26 Dec: walked out at eight places | 79 |
 | market | 25 Dec: every ✋ inside, three times with other answers; the deli by hand | the lens flew off at the counter |
 | memory | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | meta |  |  |
@@ -272,7 +274,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | streets |  |  |
 | subway | 26 Dec, 390x844 and 844x390, rich save: booth, bench, tap, stairs, platform, on the train at Avenue J, off at Broadway; over the turnstile in front of the officer; title, reload and arrest in the hall, on the platform, in the car | nothing wrong |
 | tamper |  |  |
-| telaviv |  |  |
+| telaviv | 26 Dec: walked out at every street's end, from above | 79 |
 | timessq |  |  |
 | together |  |  |
 | town | 25 Dec: random players in both towns, day and night, upright, sideways, desktop | scenes on foot lost the town |
@@ -294,5 +296,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 Up to eleven ✋ in each of some 95 rooms pressed once upright and once sideways, the picture measured while somebody talks (400 talks): 71 and 74 came from that. The same at 700 places in the streets of both towns (83 talks). Rooms that need a real way in (the subway, a wedding, the film set, the coach) were not in it.
 
 **Left open (26 Dec):** right beside a house front, looking along it, the lens can stand behind a piece of the front (some 2 of 100 looks from there): the rule that would stop it pulled the lens in five times as often for nothing. The see-through can't help: it is a wall.
+
+**Not looked at closely (26 Dec, seen from above only):** something red, 0.8 m high, in Times Square (local -117…-101, 223) has no obstacle; the last quarter of Manhattan wasn't scanned from above.
 
 **A question, not touched:** on Shabbos and Yom Tov Tuvia tows her car and brings it for money, like any day (`cars/index.js › towTick`, `impound/`). It is written down nowhere whether he rests; the shops, the showroom and the lottery do.

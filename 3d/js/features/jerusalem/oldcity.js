@@ -123,6 +123,7 @@ export function buildOldCity(group) {
     // ── David St: a narrow lane (|x| < 2.6) under arches, shut shop doorways both sides, a stripe for every step ──
     for (const s of [-1, 1]) {
         P.box(11.4, 1, Z1 - Z - 3, s * 8.6, 0.5, (Z + 3 + Z1) / 2, shade(4));           // (the plaza's sides: low)
+        wallLine(s * 3.5, Z + 3.6, s * 3.5, Z1, 0.6, 1, "ledge"); wallLine(s * 3.5, Z + 3.6, s * 14, Z + 3.6, 0.6, 1, "ledge");          // (…a step a metre high: she waded in it to her waist)
         for (let z = Z1, i = 0; z < DS; z += 4.2, i++) {
             house(P, s * 8.8, z + 2.1, 12, 4.2, 5.5 + (i % 3) * 0.9, i + (s > 0 ? 5 : 0));
             P.box(0.06, 2.4, 1.8, s * 2.79, 1.2, z + 2.1, DARK);                         // (a shop's dark doorway)
