@@ -1111,8 +1111,8 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 @keyframes tFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 /* short landscape (a phone on its side): a compact column, everything on one screen */
-/* a small phone held sideways too (560 to 820 px): the menu on the left. In the middle it left the house no room, and the lens backed into the neighbours' wall */
-@media (min-aspect-ratio: 5/4) and (min-width: 540px) and (max-width: 819.9px) {
+/* a small phone held sideways (540 to 820 px) and an almost square screen (a foldable, open) too: the menu on the left. In the middle it left the house no room, and the lens backed into the neighbours' wall */
+@media (min-aspect-ratio: 5/4) and (min-width: 540px) and (max-width: 819.9px), (min-aspect-ratio: 1/1) and (max-aspect-ratio: 5/4) and (min-width: 540px) {
     body.title-mode .screen:has(> #screenCard.home-card) { justify-content: flex-start; padding-left: max(3.5vw, 16px, env(safe-area-inset-left)); }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
