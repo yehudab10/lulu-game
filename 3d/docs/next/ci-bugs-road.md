@@ -30,10 +30,14 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 23 | A helicopter trip cut off in the air (the game closed, the title) or a machine that wouldn't start: the 260 coins were gone | he owes her that same trip, free. Never coins (e767d8357 gave coins back: with a discount or a card that made coins out of nothing; don't land that commit) |
 | 24 | Asking for a vending spot with a warrant on file: at the precinct nothing happened at all, the courthouse didn't mind | both say no, in their own words |
 | 25 | If a script broke in the middle of an arrest, court, booking, the cell, a sentence or a walk-out, she sat there for good (⏭ too; only the title helped) | every scene ends its own way: taken in, postponed or the verdict runs its course, on to the cell, out but still wanted, served, outside. Nothing paid before a verdict (`lawbroke`) |
+| 26 | Pulled over with a suspended license (or drunk): the officer said why, and then "Know why I pulled you over?" | "And do you know what ELSE you did?" |
+| 27 | While one of her cars was in the impound, another one she left by the road was never written down as left (it turned up at home by itself), and swapping cars could mark the wrong one as impounded: 60 coins to get back a car nobody took | the law has only the car it has |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
 
+
+**A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 2,600 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck.
 
 ## Every feature folder
 | feature | how it was played, what was found |
@@ -64,7 +68,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22 |
 | cameras | not yet |
 | campus | not yet |
-| carcare | not yet |
+| carcare | by hand on a Tuesday: the wash, the body shop, tires, the muffler, Gas & Gossip: in, one Back, out; three crashes = three dents: played, nothing wrong |
 | cardoors | not yet |
 | careers | not yet |
 | cars | by hand with the impound: 11 |
@@ -87,7 +91,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | decor | not yet |
 | dina | not yet |
 | dinner | not yet |
-| dmv | not yet |
+| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office itself not yet (Shabbos) |
 | drlulu | not yet |
 | dualsense | not yet |
 | earn | not yet |
@@ -97,7 +101,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | family | not yet |
 | farm | not yet |
 | fedprison | not yet |
-| feds | not yet |
+| feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office / marshals not yet |
 | feel | not yet |
 | finance | not yet |
 | foot | out and in at 20 awkward spots: 19 |
@@ -106,7 +110,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | fuel | by hand (dry, reverse, borrowed, can, pumps twice, warrant) + robot: 1-5, 12 |
 | gala | not yet |
 | gallery | not yet |
-| garage | not yet |
+| garage | cars left, swapped, borrowed, a reload at each step (Midwood, the far shoulder): 27 |
 | gone | not yet |
 | goodfor | not yet |
 | guys | not yet |
@@ -201,7 +205,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 | storefronts | not yet |
 | streets | by hand (paint booth in a chase with a pause, flat, chop shop): 13, 17 |
 | subway | not yet |
-| tamper | not yet |
+| tamper | by hand: the hold let go, paused, a chase in the middle of it, a reload with three things messed with: played, nothing wrong |
 | telaviv | not yet |
 | timessq | not yet |
 | together | not yet |
