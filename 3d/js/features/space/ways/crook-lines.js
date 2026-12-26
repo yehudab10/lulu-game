@@ -6,6 +6,7 @@ export const SHADY = {
     sold: { good: ["It's been UP? You can taste it. I'm not going to taste it. I'm going to sell it.", "This one's still cold. Beautiful. That's how you know."], full: "I've got a whole blanket of up already. I'll take it. For a little less. It's only air that was high." },
     cakePoor: "That's not a cake. That's a slice. Of a different cake.", cakePaid: "Fine. It was good cake. It had my name on it. Nobody ever put my name on a cake. …If they call again, tell them I'm free Thursday.",
     cakeMind: ["The Library of Elbows sent me a bill. For the cake. There IS no Library of Elbows. The cake was real.", "I gave a speech. There were nine people. They cried. And then a waiter handed me this."],
+    counted: { zanvil: ["You weren't on the list. I read it twice. I read it to my WIFE. You weren't on it.", "Three went up. Four came back. I don't like it when there's extra."], faivish: ["They wrote me from up there. \"One pot, with a head on it.\" I sent TWELVE jars and I got a letter about a head.", "I found the jars. Behind the crate. Very neat. Soup doesn't stack itself."] },
     pass: { suit: "Four? It said three. It's last year's list, last year there were less people. Go, go, they're waiting.", papers: "It's in order. There's a stamp. I love a stamp. Go to the tower, tell them Zanvil read it. ALL of it.", soup: "Forty. That's soup. Soup goes up." },
 };
 /** 🧑‍🚀 The suit: whatever the crew does before they go, she does too. */

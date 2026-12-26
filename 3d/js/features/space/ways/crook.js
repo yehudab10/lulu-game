@@ -27,6 +27,8 @@ export function offers(at, who) {
     if (at === "yitta" && S.bill) add("cake", "yitta", C.cake(CAKE), cake);
     return L;
 }
+/** She went up past somebody, and they've counted since: a line instead of hello, till they forget her face. */
+export const knows = id => (CK.S && CK.S.last === "crooked" && heat() > 0.25 && C.counted[id]) || null;
 /** What still lies on his blanket from her last trips. */
 export const shelf = () => R.cleared(CK.S.shelf, CK.now() - CK.S.shelfAt);
 async function sell() { const S = CK.S, s = shelf(), n = S.been, p = R.parcels(n, s); S.been = 0; S.shelf = s + n; S.shelfAt = CK.now(); wallet.add(p, "space:parcels"); saveSoon(); snd.done(); CK.note("parcels", "sold", { n, pay: p }); await tell("getsh", s > 6 ? C.sold.full : C.sold.good, "nod"); return p; }
@@ -36,6 +38,6 @@ async function cake() { const S = CK.S; if (wallet.coins < CAKE || !wallet.spend
 
 on("boot", () => { import("../../law/data.js").then(L => {
     const add = (list, rec) => { if (Array.isArray(list) && !list.some(d => d.key === rec.key)) list.splice(list.findIndex(d => d.key === "BANK HEIST") + 1, 0, rec); };
-    for (const k in COURT) { const c = COURT[k], key = CROOK.charge[k]; add(L.CHARGE_DIALOGUE, { key, cop: c.cop, lulu: c.lulu }); add(L.CHARGE_DEFENSE, { key, arg: c.arg }); add(L.CHARGE_COURT, { key, prosecutor: c.prosecutor, judge: c.judge }); if (L.CHARGE_WEIGHT && L.CHARGE_WEIGHT[key] == null) L.CHARGE_WEIGHT[key] = 2; }
+    for (const k in COURT) { const c = COURT[k], key = CROOK.charge[k]; add(L.CHARGE_DIALOGUE, { key, cop: c.cop, lulu: c.lulu }); add(L.CHARGE_DEFENSE, { key, arg: c.arg }); add(L.CHARGE_COURT, { key, prosecutor: [c.prosecutor], judge: [c.judge] }); if (L.CHARGE_WEIGHT && L.CHARGE_WEIGHT[key] == null) L.CHARGE_WEIGHT[key] = 2; }
 }).catch(() => { /* no law */ }); });
 export const law = () => ctx.law;
