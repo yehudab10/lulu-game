@@ -445,8 +445,9 @@ function enterTown(e = null, opts = {}) {
     setPlan(def, en ? en.at : null);
     S.def = S.lastDef = def;
     S.att = en; S.at = en ? en.at : null;
-    // (from one town into the next with no highway between, the subway from Manhattan to Coney: car.s is a metre of the last town's street then, 641 km out. Her last real exit stays)
-    S.exitS = en ? en.exitS : e ? e.s : opts.exitS != null ? opts.exitS : car.s < 400000 ? car.s : S.exitS < 400000 ? S.exitS : 0;
+    // (straight out of another town, by helicopter or the Q: the car's metre is still that town's street's, 500 km off — the map had her anywhere on the loop, a friend she joined was moved 33 laps. She is where she left the road)
+    S.exitS = en ? en.exitS : e ? e.s : (opts.exitS != null ? opts.exitS : S.roadS != null && car.s > 400000 ? S.roadS : car.s);
+    S.roadS = null;
     // (a stand-alone town built ahead in slices — prebuildFar: Manhattan, built while she drives up to its tunnel)
     const far = !en && S.far && S.far.def === def && S.far.ready ? S.far : null;
     if (far) S.far = null;
@@ -605,6 +606,7 @@ function leaveTown(why = "highway", opts = {}) {
     S.timers.length = 0;
     S.footYaw = null;
     const F = ctx.foot && ctx.foot.active && ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.pos ? ctx.foot.debug.F : null;
+    S.roadS = why === "warp" ? S.exitS : null;
     if (why === "warp") {
         // (a warp out: the caller puts her down somewhere else right away — nothing to place here)
     } else if (!drove && F && att && why !== "reset") {

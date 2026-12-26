@@ -21,6 +21,15 @@ module.exports = {
       t.check(`${w}×${h}${tv ? " in TV mode" : ""}: there is an answer to press`, r.room >= 44, JSON.stringify(r)); const up = await t.L(`(() => { const T = document.querySelector("#dialog .text"); if (T.scrollHeight <= T.clientHeight + 3) return true; T.scrollTop = 0; return T.scrollTop === 0; })()`); t.check(`${w}×${h}: a finger can pull the beginning back`, up);
       await t.L(`(import("./js/core/dialog.js").then(d => d.closeDialog()), true)`); await t.frames(6);
     }
+    // the phone turned while the question is up: its end still to be read ("…thick books get audited" was hidden, with nothing to say so)
+    await t.L(`(document.body.classList.remove("tv"), true)`); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
+    await t.L(`(import("./js/core/dialog.js").then(d => { d.choose("Mrs. Rabinowitz-Teitelbaum", ${JSON.stringify("My sister, she should be well, asked me the very same thing on Tuesday, by the pickles. " + TEXT)}, ["Deal", "Not for me"], { emoji: "👵" }); }), true)`);
+    await t.until(`[...document.querySelectorAll("#dialog.open .opt")].length === 2 && [...document.querySelectorAll("#dialog .opt")].every(e => e.style.visibility === "visible")`, "the answers are there", 20000); await t.frames(10);
+    for (const [w, h] of [[390, 844], [844, 390], [320, 568]]) {
+      await t.page.setViewportSize({ width: w, height: h }); await t.frames(16);
+      const e = await t.L(`(() => { const T = document.querySelector("#dialog .text"); return { left: Math.round(T.scrollHeight - T.clientHeight - T.scrollTop), full: T.scrollHeight, seen: T.clientHeight }; })()`); t.check(`the phone turned to ${w}×${h} with the question up: its end is in view`, e.left <= 3, JSON.stringify(e));
+    }
+    await t.L(`(import("./js/core/dialog.js").then(d => d.closeDialog()), true)`); await t.frames(6);
     // more answers than fit an upright phone: the way out stays at the foot ("Not now" was under the fold), the rest scroll behind it, and whatever a stick picks is in the clear
     for (const [W2, H2] of [[390, 844], [320, 568]]) { await t.page.setViewportSize({ width: W2, height: H2 }); await t.frames(6);
     for (const [opts, out] of [[["A dented one · 90", "A new one · 260", "Cases of stock · 34 each", "A tip?", "Not now", "A little something for the officer", "Hire Shlomo"], 4], [["Build it · 2660 coins", "It is a big wheel", "It's about a shoe sale", "Size: enormous", "Speed: slow", "Safety: some", "I'll do it myself", "Surprise me", "Not today"], 8]]) {

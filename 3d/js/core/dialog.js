@@ -507,7 +507,8 @@ function capOpts() {
     [...$opts.children].forEach(b => b.classList.toggle("dl-pin", b === pin)); $opts.classList.toggle("dl-pinned", !!far);
     moreFade();
 }
-window.addEventListener("resize", () => { if (cur && cur.options) { capOpts(); setFocus(cur.focus, false); } });
+// (the phone turned while a question is up: measured again for the new width, and its END in view — half of it was hidden, with nothing to say so)
+window.addEventListener("resize", () => { if (!cur) return; fitText(); if (cur.options) { capOpts(); setFocus(cur.focus, false); } textEnd(); });
 // (the box's own size can change after the cap was measured — the speaker's face arrives, the line steps its type down:
 //  measure again on the next frame; ci/cardui2)
 if (typeof ResizeObserver !== "undefined") {
