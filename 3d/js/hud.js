@@ -666,8 +666,8 @@ export function hudRects() {
 }
 /** A real iPhone's edges in px (its camera, held sideways at the left or the right; the home bar): words over somebody's head slid under the camera. */
 const edges = { l: 0, r: 0, t: 0, b: 0 }; let edgeEl = null;
-/** Those edges right now, for a layout that is worked out in px. */
-export function phoneEdges() { readEdges(); return edges; }
+/** Those edges right now, for a layout that is worked out in px (false: as last read, for every frame). */
+export function phoneEdges(now = true) { if (now || !edgeEl) readEdges(); return edges; }
 addEventListener("resize", () => { bubAt = -1e9; });          // (the phone turned: read everything again)
 function readEdges() {
     if (!edgeEl) { edgeEl = document.createElement("div"); edgeEl.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(edgeEl); }
