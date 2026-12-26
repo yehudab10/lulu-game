@@ -123,7 +123,7 @@ css("dealers-config", `
 #screenCard.tsl-card .menu { position: sticky; bottom: -14px; z-index: 3; margin: 6px -22px -14px; padding: 10px 22px 14px; background: linear-gradient(180deg, rgba(255,255,255,0), #FFFFFF 26%); }
 @media (max-width: 560px) { .tsl-body { grid-template-columns: 1fr; } .tsl-stage { height: 140px; } #screenCard.tsl-card .menu { margin: 6px -12px -10px; padding: 10px 12px 10px; bottom: -10px; } }
 @media (max-height: 480px) { .tsl-stage { height: 112px; } .tsl-body { gap: 0 16px; } #screenCard.tsl-card .menu { margin: 4px -14px -6px; padding: 6px 14px 6px; bottom: -6px; flex-wrap: nowrap; gap: 6px; }
-  #screenCard.tsl-card .menu .btn { flex: 1 1 0; width: auto; min-width: 0; min-height: 40px; padding: 4px 10px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #screenCard.tsl-card .menu .btn { flex: 1 1 0; width: auto; min-width: 0; min-height: 40px; padding: 4px 8px; font-size: 13px; line-height: 1.15; white-space: normal; }
   #screenCard.tsl-card .menu .btn.tsl-order { flex: 1.6 1 0; } }
 @media (prefers-reduced-motion: reduce) { .tsl-stage img, .tsl-stage .tsl-wait { animation: none; } }
 /* lookpass4 (review): the options scroll inside the card above the buttons (a soft fade) — nothing behind the button bar */

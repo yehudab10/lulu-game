@@ -65,6 +65,10 @@ export function nextOpen(hours, date = clock()) {
     if (!hours) return "";
     if (date.cycle && holyNow()) date = calNow();      // (Shabbos / Yom Tov run on the real clock: it opens after them)
     const wd = date.getDay(), h = date.getHours() + date.getMinutes() / 60;
+    // (a holy day shuts it, not the clock: what is open until midnight opens when the day goes out — never "tomorrow 12 am",
+    //  and never "opens 10 am" on the morning of Yom Tov; Saturday night has its own hours)
+    const holy = holyNow(), motzei = holy && wd !== 6;
+    if (holy) for (const r of parse(hours)) if (r.days.has(wd)) for (const [a, b] of r.spans) if (b >= 24 && (motzei || a < 12)) return `opens after ${ctx.seasons.day().shabbos ? "Shabbos" : "Yom Tov"}`;
     // (the sky's day: its next morning is still today's weekday — "opens 7 am", not "opens tomorrow" / "Sun")
     if (date.cycle) {
         let later = null, first = null;
@@ -74,7 +78,7 @@ export function nextOpen(hours, date = clock()) {
         }
         if (first != null) return `opens ${fmt(later != null ? later : first)}`;
     }
-    for (let k = 0; k < 8; k++) {
+    for (let k = motzei ? 1 : 0; k < 8; k++) {
         const d = (wd + k) % 7;
         let best = null;
         for (const r of parse(hours)) if (r.days.has(d)) for (const [a] of r.spans) if ((k > 0 || a > h) && (best == null || a < best)) best = a;
