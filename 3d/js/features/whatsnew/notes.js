@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-26 ──
+    { id: "fly-together", date: "2026-12-26", kind: "big", emoji: "✈️", title: "Fly together",
+      text: "Buy the same flight to Israel and sit side by side. The plane waits for whoever is late. Standby gets two whole minutes. No running." },
     { id: "schlepx", date: "2026-12-26", kind: "big", emoji: "🚀", title: "Lulu goes to space", where: "hw:space",
       text: "There's a rocket across the highway from a cow. Get a job there, or a seat. Go up. Look out of the window. Then call Ima, she's worried." },
     { id: "sit-up-straight", date: "2026-12-26", kind: "small", emoji: "🍽️", title: "People sit ON the chairs",
