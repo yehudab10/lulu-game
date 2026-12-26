@@ -50,6 +50,9 @@ that doesn't exist in the running game, events nobody sends.
 42. **Lulu walked through the walls of her family's house** (and through the hedge round the garden) from the moment she had been away once: home from another town, "home" from the phone, a new day. The town is built anew then, and the house's walls were only ever added to the first one. All six towns compared, first visit against second: only this house had it. Test `hometown`.
 43. **Avenue J, at the sheitel shop's corner: one brown wall and no Lulu.** The camera's line slipped past the building's corner (found by hunter 5). By eye, with the camera's tests.
 44. **A controller on an upright phone: its chip lay on the title's logo** once the coins had six digits. By eye, 390, 360 and 320 px wide.
+45. **Going public: stuck for good at Window 3.** The app shut (or the police) between paying for Form G-1 and choosing an auditor: Gittel said "the audit first" for ever, and no auditor came. The same if she gave up the shop she had filed for. And a lawyer or auditor who was paid just before she was called away charged again. Each step now goes on where it was. Test `ipo`.
+46. **Paid, and called away in the middle of the answer: the coins were gone and nothing was hers.** Looked for in every feature; put right where it is real money: the dean's gift (up to 12,000) and his second building (5,000), the evening at Tushla's lot (2,500; also lost by any reload that evening, now her name stays on the list until the drive), the two agents (paid, and the file stayed open), the votes on the boardwalk, the landlady's answers, the spoons; and the errand in Saadia's chair, where it was her PAY that got lost. Left: things of 60 coins and less. Tests `richcrimecousin`, `roadstereve`; the others by reading, their own tests run.
+47. **Coins without end at the house called Seconds.** Her own evening upstairs pays (up to 1,800), then Mr. Swain says two lines, and only then was the evening over. The app shut on those lines: he let her back in, and paid again, as often as she liked; and a knock at the door could be shut away the same way. How it ends is settled once now, the takings too. Test `hungryup` (without the fix 1,800 for 900). Looked for in every feature: nowhere else.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -130,7 +133,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | family |  |  |
 | farm | 25 Dec: Yankel's menu, bought a chick and a goat, petting | nothing wrong |
 | fedprison |  |  |
-| feds |  |  |
+| feds | 26 Dec: read the talk with the two agents | 46 |
 | feel |  |  |
 | finance |  |  |
 | foot | 25 Dec: by hand with a finger (hotwire, doors, cut off mid-scene), random players in both towns by day and night | hotwire, gestures, stars, eyes (list above) |
@@ -151,7 +154,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | horizon |  |  |
 | hotel |  |  |
 | houseitems | 26 Dec: random players with a full bag; the chip in rain | words cut off on a phone |
-| hungry |  |  |
+| hungry | 26 Dec: her own evening upstairs, called away on the last lines and back | 47 |
 | hustle |  |  |
 | ilbeach |  |  |
 | ilhotel |  |  |
@@ -161,7 +164,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | install |  |  |
 | insure |  |  |
 | interiors | 25 Dec: police, hospital, school, bar, bank left in the middle of every ✋ | nothing wrong |
-| ipo |  |  |
+| ipo | 26 Dec: read to the end; Window 3, the auditor, the lawyer cut off after each payment, against the local relay | 45 |
 | jerusalem |  |  |
 | jewels |  |  |
 | journey |  |  |
@@ -212,15 +215,15 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | regulars | 26 Dec: met four, talked to three of them two days running, the hurt one | nothing wrong |
 | rental |  |  |
 | repairs |  |  |
-| richcrime |  |  |
+| richcrime | 26 Dec: the dean's table cut off after the gift | 46 |
 | rides |  |  |
 | roadevents |  |  |
-| roadster |  |  |
+| roadster | 26 Dec: the evening cut off after the ticket | 46 |
 | robbery | 25 Dec: the pizza till cut off by the title; the makolet's till, the rest by the ✋ tours | every robbery dead after a cut-off job |
 | roll |  |  |
 | route | 25 Dec: Mottel's menu (seen by a random player) | cases said "0 each" |
 | ruckus | 25 Dec: only through its test, plus reading | test lost a race, fixed |
-| scandal |  |  |
+| scandal | 26 Dec, by finger: three secrets, each answer, her own story and both ways back, upright and wide; read | nothing wrong |
 | seasons | 25 Dec: Friday night and Shabbos noon, door by door | five places open on Shabbos: asked |
 | secretary |  |  |
 | secrets |  |  |
@@ -229,11 +232,11 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | sherut |  |  |
 | shops | 25 Dec: bakery left in the middle of every ✋, pizza in and out by day and night | nothing wrong |
 | shul | 25 Dec: left in the middle of every ✋ | nothing wrong |
-| soldiers |  |  |
+| soldiers | 26 Dec, Tel Aviv, 390x844, by finger: caught twice on a scooter (the warning, the bench), every answer of the post, the falafel and the bag, the title in the middle of a talk | nothing wrong |
 | stocks |  |  |
 | storefronts | 25 Dec: every front door in both towns, cut off by leaving, the title, an arrest; day and night | nothing new |
 | streets |  |  |
-| subway |  |  |
+| subway | 26 Dec, 390x844 and 844x390, rich save: booth, bench, tap, stairs, platform, on the train at Avenue J, off at Broadway; over the turnstile in front of the officer; title, reload and arrest in the hall, on the platform, in the car | nothing wrong |
 | tamper |  |  |
 | telaviv |  |  |
 | timessq |  |  |

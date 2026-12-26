@@ -28,15 +28,17 @@ let S = null; const ZEVP = { id: "zev", key: "npcMan", colors: { Top: "#1B1D22",
 const GUESTS = [{ x: -3.9, z: 13.4, c: ["#B23A48", "#2B2B33", "#1C1410"], k: "npcWoman" }, { x: 3.4, z: 13.6, c: ["#2F4858", "#1B2430", "#6B5B4B"], k: "npcMan" }, { x: 5.2, z: 12.6, c: ["#C9A227", "#3A2E16", "#C9B08A"], k: "npcWoman" }];
 export const V = { sp: null, g: null, who: new Map(), in: false, busy: false, show: null, row: null, grade: "", posted: 0, boo: 0, force: { hour: null, roll: null, limits: null } };
 const hour = () => (V.force.hour != null ? V.force.hour : hourNow());
+/** Let in tonight, and nothing used of it yet: good until the drive (or the sale) begins, also after a reload or the title. */
+const onList = () => !!S.list && S.list === today();
 /** Is there one tonight? */
-export const tonight = () => SWITCH.on && !!S && !holyNow() && ["cruise", "party"].includes((ctx.G && ctx.G.mode) || "") && (V.in || (within(hour(), EVE.from, EVE.to) && (!S.eve || today() - S.eve >= EVE.every)));
+export const tonight = () => SWITCH.on && !!S && !holyNow() && ["cruise", "party"].includes((ctx.G && ctx.G.mode) || "") && (V.in || (within(hour(), EVE.from, EVE.to) && (onList() || !S.eve || today() - S.eve >= EVE.every)));
 const E = () => { try { return ctx.dealers.debug.ev.E; } catch (e) { return null; } };
 const io = id => ({ emoji: id === "list" ? ZL.door.emoji : ZEV.emoji, person: (V.who.get(id) || {}).p });
 
 // ── what stands there: his box, two poles with a line between them, bulbs, a strip of red ──
 const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 function build(sp) {
-    drop(); V.sp = sp; const g = V.g = new THREE.Group(); g.name = "Luft_evening"; g.position.set(sp.x, 0, sp.z); g.rotation.y = sp.rot; const add = (geo, m) => { const q = new THREE.Mesh(geo, m); g.add(q); return q; }, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
+    drop(); V.sp = sp; if (onList()) V.in = true; const g = V.g = new THREE.Group(); g.name = "Luft_evening"; g.position.set(sp.x, 0, sp.z); g.rotation.y = sp.rot; const add = (geo, m) => { const q = new THREE.Mesh(geo, m); g.add(q); return q; }, M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
     add(box(1.7, 0.55, 1.2, -8.2, 0.37, 12.2), M("#C8963C")); add(box(2, 0.03, 9, 0, 0.12, 12.4), M("#A3232F")); const post = M("#5B6168"); for (const x of [-9, 9]) add(box(0.12, 5.2, 0.12, x, 2.6, 16.6), post);
     const t = canvasTex(1024, 128, (c, w, h) => { c.fillStyle = "#14171C"; c.fillRect(0, 0, w, h); c.fillStyle = "#F6F2E6"; c.font = "700 62px Fredoka, Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("THE LAST LAUNCH EVENING EVER (again)", w / 2, h / 2 + 3, w - 40); }, false), s = add(new THREE.PlaneGeometry(9.6, 1.2), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); s.position.set(0, 4.5, 16.6);
     const n = 34, I = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 6, 5), new THREE.MeshBasicMaterial(), n), m4 = new THREE.Matrix4(), col = new THREE.Color(); for (let i = 0; i < n; i++) { const a = i % 2 ? 1 : -1, k = Math.floor(i / 2) / 16; m4.makeTranslation(a < 0 ? -9 + k * 9 : k * 9, 5.1 - Math.sin((a < 0 ? k : k) * Math.PI) * 0.45, 16.6 - k * 0.001); I.setMatrixAt(i, m4); I.setColorAt(i, col.set(["#FFE08A", "#FF9F7A", "#9FE0FF"][i % 3])); } I.frustumCulled = false; g.add(I); ctx.scene.add(g);
@@ -52,15 +54,16 @@ hook("hud", dt => {
 });
 
 // ── the door, the speech ──
+function letIn() { V.in = true; S.list = S.eve = today(); saveSoon(); }
 async function doorman() {
     if (V.busy || V.in) return; V.busy = true; V.talker = "list"; let p = EVE.ticket; const D = ZL.door, o = io("list");
     try {
         let hi = D.hi(p), tried = false; for (;;) {
             const R = [["pay", D.pay(p)], tried ? null : ["kugel", D.kugel], ["no", D.no]].filter(Boolean), i = await choose(D.who, hi, R.map(r => r[1]), o); if (i == null || i < 0 || R[i][0] === "no") return;
-            if (R[i][0] === "kugel") { tried = true; if ((V.force.roll != null ? V.force.roll : Math.random()) < EVE.kugel) { V.in = true; await dlg(D.who, D.kugelOk, o); break; } p = EVE.more; hi = D.kugelNo(p); continue; }
-            if (!buyExtra("evening", "ticket", p).ok) { await dlg(D.who, D.poor, o); return; } S.spent = (S.spent || 0) + p; V.in = true; await dlg(D.who, D.ok, o); break;
+            if (R[i][0] === "kugel") { tried = true; if ((V.force.roll != null ? V.force.roll : Math.random()) < EVE.kugel) { letIn(); await dlg(D.who, D.kugelOk, o); break; } p = EVE.more; hi = D.kugelNo(p); continue; }
+            if (!buyExtra("evening", "ticket", p).ok) { await dlg(D.who, D.poor, o); return; } S.spent = (S.spent || 0) + p; letIn(); await dlg(D.who, D.ok, o); break;
         }
-        S.eve = today(); saveSoon(); emit("roadster:evening", { phase: "in" });
+        emit("roadster:evening", { phase: "in" });
     } finally { V.busy = false; V.talker = ""; }
 }
 async function zev() {
@@ -76,7 +79,7 @@ const clap = s => { V.clapT = ctx.time + s; try { (sfx.cheer || sfx.clap || (() 
 // ── over the carts, by her own hands ──
 /** The road is "closed" for a minute (nobody was asked): the row stands in it, she starts 150 m back. */
 export function start() {
-    const sp = V.sp, w = ctx.world.highway; if (!sp || !ctx.foot || !ctx.foot.active || V.show) return false; const s0 = sp.s, a = w.point(s0 - EVE.run, 3.4, {}), run = { x: a.x, z: a.z, h: a.h }, orig = ctx.car.skinKey, T = ctx.traffic;
+    const sp = V.sp, w = ctx.world.highway; if (!sp || !ctx.foot || !ctx.foot.active || V.show) return false; S.list = 0; saveSoon(); const s0 = sp.s, a = w.point(s0 - EVE.run, 3.4, {}), run = { x: a.x, z: a.z, h: a.h }, orig = ctx.car.skinKey, T = ctx.traffic;
     V.show = { s0, orig, t: 0, hits: 0, up: false, done: false, traffic: T.config.enabled, ends: 0 }; W.show = true; const at = EVE.carts.map(u => { const p = w.point(s0 + u, 3.4, {}); return { x: p.x, z: p.z, h: p.h + Math.PI / 2, cols: [] }; }), row = V.row = carts(at); ctx.scene.add(row.mesh);
     EVE.carts.forEach((u, i) => { const ch = ctx.world.activeChunks().find(c => s0 + u >= c.s0 && s0 + u < (c.s1 != null ? c.s1 : c.s0 + 200)); if (ch) for (const q of [-0.9, 0.9]) { const p = w.point(s0 + u, 3.4 + q, {}); at[i].cols.push(Object.assign(ch.addCollider({ x: p.x, z: p.z, r: 0.9, kind: "prop", top: 2.35, luft: "cart", i, row, onHit: () => false }), { ch })); } });
     const swap = () => { T.config.enabled = false; if (T.clear) T.clear(); if (ctx.law && ctx.law.hold) ctx.law.hold(70); ctx.car.setSkin(ID); ctx.foot.drive({ own: true, x: run.x, z: run.z, h: run.h, how: "testDrive" }); if (ctx.car.showDriver) ctx.car.showDriver(true); if (ctx.roadster) ctx.roadster.debug.fly.F.T.air = 1; H.toast(ZL.chip.join(": "), "gold", { key: "roadster" }); };
@@ -105,7 +108,7 @@ async function after(g) { if (V.busy) return; V.busy = true; V.talker = "zev"; t
 /** What the three will go to, by how she landed. */
 export const limits = (g, rnd = Math.random) => { const [a, b] = EVE.limit[g] || EVE.limit.ok; return RIVALS.map(() => Math.round((a + rnd() * (b - a)) / 1000) * 1000); };
 async function sale() {
-    const z = ZEV.name, o = io("zev"); if (mine()) { await dlg(z, ZL.again, o); clap(3); V.in = false; return; } if (wallet.coins < EVE.start) { await dlg(z, ZL.poor(EVE.start), o); return done("poor"); }
+    const z = ZEV.name, o = io("zev"); if (mine()) { await dlg(z, ZL.again, o); clap(3); V.in = false; S.list = 0; return; } if (wallet.coins < EVE.start) { await dlg(z, ZL.poor(EVE.start), o); return done("poor"); }
     await dlg(z, ZL.sale, o); const g = V.grade || "ok", L = V.force.limits ? V.force.limits.slice() : limits(g); let p = EVE.start, me = false, told = false, line = ZL.open(p), who = -1; const alive = L.map(() => true);
     for (;;) {
         // (somebody else answers: whoever has the most left, or anybody who still can)
@@ -119,7 +122,7 @@ async function sale() {
     }
 }
 async function sold(p, g) { S.spent = (S.spent || 0) + p; S.eveAt = p; if (g === "bad" || g === "hard") { S.nuts = Array(10).fill(0); for (const i of g === "bad" ? [1, 4, 7] : [6]) S.nuts[i] = 1; } give("evening", V.sp, "Tushla Motors"); clap(5); [392, 523, 659, 784].forEach((f, k) => tone(f, 0.24, "triangle", 0.09, 0, k * 0.09)); await dlg(ZEV.name, ZL.going[2], io("zev")); done("sold", p); }
-function done(how, p = 0) { V.in = false; S.eve = today(); saveSoon(); if (how === "let" && !S.hat) { S.hat = 1; H.toast(`🎩 ${ZL.hat}`, "", { key: "roadster" }); } emit("roadster:evening", { phase: how, p }); }
+function done(how, p = 0) { V.in = false; S.list = 0; S.eve = today(); saveSoon(); if (how === "let" && !S.hat) { S.hat = 1; H.toast(`🎩 ${ZL.hat}`, "", { key: "roadster" }); } emit("roadster:evening", { phase: how, p }); }
 
 const abort = () => { if (V.show) pack(); V.in = V.busy = false; drop(); }; on("run:start", abort); on("title", abort); on("town:enter", abort); on("state", ({ to }) => { if (V.show && !V.show.done && !["playing", "footRun", "paused"].includes(to)) { const s = V.show; pack(); V.in = false; emit("roadster:evening", { phase: "abort", s: !!s }); } });
 export function initEvening(save) {
