@@ -39,6 +39,7 @@ that doesn't exist in the running game, events nobody sends.
 31. **At a shop's counter held sideways, Done (and Buy) were under the edge of the screen** when the thing picked had a long line (Thursday-night cholent). They stay at the bottom of the card. Test `market`.
 32. **Photo mode opened inside a tree** (on the very street where ▶ PLAY starts: a green screen, no Lulu): the leaves before the lens thin out there too now. Test `pets`.
 33. **Her pet vanished the moment she took out the camera.** It stays where it stands, rope and all. Test `pets`.
+34. **In the car on an upright phone a rich wallet ran under the 🎵** (six digits and four things working on her). It goes to its own line. Test `hudfit`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 

@@ -764,6 +764,7 @@ body.dev-touch .btn .glyph, body.dev-touch .tsub-g { display: none; }
    extra touch buttons (🚀 fire…) on the left above NITRO, clear of the speedo */
 @media (max-aspect-ratio: 1/1) {
     body.touch .hud-tl { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; max-width: calc(100% - 96px); }
+    body.touch.lp-incar .hud-tl { max-width: calc(100% - 148px); }      /* (in the car the radio stands beside the phone: a rich wallet with four things working on her ran under it) */
     body.touch .hud-tl .pill { padding: 5px 11px; font-size: 16px; }
     body.touch .hud-top { top: calc(max(12px, env(safe-area-inset-top)) + 62px); width: calc(100% - 32px); }
     body.touch .hud-slot.left, body.touch .hud-slot.right, body.touch .hud-slot.center { top: calc(max(12px, env(safe-area-inset-top)) + 122px); }
@@ -943,6 +944,7 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
    desktop column of pills ran into the trip label, and the bottom prompt + hint sat on the big speedo. */
 @media (max-aspect-ratio: 1/1) and (max-width: 600px) {
     body:not(.touch) .hud-tl { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; max-width: calc(100% - 96px); }
+    body.lp-incar:not(.touch) .hud-tl { max-width: calc(100% - 148px); }
     body:not(.touch) .hud-tl .pill { padding: 5px 11px; font-size: 16px; }
     body:not(.touch) .hud-top { top: calc(max(12px, env(safe-area-inset-top)) + 100px); width: calc(100% - 32px); }
     body:not(.touch) .hud-slot.left, body:not(.touch) .hud-slot.right, body:not(.touch) .hud-slot.center { top: calc(max(12px, env(safe-area-inset-top)) + 162px); }
