@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { css } from "../../core/ctx.js";
 import { input } from "../../input.js";
+import { phoneEdges } from "../../hud.js";
 import { snd } from "../ruckus/sound.js";
 import { tone } from "../interiors/fx.js";
 import { TABLES, L } from "./data.js";
@@ -62,9 +63,9 @@ export async function chart(rt, G) {
     /** Who's still standing, in order: the tray is as tall as they need (at least a row), the card has the rest. */
     const standing = () => G.ids.map((_, i) => i).filter(i => !whereIs(i)), rowsFor = cols => (!standing().length && !(S.sel >= 0 && input.device !== "touch") ? 0 : Math.max(1, Math.ceil(standing().length / cols)));          // (nobody left standing: no empty box; a stick that holds somebody may still put them back)
     function layout() {
-        const W = innerWidth, H = innerHeight, u = up(), sa = 12; S.w = W + H * 1e4; const f = u ? Math.min(58, (W - 60) / 6.6) : Math.min(54, H / 7.2, (Math.min(400, W * 0.42) - 24) / 6.1); root.style.setProperty("--f", f + "px"); S.f = f;
-        if (u) { const tw = W - 2 * sa, full = f * 2 + 34, cy = H - 58 - sa, ch0 = Math.min(188, H * 0.223), ty = cy - ch0 - 12 - full - 6, r = S.rows = rowsFor(6), th = r > 1 ? full : r ? f + 20 : 0, ch = ch0 + full - th; S.box = { board: [8, 62, W - 8, ty - 8], tray: [sa, ty, tw, th, 6], card: [sa, cy - ch - 6, tw, ch], her: [sa, cy, tw * 0.34, 48], go: [sa + tw * 0.34 + 10, cy, tw * 0.66 - 10, 48] }; }
-        else { const cw = Math.min(400, W * 0.42), x = W - cw - sa - 4, cols = 6, r = S.rows = rowsFor(cols), th = r ? f * r + 10 * r + 6 : -9, by = H - 48 - sa; S.box = { board: [10, 10, x - 12, H - 10], tray: [x, sa, cw, th, cols], card: [x, sa + th + 9, cw, by - 10 - (sa + th + 9)], her: [x, by, cw * 0.32, 46], go: [x + cw * 0.32 + 9, by, cw * 0.68 - 9, 46] }; }
+        const W = innerWidth, H = innerHeight, u = up(), sa = 12, E = phoneEdges(), R = Math.max(sa + 4, E.r), Lf = Math.max(10, E.l), sb = Math.max(sa, E.b - 12), CW = Math.min(400, (W - (R > 16 ? R + Lf : 0)) * (R > 16 ? 0.44 : 0.42));          /* (an iPhone on its side: neither the chairs nor "They can come in" under its camera) */ S.w = W + H * 1e4; S.e = E.l + E.r + E.b; const f = u ? Math.min(58, (W - 60) / 6.6) : Math.min(54, H / 7.2, (CW - 24) / 6.1); root.style.setProperty("--f", f + "px"); S.f = f;
+        if (u) { const tw = W - 2 * sa, full = f * 2 + 34, cy = H - 58 - sb, ch0 = Math.min(188, H * 0.223), ty = cy - ch0 - 12 - full - 6, r = S.rows = rowsFor(6), th = r > 1 ? full : r ? f + 20 : 0, ch = ch0 + full - th; S.box = { board: [8, 62, W - 8, ty - 8], tray: [sa, ty, tw, th, 6], card: [sa, cy - ch - 6, tw, ch], her: [sa, cy, tw * 0.34, 48], go: [sa + tw * 0.34 + 10, cy, tw * 0.66 - 10, 48] }; }
+        else { const cw = CW, x = W - cw - R, cols = 6, r = S.rows = rowsFor(cols), th = r ? f * r + 10 * r + 6 : -9, by = H - 48 - sb; S.box = { board: [Lf, 10, x - 12, H - 10], tray: [x, sa, cw, th, cols], card: [x, sa + th + 9, cw, by - 10 - (sa + th + 9)], her: [x, by, cw * 0.32, 46], go: [x + cw * 0.32 + 9, by, cw * 0.68 - 9, 46] }; }
         const put = (e, b) => { e.style.left = b[0] + "px"; e.style.top = b[1] + "px"; e.style.width = b[2] + "px"; e.style.height = b[3] + "px"; }; tray.style.display = S.rows ? "" : "none"; put(tray, S.box.tray); put(card, S.box.card); put(her, S.box.her); put(go, S.box.go);
         fit(); S.px = null;
     }
@@ -135,7 +136,7 @@ export async function chart(rt, G) {
     root.style.visibility = "hidden";
     try {
         await rt.runMode({ up: "LATER", update(r, dt, P) {
-            if (k < 1) return false; if (innerWidth + innerHeight * 1e4 !== S.w) { layout(); cam3.position.set(cam.x, cam.h, cam.z); cam3.updateMatrixWorld(); } if (!S.px) { cam3.updateMatrixWorld(); root.style.visibility = ""; root.classList.add("on"); S.px = []; place(); refresh(); }
+            if (k < 1) return false; const E = (S.n = (S.n || 0) + 1) % 15 ? null : phoneEdges(); if (innerWidth + innerHeight * 1e4 !== S.w || (E && E.l + E.r + E.b !== S.e)) {          /* (a phone that is turned tells its new edges a moment after its new size) */ layout(); cam3.position.set(cam.x, cam.h, cam.z); cam3.updateMatrixWorld(); } if (!S.px) { cam3.updateMatrixWorld(); root.style.visibility = ""; root.classList.add("on"); S.px = []; place(); refresh(); }
             const x = (P.navRight || P.right ? 1 : 0) - (P.navLeft || P.left ? 1 : 0), y = (P.navDown || P.down ? 1 : 0) - (P.navUp || P.up ? 1 : 0); if (x || y) move(x, x ? 0 : y);
             if ((P.confirm || P.interact) && input.device !== "touch") { const it = S.foc && items().find(q => sameItem(q, S.foc)); if (!it) move(0, 1); else if (it.b) press(it.b); else if (it.tray) { stand(S.sel); S.foc = null; move(0, 1); } else if (it.t != null) { const i = S.sel; sit(i, it.t, it.s); S.foc = { i }; focus(); } else { S.sel = it.i; const w = whereIs(it.i); S.foc = w ? { t: w[0], s: w[1] } : { t: 0, s: 0 }; refresh(lift); } }
             if (P.back) { if (S.sel >= 0) { const i = S.sel; S.sel = -1; S.foc = { i }; refresh(); } else S.res = "later"; } if (S.read > 0) { S.read += dt; if (S.read > 2.2) { card.scrollTop += dt * 16; if (card.scrollTop + card.clientHeight >= card.scrollHeight - 1) card.classList.remove("more"); } } return !!S.res;
