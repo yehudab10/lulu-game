@@ -106,7 +106,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         await say("Mrs. Adler", L.chairIntro(M.who, NAME), AD);
         if (rt.disposed) return;
         walk(rt, tech, [[2.9, -2.1], [2.9, -3.0], [TECH.x, TECH.z]], 2.0, { x: 3.2, z: -2.3 }).then(() => { tech.p.obj.position.y = -0.38; tech.pose = { sit: true }; });
-        walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [KID.x, KID.z]], 2.4, { x: KID.x + 0.3, z: KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
+        walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [KID.x, KID.z]], 2.4, { x: KID.x + 0.3, z: KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.12; kid.pose = { sit: true }; });
         // she takes the second very small chair
         rt.faceTo = null;
         if (!BW.force.fast) await rt.walkTo(AT.smallChair.x - 0.4, AT.smallChair.z + 0.3, 4);

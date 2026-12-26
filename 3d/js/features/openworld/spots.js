@@ -18,7 +18,7 @@ import * as THREE from "three";
 import { lensProp } from "../../core/lensfolk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
-import { input, glyph } from "../../input.js";
+import { input, glyph, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import { tone } from "../parking/sfx.js";
 import { esc } from "./hud.js";
@@ -255,6 +255,8 @@ function addSolids() {
     }
     SP.solid = true;
 }
+// (in the car: the prompt says ✋, and a phone has no ✋ there)
+addTouchButton({ id: "owGames", emoji: "🎉", label: "GAMES", action: "interact", visible: () => SP.shown && ctx.state === "playing" });
 hook("update", (dt, P) => {
     if (SP.list.length && !SP.solid) addSolids();
     if (!SP.list.length) return;

@@ -120,7 +120,7 @@ function trains(g) {
     const b = K.matte(k.build("bar")).children[0]; S.bars = new THREE.InstancedMesh(b.geometry, b.material, CARS * RIDE.trains); S.bars.frustumCulled = false; S.bars.name = "krechtzer_bars"; g.add(S.bars);
     // cheap riders so a train is never empty: a body, a head, hair (one instanced mesh; they leave the seats real people take)
     const r = new Kit(); r.cyl(0.17, 0.22, 0.55, "#FFFFFF", 0, 0.92, 0, {}, 8); r.ball(0.15, "#F0C49C", 0, 1.34, 0.02, {}, 10); r.ball(0.16, "#4E342E", 0, 1.39, -0.03, { sy: 0.8 }, 8); r.box(0.4, 0.16, 0.5, "#37474F", 0, 0.7, 0.2);
-    const rm = K.matte(r.build("rider")).children[0]; S.extras = new THREE.InstancedMesh(rm.geometry, rm.material, N * RIDE.trains); S.extras.frustumCulled = false; S.extras.name = "krechtzer_extras"; S.shirts = ["#FFE0B2", "#FFF9C4", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC"].map(c => new THREE.Color(c)); for (let i = 0; i < N * RIDE.trains; i++) S.extras.setColorAt(i, S.shirts[i % 6]); g.add(S.extras);
+    const rm = K.matte(r.build("rider")).children[0]; S.extras = new THREE.InstancedMesh(rm.geometry, rm.material, N * RIDE.trains); S.extras.frustumCulled = false; S.extras.name = "krechtzer_extras"; K.shirts(S.extras); S.shirts = ["#FFE0B2", "#FFF9C4", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC"].map(c => new THREE.Color(c)); for (let i = 0; i < N * RIDE.trains; i++) S.extras.setColorAt(i, S.shirts[i % 6]); g.add(S.extras);
 }
 /** Car c of train k's matrix, in the ride's frame → m (its place in _P). */
 function carMatrix(s, c, m, P = _P) {

@@ -17,7 +17,7 @@ import { openRoom } from "./room.js";
 import { S, me, bellRoom, friend, isBlocked, BELL_RE, validName, labelOf, ready } from "./store.js";
 import { myName } from "../multiplayer/net.js";
 import { keySecret } from "./server.js";
-import { saveSoon } from "../../core/save.js";
+import { saveSoon, tab } from "../../core/save.js";
 
 const SKEW = 10 * 60000, REPLY_LIFE = 30000, KNOCK_MS = 6000, JOIN_MS = 30000, PARALLEL = 3;
 // A knock carries the time (a stale one gets no answer). The DEVICE's clock was used for it: a phone / a car screen whose
@@ -84,7 +84,7 @@ const openMode = () => !!ctx.G && !ctx.G.ended && (ctx.G.mode === "cruise" || ct
 const inWorld = () => { const d = ctx.states[ctx.state] || {}; return !!(d.driving || ctx.state === "footRun" || ctx.state === "interior") && openMode() && !ctx.dialogOpen; };
 
 // ── my doorbell ───────────────────────────────────────────────────────────
-export function bellWanted() { return !S.hidden && S.list.length > 0 && !dinaMode() && !!(ctx.mp && ctx.mp.allowed); }
+export function bellWanted() { return tab.mine && !S.hidden && S.list.length > 0 && !dinaMode() && !!(ctx.mp && ctx.mp.allowed); }
 export function tickBell() {
     const want = bellWanted(), bell = me().bell;
     if (B.room && (!want || B.bell !== bell)) { B.room.close(); B.room = null; B.replies = []; }

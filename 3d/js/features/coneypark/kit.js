@@ -90,6 +90,17 @@ export function matte(root) {
     root.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshStandardMaterial || m.emissiveMap || (m.emissive && m.emissive.getHex())) return; let l = MATTE.get(m); if (!l) { l = keep(new THREE.MeshLambertMaterial({ vertexColors: m.vertexColors, map: m.map, color: m.color }), "shared"); l.name = m.name; MATTE.set(m, l); } o.material = l; });
     return root;
 }
+/** Riders in many colours, one draw: each one's own colour dyes only what is white on them (the shirt). It dyed all of them: green faces, red hands. */
+const DYED = new Map();
+export function shirts(mesh) {
+    const m = mesh.material; let l = DYED.get(m);
+    if (!l) {
+        l = keep(m.clone(), "shared"); l.name = m.name; DYED.set(m, l); const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+        l.onBeforeCompile = (sh, r) => { if (prev) prev.call(l, sh, r); sh.vertexShader = sh.vertexShader.replace("#include <color_vertex>", "#include <color_vertex>\n#if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )\n if ( min( color.r, min( color.g, color.b ) ) < 0.93 ) vColor.xyz = color.xyz;\n#endif"); };
+        l.customProgramCacheKey = () => key + "|shirts";
+    }
+    mesh.material = l; return mesh;
+}
 /** She looks into a booth: no rain or snow falls between her and the counter. */
 export const roof = on => { if (ctx.atmos && ctx.atmos.roof) ctx.atmos.roof(on); };
 export const isNight = () => !!(ctx.atmos && ctx.atmos.night > 0.4);

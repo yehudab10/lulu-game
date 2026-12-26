@@ -93,7 +93,8 @@ export class Geo {
     face(a, b, c, d, uvr, two = false) {
         const P = [a, b, c, d], U = [[uvr[0], uvr[1]], [uvr[2], uvr[1]], [uvr[2], uvr[3]], [uvr[0], uvr[3]]];
         for (const i of [0, 1, 2, 0, 2, 3]) this._v(P[i][0], P[i][1], P[i][2], 1, 1, 1, U[i][0], U[i][1]);
-        if (two) for (const i of [2, 1, 0, 3, 2, 0]) this._v(P[i][0], P[i][1], P[i][2], 1, 1, 1, U[i][0], U[i][1]);
+        // (the back: the picture turned round, or its words stand in a mirror — PETTING ZOO from inside the farm)
+        if (two) for (const i of [2, 1, 0, 3, 2, 0]) this._v(P[i][0], P[i][1], P[i][2], 1, 1, 1, U[i ^ 1][0], U[i][1]);
         return this;
     }
     geometry() {

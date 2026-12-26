@@ -562,7 +562,7 @@ function drop() {
 function chip(show) {
     const n = show && rec() ? Array.from({ length: myBeds() }, (_, i) => wantOf(i)).filter(Boolean).length : -1;
     const cr = FM.crateCount(F());
-    const txt = n < 0 ? "" : n > 0 ? `🚜 Your beds <span class="ok">${n}</span> want${n === 1 ? "s" : ""} you` : cr > 0 ? `🧺 Your crates <span class="ok">${cr}</span> to Yankel's stand` : W.job ? "🚜 Working the beds" : "";
+    const txt = n < 0 ? "" : n > 0 ? `🚜 <span class="ok">${n}</span> bed${n === 1 ? " wants" : "s want"} you` : cr > 0 ? `🧺 Your crates <span class="ok">${cr}</span> to Yankel's stand` : W.job ? "🚜 Working the beds" : "";
     if (!txt) { if (W.chip) { W.chip.remove(); W.chip = null; W.chipText = ""; } return; }
     if (!W.chip) { W.chip = document.createElement("div"); W.chip.className = "earn-chip day-chip careers-chip"; H.hudSlot("left").appendChild(W.chip); W.chipText = ""; H.objective(W.chip, { prio: H.OBJ.mission, id: "careers-farm", icon: "🚜", badge: ".ok" }); }
     if (txt !== W.chipText) { W.chipText = txt; W.chip.innerHTML = txt; }

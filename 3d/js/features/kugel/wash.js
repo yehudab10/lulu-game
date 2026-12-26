@@ -24,7 +24,7 @@ export async function wash(rt, o) {
     const off = () => { removeEventListener("pointerdown", pd, true); removeEventListener("pointermove", pm, true); removeEventListener("pointerup", pu, true); removeEventListener("pointercancel", pu, true); }; rt.onGone(off);
     X.film.shot((r, tall) => ({ eye: EYE(tall), look: tall ? [at.x + 0.02, 1.16, o.z + 0.55] : [at.x + 0.05, 1.2, o.z + 0.52], fov: tall ? 70 : 50 }));
     try {
-        await rt.runMode({ up: "DRY YOUR HANDS", prompt: "", start() { if (!st.n && !X.washed1) { X.washed1 = 1; H.toast("🧽 Rub it clean"); } }, update(r, dt, P) {
+        await rt.runMode({ up: "DRY YOUR HANDS", finger: true, prompt: "", start() { if (!st.n && !X.washed1) { X.washed1 = 1; H.toast("🧽 Rub it clean"); } }, update(r, dt, P) {
             st.t += dt; her.position.set(at.x, 0, at.z); her.rotation.y = Math.PI; r.vel.set(0, 0, 0); if (P.back) return true; const S = st.auto ? st.auto(st) : [input.moveX || 0, input.moveY || 0];
             if (st.over) { st.over += dt; G.position.x = PX + Math.max(0, st.over - 0.45) * 2.4; if (st.over > 0.85) { if (st.n >= o.plates || !st.more) return true; G.position.x = PX; fresh(); } }
             else { if (Math.hypot(S[0], S[1]) > 0.18) rub(Math.max(0.04, Math.min(0.96, st.x + S[0] * dt * 1.5)), Math.max(0.04, Math.min(0.96, st.y + S[1] * dt * 1.5))); if (st.k >= CLEAN) { st.n++; st.over = 0.001; for (const q of live) st.grid[q] = 0; paint(); tone(1320, 0.07, "triangle", 0.08); tone(1760, 0.12, "triangle", 0.07, 0, 0.08); r.burst(new THREE.Vector3(G.position.x, G.position.y + 0.1, G.position.z), ["#FFFFFF", "#CFE8F2"], 9, 1.1, 0.05); st.more = o.onPlate(st.n) !== false; } }
