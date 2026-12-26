@@ -178,6 +178,7 @@ css("dina", `
 #dinaLayer .dl-btn { pointer-events: auto; position: absolute; border: none; border-radius: 16px; font: 700 16px var(--font); color: #fff; cursor: pointer;
   background: #43A047; box-shadow: 0 4px 0 rgba(0,0,0,.22); padding: 9px 14px; display: flex; align-items: center; gap: 6px; }
 #dinaLayer .dl-btn .glyph { background: rgba(255,255,255,.92); color: var(--ink); }
+@media (max-aspect-ratio: 1/1) { #dinaLayer:has(.dl-skip) .dl-prompt { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 48px); } }          /* (over the bus's own "Skip") */
 body.touch #dinaLayer .dl-prompt { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 178px); }
 body.tv #dinaLayer .dl-hud { font-size: 24px; width: min(1200px, 84vw); padding: 12px 24px; top: 4vh; }
 body.tv #dinaLayer .dl-hud .t { font-size: 26px; }

@@ -10,6 +10,7 @@ import { css, on } from "../../core/ctx.js";
 import { input, addTouchButton } from "../../input.js";
 
 css("arcadeplay", `
+@media (max-aspect-ratio: 1/1) { body.touch.arcade-play #touchExtra { bottom: max(20px, env(safe-area-inset-bottom)); } }          /* (in the corner: halfway up it stood right where a thumb taps "left" in the dance, and she walked out of the game) */
 body.arcade-play #stickZone, body.arcade-play #footPad, body.arcade-play #touch .pedals,
 body.arcade-play #touchExtra > button:not(#tx_arcAway):not(#tx_arcTrade), body.arcade-play .prompt, body.arcade-play #prompt { display: none !important; }
 body.arcade-play #slot-right .int-meter, body.arcade-play #padHint { display: none !important; }
