@@ -129,6 +129,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 102. **News lay under somebody's words** (nine moments in the replays: the hospital's bill, "your car is parked out front", a cop's warning, the tour's tip): a line over a head now stands above a news line, or under it when there's no room (test bubbletail).
 103. **My own, from 99, caught by the arrivals test before it landed:** by subway from Manhattan to Coney and it was night there at noon (Coney remembers the last town's street as "the highway", metre 641,246, deep in the Vegas Strip). Driving there had it before, too. And her exit off the highway was kept as that metre, so a rescue would have set her down at km 641. The exit itself was found and landed by ci/bugs-city the same evening (features/town, theirs stands); here the light checks for it too (tests arrivals, telaviv).
 104. **A tall card on the title (What's new, Where to shop) stood before a wall of brick:** the lens pulled back to show her house above the card, across Midwood's street and into the house opposite. It stays in the street now (test hometown).
+105. **Every town, and the airport, looks like itself at any distance driven** (decided by the coordinator, 26 Dec): from km 24 Midwood and Lakewood lay in a dusk at noon, from km 35 on desert sand, later in the Vegas night, and two friends in one town stood in different light. Their light comes from the hour and the weather alone now, their ground is their own; the highway keeps its scenery, and driving in or out it turns softly in 2.6 s (`journey/env.js`; tests telaviv, arrivals).
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
@@ -137,16 +138,14 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 Reported, not mine to fix: the taillights of the van, the town minivan and Chaverim's van stand in the middle of the car (`3d/blender/lib_car.py › end_y`; to `ci/glowup6`, 26 Dec 10:20).
 
 ## Closing (26 December, 20:30 UTC)
-**Fixed:** 104 numbered fixes (some numbers hold several), each with what a player saw. Wording-only ones have no check of their own.
+**Fixed:** 105 numbered fixes (some numbers hold several), each with what a player saw. Wording-only ones have no check of their own.
 
 **Covered:** the airport, the flights, Israel and everything abroad by hand, both ways of holding a phone and on a computer, at every hour, on Shabbos and Yom Tov, too early, twice, interrupted, by a friend's JOIN, after a reload. 99.5 % of that code ran at least once. Then the rest of the game: every row of the table below has been through my hands or my eyes, but not all in the same way. About 110 of the 182 were played by hand. **The others were only replayed from their test stories, with the pictures looked at** (those rows say "replayed" and nothing else). So "played the entire game by hand" would not be true.
 
 **Mine and taken back in time:** 103 (night at noon in Coney) came from my own fix 99 and was caught by the arrivals test before it landed.
 
 **Left open:**
-- For the owner: scenery follows the distance driven. From about km 24 without going home, Midwood and Lakewood lie in permanent dusk, later on desert sand, later in the Vegas night, at noon too. Wanted, or should the home towns always look like home?
 - `artblock` (one check), `roomground`, `houseswalk` and two old checks in `pull` were red on main too when I last ran them (this afternoon), not touched here.
-- Dead Battery Tunnel's road lies on the water seen from the air (told session 4).
 
 **Can't be known from here:** how a real phone sounds, vibrates, heats up and how fast it is (everything ran on a computer that draws without a graphics chip); the real app on an iPhone; two real people on two real lines (friends were always two pages of mine, or a pretend one).
 
