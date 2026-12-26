@@ -47,7 +47,7 @@ export const cooled = (heat, ago) => heat * Math.pow(0.5, Math.max(0, ago) / CRO
 export const seen = (way, q, heat = 0) => clamp((CROOK.base[way] || 0) + (CROOK.slope[way] || 0) * (1 - clamp(q, 0, 1)) + CROOK.heat * heat, 0, CROOK.most);
 /** The odds that the suit rattles on the scale: n parcels sewn in with quality q. */
 export const rattles = (n, q) => clamp(PARCEL.sew * n * n * (PARCEL.slack - clamp(q, 0, 1)), 0, CROOK.most);
-/** What is left on Mutty's table of `shelf` things, `ago` seconds later. */
+/** What is left on Getsh's table of `shelf` things, `ago` seconds later. */
 export const cleared = (shelf, ago) => Math.max(0, shelf - Math.max(0, ago) / PARCEL.clear);
 /** What he pays for n things that have been up, with `shelf` of them on his table already. More is always more, a little less each. */
 export function parcels(n, shelf = 0) { let c = 0; for (let i = 0; i < n; i++) c += PARCEL.pay * Math.pow(PARCEL.less, i) / (1 + PARCEL.shelf * (shelf + i)); return Math.round(c); }

@@ -203,6 +203,7 @@ export function camSolidAt(x, z) {
     if (!pl || !pl.OCCLUDERS) return false;
     const L = pl.local(x, z, _cl4), p = CAM_PAD + CAM_FRONT;
     for (const r of pl.OCCLUDERS) if (L.x > r.x0 - p && L.x < r.x1 + p && L.z > r.z0 - p && L.z < r.z1 + p) return !openLot(x, z);
+    for (const r of pl.ROWS || []) { const st = r.st, ex = L.x - st.px, ez = L.z - st.pz, u = ex * st.ux + ez * st.uz, v = ex * st.rx + ez * st.rz; if (u > r.x0 - p && u < r.x1 + p && v > r.z0 - p && v < r.z1 + p) return !openLot(x, z); }
     return false;
 }
 export function camClip(F, tgt, dx, dy, dz, D) {
@@ -314,6 +315,20 @@ export function camClip(F, tgt, dx, dy, dz, D) {
                 const dOut = Math.max(r.x0 - ax, ax - r.x1, r.z0 - az, az - r.z1);
                 if (dOut > 0 && dOut > 0.64 * t0 * Math.sqrt(h2)) { const tw = houseFront(F, tgt, wx, wz, h2, t0); if (tw < t0) t0 = tw; }
             }
+            best = t0; hard = Math.min(hard, t0); exitAt = out;
+        }
+        // (…and the shops along a slanted street, in that street's own frame: town/plan.js › ROWS)
+        for (const r of pl.ROWS || []) {
+            const st = r.st, ex = ax - st.px, ez = az - st.pz, u = ex * st.ux + ez * st.uz, v = ex * st.rx + ez * st.rz, du = dx * st.ux + dz * st.uz, dv = dx * st.rx + dz * st.rz;
+            let p = CAM_PAD + CAM_FRONT; if (u > r.x0 - p && u < r.x1 + p && v > r.z0 - p && v < r.z1 + p) p = 0.05;
+            if (u > r.x0 - p && u < r.x1 + p && v > r.z0 - p && v < r.z1 + p) continue;
+            let t0 = 0, t1 = best, out = Infinity, miss = false;
+            for (const [o, d, lo, hi] of [[u, du, r.x0 - p, r.x1 + p], [v, dv, r.z0 - p, r.z1 + p]]) {
+                if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) miss = true; continue; }
+                const a = (lo - o) / d, b = (hi - o) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); out = Math.min(out, Math.max(a, b));
+            }
+            if (miss || t0 > t1 || !(tgt.y + dy * t0 < 8) || openLot(tgt.x + wx * t0, tgt.z + wz * t0)) continue;
+            if (p < 0.1) { const tw = houseFront(F, tgt, wx, wz, h2, t0); if (tw < t0) t0 = tw; }
             best = t0; hard = Math.min(hard, t0); exitAt = out;
         }
     }

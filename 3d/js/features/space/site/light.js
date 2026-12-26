@@ -7,14 +7,14 @@ import { CROSS, FLOODS, LAMPS, PAD, SHOP, CONTROL, STAND } from "./site-data.js"
 
 const X0 = -190, X1 = 190, Z0 = -250, Z1 = 134, N = 64;
 /** Where there is light at night anyway: a tiny picture of the lamps, 6 m to a dot. */
-function lamps() {
+function* lamps() {
     const L = [...LAMPS.map(([x, , z]) => [x, z, 13, 0.9]), ...FLOODS.map(([x, z]) => [x, z, 12, 0.5]), [PAD.x, PAD.z, 38, 1], [CROSS.x, CROSS.z, 20, 0.35], [SHOP.x, SHOP.z + 9, 14, 0.8], [CONTROL.x, CONTROL.z, 20, 0.7], [(STAND.x0 + STAND.x1) / 2, STAND.z0, 17, 0.55], [-66, 42, 16, 0.9]];
-    const d = new Uint8Array(N * N * 4); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = X0 + (i + 0.5) / N * (X1 - X0), z = Z0 + (j + 0.5) / N * (Z1 - Z0); let k = 0; for (const [a, b, r, s] of L) k = Math.max(k, s * Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (r * r))); d.set([k * 255, 0, 0, 255], (j * N + i) * 4); }
+    const d = new Uint8Array(N * N * 4); for (let j = 0; j < N; j++) { if (j % 6 === 5) yield; for (let i = 0; i < N; i++) { const x = X0 + (i + 0.5) / N * (X1 - X0), z = Z0 + (j + 0.5) / N * (Z1 - Z0); let k = 0; for (let c = 0; c < L.length; c++) { const l = L[c], p = x - l[0], w = z - l[1], e = (p * p + w * w) / (l[2] * l[2]); if (e < 9) k = Math.max(k, l[3] * Math.exp(-e)); } const q = (j * N + i) * 4; d[q] = k * 255; d[q + 3] = 255; } }
     const t = new THREE.DataTexture(d, N, N); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 /** The grass: over the world's own, under everything of ours. One draw, only when there is fire or night. set(night, on) */
-export function lawn() {
-    const g = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0).rotateX(-Math.PI / 2).translate((X0 + X1) / 2, 0.02, (Z0 + Z1) / 2), map = lamps(), u = { uFireP: LIGHT.uFireP, uFireK: LIGHT.uFireK, uFireR: LIGHT.uFireR, uNoise: { value: noise() }, uLamps: { value: map }, uDark: { value: 0 } };
+export function* lawn() {
+    const g = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0).rotateX(-Math.PI / 2).translate((X0 + X1) / 2, 0.02, (Z0 + Z1) / 2), map = yield* lamps(), u = { uFireP: LIGHT.uFireP, uFireK: LIGHT.uFireK, uFireR: LIGHT.uFireR, uNoise: { value: noise() }, uLamps: { value: map }, uDark: { value: 0 } };
     // (not "transparent": it has to be laid down before our own concrete, which is painted over it)
     const m = new THREE.ShaderMaterial({ uniforms: u, name: "SpaceLawn", depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
         vertexShader: "varying vec3 vP; varying float vE; void main() { vP = position; vec4 e = modelViewMatrix * vec4(position, 1.0); vE = -e.z; gl_Position = projectionMatrix * e; }",

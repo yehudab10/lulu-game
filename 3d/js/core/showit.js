@@ -135,7 +135,8 @@ export function parse(raw) {
         if (d.manner && !manner) manner = d.manner;
         return " ";
     });
-    const text = (dirs.length ? t0.replace(/\*+/g, "") : t0).replace(/[ \t]{2,}/g, " ").replace(/ *\n */g, "\n").replace(/ +([,.!?])/g, "$1").replace(/([–—])\s*[–—]/g, "$1").trim().replace(/^[,:;–—-]+\s*/u, "").replace(/\s*[,:;–—-]+$/u, "").trim();
+    // ("I'm stamping it. *STAMP*. That's …": the direction's own full stop goes with it, it used to stay behind: "stamping it.. That's")
+    const text = (dirs.length ? t0.replace(/\*+/g, "") : t0).replace(/[ \t]{2,}/g, " ").replace(/([.!?…,;:)”♪])[ \t]+[.,](?=\s|$)/g, "$1").replace(/ *\n */g, "\n").replace(/ +([,.!?])/g, "$1").replace(/([–—])\s*[–—]/g, "$1").trim().replace(/^[,:;–—-]+\s*/u, "").replace(/\s*[,:;–—-]+$/u, "").trim();
     const only = dirs.length > 0 && !/[\p{L}\p{N}]/u.test(text.replace(/[…]/g, ""));
     hit = { text: only ? "…" : text, raw: s, dirs, manner, only, has: dirs.length > 0 || text !== s };
     cache.set(s, hit);
