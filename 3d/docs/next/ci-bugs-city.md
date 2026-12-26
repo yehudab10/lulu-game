@@ -88,6 +88,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 59. Test `robbery5b` was red since December 25 (it files an insurance claim without a room, and a repair had come to need one) → green. Players weren't affected.
 
 60. ☰ from Settings, Controls and "Stuck?" under the pause menu switched the highlighted setting → it goes on with the game (as no. 55).
+61. Baking in her own shop went on by the real clock while the game was paused (☰, or a phone call: she came back to a one-star bake), and taps behind the menu counted → the oven waits with her. Check in `playershops`.
+62. The job at the cinema: a phone call while she threads the film threw her out of the booth, and a quarter of the shift's pay was gone → only the time she plays counts. Check in `cinemajob`.
 
 ## Seen, not fixed
 
@@ -119,6 +121,10 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - The city's other 206 test files on a phone set to Los Angeles: all green (two needed a second run on a quiet machine).
 - Going in and out of the same room: police 26 times, 44 other rooms five times each; the graphics memory stays level.
 - Can she get to every ✋, and is it the one that's offered there? The floor of 85 rooms walked in steps of 22 cm and the game's own choice asked at each: none out of reach, none always hidden behind another one. (The airport, the hotel, the beach and the yeshiva are bigger than what one walk measures, so only partly.)
+- **Another app in the middle of a story** (a call, a message; away for 1½, 10 or 90 minutes, then on): the test files of the stories, played with that in between. It found 61 and 62. Every other red was looked at: the test's own timing or its own clock.
+- **Shabbos coming in in the middle of a story:** the same way. Nothing wrong.
+- **Only a controller** (a pretend one; walking, ✋, answers, ☰, phone) through about 60 rooms with the rich save: she never got stuck.
+- `drluluhands` is red now and then on main since December 26: a joiner's town is left and entered again when the host sits at an exit that town doesn't have. The host in the test uses such a number; hunter 6 knows.
 
 ## Every feature
 
@@ -127,7 +133,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | manhattan | tunnel toll in every order; the two streets by the automatic player at 3 sizes | 1, 2 |
 | timessq | the plaza by the automatic player, 3 sizes, 5 rounds; New Year's Eve live over midnight | nothing new |
 | broadway | office, usher, seat, called up, her part, cut short; 3 sizes | 5, 6, 7, 8, 10, 24 |
-| cinema | tickets, seat, get up at once, the job, cut short; 3 sizes | 3, 4, 8, 10, 24 |
+| cinema | tickets, seat, get up at once, the job, cut short; 3 sizes; a phone call in the booth | 3, 4, 8, 10, 24, 62 |
 | comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
 | subway | halls, platforms, cars by the automatic player: six rounds from three stations | nothing |
 | qtrain | a ride cut short at five moments, both ways | nothing |
@@ -159,150 +165,150 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | hungry | seven stages of the evening by the automatic player | nothing |
 | dinner | the whole dinner by the automatic player | nothing |
 | evil | every scheme that would start, by the automatic player | nothing |
-| abroad |  |  |
-| accounts |  |  |
+| abroad | only the general passes above |  |
+| accounts | only the general passes above |  |
 | airport | the planes in a party | 36 |
-| alive |  |  |
-| animals |  |  |
-| apps |  |  |
-| appschool |  |  |
+| alive | only the general passes above |  |
+| animals | only the general passes above |  |
+| apps | only the general passes above |  |
+| appschool | only the general passes above |  |
 | arcade | squirt game cut short; automatic player; the party's hour | 12, 41 |
-| arrivals |  |  |
-| atmos |  |  |
-| bank |  |  |
-| banter |  |  |
+| arrivals | only the general passes above |  |
+| atmos | only the general passes above |  |
+| bank | only the general passes above |  |
+| banter | only the general passes above |  |
 | bigjobs | reloaded in the middle | nothing |
-| bugreport |  |  |
-| bunker |  |  |
-| buzz |  |  |
-| calm |  |  |
-| cameos |  |  |
-| cameras |  |  |
-| carcare |  |  |
-| cardoors |  |  |
-| cars |  |  |
+| bugreport | only the general passes above |  |
+| bunker | only the general passes above |  |
+| buzz | only the general passes above |  |
+| calm | only the general passes above |  |
+| cameos | only the general passes above |  |
+| cameras | only the general passes above |  |
+| carcare | only the general passes above |  |
+| cardoors | only the general passes above |  |
+| cars | only the general passes above |  |
 | casino | talks through the lens, reload in the middle | 31 |
-| chopper |  |  |
-| clothes |  |  |
-| coach |  |  |
-| community |  |  |
-| computer |  |  |
-| connect |  |  |
-| crime |  |  |
-| deadsea |  |  |
+| chopper | only the general passes above |  |
+| clothes | only the general passes above |  |
+| coach | only the general passes above |  |
+| community | only the general passes above |  |
+| computer | only the general passes above |  |
+| connect | only the general passes above |  |
+| crime | only the general passes above |  |
+| deadsea | only the general passes above |  |
 | dealers | read: the cards on the street; reloaded in the middle | 17 |
-| decor |  |  |
-| dina |  |  |
-| dmv |  |  |
-| drlulu |  |  |
-| dualsense |  |  |
-| earn |  |  |
+| decor | only the general passes above |  |
+| dina | only the general passes above |  |
+| dmv | only the general passes above |  |
+| drlulu | only the general passes above |  |
+| dualsense | only the general passes above |  |
+| earn | only the general passes above |  |
 | estate | reloaded in the middle | nothing |
-| exits |  |  |
-| family |  |  |
+| exits | only the general passes above |  |
+| family | only the general passes above |  |
 | farm | its trees on a phone | 22 |
 | fedprison | its seats | 30 |
-| feds |  |  |
-| feel |  |  |
+| feds | only the general passes above |  |
+| feel | only the general passes above |  |
 | foot | a chase and a door | 13 |
-| fresh |  |  |
-| friends |  |  |
-| fuel |  |  |
-| garage |  |  |
-| gone |  |  |
-| goodfor |  |  |
-| guys |  |  |
-| hands |  |  |
+| fresh | only the general passes above |  |
+| friends | only the general passes above |  |
+| fuel | only the general passes above |  |
+| garage | only the general passes above |  |
+| gone | only the general passes above |  |
+| goodfor | only the general passes above |  |
+| guys | only the general passes above |  |
+| hands | only the general passes above |  |
 | heist | reloaded in the middle | nothing |
-| highwaylook |  |  |
+| highwaylook | only the general passes above |  |
 | homes | Midwood on foot at 180 spots, upright; a supper as a guest |  |
-| horizon |  |  |
+| horizon | only the general passes above |  |
 | hotel | bed, chair, booths, stools, loungers | 28, 30 |
-| houseitems |  |  |
-| hustle |  |  |
-| ilbeach |  |  |
-| ilhotel |  |  |
-| ilstreet |  |  |
-| iltrouble |  |  |
-| impound |  |  |
-| install |  |  |
-| insure |  |  |
+| houseitems | only the general passes above |  |
+| hustle | only the general passes above |  |
+| ilbeach | only the general passes above |  |
+| ilhotel | only the general passes above |  |
+| ilstreet | only the general passes above |  |
+| iltrouble | only the general passes above |  |
+| impound | only the general passes above |  |
+| install | only the general passes above |  |
+| insure | only the general passes above |  |
 | interiors | left in the middle of 40 rooms | 8, 24 |
 | jerusalem | the clock, on phones set to three places | 40 |
-| journey |  |  |
-| km101 |  |  |
-| kugel |  |  |
-| landlady |  |  |
-| landmarks |  |  |
+| journey | only the general passes above |  |
+| km101 | only the general passes above |  |
+| kugel | only the general passes above |  |
+| landlady | only the general passes above |  |
+| landmarks | only the general passes above |  |
 | lanes | its seats | 30 |
 | latelulu | the will's sheet broken off; the knocks | 16, 37 |
-| law |  |  |
-| life |  |  |
-| looktest |  |  |
-| lottery |  |  |
-| lulu |  |  |
+| law | only the general passes above |  |
+| life | only the general passes above |  |
+| looktest | only the general passes above |  |
+| lottery | only the general passes above |  |
+| lulu | only the general passes above |  |
 | market | the window | 41 |
-| memory |  |  |
-| meta |  |  |
+| memory | only the general passes above |  |
+| meta | only the general passes above |  |
 | misrad | everybody in the room | 28 |
-| missing |  |  |
-| moves |  |  |
+| missing | only the general passes above |  |
+| moves | only the general passes above |  |
 | multiplayer | the coaster beside a stranger | 26 |
-| native |  |  |
-| netping |  |  |
-| nozoom |  |  |
-| onegame |  |  |
-| oneinch |  |  |
-| onpaper |  |  |
-| openworld |  |  |
-| parking |  |  |
-| partners |  |  |
-| party |  |  |
-| perks |  |  |
+| native | only the general passes above |  |
+| netping | only the general passes above |  |
+| nozoom | only the general passes above |  |
+| onegame | only the general passes above |  |
+| oneinch | only the general passes above |  |
+| onpaper | only the general passes above |  |
+| openworld | only the general passes above |  |
+| parking | only the general passes above |  |
+| partners | only the general passes above |  |
+| party | only the general passes above |  |
+| perks | only the general passes above |  |
 | pets | a dog into her house, taken out in the middle; reloaded in the middle | 15 |
-| phone |  |  |
-| phonestore |  |  |
-| pins |  |  |
+| phone | only the general passes above |  |
+| phonestore | only the general passes above |  |
+| pins | only the general passes above |  |
 | places | the roadside rooms: everybody in them | 28 |
 | play | photo mode on a desktop | 11 |
-| playershops | read: the depot; reloaded in the middle | 19 |
+| playershops | read: the depot; reloaded in the middle; paused while baking | 19, 61 |
 | power | read: the plaque's card | 17 |
-| props |  |  |
+| props | only the general passes above |  |
 | purpose | the simcha | 28 |
-| react |  |  |
+| react | only the general passes above |  |
 | realestate | the office | 25 |
-| regulars |  |  |
-| rental |  |  |
-| repairs |  |  |
-| rides |  |  |
-| roadevents |  |  |
-| roadster |  |  |
-| robbery |  |  |
-| roll |  |  |
-| route |  |  |
-| ruckus |  |  |
+| regulars | only the general passes above |  |
+| rental | only the general passes above |  |
+| repairs | only the general passes above |  |
+| rides | only the general passes above |  |
+| roadevents | only the general passes above |  |
+| roadster | only the general passes above |  |
+| robbery | only the general passes above |  |
+| roll | only the general passes above |  |
+| route | only the general passes above |  |
+| ruckus | only the general passes above |  |
 | seasons | which doors open on Shabbos and Yom Tov | 32, 33 |
-| secrets |  |  |
+| secrets | only the general passes above |  |
 | sem | everybody in the rooms | 28 |
-| shabbos |  |  |
-| sherut |  |  |
+| shabbos | only the general passes above |  |
+| sherut | only the general passes above |  |
 | shops | reloaded in the middle | nothing |
-| shul |  |  |
-| soldiers |  |  |
+| shul | only the general passes above |  |
+| soldiers | only the general passes above |  |
 | storefronts | 185 doors one by one, on a Tuesday and on Yom Tov; doorbells | 32, 33 |
-| streets |  |  |
-| tamper |  |  |
-| telaviv |  |  |
-| together |  |  |
-| town |  |  |
+| streets | only the general passes above |  |
+| tamper | only the general passes above |  |
+| telaviv | only the general passes above |  |
+| together | only the general passes above |  |
+| town | only the general passes above |  |
 | trade | reloaded in the middle | nothing |
-| underworld |  |  |
-| unstuck |  |  |
+| underworld | only the general passes above |  |
+| unstuck | only the general passes above |  |
 | usables | every seat in every room | 30 |
-| useit |  |  |
-| vanish |  |  |
-| weave |  |  |
-| whatsnew |  |  |
-| world |  |  |
-| wrecks |  |  |
-| yeshiva |  |  |
+| useit | only the general passes above |  |
+| vanish | only the general passes above |  |
+| weave | only the general passes above |  |
+| whatsnew | only the general passes above |  |
+| world | only the general passes above |  |
+| wrecks | only the general passes above |  |
+| yeshiva | only the general passes above |  |
