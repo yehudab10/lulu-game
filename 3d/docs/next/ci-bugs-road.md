@@ -128,28 +128,28 @@ Suspicion, not reproduced: on a badly overloaded machine the first picture of a 
 
 | feature | how it was played, what was found |
 |---|---|
-| abroad | auto: 4 of its tests played on an upright phone (abroad, abroadjoin, abroadjoinhome, abroadmp), 29 pictures looked at |
-| accounts | auto: 2 of its tests played on an upright phone (accounts, accountsfriends), 11 pictures looked at |
+| abroad | auto: 4 of its tests played on an upright phone (abroad, abroadjoin, abroadjoinhome, abroadmp), 48 pictures looked at; 1 sideways with the thumb buttons on |
+| accounts | auto: 2 of its tests played on an upright phone (accounts, accountsfriends), 12 pictures looked at; 1 sideways with the thumb buttons on |
 | adspend | auto: 2 of its tests played on an upright phone (adspend, adspendmp), 4 pictures looked at |
-| airport | auto: 3 of its tests played on an upright phone (airport, airport-stage3, airport-terminal), 41 pictures looked at; 1 of them sideways too; its room: every ✋ (up to 12 a room) broken off and tried again |
-| alive | auto: 8 of its tests played on an upright phone (alive, polish1door, polish1pics, polish1skirt …), 47 pictures looked at; 1 of them sideways too |
-| animals | auto: 12 of its tests played on an upright phone (animals, animalscity, animalsherd, animalsherdmp …), 58 pictures looked at; 1 of them sideways too |
-| apps | auto: 8 of its tests played on an upright phone (apps, appsay, appsbuild, appschool …), 48 pictures looked at |
+| airport | auto: 3 of its tests played on an upright phone (airport, airport-stage3, airport-terminal), 52 pictures looked at; 1 of them sideways too; its room: every ✋ (up to 12 a room) broken off and tried again |
+| alive | auto: 8 of its tests played on an upright phone (alive, polish1door, polish1pics, polish1skirt …), 52 pictures looked at; 1 of them sideways too |
+| animals | auto: 12 of its tests played on an upright phone (animals, animalscity, animalsherd, animalsherdmp …), 103 pictures looked at; 1 of them sideways too; 2 sideways with the thumb buttons on |
+| apps | auto: 8 of its tests played on an upright phone (apps, appsay, appsbuild, appschool …), 83 pictures looked at; 3 sideways with the thumb buttons on |
 | appschool | auto: 3 of its tests played on an upright phone (appschool, appschoolgrove, appschoolroom), 13 pictures looked at |
-| arcade | auto: 4 of its tests played on an upright phone (arcade, arcade2, arcade3, arcadetouch), 57 pictures looked at; 3 of them sideways too; its room: every ✋ (up to 12 a room) broken off and tried again |
+| arcade | auto: 4 of its tests played on an upright phone (arcade, arcade2, arcade3, arcadetouch), 115 pictures looked at; 3 of them sideways too; 4 sideways with the thumb buttons on; its room: every ✋ (up to 12 a room) broken off and tried again |
 | arrivals | auto: 1 of its tests played on an upright phone (arrivals), 4 pictures looked at |
-| artblock | auto: 6 of its tests played on an upright phone (artblock, artblockcheck, artblockcloth, artblockoff …), 19 pictures looked at |
+| artblock | auto: 6 of its tests played on an upright phone (artblock, artblockcheck, artblockcloth, artblockoff …), 20 pictures looked at; 1 sideways with the thumb buttons on |
 | atmos | by eye: night rain, noon fog, night snow, dusk rain, up and down the lap: played, nothing wrong; 2026-12-26: weather + hours, picture by picture: nothing wrong |
-| bank | auto: 18 of its tests played on an upright phone (bank, bankcards, bankcrew, bankcrew3 …), 81 pictures looked at; 1 of them sideways too; its room: every ✋ (up to 12 a room) broken off and tried again |
-| banter | auto: 1 of its tests played on an upright phone (banter), 13 pictures looked at; 1 of them sideways too |
-| bigidea | auto: 7 of its tests played on an upright phone (bigidea, bigideaagainst, bigideapals, bigideapermit …), 21 pictures looked at |
+| bank | auto: 18 of its tests played on an upright phone (bank, bankcards, bankcrew, bankcrew3 …), 133 pictures looked at; 1 of them sideways too; 9 sideways with the thumb buttons on; its room: every ✋ (up to 12 a room) broken off and tried again |
+| banter | auto: 1 of its tests played on an upright phone (banter), 26 pictures looked at; 1 of them sideways too; 1 sideways with the thumb buttons on |
+| bigidea | auto: 7 of its tests played on an upright phone (bigidea, bigideaagainst, bigideapals, bigideapermit …), 39 pictures looked at; 2 sideways with the thumb buttons on |
 | bigjobs | 2026-12-26: its getaway tests + pictures: nothing wrong |
-| bigshot | auto: 5 of its tests played on an upright phone (bigshot, bigshotfry, bigshotpay, bigshotshop …), 26 pictures looked at; 2 of them sideways too |
+| bigshot | auto: 5 of its tests played on an upright phone (bigshot, bigshotfry, bigshotpay, bigshotshop …), 53 pictures looked at; 2 of them sideways too; 5 sideways with the thumb buttons on |
 | bossnap | auto: 6 of its tests played on an upright phone (bossnap, bossnapbad, bossnapleft, bossnappace …), 39 pictures looked at |
 | broadway | auto: 5 of its tests played on an upright phone (broadway, broadwayspeed, broadwaystage2, broadwaytalk …), 12 pictures looked at |
-| bugreport | auto: 1 of its tests played on an upright phone (bugreport), 3 pictures looked at |
-| bunker | auto: 8 of its tests played on an upright phone (bunker, bunkerart, bunkerdrill, bunkerdrill2 …), 25 pictures looked at; 2 of them sideways too; its room: every ✋ (up to 12 a room) broken off and tried again |
-| buzz | auto: 2 of its tests played on an upright phone (buzz, buzzhabit), 10 pictures looked at |
+| bugreport | auto: 1 of its tests played on an upright phone (bugreport), 6 pictures looked at; 1 sideways with the thumb buttons on |
+| bunker | auto: 8 of its tests played on an upright phone (bunker, bunkerart, bunkerdrill, bunkerdrill2 …), 50 pictures looked at; 2 of them sideways too; 7 sideways with the thumb buttons on; its room: every ✋ (up to 12 a room) broken off and tried again |
+| buzz | auto: 2 of its tests played on an upright phone (buzz, buzzhabit), 20 pictures looked at; 2 sideways with the thumb buttons on |
 | calm | auto: 1 of its tests played on an upright phone (calm), 5 pictures looked at |
 | cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22; 2026-12-26: picture by picture (salon, ER, porch): 39 |
 | cameras | driven past on Ocean Parkway, twice in her own car (a ticket each time) and once in a stranger's (a flash, no ticket): nothing wrong. The ladder after it only read |
@@ -165,12 +165,12 @@ Suspicion, not reproduced: on a badly overloaded machine the first picture of a 
 | clothes | auto: 2 of its tests played on an upright phone (clothes, clothesjfk), 9 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | coach | auto: 3 of its tests played on an upright phone (coach, coachfriends, coachride), 9 pictures looked at |
 | comedy | auto: 2 of its tests played on an upright phone (comedy, comedyfriends), 11 pictures looked at |
-| community | auto: 2 of its tests played on an upright phone (calls, community), 23 pictures looked at |
+| community | auto: 2 of its tests played on an upright phone (calls, community), 28 pictures looked at; 1 sideways with the thumb buttons on |
 | computer | auto: 15 of its tests played on an upright phone (computer, computerbag, computerbooks, computerevidence …), 95 pictures looked at; 9 of them sideways too |
-| coney | auto: 12 of its tests played on an upright phone (coney, coneyfriends, coneyleaks, coneylife …), 47 pictures looked at; 2 of them sideways too |
-| coneypark | auto: 5 of its tests played on an upright phone (coneypark, coneyparkmp, coneyparkmp2, coneyparkpad …), 38 pictures looked at; 2 of them sideways too |
+| coney | auto: 15 of its tests played on an upright phone (coney, coneyfriends, coneyleaks, coneylife …), 69 pictures looked at; 2 of them sideways too; 1 sideways with the thumb buttons on |
+| coneypark | auto: 7 of its tests played on an upright phone (coneypark, coneyparkmp, coneyparkmp2, coneyparkpad …), 60 pictures looked at; 2 of them sideways too; 1 sideways with the thumb buttons on |
 | connect | auto: 1 of its tests played on an upright phone (connected), 3 pictures looked at |
-| corporate | auto: 3 of its tests played on an upright phone (corporate, corporate2, corporate3), 0 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| corporate | auto: 4 of its tests played on an upright phone (corporate, corporate2, corporate3, corporate4), 0 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | crime | 2026-12-26: pictures: nothing wrong |
 | deadsea | auto: 4 of its tests played on an upright phone (deadsea, deadseapals, deadseashabbos, deadseatouch), 10 pictures looked at; 1 of them sideways too |
 | dealers | self-driving, cruise, test drive by hand: 9, 15; 2026-12-26: cards, tablet, showroom: nothing wrong |
@@ -201,10 +201,10 @@ Suspicion, not reproduced: on a badly overloaded machine the first picture of a 
 | goodfor | auto: 1 of its tests played on an upright phone (goodfor), 0 pictures looked at |
 | guys | auto: 2 of its tests played on an upright phone (guys, guysjobs), 2 pictures looked at |
 | hands | auto: 8 of its tests played on an upright phone (hands, handsgetaway, handskinds, handspad …), 24 pictures looked at; 1 of them sideways too |
-| heist | auto: 1 of its tests played on an upright phone (heist), 20 pictures looked at; 1 of them sideways too |
+| heist | auto: 1 of its tests played on an upright phone (heist), 40 pictures looked at; 1 of them sideways too; 1 sideways with the thumb buttons on |
 | highlife | auto: 7 of its tests played on an upright phone (highlife, highlifeevening, highlifepenthouse, highlifeplaces …), 31 pictures looked at |
 | highwaylook | 2026-12-26: its test: nothing wrong |
-| homes | auto: 1 of its tests played on an upright phone (homes), 12 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| homes | auto: 1 of its tests played on an upright phone (homes), 24 pictures looked at; 1 sideways with the thumb buttons on; its room: every ✋ (up to 12 a room) broken off and tried again |
 | horizon | 12-26, six places on the lap, noon to night, upright: fine |
 | hotel | auto: 3 of its tests played on an upright phone (hotel, hotel2, hotelwake), 32 pictures looked at; 1 of them sideways too; its rooms: every ✋ (up to 12 a room) broken off and tried again |
 | houseitems | auto: 1 of its tests played on an upright phone (houseitems), 6 pictures looked at |
@@ -219,7 +219,7 @@ Suspicion, not reproduced: on a badly overloaded machine the first picture of a 
 | insure | auto: 3 of its tests played on an upright phone (insure, insurespot, insurestop), 0 pictures looked at |
 | interiors | auto: 5 of its tests played on an upright phone (interiors, roomdress, roomlight, roomsign …), 70 pictures looked at; 2 of them sideways too; its rooms: every ✋ (up to 12 a room) broken off and tried again |
 | ipo | auto: 1 of its tests played on an upright phone (ipo), 3 pictures looked at |
-| jerusalem | auto: 6 of its tests played on an upright phone (gonejlm, jerusalem, jlmdo, jlmlook …), 76 pictures looked at |
+| jerusalem | auto: 6 of its tests played on an upright phone (gonejlm, jerusalem, jlmdo, jlmlook …), 84 pictures looked at; 1 sideways with the thumb buttons on |
 | jewels | auto: 5 of its tests played on an upright phone (jewels, jewelscrook, jewelsmoney, jewelsstreet …), 1 pictures looked at |
 | journey | 2026-12-26: story whole, picture by picture upright: 40, 41 |
 | km101 | auto: 1 of its tests played on an upright phone (km101), 0 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
@@ -229,7 +229,7 @@ Suspicion, not reproduced: on a badly overloaded machine the first picture of a 
 | lanes | 2026-12-26: bowling, picture by picture upright: nothing wrong |
 | latelulu | auto: 3 of its tests played on an upright phone (latelinks, latelulu, lateways), 0 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | law | by hand in chases, court and jail on an upright phone, four reloads in the cell (same charges, same bail) + robot: 10, 25 |
-| life | auto: 3 of its tests played on an upright phone (life, life2, life3), 24 pictures looked at; 3 of them sideways too |
+| life | auto: 3 of its tests played on an upright phone (life, life2, life3), 48 pictures looked at; 3 of them sideways too; 3 sideways with the thumb buttons on |
 | looktest | auto: 1 of its tests played on an upright phone (looktest), 1 pictures looked at |
 | lottery | auto: 1 of its tests played on an upright phone (lottery), 5 pictures looked at |
 | lulu | auto: 3 of its tests played on an upright phone (lulu, luluskeleton, newlulu), 5 pictures looked at |
@@ -257,7 +257,7 @@ Suspicion, not reproduced: on a badly overloaded machine the first picture of a 
 | phone | auto: 6 of its tests played on an upright phone (phone, phoneaudit, phonestore, phonestore2 …), 50 pictures looked at |
 | phonestore | auto: 3 of its tests played on an upright phone (phonestore, phonestore2, phonestore3), 20 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
 | pins | auto: 1 of its tests played on an upright phone (pins), 3 pictures looked at |
-| places | auto: 2 of its tests played on an upright phone (places, places2), 24 pictures looked at; 1 of them sideways too |
+| places | auto: 2 of its tests played on an upright phone (places, places2), 45 pictures looked at; 1 of them sideways too; 1 sideways with the thumb buttons on |
 | play | auto: 3 of its tests played on an upright phone (play, playershops, playgate), 31 pictures looked at; 1 of them sideways too |
 | playershops | auto: 1 of its tests played on an upright phone (playershops), 5 pictures looked at; 1 of them sideways too; its room: every ✋ (up to 12 a room) broken off and tried again |
 | power | auto: 2 of its tests played on an upright phone (power, powerjet), 26 pictures looked at |
@@ -273,7 +273,7 @@ Suspicion, not reproduced: on a badly overloaded machine the first picture of a 
 | rides | every vehicle by hand (in, trick, out, in, wreck): played, nothing wrong; 2026-12-26: 42 |
 | roadevents | every event by hand with an ill-timed get-out, crash, chase or call: played, nothing wrong; 2026-12-26: every event, picture by picture: 38 |
 | roadster | by hand, 15 flights at random spots up and down the lap: 21, otherwise nothing wrong |
-| robbery | auto: 1 of its tests played on an upright phone (robbery), 6 pictures looked at; 1 of them sideways too |
+| robbery | auto: 1 of its tests played on an upright phone (robbery), 12 pictures looked at; 1 of them sideways too; 1 sideways with the thumb buttons on |
 | roll | 2026-12-26: its two tests + pictures: nothing wrong |
 | route | asked for spots with and without a warrant: 24 |
 | ruckus | auto: 2 of its tests played on an upright phone (ruckus, ruckustouch), 1 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
@@ -295,18 +295,18 @@ Suspicion, not reproduced: on a badly overloaded machine the first picture of a 
 | telaviv | auto: 1 of its tests played on an upright phone (telaviv), 6 pictures looked at |
 | timessq | auto: 1 of its tests played on an upright phone (timessq), 0 pictures looked at |
 | together | auto: 1 of its tests played on an upright phone (together), 16 pictures looked at |
-| town | auto: 4 of its tests played on an upright phone (town, townlaps, towntraffic, towntraffic2), 28 pictures looked at |
+| town | auto: 4 of its tests played on an upright phone (town, townlaps, towntraffic, towntraffic2), 51 pictures looked at; 1 sideways with the thumb buttons on |
 | trade | 2026-12-26: market, customs, Pinter, picture by picture both ways: nothing wrong |
 | underworld | by hand, jobs both ways: 7 |
 | unstuck | auto: 3 of its tests played on an upright phone (unstuck, unstuck-air, unstuck2), 6 pictures looked at |
 | usables | auto: 1 of its tests played on an upright phone (usables), 2 pictures looked at |
 | useit | auto: 4 of its tests played on an upright phone (useit, useitbus, useitplay, useitplay2), 32 pictures looked at; 2 of them sideways too |
-| vanish | auto: 7 of its tests played on an upright phone (vanish, vanishafter, vanishhands, vanishkeep …), 25 pictures looked at; 1 of them sideways too; its room: every ✋ (up to 12 a room) broken off and tried again |
+| vanish | auto: 7 of its tests played on an upright phone (vanish, vanishafter, vanishhands, vanishkeep …), 39 pictures looked at; 1 of them sideways too; 3 sideways with the thumb buttons on; its room: every ✋ (up to 12 a room) broken off and tried again |
 | wallst | auto: 2 of its tests played on an upright phone (wallst, wallststreet), 0 pictures looked at; its rooms: every ✋ (up to 12 a room) broken off and tried again |
-| weave | auto: 7 of its tests played on an upright phone (weave, weavedark, weavedrive, weavegone …), 35 pictures looked at |
-| whatsnew | auto: 1 of its tests played on an upright phone (whatsnew), 1 pictures looked at |
-| works | auto: 11 of its tests played on an upright phone (works, workspals, workspower, worksride …), 85 pictures looked at; 7 of them sideways too; its room: every ✋ (up to 12 a room) broken off and tried again |
+| weave | auto: 7 of its tests played on an upright phone (weave, weavedark, weavedrive, weavegone …), 74 pictures looked at; 7 sideways with the thumb buttons on |
+| whatsnew | auto: 1 of its tests played on an upright phone (whatsnew), 2 pictures looked at; 1 sideways with the thumb buttons on |
+| works | auto: 11 of its tests played on an upright phone (works, workspals, workspower, worksride …), 148 pictures looked at; 7 of them sideways too; 11 sideways with the thumb buttons on; its room: every ✋ (up to 12 a room) broken off and tried again |
 | world | the map's doors with a warrant: 16; 2026-12-26: title in every size + holiday pictures: nothing wrong |
 | wrecks | 2026-12-26: picture by picture: nothing wrong |
-| yacht | auto: 7 of its tests played on an upright phone (yacht, yachtart, yachtlook, yachtpad …), 3 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
-| yeshiva | auto: 1 of its tests played on an upright phone (yeshiva), 9 pictures looked at; its room: every ✋ (up to 12 a room) broken off and tried again |
+| yacht | auto: 7 of its tests played on an upright phone (yacht, yachtart, yachtlook, yachtpad …), 3 pictures looked at; 2 sideways with the thumb buttons on; its room: every ✋ (up to 12 a room) broken off and tried again |
+| yeshiva | auto: 1 of its tests played on an upright phone (yeshiva), 9 pictures looked at; 1 sideways with the thumb buttons on; its room: every ✋ (up to 12 a room) broken off and tried again |
