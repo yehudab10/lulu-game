@@ -35,6 +35,7 @@ import { icon } from "../../core/icons.js";
 import * as L from "./lines.js";
 import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble, HUSH as SAY_HUSH, clearFor } from "./bubbles.js";
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
+import { openAt, nextOpen } from "../storefronts/hours.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
 import { lungeTick, lungeClear, seeStars } from "./lunge.js";
@@ -2202,7 +2203,7 @@ function interactables() {
         const reg = ctx.interiors && ctx.interiors[dr.id];
         // (walking up to a door: its inside starts loading now, so the step through is short)
         if (reg && reg.warm && Math.hypot(dr.x - p.x, dr.z - p.z) < 22) reg.warm();
-        consider("enter", dr, reg ? `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}` : "🔔 KNOCK", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
+        consider("enter", dr, reg ? doorLabel(dr) : "🔔 KNOCK", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
     }
     if (F.booth) consider("disguise", F.booth, "🥸 DUCK IN — change your look", F.booth.fx, F.booth.fz, 2.2);
     for (const pc of F.parked) {
@@ -2301,7 +2302,7 @@ function doorAhead() {
         const r = doorReach(at, sp.door === true ? null : sp.door, p);
         look(r.x, r.z, sp.r || 2.0, lbl, at.x, at.z);
     }
-    for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}`);
+    for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, doorLabel(dr));
     return best;
 }
 
@@ -2499,8 +2500,14 @@ function doorNo(door) {
     return DOOR_NO[h % DOOR_NO.length];
 }
 // ── doors → the interiors feature ───────────────────────────────────────
+// (the bar and the cheder keep Shabbos and Yom Tov like every shop on the street: the jukebox played and the class sat on Shabbos)
+const RESTS = { bar: "0-6 0-24", school: "0-6 0-24" };
+const rests = door => !!RESTS[door.id] && !openAt(RESTS[door.id]);
+const doorName = door => L.FOOT_DOOR_NAME[door.id] || door.id.toUpperCase();
+const doorLabel = door => { if (!rests(door)) return `🚪 ENTER ${doorName(door)}`; const n = nextOpen(RESTS[door.id]); return `🕐 ${doorName(door)}: CLOSED${n ? " · " + n : ""}`; };
 function enterDoor(door) {
     const reg = ctx.interiors && ctx.interiors[door.id];
+    if (reg && rests(door)) { bubble(F.lulu.obj, pick(["Closed. The lights are off and somebody is having soup.", "Closed! The sign says so. I'll be back."]), 2.6); A.sfxBump(); return; }
     if (!reg) {
         bubble(new THREE.Vector3(door.x, 0.2, door.z), doorNo(door), 3, { own: true });   // (ci/freedom: a reason in the world, per door)
         bubble(F.lulu.obj, pick(["Closed?! On a TUESDAY?", "Ugh. Fine. NEXT.", "Who closes at noon?!"]), 1.8);
