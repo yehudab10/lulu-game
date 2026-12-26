@@ -68,6 +68,9 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 61 | On the coach between the towns everybody sat in the first seat, in each other; in a group one pair of friends in four, on every ride | the seat went by the player's id alone (`coach/index.js › sitters, makeRoom`) | `coachfriends` |
 | 62 | A small phone held sideways: "2 riders" lay across the middle of a message | the messages knew nothing of the middle column (`hud.js › fitHud`) | looked at (667x375) |
 | 63 | With a friend in the group, everything that brings her home (out of prison, Shabbos starting on the road, "I'm stuck", a sweet too many) left her in her car on the highway's first metre | a run with a group on never began at home, a rule from the old party games (`world/depart.js › wantsDeparture`). Found by playing the single-player tests while she is in a group | `friendshome` |
+| 64 | The Parking Challenge with a friend in the group: the course is open (they take turns), but the attendant's booth and its card under Jobs, the only places to unlock it, were gone | the old rule for party games (`onegame/index.js › parkOpen`) | the card looked at |
+| 65 | With a friend in the group the Jobs app was gone from her phone in every town, with the town's shifts in it | it asked whether side jobs are on, and a town switches those off (`phone/apps.js`) | `friendshome` |
+| 66 | …and on the highway, Nearby showed no place up the road (Lookout, Hatzalah station…) and no ringing payphone | the old rule for party games (`openworld/apps.js › roadAhead`) | looked at |
 
 ## Suspicions, not a bug or not reproduced
 - Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.
@@ -77,7 +80,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 
 - **Rests while a friend is in the group, on purpose or left over? For the owner to decide, not changed:** people who come up to talk (`connect/talk.js`), the
   knock at the door (`connect/door.js`), how the street sees her (`react`), the pushers of Coney (`ruckus`, written down), the federal agents (`feds`, written
-  down), the music van of the seasons, "ask inside" at the bakery and the pizza shop (`earn/shifts.js`), Bigshot's fry line and shop (`bigshot`), her tenants' troubles (`landlady`), the
+  down), the music van of the seasons, "ask inside" at the bakery and the pizza shop (`earn/shifts.js`), Bigshot's fry line and shop (`bigshot`), her tenants' troubles (`landlady`),
   the DMV and stops for a suspended license (`dmv`), buying and swapping things for her own rooms (`decor`, `realestate/house.js`: a test says so on purpose), the
   gyms (`ruckus`), the men from the bureau at her door (`phonestore/bureau.js`), airport security (`airport/security.js`).
 

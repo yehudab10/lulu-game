@@ -42,7 +42,7 @@ import * as H from "../../hud.js";
 import { home } from "../world/home.js";
 import { STOPS, N_STOPS } from "../journey/data.js";
 import { storySub } from "../journey/index.js";
-import { partyOn, esc } from "../phone/ui.js";
+import { esc } from "../phone/ui.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { ensureModels } from "../../models.js";
 import { UNLOCK_COST, parkBlock as parkBlockOf } from "../parking/index.js";
@@ -220,11 +220,14 @@ function tuneDinaRange() {
 // lot (features/parking/course.js — the challenge is PLAYED there, on the real lot). On foot, ✋ at the booth: the
 // attendant unlocks it (once, 1,000 💰) and sends her for her car; in the car, pulling into the START box starts it. ──
 const BT = { list: [] };
+// (open beside friends on her own run, like the course itself (features/parking/friends.js: they take turns): with a friend in the group the booth and its
+//  card were gone, the only two places to unlock it)
+const parkOpen = () => solo() || !!(ctx.group && ctx.group.roaming && ctx.G && ctx.G.mode === "cruise");
 const liveBooths = () => (ctx.parking && ctx.parking.debug ? ctx.parking.debug.courses() : []);
 const boothSpot = {
     r: 2.2,
     pos: () => {
-        if (ctx.state !== "footRun" || !solo() || !(ctx.parking && ctx.parking.debug)) return null;
+        if (ctx.state !== "footRun" || !parkOpen() || !(ctx.parking && ctx.parking.debug)) return null;
         const CO = ctx.parking.debug.CO;
         let best = null, bd = 9;
         for (const c of CO.liveCourses()) { const p = CO.boothPoint(c), d = Math.hypot(p.x - ctx.foot.pos.x, p.z - ctx.foot.pos.z); if (d < bd) { bd = d; best = p; } }
@@ -282,7 +285,7 @@ function startParking(via) {
 // ── 📱 the phone (it stays one 3 × 3 screen — no new apps): the 🧳 road trip is the 🗺️ Map app (a stop launches that
 // leg through roadTrip — journey/map.js), the 🅿️ Parking Challenge is a card at the bottom of 💼 Jobs ──
 function parkHtml() {
-    if (partyOn() || !(ctx.parking && ctx.parking.start) || (ctx.region && ctx.region.abroad)) return "";          // (its rest areas are in America)
+    if (!parkOpen() || !(ctx.parking && ctx.parking.start) || (ctx.region && ctx.region.abroad)) return "";          // (its rest areas are in America)
     const s2 = shared.get(), unlocked = parkingUnlocked(), why = parkBlock();
     return `<div class="lp-card lp-park"><span class="lp-av">🅿️</span><span class="lp-tx"><b>Parking Challenge</b><small>${unlocked ? (s2.parkingBestLevel ? `best: level ${s2.parkingBestLevel} of 10` : "ten levels of parallel parking") : "ten levels · tighter spots, cameras, cones… Sasquatch"}</small></span></div>
         ${unlocked ? `<button class="btn lp-row" id="lpPark"${why ? " disabled" : ""}><span class="lp-av">📍</span><span class="lp-tx"><b>Show me the course</b><small>pull into the START box by the attendant</small></span>${why ? "" : '<span class="lp-meta lp-go">Go</span>'}</button>`
