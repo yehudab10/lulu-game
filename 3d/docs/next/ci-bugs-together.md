@@ -65,8 +65,11 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 58 | The driver leaves a town another way than over its line (she catches up with somebody, a game takes her along): her passenger flips in and out of the town on every frame, for good, alone in the seat | the crossing was tried again and again, and each try put off the fallback that brings her along (`openworld/ride.js`) | `rideclash` |
 | 59 | In the passenger seat of a friend's bus, truck or ambulance: nothing to see but its back wall | only the driver's lens stepped back for a big vehicle (`streets/jack.js › fitCamera`) | looked at |
 | 60 | A passenger read "Get out & walk" as soon as the friend stopped, not "Hop out"; "driving a ambulance", "a ice-cream truck" | the driver's own prompt took its place (`foot/index.js`); no "an" (`party/presence.js`) | looked at |
+| 61 | On the coach between the towns everybody sat in the first seat, in each other; in a group one pair of friends in four, on every ride | the seat went by the player's id alone (`coach/index.js › sitters, makeRoom`) | `coachfriends` |
 
 ## Suspicions, not a bug or not reproduced
+- Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.
+- The leader's own random test once showed one friend a whole lap (15,106 m) off from the other two, in Midwood. Not seen again in 25 minutes of the same steps; the random players now print the numbers.
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
 - Two friends who own the same home, with the world-wide registry off: whoever says the earlier date keeps it, on her word. Only then, and the coins come back. Left as it is.
 
