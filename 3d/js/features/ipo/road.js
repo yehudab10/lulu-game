@@ -41,6 +41,10 @@ export async function commission(rt) {
         if (i === 0 && pay(fee)) { R.consultant = 1; emit("ipo:road", { step: "consultant" }); }
         return;
     }
+    if (R.filed) {          // (that shop isn't hers any more: its papers are worth nothing, she starts again)
+        const have = await N.shops(), id = x => String(x || "").replace(/^shop:/, "");
+        if (have.length && !have.some(s => id(s.id) === id(R.ref))) for (const k of Object.keys(R)) delete R[k];
+    }
     if (!R.filed) {
         await say(rt, g, LINES.gHello);
         const sh = await whichShop(rt, g);
@@ -50,6 +54,8 @@ export async function commission(rt) {
         Object.assign(R, { filed: Date.now(), ref: sh.id, kind: sh.k || "kugel" });
         emit("ipo:road", { step: "filed", ref: sh.id });
         await say(rt, g, LINES.gFiled);
+    }
+    if (!R.audit && !R.auditBooked) {          // (its own step: filed and paid, then called away before she had picked one)
         const j = await pick(rt, "auditor", g, LINES.gAuditor, [`Mr. Shpitzer · ${IPO.fees.audit} 💰`, `Yossi, the nephew · ${IPO.fees.friendly} 💰`]);
         R.friendly = j === 1 ? 1 : 0; R.auditBooked = 1;
         return;
@@ -64,8 +70,11 @@ export async function lawyer(rt) {
     const w = WHO.lawyer, R = road();
     if (!R.audit) return say(rt, w, "The audit first. I write about numbers; I don't make them up. Not for this fee.", { emoji: "⚖️" });
     if (R.lawyer) return say(rt, w, "Your prospectus is done. Kessler Brothers, at the Exchange.", { emoji: "⚖️" });
-    const i = await pick(rt, "lawyerPay", w, `${LINES.lHello} (${IPO.fees.lawyer})`, [`Hire him · ${IPO.fees.lawyer} 💰`, "Not now"], { emoji: "⚖️" });
-    if (i !== 0 || !pay(IPO.fees.lawyer)) return;
+    if (!R.lawyerPaid) {          // (paid, then called away before the question: he doesn't charge twice)
+        const i = await pick(rt, "lawyerPay", w, `${LINES.lHello} (${IPO.fees.lawyer})`, [`Hire him · ${IPO.fees.lawyer} 💰`, "Not now"], { emoji: "⚖️" });
+        if (i !== 0 || !pay(IPO.fees.lawyer)) return;
+        R.lawyerPaid = 1;
+    }
     const j = await pick(rt, "risks", w, LINES.lHello, LINES.lOpts, { emoji: "⚖️" });
     R.lawyer = 1; R.risks = j === 1 ? "short" : "truth";
     emit("ipo:road", { step: "lawyer", risks: R.risks });
@@ -78,12 +87,16 @@ export async function audit(rt, ref) {
     if (!R.auditBooked || (ref && R.ref && ref !== R.ref)) return false;
     await say(rt, who, R.friendly ? LINES.aNephew : LINES.aHello, o);
     const fee = R.friendly ? IPO.fees.friendly : IPO.fees.audit;
-    const i = await pick(rt, "auditPay", who, `${fee} coins, before I open the binder.`, [`Pay ${fee}`, "Not now"], o);
-    if (i !== 0 || !pay(fee)) return true;
+    if (!R.auditPaid) {          // (paid, then called away before he was done: he goes on, he doesn't charge twice)
+        const i = await pick(rt, "auditPay", who, `${fee} coins, before I open the binder.`, [`Pay ${fee}`, "Not now"], o);
+        if (i !== 0 || !pay(fee)) return true;
+        R.auditPaid = 1;
+    }
     const b = await N.audit(R.ref);
-    if (!b || !b.ok) { wallet.add(fee); await say(rt, who, LINES.kNo[b && b.why] || LINES.kNo.offline, o); return true; }
+    if (!b || !b.ok) { R.auditPaid = 0; wallet.add(fee); await say(rt, who, LINES.kNo[b && b.why] || LINES.kNo.offline, o); return true; }
     R.lastBooks = b;
     await say(rt, who, LINES.aSheet(b), Object.assign({ sheet: b }, o));
+    if (!b.ready || b.M <= 0) R.auditPaid = 0;          // (that visit is done)
     if (!b.ready) return say(rt, who, LINES.aYoung(IPO.minAge), o).then(() => true);
     if (b.M <= 0) return say(rt, who, LINES.aEmpty, o).then(() => true);
     if (R.friendly) {

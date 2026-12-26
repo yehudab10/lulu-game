@@ -242,10 +242,14 @@ export function stage(text, who = null, opts = {}) {
         n++;
         S.sounds++;
         try { sfxFoley(d.sound, delay); } catch (e) { /* no audio yet */ }
+        // (somebody in the room behind an open card: heard, not drawn — a sleeper's SNORE! burst over the sum she was about to sign for)
+        if (who && !who.nodeType && cardUp()) continue;
         burst(d.burst, who && !who.nodeType ? who : null, opts.el || (who && who.nodeType ? who : null), delay);
     }
     return out;
 }
+
+const cardUp = () => { const e = document.getElementById("screen"); return !!e && !e.classList.contains("hidden"); };
 
 // ── her quarter turn toward the camera (see stage) ──
 const turns = [];

@@ -192,7 +192,8 @@ export async function roleAct(rt, role) {
 
 // ── starting it: from 👯 › Missions (everyone who said yes is in, roles at once) or at the vault ──
 /** The bank's town for a job started out on the road: the one she's in, else her home town (the first exit). */
-function jobTown() { return inTown() ? ctx.town.id : (ctx.town && ctx.town.home) || "midwood"; }
+// (ctx.town.home is { town, exitS }, not a name: from the highway the crew was sent to "[object Object]'s bank", and no town was ever the right one. A town without a bank sends them home too.)
+function jobTown() { const h = ctx.town && ctx.town.home; return inTown() && ctx.town.spot("bank") ? ctx.town.id : (h && h.town) || "midwood"; }
 /** Start a crew job as the LEADER. crew = everyone in it (me first); open = others in the bank can still join (the vault's invitation). */
 function lead(planId, crew, open = false) {
     const L = C.lead = { id: 1 + Math.floor(Math.random() * 1e6), plan: planId, town: jobTown(), ph: "meet", until: now() + (open ? INVITE_S : MEET_S) * 1000, open,

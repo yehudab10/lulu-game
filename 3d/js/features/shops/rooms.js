@@ -14,7 +14,7 @@ import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines, sfx } from "../interiors/fx.js";
-import { ROOMS, STOCK } from "./data.js";
+import { ROOMS, STOCK, KIT } from "./data.js";
 import { wallet } from "../../core/save.js";
 import * as kit from "./kit.js";
 import { shelf, serve } from "./goods.js";
@@ -299,7 +299,7 @@ function doorPos(kind) {
     if (d < 24) { const I = ctx.interiors[DOORS[kind].def.id]; if (I && I.warm) I.warm(); }
     return d < 30 ? sp : null;      // (with its axes: the ✋ reaches across the shopfront — ci/doors)
 }
-const CLOSED_LINES = ["Closed. The chairs are on the tables. The chairs look happy.", "Closed! The sign has the hours. I'll be back. Hungry."];
+const CLOSED_LINES = KIT.shut;
 export function enterShop(kind) {
     const D0 = DOORS[kind], sp = inTown() && ctx.town.spot(D0.spot);
     if (!kit.open(kind)) { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(CLOSED_LINES), 2.6); return false; }

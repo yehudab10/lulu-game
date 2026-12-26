@@ -94,6 +94,8 @@ css("route-line", `
 #rt-line { position:fixed; left:0; right:0; bottom:0; z-index:40; padding:8px 10px calc(10px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none;
   transform:translateY(110%); transition:transform .28s ease-out; }
 #rt-line.on { transform:none; }
+/* (she stands behind it: the stick, JUMP and ROLL do nothing now, and on a phone held sideways the three dishes lay on top of them) */
+body.rt-lunch #stickZone, body.rt-lunch #footPad, body.rt-lunch #touch .pedals, body.rt-lunch #padHint, body.rt-lunch #touchExtra > button { display:none !important; }
 #rt-line .q { display:flex; gap:8px; align-items:flex-end; }
 #rt-line .c { width:58px; height:58px; border-radius:50%; background:#FFF8E1; box-shadow:0 2px 6px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; position:relative; transition:transform .2s; }
 #rt-line .c.front { width:84px; height:84px; transform:translateY(-4px); }

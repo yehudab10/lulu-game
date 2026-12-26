@@ -17,6 +17,7 @@ import { kerbAt } from "../places/out.js";
 import { openCard, cardTick, cardOpen, closeCard, cardFocus } from "./card.js";
 import { canShop } from "./dealer.js";
 import { BLING } from "./data.js";
+import * as kit from "./kit.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const inTown = () => !!(ctx.town && ctx.town.active);
@@ -148,8 +149,8 @@ const spot = {
         const b = baySpot(), p = ctx.foot.pos;
         return b && (b.x - p.x) ** 2 + (b.z - p.z) ** 2 < 30 * 30 ? b.sp : null;        // (with its axes: the ✋ reaches across the bay's front — ci/doors)
     },
-    label: () => "✨ REFAEL'S BLING BAY — HORNS & DECOR",
-    act: () => openBling(),
+    label: () => (kit.open("bling") ? "✨ REFAEL'S BLING BAY — HORNS & DECOR" : `✨ REFAEL'S BLING BAY — ${kit.closedLine("bling")}`),
+    act: () => (kit.shutSay("bling") ? false : openBling()),
 };
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });
 on("town:leave", () => dropDisplay());

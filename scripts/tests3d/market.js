@@ -126,6 +126,10 @@ module.exports = {
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(6);
     const fit = await t.L(`(() => { const c = document.getElementById("screenCard"), r = c.getBoundingClientRect(); return { ok: r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1 }; })()`);
     t.check("…the card fits a phone held sideways (844×390)", fit.ok, JSON.stringify(fit));
+    // (the thing with the longest line made the card taller than the screen, and Done was under its edge)
+    if (await tile("cholent")) { await click("cholent"); await t.frames(8); }
+    const btns = await t.L(`[...document.querySelectorAll("#screenCard .menu .btn")].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim().slice(0, 12), Math.round(r.top), Math.round(r.bottom)]; })`);
+    t.check("…with its buttons on the screen, whatever is picked", btns.length > 0 && btns.every(b => b[2] <= 391), JSON.stringify(btns));
     await t.shot("deli-card-landscape");
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
     await t.tap(1); await t.frames(8);

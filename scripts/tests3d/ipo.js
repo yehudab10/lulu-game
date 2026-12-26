@@ -60,14 +60,25 @@ async function body(t) {
   await g(`(() => { const D = ctx.ipo.debug; D.RD.quiet = true; D.RD.force = { file: 0, auditor: 0, auditPay: 0, lawyerPay: 0, risks: 0, f: 1, rumour: 0, pitch0: 1, pitch1: 1, pitch2: 0, ticker: 0, bell: 0 };
     window.__rt = { say: async () => {}, choose: async () => 0 }; return true; })()`);
   const c0 = await g(`L3.wallet.coins`);
+  // called away in the middle of a talk, after its fee is paid (the police, the app shut: the talk just never ends): next time it goes on
+  // where it was, and nothing is paid twice (the fees are counted at the bell, below). says / picks = how much of the talk she gets
+  const cut = (fn, says, picks) => g(`(async () => { const { RD, RO } = ctx.ipo.debug, was = RD.force, never = () => { window.__hung = true; return new Promise(() => {}); }; let s = ${says}, a = ${picks};
+    window.__hung = false; RD.force = {}; RD.quiet = false; const rt = { say: () => (s-- > 0 ? Promise.resolve() : never()), choose: () => (a-- > 0 ? Promise.resolve(0) : never()) }; RO.${fn};
+    for (let i = 0; i < 100 && !window.__hung; i++) await new Promise(r => setTimeout(r, 50)); RD.force = was; RD.quiet = true; return window.__hung; })()`);
+  // (and the form she filed for a shop she gave up since: Gittel takes a new one, she isn't sent to wait for an auditor there)
+  await g(`(Object.assign(ctx.ipo.debug.RD.S.road, { filed: 1, ref: "lakewood:1:1", auditBooked: 1 }), true)`);
+  await cut("commission(rt)", 9, 1);
+  t.check("called away at Window 3 before she picked an auditor: filed, nobody booked yet", await g(`(R => R.filed > 0 && !R.auditBooked)(ctx.ipo.road())`));
   await g(`ctx.ipo.debug.RO.commission(window.__rt)`);
   let road = await g(`ctx.ipo.road()`);
   t.check(`Window 3: Form G-1 filed for HER shop on the relay (${road.ref}), Mr. Shpitzer booked`, road.filed > 0 && road.ref === REF && road.auditBooked === 1 && !road.friendly);
   t.check("…the auditor isn't at the Exchange: Kessler says papers first", (await g(`ctx.ipo.debug.RO.kessler(window.__rt).then(() => ctx.ipo.road().f == null)`)) === true);
+  await cut(`audit(rt, ${JSON.stringify(REF)})`, 1, 1);
   await g(`ctx.ipo.debug.RO.audit(window.__rt, ${JSON.stringify(REF)})`);
   road = await g(`ctx.ipo.road()`);
   const books = await g(`ctx.ipo.debug.RD.S.road.lastBooks`);
   t.check(`the audit read the RELAY's books: ${books && books.raw} raw, clean ${books && books.M}, ${books && books.age} days old`, road.audit && road.audit.M > 0 && books.age >= 28 && books.sales >= 27, JSON.stringify(books));
+  await cut("lawyer(rt)", 9, 1);
   await g(`ctx.ipo.debug.RO.lawyer(window.__rt)`);
   t.check("Reb Feivel wrote the prospectus (the whole truth)", (await g(`ctx.ipo.road()`)).risks === "truth");
   const r = await g(`ctx.ipo.debug.RO.kessler(window.__rt)`);

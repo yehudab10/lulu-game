@@ -11,15 +11,18 @@ import { NAMES as CIVIC } from "../places/data.js";
 import { TOWNS as HALL } from "../cityhall/data.js";
 import { TOWNS as SHUL } from "../shul/data.js";
 import { REALTORS } from "../realestate/data.js";
+import { holyNow } from "../storefronts/hours.js";
 import { REST } from "../exits/index.js";
 import { NAMES as REST_NAMES } from "../exits/lines.js";
 
 const nm = (o, k = "name") => (o && o[k]) || "";
 
+/** The stores: shut on Shabbos / Yom Tov, and the map says so. */
+const STORES = new Set(["dealer", "bling", "makolet", "clothes", "pizza", "bakery", "realty", "bank", "dent"]);
 /** The town places, per town (id = `${town}:${key}`). */
 function townPlaces(town) {
     const out = [];
-    const add = (key, cat, icon, name, sub, spot = key) => { if (name) out.push({ id: `${town}:${key}`, town, spot, cat, icon, name, sub }); };
+    const add = (key, cat, icon, name, sub, spot = key) => { if (name) out.push({ id: `${town}:${key}`, town, spot, cat, icon, name, get sub() { return STORES.has(key) && holyNow() ? "closed for Shabbos and Yom Tov" : sub; } }); };
     add("dealer", "shops", "🚗", "Uncle Refael's Pre-Loved Cars", "cars · test drives");
     add("bling", "shops", "✨", "Refael's Bling Bay", "horns + car decorations");
     add("makolet", "shops", "🛒", nm(MAKOLET[town]), "pepper spray · the shield · the phone plan");

@@ -262,6 +262,11 @@ module.exports = {
       await t.until(`!!__lulu3d.ctx.community.by && __lulu3d.ctx.community.by.blending`, "✕ → she's in the line, in a navy skirt", 5000);
       await t.frames(40);
       await t.shot("blend");
+      // (held sideways, what she says came to lie on the panel's words)
+      const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20);
+      await g(`(ctx.foot.say(ctx.foot.obj, "Act normal. What do normal people do with their arms?", 6), true)`); await t.frames(30);
+      const bl = await t.L(`(() => { const a = document.querySelector(".cm-blend"), b = [...document.querySelectorAll(".fbub")].find(e => /normal people/.test(e.textContent)); if (!a || !b) return { a: !!a, b: !!b }; const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return { over: Math.round(Math.min(Math.min(p.right, q.right) - Math.max(p.left, q.left), Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top))), p: [p.top, p.bottom], q: [q.top, q.bottom] }; })()`);
+      t.check("📱 sideways: her bubble keeps off the BLEND IN panel", bl.over != null && bl.over <= 0, JSON.stringify(bl)); await t.shot("blend-sideways"); await t.page.setViewportSize(vp); await t.frames(10);
       // fail path: too suspicious → cover blown
       await g(`(${C}.debug.CM.by.blend.sus = 0.97, true)`);
       await t.until(`__ev.some(e => e.startsWith("community:by") && e.includes('"fail"'))`, "a missed beat at 97% suspicion: the menahel blows her cover", 12000);

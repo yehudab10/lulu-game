@@ -208,6 +208,10 @@ module.exports = {
     await t.frames(10);
     s = await S2();
     t.check("daily streak: day 3 → +75 coins", s.streak === 3 && s.dayNum === today && s.totalCoins === coins0 + 75, `streak ${s.streak}, day ${s.dayNum}, coins ${coins0} → ${s.totalCoins}`);
+    // her own midnight: New York (UTC-5), a drive on Monday at 17:00 and on Tuesday at 20:00 are two days running, and one evening is one day
+    const ny = await t.L(`import("./js/features/meta/progress.js").then(P => { const at = (d, h) => P.dayNum(Date.UTC(2026, 10, d, h + 5), 300), S = { dayNum: at(16, 17), streak: 3 };
+      return [P.streakOn(S, at(16, 20)), P.streakOn(S, at(17, 20)), P.streakOn(S, at(18, 9)), P.streakOn({ dayNum: at(16, 20) + 1, streak: 3 }, at(16, 21))]; })`);
+    t.check(`the streak goes by her own days: the same evening 0, the next evening 4, a missed day 1, an old save's evening 0 (${ny})`, ny.join() === "0,4,1,0");
     // (lookpass6: the lesson is hints ON the controls, never a card — and a move she's already making counts at once)
     t.check("first-drive lesson is on (non-modal), no card", await t.game(`ctx.state === "playing" && !ctx.paused && ctx.meta.tutorial`) && !(await t.L(`!!document.querySelector(".meta-tut")`)));
     await t.hold(7, 1);

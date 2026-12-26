@@ -272,6 +272,7 @@ hook("tick", dt => {
     if (W.room) { W.comp.walkOn(null, false, 0); return; }          // (rooms.js has it)
     if (driving()) inCar(dt, p);
     else if (walking()) { onFoot(dt, p); notices(dt, p); }
+    else if (ctx.state === "playPhoto" && W.comp && W.where) W.comp.animal.update(dt);      // (📸 it stays in the picture, where it is: it vanished the moment she took out the camera)
     else hide();
 });
 on("pets:active", () => { const p = activeRaw(); if (!p) drop(); });

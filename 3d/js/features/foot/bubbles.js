@@ -109,6 +109,14 @@ function sign() {
     return signR;
 }
 
+/** 🚨 The chase panel (the cop is after her), on screen: a rising floater starts under it ("a cop's after you" lay across "COP CHASING" on an upright phone, both unreadable). */
+let chaseR = null, chaseAt = -9;
+function chase() {
+    if (clock - chaseAt < 0.5 && clock >= chaseAt) return chaseR;
+    chaseAt = clock; const e = document.querySelector(".foot-chase"), r = e && e.offsetParent ? e.getBoundingClientRect() : null;
+    return chaseR = r && r.height > 0 ? { l: r.left, r: r.right, b: r.bottom } : null;
+}
+
 let frame = 0;
 /** Call every frame from the state that owns the camera. */
 export function updateBubbles(dt, camera) {
@@ -145,7 +153,8 @@ export function updateBubbles(dt, camera) {
         // (never over the road sign at the top — ci/exitsign: a bubble under it is nudged down, the sign never moves; ci/cardoors)
         const S = sign(), bh = b.bh || 40;
         const top = S && x + hw > S.l - 6 && x - hw < S.r + 6 ? S.b + 8 + bh : 60;
-        const sy = Math.max(60, top, (-_v.y * 0.5 + 0.5) * H);
+        const C = b.float ? chase() : null, topC = C && x + hw > C.l - 6 && x - hw < C.r + 6 ? C.b + 8 + bh : 60;
+        const sy = Math.max(60, top, topC, (-_v.y * 0.5 + 0.5) * H);
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
         //  objective line, over the ✋ prompt and the thumbs' buttons. A rising "+1" floater is not a bubble: left alone.)
         const sp = b.float ? null : bubbleSpot(x, sy, hw * 2, bh, 8);
