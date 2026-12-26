@@ -40,10 +40,10 @@ function boardTex(rows, title) {
     g.textAlign = "left"; g.font = "bold 21px sans-serif";
     rows.slice(0, 8).forEach((r, i) => {
         const y = 92 + i * 36;
-        g.fillStyle = "#FFFFFF"; g.fillText(r[0], 28, y);
+        g.fillStyle = "#FFFFFF"; g.fillText(r[0], 28, y, 448 - g.measureText(r[1]).width);          // (a long address never runs into its price)
         g.fillStyle = "#A5D6A7"; g.textAlign = "right"; g.fillText(r[1], 486, y); g.textAlign = "left";
     });
-    if (!rows.length) { g.fillStyle = "#FFFFFF"; g.font = "bold 24px sans-serif"; g.fillText("Everything's sold! Come back tomorrow.", 40, 190); }
+    if (!rows.length) { g.fillStyle = "#FFFFFF"; g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.fillText("Everything's sold!", 256, 180); g.fillText("Come back tomorrow.", 256, 222); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     return t;
 }
