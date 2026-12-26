@@ -1,4 +1,4 @@
-// features/yacht/pad.js — 🚁 the H on the roof, for whoever flies (features/chopper: ctx.chopper.addPad). The same place on all three ships; she
+// features/yacht/pad.js — 🚁 the H on the roof, for whoever flies (features/chopper/cloud.js reads ctx.yacht.pad). The same place on all three ships; she
 // walks to it through the gap in the glass by the wheel. Only her own ship, moored: sailing, towed or somebody else's, there is no pad.
 //
 //   ctx.yacht.pad = { id, town, name,
@@ -8,7 +8,7 @@
 //     arrive()   puts her there (Coney Island has to be up: go there first); the captain has something to say about it. → true / false
 //   }
 // Everything is known without the ship being built: the berth never moves.
-import { ctx, on, emit } from "../../core/ctx.js";
+import { ctx, emit } from "../../core/ctx.js";
 import { ORIGIN } from "../coney/layout.js";
 import { BERTH, L, bare } from "./data.js";
 import { PAD, Y } from "./decks.js";
@@ -31,4 +31,3 @@ export const pad = {
     },
 };
 ctx.yacht.pad = pad;
-on("boot", () => { if (ctx.chopper && ctx.chopper.addPad) ctx.chopper.addPad(pad); });

@@ -49,9 +49,9 @@ export const region = {
     ilTime,
     US_ONLY,
 };
-/** Israel's clock: New York (the device's own clock — the game's world time) + 7 h. */
-export function ilTime(t = Date.now()) {
-    const d = new Date(t + IL.dh * 3600000);
+/** Israel's clock: Jerusalem's real time (features/jerusalem/clock.js); a given moment t, or without that feature: New York + 7 h. */
+export function ilTime(t) {
+    const d = t == null && ctx.il && ctx.il.ilDate ? ctx.il.ilDate() : new Date((t == null ? Date.now() : t) + IL.dh * 3600000);
     const h = d.getHours() + d.getMinutes() / 60, F = ctx.il && ctx.il.IL && ctx.il.IL.force, dow = F && F.day != null ? F.day : d.getDay();
     const sh = IL.shabbos, shabbos = !F && ctx.il && ctx.il.shabbosIL ? ctx.il.shabbosIL() : (dow === 5 && h >= sh.friFrom) || (dow === 6 && h < sh.satTo);
     const m = Math.floor((ctx.il && ctx.il.ilHour ? ctx.il.ilHour() : h) * 60 + 1e-6);
