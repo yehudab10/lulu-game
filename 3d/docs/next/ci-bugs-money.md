@@ -128,6 +128,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 95. A shop's card on a phone's side: the asking price ("Buy · 5 ?") broke in two lines over the thing's name. One line, always (`shops/card.js askFit`; `shoplift`).
 96. Peeking for a safe in a house without a street door of its own threw an error, and nothing was said (`homes/safes.js leadFor`).
 97. JFK's customs walk (weak phones): people without a face or arms stood in the front of the picture. The named ones, however far off, used up the places; the six nearest the lens are always whole now, in every hall with this crowd (`airport/terminal-crowd.js`; `tradewalk`).
+98. The bank job's own line broke right after its bracket, "Crack the vault (" and a hand alone on the next: said without one (`heist/crew.js`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
