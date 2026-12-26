@@ -36,6 +36,10 @@ module.exports = {
       t.check(`${width}×${height}: the belt, GIVE, the hand, the dash and the bug tab too`, Object.values(r).every(Boolean), JSON.stringify(r)); }
     await t.L(`(document.querySelectorAll("[data-nt]").forEach(e => e.remove()), true)`);
     await g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`); await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot"); await look("on foot");
+    // (words over somebody at the edge of the picture: they slid under the camera — every such bubble asks hud.js › bubbleSpot)
+    for (const [width, height] of SIZES) { await t.page.setViewportSize({ width, height }); await t.frames(30);
+      const q = await t.L(`import("./js/hud.js").then(H => { const a = H.bubbleSpot(-50, innerHeight / 2, 180, 40), b = H.bubbleSpot(innerWidth + 50, innerHeight / 2, 180, 40); return [Math.round(a.x - 90), Math.round(innerWidth - b.x - 90)]; })`), m = width > height ? 59 : 8;
+      t.check(`${width}×${height}: words over somebody at either edge keep clear of the camera`, q[0] >= m && q[1] >= m, q.join()); }
     await g(`(ctx.law.arrest(["JAYWALKING"], { skipCinematic: true }), true)`); if (await t.until(`!!document.getElementById("lawCourtBtn") && !document.getElementById("screen").classList.contains("hidden")`, "the cell", 60000)) { await t.frames(10); await look("the cell"); }
   },
 };

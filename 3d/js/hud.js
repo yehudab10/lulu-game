@@ -654,7 +654,7 @@ let bubAt = -1e9, bubRects = [];
 export function hudRects() {
     const now = performance.now();
     if (now - bubAt < 400 && now >= bubAt) return bubRects;
-    bubAt = now; bubRects = [];
+    bubAt = now; bubRects = []; readEdges();
     for (const sel of BUB_SEL) for (const e of document.querySelectorAll(sel)) {
         const r = e.getBoundingClientRect();
         if (!r.width || !r.height) continue;
@@ -664,14 +664,22 @@ export function hudRects() {
     }
     return bubRects;
 }
+/** A real iPhone's edges in px (its camera, held sideways at the left or the right; the home bar): words over somebody's head slid under the camera. */
+const edges = { l: 0, r: 0, t: 0, b: 0 }; let edgeEl = null;
+addEventListener("resize", () => { bubAt = -1e9; });          // (the phone turned: read everything again)
+function readEdges() {
+    if (!edgeEl) { edgeEl = document.createElement("div"); edgeEl.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(edgeEl); }
+    const c = getComputedStyle(edgeEl); edges.t = parseFloat(c.paddingTop) || 0; edges.r = parseFloat(c.paddingRight) || 0; edges.b = parseFloat(c.paddingBottom) || 0; edges.l = parseFloat(c.paddingLeft) || 0;
+}
 /** Keep a bubble (w × h px; x = its centre, y = its BOTTOM edge, where the tail starts) inside the safe area → { x, y }.
  *  A piece of the top band it would sit under pushes it down below that piece; the prompt / the buttons / the line box
  *  push it up; the top wins when there is no room for both. tail: the px its tail hangs under y. */
 export function bubbleSpot(x, y, w, h, tail = 10) {
     const W = innerWidth, Hh = innerHeight, g = 8, hw = Math.min(w / 2, W / 2 - g);
-    x = Math.max(hw + g, Math.min(W - hw - g, x));
-    let top = g, bot = Hh - g - tail;
-    for (const r of hudRects()) {
+    const R = hudRects(), E = edges, lo = hw + Math.max(g, E.l), hi = W - hw - Math.max(g, E.r);
+    x = lo < hi ? Math.max(lo, Math.min(hi, x)) : W / 2;
+    let top = Math.max(g, E.t), bot = Hh - Math.max(g, E.b) - tail;
+    for (const r of R) {
         if (r.right < x - hw - 4 || r.left > x + hw + 4) continue;
         if ((r.top + r.bottom) / 2 < Hh * 0.5) { if (r.bottom + 6 > top && y - h < r.bottom + 6) top = r.bottom + 6; }
         else if (r.top - tail - 4 < bot && y + tail > r.top - 4) bot = r.top - tail - 4;
