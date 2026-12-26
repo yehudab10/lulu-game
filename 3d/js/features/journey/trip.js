@@ -93,6 +93,12 @@ body.tv .hud-chip.jtask { font-size: 22px; padding: 8px 18px; } body.tv #banner 
 .card.jarr .menu .btn#jKeep { white-space: nowrap; flex-wrap: nowrap; }
 /* (the story's last card on a phone's side: its title and its last two buttons were off the card. Wider, its three buttons in one row) */
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) { .card.jarr:has(.epi) { width: min(760px, 94vw); } .jarr .epi { font-size: 13px; line-height: 1.32; padding: 6px 12px; } .jarr .epi b { font-size: 15px; margin-top: 2px; } .card.jarr:has(.epi) .menu { flex-wrap: nowrap; } .card.jarr:has(.epi) .menu .btn#jKeep { width: auto; } }
+/* (a narrow phone: "Keep driving → Avigail's place" ran out of both ends of its button) */
+@media (max-width: 380px) { .card.jarr .menu .btn#jKeep.btn { font-size: 14px; padding: 11px 6px; gap: 5px; } .card.jarr .menu .btn:not(#jKeep) { flex: 1 1 0; padding: 9px 8px; font-size: 15px; } }
+/* (…and a short one: the story's last card lost its title and its last two buttons) */
+@media (max-height: 720px) and (max-width: 560px) { .card.jarr:has(.epi) { padding: 10px 14px; } .jarr:has(.epi) .top.fin { font-size: 23px; white-space: nowrap; } .jarr:has(.epi) .stopname { font-size: 17px; margin: 2px 0; } .jarr .epi { font-size: 12.5px; line-height: 1.3; padding: 5px 10px; margin: 3px 0; } .jarr .epi b { font-size: 14px; margin-top: 2px; }
+  .jarr:has(.epi) .rw { margin: 4px 0; gap: 5px; } .jarr:has(.epi) .pill2 { font-size: 13px; padding: 3px 10px; } .jarr:has(.epi) .pill2.gold { font-size: 16px; } .jarr:has(.epi) .btn.jboon { margin-top: 3px; padding: 5px 12px; }
+  .card.jarr:has(.epi) .menu { margin-top: 7px; gap: 6px; } .card.jarr:has(.epi) .menu .btn:not(#jKeep) { flex: 1 1 0; padding: 9px 8px; font-size: 15px; } }
 @media (max-width: 560px) { .card.jarr .menu .btn#jKeep { font-size: 16px; padding: 11px 10px; } .btn.jboon .em .ic { width: 30px; height: 30px; } }
 @media (prefers-reduced-motion: reduce) { .card.jarr { animation: jarrFade .15s both; } @keyframes jarrFade { from { opacity: 0; } } }
 `);
