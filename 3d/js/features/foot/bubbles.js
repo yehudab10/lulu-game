@@ -4,7 +4,7 @@
 // camera on foot, the wedding set's camera at the chuppah).
 import * as THREE from "three";
 import { css, ctx } from "../../core/ctx.js";
-import { bubbleOk, popSrc, bubbleSpot, tailShift } from "../../hud.js";
+import { bubbleOk, popSrc, bubbleSpot, tailShift, phoneEdges } from "../../hud.js";
 import { stage, fill } from "../../core/showit.js";
 
 css("foot-bubbles", `
@@ -157,8 +157,8 @@ export function updateBubbles(dt, camera) {
         //  (re-measured twice a second — ci/polish5: a first-frame size can be stale, a web font landing late — and the tail's
         //  reach along the edge is measured from it)
         if (!(clock - (b.mt || -9) < 0.5)) { b.mt = clock; b.hw = b.el.offsetWidth / 2; b.bh = b.el.offsetHeight; }
-        const hw = b.hw || 70, m = Math.min(hw + 8, W / 2);
-        const x = Math.max(m, Math.min(W - m, (_v.x * 0.5 + 0.5) * W));
+        const hw = b.hw || 70;
+        const E = phoneEdges(false), x = Math.max(Math.min(hw + Math.max(8, E.l), W / 2), Math.min(W - Math.min(hw + Math.max(8, E.r), W / 2), (_v.x * 0.5 + 0.5) * W));
         // (never over the road sign at the top — ci/exitsign: a bubble under it is nudged down, the sign never moves; ci/cardoors)
         const S = sign(), bh = b.bh || 40;
         const top = S && x + hw > S.l - 6 && x - hw < S.r + 6 ? S.b + 8 + bh : 60;
