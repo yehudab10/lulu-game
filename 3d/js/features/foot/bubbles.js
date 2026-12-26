@@ -129,6 +129,8 @@ function news() {
 }
 
 let frame = 0;
+/** A line the calm budget keeps off the screen: it takes no room either (nobody sees it, and it pushed the others about). */
+const quiet = b => b.el.classList.contains("calm-off");
 /** Call every frame from the state that owns the camera. */
 export function updateBubbles(dt, camera) {
     clock += dt; frame++;
@@ -172,7 +174,7 @@ export function updateBubbles(dt, camera) {
             let go = 0;
             for (let j = live.length - 1; j > i; j--) {
                 const o = live[j];
-                if (!o.float || o.pf !== frame || Math.abs(o.px - x) > o.phw + hw + 4) continue;
+                if (!o.float || o.pf !== frame || quiet(o) || Math.abs(o.px - x) > o.phw + hw + 4) continue;
                 if (o.py > sy + go - bh - 2 && o.py - o.pbh < sy + go + 2) { const up = o.py - o.pbh - 4, lim = Math.max(60, top, topC, ...news().filter(T => x + hw > T.l - 4 && x - hw < T.r + 4).map(T => T.b + 6 + bh)); go = (up >= lim ? up : o.py + bh + 4) - sy; }
             }
             b.up = b.up == null ? go : b.up + (go - b.up) * Math.min(1, dt * 12);
@@ -189,16 +191,20 @@ export function updateBubbles(dt, camera) {
                 moved = false;
                 for (let j = live.length - 1; j > i; j--) {
                     const o = live[j];
-                    if (o.float || o.pf !== frame || Math.abs(o.px - bx) > o.phw + hw + 4) continue;
+                    if (o.float || o.pf !== frame || quiet(o) || o.lost || Math.abs(o.px - bx) > o.phw + hw + 4) continue;
                     if (o.py > y0 - up - bh - 6 && o.py - o.pbh < y0 - up + 6) { up = y0 - (o.py - o.pbh - 8); moved = true; hit = o; }
                 }
             }
-            // (a banner, a sign or the hearts are up there: beside the newer line, on whichever side there's room. It lay across "ROBBERY FOILED! +180")
-            if (up > 0 && hit && sp && bubbleSpot(bx, y0 - up, hw * 2, bh, 8).y > y0 - up + 2) {
-                const w = hit.phw + hw + 6, to = [hit.px - w, hit.px + w].filter(q => q - hw > 8 && q + hw < W - 8 && Math.abs(bubbleSpot(q, y0, hw * 2, bh, 8).y - y0) < 2).sort((p, q) => Math.abs(p - bx) - Math.abs(q - bx))[0];
-                if (to != null) { aside = to - bx; up = 0; }
+            // (a banner, a sign, the hearts or the edge is up there: beside the newer lines, wherever there's room. It lay across "ROBBERY FOILED! +180")
+            let lost = false;
+            if (up > 0 && hit && sp && (y0 - up - bh < 50 || bubbleSpot(bx, y0 - up, hw * 2, bh, 8).y > y0 - up + 2)) {
+                const newer = live.filter((o, j) => j > i && !o.float && o.pf === frame && !quiet(o) && !o.lost), low = q => bubbleSpot(q, y0, hw * 2, bh, 8).y;
+                const free = q => { if (q - hw <= 8 || q + hw >= W - 8) return false; const v = low(q); return Math.abs(v - y0) < 26 && !newer.some(o => Math.abs(o.px - q) < o.phw + hw + 2 && o.py > v - bh - 4 && o.py - o.pbh < v + 4); };
+                const to = newer.flatMap(o => [o.px - o.phw - hw - 6, o.px + o.phw + hw + 6]).filter(free).sort((p, q) => Math.abs(p - bx) - Math.abs(q - bx))[0];
+                if (to != null) { aside = to - bx; up = y0 - low(to); }          // (a little lower there when the 📱 is just over it)
+                else if (y0 - up - bh < 50) { up = 0; lost = true; }          // (no room anywhere: it waits unseen till the newer one is gone, half a line under another reads as neither)
             }
-            if (y0 - up - bh < 50) up = 0;          // (no room up there: as it was)
+            if (lost !== !!b.lost) { b.lost = lost; b.el.style.visibility = lost ? "hidden" : ""; }
             b.aside = b.aside == null ? aside : b.aside + (aside - b.aside) * Math.min(1, dt * 12);
             if (Math.abs(b.aside - aside) < 0.5) b.aside = aside;
             b.up = b.up == null ? up : b.up + (up - b.up) * Math.min(1, dt * 12);

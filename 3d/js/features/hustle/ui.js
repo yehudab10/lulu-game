@@ -59,6 +59,9 @@ body.tv .hs-job { margin-top: calc(3vh + 8px); }     /* TV: the trip bar sits lo
 /* the radio's card steps aside while a card is up at the top (they sat on each other on a phone held sideways) */
 body:has(#banner.compact:not(.hidden)) .hs-radio:not(.gone) { opacity: 0; }
 
+/* …and while it's up the small words under the round buttons do (the station's name, the 📱 key): they showed through it, and it says both itself */
+body:has(.hs-radio:not(.gone):not(.off):not(.squeezed)) :is(#radioBtn .rb-nm, #phoneBtn .lp-key) { visibility: hidden; }
+
 /* 📻 the radio ticker: a small card under the pause button, short-lived */
 .hs-radio { max-width: min(320px, 34vw); background: rgba(20,16,32,.74); color: #fff; border-radius: 14px; padding: 6px 11px 7px; text-align: left;
   font-weight: 600; font-size: 12.5px; line-height: 1.28; box-shadow: 0 3px 12px rgba(0,0,0,.25); cursor: pointer; border-left: 3px solid var(--acc, #FF80AB);
