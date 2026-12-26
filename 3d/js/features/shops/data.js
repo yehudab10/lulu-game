@@ -236,6 +236,8 @@ export const KIT = {
         dealer: { all: "0-6 0-24" },
         bling: { all: "0-6 0-24" },
         clothes: { all: "0-6 0-24" },
+        lanes: { all: "0-6 0-24" },
+        careers: { all: "0-6 0-24" },       // (a job's own shopfront: the herring shop, the Shmooze, the Kvell Method)
     },
     // what she says at a door that's shut
     shut: ["Closed. The chairs are on the tables. The chairs look happy.", "Closed! The sign has the hours. I'll be back. Hungry."],

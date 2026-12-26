@@ -5,7 +5,7 @@ const S = require("../lib/doorsweep.js");
 const WEEKDAY = "2026-11-18T12:00", SHABBOS = "2026-11-21T12:00", YOMTOV = "2026-09-12T12:00";
 const DOORS = [["bank", "SAVINGS", "bank"], ["realty", "REALTY", "realty"], ["clothes", "ADORE", "clothesShop"], ["dealer", "REFAEL'S —", null], ["bling", "BLING BAY", null]];
 module.exports = {
-  name: "shabbosshut", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=world,town,life,atmos,seasons,storefronts,foot,homes,interiors,places,shops,clothes,garage,realestate,bank,heist,law,phone,pins,together,useit,cars",
+  name: "shabbosshut", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=world,town,life,atmos,seasons,storefronts,foot,homes,interiors,places,shops,lanes,careers,clothes,garage,realestate,bank,heist,law,phone,pins,together,useit,cars",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game, coins = () => g(`L3.wallet.coins`), setDate = iso => t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate(${JSON.stringify(iso)}), true))`).then(() => t.frames(20));
@@ -22,6 +22,9 @@ module.exports = {
       }
       await at("dealer"); await t.frames(30); t.check(`${day}: Uncle Refael is home, his cars just stand there`, await g(`!ctx.shops.debug.dealer.D.refael`) && !await spot("💰"));
     }
+    // the shopfronts features have taken over: the bowling alley, a job's own shop. The door says so in words, and she stays outside
+    const FRONTS = [["LANES", "lanes"], ["SHMOOZE", "storefront"], ["SHPILKIS", "storefront"]], front = async rx => { const f = await g(`(() => { const C = ctx.storefronts.debug.F.claims; for (const f of ctx.storefronts.fronts()) { const c = C.get(f.id); if (c && String(c.label).includes("${rx}")) return { x: f.door.x + f.nx * 1.2, z: f.door.z + f.nz * 1.2, nx: f.nx, nz: f.nz, l: c.label }; } return null; })()`); if (f) await S.standAt(t, f.x, f.z, -f.nx, -f.nz, 30); return f; };
+    for (const [rx] of FRONTS) { const f = await front(rx); await spot(rx); await g(`(window.__sp && __sp.act(), true)`); await t.frames(20); t.check(`Yom Tov, ${rx}: shut, in words, and she stays outside`, f && typeof f.l === "string" && /CLOSED/.test(f.l) && !/=>/.test(f.l) && await g(`ctx.state`) === "footRun", f && f.l); await g(`(window.__sp = null, true)`); }
     await setDate(WEEKDAY);
     for (const [key, name, room] of DOORS) {
       await at(key); const l = await spot(name); await g(`(window.__sp && __sp.act(), true)`);
@@ -29,6 +32,7 @@ module.exports = {
       t.check(`Wednesday, ${key}: open`, ok && !/CLOSED/.test(l) && !/closed/.test(await sub(key)), l); await g(`(window.__sp = null, true)`);
       if (room) { await g(`(__interiors.room.leave(), true)`); await S.waitFor(t, `L3.state === "footRun"`, 600); await t.frames(10); } else await closeUp();
     }
+    for (const [rx, room] of FRONTS) { const f = await front(rx); await spot(rx); await g(`(window.__sp && __sp.act(), true)`); t.check(`Wednesday, ${rx}: open`, f && !/CLOSED/.test(f.l) && await S.waitFor(t, `L3.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "${room}"`, 900), f && f.l); await g(`(window.__sp = null, __interiors.room && __interiors.room.leave(), true)`); await S.waitFor(t, `L3.state === "footRun"`, 600); await t.frames(10); }
     // somebody inside when it comes in: she finishes, and walks out
     await at("bank"); await spot("SAVINGS"); await g(`(__sp.act(), true)`); await S.waitFor(t, `L3.state === "interior" && __interiors.room && __interiors.room.ready`, 900); await setDate(SHABBOS); await t.frames(60);
     t.check("Shabbos comes in while she's at the bank: she's still there", await g(`L3.state === "interior" && !__interiors.room.leaving`)); await g(`(() => { const r = __interiors.room, h = r.hots.find(q => q.id === "lolly"); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return 1; })()`); await S.clearDialog(t); await t.until(`!(__interiors.room && __interiors.room.busy)`, "the lollipop", 20000);
