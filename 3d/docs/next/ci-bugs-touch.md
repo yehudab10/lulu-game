@@ -30,6 +30,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 20. Upright, a room's sign lost the end of a long line ("a TV nobody should …"): and so did a city's welcome ("everything costs mor…"): they may take a second line (`style3d.css › #tripLabel.room .xs-sub`; five rooms looked at at 375x667).
 21. The Tushla dealer on a small phone sideways: "Test drive to the Lookou" was cut at both ends (`dealers/config.js`; looked at in `dealersui` at 667x375).
 22. A phone sideways while driving: the badges of tucked-away messages sat right on the 📻 button, so a tap for the next station opened a message instead. The line only knew about the hearts, ❚❚ and 📱 (`hud.js`, four lists). Test `radiobadge` (new).
+23. The Apps workshop on the phone: scrolled text peeked out in a strip above the Try · Steps · Pip · Book tabs (`apps/workshop.js`; check in `appsbuild`). My own `courtphone` check depended on luck (one trial in ten is a mistrial, without a verdict): it always gets a witness and a fine now.
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.

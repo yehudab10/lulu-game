@@ -7,6 +7,7 @@ module.exports = {
     const g = t.game; await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.frames(8); await g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`);
     if (!await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot")) return; await t.page.touchscreen.tap(190, 250); await t.frames(4);
     t.check("a thumb points at a button on the street", await t.L(`import("./js/core/coach.js").then(c => c.coachOn("tJump", "tap"))`)); await t.frames(2);
+    await g(`(ctx.law._dbg.FORCE.event = "avigail", ctx.law._dbg.FORCE.verdict = "fine", true)`);          // (a witness, so the jury has a mood; and no mistrial: that has no verdict)
     await g(`(ctx.law.arrest(["JAYWALKING"], { skipCinematic: true }), true)`); await t.until(`__lulu3d.state !== "footRun"`, "taken away", 9000); await t.frames(4);
     t.check("…and is gone once she's taken away", await t.L(`import("./js/core/coach.js").then(c => c.coachState() === null)`));
     const over = () => t.L(`(() => { const m = document.querySelector("#lawUI .law-meter"), c = document.querySelector("#lawUI .law-cap"); if (!m || !c || m.classList.contains("hidden") || c.classList.contains("hidden") || c.classList.contains("gone")) return null; const a = m.getBoundingClientRect(), b = c.getBoundingClientRect(); return { say: c.textContent.slice(0, 30), x: Math.round(Math.min(a.right, b.right) - Math.max(a.left, b.left)), y: Math.round(Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)), end: Math.round(b.bottom) }; })()`);
