@@ -180,6 +180,7 @@ module.exports = {
         await t.frames(40);
         const L = await layout();
         t.check(`${v}: ${id} — the stick gone, ✕ there`, L.stick === false && L.away === true, JSON.stringify(L));
+        if (id === "dance0" && v === "up") { const q = await t.L(`(() => { const r = s => document.querySelector(s).getBoundingClientRect(), a = r("#tx_arcAway"), l = r("#arcArrows .l"); return [Math.round(a.top), Math.round(l.bottom), innerHeight]; })()`); t.check("up: dance0 — ✕ in the bottom corner, far from where a thumb taps \"left\" (it stood right under the arrow: she walked out of the dance)", q[0] - q[1] > 150 && q[0] > q[2] * 0.8, JSON.stringify(q)); }
         if (id === "hoops0") hoopCheck(v, await g(`JSON.stringify(${D}.hoopFrame("hoops0"))`));
         await t.shot(`${id}-${v}`);
         await tapEl("#tx_arcAway");
