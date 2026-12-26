@@ -938,7 +938,7 @@ function placeLine(line, trip) {
     if (trip) trip.style.top = W > H ? "" : Math.round(free) + "px";      // (the room's plaque steps off the signs by itself — dockSign: following the line it lay on Lulu's head in the Loft)
     // (the trip bar outranks everything that's on — the Shabbos countdown, a story leg: the badges go right under it)
     if (OB.tripWins && trip && shownEl(trip)) { const r = trip.getBoundingClientRect(), down = SG.dockXY && SG.dockXY[1] > 10;
-        const pl = room && el.tripLabel ? el.tripLabel.getBoundingClientRect() : null;
+        const pl = room && el.tripLabel && !SG.quiet ? el.tripLabel.getBoundingClientRect() : null;
         line.style.top = Math.round(pl && pl.height ? Math.max(top, pl.bottom + 6) : down ? r.top : r.bottom + 6) + "px"; }      // (down: a room's plaque that stepped under the room's own sign left the top free; the 🚨 lay in the middle of its name)
 }
 /** A long objective shrinks a little (to 78 %), then wraps — never cut off with "…". */

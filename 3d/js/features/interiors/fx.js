@@ -451,10 +451,10 @@ export class Bubbles {
             const groups = [[hudCorners(), 30], [mine, 24], [body, 6], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
             const olds = []; for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b && q.at !== own) olds.push(q.rect); }
             groups.push([olds, 6]);
-            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 ? 50 : 0); }
+            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 && ox > 0.015 && oy > 0.015 ? 50 : 0); }
                 // (rule 1, before everything: the whole bubble on screen — a speaker high in the frame never pushes it off the top)
                 if (ax - halfW < -0.98 || ax + halfW > 0.98 || ay + halfH > 0.97 || ay - halfH < -0.97) c += 1000;
-                return c; };      // (any HUD overlap at all: out)
+                return c; };      // (any HUD overlap at all: out — the boxes carry a margin of 0.02: that may touch)
             // stays BY its speaker: sideways ≤ 0.5 m (its tail still on them), up ≤ one bubble height, down a little
             const mx = Math.min(halfW * 0.5, 0.5 / hw);
             let best = { dx: baseX, dy: base, cost: cost(cx + baseX, cy + base) };
