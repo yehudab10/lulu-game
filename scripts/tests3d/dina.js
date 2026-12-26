@@ -54,7 +54,7 @@ module.exports = {
 
     // ── the school bus ── ("Tap a sister": the girl herself is a tap too, above her card)
     const girl = await t.L(`(() => { const r = document.querySelector(".ds-girls").getBoundingClientRect(); return { x: r.x + r.width * 0.75, y: r.y + r.height * 0.6 }; })()`);
-    await t.page.mouse.click(girl.x, girl.y);
+    await t.page.mouse.click(girl.x, girl.y); await t.page.mouse.move(2, 2);          // (and out of the way: it would lie on a sticker later)
     if (!await t.until(`__lulu3d.state === "dinaBus"`, "a tap on Dina starts the bus intro")) return;
     t.check("a tap on Dina starts the bus intro", true);
     const busAt = async (sec, shot) => { await t.until(`__lulu3d.ctx.dina.debug.bus.t > ${sec}`, "bus intro reaches " + sec + " s"); await t.shot(shot); };
