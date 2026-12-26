@@ -22,7 +22,7 @@ module.exports = {
       await t.L(`(import("./js/core/dialog.js").then(d => d.closeDialog()), true)`); await t.frames(6);
     }
     // B on a controller takes the way out, however it is worded; it never picks an answer that decides something
-    for (const [opts, want] of [[["What's for sale?", "💬 Just saying hi"], 1], [["Work here", "Not yet"], 1], [["A coffee", "Tea", "Nothing, thanks"], 2], [["Just saying hi", "What's for sale?"], null], [["Tell him", "Tell nobody"], null]]) {
+    for (const [opts, want] of [[["What's for sale?", "💬 Just saying hi"], 1], [["Work here", "Not yet"], 1], [["A coffee", "Tea", "Nothing, thanks"], 2], [["Just saying hi", "What's for sale?"], null], [["Tell him", "Tell nobody"], null], [["Play a hand", "Stand up"], 1], [["Take him along", "Leave him there"], null]]) {
       await t.L(`(import("./js/core/dialog.js").then(d => { window.__dl = null; d.choose("Malka", "Nu?", ${JSON.stringify(opts)}).then(r => { window.__dl = r; }); }), true)`);
       await t.until(`document.querySelectorAll("#dialog.open .opt").length === ${opts.length} && [...document.querySelectorAll("#dialog .opt")].every(e => e.style.visibility === "visible")`, "the answers are there", 20000); await t.frames(4); await t.tap(1); await t.frames(12);
       const got = await t.L("window.__dl"); t.check(`B at "${opts.join(" / ")}": ${want == null ? "she still chooses" : opts[want]}`, got === want, String(got));

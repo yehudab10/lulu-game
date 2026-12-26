@@ -595,7 +595,7 @@ export function dialogUpdate(dt, P) {
  *  player's back button does what it says instead of nothing. A question with no such answer still waits for a pick. */
 const CANCEL = /^[^\p{L}]*(not now|not today|never ?mind|maybe later|no,? thanks|just looking|stay a bit|leave it|cancel|nah\b|no$|back$)/iu;
 /** …and the soft ways out ("Just saying hi", "Not yet", "Later", "Nothing"): only as the LAST answer, where they are the way out — B did nothing there. */
-const SOFT = /^[^\p{L}]*(just (saying hi|saying hello|chatting|chat|look|listening|talking|browsing|passing|visiting|resting|sit)\b|not (yet|tonight|for me|this time|really)\b|later\b|nothing\b|no,? thank you|let me think|(good)?bye\b|see you\b)/iu;
+const SOFT = /^[^\p{L}]*(just (saying hi|saying hello|chatting|chat|look|listening|talking|browsing|passing|visiting|resting|sit)\b|not (yet|tonight|for me|this time|really)\b|later\b|nothing\b|no,? thank you|let me think|(good)?bye\b|see you\b|(stand|get) up$|step (back|away|down)$|walk (away|on|off|out)$|go (back|home)$|(leave|done|enough|stop|that's all|that's it)[.!]?$)/iu;
 function cancelIndex(options) {
     const word = i => String(options[i]).replace(/<[^>]*>/g, "").trim();
     for (let i = options.length - 1; i >= 0; i--) { const o = word(i); if (/^(✖|‹|❌)/u.test(o) || CANCEL.test(o)) return i; }
