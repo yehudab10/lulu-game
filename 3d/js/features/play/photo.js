@@ -25,6 +25,7 @@ import { SAVE, saveSoon, sfx, stat, ALBUM_MAX, lift, clamp } from "./common.js";
 import { FILTERS, FRAMES, filterCss, applyMatrix, drawOverlay, compositeOverlay } from "./frames.js";
 import { poseTarget, posesFor, setPose, updatePose, clearPose } from "./poses.js";
 import { SEE } from "../../core/seethrough.js";
+import { current } from "../interiors/engine.js";
 
 const PH = {
     on: false, saved: null, t: 0, lock: 0,
@@ -206,12 +207,25 @@ function initCamera(cam) {
     PH.lookFrom.copy(cam.position).addScaledVector(_dir, _v.length());
 }
 hook("prerender", () => { if (PH.on && PH.saved) SEE.set(PH.saved.camObj.position, PH.target); });      // (the camera rig, which isn't holding the lens now, turns it off every frame)
+/** In a room the lens stops at the walls, as it does while she walks about in it: turned round, it stood behind one and the picture was a
+ *  bare wall. (Not in a room with a fixed lens or in the middle of a game in it: those pictures are taken from outside the box.) */
+const _t = new THREE.Vector3();
+function wallStop(pos, T) {
+    const r = PH.saved.state === "interior" ? current() : null;
+    if (!r || r.disposed || !r.camClip || !r.orbitOn()) return;
+    _t.set(T.x, Math.max(T.y, (r.lulu ? r.lulu.obj.position.y : 0) + 1.3), T.z); _dir.subVectors(pos, _t);
+    const D = _dir.length(); if (D < 0.6) return;
+    _dir.divideScalar(D);
+    const c = r.camClip(_t, _dir.x, _dir.y, _dir.z, D), d = Math.max(0.5, typeof c === "number" ? c : c.d);
+    if (d < D) pos.copy(_t).addScaledVector(_dir, d);
+}
 function applyCamera() {
     const cam = PH.saved.camObj, T = PH.target;
     const cp = Math.cos(PH.pitch);
     cam.position.set(T.x + Math.sin(PH.yaw) * cp * PH.dist, T.y + PH.rise + Math.sin(PH.pitch) * PH.dist, T.z + Math.cos(PH.yaw) * cp * PH.dist);
     // (never lower than the hem of her skirt, wherever she stands: up on steps, a terrace or a deck the lens sank to her feet)
     cam.position.y = Math.max(cam.position.y, 0.22, PH.poseKind === "foot" ? T.y - 1.0 + HEM : 0);
+    wallStop(cam.position, T);
     // glide from where the game camera was looking onto the subject
     const e = Math.min(1, PH.t / 0.45), k = e * e * (3 - 2 * e);
     PH.look.set(T.x, T.y + PH.rise, T.z).lerp(PH.lookFrom, 1 - k);

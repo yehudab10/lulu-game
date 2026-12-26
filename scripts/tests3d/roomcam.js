@@ -11,7 +11,7 @@ const DATE = "2026-12-05";
 module.exports = {
   name: "roomcam",
   viewport: { width: 844, height: 390 },
-  query: `&enable=world,foot,town,decor,homes,interiors,airport&talkcam=0`,
+  query: `&enable=world,foot,town,decor,homes,interiors,airport,play&talkcam=0`,
   save2d: { totalCoins: 500 },
   async run(t) {
     const g = t.game, L = t.L;
@@ -110,6 +110,17 @@ module.exports = {
         await g(`(__interiors.room.active = null, 1)`); await t.frames(4);
       }
       t.check("…nor while she uses something with her back to the wall", used > 0 && !stuck.length, `${used} places; ${stuck.join(", ")}`);
+      // (📸 turned round in a room, the photo's lens went through the wall: a picture of the back of it)
+      await put(0, 0, 0); await t.frames(20);
+      const out = []; let shotsN = 0;
+      if (await g(`!!ctx.play && ctx.play.openPhoto("test")`)) {
+        for (let k = 0; k < 12; k++) {
+          await g(`(() => { const s = ctx.play.photo.state; s.t = 2; s.yaw = ${k} * Math.PI / 6; s.pitch = 0.25; s.dist = 12; return 1; })()`); await t.frames(3); shotsN++;
+          const q = await g(`(() => { const r = __interiors.room, B = r.bounds, p = r.set.camera.position; return [p.x, p.z, p.x > B.x0 - 0.7 && p.x < B.x1 + 0.7 && p.z > B.z0 - 0.7 && p.z < B.z1 + 0.7]; })()`); if (!q[2]) out.push(`${k}: ${q[0].toFixed(1)}/${q[1].toFixed(1)}`);
+        }
+        await g(`(ctx.play.photo.close(), 1)`); await t.frames(10);
+      }
+      t.check("📸 in a room: the lens stays inside its walls, whichever way she's turned", shotsN === 12 && !out.length, `${shotsN} looks; ${out.join(", ")}`);
       await g(`(window.__interiors.room.leave(), true)`);
       await t.frames(60);
     });

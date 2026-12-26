@@ -80,6 +80,7 @@ that doesn't exist in the running game, events nobody sends.
 69. **The lookalike took her 90 coins twice:** hired to be the man, and the police or the title in the middle: her coins were gone and he wanted them again. He remembers being paid now. The same for the 90 he gets to stay. And a neighbor went on asking for his ladder over her handcuffs. Test `missinglook2`.
 70. **"🌶️ No pepper spray!" in red when she put her fists up or hit:** if the other one walked off, or her fists came down, just as the finger touched the button, the tap went to the pepper spray (with some in her pocket it sprayed). That tap is the fists' now. Test `ruckustouch`. (The test `ruckus` was red on main since the traffic of Midwood was put right: a patrol car now passes just as she hits somebody, and she is arrested in the middle of the test, as she should be. The test keeps the police away now, as the crime tests do.)
 71. **One brown screen for as long as somebody talked:** in any room, using something with her back to a wall (the chair in the tea shop on Kings Highway), the camera turned to have the thing before her, into the wall and her own head, and stayed there till the last tap. It goes round to where there's room now. Test `roomcam`.
+72. **📸 in a shop or at home: turn the picture round and there was only the back of a wall** (3 of 12 pictures in six rooms). The lens stops at the walls now, as it does while she walks about in there. Test `roomcam`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
