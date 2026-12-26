@@ -286,7 +286,8 @@ try {
         w = await post3("/shops/wbuy", { ...Z, id: shop.X, slot: 0, p: 33 });
         check("a kugel shop can't buy pans wholesale (her kind doesn't sell them)", w.j && w.j.ok === false && w.j.why === "kind", JSON.stringify(w.j));
         const tillX0 = (await post3("/shops/hello", X)).j.till;
-        w = await post3("/shops/wbuy", { ...Y, id: shop.X, slot: 0, p: 33 });
+        w = await post3("/shops/wbuy", { ...Y, id: shop.X, slot: 0, p: 33, rid: "test-box-1" });
+        { const again = await post3("/shops/wbuy", { ...Y, id: shop.X, slot: 0, p: 33, rid: "test-box-1" }); check("📦 a box asked for again with the same number → the same answer", w.j.ok && JSON.stringify(again.j) === JSON.stringify(w.j), JSON.stringify([w.j, again.j])); }
         check("Y (a handy shop) buys a box: 6 pans, 198", w.j && w.j.ok === true && w.j.n === 6 && w.j.total === 198 && w.j.g === "pan", JSON.stringify(w.j));
         check("…X's till: 85 % (168)", (await post3("/shops/hello", X)).j.till === tillX0 + 168);
         w = await post3("/shops/wbuy", { ...Y, id: shop.X, slot: 1, p: 33 });

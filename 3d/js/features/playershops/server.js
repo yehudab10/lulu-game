@@ -170,7 +170,7 @@ export async function wsell(id, list) { if (!SV.on || !(SV.cfg && SV.cfg.ws)) re
     const v = await view(id), key = l => l.map(b => `${b.s}:${b.g}:${b.n}`).sort().join(); return v && v.ok && Array.isArray(v.ws) && key(v.ws) === key(list) ? { ok: true } : { ok: false, why: "offline" };
 } }
 /** 📦 buy a whole wholesale box from another's shop → { ok, why, g, n, st, p, total } */
-export async function wbuy(id, slot, p) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await req("/shops/wbuy", { id: wire(id), slot, p }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; } catch (e) { return { ok: false, why: "offline" }; } }
+export async function wbuy(id, slot, p) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await sure("/shops/wbuy", { id: wire(id), slot, p }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; } catch (e) { return { ok: false, why: "offline" }; } }
 export async function thumb(id) { try { const r = await req("/shops/thumb", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 export async function report(id) { try { const r = await req("/shops/report", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 export async function rename(id, name) { try { const r = await req("/shops/name", { id: wire(id), name }); return r.j || { ok: false }; } catch (e) { return { ok: false, why: "offline" }; } }

@@ -138,10 +138,10 @@ export function createShops(q, opts = {}) {
     if (method !== "POST") return { status: 404, body: { error: "not found" } };
     const pid = await auth(body);
     if (!pid) return { status: 403, body: { error: "who are you" } };
-    // (optional, as on /stocks/*: a buy / collect that carries a request number and is asked again, because the answer got lost on
+    // (optional, as on /stocks/*: a buy / wbuy / collect that carries a request number and is asked again, because the answer got lost on
     //  the way, gets the first answer and moves nothing a second time. Only what went through is kept, in memory: a few numbers for
     //  ten minutes. Without a number everything is as before; "rid: 1" in /shops/config tells a client that it may ask again)
-    const rid = (path === "/shops/buy" || path === "/shops/collect") && RID_RE.test(String(body.rid || "")) ? `${pid}:${path}:${body.rid}` : "";
+    const rid = (path === "/shops/buy" || path === "/shops/wbuy" || path === "/shops/collect") && RID_RE.test(String(body.rid || "")) ? `${pid}:${path}:${body.rid}` : "";
     if (rid && rids.has(rid)) { const m = rids.get(rid); if (now - m.at < RID_KEEP) return m.res; rids.delete(rid); }
     const once = (res) => { if (rid) { rids.set(rid, { at: now, res }); for (const [k, v] of rids) { if (rids.size <= RIDS && now - v.at < RID_KEEP) break; rids.delete(k); } } return res; };
     if (!rate("p:" + pid, cfg.writeGapMs, now) || !rate("i:" + ip, cfg.ipGapMs, now)) return { status: 429, body: { ok: false, why: "rate" } };
@@ -226,7 +226,7 @@ export function createShops(q, opts = {}) {
       q("DELETE FROM shop_stock WHERE id = ? AND slot = ?", id, WS + slot);
       addC(day, kB, total); addC(day, kS, share);
       q("INSERT INTO shop_till (owner, coins) VALUES (?, ?) ON CONFLICT (owner) DO UPDATE SET coins = coins + excluded.coins", row.owner, share);
-      return ok({ ok: true, g: it.good, n: it.n, st: it.stars, p: it.price, total });
+      return once(ok({ ok: true, g: it.good, n: it.n, st: it.stars, p: it.price, total }));
     }
     if (path === "/shops/buy") {
       // (everything below is synchronous — no other request runs in between: the Durable Object / one Node thread)
