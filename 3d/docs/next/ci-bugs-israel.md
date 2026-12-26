@@ -134,22 +134,22 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | adspend | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | airport | 26 Dec: the parking lot and the kerb of JFK, what stops her against what she sees · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing wrong |
 | alive | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| animals | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| apps | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| appschool | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| animals | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| apps | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| appschool | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | arcade | every machine started, paused in the middle, 🆘, Shabbos coming in · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 45 |
 | arrivals | landing at home and in Israel, Ima at the doors | nothing |
 | artblock | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| atmos | 26 Dec: rain in town with shop visits on LOW, night on LOW, MEDIUM and HIGH · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 87, 88 |
-| bank | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (both towns); its rooms looked at on HIGH · 16 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| atmos | 26 Dec: rain in every covered place out of doors: tunnels, the shuk, the vaults of the Old City, the barn · 26 Dec: rain in town with shop visits on LOW, night on LOW, MEDIUM and HIGH · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83, 87, 88 |
+| bank | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (both towns); its rooms looked at on HIGH · 16 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 9 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | banter | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| bigidea | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bigidea | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | bigjobs | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| bigshot | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Koppel's in Midwood) · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| bossnap | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bigshot | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Koppel's in Midwood) · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| bossnap | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | broadway | 26 Dec: the Schmaltz on HIGH · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | bugreport | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| bunker | 26 Dec: Forever-ish as a visitor, phone sideways; the bunker walked into on HIGH · 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| bunker | 26 Dec: Forever-ish as a visitor, phone sideways; the bunker walked into on HIGH · 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 5 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | buzz | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | calm | with every page of the phone at 320 and 390 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cameos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -160,56 +160,56 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | careers | 36 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | cars | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | casino | 26 Dec: walked in on HIGH · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| chopper | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (both roofs, a ride) · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| cinema | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| chopper | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (both roofs, a ride) · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| cinema | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | cityhall | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (both towns); its rooms looked at on HIGH · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | clothes | a blouse, a coffee and a coat tried on and bought, upright, sideways and on a computer · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 63 |
 | coach | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (the Midwood stop) · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | comedy | 26 Dec: the Potato Cellar on HIGH · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | community | Yom Kippur and Shabbos on the street, fifteen weeks of them by the clock · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 56 |
-| computer | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Dreidel, buying) · 17 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| computer | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Dreidel, buying) · 17 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | coney | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | coneypark | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| connect | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| corporate | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Gold Star, the Kugelman Building); its rooms looked at on HIGH · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 90 |
+| connect | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| corporate | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Gold Star, the Kugelman Building); its rooms looked at on HIGH · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | 90 |
 | crime | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | deadsea | floating, mud, paper, kiosk, reload | 7 |
-| dealers | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (both lots, the charger) · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| dealers | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (both lots, the charger) · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | decor | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | dina | the whole evening on a phone: the sisters, the bus, the race, the porch, every thing in her room, the tablet, the pause | 44 |
 | dinner | What There Is: the long meal to its end, pulled out | nothing |
 | dmv | 26 Dec: walked in on HIGH · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| drlulu | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| drlulu | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | dualsense | 26 Dec: walked, drove, menus and hand games with a pretend controller, its glyphs on every screen looked at | nothing wrong; the light bar and the triggers need a real controller |
-| earn | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| estate | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| evil | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Mr. Gesheft: two schemes bought) · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| earn | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| estate | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| evil | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Mr. Gesheft: two schemes bought) · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 7 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | exits | 26 Dec: both rest areas on foot · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | family | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Fayge's, Avigail's, the Ballroom, home) · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | farm | 26 Dec: the barn in the rain · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83 |
 | fedprison | every ✋ of the yard · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| feds | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| feds | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | feel | which sounds still run after a room, a vehicle and an arrest · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 58 |
-| finance | 26 Dec: the order ticket's writing measured · 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 93 |
+| finance | 26 Dec: the order ticket's writing measured · 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | 93 |
 | foot | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | fresh | 26 Dec: an old tab pressing PLAY with a newer game live, offline, a slow server (test `webfresh`, its page driven like a player's) | nothing wrong; the real servers' time stamps can only be seen live |
 | friends | its page from the phone and the title, alone · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | fuel | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | gala | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (the lady with the clipboard) · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| gallery | 26 Dec: walked in on HIGH · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| gallery | 26 Dec: walked into its window · 26 Dec: walked in on HIGH · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | 75 |
 | garage | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | gone | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Bling) · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | goodfor | the desk, the box at the bank, the permit, the coffee: as ✋ of their rooms | nothing |
 | guys | calls, carrying, posts: read + the tests | nothing |
 | hands | 26 Dec: all six kinds of push / pull / hold / pass in the street and one in a room, replayed on an upright phone and looked at; on a controller; two players at once (test `handsmp`) · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing wrong |
 | heist | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| highlife | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Forever-ish); its rooms looked at on HIGH · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| highlife | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Forever-ish); its rooms looked at on HIGH · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | highwaylook | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| homes | 26 Dec: what the street calls out by hour, day and weather · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 91, 92 |
+| homes | about 94 homes of Midwood walked through, every ✋; what they hold in memory · 26 Dec: what the street calls out by hour, day and weather · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 34, 46, 91, 92 |
 | horizon | 26 Dec: from the highway, two directions each, dawn / noon in the rain / night / sunset in fog | nothing wrong |
 | hotel | lobby (46 ✋), the plane, the room (service, robe, window, night, breakfast), the pool, the lift, leaving in the robe, landscape phone | nothing |
 | houseitems | 26 Dec: what she says with each thing, town by town · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 92 |
-| hungry | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Mr. Swain) · 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| hungry | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Mr. Swain) · 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | hustle | seven jobs, each broken off by getting out, 🆘, going home, an arrest, the pause · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | ilbeach | chairs business on a phone, interrupted | 16 |
 | ilhotel | all five houses, the desk on Shabbos and Yom Tov, reload in each | 7 |
@@ -217,29 +217,29 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | iltrouble | station, sergeant, scrubbing, every answer | 7 |
 | impound | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | install | its row in the Menu, looked at only (a real phone installs it) · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| insure | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| interiors | 26 Dec: 80 rooms walked into on HIGH, phone sideways · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 90 |
+| insure | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| interiors | the bar, the school, the hospital, the precinct, the bank: every ✋ to its end; a map of where her feet can go in every room · 26 Dec: 80 rooms walked into on HIGH, phone sideways · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 31–34, 46, 90 |
 | ipo | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | jerusalem | 26 Dec: the shuk in the rain · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83 |
-| jewels | 26 Dec: walked in on HIGH · 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| jewels | 26 Dec: walked in on HIGH · 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | journey | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | km101 | every ✋, the meal, reload inside | 7 |
 | kugel | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Tunkel's); its rooms looked at on HIGH · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| landlady | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| landlady | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | landmarks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | lanes | every ✋ of the room, paused in the middle, 🆘, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 45 |
-| latelulu | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| latelulu | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | law | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (the precinct and the courthouse in both towns); its rooms looked at on HIGH · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | life | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | looktest | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | lottery | a card bought and scratched with a finger, kept, left · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | lulu | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| manhattan | 26 Dec: both tunnels from the highway to the street, dry and in the rain · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83, 84, 85 |
+| manhattan | every ✋ of its streets to the end; the way in and out · 26 Dec: the whole shore, the tunnels' banks and the far houses, on foot · 26 Dec: both tunnels from the highway to the street, dry and in the rain · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 29, 75, 83, 84, 85 |
 | market | every ✋ of the makolet, bought, paused, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | memory | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | meta | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | misrad | 26 Dec: the forged errand that is found out, spent in between and after a reload · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 82 |
-| missing | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| missing | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | moves | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | multiplayer | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | native | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -251,64 +251,64 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | openworld | the hunts and the time trial in Israel, Coney and Manhattan, on foot · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 43 |
 | outwork | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | parking | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| partners | 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| party | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| partners | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| party | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | perks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | pets | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (the pet store); its rooms looked at on HIGH · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | phone | every page and every button of it pressed in Midwood, Coney, Manhattan, Jerusalem and on the road, and the answers read · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 40, 41 |
-| phonestore | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at; its rooms looked at on HIGH · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| phonestore | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at; its rooms looked at on HIGH · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | pins | every place on the map asked for its direction, from every town; every pin walked to · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 35 |
 | places | 26 Dec: got out at the rest areas, the trooper post, the weigh station, Hatzalah's station, walked in, pressed what there was, phone sideways · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | play | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | playershops | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | power | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | props | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| purpose | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| purpose | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | qtrain | the Q's car at both ends, every ✋ · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | react | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | realestate | the realtor's and a house for sale, every ✋ · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | regulars | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | rental | both ways on a phone, upright and wide, every stop, reload on the road and at the desk, Shabbos | 3, 4, 5, 10 |
 | repairs | with tampering: the crews come after she was away · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| richcrime | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (the mailboxes) · 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| richcrime | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (the mailboxes) · 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | rides | bus, ambulance, ice cream truck, truck, police car, each left by foot, home, 🆘, arrest, a town, a flight, the phone; what still sounds afterwards · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 58 |
 | roadevents | its pictures: tolls, trains, school, works, riders · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 59 |
-| roadster | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| roadster | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | robbery | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | roll | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | route | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| ruckus | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Pincus's Gym); its rooms looked at on HIGH · 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| ruckus | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Pincus's Gym); its rooms looked at on HIGH · 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | scandal | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| seasons | 26 Dec: Midwood and Lakewood dressed for twelve days, everything on the ground against the trees and signs · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 76, 77, 78, 79, 80 |
-| secretary | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| secrets | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| seasons | the whole year in Midwood, 20 days and evenings: stalls, sukkahs, menorahs, the parade, the groups, the van · 26 Dec: Midwood and Lakewood dressed for twelve days, everything on the ground against the trees and signs · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 56, 76, 77, 78, 79, 80 |
+| secretary | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| secrets | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | sem | main house and dorm, every ✋, Shabbos | 7 |
 | shabbos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | sherut | all routes, pulled into it from the middle of every ✋ in both cities, taken out of it | 9 |
-| shops | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Refael's Bling Bay) · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| shops | the pizza shop and the bakery, every ✋; Shabbos coming in · 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Refael's Bling Bay) · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 46 |
 | shul | every ✋, paused in the middle · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | soldiers | the three scenes on Yaffo and Ben Yehuda, left in the middle by 🆘, phone, home · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| stocks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| stocks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | storefronts | every shop front of the seven towns: its ✋ can be walked to · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | streets | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | subway | the hall, the platform, the car, the old station: every ✋; the random player rode it · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | tamper | the four things on the street, then away to Lakewood and back · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | telaviv | every ✋ on the street to its end, sunbeds, wall, fountain, scooter (hop off, doors, sitting, sand), ten corners by day / night / rain / Shabbos | 11, 15 |
 | timessq | the schmaltz and the dreidel shop, and every ✋ on the square · 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| together | the way to a place, at 320, 390, 844 and 1280 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 57 |
-| town | 26 Dec: every spot of Midwood, Manhattan and Tel Aviv she can reach, against what she sees there; over the empty lots into the back yards · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 73, 74 |
-| trade | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| together | where friends are, from Coney, Manhattan and abroad · the way to a place, at 320, 390, 844 and 1280 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 35, 57 |
+| town | every street of every town walked by a bot, every ✋ reached; in and out by every road · 26 Dec: every spot of Midwood, Manhattan and Tel Aviv she can reach, against what she sees there; over the empty lots into the back yards · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 27–30, 73, 74 |
+| trade | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | underworld | the Fixer's jobs broken off five ways · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| unstuck | 26 Dec: bad numbers in her car's place and speed, in her own place, speed, height and heading · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 86 |
+| unstuck | 🆘 in the middle of every ✋ of 13 rooms and of seven road jobs · 26 Dec: standing still in back yards · 26 Dec: bad numbers in her car's place and speed, in her own place, speed, height and heading · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 74, 86 |
 | usables | with every ✋ of the rooms · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | useit | with Israel's seats | 11 |
-| vanish | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| wallst | 26 Dec: eight of its rooms walked into on HIGH · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| weave | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| vanish | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| wallst | every ✋ of its 12 rooms · 26 Dec: eight of its rooms walked into on HIGH · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| weave | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | whatsnew | its card from the title and the Menu, at 320, 390, 568 and 844 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| works | 11 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| world | 26 Dec: Ima's yard on Sukkos and Chanukah · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 77 |
-| wrecks | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| yacht | 26 Dec: the saloon on HIGH · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| works | 11 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| world | a first start with an empty save on a phone; her porch, the car; home built again and again · 26 Dec: Ima's yard on Sukkos and Chanukah · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 55, 77 |
+| wrecks | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| yacht | 26 Dec: the saloon on HIGH · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | yeshiva | every ✋ of the room · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 
