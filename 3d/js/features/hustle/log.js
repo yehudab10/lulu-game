@@ -67,6 +67,6 @@ export function openLog(from = "title") {
 
 addMenuItem("title", {
     id: "hustleJobs", order: 57, group: "book", short: "Jobs", label: "💼 Side Jobs",
-    sub: () => LOG.jobs ? `${LOG.passed} done, ${LOG.earned.toLocaleString()} coins earned` : "Cab rides, getaways and deliveries",
+    sub: () => LOG.jobs ? `${LOG.passed || 0} done, ${(LOG.earned || 0).toLocaleString()} coins earned` : "Cab rides, getaways and deliveries",
     action: () => openLog("title"),
 });
