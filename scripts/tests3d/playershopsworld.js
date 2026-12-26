@@ -146,6 +146,7 @@ async function body(t, guests) {
     await B.game(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
     await B.until(`ctx.state === "footRun"`, "B out again", 15000);
     const wsOk = await A.L(`(async () => { const P = __lulu3d.ctx.playershops, sh = P.debug.S.shops[${FJ}]; sh.ws = [{ s: 0, g: "kugel", n: 6, p: 14, st: 2 }]; return P.debug.SVR.wsell(${FJ}, sh.ws); })()`);
+    { const was = await A.L(`(async () => { const P = __lulu3d.ctx.playershops.debug, sh = P.S.shops[${FJ}], f = window.fetch; await new Promise(k => setTimeout(k, 1000)); window.fetch = async (u, o) => { const r = await f(u, o); if (/shops\\/wsell/.test(String(u))) { window.fetch = f; throw new Error("the line dropped"); } return r; }; const r = await P.SVR.wsell(${FJ}, sh.ws); window.fetch = f; return r; })()`); t.check("…and when that answer gets lost on the way, she still knows it's on offer", !!(was && was.ok), JSON.stringify(was)); }
     t.check("📦 A offers a box of 6 kugel wholesale (14 a piece — cost × 1.1–1.3)", wsOk && wsOk.ok === true, JSON.stringify(wsOk));
     const G = await B.game(`(() => { const f = ctx.playershops.leasable().find(x => x.id !== ${FJ}); return f ? f.id : null; })()`);
     const bc = await B.L(`(async () => { const P = __lulu3d.ctx.playershops, f = P.debug.frontById(${JSON.stringify(G)}); const c = await P.debug.SVR.claim(f.id, "kugel"); if (c.ok) P.debug.open(f, "kugel", { how: "lease", deposit: 0 }); return c; })()`);

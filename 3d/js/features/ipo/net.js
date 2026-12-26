@@ -40,7 +40,15 @@ export async function probe(force = false) {
     log("probe", { on: NV.on });
     return NV.on;
 }
-const write = async (path, body) => {
+/** (A write whose answer got lost on the way is asked for again with the SAME number: the relay answers what it answered the first time and moves
+ *  nothing twice. It was there, nobody asked: she had the shares and hadn't paid, or had sold them, or collected her money, and got nothing.) */
+let rid = 0;
+const write = async (path, body0) => {
+    const body = Object.assign({ rid: "o" + Date.now().toString(36) + (++rid) }, body0), t0 = now(); let r = await write1(path, body);
+    for (let k = 0; k < 3 && r.why === "offline" && now() - t0 < 20; k++) { await new Promise(res => setTimeout(res, 1500 * (k + 1))); r = await write1(path, body); }
+    return r;
+};
+const write1 = async (path, body) => {
     if (!NV.on || !me()) return { ok: false, why: "off" };
     try { const r = await req(path, body); log(path, { st: r.st, why: r.j && r.j.why }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; }
     catch (e) { return { ok: false, why: "offline" }; }
@@ -70,5 +78,4 @@ export const list = body => write("/stocks/list", body);
 export const move = (t, m, extra = {}) => write("/stocks/move", Object.assign({ t, m }, extra));
 export const collect = () => write("/stocks/collect", {});
 export const report = t => write("/stocks/report", { t });
-let rid = 0;
-export const order = (t, side, n) => write("/stocks/order", { t, side, n, rid: "o" + Date.now().toString(36) + (++rid) });
+export const order = (t, side, n) => write("/stocks/order", { t, side, n });
