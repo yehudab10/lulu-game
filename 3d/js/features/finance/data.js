@@ -383,7 +383,7 @@ export const L5 = {
     washSay: n => `The family's money goes in as "an investor" and comes out clean. ${n} 💰 for you. Nobody asks. Yet.`,
     paid: n => `(Nobody noticed. ${n} coins, quietly. Nobody ever notices. Until somebody does.)`,
     caught: (who, claw) => `${who} — and the clawback: −${claw} 💰.`,
-    banned: d => `Banned from the floor for ${d} days. The guard at the door has your picture. It's not a flattering picture.`,
+    banned: d => `Banned from the floor for ${d} ${+d === 1 ? "day" : "days"}. The guard at the door has your picture. It's not a flattering picture.`,
     bannedDesk: "You're banned from the floor this week. Your picture is on the guard's desk. Next to his sandwich.",
     // the crooked way back past the ban (golden rule 14: a person, a price, a risk): Reb Feivel Lichtig, Esq. "has a word"
     lawyerAsk: (p) => `A man in a very shiny suit appears beside the desk. "Reb Feivel Lichtig, Esquire. A ban? I know the Commissioner's brother-in-law. ${p} coins and I have a word." He winks. It's a long wink.`,

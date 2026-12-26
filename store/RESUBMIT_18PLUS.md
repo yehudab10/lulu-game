@@ -263,3 +263,8 @@ The neighbors in the cartoon town notice that some grown-ups have moved away wit
 
 - **The late Lulu**: a comedy caper in which the player stages her own disappearance in an obviously faked accident with nobody in it, wears a false mustache, and hears what the neighbors say. Nobody dies or is hurt,
   there is no self-harm in it or hinted at, and her family knows at once that she is fine.
+
+## 🚀 SCHLEP-X (roadmap 121): nothing of a new kind; one plain sentence (true from the day its switch goes on)
+
+The notes already describe a made-up company, coins that are only earned in play, and slapstick crime with chases, jail and court, so the 4,000 characters stay as they are. The one thing near a line of theirs ("No chat … 8 preset gestures"):
+"Lulu can ride a made-up company's cartoon rocket; friends in a group who both agree may sit beside her or talk to her from the ground by picking from set lines, with nothing typed and no voice, and nobody is hurt."

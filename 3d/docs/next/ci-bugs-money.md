@@ -35,6 +35,16 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 17. **The Commission never looked at a trade on a fresh tip:** the trade kept the mark but didn't say it out loud (`stocks/index.js`; check in `stocks`; its test had
     handed itself a made-up one). **The clerk** never saw a ban on her own company (`secretary/doors.js` asked a function that doesn't exist). Both found by hunter 2.
 18. **A burst pipe** was claimed at its full cost even when her pocket only covered part of it (`insure/index.js`; only without Mr. Zeitlin's tab).
+19. **Court: a heard case could be re-opened too widely** (my own line in 892ae899): any heard case whose matter still stood was new again the same moment, the neighbours' lawsuits too. Now only a case that says `again` (the bank's loan, the Ordinance, the shop's appeal). A hearing that PAYS her: once, proven. Check: `moneyreload`.
+20. **Arcade: raw code in the hint** with keys or a controller ("<span class="glyph k">Esc</span> step away") at every machine; and the scoreboard only got half of a phone's width, so its words ran out of their boxes. Check: `arcade`.
+21. **"1 days left", "1 more points", "1 tickets"**: about 50 lines in 38 files say it right for one.
+22. **Loan paperwork sideways on a phone**: Sign and Not now were below the edge. Check: `bankloans`.
+23. **Work on Shabbos**: somebody on the street waved for a ride, a lost wallet paid a thank-you, Uncle Refael's trade-in waited at his shut showroom, a HELP WANTED board bounced. Now they wait till after. Checks: `earnjobs`, `parkinglot2`.
+24. **A bought thing never came** (Kilometer 101's milk to go): once the camera had looked at a thing on a counter, copying it threw, because the rooms engine kept a list of meshes in the mesh's own userData. It is kept beside it now, for every room. Check: `km101`.
+25. **The movie theater's counter**: "Something else…" (work there, the letter in the sign) did nothing at all: a name that didn't exist. Check: `cinemajob`. A linter over the whole game found no other one.
+26. **The ❚❚ that stands in for the phone in a scene** had its bars in the corner of the circle. Check: `unstuck`.
+27. **Messages at the top were cut after two lines** on an upright phone ("Don't lose t…") unless their author had marked them. All may use four now.
+28. Words: "The The Kugel" in the computer store, "I know a Avrum", the gym's signs could run past their edge.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
@@ -42,6 +52,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 - "seat null" on a cinema ticket in the scrapbook: only a test's made-up visit; the cinema always gives a seat.
 - Shomrim "the geese are after me" closes the phone at once when help is already on the way: the line about it is said right after.
 - The reload sweep: 214 saves from the middle of 51 test files opened again; nobody stuck, no coin lost or doubled (one difference was my own tester paying bail). Then 97 rooms, in and out: the music returns, no error, nothing left on the screen; and 30 days of bills with zero coins and everything owned: never below zero, she plays on.
+- A black or orange slab over a dining table, for a moment, while a guest at supper (picture test, sideways): the software renderer cuts the big floor box under the camera wrongly. It comes and goes with a hair of camera movement, rays hit nothing there, and hiding any one piece doesn't remove it. Not the game as far as I can prove here.
+- The save grows nowhere without a limit (every list that is only added to was looked up).
+- Two tabs: the newest owns the save, the old one says so.
 
 ## Open / for others
 - `coach/index.js › gossip` asks `ctx.homes.safes.lead`, which nobody ever wrote: the gossip on the coach never names a real house. Nothing breaks.
@@ -57,9 +70,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | airport | | |
 | alive | | |
 | animals | | |
-| apps | | |
+| apps | pictures at 390 + 844, 25 Dec | nothing wrong |
 | appschool | | |
-| arcade | | |
+| arcade | all machines, pictures at 390, 25 Dec | 20 |
 | arrivals | | |
 | artblock | | |
 | atmos | | |
@@ -103,7 +116,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 | dmv | | |
 | drlulu | | |
 | dualsense | | |
-| earn | | |
+| earn | read whole but valet's art, 25 Dec | 23 |
 | estate | read; reload | nothing wrong so far |
 | evil | | |
 | exits | | |

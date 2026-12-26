@@ -257,7 +257,7 @@ export const LOAN = {
 export const LOAN_LINES = {
     screen: "The paperwork",
     down: "Down now", borrow: "Borrowed", fee: "The fee (all of it)", per: "Each statement", total: "Paid back in all",
-    terms: n => `${n} statements · ${n * 7} played days`,
+    terms: n => `${n} ${+n === 1 ? "statement" : "statements"} · ${n * 7} played days`,
     fine: "Simple fee, no interest on top. Pay off early any time: half the fee you haven't used is waived. Late: a fee, then the cards freeze, then a polite collector.",
     sign: "Sign", back: "Not now",
     finance: (n, down) => `🏦 Finance it — ${down} down`,

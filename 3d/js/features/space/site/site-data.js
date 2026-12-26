@@ -12,6 +12,8 @@ export const TOWER = { x: SITE.tower.x, z: SITE.tower.z, half: 2.3, top: 41, foo
 export const STAND = { x0: -20, x1: 4, z0: 57, rows: 4, step: 1.5, up: 0.45 };
 export const BOARD = { x: -29, z: 41, w: 11.5, h: 5, y: 3.4 };
 export const CRAWL = [[-66, 40], [-65, 50], [-52, 54], [-36, 46], [-22, 26], [-2, -8], [16, -34], [30, -50]];
+/** Coach Springer's training yard: its middle, half its side (clear inside), half the way in (on the hangar's side, −x). */
+export const YARD = { x: 6, z: 26, r: 7, gap: 1.6 };
 export const CROSS = SITE.x;
 /** Lamp heads: [x, y, z, how far they light, how strong]. */
 export const LAMPS = [[-24, 6, 126, 9, 0.4], [-52, 6, 90, 9, 0.4], [-80, 6, 90, 8, 0.35], [-6, 6, 98, 8, 0.35], [20, 6, 98, 8, 0.35], [-6, 6, 80, 8, 0.35], [30, 6, 72, 8, 0.35], [-44, 6, 62, 8, 0.35], [-74, 6, 62, 7, 0.3], [-34, 6, 26, 9, 0.35], [-10, 6, -4, 9, 0.35]];

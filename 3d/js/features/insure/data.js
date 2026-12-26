@@ -36,7 +36,7 @@ export const L = {
     // ── on the phone, by letter ──
     nebech: "Nebech Mutual", thread: "Nebech Mutual",
     ima1: "The car is on MY insurance, Lulu. You're under \"other\". So drive nicely, because they call ME.",
-    imaSoon: d => `Nebech called. You're too old for my car insurance. ${d} days and you need your own. Kugelman Building, second floor, window 2. It isn't much. Eat first.`,
+    imaSoon: d => `Nebech called. You're too old for my car insurance. ${d} ${+d === 1 ? "day" : "days"} and you need your own. Kugelman Building, second floor, window 2. It isn't much. Eat first.`,
     imaPoor: "I told Nebech you're still on mine. One more week. I said you're between things. Everybody is between things.",
     imaEnd: "So now it isn't my insurance. You need a card of your own, it's the LAW. Window 2, second floor, the Kugelman Building. Nobody will stop you from driving without one. Only the police.",
     late: (k, n) => `We tried to take this week's ${c(n)} for ${({ car: "the car", home: "the home", ship: "the ship" })[k]} and there was an echo. We'll try again. You're covered for two more days. We're soft. Don't tell people.`,
@@ -49,7 +49,7 @@ export const L = {
     spot: a => `The super from ${a}: "There's a spot on your ceiling. It's a small spot. I'm looking at it. It's looking at me."`,
     leak: (a, n) => `The super from ${a}: "Remember the spot? It was a pipe. It's fixed. ${c(n)}, I put it on your bill. The spot says hello."`,
     leakWhat: a => `the pipe at ${a}`, shipWhat: "the paint and the pier", anchorWhat: "the anchor", erWhat: "the hospital",
-    dealer: d => `Mazel tov on the car! It's insured on MY paper for ${d} days. After that you need a card of your own. It's the law, not me. Nebech, the Kugelman Building, window 2.`,
+    dealer: d => `Mazel tov on the car! It's insured on MY paper for ${d} ${+d === 1 ? "day" : "days"}. After that you need a card of your own. It's the law, not me. Nebech, the Kugelman Building, window 2.`,
     row: { title: "Nebech Mutual", none: "Car insurance is the law. Window 2, Kugelman Building.", ima: d => `The car is on Ima's policy: ${d} more day${d === 1 ? "" : "s"}`, claims: n => `${n} claim${n === 1 ? "" : "s"} waiting`, half: n => `Take half now: ${c(n)}`, argue: "Or argue it at window 2 for more.", drop: "Stop this one", sure: "Tap again to stop it", where: "Window 2, second floor, the Kugelman Building in Midwood." },
     // ── at the window of her car ──
     stop: {

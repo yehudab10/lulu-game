@@ -450,6 +450,7 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
 // (ci/lookpass3: …and a piece that fills over `big` of the picture goes too when it's merely nearer the lens than her by
 //  `ahead2` m — the pizza shop's chair + table across the bottom of an upright phone, a stranger's TV + hat stand at a
 //  house's door: big, dark, and not quite "at the lens")
+const PIECE = new WeakMap();
 export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6, close: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
 const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
@@ -1504,8 +1505,8 @@ export class Room {
     }
     /** The furniture piece a mesh belongs to → { box, meshes } (cached), or null (the shell, a wall-like slab, a big merged
      *  cluster). The piece = the highest ancestor under the room's root that is still furniture-sized (a wardrobe's group). */
-    pieceOf(o) {
-        if (o.userData.nearPiece !== undefined) return o.userData.nearPiece;
+    pieceOf(o) {      // (kept beside the mesh, not in its userData: a mesh copies that as JSON, and a piece holds the mesh, so copying a bag off a counter threw)
+        if (PIECE.has(o)) return PIECE.get(o);
         let pc = null;
         if (this.fadeable(o) && (!this.wallLike(o) || narrow(o))) {
             const roots = new Set(this.rayRoots()), sizeOf = x => { NB.setFromObject(x); return NB.isEmpty() ? 99 : NB.getSize(NP).length() / 2; };
@@ -1516,8 +1517,8 @@ export class Room {
                 if (meshes.every(m => !this.wallLike(m) || narrow(m))) pc = { box: new THREE.Box3().setFromObject(top), meshes };
             }
         }
-        if (pc) for (const m of pc.meshes) m.userData.nearPiece = pc;
-        else o.userData.nearPiece = null;
+        if (pc) for (const m of pc.meshes) PIECE.set(m, pc);
+        else PIECE.set(o, null);
         return pc;
     }
     /** Tests: the near-lens pieces faded right now → [{ n (meshes), share, box }]. */

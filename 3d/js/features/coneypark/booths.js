@@ -173,7 +173,7 @@ export const rings = {
             B.w = R.wind(B.seed, G.n); if (!G.end) paint(R.goldAt(B.seed, G.n));
             cells([["points", G.score], ["bagels", Math.max(0, RINGS.bagels - G.n)]], "#FF8A50"); K.show(2000 + G.n * 21 + (G.lastHit ?? -1) + 1);
             const flying = B.on.some(b => !b.landed && !b.other);
-            if (G.n >= RINGS.bagels && !flying && !G.end) { G.end = G.t; power(null); paint(-1); const T = TICKETS.rings(G.score); tickets(T, RINGS.name, `${G.score} points`); emit("coneypark:game", { id: "rings", score: G.score, tickets: T }); }
+            if (G.n >= RINGS.bagels && !flying && !G.end) { G.end = G.t; power(null); paint(-1); const T = TICKETS.rings(G.score); tickets(T, RINGS.name, `${G.score} ${+G.score === 1 ? "point" : "points"}`); emit("coneypark:game", { id: "rings", score: G.score, tickets: T }); }
             if (G.end) return G.t - G.end > 2.6;
             const th = G.T.update(dt); power(G.T.holding ? G.T.power : 0, null);
             // the next bagel in hand, held where she's aiming
