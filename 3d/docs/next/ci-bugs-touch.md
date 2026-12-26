@@ -8,6 +8,16 @@ Outdoors (2026-12-26): a script walks all seven towns and one whole lap of the h
 a real finger: towns upright (379), sideways with an iPhone's edges (323), upright again with a save that is far along; the highway upright (55); Midwood with a controller only.
 It presses the way out each time and must be walking again. Whoever moves about (a pet, a passer-by, a parked car) is often gone by the time it presses: those were met by chance only.
 
+## Closing report (2026-12-26, 20:10 UTC)
+Covered: every feature folder has a row below (its own test stories with a player's interruptions between the steps; `dualsense` not played, it needs the real thing). All seven towns
+and a highway lap with a real finger, 95 rooms at three phone sizes, random presses in rooms for hours (phones, and an iPad's size), typing in the text fields that open without a server,
+the page thrown away in 94 rooms and in seven places in Israel.
+Fixed: 1 to 105, except 104 (taken back: it was no bug). The checks for 87 to 103 and 105 were run against the game as it was before: all of them fail there but one. That one (93, the arrows to a friend)
+stops with an error there instead, because it asks for a function that is new, so it proves nothing about the old game. The one for 96 passed there too at first; it waited for the wrong thing, and is put right.
+The checks for 1 to 86 were not run that way again.
+Open: nothing here was seen on a real iPhone or iPad (a browser with an iPhone's size and edges was used) · a real controller for `dualsense` · Lakewood's half-court covers 5 m of County Line Rd's sidewalk
+(the town hunter knows) · the save-code box on a phone's side when the keyboard shortens the page (pasting works) · about half of the replays under an iPhone's edges were done; the rest of that list was not reached.
+
 ## Fixed
 1. A thumb on the stick or on GAS: every button that waits for a click (📱, ❚❚, a chip, an answer) was dead, because a browser makes no click of a tap that has company. The second finger's tap counts now (`input.js › bindSecondFinger`; check in `movetouch`).
 2. The app put away with a thumb on the glass: she could walk on, the car could stay on the gas, a button stay down. All let go now (`input.js › letGo`; `movetouch`).
