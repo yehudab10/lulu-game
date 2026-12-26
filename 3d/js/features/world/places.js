@@ -122,9 +122,12 @@ function canVisit() {
     if (ctx.party && ctx.party.active && !ctx.party.inWorld) return false;     // (with friends: a party run or 🌍 on her own run)
     if (ctx.law && (ctx.law.chasing || ctx.law.fugitive)) return false;      // (a warrant on file isn't a chase: `wanted` is 1 for as long as she has one, and every place on the road ignored her)
     if (ctx.foot && ctx.foot.active) return false;
+    if (ctx.dealers && ctx.dealers.trying) return false;          // (behind the wheel of Sal's car on his own forecourt: she is leaving, not pulling in)
     if (ctx.roadster && ctx.roadster.away) return false;          // (driving off with the thing from under the tarp: nobody shows her round)
     return true;
 }
+/** Tests: as if no place had been visited this drive. */
+export const forgetVisits = () => { V.visited.clear(); V.last = null; };
 function clearPrompt() { if (V.prompt) { H.prompt(""); V.prompt = false; } }
 function leaveBay() {
     if (V.ownNoPull) { ctx.G.noPullOver = false; V.ownNoPull = false; }
