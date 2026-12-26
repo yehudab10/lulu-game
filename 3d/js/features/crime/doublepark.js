@@ -8,7 +8,7 @@
 // double-parked past the grace — Midwood: "hazards are on, it's legal" for midwoodGrace s, Lakewood only lakewoodGrace —
 // is law.notice("DOUBLE PARKING"): the ⚠️ warning first, a second one = a chase (the law's own rules).
 import { ctx } from "../../core/ctx.js";
-import { glyph } from "../../input.js";
+import { glyph, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import { minivanHorn } from "../town/sfx.js";
 import { PAY, TUNE, LINES, log, stat, pick, fill, lulu, bubble, mustSee, streetAt, copWatching, payCapped, live } from "./common.js";
@@ -16,6 +16,8 @@ import { CHARGES } from "./data.js";
 
 const K = TUNE.park;
 export const PARK = { stillT: 0, shown: false, on: null, total: 0 };
+// (the prompt says ✋, and in the car a phone has no ✋)
+addTouchButton({ id: "dpPark", emoji: "🅿️", label: "PARK", action: "interact", visible: () => PARK.shown && ctx.state === "playing" });
 
 /** Is the car standing double-parked right now? → the street info | null */
 function doubleParked() {
