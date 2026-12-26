@@ -186,7 +186,9 @@ export const current = () => cur;
 // keep the controls hint in step with whatever the player picks up (pad ↔ keys ↔ touch)
 on("device", () => { if (cur) { if (cur.hintShown && ctx.G.hint === cur.hintWas) ctx.G.hint = ""; cur.hintShown = false; } });       // (re-drawn for the new device by update() — or dropped on touch)
 // the room's plaque comes back for 2 s when she's back in the room from something else: the pause menu, a minigame (update())
-on("pause", ({ paused }) => { if (!paused && cur && cur.ready && ctx.state === "interior") H.roomSignPing(2); });
+on("pause", ({ paused }) => { if (!paused && signFree(cur)) H.roomSignPing(2); });
+// (…never over what somebody is saying)
+const signFree = r => !!r && r.ready && ctx.state === "interior" && !(r.bubbles && r.bubbles.list.length) && !ctx.dialogOpen;
 
 /** Register an interior: ctx.interiors[def.id] = { name, emoji, enter({ exit }), warm(), ready() }. */
 export function defineInterior(def) {
@@ -334,6 +336,8 @@ const SELF_FADE = { portrait: [3.0, 1.9], land: [1.6, 1.0], to: 0.12, cover: 0.3
 // …and in a chat / at someone's ✋ the camera sits this far (rad) off straight-behind, so she doesn't hide them
 const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
+/** Drawn, or drawn inside the room's one-mesh shell (onedraw.js hides the originals; their walls are still there). */
+const there = o => o.visible || o.userData.inShell === true;
 const FADE_AT = [0.95, 1.5];
 // (🎯 the camera's rays meet a mesh through its tree of boxes — core/raytree.js: the same hits, without sweeping every triangle)
 const INST_RAYCAST = THREE.InstancedMesh.prototype.raycast, MESH_RAYCAST = THREE.Mesh.prototype.raycast, NO_RAYCAST = THREE.Object3D.prototype.raycast, byDistance = (a, b) => a.distance - b.distance;
@@ -1011,6 +1015,7 @@ export class Room {
         if (i === 0) this.leave();
     }
     async leave() {
+        if (this.def.locked && this.def.locked(this)) return void this.askLeave();      // (…nor by a ride she sent for on the phone: it says why, and she stays)
         if (this.leaving || this.disposed) return;
         if (this.def.beforeLeave) {
             this.busy = true;
@@ -1115,7 +1120,7 @@ export class Room {
             if (this.modeTap && this.mode.tap) P.interact = true;
             this.modeTap = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
-            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged) H.roomSignPing(2); }
+            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
             P = {};
         }
         this.updateLulu(dt);
@@ -1525,7 +1530,7 @@ export class Room {
         for (let i = 0; i < 15; i++) for (let j = 0; j < 11; j++) {
             NV.set(-1 + (2 * i + 1) / 15, -1 + (2 * j + 1) / 11); RAY.setFromCamera(NV, cam); RAY.near = 0.02; RAY.far = Math.max(0.1, dHer - 0.3);
             for (const h of this.rayNow()) {
-                const o = h.object; if (!o.isMesh || !o.visible) continue;
+                const o = h.object; if (!o.isMesh || !there(o)) continue;
                 const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m.transparent && m.opacity < 0.5) continue;
                 // (a piece counts as itself; a solid mesh that isn't a piece but is furniture-sized — not the shell — counts too)
                 const pc = this.pieceOf(o) || (this.fadeable(o) && !this.wallLike(o) ? o : null); if (pc) cnt.set(pc, (cnt.get(pc) || 0) + 1 / n);
@@ -1570,7 +1575,7 @@ export class Room {
             n++; _LC.set(-0.9 + i * 0.45, -0.9 + j * 0.45); RAY.setFromCamera(_LC, cam); RAY.near = 0.02; RAY.far = ENTRY.near;
             for (const h of this.rayHits(near)) {
                 const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
-                if (!x.isMesh || !x.visible || (m && m.opacity < 0.5) || h.point.y < L.y + 0.15) continue;
+                if (!x.isMesh || !there(x) || (m && m.opacity < 0.5) || h.point.y < L.y + 0.15) continue;
                 let mine = false; for (let a = x; a; a = a.parent) if (a === this.lulu.obj) mine = true;
                 if (!mine) { hit++; break; }
             }
@@ -1584,7 +1589,7 @@ export class Room {
         RAY.set(RV, RD.normalize()); RAY.near = 0; RAY.far = far;
         for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
             const m = h.object.material, op = Array.isArray(m) ? m[0].opacity : m.opacity;
-            if (h.object.isMesh && h.object.visible && !(op < 0.5)) {
+            if (h.object.isMesh && there(h.object) && !(op < 0.5)) {
                 const o = h.object; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
                 const b = o.geometry.boundingBox, sc = new THREE.Vector3(); o.getWorldScale(sc);
                 return `${o.name || "mesh"} @${h.distance.toFixed(2)} (${[(b.max.x - b.min.x) * sc.x, (b.max.y - b.min.y) * sc.y, (b.max.z - b.min.z) * sc.z].map(v => v.toFixed(1)).join("×")} at ${h.point.toArray().map(v => v.toFixed(1)).join(",")}; fade ${o.userData.fadeOk}, wall ${o.userData.wallLike})`;
@@ -1608,7 +1613,7 @@ export class Room {
             const far = RD.length();
             RAY.set(RV, RD.normalize()); RAY.near = 0.15; RAY.far = Math.max(0.2, far - LIFT_MARGIN);
             for (const h of this.rayNow()) {
-                if (!h.object.isMesh || !h.object.visible || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
+                if (!h.object.isMesh || !there(h.object) || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
                 const m = h.object.material, op = Array.isArray(m) ? m[0].opacity : m.opacity;
                 if (op < 0.5) continue;
                 return h.distance;

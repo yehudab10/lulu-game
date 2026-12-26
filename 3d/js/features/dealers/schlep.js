@@ -307,7 +307,7 @@ hook("hud", () => {
     AUTO.tap = false; AUTO.prev = down;
     if (can && press) { if (SD.on) handBack("you"); else engage(); }
     // (once, the first time she drives a Tushla with the subscription: what that button is now)
-    if (face === "off" && !AUTO.hinted && !DS.autoHint && subActive() && ctx.car && Math.abs(ctx.car.v || 0) > 6) {
+    if (face === "off" && !AUTO.hinted && !DS.autoHint && subActive() && ctx.car && ctx.car.speed > 6) {
         AUTO.hinted = true; DS.autoHint = 1; saveSoon();
         H.toast("⚡ No nitro in a Tushla. That button is AUTO now: press it and the car drives.", "", { key: "schlepHint" });
     }

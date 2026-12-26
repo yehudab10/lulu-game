@@ -125,8 +125,8 @@ export default {
         ],
         // (dir +1 = east, on the right-hand track; right of +z is −x in the town's frame)
         trains: [
-            { line: "L1", dest: "JAFFA GATE", color: "#B71C1C", track: -2.7, dir: 1, local: true, cars: 2, bell: true },
-            { line: "L1", dest: "MACHANE YEHUDA", color: "#B71C1C", track: 2.7, dir: -1, local: true, cars: 2, bell: true },
+            { line: "L1", dest: "JAFFA GATE", color: "#B71C1C", track: -2.7, dir: 1, local: true, cars: 2, bell: true, rests: true },
+            { line: "L1", dest: "MACHANE YEHUDA", color: "#B71C1C", track: 2.7, dir: -1, local: true, cars: 2, bell: true, rests: true },
         ],
         ride: { icon: "🚋", seat: "🪑 SIT AND WAIT FOR THE TRAM", first: ["jlmTram", "Your first ride on the Jerusalem light rail"],
             ride: ["Ding-ding! I'm on a TRAM. In JERUSALEM.", "Everyone's on their phone. Same as the Q. But in Hebrew.", "A tram with a view. Of more stone. Beautiful stone."],

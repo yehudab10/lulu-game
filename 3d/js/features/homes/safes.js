@@ -217,8 +217,9 @@ export function rec(home) {
 /** A reminder in her notes, in the words she found it in (never the worked-out code). */
 export function note(home, text) {
     if (!text) return;
-    const r = rec(home);
-    r.notes = (r.notes || []).filter(n => n.s !== text).concat([{ s: String(text).slice(0, 220), at: Date.now() }]).slice(-NOTES.max);
+    const r = rec(home), t = String(text), s = t.length > 640 ? t.slice(0, 640).replace(/\s+\S*$/, "") + "…" : t;
+    // (a clue is kept whole: cut at 220 letters its last number was gone, and the cut copy never matched the next one, so one note stood there five times over)
+    r.notes = (r.notes || []).filter(n => n.s !== s && !(n.s.length >= 200 && t.startsWith(n.s))).concat([{ s, at: Date.now() }]).slice(-NOTES.max);
     saveSoon();
 }
 export function learn(home, piece, text = null) {

@@ -30,10 +30,13 @@ module.exports = {
     t.check("Ben Gurion's kerb lists Jerusalem AND Tel Aviv", await g(`(() => { const D = ctx.abroad.destinations().map(d => d.id); return D.includes("jerusalem") && D.includes("telaviv"); })()`), JSON.stringify(await g(`ctx.abroad.destinations().map(d => d.id)`)));
 
     // ── the debug entry: ▶ PLAY → on foot on Rothschild ──
+    // (the lens never starts inside her: the "climbing out of the car" shot, with no car there, was pressed into her own middle for half a second)
+    await g(`(window.__near = 99, window.__nearIv = setInterval(() => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, c = ctx.camera && ctx.camera.position; if (!F || !F.lulu || ctx.state !== "footRun" || !c) return; const o = F.lulu.obj.position, d = Math.hypot(c.x - o.x, Math.max(0, Math.abs(c.y - 0.9) - 0.8), c.z - o.z); if (d < window.__near) window.__near = d; }, 8), true)`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun"`, "?abroad=il&town=telaviv puts her on foot in Tel Aviv", 120000)) return;
     await g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     await t.frames(20);
+    const near = await g(`(clearInterval(window.__nearIv), window.__near)`); t.check("from the first frame on the lens stands outside her", near > 0.75, String(near));
     t.check("she's in Israel (ctx.region) at Tel Aviv (stage 1's ctx.abroad.at)", (await g(`ctx.region.id + ":" + ctx.abroad.at`)) === "il:telaviv", await g(`ctx.region.id + ":" + ctx.abroad.at`));
     const hers = await g(`(() => { const F = ctx.foot.debug.F, pr = ctx.foot.debug.interactables(); return { car: !!F.car, own: ctx.foot.ownCar, label: pr ? pr.label : "" }; })()`);
     t.check("her car stayed in America: no car of hers at the kerb, no 🚗 GET BACK IN", !hers.car && hers.own === "gone" && !/GET BACK IN|GET IN/.test(hers.label), JSON.stringify(hers));

@@ -21,7 +21,7 @@ import * as UI from "./ui.js";
 import { PROSECUTOR_LINES, JUDGE_INTROS, OBJECTIONS, JUDGE_SUSTAIN, JUDGE_OVERRULE, COURT_REACTS, COURT_GALLERY_GUESTS,
     AVIGAIL_FRIEND_LINES, AVIGAIL_FRIEND_EVENT, COURT_EVENTS, COURT_MISTRIAL, DEFENSE_POOL, SPEAKERS } from "./data.js";
 import { S, bump, rand, pick, clamp, bountyFor, worstCharge, chargeWeight, courtLineFor, courtDramaTier, pleaFineFor, bribeCostFor, deliberate, chargeCoins, levyCoins,
-    lawyerChargeArgument, clearWanted, clearLockup, sentenceDays, stat } from "./rules.js";
+    lawyerChargeArgument, clearWanted, clearLockup, patchLockup, sentenceDays, stat } from "./rules.js";
 import { Shot, V, runFlow, check, Dead, line, ask, person, lulu } from "./scene.js";
 import { FORCE, carBack, rideNote, goExit, sentenceClaim } from "./service.js";
 import { dressCourt } from "./setdress.js";
@@ -417,6 +417,10 @@ async function trial(f, data) {
     }
     const fedClaim = verdict === "jail" ? sentenceClaim(court.charges) : null;   // (features/fedprison: a federal sheet → the marshals)
     emit("law:verdict", { verdict, fine, paid, charges: court.charges, plea: !!opt.plea, lawyer: !!tier });
+    // (answered for NOW, not after the captions: the app closed in between brought her back to the cell, to be tried and fined for it again)
+    clearWanted();
+    if (verdict !== "jail") clearLockup();
+    else if (!fedClaim) patchLockup({ mode: "serving", charges: [], bail: 0, days: 0, total: sentenceDays() });
     UI.caption(served ? "🦺 GUILTY! PLEASE BEND" : big, served ? served : verdict === "fine" ? (couldnt ? `Couldn't cover it all — paid ${paid} 💰` : `Paid ${paid} 💰`) : verdict === "jail" ? (fedClaim && fedClaim.caption || `${sentenceDays()} days · car impounded`) : "Free to go!");
     await f.sleep(1.6, true);
     // (a co-defendant's own verdict, as her screen ruled it)
@@ -427,8 +431,6 @@ async function trial(f, data) {
     }
     check(f);
     UI.caption("");
-    clearWanted();                      // she's answered to a judge — the slate is clean
-    if (verdict !== "jail") clearLockup();
     // (features/places: free to go out of a REAL courthouse's front door — wait for the town if it's still being built,
     //  then the courtroom melts into the street: no black dip)
     if (verdict !== "jail" && ctx.civic && ctx.civic.place) {
