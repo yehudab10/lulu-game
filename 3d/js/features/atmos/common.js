@@ -137,3 +137,5 @@ export function worldVisible() {
     const def = ctx.states[ctx.state];
     return !!def && def.world !== false;
 }
+/** Is the lens under a roof out of doors (ctx.atmos.roof / .shelter)? */
+export const sheltered = () => S.roof || S.shelters.some(f => { try { return f(ctx.camera.position); } catch (e) { return false; } });
