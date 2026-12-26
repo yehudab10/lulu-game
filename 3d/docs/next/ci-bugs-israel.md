@@ -117,6 +117,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 90. **Just inside many rooms a yellow USE button was lit with no word what for, and pressed it threw her straight out again.** The door she came in by waits till she has stepped in before it says "Leave"; its button on a phone waits with it now. (`interiors/engine.js`; test `interiors`)
 91. "That man said good morning like he meant it" at midnight → she only thinks it in the morning. (`memory/talk-data.js`) "Nice day!" at midnight in the rain, "Snow on a Friday" on a Tuesday, the mailman's "Morning!" at four in the afternoon → only when it fits. (`homes/crowd.js › fits`; test `pull`)
 92. **People named the wrong town.** In a house in Midwood: "Best audience in Lakewood", "Yes, Lakewood police?", in court "It's LAKEWOOD!"; with a lampshade on her head in Jerusalem "Midwood fashion week starts NOW", with a broom "You're welcome, Midwood"; every tap in the world ran "Lakewood water". (`homes/data.js`, `houseitems/index.js › here`, `usables/kinds.js`, `robbery/data.js`; test `houseitems`)
+93. A long client name on the stock office's order ticket ran over the word CLIENT and off the paper → it stays beside it. In the phone store's sale the pill with the old and the new price was wider than its card and lay over the next one → it fits. (`finance/stage.js › line`, `shops/card.js › askFit`)
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
@@ -182,13 +183,13 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | earn | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | estate | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | evil | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Mr. Gesheft: two schemes bought) · 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| exits | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| exits | 26 Dec: both rest areas on foot · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | family | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Fayge's, Avigail's, the Ballroom, home) · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | farm | 26 Dec: the barn in the rain · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 83 |
 | fedprison | every ✋ of the yard · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | feds | 6 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | feel | which sounds still run after a room, a vehicle and an arrest · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 58 |
-| finance | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| finance | 26 Dec: the order ticket's writing measured · 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 93 |
 | foot | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | fresh | 26 Dec: an old tab pressing PLAY with a newer game live, offline, a slow server (test `webfresh`, its page driven like a player's) | nothing wrong; the real servers' time stamps can only be seen live |
 | friends | its page from the phone and the title, alone · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -256,7 +257,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | phone | every page and every button of it pressed in Midwood, Coney, Manhattan, Jerusalem and on the road, and the answers read · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 40, 41 |
 | phonestore | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at; its rooms looked at on HIGH · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | pins | every place on the map asked for its direction, from every town; every pin walked to · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 35 |
-| places | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| places | 26 Dec: got out at the rest areas, the trooper post, the weigh station, Hatzalah's station, walked in, pressed what there was, phone sideways · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | play | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | playershops | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | power | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
