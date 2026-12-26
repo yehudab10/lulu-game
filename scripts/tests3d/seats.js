@@ -26,12 +26,16 @@ module.exports = {
       await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 30000); await t.frames(6);
     }
     // she sits too: up on a bar stool (her lap went through its top), and on the yacht's bed she stays (it threw her off after a blink)
-    for (const [id, what, y] of [["hotelLobby", "stool0", 0.32], ["lanes", "stool0", 0.29], ["yachtSaloon", "bed", 0.06]]) {
+    for (const [id, what, y] of [["hotelLobby", "stool0", 0.32], ["lanes", "stool0", 0.29], ["yachtSaloon", "bed", 0.06], ["yachtSaloon", "sofa2", 0.06]]) {
       await g(`(ctx.interiors.${id}.enter({ exit: () => L3.setState("footRun", { resume: "interior" }), from: "foot", door: "${id}" }), true)`);
       if (!await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "${id}"`, "in " + id, 60000)) return;
       await t.frames(10); await g(`(() => { const r = __interiors.room, u = r.data.usables.find(u => u.id === "${what}"); r.lulu.obj.position.set(u.x, 0, u.z); ctx.usables.use(r, u); return true; })()`); await t.frames(70);
       const p = await g(`(() => { const r = __interiors.room, u = r.data.usables.find(u => u.id === "${what}"), o = r.lulu.obj.position; return { sits: r.data.sitting === u, off: +Math.hypot(o.x - u.seat.x, o.z - u.seat.z).toFixed(2), y: +o.y.toFixed(2) }; })()`);
       t.check(`${id}: she sits on the ${what}, at its own height`, p.sits && p.off < 0.1 && Math.abs(p.y - y) < 0.04, JSON.stringify(p));
+      if (id === "lanes") {          // (a seat with somebody in it isn't offered)
+        const q = await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "use_stool1"), u = r.data.usables.find(u => u.id === "stool1"), was = r.data.sitting, p = r.people.find(p => p.p.obj.visible), o = p.p.obj.position, x = o.x, z = o.z; r.data.sitting = null; const free = h.enabled(r); o.x = u.seat.x; o.z = u.seat.z; const full = h.enabled(r); o.x = x; o.z = z; r.data.sitting = was; return { free, full }; })()`);
+        t.check("a stool with somebody on it doesn't offer itself", q.free === true && q.full === false, JSON.stringify(q));
+      }
       await g(`(ctx.usables.standUp(__interiors.room), true)`); await t.frames(40); t.check(`${id}: …and stands on the floor again`, Math.abs(await g(`__interiors.room.lulu.obj.position.y`)) < 0.04);
       await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 30000); await t.frames(6);
     }

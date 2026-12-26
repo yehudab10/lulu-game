@@ -259,13 +259,12 @@ function build(rt) {
         rt.person("visitor", vis.model === "npcMan" ? "npcMan" : "npcWoman", { x: -3.6, z: 2.05, ry: Math.PI }, { name: vis.name, colors: vis.colors || { Top: "#8e24aa", Bottom: "#4a148c", Hair: "#5d4037" }, pose: { sit: true }, faceLulu: false });
         rt.hot({ id: "visit", x: -3.6, z: 0.35, r: 1.2, who: "visitor", label: `${vis.emoji || "🪑"} Visiting: ${vis.name}`, action: rt => visit(rt, vis) });
     }
-    // 🪑 seats (features/usables): the yard's bench beside Sal, the far mess table's bench, the visiting room's chairs — two
+    // 🪑 seats (features/usables): the yard's bench beside Sal, the far mess table's bench — two
     //  players inside (slice 3) sit together; a friend's screen sees her sitting (together's pose bits)
     if (ctx.usables && ctx.usables.attach) {
         const seat = (id, x, z, sx, sz, ry, what = "bench", c = null) => ctx.usables.attach(rt, { id, kind: "sit", what, x, z, r: 0.6, seat: { x: sx, z: sz, ry }, col: c });
         seat("yardBench0", 6.1, 8.0, 6.85, 8.05, Math.PI, "bench", "bench"); seat("yardBench1", 9.1, 8.0, 8.35, 8.05, Math.PI, "bench", "bench");   // (from the bench's ends: Sal's ✋ is the middle)
         seat("messBench0", 8.4, -6.0, 8.4, -5.38, 0); seat("messBench1", 9.6, -6.0, 9.6, -5.38, 0);
-        seat("visit1", -0.6, 4.3, -0.6, 3.6, Math.PI, "chair");
     }
 
     // ambient: the tower's searchlight sweeps, Pinsky counts under his breath, the press thumps

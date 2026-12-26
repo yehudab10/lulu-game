@@ -41,7 +41,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 27. **Going public on the phone**: the market said no in its own code words ("No — lockup.", "No — till."). It says it in sentences.
 28. **People sitting on nothing**: Malky at Hatzalah's radio, Shira at her desk in the dorm, Bubbe at a simcha, Geula at Tel Aviv's city hall (no chairs at all); Zaidy on the beach (his chair was left out on a slow phone); Lenny and Big Moe in the lock-ups and three passengers in the TKA lounge, up to half a metre over their seats. Test `seats` (new): in each of those rooms whoever sits, sits on something.
 29. **The Gevaldik Grill**: money in with the cousin, out of the door before the cheque, back to the same table, and he asked again, as often as she liked, with odds slightly in her favour. Each of the three asks once a dinner (`highlifeevening`).
-30. **Bar stools** (the hotel's, the bowling alley's): she sat with her lap through the top. **The yacht's bed** threw her off after a blink. **The pool's loungers**: her feet came out underneath (`seats`).
+30. **Bar stools** (the hotel's, the bowling alley's): she sat with her lap through the top. **The yacht's bed and both its sofas' end seats** threw her off after a blink (a long thing only let go if its middle was near). In the prison's visiting room the ✋ was for the agent's own chair, with him in it: gone, and no seat offers itself any more while somebody sits there. **The pool's loungers**: her feet came out underneath (`seats`).
 31. **The casino's host** turned see-through while he was the one talking to her at the private table.
 
 ## Seen, not fixed
@@ -50,7 +50,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - Speech bubbles of two passers-by can lie on each other for a second on a busy sidewalk (plaza, boardwalk).
 - Midwood walked at 180 random spots of its streets on a phone held upright: the camera never sat behind a wall (the back yards behind the houses can't be walked into).
 - A table at a family's supper sometimes shows a slab of floor over it in the test machine's software graphics (a corner of the floor exactly level with the lens). Real graphics chips cut that off cleanly; nobody can know from here without a phone.
-- How 24, 25, 28 and 30 were found, in up to 97 rooms (about 20 need a story running and were not entered): a ray down from everybody's hips and feet, on low pictures; is somebody inside a thing, on low and on high; the feet of the people met at up to 60 spots each on the streets of Midwood, Lakewood, Coney and Manhattan (nothing). In the oldest rooms (the bar, the school, the hospital, the bank, the courthouse, the market) the ray found no floor at all, so nothing is known about them from it. Conversations through the lens on an upright phone: 138, in all rooms but the last few. Her own seats: still being measured.
+- How 24, 25, 28 and 30 were found, in up to 97 rooms (about 20 need a story running and were not entered): a ray down from everybody's hips and feet, on low pictures; is somebody inside a thing, on low and on high; the feet of the people met at up to 60 spots each on the streets of Midwood, Lakewood, Coney and Manhattan (nothing). In the oldest rooms (the bar, the school, the hospital, the bank, the courthouse, the market) the ray found no floor at all, so nothing is known about them from it. Conversations through the lens on an upright phone: 138, in all rooms but the last few. Her own seats: 58 chairs, stools, benches, sofas and beds with a ✋ (91 rooms gone through), does she reach it and stay (a first round had missed everything after the greenhouse, where the computer stops the clock).
 - Reloading the page in the middle of a feature: 56 moments in 28 stories. No coin lost or paid twice, she walks again each time. (Three times +25 after PLAY: the first day's bonus she hadn't had yet.)
 - Prices on answers against what leaves or enters her wallet: 91 stories so far, but only 116 answers with a number in them were ever pressed. What didn't match was looked at by hand: menus paid together at the end, half down, too poor to buy. No wrong price among them.
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
@@ -136,7 +136,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | exits |  |  |
 | family |  |  |
 | farm | its trees on a phone | 22 |
-| fedprison |  |  |
+| fedprison | its seats | 30 |
 | feds |  |  |
 | feel |  |  |
 | foot | a chase and a door | 13 |
