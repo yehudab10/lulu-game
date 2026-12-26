@@ -223,8 +223,9 @@ async function decide(o, C, sayer, chooser, v = {}) {
     const i = await chooser(fill(C.q, v), opts.map(([l]) => fill(l, v)).concat(["‹ Let me think"]));
     if (i < 0 || i >= opts.length) return false;
     const [, x] = opts[i];
-    if (x.cost && !wallet.spend(x.cost)) { await sayer("Your pocket says no. It's all right. Come back when it says yes."); return false; }
-    if (x.cost) H.toast(`−${x.cost} 💰`, "red");
+    const key = C.a.indexOf(opts[i]), due = x.cost && o.paid !== key ? x.cost : 0;          // (paid, and the talk was cut off before the answer: not twice)
+    if (due && !wallet.spend(due)) { await sayer("Your pocket says no. It's all right. Come back when it says yes."); return false; }
+    if (due) { o.paid = key; saveSoon(); H.toast(`−${due} 💰`, "red"); }
     const h = at_(o.home);
     const lost = (x.test != null && h && h.mood < x.test) || (x.chance != null && h01(`${o.id}|${o.at}|${i}`) >= x.chance);
     await sayer(fill(lost ? x.fail : x.say, v));
