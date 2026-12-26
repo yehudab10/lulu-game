@@ -106,7 +106,7 @@ function build(rt) {
         // her FIRST own home: the pieces she'd picked at Ima's go up here by themselves, free (ci/moveout — roadmap 23)
         if (!visit && !tn && rec && !S.decor[rec.id] && ctx.moveout && ctx.moveout.seed && ctx.moveout.seed(rec.id, S.decor)) saveSoon();
         // decorations she placed here (features/decor's catalogue + props; the room is decor's size)
-        // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rd)
+        // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rdc)
         const fdc = visit && rec ? friendDecor(rec.id) : null;
         for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) show(rt, id, o); }
         // 🕹️ (features/arcade) the mini cabinet she won for her shelf PLAYS — its ✋ and its little screen are the arcade's

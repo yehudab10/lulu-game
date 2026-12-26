@@ -281,7 +281,7 @@ function myMask(L) { let m = 0; for (const u of L) if (u.state && !u.remote && u
 function friends(rt) {
     const L = rt.data.usables, P = ctx.party;
     const mine = myMask(L), room = rt.def && rt.def.id;
-    try { if (P && P.active && P.setX) { const want = mine ? [room, inst(rt).slice(0, 32), mine] : null; const was = JSON.stringify(UZ.sent || null); if (JSON.stringify(want) !== was) { UZ.sent = want; P.setX("uz", want); } } } catch (e) { /* */ }
+    try { if (P && P.active && P.setX) { const want = mine ? [room, inst(rt).slice(0, 32), mine] : null; const was = JSON.stringify(UZ.sent || null); if (JSON.stringify(want) !== was) { UZ.sent = want; P.setX("uz", want); } } else UZ.sent = null; } catch (e) { /* */ }
     let theirs = UZ.force.mask || 0;
     try {
         if (P && P.active && P.members) for (const uid of P.members()) {

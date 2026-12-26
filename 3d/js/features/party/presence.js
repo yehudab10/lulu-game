@@ -15,7 +15,7 @@
 //         their parked car, with the presence ("🍺 in The Thirsty Scholar")
 //  The highway's world coordinates are the same on every screen (the road is built from
 //  one fixed seed) and a town sits at the same exit for everyone in 🌍 Free Roam, so
-//  these extras are plain world x/z — no frame conversion, ~20 bytes each.
+//  these extras are plain world x/z, ~20 bytes each (a friend on another lap of the loop: moved onto mine as they come in, laps.js).
 import { wearBody } from "../../car.js";
 import * as THREE from "three";
 import { ctx, wrapAngle } from "../../core/ctx.js";

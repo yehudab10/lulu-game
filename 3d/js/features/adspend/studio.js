@@ -1,6 +1,6 @@
 // features/adspend/studio.js — 🎨 HER AD: a screen that shows it moving, and a few picks under it (picture · name · line · colours), then which wall. Nothing typed;
 // every combination reads. Over the paused game (hud.js › showScreen: fingers, pad and keys). Also: this week's board, the page in 📱.
-import { ctx, css, emit } from "../../core/ctx.js";
+import { ctx, css, emit, on } from "../../core/ctx.js";
 import { resume } from "../../core/screens.js";
 import { ui } from "../../core/uisfx.js";
 import { icon } from "../../core/icons.js";
@@ -87,6 +87,8 @@ function start() {
     if (!ctx.paused) { ctx.paused = true; A.sfxHorn(false); A.updateEngine(0, 0, 0, 0, false, false); A.duckMusic(0.12); emit("pause", { paused: true }); } ui("open"); U.open = true; U.t0 = performance.now(); return true;
 }
 export function close() { if (!U.open) return; U.open = false; cancelAnimationFrame(U.raf); resume(); }
+
+on("state", ({ to }) => { if (to === "title" && U.open) { U.open = false; cancelAnimationFrame(U.raf); } });      // (the title screen from under it: shut, not open for good)
 
 /** Her ad: o { code } to start from one she had. */
 export function openStudio(o = {}) {

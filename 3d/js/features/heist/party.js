@@ -190,7 +190,7 @@ function friendsRobberies(dt) {
     let first = null;
     for (const [uid, a] of want) {
         let pu = S.pup.get(uid);
-        if (!pu) { pu = new Puppet(uid, a); S.pup.set(uid, pu); }
+        if (!pu) { pu = new Puppet(uid, a); S.pup.set(uid, pu); S.mine.add(uid + ":" + a[0]); }          // (she's there and sees it: whoever stands close by is in the crew the reward is split among, and her share never reached her)
         pu.update(dt, a);
         if (!first) first = pu;
     }
@@ -295,7 +295,7 @@ if (ctx.party && ctx.party.onHostEvent) ctx.party.onHostEvent((uid, kind, a) => 
     ctx.party.broadcast("hfa", ...msg);
     payShare(msg);                                     // (a broadcast doesn't come back to me)
 });
-on("party:status", e => { if (e && e.want === false) { for (const pu of S.pup.values()) pu.dispose(); S.pup.clear(); S.host.seen.clear(); S.host.n.clear(); S.mine.clear(); } });
+on("party:status", e => { if (e && e.want === false) { for (const pu of S.pup.values()) pu.dispose(); S.pup.clear(); S.host.seen.clear(); S.host.n.clear(); S.mine.clear(); S.sent = ""; ctx.party.setX("rb", null); } });
 
 // per frame (with the HUD: driving and walking)
 export function partyTick(dt) {

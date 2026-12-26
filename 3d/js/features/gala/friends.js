@@ -35,5 +35,5 @@ export const inGroup = () => party() || !!FR.look;          // (look: pictures)
 export function wire(room) {
     try { if (ctx.together && ctx.together.addShared) ctx.together.addShared(room, () => (FR.inst == null ? null : String(FR.inst))); } catch (e) { console.warn("[gala] shared", e); }
     on("party:bc", ({ p, k, a }) => { if (k === "gap" && p && Array.isArray(a) && party() && a[0] === ctx.party.uid && others().includes(p.uid) && onPull) onPull(nameOf(p.uid)); });
-    on("party:status", e => { if (e && e.want === false) { FR.sent = ""; if (!FR.guest) FR.inst = null; } });
+    on("party:status", e => { if (e && e.want === false) { FR.sent = ""; ctx.party.setX("ga", null); if (!FR.guest) FR.inst = null; } });
 }
