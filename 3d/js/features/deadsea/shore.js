@@ -3,7 +3,7 @@
 // (jerusalem/geo.js); the water and the far hills are water.js. Frame + sizes: layout.js.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
-import { Parts, person, mats, Boards, tile, seeded, nightK } from "../coney/kit.js";
+import { Parts, person, thin, mats, Boards, tile, seeded, nightK } from "../coney/kit.js";
 import { nearOnly } from "../jerusalem/geo.js";
 import { cover } from "../sherut/model.js";
 import { Patches } from "../town/spill.js";
@@ -110,7 +110,7 @@ function build(root) {
     for (const a of [-2.1, 2.1]) for (const b of [-0.95, 0.95]) P.cyl(0.38, 0.38, 0.26, BX + a, 0.38, BZ + b, "#212121", 10, { rx: Math.PI / 2 });
     for (const a of [-2.1, 0, 2.1]) solid(BX + a, BZ, 1.15, "sherut");
     // ── date palms by the promenade, the low wall, lamps ──
-    const palm = (x, z, k) => { const dir = k % 2 ? 1 : -1; let px = x, py = 0; for (let i = 0; i < 6; i++) { P.cyl(0.19 - i * 0.012, 0.23 - i * 0.012, 1.15, px, py + 0.57, z, i % 2 ? "#8D7355" : "#7C6448", 6); px += dir * 0.07; py += 1.12; } for (let f = 0; f < 9; f++) { const g = new THREE.BoxGeometry(0.42, 0.05, 2.7); g.translate(0, 0, 1.25); g.rotateX(0.45 + (f % 3) * 0.2); g.rotateY(f * 0.7 + k); g.translate(px, py + 0.2, z); P.add(g, f % 2 ? "#6B8F3F" : "#587C33"); } for (const a of [0.4, 2.4, 4.4]) P.sphere(0.26, px + Math.cos(a) * 0.4, py - 0.25, z + Math.sin(a) * 0.4, "#A4632A", { seg: 6 }); solid(x, z, 0.4, "tree"); };
+    const palm = (x, z, k) => { const dir = k % 2 ? 1 : -1; let px = x, py = 0; for (let i = 0; i < 6; i++) { thin(P.cyl(0.19 - i * 0.012, 0.23 - i * 0.012, 1.15, px, py + 0.57, z, i % 2 ? "#8D7355" : "#7C6448", 6)); px += dir * 0.07; py += 1.12; } for (let f = 0; f < 9; f++) { const g = new THREE.BoxGeometry(0.42, 0.05, 2.7); g.translate(0, 0, 1.25); g.rotateX(0.45 + (f % 3) * 0.2); g.rotateY(f * 0.7 + k); g.translate(px, py + 0.2, z); thin(P.add(g, f % 2 ? "#6B8F3F" : "#587C33")); } for (const a of [0.4, 2.4, 4.4]) P.sphere(0.26, px + Math.cos(a) * 0.4, py - 0.25, z + Math.sin(a) * 0.4, "#A4632A", { seg: 6 }); solid(x, z, 0.4, "tree"); };
     [-62, -46, 24, 38, 54].forEach((x, i) => palm(x, 7.4, i)); [-70, 30, 66].forEach((x, i) => palm(x, -7.6, i + 5));
     for (let x = -88; x < 88; x += 2.2) { if ((x > -40 && x < -16) || (x > -6 && x < 12) || (x > 17 && x < 28)) continue; P.box(2.16, 0.42, 0.42, x + 1.1, 0.21, -8.6, "#C9A47E"); solid(x + 1.1, -8.6, 0.5, "wall"); }
     // ── the boards ──
