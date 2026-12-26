@@ -58,9 +58,9 @@ module.exports = {
       await highway();
       await g(`(ctx.cars.leaveAt("purple", { kind: "impound", town: "midwood" }), true)`); await t.frames(20);
       t.check("a car held in Midwood: its pin is there", await pinTown() === "midwood", await pinTown());
-      await g(`(ctx.cars.leaveAt("sunset", { kind: "impound", town: "lakewood" }), ctx.cars.leaveAt("purple", { kind: "home" }), true)`); await t.frames(20);
+      await g(`(ctx.cars.leaveAt("orange", { kind: "impound", town: "lakewood" }), ctx.cars.leaveAt("purple", { kind: "home" }), true)`); await t.frames(20);
       t.check("…that one's home, the other is held in Lakewood: the pin is at Lakewood's lot", await pinTown() === "lakewood", await pinTown());
-      await g(`(ctx.cars.leaveAt("sunset", { kind: "home" }), true)`); await t.frames(20);
+      await g(`(ctx.cars.leaveAt("orange", { kind: "home" }), true)`); await t.frames(20);
       t.check("…nothing held: no pin", await pinTown() === "none", await pinTown());
     });
 
