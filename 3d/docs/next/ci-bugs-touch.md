@@ -27,6 +27,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 17. Court on a small upright phone: the JURY MOOD card lay across the verdict ("GUILTY, FINED"). The verdict stands under it (`law/ui.js › --under-meter`; new test `courtphone`).
 18. The thumb that points at a button on the street went on tapping at the courtroom's empty floor after an arrest: it goes with any change of scene (`core/coach.js`; `courtphone`).
 19. The emergency room and Avigail's porch on a narrow phone: the chips at the top left lay on the start of the words beside them. The words go under them (`cameos/common.js › --under-chips`; looked at 16 moments of a visit, none overlap).
+20. Upright, a room's sign lost the end of a long line ("a TV nobody should …"): it may take a second line (`style3d.css › #tripLabel.room .xs-sub`; five rooms looked at at 375x667).
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
