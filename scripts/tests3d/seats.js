@@ -4,7 +4,7 @@
 const ROOMS = ["roadsideTrooper", "roadsideHatzalah", "roadsideWeigh", "hotelPlane", "beach", "semDorm", "purposeSimcha", "misrad"];
 module.exports = {
   name: "seats", viewport: { width: 844, height: 390 },
-  query: "&enable=town,foot,homes,interiors,places,hotel,sem,purpose,misrad,abroad,atmos,law,usables",
+  query: "&enable=town,foot,homes,interiors,places,hotel,sem,purpose,misrad,abroad,atmos,law,usables,lanes,yacht,coney,wallst",
   save2d: { totalCoins: 2000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game;
@@ -23,6 +23,16 @@ module.exports = {
           out.push([q.id, h ? +(p.y + 0.47 * s - h.point.y).toFixed(2) : 9]); }
         return out; })()`);
       t.check(`${id}: whoever sits, sits on something`, r.length > 0 && r.every(x => Math.abs(x[1]) < 0.2), JSON.stringify(r));
+      await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 30000); await t.frames(6);
+    }
+    // she sits too: up on a bar stool (her lap went through its top), and on the yacht's bed she stays (it threw her off after a blink)
+    for (const [id, what, y] of [["hotelLobby", "stool0", 0.32], ["lanes", "stool0", 0.29], ["yachtSaloon", "bed", 0.06]]) {
+      await g(`(ctx.interiors.${id}.enter({ exit: () => L3.setState("footRun", { resume: "interior" }), from: "foot", door: "${id}" }), true)`);
+      if (!await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "${id}"`, "in " + id, 60000)) return;
+      await t.frames(10); await g(`(() => { const r = __interiors.room, u = r.data.usables.find(u => u.id === "${what}"); r.lulu.obj.position.set(u.x, 0, u.z); ctx.usables.use(r, u); return true; })()`); await t.frames(70);
+      const p = await g(`(() => { const r = __interiors.room, u = r.data.usables.find(u => u.id === "${what}"), o = r.lulu.obj.position; return { sits: r.data.sitting === u, off: +Math.hypot(o.x - u.seat.x, o.z - u.seat.z).toFixed(2), y: +o.y.toFixed(2) }; })()`);
+      t.check(`${id}: she sits on the ${what}, at its own height`, p.sits && p.off < 0.1 && Math.abs(p.y - y) < 0.04, JSON.stringify(p));
+      await g(`(ctx.usables.standUp(__interiors.room), true)`); await t.frames(40); t.check(`${id}: …and stands on the floor again`, Math.abs(await g(`__interiors.room.lulu.obj.position.y`)) < 0.04);
       await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 30000); await t.frames(6);
     }
   },

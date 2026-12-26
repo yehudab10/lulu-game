@@ -1294,7 +1294,7 @@ export class Room {
         p.x += this.vel.x * dt;
         p.z += this.vel.z * dt;
         this.collide(p, 0.32);
-        p.y += (this.groundAt(p.x, p.z) - p.y) * Math.min(1, dt * 12);
+        p.y += ((this.seatY != null && this.data.sitting ? this.seatY : this.groundAt(p.x, p.z)) - p.y) * Math.min(1, dt * 12);      // (seatY: up on a bar stool — features/usables)
         const sp = Math.hypot(this.vel.x, this.vel.z);
         if (sp > 0.25) this.turnTo(Math.atan2(this.vel.x, this.vel.z), dt, 10);
         else if (this.faceTo) this.turnTo(Math.atan2(this.faceTo.x - p.x, this.faceTo.z - p.z), dt, 8);
