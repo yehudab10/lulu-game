@@ -78,7 +78,7 @@ that doesn't exist in the running game, events nobody sends.
 67. **Reporting the three-cup man worked once:** she calls 911, is gone before the cop gets there (the title, a drive home, the other town), and for the rest of the day "Report him" did nothing and no cop made him fold any more. He starts afresh now each time she comes to town. Test `crime2`.
 68. **"Where is everybody?": the sandwich nobody picked up could not be looked at.** It is one of the clues, but Mr. Swain stands a step from it and took the ✋ wherever she stood (0 of 48 places, 20 now). Right at it, it's the sandwich. Test `missing`.
 69. **The lookalike took her 90 coins twice:** hired to be the man, and the police or the title in the middle: her coins were gone and he wanted them again. He remembers being paid now. The same for the 90 he gets to stay. And a neighbor went on asking for his ladder over her handcuffs. Test `missinglook2`.
-70. **"🌶️ No pepper spray!" in red when she put her fists up or hit:** if the other one walked off, or her fists came down, just as the finger touched the button, the tap went to the pepper spray (with some in her pocket it sprayed). That tap is the fists' now. Test `ruckustouch`.
+70. **"🌶️ No pepper spray!" in red when she put her fists up or hit:** if the other one walked off, or her fists came down, just as the finger touched the button, the tap went to the pepper spray (with some in her pocket it sprayed). That tap is the fists' now. Test `ruckustouch`. (The test `ruckus` was red on main since the traffic of Midwood was put right: a patrol car now passes just as she hits somebody, and she is arrested in the middle of the test, as she should be. The test keeps the police away now, as the crime tests do.)
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -282,3 +282,5 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | wrecks |  |  |
 | yacht | 26 Dec: its rooms only (the saloon): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | yeshiva | 25 Dec: every ✋ inside, three times with other answers | nothing wrong (slice 1: stare back) |
+
+**Left open (26 Dec):** right beside a house front, looking along it, the lens can stand behind a piece of the front (some 2 of 100 looks from there): the rule that would stop it pulled the lens in five times as often for nothing. The see-through can't help: it is a wall.
