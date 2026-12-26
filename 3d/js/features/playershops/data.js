@@ -52,9 +52,9 @@ export const KINDS = {
     kugel: { name: "kugel shop", emoji: "🥘", bake: true, color: "#F9A825", goods: ["kugel", "kugelSweet"] },
     cake: { name: "bakery", emoji: "🎂", bake: true, color: "#EC407A", goods: ["cake", "rugelach"] },
     sushi: { name: "sushi bar", emoji: "🍣", bake: false, color: "#26A69A", goods: ["sushi"] },
-    handy: { name: "handy things", emoji: "🧰", bake: false, color: "#5D4037", goods: ["pan", "seltzer", "pillow", "blower"] },
-    party: { name: "party goods", emoji: "🎉", bake: false, color: "#7E57C2", goods: ["balloon", "chicken", "giftbox"] },
-    carcare: { name: "car care", emoji: "🔧", bake: false, color: "#1565C0", goods: ["washToken", "airFresh"] },
+    handy: { name: "handy things", shop: "handy things shop", emoji: "🧰", bake: false, color: "#5D4037", goods: ["pan", "seltzer", "pillow", "blower"] },
+    party: { name: "party goods", shop: "party goods shop", emoji: "🎉", bake: false, color: "#7E57C2", goods: ["balloon", "chicken", "giftbox"] },
+    carcare: { name: "car care", shop: "car care shop", emoji: "🔧", bake: false, color: "#1565C0", goods: ["washToken", "airFresh"] },
 };
 export const LICENCES = {
     midwood: { kugel: 5, sushi: 4, carcare: 4, party: 4, handy: 4, cake: 4 },

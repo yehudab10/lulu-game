@@ -82,6 +82,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 50. Back from a flight at Hoch Air, the lens came to rest inside the house, under its stairs: a black screen without her. The house is a wall to the lens now and the
     stairs open along the line of sight (`chopper/model.js, index.js`; check in `outworksky`).
 51. Avigail's wedding in the hall: on a narrow phone the title ran under the ❚❚ button (`foot/wedding.js`).
+52. Words: the K9 clamped onto her "pant leg" (she wears a skirt); Mr. Gelbfish leased "a handy things", "a car care" (a handy things shop).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
