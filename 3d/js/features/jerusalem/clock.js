@@ -96,4 +96,6 @@ export function shukSign() {
     const w = shukShut();
     return w === "shabbos" ? `${yomTovIL() && ilDay() !== 6 ? chagIL() : "SHABBAT SHALOM"} — SHUTTERS DOWN` : w === "friday" ? "CLOSED · almost Shabbos" : w === "sunday" ? "CLOSED · opens Sunday" : `CLOSED · opens ${ilDay() === 5 ? 7 : 8} am`;
 }
-ctx.il = { regionNow, ilDate, ilDay, ilHour, realIlHour, shabbosIL, yomTovIL, thursdayNight, shukState, shukShut, restSay, IL };
+/** Yom Kippur over there: the one day even Tel Aviv is quiet. */
+export const kippurIL = () => { try { const q = chagDay(); return !!(q && q.m === "Tishri" && q.d === 10); } catch (e) { return false; } };
+ctx.il = { regionNow, kippurIL, ilDate, ilDay, ilHour, realIlHour, shabbosIL, yomTovIL, thursdayNight, shukState, shukShut, restSay, IL };

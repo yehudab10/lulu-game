@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { Geo, mulberry } from "../farm/geo.js";
 import { ctx } from "../../core/ctx.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 import { SEGS, BUILDINGS, DEPTH, SCREENS, BLADES, BULBS, TICK, TOWER, THEATER, STEPS, PLAZA, ISLAND, plazaX, islandX, on, aveX, BX, CURB_M, SEC, NORTH, ELBOW } from "./layout.js";
 import { SHOPS } from "./data.js";
 import { words } from "./art.js";
@@ -169,16 +170,18 @@ export function buildPlace({ cheap = false } = {}) {
       const c = 356, d = 394; along(islandX(c)[0] + m, c, islandX(d)[0] + m, d); along(islandX(c)[1] - m * SEC, c, islandX(d)[1] - m * SEC, d); }
 
     // ── lamps with two arms, red tables, planters, bins (clear of the steps, the kerbs and the middle of the walk) ──
+    // (the lamps and the little trees are cut away between the lens and her, like every town's: core/seethrough.js)
+    const thin = fn => { const a = G.col.length; fn(); for (let i = a; i < G.col.length; i += 3) G.col[i] += LEAF_FLAG; };
     const lamps = [];
     for (const [x, z] of [[-122, 230], [-90, 226], [-90, 250], [-112, 250], [-90, 274], [-99.5, 274], [-88.6, 296], [-71.5, 372], [-68.5, 388], [-160, 210.8], [-60, 210.8], [-73, 240], [-73, 262], [-73, 300], [-73, 322], [-87, 345], [-87, 372], [-87, 400]]) {
-        G.prim("cyl", x, 0, z, 0, 0.13, 6.6, 0.13, "#2F2B36"); G.prim("cyl", x, 0, z, 0, 0.3, 0.6, 0.3, "#2F2B36"); G.rbox(x, 6.5, z, 0, 3.0, 0.14, 0.14, "#2F2B36"); for (const k of [-1, 1]) { LT.prim("ico1", x + k * 1.4, 6.1, z, 0, 0.34, 0.34, 0.34, "#FFF3D0"); } lamps.push([x, z]); cols.push([x, z, 0.32]);
+        thin(() => { G.prim("cyl", x, 0, z, 0, 0.13, 6.6, 0.13, "#2F2B36"); G.prim("cyl", x, 0, z, 0, 0.3, 0.6, 0.3, "#2F2B36"); }); G.rbox(x, 6.5, z, 0, 3.0, 0.14, 0.14, "#2F2B36"); for (const k of [-1, 1]) { LT.prim("ico1", x + k * 1.4, 6.1, z, 0, 0.34, 0.34, 0.34, "#FFF3D0"); } lamps.push([x, z]); cols.push([x, z, 0.32]);
     }
     for (const [x, z, k] of [[-120, 236, 0], [-115.5, 239.5, 1], [-99, 232, 2], [-95, 236.5, 0], [-108, 243, 1], [-97, 246, 2], [-104, 256, 0], [-96, 262, 1]]) {
         G.prim("cyl12", x, 0.78, z, 0, 0.62, 0.05, 0.62, "#E53935"); G.prim("cyl", x, 0.07, z, 0, 0.05, 0.72, 0.05, "#37323E"); G.prim("cyl", x, 0.07, z, 0, 0.3, 0.05, 0.3, "#37323E");
         for (let i = 0; i < 3; i++) { const a = i * 2.09 + k, cx = x + Math.sin(a) * 1.05, cz = z + Math.cos(a) * 1.05; G.rbox(cx, 0.48, cz, a, 0.42, 0.05, 0.42, "#D32F2F"); G.rbox(cx + Math.sin(a) * 0.2, 0.5, cz + Math.cos(a) * 0.2, a, 0.42, 0.5, 0.05, "#D32F2F"); for (const q of [-0.16, 0.16]) G.rbox(cx + Math.cos(a) * q, 0.07, cz - Math.sin(a) * q, a, 0.04, 0.42, 0.34, "#8E1B1B"); }
         cols.push([x, z, 0.7]);
     }
-    for (const [x, z] of [[-126.5, 224], [-93.5, 220], [-90.5, 262], [-107.5, 264.5], [-90, 285], [-68, 380]]) { G.prim("cyl12", x, 0.07, z, 0, 1.0, 0.75, 1.0, "#8A8790"); G.prim("cyl12", x, 0.8, z, 0, 0.86, 0.05, 0.86, "#4E342E"); G.prim("cyl", x, 0.8, z, 0, 0.1, 1.7, 0.1, "#6D4C41"); G.prim("ico1", x, 3.0, z, 0.5, 1.05, 1.1, 1.05, "#3E8E41", 0.2); G.prim("ico1", x + 0.5, 2.5, z + 0.3, 0.2, 0.65, 0.6, 0.65, "#57A85A", 0.2); cols.push([x, z, 1.05]); }
+    for (const [x, z] of [[-126.5, 224], [-93.5, 220], [-90.5, 262], [-107.5, 264.5], [-90, 285], [-68, 380]]) { G.prim("cyl12", x, 0.07, z, 0, 1.0, 0.75, 1.0, "#8A8790"); G.prim("cyl12", x, 0.8, z, 0, 0.86, 0.05, 0.86, "#4E342E"); thin(() => { G.prim("cyl", x, 0.8, z, 0, 0.1, 1.7, 0.1, "#6D4C41"); G.prim("ico1", x, 3.0, z, 0.5, 1.05, 1.1, 1.05, "#3E8E41", 0.2); G.prim("ico1", x + 0.5, 2.5, z + 0.3, 0.2, 0.65, 0.6, 0.65, "#57A85A", 0.2); }); cols.push([x, z, 1.05]); }
     for (const [x, z] of [[-91.5, 240], [-119, 226.5], [-101, 270], [-70.5, 378]]) { G.prim("cyl", x, 0.07, z, 0, 0.34, 0.95, 0.34, "#2E7D32"); G.prim("ico0", x + 0.05, 1.08, z, 1, 0.3, 0.2, 0.3, "#ECEFF1"); G.prim("ico0", x + 0.25, 0.12, z + 0.45, 2, 0.13, 0.1, 0.13, "#FFCC80"); cols.push([x, z, 0.42]); }
 
     // ── the far end: Midtown's still being built, north of the block's own street ──
@@ -192,7 +195,7 @@ export function buildPlace({ cheap = false } = {}) {
     // (LOW: matte. The walls + the paving fill the picture, and a shiny pixel costs a slow phone twice a matte one)
     const Std = o => { if (!cheap) return new THREE.MeshStandardMaterial(o); const { roughness, metalness, ...q } = o; return new THREE.MeshLambertMaterial(q); };
     const M = {
-        solid: Std({ vertexColors: true, roughness: 0.86 }), glass: Std({ vertexColors: true, roughness: 0.25, metalness: 0.2 }),
+        solid: seeThrough(Std({ vertexColors: true, roughness: 0.86 })), glass: Std({ vertexColors: true, roughness: 0.25, metalness: 0.2 }),
         lit: new THREE.MeshBasicMaterial({ vertexColors: true }), painted: Std({ map: tex, roughness: 0.7, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.3 }),
         pave: Std({ map: pave, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), night: null,
     };

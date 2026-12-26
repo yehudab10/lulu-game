@@ -12,7 +12,7 @@
 import { ctx } from "../../core/ctx.js";
 import { Patches } from "../town/spill.js";
 import { PL } from "../town/plan.js";
-import { Parts, mats, facing, sift } from "./geo.js";
+import { Parts, mats, facing, sift, thin } from "./geo.js";
 import { solid } from "./index.js";
 
 const SEEN = [-165, 175, -350, 440];      // (where she, or the lens behind her, can be)
@@ -70,7 +70,7 @@ function yaffo(P, G, Y, RL, n) {
     for (const s of RL.stations || []) for (const dz of [-12.5, 12.5]) if (!atCross(s.z + dz, 1) && s.z + dz < RL.z1 + 4) at.push(s.z + dz);   // (on the island, past the shelter)
     for (const z of at) {
         P.cyl(0.3, 0.34, 0.35, x0, 0.18, z, "#8C857A", 8);
-        P.cyl(0.13, 0.17, 6.5, x0, 3.4, z, "#55605A", 8);
+        thin(P.cyl(0.13, 0.17, 6.5, x0, 3.4, z, "#55605A", 8));
         P.box(Math.abs(tracks[1] - tracks[0]) + 1.0, 0.12, 0.12, x0, 6.35, z, "#55605A");
         for (const tx of tracks) { P.box(0.04, 0.12, 0.6, tx, 6.25, z, "#3B3F3C", { rx: 0.0 }); P.box(0.05, 0.75, 0.05, tx, 5.95, z, "#3B3F3C"); P.box(0.9, 0.06, 0.06, (tx + x0) / 2, 5.8, z, "#55605A", { rz: (tx > x0 ? -1 : 1) * 0.55 }); }
         P.cyl(0.18, 0.18, 0.12, x0, 6.65, z, "#3B3F3C", 8);
@@ -91,12 +91,11 @@ function yaffo(P, G, Y, RL, n) {
         if (k % 2 === 0) {
             P.box(1.5, 0.02, 1.5, x, 0.055, z, "#3A3936");
             for (let g = -0.6; g <= 0.6; g += 0.3) P.box(0.04, 0.025, 1.5, x + g, 0.06, z, "#2A2A28");
-            P.cyl(0.11, 0.16, 3.6, x, 1.8, z, "#6B5A45", 6);
-            P.cyl(0.06, 0.08, 1.2, x + 0.3, 3.6, z + 0.1, "#6B5A45", 5, { rz: -0.5 });
+            thin(P.cyl(0.11, 0.16, 3.6, x, 1.8, z, "#6B5A45", 6), P.cyl(0.06, 0.08, 1.2, x + 0.3, 3.6, z + 0.1, "#6B5A45", 5, { rz: -0.5 }));
             const c = LEAF[(k + (s > 0 ? 1 : 0)) % LEAF.length];
-            P.sphere(1.45, x, 4.75, z, c, { sy: 0.72, seg: 8 });
-            P.sphere(1.0, x + 0.7, 5.05, z + 0.4, LEAF[(k + 2) % LEAF.length], { sy: 0.7, seg: 7 });
-            P.sphere(0.95, x - 0.6, 5.15, z - 0.5, LEAF[(k + 3) % LEAF.length], { sy: 0.7, seg: 7 });
+            thin(P.sphere(1.45, x, 4.75, z, c, { sy: 0.72, seg: 8 }),
+                P.sphere(1.0, x + 0.7, 5.05, z + 0.4, LEAF[(k + 2) % LEAF.length], { sy: 0.7, seg: 7 }),
+                P.sphere(0.95, x - 0.6, 5.15, z - 0.5, LEAF[(k + 3) % LEAF.length], { sy: 0.7, seg: 7 }));
             solid(x, z, 0.4, "trunk");      // (a "trunk", not a "tree": its leaves are high over her camera — foot/jump.js camClip pulls the lens in only for a "tree"'s crown)
             n.trees++;
         } else {

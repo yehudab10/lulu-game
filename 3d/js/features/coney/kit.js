@@ -5,13 +5,14 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { drawLines } from "../town/kit.js";
 import { ctx } from "../../core/ctx.js";
 import { packSheet } from "../../core/packtex.js";
-export { Parts, person } from "../jerusalem/geo.js";
+import { seeThrough } from "../../core/seethrough.js";
+export { Parts, person, thin } from "../jerusalem/geo.js";
 
 export const nightK = () => Math.max(0, Math.min(1, (ctx.atmos && ctx.atmos.night) || 0));
 /** solid / shiny / flat (laid on the ground) / bulb (dark by day, lit at night: glow(k)). */
 export function mats() {
     const M = {
-        solid: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
+        solid: seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })),
         shiny: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.25 }),
         flat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -10 }),
         bulb: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
@@ -36,7 +37,8 @@ export class Boards {
             this.cells[k] = [(cx + 1) / W, 1 - (cy + CH - 1) / H, (cx + CW - 1) / W, 1 - (cy + 1) / H];
         });
         const tex = this.tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-        this.mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: new THREE.Color("#FFFFFF"), emissiveMap: tex, emissiveIntensity: 0.15 });
+        // (a board on posts between the lens and her is cut away like a pole: "↑ THE OCEAN" on the midway was all there was to see)
+        this.mat = seeThrough(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: new THREE.Color("#FFFFFF"), emissiveMap: tex, emissiveIntensity: 0.15 }), { all: true });
         packSheet(this.mat, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
     }
     add(key, w, h, x, y, z, ry = 0) {
