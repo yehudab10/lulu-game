@@ -226,7 +226,9 @@ export function planTown(day, recipes) {
             if (R.planters && h01(hs, "pl") < R.planters) out.push({ kind: "planter", x: d.door.x + n.x * 0.45 - u.x * 1.05, y, z: d.door.z + n.z * 0.45 - u.z * 1.05, rot, s: 0.75 });
             if (R.kerb && h01(hs, "kb") < R.kerb) {
                 // on the strip between the sidewalk and the lot, beside (not in front of) the door
-                const side = h01(hs, "kbs") < 0.5 ? -1 : 1;
+                let side = h01(hs, "kbs") < 0.5 ? -1 : 1;
+                const tree = q => T.treeAt && T.treeAt(d.ap.x + n.x * 1.3 + u.x * q * 1.9, d.ap.z + n.z * 1.3 + u.z * q * 1.9, 1.3);      // (a street tree grew up through the old chairs)
+                if (tree(side)) { side = -side; if (tree(side)) return; }
                 out.push({ kind: "kerb", x: d.ap.x + n.x * 1.3 + u.x * side * 1.9, y: 0, z: d.ap.z + n.z * 1.3 + u.z * side * 1.9, rot: rot + (h01(hs, "kbr") - 0.5) * 0.6, s: 0.9 });
             }
         });
