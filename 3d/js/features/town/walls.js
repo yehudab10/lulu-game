@@ -84,3 +84,52 @@ export class Walls {
         return best;
     }
 }
+
+// ── 🚏 POSTS: the small things that stand on a sidewalk (a lamp post, a bin, a bench, a menu board, a fence). They had no obstacle and she walked
+//  through them. They are asked in ONE place — where Lulu on foot is pushed out of things (foot/jump.js › collideAll) — and nowhere else: her car,
+//  the traffic, the crowd, whoever is after her, the camera and the watchdog know nothing of them, so the sidewalks stay as wide for them as before.
+//  Every model placed in a town is cut once at knee height; a thing's outline is a string of small circles.
+const KNEE = 0.65, THIN = 0.07, WIDE = 7, STEP = 0.4, POST_R = 0.05;      // (m: the height of the cut · thinner is a wire · longer is a house's wall (the ring has those), unless it's low: a hedge, a fence)
+/** A geometry's small standing things → [[x, z, top], …] in its own frame (m: a matrix to put it through first). */
+export function* postsSteps(g, m, out, slice = Infinity) {
+    const pos = g.attributes.position, ix = g.index, n = ix ? ix.count : pos.count, segs = [], V = [_a, _b, _c];
+    for (let i = 0; i + 2 < n; i += 3) {
+        if (i && i % (slice * 3) === 0) yield;
+        for (let k = 0; k < 3; k++) { V[k].fromBufferAttribute(pos, ix ? ix.getX(i + k) : i + k); if (m) V[k].applyMatrix4(m); }
+        const top = Math.max(_a.y, _b.y, _c.y); if (top < KNEE || Math.min(_a.y, _b.y, _c.y) >= KNEE) continue;
+        const P = []; for (let k = 0; k < 3; k++) { const u = V[k], w = V[(k + 1) % 3]; if ((u.y < KNEE) !== (w.y < KNEE)) { const t = (KNEE - u.y) / (w.y - u.y); P.push(u.x + (w.x - u.x) * t, u.z + (w.z - u.z) * t); } }
+        if (P.length === 4) segs.push([...P, top]);
+    }
+    if (!segs.length) return;
+    const key = (x, z) => Math.round(x * 50) + "," + Math.round(z * 50), up = new Map(), find = k => { let r = k; while (up.get(r) !== r) r = up.get(r); up.set(k, r); return r; };
+    for (const s of segs) { const A = key(s[0], s[1]), B = key(s[2], s[3]); if (!up.has(A)) up.set(A, A); if (!up.has(B)) up.set(B, B); up.set(find(A), find(B)); }
+    const box = new Map(); for (const s of segs) { const r = find(key(s[0], s[1])); let b = box.get(r); if (!b) box.set(r, b = [1e9, -1e9, 1e9, -1e9, 0, []]); b[0] = Math.min(b[0], s[0], s[2]); b[1] = Math.max(b[1], s[0], s[2]); b[2] = Math.min(b[2], s[1], s[3]); b[3] = Math.max(b[3], s[1], s[3]); b[4] = Math.max(b[4], s[4]); b[5].push(s); }
+    for (const b of box.values()) {
+        const w = Math.max(b[1] - b[0], b[3] - b[2]); if (w < THIN || (w > WIDE && b[4] > 2)) continue;
+        const got = new Set(), put = (x, z) => { const k = Math.round(x / (STEP * 0.5)) + "," + Math.round(z / (STEP * 0.5)); if (!got.has(k)) { got.add(k); out.push([x, z, b[4]]); } };
+        if (w < 0.3) { put((b[0] + b[1]) / 2, (b[2] + b[3]) / 2); continue; }
+        for (const s of b[5]) { const L = Math.hypot(s[2] - s[0], s[3] - s[1]), k = Math.max(1, Math.ceil(L / STEP)); for (let i = 0; i <= k; i++) put(s[0] + (s[2] - s[0]) * i / k, s[1] + (s[3] - s[1]) * i / k); }
+    }
+}
+function postsOfPart(g, m, out) { for (const _ of postsSteps(g, m, out)); }
+export function postsOfModel(model) {
+    if (model.userData.townPosts) return model.userData.townPosts;
+    const o = []; for (const p of partsOf(model)) if (!/Leaves|^Brush$|^Bush/i.test(p.name) && !(p.mat && p.mat.transparent && p.mat.opacity < 0.1)) postsOfPart(p.g, p.local, o);
+    return (model.userData.townPosts = o);
+}
+export class Posts {
+    constructor() { this.grid = new Map(); this.list = []; this.r = POST_R; }
+    put(x, z, top) { this.list.push({ x, z, r: POST_R, top, off: false }); }
+    /** A model at matrix M (the town's own frame). */
+    model(P, M) { const e = M.elements, k = Math.hypot(e[0], e[2]); for (const q of P) this.put(e[0] * q[0] + e[8] * q[1] + e[12], e[2] * q[0] + e[10] * q[1] + e[14], q[2] * k); }
+    /** A geometry already standing in the town's frame. */
+    geometry(g, m = null) { const o = []; postsOfPart(g, m, o); for (const q of o) this.put(q[0], q[1], q[2]); }
+    /** The town is built: into the world's frame (at(x, z) → { x, z }), without what an obstacle covers anyway (`solid(x, z)`), into the grid. */
+    ready(at, solid) { const L = this.list; this.list = []; for (const p of L) this.add(Object.assign(p, at(p.x, p.z)), solid); }
+    add(p, solid = null) {
+        if (solid && solid(p.x, p.z)) return null;
+        this.list.push(p); const k = Math.floor(p.x / 4) * 100000 + Math.floor(p.z / 4); let l = this.grid.get(k); if (!l) this.grid.set(k, l = []); l.push(p); return p;
+    }
+    /** fn(post) for each one within reach of (x, z). */
+    near(x, z, fn) { const i = Math.floor(x / 4), j = Math.floor(z / 4); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = this.grid.get((i + a) * 100000 + j + b); if (l) for (const p of l) if (!p.off) fn(p); } }
+}

@@ -28,7 +28,7 @@ import { facadeBake } from "./facade.js";
 import { shapeFor, farKey, paintTop, ensureFarModels, dropCarObject } from "./carshape.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
 import { watch } from "./detail.js";
-import { Walls, wallsOfModel } from "./walls.js";
+import { Walls, wallsOfModel, Posts, postsOfModel } from "./walls.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
@@ -119,7 +119,8 @@ export function* buildTownSteps(def) {
     merge.facade = mergeFar.facade = facadeBake();     // (🏠 the facade attributes: not on LOW)
     const atlas = new Atlas(2048);
     const colliders = [];
-    const T = { def, root, colliders, walls: new Walls(), coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [], litFronts: [] };
+    const T = { def, root, colliders, walls: new Walls(), posts: new Posts(), coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [], litFronts: [] };
+    merge.posts = T.posts;
 
     const col = (lx, lz, r, kind = "town") => { const c = { x: wx(lx, lz), z: wz(lx, lz), r, kind }; colliders.push(c); return c; };
     const sign = (spec, x, y, z, yaw, w, h, twoSided = false) => {
@@ -145,6 +146,7 @@ export function* buildTownSteps(def) {
         const M = mtx(x, z, rot, opts.scale || 1, opts.y || 0);
         merge.add(m, M, tints, opts.fkey ? opts : Object.assign({ fkey: key }, opts));
         if (!opts.tag && !opts.noShadow && !(opts.y > 1)) T.walls.add(wallsOfModel(m, key), x, z, rot, opts.scale || 1);          // (🎥 the camera's line of sight: walls.js; no cars, no trees)
+        if (!opts.tag && !(opts.y > 0.3)) T.posts.model(postsOfModel(m), M);          // (🚏 …and the small things she'd walk through)
         return M;
     };
     /** Local point of a model's anchor for a placement at (x, z, rot). */
@@ -736,6 +738,7 @@ export function* buildTownSteps(def) {
     T.spill = spill.build(root);
     if (T.spill) own.push(T.spill.geometry, T.spill.material);
 
+    yield "posts";
     // ── colliders: a coarse grid so a lookup only returns what's near ─────
     yield "pools";
     const CELL = 24, grid = new Map();
@@ -752,6 +755,7 @@ export function* buildTownSteps(def) {
     T.indexCollider = index;      // (a collider added AFTER the build — the game spots' cabinet — joins the grid here)
     const EMPTY = [];
     T.near = (x, z) => grid.get(Math.floor(x / CELL) * 100000 + Math.floor(z / CELL)) || EMPTY;
+    T.posts.ready((x, z) => ({ x: wx(x, z), z: wz(x, z) }), (x, z) => T.near(x, z).some(c => !c.off && (c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + 0.1) ** 2));
     /** Another feature's solid in this town (WORLD x/z, r): Lulu's house on its empty lot (ctx.town.addCollider). */
     T.addCollider = c => {
         colliders.push(c);
