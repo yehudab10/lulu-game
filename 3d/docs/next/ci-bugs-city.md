@@ -56,6 +56,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 
 39. **Mrs. Shtark was "he".** Selling a secret to her: "Mrs. Shtark told everyone where he got it"; asking her for hush money: "your name next to his"; and a broker's voice about Mrs. Lefkowitz: "when his order hits". The lines take any name now. Check in `scandalrules`.
 
+40. **Shabbos in Israel came at the wrong hour on a phone outside New York** (playing offline; online it was right). Israel's clock was "this phone's clock + 7 hours": in Jerusalem the shuk was shut on Friday morning and OPEN on Shabbos at noon; in Los Angeles it stayed shut into Saturday night. It asks for Jerusalem's real time now, which also puts right the weeks in spring and autumn when the difference isn't 7 hours. Shown with a phone set to Jerusalem, Los Angeles and New York. Check in `jerusalem`.
+41. **Coney's hot-dog stand was shut under the noon sun**, and the clocks on the boardwalk told another time than her phone: Coney asked the real hour, every other place asks the sky's. Check in `coneylife`. The same in Costless's window (night outside at noon) and the arcade's birthday party (only between 11 and 6 by the real clock): changed the same way, no check of their own.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -75,6 +78,8 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - A linter and a type checker over all of `3d/js`: no name that isn't defined, no function missing from another module, no text asked for that no list has. The one real slip they showed is no. 37.
 - Read for the whole game, nothing wrong: 69 questions that cost something, closed without an answer (nothing is bought); 11 lists whose rows change (each row does what it says); things counted per frame instead of per second; moments saved by the clock that restarts with every reload.
 - `ctx.chopper.addPad` (the H on the yacht's roof) is asked for by the yacht and doesn't exist: the helicopter can't land there. Unfinished work, not a bug of this hunt.
+- The clock-sensitive tests of the city, the money and Israel run again on a phone set to Jerusalem (they always ran on London time): see the last hand-over for the count.
+- By the real clock on purpose, left as it is: "Go to bed" or "Take a nap" at her own bed, the guests at her door in the evening, the farmers' market (Sundays 8 to 3).
 
 ## Every feature
 
@@ -87,7 +92,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
 | subway | halls, platforms, cars by the automatic player: six rounds from three stations | nothing |
 | qtrain | a ride cut short at five moments, both ways | nothing |
-| coney | the whole beach by the automatic player; the gulls and the ship by the clock | 35 |
+| coney | the whole beach by the automatic player; the gulls and the ship by the clock; the stand by the sky's hour | 35, 41 |
 | coneypark | coaster, wheel, herring race, bagels, prizes: really ridden, broken off at the walk, in the queue, on the ride | 14, 26 |
 | artblock | walked on medium quality, upright-sideways phone size, both sidewalks, day and night | nothing |
 | wallst | every room by the automatic player, with interruptions | 25 |
@@ -122,7 +127,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | animals |  |  |
 | apps |  |  |
 | appschool |  |  |
-| arcade | squirt game cut short; automatic player | 12 |
+| arcade | squirt game cut short; automatic player; the party's hour | 12, 41 |
 | arrivals |  |  |
 | atmos |  |  |
 | bank |  |  |
@@ -184,7 +189,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | install |  |  |
 | insure |  |  |
 | interiors | left in the middle of 40 rooms | 8, 24 |
-| jerusalem |  |  |
+| jerusalem | the clock, on phones set to three places | 40 |
 | journey |  |  |
 | km101 |  |  |
 | kugel |  |  |
@@ -197,7 +202,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | looktest |  |  |
 | lottery |  |  |
 | lulu |  |  |
-| market |  |  |
+| market | the window | 41 |
 | memory |  |  |
 | meta |  |  |
 | misrad | everybody in the room | 28 |
