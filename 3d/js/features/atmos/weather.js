@@ -440,7 +440,8 @@ export function weatherVisuals(dt) {
     ensureMeshes();
     const q = S.q, car = ctx.car;
     // (under a roof out of doors — ctx.atmos.roof: the streaks thin out and go; the ground stays wet, the sound stays)
-    S.dry += ((S.roof ? 1 : 0) - S.dry) * Math.min(1, dt * 6); const air = 1 - S.dry, rain = S.rain * air, snow = S.snow * air;
+    const under = S.roof || S.rain + S.snow > 0.004 && S.shelters.some(f => { try { return f(ctx.camera.position); } catch (e) { return false; } });
+    S.dry += ((under ? 1 : 0) - S.dry) * Math.min(1, dt * 6); const air = 1 - S.dry, rain = S.rain * air, snow = S.snow * air;
     // rain streaks: slanted by the wind and by the car's own speed
     const ru = rainMesh.material.uniforms;
     rainMesh.visible = rain > 0.004;

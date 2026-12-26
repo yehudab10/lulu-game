@@ -214,6 +214,9 @@ ctx.atmos = {
     sleepTill(h) { const WS = ctx.mp && ctx.mp.worldSky; if (S.mode !== "cruise" || (WS && WS.on()) || (ctx.party && ctx.party.active)) return false; S.clock = clockFor(h); return true; },
     /** Under a roof out of doors (a booth's counter): the rain / snow in front of the camera goes; on = false when she steps out. */
     roof(on) { S.roof = !!on; },
+    /** A roof out of doors that stands there for good (the shuk's lane, a barn, a tunnel): fn(the lens's position) → is it under it?
+     *  Asked only while something falls. */
+    shelter(fn) { S.shelters.push(fn); },
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
     get wet() { return S.wet; }, get snowCover() { return S.snowCover; },
     /** Inside a road tunnel 0..1 (features/landmarks): the sun dims, the headlights come on. */

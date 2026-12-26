@@ -22,13 +22,16 @@
 
 export const LANE = 1.75, PARK = 4.6, CURB = 5.6, WALK = 8.6, FRONT = 11, STOP = 7.6;
 export const SLEN = 1000;
+/** …a street that reaches further than half of that from its own 0 (Manhattan's tunnels: 1,700 m) gets a wider place of its own, past all the
+ *  others: 1,360 m down the Dead Battery Tunnel her s was Canal Street's — the blade said so, and road.point(s) was over there. */
+const LONG0 = 15000, LONG = 3500, SPARE = 400;
 export const HALF_PI = Math.PI / 2;
 
 /** The current town's plan (filled by setPlan). Modules read PL.* at call time. */
-export const PL = { def: null, ORIGIN: { x: 0, z: 0 }, ROT: 0, COS: 1, SIN: 0, S0: 500000, STREETS: [], NODES: [], BLOCKS: [], STRIPS: [], OCCLUDERS: [], ROWS: [], byName: {}, circle: null, APPROACH: null };
+export const PL = { def: null, ORIGIN: { x: 0, z: 0 }, ROT: 0, COS: 1, SIN: 0, S0: 500000, STREETS: [], NODES: [], BLOCKS: [], STRIPS: [], OCCLUDERS: [], ROWS: [], byName: {}, circle: null, APPROACH: null, LONG: [] };
 /** Each def's computed plan (a town is planned once; switching between two built towns just swaps these in). */
 const PLANS = new Map();
-const PLAN_KEYS = ["def", "S0", "STREETS", "NODES", "BLOCKS", "STRIPS", "OCCLUDERS", "ROWS", "byName", "circle", "APPROACH"];
+const PLAN_KEYS = ["def", "S0", "STREETS", "NODES", "BLOCKS", "STRIPS", "OCCLUDERS", "ROWS", "byName", "circle", "APPROACH", "LONG"];
 
 /** A street's geometry from its data: direction, right vector, and every lateral width. */
 function makeStreet(s, id) {
@@ -81,6 +84,7 @@ export function setPlan(def, at = null) {
     PL.def = def;
     PL.S0 = def.s0 || 500000;
     PL.STREETS = def.streets.map(makeStreet);
+    PL.LONG = []; for (const st of PL.STREETS) if (st.a0 < -SLEN / 2 || st.a1 > SLEN / 2) { st.base = PL.S0 + LONG0 + LONG * PL.LONG.length; PL.LONG.push(st); }
     PL.byName = {};
     for (const st of PL.STREETS) PL.byName[st.name] = st;
     // crossings (the grid first: ns × ew; then every diagonal with whatever it crosses)
@@ -238,6 +242,7 @@ export const lH = h => h - PL.ROT;
 export const dirWorld = (x, z, out = {}) => { out.x = x * PL.COS + z * PL.SIN; out.z = -x * PL.SIN + z * PL.COS; return out; };
 export function streetOfS(s) {
     if (s == null) return null;
+    if (PL.LONG && PL.LONG.length) for (const st of PL.LONG) if (s >= st.base + st.a0 - SPARE && s <= st.base + st.a1 + SPARE) return st;
     const k = Math.floor((s - PL.S0 + SLEN / 2) / SLEN);
     return k >= 0 && k < PL.STREETS.length ? PL.STREETS[k] : k === PL.STREETS.length && PL.APPROACH ? PL.APPROACH : null;
 }
