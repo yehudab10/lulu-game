@@ -280,7 +280,7 @@ export class Crowd {
         if (sit) { legL = legR = -1.4; armL = armR = -0.5; }
         if (P.ride) { legL = legR = 0; armL = armR = -0.95; armLz = 0.12; armRz = -0.12; }
         if (a.bag && walk > 0.2) { armR = 0.35; armRz = -0.3; }                         // pulling the suitcase
-        if (P.hold) { armL = armR = -1.9; armLz = 0.2; armRz = -0.2; }                   // a sign up high
+        if (P.hold) { armL = armR = -2.8; armLz = 0.2; armRz = -0.2; }                   // a sign up high
         if (a.cheerT > 0 || P.cheer) { armL = armR = -2.7 + Math.sin(a.t * 10) * 0.15; armLz = 0.25; armRz = -0.25; }
         if (a.waveT > 0 || P.wave) { armR = -2.6; armRz = -0.35 + Math.sin(a.t * 9) * 0.45; }
         if (a.hugT > 0) { armL = armR = -1.45; armLz = -0.55; armRz = 0.55; }

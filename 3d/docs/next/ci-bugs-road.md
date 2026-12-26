@@ -99,6 +99,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 92 | Driving on a sideways phone, a long hint ("EXIT ONLY…", "Uncle Refael's: get out and walk up…") lay across her car | it stands low, between GET OUT and the buttons (`hud.js`; check in `radiobadge`, red before) |
 | 93 | A driver's or the parking attendant's words lay on the road sign ("Brooklyn 1.9 mi") | every bubble keeps under the sign, as the ones on foot did (`hud.js`; check in `radiobadge`, red before) |
 | 94 | Two passers-by could wave with the same word ("Shalom!") within half a minute | not what somebody else just said (`homes/crowd.js`; `calm` caught it once, by chance) |
+| 95 | JFK arrivals: the people with signs held their arms out at the chest while the signs hung in the air above them, two half behind each other ("LOMO? (THE TALL ONE)") | the signs are in their raised hands, side by side (`airport/terminal.js`, `terminal-crowd.js`; check in `awaytrip`, red before) |
+| 96 | The arcade's prize counter, sideways: a prize's long name lay on her coins; the app handbook wrote "store...." | smaller letters for a long name (`arcade/play.js`; check in `arcade`, red before); one dot (`apps/workshop.js`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
