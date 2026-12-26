@@ -292,6 +292,7 @@ export function leadText(s, to, from = null) {
 }
 /** The nearest house with a safe she could still crack (not this one, not emptied lately) → { home, say, note } | null. */
 export function leadFor(from, { r = 1e9, list = null } = {}) {
+    if (!from.ap) return null;          // (a house without a street door of its own: nothing is "nearest" to it)
     let best = null, bd = r;
     for (const h of list || DOORS) {
         if (h.key === from.key || !safeOf(h) || emptyNow(S.h[h.key])) continue;

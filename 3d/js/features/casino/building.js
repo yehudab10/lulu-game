@@ -97,6 +97,9 @@ function build() {
     for (const { color, o, list } of groups.values()) {
         const merged = mergeGeometries(list, false); for (const x of list) x.dispose();
         const m = o.e ? new THREE.MeshBasicMaterial({ color, toneMapped: false }) : new THREE.MeshStandardMaterial({ color, roughness: color === "#E0B23A" ? 0.35 : 0.8, metalness: color === "#E0B23A" ? 0.6 : 0.05 });
+        // (coming out of the door the lens can stand right behind a palm: its trunk was the whole picture until she moved. The palms open along the
+        //  line of sight, like the pillars; the pylon and the poles only right at the lens)
+        if (/8D6E63|2E7D32/i.test(color)) seeThrough(m, { all: true }); else if (color === RED || color === TRIM) seeThrough(m, { near: true });
         B.mats.push(m);
         const mesh = new THREE.Mesh(merged, m); mesh.name = "casino_" + color; mesh.castShadow = !o.e && color === "#3A1F5C"; mesh.receiveShadow = !o.e;
         g.add(mesh);
