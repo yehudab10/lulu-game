@@ -10,6 +10,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { HEAD, SIGN } from "./data.js";
+import { readBoth } from "../../core/twoway.js";
 import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 
 const C = new THREE.Color();
@@ -99,7 +100,7 @@ function roofGeometry() {
 
 // ── the glass front: a curved, outward-leaning curtain under the beak ──
 export const glassZ = x => HEAD.glassZ - 1.2 * (1 - (x / 18) ** 2);       // (bows out at the middle)
-const LEAN = 2.2;
+export const LEAN = 2.2;
 function glassFront(G, S) {
     const N = Q.far ? 12 : 24, pos = [], col = [];
     const pts = [];
@@ -263,7 +264,7 @@ function signMesh() {
     g.font = `700 42px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`; g.fillText(SIGN.line, 256, 186);
     g.fillStyle = "#8D6E63"; g.font = `600 20px Fredoka, Arial, sans-serif`; g.fillText(SIGN.sub, 256, 232);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    return new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide }));
+    return new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), readBoth(new THREE.MeshBasicMaterial({ map: t, toneMapped: false })));      // (from the hotel's door it read "LETOH AKT")
 }
 
 /** The glass's look without geometry (JFK's kerb view has no triangles to spare): by day a soft sky reflection (lighter

@@ -98,6 +98,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 65. A face in the dialogue box on the open sea was a dark head in a black square (nothing is drawn behind it that near, and somebody in the shade by day got no light): the sky is behind them now, and a little light on them (`core/portrait.js`; Sergeant Wasser looked at).
 66. At the hotel's plane at JFK its wing hid her head while Lou talked to her: the plane thins out between the lens and her now, like trees and poles (`hotel/shell.js`; upright + sideways).
 67. Old saves: the rich save loaded again and again with a tenth of its numbers gone or -1 (4 + 2 times, ~190 numbers each, title, PLAY, walking, the phone): one crash, the Jobs line on the title (`hustle/log.js`).
+68. **At the front door of JFK's hotel, looking away from it, the whole screen was one flat wall and no Lulu** (3 of 8 directions, everybody who comes out of it): its glass front leans out over her and the lens only knew the wall's foot. It stays outside the glass now, on foot and in the car (`hotel/index.js › camClip`, `foot/index.js › airClip`; looked at from 8 sides; check in `hotel`).
+69. **Signs on posts read in a mirror from behind** ("LETOH AKT" from the hotel's own door): the hotel's, the coach stop's two, a street's directory, the market stands', the cameras', the tunnel's toll boards, Mordy's board, the photo man's sign, the flags, the yacht's plate, the banner behind the little plane. New `core/twoway.js › readBoth(material)` turns the picture round on the back.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

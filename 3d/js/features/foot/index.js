@@ -1467,9 +1467,14 @@ function footCamera(dt) {
 // (the free camera stays on her side of a wall: jump.js camClip — the colliders she walks into, a town's blocks)
 // (ci/sweep-camera: + the airport's terminal + tower boxes, as the chase cam has — on foot at the kerb the free camera only
 //  knew the terminal's collision circles)
+/** JFK's walls for the lens: the terminal + the tower (airport), the hotel's leaning glass front (hotel). */
+const airClip = (tgt, dx, dy, dz, D) => {
+    const a = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null, h = ctx.hotel && ctx.hotel.camClip ? ctx.hotel.camClip(tgt, dx, dy, dz, D) : null;
+    return a == null ? h : h == null ? a : Math.min(a, h);
+};
 const clipCam = (tgt, dx, dy, dz, D) => {
     if (!F) return D;
-    const r = camClip(F, tgt, dx, dy, dz, D), air = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null;
+    const r = camClip(F, tgt, dx, dy, dz, D), air = airClip(tgt, dx, dy, dz, D);
     // (a townsperson right in front of the lens near her counts like a wall: the camera comes in on her side — features/homes)
     let ppl = null;
     if (ctx.homes && ctx.homes.camBlock) { try { ppl = ctx.homes.camBlock(tgt, dx, dy, dz, D); } catch (e) { ppl = null; } }
@@ -2830,7 +2835,7 @@ const carProbe = { s: 0 };
 const homeStreet = () => ctx.state === "playing" && !ctx.world.district && ctx.world.road === ctx.world.highway && ctx.car.s >= 0 && ctx.car.s < 160;     // (not the scripted pull-out: its own shot)
 const carClipFn = (tgt, dx, dy, dz, D) => {
     // (ci/airport-polish: and the airport's buildings — ctx.airport.camClip: the terminal + the tower; null away from it)
-    const air = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null;
+    const air = airClip(tgt, dx, dy, dz, D);
     // (ci/sweep-camera: and a rest area's lot — its buildings are solid; backed into one, the chase cam showed one flat white)
     if (!(ctx.town && ctx.town.active) && !homeStreet() && !(ctx.exits && ctx.exits.inside)) return air;
     carProbe.s = ctx.car.s; const r = camClip(carProbe, tgt, dx, dy, dz, D);
