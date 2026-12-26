@@ -24,8 +24,8 @@ ACC_SHAPES.set("career_cop", (p, K) => {
     body.push(K.part(K.box(0.05, 0.085, 0.034), DARK, { x: -0.15, y: 1.3, z: 0.1, rz: 0.2 }));
     body.push(K.part(K.cyl(0.005, 0.005, 0.07, 5), DARK, { x: -0.164, y: 1.37, z: 0.1 }));
     // the duty belt, its buckle, the notebook pouch
-    body.push(K.part(K.tor(0.215, 0.022, Math.PI * 2, 6, 22), DARK, { y: 0.985, rx: Math.PI / 2, sz: 0.86 }));
-    body.push(K.part(K.box(0.05, 0.04, 0.012), GOLD, { y: 0.985, z: 0.2 }));
+    body.push(K.part(K.tor(0.215, 0.022, Math.PI * 2, 6, 22), DARK, { y: 0.985, rx: Math.PI / 2, sy: 0.8 }));
+    body.push(K.part(K.box(0.05, 0.04, 0.012), GOLD, { y: 0.985, z: 0.186 }));
     body.push(K.part(K.box(0.07, 0.085, 0.04), DARK, { x: 0.19, y: 0.95, z: 0.07 }));
     return { body };
 });
@@ -85,9 +85,9 @@ ACC_SHAPES.set("career_clerk", (p, K) => {
 // 🕹️ the arcade attendant (roles/attendant.js): a yellow visor with a little ticket on its brim + a name tag on her top
 ACC_SHAPES.set("career_attendant", (p, K) => {
     const c = p.color, body = [];
-    body.push(K.part(K.tor(0.118, 0.014, Math.PI * 2, 6, 20), c, { y: 1.69, rx: Math.PI / 2 }));
-    body.push(K.part(K.box(0.2, 0.012, 0.09), c, { y: 1.69, z: 0.145, rx: 0.12 }));
-    body.push(K.part(K.box(0.07, 0.008, 0.035), "#FF9F1C", { y: 1.7, z: 0.17, rx: 0.12 }));
+    body.push(K.part(K.tor(0.216, 0.014, Math.PI * 2, 6, 20), c, { y: 1.67, rx: Math.PI / 2 }));
+    body.push(K.part(K.box(0.26, 0.012, 0.12), c, { y: 1.675, z: 0.25, rx: 0.16 }));
+    body.push(K.part(K.box(0.07, 0.008, 0.035), "#FF9F1C", { y: 1.686, z: 0.26, rx: 0.16 }));
     body.push(K.part(K.box(0.075, 0.04, 0.008), "#FFFFFF", { x: -0.07, y: 1.24, z: 0.152 }));
     body.push(K.part(K.box(0.075, 0.012, 0.009), "#AD1457", { x: -0.07, y: 1.255, z: 0.153 }));
     return { body, armR: [], armL: [] };
@@ -164,9 +164,9 @@ ACC_SHAPES.set("career_bcba", (p, K) => {
 ACC_SHAPES.set("career_mafia", (p, K) => {
     const c = p.color, body = [], armR = [], armL = [];
     // the sunglasses (two dark lenses, a gold bridge) — indoors too: it's a look
-    for (const s of [-1, 1]) body.push(K.part(K.box(0.078, 0.042, 0.012), DARK, { x: s * 0.058, y: 1.612, z: 0.214 }));
-    body.push(K.part(K.box(0.04, 0.008, 0.01), GOLD, { y: 1.622, z: 0.218 }));
-    for (const s of [-1, 1]) body.push(K.part(K.box(0.008, 0.008, 0.16), DARK, { x: s * 0.1, y: 1.62, z: 0.14 }));
+    for (const s of [-1, 1]) body.push(K.part(K.box(0.096, 0.062, 0.012), DARK, { x: s * 0.07, y: 1.568, z: 0.212 }));
+    body.push(K.part(K.box(0.04, 0.008, 0.01), GOLD, { y: 1.58, z: 0.216 }));
+    for (const s of [-1, 1]) body.push(K.part(K.box(0.008, 0.008, 0.16), DARK, { x: s * 0.12, y: 1.575, z: 0.14 }));
     // the gold chain over the zip, a herring charm on it
     body.push(K.part(K.tor(0.112, 0.011, Math.PI * 2, 6, 20), GOLD, { y: 1.3, z: 0.02, rx: Math.PI / 2 - 0.35 }));
     body.push(K.part(K.sph(1, 10, 6), GOLD, { y: 1.205, z: 0.168, sx: 0.032, sy: 0.014, sz: 0.01 }));
@@ -180,10 +180,10 @@ ACC_SHAPES.set("career_mafia", (p, K) => {
 ACC_SHAPES.set("career_guru", (p, K) => {
     const c = p.color, body = [];
     // the headset: a band over her head, an ear cup, the thin boom round to her mouth, its little foam mic
-    body.push(K.part(K.tor(0.235, 0.012, Math.PI, 6, 16), c, { y: 1.62, rz: 0, ry: Math.PI / 2 }));
-    body.push(K.part(K.cyl(0.05, 0.05, 0.03, 10), c, { x: 0.232, y: 1.6, rz: Math.PI / 2 }));
-    body.push(K.part(K.cyl(0.006, 0.006, 0.2, 5), c, { x: 0.19, y: 1.55, z: 0.1, rx: Math.PI / 2, ry: -0.5 }));
-    body.push(K.part(K.sph(0.024, 8, 6), "#111111", { x: 0.1, y: 1.535, z: 0.19 }));
+    body.push(K.part(K.tor(0.228, 0.013, Math.PI, 6, 16), c, { y: 1.56 }));
+    body.push(K.part(K.cyl(0.05, 0.05, 0.03, 10), c, { x: 0.228, y: 1.545, rz: Math.PI / 2 }));
+    body.push(K.part(K.cyl(0.006, 0.006, 0.2, 5), c, { x: 0.185, y: 1.515, z: 0.1, rx: Math.PI / 2 + 0.2, ry: -0.5 }));
+    body.push(K.part(K.sph(0.024, 8, 6), "#111111", { x: 0.12, y: 1.495, z: 0.2 }));
     // the name tag: HELLO, I'M THRIVING (a white card, a red top band)
     body.push(K.part(K.box(0.1, 0.06, 0.008), "#FFFFFF", { x: 0.09, y: 1.18, z: 0.163 }));
     body.push(K.part(K.box(0.1, 0.018, 0.01), "#E53935", { x: 0.09, y: 1.2, z: 0.165 }));

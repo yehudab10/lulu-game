@@ -97,7 +97,7 @@ function coatParts(p, shirt) {
         for (const y of [1.08, 0.93, 0.78]) out.push(part(sph(0.016, 8, 6), shade(c, 0.55), { y, z: 0.205 + (1.08 - y) * 0.15 }));
     } else if (p.shape === "puffer") {
         out.push(part(sph(1, 16, 12), c, { y: 1.09, sx: 0.252, sy: 0.27, sz: 0.205 }));
-        for (const [y, r] of [[1.25, 0.2], [1.12, 0.245], [0.98, 0.238], [0.86, 0.19]]) out.push(part(tor(r, 0.018, Math.PI * 2, 5, 20), shade(c, 0.86), { y, rx: Math.PI / 2, sz: 0.8 }));
+        for (const [y, r] of [[1.25, 0.2], [1.12, 0.245], [0.98, 0.238], [0.86, 0.19]]) out.push(part(tor(r, 0.018, Math.PI * 2, 5, 20), shade(c, 0.86), { y, rx: Math.PI / 2, sy: 0.82 }));
         out.push(part(tor(0.09, 0.045), c, { y: 1.34, rx: Math.PI / 2 }));                         // the big collar
     } else if (p.shape === "cardigan") {
         out.push(part(sph(1, 10, 8), shirt, { y: 1.13, sx: 0.042, sy: 0.215, sz: 0.153 }));        // (the blouse down the front)
@@ -129,7 +129,7 @@ function accParts(p) {
     } else if (p.shape === "pearls") {
         for (let k = 0; k < 16; k++) {
             const a = (k / 16) * Math.PI * 2;
-            out.body.push(part(sph(0.017, 8, 6), c, { x: Math.sin(a) * 0.112, y: 1.31 - Math.max(0, Math.cos(a)) * 0.05, z: Math.cos(a) * 0.1 + 0.012 }));
+            out.body.push(part(sph(0.017, 8, 6), c, { x: Math.sin(a) * 0.115, y: 1.31 - Math.max(0, Math.cos(a)) * 0.05, z: Math.cos(a) * 0.128 + 0.014 }));
         }
     } else if (p.shape === "bag") {
         out.body.push(part(box(0.17, 0.12, 0.065), c, { x: -0.285, y: 0.93, z: -0.03 }));

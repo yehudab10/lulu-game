@@ -174,8 +174,9 @@ function render(el) {
         await poll(true); again();
     }));
     el.querySelectorAll(".ipo-mv").forEach(btn => btn.addEventListener("click", async () => { if (!PV.pend || PV.pend.m !== btn.dataset.m) { PV.pend = { m: btn.dataset.m }; return again(); } PV.pend = null; const r = await move(btn.dataset.m, btn.dataset.m === "dividend" ? { coins: 100 } : {}); PV.say = r && r.ok ? "Done. The tape will say what it thinks." : sorry(r); await poll(true); again(); }));
-    const c = el.querySelector(".ipo-collect"); if (c) c.addEventListener("click", async () => { const r = await collect(); PV.say = r && r.ok ? `+${r.coins} coin${r.coins === 1 ? "" : "s"}.` : "Not now."; await poll(true); again(); });
-    const so = el.querySelector(".ipo-sellown"); if (so) so.addEventListener("click", async () => { const r = await sell(L.t, 50); PV.say = r && r.ok ? `Sold 50 to the funds: ${r.paid} now, ${r.later} as the shop pays.` : sorry(r); await poll(true); again(); });
+    const c = el.querySelector(".ipo-collect"); if (c) c.addEventListener("click", async () => { c.disabled = true; const r = await collect(); PV.say = r && r.ok ? `+${r.coins} coin${r.coins === 1 ? "" : "s"}.` : "Not now."; await poll(true); again(); });
+    const so = el.querySelector(".ipo-sellown"); if (so) so.addEventListener("click", async () => { so.disabled = true; const r = await sell(L.t, 50);          // (a double tap sold a hundred)
+        PV.say = r && r.ok ? `Sold 50 to the funds: ${r.paid} now, ${r.later} as the shop pays.` : sorry(r); await poll(true); again(); });
 }
 
 let timer = 0;

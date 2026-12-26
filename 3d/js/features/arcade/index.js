@@ -30,7 +30,7 @@ import { pick } from "../interiors/engine.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { walkPath } from "../clothes/stage.js";
 import { toW } from "../together/where.js";
-import { holyNow, openAt, worldNow } from "../storefronts/hours.js";
+import { holyNow, openAt, nextOpen, worldNow } from "../storefronts/hours.js";
 import { V, ARCADE_DEF, COUNTER, MUNCHER, CARD as CARDSPOT, dayKey } from "./room.js";
 import { prizeSpot, prizeOwned, prizeOff, grantPrize, WALL, allPrizes } from "./prizes.js";
 import { rng, hashStr } from "./rules.js";
@@ -685,6 +685,8 @@ V.dispose = () => {
 const inTown = () => !!(ctx.town && ctx.town.active && ctx.town.id === FRONT.town);
 const herPos = () => (ctx.foot && ctx.foot.active && ctx.foot.pos) || null;
 export const isOpen = () => (A.force.open != null ? !!A.force.open : !holyNow() && openAt(HOURS));
+/** The ✋ at the door: it said GO INTO on Yom Kippur and at night too, and then she stood outside. */
+const doorLabel = () => { if (isOpen()) return `🕹️ GO INTO ${NAME.toUpperCase()}`; const n = nextOpen(HOURS); return `🕹️ ${NAME.toUpperCase()}: CLOSED${n ? " · " + n : ""}`; };
 function closedLine() {
     if (holyNow()) return LINES.closedShabbos;
     return "CLOSED · the machines are sleeping. Back at 10.";
@@ -700,7 +702,7 @@ function claimed() {
     const SF = ctx.storefronts;
     if (!SF || !SF.reservedFor || !SF.claim) return null;
     const r = SF.reservedFor(ID) || [], key = r.map(f => f.id).join(",");
-    if (key !== DOOR.claims) { DOOR.claims = key; for (const f of r) SF.claim(f.id, { label: `🕹️ GO INTO ${NAME.toUpperCase()}`, get walkIn() { return isOpen() ? { id: ID } : null; }, enter: fr => enterArcade({ front: fr }) }); }
+    if (key !== DOOR.claims) { DOOR.claims = key; for (const f of r) SF.claim(f.id, { get label() { return doorLabel(); }, get walkIn() { return isOpen() ? { id: ID } : null; }, enter: fr => enterArcade({ front: fr }) }); }
     return r;
 }
 export function doorWorld() {
@@ -737,7 +739,7 @@ function doorPos() {
 }
 function addDoor() {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: ID }, short: "ARCADE", label: () => `🕹️ GO INTO ${NAME.toUpperCase()}`, act: () => enterArcade() });
+    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: ID }, short: "ARCADE", label: () => doorLabel(), act: () => enterArcade() });
 }
 function addPinAndBadges() {
     if (ctx.pins && ctx.pins.add && !A.pinned) { A.pinned = true; try { ctx.pins.add({ id: "midwood:arcade", town: FRONT.town, local: [FRONT.x, FRONT.z], cat: "town", icon: "🕹️", name: NAME, sub: TAG }); } catch (e) { console.error("[arcade] pin", e); } }
