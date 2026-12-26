@@ -40,6 +40,10 @@ presses anything at the wrong moment, and the game's own test stories played aga
 30. A speech bubble stood behind the stand-in ❚❚ of a scene without a phone (Avigail's wedding: a word was gone); it keeps off that button and SKIP now (`hud.js`; check in `radiobadge`).
 31. A phone held sideways: news lines stood where the banner opens ("COMBO ×1.5" read through "NEW MOVE: DODGE ROLL!"): they step down under it (`hud.js › toastsClear`; check in `radiobadge`).
 32. A small phone held upright (375x667), driving: every news line stood right on the speedometer: it steps up now (`hud.js › toastsClear`; check in `radiobadge`).
+33. **A long question on any phone held upright broke off after its fourth line: she had to answer something she couldn't read.** The end of the line stays in view as it is typed, what went up is faded and a finger pulls it back (`core/dialog.js › textEnd`; test `dialoglong`, new).
+34. An answer of two or three lines was squashed to one line's height once the list had to scroll: its words hung out above and below the button. And on the lowest phones the first answer was scrolled half out of view (same file, same test).
+
+Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
 
 ## Seen, not a bug / not reproduced
 - Sideways, a question with five answers shows four and an arrow down: that is how the box scrolls.
