@@ -67,6 +67,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 41. **A double tap on "Buy it" bought two** (two pairs of Kumquat Buds, 44 coins). The same thing isn't bought again within half a second
     (`shops/card.js`; check in `evening`).
 42. The coach asked the device's own date for Shabbos, not the game's calendar like everything else (`coach/index.js › service`; `evening` was red every Saturday).
+43. Words cut in the middle on pictures: a speed camera's photo ("LIMIT 25 · OCEAN") and the companies on the Gelt Street Exchange's board ("Gold Star Beha").
+    Whole now (`cameras/index.js`, `wallst/exchange.js › whole`; check in `wallst`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
