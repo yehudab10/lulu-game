@@ -137,7 +137,7 @@ body .card.lphone.pst-gold { box-shadow: inset 0 0 0 2px #f3dca0, inset 0 0 0 5p
 @media (max-width: 560px), (max-height: 460px) { .shops-card .dp-opt .pst-ph svg { height: 32px; } }
 @media (max-height: 460px) { .shops-card .dp-opt .pst-ph svg { height: 24px; } }
 body.tv .shops-card .dp-opt .pst-ph svg { height: 56px; }
-.pst-t { letter-spacing: .08em; font-weight: 700; color: #E8590C; }
+.pst-brand { letter-spacing: .08em; font-weight: 700; color: #E8590C; }
 `);
 export function dressHandset(card = document.querySelector(".card.lphone")) {
     if (!card) return false;

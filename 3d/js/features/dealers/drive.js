@@ -98,7 +98,7 @@ export function endDrive(why, where = "lot", then = null) {
 async function bill() {
     if (!T.hits) { await say(WHO(), pick(W().clean), LOOK()); return; }
     const due = T.hits * TRIP.scratch, pay = Math.min(due, wallet.coins);
-    await say(WHO(), fill(pick(W().bill), { n: T.hits, c: fmt(due) }), LOOK());
+    await say(WHO(), fill(pick(W().bill), { n: T.hits, c: fmt(due) }).replace(/^1 little kisses/, "One little kiss"), LOOK());
     if (pay > 0) wallet.spend(pay);
     if (pay < due) await say(WHO(), pick(W().broke), LOOK());
 }

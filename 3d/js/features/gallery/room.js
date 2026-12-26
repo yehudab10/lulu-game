@@ -88,7 +88,7 @@ async function view(rt, it) {
     try {
         if (mine) { await rt.say(NU.name, pick(L.already), N_); return; }
         if (it.id === "ext") { await rt.say("Lulu", "Red. Heavy. It really holds the room.", { emoji: "💁‍♀️" }); await rt.say(NU.name, L.ext[0], N_); } if (it.id === "ficus") await rt.say(NU.name, L.ficus[0], N_);
-        const odd = it.id === "ext" || it.id === "ficus", i = await rt.choose(odd ? p.title : `${p.title} · ${a.name}`, odd ? "You keep looking at it. It keeps being looked at." : it.id === "kugel" && S.kugel ? L.kugelNow : p.text, (copyOf(it.id) && !S.swapped[it.id] ? [L.ask, L.nod, C.swap, L.walk] : [L.ask, L.nod, L.walk]), { emoji: "🎨", color: "#22222A" }); if (i === 2 && copyOf(it.id) && !S.swapped[it.id]) return await swap(rt, it.id); if (i === 0 && S.swapped[it.id] != null) return await rt.say("Lulu", C.own, { emoji: "💁‍♀️" });
+        const odd = it.id === "ext" || it.id === "ficus", i = await rt.choose(p.title, odd ? "You keep looking at it. It keeps being looked at." : it.id === "kugel" && S.kugel ? L.kugelNow : `By ${a.name}. ${p.text}`, (copyOf(it.id) && !S.swapped[it.id] ? [L.ask, L.nod, C.swap, L.walk] : [L.ask, L.nod, L.walk]), { emoji: "🎨", color: "#22222A" }); if (i === 2 && copyOf(it.id) && !S.swapped[it.id]) return await swap(rt, it.id); if (i === 0 && S.swapped[it.id] != null) return await rt.say("Lulu", C.own, { emoji: "💁‍♀️" });
         if (i === 1) { S.nods = (S.nods | 0) + 1; saveSoon(); if (rt.lulu.idleClip) rt.lulu.idleClip("nod"); await rt.say("", pick(L.nods), { emoji: "🧣" }); return; } if (i !== 0) return; if (odd) { await rt.say(NU.name, L[it.id][1], N_); } await price(rt, it);
     } finally { hideSlip(); shot.end(); if (!rt.disposed) { o.visible = true; o.position.x = keep.x; o.position.z = keep.z; o.rotation.y = keep.ry; } }
 }
@@ -106,7 +106,7 @@ function buy(rt, it, n) {
 }
 // ── the bench ──
 async function bench(rt, b) {
-    if (has("bench")) return rt.say(NU.name, pick(L.already), N_); const i = await rt.choose("Bench (Please Don't) · Shprintza Void", PIECE.bench.text, [L.benchSit, L.ask, L.walk], { emoji: "🎨", color: "#22222A" }); if (i === 1) { try { await price(rt, b); } finally { hideSlip(); } return; } if (i !== 0) return;
+    if (has("bench")) return rt.say(NU.name, pick(L.already), N_); const i = await rt.choose("Bench (Please Don't)", `By Shprintza Void. ${PIECE.bench.text}`, [L.benchSit, L.ask, L.walk], { emoji: "🎨", color: "#22222A" }); if (i === 1) { try { await price(rt, b); } finally { hideSlip(); } return; } if (i !== 0) return;
     const o = rt.lulu.obj; o.position.set(b.x, 0, b.z - 0.02); o.rotation.y = Math.PI; rt.vel.set(0, 0, 0); rt.faceTo = null; rt.luluPose = { sit: true }; S.sat = (S.sat | 0) + 1; saveSoon(); tone(120, 0.25, "sine", 0.12, 80); await rt.wait(0.9); if (rt.disposed) return; await rt.say(NU.name, L.benchNo, Object.assign({ person: rt.byId.nu }, N_)); if (!R.sat) { R.sat = 1; await rt.say(NU.name, S.sat > 2 ? L.benchReal : L.benchSat[0], N_); } else await rt.say(NU.name, L.benchSat[1], N_); emit("gallery:sat", {}); if (rt.disposed) return; rt.luluPose = null; o.position.z = b.z - 0.75;
 }
 // ── the desk ──
