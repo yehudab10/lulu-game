@@ -299,5 +299,28 @@ module.exports = {
       const there = await t.L(ENV);
       t.check("her car left in the desert at home: Tel Aviv keeps its own light and ground", home.desert === 1 && there.key === "fall" && there.desert === 0 && there.sand === 0, JSON.stringify({ home, there }));
     });
+
+    // ── a town looks like itself, however far she has driven: Midwood's noon was a dusk from km 24 on, sand from km 35, the Vegas night after that ──
+    await step("towns look like themselves", async () => {
+      if (!await t.boot("&enable=town,foot,homes,world,journey,atmos,seasons")) return;
+      await t.L(`import("./js/features/abroad/region.js").then(m => { m.S.region = "us"; m.S.at = ""; m.S.ticket = null; })`);
+      await g(`(L3.startRun({ mode: "cruise", s: 300 }), 1)`);
+      if (!await t.until(`__lulu3d.state === "playing"`, "on the road", 60000)) return;
+      await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.atmos.debug.weather("clear", 0, true), ctx.town.load("midwood"), true)`); await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models", 60000);
+      const LOOK = `import("./js/features/journey/env.js").then(m => { const c = __lulu3d.ctx, u = c.world.sky.material.uniforms, i = c.atmos.info(); return { key: m.env.key, sand: +m.env.sand.toFixed(2), desert: +m.env.desert.toFixed(2), sun: +c.lights.sun.intensity.toFixed(2), top: u.top.value.getHexString(), fog: c.scene.fog.color.getHexString(), night: +i.night.toFixed(2), exit: Math.round(c.town.highwayS || 0) }; })`;
+      const seen = [], road = [];
+      for (const km of [0, 24, 35, 52]) {
+        await g(`(() => { const s = ${km * 1000 + 300}, p = ctx.world.road.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.world.prebuild(s); return true; })()`); await t.frames(120);
+        road.push(await t.L(LOOK));
+        await g(`(ctx.town.warp({ town: "midwood", exitS: ctx.town.exitOf("midwood", ${km * 1000}), speed: 0, quiet: true }), true)`); await t.until(`__lulu3d.ctx.town.active`, "in Midwood", 30000); await t.frames(120);
+        seen.push(await t.L(LOOK));
+        await g(`(ctx.town.leave("highway"), L3.setState("playing"), true)`); await t.frames(120);          // (out by the on-ramp)
+        const back = await t.L(`import("./js/features/journey/env.js").then(m => ({ s: Math.round(__lulu3d.ctx.car.s), key: m.env.key, desert: +m.env.desert.toFixed(2), its: m.paletteAt(__lulu3d.ctx.car.s).key }))`);
+        t.check(`…from the town at km ${Math.round(back.s / 1000)} back on the highway: the road's own scenery (${back.its}) is there again`, back.key === back.its && (back.its !== "desert" || back.desert > 0.5), JSON.stringify(back));
+      }
+      const same = q => JSON.stringify(Object.assign({}, q, { exit: 0 })), far = seen[3].exit > seen[1].exit && seen[1].exit > seen[0].exit;
+      t.check("Midwood at noon at km 0, 24, 35 and 52: the same light and the same ground", far && seen.every(q => same(q) === same(seen[0])), JSON.stringify(seen));
+      t.check("…and the road between keeps its changing scenery", new Set(road.map(q => q.key)).size >= 3, JSON.stringify(road.map(q => q.key)));
+    });
   },
 };

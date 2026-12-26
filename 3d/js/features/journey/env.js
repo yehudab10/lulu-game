@@ -114,24 +114,20 @@ function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x)
 
 export const env = { night: 0, key: "fall", sand: 0, desert: 0 };
 
-function applyPalette(p) {
-    const w = ctx.world, L = ctx.lights;
+/** p: { a, b, t } of the road · k: how much of the towns' own look lies over it (0 the highway's … 1 a town's: the plain day, whatever the road out there is). */
+function applyPalette(p, k = 0) {
+    const w = ctx.world, L = ctx.lights, T = PAL.fall;
     const u = w.sky.material.uniforms;
-    lerpHex("top", p.a, p.b, p.t, u.top.value);
-    lerpHex("mid", p.a, p.b, p.t, u.mid.value);
-    lerpHex("bottom", p.a, p.b, p.t, u.bottom.value);
-    if (ctx.scene.fog) {
-        lerpHex("fog", p.a, p.b, p.t, ctx.scene.fog.color);
-        ctx.scene.fog.near = p.a.near + (p.b.near - p.a.near) * p.t;
-        ctx.scene.fog.far = p.a.far + (p.b.far - p.a.far) * p.t;
-    }
-    lerpHex("hemiSky", p.a, p.b, p.t, L.hemi.color);
-    lerpHex("hemiGround", p.a, p.b, p.t, L.hemi.groundColor);
-    L.hemi.intensity = p.a.hemiI + (p.b.hemiI - p.a.hemiI) * p.t;
-    lerpHex("sun", p.a, p.b, p.t, L.sun.color);
-    L.sun.intensity = p.a.sunI + (p.b.sunI - p.a.sunI) * p.t;
-    for (let k = 0; k < 3; k++) L.sunOffset.setComponent(k, p.a.sunOff[k] + (p.b.sunOff[k] - p.a.sunOff[k]) * p.t);
-    env.night = p.a.night + (p.b.night - p.a.night) * p.t;
+    const hue = (key, out) => { lerpHex(key, p.a, p.b, p.t, out); if (k > 0) out.lerp(col(T[key]), k); };
+    const num = f => { const v = f(p.a) + (f(p.b) - f(p.a)) * p.t; return k > 0 ? v + (f(T) - v) * k : v; };
+    hue("top", u.top.value); hue("mid", u.mid.value); hue("bottom", u.bottom.value);
+    if (ctx.scene.fog) { hue("fog", ctx.scene.fog.color); ctx.scene.fog.near = num(q => q.near); ctx.scene.fog.far = num(q => q.far); }
+    hue("hemiSky", L.hemi.color); hue("hemiGround", L.hemi.groundColor);
+    L.hemi.intensity = num(q => q.hemiI);
+    hue("sun", L.sun.color);
+    L.sun.intensity = num(q => q.sunI);
+    for (let n = 0; n < 3; n++) L.sunOffset.setComponent(n, num(q => q.sunOff[n]));
+    env.night = num(q => q.night);
     if (w.clouds) w.clouds.visible = env.night < 0.6;
 }
 
@@ -223,21 +219,29 @@ function sandAt(s) {
 let lastRegionKey = "";
 const DEFAULT_TRAFFIC = {};
 const TRAFFIC = { fall: [5, 3], pool: [5, 3], coast: [4, 3], dusk: [5, 3], desert: [3, 2], strip: [6, 4] };
+/** Is she somewhere with a look of its own (not on the open road)? */
+function ownLook() {
+    if (ctx.region && ctx.region.abroad || ctx.town && ctx.town.active) return true;
+    const D = ctx.airport && ctx.airport.debug, G = D && D.G && D.G();          // (JFK stands ON the highway's side: from its off-ramp to where its road joins again)
+    if (!G) return false; const u = ctx.car.s - G.E; return u > D.LY.RAMP0 && u < D.LY.ON1 && ctx.car.d > 12;
+}
+let look = 0, lookNow = false; const SOFT = 2.6;
 export function envTick(dt) {
     if (!ctx.world || !ctx.car) return;
-    // (in a town — features/town — the look stays the highway's, where she took the exit)
-    // (…but not across the ocean: with her car left at km 24 at home, Jerusalem's noon was a brown dusk, at km 38 its paving desert sand)
-    // (from one town into the next — Manhattan to Coney — that exit is a metre of the last town's street, far out in the Strip's night: onRoad)
-    const s = ctx.region && ctx.region.abroad ? 0 : onRoad(ctx.town && ctx.town.active && ctx.town.highwayS != null ? ctx.town.highwayS : ctx.car.s);
-    const p = paletteAt(s);
-    applyPalette(p);
-    env.key = p.key;
-    const o = sandAt(s);
-    env.sand = o.sand; env.desert = o.desert;
-    GU.jSand.value = o.sand * 0.94;
+    // (a place always looks like itself — a town, the airport, a country across the ocean: its own ground, its light from the hour and the weather alone.
+    //  It used to take the highway's look where she left it: from her second round on Midwood's noon was a dusk, later sand, later the Vegas night, and
+    //  two friends in one town stood in different light. The road keeps its scenery; driving in and out it turns in SOFT s, put down there it's at once)
+    const to = ownLook() ? 1 : 0;
+    look = dt > 0 && !lookNow ? (to > look ? Math.min(to, look + dt / SOFT) : Math.max(to, look - dt / SOFT)) : to; lookNow = false;
+    const s = onRoad(ctx.car.s), p = ctx.town && ctx.town.active ? paletteAt(onRoad(ctx.town.highwayS || 0)) : paletteAt(s);
+    applyPalette(p, smooth(look));
+    env.key = look > 0.5 ? "fall" : p.key;
+    const o = sandAt(ctx.town && ctx.town.active ? onRoad(ctx.town.highwayS || 0) : s), keep = 1 - smooth(look);
+    env.sand = o.sand * keep; env.desert = o.desert * keep;
+    GU.jSand.value = env.sand * 0.94;
     townGrounds();
-    GU.jDesert.value = o.desert;
-    const r = regionAt(s);
+    GU.jDesert.value = env.desert;
+    const r = regionAt(to ? 0 : s);
     if (r.key !== lastRegionKey) {
         lastRegionKey = r.key;
         const t = ctx.traffic && ctx.traffic.config;
@@ -920,4 +924,7 @@ export function rebuildStaleChunks() {
 hook("update", dt => envTick(dt), 5);
 hook("titleCamera", dt => { envTick(dt); return false; }, 100);
 on("state", ({ to }) => { if (to === "title") { lastRegionKey = ""; } });
-on("town:enter", () => envTick(0));          // (on foot nothing ticks it: put down in a town from far away — a flight, a cab, a night in jail — she kept the light of the last road she drove)
+// (on foot nothing ticks it: put down in a town from far away — a flight, a cab, a night in jail — she kept the light of the last road she drove; and out of the car before the turn was done, it's done)
+on("town:enter", e => { if (!(e && e.drove)) envTick(0); });
+on("town:leave", e => { if (!(e && e.drove)) lookNow = true; });
+on("state", ({ to }) => { if (to === "footRun" && look !== (ownLook() ? 1 : 0)) envTick(0); });
