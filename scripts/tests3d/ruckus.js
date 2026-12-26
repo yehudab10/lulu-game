@@ -43,6 +43,9 @@ module.exports = {
     const hits = () => g(`${D}.S.hits`);
 
     await g(`(window.__last = [], ${D}.ON.push((e, d) => { window.__last.push(e + (d.why || "")); if (window.__last.length > 4) window.__last.shift(); }), true)`);
+    // (Midwood's own patrol goes where the traffic lets it: one that turned the corner on a punch arrested her in the middle of the
+    //  list below. Here nobody is watching, as in the crime tests)
+    await t.L(`import("./js/features/crime/common.js").then(m => { m.CR.force.cop = false; return 1; })`);
     // ── nothing by accident ──
     await meet("runner");
     const h0 = await hits(), c0 = await g(`ctx.G.coins`);

@@ -54,6 +54,7 @@ module.exports = {
     await t.shot("night");
     await t.tap(3); await t.tap(3); await t.frames(6);       // Lulu's eyes
     await t.shot("night-eyes");
+    { const cam = await g(`[ctx.cam.name, [...document.querySelectorAll("#toasts .toast:not(.out)")].map(e => e.textContent).join("|")]`); t.check(`🎥 pressed twice: the sign names the view she has (${cam.join(" / ")})`, cam[1].includes(cam[0]) && !/×2/.test(cam[1])); }
 
     // ── rain (at night, in Lulu's eyes: wipers) ────────────────────────
     await g(`ctx.atmos.debug.weather("rain", 1, true)`);

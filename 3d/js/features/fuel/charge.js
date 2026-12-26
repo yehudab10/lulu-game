@@ -18,6 +18,7 @@ import { X, X_IN, XW } from "../town/exit.js";
 import { toWorld } from "../town/plan.js";
 import { inv } from "../garage/data.js";
 import { CHARGE, HOME, PRICE, IOU, PUMPS, L } from "./data.js";
+import { solidProps } from "../town/props.js";
 
 const isEV = k => !!(SKINS[k] && SKINS[k].ev);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -99,7 +100,8 @@ function end(why) {
 // ── the kerbside chargers: a slim post outside each town's city hall ──
 const postMat = new THREE.MeshStandardMaterial({ color: "#ECEFF1", roughness: 0.5 }), lampMat = new THREE.MeshStandardMaterial({ color: "#29B6F6", emissive: "#29B6F6", emissiveIntensity: 1.2 });
 const postGeo = new THREE.BoxGeometry(0.35, 1.5, 0.25), lampGeo = new THREE.BoxGeometry(0.37, 0.18, 0.27);
-function dropPosts() { for (const p of C.post) if (p.obj.parent) p.obj.parent.remove(p.obj); C.post.length = 0; if (C.box && C.box.parent) C.box.parent.remove(C.box); C.box = null; }
+const solid = solidProps();
+function dropPosts() { solid.clear(); for (const p of C.post) if (p.obj.parent) p.obj.parent.remove(p.obj); C.post.length = 0; if (C.box && C.box.parent) C.box.parent.remove(C.box); C.box = null; }
 function buildPosts() {
     dropPosts();
     const T = ctx.town;
@@ -113,6 +115,7 @@ function buildPosts() {
         const b = new THREE.Mesh(lampGeo, lampMat); b.position.y = 1.4; g.add(b);
         g.position.set(x, 0, z); g.rotation.y = Math.atan2(nx, nz); g.name = "FuelKerbCharger";
         ctx.scene.add(g);
+        solid.set("kerb", [[x, z, 0.2]]);
         C.post.push({ obj: g, x: x + nx * 2.2, z: z + nz * 2.2 });
     }
     // her home charger's wall box, if it's in this town

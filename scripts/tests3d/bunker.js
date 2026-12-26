@@ -20,6 +20,11 @@ module.exports = {
       t.check("Mendy and Zalmen are there; four neighbors look out", await g(`!!(${D}.S.folk.mendy && ${D}.S.folk.zalmen) && ${D}.S.eyes.length === 4`)); await put(0, 8); const a = await g(`${D}.S.eyes.map(e => e.o.rotation.y)`); await put(-3, -3); await t.frames(60); t.check("the periscopes turn after her", (await g(`${D}.S.eyes.map(e => e.o.rotation.y)`)).some((v, i) => Math.abs(v - a[i]) > 0.3));
       await put(-9.2, 5.2); t.check("a neighbor's hatch can be knocked on", /KNOCK/.test(await prompt()), await prompt()); await g(`(${D}.spots[4].act(), true)`); await put(3.4, 4.2); t.check("✋ is Mendy", /SUNGLASSES|MENDY/.test(await prompt()), await prompt());
     });
+    await step("the pines", async () => {
+      // (a pine behind the hatches stood between the lens and her: a green wall on a phone)
+      const P = await t.L(`import("./js/core/seethrough.js").then(m => { let n = 0, bad = 0; __lulu3d.ctx.bunker.debug.S.group.traverse(o => { const c = o.isMesh && o.geometry.attributes.color; if (!c) return; let k = 0; for (let i = 0; i < c.count; i++) if (c.getX(i) > 3) k++; n += k; if (k && !m.isSeeThrough(o.material)) bad++; }); return { n, bad }; })`);
+      t.check("the lot's pines are cut away between the lens and her, like every tree", P.n > 200 && P.bad === 0, JSON.stringify(P));
+    });
     await step("buying", async () => {
       const c0 = await coins(); await g(`(${D}.Talk.mendy(), true)`); await say(/coming\?/); await say(/Plot 4/); await over(); const P = await g(`import("./js/features/bunker/data.js").then(m => m.PRICE.hatch)`); t.check("plot 4 is hers, for what he said", await SV("own") === "new" && c0 - await coins() === P, `${c0 - await coins()} ${P}`);
       await t.frames(20); t.check("…her hatch stands on it, Zalmen never met her", await g(`!!${D}.S.lids[4] && !${D}.S.folk.zalmen`)); await put(-5, 6.6); t.check("✋ CLIMB DOWN", /CLIMB DOWN/.test(await prompt()), await prompt()); await t.shot("hers");

@@ -184,6 +184,10 @@ module.exports = {
       t.check("the dialogue box types the words only (raw kept)", d.text === "…I'm never leaving." && /flops/.test(d.raw), JSON.stringify(d));
       t.check("…and Lulu flops (the box's speaker, when it's her)", flop === "flop", String(flop));
       await shot("dialog-flop");
+      // …and a drawn noise pops over the box, not over the name and the first words on it
+      await g(`(window.__dlg.closeDialog && window.__dlg.closeDialog(), true)`); await t.frames(10); await g(`(window.__dlg.say("Lulu", "*BEEEEP* I walk through it. It knows me."), true)`); let on = 0, bad = null;
+      for (let k = 0; k < 8; k++) { await t.frames(2); const q = await L(`(() => { const b = document.querySelector(".si-burst.on > b"), D = document.querySelector("#dialog.open"); if (!b || !D) return null; const r = b.getBoundingClientRect(), hit = s => { const e = D.querySelector(s); if (!e || !e.offsetWidth) return false; const q = e.getBoundingClientRect(); return Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom - r.height * 0.18, q.bottom) - Math.max(r.top, q.top) > 2; }; return { name: hit(".name"), text: hit(".text"), at: [r.left | 0, r.top | 0, r.right | 0, r.bottom | 0] }; })()`); if (q) { on++; if (q.name || q.text) bad = q; } }
+      t.check("a drawn noise in the dialogue box stays off the name and the words", on >= 2 && !bad, JSON.stringify({ on, bad }));
       await g(`(window.__dlg.closeDialog(), true)`);
       await t.frames(4);
       await g(`(import("./js/hud.js").then(m => m.toast("Bruno: *snore* zzz… five more minutes", "", { prio: 3 })), true)`);

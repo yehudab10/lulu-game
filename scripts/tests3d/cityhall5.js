@@ -185,7 +185,8 @@ module.exports = {
       await g(`(${P}.chant(), true)`);
       await t.until(`!!(__lulu3d.ctx.cityhall.parody.WAS.on && __lulu3d.ctx.cityhall.parody.WAS.on.chant)`, "her chant starts", 4000);
       const words = await t.L(`[...document.querySelectorAll(".ch-chant span")].map(s => s.textContent).join(" / ")`);
-      const on = await require("../lib/thumbs.js")(t, ".ch-chant span", { sizes: [[375, 667], [390, 844]] }); t.check("its words lie on no button on an upright phone", on.every(q => !q.hit.length), JSON.stringify(on));
+      await t.L(`(() => { const s = [...document.querySelectorAll(".ch-chant span")]; s[0].dataset.w = s[0].textContent; s[0].textContent = "WHAT DO WE WANT?"; s[s.length - 1].dataset.w = s[s.length - 1].textContent; s[s.length - 1].textContent = "BEFORE SHABBOS!"; return 1; })()`);          // (as long as any)
+      const on = await require("../lib/thumbs.js")(t, ".ch-chant span", { sizes: [[375, 667], [390, 844], [844, 390], [667, 375]] }); t.check("its words lie on no button on a phone", on.every(q => !q.hit.length), JSON.stringify(on));
       t.check(`her chant is lunch ("${words}")`, /LUNCH/.test(words) && !/LAND|ISRAEL/i.test(words));
       await t.until(`!__lulu3d.ctx.cityhall.parody.WAS.on || !__lulu3d.ctx.cityhall.parody.WAS.on.chant`, "her chant ends", 10000);
       t.check("the chant pays nothing", (await coins()) === c1);

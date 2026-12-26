@@ -242,7 +242,7 @@ function frameInput(dt) {
     updateInput(dt);
     const P = input.pressed;
     if ((P.confirm || P.start || P.honk) && !A.audio.ready) A.unlockAudio();
-    if (P.music) { save3d.music = A.toggleMusic(); H.toast(save3d.music ? "🎵 Music on" : "🔇 Music off"); }
+    if (P.music) { save3d.music = A.toggleMusic(); H.toast(save3d.music ? "🎵 Music on" : "🔇 Music off", "", { key: "music", last: true }); }
     skipInput(dt);                      // the ⏭ pill (hold ○/B, Backspace, or click it)
     return P;
 }
@@ -319,7 +319,7 @@ function step(dt, P) {
             if (P.pause && P.back && !P.start && card) P = Object.assign({}, P, { pause: false });
             if (P.pause && (def.pausable || ctx.pauseHatch)) pause();     // (pauseHatch: a scene that has hung — features/unstuck)
             else {
-                if (P.camera && def.driving && !def.camera) H.toast("🎥 " + cam.cycle());   // (a cutscene runs its own camera)
+                if (P.camera && def.driving && !def.camera) H.toast("🎥 " + cam.cycle(), "", { key: "camera", last: true });   // (a cutscene runs its own camera)
                 if (def.update) def.update(dt, P);
             }
         }

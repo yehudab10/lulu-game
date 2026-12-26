@@ -6,7 +6,7 @@ import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as K from "../coneypark/kit.js";
-import { Bag, Sheet, words, tin, TAU, STEEL, DARK, MINT, CREAM, PINK, BULB, RING, ring, lid, hinge, scopeTop, clamp } from "./kit.js";
+import { Bag, Sheet, leafy, words, tin, TAU, STEEL, DARK, MINT, CREAM, PINK, BULB, RING, ring, lid, hinge, scopeTop, clamp } from "./kit.js";
 import { SV, live, rest } from "./state.js";
 import { L, MENDY, ZALMEN, PLOTS, SPOT, TOWN } from "./data.js";
 
@@ -78,7 +78,7 @@ function* steps() {
     for (let i = 0; i < (low ? 8 : 18); i++) { const s = i % 2 ? -1 : 1, z = -9.6 + i * 1.12, x = s * (11.2 + (i % 3) * 0.3); for (let j = 0; j < 3; j++) k.cone(0.1, 0.5 + j * 0.12, ["#6E9445", "#7FA650", "#5D8240"][j], x + j * 0.16 - 0.16, 0.26, z + (j % 2) * 0.14, { rz: (j - 1) * 0.25 }, 5); }
     yield;
     // pines round the back and the sides: a glade, not a field
-    for (const [x, z, h] of [[-11.8, -7.6, 6.4], [-8.4, -10.6, 7.6], [-4.4, -11.6, 6.2], [-0.6, -10.9, 7.4], [3.4, -11.8, 6.6], [7.2, -10.4, 7.8], [11.4, -10.8, 6.6], [13.4, -5.0, 7.2], [-13.0, 0.6, 6.8], [-12.6, -3.6, 5.6], [13.0, 0.4, 6.0]].slice(0, low ? 8 : 11)) { k.cyl(0.2, 0.3, h * 0.34, "#5E4330", x, h * 0.17, z, {}, 7); for (let j = 0; j < 3; j++) k.cone(h * (0.3 - j * 0.066), h * 0.4, ["#2C7A41", "#328649", "#3C9453"][j], x, h * (0.42 + j * 0.2), z, { ry: x + j }, 7); }
+    for (const [x, z, h] of [[-11.8, -7.6, 6.4], [-8.4, -10.6, 7.6], [-4.4, -11.6, 6.2], [-0.6, -10.9, 7.4], [3.4, -11.8, 6.6], [7.2, -10.4, 7.8], [11.4, -10.8, 6.6], [13.4, -5.0, 7.2], [-13.0, 0.6, 6.8], [-12.6, -3.6, 5.6], [13.0, 0.4, 6.0]].slice(0, low ? 8 : 11)) k.leaf(() => { k.cyl(0.2, 0.3, h * 0.34, "#5E4330", x, h * 0.17, z, {}, 7); for (let j = 0; j < 3; j++) k.cone(h * (0.3 - j * 0.066), h * 0.4, ["#2C7A41", "#328649", "#3C9453"][j], x, h * (0.42 + j * 0.2), z, { ry: x + j }, 7); });
     yield;
     // the sign by the road, turned to who is driving in
     const SX = -9.0, SZ = 8.5, SR = -0.62; k.sub(b => { for (const s of [-2.3, 2.3]) { b.cyl(0.13, 0.15, 3.9, "#6D4C33", s, 1.95, -0.3, {}, 8); b.ball(0.2, "#C8D96F", s, 3.95, -0.3, {}, 8); } b.box(5.5, 2.2, 0.12, "#4E6B3A", 0, 2.45, -0.06); for (const s of [-1.5, 1.5]) { b.beam([s, 3.55, 0], [s, 3.85, 0.7], 0.05, DARK); b.cone(0.16, 0.2, DARK, s, 3.86, 0.74, { rx: 0.5 }, 9); b.ball(0.08, BULB, s, 3.77, 0.72, { m: "glow" }, 8); } }, SX, 0, SZ, { ry: SR });
@@ -113,7 +113,7 @@ function* steps() {
     // lights on a string from the trailer to the sign
     { const a = [4.6, 3.3, -2.2], b = [-6.7, 3.9, 8.0], n = 12; let was = a; for (let i = 1; i <= n; i++) { const u = i / n, q = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * 0.75, a[2] + (b[2] - a[2]) * u]; k.beam(was, q, 0.018, DARK); if (i < n) k.ball(0.075, BULB, q[0], q[1] - 0.09, q[2], { m: "glow" }, 7); was = q; } }
     yield;
-    const B = k.build("BunkerLot", { shadow: !low }); g.add(K.matte(B)); yield; g.add(sh.mesh(0.16)); yield;
+    const B = k.build("BunkerLot", { shadow: !low }); g.add(leafy(K.matte(B))); yield; g.add(sh.mesh(0.16)); yield;
     for (const [x, z, r] of [[5.3, -3.1, 1.3], [7.0, -3.6, 1.4], [8.7, -4.1, 1.3]]) solid(x, z, r, true);
     for (const [x, z, ry] of [[SX, SZ, SR], [PX, PZ, PR]]) for (const u of [-2.0, -0.7, 0.7, 2.0]) solid(x + Math.cos(ry) * u, z - Math.sin(ry) * u, 0.82, true);
     solid(ZAL.x, ZAL.z, 0.6);

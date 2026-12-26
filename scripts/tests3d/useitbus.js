@@ -156,4 +156,12 @@ async function body(t, pages) {
   t.check("between two stops: 🔔 Hop off here, a button for a finger", !!hop && hop.says, JSON.stringify(hop)); if (!hop) return;
   await t.page.mouse.click(hop.x, hop.y);
   t.check("…and she's off, on the sidewalk side", await A.until(`!${BD}.B.riding && ctx.foot.debug.F.phase === "walk" && ctx.foot.debug.F.lulu.obj.visible`, "A hops off", 5000));
+  // …and while it still stands where she got on (the ✋ said HOP OFF and did nothing till it drove)
+  for (let k = 0; k < 3; k++) {
+    if (!await A.until(`(() => { const b = ${BD}.busNow(); return !!b && b.stop >= 0 && b.wait > 5; })()`, "the bus at a stop", 400000)) return;
+    await g(`(() => { const b = ${BD}.busNow(), d = ${BD}.door(b.c), F = ctx.foot.debug.F, x = d.x - Math.sin(b.c.h) * 1.5, z = d.z - Math.cos(b.c.h) * 1.5; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(d.x - x, d.z - z); return true; })()`);
+    await A.frames(4); await t.key("e"); if (!await A.until(`!!${BD}.B.riding && ctx.foot.debug.F.script && ctx.foot.debug.F.script.hand && /Hop off/.test(document.body.textContent)`, "on it, and it may be left", 20000)) return;
+    const stood = await g(`${BD}.busNow().stop >= 0`); await t.key("e"); const offNow = await A.until(`!${BD}.B.riding && ctx.foot.debug.F.phase === "walk"`, "A steps off", 6000);
+    if (!stood) { console.log("   it drove before she asked"); continue; } t.check("at the stop she got on at: HOP OFF lets her off there too", offNow); break;
+  }
 }

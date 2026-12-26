@@ -77,6 +77,9 @@ module.exports = {
       console.log("   CROWD lakewood", JSON.stringify(ci), "town's own people:", base);
       t.check("ped counts are up: ≥ 50 townsfolk in Lakewood (the town's own ~15 + the crowd)", ci.peds >= 50 && ci.peds > base * 3, `${ci.peds} crowd + ${base}`);
       t.check("variety: strollers, scooters, dogs, porches, e-bikes, the mail carrier", ci.strollers > 0 && ci.dogs > 0 && ci.porch >= 8 && ci.bikes > 0 && ci.types.includes("scooter") && ci.types.includes("mail"), ci.types.join(","));
+      const inIt = await g(`(() => { const P = ctx.homes.debug.CR.peds.filter(p => p.still && p.kind === "porch" && p.home), G = ctx.scene.getObjectByName("SafeStickers"), out = []; if (ctx.town.treeAt) for (const p of P) if (ctx.town.treeAt(p.x, p.z, 0.5)) out.push("tree " + p.type);
+        if (G) { const m = G.children[1], a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) for (const p of P) if (Math.hypot(p.x - a[i * 16 + 12], p.z - a[i * 16 + 14]) < 0.5) out.push("board " + p.type); } return out; })()`);
+      t.check("nobody at home stands in the lawn's tree or in the alarm company's board", inIt.length === 0, inIt.join(", "));
       t.check("front doors to knock on: ≥ 40", await g(`ctx.homes.homes().length`) >= 40, String(await g(`ctx.homes.homes().length`)));
       // perf: the same view with the crowd off → on
       await g(`ctx.town.debug.place("Main St", 60, 1.75, 0, 1)`);
@@ -285,6 +288,11 @@ module.exports = {
       t.check("court has its own BURGLARY lines", /BURGLARY/.test(cd), cd);
       await g(`(${D}.force.cop = false, true)`);
       await t.shot("arrest");
+      // (at a front door with a tree by it, upright: both of them stand clear in the picture while they talk; the tree stood in front of her and he behind its trunk)
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.until(`__lulu3d.state !== "lawArrest" || !!document.querySelector("#dialog.open")`, "the officer speaks", 40000); await t.frames(30);
+        const q = await g(`(() => { const T = ctx.town.active && ctx.town.built, C = ctx.camera.position, out = {}; ctx.scene.traverse(o => { const k = o.visible && o.userData && o.userData.personKey; const n = !k ? "" : /^lulu/i.test(k) ? "lulu" : k === "copPerson" ? "cop" : ""; if (!n || Math.hypot(o.position.x - C.x, o.position.z - C.z) > 14) return;
+          const p = o.position, v = p.clone(); v.y = 1.2; v.project(ctx.camera); const dx = p.x - C.x, dz = p.z - C.z, L2 = dx * dx + dz * dz; const cs = (T && T.near ? T.near(p.x, p.z) : []).filter(c => c.kind === "tree" && (k => k > 0.05 && k < 0.97 && Math.hypot(C.x + dx * k - c.x, C.z + dz * k - c.z) < c.r + 0.15)(((c.x - C.x) * dx + (c.z - C.z) * dz) / L2)); out[n] = [+v.x.toFixed(2), +v.y.toFixed(2), cs.length]; }); return out; })()`);
+        t.check("upright: she and the officer in the picture, no trunk in front of either", !!q.lulu && !!q.cop && [q.lulu, q.cop].every(x => Math.abs(x[0]) < 0.95 && x[2] === 0), JSON.stringify(q)); await t.page.setViewportSize(v0); }
       await g(`(L3.setState("title"), true)`);
       await t.frames(10);
     });

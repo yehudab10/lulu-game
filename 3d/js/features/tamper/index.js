@@ -155,7 +155,10 @@ function centreOf(s) { return s.kind === "hydrant" ? { lx: s.fx, lz: s.fz } : s.
 
 // ── finding it: ONE ✋ spot for the nearest thing (only close + standing still) ──
 const SPOT = {
-    r: TUNE.reach, ahead: false, first: true,        // (standing still right at it: its ✋ wins over a parked car beside it)
+    r: TUNE.reach, ahead: false,
+    // (standing still right at it: its ✋ wins over a parked car beside it. Only right AT it: from three metres off it won over the stairs
+    //  to the Q, the lawyer, the goat's rope she stood at)
+    get first() { const p = ctx.foot && ctx.foot.pos; return !!(TM.near && p && Math.hypot(TM.nearW.x - p.x, TM.nearW.z - p.z) <= 1.1); },
     pos() { return TM.near ? TM.nearW : null; },
     label() { return TM.near && !TM.hold ? TM.nearLabel : null; },
     act() { if (TM.near) begin(TM.near); },
@@ -185,7 +188,7 @@ function findNear() {
 /** 🚗 Landing 2: a parked car's BUMPER end (the door side stays the hotwire's ✋). → a site, or null. */
 function bumperNear(P, within) {
     const T = TM.T;
-    if (!T || !T.pcars) return null;
+    if (!T || !T.pcars || (ctx.rob && ctx.rob.atGlove && ctx.rob.atGlove())) return null;      // (features/robbery: a glovebox is looked into from the back end)
     let best = null, bd = Math.min(within, THINGS.alarm.react.bump);
     for (const pc of T.pcars) {
         if (pc.gone || Math.abs(pc.x - P.x) > 6 || Math.abs(pc.z - P.z) > 6) continue;

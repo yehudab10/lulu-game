@@ -86,10 +86,15 @@ async function meet() {
     await T.say(k === "me" ? L.meetA.me[sure ? 1 : 0] : L.meetA[k][0]); await T.say(L.meetEnd); S.meet = wday(); S.talk = Math.max(0, S.talk - 20); R.settle(S, false); saveSoon(); note("meet", { k });
 }
 const run = fn => { if (V.busy) return; V.busy = true; Promise.resolve().then(fn).catch(e => oops("✋", e)).finally(() => { V.busy = false; }); };
+const atIt = id => { const m = me(), w = V.props[id] && V.props[id].position; return !!(m && w && dist(m, w) < 1.1); };
 const spot = (id, pos, label, act, r = 2.1) => ({ id: "missing:" + id, r, first: true, short: "TALK", pos: () => { try { return !V.busy && free() ? pos() : null; } catch (e) { return null; } }, label, act: () => { run(act); return true; } });
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return; const P = id => V.ppl[id] && V.ppl[id].pos;
-    for (const id of ["spot", "order", "mail"]) ctx.foot.addSpot(Object.assign(spot(id, () => (V.props[id] ? V.props[id].position : null), () => L.look[id], () => look(id), id === "spot" ? 2 : 1.7), { short: "LOOK", first: id === "spot" }));
+    for (const id of ["spot", "order", "mail"]) {
+        const o = Object.assign(spot(id, () => (V.props[id] ? V.props[id].position : null), () => L.look[id], () => look(id), id === "spot" ? 2 : 1.7), { short: "LOOK" });
+        if (id !== "spot") Object.defineProperty(o, "first", { get: () => atIt(id) });          // (the sandwich stands at Mr. Swain's feet, who comes first too: right at it, it's the sandwich she looks at)
+        ctx.foot.addSpot(o);
+    }
     ctx.foot.addSpot(spot("kalman", () => P("kalman"), () => (S.kal ? L.labels.kalman2 : L.labels.kalman), kalman)); ctx.foot.addSpot(spot("watch", () => P("fruma"), () => L.labels.watch, watch)); ctx.foot.addSpot(spot("zev", () => P("zev"), () => L.labels.zev, zev));
     ctx.foot.addSpot(spot("meet", () => (meeting() && V.props.circle ? at({ x: AT.meet.x, z: AT.meet.z - 1 }) : null), () => L.labels.meet, meet, 2.6));
     Object.assign(ctx.missing.debug, { V, clear, FOLK, kalman, meet });

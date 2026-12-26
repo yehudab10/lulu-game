@@ -110,7 +110,7 @@ body.dev-touch #dinaLayer .dl-back .glyph { display: none; }          /* (it sai
 #dinaLayer .dl-back { left: max(12px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 62px); background: #66BB6A; }
 body.tv #dinaLayer .dl-pause { right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); width: 48px; height: 48px;
   padding: 0; justify-content: center; border-radius: 50%; background: var(--glass); color: var(--ink); }
-#dinaLayer .dl-back { font-size: 24px; top: calc(4vh + 90px); left: 3vw; }
+body.tv #dinaLayer .dl-back { font-size: 24px; top: calc(4vh + 90px); left: 3vw; }
 body.tv #dinaLayer .dl-skip { font-size: 22px; bottom: 5vh; right: 4vw; }
 body.dina-result-on .screen { align-items: flex-end; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(43,27,46,.35)); }
 #screen .card.dina-result { width: min(560px, 100%); padding: 12px 20px 14px; }

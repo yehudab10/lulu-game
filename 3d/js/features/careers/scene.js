@@ -141,7 +141,7 @@ function onPerson(p, kind) {
         b.add(mesh(new THREE.SphereGeometry(0.2, 14, 12), "#E53935", 0, 1.05, 0, { mat: { roughness: 0.3 } }), mesh(B(0.008, 0.9, 0.008), "#ECEFF1", 0, 0.5, 0));
         b.children[0].scale.y = 1.15;
         b.position.set(0.26, 0.75, 0.05);
-        p.obj.add(b); p.balloon = b;
+        p.obj.add(b); p.balloon = b; p.obj.userData.portraitHide = [b];      // (his face in the talk box was a red balloon)
     } else if (kind === "thumb" && arm) {
         const t = mesh(new THREE.SphereGeometry(0.05, 10, 8), "#7B1FA2", 0, -0.46, 0.05, { mat: { roughness: 0.4 } });
         t.add(mesh(new THREE.TorusGeometry(0.03, 0.008, 5, 10), "#C9903C", 0, 0.035, 0, { rx: Math.PI / 2 }));

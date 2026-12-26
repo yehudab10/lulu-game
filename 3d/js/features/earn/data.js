@@ -32,7 +32,7 @@ export const FIRSTS = {
     pets: { pay: 50, text: "Your first pet of a neighborhood animal" },
     footChats: { pay: 50, text: "Your first chat on the street" },
     footInteriors: { pay: 50, text: "Your first walk inside on foot" },      // (any door on foot — a shop, the hotel, the Kollege)
-    passengers: { pay: 50, text: "Your first hitchhiker" },
+    hitchhikers: { pay: 50, text: "Your first hitchhiker", key: "passengers" },      // (it went by "somebody sits in her car": a cab fare, the car salesman; `key`: whoever has had it has had it)
 };
 /** 🪑 SMALL FIRSTS for other features (ci/useit, ci/safes — the first sit on a bench, the first stone skipped, the first
  *  hoop…): `ctx.earn.first(id, text)` pays SMALL_FIRST once for good per id — no registering here. They count toward

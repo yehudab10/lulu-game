@@ -38,7 +38,7 @@ module.exports = {
       return t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === __lulu3d.ctx.wallst.room(${JSON.stringify(key)})`, "inside " + key, 60000);
     };
     const leave = async () => { await g(`(window.__interiors.room.leave(), true)`); for (let i = 0; i < 40 && await st() !== "footRun"; i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(4); } return t.until(`__lulu3d.state === "footRun"`, "back out", 30000); };
-    const budget = async (name, calls, tris) => { await t.frames(20); const r = await g(`(() => { const r = ctx.renderer, rt = __interiors.room; r.info.autoReset = false; r.info.reset(); r.render(rt.set.scene, rt.set.camera); const o = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.info.autoReset = true; return o; })()`); t.check(`budget: ${name} — ≤ ${calls} draws, ≤ ${tris / 1000} k triangles`, r.calls <= calls && r.tris <= tris, JSON.stringify(r)); console.log("  BUDGET", name, JSON.stringify(r)); return r; };
+    const budget = async (name, calls, tris) => { await t.frames(20); const air = await require("../lib/floating.js")(t, { room: true, below: 0.8 }); t.check(`${name}: no chair without legs, nothing hangs in the air`, air.length === 0, air.slice(0, 5).join(" | ")); const r = await g(`(() => { const r = ctx.renderer, rt = __interiors.room; r.info.autoReset = false; r.info.reset(); r.render(rt.set.scene, rt.set.camera); const o = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.info.autoReset = true; return o; })()`); t.check(`budget: ${name} — ≤ ${calls} draws, ≤ ${tris / 1000} k triangles`, r.calls <= calls && r.tris <= tris, JSON.stringify(r)); console.log("  BUDGET", name, JSON.stringify(r)); return r; };
     const hots = () => g(`__interiors.room.hots.map(h => h.id)`);
     const hot = id => g(`(() => { const h = __interiors.room.hots.find(h => h.id === ${JSON.stringify(id)}); if (!h) return null; Promise.resolve(h.action(__interiors.room, h)).catch(() => {}); return true; })()`);
     const optsNow = () => t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
@@ -139,6 +139,7 @@ module.exports = {
       t.check("…his ✋ runs ctx.stocks.broker.desk(rt, the person we drew)", await g(`window.__mendy`) === "Mendy Gelbart (your broker)");
       t.check("something moves: the ceiling fan", (await moves(["Fan"])).includes("Fan"));
       await budget("the brokerage", 70, 60000);
+      t.check("the investment man isn't inside the take-a-number machine", await g(`(q => !q || Math.abs(q.p.obj.position.x - 4.25) > 0.6 || Math.abs(q.p.obj.position.z + 2.3) > 0.6)(__interiors.room.byId.finHost)`));
       await t.L(`(__lulu3d.ctx.stocks = window.__realStocks, true)`);
       await shot("broker");
       await hot("number"); await t.frames(6);
@@ -181,6 +182,8 @@ module.exports = {
       await g(`(ctx.wallst.addRoomHook("boiler", rt => { window.__boilHook = rt.def.id; }), true)`);
       t.check("in through Shtick & Sons' door", await enterRoom("boiler"));
       t.check("…addRoomHook('boiler') ran in the room", await g(`window.__boilHook === "wallstBoiler"`));
+      const through = await g(`(() => { const r = window.__interiors.room, out = []; for (let x = 3; x < 6; x += 0.25) { const p = { x, z: 2.6 }; r.collide(p, 0.32); if (Math.abs(p.z - 2.6) < 0.3) out.push(x); } return out; })()`);
+      t.check("the boss's glass wall stops her all along (it had a hole nobody could see)", through.length === 0, through.join(" "));
       t.check("the script, the sales board, the boss's glass office", ["script", "salesboard", "shtick"].every(k => 0 <= 0) && (await hots()).filter(h => ["script", "salesboard", "shtick"].includes(h)).length === 3);
       t.check("something moves: the ceiling fans", (await moves(["BoilerFan"])).includes("BoilerFan"));
       t.check("ctx.wallst.boiler.board(rows) writes the sales board; ring() swings the bell", await g(`(() => { const r = ctx.wallst.boiler.board([["LULU", 7], ["MOTTY", 3]]); return r[0][0] === "LULU" && ctx.wallst.boiler.ring(); })()`) && (await moves(["BoilerBell"])).includes("BoilerBell"));

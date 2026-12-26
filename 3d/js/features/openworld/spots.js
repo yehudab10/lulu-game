@@ -241,7 +241,7 @@ function openCard(spot) {
 }
 
 // ── per frame: the 🕹️ / 📋 bob, the drive-up prompt ───────────────────────
-/** Solid: the cabinet is one block, the board's two posts are (she can walk between them). Added once the town's own
+/** Solid: the cabinet is one block, the board from post to post (its panel starts at her waist: between them she walked through it). Added once the town's own
  *  chunk is the active one (at town:enter it isn't yet), into the town's collider grid. */
 function addSolids() {
     const ch = ctx.world.activeChunks();
@@ -250,7 +250,7 @@ function addSolids() {
     if (!tc) return;
     for (const sp of SP.list) {
         const yaw = Math.atan2(sp.nx, sp.nz), cx = Math.cos(yaw), cz = -Math.sin(yaw);
-        const cs = sp.kind === "arcade" ? [[0, 0.52]] : [[-1.0, 0.2], [1.0, 0.2]];
+        const cs = sp.kind === "arcade" ? [[0, 0.52]] : [-1, -0.6, -0.2, 0.2, 0.6, 1].map(u => [u, 0.2]);
         for (const [lu, r] of cs) SP.cols.push(tc.addCollider({ x: sp.x + cx * lu, z: sp.z + cz * lu, r, kind: "prop" }));
     }
     SP.solid = true;

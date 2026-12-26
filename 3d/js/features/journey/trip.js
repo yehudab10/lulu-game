@@ -68,6 +68,7 @@ body.tv .hud-chip.jtask { font-size: 22px; padding: 8px 18px; } body.tv #banner 
 @media (max-width: 600px) { .jarr .top { font-size: 26px; } .jarr .quote { font-size: 16px; } .jarr .stats .stat { min-width: 70px; padding: 6px 8px; } }
 /* ci/cardui2: shown, not written — the car / stop pictures drawn, the reward a coin chip, the stats line + the story beat only
    on big screens, the greeting whole on a phone held upright, one line on one held sideways (the words are clamped, not the box: its padding showed the tops of the next line), the card eases in; ONE pink button (the rest white) */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) { .jarr .stats { flex-wrap: nowrap; gap: 6px; } .jarr .stats .stat { min-width: 0; flex: 1; padding: 5px 4px; } .jstops { margin: 2px 0; } .jstops .ic { width: 32px; height: 32px; } }          /* (its four numbers took two rows: the last buttons were under the edge) */
 .card.jarr { animation: jarrIn .18s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes jarrIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
 .jstops .ic { width: 44px; height: 44px; }
