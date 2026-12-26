@@ -484,7 +484,8 @@ function capOpts() {
     // (a list only a few pixels too tall — the last row clipped by 3 px with no "more" cue reads as cut: the box takes
     //  those pixels instead; ci/cardui2)
     const extra = $opts.scrollHeight - $opts.clientHeight;
-    if (extra > 0 && extra <= 12) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
+    // (and up to four answers are all there to see, when a seventh of the screen more is enough: the King Dovid's "Maybe later" was under the fold)
+    if (extra > 0 && extra <= ($opts.children.length <= 4 ? Math.max(12, H * 0.15) : 12)) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
     moreFade();
 }
 window.addEventListener("resize", () => { if (cur && cur.options) { capOpts(); setFocus(cur.focus, false); } });

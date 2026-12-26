@@ -224,7 +224,7 @@ function sitDown(rt, u) {
     for (const c of u.cols) c.on = false;
     // 🎞️ she eases onto the seat (0.25 s) instead of snapping there — tick() moves her; the seat hold waits (ci/animate)
     rt.data.seatGlide = { x0: o.position.x, z0: o.position.z, r0: o.rotation.y, x1: s.x, z1: s.z, r1: s.ry || 0, t: 0, dur: 0.25, lx: o.position.x, lz: o.position.z };
-    rt.luluPose = { sit: true };
+    rt.luluPose = { sit: true }; rt.seatY = s.y != null ? s.y : null;      // (a bar stool is higher than a chair: she sat with her lap through its top)
     rt.vel.x = 0; rt.vel.z = 0;
     // (NOT rt.lock: a locked room shows no ✋ and doesn't answer B — she must always be able to leave; the seat holds
     //  her in place in tick() instead — QA 2026-11-29, stuck in a house after "Flop on the bed")
@@ -237,7 +237,7 @@ function sitDown(rt, u) {
 export function standUp(rt, { stay = false } = {}) {
     const u = rt.data.sitting;
     if (!u) return;
-    rt.data.sitting = null; rt.data.seat = null; rt.data.seatGlide = null;
+    rt.data.sitting = null; rt.data.seat = null; rt.data.seatGlide = null; rt.seatY = null;
     const o = rt.lulu.obj, f = rt.data.sitFrom;
     // 🎞️ back up onto her feet where she stood, eased (0.18 s) — the stick cuts it short
     if (f && !stay) rt.data.standGlide = { x0: o.position.x, z0: o.position.z, x1: f.x, z1: f.z, t: 0, dur: 0.18, lx: o.position.x, lz: o.position.z };

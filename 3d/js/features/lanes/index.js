@@ -218,7 +218,7 @@ function useThings(rt) {
     // the snack bar's two stools (room.js builds them into the merged room)
     for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
         const x = SNACK.x - 0.78, z = SNACK.z + dz;
-        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, z, ry: Math.PI / 2 }, col: "stool" + i });
+        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, y: 0.29, z, ry: Math.PI / 2 }, col: "stool" + i });
     }
 }
 

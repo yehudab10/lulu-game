@@ -25,7 +25,7 @@ import { store, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { LAP, lapS } from "../../world.js";
 import { beacon, hideBeacon, hideBeacons } from "../openworld/marks.js";
-import { townExits, myPos, fmtDist, friendHex, townName } from "../together/where.js";
+import { townExits, myPos, fmtDist, friendHex, townName, wayOver } from "../together/where.js";
 import * as PTR from "../together/pointers.js";
 import { lapPlaces, ahead } from "../world/lapmap.js";
 import { seed } from "./data.js";
@@ -143,7 +143,8 @@ export function groups() {
         by.set(p.group, g);
     }
     const out = [...by.values()];
-    for (const g of out) g.ahead = g.id === here ? -1 : Number.isFinite(g.m) ? ahead(g.m, me) : 1e9;
+    // (off: no road goes there from here — "MIDWOOD · 3.5 mi up the road", said the Map in Jerusalem)
+    for (const g of out) { g.ahead = g.id === here ? -1 : Number.isFinite(g.m) ? ahead(g.m, me) : 1e9; g.off = !!wayOver(g.id === "highway" || g.id === "jfk" ? "" : g.id, here); }
     return out.sort((a, b) => a.ahead - b.ahead);
 }
 
@@ -181,11 +182,13 @@ function facingUp() {
     const h = ctx.foot && ctx.foot.active && ctx.foot.facing != null ? ctx.foot.facing : car.h, rh = road.at(car.s, _hd).h;
     return Math.sin(h) * Math.sin(rh) + Math.cos(h) * Math.cos(rh) >= 0;
 }
-/** → { kind: "at" (the place itself) | "exit" (the way there), x, z, d, label, arrived? } | null */
+/** → { kind: "at" (the place itself) | "exit" (the way there) | "road" | "via" (somewhere else first), x, z, d, label, arrived? } | null */
 export function target(id = PS.ping) {
     const p = typeof id === "string" ? get(id) : id;
     if (!p || !ctx.car || !ctx.world) return null;
     const me = myPos(), T = ctx.town, inTown = T && T.active ? T.id : "";
+    const v = wayOver(p.town || "", inTown);
+    if (v) return { kind: "via", x: v.x, z: v.z, d: v.d, label: v.label, id: p.id };
     const out = (kind, x, z, d, label) => ({ kind, x, z, d: d == null ? Math.hypot(x - me.x, z - me.z) : d, label, id: p.id });
     // in a town that isn't the place's: the way out
     if (inTown && p.town !== inTown) {

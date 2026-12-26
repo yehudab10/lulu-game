@@ -176,6 +176,8 @@ module.exports = {
       await t.frames(12);
       const r0 = await g(`${D}.room()`);
       t.check("in through the window: crouched, sneaking", r0.mode === "sneak" && r0.crouch, JSON.stringify({ mode: r0.mode, crouch: r0.crouch }));
+      const mt = await t.L(`(async () => { const { input } = await import("./js/input.js"), was = input.device, f = n => new Promise(ok => { const f0 = __lulu3d.frames, w = () => (__lulu3d.frames - f0 >= n ? ok() : setTimeout(w, 5)); w(); }); input.device = "touch"; await f(6); const m = document.querySelector(".int-extra .int-meter"), b = m && m.querySelector(".bar"), q = m && m.getBoundingClientRect(), r = b && b.getBoundingClientRect(), o = { t: m && m.textContent, key: !!(m && m.querySelector(".glyph")), in: !b || r.right <= q.right - 4 && r.left >= q.left + 4 }; input.device = was; await f(6); return o; })()`);
+      t.check("the meter on a phone: SNEAKING, no pepper spray's button beside it (hers says SNEAK), its bar inside it", /SNEAKING|STANDING/.test(mt.t) && !mt.key && mt.in, JSON.stringify(mt));
       t.check("residents have view cones on the floor", r0.res.some(r => r.cone), JSON.stringify(r0.res.map(r => r.kind + ":" + r.cone)));
       t.check("rooms are procedural from the templates", r0.rooms.includes("living") && r0.rooms.includes("kitchen"), r0.rooms.join(","));
       await t.shot("sneak-window");

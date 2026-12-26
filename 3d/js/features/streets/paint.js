@@ -222,7 +222,7 @@ export function start(g) {
     return true;
 }
 
-const OUT = 12.5;                // m past the booth where she takes the wheel again ("Far chase" sits 11.5 m behind her)
+const OUT = 12.5;                // m past the booth where she takes the wheel again
 // ── the cutscene ────────────────────────────────────────────────────────
 let P = null;
 registerState("streetsPaint", {
@@ -307,7 +307,7 @@ registerState("streetsPaint", {
             const want = Math.atan2(tmp.x - car.pos.x, tmp.z - car.pos.z);
             const diff = wrap(want - car.h);
             updateDriving(dt, {}, false, { steer: clamp(-diff * 2.6, -1, 1), throttle: car.speed < 11 ? 0.6 : 0, brake: 0, handbrake: false, analog: true });
-            // (far enough for the chase lens behind her to stand OUTSIDE the booth too: it handed over from inside the roof)
+            // (…until there is room for the camera BEHIND her too — "Far chase" sits 11.5 m back: sooner, the lens was in the booth's roof)
             if (car.s > g.s + HALF + OUT || P.tt > 4.6) {
                 B.inDoor = 0.06;
                 luluSays(pick(["Ooh, I LOVE this color!", "New car, who dis?", "Officer? Never met her."]), true);

@@ -135,7 +135,7 @@ body.lulu-interior #stickZone span { visibility: hidden; }
   white-space: nowrap; transition: opacity .6s; }
 .int-hint.gone { opacity: 0; }
 .int-meter { background: rgba(43,27,46,.82); color: #fff; border-radius: 16px; padding: 6px 14px; font-weight: 700; font-size: 15px; text-align: center; }
-.int-meter .bar { margin-top: 5px; height: 7px; width: 150px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+.int-meter .bar { margin-top: 5px; height: 7px; width: 150px; max-width: 100%; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
 .int-meter .bar i { display: block; height: 100%; background: linear-gradient(90deg, #FFD740, #FF4081); }
 .int-beat { width: 64px; height: 64px; border-radius: 50%; border: 5px solid #FFD740; display: flex; align-items: center; justify-content: center;
   font-size: 26px; font-weight: 700; color: #fff; background: rgba(43,27,46,.6); }
@@ -1208,7 +1208,7 @@ export class Room {
         this.updateCamera(dt, false);
         this.bubbles.update(dt);
         // (ci/artpass: the room's name plaque docks away from the room's signs / boards — the TKA lobby's split-flap board)
-        try { H.roomSignClear(this.bubbles.obstacles().signs); } catch (e) { /* no camera yet */ }      // (the plaque + the objective line keep off them)
+        try { const ob = this.bubbles.obstacles(), L = this.lulu && this.lulu.obj; H.roomSignClear(ob.signs, ob.heads.find(h => h.o === L)); } catch (e) { /* no camera yet */ }      // (the plaque + the objective line keep off them)
     }
 
     /** ci/doors stage 2: walking out through the room's door = leaving (no question, no fade). */
@@ -1299,7 +1299,7 @@ export class Room {
         p.x += this.vel.x * dt;
         p.z += this.vel.z * dt;
         this.collide(p, 0.32);
-        p.y += (this.groundAt(p.x, p.z) - p.y) * Math.min(1, dt * 12);
+        p.y += ((this.seatY != null && this.data.sitting ? this.seatY : this.groundAt(p.x, p.z)) - p.y) * Math.min(1, dt * 12);      // (seatY: up on a bar stool — features/usables)
         const sp = Math.hypot(this.vel.x, this.vel.z);
         if (sp > 0.25) this.turnTo(Math.atan2(this.vel.x, this.vel.z), dt, 10);
         else if (this.faceTo) this.turnTo(Math.atan2(this.faceTo.x - p.x, this.faceTo.z - p.z), dt, 8);
@@ -1864,7 +1864,7 @@ export class Room {
         const cam = LA ? LA.eye : this.set.camera.position, L = LA && LA.to && LA.to[0] ? { x: LA.to[0].x, y: LA.to[0].y - 1.35, z: LA.to[0].z } : this.lulu.obj.position;
         const hx = L.x, hy = L.y + 1.35, hz = L.z, sx = hx - cam.x, sz = hz - cam.z, S2 = sx * sx + sz * sz, SL = Math.sqrt(S2);
         const lens = LA ? null : this.set.camera, dHer = Math.hypot(sx, sz);
-        const who = this.active && this.active.who && this.byId[this.active.who], nw = this.near && this.near.who && this.byId[this.near.who];
+        const who = this.active && this.active.who && this.byId[this.active.who], nw = this.near && this.near.who && this.byId[this.near.who], tk = ctx.dialogOpen ? this.talker : null;      // (tk: whoever is speaking, if the ✋ was somebody else's — the casino's host at the private table)
         if (lens) lens.updateMatrixWorld();
         for (const q of this.people) {
             const o = q.p && q.p.obj;
@@ -1879,7 +1879,7 @@ export class Room {
                     // (on the line, nearer the lens than her by half a metre, and the line passes below their head)
                     if (t > 0 && t < 1 - 0.5 / SL && cam.y + (hy - cam.y) * t < top + 0.1 && Math.hypot(cam.x + sx * t - px, cam.z + sz * t - pz) < PEOPLE_FADE.line) want = PEOPLE_FADE.to;
                 }
-                if (want === 1 && lens && q !== who && q !== nw && Math.hypot(px - cam.x, pz - cam.z) < dHer - PEOPLE_FADE.ahead) {
+                if (want === 1 && lens && q !== who && q !== nw && q !== tk && Math.hypot(px - cam.x, pz - cam.z) < dHer - PEOPLE_FADE.ahead) {
                     const cv = coverBox(lens, px, o.position.y, top, pz);
                     if (cv > PEOPLE_FADE.cover || (cv > PEOPLE_FADE.seen && coverBox.h > PEOPLE_FADE.tall)) want = 0;
                 }

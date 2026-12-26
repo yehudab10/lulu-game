@@ -179,7 +179,7 @@ function buildExchange(rt) {
     // the people: Mr. Klinger at the bell, the gallery guide + visitors up top, a runner by the clerks' window
     rt.person("klinger", "npcMan", { x: -8.5, z: D / 2 - 1.2, ry: Math.PI }, { name: L.bellMan, y: 3.5, colors: { Top: "#3e2723", Bottom: "#212121", Hair: "#bdbdbd" } });
     rt.person("guard", "npcMan", { x: 4.6, z: -D / 2 + 4.6, ry: -Math.PI / 2 }, { name: "Zalman (the floor guard)", colors: { Top: "#263238", Bottom: "#212121", Hair: "#5d4037" } });
-    rt.person("guide", "npcWoman", { x: W / 2 - 1.4, z: -5.6, ry: -Math.PI / 2 }, { name: L.guide, y: EX.galleryY, colors: { Top: "#6a1b9a", Bottom: "#37474f" } });
+    rt.person("guide", "npcWoman", { x: W / 2 - 1.4, z: -5.6, ry: -Math.PI / 2 }, { name: L.guide, collide: false, y: EX.galleryY, colors: { Top: "#6a1b9a", Bottom: "#37474f" } });
     // (the tour group up in the gallery + the clerks at the phones are crowd figures: they lean on the rail and point)
     rt.data.galleryAt = new THREE.Object3D(); rt.data.galleryAt.position.set(W / 2 - 1.6, EX.galleryY + 1.9, 1.5); rt.set.add(rt.data.galleryAt);
     rt.every(9, 15, r2 => { if (!r2.busy && !isShut()) r2.bubble(pick(["*click* Got the shouting man.", "Which one is the money?", "In my day we just put it under the mattress.", "Is it always this loud? It's always this loud."]), r2.data.galleryAt, 2.4); });
@@ -192,7 +192,8 @@ function buildExchange(rt) {
     // ✋ what's here
     rt.hot({ id: "board", x: 0, z: BOARD.z - 2.2, r: 1.6, label: "📈 Read the big board", action: r2 => readBoard(r2) });
     rt.hot({ id: "bell", x: -8.5, z: 6.4, r: 1.5, who: "klinger", label: "🔔 Ask about the bell", action: r2 => askBell(r2) });
-    rt.hot({ id: "gallery", x: W / 2 - 1.6, z: -9.6, r: 1.6, label: "🔭 Go up to the visitors' gallery", action: r2 => askGuide(r2) });
+    rt.hot({ id: "gallery", x: W / 2 - 1.6, z: -7.2, r: 1.6,          // (at the foot of the steps; it was under the top one, and only the side wall offered it)
+        label: "🔭 Go up to the visitors' gallery", action: r2 => askGuide(r2) });
     rt.hot({ id: "guard", x: 3.5, z: -D / 2 + 4.6, r: 1.2, who: "guard", label: "🛂 Talk to the floor guard", action: r2 => r2.say("Zalman (the floor guard)", lineFor({ mayor: ["Madam Mayor! Walk anywhere you like. Just don't buy anything — the Shmooze is watching."], ceo: ["Morning, boss. Mind the paper, it's slippery when it's bad news."], crook: ["I've got my eye on you. I've got BOTH eyes on you."], any: ["Visitors up to the gallery, traders on the floor. You? Stand by the wall and look impressed.", "No running on the floor. Except when the bell rings. Then EVERYBODY runs."] }), { emoji: "🛂", color: "#263238", person: r2.byId.guard }) });
     rt.hot({ id: "booth", x: -7, z: -0.4, r: 1.2, label: "🗣️ Listen at a booth", action: r2 => r2.say("a trader in a blue jacket", bell().open ? pick(L.shouts) : pick(L.after), { emoji: "🗣️", color: JACKETS[0] }) });
     const nextPaper = pool(L.paper);
