@@ -87,7 +87,7 @@ module.exports = {
         who: cur && cur.rec ? { d: Math.hypot(cur.rec.p.obj.position.x - w.x, cur.rec.p.obj.position.z - w.z), name: cur.rec.name } : null, form: !!(cur && cur.form && cur.form.visible && cur.form.parent) }; })()`);
       t.check(`on shift as a clerk: BEHIND the glass of the window with the sign, held there, the lanyard on (${JSON.stringify(st)})`, st.on === "clerk" && st.lock && st.behind && st.acc === "ck_lanyard" && st.n >= 3 && st.n <= 4);
       t.check("…the first of the line has walked up to her window, his FORM is on the counter", !!st.who && st.who.d < 0.6 && st.form);
-      t.check(`…he asks, three picked answers + "Not now" (${JSON.stringify(o).slice(0, 140)})`, o.length === 4 && /Not now/.test(o[3]));
+      t.check(`…he asks, three picked answers + "Not now" (${JSON.stringify(o).slice(0, 140)})`, (o.length === 4 || (o.length === 5 && /💵/.test(o[3]))) && /Not now/.test(o[o.length - 1])          /* (some have a fee to offer besides) */);
       t.check("…his own face in the box", await t.L(`!!document.querySelector("#dialog .dlg-face")`));
       await t.frames(SHOTS ? 40 : 4);
       await shots("line-ask");

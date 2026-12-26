@@ -67,6 +67,7 @@ module.exports = {
       await near("skee", 0, 6.2); await t.shot(tag + "skee"); await g(`(${D}.skee.start(), true)`);
       const H = `${D}.skee.debug.game`; await t.until(`${H} && ${H}.lane != null`, "at the lane", 15000);
       await t.until(`${D}.K && ${H} && document.querySelector("#arcBoard").textContent.includes("time")`, "the bell", 30000);
+      t.check("the street sign doesn't show through the scoreboard", await t.L(`getComputedStyle(document.getElementById("tripLabel")).visibility === "hidden" && getComputedStyle(document.getElementById("arcBoard")).display !== "none"`));
       for (let i = 0; i < 22 && await g(`!!${H} && !${H}.end`); i++) { await hold(H, 0.8); if (i === 4) { await t.frames(12); await t.shot(tag + "skee-play"); } await t.frames(14); }
       await t.until(`!${H} || ${H}.end`, "the race ends", 40000); await t.frames(10); await t.shot(tag + "skee-end"); await t.until(`!${H}`, "she steps back", 10000);
       const k2 = await tix(); t.check(`the race: 4 coins out, tickets in (${k2 - k1})`, await coins() === c1 - 4 && k2 > k1);

@@ -734,6 +734,7 @@ function tick(dt) {
     lodDrivers(ctx.camera.position);
     tickParked(dt);
     tickNearCars(T);
+    S.ticked = true;
     if ((S.cullN = (S.cullN || 0) + 1) % 3 === 1) cullClusters(T);
     S.tendT -= dt;
     if (S.tendT <= 0 && !partyTowns()) {
@@ -906,10 +907,23 @@ on("title", () => { if (S.active) leaveTown("reset"); dropAllBuilt(true); S.tran
 // (on the title — or any scene where nothing drives — a standing town is still culled for the camera: the title shot looks
 //  down E 34th St at Lulu's house in Midwood)
 // (no hook runs on the title, so the town keeps a light idle loop of its own — it does nothing while she drives / walks)
+/** A scene in the town where nothing drives or walks (the cruiser pulling up at the precinct) runs no actors, so tick() above
+ *  doesn't either: what the town draws was still judged from where the scene BEFORE it stood (the precinct's sign hung in the air
+ *  over an empty lawn). Judged for the scene's own lens here, whenever that has moved. */
+const _cc = new THREE.Vector3(Infinity, 0, 0);
+function cullScene() {
+    if (S.ticked) { S.ticked = false; _cc.x = Infinity; return; }
+    const st = ctx.states[ctx.state], c = ctx.camera.position;
+    if (!S.T || !st || !st.world || c.distanceToSquared(_cc) < 1) return;
+    _cc.copy(c);
+    cullClusters(S.T);
+}
 function idle() {
     requestAnimationFrame(idle);
     try {
-        if (S.active || ctx.state === "playing" || ctx.state === "footRun" || !ctx.world || !ctx.camera) return;
+        if (!ctx.world || !ctx.camera) return;
+        if (S.active) { cullScene(); return; }
+        if (ctx.state === "playing" || ctx.state === "footRun") return;
         // HOME is built from boot, in slices, while the title is up (its models load first) — the game opens on Lulu's street
         if (ctx.state === "title" && ctx.enabled("town") && !(ctx.party && ctx.party.active)) { const h = home(); if (h) ctx.town.prebuild(h.town, h.exitS); }
         if (S.built.length && (S.cullT = (S.cullT || 0) + 1) % 3 === 0) for (const en of S.built) if (en.ready) withPlan(en, () => { cullClusters(en.T, true); cullStanding(en); });

@@ -73,6 +73,29 @@ export function speaker(name, opts = {}, scene, cam) {
     return best;
 }
 
+const _ray = new THREE.Raycaster(), _o = new THREE.Vector3(), _d = new THREE.Vector3(), _side = new THREE.Vector3(), _hits = [];
+const SIDES = [0.32, -0.32, 0, 0.8, -0.8];
+/** In a room: turn _f (the way she faces) to the side of her face the lens sees best; → how far (m) it is clear in front of
+ *  her head there. (Somebody right at a wall, a shelf or a curtain spoke with a picture of that wall for a face.) */
+function clearSide(scene, obj, hh, dist) {
+    const things = [];
+    (function walk(o) { if (!o.visible || o === obj) return; if (o.isMesh && !o.isSkinnedMesh && o.layers.mask) things.push(o); for (const c of o.children) walk(c); })(scene);
+    let best = SIDES[0], bd = -1;
+    for (const a of SIDES) {
+        _d.copy(_f).applyAxisAngle(THREE.Object3D.DEFAULT_UP, a); _side.set(_d.z, 0, -_d.x);
+        let near = dist;
+        for (const k of [-0.42, 0, 0.42]) {
+            _ray.set(_o.copy(_h).addScaledVector(_side, hh * k), _d); _ray.near = 0; _ray.far = dist;
+            _hits.length = 0; _ray.intersectObjects(things, false, _hits);
+            if (_hits.length) near = Math.min(near, _hits[0].distance);
+        }
+        if (near > bd + 0.05) { bd = near; best = a; }
+        if (bd >= dist * 0.38) break;                  // (the cut in front of the face takes care of the rest)
+    }
+    _f.applyAxisAngle(THREE.Object3D.DEFAULT_UP, best);
+    return bd;
+}
+
 /** A canvas with the speaker's head, or null. */
 export function portrait(name, opts = {}) {
     const r = ctx.renderer;
@@ -99,15 +122,18 @@ export function portrait(name, opts = {}) {
         { const q = p.p || p; if (q && q.npc && q.idleSit) _h.y -= 0.35 * (obj.scale ? obj.scale.y : 1); }
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
-        _f.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32);   // (a three-quarter view: friendlier than a mugshot)
-        let dist = hh * 3.5;
+        _f.normalize();
+        let dist = hh * 3.5, free = dist;
         pcam.up.set(0, 1, 0);
         // (somebody lying in a bed looks at the ceiling: from over their face, the top of the head up. It was a blur of blanket)
         obj.getWorldQuaternion(_q); _u.set(0, 1, 0).applyQuaternion(_q);
         const lies = _u.y < 0.5 && _z.set(0, 0, 1).applyQuaternion(_q).y > 0.7;
-        if (lies) { const k = obj.scale ? obj.scale.y : 1; if (head) head.getWorldPosition(_h).addScaledVector(_u, 0.18 * k); else obj.getWorldPosition(_h).addScaledVector(_u, 1.5 * k); dist = 0.5 * k * 3.5; _f.copy(_z).addScaledVector(_u, -0.25).normalize(); pcam.up.copy(_u); }
+        if (lies) { const k = obj.scale ? obj.scale.y : 1; if (head) head.getWorldPosition(_h).addScaledVector(_u, 0.18 * k); else obj.getWorldPosition(_h).addScaledVector(_u, 1.5 * k); dist = free = 0.5 * k * 3.5; _f.copy(_z).addScaledVector(_u, -0.25).normalize(); pcam.up.copy(_u); }
+        else if (ctx.view) free = clearSide(scene, obj, hh, dist); else _f.applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32);   // (0.32: a three-quarter view, friendlier than a mugshot)
         pcam.position.copy(_h).addScaledVector(_f, dist); if (!lies) pcam.position.y += hh * 0.08;
-        pcam.near = Math.max(0.02, dist * 0.62);       // (anything between the lens and her face — a porch post — is cut away)
+        // (anything between the lens and her face — a porch post, the wall she stands at — is cut away)
+        pcam.near = lies ? Math.max(0.02, dist * 0.62) : Math.max(0.02, dist * 0.62, Math.min(dist - hh * 0.55, dist - free + 0.02));
+        pcam.far = scene === ctx.scene ? 1200 : 60;      // (out of doors as far as the sky: on the open sea a face hung in a black square)
         pcam.lookAt(_h); pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
         // draw into the corner of the real canvas (so the picture gets the game's own tone mapping + colours), copy it
         // out at once, put everything back: the next frame paints over it
@@ -127,10 +153,11 @@ export function portrait(name, opts = {}) {
         const ghost = []; obj.traverse(m => { const f = m.isMesh && m.userData.selfFade; if (f && m.material === f.mat) { ghost.push(m); m.material = f.m0; } });
         // (after dark everybody who spoke was a black oval: their own little lamp, for this one picture)
         const sky = scene === ctx.scene && ctx.lights && ctx.lights.hemi, sky0 = sky ? sky.intensity : 0;
-        if (sky && ctx.atmos && ctx.atmos.night > 0.12) sky.intensity = Math.max(sky0, 2.6);
-        // (…and under any dark sky, a purple evening too: hers was a black square)
-        const gloom = sky && !(ctx.atmos && ctx.atmos.night > 0.12) && (sky.color.r * 0.3 + sky.color.g * 0.6 + sky.color.b * 0.1) * sky0 < 0.4;
-        if (gloom) { _sc0.copy(sky.color); sky.color.set("#FFF1DE"); sky.intensity = 1.9; }
+        // (…under any dark sky, a purple evening too: hers was a black square)
+        const night = !!(ctx.atmos && ctx.atmos.night > 0.12), gloom = sky && !night && (sky.color.r * 0.3 + sky.color.g * 0.6 + sky.color.b * 0.1) * sky0 < 0.4;
+        if (gloom) { _sc0.copy(sky.color); sky.color.set("#FFF1DE"); }
+        // (…and by day somebody in the shade of a roof or a ship was nearly one: a little of it)
+        if (sky) sky.intensity = Math.max(sky0, night ? 2.6 : gloom ? 1.9 : 1.8);
         // (…and in a room with its lights down — a theater after the show, a cinema — the same)
         const room = !sky && scene.children.find(o => o.isHemisphereLight), room0 = room ? room.intensity : 0, dim = room && room0 < 1.1;
         if (dim) { _rc.copy(room.color); room.intensity = 1.9; room.color.set("#FFF1DE"); }
@@ -140,6 +167,7 @@ export function portrait(name, opts = {}) {
         out.className = "dlg-face";
         out.getContext("2d").drawImage(cv, 0, cv.height - out.height, out.width, out.height, 0, 0, out.width, out.height);
         r.setViewport(_vp); r.setScissor(_sc); r.setScissorTest(st); r.setRenderTarget(rt);
+        if (ctx.uncorner) ctx.uncorner();
         cache.set(key, { cv: out, t: now });
         PS.drawn++; PS.last = "drawn";
         return out;

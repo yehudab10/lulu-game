@@ -311,7 +311,10 @@ function chipTick() {
     // the 📱 Map: a pin at the lot holding her car (ci/hud's registry — skipped until it exists)
     try {
         const P = ctx.pins;
+        // (another lot now — the one car fetched, the next is in the other town: the pin stood at the empty lot)
+        if (IM.pinRm && IM.held && IM.pinTown !== IM.held.town) { if (typeof IM.pinRm === "function") IM.pinRm(); else if (P && P.remove) P.remove("impound"); IM.pinRm = null; }
         if (P && P.add && IM.held && !IM.pinRm) {
+            IM.pinTown = IM.held.town;
             const hw = String(IM.held.town || "").startsWith("hw:") ? lapPlaces().find(q => q.addr === IM.held.town) : null;
             IM.pinRm = P.add(hw ? { id: "impound", icon: "🚗", label: "Your impounded car", lap: hw.m, group: "highway" } : { id: "impound", icon: "🚗", label: "Your impounded car", town: IM.held.town, spot: "impound" });
         }

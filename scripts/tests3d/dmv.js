@@ -134,6 +134,7 @@ module.exports = {
       await g(`ctx.dmv.enter()`);
       if (!await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "dmv"`, "inside the DMV", 60000)) return;
       await t.frames(30);
+      { const far = await require("../lib/reach.js")(t); t.check("she can walk to every ✋ in it, and it is offered there", far.length === 0, far.join(" · ")); }
       await room(`(r.lulu.obj.position.set(-4.5, 0, 1.6), r.updateCamera(0, true), true)`); await t.frames(20);
       await t.shot("dmv-waiting-room");
       // window 1 without a number: one plain line, no menu

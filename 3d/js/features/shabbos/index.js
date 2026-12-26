@@ -176,7 +176,7 @@ function setTripIcon(icon) {
 /** Start a fresh rush from the start of the road. */
 export function startRush(via = "title") {
     R.via = via;
-    if (ctx.paused) { H.hideScreen(); ctx.paused = false; }
+    if (ctx.paused) { H.hideScreen(true); ctx.paused = false; }
     H.hideScreen();
     startRun({ mode: "shabbos", shabbosVia: via });
 }

@@ -79,6 +79,9 @@ module.exports = {
       const b0 = await g(`(() => { const b = ctx.farm.plots()[0]; return { x: b.x1 + 3.6, z: (b.z0 + b.z1) / 2 }; })()`);
       await stand(b0.x, b0.z);
       await g(`(() => { const F = ctx.foot.debug.F, sp = ${LV}.L.spot, b = ctx.farm.plots()[0], w = ctx.farm.debug.local(sp, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, {}); const h = Math.atan2(w.x - F.pos.x, w.z - F.pos.z); F.h = h; F.lulu.obj.rotation.y = h; return true; })()`);
+      // (a poplar behind the beds stood between the lens and her: a green wall on a phone)
+      const TREE = await t.L(`import("./js/core/seethrough.js").then(m => { let o = null; __lulu3d.ctx.scene.traverse(x => { if (x.name === "FarmStatic") o = x; }); if (!o) return null; const c = o.geometry.attributes.color; let n = 0; for (let i = 0; i < c.count; i++) if (c.getX(i) > 3) n++; return { cut: m.isSeeThrough(o.material), n, all: c.count }; })`);
+      t.check("the farm's trees are cut away between the lens and her, like every tree", !!TREE && TREE.cut && TREE.n > 500 && TREE.n < TREE.all / 2, JSON.stringify(TREE));
       await t.until(`!!__lulu3d.ctx.careers.debug.crows.CW.flock`, "the crows come", 15000);
       await t.until(`__lulu3d.ctx.careers.debug.crows.CW.flock && __lulu3d.ctx.careers.debug.crows.CW.flock.phase === "peck"`, "they land", 10000);
       const n = await g(`(() => { let n = 0; ${CW}.CW.flock.G.traverse(o => { if (o.name === "Crow") n++; }); return n; })()`);

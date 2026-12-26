@@ -99,6 +99,10 @@ module.exports = {
     t.check("○ goes back to the pause menu", !(await isOpen()) && await g(`ctx.paused`) && await t.L(`!!document.querySelector(".pause-menu")`));
     await t.click(/Resume/);
     t.check("resume → driving", !(await g(`ctx.paused`)));
+    // …but a row that DOES something (Catch up, a side job, a place on the map) lets her play on: the pause menu came back over what she had started
+    await t.tap(9); await t.frames(4); await clickSel(".pm-tools #phone"); const over = await isOpen();
+    await t.page.evaluate(() => import("./js/features/phone/ui.js").then(m => (m.api.close(), true))); await t.frames(4);
+    t.check("a row that did something, opened from the pause menu: she plays on", over && !(await isOpen()) && !(await g(`ctx.paused`)) && !(await t.L(`!!document.querySelector("#screen:not(.hidden) .pause-menu")`)));
 
     // ── 💬 Messages: texts land in the inbox, unread badges, threads ────────
     await g(`ctx.phone.inbox.clear()`);
@@ -420,5 +424,12 @@ module.exports = {
     await t.page.setViewportSize({ width: 1280, height: 720 });
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.tv = "off"; })`);
     await g(`(ctx.applySettings(), true)`);
+    // the scene changes under the open phone (a friend's news, a clock that ran out): the pause goes with it, the next run isn't a still picture
+    const again = async () => { await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); return t.until(`__lulu3d.state === "playing" || (__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk")`, "a run", 60000); };
+    for (const [what, open] of [["phone", `ctx.phone.openPhone()`], ["pause menu", `(document.querySelector("#phoneBtn"), import("./js/core/screens.js").then(m => (m.pause(), true)))`]]) {
+      if (!await again()) break; await t.frames(20); await g(open); await t.frames(6); const was = await g(`ctx.paused`);
+      await g(`(L3.setState("title"), true)`); await t.frames(6); const left = await g(`ctx.paused`);
+      t.check(`the title comes up under the open ${what}: nothing stays paused`, was === true && !left, JSON.stringify([was, left]));
+    }
   },
 };

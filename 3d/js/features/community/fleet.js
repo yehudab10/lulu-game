@@ -82,10 +82,11 @@ export function spawnCruiser(org) {
 
 /** Street extents of a town s (from the town's data): { base, a0, a1 } | null. */
 export function streetSpan(s) {
-    const def = ctx.town && ctx.town.def;
+    const def = ctx.town && ctx.town.def, pl = ctx.town && ctx.town.plan;
     if (!def) return null;
-    const s0 = def.s0 || 500000, id = Math.floor((s - s0 + 500) / 1000), st = def.streets[id];
-    return st ? { base: s0 + id * 1000, a0: st.a0, a1: st.a1, name: st.name } : null;
+    // (the BUILT streets: a slanted one, Kings Hwy or Seventh-ish Ave, has no ends in the town's data — the volunteers she called there were put at no place at all, and never came)
+    const s0 = def.s0 || 500000, id = Math.floor((s - s0 + 500) / 1000), st = ((pl && pl.STREETS) || def.streets)[id];
+    return st && Number.isFinite(st.a0) && Number.isFinite(st.a1) ? { base: s0 + id * 1000, a0: st.a0, a1: st.a1, name: st.name } : null;
 }
 
 /**
@@ -225,7 +226,8 @@ function steer(dt, c, V) {
     c.s = _n.s; c.d = _n.d;
     const foot = onFoot();
     const lv = foot ? 0 : Math.max(0, car.vF || 0);
-    const route = inTown() && ctx.town.copRoute ? ctx.town.copRoute(c) : null;
+    // (on foot in a town: to HER. The town's router goes to her car unless told: they drove round it, a few streets off, till they gave up)
+    const route = inTown() && ctx.town.copRoute ? ctx.town.copRoute(c, null, foot ? { x: lp.x, z: lp.z, s: luluRoad().s } : null) : null;
     // (off town: chase HER road coords — on foot that's where she stands, not her parked car)
     const me = route ? null : inTown() ? { s: car.s, d: car.d } : luluRoad();
     const err = route ? route.gap + V.gapWant : me.s + V.gapWant - c.s;

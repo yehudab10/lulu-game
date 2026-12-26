@@ -126,7 +126,7 @@ export function closePhone(how = "close") {
     if (ctx.phone && ctx.phone.prop) ctx.phone.prop(false);
     if (how === "keep") { /* a hand-off that starts over the paused run (📸 from the pause menu's 📱): it resumes itself */ }
     else if (how === "pause") showPauseMenu();                          // OPTIONS / Esc: the full pause menu
-    else if (PH.fromPause && how !== "handoff") showPauseMenu();  // ○ from the pause menu's 📱 → back there
+    else if (PH.fromPause && how !== "handoff" && how !== "go") showPauseMenu();  // ○ from the pause menu's 📱 → back there
     else resume();
     emit("phone:close", { how });
     refreshCorner();
@@ -348,7 +348,9 @@ H.setMenuToast((text, key, prio) => {
 
 /** What render(el, api) gets. */
 export const api = {
-    close: () => closePhone(),
+    // (a row that did something — a ride started, "Catch up", a place shown —: she plays on, also when she had opened the phone from the pause menu; it
+    //  put the pause menu back over what she had just started. Only ‹ Back leads there.)
+    close: () => closePhone("go"),
     back: () => back(),
     /** Re-draw the app. Focus stays on the same slot — a new page inside the app ({ top: true }) starts at its first
      *  control instead (QA 2026-11-27: a contact opened from far down the list put a controller on its ‹ Back). */

@@ -54,7 +54,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 47 | The little portrait beside the words: her own speech bubble was in it, a white sheet across her face (any room) | bubbles are left out (`core/portrait.js`; check in `clothes`, red before) |
 | 48 | On the street Shloime, Toby and Fayge spoke with the face of whoever walked past, a baby's too | a passer-by's face is no longer guessed in a crowd: a drawing instead (`core/portrait.js`; check in `family`) |
 | 49 | Blending in with the school line on an upright phone: only the girls in the picture, Lulu off the edge | she is in it (`community/by.js`; check in `community`) |
-| 50 | Viewing a house: the FOR SALE sign stands under the kerb's tree, so the camera looked at the tree and Lulu was behind it (my first fix, handed over at 7e9112f6, still left half of her hidden) | she steps out from under it, the realtor comes to her, both are whole in the picture; the sign can still be used from there (`realestate/index.js`; check in `realestate`, red before) |
+| 50 | Viewing a house: the camera looked at the tree over the FOR SALE sign, Lulu behind it | another hunter fixed the same scene at the same time, for every house and the upright phone: theirs is kept, all of mine is taken out again |
 | 51 | A patient in bed talked with a picture of the blanket | their face, from above (`core/portrait.js`) |
 | 52 | Under a dark evening sky the face beside the words was a black square | its own little lamp there too (`core/portrait.js`) |
 | 53 | "The file" and lines nobody says (signs, phones) came with the face of whoever stood near; the realtor and a promotion too | none, or the right one (`portrait.js`, `corporate`, `careers/engine.js`, `realestate`) |
@@ -68,7 +68,7 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 
 
 
-**A test I broke myself:** `airport-stage3` was red on main since my fix 6 landed (it started taxi rides from a town's street, which fix 6 forbids; for players nothing was wrong, JFK is on the highway). The test now picks its riders up on the highway and checks that none starts in a town.
+**A test I broke myself:** `airport-stage3` was red on main since my fix 6 landed (it started taxi rides from a town's street, which fix 6 forbids; for players nothing was wrong, JFK is on the highway). Two others mended the test at the same time; theirs is kept.
 
 **A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 5,200 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck, and in the last 1,300 no "undefined", "NaN" or unfilled {word} on the screen.
 

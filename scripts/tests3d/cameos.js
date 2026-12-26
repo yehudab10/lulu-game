@@ -139,6 +139,10 @@ module.exports = {
       await mash(OPTS, 30);
       await t.frames(6);
       await t.shot("porch-choice");
+      // Avigail is SEEN in her doorway (a solid "hall" stood in front of her: only her hand came through it)
+      const see = await t.L(`Promise.all([import("three"), import("./js/features/cameos/avigail.js")]).then(([T, m]) => { const v = m.porchView(); if (!v) return "no visit"; v.scene.updateMatrixWorld(true); const r = new T.Raycaster(), p = new T.Vector3(); let n = 0; const of = o => { for (; o; o = o.parent) if (o === v.her) return true; return false; };
+        for (const [x, y] of [[0, 1.45], [0.1, 1.5], [-0.1, 1.5], [0, 1.6], [0, 1.2]]) { p.set(v.her.position.x + x, y, v.her.position.z).sub(v.cam.position).normalize(); r.set(v.cam.position, p); const h = r.intersectObjects(v.scene.children, true).find(q => q.object.visible && !(q.object.material && q.object.material.transparent && q.object.material.opacity < 0.1)); if (h && of(h.object)) n++; } return n + " of 5"; })`);
+      t.check(`Avigail is seen in her own doorway (${see})`, +see[0] >= 4);
       t.check("the porch shows the friendship meter chip", await t.L(`/friends|rivals|frenemies/.test(document.getElementById("cameosChips").textContent)`));
       const ok = await mash(`__lulu3d.state === "playing"`, 140, "/rugelach/i");
       t.check("the porch conversation finishes → back on the road", ok);

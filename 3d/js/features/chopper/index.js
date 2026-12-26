@@ -45,7 +45,7 @@ const TO = { midwood: "lakewood", lakewood: "midwood" };
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 export const live = () => SWITCH.on && !dina() && ctx.enabled("chopper");
 const shut = () => (C.force.shut != null ? C.force.shut : holyNow());
-const storm = () => { if (C.force.storm != null) return C.force.storm; const w = ctx.atmos && ctx.atmos.weather; const r = typeof w === "function" ? w() : w; return !!(r && r.rain > 0.55); };
+const storm = () => { if (C.force.storm != null) return C.force.storm; try { const w = ctx.atmos.info().weather; return !!(w && w.rain > 0.55); } catch (e) { return false; } };          // (ctx.atmos.weather is only a word, "rain": asked for its strength it never rained)
 const footF = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
 const say = (o, t, s = 3.6) => { try { if (o && t) ctx.foot.say(o, t, s, { own: true }); } catch (e) { /* not on foot */ } };
 
@@ -83,7 +83,7 @@ function build(town) {
 function raise(town, T) {
     for (const m of Object.values(mats())) keep(m, "shared");
     const g = T.group = T.kind === "deck" ? new THREE.Group() : T.kind === "roof" ? buildBase() : town === "jfk" || town === "manhattan" ? buildStand({ pier: town === "manhattan" }) : buildField(); g.position.set(T.at.x, 0, T.at.z); g.rotation.y = T.h; ctx.scene.add(g); g.updateMatrixWorld(true);
-    T.cols = []; for (const [x, z, r] of g.userData.solid || []) { const p = T.w(x, 0, z), c = wall(T, p.x, p.z, r); if (c) T.cols.push(c); }
+    T.cols = []; for (const [x, z, r, house] of g.userData.solid || []) { const p = T.w(x, 0, z), c = wall(T, p.x, p.z, r, !!house); if (c) T.cols.push(c); }
     T.heli = buildHeli(); T.heli.paint(...Own.paint(S)); T.heli.obj.position.set(T.pad.x, T.pad.y, T.pad.z); T.heli.obj.rotation.y = T.h + HELI_H[town]; ctx.scene.add(T.heli.obj);
     T.people = []; if (!shut()) { T.hoch = man(T, HOCH, ...hochAt(T)); capOf(T.hoch); if (town === "jfk") T.crew = man(T, PERL, -3.7, 8.2, 0.2); else if (town === "manhattan") T.crew = man(T, MORT, -5.2, 7.2, 0.4); else if (T.kind === "field") { T.crew = man(T, CREW, -6.9, 3.6, 0.7); paddles(T.crew); } }
     else if (T.group.userData.sign) T.shutUp = true;
@@ -94,9 +94,9 @@ function raise(town, T) {
 const hochAt = T => (T.kind === "roof" ? [BASE.desk.x, 6.35, 0] : T.kind === "deck" ? T.post.hoch : [-4.6, 6.4, 0.6]);
 function man(T, d, x, z, ry) { const p = spawnPerson(d.key, { colors: d.colors }); p.home = { x, z, ry }; stand(T, p); ctx.scene.add(p.obj); p.obj.name = "chopper_" + d.name.split(" ")[0]; T.people.push(p); return p; }
 function stand(T, p) { p.obj.position.copy(T.w(p.home.x, (T.post && T.post.floor) || 0, p.home.z)); p.obj.rotation.set(0, T.h + p.home.ry, 0); }
-/** Something to bump into: in a town it goes with the town, at the airport with the highway's chunks (as the airport's own do). */
-function wall(T, x, z, r) {
-    if (T.town !== "jfk") return ctx.town.addCollider({ x, z, r, kind: "house" }); const n = ctx.world.highway.nearest(x, z, T.s, {}), c = { x, z, r, kind: "house", s: n.s, d: n.d }; (T.walls = T.walls || []).push(c); const ch = ctx.world.chunks && ctx.world.chunks.get(Math.floor(n.s / 200)); if (ch) ch.colliders.push(c); return c;
+/** Something to bump into (camWall: and the lens stays out of it, or behind her at the foot of the stairs it sat in the house): in a town it goes with the town, at the airport with the highway's chunks (as the airport's own do). */
+function wall(T, x, z, r, camWall = false) {
+    if (T.town !== "jfk") return ctx.town.addCollider({ x, z, r, kind: "house", camWall }); const n = ctx.world.highway.nearest(x, z, T.s, {}), c = { x, z, r, kind: "house", s: n.s, d: n.d }; (T.walls = T.walls || []).push(c); const ch = ctx.world.chunks && ctx.world.chunks.get(Math.floor(n.s / 200)); if (ch) ch.colliders.push(c); return c;
 }
 on("chunk:build", ({ chunk }) => { const T = C.site; if (T && T.walls) for (const c of T.walls) if (c.r > 0 && Math.floor(c.s / 200) === chunk.k) chunk.colliders.push(c); });
 /** The airport comes and goes with the road: his stand goes with it (not while she is on her way to somewhere else). */
@@ -165,7 +165,7 @@ hook("tick", dt => {
 
 // ── his business ──
 function refuse() {
-    if ((ctx.law && ctx.law.chasing) || (footF() && footF().chase)) return L.chased; if (storm()) return pick(L.storm); return "";
+    if ((ctx.law && ctx.law.chasing) || (footF() && footF().chase)) return L.chased; if (!(C.site && C.site.kind === "deck") && storm()) return pick(L.storm); return "";          // (out at sea he takes her home in any weather)
 }
 /** The price in a row: hers flies for the fuel. */
 const lab = (id, t) => t.replace(/· \d+ coins$/, `· ${Own.cost(S, id)} coins`);
