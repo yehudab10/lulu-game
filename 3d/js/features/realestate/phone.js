@@ -7,6 +7,7 @@ import * as RN from "./rent.js";
 import * as MG from "./mortgage.js";
 import * as GOTO from "./goto.js";
 import { lookup, today } from "./market.js";
+import { does } from "./data.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -20,11 +21,11 @@ export function news(h) {
     if (h.seized || h.lost) return [{ t: "The Town Council has it. Win it back in court.", need: true }];
     const L = [], tn = RN.tenantOf(h.id), pile = Math.round(pileOf(h.id)), m = S.mortgage[h.id], r = S.rent[h.id];
     const o = ctx.landlady && ctx.landlady.on ? ctx.landlady.open : null;
-    if (o && o.home === h.id) L.push({ t: o.kind === "rival" ? "Mrs. Luxenbaum has been by. Go and look." : `${cap(tn ? tn.name : "Your tenant")} needs you there.`, need: true });
+    if (o && o.home === h.id) L.push({ t: o.kind === "rival" ? "Mrs. Luxenbaum has been by. Go and look." : `${cap(tn ? tn.name : "Your tenant")} ${tn ? does(tn, "needs", "need") : "needs"} you there.`, need: true });
     if (m && m.missed > 0) L.push({ t: `The bank is still waiting: ${fmt(Math.min(m.perDay, MG.owed(m)))} coins.`, need: true });
     if (pile < 0) L.push({ t: `A bill in the mailbox: ${fmt(-pile)} coins.`, need: true });
     if (pile > 0) L.push({ t: `${fmt(pile)} coins in the mailbox.` });
-    if (tn) L.push({ t: r && r.since > today() ? `${cap(tn.name)} moves in tomorrow.` : `${cap(tn.name)} lives here.` });
+    if (tn) L.push({ t: r && r.since > today() ? `${cap(tn.name)} ${does(tn, "moves", "move")} in tomorrow.` : `${cap(tn.name)} ${does(tn, "lives", "live")} here.` });
     else L.push({ t: mornings(h.id) ? "Your days start here." : "Nobody lives here yet. Not even you." });
     const loan = m ? MG.owed(m) : ctx.bank && ctx.bank.payoffFor ? ctx.bank.payoffFor(h.id) : 0;
     if (loan > 0) L.push({ t: `Still owed to the bank: ${fmt(loan)} coins.` });

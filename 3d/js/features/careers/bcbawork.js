@@ -177,7 +177,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         // the day
         const q = dayQ(qs);
         BW.beat = "done";
-        await stand(3.85, -4.85, { x: 4.45, z: -3.0 });
+        await stand(3.4, -4.75, { x: 4.2, z: -3.0 });          // (beside the very small chair, not in it)
         shot(rt, "debrief"); act(adler, q === "bad" ? "shrug" : "clap");
         BW.last = { case: call.id, qs: qs.slice(), q }; BW.stats.days++;
         pushResult(q);

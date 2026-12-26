@@ -660,6 +660,8 @@ css("unstuck", `
 #unstuckPause.on { display: flex; align-items: center; justify-content: center; }
 /* (⏭ SKIP has the corner in a scene: this one goes under it. It lay right on top of SKIP at every long traffic stop) */
 body:has(#skipBtn.show:not(.lower)) #unstuckPause { top: calc(max(12px, env(safe-area-inset-top)) + 58px); }
+/* (upright, on the way to the station, that spot is the caption's: "TAKING LULU TO THE STATION" ran under it. The arrest sign leaves room beside SKIP, unless SKIP shows a key) */
+@media (max-aspect-ratio: 1/1) { body:has(#lawUI .law-head:not(.hidden)):has(#skipBtn.show:not(.lower) .g:empty) #unstuckPause { top: max(10px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 92px); } }
 body.unstuck-paused #screen { z-index: 60; }
 .unstuck-card p { margin: 6px 0 12px; line-height: 1.4; }
 `);

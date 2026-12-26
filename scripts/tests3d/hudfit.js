@@ -193,5 +193,9 @@ module.exports = {
     await t.page.setViewportSize({ width: 390, height: 844 });
     await setSave(`m.save3d.settings.tv = "off";`);
     await g(`(ctx.applySettings(), true)`);
+    // 💰 a rich girl's drive, upright: six digits and four things working on her (the wallet ran under the 🎵 beside the phone)
+    await g(`(L3.state !== "playing" && L3.setState("playing"), true)`); await t.frames(10); await device(t, "touch");
+    const rich = await t.L(`(() => { document.body.classList.add("lp-incar"); const m = document.querySelector("#hud .hud-tl .coin").closest(".pill"), x = document.createElement("span"); x.style.cssText = "display:inline-block;width:92px"; m.appendChild(x); const n = document.querySelector("#hud .hud-tl .coin").parentElement, r = m.getBoundingClientRect(), b = document.getElementById("radioBtn").getBoundingClientRect(); const out = { pill: [r.left, r.top, r.right, r.bottom].map(Math.round), radio: [b.left, b.top, b.right, b.bottom].map(Math.round) }; x.remove(); return out; })()`);
+    t.check("upright in the car: a long wallet goes under the hearts, never under the 🎵", rich.radio[2] > rich.radio[0] && (rich.pill[2] <= rich.radio[0] || rich.pill[1] >= rich.radio[3] || rich.pill[3] <= rich.radio[1]), JSON.stringify(rich));
   },
 };

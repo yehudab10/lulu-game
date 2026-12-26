@@ -143,6 +143,7 @@ module.exports = {
       t.check("✋ → inside the office", await roomReady());
       const R0 = await g(`(() => { const r = window.__interiors.room; return { id: r.def.id, soft: !!r.soft, realtor: !!r.byId.realtor, hots: r.hots.map(h => h.id), title: r.def.title }; })()`);
       t.check("the realtor's office, the realtor at her desk, the board", R0.id === "realty" && R0.realtor && R0.hots.includes("board") && R0.hots.includes("realtor"), JSON.stringify(R0));
+      t.check("she sits on her chair (she stood right through it)", await g(`(q => !!(q && q.pose.sit))(__interiors.room.byId.realtor)`));
       t.check("a soft cut in (no loading curtain)", R0.soft);
       await t.frames(20);
       await t.shot("office");

@@ -173,6 +173,7 @@ body.cp-busy #stickZone, body.cp-busy #footPad, body.cp-busy #touch .pedals, bod
 body.cp-busy #touchExtra > button:not([id^="tx_cp"]) { display: none !important; }
 body.cp-busy.arcade-play #touchExtra#touchExtra#touchExtra > button[id^="tx_cp"][data-v="true"] { display: flex !important; }
 body.cp-busy #arcBoard .how:empty { display: none; }
+body.cp-busy #tripLabel { visibility: hidden !important; }      /* (the ride's help line and the scoreboard hang where the street sign is) */
 #cpHow { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
   background: rgba(255,248,238,.93); color: #2B1B2E; border-radius: 999px; padding: 5px 16px; font: 700 15px var(--font); opacity: 0; transition: opacity .5s; max-width: calc(100vw - 32px); text-align: center; }
 #cpHow.on { opacity: 1; }

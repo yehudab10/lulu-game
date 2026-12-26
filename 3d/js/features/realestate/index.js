@@ -27,7 +27,7 @@ import { ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
-import { PITCH, PATTER, OFFICE, SIGNING, SOLD, MINE, PASS_SIGN, VIEWING, BASE } from "./data.js";
+import { PITCH, PATTER, OFFICE, SIGNING, SOLD, MINE, PASS_SIGN, VIEWING, BASE, does } from "./data.js";
 import { registry, S, NAMES, plateName } from "./registry.js";
 import { MAP_EXTRAS } from "../phone/apps.js";
 import { A as ACC } from "../accounts/index.js";
@@ -42,6 +42,7 @@ import * as RN from "./rent.js";
 import { tick as partyTick, roam, P as PP, nearest as nearTen, friendDecor } from "./party.js";
 import { SHARED } from "../together/rooms.js";
 import * as SVR from "./server.js";
+import * as kit from "../shops/kit.js";
 import * as GOTO from "./goto.js";
 import "./phone.js";
 import * as VISIT from "./visit.js";
@@ -155,8 +156,8 @@ function nearest(list, key, r) {
 const signSpot = {
     r: 2.4, short: "FOR SALE",
     pos() { W.sign = canAct() ? nearest(W.listed, "sign", 2.4) : null; return W.sign ? W.sign.sign : null; },
-    label() { return W.sign ? `🪧 FOR SALE · ${fmt(valueOf(W.sign))} 💰 — VIEW` : null; },
-    act() { if (W.sign) viewing(W.sign); },
+    label() { return W.sign ? `🪧 FOR SALE · ${fmt(valueOf(W.sign))} 💰 — ${kit.open("realty") ? "VIEW" : kit.closedLine("realty")}` : null; },
+    act() { if (W.sign && !kit.shutSay("realty")) viewing(W.sign); },      // (the realtor comes over for it: not on Shabbos)
 };
 // her own front door: the key
 /** A house's doorway as foot's walk-in wants it (ap is the front step; n points to the street). */
@@ -169,7 +170,7 @@ const doorSpot = {
         if (W.door && ctx.interiors.realestateHouse && ctx.interiors.realestateHouse.warm) ctx.interiors.realestateHouse.warm();
         return W.door ? W.at : null;      // (the nearest point of its doorway strip — ci/doors)
     },
-    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} LIVES HERE — GO IN` : W.door ? "🔑 GO INTO YOUR HOUSE" : null; },
+    label() { const tn = W.door && RN.tenantOf(W.door.id); return tn ? `🔑 ${tn.name.replace(/ \(.*/, "").toUpperCase()} ${does(tn, "LIVES", "LIVE")} HERE — GO IN` : W.door ? "🔑 GO INTO YOUR HOUSE" : null; },
     act() { if (W.door) goIn(W.door, "owner"); },
 };
 // her mailbox
@@ -229,7 +230,7 @@ const officeSpot = {
         if (ctx.interiors.realty && ctx.interiors.realty.warm && Math.hypot(sp.x - p.x, sp.z - p.z) < 24) ctx.interiors.realty.warm();
         return sp;          // (with its axes: the ✋ reaches across the shopfront — ci/doors)
     },
-    label() { return `🏘️ ENTER ${realtorOf(townId()).firm.toUpperCase()}`; },
+    label() { const n = realtorOf(townId()).firm.toUpperCase(); return kit.open("realty") ? `🏘️ ENTER ${n}` : `🏘️ ${n} — ${kit.closedLine("realty")}`; },
     act() { enterOffice(); },
 };
 
@@ -241,7 +242,7 @@ function roadDoor(at, id) {
 }
 function enterOffice() {
     const sp = ctx.town.spot("realty");
-    if (!sp || !ctx.interiors.realty) return false;
+    if (!sp || !ctx.interiors.realty || kit.shutSay("realty")) return false;
     nameOffice(townId());
     const dr = roadDoor(sp, "realty");
     stat("reOfficeVisits");
@@ -266,7 +267,7 @@ function backOut() {
     const rec = INSIDE; INSIDE = null;
     const f = ctx.foot && ctx.foot.pos;
     if (!rec || !f) return;
-    f.set(rec.ap.x + rec.nx * 0.4, 0.05, rec.ap.z + rec.nz * 0.4);
+    f.set(rec.ap.x + rec.nx * 1.4, 0.05, rec.ap.z + rec.nz * 1.4);      // (a step down the path, as out of anybody else's house: closer, the lens sat on her back and it filled the screen)
     if (ctx.foot.obj) { ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.set(0, Math.atan2(rec.nx, rec.nz), 0); }
     if (ctx.cam && ctx.cam.snap) ctx.cam.snap();
     if (CUR.bought && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(MINE.door), 2.8);
@@ -280,6 +281,27 @@ export function pitch(rec) {
     if (rec.nbLine) out.push(rec.nbLine);
     out.push(pick(PATTER));
     return out;
+}
+/** Where the lens stands for a viewing → { from, aim }: the first of a few spots on the sidewalk from which nothing (a tree, a pole, a parked car) stands
+ *  before either of them, and the one doesn't stand before the other. (It was one fixed spot: at 141 Forest Ave a fir filled the picture, elsewhere Lulu
+ *  was behind the realtor.) On a phone held upright it looks at the two of them, from as far back as they need to fit (Lulu stood outside the picture). */
+const LAWN = [[-2.2, 4.6], [3.4, 4.6], [-3.6, 3.6], [4.8, 3.6], [0.4, 5.4], [-4.8, 2.2], [5.8, 2.2], [-1, 3.6], [2.2, 3.4]];
+/** The realtor stands on the OTHER side of the front walk (half the houses have their sign on the right: there they stood half a metre before Lulu's nose). */
+const realtorAt = (rec, her) => { const k = (her.x - rec.ap.x) * rec.ux + (her.z - rec.ap.z) * rec.uz > 0 ? -0.9 : 0.9; return { x: rec.ap.x + rec.ux * k + rec.nx * 0.4, z: rec.ap.z + rec.uz * k + rec.nz * 0.4 }; };
+export function lawnSpot(rec, her, aspect = ctx.camera.aspect) {
+    const B = realtorAt(rec, her), a = new THREE.Vector3(her.x, 1.35, her.z), b = new THREE.Vector3(B.x, 1.35, B.z), line = ctx.cam && ctx.cam.lineBlock, up = aspect < 1; let best = null, bs = 1e9;
+    const M = a.clone().add(b).multiplyScalar(0.5);
+    LAWN.forEach(([u, n], i) => {
+        const c = new THREE.Vector3(rec.ap.x + rec.nx * n + rec.ux * u, 2.7, rec.ap.z + rec.nz * n + rec.uz * u);
+        if (up) {
+            const dx = c.x - M.x, dz = c.z - M.z, D = Math.hypot(dx, dz) || 1, half = Math.abs((a.x - b.x) * dz - (a.z - b.z) * dx) / D / 2 + 0.6, need = Math.max(D, half / (Math.tan(29 * Math.PI / 180) * aspect));
+            c.set(M.x + dx / D * need, 2.5 + need * 0.08, M.z + dz / D * need);
+        }
+        const da = Math.atan2(a.x - c.x, a.z - c.z) - Math.atan2(b.x - c.x, b.z - c.z), off = Math.abs(Math.atan2(Math.sin(da), Math.cos(da))), k = up ? 0.6 : 1;
+        const sc = (line ? line(c, a) + line(c, b) : 0) + (off < 0.16 * k ? 1.5 : off < 0.24 * k ? 0.5 : off > 0.95 ? 1 : 0) + (Math.min(c.distanceTo(a), c.distanceTo(b)) < 2.2 ? 1 : 0) + i * 0.05;
+        if (sc < bs) { bs = sc; best = c; }
+    });
+    return { from: best, aim: up ? new THREE.Vector3(M.x, 0.85, M.z) : new THREE.Vector3(rec.ap.x - rec.nx * 1.2 + rec.ux * 0.6, 1.35, rec.ap.z - rec.nz * 1.2 + rec.uz * 0.6) };
 }
 async function viewing(rec) {
     if (W.busy || !ctx.foot || !ctx.foot.script) return;
@@ -301,17 +323,9 @@ async function viewing(rec) {
         },
         // a framing shot from the sidewalk: Lulu, the realtor and the house (the free camera could sit in a hedge / a tree)
         camera(dt) {
-            const cam = ctx.camera;
-            if (!sc.cam) {
-                const look = new THREE.Vector3();
-                cam.getWorldDirection(look).multiplyScalar(6).add(cam.position);
-                sc.cam = { pos: cam.position.clone(), look, tgt: new THREE.Vector3(rec.ap.x + rec.nx * 4.6 - rec.ux * 2.2, 2.7, rec.ap.z + rec.nz * 4.6 - rec.uz * 2.2),
-                    aim: new THREE.Vector3(rec.ap.x - rec.nx * 1.2 + rec.ux * 0.6, 1.35, rec.ap.z - rec.nz * 1.2 + rec.uz * 0.6) };
-            }
-            const k = 1 - Math.exp(-dt * 3.5);
-            sc.cam.pos.lerp(sc.cam.tgt, k); sc.cam.look.lerp(sc.cam.aim, k);
-            cam.position.copy(sc.cam.pos); cam.lookAt(sc.cam.look);
-            if (ctx.cam && ctx.cam.state) ctx.cam.state.pos.copy(cam.position);
+            if (!sc.cam || sc.asp !== ctx.camera.aspect) { sc.asp = ctx.camera.aspect; sc.cam = lawnSpot(rec, ctx.foot.obj.position); }          // (…chosen again when the phone turns)
+            // (see: leaves on the way to her are cut — on Forest Ave the sign stands in a fir's skirt)
+            const h = ctx.foot.obj.position; ctx.cam.cinematic(sc.cam.from, sc.cam.aim, dt, 3.5, 58, { see: (sc.cam.see || (sc.cam.see = new THREE.Vector3())).set(h.x, 1.1, h.z) });
             return true;
         },
         abort() { sc.done = true; },
@@ -326,7 +340,7 @@ async function viewing(rec) {
         if (!sc.done) {
             const p = spawnPerson(key, { colors: R.colors });
             p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
-            sc.to = { x: rec.ap.x + rec.ux * 1.3 + rec.nx * 0.4, z: rec.ap.z + rec.uz * 1.3 + rec.nz * 0.4 };
+            sc.to = realtorAt(rec, ctx.foot.obj.position);
             sc.from = { x: sc.to.x + rec.ux * 7, z: sc.to.z + rec.uz * 7 };
             p.obj.position.set(sc.from.x, 0.02, sc.from.z);
             ctx.scene.add(p.obj);

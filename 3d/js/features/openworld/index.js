@@ -547,6 +547,8 @@ function getG() { return roam() ? ctx.party.activity.g || null : SOLO.g; }
 function setG(g) { if (roam()) ctx.party.setA(Object.assign({}, ctx.party.activity, { g })); else SOLO.g = g; }
 function send(kind, ...a) { if (roam()) ctx.party.sendEvent(kind, ...a); else hostEvent("me", kind, a); }
 const clone = o => JSON.parse(JSON.stringify(o));
+// (one activity at a time: a game can't start on a side job, but a robbery, a stray cameo or a job's call could start in the middle of her race against the clock)
+ctx.addActivity("owgame", () => { const g = getG(); return !!g && g.ph === "go" && Array.isArray(g.ps) && g.ps.includes(me()); });
 
 /** Host: a player's event. */
 function hostEvent(uid, kind, a) {
@@ -702,7 +704,7 @@ function spotName(key, plan) {
     const S = plan && plan.def && plan.def.lines && plan.def.lines.SIGNS;
     const sign = S && (S[key] || (key === "band" && S.bandBus));
     const raw = SPOT_FALLBACK[key] || (sign && sign[0]) || key;
-    return raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
+    return raw.length > 26 ? raw.slice(0, 27).replace(/\s+\S*$/, "") : raw;          // (whole words: "ST. SHLOIMY'S MEDICAL", not "…MEDICAL CEN…")
 }
 /** A spot (local) moved onto the nearest street's curb lane so a car can get right up to it → world {x, z}. */
 function onStreet(plan, lx, lz) {

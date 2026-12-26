@@ -211,7 +211,8 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     if (h2 < 1e-4) return D;
     // (raised ground — the red steps — is solid under the lens too)
     if (FLOORS.length && floorAt(tgt.x + dx * D, tgt.z + dz * D) + floorAt(tgt.x + dx * D * 0.5, tgt.z + dz * D * 0.5) > 0) for (let s = 0.6; s < D; s += 0.3) if (tgt.y + dy * s < floorAt(tgt.x + dx * s, tgt.z + dz * s) + CAM_PAD) { D = Math.max(0.6, s - 0.3); break; }
-    if (LIDS.length && dy > 0) { const h0 = lidAt(tgt.x, tgt.z); if (h0 && tgt.y < h0) for (let s = 0.6; s < D; s += 0.3) { const h = lidAt(tgt.x + dx * s, tgt.z + dz * s); if (!h) break; if (tgt.y + dy * s > h - 0.3) { D = Math.max(0.6, s - 0.3); break; } } }
+    if (LIDS.length && dy > 0) { const h0 = lidAt(tgt.x, tgt.z); let under = !!h0;          // (she out in the open, the lens in under one and up through it — the barn's loft: the same)
+        if (!h0 || tgt.y < h0) for (let s = 0.6; s < D; s += 0.3) { const h = lidAt(tgt.x + dx * s, tgt.z + dz * s); if (!h) { if (under) break; continue; } if (tgt.y + dy * s > h - 0.3) { if (under) D = Math.max(0.6, s - 0.3); break; } under = true; } }
     const wdx = dx, wdz = dz;      // (the world direction: the town blocks below turn dx / dz into the town's frame)
     let best = D, under = false, outOf = 0, hard = D;      // (hard: the nearest house / wall / block — never gone through)
     // (out: where the line LEAVES what stops the camera at `best` (∞: unknown / it never leaves). A camera already past it is
@@ -272,7 +273,9 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             //  front door sat inside the house — one flat colour, her out of the picture. The lens stops at the walls.)
             let p = CAM_PAD + CAM_FRONT, close = false;
             if (ax > r.x0 - p && ax < r.x1 + p && az > r.z0 - p && az < r.z1 + p) { p = 0.05; close = true; }     // (right up against it)
-            const x0 = r.x0 - p, x1 = r.x1 + p, z0 = r.z0 - p, z1 = r.z1 + p;
+            // (…only the side she's AT gives way: at a corner the line to the lens slipped past the bare outline on the other side, where the
+            //  shop's wall stands a metre out of it — Avenue J at the sheitel shop: one brown wall and no Lulu)
+            const P = close ? CAM_PAD + CAM_FRONT : p, x0 = r.x0 - (ax < r.x0 ? p : P), x1 = r.x1 + (ax > r.x1 ? p : P), z0 = r.z0 - (az < r.z0 ? p : P), z1 = r.z1 + (az > r.z1 ? p : P);
             if (ax > x0 && ax < x1 && az > z0 && az < z1) {
                 // (she's INSIDE the block: an open lot in it — features/shops' car lot. The camera stays over the lot: it stops
                 //  where the lot ends and the block goes on — the backyards behind it)

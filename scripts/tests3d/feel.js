@@ -207,6 +207,19 @@ module.exports = {
     t.check("20 hits (with heals + repairs): no leaked geometries / textures / scene objects", mem1.geo <= mem0.geo + 1 && mem1.tex <= mem0.tex + 1 && mem1.kids <= mem0.kids,
       `${JSON.stringify(mem0)} → ${JSON.stringify(mem1)} · ${JSON.stringify(st)}`);
     t.check("spatial emitters stay bounded", (await A(`A.spatial.stats().emitters`)) <= 8);
-    await g(`(ctx.traffic.config.enabled = true, true)`);
+    // ── a police stop beside a row of coins: not drawn while the officer is there, back when he's gone, none taken ──
+    const row = `(() => { const W = ctx.world, p = ctx.car.pos, out = []; for (const c of W.chunks.values()) for (const q of c.coins || []) if (!q.taken && Math.hypot(q.x - p.x, q.z - p.z) < 25) out.push(q); return { n: out.length, away: out.filter(q => q.under > W.time).length }; })()`;
+    await g(`(L3.startRun({ mode: "cruise", s: 400 }), true)`);
+    await t.until(`__lulu3d.state === "playing"`, "a fresh cruise", 20000);
+    await g(`(() => { let b = null; for (const c of ctx.world.activeChunks()) for (const k of c.coins || []) { if (k.taken) continue; const n = ctx.world.road.nearest(k.x, k.z, c.s0 + 100, {}); if (n.d > 0 && n.s > 420 && (!b || n.s < b.s)) b = { s: n.s, d: n.d }; } if (!b) return false; const s = b.s - 4.5, p = ctx.world.road.point(s, b.d, {}); ctx.car.place(p.x, p.z, ctx.world.road.at(s).h); ctx.car.s = s; ctx.car.d = b.d; ctx.cam.snap(); return true; })()`);
+    await t.frames(4);
+    const before = await g(row);
+    await g(`ctx.law.stop({ reason: "SPEEDING", charges: ["SPEEDING"] })`);
+    await t.until(`__lulu3d.state === "lawBust"`, "pulled over", 20000); await t.frames(30);
+    const during = await g(row);
+    t.check("pulled over beside a row of coins: none hangs in the officer's way", before.n > 0 && before.away === 0 && during.n >= before.n && during.away === during.n, JSON.stringify([before, during]));
+    await g(`(L3.setState("playing"), true)`); await t.frames(12);
+    const after = await g(row);
+    t.check("…and they're all back when it's over", after.away === 0 && after.n >= before.n, JSON.stringify(after));
   },
 };

@@ -7,7 +7,7 @@ const PART = (process.env.PETS_PART || "").split(",").filter(Boolean);
 module.exports = {
   name: "pets",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,useit,foot,homes,interiors,pins,unstuck,moves,decor,pets",
+  query: "&enable=town,useit,foot,homes,interiors,pins,unstuck,moves,decor,pets,play",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -89,6 +89,9 @@ module.exports = {
       await t.stick(0, -1); await t.frames(90);
       const wk = await g(`(() => { const c = ${W}.comp, p = ctx.foot.pos, h = ctx.foot.facing, v = ctx.foot.vel; return { clip: c.animal.clip, v: c.v, ahead: (c.x - p.x) * Math.sin(h) + (c.z - p.z) * Math.cos(h), d: Math.hypot(c.x - p.x, c.z - p.z), her: Math.hypot(v.x, v.z) }; })()`);
       t.check("she walks: the dog trots along a little AHEAD of her, never left behind", ["walk", "trot", "run"].includes(wk.clip) && wk.v > 0.5 && wk.ahead > 0 && wk.d < 5, JSON.stringify(wk));
+      // 📸 the camera comes out: the pet stays in the picture, and a tree's leaves before the lens thin out as they do while she walks
+      if (await g(`!!(ctx.play && ctx.play.openPhoto) && ctx.play.openPhoto("test")`)) { await t.frames(12); const ph = await g(`import("./js/core/seethrough.js").then(m => ({ st: ctx.state, vis: ${W}.comp.group.visible, see: m.SEE.on }))`);
+        t.check("📸 photo mode: her dog is in it, and nothing's leaves are before her", ph.st === "playPhoto" && ph.vis && ph.see, JSON.stringify(ph)); await g(`(ctx.play.photo.close(), true)`); await t.frames(6); } else t.check("📸 photo mode opens", false);
       await shots("foot-walk");
       await t.stick(0, 0); await t.frames(60);
       // ✋: the prompt names it; pet it
@@ -157,6 +160,15 @@ module.exports = {
       await leave();
       const b = await g(`({ where: ${W}.where, d: ctx.foot.pos ? Math.hypot(${W}.comp.x - ctx.foot.pos.x, ${W}.comp.z - ctx.foot.pos.z) : -1, clip: ${W}.comp.animal.clip, room: ${W}.room })`);
       t.check("she comes out: it is right there, and delighted", b.where === "foot" && b.d >= 0 && b.d < 3 && !b.room, JSON.stringify(b));
+    });
+
+    // taken out of a room without walking out (arrested, home from the menu): the room is gone at once, and "she walked out" is never said
+    await step("taken", async () => {
+      await reset("dog", "fluffy"); await t.frames(20); if (!await g(`ctx.state === "footRun"`)) return t.check("taken: on foot first", false); await g(`(ctx.interiors.luluHome.enter({ exit: () => L3.setState("footRun", { resume: "interior" }), from: "foot" }), true)`);
+      if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room.ready`, "in her house with the dog", 30000)) return;
+      await t.frames(10); await t.L(`import("./js/features/interiors/engine.js").then(m => { m.current().dispose(); __lulu3d.setState("footRun", { resume: "interior" }); return true; })`); await t.frames(30);
+      const b = await g(`(() => { let o = ${W}.comp && ${W}.comp.group; while (o && o.parent) o = o.parent; return { where: ${W}.where, room: ${W}.room, street: o === ctx.scene, home: !!ctx.pets.rooms.RM.home }; })()`);
+      t.check("taken out of the middle of a room: her dog is on the street with her, not left behind in it", b.where === "foot" && !b.room && b.street && !b.home, JSON.stringify(b));
     });
 
     await step("home", async () => {

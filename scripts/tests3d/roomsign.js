@@ -138,8 +138,18 @@ module.exports = {
         t.check(`${id}: …and goes again`, /quiet/.test((await plaque()).cls));
       }
     });
+    // a long name on the narrowest phone: whole, on two lines ("First Minivan Bank of La…")
+    await t.page.setViewportSize({ width: 320, height: 640 }); await t.L(`(import("./js/hud.js").then(H => H.roomSign({ name: "First Minivan Bank of Lakewood", sub: "drive-thru · 9 lanes · still a line", icon: "" })), true)`); await t.frames(12);
+    const cutName = await t.L(`(() => { const e = document.querySelector("#tripLabel.room .xs-name"); return e ? [e.textContent, e.scrollWidth - e.clientWidth, Math.round(document.getElementById("tripLabel").getBoundingClientRect().right)] : null; })()`); t.check("320 px: a long room name isn't cut", !!cutName && cutName[1] <= 1 && cutName[2] <= 320, JSON.stringify(cutName)); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
     await toStreet();
     await t.frames(10);
     t.check("back outside: the road sign again (no plaque)", !/\broom\b/.test((await plaque()).cls), (await plaque()).cls);
+    // 🚨 wanted, on a phone held sideways: where the plaque stepped under the room's own sign, the small badge lay in the middle of its name
+    await step("wanted", async () => {
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.L(`import("./js/features/law/rules.js").then(m => (m.addWanted(["JAYWALKING"]), true))`); await t.frames(10);
+      await g(`ctx.interiors.wallstFund.enter(${back})`); if (!await t.until(inRoom("wallstFund"), "Chutzpah Capital", 60000)) return; await t.frames(30);
+      const b = await t.L(`(() => { const s = document.getElementById("tripLabel").getBoundingClientRect(); return [...document.querySelectorAll("#objLine .obj-badge, #objLine .obj-main > *")].filter(e => e.offsetWidth).map(e => { const q = e.getBoundingClientRect(); return Math.round(Math.min(Math.min(s.right, q.right) - Math.max(s.left, q.left), Math.min(s.bottom, q.bottom) - Math.max(s.top, q.top))); }); })()`);
+      t.check("wanted, sideways: the 🚨 keeps off the room's name", b.length > 0 && b.every(o => o <= 0), JSON.stringify(b)); await t.shot("wanted-sideways");
+    });
   },
 };

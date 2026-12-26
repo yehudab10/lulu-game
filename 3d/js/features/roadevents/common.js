@@ -161,7 +161,7 @@ css(ID, `
 #re-bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
 #re-bubbles.off { display: none; }
 .re-bub { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); background: #fff; color: var(--ink);
-  font: 700 15px var(--font); padding: 6px 12px; border-radius: 16px; white-space: nowrap; max-width: 46vw; text-overflow: ellipsis; overflow: hidden;
+  font: 700 15px var(--font); padding: 6px 12px; border-radius: 16px; width: max-content; max-width: 46vw; text-align: center; text-wrap: balance; line-height: 1.2;
   box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 4px 14px rgba(0,0,0,.18); transition: opacity .25s; will-change: transform; }
 .re-bub::after { content: ""; position: absolute; left: calc(50% + var(--tx, 0px)); bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
 .re-bub.pink { background: #FCE4EC; } .re-bub.pink::after { border-top-color: #FCE4EC; }

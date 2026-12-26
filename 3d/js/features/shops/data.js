@@ -230,7 +230,18 @@ export const KIT = {
         pizza: { all: "0-6 0-24" },
         bakery: { all: "0-6 0-24" },
         kumquat: { all: "0-6 0-24" },
+        // (these five had no hours, so they stood open on Shabbos next to a pizza shop that was shut)
+        bank: { all: "0-6 0-24" },
+        realty: { all: "0-6 0-24" },
+        dealer: { all: "0-6 0-24" },
+        bling: { all: "0-6 0-24" },
+        clothes: { all: "0-6 0-24" },
+        lanes: { all: "0-6 0-24" },
+        careers: { all: "0-6 0-24" },       // (a job's own shopfront: the herring shop, the Shmooze, the Kvell Method)
     },
+    // what she says at a door that's shut
+    shut: ["Closed. The chairs are on the tables. The chairs look happy.", "Closed! The sign has the hours. I'll be back. Hungry."],
+    shutDry: ["Closed. The lights are off and somebody is having soup.", "Closed! The sign has the hours. I'll be back."],
     keeper: {
         any: {
             enter: ["Come in, come in!", "Welcome!"],

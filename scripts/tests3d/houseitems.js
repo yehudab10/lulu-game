@@ -175,6 +175,10 @@ module.exports = {
       t.check("a kugel out of the window: the cruiser behind her swerves for it", cop && r3 && r3.target === "cop", JSON.stringify(r3));
     });
 
+    // the chip's words, on a phone, with a full bag: whole ("…it's pou" was all of it), the bag's pictures side by side
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10);
+    const W = await t.L(`(() => { const c = document.createElement("div"); c.className = "pill hi-chip"; c.innerHTML = '<b class="hi-hand">🍳</b><span class="hi-pk"><i>🍾</i><i>🐔</i></span><span class="hi-do">🎒 Pan on your head — pigeons above</span>'; document.querySelector("#hud .hud-tl").appendChild(c); const d = c.querySelector(".hi-do"), k = c.querySelector(".hi-pk"), r = document.createRange(); r.selectNodeContents(d); const a = r.getBoundingClientRect(), b = c.getBoundingClientRect(), i = [...k.children].map(x => x.getBoundingClientRect()); const o = { text: a.right, chip: b.right, bottom: a.bottom - b.bottom, side: Math.abs(i[0].top - i[1].top) }; c.remove(); return o; })()`);
+    t.check("on a phone the chip's words are whole and the bag's pictures stand side by side", W.text <= W.chip && W.bottom <= 0 && W.side < 3, JSON.stringify(W));
     t.check("nothing pays coins", (await g(`ctx.G.coins`)) === c0, `${c0} → ${await g(`ctx.G.coins`)}`);
   },
 };

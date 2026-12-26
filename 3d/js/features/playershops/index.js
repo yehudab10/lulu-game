@@ -19,11 +19,11 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { SKINS } from "../../car.js";
 import { CAP, TOTAL, FOR_LEASE, LEASE, BUY, BUY_TERMS, BUY_DOWN, SELL_FEE, PERMIT_KIND, TAX_RATE, EDICT, KINDS, LICENCES, GOODS,
-    BAND, DEPOT, CARRY, HANDS, SHELF, STOCKROOM, ID, HEARING, CEILING } from "./data.js";
+    BAND, DEPOT, CARRY, HANDS, SHELF, STOCKROOM, ID, HEARING, CEILING, aShop } from "./data.js";
 import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
 import { bindRoom, enterShop, ROOM, ROOM_HOOKS } from "./room.js";
-import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt, stockRun } from "./depot.js";
+import { depotSpot, depotTick, depotFrame, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt, stockRun } from "./depot.js";
 import * as LOOK from "./look.js";
 import { bindOrders, ordersApi, stockCap } from "./orders.js";   // 📋 shops2 stage 3: orders from the world, upgrades, looks
 import { publish, friendShops, SHOP_PARTY, bindParty } from "./party.js";
@@ -178,7 +178,7 @@ async function pickKind(f) {
     const town = f.town, all = Object.keys(KINDS), ids = all.filter(k => licencesLeft(town, k) > 0), full = all.filter(k => !ids.includes(k));
     // (a kind that's full: 📋 the waiting list — Mr. Gelbfish texts her in 📱 💬 Messages when one frees; never a pop-up)
     const W8 = waitList(town);
-    const rows = ids.map(k => `${KINDS[k].emoji} A ${KINDS[k].name} (${licencesLeft(town, k)} license${licencesLeft(town, k) === 1 ? "" : "s"} left)`)
+    const rows = ids.map(k => `${KINDS[k].emoji} ${aShop(k)} (${licencesLeft(town, k)} license${licencesLeft(town, k) === 1 ? "" : "s"} left)`)
         .concat(full.map(k => `📋 ${KINDS[k].emoji} ${KINDS[k].name}: all taken — ${W8[k] ? "you're on the list" : "join the waiting list"}`), ["✖ Never mind"]);
     const i = await choose(LANDLORD.who, ids.length ? "And what will you sell? The license office only allows a few of each kind." : "Every kind of shop is taken in this town right now. I keep a waiting list.", rows, o);
     if (i >= 0 && i < ids.length) return ids[i];
@@ -203,7 +203,7 @@ async function lease(f) {
     const kind = await pickKind(f);
     if (!kind) return;
     if (wallet.coins < LEASE.deposit) { await say(LANDLORD.who, `The deposit's ${fmt(LEASE.deposit)}. You have ${fmt(wallet.coins)}. I can count. Come back.`, o); return; }
-    const j = await choose(LANDLORD.who, `${KINDS[kind].emoji} A ${KINDS[kind].name} at ${f.address}. ${fmt(LEASE.deposit)} now, back when you hand me the keys. ${leaseDay(townOf(f.id)).n} a day you play. Miss ${LEASE.missLocks} days and I change the locks.`,
+    const j = await choose(LANDLORD.who, `${KINDS[kind].emoji} ${aShop(kind)} at ${f.address}. ${fmt(LEASE.deposit)} now, back when you hand me the keys. ${leaseDay(townOf(f.id)).n} a day you play. Miss ${LEASE.missLocks} days and I change the locks.`,
         [`✅ Sign the lease — ${fmt(LEASE.deposit)} 💰`, "✖ Not yet"], o);
     if (j !== 0) return;
     if (!await serverClaim(f, kind)) return;
@@ -268,7 +268,7 @@ async function afterSign(f, kind) {
     const E = EDICT[f.town] || EDICT.lakewood;
     await say(LANDLORD.who, "Mazel tov. The keys. Don't lose them, I only have the one copy. And the other copy.", o);
     await say("City Hall", E.sign, { emoji: "🏛️", color: "#455A64" });
-    await say("Lulu", `My own ${KINDS[kind].name}! Next: stock from the 📦 Wholesale Depot at a rest area${KINDS[kind].bake ? ", or bake it myself in the back" : ""}. And a permit from City Hall.`, { emoji: "💁‍♀️" });
+    await say("Lulu", `My own ${aShop(kind).slice(2)}! Next: stock from the 📦 Wholesale Depot at a rest area${KINDS[kind].bake ? ", or bake it myself in the back" : ""}. And a permit from City Hall.`, { emoji: "💁‍♀️" });
 }
 /** Give it back: a lease → the deposit back; a building → sold at its price less the fee and what the bank's still owed. */
 export function release(id, why = "keys") {
@@ -625,6 +625,7 @@ on("town:leave", () => { clearSigns(); dropClaims(); });
 on("title", clearSigns);
 on("town:enter", () => { W.key = ""; W.built = ""; dropClaims(); });
 hook("hud", dt => {
+    depotFrame(dt);
     if ((W.t += dt) < 0.5) return;
     W.t = 0;
     // (each step on its own: one failing never stops the others — the claims must follow the party / the relay)

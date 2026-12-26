@@ -57,12 +57,25 @@ function bubbleTexture(text, color = "#E91E63") {
     bubbleTex.set(key, t);
     return t;
 }
+/** The whole line stays on the screen: on an upright phone a car beside her had its bubble half past the edge ("Two hands on the"). It slides
+ *  over its owner first, and is only drawn smaller when it is wider than the picture. */
+const _bv = new THREE.Vector3();
+function inView(s, cam, w, h) {
+    if (!cam.isPerspectiveCamera) return;
+    s.getWorldPosition(_bv).applyMatrix4(cam.matrixWorldInverse);
+    const z = -_bv.z; if (z < 0.5) return;
+    const half = Math.tan(cam.fov * Math.PI / 360) / (cam.zoom || 1) * cam.aspect * z * 0.96, k = Math.min(1, half * 2 / w), hw = w * k / 2;
+    s.scale.set(w * k, h * k, 1);
+    const x = Math.abs(_bv.x) > half + hw ? _bv.x : Math.max(hw - half, Math.min(half - hw, _bv.x));      // (its owner is long out of the picture: so is the line)
+    s.center.x = 0.5 - (x - _bv.x) / (w * k);
+}
 function bubble(parent, text, y = 3.4, color, scale = 1) {
     const m = new THREE.SpriteMaterial({ map: bubbleTexture(text, color), depthTest: false, transparent: true });
     const s = new THREE.Sprite(m);
     s.scale.set(5.2 * scale, 1.62 * scale, 1);
     s.position.y = y;
     s.renderOrder = 10;
+    s.onBeforeRender = (r, sc, cam) => inView(s, cam, 5.2 * scale, 1.62 * scale);
     parent.add(s);
     return { sprite: s, remove() { if (s.parent) s.parent.remove(s); m.dispose(); } };
 }
@@ -150,9 +163,18 @@ registerState("storyTalk", {
         if (talk.person) {
             // a side shot from the road framing Lulu and whoever's on the shoulder
             const p = talk.person.obj.position;
-            const mx = (car.pos.x + p.x) / 2, mz = (car.pos.z + p.z) / 2, D = portrait ? 14 : 8;
-            talk.from.set(mx + lx * D - fx * 2.5, 2.6, mz + lz * D - fz * 2.5);
-            talk.look.set(mx, 1.2, mz);
+            if (portrait) {
+                // (upright they'd both be off the sides, 6.5 m apart in a picture 5 m wide: over her shoulder from behind the car, she on the left, they on the right)
+                const ax = p.x - car.pos.x, az = p.z - car.pos.z, L = Math.hypot(ax, az) || 1, th = -0.44, C = 6.2;
+                const dx = (ax * Math.cos(th) - az * Math.sin(th)) / L, dz = (ax * Math.sin(th) + az * Math.cos(th)) / L;
+                talk.from.set(car.pos.x - dx * C, 2.9, car.pos.z - dz * C);
+                const px = p.x - talk.from.x, pz = p.z - talk.from.z, pl = Math.hypot(px, pz) || 1;
+                talk.look.set(talk.from.x + (dx + px / pl) * 4.5, 1.25, talk.from.z + (dz + pz / pl) * 4.5);
+            } else {
+                const mx = (car.pos.x + p.x) / 2, mz = (car.pos.z + p.z) / 2, D = 8;
+                talk.from.set(mx + lx * D - fx * 2.5, 2.6, mz + lz * D - fz * 2.5);
+                talk.look.set(mx, 1.2, mz);
+            }
         } else {
             // close on Lulu in the driver's seat (she sits on the left), phone to her ear
             const D = portrait ? 5 : 3.2;
