@@ -23,7 +23,7 @@ module.exports = {
     // (…a tap anywhere ends it; or walking off does: the stick is always under her thumb, and the scene listens to it beside "back"; or the scene's own file
     //  puts a "back" button on the screen: earn's is crewhand.js › crewOff. Pressed by a finger, both ways up: here, and Israel's in waysoutjlm / waysouttlv)
     const mine = /^(coneypark|works|broadway|exits|earn)[\\/]/, src = {}, file = m => (src[m.f] = src[m.f] || fs.readFileSync(path.join(F0, m.f), "utf8"));
-    const taps = m => /\btap: \(\) => true/.test(m.s) && /\bP\.interact\b/.test(m.s), button = m => mine.test(m.f) || /addTouchButton\(\{[^}]*action: "back"/.test(file(m));
+    const taps = m => (/\btap: \(\) => true/.test(m.s) || /\bget hand\(\)/.test(m.s) && /\bhandWord: "/.test(m.s)) && /\bP\.interact\b/.test(m.s), button = m => mine.test(m.f) || /addTouchButton\(\{[^}]*action: "back"/.test(file(m));
     const walks = m => { const or = /\bP\.back \|\| ([^{}]*?)\) *[&{]/.exec(m.s); return !!or && (/input\.moveX/.test(or[1]) || (/\bgo\b/.test(or[1]) && /\bgo = Math\.hypot\(input\.moveX/.test(m.s))); };
     const st = chunks("foot.script").filter(m => BACK.test(m.s) && !taps(m) && !walks(m) && !button(m)); t.check(`…and every street scene (its own button, or walking off, or a tap anywhere)`, !st.length, st.map(m => m.f + ":" + m.at).join(" "));
     // ── the button: there, in the picture, on top, both ways up ──

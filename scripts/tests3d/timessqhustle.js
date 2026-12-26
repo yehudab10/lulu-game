@@ -39,6 +39,8 @@ module.exports = Object.assign({ name: "timessqhustle", fast: !SHOTS, viewport: 
   let done = 0; for (let k = 0; k < 3; k++) {
     if (!await t.until(`CO.targets.length > 0`, "somebody waves", 15000)) break; const p = await g(`[CO.targets[0].x, CO.targets[0].z]`); await q.put(p[0] + 1.3, p[1] + 0.6, -1.9); if (k === 0) await snap("wave", 16);
     const pose = `ctx.foot.spots().filter(s => s.label === "📸 STRIKE A POSE" && s.pos())[0]`; if (!await t.until(`!!(${pose})`, "✋ pose", 6000)) break; const n = await g(`CO.n`); await g(`((${pose}).act(), true)`); if (SHOTS && k === 0) { await t.frames(26); await t.page.screenshot({ type: "jpeg", quality: 84, path: path.join(OUT, `timessq-hu-count-${UP ? "upright" : "side"}.jpg`) }); }
+    // ☰ during "three, two, one" (its press, and the one on Keep playing, struck the pose: a spoiled picture)
+    if (k === 0) { await t.until(`(document.querySelector("#tsqPose b") || {}).textContent === "2"`, "two", 9000); await t.L(`document.querySelector("#pauseBtn").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await t.frames(3); t.check("☰ in the count isn't the pose", await t.L(`!document.querySelector("#tsqPose").classList.contains("hit")`)); }
     await t.until(`document.querySelector("#tsqPose b") && document.querySelector("#tsqPose b").textContent === "NU!"`, "NU!", 15000); await t.L(`window.dispatchEvent(new PointerEvent("pointerdown"))`); if (SHOTS && k === 0) await snap("nu", 8); if (await t.until(`CO.n > ${n}`, "the picture", 9000)) done++;
   }
   const sc = await g(`CO.score`); t.check("three pictures, struck on the flash", done === 3 && sc > 1.4, `${done} pictures, ${sc}`);

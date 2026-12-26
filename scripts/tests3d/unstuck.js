@@ -166,6 +166,9 @@ module.exports = {
     await g(`(ctx.car.pos.x = NaN, true)`);
     if (await autoFired(n0, "nan", "highway: a NaN car")) await carOK("highway: after NaN", null);
     // …and a traffic car that lost its place: it goes, it never hits her (it stayed for good, and on foot it threw her off the map)
+    // (…and her speed: the car was put right, the picture stayed black — the lens's angle had caught it)
+    await g(`(ctx.car.vx = NaN, true)`); await t.frames(120);
+    t.check("highway: a NaN speed leaves the lens and her car's body well", await g(`Number.isFinite(ctx.camera.fov) && Number.isFinite(ctx.camera.position.x) && Number.isFinite(ctx.car.pos.x + ctx.car.vx) && (() => { let ok = true; ctx.car.obj.updateMatrixWorld(true); ctx.car.obj.traverse(o => { if (!Number.isFinite(o.matrixWorld.elements[0] + o.matrixWorld.elements[13])) ok = false; }); return ok; })()`), await g(`JSON.stringify([ctx.camera.fov, ctx.camera.position.x, ctx.car.vx])`));
     const lost = await g(`(() => { const T = ctx.traffic, c = T.add("sedan", ctx.car.s + 60, 5.25, 1, 15); if (!c) return null; c.keep = true; window.__lost = c; c.s = NaN; return true; })()`);
     await t.frames(6);
     t.check("highway: a traffic car without a place is taken away", lost === null || await g(`!ctx.traffic.cars.includes(window.__lost) && Number.isFinite(ctx.car.pos.x)`));

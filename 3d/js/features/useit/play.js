@@ -216,7 +216,7 @@ if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
 
 // a ✋ tap this frame: the input's own edge (keys, touch, pad), or the held state rising (a tap shorter than a frame shows only there)
 const pressed = (() => { let was = false, lastT = -1; return () => { const edge = !!(input.pressed && input.pressed.interact); const now = !!input.interactHeld; const r = (edge || (now && !was)) && ctx.time !== lastT; was = now; if (r) lastT = ctx.time; return r; }; })();
-const moved = () => Math.hypot(input.moveX || 0, input.moveY || 0) > TUNE.STICK || U.wantUp;
+const moved = () => Math.hypot(input.moveX || 0, input.moveY || 0) > TUNE.STICK || U.wantUp || !!(input.pressed && input.pressed.back && !ctx.dialogOpen);          // (○ / Esc too, as in every room)
 
 // ── 🛝 swing ──
 function swingSpot() {

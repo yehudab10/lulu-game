@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { worldMaterials } from "../../world.js";
 import { rumble } from "../../input.js";
-import { S, clamp, lerp, smooth, rand, pick, approach, say, V1, C1 } from "./common.js";
+import { S, clamp, lerp, smooth, rand, pick, approach, say, sheltered, V1, C1 } from "./common.js";
 import { rainbowPossible } from "./sky.js";
 import * as sfx from "./sfx.js";
 
@@ -440,7 +440,8 @@ export function weatherVisuals(dt) {
     ensureMeshes();
     const q = S.q, car = ctx.car;
     // (under a roof out of doors — ctx.atmos.roof: the streaks thin out and go; the ground stays wet, the sound stays)
-    S.dry += ((S.roof ? 1 : 0) - S.dry) * Math.min(1, dt * 6); const air = 1 - S.dry, rain = S.rain * air, snow = S.snow * air;
+    const under = S.roof || S.rain + S.snow > 0.004 && sheltered();
+    S.dry += ((under ? 1 : 0) - S.dry) * Math.min(1, dt * 6); const air = 1 - S.dry, rain = S.rain * air, snow = S.snow * air;
     // rain streaks: slanted by the wind and by the car's own speed
     const ru = rainMesh.material.uniforms;
     rainMesh.visible = rain > 0.004;

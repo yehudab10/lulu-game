@@ -12,6 +12,7 @@
 // malls, frontage strips, a college quad, the skyline around a city town, barricades).
 //
 // Returns T = { root, colliders + near(x, z), coins, lamps, cranes, stops, bumps, spots, jam, … dispose() }.
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { FRONTS } from "./fronts.js";
 import { Patches } from "./spill.js";
 import { frontTints, dressFront, frontGround, FRONT_KEYS } from "./housefronts.js";
@@ -616,9 +617,21 @@ export function* buildTownSteps(def) {
         });
         waterTex.repeat.set((x1 - x0) / 18, (z1 - z0) / 18);
         const wm = new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.15, metalness: 0.1 });
-        const wg = new THREE.PlaneGeometry(x1 - x0, z1 - z0); wg.rotateX(-Math.PI / 2); wg.translate((x0 + x1) / 2 + 4, 0.02, (z0 + z1) / 2);
-        own.push(waterTex, wm, wg);
-        const water = new THREE.Mesh(wg, wm);
+        // (left out under a street that runs through it — the tunnels: road and river lie a centimetre apart there, and the river flickered over the roadway)
+        let parts = [[x0, z0, x1, z1]];
+        for (const st of def.streets || []) {
+            if (st.axis === "ns" && st.c > x0 + 12 && st.c < x1 - 12 && st.a0 < z1 && st.a1 > z0) parts = parts.flatMap(q => (st.c > q[0] && st.c < q[2] ? [[q[0], q[1], st.c - 16, q[3]], [st.c + 8, q[1], q[2], q[3]]] : [q]));
+            if (st.axis === "ew" && st.c > z0 + 12 && st.c < z1 - 12 && st.a0 < x1 && st.a1 > x0) parts = parts.flatMap(q => (st.c > q[1] && st.c < q[3] ? [[q[0], q[1], q[2], st.c - 12], [q[0], st.c + 12, q[2], q[3]]] : [q]));
+        }
+        const whole = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2 + 4, 0.02, (z0 + z1) / 2);
+        const wg = parts.length > 1 ? mergeGeometries(parts.map(q => {
+            const g = new THREE.PlaneGeometry(q[2] - q[0], q[3] - q[1]), uv = g.attributes.uv, U = i => ((uv.getX(i) ? q[2] : q[0]) - x0) / (x1 - x0), V = i => (z1 - (uv.getY(i) ? q[1] : q[3])) / (z1 - z0);
+            for (let i = 0; i < 4; i++) uv.setXY(i, U(i), V(i));
+            g.rotateX(-Math.PI / 2); g.translate((q[0] + q[2]) / 2 + 4, 0.02, (q[1] + q[3]) / 2); return g;
+        })) : whole;
+        own.push(waterTex, wm, wg); if (whole !== wg) own.push(whole);
+        const water = new THREE.Mesh(wg, wm); water.userData.river = { street: wg, sky: whole };      // (from the air the tunnels are gone and the river is whole: index.js › above)
+        wg.parameters = whole.parameters;
         water.receiveShadow = true; water.matrixAutoUpdate = false;
         root.add(water);
         (T.waters || (T.waters = [])).push(water);
@@ -696,7 +709,8 @@ export function* buildTownSteps(def) {
     // night: lamp halos + pools of light (2 draw calls, hidden by day)
     const glowTex = canvasTex(64, 64, (g, w, h) => {
         const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-        gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,255,0.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        // (it runs out gently: with a straight ramp to the rim, HIGH — which draws in linear light — made every lamp's halo a ball with an edge)
+        for (const [at, a] of [[0, 1], [0.3, 0.45], [0.6, 0.2], [0.8, 0.055], [0.92, 0.01], [1, 0]]) gr.addColorStop(at, `rgba(255,255,255,${a})`);
         g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }, false);
     const haloGeo = new THREE.BufferGeometry();

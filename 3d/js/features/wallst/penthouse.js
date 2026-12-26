@@ -13,6 +13,7 @@
 // `gate("<room>Door")` before the elevator. A home: open on Shabbos; friends only (features/together: `def.privateHome`).
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { input } from "../../input.js";
 import { defineInterior } from "../interiors/engine.js";
 import { drawLines, tone } from "../interiors/fx.js";
 import { kit, shell, sign, redraw } from "./kit.js";
@@ -228,9 +229,16 @@ function buildResidence(rt, key) {
 /** Sit on the sofa (a pose the room shares with friends: features/together draws it) / stand up. */
 function sit(rt, key) {
     const me = rt.lulu && rt.lulu.obj, A = LOOKS[key].at; if (!me) return;
-    if (rt.luluPose && rt.luluPose.sit) { rt.luluPose = null; me.position.y = 0; me.position.x = A.sofa.x + 1.2; return; }
-    me.position.set(A.sofa.x - (LOOKS[key].sofa === "L" ? 1.25 : 0.1), 0.12, A.sofa.z + (LOOKS[key].sofa === "L" ? 0.2 : 0)); me.rotation.y = Math.PI / 2; rt.luluPose = { sit: true };
+    if (rt.luluPose && rt.luluPose.sit) return stand(rt);
+    // (the sofa is solid: it pushed her off its own seat, in the walk-up onto nothing beside the loveseat. Solid again when she gets up. Between two cushions)
+    const L = LOOKS[key].sofa === "L", d = rt.data, S = d.phSit = { x: A.sofa.x + (L ? -1.12 : 0.12), z: A.sofa.z + (L ? 0.5 : 0), x0: me.position.x, z0: me.position.z, cols: rt.cols.filter(c => /^(sofa[AB]|coffee)$/.test(c.id) && c.on) }; for (const c of S.cols) c.on = false;
+    me.position.set(S.x, 0, S.z); me.rotation.y = Math.PI / 2; rt.vel.set(0, 0, 0); rt.faceTo = null; rt.luluPose = { sit: true };
+    // (the stick and ○ get her up, as from every seat: pushed, she slid about the room sitting)
+    const hold = () => { if (rt.disposed || d.phSit !== S) return; if (!rt.luluPose || !rt.luluPose.sit) return stand(rt); const push = Math.hypot(input.moveX || 0, input.moveY || 0); if (push < 0.3) S.armed = true; if (S.armed && push > 0.5 || (input.pressed && input.pressed.back)) return stand(rt); me.position.x = S.x; me.position.z = S.z; rt.vel.set(0, 0, 0); rt.timers.push({ once: true, t: 0, gate: false, fn: hold }); }; hold();
     rt.say("", pickLine(key, "sofa"), { emoji: "🛋️", color: "#5d4037" });
+}
+function stand(rt) {
+    const S = rt.data.phSit, me = rt.lulu.obj; rt.luluPose = null; if (!S) return; rt.data.phSit = null; for (const c of S.cols) c.on = true; me.position.set(S.x0, 0, S.z0);
 }
 /** The piano: a little phrase (the room's own synth) + a line. */
 export const TUNES = [[523, 659, 784, 659, 523], [392, 440, 494, 523, 587, 523], [659, 587, 523, 494, 523]];

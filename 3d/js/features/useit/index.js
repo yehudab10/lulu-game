@@ -120,10 +120,10 @@ function sit(b) {
         place(o); b.off = o; share(b);
     };
     const ok = ctx.foot.script({
-        // (📱 the ✋ says how to get up: on a phone there was nothing at all on the glass, only a stick nobody told her about)
+        // (📱 the ✋ says how to get up: on a phone there was nothing at all on the glass, only a stick nobody told her about · ○ / Esc gets her up as in every room)
         get hand() { return t > TUNE.WALK_IN + 0.4 && up < 0; }, handWord: "GET UP",
         update(dt, P) {
-            if (P && P.interact && !ctx.dialogOpen && up < 0 && t > TUNE.WALK_IN + 0.4) U.wantUp = true;
+            if (P && (P.interact || P.back) && !ctx.dialogOpen && up < 0 && t > TUNE.WALK_IN + 0.4) U.wantUp = true;
             const o = L.obj, far = Math.hypot(o.position.x - nearX, o.position.z - nearZ);
             // (a seat a few steps off: she walks there first, then sits — never a slide into it)
             if (up < 0 && t + dt >= TUNE.WALK_IN && t < TUNE.WALK_IN && far > 0.06 && wait < 2.4) wait += dt; else t += dt;

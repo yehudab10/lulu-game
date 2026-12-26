@@ -44,6 +44,11 @@ module.exports = {
       for (const side of [-1, 1]) for (let t = 2; t < 50; t += 0.7) if (!solid(-160 + side * 21.5, -340 - t, 0.3)) bad.push("bank " + Math.round(t));
       const walls = T.colliders.filter(c => c.kind === "wall" && Math.abs(c.r - 3) < 0.01).length; return { bad: bad.length, first: bad.slice(0, 5), walls }; })()`);
     t.check("the river, the harbour, the bank over the tunnels and the houses past the hedge stop her", open.bad === 0 && open.walls > 100, JSON.stringify(open));
+    // (it rained in the tunnel, and the river flickered through its roadway: the two lie a centimetre apart)
+    await g(`(ctx.atmos.debug.weather("rain", 1, true), true)`); await t.frames(60);
+    const tube = await t.L(`Promise.all([import("three"), import("./js/features/atmos/common.js")]).then(([T, A]) => { const c = __lulu3d.ctx, S = c.town.debug.S.T, o = c.car.pos, hit = d => new T.Raycaster(new T.Vector3(o.x, 3, o.z - d), new T.Vector3(0, -1, 0), 0, 6).intersectObjects(S.waters, false).length; return { dry: +A.S.dry.toFixed(2), water: [-60, 0, 60, 120, 300].filter(d => hit(d)).length, river: new T.Raycaster(new T.Vector3(o.x + 40, 3, o.z), new T.Vector3(0, -1, 0), 0, 6).intersectObjects(S.waters, false).length }; })`);
+    t.check("no rain in the tunnel, no river under its road (and the river still beside it)", tube.dry > 0.9 && tube.water === 0 && tube.river > 0, JSON.stringify(tube));
+    await g(`(ctx.atmos.debug.weather("clear", 0, true), true)`);
     await shot("tunnel");
     for (const [name, at] of [["gelt", "gelt"], ["broke", { x: 75, z: -60, h: Math.PI }], ["battery", { x: -161.75, z: -300, h: Math.PI }], ["river", { x: -236, z: 100, h: -Math.PI / 2 }], ["bway", { x: -84, z: 150, h: 0 }]]) {
       await g(`(window.__mhIn = null, ctx.manhattan.debug.go(${JSON.stringify(at)}, 0).then(r => (window.__mhIn = r)), true)`);

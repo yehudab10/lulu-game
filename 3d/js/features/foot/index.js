@@ -1012,7 +1012,7 @@ function walk(dt, P = {}) {
     // 🧱 (ci/lookpass5-treadmill) her legs go at the speed she REALLY covers the ground — pushing into a wall / a car she
     // comes to a stand instead of stepping on the spot; sliding along it she walks at the slide (smoothed: a push-out jitters)
     const real = dt > 0 ? Math.min(RUN * 1.3, Math.hypot(F.pos.x - px0, F.pos.z - pz0) / dt) : speed;
-    F.legSp = F.legSp == null ? real : F.legSp + (Math.min(speed, real) - F.legSp) * Math.min(1, dt * 14);
+    F.legSp = !Number.isFinite(F.legSp) ? real : F.legSp + (Math.min(speed, real) - F.legSp) * Math.min(1, dt * 14);
     L1.update(dt, { walk: F.air ? 0 : F.legSp, dance: F.buskT > 0, wave: F.waveT > 0, air: F.air ? (F.vy > 0 ? 1 : -1) : 0 });
     if (F.waveT > 0) F.waveT -= dt;
     // shield blink
@@ -1056,11 +1056,15 @@ function landed() {
     F.longJump = false;
 }
 
+const _famP = new THREE.Vector3();
 /** Push her out of what's solid at her height (jump.js), find the ground under her. */
 function collideStatic() {
     return collideAll(F, (p, reach) => {
         if (F.booth) pushC(p, F.booth.x, F.booth.z, 0.95);
         if (F.y < 1.6) for (const ped of F.peds) pushC(p, ped.p.obj.position.x, ped.p.obj.position.z, 0.3);
+        // (her own family on the porch: Ima in the doorway, Dina on the step. She walked right into them, two heads in one)
+        const fam = F.phase === "walk" && F.y < 1.6 && ctx.places && ctx.places.home && ctx.places.home.people;
+        if (fam) for (const k of ["ima", "dina"]) { const o = fam[k] && fam[k].obj; if (!o || !o.visible || !o.parent || !o.parent.visible) continue; o.getWorldPosition(_famP); if (Math.abs(_famP.x - p.x) < 2 && Math.abs(_famP.z - p.z) < 2) pushC(p, _famP.x, _famP.z, k === "dina" ? 0.18 : 0.26); }
         // a stopped car she can hop onto (her own, a stopped traffic car): two boxes, hood + roof
         for (const c of ctx.traffic.cars) {
             if (!standable(c)) continue;

@@ -41,6 +41,23 @@ function inTownTube(id, lx, lz) {
     return { t: P.P(0, 0, {}).x - lx, r: P.P(0, 0, {}).z - lz };
 }
 
+/** Is the lens inside one of the tubes — the town's, or the stub at the lap's mouth? (No rain falls in there: it did.) */
+export function lensInTube() {
+    const car = ctx.car, cam = ctx.camera, town = ctx.town;
+    if (!car || !cam || !town || cam.position.y > 7) return false;
+    const c = cam.position;
+    if (town.active) {
+        const def = town.def;
+        if (!def || (def.id !== TOWN && !(def.base && def.base.id === TOWN))) return false;
+        return ["a", "b"].some(id => { const q = inTownTube(id, c.x - ORIGIN.x, c.z - ORIGIN.z); return q.t > 1 && q.t < T0 + 400 && Math.abs(q.r) < 9.5; });
+    }
+    const at = mouthAt(car.s), tL = at ? at.u - MOUTH.tube.u0 : -1;
+    if (!at || tL < -12 || tL > MOUTH.tube.len + 12) return false;
+    const F = frameOf(at.id, Math.round(car.s - at.u * at.m.dir)), axis = F.hIn(Math.max(0, tL)), p = F.P(tL, 0, {});
+    const dx = c.x - p.x, dz = c.z - p.z, t = tL + dx * Math.sin(axis) + dz * Math.cos(axis), r = dz * Math.sin(axis) - dx * Math.cos(axis);
+    return t > 1 && t < MOUTH.tube.len - 1 && Math.abs(r) < 9.5;
+}
+
 function moveCar(to, carry = true) {
     const car = ctx.car, ox = car.pos.x, oz = car.pos.z, oh = car.h, v = car.vF || Math.hypot(car.vx, car.vz);
     car.place(to.x, to.z, to.h);

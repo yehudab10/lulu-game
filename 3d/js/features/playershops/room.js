@@ -412,12 +412,11 @@ function bakeGame(rt) {
         const el = document.createElement("div"); el.className = "ps-bake";
         el.innerHTML = `<div class="t"></div><div class="bar"><div class="zone"></div><div class="mark"></div></div><div class="beats"></div><small>Tap / ✕ when it's in the green</small>`;
         document.body.appendChild(el);
-        let step = 0, hits = 0, t = 0, last = performance.now(), done = false, zone = [0.4, 0.6];
-        const T0 = performance.now();
+        let step = 0, hits = 0, t = 0, last = performance.now(), done = false, zone = [0.4, 0.6], run = 0, still = -1e9;      // run: seconds really played · still: when the game last stood still
         const setStep = () => { const w = 0.22 - step * 0.04, c = 0.2 + Math.random() * (0.6 - w); zone = [c, c + w]; el.querySelector(".zone").style.cssText = `left:${zone[0] * 100}%;width:${w * 100}%`; el.querySelector(".t").textContent = `🔥 ${STEPS[step]}`; el.querySelector(".beats").textContent = "⭐".repeat(hits) + "·".repeat(BAKE.steps - step); };
         setStep();
         const press = () => {
-            if (done) return;
+            if (done || ctx.paused) return;
             const x = (Math.sin(t) + 1) / 2;
             if (x >= zone[0] && x <= zone[1]) hits++;
             step++;
@@ -429,11 +428,12 @@ function bakeGame(rt) {
         const loop = now => {
             if (done) return;
             const dt = Math.min(0.05, (now - last) / 1000); last = now;
-            t += dt * (2.2 + step * 0.7);
+            if (ctx.paused) { still = now; requestAnimationFrame(loop); return; }      // (☰ or a phone call in the middle: the oven went on without her, one ⭐)
+            run += dt; t += dt * (2.2 + step * 0.7);
             el.querySelector(".mark").style.left = `calc(${((Math.sin(t) + 1) / 2) * 100}% - 3px)`;
             const pr = input.pressed || {};
-            if (pr.confirm || pr.interact || pr.jump) press();
-            if ((now - T0) / 1000 > BAKE.secs) { while (!done && step < BAKE.steps) { step++; } finish(); }
+            if ((pr.confirm || pr.interact || pr.jump) && now - still > 250) press();
+            if (run > BAKE.secs) { while (!done && step < BAKE.steps) { step++; } finish(); }
             requestAnimationFrame(loop);
         };
         requestAnimationFrame(loop);

@@ -165,6 +165,8 @@ module.exports = {
           F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = m.wH(Math.PI / 2); return true; })`);
         if (t.check("Lakewood has its lake", ok)) {
           await t.frames(6);
+          // (a goose that has wandered up is nearer than the water: a moment, and she turns to the lake again)
+          for (let i = 0; i < 40 && (await label()) === "🍞 FEED THE GEESE"; i++) { await t.L(`import("./js/features/town/life.js").then(m => { for (const q of m.LIFE.geese) if (Math.hypot(q.obj.position.x - __lulu3d.ctx.foot.pos.x, q.obj.position.z - __lulu3d.ctx.foot.pos.z) < 30) { q.mode = "graze"; q.calmT = 60; q.x = q.obj.position.x += 60; if (q.home) q.home.x += 60; } return true; })`); await t.frames(6); }
           t.check("at the water's edge facing the lake: 🪨 SKIP A STONE", (await label()) === "🪨 SKIP A STONE", String(await label()));
           const n0 = await t.L(`import("./js/features/useit/lake.js").then(m => m.lakeDebug.SAVE.skips)`);
           await t.key("e");
@@ -222,6 +224,9 @@ module.exports = {
       t.check("…the ✋ stays while she sits and says GET UP", ub.up && /GET UP/.test(ub.text), JSON.stringify(ub));
       await t.key("e");
       t.check("…sat and got up again in Midwood (by the ✋)", await t.until(`!__lulu3d.ctx.useit.sitting`, "up", 10000));
+      // (…and by ○, as from every seat indoors: outdoors it did nothing)
+      await t.frames(20); await g(`(() => { const F = ctx.foot.debug.F, b = ${JSON.stringify(mb)}, fx = Math.sin(b.rot), fz = Math.cos(b.rot), x = b.x + fx * 2.1, z = b.z + fz * 2.1; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz); return 1; })()`); await t.frames(8);
+      await t.key("e"); if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits again", 10000)) { await t.frames(60); await t.tap(1); t.check("…○ gets her up from a bench", await t.until(`!__lulu3d.ctx.useit.sitting`, "up by ○", 6000)); }
     }
     await walkUpAtm("Midwood");
     await townUse("Midwood's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");
