@@ -62,6 +62,8 @@ module.exports = {
       await tp(s0 + 40, 2.3, 12);
       await t.frames(12);
       await t.shot("toll-approach");
+      const paint = await g(`(() => { const out = [], p = {}; ctx.scene.updateMatrixWorld(); ctx.scene.traverse(o => { const q = o.geometry && o.geometry.parameters; if (!q || q.width !== 6.4 || q.height !== 2.4) return; const e = o.matrixWorld.elements, n = ctx.world.road.nearest(e[12], e[14], ctx.car.s, {}); ctx.world.road.point(n.s, 0, p); out.push(+(e[4] * Math.sin(p.h) + e[6] * Math.cos(p.h)).toFixed(2)); }); return out; })()`);
+      t.check("SLOW and TOLL AHEAD on the road are the right way up for the driver", paint.length >= 3 && paint.every(k => k > 0.9), JSON.stringify(paint));
       await t.until(`window.__toll && window.__toll.paid`, "driving through an open toll lane pays", 90000);
       t.check("driving through an open toll lane pays", await g(`window.__toll.paid === true`));
       t.check("…without losing a heart", await g(`ctx.G.hearts`) === 3, `hearts ${await g(`ctx.G.hearts`)}`);

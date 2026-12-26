@@ -12,7 +12,7 @@ import { registerKind } from "../../traffic.js";
 import { lodBody } from "./ambient.js";
 import { nearCarsMesh, setShapeAt } from "./carshape.js";
 import { skyUniforms } from "./nearcars.js";
-import { flowMeets } from "../openworld/towntraffic.js";
+import { flowMeets, busCrosses } from "../openworld/towntraffic.js";
 import { PL, LANE, streetPoint, streetOfS, movesFrom, nodeAhead, nodeAlong, headingOf, toLocal, toWorld, wH, blocked, keptOut, rng, cutAt, otherAt, stopsAt, sightBlocked } from "./plan.js";
 
 registerKind("town_van", { len: 5.0, halfW: 0.98, circles: [1.5, -1.5], r: 1.0, mass: 1.5, model: "town_minivan", colors: { Paint: "#C3C8CE" } });
@@ -379,7 +379,7 @@ function beginTurn(c, T, st, node) {
     if (!m) { T.dir = -T.dir; c.dir = T.dir; T.node = nodeAhead(st, c.s - st.base, T.dir); return; }
     toLocal(c.x, c.z, _l);
     const P = turnPath(T, st, node, m, { x: _l.x, z: _l.z });
-    T.mode = "turn";
+    T.mode = "turn"; T.stuck = 0;
     T.turn = { pts: P.pts, len: P.len, u: 0, node, to: m, exitAlong: P.exitAlong };
     c.free = true;
 }
@@ -396,6 +396,7 @@ function clearToGo(c, T, st, node, lineAt, dist) {
     }
     const P = turnPath(T, st, node, m, streetPoint(st, lineAt, laneD(T.dir), {})), e = P.pts[P.pts.length - 1];
     if (flowMeets(P.pts, P.len, Math.max(0, dist), c.speed, turnV(T, node, m), 3)) return false;
+    if (busCrosses(P.pts, Math.sin(headingOf(st, T.dir)), Math.cos(headingOf(st, T.dir)))) return false;
     // (its OWN lane there: the cars waiting in the other one, 3.5 m over, once had three sides of Kings Hwy waiting for each other for good)
     const w = toWorld(e.x, e.z, _nw), h = wH(headingOf(PL.STREETS[m.street], m.dir)), fx = Math.sin(h), fz = Math.cos(h), room = c.spec && c.spec.len > 8 ? 9 : 6;
     for (const o of ctx.traffic.cars) {
@@ -431,6 +432,7 @@ function turning(dt, c, T) {
     if (want && c.speed < 1 && tr.u > 1 && flowMeets(tr.pts, tr.len, -tr.u, c.speed, v, 3)) want = 0;
     c.speed += Math.max(-9 * dt, Math.min(3 * dt, want - c.speed));
     tr.u += c.speed * dt;
+    T.stuck = c.speed < 0.2 ? T.stuck + dt : 0;      // (a driver who can't get on half-way through a crossing is stuck too: tendDrivers)
     if (tr.u >= tr.len) {
         const nst = PL.STREETS[tr.to.street];
         T.street = tr.to.street; T.dir = tr.to.dir; T.mode = "drive"; T.turn = null;
@@ -492,8 +494,10 @@ export function randomSpot(minD = 60, kind = "town_van", unseen = false) {
         if (st.cross.length < 2) continue;
         const seg = Math.floor(C.rnd() * (st.cross.length - 1));
         const a0 = st.cross[seg].a, a1 = st.cross[seg + 1].a;
-        if (a1 - a0 < 34) continue;
-        const along = a0 + 16 + C.rnd() * (a1 - a0 - 32);
+        // (short of the stop line at both ends: Ocean Pkwy's lies 22 m from the middle, and a driver put down past it stood there for good, the city bus behind)
+        const r0 = Math.max(16, ((st.cross[seg].node || {}).r || 0) + 5), r1 = Math.max(16, ((st.cross[seg + 1].node || {}).r || 0) + 5);
+        if (a1 - a0 < r0 + r1 + 2) continue;
+        const along = a0 + r0 + C.rnd() * (a1 - a0 - r0 - r1);
         const dir = C.rnd() < 0.5 ? 1 : -1;
         if (blocked(st.id, 1, st.cross[seg].node) && dir > 0) continue;
         if (blocked(st.id, -1, st.cross[seg + 1].node) && dir < 0) continue;

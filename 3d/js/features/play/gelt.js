@@ -41,7 +41,7 @@ on("state", ({ to }) => {
     if (!pending || !/^(title|playing|footRun)$/.test(to)) return;
     const { n, coins } = pending;
     pending = null;
-    shown = `✨ Your ${n.toLocaleString()} golden dreidel${n === 1 ? "" : "s"} became ${coins.toLocaleString()} coins`;
+    shown = `✨ Your ${n.toLocaleString("en-US")} golden dreidel${n === 1 ? "" : "s"} became ${coins.toLocaleString("en-US")} coins`;
     H.toast(shown, "gold", { key: "dreidel-gelt" });
 });
 

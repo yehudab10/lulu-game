@@ -45,6 +45,8 @@ export function leagueTonight(key) {
 export const PARTY = { day: 0, from: 10, to: 17, kid: "Yossi", age: 7 };
 
 export const LINES = {
+    shabbos: "Shabbos came in. The pins are lying down. So should you.",
+    shabbosKnish: "The knishes are for kiddush now. Come after. With coins.",
     hello: [
         "East Midwood Lanes. Shoes are a nine. Everyone's a nine. Don't ask.",
         "Welcome. The lanes are oiled, the shoes are sprayed, the knishes are… present.",

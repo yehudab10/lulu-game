@@ -55,9 +55,10 @@ registerState("communityScene", {
 /** A roadside shot of Lulu's car: from ahead-left, low. */
 export function roadsideShot(dt, rate = 1.8) {
     const car = ctx.car, rd = ctx.world.road;
-    rd.point(car.s + 9.5, car.d - 5.6, _p);
-    _a.set(_p.x, 2.4, _p.z);
-    rd.point(car.s - 2, car.d - 0.2, _p);
+    const up = ctx.camera.aspect < 1;          // (upright: farther back + on the car's nose, or whoever works under the hood was off the edge)
+    rd.point(car.s + (up ? 12.5 : 9.5), car.d - (up ? 8.6 : 5.6), _p);
+    _a.set(_p.x, up ? 2.9 : 2.4, _p.z);
+    rd.point(car.s + (up ? 0.4 : -2), car.d - 0.2, _p);
     _b.set(_p.x, 1.1, _p.z);
     ctx.cam.cinematic(_a, _b, dt, rate, 46);
 }

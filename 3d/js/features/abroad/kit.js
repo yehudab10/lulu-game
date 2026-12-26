@@ -85,6 +85,8 @@ registerState("abroadTransit", {
         TR.t += dt;
         if (TR.next && TR.t >= TR.hold) { const f = TR.next; TR.next = null; try { f(); } catch (e) { console.error("[abroad] transit", e); cardHide(); } }
     },
+    // (somebody else took her out of it before she got there — a friend's host started the game: that trip is off. The card stayed over everything, for good)
+    exit() { if (TR.next) { TR.next = null; cardHide(); } },
 });
 /** Leave the room she's in for `next()` (which enters the next room) behind the card. Call from a room's exit callback. */
 export function transit(next, line, sub = "", hold = 1.2, mark = "") {
@@ -102,7 +104,8 @@ export async function arrive(fn) {
 export async function enterRoom(id, opts) {
     const I = ctx.interiors[id];
     if (!I) { cardHide(); return false; }
-    try { await I.warm(); } catch (e) { /* the loading path */ }
+    const st = ctx.state; try { await I.warm(); } catch (e) { /* the loading path */ }
+    if (/^(abroadTransit|ilLift)$/.test(st) && ctx.state !== st) { cardHide(); return false; }      // (she's somewhere else by now)
     const ok = I.enter(opts);
     const t0 = performance.now();
     const lift = () => { const r = current(); if ((r && r.ready) || performance.now() - t0 > 20000 || ctx.state !== "interior") { cardHide(); return; } requestAnimationFrame(lift); };

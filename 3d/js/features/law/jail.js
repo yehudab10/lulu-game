@@ -367,7 +367,7 @@ function cellMenuHtml() {
     return `<h2>🚔 BOOKED!</h2>
         ${offer && offer.k === "spring" ? `<button class="btn pink" id="lawHelp"><span class="lbl">🔓 ${offer.name} is at the back door — GO!<small>out the door with her · you'll be a FUGITIVE</small></span></button>` : ""}
         ${ask && !locked ? `<p class="fine2" id="lawAsk"><b>🏃 ${ask} wants to BREAK OUT together — press 🏃 too, or wait for court</b></p>` : ""}
-        <p class="fine2"><span class="coin"></span> <b>${coins.toLocaleString()}</b> coins · booked ${S.offenses}× · ${S.convictions} strike${S.convictions === 1 ? "" : "s"}${S.convictions >= 2 ? " ⚠️" : ""}</p>
+        <p class="fine2"><span class="coin"></span> <b>${coins.toLocaleString("en-US")}</b> coins · booked ${S.offenses}× · ${S.convictions} strike${S.convictions === 1 ? "" : "s"}${S.convictions >= 2 ? " ⚠️" : ""}</p>
         <div class="sheet"><b>— CHARGE SHEET —</b>${j.charges.map(c => "• " + c).join("<br>")}</div>
         <div class="law-grid">
             <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : (again ? "🏃 Try again" : "🏃 Escape")}<small>${locked ? "the guard's onto you" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one makes a scene · both pick") : again ? "he's watching — it's harder now" : "pick the lock"}</small></span></button>
@@ -457,7 +457,7 @@ function showLawyers() {
     const j = st.j, tiers = lawyerTiers(j.abba);
     // (ci/cardui2: each lawyer a row — a drawn face on a disc (tinted by how good), the name + the one-line pitch, the fee a
     //  coin chip; the coins she has a pill; the old words stay as hidden text)
-    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Retain a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString()}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · fees scale with your charge sheet & strikes</span></p>`;
+    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Retain a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString("en-US")}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · fees scale with your charge sheet & strikes</span></p>`;
     const TINT = ["#c9c1cf", "#4aa8ff", "#ffc62b", "#9b6bff"];
     const btns = tiers.map((t, i) => {
         const fee = lawyerFee(t, j.charges.length), afford = t.free || wallet.coins >= fee;

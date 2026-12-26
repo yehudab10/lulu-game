@@ -947,6 +947,8 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
     body.touch #footPad { right: 10px; gap: 8px; } body.touch #tJump { width: 86px; height: 86px; } body.touch #tRoll { width: 58px; height: 58px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-width: 380px) { .tsub-tab .ie { display: none; } }          /* ("Scrapbo…" up to 375 px: many a phone is 360) */
+/* a mirror (the closet, the jewels): nothing of the HUD on her face */
+body.decor-picking #tripLabel, body.mirror-up #hud .hud-tl, body.mirror-up #objLine, body.mirror-up #slot-left, body.mirror-up #tripLabel { visibility: hidden; }
 /* a controller / keyboard on a phone held upright (no touch layout): the touch-portrait arrangement — the pills in a
    row (two once the score is long), the trip bar full width under them, the chips under that, a compact speedo. The
    desktop column of pills ran into the trip label, and the bottom prompt + hint sat on the big speedo. */
