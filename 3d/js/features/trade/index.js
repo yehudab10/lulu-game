@@ -391,6 +391,14 @@ export const haveOf = id => (GOODS[id] && GOODS[id].farm ? farm.F().crates : S.h
 export const carryOf = id => (S.where === "il" ? S.carry.filter(u => u.g === id).length : 0);
 const stockOf = bid => (BUYERS[bid] && BUYERS[bid].il ? (S.where === "il" ? S.carry : []) : S.home);
 function sellLabel(bid, id) { const o = orderFor(bid, id), so = farm.orderMul(bid, id) > 1 ? farm.order() : null; return L.sellRow(GOODS[id], BUYERS[bid].il ? carryOf(id) : haveOf(id), offer(bid, id)) + (o ? L.orderRow(ORDERS[o.k], o.left) : "") + (so ? ` · 📝 standing order (${so.left} of ${so.n} today)` : ""); }
+/** What n of a good would bring from a buyer now: the same sum sell() pays, his order's better price for as many as it still asks for. */
+export function quote(bid, id, n) {
+    const b = BUYERS[bid], g = R.glut(S.buyers[bid] || {}, id, tnow(), b.half, b.depth), m = R.seasonMul(SEASONS, id, seasonIds()), o = orderFor(bid, id);
+    // (Chef Baruch: the first crate ever starts his standing order, so the second one already counts on it)
+    const so = bid === STANDING.who && id === STANDING.good, was = so ? farm.order() : null, from = was ? 0 : 1, left = so ? (was ? was.left : STANDING.n0) : 0;
+    let sum = 0; for (let k = 0; k < n; k++) sum += R.unitPrice(b.wants[id], g + k, b.depth, m * (o && k < o.left ? ORDERS[o.k].mul : 1) * (k >= from && k < left ? STANDING.mul : 1), floorFor(id));
+    return sum;
+}
 /** Sell n of a good to a buyer → coins taken (one by one: each pays less). */
 export function sell(bid, id, n = 1) {
     const b = BUYERS[bid];
@@ -429,7 +437,7 @@ export async function buyerMenu(rt, bids, orig) {
         const opts = [];
         for (const r of rows) opts.push(sellLabel(r.bid, r.id) + (bids.length > 1 ? ` · ${BUYERS[r.bid].name}` : ""));
         const allRow = rows.length === 1 && rows[0].n > 1;
-        if (allRow) { const r0 = rows[0], b = BUYERS[r0.bid]; opts.push(L.sellAll(GOODS[r0.id], r0.n, R.sellRun(b.wants[r0.id], R.glut(S.buyers[r0.bid] || {}, r0.id, tnow(), b.half, b.depth), b.depth, R.seasonMul(SEASONS, r0.id, seasonIds()), r0.n, floorFor(r0.id)).reduce((a, c) => a + c, 0))); }
+        if (allRow) { const r0 = rows[0]; opts.push(L.sellAll(GOODS[r0.id], r0.n, quote(r0.bid, r0.id, r0.n))); }
         for (const id of hs) opts.push(L.buyHome(GOODS[id], stallPrice(id)));
         opts.push(L.talk, "‹ Not now");
         const s = SEASONS.find(x => x.when.some(w => seasonIds().includes(w)));
@@ -501,7 +509,7 @@ export const api = {
     /** Goods of hers that are packed right now, wherever they are between here and there. */
     get carrying() { return live() && S.carry.length > 0; },
     /** Where the good `id` is on its way home: "" (she has none) | "il" (with her) | "way" (in the hold, at a counter) | "customs" (JFK: say so at the desk) | "home" (to sell). */
-    stageOf(id) { if (!live()) return ""; if (haveOf(id)) return "home"; if (!S.carry.some(u => u.g === id)) return ""; return S.where === "il" ? "il" : S.where === "arrive" || S.where === "held" ? "customs" : "way"; }, S, GOODS, BUYERS, today, tnow, farm, green, stopChance, plotzHeat, ilHeat, boxDuty, holy, capKg, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
+    stageOf(id) { if (!live()) return ""; if (haveOf(id)) return "home"; if (!S.carry.some(u => u.g === id)) return ""; return S.where === "il" ? "il" : S.where === "arrive" || S.where === "held" ? "customs" : "way"; }, S, GOODS, BUYERS, today, tnow, farm, green, stopChance, plotzHeat, ilHeat, boxDuty, holy, capKg, buy, stall, checkin, mekhes, land, carryOf, get orders() { return (S.orders || []).map(o => Object.assign({ who: ORDERS[o.k].who, good: ORDERS[o.k].good }, o)); }, dayTick, declare, offer, quote, sell, haveOf, heldOwe, kgCarry, room, stallPrice, buyerMenu,
 };
 ctx.trade = Object.assign(api, {
     debug: { S, LOG, FORCE, R, on: v => { SWITCH.on = v !== false; return SWITCH.on; }, reset() { Object.assign(S, R.fresh()); saveSoon(); return true; }, give(id, n = 1, paid = 50) { for (let i = 0; i < n; i++) S.home.push({ g: id, paid, day: today() }); saveSoon(); return S.home.length; } },

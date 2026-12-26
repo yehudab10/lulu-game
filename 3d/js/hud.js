@@ -231,10 +231,10 @@ function dockSign(s) {
     if (hit(0, 0)) {
         // just under the sign it covers (the plaque stays centred, the board stays readable), if that's still the top half…
         const under = Math.max(...px.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 4).map(q => q.b)) + 8 - r.top;
-        if (r.bottom + under < H * 0.5 && !hit(0, under)) dy = under;
+        if (r.bottom + under < H * (H > W ? 0.42 : 0.5) && !hit(0, under)) dy = under;      // (upright her head is there: it lay over her face in the Kumquat store)
         else {      // …else sideways, to whichever side has room
             // (beside the hearts / the coins and the phone button, never on them)
-            const by = [...document.querySelectorAll("#hud .hud-tl .pill, #phoneBtn, #pauseBtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(q => q.bottom > r.top - 4 && q.top < r.bottom + 4);
+            const by = [...document.querySelectorAll("#hud .hud-tl .pill, #phoneBtn, #pauseBtn, #radioBtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(q => q.bottom > r.top - 4 && q.top < r.bottom + 4);
             const lo = Math.max(12, ...by.filter(q => q.left < W / 2).map(q => q.right + 8)), hi = Math.min(W - 12, ...by.filter(q => q.left > W / 2).map(q => q.left - 8));
             const left = lo - r.left, right = hi - r.right;
             dx = !hit(right, 0) ? right : !hit(left, 0) ? left : 0;
@@ -604,7 +604,7 @@ export function keepClear(e, avoid, dir = 1, gap = 6) {
     if (dy !== cur) { e.dataset.fitDy = dy; e.style.translate = dy ? `0 ${dy}px` : ""; }
     return dy;
 }
-const TOPS = ["#hud .hud-tl .pill", "#hud .hud-top", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)"];
+const TOPS = ["#hud .hud-tl .pill", "#hud .hud-top", "#pauseBtn", "#phoneBtn", "#radioBtn", "#objLine.phone:not(.empty)"];
 // (a piece marked data-fit="self" keeps clear of the centre stack on its own on a wide screen — hustle's 📻 ticker
 // steps down the right column — so there the centre doesn't also duck under it: two pieces each dodging the other
 // would chase each other down the screen. On a screen held upright the centre stack carries on under BOTH columns
@@ -644,7 +644,7 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#hud .hud-tl .pill", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
+const BUB_SEL = ["#hud .hud-tl .pill", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
 let bubAt = -1e9, bubRects = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
@@ -688,7 +688,7 @@ export function dockSpot(w, h) {
     if (!phoneHud() || el.hud.classList.contains("hidden")) return undefined;
     const W = innerWidth, Hh = innerHeight, x = Math.max(12, Math.min(W - w - 12, 12)), c = clearWindow();
     let top = 12;
-    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
+    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#radioBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
     let bottom = W > Hh ? Hh : c.y0 * Hh;                       // upright: above the window; on its side: the left column
     for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn", "#metaTutBox > *"]) for (const o of document.querySelectorAll(sel)) {
@@ -908,7 +908,7 @@ function layoutObjectives() {
 /** The phone's line: under the top band upright; between the pills and the 📱 on its side. The trip bar shares the spot. */
 function placeLine(line, trip) {
     const W = innerWidth, H = innerHeight, rs = [];
-    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn"]) for (const o of document.querySelectorAll(sel)) if (shownEl(o)) rs.push(o.getBoundingClientRect());
+    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#radioBtn"]) for (const o of document.querySelectorAll(sel)) if (shownEl(o)) rs.push(o.getBoundingClientRect());
     const pills = rs.filter((r, i) => i < rs.length), corner = rs.filter(r => r.left > W * 0.6);
     let top, left, right;
     if (W > H) {
