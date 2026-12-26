@@ -336,6 +336,17 @@ function marchTick(w, dt) {
     w.p.over = { cheer: true }; w.p.update(dt, { walk: 1.5 });
     if (w.t > 24) { o.removeFromParent(); w.gone = true; }
 }
+/** From (d) toward her, up to 1.5 m short of her — or up to the last clear step before a parked car (she had her word standing in its hood). */
+function clearTo(d, me, ux, uz, l) {
+    const D = ctx.town && ctx.town.debug, T = D && D.S && D.S.T;
+    let k = l;
+    for (let q = l; q >= 1.5; q -= 0.2) {
+        const x = me.x + ux * q, z = me.z + uz * q;
+        if (q < l && T && T.near && T.near(x, z).some(c => !c.off && Math.hypot(c.x - x, c.z - z) < c.r + 0.4)) break;
+        k = q;
+    }
+    return { x: me.x + ux * k, z: me.z + uz * k };
+}
 export async function finale(id, how) {
     const f = frontOf(id), X = SCHEMES[id]; if (!f || F.busy) { ctx.evil.debug.end(id, how); return; }
     F.busy = "finale"; F.finale = { id, how };
@@ -349,7 +360,7 @@ export async function finale(id, how) {
             let d = F.people.find(p => p.key === `det:${id}`);
             const me = herPos(); if (!d && me && models[key]) { const p = spawnPerson(key, { colors: X.detective.colors }), q = at(f, 1.2, 2.2); p.obj.position.set(q.x, 0.02, q.z); ctx.scene.add(p.obj); d = { key: "det:" + id, W: X.detective, p, x: q.x, z: q.z, said: 1, act: () => null }; F.people.push(d); }
             // (she comes over: whatever this is, it isn't shouted across the sidewalk)
-            if (d && me) { try { ctx.foot.clearSay(d.p.obj); } catch (e) { /* */ } d.said = 1; const dx = d.x - me.x, dz = d.z - me.z, l = Math.hypot(dx, dz) || 1; if (l > 1.7) { d.to = { x: me.x + dx / l * 1.5, z: me.z + dz / l * 1.5 }; for (let i = 0; i < 40 && d.to; i++) await new Promise(r => setTimeout(r, 90)); } }
+            if (d && me) { try { ctx.foot.clearSay(d.p.obj); } catch (e) { /* */ } d.said = 1; const dx = d.x - me.x, dz = d.z - me.z, l = Math.hypot(dx, dz) || 1; if (l > 1.7) { d.to = clearTo(d, me, dx / l, dz / l, l); for (let i = 0; i < 40 && d.to; i++) await new Promise(r => setTimeout(r, 90)); } }
             await say(X.detective.name, `Lulu? ${X.detective.name}. I'm done measuring.`, { emoji: X.detective.emoji, color: "#37474F", person: d && d.p });
             await say("", X.ends.raid.scene, { emoji: X.emoji, color: "#B71C1C" });
             ctx.evil.debug.end(id, how, { near: true });
