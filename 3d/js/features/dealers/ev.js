@@ -111,7 +111,7 @@ const carSpot = k => ({
 });
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(tabletSpot); EV_IDS.forEach((_, k) => ctx.foot.addSpot(carSpot(k))); } });
 
-css("dealers-ev", `.dl-ev { font-family: Helvetica, Arial, sans-serif; } .dl-post { font-size: 12px; opacity: .8; margin-top: 6px; }`);
+css("dealers-evcard", `.dl-ev { font-family: Helvetica, Arial, sans-serif; } .dl-post { font-size: 12px; opacity: .8; margin-top: 6px; }`);
 const evBar = m => Math.max(0, Math.min(1, ((m || 1) - 0.7) / 1.2));     // (0.7 → 1.9: acceleration goes off Refael's chart)
 function subLine() {
     const s = schlep;

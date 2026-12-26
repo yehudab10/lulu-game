@@ -50,6 +50,9 @@ module.exports = {
     // no WebGL → friendly fallback card with a link to the 2D game
     await t.page.goto(t.page.url().replace(/\?.*$/, "?test&nowebgl"));
     await t.page.waitForTimeout(1500);
+    const SC = require("../lib/styleclash.js")();
+    t.check("every feature's styles are put into the page (no two under one name)", SC.n > 100 && !SC.twice.length, SC.twice.join(" · "));
+    t.check("…and no feature's plain style dresses another feature's screen", !SC.clash.length, SC.clash.join(" · "));
     t.check("no-WebGL fallback card", await t.L(`/2D game/.test((document.getElementById("loading") || {}).textContent || "")`));
     t.check("fallback mentions the PlayStation", await t.L(`/PlayStation/.test(document.getElementById("loading").textContent)`));
     await t.shot("nowebgl");
