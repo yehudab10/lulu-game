@@ -153,6 +153,7 @@ const UP = [0, 9, 17, 25, 34, 44, 60], GAP = 2.5, SHIFT_S = 0.16;
 export const newBox = () => ({ g: 1, shift: 0, rpm: 0.2, load: 0 });
 /** One step of the gearbox: speed (m/s), throttle 0..1 → B.g, B.rpm 0..1, B.load 0..1 (what the engine is pulling). */
 export function stepBox(B, v, throttle, dt) {
+    if (!Number.isFinite(B.rpm + B.load + B.shift)) Object.assign(B, newBox());
     const was = B.g;
     while (B.g < UP.length - 1 && v > UP[B.g]) B.g++;
     while (B.g > 1 && v < UP[B.g - 1] - GAP) B.g--;
@@ -175,6 +176,10 @@ let boxAt = 0;
 export function updateEngine(speed, throttle, slip, rough, boosting, active) {
     if (!ctx) return;
     const t = ctx.currentTime;
+    // (one bad number, for one frame, stayed in the gearbox: from then on this threw in every frame, and every screen that quiets the engine
+    //  as it opens — the phone, the pause menu, climbing out — fell over with it, long after the rescue had put the car right)
+    const fin = x => (Number.isFinite(x) ? x : 0);
+    speed = fin(speed); throttle = fin(throttle); slip = fin(slip); rough = fin(+rough);
     const v = Math.abs(speed), k = Math.min(v / 40, 1);
     stepBox(BOX, v, throttle, Math.min(0.1, Math.max(0, t - boxAt))); boxAt = t;
     const { rpm, load, g } = BOX;
