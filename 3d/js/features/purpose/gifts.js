@@ -27,7 +27,7 @@ const shelfIds = () => Object.keys(CASE_S.home).filter(id => CASE_S.home[id] > 0
 export async function handOver(rt, who, id, say) {
     const rec = rt.byId[who];
     if (!rec || !rec.p || X.busy) return false;
-    X.busy = true;
+    X.busy = true; rt.onGone(() => { X.busy = false; });          // (thrown out of the room in the middle — an arrest, the title: what she waits for never comes)
     try {
         const d = attach(rt), o = rt.lulu.obj, P = rec.p.obj;
         const g = new THREE.Group(); g.name = "PurposeGift"; g.add(itemMesh(id, d.own)); g.scale.setScalar(0.3); rt.add(g);

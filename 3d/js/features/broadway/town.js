@@ -1,5 +1,6 @@
 // features/broadway/town.js — 🌃 THE THEATER OUT IN THE WORLD: tonight's title in the marquee's bulbs, the half-price booth in the back of the red steps,
 // the lotto's hat, one line in 📱 while she's holding a ticket or waiting for the draw, and friends who come along on a won one.
+import { restWord } from "../seasons/restword.js";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { saveSoon, wallet } from "../../core/save.js";
 import { say, choose } from "../../core/dialog.js";
@@ -22,7 +23,7 @@ const perfAt = k => PERFS[k].at, mins = s => (s < 75 ? "a minute" : Math.round(s
 let bulbs = "";
 function marquee() {
     const T = ctx.timessq && ctx.timessq.debug && ctx.timessq.debug.T, P = T && T.P; if (!P || !P.repaint) { bulbs = ""; return; } const o = state(); if (!o) return; const holy = holyNow(), own = !holy && o.P.k % 2 ? herBulbs() : null, star = !holy && car().r >= 5, key = holy ? "holy" : o.P.show + (star ? "*" : "") + (own ? own.a + own.b : ""); if (key === bulbs) return; bulbs = key;
-    const s = SHOWS[o.P.show], a = holy ? "GONE HOME FOR SHABBOS" : own ? own.a : s.bulbs, b = holy ? "SO SHOULD YOU" : own ? own.b : star ? "STARRING  ★ LULU ★" : "TONIGHT · " + s.sub;
+    const s = SHOWS[o.P.show], a = holy ? restWord("GONE HOME FOR SHABBOS") : own ? own.a : s.bulbs, b = holy ? "SO SHOULD YOU" : own ? own.b : star ? "STARRING  ★ LULU ★" : "TONIGHT · " + s.sub;
     P.repaint("marquee", (g, w, h, words) => { g.fillStyle = "#FFF6DC"; g.fillRect(0, 0, w, h); for (let y = h / 3; y < h; y += h / 3) { g.fillStyle = "rgba(150,110,60,.35)"; g.fillRect(0, y, w, 2); } words(g, a, w / 2, h * 0.36, w * 0.9, h * 0.52, o.P.show === "kugel" ? "#4A1E8A" : "#C2185B", 1, "#FFFFFF"); words(g, b, w / 2, h * 0.8, w * 0.92, h * 0.26, "#1B1020", 1, "#FFF6DC"); });
 }
 // ── the hat ──
@@ -58,7 +59,7 @@ on("boot", () => {
     // she's written down for tonight
     ctx.phone.add({ kind: "notice", id: "schmaltzOn", order: 30, visible: () => { if (!live() || holyNow() || S.on == null) return false; const o = state(); return !!o && S.on >= o.P.n && !(S.on === o.P.n && o.on); }, row: () => { const P = C.perf(S.on); return { icon: "🌟", color: "#C2185B", title: `You're ON in ${mins(P.at - C.nowS())}`, sub: `${SHOWS[P.show].title} · Bluma's waiting by the doors` }; } });
     // the timetable + the hat, once she knows the place
-    ctx.phone.add({ kind: "tool", id: "schmaltzPage", order: 61, visible: () => live() && !!(S.known || S.nights), row: () => { const q = C.next(C.nowS(), lenOf); return { icon: "🎭", color: "#8E1626", title: "The Schmaltz Theater", sub: holyNow() ? "Dark for Shabbos" : `${SHOWS[q.P.show].title} · ${perfAt(q.P.k)}` }; },
+    ctx.phone.add({ kind: "tool", id: "schmaltzPage", order: 61, visible: () => live() && !!(S.known || S.nights), row: () => { const q = C.next(C.nowS(), lenOf); return { icon: "🎭", color: "#8E1626", title: "The Schmaltz Theater", sub: holyNow() ? restWord("Dark for Shabbos") : `${SHOWS[q.P.show].title} · ${perfAt(q.P.k)}` }; },
         render(el) { el.innerHTML = ""; const s0 = C.nowS(), q = C.next(s0, lenOf), box = document.createElement("div"); box.style.cssText = "display:grid;gap:12px;justify-items:center;padding:6px 4px 14px"; const c = document.createElement("canvas"); c.width = 300; c.height = 444; c.style.cssText = "width:min(52vw,170px);border-radius:10px;border:4px solid #D9A93A;box-shadow:0 4px 0 #2B1B2E"; POSTERS()[q.P.show === "kugel" ? 1 : 0](c.getContext("2d"), 300, 444); box.appendChild(c);
             const L = document.createElement("div"); L.style.cssText = "display:grid;gap:6px;width:100%;font-weight:600"; for (let i = 0; i < 4; i++) { const P = C.perf(q.P.n + i), r = document.createElement("div"); r.style.cssText = "display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:12px;background:#FFF3DC;color:#2B1B2E"; r.textContent = ""; const a = document.createElement("span"), b = document.createElement("span"); a.textContent = SHOWS[P.show].title; b.textContent = perfAt(P.k); b.style.whiteSpace = "nowrap"; r.append(a, b); L.appendChild(r); } box.appendChild(L);
             if (car().n) { const c = car(), m = document.createElement("div"), a = document.createElement("div"), t = document.createElement("div"), i = document.createElement("div"); m.style.cssText = "width:100%;box-sizing:border-box;padding:9px 12px 11px;border-radius:14px;background:#8E1626;color:#FFF3D6;font-weight:700"; a.textContent = `🌟 ${RUNGS[c.r].name}`; t.textContent = `Known by ${Math.round(fame())} New Yorkers in a hundred`; t.style.cssText = "font-weight:600;font-size:.86em;opacity:.9;margin:2px 0 6px"; i.style.cssText = `height:8px;border-radius:4px;background:linear-gradient(90deg,#FFD54F ${fame()}%,rgba(255,255,255,.25) ${fame()}%)`; m.append(a, t, i); box.appendChild(m); }

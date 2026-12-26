@@ -16,7 +16,7 @@ import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { say, choose, script, closeDialog, isOpen } from "../../core/dialog.js";
 import { CM, on, onFoot, luluPos, luluRoad, rand, pick, clamp, wrap, getPerson, putPerson, walkTo, bubble, luluSay, sfx, stat, flow, townCfg, later, local } from "./common.js";
-import { spawnAt, pursue, leave, park, removeVehicle, respond, KIND } from "./fleet.js";
+import { spawnAt, pursue, leave, park, removeVehicle, respond, streetSpan, KIND } from "./fleet.js";
 import { ASSIST, PATCH, SHOMRIM, ORGS } from "./lines.js";
 
 const WORKER = { chaverim: "community_volunteer", hatzalah: "community_emt", shomrim: "community_shomer" };
@@ -153,6 +153,14 @@ function healOne() {
     return true;
 }
 
+/** In a town, on foot: down HER street, 80 m off (not near her car, which may stand at the other end of town) → { s, d, dir } | null. */
+function nearHer() {
+    const me = luluRoad(), span = streetSpan(me.s), dir = me.d >= 0 ? 1 : -1;
+    if (!span) return ctx.town.copSpawn ? ctx.town.copSpawn("seen") : null;
+    const a = me.s - span.base, back = a - dir * 80, ok = back > span.a0 + 4 && back < span.a1 - 4, way = ok ? dir : -dir;          // (her street ends sooner: from its other side)
+    return { s: span.base + Math.max(span.a0 + 4, Math.min(span.a1 - 4, a - way * 80)), d: way * 1.75, dir: way };
+}
+
 export function request(kind, { byCall = true, self = false } = {}) {
     const org = ORG[kind];
     if (!org || CM.help || !CM.loaded) return false;
@@ -164,7 +172,7 @@ export function request(kind, { byCall = true, self = false } = {}) {
         V = respond(org, { s: stub.s, d: stub.d }, { gap: 7, lights: true, v: 13, from: 80, onArrive: () => { help.phase = "here"; } });
     } else {
         let s, d, dir, v;
-        const sp = inTown() && ctx.town.copSpawn ? ctx.town.copSpawn("seen") : null;
+        const sp = foot && inTown() ? nearHer() : inTown() && ctx.town.copSpawn ? ctx.town.copSpawn("seen") : null;
         if (sp) { s = sp.s; d = sp.d; dir = sp.dir; v = 9; }
         else {
             // the highway / a rest area: up the road from behind HER (on foot: where she stands, not where her car is)

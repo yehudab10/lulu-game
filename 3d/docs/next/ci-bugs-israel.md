@@ -42,7 +42,19 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 33. **Nobody could ever get in to Mrs. Adler**: the last row of desks at the Kollege stood 42 cm in front of the Learning Lab's gate, so the technician's job and the BCBA's could not be started on foot. The lab's fence is open on the aisle's side. (`careers/kollege/room.js`; test `careersbt` walks from the door to her)
 34. **The pot of cholent on a family's stove could hardly ever be picked**: the tap and the oven a step off won wherever she stood. (`homes/house.js`; test `homelife`)
 
-How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand.
+35. **From Coney and Manhattan no place in the world had a direction**, and no friend either: "Take me there" showed a name and nothing else. A friend in Coney was "head out of town" (there is no road there). A place in Israel, asked for at home ("You heard about: the Dead Sea"), said "leave Midwood" and on the highway nothing at all. She is sent to what comes first now: the Q, the tunnel, JFK, the sherut. (`together/where.js › wayOver`, `pins/index.js › target`; tests `coney`, `pinroute`)
+36. **Captain Hoch flew through every storm**, though he has words for it: he asked the weather for a number, and the weather is a word. (Out at sea he takes her home in any weather.) (`chopper/index.js › storm`; test `chopperback`, with real rain)
+37. Tests that were wrong, not the game: `workstouch` pressed a choice 0.08 s after it came up (a finger in the first 0.3 s doesn't count, on purpose); `finance3` counted on a letter and a meeting being among the day's three jobs, some days they aren't. `airport-stage3` picked up its JFK fares in the middle of Lakewood (a driving job never starts in a town any more): it picks up on the road now and drives in. `ruckustraps` walked past its rake at a slant whenever the camera stood askew.
+
+38. **Hatzalah, Chaverim and Shomrim never reached her on foot in a town**: they drove to her parked car, wherever that stood, and round it till they gave up. They start in her street now and come to her: five seconds. (`community/fleet.js › steer`, `help.js › nearHer`; test `community`)
+39. **On Kings Highway (and Seventh-ish Avenue in Manhattan) Chaverim never came at all**: a slanted street has no ends in the town's data, so the van was put nowhere. (`community/fleet.js › streetSpan`; test `hometown`)
+40. **The game stood still for good with nothing on the screen** when the scene changed under the open phone (its pause stayed). Seen by driving it from outside; no sure way to it in play is known. (`core/screens.js › unpause`, `phone/index.js`; test `phone`)
+41. The phone in Coney and Manhattan: Contacts said "On the road", Shomrim "This is a highway"; the Map in Coney, Manhattan and Israel said of every other town how far it is "up the road". (`community/calls.js`, `pins/index.js › groups`; test `coney`)
+42. **The sea went quiet beside her** when she walked down the boardwalk (Coney, Tel Aviv): it was heard from where her car is. (`coney/shore.js`, `telaviv/beach.js`; test `soundsea`)
+
+43. **"Time trial · Go" in Jerusalem put her pink car, which is parked at JFK, on Yaffo Street**, and she drove it (Coney the same, where nobody has a car). She runs it on her feet there now, with the same clock and finish; the three games of bumping cars say no. The goal had only a Hebrew name. (`openworld/index.js › noCar, atIt, playStep`; test `coney`)
+
+How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
 
 ## Feature by feature (played how · found)
 | feature | played | found |

@@ -216,13 +216,13 @@ function tick(dt, t, p) {
     const k = nightK();
     glow(S.M); if (S.spill) S.spill.userData.night(k); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.55;
     const [rip, fo] = S.tex; rip.offset.set((rip.offset.x + dt * 0.005) % 1, (rip.offset.y - dt * 0.006) % 1); fo.offset.x = (fo.offset.x + dt * 0.008) % 1;
-    if (ctx.life && ctx.life.sea) { const q = ctx.car.pos, l = toLocal(q.x, q.z), e = toWorld(l.x, SEA.z0 + Math.sin(t * 0.5) * 1.9); ctx.life.sea(e.x, e.z, Math.max(0, -Math.cos(t * 0.5))); }      // (heard as the first strip runs up)
+    if (ctx.life && ctx.life.sea) { const q = (ctx.foot && ctx.foot.active && ctx.foot.pos) || ctx.car.pos, l = toLocal(q.x, q.z), e = toWorld(l.x, SEA.z0 + Math.sin(t * 0.5) * 1.9); ctx.life.sea(e.x, e.z, Math.max(0, -Math.cos(t * 0.5))); }      // (heard as the first strip runs up)
     S.foam.forEach((m, i) => { const a = t * 0.5 + i * 1.8; m.position.z = Math.sin(a) * 1.9; m.material.opacity = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(a + 1.2)); });
     // (the water carries the sky's own colour: gold at sunset, slate under cloud, near black at night)
     if (ctx.scene.fog) S.sea.material.emissive.copy(ctx.scene.fog.color).multiplyScalar(0.3);
     hands();
     // (the ship: one crossing in 20 minutes on the world's clock — the same ship for a friend beside her)
-    const wt = ctx.worldClock && ctx.worldClock.now ? ctx.worldClock.now() : Date.now() / 1000; S.ship.position.x = 900 - ((wt / 1200) % 1) * 1800; S.ship.position.y = Math.sin(t * 0.3) * 0.25;
+    const wt = (ctx.worldClock && ctx.worldClock.now ? ctx.worldClock.now() : Date.now()) / 1000; S.ship.position.x = 900 - ((wt / 1200) % 1) * 1800; S.ship.position.y = Math.sin(t * 0.3) * 0.25;
     if (p) water(p, dt);
 }
 /** The sea says no by itself: it's cold (winter) / she's in her clothes. She may paddle; a wave sends her back up the sand. */

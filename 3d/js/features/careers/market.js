@@ -13,6 +13,7 @@ import { ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { canvasTex } from "../../world.js";
 import * as H from "../../hud.js";
+import { holyNow } from "../storefronts/hours.js";
 import * as FM from "./farming.js";
 import FARMER from "./roles/farmer.js";
 import { S, K, now, live, payCareer, ledger } from "./engine.js";
@@ -35,9 +36,10 @@ const STALLS = [
 const on_ = () => live("farm") && live("farmx");
 const farmer = () => !!S().roles.farmer;
 const wdate = () => (MK.force.date ? new Date(MK.force.date) : K.clock != null || !ctx.worldDate ? new Date(now()) : ctx.worldDate());
-/** Is the market up right now? (Sunday, 8–3, by the world's clock) */
+/** Is the market up right now? (Sunday, 8–3, by the world's clock; not on a Yom Tov Sunday) */
 export function open() {
     if (MK.force.open != null) return !!MK.force.open;
+    if (!MK.force.date && holyNow()) return false;
     const d = wdate(), h = d.getHours();
     return d.getDay() === MK.day && h >= MK.from && h < MK.to;
 }

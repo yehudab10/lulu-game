@@ -72,6 +72,7 @@ module.exports = {
       const h = await hots();
       t.check("the floor: the big board, the bell, the gallery, a booth, the floor guard", ["board", "bell", "gallery", "booth", "guard"].every(k => h.includes(k)), JSON.stringify(h));
       await t.frames(80);
+      { const far = await require("../lib/reach.js")(t); t.check("she can walk to every ✋ in it, and it is offered there", far.length === 0, far.join(" · ")); }
       const D = await g(`(() => { const r = __interiors.room; return { traders: Object.values(r.data.rigs).reduce((a, R) => a + (R.n || 0) + (R.nMid || 0), 0) + (r.data.lod ? r.data.lod.n : 0), live: r.data.B.live, key: r.data.boardKey, paper: r.data.paper.count }; })()`);
       t.check("10:30 on a market day: the floor is full of traders", D.traders >= 35, JSON.stringify(D));
       t.check("the board in the room shows ctx.stocks's real rows", D.live === true && /TESTCO/.test(D.key), JSON.stringify(D));

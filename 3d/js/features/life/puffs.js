@@ -102,7 +102,7 @@ function buildSites() {
 // ── the meshes ────────────────────────────────────────────────────────────
 const VS = `
 attribute vec3 aData;
-varying vec2 vUv; varying float vA; varying float vSpin; varying float vGlow; varying vec3 vCol;
+varying vec2 vUv; varying float vA; varying float vSpin; varying float vGlow; varying vec3 vCol; varying vec2 vLow;
 #include <common>
 #include <fog_pars_vertex>
 void main() {
@@ -116,12 +116,17 @@ void main() {
     float s = length(instanceMatrix[0].xyz);
     vec4 mvPosition = modelViewMatrix * c;
     float cs = cos(aData.y), sn = sin(aData.y);
-    mvPosition.xy += vec2(position.x * cs - position.y * sn, position.x * sn + position.y * cs) * s;
+    vec2 off = vec2(position.x * cs - position.y * sn, position.x * sn + position.y * cs) * s;
+    mvPosition.xy += off;
+    // (its height over the road, and how high it is thinned out: a big soft puff ended in a hard straight line where it met the ground)
+    vLow = vec2((modelMatrix * c).y + off.x * viewMatrix[1][0] + off.y * viewMatrix[1][1], clamp(0.4 * s, 0.1, 1.0));
+    // (and one right at the lens gives way: a bank of dawn mist 7 m wide, 3 m off, was a white sheet over the scene)
+    if (vGlow < 0.5) vA *= smoothstep(0.5 * s, 1.5 * s, -mvPosition.z);
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
 }`;
 const FS = `
-varying vec2 vUv; varying float vA; varying float vSpin; varying float vGlow; varying vec3 vCol;
+varying vec2 vUv; varying float vA; varying float vSpin; varying float vGlow; varying vec3 vCol; varying vec2 vLow;
 #include <common>
 #include <fog_pars_fragment>
 void main() {
@@ -137,7 +142,7 @@ void main() {
         a = smoothstep(1.0, 0.3, r * lump);
         col *= 0.86 + 0.22 * (c.y + 0.5);              // lit from above
     }
-    a *= vA;
+    a *= vA * smoothstep(0.0, vLow.y, vLow.x);
     if (a < 0.004) discard;
     gl_FragColor = vec4(col, 1.0);
     #include <fog_fragment>

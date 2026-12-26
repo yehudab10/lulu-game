@@ -119,7 +119,7 @@ export function car() {
 // ── 🤵 Mr. Faivel's stand (ctx.wallst.gate("grill")): invited → seated; not → a slip, maybe ──
 function seat(rt) {
     const e = st();
-    e.seated = true; saveSoon();
+    e.seated = true; e.heard = 0; saveSoon();
     guests(rt);
 }
 async function slip(rt) {
@@ -240,21 +240,27 @@ export function folder(rt, on) {
     f.position.set(x0 + (T.x - x0) * 0.42, 0.8, z0 + (T.z - z0) * 0.42); f.rotation.y = sp ? sp.ry : 0; f.visible = true;
 }
 async function pitches(rt, e, q, P, fp) {
+    // (e.heard: how many of the three have had their answer. Out of the door before the cheque and back to the same table, the evening goes on
+    //  where it was: each of them asks once a dinner, or she could put money in again and again and never see a cheque)
+    const next = n => (e.heard | 0) < n, had = n => { e.heard = n; saveSoon(); };
     // 1. cousin Shloimy
-    { const [who, text] = E.pitch.cousin, rows = EVE.cousin.sizes.map(E.rows.stake).concat([E.rows.nah]);
+    if (next(1)) { const [who, text] = E.pitch.cousin, rows = EVE.cousin.sizes.map(E.rows.stake).concat([E.rows.nah]);
       const i = fp[0] != null ? fp[0] : await rt.choose(who, text, rows, P("hlCousin"));
-      if (rt.disposed) return;
+      if (rt.disposed) return; had(1);
       if (i >= 0 && i < EVE.cousin.sizes.length) { const line = back("cousin", EVE.cousin.sizes[i]); if (!q) await rt.say(who, line, P("hlCousin")); } }
+    if (rt.disposed) return;
     // 2. the CEO
-    { const co = company(), [who, text] = E.pitch.place(co), rows = EVE.place.sizes.map(E.rows.stake).concat([E.rows.nah]);
+    if (next(2)) { const co = company(), [who, text] = E.pitch.place(co), rows = EVE.place.sizes.map(E.rows.stake).concat([E.rows.nah]);
       const i = fp[1] != null ? fp[1] : await rt.choose(who, text, rows, P("hlCeo"));
-      if (rt.disposed) return;
+      if (rt.disposed) return; had(2);
       if (i >= 0 && i < EVE.place.sizes.length) { const line = back("place", EVE.place.sizes[i], { co }); if (!q) await rt.say(who, line, P("hlCeo")); } }
     // 3. Mr. Bupkis's merger (City Hall signs — or an envelope signs faster)
-    { const M = EVE.merger, [who, text] = E.pitch.merger(mayor());
+    if (rt.disposed) return;
+    if (next(3)) { const M = EVE.merger, [who, text] = E.pitch.merger(mayor());
       const i = fp[2] != null ? fp[2] : await rt.choose(who, `${text} (${Math.round(M.approve * 100)} in 100 City Hall signs; with the envelope ${Math.round(M.approveBought * 100)} — and about ${Math.round(R.mergerP(heat("word")) * 100)} in 100 the paper finds the envelope.)`, [E.rows.merger(M.n), E.rows.envelope(M.n, M.envelope), E.rows.nah], P("hlBupkis"));
-      if (rt.disposed) return;
+      if (rt.disposed) return; had(3);
       if (i === 0 || i === 1) { const line = back("merger", M.n, { envelope: i === 1 }); if (!q) await rt.say(who, line, P("hlBupkis")); } }
+    if (rt.disposed) return;
     // 4. the cheque (the boiler room's floor dinner was paid already)
     if (!(e.inv && e.inv.paid)) {
         folder(rt, true);

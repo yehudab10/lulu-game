@@ -1,5 +1,6 @@
 // features/latelulu/rooms.js — 🥒 OVER THE PICKLES (a room for cash, no phone): the mirror (the mustache goes on by hand), the bed (a night, and the next thing happens), the suitcase (what now?), Mr. Zweifel at the
 // door (would a man from Scranton jump?). 🎤 THE EVENING ABOUT HER: the gala's own hall (gala/hall.js), people from her real life saying what they really think, and a plate of kugel to stop her mouth with. Ima.
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx, css, on } from "../../core/ctx.js";
 import { wallet, saveSoon, shared } from "../../core/save.js";
@@ -59,7 +60,7 @@ export async function mirror(rt) {
 }
 /** 🛏️ A night. What happens next, happens in the morning. */
 export async function sleep(rt) {
-    if (S.step === "evening") return rt.say("Lulu", L.inviteDo, LU); if (S.step === "visit") return rt.say("Lulu", L.bedBusy, LU); if (holy()) return rt.say("Lulu", "Shabbos in a mustache. I'll just lie here. Quietly.", LU);
+    if (S.step === "evening") return rt.say("Lulu", L.inviteDo, LU); if (S.step === "visit") return rt.say("Lulu", L.bedBusy, LU); if (holy()) return rt.say("Lulu", restWord("Shabbos in a mustache. I'll just lie here. Quietly."), LU);
     if (!wallet.spend(R.N.night)) await rt.say(PINNY.name, L.bedBroke, { emoji: PINNY.emoji, color: PINNY.color }); else H.setCoins(wallet.coins); if (rt.disposed) return;
     const o = rt.lulu.obj, F = film(rt); F.to({ pos: [BED.x + 1.7, 2.1, BED.z - 1.5], look: [BED.x, 0.6, BED.z + 0.4], fov: 50, up: { pos: [BED.x + 1.9, 2.4, BED.z - 1.9], look: [BED.x, 0.5, BED.z + 0.4], fov: 58 } }, { k: 3 }); const was = o.position.clone(), ry = o.rotation.y; o.position.set(BED.x - 0.75, 0.62, BED.z + 0.3); o.rotation.set(-Math.PI / 2, 0, Math.PI / 2, "YXZ"); rt.lock = true;
     await rt.wait(RT.force.fast ? 0.3 : 2.4); if (rt.disposed) return; rt.lock = false; o.rotation.set(0, ry, 0); o.position.copy(was); F.off(); S.night++; saveSoon(); morning(); if (Math.abs(S.tash) > 0.3 && S.car !== S.night) { /* a crooked one costs her where people look at it: the evening, the visit */ }

@@ -34,7 +34,7 @@ const ROOMS = {
         board: { x: 1.6, y: 1.8, z: -3.55, w: 1.8, h: 1.1, bg: "#fff8e1", fg: "#bf360c", text: "MOST WANTED\nthe guy who\ndrives 41 in\nthe left lane" },
         desk: "sarge",              // (bails a friend out — law/crew.js)
         people: [["sarge", "copPerson", { x: -1.0, z: -2.7, ry: 0 }, { name: "Sgt. Feldman" }],
-            ["lenny", "npcMan", { x: -3.9, z: -2.0, ry: Math.PI / 2 }, { name: "Lenny", pose: { sit: true }, y: 0.5, colors: { Top: "#ff7043", Bottom: "#5d4037" }, faceLulu: false, collide: false }]],
+            ["lenny", "npcMan", { x: -3.9, z: -2.68, ry: 0 }, { name: "Lenny", pose: { sit: true }, y: 0.93, stool: true, colors: { Top: "#ff7043", Bottom: "#5d4037" }, faceLulu: false, collide: false }]],
         cols: [[-2.7, 0.7, -2.0, -1.0], [-5, -2.9, -3.6, -0.5], [3.5, 4.5, -3.5, -2.7]],
         hots: [
             { id: "sarge", x: -1.0, z: -0.6, who: "sarge", label: "🚔 Talk to Sgt. Feldman", emoji: "🌻", color: "#263238", lines: [
@@ -86,7 +86,8 @@ const ROOMS = {
         boxes: [["#ffffff", -4.6, -1.6, 0.4, 2.4, -3.4, 0.6], ["#ff8f00", -4.65, -1.55, 1.3, 1.6, -3.4, 0.6],                 // the ambulance (its back)
             ["#e0e0e0", 0.2, 2.2, 0.55, 0.65, -3.2, -2.4], ["#9e9e9e", 0.3, 2.1, 0, 0.55, -3.1, -2.5],                         // the cot
             ["#37474f", 3.0, 4.6, 0, 0.9, -3.4, -2.6], ["#212121", 3.3, 3.8, 0.9, 1.3, -3.2, -2.8],                           // the radio desk
-            ["#d7a86e", 3.4, 4.4, 0.9, 0.95, -2.5, -2.1]],                                                                   // (the rugelach tray)
+            ["#d7a86e", 3.4, 4.4, 0.9, 0.95, -2.5, -2.1],
+            ["#455a64", 3.7, 4.14, 0.4, 0.46, -2.22, -1.78], ["#90a4ae", 3.88, 3.96, 0, 0.4, -2.04, -1.96], ["#455a64", 4.14, 4.2, 0.46, 1.0, -2.2, -1.8]],                                                                   // (the rugelach tray)
         board: { x: 1.2, y: 1.9, z: -3.55, w: 1.7, h: 0.9, bg: "#e3f2fd", fg: "#1565c0", text: "DAYS WITHOUT\nPANICKING\n4,816" },
         people: [["yossi", "npcMan", { x: 1.2, z: -1.6, ry: 0 }, { name: "Yossi", colors: { Top: "#ff8f00", Bottom: "#263238", Hair: "#3e2723" } }],
             ["dispatch", "npcWoman", { x: 3.9, z: -2.0, ry: -Math.PI / 2 }, { name: "Malky (dispatch)", pose: { sit: true }, colors: { Top: "#1565c0", Hair: "#5d4037" }, faceLulu: false, collide: false }]],
@@ -135,7 +136,7 @@ const ROOMS = {
         board: { x: 3.5, y: 1.75, z: -3.4, w: 1.6, h: 0.9, bg: "#0d47a1", fg: "#ffffff", text: "JUDGE PFEFFER\n(you're on mute)" },
         desk: "dot",
         people: [["dot", "copPerson", { x: 0.5, z: -2.8, ry: 0 }, { name: "Officer Dot" }],
-            ["trucker", "npcMan", { x: -3.9, z: -2.6, ry: Math.PI / 2 }, { name: "Big Moe (a trucker)", pose: { sit: true }, y: 0.5, colors: { Top: "#c62828", Bottom: "#1a237e", Hair: "#5d4037" }, faceLulu: false, collide: false }]],
+            ["trucker", "npcMan", { x: -3.62, z: -2.9, ry: Math.PI / 2 }, { name: "Big Moe (a trucker)", pose: { sit: true }, y: 0.05, colors: { Top: "#c62828", Bottom: "#1a237e", Hair: "#5d4037" }, faceLulu: false, collide: false }]],
         cols: [[-1.1, 2.1, -2.3, -1.3], [-5, -2.9, -3.6, -1.1]],
         hots: [
             { id: "dot", x: 0.5, z: -0.6, who: "dot", label: "⚖️ Talk to Officer Dot", emoji: "⚖️", color: "#37474f", lines: [

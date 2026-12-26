@@ -6,6 +6,7 @@
 // of the shared wallet and is discharged back onto the road. Every visit
 // punches the shared ER frequent-flyer card (save.erVisits).
 //   ctx.er.admit(reason)   reason: "crash" | "knockout" | anything
+import { overShoulder, upright } from "../../core/frame.js";
 import { ctx, on, emit, registerState, setState, pick, rand, css } from "../../core/ctx.js";
 import { registerModels } from "../../models.js";
 import { makeSet, makeRoom, textPlane } from "../../core/sets.js";
@@ -245,6 +246,7 @@ registerState("cameosAmbulance", {
         const tgt = amb.obj ? amb.obj.position : car.pos;
         amb.cam.from.set(a.x, 1.5, a.z);
         amb.cam.look.set((car.pos.x + tgt.x) / 2, 1.2, (car.pos.z + tgt.z) / 2);
+        if (upright(ctx.camera) && amb.obj) overShoulder(car.pos, tgt, amb.cam.from, amb.cam.look, { back: 6.5, up: 3.5, turn: 0.3 });
         ctx.cam.cinematic(amb.cam.from, amb.cam.look, dt, 2, 48);
         return true;
     },
@@ -412,10 +414,10 @@ function setupCast(e) {
     e.lulu = bedLulu(); set.add(e.lulu.obj); e.cast.push(e.lulu.obj);
     e.tammy = spawnPerson(models.cameos_tammy ? "cameos_tammy" : "npcWoman");
     e.tammy.obj.position.set(-1.12, 0, -1.55); e.tammy.obj.rotation.y = Math.PI / 2;
-    set.add(e.tammy.obj); e.cast.push(e.tammy.obj);
+    set.add(e.tammy.obj); e.cast.push(e.tammy.obj); TAMMY.person = e.tammy;
     e.doc = spawnPerson(models.cameos_doctor ? "cameos_doctor" : "npcMan");
     e.doc.obj.position.set(1.2, 0, -1.35); e.doc.obj.rotation.y = -Math.PI / 2;
-    set.add(e.doc.obj); e.cast.push(e.doc.obj);
+    set.add(e.doc.obj); e.cast.push(e.doc.obj); DOC.person = e.doc;          // (named: guessed, Tammy's lines came with the doctor's face)
     updateChips(e);
 }
 function updateChips(e) {
@@ -489,7 +491,7 @@ async function runER(e) {
         const t0 = ctx.time;
         while (alive() && !vis.arrived && ctx.time - t0 < 3) await wait(0.05);
         vis.talking = true;
-        await say(v.c.who, v.text, { emoji: v.c.emoji, color: v.c.color });
+        await say(v.c.who, v.text, { emoji: v.c.emoji, color: v.c.color, person: vis.p || undefined, noPerson: !vis.p });
         vis.talking = false;
         if (e.visit.length > 1 && v !== e.visit[e.visit.length - 1]) { vis.obj.position.x += 0.9; vis.obj.position.z += 0.7; }
     }
