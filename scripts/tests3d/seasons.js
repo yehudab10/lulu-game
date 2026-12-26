@@ -389,6 +389,8 @@ module.exports = {
       await season("sukkos");
       const ms = (await items("sukkah")).filter(i => i.set === "town");
       t.check("midwood: sukkahs in the front yards", ms.length >= 8, String(ms.length));
+      const shade = await g(`ctx.seasons.debug.items("sukkah").filter(i => i.set === "town" && !(i.y > 0.5) && ctx.town.treeAt(i.x, i.z, 2.6)).length`);
+      t.check("midwood: none of them stands under a tree", shade === 0, String(shade));
       await noon();
       if (ms[2]) await look(ms[2].x + 8, ms[2].z + 8, ms[2].x, ms[2].z, 3.6, 1.2);
       await t.frames(8);

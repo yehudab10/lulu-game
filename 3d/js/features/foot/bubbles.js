@@ -123,10 +123,14 @@ function news() {
     if (clock - newsAt < 0.2 && clock >= newsAt) return newsR;
     newsAt = clock; newsR = [];
     for (const e of document.querySelectorAll("#toasts .toast")) { const r = e.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0) newsR.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); }
+    // (…and the banner: the stars round her head twinkled through "BACK ON YOUR FEET")
+    { const e = document.getElementById("banner"), r = e && e.getBoundingClientRect(); if (r && r.height > 0 && r.bottom > 0 && +getComputedStyle(e).opacity > 0.1) newsR.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); }
     return newsR.sort((a, b) => a.t - b.t);
 }
 
 let frame = 0;
+/** A line the calm budget keeps off the screen: it takes no room either (nobody sees it, and it pushed the others about). */
+const quiet = b => b.el.classList.contains("calm-off");
 /** Call every frame from the state that owns the camera. */
 export function updateBubbles(dt, camera) {
     clock += dt; frame++;
@@ -165,33 +169,55 @@ export function updateBubbles(dt, camera) {
         const C = b.float ? chase() : null, topC = C && x + hw > C.l - 6 && x - hw < C.r + 6 ? C.b + 8 + bh : 60;
         let sy = Math.max(60, top, topC, (-_v.y * 0.5 + 0.5) * H);
         if (b.float) for (const T of news()) if (x + hw > T.l - 4 && x - hw < T.r + 4 && sy > T.t - 2 && sy - bh < T.b + 2) sy = T.b + 6 + bh;
+        // (two rising words at the same spot: "BONK!" lay across "A cop's after you, RUN!", neither could be read. The older one makes room: above the newer, or under it when the news / the chase panel is up there)
+        if (b.float) {
+            let go = 0;
+            for (let j = live.length - 1; j > i; j--) {
+                const o = live[j];
+                if (!o.float || o.pf !== frame || quiet(o) || Math.abs(o.px - x) > o.phw + hw + 4) continue;
+                if (o.py > sy + go - bh - 2 && o.py - o.pbh < sy + go + 2) { const up = o.py - o.pbh - 4, lim = Math.max(60, top, topC, ...news().filter(T => x + hw > T.l - 4 && x - hw < T.r + 4).map(T => T.b + 6 + bh)); go = (up >= lim ? up : o.py + bh + 4) - sy; }
+            }
+            b.up = b.up == null ? go : b.up + (go - b.up) * Math.min(1, dt * 12);
+            sy += b.up; b.px = x; b.py = sy; b.phw = hw; b.pbh = bh; b.pf = frame;
+        }
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
         //  objective line, over the ✋ prompt and the thumbs' buttons. A rising "+1" floater is not a bubble: left alone.)
         const sp = b.float ? null : bubbleSpot(x, sy, hw * 2, bh, 8);
         // (two people talking side by side: the older line moves up over the newer one, it never lies half under it — ci/glowup2)
         let y0 = sp ? sp.y : sy;
         if (!b.float) {
-            const bx = sp ? sp.x : x; let up = 0;
+            const bx = sp ? sp.x : x; let up = 0, aside = 0, hit = null;
             for (let pass = 0, moved = true; moved && pass < 4; pass++) {          // (clear of one, it may meet the next)
                 moved = false;
                 for (let j = live.length - 1; j > i; j--) {
                     const o = live[j];
-                    if (o.float || o.pf !== frame || Math.abs(o.px - bx) > o.phw + hw + 4) continue;
-                    if (o.py > y0 - up - bh - 6 && o.py - o.pbh < y0 - up + 6) { up = y0 - (o.py - o.pbh - 8); moved = true; }
+                    if (o.float || o.pf !== frame || quiet(o) || o.lost || Math.abs(o.px - bx) > o.phw + hw + 4) continue;
+                    if (o.py > y0 - up - bh - 6 && o.py - o.pbh < y0 - up + 6) { up = y0 - (o.py - o.pbh - 8); moved = true; hit = o; }
                 }
             }
-            if (y0 - up - bh < 50) up = 0;          // (no room up there: as it was)
+            // (a banner, a sign, the hearts or the edge is up there: beside the newer lines, wherever there's room. It lay across "ROBBERY FOILED! +180")
+            let lost = false;
+            if (up > 0 && hit && sp && (y0 - up - bh < 50 || bubbleSpot(bx, y0 - up, hw * 2, bh, 8).y > y0 - up + 2)) {
+                const newer = live.filter((o, j) => j > i && !o.float && o.pf === frame && !quiet(o) && !o.lost), low = q => bubbleSpot(q, y0, hw * 2, bh, 8).y;
+                const free = q => { if (q - hw <= 8 || q + hw >= W - 8) return false; const v = low(q); return Math.abs(v - y0) < 26 && !newer.some(o => Math.abs(o.px - q) < o.phw + hw + 2 && o.py > v - bh - 4 && o.py - o.pbh < v + 4); };
+                const to = newer.flatMap(o => [o.px - o.phw - hw - 6, o.px + o.phw + hw + 6]).filter(free).sort((p, q) => Math.abs(p - bx) - Math.abs(q - bx))[0];
+                if (to != null) { aside = to - bx; up = y0 - low(to); }          // (a little lower there when the 📱 is just over it)
+                else if (y0 - up - bh < 50) { up = 0; lost = true; }          // (no room anywhere: it waits unseen till the newer one is gone, half a line under another reads as neither)
+            }
+            if (lost !== !!b.lost) { b.lost = lost; b.el.style.visibility = lost ? "hidden" : ""; }
+            b.aside = b.aside == null ? aside : b.aside + (aside - b.aside) * Math.min(1, dt * 12);
+            if (Math.abs(b.aside - aside) < 0.5) b.aside = aside;
             b.up = b.up == null ? up : b.up + (up - b.up) * Math.min(1, dt * 12);
             if (Math.abs(b.up - up) < 0.5) b.up = up;
-            y0 -= b.up; b.px = bx; b.py = y0; b.phw = hw; b.pbh = bh; b.pf = frame;
+            y0 -= b.up; b.px = bx + b.aside; b.py = y0; b.phw = hw; b.pbh = bh; b.pf = frame;
         }
         const by = y0, under = !!sp && by - bh > (-_v.y * 0.5 + 0.5) * H - 2;     // (its top below the speaker's point)
         if (under !== !!b.under) { b.under = under; b.el.classList.toggle("under", under); }
         // (ci/polish5 — the tail points AT the speaker: a bubble kept on screen at a corner / an edge, or slid off the HUD,
         //  sits beside them, so its tail slides along its edge to their point — never past the rounded corners)
-        const tx = tailShift((_v.x * 0.5 + 0.5) * W - (sp ? sp.x : x), hw);
+        const X = (sp ? sp.x : x) + (b.aside || 0), tx = tailShift((_v.x * 0.5 + 0.5) * W - X, hw);
         if (tx !== b.tx) { b.tx = tx; b.el.style.setProperty("--tx", tx + "px"); }
         // (under: the tail is on the top edge, so the bubble sits a tail's height lower to keep it off the speaker)
-        b.el.style.transform = `translate(${(sp ? sp.x : x).toFixed(1)}px, ${(by + (under ? 8 : 0)).toFixed(1)}px) translate(-50%, -100%)`;
+        b.el.style.transform = `translate(${X.toFixed(1)}px, ${(by + (under ? 8 : 0)).toFixed(1)}px) translate(-50%, -100%)`;
     }
 }
