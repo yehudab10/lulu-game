@@ -447,7 +447,7 @@ async function runSalon(S) {
     S.phase = 2;
     let style = null, color = null;
     while (salon === S && !color) {
-        caption("💇‍♂️ And zee SILHOUETTE, darling?", "pink");
+        clearCaptions();          // (the card says it: the caption with the same words lay across the card's title on a sideways phone)
         const cur = Math.max(0, SALON_STYLES.findIndex(x => x.style === S.style));
         const si = await panel(`<h2>💇 Chez Fabio</h2><p>And zee <b>SILHOUETTE</b>, darling?</p><p class="fine">${glyph("move")} preview on Lulu · ${glyph("confirm")} pick</p>`,
             SALON_STYLES.map(st => ({ label: `${st.icon} ${st.label}`, cls: "pink" })).concat({ label: "‹ Not today", cls: "alt" }),
