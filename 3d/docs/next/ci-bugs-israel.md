@@ -77,10 +77,13 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 59. **The writing on the road lay upside down for the driver**: TOLL AHEAD, SLOW, SCHOOL, R X R, the arrows before the toll (they pointed back at her) and START on the parking lots, the yellow chevrons before every jump ramp. (`roadevents/common.js › roadPaint`, `parking/course.js`, `play/spots.js`; tests `roadevents`, `play`)
 60. "MASTER PARKER … ★ 24 ·" left its dot hanging: the amount after it has a box of its own. (`hud.js › paintToast`)
 61. **An ambulance behind her stopped car could stand there for 45 seconds**: it pulled out right in front of an oncoming bus, the two stood nose to nose, and it came back in through her car; or the bus waited at its line for the crossing the ambulance stood in. (`community/fleet.js › goAi`, `town/cars.js › boxBusy`; test `community`)
+62. **Words cut off at the edge of their sign**: "(the oven, not the pizza)", "PRIVATE BANKING · BY APPOINTMENT", "ELEVATOR · FLOORS 1–4 · STAFF", "TOMORROW: ALSO MEATLOAF", "MR. SHTICK — KNOCK FIRST", DOWNSTAIRS at Fayge's, the bus stop's small print, the coach's side, the casino's banner, MINOR and JACKPOT on the babka tower. (`interiors/fx.js › drawLines` and five more; test `silentline`)
 
-55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down.
+55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
 How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
+
+Reported, not mine to fix: the taillights of the van, the town minivan and Chaverim's van stand in the middle of the car (`3d/blender/lib_car.py › end_y`; to `ci/glowup6`, 26 Dec 10:20).
 
 ## Feature by feature (played how · found)
 | feature | played | found |
