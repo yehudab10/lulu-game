@@ -105,6 +105,7 @@ presses anything at the wrong moment, and the game's own test stories played aga
 95. A protest's chant on a phone held sideways lay on the ✋ she claps with (`cityhall/protest.js`; `cityhall5` at four sizes, with the longest words).
 96. The city bus, still standing at the stop she got on at: the big ✋ said HOP OFF and did nothing until it drove. It lets her off there too (`useit/busstop.js`; check in `useitbus`).
 97. On the street: "✋ HAIL RIDE" (and what she was walking up to) stayed written until the car had stopped, its button long gone (`foot/index.js`; check in `foot`).
+98. Controller and keyboard: ○ / Esc did nothing on a bench, a bus stop, a swing or the see-saw, while it gets her up from every seat indoors. It does outdoors too (`useit/index.js`, `useit/play.js`; check in `useit`).
 Also played with a real finger: holding ✋ at a prank in town (the button goes away under the finger, the hold counts): fine, new test `tampertouch`.
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
