@@ -20,7 +20,8 @@ export const AT = {
     door: { x: -1.7, z: -5.4 }, inYaw: -0.4, inYawUp: -1.0,      // (upright the lens is narrow: she comes in turned further toward the counter + its sign)
     registrar: { x: -5.25, z: -3.9, ry: Math.PI / 2 }, counter: { x: -3.55, z: -3.9 },
     seat: { x: -1.5, z: 0.2 }, aisle: { x: -0.55, z: 0.2 },
-    rows: [2.0, 0.2, -1.6], cols: [-3.9, -2.7, -1.5, 1.5, 2.7, 3.9],
+    rows: [2.0, 0.2, -1.3],          // (the last one: room behind it for her to walk to the Learning Lab's gate, Mrs. Adler and her job)
+    cols: [-3.9, -2.7, -1.5, 1.5, 2.7, 3.9],
     // the classmates' seats (row index, column index) — Mendy in the front row by the aisle
     mates: [[0, 3], [0, 1], [0, 5], [1, 0], [1, 4], [2, 3], [2, 1]],
     prof: { x: 2.7, z: 4.95, ry: Math.PI }, lectern: { x: 3.55, z: 4.55 },

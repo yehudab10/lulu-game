@@ -54,6 +54,12 @@ that doesn't exist in the running game, events nobody sends.
 46. **Paid, and called away in the middle of the answer: the coins were gone and nothing was hers.** Looked for in every feature; put right where it is real money: the dean's gift (up to 12,000) and his second building (5,000), the evening at Tushla's lot (2,500; also lost by any reload that evening, now her name stays on the list until the drive), the two agents (paid, and the file stayed open), the votes on the boardwalk, the landlady's answers, the spoons; and the errand in Saadia's chair, where it was her PAY that got lost. Left: things of 60 coins and less. Tests `richcrimecousin`, `roadstereve`; the others by reading, their own tests run.
 47. **Coins without end at the house called Seconds.** Her own evening upstairs pays (up to 1,800), then Mr. Swain says two lines, and only then was the evening over. The app shut on those lines: he let her back in, and paid again, as often as she liked; and a knock at the door could be shut away the same way. How it ends is settled once now, the takings too. Test `hungryup` (without the fix 1,800 for 900). Searched for in every feature with a script, the hits read: nowhere else.
 48. **The auction of what the late Lulu left: called away in the middle, the sold things were gone and her half of the money too.** Her part was only counted at the last hammer. It is remembered lot by lot now, and comes after her. Test `latelulu` (without the fix 0 for 540).
+49. **The sem's graduation, a gift handed over, the shelf of imported things: taken out of the room in the middle (the police, the title), and it was shut until the game was started again;** and the graduation hoodie never came. Test `purpose3` (four checks red without the fix).
+50. **A whole career nobody could walk to: Mrs. Adler in the Kollege's Learning Lab** (the shifts, the big exam, the job). The way to her gate was 42 cm wide between the last bench and the fence, and Lulu needs 64. The last row stands 30 cm further forward. Test `careerskollege`.
+51. **The DMV: the photo camera stood in the only opening to the test desks and the eye chart.** It takes up what it is now, not half a metre. Test `dmv`.
+52. **The Exchange: at the foot of the gallery's stairs nothing happened;** ✋ was offered only from behind the side wall, and somebody up on the gallery was in her way down on the floor. Test `wallst`.
+    49 to 52 come from two searches through everything: places that wait for something that never comes, and a walk (flood fill, `scripts/lib/reach.js`) from the door to every ✋ of 104 rooms. The rest of those rooms: every ✋ can be walked to. A third search played every ✋ of the same rooms, went out the moment coins came, back in, and once more after a reload: nothing paid twice; no "undefined", no {name} left open in any text or sign.
+    For the owner to decide, not changed: on Shabbos City Hall, the DMV, the court and the Kollege are open and take coins (shops, the bank and offices are shut).
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -105,7 +111,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | cardoors |  |  |
 | careers |  |  |
 | cars | 25 Dec: every borrowed body and every car she can buy, through her eyes | black wall in closed cars |
-| casino |  |  |
+| casino | 26 Dec: every ✋ with three answers, left and back in, reload | nothing wrong |
 | chopper |  |  |
 | cinema |  |  |
 | cityhall | 25 Dec: every ✋ inside, three times with other answers | nothing wrong |
@@ -124,7 +130,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | decor | 26 Dec, 390x844, her own home with a rich save: every ✋, couch bought by finger, walls, bed, the stash | nothing wrong (29 at the door) |
 | dina | 26 Dec: a random finger through the bus, the race home, her room, stickers, nap, 390x844 and 844x390 | nothing wrong |
 | dinner |  |  |
-| dmv |  |  |
+| dmv | 26 Dec: every ✋ walked to; Shabbos | 51 |
 | drlulu | 25 Dec: test and the locked door on Shabbos | chair went on listening |
 | dualsense |  |  |
 | earn |  |  |
@@ -209,7 +215,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | playershops | 26 Dec, 390x844: the lease at the landlord's, every shelf, stocking, price, the oven by finger, orders shut on Shabbos, the title while baking | 26, 27 |
 | power |  |  |
 | props | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
-| purpose |  |  |
+| purpose | 26 Dec: the graduation cut off on the way and after it; gifts and the shelf read | 49 |
 | qtrain |  |  |
 | react | 25 + 26 Dec: on all the time while random players walked both towns (some 20 runs of 10 to 20 minutes, day and night, every picture that looked odd opened) | nothing wrong |
 | realestate | 25 Dec: bought, walked in, sold from inside (by code); realtor by random players | nothing wrong |
@@ -249,7 +255,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | usables |  |  |
 | useit |  |  |
 | vanish | 25 + 26 Dec, 390x844, by finger from the collar to the pay: frightening him, the flat, the photograph, a reload before the money | slice 1: the bar stayed |
-| wallst |  |  |
+| wallst | 26 Dec: every ✋ walked to | 52 |
 | weave |  |  |
 | whatsnew |  |  |
 | works |  |  |
