@@ -5,8 +5,8 @@
 //  site/ the place, the rocket, its people, the launch seen from the ground, the booster · orbit/ the ride, Earth, floating, the station, coming home · ways/ how she gets a seat · after/ what it changes
 //
 //  ctx.space = { on, live(), frame(), clock, site, ride, ways, after, S, debug }
-//  events: space:launch { n, t0, end, crewed } · space:zero { … } · space:scrub { why } · space:booster { end } · space:board { way, role } · space:orbit · space:window { s } · space:walk { how } ·
-//          space:job { grade } · space:home { way, role, how, saw, grade, secs } · space:way { id, step }
+//  events: the pad: space:launch · zero · booster · scrub · book · site · enter · inside · souvenir; her: space:way { id, step } · board · up · orbit · window { s } · walk { on } ·
+//          job { grade } · home { way, role, how, saw, grade, secs }. (part: a part of it has arrived)
 //  US only (ctx.region), never in Dina's mode, shut on Shabbos and Yom Tov and the afternoon before.
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx } from "../../core/ctx.js";

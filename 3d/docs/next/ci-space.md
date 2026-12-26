@@ -107,6 +107,7 @@ a black-sky light with hard shadows. Risks: length (keep the way there under 60 
 2026-12-25: skeleton, rules and contracts; switch OFF.
 2026-12-25, slice 2: A's site, rocket and launch and C's job (broom → captain) merged; switch OFF. Crooked pay follows golden rule 5 (careful ahead, careless about even, greedy loses). D has started (`ci/space-d`).
 2026-12-25, today: all four parts are finished and merged on `ci/space` (A the place and the launch · B the ride, Earth, the station, the way home · C the job, rich, powerful, crooked · D what it changes, friends, sound); switch OFF. The first trip in the test takes about six minutes with everything done up there. Section 3's numbers are the plan; what is true now is in the code and in ARCHITECTURE › SCHLEP-X. The papers for the day the switch goes on are written; the note for ✨ What's new waits as the last commit of `ci/space-d`.
+2026-12-26: **LIVE, switch ON** (`?space=0` off). Played through by keys alone from the highway to space and home (`spaceplayer`): that found the six named people invisible to whoever drove up (`folk.js` › `ours`), and a lift that said nothing while a rocket was out (`spacelift`). The place is lighter on LOW and drawn in nine areas.
 
 **Known and left**
 - **No real phone.** Every number in the notes comes from software drawing on a shared machine. Nobody has held a phone through a launch or a ride.
