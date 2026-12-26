@@ -347,14 +347,14 @@ async function viewing(rec) {
             sc.rel = p; sc.t = 0;
         }
         const v = valueOf(rec);
-        await say(R.name, pick(VIEWING.hello), { emoji: R.emoji });
-        for (const l of pitch(rec).slice(0, 3)) { if (sc.done) break; await say(R.name, l, { emoji: R.emoji }); }
+        await say(R.name, pick(VIEWING.hello), { emoji: R.emoji, person: sc.rel });
+        for (const l of pitch(rec).slice(0, 3)) { if (sc.done) break; await say(R.name, l, { emoji: R.emoji, person: sc.rel }); }
         while (!sc.done) {
-            const i = await choose(R.name, `${rec.address} — ${rec.label}. ${fmt(v)} coins.${ctx.perks && ctx.perks.homeLine ? " " + ctx.perks.homeLine() : ""}`, ["🏠 Look inside", `💰 Buy it — ${fmt(v)} 💰`, "🏦 A mortgage?", "✖ Not today"], { emoji: R.emoji });
+            const i = await choose(R.name, `${rec.address} — ${rec.label}. ${fmt(v)} coins.${ctx.perks && ctx.perks.homeLine ? " " + ctx.perks.homeLine() : ""}`, ["🏠 Look inside", `💰 Buy it — ${fmt(v)} 💰`, "🏦 A mortgage?", "✖ Not today"], { emoji: R.emoji, person: sc.rel });
             if (i === 0) { into = true; break; }
             if (i === 1) { if (await buy(rec, { realtor: R })) break; continue; }
-            if (i === 2) { await say(R.name, mortgageLine(rec), { emoji: R.emoji }); continue; }
-            await say(R.name, pick(["Think about it! But not too long. My cousin's VERY interested. (He has no money.)", "Sleep on it! On a mattress. In THIS house. Ideally.", "No pressure! (Pressure.)"]), { emoji: R.emoji });
+            if (i === 2) { await say(R.name, mortgageLine(rec), { emoji: R.emoji, person: sc.rel }); continue; }
+            await say(R.name, pick(["Think about it! But not too long. My cousin's VERY interested. (He has no money.)", "Sleep on it! On a mattress. In THIS house. Ideally.", "No pressure! (Pressure.)"]), { emoji: R.emoji, person: sc.rel });
             break;
         }
     } catch (e) { console.error("[realestate] viewing", e); }

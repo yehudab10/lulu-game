@@ -532,7 +532,7 @@ export const WRONG_ADDRESS = {
         packed: "They ran out of samples. The protest is… out to lunch." },
     chant: ["WHAT DO WE WANT?", "{CHANT}", "WHEN DO WE WANT IT?", "LUNCH!"],
     chantEnd: { great: ["…honestly? Same.", "The crowd is chanting for lunch now.", "She's right. {CHANT}"], ok: ["Half the crowd joins in. The other half is ordering.", "A slow clap. From the counter-protest."], bad: ["Nobody knows the words. Including her.", "The livestreamer got it. Mom liked it."] },
-    opts: ["📢 Start your own chant", "💬 Talk to someone", "📢 What's this about?", "🛒 Buy {ITEM} ({PRICE} coins)", "📸 Take a picture", "🚶‍♀️ Walk on"],
+    opts: ["📢 Start your own chant", "💬 Talk to someone", "📢 What's this about?", "🛒 Buy {ITEM} · {PRICE} 💰", "📸 Take a picture", "🚶‍♀️ Walk on"],
     honk: ["*eye roll*", "Was that a honk FOR us or AT us?", "*sighs in clipboard*"],
     spot: "🪧 THE… PROTEST?", counterSpot: "🥨 THE COUNTER-PROTEST",
 };

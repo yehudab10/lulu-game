@@ -47,6 +47,20 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 40 | Story, upright phone: Heshy and Avigail talk to her at the roadside and nobody saw them: both stood off the sides of the picture | over her shoulder: she, they and Avigail's smoking car are in it (`journey/story.js`; check in `journey`) |
 | 41 | Story: Ima's and Avigail's lines beside her car ran off the edge of an upright screen ("Two hands on the") | the bubble slides over so the line is whole (`journey/story.js`) |
 | 42 | Driving a borrowed police car she pulls somebody over, and the car she stopped was never in the picture: the scene looked backwards, at nothing | from behind her cruiser on to the car in front (`law/bust.js`; check in `rides`, upright and sideways) |
+| 43 | "The Parking Challenge is at the the Oy Vey-sis rest area" | "at the Oy Vey-sis" (`parking/index.js`) |
+| 44 | A wreck's scene on an upright phone (a third of all wrecks): the furious driver stood on the very edge, his line cut in half, and she wasn't in the picture; the ambulance came up unseen | over her shoulder: she, he, his whole line, the ambulance (`core/frame.js`, `cameos/crash.js`, `er.js`; check in `cameos`) |
+| 45 | In the emergency room Nurse Tammy's lines came with the doctor's face and the doctor's with a strange woman's | everybody's own face (`cameos/er.js`; check in `cameos`) |
+| 46 | Officer Krupnik and Velvel at the roadside, upright phone: off the side of the picture | the money hunter fixed the same thing first (`underworld/deal.js`): theirs is kept, mine taken out |
+| 47 | The little portrait beside the words: her own speech bubble was in it, a white sheet across her face (any room) | bubbles are left out (`core/portrait.js`; check in `clothes`, red before) |
+| 48 | On the street Shloime, Toby and Fayge spoke with the face of whoever walked past, a baby's too | a passer-by's face is no longer guessed in a crowd: a drawing instead (`core/portrait.js`; check in `family`) |
+| 49 | Blending in with the school line on an upright phone: only the girls in the picture, Lulu off the edge | she is in it (`community/by.js`; check in `community`) |
+| 50 | Viewing a house: Lulu and the realtor stood on both sides of the tree at the kerb, the camera looked at the tree | the realtor comes to her side of it and the lens looks for a clear place (`realestate/index.js`; check in `realestate`, red before) |
+| 51 | A patient in bed talked with a picture of the blanket | their face, from above (`core/portrait.js`) |
+| 52 | Under a dark evening sky the face beside the words was a black square | its own little lamp there too (`core/portrait.js`) |
+| 53 | "The file" and lines nobody says (signs, phones) came with the face of whoever stood near; the realtor and a promotion too | none, or the right one (`portrait.js`, `corporate`, `careers/engine.js`, `realestate`) |
+| 54 | "Buy a pickle (1 coins)" | "Buy a pickle · 1" with the coin (`cityhall/data.js`) |
+| 55 | Out of the airport hotel in the morning: one flat grey screen, no Lulu, until she was walked away blind (the lens stood inside the leaning glass front) | she stands on the carpet, the lens stops at the glass (`hotel/index.js`, `airport/index.js`; check in `hotelwake`, red before) |
+| 56 | Avigail's wedding, narrow phone: "(bestie seating)" ran under the pause button | on its own line (`foot/wedding.js`; by eye not yet) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
