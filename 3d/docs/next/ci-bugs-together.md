@@ -109,7 +109,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 
 ## Tests
 
-- 26-12, 18:08–19:22: the leader's line dropping every 11 s in 79 files with two or three players (before only the guests' line did). It found #92–#101. Reds left over were the test's own press or measurement falling into a drop.
+- 26-12, 18:08–19:22: the leader's line dropping every 11 s in 77 files with two or three players (before only the guests' line did). It found #92–#101. Reds left over were the test's own press or measurement falling into a drop.
 - The shared clock through 8 changes of leader: never more than 5 ms apart.
 
 26-12, 12:35 to 14:30 UTC, on 25828ba9: **every test with two or more players (169 files; `space` left out)**, four side by side. Red: `careersshare` (the child kneels on the rug since today,
