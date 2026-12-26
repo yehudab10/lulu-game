@@ -61,6 +61,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 
 42. **Mr. Klinger, who rings the bell at the Exchange, was never in the picture** while she talked with him: he stands on a balcony above it. The picture goes up to him now, upright and sideways, and comes back. Check in `wallst`.
 
+43. **"When's the viort?"** (twice): a vort. The only slip a spell check over all the game's words found.
+44. Tests that were wrong, not the game: `stocks` counted nine companies at the Exchange; since SCHLEP-X there are ten, and all ten fit on the board. It was red on main.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -80,8 +83,10 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - A linter and a type checker over all of `3d/js`: no name that isn't defined, no function missing from another module, no text asked for that no list has. The one real slip they showed is no. 37.
 - Read for the whole game, nothing wrong: 69 questions that cost something, closed without an answer (nothing is bought); 11 lists whose rows change (each row does what it says); things counted per frame instead of per second; moments saved by the clock that restarts with every reload.
 - `ctx.chopper.addPad` (the H on the yacht's roof) is asked for by the yacht and doesn't exist: the helicopter can't land there. Unfinished work, not a bug of this hunt.
-- The clock-sensitive tests of the city, the money and Israel run again on a phone set to Jerusalem (they always ran on London time): see the last hand-over for the count.
+- 93 clock-sensitive test files of the city, the money and Israel, run on a phone set to Jerusalem (they always ran on London time): 92 green, the one red was no. 44.
 - By the real clock on purpose, left as it is: "Go to bed" or "Take a nap" at her own bed, the guests at her door in the evening, the farmers' market (Sundays 8 to 3).
+- The directions people give ("the Dent, on Avenue L"), compared with the street the place stands on: all true in Midwood.
+- Code that a phone other than the newest can't run (Safari's gaps, dates written its way): none found by reading. Not tried on a real older iPhone.
 
 ## Every feature
 
