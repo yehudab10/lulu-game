@@ -80,6 +80,8 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 73 | …a wholesale box another shop had already bought could still be taken back, or went on offer a second time | the same (`playershops/room.js › wsOffer, wsTakeBack`) | `playershopsworld` (red, then green) |
 | 74 | …a price she changed never reached the customers; and what she put on a shelf could be the wrong box if something sold while she was choosing | the change was not sent (`room.js`); the box was found by its old place in the row | read, not played |
 | 75 | On a slow line: a house she had just bought (7,400 coins) was "seized and gone" at once, and one she had just let go was hers again, to sell a second time | the regular hello was answered from before the change (`realestate/server.js › changedAt`) | `realestateworld` (red, then green) |
+| 76 | The exchange (players' companies): the line dropped just as an order went through: she had 200 shares and had not paid; or she had sold them, or collected her money, and got nothing | the relay answers a repeated request with its first answer, but the game never repeated one (`ipo/net.js › write`: the same number, up to 3 times) | `ipomp` (red, then green) |
+| 77 | …the same with a wholesale box of her own: on offer and still in her back room | `playershops/server.js › wsell` looks whether the list got there | `playershopsworld` |
 
 ## Suspicions, not a bug or not reproduced
 - Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.
