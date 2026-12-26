@@ -2692,6 +2692,10 @@ in a box, so no AI. Friends: on the highway the party's road-frame netcode; in a
 corner never snaps; a frame / zone change bumps the respawn counter (friends poof instead of sliding); friends in
 another zone are hidden (`show(p)`), the 👯 app says where they are and **🚀 warps** you there. My extras ride in `d.x`
 (`{z: zone, ex: exit s}`), town coin pickups reuse the party's `"k"` broadcast (`"c-1:i"`, chunk −1 = the town).
+🔁 **Laps** (`party/laps.js`; tests `partylaps`, `friendslaps`): the road is a loop, but every lap (and its copy of a town) lies
+~15 km further on in a screen's world, and each friend's own run is on its own lap. Whatever a friend sends is moved onto MY lap as it comes in
+(`net.js › onMyLap`), so readers of a peer (`p.samples`, `p.x`, `party:bc`, host events, `A.g`) never think about laps. **A new extra / broadcast / event that
+carries world x, z or a road metre goes into the tables at the top of `laps.js`** (or is sent in the town's local metres).
 **Games** (`games.js`): the host owns `A.g` (a plain object in the activity state: the whole truth in every host
 snapshot); screens claim only what they saw (reliable events `owg` start · `owf` finish · `owb` bust · `owd` delivered
 · `owk` kugel pass · `owp` snap) and the host validates against `g` (game number, holder, head start…). Solo, the
