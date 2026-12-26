@@ -55,6 +55,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
     morning of Yom Tov. It says "opens after Shabbos" / "after Yom Tov", or the true next day (`storefronts/hours.js › nextOpen`; check in `storefronts`).
 36. **The suitcase trade's "all 5 · 400 💰"** left out the better price of an order the buyer had given her: it paid more than it said (`trade/index.js › quote`;
     check in `tradefarm`).
+37. **The daily streak was lost without missing a day**: its day turned at midnight in London, 7 in the evening in New York. Monday before supper and Tuesday after
+    it counted as a missed day, and the badge for seven days began again. It goes by her own midnight now; the classic game shares the count and got the same line
+    (`meta/progress.js › dayNum, streakOn`; check in `meta`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
