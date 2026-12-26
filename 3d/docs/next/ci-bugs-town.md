@@ -92,7 +92,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | deadsea |  |  |
 | dealers |  |  |
 | decor |  |  |
-| dina |  |  |
+| dina | 26 Dec: a random finger through the bus, the race home, her room, stickers, nap, 390x844 and 844x390 | nothing wrong |
 | dinner |  |  |
 | dmv |  |  |
 | drlulu |  |  |
@@ -190,29 +190,29 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | rides |  |  |
 | roadevents |  |  |
 | roadster |  |  |
-| robbery |  |  |
+| robbery | 25 Dec: the pizza till cut off by the title; the makolet's till, the rest by the ✋ tours | every robbery dead after a cut-off job |
 | roll |  |  |
-| route |  |  |
+| route | 25 Dec: Mottel's menu (seen by a random player) | cases said "0 each" |
 | ruckus | 25 Dec: only through its test, plus reading | test lost a race, fixed |
 | scandal |  |  |
 | seasons | 25 Dec: Friday night and Shabbos noon, door by door | five places open on Shabbos: asked |
 | secretary |  |  |
 | secrets |  |  |
 | sem | 25 Dec: every ✋ inside, three times with other answers, both buildings | nothing wrong |
-| shabbos |  |  |
+| shabbos | 25 Dec: Shabbos coming in with a price card open and in a test car | five stores were open |
 | sherut |  |  |
 | shops | 25 Dec: bakery left in the middle of every ✋, pizza in and out by day and night | nothing wrong |
 | shul | 25 Dec: left in the middle of every ✋ | nothing wrong |
 | soldiers |  |  |
 | stocks |  |  |
-| storefronts |  |  |
+| storefronts | 25 Dec: every front door in both towns, cut off by leaving, the title, an arrest; day and night | nothing new |
 | streets |  |  |
 | subway |  |  |
 | tamper |  |  |
 | telaviv |  |  |
 | timessq |  |  |
 | together |  |  |
-| town |  |  |
+| town | 25 Dec: random players in both towns, day and night, upright, sideways, desktop | scenes on foot lost the town |
 | trade |  |  |
 | underworld |  |  |
 | unstuck |  |  |
