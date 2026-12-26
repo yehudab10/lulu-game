@@ -438,6 +438,10 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
     // never a ghost: a lens the walls hold closer than `far` rises (≤ `rise` m, under the ceiling) and looks down instead of
     // fading her — the fade is for furniture and walls, never the player (the coordinator: every room, upright first)
     rise: 1.4, riseK: 0.75, wide: 18, port: 0.76,
+    // PINNED (`steps` stay empty: turning while she steers moved the door from under the stick, ci/camfix): she walked at the lens until
+    // it stood at the wall with her head in it, nothing but hair in the picture. Standing still there (≤ `hd` m on the floor between
+    // them), nobody steering, not `door` m from the way out: round her to the nearest side with room.
+    pin: { hd: 0.9, door: 1.3, steps: [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, Math.PI] },
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomy") !== "0" };
 // 🎥 NEAR THE LENS (ci/polish4): the street thins a tree's crown that stands right at the lens, on the line to her or not
 // (core/seethrough.js › SEE_NEAR); a room did nothing for a piece of furniture off that line — swung round at her shelf the
@@ -1798,11 +1802,17 @@ export class Room {
             if (reach(base) >= (base === F.yaw ? trig : want)) R.yaw = base === F.yaw ? null : base;
             else {
                 let best = null, bestD = reach(base);
-                for (const o of ROOMY.steps) { const d = reach(base + o); if (d >= want) { best = base + o; break; } if (d > bestD + 0.4) { bestD = d; best = base + o; } }
+                for (const o of this.pinned(cam) ? ROOMY.pin.steps : ROOMY.steps) { const d = reach(base + o); if (d >= want) { best = base + o; break; } if (d > bestD + 0.4) { bestD = d; best = base + o; } }
                 R.yaw = best;
             }
         }
         return R.yaw == null ? null : { yaw: R.yaw, k: ROOMY.k };
+    }
+    /** The lens stands at the wall, right at her head, and she isn't going anywhere (ROOMY.pin). */
+    pinned(cam) {
+        const L = this.lulu.obj.position, P = ROOMY.pin, near = q => q && Math.hypot(q.x - L.x, q.z - L.z) < P.door;
+        return Math.hypot(cam.position.x - L.x, cam.position.z - L.z) < P.hd && Math.hypot(this.vel.x, this.vel.z) < WALLEASE.still
+            && Math.hypot(input.moveX || 0, input.moveY || 0) < 0.2 && !near(this.spots.door) && !this.hots.some(h => h.id === "door" && near(h));
     }
     /** The share of the screen her body's box (0.7 × 1.75 × 0.7 m) covers through `cam` (0–1). */
     coverOf(cam) {

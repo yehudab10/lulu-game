@@ -40,6 +40,7 @@ const PH = {
 registerState("playPhoto", {
     hud: false, touch: false, pausable: false, world: true, driving: false,
     exit(next) { if (PH.on) teardown(next, true); },
+    left(next) { if (PH.on) teardown(next, false); },      // (app.js › worldHooks: the state she was in has been left already)
     update(dt, P) { photoUpdate(dt, P); },
     camera() { return true; },
 });
