@@ -67,11 +67,14 @@ export const L = {
     },
     short: { wash: "WASH", body: "DENTS", tires: "TIRES", muffler: "MUFFLER", gossip: "GOSSIP" },
     title: { wash: "{art} {name}", body: "{art} {name}", tires: "{art} {name}", muffler: "{art} {name}" },
-    noCar: [
-        "Bring the car, honey. We wash cars, not ideas.",
-        "Where's the car? …You walked here? To a CAR place?",
-        "No car, no service. I don't make the rules. I make the foam.",
-    ],
+    // (each keeper on their own trade: the body shop, the tires and the mufflers all said they made the foam)
+    noCar: {
+        any: ["Where's the car? …You walked here? To a CAR place?"],
+        wash: ["Bring the car, honey. We wash cars, not ideas.", "No car, no service. I don't make the rules. I make the foam."],
+        body: ["Bring the car, honey. I fix dents, not ideas.", "No car, no service. I don't make the rules. I make the THUNK."],
+        tires: ["Bring the car, honey. I can't put a tire on an idea.", "No car, no service. I don't make the rules. I make it roll."],
+        muffler: ["Bring the car, honey. I can't put a muffler on an idea.", "No car, no service. I don't make the rules. I make the noise."],
+    },
     minivan: [
         "Ima's minivan? Nobody touches Ima's minivan. The dirt is load-bearing.",
         "That's your mother's van. There's a system in there. We don't disturb the system.",
@@ -82,9 +85,9 @@ export const L = {
     dirtState: ["Sparkling", "Clean", "Dusty", "Dirty", "Filthy"],
     dirtLab: "Dirt", dentLab: "Dents",
     washTile: "Full wash", washDesc: "Soap, brushes, a pickle air freshener. Sparkles for 10 minutes.",
-    washed: ["✨ Sparkling! Hershel says it's the cleanest car on the avenue. He says that to everyone. He means it every time.",
+    washed: ["✨ Sparkling! {who} says it's the cleanest car on the avenue. {who} says that to everyone, and means it every time.",
         "✨ Clean! They found two Cheerios, a pacifier and a parking ticket from 2019. You can have the pacifier.",
-        "✨ Shiny! The foam got everywhere. The car is clean. Hershel is not."],
+        "✨ Shiny! The foam got everywhere. The car is clean. {who} is not."],
     alreadyClean: "It's already sparkling. Any cleaner and it'll be see-through.",
     // the body shop
     dentState: ["No dents", "1 dent", "2 dents", "3 dents"],

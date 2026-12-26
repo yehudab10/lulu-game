@@ -69,6 +69,9 @@ module.exports = {
       t.check("the pull-off is paved, the trees kept off", await t.L(`import("./js/world.js").then(m => m.pavedAt(16800, 20) >= 2 && __lulu3d.ctx.world.reserved.some(r => r.s0 <= 16790 && r.s1 >= 16810 && r.side === 1))`));
       t.check("both showrooms are on the 📱 Map (ctx.pins, the shops list)", await g(`!ctx.pins || (!!ctx.pins.get("hw:mazelati") && !!ctx.pins.get("hw:tushla") && ctx.pins.get("hw:mazelati").cat === "shops")`));
       await t.shot("road");
+    // a road sign's posts stand behind its board (in front they ate letters: "HAN -BUILT IN MONSEY, I ALY")
+    { const q = await t.L(`import("three").then(T => { const R = new T.Raycaster(), out = { signs: 0, bad: 0 }, v = new T.Vector3(), n = new T.Vector3(); __lulu3d.ctx.scene.traverse(o => { if (!o.isGroup || o.children.length < 2 || !o.children[0].isMesh || !o.children[1].isMesh || !(o.children[1].geometry.type === "PlaneGeometry") || o.children[0].geometry.type !== "BufferGeometry") return; const [m, f] = o.children, P = f.geometry.parameters; if (!P || P.width < 2.6 || P.width > 7) return; o.updateWorldMatrix(true, true); f.geometry.computeBoundingBox(); const b = f.geometry.boundingBox; out.signs++; n.set(0, 0, -1).transformDirection(f.matrixWorld); for (const k of [-0.32, 0.32]) { v.set((b.min.x + b.max.x) / 2 + P.width * k, b.min.y + 0.3, b.max.z + 2).applyMatrix4(f.matrixWorld); R.set(v, n); const h = R.intersectObjects([m, f], false)[0]; if (h && h.object === m) out.bad++; } }); return out; })`);
+      t.check("the road signs' posts stand behind the words", q.signs > 0 && !q.bad, JSON.stringify(q)); }
     });
 
     // ── on foot: ✋ at a car → the card ──

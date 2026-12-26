@@ -79,6 +79,11 @@ css("multiplayer", `
 #mpWheel .disc small { position: absolute; right: -2px; bottom: -2px; font-size: 11px; line-height: 16px; background: #fff; color: var(--ink); border-radius: 6px; padding: 0 4px; font-weight: 700; }
 #mpWheel .hub { position: absolute; width: 96px; margin-left: -48px; top: -14px; text-align: center; font-size: 12px; font-weight: 700; text-shadow: 0 2px 0 #000; color: #fff; }
 #mpWheel .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.22); }
+/* a phone's side: the letters of the code and the buttons under them were off the card */
+@media (max-height: 460px) and (min-width: 601px) { .card.mp-card { padding: 8px 16px; } .mp-card h2 { font-size: 20px; margin: 0; } .mp-card p { margin: 2px 0; font-size: 13px; } .mp-card p.fine { font-size: 12px; margin: 2px 0 !important; } .mp-status { font-size: 15px; margin: 0; }
+  .mp-card:has(.mp-code) h2 + p.fine, .mp-code + .mp-row + p.fine { display: none; } .mp-names { grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 4px 0 0; } .mp-names .btn { font-size: 12px; padding: 7px 3px; border-radius: 10px; } .mp-row { margin: 5px 0 2px; } .mp-row .btn { font-size: 14px; padding: 7px 10px; }
+  .mp-code { gap: 14px; margin: 5px 0 0; } .mp-slot { flex-direction: row; } .mp-slot .btn { width: 40px; padding: 9px 0; margin: 0; } .mp-slot .btn.letter { width: 38px; font-size: 21px; padding: 4px 0; }
+  .mp-card .menu { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin-top: 6px; } .mp-card .menu .btn { width: auto; min-width: 150px; font-size: 15px; padding: 8px 16px; } }
 @media (max-width: 600px) { .mp-names { grid-template-columns: repeat(2, 1fr); } #mpOverlay .count .n { font-size: 84px; } }
 body.tv .mp-names .btn { font-size: 22px; padding: 12px 8px; } body.tv .mp-row .btn { font-size: 24px; }
 body.tv .mp-slot .btn { width: 80px; font-size: 20px; } body.tv .mp-slot .btn.letter { font-size: 40px; }

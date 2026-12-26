@@ -182,7 +182,11 @@ const driver = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMat
 driver.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3));
 driver.geometry.setDrawRange(0, 0);
 driver.frustumCulled = false;
-driver.onBeforeRender = () => { if (lastT !== ctx.time && lastT >= 0) tick(Math.max(0, Math.min(0.05, ctx.time - lastT))); };
+const late = () => { if (lastT !== ctx.time && lastT >= 0) tick(Math.max(0, Math.min(0.05, ctx.time - lastT))); };
+// (the world's own picture: before the draw, never in the middle of it. LOW pulls the fog in while it draws (app.js › paintWorld): a tick in
+//  there took that, its own rain and all, for a new daylight to start from — every shop visited in the rain made the town darker, till it was black)
+hook("prerender", late, 60);
+driver.onBeforeRender = () => { if (ctx.view) late(); };
 
 // test-only cruise control (ctx.atmos.debug.cruise): keeps screenshots on the road
 let autoSpeed = 0;
@@ -214,6 +218,9 @@ ctx.atmos = {
     sleepTill(h) { const WS = ctx.mp && ctx.mp.worldSky; if (S.mode !== "cruise" || (WS && WS.on()) || (ctx.party && ctx.party.active)) return false; S.clock = clockFor(h); return true; },
     /** Under a roof out of doors (a booth's counter): the rain / snow in front of the camera goes; on = false when she steps out. */
     roof(on) { S.roof = !!on; },
+    /** A roof out of doors that stands there for good (the shuk's lane, a barn, a tunnel): fn(the lens's position) → is it under it?
+     *  Asked only while something falls. */
+    shelter(fn) { S.shelters.push(fn); },
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
     get wet() { return S.wet; }, get snowCover() { return S.snowCover; },
     /** Inside a road tunnel 0..1 (features/landmarks): the sun dims, the headlights come on. */

@@ -214,6 +214,9 @@ module.exports = {
       await t.until(`!__interiors.room.byId.dovid.goal`, "Dovid steps aside", 15000);
       await t.frames(20);
       await t.shot("prizes");
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(12);          // (the longest name there is, the phone on its side, the two pills in one row as with thumbs: it lay on her coins)
+        const q = await t.L(`import("./js/features/arcade/play.js").then(P => { const r = document.querySelector("#arcBoard .row"), was = r.innerHTML; P.cells([["prize", "The Dovid & Bubbe's poster", "#FFFFFF"], ["price", "150 🎟️", "#7CFF6B"], ["you have", "1,200 🎟️", "#FFE14F"]]); const a = r.getBoundingClientRect(), B = [...document.querySelectorAll("#hud .hud-tl .pill")].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()).slice(0, 2), p = B[0].left + B[0].width + 6 + B[1].width; return { board: a.left | 0, coins: p | 0 }; })`);
+        t.check("sideways, a prize's whole name stays off her coins", q.coins > 0 && q.board >= q.coins, JSON.stringify(q)); await t.page.setViewportSize(v0); await t.frames(12); }
       // walk the pointer to the poster (shelf 0, first): down + left a few times
       for (let i = 0; i < 4; i++) { await t.page.keyboard.press("ArrowDown"); await t.frames(3); }
       for (let i = 0; i < 5; i++) { await t.page.keyboard.press("ArrowRight"); await t.frames(3); }
