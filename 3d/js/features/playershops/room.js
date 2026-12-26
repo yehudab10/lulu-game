@@ -110,7 +110,7 @@ function build(rt) {
     rt.hot({ id: "counter", x: SF + 1.6, z: 1.1, r: 1.1, label: () => (c && c.mode === "shop" ? "🛎️ Rate the shop at the counter" : owner && API.orders ? `🛎️ Take orders at the counter${API.orders.cur ? " (1 on)" : ""}` : "🛎️ Look at the counter"), action: r => (c && c.mode === "shop" ? counterMenu(r) : owner && API.orders ? API.orders.counterOrders(r) : r.say("Lulu", owner
         ? (live ? pick(["Open for business! Only REAL players buy here. While I'm out, what sells goes into the till — it comes to my phone.", "The till's ready. Real customers only. No pretend ones."])
             : pick(["Opening soon! Only REAL players can buy here — no pretend customers. When the shop opens for real, they'll pay at this counter.", "The till is empty. Tidy. Ready. Like me."]))
-        : `${c.friend ? c.friend.name : "Your friend"}'s shop isn't open yet. Only real players will buy here, once it opens. Looking is free!`, { emoji: "💁‍♀️" })) });
+        : `${c && c.friend ? c.friend.name : "Your friend"}'s shop isn't open yet. Only real players will buy here, once it opens. Looking is free!`, { emoji: "💁‍♀️" })) });
     // 📦 shops2 stage 4: her wholesale boxes, for another shop owner (only when she has some on offer)
     if (c && c.mode === "shop" && c.friend && c.friend.ws && c.friend.ws.length) {
         B.box(0.6, 0.45, 0.5, "#C8A165", SF + 2.7, 0.225, 1.6); B.col("wscrate", SF + 2.4, SF + 3.0, 1.35, 1.85);

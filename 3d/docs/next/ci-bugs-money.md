@@ -85,6 +85,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 52. Words: the K9 clamped onto her "pant leg" (she wears a skirt); Mr. Gelbfish leased "a handy things", "a car care" (a handy things shop).
 53. "Open warrants: …" on the title was dark red on dark grass: nobody could read it. On a light chip now (`law/index.js`; looked at upright, sideways, desktop).
 54. Arrested in a town: the cruiser pulled up at an EMPTY LAWN with the precinct's sign hanging in the air. What a town draws is judged in its tick, and a scene that neither drives nor walks runs no tick: it kept what was in sight where she was arrested. Any scene in a town is judged for its own lens now (`town/index.js › cullScene`); check in `places`. On an upright phone the shot also shows the whole cruiser (`places/out.js`).
+55. Whoever speaks right at a wall, a shelf or a curtain had a picture of that WALL for a face in the dialogue box. In rooms the portrait takes the side of the face that is clear, and cuts what is left in front of it (`core/portrait.js › clearSide`); check in `icons`.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
