@@ -144,6 +144,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 111. The Drain (Tunkel's cellar) on a phone's side: the button lay on the paper's last line (`kugel/cellar.js`).
 112. In the cell the lock on the gate hung right across her face (`law/jail.js` cellShot).
 113. The save code on a phone's side: three buttons one over the other lay on its own line of text. One row (`meta/style.js`).
+114. ⚙️ › Your name on a phone's side: Back was under the edge of the card. Two columns (`accounts/ui.js`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
