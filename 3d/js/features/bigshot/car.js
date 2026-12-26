@@ -13,7 +13,7 @@ import { C } from "./crew.js";
 registerKind("bigshot_car", { len: 5.0, halfW: 0.98, circles: [1.5, -1.5], r: 1.0, mass: 1.5, model: "town_minivan", colors: { Paint: "#17181D" } });
 export const V = { car: null, crumbs: [], lost: 0, run: 0, wait: 0, loading: false };
 const driving = () => { const st = ctx.states[ctx.state]; return !!(st && st.driving) && ctx.state !== "parking" && !(ctx.foot && ctx.foot.active); };
-const may = () => live() && along().some(id => id !== "nobody") && !C.off.size && !(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) && !(ctx.party && ctx.party.game) && !(ctx.region && ctx.region.abroad);
+const may = () => live() && along().some(id => id !== "nobody") && !C.off.size && !(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) && !(ctx.multiplayer && ctx.multiplayer.inRace) && !(ctx.region && ctx.region.abroad);
 
 export function dropCar() { if (V.car) { try { ctx.traffic.remove(V.car); } catch (e) { /* already gone */ } } V.car = null; V.crumbs.length = 0; V.run = 0; }
 function crumb(p) {

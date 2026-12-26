@@ -150,9 +150,9 @@ async function copyText(t) { try { await navigator.clipboard.writeText(t); retur
 // ── the box ──
 const S = { open: false, hud: null, details: "", shot: null, paused: false, sent: 0 };
 css("bugreport", `
-#qaTab { position: fixed; left: 0; top: 44%; z-index: 9000; width: 34px; height: 44px; border: 0; border-radius: 0 14px 14px 0; background: rgba(43, 27, 46, .55); color: #fff; font-size: 19px; line-height: 1; padding: 0; opacity: .7; touch-action: manipulation; }
+#qaTab { position: fixed; left: 0; top: 44%; z-index: 9000; box-sizing: border-box; width: calc(34px + env(safe-area-inset-left, 0px)); height: 44px; border: 0; border-radius: 0 14px 14px 0; background: rgba(43, 27, 46, .55); color: #fff; font-size: 19px; line-height: 1; padding: 0 0 0 env(safe-area-inset-left, 0px); opacity: .7; touch-action: manipulation; }
 #qaTab:active, #qaTab:hover { opacity: 1; background: #E91E63; }
-#qaTab.right { left: auto; right: 0; border-radius: 14px 0 0 14px; }
+#qaTab.right { left: auto; right: 0; border-radius: 14px 0 0 14px; width: calc(34px + env(safe-area-inset-right, 0px)); padding: 0 env(safe-area-inset-right, 0px) 0 0; }
 body.qa-open #qaTab { display: none; }
 #qaBox { position: fixed; inset: 0; z-index: 9001; display: flex; align-items: center; justify-content: center; background: rgba(20, 10, 24, .78); padding: 10px; box-sizing: border-box; }
 #qaBox .qa-card { width: min(520px, 100%); max-height: 100%; overflow: auto; background: #FFF7EE; color: #2B1B2E; border-radius: 20px; padding: 14px 16px 12px; box-sizing: border-box; font: 16px/1.35 system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.4); }

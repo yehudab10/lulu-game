@@ -30,7 +30,7 @@ css("journey-trip", `
 .hud-chip.jtask.met { background: rgba(255,213,79,.95); color: #3E2723; }
 .card.jarr { width: min(560px, 100%); padding: 14px 18px 16px; }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  .screen:has(.card.jarr) { justify-content: flex-start; padding-left: max(3vw, 18px); background: linear-gradient(90deg, rgba(43,27,46,.4), rgba(43,27,46,0) 62%); }
+  .screen:has(.card.jarr) { justify-content: flex-start; padding-left: max(3vw, 18px, env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(43,27,46,.4), rgba(43,27,46,0) 62%); }
   .card.jarr { width: min(500px, 48vw); }
 }
 .card.jarr .menu { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }

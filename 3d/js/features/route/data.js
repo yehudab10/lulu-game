@@ -125,7 +125,7 @@ export const MOTTEL = {
     ask: "What do you need?",
     buyDented: n => `A dented one · ${n}`,
     buyFresh: n => `A new one · ${n}`,
-    cases: (n, c) => `Cases of stock · ${n} each`,
+    cases: (n, c) => `Cases of stock · ${c} each`,
     sold: "Sold. It's on my truck. Find a spot, get a yes, and I drop it there. I know everyone. Everyone knows me. Some of them owe me.",
     poor: "That's not enough, sweetheart. I'm getting out, not giving away.",
     caseAsk: (have, room) => `Glatt Mahal's dock. ${have} in your car, room for ${room} more. How many?`,

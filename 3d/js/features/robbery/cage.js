@@ -70,7 +70,7 @@ export async function menu(rt) {
     if (i > 3) return viaEntry(rt, more[i - 4]);
     const way = ["sneak", "talk", "inside"][i - 1];
     if (way === "inside" && !member()) { rt.bubble(pick(CAGE.noFeivel), rt.lulu.obj, 2.8); return "nofeivel"; }
-    RB.job = { place: "cage", way: "cage", t: Date.now() };
+    RB.job = { place: "cage", way: "cage", t: Date.now() }; rt.onGone(() => { RB.job = null; });
     frame(rt, 9);
     try {
         const n = cageHere();
@@ -107,7 +107,7 @@ export async function menu(rt) {
 /** 🚪 In another feature's way (index.js › ENTRIES): its act, then this job's own roll, record and cops. */
 export async function viaEntry(rt, E) {
     const n = cageHere();
-    RB.job = { place: "cage", way: "cage", via: E.id, t: Date.now() };
+    RB.job = { place: "cage", way: "cage", via: E.id, t: Date.now() }; rt.onGone(() => { RB.job = null; });
     frame(rt, 12);
     try {
         const A = await E.approach(rt, { n, fat: n >= CAGE.fat[0] });

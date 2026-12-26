@@ -215,5 +215,12 @@ module.exports = {
       }
     }
     t.check("nothing went below zero", (await g(`L3.wallet.coins`)) >= 0);
+    // ── the title in the middle of baking: the panel goes with the shop (it lay on the title, and on the next run, for half a minute) ──
+    { await g(`(ctx.foot.active || L3.setState("title"), true)`); await g(`L3.setState("title")`); await t.frames(10); await t.click(/PLAY/);
+      if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "back in town", 60000)) return;
+      const inn = await g(`(() => { const D = ${P}.debug; D.ROOM.bakeAuto = null; const f = ${P}.leasable()[0], id = Object.keys(D.S.shops).find(k => ["kugel", "cake"].includes(D.S.shops[k].kind)) || (D.open(f, "kugel", "lease"), Object.keys(D.S.shops).pop()); D.S.shops[id].stock.unshift({ g: "kugel", n: 1, stars: 0, day: D.today(), ing: true }); return D.frontById(id) ? (D.enterShop(D.frontById(id), "owner"), id) : "no front " + id; })()`);
+      if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room && __interiors.room.ready`, "in her shop " + inn, 30000)) return; await t.frames(12);
+      await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "oven"); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return true; })()`); await flow([/kugel/]);
+      t.check("🔥 baking: the panel is up", await t.until(`!!document.querySelector(".ps-bake")`, "the panel", 6000)); await g(`L3.setState("title")`); await t.frames(6); t.check("…and gone on the title", await t.L(`!document.querySelector(".ps-bake")`)); }
   },
 };

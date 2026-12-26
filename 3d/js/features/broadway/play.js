@@ -20,6 +20,9 @@ css("broadwayplay", `
 #bwCheer.go { animation: bwCheer .9s ease-out; } @keyframes bwCheer { 0% { opacity: 0; scale: .5; } 18% { opacity: 1; scale: 1.12; } 70% { opacity: 1; scale: 1; } 100% { opacity: 0; translate: 0 -18px; } }
 body.bw-play { --bw-up: 78px; } body.bw-play.bw-pick { --bw-up: 148px; } body.bw-play #hud .int-chip, body.bw-play #stickZone, body.bw-play .touch-hand { opacity: 0 !important; pointer-events: none !important; } body.bw-play #hud .hud-top { opacity: .28; }
 @media (orientation: portrait) { #bwTrack { width: calc(100vw - 24px); left: 12px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 92px); } #bwKeys { right: 50%; transform: translateX(50%); gap: 22px; } #bwKeys button { width: 76px; height: 76px; } #bwPick .o { grid-template-columns: 1fr; } #bwPick button { min-height: 50px; } body.bw-play { --bw-up: 172px; } body.bw-play.bw-pick { --bw-up: 268px; } #bwCheer { font-size: 32px; } }
+/* (on the corner outside: ROLL and JUMP stayed under the three steps, and STOP lay under the track) */
+body.bw-play #tRoll, body.bw-play #tJump { display: none !important; } body.bw-play #tx_bwStop { position: fixed; left: auto; top: auto; right: calc(max(12px, env(safe-area-inset-right)) + 4px); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px); }
+@media (orientation: portrait) { body.bw-play #tx_bwStop { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 168px); } }
 body.tv #bwTrack { height: 96px; } body.tv #bwKeys button { width: 84px; height: 84px; } body.tv #bwPick p { font-size: 28px; } body.tv #bwPick button { font-size: 25px; min-height: 84px; } body.tv #bwCheer { font-size: 64px; } body.tv.bw-play { --bw-up: 112px; } body.tv.bw-play.bw-pick { --bw-up: 210px; }
 `);
 const svg = s => `<svg viewBox="0 0 40 40" fill="none" stroke="#2B1B2E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;

@@ -21,6 +21,7 @@ export async function wash(rt, o) {
     const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), uv = e => { v2.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(v2, rt.set.camera); const p = new THREE.Plane(), n = new THREE.Vector3(0, 0, 1).applyQuaternion(G.quaternion); p.setFromNormalAndCoplanarPoint(n, G.position); const w = ray.ray.intersectPlane(p, new THREE.Vector3()); if (!w) return null; G.worldToLocal(w); return [Math.max(0.04, Math.min(0.96, 0.5 + w.x / 0.6)), Math.max(0.04, Math.min(0.96, 0.5 - w.y / 0.6))]; };
     const btn = e => e.target && e.target.closest && e.target.closest("button, #stickZone"), pd = e => { if (btn(e)) return; const q = uv(e); if (q) { st.down = true; st.x = q[0]; st.y = q[1]; rub(q[0], q[1]); } }, pm = e => { if (!st.down && e.pointerType === "touch") return; const q = uv(e); if (q && !st.over) rub(q[0], q[1]); }, pu = () => { st.down = false; };
     addEventListener("pointerdown", pd, true); addEventListener("pointermove", pm, true); addEventListener("pointerup", pu, true); addEventListener("pointercancel", pu, true);
+    const off = () => { removeEventListener("pointerdown", pd, true); removeEventListener("pointermove", pm, true); removeEventListener("pointerup", pu, true); removeEventListener("pointercancel", pu, true); }; rt.onGone(off);
     X.film.shot((r, tall) => ({ eye: EYE(tall), look: tall ? [at.x + 0.02, 1.16, o.z + 0.55] : [at.x + 0.05, 1.2, o.z + 0.52], fov: tall ? 70 : 50 }));
     try {
         await rt.runMode({ up: "DRY YOUR HANDS", prompt: "", start() { if (!st.n && !X.washed1) { X.washed1 = 1; H.toast("🧽 Rub it clean"); } }, update(r, dt, P) {
@@ -30,6 +31,6 @@ export async function wash(rt, o) {
             sp.position.set((st.x - 0.5) * 0.6, (0.5 - st.y) * 0.6, 0.05); G.rotation.copy(RZ); G.rotateZ(Math.sin(st.t * 1.3) * 0.02); for (const a of ["Arm_L", "Arm_R"]) if (r.lulu.limbs && r.lulu.limbs[a]) r.lulu.limbs[a].rotation.x = -1.15 + Math.sin(st.t * 9) * 0.06 * (st.down ? 1 : 0.3);
             return false;
         } });
-    } finally { removeEventListener("pointerdown", pd, true); removeEventListener("pointermove", pm, true); removeEventListener("pointerup", pu, true); removeEventListener("pointercancel", pu, true); G.removeFromParent(); X.wash = null; if (!rt.disposed) X.film.cut(); }
+    } finally { off(); G.removeFromParent(); X.wash = null; if (!rt.disposed) X.film.cut(); }
     return st.n;
 }

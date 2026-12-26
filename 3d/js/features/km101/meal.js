@@ -22,13 +22,13 @@ const SLOT = i => ({ x: TABLE.x + 0.45 - Math.floor(i / 5) * 0.285, z: TABLE.z +
 const JUG = { x: TABLE.x + 0.42, z: TABLE.z + 0.86 };
 
 css("km101", `
-#kmBelt { position: fixed; left: 14px; top: 50%; transform: translateY(-50%) scale(.9); opacity: 0; transition: opacity .3s, transform .3s; z-index: 30; pointer-events: none; }
+#kmBelt { position: fixed; left: max(14px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%) scale(.9); opacity: 0; transition: opacity .3s, transform .3s; z-index: 30; pointer-events: none; }
 #kmBelt.on { opacity: 1; transform: translateY(-50%); }
 #kmBelt svg { width: 92px; height: 92px; display: block; filter: drop-shadow(0 3px 0 rgba(43,27,46,.35)); }
 #kmBelt .kb-n { font: 800 17px var(--font, Fredoka, Arial, sans-serif); color: #fff; text-align: center; text-shadow: 0 2px 3px rgba(0,0,0,.65); margin-top: -4px; }
-#kmGive { position: fixed; right: 18px; bottom: 34%; z-index: 40; opacity: 0; pointer-events: none; transition: opacity .25s, transform .2s; border: 0; border-radius: 18px; padding: 10px 16px; min-height: 46px; font: 700 16px var(--font, Fredoka, Arial, sans-serif); color: #2b1b2e; background: #FFF8EE; box-shadow: 0 4px 0 rgba(43,27,46,.35); display: flex; gap: 8px; align-items: center; }
+#kmGive { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: 34%; z-index: 40; opacity: 0; pointer-events: none; transition: opacity .25s, transform .2s; border: 0; border-radius: 18px; padding: 10px 16px; min-height: 46px; font: 700 16px var(--font, Fredoka, Arial, sans-serif); color: #2b1b2e; background: #FFF8EE; box-shadow: 0 4px 0 rgba(43,27,46,.35); display: flex; gap: 8px; align-items: center; }
 #kmGive.on { opacity: 1; pointer-events: auto; } #kmGive:active { transform: translateY(2px); } #kmGive.eye { background: #FFD0C2; } #kmGive svg { width: 30px; height: 30px; } #kmGive kbd { font: 700 13px inherit; opacity: .6; }
-@media (max-height: 460px) { #kmBelt { left: 10px; top: 60%; } #kmBelt svg { width: 72px; height: 72px; } }
+@media (max-height: 460px) { #kmBelt { left: max(10px, env(safe-area-inset-left)); top: 60%; } #kmBelt svg { width: 72px; height: 72px; } }
 @media (orientation: portrait) { #kmBelt { top: 30%; } #kmGive { bottom: 16%; } }
 body.tv #kmBelt svg { width: 150px; height: 150px; } body.tv #kmBelt .kb-n { font-size: 28px; } body.tv #kmGive { font-size: 26px; }
 `);

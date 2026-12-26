@@ -297,6 +297,8 @@ export function saveToCode() {
     if (typeof s.totalCoins !== "number") s.totalCoins = 0;
     const three = structuredClone(save3d);
     delete three.settings;          // graphics / TV mode are per-device
+    // (the sections were for the code only: left in this device's own save, tomorrow's start would hand them back here, old text over new)
+    if (save3d.player && save3d.player.sx) { delete save3d.player.sx; saveNow(); }
     s.lulu3d = three;
     return SAVE_CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(s))));
 }

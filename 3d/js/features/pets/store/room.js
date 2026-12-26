@@ -259,6 +259,7 @@ function build(rt) {
         g.fillStyle = LOOK.ink; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.arc(w / 2 + Math.sin(a) * w * 0.35, w / 2 - Math.cos(a) * w * 0.35, i % 3 ? w * 0.012 : w * 0.024, 0, 7); g.fill(); }
         g.strokeStyle = LOOK.ink; g.lineCap = "round"; g.lineWidth = w * 0.035; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 - w * 0.17, w / 2 - w * 0.1); g.stroke(); g.lineWidth = w * 0.022; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + w * 0.12, w / 2 - w * 0.27); g.stroke();
         paw(g, w / 2, w * 0.7, w * 0.07, LOOK.coral); }, { px: 256, lit: true });
+    clock.mesh.name = "petstoreClock";      // (features/alive hangs no second one)
     clock.mesh.material.transparent = true; clock.mesh.material.alphaTest = 0.5; clock.mesh.position.set(-3.9, 3.45, D / 2 - 0.035); clock.mesh.rotation.y = Math.PI; rt.add(clock.mesh);
     // a rail of leads and collars hanging over the shelves, a net of balls
     const rail = canvasPlane(rt.set, 3.2, 0.7, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = LOOK.wood2; g.fillRect(0, 4, w, 10);

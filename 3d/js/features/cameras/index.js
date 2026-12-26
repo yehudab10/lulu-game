@@ -256,7 +256,7 @@ function snapshot(cam, mph) {
         g.drawImage(el, (el.width - sw) / 2, (el.height - sh) / 2, sw, sh, 0, 0, W, Hh);
         g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, Hh - 18, W, 18);
         g.fillStyle = "#FFEB3B"; g.font = "bold 12px monospace"; g.textBaseline = "middle";
-        g.fillText(`${mph} MPH · LIMIT ${cam.limit} · ${cam.where.toUpperCase()}`.slice(0, 30), 5, Hh - 9);
+        g.fillText(`${mph} MPH · LIMIT ${cam.limit} · ${cam.where.toUpperCase()}`, 5, Hh - 9, W - 10);          // (whole: it stopped at "OCEAN")
         return cv.toDataURL("image/jpeg", 0.6);
     } catch (e) { console.warn("[cameras] snapshot", e); return ""; }
 }

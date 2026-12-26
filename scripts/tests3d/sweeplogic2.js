@@ -87,6 +87,14 @@ module.exports = {
         if (await g(`__lulu3d.state`) === "footRun") { await g(`(ctx.foot.end("test"), true)`); await t.frames(6); }
         if (await g(`__lulu3d.state`) !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(4); }
       }
+      // …somebody cuts a story off: the one who cut in keeps the floor (the story's next line used to open over a cop's in the middle of an arrest, and the cop's was lost)
+      await t.L(`import("./js/core/dialog.js").then(m => { window.__story = []; window.__cop = null; (async () => { for (const w of ["One", "Two", "Three"]) __story.push(await m.say("A", w)); __story.push("end"); })(); setTimeout(() => { m.say("Officer", "Hands!").then(i => { window.__cop = i; }); }, 200); return true; })`); await t.frames(30);
+      const cut = await t.L(`({ story: window.__story, cop: window.__cop, says: (document.querySelector("#dialog") || {}).textContent || "" })`); t.check("a story that's cut off is over: the officer still has the floor", cut.story.join() === "-1,-1,-1,end" && cut.cop === null && /Hands/.test(cut.says), JSON.stringify(cut).slice(0, 200)); await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`);
+      // …nor the rest of what somebody was telling her: a story's next lines opened on the title and went on in the next run (Mendy in Lakewood)
+      await t.L(`import("./js/core/dialog.js").then(m => { window.__story = []; (async () => { for (const w of ["One", "Two", "Three"]) __story.push(await m.say("A", w)); __story.push(await m.choose("A", "Well?", ["Yes", "No"])); __story.push("end"); })(); return true; })`); await t.frames(8);
+      await g(`(L3.setState("title"), true)`); await t.frames(60); const st = await t.L(`import("./js/core/dialog.js").then(m => ({ open: m.isOpen(), story: window.__story }))`);
+      t.check("title in the middle of a story: nobody talks on, all of it is answered \"closed\"", !st.open && st.story.join() === "-1,-1,-1,-1,end", JSON.stringify(st));
+      await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000);
       // two features' lines at once: the one replaced answers -1 (closed) — its await used to hang forever
       const sup = await t.L(`import("./js/core/dialog.js").then(async m => { let a = null; m.choose("A", "Pay the meter maid?", ["Yes", "No"]).then(i => { a = i; }); const b = m.say("B", "Hey, Lulu!"); await null; await null; const r = { a, open: m.isOpen() }; m.closeDialog(); await b; return r; })`);
       t.check("two lines at once: the question that got covered answers -1 (closed), never hangs", sup.a === -1 && sup.open === true, JSON.stringify(sup));
@@ -163,6 +171,17 @@ module.exports = {
       await g(`(window.__interiors && window.__interiors.room && window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
 
+      // 👉 a game on the street played with one tap (a chant, a clap): the ✋ says TAP, not the last thing it said (DRIVE)
+      await g(`(ctx.foot.script({ tap: true, update: () => !window.__tapEnd, abort() { } }), true)`); await t.frames(6);
+      t.check("a one-tap game on the street: the ✋ says TAP", /TAP/.test(await t.L(`document.getElementById("tx_foot_hand").textContent`)), await t.L(`document.getElementById("tx_foot_hand").textContent`)); await g(`(window.__tapEnd = true)`); await t.frames(6);
+      // 🚨 a rising line over her head starts under the chase panel: "A cop's after you" lay across "COP CHASING" when the camera was close
+      await g(`(() => { const P = ctx.foot.debug.F.pos; ctx.foot.debug.startChase({ x: P.x + 25, z: P.z }); return true; })()`); await t.frames(4);
+      const vp0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10);
+      await t.L(`import("./js/features/foot/bubbles.js").then(m => (m.clearBubbles(), m.floater(__lulu3d.ctx.foot.obj, "RUN", "#FF5252", 2, 4.5), true))`); await t.frames(6);
+      const fl = await t.L(`(() => { const a = document.querySelector(".foot-chase"), b = [...document.querySelectorAll(".ffloat")].find(e => /RUN/.test(e.textContent)); return a && b ? { panel: Math.round(a.getBoundingClientRect().bottom), line: Math.round(b.getBoundingClientRect().top), shown: b.style.display !== "none" } : null; })()`);
+      t.check("🚨 the line over her head keeps under the chase panel", fl && fl.shown && fl.line >= fl.panel, JSON.stringify(fl));
+      await g(`(() => { const F = ctx.foot.debug.F; if (F.chase) { ctx.scene.remove(F.chase.p.obj); F.chase = null; } return true; })()`); await t.page.setViewportSize(vp0); await t.frames(4);
+
       // 📞 Phone › Police › turn myself in, in Midwood: arrested HERE (Midwood's precinct, out of its door) — the call used
       // to leave the town first, so she was cuffed on the highway out of nowhere
       await t.L(`import("./js/features/law/rules.js").then(m => (m.addWanted(["JAYWALKING"]), true))`);
@@ -172,6 +191,13 @@ module.exports = {
       if (await t.until(`__lulu3d.state === "lawArrest"`, "the surrender arrest", 30000)) {
         const at = await g(`({ town: ctx.town.active && ctx.town.id, place: ctx.civic && ctx.civic.names ? ctx.civic.names().police || null : null })`);
         t.check("📞 turning herself in in Midwood: the arrest plays in Midwood (its own precinct), not on the highway", at.town === "midwood", JSON.stringify(at));
+        // (📱 upright: the ❚❚ of a long scene lay on "TAKING LULU TO THE STATION"; it stands between the arrest sign and SKIP)
+        const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.L(`import("./js/input.js").then(m => (m.input.device = "touch", true))`);
+        if (await t.until(`document.querySelector("#unstuckPause.on") && document.querySelector("#skipBtn.show")`, "the scene's own ❚❚ (upright)", 60000)) {
+          const at = await t.L(`(() => { const R = q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; return { p: R("#unstuckPause"), s: R("#skipBtn"), h: R("#lawUI .law-head") }; })()`);
+          t.check("📱 upright: ❚❚ stands between UNDER ARREST and SKIP, above the caption's line", at.p[0] >= at.h[2] && at.p[2] <= at.s[0] && at.p[3] <= 66, JSON.stringify(at));
+        }
+        await t.page.setViewportSize(vp);
         await g(`(L3.setState("title"), true)`); await t.frames(10);
       }
       await setDate(null);

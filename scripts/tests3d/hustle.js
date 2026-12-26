@@ -337,9 +337,10 @@ module.exports = {
     await tp(9600, 5.25, 0); await g(`(ctx.world.dir = 1, true)`); await t.frames(4);
     t.check("…she turned round: it doesn't hold the next offer back", await g(`!ctx.hustle.marker`));
     // in a town the jobs' spots came out in the middle of a block: the phone says why, no job starts
-    await g(`(ctx.hustle.hold(1e6), window.__tw = Object.getOwnPropertyDescriptor(ctx, "town"), Object.defineProperty(ctx, "town", { configurable: true, value: { active: true, id: "midwood" } }), true)`);
-    t.check("in a town no highway job starts", await g(`ctx.hustle.start("cab") === null && !ctx.hustle.job`));
-    await g(`(Object.defineProperty(ctx, "town", window.__tw || { configurable: true, writable: true, value: undefined }), true)`);
+    // (all in one go: with the stand-in town left for a frame, other features asked it for streets it doesn't have)
+    const inT = await g(`(() => { ctx.hustle.hold(1e6); const was = Object.getOwnPropertyDescriptor(ctx, "town"); Object.defineProperty(ctx, "town", { configurable: true, value: { active: true, id: "midwood" } });
+      try { return ctx.hustle.start("cab") === null && !ctx.hustle.job; } finally { Object.defineProperty(ctx, "town", was || { configurable: true, writable: true, value: undefined }); } })()`);
+    t.check("in a town no highway job starts", inT);
 
     // ── the station survives a reload ───────────────────────────────────────
     await g(`ctx.hustle.radio.tune("lounge")`);

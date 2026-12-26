@@ -935,7 +935,8 @@ function updateScript(dt, P) {
     scriptTap = false;
     try { more = !!(sc && sc.update(dt, P, F)); } catch (e) { console.error("[foot] script", e); }
     if (!F || F.phase !== "script" || F.script !== sc) return;
-    if (handBtn && sc.hand && sc.handWord) { const html = `👉<small>${sc.handWord}</small>`; if (handBtn.dataset.html !== html) { handBtn.dataset.html = html; handBtn.classList.add("has"); handBtn.innerHTML = html; } }      // (what the ✋ does in this script, in one word: features/chopper)
+    const word = sc.handWord ? (sc.hand ? sc.handWord : "") : sc.tap ? "TAP" : "";      // (a game played with one press and no word of its own: the ✋ went on saying what it said before, DRIVE under a protest chant)
+    if (handBtn && word) { const html = `👉<small>${word}</small>`; if (handBtn.dataset.html !== html) { handBtn.dataset.html = html; handBtn.classList.add("has"); handBtn.innerHTML = html; } }      // (what the ✋ does in this script, in one word: features/chopper)
     if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
 }
 

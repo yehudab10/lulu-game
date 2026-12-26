@@ -135,7 +135,7 @@ async function tillMenu(rt, place) {
     if (rt.disposed || i < 0 || i === 4) return;
     if (i === 0) return caseIt(rt, place, who);
     if (kidsHere(rt)) { rt.bubble(pick(LINES.notKid), rt.lulu.obj, 2.6); log("notKid", { place }); return; }
-    RB.job = { place, way: ["sneak", "talk", "stickup"][i - 1], t: Date.now() };
+    RB.job = { place, way: ["sneak", "talk", "stickup"][i - 1], t: Date.now() }; rt.onGone(() => { RB.job = null; });      // (cut off in the middle — the title, an arrest: the wait never ends, and no job anywhere would start again)
     frame(rt, 9);
     try { await job(rt, place, RB.job.way, k, who); } finally { RB.job = null; }
 }

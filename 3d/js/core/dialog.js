@@ -79,14 +79,15 @@ body.tv #dialog .name { left: 120px; font-size: 18px; top: -15px; }
 #dialog .text { flex: none; overflow: hidden; }
 #dialog .text.dl-step { font-size: 16px; line-height: 1.28; }
 #dialog .box.dl-ask .text { min-height: 0; }
-#dialog .text.dl-step2 { overflow-y: auto; max-height: 5.2em; }
+#dialog .text.dl-step2 { overflow-y: auto; max-height: 5.2em; scrollbar-width: none; } #dialog .text.dl-step2::-webkit-scrollbar { display: none; }
+#dialog .text.dl-up { -webkit-mask-image: linear-gradient(transparent, #000 20px); mask-image: linear-gradient(transparent, #000 20px); }
 #dialog .text .ie .ic, #dialog .name .ie .ic { width: 1.2em; height: 1.2em; }
 #dialog .dl-vh, #dialog .opt .vh { position: absolute !important; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; font-size: 1px;
   line-height: 1px; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
 #dialog .opts { flex: 0 1 auto; min-height: 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 4px 5px 6px; margin-left: -5px; margin-right: -5px; }
 #dialog .opts::-webkit-scrollbar { display: none; }
 #dialog .opts.dl-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
-#dialog .opt { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
+#dialog .opt { position: relative; display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
 #dialog .opt .dl-l { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 #dialog .opt .dl-l > span:first-child { overflow-wrap: anywhere; }
 #dialog .opt small { display: block; font-size: .78em; font-weight: 600; opacity: .72; margin-top: 1px; }
@@ -134,7 +135,7 @@ body.tv #dialog .opt { min-height: 60px; }
 @keyframes dlgPoint { from { transform: translateX(0); } to { transform: translateX(3px); } }
 /* wide screens (a sideways phone, a tablet, a TV): the choices side by side */
 @media (orientation: landscape) {
-  #dialog .opts.dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  #dialog .opts.dl-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 8px 10px; }
   #dialog .opts.dl-grid.dl-odd > .opt:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
 }
 /* a sideways phone: ≤ 45 % of the height, the question on one line */
@@ -286,7 +287,7 @@ function open(name, text, opts = {}) {
     $name.innerHTML = drawEmoji(ESC(name || ""));
     $name.style.color = col;
     $text.textContent = "";
-    $text.classList.remove("dl-step", "dl-step2");
+    $text.classList.remove("dl-step", "dl-step2", "dl-up");
     $opts.innerHTML = "";
     $opts.className = "opts";
     el.querySelector(".box").classList.remove("dl-ask", "dl-cue");
@@ -442,7 +443,7 @@ on("state", ({ to }) => { if (/^(lawArrest|lawBust|cameosER|cameosAmbulance)$/.t
  *  inside the text (the box's height cap holds — the scene is never covered). Measured once per line on the whole text. */
 function fitText() {
     if (!cur) return;
-    $text.classList.remove("dl-step", "dl-step2");
+    $text.classList.remove("dl-step", "dl-step2", "dl-up");
     const keep = $text.innerHTML;
     $text.innerHTML = lineHtml(cur.segs, cur.full.length);
     const lines = () => { const lh = parseFloat(getComputedStyle($text).lineHeight) || 24; return $text.scrollHeight / lh; };
@@ -494,6 +495,11 @@ if (typeof ResizeObserver !== "undefined") {
     new ResizeObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const h = el.querySelector(".box").offsetHeight;
         if (cur && cur.options && !cur.typing && Math.abs(h - lastH) > 1) { lastH = h; capOpts(); } }); }).observe(el.querySelector(".box"));
 }
+/** A line longer than its room (dl-step2): the END stays in view, as it's typed and after — that's where the question is — and what went up is faded,
+ *  a finger can pull it back down. (It used to stop at the fourth line: she was asked something nobody could read.) */
+function textEnd() { if ($text.classList.contains("dl-step2")) { $text.scrollTop = $text.scrollHeight; textFade(); } }
+function textFade() { $text.classList.toggle("dl-up", $text.classList.contains("dl-step2") && $text.scrollTop > 3); }
+$text.addEventListener("scroll", textFade, { passive: true });
 /** The "more below" fade on a scrolling list of choices (gone once she's scrolled to the end). */
 function moreFade() {
     const h = optsContentH(), more = h > $opts.clientHeight + 6 && $opts.scrollTop + $opts.clientHeight < h - 6;
@@ -511,7 +517,7 @@ function setFocus(i, sound = true) {
     if (fb && optsContentH() > $opts.clientHeight + 2) {
         const top = fb.offsetTop - $opts.offsetTop, bot = top + fb.offsetHeight;
         if (top < $opts.scrollTop) $opts.scrollTop = top - 4;
-        else if (bot > $opts.scrollTop + $opts.clientHeight - 20) $opts.scrollTop = bot - $opts.clientHeight + 24;
+        else if (bot > $opts.scrollTop + $opts.clientHeight - 20) $opts.scrollTop = Math.min(top - 4, bot - $opts.clientHeight + 24);          // (never past its own first line)
         moreFade();
     }
     if (sound) sfxMove();
@@ -529,6 +535,7 @@ function finishTyping() {
         capOpts();
         setFocus(cur.focus, false);
     }
+    textEnd();
 }
 
 function pickOption(i) {
@@ -560,7 +567,7 @@ export function dialogUpdate(dt, P) {
     if (cur.typing) {
         cur.shown = Math.min(cur.full.length, cur.shown + dt * 55);
         const n = Math.floor(cur.shown);
-        if (n !== cur.drawn) { cur.drawn = n; $text.innerHTML = lineHtml(cur.segs, n); }
+        if (n !== cur.drawn) { cur.drawn = n; $text.innerHTML = lineHtml(cur.segs, n); textEnd(); }
         if (cur.shown >= cur.full.length) { finishTyping(); if (cur && cur.options) cur.fresh = cur.t; }
     }
     if (cur.options && !cur.typing) {
