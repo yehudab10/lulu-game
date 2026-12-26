@@ -124,6 +124,8 @@ export function portrait(name, opts = {}) {
         obj.getWorldDirection(_f); _f.y = 0;
         if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
         _f.normalize();
+        // (their face is where their HEAD looks: somebody at the stove who looks round at her showed the back of it, and it was kept for the whole talk)
+        { const q = p.p || p; if (q && q.npc && q.from && q.from.a) _f.applyAxisAngle(THREE.Object3D.DEFAULT_UP, (q.from.a[8] || 0) + (q.headOwn && q.vis ? q.vis[0] || 0 : 0)); }
         let dist = hh * 3.5, free = dist;
         pcam.up.set(0, 1, 0);
         // (somebody lying in a bed looks at the ceiling: from over their face, the top of the head up. It was a blur of blanket)
