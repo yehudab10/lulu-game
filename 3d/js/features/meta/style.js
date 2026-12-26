@@ -223,6 +223,7 @@ body.tv .meta-streak .ms-fl { width: 60px; height: 60px; } body.tv .meta-streak 
 }
 /* TV / console: big type, big targets */
 body.tv .card.meta-book, body.tv .card.meta-quests { width: min(1300px, 100%); }
+body.tv .card.meta-book > .menu, body.tv .card.meta-quests > .menu { bottom: -32px; margin: 10px -40px -32px; padding: 12px 40px 26px; }          /* (a big screen's card has more room round it: a strip of the list showed under Back) */
 body.tv .mb-tab { font-size: 26px; padding: 14px; } body.tv .mb-sub { font-size: 24px; }
 body.tv .mb-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 body.tv .mb-badge { font-size: 17px; } body.tv .mb-badge .medal { width: 82px; height: 82px; font-size: 42px; }

@@ -135,6 +135,13 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 102. The greenhouse on a phone's side: two big leaves covered Yanky and half the picture while he spoke. The bushes were unknown to the camera (`rt.set.add`), and only what stood before LULU's face ever faded, never before the other's (`appschool/room.js`, `interiors/engine.js fadeOccluders`; looked at).
 103. Tushla's tablet on a phone's side: "MODEL" was half under the picked car's frame, a five-figure price dropped its coin to a line of its own, the last pick stood half in the fade (`dealers/config.js`; looked at).
 104. In court as a witness on a TV the answers covered her mouth (`places/courts.js` SHOT.stand; looked at).
+105. **She walked straight through what stands on the pavement**: the makolet's counter, freezer and gumballs, Shmerel's table, the lotto machines, the wedding valet's stand (its sign through her head), the City Hall charger, the street directories, Pickleman's stand, the camera poles, her own vending machines and lunch cart, and the notice boards' panel. Solid for feet now (`town/props.js` solidProps; cars pass as before, so no new crashes). Found by walking her into every standing thing in every town; checks in `shops` and `earnvalet`. Left: a few lamp posts, the Jerusalem tram stop's glass, the menu board by What There Is, the bunker lot's scopes.
+106. Somebody standing by the one who speaks was in the little face too (Lulu's hair across Pinkas): left out of that one picture (`core/portrait.js`).
+107. Serving time on a phone's side: what she said lay right across her, under the plaque and its bar. The cell sits lower there (`law/scene.js` frameFor).
+108. The photo album on a phone's side: "Back to the camera" was cut off by the card's edge. On a TV the two rows of photo buttons lay over her car: one row (`play/photo.js`).
+109. The scrapbook and the quests on a TV: a strip of the list showed under the Back button (`meta/style.js`).
+110. My cars: "In the driveway" ran out of its tile (`shops/home.js`, `card.js`).
+111. The Drain (Tunkel's cellar) on a phone's side: the button lay on the paper's last line (`kugel/cellar.js`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

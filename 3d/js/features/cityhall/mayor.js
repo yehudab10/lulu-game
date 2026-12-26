@@ -19,6 +19,7 @@ import { spawnPerson } from "../../core/people.js";
 import { EDICTS, MAYOR31, PICKLEMAN as PK, EDICT_COURT as EC, BOARD } from "./data.js";
 import { LOBBY_BUILDERS, COMPLAINT_EXTRAS } from "./lobby.js";
 import { S, saveSoon, inTown, townId, stat } from "./state.js";
+import { solidProps, along } from "../town/props.js";
 
 if (!S.struck || typeof S.struck !== "object") S.struck = {};
 if (!S.filed || typeof S.filed !== "object") S.filed = {};          // edict id → she's taken it to court (a complaint / the protest)
@@ -162,6 +163,7 @@ function signMesh(lines) {
     return mesh;
 }
 /** Put the stand up (Midwood, near Borough Hall's door). → bool */
+const standSolid = solidProps();
 export function standStart() {
     if (MY.stand || !inTown() || townId() !== "midwood") return false;
     const sp = ctx.town.spot && ctx.town.spot("cityhall");
@@ -178,6 +180,7 @@ export function standStart() {
     const sign = signMesh(["RECOUNT NOW!", "lost by 3 · free pickle"]);
     sign.position.set(0.65, 2.15, -0.18); g.add(sign);
     ctx.scene.add(g);
+    standSolid.set("stand", along(x, z, sp.ux, sp.uz, 1.5, 0.36));
     const st = MY.stand = { x, z, g, sign, p: null, t: 0, rm: null };
     ensureModels(["npcMan"]).then(() => {
         if (MY.stand !== st || !models.npcMan) return;
@@ -206,7 +209,7 @@ async function talkPickleman() {
 export function standStop() {
     const st = MY.stand;
     if (!st) return;
-    MY.stand = null;
+    MY.stand = null; standSolid.clear();
     if (st.rm) st.rm();
     if (st.p && st.p.obj.parent) st.p.obj.parent.remove(st.p.obj);
     if (st.g.parent) st.g.parent.remove(st.g);

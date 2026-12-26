@@ -89,7 +89,7 @@ css("shops-card-look", `
 .shops-card .dp-opt i.sp-dot.sp-pic .ic { width: 42px; height: 42px; }
 .shops-card .dp-opt em { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); }
 .shops-card .dp-opt em .ic, .shops-card .dp-coins .ic { width: 16px; height: 16px; }
-.shops-card .dp-opt em { white-space: nowrap; }
+.shops-card .dp-opt em { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .shops-card .dp-opt.confirm em { animation: spAsk .9s ease-in-out infinite; }
 .shops-card .dp-opt em.tight { font-size: 10px; padding: 1px 4px; } .shops-card .dp-opt em.tight .ic { display: none; }
 @keyframes spAsk { 50% { transform: scale(1.08); } }

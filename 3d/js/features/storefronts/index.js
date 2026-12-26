@@ -33,6 +33,7 @@ import { ring, bellTick, BELL, TENANTS, tenantOf } from "./bell.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { canvasTex } from "../../world.js";
 import { keep, freeTree } from "../../core/kept.js";
+import { solidProps, along } from "../town/props.js";
 
 setFrontNamer(nameFront);
 
@@ -230,6 +231,7 @@ function clearLook() {
     if (F.glow) { F.glow.im.removeFromParent(); F.glow.im.geometry.dispose(); F.glow.im.material.dispose(); F.glow.im.dispose(); F.glow = null; }
     freeTree(F.group); F.group = null;
     for (const b of F.boards) freeTree(b.obj);
+    boardSolid.clear();
     F.boards = [];
 }
 function buildLook() {
@@ -417,6 +419,7 @@ function boardTex(street) {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
     return t;
 }
+const boardSolid = solidProps();
 function buildBoards() {
     const names = STREETS[F.town] || {};
     for (const list of Object.keys(names)) {
@@ -433,6 +436,7 @@ function buildBoards() {
         ctx.scene.add(obj);
         F.boards.push({ list, name: names[list], x, z, nx: first.nx, nz: first.nz, ux: first.ux, uz: first.uz, obj });
     }
+    boardSolid.set("boards", F.boards.flatMap(b => along(b.x, b.z, b.ux, b.uz, 1.2, 0.12)));
 }
 function nearBoard() {
     const p = herPos();

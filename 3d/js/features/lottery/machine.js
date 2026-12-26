@@ -24,6 +24,7 @@ import { drawNumbers } from "./odds.js";
 import { lastDrawn, ticketDay, when, drawAt, nowMs } from "./clock.js";
 import { buy, settle, waiting, toCheck, drawHeld } from "./purse.js";
 import { openScratch, updateScratch } from "./scratch.js";
+import { solidProps, along } from "../town/props.js";
 
 /** Batch switches (the draw lands in the second landing). */
 export const LAUNCH = { draw: true };
@@ -183,13 +184,15 @@ function build(s) {
 function drop(m) { m.grp.removeFromParent(); m.tex.dispose(); m.scr.geometry.dispose(); m.scr.material.dispose(); }
 
 const MC = { key: "", list: [], actor: null, t: 0 };
-function clear() { for (const m of MC.list) drop(m); MC.list = []; MC.key = ""; }
+const solid = solidProps();
+function clear() { solid.clear(); for (const m of MC.list) drop(m); MC.list = []; MC.key = ""; }
 function tick(dt) {
     if (dina() || !ctx.scene) { if (MC.list.length) clear(); return true; }
     const T = ctx.town;
     const ss = T && T.active ? sellers() : [];
     const key = (T && T.active ? T.id : "") + ss.map(s => `${s.id}:${s.x.toFixed(1)}:${s.z.toFixed(1)}`).join("|");
     if (key !== MC.key) { clear(); MC.key = key; for (const s of ss) { const m = build(s); ctx.scene.add(m.grp); MC.list.push(m); } }
+    solid.set(key, ss.flatMap(s => along(s.x, s.z, s.oz, -s.ox, 0.7, 0.26)));
     const her = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
     for (const m of MC.list) m.grp.visible = !!her && Math.hypot(her.x - m.s.x, her.z - m.s.z) < VIS;
     if ((MC.t -= dt || 0.016) <= 0) {

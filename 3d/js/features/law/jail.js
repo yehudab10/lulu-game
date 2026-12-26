@@ -793,7 +793,8 @@ function animate(dt) {
     }
     cellTick(dt, j);          // (🔗 partners in the cell — crew.js)
     const portrait = window.innerWidth < window.innerHeight;
-    frameFor(j.set.camera, H.screenOpen() ? (portrait ? 1 : 1) : 0);
+    // (serving time on a phone's side: the plaque, its bar and the line under it took the top half, and what she said lay right across her)
+    frameFor(j.set.camera, H.screenOpen() ? 1 : 0, pose.who === "serve" && !portrait && window.innerHeight < 500 ? 0.22 : 0);
     j.shot.update(dt);
     UI.updateBubbles(j.set.camera);
 }

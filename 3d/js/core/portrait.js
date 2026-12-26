@@ -150,6 +150,14 @@ export function portrait(name, opts = {}) {
         // (a speaker can name things that are NOT its backdrop — a wall of small print right behind a bench: userData.portraitHide)
         const hide = (obj.userData.portraitHide || []).filter(m => m && m.visible);
         scene.traverseVisible(m => { if (m.isSprite) hide.push(m); });          // (the bubble over her own head: it was in the picture, a white sheet across her face)
+        // (somebody standing right by them, nearer the lens: Lulu's hair hung across the face of the one who spoke. Left out of this one picture)
+        if (!lies) for (const w of livePeople()) {
+            const o = w.obj; if (!o || o === obj || !o.visible || !o.parent) continue;
+            let kin = false; for (let n = o.parent; n; n = n.parent) if (n === obj) kin = true; for (let n = obj.parent; n; n = n.parent) if (n === o) kin = true;
+            if (kin) continue;
+            o.getWorldPosition(_v).sub(pcam.position); _v.y = 0; const to = -(_v.x * _f.x + _v.z * _f.z), aside = Math.abs(_v.x * _f.z - _v.z * _f.x);
+            if (to > -0.3 && to < dist + 0.3 && aside < 0.75) hide.push(o);
+        }
         for (const m of hide) m.visible = false;
         // (somebody right at the lens is left out of the frame by their layers — core/lensfolk.js; they start to speak in that very
         //  frame, and their portrait was the wall behind them)

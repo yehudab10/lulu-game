@@ -446,7 +446,7 @@ export function openAlbum(focus = 0) {
     const card = H.showScreen(albumHtml(), [
         { label: "🎯 Reset camera", cls: "alt", action: () => { initCamera(PH.saved.camObj); closeAlbum(); } },
         { label: `📸 Back to the camera ${glyph("back")}`, action: closeAlbum },
-    ], { onBack: closeAlbum, wide: true, focus });
+    ], { onBack: closeAlbum, wide: true, focus, cls: "pp-albumcard" });
     card.querySelectorAll(".pp-th").forEach(b => b.addEventListener("click", () => viewPhoto(+b.dataset.i)));
 }
 function closeAlbum() { H.hideScreen(); ui.ui.classList.toggle("off", !PH.ui); refreshUI(); }
@@ -554,6 +554,9 @@ body.tv .pp-bar.cam .pp-btn.snap { width: 112px; height: 112px; } body.tv .pp-ba
   .pp-album { grid-template-columns: repeat(2, 1fr); } .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); }
   .pp-top { max-width: calc(100vw - 20px); }
 }
+/* (a phone on its side: the way back to the camera was cut off by the card's edge; on a TV the two rows of buttons lay over her car) */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .card.pp-albumcard > .menu { position: sticky; bottom: -12px; flex-direction: row; justify-content: center; margin-top: 6px; padding: 6px 0 4px; background: linear-gradient(transparent, #FFF7EC 14px); z-index: 3; } .card.pp-albumcard h2 { font-size: 20px; margin: 0; } .card.pp-albumcard .fine { margin: 2px 0; } .card.pp-albumcard .pp-album { margin-top: 12px; } }
+@media (min-aspect-ratio: 1/1) { body.tv .pp-bar.cam { flex-direction: row; gap: 18px; } body.tv .pp-help { bottom: calc(3vh + 150px); } }
 body.tv .pp-top { top: 3vh; left: 3vw; } body.tv .pp-badge, body.tv .pp-chip { font-size: 20px; padding: 8px 18px; }
 body.tv .pp-help { font-size: 19px; bottom: calc(3vh + 132px); }
 body.tv .pp-bar { bottom: 3vh; }

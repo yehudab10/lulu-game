@@ -35,6 +35,7 @@ import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import { ID, PKWY, SCHOOL, SCHOOL_HOURS, TUNE, CHARGE, L } from "./data.js";
 import { worldNow, holyNow } from "../storefronts/hours.js";
+import { solidProps } from "../town/props.js";
 
 export const S = store(ID, { day: "", n: 0, seq: 0, tickets: [], warrant: false });
 if (!Array.isArray(S.tickets)) S.tickets = [];
@@ -109,7 +110,9 @@ function pole(cam, x, z, yaw) {
     ctx.scene.add(g);
     cam.group = g;
 }
+const solid = solidProps();
 function dropCams() {
+    solid.clear();
     for (const c of CM.cams) {
         if (c.group) { ctx.scene.remove(c.group); c.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material !== bakedMat) o.material.dispose(); } }); }
         if (c.sign) c.sign.userData.tex.dispose();
@@ -148,6 +151,7 @@ export function buildCams() {
         pole(cam, x, z, Math.atan2(sp.nx, sp.nz));
         CM.cams.push(cam);
     }
+    solid.set(key, CM.cams.map(c => [c.group.position.x, c.group.position.z, 0.12]));
     CM.town = key;
     log("built", { town: T.id, n: CM.cams.length });
     return true;

@@ -14,6 +14,7 @@ import { spawnPerson } from "../../core/people.js";
 import { addWindowHook } from "../cityhall/lobby.js";
 import { CART, PITCH, LUNCH, PERMIT, CARTLINES, HOUR_MS } from "./data.js";
 import { makeCart } from "./model.js";
+import { solidProps, along } from "../town/props.js";
 
 let A = null;                                   // the route's API (index.js hands it over at import: S, live, herPos, herSay, log, now, ENV, holy)
 export function cartInit(api) { A = api; }
@@ -32,6 +33,7 @@ export function pitchPos(town = townId()) {
         her: { x: x - sp.nx * 0.95, z: z - sp.nz * 0.95 },                                   // behind the cart
         q: i => ({ x: x + sp.nx * 1.4 + sp.ux * (0.3 + i * 0.85), z: z + sp.nz * 1.4 + sp.uz * (0.3 + i * 0.85) }) };   // the line, along the kerb
 }
+const solid = solidProps();
 function build() {
     drop();
     if (!A || !A.live() || !inTown() || !C().owned) return;
@@ -40,9 +42,10 @@ function build() {
     W.town = townId();
     W.mesh = makeCart(); W.mesh.position.set(pp.x, 0, pp.z); W.mesh.rotation.y = pp.rot;
     ctx.scene.add(W.mesh);
+    solid.set("cart", along(pp.x, pp.z, Math.cos(pp.rot), -Math.sin(pp.rot), 1.6, 0.4));
 }
 function drop() {
-    endLine("leave");
+    endLine("leave"); solid.clear();
     if (W.mesh) { if (W.mesh.parent) W.mesh.parent.remove(W.mesh); W.mesh.geometry.dispose(); W.mesh.material.dispose(); W.mesh = null; }
     dropPeople(); W.town = "";
 }

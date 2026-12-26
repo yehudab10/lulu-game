@@ -127,9 +127,11 @@ export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /**
  * Leave room for a side / bottom menu card: shifts the picture so the action
  * sits in the free part of the screen (call every frame; side = 0 clears).
+ * under = the share of the screen the picture sits lower, for a plaque on top of it.
  */
-export function frameFor(camera, side) {
+export function frameFor(camera, side, under = 0) {
     const W = window.innerWidth, Hh = window.innerHeight;
+    if (!side && under) { camera.setViewOffset(W, Hh, 0, -Hh * under, W, Hh); return; }
     if (!side) { if (camera.view && camera.view.enabled) camera.clearViewOffset(); return; }
     if (W >= Hh) camera.setViewOffset(W, Hh, W * 0.2 * side, 0, W, Hh);
     else camera.setViewOffset(W, Hh, 0, Hh * 0.2 * side, W, Hh);
