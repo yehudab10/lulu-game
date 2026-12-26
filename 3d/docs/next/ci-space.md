@@ -119,3 +119,4 @@ a black-sky light with hard shadows. Risks: length (keep the way there under 60 
 - **A friend's paint:** on the ground a friend sees the owner's own rocket once she has climbed in, if nothing is about to fly. Beside her as a guest they never see it change.
 - **`connect/tales.js`** has no `quiet()` for a tale, so the trip is told through doors with a `when` and not the way other news travels.
 - **The moon** (section 12) is a plan only. Nothing of it is in the code.
+- **Not ours, seen while landing (2026-12-26):** `together` is red on plain main (65cf69859 … 780da4aa6) the same way as with SCHLEP-X in it: "riding before the exit", "she hopped in the moment her friend drove off: she's still in the seat" and what follows from it. For `ci/bugs-together`.
