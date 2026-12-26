@@ -35,7 +35,7 @@ export const CROOK = {
     /** What being caught costs, all in all (the court, the evening, the lawyer), for the sim. */
     fine: 170,
 };
-/** 📦 Mutty at the fence buys things that have BEEN UP. She sews them into the suit before she goes: each one more is worth a little less and shows a little more; his table fills up too. */
+/** 📦 Getsh at the fence buys things that have BEEN UP. She sews them into the suit before she goes: each one more is worth a little less and shows a little more; his table fills up too. */
 export const PARCEL = { pay: 124, less: 0.87, sew: 0.011, slack: 1.62, shelf: 0.035, clear: 420, room: 8 };
 /** 📄 What Mr. Presser's papers cost at Getsh's · 🎂 what a cake for a very important speaker costs (the prank's bill, it comes to Yitta, and Yitta comes to her). */
 export const PAPERS = 45, CAKE = 180;

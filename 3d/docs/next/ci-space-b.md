@@ -51,6 +51,33 @@ The square corner one sees over the Atlantic is the real northwest corner of the
 
 ## Numbers
 
-(to be filled from the runs on this head)
+Measured on this head in software WebGL on a busy machine: draws and triangles are real, milliseconds are only good as ratios. Nobody has run it on a phone yet.
+
+| draws / thousand triangles | budget in space | window | room | walk | hatch | belt | climb T 20 | fall | touch | field |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LOW 390x844 | 35 / 45 | 17 / 25 | 24 / 39 | 24 / 25 | | 26 / 41 | 38 / 47 | 39-47 / 56-61 | 51 / 62 | 40 / 48 |
+| MEDIUM 844x390 | 55 / 90 | 17 / 39 | 24 / 46 | 23 / 33 | 31 / 88 | | | 37-48 | 55 | 40 |
+| HIGH 1280x720 | 80 / 160 | 17 / 39 | 23 / 46 | 23 / 33 | 31 / 88 | | 39 / 63 | 31-46 / 50-95 | 89 / 133 | 56-67 / 96-114 |
+
+Climb, fall, touch and field have the world outside the window: they are the world's draws plus a few.
+
+- **Made ahead, in the lift:** 15 parts, a slice a frame. Longest slice 6-9 ms (suit, cabin, scene of space), 100-150 ms in all; on a loaded machine single slices of 13-27 ms were seen.
+- **Longest frame, ms, first trip / second trip** (195x422, real time, `ride-frames.js`; aim: 1.5 x the pad's longest from the arm to the window):
+
+| | pad | straps | count | cloud | rest of the climb | window | fall |
+|---|---|---|---|---|---|---|---|
+| MEDIUM | 266 / 106 | 361 / 284 | 241 / 102 | 34 / 91 | 115 / 125 | 93 / 97 | 385 / 96 |
+| LOW | 196 / 37 | 293 / 230 | 117 / 35 | 37 / 22 | 94 / 94 | 80 / 44 | 183 / 98 |
+| HIGH | 105 / 137 | 405 / 314 | 313 / 127 | 104 / 106 | 123 / 141 | 93 / 94 | 318 / 155 |
+
+  The aim is met on the first trip on LOW and MEDIUM. The straps miss it on every second trip and on both of HIGH; HIGH's count and fall miss it on the first. (LOW's second trip had an unusually quiet pad, 37 ms, so its climb and fall miss it too, at 94 and 98 ms.) Not measured: the longest frame in the room and on the walk; the script goes home from the window.
+- **The change in the cloud** used to be one frame of 260-450 ms: the first drawing of everything in space at once. Now each piece is drawn once, unseen, while she straps in (`trip.js`, `rehearse`), which is why the long frames sit there, in a picture that hardly moves.
+- **Shaders at the change:** the same number before and after (135/135 LOW, 149/149 MEDIUM).
+- **Third trip against the second:** nothing of ours left behind (`spaceride`); what differs is the street's cars.
+- **Earth's maps:** 165 KB on LOW, 383 KB on MEDIUM, 428 KB on HIGH.
 
 ## Left
+
+1. A real phone: the straps, the change in the cloud, and heat over a whole ride.
+2. The straps' long frames: the pieces could be spread over the lift too, or the biggest cut.
+3. The first seconds under the parachutes on HIGH (318 ms on the first trip).
