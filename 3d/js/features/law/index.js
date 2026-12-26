@@ -208,7 +208,7 @@ addMenuItem("titleInfo", {
         const lk = S.lockup;
         if (lk && lk.mode === "fugitive") return `<p class="fine" style="opacity:.95;color:#E65100"><b>🔒 You're a FUGITIVE — cops will recognize the jumpsuit!</b></p>`;
         const w = S.wanted;
-        if (w.length) return `<p class="fine" style="opacity:.9;color:#B71C1C"><b>⚠️ Open warrants:</b> ${w.slice(0, 2).join(", ")}${w.length > 2 ? ` +${w.length - 2}` : ""}</p>`;
+        if (w.length) return `<p class="fine" style="display:table;margin:6px auto 0;padding:4px 14px;border-radius:14px;background:rgba(255,248,235,.95);opacity:1;color:#B71C1C"><b>⚠️ Open warrants:</b> ${w.slice(0, 2).join(", ")}${w.length > 2 ? ` +${w.length - 2}` : ""}</p>`;
         return "";
     },
 });
