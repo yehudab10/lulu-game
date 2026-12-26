@@ -13,6 +13,7 @@ import { addGoneSign } from "../storefronts/assign.js";
 import { RigBody } from "./body.js";
 import { SWINGS, clamp } from "./moves.js";
 import { WEAPONS } from "./data.js";
+import { nextOpen } from "../storefronts/hours.js";
 import { GYM, RING, FOES, PINCUS, CROWD, SIGNS } from "./ringdata.js";
 import { M, startBout, boutTick, endBout } from "./ring.js";
 import { quietDay } from "./people.js";
@@ -200,7 +201,7 @@ export function gymDoor() {
         if ((t += dt) < 1) return; t = 0; const T = ctx.town, SF = ctx.storefronts, id = T && T.active ? T.id : null;
         if (id !== DOORS.town) { DOORS.town = id; DOORS.id = null; DOORS.front = null; }
         if (id !== GYM.town || DOORS.id || !SF || !SF.reservedFor || !G.live(true)) return; const r = SF.reservedFor(TAG)[0]; if (!r) return;
-        DOORS.id = r.id; DOORS.front = { x: r.x, z: r.z }; SF.claim(r.id, { label: GYM.label, get walkIn() { return open() ? { id: GYM.id } : null; }, enter: fr => enter(fr && fr.door ? fr : SF.fronts().find(x => x.id === r.id)) });
+        DOORS.id = r.id; DOORS.front = { x: r.x, z: r.z }; SF.claim(r.id, { get label() { return open() ? GYM.label : `🥊 PINCUS'S GYM: CLOSED · ${nextOpen("0-6 0-24")}`; }, get walkIn() { return open() ? { id: GYM.id } : null; }, enter: fr => enter(fr && fr.door ? fr : SF.fronts().find(x => x.id === r.id)) });
         const f = SF.fronts().find(x => x.id === r.id), pl = T.plan;
         if (ctx.pins && ctx.pins.add && f && pl && pl.local && !DOORS.pin) { DOORS.pin = true; try { const l = pl.local(r.x, r.z, {}); ctx.pins.add({ id: "midwood:ruckusgym", town: GYM.town, local: [Math.round(l.x), Math.round(l.z)], cat: "town", icon: "🥊", name: GYM.name, sub: "a ring in the basement · no betting" }); } catch (e) { console.error("[ruckus] pin", e); } }
     });

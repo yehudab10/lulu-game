@@ -108,6 +108,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 75. The wedding valet's stand stood as a black box between the camera and her on a phone held upright: it is cut away now (`earn/valet.js`; check in `earnvalet`).
 76. Road and tunnel signs with three lines had them on top of each other in the middle of an empty board: they share the board's height (`world.js › signEntry`).
 77. In a room, a desk that fades because it stands between the camera and her left its glowing monitor hanging in the air on her back (precinct, and any painted picture or loose thing on faded furniture): what stands on a piece goes with it (`interiors/engine.js › ridersOf`, `interiors/dress.js › picturesOn`; check in `careersworld2`).
+78. What Bubbe says at the end of a trip was cut off, with the tops of the next line's letters peeking out, on a phone with half its screen empty: whole when held upright, one clean line sideways (`journey/trip.js`; check in `cardui2`).
+79. The arcade's and Pincus's gym's doors said GO INTO / DOWN TO while they were shut (at night, on Shabbos and Yom Tov) and nothing happened: the ✋ says CLOSED and when it opens (`arcade/index.js`, `ruckus/gym.js`; check in `arcade`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
