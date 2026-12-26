@@ -11,11 +11,12 @@ const SCENES = [
   { id: "a seat at the Dent", go: `(${D}.at("meir", 40), ${IN("dent")})`, ready: `__lulu3d.ctx.cinema.debug.B`, act: `(${D}.Room.S.hint = 0, (() => { const p = window.__interiors.room.lulu.obj.position; p.x = 1.1; p.z = 0; })(), setTimeout(() => ${hot("seat")}, 200), 1)`, on: `document.body.classList.contains("bw-seat")`, end: `(${D}.at(null), 1)` },
   { id: "her five minutes at the Potato Cellar", go: IN("potatoCellar"), ready: `__lulu3d.ctx.comedy.debug.Room.R.rt`, act: `import("./js/features/comedy/room.js").then(R => (R.perform(R.R.rt, true), 1))`, on: `document.getElementById("bwPlay").classList.contains("on")` },
   { id: "a game at the arcade", go: IN("arcade"), ready: `__lulu3d.ctx.arcade && window.__interiors.room.hots.some(h => /^squirt/.test(h.id))`, act: `(ctx.arcade.debug.S.credits = 30, ${hot("squirt0")})`, on: `document.body.classList.contains("arcade-play")` },
+  { id: "the will's sheet at City Hall", go: IN("cityhall"), ready: `__lulu3d.ctx.estate && __lulu3d.ctx.estate.debug`, act: `import("./js/features/latelulu/counter.js").then(C => { C.sheet(window.__interiors.room); return 1; })`, on: `!!document.querySelector(".late-sheet")` },
   { id: "a session in the Learning Lab, while the child walks in", go: IN("kollege"), ready: `__lulu3d.ctx.careers.debug`, act: `(ctx.careers.kollege.debug.school().certs.abaCert = ctx.careers.debug.K.clock || 1, ctx.careers.debug.hire("bt"), import("./js/features/careers/engine.js").then(E => (ctx.careers.debug.start("bt"), E.INDOOR.bt(window.__interiors.room, ctx.careers.debug.ROLES.bt, {}), 1)))`,
     why: `[ctx.careers.debug.blocked("bt"), ctx.careers.has("bt"), ctx.careers.debug.S().shift, ctx.dialogOpen]`, on: `__lulu3d.ctx.careers.debug.session.SE.on`, after: `!ctx.careers.debug.session.SE.on && !ctx.careers.debug.K.indoor && !ctx.careers.debug.S().shift` },
 ];
 module.exports = {
-  name: "cutshort", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=town,foot,interiors,manhattan,timessq,broadway,cinema,comedy,wallst,together,lulu,alive,houseitems,onegame,careers,places,law,phone,clothes,storefronts,shops,earn,hustle,homes,atmos,world,arcade",
+  name: "cutshort", viewport: { width: 390, height: 844 }, hasTouch: true, query: "&enable=town,foot,interiors,manhattan,timessq,broadway,cinema,comedy,wallst,together,lulu,alive,houseitems,onegame,careers,places,law,phone,clothes,storefronts,shops,earn,hustle,homes,atmos,world,arcade,cityhall,estate,latelulu,insure",
   save2d: { totalCoins: 5000, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } }, SCENES,
   async run(t) {
     const g = t.game, ONLY = process.env.CUTSHORT;
