@@ -46,12 +46,12 @@ on("boot", () => {
     try { if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "notice", id: "richcrimeVest", order: 12, visible: () => live() && !!S.svc,
         row: () => { const s = S.svc || { done: 0, hours: 0 }; return { icon: "🦺", color: "#FF6D00", title: L.row, sub: S.lola.job ? "Somebody is seeing to it." : L.rowSub(s.done, s.hours) }; }, render }); } catch (e) { console.warn("[richcrime] phone", e); }
 });
-function render(el, said = "") {
+function render(el) {
     const s = S.svc; if (!s) { el.innerHTML = `<p class="lp-empty">Nothing to bend for.</p>`; return; }
     const n = R.buyOut(s.fine, s.hours, s.done), town = ctx.town && ctx.town.active;
     el.innerHTML = `<div class="lp-note" style="display:flex;gap:10px;align-items:center"><span style="flex:none;width:44px;height:44px">${VEST_SVG}</span><span>${holy() ? L.shabbos : L.page} ${holy() ? "" : L.noTown}</span></div>
 <div class="btn lp-row nonav" style="pointer-events:none"><span class="lp-tx"><b>${s.done} of ${s.hours} hours</b><small>${S.lola.job ? "She's out there now. Stay away from the table." : s.done ? "The rest is waiting for you." : "Mrs. Wasserman has the vest ready."}</small></span></div>
-<button class="btn lp-row" data-rc="show"><span class="lp-tx"><b>${L.show}</b></span></button>${s.forLola || S.lola.job ? "" : `<button class="btn lp-row" data-rc="pay"><span class="lp-tx"><b>${L.pay(n)}</b></span></button>`}<p class="lp-fine" id="rcSaid">${said}</p>`;
+<button class="btn lp-row" data-rc="show"><span class="lp-tx"><b>${L.show}</b></span></button>${s.forLola || S.lola.job ? "" : `<button class="btn lp-row" data-rc="pay"><span class="lp-tx"><b>${L.pay(n)}</b></span></button>`}<p class="lp-fine" id="rcSaid"></p>`;
     const q = k => el.querySelector(`[data-rc=${k}]`), tell = t => { const p = el.querySelector("#rcSaid"); if (p) p.textContent = t; };
     if (q("show")) q("show").addEventListener("click", () => tell(pin() ? L.pinned : L.noTown));
     if (q("pay")) q("pay").addEventListener("click", () => { const t = payOut(); if (S.svc) tell(t); else el.innerHTML = `<div class="lp-note">${t}</div>`; });

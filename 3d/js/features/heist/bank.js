@@ -8,6 +8,7 @@
 // The town lets the interior state play in it (ctx.town.allowState("interior")) — only for the bank (and
 // features/homes' houses): any other interior in a town still sends her back to the highway, as before.
 import * as THREE from "three";
+import { readBoth } from "../../core/twoway.js";
 import { ctx, on, setState } from "../../core/ctx.js";
 import { Kit } from "../decor/props.js";
 import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
@@ -138,7 +139,7 @@ function furniture(rt) {
 /** A little painted board: a big line and a small one. */
 function board(rt, [a, b], w, h) {
     const c = document.createElement("canvas"); c.width = 384; c.height = Math.round(384 * h / w); const g = c.getContext("2d"), H = c.height; g.fillStyle = "#1F4D3A"; g.fillRect(0, 0, 384, H); g.strokeStyle = "#C9A646"; g.lineWidth = 8; g.strokeRect(5, 5, 374, H - 10); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#F4E3A1"; g.font = "800 56px Fredoka, Arial"; g.fillText(a, 192, H * 0.38); g.fillStyle = "#CDE3D6"; g.font = "700 32px Fredoka, Arial"; g.fillText(b, 192, H * 0.74);
-    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, side: THREE.DoubleSide })));
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), readBoth(rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, side: THREE.DoubleSide }))));
 }
 /** 👀 A look around on an ordinary visit: one thing learned, said in one line how much she has. */
 async function look(rt, what) { await lookAt(rt, what, townId()); if (!rt.disposed && ["founder", "guard"].includes(what)) rt.bubble(W.known(known(townId())), rt.lulu.obj, 2.6); }

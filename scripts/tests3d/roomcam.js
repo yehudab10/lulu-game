@@ -92,6 +92,15 @@ module.exports = {
       if (!await t.until(`window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.fadeIn >= 1`, "the bar", 60000)) return;
       await t.frames(20);
       if (await walkUp("bartender")) await shots("bar");
+      // (she walked at the lens until the wall stopped it at her head: only hair in the picture, for as long as she stood there)
+      const hd = `(r => Math.hypot(r.set.camera.position.x - r.lulu.obj.position.x, r.set.camera.position.z - r.lulu.obj.position.z))(__interiors.room)`;
+      const put = (x, z, yaw) => g(`(() => { const r = __interiors.room, o = r.lulu.obj, B = r.bounds, d = r.spots.door; o.position.set(${x}, 0, ${z}); r.collide(o.position, 0.32); o.rotation.y = ${yaw} + Math.PI; r.vel.set(0, 0, 0); ctx.cam.free.yaw = ${yaw}; ctx.cam.free.pitch = 0.29; ctx.cam.free.release(); r.roomy = null; return !d || Math.hypot(d.x - o.position.x, d.z - o.position.z) > 2; })()`);
+      let seen = 0; const bad = [];
+      for (const k of [0.3, 0.5, 0.7]) for (const [x, z, yaw] of [["B.x0", `B.z0 + (B.z1 - B.z0) * ${k}`, Math.PI / 2], ["B.x1", `B.z0 + (B.z1 - B.z0) * ${k}`, -Math.PI / 2], [`B.x0 + (B.x1 - B.x0) * ${k}`, "B.z0", 0]]) {
+        const far = await put(x, z, yaw); await t.frames(2); const h0 = await g(hd); if (!far || h0 > 0.9) continue;
+        seen++; await t.frames(130); const h1 = await g(hd); if (h1 < 1.5) bad.push(`${k} ${yaw.toFixed(1)}: ${h0.toFixed(1)} → ${h1.toFixed(1)}`);
+      }
+      t.check("the lens pinned at the wall against her head: it goes round to where there's room", seen > 0 && !bad.length, `${seen} places; ${bad.join(", ")}`);
       await g(`(window.__interiors.room.leave(), true)`);
       await t.frames(60);
     });
