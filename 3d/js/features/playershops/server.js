@@ -37,6 +37,19 @@ async function req1(path, body) {
         return { st: r.status, j: await r.json().catch(() => null) };
     } finally { clearTimeout(tm); }
 }
+// A buy / a collect whose answer got lost: did it go through? With a request number (relay: "rid: 1" in its config) the same question gets the
+// same answer and moves nothing twice, so it's asked again: at once, and by the next press / the next round. An older relay would sell a second
+// time: it's asked once, as ever. Kept by the page only (a tab opened twice must not be paid twice).
+const OPEN = new Map(), OPEN_S = 540; let ridN = 0;
+async function sure(path, body) {
+    if (!(SV.cfg && SV.cfg.rid)) return req(path, body);
+    const key = path + JSON.stringify(body), o = OPEN.get(key), rid = o && now() - o.at < OPEN_S ? o.rid : "s" + Date.now().toString(36) + (++ridN).toString(36) + Math.random().toString(36).slice(2, 8);
+    if (!o || o.rid !== rid) OPEN.set(key, { rid, at: now() });
+    for (let k = 0; ; k++) {
+        try { const r = await req(path, Object.assign({ rid }, body)); if (r.j && r.st < 500) { if (r.st !== 429) OPEN.delete(key); return r; } if (k) return r; } catch (e) { if (k) throw e; }
+        await new Promise(res => setTimeout(res, 1200));
+    }
+}
 /** Is the shops relay up (and switched on)? */
 export async function probe() {
     SV.probeAt = now();
@@ -130,7 +143,7 @@ export async function hello(S) {
             sh.thumbs = v.shop.t | 0;
         }
         sold = SV.soldN || 0; SV.soldN = 0;
-        if (r.j.till > 0) { const c = await req("/shops/collect", {}); coins = c.j && c.j.ok ? c.j.coins | 0 : 0; }
+        if ((r.j.till > 0 || OPEN.has("/shops/collect{}")) && !SV.collecting) { SV.collecting = true; let c; try { c = await sure("/shops/collect", {}); } finally { SV.collecting = false; } coins = c.j && c.j.ok ? c.j.coins | 0 : 0; }
     } catch (e) { /* offline */ }
     log("hello", { coins, sold });
     return { coins, sold };
@@ -142,7 +155,7 @@ export async function buy(id, slot, p, tip = 0, stranger = false) {
     if (!SV.on) return { ok: false, why: "off" };
     try {
         // (ci/freedom: stranger = she said yes to a new face's surcharge — the relay answered "new" with a `fee` before)
-        const r = await req("/shops/buy", stranger ? { id: wire(id), slot, p, tip, stranger: true } : { id: wire(id), slot, p, tip });
+        const r = await sure("/shops/buy", stranger ? { id: wire(id), slot, p, tip, stranger: true } : { id: wire(id), slot, p, tip });
         SV.lastBuy = { st: r.st, j: r.j };
         return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" };
     } catch (e) { return { ok: false, why: "offline" }; }
@@ -157,7 +170,7 @@ export async function wsell(id, list) { if (!SV.on || !(SV.cfg && SV.cfg.ws)) re
     const v = await view(id), key = l => l.map(b => `${b.s}:${b.g}:${b.n}`).sort().join(); return v && v.ok && Array.isArray(v.ws) && key(v.ws) === key(list) ? { ok: true } : { ok: false, why: "offline" };
 } }
 /** 📦 buy a whole wholesale box from another's shop → { ok, why, g, n, st, p, total } */
-export async function wbuy(id, slot, p) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await req("/shops/wbuy", { id: wire(id), slot, p }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; } catch (e) { return { ok: false, why: "offline" }; } }
+export async function wbuy(id, slot, p) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await sure("/shops/wbuy", { id: wire(id), slot, p }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; } catch (e) { return { ok: false, why: "offline" }; } }
 export async function thumb(id) { try { const r = await req("/shops/thumb", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 export async function report(id) { try { const r = await req("/shops/report", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 export async function rename(id, name) { try { const r = await req("/shops/name", { id: wire(id), name }); return r.j || { ok: false }; } catch (e) { return { ok: false, why: "offline" }; } }

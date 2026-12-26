@@ -106,6 +106,8 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 99 | The bank job: "I'm in" said while nothing reached the leader: she waited in a crew that never heard of her | said once, never again; it is repeated until she is in, as everything else there (`heist/crew.js › again`) | `bankcrew` (red, then green) |
 | 100 | Along on a friend's yacht: the captain's line blinks and the friend is put off the ship's wheel, the ship is gone, a moment later both are back | her ship was dropped at once instead of after eight seconds (`yacht/friends.js › shipOfFriend`) | `yachtpals` (red, then green) |
 | 101 | A guest at a friend's evening for Lou: her line is away for a second and a half and the evening is over for the guest | eight seconds for a line that blinks, as elsewhere (`latelulu/rooms.js › visitor`) | `latefriends` |
+| 102 | Another player's shop: the answer to a purchase got lost on the way: the thing was gone from the shelf, the buyer had neither it nor paid; pressed again, a second one was sold | a buy carries a request number and is asked again with it (`playershops/server.js › sure`, `server/shops.mjs`). **Needs the relay first**: the game asks again only when `/shops/config` says `rid: 1`, with the relay of before it behaves as before. The same for a wholesale box | `server/test-shops.mjs`, `playershopsworld` (red, then green) |
+| 103 | Her own shop: the till was emptied, the answer got lost, the coins were gone for good | the same (`/shops/collect`); kept by the page only, so a reload in just that moment can still lose them | the same tests |
 
 ## Tests
 
@@ -118,6 +120,9 @@ dealt at random). `perf` ran out of time and says nothing about playing. Before 
 (its prize came from a game that was called off, #67): both corrected. 14 of them again with the second phone's clock three hours fast: green.
 
 ## Suspicions, not a bug or not reproduced
+
+- **`abroadjoin`**, a friend's scooter in Tel Aviv: red once in six runs here (red on another machine too). Once her ride was over within ten frames of renting it, though nothing was pressed. Cause not found.
+- Red in the night and faults of the test, corrected: `bankline` (the police caught the two who stood waiting, so nobody was paid; now they get away first), `pull` (asked about the highway's jobs while she stood in town).
 
 - **`vanishpair`** was red 3 of 18 times on a busy machine (26-12, evening): the second time she is asked, the answer on the controller doesn't close the box within 8 s. Not seen again in 12 runs that print what stands there. 3 of 3 green on f7e46b37. Cause not known.
 - **Games with friends, "call it off"** pressed in the half second in which the lead passes from one to the other does nothing; a second press works. Not changed.

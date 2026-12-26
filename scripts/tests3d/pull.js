@@ -53,7 +53,7 @@ module.exports = {
 
     await step("Shabbos", async () => {
 // (in a town the payphones are off anyway: ask as if she were out on the highway)
-      const mk = `import("./js/features/hustle/markers.js").then(m => { const C = __lulu3d.ctx, was = C.enabled; C.G.runTime = 99; C.G.mode = "cruise"; C.enabled = () => true; try { return m.canOffer(); } finally { C.enabled = was; } })`;
+      const mk = `import("./js/features/hustle/markers.js").then(m => { const C = __lulu3d.ctx, was = C.enabled, tw = C.town; C.town = Object.create(tw || {}, { active: { value: false } }); C.G.runTime = 99; C.G.mode = "cruise"; C.enabled = () => true; try { return m.canOffer(); } finally { C.enabled = was; C.town = tw; } })`;
       if (!await t.boot(module.exports.query + "&shabbosDate=2026-11-21T11:00&seasonDate=2026-11-21T11:00") || !await start()) return;
       await t.until(`!__lulu3d.ctx.firstStart()`, "her first moment is over", 30000); await fresh();
       t.check("Shabbos: nobody calls her to a shop", await g(`ctx.seasons.day().shabbos`) && (await call()) === "");
@@ -61,8 +61,8 @@ module.exports = {
       t.check("…Dvorah's machine says so, no side job to take", /Good Shabbos! Dispatch is closed/.test(j) && !(await t.L(`!!document.querySelector(".lp-job")`)), j.slice(0, 160));
       await g(`(L3.setState("playing"), 1)`); await t.frames(2);
 // (their own gates, asked as if she were on the highway)
-      const gates = `Promise.all([import("./js/features/airport/stage3.js"), import("./js/features/hustle/together.js"), import("./js/features/streets/chop.js")]).then(([A, T, C]) => { const X = __lulu3d.ctx, was = X.enabled, eng = X.engaged;
-        X.enabled = () => true; X.engaged = () => false; try { return [A.taxiWhy() === "holy" ? "holy" : "x", /closed today/.test(T.togetherDebug().why("cab")) ? "closed" : "x", C.mayRing() ? 1 : 0].join("/"); } finally { X.enabled = was; X.engaged = eng; } })`;
+      const gates = `Promise.all([import("./js/features/airport/stage3.js"), import("./js/features/hustle/together.js"), import("./js/features/streets/chop.js")]).then(([A, T, C]) => { const X = __lulu3d.ctx, was = X.enabled, eng = X.engaged, tw = X.town;
+        X.enabled = () => true; X.engaged = () => false; X.town = Object.create(tw || {}, { active: { value: false } }); try { return [A.taxiWhy() === "holy" ? "holy" : "x", /closed today/.test(T.togetherDebug().why("cab")) ? "closed" : "x", C.mayRing() ? 1 : 0].join("/"); } finally { X.enabled = was; X.engaged = eng; X.town = tw; } })`;
       const rest = { holy: await t.L(gates) };
       const no = await t.L(mk); await g(`(ctx.seasons.debug.date("2026-11-23T11:00"), 1)`); const yes = await t.L(mk); rest.mon = await t.L(gates);
       t.check("…JFK's fares, the chop shop and a job with a friend rest too; on Monday they're back", rest.holy === "holy/closed/0" && rest.mon === "x/x/1", JSON.stringify(rest));
