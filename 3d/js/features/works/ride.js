@@ -90,7 +90,7 @@ function drawName(g, w, h, r, pal) {
 
 /** Build it into `group` (the plot's frame: +z out of the front; the fence stands at z 12.6, the queue in front of it).
  *  → { group, M, r, pal, update(now, night, { far, taken(seat) }), seat(i, now, m), gate, out, dispose() } */
-export function buildRide(r, { matte = x => x, low = false, site = false } = {}) {
+export function buildRide(r, { matte = x => x, dye = x => x, low = false, site = false } = {}) {
     r = clean(r); const M = motion(r), pal = palette(r), T = THEMES[r.theme], group = new THREE.Group(); group.name = "works_ride";
     const inner = new THREE.Group(); inner.position.z = CZ; group.add(inner);
     const F = new Bag(); M.fixed(F); if (M.prop.at === "fixed") { if (M.prop.ped) { F.cyl(1.7 * M.prop.s, 1.9 * M.prop.s, M.prop.ped, pal[2], M.prop.x, M.prop.ped / 2, M.prop.z, {}, 20); } F.sub(b => T.prop(b), M.prop.x, M.prop.y + (M.prop.ped || 0), M.prop.z, { s: M.prop.s, ry: M.prop.ry || 0 }); }
@@ -103,7 +103,7 @@ export function buildRide(r, { matte = x => x, low = false, site = false } = {})
     const cb = new Bag(); T.car(cb); const cz = sizes(cb, FAR.car), cars = inst(cb, M.n, "works_car", inner, !low); mark(cars, cz);
     const rb = new Bag(); rb.cyl(0.17, 0.22, 0.55, "#FFFFFF", 0, 0.92, 0, {}, 8); rb.ball(0.15, "#F0C49C", 0, 1.34, 0.02, {}, 9); rb.ball(0.165, "#4E342E", 0, 1.39, -0.03, { sy: 0.8 }, 8); rb.box(0.38, 0.16, 0.5, "#37474F", 0, 0.72, 0.2); for (const x of [-0.055, 0.055]) rb.ball(0.024, "#2B1B2E", x, 1.36, 0.155, {}, 5); rb.box(0.08, 0.035, 0.03, "#8E2B2B", 0, 1.275, 0.155); for (const s of [-1, 1]) rb.beam([s * 0.2, 1.08, 0], [s * 0.26, 1.42, 0.2], 0.08, "#F0C49C");
     const riders = inst(rb, M.n * 2, "works_riders", inner, false)[0]; for (let i = 0; i < M.n * 2; i++) riders.setColorAt(i, _c.set(SHIRTS[(i * 5 + r.seed) % SHIRTS.length]));
-    matte(inner);
+    matte(inner); dye(riders);
     const B = { group, M, r, pal, state: {}, gate: { x: GX, z: LOT.zf }, booth: { x: BX, z: LOT.zf + 1 }, sign: nm, cz: CZ };
     B.car = (i, u, m) => M.car(i, u, m);
     /** Seat s (0 …): car s >> 1, side s & 1 → the matrix of a person's feet in the PLOT'S frame. */

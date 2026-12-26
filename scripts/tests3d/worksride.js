@@ -7,6 +7,7 @@ module.exports = {
   async run(t) {
     const g = t.game, D = `__lulu3d.ctx.works.debug`, S = `${D}.plot.S`, tag = (UP ? "up-" : "") + (TIME !== "noon" ? TIME + "-" : ""), coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`), near = (...a) => lib.near(t, ...a), err = () => g(`ctx.coney.debug.C.err || ""`);
     if (!await lib.there(t)) return; const c0 = await coins(); await lib.open(t, lib.ride());
+    t.check("the other riders: only their shirts are dyed, not their faces", await g(`(() => { let k = ""; ctx.scene.traverse(o => { if (o.name === "works_riders") k = o.material.customProgramCacheKey(); }); return /shirts/.test(k); })()`));
     // riding it: first a trip that doesn't jam, then one that does
     const trip = async jam => {
       await near(-1, 17); await t.frames(10); await g(`(() => { const A = ${D}, K = A.plot.K, r = ${S}.B.r, P = A.R.period(r); let n = 5; while (A.R.jams(r, n) !== ${jam}) n++; K.off("works", n * P - 6); return true; })()`);
