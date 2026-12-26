@@ -71,12 +71,14 @@ module.exports = {
 
     await step("town: Chef Baruch + the standing order", async () => {
       const cold = await g(`${T}.offer("chef", "eggs")`);
+      const q3 = await g(`${T}.quote("chef", "eggs", 3)`);
       const got = await g(`${T}.sell("chef", "eggs", 1)`);
       const so = await g(`${T}.farm.order()`);
       t.check(`the first egg crate to Chef Baruch (${got}) starts his standing order (${JSON.stringify(so)})`, got === cold && so && so.n === 3 && so.left === 2);
       const warm = await g(`${T}.offer("chef", "eggs")`), plain = await g(`${TD}.R.unitPrice(${T}.BUYERS.chef.wants.eggs, ${TD}.R.glut(${TD}.S.buyers.chef || {}, "eggs", ${T}.tnow(), ${T}.BUYERS.chef.half, ${T}.BUYERS.chef.depth), ${T}.BUYERS.chef.depth, 1, 0)`);
       t.check(`…the order's crates pay more (${warm} vs ${plain} cold)`, warm > plain);
-      await g(`${T}.sell("chef", "eggs", 2)`);
+      const q2 = await g(`${T}.quote("chef", "eggs", 2)`), got2 = await g(`${T}.sell("chef", "eggs", 2)`);
+      t.check(`"all of them" says what she gets, his order's better price in it (${q3} = ${got} + ${got2}; two: ${q2})`, q2 === got2 && q3 === got + got2);
       t.check("…today's order kept", (await g(`${T}.farm.order()`)).left === 0);
       for (let d = 201; d <= 203; d++) await g(`(${TD}.FORCE.day = ${d}, ${T}.today(), true)`);
       const so2 = await g(`${T}.farm.order()`);
