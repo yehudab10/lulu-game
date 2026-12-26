@@ -86,6 +86,7 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 79 | "Catch up with…" a friend in the same town a lap away put her where the friend's town stands, not her own (seen only when a test pressed two things in one moment) | the warp asked for the town's name, not its exit (`openworld/index.js › warpNow`) | random players |
 | 80 | **Made by #62, on main for a few hours:** on a small phone held upright the news lay on the speedometer again | the new rule ran after the old one and undid it (`hud.js › toastsClear` has both now) | `radiobadge` (red, then green) |
 | 81 | Her username was gone from her phone: the server had forgotten it (a reset, an old save code), the game told it again, and just that request found no line | no answer was taken for a no (`accounts/index.js › hello`) | `accounts` (red, then green) |
+| 82 | In a room with friends: one who stood a step behind her was a head as wide as the phone, and she herself was gone behind it (pizza shop, bank, casino, bowling; upright and sideways) | a room fades its own people out of the way, but not the other players (`interiors/engine.js › fadePeople`, `together/rooms.js`: `rt.others`); her name goes with her | `roomjoinlate` (red, then green), looked at with eight |
 
 ## Tests
 
