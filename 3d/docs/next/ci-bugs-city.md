@@ -76,6 +76,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 
 52. The neighbors' chat after a break-in: "Someone was IN THEIR HOUSE. With a pepper." (the game's own short word for the pepper spray; the same for the leaf blower and the rubber chicken) → the thing by its name.
 
+53. In the gallery the painter's name was never readable on an upright phone ("THE CARP IN THE BATHTUB, THURSDAY · …") → the title is whole, and the painter is named in the words.
+54. The kugel cellar: "That's 1 plates." → "That's one plate."
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -102,6 +105,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **Saves from older versions:** the game as it was on December 8 was played by its own tests, and what it had saved (houses, a shop, impounded cars, loans, City Hall bills, apps) was opened in today's game: the phone's pages and every ✋ in 90 rooms, no error. What each feature starts a new save with was also compared over 14 versions since November 6: everything added later is filled in for an old save.
 - **A rich save** (450,000 coins, five cars, three houses, a shop, a dog, a yacht, a helicopter, shares, two jobs, a warrant): every ✋ in 90 rooms and all her phone pages, no error, no number cut off.
 - **A phone held sideways (844 × 390):** every ✋ and the first answers of every conversation in 90 rooms: nothing cut off or outside the screen.
+- **The smallest phone (320 × 568):** the same pass. Only names over a speech box and a few ✋ labels end in "…" there; every answer can be read and pressed.
 
 ## Every feature
 

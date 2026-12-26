@@ -114,7 +114,7 @@ export async function reveal(rt) {
 async function washFor(rt, id) {
     const c = CREW.find(q => q.id === id); if (!c) return; const p = rt.byId[id]; let n = 0; rt.lock = true; const move = p ? { x: p.home.x } : null; void move;
     try { Fr.wash(id); n = await wash(rt, { x: 0.65, z: SINK.z, plates: 6, onPlate: () => { const left = R.plate(S, id); did("plate", { id, left }); return left > 0; } }); } finally { Fr.wash(""); if (!rt.disposed) rt.lock = false; }
-    if (rt.disposed || !n) return; if (R.owes(S, id) <= 0) return leaves(rt, c, true); await speak(rt, id, fill(L.washed[0], { n, m: n * 5 }));
+    if (rt.disposed || !n) return; if (R.owes(S, id) <= 0) return leaves(rt, c, true); await speak(rt, id, fill(n === 1 ? L.washed[0].replace("{n} plates", "one plate") : L.washed[0], { n, m: n * 5 }));
 }
 /** Somebody's bill says zero. */
 export async function leaves(rt, c, washed) {
