@@ -10,5 +10,6 @@ export function restWord(t) {
     if (!d || d.shabbos || !d.yomtov) return t;
     if (Array.isArray(t)) return t.map(restWord);
     const w = d.main === "yomKippur" || (d.ids || []).includes("yomKippur") ? "Yom Kippur" : "Yom Tov";
-    return String(t).replace(/SHABBOS/g, w.toUpperCase()).replace(/Shabbos/g, w);
+    const s = w === "Yom Kippur" ? String(t).replace(/(Good|Gut) Shabbos/g, "G'mar chasima tova") : String(t);
+    return s.replace(/SHABBOS/g, w.toUpperCase()).replace(/Shabbos/g, w);
 }
