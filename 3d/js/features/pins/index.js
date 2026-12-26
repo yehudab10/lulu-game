@@ -143,7 +143,8 @@ export function groups() {
         by.set(p.group, g);
     }
     const out = [...by.values()];
-    for (const g of out) g.ahead = g.id === here ? -1 : Number.isFinite(g.m) ? ahead(g.m, me) : 1e9;
+    // (off: no road goes there from here — "MIDWOOD · 3.5 mi up the road", said the Map in Jerusalem)
+    for (const g of out) { g.ahead = g.id === here ? -1 : Number.isFinite(g.m) ? ahead(g.m, me) : 1e9; g.off = !!wayOver(g.id === "highway" || g.id === "jfk" ? "" : g.id, here); }
     return out.sort((a, b) => a.ahead - b.ahead);
 }
 

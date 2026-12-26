@@ -23,7 +23,7 @@
 import { ctx, on, hook, addMenuItem, css } from "../../core/ctx.js";
 import { input, glyph } from "../../input.js";
 import { store, saveSoon } from "../../core/save.js";
-import { pause, setControlRow } from "../../core/screens.js";
+import { pause, unpause, setControlRow } from "../../core/screens.js";
 import * as H from "../../hud.js";
 import { coachOn, coachOff } from "../../core/coach.js";
 import "./style.js";
@@ -178,7 +178,7 @@ for (const ev of ["friends:asks", "friends:joinAsk", "friends:made"]) on(ev, () 
 on("device", () => refreshCorner(null, keyHint));
 on("state", ({ to }) => {
     document.body.classList.toggle("phone-ok", PHONE_STATES.has(to));
-    if (PH.open && !PHONE_STATES.has(to)) { PH.open = false; PH.app = null; document.body.classList.remove("phone-open"); }
+    if (PH.open && !PHONE_STATES.has(to)) { PH.open = false; PH.app = null; document.body.classList.remove("phone-open"); unpause(); }          // (the scene changed under the open phone: its pause goes with it — the game stood still for good, with nothing on the screen)
 });
 on("photo", ({ open }) => { if (open && PH.open) { PH.open = false; document.body.classList.remove("phone-open"); } });
 addMenuItem("pause", {

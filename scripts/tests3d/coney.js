@@ -24,6 +24,7 @@ module.exports = {
     // a place back home, asked for here: first the Q (there is no road out, and every place in the world had no direction at all)
     const way = await g(`(() => { const q = ctx.pins.target("midwood:makolet"), s = ctx.pins.target("coney:q"); return q && s && { kind: q.kind, label: q.label, off: Math.round(Math.hypot(q.x - s.x, q.z - s.z)) }; })()`);
     t.check("a place in Midwood from here: the light stands over the Q home", way && way.kind === "via" && /the Q home first/.test(way.label) && way.off === 0, JSON.stringify(way));
+    const up = await g(`ctx.pins.groups().filter(q => q.id !== "coney" && !q.off).map(q => q.id)`); t.check("the Map says of none of the others that it's up the road", up.length === 0, JSON.stringify(up));
     // the plug for the rides: build → its ✋ → gone on removal
     // (every plot has something on it now: the fenced lot makes room for a moment)
     await g(`(() => { const D = ctx.coney.debug.C, i = D.defs.findIndex(d => d.plot === "extra"); if (i >= 0) window.__lot = D.defs.splice(i, 1)[0]; return true; })()`);

@@ -186,6 +186,19 @@ module.exports = {
       t.check("patched: +❤️", await g(`ctx.G.hearts >= 2`));
     });
 
+    // ── 5b. on foot, her car a few streets away: they come to HER (they drove to the car, and round it till they gave up) ──
+    await step("on foot, far from her car", async () => {
+      if (!await inTown()) return;
+      await g(`(${C}.debug.reset(), ${D}.place("Clifton Ave", 120, 1.75, 0, 0), true)`); await stop();
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 20000)) return;
+      const far = await g(`(() => { const p = ctx.town.plan, st = p.byName["Main St"], w = p.world(st.a0 + 60, st.c + 7.5, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.copy(F.pos); return Math.round(Math.hypot(w.x - ctx.car.pos.x, w.z - ctx.car.pos.z)); })()`);
+      await t.frames(6); t.check(`Hatzalah sets out for her (her car is ${far} m away)`, far > 60 && await g(`${C}.request("fine")`), far);
+      const came = await t.until(`(() => { const c = __lulu3d.ctx, h = c.community.help; return !h || Math.hypot(h.V.car.x - c.foot.pos.x, h.V.car.z - c.foot.pos.z) < 15; })()`, "the ambulance is beside her", 30000);
+      t.check("…and stands beside her", came);
+      await t.until(`!__lulu3d.ctx.community.help`, "somebody gets out", 20000); for (let i = 0; i < 40 && await g(`ctx.foot.phase !== "walk" || ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(8); }
+      await g(`(ctx.foot.end("test"), L3.setState("playing"), ${C}.debug.reset(), true)`); await t.frames(6);
+    });
+
     // ── 6. Shomrim: lead → the HOLD → talk your way out ───────────────────
     await step("shomrim-hold", async () => {
       if (!await inTown()) return;

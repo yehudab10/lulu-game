@@ -522,6 +522,9 @@ export function pause() {
     showPauseMenu();
     emit("pause", { paused: true });
 }
+/** The pause is over, whatever is on the screen now (the scene changed under the pause menu / the phone). */
+export function unpause() { if (!ctx.paused) return; ctx.paused = false; under = null; padLost = false; A.duckMusic(0.32); emit("pause", { paused: false }); }
+on("state", ({ to }) => { if (to === "title") unpause(); });
 export function resume() {
     if (!ctx.paused) return;
     if (!(under && under === ctx.state && H.unstashScreen())) H.hideScreen();
