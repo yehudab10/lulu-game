@@ -55,7 +55,7 @@ export async function haggle(id) {
             for (const s of RS) { opts.push(`${s.icon} ${s.label}`); acts.push("react:" + s.id); }
         }
         opts.push(H.manager || H.lost || !H.countered ? "🚪 Leave" : "🚪 Walk toward the door…"); acts.push("walk");
-        const i = await ask(`On the table: ${fmt(H.offer)} ${H.lost ? " (he's done haggling)" : ` · his patience: ${"🙂".repeat(Math.max(0, H.patience))}`} 💰`, opts);
+        const i = await ask(`On the table: ${fmt(H.offer)} 💰${H.lost ? " (he's done haggling)" : H.patience > 0 ? ` · his patience: ${"😀".repeat(H.patience)}` : " · one more word and he's done haggling"}`, opts);
         const a = acts[i] == null ? "walk" : acts[i];
         H.log.push(a);
         if (typeof a === "string" && a.startsWith("react:")) {

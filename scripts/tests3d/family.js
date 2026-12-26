@@ -168,6 +168,9 @@ module.exports = {
         const p = await g(`${K}.at()`), o = await g(`${K}.who()`);
         await stand(o.x + p.nx * 1.6, o.z + p.nz * 1.6, o.x, o.z); await t.frames(4);
         t.check(`${id}: ✋ over them`, !!(await g(`${K}.spot()`)), JSON.stringify({ label: await g(`${K}.label()`), who: await g(`${K}.who()`), me: await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`) }));
+        // (their ✋ existed and lost: beside them she was offered the meter, a bumper, somebody's car)
+        const off = []; for (const [u, n] of [[0, 1.6], [-1.2, 1.4], [1.2, 1.4], [0, 1.2]]) { await stand(o.x + p.nx * n + p.ux * u, o.z + p.nz * n + p.uz * u, o.x, o.z); await t.frames(4); off.push(await g(`(ctx.foot.debug.interactables() || {}).label || ""`)); }
+        const theirs = await g(`${K}.label()`); t.check(`${id}: beside them it's them she is offered`, off.filter(x => x === theirs).length >= 3, off.join(" | "));
         await g(`(${K}.play(), true)`);
         return t.until(`__lulu3d.ctx.dialogOpen`, `${id} starts`, 10000);
       };

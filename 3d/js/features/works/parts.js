@@ -3,6 +3,7 @@
 // (scripts/works-sheet.js) builds the same things on a bare page.
 import * as THREE from "three";
 import { Kit } from "../decor/props.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
 export class Bag extends Kit {
@@ -20,6 +21,12 @@ export class Bag extends Kit {
         const b = new Bag(); fn(b); const s = o.s ?? 1;
         _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(o.rx || 0, o.ry || 0, o.rz || 0)), _s.set(o.sx ?? s, o.sy ?? s, o.sz ?? s));
         for (const k in b.parts) for (const g of b.parts[k]) { g.applyMatrix4(_m); this.parts[k].push(g); }
+        return this;
+    }
+    /** What fn adds is a tree: cut away between the lens and her, like every tree of the towns (core/seethrough.js; the built group goes through leafy()). */
+    leaf(fn) {
+        const n = this.parts.solid.length; fn(this);
+        for (const g of this.parts.solid.slice(n)) { const c = g.attributes.color; for (let i = 0; i < c.count; i++) c.setX(i, c.getX(i) + LEAF_FLAG); }
         return this;
     }
     /** Sort the parts from the ground up: with a draw range that grows, the thing goes up bottom first (site.js). */
@@ -55,4 +62,10 @@ export function board(w, h, px, draw) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.15, transparent: true, alphaTest: 0.05 }));
     m.userData.lit = k => { m.material.emissiveIntensity = k; }; m.name = "works_board";
     return m;
+}
+/** A built group with trees in it (Bag.leaf): its solid mesh gets a material that knows the flag. Last, after matte(). */
+const LEAFY = new Map();
+export function leafy(root) {
+    root.traverse(o => { if (!o.isMesh || !o.receiveShadow || !o.material.vertexColors) return; let m = LEAFY.get(o.material); if (!m) LEAFY.set(o.material, m = seeThrough(o.material.clone())); o.material = m; });
+    return root;
 }

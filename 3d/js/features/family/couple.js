@@ -7,6 +7,7 @@
 // miss — Raizy, Fayge — where Lulu picks a ridiculous cover; every one works, badly). The drop-off beat is a ride: a
 // soft beacon round the corner from Toby's house; she hops out there. Progress is saved (store "family".couple); the
 // last beat → 🤫 Secret Keeper (meta/badges). Story only: nothing here pays coins.
+import * as THREE from "three";
 import { ctx, on, emit, addActor } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { models, ensureModels } from "../../models.js";
@@ -63,8 +64,17 @@ function person(key) {
 function clear() {
     for (const p of Object.values(CP.ppl)) if (p && p.obj.parent) p.obj.parent.remove(p.obj);
     if (CP.str && CP.str.parent) CP.str.parent.remove(CP.str);
+    if (CP.furn) { CP.furn.removeFromParent(); CP.furn.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); CP.furn = null; }
     for (const w of CP.extraP || []) if (w.p.obj.parent) w.p.obj.parent.remove(w.p.obj);
     CP.ppl = {}; CP.str = null; CP.beat = null; CP.at = null; CP.extraP = []; CP.extra = null;
+}
+/** Their little table (they sat on air at the kerb): a round top, two chairs, ONE slice. */
+function table(at) {
+    const g = new THREE.Group(), put = (geo, color, x, y, z) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.8 })); m.position.set(x, y, z); g.add(m); return m; };
+    put(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 20), "#F5F0E6", 0, 0.72, 0); put(new THREE.CylinderGeometry(0.035, 0.05, 0.7, 8), "#37474F", 0, 0.35, 0); put(new THREE.CylinderGeometry(0.2, 0.22, 0.03, 16), "#37474F", 0, 0.015, 0);
+    for (const s of [-1, 1]) { put(new THREE.BoxGeometry(0.36, 0.05, 0.4), "#C62828", s * 0.68, 0.42, 0); put(new THREE.BoxGeometry(0.04, 0.46, 0.38), "#C62828", s * 0.87, 0.68, 0); for (const x of [0.54, 0.84]) for (const z of [-0.16, 0.16]) put(new THREE.CylinderGeometry(0.016, 0.016, 0.42, 6), "#37474F", s * x, 0.21, z); }
+    put(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 20), "#FFFFFF", 0, 0.746, 0); put(new THREE.CylinderGeometry(0.19, 0.19, 0.02, 3, 1, false, 0, 0.7), "#F9A825", -0.02, 0.76, -0.08);
+    g.position.set(at.x, 0, at.z); g.rotation.y = Math.atan2(at.nx, at.nz); ctx.scene.add(g); return g;
 }
 function spawn(b) {
     clear();
@@ -78,7 +88,7 @@ function spawn(b) {
     if (b.table && S && T) {          // two chairs at a little table, facing each other along the shop front
         const a = W(-0.6, 0), c = W(0.6, 0);
         set(S, a.x, a.z, Math.atan2(at.ux, at.uz)); set(T, c.x, c.z, Math.atan2(-at.ux, -at.uz));
-        CP.sit = true;
+        CP.sit = true; CP.furn = table(at);
     } else if (b.apart && S && T) {    // "strangers": three metres apart, both studying the shop window
         const a = W(-1.5, 0), c = W(1.5, 0);
         set(S, a.x, a.z, at.yaw + Math.PI); set(T, c.x, c.z, at.yaw + Math.PI); CP.sit = false;
@@ -148,7 +158,7 @@ function bubble(text, obj, dur = 2.8) {
 
 // ── ✋ the beat ──────────────────────────────────────────────────────────
 const spot = {
-    r: 2.6, short: "WHO'S THAT",
+    r: 2.6, first: true, short: "WHO'S THAT",
     pos() {
         if (!CP.beat || CP.busy || !ctx.foot || !ctx.foot.pos) return null;
         const f = ctx.foot.pos;
