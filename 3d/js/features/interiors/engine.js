@@ -11,7 +11,7 @@
 //   id, name, short, emoji, title, model, models: [...], music, light, sky, fog,
 //   bounds: { x0, x1, z0, z1 }, cam: { dist, height } (ci/doors: only a HINT now — see the camera below; cam.fixed:
 //   true keeps the old from-above follow), ceil (m, the camera stays under it; default 3.0), ground?(x, z) → y,
-//   build(rt), tick?(rt, dt), beforeLeave?(rt) → Promise (e.g. the precinct sneak-out)
+//   build(rt), tick?(rt, dt), beforeLeave?(rt) → Promise (e.g. the precinct sneak-out); it resolves to false: she stays
 // }
 import * as THREE from "three";
 import { ctx, registerState, setState, emit, on, css, wrapAngle, runHooks } from "../../core/ctx.js";
@@ -1035,9 +1035,9 @@ export class Room {
         if (this.leaving || this.disposed) return;
         if (this.def.beforeLeave) {
             this.busy = true;
-            try { await this.def.beforeLeave(this); } catch (e) { console.error("[interiors] beforeLeave", e); }
+            let stay = false; try { stay = await this.def.beforeLeave(this) === false; } catch (e) { console.error("[interiors] beforeLeave", e); }
             this.busy = false;
-            if (this.disposed) return;
+            if (stay || this.disposed) return;          // (false: she's staying, or the room has sent her on her way itself — features/km101's van)
         }
         this.leaving = true;
         this.leaveT = 0;
