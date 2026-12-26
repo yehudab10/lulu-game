@@ -18,7 +18,7 @@ import { log } from "./deal.js";
 import { SV } from "./server.js";
 import { SLOTS } from "../decor/data.js";
 
-// 🛋️ what a friend sees inside a home of hers (roadmap 23 d2): her decorations there, published as d.x.rd — a separate
+// 🛋️ what a friend sees inside a home of hers (roadmap 23 d2): her decorations there, published as d.x.rdc — a separate
 // key so a client that doesn't know it simply ignores it — one entry per home in this town, parallel to d.x.re:
 // "<re entry's id part>:<one base-36 char per decor slot (0 = nothing, k = the slot's k-th option)>"
 export const RD_SLOTS = SLOTS.filter(s => ["bed", "lamp", "art", "shelf", "rug", "wallpaper", "door", "porch", "mailbox", "lawn", "couch"].includes(s.id)).map(s => s.id);
@@ -69,13 +69,13 @@ export function tick() {
     const mine = homes.map(h => encode(h.id, h)).filter(Boolean);
     const rd = homes.map(h => `${h.id.split(":").slice(1).join(",")}:${encodeRd(h.id)}`);
     const key = mine.join("|") + "#" + rd.join("|");
-    if (key !== P.sent) { P.sent = key; try { ctx.party.setX("re", mine.length ? mine : null); ctx.party.setX("rd", rd.length ? rd : null); } catch (e) { /* not connected */ } }
+    if (key !== P.sent) { P.sent = key; try { ctx.party.setX("re", mine.length ? mine : null); ctx.party.setX("rdc", rd.length ? rd : null); } catch (e) { /* not connected */ } }
     // theirs
     const next = new Map();
     for (const uid of friends()) {
         const p = ctx.party.peer(uid), a = p && p.x && Array.isArray(p.x.re) ? p.x.re : null;
         if (!a || !ctx.party.fresh(p, 8000)) continue;
-        const rdA = p.x && Array.isArray(p.x.rd) ? p.x.rd : [];
+        const rdA = p.x ? [p.x.rdc, p.x.rd].find(Array.isArray) || [] : [];      // (rd: a page from before 2026-12-26. It is the key of whoever rides along, openworld/ride.js: with a home in town nobody saw her ride)
         for (const s of a.slice(0, 10)) {
             const d = decode(s);
             if (!d || next.has(d.id)) continue;
