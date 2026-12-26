@@ -405,6 +405,14 @@ module.exports = {
       t.check(`office(): ${await g(`${C}.office()`)} (a rank-1 cop + nurse = 0)`, await g(`${C}.office() === 0`));
       const off = await g(`(() => { const W = ${D}.SWITCH, was = Object.assign({}, W); for (const k of Object.keys(W)) W[k] = false; const A = ${D}.app; const o = { roles: A.roles(), shift: A.shift(), calls: A.calls(), ledger: A.ledger() }; Object.assign(W, was); return o; })()`);
       t.check("📲 careers off → the job.* rows give nothing (empty lists, no shift, nothing paid)", off.roles.length === 0 && off.shift === null && off.calls.length === 0 && off.ledger.paid === 0 && off.ledger.capLeft === 500);
+      // the judge's way in reads her power rung (a number: called like a function it was always 0) · the clerk's case and the class's camera go when a room goes
+      const J = await t.L(`Promise.all([import("./js/features/careers/desks.js"), import("./js/features/careers/clerkshift.js"), import("./js/features/careers/kollege/klass.js"), import("./js/core/ctx.js")]).then(([K, C, L, X]) => {
+        const c = X.ctx, had = Object.getOwnPropertyDescriptor(c, "power"), at = n => { Object.defineProperty(c, "power", { value: { rung: n }, configurable: true, writable: true }); return [K.deskDebug.rung(), K.deskDebug.connected()]; };
+        const hi = at(3), lo = at(1); if (had) Object.defineProperty(c, "power", had); else delete c.power;
+        C.CK.cur = { x: 1 }; C.CK.shot = { x: 1 }; L.KL.on = true; L.KL.shot = { x: 1 }; X.emit("interior:leave", { id: "test" });
+        return { hi, lo, gone: C.CK.cur === null && C.CK.shot === null && L.KL.on === false && L.KL.shot === null }; })`);
+      t.check("a power rung of 3 is a connection (the judge's way in), a rung of 1 is read as 1", J.hi[0] === 3 && J.hi[1] === true && J.lo[0] === 1, JSON.stringify(J));
+      t.check("a room goes: the clerk's case and the class's camera go with it", J.gone, JSON.stringify(J));
     });
   },
 };

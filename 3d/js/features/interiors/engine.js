@@ -613,7 +613,7 @@ export class Room {
         const slot = H.hudSlot("right");
         this.chip = document.createElement("div");
         this.chip.className = "int-chip";
-        this.chip.innerHTML = `<div class="int-title">${def.title}</div><div class="int-extra"></div>`;
+        this.chip.innerHTML = `<div class="int-title">${def.title || def.name || ""}</div><div class="int-extra"></div>`;
         // the controls: at the bottom like every other screen, the FIRST visit of this room only, never on touch (update())
         const seen = store("interiors", { seen: {} }).seen, rid = def.id || def.name || def.title;
         this.hintFirst = !seen[rid]; seen[rid] = 1; saveSoon();

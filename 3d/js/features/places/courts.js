@@ -124,7 +124,7 @@ registerState("placesHearing", {
         const c = caseById(data.id);
         H = { c, n: data.n, t: 0, C: null, cast: {}, seat: {}, extra: [], speaker: null, choices: [], done: false, flow: null, back: data.back };
         A.setMusic("../court.mp3");
-        H.flow = runFlow(f => play(f));
+        H.flow = runFlow(f => play(f), finish);
     },
     exit() {
         if (!H) return;

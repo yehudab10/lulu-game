@@ -38,7 +38,7 @@ export function atKotel(x, z) {
 /** A row of colliders from (x0, z0) to (x1, z1), every `step` m. */
 function wallLine(x0, z0, x1, z1, r = 0.7, step = 1.1, kind = "wall") {
     const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / step));
-    for (let i = 0; i <= n; i++) solid(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, r, kind);
+    for (let i = 0; i <= n; i++) solid(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, r, kind, kind === "wall");      // (a wall stops the lens too, however thin)
 }
 /** An Old City house: a stone box with a little dome (and sometimes an arched window). */
 function house(P, x, z, w, d, h, i) {
@@ -84,6 +84,8 @@ export function buildOldCity(group) {
     P.arch(0, Z + 3.05, 0, OC.gateHalf, 6.8, 0.3, 0.55, "#C4AE84", 9);
     P.box(3.2, 0.9, 0.15, 0, 10.2, Z - 3.08, "#F0E8D6");             // (the inscription plaque over the arch)
     for (const s of [-1, 1]) wallLine(s * (OC.gateHalf + 0.6), Z - 3, s * (OC.gateHalf + 0.6), Z + 3, 0.55, 1);
+    // (…and the two towers' own stone, front + back: between the passage and the city wall she — and the lens — went right in)
+    for (const s of [-1, 1]) for (const dz of [-3.8, 2.2]) wallLine(s * (OC.gateHalf + 0.6), Z + dz, s * (OC.gateHalf + 4), Z + dz, 0.8, 1);
     // the plaza outside the gate: cypresses + olive trees, an Ottoman lamp
     for (const [x, z] of [[-15, 262.5], [-21, 262.8], [-34, 262.4], [-40, 262.8], [-60, 262.5], [44, 261.5], [62, 262.5]]) {
         P.cyl(0.13, 0.18, 1.4, x, 0.7, z, "#5D4A36", 5);

@@ -49,7 +49,7 @@ function rivalFor(driver) {
     let r = null;
     for (const u of E.members()) {
         if (u === E.me()) continue;
-        const p = ctx.party.peer(u), rd = p && p.x && p.x.rd;
+        const p = ctx.party.peer(u), rd = ridingWith(p);
         if (rd && (rd === driver || (u === driver && rd === E.me())) && ctx.party.fresh(p, 2500) && (!r || u < r)) r = u;
     }
     return r;
@@ -59,7 +59,7 @@ export function startRide(uid) {
     const taken = seatOf(uid);
     if (taken && taken !== E.me()) return `💺 Seat's taken — ${E.nameOf(taken)} called shotgun`;
     const dp = ctx.party.peer(uid);
-    if (dp && dp.x && dp.x.rd) return `${E.nameOf(uid)} is a passenger right now`;
+    if (ridingWith(dp)) return `${E.nameOf(uid)} is a passenger right now`;
     const g = E.getG();
     if (g && g.ph === "go" && g.ps.includes(E.me())) return "Not in the middle of a game!";
     const p = ctx.party.peer(uid);
@@ -283,7 +283,7 @@ export function tickSeats(dt) {
     if (roam()) {
         for (const u of E.members()) {
             if (u === E.me()) { if (RIDE.uid) want.set(u, RIDE.uid); continue; }
-            const p = ctx.party.peer(u), rd = p && p.x && p.x.rd;
+            const p = ctx.party.peer(u), rd = ridingWith(p);
             if (rd && E.members().includes(rd)) want.set(u, rd);
         }
     }
@@ -304,7 +304,7 @@ export function tickSeats(dt) {
     }
 }
 /** Hide a friend's own car while they ride with someone (show filter). */
-export const ridingWith = p => (p && p.x && p.x.rd) || null;
+export const ridingWith = p => (p && p.x && typeof p.x.rd === "string" && p.x.rd) || null;      // (an older page sends her decorations under this key: a list)
 
 // she rides: the driver's speed past a trap is not her ticket
 on("speedTrap", info => { if (RIDE.uid && info) { info.handled = true; info.ticketed = false; } });

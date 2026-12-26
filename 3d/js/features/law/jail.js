@@ -206,7 +206,7 @@ registerState("lawJail", {
         UI.hideAll();
         st = { data, phase: "load", t: 0, cellmateT: 2.5, guardT: 0, courtT: 22, j: null, serve: null, lock: null, esc: null, sResume: data.sResume };
         A.setMusic("../prison.mp3");
-        flow = runFlow(f => main(f, data));
+        flow = runFlow(f => main(f, data), () => brokeOff(data));
     },
     exit() {
         if (flow) flow.kill();
@@ -264,6 +264,7 @@ async function main(f, data) {
     emit("law:booked", { charges: st.j.charges, bail: st.j.bail });
     emit("arrest", { charges: st.j.charges });   // multiplayer's WANTED-poster board listens for this
     await intake(f);
+    st.cell = true;
     await cellPhase(f);
 }
 
@@ -340,6 +341,7 @@ function cellShot() {
 }
 async function cellPhase(f) {
     st.phase = "cell";
+    check(f);
     const j = jailShow();
     UI.fadeTo(false, 400);
     j.mate.obj.visible = true; j.guard.obj.visible = true;
@@ -605,7 +607,41 @@ function startEscape(kind = null, capOverride = "") {
     if (ev.kind === "faint") { j.guard.obj.position.set(6.5, 0, 2.2); }
     UI.caption("🏃 JAILBREAK!", cap);
     X.unlock();
-    flow = runFlow(f => escapeScript(f));
+    flow = runFlow(f => escapeScript(f), escapeOut);
+}
+/** The way out's script broke (a bug): she's out all the same, on the run. */
+function escapeOut() {
+    if (!S.lockup || S.lockup.mode !== "fugitive") {
+        if (st.j && st.j.charges.length) addWanted(st.j.charges);
+        saveLockup("fugitive", [], 0, 0, 55, 0, 0, false, { mode3d: run.mode });
+    }
+    UI.caption(""); UI.fadeTo(false, 300);
+    const foot = !carBack() && ctx.foot && ctx.foot.start;
+    resumeDriving({ s: st.sResume, fugitive: true, banner: "Cops will RECOGNIZE you...", onPlaced: foot ? () => ctx.foot.start("jailbreak") : null });
+    startFugitive(0);
+}
+/** Jail's script broke (a bug). On the way in or being booked: on to the cell, as ⏭ does. In the cell: out, nothing paid, still WANTED (like bail).
+ *  Serving: the time counts as served. */
+function brokeOff(data) {
+    UI.progress(null); UI.caption(""); UI.fadeTo(false, 300); H.hideScreen();
+    if (st.serve || data.serve) {
+        const fed = !!(data.serve && data.serve.fed);
+        clearLockup(); emit("law:release", { how: fed ? "fed" : "served", days: 0, fees: 0 });
+        if (fed && ctx.onegame && ctx.onegame.home) { ctx.onegame.home({ via: "bureau" }); return; }
+        goExit({ kind: "jail", dest: "foot", note: "", caption: "⛓️ Time served.", sResume: st.sResume });
+        return;
+    }
+    if (st.cellDone) return;            // (already on her way out)
+    if (!data.resume && !st.cell) {
+        st.cell = true;
+        flow = runFlow(async f => { if (!st.j) st.j = book(data.charges); await cellPhase(f); }, () => brokeOff(data));
+        return;
+    }
+    const cs = ((st.j && st.j.charges) || data.charges || (data.resume && data.resume.charges) || []).filter(c => typeof c === "string");
+    if (cs.length) addWanted(cs);
+    clearLockup(); st.cellDone = true;
+    emit("law:release", { how: "bail", paid: 0 });
+    goExit({ kind: "police", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: "🚪 They lost the key AND the form. Out — but still WANTED 'til court. 🚨", sResume: st.sResume });
 }
 async function escapeScript(f) {
     await f.sleep(2.6);
@@ -878,7 +914,7 @@ registerState("lawExit", {
         // (on the first frame, not inside this enter: foot's start changes the state itself — a soft cut is already
         //  covering the swap: goExit's dissolve)
         if (ctx.civic && ctx.civic.place) { xst.town = true; return; }
-        xflow = runFlow(f => exitScript(f, data));
+        xflow = runFlow(f => exitScript(f, data), () => driveOn(data));
     },
     exit() {
         if (xflow) xflow.kill();
@@ -966,9 +1002,13 @@ async function exitScript(f, data) {
     UI.fadeTo(true, 600);
     await f.sleep(0.65);
     check(f);
+    driveOn(data);
+}
+/** Back on the road (or on foot): the walk-out's last step, also when its script breaks. */
+function driveOn(data) {
     UI.caption("");
     UI.fadeTo(false, 500);
-    if (drive) { resumeDriving({ s: data.sResume, banner: data.caption }); return; }
+    if (data.dest === "drive") { resumeDriving({ s: data.sResume, banner: data.caption }); return; }
     // on foot: her car's impounded
     const foot = ctx.foot && ctx.foot.start;
     resumeDriving({ s: data.sResume, banner: data.caption, onPlaced: foot ? () => ctx.foot.start(data.footReason || "copWalk") : null });

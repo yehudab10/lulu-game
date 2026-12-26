@@ -620,7 +620,7 @@ function hostTick(t) {
 }
 
 /** Extras a friend can do without for a while, the first to go first: the people in a house she visits, her pictures, her rooms, shelves, homes, … */
-const BULKY = ["hv", "gw", "rd", "ps", "hr", "ya", "wk", "re", "fam", "nc", "da", "pl", "cal"];
+const BULKY = ["hv", "gw", "rdc", "ps", "hr", "ya", "wk", "re", "fam", "nc", "da", "pl", "cal"];
 function sendSnap(t, noPose = false) {
     N.lastSendAt = t;
     N.sends.push(t);

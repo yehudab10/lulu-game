@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { signTexture } from "../../world.js";
+import { seeThrough } from "../../core/seethrough.js";
 import { GRID, LOTS } from "./data.js";
 import { buildTube } from "./tube.js";
 import * as L from "../town/towns/manhattan-lines.js";
@@ -42,7 +43,7 @@ function boxes(list) {
 }
 /** A board facing `ry` (a sign texture on a plane, both faces). */
 function board(lines, x, y, z, w, h, ry, bg = "#1B5E20", fg = "#FFFFFF") {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)), side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), seeThrough(new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)), side: THREE.DoubleSide }), { all: true }));      // (it stands on the sidewalk: cut away while it is between the lens and her)
     m.position.set(x, y, z); m.rotation.y = ry; m.name = "MhBoard";
     return m;
 }
