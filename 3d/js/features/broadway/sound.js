@@ -2,6 +2,7 @@
 // everything between, the cast's babble (each voice its own), the noises, and the house laughing and clapping.
 import * as A from "../../audio.js";
 import { synth, tone, noise } from "../interiors/fx.js";
+import { on } from "../../core/ctx.js";
 
 /** In the iPhone app the two songs aren't in the download: they come from the site, when she's in her seat. */
 const inApp = () => !!(typeof window !== "undefined" && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -28,9 +29,13 @@ function buffers(ac) {
     clapB = ac.createBuffer(1, L, sr); let d = clapB.getChannelData(0); for (let k = 0; k < 420; k++) { const at = Math.floor(Math.random() * (L - 900)), a = 0.12 + Math.random() * 0.22, q = 0.985 + Math.random() * 0.01; let e = a, y = 0; for (let i = 0; i < 700; i++) { y = y * 0.35 + (Math.random() * 2 - 1) * 0.65; d[at + i] += y * e; e *= q; } }
     laughB = ac.createBuffer(1, L, sr); d = laughB.getChannelData(0); for (let k = 0; k < 34; k++) { const f = 130 + Math.random() * 230, st = Math.random() * 0.7, r = 4.6 + Math.random() * 2, n = 5 + Math.floor(Math.random() * 7), a = 0.035 + Math.random() * 0.035; for (let j = 0; j < n; j++) { const at = Math.floor((st + j / r) * sr), len = Math.floor(sr * 0.13); let ph = 0; for (let i = 0; i < len && at + i < L; i++) { const u = i / len, e = Math.sin(u * Math.PI) * (1 - j / n * 0.75); ph += f * (1 - 0.18 * u - j * 0.02) / sr; const w = ((ph % 1) * 2 - 1); d[at + i] += (w * 0.5 + (Math.random() * 2 - 1) * 0.55) * e * a; } } }
 }
+const LIVE = new Set();
+/** The roomful is quiet: she is out of the door (it clapped on over the street, over the title). */
+export function hush() { for (const { ac, b, g } of LIVE) try { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.12); b.stop(t + 0.7); } catch (e) { /* over */ } LIVE.clear(); }
+on("state", ({ from, to }) => { if (LIVE.size && from === "interior" && to !== "interior") hush(); });
 function crowd(kind, d, k) {
     const s = synth(); if (!s) return; const { ac, out } = s; buffers(ac); const b = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(), t = ac.currentTime; b.buffer = kind === "laugh" ? laughB : clapB; b.loop = kind !== "laugh"; f.type = "bandpass"; f.frequency.value = kind === "laugh" ? 900 : 1500; f.Q.value = 0.4;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55 * k, t + (kind === "laugh" ? 0.12 : 0.6)); g.gain.setValueAtTime(0.55 * k, t + Math.max(0.7, d - 0.6)); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.7); b.connect(f).connect(g).connect(out); b.start(t); b.stop(t + d + 0.8);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55 * k, t + (kind === "laugh" ? 0.12 : 0.6)); g.gain.setValueAtTime(0.55 * k, t + Math.max(0.7, d - 0.6)); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.7); b.connect(f).connect(g).connect(out); b.start(t); b.stop(t + d + 0.8); const c = { ac, b, g }; LIVE.add(c); b.onended = () => LIVE.delete(c);
 }
 export const SFX = {
     clank: () => { tone(196, 0.35, "square", 0.07, 180); tone(523, 0.22, "triangle", 0.1, 500); tone(1240, 0.12, "sine", 0.06); noise(0.06, 0.25, 2600); },
@@ -66,4 +71,5 @@ export class Pit {
 export const laughter = (d, k) => crowd("laugh", d, k);
 export const applause = (d, k) => crowd("clap", d, k);
 /** A roomful laughing for d seconds, k = how hard (0 … 1). */
+export const crowdLive = () => LIVE.size;
 export const crowdLaugh = (d, k) => crowd("laugh", d, k);

@@ -88,7 +88,7 @@ export function pressCard(name) {
         const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.012, 0.27), [0, 1, 2, 3, 4, 5].map(i => new THREE.MeshStandardMaterial(i === 2 ? { map: tx, roughness: 0.35 } : { color: "#FFFFFF", roughness: 0.5 }))); mesh.name = "WeaveCard"; ctx.scene.add(mesh); const card = new THREE.Group(); ctx.scene.remove(mesh); card.add(mesh); ctx.scene.add(card);
         const st = X.sc = { t: 0, a: 0.05, v: 0, wob: 0, seed: Math.random() * 9, end: 0, off: 0, q: null }, D = drag(), up = new THREE.Vector3(), aim = new THREE.Vector3(), her = at(-0.3, 0, 0.8, new THREE.Vector3()).clone(); if (ctx.cam.blend) ctx.cam.blend(0.6); if (a) a.turn = false;
         const quit = v => { D.off(); H.prompt(""); card.removeFromParent(); mesh.geometry.dispose(); mesh.material.forEach(m => m.dispose()); tx.dispose(); X.sc = null; if (a) a.turn = true; done(v); };
-        const ok = ctx.foot.script({
+        const ok = ctx.foot.script({ finger: true,
             update(dt, P, Fo) {
                 Fo.pos.x = her.x; Fo.pos.z = her.z; Fo.vel.set(0, 0, 0); if (Fo.lulu) { Fo.lulu.obj.position.set(her.x, 0.04, her.z); Fo.lulu.obj.rotation.y = Math.atan2(g0.x - her.x, g0.z - her.z); Fo.lulu.update(dt, { walk: 0 }); if (!st.act) { st.act = 1; Fo.lulu.act && Fo.lulu.act("reach", 30); } }
                 if (P.back) { quit(null); return false; }

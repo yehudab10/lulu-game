@@ -72,7 +72,14 @@ module.exports = {
     const drv = await carInfo();
     if (PROBE) console.log("   driving", JSON.stringify(drv));
     t.check("while he's at the wheel it stays in the lot (he can't find the way out)", !!drv.at && drv.at.x > -59 && drv.at.x < -31 && drv.at.z > -66 && drv.at.z < -23, JSON.stringify(drv.at));
+    await t.page.setViewportSize({ width: 390, height: 844 });
     if (!await casinoVisit(PROBE ? 900 : 300)) return;
+    await t.frames(20);
+    // (2026-12-26, on an upright phone: a palm's trunk stood right at the lens and was the whole picture until she moved)
+    const wall = await t.L(`(async () => { const T = await import("three"), c = __lulu3d.ctx, r = new T.Raycaster(), v = new T.Vector3(); const p = c.foot.pos, o = c.camera.position; v.set(p.x, 1.2, p.z).sub(o); const D = v.length(); r.set(o, v.normalize()); r.camera = c.camera; r.far = D - 0.6;
+      const out = []; c.scene.traverse(m => { if (m.name === "CasinoBuilding") for (const h of r.intersectObject(m, true)) if (![].concat(h.object.material)[0].userData.seeThrough) out.push(h.object.name + "@" + h.distance.toFixed(1)); }); return out; })()`);
+    t.check("out of the casino's door nothing solid of it stands between the lens and her", !wall.length, wall.join(", "));
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(3);
     if (PROBE) console.log("   out", JSON.stringify(await carInfo()));
     await t.frames(60);
     await g(`(ctx.heist.thief && (ctx.heist.thief.t = 1e3), true)`);       // (nobody caught him: he ditches it)

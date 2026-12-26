@@ -81,7 +81,7 @@ function build(rt) {
     rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => !rt.disposed && rt.bubble(pickOf(L.hello), rt.byId.tzippy.p.obj, 4) });
 }
 /** An animal on this floor: { a, x, z, h, v } — moved by the show, not by the pet system. */
-function beast(rt, sp, look, scale, wear) { const a = makeAnimal(sp, { look, wear, scale: scale || SIZE[sp + "." + look] || SIZE[sp] || 1 }); rt.set.add(a.group); const b = { a, sp, x: 0, z: 0, h: 0, v: 0, to: null, act: "", put(x, z, h) { this.x = x; this.z = z; this.h = h; } }; rt.data.zoo.push(b); return b; }
+function beast(rt, sp, look, scale, wear) { const a = makeAnimal(sp, { look, wear, scale: scale || SIZE[sp + "." + look] || SIZE[sp] || 1 }); rt.set.add(a.group); rt.own(a); const b = { a, sp, x: 0, z: 0, h: 0, v: 0, to: null, act: "", put(x, z, h) { this.x = x; this.z = z; this.h = h; } }; rt.data.zoo.push(b); return b; }
 /** Hers: whoever came with her, else Shmulik the turtle. */
 function entry(rt) { const p = ctx.pets && ctx.pets.active(); const mine = p && p.species !== "hamster" ? p : null; rt.data.mine = mine; const b = mine ? beast(rt, mine.species, mine.look, 0, wearDefs(mine.wear)) : beast(rt, "turtle", "box", 3); b.name = mine ? mine.name : "Shmulik"; b.put(0.9, -3.9, 0); rt.data.me = b; }
 function rivals(rt, P) { useKit(RIG, defineFarmSpecies); const Dt = rt.data;          // (Zalmen's Professor is a chicken: the farm teaches the kit its animals only once it is built, and the door was stuck for who had never been near it)

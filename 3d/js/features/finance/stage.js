@@ -10,23 +10,25 @@ import * as H from "../../hud.js";
 export const STG = { fast: false };
 const MODEL = { woman: "npcWoman", man: "npcMan", bubbe: "npcWoman" };
 const SEAT_Y = 0.02;
+/** Built for this visit: gone with the room (30 meshes and a sign stayed on the graphics card after every visit). */
+const add = (rt, g) => { rt.add(g); g.traverse(o => { if (o.isMesh) { rt.own(o.geometry, o.material); if (o.material.map) rt.own(o.material.map); } }); };
 
 /** The desk: a wooden table, a green blotter, a brass lamp, a mug, a little ticker screen; two chairs (hers + the client's).
  *  Built once a visit (rt.data.finDesk). Returns the group. */
 export function buildDesk(rt, S, opts = {}) {
     if (rt.data.finDesk) return rt.data.finDesk;
-    const g = new THREE.Group(), add = (w, h, d, color, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color })); m.position.set(x, y, z); g.add(m); return m; };
+    const g = new THREE.Group(), box = (w, h, d, color, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color })); m.position.set(x, y, z); g.add(m); return m; };
     const { desk, her, client } = S;
     g.position.set(desk.x, 0, desk.z); g.rotation.y = desk.ry || 0;
     // (the table: top + legs; the blotter; the lamp; the mug; the screen with a green line)
-    add(1.5, 0.06, 0.8, "#5D4037", 0, 0.76, 0);
-    for (const sx of [-0.68, 0.68]) for (const sz of [-0.34, 0.34]) add(0.06, 0.74, 0.06, "#4E342E", sx, 0.37, sz);
-    add(0.7, 0.012, 0.42, "#1B5E20", -0.1, 0.795, 0);
-    add(0.04, 0.32, 0.04, "#C9A646", 0.58, 0.95, 0.2); add(0.22, 0.08, 0.14, "#1B5E20", 0.58, 1.12, 0.17);
-    add(0.08, 0.1, 0.08, "#FAFAFA", 0.48, 0.84, -0.22);
-    add(0.42, 0.28, 0.04, "#263238", 0.42, 0.98, -0.3); add(0.36, 0.2, 0.01, "#0B3D1E", 0.42, 0.98, -0.277);
-    add(0.3, 0.012, 0.01, "#69F0AE", 0.42, 0.98, -0.27);
-    rt.add(g);
+    box(1.5, 0.06, 0.8, "#5D4037", 0, 0.76, 0);
+    for (const sx of [-0.68, 0.68]) for (const sz of [-0.34, 0.34]) box(0.06, 0.74, 0.06, "#4E342E", sx, 0.37, sz);
+    box(0.7, 0.012, 0.42, "#1B5E20", -0.1, 0.795, 0);
+    box(0.04, 0.32, 0.04, "#C9A646", 0.58, 0.95, 0.2); box(0.22, 0.08, 0.14, "#1B5E20", 0.58, 1.12, 0.17);
+    box(0.08, 0.1, 0.08, "#FAFAFA", 0.48, 0.84, -0.22);
+    box(0.42, 0.28, 0.04, "#263238", 0.42, 0.98, -0.3); box(0.36, 0.2, 0.01, "#0B3D1E", 0.42, 0.98, -0.277);
+    box(0.3, 0.012, 0.01, "#69F0AE", 0.42, 0.98, -0.27);
+    add(rt, g);
     const chair = (p, back) => {
         const c = new THREE.Group();
         c.position.set(p.x, 0, p.z); c.rotation.y = p.ry || 0;
@@ -35,7 +37,7 @@ export function buildDesk(rt, S, opts = {}) {
         const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, 0.06), new THREE.MeshLambertMaterial({ color: back }));
         m2.position.set(0, 0.72, -0.22); c.add(m2);
         for (const sx of [-0.19, 0.19]) for (const sz of [-0.19, 0.19]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.44, 0.04), new THREE.MeshLambertMaterial({ color: "#3E2723" })); l.position.set(sx, 0.22, sz); c.add(l); }
-        rt.add(c);
+        add(rt, c);
         return c;
     };
     rt.data.finChairs = [chair(her, "#2E5E3A"), chair(client, "#6D4C41")];
@@ -67,7 +69,7 @@ export function deskSign(rt, S, sign) {
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.04, 16), new THREE.MeshLambertMaterial({ color: "#3E2723" })); foot.position.y = 0.02; grp.add(foot);
     // (two faces back to back: it reads right from the door AND from her chair — never mirrored)
     for (const r of [0, Math.PI]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshBasicMaterial({ map: tex })); b.position.y = 1.8; b.rotation.y = r; grp.add(b); }
-    rt.add(grp);
+    add(rt, grp);
     return grp;
 }
 /** Walk a room person to a point (their own `post`). */

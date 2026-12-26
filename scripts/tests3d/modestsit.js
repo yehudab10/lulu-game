@@ -14,6 +14,8 @@ module.exports = {
       for (const k of keys) { await put(k, "one", () => M.person(k)); await put(k, "plain", () => M.person(k, { plain: true })); if (!/bride|detective/.test(k)) await put(k, "crowd", () => M.crowd(k, "plain")); await put(k, "skin", () => M.crowd(k, "skin")); }
       for (const k of ["npcWoman", "homesGirl", "luluPerson"]) for (const seat of [0.25, 0.5, 0.75]) await put(k, "going down " + seat, () => M.person(k, { seat }));
       for (const low of [0.12, 0.25]) await put("luluPerson", "chair " + low + " m lower", () => M.person("luluPerson", { low }));
+      // (down on the floor itself, a child's rug: her shins slope away in front, and a lens near the ground must not look in under the hem — on the way down and up as well)
+      for (const low of [0.3, 0.38, 0.45]) await put("luluPerson", "on the floor, " + low + " m lower", () => M.person("luluPerson", { low })); for (const seat of [0.25, 0.5, 0.75]) await put("luluPerson", "going to the floor " + seat, () => M.person("luluPerson", { low: 0.38, seat }));
       for (const k of ["npcWoman", "homesGirl", "luluPerson"]) for (const act of ["look", "bow", "dizzy", "swat"]) for (const plain of [false, true]) await put(k, "leaning and turning, " + act + (plain ? ", plain" : ""), () => M.person(k, { act, plain }));
       for (const lean of [0.2, -0.2]) { await put("npcWoman", "crowd leaning " + lean, () => M.crowd("npcWoman", "plain", lean)); await put("npcWoman", "skin leaning " + lean, () => M.crowd("npcWoman", "skin", lean)); }
       return out; })()`);
