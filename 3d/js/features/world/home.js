@@ -358,6 +358,13 @@ export function houseColliders() {
     try { for (const c of list) T.addCollider(c, where); } catch (e) { console.warn("[world] house colliders", e); }
     return true;
 }
+// (the town was taken down and built anew at the same exit — home from Lakewood, a new day: a new town has none of them. "Done" was
+//  remembered, so she walked in through the walls of her family's house, all round, for the rest of the day)
+on("town:built", e => {
+    if (!e || e.town !== home.town || e.exitS == null) return;
+    for (const k of [...colDone]) { const [town, s] = k.split(":"); if (town === e.town && Math.abs(+s - e.exitS) < 1) colDone.delete(k); }
+    if (home.exitS != null && Math.abs(home.exitS - e.exitS) < 1) houseColliders();
+});
 on("town:enter", e => { if (e && e.town === home.town) houseColliders(); });
 
 /** Where home should be now: the town engine's lot (features/town › ctx.town.home + spotOf), else the highway site. */

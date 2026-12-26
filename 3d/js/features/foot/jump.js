@@ -272,7 +272,9 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             //  front door sat inside the house — one flat colour, her out of the picture. The lens stops at the walls.)
             let p = CAM_PAD + CAM_FRONT, close = false;
             if (ax > r.x0 - p && ax < r.x1 + p && az > r.z0 - p && az < r.z1 + p) { p = 0.05; close = true; }     // (right up against it)
-            const x0 = r.x0 - p, x1 = r.x1 + p, z0 = r.z0 - p, z1 = r.z1 + p;
+            // (…only the side she's AT gives way: at a corner the line to the lens slipped past the bare outline on the other side, where the
+            //  shop's wall stands a metre out of it — Avenue J at the sheitel shop: one brown wall and no Lulu)
+            const P = close ? CAM_PAD + CAM_FRONT : p, x0 = r.x0 - (ax < r.x0 ? p : P), x1 = r.x1 + (ax > r.x1 ? p : P), z0 = r.z0 - (az < r.z0 ? p : P), z1 = r.z1 + (az > r.z1 ? p : P);
             if (ax > x0 && ax < x1 && az > z0 && az < z1) {
                 // (she's INSIDE the block: an open lot in it — features/shops' car lot. The camera stays over the lot: it stops
                 //  where the lot ends and the block goes on — the backyards behind it)

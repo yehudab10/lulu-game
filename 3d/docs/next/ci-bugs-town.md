@@ -47,6 +47,9 @@ that doesn't exist in the running game, events nobody sends.
 39. **Dancing on the corner in Times Square, on a phone: ROLL and JUMP stayed under the three steps, and STOP lay under the track.** Test `broadwaystreet`.
 40. **Popping dents on a phone: the panel lay across the stick, ROLL and JUMP** and said "Press ✋" where there is none. They step aside, it says Tap, and a tap anywhere counts. Test `carcare`.
 41. **In every one-tap game on the street (a chant, a clap) the ✋ went on saying the last thing it had said, DRIVE for instance.** TAP. Test `sweeplogic2`.
+42. **Lulu walked through the walls of her family's house** (and through the hedge round the garden) from the moment she had been away once: home from another town, "home" from the phone, a new day. The town is built anew then, and the house's walls were only ever added to the first one. All six towns compared, first visit against second: only this house had it. Test `hometown`.
+43. **Avenue J, at the sheitel shop's corner: one brown wall and no Lulu.** The camera's line slipped past the building's corner (found by hunter 5). By eye, with the camera's tests.
+44. **A controller on an upright phone: its chip lay on the title's logo** once the coins had six digits. By eye, 390, 360 and 320 px wide.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
