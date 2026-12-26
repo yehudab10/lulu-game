@@ -8,15 +8,15 @@
 // Nothing here ever pays out a coin; every price leaves the wallet through garage/buy.js (never below 0).
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { roomClock } from "../interiors/engine.js";
 import { buyExtra } from "../garage/buy.js";
 import { SKED, FLIGHTS, FARE, PASSPORT, CLASSES } from "./data.js";
 import { S } from "./region.js";
 
 // ── the clock ──
 const T = { skip: 0 };
-/** Seconds on the shared clock (tests: `skip(sec)` moves it on). */
-export function nowS() { const r = roomClock(); return (r != null ? r : Date.now()) / 1000 + T.skip; }
+/** Seconds on the relay's clock (this device's own before it's measured; tests: `skip(sec)` moves it on). Never a group's clock: that one starts
+ *  at the host's page, so joining a friend moved every departure — two friends had two timetables, and a ticket was for a flight years away. */
+export function nowS() { const w = ctx.worldClock; return (w ? w.now() : Date.now()) / 1000 + T.skip; }
 export function skip(sec) { T.skip += +sec || 0; return T.skip; }
 export const depOf = k => k * SKED.period + SKED.offset;
 /** The flight k on route `dir` ("out" | "back"): { k, dep, no, redeye, gate, from, to } */
