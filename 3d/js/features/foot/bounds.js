@@ -395,9 +395,12 @@ export function limit(F, near, dt = 1 / 30) {
     //  where it stands; and the push back in is a quick glide, never a jump: stepping off a lawn's grounds, the limit
     //  falls from the old fence to the new one, and snapping that in one frame was a teleport of up to 8 m)
     const lim = Math.max((F.bx && edgesOn() && !onGrounds(F)) ? EDGE.fence - 0.35 : EDGE.oldFence, F.outLim || 0);
-    const ad = Math.abs(near.d);
-    if (ad <= lim) return;
-    const push = Math.min(ad - lim, 12 * dt) * Math.sign(near.d);
+    // 🌊 (on the coast: the water's edge)
+    const sea = near.d > 0 && !(ctx.world && ctx.world.district) && ctx.journey && ctx.journey.seaAt ? ctx.journey.seaAt(near.s) - 0.4 : Infinity;
+    const ad = Math.abs(near.d), top = Math.min(lim, sea);
+    if (ad <= top) return;
+    if (sea < lim) { const nx = -Math.cos(near.h), nz = Math.sin(near.h), vo = F.vel.x * nx + F.vel.z * nz; if (vo > 0) { F.vel.x -= nx * vo; F.vel.z -= nz * vo; } }
+    const push = Math.min(ad - top, 12 * dt) * Math.sign(near.d);
     F.pos.x += Math.cos(near.h) * push; F.pos.z -= Math.sin(near.h) * push;
 }
 

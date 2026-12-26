@@ -419,6 +419,7 @@ function dryPlaces() {
         }
     } catch (err) { /* no towns */ }
     try { if (ctx.exits && ctx.exits.spans) for (const o of ctx.exits.spans()) out.push({ s0: o.a, s1: o.b, d: REST_D + DRY_GAP }); } catch (err) { /* no rest areas */ }
+    if (ctx.world && ctx.world.dry) out.push(...ctx.world.dry);
     return out;
 }
 /** The shore with every place's dry land (≥ the plain shore). */
@@ -426,14 +427,24 @@ function shoreDry(s, places) {
     let sh = shoreAt(s);
     for (const p of places) {
         const out = s < p.s0 ? p.s0 - s : s > p.s1 ? s - p.s1 : 0;
-        if (out >= DRY_RAMP) continue;
-        sh = Math.max(sh, sh + (p.d - sh) * smooth(1 - out / DRY_RAMP));
+        const ramp = p.ramp || DRY_RAMP; if (out >= ramp) continue;
+        sh = Math.max(sh, sh + (p.d - sh) * smooth(1 - out / ramp));
     }
     return sh;
 }
 function coastRange() {
     const m = layoutMult();
     return [stopS(1, m) + 120, stopS(2, m) + 820];
+}
+
+/** Where the sea begins, in metres right of the highway at metre s (∞: no coast there). Whoever leaves the road stops at the water:
+ *  the car's limit out in the fields is 70 m, hers 52 m, and the sea begins at some 32: she drove and walked on it. */
+const seaMemo = { t: -9, m: new Map() };
+export function seaAt(s) {
+    const [c0, c1] = coastRange(); if (!(s > c0 && s < c1)) return Infinity;
+    if (Math.abs(ctx.time - seaMemo.t) > 3) { seaMemo.t = ctx.time; seaMemo.m.clear(); seaMemo.dry = dryPlaces(); }
+    const k = Math.round(s / 2); let v = seaMemo.m.get(k); if (v === undefined) seaMemo.m.set(k, v = shoreDry(k * 2, seaMemo.dry));
+    return v;
 }
 
 // live set pieces per stop: { chunk, greeters: {...}, anim }

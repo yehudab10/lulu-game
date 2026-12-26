@@ -327,8 +327,10 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
     env.offroad = offroad; env.wet = Math.max(0, Math.min(1, (ctx.atmos && ctx.atmos.wet) || 0));
     const n = Math.max(1, Math.ceil(dt / (1 / 120)));
     for (let i = 0; i < n; i++) car.step(dt / n, ctl, env);
-    if (absd > 70 && !rp.paved) {   // invisible fence far out in the fields (not on a road out there: an interchange's cross road)
-        const push = (absd - 70) * Math.sign(rp.d);
+    // invisible fence far out in the fields (not on a road out there: an interchange's cross road) — on the coast the water's edge
+    const far = rp.d > 0 && !world.district && ctx.journey && ctx.journey.seaAt ? Math.min(70, ctx.journey.seaAt(rp.s) - 1.5) : 70;
+    if (absd > far && !rp.paved) {
+        const push = (absd - far) * Math.sign(rp.d);
         car.pos.x -= -Math.cos(rp.h) * push;
         car.pos.z -= Math.sin(rp.h) * push;
         const nx = -Math.cos(rp.h) * Math.sign(rp.d), nz = Math.sin(rp.h) * Math.sign(rp.d), out = car.vx * nx + car.vz * nz;

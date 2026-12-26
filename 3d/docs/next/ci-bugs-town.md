@@ -83,6 +83,7 @@ that doesn't exist in the running game, events nobody sends.
 72. **📸 in a shop or at home: turn the picture round and there was only the back of a wall** (3 of 12 pictures in six rooms). The lens stops at the walls now, as it does while she walks about in there. Test `roomcam`.
 73. **A photo taken in the bank was called "the open road"** (on the postcard, the polaroid and in the album). A room says its own name now. Test `roomcam`.
 74. **The boss who falls asleep at his desk was hidden behind her hair** from two of the six sides she can press ✋ from: the picture is a fixed one and she stood in it wherever she was. She steps beside the desk. Tests `bossnap…`.
+75. **On the coast she drove out on the sea, and walked on it** (some 20 to 40 m: the water begins 26 to 39 m from the road, the car's limit was 70 m, hers 52). Both stop at the water's edge. And two places by the road stood in it with their backs, up to 8 m: the weigh station and the lot with the fancy cars; they have dry ground now. (`journey/env.js › seaAt`, `core/driving.js`, `foot/bounds.js`; test `drywater`. Told hunter 2.)
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -290,3 +291,5 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 Up to eleven ✋ in each of some 95 rooms pressed once upright and once sideways, the picture measured while somebody talks (400 talks): 71 and 74 came from that. The same at 700 places in the streets of both towns (83 talks). Rooms that need a real way in (the subway, a wedding, the film set, the coach) were not in it.
 
 **Left open (26 Dec):** right beside a house front, looking along it, the lens can stand behind a piece of the front (some 2 of 100 looks from there): the rule that would stop it pulled the lens in five times as often for nothing. The see-through can't help: it is a wall.
+
+**A question, not touched:** on Shabbos and Yom Tov Tuvia tows her car and brings it for money, like any day (`cars/index.js › towTick`, `impound/`). It is written down nowhere whether he rests; the shops, the showroom and the lottery do.

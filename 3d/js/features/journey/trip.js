@@ -15,7 +15,7 @@ import { icon, emojiIcon } from "../../core/icons.js";
 import * as SFX from "./sfx.js";
 import { STOPS, N_STOPS, EPILOGUE, TASK_GOAL, PULL_IN, legStartS, cycleMult, spawnBiasFor, bumpAvigail } from "./data.js";
 import { isStory, layoutMult, stopAt, curLeg, curStop, legEnd, legProgress, hasHeat, heat } from "./state.js";
-import { focus, rebuildStaleChunks, warmLeg, env } from "./env.js";
+import { focus, rebuildStaleChunks, warmLeg, env, seaAt } from "./env.js";
 import { phoneGuards } from "./phone.js";
 
 export const J = store("journey", { arrivals: 0, bestTime: 0, legBest: {}, trips: 0 });
@@ -680,6 +680,8 @@ ctx.journey = {
     spawnBias(name) { return isStory() && !ctx.G.jDone ? spawnBiasFor(curLeg(), name) : 1; },
     /** Where stop i is on this run's road (metres). */
     stopS(i) { return stopAt(i); },
+    /** 🌊 Where the sea begins, metres right of the highway at metre s (∞: no coast there) — env.js. */
+    seaAt: s => seaAt(s),
     /** Start a story run at leg i (default: the checkpoint); extra = more startRun opts. */
     start(i, extra) { startStory(i, extra); },
     openMap: null,   // set by map.js

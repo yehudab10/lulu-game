@@ -64,7 +64,7 @@ const live = sp => sp && sp.obj && sp.chunk && !dead.has(sp.chunk);
 
 // ── the pull-off: asphalt for the car, trees kept off, a sign before it ──
 paved.push((s, d) => (d > 8.8 && d < 46 && Math.abs(lapS(s) - LAP_M) < 20 ? 2 : 0));
-on("boot", () => { const w = ctx.world; if (w && w.reserve) for (const s of LUX_AT) w.reserve(s - 34, s + 34, 1, 7.5, 50); });
+on("boot", () => { const w = ctx.world; if (w && w.reserve) for (const s of LUX_AT) { w.reserve(s - 34, s + 34, 1, 7.5, 50); (w.dry = w.dry || []).push({ s0: s - 34, s1: s + 34, d: 56, ramp: 160 }); } });          // (dry: no sea under it on the coast — journey/env.js)
 function walls(spot) {
     const S = SHOW, D0 = S.desk, B = S.bar, L = S.sofa, T = [];
     for (const x of [-1.1, 0, 1.1]) T.push([D0.x + x, D0.z, 0.7]);
