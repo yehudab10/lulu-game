@@ -485,7 +485,8 @@ NET.setFrame((p, d) => {
     const def = z && T && T.towns && T.towns[z], mine = T && T.active ? T.id : "";
     if (z && (!def || !def.attach || (mine === z && !T.attached))) return none;          // (a town that isn't built at its exit stands in one place, whatever the lap)
     // (indoors by the road there is no pose, and no town: she is where she was)
-    return { k: lapsTo({ zone: mine, s: mine ? T.highwayS : ctx.car.s }, { zone: z, s: z ? +x.ex || NaN : Array.isArray(d.p) ? d.p[0] / 10 : NaN }, was, LAP), V: LAPV };
+    // (Manhattan flown or jumped into stands at no exit: its metre is a street's, 504199, and a friend she then joined was moved 33 laps, 468 km from where she stood)
+    return { k: lapsTo({ zone: mine, s: mine ? (T.attached ? T.highwayS : NaN) : ctx.car.s }, { zone: z, s: z ? +x.ex || NaN : Array.isArray(d.p) ? d.p[0] / 10 : NaN }, was, LAP), V: LAPV };
 });
 NET.onHostEvent((uid, k, a) => {
     const A = N.A;
