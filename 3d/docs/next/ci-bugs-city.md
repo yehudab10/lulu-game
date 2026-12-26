@@ -108,6 +108,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **The smallest phone (320 × 568):** the same pass. Only names over a speech box and a few ✋ labels end in "…" there; every answer can be read and pressed.
 - The city's other 206 test files on a phone set to Los Angeles: all green (two needed a second run on a quiet machine).
 - Going in and out of the same room: police 26 times, 44 other rooms five times each; the graphics memory stays level.
+- Can she get to every ✋, and is it the one that's offered there? The floor of 85 rooms walked in steps of 22 cm and the game's own choice asked at each: none out of reach, none always hidden behind another one. (The airport, the hotel, the beach and the yeshiva are bigger than what one walk measures, so only partly.)
 
 ## Every feature
 
