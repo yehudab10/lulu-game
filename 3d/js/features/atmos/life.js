@@ -6,6 +6,7 @@
 //      MOTHER — IMA"), crossing slowly ahead so you can actually read it
 //   🎈 hot-air balloons drifting far off the road, burners puffing
 //   🍂 autumn leaves swirling up behind the car in the leafy (fall) legs
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { canvasTex } from "../../world.js";
@@ -278,6 +279,7 @@ function buildPlane() {
             transformed.z += sin(transformed.x * uLead * 0.45 + uTime * 7.0) * (0.12 + 0.55 * fromLead);
             transformed.y += sin(transformed.x * uLead * 0.3 + uTime * 5.0) * 0.12 * fromLead;`);
     };
+    readBoth(bannerMat);          // (flown past the other way it read in a mirror)
     bannerMat.customProgramCacheKey = () => "atmosBanner";
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(BANNER_W, BANNER_H, 44, 2), bannerMat);
     banner.frustumCulled = false;
