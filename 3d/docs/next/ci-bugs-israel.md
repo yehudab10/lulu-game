@@ -106,6 +106,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 79. **Chanukah in Midwood: the strings of lights hung in the sky over the roofs.** They went over the highest window, and that is the one in the roof; now under the eaves. (`seasons/places.js`; test `seasons`)
 80. **On Sukkos and Yom Kippur the people on their way to shul walked through a lamp post in Midwood, a stop sign and a hydrant in Lakewood:** they take the side of the pavement with nothing on it. (`seasons/places.js`, `ctx.town.thingAt`)
 81. **One bad number for one frame stayed in the engine's sound for ever:** every frame an error from then on, and getting out, the phone and the pause menu fell over with it, also after the rescue had put the car right. (`audio.js`; test `roadfeel`)
+82. **The client whose forged paper was found out took back nothing if she had spent the coins in those 45 seconds** (the letter named the sum all the same), and forgot it altogether after a reload. She takes what is there, and comes back for it. (`misrad/chair.js`; test `misradchair`)
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
@@ -225,7 +226,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | market | every ✋ of the makolet, bought, paused, Shabbos coming in · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | memory | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | meta | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| misrad | every ✋, his chair, pulled out | nothing left after 7 |
+| misrad | 26 Dec: the forged errand that is found out, spent in between and after a reload · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 82 |
 | missing | 10 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | moves | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | multiplayer | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
