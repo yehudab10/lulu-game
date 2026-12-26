@@ -77,7 +77,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 52. The neighbors' chat after a break-in: "Someone was IN THEIR HOUSE. With a pepper." (the game's own short word for the pepper spray; the same for the leaf blower and the rubber chicken) → the thing by its name.
 
 53. In the gallery the painter's name was never readable on an upright phone ("THE CARP IN THE BATHTUB, THURSDAY · …") → the title is whole, and the painter is named in the words.
-54. The kugel cellar: "That's 1 plates." → "That's one plate."
+54. The kugel cellar: "That's 1 plates.", the egg stand: "1 eggs", the car dealer: "1 little kisses on the paint" → one plate, one egg, one little kiss.
 
 ## Seen, not fixed
 
