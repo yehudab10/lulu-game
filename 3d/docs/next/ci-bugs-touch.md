@@ -111,6 +111,7 @@ It presses the way out each time and must be walking again. Whoever moves about 
 97. On the street: "✋ HAIL RIDE" (and what she was walking up to) stayed written until the car had stopped, its button long gone (`foot/index.js`; check in `foot`).
 98. Controller and keyboard: ○ / Esc did nothing on a bench, a bus stop, a swing or the see-saw, while it gets her up from every seat indoors. It does outdoors too (`useit/index.js`, `useit/play.js`; check in `useit`).
 99. **A talk with more answers than an upright phone can show (Mottel, Mordy, the ride builder): "Not now" was under the fold.** The box stays as low as it was; the way out is held at its foot, the other answers scroll behind it (`core/dialog.js`; check in `dialoglong`, by finger and by controller).
+100. **The smallest phones upright (320×568): in the clothes shop and in a shop with a few perks running, Buy or Try it on was cut and Done lay under the edge.** They keep to the foot of every such card, the shelves scroll behind them (`decor/picker.js`; check in `market`).
 Also played with a real finger: holding ✋ at a prank in town (the button goes away under the finger, the hold counts): fine, new test `tampertouch`.
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
