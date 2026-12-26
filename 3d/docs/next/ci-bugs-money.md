@@ -158,6 +158,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 125. TRIP COMPLETE on a phone's side: the last two buttons were under the edge (`journey/trip.js`).
 126. The day an evil shop is closed: the detective had her word standing in the hood of a parked car (`evil/front.js` clearTo).
 127. Avigail's wedding: a pole of the chuppah stood right in front of the couple, and what people said lay under the title and the pause button (`foot/wedding.js`, `hud.js` BUB_SEL). (`foot` was red once at 390x844, "HAIL RIDE" prompt; green twice after.)
+128. **A party's lobby on a phone's side: START wasn't on the screen at all** (143 px under the card's edge); upright "Leave party" was cut in half (`party/ui.js`; check in `party`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
