@@ -64,6 +64,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 43. **"When's the viort?"** (twice): a vort. The only slip a spell check over all the game's words found.
 44. Tests that were wrong, not the game: `stocks` counted nine companies at the Exchange; since SCHLEP-X there are ten, and all ten fit on the board. It was red on main.
 
+45. **Her own Broadway show, paid for and gone:** the coins left first, then she played the whole opening, and only then was the show written down. The app shut or a call in between, and there was neither show nor coins. The night is kept now: "It's my opening night" at the producer's. With her in the lead it goes on without her, half as good as it could be, so a bad night can't be played over. Check in `broadwayown`. (From the road hunter.)
+46. **The graduation had no confetti:** it called for something that doesn't exist. (From the town hunter.)
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -82,7 +85,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **New Year's Eve, live:** the whole game with a New York clock from 11:58 pm on December 31 over midnight in Times Square: the count, the ball, 2027 on every screen, no error. Reopened on January 1, 2 and 3: the streak goes on 1, 2, 3, 4, each day paid once.
 - A linter and a type checker over all of `3d/js`: no name that isn't defined, no function missing from another module, no text asked for that no list has. The one real slip they showed is no. 37.
 - Read for the whole game, nothing wrong: 69 questions that cost something, closed without an answer (nothing is bought); 11 lists whose rows change (each row does what it says); things counted per frame instead of per second; moments saved by the clock that restarts with every reload.
-- `ctx.chopper.addPad` (the H on the yacht's roof) is asked for by the yacht and doesn't exist: the helicopter can't land there. Unfinished work, not a bug of this hunt.
+- The H on the yacht's roof works (`ctx.yacht.pad`, test `chopperyacht`). An earlier version of this list said it didn't: a line that called for something nobody had was left over, and it's gone.
 - 93 clock-sensitive test files of the city, the money and Israel, run on a phone set to Jerusalem (they always ran on London time): 92 green, the one red was no. 44.
 - By the real clock on purpose, left as it is: "Go to bed" or "Take a nap" at her own bed, the guests at her door in the evening, the farmers' market (Sundays 8 to 3).
 - The directions people give ("the Dent, on Avenue L"), compared with the street the place stands on: all true in Midwood.
