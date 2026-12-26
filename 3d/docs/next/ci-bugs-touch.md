@@ -4,6 +4,10 @@ How it is played: a live game in a phone's size with real fingers (two at once t
 presses anything at the wrong moment, and the game's own test stories played again with a player's interruptions put between their steps
 (the app put away and back, the phone turned, the 📱 opened and shut).
 
+Outdoors (2026-12-26): a script walks all seven towns and one whole lap of the highway (every 3 m), collects each different ✋ it is offered and presses it with
+a real finger: towns upright (379), sideways with an iPhone's edges (323), upright again with a save that is far along; the highway upright (55); Midwood with a controller only.
+It presses the way out each time and must be walking again. Whoever moves about (a pet, a passer-by, a parked car) is often gone by the time it presses: those were met by chance only.
+
 ## Fixed
 1. A thumb on the stick or on GAS: every button that waits for a click (📱, ❚❚, a chip, an answer) was dead, because a browser makes no click of a tap that has company. The second finger's tap counts now (`input.js › bindSecondFinger`; check in `movetouch`).
 2. The app put away with a thumb on the glass: she could walk on, the car could stay on the gas, a button stay down. All let go now (`input.js › letGo`; `movetouch`).
@@ -98,13 +102,18 @@ presses anything at the wrong moment, and the game's own test stories played aga
 88. **The party-games board and cabinet on a phone: nine rows, and Back far under the edge.** Back stays at the foot of the card, the rows scroll behind it (`openworld/hud.js`; check in `cartouch` at three sizes). Found by a script that walks a whole town, presses every ✋ it is offered with a real finger and looks for the way out: all seven towns, about 330 different ones: one trap, 94.
 89. The gala's seating chart on an iPhone held sideways: the outer chairs and "They can come in" ran under the camera and the round corners. The chart is laid out between the phone's edges (`gala/chart.js`, `hud.js phoneEdges`; check in `gala`).
 90. Dina's plushie game: BACK had the TV's size and place on every phone, a corner of it under an iPhone's camera (one style rule had lost its "TV only"; `dina/index.js`; check in `dina`).
-91. An iPhone held sideways: wide cards opened from the title (Shared Road, the scrapbook, "Where to shop") began under the camera, and every card in TV mode (`style3d.css`, `meta/style.js`, `shops/guide.js`; check in `notch`).
+91. An iPhone held sideways: wide cards opened from the title (Shared Road, the scrapbook, "Where to shop") began under the camera, and every card and talk in TV mode (`style3d.css`, `core/dialog.js`, `meta/style.js`, `shops/guide.js`; check in `notch`).
 92. **The swings and the see-saw stood across the side street's sidewalk, their edge on the roadway, in Midwood and in Lakewood.** The yard is turned a quarter and stands on the school's own grass beside the building; the block's unseen wall is open toward the side street and shut along the building and at the back (`useit/play.js`; check in `useitplay`, both towns).
 93. An iPhone held sideways: the arrows to a friend or to her 📍 stood under the camera (`together/pointers.js`; check in `together`).
 94. **The Dead Sea's mud could not be left with DONE.** The ✋ that ends a game on the street was read once more in the same frame and began the nearest ✋ again: DONE put her straight back in the mud. A press that ended something is spent now, for every such game (`foot/index.js updateScript`; check in `deadseatouch`, both ways up).
 95. A protest's chant on a phone held sideways lay on the ✋ she claps with (`cityhall/protest.js`; `cityhall5` at four sizes, with the longest words).
 96. The city bus, still standing at the stop she got on at: the big ✋ said HOP OFF and did nothing until it drove. It lets her off there too (`useit/busstop.js`; check in `useitbus`).
 97. On the street: "✋ HAIL RIDE" (and what she was walking up to) stayed written until the car had stopped, its button long gone (`foot/index.js`; check in `foot`).
+98. Controller and keyboard: ○ / Esc did nothing on a bench, a bus stop, a swing or the see-saw, while it gets her up from every seat indoors. It does outdoors too (`useit/index.js`, `useit/play.js`; check in `useit`).
+99. **A talk with more answers than an upright phone can show (Mottel, Mordy, the ride builder): "Not now" was under the fold.** The box stays as low as it was; the way out is held at its foot, the other answers scroll behind it (`core/dialog.js`; check in `dialoglong`, by finger and by controller).
+100. **The smallest phones upright (320×568): in the clothes shop and in a shop with a few perks running, Buy or Try it on was cut and Done lay under the edge.** They keep to the foot of every such card, the shelves scroll behind them (`decor/picker.js`; check in `market`).
+101. **She sat down and the seat faded away under her**: the rule that clears what stands between the lens and her also took the very chair or sofa she was on (pizza shop, bakery, courthouse, the flats on Wall Street), and she squatted over its shadow. Seen from the front or the side her seat stays now; from behind it still clears (`interiors/engine.js seatNow`; check in `highlifeplaces`).
+102. **The four Wall Street flats: she did not sit ON the sofa.** It is solid and pushed her off its own seat, by the loveseat onto nothing at all; and the stick slid her about the room sitting. She sits on it, and the stick or ○ gets her up (`wallst/penthouse.js`; `highlifeplaces`). A script then sat her down on every seat of every room and measured what is under her: 68 seats, all right but these four.
 Also played with a real finger: holding ✋ at a prank in town (the button goes away under the finger, the hold counts): fine, new test `tampertouch`.
 
 Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a timed job, a chase, 2x coins, news, a banner, Lulu talking) at nine phone sizes from 320x640 to 844x390, driving, on foot and in a room, and at 130 % HUD size: nothing overlaps, nothing is cut off.
@@ -117,6 +126,8 @@ Also measured, nothing wrong: every HUD piece at once (an errand, a robbery, a t
 - `km101` "no bubble on the belt" (measured in the frames right after the phone was turned), `misradarrive` (the test holds a key the whole way; it's let go when the app is put away): the interruption, not the game.
 - `playershop`, an error at the counter: only when a script opens the room without a shop; her own and a friend's door always say whose it is.
 - `multiplayer` (one look after 0.8 s of real time), `partyclock` (10.1 ms, the limit is 10): a busy machine with four games on it. `partyclock` is played again.
+- Memory (an iPhone closes a tab that grows too big): four rounds through all seven towns and three laps of the highway: script memory grows about 1 to 4 MB a round, pictures and shapes stay level. Nothing piles up.
+- Code an iPhone wouldn't understand: the page needs iOS 16.4 (its module map) and says so on an older one; everything newer than that is asked for first, with another way beside it. By reading, not on a phone.
 
 ## Every feature: played how, what was found
 Replayed since 2026-12-25 21:15 UTC. "Replayed" is a test story played by a script with a player's interruptions in it, not by hand. An empty row is not played yet.

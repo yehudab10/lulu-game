@@ -88,7 +88,7 @@ addPiece("corner", root => {
     const pressed = () => { const P = input.pressed || {}; return !!(P.interact || P.confirm || P.jump || tap); }; let tap = false;
     function shoot(p) {
         const f = F(), l = me(); if (busy || !f || !l) return; busy = true; drop(p); p.shoot = true; const N = 2.1; let t = 0, hit = null, last = "", q = 0;
-        const a = clearView(f.pos.x - O.x, f.pos.z - O.z, Math.atan2(p.x + O.x - f.pos.x, p.z + O.z - f.pos.z), ctx.camera.aspect < 1 ? 5 : 3.8), from = new THREE.Vector3(), look = new THREE.Vector3(), down = () => { tap = true; }; window.addEventListener("pointerdown", down);
+        const a = clearView(f.pos.x - O.x, f.pos.z - O.z, Math.atan2(p.x + O.x - f.pos.x, p.z + O.z - f.pos.z), ctx.camera.aspect < 1 ? 5 : 3.8), from = new THREE.Vector3(), look = new THREE.Vector3(), down = e => { if (!ctx.paused && !(e.target && e.target.closest && e.target.closest("button"))) tap = true; }; window.addEventListener("pointerdown", down);
         const end = () => { window.removeEventListener("pointerdown", down); ui(false); p.shoot = false; busy = false; };
         const ok = ctx.foot.script({
             noPickups: true,

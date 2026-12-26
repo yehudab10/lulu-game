@@ -703,9 +703,10 @@ class Chunk {
         for (let i = 0; i < idx.length; i++) if (i < 24 || i >= 30) keep.push(idx[i]);   // (group 4 = the +Z face)
         box.setIndex(keep); box.clearGroups();
         const parts = [box];
+        // (the posts BEHIND the board: in front of it they ate the letters, "HAN -BUILT IN MONSEY, I ALY")
         for (const off of (w > 2.5 ? [-w * 0.32, w * 0.32] : [0])) {
             const sy = 2.2 + ht * 0.6;
-            parts.push(G.post.clone().scale(1, sy, 1).translate(off, sy / 2, 0.06));
+            parts.push(G.post.clone().scale(1, sy, 1).translate(off, sy / 2, -0.13));
         }
         // an exit-number tab on top of the board, at its right end ("EXIT 91"): its metal joins the merged metal,
         // its face is a ref-counted sign texture like the board's (freed with the chunk)

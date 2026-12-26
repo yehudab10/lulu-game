@@ -125,6 +125,8 @@ function news() {
     for (const e of document.querySelectorAll("#toasts .toast")) { const r = e.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0) newsR.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); }
     // (…and the banner: the stars round her head twinkled through "BACK ON YOUR FEET")
     { const e = document.getElementById("banner"), r = e && e.getBoundingClientRect(); if (r && r.height > 0 && r.bottom > 0 && +getComputedStyle(e).opacity > 0.1) newsR.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); }
+    // (…and a move's name: "A cop's after you — RUN!" lay across "HIDDEN!")
+    { const e = document.querySelector("#mvCall.on"), r = e && e.getBoundingClientRect(); if (r && r.height > 0) newsR.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); }
     return newsR.sort((a, b) => a.t - b.t);
 }
 

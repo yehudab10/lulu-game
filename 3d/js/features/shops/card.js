@@ -34,6 +34,8 @@ css("shops-card", `
 .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex-basis: 100%; }
 @media (min-width: 561px) { .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) { flex-wrap: nowrap; }
   .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn, .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex: 1 1 0; } }
+/* (a small phone on its side: "Test drive" and "Done" stood on two rows, over the last car) */
+@media (max-height: 460px) and (min-width: 561px) { .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) { flex-wrap: nowrap; } .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) .btn { flex: 0 1 auto; min-width: 0; } }
 .sp-head { margin: 0 2px 8px; color: #3b2140; font-size: 14px; }
 .sp-head:empty { display: none; }
 .sp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; margin-top: 4px; }
@@ -67,7 +69,7 @@ body.tv .shops-card .dp-opt u.sp-ch { font-size: 14px; } body.tv .sp-punch { fon
 @media (max-height: 460px) { .card.decor-card.shops-card { max-height: 72vh; padding: 6px 10px 6px; } .shops-card .dp-head { margin-bottom: 4px; }
   .shops-card .dp-opt { min-height: 50px; padding: 3px 2px; } .shops-card .dp-opt i { font-size: 18px; line-height: 1; } .shops-card .dp-desc { margin: 3px 2px 0; font-size: 11.5px; }
   .card.decor-card.shops-card .menu .btn { padding: 5px 14px; font-size: 14px; } .shops-card .sp-head { margin-bottom: 3px; } }
-/* (a thing with a long line — the cholent stays with you — made the card taller than a phone on its side: Buy and Done were under its edge. They keep to the bottom, the card scrolls behind them) */
+/* (a thing with a long line — the cholent stays with you — made the card taller than a phone on its side: Buy and Done were under its edge. They keep to the bottom, the card scrolls behind them. Upright: decor/picker.js, every card of this kind) */
 @media (max-height: 460px) { .card.decor-card.shops-card .menu { position: sticky; bottom: -6px; z-index: 3; margin-bottom: -6px; padding: 4px 0 6px; background: linear-gradient(rgba(255, 249, 240, 0), #FFF9F0 30%); } }
 body.tv .shops-card .dp-row { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } body.tv .shops-card .dp-opt { min-height: 110px; }
 body.tv .sp-head { font-size: 20px; } body.tv .sp-stat { font-size: 15px; } body.tv .sp-bar { height: 11px; }

@@ -303,10 +303,12 @@ function makeSigns(rt) {
     for (let i = 0; i < N; i++) {
         const s = rt.spots["greeter" + i];
         if (!s) continue;
-        const pg = new THREE.PlaneGeometry(1.15, 0.38);
+        // (as wide as the room beside the next one: "SHLOMO?" was half behind his neighbour's; and on their raised hands, it hung in the air over them)
+        const by = Math.min(...D.SIGNS.map((_, k) => rt.spots["greeter" + k]).filter(q => q && q !== s).map(q => Math.hypot(q.x - s.x, q.z - s.z))), w = Math.min(1.15, by - 0.06), h = 0.33 * w;
+        const pg = new THREE.PlaneGeometry(w, h);
         const uv = pg.attributes.uv;
         for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / N);
-        pg.rotateY(Math.PI); pg.translate(s.x, 2.2, s.z - 0.12);   // (held up toward the arrivals doors — the hall's camera — so they read right)
+        pg.rotateY(Math.PI); pg.translate(s.x, 1.86 + h / 2, s.z - 0.14);   // (held up toward the arrivals doors — the hall's camera — so they read right)
         geos.push(pg);
     }
     if (!geos.length) return;

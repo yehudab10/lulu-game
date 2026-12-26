@@ -354,9 +354,9 @@ function testTick(dt) {
     const kb = sp ? kerbAt(sp, 0) : null;
     if (kb && !TD.hot) beacon("shopsTest", kb.x, kb.z, "#FF4F9A", 2.4, 16); else hideBeacon("shopsTest");
     const name = SKINS[TD.k].name;
-    if (TD.hot) chip(`🔥 Hot car · <span class="bad">the ${name}</span><small>Uncle Refael called it in</small>`);
-    else if (TD.over) chip(`🔑 Overdue · <span class="bad">${Math.max(0, Math.ceil(TEST.grace - TD.overT))} s</span><small>Uncle Refael wants the ${name} back</small>`);
-    else chip(`🔑 Test drive · <span class="ok">${Math.ceil(left)} s</span><small>bring the ${name} back to Uncle Refael's</small>`);
+    if (TD.hot) chip(`🔥 Hot&nbsp;car&nbsp;· <span class="bad">the ${name}</span><small>Uncle Refael called it in</small>`);
+    else if (TD.over) chip(`🔑 Overdue&nbsp;· <span class="bad">${Math.max(0, Math.ceil(TEST.grace - TD.overT))}&nbsp;s</span><small>Uncle Refael wants the ${name} back</small>`);
+    else chip(`🔑 Test&nbsp;drive&nbsp;· <span class="ok">${Math.ceil(left)}&nbsp;s</span><small>bring the ${name} back to Uncle Refael's</small>`);
     if (!here) { if (!TD.hot) stolen("left"); return; }           // (out of town with it: he calls it in at once)
     if (TD.over && !TD.hot && (st === "playing" || st === "footRun")) { TD.overT += dt; if (TD.overT >= TEST.grace) stolen("overdue"); }
     if (st === "footRun") { if (!TD.over && !TD.hot) endTest("out"); return; }      // (overdue / hot: the car stays where she left it)

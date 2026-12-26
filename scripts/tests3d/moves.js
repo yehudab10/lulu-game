@@ -67,6 +67,7 @@ module.exports = {
     t.check("□ + steer at speed starts a drift", await G(`${M}.drifting`), JSON.stringify(await G(`({ vF: ctx.car.vF, D: ${M}.debug.D })`)));
     await t.stick(-0.8);                          // counter-steer: drift dead straight down the road
     await driftTo(1, "sparks reach BLUE (tier 1)");
+    { const co = await G(`${M}.debug.callout()`); t.check("DRIFT stands without the last move's small line", /DRIFT/.test(co.name) && !/early/.test(co.sub), JSON.stringify(co)); }
     await t.shot("drift-blue");
     await t.hold(2, 0);
     await t.frames(2);

@@ -1078,7 +1078,7 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     // a wave as she passes
     if (d < 5.5 && ctx.time - p.waved > 30 && RND() < 0.05) {
         p.waved = ctx.time; p.waveT = 1.6; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2; C.said = 2.2;
-        if (RND() < 0.45) sayAt(p, pick(waveWords()), 1.8, "nice");
+        if (RND() < 0.45) { const w = waveWords().filter(x => !(ctx.time - (SAID.get(x) ?? -99) < 35 && ctx.time >= SAID.get(x))); if (w.length) sayAt(p, pick(w), 1.8, "nice"); }          // (not what somebody else said half a minute ago)
         emit("homes:wave", { id: p.id });
     }
 }
@@ -1087,7 +1087,12 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
 export function waveWords() {
     const jd = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null, out = !!(jd && jd.wd === 0 && jd.evening);
     const dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : jd ? jd.wd : new Date().getDay(), sh = !out && (dw === 5 || dw === 6);
-    return PED.wave.filter(w => /Shabbos/.test(w) ? sh : out || !/voch/.test(w));
+    return PED.wave.filter(w => (/Shabbos/.test(w) ? sh : out || !/voch/.test(w)) && fits(w, dw));
+}
+/** …and only what fits the hour and the sky: "Nice day!" was called out at midnight in the rain, "Snow on a Friday" on a Tuesday, the mailman's "Morning!" at four. */
+function fits(line, dw = ctx.region && ctx.region.abroad && ctx.il && ctx.il.ilDay ? ctx.il.ilDay() : ctx.seasons && ctx.seasons.day ? ctx.seasons.day().wd : new Date().getDay()) {
+    const a = ctx.atmos || {}, h = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 12;
+    return /^Nice day!/.test(line) ? h >= 6 && h < 18 && !/rain|storm|snow/.test(a.weather || "") : /on a Friday/.test(line) ? dw === 5 : /^Morning!/.test(line) ? h >= 5 && h < 12 : true;
 }
 /** 💬 Two people on the pavement talk: one line, then the other's answer — about her now and then (memory/talk.js), else about
  *  nothing much. She hears it when she walks by. */
@@ -1148,8 +1153,10 @@ export function crowdStare(r = 14, n = 4, lines = null, kidLines = null) {
 // greeting, a wave) stay her own.
 const pkey = p => p.blk ? String(p.id) : p.home ? `porch:${p.home.key}:${p.look}` : p.tourKey || "p" + p.id;
 export const sayPick = (p, what, list, every = 4) => (ctx.mp && ctx.mp.pick ? ctx.mp.pick(`homes:${(C.def && C.def.id) || ""}:${pkey(p)}:${what}`, list, { every }) : pick(list));
+const SAID = new Map();          // line → when it was last said in the street
 export function sayAt(p, text, dur = 2.2, cls = "nice", own = false) {
     if (ctx.skipping) return;
+    if (SAID.size > 80) SAID.clear(); SAID.set(text, ctx.time);
     const a = C.anchors.find(x => x.t <= 0) || C.anchors[0];
     a.ped = p; a.t = dur;
     a.obj.position.set(p.x, (p.look === "kid" ? 1.3 : 1.85) + (p.kind === "bike" ? 0.45 : 0), p.z);
@@ -1207,7 +1214,8 @@ export const crowdTalkSpot = {
         if (hi) { sayAt(p, hi, Math.max(3.0, hi.length / 17), "nice", true); p.waveT = 1; emit("homes:talk", { type: p.type, look: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
         const own = p.lines || (C.def && C.def.crowd && C.def.crowd.talk) || null;
         const pool = p.lines ? p.lines : p.read ? PED.reader : p.scrub ? PED.washer : p.yard === "rake" ? PED.rake : p.yard === "shovel" ? PED.shovel : p.water ? PED.hose : p.ball ? PED.kids : p.type === "mail" ? PED.mail : own || PED.talk;
-        sayAt(p, pick(pool), 2.8, "nice", true);      // (own: she pressed 💬 SAY HI — an answer is never rationed away)
+        const now = pool.filter(l => fits(l));
+        sayAt(p, pick(now.length ? now : pool), 2.8, "nice", true);      // (own: she pressed 💬 SAY HI — an answer is never rationed away)
         p.waveT = 1;
         emit("homes:talk", { type: p.type });
         emit("stat", { id: "homesChats", n: 1 });

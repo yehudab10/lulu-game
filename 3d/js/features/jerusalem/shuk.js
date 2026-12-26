@@ -378,4 +378,7 @@ function vendorSpot(v) {
 const SPOTS = {};
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) for (const v of SHUK.vendors) ctx.foot.addSpot(SPOTS[v.id] = vendorSpot(v)); });
 
+// (no rain under the lane's tin roof: it fell on the fruit, and on her)
+const _lens = {};
+on("boot", () => { if (ctx.atmos && ctx.atmos.shelter) ctx.atmos.shelter(c => { if (!inJlm() || c.y > 6.3) return false; const L = lane(); if (!L) return false; const q = toLocal(c.x, c.z, _lens); return q.x > L.x0 && q.x < L.x1 && Math.abs(q.z - L.z) < L.back + 0.4; }); });
 export const shukDebug = { SH, SHUK, SPOTS, lane, openVendor, applyState, buy: id => { const v = SHUK.vendors.find(x => x.id === id); return kit.buyGood(v.id, kit.goodOf(v.good)); } };

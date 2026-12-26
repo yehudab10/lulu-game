@@ -84,7 +84,7 @@ export const REACT = {
         mom: { line: "*tries not to laugh* ...I am VERY angry. *squeak* HAHA", lulu: "You're cracking!" },
         boy: { line: "MY CHICKEN!! ...it's FUNNIER when you do it. HAHA", lulu: "Squeak squeak, kiddo." },
         girl: { line: "EWW it's so silly HAHAHA", lulu: "The chicken has spoken." },
-        baby: { line: "*shrieks with joy* 🐔🤣🤣", lulu: "Best audience in Lakewood." },
+        baby: { line: "*shrieks with joy* 🐔🤣🤣", lulu: "Best audience in town." },
         cat: { fx: "startle", line: "*the cat attacks the chicken* 🐈⚔️🐔", lulu: "It's not REAL— oh you know." },
         dog: { fx: "eat", line: "*steals the chicken, runs a victory lap* 🐕🐔", lulu: "HEY! That was my WEAPON!" },
     },
@@ -140,7 +140,7 @@ export const REACT = {
     },
     horn: {
         bubbe: { line: "HONK! — *jumps a foot in the air* — is it the MOSHIACH?!", lulu: "...not yet, Bubbe." },
-        dad: { line: "HONK!! *jumps* — WHO'S DOUBLE-PARKED?!", lulu: "Lakewood reflexes!" },
+        dad: { line: "HONK!! *jumps* — WHO'S DOUBLE-PARKED?!", lulu: "Parking reflexes!" },
         mom: { line: "HONK! *drops the soup ladle* THE CARPOOL!! Is it MY day?!", lulu: "It's always somebody's day." },
         boy: { line: "HONK! Cool!! Can I try?! Can I— HONK!", lulu: "No! ...okay one." },
         girl: { line: "HONK! *hands over ears* TOO LOUD!", lulu: "Sorry, sweetie!" },
@@ -254,7 +254,7 @@ TALK.guest = ["Mazel tov! Isn't it wonderful?", "Have you tried the cake? Try th
 export const COUCH = { min: 3, max: 8, runCap: 30, dayCap: 30 };      // (dayCap: a REAL day, across runs — the lines say "closed for today")
 export const COUCH_LINES = ["*digs in the cushions* ...coins! And a LEGO. And a pacifier.", "*rummages* Ooh — coins! And three hundred cheerios.", "*finds coins under a cushion* (and somebody's tefillin bag — putting that BACK)"];
 export const COUCH_EMPTY = ["*digs* ...just lint and a hair clip. Somebody beat you to it. (You. It was you.)", "*digs* ...crumbs. Only crumbs. From PESACH."];
-export const COUCH_CAPPED = ["*digs* ...nothing. Every couch in town is cleaned out. Is that... on you?", "*digs* ...the cushion's empty. Lakewood's pockets are closed for today."];
+export const COUCH_CAPPED = ["*digs* ...nothing. Every couch in town is cleaned out. Is that... on you?", "*digs* ...the cushion's empty. The town's pockets are closed for today."];
 export const SOUVENIRS = [
     { id: "globe", name: "a Lakewood snow globe", emoji: "🔮" }, { id: "drawing", name: "a kid's fridge drawing (it's you, as a robber)", emoji: "🖍️" },
     { id: "magnet", name: "a 'KOSHER KITCHEN' fridge magnet", emoji: "🧲" }, { id: "hat", name: "a black hat off the coat rack", emoji: "🎩" },
@@ -272,11 +272,11 @@ export const CHOLENT_SEEN = ["THAT'S FOR SHABBOS!!", "Get your SPOON out of my C
 export const CHARGE = "BURGLARY (BREAKING & ENTERING)";
 export const CHARGE_EXTRA = { cholent: "STEALING CHOLENT", pan: "ASSAULT WITH A FRYING PAN", seltzer: "UNLAWFUL SPRITZING", balloon: "UNLAWFUL SPRITZING" };
 export const CALL_MSG = n => `📞 THE ${(/(s|z|x|sh|ch)$/i.test(n) ? n + "es" : n + "s").toUpperCase()} CALLED IT IN`;
-export const CALL_LINES = ["Hello, Shomrim? There's a GIRL in my HOUSE. She has a SELTZER.", "Yes, Lakewood police? I'd like to report a... a SPRITZING.",
+export const CALL_LINES = ["Hello, Shomrim? There's a GIRL in my HOUSE. She has a SELTZER.", "Yes, police? I'd like to report a... a SPRITZING.",
     "Hello? Chaverim? ...no, I don't need a jump start, I need a BURGLAR REMOVED.", "Officer? She ate the KUGEL. ALL of it."];
 /** Court: added to law's charge dialogue + defense at boot (law/data.js tables). */
 export const COURT_DIALOGUE = { key: "BURGLARY", cop: ["Breaking and entering, Bruck! In a TOWEL district!", "The Goldbergs gave a full statement. And a kugel.", "A family of six, a cat and a very confused dog. All witnesses."],
-    lulu: ["I KNOCKED! ...eventually.", "The door was OPEN! It's LAKEWOOD! Nobody locks!", "I was invited! By a five-year-old. That COUNTS."] };
+    lulu: ["I KNOCKED! ...eventually.", "The door was OPEN! WIDE open! Who does that?!", "I was invited! By a five-year-old. That COUNTS."] };
 export const COURT_DEFENSE = { key: "BURGLARY", arg: "my client entered the dwelling to RETURN a rubber chicken, and was overcome by the aroma of cholent. Who among us, your honor?" };
 
 /** The knock outcome odds by town (nobody locks in Lakewood). */
