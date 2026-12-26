@@ -278,7 +278,8 @@ on("boot", registerCharge);
 hook("hud", dt => {
     try {
         if (ctx.state !== "playing" && ctx.state !== "footRun") { if (W.spot) { W.spot(); W.spot = null; } return; }
-        if (!party()) { if (W.watch) stop("party"); if (W.spot) { W.spot(); W.spot = null; } return; }
+        if (!party()) { for (const h of W.held.values()) if (!h.done) { h.done = true; giveBack(h, h.n, "party"); } W.held.clear();      // (the group's over with her cut still held: it's hers)
+            if (W.watch) stop("party"); if (W.spot) { W.spot(); W.spot = null; } return; }
         registerCharge();
         offerTick();
         watchTick(Math.max(0, Math.min(0.25, dt || 0)));

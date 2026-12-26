@@ -158,7 +158,8 @@ on("party:bc", ({ p, k, a }) => {
         R.theirs.push(th); if (R.theirs.length > 8) R.theirs.shift();
         for (const m of R.mine) tryDare(m, th);
     } else if (k === "pzf") {
-        if (!R.flags.has(String(a[0]))) R.flags.set(String(a[0]), { uid, t: now(), x: (a[1] | 0) / 10, z: (a[2] | 0) / 10 });
+        const old = R.flags.get(String(a[0]));      // (a repeat keeps the first time; a car flagged down again later is a new flag)
+        if (!old || now() - old.t > TUNE.grabMs) R.flags.set(String(a[0]), { uid, t: now(), x: (a[1] | 0) / 10, z: (a[2] | 0) / 10 });
         if (R.flags.size > 8) R.flags.delete(R.flags.keys().next().value);
     } else if (k === "pzg") {
         // a friend jacked the car I flagged down: we're in it together

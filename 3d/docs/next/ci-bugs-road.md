@@ -54,17 +54,26 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 47 | The little portrait beside the words: her own speech bubble was in it, a white sheet across her face (any room) | bubbles are left out (`core/portrait.js`; check in `clothes`, red before) |
 | 48 | On the street Shloime, Toby and Fayge spoke with the face of whoever walked past, a baby's too | a passer-by's face is no longer guessed in a crowd: a drawing instead (`core/portrait.js`; check in `family`) |
 | 49 | Blending in with the school line on an upright phone: only the girls in the picture, Lulu off the edge | she is in it (`community/by.js`; check in `community`) |
-| 50 | Viewing a house: Lulu and the realtor stood on both sides of the tree at the kerb, the camera looked at the tree | the realtor comes to her side of it and the lens looks for a clear place (`realestate/index.js`; check in `realestate`, red before) |
+| 50 | Viewing a house: the camera looked at the tree over the FOR SALE sign, Lulu behind it | another hunter fixed the same scene at the same time, for every house and the upright phone: theirs is kept, all of mine is taken out again |
 | 51 | A patient in bed talked with a picture of the blanket | their face, from above (`core/portrait.js`) |
 | 52 | Under a dark evening sky the face beside the words was a black square | its own little lamp there too (`core/portrait.js`) |
 | 53 | "The file" and lines nobody says (signs, phones) came with the face of whoever stood near; the realtor and a promotion too | none, or the right one (`portrait.js`, `corporate`, `careers/engine.js`, `realestate`) |
 | 54 | "Buy a pickle (1 coins)" | "Buy a pickle · 1" with the coin (`cityhall/data.js`) |
 | 55 | Out of the airport hotel in the morning: one flat grey screen, no Lulu, until she was walked away blind (the lens stood inside the leaning glass front) | she stands on the carpet, the lens stops at the glass (`hotel/index.js`, `airport/index.js`; check in `hotelwake`, red before) |
 | 56 | Avigail's wedding, narrow phone: "(bestie seating)" ran under the pause button | on its own line (`foot/wedding.js`; by eye not yet) |
+| 57 | The board on her own hangar: the two lines were painted into each other | one under the other (`power/jetstand.js`; by eye) |
+| 58 | Chaverim at the roadside, upright phone: the man who fixes her car worked off the edge of the picture, she sat there alone | both in it (`community/help.js`; check in `calls`, red before) |
+| 59 | On foot with her own car right behind her, looking all the way up: the lens was inside the car, now and then a seat or a door filled the whole screen | the car isn't drawn while the lens is in it (`feel/lensincar.js`; check in `feel`, red before) |
+| 60 | Dovid & Bubbe's arcade without credits: she presses at a machine and nothing happens. The answer ("the card machine's by the door") was said by Dovid behind her back, and what somebody out of the picture says is never drawn. The same at every ✋ in every room whose answer comes from somebody she isn't looking at | the direct answer to her ✋ is always shown, at the edge on their side (`interiors/engine.js`, `fx.js`; check in `arcade`) |
+| 61 | A friend keeps watch in town and leaves the group right after her crime paid: the friend's 20 % was held back and never came back | it's hers at once (`partners/lookout.js`; check in `crimefriends`, red before: 8 of 10); the same car flagged down a second time counts as a new flag (`partners/index.js`; read, not played) |
+| 62 | Caught on foot beside her own car: the officer walked through the car and stood in its seat, she was walked through it and through the cruiser's hood, and on an upright phone her hood filled the picture | both walk round (`law/roundcar.js`, `law/arrest.js`), the lens stands where neither the car nor a wall is in the way; check in `arrestfix`, red before; by eye on the highway (3 places) and on Ocean Parkway |
+| 63 | (red on main) her sideways phone, in through the passenger door: the lens swung 0.63 m a frame, over its own 0.6 limit | the swing is a touch slower (`core/camera.js` ARC_MPS); `camgarage` green again |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
 
+
+**A test I broke myself:** `airport-stage3` was red on main since my fix 6 landed (it started taxi rides from a town's street, which fix 6 forbids; for players nothing was wrong, JFK is on the highway). Two others mended the test at the same time; theirs is kept.
 
 **A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 5,200 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck, and in the last 1,300 no "undefined", "NaN" or unfilled {word} on the screen.
 
@@ -152,7 +161,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | highlife | not yet |
 | highwaylook | 2026-12-26: its test: nothing wrong |
 | homes | not yet |
-| horizon | not yet |
+| horizon | 12-26, six places on the lap, noon to night, upright: fine |
 | hotel | not yet |
 | houseitems | not yet |
 | hungry | not yet |
@@ -197,7 +206,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | openworld | the solo time trial and photo hunt: 32 |
 | outwork | not yet |
 | parking | by hand (box, unlock, leave, out of the car): 19, 20 |
-| partners | not yet by hand |
+| partners | 12-26, two pages on the local relay (`crimefriends`), its pictures upright, the code read: no. 61 |
 | party | not yet |
 | perks | not yet |
 | pets | not yet |
