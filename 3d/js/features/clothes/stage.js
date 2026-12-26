@@ -141,6 +141,7 @@ export function besideCard(rt, card) {
         cam.fov += (wantFov - cam.fov) * k; const x = 0.5 - fx, y = 0.5 - fy; if (sx == null) sx = sy = 0; sx += (x - sx) * k; sy += (y - sy) * k;
         cam.setViewOffset(innerWidth, innerHeight, sx * innerWidth, sy * innerHeight, innerWidth, innerHeight); cam.updateProjectionMatrix(); return true;
     };
+    rt.camFn.fades = true;          // (once she's moved out Ima's exercise bike stands right before her old closet)
     const stop = () => { if (done) return; done = true; document.body.classList.remove("mirror-up"); emit("mirror", { on: false }); for (const [k, f] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]) removeEventListener(k, f); rt.camFn = null; cam.fov = fov0; cam.clearViewOffset(); cam.updateProjectionMatrix(); };
     return stop;
 }

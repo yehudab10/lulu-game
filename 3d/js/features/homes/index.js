@@ -48,6 +48,8 @@ import { SCENES } from "./scenes.js";
 import { JOBS, DAY_CAP, DAY_UNIT, payJob, initVisits, ledger, offerFor, offerHint, offerLabel, askLines, markDone, startDelivery, delivery, deliveryFor, deliveryLabel, busyLine, finishDelivery, thanksLines,
     cancelDelivery, porchHook, invited, useInvite, VISITS } from "./visits.js";
 import { HOOKS as CROWD_HOOKS } from "./crowd.js";
+/** "With a rubber chicken": the thing by its name ("a pepper" was the spray, "a blower" the leaf blower). */
+const withWhat = id => { const n = (ITEMS_[id] || ITEMS_.seltzer).name; return /^(a|an|her) /.test(n) ? n : "a " + n; };
 
 registerModels(Object.assign({ homesKit: "homes_kit", homesItems: "homes_items", homesStreet: "homes_street", homesMail: "homes_mail", homesDelivery: "homes_delivery" }, PEOPLE_MODELS));
 
@@ -611,7 +613,7 @@ function backOutside() {
         held: L.held || null, own: !!(home.family || claimOf(home) === "mine") });
     HS.log.push({ ev: "exit", key: home.key, exit: L.exit, reported: L.reported });
     // the group chat always knows
-    if (L.spotted && broke) groupText(L.reported ? `🚨 The ${plural(home.name)} just called the Shomrim. Someone was IN THEIR HOUSE. With a ${L.used[0] || "seltzer"}.` : `👀 Chani says somebody was creeping around the ${plural(home.name)}'. Lock your doors, ladies.`);
+    if (L.spotted && broke) groupText(L.reported ? `🚨 The ${plural(home.name)} just called the Shomrim. Someone was IN THEIR HOUSE. With ${withWhat(L.used[0])}.` : `👀 Chani says somebody was creeping around the ${plural(home.name)}'. Lock your doors, ladies.`);
     // 🔐 what she walked out of the safe with is hers now (safes.js)
     try { exitPay(L); } catch (e) { console.error("[homes] safe pay", e); }
     if (L.reported) {

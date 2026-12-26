@@ -130,8 +130,8 @@ export async function play(rt, pat, o = {}) {
 // ── the bandage ring (a drawn SVG over the room: a track, the green arc, the needle; ✋ or a tap) ──
 css("careersRing", `
 #careersRing { position: fixed; left: 50%; bottom: calc(18% + env(safe-area-inset-bottom)); width: 132px; height: 132px; margin-left: -66px;
-  z-index: 30; pointer-events: auto; opacity: 0; transform: scale(.7); transition: opacity .22s ease, transform .22s ease; touch-action: none; }
-#careersRing.on { opacity: 1; transform: scale(1); }
+  z-index: 30; pointer-events: none; opacity: 0; transform: scale(.7); transition: opacity .22s ease, transform .22s ease; touch-action: none; }
+#careersRing.on { opacity: 1; transform: scale(1); pointer-events: auto; }      /* (only while it's there: unseen, it went on eating taps in the middle of the screen after the shift) */
 #careersRing.hit svg .trk { stroke: #66BB6A; } #careersRing.miss svg .trk { stroke: #EF5350; }
 #careersRing .wr { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font: 800 14px system-ui, sans-serif; color: #fff;
   text-shadow: 0 1px 3px rgba(0,0,0,.6); letter-spacing: .04em; }

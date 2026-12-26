@@ -168,6 +168,12 @@ module.exports = {
       await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready`, "inside again", 30000);
       v = await V();
       t.check(`a new visit resets everything (beat ${v.beat}, buried ${v.buried}, mashgiach hidden ${!v.mash})`, v.beat <= 1 && v.buried === 0 && !v.mash && !v.settled);
+      // (a man between the lens and her: only his body went, his hat, head and arm hung in the air beside her)
+      const whole = await g(`(() => { const r = __interiors.room, V = r.data.V, C = V.cr, m = V.mem.find(q => q.kind === "stand" && q.hat && q.ai >= 0), o = r.lulu.obj.position; window.__was = o.clone(); if (!m) return null; o.set(m.x, o.y, m.z - 1.1);
+        r.camFn = () => { r.set.camera.position.set(m.x, 1.5, m.z + 2.6); r.camLook.set(o.x, 1.1, o.z); r.set.camera.lookAt(r.camLook); r.set.camera.updateMatrixWorld(true); return true; }; r.camFn.fades = true; window.__man = { m, i: V.mem.indexOf(m) }; return true; })()`);
+      await t.frames(16);
+      const left = await g(`(() => { const r = __interiors.room, C = r.data.V.cr, { m, i } = window.__man, a = (im, k) => { const f = r.someGone && r.someGone.get(im); return f && f.left.has(k) ? +f.left.get(k).toFixed(2) : 1; }, q = { body: a(C.stand, m.bi), head: a(C.head, i), hat: a(C.hat, m.hi), arm: a(C.arm, m.ai) }; r.camFn = null; r.lulu.obj.position.copy(window.__was); return q; })()`);
+      t.check("a man in the camera's way goes whole: no hat or arm left in the air", whole && Object.values(left).every(a => a < 0.1), JSON.stringify(left)); await t.frames(20);
       // a "wrong building, sorry" gets a polite walk to the door, not a shove
       await at(0.5, -27); await t.frames(90);
       await g(`(ctx.yeshiva.debug.force.answer = 3, true)`);

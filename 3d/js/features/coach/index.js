@@ -44,6 +44,7 @@ import { buildCoach, buildInside, DIM } from "./model.js";
 import { HUSH } from "../foot/bubbles.js";
 import { Lens, playbill, lampPerson, lampLulu, lampFrame } from "./cabin.js";
 import { NAME, TO, TOWN_NAME, TIMES, RIDE, FARE, SNACK, NAP, CAST, DRIVER, L, BOARD, SERVICE, PIN, LINK, SHOTS, SCENE } from "./data.js";
+import { hourNow } from "../../core/daytime.js";
 
 needAtHome(["rides_busstop"]);       // (the coach stop near her house: there when she walks out, on a slow line too)
 
@@ -549,7 +550,7 @@ function arrive(R) {
     say(R.drv && R.drv.obj, L.wake[I.to], 2.8, { own: true });
     emit("coach:arrive", { town: I.to, from: I.from });
     note("arrive", { town: I.to, held: +(R.held || 0).toFixed(1) });
-    if (I.to === "midwood" && new Date().getHours() >= LINK.lateHour && ctx.connect && ctx.connect.did) ctx.connect.did("lateCoach");
+    if (I.to === "midwood" && (hourNow() ?? new Date().getHours()) >= LINK.lateHour && ctx.connect && ctx.connect.did) ctx.connect.did("lateCoach");
 }
 function endRide(o, why) {
     const R = CO.ride;

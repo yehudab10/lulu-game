@@ -54,7 +54,9 @@ module.exports = {
     for (const k of ["late", "stuck", "mouse", "sneeze", "power"]) { await g(`(${B}.mishap("${k}"), true)`); await t.frames(6); await g(`(() => { const st = ${B}.B.st; st.set(20, 0); for (let s = 20; s < 210; s += 0.2) st.set(s, 0.2); return true; })()`); }
     t.check("none of them stops the show", !(await g(`${B}.err()`)), await g(`${B}.err()`));
     // out again: nothing of ours stays
+    const SND = `import("./js/features/broadway/sound.js")`, clap = await t.L(`import("./js/audio.js").then(a => (a.unlockAudio(), ${SND})).then(m => (m.applause(40, 1), m.crowdLive()))`);
     await g(`(${B}.at(null), ${RT}.leave(), true)`); await t.until(`__lulu3d.ctx.state !== "interior"`, "out", 30000); await t.frames(20);
+    t.check(`out in the street nobody claps any more (${clap} → 0)`, clap > 0 && await t.L(`${SND}.then(m => m.crowdLive())`) === 0);
     t.check("she's out, and the theater with her", await g(`!${B}.B && !document.body.classList.contains("bw-seat") && !document.getElementById("bwCap").classList.contains("on")`));
   },
 };

@@ -28,7 +28,7 @@ import { spawnPerson } from "../../core/people.js";
 import { registerKind, kindSpec } from "../../traffic.js";
 import { SKINS, wearBody } from "../../car.js";
 import { LANES_OURS } from "../../world.js";
-import { input, glyph, addTouchButton, rumble } from "../../input.js";
+import { input, glyph, addTouchButton, rumble, fingerPlay } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
@@ -776,6 +776,7 @@ registerState("footRun", {
         if (data.resume || F.suspended) resume(data);
     },
     exit(next) {
+        fingerPlay(false);
         document.body.classList.remove("onfoot");
         input.stick2d = false;
         input.foot = false;
@@ -869,6 +870,7 @@ function footUpdate(dt, P) {
     else if (F.phase === "script") updateScript(dt, P);
     else walk(dt, P);
     if (!F) return;
+    fingerPlay(F.phase === "script" && !!(F.script && F.script.finger));
     if (F.phase !== "walk" && (F.y || F.air)) { F.y = 0; F.vy = 0; F.air = false; }     // a scene took her: back on the ground
 
     // keep road coordinates, the invisible car anchor, and the world in step with her

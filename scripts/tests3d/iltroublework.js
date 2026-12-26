@@ -6,7 +6,7 @@ module.exports = Object.assign(base(), {
     const K = kit(t), g = t.game, D = K.D; await K.boot();
     // ── the crates ──
     await K.caught({ what: "running into half of Yaffo" }); t.check("bumping people is its own subject", await K.S("case.kind") === "bump"); await K.toMenu(); await K.answer(/crates/); await K.through(`!ctx.dialogOpen && ctx.state === "footRun"`); t.check("in the shuk, by the crates", await K.outside() && await K.S("case.phase") === "scrub" && await K.S("case.left") === 4); await t.frames(50); await t.shot("crates");
-    t.check("✋ is the crates", await g(`!!${D}.scrub.spot.pos()`)); await g(`(${D}.scrub.spot.act(), 1)`); await t.frames(30); await t.shot("scrub");
+    t.check("✋ is the crates", await g(`!!${D}.scrub.spot.pos()`)); await g(`(${D}.scrub.spot.act(), 1)`); await t.frames(30); t.check("the crates: a finger reaches the whole picture, the walking stick is put away", await require("../lib/nostick.js")(t)); await t.shot("scrub");
     const sweep = async () => { for (let k = 0; k < 9; k++) { const y = 0.04 + k * 0.115; await g(`(() => { const s = ${D}.scrub.G.sc; if (!s) return 0; s.cur.x = ${k % 2 ? 1 : 0}; s.cur.y = ${y}; s.lx = null; return 1; })()`); await t.stick(k % 2 ? -1 : 1, 0); await t.frames(28); if (k === 4) await t.shot("scrubbing"); if (k % 2) { await t.stick(0, 0); await t.tap(0); await t.frames(14); } } await t.stick(0, 0); };
     for (let c = 0; c < 14 && await g(`!!(${D}.S.case && ${D}.S.case.left)`); c++) await sweep(); t.check("four crates by her own hand, and she's free", !(await K.S("case")) && await g(`__free[__free.length - 1].how === "scrubbed"`)); t.check("on her feet again", await K.outside());
     // ── somebody signs for her ──

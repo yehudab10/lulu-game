@@ -140,6 +140,10 @@ function boxTop(dt) {
 
 // ── who she's talking to ───────────────────────────────────────────────
 function luluLine() { return /^(lulu|you)\b/i.test(String(DLG.name || "").replace(/<[^>]*>/g, "").trim()); }
+/** A hall's people drawn as ONE crowd (features/airport/terminal-crowd.js: the airports, the plane, the hotels): no body of their
+ *  own to find, only a bubble anchor at their feet — the lens stayed where it was, once straight over Lulu's own head. */
+const NOBODY = [], crowdOf = R => (R.data && R.data.crowd && R.data.crowd.agents) || NOBODY;
+function crowdTalker(R) { const a = crowdOf(R).find(q => q.talkT > 9 && q.anchor); return a ? a.talkAs || (a.talkAs = { p: { obj: a.anchor }, pose: a.pose }) : null; }
 /** The person of this line (or the conversation's), or null. env.room for rooms. */
 function findPartner(env) {
     const L = env.lulu;
@@ -147,7 +151,7 @@ function findPartner(env) {
     const o = DLG.opts || {};
     if (o.person) { const x = objOf(o.person); if (ok(x)) return o.person; }
     if (env.room) {
-        const R = env.room, cand = [R.talker, R.active && R.active.who && R.byId[R.active.who], R.near && R.near.who && R.byId[R.near.who]];
+        const R = env.room, cand = [R.talker, crowdTalker(R), R.active && R.active.who && R.byId[R.active.who], R.near && R.near.who && R.byId[R.near.who]];
         for (const c of cand) if (c && ok(objOf(c)) && !(c.pose && c.pose.lie)) return c;
     }
     if (luluLine()) return S.partner && ok(objOf(S.partner)) ? S.partner : null;
@@ -808,6 +812,7 @@ export function talkRoom(room, camera, dt, snap) {
     E.clip = (tgt, dx, dy, dz, D) => room.camClip(tgt, dx, dy, dz, D);
     E.roots = room.rayRoots ? room.rayRoots() : null;
     E.people = room.people.map(q => q.p && q.p.obj).filter(Boolean);
+    for (const a of crowdOf(room)) if (a.anchor) E.people.push(a.anchor);
     if (ctx.dialogOpen && E.scene) for (const p of livePeople()) { const o = p.obj; if (o && !E.people.includes(o) && o !== E.lulu && shownIn(o) && rootOf(o) === E.scene) E.people.push(o); }
     E.mine = o => { for (let n = o; n; n = n.parent) { if (n === E.lulu) return true; const po = objOf(S.partner); if (po && n === po) return true; } return false; };
     E.lensOk = C => roomLensOk(room, C);

@@ -13,6 +13,7 @@ import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { models } from "../../models.js";
+import { spawnPerson } from "../../core/people.js";
 import { SCENERY } from "../farm/build.js";
 import { S, K, live } from "./engine.js";
 
@@ -65,6 +66,18 @@ function place(sp) {
     sp.obj.add(o);
     TC.obj = o;
 }
+/** Lulu on the seat: a borrowed ride hides its driver (a car's roof does), and an open tractor drove by itself. */
+let her = null;
+const _her = new THREE.Vector3();
+function rider(dt) {
+    const so = driving() && ctx.state !== "footRun" ? ctx.foot.shellObj : null;
+    if (!so) { if (her) { her.obj.removeFromParent(); her = null; } return; }
+    if (!her) { try { her = spawnPerson("luluPerson"); } catch (e) { return; } her.obj.name = "TractorLulu"; }
+    if (her.obj.parent !== so) { so.add(her.obj); her.obj.position.set(0, 0.72, -0.72); her.obj.rotation.set(0, 0, 0); }
+    her.update(dt, { sit: true });
+    // (the view from her own eyes: not the inside of her own head when she looks back)
+    if (ctx.camera) her.obj.visible = ctx.camera.position.distanceTo(her.obj.getWorldPosition(_her).setY(_her.y + 1.2)) > 1.1;
+}
 /** Is the tractor hers right now (she's on it, or it's the ride she left parked)? */
 const driving = () => !!(ctx.foot && ctx.foot.vehicle && ctx.foot.vehicle.kind === KEY);
 /** The parked tractor in world metres (+ its heading) | null. */
@@ -105,6 +118,7 @@ hook("hud", dt => {
     const d = driving();
     if (TC.obj) TC.obj.visible = !d;
     TC.driving = d;
+    rider(dt);
     if (!d || ctx.state !== "playing") { TC.hwT = 0; return; }
     // (on the highway's lanes — not in a town, not off on the farm's lot or a shoulder — and slow: the trooper comes)
     const car = ctx.car, onLanes = TC.force.lanes != null ? TC.force.lanes : !(ctx.town && ctx.town.active) && Math.abs(car.d || 0) < 8.5 && !(ctx.farm && ctx.farm.at && ctx.farm.at(60));
