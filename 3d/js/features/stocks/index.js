@@ -121,7 +121,7 @@ function record(t, side, n, price, fee, paid, practice, x) {
     if (S.tr.length > KEEP.trades) S.tr.splice(0, S.tr.length - KEEP.trades);
     P[side === "buy" ? "b" : "s"] = { x, at };
     saveNow();
-    emit("stocks:trade", { t, side, n, price, fee, paid, practice: !!practice, size: r2(paid / R.depthOf(t)) });     // (size: the order against the ticker's depth — size draws eyes: ci/finance)
+    emit("stocks:trade", { t, side, n, price, fee, paid, practice: !!practice, knew, size: r2(paid / R.depthOf(t)) });     // (size: the order against the ticker's depth — size draws eyes: ci/finance)
     return tr;
 }
 /** Fill n shares now: the price walks against her (depth), worse past the float. */

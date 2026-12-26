@@ -126,7 +126,7 @@ hook("hud", dt => {
     // there: stopped in the pull-in
     if (!T.hot && Math.abs(left) < 16 && car.d > 8 && car.d < 19 && v < 1.6) { there(); return; }
     if (T.hot) { T.still = v < 1 ? T.still + dt : 0; if (T.still > 3) endDrive("stopped"); return; }
-    if (left < -TRIP.past) {
+    if (left < -TRIP.past || gone < -TRIP.past) {      // (past the Lookout, or off down the road the other way)
         if (T.past < 0) { T.past = 0; line("past", {}, true); }
         T.past += dt;
         if (T.past >= TRIP.grace) {

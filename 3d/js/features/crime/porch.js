@@ -130,6 +130,15 @@ export async function spawn(opts = {}) {
     return true;
 }
 
+/** Tackled: flat on his back, then up and away. His own clock, whatever becomes of the box. */
+function fallTick(dt, E) {
+    const p = E.p;
+    if (!p || E.fallT == null) return;
+    E.fallT += dt;
+    if (E.fallT < 2.4) { p.obj.rotation.x = Math.max(-1.45, p.obj.rotation.x - dt * 8); p.obj.position.y = 0.15; p.update(dt, {}); return; }
+    p.obj.rotation.x = 0; p.obj.position.y = 0; E.x += Math.sin(p.obj.rotation.y) * 2 * dt; E.z += Math.cos(p.obj.rotation.y) * 2 * dt; p.update(dt, { walk: 2 });
+    if (E.fallT > 6) { drop(p.obj); E.p = null; E.fallT = null; }
+}
 function tick(dt, E) {
     if (E.loading) return;
     // 🌍 shared: his clock is the world's — a screen that arrived a little late catches up (a few frames), never runs ahead
@@ -175,10 +184,11 @@ function tick(dt, E) {
             break;
         }
         case "tackled":
-            if (E.pt < 2.4) { p.obj.rotation.x = Math.max(-1.45, p.obj.rotation.x - dt * 8); p.obj.position.y = 0.15; p.update(dt, {}); }
-            else { p.obj.rotation.x = 0; p.obj.position.y = 0; E.x += Math.sin(p.obj.rotation.y) * 2 * dt; E.z += Math.cos(p.obj.rotation.y) * 2 * dt; p.update(dt, { walk: 2 }); if (E.pt > 6) { drop(p.obj); E.p = null; E.phase = "dropped"; E.pt = 0; } }
+            fallTick(dt, E);
+            if (!E.p) { E.phase = "dropped"; E.pt = 0; }
             break;
-        case "dropped": case "carry": case "held":
+        case "dropped": case "carry": case "held": case "done":
+            fallTick(dt, E);      // (she has the box already: he still gets up and goes. He used to lie there as long as she was about)
             if (E.p && E.phase === "held") E.p.update(dt, { talk: true });
             break;
     }
@@ -210,6 +220,7 @@ function otherCaught(E, by) {
         ctx.scene.add(E.box);
         bubble(pick(M.tackled), E.p.obj, { y: 1.2, dur: 2.6 });
     }
+    if (E.p) E.fallT = 0;
     E.phase = "done"; E.pt = 0;
     news(M.otherGot, fill(M.otherBy, { who }));          // (the objective line, two lines — never a toast over the players)
     PORCH.other.push({ who, id: E.sh && E.sh.id });
@@ -240,6 +251,7 @@ export function tackle(by = "lulu") {
         }
     }
     E.phase = by === "lulu" ? "tackled" : "held"; E.pt = 0;
+    E.fallT = by === "lulu" ? 0 : 2.4;      // (the Shomrim have him by the arm: no fall, off he goes)
     // the box goes down where he went down
     E.p.obj.remove(E.box);
     E.box.position.set(E.x + 0.6, 0, E.z + 0.3);

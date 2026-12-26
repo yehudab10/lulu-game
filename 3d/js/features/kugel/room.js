@@ -1,7 +1,7 @@
 // features/kugel/room.js — 🥧 INSIDE TUNKEL'S. By day: a table, a man who hums, the best kugel of her life, a customer who can't pay, a little paper. After closing the same room with
 // the chairs up, and behind the swinging doors the kitchen: she may move while he hums. (The set: set.js · downstairs: cellar.js)
 import * as THREE from "three";
-import { ctx, registerState, setState } from "../../core/ctx.js";
+import { ctx, on, registerState, setState } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { rumble } from "../../input.js";
@@ -126,6 +126,7 @@ export async function why(rt) {
 }
 /** (between two rooms: the engine closes a room when its state is entered again) */
 registerState("kugelStairs", { hud: false, touch: false, world: false, driving: false });
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("kugelStairs"); });       // (the town stays up behind it: without this she came out of the basement on a country road, miles from Midwood)
 /** Through the doors and down: he shows her the way himself (led), or she knows it. */
 export async function down(rt, led = false) {
     const I = ctx.interiors[CELLAR]; if (!I || rt.goingDown) return; rt.goingDown = true; const ex = rt.opts.exit; rt.opts.exit = () => { setState("kugelStairs"); I.enter({ exit: ex, from: "foot", led }); }; I.warm(); if (rt.data.film) rt.data.film.cut(); delete rt.updateLulu; swing(rt); rt.leave();

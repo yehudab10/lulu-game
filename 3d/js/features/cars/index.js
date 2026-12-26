@@ -444,7 +444,7 @@ function tuviaRender(el) {
     let h = `<div class="lp-note">${L.tuviaEmoji} <b>${L.tuvia}</b> · ${fill(L.tuviaTag, { fee })}</div>`;
     if (S.tv.msg) h += `<p class="lp-note cars-tv-msg">${S.tv.msg}</p>`;
     h += out.length ? `<div class="lp-note">${L.rowHead}</div>` + out.map(k => `<button class="btn lp-row cars-tow" data-tow="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${S.tv.arm === k ? fill(L.rowArm, { fee }) : fill(L.rowBring, { name: nameOf(k), fee })}</b><small>${whereLine(k)}</small></span></button>`).join("")
-        : `<p class="lp-empty">${L.rowNone}</p>`;
+        : imp.length ? "" : `<p class="lp-empty">${L.rowNone}</p>`;
     // (an impounded car: the same two taps as the Map — pay the release, Tuvia brings it; ci/towhome)
     h += imp.map(k => impoundOn() && !ctx.impound.coming(k)
         ? `<button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(S.mapArm === k ? IL.mapArm : IL.mapBring, { fee: ctx.impound.feeFor(k) })}</b><small>${nameOf(k)}: ${whereLine(k)}</small></span></button>${S.mapMsg && S.mapMsg.k === k ? `<p class="lp-note">${S.mapMsg.t}</p>` : ""}`
@@ -626,7 +626,7 @@ function impoundBtns(k) {
     if (!impoundOn() || rec(k).kind !== "impound" || ctx.impound.coming(k)) return "";
     const fee = ctx.impound.feeFor(k), arm = S.mapArm === k;
     const msg = S.mapMsg && S.mapMsg.k === k ? `<small class="cars-map-msg">${S.mapMsg.t}</small>` : "";
-    return `<div class="cars-imp"><button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(arm ? IL.mapArm : IL.mapBring, { fee })}</b>${msg}</span></button>`
+    return `<div class="cars-imp lp-with"><button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(arm ? IL.mapArm : IL.mapBring, { fee })}</b>${msg}</span></button>`
         + (ctx.pins && ctx.pins.get && ctx.pins.get("impound") ? `<button class="btn lp-row cars-ping" data-imping="${k}"><span class="lp-tx"><b>${IL.mapPing}</b></span></button>` : "") + `</div>`;
 }
 /** The 🚛 Bring it to me button: the first tap arms it, the second pays + Tuvia brings it. */

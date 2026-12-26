@@ -260,7 +260,7 @@ ctx.abroad = {
     status: () => TK.status(), statusLine,
     get ticket() { return S.ticket ? JSON.parse(JSON.stringify(S.ticket)) : null; },
     passport: () => TK.passport(),
-    onSale: dir => TK.onSale(dir), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
+    onSale: dir => TK.onSale(dir), clockOf: dep => TK.clockOf(dep), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
     landed, startAbroad, deport, trouble,
     /** 🛫 THE ONE WAY ONTO A PLANE (bridge.js; JFK's gate 18, Ben Gurion's C4 — business / the private jet reuse it): from a gate
      *  room `rt`, she walks `o.walk` ([[x, z]…]: the podium → the door), then down the jet bridge; at the plane's door `o.next()`

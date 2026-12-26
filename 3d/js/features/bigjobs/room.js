@@ -2,6 +2,7 @@
 // THE BEAT (a ring closes; press when it touches).
 import * as THREE from "three";
 import { ctx, setState } from "../../core/ctx.js";
+import { save3d } from "../../core/save.js";
 import { live, note } from "./state.js";
 
 export const RT = { rt: null };
@@ -41,6 +42,6 @@ export function stub(models, name, door, lulu) {
 export class Lens {
     constructor(rt) { this.rt = rt; this.eye = new THREE.Vector3(); this.look = new THREE.Vector3(); this.at = new THREE.Vector3(); this.fov = 45; this.fov0 = rt.set.camera.fov; this.cut = true; this.shake = 0; this.rate = 3; }
     set(eye, look, fov, cut = false) { this.eye.set(...eye); this.look.set(...look); this.fov = fov; if (cut) this.cut = true; }
-    hold() { this.rt.camFn = (r, dt, snap) => { const c = r.set.camera, k = this.cut || snap ? 1 : 1 - Math.exp(-dt * this.rate); this.cut = false; c.position.lerp(this.eye, k); this.at.lerp(this.look, k); this.shake = Math.max(0, this.shake - dt * 2.4); if (this.shake > 0 && !(ctx.save3d && ctx.save3d.settings && ctx.save3d.settings.calm)) c.position.y += Math.sin(r.t * 61) * 0.035 * this.shake; c.lookAt(this.at); if (Math.abs(c.fov - this.fov) > 0.05) { c.fov += (this.fov - c.fov) * k; c.updateProjectionMatrix(); } return true; }; }
+    hold() { this.rt.camFn = (r, dt, snap) => { const c = r.set.camera, k = this.cut || snap ? 1 : 1 - Math.exp(-dt * this.rate); this.cut = false; c.position.lerp(this.eye, k); this.at.lerp(this.look, k); this.shake = Math.max(0, this.shake - dt * 2.4); if (this.shake > 0 && !save3d.settings.calm) c.position.y += Math.sin(r.t * 61) * 0.035 * this.shake; c.lookAt(this.at); if (Math.abs(c.fov - this.fov) > 0.05) { c.fov += (this.fov - c.fov) * k; c.updateProjectionMatrix(); } return true; }; }
     free() { const c = this.rt.set.camera; this.rt.camFn = null; c.fov = this.fov0; c.updateProjectionMatrix(); }
 }

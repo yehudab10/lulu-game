@@ -10,7 +10,7 @@
 import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { toWorld, toLocal, wH } from "../town/plan.js";
-import { railAt, railEta, railNow, weekday } from "../town/rail.js";
+import { railAt, railEta, railNow, weekday, rests } from "../town/rail.js";
 import { addUse, U, footF, pose, cue } from "./index.js";
 import { input, glyph } from "../../input.js";
 import * as H from "../../hud.js";
@@ -67,13 +67,14 @@ function paint(force = false) {
         const rows = [];
         for (const tr of trains()) {
             if (!tr.cfg.local && !s.express) continue;
-            if (tr.cfg.weekdays && !weekday()) continue;
+            if ((tr.cfg.weekdays && !weekday()) || rests(tr)) continue;
             const to = nextStop(tr, s);
             if (RD() && !to) continue;                     // (a tram at the end of its line: not on this stop's board)
             const eta = railEta(tr, s.zc, t), name = to ? to.name : BEYOND[s.name] || "LAST STOP", same = tr.cfg.twin && rows.find(r => r[0] === tr.cfg.line && r[3] === name);
             if (same) same[2] = Math.min(same[2], eta); else rows.push([tr.cfg.line, tr.cfg.color, eta, name]);          // (two Qs that way: one row, the next one)
         }
-        const key = rows.map(r => r[0] + r[3] + fmt(r[2])).join("|");
+        const rest = !rows.length && trains().some(rests);
+        const key = (rest ? "rest" : "") + rows.map(r => r[0] + r[3] + fmt(r[2])).join("|");
         if (!force && key === s.last) continue;
         s.last = key;
         const g = s.can.getContext("2d");
@@ -88,10 +89,10 @@ function paint(force = false) {
             g.textAlign = "right"; g.fillStyle = r[2] <= 0 ? "#69F0AE" : "#FFD54F"; g.font = "bold 20px monospace";
             g.fillText(r[2] <= 0 ? "NOW" : fmt(r[2]), 310, y - 1);
         });
-        if (!rows.length) { g.fillStyle = "#90A4AE"; g.font = "18px monospace"; g.fillText("no trains. it happens.", 12, 90); }
+        if (!rows.length) { g.fillStyle = "#90A4AE"; g.font = "18px monospace"; g.fillText(rest ? ctx.il.restSay("no trams. it's Shabbos.") : "no trains. it happens.", 12, 90); }
         s.tex.needsUpdate = true;
         // (ci/jlm3: a street tram stop's bench says when the next one comes — "🪑 WAIT FOR THE TRAM · 0:40")
-        if (RD() && s.seat) { const nx = rows.reduce((m, r) => Math.min(m, r[2]), Infinity); s.seat.label = `${RD().seat}${isFinite(nx) && nx > 0 ? " · " + fmt(nx) : ""}`; }
+        if (RD() && s.seat) { const nx = rows.reduce((m, r) => Math.min(m, r[2]), Infinity); s.seat.label = rest ? "🪑 SIT" : `${RD().seat}${isFinite(nx) && nx > 0 ? " · " + fmt(nx) : ""}`; }
     }
 }
 hook("prerender", () => {
