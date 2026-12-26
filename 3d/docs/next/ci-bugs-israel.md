@@ -54,6 +54,8 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 
 43. **"Time trial · Go" in Jerusalem put her pink car, which is parked at JFK, on Yaffo Street**, and she drove it (Coney the same, where nobody has a car). She runs it on her feet there now, with the same clock and finish; the three games of bumping cars say no. The goal had only a Hebrew name. (`openworld/index.js › noCar, atIt, playStep`; test `coney`)
 
+44. **Dina's tablet showed her bedroom, not the game**: the driving buttons lay over the picture of her room and the road was nowhere. And at "Pick a Bruck Sister" both girls stood with the sun behind them, faces nearly black, and "Tap a sister" didn't answer a tap on the girl, only on her card. (`dina/index.js`, `dina/select.js`; test `dina`)
+
 How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
 
 ## Feature by feature (played how · found)

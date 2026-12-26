@@ -52,10 +52,11 @@ module.exports = {
     t.check("Dina's card is focused", await t.L(`document.querySelector("#dsDina").classList.contains("focus")`));
     await t.shot("select");
 
-    // ── the school bus ──
-    await t.tap(0);
-    if (!await t.until(`__lulu3d.state === "dinaBus"`, "✕ on Dina starts the bus intro")) return;
-    t.check("✕ on Dina starts the bus intro", true);
+    // ── the school bus ── ("Tap a sister": the girl herself is a tap too, above her card)
+    const girl = await t.L(`(() => { const r = document.querySelector(".ds-girls").getBoundingClientRect(); return { x: r.x + r.width * 0.75, y: r.y + r.height * 0.6 }; })()`);
+    await t.page.mouse.click(girl.x, girl.y);
+    if (!await t.until(`__lulu3d.state === "dinaBus"`, "a tap on Dina starts the bus intro")) return;
+    t.check("a tap on Dina starts the bus intro", true);
     const busAt = async (sec, shot) => { await t.until(`__lulu3d.ctx.dina.debug.bus.t > ${sec}`, "bus intro reaches " + sec + " s"); await t.shot(shot); };
     await busAt(2.3, "bus-arrives");
     await busAt(5.3, "bus-girls");
@@ -218,6 +219,7 @@ module.exports = {
     if (await t.until(`["intro", "playing"].includes(__lulu3d.state)`, "the tablet starts Lulu's game")) t.check("the tablet starts Lulu's game", true);
     t.check("…inside Dina's tablet bezel", await t.L(`document.body.classList.contains("dina-tablet")`));
     await t.until(`__lulu3d.state === "playing"`, "countdown ends");
+    t.check("…and the road is what's on it, not her bedroom", await t.game(`!ctx.view`));
     await t.tap(9);
     t.check("pause offers 'Back to Dina's room'", await t.L(`[...document.querySelectorAll("#screenCard .btn")].some(b => /Dina's room/.test(b.textContent))`));
     await t.click(/Back to Dina's room/);
