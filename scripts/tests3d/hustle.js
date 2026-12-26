@@ -47,6 +47,10 @@ module.exports = {
     await t.click(/Side Jobs/);
     t.check("…and opens the jobs log", await t.L(`!!document.querySelector("#screenCard .hs-log")`));
     await t.shot("log");
+    // (with a pad a long page whose only button is Back opened at its end, and nothing scrolled it up: its top could not be read)
+    { const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.L(`(() => { const b = document.querySelector("#screenCard .btn"); b && b.click(); })()`); await t.frames(6); await t.click(/Side Jobs/); await t.frames(6);
+      const y = () => t.L(`Math.round(document.getElementById("screenCard").scrollTop)`), y0 = await y(); await t.tap(13); await t.frames(3); const y1 = await y(); await t.tap(12); await t.frames(3); const y2 = await y();
+      t.check("a pad: the log opens at its top, down and up scroll it", y0 === 0 && y1 > 20 && y2 === 0, [y0, y1, y2].join()); await t.page.setViewportSize(vp); await t.frames(4); }
     await t.tap(1);
     t.check("○ comes back to the Scrapbook group", await g(`L3.titleView`) === "book");
 
