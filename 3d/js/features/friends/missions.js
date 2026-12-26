@@ -25,6 +25,7 @@ const DEFS = new Map();
 const P = () => ctx.party || null;
 const roaming = () => !!(ctx.group && ctx.group.roaming);
 const O = { n: 0, id: "", by: "", ins: [], until: 0 };        // the host's open offer
+let seen = null;                                             // the open offer as the leader last said it: whoever leads next goes on with it
 const started = new Set();                                   // offer numbers already started here
 
 export function invitable(def) {
@@ -69,7 +70,7 @@ function begin(n, id, ins, seed, by) {
     const p = P(), def = DEFS.get(id);
     const key = `${n}:${id}:${seed >>> 0}`;                    // (the seed too: whoever leads next counts from 1 again, and the first job with a new leader never started for anybody who had played it before)
     if (!p || started.has(key)) return;
-    started.add(key);
+    started.add(key); seen = null;
     if (!def || !ins.includes(p.uid)) return;                 // (not mine to play: carry on)
     try { if (ctx.phone && ctx.phone.isOpen && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* fine */ }      // (it starts: the phone goes away, as for a game; it stayed up over the job for whoever had offered or joined)
     try { def.start({ members: ins.slice(), me: p.uid, by, seed }); } catch (e) { console.error("[friends] mission start", id, e); }
@@ -93,10 +94,18 @@ on("party:bc", ({ k, a, p: from }) => {
     begin(n, id, mem, seed >>> 0, typeof by === "string" && mem.includes(by) ? by : null);
 });
 // (left, or into another group: a blink of the line says { connected } only, and called the open offer off)
-on("party:status", e => { if (e && e.want !== undefined) { O.id = ""; started.clear(); const p = P(); if (p && p.setX) p.setX("gm", null); } });
+on("party:status", e => { if (e && e.want !== undefined) { O.id = ""; seen = null; started.clear(); const p = P(); if (p && p.setX) p.setX("gm", null); } });
+// the leader's line went and I lead now: her open offer goes on, with whoever is in (it was gone for everybody, though all were still there)
+on("party:host", e => {
+    const p = P(), g = seen; seen = null;
+    if (!e || !e.me || !p || O.id || !g || !ID_RE.test(String(g[1])) || !Array.isArray(g[3]) || !(g[4] > p.clock()) || g[4] - p.clock() > LIFE || !p.members().includes(g[2])) return;
+    Object.assign(O, { n: g[0] | 0, id: g[1], by: g[2], ins: g[3].filter(u => p.members().includes(u)).slice(0, 8), until: g[4] }); publish();
+});
 setInterval(() => {
     const p = P();
-    if (!p || !p.active || !O.id) return;
+    if (!p || !p.active) return;
+    if (!p.isHost) { const h = p.peer(p.host); if (h && h.x && !h.left) seen = Array.isArray(h.x.gm) ? h.x.gm : null; }
+    if (!O.id) return;
     if (!p.isHost) { O.id = ""; publish(); return; }          // (somebody else leads by now: it would have started by itself much later, had she led again)
     if (!roaming() || !p.members().includes(O.by)) { O.id = ""; publish(); return; }          // (whoever asked is gone: nobody starts a job without her)
     if (p.clock() > O.until) startNow();                      // the window closed: whoever's in, plays
