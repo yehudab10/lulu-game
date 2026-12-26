@@ -4,6 +4,7 @@
 // with data { offer, run: async D => result } — D = { say(who, text), choose(text, options), alive }.
 // When the script resolves (or the state is left) she's back on the road ("playing"); anything that
 // must happen ON the road (a sting's chase, a call-in) goes in D.after(fn) and runs a frame later.
+import { overShoulder, upright } from "../../core/frame.js";
 import * as THREE from "three";
 import { ctx, registerState, setState, wrapAngle } from "../../core/ctx.js";
 import { updateDriving } from "../../core/driving.js";
@@ -84,7 +85,9 @@ registerState("underworldDeal", {
         road.point(ms - 2.5, md - 9.5, tmp);
         _a.set(tmp.x, 2.9, tmp.z);
         road.point(ms + 0.5, md, tmp);
-        ctx.cam.cinematic(_a, _b.set(tmp.x, 1.1, tmp.z), dt, 2.2, 50);
+        _b.set(tmp.x, 1.1, tmp.z);
+        if (who && upright(ctx.camera) && Math.hypot(who.x - car.pos.x, who.z - car.pos.z) > 2) overShoulder(car.pos, who, _a, _b);          // (side by side they are both off the edges of an upright phone)
+        ctx.cam.cinematic(_a, _b, dt, 2.2, 50);
         return true;
     },
 });
