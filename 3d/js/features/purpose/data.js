@@ -261,7 +261,7 @@ export const L = {
     groceriesGood: { name: "Groceries for the week", icon: "🛒", line: "Chicken, potatoes, onions, the good oil. Cook them at YOUR home." },
     groceriesDoes: n => `${n} home-cooked meals at your own stove — the best food there is`,
     trunkFull: (n, by) => `That's all you can carry ${by}: ${n} bag${n === 1 ? "" : "s"}.`,
-    keepFull: n => `Your kitchen holds ${n} bags already. Cook some first!`,
+    keepFull: n => `Your kitchen holds ${n} ${+n === 1 ? "bag" : "bags"} already. Cook some first!`,
     noHome: "You need your OWN kitchen for these. (The realtor's on Main St / Avenue J.)",
     homeBuy: "Yours: 🍳 your own kitchen (groceries → 🍲 home cooked, the best food there is) ·",
     salLine: "…The coat. The bag. You're not here to kick tires. For you I don't start at the sticker — five under, before you open your mouth.",

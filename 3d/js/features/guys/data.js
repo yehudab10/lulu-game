@@ -72,7 +72,7 @@ export const NOBODY = { id: "nobody", name: "Avrum", emoji: "🤷", color: "#607
 /** What the one at the door says. {g} the guy · {k} the keeper · {v} the guy who has the guy. */
 export const SAY = {
     ok: ["{g}? OUR {g}? Why didn't you say so? *something opens*", "You're {g}'s girl! Come in, come in. Not you, sir. HER.", "{g} called you 'the only serious person in the city.' Sit."],
-    never: ["{g}. Fine. What's {g}'s mother's name? …Take your time. …So you don't know {g}.", "I know a {g}. {g} doesn't know YOU. I just asked. Over there, by the plant.", "Everybody knows {g}! What does he look like? …'Regular'? {g}?!"],
+    never: ["{g}. Fine. What's {g}'s mother's name? …Take your time. …So you don't know {g}.", "I know {a} {g}. {g} doesn't know YOU. I just asked. Over there, by the plant.", "Everybody knows {g}! What does he look like? …'Regular'? {g}?!"],
     cold: ["I called {g}. 'Very nice girl,' I hear. That's not a favor. That's a review.", "{g} says hello back. That's all. Hello isn't a permit."],
     twice: ["{g}? Again? {g} isn't a bus. You don't take {g} twice.", "I called {g}. It was quiet for a long time. Then I heard, 'AGAIN?'"],
     feud: ["{g}?! You come in here and say {g}?! I haven't spoken to {g} since the business with the thing!", "In this room we don't say {g}. Now I have to wash the desk."],
