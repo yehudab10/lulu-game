@@ -42,7 +42,11 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 33. **Nobody could ever get in to Mrs. Adler**: the last row of desks at the Kollege stood 42 cm in front of the Learning Lab's gate, so the technician's job and the BCBA's could not be started on foot. The lab's fence is open on the aisle's side. (`careers/kollege/room.js`; test `careersbt` walks from the door to her)
 34. **The pot of cholent on a family's stove could hardly ever be picked**: the tap and the oven a step off won wherever she stood. (`homes/house.js`; test `homelife`)
 
-How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand.
+35. **From Coney and Manhattan no place in the world had a direction**, and no friend either: "Take me there" showed a name and nothing else. A friend in Coney was "head out of town" (there is no road there). A place in Israel, asked for at home ("You heard about: the Dead Sea"), said "leave Midwood" and on the highway nothing at all. She is sent to what comes first now: the Q, the tunnel, JFK, the sherut. (`together/where.js › wayOver`, `pins/index.js › target`; tests `coney`, `pinroute`)
+36. **Captain Hoch flew through every storm**, though he has words for it: he asked the weather for a number, and the weather is a word. (Out at sea he takes her home in any weather.) (`chopper/index.js › storm`; test `chopperback`, with real rain)
+37. Tests that were wrong, not the game: `workstouch` pressed a choice 0.08 s after it came up (a finger in the first 0.3 s doesn't count, on purpose); `finance3` counted on a letter and a meeting being among the day's three jobs, some days they aren't.
+
+How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game.
 
 ## Feature by feature (played how · found)
 | feature | played | found |
