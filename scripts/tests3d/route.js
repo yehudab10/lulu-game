@@ -135,6 +135,15 @@ module.exports = {
     await put(hs.q.x + hs.nx * 1.0, hs.q.z + hs.nz * 1.0, Math.atan2(-hs.nx, -hs.nz));
     await t.frames(6);
     t.check(`✋ at the hospital: "${await label()}"`, /ASK ABOUT A SPOT/.test(await label()));
+    // with an open warrant the courthouse and the precinct say no, in words (the precinct used to throw, the courthouse never minded)
+    await g(`(ctx.law && ctx.law.addWarrant && ctx.law.addWarrant("SPEEDING"), true)`);
+    for (const [id, re] of [["precinct", /With your record/], ["court", /case on the docket/]]) {
+      g(`(${D}.askSpot("${id}"), true)`);
+      const no = await t.until(`/${re.source}/.test((document.querySelector("#dialog") || {}).textContent || "")`, `${id}: says no`, 8000);
+      t.check(`a warrant on file: ${id} says no, and she keeps the machine`, no && await g(`ctx.route.S.loose.length > 0`));
+      for (let i = 0; i < 20 && await g(`!!ctx.dialogOpen`); i++) { await t.key("Enter"); await t.frames(6); }
+    }
+    await t.L(`import("./js/features/law/rules.js").then(m => { m.clearWanted(); return true; })`); await t.frames(4);
     g(`(${D}.askSpot("hospital"), true)`);
     await click(/Shake on it/); await advance();
     t.check("Mr. Dreyfus said yes: her machine stands by the hospital (rent: 20 % of the till)", await g(`ctx.route.S.machines.length === 1 && ctx.route.S.machines[0].spot === "midwood:hospital" && ctx.route.S.machines[0].rent.cut === 0.2 && ctx.route.S.loose.length === 0`));
@@ -161,9 +170,12 @@ module.exports = {
     t.check(`bought him out: −${bo} (${c2} → ${await coins()}); his machine is gone, hers has the lobby`, await coins() === c2 - bo && bo > 0 && await g(`!${D}.rivalAt("midwood:hospital") && !ctx.route.S.machines[0].rival && ${D}.W.set.meshes.body.count === 1 + ${rivals}`));
 
     // ── hours pass on the shared clock (she's anywhere): it sells, worked out when she comes back ──
+    // (a game day begins every so often in these five hours, and with it one seeded roll of a thief: what he takes is counted, to the coin)
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__robbed = 0; m.on("route:rob", e => { window.__robbed += e.n; }); return true; })`);
     await g(`(${D}.ENV.force = { hour: 13, holy: false }, ctx.route.S.machines[0].jam = false, ctx.route.S.machines[0].at -= 75000 * 5, ctx.route.settleAll(), true)`);
     const m = await g(`(() => { const m = ctx.route.S.machines[0]; return { sold: m.sold, box: m.box, stock: m.stock }; })()`);
-    t.check(`five game hours at lunchtime: it sold ${m.sold} (box ${m.box}, ${m.stock} left)`, m.sold > 3 && m.box === m.sold * 4 && m.stock <= 40 - m.sold);
+    const rob = await t.L(`window.__robbed`);
+    t.check(`five game hours at lunchtime: it sold ${m.sold} (box ${m.box}, ${rob} stolen, ${m.stock} left)`, m.sold > 3 && m.box + rob === m.sold * 4 && m.stock <= 40 - m.sold);
     const c1 = await coins();
     g(`(ctx.route.debug.talkMachine(ctx.route.S.machines[0]), true)`);
     await click(/Collect/); await t.frames(4);

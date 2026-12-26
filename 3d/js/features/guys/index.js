@@ -59,7 +59,7 @@ export function use(id, door, o = {}) {
     if (r) R.spend(r, x.why, door, S.t);
     saveSoon();
     const name = g ? g.name : String(id), via = x.via ? guy(x.via) : null;
-    let line = fill(pick(SAY[x.why]), { g: name, k: k.keeper || "" });
+    let line = fill(pick(SAY[x.why]), { g: name, a: /^[AEIOU]/i.test(name) ? "an" : "a", k: k.keeper || "" });
     if (via) line += ` "${fill(pick(VIA), { v: via.name })}"`;
     emit("guys:use", { id, door, ok: x.why === "ok", why: x.why, name });
     if (x.why === "ok") emit("stat", { id: "guysDoors", n: 1 });

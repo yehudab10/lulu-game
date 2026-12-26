@@ -9,6 +9,7 @@ import { ctx, on, hook, emit, addActor } from "../../core/ctx.js";
 import { addCoins } from "../../core/driving.js";
 import { signTexture, worldMaterials } from "../../world.js";
 import * as H from "../../hud.js";
+import { way } from "../hustle/util.js";
 import { models, live, rand, pick, toast, stat, sfx, luluSays } from "./common.js";
 import { currentRide, RIDES } from "./jack.js";
 import * as T from "./lines.js";
@@ -60,12 +61,13 @@ function matches(ride, job) {
 /** One of the wanted cars turns up in traffic ahead now and then.
  *  (In a 🎉 party it's MINE alone — data.partyLocal — and rides a gap in the shared, seeded traffic at that lane's
  *  speed, so nothing ever drives through it; step out in front of it / ram it to make it stop, like any car.) */
-function spawnTarget(job) {
+export function spawnTarget(job) {
     const T2 = ctx.traffic, car = ctx.car;
     if (!models[RIDES[job.kind].model]) return;
-    const s = car.s + rand(260, 340), d = pick([1.75, 5.25]);
-    if (!T2.laneFree(s, d, 1, 40)) return;
     const party = !!(ctx.party && ctx.party.active && ctx.G.mode === "party");
+    const W = party ? 1 : way();                           // (ahead of her whichever way she drives)
+    const s = car.s + W * rand(260, 340), d = W * pick([1.75, 5.25]);
+    if (!T2.laneFree(s, d, W, 40)) return;
     if (party) {
         const v = d > 3.5 ? 16 : 21.5;                      // (party/traffic.js's lane speeds)
         if (ctx.party.trafficAt(ctx.party.clock(), s - 30, s + 30).some(o => Math.abs(o.d - d) < 1)) return;
@@ -79,7 +81,7 @@ function spawnTarget(job) {
         c.data.partyLane = true;                              // (party/index.js: she can step out in front of it)
         return;
     }
-    const c = T2.add(job.kind, s, d, 1, rand(12, 16));
+    const c = T2.add(job.kind, s, d, W, rand(12, 16));
     c.obj.traverse(o => {
         if (!o.isMesh || !o.material || o.material.name !== "Paint") return;
         if (!o.userData.chopOwn) { o.material = o.material.clone(); o.userData.chopOwn = true; }
@@ -89,10 +91,10 @@ function spawnTarget(job) {
 }
 
 // the drop-off: a glowing pad on the right shoulder with a sign
-function makeShop(s) {
+function makeShop(s, W = 1) {
     const rd = ctx.world.road, M = worldMaterials();
     const grp = new THREE.Group();
-    rd.point(s, 9.6, tmp);
+    rd.point(s, 9.6 * W, tmp);
     const padGeo = new THREE.CylinderGeometry(3.2, 3.2, 0.06, 40);
     const padMat = new THREE.MeshBasicMaterial({ color: "#76FF03", transparent: true, opacity: 0.35, depthWrite: false });
     const pad = new THREE.Mesh(padGeo, padMat);
@@ -102,9 +104,9 @@ function makeShop(s) {
     const signMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
     const boardGeo = new THREE.BoxGeometry(3, 1.5, 0.08);
     const board = new THREE.Mesh(boardGeo, [M.metal, M.metal, M.metal, M.metal, signMat, M.metal]);
-    rd.point(s + 4, 12.2, tmp);
+    rd.point(s + 4 * W, 12.2 * W, tmp);
     board.position.set(tmp.x, 2.8, tmp.z);
-    board.rotation.y = rd.at(s).h + Math.PI;
+    board.rotation.y = rd.at(s).h + (W > 0 ? Math.PI : 0);
     grp.add(board);
     ctx.scene.add(grp);
     const shop = { s, grp, pad, padMat, own: [padGeo, padMat, signMat, boardGeo], t: 0, x: pad.position.x, z: pad.position.z };
@@ -114,7 +116,7 @@ function makeShop(s) {
             shop.t += dt;
             padMat.opacity = 0.25 + 0.15 * Math.sin(shop.t * 4);
             const car = ctx.car;
-            if (car.s > s + 120) { CHOP.shop = null; return false; }
+            if (W > 0 ? car.s > s + 120 : car.s < s - 120) { CHOP.shop = null; return false; }
             if (ctx.state === "playing" && Math.hypot(car.pos.x - shop.x, car.pos.z - shop.z) < 3.2 && car.speed < 4) deliver(shop);
             return CHOP.shop === shop;
         },
@@ -160,7 +162,7 @@ hook("update", (dt, P, controlsOn) => {
     job.t += dt;
     const ride = currentRide();
     if (matches(ride, job)) {
-        if (!CHOP.shop) { CHOP.shop = makeShop(ctx.car.s + 380); toast("🔧 That's the one! Shmuel's drop-off is up ahead →", "gold", "streets:chopgo"); }
+        if (!CHOP.shop) { const W = ctx.party && ctx.party.active ? 1 : way(); CHOP.shop = makeShop(ctx.car.s + W * 380, W); toast("🔧 That's the one! Shmuel's drop-off is up ahead →", "gold", "streets:chopgo"); }
         return;
     }
     CHOP.spawnT -= dt;

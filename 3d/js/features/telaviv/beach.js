@@ -343,6 +343,7 @@ function tick(dt) {
     if (B.sandMats) { const k = ((ctx.atmos && ctx.atmos.night) || 0) * 0.75; for (const m of B.sandMats) m.emissiveIntensity = k; }
     const T = TEX;
     if (T) { T.sea.offset.x = (T.sea.offset.x + dt * 0.006) % 1; T.sea.offset.y = (T.sea.offset.y + dt * 0.004) % 1; T.foam.offset.x = (T.foam.offset.x + dt * 0.01) % 1; }
+    if (ctx.life && ctx.life.sea) { const q = ctx.car.pos, l = toLocal(q.x, q.z, {}), a = B.t * 0.55, w = toWorld(l.x, BEACH.SHORE + Math.sin(a) * 1.6, {}); ctx.life.sea(w.x, w.z, Math.max(0, -Math.cos(a))); }      // (heard as the first strip runs up)
     B.foam.forEach((m, k) => { const s = Math.sin(B.t * 0.55 + k * 1.9); m.position.z = s * 1.6; m.material.opacity = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(B.t * 0.55 + k * 1.9 + 1.2)); });
     // the pairs' balls: an arc from one paddle to the other and back
     if (B.balls) {

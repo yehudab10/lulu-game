@@ -8,7 +8,7 @@
 //
 // A generic registry, so other features (a town, a second town later) can add
 // places without touching this file:
-//   ctx.places.add({ id, name, icon, kind, where(mode) → [s…], d, bay: {half, d0, d1},
+//   ctx.places.add({ id, name, icon, kind, where(mode) → [s…], d, bay: {half, d0, d1}, again?() → bool (a second visit in the same drive),
 //                    model, sign: {lines, bg}, colliders(spot) → [{x, z, r}],
 //                    host(spot) → {x, y, z}, cam(spot, t, pos, look), dur, beats: [{t, run(spot)}] })
 import * as THREE from "three";
@@ -120,7 +120,7 @@ function canVisit() {
     const G = ctx.G;
     if (ctx.state !== "playing" || !ctx.enabled("world") || G.ended || G.tutorial) return false;
     if (ctx.party && ctx.party.active && !ctx.party.inWorld) return false;     // (with friends: a party run or 🌍 on her own run)
-    if (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0)) return false;
+    if (ctx.law && (ctx.law.chasing || ctx.law.fugitive)) return false;      // (a warrant on file isn't a chase: `wanted` is 1 for as long as she has one, and every place on the road ignored her)
     if (ctx.foot && ctx.foot.active) return false;
     if (ctx.roadster && ctx.roadster.away) return false;          // (driving off with the thing from under the tarp: nobody shows her round)
     return true;
@@ -135,10 +135,11 @@ function leaveBay() {
 hook("update", (dt, P, controlsOn) => {
     if (!controlsOn || !canVisit()) { if (V.inside) leaveBay(); return; }
     const car = ctx.car;
+    if (V.last && !inBay(V.last)) V.last = null;
     let found = null;
     for (const sp of SPOTS.values()) {
         if (Math.abs(car.s - sp.s) > 30) continue;
-        if (!V.visited.has(sp.key) && inBay(sp)) { found = sp; break; }
+        if ((!V.visited.has(sp.key) || (sp.place.again && V.last !== sp && sp.place.again())) && inBay(sp)) { found = sp; break; }
     }
     if (found !== V.inside) { leaveBay(); V.inside = found; }
     if (!found) return;
@@ -153,7 +154,7 @@ hook("update", (dt, P, controlsOn) => {
     if (V.still > 0.35) { leaveBay(); visit(found); }
 }, -20);
 
-on("run:start", () => { V.visited.clear(); leaveBay(); warm(); });
+on("run:start", () => { V.visited.clear(); V.last = null; leaveBay(); warm(); });
 on("state", ({ to }) => { if (to !== "playing" && to !== "worldVisit" && V.inside) leaveBay(); });
 
 function warm() {
@@ -164,7 +165,7 @@ function warm() {
 
 /** Start the visit beat at a spot (also the test hook). */
 export function visit(spot) {
-    V.visited.add(spot.key);
+    V.visited.add(spot.key); V.last = spot;       // (a place comes once a drive — or `again()`: there's something to do for her there, once she has driven off and back)
     V.spot = spot; V.t = 0; V.beat = 0; V.said = false;
     saved.visits[spot.place.id] = (saved.visits[spot.place.id] || 0) + 1;
     saveSoon();

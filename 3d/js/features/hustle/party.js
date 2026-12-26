@@ -13,6 +13,7 @@ import { ctx, hook, on } from "../../core/ctx.js";
 import { J } from "./jobs.js";
 import { M, spawnMarker, partyRoad, lawOn } from "./markers.js";
 import { JOBS } from "./data.js";
+import { way } from "./util.js";
 import { holyNow } from "../storefronts/hours.js";
 
 const CH = 200;
@@ -41,6 +42,7 @@ hook("update", (dt, _P, controlsOn) => {
     if (!PL || !controlsOn || ctx.state !== "playing" || !ctx.enabled("hustle")) return;
     const roadOk = PL.world ? worldRoad : partyRoad;
     const car = ctx.car;
+    if (way() < 0) return;                                  // (the plan's phones stand on the up-the-lap side)
     for (let k = Math.floor((car.s - 40) / CH); k <= Math.floor((car.s + 1000) / CH); k++) {
         const sl = PL.road.slot(k);
         if (!sl || sl.id !== "hustle" || P.done.has(sl.key)) continue;

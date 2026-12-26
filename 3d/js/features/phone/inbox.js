@@ -149,7 +149,10 @@ export function addPin(def) {
     if (PH.open) refresh();
 }
 export const pinOn = p => { try { return (!p.visible || !!p.visible()) && !(p.kind === "person" && PERSONS.has(p.id)); } catch (e) { return false; } };
-export const pinRow = p => { try { const r = p.row() || null; return r && emptyRow(p, r) ? null : r; } catch (e) { console.error(`[phone] pin ${p.id}.row`, e); return null; } };
+// (a row has its picture: a title that begins with the same one again showed it twice)
+const EMOJI0 = /^(?:\p{Extended_Pictographic}[\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]*)+\s+/u;
+const bareTitle = r => (r && r.icon && EMOJI0.test(String(r.title || "")) ? Object.assign({}, r, { title: String(r.title).replace(EMOJI0, "") }) : r);
+export const pinRow = p => { try { const r = bareTitle(p.row() || null); return r && emptyRow(p, r) ? null : r; } catch (e) { console.error(`[phone] pin ${p.id}.row`, e); return null; } };
 /** The pins of these kinds showing now, each with its row: [[def, row]] */
 export const pinsOf = (...kinds) => PINS.filter(p => kinds.includes(p.kind) && pinOn(p)).map(p => [p, pinRow(p)]).filter(([, r]) => r);
 /** A pin by id. */

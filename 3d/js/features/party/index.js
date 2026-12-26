@@ -926,7 +926,7 @@ registerState("partyResults", {
             T.placeOnly(ctx.car.s, dt);
             const car = ctx.car;
             const n = Math.max(1, Math.ceil(dt / (1 / 120)));
-            for (let i = 0; i < n; i++) car.step(dt / n, { steer: 0, throttle: 0, brake: 1, handbrake: false, analog: true }, { offroad: 0 });
+            for (let i = 0; i < n; i++) car.step(dt / n, { steer: 0, throttle: 0, brake: 1, hold: true, handbrake: false, analog: true }, { offroad: 0 });
             car.updateVisual(dt, ctx.time, { brake: 0 }, false);
         }
     },

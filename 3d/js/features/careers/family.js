@@ -150,7 +150,7 @@ on("interior:enter", e => {
     rt.hot({ id: "cards", x: TABLE.x - 0.95, z: TABLE.z - 0.2, r: 1.3, who: "pal1", label: () => (adultNow() ? "🃏 Sit in on the back-room game" : "🃏 Play a hand of cards, for herring"),
         action: rt2 => game(rt2) });
 });
-on("interior:exit", () => { FAM.table = null; FAM.pals = []; hideCards(); });
+on("interior:leave", () => { FAM.table = null; FAM.pals = []; hideCards(); });
 
 /** A hand at the back-room table (her stake only with ctx.adult). */
 export async function game(rt) {

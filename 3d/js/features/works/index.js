@@ -172,7 +172,7 @@ on("boot", () => {
     try {
         if (SWITCH.on && ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "owned", id: "works", order: 40, visible: () => live() && keys().length > 0, row: () => {
             const k = keys()[0], o = get(k), s = stage(o), r = V.rowOn(o.at), tour = tours().includes(k), left = r && r.mine && N.cfg ? r.til - Date.now() - N.skew : 1e12;
-            return { icon: o.kind === "ride" ? "🎢" : "🏗️", color: "#D63A34", title: o.name, sub: r && r.mine && r.down ? NEWS.warned : tour ? NEWS.away : left < 0 ? NEWS.over : r && r.mine && N.cfg && left < N.cfg.keepDays * 864e5 ? NEWS.rent : s === "open" ? (o.full ? "The box is full. Go and empty it." : V.isShop(o) ? `${Math.floor(o.box)} coins in the box ${LOTS[o.at].say}` : `It stands ${LOTS[o.at].say}`) : s === "ready" ? "It's finished. Come and cut the ribbon." : `They're building. ${Math.max(1, Math.ceil((1 - pct(o)) * o.mins))} more minutes.` };
+            return { icon: o.kind === "ride" ? "🎢" : "🏗️", color: "#D63A34", title: o.name, sub: r && r.mine && r.down ? NEWS.warned : tour ? NEWS.away : left < 0 ? NEWS.over : r && r.mine && N.cfg && left < N.cfg.keepDays * 864e5 ? NEWS.rent : s === "open" ? (o.full ? "The box is full. Go and empty it." : V.isShop(o) ? `${Math.floor(o.box)} coins in the box ${LOTS[o.at].say}` : `It stands ${LOTS[o.at].say}`) : s === "ready" ? "It's finished. Come and cut the ribbon." : `They're building. ${Math.max(1, Math.ceil((1 - pct(o)) * o.mins))} more ${+(Math.max(1, Math.ceil((1 - pct(o)) * o.mins))) === 1 ? "minute" : "minutes"}.` };
         } });
     } catch (e) { console.warn("[works] phone", e); }
 });

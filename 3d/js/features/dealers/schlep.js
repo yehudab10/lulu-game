@@ -75,6 +75,8 @@ hook("hud", dt => { if ((subT -= dt) <= 0) { subT = 30; renewCheck(); } });
 //  the owner, 2026-12-07: "FSD seems to be replacing the boost for even gas cars")
 const evCar = () => !!(ctx.car && EV_IDS.includes(ctx.car.skinKey) && !(ctx.car.stats && ctx.car.stats.luft) && !(ctx.G && ctx.G.borrowed));
 const mode = () => SUB.modes[DS.sdMode] ? DS.sdMode : "normal";
+/** +1 up the lap, −1 down it: the far carriageway is hers too (it used to turn round in the road and drive back up). */
+const way = () => (ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1);
 /** Why it can't drive right now ("" = it can). */
 function blocker() {
     if (!subActive()) return "sub";
@@ -86,7 +88,7 @@ function blocker() {
     if (ctx.law && (ctx.law.chasing || ctx.law.fugitive)) return "chase";      // (a warrant on file alone isn't a chase)
     if (ctx.hustle && ctx.hustle.job) return "job";
     if (ctx.fuel && ctx.fuel.dry && ctx.fuel.dry()) return "dry";
-    if (ctx.car && zoneAhead(ctx.car.s, 150)) return "construction";
+    if (ctx.car && way() > 0 && zoneAhead(ctx.car.s, 150)) return "construction";
     return "";
 }
 const BACK = {
@@ -110,7 +112,7 @@ export function engage() {
         H.toast(b === "sub" ? `⚡ Self-driving is Full Schlep Driving: ${SUB.price} 💰 for ${SUB.days} days. ❚❚ › Subscribe.` : b === "car" ? "⚡ Only a Tushla can drive itself" : BACK[b] || "⚡ Not now", "", { key: "schlep" });
         return false;
     }
-    const d = ctx.car.d;
+    const d = ctx.car.d * way();
     SD.route = null; SD.replans = 0; SD.noPass = false; SD.lowPinged = false;
     SD.on = true; SD.lane = d > 0 && Math.abs(d - LANES_OURS[1]) < Math.abs(d - LANES_OURS[0]) ? 1 : 0;
     SD.changeT = 2; SD.quirkT = 25 + Math.random() * 40; SD.brakeT = 0;
@@ -172,7 +174,7 @@ function navTick(dt) {
         }
         const r = follow(SD.route, dt, townRules());
         if (!r.done) { if (r.blocked && SUB.modes[mode()].honk) honk(); return r; }
-        if (r.done === "off" && SD.replans < 3) { SD.replans++; SD.route = null; note("replan"); return { steer: 0, throttle: 0, brake: 0.6, handbrake: false, analog: true }; }
+        if (r.done === "off" && SD.replans < 3) { SD.replans++; SD.route = null; note("replan"); return { steer: 0, throttle: 0, brake: 0.6, hold: true, handbrake: false, analog: true }; }
         note(r.done, { stops: SD.route.stops });
         handBack(r.done === "arrived" ? "arrived" : r.done === "stuck" ? "stuck" : "lost");
         return false;
@@ -181,7 +183,7 @@ function navTick(dt) {
         const r = follow(SD.route, dt, { cap: targetSpeed() });
         if (!r.done) return r;
         if (r.done === "stuck") { handBack("stuck"); return false; }
-        if (r.done === "ran-out" && ctx.car.speed > 1) return { steer: 0, throttle: 0, brake: 0.5, handbrake: false, analog: true };   // (the town's about to take over)
+        if (r.done === "ran-out" && ctx.car.speed > 1) return { steer: 0, throttle: 0, brake: 0.5, hold: true, handbrake: false, analog: true };   // (the town's about to take over)
         handBack("lost"); return false;
     }
     if (SD.route) SD.route = null;
@@ -196,7 +198,7 @@ function navTick(dt) {
     SD.noPass = false;
     if (!p) return null;
     if (p.town) {
-        const x = exitFor(p.town);
+        const x = way() > 0 ? exitFor(p.town) : null;            // (an exit is taken from the up-the-lap side only)
         if (x && x.ahead < NAV.EXIT_FROM && x.ahead > -TAPER0 + 40) {
             SD.route = buildExit(x, targetSpeed());
             SD.replans = 0;
@@ -228,20 +230,20 @@ hook("controls", (ctl, dt) => {
     if (SD.noPass) SD.lane = 1;                                 // (its exit's coming up: the right lane, no passing)
     // the car ahead in our lane: follow it (the mode's gap), or pull out when the next lane is clear
     let lead = null;
-    const d0 = LANES_OURS[SD.lane];
+    const D = way(), lanes = LANES_OURS.map(x => x * D), d0 = lanes[SD.lane];
     if (T && T.cars) for (const c of T.cars) {
-        if (c.hit || c.dir <= 0 || Math.abs(c.d - d0) > 1.6) continue;
-        const ds = c.s - car.s;
-        if (ds > 2 && ds < M.gap * 2 && (!lead || ds < lead.s - car.s)) lead = c;
+        if (c.hit || (c.dir || 1) !== D || Math.abs(c.d - d0) > 1.6) continue;
+        const ds = (c.s - car.s) * D;
+        if (ds > 2 && ds < M.gap * 2 && (!lead || ds < (lead.s - car.s) * D)) lead = c;
     }
     SD.changeT -= dt;
     if (lead) {
-        const ds = lead.s - car.s;
+        const ds = (lead.s - car.s) * D;
         const other = 1 - SD.lane;
         // (Meshuga CUTS IN: it pulls out with a few metres to spare behind, and leans on the horn first)
-        const back = M.cut ? [car.s - 3, 4] : [car.s - 8, 12];
+        const back = M.cut ? [car.s - D * 3, 4] : [car.s - D * 8, 12];
         if (M.honk && ds < M.gap * 1.4 && (lead.speed || 0) < v - 2) honk();
-        if (M.lanes && !SD.noPass && SD.changeT <= 0 && ds < M.gap * 1.6 && T.laneFree(car.s + 10, LANES_OURS[other], 1, M.gap) && T.laneFree(back[0], LANES_OURS[other], 1, back[1])) {
+        if (M.lanes && !SD.noPass && SD.changeT <= 0 && ds < M.gap * 1.6 && T.laneFree(car.s + D * 10, lanes[other], D, M.gap) && T.laneFree(back[0], lanes[other], D, back[1])) {
             SD.lane = other; SD.changeT = mode() === "meshuga" ? 3 : 6;
             emit("dealers:selfdrive", { on: true, lane: SD.lane });
         } else if (ds < M.gap) v = Math.min(v, Math.max(0, (lead.speed || 0) - (ds < M.gap * 0.6 ? 3 : 0.5)));
@@ -254,7 +256,8 @@ hook("controls", (ctl, dt) => {
         H.toast(q, "", { key: "schlepQuirk" });
         emit("dealers:selfdrive", { on: true, quirk: q });
     }
-    const c = autoDrive(dt, LANES_OURS[SD.lane], v);
+    const c = autoDrive(dt, d0, v, D);
+    c.hold = true;
     if (car.speed > v + 0.6) { c.throttle = 0; c.brake = Math.max(c.brake, Math.min(0.6, (car.speed - v) * 0.15)); }
     if (SD.brakeT > 0) { SD.brakeT -= dt; c.throttle = 0; c.brake = 0.5; }
     // (a slight wobble back to the heading — autoDrive aims 14 m ahead; a lane change eases over)

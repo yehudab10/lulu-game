@@ -54,7 +54,7 @@ if (ON) {
     console.error = function (...a) { try { noteError(a.map(x => (x && x.message) || (typeof x === "string" ? x : "")).filter(Boolean).join(" ")); } catch (err) { /* never in the way */ } return ce.apply(this, a); };
     on("state", e => { LOG.trail.push(`${e && e.to}`); if (LOG.trail.length > 10) LOG.trail.shift(); });
     on("interior:enter", e => { LOG.room = (e && e.id) || ""; });
-    on("interior:exit", () => { LOG.room = ""; });
+    on("interior:leave", () => { LOG.room = ""; });
 }
 
 // ── the details ──

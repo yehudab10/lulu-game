@@ -602,6 +602,17 @@ function updateGetIn(dt, P) {
 const _hd = new THREE.Vector3(), _hv = new THREE.Vector3();
 let doorBehind = null;     // { side, k, dur } — the door she just came through, still open: the driven car's shuts behind her
 
+/** "Lulu's eyes" (core/camera.js) sit where her head is in her own open car: in a van, a truck, a bus that's INSIDE the bodywork, and she drove
+ *  looking at a black wall. → null: that place is fine · [height, forward, look]: the nearest one with nothing of the car itself in front of it. */
+function eyeIn(obj) {
+    const T = ctx.car.tilt, R = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), Y = 1.68, Z = -0.06;
+    T.updateWorldMatrix(true, true); T.getWorldQuaternion(q);
+    let front = 0; obj.traverse(m => { if (m.isMesh && m.geometry && m.visible) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); for (const c of [g.boundingBox.min, g.boundingBox.max]) front = Math.max(front, T.worldToLocal(m.localToWorld(o.copy(c))).z); } });
+    const seen = h => { for (let a = h.object; a; a = a.parent) if (!a.visible) return false; const m = h.object.material; return !(m && m.transparent && m.opacity < 0.6); };
+    const wall = (z, side, up = -0.035) => { R.set(T.localToWorld(o.set(0.38, Y, z)), d.set(side, up, 1).normalize().applyQuaternion(q)); R.near = 0; R.far = front - z + 0.4; return R.far > 0 && R.intersectObject(obj, true).some(seen); };
+    for (let z = Z; z < front + 0.2; z += 0.15) if (!wall(z, 0) && !wall(z, 0, 0.16) && !(wall(z, 0.35) && wall(z, -0.35))) return z === Z ? null : [Y, z + 0.08, -0.035];
+    return [Y, front + 0.1, -0.035];
+}
 function attachShell(v) {
     // (ci/carlook: the vehicle she drives is its FULL improved build on MEDIUM / HIGH — loaded the first time, swapped in
     //  under her when it arrives; until then, and on LOW, the one every car on the road uses)
@@ -617,6 +628,7 @@ function attachShell(v) {
     shutDoorBehind(obj);
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     ctx.car.setRide(obj, shell.wheels);
+    try { shell.eye = eyeIn(obj); } catch (e) { console.error("[foot] eyes", e); }
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
     if (v.handling) ctx.car.stats = Object.assign({}, SKINS[ctx.car.skinKey] || ctx.car.stats, v.handling);
 }
@@ -648,6 +660,7 @@ function swapShellFull(key, fk) {
     shell.wheels = findNodes(obj, "Wheel_");
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     ctx.car.setRide(obj, shell.wheels);
+    try { shell.eye = eyeIn(obj); } catch (e) { console.error("[foot] eyes", e); }
 }
 function restoreCar() {
     const car = ctx.car;
@@ -1160,7 +1173,7 @@ function knockout(c, sp) {
     G.crashes = (G.crashes || 0) + 1;
     H.setHearts(G.hearts, G.maxHearts);
     H.flash();
-    A.sfxCrash(0.7);
+    A.sfxCrash(0.5);          // (a body, not a windshield)
     rumble(1, 1, 450, true);
     S.knockouts++; saveSoon();
     if (!c.ai) { c.want = 0; c.speed *= 0.4; }
@@ -1182,6 +1195,7 @@ function updateKnock(dt) {
         F.pos.x += k.vx * dt; F.pos.z += k.vz * dt;
         k.vx *= Math.exp(-2 * dt); k.vz *= Math.exp(-2 * dt);
         k.vy -= 14 * dt; k.y = Math.max(0.05, k.y + k.vy * dt);
+        if (!k.down && k.vy < 0 && k.y <= 0.05) { k.down = true; if (!ctx.skipping) A.sfxLand(0.9); }      // (she's thrown, and lands: heard when she does)
         o.rotation.x += (-1.5 - o.rotation.x) * Math.min(1, dt * 9);
     } else if (t < (k.dazed ? 1.7 : 1.15)) {      // (knocked out: a beat longer flat on her back, seeing stars)
         k.y += (0.2 - k.y) * Math.min(1, dt * 10);
@@ -2913,6 +2927,8 @@ ctx.foot = {
     /** Her feet's height (m) and the ground under her (a bench 0.55, a car's hood / roof…). */
     get height() { return F ? F.y || 0 : 0; },
     get ground() { return F ? F.ground || 0 : 0; },
+    /** She stands on a floor of the place (a step, a deck), not on a thing she climbed · how hard she last landed (0…1). */
+    get softFloor() { return !!(F && F.floor); }, get landP() { return F ? F.landP || 0 : 0; },
     /** The yaw "up on the stick" walks toward (the free camera's) — moves' roll uses it too. */
     get frameYaw() { return F ? (F.frameYaw != null ? F.frameYaw : F.h) : null; },
     /** Jump now (features/moves' slide → LONG JUMP passes { long: true, vx, vz }): applied on her next walking frame. */
@@ -2929,6 +2945,8 @@ ctx.foot = {
     /** The borrowed ride she's driving (null in her own car): { kind, vtype, color }. */
     get vehicle() { return shell ? { kind: shell.key, vtype: shell.vtype, color: shell.colors && shell.colors.Paint || null } : null; },
     get borrowed() { return shell ? shell.vtype : null; },
+    /** Where her eyes are in it (core/camera.js): undefined = her own car · null = the usual place · [height, forward, look]. */
+    get shellEye() { return shell ? shell.eye || null : undefined; },
     /** Her OWN car this run: "ok" (she's in it / fine) | "parked" (left on the road, in one piece) | "wrecked" | "gone" (impounded / left behind). */
     get ownCar() { return ownCar; },
     /** Her own parked car takes ctx.car's current skin (features/shops: picking which car to drive in her driveway). */

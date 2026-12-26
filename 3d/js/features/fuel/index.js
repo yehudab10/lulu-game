@@ -49,11 +49,15 @@ export function key() {
     // (ANY borrowed shell — a hotwired parked car, Ima's minivan, a ride, a getaway car — not only a carjacked one: it used to
     //  drain / fill HER OWN car's tank while she drove something else; each new shell is a new tank)
     const so = ctx.foot && ctx.foot.shellObj, v = so && ctx.foot.vehicle;
-    if (so !== F.shell) { F.shell = so || null; if (so) F.ride.clear(); }
+    //  — but the SAME car, got out of and back into, is still the same tank: she stands where she left it)
+    if (so !== F.shell) { F.shell = so || null; if (so && !(v && F.last && F.last.kind === v.kind && Math.hypot(F.last.x - car.pos.x, F.last.z - car.pos.z) < 6)) newRide(); }
+    if (v && ctx.state === "playing") F.last = Object.assign(F.last || {}, { kind: v.kind, x: car.pos.x, z: car.pos.z });
     if (v) return NO_GAUGE.has(v.kind) ? "" : "ride:" + v.kind;
     const k = car.skinKey || "pink";
     return NO_GAUGE.has(k) ? "" : k;
 }
+/** Another borrowed car: another tank — and not "out of gas" because the last one of its kind ran dry. */
+function newRide() { F.ride.clear(); F.last = null; for (const k of Object.keys(Object.assign({}, FS.fumes, FS.dryAt))) if (k.startsWith("ride:")) refilled(k); }
 const isEV = k => !!(SKINS[k] && SKINS[k].ev);
 /** km a full tank goes for car k. */
 export function range(k = key()) {
@@ -86,7 +90,7 @@ export function set(k, v) {
     if (v > 0.001) refilled(k);
 }
 // a borrowed ride is a new tank each time (another car, another level)
-on("streets:carjack", () => F.ride.clear());
+on("streets:carjack", newRide);
 on("foot:start", () => { F.pad.armed = true; });
 
 // ── the drain: distance only ──
@@ -118,7 +122,7 @@ export function fill(why = "pump") {
     let cost = Math.max(1, Math.ceil(need * full)), to = 1, iou = 0;
     if (wallet.coins < cost) {
         if (wallet.coins > 0) { cost = wallet.coins; to = Math.min(1, from + cost / full); }
-        else if (!FS.iou) { cost = 0; to = Math.min(1, from + IOU); iou = Math.max(1, Math.ceil(IOU * full)); }
+        else if (!FS.iou) { cost = 0; to = Math.min(1, from + IOU); iou = Math.max(1, Math.ceil((to - from) * full)); }      // (nearly full: only what went in)
         else { cost = 0; to = from; }
     }
     if (cost > 0) { const r = buyExtra("fuel", k, cost); if (!r.ok) { cost = 0; to = from; } }
@@ -146,7 +150,7 @@ hook("hud", dt => {
     if (f >= 1) F.anim = null;
 });
 // the existing drive-up bays: Yanky's Gas 'n' Go (world) + the rest areas' pumps (exits)
-on("world:visit", e => { if (e && PUMPS.bays.includes(e.id)) fill(e.id); });
+on("world:visit", e => { if (e && PUMPS.bays.includes(e.id)) { F.pad.armed = false; fill(e.id); } });
 // the gas station at each town's interchange T (exitbuild.js: its canopy at u = X_IN + XW + 15, d = 64): stop on the cross
 // road alongside it (data.js PUMPS.towns)
 const _w = {};
@@ -160,15 +164,28 @@ function townPad() {
     }
     return null;
 }
+/** A drive-up bay on the highway she's standing in. Its little visit (the rugelach, the heart) comes once a drive and never with a warrant
+ *  out for her: the pump itself always works. It used to do nothing at all, without a word, and the next stop was an empty tank. */
+function bayPad() {
+    const hw = ctx.world && (ctx.world.highway || ctx.world.road), car = ctx.car, P = ctx.places;
+    if (!hw || !car || !P || !P.at || (ctx.town && ctx.town.active)) return null;
+    for (const id of PUMPS.bays) for (const s of P.at(id)) {
+        if (Math.abs(s - car.s) > 60) continue;
+        hw.point(s, PUMPS.bayD[id], _w);
+        const d = Math.hypot(car.pos.x - _w.x, car.pos.z - _w.z);
+        if (d < 40) return { bay: id, d, x: _w.x, z: _w.z };
+    }
+    return null;
+}
 hook("hud", dt => {
     if (ctx.state !== "playing" || !ctx.car || !key() || isEV(key())) return;
     if ((F.padT = (F.padT || 0) - dt) > 0) return;
     F.padT = 0.2;
-    const p = townPad();
+    const p = townPad() || bayPad();
     if (!p || p.d > PUMPS.towns.pad) { F.pad.armed = true; F.pad.t = 0; return; }
     if (Math.abs(ctx.car.speed) > 0.6) { F.pad.t = 0; return; }
     if (!F.pad.armed) return;
-    if ((F.pad.t += 0.2) >= 0.6) { F.pad.armed = false; fill("town"); }
+    if ((F.pad.t += 0.2) >= 0.6) { F.pad.armed = false; fill(p.bay || "town"); }
 });
 
 // ── the gauge (under the speedo) + the low badge ──
@@ -210,7 +227,7 @@ hook("hud", dt => {
     const txt = !k || v >= LOW ? "" : isDry(k) ? L.dryChip : v <= 0.001 ? `${L.empty.replace(/^⛽ /, "")} · running on fumes` : `${L.low.replace(/^⛽ /, "")} · ${Math.round(v * range(k))} km left`;
     if (!F.chip && txt) {
         F.chip = document.createElement("div");
-        F.chip.className = "fuel-chip";
+        F.chip.className = "day-chip fuel-chip";      // (the dark pill every line up there has: it was black letters on the night sky)
         H.hudSlot("left").appendChild(F.chip);
         H.objective(F.chip, { prio: H.OBJ.info, id: "fuel", icon });
     }

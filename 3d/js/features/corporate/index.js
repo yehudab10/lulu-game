@@ -368,7 +368,7 @@ function rCanJoin() {
 async function myJob(rt, who, o, co) {
     const rec = CS().roles.corp, sh = CS().shift, nx = RANKS[rec.rank];
     if (sh && sh.role === "corp") return true;
-    const status = `${rankName("corp", rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName("corp", rec, rec.rank + 1)}.` : "Top of the ladder. The chair spins."} Shifts left today: ${left("corp")}.`;
+    const status = `${rankName("corp", rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more ${+(Math.max(0, nx.sp - rec.sp)) === 1 ? "point" : "points"} to ${rankName("corp", rec, rec.rank + 1)}.` : "Top of the ladder. The chair spins."} Shifts left today: ${left("corp")}.`;
     const i = CF.force.my != null ? CF.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
     if (CF.force.my != null) CF.force.my = null;
     if (i === 0) {
