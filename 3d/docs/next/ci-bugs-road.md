@@ -75,6 +75,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 68 | Down in Tunkel's cellar: the ladies' skirts came through their aprons, a dark triangle in the middle of the picture | the apron hangs over the skirt (`kugel/cellar.js`; by eye) |
 | 69 | Every visit to the fund's floor, the regulator, the pet show left something on the graphics card (30 meshes and a sign, 11 and a sign, the animals), the prison camp a fence texture | gone with the room (`finance/stage.js`, `animals/show.js`, `fedprison/camp.js`; 100 rooms in and out four times each: what still grows is 1 to 3 small things in all, then level; check in `leaksrooms` for the show, red before) |
 | 70 | Out of the theater (the comedy, the gala, the cinema, a gallery opening) while they clap: the audience went on, loud, over the street and the title | quiet when she's out of the door (`broadway/sound.js`; check in `broadway`; found by listening for what still sounds on the title after 90 test files: nothing else did) |
+| 71 | Paint & Pray's roll-up door was a whisper, and `soundmix` red by chance about every third time (−47 to −51 dB, the limit is −50) | 2.5 dB louder (`streets/common.js`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -87,6 +88,9 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 Reloads: 31 at random moments (driving, on foot, a few in rooms; three screen sizes), the whole save compared before and after: coins the same every time, nothing lost.
 
 Cross-checks over the whole game's code (without `space`), all clean unless a fix above says otherwise: services and members that don't exist, events and event fields nobody sends, states that don't exist, exports, hooks nobody runs, badges and counters nobody counts, {placeholders} nobody fills, delayed actions that don't check whether she is still there.
+
+Checked across the whole game and found in order (26 Dec): what still sounds on the title and on the road after 90 test files (only no. 70); 100 rooms in and out four times, what stays on the graphics card (no. 69);
+a wallet of 98,765,432 coins on a 360x640 phone (66 pictures); a spelling list over every line a player can read (330 odd words, all Yiddish, sounds or on purpose); keys and fingers held while the window, the phone or the app goes away.
 
 ## Every feature folder
 "auto:" = the test files of the feature, driven by their own steps on an upright phone (390x844), and I looked at the pictures; not my own fingers.
