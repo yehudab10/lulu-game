@@ -1,4 +1,5 @@
 // features/chopper/data.js — 🚁 every number and every word of the helicopter (roadmap 102, ci/chopper; plan: 3d/docs/next/ci-chopper.md). No imports.
+import { restWord } from "../seasons/restword.js";
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("chopper") : null;
 /** On for players; `?chopper=0` = off for this page. */
 export const SWITCH = { on: Q !== "0" };
@@ -123,7 +124,7 @@ export const L = {
     perl: ["Welcome to the private lounge. It's this chair. We're VERY private.", "One pretzel per passenger. I break it in half so there's a choice.", "In there they have a roof and a hundred gates. Here you have a rope. Which one feels special?", "Your flight is on time. There's nobody to be late for.", "I used to work inside. Security took my hand cream. Here I'm security. I took it back."],
     perlJfk: ["Six minutes, he tells people. Then forty at the taxi line. I say nothing. I'm lounge."],
     crewTwo: "There are two helicopters and one Hoch. He goes between them on the bus.",
-    shabbos: "HOCH AIR · CLOSED FOR SHABBOS. \"I look forward to it all week. Nobody goes up.\"", shut: "🔒 Hoch Air — closed for Shabbos",
+    get shabbos() { return restWord("HOCH AIR · CLOSED FOR SHABBOS. \"I look forward to it all week. Nobody goes up.\""); }, get shut() { return restWord("🔒 Hoch Air — closed for Shabbos"); },
     chased: "With THEM behind you? No. I'm scared of heights AND of sergeants.", storm: ["In THIS wind? I don't go up when it's nice.", "It's raining. Rain comes from up there. Think about that."],
     ima: ["Lulu, there is a HELICOPTER over the house. The chicken soup has waves in it.", "Mrs. Feldman's laundry is on our tree. She says it was you. I said my daughter takes the BUS."],
 };

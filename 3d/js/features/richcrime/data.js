@@ -1,6 +1,7 @@
 // features/richcrime — 🐐 RICH PEOPLE'S CRIMES (roadmap 94, ci/richcrime): every number, every word. Plan: 3d/docs/next/ci-richcrime.md.
 // Only RUN pays coins (a played, risky job); everything else is a price, a risk or some bending over (rules.js; proven in scripts/tests3d/richcrimerules.js).
 
+import { restWord } from "../seasons/restword.js";
 export const SWITCH = { on: true, vest: true, isle: true, cousin: true, run: true };
 
 // ══ 🦺 COMMUNITY SERVICE ══ an hour = one piece of litter. No clock runs: she stops, comes back, or pays the fine after all.
@@ -71,7 +72,7 @@ export const VEST_L = {
     page: "A piece of litter is an hour. Go whenever you like, stop whenever you like.",
     show: "Show me the table", pay: n => `Pay the fine instead · ${n}`, pinned: "It's on your Map.",
     noTown: "Mrs. Wasserman's table is by the courthouse in Midwood and in Lakewood.",
-    shabbos: "The table's folded up. It's Shabbos. Even garbage rests.",
+    get shabbos() { return restWord("The table's folded up. It's Shabbos. Even garbage rests."); },
     sign: ["COMMUNITY SERVICE", "PLEASE BEND"],
 };
 

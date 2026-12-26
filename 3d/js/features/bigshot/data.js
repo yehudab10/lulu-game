@@ -2,6 +2,7 @@
 // Plan + what's decided: 3d/docs/next/ci-bigshot.md. The joke is on HER for needing them; they are working people with a Tuesday.
 // Cartoon; made-up people; nobody is ever pushed or hurt; nothing on Shabbos / Yom Tov; nothing in Dina's mode. American spelling.
 
+import { restWord } from "../seasons/restword.js";
 /** `?bigshot=0` off for a page; tests: &enable=…bigshot. */
 export const SWITCH = { on: true };
 
@@ -65,7 +66,7 @@ export const KOPPEL = {
     none: "That's all of them. You have all my people. I'm just a man with a sign now.",
     broke: "Three days in advance. It's not me. It's their mothers.",
     wage: n => `Three days now. After that ${n} a day, Mr. Zeitlin puts it on your bills. If you don't have a Mr. Zeitlin, you'll have a Mr. Zeitlin.`,
-    whistle: "*whistles* Come, come. Stand straight.", closed: "🗂️ KOPPEL: home for Shabbos",
+    whistle: "*whistles* Come, come. Stand straight.", get closed() { return restWord("🗂️ KOPPEL: home for Shabbos"); },
     fired: p => `${p.short} takes it well. He asks if he can keep walking behind you until the corner.`,
 };
 

@@ -8077,6 +8077,10 @@ One thing in the world that whoever is there can put her hands on; one person ca
 - **`features/kugel/`** takes ONE front that was closed for good on Kings Highway (`addGoneSign`, tag `kugel:front`; it keeps the town's shared CLOSED sign cell, its own board is drawn by `street.js`). Rooms `kugel` (dressed by `CUR.dark`: the dining room by day; the same room + the kitchen after closing) and `kugelcellar`; from one into the other: `rt.opts.exit` → `setState("kugelStairs")` → `enter` (a room's state entered twice closes the new room). Night: `nightTick` = hum / warn / quiet; moving while it's quiet fills `N.alarm`; `caught()` feeds her. People below come from `rules.js › below` + `ctx.gone.at("kugel-basement")` (optional). Everything costs or is free; nothing pays.
 - **`features/oneinch/`** dresses one of homes' own doors: `state.js › household()` sets the record's name, cast, `scenes` / `scene()` and `nudge(room, name, p)`. homes/house.js calls `home.nudge` in `build1` before a piece is built, so everything that stands on or by it follows. The door is kept off the market with real estate's own `rec.family` flag while it's his (a registry source would make homes give the door up).
 
+## Wrapping the shadow pass
+Never assign `renderer.shadowMap.render` yourself: a lost graphics context gives a new shadowMap and the wrapper is gone. Use `roundShadows(renderer, render => function () {…})` (`core/shadowpass.js`). Test `contextback`.
+A picture you draw ONCE into a render target is empty after such a loss, and so is all you trust the card to hold: say `whenBack(renderer => draw it again)` (`core/comeback.js`). Test `contextback2`.
+
 ## People: heads, faces, steps, feet (`core/people.js`, `features/lulu/npc.js`, `core/feet.js`, `ci/glowup6`)
 A townsperson drawn in one draw (`NpcPerson`) has a head of its own: `person.vis` = [turn, nod, smoothed speed, seconds still speaking, mouth], worked out in
 `Person.update` when `person.headOwn` is true, and sent as the sixth limb matrix (`uM[5]`) + `uF` (eyes, mouth). `lookAt` / `glance` turn the head first, the
