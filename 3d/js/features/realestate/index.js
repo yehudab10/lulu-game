@@ -155,7 +155,12 @@ function nearest(list, key, r) {
 // a FOR SALE sign: the viewing
 const signSpot = {
     r: 2.4, short: "FOR SALE",
-    pos() { W.sign = canAct() ? nearest(W.listed, "sign", 2.4) : null; return W.sign ? W.sign.sign : null; },
+    pos() {
+        W.sign = canAct() ? nearest(W.listed, "sign", 2.4) : null; if (W.sign) return W.sign.sign;
+        // (where she stood with the realtor, a few steps out from under the sign's tree: the sign is still in reach there)
+        const L = W.lawn, p = ctx.foot && ctx.foot.pos, on = L && canAct() && p && Math.hypot(p.x - L.x, p.z - L.z) < 1.2 && W.listed.find(q => q.id === L.id);
+        if (!on) return null; W.sign = on; return L;
+    },
     label() { return W.sign ? `🪧 FOR SALE · ${fmt(valueOf(W.sign))} 💰 — ${kit.open("realty") ? "VIEW" : kit.closedLine("realty")}` : null; },
     act() { if (W.sign && !kit.shutSay("realty")) viewing(W.sign); },      // (the realtor comes over for it: not on Shabbos)
 };
@@ -290,6 +295,30 @@ export function lawnSpot(rec, her) {
     for (const p of C) { try { if ((p === walk || free(p)) && ctx.cam.lineBlock({ x: p.x, y: 1.3, z: p.z }, me) < 1) return p; } catch (e) { break; } }
     return walk;
 }
+/** The FOR SALE sign stands under the kerb's tree, and so does she: a few steps out from under it, where both can be seen (or where she is). */
+export function lawnHer(rec, her) {
+    const trees = [], solid = [];
+    for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (!c.off && Math.hypot(c.x - her.x, c.z - her.z) < 12) (c.kind === "tree" ? trees : solid).push(c);
+    const ok = (x, z) => trees.every(c => Math.hypot(c.x - x, c.z - z) > 3.4) && solid.every(c => Math.hypot(c.x - x, c.z - z) > c.r + 0.7);
+    if (ok(her.x, her.z)) return { x: her.x, z: her.z };
+    for (const d of [2, 2.8, 3.6, 4.6]) for (const a of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.2, -2.2, 3.1]) {
+        const h = Math.atan2(rec.nx, rec.nz) + a, x = her.x + Math.sin(h) * d, z = her.z + Math.cos(h) * d;
+        let way = ok(x, z); for (let k = 0.25; way && k < 1; k += 0.25) if (solid.concat(trees).some(c => Math.hypot(c.x - her.x - (x - her.x) * k, c.z - her.z - (z - her.z) * k) < c.r + 0.35)) way = false;
+        if (way) return { x, z };
+    }
+    return { x: her.x, z: her.z };
+}
+/** The tree she stands right beside (lineBlock leaves out what is at the end of the line): she is under its lowest branches, so only a lens on the
+ *  other side of her from it sees all of her. */
+function leaves(p, q) {
+    let bad = 0; const dx = p.x - q.x, dz = p.z - q.z, L = Math.hypot(dx, dz) || 1;
+    for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) {
+        if (c.off || c.kind !== "tree") continue;
+        const x = c.x - q.x, z = c.z - q.z, own = Math.hypot(x, z) || 1; if (own > 2.6) continue;
+        const u = (x * dx + z * dz) / (L * own); if (u > 0.05) bad += 1 + u;
+    }
+    return bad;
+}
 /** Where the lens stands on the sidewalk for it: the usual place, unless the tree at the kerb (a wall, a car) stands between it and one of the two. */
 export function lawnShot(rec, her, to) {
     const rel = { x: to.x, y: 1.3, z: to.z }, me = { x: her.x, y: 1.3, z: her.z };
@@ -299,7 +328,7 @@ export function lawnShot(rec, her, to) {
     let best = C[0], bs = 1e9;
     C.forEach((p, i) => {
         let bad = i * 0.05;
-        try { bad += ctx.cam.lineBlock(p, rel) + ctx.cam.lineBlock(p, me) + (ctx.foot.debug.camSolid(p.x, p.z) ? 4 : 0); } catch (e) { /* no colliders here */ }
+        try { bad += ctx.cam.lineBlock(p, rel) + ctx.cam.lineBlock(p, me) + leaves(p, rel) + leaves(p, me) + (ctx.foot.debug.camSolid(p.x, p.z) ? 4 : 0); } catch (e) { /* no colliders here */ }
         if (bad < bs) { bs = bad; best = p; }
     });
     return best;
@@ -309,11 +338,13 @@ async function viewing(rec) {
     if (locked()) { H.toast("🏘️ " + OFFICE.party, "pink"); return; }
     W.busy = true;
     const R = realtorOf(rec.town);
-    const sc = { done: false, t: 0, rel: null, from: null, to: null, talk: false };
+    const sc = { done: false, t: 0, rel: null, from: null, to: null, talk: false, her: lawnHer(rec, ctx.foot.pos) };
     const ok = ctx.foot.script({
         update(dt, P, F) {
             sc.t += dt;
-            if (F.lulu) { const at = sc.rel ? sc.rel.obj.position : rec.door; F.lulu.face(at.x, at.z, dt, 6); F.lulu.update(dt, { walk: 0, talk: false }); }
+            const go = sc.her ? Math.hypot(sc.her.x - F.pos.x, sc.her.z - F.pos.z) : 0;
+            if (go > 0.06 && F.lulu) { const k = Math.min(1, 2.4 * dt / go); F.pos.x += (sc.her.x - F.pos.x) * k; F.pos.z += (sc.her.z - F.pos.z) * k; F.lulu.obj.position.x = F.pos.x; F.lulu.obj.position.z = F.pos.z; F.lulu.face(sc.her.x, sc.her.z, dt, 10); F.lulu.update(dt, { walk: 2.4 }); }
+            else if (F.lulu) { const at = sc.rel ? sc.rel.obj.position : rec.door; F.lulu.face(at.x, at.z, dt, 6); F.lulu.update(dt, { walk: 0, talk: false }); }
             if (sc.rel) {
                 const o = sc.rel.obj, k = Math.min(1, sc.t / 1.6);
                 o.position.set(sc.from.x + (sc.to.x - sc.from.x) * k, 0.02, sc.from.z + (sc.to.z - sc.from.z) * k);
@@ -328,8 +359,8 @@ async function viewing(rec) {
             if (!sc.cam) {
                 const look = new THREE.Vector3();
                 cam.getWorldDirection(look).multiplyScalar(6).add(cam.position);
-                sc.cam = { pos: cam.position.clone(), look, tgt: lawnShot(rec, ctx.foot.pos, sc.to || lawnSpot(rec, ctx.foot.pos)),
-                    aim: (h => { const to = sc.to || lawnSpot(rec, h); return new THREE.Vector3((to.x + h.x) / 2, 1.35, (to.z + h.z) / 2); })(ctx.foot.pos) };          // (between the two of them)
+                sc.cam = { pos: cam.position.clone(), look, tgt: lawnShot(rec, sc.her, sc.to || lawnSpot(rec, sc.her)),
+                    aim: (h => { const to = sc.to || lawnSpot(rec, h); return new THREE.Vector3((to.x + h.x) / 2, 1.35, (to.z + h.z) / 2); })(sc.her) };          // (between the two of them)
             }
             const k = 1 - Math.exp(-dt * 3.5);
             sc.cam.pos.lerp(sc.cam.tgt, k); sc.cam.look.lerp(sc.cam.aim, k);
@@ -349,7 +380,7 @@ async function viewing(rec) {
         if (!sc.done) {
             const p = spawnPerson(key, { colors: R.colors });
             p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
-            sc.to = lawnSpot(rec, ctx.foot.pos);
+            sc.to = lawnSpot(rec, sc.her);
             sc.from = { x: sc.to.x + rec.ux * 7, z: sc.to.z + rec.uz * 7 };
             p.obj.position.set(sc.from.x, 0.02, sc.from.z);
             ctx.scene.add(p.obj);
@@ -369,6 +400,7 @@ async function viewing(rec) {
     } catch (e) { console.error("[realestate] viewing", e); }
     finally {
         if (sc.rel && sc.rel.obj.parent) sc.rel.obj.parent.remove(sc.rel.obj);
+        W.lawn = { x: sc.her.x, z: sc.her.z, id: rec.id };
         sc.done = true;
         if (!into && ctx.cam && ctx.cam.blend) ctx.cam.blend(0.6);
         W.busy = false;

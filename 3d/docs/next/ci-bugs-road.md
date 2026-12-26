@@ -54,7 +54,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 47 | The little portrait beside the words: her own speech bubble was in it, a white sheet across her face (any room) | bubbles are left out (`core/portrait.js`; check in `clothes`, red before) |
 | 48 | On the street Shloime, Toby and Fayge spoke with the face of whoever walked past, a baby's too | a passer-by's face is no longer guessed in a crowd: a drawing instead (`core/portrait.js`; check in `family`) |
 | 49 | Blending in with the school line on an upright phone: only the girls in the picture, Lulu off the edge | she is in it (`community/by.js`; check in `community`) |
-| 50 | Viewing a house: Lulu and the realtor stood on both sides of the tree at the kerb, the camera looked at the tree | the realtor comes to her side of it and the lens looks for a clear place (`realestate/index.js`; check in `realestate`, red before) |
+| 50 | Viewing a house: the FOR SALE sign stands under the kerb's tree, so the camera looked at the tree and Lulu was behind it (my first fix, handed over at 7e9112f6, still left half of her hidden) | she steps out from under it, the realtor comes to her, both are whole in the picture; the sign can still be used from there (`realestate/index.js`; check in `realestate`, red before) |
 | 51 | A patient in bed talked with a picture of the blanket | their face, from above (`core/portrait.js`) |
 | 52 | Under a dark evening sky the face beside the words was a black square | its own little lamp there too (`core/portrait.js`) |
 | 53 | "The file" and lines nobody says (signs, phones) came with the face of whoever stood near; the realtor and a promotion too | none, or the right one (`portrait.js`, `corporate`, `careers/engine.js`, `realestate`) |
