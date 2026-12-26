@@ -1,0 +1,23 @@
+// 👯 A JOB FOR TWO, WITH ANOTHER LEADER (ci/bugs-together, 2026-12-25). Two pages on the LOCAL relay: A leads the group, they play a job for two · A leaves, B leads now, A comes back · the SAME job again:
+// it starts on both screens (it never did: the new leader counts from 1, and both had "already played number 1") · whoever offered it leaves before it starts → it's off, nobody starts it alone.
+const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+const PORT = 30000 + (process.pid % 20000), Q = `&enable=party,foot,town,openworld,friends&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, VP = { width: 480, height: 300 }, LOW = { settings: { quality: "low" } };
+const save = n => ({ totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink", mpName: n }), IN = `ctx.party.connected && ctx.party.activity.k === "roam" && ["playing", "footRun"].includes(ctx.state) && ctx.party.players.length === 2`;
+const REG = `(() => { window.__st = 0; return ctx.group.invitable({ id: "test.two", title: "Test", max: 2, start: () => { window.__st++; } }); })()`;
+module.exports = {
+  name: "missionsagain", fast: "real", viewport: VP, query: Q, save2d: save("Kugel Kid"), save3d: LOW,
+  async run(t) {
+    const relay = await startRelay(PORT); setWallCap(3 * 60000); let B = null;
+    try {
+      const A = hostPage(t); await A.game(`L3.startRun({ mode: "cruise", quick: true })`); await A.until(`["playing", "footRun"].includes(ctx.state)`, "her run"); await A.game(`(ctx.party.hostRoam(), 1)`); await A.until(`ctx.party.connected && ctx.party.activity.k === "roam"`, "the group", 60000);
+      const [code, ua] = await A.game(`[ctx.party.code, ctx.party.uid]`); B = await guestPage(t, "B", save("Latke Legend"), `${Q}&party=${code}&with=${ua}`, VP, LOW); const both = [A, B];
+      await Promise.all(both.map(P => P.until(IN, "together", 120000))); await Promise.all(both.map(P => P.game(REG)));
+      const job = async (P, O, n, what) => { t.check(`${what}: offered`, (await P.game(`ctx.group.offer("test.two")`)) === ""); await O.until(`!!ctx.group.offerNow()`, `${what}: the offer is seen`, 20000); await O.game(`ctx.group.joinOffer()`); const r = await Promise.all(both.map(X => X.until(`window.__st === ${n}`, `${what}: it starts`, 15000))); t.check(`${what}: on both screens, once`, r.every(Boolean)); };
+      await job(A, B, 1, "the first time");
+      await A.game(`(ctx.group.leave(), 1)`); await B.until(`ctx.party.isHost`, "B leads", 20000); await A.game(`(ctx.party.join("${code}"), 1)`); await Promise.all(both.map(P => P.until(IN, "together again", 60000)));
+      await job(A, B, 2, "with the other one leading");
+      await A.game(`ctx.group.offer("test.two")`); await B.until(`!!ctx.group.offerNow()`, "one more offer", 20000); await A.game(`(ctx.group.leave(), 1)`); t.check("whoever offered it leaves: it's off", await B.until(`!ctx.group.offerNow()`, "off", 10000)); await B.frames(60); t.check("…and B wasn't sent off alone", await B.game(`window.__st`) === 2);
+    } catch (e) { t.check("missionsagain threw", false, String(e && e.stack || e).slice(0, 400)); }
+    finally { if (B) { t.check("B: no page errors", !B.errors.length, B.errors.slice(0, 2).join(" | ").slice(0, 400)); await B.page.close().catch(() => 0); } relay.kill(); }
+  },
+};

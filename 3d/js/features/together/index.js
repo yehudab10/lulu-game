@@ -66,16 +66,14 @@ function registerApp() {
 if (!registerApp()) on("boot", registerApp);
 
 // d.x.dr: the door I went in by, while I'm inside (friends' pointers + map point at it)
+// (always written down: she may be inside already when the group starts, and then nobody ever saw her in there)
+const DOOR = { at: null };
+const sayDoor = () => { T.door = DOOR.at; ROOMS.setMyDoor(DOOR.at); if (ctx.party && ctx.party.active) ctx.party.setX("dr", DOOR.at); };
 on("state", ({ from, to }) => {
-    if (!ctx.party || !ctx.party.active) return;
-    if (to === "interior" && from !== "interior") {
-        const p = myPos();
-        T.door = [Math.round(p.x * 10), Math.round(p.z * 10)];
-        ctx.party.setX("dr", T.door);
-        ROOMS.setMyDoor(T.door);
-    } else if (from === "interior" && to !== "interior") { T.door = null; ctx.party.setX("dr", null); ROOMS.setMyDoor(null); }
+    if (to === "interior" && from !== "interior") { const p = myPos(); DOOR.at = [Math.round(p.x * 10), Math.round(p.z * 10)]; sayDoor(); }
+    else if (from === "interior" && to !== "interior") { DOOR.at = null; sayDoor(); }
 });
-on("party:status", e => { if (e && e.want === false) { setDest(""); PTR.clear(); T.door = null; } });
+on("party:status", e => { if (e && e.want === false) { setDest(""); PTR.clear(); T.door = null; } else sayDoor(); });
 on("title", () => { setDest(""); PTR.hideAll(); });
 
 // ── per frame (its own rAF: the pointers live over driving AND walking; nothing runs outside a party) ──

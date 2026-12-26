@@ -120,8 +120,12 @@ async function reconcile(view) {
         for (const f of S.list.slice()) if (f.sv && !onServer.has(f.f)) { S.list.splice(S.list.indexOf(f), 1); changed = true; emit("friends:gone", { f: f.f }); }
         // blocks: the server's + mine (a block made before accounts goes up once)
         const sb = new Set((view.blocks || []).map(b => b.f));
-        for (const b of view.blocks || []) if (!ST.isBlocked(b.f) && ST.FID_RE.test(b.f)) { S.blocked.push({ f: b.f, n: "", u: b.n || "", at: b.at || Date.now() }); changed = true; }
-        for (const b of S.blocked) if (!sb.has(b.f) && !b.up) { b.up = 1; acc().call("/acct/block", { f: b.f }); changed = true; }
+        // (an unblock the server never heard of goes up now: its list brought the block back)
+        for (const fid of (S.ub || []).slice()) { if (sb.has(fid)) sendUnblock(fid); else S.ub = S.ub.filter(x => x !== fid); }
+        for (const b of view.blocks || []) if (!ST.isBlocked(b.f) && ST.FID_RE.test(b.f) && !(S.ub || []).includes(b.f)) { S.blocked.push({ f: b.f, n: "", u: b.n || "", at: b.at || Date.now() }); changed = true; }
+        // (sent until the server's own list has it, not once: a block made while it couldn't be reached was marked as sent and never got there.
+        //  sv = it had it once: gone from there since means she lifted it on another device)
+        for (const b of S.blocked) { if (sb.has(b.f)) { if (!b.sv) { b.sv = 1; changed = true; } } else if (!b.sv) acc().call("/acct/block", { f: b.f }); }
         // removals made while the server couldn't be reached go up now
         for (const fid of (S.rm || []).slice()) acc().call("/acct/remove", { f: fid }).then(r => { if (r.st === 200) { S.rm = (S.rm || []).filter(x => x !== fid); saveSoon(); } });
         if (changed) saveSoon();
@@ -207,8 +211,9 @@ export function removed(fid) {
     S.rm = (S.rm || []).filter(x => x !== fid).concat(fid).slice(-40); saveSoon();
     if (serverOn()) acc().call("/acct/remove", { f: fid }).then(r => { if (r.st === 200) { S.rm = S.rm.filter(x => x !== fid); saveSoon(); } acc().hello(true); });
 }
-export function blocked(fid) { const b = ST.S.blocked.find(x => x.f === fid); if (b) b.up = 1; if (serverOn()) acc().call("/acct/block", { f: fid }).then(() => acc().hello(true)); }
-export function unblocked(fid) { if (serverOn()) acc().call("/acct/unblock", { f: fid }).then(() => acc().hello(true)); }
+const sendUnblock = fid => acc().call("/acct/unblock", { f: fid }).then(r => { if (r.st === 200) { ST.S.ub = (ST.S.ub || []).filter(x => x !== fid); saveSoon(); } return r; });
+export function blocked(fid) { ST.S.ub = (ST.S.ub || []).filter(x => x !== fid); if (serverOn()) acc().call("/acct/block", { f: fid }).then(() => acc().hello(true)); }
+export function unblocked(fid) { ST.S.ub = (ST.S.ub || []).filter(x => x !== fid).concat(fid).slice(-40); saveSoon(); if (serverOn()) sendUnblock(fid).then(() => acc().hello(true)); }
 export const WHO = ["everyone", "fof", "nobody"];
 export const who = () => { const v = acc() && acc().view; return WHO[(v && v.me && v.me.who) || 0]; };
 export async function setWho(w) {
