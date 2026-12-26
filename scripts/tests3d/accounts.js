@@ -206,6 +206,11 @@ async function body(t, pages, keep) {
   t.check("new phone: the same name (from the server)", await D.until(`ctx.accounts.on && ctx.player.name() === ${JSON.stringify(newA)}`, "D: A's name", 30000));
   t.check("new phone: no name card (she has one)", (await D.frames(40), !await D.L(`!!document.getElementById("acctIdeas")`)));
 
+  // a server that has forgotten her name is told it again; when just that doesn't get through, she keeps it on her phone (a dead spot took her username away)
+  const kept = await D.L(`(async () => { const c = __lulu3d.ctx, f = window.fetch; let asked = 0; await new Promise(k => setTimeout(k, 700)); window.fetch = async (u, o) => { if (/acct\\/name/.test(String(u))) { asked++; throw new Error("no line"); }
+    const r = await f(u, o); if (!/acct\\/hello/.test(String(u)) || r.status !== 200) return r; const j = await r.json(); j.me.name = null; j.me.ask = 0; return new Response(JSON.stringify(j), { status: 200, headers: { "Content-Type": "application/json" } }); };
+    await c.accounts.hello(true); const n = c.player.name(); window.fetch = f; return [asked, n]; })()`);
+  t.check("a server that forgot her name, and no line to tell it: she keeps her name", kept[0] > 0 && kept[1] === newA, JSON.stringify(kept)); await sleep(700); await D.game(`ctx.accounts.hello(true)`);
   // ── DELETE ──
   t.check("delete my online account", await D.game(`ctx.accounts.deleteAccount()`) === true);
   const freed = await api("/acct/check?n=" + newA);
