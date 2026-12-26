@@ -184,7 +184,7 @@ function* build(rt, kind) {
                 cup.position.set(fx + 0.1, 1.0, fz + 0.12); cup.visible = true;
                 if (ctx.anim && ctx.anim.to) ctx.anim.to(cup, { "position.y": 1.3 }, { dur: 0.5, ease: "out", key: "cup" });
                 r.timers.push({ once: true, t: 1.4, gate: false, fn: () => { cup.visible = false; } });
-                r.bubble(pick(["*clink* 1 💰 … *glug glug* — coffee from the urn. It's been there since six. It's perfect.", "*clink* 1 💰 … a coffee, milk, two sugars. Bakery coffee hits different.", "*clink* 1 💰 … she blows on it. Twice. Still lava."]), r.lulu.obj, 2.6);
+                r.bubble(pick(["*clink* *glug glug* Coffee from the urn. It's been there since six. It's perfect.", "*clink* A coffee, milk, two sugars. Bakery coffee hits different.", "*clink* She blows on it. Twice. Still lava."]), r.lulu.obj, 2.6);
             } });
     }
     if (ctx.usables && ctx.usables.attach) {
@@ -209,7 +209,7 @@ function* build(rt, kind) {
                 can.material.color.set(pick(["#E53935", "#43A047", "#FB8C00", "#8E24AA"])); can.position.set(fx, 1.0, fz + 0.45); can.visible = true;
                 if (ctx.anim && ctx.anim.to) ctx.anim.to(can, { "position.y": 1.35 }, { dur: 0.4, ease: "out", key: "can" });
                 r.timers.push({ once: true, t: 1.3, gate: false, fn: () => { can.visible = false; } });
-                r.bubble(pick(["*clink* 1 💰 … *psssht* — a cream soda. In THIS economy.", "*clink* 1 💰 … *psssht* — black cherry. The good one.", "*clink* 1 💰 … *psssht* — the very last Coke, from the very back."]), r.lulu.obj, 2.6);
+                r.bubble(pick(["*clink* *psssht* A cream soda. In THIS economy.", "*clink* *psssht* Black cherry. The good one.", "*clink* *psssht* The very last Coke, from the very back."]), r.lulu.obj, 2.6);
             } });
         const can = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 10)), M("#E53935")); can.visible = false; rt.add(can);
         }
@@ -230,7 +230,7 @@ function* build(rt, kind) {
                 gum.material.color.set(pick(["#EC407A", "#42A5F5", "#FFEE58", "#66BB6A"])); gum.position.set(gx + 0.2, 0.8, gz); gum.visible = true;
                 if (ctx.anim && ctx.anim.to) ctx.anim.to(gum, { "position.y": 0.72 }, { dur: 0.3, ease: "out", key: "gum" });
                 r.timers.push({ once: true, t: 1.2, gate: false, fn: () => { gum.visible = false; } });
-                r.bubble(pick(["*clink* 1 💰 … *chomp* — it tastes like 1987.", "*clink* 1 💰 … a blue one. Her tongue is blue now. Forever.", "*clink* 1 💰 … *chews* — a classic."]), r.lulu.obj, 2.4);
+                r.bubble(pick(["*clink* *chomp* It tastes like 1987.", "*clink* A blue one. Her tongue is blue now. Forever.", "*clink* *chews* A classic."]), r.lulu.obj, 2.4);
             } });
         const nd = box(0.16, 0.14, 0.1, M("#B0BEC5"), 1.6, 0.86, 0.9);
         ctx.usables.attach(rt, { id: "napkins", kind: "take", what: "napkin", label: "🧻 Take a napkin", obj: nd, x: 1.6, z: 1.75, r: 0.6,

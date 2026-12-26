@@ -985,8 +985,6 @@ export function fitHud() {
     keepClear(el.padHint, BOTTOM, -1);
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
-    // (a small phone held sideways: a message under the middle column's chips — "2 riders" lay across "Your first game with friends")
-    keepClear(el.toasts, innerWidth > innerHeight && document.body.classList.contains("touch") ? ["#slot-center > * > *"] : []);
 }
 /** The news lines step down under a banner (a phone held sideways: both have the middle, and "COMBO ×1.5" was read through "NEW MOVE: DODGE ROLL!");
  *  on a small phone held upright they step up, off the speedometer. */
@@ -996,7 +994,7 @@ function toastsClear() {
     if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - 26); if (room >= 140) mw = room + "px"; }
     if (el.toasts.style.maxWidth !== mw) el.toasts.style.maxWidth = mw;          // (a controller on a phone held sideways: beside the banner, narrower, above the speedometer)
     const sp = document.querySelector("#hud .hud-br .speedo");          // (in a room there is none: the chips on the right are what they'd lie on — "REPORTED — get out!")
-    if (low && sp && shownEl(sp) || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)", "#slot-right > *"]);
+    if (low && sp && shownEl(sp) || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)", "#slot-right > *"].concat(wide && touch ? ["#slot-center > * > *"] : []));      // (…and under the middle column's chips: "2 riders" lay across "Your first game with friends")
 }
 /** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
 const DOCK_MIN = 150;

@@ -92,14 +92,14 @@ addUse({ id: "makoletFreezer", short: "ICE POP", r: REACH, label: () => `🧊 An
         if (!wallet.spend(COIN)) { say("*peers into the freezer* …no coin. The ice pops stay frozen. Like her bank account."); return; }
         useAt(c, { g: "reach", kind: "open", at: 0.35, dur: 1.6,
             beat: (t) => { if (M.hinge && t < 0.1) anim(M.hinge, { "rotation.x": -1.15 }, { dur: 0.35, ease: "back", key: "lid" }); },
-            end: () => { if (M.hinge) anim(M.hinge, { "rotation.x": 0 }, { dur: 0.3, ease: "out", key: "lid" }); say(pick([`*clink* ${COIN} 💰 … a blue raspberry ice pop. Her tongue is a crime scene.`, `*clink* ${COIN} 💰 … the ice pop is frozen to the wrapper. Classic.`, `*clink* ${COIN} 💰 … *slurp* — summer, on a stick.`])); } });
+            end: () => { if (M.hinge) anim(M.hinge, { "rotation.x": 0 }, { dur: 0.3, ease: "out", key: "lid" }); say(pick([`*clink* A blue raspberry ice pop. Her tongue is a crime scene.`, `*clink* The ice pop is frozen to the wrapper. Classic.`, `*clink* *slurp* Summer, on a stick.`])); } });
     } });
 addUse({ id: "makoletGumball", short: "GUMBALL", r: REACH, label: () => `🍬 A gumball · ${COIN} 💰`, find: () => (near(M.gumball) ? M.gumball : null),
     act: c => {
         if (!wallet.spend(COIN)) { say("*pats her pockets* …not even one coin. The gumballs judge her."); return; }
         useAt(c, { g: "reach", kind: "buy", at: 0.3, dur: 1.4,
             beat: (t) => { if (M.knob && t < 0.1) anim(M.knob, { "rotation.y": M.knob.rotation.y + Math.PI }, { dur: 0.45, ease: "inOut", key: "knob" }); },
-            end: () => say(pick([`*clink* ${COIN} 💰 … *chomp* — it tastes like 1987.`, `*clink* ${COIN} 💰 … a green one. Lime? Mint? A mystery.`])) });
+            end: () => say(pick([`*clink* *chomp* It tastes like 1987.`, `*clink* A green one. Lime? Mint? A mystery.`])) });
     } });
 
 export const makoletPropsDebug = { M, tick };

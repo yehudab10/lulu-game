@@ -1506,7 +1506,9 @@ export class Room {
             const all = !!(this.camFn && this.camFn.fades), want = hit.has(o) ? (all || gone.has(o) ? 0 : ORBIT.fadeTo) : 1;      // (before a mirror: wholly gone, no pale wash over her)
             f.a += (want - f.a) * (this.entry ? 0.85 : 0.35);
             if (want === 1 && f.a > 0.97) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); faded.delete(o); continue; }
-            for (const m of f.ms) m.opacity = f.a;
+            // (the see-through copy keeps up with the thing itself: a laptop on a faded desk lit its screen, and it stayed dark)
+            const m0 = Array.isArray(f.m0) ? f.m0 : [f.m0];
+            f.ms.forEach((m, i) => { m.opacity = f.a; const q = m0[i]; if (!q) return; if (q.map !== undefined && m.map !== q.map) { m.map = q.map; m.needsUpdate = true; } if (q.color && m.color) m.color.copy(q.color); });
             o.visible = f.a > 0.03 || !(all || gone.has(o));
         }
     }

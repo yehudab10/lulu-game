@@ -34,7 +34,8 @@ function man(id) {                                             // (who's there, 
     if (kp) { ensureModels([kp[0]]).then(() => { if (V.up[id] !== u || u.want !== want) return; put(u, P, "", spawnPerson(kp[0], { colors: { Top: kp[1], Bottom: kp[2], Hair: kp[3] } }), stand(P, 0, 1), 1.5); }).catch(err => console.error("[gone] keeper", err)); return; }
     rows.forEach((e, i) => ready(e.id).then(ok => { if (!ok || V.up[id] !== u || u.want !== want) return; const p = spawn(e.id); if (p) put(u, P, e.id, p, stand(P, i, rows.length), 1.5 + i * 2); }).catch(err => console.error("[gone] stand", err)));
 }
-function put(u, P, id, p, q, t) { const w = toWorld(q.x, q.z, {}); p.obj.position.set(w.x, 0.05, w.z); p.obj.rotation.y = P.h + PL.ROT; ctx.scene.add(p.obj); p.idleRole = "clerk"; u.folk.push({ id, p, x: q.x, z: q.z, t }); }
+function put(u, P, id, p, q, t) {      // (their face in the talk box without their own cart: a red sock hung down the middle of it)
+    const w = toWorld(q.x, q.z, {}); p.obj.position.set(w.x, 0.05, w.z); p.obj.rotation.y = P.h + PL.ROT; ctx.scene.add(p.obj); p.idleRole = "clerk"; p.obj.userData.portraitHide = [u.cart]; u.folk.push({ id, p, x: q.x, z: q.z, t }); }
 function tick(dt) {
     const l = live() && ctx.town && ctx.town.active ? her() : null;
     for (const id in V.up) for (const f of V.up[id].folk) { const near = l && Math.hypot(l.x - f.x, l.z - f.z); if (near == null || near > 45) continue; if (near < 6 && ctx.foot.pos) f.p.glance(ctx.foot.pos.x, ctx.foot.pos.z, 1.2); if (!V.busy && (f.t -= dt) <= 0) { f.t = 4 + Math.random() * 5; const a = PLACES[id].act; if (a && near > 3) f.p.act(a); } f.p.update(dt, {}); }
