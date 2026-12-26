@@ -4,6 +4,7 @@
 // and the job's on: one turns up in traffic now and then, jack it, and the shop's
 // green-lit drop-off appears on the shoulder ahead — roll in and stop. Shmuel pays
 // cash and his guy brings Lulu's own car round. Honk to decline the call.
+import { seeThrough } from "../../core/seethrough.js";
 import * as THREE from "three";
 import { ctx, on, hook, emit, addActor } from "../../core/ctx.js";
 import { addCoins } from "../../core/driving.js";
@@ -101,7 +102,7 @@ function makeShop(s, W = 1) {
     pad.position.set(tmp.x, 0.05, tmp.z);
     grp.add(pad);
     const tex = signTexture(["SHMUEL'S 🔧", "NO QUESTIONS"], "#3E2723", "#FFD54F", 512, 256);
-    const signMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
+    const signMat = seeThrough(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), { near: true });
     const boardGeo = new THREE.BoxGeometry(3, 1.5, 0.08);
     const board = new THREE.Mesh(boardGeo, [M.metal, M.metal, M.metal, M.metal, signMat, M.metal]);
     rd.point(s + 4 * W, 12.2 * W, tmp);

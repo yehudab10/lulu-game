@@ -711,6 +711,8 @@ function joyride(rt) {
     return rt.runMode({
         start(r) {
             o.position.set(JOY.x, 0, JOY.z0); o.rotation.y = Math.PI;
+            // (the lens flies over the aisles, above the ceiling lights: one lay across the whole picture)
+            const lamps = r.set.scene.getObjectByName("Dress_glow"); if (lamps) { lamps.visible = false; r.data.joyLamps = lamps; }
             r.data.riding = true; r.data.joyV = 0; r.data.joyT = 0; r.vel.x = r.vel.z = 0;
             r.bubble(pick(LINES.joyStart), o, 2.2);
             tone(330, 0.12, "triangle", 0.08, 660);
@@ -743,6 +745,7 @@ function joyride(rt) {
         },
         stop(r) {
             r.data.riding = false; r.data.joyPhase = null;
+            if (r.data.joyLamps) r.data.joyLamps.visible = true;
             o.position.y = 0; o.position.z = Math.max(o.position.z, JOY.z1 + 0.05);
             r.bubble(pick(LINES.joyLulu), o, 2.4);
         },

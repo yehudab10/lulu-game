@@ -84,7 +84,7 @@ function clearSide(scene, obj, hh, dist) {
     for (const a of SIDES) {
         _d.copy(_f).applyAxisAngle(THREE.Object3D.DEFAULT_UP, a); _side.set(_d.z, 0, -_d.x);
         let near = dist;
-        for (const k of [-0.42, 0, 0.42]) {
+        for (const k of [-0.42, -0.21, 0, 0.21, 0.42]) {
             _ray.set(_o.copy(_h).addScaledVector(_side, hh * k), _d); _ray.near = 0; _ray.far = dist;
             _hits.length = 0; _ray.intersectObjects(things, false, _hits);
             if (_hits.length) near = Math.min(near, _hits[0].distance);
@@ -109,13 +109,18 @@ export function portrait(name, opts = {}) {
     if (c && now - c.t < PORTRAIT_TTL) { PS.cached++; PS.last = "cached"; return c.cv; }
     try {
         const { obj, head } = headOf(p);
+        obj.updateWorldMatrix(true, true);          // (somebody who has just walked up: measured a step behind, the picture was cut through the middle of their head)
         if (head && obj.userData.doll) { head.getWorldPosition(_h); const k = obj.scale ? obj.scale.y : 1; _box.min.set(_h.x - 0.2 * k, _h.y - 0.07 * k, _h.z - 0.2 * k); _box.max.set(_h.x + 0.2 * k, _h.y + 0.43 * k, _h.z + 0.2 * k); }          // (the new Lulu: one mesh, her head is a bone)
         else if (head) _box.setFromObject(head); else _box.makeEmpty();
+        // (a townsperson with a broom, a shopping cart, a fishing rod: measured with it, the middle of the picture was the thing. Their own body only)
+        const q = p.p || p, skin = q && q.npc && obj.children[0] && obj.children[0].name === "NpcSkin" ? obj.children[0] : null;
+        if (skin && !head) { const G = skin.geometry; if (!G.boundingBox) G.computeBoundingBox(); _box.copy(G.boundingBox); const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }
         if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { const off = obj.userData.portraitHide; if (off) { _box.makeEmpty(); for (const k of obj.children) if (!off.includes(k)) _box.expandByObject(k); } if (!off || _box.isEmpty()) _box.setFromObject(obj);      /* (what isn't in the picture doesn't say where the head is: a balloon high over a boy) */ const H = _box.max.y - _box.min.y; if (H < 1.45) _box.max.y -= H * 0.06; _box.min.y = _box.max.y - H * (H < 1.45 ? 0.24 : 0.2); }      // (a child is a third head: Dina at the table was a parting and a wall)
         if (_box.isEmpty()) { PS.last = "empty"; return null; }
         PS.who = obj.userData.personKey || "?";
         _box.getCenter(_h);
-        const hh = Math.max(0.12, Math.min(0.9, _box.max.y - _box.min.y));
+        const k0 = skin && !head && obj.scale ? obj.scale.y : 1, hh = Math.max(0.12, Math.min(0.9, (_box.max.y - _box.min.y) * k0));
+        if (skin && !head) obj.localToWorld(_h);
         _h.y -= hh * 0.04;
         if (PS.who === "bubbe") _h.y -= hh * 0.5;          // (her bun is a head of its own on top of her head: the picture was the bun)
         // (a SEATED townsperson's figure lowers itself in its shader — features/lulu/npc.js — so its drawn head is 0.35 m
@@ -150,6 +155,14 @@ export function portrait(name, opts = {}) {
         // (a speaker can name things that are NOT its backdrop — a wall of small print right behind a bench: userData.portraitHide)
         const hide = (obj.userData.portraitHide || []).filter(m => m && m.visible);
         scene.traverseVisible(m => { if (m.isSprite) hide.push(m); });          // (the bubble over her own head: it was in the picture, a white sheet across her face)
+        // (somebody standing right by them, nearer the lens: Lulu's hair hung across the face of the one who spoke. Left out of this one picture)
+        if (!lies) for (const w of livePeople()) {
+            const o = w.obj; if (!o || o === obj || !o.visible || !o.parent) continue;
+            let kin = false; for (let n = o.parent; n; n = n.parent) if (n === obj) kin = true; for (let n = obj.parent; n; n = n.parent) if (n === o) kin = true;
+            if (kin) continue;
+            o.getWorldPosition(_v).sub(pcam.position); _v.y = 0; const to = -(_v.x * _f.x + _v.z * _f.z), aside = Math.abs(_v.x * _f.z - _v.z * _f.x);
+            if (to > -0.3 && to < dist + 0.3 && aside < 0.75) hide.push(o);
+        }
         for (const m of hide) m.visible = false;
         // (somebody right at the lens is left out of the frame by their layers — core/lensfolk.js; they start to speak in that very
         //  frame, and their portrait was the wall behind them)
@@ -166,7 +179,10 @@ export function portrait(name, opts = {}) {
         // (…and in a room with its lights down — a theater after the show, a cinema — the same)
         const room = !sky && scene.children.find(o => o.isHemisphereLight), room0 = room ? room.intensity : 0, dim = room && room0 < 1.1;
         if (dim) { _rc.copy(room.color); room.intensity = 1.9; room.color.set("#FFF1DE"); }
-        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (sky) sky.intensity = sky0; if (gloom) sky.color.copy(_sc0); if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; for (const m of ghost) m.material = m.userData.selfFade.mat; }
+        // (somebody looking down at his papers lifts his head for it: Sergeant Mizrahi was the top of his cap for the whole talk)
+        const nod = p.p || p, V = nod && nod.npc && nod.headOwn && nod.livelyFace && nod.vis, bend = V && nod.limbs.Body ? nod.limbs.Body.rotation.x : 0, v1 = V ? V[1] : 0, up = V && v1 + bend > 0.12;
+        if (up) { V[1] = -Math.min(0.7, Math.max(0, bend)); nod.livelyFace(); }
+        try { ctx.drawCorner(scene, pcam, Math.round(px * pr)); } finally { if (up) { V[1] = v1; nod.livelyFace(); } if (sky) sky.intensity = sky0; if (gloom) sky.color.copy(_sc0); if (dim) { room.intensity = room0; room.color.copy(_rc); } for (const m of hide) m.visible = true; for (const m of lost) m.layers.mask = 0; for (const m of ghost) m.material = m.userData.selfFade.mat; }
         const out = (c && c.cv) || document.createElement("canvas");
         out.width = out.height = Math.round(px * pr);
         out.className = "dlg-face";

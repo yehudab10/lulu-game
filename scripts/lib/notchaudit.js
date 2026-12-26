@@ -16,5 +16,6 @@ async function safeEdges(page) {
   const cdp = await page.context().newCDPSession(page), vs = page.setViewportSize.bind(page);
   const set = () => { const v = page.viewportSize(); return cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: Math.max(v.width, v.height) < 780 ? { left: 0, right: 0, top: 0, bottom: 0 } : v.width > v.height ? { left: 59, right: 59, top: 0, bottom: 21 } : { left: 0, right: 0, top: 59, bottom: 34 } }); };
   page.setViewportSize = async v => { await vs(v); await set(); }; await set();
+  return async () => { page.setViewportSize = vs; await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { left: 0, right: 0, top: 0, bottom: 0 } }); };          // (a plain screen again)
 }
 module.exports = { AUDIT, safeEdges };

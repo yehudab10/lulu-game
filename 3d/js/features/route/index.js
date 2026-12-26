@@ -30,6 +30,7 @@ import * as R from "./rules.js";
 import { makeMachines } from "./model.js";
 import { cartInit, mottelOps, mottelDo, cartDebug } from "./cart.js";
 import { CART } from "./data.js";
+import { solidProps, along } from "../town/props.js";
 
 export const S = store("route", { machines: [], loose: [], car: 0, next: 1, ledger: [] });
 if (!Array.isArray(S.machines)) S.machines = [];
@@ -163,6 +164,7 @@ function machineAt(m) {
 }
 function stateOf(m) { return m.off || m.jam || m.stock <= 0 ? "out" : m.stock < m.hold * 0.25 ? "low" : "ok"; }
 const TINT = { fresh: "#D32F2F", dented: "#A6574B", mottel: "#8D6E63", shloimy: "#1E5FC2" };
+const solid = solidProps();        // (the machines are solid: her own she walked straight through)
 export function redraw() {
     if (!W.set) return;
     const list = [];
@@ -171,6 +173,7 @@ export function redraw() {
     const mp = mottelPos();
     if (mp) { const p = slotPos(mp.sp, -6.9 / 1.15 - 2.9 / 1.15 + 0.2); list.push(Object.assign(p, { tint: TINT.mottel, state: "low", snacks: true })); }
     W.set.set(list);
+    solid.set(list.map(p => `${p.x.toFixed(1)}:${p.z.toFixed(1)}`).join("|"), list.flatMap(p => along(p.x, p.z, Math.cos(p.rot), -Math.sin(p.rot), 0.95, 0.32)));
 }
 function build() {
     drop();
@@ -225,7 +228,7 @@ function heWork(dt) {
     e.p.update(dt || 0.016);
 }
 function drop() {
-    heDrop();
+    heDrop(); solid.clear();
     if (W.set) { W.set.dispose(); W.set = null; }
     if (W.mottel) { if (W.mottel.obj.parent) W.mottel.obj.parent.remove(W.mottel.obj); W.mottel = null; }
     W.town = ""; W.spots = {};
