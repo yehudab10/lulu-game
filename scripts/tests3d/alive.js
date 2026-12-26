@@ -80,7 +80,7 @@ module.exports = {
       console.log(`   · ${id}: people ${r.moving}/${r.people} moved · props moved ${r.props} ${r.propNames.join(",")}${r.still.length ? " · still: " + r.still.join(",") : ""}`);
       // the wall clock hangs on wall: not on a board or a poster the room drew itself (it was on the realtor's listings and the seminary's sign)
       const hit = await g(`(() => { const S = __interiors.room.set.scene; let c = null; const planes = []; S.updateMatrixWorld(true); S.traverse(o => { if (o.name === "AliveClock") c = o; else if (o.isMesh && o.visible && o.geometry && o.geometry.type === "PlaneGeometry" && o.material && o.material.map && o.material.map.isCanvasTexture) planes.push(o); });
-        if (!c) return ""; const at = c.getWorldPosition(c.position.clone()); for (const o of planes) { const P = o.geometry.parameters, q = o.worldToLocal(at.clone()); if (P.width * P.height < 12 && Math.abs(q.z) < 0.3 && Math.abs(q.x) < P.width / 2 + 0.2 && Math.abs(q.y) < P.height / 2 + 0.2) return "a board " + P.width + " x " + P.height; } return ""; })()`);
+        if (!c) return ""; const at = c.getWorldPosition(c.position.clone()); for (const o of planes) { const P = o.geometry.parameters, k = o.getWorldScale(o.scale.clone()), q = o.worldToLocal(at.clone()).multiply(k), w = P.width * Math.abs(k.x), h = P.height * Math.abs(k.y); if (w * h < 12 && Math.abs(q.z) < 0.3 && Math.abs(q.x) < w / 2 + 0.2 && Math.abs(q.y) < h / 2 + 0.2) return "a board " + w.toFixed(1) + " x " + h.toFixed(1) + (o.name ? " " + o.name : ""); } return ""; })()`);
       if (hit) onSign.push(id + ": " + hit);
       if (SHOTS.includes(id)) await t.shot(id);
       if (!OFF && id === "cityhall") {
