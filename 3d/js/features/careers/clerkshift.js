@@ -261,6 +261,8 @@ hook("hud", dt => {
     if (e >= 1) cam.position.copy(_eye);
     cam.lookAt(_at);
     if (cam.isPerspectiveCamera) { const f = up ? 68 : 50; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); } }
+    // (whoever the room's own camera faded out of ITS way is solid in this picture: the line at her window were ghosts)
+    if (e >= 1) try { sh.rt.fadePeople(dt, true); } catch (err) { /* */ }
     // (the form hops when the stamp lands)
     const fm = CK.cur && CK.cur.form;
     if (fm && fm.userData.jump > 0) { fm.userData.jump = Math.max(0, fm.userData.jump - dt * 5); fm.position.y = 1.11 + Math.sin(fm.userData.jump * Math.PI) * 0.035; }

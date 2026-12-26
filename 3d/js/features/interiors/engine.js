@@ -379,6 +379,9 @@ export function fadeObj(o, a, drop = false) {
             }
         }
         for (const c of f.ms) c.opacity = a;
+        // (nobody left to see: nothing of them stands in the way either — City Hall's window: a customer faded to nothing cut a hole in the
+        //  shape of a person in the one behind, who was all eyebrows and arms)
+        if (f.tw) f.tw.visible = a > 0.05;
     }
     return !solid;
 }
