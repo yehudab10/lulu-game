@@ -24,9 +24,15 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 10. **The shows on a desktop**: the words of the play lay on top of the controls' hint and of "E Sit here".
 11. **Photo mode on a desktop**: the line with the controls lay behind the panel; Done said Esc (Backspace is the key).
 12. **The arcade**: taken out in the middle of a cabinet game, its scoreboard stayed on every screen and a phone had no walking stick and no ✋ (another area's file, same mistake as 8).
+13. **A chase**: the red "COP CHASING" banner stayed over a room she ducked into; it comes back on the street.
+14. **Coney Island's booths and the arcade**: the street's sign showed through the scoreboard on a phone.
+15. **Her pet**: with it beside her in a room, then arrested or taken home from the menu, it stayed behind in a room that was gone, and never walked with her again until the page was loaded anew.
+16. **The will's sheet at City Hall**: taken out of the room while reading it, it stayed on every screen.
+17. **Cards out on the street** (naming the yacht, the note at the wall, a plaque, the car dealers): the title screen with the card open left the question hanging, and the person who asked (Mr. Knotkin) was "busy" until the page was loaded again.
 
 ## Seen, not fixed
 
+- How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
 - Speech bubbles of two passers-by can lie on each other for a second on a busy sidewalk (plaza, boardwalk).
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
 
@@ -40,24 +46,24 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | cinema | tickets, seat, get up at once, the job, cut short; 3 sizes | 3, 4, 8, 10 |
 | comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
 | subway |  |  |
-| qtrain |  |  |
+| qtrain | a ride cut short at five moments, both ways | nothing |
 | coney | the whole beach by the automatic player | nothing |
-| coneypark |  |  |
+| coneypark | coaster, wheel, herring race, bagels, prizes: really ridden, broken off at the walk, in the queue, on the ride | 14 |
 | artblock |  |  |
 | wallst | every room by the automatic player, with interruptions | nothing |
-| stocks |  |  |
+| stocks | read: orders, dividends, accounts | nothing |
 | finance | the desks' talks; cut short | 8 |
 | ipo |  |  |
 | corporate | its room by the automatic player, broken off in the middle, begun again | nothing |
 | campus | its room by the automatic player, broken off in the middle, begun again | nothing |
-| secretary |  |  |
-| bossnap |  |  |
+| secretary | read the desk and the clerk; fidget | nothing |
+| bossnap | played by the automatic player; cut at three points; fidget | nothing |
 | scandal |  |  |
-| highlife |  |  |
-| bigshot |  |  |
-| bigidea |  |  |
+| highlife | dinner, table, places: cut at two points; read | nothing |
+| bigshot | shop, suit, pay: cut at three points | nothing |
+| bigidea | street, permit, ways: cut | nothing |
 | works | its room by the automatic player, broken off in the middle, begun again | nothing |
-| adspend |  |  |
+| adspend | cut; read all but the studio | nothing |
 | cityhall | its room by the automatic player, broken off in the middle, begun again | nothing |
 | outwork | read; the boat's green faces repeated a line | one word |
 | careers | Learning Lab; indoor shifts cut short | 8 |
@@ -66,9 +72,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | yacht | its room by the automatic player, broken off in the middle, begun again | nothing |
 | jewels | its room by the automatic player, broken off in the middle, begun again | nothing |
 | richcrime | its room by the automatic player, broken off in the middle, begun again | nothing |
-| hungry |  |  |
-| dinner |  |  |
-| evil |  |  |
+| hungry | seven stages of the evening by the automatic player | nothing |
+| dinner | the whole dinner by the automatic player | nothing |
+| evil | every scheme that would start, by the automatic player | nothing |
 | abroad |  |  |
 | accounts |  |  |
 | airport |  |  |
@@ -100,7 +106,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | connect |  |  |
 | crime |  |  |
 | deadsea |  |  |
-| dealers |  |  |
+| dealers | read: the cards on the street | 17 |
 | decor |  |  |
 | dina |  |  |
 | dmv |  |  |
@@ -114,7 +120,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | fedprison |  |  |
 | feds |  |  |
 | feel |  |  |
-| foot |  |  |
+| foot | a chase and a door | 13 |
 | fresh |  |  |
 | friends |  |  |
 | fuel |  |  |
@@ -145,7 +151,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | landlady |  |  |
 | landmarks |  |  |
 | lanes |  |  |
-| latelulu |  |  |
+| latelulu | the will's sheet broken off | 16 |
 | law |  |  |
 | life |  |  |
 | looktest |  |  |
@@ -169,14 +175,14 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | partners |  |  |
 | party |  |  |
 | perks |  |  |
-| pets |  |  |
+| pets | a dog into her house, taken out in the middle | 15 |
 | phone |  |  |
 | phonestore |  |  |
 | pins |  |  |
 | places |  |  |
 | play | photo mode on a desktop | 11 |
 | playershops |  |  |
-| power |  |  |
+| power | read: the plaque's card | 17 |
 | props |  |  |
 | purpose |  |  |
 | react |  |  |
