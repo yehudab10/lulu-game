@@ -77,6 +77,12 @@ module.exports = {
       await t.frames(20);
       const r = await measure(`__interiors.room.set.scene`);
       rows.push(Object.assign({ place: id }, r));
+      // (its wall clock hangs on wall: not on the whiteboard, the listings; and a room with a clock of its own gets no second one)
+      const ck = await t.L(`import("three").then(T => { const r = window.__interiors.room, c = r && r.data.alive && r.data.alive.loops.find(l => l.kind === "clock"); if (!c) return ""; const p = c.o.getWorldPosition(new T.Vector3()), B = new T.Box3(), bad = [];
+        r.set.scene.traverse(q => { if (/clock/i.test(q.name) && q.visible) { for (let a = q; a; a = a.parent) if (a === c.o) return; bad.push("a second clock: " + q.name); return; } if (!q.isMesh || !q.material || !q.material.map || /^Dress_/.test(q.name)) return; for (let a = q; a; a = a.parent) if (a === c.o || !a.visible) return;
+          B.setFromObject(q); const w = Math.max(B.max.x - B.min.x, B.max.z - B.min.z), h = B.max.y - B.min.y; if (w * h > 12 || h < 0.15 || Math.min(B.max.x - B.min.x, B.max.z - B.min.z) > 0.2) return;
+          if (p.x > B.min.x - 0.2 && p.x < B.max.x + 0.2 && p.y > B.min.y - 0.2 && p.y < B.max.y + 0.2 && p.z > B.min.z - 0.2 && p.z < B.max.z + 0.2) bad.push(q.name || "a board"); }); return bad.join(", "); })`);
+      if (ck) t.check(`${id}: the wall clock hangs on nothing`, false, ck);
       console.log(`   · ${id}: people ${r.moving}/${r.people} moved · props moved ${r.props} ${r.propNames.join(",")}${r.still.length ? " · still: " + r.still.join(",") : ""}`);
       if (SHOTS.includes(id)) await t.shot(id);
       if (!OFF && id === "cityhall") {

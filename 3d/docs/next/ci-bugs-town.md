@@ -40,6 +40,11 @@ that doesn't exist in the running game, events nobody sends.
 32. **Photo mode opened inside a tree** (on the very street where ▶ PLAY starts: a green screen, no Lulu): the leaves before the lens thin out there too now. Test `pets`.
 33. **Her pet vanished the moment she took out the camera.** It stays where it stands, rope and all. Test `pets`.
 34. **In the car on an upright phone a rich wallet ran under the 🎵** (six digits and four things working on her). It goes to its own line. Test `hudfit`.
+35. **Wall clocks in the wrong place**: on the sem's whiteboard over the lesson, on the realtor's listings, on the hostel's map; and two clocks with two times in the Kollege and the pet store. Test `alive`.
+36. **Wanted, on a phone held sideways, the 🚨 lay in the middle of a room's name** ("Chutzpah Cap●al") where the plaque had stepped under the room's own sign. Test `roomsign`.
+37. **The hostel's snorer lay half off the top bunk, in the air.** By eye.
+38. The sem and its dorm had a pizza slice on their sign: a hat and a bed.
+39. **Dancing on the corner in Times Square, on a phone: ROLL and JUMP stayed under the three steps, and STOP lay under the track.** Test `broadwaystreet`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 

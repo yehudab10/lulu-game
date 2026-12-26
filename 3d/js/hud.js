@@ -934,7 +934,8 @@ function placeLine(line, trip) {
     line.style.top = Math.round(top) + "px"; line.style.left = Math.round(left) + "px"; line.style.right = room ? "auto" : Math.round(right) + "px";
     if (trip) trip.style.top = W > H ? "" : Math.round(top) + "px";
     // (the trip bar outranks everything that's on — the Shabbos countdown, a story leg: the badges go right under it)
-    if (OB.tripWins && trip && shownEl(trip)) { const r = trip.getBoundingClientRect(); line.style.top = Math.round(r.bottom + 6) + "px"; }
+    if (OB.tripWins && trip && shownEl(trip)) { const r = trip.getBoundingClientRect(), down = SG.dockXY && SG.dockXY[1] > 10;
+        line.style.top = Math.round(down ? r.top : r.bottom + 6) + "px"; }      // (down: a room's plaque that stepped under the room's own sign left the top free; the 🚨 lay in the middle of its name)
 }
 /** A long objective shrinks a little (to 78 %), then wraps — never cut off with "…". */
 function fitMain() {

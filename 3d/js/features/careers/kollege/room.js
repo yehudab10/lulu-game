@@ -244,6 +244,7 @@ function build(rt) {
         hand((4 + 7 / 60) * Math.PI / 6, w * 0.24, w * 0.045); hand(7 * Math.PI / 30, w * 0.36, w * 0.03);
     }, { px: 256 });
     clock.mesh.material.transparent = true;
+    clock.mesh.name = "KollegeClock";      // (features/alive hangs no second one beside it, with another time)
     clock.mesh.position.set(-W / 2 + 0.03, 2.75, -1.85); clock.mesh.rotation.y = Math.PI / 2; rt.add(clock.mesh);
     // the course catalogue, pinned to a cork board on the Registrar's wall ("The catalogue's on the wall"), between her clock
     // and the first window (ci/polish4: on the right wall by the Learning Lab its lines ran through the heads of the parent
