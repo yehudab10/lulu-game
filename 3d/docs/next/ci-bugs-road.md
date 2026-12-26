@@ -66,6 +66,8 @@ Found and given to the hunter whose area it is: cinema till (the job row throws)
 
 
 
+**A test I broke myself:** `airport-stage3` was red on main since my fix 6 landed (it started taxi rides from a town's street, which fix 6 forbids; for players nothing was wrong, JFK is on the highway). The test now picks its riders up on the highway and checks that none starts in a town.
+
 **A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 5,200 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck, and in the last 1,300 no "undefined", "NaN" or unfilled {word} on the screen.
 
 Reloads: 31 at random moments (driving, on foot, a few in rooms; three screen sizes), the whole save compared before and after: coins the same every time, nothing lost.
