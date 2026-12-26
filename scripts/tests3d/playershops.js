@@ -63,6 +63,12 @@ module.exports = {
     await t.shot("for-lease");
     await t.L(`(window.__camAt = null, true)`);
 
+    // on Shabbos and Yom Tov he does no business (she could sign a lease in the middle of it)
+    await g(`(globalThis.__seas0 = ctx.seasons, ctx.seasons = Object.assign(Object.create(ctx.seasons || null), { day: () => ({ shabbos: true }) }), ${P}.debug.landlord(${P}.debug.frontById(${JSON.stringify(F.id)})), true)`);
+    let asked = false, said = ""; for (let i = 0; i < 30; i++) { await t.frames(6); const d = await t.L(`({ o: [...document.querySelectorAll("#dialog.open .opt")].length, t: (document.querySelector("#dialog.open .text") || {}).textContent || "" })`); asked = asked || d.o > 0; if (/day of rest/.test(d.t)) said = d.t; if (!d.t && i > 4) break; await t.tap(0); }
+    await g(`(ctx.seasons = globalThis.__seas0, true)`);
+    t.check("on a holy day the landlord signs nothing", !!said && !asked && !(await g(`!!${P}.debug.S.shops[${JSON.stringify(F.id)}]`)), JSON.stringify({ said, asked })); await drain();
+
     // lease it: two presses (Lease it → kind → ✅ Sign)
     const c0 = await g(`L3.wallet.coins`);
     await g(`(${P}.debug.landlord(${P}.debug.frontById(${JSON.stringify(F.id)})), true)`);
