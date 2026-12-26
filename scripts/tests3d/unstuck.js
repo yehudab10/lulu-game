@@ -136,6 +136,19 @@ module.exports = {
     t.check("the service is up", await g(`!!ctx.unstuck && typeof ctx.unstuck.now === "function"`));
     await W.reset(t);
 
+    // 0 · a barn (one circle, wider than the 8 m the car used to look round itself): she can't drive into its wall
+    {
+      const B = await g(`(() => { const r = ctx.world.road, s = ctx.car.s + 60, p = r.point(s, 34, {}), ch = ctx.world.activeChunks().find(c => s >= c.s0 && s < c.s0 + 200); if (!ch) return null;
+        const c = ch.addCollider({ x: p.x, z: p.z, r: 9.75, kind: "tree" }); window.__barn = c; const q = r.point(s, 14, {}), h = Math.atan2(p.x - q.x, p.z - q.z); return { x: q.x, z: q.z, h, back: { x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h } }; })()`);
+      if (t.check("a barn by the highway", !!B)) {
+        await g(`(ctx.G.hearts = 99, ctx.G.maxHearts = 99, true)`); await putCar(B.x, B.z, B.h); await t.hold(7, 1);
+        let min = 99; for (let i = 0; i < 25; i++) { await t.frames(4); min = Math.min(min, await g(`Math.hypot(ctx.car.pos.x - window.__barn.x, ctx.car.pos.z - window.__barn.z)`)); }
+        await t.hold(7, 0);
+        t.check(`gas into a barn: she stops at its wall (nearest ${min.toFixed(2)} m of its middle, its circle is 9.75)`, min >= 9.6 && min < 14, String(min));
+        await g(`(window.__barn.off = true, ctx.G.hearts = 3, ctx.G.maxHearts = 3, true)`); await t.frames(60); await putCar(B.back.x, B.back.z, B.back.h); await t.frames(5); await W.reset(t);
+      }
+    }
+
     // 1 · the car into something solid by the road
     let sol = await solidNear(1);
     if (t.check("a solid thing by the highway", !!sol, JSON.stringify(sol))) {

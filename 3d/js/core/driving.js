@@ -340,7 +340,8 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
         if (Math.abs(ch.s0 + 100 - car.s) > 220) continue;
         for (const c of ch.colliders) {
             const dx = c.x - car.pos.x, dz = c.z - car.pos.z;
-            if (dx * dx + dz * dz > (car.circles ? 144 : 64) || c.off || c.walk) continue;      // (walk: a wall her car slides along by itself — features/landmarks)
+            const far = Math.max(car.circles ? 12 : 8, c.r + 3);      // (as wide as the thing is: a barn's circle is 9.75 m, she drove into its wall and stood in there)
+            if (dx * dx + dz * dz > far * far || c.off || c.walk) continue;      // (walk: a wall her car slides along by itself — features/landmarks)
             const imp = car.collideStatic(c.x, c.z, c.r);
             if (!imp) continue;
             emit("crash", { impact: imp, kind: c.kind, collider: c });

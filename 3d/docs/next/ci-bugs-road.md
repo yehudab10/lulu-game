@@ -115,6 +115,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 108 | With friends on the road: the "Day 1 +25" chip lay on the title and first name of the party's board | it goes under the board (`meta/progress.js` dockStreak; check in `lookpass6drive`, both ways up, red before) |
 | 109 | Tzvika's shop in the shuk: the big picture of "Dead-ish Sea Mud" was a bottle of nail polish, the one of "Bomba" a red bag of chips | the pack itself, as on its tile (`shops/card.js`, `purpose/goods.js`; check in `purpose3pics2`, red before) |
 | 110 | The phone shop, 7 Pro Max Ultra with a trade-in: the old and the new price together stuck out over the tile | another hunter's smaller type (landed first), and if it is still too wide today's price alone (`shops/card.js` askFit; check in `phonestore2`, red before) |
+| 111 | A barn by the highway: she drove a metre and a half into its wall, could stay stuck in there, and the rescue moved her 4 m | she stops at the wall: a solid is now looked at from as far as it is wide (`core/driving.js`; check in `unstuck`, red before) |
 
 The gowns (bride, detective, judge, the Shabbos coat: upside down, wide at the waist and narrow at the hem) were given to `ci/glowup6` (models), who rebuilt them on that branch.
 
