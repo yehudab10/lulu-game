@@ -109,7 +109,7 @@ export function dressFront(key, x, z, add) {
         // the porch: two rocking chairs · a bench + a planter · a swing seat · planters at the steps
         const chair = (px, c) => { box(0.55, 0.06, 0.5, c, px, P.y + 0.45, P.z); box(0.55, 0.6, 0.06, c, px, P.y + 0.78, P.z - 0.25); for (const s of [-0.24, 0.24]) box(0.05, 0.45, 0.45, c, px + s, P.y + 0.22, P.z); };
         if (v < 0.3) { const c = pk(["#FFFFFF", "#2E5E3A", "#5D4037"], H); chair(P.x0 + 0.6, c); chair(P.x0 + 1.4, c); }
-        else if (v < 0.55) { box(1.4, 0.08, 0.45, "#8D6E63", P.x1 - 1.0, P.y + 0.45, P.z - 0.2); box(1.4, 0.45, 0.06, "#8D6E63", P.x1 - 1.0, P.y + 0.72, P.z - 0.42); planter(P.x0 + 0.5, P.y, P.z, H); }
+        else if (v < 0.55) { box(1.4, 0.08, 0.45, "#8D6E63", P.x1 - 1.0, P.y + 0.45, P.z - 0.2); box(1.4, 0.45, 0.06, "#8D6E63", P.x1 - 1.0, P.y + 0.72, P.z - 0.42); for (const s of [-0.6, 0.6]) box(0.06, 0.42, 0.4, "#5D4037", P.x1 - 1.0 + s, P.y + 0.21, P.z - 0.2); planter(P.x0 + 0.5, P.y, P.z, H); }
         else if (v < 0.75) { box(1.3, 0.08, 0.5, "#FFFFFF", P.x0 + 1.1, P.y + 0.55, P.z); box(1.3, 0.5, 0.05, "#FFFFFF", P.x0 + 1.1, P.y + 0.82, P.z - 0.24); for (const s of [-0.6, 0.6]) box(0.02, P.roof - P.y - 0.6, 0.02, "#9E9E9E", P.x0 + 1.1 + s, (P.roof + P.y + 0.6) / 2, P.z); }
         else { planter(d.x - 1.1, P.y, P.z + 0.6, H); planter(d.x + 1.1, P.y, P.z + 0.6, H); }
         if (H() < 0.45) for (const px of [P.x0 + 0.2, P.x1 - 0.2]) { box(0.02, 0.35, 0.02, "#424242", px, P.roof - 0.2, P.z + 0.7); cyl(0.2, 0.12, 0.2, "#5D4037", px, P.roof - 0.47, P.z + 0.7); ball(0.22, pk(FLOWERS, H), px, P.roof - 0.37, P.z + 0.7); }
