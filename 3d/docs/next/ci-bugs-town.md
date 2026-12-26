@@ -82,6 +82,7 @@ that doesn't exist in the running game, events nobody sends.
 71. **One brown screen for as long as somebody talked:** in any room, using something with her back to a wall (the chair in the tea shop on Kings Highway), the camera turned to have the thing before her, into the wall and her own head, and stayed there till the last tap. It goes round to where there's room now. Test `roomcam`.
 72. **📸 in a shop or at home: turn the picture round and there was only the back of a wall** (3 of 12 pictures in six rooms). The lens stops at the walls now, as it does while she walks about in there. Test `roomcam`.
 73. **A photo taken in the bank was called "the open road"** (on the postcard, the polaroid and in the album). A room says its own name now. Test `roomcam`.
+74. **The boss who falls asleep at his desk was hidden behind her hair** from two of the six sides she can press ✋ from: the picture is a fixed one and she stood in it wherever she was. She steps beside the desk. Tests `bossnap…`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
