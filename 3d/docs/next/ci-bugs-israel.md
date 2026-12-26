@@ -37,6 +37,12 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 28. **The same hidden Lulu elsewhere** (every sidewalk of every town walked from three sides): Coney's terminal, the hot dog stand, the midway's poles and THE OCEAN sign; the harbor park's trees by West St; the palms of Tel Aviv and the Dead Sea. (`coney/kit.js`, `shore.js`, `stand.js`, `index.js`, `chopper/harbor.js`, `deadsea/shore.js`, `telaviv/beach.js`)
 29. **A building stood across the road inside the Hollandaise Tunnel**, hedge and trees and all: everybody who drove into or out of Manhattan that way went through it. The far bank's skyline has a gap there now. (`town/towns/manhattan.js`; check in `manhattanground`, red before)
 30. **Kugel Acres: every tree and the big board swallowed her**, and in the barn the lens went up through the hayloft and showed planks. Trees and board are cut away, the lens stays under the loft also when she stands in front of it. (`farm/build.js`, `foot/jump.js › LIDS`)
+31. **The bank's own machine in the wall and its service hatch could not be reached**, in both home towns: the bank's block was solid ground, and the machine stood 2 m inside it (the hatch has a key for sale). Now there is a little porch in front of the machine she walks up to. (`useit/town.js › openPorch`; test `useit`)
+32. **A ✋ that said "null"** (the seat at the late evening after the speeches, a leak that has dried, the cage at the bank). A ✋ without words is not there. (`interiors/engine.js › findNear`; test `interiors`)
+33. **Nobody could ever get in to Mrs. Adler**: the last row of desks at the Kollege stood 42 cm in front of the Learning Lab's gate, so the technician's job and the BCBA's could not be started on foot. The lab's fence is open on the aisle's side. (`careers/kollege/room.js`; test `careersbt` walks from the door to her)
+34. **The pot of cholent on a family's stove could hardly ever be picked**: the tap and the oven a step off won wherever she stood. (`homes/house.js`; test `homelife`)
+
+How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand.
 
 ## Feature by feature (played how · found)
 | feature | played | found |
