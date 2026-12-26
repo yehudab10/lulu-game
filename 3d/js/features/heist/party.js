@@ -258,6 +258,7 @@ on("party:bc", ({ p, k, a }) => {
         payShare(a);
     }
 });
+setInterval(() => { if (!inParty() || !S.mine.size || ctx.party.host === me()) return; const h = ctx.party.peer(ctx.party.host), a = h && h.x && h.x.hfr; if (Array.isArray(a) && !S.paid.has(a[1] + ":" + a[0])) payShare(a); }, 1000);
 /** The host's answer: [id, owner, how, [[uid, coins], …]] → my share, once. */
 function payShare(a) {
     const [id, owner, how, shares] = a;
@@ -293,6 +294,8 @@ if (ctx.party && ctx.party.onHostEvent) ctx.party.onHostEvent((uid, kind, a) => 
     const shares = crew.map(u => { const n = S.host.n.get(u) || 0; if (n >= PAY_CAP) return [u, 0]; S.host.n.set(u, n + 1); return [u, each]; });
     const msg = [id, uid, how, shares];
     ctx.party.broadcast("hfa", ...msg);
+    // (…and it stays up for a while: a broadcast is said for a second and a half, and whoever's line was gone just then never had her share)
+    ctx.party.setX("hfr", msg); clearTimeout(S.frT); S.frT = setTimeout(() => { try { ctx.party.setX("hfr", null); } catch (e) { /* left the party */ } }, 45000);
     payShare(msg);                                     // (a broadcast doesn't come back to me)
 });
 on("party:status", e => { if (e && e.want === false) { for (const pu of S.pup.values()) pu.dispose(); S.pup.clear(); S.host.seen.clear(); S.host.n.clear(); S.mine.clear(); S.sent = ""; ctx.party.setX("rb", null); } });
@@ -302,4 +305,4 @@ export function partyTick(dt) {
     if (!ctx.party || !ctx.party.active) { if (S.pup.size) { for (const pu of S.pup.values()) pu.dispose(); S.pup.clear(); } return; }
     try { publish(dt); friendsRobberies(dt); checkClaims(); } catch (e) { console.error("[heist party]", e); }
 }
-export const partyDebug = () => ({ sent: S.sent, puppets: [...S.pup.keys()], paid: [...S.paid], host: { seen: [...S.host.seen], n: Object.fromEntries(S.host.n) }, last: S.last, claims: S.claims.map(c => [c.uid, c.how, +(c.until - ctx.time).toFixed(1)]), hkSeen: [...S.hkSeen] });
+export const partyDebug = () => ({ mine: S.mine, sent: S.sent, puppets: [...S.pup.keys()], paid: [...S.paid], host: { seen: [...S.host.seen], n: Object.fromEntries(S.host.n) }, last: S.last, claims: S.claims.map(c => [c.uid, c.how, +(c.until - ctx.time).toFixed(1)]), hkSeen: [...S.hkSeen] });

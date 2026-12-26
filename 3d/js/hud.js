@@ -526,6 +526,7 @@ export function hideBanner() {
 }
 /** A fresh start (new run): forget queued banners / waiting toasts and the current banner. */
 export function clearNotices() {
+    SG.place = null;            // ("WELCOME TO MANHATTAN" hung over her own porch: quit there, PLAY at home)
     NT.bq.length = 0;
     NT.waiting.length = 0;
     NT.cur = null;

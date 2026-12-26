@@ -253,7 +253,7 @@ function hostTick(dt) {
         let far = false;
         for (let i = 0; i < chased.length && !far; i++) for (let j = i + 1; j < chased.length; j++) if (Math.hypot(chased[i][1].x - chased[j][1].x, chased[i][1].z - chased[j][1].z) > CREW_TUNE.splitD) { far = true; break; }
         const sk = "s" + c.n;
-        if (!far) { HS.splitT.delete(sk); continue; }
+        if (!far) { if (st.length === c.ps.length) HS.splitT.delete(sk); continue; }      // (somebody's line blinks: the count waits for her, it doesn't begin again)
         HS.splitT.set(sk, (HS.splitT.get(sk) || 0) + 200);
         if (HS.splitT.get(sk) < CREW_TUNE.splitMs) continue;
         HS.splitT.delete(sk);

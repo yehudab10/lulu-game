@@ -221,10 +221,11 @@ setInterval(() => {
 /** "Buy · 5 💰?" is wider than a small tile on a phone: it broke in two lines over the thing's name. Too wide → without the coin. */
 function askFit() {
     for (const em of C.card.querySelectorAll(".dp-opt em.tight")) em.classList.remove("tight");
-    // (the old price + today's, wider than the tile: today's alone — the line under the tiles says what came off)
-    for (const x of C.card.querySelectorAll(".dp-opt em s")) { const em = x.parentElement; em.classList.remove("nowas"); if (em.offsetWidth > em.parentElement.clientWidth - 4) em.classList.add("nowas"); }
-    // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin)
-    for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
+    for (const em of C.card.querySelectorAll(".dp-opt em.nowas")) em.classList.remove("nowas");
+    // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin, but for a sale's two prices: they lay over the next card)
+    for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em, .dp-opt em:has(s)")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
+    // (both prices still wider than the tile: today's alone — the line under the tiles says what came off)
+    for (const x of C.card.querySelectorAll(".dp-opt em.tight s")) { const em = x.parentElement; if (em.offsetWidth > em.parentElement.clientWidth - 4) em.classList.add("nowas"); }
 }
 function paint() {
     const card = C.card;
