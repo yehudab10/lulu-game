@@ -218,7 +218,7 @@ export class Crowd {
             if (near < 8 && !a.named) close.push(a);
             vis.push(a);
         }
-        vis.sort((p, q) => p.cd - q.cd); close.sort((p, q) => p.cd - q.cd); close.length = Math.min(close.length, 4);
+        vis.sort((p, q) => p.cd - q.cd); close.sort((p, q) => p.cd - q.cd); close.length = Math.min(close.length, 6);
         for (const r of Object.values(this.rigs)) r.begin();
         this.lod.begin();
         let full = 0, nb = 0;
