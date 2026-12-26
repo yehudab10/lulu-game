@@ -76,7 +76,9 @@ async function body(t, pages) {
   // ── B joins A: a teleport beside her ──
   await B.game(`(ctx.party.join(${JSON.stringify(code)}, { with: ${JSON.stringify(au)} }), true)`);
   if (!await B.until(`ctx.party.active && ctx.party.connected && ctx.party.activity && ctx.party.activity.k === "roam"`, "B: in the group", 120000)) return;
-  const near = await B.until(`ctx.town.active && ctx.town.id === "lakewood" && Math.hypot(ctx.car.pos.x - ${a0.x.toFixed(2)}, ctx.car.pos.z - ${a0.z.toFixed(2)}) < 40`, "B: taken to A (Lakewood)", 120000);
+  // (measured in the town's own metres: Lakewood stands once on every lap of the road, 15 km apart, and each is taken to the one nearest to HER)
+  const al = await A.game(`ctx.town.plan.local(${a0.x}, ${a0.z}, {})`), LOC = `ctx.town.plan.local(ctx.car.pos.x, ctx.car.pos.z, {})`;
+  const near = await B.until(`ctx.town.active && ctx.town.id === "lakewood" && (l => Math.hypot(l.x - ${al.x.toFixed(2)}, l.z - ${al.z.toFixed(2)}) < 40)(${LOC})`, "B: taken to A (Lakewood)", 120000);
   t.check("B joins → taken right beside A (a teleport, into Lakewood)", near);
   const b1 = await B.game(RUN);
   t.check("B keeps HER run: same run, her hearts, her coins", b1.mode === "cruise" && b1.startS === b0.startS && b1.hearts === b0.hearts && b1.coins === b0.coins, JSON.stringify([b0, b1]));
@@ -87,7 +89,7 @@ async function body(t, pages) {
   t.check("A draws B in her world", await A.until(`!!(ctx.party.remoteCar(${JSON.stringify(bu)}) || {}).shown`, "A: B's car is drawn", 60000));
 
   // ── a friend's bump costs nothing ──
-  await B.game(`(() => { const c = ctx.car; c.place(${a0.x.toFixed(2)} + 1.2, ${a0.z.toFixed(2)} + 0.5, c.h); c.vx = c.vz = 0; c.vF = 0; return true; })()`);
+  await B.game(`(() => { const c = ctx.car, w = ctx.town.plan.world(${al.x.toFixed(2)} + 1.2, ${al.z.toFixed(2)} + 0.5, {}); c.place(w.x, w.z, c.h); c.vx = c.vz = 0; c.vF = 0; return true; })()`);
   await A.until(`ctx.party._debug.P.bonks > 0`, "A: a BONK with B", 30000);
   t.check("a friend's bump costs no heart", (await A.game(`ctx.G.hearts`)) === 2);
 
@@ -98,8 +100,8 @@ async function body(t, pages) {
   t.check("A flags a car on her own run (a light claim)", /^lc:/.test(key || ""), String(key));
   const shared = await B.until(`ctx.traffic.cars.some(c => c.data && c.data.party === ${JSON.stringify(key)} && c.kind === "sedan")`, "B: the same car on her screen", 60000);
   t.check("…B's screen gets the SAME car, parked where it stopped (same key + kind)", shared);
-  const sp = await B.game(`(() => { const c = ctx.traffic.cars.find(c => c.data && c.data.party === ${JSON.stringify(key)}); return c ? { x: c.x, z: c.z } : null; })()`);
-  const ap = await A.game(`(() => { const c = ctx.traffic.cars.find(c => c.data && c.data.party === ${JSON.stringify(key)}); return c ? { x: c.x, z: c.z } : null; })()`);
+  const sp = await B.game(`(() => { const c = ctx.traffic.cars.find(c => c.data && c.data.party === ${JSON.stringify(key)}); return c ? (l => ({ x: l.x, z: l.z }))(ctx.town.plan.local(c.x, c.z, {})) : null; })()`);
+  const ap = await A.game(`(() => { const c = ctx.traffic.cars.find(c => c.data && c.data.party === ${JSON.stringify(key)}); return c ? (l => ({ x: l.x, z: l.z }))(ctx.town.plan.local(c.x, c.z, {})) : null; })()`);
   t.check("…at the same spot on both screens", !!sp && !!ap && Math.hypot(sp.x - ap.x, sp.z - ap.z) < 1, JSON.stringify([ap, sp]));
   await B.L(`import("./js/core/ctx.js").then(m => { m.emit("streets:carjack", { kind: "sedan", key: ${JSON.stringify(key)} }); return true; })`);
   t.check("B jacks it → 🚗 FLAG & GRAB on both screens", await B.until(`(window.__pj || []).includes("grab")`, "B: FLAG & GRAB", 30000) && await A.until(`(window.__pj || []).includes("grab")`, "A: FLAG & GRAB", 30000));
