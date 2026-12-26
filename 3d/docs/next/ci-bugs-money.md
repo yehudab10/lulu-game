@@ -116,6 +116,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 83. One sky-blue screen for a moment when somebody starts to speak: the face in the box is drawn into the game's own canvas, and a frame that draws nothing (a paused picture, shaders on their way) didn't paint over it. The next frame draws now, whatever else (`app.js › uncorner`; check in `icons`).
 84. The supper with friends, on a phone held upright: Mr. Swain and she were both cut in half when he hands her the apron (and she had her back to us, the apron out of sight), and a friend who had just gone through the floor still had a name tag down there (`hungry/table.js › fall`, `together/rooms.js`; pictures).
 85. The same supper: a friend in an apron walks out, and the apron stays behind, hanging in the air (`hungry/table.js › apronOn`; pictures).
+86. Settings: the first heading ("SCREEN") was half under the ring of the row that is picked; the scrapbook's tab arrows were two different pictures; "tackles" had a picture no phone page draws (`style3d.css`, `input.js`, `core/icons.js`; looked at).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

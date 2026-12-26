@@ -533,7 +533,7 @@ const GLYPHS = {
         jump: "Space", footMove: "C", emote: "B", recentre: "V", freeLook: "Mouse drag" },
     touch: { confirm: "Tap", back: "Back", gas: "GAS", brake: "BRAKE", handbrake: "", camera: "CAM", boost: "NITRO",
         honk: "HONK", pause: "❚❚", steer: "STEER", move: "STICK", fire: "🚀", item: "🌶️", interact: "✋", phone: "📱", radio: "📻",
-        tabPrev: "◀", tabNext: "▶", reverse: "REVERSE",
+        tabPrev: "‹", tabNext: "›", reverse: "REVERSE",
         jump: "JUMP", footMove: "ROLL", emote: "😀", recentre: "", freeLook: "drag the picture" },
 };
 
