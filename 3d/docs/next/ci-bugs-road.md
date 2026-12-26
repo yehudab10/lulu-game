@@ -103,6 +103,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 96 | The arcade's prize counter, sideways: a prize's long name lay on her coins; the app handbook wrote "store...." | smaller letters for a long name (`arcade/play.js`; check in `arcade`, red before); one dot (`apps/workshop.js`) |
 | 97 | On foot, sideways: a text from Ima at the left, and somebody's words over the end of it ("the bent one. Where…") | the words stand beside it (`hud.js` bubbleSpot; check in `bubbletail`, red before) |
 | 98 | The bank crew's parts: the line broke right after "(", the hand alone on the next one | "Crack the vault: ✋ at the vault, inside" (`heist/crew.js`; by eye not yet) |
+| 99 | Every road sign on the highway had its two posts in FRONT of the board, through the letters ("MAZELATI: HAN -BUILT IN MONSEY, I ALY") | behind it (`world.js`; check in `dealers`, red before) |
+| 100 | At her own front door she walked right through Ima and Dina, two heads in one | she stops beside them, the door stays in reach (`foot/index.js`; check in `home`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
