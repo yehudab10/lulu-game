@@ -38,12 +38,14 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 24. **A chair or a person in the camera's way in a room**: things drawn many times all went at once. One seat in the way and all 180 of the Schmaltz were gone, its audience sitting in the air; one customer at the Dent, and all of them. Somebody made of parts lost only the body: at City Hall's comment night a neighbour was two arms and two legs. Only the one in the way goes now, and goes whole.
 25. **The mayor, the realtor and the broker** stood right through their own chairs. They sit.
 26. **A stranger's name** in the next seat of the coaster (a ride with somebody not in her group) was wider than the phone.
+27. **Going public on the phone**: the market said no in its own code words ("No — lockup.", "No — till."). It says it in sentences.
 
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
 - Speech bubbles of two passers-by can lie on each other for a second on a busy sidewalk (plaza, boardwalk).
 - Midwood walked at 180 random spots of its streets on a phone held upright: the camera never sat behind a wall (the back yards behind the houses can't be walked into).
+- A table at a family's supper sometimes shows a slab of floor over it in the test machine's software graphics (a corner of the floor exactly level with the lens). Real graphics chips cut that off cleanly; nobody can know from here without a phone.
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
 
 ## Every feature
@@ -55,7 +57,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | broadway | office, usher, seat, called up, her part, cut short; 3 sizes | 5, 6, 7, 8, 10, 24 |
 | cinema | tickets, seat, get up at once, the job, cut short; 3 sizes | 3, 4, 8, 10, 24 |
 | comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
-| subway |  |  |
+| subway | halls, platforms, cars by the automatic player: six rounds from three stations | nothing |
 | qtrain | a ride cut short at five moments, both ways | nothing |
 | coney | the whole beach by the automatic player | nothing |
 | coneypark | coaster, wheel, herring race, bagels, prizes: really ridden, broken off at the walk, in the queue, on the ride | 14, 26 |
@@ -63,7 +65,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | wallst | every room by the automatic player, with interruptions | 25 |
 | stocks | read: orders, dividends, accounts | nothing |
 | finance | the desks' talks; cut short | 8 |
-| ipo |  |  |
+| ipo | read; the phone page against a relay on this machine | 27 |
 | corporate | its room by the automatic player, broken off in the middle, begun again | nothing |
 | campus | its rooms by the automatic player, broken off, begun again; the lab, the leak and the keynote read; cut at three points | 19 |
 | secretary | read the desk and the clerk; fidget | nothing |
