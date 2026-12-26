@@ -74,6 +74,8 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 56. **On Shabbos and Yom Kippur a man with a flat phoned Chaverim and Lulu got 15 coins for calling them; Ima picked up her phone to talk about a sweater.** Now only somebody hurt needs help on those days (Hatzalah), and Ima doesn't answer. (`community/scenes.js › carsOut`, `community/party.js`, `community/calls.js`; test `community`)
 57. **On a phone the way to a place broke off**: "a plane from JFK first: leave…", with room beside it. The whole line is there now, in two rows. (`together/pointers.js`; test `together`)
 58. **Drivers' honks at her and the police siren's yelp were never heard, and while one should have sounded every other sound round her stood still** (louder / nearer stopped changing): a sound that is cut short was told to stop before it started. (`spatial.js › bind`; test `feel`)
+59. **The writing on the road lay upside down for the driver**: TOLL AHEAD, SLOW, SCHOOL, R X R, the arrows before the toll (they pointed back at her) and START on the parking lots. (`roadevents/common.js › roadPaint`, `parking/course.js`; test `roadevents`)
+60. "MASTER PARKER … ★ 24 ·" left its dot hanging: the amount after it has a box of its own. (`hud.js › paintToast`)
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs.
 
@@ -225,7 +227,7 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | repairs | with tampering: the crews come after she was away | nothing |
 | richcrime | 8 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | rides | bus, ambulance, ice cream truck, truck, police car, each left by foot, home, 🆘, arrest, a town, a flight, the phone; what still sounds afterwards · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 58 |
-| roadevents | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| roadevents | its pictures: tolls, trains, school, works, riders · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 59 |
 | roadster | 9 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | robbery | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | roll | 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -240,14 +242,14 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | sherut | all routes, pulled into it from the middle of every ✋ in both cities, taken out of it | 9 |
 | shops | the pizza shop and the bakery, every ✋; Shabbos coming in · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 46 |
 | shul | every ✋, paused in the middle · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| soldiers | the three scenes on Yaffo and Ben Yehuda, left in the middle by 🆘, phone, home | nothing |
+| soldiers | the three scenes on Yaffo and Ben Yehuda, left in the middle by 🆘, phone, home · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | stocks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | storefronts | every shop front of the seven towns: its ✋ can be walked to · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | streets | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| subway | the hall, the platform, the car, the old station: every ✋; the random player rode it · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| subway | the hall, the platform, the car, the old station: every ✋; the random player rode it · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | tamper | the four things on the street, then away to Lakewood and back · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | telaviv | every ✋ on the street to its end, sunbeds, wall, fountain, scooter (hop off, doors, sitting, sand), ten corners by day / night / rain / Shabbos | 11, 15 |
-| timessq | the schmaltz and the dreidel shop, and every ✋ on the square · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| timessq | the schmaltz and the dreidel shop, and every ✋ on the square · 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | together | the way to a place, at 320, 390, 844 and 1280 wide | 57 |
 | town | every street of every town walked by a bot, every ✋ reached; in and out by every road · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 27–30 |
 | trade | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
@@ -263,5 +265,5 @@ How 31, 33 and 34 were found: a map of where her feet can go, in every room (118
 | world | a first start with an empty save on a phone; her porch, the car; home built again and again · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 55 |
 | wrecks | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | yacht | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
-| yeshiva | every ✋ of the room | nothing |
+| yeshiva | every ✋ of the room · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 

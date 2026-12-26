@@ -373,7 +373,7 @@ function paintToast(t) {
     const m = AMT.exec(t.text);
     if (m) {
         t.el.textContent = "";
-        const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = m[1] + m[2];
+        const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = m[1].replace(/\s*·$/u, "") + m[2];      // (the amount has its own box: the dot before it hung there alone)
         const am = document.createElement("span"); am.className = "amt"; am.textContent = m[3];
         t.el.append(tx, am);
     } else {      // (one span: a toast is a flex row, so words around a drawn icon would each become a column of their own)
