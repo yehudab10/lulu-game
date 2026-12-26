@@ -195,6 +195,9 @@ function track() {
     }
     resolve("tick");
 }
+/** Does the impound hold THIS car? (Another car of hers in there says nothing about it: one she left by the road was never written down as left, and the
+ *  one she swapped out of could end up "impounded" too, 60 coins to get back what was never taken.) */
+function lawHas(k) { const h = ctx.impound && ctx.impound.held; return !!h && (!h.key || h.key === k); }
 /** Foot's stub of her car is gone: decide what happened to the car (or wait for it to be clear). */
 function resolve(why) {
     const last = S.last;
@@ -203,7 +206,7 @@ function resolve(why) {
     if (k !== sel() || r.kind !== "with") { S.last = null; return; }
     const footHas = F && F.car && F.car.stub === last.obj;
     if (footHas && T().cars.includes(last.obj)) return;                     // still hers on foot
-    if (ctx.impound && ctx.impound.held) { S.last = null; return; }           // the law has it (features/impound)
+    if (lawHas(k)) { S.last = null; return; }           // the law has it (features/impound)
     if (riding()) return leaveIt(k, last, "ride");                           // she drove off in something else
     if (footHas) return leaveIt(k, last, "cleared");                         // the town was torn down round it while she walks
     if (F && !F.car) { S.last = null; return; }                              // a carless start: the law has it / the ER (it's at the hospital's kerb when it's hers)
@@ -331,7 +334,7 @@ function getIn(k) {
         const cr = rec(cur), fc = ownStub();
         if (cr.kind === "with") {
             if (fc && T().cars.includes(fc.stub)) { const pose = poseOf(fc.stub); leaveIt(cur, { obj: null, pose, legal: legalHere(pose), wrecked: !fc.drivable, key: cur }, "swap"); }
-            else if (ctx.impound && ctx.impound.held) setRec(cur, { kind: "impound", town: ctx.impound.held.town });
+            else if (lawHas(cur)) setRec(cur, { kind: "impound", town: ctx.impound.held.town });
             else setRec(cur, { kind: "home" });
         }
     }
