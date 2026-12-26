@@ -619,13 +619,15 @@ export function* buildTownSteps(def) {
             if (st.axis === "ns" && st.c > x0 + 12 && st.c < x1 - 12 && st.a0 < z1 && st.a1 > z0) parts = parts.flatMap(q => (st.c > q[0] && st.c < q[2] ? [[q[0], q[1], st.c - 16, q[3]], [st.c + 8, q[1], q[2], q[3]]] : [q]));
             if (st.axis === "ew" && st.c > z0 + 12 && st.c < z1 - 12 && st.a0 < x1 && st.a1 > x0) parts = parts.flatMap(q => (st.c > q[1] && st.c < q[3] ? [[q[0], q[1], q[2], st.c - 12], [q[0], st.c + 12, q[2], q[3]]] : [q]));
         }
+        const whole = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2 + 4, 0.02, (z0 + z1) / 2);
         const wg = parts.length > 1 ? mergeGeometries(parts.map(q => {
             const g = new THREE.PlaneGeometry(q[2] - q[0], q[3] - q[1]), uv = g.attributes.uv, U = i => ((uv.getX(i) ? q[2] : q[0]) - x0) / (x1 - x0), V = i => (z1 - (uv.getY(i) ? q[1] : q[3])) / (z1 - z0);
             for (let i = 0; i < 4; i++) uv.setXY(i, U(i), V(i));
             g.rotateX(-Math.PI / 2); g.translate((q[0] + q[2]) / 2 + 4, 0.02, (q[1] + q[3]) / 2); return g;
-        })) : new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2 + 4, 0.02, (z0 + z1) / 2);
-        own.push(waterTex, wm, wg);
-        const water = new THREE.Mesh(wg, wm);
+        })) : whole;
+        own.push(waterTex, wm, wg); if (whole !== wg) own.push(whole);
+        const water = new THREE.Mesh(wg, wm); water.userData.river = { street: wg, sky: whole };      // (from the air the tunnels are gone and the river is whole: index.js › above)
+        wg.parameters = whole.parameters;
         water.receiveShadow = true; water.matrixAutoUpdate = false;
         root.add(water);
         (T.waters || (T.waters = [])).push(water);
