@@ -61,7 +61,8 @@ function wanted() { const A = ctx.airport; return OPEN.on && !!(A && A.on && A.r
 function colliderSpecs() {
     const out = [], add = (x, z, r, kind) => out.push({ x, z, r, kind });
     // the glass front (its foot), with no gap: the ✋ at the carpet walks her in
-    for (let x = -18; x <= 18.01; x += 2.0) add(x, glassZ(x) + 0.9, 1.2, "wall");
+    // (close together and a hand before the glass: the lens stopped 14 cm behind it, and everybody who left the hotel saw the wall from inside and no Lulu)
+    for (let x = -18; x <= 18.01; x += 1.5) add(x, glassZ(x) + 0.5, 1.2, "wall");
     for (let z = glassZ(18) + 1; z <= 8.6; z += 2.0) { add(-18.2, z, 1.2, "wall"); add(18.2, z, 1.2, "wall"); }
     for (let x = -17; x <= 17.01; x += 2.0) add(x, 8.6, 1.2, "wall");
     for (const [x, z] of [[-14.5, -8.5], [14.5, -8.5]]) add(x, z, 1.0, "pole");

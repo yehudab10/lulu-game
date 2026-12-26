@@ -29,6 +29,8 @@ module.exports = {
     await t.frames(20);
     const o = await g(`(() => { const p = ctx.foot.pos, d = ctx.hotel.debug.H.door, F = ctx.foot.debug.F, c = F.car && F.car.stub ? F.car.stub.obj.position : { x: 1e9, z: 1e9 }; return { door: +Math.hypot(p.x - d.x, p.z - d.z).toFixed(1), car: +Math.hypot(c.x - p.x, c.z - p.z).toFixed(1), inside: ctx.airport.inside, hearts: ctx.G.hearts }; })()`);
     t.check(`…on the red carpet (${o.door} m from the doors), her car at the kerb (${o.car} m), at JFK`, o.door < 3 && o.car > 1 && o.car < 30 && o.inside && o.hearts > 0, JSON.stringify(o));
+    const lens = await t.L(`(() => { const c = __lulu3d.ctx, T = c.THREE, r = new T.Raycaster(), o = c.camera.position.clone(), to = c.foot.obj.position.clone(); to.y += 1.1; const d = to.clone().sub(o), L = d.length(); r.set(o, d.normalize()); r.camera = c.camera; r.far = L - 0.5; const hot = []; c.scene.traverse(q => { if (/^TKAHotel_/.test(q.name) && q.isMesh && q.parent.visible && q.visible) hot.push(q); }); return { L: +L.toFixed(1), walls: hot.length, hits: r.intersectObjects(hot, false).map(h => h.object.name + "@" + h.distance.toFixed(2)) }; })()`);
+    t.check("…and the lens is outside with her: no wall of the hotel between them", lens.walls > 0 && !lens.hits.length && lens.L > 1.5, JSON.stringify(lens));
     await t.shot("wake-out");
     // the next run from the title starts at home again (once a stay)
     await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState ? L3.setState("title") : null, true)`);

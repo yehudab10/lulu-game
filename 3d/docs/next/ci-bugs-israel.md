@@ -66,6 +66,8 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 50. Avigail's MAZEL TOV lay on itself (the big word and the kallah's bubble); on Lulu's hangar the two lines lay in each other. (`foot/wedding.js`, `power/jetstand.js`)
 51. **In Coney's midway nothing was solid at three booths and the big wheel**: she walked over the counter, through the walls, through Mr. Fink. (`coneypark/booths.js`, `wheel.js`; test `coneypark`)
 
+52. **Out of the TKA Hotel the whole picture was a wall, no Lulu**, until she walked on: the lens stopped 14 cm behind the glass front. (`hotel/index.js › colliderSpecs`; test `hotelwake`)
+
 How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
 
 ## Feature by feature (played how · found)
