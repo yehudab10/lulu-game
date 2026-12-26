@@ -29,6 +29,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 15. **Her pet**: with it beside her in a room, then arrested or taken home from the menu, it stayed behind in a room that was gone, and never walked with her again until the page was loaded anew.
 16. **The will's sheet at City Hall**: taken out of the room while reading it, it stayed on every screen.
 17. **Cards out on the street** (naming the yacht, the note at the wall, a plaque, the car dealers): the title screen with the card open left the question hanging, and the person who asked (Mr. Knotkin) was "busy" until the page was loaded again.
+18. **Leaving in the middle of a talk on the street** (the title screen, taken home): the person talking went on with the next line over PLAY's buttons, or on her own porch in the new run, with a price on it. The talk ends where she left it.
+19. **Moti in the Kumquat lot and Mr. Feldman at his depot** moved twice a second, in jerks.
+20. **The parade**: said yes to twice while the cars were still coming (a slow phone), the first parade stood on Avenue K for good.
 
 ## Seen, not fixed
 
@@ -55,22 +58,22 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | finance | the desks' talks; cut short | 8 |
 | ipo |  |  |
 | corporate | its room by the automatic player, broken off in the middle, begun again | nothing |
-| campus | its room by the automatic player, broken off in the middle, begun again | nothing |
+| campus | its rooms by the automatic player, broken off, begun again; the lab, the leak and the keynote read; cut at three points | 19 |
 | secretary | read the desk and the clerk; fidget | nothing |
 | bossnap | played by the automatic player; cut at three points; fidget | nothing |
 | scandal |  |  |
-| highlife | dinner, table, places: cut at two points; read | nothing |
+| highlife | dinner, table, places: cut at two points; the whole evening read | nothing |
 | bigshot | shop, suit, pay: cut at three points | nothing |
 | bigidea | street, permit, ways: cut | nothing |
-| works | its room by the automatic player, broken off in the middle, begun again | nothing |
+| works | the plans, the ride, the towns' lots by finger; read | nothing |
 | adspend | cut; read all but the studio | nothing |
 | cityhall | its room by the automatic player, broken off in the middle, begun again | nothing |
-| outwork | read; the boat's green faces repeated a line | one word |
+| outwork | read; the boat's green faces repeated a line; the parade | one word, 20 |
 | careers | Learning Lab; indoor shifts cut short | 8 |
 | gallery | its room by the automatic player, broken off in the middle, begun again | nothing |
 | gala | the whole evening by the automatic player, upright | nothing |
 | yacht | its room by the automatic player, broken off in the middle, begun again | nothing |
-| jewels | its room by the automatic player, broken off in the middle, begun again | nothing |
+| jewels | the shop by the automatic player, broken off, begun again; trays and doors read | nothing |
 | richcrime | its room by the automatic player, broken off in the middle, begun again | nothing |
 | hungry | seven stages of the evening by the automatic player | nothing |
 | dinner | the whole dinner by the automatic player | nothing |
@@ -181,7 +184,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | pins |  |  |
 | places |  |  |
 | play | photo mode on a desktop | 11 |
-| playershops |  |  |
+| playershops | read: the depot | 19 |
 | power | read: the plaque's card | 17 |
 | props |  |  |
 | purpose |  |  |
