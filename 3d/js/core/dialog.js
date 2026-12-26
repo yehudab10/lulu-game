@@ -434,7 +434,7 @@ export function closeDialog() { const r = cur && cur.resolve; close(); if (r) r(
 // ⌂ Title / ↺ Restart / a new run while a line or a question is still up (paused mid-question — ☰, ❚❚ or another app —
 // then a pause-menu exit): it doesn't come along — it answered the title's ✕ itself, a dead end (ci/sweep-logic2).
 // (runStart at the top: before any feature's own runStart opens a line for the new run)
-hook("runStart", () => { if (cur || ctx.dialogOpen) closeDialog(); }, 1000);
+hook("runStart", () => { const r = cur && cur.resolve; if (cur || ctx.dialogOpen) close(); cutOff(r); }, 1000);      // (…nor whoever she was talking to: he went on with his next line on her own porch, a price on it)
 on("state", ({ to }) => { if (to === "title" && (cur || ctx.dialogOpen)) closeDialog(); });
 // (arrested, or off to the ER, in the middle of somebody's story: he's done talking. A line the arrest itself has already opened stays)
 on("state", ({ to }) => { if (/^(lawArrest|lawBust|cameosER|cameosAmbulance)$/.test(to) && cur && cur.st !== to) { const r = cur.resolve; close(); cutOff(r); } });

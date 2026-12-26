@@ -322,8 +322,8 @@ export function updateGhosts(dt, me, show) {
         // (solid, like friends: no see-through fade — she's drawn once she's really there, gone once she isn't)
         g.obj.visible = p.vis > 0.35;
         // nametag stays readable at distance
-        const dist = v.copy(g.obj.position).distanceTo(camPos);
-        const k = Math.max(1, Math.min(6, dist / 15));
+        const dist = (g.tilted ? g.tag.getWorldPosition(v) : v.copy(g.obj.position)).distanceTo(camPos);      // (in a ride's seat her name is up there with her, not where her feet were)
+        const k = dist < 8 ? Math.max(0.15, dist / 8) : Math.max(1, Math.min(6, dist / 15));      // (right at the lens, beside her in a train's seat, a 2.7 m tag was the whole screen)
         g.tag.scale.set(2.7 * k, 2.7 * k * 112 / 512, 1);
         g.tag.material.opacity = p.vis;
         // emoji bursts: emote > honk > wave

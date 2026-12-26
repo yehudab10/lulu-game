@@ -2777,6 +2777,8 @@ function chaseLine(ch) {
     if (ch.dist < 9 && (S.coach.dodge || 0) < 2 && ctx.moves && ctx.moves.on) return `<small>${roll} when he grabs</small>`;
     return "<small>distance</small>";
 }
+// (this HUD stands still in a room: "RUN! Shift sprint" stayed over the whole film she had ducked into. He's still out there when she comes out, and so is the banner)
+on("interior:enter", () => { if (chaseEl) { chaseEl.remove(); chaseEl = null; } });
 function clearChips() {
     if (chipEl) { chipEl.remove(); chipEl = null; }
     if (goalEl) { goalEl.remove(); goalEl = null; }

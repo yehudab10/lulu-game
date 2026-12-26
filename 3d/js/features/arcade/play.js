@@ -16,6 +16,7 @@ body.arcade-play #slot-right .int-meter, body.arcade-play #padHint { display: no
 #arcBoard { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
   display: none; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 150px); font-family: var(--font); }
 body.arcade-play #arcBoard.on { display: flex; }
+body.arcade-play #tripLabel { visibility: hidden !important; }      /* (the scoreboard hangs where the street sign / the room's plaque is) */
 #arcBoard .row { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; }
 #arcBoard .cell { background: rgba(20,10,40,.86); border: 2px solid var(--ac, #FF4F9A); border-radius: 12px; padding: 2px 10px 3px; min-width: 52px;
   text-align: center; color: #fff; box-shadow: 0 0 12px rgba(255,79,154,.35); }
