@@ -227,7 +227,8 @@ export function envTick(dt) {
     if (!ctx.world || !ctx.car) return;
     // (in a town — features/town — the look stays the highway's, where she took the exit)
     // (…but not across the ocean: with her car left at km 24 at home, Jerusalem's noon was a brown dusk, at km 38 its paving desert sand)
-    const s = ctx.region && ctx.region.abroad ? 0 : ctx.town && ctx.town.active && ctx.town.highwayS != null ? ctx.town.highwayS : onRoad(ctx.car.s);
+    // (from one town into the next — Manhattan to Coney — that exit is a metre of the last town's street, far out in the Strip's night: onRoad)
+    const s = ctx.region && ctx.region.abroad ? 0 : onRoad(ctx.town && ctx.town.active && ctx.town.highwayS != null ? ctx.town.highwayS : ctx.car.s);
     const p = paletteAt(s);
     applyPalette(p);
     env.key = p.key;

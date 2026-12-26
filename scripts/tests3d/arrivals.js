@@ -24,6 +24,7 @@ module.exports = {
     t.check("she's left looking at the square (not back down Broadway)", await g(`Math.cos(ctx.cam.free.yaw) > 0.7`));
 
     await go("coney", "coney"); await there();
+    { const n = await g(`ctx.atmos.info()`); t.check("from Manhattan to Coney at noon: it's day there (it was the Vegas Strip's night)", n.night < 0.1 && n.baseNight < 0.1, JSON.stringify({ night: n.night, base: n.baseNight, clock: n.clock })); }
     await t.until(`${W}.shot === "coney"`, "Coney's look", 15000); await t.frames(30);
     await t.page.keyboard.down("KeyW"); const cut = await t.until(`!${W}.shot && __lulu3d.ctx.foot.phase === "walk"`, "cut short", 2500); await t.page.keyboard.up("KeyW");
     t.check("a push on the stick ends the look at once", cut);
@@ -35,7 +36,6 @@ module.exports = {
     t.check("the second time: no camera, just her line", again && again.n === 2 && !again.shot && again.line !== "first", JSON.stringify(again));
 
     // what she says is what's true (a pure pick)
-    await g(`(ctx.atmos.debug.time("noon"), true)`); await t.frames(10);          // (on a slow machine the game's clock had got to night by now, and she said the night's line, rightly)
     const say = await g(`(() => { const D = ctx.arrivals.debug, P = D.PLACES.find(p => p.id === "timessq"), F0 = ctx.atmos.night, out = {}; out.day = D.lineFor(P, 5).k; return out; })()`);
     t.check("an ordinary day: an ordinary line", say.day === "again", JSON.stringify(say));
     await g(`(ctx.atmos.debug.time("night"), true)`); await t.frames(20);
