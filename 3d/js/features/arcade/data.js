@@ -7,6 +7,7 @@
 // The games are ORIGINAL games in the classic arcade genres under the house's own cabinet names (their own art, rules,
 // sounds) — never a copy of any named game.
 
+import { restWord } from "../seasons/restword.js";
 export const ID = "arcade";
 export const NAME = "Dovid & Bubbe's";
 export const TAG = "games · tickets · prizes";
@@ -196,7 +197,7 @@ export const LINES = {
     prizeShort: n => `${n} more ${+n === 1 ? "ticket" : "tickets"} for that one. Go win them! I'll hold it. I won't hold it. But it'll be here.`,
     prizeOwned: "You already have that one! One each. House rule. Bubbe's rule, actually.",
     prizeNoPet: "That one's for a pet. Bring one home first, then come back for it!",
-    closedShabbos: "Dovid & Bubbe's is closed for Shabbos. The machines are resting. So is Bubbe.",
+    get closedShabbos() { return restWord("Dovid & Bubbe's is closed for Shabbos. The machines are resting. So is Bubbe."); },
     clawWin: p => `*the claw drops ${p} down the chute* SHE GOT ONE!`,
     clawMiss: ["*the claw closes on nothing* …it was RIGHT there.", "*the plush slips off the prong* So close. The claw is honest. It's just shy.", "*grabs air* The air was nice, at least."],
     clawSlip: "*it lifts… it wobbles… it drops* The grip was on the edge. Dead center next time!",

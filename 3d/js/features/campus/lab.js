@@ -10,6 +10,7 @@
 //            time, a growing chance it's traced; a trace lands a minute later: clawback + fine (never below 0), a warrant)
 // Hooks: ctx.corp.effect("kumquat", { income: −pay / 2, rep: −4 }) when ci/corporate is there (corp.js; roadmap 68) · ctx.campus.lab.spot() for
 // ci/secrets (a trail may end at the lab door) · events campus:badge · campus:lab · campus:pocket · campus:leak · campus:traced.
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
@@ -158,7 +159,7 @@ function at(x, z, nx, nz) {
 const doorAt = () => at(LAB.x + LAB.w / 2 + 0.06, LAB.door.z, 1, 0);
 const gateAt = () => at(LAB.gate.x + 0.6, LAB.gate.z, 1, 0);
 async function gate() {
-    if (isShut()) return herSay("The gate's locked. Shabbos. Even the hedge is resting.");
+    if (isShut()) return herSay(restWord("The gate's locked. Shabbos. Even the hedge is resting."));
     if (hasBadge()) {
         tone(1320, 0.08, "sine", 0.06);
         const g = gateAt(), F = ctx.foot.debug && ctx.foot.debug.F;

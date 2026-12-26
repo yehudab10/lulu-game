@@ -1,4 +1,5 @@
 // features/appschool/data.js — 🌱 the greenhouse: the switch, the save's shape, names and lines (roadmap 82). No imports.
+import { restWord } from "../seasons/restword.js";
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]appschool=([^&]*)/) || [])[1];
 /** THE SWITCH: `?appschool=0` turns it off for a page, `?appschool=1` on. Off = the Workshop as it was, the greenhouse locked. */
@@ -38,5 +39,5 @@ export const L = {
     kernIdle: ["Yanky. That's a chair.", "Not so much water.", "Nobody rushes a pip."],
     yanky: ["Hi! I'm Yanky. I'm the intern. I press things and then I say what happened.", "I watered the phones once. Only once.", "Mrs. Kern says I'm her best tester. She says it with a look."],
     shelf0: "An empty shelf, with a label: YOURS.",
-    shut: "Closed. A note on the glass: SHABBOS. THE PLANTS ARE ALSO RESTING.",
+    get shut() { return restWord("Closed. A note on the glass: SHABBOS. THE PLANTS ARE ALSO RESTING."); },
 };

@@ -2,6 +2,7 @@
 // world's clock, the rooms' names, the carts' menu, what people say. Parody names + our own looks ONLY: no real exchange,
 // company, index, bank, paper, logo or person; no real prices; nothing here is investment advice (the signs say so).
 
+import { restWord } from "../seasons/restword.js";
 /** THE SWITCH (`?wallst=0` turns it off for a page). Behind ci/tunnel's `ctx.manhattan.on` too: no Manhattan, no street. */
 export const SWITCH = { on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("wallst") !== "0", app: true };
 
@@ -44,7 +45,7 @@ export const L = {
         "The bell rings at the open and the close. Between the bells, nobody hears anything.",
         "We are NOT giving advice. We are giving a tour. The tour is free. The advice would cost you.",
     ],
-    galleryShut: "The gallery's shut. Even I don't come in on Shabbos, and I come in on EVERYTHING.",
+    get galleryShut() { return restWord("The gallery's shut. Even I don't come in on Shabbos, and I come in on EVERYTHING."); },
     paper: ["A trade slip: 'SELL 40 KUGL' — scribbled over: 'NO WAIT'.", "A trade slip with a phone number on it. And 'call your bubbe'.", "Somebody's lunch order. Two knishes, no mustard, URGENT."],
     regulatorPoster: "SEE SOMETHING FISHY? TELL THE FAIRNESS COMMISSION. 1-800-NU-SHOYN",
 };

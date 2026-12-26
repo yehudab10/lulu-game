@@ -1,4 +1,5 @@
 // features/yacht/data.js — 🛥️ THE YACHT THAT'S TOO BIG (roadmap 95): every number and every word. Pure data (Node reads it: tests3d/yachtrules).
+import { restWord } from "../seasons/restword.js";
 /** THE SWITCH (`?yacht=0` turns it off for a page; tests: `&enable=…yacht`). */
 export const SWITCH = { on: true };
 
@@ -50,7 +51,7 @@ export const L = {
     sellAsk: p => `I'll take it back for ${n(p)}. The rest, you spent on memories.`,
     sellRows: ["Take it. TAKE it.", "I'll keep it"],
     soldBack: ["Look at your shoulders! They came down a whole foot. Everybody who sells looks ten years younger.", "And look: the ocean's still there. You forgot, no?"],
-    shabbos: "The table is folded. A note under a shell: BACK AFTER SHABBOS. THE SHIP ISN'T GOING ANYWHERE. THAT'S THE PROBLEM.",
+    get shabbos() { return restWord("The table is folded. A note under a shell: BACK AFTER SHABBOS. THE SHIP ISN'T GOING ANYWHERE. THAT'S THE PROBLEM."); },
     // ── aboard ──
     first: ["It's so BIG. Why is it so big? …I love it.", "Where does it END?"],
     captain: ["Captain Fishbein. Forty years at sea. I don't like water. I like BOATS. People mix them up.",
