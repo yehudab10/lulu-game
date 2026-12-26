@@ -110,6 +110,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 103 | Hiding from a cop in the school line, sideways: the panel and the card "blend into the line" (she was in it already) covered her and the girls | the card goes when she's in, the panel stands at the left (`community/by.js`; check in `community`, red before) |
 | 104 | Arriving in a town, sideways: the WELCOME card lay on the top of a text ("Your license is SUSPENDED", from nobody) | the text stands under the card (`hud.js`; check in `bubbletail`, red before) |
 | 105 | Driving into a town, sideways: that WELCOME card lay on the speedometer too | it ends before it (`style3d.css`; check in `radiobadge`, red before) |
+| 106 | The phone, "On my screen": "Delivery: THE NOSH PIT0.3 mi", with the icon twice, once alone over the words | the words apart, the icon once, one line (`hud.js` awayList, `phone/onscreen.js`; check in `hudaway`, red before) |
 
 Left open, given to `ci/glowup6` (models): the bride's gown at Avigail's wedding is upside down, wide at the waist and narrow at the hem; by the numbers in the files the detective / Inspector Pinchas and the judge have it too (`models.js` aLineSkirts only turns skirts in the "Bottom" colour round).
 

@@ -793,8 +793,10 @@ export function awayList() {
         if (!o.away || !o.el.isConnected || out.some(x => x.id === o.el.dataset.obj)) continue;
         const away = isAwayObj(o);
         if (!away && !objActive(o.el)) continue;
-        const txt = (o.el.textContent || "").replace(/\s+/g, " ").trim();
-        out.push({ id: o.el.dataset.obj, label: o.label || txt.slice(0, 40), icon: o.icon || ((txt.match(EMOJI) || [""])[0]), away });
+        // (its pieces are apart on the screen, by their own margins: glued together they read "THE NOSH PIT0.3 mi")
+        const bits = [], W = document.createTreeWalker(o.el, NodeFilter.SHOW_TEXT); for (let n; (n = W.nextNode());) bits.push(n.data);
+        const txt = bits.join(" ").replace(/\s+/g, " ").replace(/ ([,.:!?)\/])/g, "$1").trim(), icon = o.icon || ((txt.match(EMOJI) || [""])[0]);
+        out.push({ id: o.el.dataset.obj, label: o.label || (icon && txt.startsWith(icon) ? txt.slice(icon.length).trim() : txt).slice(0, 40), icon, away });
     }
     return out;
 }
