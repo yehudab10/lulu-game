@@ -73,6 +73,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
     as lamp posts do (`casino/building.js`; check in `casino`).
 45. **Nobody ever saw Avigail at her own door.** The hall behind it is a solid box, and its front stood in the open doorway with Avigail behind: only her hand came
     through, and her picture beside her words was a dark square. The hall is drawn from inside now and she stands in it (`cameos/avigail.js`; check in `cameos`).
+46. In the Story Trip, when Heshy or Avigail flags her down, an upright phone showed the end of her car and nobody. Both are in the picture now
+    (`journey/story.js`; check in `journey`).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

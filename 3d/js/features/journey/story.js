@@ -150,9 +150,11 @@ registerState("storyTalk", {
         if (talk.person) {
             // a side shot from the road framing Lulu and whoever's on the shoulder
             const p = talk.person.obj.position;
-            const mx = (car.pos.x + p.x) / 2, mz = (car.pos.z + p.z) / 2, D = portrait ? 14 : 8;
-            talk.from.set(mx + lx * D - fx * 2.5, 2.6, mz + lz * D - fz * 2.5);
-            talk.look.set(mx, 1.2, mz);
+            const mx = (car.pos.x + p.x) / 2, mz = (car.pos.z + p.z) / 2, D = 8;
+            // (upright the picture is narrower than the way from her to them: from the side it showed the end of a car and nobody. On the line
+            //  through both of them, from behind her car, both are in it)
+            if (portrait) { const dx = p.x - car.pos.x, dz = p.z - car.pos.z, l = Math.hypot(dx, dz) || 1; talk.from.set(car.pos.x - dx / l * 6.4, 3.9, car.pos.z - dz / l * 6.4); talk.look.set(mx, 0.7, mz); }
+            else { talk.from.set(mx + lx * D - fx * 2.5, 2.6, mz + lz * D - fz * 2.5); talk.look.set(mx, 1.2, mz); }
         } else {
             // close on Lulu in the driver's seat (she sits on the left), phone to her ear
             const D = portrait ? 5 : 3.2;
@@ -164,6 +166,8 @@ registerState("storyTalk", {
     },
 });
 
+/** (tests) who stands on the shoulder now. */
+export const talkPerson = () => (talk.person ? talk.person.obj : null);
 /** In-person scenes: Heshy / Avigail (+ her smoking car) are waiting on the shoulder where Lulu stops. */
 function meet() {
     const id = STOPS[talk.i].id, key = IN_PERSON[id];

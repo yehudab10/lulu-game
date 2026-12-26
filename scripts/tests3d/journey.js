@@ -37,6 +37,11 @@ module.exports = {
       await t.until(`document.getElementById("dialog").classList.contains("open")`, `${label} dialogue opens`);
       await t.frames(20);
       if (re) t.check(`${label} interlude line`, await t.L(`${re}.test(document.querySelector("#dialog .text").textContent)`));
+      if (label === "heshy") {          // on an upright phone both of them are in the picture (it was half a car and nobody)
+        const size = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(50);
+        const at = await t.L(`import("./js/features/journey/story.js").then(m => { const c = __lulu3d.ctx, o = m.talkPerson(); if (!o) return null; return [o.position, c.car.pos].map(p => { const v = p.clone(); v.y = 1.1; v.project(c.camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }); })`);
+        t.check(`upright, Heshy and her car are both in the picture (${JSON.stringify(at)})`, !!at && at.every(q => Math.abs(q[0]) < 0.85 && q[1] < 0.95 && q[1] > -0.8)); await t.page.setViewportSize(size); await t.frames(20);
+      }
       await shot(`interlude-${label}`);
       for (let k = 0; k < 24 && await t.L(`__lulu3d.state`) === "storyTalk"; k++) { await t.tap(0); await t.frames(3); }
       return t.check(`back on the road after the ${label} interlude`, await t.L(`__lulu3d.state`) === "playing");
