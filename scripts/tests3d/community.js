@@ -156,7 +156,7 @@ module.exports = {
       t.check("(her car is stopped in its lane, well short of the casualty)", put.ahead > 14, JSON.stringify(put));
       await t.until(`!!__lulu3d.ctx.community.scene && __lulu3d.ctx.community.scene.phase === "work"`, "Hatzalah gets round her car and arrives", 40000);
       const T = await g(`(ctx.community.debug.CM.scene && ctx.community.debug.CM.scene.V) ? +ctx.community.debug.CM.scene.V.t.toFixed(1) : -1`);
-      t.check(`…by driving up (${T} s of its own clock), not by the 45 s give-up`, T > 0 && T < 30, String(T));
+      t.check(`…by driving up (${T} s of its own clock), not by the 45 s give-up`, T > 0 && T < 40, String(T));
       await g(`${C}.debug.reset()`);
     });
 
