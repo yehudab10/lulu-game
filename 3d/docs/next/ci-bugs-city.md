@@ -130,7 +130,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **Only a controller** (a pretend one; walking, ✋, answers, ☰, phone) through about 60 rooms with the rich save: she never got stuck.
 - `drluluhands` is red now and then on main since December 26: a joiner's town is left and entered again when the host sits at an exit that town doesn't have. The host in the test uses such a number; hunter 6 knows.
 - A phone that blocks storage altogether: the game starts, she walks, no error (nothing is kept, of course).
-- Tests that were red in the night run and aren't bugs: `ruckusfly` (starting a food fight is a crime, an officer came and took her in: the test now keeps the officers off), `artblock` (the notice boards on the pavement are solid now and come a moment later), `ilshops` (the page never reloaded: GitHub's browser lost its place), `gfx` (green alone).
+- Tests that were red in the night run and aren't bugs: `ruckusfly` (starting a food fight is a crime, an officer came and took her in: the test now keeps the officers off), `artblock` (the notice boards on the pavement are solid now and come a moment later), `ilshops` (the page never reloaded: GitHub's browser lost its place), `gfx` (green alone), `computermake` (the pretend writer was done before the slow machine had her up from the computer: it waits for her now), `qtrainleaks` (it doesn't hang, it was too long: a smaller picture, half the time, the same things counted).
 
 ## Every feature
 
