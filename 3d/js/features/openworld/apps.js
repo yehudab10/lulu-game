@@ -27,7 +27,7 @@ function resultsHtml() {
     const G = E.GAMES[g.k], medal = ["🏆", "🥈", "🥉"];
     const best = g.k === "pin" && g.ps.length === 1 ? (CL.newBest ? `<p class="lp-note">⭐ New best to ${esc(g.pin.name)}!${CL.lastBest ? ` (was ${fmtRace(CL.lastBest)})` : ""}</p>` : CL.lastBest ? `<p class="lp-note">Your best: ${fmtRace(CL.lastBest)}</p>` : "") : "";
     return `<div class="lp-card ow-head"><span class="lp-av">${G.emoji}</span><span class="lp-tx"><b>${CL.lastTitle}</b><small>${esc(G.name)}${g.cut ? " · ended early" : ""}</small></span></div>${best}
-        <div class="ow-res">${CL.lastRows.map((r, i) => `<button class="btn lp-row${r.uid === E.me() ? " me" : ""}"><span class="rk">${medal[i] || i + 1}</span><span class="lp-tx"><b><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${r.hex};margin-right:6px"></i>${esc(r.name)}${r.uid === E.me() && r.uid !== "me" ? " (you)" : ""}</b><small>${esc(r.val)}</small></span></button>`).join("")}</div>
+        <div class="ow-res">${CL.lastRows.map((r, i) => `<button class="btn lp-row${r.uid === E.me() ? " me" : ""}"><span class="rk">${r.val === "DNF" || r.n === 0 ? "–" : medal[i] || i + 1}</span><span class="lp-tx"><b><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${r.hex};margin-right:6px"></i>${esc(r.name)}${r.uid === E.me() && r.uid !== "me" ? " (you)" : ""}</b><small>${esc(r.val)}</small></span></button>`).join("")}</div>
         ${row("owRematch", "🔁", "Rematch", `Play ${esc(G.name)} again, from here`)}
         ${E.canGoBack() ? row("owGoBack", "↩️", "Back where I was", "Before the game lined you up here") : ""}
         ${row("owDone", "🌍", "Back to driving around", "Closes the phone")}`;
