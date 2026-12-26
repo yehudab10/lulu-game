@@ -91,6 +91,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 61. Baking in her own shop went on by the real clock while the game was paused (☰, or a phone call: she came back to a one-star bake), and taps behind the menu counted → the oven waits with her. Check in `playershops`.
 62. The job at the cinema: a phone call while she threads the film threw her out of the booth, and a quarter of the shift's pay was gone → only the time she plays counts. Check in `cinemajob`.
 63. The pose job in Times Square: a touch on ☰ (or on "Keep playing") during "three, two, one" struck the pose, a spoiled picture → only touches on the picture count. Check in `timessqhustle`.
+64. From the helicopter over Manhattan the tunnels' roads lay on the river, dark, out to the haze (seen by hunter 5) → the river is whole from the air. Check in `choppercloud` reads the picture.
 
 ## Seen, not fixed
 
@@ -190,7 +191,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | cardoors | only the general passes above |  |
 | cars | only the general passes above |  |
 | casino | talks through the lens, reload in the middle | 31 |
-| chopper | only the general passes above |  |
+| chopper | the flight into Manhattan | 64 |
 | clothes | only the general passes above |  |
 | coach | only the general passes above |  |
 | community | only the general passes above |  |

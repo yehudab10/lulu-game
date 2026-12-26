@@ -9,7 +9,7 @@ import { ctx } from "../../core/ctx.js";
 import { Bag, rng } from "../works/parts.js";
 import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 import { disposeObj } from "../decor/props.js";
-import { ORIGIN } from "../manhattan/data.js";
+import { ORIGIN, GRID } from "../manhattan/data.js";
 
 export const HARBOR = { west: -296, south: -410, near: 120, lift: 0.4, tubes: { a: { x: -160, z: -340 }, b: { x: -290, z: 130 } }, pad: [-274, -178, 17] };
 const H = HARBOR, C = { grass: "#86AF5C", grass2: "#77A150", path: "#D9C39B", brick: "#B98468", quay: "#8F8B84", line: "#FFF6DC", sand: "#E6D3A1", blue: "#3F7FB5", green: "#3E8E6B", red: "#C45A48" };
@@ -100,7 +100,7 @@ const far = (k, x, z) => { const [a, b, c, d] = PIECES[k]; return Math.hypot(Mat
 
 export function build() {
     drop(); const g = new THREE.Group(); g.name = "HarborPark"; g.position.set(ORIGIN.x, 0, ORIGIN.z); const k = park(), flats = k.f.build("HarborGround"), solid = k.b.build("HarborThings"); for (const m of solid.children) if (m.isMesh && m.material.name === "DecorSolid") m.material = leafy(); g.add(flats, solid); const cuts = [...cut(flats), ...cut(solid)]; g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = o.parent === flats || o === flats; } });
-    P = { g, flats, solid, cuts, sky: null, up: false, cols: [], trees: k.trees, hid: [] }; for (const [x, z, r] of k.cols) { const c = ctx.town.addCollider({ x: ORIGIN.x + x, z: ORIGIN.z + z, r, kind: "tree" }); if (c) P.cols.push(c); } g.visible = false; ctx.scene.add(g); return P;
+    P = { g, flats, solid, cuts, sky: null, up: false, cols: [], over: [], trees: k.trees, hid: [] }; for (const [x, z, r] of k.cols) { const c = ctx.town.addCollider({ x: ORIGIN.x + x, z: ORIGIN.z + z, r, kind: "tree" }); if (c) P.cols.push(c); } g.visible = false; ctx.scene.add(g); return P;
 }
 /** The sky's own things: made the first time she is up there, kept while the town stands. */
 function lift(on) {
@@ -108,6 +108,10 @@ function lift(on) {
     if (on && !P.sky) {
         const s = P.sky = new THREE.Group(), b = new Bag(); s.name = "HarborSky"; mound(b, H.tubes.a.x, H.tubes.a.z, Math.PI, 46); mound(b, H.tubes.b.x, H.tubes.b.z, -Math.PI / 2, 26); b.box(52, 0.9, 62, C.quay, H.west - 24, 0.1, H.tubes.b.z); b.box(46, 0.3, 56, C.grass, H.west - 24, 0.55, H.tubes.b.z); s.add(b.build("HarborMounds")); s.add(P.shore = shore()); s.add(P.glow = glows(LAMPS));
         const w = ctx.town.built && ctx.town.built.waters && ctx.town.built.waters[0]; if (w) for (const [x0, z0, x1, z1] of [[330, H.south, 1900, 1500], [603, -1780, 1900, H.south]]) { const q = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), uv = q.attributes.uv, gp = w.geometry.parameters; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / gp.width, uv.getY(i) * (z1 - z0) / gp.height); const m = new THREE.Mesh(q, w.material); m.position.set((x0 + x1) / 2, H.lift + 0.02, (z0 + z1) / 2); m.name = "HarborWater"; m.userData.shared = true; s.add(m); }
+        // the tunnels' roads lay on the river out to the haze: asphalt is painted with a depth bias (-4 for its lines), stronger than the 40 cm the water is lifted. So: the same water once more over the two, with that bias
+        const W = (ctx.town.built && ctx.town.built.waters) || [], wa = W[0], wb = W[1], over = (o, x0, z0, x1, z1) => { if (!o) return; const B = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position), q = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), p = q.attributes.position; for (let i = 0; i < 4; i++) q.attributes.uv.setXY(i, (p.getX(i) - B.min.x) / (B.max.x - B.min.x), (B.max.z - p.getZ(i)) / (B.max.z - B.min.z));
+            const mt = o.material.clone(); mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -4; const m = new THREE.Mesh(q, mt); m.position.y = H.lift + 0.03; m.name = "HarborOver"; m.userData.shared = true; P.over.push(m); s.add(m); }, ta = GRID.tunnels.a, tb = GRID.tunnels.b;
+        over(wa, ta.c - 14, ta.from - 60, ta.c + 14, H.south); over(wb, tb.from - 60, tb.c - 14, H.west - 52, tb.c + 14);
         P.g.add(s);
     }
     if (P.sky) P.sky.visible = on;
@@ -119,5 +123,5 @@ export function tick(me) {
     if (up && P.shore && ctx.scene.fog) { const n = ctx.atmos ? ctx.atmos.night || 0 : 0; P.shore.material.color.copy(ctx.scene.fog.color).lerp(_c.set("#6F8CB0"), 0.3 * (1 - n)).multiplyScalar(1 - n * 0.2); P.glow.material.opacity = Math.max(0, n - 0.15); P.glow.visible = n > 0.2; }
 }
 export function drop() {
-    if (!P) return; if (P.up) lift(false); for (const c of P.cols) c.r = 0; P.g.traverse(o => { if (o.userData.shared) o.geometry.dispose(); }); if (P.shore) for (const o of [P.shore, P.glow]) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } disposeObj(P.g); P = null;
+    if (!P) return; if (P.up) lift(false); for (const c of P.cols) c.r = 0; P.g.traverse(o => { if (o.userData.shared) o.geometry.dispose(); }); for (const m of P.over) m.material.dispose(); if (P.shore) for (const o of [P.shore, P.glow]) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } disposeObj(P.g); P = null;
 }
