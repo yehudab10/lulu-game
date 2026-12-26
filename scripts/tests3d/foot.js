@@ -90,6 +90,10 @@ module.exports = {
     await t.frames(4);
     const pr0 = await t.L(`(document.querySelector("#slot-bottom .prompt") || {}).textContent || ""`);
     t.check("nothing to interact with → the hand button busks", !/TALK|PET|HAIL|BORROW|GET BACK|CARJACK|ENTER/.test(pr0), pr0);
+    // (once pressed, the offer's words go with its button: "✋ HAIL RIDE" stood there till the car had stopped, with no ✋ on a phone)
+    const spent = await t.L(`(async () => { const c = __lulu3d.ctx, F = c.foot.debug.F, h = () => (document.querySelector("#slot-bottom .prompt:not(.hidden)") || {}).textContent || "", fr = () => new Promise(r => requestAnimationFrame(r)); const car = { x: F.pos.x + 9, z: F.pos.z, speed: 3, kind: "sedan" }; c.traffic.cars.push(car);
+      __lulu3d.H.prompt("✋ HAIL RIDE"); const was = h(); F.hail = { c: car }; F.phase = "hail"; F.phaseT = 0; c.traffic.cars.splice(c.traffic.cars.indexOf(car), 1); const inc = c.traffic.cars.includes; c.traffic.cars.includes = x => x === car || inc.call(c.traffic.cars, x); for (let k = 0; k < 4; k++) await fr(); const now = h(), ph = F.phase; delete c.traffic.cars.includes; F.hail = null; F.phase = "walk"; return { was, now, ph }; })()`);
+    t.check("a ride hailed: its prompt is gone while it pulls over", /HAIL/.test(spent.was) && !/HAIL/.test(spent.now) && spent.ph === "hail", JSON.stringify(spent));
     for (let i = 0; i < 4; i++) { await t.game(`ctx.foot.debug.F.buskT = 0`); await t.tap(0); await t.frames(6); }
     t.check("busking: the crowd cheers (👏)", await t.L(`[...document.querySelectorAll("#footBubbles .fbub")].some(b => /👏/.test(b.textContent))`));
     t.check("busking pays no coins either", await wallet() === w0 && await F("coins") === fc0, `${w0} → ${await wallet()}`);

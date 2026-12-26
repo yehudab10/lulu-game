@@ -905,7 +905,8 @@ function footUpdate(dt, P) {
         if (!F) return;
         B.update(F, dt);
         if (!F) return;
-        if (F.phase === "walk") interact(P, dt);
+        if (F.phase === "walk") { F.offered = true; interact(P, dt); }
+        else if (F.offered) { F.offered = false; if (/^(hail|approach|enter|knock)$/.test(F.phase)) H.prompt(""); }          // (she's on her way to it: "✋ HAIL RIDE" stood there till the car had stopped, its button gone)
         if (!F) return;
         chatter(dt);
         arrivedOnFoot();
