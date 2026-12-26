@@ -96,6 +96,11 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 89 | Two friends run from the police and split up: with a shaky line the cops never picked one of them, and the one who was out of sight didn't get away | the count towards the split began again with every blink (`law/crew.js › hostTick`) | `partners` played with a line that drops every 11 s: 0 of 3, then 2 of 2 |
 | 90 | Dr. Lulu with a friend in her chair: "She left!" at every blink of the line, and there she sat | not hearing for half a second was leaving; now 4 s, as for the other two (`drlulu/pal.js`) | read; `drluluhands` green |
 | 91 | **Made by #79:** a warp to a friend in a town that stands at no real exit (only tests make those) left her on the road | the check asked for "not the same exit", now for "the same exit, whole laps apart" (`openworld/index.js › lapsOff`) | `drluluhands` (0 of 3, then 4 of 4) |
+| 92 | A job for two: the driver's line blinks once, and whoever rides along is paid nothing more until the job ends | "the group was left" was read out of every `party:status` without `want`, and a line that goes or comes back says only `connected` (`hustle/together.js`) | `friendsjobs` with the leader's line dropping every 11 s (5 red, then green) |
+| 93 | The leader's line blinks: the open "job for two" offer is gone for everybody, and joining it did nothing | the same mistake (`friends/missions.js`); an offer of somebody who doesn't lead any more is dropped | `missionsagain` (red, then green) |
+| 94 | A ➕ asked for in the group was forgotten when the line blinked | the same mistake (`friends/index.js`) | `missionsagain` (red, then green) |
+| 95 | With friends Lulu's chatter should be "quiet"; it was back on "normal" half a second after joining, always | the same mistake (`calm/index.js`) | `missionsagain` (red, then green) |
+| 96 | Partners in crime: my partner's line blinks and the police "lose" me though they still see her; the two were then never split | what she last said was thrown away at once, not after the six seconds meant (`law/crew.js › statusOf`) | `partners` with the leader's line dropping every 11 s (red 3 of 3, then green 2 of 2) |
 
 ## Tests
 

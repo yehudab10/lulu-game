@@ -92,10 +92,12 @@ on("party:bc", ({ k, a, p: from }) => {
     const mem = ins.filter(u => typeof u === "string").slice(0, 8);
     begin(n, id, mem, seed >>> 0, typeof by === "string" && mem.includes(by) ? by : null);
 });
-on("party:status", e => { if (!(e && e.want)) { O.id = ""; started.clear(); const p = P(); if (p && p.setX) p.setX("gm", null); } });
+// (left, or into another group: a blink of the line says { connected } only, and called the open offer off)
+on("party:status", e => { if (e && e.want !== undefined) { O.id = ""; started.clear(); const p = P(); if (p && p.setX) p.setX("gm", null); } });
 setInterval(() => {
     const p = P();
-    if (!p || !p.active || !p.isHost || !O.id) return;
+    if (!p || !p.active || !O.id) return;
+    if (!p.isHost) { O.id = ""; publish(); return; }          // (somebody else leads by now: it would have started by itself much later, had she led again)
     if (!roaming() || !p.members().includes(O.by)) { O.id = ""; publish(); return; }          // (whoever asked is gone: nobody starts a job without her)
     if (p.clock() > O.until) startNow();                      // the window closed: whoever's in, plays
 }, 500);
