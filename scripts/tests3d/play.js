@@ -233,6 +233,10 @@ module.exports = {
         await G(`(() => { const s = ctx.play.photo.state, o = ctx.foot.obj; s.t = 2; s.yaw = o.rotation.y + 0.4; s.pitch = 0.15; s.dist = 3.4; s.rise = 0; })()`);
         await t.frames(12);
         await t.shot("photo-foot-dance");
+        // (nobody looks up under her skirt: pulled all the way down and in, on the street and on something high)
+        const low = up => G(`(() => { const s = ctx.play.photo.state, o = ctx.foot.obj; s.t = 2; s.target.set(o.position.x, o.position.y + ${up} + 1, o.position.z); s.pitch = -0.12; s.dist = 1.6; s.rise = -0.8; })()`).then(() => t.frames(6)).then(() => G(`ctx.camera.position.y - (ctx.play.photo.state.target.y - 1)`));
+        const lows = [await low(0), await low(6)];
+        t.check("the lens never sinks below the hem of her skirt, not on a terrace either", lows.every(v => v > 0.4), lows.join(" / "));
         await t.tap(1);
         t.check("○ goes straight back to the walk", await G(`ctx.state === "footRun" && ctx.foot.phase === "walk" && !ctx.paused`));
         t.check("…exactly where she stood", await G(`ctx.foot.obj.position.toArray()`).then(p => p.every((v, i) => Math.abs(v - fp0[i]) < 1e-9)));

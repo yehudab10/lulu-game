@@ -18,6 +18,7 @@ css("bunker-scope", `
 #bkScope p { position: absolute; left: 50%; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 6vh); transform: translateX(-50%); margin: 0; width: max-content; max-width: min(620px, 84vw); padding: 9px 18px; border-radius: 16px; background: rgba(255,248,238,.96); color: var(--ink); font: 700 17px/1.3 var(--font); text-align: center; opacity: 0; transition: opacity .3s; }
 #bkScope p.on { opacity: 1; }
 @media (max-aspect-ratio: 1/1) { #bkScope p { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 24vh); font-size: 16px; } }
+@media (min-aspect-ratio: 1/1) { body.touch #bkScope p { max-width: calc(100vw - 2 * (180px + env(safe-area-inset-left))); font-size: 16px; } }      /* (between the stick and DONE: it lay on both) */
 #bkScope.slit svg { display: none; }
 #bkScope.slit i { width: 100%; height: 100%; left: 0; top: 0; transform: none; background: linear-gradient(#0d0a09 calc(50% - var(--r) * .55vmin), #3a302b calc(50% - var(--r) * .55vmin + 6px), transparent calc(50% - var(--r) * .55vmin + 10px), transparent calc(50% + var(--r) * .4vmin), #8C8674 calc(50% + var(--r) * .4vmin + 2px), #171311 calc(50% + var(--r) * .4vmin + 26px)); }
 body.tv #bkScope p { font-size: 28px; max-width: 60vw; }

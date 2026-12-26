@@ -628,6 +628,7 @@ function trafficClip(p, dx, dy, dz, D) {
         const o = c.obj, sp = c.spec;      // (the boxes: core/bigthings.js lineBox)
         if (!o || !sp || !o.parent || !o.visible) continue;
         const cx = o.position.x - p.x, cz = o.position.z - p.z, reach = D + sp.len * 0.5 + 1;
+        if (cx * cx + cz * cz < 1) continue;      // (her other car, left on the very spot a new run starts from: not behind her, and the lens sat in her hair for the countdown)
         if (cx * cx + cz * cz > reach * reach) continue;
         const hit = lineBox(p, dx, dz, D, o.position.x, o.position.z, Number.isFinite(c.h) ? c.h : o.rotation.y, sp.len * 0.5 + 0.35, (sp.halfW || 1) + 0.35);
         if (!hit) continue;

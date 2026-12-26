@@ -25,6 +25,8 @@ module.exports = {
     if (!await t.until(`window.__mhIn === true`, "in Manhattan", 120000)) { t.check("entered", false, JSON.stringify(await g(`ctx.town.far && ctx.town.far()`))); return; }
     const F = await g(`({ far: ctx.town.far(), in: ctx.manhattan.in(), id: ctx.town.id, street: ctx.town.street, v: Math.round(ctx.car.speed), road: ctx.world.road === ctx.world.highway })`);
     t.check("built ahead in slices, entered at the tunnel with her speed; the town's road under her", F.in && !F.road && F.v >= 10, JSON.stringify(F));
+    const bd = await g(`(() => { const all = [], bad = []; ctx.scene.traverse(o => { if (o.name === "MhBoard") { all.push(1); if (!o.material.readsBoth) bad.push(1); } }); return { all: all.length, bad: bad.length }; })()`);
+    t.check("the boards in the tunnel and on the streets read right from both sides (TIMIL DEEPS)", bd.all > 4 && !bd.bad, JSON.stringify(bd));
     const S = await g(`(() => { const sp = ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T && ctx.town.debug.S.T.spots || {}, bad = [];
       for (const P of ctx.manhattan.plots()) { const L = ctx.manhattan.debug.LOTS.find(l => l.id === P.id); if (!L.spot) continue; const s = sp[L.spot];
         if (!s) { bad.push(P.id + ": no spot"); continue; } const ex = Math.abs(s.rot % Math.PI) > 1 ? [s.d, s.w] : [s.w, s.d];

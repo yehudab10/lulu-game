@@ -1,5 +1,6 @@
 // features/broadway/kit.js — the carpentry: Bag = many boxes / cylinders / balls in their own colours, one draw. painted() = a canvas flat.
 import * as THREE from "three";
+import { readBoth } from "../../core/twoway.js";
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color(), _v = new THREE.Vector3(), _n3 = new THREE.Matrix3();
 export class Bag {
@@ -36,6 +37,7 @@ export function painted(own, w, h, draw, { px = 512, cut = false, lit = true, do
     const t = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const o = { map: t, side: double ? THREE.DoubleSide : THREE.FrontSide }; if (cut) o.alphaTest = 0.5;
     const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), own(lit ? new THREE.MeshStandardMaterial(Object.assign(o, { roughness: 0.95 })) : new THREE.MeshBasicMaterial(Object.assign(o, { toneMapped: false }))));
+    if (double && !cut) readBoth(m.material);      // (a card with words is read from behind the ropes too)
     m.userData.keepClear = true; return m;
 }
 /** A soft round light picture (glows, the pool of the follow spot). */

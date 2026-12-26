@@ -212,7 +212,8 @@ async function trial(f, data) {
     if (tier || voice) {
         const lw = voice ? person(voice.key, null, "npcMan") : tier.free ? person("lawAbba", null, "npcMan") : person("lawLawyer", tier.colors || null, "npcMan");
         const [x, y, z, r] = POS.lawyer;
-        lw.obj.position.set(x, y, z); lw.obj.rotation.y = r;
+        const abba = voice ? voice.key === "lawAbba" : tier.free;
+        lw.obj.position.set(x, y, z + (abba ? 0.3 : 0)); lw.obj.rotation.y = r;       // (Abba a step back: his stomach stood through the front of the lectern)
         C.set.add(lw.obj);
         C.lawyer = lw;
     }

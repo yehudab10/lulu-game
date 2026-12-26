@@ -35,6 +35,7 @@ import { icon } from "../../core/icons.js";
 import * as L from "./lines.js";
 import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble, HUSH as SAY_HUSH, clearFor } from "./bubbles.js";
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
+import { openAt, nextOpen } from "../storefronts/hours.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
 import { lungeTick, lungeClear, seeStars } from "./lunge.js";
@@ -1473,9 +1474,14 @@ function footCamera(dt) {
 // (the free camera stays on her side of a wall: jump.js camClip — the colliders she walks into, a town's blocks)
 // (ci/sweep-camera: + the airport's terminal + tower boxes, as the chase cam has — on foot at the kerb the free camera only
 //  knew the terminal's collision circles)
+/** JFK's walls for the lens: the terminal + the tower (airport), the hotel's leaning glass front (hotel). */
+const airClip = (tgt, dx, dy, dz, D) => {
+    const a = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null, h = ctx.hotel && ctx.hotel.camClip ? ctx.hotel.camClip(tgt, dx, dy, dz, D) : null;
+    return a == null ? h : h == null ? a : Math.min(a, h);
+};
 const clipCam = (tgt, dx, dy, dz, D) => {
     if (!F) return D;
-    const r = camClip(F, tgt, dx, dy, dz, D), air = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null;
+    const r = camClip(F, tgt, dx, dy, dz, D), air = airClip(tgt, dx, dy, dz, D);
     // (a townsperson right in front of the lens near her counts like a wall: the camera comes in on her side — features/homes)
     let ppl = null;
     if (ctx.homes && ctx.homes.camBlock) { try { ppl = ctx.homes.camBlock(tgt, dx, dy, dz, D); } catch (e) { ppl = null; } }
@@ -2203,7 +2209,7 @@ function interactables() {
         const reg = ctx.interiors && ctx.interiors[dr.id];
         // (walking up to a door: its inside starts loading now, so the step through is short)
         if (reg && reg.warm && Math.hypot(dr.x - p.x, dr.z - p.z) < 22) reg.warm();
-        consider("enter", dr, reg ? `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}` : "🔔 KNOCK", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
+        consider("enter", dr, reg ? doorLabel(dr) : "🔔 KNOCK", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
     }
     if (F.booth) consider("disguise", F.booth, "🥸 DUCK IN — change your look", F.booth.fx, F.booth.fz, 2.2);
     for (const pc of F.parked) {
@@ -2302,7 +2308,7 @@ function doorAhead() {
         const r = doorReach(at, sp.door === true ? null : sp.door, p);
         look(r.x, r.z, sp.r || 2.0, lbl, at.x, at.z);
     }
-    for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}`);
+    for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, doorLabel(dr));
     return best;
 }
 
@@ -2500,8 +2506,14 @@ function doorNo(door) {
     return DOOR_NO[h % DOOR_NO.length];
 }
 // ── doors → the interiors feature ───────────────────────────────────────
+// (the bar and the cheder keep Shabbos and Yom Tov like every shop on the street: the jukebox played and the class sat on Shabbos)
+const RESTS = { bar: "0-6 0-24", school: "0-6 0-24" };
+const rests = door => !!RESTS[door.id] && !openAt(RESTS[door.id]);
+const doorName = door => L.FOOT_DOOR_NAME[door.id] || door.id.toUpperCase();
+const doorLabel = door => { if (!rests(door)) return `🚪 ENTER ${doorName(door)}`; const n = nextOpen(RESTS[door.id]); return `🕐 ${doorName(door)}: CLOSED${n ? " · " + n : ""}`; };
 function enterDoor(door) {
     const reg = ctx.interiors && ctx.interiors[door.id];
+    if (reg && rests(door)) { bubble(F.lulu.obj, pick(["Closed. The lights are off and somebody is having soup.", "Closed! The sign says so. I'll be back."]), 2.6); A.sfxBump(); return; }
     if (!reg) {
         bubble(new THREE.Vector3(door.x, 0.2, door.z), doorNo(door), 3, { own: true });   // (ci/freedom: a reason in the world, per door)
         bubble(F.lulu.obj, pick(["Closed?! On a TUESDAY?", "Ugh. Fine. NEXT.", "Who closes at noon?!"]), 1.8);
@@ -2823,7 +2835,7 @@ function hud() {
         if (!chaseEl) { chaseEl = document.createElement("div"); chaseEl.className = "foot-chase"; H.hudSlot("center").appendChild(chaseEl); H.objective(chaseEl, { prio: H.OBJ.chase, id: "footchase" }); }
         const gp = clamp(ch.dist / 32, 0, 1);
         const col = gp > 0.6 ? "#7CFC4F" : gp > 0.3 ? "#FFD740" : "#FF5252";
-        chaseEl.innerHTML = `🚨 COP CHASING — RUN! ⚡ <small>${glyph("boost")} sprint</small><div class="meter"><i style="width:${(gp * 100).toFixed(0)}%;background:${col}"></i></div>${chaseLine(ch)}`;
+        chaseEl.innerHTML = `🚨 COP CHASING — RUN! ⚡ <small>${input.device === "touch" ? "stick all the way" : `${glyph("boost")} sprint`}</small><div class="meter"><i style="width:${(gp * 100).toFixed(0)}%;background:${col}"></i></div>${chaseLine(ch)}`;
     } else if (chaseEl) { chaseEl.remove(); chaseEl = null; }
 }
 
@@ -2836,7 +2848,7 @@ const carProbe = { s: 0 };
 const homeStreet = () => ctx.state === "playing" && !ctx.world.district && ctx.world.road === ctx.world.highway && ctx.car.s >= 0 && ctx.car.s < 160;     // (not the scripted pull-out: its own shot)
 const carClipFn = (tgt, dx, dy, dz, D) => {
     // (ci/airport-polish: and the airport's buildings — ctx.airport.camClip: the terminal + the tower; null away from it)
-    const air = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null;
+    const air = airClip(tgt, dx, dy, dz, D);
     // (ci/sweep-camera: and a rest area's lot — its buildings are solid; backed into one, the chase cam showed one flat white)
     if (!(ctx.town && ctx.town.active) && !homeStreet() && !(ctx.exits && ctx.exits.inside)) return air;
     carProbe.s = ctx.car.s; const r = camClip(carProbe, tgt, dx, dy, dz, D);

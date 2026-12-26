@@ -157,6 +157,13 @@ module.exports = {
       await t.frames(6);
       t.check("prompt offers 🚪 ENTER BAR", await t.L(`/ENTER BAR/.test((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`));
       await t.shot("bar-door");
+      // (Shabbos: the bar keeps it like every shop on the street, the sign says until when, a tap doesn't let her in)
+      const cal = iso => t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate(${JSON.stringify(iso)}), true))`);
+      const says = () => t.L(`(document.querySelector("#slot-bottom .prompt") || {}).textContent || ""`);
+      await cal("2026-11-21T11:00:00"); await t.frames(6);
+      const shut = await says(); await t.tap(0); await t.frames(40);
+      t.check("on Shabbos the bar is closed and says when it opens", /BAR: CLOSED · opens after Shabbos/.test(shut) && await t.L(`window.__inside === 0`) && await t.game(`ctx.foot.phase === "walk"`), shut);
+      await cal("2026-11-16T12:00:00"); await t.frames(6);      // (not null: on a real Saturday that is Shabbos again)
       await t.tap(0);
       await t.frames(40);
       t.check("✕ walks in and calls ctx.interiors.bar.enter()", await t.L(`window.__inside === 1`));

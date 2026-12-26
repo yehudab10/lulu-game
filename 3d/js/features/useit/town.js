@@ -41,22 +41,23 @@ function atmSpot() {
 // The machine stands on the bank's porch, behind the row of circles along the block's front line: 3 m was as near as anybody could get, so
 // neither the ATM nor its service hatch (robbery/atm.js) was ever in reach. Like the half-court (play.js › openGap): that line is open right in
 // front of the machine, the porch on either side and the wall behind stay shut, and the three steps up are steps. (model metres of the bank)
-const PORCH = { x0: 4.5, x1: 7.35, back: 6.95, line: 9.6, col: [4.8, 9.0, 0.42], T: null, len: 0 };
+const PORCH = { x0: 4.5, x1: 7.35, back: 6.95, line: 9.6, col: [4.8, 9.0, 0.42] };
+const OPENED = new WeakMap();      // town → how many colliders it had when it was gone through (weak: a town she left isn't held here, all ~40 MB of it)
 const stepAt = (mx, mz) => (mx > 4 && mx < 6.85 && mz > 6.8 && mz < 10.25 ? (mz < 8.2 ? 0.67 : mz < 9 ? 0.43 : 0.21) : 0);
 /** World (x, z) → the bank's model frame (the inverse of modelPt). */
 const bankLocal = (sp, x, z) => { const c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = x - sp.cx, dz = z - sp.cz; return { x: dx * c - dz * s, z: dx * s + dz * c }; };
 const bankHere = () => { const sp = ctx.town && ctx.town.active && ctx.town.spot && models.heist_bank ? ctx.town.spot("bank") : null; return sp && sp.cx != null ? sp : null; };
 function openPorch() {
     const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
-    if (!T || !T.colliders || (PORCH.T === T && PORCH.len === T.colliders.length)) return;
+    if (!T || !T.colliders || OPENED.get(T) === T.colliders.length) return;
     const sp = bankHere(); if (!sp) return;
-    if (PORCH.T !== T) {
+    if (!OPENED.has(T)) {
         const put = (x, z, r) => { const w = modelPt(sp, x, z); T.addCollider({ x: w.x, z: w.z, r, kind: "house", useitFence: true }); };
         for (let z = PORCH.back; z <= PORCH.line; z += 0.6) { put(PORCH.x0, z, 0.35); put(PORCH.x1, z, 0.35); }
         for (let x = PORCH.x0; x <= PORCH.x1; x += 0.6) put(x, PORCH.back, 0.35);
         put(...PORCH.col); put(ATM.x, ATM.z - 0.05, 0.45);
     }
-    PORCH.T = T; PORCH.len = T.colliders.length;
+    OPENED.set(T, T.colliders.length);
     for (const k of T.colliders) { if (k.useitFence || k.off || k.kind !== "house" || k.r > 2) continue; const q = bankLocal(sp, k.x, k.z); if (q.x > 4.2 && q.x < 7.6 && q.z > 8.4 && q.z < 11.5) k.off = true; }
 }
 hook("prerender", () => { if (inTown()) openPorch(); });

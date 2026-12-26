@@ -278,6 +278,8 @@ module.exports = {
       await t.frames(10);
       const l = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
       t.check(`✋ at the door: GO INTO DOVID & BUBBE'S (${l})`, /DOVID/.test(l));
+      await g(`(${D}.A.force.open = false, true)`); await t.frames(4); const lc = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
+      t.check(`✋ …and while it's shut it says so, not GO INTO (${lc})`, /DOVID.*CLOSED · opens/.test(lc)); await g(`(${D}.A.force.open = true, true)`); await t.frames(4);
       await t.shot("door");
       await t.tap(0);
       t.check("…and in she goes", await t.until(inArcade, "in through the door", 60000));
