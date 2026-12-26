@@ -50,9 +50,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - Speech bubbles of two passers-by can lie on each other for a second on a busy sidewalk (plaza, boardwalk).
 - Midwood walked at 180 random spots of its streets on a phone held upright: the camera never sat behind a wall (the back yards behind the houses can't be walked into).
 - A table at a family's supper sometimes shows a slab of floor over it in the test machine's software graphics (a corner of the floor exactly level with the lens). Real graphics chips cut that off cleanly; nobody can know from here without a phone.
-- How 24, 25, 28 and 30 were found: in ~97 rooms, on low and on high pictures, a ray down from everybody's hips and feet (is there a seat, a floor; is somebody inside a thing), the same for the people met at up to 60 spots each on the streets of Midwood, Lakewood, Coney and Manhattan (nothing), every seat she can take, and 85 conversations looked at through the lens on an upright phone (can both be seen).
-- Reloading the page in the middle of a feature: 45 moments in 22 stories. No coin lost or paid twice, she walks again each time.
-- Prices on answers against what leaves or enters her wallet: 80 stories so far, every price was the price.
+- How 24, 25, 28 and 30 were found, in up to 97 rooms (about 20 need a story running and were not entered): a ray down from everybody's hips and feet, on low pictures; is somebody inside a thing, on low and on high; the feet of the people met at up to 60 spots each on the streets of Midwood, Lakewood, Coney and Manhattan (nothing). In the oldest rooms (the bar, the school, the hospital, the bank, the courthouse, the market) the ray found no floor at all, so nothing is known about them from it. Conversations through the lens on an upright phone: 138, in all rooms but the last few. Her own seats: still being measured.
+- Reloading the page in the middle of a feature: 56 moments in 28 stories. No coin lost or paid twice, she walks again each time. (Three times +25 after PLAY: the first day's bonus she hadn't had yet.)
+- Prices on answers against what leaves or enters her wallet: 91 stories so far, but only 116 answers with a number in them were ever pressed. What didn't match was looked at by hand: menus paid together at the end, half down, too poor to buy. No wrong price among them.
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
 
 ## Every feature
