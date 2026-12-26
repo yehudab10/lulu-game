@@ -44,6 +44,12 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 30. **Bar stools** (the hotel's, the bowling alley's): she sat with her lap through the top. **The yacht's bed and both its sofas' end seats** threw her off after a blink (a long thing only let go if its middle was near). In the prison's visiting room the ✋ was for the agent's own chair, with him in it: gone, and no seat offers itself any more while somebody sits there. **The pool's loungers**: her feet came out underneath (`seats`).
 31. **The casino's host** turned see-through while he was the one talking to her at the private table.
 
+32. **Shut on Yom Tov, but the door said Shabbos.** On a weekday Yom Tov (Pesach, a Tuesday) some 35 shut doors, signs and people said "Closed for Shabbos". Now they say Yom Tov, and Yom Kippur on Yom Kippur (`seasons/restword.js`; Israel already had its own). Check in `seasons`.
+33. **"Opens tomorrow" on the first day of a two-day Yom Tov.** It doesn't open tomorrow. The door now names the first real day; a day-and-night shop says "opens after Yom Tov". Check in `storefronts`.
+34. **The Sunday farmers' market stood on a Yom Tov Sunday.** It rests now. (No check of its own: only read and changed.)
+35. **Coney's gulls and ship ran a thousand times too fast.** The clock counts milliseconds and was read as seconds: 18 of 22 gulls changed their post within 1.2 seconds, the ship crossed the horizon in about a second. Now 1 of 22, and the ship takes its 20 minutes. Check in `coneylife`.
+36. **At JFK with friends, the planes had the same mistake with the party's clock.** Found by reading and shown with a made-up party clock, not with two real players. Check in `airport`.
+
 ## Seen, not fixed
 
 - How the last two passes work: `cut` = every test file of the area plays its feature, and at three to five points in the middle she is taken home: can she walk, is anything left on the screen, did anything throw. `fidget` = the same files while the game is paused, the phone comes out and goes away and the screen is turned at random moments: their own checks must hold.
@@ -55,6 +61,9 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - Prices on answers against what leaves or enters her wallet: 91 stories so far, but only 116 answers with a number in them were ever pressed. What didn't match was looked at by hand: menus paid together at the end, half down, too poor to buy. No wrong price among them.
 - Every ✋ in 96 rooms pressed once (640 presses): each one answers. The way it was measured misses about one silent ✋ in seven. Not in it: the rooms that need a story running, and the prison camp.
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
+- City Hall, the DMV and the courthouse work on Shabbos and Yom Tov. No document says they shouldn't, so it is left as it is: the owner's word.
+- Read for the whole game, nothing wrong: every event somebody waits for has a sender and brings what the listener needs; every badge counts something that is really counted; every button drawn is wired; every place a map button names exists.
+- Every ✋ on the streets of Midwood, Lakewood and Manhattan (Midwood's and Lakewood's 185 shop doors one by one, on a Tuesday): each one answers. Not done this way: Coney, Tel Aviv, Jerusalem.
 
 ## Every feature
 
