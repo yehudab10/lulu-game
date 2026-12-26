@@ -93,6 +93,11 @@ async function body(t) {
   const txt = await t.L(`(document.querySelector(".ipo-ph") || {}).textContent || ""`);
   t.check(`📱 › 🔔 Going public: her listing + the board (${txt.slice(0, 90)}…)`, /KUGELZ/.test(txt) && /Players' shops/.test(txt));
   await pic("phone");
+  // the market's no comes in words (it was the relay's code: "No — branch.")
+  for (const k of [1, 2]) { await t.L(`(() => { const b = document.querySelector('.ipo-ph .ipo-mv[data-m="branch"]'); if (b) b.click(); return !!b; })()`); await t.frames(k === 1 ? 4 : 2); }
+  await t.until(`document.querySelector(".ipo-ph .sk-say")`, "an answer", 15000);
+  const no = await t.L(`(document.querySelector(".ipo-ph .sk-say") || {}).textContent || ""`);
+  t.check(`no second branch to announce: told so in words ("${no}")`, /announced/.test(no) && !/No —/.test(no), no);
   await g(`(ctx.phone.closePhone(), true)`);
   // a CROOKED listing on a second shop of hers (a new filing): the nephew's ×1.6, a rumour, a pump — the Commission knocks
   const REF2 = "lakewood:45:171";
