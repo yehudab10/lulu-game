@@ -63,6 +63,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 56 | Avigail's wedding, narrow phone: "(bestie seating)" ran under the pause button | on its own line (`foot/wedding.js`; by eye not yet) |
 | 57 | The board on her own hangar: the two lines were painted into each other | one under the other (`power/jetstand.js`; by eye) |
 | 58 | Chaverim at the roadside, upright phone: the man who fixes her car worked off the edge of the picture, she sat there alone | both in it (`community/help.js`; check in `calls`, red before) |
+| 59 | On foot with her own car right behind her, looking all the way up: the lens was inside the car, now and then a seat or a door filled the whole screen | the car isn't drawn while the lens is in it (`feel/lensincar.js`; check in `feel`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
