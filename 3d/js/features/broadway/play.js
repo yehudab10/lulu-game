@@ -23,6 +23,7 @@ body.bw-play { --bw-up: 78px; } body.bw-play.bw-pick { --bw-up: 148px; } body.bw
 /* (on the corner outside: ROLL and JUMP stayed under the three steps, and STOP lay under the track) */
 body.bw-play #tRoll, body.bw-play #tJump { display: none !important; } body.bw-play #tx_bwStop { position: fixed; left: auto; top: auto; right: calc(max(12px, env(safe-area-inset-right)) + 4px); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px); }
 @media (orientation: portrait) { body.bw-play #tx_bwStop { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 168px); } }
+/* (upright her jokes and her lines lay on WALK OFF) */ @media (orientation: portrait) { body.bw-play #tx_intUp { position: fixed; left: auto; bottom: auto; right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 68px); } }
 body.tv #bwTrack { height: 96px; } body.tv #bwKeys button { width: 84px; height: 84px; } body.tv #bwPick p { font-size: 28px; } body.tv #bwPick button { font-size: 25px; min-height: 84px; } body.tv #bwCheer { font-size: 64px; } body.tv.bw-play { --bw-up: 112px; } body.tv.bw-play.bw-pick { --bw-up: 210px; }
 `);
 const svg = s => `<svg viewBox="0 0 40 40" fill="none" stroke="#2B1B2E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;

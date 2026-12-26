@@ -79,6 +79,9 @@ export function rec(T, town, id) {
 }
 /** Bring a block's heat / patience and the case up to `now` (decay + refill by whole real days). Mutates. */
 export function settle(T, r, now) {
+    // (the phone's clock was put back: what lies ahead starts to cool from now, not from that day)
+    if (r) { if (r.heatAt > now) r.heatAt = now; if (r.patAt > now) r.patAt = now; }
+    if (T.caseAt > now) T.caseAt = now;
     if (r) {
         if (r.heat > 0 && r.heatAt) { const d = Math.floor((now - r.heatAt) / (TURF.heat.decayDays * DAY)); if (d > 0) { r.heat = Math.max(0, r.heat - d); r.heatAt += d * TURF.heat.decayDays * DAY; } }
         if (r.pat < 1 && r.patAt) { const d = (now - r.patAt) / DAY; if (d > 0) { r.pat = Math.min(1, r.pat + d * TURF.patience.refillDay); r.patAt = now; } }

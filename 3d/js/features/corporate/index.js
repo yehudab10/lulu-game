@@ -361,7 +361,7 @@ async function interview(rt, who, o, co) {
 function rCanJoin() {
     const s = CS(), held = Object.keys(s.roles);
     const p = s.past.corp;
-    if (p && p.firedAt && now() - p.firedAt < 7 * 86400000) return "You were let go. Mr. Gelt remembers. Mr. Gelt forgets in a week. Try then.";
+    if (p && p.firedAt && Math.abs(now() - p.firedAt) < 7 * 86400000) return "You were let go. Mr. Gelt remembers. Mr. Gelt forgets in a week. Try then.";
     if (held.length >= 3) return "Three jobs already? When do you sleep? Drop one and come back.";
     return "";
 }

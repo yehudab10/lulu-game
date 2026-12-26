@@ -374,6 +374,25 @@ function refuse() {
 }
 const seatIdx = () => { const uid = ctx.party && ctx.party.active && ctx.party.uid; if (!uid) return 0; let h = 0; for (const ch of String(uid)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % SEATS.length; };
 
+/** Who sits where on this coach, as this screen hears it: seat → true (it's hers to move over, if I'm in it too) | false (mine to stay). Friends by their
+ *  id in the group, everybody else by their id in the world: the same answer the other way round on their screen (coneypark/kit.js › yields). */
+function sitters(I) {
+    const out = new Map(), from = SEAT_COACH + (((I.n % 8) + 8) % 8) * SEATS.length;
+    const add = (f, id, me) => { if (Array.isArray(f) && f[0] === 11 && f[3] >= from && f[3] < from + SEATS.length && !out.has(f[3] - from)) out.set(f[3] - from, String(me || "") > String(id || "")); };
+    try {
+        const P = ctx.party, me = ctx.mp && ctx.mp.myId;
+        if (P && P.active) for (const uid of P.members()) { const q = uid !== P.uid && P.peer(uid); if (q && q.x) add(q.x.f, uid, P.uid); }
+        if (ctx.mp && ctx.mp.drawnPeers) for (const q of ctx.mp.drawnPeers()) if (q.foot) add(q.f, q.id, me);
+    } catch (e) { console.error("[coach] seats", e); }
+    return out;
+}
+const seatFree = (k, T) => (!T.has(k) ? k : SEATS.findIndex((q, i) => !T.has(i)));       // (−1: a full coach)
+/** Two on one seat (without a group everybody got the first one, in a group a seat by her id alone: one pair in four sat in each other on every ride): one moves. */
+function makeRoom(R) {
+    const T = sitters(R.I); if (!T.get(R.k)) return;
+    const k = seatFree(R.k, T); if (k < 0) return;
+    R.k = k; R.lens.seat = SEATS[k]; seatPose(R);
+}
 /** Board departure n from the stop she's at (the ✋, or tests). → true | false (the driver's line says why). */
 export function board(n = null) {
     const F = footF(), Lp = F && F.lulu;
@@ -393,7 +412,7 @@ export function board(n = null) {
     if (!CO.inst.has(I.key)) CO.inst.set(I.key, I);
     // (the town ahead loads its models now: on foot nothing else asks for them — driving, the interchange does from 1.5 km)
     try { if (ctx.town.load) Promise.resolve(ctx.town.load(I.to)).catch(() => {}); } catch (e) { /* */ }
-    const k = seatIdx();
+    const k0 = seatIdx(), k = Math.max(0, seatFree(k0, sitters(I)));
     CO.ride = { I, k, phase: "in", t: 0, offT: 0, said: 0, paid: false, free: false, snack: false, nap: false, napT: 0, cast: [], lamps: [], lens: new Lens(SEATS[k]), scene: null, sceneAt: SCENE.first, played: 0, bill: null, wanted: !!(ctx.law && ctx.law.wanted > 0) };
     let greet = "";
     try { greet = !CO.ride.wanted && ctx.connect && ctx.connect.greet ? ctx.connect.greet("coach") : ""; } catch (e) { /* */ }
@@ -426,6 +445,7 @@ function rideTick(dt, P = {}) {
         return true;
     }
     if (R.phase === "wait" || R.phase === "ride") {
+        if ((R.roomT = (R.roomT || 0) + dt) > 0.6) { R.roomT = 0; makeRoom(R); }
         // the fare: as it pulls out
         if (R.phase === "wait" && tau >= 0) {
             if (!pay(R)) { putOff(R, "fare"); return true; }

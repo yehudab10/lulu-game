@@ -530,7 +530,7 @@ function rigBearing(camera, fo) {
     if (h > 0.2) bl.ab = Math.atan2(-_w.x, -_w.z);
     else if (bl.ab == null) bl.ab = Math.atan2(camera.position.x - fo.x, camera.position.z - fo.z);
 }
-const ARC_MPS = 9, ARC_MAX_S = 3;
+const ARC_MPS = 8.4, ARC_MAX_S = 3;      // (9 was 0.63 m a frame on the long way round to her passenger door)
 /** About how far (m) the lens travels swinging round `fo` to `to` the `way` way. */
 function arcLength(fo, to, way) {
     const ax = bl.pos.x - bl.fo0.x, az = bl.pos.z - bl.fo0.z, ra = Math.hypot(ax, az), rb = Math.hypot(to.x - fo.x, to.z - fo.z);

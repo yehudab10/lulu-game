@@ -238,7 +238,8 @@ function roadAhead() {
     const car = ctx.car, road = ctx.world.road, s = car.s, out = [];
     const add = (sAt, d, icon, name, sub) => { if (sAt < s - 20 || sAt > s + 9000) return; const p = road.point(sAt, d, {}); out.push({ x: p.x, z: p.z, m: sAt - s, icon, name, sub }); };
     if (ctx.town && ctx.town.exits) { const e = ctx.town.exits.filter(e => e.s > s - 40).sort((a, b) => a.s - b.s)[0]; if (e) add(e.s + 40, 11, e.emoji || "🏙️", `${e.name} exit`, "take the off-ramp into town"); }
-    if (!E.party() && ctx.places && ctx.places.list) {
+    const own = !E.party() || E.roam();          // (beside friends on her own run she pulls into them like anybody: with a friend in the group they were missing here)
+    if (own && ctx.places && ctx.places.list) {
         try {
             for (const pl of ctx.places.list()) {
                 const at = (ctx.places.at(pl.id) || []).filter(x => x > s + 30).sort((a, b) => a - b)[0];
@@ -246,7 +247,7 @@ function roadAhead() {
             }
         } catch (e) { /* optional */ }
     }
-    if (!E.party() && ctx.hustle && ctx.hustle.marker && !ctx.hustle.marker.done) add(ctx.hustle.marker.s, 9.5, "☎️", "A job's ringing", "drive into the payphone");
+    if (own && ctx.hustle && ctx.hustle.marker && !ctx.hustle.marker.done) add(ctx.hustle.marker.s, 9.5, "☎️", "A job's ringing", "drive into the payphone");
     out.sort((a, b) => a.m - b.m);
     return out.slice(0, 6);
 }

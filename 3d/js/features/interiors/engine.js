@@ -166,8 +166,9 @@ addTouchButton({ id: "intLeave", emoji: "🚪", label: "LEAVE", action: "back", 
 let heldT = 0;
 function canLeave(r) {
     if (!r || !r.ready || r.leaving || r.asking || (r.def.locked && r.def.locked(r))) { heldT = 0; return false; }
+    if (r.mode) { heldT = 0; return false; }      // (in the middle of something: its own button is the way out — GET UP, WALK OFF, Press it on; LEAVE stood there and did nothing)
     if (!r.busy) { heldT = 0; return true; }
-    if (r.mode || ctx.dialogOpen) { heldT = 0; return false; }
+    if (ctx.dialogOpen) { heldT = 0; return false; }
     const n = performance.now(); if (!heldT) heldT = n;
     return n - heldT > 1000;
 }
@@ -930,7 +931,9 @@ export class Room {
         //  "*clink* 1 💰 … 🎵 Mazel Tov, Merge Left" filled half the phone)
         const mine = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
         if (this.shareKey && !mine) { const q = this.people.find(q => q.p.obj === at); SHARE_STATS.said.push([q ? q.id : "?", String(text).slice(0, 60), beatOf || ""]); if (SHARE_STATS.said.length > 40) SHARE_STATS.said.shift(); }
-        this.bubbles.say(text, at, secs, mine ? Object.assign({ cap: true }, opts) : opts);
+        // (said right at her ✋, by somebody: the answer to it — fx.js › aside)
+        const answer = !mine && this.usedAt != null && T_ - this.usedAt < 0.4;
+        this.bubbles.say(text, at, secs, mine ? Object.assign({ cap: true }, opts) : answer ? Object.assign({ answer: true }, opts) : opts);
     }
     headOf(id) { const r = this.byId[id]; return r ? r.p.obj : null; }
 
@@ -1227,7 +1230,7 @@ export class Room {
     }
     use(h) {
         this.busy = true;
-        this.active = h;
+        this.active = h; this.usedAt = this.t || 0;
         H.prompt("");
         const L = this.lulu.obj.position;
         const who = h.who && this.byId[h.who];

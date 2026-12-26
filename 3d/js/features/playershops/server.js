@@ -78,6 +78,29 @@ export async function claim(id, kind, edictStruck) {
     } catch (e) { return { ok: true, local: true }; }
 }
 export async function release(id) { if (!SV.on) return; try { await req("/shops/release", { id: wire(id) }); } catch (e) { /* */ } }
+/** What the relay was last told is on her shelves (id → [{ s, g, n }]): what's missing there now was SOLD, whatever she has moved about since.
+ *  (Her whole shelf goes out after every change: sold units she hadn't heard about yet were back on it, and their coins in the till as well.) */
+const told = new Map();
+const tell = (id, list) => told.set(id, list.map(x => ({ s: x.s, g: x.g, n: x.n })));
+function settle(id, sh, v) {
+    let sold = 0;
+    const was = told.get(id) || (SV.dirty.has(id) ? [] : sh.shelf.map((x, s) => ({ s, g: x && x.g, n: listed(x, s) })).filter(x => x.g && x.n > 0));
+    for (const w of was) {
+        const l = v.shelf.find(x => x.s === w.s && x.g === w.g); let d = w.n - (l ? l.n : 0);
+        if (d <= 0) continue;
+        sold += d;
+        // (off that spot — or, if she has put it somewhere else by now, off wherever it is)
+        for (const s of [w.s, ...sh.shelf.keys()]) { const x = sh.shelf[s]; if (!d || !x || x.g !== w.g) continue; const t = Math.min(d, x.n); x.n -= t; d -= t; if (x.n <= 0) sh.shelf[s] = null; }
+        for (let k = sh.stock.length - 1; d > 0 && k >= 0; k--) { const x = sh.stock[k]; if (x.g !== w.g || x.ing) continue; const t = Math.min(d, x.n); x.n -= t; d -= t; if (x.n <= 0) sh.stock.splice(k, 1); }
+    }
+    tell(id, v.shelf);
+    // 📦 a wholesale box that's gone from the relay was bought (the coins are in the till)
+    if (Array.isArray(sh.ws) && Array.isArray(v.ws)) { const on = new Set(v.ws.map(b => b.s)); sh.ws = sh.ws.filter(b => on.has(b.s)); }
+    SV.soldN = (SV.soldN || 0) + sold;
+    return sold;
+}
+/** Before her shelf or her boxes go out: what has sold in the meantime comes off first. */
+export async function settleNow(id, sh) { const v = SV.on ? await view(id) : null; if (v && v.ok) settle(id, sh, v); return !!(v && v.ok); }
 /** Her shelf changed: send it a few seconds later (one request per change burst). */
 export function dirty(id) { SV.dirty.add(id); SV.pushAt = now() + 4; }
 export async function pushTick(S) {
@@ -86,8 +109,9 @@ export async function pushTick(S) {
     for (const id of ids) {
         const sh = S.shops[id];
         if (!sh) continue;
+        if (told.has(id)) await settleNow(id, sh);
         const shelf = sh.shelf.map((x, s) => (x && x.n > 0 && listed(x, s) > 0 ? { s, g: x.g, n: listed(x, s), p: x.price, st: x.stars || 0 } : null)).filter(Boolean);
-        try { const r = await req("/shops/stock", { id: wire(id), shelf }); log("stock", { id, ok: !!(r.j && r.j.ok), why: r.j && r.j.why }); } catch (e) { SV.dirty.add(id); }
+        try { const r = await req("/shops/stock", { id: wire(id), shelf }); if (r.j && r.j.ok) tell(id, shelf); log("stock", { id, ok: !!(r.j && r.j.ok), why: r.j && r.j.why }); } catch (e) { SV.dirty.add(id); }
     }
 }
 /** Now and then out in the world: say hello (her shops stay hers), see what sold, bring the till home. → { coins, sold } */
@@ -101,18 +125,11 @@ export async function hello(S) {
         for (const id of Object.keys(S.shops)) {
             const v = await view(id);
             if (!v || !v.ok) continue;
-            const sh = S.shops[id], byS = new Map(v.shelf.map(x => [x.s, x]));
-            sh.shelf.forEach((x, s) => {
-                if (!x || SV.dirty.has(id)) return;
-                const on = listed(x, s);                         // (what the relay was told; the rest stayed behind the counter)
-                if (on <= 0) return;
-                const left = byS.has(s) ? byS.get(s).n : 0;
-                if (left < on) { sold += on - left; x.n -= on - left; if (x.n <= 0) sh.shelf[s] = null; }
-            });
+            const sh = S.shops[id]; if (!sh) continue;
+            settle(id, sh, v);
             sh.thumbs = v.shop.t | 0;
-            // 📦 a wholesale box that's gone from the relay was bought (the coins are in the till)
-            if (Array.isArray(sh.ws) && Array.isArray(v.ws)) { const on = new Set(v.ws.map(b => b.s)); sh.ws = sh.ws.filter(b => on.has(b.s)); }
         }
+        sold = SV.soldN || 0; SV.soldN = 0;
         if (r.j.till > 0) { const c = await req("/shops/collect", {}); coins = c.j && c.j.ok ? c.j.coins | 0 : 0; }
     } catch (e) { /* offline */ }
     log("hello", { coins, sold });

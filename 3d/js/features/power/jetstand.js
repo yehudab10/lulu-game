@@ -27,11 +27,12 @@ function canvasSign(lines, w, h, { bg, fg, font = 96, sub = 0 }) {
     const g = c.getContext("2d");
     g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
     g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = fg;
+    const fit = lines.length === 1 ? 1 : Math.min(1, c.height * 0.86 / ((font + (sub || font * 0.5)) * 1.02));          // (two lines ran into each other on the hangar's low board)
     lines.forEach((t, i) => {
-        const two = lines.length > 1; let s = Math.min(i === 0 ? font : sub || font * 0.5, c.height * (!two ? 0.98 : i === 0 ? 0.5 : 0.34));          // (two lines never lie on each other)
+        let s = (i === 0 ? font : sub || font * 0.5) * fit;
         g.font = `800 ${s}px Arial, sans-serif`;
         while (g.measureText(t).width > c.width * 0.9 && s > 14) { s -= 4; g.font = `800 ${s}px Arial, sans-serif`; }
-        g.fillText(t, c.width / 2, c.height * (!two ? 0.5 : i === 0 ? 0.32 : 0.77));
+        g.fillText(t, c.width / 2, c.height * (lines.length === 1 ? 0.5 : i === 0 ? 0.33 : 0.77));
     });
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return t;

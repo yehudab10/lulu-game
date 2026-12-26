@@ -124,6 +124,12 @@ module.exports = {
       const sub = await t.L(`(() => { const sm = document.querySelector("#banner small"); if (!sm) return null; const cs = getComputedStyle(sm); return { shown: cs.display !== "none", cut: sm.scrollWidth > sm.clientWidth + 1, h: Math.round(sm.getBoundingClientRect().height), lh: Math.round(parseFloat(cs.fontSize) * 1.5) }; })()`);
       t.check(`a title banner's joke line is one whole line or gone, never wrapped / cut (${JSON.stringify(sub)})`, !sub || !sub.shown || (!sub.cut && sub.h <= sub.lh));
       await shot("banner-docked-line");
+      // …nor on the stick, when the left stack reaches down past its top (a phone on its side; "POP! POP! There go the tires!" lay on it)
+      const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(12);
+      const dk = await t.L(`import("./js/hud.js").then(H => { const st = document.getElementById("stickBase").getBoundingClientRect(), box = document.createElement("div"); box.style.cssText = "width:120px;height:20px"; document.getElementById("slot-left").append(box);
+        box.style.height = Math.max(20, st.top + 12 - box.getBoundingClientRect().top) + "px"; const low = Math.round(box.getBoundingClientRect().bottom), d = H.dockSpot(150, 34); box.remove(); return { stick: [st.width, st.top, st.bottom].map(Math.round), low, d }; })`);
+      t.check(`her docked line keeps off the stick under a tall left stack (${JSON.stringify(dk)})`, dk.stick[0] > 40 && dk.low > dk.stick[1] && (!dk.d || dk.d.y + 34 <= dk.stick[1] || dk.d.y >= dk.stick[2]));
+      await t.page.setViewportSize(vp); await t.frames(12);
     }
     // ── 2c. a plain line in the dialogue box: no empty band under it (the advance glyph sits in the corner) ──
     await t.L(`import("./js/core/dialog.js").then(m => { m.say("Bubbe Chaya", "Are you collecting? For WHAT? …I gave at the shul.", { emoji: "👵" }); return 1; })`);

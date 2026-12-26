@@ -218,6 +218,8 @@ export function roomSignClear(rects, her = null) {      // (her: Lulu's head, th
 }
 /** The room's plaque is coming or up (not yet faded): toasts wait for it. */
 const plaqueBusy = () => !!SG.room && !(SG.kind === "room" && SG.quiet === true);
+/** The big 3-2-1 of a game with friends (openworld/hud.js) has the middle: "Your first game with friends" was printed across "GELT DASH". */
+const counting = () => { const e = document.getElementById("owCount"); return !!e && e.style.display === "flex"; };
 function dockSign(s) {
     const want = SG.kind === "room" && !SG.quiet && SG.clear && NT.now - (SG.clearT || 0) < 0.5;
     if (!want) { if (s.style.translate) s.style.translate = ""; SG.dockXY = null; return; }
@@ -430,7 +432,7 @@ function pumpToasts() {
     if (popupsBlocked()) return;
     // (ci/artpass: a room's name plaque and a toast never share the screen — the plaque first, then the toast; a toast
     //  that waited behind it doesn't go stale for it)
-    if (plaqueBusy()) { for (const w of NT.waiting) w.age = Math.min(w.age, 0.5); return; }
+    if (NT.waiting.length && (plaqueBusy() || counting())) { for (const w of NT.waiting) w.age = Math.min(w.age, 0.5); return; }
     const max = toastMax();
     while (NT.waiting.length && NT.toasts.filter(t => !t.out).length < max) {
         NT.waiting.sort((a, b) => b.prio - a.prio);
@@ -695,7 +697,7 @@ export function dockSpot(w, h) {
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
     let bottom = W > Hh ? Hh : c.y0 * Hh;                       // upright: above the window; on its side: the left column
     for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn", "#metaTutBox > *"]) for (const o of document.querySelectorAll(sel)) {
-        if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6 && r.top > top) bottom = Math.min(bottom, r.top - 6); }
+        if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6 && r.bottom > top) bottom = Math.min(bottom, r.top - 6); }      // (r.top > top: with a tall left stack the stick was no longer in the way, and her line lay on it)
     if (W > Hh && x + w > c.x0 * W) return null;                 // (too wide for the left column)
     return top + h <= bottom ? { x, y: Math.round(top) } : null;
 }
@@ -973,6 +975,8 @@ export function fitHud() {
     keepClear(el.padHint, BOTTOM, -1);
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
+    // (a small phone held sideways: a message under the middle column's chips — "2 riders" lay across "Your first game with friends")
+    keepClear(el.toasts, innerWidth > innerHeight && document.body.classList.contains("touch") ? ["#slot-center > * > *"] : []);
 }
 /** The news lines step down under a banner (a phone held sideways: both have the middle, and "COMBO ×1.5" was read through "NEW MOVE: DODGE ROLL!");
  *  on a small phone held upright they step up, off the speedometer. */
