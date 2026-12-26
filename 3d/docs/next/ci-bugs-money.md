@@ -172,6 +172,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 139. A small phone on its side: a phone call's card and the "NEXT STOP" banner lay on the car she steers (`journey/phone.js`, `journey/trip.js`; looked at, 667 and 844 wide).
 140. Ordering a Tushla on a phone's side: the car had scrolled away while she picked its paint and wheels; it stays beside them now (`dealers/config.js`; looked at).
 141. In the cell with a cellmate or a friend: who spoke last lay across the other's words. The older line goes above it, or waits (`law/ui.js`; check in `partners`, red without it).
+142. Naming the yacht on a small phone's side: "Not now" was cut in half (`yacht/broker.js`; looked at).
+ Test only: `laptopcarry` (its car stood in the wall of the house, where no player can park; it stands at its own place now) and `bubbletail` (measured a line in the middle of its slide when a passer-by spoke that moment; one that stays on another still fails).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
