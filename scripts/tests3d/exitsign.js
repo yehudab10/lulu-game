@@ -177,6 +177,9 @@ module.exports = {
       await t.page.setViewportSize({ width: 568, height: 320 }); await t.frames(6);
       const cut = await t.L(`import("./js/hud.js").then(H => ["🏡 BUBBE'S HOUSE · GOOD SHABBOS!", "🏁 PARTY RACE · 2.4 km to the flag"].map(n => { H.placeSign("", -1); H.setSign({ kind: "route", name: n, frac: 0.3, loud: 0 }, 0); const e = document.querySelector("#tripLabel.route .xs-name"); return e ? e.scrollWidth - e.clientWidth : "no sign"; }))`);
       t.check("568×320: a trip's line on the sign isn't cut off", cut.every(n => n === 0), JSON.stringify(cut));
+      // a town's welcome: its joke whole, sideways too ("the beach is that way → (everything is that …")
+      const small = await t.L(`Promise.all([import("./js/hud.js"), import("./js/features/town/towns/telaviv-lines.js"), import("./js/features/town/towns/manhattan-lines.js"), import("./js/features/town/towns/deadsea-lines.js")]).then(([H, ...T]) => T.map(m => { const W = m.SIGNS.welcome; H.placeSign("<b>" + W[0] + "</b><small>" + W.slice(1).join(" · ") + "</small>", 2000); H.setSign({ kind: "hw", name: "x" }, 0); const e = document.querySelector("#tripLabel .xs-main small"), r = e && e.getBoundingClientRect(); return e ? [e.scrollWidth - e.clientWidth, getComputedStyle(e).whiteSpace] : null; }))`);
+      t.check("568×320: a town's welcome isn't cut off either", small.every(q => q && q[0] <= 0 && q[1] !== "nowrap"), JSON.stringify(small));
     });
   },
 };
