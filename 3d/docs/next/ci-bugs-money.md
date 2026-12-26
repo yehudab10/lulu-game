@@ -166,6 +166,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 133. The Classic 2D friends card on a phone's side: the code's letters, Connect and Back were under its edge (`multiplayer/ui.js`; looked at in four states).
 134. The arcade's Party games card: a game's name stood in a column a word wide beside its line, and on a phone's side one game of eight showed. Name over line now, two columns on its side (`openworld/hud.js`; looked at both ways up).
 135. The cell card on a phone's side with a friend in the cell: the waves to her were under the card's edge (`law/ui.js`; looked at).
+136. **Lulu set down somewhere and speaking in that same moment (the court's metal detector) had a piece of wall for a face, for the whole visit**: her head was looked for where she had stood before (`core/portrait.js`; check in `icons`, red without it).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
