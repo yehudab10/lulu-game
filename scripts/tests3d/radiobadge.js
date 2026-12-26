@@ -19,5 +19,9 @@ module.exports = {
       t.check(`${w} px: 📻 and 📱 side by side, not touching`, !!r.radio && r.radio[1] === r.phone[1] && r.phone[0] - r.radio[2] >= 4, JSON.stringify([r.radio, r.phone])); }
     await g(`(ctx.foot.active || ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`); if (!await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot")) return;
     for (const [w, h] of [[320, 640], [360, 740]]) { const r = await at(w, h); t.check(`${w} px, on foot: ROLL and JUMP stand clear of the stick`, !!r.roll && r.roll[0] >= r.stick[2] && r.jump[0] > r.roll[2] && r.jump[2] <= w, JSON.stringify(r)); }
+    // a scene without a phone has a stand-in ❚❚ (unstuck) and SKIP up there: a speech bubble keeps off them too (Avigail's wedding: "MARRIED" was under it)
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20);
+    const spot = await t.L(`(async () => { const H = await import("./js/hud.js"), b0 = document.getElementById("unstuckPause"); if (!b0) return null; const b = b0.cloneNode(true); b.className = "round-btn on"; document.body.appendChild(b); const p = document.getElementById("phoneBtn"), d = p.style.display; p.style.display = "none"; const f0 = __lulu3d.frames; while (__lulu3d.frames < f0 + 40) await new Promise(r => requestAnimationFrame(r)); const q = b.getBoundingClientRect(), s = H.bubbleSpot(innerWidth - 90, 50, 170, 42); b.remove(); p.style.display = d; return { btn: [q.top, q.bottom], top: s.y - 42 }; })()`);
+    t.check("a bubble stands under the stand-in ❚❚, not behind it", !!spot && spot.btn[1] > 20 && spot.top >= spot.btn[1] && spot.top < 70, JSON.stringify(spot));
   },
 };
