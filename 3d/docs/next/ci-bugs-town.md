@@ -287,6 +287,6 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | yacht | 26 Dec: its rooms only (the saloon): every ✋, three times with other answers, again after going out and after a reload; every ✋ can be walked to | nothing wrong |
 | yeshiva | 25 Dec: every ✋ inside, three times with other answers | nothing wrong (slice 1: stare back) |
 
-Every ✋ of some 95 rooms pressed once upright and once sideways, the picture measured while somebody talks (400 talks): 71 and 74 came from that. The same at 700 places in the streets of both towns (83 talks). Rooms that need a real way in (the subway, a wedding, the film set, the coach) were not in it.
+Up to eleven ✋ in each of some 95 rooms pressed once upright and once sideways, the picture measured while somebody talks (400 talks): 71 and 74 came from that. The same at 700 places in the streets of both towns (83 talks). Rooms that need a real way in (the subway, a wedding, the film set, the coach) were not in it.
 
 **Left open (26 Dec):** right beside a house front, looking along it, the lens can stand behind a piece of the front (some 2 of 100 looks from there): the rule that would stop it pulled the lens in five times as often for nothing. The see-through can't help: it is a wall.
