@@ -78,6 +78,7 @@ that doesn't exist in the running game, events nobody sends.
 67. **Reporting the three-cup man worked once:** she calls 911, is gone before the cop gets there (the title, a drive home, the other town), and for the rest of the day "Report him" did nothing and no cop made him fold any more. He starts afresh now each time she comes to town. Test `crime2`.
 68. **"Where is everybody?": the sandwich nobody picked up could not be looked at.** It is one of the clues, but Mr. Swain stands a step from it and took the ✋ wherever she stood (0 of 48 places, 20 now). Right at it, it's the sandwich. Test `missing`.
 69. **The lookalike took her 90 coins twice:** hired to be the man, and the police or the title in the middle: her coins were gone and he wanted them again. He remembers being paid now. The same for the 90 he gets to stay. And a neighbor went on asking for his ladder over her handcuffs. Test `missinglook2`.
+70. **"🌶️ No pepper spray!" in red when she put her fists up or hit:** if the other one walked off, or her fists came down, just as the finger touched the button, the tap went to the pepper spray (with some in her pocket it sprayed). That tap is the fists' now. Test `ruckustouch`.
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -247,7 +248,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | robbery | 25 Dec: the pizza till cut off by the title; the makolet's till, the rest by the ✋ tours | every robbery dead after a cut-off job |
 | roll |  |  |
 | route | 25 Dec: Mottel's menu (seen by a random player) | cases said "0 each" |
-| ruckus | 26 Dec, 390x844: some 900 presses and holds at people in both towns, bare-handed and with all 18 things, knocked out, rolled, reloaded; the gym: a bout to the end, left, photographed, arrested out of it | nothing wrong (25 Dec: its test lost a race) |
+| ruckus | 26 Dec, 390x844: some 900 presses and holds at people in both towns, bare-handed and with all 18 things, knocked out, rolled, reloaded; the gym: a bout to the end, left, photographed, arrested out of it | 70 |
 | scandal | 26 Dec, by finger: three secrets, each answer, her own story and both ways back, upright and wide; read | nothing wrong |
 | seasons | 25 Dec: Friday night and Shabbos noon, door by door | five places open on Shabbos: asked |
 | secretary |  |  |
