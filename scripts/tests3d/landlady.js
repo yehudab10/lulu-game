@@ -107,7 +107,8 @@ module.exports = {
     t.check("the auction: all three of them are in the picture", three.every(x => Math.abs(x) < 0.9), JSON.stringify(three));
     t.check("a speaker left out at the lens still has a face in their portrait", await t.L(`(async () => { const { portrait } = await import("./js/core/portrait.js"), ctx = __lulu3d.ctx, p = ctx.landlady.debug.W.p[1].p, L = []; p.obj.traverse(m => { if (m.isMesh) L.push([m, m.layers.mask]); });
       const r = ctx.renderer, was = r.render; let drew = false; for (const [m] of L) m.layers.mask = 0; r.render = function (...a) { drew = L.every(([m]) => m.layers.mask === 1); return was.apply(this, a); };
-      try { portrait("Somebody", { person: { obj: p.obj, limbs: p.limbs } }); } finally { r.render = was; } const back = L.every(([m]) => m.layers.mask === 0); for (const [m, k] of L) m.layers.mask = k; return drew && back; })()`));
+      const pn = performance.now; performance.now = () => pn.call(performance) + 60000;          // (one drawn a moment ago is used again: a fresh one)
+      try { portrait("Somebody", { person: { obj: p.obj, limbs: p.limbs } }); } finally { r.render = was; performance.now = pn; } const back = L.every(([m]) => m.layers.mask === 0); for (const [m, k] of L) m.layers.mask = k; return drew && back; })()`));
     let bids = 0; while (bids < 30 && await say(/^\W*Bid/)) { if (!bids) await t.shot("auction"); bids++; }
     await over();
     const paid = c2 - await coins();
