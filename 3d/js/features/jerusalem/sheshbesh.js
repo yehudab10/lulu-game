@@ -146,7 +146,7 @@ export async function play(io) {
                 board(G, { dice: d, last: made.map(m => m.to) });
                 const hit = made.some(m => m.hit), off = made.some(m => m.off);
                 const what = made.length ? made.map(m => `⚫ ${m.from > SB.N ? "start" : m.from} → ${m.off ? "home" : m.to}`).join(", ") : "nothing moves";
-                await io.say(`${ZVIKA.roll(d)} — ${what}. ${hit ? pick(ZVIKA.hitYou) : off ? pick(ZVIKA.off) : pick(ZVIKA.his)}`);
+                await io.say(`${ZVIKA.roll(d)} — ${what}. ${hit ? pick(ZVIKA.hitYou) : off ? pick(ZVIKA.off).replace(/^One home/, ["", "One", "Two", "Three", "Four"][made.filter(m => m.off).length] + " home") : pick(ZVIKA.his)}`);
             } else {
                 const left = diceOf(d);
                 while (left.length && !won(G)) {

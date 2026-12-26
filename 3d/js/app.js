@@ -261,7 +261,7 @@ async function testFrame(dt) {
     try {
         // (a full-size picture drawn for a check: back to the small canvas — but NOT while a screenshot is being taken: the resize
         //  clears the canvas and this frame may not draw, so a shot came out one flat sky-blue in rooms; afterShot() restores)
-        if (TC.restore && !TC.shooting) TC.restore();
+        if (TC.restore && !TC.shooting && !pictureHeld()) TC.restore();
         testBeforeStep();               // (the page's clock: one frame later)
         const P = frameInput(dt);
         if (skipping()) { await fastForward(P); TC.drawn = ctx.frames; }
@@ -284,7 +284,7 @@ async function testFrame(dt) {
 /** Tests: one full-size picture right now (screenshots / visual checks under the fast clock), then back. */
 function realFrame() {
     if (!ctx.world || !ctx.car) return false;
-    const sc = TC.scale;
+    const sc = pictureHeld() ? 1 : TC.scale;          // (the picture held is the one she sees: as it is)
     if (sc !== 1) renderer.setPixelRatio(gfx.pixelRatio);
     present(0);
     if (sc !== 1) TC.restore = () => { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); TC.restore = null; };
@@ -546,7 +546,7 @@ function adaptQuality(intervalMs, workMs) {
 }
 function applyGfxPending() {
     const r = gfxPending;
-    if (!r) return;
+    if (!r || pictureHeld()) return;          // (a new size empties the canvas, and while the last picture is held nothing draws it again: plain sky blue under a race's countdown)
     gfxPending = null;
     if (r === "res") { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); resize(); }
     else applySettings();
@@ -597,12 +597,12 @@ window.__lulu3d = {
         if (!ctx.world || !ctx.car) return true;
         // (at FULL size: on the small canvas a close wall loses its texture and reads as one flat colour — qa7's flat
         //  check. Back to the small canvas on the next frame)
-        if (TC.scale !== 1 && !TC.restore) { renderer.setPixelRatio(gfx.pixelRatio); TC.restore = () => { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); TC.restore = null; }; }
+        if (TC.scale !== 1 && !TC.restore && !pictureHeld()) { renderer.setPixelRatio(gfx.pixelRatio); TC.restore = () => { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); TC.restore = null; }; }
         present(0, true); TC.drawn = ctx.frames;
         return true;
     },
     get drawnFrame() { return TC.drawn; },
-    afterShot() { TC.shooting = false; if (TC.restore) TC.restore(); return true; },
+    afterShot() { TC.shooting = false; if (TC.restore && !pictureHeld()) TC.restore(); return true; },
 };
 
 boot();

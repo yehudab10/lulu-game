@@ -95,6 +95,9 @@ module.exports = {
 async function solo(t) {
   const g = t.game;
   t.check("ctx.openworld service", await g(`!!(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.seeded && ctx.openworld.start)`));
+  // (a friend inside a place far up the highway: joined from home, she was set down 4 km short of it and 8 km beside the road)
+  const far = await g(`[900, 5400, 15690, 25000].map(s => { const p = ctx.world.highway.point(s, 23, {}), n = ctx.openworld.debug.hwAt(p.x, p.z, 2600); return Math.round(Math.hypot(n.s - s, n.d - 23) * 10) / 10; })`);
+  t.check("a friend's door anywhere along the highway is found from anywhere", far.every(e => e < 1), JSON.stringify(far));
   t.check("the lobby has 🌍 Free Roam (party.addActivity)", await t.L(`fetch("js/features/openworld/index.js").then(r => r.text()).then(s => /addActivity\\("roam"/.test(s))`));
   t.check("no new title tiles", !(await t.titleItems()).some(x => /roam|open world|nearby/i.test(x)));
   await g(`L3.startRun({ mode: "cruise", quick: true })`);

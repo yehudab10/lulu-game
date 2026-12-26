@@ -226,7 +226,9 @@ const TRAFFIC = { fall: [5, 3], pool: [5, 3], coast: [4, 3], dusk: [5, 3], deser
 export function envTick(dt) {
     if (!ctx.world || !ctx.car) return;
     // (in a town — features/town — the look stays the highway's, where she took the exit)
-    const s = ctx.town && ctx.town.active && ctx.town.highwayS != null ? ctx.town.highwayS : onRoad(ctx.car.s);
+    // (…but not across the ocean: with her car left at km 24 at home, Jerusalem's noon was a brown dusk, at km 38 its paving desert sand)
+    // (from one town into the next — Manhattan to Coney — that exit is a metre of the last town's street, far out in the Strip's night: onRoad)
+    const s = ctx.region && ctx.region.abroad ? 0 : onRoad(ctx.town && ctx.town.active && ctx.town.highwayS != null ? ctx.town.highwayS : ctx.car.s);
     const p = paletteAt(s);
     applyPalette(p);
     env.key = p.key;
@@ -928,3 +930,4 @@ export function rebuildStaleChunks() {
 hook("update", dt => envTick(dt), 5);
 hook("titleCamera", dt => { envTick(dt); return false; }, 100);
 on("state", ({ to }) => { if (to === "title") { lastRegionKey = ""; } });
+on("town:enter", () => envTick(0));          // (on foot nothing ticks it: put down in a town from far away — a flight, a cab, a night in jail — she kept the light of the last road she drove)
