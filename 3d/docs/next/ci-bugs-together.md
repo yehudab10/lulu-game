@@ -87,185 +87,185 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 ## Every feature: played how, when, what was found
 | feature | played |
 |---|---|
-| abroad | |
+| abroad | its own test played with a friend in the group, 26-12: same as alone |
 | accounts | |
-| adspend | |
-| airport | |
-| alive | |
-| animals | |
-| apps | |
-| appschool | |
-| arcade | |
-| arrivals | |
-| artblock | |
-| atmos | |
-| bank | |
-| banter | |
-| bigidea | |
-| bigjobs | with a friend in the group 12-25; #24 (the jobs themselves: not yet) |
-| bigshot | |
-| bossnap | |
-| broadway | |
-| bugreport | |
-| bunker | |
-| buzz | |
+| adspend | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
+| airport | its own test played with a friend in the group, 26-12: the planes and the kerb the same; airport security rests (list above) |
+| alive | its own test played with a friend in the group, 26-12: same as alone |
+| animals | its own test played with a friend in the group, 26-12: same as alone |
+| apps | its own test played with a friend in the group, 26-12: same (one row more: The Grove, because the page was online) |
+| appschool | its own test played with a friend in the group, 26-12: same |
+| arcade | its own test played with a friend in the group, 26-12: same as alone |
+| arrivals | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
+| artblock | its own test played with a friend in the group, 26-12: same as alone |
+| atmos | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
+| bank | its own test played with a friend in the group, 26-12: same as alone |
+| banter | its own test played with a friend in the group, 26-12: billboards and roadside people rest |
+| bigidea | its own test played with a friend in the group, 26-12: same, but the game doesn't stand still while she reads (never with friends) |
+| bigjobs | with a friend in the group 12-25; #24 (the jobs themselves: not yet); its own test played with a friend in the group, 26-12: same as alone |
+| bigshot | its own test played with a friend in the group, 26-12: her men the same; the town's talk about them rests (list above) |
+| bossnap | its own test played with a friend in the group, 26-12: same as alone |
+| broadway | its own test played with a friend in the group, 26-12: same as alone |
+| bugreport | its own test played with a friend in the group, 26-12: same as alone |
+| bunker | its own test played with a friend in the group, 26-12: same; one look at the neighbours too early |
+| buzz | its own test played with a friend in the group, 26-12: same as alone |
 | calm | |
-| cameos | |
-| cameras | |
-| campus | |
-| carcare | |
-| cardoors | |
+| cameos | its own test played with a friend in the group, 26-12: same; the crash story's skip not (story is alone) |
+| cameras | its own test played with a friend in the group, 26-12: same as alone |
+| campus | its own test played with a friend in the group, 26-12: same as alone |
+| carcare | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
+| cardoors | its own test played with a friend in the group, 26-12: same as alone |
 | careers | |
-| cars | 2 pages 12-25: her parked cars while a friend is there, changing cars; #23 |
-| casino | |
-| chopper | |
-| cinema | |
-| cityhall | |
-| clothes | |
-| coach | |
-| comedy | |
-| community | |
-| computer | |
-| coney | |
-| coneypark | |
+| cars | 2 pages 12-25: her parked cars while a friend is there, changing cars; #23; its own test played with a friend in the group, 26-12: #63 (home), else the same |
+| casino | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
+| chopper | its own test played with a friend in the group, 26-12: same as alone |
+| cinema | its own test played with a friend in the group, 26-12: same as alone |
+| cityhall | its own test played with a friend in the group, 26-12: same as alone |
+| clothes | its own test played with a friend in the group, 26-12: same |
+| coach | its own test played with a friend in the group, 26-12: same; #61 |
+| comedy | its own test played with a friend in the group, 26-12: same as alone |
+| community | its own test played with a friend in the group, 26-12: by its own plan for groups: cruisers and scenes from the group's seed, no chases by the Shomrim |
+| computer | its own test played with a friend in the group, 26-12: same as alone |
+| coney | its own test played with a friend in the group, 26-12: same as alone |
+| coneypark | its own test played with a friend in the group, 26-12: same as alone |
 | connect | |
-| corporate | |
-| crime | |
-| deadsea | |
-| dealers | |
-| decor | |
-| dina | |
-| dinner | |
-| dmv | |
-| drlulu | |
+| corporate | its own test played with a friend in the group, 26-12: same as alone |
+| crime | its own test played with a friend in the group, 26-12: same |
+| deadsea | its own test played with a friend in the group, 26-12: same as alone |
+| dealers | its own test played with a friend in the group, 26-12: same; self-driving ended once by a key |
+| decor | its own test played with a friend in the group, 26-12: rests on purpose (list above) |
+| dina | its own test played with a friend in the group, 26-12: same as alone |
+| dinner | its own test played with a friend in the group, 26-12: same as alone |
+| dmv | its own test played with a friend in the group, 26-12: rests (list above) |
+| drlulu | its own test played with a friend in the group, 26-12: same as alone |
 | dualsense | |
-| earn | |
-| estate | |
-| evil | |
-| exits | |
-| family | |
-| farm | |
-| fedprison | |
-| feds | |
-| feel | |
+| earn | its own test played with a friend in the group, 26-12: same as alone |
+| estate | its own test played with a friend in the group, 26-12: same as alone |
+| evil | its own test played with a friend in the group, 26-12: same as alone |
+| exits | its own test played with a friend in the group, 26-12: same; more is drawn at a rest area with the group's traffic there (299 calls to 189) |
+| family | its own test played with a friend in the group, 26-12: her day follows the group's clock, the test's own clock did nothing |
+| farm | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
+| fedprison | its own test played with a friend in the group, 26-12: same as alone |
+| feds | its own test played with a friend in the group, 26-12: rest on purpose (list above) |
+| feel | its own test played with a friend in the group, 26-12: same as alone |
 | finance | the desk in the bank with a friend there; #25 |
-| foot | |
+| foot | its own test played with a friend in the group, 26-12: same (the road trip ends when a group opens) |
 | fresh | |
 | friends | 2–3 pages 12-25: list, join, jobs for two, blocks, a first-time player by link; #11, #19, #34–36 |
-| fuel | |
-| gala | |
-| gallery | |
-| garage | |
-| gone | |
+| fuel | its own test played with a friend in the group, 26-12: same as alone |
+| gala | its own test played with a friend in the group, 26-12: same as alone |
+| gallery | its own test played with a friend in the group, 26-12: same as alone |
+| garage | its own test played with a friend in the group, 26-12: same as alone |
+| gone | its own test played with a friend in the group, 26-12: same as alone |
 | goodfor | |
-| guys | |
-| hands | read 12-25 (join, let go, leaving a group); its two-page test; one small leftover cleared |
-| heist | read: the crew's job, a robbery together; tests bankcrew, partyheist; #12 |
-| highlife | |
-| highwaylook | |
+| guys | its own test played with a friend in the group, 26-12: same as alone |
+| hands | read 12-25 (join, let go, leaving a group); its two-page test; one small leftover cleared; its own test played with a friend in the group, 26-12: same as alone |
+| heist | read: the crew's job, a robbery together; tests bankcrew, partyheist; #12; its own test played with a friend in the group, 26-12: with friends it's the crew's job, on purpose |
+| highlife | its own test played with a friend in the group, 26-12: same as alone |
+| highwaylook | its own test played with a friend in the group, 26-12: same as alone |
 | homes | |
 | horizon | |
-| hotel | |
-| houseitems | |
-| hungry | |
-| hustle | read: jobs for two; #33 |
-| ilbeach | |
-| ilhotel | |
+| hotel | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
+| houseitems | its own test played with a friend in the group, 26-12: same as alone |
+| hungry | its own test played with a friend in the group, 26-12: dinner is offered to the friend first, on purpose |
+| hustle | read: jobs for two; #33; its own test played with a friend in the group, 26-12: same as alone |
+| ilbeach | its own test played with a friend in the group, 26-12: same as alone |
+| ilhotel | its own test played with a friend in the group, 26-12: same as alone |
 | ilstreet | |
-| iltrouble | |
-| impound | |
-| install | |
-| insure | |
-| interiors | |
+| iltrouble | its own test played with a friend in the group, 26-12: same as alone |
+| impound | its own test played with a friend in the group, 26-12: same as alone |
+| install | its own test played with a friend in the group, 26-12: same as alone |
+| insure | its own test played with a friend in the group, 26-12: same as alone |
+| interiors | its own test played with a friend in the group, 26-12: same as alone |
 | ipo | |
-| jerusalem | |
-| jewels | |
-| journey | |
-| km101 | |
-| kugel | |
-| landlady | |
-| landmarks | |
+| jerusalem | its own test played with a friend in the group, 26-12: same as alone |
+| jewels | its own test played with a friend in the group, 26-12: same as alone |
+| journey | its own test played with a friend in the group, 26-12: the road trip is for one |
+| km101 | its own test played with a friend in the group, 26-12: same as alone |
+| kugel | its own test played with a friend in the group, 26-12: same as alone |
+| landlady | its own test played with a friend in the group, 26-12: rests (list above) |
+| landmarks | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
 | lanes | |
-| latelulu | |
-| law | |
-| life | |
-| looktest | |
-| lottery | |
-| lulu | |
-| manhattan | |
-| market | |
-| memory | |
-| meta | |
-| misrad | |
-| missing | |
-| moves | |
+| latelulu | its own test played with a friend in the group, 26-12: same as alone |
+| law | its own test played with a friend in the group, 26-12: same |
+| life | its own test played with a friend in the group, 26-12: same as alone |
+| looktest | its own test played with a friend in the group, 26-12: same as alone |
+| lottery | its own test played with a friend in the group, 26-12: same |
+| lulu | its own test played with a friend in the group, 26-12: same as alone |
+| manhattan | its own test played with a friend in the group, 26-12: same as alone |
+| market | its own test played with a friend in the group, 26-12: same as alone |
+| memory | its own test played with a friend in the group, 26-12: same as alone |
+| meta | its own test played with a friend in the group, 26-12: same (one step of the test starts the page anew and then found itself back in the group) |
+| misrad | its own test played with a friend in the group, 26-12: same as alone |
+| missing | its own test played with a friend in the group, 26-12: what people say rests (list above) |
+| moves | its own test played with a friend in the group, 26-12: same as alone |
 | multiplayer | 2–3 pages 12-25: EVERYONE beside a group, leaving a group; #9 |
-| native | |
-| netping | read; nothing |
-| nozoom | |
-| onegame | |
-| oneinch | |
-| onpaper | |
+| native | its own test played with a friend in the group, 26-12: ads at a game over rest with friends |
+| netping | read; nothing; its own test played with a friend in the group, 26-12: same as alone |
+| nozoom | its own test played with a friend in the group, 26-12: same as alone |
+| onegame | its own test played with a friend in the group, 26-12: the road trip is for one; #64 |
+| oneinch | its own test played with a friend in the group, 26-12: same as alone |
+| onpaper | its own test played with a friend in the group, 26-12: same as alone |
 | openworld | 3 pages 12-25: games, joining, rides, 390x844 and 844x390 pictures; #2, #5–8, #10, #22, #30, #31 |
 | outwork | |
-| parking | |
+| parking | its own test played with a friend in the group, 26-12: #64 |
 | partners | |
 | party | 2–4 pages 12-25: links, codes, reloads, leader changes, standing still; a relay that is gone for 8 / 40 / 110 s, a full group, a phone that reloads; #1, #4, #9, #15–17, #21, #27–29, #32, #34–36 |
-| perks | |
-| pets | |
-| phone | |
-| phonestore | |
-| pins | |
-| places | |
-| play | |
-| playershops | |
-| power | |
-| props | |
+| perks | its own test played with a friend in the group, 26-12: same as alone |
+| pets | its own test played with a friend in the group, 26-12: same as alone |
+| phone | its own test played with a friend in the group, 26-12: #65; Friends and Map are the group's own |
+| phonestore | its own test played with a friend in the group, 26-12: same; the group's own Map |
+| pins | its own test played with a friend in the group, 26-12: the group's own Map |
+| places | its own test played with a friend in the group, 26-12: same; one door in the test reopened |
+| play | its own test played with a friend in the group, 26-12: same as alone |
+| playershops | its own test played with a friend in the group, 26-12: same as alone |
+| power | its own test played with a friend in the group, 26-12: same as alone |
+| props | its own test played with a friend in the group, 26-12: same as alone |
 | purpose | |
-| qtrain | |
-| react | |
-| realestate | |
-| regulars | |
-| rental | |
-| repairs | |
-| richcrime | |
-| rides | |
-| roadevents | |
-| roadster | |
-| robbery | read: when it may start; #26 |
-| roll | |
-| route | |
-| ruckus | |
-| scandal | |
+| qtrain | its own test played with a friend in the group, 26-12: same as alone |
+| react | its own test played with a friend in the group, 26-12: rests (list above) |
+| realestate | its own test played with a friend in the group, 26-12: same; decorating rests (list above) |
+| regulars | its own test played with a friend in the group, 26-12: same as alone |
+| rental | its own test played with a friend in the group, 26-12: same as alone |
+| repairs | its own test played with a friend in the group, 26-12: same as alone |
+| richcrime | its own test played with a friend in the group, 26-12: same as alone |
+| rides | its own test played with a friend in the group, 26-12: same; the paramedics' refund after a trip to the ER doesn't come with friends (the code says so) |
+| roadevents | its own test played with a friend in the group, 26-12: by the group's seed |
+| roadster | its own test played with a friend in the group, 26-12: same as alone |
+| robbery | read: when it may start; #26; its own test played with a friend in the group, 26-12: same; no talk of it |
+| roll | its own test played with a friend in the group, 26-12: same as alone |
+| route | its own test played with a friend in the group, 26-12: same as alone |
+| ruckus | its own test played with a friend in the group, 26-12: rests on purpose (list above) |
+| scandal | its own test played with a friend in the group, 26-12: same; no talk of it |
 | seasons | |
-| secretary | |
-| secrets | |
-| sem | |
-| shabbos | |
-| sherut | |
-| shops | |
-| shul | |
-| soldiers | |
-| stocks | |
-| storefronts | |
-| streets | |
-| subway | |
-| tamper | |
-| telaviv | |
-| timessq | |
+| secretary | its own test played with a friend in the group, 26-12: same; no talk of it |
+| secrets | its own test played with a friend in the group, 26-12: same; no talk of it |
+| sem | its own test played with a friend in the group, 26-12: same as alone |
+| shabbos | its own test played with a friend in the group, 26-12: same as alone |
+| sherut | its own test played with a friend in the group, 26-12: same as alone |
+| shops | its own test played with a friend in the group, 26-12: cars and lots the same; no test drives (rests) |
+| shul | its own test played with a friend in the group, 26-12: same as alone |
+| soldiers | its own test played with a friend in the group, 26-12: same as alone |
+| stocks | its own test played with a friend in the group, 26-12: same (ten listings, online) |
+| storefronts | its own test played with a friend in the group, 26-12: same as alone |
+| streets | its own test played with a friend in the group, 26-12: same as alone |
+| subway | its own test played with a friend in the group, 26-12: same; one stop later by the shared clock |
+| tamper | its own test played with a friend in the group, 26-12: same; two things for the night not to be seen by day, the precinct's row in the phone rests |
+| telaviv | its own test played with a friend in the group, 26-12: same as alone |
+| timessq | its own test played with a friend in the group, 26-12: same as alone |
 | together | 2–3 pages 12-25: rooms, doors, pointers (tests), rides; #6–8 |
-| town | |
-| trade | |
-| underworld | |
-| unstuck | |
-| usables | |
-| useit | |
-| vanish | |
-| wallst | |
-| weave | |
-| whatsnew | |
-| works | |
-| world | |
-| wrecks | |
-| yacht | |
-| yeshiva | |
+| town | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
+| trade | its own test played with a friend in the group, 26-12: same as alone |
+| underworld | its own test played with a friend in the group, 26-12: rests on purpose, but for the pickpocket |
+| unstuck | its own test played with a friend in the group, 26-12: #63 (home), else the same |
+| usables | its own test played with a friend in the group, 26-12: same as alone |
+| useit | its own test played with a friend in the group, 26-12: same; the hoop only at the real home |
+| vanish | its own test played with a friend in the group, 26-12: same as alone |
+| wallst | its own test played with a friend in the group, 26-12: same as alone |
+| weave | its own test played with a friend in the group, 26-12: same as alone |
+| whatsnew | its own test played with a friend in the group, 26-12: same as alone |
+| works | its own test played with a friend in the group, 26-12: same as alone |
+| world | its own test played with a friend in the group, 26-12: same as alone; #63 (home) |
+| wrecks | its own test played with a friend in the group, 26-12: same as alone |
+| yacht | its own test played with a friend in the group, 26-12: same as alone |
+| yeshiva | its own test played with a friend in the group, 26-12: same as alone |
