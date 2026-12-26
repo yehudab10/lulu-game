@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { defineInterior, sliced, pick, pool } from "../interiors/engine.js";
 import { rooms, signTexture, D } from "./rooms.js";
-import { TOWNS, MAYOR, TICKET, WINDOWS, CLOSED, CLERKS, COMPLAINTS, BOARD, WAITING, SECRETARY, OUT_CUTTING } from "./data.js";
+import { TOWNS, MAYOR, TICKET, WINDOWS, CLOSED, RESTS, CLERKS, COMPLAINTS, BOARD, WAITING, SECRETARY, OUT_CUTTING } from "./data.js";
 import { S, saveSoon, force, townId, mayorIn, closedWindow, stat } from "./state.js";
 import { dressHall } from "./hall-set.js";
 
@@ -198,6 +198,8 @@ export const COVER = { fee: 5,
     done: ["*slides over to the next window* What do you need, sweetheart?", "Fine. FINE. *moves the BACK IN 5 sign an inch* What do you need?"],
     wait: "I'll wait." };
 async function windowTalk(rt, w, shut, as = null) {
+    const day = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null;
+    if (day && (day.shabbos || day.yomtov)) return rt.say(w.label, pick(RESTS).replace("{day}", day.shabbos ? "Shabbos" : "Yom Tov"), { emoji: "🕯️", color: "#795548" });
     if (shut) {
         await rt.say(`${w.label}`, closedLine(), { emoji: "🚪", color: "#795548" });
         if (rt.disposed) return;

@@ -33,7 +33,7 @@ module.exports = {
         const list = q.map((p, a) => [p, qd[a]]).filter(([p]) => p).sort((a, b) => a[1] - b[1]).map(([p]) => p); return list.length ? list : null; };
       const out = {}; r.hots.forEach((h, i) => { if (!h.track) out[i] = best(h.x, h.z, Math.max(0.35, h.r - 0.05)); }); return out; })()`);
     const problems = [];
-    let houses = 0, used = 0, sits = 0;
+    let houses = 0, used = 0, sits = 0, taken = 0;
     for (const town of ["lakewood", "midwood"]) {
       await g(`ctx.town.load(${JSON.stringify(town)})`);
       if (!await t.until(`__lulu3d.ctx.town.loaded(${JSON.stringify(town)})`, `${town} models`, 90000)) continue;
@@ -76,6 +76,8 @@ module.exports = {
             near = await g(`(() => { const r = ${C}.rt; return r.near ? r.near.id : null; })()`);
             if (near === u.id) break;
           }
+          // (somebody of the house is sitting in it: a taken seat rightly offers nothing. Only then: its own spot says "not now" AND a person is on the seat itself)
+          if (near !== u.id && await g(`(() => { const r = ${C}.rt, q = (r.data.usables || []).find(x => "use_" + x.id === ${JSON.stringify(u.id)}), s = q && q.seat; return !!s && !q.hot.enabled(r) && r.people.some(w => w.p && w.p.obj.visible && Math.hypot(w.p.obj.position.x - s.x, w.p.obj.position.z - s.z) < 0.45); })()`)) { taken++; continue; }
           if (near !== u.id) { problems.push(`${tag}: at ${u.id} (from every side she can reach) the prompt is ${near}`); continue; }
           await t.tap(0); await t.frames(10); used++;
           if (await g(`!!${C}.rt.data.sitting`)) {
@@ -113,7 +115,7 @@ module.exports = {
         await t.frames(10);
       }
     }
-    console.log(`    houses ${houses} · usables walked ${used} · seats ${sits}`);
+    console.log(`    houses ${houses} · usables walked ${used} · seats ${sits} · taken ${taken}`);
     for (const p of problems) console.log(`    ✗ ${p}`);
     t.check(`every usable in ${houses} houses reachable, unstacked, its own prompt, and leaving always works (${used} used, ${sits} seats)`, houses >= 4 && used > 30 && problems.length === 0, problems.slice(0, 12).join(" | "));
   },

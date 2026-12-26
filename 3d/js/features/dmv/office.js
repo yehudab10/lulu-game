@@ -113,7 +113,7 @@ function build(rt) {
     rt.hot({ id: "screen", x: WR + 0.4, z: -1.4, r: 0.8, label: L.board, action: r => r.say("Lulu", L.boardSay(V.now, V.mine), { emoji: "🖥️" }) });
     rt.hot({ id: "win1", x: w1, z: cz + 0.95, r: 0.95, who: "clerk", label: () => `🪪 Go to window 1${V.called ? ": your number!" : ""}`, action: windowOne });
     rt.hot({ id: "win2", x: w2, z: cz + 0.95, r: 0.8, label: L.window2, action: r => r.say("Window 2", pick(L.window2Say), { emoji: "🚪", color: "#795548" }) });
-    rt.hot({ id: "desks", x: TR, z: 0.1, r: 1.1, label: () => (S.susp && S.susp.paid && !S.susp.quiz ? L.opt.quiz : L.desk), action: r => (S.susp && S.susp.paid && !S.susp.quiz ? quiz(r) : r.say("Lulu", L.deskSay, { emoji: "📝" })) });
+    rt.hot({ id: "desks", x: TR, z: 0.1, r: 1.1, label: () => (S.susp && S.susp.paid && !S.susp.quiz ? L.opt.quiz : L.desk), action: r => (S.susp && S.susp.paid && !S.susp.quiz ? rests(r) || quiz(r) : r.say("Lulu", L.deskSay, { emoji: "📝" })) });
     rt.hot({ id: "eye", x: TR + 2.2, z: bz + 1.0, r: 0.7, label: L.eye, action: r => r.say("Lulu", pick(L.eyeSay), { emoji: "👁️" }) });
     rt.hot({ id: "poster", x: TR - 0.9, z: bz + 1.0, r: 0.7, label: L.poster, action: r => r.say("Lulu", pick(L.posterSay), { emoji: "🖼️" }) });
 
@@ -174,7 +174,14 @@ function offers(rt) {
     out.push({ label: L.opt.photo, fn: photo });
     return out;
 }
+/** 🕯️ Shabbos + Yom Tov: nothing starts here and nothing is paid (whatever she began waits for her). true = said so. */
+function rests(rt) {
+    const day = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null;
+    if (!day || !(day.shabbos || day.yomtov)) return false;
+    rt.say("A sign", L.rests.replace("{day}", day.shabbos ? "Shabbos" : "Yom Tov"), { emoji: "🕯️", color: "#795548" }); return true;
+}
 async function windowOne(rt) {
+    if (rests(rt)) return;
     const V = rt.data.V, who = rt.byId.clerk, o = { emoji: L.clerk.emoji, person: who, color: L.clerk.color };
     // (no number called yet: she says so in one plain line — and ci/freedom (golden rule 14): she may try to CUT the line)
     if (!V.called) {

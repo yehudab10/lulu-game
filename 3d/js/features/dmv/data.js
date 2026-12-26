@@ -74,6 +74,7 @@ export const L = {
     called: n => `*ding* A-${String(n).padStart(3, "0")}, window 1!`,
     calledMe: "That's me! THAT'S ME!",
     noNumber: "Number, please. The machine's by the door. Everybody takes a number. Even the mayor. ESPECIALLY the mayor.",
+    rests: "Closed for {day}. Your place in line is safe. It hasn't moved since Tuesday anyway.",
     notYet: (n, now) => `You're A-${String(n).padStart(3, "0")}. I'm on A-${String(now).padStart(3, "0")}. Have a seat. Sitting makes it go faster. Scientifically.`,
     clerk: { name: "Mrs. Fruma Glick", emoji: "🪪", color: "#1E4E8C" },
     // ci/freedom (golden rule 14): cutting the line — the regulars shout, Mrs. Glick decides
