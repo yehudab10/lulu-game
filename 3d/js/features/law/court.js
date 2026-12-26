@@ -296,7 +296,7 @@ async function trial(f, data) {
     // (a question nobody answered — closed, or covered by another line — is a plain defence: never the bribe or the plea
     //  deal, which cost coins; "a dismissal costs nothing" — CI caught a covered question picking a 45-coin bribe)
     const free = opts.findIndex(o => !o.bribe && !o.plea);
-    const pickI = await ask(f, "judge", `And how do you plead, Ms. Bruck? (💰 ${wallet.coins.toLocaleString()} coins)`, labels, { fallback: Math.max(0, free), person: whoObj("judge") });
+    const pickI = await ask(f, "judge", `And how do you plead, Ms. Bruck? (💰 ${wallet.coins.toLocaleString("en-US")} coins)`, labels, { fallback: Math.max(0, free), person: whoObj("judge") });
     st.speaker = null;
     const opt = Object.assign({}, opts[pickI], opts[pickI].bribe ? { cost: bribeCost } : {});
     if (opt.picked) { try { opt.picked(cl); } catch (e) { console.error("[law] defence hook", e); } }

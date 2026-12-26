@@ -150,7 +150,7 @@ export function knockout(info = {}, { fee = true, hearts = true, where = "car" }
     G.invT = Math.max(G.invT || 0, 2); G.invSoft = true;
     H.setHearts(Math.max(0, G.hearts), G.maxHearts);
     const bits = [];
-    if (banked) bits.push(`score banked: ${banked.toLocaleString()}${G.newBest && banked >= save3d.best ? " 🏆" : ""}`);
+    if (banked) bits.push(`score banked: ${banked.toLocaleString("en-US")}${G.newBest && banked >= save3d.best ? " 🏆" : ""}`);
     if (paid) bits.push(`🚛 tow &amp; patch-up −${paid} 💰`);
     H.banner(`💫 <b>BACK ON YOUR FEET</b>${bits.length ? `<small>${bits.join(" · ")}</small>` : ""}`, 2600, { prio: 2 });
     const out = { n: G.knockouts, banked, fee: paid, where, why: info.why || null, source: info.source || null };
@@ -559,7 +559,7 @@ registerState("gameover", {
         H.showScreen(`<h2>💥 Wrecked!</h2>
             <div class="quote">${info.quote || `"Lulu, mamele… are you OK? Call me when you get there!" — Bubbe 📞`}</div>
             ${statsHtml()}
-            ${G.newBest ? '<p><b>🏆 New best score!</b></p>' : `<p class="fine">Best: ${save3d.best.toLocaleString()}</p>`}`,
+            ${G.newBest ? '<p><b>🏆 New best score!</b></p>' : `<p class="fine">Best: ${save3d.best.toLocaleString("en-US")}</p>`}`,
             [
                 { label: `↺ Try again ${glyph("confirm")}`, action: () => { H.hideScreen(); startRun({ mode: G.mode }); } },
                 { label: "⌂ Title screen", cls: "alt", action: () => { H.hideScreen(); setState("title"); } },
@@ -573,7 +573,7 @@ export function statsHtml(extra = "") {
     const G = ctx.G;
     const miles = ((ctx.car.s - (G.startS || 0)) / 1609).toFixed(2);
     return `<div class="stats">
-        <div class="stat"><b>${Math.floor(G.score).toLocaleString()}</b><span>SCORE</span></div>
+        <div class="stat"><b>${Math.floor(G.score).toLocaleString("en-US")}</b><span>SCORE</span></div>
         <div class="stat"><b>${G.coins}</b><span>COINS</span></div>
         <div class="stat"><b>${miles}</b><span>MILES</span></div>
         <div class="stat"><b>${G.closeCalls}</b><span>CLOSE CALLS</span></div>

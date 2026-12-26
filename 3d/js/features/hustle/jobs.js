@@ -169,7 +169,7 @@ function cardHtml(s) {
     const pass = s.result === "pass";
     const rows = (s.rows || []).map(([k, v, cls]) => `<div class="row ${cls || ""}"><span>${k}</span><b>${v}</b></div>`).join("");
     // (ci/cardui2: the pay is a gold coin chip that counts up; the stars are drawn)
-    const total = s.pay > 0 ? `<div class="row tot"><span>TOTAL</span><b class="hs-pay">${icon("coin")}<span class="hs-n" data-n="${s.pay}">+${s.pay.toLocaleString()}</span><span class="ic-vh"> 💰</span></b></div>` : "";
+    const total = s.pay > 0 ? `<div class="row tot"><span>TOTAL</span><b class="hs-pay">${icon("coin")}<span class="hs-n" data-n="${s.pay}">+${s.pay.toLocaleString("en-US")}</span><span class="ic-vh"> 💰</span></b></div>` : "";
     const q = s.quote ? `<div class="quote">${esc(s.quote[1])}<small>— ${esc(s.quote[0])}</small></div>` : "";
     return `<div class="hs-res ${pass ? "pass" : "fail"}" style="--acc:${d.color}">
         <div class="top">${pass ? RESULT.pass : RESULT.fail}</div>
@@ -187,7 +187,7 @@ function countUp(n) {
     const to = +n.dataset.n || 0, t0 = performance.now();
     let red = false; try { red = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* none */ }
     if (red || !to) return;
-    const step = now => { const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); if (!n.isConnected) return; n.textContent = "+" + Math.round(to * e).toLocaleString(); if (k < 1) requestAnimationFrame(step); else n.parentElement.classList.add("bump"); };
+    const step = now => { const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); if (!n.isConnected) return; n.textContent = "+" + Math.round(to * e).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(step); else n.parentElement.classList.add("bump"); };
     n.textContent = "+0"; requestAnimationFrame(step);
 }
 const _from = new THREE.Vector3(), _look = new THREE.Vector3();

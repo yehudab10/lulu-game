@@ -214,12 +214,12 @@ hook("update", (dt, P, controlsOn) => {
     }
     // locked: the attendant asks first (a HOLD — 1,000 💰 is not a tap)
     const have = wallet.coins;
-    if (have < UNLOCK_COST) { H.prompt(`🅿️ Parking Challenge — 🔒 ${UNLOCK_COST.toLocaleString()} 💰 (you've got ${have.toLocaleString()})`); return; }
+    if (have < UNLOCK_COST) { H.prompt(`🅿️ Parking Challenge — 🔒 ${UNLOCK_COST.toLocaleString("en-US")} 💰 (you've got ${have.toLocaleString("en-US")})`); return; }
     const tap = P.interact && input.device === "touch";
     S.asking = true;                    // (a held E is HIS answer now, not "get out of the car" — foot/exit.js)
     S.holdT = input.interactHeld || tap ? S.holdT + (tap ? UNLOCK_HOLD : dt) : 0;
     const pct = Math.min(100, S.holdT / UNLOCK_HOLD * 100).toFixed(0);
-    H.prompt(`🅿️ Hold ${glyph("interact")} to unlock the Parking Challenge — ${UNLOCK_COST.toLocaleString()} 💰<span class="po-bar"><i style="width:${pct}%"></i></span>`);
+    H.prompt(`🅿️ Hold ${glyph("interact")} to unlock the Parking Challenge — ${UNLOCK_COST.toLocaleString("en-US")} 💰<span class="po-bar"><i style="width:${pct}%"></i></span>`);
     if (S.holdT >= UNLOCK_HOLD) {
         S.holdT = 0;
         if (unlock()) { say(c, "Unlocked! Level one's a nice wide spot. …They get worse. 😬", 3); clearOffer(); beginRun(c, 1, "box"); }
