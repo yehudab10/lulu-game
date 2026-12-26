@@ -227,6 +227,13 @@ module.exports = {
       const inn = await g(`(() => { const D = ${P}.debug; D.ROOM.bakeAuto = null; const f = ${P}.leasable()[0], id = Object.keys(D.S.shops).find(k => ["kugel", "cake"].includes(D.S.shops[k].kind)) || (D.open(f, "kugel", "lease"), Object.keys(D.S.shops).pop()); D.S.shops[id].stock.unshift({ g: "kugel", n: 1, stars: 0, day: D.today(), ing: true }); return D.frontById(id) ? (D.enterShop(D.frontById(id), "owner"), id) : "no front " + id; })()`);
       if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room && __interiors.room.ready`, "in her shop " + inn, 30000)) return; await t.frames(12);
       await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "oven"); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return true; })()`); await flow([/kugel/]);
-      t.check("🔥 baking: the panel is up", await t.until(`!!document.querySelector(".ps-bake")`, "the panel", 6000)); await g(`L3.setState("title")`); await t.frames(6); t.check("…and gone on the title", await t.L(`!document.querySelector(".ps-bake")`)); }
+      t.check("🔥 baking: the panel is up", await t.until(`!!document.querySelector(".ps-bake")`, "the panel", 6000));
+      // ☰ in the middle of a bake (or a phone call): the oven went on by the real clock, taps counted behind the menu, and she came back to one ⭐
+      const mark = () => t.L(`(document.querySelector(".ps-bake .mark") || { style: {} }).style.left + "|" + document.querySelectorAll(".ps-bake").length + "|" + (document.querySelector(".ps-bake .t") || {}).textContent`);
+      await t.L(`import("./js/core/screens.js").then(m => (m.pause(), true))`); await t.frames(4); const m0 = await mark();
+      await t.L(`(() => { const e = document.querySelector(".ps-bake"); for (let i = 0; i < 3; i++) e && e.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); })()`); await t.frames(20); const m1 = await mark();
+      t.check("…☰ in the middle: the oven waits, and a tap behind the menu isn't a beat", await g(`L3.ctx.paused`) === true && m0 === m1 && /\|1\|/.test(m1), m0 + " → " + m1);
+      await t.L(`import("./js/core/screens.js").then(m => (m.resume(), true))`); await t.frames(20); const m2 = await mark(); t.check("…and it goes on with her", m2.split("|")[0] !== m1.split("|")[0] && m2.split("|")[2] === m1.split("|")[2], m1 + " → " + m2);
+      await g(`L3.setState("title")`); await t.frames(6); t.check("…and gone on the title", await t.L(`!document.querySelector(".ps-bake")`)); }
   },
 };

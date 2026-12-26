@@ -54,7 +54,7 @@ css("journey-map", `
 .jmapc .menu .btn { width: auto; padding: 9px 22px; font-size: 16px; }
 @keyframes jmShake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (max-width: 640px) { .jmap .row { gap: 4px; } .jm-node .ic { font-size: 22px; } .jm-node .nm { font-size: 9.5px; } .jmap h2 { font-size: 19px; } .jmap .blurb { font-size: 12px; } .jmap .info { padding: 6px 10px; } .jmap .info .big { font-size: 26px; } }
-@media (max-height: 640px) { .jmap .blurb { display: none; } .jm-node .ic { font-size: 22px; } .jm-node { padding: 6px 4px 4px; } .jmap .info { min-height: 0; margin-top: 6px; padding: 5px 12px; } .jmap .info .big { font-size: 26px; } .jmap h2 { font-size: 20px; } }
+@media (max-height: 640px) { .jmap .blurb { display: none; } .jmap .row { margin-top: 12px; } .jm-node .ic { font-size: 22px; } .jm-node { padding: 6px 4px 4px; } .jmap .info { min-height: 0; margin-top: 6px; padding: 5px 12px; } .jmap .info .big { font-size: 26px; } .jmap h2 { font-size: 20px; } }
 body.tv .card.jmapc { width: min(1400px, 100%); } body.tv .jm-node .ic { font-size: 48px; } body.tv .jm-node .nm { font-size: 18px; }
 body.tv .jmap h2 { font-size: 36px; } body.tv .jmap .info b { font-size: 24px; } body.tv .jmap .info .tk { font-size: 20px; }
 `);

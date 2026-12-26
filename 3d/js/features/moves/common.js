@@ -305,7 +305,7 @@ export function meter(frac, color, name) {
     const q = Math.round(clamp(frac, 0, 1) * 40) / 40;
     if (CO.meter < 0) CO.m.classList.add("on");
     if (q !== CO.meter) { CO.meter = q; CO.mi.style.width = (q * 100).toFixed(1) + "%"; }
-    if (name && name !== CO.name) { CO.n.textContent = name; CO.name = name; }
+    if (name && name !== CO.name) { CO.n.textContent = name; CO.name = name; if (CO.sub) { CO.s.textContent = ""; CO.sub = ""; } }      // (a new name, not the last one's small line under it: "DRIFT · BLUE, a hair too early")
     if (color) setColor(color);
     CO.t = Math.max(CO.t, 0.25);
     if (!CO.on) { CO.on = true; CO.el.classList.add("on"); }

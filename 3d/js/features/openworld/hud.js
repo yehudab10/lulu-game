@@ -38,6 +38,9 @@ body.tv #owChip { font-size: 22px; padding: 7px 20px; } body.tv #owBoard { font-
 .ow-res .rk { font-size: 20px; width: 30px; text-align: center; }
 .lp-row .lp-meta.ow-d { font-variant-numeric: tabular-nums; opacity: .75; }
 .lp-row[disabled] { opacity: .5; }
+.card.ow-spot .menu .btn { flex-direction: column; gap: 1px; } .card.ow-spot .menu .btn small { display: block; font-size: 12.5px; line-height: 1.2; }          /* (the game's name stood in a column a word wide beside its line) */
+@media (max-height: 460px) and (min-width: 601px) { .card.ow-spot { width: min(740px, 94vw); padding: 8px 16px; } .card.ow-spot h2 { font-size: 20px; margin: 0; } .card.ow-spot .pt-sub { margin: 0; font-size: 12px; } .card.ow-spot .ow-crew { margin: 2px 0 4px; }
+  .card.ow-spot .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; margin-top: 9px; } .card.ow-spot .menu .btn { width: 100%; margin: 0; font-size: 15px; padding: 6px 10px; } .card.ow-spot .menu .btn small { font-size: 11px; } .card.ow-spot #owSpotBack { grid-column: 1 / -1; bottom: -8px; } }
 .ow-spot .btn.ow-off { opacity: .55; filter: grayscale(.6); }
 .card.ow-spot #owSpotBack { position: sticky; bottom: -10px; z-index: 3; box-shadow: 0 4px 0 #D9D0CC, 0 26px 0 10px var(--cream, #FFF9F0), 0 -14px 14px 6px var(--cream, #FFF9F0); }      /* (nine rows on a phone: the way out stood far under the edge) */
 .ow-crew { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; margin: 4px 0 8px; font: 700 14px var(--font); }

@@ -50,6 +50,11 @@ module.exports = {
     t.check("a marker bobs over the car", S1.marker);
     t.check("no ON FOOT trip chip at home", await t.L(`!document.querySelector(".foot-chip")`));
     await t.shot("start");
+    // she walks up to Ima and to Dina and stops beside them (she went right through them, two heads in one), and the door still opens
+    { const me = await g(`[ctx.foot.pos.x, ctx.foot.pos.z]`), near2 = {}; let door = false;
+      for (const who of ["ima", "dina"]) { let min = 9; for (let i = 0; i < 60; i++) { const q = await g(`(() => { const p = ctx.places.home.people.${who}, F = ctx.foot.debug.F; if (!p || !p.obj.visible) return null; const o = p.obj.position, dx = o.x - F.pos.x, dz = o.z - F.pos.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz), l = ctx.foot.debug.interactables(); F.pos.x += Math.sin(a) * 0.12; F.pos.z += Math.cos(a) * 0.12; return [d, l && l.label]; })()`); if (!q) break; min = Math.min(min, q[0]); door = door || /INSIDE/.test(q[1] || ""); await t.frames(2); } near2[who] = +min.toFixed(2); }
+      t.check("she stops beside Ima and Dina, not inside them, and GO INSIDE is still in reach", near2.ima > 0.4 && near2.ima < 2 && near2.dina > 0.35 && near2.dina < 2 && door, JSON.stringify([near2, door]));
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.x = ${me[0]}; F.pos.z = ${me[1]}; F.lulu.obj.position.x = F.pos.x; F.lulu.obj.position.z = F.pos.z; return 1; })()`); await t.frames(4); }
 
     // walk to the car (straight up the walk: the car is ahead, up the street)
     await t.stick(0, -1);

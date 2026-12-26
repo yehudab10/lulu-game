@@ -61,6 +61,8 @@ bigThing(() => {
 });
 const _stand = { sp: null, box: null };
 // (under the hayloft the lens stays under it too: upright, the whole picture was the loft's planks)
+// (no rain under the barn's roof)
+on("boot", () => { if (ctx.atmos && ctx.atmos.shelter) ctx.atmos.shelter(c => { if (!F.spots.length || c.y > 9) return false; const sp = nearSpot(90); if (!sp) return false; const p = toLocal(sp, c.x, c.z, _lid); return p.x > BARN.x0 && p.x < BARN.x1 && p.z > BARN.z0 && p.z < BARN.z1; }); });
 on("boot", () => { if (ctx.foot && ctx.foot.addLid) ctx.foot.addLid((x, z) => { if (!F.spots.length) return 0; const sp = nearSpot(60); if (!sp) return 0; const p = toLocal(sp, x, z, _lid); return p.x > BARN.x0 && p.x < BARN.x1 && p.z > BARN.z0 && p.z < BARN.loftZ + 0.5 ? BARN.loft - 0.2 : 0; }); });
 on("boot", () => {
     if (!farmSwitch()) return;

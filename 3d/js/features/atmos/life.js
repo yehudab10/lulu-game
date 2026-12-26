@@ -10,7 +10,7 @@ import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { canvasTex } from "../../world.js";
-import { S, clamp, lerp, smooth, rand, pick, leafTex, say, V1, V2, V3, M4, Q4, C1, P0, UP } from "./common.js";
+import { S, clamp, lerp, smooth, rand, pick, leafTex, say, sheltered, V1, V2, V3, M4, Q4, C1, P0, UP } from "./common.js";
 import { addGlowSource } from "./lights.js";
 import * as sfx from "./sfx.js";
 
@@ -458,7 +458,7 @@ function addLeaf(x, y, z, vx, vy, vz) {
 let leafAcc = 0, leafAmb = 0;
 function updateLeaves(dt) {
     const car = ctx.car;
-    const leafy = S.biome === "fall" && S.rain < 0.6 && S.snow < 0.3;
+    const leafy = S.biome === "fall" && S.rain < 0.6 && S.snow < 0.3 && !sheltered();      // (no leaves in a tunnel)
     if (leafy && dt > 0) {
         ensureLeaves();
         const onFoot = !!(ctx.foot && ctx.foot.active);

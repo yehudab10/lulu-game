@@ -692,7 +692,8 @@ async function serveTime(f, sv) {
     st.pose = { who: "serve" };
     j.mate.obj.visible = true; j.guard.obj.visible = true; j.me.obj.visible = true;
     if (j.gate) j.gate.rotation.y = 0;
-    j.shot.set(V(0.4, 1.9, 5.0), V(-0.4, 1.2, -1.6), 52).cut();
+    const low = innerWidth > innerHeight && innerHeight <= 480;          // (a phone held sideways: closer, and a little to the left of them, where the plaque is)
+    j.shot.set(V(0.4, 1.9, 5.0), V(low ? -0.75 : -0.4, 1.2, -1.6), low ? 42 : 52).cut();
     tapArmed = true;
     X.cellSlam();
     await f.until(() => st.serve.days >= st.serve.total, 99999);

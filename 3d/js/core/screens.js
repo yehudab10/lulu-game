@@ -413,7 +413,7 @@ export function showControls(back) {
     const menus = ctlTab === "pad" ? `<p class="ctl-menus">Menus: ${glyph("confirm", "gamepad")} pick · ${glyph("back", "gamepad")} back · ${glyph("tabPrev", "gamepad")} ${glyph("tabNext", "gamepad")} tabs</p>` : "";
     const go = d => { const k = CTL_TABS.findIndex(t => t[0] === ctlTab); ctlTab = CTL_TABS[(k + d + CTL_TABS.length) % CTL_TABS.length][0]; A.sfxMove(); showControls(back); };
     const card = H.showScreen(`<h2>${icon("pad")} Controls</h2>${tabs}<div class="ctl-body">${body}</div>${menus}`,
-        [{ label: `Got it ${glyph("confirm")}`, action: () => { ctlTab = null; back(); } }], { onBack: () => { ctlTab = null; back(); }, onTab: go, wide: true, cls: "controls-card", focus: "ctlTab_" + ctlTab });
+        [{ label: `Got it ${glyph("confirm")}`, action: () => { ctlTab = null; back(); } }], { onBack: () => { ctlTab = null; back(); }, onPause: ctx.paused ? () => { ctlTab = null; resume(); } : null, onTab: go, wide: true, cls: "controls-card", focus: "ctlTab_" + ctlTab });
     card.querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => { if (b.dataset.ct !== ctlTab) { ctlTab = b.dataset.ct; A.sfxMove(); showControls(back); } }));
 }
 css("controls-lp4", `
@@ -482,7 +482,7 @@ export function showSettings(back, focusId = null) {
         ${menuItems("settings").map(i => `<button class="btn alt setting nav" id="set_x_${i.id}">${settingRow(i.label)}</button>`).join("")}
         <button class="btn alt setting nav" id="set_controls"><span>🎮 Button guide</span><b>›</b></button>
     </div>`;
-    const card = H.showScreen(html, [{ label: `Done ${glyph("back")}`, action: () => back() }], { onBack: () => back(), focus: focusId || (H.screenOpen() && H.screenCard().querySelector(".settings") ? H.currentFocus() : 0), wide: true, cls: "settings-card" });
+    const card = H.showScreen(html, [{ label: `Done ${glyph("back")}`, action: () => back() }], { onBack: () => back(), onPause: ctx.paused ? resume : null, focus: focusId || (H.screenOpen() && H.screenCard().querySelector(".settings") ? H.currentFocus() : 0), wide: true, cls: "settings-card" });
     const on = (id, fn) => { const b = card.querySelector("#set_" + id); if (b) b.addEventListener("click", () => { A.sfxSelect(); fn(); saveSoon(); if (ctx.applySettings) ctx.applySettings(); emit("settings", { id }); showSettings(back); }); };
     on("quality", () => { S.quality = QUALITY[(QUALITY.indexOf(S.quality) + 1) % QUALITY.length]; });
     on("tv", () => { S.tv = TV[(TV.indexOf(S.tv) + 1) % TV.length]; });

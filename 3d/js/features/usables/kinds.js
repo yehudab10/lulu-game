@@ -32,7 +32,7 @@ export const KINDS = {
     switch: { label: s => (s ? "💡 Turn the lights off" : "💡 Turn the lights on"), states: 2, pose: 12, motion: "press", sound: "click", noise: 0.2,
         lines: ["*click*", "*click* …dramatic.", "*flicks the switch* …ooh."] },
     tap: { label: "🚰 Run the tap", states: 1, pose: 12, motion: null, sound: "water", noise: 0.8,
-        lines: ["*the tap runs* …refreshing.", "*washes her hands* …hygiene. Even on a heist.", "*drinks from her hand* …Lakewood water. Mmm."] },
+        lines: ["*the tap runs* …refreshing.", "*washes her hands* …hygiene. Even on a heist.", "*drinks from her hand* …tap water. Mmm. A good year."] },
     tv: { label: s => (["📺 Turn the TV on", "🔊 Turn it UP", "📴 Turn it off"][s] || "📺 Try the TV"), states: 3, pose: 12, motion: null, sound: "tv", noise: 0,
         lines: ["*click* …a cooking show. A man is very angry at a soufflé.", "*click* …the news. Rain. Then more rain.", "*click* …a game show. Somebody won a BOAT."] },
     radio: { label: s => (["📻 Turn the radio on", "🔊 Turn it UP", "📴 Turn it off"][s] || "📻 Try the radio"), states: 3, pose: 12, motion: null, sound: "radio", noise: 0,

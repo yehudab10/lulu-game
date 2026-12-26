@@ -260,7 +260,7 @@ function bookRows() {
     for (const [a, b] of LANG_DOCS) rows.push({ g: "Pip, the language", t: a.replace(/`/g, ""), d: b.replace(/`/g, "").replace("{timers}", LIMITS.timers), eg: "" });
     for (const k of Object.keys(PART_DOCS)) rows.push({ g: "On the screen", t: k, d: PART_DOCS[k][1].replace(/`/g, ""), eg: PART_DOCS[k][0] });
     for (const r of SDK_ROWS) rows.push({ g: "The game", t: r.name + "()", d: r.doc, eg: r.eg || "", gives: r.gives, perm: r.perm && PERMS[r.perm] ? PERMS[r.perm].name : "", act: !!r.act });
-    for (const [ns, list] of CORE_DOCS) rows.push({ g: "Sums, words and lists", t: ns === "(plain)" ? "anywhere" : ns + ".…", d: list, eg: "" });
+    for (const [ns, list] of CORE_DOCS) rows.push({ g: "Sums, words and lists", t: ns === "(plain)" ? "anywhere" : ns + ".", d: list, eg: "" });
     return rows;
 }
 let BOOK = null;
