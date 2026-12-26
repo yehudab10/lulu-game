@@ -117,7 +117,7 @@ function connected() {
     const s = S(), ck = Math.max((s.roles.clerk && s.roles.clerk.rank) || 0, (s.past.clerk && s.past.clerk.rank) || 0);
     return reference() && ck >= 3;
 }
-const rungNow = () => { try { return (ctx.power && ctx.power.rung && ctx.power.rung()) | 0; } catch (e) { return 0; } };
+const rungNow = () => { try { return (ctx.power && ctx.power.rung) | 0; } catch (e) { return 0; } };      // (a number, not a call: called, it was always 0 and nobody could ever be a judge)
 function greet(r) {
     const rec = S().roles[r.id];
     if (!rec && r.L.greet) return r.L.greet;
@@ -161,7 +161,7 @@ async function business(rt, r, o) {
         const side = sideOf(r.id, rec);
         const rk = rankName(r.id, rec) + (side === "def" ? ", for the defense" : ""), nx = RANKS[rec.rank];
         const wait = R.reviewWait(rec, now());
-        const status = `${rk}. ${wait ? L.review(wait) : nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
+        const status = `${rk}. ${wait ? L.review(wait) : nx ? `${Math.max(0, nx.sp - rec.sp)} more ${+(Math.max(0, nx.sp - rec.sp)) === 1 ? "point" : "points"} to ${rankName(r.id, rec, rec.rank + 1)}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
         const opts = ["▶️ Start my shift", "🎒 Quit the job", "Not now"];
         if (wait) opts.splice(2, 0, L.reviewRow(REVIEW.fee));      // (the crooked way to an early review — ci/limits)
         if (side) opts.splice(1, 0, sides(r.id).L.switchRow);

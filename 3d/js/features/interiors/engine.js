@@ -186,7 +186,9 @@ export const current = () => cur;
 // keep the controls hint in step with whatever the player picks up (pad ↔ keys ↔ touch)
 on("device", () => { if (cur) { if (cur.hintShown && ctx.G.hint === cur.hintWas) ctx.G.hint = ""; cur.hintShown = false; } });       // (re-drawn for the new device by update() — or dropped on touch)
 // the room's plaque comes back for 2 s when she's back in the room from something else: the pause menu, a minigame (update())
-on("pause", ({ paused }) => { if (!paused && cur && cur.ready && ctx.state === "interior") H.roomSignPing(2); });
+on("pause", ({ paused }) => { if (!paused && signFree(cur)) H.roomSignPing(2); });
+// (…never over what somebody is saying)
+const signFree = r => !!r && r.ready && ctx.state === "interior" && !(r.bubbles && r.bubbles.list.length) && !ctx.dialogOpen;
 
 /** Register an interior: ctx.interiors[def.id] = { name, emoji, enter({ exit }), warm(), ready() }. */
 export function defineInterior(def) {
@@ -448,6 +450,7 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
 // (ci/lookpass3: …and a piece that fills over `big` of the picture goes too when it's merely nearer the lens than her by
 //  `ahead2` m — the pizza shop's chair + table across the bottom of an upright phone, a stranger's TV + hat stand at a
 //  house's door: big, dark, and not quite "at the lens")
+const PIECE = new WeakMap();
 export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6, close: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
 const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
@@ -458,6 +461,7 @@ export class Room {
     constructor(def, opts) {
         this.def = def;
         this.opts = opts;
+        this.hint0 = (ctx.G && ctx.G.hint) || "";      // (what the bottom line said when she came in)
         this.ready = false;
         this.disposed = false;
         this.t = 0;
@@ -1015,6 +1019,7 @@ export class Room {
         if (i === 0) this.leave();
     }
     async leave() {
+        if (this.def.locked && this.def.locked(this)) return void this.askLeave();      // (…nor by a ride she sent for on the phone: it says why, and she stays)
         if (this.leaving || this.disposed) return;
         if (this.def.beforeLeave) {
             this.busy = true;
@@ -1054,9 +1059,14 @@ export class Room {
         if (this.modeTapOff) { this.modeTapOff(); this.modeTapOff = null; }
         for (const fn of this.goneFns || []) { try { fn(); } catch (e) { console.error(e); } }
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
+        // ("interior:exit" is said when she walks out; this one ALWAYS, also when she's taken out of the middle of it: arrested, home, the title screen. What waited in here, a mode, rt.wait,
+        //  rt.walkTo, never comes back then: a "somebody's at it" flag of a module is cleared by this, not by a finally)
+        emit("interior:leave", { id: this.def.id });
         if (this.chip) this.chip.remove();
         H.roomSign(null);
         if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; }
+        // (…and the one a seat or a job in here put up: arrested or taken home in the middle of it, "E clap · get up" stayed at the bottom of the street)
+        if (ctx.G && ctx.G.hint && ctx.G.hint !== this.hint0) ctx.G.hint = "";
         H.prompt("");
         if (dialogIsOpen()) closeDialog();   // never strand a half-read line on the next screen
         if (H.dropBanners) H.dropBanners(b => b.key === "room");      // (…nor its title banner in the next place)
@@ -1115,7 +1125,7 @@ export class Room {
             if (this.modeTap && this.mode.tap) P.interact = true;
             this.modeTap = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
-            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged) H.roomSignPing(2); }
+            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); if (!this.staged && signFree(this)) H.roomSignPing(2); }
             P = {};
         }
         this.updateLulu(dt);
@@ -1499,8 +1509,8 @@ export class Room {
     }
     /** The furniture piece a mesh belongs to → { box, meshes } (cached), or null (the shell, a wall-like slab, a big merged
      *  cluster). The piece = the highest ancestor under the room's root that is still furniture-sized (a wardrobe's group). */
-    pieceOf(o) {
-        if (o.userData.nearPiece !== undefined) return o.userData.nearPiece;
+    pieceOf(o) {      // (kept beside the mesh, not in its userData: a mesh copies that as JSON, and a piece holds the mesh, so copying a bag off a counter threw)
+        if (PIECE.has(o)) return PIECE.get(o);
         let pc = null;
         if (this.fadeable(o) && (!this.wallLike(o) || narrow(o))) {
             const roots = new Set(this.rayRoots()), sizeOf = x => { NB.setFromObject(x); return NB.isEmpty() ? 99 : NB.getSize(NP).length() / 2; };
@@ -1511,8 +1521,8 @@ export class Room {
                 if (meshes.every(m => !this.wallLike(m) || narrow(m))) pc = { box: new THREE.Box3().setFromObject(top), meshes };
             }
         }
-        if (pc) for (const m of pc.meshes) m.userData.nearPiece = pc;
-        else o.userData.nearPiece = null;
+        if (pc) for (const m of pc.meshes) PIECE.set(m, pc);
+        else PIECE.set(o, null);
         return pc;
     }
     /** Tests: the near-lens pieces faded right now → [{ n (meshes), share, box }]. */

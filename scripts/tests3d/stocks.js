@@ -64,8 +64,9 @@ module.exports = {
     });
 
     await step("her own deed + the regulator's tape", async () => {
-      const r = await g(`(async () => { const S = ctx.stocks; S.buy("STICKR", 2); (await import("./js/core/ctx.js")).emit("corp:work", { co: "aba", id: "x", q: "well" });
-        S.buy("STICKR", 1); const k = S.knows("STICKR"), tr = S.trades(); return { k, last: tr[tr.length - 1], n: tr.length }; })()`);
+      const r = await g(`(async () => { const S = ctx.stocks, C = await import("./js/core/ctx.js"), heard = []; C.on("stocks:trade", e => heard.push(e)); S.buy("STICKR", 2); C.emit("corp:work", { co: "aba", id: "x", q: "well" });
+        S.buy("STICKR", 1); const k = S.knows("STICKR"), tr = S.trades(); return { k, last: tr[tr.length - 1], n: tr.length, heard: heard.map(e => (e.knew || []).length) }; })()`);
+      t.check("…and says so out loud (the Commission listens to stocks:trade)", r.heard.length === 2 && r.heard[1] >= 1, JSON.stringify(r.heard));
       t.check(`a good day at Gold Star leaves a know mark (${r.k.map(m => m.key)}) and the next trade carries it`, r.k.length >= 1 && r.last.knew.length >= 1 && r.last.t === "STICKR");
     });
 

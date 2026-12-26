@@ -477,7 +477,7 @@ on("boot", () => {
                 const hp = plotzHeat() >= 0.5 ? `<p class="lp-fine">${L.heatSub} (he forgets in a few played days)${S.box ? " · " + L.boxHave : ""}</p>` : S.box ? `<p class="lp-fine">${L.boxHave}</p>` : "";
                 const fc = farm.F().crates, so = farm.order();
                 const fp = (fc.length ? `<p><b>In the trunk</b> (Kugel Acres):<br>${cnt(fc)}</p>` : "") + (so ? `<p class="lp-fine">${STANDING.pin(so.n, so.left)}</p>` : "");
-                el.innerHTML = `<div class="lp-card"><h4>🧳 Trade</h4>${hp}${fp}${S.carry.length ? `<p><b>Shleppers</b> (${where}):<br>${cnt(S.carry)}</p>` : ""}${S.home.length ? `<p><b>At home, to sell:</b><br>${cnt(S.home)}</p>` : ""}<p class="lp-fine">Buyers: ${Object.values(BUYERS).map(b => `${b.name} (${b.at})`).join(" · ")}</p></div>`;
+                el.innerHTML = `<div class="lp-card" style="display:block"><h4 style="margin:0 0 4px">🧳 Trade</h4>${hp}${fp}${S.carry.length ? `<p><b>Shleppers</b> (${where}):<br>${cnt(S.carry)}</p>` : ""}${S.home.length ? `<p><b>At home, to sell:</b><br>${cnt(S.home)}</p>` : ""}<p class="lp-fine">Buyers: ${Object.values(BUYERS).map(b => `${b.name} (${b.at})`).join(" · ")}</p></div>`;
             } });
     } catch (e) { console.warn("[trade] pin", e); }
 });

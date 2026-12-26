@@ -8,12 +8,12 @@ import { wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { sfx, tone } from "../interiors/fx.js";
 import { TUNE, MIZ, KNOWN, LOT, RIDE } from "./data.js";
-import { S, V, save, log, pick, inJlm, free, herSay, tire, W, shabbos, floor } from "./state.js";
+import { S, V, save, log, pick, inJlm, free, herLocal, herSay, tire, W, shabbos, floor } from "./state.js";
 import { goStation } from "./go.js";
 
 export const ST = { m: null, t: 0, wait: 0 };
 const CAKEPRICE = 12;
-const seg = (x, z) => { try { return ctx.town.debug && ctx.town.debug.solidAt ? ctx.town.debug.solidAt(x, z) : false; } catch (e) { return false; } };
+const seg = (x, z) => { try { return !!ctx.foot.debug.camSolid(x, z); } catch (e) { return false; } };
 function appear() {
     const p = ctx.foot.pos, h = ctx.cam && ctx.cam.free ? ctx.cam.free.yaw : 0; if (!models.npcMan) return; let at = null; for (const a of [0.5, -0.5, 0.9, -0.9, 0.1]) { const x = p.x + Math.sin(h + a) * 13, z = p.z + Math.cos(h + a) * 13; if (!seg(x, z)) { at = { x, z }; break; } } if (!at) return;
     const m = spawnPerson("npcMan", { colors: { Shirt: "#7FA8D1", Top: "#7FA8D1", Pants: "#1F2D4D", Bottom: "#1F2D4D", Hair: "#9E9E9E" } }); m.obj.position.set(at.x, 0.05, at.z); ctx.scene.add(m.obj); ST.m = m; ST.t = 0; ST.ph = "come"; floor(3.2); ctx.foot.say(m.obj, pick(KNOWN.street), 3, { own: true, cls: "cop" }); sfx.whistle(); m.act && m.act("point"); log("known");
@@ -37,7 +37,7 @@ export function streetTick(dt) {
         m.update(dt, { walk }); return;
     }
     if (!S.slip || !inJlm() || S.case || !free() || shabbos() || S.play - S.slip.at < TUNE.slip.quiet) return; if ((ST.wait -= dt) > 0) return; ST.wait = 2.5;
-    const p = W(LOT.x, LOT.z), d = Math.hypot(ctx.foot.pos.x - p.x, ctx.foot.pos.z - p.z), quiet = (() => { const l = ctx.town.here && ctx.town.here(); return l && /kotel|old city|jewish/i.test(String(l.name || l)); })();
+    const p = W(LOT.x, LOT.z), d = Math.hypot(ctx.foot.pos.x - p.x, ctx.foot.pos.z - p.z), quiet = (l => !!l && l.z > 284)(herLocal());
     if (!quiet && Math.random() < (d < TUNE.slip.see ? 0.5 : 0.045)) appear();
 }
 on("town:leave", gone);

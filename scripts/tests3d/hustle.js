@@ -309,6 +309,38 @@ module.exports = {
     await g(`(ctx.applySettings(), true)`);
     await t.tap(11);
 
+    // ── DOWN the lap (the far carriageway): the pickup, the drop-off, the phone and the hall are ahead of HER, on her shoulder ──
+    //    (everything was laid out for the up-the-lap side: the fare waited 260 m behind her on the other side of the road, and a payphone
+    //     she could never reach held every other offer back)
+    const down = (s, d = -5.25) => g(`(() => { const p = ctx.world.road.point(${s}, ${d}, {}); ctx.car.place(p.x, p.z, p.h + Math.PI); ctx.car.s = ${s}; ctx.car.d = ${d}; ctx.world.dir = -1;
+      ctx.world.prebuild(${s}); ctx.cam.snap(); return true; })()`);
+    const near = xy => g(`(() => { const q = ${xy}, n = ctx.world.road.nearest(q.x, q.z, ctx.hustle.job && ctx.hustle.job.cur ? ctx.hustle.job.cur.dropS || ctx.hustle.job.cur.s : ctx.car.s, {}); return { ds: n.s - ctx.car.s, d: n.d }; })()`);
+    await g(`(ctx.hustle.job && ctx.hustle.end("quit", "quit"), ctx.hustle._dbg.J.pending = null, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law && ctx.law.hold && ctx.law.hold(9999), true)`);
+    await down(9000);
+    await g(`ctx.hustle.start("cab", { fares: ["groom"] })`);
+    await t.until(`__lulu3d.ctx.hustle.job && __lulu3d.ctx.hustle.job.cur && __lulu3d.ctx.hustle.job.cur.ready`, "down the lap: the fare is waiting", 60000);
+    const pk = await near(`ctx.hustle.job.cur.stand`);
+    t.check("down the lap: the fare stands ahead of her, on her own shoulder", pk.ds < -200 && pk.d < -8, JSON.stringify(pk));
+    await down(`ctx.hustle.job.cur.s + 2.5`, -7.2);
+    await t.until(`__lulu3d.ctx.hustle.job && __lulu3d.ctx.hustle.job.phase === "ride"`, "…hops in", 60000);
+    const dr = await near(`ctx.hustle.job.cur.drop`);
+    t.check("…and the drop-off is further on her way", dr.ds < -500 && dr.d < -8, JSON.stringify(dr));
+    await down(`ctx.hustle.job.cur.dropS - 60`); await t.frames(4);
+    const dr2 = await near(`ctx.hustle.job.cur.drop`);
+    t.check("…driven past: another spot just ahead", dr2.ds < -60 && dr2.d < -8, JSON.stringify(dr2));
+    await g(`ctx.hustle.end("quit", "quit")`);
+    await down(9000);
+    await g(`ctx.hustle.offer("cab", "marker", { ahead: 200 })`);
+    await t.until(`__lulu3d.ctx.hustle.marker && __lulu3d.ctx.hustle.marker.pad`, "a payphone down the lap", 60000);
+    const mk = await near(`ctx.hustle.marker.pad`);
+    t.check("a payphone rings ahead of her too, on her side", mk.ds < -150 && mk.d < -6, JSON.stringify(mk));
+    await tp(9600, 5.25, 0); await g(`(ctx.world.dir = 1, true)`); await t.frames(4);
+    t.check("…she turned round: it doesn't hold the next offer back", await g(`!ctx.hustle.marker`));
+    // in a town the jobs' spots came out in the middle of a block: the phone says why, no job starts
+    await g(`(ctx.hustle.hold(1e6), window.__tw = Object.getOwnPropertyDescriptor(ctx, "town"), Object.defineProperty(ctx, "town", { configurable: true, value: { active: true, id: "midwood" } }), true)`);
+    t.check("in a town no highway job starts", await g(`ctx.hustle.start("cab") === null && !ctx.hustle.job`));
+    await g(`(Object.defineProperty(ctx, "town", window.__tw || { configurable: true, writable: true, value: undefined }), true)`);
+
     // ── the station survives a reload ───────────────────────────────────────
     await g(`ctx.hustle.radio.tune("lounge")`);
     await t.L(`import("./js/core/save.js").then(m => m.saveNow())`);

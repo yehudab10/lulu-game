@@ -39,7 +39,7 @@ const hourIn = (h, a, b) => (a < b ? h >= a && h < b : h >= a || h < b);
 const hour = () => (LC.force.hour != null ? LC.force.hour : gameHour());
 
 // ── where they live ──
-let SPOTS = { key: "", at: {} };
+let SPOTS = { key: "", at: {}, tries: 0 };
 /** A place by the kerb near storefront poster i (off the walkway): { x, z, h (facing the street), s, d } */
 function kerbBy(i) { const ps = PAPER.posters(); if (!ps.length) return null; const p = ps[i % ps.length]; for (const a of [2, -2, 5, -5, 8, -8, 12, -12]) { const k = kerbAt({ x: p.x, z: p.z }, a); if (k && kerbClear(k, k.h)) return k; } return kerbAt({ x: p.x, z: p.z }, 2); }
 function spots() {
@@ -50,7 +50,7 @@ function spots() {
     { const s = st.find(s => String(s.sign || s.name || "").toUpperCase().includes(T.stray.store)); if (s) at.stray = { x: s.door.x + s.ux * 1.55 + s.nx * 0.35, z: s.door.z + s.uz * 1.55 + s.nz * 0.35, h: Math.atan2(s.nx, s.nz) }; }
     { const R = ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T && ctx.town.debug.S.T.rail, S = R && R.stations && R.stations[1 % R.stations.length]; if (S && S.spot) { const w = toWorld(S.spot.x + 1.7, S.spot.z + S.spot.nz * 1.5, {}), d = toWorld(S.spot.x, S.spot.z, {}); at.waiter = { x: w.x, z: w.z, h: Math.atan2(d.x - w.x, d.z - w.z), door: { x: d.x, z: d.z } }; } }
     { const H = ctx.homes && ctx.homes.doors ? ctx.homes.doors() : []; if (H.length > 6) { const id = H[Math.floor(H.length * 0.4)].id, h = ctx.homes.debug.byId(id); if (h && h.nx != null) at.choir = { x: h.door.x + h.nx * T.choir.out, z: h.door.z + h.nz * T.choir.out, h: Math.atan2(h.nx, h.nz), ux: h.nz, uz: -h.nx }; } }
-    if (at.choir || !ctx.homes || !ctx.homes.on) SPOTS = { key, at };      // (the houses come a moment after the shops)
+    if (at.choir || !ctx.homes || !T.choir.towns[town] || ++SPOTS.tries > 40) SPOTS = { key, at, tries: 0 };      // (the houses come a moment after the shops)
     return at;
 }
 /** Who is out here now, pure in the hour: [kind, …] */

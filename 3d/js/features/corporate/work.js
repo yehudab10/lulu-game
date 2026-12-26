@@ -184,4 +184,4 @@ INDOOR.corp = async function corpShift(rt, r, o) {
         if (s2 && s2.role === "corp") endShift(s2.back ? "done" : "walked");
     }
 };
-on("interior:exit", () => { WK.cur = null; WK.beat = ""; });
+on("interior:leave", () => { WK.cur = null; WK.beat = ""; });

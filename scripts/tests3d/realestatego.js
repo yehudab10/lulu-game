@@ -104,6 +104,8 @@ module.exports = {
     const wW = await why();
     await g(`(Object.defineProperty(ctx.law, "wanted", window.__wd), true)`);
     t.check("wanted: refused — lose the cops first", law && /cops/i.test(wW), wW);
+    const w1 = await g(`(() => { Object.defineProperty(ctx.law, "wanted", { get: () => 1, configurable: true }); const w = ctx.realestate.goBlock(${ID}); Object.defineProperty(ctx.law, "wanted", window.__wd); return w; })()`);
+    t.check("only a warrant on file (1 star, nobody after her): not refused for the cops", !/cops/i.test(w1 || ""), String(w1));
     const tW = await t.L(`import("./js/core/ctx.js").then(m => { m.emit("shops:test", { id: "x", phase: "start" }); const w = __lulu3d.ctx.realestate.goBlock(${ID}); m.emit("shops:test", { id: "x", phase: "end" }); return w; })`).catch(e => String(e));
     t.check("on a test drive: refused", /test car/i.test(String(tW)), String(tW));
     const dW = await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const w = ctx.realestate.goBlock(${ID}); ctx.G.mode = m; return w; })()`);

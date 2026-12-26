@@ -145,6 +145,15 @@ export const cam = {
     /** Ease the camera toward a shot (cutscenes, arrivals). */
     cinematic(from, look, dt, rate = 2, fov = 50, opts = null) {
         const camera = ctx.camera;
+        // a new scene (no shot in the last moment) begins with what the lens sees NOW. The look point used to be the last scene's, or the
+        // world's middle: the crash scene, straight from driving, looked up the empty road for a second and a half. (Too far to glide: a cut)
+        const now = ctx.time || 0;
+        if (!st.snap && !(Math.abs(now - st.cineAt) < 0.3)) {
+            const far = camera.position.distanceTo(from);
+            if (far > BLEND_MAX) st.snap = true;
+            else { st.pos.copy(camera.position); camera.getWorldDirection(st.look).multiplyScalar(Math.max(2, camera.position.distanceTo(look))).add(camera.position); }
+        }
+        st.cineAt = now;
         if (st.snap) { st.pos.copy(from); st.look.copy(look); st.snap = false; }
         st.pos.lerp(from, Math.min(1, dt * rate));
         st.look.lerp(look, Math.min(1, dt * rate * 1.5));

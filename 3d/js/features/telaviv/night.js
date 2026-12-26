@@ -196,7 +196,8 @@ function tick(dt) {
         const was = N.state;
         N.state = st; apply(st);
         // her line, once per change while she's here (not on the first look)
-        if (was && inTlv() && ctx.foot && ctx.foot.active) { const F = ctx.foot.debug && ctx.foot.debug.F; if (F && F.lulu && ctx.foot.say && NIGHT.lines[st]) ctx.foot.say(F.lulu.obj, pick(NIGHT.lines[st]), 3); }
+        if (was && inTlv() && ctx.foot && ctx.foot.active) { const F = ctx.foot.debug && ctx.foot.debug.F; const il = IL(), k = st === "friday" && il && il.shabbosIL() ? "shabbos" : st;          // (the full beach is Friday's AND Shabbos's: "Friday on the beach" was all she had to say on a Shabbos morning)
+            if (F && F.lulu && ctx.foot.say && NIGHT.lines[k]) ctx.foot.say(F.lulu.obj, k === "shabbos" ? il.restSay(pick(NIGHT.lines[k])) : pick(NIGHT.lines[k]), 3); }
     }
     const nt = (ctx.atmos && ctx.atmos.night) || 0;
     if (N.glow) N.glow.emissiveIntensity = 0.05 + nt * 1.6;

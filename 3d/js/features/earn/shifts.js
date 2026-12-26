@@ -272,7 +272,7 @@ function clearChip() { if (SH.chip) { SH.chip.remove(); SH.chip = null; SH.chipT
 
 // walking by, a board she hasn't been called from today speaks up once (a bubble over it: in the world, no pop-up)
 function callout() {
-    if (!onFoot() || !left() || !ctx.foot.say) return;
+    if (!onFoot() || holyNow() || !left() || !ctx.foot.say) return;
     const p = ctx.foot.pos, L = ledger(); L.called = L.called || [];
     for (const [id, s] of SH.signs) {
         if (L.called.includes(id) || !left(id) || Math.hypot(s.at.x - p.x, s.at.z - p.z) > SHIFT.callout) continue;

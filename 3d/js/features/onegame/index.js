@@ -264,6 +264,7 @@ function unlockParking() {
 /** Why the parking challenge can't start right now ("" = it can). */
 function parkBlock() {
     if (!ctx.parking || !ctx.parking.start) return "No parking in this build";
+    if (ctx.region && ctx.region.abroad) return "Not over here";
     if (!["footRun", "playing", "parking"].includes(ctx.state)) return "Not right now";
     return parkBlockOf();
 }
@@ -281,7 +282,7 @@ function startParking(via) {
 // ── 📱 the phone (it stays one 3 × 3 screen — no new apps): the 🧳 road trip is the 🗺️ Map app (a stop launches that
 // leg through roadTrip — journey/map.js), the 🅿️ Parking Challenge is a card at the bottom of 💼 Jobs ──
 function parkHtml() {
-    if (partyOn() || !(ctx.parking && ctx.parking.start)) return "";
+    if (partyOn() || !(ctx.parking && ctx.parking.start) || (ctx.region && ctx.region.abroad)) return "";          // (its rest areas are in America)
     const s2 = shared.get(), unlocked = parkingUnlocked(), why = parkBlock();
     return `<div class="lp-card lp-park"><span class="lp-av">🅿️</span><span class="lp-tx"><b>Parking Challenge</b><small>${unlocked ? (s2.parkingBestLevel ? `best: level ${s2.parkingBestLevel} of 10` : "ten levels of parallel parking") : "ten levels · tighter spots, cameras, cones… Sasquatch"}</small></span></div>
         ${unlocked ? `<button class="btn lp-row" id="lpPark"${why ? " disabled" : ""}><span class="lp-av">📍</span><span class="lp-tx"><b>Show me the course</b><small>pull into the START box by the attendant</small></span>${why ? "" : '<span class="lp-meta lp-go">Go</span>'}</button>`

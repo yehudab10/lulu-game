@@ -33,6 +33,8 @@ module.exports = {
     t.check("full: she asks for a box; he remembers", S.last === "box" && S.box === true && S.n === 1 && S.best >= 4, JSON.stringify(S)); t.check("the pita: 12 coins; fed", c0 - await coins() === 12 && await g(`ctx.perks.has("fed")`), String(c0 - await coins()));
     // The Milk
     await t.frames(10); const milk = async (rows, play) => { await g(`(${R}.busy = true, window.__done = false, ${R}.hots.find(h => h.id === "milk").action(${R}).finally(() => { window.__done = true; ${R}.busy = false; }), true)`); for (let k = 0; k < 160 && !await g(`window.__done`); k++) { if (await g(`!!ctx.dialogOpen`)) { const o = await opts(); if (o.length) await click(Math.max(0, o.findIndex(x => rows.test(x)))); else { await t.tap(0); await t.frames(2); } } else if (play && await g(`!!${R}.mode`)) await play(); else await t.frames(4); } };
+    // (the camera has looked at the bag on the counter: copying it for her hand threw, and the milk she paid for never came)
+    await g(`(${R}.pieceOf(${R}.data.bag.children[0]), true)`);
     await milk(/road/); t.check("one for the road", (await g(`ctx.km101.S.milk`)) === 1); await milk(/here/, async () => { await g(`${R}.squeezeTest = true`); await t.frames(14); await g(`${R}.squeezeTest = false`); await t.frames(6); }); t.check("squeezed, not burst: a faster walk", await g(`ctx.perks.has("coffee")`) && (await g(`ctx.km101.S.drank`)) === 1);
     await milk(/here/, async () => { await g(`${R}.squeezeTest = true`); await t.frames(20); }); t.check("held too long: it bursts, and life goes on", (await g(`ctx.km101.S.drank`)) === 2 && await g(`!${R}.mode`)); await g(`${R}.squeezeTest = false`);
     // tea, Madam
