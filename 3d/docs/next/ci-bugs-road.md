@@ -37,6 +37,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 30 | Sal's test drive began with the "pulling in" scene when she had come to him on foot | she just drives off |
 | 31 | A robbery, a cameo or a job's call could start in the middle of Sal's (or the Tushla's) test drive | one thing at a time, as with Uncle Refael's |
 | 32 | A robbery, a cameo or a job's call could start in the middle of her race against the clock or photo hunt (and of a game with friends) | one thing at a time |
+| 33 | At the DMV: she paid Mendy 25 for his certificate, but it only counted once he had finished whispering; leaving or reloading during his line ate the coins | it counts the moment she pays (`dmv/office.js`; check in `dmvcert`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
@@ -100,7 +101,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | decor | not yet |
 | dina | not yet |
 | dinner | not yet |
-| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office itself not yet (Shabbos) |
+| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office: the certificate: 33 |
 | drlulu | not yet |
 | dualsense | not yet |
 | earn | not yet |
