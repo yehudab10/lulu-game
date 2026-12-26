@@ -132,7 +132,7 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
     let t = 0, phase = "board", offT = 0, said = false;
     const end = (o) => { H.prompt(""); o.visible = true; B.riding = null; U.busy = false; pose(0); };
     // (between two stops she can ring and hop off at the kerb: nobody is held on a bus)
-    const hopOff = b => { phase = "off"; offT = t; H.prompt(""); cue("hiss"); const o = L.obj, d = door(b.c); o.position.set(d.x, 0, d.z); o.visible = true; pose(0); B.riding.off = { x: d.x + (d.x - b.c.x) * 0.6, z: d.z + (d.z - b.c.z) * 0.6 }; };
+    const hopOff = b => { phase = "off"; offT = t; H.prompt(""); cue("hiss"); const o = L.obj, d = door(b.c); o.position.set(d.x, 0, d.z); o.visible = true; pose(0); const sh = B.shelters[b.stop]; B.riding.off = sh ? local(sh, 0.9, 0.4) : { x: d.x + (d.x - b.c.x) * 0.6, z: d.z + (d.z - b.c.z) * 0.6 }; };
     ctx.foot.script({
         get hand() { return phase === "ride"; }, handWord: "HOP OFF",
         update(dt, P = {}) {
@@ -154,7 +154,8 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
                 o.position.set(b.c.x, 0, b.c.z); o.rotation.y = b.c.h;
                 L.update(dt, { sit: true });
                 if (!said && t > 2.5) { said = true; if (ctx.foot.say) ctx.foot.say(o, pick(LRIDE), 2.4); }
-                if (t > 2 && !(b.stop >= 0)) { H.prompt(`${glyph("interact")} 🔔 Hop off here`); if (P.interact) { hopOff(b); return true; } } else H.prompt("");
+                // (…and while it still stands where she got on: the big ✋ said HOP OFF there too, and did nothing till the bus left)
+                if (t > 2) { H.prompt(`${glyph("interact")} 🔔 Hop off here`); if (P.interact) { hopOff(b); return true; } } else H.prompt("");
                 // (off at the NEXT stop: the bus waiting at a stop that isn't the one she got on at)
                 if (b.stop >= 0 && b.stop !== c.from && b.wait > 1) {
                     phase = "off"; offT = t; H.prompt("");
