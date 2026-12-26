@@ -47,14 +47,16 @@ function stickers() {
     const sign = new THREE.InstancedMesh(new THREE.PlaneGeometry(Y.w, Y.h), mat, n);
     const stake = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, Y.y, 0.035), new THREE.MeshLambertMaterial({ color: "#546E7A" }), n * 2);
     const back = new THREE.InstancedMesh(new THREE.BoxGeometry(Y.w + 0.03, Y.h + 0.03, 0.02), new THREE.MeshLambertMaterial({ color: "#1565C0" }), n);
-    const o = new THREE.Object3D();
+    const o = new THREE.Object3D(), folk = ((ctx.homes && ctx.homes.debug && ctx.homes.debug.CR && ctx.homes.debug.CR.peds) || []).filter(p => p.still);
     const put = (m, i, x, y, z, ry) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); };
     list.forEach((h, i) => {
         const ux = h.ux != null ? h.ux : 1, uz = h.uz != null ? h.uz : 0, nx = h.nx != null ? h.nx : 0, nz = h.nz != null ? h.nz : 1, ry = Math.atan2(nx, nz);
         // by the door: to the side, at eye level for the door (below the porch light), just proud of the wall, facing the street
         put(door, i, h.door.x - ux * STICKER.side + nx * STICKER.out, Math.max(1.1, (h.lightY || 2.3) - STICKER.below), h.door.z - uz * STICKER.side + nz * STICKER.out, ry);
         // the yard sign: beside the front path, a step in from the sidewalk
-        const sx = h.ap.x + ux * Y.side - nx * Y.back, sz = h.ap.z + uz * Y.side - nz * Y.back;
+        // (…and never where one of the family stands: she had the board through her knees)
+        const spot = k => ({ x: h.ap.x + ux * k - nx * Y.back, z: h.ap.z + uz * k - nz * Y.back }), free = q => !folk.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.75);
+        const { x: sx, z: sz } = [Y.side, -Y.side, Y.side * 1.8, -Y.side * 1.8].map(spot).find(free) || spot(Y.side);
         put(sign, i, sx + nx * 0.012, Y.y + Y.h / 2, sz + nz * 0.012, ry);
         put(back, i, sx, Y.y + Y.h / 2, sz, ry);
         put(stake, i * 2, sx - ux * (Y.w / 2 - 0.05), Y.y / 2, sz - uz * (Y.w / 2 - 0.05), ry);

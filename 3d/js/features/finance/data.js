@@ -37,7 +37,7 @@ export const STANDIN = {
  *  Used when ctx.wallst is on (and enabled); otherwise every job is at the STANDIN desk in the bank lobby. */
 export const WROOMS = {
     broker: { jobs: ["broker", "trader", "analyst"], host: "feivish",
-        S: { desk: { x: 3.3, z: -1.1, ry: Math.PI / 2 }, her: { x: 2.5, z: -1.1, ry: Math.PI / 2 }, client: { x: 4.1, z: -1.1, ry: -Math.PI / 2 }, host: { x: 4.6, z: -2.2, ry: -Math.PI / 2 }, door: { x: 0, z: -3.9 } } },
+        S: { desk: { x: 3.3, z: -1.1, ry: Math.PI / 2 }, her: { x: 2.5, z: -1.1, ry: Math.PI / 2 }, client: { x: 4.1, z: -1.1, ry: -Math.PI / 2 }, host: { x: 4.75, z: -0.25, ry: -Math.PI / 2 }, door: { x: 0, z: -3.9 } } },
     fundFloor: { jobs: ["fund"], host: "kessler",
         S: { desk: { x: -3.0, z: 3.3, ry: Math.PI / 2 }, her: { x: -3.8, z: 3.3, ry: Math.PI / 2 }, client: { x: -2.2, z: 3.3, ry: -Math.PI / 2 }, host: { x: -1.5, z: 2.2, ry: -Math.PI / 2 }, door: { x: 0, z: -5.3 } } },
     regulator: { jobs: ["regulator"], host: "gittel",

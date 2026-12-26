@@ -77,6 +77,9 @@ module.exports = {
       console.log("   CROWD lakewood", JSON.stringify(ci), "town's own people:", base);
       t.check("ped counts are up: ≥ 50 townsfolk in Lakewood (the town's own ~15 + the crowd)", ci.peds >= 50 && ci.peds > base * 3, `${ci.peds} crowd + ${base}`);
       t.check("variety: strollers, scooters, dogs, porches, e-bikes, the mail carrier", ci.strollers > 0 && ci.dogs > 0 && ci.porch >= 8 && ci.bikes > 0 && ci.types.includes("scooter") && ci.types.includes("mail"), ci.types.join(","));
+      const inIt = await g(`(() => { const P = ctx.homes.debug.CR.peds.filter(p => p.still && p.kind === "porch" && p.home), G = ctx.scene.getObjectByName("SafeStickers"), out = []; if (ctx.town.treeAt) for (const p of P) if (ctx.town.treeAt(p.x, p.z, 0.5)) out.push("tree " + p.type);
+        if (G) { const m = G.children[1], a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) for (const p of P) if (Math.hypot(p.x - a[i * 16 + 12], p.z - a[i * 16 + 14]) < 0.5) out.push("board " + p.type); } return out; })()`);
+      t.check("nobody at home stands in the lawn's tree or in the alarm company's board", inIt.length === 0, inIt.join(", "));
       t.check("front doors to knock on: ≥ 40", await g(`ctx.homes.homes().length`) >= 40, String(await g(`ctx.homes.homes().length`)));
       // perf: the same view with the crowd off → on
       await g(`ctx.town.debug.place("Main St", 60, 1.75, 0, 1)`);

@@ -519,7 +519,7 @@ function addNight(def, R, streets, len, total) {
     const T = ctx.town, sp = T && T.spot ? T.spot("pizza") : null;
     if (sp && sp.nx != null && C.rigs.man) {
         const k = sp.cx != null ? (((sp.cx - sp.x) * sp.nx + (sp.cz - sp.z) * sp.nz) > 0 ? -1 : 1) : 1, ox = sp.nx * k, oz = sp.nz * k;
-        const cx = sp.x + ox * 2.6, cz = sp.z + oz * 2.6, look = ["man", "man", "bochur", "woman"];
+        const cx = sp.x + ox * 2, cz = sp.z + oz * 2, look = ["man", "man", "bochur", "woman"];      // (2.6 m out one of them stood in the car at the kerb)
         for (let i = 0; i < NIGHT.late; i++) {
             const a = (i / NIGHT.late) * Math.PI * 2 + R() * 0.4, rr = 0.75 + R() * 0.2;
             const x = cx + Math.cos(a) * rr * (sp.ux || 1) * 1.2, z = cz + Math.sin(a) * rr;
@@ -536,6 +536,9 @@ function addPorch(type, h, R, drives) {
     const face = Math.atan2(h.nx, h.nz), back = face + Math.PI;
     const st = (look, at, f, extra) => {
         if (!C.rigs[look]) return null;
+        // (nobody stands inside the tree on the lawn: a step along the house front)
+        const tree = q => !!(ctx.town && ctx.town.treeAt && ctx.town.treeAt(q.x, q.z, 0.62));
+        if (tree(at)) at = [1, -1, 1.8, -1.8].map(k => ({ x: at.x + h.ux * k, z: at.z + h.uz * k })).find(q => !tree(q)) || at;
         const p = basePed(Object.assign({ kind: "porch", type, look, colors: colorsFor(look, R), x: at.x, z: at.z, h: f, home: h, still: true }, extra));
         C.peds.push(p); return p;
     };
