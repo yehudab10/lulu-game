@@ -113,7 +113,7 @@ function build(group, plot, kit) {
     for (const x of [-4.6, 4.6]) { P.cyl(0.5, 0.5, 0.06, x, 1.06, 8.6 - 1.2, "#FFFFFF", 14); P.cyl(0.05, 0.05, 1.04, x, 0.52, 7.4, "#78909C", 7); P.cyl(0.32, 0.36, 0.05, x, 0.03, 7.4, "#455A64", 10); kit.solid(x, 7.4, 0.5, "table"); }
     P.build(group, M); Bd.build(group); glow(M);
     for (let x = -6.6; x <= 6.7; x += 0.95) kit.solid(x, 3.4, 0.62, "counter");
-    for (let z = -6; z <= 1; z += 1.2) for (const s of [-1, 1]) kit.solid(s * 7.2, z, 0.7, "wall"); for (let x = -7; x <= 7; x += 1.2) kit.solid(x, -6, 0.7, "wall");
+    for (let z = -6; z <= 1; z += 1.2) for (const s of [-1, 1]) kit.solid(s * 7.2, z, 0.7, "wall", true); for (let x = -7; x <= 7; x += 1.2) kit.solid(x, -6, 0.7, "wall", true);
     // the shutter: slats that come down in front of the counter (Shabbos, Yom Tov, the small hours)
     const S = new Parts(); for (let k = 0; k < 9; k++) S.box(13.6, 0.22, 0.06, 0, 1.25 + k * 0.23, 3.95, k % 2 ? "#B0BEC5" : "#CFD8DC"); K.shutter = new THREE.Group(); S.build(K.shutter, M); K.shutter.position.y = 2.2; group.add(K.shutter);
     const SB = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), Bd.mat), [u0, v0, u1, v1] = Bd.cells.shut, uv = SB.geometry.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) ? u1 : u0, uv.getY(i) ? v1 : v0); SB.position.set(0, 2.1, 4.0); K.shutter.add(SB); K.down = 0;

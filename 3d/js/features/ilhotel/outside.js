@@ -5,7 +5,7 @@
 // A hotel fills its `lot` (the lot's corners projected on that frame give its width + depth); a hostel / a couch is a
 // doorway set against the building that's already there (a portal, a door, a sign, a lamp).
 import * as THREE from "three";
-import { Parts, mats, person } from "../jerusalem/geo.js";
+import { Parts, mats, person, thin } from "../jerusalem/geo.js";
 import { STYLE, SIGNS } from "./data.js";
 
 /** The door frame of a place: { u0, u1, n0 } — the lot's extent along the front (u) and back from it (n ≤ 0). */
@@ -133,6 +133,7 @@ function grand(group, P, own) {
     const step = 2.0, r = 1.1;
     for (let u = u0; u <= u1 + 0.01; u += step) { if (Math.abs(u - cu) < 1.7) continue; cols.push([u - cu, -0.9, r]); cols.push([u - cu, -D + 0.9, r]); }
     for (let n = -D + 0.9; n <= -0.9 + 0.01; n += step) { cols.push([u0 - cu + 0.6, n, r]); cols.push([u1 - cu - 0.6, n, r]); }
+    cols.push([0, -1.5, r]);          // (behind the doors: the lens stays out too)
     // (the frame's x was the lot's own; the place's group is centred on the door → shift everything by −cu along x)
     return finish(group, A, W, 0, cols, F);
 }
@@ -193,11 +194,12 @@ function tower(group, P, own) {
     }
     A.box(Wd + 0.6, 1.0, D + 0.6, cu, H + 0.5, -D / 2, "#E0E0D8");
     A.box(Wd + 4, 0.25, 4.2, cu, 4.6, 2.0, S.trim);                                               // the entrance canopy
-    for (const s of [-1, 1]) { const u = cu + s * 7; A.cyl(0.22, 0.3, 6, u, 3, 4.5, "#8D6E63", 7); for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; A.box(2.4, 0.05, 0.4, u + Math.cos(a) * 1.0, 6.1, 4.5 - Math.sin(a) * 1.0, k % 2 ? "#4E8A3A" : "#5E9E45", { ry: a, rz: -0.35 }); } cols.push([u - cu, 4.5, 0.6]); }
+    for (const s of [-1, 1]) { const u = cu + s * 7; thin(A.cyl(0.22, 0.3, 6, u, 3, 4.5, "#8D6E63", 7)); for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; A.box(2.4, 0.05, 0.4, u + Math.cos(a) * 1.0, 6.1, 4.5 - Math.sin(a) * 1.0, k % 2 ? "#4E8A3A" : "#5E9E45", { ry: a, rz: -0.35 }); } cols.push([u - cu, 4.5, 0.6]); }
     signMesh(group, own, [P.name.toUpperCase(), P.he], 12, 1.6, cu, H + 2.0, 0.4, { bg: "#FFFFFF", fg: [S.accent, "#455A64"], sizes: [1, 0.62] });
     const step = 2.0, r = 1.1;
     for (let u = cu - Wd / 2; u <= cu + Wd / 2 + 0.01; u += step) { if (Math.abs(u - cu) < 1.7) continue; cols.push([u - cu, -0.9, r]); cols.push([u - cu, -D + 0.9, r]); }
     for (let n = -D + 0.9; n <= -0.9 + 0.01; n += step) { cols.push([-Wd / 2 + 0.6, n, r]); cols.push([Wd / 2 - 0.6, n, r]); }
+    cols.push([0, -1.5, r]);          // (…and behind the doors: the lens slipped in through their gap as she turned away from them, nothing but the painted lobby in the picture)
     return finish(group, A, W, 0, cols, F);
 }
 

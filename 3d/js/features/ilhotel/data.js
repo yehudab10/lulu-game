@@ -50,7 +50,7 @@ export const PLACES = {
             poor: "Ah. The King Dovid is… a dear hotel. There's a hostel on HaNevi'im — clean, cheerful — and family never charges. Go to your Dodah!",
             shabbosNo: "It's Shabbos, motek — no money at the desk until it's out. A booked room just goes on. Sit, have a cookie, Shabbat shalom.",
             shabbosBack: room => `Shabbat shalom! Room ${room} — the Shabbos elevator is on, it stops on every floor. Every. Floor.`,
-            late: "Late checkout? For you — three o'clock. Don't tell the man in 418, he asked rudely.",
+            late: "Late checkout? For you — three o'clock. Don't tell the man in 417, he asked rudely.",
             lateNo: "You already have late checkout. Any later and you'd be a tenant.",
             checkedOut: "Checked out! Come back — the walls will still be there. They've been there a while.",
             doorman: ["Welcome, welcome! Mind the step — it's from 1931.", "Taxi? No? Good. Walk. Jerusalem is for walking.", "My cousin has a shop on Ben Yehuda. Tell him Shimon sent you. He'll give you a 'special price'."],
