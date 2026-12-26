@@ -35,6 +35,7 @@ module.exports = {
     t.check("the second time: no camera, just her line", again && again.n === 2 && !again.shot && again.line !== "first", JSON.stringify(again));
 
     // what she says is what's true (a pure pick)
+    await g(`(ctx.atmos.debug.time("noon"), true)`); await t.frames(10);          // (on a slow machine the game's clock had got to night by now, and she said the night's line, rightly)
     const say = await g(`(() => { const D = ctx.arrivals.debug, P = D.PLACES.find(p => p.id === "timessq"), F0 = ctx.atmos.night, out = {}; out.day = D.lineFor(P, 5).k; return out; })()`);
     t.check("an ordinary day: an ordinary line", say.day === "again", JSON.stringify(say));
     await g(`(ctx.atmos.debug.time("night"), true)`); await t.frames(20);

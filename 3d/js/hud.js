@@ -650,7 +650,7 @@ export function clearWindow() {
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
 const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box", "#footWed.on .ttl", "#footWed.on .pz", "#footWed.on .prm" /* (the wedding has a title, a pause button and a prompt of its own) */];
-let bubAt = -1e9, bubRects = [];
+let bubAt = -1e9, bubRects = [], bubNews = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
     const now = performance.now();
@@ -665,6 +665,8 @@ export function hudRects() {
         if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
         bubRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, card: e.classList.contains("jtext") });
     }
+    // (the news lines, for bubbleSpot alone: the rooms have a rule of their own for them, interiors/fx.js)
+    bubNews = []; for (const e of document.querySelectorAll("#toasts .toast")) { const r = e.getBoundingClientRect(); if (r.width && r.height && r.bottom > 0) bubNews.push(r); }
     return bubRects;
 }
 /** A real iPhone's edges in px (its camera, held sideways at the left or the right; the home bar): words over somebody's head slid under the camera. */
@@ -690,6 +692,12 @@ export function bubbleSpot(x, y, w, h, tail = 10) {
         if (r.right < x - hw - 4 || r.left > x + hw + 4) continue;
         if ((r.top + r.bottom) / 2 < Hh * 0.5) { if (r.bottom + 6 > top && y - h < r.bottom + 6) top = r.bottom + 6; }
         else if (r.top - tail - 4 < bot && y + tail > r.top - 4) bot = r.top - tail - 4;
+    }
+    // (news: the hospital's bill, "your car is sold", a cop's warning lay under somebody's words. Over it where there's room, else under it)
+    for (const r of bubNews) {
+        const at = Math.max(top + h, Math.min(bot, y));
+        if (r.right < x - hw - 4 || r.left > x + hw + 4 || at - h > r.bottom + 4 || at + tail < r.top - 4) continue;
+        const over = r.top - tail - 4; if (over - h >= top && at - over < r.bottom + 6 + h - at + 40) bot = Math.min(bot, over); else top = Math.max(top, r.bottom + 6);
     }
     return { x, y: Math.max(top + h, Math.min(bot, y)) };
 }
