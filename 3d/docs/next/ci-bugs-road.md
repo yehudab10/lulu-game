@@ -108,6 +108,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 101 | The nurse's bandage game, upright with thumbs: "WRAP 2 / 3" lay behind the walk stick | the ring stands above it (`careers/bedside.js`; by eye) |
 | 102 | Landing the helicopter on a sideways phone: "Stick: hold it over the H" lay on the H itself, at every landing spot | with no ✋ up the hint stands low, between the stick and the other buttons (`hud.js` dockPrompt; check in `radiobadge`, red before) |
 | 103 | Hiding from a cop in the school line, sideways: the panel and the card "blend into the line" (she was in it already) covered her and the girls | the card goes when she's in, the panel stands at the left (`community/by.js`; check in `community`, red before) |
+| 104 | Arriving in a town, sideways: the WELCOME card lay on the top of a text ("Your license is SUSPENDED", from nobody) | the text stands under the card (`hud.js`; check in `bubbletail`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 

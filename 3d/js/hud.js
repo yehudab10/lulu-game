@@ -982,7 +982,7 @@ export function fitHud() {
     const s = id => document.getElementById("slot-" + id);
     if (OB.phone && innerWidth > innerHeight) keepClear(document.querySelector("#hud .hud-br"), ["#objLine:not(.empty)"]);
     else { const br = document.querySelector("#hud .hud-br"); if (br && br.dataset.fitDy) { br.dataset.fitDy = 0; br.style.translate = ""; } }
-    keepClear(s("left"), TOPS);
+    keepClear(s("left"), TOPS.concat("#banner.side:not(.hidden)"));          // (a town's WELCOME docked there: it lay on the top of a text, "Your license is SUSPENDED" with no sender)
     keepClear(s("right"), TOPS.concat("#slot-left > *", "#radioBtn .rb-nm", "#phoneBtn .lp-key"));          // (the station's name and the pad's L3 hang below their buttons: "DISTRACTED 2×" lay on them)
     tuckWords(s("right"));          // (…and where there is no room below them, the small words step aside)
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
