@@ -127,7 +127,7 @@ export function nextRank(rec, now, conn = false) {
     if (!rec || rec.rank >= RANKS.length) return null;
     const T = RANKS[rec.rank];
     if (rec.sp < T.sp) return null;
-    if (T.days && now - (rec.rankAt || 0) < T.days * DAY) return null;
+    if (T.days && Math.abs(now - (rec.rankAt || 0)) < T.days * DAY) return null;      // (abs, here and below: a moment that lies ahead — the phone's clock was put back — is over, not a wait of months)
     if (T.conn && !conn) return null;
     return rec.rank + 1;
 }
@@ -137,15 +137,15 @@ export function reviewWait(rec, now) {
     if (!rec || rec.rank >= RANKS.length) return 0;
     const T = RANKS[rec.rank];
     if (rec.sp < T.sp || !T.days) return 0;
-    const left = T.days * DAY - (now - (rec.rankAt || 0));
+    const left = T.days * DAY - Math.abs(now - (rec.rankAt || 0));
     return left > 0 ? Math.ceil(left / DAY) : 0;
 }
 
 // ── strikes, suspension, fired ──
-export const strikesNow = (rec, now) => (rec && rec.strikes || []).filter(([at]) => now - at < STRIKES.fade * DAY).reduce((s, [, n]) => s + n, 0);
+export const strikesNow = (rec, now) => (rec && rec.strikes || []).filter(([at]) => Math.abs(now - at) < STRIKES.fade * DAY).reduce((s, [, n]) => s + n, 0);
 /** A strike of `n` → true when that makes 3 (fired). */
-export function addStrike(rec, n, now) { rec.strikes = (rec.strikes || []).filter(([at]) => now - at < STRIKES.fade * DAY); rec.strikes.push([now, n]); return strikesNow(rec, now) >= STRIKES.fired; }
-export const suspendedDays = (rec, now) => (rec && rec.susp > now ? Math.ceil((rec.susp - now) / DAY) : 0);
+export function addStrike(rec, n, now) { rec.strikes = (rec.strikes || []).filter(([at]) => Math.abs(now - at) < STRIKES.fade * DAY); rec.strikes.push([now, n]); return strikesNow(rec, now) >= STRIKES.fired; }
+export const suspendedDays = (rec, now) => (rec && rec.susp > now && rec.susp <= now + (SUSPEND_DAYS + 1) * DAY ? Math.ceil((rec.susp - now) / DAY) : 0);
 export const suspend = (rec, now) => { rec.susp = now + SUSPEND_DAYS * DAY; };
 
 // ── joining, quitting ──
@@ -153,7 +153,7 @@ export const suspend = (rec, now) => { rec.susp = now + SUSPEND_DAYS * DAY; };
 export function canJoin(S, id, now) {
     if (S.roles[id]) return { why: "held" };
     const p = S.past[id];
-    if (p && p.firedAt && now - p.firedAt < STRIKES.wait * DAY) return { why: "fired", n: Math.ceil((p.firedAt + STRIKES.wait * DAY - now) / DAY) };
+    if (p && p.firedAt && Math.abs(now - p.firedAt) < STRIKES.wait * DAY) return { why: "fired", n: Math.ceil((p.firedAt + STRIKES.wait * DAY - now) / DAY) };
     const held = Object.keys(S.roles);
     if (held.length >= MAX_ROLES) return { why: "max" };
     if (OFFICES.includes(id) && held.some(h => OFFICES.includes(h))) return { why: "office" };

@@ -37,14 +37,16 @@ const OFF = { ok: false, why: "off" };
 
 function tickers() { return LIST.map(r => ({ t: r.t, co: r.co, name: r.name, short: r.short, what: r.what, mark: r.mark, color: r.color, sector: r.sector, books: r.books, div: r.div || 0 })); }
 function sessionStart(T) { const d = new Date(T); d.setHours(0, 0, 0, 0); return d.getTime() + 9 * 3600e3; }
-function mood(T) { const a = R.indexAt(T, INDEX.base), o = R.indexAt(Math.min(T, sessionStart(T)), INDEX.base), c = a / o - 1; return c > 0.002 ? "up" : c < -0.002 ? "down" : "flat"; }
+/** What today's change counts from: 9 o'clock — before nine, yesterday's (from midnight to nine every stock and the index said +0.0 %). */
+function dayStart(T) { const s = sessionStart(T); return T < s ? sessionStart(T - 864e5) : s; }
+function mood(T) { const a = R.indexAt(T, INDEX.base), o = R.indexAt(dayStart(T), INDEX.base), c = a / o - 1; return c > 0.002 ? "up" : c < -0.002 ? "down" : "flat"; }
 function quote(t, T = now()) {
     const row = R.rowOf(t);
     if (!row) return null;
-    const st = R.stateAt(row, T, evs(t)), so = R.stateAt(row, Math.min(T, sessionStart(T)), evs(t)), price = st.price;
+    const st = R.stateAt(row, T, evs(t)), so = R.stateAt(row, dayStart(T), evs(t)), price = st.price;
     const open = so.era === st.era && !so.dead ? so.price : price;
-    const change = open ? r2((price / open - 1) * 1e4) / 1e4 : 0, sp = R.spreadOf(change), D = R.depthOf(t);
-    return { t, price, open, change, mood: mood(T), bid: r2(price * (1 - sp) / R.impact(xOf(t, false, "sell", T), D)), ask: r2(price * (1 + sp) * R.impact(xOf(t, false, "buy", T), D)), at: T,
+    const change = open ? r2((price / open - 1) * 1e4) / 1e4 : 0, cost = T < sessionStart(T) ? 0 : change, sp = R.spreadOf(cost), D = R.depthOf(t);        // (cost: the move a trade is charged for — as it always was)
+    return { t, price, open, change, cost, mood: mood(T), bid: r2(price * (1 - sp) / R.impact(xOf(t, false, "sell", T), D)), ask: r2(price * (1 + sp) * R.impact(xOf(t, false, "buy", T), D)), at: T,
         era: st.era, dead: st.dead, books: row.books, div: row.div || 0 };
 }
 function history(t, n = 48, step = TAPE.TICK) {
@@ -125,7 +127,7 @@ function record(t, side, n, price, fee, paid, practice, x) {
     return tr;
 }
 /** Fill n shares now: the price walks against her (depth), worse past the float. */
-function filled(t, side, n, practice) { const q = quote(t); return R.fill(t, q.price, side, n, xOf(t, practice, side), q.change); }
+function filled(t, side, n, practice) { const q = quote(t); return R.fill(t, q.price, side, n, xOf(t, practice, side), q.cost); }
 /** 💵 Dividends: a holder of a company that really earns is paid each quarter (rules.js › divsBetween: the price drops by it
  *  that day, so buying for one is no free step). Settled before every trade, on boot and once a minute. */
 function settle(practice, t, T = now()) {
@@ -182,7 +184,7 @@ function holdings(practice = false) {
         if (!h || !h.n) continue;
         const q = quote(t);
         if (!q) continue;
-        const dead = q.dead || h.era !== q.era, v = dead ? 0 : r2(h.n * q.price * (1 - R.spreadOf(q.change)) / R.impact(xOf(t, practice, "sell"), R.depthOf(t)));
+        const dead = q.dead || h.era !== q.era, v = dead ? 0 : r2(h.n * q.price * (1 - R.spreadOf(q.cost)) / R.impact(xOf(t, practice, "sell"), R.depthOf(t)));
         rows.push({ t, n: h.n, cost: h.cost, value: v, change: dead ? -1 : q.change, dead });
         value += v; cost += h.cost;
     }

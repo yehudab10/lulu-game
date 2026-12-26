@@ -141,7 +141,7 @@ function jobRow(j) {
 /** careers' own refusal, said in one line. */
 function rCanJoin(id) {
     const s = CS(), held = Object.keys(s.roles), p = s.past[id];
-    if (p && p.firedAt && now() - p.firedAt < 7 * 86400000) return "You were let go. Gelt Street remembers. For a week. Then it forgets. Try then.";
+    if (p && p.firedAt && Math.abs(now() - p.firedAt) < 7 * 86400000) return "You were let go. Gelt Street remembers. For a week. Then it forgets. Try then.";
     if (held.length >= 3) return "Three jobs already? When do you sleep? Drop one and come back.";
     return "";
 }

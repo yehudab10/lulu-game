@@ -238,7 +238,7 @@ class Mate {
             const k = Math.min(1.2, dist / 9);
             this.tag.sp.position.set(o.position.x, o.position.y + 2.25 * o.scale.y, o.position.z);
             this.tag.sp.scale.set(this.tag.base * k * 0.62, this.tag.base * this.tag.aspect * k * 0.62, 1);
-            this.tag.sp.visible = dist > 1.6 && !(rt.bubbles && rt.bubbles.list && rt.bubbles.list.some(b => b.at === o));
+            this.tag.sp.visible = dist > 1.6 && o.position.y > -1 && !(rt.bubbles && rt.bubbles.list && rt.bubbles.list.some(b => b.at === o));
         }
     }
     /** The people of the scene my friend is in (d.x.rc), as puppets in my copy of the room. */
