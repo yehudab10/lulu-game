@@ -52,6 +52,8 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 41. The phone in Coney and Manhattan: Contacts said "On the road", Shomrim "This is a highway"; the Map in Coney, Manhattan and Israel said of every other town how far it is "up the road". (`community/calls.js`, `pins/index.js › groups`; test `coney`)
 42. **The sea went quiet beside her** when she walked down the boardwalk (Coney, Tel Aviv): it was heard from where her car is. (`coney/shore.js`, `telaviv/beach.js`; test `soundsea`)
 
+43. **"Time trial · Go" in Jerusalem put her pink car, which is parked at JFK, on Yaffo Street**, and she drove it (Coney the same, where nobody has a car). She runs it on her feet there now, with the same clock and finish; the three games of bumping cars say no. The goal had only a Hebrew name. (`openworld/index.js › noCar, atIt, playStep`; test `coney`)
+
 How 31, 33 and 34 were found: a map of where her feet can go, in every room (118) and every street of the towns, with every ✋ tried from every place she can stand. 35: every pin asked for its direction, from every town. 36: every `ctx.a.b` in the code looked up in the running game. 38, 39, 41: every page and button of the phone pressed in Midwood, Coney, Manhattan and Jerusalem, and every answer read.
 
 ## Feature by feature (played how · found)

@@ -629,6 +629,10 @@ function hostTick(force = false) {
 }
 
 /** Why game k can't start from here right now ("" = it can). */
+/** Where her car can't be: abroad (it's at JFK), Coney Island (no cars: she came by train). She plays on her feet there — "Go" for a time trial
+ *  in Jerusalem put her pink car on Yaffo Street, and she drove it. The games made of cars bumping wait for a place with cars. */
+const noCar = () => !!(ctx.region && ctx.region.abroad) || !!(ctx.town && ctx.town.active && ctx.town.id === "coney");
+const BUMPS = new Set(["cnr", "kugel", "tag"]);
 function blockReason(k) {
     const G = GAMES[k];
     if (!G) return "?";
@@ -642,6 +646,7 @@ function blockReason(k) {
     const g = getG();
     if (g && g.ph === "go") return `${GAMES[g.k].emoji} ${GAMES[g.k].name} is already on`;
     if (g && g.ph === "in") return `${GAMES[g.k].emoji} ${GAMES[g.k].name} is starting — join in!`;
+    if (BUMPS.has(k) && noCar()) return "That one's played in cars, and yours isn't here";
     if (G.town && !zone()) return "Happens in town — take the exit 🏙️";
     if (roam() && NEW_GAMES.has(k) && members().some(u => u !== me() && !olderOk(u))) return "A friend has an older version — ask them to reload the game 🔄";
     return "";
@@ -699,7 +704,8 @@ const SPOT_FALLBACK = { chair: "the one free parking spot", lake: "the lake (min
 function spotName(key, plan) {
     const S = plan && plan.def && plan.def.lines && plan.def.lines.SIGNS;
     const sign = S && (S[key] || (key === "band" && S.bandBus));
-    const raw = SPOT_FALLBACK[key] || (sign && sign[0]) || key;
+    const he = sign && /[\u0590-\u05FF]/.test(sign[0]) && sign.find(x => typeof x === "string" && /[A-Za-z]{3}/.test(x));          // (a sign in Israel: its English line — "Race to עיריית ירושלים")
+    const raw = SPOT_FALLBACK[key] || he || (sign && sign[0]) || key;
     return raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
 }
 /** A spot (local) moved onto the nearest street's curb lane so a car can get right up to it → world {x, z}. */
@@ -840,7 +846,7 @@ function tickGames() {
         return;
     }
     // the 3-2-1 (it shows over a paused game too: the party never stops)
-    if (g.ph === "go" && mine && t < g.t0 && ctx.state === "playing" && g.at.zone === zone()) {
+    if (g.ph === "go" && mine && t < g.t0 && atIt() && g.at.zone === zone()) {
         const G = GAMES[g.k], n = Math.ceil((g.t0 - t) / 1000);
         HUD.count(`${G.emoji} ${G.name.toUpperCase()}`, n > 3 ? "…" : n, roleLine(g));
         if (n <= 3 && CL.lastCount !== n) { CL.lastCount = n; tone(440, 0.12, "square", 0.16); rumble(0.1, 0.2, 80); }
@@ -891,7 +897,7 @@ function enterGame(g, key) {
     if (g.ph !== "go") return;
     const mine = g.ps.includes(me()), t = now();
     if (!mine) { if (roam()) H.toast(`${G.emoji} ${G.name} started without you — catch the next one!`, ""); return; }
-    if (onFoot() && ctx.state === "footRun") backInCar();          // (opted in on foot: the car's back under her for GO)
+    if (onFoot() && ctx.state === "footRun" && !noCar()) backInCar();          // (opted in on foot: the car's back under her for GO)
     if (ctx.phone && ctx.phone.isOpen && ctx.phone.closePhone) { try { ctx.phone.closePhone(); } catch (e) { /* fine */ } }
     if (riding()) stopRide(true);
     if (roam() && t < g.t0 + 1500 && CL.warped !== key) {
@@ -983,7 +989,7 @@ function finishGame(g) {
 }
 function showResults() {
     const app = roam() ? "owparty" : "nearby";
-    const ok = ctx.phone && ctx.phone.openPhone && ctx.state === "playing" && ctx.phone.openPhone(app, { results: true });
+    const ok = ctx.phone && ctx.phone.openPhone && atIt() && ctx.phone.openPhone(app, { results: true });
     if (!ok) H.banner(`<b>${CL.lastTitle}</b><small>📱 ${roam() ? "👯 Friends" : "📍 Nearby"} for the scoreboard + rematch</small>`, 4200, { key: "ow", prio: 2 });
 }
 
@@ -1042,6 +1048,13 @@ function stopSiren(uid) { const h = CL.sirens.get(uid); if (h) { try { h.stop();
 function stopSirens() { for (const uid of [...CL.sirens.keys()]) stopSiren(uid); }
 function decorateFriend(rc, p) { rc.noBonk = p.uid === riding(); }
 
+/** At it: at the wheel, or on her feet where no car of hers can be (noCar). */
+const atIt = () => ctx.state === "playing" || (ctx.state === "footRun" && onFoot() && noCar());
+function playStep(g) {
+    if (g && g.ph === "go" && CL.L && g.ps.includes(me()) && atIt() && (g.at.zone || "") === zone()) {
+        try { GAMES[g.k].play(g, me(), now(), X); } catch (e) { console.error("[openworld] play", e); }
+    }
+}
 // ── per driving frame: my claims, the town's party traffic, the solo clock ──
 hook("update", (dt, P, controlsOn) => {
     if (!roam()) SOLO.ms += dt * 1000;
@@ -1057,9 +1070,7 @@ hook("update", (dt, P, controlsOn) => {
         if (landed || performance.now() - w.at > 30000) { pendingWarp = null; if (landed) { try { w.fn(); } catch (e) { console.error("[openworld] after warp", e); } } }
     }
     const g = getG();
-    if (g && g.ph === "go" && CL.L && g.ps.includes(me()) && ctx.state === "playing" && (g.at.zone || "") === zone()) {
-        try { GAMES[g.k].play(g, me(), now(), X); } catch (e) { console.error("[openworld] play", e); }
-    }
+    playStep(g);
     pinTick(dt);
 }, 30);
 
@@ -1076,6 +1087,7 @@ hook("controls", ctl => {
 let hudT = 0;
 hook("hud", dt => {
     const car = ctx.car;
+    if (ctx.state === "footRun" && !ctx.paused && noCar()) { if (!roam()) SOLO.ms += (dt || 0) * 1000; playStep(getG()); }          // (a game on foot has the same clock + the same finish)
     HUD.arrowTick(onFoot() && ctx.foot.pos ? ctx.foot.pos : car.pos);
     hudT -= dt;
     if (hudT > 0) return;
