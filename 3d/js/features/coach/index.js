@@ -24,6 +24,7 @@
 //  ctx.coach = { stops(town?) · next(town) → { dep, in, boarding } · riding · service() · ride(…tests) · debug }
 //  Events: coach:board {from, to} · coach:depart · coach:arrive {town} · coach:off {why} · coach:nap
 // ─────────────────────────────────────────────────────────────────────────
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, pick } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -214,7 +215,7 @@ function buildProps(sp) {
     const lc = (mx, mz) => ({ x: sp.shelter.x + mx * Math.cos(rot) + mz * Math.sin(rot), z: sp.shelter.z - mx * Math.sin(rot) + mz * Math.cos(rot) });
     const bp = lc(-2.6, 0.2);
     post.position.set(bp.x, 1.45, bp.z); g.add(post);
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.85), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.85), readBoth(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide })));
     board.position.set(bp.x, 2.35, bp.z); board.rotation.y = rot; board.name = "CoachBoard"; g.add(board);
     // the ARRIVALS post across the street (where she steps off)
     const can2 = document.createElement("canvas"); can2.width = 256; can2.height = 128;
@@ -224,7 +225,7 @@ function buildProps(sp) {
     c2.font = "bold 20px sans-serif"; c2.fillText("ARRIVALS · " + TOWN_NAME[CO.town].toUpperCase(), 128, 84);
     const t2 = new THREE.CanvasTexture(can2); if ("colorSpace" in t2) t2.colorSpace = THREE.SRGBColorSpace;
     const pole = post.clone(); pole.position.set(sp.sign.x, 1.45, sp.sign.z); g.add(pole);
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), new THREE.MeshBasicMaterial({ map: t2, toneMapped: false, side: THREE.DoubleSide }));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), readBoth(new THREE.MeshBasicMaterial({ map: t2, toneMapped: false, side: THREE.DoubleSide })));
     plate.position.set(sp.sign.x, 2.6, sp.sign.z); plate.rotation.y = sp.hOut + Math.PI / 2; g.add(plate);
     // a bench seat for useit (the shelter's bench: 1.15 m behind its front)
     const bs = lc(0, -1.15);

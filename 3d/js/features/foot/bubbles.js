@@ -117,6 +117,15 @@ function chase() {
     return chaseR = r && r.height > 0 ? { l: r.left, r: r.right, b: r.bottom } : null;
 }
 
+/** The news lines on the screen: the same ("A cop's after you — RUN!" lay across "SCORCHING — the street's talking", both red, both unreadable). */
+let newsR = [], newsAt = -9;
+function news() {
+    if (clock - newsAt < 0.2 && clock >= newsAt) return newsR;
+    newsAt = clock; newsR = [];
+    for (const e of document.querySelectorAll("#toasts .toast")) { const r = e.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0) newsR.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); }
+    return newsR.sort((a, b) => a.t - b.t);
+}
+
 let frame = 0;
 /** Call every frame from the state that owns the camera. */
 export function updateBubbles(dt, camera) {
@@ -154,7 +163,8 @@ export function updateBubbles(dt, camera) {
         const S = sign(), bh = b.bh || 40;
         const top = S && x + hw > S.l - 6 && x - hw < S.r + 6 ? S.b + 8 + bh : 60;
         const C = b.float ? chase() : null, topC = C && x + hw > C.l - 6 && x - hw < C.r + 6 ? C.b + 8 + bh : 60;
-        const sy = Math.max(60, top, topC, (-_v.y * 0.5 + 0.5) * H);
+        let sy = Math.max(60, top, topC, (-_v.y * 0.5 + 0.5) * H);
+        if (b.float) for (const T of news()) if (x + hw > T.l - 4 && x - hw < T.r + 4 && sy > T.t - 2 && sy - bh < T.b + 2) sy = T.b + 6 + bh;
         // (ci/polish1 — the one safe area every world bubble keeps to, hud.js › bubbleSpot: under the hearts / coins / the
         //  objective line, over the ✋ prompt and the thumbs' buttons. A rising "+1" floater is not a bubble: left alone.)
         const sp = b.float ? null : bubbleSpot(x, sy, hw * 2, bh, 8);

@@ -550,7 +550,7 @@ function build(rt) {
         // (+ the quiet roll, the first few sneaks: one line, the same toast — ci/roll)
         const rollTip = (HS.rollTips || 0) < 3 ? ` · ${input.device === "touch" ? "🤸" : glyph("footMove").replace(/<[^>]+>/g, "")} roll past a look` : "";
         if (rollTip && hm.mode !== "guest") { HS.rollTips = (HS.rollTips || 0) + 1; saveSoon(); }
-        if (hm.mode !== "guest") H.toast(`🤫 ${glyph("item").replace(/<[^>]+>/g, "")} crouch to sneak · grab things · use them on people${rollTip}`, "pink", { key: "homes:hint" });
+        if (hm.mode !== "guest") H.toast(`🤫 ${input.device === "touch" ? "tap SNEAK" : glyph("item").replace(/<[^>]+>/g, "") + " crouch to sneak"} · grab things · use them on people${rollTip}`, "pink", { key: "homes:hint" });
         else treat(rt);
     } });
     // 🧭 ✋ spots never stacked, never in a piece (layout.js spread): the grabs give way first, the door + windows last
@@ -1487,7 +1487,7 @@ function hud(rt, maxM, spotted) {
     else if (V.caller && V.caller.state === "calling") html = `<div class="int-meter">📞 THE ${plural(V.home.name).toUpperCase()} ARE CALLING IT IN!<div class="bar"><i style="width:${Math.round(V.callT / 5 * 100)}%;background:#FF6D00"></i></div><small style="display:block;font-weight:600">stop the caller — or get OUT</small></div>`;
     else if (V.reported) html = `<div class="int-meter">🚨 REPORTED — get out!</div>`;
     else if (spotted) html = `<div class="int-meter">😱 SPOTTED!<small style="display:block;font-weight:600">${glyph("interact")} use something on them · or run</small></div>`;
-    else html = `<div class="int-meter">${V.crouch ? "🤫 SNEAKING" : "🧍 STANDING"} <small style="font-weight:600;opacity:.85">· ${glyph("item")} ${V.crouch ? "stand" : "crouch"}</small><div class="bar"><i style="width:${Math.round(maxM * 100)}%;background:${maxM > 0.66 ? "#FF5252" : maxM > 0.3 ? "#FFAB40" : "#FFE082"}"></i></div><small style="display:block;font-weight:600;opacity:.8">👁 noticed</small></div>`;
+    else html = `<div class="int-meter">${V.crouch ? "🤫 SNEAKING" : "🧍 STANDING"} <small style="font-weight:600;opacity:.85">${input.device === "touch" ? "" : `· ${glyph("item")} ${V.crouch ? "stand" : "crouch"}`}</small><div class="bar"><i style="width:${Math.round(maxM * 100)}%;background:${maxM > 0.66 ? "#FF5252" : maxM > 0.3 ? "#FFAB40" : "#FFE082"}"></i></div><small style="display:block;font-weight:600;opacity:.8">👁️ noticed</small></div>`;
     const key = html + ":" + Math.round(maxM * 20) + V.mode + spotted + V.reported + Math.round(V.callT * 4);
     if (key !== V.hudKey) { V.hudKey = key; rt.extraEl.innerHTML = html; }
 }

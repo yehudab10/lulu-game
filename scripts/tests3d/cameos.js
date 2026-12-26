@@ -234,6 +234,12 @@ module.exports = {
       t.check("…and the lens is on her car from the start, not up an empty road", Math.abs(lens.x) < 1 && Math.abs(lens.y) < 1 && lens.z < 1, JSON.stringify(lens));
       await t.frames(70);
       await t.shot("crash-driver");
+      // (upright: she and the driver who storms out are both in the picture — he was cut off at the edge, his line with him)
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(60);
+        const at = await t.game(`(() => { const S = ctx.cameos.crash.crashScene(), f = S && S.focus && (S.focus.obj || S.focus); if (!f) return null; const V = p => { const v = p.clone(); v.y = 1.3; v.project(ctx.camera); return [+v.x.toFixed(2), +v.y.toFixed(2), v.z < 1]; }; return { she: V(ctx.car.pos), he: V(f.position) }; })()`);
+        const seen = q => q[2] && Math.abs(q[0]) < 0.9 && Math.abs(q[1]) < 0.9;
+        t.check("upright: she and the angry driver are both in the picture", !!at && seen(at.she) && seen(at.he), JSON.stringify(at));
+        await t.page.setViewportSize(v0); await t.frames(3); }
       await t.until(`__lulu3d.ctx.cameos.crash.crashScene() && __lulu3d.ctx.cameos.crash.crashScene().slammed`, "the revenge car flattens the angry driver", 90000);
       await t.frames(6);
       await t.shot("crash-revenge");
@@ -248,6 +254,7 @@ module.exports = {
       t.check("Dr. Shtern delivers a diagnosis", await t.L(`/You've got/.test(document.querySelector("#dialog .text").textContent) || /DR\\. SHTERN/i.test(document.querySelector("#dialog .name").textContent)`));
       await mash(OPTS, 40);
       await t.shot("er-care");
+      t.check("Nurse Tammy asks with her own face (it was the doctor's)", await t.L(`import("./js/core/dialog.js").then(m => { const o = m.DLG.opts && m.DLG.opts.person; return /Tammy/.test(m.DLG.name) && !!o && /tammy|Woman/.test((o.obj || o).userData.personKey || ""); })`));
       t.check("care menu offers two treatments + the RUN option", await t.L(`document.querySelectorAll("#dialog .opt").length === 3 && /RUN/.test(document.querySelectorAll("#dialog .opt")[2].textContent)`));
       await t.tap(0);   // the first (paid) treatment
       await mash(`!!document.querySelector(".punch")`, 40);

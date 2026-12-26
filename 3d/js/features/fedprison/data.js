@@ -1,6 +1,7 @@
 // features/fedprison/data.js — every number, name and line of the federal prison (roadmap 78, ci/fedprison).
 // The maths that uses them is rules.js (pure); the place is camp.js; the bus is bus.js; the glue is index.js.
 
+import { restWord } from "../seasons/restword.js";
 /** THE SWITCH (`?fedprison=0` turns it off for a page; tests: `&enable=…fedprison`). */
 export const SWITCH = { on: true };
 
@@ -160,7 +161,7 @@ export const SCHEME_LINES = {
     hershy: { pitch: "You ever bring anything home from a trip? Dishes? Halva? I write you a manifest. One load. Four pages. Page one is beautiful. Nobody ever got to page four. If somebody does get to page four… don't have been there.",
         deal: "*writes on a paper towel, very small* It'll be in your mailbox. Fold it in thirds. Customs loves thirds.",
         letter: "Bruck. It's in the envelope. One load, JFK, the customs desk. Hand it over with a sigh. Everybody with real paperwork sighs. — H.T." },
-    notShabbos: "Not today, Bruck. Shabbos. We talk business after havdalah. I'm a crook, I'm not an animal.",
+    get notShabbos() { return restWord("Not today, Bruck. Shabbos. We talk business after havdalah. I'm a crook, I'm not an animal."); },
     overheard: "*CO Pinsky leans in* Planning something, ladies and gentlemen? A write-up and {d} more days. Enjoy the laundry.",
     planned: "That's planned already. Now we wait. Patience is a federal skill.",
 };

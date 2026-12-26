@@ -15,6 +15,9 @@ module.exports = {
     if (S) { for (let i = 0; i < 60; i++) { await t.frames(6); await t.L(`(__seaTick(), 1)`); } }
     const sea = await t.L(`(() => { let inn = [], out = []; for (let i = 1; i < __sea.length; i++) { const v = __sea[i][0] - __sea[i - 1][0]; (v < 0 ? inn : out).push(__sea[i][1]); } const a = x => x.reduce((p, q) => p + q, 0) / Math.max(1, x.length); return { n: [inn.length, out.length], coming: +a(inn).toFixed(2), going: +a(out).toFixed(2), info: __lulu3d.ctx.life.info().sea }; })()`);
     t.check("the sea is heard, louder as the foam comes in than as it goes out", sea.info.on && sea.coming > sea.going + 0.1, JSON.stringify(sea));
+    // …where SHE is: at the far end of the boardwalk it's still beside her (it stood where her car does)
+    await at(150, 118); const by = await t.L(`import("./js/features/life/surf.js").then(m => Math.round(m.SEA.x - (__lulu3d.ctx.coney.origin.x + 150)))`); await at(20, 118);
+    t.check("the sea is beside her, not beside her car", Math.abs(by) <= 2, by);
     // her own walk
     await t.L(`(async () => { const { BODY } = await import("./js/core/bodysound.js"), A = await import("./js/audio.js"), c = __lulu3d.ctx, was = BODY.foot, p = c.foot.debug.F.lulu; window.__w = { step: [], put: [], voices: 0, was }; const on = [0, 0];
       const pf = p.plantFeet.bind(p); p.plantFeet = (...a) => { pf(...a); p.lock.forEach((k, i) => { if (k.on && !on[i] && c.foot.debug.F.vel.length() > 0.5) __w.put.push(c.time); on[i] = k.on; }); __w.voices = Math.max(__w.voices, A.spatial.stats().voiced); };

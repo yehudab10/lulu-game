@@ -108,7 +108,7 @@ async function bagScene(rt, d) {
     const ids = spare().slice(0, IMPORTED.bag - I.bag.length);
     const i = await rt.choose("Lulu", T.ask(ids.length), [T.yes(ids.length), T.no], { emoji: "💁‍♀️" });
     if (i !== 0 || rt.disposed || d.gone) return;
-    X.busy = true; rt.busy = true;
+    X.busy = true; rt.busy = true; rt.onGone(() => { X.busy = false; });          // (thrown out of the room in the middle — an arrest, the title: what she waits for never comes)
     try {
         const o = rt.lulu.obj, shp = d.shelf.obj.position;
         const at = d.at || { x: shp.x, z: shp.z + 1.05 }, st = d.stand || { x: at.x + 0.9, z: at.z - 0.15 };
@@ -194,7 +194,7 @@ function shopRoom(rt) {
 /** ✋ the stand: out of the tote, in her hands, onto its place — pack by pack. */
 async function placeScene(rt, d, st) {
     if (X.busy || X.cust) return;
-    X.busy = true; rt.busy = true;
+    X.busy = true; rt.busy = true; rt.onGone(() => { X.busy = false; });
     try {
         const o = rt.lulu.obj, me = { x: st.x + 0.78, z: st.z + 0.28 };
         await rt.walkTo(me.x, me.z, 3);

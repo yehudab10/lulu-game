@@ -100,6 +100,12 @@ export const law = {
         const go = () => {
             const ch = (charges && charges.length ? charges : ["DISTURBING THE PEACE"]).slice();
             if (opts.onFoot === undefined && ctx.foot && ctx.foot.active) opts.onFoot = true;
+            // (whoever has her arrested on foot without saying where — a bribe that was a trap, another player's cuffs, the pills — she
+            //  stands where she stood: she sat at the wheel of her car from one moment to the next)
+            if (opts.onFoot && opts.x == null && !opts.skipCinematic && ctx.foot && ctx.foot.active && ctx.foot.pos) {
+                const p = ctx.foot.pos; Object.assign(opts, { x: p.x, z: p.z, h: ctx.foot.facing || 0 });
+                if (ctx.foot.end) ctx.foot.end("arrest");
+            }
             if (opts.skipCinematic) { if (ctx.civic && ctx.civic.claim) ctx.civic.claim("law"); setState("lawJail", { charges: ch, sResume: ctx.car.s + 200 }); }
             else setState("lawArrest", Object.assign({ charges: ch }, opts));
         };

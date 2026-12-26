@@ -131,9 +131,9 @@ function build(rt) {
     menu.mesh.position.set(-0.5, 2.05, Z0 + 0.14); rt.add(menu.mesh);
     // people: a couple on a (second) date in a booth, a tourist with a camera
     const z = Z0 + 3.2 + 2 * 2.4, x = -(CW / 2 - 0.62);
-    D.him = rt.person("pHim", "npcMan", { x, z: z - 0.75, ry: 0 }, { name: "A bochur on a second date", y: 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#212121", Bottom: "#212121", Shirt: "#FAFAFA", Pants: "#212121" } });
-    D.her = rt.person("pHer", "npcWoman", { x, z: z + 0.75, ry: Math.PI }, { name: "A girl on a second date", y: 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#00695C", Bottom: "#263238" } });
-    D.tour = rt.person("pTour", "npcWoman", { x: CW / 2 - 0.62, z: Z0 + 3.2 + 3 * 2.4 + 0.75, ry: Math.PI }, { name: "A tourist", y: 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#FF7043", Bottom: "#5D4037" } });
+    D.him = rt.person("pHim", "npcMan", { x, z: z - 0.75, ry: 0 }, { name: "A bochur on a second date", pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#212121", Bottom: "#212121", Shirt: "#FAFAFA", Pants: "#212121" } });
+    D.her = rt.person("pHer", "npcWoman", { x, z: z + 0.75, ry: Math.PI }, { name: "A girl on a second date", pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#00695C", Bottom: "#263238" } });
+    D.tour = rt.person("pTour", "npcWoman", { x: CW / 2 - 0.62, z: Z0 + 3.2 + 3 * 2.4 + 0.75, ry: Math.PI }, { name: "A tourist", pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#FF7043", Bottom: "#5D4037" } });
     D.di = 0;
     // ✋ the bar, the cockpit, a booth to sit in
     const louLine = pool(PLANE_LINES.lou);

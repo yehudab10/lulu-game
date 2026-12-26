@@ -5,6 +5,7 @@
 // the podium for the next one. VALET.perNight a real day. Her own car stays where she left it (features/cars).
 // Shown to others: the guest's car waiting at the kerb while she drives up isn't (she's on foot — d.ec is sent only from a
 // car); the car she's parking is HER ride on everyone's screen already.
+import { seeThrough } from "../../core/seethrough.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
@@ -28,7 +29,7 @@ const podiumAt = () => { const sp = hallSpot(); return sp && sp.ux != null ? { x
 // ── the podium (a small stand + a VALET sign, both ways along the pavement) — only on the wedding evenings ──
 function podiumMesh() {
     const g = new THREE.Group(); g.name = "EarnValetPodium";
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.1, 0.45), new THREE.MeshStandardMaterial({ color: "#1B1B1B", roughness: 0.6 }));
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.1, 0.45), seeThrough(new THREE.MeshStandardMaterial({ color: "#1B1B1B", roughness: 0.6 }), { all: true }));      // (cut away between the lens and her: on a phone held upright she was a black box)
     stand.position.y = 0.55; g.add(stand);
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96;
     const x = cv.getContext("2d");

@@ -25,7 +25,7 @@ const OFF = typeof location !== "undefined" && /[?&]warm=0\b/.test(location.sear
 const fresh = [];               // objects added since the last pass
 let wait = [];                  // [object, frame it was added] — not in a game scene yet
 const waiting = new WeakSet();  // (…once each)
-const seen = new WeakMap();     // material → Set of "<scene id>:<kind>" it has been compiled for
+let seen = new WeakMap();       // material → Set of "<scene id>:<kind>" it has been compiled for
 const stats = { passes: 0, compiled: 0, meshes: 0, ms: 0, waiting: 0, finished: 0, finishMs: 0, heldFrames: 0, heldMs: 0, heldLeft: 0 };
 const WAIT_FRAMES = 1800;
 const LOG = typeof window !== "undefined" && window.__warmLog ? window.__warmLog : null;     // (the perf route's diagnostics)       // (a root still off-scene after a minute is forgotten: it gets compiled when it's drawn, as before)
@@ -128,6 +128,8 @@ export function warmPass(renderer) {
 // "built" (that question never waits), between two frames, a few ms at a time; the first draw then has nothing left to ask.
 const FINISH = !(typeof location !== "undefined" && /[?&]finish=0\b/.test(location.search)), BUDGET = 4;
 let open = [];
+// (the graphics were taken away and came back: what was built went with them, and a question about a program that is gone is never answered)
+if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", () => { open = []; NEWP.length = 0; seen = new WeakMap(); }, true);
 /** Players' pages don't read the driver's log (app.js), but a shader that didn't build must not pass in silence. (free: the answer came with the uniforms) */
 function linked(renderer, p) {
     const gl = renderer.getContext();

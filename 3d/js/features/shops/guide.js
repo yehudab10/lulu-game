@@ -48,7 +48,7 @@ body.title-mode.title-mode .screen:has(> .card.sg-card) { justify-content: cente
 @media (max-height: 520px) { .card.sg-card .menu { grid-template-columns: 1fr 1fr; }
   /* PLAY + Done side by side, pinned to the card's foot (never below the fold): the last row of the grid, sticky */
   .card.sg-card .menu .btn:not(.sg-row) { grid-column: auto; width: 100%; min-height: 46px; position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 12px var(--cream), 0 4px 0 rgba(43, 27, 46, .12); }
-  .card.sg-card .menu .btn:not(.sg-row):only-of-type, .card.sg-card .menu .btn:not(.sg-row):last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: min(320px, 100%); }
+  .card.sg-card .menu .btn:not(.sg-row):only-of-type, .card.sg-card .menu .btn:not(.sg-row):last-child:nth-child(odd) { grid-column: 1 / -1; }
   .sg-more { display: none !important; } .btn.sg-row.focus .sg-short { display: block; }
   .card.sg-card .menu .btn.sg-row { min-height: 54px; } .sg-ic { width: 40px; height: 40px; } .sg-ic .ic { width: 26px; height: 26px; } .sg-sub { margin-bottom: 6px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .card.sg-card .menu .btn.sg-row { animation: none; transition: none; } }

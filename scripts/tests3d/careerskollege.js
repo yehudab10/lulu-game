@@ -86,6 +86,12 @@ module.exports = {
         F.lulu.obj.rotation.y = Math.atan2(-a.nx, -a.nz); F.camFree = true; ctx.cam.free.yaw = Math.atan2(-a.nx, -a.nz); return true; })()`);
       await t.frames(30);
       await t.until(`!!(__lulu3d.ctx.interiors.kollege && __lulu3d.ctx.interiors.kollege.ready())`, "the hall is ready before she reaches the door", 60000);
+      // Yom Tov: shut like the rest of the avenue (it was the one door of 166 that opened): walking at it and ✋ both stay outside
+      await g(`(window.__sea = ctx.seasons, ctx.seasons = { ids: ["pesach"], today: () => null, is: id => id === "pesach", day: () => ({ key: "test", heb: { m: "Nisan", d: 15, y: 5787 }, wd: 4, ids: ["pesach"], main: "pesach", yomtov: true, shabbos: false }) }, window.__at = ctx.foot.debug.F.pos.clone(), true)`);
+      await t.stick(0, -1); await t.frames(50); await t.stick(0, 0);
+      const holy = await g(`(() => { const sp = ctx.foot.spots().find(s => typeof s.label === "function" && /KOLLEGE/i.test(s.label() || "")); return { label: sp && sp.label(), ret: ${KD}.enterNow(), st: ctx.state }; })()`); await t.frames(6);
+      t.check(`on Yom Tov the Kollege is shut (${JSON.stringify(holy)})`, /closed/i.test(holy.label || "") && holy.st === "footRun" && await g(`ctx.state`) === "footRun");
+      await g(`(ctx.seasons = window.__sea, ctx.foot.debug.F.pos.copy(window.__at), true)`); await t.frames(10);
       await t.stick(0, -1);
       let went = false;
       for (let k = 0; k < 90 && !went; k++) { await t.frames(2); went = await g(`__lulu3d.state === "interior"`); }
@@ -94,6 +100,7 @@ module.exports = {
       if (!went) await g(`(${KD}.enterNow(), true)`);
       if (!await inHall()) return;
       await t.frames(SHOTS ? 60 : 10);
+      { const far = await require("../lib/reach.js")(t); t.check("she can walk to every ✋ in it, and it is offered there", far.length === 0, far.join(" · ")); }
       const P = await g(`(() => { const rt = ${R}; return { people: rt.people.map(p => p.id).join(), hots: rt.hots.map(h => h.id).join(), seated: rt.people.filter(p => /^mate/.test(p.id) && p.pose && p.pose.sit).length, screen: rt.data.screen.mesh.visible }; })()`);
       t.check(`its own hall: the Registrar at her counter, seven classmates seated, a seat for her, the screen rolled up — ${JSON.stringify(P)}`, /registrar/.test(P.people) && P.seated === 7 && /registrar/.test(P.hots) && /seat/.test(P.hots) && !P.screen);
       t.check("…and Midwood is still there around it (a room the town hosts: walking in doesn't send her back to the highway)", await g(`ctx.town.active && ctx.town.id === "midwood"`));

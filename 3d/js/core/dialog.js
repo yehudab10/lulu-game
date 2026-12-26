@@ -133,6 +133,17 @@ body.tv #dialog .opt { min-height: 60px; }
 #dialog .opt:nth-child(4) { animation-delay: .045s; } #dialog .opt:nth-child(n+5) { animation-delay: .05s; }
 @keyframes dlgOpt { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes dlgPoint { from { transform: translateX(0); } to { transform: translateX(3px); } }
+/* TV mode: a long line steps down there too (the TV size outranked it), and on a phone (somebody pressed TV mode) the box keeps the phone's sizes: a long
+   question filled it to the brim, the answers lay under it with no height at all, and there was no way out */
+body.tv #dialog .text.dl-step { font-size: 24px; } body.tv #dialog .text.dl-step2 { font-size: 22px; }
+@media (max-height: 540px), (max-width: 600px) {
+  body.tv #dialog { width: calc(100% - 28px); bottom: max(8px, env(safe-area-inset-bottom)); }
+  body.tv #dialog .text { font-size: 17px; } body.tv #dialog .text.dl-step { font-size: 15px; } body.tv #dialog .text.dl-step2 { font-size: 14.5px; }
+  body.tv #dialog .who { width: 48px; height: 48px; font-size: 30px; } body.tv #dialog .name { left: 68px; top: -10px; font-size: 12px; }
+  body.tv #dialog .opt { font-size: 16px; min-height: 44px; }
+}
+/* (whatever the sizes: there is always an answer to press — the question gives way and scrolls) */
+#dialog .box.dl-ask .text.dl-step2 { flex: 0 1 auto; min-height: 2.6em; } #dialog .box.dl-ask .opts { min-height: 58px; }
 /* wide screens (a sideways phone, a tablet, a TV): the choices side by side */
 @media (orientation: landscape) {
   #dialog .opts.dl-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 8px 10px; }
@@ -484,7 +495,8 @@ function capOpts() {
     // (a list only a few pixels too tall — the last row clipped by 3 px with no "more" cue reads as cut: the box takes
     //  those pixels instead; ci/cardui2)
     const extra = $opts.scrollHeight - $opts.clientHeight;
-    if (extra > 0 && extra <= 12) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
+    // (and up to four answers are all there to see, when a seventh of the screen more is enough: the King Dovid's "Maybe later" was under the fold)
+    if (extra > 0 && extra <= ($opts.children.length <= 4 ? Math.max(12, H * 0.15) : 12)) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
     moreFade();
 }
 window.addEventListener("resize", () => { if (cur && cur.options) { capOpts(); setFocus(cur.focus, false); } });

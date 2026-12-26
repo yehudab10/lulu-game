@@ -3,7 +3,7 @@
 module.exports = {
   name: "coney",
   viewport: { width: 844, height: 390 },
-  query: "&enable=town,useit,foot,homes,atmos,cars,coney,coneypark,interiors",
+  query: "&enable=town,useit,foot,homes,atmos,cars,coney,coneypark,interiors,openworld",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -21,6 +21,15 @@ module.exports = {
     // the way she walks: terminal → Stillwell → the boards → the pier's end, the ramps to the sand: nothing solid on it
     const bad = await g(`(() => { const T = ctx.town.debug.S.T, o = ctx.coney.origin, out = []; const line = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0)); for (let i = 0; i <= n; i++) { const x = o.x + x0 + (x1 - x0) * i / n, z = o.z + z0 + (z1 - z0) * i / n; for (const c of T.near(x, z)) if (!c.off && Math.hypot(c.x - x, c.z - z) < c.r + 0.3) out.push([Math.round(x - o.x), Math.round(z - o.z), c.kind]); } }; line(2.5, -9, 2.5, 86); line(-225, 86.4, -2, 86.4); line(2, 86.4, 245, 86.4); line(-62, 88, -62, 200); line(3, 92, 3, 148); line(155, 92, 155, 148); return out.slice(0, 8); })()`);
     t.check("nothing solid on her way", bad.length === 0, JSON.stringify(bad));
+    // a place back home, asked for here: first the Q (there is no road out, and every place in the world had no direction at all)
+    const way = await g(`(() => { const q = ctx.pins.target("midwood:makolet"), s = ctx.pins.target("coney:q"); return q && s && { kind: q.kind, label: q.label, off: Math.round(Math.hypot(q.x - s.x, q.z - s.z)) }; })()`);
+    t.check("a place in Midwood from here: the light stands over the Q home", way && way.kind === "via" && /the Q home first/.test(way.label) && way.off === 0, JSON.stringify(way));
+    const up = await g(`ctx.pins.groups().filter(q => q.id !== "coney" && !q.off).map(q => q.id)`); t.check("the Map says of none of the others that it's up the road", up.length === 0, JSON.stringify(up));
+    // 📍 Nearby › Time trial, where her car can't be: on her feet, with its clock + its finish (it put her pink car on the boardwalk)
+    const why = await g(`ctx.openworld.start("pin")`), run = await t.until(`(() => { const q = __lulu3d.ctx.openworld.game; return !!q && q.ph === "go" && /Race to/.test(document.body.innerText); })()`, "the race is on, on foot", 20000);
+    t.check("a time trial at Coney is run on foot: no car of hers there", why === "" && run && await g(`ctx.state === "footRun" && !ctx.foot.parkedCar`), JSON.stringify([why, await g(`ctx.state`)]));
+    await g(`(() => { const q = ctx.openworld.game.pin, F = ctx.foot.debug.F; F.pos.set(q.x, 0, q.z); F.lulu.obj.position.copy(F.pos); return true; })()`);
+    t.check("…and it ends when she gets there", await t.until(`__lulu3d.ctx.openworld.game.ph === "done"`, "she's there", 15000)); await g(`(ctx.phone && ctx.phone.closePhone && ctx.phone.closePhone(), true)`); await t.frames(10);
     // the plug for the rides: build → its ✋ → gone on removal
     // (every plot has something on it now: the fenced lot makes room for a moment)
     await g(`(() => { const D = ctx.coney.debug.C, i = D.defs.findIndex(d => d.plot === "extra"); if (i >= 0) window.__lot = D.defs.splice(i, 1)[0]; return true; })()`);

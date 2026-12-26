@@ -39,6 +39,20 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 25. **The mayor, the realtor and the broker** stood right through their own chairs. They sit.
 26. **A stranger's name** in the next seat of the coaster (a ride with somebody not in her group) was wider than the phone.
 27. **Going public on the phone**: the market said no in its own code words ("No — lockup.", "No — till."). It says it in sentences.
+28. **People sitting on nothing**: Malky at Hatzalah's radio, Shira at her desk in the dorm, Bubbe at a simcha, Geula at Tel Aviv's city hall (no chairs at all); Zaidy on the beach (his chair was left out on a slow phone); Lenny and Big Moe in the lock-ups and three passengers in the TKA lounge, up to half a metre over their seats. Test `seats` (new): in each of those rooms whoever sits, sits on something.
+29. **The Gevaldik Grill**: money in with the cousin, out of the door before the cheque, back to the same table, and he asked again, as often as she liked, with odds slightly in her favour. Each of the three asks once a dinner (`highlifeevening`).
+30. **Bar stools** (the hotel's, the bowling alley's): she sat with her lap through the top. **The yacht's bed and both its sofas' end seats** threw her off after a blink (a long thing only let go if its middle was near). In the prison's visiting room the ✋ was for the agent's own chair, with him in it: gone, and no seat offers itself any more while somebody sits there. **The pool's loungers**: her feet came out underneath (`seats`).
+31. **The casino's host** turned see-through while he was the one talking to her at the private table.
+
+32. **Shut on Yom Tov, but the door said Shabbos.** On a weekday Yom Tov (Pesach, a Tuesday) some 35 shut doors, signs and people said "Closed for Shabbos". Now they say Yom Tov, and Yom Kippur on Yom Kippur; the subway's ticket booth and the hotel's pool too (`seasons/restword.js`; Israel already had its own). Check in `seasons`.
+33. **"Opens tomorrow" on the first day of a two-day Yom Tov.** It doesn't open tomorrow. The door now names the first real day; a day-and-night shop says "opens after Yom Tov". Check in `storefronts`.
+34. **The Sunday farmers' market stood on a Yom Tov Sunday.** It rests now. (No check of its own: only read and changed.)
+35. **Coney's gulls and ship ran a thousand times too fast.** The clock counts milliseconds and was read as seconds: 18 of 22 gulls changed their post within 1.2 seconds, the ship crossed the horizon in about a second. Now 1 of 22, and the ship takes its 20 minutes. Check in `coneylife`.
+36. **At JFK with friends, the planes had the same mistake with the party's clock.** Found by reading and shown with a made-up party clock, not with two real players. Check in `airport`.
+
+37. **Three knocks on the door were one thump** (Lulu with a mustache, the bedroom): the sound's delay was handed over and ignored. Now they come one after the other. (Changed by reading; nobody has listened to it.)
+
+38. **Brooklyn Kollege was open on Yom Tov and Shabbos**, the only one of Midwood's 166 doors (tried one by one on Simchas Torah), with everything else in careers at rest. Now its door says so and she stays outside. Check in `careerskollege`.
 
 ## Seen, not fixed
 
@@ -46,7 +60,19 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - Speech bubbles of two passers-by can lie on each other for a second on a busy sidewalk (plaza, boardwalk).
 - Midwood walked at 180 random spots of its streets on a phone held upright: the camera never sat behind a wall (the back yards behind the houses can't be walked into).
 - A table at a family's supper sometimes shows a slab of floor over it in the test machine's software graphics (a corner of the floor exactly level with the lens). Real graphics chips cut that off cleanly; nobody can know from here without a phone.
+- How 24, 25, 28 and 30 were found, in up to 97 rooms (about 20 need a story running and were not entered): a ray down from everybody's hips and feet, on low pictures; is somebody inside a thing, on low and on high; the feet of the people met at up to 60 spots each on the streets of Midwood, Lakewood, Coney and Manhattan (nothing). In the oldest rooms (the bar, the school, the hospital, the bank, the courthouse, the market) the ray found no floor at all, so nothing is known about them from it. Conversations through the lens: 138 on an upright phone (all rooms but the last few), 152 on one held sideways; the only weak one is Mr. Klinger, who rings the bell at the Exchange from a balcony above the picture. Her own seats: 58 chairs, stools, benches, sofas and beds with a ✋ (91 rooms gone through), does she reach it and stay (a first round had missed everything after the greenhouse, where the computer stops the clock).
+- Reloading the page in the middle of a feature: 56 moments in 28 stories. No coin lost or paid twice, she walks again each time. (Three times +25 after PLAY: the first day's bonus she hadn't had yet.)
+- Prices on answers against what leaves or enters her wallet: 91 stories so far, but only 116 answers with a number in them were ever pressed. What didn't match was looked at by hand: menus paid together at the end, half down, too poor to buy. No wrong price among them.
+- Every ✋ in 96 rooms pressed once (640 presses): each one answers. The way it was measured misses about one silent ✋ in seven. Not in it: the rooms that need a story running, and the prison camp.
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
+- City Hall, the DMV and the courthouse work on Shabbos and Yom Tov. No document says they shouldn't, so it is left as it is: the owner's word.
+- Read for the whole game, nothing wrong: every event somebody waits for has a sender and brings what the listener needs; every badge counts something that is really counted; every button drawn is wired; every place a map button names exists.
+- Every ✋ on the streets of Midwood, Lakewood and Manhattan (Midwood's and Lakewood's 185 shop doors one by one, on a Tuesday): each one answers. Not done this way: Coney, Tel Aviv, Jerusalem.
+- Which doors open on Shabbos and on Yom Tov (Midwood, Lakewood, Manhattan): only the police, the courthouse, the hospital, the shul, the yeshiva, City Hall and the DMV.
+- **New Year's Eve, live:** the whole game with a New York clock from 11:58 pm on December 31 over midnight in Times Square: the count, the ball, 2027 on every screen, no error. Reopened on January 1, 2 and 3: the streak goes on 1, 2, 3, 4, each day paid once.
+- A linter and a type checker over all of `3d/js`: no name that isn't defined, no function missing from another module, no text asked for that no list has. The one real slip they showed is no. 37.
+- Read for the whole game, nothing wrong: 69 questions that cost something, closed without an answer (nothing is bought); 11 lists whose rows change (each row does what it says); things counted per frame instead of per second; moments saved by the clock that restarts with every reload.
+- `ctx.chopper.addPad` (the H on the yacht's roof) is asked for by the yacht and doesn't exist: the helicopter can't land there. Unfinished work, not a bug of this hunt.
 
 ## Every feature
 
@@ -68,10 +94,10 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | ipo | read; the phone page against a relay on this machine | 27 |
 | corporate | its room by the automatic player, broken off in the middle, begun again | nothing |
 | campus | its rooms by the automatic player, broken off, begun again; the lab, the leak and the keynote read; cut at three points | 19 |
-| secretary | read the desk and the clerk; fidget | nothing |
+| secretary | read the desk and the clerk; fidget; reloaded in the middle | nothing |
 | bossnap | played by the automatic player; cut at three points; fidget | nothing |
 | scandal |  |  |
-| highlife | dinner, table, places: cut at two points; the whole evening read | nothing |
+| highlife | dinner, table, places: cut at two points; the whole evening read; read the evening line by line | 29 |
 | bigshot | shop, suit, pay: cut at three points | nothing |
 | bigidea | street, permit, ways: cut | nothing |
 | works | the plans, the ride, the towns' lots by finger; read | nothing |
@@ -81,7 +107,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | careers | Learning Lab; indoor shifts cut short; every picture on a phone, upright | 8, 21, 23 |
 | gallery | its room by the automatic player, broken off in the middle, begun again | nothing |
 | gala | the whole evening by the automatic player, upright | nothing |
-| yacht | its room by the automatic player, broken off in the middle, begun again | nothing |
+| yacht | its room by the automatic player, broken off in the middle, begun again; its bed and sofa | 30 |
 | jewels | the shop by the automatic player, broken off, begun again; trays and doors read | nothing |
 | richcrime | its room by the automatic player, broken off in the middle, begun again | nothing |
 | hungry | seven stages of the evening by the automatic player | nothing |
@@ -99,7 +125,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | atmos |  |  |
 | bank |  |  |
 | banter |  |  |
-| bigjobs |  |  |
+| bigjobs | reloaded in the middle | nothing |
 | bugreport |  |  |
 | bunker |  |  |
 | buzz |  |  |
@@ -109,7 +135,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | carcare |  |  |
 | cardoors |  |  |
 | cars |  |  |
-| casino |  |  |
+| casino | talks through the lens, reload in the middle | 31 |
 | chopper |  |  |
 | clothes |  |  |
 | coach |  |  |
@@ -118,18 +144,18 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | connect |  |  |
 | crime |  |  |
 | deadsea |  |  |
-| dealers | read: the cards on the street | 17 |
+| dealers | read: the cards on the street; reloaded in the middle | 17 |
 | decor |  |  |
 | dina |  |  |
 | dmv |  |  |
 | drlulu |  |  |
 | dualsense |  |  |
 | earn |  |  |
-| estate |  |  |
+| estate | reloaded in the middle | nothing |
 | exits |  |  |
 | family |  |  |
 | farm | its trees on a phone | 22 |
-| fedprison |  |  |
+| fedprison | its seats | 30 |
 | feds |  |  |
 | feel |  |  |
 | foot | a chase and a door | 13 |
@@ -141,11 +167,11 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | goodfor |  |  |
 | guys |  |  |
 | hands |  |  |
-| heist |  |  |
+| heist | reloaded in the middle | nothing |
 | highwaylook |  |  |
 | homes | Midwood on foot at 180 spots, upright; a supper as a guest |  |
 | horizon |  |  |
-| hotel |  |  |
+| hotel | bed, chair, booths, stools, loungers | 28, 30 |
 | houseitems |  |  |
 | hustle |  |  |
 | ilbeach |  |  |
@@ -162,7 +188,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | kugel |  |  |
 | landlady |  |  |
 | landmarks |  |  |
-| lanes |  |  |
+| lanes | its seats | 30 |
 | latelulu | the will's sheet broken off | 16 |
 | law |  |  |
 | life |  |  |
@@ -172,7 +198,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | market |  |  |
 | memory |  |  |
 | meta |  |  |
-| misrad |  |  |
+| misrad | everybody in the room | 28 |
 | missing |  |  |
 | moves |  |  |
 | multiplayer | the coaster beside a stranger | 26 |
@@ -187,16 +213,16 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | partners |  |  |
 | party |  |  |
 | perks |  |  |
-| pets | a dog into her house, taken out in the middle | 15 |
+| pets | a dog into her house, taken out in the middle; reloaded in the middle | 15 |
 | phone |  |  |
 | phonestore |  |  |
 | pins |  |  |
-| places |  |  |
+| places | the roadside rooms: everybody in them | 28 |
 | play | photo mode on a desktop | 11 |
-| playershops | read: the depot | 19 |
+| playershops | read: the depot; reloaded in the middle | 19 |
 | power | read: the plaque's card | 17 |
 | props |  |  |
-| purpose |  |  |
+| purpose | the simcha | 28 |
 | react |  |  |
 | realestate | the office | 25 |
 | regulars |  |  |
@@ -211,10 +237,10 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | ruckus |  |  |
 | seasons |  |  |
 | secrets |  |  |
-| sem |  |  |
+| sem | everybody in the rooms | 28 |
 | shabbos |  |  |
 | sherut |  |  |
-| shops |  |  |
+| shops | reloaded in the middle | nothing |
 | shul |  |  |
 | soldiers |  |  |
 | storefronts |  |  |
@@ -223,10 +249,10 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 | telaviv |  |  |
 | together |  |  |
 | town |  |  |
-| trade |  |  |
+| trade | reloaded in the middle | nothing |
 | underworld |  |  |
 | unstuck |  |  |
-| usables |  |  |
+| usables | every seat in every room | 30 |
 | useit |  |  |
 | vanish |  |  |
 | weave |  |  |

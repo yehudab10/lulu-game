@@ -7,6 +7,7 @@
 // about the meeting. NEVER on a child or a family. A client's child is never a prop, a gag or a victim; every fraud in this
 // folder is PAPER (billing, hours, forms), never care.
 
+import { restWord } from "../seasons/restword.js";
 export const ID = "corporate";
 /** The switches: on (the feature) · aba (the agency + its rooms) · ladder (the office job on the careers engine) ·
  *  more (the Kugelman Building's three companies) · crook (corruption's plays). `?corporate=0|1` for a page; a test page only with `&enable=…corporate…`. */
@@ -101,7 +102,7 @@ export const L = {
     pin: "an ABA agency · 2nd floor",
     door: "⭐ GO UP TO GOLD STAR",
     closed: "Closed. The sign says 9 to 6. The sign also says 'Back in 5'.",
-    shut: "Closed for Shabbos. The fax machine rests too.",
+    get shut() { return restWord("Closed for Shabbos. The fax machine rests too."); },
     greet: "Gold Star, welcome! Sign in. Lollipop? They're for the kids. Take one anyway.",
     greetStaff: t => `Morning, ${t}! Your mail's in your slot. It's a pen. Someone returned your pen.`,
     rowJob: "💼 Ask about a job",

@@ -62,6 +62,9 @@ module.exports = {
     await t.click(/PLAY/);
     t.check("▶ PLAY: on foot at home", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "footRun", 3000));
     t.check("…IN Midwood (the town is the district)", await g(`ctx.town.active && ctx.town.id === "midwood"`));
+    // help called from ANY of its streets has a place to start from (Kings Hwy, slanted, had no ends: Chaverim was put nowhere and never came)
+    const lost = await t.L(`import("./js/features/community/fleet.js").then(m => { const p = window.__lulu3d.ctx.town.plan; return p.STREETS.filter((st, i) => { const q = m.streetSpan(p.S0 + i * 1000 + (st.a0 + st.a1) / 2); return !q || !Number.isFinite(q.a0 + q.a1 + q.base); }).map(st => st.name); })`);
+    t.check("a volunteer's van finds both ends of every street", lost.length === 0, JSON.stringify(lost));
     t.check("…at the bottom of her porch steps", await g(`ctx.home.near(ctx.foot.pos.x, ctx.foot.pos.z, 14)`), await g(`JSON.stringify([ctx.foot.pos.x, ctx.foot.pos.z])`));
     t.check("…her car in the driveway", await g(`(() => { const P = ctx.home.park, c = ctx.foot.parkedCar; return !!c && Math.hypot(c.x - P.x, c.z - P.z) < 1.5; })()`));
     // the lot is closed on its sides + back (a hedge with colliders): no walking from her yard into the neighbours' walls

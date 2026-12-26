@@ -292,6 +292,16 @@ function realFrame() {
     return true;
 }
 
+/** The hooks that keep the street going. 📸 While she takes a picture they run as behind the pause menu (the state she was in, paused):
+ *  asked "is she on foot?" and told "playPhoto", a dozen features cleared away what stood around her, out of her picture. */
+function worldHooks(name, ...a) {
+    const was = ctx.state === "playPhoto" && ctx.prevState !== "title" && ctx.states[ctx.prevState] ? ctx.prevState : "";
+    if (!was) { runHooks(name, ...a); return; }
+    ctx.state = was; ctx.paused = true;
+    runHooks(name, ...a);
+    ctx.paused = false;
+    if (ctx.state === was) ctx.state = "playPhoto"; else ctx.states.playPhoto.left(ctx.state);      // (one of them took her somewhere else: the camera is put away)
+}
 /** One step of game time: input → the current state → world + camera → HUD. */
 function step(dt, P) {
     ctx.time += dt;
@@ -316,7 +326,7 @@ function step(dt, P) {
     } catch (e) {
         console.error("Lulu3D frame error", e);
     }
-    runHooks("tick", dt);               // (cheap per-frame accumulators: features/unstuck checks every 0.5 s)
+    worldHooks("tick", dt);             // (cheap per-frame accumulators: features/unstuck checks every 0.5 s)
     if (!ctx.paused) stepTweens(dt);    // (core/tween.js: every drawer / door / switch — game time, frozen by a pause)
 
     const cur = ctx.states[ctx.state] || def;
@@ -369,6 +379,8 @@ function paintWorld() {
 }
 /** The picture as it is now once more, onto the canvas (core/transition.js holds it): with the glow of HIGH and the nearer fog of LOW,
  *  or the held picture is another one than the frame before it. */
+ctx.uncorner = () => { if (performance.now() - paintedAt < 5 && !pictureHeld()) ctx.repaint(); };      // (a face drawn into the corner AFTER this frame's draw — a line said when a promise lands: it stood there, big, for one frame)
+let paintedAt = -1e9;
 ctx.repaint = () => { const v = ctx.view; if (!v) paintWorld(); else if (!v.hold) (post || renderer).render(v.scene, v.camera); };
 
 /** Draw the frame. `draw` false (only ?test's fast clock, core/testclock.js): everything a frame does but the draw
@@ -390,10 +402,11 @@ function present(dt, draw = true) {
     }
     else {
         updateLods(camera);
-        runHooks("prerender", dt, camera);   // (features that pack what's in view right before the draw: atmos' street lamps)
+        worldHooks("prerender", dt, camera); // (features that pack what's in view right before the draw: atmos' street lamps)
         gfxFrame(dt, camera);           // contact shadows, wind, reflections, exposure (core/gfx.js)
         if (draw) paintWorld();
     }
+    paintedAt = performance.now();
     holdShaders(renderer);              // (a compiled shader outlives the room it was made for — core/kept.js)
     // positional audio follows the camera that just rendered (silent behind a set, paused or skipping)
     A.spatial.update(dt, camera, ctx.car ? ctx.car.pos : null, !v && !ctx.paused && !ctx.skipping);
