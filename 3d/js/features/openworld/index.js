@@ -37,6 +37,7 @@ import { rumble, input } from "../../input.js";
 import * as H from "../../hud.js";
 import * as AU from "../../audio.js";
 import { tone } from "../parking/sfx.js";
+import { LAP } from "../../world.js";
 import { GAMES, ORDER, NEW_GAMES, winners } from "./games.js";
 import * as HUD from "./hud.js";
 import { beacon, hideBeacon, hideBeacons, roofProp, tickProps, beaconCount } from "./marks.js";
@@ -428,6 +429,8 @@ function warpTo(at, back = 0) {
     if (at.zone && T && !T.active && T.load && !(T.loaded ? T.loaded(at.zone) : true)) return warpNow(at, back);   // (still downloading: it cuts in when it arrives)
     return dissolve(() => warpNow(at, back));
 }
+/** Two exits' road metres: the same exit, whole laps apart? */
+const lapsOff = (a, b) => { const k = Math.round((a - b) / LAP); return k !== 0 && Math.abs(a - b - k * LAP) < 3; };
 function warpNow(at, back = 0) {
     const T = ctx.town, car = ctx.car;
     const done = () => {
@@ -441,7 +444,7 @@ function warpNow(at, back = 0) {
     if (at.zone) {
         if (!T || !T.enter) return false;
         // (…or the same town a lap away: its streets stand at another exit, and she was put down where they would be on the friend's)
-        if (T.active && (T.id !== at.zone || at.ex && T.attached && Math.abs((T.highwayS || at.ex) - at.ex) > 1000)) T.leave("reset");
+        if (T.active && (T.id !== at.zone || at.ex && T.attached && lapsOff(T.highwayS, at.ex))) T.leave("reset");
         if (!T.active) {
             const go = () => {
                 if (!T.active && !T.enter({ town: at.zone, exitS: at.ex || ROAM.exitS || car.s, speed: 0 })) { H.toast("🚧 Couldn't get into town — try again", "red"); return; }

@@ -113,6 +113,6 @@ function end(why) {
     const want = Math.min(C.maxStop, S.honks.size * C.perHonk + (S.order ? C.order : 0));
     if (want <= 0) return;
     const paid = payCapped("park", want, C.perDay);
-    mustSee(paid > 0 ? `${fill(LINES.park.done, { name: C.name, n: S.honks.size })}${S.order ? " · 🍕" : ""} · +${paid} 💰` : LINES.park.capped, paid > 0 ? "gold" : "", "crime:park");
+    mustSee(paid > 0 ? `${fill(LINES.park.done, { name: C.name, n: S.honks.size === 1 ? "1 car" : S.honks.size + " cars" })}${S.order ? " · 🍕" : ""} · +${paid} 💰` : LINES.park.capped, paid > 0 ? "gold" : "", "crime:park");
 }
 export { start as parkStart, end as parkEnd };

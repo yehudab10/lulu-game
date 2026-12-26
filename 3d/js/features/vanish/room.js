@@ -20,6 +20,8 @@ if (!models.vanish_room) { const g = new THREE.Group(); g.name = "vanish_room"; 
 css("vanish", `
 .vanish-bar { position: absolute; left: 50%; bottom: 34%; width: min(300px, 70vw); height: 26px; margin-left: calc(min(300px, 70vw) / -2); border-radius: 16px; background: rgba(33,18,46,.86); border: 3px solid #fff; overflow: visible; }
 @media (min-aspect-ratio: 1/1) { .vanish-bar { bottom: 50%; } }
+/* (held sideways it lay right across both faces: lower there, above the words) */
+@media (max-height: 480px) { .vanish-bar { bottom: 27%; width: 220px; margin-left: -120px; } }
 .vanish-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; background: linear-gradient(90deg, #80DEEA, #FF7043); } .vanish-bar b { position: absolute; top: -5px; bottom: -5px; border: 3px solid #FFD54F; border-radius: 9px; box-sizing: border-box; }
 .vanish-bar span, .vanish-bar em { position: absolute; top: -4px; font: 26px/30px serif; font-style: normal; } .vanish-bar span { left: -36px; } .vanish-bar em { right: -36px; }
 #vanishVf { position: fixed; pointer-events: none; box-shadow: 0 0 0 3000px rgba(10,6,14,.72); border: 2px solid rgba(255,255,255,.85); border-radius: 6px; } #vanishVf::before, #vanishVf::after { content: ""; position: absolute; background: rgba(255,255,255,.28); } #vanishVf::before { left: 33.3%; right: 33.3%; top: 0; bottom: 0; background: none; border: solid rgba(255,255,255,.22); border-width: 0 1px; } #vanishVf::after { top: 33.3%; bottom: 33.3%; left: 0; right: 0; background: none; border: solid rgba(255,255,255,.22); border-width: 1px 0; }
