@@ -38,7 +38,7 @@ function row() {
     const L = homes(), need = L.filter(x => x.n.some(y => y.need)), top = need[0] || L[0], first = top.n.find(x => x.need) || top.n[0];
     const one = L.length === 1, coins = L.reduce((n, x) => n + Math.max(0, Math.round(pileOf(x.h.id))), 0);
     return { icon: "🏠", color: "#C2185B", title: one ? L[0].h.address || "My home" : `My homes (${L.length})`, badge: need.length || 0,
-        sub: one ? first.t : need.length ? `${top.h.address}: ${first.t}` : coins ? `${fmt(coins)} coins in the mailboxes.` : `${top.h.address}: ${first.t}` };
+        sub: one ? first.t : need.length ? `${top.h.address}: ${first.t}` : coins ? `${fmt(coins)} coin${coins === 1 ? "" : "s"} in the mailboxes.` : `${top.h.address}: ${first.t}` };
 }
 function render(el, api) {
     el.innerHTML = homes().map(({ h, n }) => {

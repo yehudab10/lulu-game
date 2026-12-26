@@ -102,6 +102,10 @@ export function buildCrowd(rt, V, { tables, fill, skip, standers, rnd, bookAt = 
         M.compose(P.set(m.x + fx * 0.42, 0.84, m.z + fz * 0.42), Q, S1); C.book.setMatrixAt(m.bi, M);
     }
     C.book.instanceMatrix.needsUpdate = true;
+    // (the camera takes away a whole man: only his body went, and his hat, his head and an arm hung in the air beside her)
+    const parts = m => [[m.kind === "sit" ? C.sit : C.stand, m.bi], [C.head, mem.indexOf(m)], [C.hat, m.hi], [C.arm, m.ai], [C.phone, m.pi]].filter(p => p[1] >= 0);
+    const whole = (im, own2) => { im.userData.wholeOf = i => { const m = mem.find(q => own2(q) === i); return m ? parts(m) : []; }; };
+    whole(C.sit, m => (m.kind === "sit" ? m.bi : -1)); whole(C.stand, m => (m.kind === "sit" ? -1 : m.bi)); whole(C.head, m => mem.indexOf(m)); whole(C.hat, m => m.hi); whole(C.arm, m => m.ai); whole(C.phone, m => m.pi);
     V.cr = C;
     V.crN = { sit: nSit, stand: nStand };
     crowdUpdate(rt, V, 0, true);

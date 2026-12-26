@@ -231,7 +231,7 @@ module.exports = {
     await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
     await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot by her car", 20000);
     const look = async pitch => { await g(`(() => { const F = ctx.foot.debug.F, s = F.car.stub, f = ctx.cam.free; F.pos.x = s.x + Math.cos(s.h) * 1.55; F.pos.z = s.z - Math.sin(s.h) * 1.55; f.yaw = s.h + Math.PI / 2; f.pitch = ${pitch}; f.idle = 0; ctx.cam.snap(); return true; })()`); await t.frames(6);
-      return g(`(() => { const s = ctx.foot.debug.F.car.stub, c = ctx.camera.position, dx = c.x - s.x, dz = c.z - s.z, x = dx * Math.cos(s.h) - dz * Math.sin(s.h), z = dx * Math.sin(s.h) + dz * Math.cos(s.h); return { inside: Math.abs(x) < 0.95 && Math.abs(z) < 2.1 && c.y < 1.1, drawn: s.obj.visible }; })()`); };
+      return g(`(() => { const s = ctx.foot.debug.F.car.stub, c = ctx.camera.position, dx = c.x - s.x, dz = c.z - s.z, x = dx * Math.cos(s.h) - dz * Math.sin(s.h), z = dx * Math.sin(s.h) + dz * Math.cos(s.h); return { inside: Math.abs(x) < 1.02 && Math.abs(z) < 2.22 && c.y < 1.22, drawn: s.obj.visible }; })()`); };
     const up = await look(-0.35), level = await look(0.3);
     t.check("looking up beside her car: the lens never sees it from the inside", up.inside && !up.drawn, JSON.stringify(up));
     t.check("…and the car is there again as soon as the lens is out", !level.inside && level.drawn, JSON.stringify(level));
