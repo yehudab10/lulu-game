@@ -23,7 +23,7 @@ export const PS = { drawn: 0, cached: 0, none: 0, last: "" };
 const FACE = /[\u{1F600}-\u{1F64F}\u{1F466}-\u{1F487}\u{1F574}-\u{1F575}\u{1F645}-\u{1F64E}\u{1F6B4}-\u{1F6B6}\u{1F90C}-\u{1F93E}\u{1F9D1}-\u{1F9DF}\u{1F470}-\u{1F478}\u{1F481}-\u{1F482}\u{1F486}-\u{1F487}\u{1F92A}-\u{1F92F}\u{1F970}-\u{1F97A}\u{1F9B8}-\u{1F9B9}\u{1F635}\u{1F974}\u{1F976}\u{1F975}\u{1FAE0}-\u{1FAE8}]/u;
 // the family + regulars have their own model: a line from "Ima" shows imaPerson or nobody — never a stranger's face
 const NAMED = ["lulu", "ima", "dina", "avigail", "heshy", "bubbe", "abba", "fayge"];
-const namedOf = name => { const w = String(name || "").trim().toLowerCase().split(/[^a-z]/)[0]; return NAMED.includes(w) ? w : null; };
+const namedOf = name => { const w = (/[a-z]+/.exec(String(name || "").toLowerCase()) || [""])[0]; return NAMED.includes(w) ? w : null; };
 const keyNamed = o => { const k = String(o.userData.personKey || "").toLowerCase(); return NAMED.find(n => k.startsWith(n)) || null; };
 
 function shown(o, scene) {
@@ -46,11 +46,14 @@ export function speaker(name, opts = {}, scene, cam) {
     if (!want && opts.emoji && !FACE.test(opts.emoji)) return null;          // (a note, a phone, a sign: not a person)
     cam.getWorldPosition(_c); cam.getWorldDirection(_l);
     let best = null, bs = Infinity;
+    const L = !ctx.view && !want && ctx.foot && ctx.foot.active && ctx.foot.pos; let near = 0;
     for (const p of livePeople()) {
         const o = p.obj;
         if (!o || !o.parent || !shown(o, scene)) continue;
         if (keyNamed(o) !== want) continue;                                   // (Ima → Ima's model; a stranger → never a named one)
+        if (!want && /baby|stroller/i.test(o.userData.personKey || "")) continue;          // (a grown-up's line never comes with a baby's face)
         o.getWorldPosition(_v);
+        if (L && Math.hypot(L.x - _v.x, L.z - _v.z) < 4.5) near++;
         _f.subVectors(_v, _c);
         const d = _f.length();
         if (d > 22) continue;
@@ -61,8 +64,8 @@ export function speaker(name, opts = {}, scene, cam) {
     }
     // a guess must be close: in a room / a set the camera frames her; in the street she's a step or two from Lulu
     if (best && !ctx.view && !want) {
-        const L = ctx.foot && ctx.foot.active && ctx.foot.pos;
-        if (L) { best.obj.getWorldPosition(_v); if (Math.hypot(L.x - _v.x, L.z - _v.z) > 4.5) best = null; }
+        if (near > 1) best = null;          // (several strangers round her on the street and nobody said who speaks: a drawing, not somebody else's face)
+        else if (L) { best.obj.getWorldPosition(_v); if (Math.hypot(L.x - _v.x, L.z - _v.z) > 4.5) best = null; }
         else if (bs > 12) best = null;
     }
     // (behind the wheel she's part of her car, not a person: her own face all the same, not the stand-in drawing)
@@ -110,6 +113,7 @@ export function portrait(name, opts = {}) {
         r.setRenderTarget(null); r.setViewport(0, 0, px, px); r.setScissor(0, 0, px, px); r.setScissorTest(true);
         // (a speaker can name things that are NOT its backdrop — a wall of small print right behind a bench: userData.portraitHide)
         const hide = (obj.userData.portraitHide || []).filter(m => m && m.visible);
+        scene.traverseVisible(m => { if (m.isSprite) hide.push(m); });          // (the bubble over her own head: it was in the picture, a white sheet across her face)
         for (const m of hide) m.visible = false;
         // (somebody right at the lens is left out of the frame by their layers — core/lensfolk.js; they start to speak in that very
         //  frame, and their portrait was the wall behind them)

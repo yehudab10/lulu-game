@@ -199,8 +199,9 @@ function disguise(B, on) {
 }
 function blendCam(by, dt) {
     const lp = ctx.foot.pos, S = by.spot;
-    _a.set(lp.x + S.nx * 6.2 - S.ux * 2.2, 4.8, lp.z + S.nz * 6.2 - S.uz * 2.2);   // (high enough to clear the parked minivans)
-    _b.set(lp.x + S.ux * 1.5, 1.1, lp.z + S.uz * 1.5);
+    const up = ctx.camera.aspect < 1, back = up ? 7.2 : 6.2, on = up ? 0.3 : 1.5;          // (upright she was off the edge: only the girls in front of her were in the picture)
+    _a.set(lp.x + S.nx * back - S.ux * 2.2, up ? 5.2 : 4.8, lp.z + S.nz * back - S.uz * 2.2);   // (high enough to clear the parked minivans)
+    _b.set(lp.x + S.ux * on, 1.1, lp.z + S.uz * on);
     ctx.cam.cinematic(_a, _b, dt, 2.2, 52);
 }
 

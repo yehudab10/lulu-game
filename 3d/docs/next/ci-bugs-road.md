@@ -51,6 +51,9 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 44 | A wreck's scene on an upright phone (a third of all wrecks): the furious driver stood on the very edge, his line cut in half, and she wasn't in the picture; the ambulance came up unseen | over her shoulder: she, he, his whole line, the ambulance (`core/frame.js`, `cameos/crash.js`, `er.js`; check in `cameos`) |
 | 45 | In the emergency room Nurse Tammy's lines came with the doctor's face and the doctor's with a strange woman's | everybody's own face (`cameos/er.js`; check in `cameos`) |
 | 46 | Officer Krupnik and Velvel at the roadside, upright phone: off the side of the picture | over her shoulder, as in 40 (`underworld/deal.js`) |
+| 47 | The little portrait beside the words: her own speech bubble was in it, a white sheet across her face (any room) | bubbles are left out (`core/portrait.js`; check in `clothes`, red before) |
+| 48 | On the street Shloime, Toby and Fayge spoke with the face of whoever walked past, a baby's too | a passer-by's face is no longer guessed in a crowd: a drawing instead (`core/portrait.js`; check in `family`) |
+| 49 | Blending in with the school line on an upright phone: only the girls in the picture, Lulu off the edge | she is in it (`community/by.js`; check in `community`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
