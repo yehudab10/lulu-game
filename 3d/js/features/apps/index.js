@@ -401,6 +401,8 @@ function closeTab(id) { const here = NAV.page === "make" && NAV.id === id; OPEN 
 // ── the Workshop (stage 2): her own apps ──
 const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API && t) API.toast(t); }, moved, /** null on the phone, else how wide the computer's window is */ desk: () => (SEAT ? { both: SEAT.both() } : null), away: () => moved() && !seated(), way: () => ctx.computer.go(), wayRow, room: () => safe(() => ctx.computer.room(), 0) | 0, opened: id => opened(id), onScreen, live, loaned: () => !seated() && loan(), lent: loan, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
 const WS = HANDS.WS = workshop(HANDS);
+// (📲 "Everything moves with a save code": the apps she made live beside the save, so they get their own section in the code)
+try { ctx.player.backup.add("appdrafts", () => WS.pack(), v => WS.merge(v)); } catch (e) { console.warn("[apps] backup", e); }
 // ── the Grove + Review (stage 3) ──
 NET_GATE.loaned = () => !seated() && loan();
 const GR = HANDS.grove = grove(HANDS), RV = HANDS.review = reviewer(HANDS);

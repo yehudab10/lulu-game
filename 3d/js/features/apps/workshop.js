@@ -92,7 +92,22 @@ function load() {
     }
     for (const d of D.list) sync(d);
 }
-function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify({ n: D.n, list: D.list.map(d => Object.assign({ id: d.id, src: d.src, at: d.at }, d.g ? { g: d.g, gs: d.gs } : {}, d.ai ? { ai: 1 } : {}, d.fresh ? { fresh: true } : {}, d.les ? { les: d.les } : {})) })); return true; }, false); }
+/** Her drafts as they are kept (and as they ride along in a save code). */
+const pack = () => ({ n: D.n, list: D.list.map(d => Object.assign({ id: d.id, src: d.src, at: d.at }, d.g ? { g: d.g, gs: d.gs } : {}, d.ai ? { ai: 1 } : {}, d.fresh ? { fresh: true } : {}, d.les ? { les: d.les } : {})) });
+function write() { return safe(() => { localStorage.setItem(TUNE.draftKey, JSON.stringify(pack())); return true; }, false); }
+const titled = src => { const m = /^\s*app\s+"([^"\n]{1,30})"/m.exec(src); return m ? m[1] : ""; };
+/** 📥 A save code came in from another device: her apps from there join the ones that are here. Nothing is lost: the same app = the newer text; two
+ *  different ones under one number = the one that was here gets a new number (her phone's pictures, in the save, mean the one that came). */
+function merge(v) {
+    const good = d => !!d && typeof d.src === "string" && /^my\.\d{1,6}$/.test(d.id), come = v && Array.isArray(v.list) ? v.list.filter(good) : []; if (!come.length) return;
+    const j = safe(() => JSON.parse(localStorage.getItem(TUNE.draftKey) || "null"), null), list = j && Array.isArray(j.list) ? j.list.filter(good) : []; let n = Math.max(1, (j && j.n) | 0, v.n | 0);
+    for (const d of come.concat(list)) n = Math.max(n, +d.id.slice(3) + 1);
+    for (const d of come) {
+        const k = list.findIndex(x => x.id === d.id), mine = list[k]; if (!mine) { if (!list.some(x => x.src === d.src)) list.push(d); continue; } if (mine.src === d.src) continue;
+        if (titled(mine.src) === titled(d.src)) { if ((+d.at || 0) > (+mine.at || 0)) list[k] = d; } else { list[k] = d; list.push(Object.assign({}, mine, { id: "my." + n++ })); }
+    }
+    safe(() => localStorage.setItem(TUNE.draftKey, JSON.stringify({ n, list }))); D.loaded = false; D.list.length = 0;
+}
 /** Room for her own apps: at least the same for everybody (never fewer than her phone did), more with a better computer; without computers it is the phone's. */
 const cap = () => (H.moved() ? Math.max(DESK_DRAFTS, H.room(), DRAFTS[H.tier()] || 0) : DRAFTS[H.tier()] || (COACH.loan && COACH.loan() ? 1 : 0));
 /** What she hears when there is no room for one more. */
@@ -433,7 +448,7 @@ function homeHtml() {
 export function init(hands) {
     H = hands;
     const WS = {
-        draw, back, homeHtml, open, create, destroy, load, write,
+        draw, back, homeHtml, open, create, destroy, load, write, pack: () => { load(); return pack(); }, merge,
         /** Her draft at a line of its text: that card in Steps (or the text itself when Steps can't read it). */
         atLine(d, ln) { open(d.id, "steps"); const m = model(d); if (!m.ok) { H.NAV.tab = "pip"; return; } let c = null; for (const y of m.cards) if (y.ln <= ln && (!c || y.ln >= c.ln)) c = y; if (c && ln > 0) H.NAV.card = c.ln; },
         /** A copy of app `id` to change (→ its page), or null when her phone is full of her own. */
