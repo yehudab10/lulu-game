@@ -169,7 +169,7 @@ export function whereLine(key, short = false) {
     if (!r) return "";
     if (coming(key)) return TL.comingRow;
     const sk = key && SKINS[key], car = sk ? sk.name : "Your car";
-    const t = String(r.town || ""), where = t.startsWith("hw:") ? yardName() : (ctx.town && ctx.town.towns && ctx.town.towns[t] ? ctx.town.towns[t].name : t);
+    const t = String(r.town || ""), where = t.startsWith("hw:") ? yardName(t) : `the ${ctx.town && ctx.town.towns && ctx.town.towns[t] ? ctx.town.towns[t].name : t} impound`;
     return fill(short ? TL.whereShort : TL.where, { car, where, fee: feeFor(key) });
 }
 // a car of hers towed while she's near (features/cars: the 3-day rule, a no-parking spot): she SEES Tuvia hook it
@@ -279,8 +279,8 @@ on("phone:close", () => { PH.armed = false; });
 on("boot", () => { try { if (ctx.law && ctx.law.addCharge) { ctx.law.addCharge(CHARGE); ctx.law.addCharge(AID); } } catch (e) { /* no law */ } });
 
 /** Where the gate is, for the chip: a town's precinct, or a roadside yard by name (ci/roadside). */
-function yardName() {
-    const t = IM.held && String(IM.held.town || "");
+function yardName(town = IM.held && IM.held.town) {          // (the one asked about: a car towed to a yard while none is held for her here threw, and the 📱 stood empty)
+    const t = String(town || "");
     if (!t.startsWith("hw:")) return "the precinct";
     const p = lapPlaces().find(q => q.addr === t);
     return p ? p.name.replace(/ \+ .*/, "") + "'s yard" : "the yard";
