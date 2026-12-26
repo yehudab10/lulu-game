@@ -201,5 +201,13 @@ module.exports = {
       const cv = m.portrait("LULU", { person: rt.lulu }); if (!cv) return null; const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d"); x.drawImage(cv, 0, 0, 40, 40);
       const d = x.getImageData(10, 32, 20, 8).data; let blue = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i] + 40) blue++; return +(blue / (d.length / 4)).toFixed(2); })`);
     t.check("🗨️ right at a wall her portrait is still her (her blouse under her face, not the wall)", wall > 0.3, String(wall));
+    // …and a face taken after the frame was drawn (a line said when a promise lands) leaves the picture as it was: it stood big in the corner for one frame
+    await t.L(`Promise.all([import("./js/core/portrait.js"), import("./js/core/ctx.js")]).then(([m, C]) => { const rt = window.__interiors.room, { ctx } = window.__lulu3d, D = ctx.renderer.domElement;
+      const grab = () => { const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d"), n = Math.round(130 * ctx.renderer.getPixelRatio()); x.drawImage(D, 0, D.height - n, n, n, 0, 0, 40, 40); return x.getImageData(0, 0, 40, 40).data; };
+      let done = false; C.hook("prerenderView", () => { if (done) return; done = true; Promise.resolve().then(() => {
+      const n0 = m.PS.drawn; m.portrait("Ima", { person: rt.byId.ima.p }); const b = grab(); ctx.repaint(); const a = grab(); let off = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40) off++;
+      window.__corner = { drawn: m.PS.drawn - n0, off: +(off / 1600).toFixed(2) }; }); }); return true; })`);
+    await t.until(`!!window.__corner`, "a frame, then a face", 8000); const corner = await t.L(`window.__corner || {}`);
+    t.check("🗨️ a portrait taken after the frame leaves no big face in the corner of the screen", corner.drawn === 1 && corner.off < 0.05, JSON.stringify(corner));
   },
 };

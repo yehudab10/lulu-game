@@ -152,6 +152,7 @@ export function portrait(name, opts = {}) {
         out.className = "dlg-face";
         out.getContext("2d").drawImage(cv, 0, cv.height - out.height, out.width, out.height, 0, 0, out.width, out.height);
         r.setViewport(_vp); r.setScissor(_sc); r.setScissorTest(st); r.setRenderTarget(rt);
+        if (ctx.uncorner) ctx.uncorner();
         cache.set(key, { cv: out, t: now });
         PS.drawn++; PS.last = "drawn";
         return out;

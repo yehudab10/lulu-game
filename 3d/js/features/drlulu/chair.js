@@ -30,6 +30,7 @@ export function photograph(rt, c, f, rows = 1) {
         const bg = rt.set.scene.background, fog = rt.set.scene.fog; rt.set.scene.fog = null;
         R.setRenderTarget(null); R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true);
         try { ctx.drawCorner(rt.set.scene, cam, Math.round(h * pr)); g.drawImage(D, 0, D.height - Math.round(h * pr), Math.round(w * pr), Math.round(h * pr), 14, 14, 252, 268); } finally { rt.set.scene.background = bg; rt.set.scene.fog = fog; R.setViewport(vp); R.setScissor(sc); R.setScissorTest(st); R.setRenderTarget(rtg); }
+        if (ctx.uncorner) ctx.uncorner();
     } catch (e) { console.error("[drlulu] picture", e); } finally { if (F) F.drop(); if (p) p.obj.removeFromParent(); if (card) { card.removeFromParent(); card.geometry.dispose(); card.material.dispose(); } }
     g.fillStyle = "#4E342E"; g.textAlign = "center"; g.textBaseline = "middle"; let s = 34; do g.font = `700 ${s}px Fredoka, Arial, sans-serif`; while (g.measureText(c.want.cap).width > 240 && --s > 10); g.fillText(c.want.cap, 140, 317);
     return cv;
