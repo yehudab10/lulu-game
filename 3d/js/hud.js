@@ -1045,6 +1045,15 @@ function dockPrompt(slot) {
             return;
         }
     }
+    // (no ✋ just now, but other buttons down there — the helicopter's VIEW: beside those, in the same row. Lifted over them, "Stick: hold it over the H" lay on the H)
+    if (pill && b.classList.contains("touch") && b.classList.contains("onfoot") && innerWidth > innerHeight && st && shownEl(st) && !(hand && shownEl(hand))) {
+        const B = [...document.querySelectorAll("#touchExtra > *, #touch .tbtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(r => r.left > from && r.bottom > innerHeight * 0.75), to = Math.min(...B.map(r => r.left)) - 10;
+        if (B.length && to - from >= DOCK_MIN) {
+            pill.style.maxWidth = to - from + "px"; pill.style.whiteSpace = "normal"; pill.style.fontSize = pill.offsetHeight > 64 ? "14px" : "";
+            slot.style.left = "auto"; slot.style.transform = "none"; slot.style.right = Math.round(innerWidth - to) + "px"; slot.style.bottom = Math.round(Math.max(8, innerHeight - Math.max(...B.map(r => r.bottom)) + 2)) + "px";
+            slot.dataset.dock = "1"; return;
+        }
+    }
     if (!pill || !hand || !shownEl(hand) || hand.getBoundingClientRect().left - 10 - from < DOCK_MIN) {
         if (slot.dataset.dock) { slot.style.left = slot.style.right = slot.style.bottom = slot.style.transform = ""; if (pill) pill.style.maxWidth = pill.style.whiteSpace = pill.style.fontSize = ""; delete slot.dataset.dock; }
         return;

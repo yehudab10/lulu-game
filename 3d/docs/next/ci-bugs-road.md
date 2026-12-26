@@ -106,6 +106,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 99 | Every road sign on the highway had its two posts in FRONT of the board, through the letters ("MAZELATI: HAN -BUILT IN MONSEY, I ALY") | behind it (`world.js`; check in `dealers`, red before) |
 | 100 | At her own front door she walked right through Ima and Dina, two heads in one | she stops beside them, the door stays in reach (`foot/index.js`; check in `home`, red before) |
 | 101 | The nurse's bandage game, upright with thumbs: "WRAP 2 / 3" lay behind the walk stick | the ring stands above it (`careers/bedside.js`; by eye) |
+| 102 | Landing the helicopter on a sideways phone: "Stick: hold it over the H" lay on the H itself, at every landing spot | with no ✋ up the hint stands low, between the stick and the other buttons (`hud.js` dockPrompt; check in `radiobadge`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
