@@ -28,6 +28,7 @@ import { facadeBake } from "./facade.js";
 import { shapeFor, farKey, paintTop, ensureFarModels, dropCarObject } from "./carshape.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
 import { watch } from "./detail.js";
+import { Walls, wallsOfModel } from "./walls.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
@@ -118,7 +119,7 @@ export function* buildTownSteps(def) {
     merge.facade = mergeFar.facade = facadeBake();     // (🏠 the facade attributes: not on LOW)
     const atlas = new Atlas(2048);
     const colliders = [];
-    const T = { def, root, colliders, coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [], litFronts: [] };
+    const T = { def, root, colliders, walls: new Walls(), coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [], litFronts: [] };
 
     const col = (lx, lz, r, kind = "town") => { const c = { x: wx(lx, lz), z: wz(lx, lz), r, kind }; colliders.push(c); return c; };
     const sign = (spec, x, y, z, yaw, w, h, twoSided = false) => {
@@ -143,6 +144,7 @@ export function* buildTownSteps(def) {
         if (!DOORS_OFF && DOOR_KEYS.has(key) && !opts.doors) opts = Object.assign({ doors: DOOR_ONLY[key] || true }, opts);     // (🚪 its door panel moves: kit.js › DOOR_MATS)
         const M = mtx(x, z, rot, opts.scale || 1, opts.y || 0);
         merge.add(m, M, tints, opts.fkey ? opts : Object.assign({ fkey: key }, opts));
+        if (!opts.tag && !opts.noShadow && !(opts.y > 1)) T.walls.add(wallsOfModel(m, key), x, z, rot, opts.scale || 1);          // (🎥 the camera's line of sight: walls.js; no cars, no trees)
         return M;
     };
     /** Local point of a model's anchor for a placement at (x, z, rot). */

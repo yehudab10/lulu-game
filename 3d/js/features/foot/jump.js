@@ -336,6 +336,9 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             best = t0; hard = Math.min(hard, t0); exitAt = out;
         }
     }
+    // (🎥 …and whatever wall truly comes between: beside a house front, looking along it, the block's outline runs behind the bay windows and
+    //  the next house's corner — town/walls.js knows the buildings' own walls)
+    if (pl && T.built && T.built.walls) { const L = pl.local(tgt.x, tgt.z, _cl), w = T.built.walls.clip(L.x, tgt.y, L.z, wdx * pl.COS - wdz * pl.SIN, dy, wdx * pl.SIN + wdz * pl.COS, best, CAM_PAD, FRONT_MIN); if (w < best) { best = w; hard = Math.min(hard, w); exitAt = Infinity; } }
     // (on foot: the family house's open garage — world/home.js: its circles leave the garage's front corners out. Her own
     //  free camera only: the car's chase cam (foot's carProbe, no F.lulu) has the drive-out's own framing at home)
     const hh = F && F.lulu && ctx.houseCamHit ? ctx.houseCamHit(tgt, wdx, dy, wdz, D) : null;
