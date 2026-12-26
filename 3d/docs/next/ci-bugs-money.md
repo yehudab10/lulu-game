@@ -161,6 +161,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 128. **A party's lobby on a phone's side: START wasn't on the screen at all** (143 px under the card's edge); upright "Leave party" was cut in half (`party/ui.js`; check in `party`).
 129. **With a controller or the keyboard a long page whose only button is Back (the jobs log, letters, credits) opened at its end, and nothing scrolled it up**: its top could not be read. It opens at the top; up / down scroll it (`hud.js` showScreen, readOn; check in `hustle`).
 130. STORY COMPLETE on a phone's side: its title and its last two buttons were off the card (`journey/trip.js`; check in `journey`). Test only: `foot`'s "HAIL RIDE" check counted browser frames, not the game's own steps, and was red now and then.
+131. In the misrad's talk box the people who carry something were a trophy, a birdcage, a fern: their face now (`misrad/props.js`; looked at, nine faces).
+132. The story map on a phone's side: the picked chapter lay on the title (`journey/map.js`).
+133. The Classic 2D friends card on a phone's side: the code's letters, Connect and Back were under its edge (`multiplayer/ui.js`; looked at in four states).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
