@@ -381,6 +381,8 @@ module.exports = {
       await season("chanukah", 8);
       await t.frames(4);
       t.check("midwood: menorahs in the windows + the big menorah", (await items("menorah")).filter(i => i.set === "town").length >= 60 && (await items("bigMenorah")).length === 1);
+      const hi = await g(`Math.max(0, ...(ctx.seasons.debug.D.sets.get("town").strings || []).map(q => q.pts[1]))`);
+      t.check("midwood: the strings of lights hang under the eaves, not over the roof", hi > 3 && hi < 7.2, hi.toFixed(2));
       const h = await g(`ctx.town.homes.find(h => h.key === "town_mw_house") || ctx.town.homes[0]`);
       await night();
       await look(h.lotX + h.nx * 9 - h.ux * 12, h.lotZ + h.nz * 9 - h.uz * 12, h.x + h.ux * 6, h.z + h.uz * 6, 2.0, 2.4);

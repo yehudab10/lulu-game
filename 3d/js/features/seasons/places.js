@@ -65,7 +65,10 @@ function modelTop(key) {
 const BLUE = [0.05, 0.22, 1.0], WHITE = [0.95, 0.97, 1];
 /** A string of bulbs scalloped along the front, just under the eave (above the top row of windows). */
 function stringItem(out, key, F) {
-    const w = frontWindows(key);
+    let w = frontWindows(key);
+    // (the top ROW of windows: a Midwood house has one more alone up in the roof, and the lights hung in the sky over the house)
+    const row = w.filter(o => w.filter(q => Math.abs(q.y1 - o.y1) < 0.4).length > 1);
+    if (row.length) { const up = Math.max(...row.map(o => o.y1)); w = row.filter(o => o.y1 > up - 0.4); }
     if (!w.length) return;
     const x0 = Math.min(...w.map(o => o.x - o.w / 2)) - 0.9, x1 = Math.max(...w.map(o => o.x + o.w / 2)) + 0.9;
     const top = Math.max(...w.map(o => o.y1)), roof = modelTop(key);
