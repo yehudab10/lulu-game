@@ -1722,7 +1722,8 @@ export class Room {
             auto = { yaw: to + off, k: 3 };
             if (at) dist *= 0.85;
         }
-        if (!auto && !shot && !at2 && WALLEASE.on && C.roomy !== false) auto = this.wallEase(snap);
+        const pin = ROOMY.on && C.roomy !== false && ((this.roomy && this.roomy.yaw != null) || this.pinned(cam));      // (the lens in her hair, or on its way out of it: that comes first)
+        if (!auto && !shot && !at2 && !pin && WALLEASE.on && C.roomy !== false) auto = this.wallEase(snap);
         else if (this.wallE) this.wallE.on = false;
         if (!auto && !shot && ROOMY.on && C.roomy !== false) auto = this.roomyYaw(cam, snap);
         const ceilY = (this.mode && this.mode.orbit ? 0 : this.lulu.obj.position.y) + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
