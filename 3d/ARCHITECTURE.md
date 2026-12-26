@@ -2838,7 +2838,7 @@ discount: a home's value never depends on it, so nothing to flip); her FIRST hom
 owned, nothing bought yet) asks 10 / 20 / 35 % down over 30 or 45 played days; one goal line at the top of 📞 the realtor's
 contact (`moveOutStep()`: office → look inside a starter home → buy → "Start my days here"; gone once her days start at a home
 of her own). A played day earns ~500–650; starter homes are ~5,200 (Midwood) / ~7,000 (Lakewood). **d2**: a friend in her home
-sees HER decorations — `party.js` publishes them as `d.x.rd` (one base-36 char per decor slot, parallel to `d.x.re`; a separate
+sees HER decorations — `party.js` publishes them as `d.x.rdc` (one base-36 char per decor slot, parallel to `d.x.re`; a separate
 key so older clients ignore it) → `friendDecor(id)` → `house.js` (inside) + `yard.js` (outside); 👯 "Come to my place"
 (`visit.js`, a `ctx.group.invitable`): the home's id rides as `d.x.rv` for 30 s, friends who say yes get 🏠 Go there to it
 (`goBlock(id, { friend: true })`). The five things Ima's house had that her homes didn't: the couch (inside — the kit couch in
