@@ -16,6 +16,7 @@ import { BANK, JOB, TELLER, TELLER_BK, GUARD, LINE, FOUNDER, LOLLY, CHASE } from
 import { setPlan, soloBlocked, bankHeat, J, goIn, roomTick, steppedOut, nightIn } from "./job.js";
 import { W } from "./playdata.js";
 import { tick as playTick, lookAt, known, on as playing } from "./play.js";
+import * as kit from "../shops/kit.js";
 import { prop, inTown, stat, inParty, partyFree } from "./common.js";
 import { vaultLabel, vaultAct, roleLabel, roleAct } from "./crew.js";
 
@@ -172,6 +173,7 @@ function door() {
 export function enterBank({ night = false } = {}) {
     const sp = inTown() && ctx.town.spot("bank");
     if (!sp || !ctx.interiors || !ctx.interiors.bank) return false;
+    if (!night && kit.shutSay("bank")) return false;       // (Shabbos / Yom Tov; round the back at night is its own business)
     const n = ctx.world.road.nearest(sp.x, sp.z, ctx.car.s, {});
     const dr = { id: "bank", s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
     const b = BANK[townId()] || BANK.lakewood;
@@ -185,7 +187,7 @@ export function enterBank({ night = false } = {}) {
 }
 on("boot", () => {
     if (ctx.town && ctx.town.allowState) ctx.town.allowState("interior");
-    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: door, r: 2.6, door: true, walkIn: { id: "bank" }, label: () => (nightIn() ? "🌙 ROUND THE BACK" : `🏦 ENTER ${((BANK[townId()] || BANK.lakewood).name).toUpperCase()}`), short: "BANK", act: () => enterBank({ night: nightIn() }) });
+    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: door, r: 2.6, door: true, walkIn: { id: "bank" }, label: () => (nightIn() ? "🌙 ROUND THE BACK" : kit.open("bank") ? `🏦 ENTER ${((BANK[townId()] || BANK.lakewood).name).toUpperCase()}` : `🏦 ${((BANK[townId()] || BANK.lakewood).name).toUpperCase()} — ${kit.closedLine("bank")}`), short: "BANK", act: () => enterBank({ night: nightIn() }) });
 });
 // only the town's own buildings play inside a town — the bank and a house (features/homes' "home": its families
 // live on these streets) — and, since ci/doors, ANY room she walks into from the street (below); a room that opens while

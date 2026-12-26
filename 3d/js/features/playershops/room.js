@@ -401,7 +401,7 @@ css("playershops-bake", `
 `);
 const STEPS = ["Mix it", "Into the oven", "Out — golden"];
 /** One bake: 3 beats; press when the marker is in the green. → stars 1–3 */
-function bakeGame() {
+function bakeGame(rt) {
     if (ROOM.bakeAuto != null) return Promise.resolve(ROOM.bakeAuto);
     return new Promise(res => {
         const el = document.createElement("div"); el.className = "ps-bake";
@@ -420,6 +420,7 @@ function bakeGame() {
         };
         const finish = () => { done = true; el.removeEventListener("pointerdown", press); el.remove(); res(Math.max(1, hits)); };
         el.addEventListener("pointerdown", press);
+        if (rt) rt.onGone(() => { done = true; el.remove(); });      // (taken out of the shop in the middle: the panel lay on the title for half a minute)
         const loop = now => {
             if (done) return;
             const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -441,7 +442,7 @@ async function bakeMenu(rt) {
     if (i < 0 || i >= ing.length) return;
     if (rt.lulu && rt.lulu.act) rt.lulu.act("reach");
     oven(true);
-    const stars = await bakeGame();
+    const stars = await bakeGame(rt);
     oven(false);
     API.bakeDone(c.id, ing[i].k, stars);
     ROOM.last = { stars };

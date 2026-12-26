@@ -446,7 +446,7 @@ function build(rt) {
     // ── loot ──
     if (surf.couch) rt.hot({ id: "couch", x: surf.couch.x - 0.6, z: surf.couch.z, r: 1.2, label: "🛋️ Dig in the couch cushions", action: r2 => couch(r2) });
     const cho = sd.cholent || "ready";
-    if (surf.stove && cho !== "none") rt.hot({ id: "cholent", x: surf.stove.x + 0.2, z: surf.stove.z + 0.75, r: 1.0,
+    if (surf.stove && cho !== "none") rt.hot({ id: "cholent", x: surf.stove.x + 0.2, z: surf.stove.z + 0.75, r: 1.0, pull: 0.6,          // (the tap and the oven, a step off, won everywhere she could stand)
         label: () => cho === "notYet" ? "🍲 Peek at the cholent (it's not ready…)" : V.mode === "guest" ? "🍲 Have some cholent" : "🍲 Eat the cholent", enabled: () => !RUN.cholent.has(home.key), action: r2 => cholent(r2) });
     const sv = surf.fridge || surf.souvenir || surf.dsouvenir;
     if (sv) rt.hot({ id: "souvenir", x: sv.x, z: sv.z, r: 1.1, label: "🎁 Pocket a souvenir", enabled: () => !RUN.souvenir.has(home.key), action: r2 => souvenir(r2) });

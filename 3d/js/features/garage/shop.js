@@ -741,12 +741,12 @@ export const shopDebug = shop;
 
 // ── styles ───────────────────────────────────────────────────────────────
 css("garage-shop", `
-body.gx-open .screen { background: linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(10,16,20,.35)); padding: 12px; }
+body.gx-open .screen { background: linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(10,16,20,.35)); padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 .card.gx-card { background: rgba(28,38,44,.94); color: #ECEFF1; padding: 14px 16px 12px; display: flex; flex-direction: column;
   width: min(560px, 54vw); max-height: calc(100% - 4px); overflow: hidden; border: 2px solid rgba(255,193,7,.45); }
 @media (min-aspect-ratio: 21/20) { body.gx-open .screen { justify-content: flex-end; } }
 @media (max-aspect-ratio: 21/20) {
-  body.gx-open .screen { align-items: flex-end; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(10,16,20,.35)); padding: 8px; }
+  body.gx-open .screen { align-items: flex-end; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(10,16,20,.35)); padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
   .card.gx-card { width: 100%; max-height: 61vh; border-radius: 24px; }
 }
 .gx { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; gap: 8px; }

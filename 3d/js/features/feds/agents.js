@@ -39,7 +39,7 @@ export async function visit(own = false) {
             const n = R.price(S, own, total() + hot()), rows = [];
             if (n >= 100) rows.push(["give", OL.give(n)]); if (!A.tries) rows.push(["blame", OL.blame]); if (!law) rows.push(["lawyer", OL.lawyer]); if (!fed && snack()) rows.push(["food", OL.food]); rows.push(["no", OL.no]);
             const i = await choose(LYNE.name, OL.menu, rows.map(r => r[1]), O(LYNE)), k = rows[i] && rows[i][0]; if (!still(i) || !k) return off();
-            if (k === "give") { pay(n); await L(LYNE, OL.paid, "write"); await L(DOTT, OL.paid2, "wave"); if (S.closed === id) closeFile("paid"); A.bye = 0.01; emit("feds:deal", { how: "paid", n }); return "paid"; }
+            if (k === "give") { pay(n); R.close(S, "paid"); saveSoon(); await L(LYNE, OL.paid, "write"); await L(DOTT, OL.paid2, "wave"); unpark(); stage("paid"); A.bye = 0.01; emit("feds:deal", { how: "paid", n }); return "paid"; }
             if (k === "blame") {
                 A.tries++; const now = looks(), al = ctx.weave && ctx.weave.alias ? ctx.weave.alias() : null; if (al && !await L(DOTT, al.say, "look")) return off(); const ok = roll() < R.blameP(S, R.changed(S, now.look, now.car)) + (al ? al.p : 0), shut = R.blamed(S, ok);
                 if (ok) { await L(DOTT, OL.blameOk, "look"); await L(LYNE, OL.blameOk2, "give"); if (S.closed !== id) return "gone"; if (shut) closeFile("blame"); else { S.stage = 2; S.next = S.t + R.RT.rest; stage("blame"); } A.bye = 0.01; emit("feds:deal", { how: "blame", ok }); return "blame"; }

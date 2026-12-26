@@ -138,6 +138,9 @@ export const law = {
     lightBar(obj) { const r = rig(obj); return { set: (on, t = ctx.time) => setRig(r, on, t) }; },
 
     get fugitive() { return !!L.fug; },
+    /** Is anybody after her RIGHT NOW (a chase, on the run)? `wanted` is also 1 for as long as an old warrant lies on file, which can be weeks: ask this
+     *  one when the question is "is this a bad moment". */
+    get hunted() { return !!(L.chase || L.fug); },
     get warrants() { return S.wanted.slice(); },
     // (a NEW warrant is a fresh description: whatever new look she had this run, this one is on file now)
     addWarrant(charges) { addWanted(Array.isArray(charges) ? charges : [charges]); L.lowKey = false; },

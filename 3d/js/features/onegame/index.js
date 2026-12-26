@@ -85,7 +85,7 @@ function tripBlock() {
     const G = ctx.G || {};
     if (G.mode === "story" && !G.jDone && G.started && !G.ended) return "You're ON the road trip! Next stop's up the road 🚗";
     if (ctx.shabbos && ctx.shabbos.active) return "Candles first — Bubbe's waiting! 🕯️";
-    if (ctx.law && (ctx.law.chasing || (ctx.law.wanted || 0) > 0)) return "Lose the cops first 🚓";
+    if (ctx.law && ctx.law.hunted) return "Lose the cops first 🚓";
     if (ctx.hustle && ctx.hustle.job) return "Finish the job first 💼";
     return "";
 }

@@ -649,6 +649,7 @@ function hostelBuild(rt) {
     B.col("table", 0.4, 2.4, 0.65, 1.75);
     B.box(0.18, 0.03, 0.22, 1.2, 0.79, 1.1, "#FFFFFF"); B.box(0.08, 0.2, 0.08, 1.7, 0.85, 1.3, "#2E7D32");   // a cucumber + a bottle of something green
     B.box(2.6, 1.4, 0.04, -1.8, 2.0, Z0 + 0.04, "#90CAF9"); B.box(2.3, 1.1, 0.05, -1.8, 2.0, Z0 + 0.05, "#A5D6A7");
+    { const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.6, 1.4)), rt.own(new THREE.MeshBasicMaterial())); m.position.set(-1.8, 2.0, Z0 + 0.06); m.visible = false; m.userData.keepClear = true; rt.add(m); }      // (the map is baked into the room: this keeps the wall clock off it)
     for (let i = 0; i < 14; i++) lamp(rt, X0 + 0.4 + i * 0.7, H - 0.25 - Math.sin(i / 13 * Math.PI) * 0.35, Z1 - 0.6 - (i % 2) * 0.05, ["#FFE082", "#FF8A80", "#80D8FF", "#B9F6CA"][i % 4]).scale.setScalar(0.35);
     for (let i = 0; i < 4; i++) B.box(0.4, 0.55, 0.28, -2.4 + i * 0.6, 0.28, 2.6, COLS[(i + 2) % COLS.length]);
     // the night desk by the door (front right): a counter, a bell, a sign with the rules
@@ -659,7 +660,7 @@ function hostelBuild(rt) {
     d.host = rt.person("host", "npcMan", { x: 3.6, z: 2.8, ry: Math.PI }, { colors: (I.host && I.host.colors) || { Shirt: "#2E7D32" }, name: (I.host && I.host.name) || "The night desk" });
     d.guitar = rt.person("guitar", "npcMan", { x: 0.3, z: 1.2, ry: Math.PI / 2 }, { colors: { Shirt: "#FF7043", Pants: "#37474F", Hair: "#8D6E63" }, name: (I.guitar && I.guitar.name) || "Guitar guy", pose: { sit: true } });
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: 6 });
-    d.snorer = C.add({ id: "snorer", look: "man", x: 3.6, z: -2.2, y: 1.72, ry: Math.PI / 2, pose: { lie: true }, seed: 0.42, named: true });
+    d.snorer = C.add({ id: "snorer", look: "man", x: 4.4, z: -2.2, y: 1.72, ry: Math.PI / 2, pose: { lie: true }, seed: 0.42, named: true });
     C.add({ look: "woman", x: 2.5, z: 1.2, ry: -Math.PI / 2, pose: { sit: true }, seed: 0.66 });
     C.add({ look: "woman", x: -1.0, z: 2.3, ry: Math.PI, bag: true, seed: 0.18 });
     rt.lulu.obj.position.set(2.0, 0, Z1 - 0.6); rt.lulu.obj.rotation.y = Math.PI;

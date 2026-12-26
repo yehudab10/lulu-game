@@ -937,6 +937,9 @@ export class Room {
         if (mode.tap) this.modeTapOn();
         return new Promise(res => { this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
     }
+    /** When she's taken out of the room in the middle of a mode (the title, an arrest, warped to a friend) its promise never settles, so nothing after
+     *  `await runMode` runs. What must not outlive the room (listeners on the window, a sheet) is let go here: fn runs when the room is torn down. */
+    onGone(fn) { (this.goneFns || (this.goneFns = [])).push(fn); }
     /** 📱🖱️ A mode with `tap: true` is played with ONE press (throw the dart, hit the beat): a tap / a click ANYWHERE on the
      *  picture — or on the mode's own drawing — is that press, the same as ✋ / ✕ / E. (Not a tap on a real button: those
      *  press what they say.) Bound once a room, taken off in dispose(). */
@@ -1054,6 +1057,7 @@ export class Room {
         if (this.cut) { melt(this.cut); this.cut = 0; }
         if (this.mode && this.mode.stop) { try { this.mode.stop(this); } catch (e) { console.error(e); } }
         if (this.modeTapOff) { this.modeTapOff(); this.modeTapOff = null; }
+        for (const fn of this.goneFns || []) { try { fn(); } catch (e) { console.error(e); } }
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
         // ("interior:exit" is said when she walks out; this one ALWAYS, also when she's taken out of the middle of it: arrested, home, the title screen. What waited in here, a mode, rt.wait,
         //  rt.walkTo, never comes back then: a "somebody's at it" flag of a module is cleared by this, not by a finally)
@@ -1240,6 +1244,7 @@ export class Room {
             const x = h.track && who ? who.p.obj.position.x : h.x, z = h.track && who ? who.p.obj.position.z : h.z;
             const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz);
             if (d > h.r) continue;
+            if (typeof h.label === "function" && h.label(this) == null) continue;          // (no words for it right now = not there: a leak that's dry, a seat after the speeches said "null")
             const facing = d > 0.01 ? (dx * fx + dz * fz) / d : 1;
             // (the one she FACES wins over one just beside her: two ✋ a step apart — a house's leaf blower + its broom —
             //  standing at one and facing it, the prompt was the other; ci/sweep-phone)

@@ -181,6 +181,15 @@ module.exports = {
       await W.pause(t, false); await W.moved(t);
     });
 
+    // a save from before that fix: the car that was never taken is home again, free; the really impounded one stays, and nothing is paid
+    await step("the old save", async () => {
+      await W.pause(t, true); const c0 = await coins();
+      const R = await g(`(() => { const C = ${D}.SAVE.cars; C.pink = { kind: "with" }; C.purple = { kind: "impound", town: "midwood" }; C.orange = { kind: "impound", town: "midwood", why: "tow", day: "2026-12-20" }; ${D}.migrate(); return { purple: C.purple.kind, orange: C.orange.kind }; })()`);
+      t.check("an old save: the car nobody took is home, the towed one still waits at the impound", R.purple !== "impound" && R.orange === "impound", JSON.stringify(R));
+      await g(`(${D}.migrate(), true)`); t.check("…nothing paid, nothing given, and once is enough", await coins() === c0 && await kind("orange") === "impound" && await kind("purple") !== "impound", await recs());
+      await W.pause(t, false); await W.moved(t);
+    });
+
     const r = await W.report(t); W.log(r);
     W.check(t, "cars2", r, ["nan", "flat", "underground"]);
   },

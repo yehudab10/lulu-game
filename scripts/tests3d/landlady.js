@@ -73,6 +73,9 @@ module.exports = {
     await out();
     await job(3, 0, "paint"); await hot("ll_paint_sage");
     t.check("the walls: painted, and still that color next time", await fixed() && (await g(`${D}.S.homes[__id].paint`)) === "sage"); await out();
+    await job(0, 2, "goat"); await hot("ll_carrot"); const held = () => g(`(() => { let n = 0; __interiors.room.lulu.obj.traverse(q => { if (/Carrot/.test(q.name)) n++; }); return n; })()`), h1 = await held();
+    await g(`(__interiors.room.data.ll.off(), 1)`); t.check("🥕 Moish does it after all: the carrot leaves her hand", h1 > 0 && await held() === 0, `${h1} → ${await held()}`); await out();
+    await job(3, 0, "paint"); t.check("the Kleins LIVE here", /the Kleins live here/i.test(await g(`__interiors.room.def.tagline || ""`)), await g(`__interiors.room.def.tagline`)); await out();
     await job(0, 2, "goat");
     t.check("the goat is really there", await t.until(`!!(__interiors.room.data.ll.animal && __interiors.room.data.ll.animal.drawn)`, "a goat", 30000));
     await hot("ll_goat"); t.check("…and really fast", await g(`!!ctx.landlady.open`));

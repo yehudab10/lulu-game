@@ -545,6 +545,8 @@ function getG() { return roam() ? ctx.party.activity.g || null : SOLO.g; }
 function setG(g) { if (roam()) ctx.party.setA(Object.assign({}, ctx.party.activity, { g })); else SOLO.g = g; }
 function send(kind, ...a) { if (roam()) ctx.party.sendEvent(kind, ...a); else hostEvent("me", kind, a); }
 const clone = o => JSON.parse(JSON.stringify(o));
+// (one activity at a time: a game can't start on a side job, but a robbery, a stray cameo or a job's call could start in the middle of her race against the clock)
+ctx.addActivity("owgame", () => { const g = getG(); return !!g && g.ph === "go" && Array.isArray(g.ps) && g.ps.includes(me()); });
 
 /** Host: a player's event. */
 function hostEvent(uid, kind, a) {
@@ -903,7 +905,7 @@ function enterGame(g, key) {
         if (far) { CL.before = Object.assign(here(), { n: g.n }); warpTo(g.at, back); } else CL.before = null;
     }
     emit("openworld:start", { k: g.k, n: g.n });
-    emit("stat", { id: "owGames", n: 1 });
+    if (g.ps.length > 1) emit("stat", { id: "owGames", n: 1 });          // ("Your first game with friends +50" came for a time trial all alone)
 }
 /** Where an invitation is: the spot it was started from, else the starter. */
 function invitePos(g) { return g.spot ? { x: g.spot.x, z: g.spot.z } : posOf(g.by); }
@@ -1167,6 +1169,9 @@ const E = {
 registerApps(E);
 on("boot", () => initSpots(E));
 initRide(E);
+/** Is she playing a game with friends (or a time trial) right now? What Ima's steering-flipping call, texts, grudges, payphones and Dvorah's
+ *  jobs ask before they come: the old race room answered it, and since that room went nobody did: they came in the middle of a race. */
+ctx.multiplayer = { get inRace() { const g = getG(); return !!(g && g.ph === "go" && g.ps.includes(me())); } };
 ctx.openworld = {
     /** Towns in a 🎉 party: only while the party free-roams (town/index.js asks). */
     partyTowns: () => roam(),
@@ -1193,7 +1198,7 @@ ctx.openworld = {
     /** world(local {x, z, h}) → the same pose in world coords (in place): the town can stand turned at its interchange */
     /** 🌍 The live town loop cars (traffic cars; data.key is the seeded loop key) — the Purim van dresses one. */
     townCars: () => [...TT.cars.values()],
-    townLoops: () => (TT.plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; TT.plan.world(o.x, o.z, o); if (h != null) o.h = TT.plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null),
+    townLoops: () => { const plan = TT.plan; return plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; plan.world(o.x, o.z, o); if (h != null) o.h = plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null; },      // (its own plan: the community's cars still steer by it in the frame the town goes, and stopped for good on an error)
     debug: {
         findFriend: A => findFriend(A), get goWhy() { return GT.why; },
         CL, SOLO, NP, TT, townCarsAt, townLive, townClaims, rideLog: () => RLOG.slice(), townSpot, beaconCount, sights: townSights, pins, hostTick, getG, here,

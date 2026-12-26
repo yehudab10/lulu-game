@@ -68,7 +68,7 @@ body.shabbos-hurry #tripLabel { color: #FFE082; text-shadow: 0 0 6px rgba(255,87
 .shb .pill2.grey { background: #ECEFF1; color: #607D8B; font-weight: 600; font-size: 14px; }
 .shb .line { font-size: 13.5px; font-weight: 600; opacity: .75; margin: 4px 0 0; }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  .screen:has(.card.shb.made) { justify-content: flex-start; padding-left: max(3vw, 18px); background: linear-gradient(90deg, rgba(43,27,46,.4), rgba(43,27,46,0) 62%); }
+  .screen:has(.card.shb.made) { justify-content: flex-start; padding-left: max(3vw, 18px, env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(43,27,46,.4), rgba(43,27,46,0) 62%); }
   .card.shb.made { width: min(480px, 46vw); }
 }
 .card.shb .menu { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -327,7 +327,7 @@ export function offer() {
     if (ctx.party && ctx.party.active) return false;
     if (ctx.hustle && ctx.hustle.job) return false;
     if (ctx.engaged("shabbos")) return false;      // (ci/hud: one activity at a time)
-    if (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0)) return false;
+    if (ctx.law && ctx.law.hunted) return false;
     if (ctx.foot && ctx.foot.active) return false;
     if (ctx.town && ctx.town.active) return false;          // (out on the highway only — a town's streets have their own s)
     const dest = destS(car.s);

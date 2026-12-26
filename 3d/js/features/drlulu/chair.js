@@ -70,7 +70,7 @@ export async function shape(rt, c, q, F, o = {}) {
     const pd = e => { if (S.over || ctx.dialogOpen || (e.target && e.target.closest && e.target.closest("button"))) return; const z = near(e.clientX, e.clientY); if (!z) return; S.down = true; S.pad = false; S.last = [e.clientX, e.clientY]; grab(z); e.preventDefault(); e.stopPropagation(); };
     const pm = e => { if (S.over) return; if (!S.down) { if (e.pointerType === "mouse") { S.hover = near(e.clientX, e.clientY); S.pad = false; } return; } if (S.z) move((e.clientX - S.last[0]) * S.perPx, -(e.clientY - S.last[1]) * S.perPx); S.last = [e.clientX, e.clientY]; e.stopPropagation(); };
     const pu = () => { if (S.down) { S.down = false; drop(); } };
-    const EV = [["pointerdown", pd], ["pointermove", pm], ["pointerup", pu], ["pointercancel", pu]]; for (const [n, h] of EV) addEventListener(n, h, true);
+    const EV = [["pointerdown", pd], ["pointermove", pm], ["pointerup", pu], ["pointercancel", pu]]; for (const [n, h] of EV) addEventListener(n, h, true); rt.onGone(() => { for (const [n, h] of EV) removeEventListener(n, h, true); });
     if (o.hint) { if (ctx.G) ctx.G.hint = o.hint; } else if (ctx.G) ctx.G.hint = input.device === "gamepad" || input.device === "keyboard" ? HINT_PAD : HINT;
     const sd = o.side || -1, home = { x: CH.x + 0.52 * sd, z: CH.z - 0.24 };
     await rt.runMode({

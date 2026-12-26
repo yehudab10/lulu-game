@@ -41,7 +41,7 @@ export async function drawerMenu(rt, id, force = null) {
     if (rt.disposed || i < 0 || i === 2) return "";
     if (kidsHere(rt)) { rt.bubble(pick(LINES.notKid), rt.lulu.obj, 2.6); return "kid"; }
     const key = keyOf(id), today = R.dayKey(), T = rt.data.robTill;
-    RB.job = { place: key, way: "breakin", t: Date.now() };
+    RB.job = { place: key, way: "breakin", t: Date.now() }; rt.onGone(() => { RB.job = null; });
     try {
         const loud = i === 1, looked = RB.force.watched != null ? RB.force.watched : !!T && (ctx.time || 0) - (T.since || 0) >= CASE.tail * 2;      // (she stood in the dark and listened first)
         rt.bubble(pick(loud ? BREAKIN.forceHer : BREAKIN.quietHer), rt.lulu.obj, 2);

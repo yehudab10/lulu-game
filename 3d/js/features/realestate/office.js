@@ -65,13 +65,13 @@ function build(rt) {
     V.list = list;
     const tex = rt.own(boardTex(list.map(r => [`${r.address} · ${r.label}`, `${fmt(API.valueOf(r))} 💰`]), "TODAY'S LISTINGS"));
     const board = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.4, 1.8)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })));
-    board.position.set(OF + 1.25, 1.55, bz + 0.01); rt.add(board);
+    board.position.set(OF + 1.25, 1.55, bz + 0.01); rt.add(board); board.userData.keepClear = true;      // (the clock hung on its corner)
     // a "SOLD!" sign as decor + her name over the desk
     const nameTex = (() => { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d");
         g.fillStyle = R.signBg; g.fillRect(0, 0, 512, 96); g.fillStyle = R.signFg[0]; g.font = "bold 40px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(R.firm.toUpperCase(), 256, 50);
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const np = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.7, 0.32)), rt.own(new THREE.MeshStandardMaterial({ map: rt.own(nameTex), roughness: 0.7 })));
-    np.position.set(OF - 0.95, 2.3, bz + 0.01); rt.add(np);
+    np.position.set(OF - 0.95, 2.3, bz + 0.01); rt.add(np); np.userData.keepClear = true;
     // the waiting area: a couch, a coat rack, a coffee table with brochures, a framed picture, the "coffee machine"
     const couch = B.put("Couch", WA - 0.4, bz + 0.75, 0, 2.2, 0.9);
     B.put("CoffeeTable", WA - 0.4, 0.3, 0, 1.1, 0.6);
