@@ -125,3 +125,7 @@ Test `shadowpeople`.
 ## Slice 8: taillights at the back (found by ci/bugs-israel)
 The van, the town minivan and Chaverim's van (improved builds) had their taillights in the middle: their `tail` height lay above the body, where `end_y` finds nothing and says 0. Lower and a little further in
 (`assets_carlook.py`), and `lib_car.py` stops the build if a lamp isn't at the back. Check in `carlook`. The other cars of the module were rebuilt too, same shapes; their files are left as they were.
+
+## Slice 9: the new Lulu down on the floor keeps her skirt closed (seen by ci/bugs-money)
+On a rug (0.38 m lower than a chair) her shins slope away and the skirt hung straight down behind them: from near the ground 60 points of leg showed (the gauge allows 8). `lulu/cloth.js` lays the cloth along both shins,
+down to her ankles. `modestsit` / `modestsitnew` look at the floor too now, on the way down as well. Today's Lulu needs `ci/bugs-money` 4bb445fba for it (`person.js` shinA): land the two together.
