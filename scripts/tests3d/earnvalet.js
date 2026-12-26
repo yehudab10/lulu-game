@@ -37,6 +37,7 @@ module.exports = {
       const VP0 = await g(`ctx.earn.debug.PAY.VALET`);
       t.check(`…✋ VALET — ${VP0} A CAR (5 TONIGHT)`, new RegExp(`VALET — ${VP0}`).test(await label() || ""), await label());
       await t.shot("podium");
+      t.check("the stand between the lens and her is cut away (a black box on a phone held upright)", await g(`${VA}.debug.VA.podium.children[0].material.userData.seeThrough === "all"`));
       t.check("a guest's car pulls up", await g(`${VA}.bringCar()`) && !!(await g(`${VA}.car`)));
       const c = await g(`${VA}.car`);
       await at(c.x + 1.2, c.z + 1.2); await t.frames(4);

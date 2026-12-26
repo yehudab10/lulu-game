@@ -440,6 +440,10 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
     // never a ghost: a lens the walls hold closer than `far` rises (≤ `rise` m, under the ceiling) and looks down instead of
     // fading her — the fade is for furniture and walls, never the player (the coordinator: every room, upright first)
     rise: 1.4, riseK: 0.75, wide: 18, port: 0.76,
+    // PINNED (`steps` stay empty: turning while she steers moved the door from under the stick, ci/camfix): she walked at the lens until
+    // it stood at the wall with her head in it, nothing but hair in the picture. Standing still there (≤ `hd` m on the floor between
+    // them), nobody steering, not `door` m from the way out: round her to the nearest side with room.
+    pin: { hd: 0.9, door: 1.3, steps: [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, Math.PI] },
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomy") !== "0" };
 // 🎥 NEAR THE LENS (ci/polish4): the street thins a tree's crown that stands right at the lens, on the line to her or not
 // (core/seethrough.js › SEE_NEAR); a room did nothing for a piece of furniture off that line — swung round at her shelf the
@@ -456,6 +460,7 @@ const PIECE = new WeakMap();
 export const NEARFADE = { cols: 9, rows: 7, every: 3, share: 0.04, stay: 0.025, far: 2.6, ahead: 0.7, r: 1.6, keep: 0.4, big: 0.05, ahead2: 0.25, far2: 3.6, close: 1.2,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("nearfade") !== "0" };
 const NB = new THREE.Box3(), NV = new THREE.Vector2(), NP = new THREE.Vector3();
+const RIDERS = new WeakMap();      // a faded piece → what stands on it (ridersOf)
 const NEAR_GONE = 0.6;     // (a faded piece in the nearer 60 % of the way from the lens to her goes fully clear — ci/camfix2)
 const LIFT_MARGIN = 0.05, LIFT_IN = 0.3;     // (liftClear: a shell piece this close BEHIND the lens doesn't count — only one between her and it)     // (…and pulls in only for an edge this close to the lens)
 
@@ -1463,6 +1468,11 @@ export class Room {
             let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
             if (g && g !== this.root) g.traverse(m => { if (m.isMesh) { hit.add(m); if (gone.has(o)) gone.add(m); } });
         }
+        // (what stands ON a piece goes with it: the precinct's desk faded and left its glowing monitor hanging on her back)
+        for (const o of [...hit]) {
+            if (!faded.has(o)) RIDERS.set(o, this.ridersOf(o));
+            const on = RIDERS.get(o); if (on) for (const m of on) { hit.add(m); if (gone.has(o)) gone.add(m); }
+        }
         for (const [o, ids] of copies) {
             // (somebody's body, arms and legs are a mesh each, the same number in all of them: whoever goes, goes whole)
             let g = o.parent; while (g && g !== this.root && !g.userData.fadeWhole) g = g.parent;
@@ -1494,6 +1504,30 @@ export class Room {
             for (const m of f.ms) m.opacity = f.a;
             o.visible = f.a > 0.03 || !gone.has(o);
         }
+    }
+    /** The small loose things that stand on (or in) one piece of furniture: a monitor and its screen on a desk, a bag on a
+     *  counter. Never a person, never copies, never something bigger than it stands on. → [Mesh] */
+    ridersOf(o) {
+        const out = o.picturesOn ? o.picturesOn() : [];
+        if (o.isInstancedMesh || o.isSkinnedMesh || !this.fadeable(o) || this.wallLike(o)) return out;
+        const boxOf = (m, B) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); return B.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); };
+        const A = boxOf(o, new THREE.Box3()); if (A.max.y - A.min.y < 0.15) return out;
+        const small = [];
+        const walk = x => {
+            if (!x.visible || x.userData.person) return;
+            if (x.isMesh && x !== o && !out.includes(x) && !x.isInstancedMesh && !x.isSkinnedMesh && x.geometry && x.geometry.attributes.position) {
+                const B = boxOf(x, new THREE.Box3()); if (B.max.y - B.min.y <= 0.9 && B.min.x > A.min.x - 0.1 && B.max.x < A.max.x + 0.1 && B.min.z > A.min.z - 0.1 && B.max.z < A.max.z + 0.1) small.push([x, B]);
+            }
+            for (const c of x.children) walk(c);
+        };
+        for (const r of this.rayRoots()) walk(r);
+        const bases = [A];
+        for (let pass = 0; pass < 2; pass++) for (let i = small.length - 1; i >= 0; i--) {
+            const [m, B] = small[i], cx = (B.min.x + B.max.x) / 2, cy = (B.min.y + B.max.y) / 2, cz = (B.min.z + B.max.z) / 2;
+            if (!bases.some(b => cx > b.min.x - 0.05 && cx < b.max.x + 0.05 && cz > b.min.z - 0.05 && cz < b.max.z + 0.05 && (Math.abs(B.min.y - b.max.y) < 0.1 || (cy > b.min.y && cy < b.max.y)))) continue;
+            out.push(m); bases.push(B); small.splice(i, 1);
+        }
+        return out;
     }
     /** 🎥 NEARFADE: the meshes of the furniture pieces that fill a share of the picture right at the lens (→ an array,
      *  re-measured every NEARFADE.every fade ticks, kept in between). */
@@ -1719,7 +1753,8 @@ export class Room {
             auto = { yaw: to + off, k: 3 };
             if (at) dist *= 0.85;
         }
-        if (!auto && !shot && !at2 && WALLEASE.on && C.roomy !== false) auto = this.wallEase(snap);
+        const pin = ROOMY.on && C.roomy !== false && ((this.roomy && this.roomy.yaw != null) || this.pinned(cam));      // (the lens in her hair, or on its way out of it: that comes first)
+        if (!auto && !shot && !at2 && !pin && WALLEASE.on && C.roomy !== false) auto = this.wallEase(snap);
         else if (this.wallE) this.wallE.on = false;
         if (!auto && !shot && ROOMY.on && C.roomy !== false) auto = this.roomyYaw(cam, snap);
         const ceilY = (this.mode && this.mode.orbit ? 0 : this.lulu.obj.position.y) + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
@@ -1831,11 +1866,17 @@ export class Room {
             if (reach(base) >= (base === F.yaw ? trig : want)) R.yaw = base === F.yaw ? null : base;
             else {
                 let best = null, bestD = reach(base);
-                for (const o of ROOMY.steps) { const d = reach(base + o); if (d >= want) { best = base + o; break; } if (d > bestD + 0.4) { bestD = d; best = base + o; } }
+                for (const o of this.pinned(cam) ? ROOMY.pin.steps : ROOMY.steps) { const d = reach(base + o); if (d >= want) { best = base + o; break; } if (d > bestD + 0.4) { bestD = d; best = base + o; } }
                 R.yaw = best;
             }
         }
         return R.yaw == null ? null : { yaw: R.yaw, k: ROOMY.k };
+    }
+    /** The lens stands at the wall, right at her head, and she isn't going anywhere (ROOMY.pin). */
+    pinned(cam) {
+        const L = this.lulu.obj.position, P = ROOMY.pin, near = q => q && Math.hypot(q.x - L.x, q.z - L.z) < P.door;
+        return Math.hypot(cam.position.x - L.x, cam.position.z - L.z) < P.hd && Math.hypot(this.vel.x, this.vel.z) < WALLEASE.still
+            && Math.hypot(input.moveX || 0, input.moveY || 0) < 0.2 && !near(this.spots.door) && !this.hots.some(h => h.id === "door" && near(h));
     }
     /** The share of the screen her body's box (0.7 × 1.75 × 0.7 m) covers through `cam` (0–1). */
     coverOf(cam) {

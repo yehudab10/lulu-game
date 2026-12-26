@@ -2,6 +2,7 @@
 // the streets, the towers and the empty lots): the two tubes (tube.js, the same model as at the lap's mouths), a site
 // hoarding round every lot nobody has claimed yet, Kugel Green's paving, the fence + board round the Times Square block,
 // Dead Battery Park's sign. Everything goes in ctx.manhattan.root() (town-local metres) and leaves with the town.
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { signTexture } from "../../world.js";
@@ -43,7 +44,7 @@ function boxes(list) {
 }
 /** A board facing `ry` (a sign texture on a plane, both faces). */
 function board(lines, x, y, z, w, h, ry, bg = "#1B5E20", fg = "#FFFFFF") {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), seeThrough(new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)), side: THREE.DoubleSide }), { all: true }));      // (it stands on the sidewalk: cut away while it is between the lens and her)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), readBoth(seeThrough(new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)), side: THREE.DoubleSide }), { all: true })));      // (it stands on the sidewalk: cut away while it is between the lens and her)
     m.position.set(x, y, z); m.rotation.y = ry; m.name = "MhBoard";
     return m;
 }

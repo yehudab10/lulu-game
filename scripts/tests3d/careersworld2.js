@@ -109,6 +109,9 @@ module.exports = {
         if (what === "desk" || what === "nap") t.check(`🪑 ${what}: he sits`, s.sit);
         await nearHim("knish"); await t.frames(40);
         await shots(name);
+        // (the desks between the camera and her fade: their glowing monitors with them — one hung in the air on her back)
+        if (name === "knish-cell") { const pod = await g(`(() => { const R = window.__interiors.room, by = n => { let m = null; R.root.parent.traverse(o => { if (o.name === n) m = o; }); return m; }, d = by("Dress_pod"), s = by("Dress_lit_Dress_pod"); return { desk: !!d && !!R.faded && R.faded.has(d), screen: !!s && R.faded.has(s) }; })()`);
+          t.check("🖥️ the desk she stands behind fades, and its monitors go with it", pod.desk && pod.screen, JSON.stringify(pod)); }
       }
       await g(`(${CO}.CO.hour = 19, true)`);
       await t.frames(20);

@@ -240,6 +240,10 @@ module.exports = {
       for (let k = 0; k < 8 && !await t.L(`${R}.data.doing === "groom"`); k++) { await t.tap(0); await t.frames(6); }
       t.check("wash: she pays the small fee and the wash starts", await t.L(`${R}.data.doing === "groom"`) && b - await coins() === await g(`${D}.TUNE.groom`), String(await coins()));
       await t.frames(70); await pic("wash");
+      // (an upright phone: the lens stood inside the tank wall beside the tub, a brown plank for the whole wash)
+      { const v0 = t.page.viewportSize(); if (v0.width > v0.height) { await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(3);
+          const c = await t.L(`import("./js/features/pets/store/layout.js").then(async m => { const T = await import("three"), rt = ${R}, a = rt.focusAt, y0 = rt.yaw, d0 = rt.def.cam, out = []; for (const id of ["groom", "vet"]) { m.camTo(rt, m.LAY[id], T); const f = m.LAY[id].focus, k = rt.def.cam, D = k.dist * 1.6 * 0.78; out.push([id, +(f[0] + Math.sin(k.yaw) * D).toFixed(2)]); } rt.focusAt = a; rt.yaw = y0; rt.def.cam = d0; return out; })`);
+          t.check("held upright, the lens at the tub and the vet's table stands clear of the tanks and the bench beside them", c.every(q => Math.abs(q[1]) < 6.1), JSON.stringify(c)); await t.page.setViewportSize(v0); await t.frames(3); } }
       await t.until(`!${R}.mode`, "the wash ends", 20000);
       t.check("wash: the puppy comes out fluffed", await t.L(`!!${R}.data.fols[0].fluffed`));
       for (let k = 0; k < 6 && await g(`!!ctx.dialogOpen`); k++) { await t.tap(0); await t.frames(6); }
