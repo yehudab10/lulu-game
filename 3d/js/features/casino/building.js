@@ -15,6 +15,7 @@ import { SITE, NAME, TAG } from "./data.js";
 import { drawSymbol } from "./art.js";
 import { spawnPerson } from "../../core/people.js";
 import { models } from "../../models.js";
+import { seeThrough } from "../../core/seethrough.js";
 
 const B = { valet: null, group: null, closed: null, cols: [], chunk: null, at: null, door: null, mats: [], bulbs: null, chase: -1 };
 const W = SITE.w, D = SITE.d, HH = SITE.h;
@@ -111,7 +112,9 @@ function build() {
         const b = new THREE.Mesh(rim, mats[1]); b.position.set(0, 5.05, cz);
         const c = new THREE.Mesh(under, mats[2]); c.position.set(0, 4.48, cz);
         g.add(a, b, c);
-        for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 4.5, 12), mats[1]); p.position.set(sx * 6.2, 2.25, cz + R * 0.55); g.add(p); }
+        // (a pillar is as wide as she is: between the lens and her at the door it hid all of her on a phone. It opens along the line of sight, like a lamp post)
+        const gold = seeThrough(new THREE.MeshStandardMaterial({ color: "#E0B23A", roughness: 0.35, metalness: 0.6 }), { all: true }); B.mats.push(gold);
+        for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 4.5, 12), gold); p.name = "casinoPillar"; p.position.set(sx * 6.2, 2.25, cz + R * 0.55); g.add(p); }
     }
     // the big sign across the front, over the canopy
     const st = signTex(1024, 192, (c, w, h) => {

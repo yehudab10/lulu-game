@@ -122,7 +122,7 @@ module.exports = {
     g(`(${D}.talkMottel(), true)`);
     await click(/A dented one/); await advance();
     t.check(`a dented machine: −650 (${c0} → ${await coins()}), on Mottel's truck`, await coins() === c0 - 650 && await g(`ctx.route.S.loose.length === 1`));
-    await click(/Cases of stock/); await click(/^2 · /); await advance();
+    t.check("…the case has its price on it", await t.L(`[...document.querySelectorAll("#dialog .opt, #dialog button")].some(b => /Cases of stock/.test(b.textContent) && b.textContent.includes("34"))`)); await click(/Cases of stock/); await click(/^2 · /); await advance();
     t.check("her car's trunk: 8 cases (a Kugeltruck would hold 20)", await g(`ctx.route.debug.trunkCases() === 8`));
     t.check("two cases in her car (40 items, −68)", await g(`ctx.route.S.car === 40`) && await coins() === c0 - 650 - 68);
     await click(/Not now/); await t.frames(20);

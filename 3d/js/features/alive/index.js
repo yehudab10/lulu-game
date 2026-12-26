@@ -120,13 +120,15 @@ function loop(rt, kind, at) {
 }
 
 const BX = new THREE.Box3(), CLOCK_R = 0.25;
+/** A board, a sign, a poster its room hung up by itself: a flat picture drawn on a canvas (the realtor's listings had the clock on their corner). */
+const drawn = o => !!(o.visible && o.geometry && o.geometry.type === "PlaneGeometry" && o.material && o.material.map && o.material.map.isCanvasTexture);
 /** Where a room's clock hangs: the middle of the back wall, or the next free piece of it. (It hung in front of whatever was in the
  *  middle: over half the menu of the plane's bar, on a window's post.) A free piece = flat wall behind the whole face and no
  *  sign / menu / poster / screen under it. → { point, n } | null (then the walls are full: no clock) */
 function clockWall(rt, cx, cz, painted = false) {
     const signs = [], y = 2.25, b = rt.bounds; let loose = null, big = 0;
     // (painted: a whole wall drawn on one canvas — the Dent's — is a wall, not a sign. Only where nothing else is free: a movie screen is as big)
-    rt.set.scene.traverse(o => { if (!o.isMesh || !o.userData.keepClear) return; BX.setFromObject(o);
+    rt.set.scene.traverse(o => { if (!o.isMesh || !(o.userData.keepClear || drawn(o))) return; BX.setFromObject(o);
         if (Math.max(BX.max.x - BX.min.x, BX.max.z - BX.min.z) * (BX.max.y - BX.min.y) > 12) { big++; if (painted) return; } signs.push(BX.clone()); });
     // (the back wall first, then the two side walls: dir = the way to the wall, along = the way along it)
     for (const [dx, dz] of [[0, -1], [-1, 0], [1, 0]]) {

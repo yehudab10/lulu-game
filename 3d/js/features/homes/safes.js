@@ -526,7 +526,7 @@ async function openDial(rt, st) {
         pad.appendChild(b);
     }
     const onKey = e => { if (/^[0-9]$/.test(e.key)) { press(st, e.key); e.preventDefault(); } else if (e.key === "Backspace") { press(st, "⌫"); e.preventDefault(); } else if (e.key === "Enter") { press(st, "TRY"); e.preventDefault(); } };
-    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("keydown", onKey, true); rt.onGone(() => window.removeEventListener("keydown", onKey, true));
     paintDial(st);
     log("dial", { key: home.key });
     await rt.runMode({
@@ -868,7 +868,7 @@ async function openLock(rt, st, D) {
         else if (k === "Backspace") { act("⌫"); e.preventDefault(); }
         else if (k === "Enter" || k === " ") { act(rot ? "SET" : "TRY"); e.preventDefault(); }
     };
-    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("keydown", onKey, true); rt.onGone(() => window.removeEventListener("keydown", onKey, true));
     paintLock(st);
     log("dial", { key: home.key, ui: D.ui });
     await rt.runMode({

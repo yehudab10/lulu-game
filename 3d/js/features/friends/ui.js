@@ -516,7 +516,7 @@ export function missionRows() {
     let h = "";
     if (o) {
         const who = ctx.party.players.find(m => m.uid === o.by);
-        h += `<div class="lp-card"><span class="lp-av">${o.def.icon}</span><span class="lp-tx"><b>${esc(o.def.title)} · ${o.ins.length} in</b><small>${esc(who ? who.name : "A friend")} offered it · ${o.left} s · ${esc(o.def.blurb || "")}</small></span></div>`;
+        h += `<div class="lp-card"><span class="lp-av">${o.def.icon}</span><span class="lp-tx"><b>${esc(o.def.title)} · ${o.ins.length} in</b><small>${esc(who ? who.name : "A friend")} offered it · <span id="msLeft">${o.left}</span> s · ${esc(o.def.blurb || "")}</small></span></div>`;
         if (!o.iAmIn) h += row("msJoin", "✅", "Join in", "Play it together");
         if (o.mine && o.ins.length >= 2) h += row("msGo", "▶", "Go now", `${o.ins.length} playing`);
         if (o.mine) h += row("msOff", "✖", "Call it off", "Nobody minds");
@@ -527,7 +527,7 @@ export function missionRows() {
     return `<div class="ow-sec">Missions</div>` + L.map(d => row("msO_" + d.id.replace(/[^a-z0-9]/g, "_"), d.icon, esc(d.title), esc(d.blurb || "Friends can join in"), "Offer", ` data-ms="${esc(d.id)}"`)).join("");
 }
 export function wireMissions(el, api) {
-    onc(el, "[data-ms]", b => { const why = MIS.offer(b.dataset.ms); if (why) api.toast(why); else api.refresh(); });
+    onc(el, "[data-ms]", b => { const why = MIS.offer(b.dataset.ms); if (why) api.toast(why); else api.refresh({ top: true }); });      // (the offer, with "Go now", stands at the top of the page)
     onc(el, "#msJoin", () => { MIS.joinOffer(); api.refresh(); });
     onc(el, "#msGo", () => { MIS.goNow(); api.close(); });
     onc(el, "#msOff", () => { MIS.callOffOffer(); api.refresh(); });

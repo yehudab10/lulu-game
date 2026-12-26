@@ -20,7 +20,7 @@ import { need, live, rand, pick, inTown, onFoot, distTo, stat, best, remember, l
     prop, setChip, setBeacon, fmtM, sfx, burst } from "./common.js";
 import { W } from "./playdata.js";
 import { QUIET, CUT, PLAN_OF, fullOf } from "./playrules.js";
-import { PL, K, start as playIn, finish, knowOf } from "./play.js";
+import { PL, K, start as playIn, finish, knowOf, dreamed } from "./play.js";
 import { holy } from "../robbery/index.js";
 import { pubOn, robKey, heldByOther, takePlace, holdPlace, dropPlace, endPlace } from "./public.js";
 
@@ -337,7 +337,7 @@ hook("hud", dt => {
 });
 hook("runStart", () => { dropLane(J.job); J.trail = null; J.plan = null; J.job = null; J.done = false; J.tipT = rand(30, 60); J.tipping = false; if (K.mid) { K.mid = null; saveSoon(); setTimeout(() => luluSays(W.dream, true), 9000); } });
 on("run:end", () => { if (J.job) failed(J.job, "quit"); J.plan = null; });
-on("title", () => { J.plan = null; J.job = null; setChip(null); setBeacon(null); });
+on("title", () => { dreamed(); J.plan = null; J.job = null; setChip(null); setBeacon(null); });
 // 🕴️ over the state line with it and no chase: the federal file (features/feds) hears of it only if somebody in there could say who she was
 on("feds:cross", e => { const w = J.trail; J.trail = null; if (!w || !e || (ctx.law && ctx.law.chasing)) return; try { if (ctx.feds && ctx.feds.fact) ctx.feds.fact("load", "BANK HEIST", 3, { from: e.from, to: e.to, loot: w.loot }); } catch (er) { console.error("[heist] feds", er); } });
 // (she left the room some other way: warped to a friend, thrown out… the bags stay in the bank)

@@ -4,10 +4,12 @@
 // the car itself shows the dents going (look.js). Controller, keyboard, touch, TV.
 import { ctx, css, emit } from "../../core/ctx.js";
 import * as H from "../../hud.js";
-import { rumble } from "../../input.js";
+import { input, rumble } from "../../input.js";
 import { TUNE, L } from "./data.js";
 
 css("carcare-diy", `
+/* (the stick, ✋, ROLL and JUMP do nothing while the panel is up, and it lay across them on a phone) */
+body:has(> .cc-diy) :is(#stickZone, #stickBase, #tRoll, #tJump, #tx_foot_hand) { visibility: hidden !important; }
 .cc-diy { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40;
   width: min(520px, calc(100vw - 32px)); background: rgba(33,22,40,.88); color: #fff; border-radius: 16px; padding: 10px 14px 12px;
   font: 600 14px system-ui, sans-serif; text-align: center; touch-action: manipulation; user-select: none; }
@@ -43,6 +45,7 @@ function msg(text, cls = "") { const m = D.el && D.el.querySelector(".cc-msg"); 
 export function startDiy(dents, { onPop, onEnd }) {
     if (D.on || !(dents > 0) || !ctx.foot || !ctx.foot.script) return false;
     const ok = ctx.foot.script({
+        tap: true,
         update(dt, P, F) {
             if (F && F.lulu) F.lulu.update(dt, { walk: 0, talk: D.msgT > 0.6 });
             return tick(dt, P);
@@ -59,7 +62,7 @@ export function startDiy(dents, { onPop, onEnd }) {
     el.addEventListener("pointerdown", e => { e.preventDefault(); D.tap = true; });
     document.body.appendChild(el);
     D.el = el;
-    msg(L.diyStart);
+    msg(input.device === "touch" ? L.diyStart.replace(/Press ✋/, "Tap") : L.diyStart);      // (a phone has no ✋ up here: a tap anywhere is the press)
     paint();
     emit("carcare:diy", { dents });
     return true;

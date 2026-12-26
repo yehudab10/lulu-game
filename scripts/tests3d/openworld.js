@@ -139,6 +139,7 @@ async function solo(t) {
   t.check("arriving at a pin clears it (and its beacon)", await g(`!ctx.openworld.pinned && ctx.openworld.debug.beaconCount() === 0`));
 
   // a solo time trial across town
+  await t.page.evaluate(() => import("./js/core/ctx.js").then(m => { window.__owg = 0; m.on("stat", e => { if (e && e.id === "owGames") window.__owg++; }); }));
   const why = await g(`ctx.openworld.start("pin")`);
   t.check("time trial starts", why === "", why);
   await t.until(`__lulu3d.ctx.openworld.game && __lulu3d.ctx.openworld.game.ph === "go"`, "game state", 5000);
@@ -171,6 +172,7 @@ async function solo(t) {
   await t.until(`__lulu3d.ctx.openworld.game && __lulu3d.ctx.openworld.game.ph === "done"`, "every sight snapped → done", 10000);
   t.check("photo hunt: all 4 snapped", await g(`Object.keys(ctx.openworld.debug.CL.last.got).length === 4`));
   await t.until(`__lulu3d.ctx.phone.isOpen`, "photo results", 8000);
+  t.check("alone it is no game with friends (\"Your first game with friends +50\")", await t.page.evaluate(() => window.__owg) === 0);
   await t.shot("photo-results");
   await g(`ctx.phone.closePhone()`);
   await t.frames(3);

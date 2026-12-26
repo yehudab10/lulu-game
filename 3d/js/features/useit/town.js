@@ -6,7 +6,7 @@
 // Positions come from the model's own frame (the town spot's cx, cz + rot: model +z = the street). One ✋ each, the
 // nearest she's facing; doors still win (the bank / city hall doors are metres away). Firsts are earn "firsts".
 import * as THREE from "three";
-import { ctx, emit, pick } from "../../core/ctx.js";
+import { ctx, emit, on, hook, pick } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { models } from "../../models.js";
 import { PL, toWorld } from "../town/plan.js";
@@ -38,6 +38,32 @@ function atmSpot() {
     if (!near(at, 2.3) || !facing(a.x, a.z, 0.2)) return null;
     return { x: at.x, z: at.z, px: a.x, pz: a.z, sp };
 }
+// The machine stands on the bank's porch, behind the row of circles along the block's front line: 3 m was as near as anybody could get, so
+// neither the ATM nor its service hatch (robbery/atm.js) was ever in reach. Like the half-court (play.js › openGap): that line is open right in
+// front of the machine, the porch on either side and the wall behind stay shut, and the three steps up are steps. (model metres of the bank)
+const PORCH = { x0: 4.5, x1: 7.35, back: 6.95, line: 9.6, col: [4.8, 9.0, 0.42], T: null, len: 0 };
+const stepAt = (mx, mz) => (mx > 4 && mx < 6.85 && mz > 6.8 && mz < 10.25 ? (mz < 8.2 ? 0.67 : mz < 9 ? 0.43 : 0.21) : 0);
+/** World (x, z) → the bank's model frame (the inverse of modelPt). */
+const bankLocal = (sp, x, z) => { const c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = x - sp.cx, dz = z - sp.cz; return { x: dx * c - dz * s, z: dx * s + dz * c }; };
+const bankHere = () => { const sp = ctx.town && ctx.town.active && ctx.town.spot && models.heist_bank ? ctx.town.spot("bank") : null; return sp && sp.cx != null ? sp : null; };
+function openPorch() {
+    const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
+    if (!T || !T.colliders || (PORCH.T === T && PORCH.len === T.colliders.length)) return;
+    const sp = bankHere(); if (!sp) return;
+    if (PORCH.T !== T) {
+        const put = (x, z, r) => { const w = modelPt(sp, x, z); T.addCollider({ x: w.x, z: w.z, r, kind: "house", useitFence: true }); };
+        for (let z = PORCH.back; z <= PORCH.line; z += 0.6) { put(PORCH.x0, z, 0.35); put(PORCH.x1, z, 0.35); }
+        for (let x = PORCH.x0; x <= PORCH.x1; x += 0.6) put(x, PORCH.back, 0.35);
+        put(...PORCH.col); put(ATM.x, ATM.z - 0.05, 0.45);
+    }
+    PORCH.T = T; PORCH.len = T.colliders.length;
+    for (const k of T.colliders) { if (k.useitFence || k.off || k.kind !== "house" || k.r > 2) continue; const q = bankLocal(sp, k.x, k.z); if (q.x > 4.2 && q.x < 7.6 && q.z > 8.4 && q.z < 11.5) k.off = true; }
+}
+hook("prerender", () => { if (inTown()) openPorch(); });
+on("boot", () => {
+    if (ctx.useit && ctx.useit.lots) ctx.useit.lots((x, z) => { const sp = bankHere(); if (!sp || Math.hypot(x - sp.cx, z - sp.cz) > 14) return false; const q = bankLocal(sp, x, z); return q.x > PORCH.x0 && q.x < PORCH.x1 && q.z > PORCH.back && q.z < 11.5; });
+    if (ctx.foot && ctx.foot.addFloor) ctx.foot.addFloor((x, z) => { const sp = bankHere(); if (!sp || Math.hypot(x - sp.cx, z - sp.cz) > 14) return 0; const q = bankLocal(sp, x, z); return stepAt(q.x, q.z); });
+});
 let atmTex = null, atmCan = null, atmMesh = null;
 function atmScreen(sp, coins) {
     if (!atmCan) { atmCan = document.createElement("canvas"); atmCan.width = 256; atmCan.height = 170; atmTex = new THREE.CanvasTexture(atmCan); if ("colorSpace" in atmTex) atmTex.colorSpace = THREE.SRGBColorSpace; }
@@ -62,7 +88,7 @@ addUse({ id: "atm", short: "ATM", label: () => (bankAtm() ? "🏧 USE THE ATM" :
     const coins = Math.floor(wallet.coins || 0);
     let lit = false;
     useAt(c, { g: "reach", at: 0.3, dur: 2.6, kind: "screen",
-        beat(t) { if (!lit && t > 0.7) { lit = true; atmScreen(c.sp, coins); } },
+        beat(t, o) { if (o) { const q = bankLocal(c.sp, o.position.x, o.position.z); o.position.y += (stepAt(q.x, q.z) - o.position.y) * 0.25; } if (!lit && t > 0.7) { lit = true; atmScreen(c.sp, coins); } },
         end(o) {
             if (atmMesh) atmMesh.removeFromParent();
             if (!o) return;
@@ -124,4 +150,4 @@ addUse({ id: "salute", short: "SALUTE", label: "🫡 SALUTE", find: statueSpot, 
         } });
 } });
 
-export const townDebug = { atmSpot, luckSpot, statueSpot, modelPt, ATM, STAT };
+export const townDebug = { atmSpot, luckSpot, statueSpot, modelPt, ATM, STAT, PORCH, openPorch, bankLocal };
