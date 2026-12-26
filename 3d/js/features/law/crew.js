@@ -482,7 +482,7 @@ class CellMate {
         const colors = Object.assign({}, JUMPSUIT, p.hc ? { Hair: p.hc } : {});
         // (her salon hairdo, as the party draws her walking — ci/crime-friends: it was the plain sheitel in her colour)
         this.key = personKey(p.hs);
-        this.person = spawnPerson(this.key, { colors });
+        this.person = spawnPerson(this.key, { colors, outfit: false });
         set.add(this.person.obj);
         const NT = P().visuals && P().visuals.NameTag;
         this.tag = NT ? new NT() : null;
@@ -548,7 +548,7 @@ function escortMates() {
 }
 function escortPerson(uid) {
     const p = P().peer(uid) || {}, key = personKey(p.hs);
-    const person = spawnPerson(key, { colors: p.hc ? { Hair: p.hc } : {} });
+    const person = spawnPerson(key, { colors: p.hc ? { Hair: p.hc } : {}, outfit: ctx.clothes && ctx.clothes.outfitOf ? ctx.clothes.outfitOf(p) : false });          // (HER clothes: with nothing said it's the player's own, and a friend taken in beside her wore them)
     const cf = cuffs(); person.obj.add(cf); cf.position.set(0, 0.86, 0.2);
     const NT = P().visuals && P().visuals.NameTag, tag = NT ? new NT() : null;
     if (tag) { let hex = "#E91E63"; try { hex = P().skinHex(P().skinOf(uid)); } catch (e) { /* default */ } tag.set(nameOf(uid), hex, {}); ctx.scene.add(tag.sp); }
@@ -865,7 +865,7 @@ export const crewApi = {
     /** 🔓 Spring a partner (caught with me) from the precinct door. → "" | why not */
     springOut: uid => springOut(uid),
     tune: CREW_TUNE,
-    debug: { C, escorts: () => escortDebug(), hostEvent: (uid, k, a) => hostEvent(uid, k, a), crews: () => clone(crews()), status: uid => statusOf(uid || me()), cell: () => [...C.cell.mates.keys()], court: () => (C.court ? [...C.court.keys()] : []), hold: () => L.crewHold(), hud: () => L.crewHud(), giveSpot: () => !!C.give, pickKept },
+    debug: { C, escorts: () => escortDebug(), escortLook: uid => { for (const M of ESC.values()) if (M.has(uid)) return ctx.clothes.seen(M.get(uid).p.obj); return null; }, hostEvent: (uid, k, a) => hostEvent(uid, k, a), crews: () => clone(crews()), status: uid => statusOf(uid || me()), cell: () => [...C.cell.mates.keys()], court: () => (C.court ? [...C.court.keys()] : []), hold: () => L.crewHold(), hud: () => L.crewHud(), giveSpot: () => !!C.give, pickKept },
 };
 
 // its own rAF (the status rides over driving, walking and the law's scenes alike; nothing runs outside a party)

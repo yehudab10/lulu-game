@@ -623,7 +623,7 @@ addMenuItem("pause", { id: "heistLeave", order: 86, cls: "alt", label: "💰 Lea
     action: () => { leaveJob(); } });
 hook("hud", dt => { if (!ctx.paused) crewTick(dt); });
 // (inside the bank the HUD hook runs too — interiors have hud: true)
-on("party:status", e => { if (e && e.want === false) { C.lead = null; if (!(C.mine && C.mine.ph === "getaway")) C.mine = null; C.host.said = null; C.host.seen.clear(); C.host.n.clear(); } });
+on("party:status", e => { if (e && e.want === false) { C.sent = ""; ctx.party.setX("hj", null); C.lead = null; if (!(C.mine && C.mine.ph === "getaway")) C.mine = null; C.host.said = null; C.host.seen.clear(); C.host.n.clear(); } });
 export const crewDebug = {
     room: ROOM.roomDebug, wheel: WHEEL.wheelDebug, C, MAX_TAKE, takeOf: (town, id, open) => takeOf(town, PLANS.find(p => p.id === id), open), ROLE, launch: () => goInside(), lead: id => lead(id || "classic", [me()], true), fromMission, leave: () => leaveJob(),
     line: () => { const m = C.mine, on = crewOn(); if (!m || !on) return null; const j = parse(on.a); return j.ph === "meet" ? lineMeet(j, m) : j.ph === "inside" ? lineInside(j, m) : j.ph === "getaway" ? lineGetaway(j, m) : null; },

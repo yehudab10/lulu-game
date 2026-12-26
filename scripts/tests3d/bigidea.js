@@ -129,6 +129,15 @@ module.exports = {
     await pad(1);
     t.check("○ closes it and the game goes on", await g(`!ctx.paused`));
 
+    // ── not a coin on her: no idea she could start, and still a card to say so (the game stood still behind none) ──
+    await t.L(`import("./js/core/save.js").then(m => (m.wallet.spend(m.wallet.coins), true))`);
+    const poor = []; for (let k = 0; k < 6; k++) { await g(`(ctx.bigidea.open(), true)`); await t.frames(3); poor.push(await g(`!!ctx.bigidea.debug.SC.V.idea && !document.getElementById("screen").classList.contains("hidden")`)); await pad(1); poor.push(await g(`!ctx.paused`)); }
+    t.check("with no coins the card still opens, six times out of six, and closes", poor.every(Boolean), poor.join(" "));
+
+    // ── the title screen from under it (the app put away, the pause menu over the card): shut, not open for good ──
+    await g(`(ctx.bigidea.open(), true)`); await t.frames(3); const wasUp = await g(`ctx.bigidea.debug.SC.V.open`); await g(`(L3.setState("title"), true)`); await t.frames(4);
+    t.check("the title screen from under it: it isn't open any more", wasUp && !(await g(`ctx.bigidea.debug.SC.V.open`)));
+
     // ── off ──
     t.check("Dina's mode: nothing", await g(`(() => { const m = ctx.G.mode; ctx.G.mode = "dina"; const r = ctx.bigidea.on || ctx.bigidea.open(); ctx.G.mode = m; return r; })()`) === false);
   },

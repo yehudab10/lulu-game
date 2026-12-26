@@ -49,6 +49,7 @@ import { iconize } from "../../core/icons.js";
 import * as AU from "../../audio.js";
 import { resume, showTitle } from "../../core/screens.js";
 import { SKINS, CAR_CIRCLES, CAR_RADIUS } from "../../car.js";
+import { lapsTo } from "./laps.js";
 import { signTexture, lapWorld, LAP, coinParts } from "../../world.js";
 import * as NET from "./net.js";
 import { N, clock } from "./net.js";
@@ -119,7 +120,7 @@ ctx.party = {
     get activity() { return N.A; },
     /** Playing with a friend is possible here (online, the relay set) — the 📱 👯 rows' on/off. */
     get allowed() { return NET.allowed(); },
-    hostParty, hostRoam, joinParty, leave,
+    hostParty, hostRoam, hostAndInvite, joinParty, leave,
     /** Join by code; opts.with = the uid to land next to (features/friends' one-tap JOIN). */
     join: (code, opts) => { if (opts && typeof opts.with === "string" && /^[A-Za-z0-9_-]{1,24}$/.test(opts.with)) P.with = opts.with; return joinParty(code); }, openHub, openJoin: code => openJoin(code || ""),
     /** Share / copy the invite link (it lands friends right next to ME in Free Roam). → a promise of the message. */
@@ -276,7 +277,7 @@ function nameOf(uid) {
     // (features/accounts: their USERNAME — the server says whose ticket this is, never the text they sent)
     const un = p && p.x && p.x.un && p.rid && ctx.accounts && ctx.accounts.ghostName ? ctx.accounts.ghostName(N.room, p.rid, p.x.un, { always: true }) : null;
     if (un) return tag(un);
-    return (p && NET.NAMES.includes(p.n) && p.n) || "Friend";
+    return (p && NET.NAMES.includes(p.n) && p.n) || "A friend";
 }
 /** Display names: a duplicate gets a number so you can tell two Kugel Kids apart (cached, refreshed twice a second). */
 const names = { map: new Map(), at: -1 };
@@ -313,22 +314,38 @@ function hostParty(opts = {}) {
 }
 /** 🌍 Hang out: host straight into Free Roam (friends who open the link land right next to you). */
 function hostRoam() { return hostParty({ act: ACTS.roam ? "roam" : null }); }
-function joinParty(code) {
+/** "📤 Play with a friend: send a link": the group, and then really the link (👯 › Add a friend did it; from the title, a dead link and 📍 Nearby the
+ *  group opened and nothing said how anybody could come). */
+async function hostAndInvite() {
+    if (hostRoam() === false) return false;
+    const code = N.code;
+    for (let i = 0; i < 60 && !(N.connected && N.code === code && N.A.k === "roam"); i++) { if (!N.want) return false; await new Promise(r => setTimeout(r, 250)); }
+    if (!N.connected || N.code !== code) return false;
+    const msg = await U.shareInvite(N.code, N.uid);
+    if (msg) H.toast(msg, "pink", { prio: 2 });
+    return true;
+}
+function joinParty(code, back = null) {
     code = String(code || "").toUpperCase();
     if (!NET.allowed() || !NET.validCode(code)) return false;
     leaveFriendRoom();
     const keep = openRun();                            // (joining from the middle of her run: she keeps it — a teleport)
     if (!keep) bankSoloRun();
     P.joinMsg = ""; P.lostShown = false;
-    NET.start(code, false);
+    NET.start(code, false, back);
     P.ready = false; P.actId = -1;
     if (!keep) setState("partyLobby");
     return true;
+}
+/** She left: the friend's link she came by goes out of the page's address, or the next reload took her straight back in. */
+function dropLink() {
+    try { const q = location.search; if (!/[?&]party=/.test(q)) return; const l = q.slice(1).split("&").filter(x => !/^(party|with)=/.test(x)); history.replaceState(history.state, "", location.pathname + (l.length ? "?" + l.join("&") : "") + location.hash); } catch (e) { /* fine */ }
 }
 function leave(toTitle = true) {
     if (!N.want) { if (toTitle && ctx.state !== "title") setState("title"); return; }
     closeRun("party");
     NET.stop(true);
+    dropLink();
     teardown();
     if (toTitle) {
         if (ctx.paused) resume();
@@ -377,7 +394,7 @@ function openHub() {
         for (const f of on) buttons.push({ id: "pt_fj_" + f.f, cls: "pt-big", label: `<span>▶ Join ${U.esc(f.label)}</span><small>${U.esc(f.presence.w || "playing")}</small>`, action: () => hubJoin(f.f) });
     }
     if (can) {
-        buttons.push({ id: "pt_roam", cls: on0(buttons) ? "pt-big" : "purple", label: `<span>📤 Play with a friend ${glyph("confirm")}</span><small>Send a link. They'll show up next to you.</small>`, action: hostRoam });
+        buttons.push({ id: "pt_roam", cls: on0(buttons) ? "pt-big" : "purple", label: `<span>📤 Play with a friend ${glyph("confirm")}</span><small>Send a link. They'll show up next to you.</small>`, action: hostAndInvite });
         buttons.push({ id: "pt_join", cls: "alt", label: `<span>🔑 Join with a code</span>`, action: () => openJoin() });
     }
     buttons.push({ id: "pt_back", cls: "alt", label: `<span>Back ${glyph("back")}</span>`, action: () => showTitle(true) });
@@ -459,6 +476,17 @@ function hostToLobby() {
     const A = N.A;
     NET.setA({ k: "lobby", id: (A.id | 0) + 1, pick: A.pick || P.pick, seed: A.seed });
 }
+// 🔁 friends on their own runs are on different laps of the one road: each one's update is moved onto MINE as it comes in (laps.js)
+const LAPV = { x: 0, z: 0, lap: LAP, ok: false };
+NET.setFrame((p, d) => {
+    const x = d.x || {}, z = typeof x.z === "string" ? x.z : "", T = ctx.town, was = p.lk | 0, none = { k: 0, V: LAPV };
+    if (!((N.A && N.A.k === "roam") || (d.H && d.H.A && d.H.A.k === "roam")) || !lapWorld() || !ctx.car || !ctx.world || !ctx.world.highway || (ctx.region && ctx.region.abroad)) return none;
+    if (!LAPV.ok) { const a = ctx.world.highway.point(1000, 0, {}), b = ctx.world.highway.point(1000 + LAP, 0, {}); LAPV.x = b.x - a.x; LAPV.z = b.z - a.z; LAPV.ok = true; }
+    const def = z && T && T.towns && T.towns[z], mine = T && T.active ? T.id : "";
+    if (z && (!def || !def.attach || (mine === z && !T.attached))) return none;          // (a town that isn't built at its exit stands in one place, whatever the lap)
+    // (indoors by the road there is no pose, and no town: she is where she was)
+    return { k: lapsTo({ zone: mine, s: mine ? T.highwayS : ctx.car.s }, { zone: z, s: z ? +x.ex || NaN : Array.isArray(d.p) ? d.p[0] / 10 : NaN }, was, LAP), V: LAPV };
+});
 NET.onHostEvent((uid, k, a) => {
     const A = N.A;
     if (!A || A.id !== a[0]) return;
@@ -511,7 +539,7 @@ function inFlow() { return N.want && (PARTY_STATES.has(ctx.state) || ((ctx.state
 function followActivity() {
     const A = N.A;
     if (!A || !N.connected || !inFlow() || ctx.dialogOpen) return;
-    if (!N.host) return;                               // no host heard yet
+    if (!N.host || noRoom()) return;                   // no host heard yet, or no room for her: she isn't taken there first and turned away after
     if (A.k === "lobby") {
         if (openRun()) { P.actId = A.id; return; }    // (her own run: never pulled into a lobby screen — a game is an invitation)
         if (ctx.state !== "partyLobby") goLobby();
@@ -1478,11 +1506,11 @@ function renderLobby(force) {
     const code = `<div class="pt-code sm">${[...N.code].map(c => `<span>${c}</span>`).join("")}</div>`;
     if (!conn) {
         const html = lost
-            ? `<h2>🤔 No party called ${U.esc(N.code)}</h2><p class="pt-sub">Check the code with your friend — or host your own.</p>${code}`
+            ? `<h2>🤔 No party called ${U.esc(N.code)}</h2><p class="pt-sub">Check the code with your friend, or start and send them a link.</p>${code}`
             : `<h2>🎉 ${N.isHost ? "Setting up your party…" : "Joining the party…"}</h2>${code}<p class="pt-sub">${N.attempts > 1 ? "Can't reach the party server — still trying…" : "Connecting…"}</p>`;
         const btns = lost
             ? [{ id: "pt_retry", cls: "pt-big", label: `🔑 Try another code ${glyph("confirm")}`, action: () => { const c = N.code; leave(false); setState("title"); openJoin(c, "", ""); } },
-               { id: "pt_hostinst", cls: "purple", label: "🎉 Host my own party", action: () => { leave(false); hostParty(); } },
+               { id: "pt_hostinst", cls: "purple", label: "📤 Play with a friend", action: () => { leave(false); hostAndInvite(); } },
                { id: "pt_cancel", cls: "alt", label: `Back ${glyph("back")}`, action: () => leave() }]
             : [{ id: "pt_cancel", cls: "alt", label: `Cancel ${glyph("back")}`, action: () => leave() }];
         H.showScreen(html, btns, { onBack: () => leave(), focus: btns[0].id, cls: "pt-card pt-lobby" });
@@ -2119,8 +2147,9 @@ function frame() {
         // (joined from the title / after a game: her own run just started at home — now the teleport to the friend)
         if (P.lightPending && openRun() && N.A && N.A.id === P.lightPending.id) lightEnter(P.lightPending);
         // full? (the host's roster has no room for us)
-        if (N.connected && N.host && !N.isHost && N.roster.length >= NET.MAX_PLAYERS && !N.roster.includes(N.uid) && performance.now() - N.connectedAt > 4000) {
-            leave(); H.toast("😕 Too many friends there already (8 max)", "red"); return;
+        if (noRoom() && performance.now() - N.connectedAt > 4000) {
+            // (from the middle of her own run she goes on with it: it was thrown away, and she stood on the title)
+            leave(!onOwnRun()); H.toast("😕 Too many friends there already (8 max)", "red"); return;
         }
         onRoad = !ctx.view && N.A.k !== "lobby";
         R.updateCars(dt, showCar, decorate, frameOf);
@@ -2143,9 +2172,13 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
+const noRoom = () => N.connected && !!N.host && !N.isHost && N.roster.length >= NET.MAX_PLAYERS && !N.roster.includes(N.uid);
 let onRoad = false;
 /** Draw this friend on the road? (same activity, actually driving / parked, and we're looking at the road) */
-function showCar(p) { const act = ACTS[N.A.k]; return onRoad && p.aid === N.A.id && p.m >= 2 && p.m <= 4 && (ctx.state !== "partyResults" || N.A.k === "trip") && (!act || !act.show || act.show(p)); }
+// (gone = her line closed and she isn't back in a moment, or nothing heard for as long as she counts as a member. Her record is kept 30 – 90 s in
+//  case she comes back: her car stood there frozen all that time, beside the real her when she had only left the group)
+const goneFrom = p => (p.left ? performance.now() - p.leftAt > 2000 : !NET.fresh(p, 20000));
+function showCar(p) { const act = ACTS[N.A.k]; return onRoad && !goneFrom(p) && p.aid === N.A.id && p.m >= 2 && p.m <= 4 && (ctx.state !== "partyResults" || N.A.k === "trip") && (!act || !act.show || act.show(p)); }
 /** Is this friend in my world (same activity + zone, I'm looking at the road) — for their parked car, cops, tags. */
 function sameWorld(p) { const act = ACTS[N.A.k]; return onRoad && ctx.G && (ctx.G.mode === "party" || lightRoam()) && p.aid === N.A.id && (p.m === 7 || (p.m >= 2 && p.m <= 4)) && (!act || !act.show || act.show(p)); }
 function frameOf(p) { const act = ACTS[N.A.k]; return act && act.frame ? act.frame(p) : null; }
@@ -2172,14 +2205,15 @@ function autoJoin() {
     const q = (QS.get("party") || "").toUpperCase();
     const w = QS.get("with") || "";
     if (/^[A-Za-z0-9_-]{1,24}$/.test(w)) P.with = w;
-    if (NET.validCode(q)) { joinParty(q); return; }
-    try {
-        const s = JSON.parse(sessionStorage.getItem("luluParty") || "null");
-        if (s && NET.validCode(s.code) && Date.now() - s.at < 15 * 60000) joinParty(s.code);
-    } catch (e) { /* nothing to rejoin */ }
+    let s = null; try { s = JSON.parse(sessionStorage.getItem("luluParty") || "null"); } catch (e) { /* nothing to rejoin */ }
+    if (!(s && NET.validCode(s.code) && Date.now() - s.at < 15 * 60000)) s = null;
+    const back = s && { w: s.w ? 1 : 0 };
+    if (NET.validCode(q)) joinParty(q, s && s.code === q ? back : null);
+    else if (s) joinParty(s.code, back);
 }
 
 on("party:status", () => { if (ctx.state === "partyLobby") renderLobby(false); });
+on("party:adopted", () => { P.autoAct = ACTS.roam ? "roam" : null; });          // (nobody led the group they came for: out into the world together, as any group)
 on("party:host", e => {
     if (!N.want) return;
     // (playing together in the world, who leads changes nothing a player can see — no "host" toasts; a race / Road Trip
@@ -2203,6 +2237,7 @@ on("party:player", e => {
  *  own run she stays right where she is (ctx.group.leave), back in the everyone world where her friends can see her and
  *  join her again. A host still waiting for her first friend is left alone. One quiet line, no pop-up. */
 const SOLO_MS = 15000;
+const onOwnRun = () => openRun() || ctx.state === "interior" || (!!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && ctx.state !== "title" && ctx.state !== "partyLobby");
 const SOLO = { since: 0 };
 function soloTick() {
     if (!N.want || !N.connected) { SOLO.since = 0; return; }
@@ -2223,7 +2258,7 @@ function soloTick() {
     SOLO.since = 0;
     // (her OWN run goes on in any scene of it — a cell, the courtroom, the ER, a cutscene: ci/arrestfix — a group that
     //  dissolved mid-court went to the TITLE, the trial and her run with it; partners2's "court alone → out")
-    const own = openRun() || ctx.state === "interior" || (!!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && ctx.state !== "title");
+    const own = onOwnRun();
     if (ctx.group && ctx.group.leave && own) ctx.group.leave(); else leave(!own);
     H.toast("👯 Nobody else is here now — you're playing on your own.", "", { prio: 1, key: "party:roster" });
     emit("party:dissolved", { why: "alone" });
@@ -2232,5 +2267,5 @@ setInterval(() => { try { soloTick(); } catch (e) { console.error("[party] solo"
 /** A dropped socket usually comes straight back: only say goodbye after 5 s. */
 function farewells() {
     const t = performance.now();
-    for (const p of N.players.values()) if (p.left && !p.saidBye && t - p.leftAt > 5000) { p.saidBye = true; H.toast(`👋 ${(NET.NAMES.includes(p.n) && p.n) || "A friend"} left`, "", { prio: 1, key: "party:roster" }); }
+    for (const p of N.players.values()) if (p.left && !p.saidBye && t - p.leftAt > 5000) { p.saidBye = true; H.toast(`👋 ${nameOf(p.uid)} left`, "", { prio: 1, key: "party:roster" }); }
 }

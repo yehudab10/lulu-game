@@ -120,6 +120,8 @@ async function body(t, guests) {
   await Hp.until(`ctx.state === "playing"`, "host driving", 30000);
   await A.game(`(() => { const p = ctx.foot.pos; ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 }); return true; })()`);
   await A.until(`ctx.state === "playing"`, "guest driving", 30000);
+  // (asked before her screen has heard that the host is in her car, she's told "on foot right now", as anybody would be: wait for the news, as a finger would)
+  await A.until(`(() => { const p = ctx.party.peer(${HU}), rc = ctx.party.remoteCar(${HU}); return !!p && !(p.x && Array.isArray(p.x.f)) && !!rc && !rc.foot; })()`, "the guest sees the host in her car", 15000);
   await A.game(`ctx.openworld.ride(${HU})`);
   if (await A.until(`ctx.openworld.riding === ${HU}`, "guest riding (phone)", 30000)) {
     for (const [w, h] of [[390, 844], [844, 390]]) {

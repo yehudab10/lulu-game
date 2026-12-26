@@ -44,7 +44,9 @@ const S = { t: 0, last: null, props: {}, swapping: false, migrated: false, log: 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const log = (ev, d = {}) => { S.log.push(Object.assign({ ev, t: +(ctx.time || 0).toFixed(2) }, d)); if (S.log.length > 60) S.log.shift(); };
-const live = () => ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && ctx.G.mode !== "party" && !(ctx.party && ctx.party.active);
+// (with friends on her own run her cars are where she left them, as ever: only a party GAME has none. They all vanished off the street the moment somebody joined)
+const gaming = () => !!(ctx.party && ctx.party.active && !(ctx.group && ctx.group.roaming));
+const live = () => ctx.enabled(ID) && !!ctx.G && ctx.G.mode !== "dina" && ctx.G.mode !== "party" && !gaming();
 const T = () => ctx.traffic;
 const footF = () => (ctx.foot && ctx.foot.debug ? ctx.foot.debug.F : null);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -543,7 +545,7 @@ on("skin", ({ key }) => {
 on("title", () => { if (live()) { try { resolve("title"); } catch (e) { console.error("[cars] title", e); } } dropAll(); });
 // a new run: the car she uses comes from where her cars ARE — the one she left out there stays out there
 hook("runStart", (G, opts) => {
-    if (!ctx.enabled(ID) || (G && (G.mode === "dina" || G.mode === "party")) || (ctx.party && ctx.party.active)) return;
+    if (!ctx.enabled(ID) || (G && (G.mode === "dina" || G.mode === "party")) || gaming()) return;
     if (ctx.region && ctx.region.abroad) return;              // (✈️ her cars stay in America: nothing is picked up or moved while she's away)
     try {
         if (!S.migrated) migrate();
