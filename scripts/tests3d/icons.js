@@ -52,7 +52,7 @@ module.exports = {
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
     // the title's LOOK: drawn at golden hour whatever the device's hour; the real clock stays under it (and the game's)
     const tl = await g(`(() => { const lc = ctx.places.debug.localClock(), lk = ctx.atmos.titleLook ? ctx.atmos.titleLook() : null, A = ctx.atmos.info();
-      return { lk, clock: +A.clock.toFixed(3), local: +lc.toFixed(3), night: +A.night.toFixed(2), street: ctx.places.debug.home.group.visible }; })()`);
+      return { lk, clock: +A.clock.toFixed(3), local: lc, night: +A.night.toFixed(2), street: ctx.places.debug.home.group.visible }; })()`);
     // (lookpass6: the look is the device's hour nudged ≤ 1.5 h toward that part of the day's best light — no sunny title over a night world)
     const off = (() => { let d = (tl.lk - tl.local) * 24; d -= Math.round(d / 24) * 24; return Math.abs(d); })();
     t.check("the title is drawn near the device's hour (≤ 1.5 h, its best light), the real clock under it is the device's", tl.lk != null && off <= 1.51 && Math.abs(tl.clock - tl.local) < 0.02, JSON.stringify(Object.assign({ off }, tl)));

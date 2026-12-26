@@ -654,7 +654,7 @@ let bubAt = -1e9, bubRects = [];
 export function hudRects() {
     const now = performance.now();
     if (now - bubAt < 400 && now >= bubAt) return bubRects;
-    bubAt = now; bubRects = [];
+    bubAt = now; bubRects = []; readEdges();
     const room = document.body.classList.contains("lulu-interior");
     for (const sel of BUB_SEL) for (const e of document.querySelectorAll(sel)) {
         if (room && e.id === "tripLabel") continue;          // (the road sign: a driver's words lay on "Brooklyn 1.9 mi". A room's plaque steps aside by itself)
@@ -666,16 +666,26 @@ export function hudRects() {
     }
     return bubRects;
 }
+/** A real iPhone's edges in px (its camera, held sideways at the left or the right; the home bar): words over somebody's head slid under the camera. */
+const edges = { l: 0, r: 0, t: 0, b: 0 }; let edgeEl = null;
+/** Those edges right now, for a layout that is worked out in px (false: as last read, for every frame). */
+export function phoneEdges(now = true) { if (now || !edgeEl) readEdges(); return edges; }
+addEventListener("resize", () => { bubAt = -1e9; });          // (the phone turned: read everything again)
+function readEdges() {
+    if (!edgeEl) { edgeEl = document.createElement("div"); edgeEl.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(edgeEl); }
+    const c = getComputedStyle(edgeEl); edges.t = parseFloat(c.paddingTop) || 0; edges.r = parseFloat(c.paddingRight) || 0; edges.b = parseFloat(c.paddingBottom) || 0; edges.l = parseFloat(c.paddingLeft) || 0;
+}
 /** Keep a bubble (w × h px; x = its centre, y = its BOTTOM edge, where the tail starts) inside the safe area → { x, y }.
  *  A piece of the top band it would sit under pushes it down below that piece; the prompt / the buttons / the line box
  *  push it up; the top wins when there is no room for both. tail: the px its tail hangs under y. */
 export function bubbleSpot(x, y, w, h, tail = 10) {
     const W = innerWidth, Hh = innerHeight, g = 8, hw = Math.min(w / 2, W / 2 - g);
-    x = Math.max(hw + g, Math.min(W - hw - g, x));
-    let top = g, bot = Hh - g - tail;
+    const R = hudRects(), E = edges, lo = hw + Math.max(g, E.l), hi = W - hw - Math.max(g, E.r);
+    x = lo < hi ? Math.max(lo, Math.min(hi, x)) : W / 2;
+    let top = Math.max(g, E.t), bot = Hh - Math.max(g, E.b) - tail;
     // (a text that came in stands at the left: beside it where there's room, its tail still at the speaker. "Where…" ended under somebody's "Spoons!")
-    for (const r of hudRects()) if (r.card && r.right > x - hw - 4 && r.left < x + hw && y > r.top && y - h < r.bottom + 4) { const q = r.right + hw + 6; if (q <= W - hw - g && q - x < hw * 1.2) x = q; }
-    for (const r of hudRects()) {
+    for (const r of R) if (r.card && r.right > x - hw - 4 && r.left < x + hw && y > r.top && y - h < r.bottom + 4) { const q = r.right + hw + 6; if (q <= hi && q - x < hw * 1.2) x = q; }
+    for (const r of R) {
         if (r.right < x - hw - 4 || r.left > x + hw + 4) continue;
         if ((r.top + r.bottom) / 2 < Hh * 0.5) { if (r.bottom + 6 > top && y - h < r.bottom + 6) top = r.bottom + 6; }
         else if (r.top - tail - 4 < bot && y + tail > r.top - 4) bot = r.top - tail - 4;
@@ -973,8 +983,8 @@ export function fitHud() {
     if (OB.phone && innerWidth > innerHeight) keepClear(document.querySelector("#hud .hud-br"), ["#objLine:not(.empty)"]);
     else { const br = document.querySelector("#hud .hud-br"); if (br && br.dataset.fitDy) { br.dataset.fitDy = 0; br.style.translate = ""; } }
     keepClear(s("left"), TOPS);
-    keepClear(s("right"), TOPS.concat("#slot-left > *"));
-    tuckWords(s("right"));
+    keepClear(s("right"), TOPS.concat("#slot-left > *", "#radioBtn .rb-nm", "#phoneBtn .lp-key"));          // (the station's name and the pad's L3 hang below their buttons: "DISTRACTED 2×" lay on them)
+    tuckWords(s("right"));          // (…and where there is no room below them, the small words step aside)
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
     toastsClear();
     keepClear(el.padHint, BOTTOM, -1);
@@ -991,8 +1001,11 @@ function tuckWords(slot) {
  *  on a small phone held upright they step up, off the speedometer. */
 function toastsClear() {
     if (!el.toasts.childElementCount && !+el.toasts.dataset.fitDy) return;
-    const touch = document.body.classList.contains("touch"), wide = !PORTRAIT.matches, low = wide && !touch && innerHeight <= 480; let mw = "";
-    if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - 26); if (room >= 140) mw = room + "px"; }
+    const touch = document.body.classList.contains("touch"), wide = !PORTRAIT.matches, low = wide && !touch && innerHeight <= 480; let mw = "", side = 0;
+    // (…and beside the chips on the right — missiles, pepper spray —, not under them)
+    if (low) { const sr = document.getElementById("slot-right"); if (sr) for (const c of sr.children) if (shownEl(c)) side = Math.max(side, innerWidth - c.getBoundingClientRect().left); }
+    const rt = side ? Math.round(side + 8) + "px" : ""; if (el.toasts.style.right !== rt) el.toasts.style.right = rt;
+    if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - (side ? side + 20 : 26)); if (room >= (side ? 110 : 140)) mw = room + "px"; }
     if (el.toasts.style.maxWidth !== mw) el.toasts.style.maxWidth = mw;          // (a controller on a phone held sideways: beside the banner, narrower, above the speedometer)
     const sp = document.querySelector("#hud .hud-br .speedo");          // (in a room there is none: the chips on the right are what they'd lie on — "REPORTED — get out!")
     const up = low && sp && shownEl(sp), mr0 = parseFloat(el.toasts.style.marginRight) || 0; let mr = 0;

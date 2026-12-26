@@ -31,6 +31,13 @@ module.exports = {
       c.scene.traverse(o => { if (o.isMesh && o.visible && !o.isInstancedMesh && !o.isSkinnedMesh) { for (let p = o; p; p = p.parent) if (p.name === "useit_play") return; tg.push(o); } });
       const tall = []; for (let lz = -1.5; lz <= 1.5; lz += 1.5) for (let lx = -6; lx <= 6; lx += 1) { const w = D.at(F, lx, lz); rc.set(new THREE.Vector3(w.x, 40, w.z), new THREE.Vector3(0, -1, 0)); const h = rc.intersectObjects(tg, false)[0]; if (h && h.point.y > 0.4) tall.push([lx, lz, +h.point.y.toFixed(1)]); }
       return { n: tall.length, ex: tall.slice(0, 4) }; })`);
+    /** …and all of its ground (10.4 × 5 m) on the school's own lot: how deep any corner is in a street's sidewalk or roadway, m */
+    const yardOff = () => t.L(`(() => { const c = __lulu3d.ctx, D = c.useit.debug.play, PL = c.town.debug.PL, o = PL.ORIGIN, C = PL.COS, S = PL.SIN, w = { d: 0 }; for (const lx of [-5.2, 0, 5.2]) for (const lz of [-2.5, 0, 2.5]) { const q = D.at(D.P.yardF, lx, lz), X = q.x - o.x, Z = q.z - o.z, x = PL.ROT ? X * C + Z * -S : X, z = PL.ROT ? X * S + Z * C : Z;
+      for (const s of c.town.plan.STREETS) { const a = (x - s.px) * s.ux + (z - s.pz) * s.uz, d = Math.abs((x - s.px) * s.rx + (z - s.pz) * s.rz); if (a > s.a0 && a < s.a1 && s.front - d > w.d) Object.assign(w, { d: +(s.front - d).toFixed(2), lx, lz, street: s.name || s.id }); } } return w; })()`);
+    /** …and she can walk to it from the side street (the block's unseen wall is open there) and no further than the building */
+    const walkIn = () => g(`(() => { const D = ${PD}, Fr = D.P.yardF, F = ctx.foot.debug.F, near = (lx, lz) => { const w = D.at(Fr, lx, lz); let m = 9; for (const k of ctx.town.debug.S.T.colliders) if (!k.off && k.kind === "house") m = Math.min(m, Math.hypot(k.x - w.x, k.z - w.z) - k.r); return +m.toFixed(2); };
+      const path = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(z => near(-4, z)), saw = near(5.6, 0), wall = near(0, -${"${wallAt}"}); return { path: Math.min(...path), saw, wall }; })()`.replace("${wallAt}", String(wallAt)));
+    let wallAt = 3;
     // ── MIDWOOD first, fresh: her own porch bench (a second copy of the town far down the test's lap trips the fields' edge) ──
     if (!await into("midwood")) return;
     // 🪑 her own porch bench (raised: the deck) — walk over to her house on East 34th first (its street draws once she's near)
@@ -55,6 +62,8 @@ module.exports = {
     // ── LAKEWOOD: the cheder's yard + the depot court ──
     if (!await into("lakewood")) return;
     if (!t.check("Lakewood: the school yard + the half-court are built", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.court)`, "the yard + court", 20000))) return;
+    { wallAt = 2.9; const o = await walkIn(); t.check("Lakewood's yard: open from the side street, shut at the building", o.path > 0.45 && o.saw > 0.45 && o.wall < 0.4, JSON.stringify(o)); }
+    { const o = await yardOff(); t.check("Lakewood's yard: on the school's own ground, not across the side street's sidewalk", o.d <= 0.2, JSON.stringify(o)); }
     { const yc = await yardClear(); t.check("Lakewood's yard: nothing of the town stands where the swings + see-saw are", !!yc && yc.n === 0, JSON.stringify(yc)); }
     // 🛝 swing
     await put(`D.P.yardF`, -4.05, 1.0, -4.05, 0);
@@ -137,6 +146,8 @@ module.exports = {
     // ── MIDWOOD: the school's yard + the chalk ──
     if (!await into("midwood")) return;
     t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.hops.length === 3)`, "the yard + chalk", 20000));
+    { wallAt = 5; const o = await walkIn(); t.check("Midwood's yard: open from the side street, shut at the building", o.path > 0.45 && o.saw > 0.45 && o.wall < 0.4, JSON.stringify(o)); }
+    { const o = await yardOff(); t.check("Midwood's yard: on the school's own ground, not across the side street's sidewalk", o.d <= 0.2, JSON.stringify(o)); }
     { const yc = await yardClear(); t.check("Midwood's yard: nothing of the town stands where the swings + see-saw are", !!yc && yc.n === 0, JSON.stringify(yc)); }
     // 🚦 a crosswalk button
     await t.L(`import("./js/core/ctx.js").then(m => { window.__xw = 0; m.on("useit:crosswalk", () => { window.__xw++; }); return true; })`);

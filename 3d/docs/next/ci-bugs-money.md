@@ -128,6 +128,29 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 95. A shop's card on a phone's side: the asking price ("Buy · 5 ?") broke in two lines over the thing's name. One line, always (`shops/card.js askFit`; `shoplift`).
 96. Peeking for a safe in a house without a street door of its own threw an error, and nothing was said (`homes/safes.js leadFor`).
 97. JFK's customs walk (weak phones): people without a face or arms stood in the front of the picture. The named ones, however far off, used up the places; the six nearest the lens are always whole now, in every hall with this crowd (`airport/terminal-crowd.js`; `tradewalk`).
+98. The bank job's own line broke right after its bracket, "Crack the vault (" and a hand alone on the next: said without one (`heist/crew.js`).
+99. City Hall, her own window as a clerk: the customer was all eyebrows and arms, and the line behind were ghosts. A person faded to nothing still cut a hole in whoever stood behind (`interiors/engine.js fadeObj`, every room), and the walking camera's fades stayed on in her window's picture (`careers/clerkshift.js`; `careers2`).
+100. The face in the talk box was cut through the middle, showed hair, a wall, a broom or nobody: a townsperson who leaned, bowed or slumped (their body moves in its drawing), who carried something (the middle of the picture was the thing), or who looked over a shoulder. All 312 people in all rooms looked at, before and after (`core/portrait.js`).
+101. The bar's bouncer held his arms before his eyes: folded for arms without elbows (`interiors/bar.js`; looked at).
+102. The greenhouse on a phone's side: two big leaves covered Yanky and half the picture while he spoke. The bushes were unknown to the camera (`rt.set.add`), and only what stood before LULU's face ever faded, never before the other's (`appschool/room.js`, `interiors/engine.js fadeOccluders`; looked at).
+103. Tushla's tablet on a phone's side: "MODEL" was half under the picked car's frame, a five-figure price dropped its coin to a line of its own, the last pick stood half in the fade (`dealers/config.js`; looked at).
+104. In court as a witness on a TV the answers covered her mouth (`places/courts.js` SHOT.stand; looked at).
+105. **She walked straight through what stands on the pavement**: the makolet's counter, freezer and gumballs, Shmerel's table, the lotto machines, the wedding valet's stand (its sign through her head), the City Hall charger, the street directories, Pickleman's stand, the camera poles, her own vending machines and lunch cart, and the notice boards' panel. Solid for feet now (`town/props.js` solidProps; cars pass as before, so no new crashes). Found by walking her into every standing thing in every town; checks in `shops` and `earnvalet`. Left: a few lamp posts, the Jerusalem tram stop's glass, the menu board by What There Is, the bunker lot's scopes.
+106. Somebody standing by the one who speaks was in the little face too (Lulu's hair across Pinkas): left out of that one picture (`core/portrait.js`).
+107. Serving time on a phone's side: what she said lay right across her, under the plaque and its bar. The cell sits lower there (`law/scene.js` frameFor).
+108. The photo album on a phone's side: "Back to the camera" was cut off by the card's edge. On a TV the two rows of photo buttons lay over her car: one row (`play/photo.js`).
+109. The scrapbook and the quests on a TV: a strip of the list showed under the Back button (`meta/style.js`).
+110. My cars: "In the driveway" ran out of its tile (`shops/home.js`, `card.js`).
+111. The Drain (Tunkel's cellar) on a phone's side: the button lay on the paper's last line (`kugel/cellar.js`).
+112. In the cell the lock on the gate hung right across her face (`law/jail.js` cellShot).
+113. The save code on a phone's side: three buttons one over the other lay on its own line of text. One row (`meta/style.js`).
+114. ⚙️ › Your name on a phone's side: Back was under the edge of the card. Two columns (`accounts/ui.js`).
+115. Driving with things in her pockets on a phone's side (controller): the chips lay on the station's name and the pad's key, and the news lines lay under the chips (`hud.js` fitHud / toastsClear).
+116. The bank's card on a phone's side: "Withdraw all" and Done stood alone on a second row. One row (`bank/ui.js`).
+117. The title's drawers with a controller on an upright phone: "Scrap…" (`style3d.css`).
+118. Getting out of the car 8 m past a road sign: the lens stood in the sign, the whole screen was one green letter. A sign right at the lens is cut away (`world.js` signMaterial, exit signs, Chez Fabio, Shmuel's, Paint & Pray; check in `foot`).
+119. Photo mode on a computer: two rows of buttons and the help line lay across her and her car. One row (`play/photo.js`).
+120. Riding the cart down aisle 3: a ceiling light lay across the whole picture (`market/room.js`; looked at).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

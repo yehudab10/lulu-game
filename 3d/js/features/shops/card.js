@@ -208,7 +208,7 @@ function tagOf(t) {
 //  the card's: 68 on the HUD, 43 on the card. The card's wallet chip follows the wallet live)
 setInterval(() => {
     if (!C.open || !C.card) return;
-    if (C.confirm) askFit();          // (the phone was turned while it asks)
+    askFit();          // (the phone was turned)
     const n = Math.floor(wallet.coins);
     if (n === C.coinsShown) return;
     C.coinsShown = n;
@@ -218,7 +218,8 @@ setInterval(() => {
 /** "Buy · 5 💰?" is wider than a small tile on a phone: it broke in two lines over the thing's name. Too wide → without the coin. */
 function askFit() {
     for (const em of C.card.querySelectorAll(".dp-opt em.tight")) em.classList.remove("tight");
-    const em = C.card.querySelector(".dp-opt.confirm em"); if (em && em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
+    // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin)
+    for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
 }
 function paint() {
     const card = C.card;

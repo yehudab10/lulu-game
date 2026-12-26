@@ -4,6 +4,7 @@
 // signs. Features add set pieces through the "chunk:build" event, change the
 // look with world.biomeAt / setSky, and keep roadside space free with reserve().
 import * as THREE from "three";
+import { seeThrough } from "./core/seethrough.js";
 import { cullCopies } from "./core/instcull.js";
 import { models, instanced, cloneWithColors, findNodes } from "./models.js";
 import { ctx, emit, listenersOf } from "./core/ctx.js";
@@ -282,7 +283,7 @@ function releaseSign(e) {
 const signMats = new Map();
 function signMaterial(tex) {
     let m = signMats.get(tex);
-    if (!m) signMats.set(tex, m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
+    if (!m) signMats.set(tex, m = seeThrough(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), { near: true }));          // (she gets out 8 m past one: the lens stood in it, the whole screen was one green letter)
     return m;
 }
 
