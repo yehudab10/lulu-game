@@ -97,6 +97,7 @@ export function car() {
     if (!R0) return "";
     const inside = ctx.state === "interior";
     if (inside) { try { if (current() && current().def.id === id) return "You're here. The round table's at the back."; } catch (x) { /* */ } }
+    if (inside) { const r = current(); if (r && r.def.locked && r.def.locked(r)) return "The driver waits outside the fence. He'll wait a while."; }
     if (!inside && ctx.state !== "playing" && ctx.state !== "footRun") return "The driver waits — finish where you are first.";
     const e = st();
     if (!e.inv.paid && !wallet.spend(EVE.car)) return `The car is ${EVE.car}. The driver is very patient. Not that patient.`;

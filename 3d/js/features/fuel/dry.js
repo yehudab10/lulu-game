@@ -22,7 +22,11 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMo
 export const D = { chav: null, can: false, said: {}, log: [] };
 function log(ev, d = {}) { D.log.push(Object.assign({ ev, t: +(ctx.time || 0).toFixed(1) }, d)); if (D.log.length > 40) D.log.shift(); }
 let FS = null;
-export function initDry(fs) { FS = fs; if (!FS.fumes) FS.fumes = {}; if (!FS.dryAt) FS.dryAt = {}; }
+export function initDry(fs) { FS = fs; if (!FS.fumes) FS.fumes = {}; if (!FS.dryAt) FS.dryAt = {}; D.can = !!FS.can;
+    for (const o of [FS.fumes, FS.dryAt]) for (const k of Object.keys(o)) if (k.startsWith("ride:")) delete o[k];      // (a borrowed car isn't kept over a reload)
+}
+/** The can in her hand: paid for, so it's still there after a reload. */
+const setCan = on => { D.can = on; if (on) FS.can = 1; else delete FS.can; saveSoon(); };
 
 // ── the reserve: called by the drain once the gauge is at 0 → the metres it may still burn ──
 /** Burn `m` metres past E for tank k. → true while it still goes (false = dry). */
@@ -52,6 +56,7 @@ hook("controls", ctl => {
     if (ctx.G) ctx.G.fuelDry = dry;
     if (!dry) return;
     ctl.throttle = 0;
+    ctl.hold = true;            // (the brake only stops her: it used to back her up the highway on an empty tank)
 }, -100);
 
 // ── 📞 Chaverim: a splash (or an EV's portable battery) ──
@@ -114,7 +119,7 @@ const canSpot = {
     act: () => {
         if (wallet.coins >= RESCUE.can.price) { if (!buyExtra("fuel", "can", RESCUE.can.price).ok) return; }
         else FS.iou = (FS.iou || 0) + RESCUE.can.price;      // (broke: the attendant fronts it — never below 0)
-        D.can = true; saveSoon();
+        setCan(true);
         H.toast(L.canGot, "", { key: "fuel" });
         log("can"); emit("fuel:rescue", { by: "can", act: "buy" });
     },
@@ -126,7 +131,7 @@ const pourSpot = {
     act: () => {
         const k = ctx.fuel.key();
         if (!k) return;
-        D.can = false;
+        setCan(false);
         ctx.fuel.set(k, Math.min(1, ctx.fuel.level(k) + RESCUE.can.amount));
         H.toast(L.canDone, "gold", { key: "fuel" });
         log("pour", { k }); emit("fuel:rescue", { key: k, by: "can", act: "pour" });

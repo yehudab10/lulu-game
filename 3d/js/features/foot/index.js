@@ -287,7 +287,7 @@ function start(reason = "carWreck", opts = {}) {
     G.invT = 2.0; G.invSoft = true;        // (a courtesy shield as she climbs out: no blink — see line ~651)
     H.setHearts(G.hearts, G.maxHearts);
     A.sfxHorn(false);
-    if (opts.noIntro) {
+    if (opts.noIntro || opts.noCar) {          // (no car = nothing to climb out of: every arrival in Israel began with that shot, squeezed into her own middle)
         // the caller already showed her getting out (parking's walk-out): she starts on her feet beside the car
         F.pos.copy(F.hopTo);
         F.lulu.obj.position.copy(F.pos);
@@ -602,6 +602,17 @@ function updateGetIn(dt, P) {
 const _hd = new THREE.Vector3(), _hv = new THREE.Vector3();
 let doorBehind = null;     // { side, k, dur } — the door she just came through, still open: the driven car's shuts behind her
 
+/** "Lulu's eyes" (core/camera.js) sit where her head is in her own open car: in a van, a truck, a bus that's INSIDE the bodywork, and she drove
+ *  looking at a black wall. → null: that place is fine · [height, forward, look]: the nearest one with nothing of the car itself in front of it. */
+function eyeIn(obj) {
+    const T = ctx.car.tilt, R = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), Y = 1.68, Z = -0.06;
+    T.updateWorldMatrix(true, true); T.getWorldQuaternion(q);
+    let front = 0; obj.traverse(m => { if (m.isMesh && m.geometry && m.visible) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); for (const c of [g.boundingBox.min, g.boundingBox.max]) front = Math.max(front, T.worldToLocal(m.localToWorld(o.copy(c))).z); } });
+    const seen = h => { for (let a = h.object; a; a = a.parent) if (!a.visible) return false; const m = h.object.material; return !(m && m.transparent && m.opacity < 0.6); };
+    const wall = (z, side, up = -0.035) => { R.set(T.localToWorld(o.set(0.38, Y, z)), d.set(side, up, 1).normalize().applyQuaternion(q)); R.near = 0; R.far = front - z + 0.4; return R.far > 0 && R.intersectObject(obj, true).some(seen); };
+    for (let z = Z; z < front + 0.2; z += 0.15) if (!wall(z, 0) && !wall(z, 0, 0.16) && !(wall(z, 0.35) && wall(z, -0.35))) return z === Z ? null : [Y, z + 0.08, -0.035];
+    return [Y, front + 0.1, -0.035];
+}
 function attachShell(v) {
     // (ci/carlook: the vehicle she drives is its FULL improved build on MEDIUM / HIGH — loaded the first time, swapped in
     //  under her when it arrives; until then, and on LOW, the one every car on the road uses)
@@ -617,6 +628,7 @@ function attachShell(v) {
     shutDoorBehind(obj);
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     ctx.car.setRide(obj, shell.wheels);
+    try { shell.eye = eyeIn(obj); } catch (e) { console.error("[foot] eyes", e); }
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
     if (v.handling) ctx.car.stats = Object.assign({}, SKINS[ctx.car.skinKey] || ctx.car.stats, v.handling);
 }
@@ -648,6 +660,7 @@ function swapShellFull(key, fk) {
     shell.wheels = findNodes(obj, "Wheel_");
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     ctx.car.setRide(obj, shell.wheels);
+    try { shell.eye = eyeIn(obj); } catch (e) { console.error("[foot] eyes", e); }
 }
 function restoreCar() {
     const car = ctx.car;
@@ -1414,10 +1427,12 @@ function footCamera(dt) {
             F.introCam = { k: c.k, f: Math.min(1, c.lim / c.D) };
         }
         const ic = F.introCam;
+        if (ic.f > 0.35) {          // (a wall right behind her on both sides: her own camera then, never a lens pressed into her)
         shot.from.set(mx + (-fx * 6.2 + rx * 2.4 * ic.k) * ic.f, 1.2 + 1.6 * ic.f, mz + (-fz * 6.2 + rz * 2.4 * ic.k) * ic.f);
         shot.look.set(mx + fx * 1.5, 1.0, mz + fz * 1.5);
         cam.cinematic(shot.from, shot.look, dt, 2.5, 52);
         return true;
+        }
     }
     if (F.phase === "arrest" && F.arrest) {
         const a = F.arrest;
@@ -2932,6 +2947,8 @@ ctx.foot = {
     /** The borrowed ride she's driving (null in her own car): { kind, vtype, color }. */
     get vehicle() { return shell ? { kind: shell.key, vtype: shell.vtype, color: shell.colors && shell.colors.Paint || null } : null; },
     get borrowed() { return shell ? shell.vtype : null; },
+    /** Where her eyes are in it (core/camera.js): undefined = her own car · null = the usual place · [height, forward, look]. */
+    get shellEye() { return shell ? shell.eye || null : undefined; },
     /** Her OWN car this run: "ok" (she's in it / fine) | "parked" (left on the road, in one piece) | "wrecked" | "gone" (impounded / left behind). */
     get ownCar() { return ownCar; },
     /** Her own parked car takes ctx.car's current skin (features/shops: picking which car to drive in her driveway). */

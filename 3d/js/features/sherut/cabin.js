@@ -105,7 +105,7 @@ function van(rt) {
     const A = new Parts(); A.box(0.13, 0.1, 0.12, 0, 0, 0, "#A8703C"); A.box(0.06, 0.05, 0.06, 0, -0.02, -0.08, "#D9B083"); for (const x of [-0.07, 0.07]) A.box(0.02, 0.09, 0.05, x, 0, 0.01, "#6E4524"); const dog = new THREE.Group(); for (const q of A.build(dog, { solid: d.solid })) { rt.own(q.geometry); q.castShadow = false; } dog.position.set(0.1, 1.02, FRONT - 0.2); rt.add(dog); d.dog = dog; d.inside.push(board, wheel, dog);
 }
 function build(rt) {
-    const d = rt.data, C = R.cur, set = rt.set, low = !!(ctx.gfx && ctx.gfx.tier === "low"); R.rt = rt;
+    const d = rt.data, C = R.cur, set = rt.set, low = !!(ctx.gfx && ctx.gfx.tier === "low"); R.rt = rt; C.aboard = true;
     const n = (ctx.atmos && ctx.atmos.night) || 0; Object.assign(d, { t: Math.max(0, C.t || 0), time: C.time, k: n, v: 0, shot: "", said: 0, quiet: 0, nap: false, done: false, busy: 0, low });
     d.solid = rt.own(mats().solid.clone());
     const dusk = 1 - Math.abs(n - 0.4) / 0.4; set.hemi.color.set(n > 0.45 ? "#FFE8C4" : "#FFF8EA"); set.hemi.groundColor.set("#C9BCA0"); set.hemi.intensity = n > 0.45 ? 1.25 : 1.75; set.sun.intensity = n > 0.45 ? 0.25 : 1.5; set.sun.color.set(dusk > 0.3 && n < 0.8 ? "#FFC48A" : "#FFF2DA"); set.sun.position.set(9, 10, 3); set.sun.castShadow = false;
@@ -154,7 +154,7 @@ async function script(rt) {
     const d = rt.data, C = R.cur, until = async u => { while (d.t / d.time < u) await pause(rt, 0.25); };
     d.time = C.time; d.busy = 0; await Promise.resolve();
     shot(d, "road"); await pause(rt, 3.4); shot(d, "her");
-    await line(rt, "driver", pick(L.start[C.from] || L.start.any));
+    await line(rt, "driver", pick(L.start[C.to] || L.start.any));
     if (C.tenth && rt.byId[C.tenth]) await line(rt, C.tenth, PEOPLE[C.tenth].go);
     // somebody remembers her
     const old = d.ids.filter(id => S.mem[id] && id !== C.tenth); if (S.mem.driver) old.push("driver");

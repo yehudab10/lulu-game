@@ -64,7 +64,7 @@ const LINES = {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 const S = { active: false, phase: "idle", t: 0, c: null, L: null, opts: {}, level: 0, lives: 3, chStars: 0, chCoins: 0, pops: [],
-    camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camYaw: 0, camInit: false, boxT: 0, offer: null, holdT: 0, mark: null };
+    camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camYaw: 0, camInit: false, boxT: 0, offer: null, asking: false, rest: false, holdT: 0, mark: null };
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 const _a = {}, _b = {}, _c = {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -100,6 +100,8 @@ ctx.parking = {
     /** Start the challenge at a START box, or mark the nearest course. See the header. */
     start(opts = {}) { return start(opts); },
     get active() { return S.active; },
+    /** The attendant is asking "hold E to unlock" right now. */
+    get asking() { return !!S.offer && S.asking; },
     get phase() { return S.active ? S.phase : "idle"; },
     /** The course she's at (her car within ~40 m of its middle), or null. */
     here: () => hereCourse(40),
@@ -187,6 +189,7 @@ hook("update", (dt, P, controlsOn) => {
     if (ctx.state !== "playing") { if (S.offer) clearOffer(); return; }
     const c = controlsOn && solo() && !S.active ? hereCourse(30) : null;
     const lc = c ? local(c, _a) : null;
+    if (!(lc && inBox(lc))) S.rest = false;
     const there = !!(lc && inBox(lc) && ctx.car.speed < 1.4 && !(ctx.foot && ctx.foot.borrowed));
     if (!there) { if (S.offer) clearOffer(); S.boxT = 0; return; }
     if (!S.offer) {
@@ -194,12 +197,15 @@ hook("update", (dt, P, controlsOn) => {
         if (S.mark === c) S.mark = null;
         if (c.person) say(c, unlocked() ? pick(LINES.go) : "Ten levels. 1,000 coins, once — forever.", 2.6);
     }
+    S.asking = false;
     const why = parkBlock();
     if (why) { H.prompt(`🅿️ ${why}`); return; }
     // 👯 a friend is mid-run on this course: take turns
     const turn = friends.turnAt(c);
     if (turn) { H.prompt(`🅿️ ${turn}'s turn — wait, then it's yours`); S.boxT = 0; return; }
     if (unlocked()) {
+        // (she just left a run and stands in the box: it isn't started again under her — out of the box and in again)
+        if (S.rest && !testRun()) { H.prompt("🅿️ Parking Challenge — pull out and back into the box to play again"); S.boxT = 0; return; }
         // stop in the box → level 1 (no button: she pulled up to the attendant)
         { const x = extTest(); H.prompt(x && x.label ? x.label : testRun() ? `🚗 Road test — stop in the box to start` : `🅿️ Parking Challenge — stop in the box to start`); }
         S.boxT = ctx.car.speed < 0.6 ? S.boxT + dt : 0;
@@ -210,6 +216,7 @@ hook("update", (dt, P, controlsOn) => {
     const have = wallet.coins;
     if (have < UNLOCK_COST) { H.prompt(`🅿️ Parking Challenge — 🔒 ${UNLOCK_COST.toLocaleString()} 💰 (you've got ${have.toLocaleString()})`); return; }
     const tap = P.interact && input.device === "touch";
+    S.asking = true;                    // (a held E is HIS answer now, not "get out of the car" — foot/exit.js)
     S.holdT = input.interactHeld || tap ? S.holdT + (tap ? UNLOCK_HOLD : dt) : 0;
     const pct = Math.min(100, S.holdT / UNLOCK_HOLD * 100).toFixed(0);
     H.prompt(`🅿️ Hold ${glyph("interact")} to unlock the Parking Challenge — ${UNLOCK_COST.toLocaleString()} 💰<span class="po-bar"><i style="width:${pct}%"></i></span>`);
@@ -218,7 +225,7 @@ hook("update", (dt, P, controlsOn) => {
         if (unlock()) { say(c, "Unlocked! Level one's a nice wide spot. …They get worse. 😬", 3); clearOffer(); beginRun(c, 1, "box"); }
     }
 }, -10);
-function clearOffer() { S.offer = null; S.holdT = 0; H.prompt(""); }
+function clearOffer() { S.offer = null; S.asking = false; S.holdT = 0; H.prompt(""); }
 export function unlock() {
     if (unlocked()) return true;
     if (!wallet.spend(UNLOCK_COST)) return false;
@@ -267,7 +274,7 @@ function endRun(why) {
     say(c, pick(LINES[victory ? "win" : why === "lives" ? "over" : "left"]), 3.2);
     const grp = friends.bestLine();
     H.toast((victory ? `🏆 MASTER PARKER — all 10 levels! ★ ${st.stars} · +${st.coins} 💰` : why === "lives" ? `🅿️ Parking run over — level ${st.level} · ★ ${st.stars} · +${st.coins} 💰 (best: level ${best})` : `🅿️ Parking Challenge — you left the course (level ${st.level})`) + (grp ? ` · ${grp}` : ""), victory ? "gold" : "");
-    S.active = false;
+    S.active = false; S.rest = !!(why === "quit" && c && inBox(local(c, _a)));
     setRun(null);
     clearLevel(true);
     if (ctx.state === "parking") {

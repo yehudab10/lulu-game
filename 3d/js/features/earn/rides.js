@@ -2,6 +2,7 @@
 // pavement up ahead waves for a ride (a person + a small teal beacon — no pop-up, she can just drive past). Pull up
 // beside them, slowly → they get in → one chip + a beacon to their door → stop there → TOWN_RIDE.pay by how quickly.
 // TOWN_RIDE.perDay a real day. Driving away from a waving person (or leaving town) lets them go; nothing lost.
+// On Shabbos and Yom Tov nobody asks for a ride: they walk.
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { models, ensureModels } from "../../models.js";
@@ -10,6 +11,7 @@ import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { TOWN_RIDE as R } from "./data.js";
 import { dayLedger, live, inTown, townId, busy, payBy, dist, chip, fams, payJob, thin } from "./common.js";
+import { holyNow } from "../storefronts/hours.js";
 
 const NAMES = ["Mrs. Gold", "Reb Berel", "Chaya Sara", "Mr. Kaufman", "Bubby Rose", "Yitzy", "Mrs. Blum", "Shaindy"];
 const LOOKS = [
@@ -89,7 +91,7 @@ hook("hud", dt => {
     // someone waving
     if (RD.who) {
         const w = RD.who, c = ctx.car, m = c ? Math.hypot(w.x - c.pos.x, w.z - c.pos.z) : 1e9;
-        if (!ok || !driving() || busy() || m > R.lose) { drop(); RD.next = R.every[0]; return; }
+        if (!ok || holyNow() || !driving() || busy() || m > R.lose) { drop(); RD.next = R.every[0]; return; }
         w.p.face(c.pos.x, c.pos.z, dt, 3);
         w.p.update(dt, { wave: true });
         beacon("earn:rd", w.x, w.z, "#26A69A", 0.7, 3.2);
@@ -97,7 +99,7 @@ hook("hud", dt => {
         if (m < R.pickup && Math.abs(c.speed) < 3) board();
         return;
     }
-    if (!ok || !driving() || busy() || (ctx.party && ctx.party.active && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns()))) return;
+    if (!ok || holyNow() || !driving() || busy() || (ctx.party && ctx.party.active && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns()))) return;
     if (ctx.earnShifts && ctx.earnShifts.cur) return;
     RD.next -= dt;
     if (RD.next > 0) return;

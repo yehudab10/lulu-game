@@ -14,7 +14,7 @@ body.arcade-play #stickZone, body.arcade-play #footPad, body.arcade-play #touch 
 body.arcade-play #touchExtra > button:not(#tx_arcAway):not(#tx_arcTrade), body.arcade-play .prompt, body.arcade-play #prompt { display: none !important; }
 body.arcade-play #slot-right .int-meter, body.arcade-play #padHint { display: none !important; }
 #arcBoard { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
-  display: none; flex-direction: column; align-items: center; gap: 6px; max-width: calc(100vw - 150px); font-family: var(--font); }
+  display: none; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 150px); font-family: var(--font); }
 body.arcade-play #arcBoard.on { display: flex; }
 body.arcade-play #tripLabel { visibility: hidden !important; }      /* (the scoreboard hangs where the street sign / the room's plaque is) */
 #arcBoard .row { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; }
@@ -82,7 +82,7 @@ export function atMachine(on) {
     document.body.classList.toggle("arcade-play", on);
     if (!on) { boardOff(); power(null); arrows(false); }
 }
-const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+export const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 /** The scoreboard's numbers: [[label, value, colour?], …] (the game's own: score, time / balls, tickets so far, best). */
 export function cells(list, color = "#FF4F9A") {
     dom();
@@ -92,11 +92,12 @@ export function cells(list, color = "#FF4F9A") {
     B.row.innerHTML = (list || []).map(([l, v, c]) => `<div class="cell" style="--ac:${c || color}"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("");
     show();
 }
-/** The controls, in a few words for the device in her hands — said once (it fades after a few seconds; a new line shows). */
+/** The controls, in a few words for the device in her hands — said once (it fades after a few seconds; a new line shows).
+ *  HTML: the key caps are little spans. A friend's name in it is escaped by whoever writes the line. */
 export function how(text) {
     dom();
     const h = !text ? "" : typeof text === "string" ? text : input.device === "touch" ? text.touch : input.device === "gamepad" ? text.pad : text.keys;
-    if (h !== B.howKey) { B.howKey = h; B.how.textContent = h || ""; B.how.classList.toggle("gone", !h); B.howT = performance.now(); show(); }
+    if (h !== B.howKey) { B.howKey = h; B.how.innerHTML = h || ""; B.how.classList.toggle("gone", !h); B.howT = performance.now(); show(); }
     else if (h && performance.now() - B.howT > 6000 && !B.how.classList.contains("gone")) B.how.classList.add("gone");
 }
 /** The power meter (hold-and-let-go games): p 0..1 (null = gone), sweet = [lo, hi] — the green band she aims for. */
@@ -128,7 +129,7 @@ export function pop(text, color = "#FFE14F") {
 /** The end: what she scored + the tickets the machine paid (already on her card). Goes by itself. */
 export function endCard(title, score, tickets, card, line = "") {
     dom();
-    B.end.innerHTML = `<div class="t">${esc(title)}</div><div class="s">${esc(score)}</div>${line ? `<div class="l">${esc(line)}</div>` : ""}<div class="k">+${esc(tickets)} 🎟️</div><div class="c">on your card: ${esc(card)} tickets</div>`;
+    B.end.innerHTML = `<div class="t">${esc(title)}</div><div class="s">${esc(score)}</div>${line ? `<div class="l">${esc(line)}</div>` : ""}<div class="k">+${esc(tickets)} 🎟️</div><div class="c">on your card: ${esc(card)} ${String(card) === "1" ? "ticket" : "tickets"}</div>`;
     B.end.classList.add("on");
     clearTimeout(B.endT); B.endT = setTimeout(() => B.end.classList.remove("on"), 3200);
 }

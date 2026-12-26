@@ -23,7 +23,7 @@ export const GONE = {
     known: n => `You know where they are. They asked you not to say. They're ${n} now.`, tell: "Answer: “I know where”", sure: "They asked you not to. Send it anyway", told: "Sent. To EVERYBODY. That's the name of the place.",
     home: n => ({ from: n, msg: "You TOLD them? I had a HAT. I had a tan coming. I'm home. My mother-in-law is making soup. I'm not angry. I'm writing it down." }),
 };
-export const NOTE = { room: "A picture of a room with one shoe in it", pockets: "What was in his pockets", dents: n => `${n} dents, one photograph` };
+export const NOTE = { room: "A picture of a room with one shoe in it", pockets: "What was in his pockets", dents: n => `${n} ${+n === 1 ? "dent" : "dents"}, one photograph` };
 export const PRESSER = { berel: "Insurance cards I don't do. That's Berel. He sits in the waiting chair at Nebech. He's always waiting." };
 /** Somebody walked off with her laptop, and the other book was in it. */
 export const BLANKET = { from: "The man with the blanket", msg: "I bought a computer. There's a BOOK in it. My wife read it out loud. She says you should be ashamed, and how do you get the goose to sit? You want it back, I'm on Coney Island Avenue. You don't want it back, I know a lady at a newspaper.", back: "The book was still in it. Somebody underlined things." };

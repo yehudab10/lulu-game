@@ -117,7 +117,7 @@ function subLine() {
     const s = schlep;
     if (!s.active()) return `Not subscribed · ${SUB.price} 💰 / ${SUB.days} days · cancel any time`;
     const st = DS.sub;
-    return st && st.cancelled ? `Cancelled — runs out in ${s.daysLeft()} days (no more charges)` : `✓ Active — renews in ${s.daysLeft()} days (${SUB.price} 💰)`;
+    return st && st.cancelled ? `Cancelled — runs out in ${s.daysLeft()} ${+(s.daysLeft()) === 1 ? "day" : "days"} (no more charges)` : `✓ Active — renews in ${s.daysLeft()} ${+(s.daysLeft()) === 1 ? "day" : "days"} (${SUB.price} 💰)`;
 }
 function headHtml(id) {
     if (id === "schlep") {
@@ -148,7 +148,7 @@ export function openTabletCard(focus) {
     tiles.push({
         id: "schlep", name: "⚡ Full Schlep Driving", dot: "#111111",
         state: () => (schlep.active() ? "owned" : "look"),
-        tag: () => (schlep.active() ? (E.armed === "cancel" ? "Tap again to cancel" : `${schlep.daysLeft()} days left`) : E.armed === "schlep" ? "Tap again to subscribe" : `${SUB.price} 💰 / ${SUB.days} days`),
+        tag: () => (schlep.active() ? (E.armed === "cancel" ? "Tap again to cancel" : `${schlep.daysLeft()} ${+(schlep.daysLeft()) === 1 ? "day" : "days"} left`) : E.armed === "schlep" ? "Tap again to subscribe" : `${SUB.price} 💰 / ${SUB.days} ${+SUB.days === 1 ? "day" : "days"}`),
         desc: () => "",
         act: () => subHere(),
     });
@@ -198,7 +198,7 @@ function subHere() {
     if (schlep.active()) {
         const st = DS.sub;
         if (st.cancelled) { schlep.subscribe(); cardSay("⚡ Welcome back. It never left. (It's software.)"); repaint(); return; }
-        if (E.armed !== "cancel") { E.armed = "cancel"; cardSay(`Tap again to cancel. It keeps working for the ${schlep.daysLeft()} days you paid for, then stops — no more charges.`); repaint(); return; }
+        if (E.armed !== "cancel") { E.armed = "cancel"; cardSay(`Tap again to cancel. It keeps working for the ${schlep.daysLeft()} ${+(schlep.daysLeft()) === 1 ? "day" : "days"} you paid for, then stops — no more charges.`); repaint(); return; }
         E.armed = null; schlep.cancel(); cardSay("Cancelled. 😢 Reb Zev Volt posted about it."); repaint(); return;
     }
     if (!canPay(SUB.price, "subscription")) { cardSay(`${SUB.price} 💰 for ${SUB.days} days — come back with the coins.`); return; }

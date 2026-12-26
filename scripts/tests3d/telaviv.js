@@ -30,10 +30,13 @@ module.exports = {
     t.check("Ben Gurion's kerb lists Jerusalem AND Tel Aviv", await g(`(() => { const D = ctx.abroad.destinations().map(d => d.id); return D.includes("jerusalem") && D.includes("telaviv"); })()`), JSON.stringify(await g(`ctx.abroad.destinations().map(d => d.id)`)));
 
     // ── the debug entry: ▶ PLAY → on foot on Rothschild ──
+    // (the lens never starts inside her: the "climbing out of the car" shot, with no car there, was pressed into her own middle for half a second)
+    await g(`(window.__near = 99, window.__nearIv = setInterval(() => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, c = ctx.camera && ctx.camera.position; if (!F || !F.lulu || ctx.state !== "footRun" || !c) return; const o = F.lulu.obj.position, d = Math.hypot(c.x - o.x, Math.max(0, Math.abs(c.y - 0.9) - 0.8), c.z - o.z); if (d < window.__near) window.__near = d; }, 8), true)`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun"`, "?abroad=il&town=telaviv puts her on foot in Tel Aviv", 120000)) return;
     await g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     await t.frames(20);
+    const near = await g(`(clearInterval(window.__nearIv), window.__near)`); t.check("from the first frame on the lens stands outside her", near > 0.75, String(near));
     t.check("she's in Israel (ctx.region) at Tel Aviv (stage 1's ctx.abroad.at)", (await g(`ctx.region.id + ":" + ctx.abroad.at`)) === "il:telaviv", await g(`ctx.region.id + ":" + ctx.abroad.at`));
     const hers = await g(`(() => { const F = ctx.foot.debug.F, pr = ctx.foot.debug.interactables(); return { car: !!F.car, own: ctx.foot.ownCar, label: pr ? pr.label : "" }; })()`);
     t.check("her car stayed in America: no car of hers at the kerb, no 🚗 GET BACK IN", !hers.car && hers.own === "gone" && !/GET BACK IN|GET IN/.test(hers.label), JSON.stringify(hers));
@@ -169,6 +172,10 @@ module.exports = {
       t.check("a Monday night: dancing, but not Thursday's crowd", mo === "night" && v3.dance && !v3.dance2 && !v3.queue, mo + " " + JSON.stringify(v3));
       const fr = await set(5, 14, "noon"), v4 = await vis();
       t.check("Friday afternoon: the beach fills up (Tel Aviv stays open into Shabbos)", fr === "friday" && v4.friday, fr + " " + JSON.stringify(v4));
+      // (Shabbos keeps Friday's full beach, but not Friday's words: "Friday on the beach" was her line on a Shabbos morning)
+      await set(1, 14, "noon"); await g(`((window.__say0 = ctx.foot.say), (window.__saw = []), (ctx.foot.say = function (o, x) { window.__saw.push(String(x)); return window.__say0.apply(this, arguments); }), 1)`);
+      await set(6, 12, "noon"); const sw = await g(`((ctx.foot.say = window.__say0), window.__saw)`);
+      t.check("Shabbos at the beach: she says it's Shabbos, never Friday", sw.some(x => /Shabbos/.test(x)) && !sw.some(x => /Friday/.test(x)), JSON.stringify(sw));
       const goods = await g(`({ adult: ${NT}.barGoods("tlv_beachbar", true), kid: ${NT}.barGoods("tlv_beachbar", false), kioskDay: ${NT}.barGoods("tlv_kiosk", true) })`);
       t.check("the beach bar's drinks only behind ctx.adult; limonana for everyone; the kiosk pours only after dark",
         goods.adult.includes("tlvBeer") && !goods.kid.includes("tlvBeer") && !goods.kid.includes("tlvArak") && goods.kid.includes("tlvLimonana") && !goods.kioskDay.includes("tlvBeer"), JSON.stringify(goods));

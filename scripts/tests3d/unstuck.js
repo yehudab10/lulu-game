@@ -252,6 +252,7 @@ module.exports = {
       await t.frames(wait);
       t.check(`${st}: hung for 12 s → the pause hatch opens`, await g(`ctx.unstuck.debug.hatch`));
       if (via === "hatch") t.check(`${st}: …and a touch ❚❚ shows (the HUD is hidden)`, await g(`ctx.unstuck.debug.button`));
+      if (via === "hatch") { const off = JSON.parse(await t.L(`(() => { const b = document.getElementById("unstuckPause"), r = document.createRange(); r.selectNodeContents(b); const q = r.getBoundingClientRect(), o = b.getBoundingClientRect(); return JSON.stringify([q.x + q.width / 2 - o.x - o.width / 2, q.y + q.height / 2 - o.y - o.height / 2].map(Math.round)); })()`)); t.check(`${st}: …its bars in the middle of the button`, Math.abs(off[0]) < 5 && Math.abs(off[1]) < 5, off); }
       await ready();
       if (await press(`a hung scene (${st}, via ${via})`, { via })) {
         await t.until(`__lulu3d.state === "playing"`, `${st}: back on the road`, 6000);

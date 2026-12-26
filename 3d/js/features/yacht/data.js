@@ -23,6 +23,8 @@ export const WHO = {
     shifra: { name: "Shifra", key: "npcWoman", emoji: "🥂", color: "#6A1B9A", colors: { Top: "#6A1B9A", Bottom: "#1A237E", Hair: "#4E342E" } },
 };
 export const SIGN = { shop: ["KNOTKIN YACHTS", "previously owned by people who learned"], price: ["LOOKING IS FREE", "everything after looking is not"], gang: ["MIND THE OCEAN", "it's on both sides"], towed: ["TOWED", "by the harbor · bring money"] };
+/** Her ship's name after a "the" of ours ("The Wet Mistake" was "the The Wet Mistake"). */
+export const bare = s => String(s || "").replace(/^the /i, "");
 export const NAMES = ["Gefilte Ship", "Oy Vessel", "Knot My Problem", "Sea Kugel", "The Wet Mistake", "Unsinkable-ish", "Vey Too Big", "Pier Pressure"];
 
 const n = x => Math.round(x).toLocaleString("en-US");
@@ -32,7 +34,7 @@ export const L = {
         "Knotkin. Yachts. Also I had a canoe, but somebody canoed it.",
         "People say, Knotkin, it's too big. I say, compared to WHAT? The ocean is right there. It's tiny."],
     helloAgain: ["Back again. The ship says hello. That noise is the ship.", "It's still here. It can't fit anywhere else."],
-    helloOwner: s => [`The owner of the ${s}! How's the hole in the water? The one you put money in?`, `Two best days in a person's life, they say. The day you buy it, and the day you come back to this table.`],
+    helloOwner: s => [`The owner of the ${bare(s)}! How's the hole in the water? The one you put money in?`, `Two best days in a person's life, they say. The day you buy it, and the day you come back to this table.`],
     rows: { buy: p => `Buy it · ${n(p)} coins`, trial: p => `Take it out for an hour · ${n(p)} coins of fuel`, look: "Walk me through it", duck: p => `Do you have anything smaller? · ${p} coins`, longer: "Do you have a longer one?", sell: p => `Take it back · you give me ${n(p)} coins`, sea: "Take it out", no: "Not now" },
     price: ["He writes a number on a napkin. He runs out of napkin. He takes a second napkin."],
     broke: p => [`${n(p)}. I see. That's a face I know. Take a business card. It's waterproof, like me.`, `You're short. It happens. The ship isn't short. That's the whole problem with it.`],
@@ -44,7 +46,7 @@ export const L = {
     sureRows: ["Yes. I need it.", "What am I doing"],
     phew: ["Smart. Between us? Smart. Don't tell the ship."],
     name: "What do you call it?", namePlaceholder: "Or paint your own",
-    sold: s => [`The ${s}. Mazel tov. I'm not crying. It's salt air. Very expensive salt air.`],
+    sold: s => [`The ${bare(s)}. Mazel tov. I'm not crying. It's salt air. Very expensive salt air.`],
     sellAsk: p => `I'll take it back for ${n(p)}. The rest, you spent on memories.`,
     sellRows: ["Take it. TAKE it.", "I'll keep it"],
     soldBack: ["Look at your shoulders! They came down a whole foot. Everybody who sells looks ten years younger.", "And look: the ocean's still there. You forgot, no?"],
@@ -169,7 +171,7 @@ export const FAM = {
 export const TR = {
     raya: { name: "Mrs. Glazer", key: "npcWoman", emoji: "📝", color: "#C62828", colors: { Top: "#C62828", Bottom: "#263238", Hair: "#BDBDBD" }, at: { x: -27, z: 80.6 }, label: "📝 THE LADY WITH THE CLIPBOARD" },
     pet: { steps: [18, 60, 140], bench: 600, trip: 250, tripTab: "The yacht · an hour at sea for the whole petition", dirt: "a yacht in front of the ocean", head: n => `WHO TOOK THE OCEAN? ${n} SIGN, ONE FLOATS`,
-        hello: [n => `Sign here. "GIVE US BACK THE OCEAN." ${n} names. It's about that boat, whoever's it is. …Why are you looking at me like that?`, n => `${n} signatures! Two of them are seagulls. We let them. They're affected.`],
+        hello: [n => `Sign here. "GIVE US BACK THE OCEAN." ${n} ${+n === 1 ? "name" : "names"}. It's about that boat, whoever's it is. …Why are you looking at me like that?`, n => `${n} ${+n === 1 ? "signature" : "signatures"}! Two of them are seagulls. We let them. They're affected.`],
         rows: { sign: "Sign it", benches: n => `Buy the boardwalk taller benches · ${n} coins`, trip: "Invite everybody on it out to sea", no: "It's a very nice boat, though" },
         signed: "Thank you, sweetheart. …Lulu. L-U… YOU'RE the boat!", benches: "Four-foot legs! We can see right over it! My feet haven't touched the ground since lunch. The petition is resolved.",
         tripSay: ["The WHOLE petition? On the BOAT?", "Two hundred people, forty towels, one pool. Mrs. Glazer blew the horn herself. Twice.", "It's a lovely ocean, from in front of it. I'm tearing this up. …I'm keeping the clipboard."],

@@ -388,6 +388,7 @@ export function toast(text, cls = "", opts = {}) {
     cls = cls || "";
     const key = opts.key || toastKey(text, cls);
     let prio = prioOf(text, cls, opts);
+    if (menu && NT.inMenu) NT.inMenu(text, key, prio);
     if (opts.merge !== false) {
         const live = NT.toasts.find(t => t.key === key && !t.out);
         if (live) {
@@ -416,6 +417,8 @@ export function toast(text, cls = "", opts = {}) {
     NT.waiting.push({ text, cls, key, n: 1, age: 0, summed: false, prio, src: srcNow() });
     pumpToasts();
 }
+/** Somebody whose screen is up over the HUD says it there (features/phone: "Lose the cops first!" was said behind the handset). fn(text, key, prio) */
+export function setMenuToast(fn) { NT.inMenu = fn; }
 /** Take a toast down early (its words stopped being true — e.g. the cops' "you're not hidden" once she IS hidden). */
 export function dropToast(key) {
     for (let i = NT.waiting.length - 1; i >= 0; i--) if (NT.waiting[i].key === key) NT.waiting.splice(i, 1);
@@ -1048,6 +1051,16 @@ export function hideLoading() {
 // grid of shop cards is just as controller-friendly as a vertical list.
 let menu = null;
 
+// 👆👆 A DOUBLE TAP isn't two choices. The second tap of "Back Back" landed on what had just come up under the finger: "Title screen" in the pause
+// menu, and she was out of her game. Right after a card comes up, a click in the same spot on ANOTHER button than the one just clicked is dropped (+ + + goes on).
+let cameUp = -1e9; const last = { t: -1e9, k: "", x: 0, y: 0 }, keyOf = b => b.id || b.textContent;
+document.addEventListener("click", e => {
+    if (!e.isTrusted || !e.detail || !e.target.closest) return;
+    const b = e.target.closest("button, .nav"), n = performance.now(), k = b ? keyOf(b) : "";
+    if (b && el.screenCard.contains(b) && cameUp >= last.t && n - cameUp < 350 && n - last.t < 400 && k !== last.k && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    last.t = n; last.k = k; last.x = e.clientX; last.y = e.clientY;
+}, true);
+
 /**
  * showScreen(html, buttons, opts)
  *   buttons: [{label, cls, action, id}] — appended as a vertical menu under html
@@ -1070,12 +1083,14 @@ export function showScreen(html, buttons = [], { onBack = null, focus = 0, onTab
         e.addEventListener("click", () => { sfxSelect(); b.action(e); });
         box.appendChild(e);
     });
-    menu = { onBack, onTab, onPause, focusEl: null };
+    menu = { onBack, onTab, onPause, focusEl: null }; cameUp = performance.now();
     el.screen.classList.remove("hidden");
     el.screenCard.style.animation = "none"; void el.screenCard.offsetWidth; el.screenCard.style.animation = "";
     const list = focusables();
     const f = typeof focus === "string" ? findIn(focus, list) : list[Math.min(focus, list.length - 1)];
     setFocusEl(f || list[0], false);
+    // (with fingers a new screen starts at its top: a page whose only button is Back opened scrolled to its end)
+    if (focus === 0 && document.body.classList.contains("dev-touch")) for (const e of [el.screenCard, el.screenCard.parentElement]) if (e) e.scrollTop = 0;
     pumpBanners();                                     // hold the banner out of sight while the card is up
     return el.screenCard;
 }

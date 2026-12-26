@@ -28,10 +28,13 @@ module.exports = {
     t.check("…which is stage 1's ctx.region (features/abroad) — one source of truth", await g(`!ctx.region || typeof ctx.region !== "object" || (ctx.region.id === "il" && ctx.il.regionNow() === ctx.region.id)`));
 
     // ── the debug entry: ▶ PLAY → on foot on Yaffo St ──
+    // (the lens never starts inside her: the "climbing out of the car" shot, with no car there, was pressed into her own middle for half a second)
+    await g(`(window.__near = 99, window.__nearIv = setInterval(() => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, c = ctx.camera && ctx.camera.position; if (!F || !F.lulu || ctx.state !== "footRun" || !c) return; const o = F.lulu.obj.position, d = Math.hypot(c.x - o.x, Math.max(0, Math.abs(c.y - 0.9) - 0.8), c.z - o.z); if (d < window.__near) window.__near = d; }, 8), true)`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "?abroad=il&town=jerusalem puts her on foot in Jerusalem", 120000)) return;
     await g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     await t.frames(20);
+    const near = await g(`(clearInterval(window.__nearIv), window.__near)`); t.check("from the first frame on the lens stands outside her", near > 0.75, String(near));
     const hers = await g(`(() => { const F = ctx.foot.debug.F, pr = ctx.foot.debug.interactables(); return { car: !!F.car, own: ctx.foot.ownCar, label: pr ? pr.label : "" }; })()`);
     t.check("her car stayed in America: no car of hers on Yaffo St, no 🚗 GET BACK IN", !hers.car && hers.own === "gone" && !/GET BACK IN|GET IN/.test(hers.label), JSON.stringify(hers));
     t.check("the code-built pieces are up (Ben Yehuda's street)", (await g(`ctx.jerusalem.built`)).includes("streets"), JSON.stringify(await g(`ctx.jerusalem.built`)));
@@ -142,6 +145,9 @@ module.exports = {
       t.check(`…the stall's ✋ says so: "${shl.label}"`, shl.at && /SHABBAT SHALOM/.test(shl.label), JSON.stringify(shl));
       t.check("…and the card won't open", await g(`${SK}.openVendor("shuk_rug") === false`));
       await t.shot("shuk-shabbos");
+      // (she says "Listen. No tram." when she comes on Shabbos: there is none, and nothing on the bench or the board says one is coming)
+      const tr0 = await g(`(() => { const T = ctx.town.debug.S.T, D = ctx.useit.debug.station; D.ensure(); D.paint(true); return { out: T.trains.filter(q => q.obj.visible).length, seat: D.ST.list[0].seat.label, ride: D.ST.list.some(q => !!D.qIn(q)) }; })()`);
+      t.check("…and no tram runs: none on the street, the bench is only a bench", tr0.out === 0 && !tr0.ride && !/TRAM/.test(tr0.seat), JSON.stringify(tr0));
       await g(`(ctx.il.IL.force = { day: 1 }, true)`);
     });
 
