@@ -285,5 +285,19 @@ module.exports = {
       const sub = await t.L(`(document.querySelector("#screen") || document.body).innerText`);
       t.check("▶ PLAY says where she goes on, not \"Start at home\"", /Go on in Tel Aviv/.test(sub) && !/Start at home/.test(sub), sub.slice(0, 120));
     });
+
+    // (the light followed the stretch of highway her car was left at in America: from km 24 Tel Aviv's noon was a brown dusk, from km 38 its paving desert sand)
+    await step("its own light", async () => {
+      if (!await t.boot("&enable=town,foot,homes,world,journey,atmos,seasons,abroad,telaviv,jerusalem")) return;
+      await t.L(`import("./js/features/abroad/region.js").then(m => { m.S.region = "us"; m.S.at = ""; m.S.ticket = null; })`);      // (she was in Israel in the save)
+      await g(`(L3.startRun({ mode: "cruise", s: 38000 }), 1)`);
+      if (!await t.until(`__lulu3d.state === "playing"`, "on the road at km 38", 60000)) return;
+      const ENV = `import("./js/features/journey/env.js").then(m => ({ key: m.env.key, desert: +m.env.desert.toFixed(2), sand: +m.env.sand.toFixed(2) }))`, home = await t.L(ENV);
+      await t.L(`import("./js/features/abroad/region.js").then(m => { m.S.region = "il"; m.S.at = "telaviv"; return __lulu3d.ctx.abroad.destinations().find(d => d.id === "telaviv").go(); }).then(() => 1)`);
+      if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.id === "telaviv"`, "from there to Tel Aviv", 90000)) return;
+      await t.frames(20);
+      const there = await t.L(ENV);
+      t.check("her car left in the desert at home: Tel Aviv keeps its own light and ground", home.desert === 1 && there.key === "fall" && there.desert === 0 && there.sand === 0, JSON.stringify({ home, there }));
+    });
   },
 };
