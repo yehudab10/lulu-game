@@ -318,6 +318,8 @@ function buildSet() {
     const house = cloneWithColors(models.cameos_porch);
     set.add(house);
     const door = findNodes(house, "Door")[0];
+    // (the hall behind the door is a solid box: its front stood in the open doorway and Avigail behind it, seen by nobody. Only its inside is drawn)
+    house.traverse(o => { if (o.isMesh && o.material && o.material.name === "PorchInside") { o.material = set.own(o.material.clone()); o.material.side = THREE.BackSide; o.castShadow = false; } });
     // warm porch light pooling on the doormat
     const lamp = new THREE.PointLight("#FFD27A", 6, 9, 1.6);
     lamp.position.set(1.25, 2.1, 0.6);
@@ -344,6 +346,9 @@ function dressPorch() {
     if (lk) setParts.back.material.color.copy(ctx.atmos.look().bottom);
 }
 
+/** (tests) the visit as the lens has it. */
+export const porchView = () => (porch && porch.her ? { cam: set.camera, her: porch.her.obj, scene: set.scene } : null);
+
 export async function startPorch(opts = {}) {
     if (porch) return;
     porch = { loading: true };
@@ -366,7 +371,7 @@ registerState("cameosPorch", {
         p.lulu.obj.position.set(0.3, 0, 1.75);
         p.lulu.obj.rotation.y = Math.PI;          // facing the door
         p.her = spawnPerson("avigailPerson");
-        p.her.obj.position.set(-0.05, 0, -0.6);   // just inside the doorway
+        p.her.obj.position.set(0.2, 0, -0.6);     // just inside the doorway, clear of Lulu's head
         set.add(p.lulu.obj, p.her.obj);
         if (p.door) p.door.rotation.y = 0;
         set.show();
