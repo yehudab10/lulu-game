@@ -173,6 +173,10 @@ module.exports = {
       await t.frames(30 * 4);
       const s = await sign();
       t.check(`while she's there: JFK International · Terminal 4½ + the drawn plane, green ("${s.text}")`, /JFK International/.test(s.text) && s.svg === 1 && !s.emoji && /\bplace\b/.test(s.cls), s.text + " " + s.cls);
+      // a trip's own line on a small phone sideways: whole, on two lines if it must ("BUBBE'S HOUSE · GOOD S…")
+      await t.page.setViewportSize({ width: 568, height: 320 }); await t.frames(6);
+      const cut = await t.L(`import("./js/hud.js").then(H => ["🏡 BUBBE'S HOUSE · GOOD SHABBOS!", "🏁 PARTY RACE · 2.4 km to the flag"].map(n => { H.placeSign("", -1); H.setSign({ kind: "route", name: n, frac: 0.3, loud: 0 }, 0); const e = document.querySelector("#tripLabel.route .xs-name"); return e ? e.scrollWidth - e.clientWidth : "no sign"; }))`);
+      t.check("568×320: a trip's line on the sign isn't cut off", cut.every(n => n === 0), JSON.stringify(cut));
     });
   },
 };

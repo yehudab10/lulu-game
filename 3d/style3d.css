@@ -151,6 +151,7 @@ html, body {
     transition: opacity .7s ease, transform .7s ease; }
 #tripLabel.room .xs-body { gap: 9px; }
 #tripLabel.room .xs-name { letter-spacing: .03em; white-space: normal; text-align: center; }      /* (a long name takes two lines: "Beis Medrash Gadol Ha…" lost its joke) */
+#tripLabel.route .xs-name { white-space: normal; text-wrap: balance; text-align: center; }      /* (a small phone sideways cut "GOOD SHABBOS!" and "to the flag" off) */
 #tripLabel.room .xs-sub { white-space: normal; text-align: center; font-size: .6em; color: #e8c977; opacity: 1; letter-spacing: .05em; margin-top: 1px; }
 @media (max-aspect-ratio: 1/1) { #tripLabel.room .xs-name { white-space: normal; text-wrap: balance; line-height: 1.12; } #tripLabel.room .xs-sub, #tripLabel .xs-main small { white-space: normal; text-wrap: balance; line-height: 1.25; } }      /* (upright a long line lost its end: "a TV nobody should …", "everything costs mor…") */
 #tripLabel.room .xs-g svg { width: 1.4em; height: 1.4em; --ic-line: #f0d896; }      /* (a brass outline: the icon set's ink line vanishes on the plaque) */

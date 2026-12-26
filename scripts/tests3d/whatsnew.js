@@ -221,6 +221,9 @@ module.exports = {
     await G(`L3.startRun({ mode: "cruise", quick: true })`);
     if (await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "phone: a run starts", 90000)) {
       await t.frames(20);
+      // ("pizza" for "midwood:pizza": the place didn't exist, so the note never had its 📍. Mr. Grubman's house is on the Map only once his story has begun)
+      const lostF = `${JSON.stringify([...new Set(NOTES.map(n => n.where).filter(Boolean))])}.filter(w => w !== "midwood:grubman" && !ctx.pins.get(w))`; await t.until(`(() => { const ctx = __lulu3d.ctx; return (${lostF}).length === 0; })()`, "every place on the Map", 60000); const lost = await G(lostF);
+      t.check("every note's 📍 is a place on the Map", lost.length === 0, lost.join(" "));
       await G(`ctx.phone.openPhone("messages", { pin: "whatsnew" })`);
       const openOk = await t.until(`!!document.querySelector("#lpApp .wn-phone .wn-item")`, "phone: the row opens the list inside the phone", 20000);
       if (openOk) {

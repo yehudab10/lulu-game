@@ -39,6 +39,7 @@ function build(rt) {
     { // (the rope of flags swings in the wind, between its two poles: the lot's one thing that moves)
         const F = new Parts(), rope = d.rope = new THREE.Group(); rope.name = "FlagRope"; rope.position.set(0, 4.1, 7.6); rt.add(rope);
         for (let i = 0; i < 17; i++) { const u = i / 16; F.box(0.44, 0.32, 0.03, -11 + u * 22, -Math.sin(u * Math.PI) * 0.8, 0, ["#E8B93A", "#4E8C96", "#B0503C", "#EDE2C4"][i % 4]); }
+        for (let i = 0; i < 16; i++) { const X0 = -11 + i / 16 * 22, sag = k => 0.17 - Math.sin(k / 16 * Math.PI) * 0.8, dy = sag(i + 1) - sag(i); F.box(Math.hypot(1.375, dy) + 0.02, 0.03, 0.03, X0 + 0.6875, sag(i) + dy / 2, 0, "#4A4440", { rz: Math.atan2(dy, 1.375) }); }    // (the rope itself, pole to pole: without it the flags hung in the air)
         for (const m of F.build(rope, mats())) rt.own(m.geometry); }
     for (const x of [-11, 11]) { A.cyl(0.07, 0.09, 4.3, x, 2.15, 7.6, "#8E9396", 6); A.cyl(0.07, 0.09, 1.1, x, 0.55, -8, "#8E9396", 6); } for (const x of [-11, 11]) A.box(0.06, 1.1, 15.4, x, 0.75, -0.2, "#9FA6A6");
     // the cars that are worse: no wheels, no doors, a tree growing in one

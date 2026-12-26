@@ -68,7 +68,7 @@ export const NOTES = [
       text: "“Nothing to declare” is a walk now, bags and all. Not too fast. Pulled over? Hand it out of the window when they look up." },
     { id: "lock-by-hand", date: "2026-12-24", kind: "small", emoji: "🐈", title: "Who's there? Meow.",
       text: "Try a door in Midwood: it's your hand on the lock now. Listen for the click. If somebody asks who's there, you're a cat." },
-    { id: "till-by-hand", date: "2026-12-24", kind: "small", emoji: "🍕", title: "One hand in the drawer", where: "pizza",
+    { id: "till-by-hand", date: "2026-12-24", kind: "small", emoji: "🍕", title: "One hand in the drawer", where: "midwood:pizza",
       text: "A till is played by hand: fistfuls while he's at the oven, hands off when he looks. How many is up to you. And duck." },
     { id: "bank-played", date: "2026-12-24", kind: "big", emoji: "🏦", title: "Is this line still moving?",
       text: "The bank job happens inside the bank now. Turn the dial, mind the guard's nap, and be nice to the lady who wants forty dollars." },
