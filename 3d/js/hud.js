@@ -1015,11 +1015,14 @@ function dockPrompt(slot) {
     const drive = !hand && pill && b.classList.contains("touch") && !b.classList.contains("onfoot") && innerWidth > innerHeight && st && shownEl(st);
     const col = drive && [...document.querySelectorAll("#tBoost, #tHonk, #tCam, #tBrake")].filter(shownEl).map(e => e.getBoundingClientRect().left);
     if (drive && col.length) {
-        const to = Math.min(...col) - 12, room = to - from;
+        const to = Math.min(...col) - 12;
+        // (GET OUT / BAIL and the gadgets' buttons stand between the stick and there: right of them. A long hint lay behind them, was lifted over them and across her car)
+        const xb = [...document.querySelectorAll("#touchExtra > *")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(r => r.left >= from - 14 && r.right < innerWidth * 0.5).map(r => r.right + 10), after = Math.max(from, ...xb);
+        const lo = to - after >= DOCK_MIN ? after : from, room = to - lo;
         if (room >= DOCK_MIN) {
             pill.style.whiteSpace = "normal"; pill.style.fontSize = ""; pill.style.maxWidth = room + "px";
             if (pill.offsetHeight > 64) pill.style.fontSize = "14px";
-            slot.style.left = Math.round(from + (room - Math.min(room, pill.offsetWidth)) / 2) + "px"; slot.style.right = "auto"; slot.style.transform = "none";
+            slot.style.left = Math.round(lo + (room - Math.min(room, pill.offsetWidth)) / 2) + "px"; slot.style.right = "auto"; slot.style.transform = "none";
             slot.style.bottom = Math.round(Math.max(8, innerHeight - st.getBoundingClientRect().bottom + 4)) + "px";
             slot.dataset.dock = "drive";
             return;

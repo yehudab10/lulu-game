@@ -96,6 +96,7 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 89 | On foot, sideways, thumb buttons: news stood half behind her own words, "−14 medical bill" with its number hidden | at the edge, there are no pedals up there on foot (`style3d.css`; check in `radiobadge`, red before) |
 | 90 | Chez Fabio, sideways: the caption lay across the card's title, with the same words the card says; Avigail's porch showed "\*knock knock knock\*" with the stars | the card says it alone; plain words (`cameos/salon.js`, `cameos/avigail.js`; by eye) |
 | 91 | Drifting (or tailgating) right after a WHEELSPIN: "DRIFT · BLUE" with "a hair too early" still under it | a new name clears the old small line (`moves/common.js`; check in `moves`, red before) |
+| 92 | Driving on a sideways phone, a long hint ("EXIT ONLY…", "Uncle Refael's: get out and walk up…") lay across her car | it stands low, between GET OUT and the buttons (`hud.js`; check in `radiobadge`, red before) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
