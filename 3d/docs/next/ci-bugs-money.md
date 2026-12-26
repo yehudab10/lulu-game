@@ -180,6 +180,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 147. BOOKED! on a short upright phone: Court was cut off (`law/ui.js`; looked at).
 148. **The Controls page told her wrong:** "Look behind" stood under On foot, where it does nothing (it's the wheel's, and Driving didn't have it), with the same button as the row over it; "Map / scrapbook" had a dash for a button on an Xbox or Nintendo pad and the keyboard (`core/screens.js`; check in `lookpass4controls`, red without it). No button does anything else than before.
 149. TV mode on a phone held upright: Settings broke "Graphics" into "Grap / hics" (`style3d.css`; looked at).
+ Test only: `places` ("back out of the court", red now and then for weeks on a busy machine: it told her to leave under an open line, and the press that closed the line came down on the street, at the court's door. No player can leave under a line).
  Test only: `laptopcarry` (its car stood in the wall of the house, where no player can park; it stands at its own place now) and `bubbletail` (measured a line in the middle of its slide when a passer-by spoke that moment; one that stays on another still fails) and `earnplay` (one random play against one: when the first pair doesn't show it, two more pairs are played and all of them count).
 
 ## Looked at, not a bug
@@ -195,8 +196,14 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 - The save grows nowhere without a limit (every list that is only added to was looked up).
 - Two tabs: the newest owns the save, the old one says so.
 
+- "First time here +25" across somebody's words: only the first instant; the words slide clear of it (timed in five rooms).
+- The empty blue picture at a party race's countdown: the road waits for its last shaders, only while the count is up (the slower the machine, the longer).
+
 ## Open / for others
 - `coach/index.js › gossip` asks `ctx.homes.safes.lead`, which nobody ever wrote: the gossip on the coach never names a real house. Nothing breaks.
+
+- Left alone: shops sell chametz food on the middle days of Pesach; a few lamp posts, the Jerusalem tram stop's glass, a menu board and the bunker lot's scopes can still be walked through.
+- Pictures: the tests that take them, on a phone upright and on its side, except 60 I never ran for pictures (mostly cameras, leaks, looks at one thing). 44 of them also at 667x375 and 20 at 360x640; the others not at those two sizes.
 
 ## Every feature
 "reload" = went through the reload sweep; "taps" = played by hand with real taps; "read" = code only so far.
