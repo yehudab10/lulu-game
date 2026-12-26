@@ -51,7 +51,7 @@ function partyChatter(inParty) {
     if (inParty && (s.chatter || "normal") === "normal") { s.chatter = "quiet"; s.chatterAuto = true; saveSoon(); }
     else if (!inParty && s.chatterAuto) { if (s.chatter === "quiet") s.chatter = "normal"; delete s.chatterAuto; saveSoon(); }
 }
-on("party:status", e => partyChatter(!!(e && e.want)));
+on("party:status", e => { if (e && e.want !== undefined) partyChatter(e.want); });      // (a line that comes or goes says { connected } only: she was "quiet" with friends for the half second before it stood)
 on("boot", () => partyChatter(party()));                    // (a save from inside a party: put it back)
 on("settings", e => { if (e && e.id === "chatter") { delete S().chatterAuto; saveSoon(); } });   // the player chose: theirs now
 

@@ -96,8 +96,21 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 89 | Two friends run from the police and split up: with a shaky line the cops never picked one of them, and the one who was out of sight didn't get away | the count towards the split began again with every blink (`law/crew.js › hostTick`) | `partners` played with a line that drops every 11 s: 0 of 3, then 2 of 2 |
 | 90 | Dr. Lulu with a friend in her chair: "She left!" at every blink of the line, and there she sat | not hearing for half a second was leaving; now 4 s, as for the other two (`drlulu/pal.js`) | read; `drluluhands` green |
 | 91 | **Made by #79:** a warp to a friend in a town that stands at no real exit (only tests make those) left her on the road | the check asked for "not the same exit", now for "the same exit, whole laps apart" (`openworld/index.js › lapsOff`) | `drluluhands` (0 of 3, then 4 of 4) |
+| 92 | A job for two: the driver's line blinks once, and whoever rides along is paid nothing more until the job ends | "the group was left" was read out of every `party:status` without `want`, and a line that goes or comes back says only `connected` (`hustle/together.js`) | `friendsjobs` with the leader's line dropping every 11 s (5 red, then green) |
+| 93 | The leader's line blinks: the open "job for two" offer is gone for everybody, and joining it did nothing | the same mistake (`friends/missions.js`); an offer of somebody who doesn't lead any more is dropped | `missionsagain` (red, then green) |
+| 94 | A ➕ asked for in the group was forgotten when the line blinked | the same mistake (`friends/index.js`) | `missionsagain` (red, then green) |
+| 95 | With friends Lulu's chatter should be "quiet"; it was back on "normal" half a second after joining, always | the same mistake (`calm/index.js`) | `missionsagain` (red, then green) |
+| 96 | Partners in crime: my partner's line blinks and the police "lose" me though they still see her; the two were then never split | what she last said was thrown away at once, not after the six seconds meant (`law/crew.js › statusOf`) | `partners` with the leader's line dropping every 11 s (red 3 of 3, then green 2 of 2) |
+| 97 | The leader's line is gone for a moment, another one leads: the open offer for a job for two was gone, joining did nothing | whoever leads next knew nothing of it; she goes on with it now (`friends/missions.js`) | `missionsagain` (red, then green) |
+| 98 | The bank job, still gathering: the leader's line blinks and everybody is thrown out ("… called it off"), while she still counts them in | the state of the gathering was not kept for a moment, only that of the job itself (`heist/crew.js › memberTick`) | `bankcrew` (red, then green) |
+| 99 | The bank job: "I'm in" said while nothing reached the leader: she waited in a crew that never heard of her | said once, never again; it is repeated until she is in, as everything else there (`heist/crew.js › again`) | `bankcrew` (red, then green) |
+| 100 | Along on a friend's yacht: the captain's line blinks and the friend is put off the ship's wheel, the ship is gone, a moment later both are back | her ship was dropped at once instead of after eight seconds (`yacht/friends.js › shipOfFriend`) | `yachtpals` (red, then green) |
+| 101 | A guest at a friend's evening for Lou: her line is away for a second and a half and the evening is over for the guest | eight seconds for a line that blinks, as elsewhere (`latelulu/rooms.js › visitor`) | `latefriends` |
 
 ## Tests
+
+- 26-12, 18:08–19:22: the leader's line dropping every 11 s in 77 files with two or three players (before only the guests' line did). It found #92–#101. Reds left over were the test's own press or measurement falling into a drop.
+- The shared clock through 8 changes of leader: never more than 5 ms apart.
 
 26-12, 12:35 to 14:30 UTC, on 25828ba9: **every test with two or more players (169 files; `space` left out)**, four side by side. Red: `careersshare` (the child kneels on the rug since today,
 the test asked for the old height: fixed), and `multiplayer`, `partyplus`, `partyfoot`, `subwayfriends`, `tillfriend`, green on their own (a loaded machine; `partyplus` counts street props that are
@@ -105,6 +118,11 @@ dealt at random). `perf` ran out of time and says nothing about playing. Before 
 (its prize came from a game that was called off, #67): both corrected. 14 of them again with the second phone's clock three hours fast: green.
 
 ## Suspicions, not a bug or not reproduced
+
+- **`vanishpair`** was red 3 of 18 times on a busy machine (26-12, evening): the second time she is asked, the answer on the controller doesn't close the box within 8 s. Not seen again in 12 runs that print what stands there. 3 of 3 green on f7e46b37. Cause not known.
+- **Games with friends, "call it off"** pressed in the half second in which the lead passes from one to the other does nothing; a second press works. Not changed.
+- **A one-off message** (`party.broadcast`) said while a friend's line is silent but not yet closed is lost for her. Most features say theirs again; a general repeat in `party/net.js` was not made: somebody who reloads could hear an old one a second time.
+
 - Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.
 - My random players once showed one friend a whole lap (15,106 m) off from the other two, in Midwood. Not seen again in 25 minutes of the same steps; the random players now print the numbers.
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
@@ -160,7 +178,7 @@ dealt at random). `perf` ran out of time and says nothing about playing. Before 
 | computer | its own test played with a friend in the group, 26-12: same as alone |
 | coney | its own test played with a friend in the group, 26-12: same as alone |
 | coneypark | its own test played with a friend in the group, 26-12: same as alone |
-| connect | |
+| connect | its own test played with a friend in the group, 26-12: same; the page 🤝 "Who knows you" was empty in the group (alone it is full): its doors and favours rest in a group on purpose (`connect/door.js › live`), whether the page should too is not looked into |
 | corporate | its own test played with a friend in the group, 26-12: same as alone |
 | crime | its own test played with a friend in the group, 26-12: same |
 | deadsea | its own test played with a friend in the group, 26-12: same as alone |
@@ -170,7 +188,7 @@ dealt at random). `perf` ran out of time and says nothing about playing. Before 
 | dinner | its own test played with a friend in the group, 26-12: same as alone |
 | dmv | its own test played with a friend in the group, 26-12: rests (list above) |
 | drlulu | its own test played with a friend in the group, 26-12: same as alone |
-| dualsense | |
+| dualsense | not played: needs the real controller; read: nothing in it knows about the group |
 | earn | its own test played with a friend in the group, 26-12: same as alone |
 | estate | its own test played with a friend in the group, 26-12: same as alone |
 | evil | its own test played with a friend in the group, 26-12: same as alone |
@@ -182,28 +200,28 @@ dealt at random). `perf` ran out of time and says nothing about playing. Before 
 | feel | its own test played with a friend in the group, 26-12: same as alone |
 | finance | the desk in the bank with a friend there; #25 |
 | foot | its own test played with a friend in the group, 26-12: same (the road trip ends when a group opens) |
-| fresh | |
+| fresh | not played in a group: only a check on ▶ PLAY, before any group; read |
 | friends | 2–3 pages 12-25: list, join, jobs for two, blocks, a first-time player by link; #11, #19, #34–36 |
 | fuel | its own test played with a friend in the group, 26-12: same as alone |
 | gala | its own test played with a friend in the group, 26-12: same as alone |
 | gallery | its own test played with a friend in the group, 26-12: same as alone |
 | garage | its own test played with a friend in the group, 26-12: same as alone |
 | gone | its own test played with a friend in the group, 26-12: same as alone |
-| goodfor | |
+| goodfor | its places (test places2) played with a friend in the group, 26-12: same as alone |
 | guys | its own test played with a friend in the group, 26-12: same as alone |
 | hands | read 12-25 (join, let go, leaving a group); its two-page test; one small leftover cleared; its own test played with a friend in the group, 26-12: same as alone |
 | heist | read: the crew's job, a robbery together; tests bankcrew, partyheist; #12; its own test played with a friend in the group, 26-12: with friends it's the crew's job, on purpose |
 | highlife | its own test played with a friend in the group, 26-12: same as alone |
 | highwaylook | its own test played with a friend in the group, 26-12: same as alone |
 | homes | its own test played with a friend in the group, 26-12: same as alone; no e-bikes in a group (written down) |
-| horizon | |
+| horizon | read: the hills follow each player's own camera, nothing shared |
 | hotel | its own test played with a friend in the group, 26-12: same as alone, but for night and weather (a group shares one sky, on purpose) |
 | houseitems | its own test played with a friend in the group, 26-12: same as alone |
 | hungry | its own test played with a friend in the group, 26-12: dinner is offered to the friend first, on purpose |
 | hustle | read: jobs for two; #33; its own test played with a friend in the group, 26-12: same as alone |
 | ilbeach | its own test played with a friend in the group, 26-12: same as alone |
 | ilhotel | its own test played with a friend in the group, 26-12: same as alone |
-| ilstreet | |
+| ilstreet | ilfalafel, ilshops, ilsnow, ilround played with a friend in the group, 26-12: same as alone; ilsnowfriends with the line dropping: green |
 | iltrouble | its own test played with a friend in the group, 26-12: same as alone |
 | impound | its own test played with a friend in the group, 26-12: same as alone |
 | install | its own test played with a friend in the group, 26-12: same as alone |
@@ -269,7 +287,7 @@ dealt at random). `perf` ran out of time and says nothing about playing. Before 
 | route | its own test played with a friend in the group, 26-12: same as alone |
 | ruckus | its own test played with a friend in the group, 26-12: rests on purpose (list above) |
 | scandal | its own test played with a friend in the group, 26-12: same; no talk of it |
-| seasons | |
+| seasons | its own test played with a friend in the group, 26-12: only the written rule differs (no music van in a group) |
 | secretary | its own test played with a friend in the group, 26-12: same; no talk of it |
 | secrets | its own test played with a friend in the group, 26-12: same; no talk of it |
 | sem | its own test played with a friend in the group, 26-12: same as alone |

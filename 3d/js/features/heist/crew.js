@@ -109,6 +109,7 @@ function gone(L, u, how = "gone") {
 /** What the leader hasn't heard from me yet, again (a word can get lost with the line). */
 function again(j, m, dt) {
     if (m.leader === me()) return; m.againT = (m.againT || 0) - dt; if (m.againT > 0) return; m.againT = 2; const i = j.crew.indexOf(me());
+    if (j.ph === "meet" && j.open && i < 0 && j.crew.length < 4) ctx.party.broadcast("hjin", m.leader, m.id);          // ("I'm in" too: said once while the leader's line was gone, she waited in a crew that never heard of her)
     if (m.did) for (const x of Object.keys(m.did)) if (x === "vault" ? !j.opened && !j.res[i] : j.ph === "inside" && !j.done.includes(x) && j.roles[i] === x) ctx.party.broadcast("hjd", m.leader, m.id, x);
     if (m.result && j.ph === "getaway" && i >= 0 && !["ok", "busted"].includes(j.res[i])) ctx.party.broadcast("hjx", m.leader, m.id, m.result);
 }
@@ -156,7 +157,7 @@ export async function vaultAct(rt) {
         if (why) { await rt.say("Lulu", why, { emoji: "⏳" }); return; }
         if (j.crew.length >= 4) { await rt.say("Lulu", "Four's a crew. Five's a parade.", { emoji: "🙅‍♀️" }); return; }
         ctx.party.broadcast("hjin", on.leader, j.id);
-        C.mine = { leader: on.leader, id: j.id, role: "", ph: "meet", result: "", chased: false };
+        C.mine = { leader: on.leader, id: j.id, role: "", ph: "meet", result: "", chased: false, againT: 2 };
         sfx.pop();
         return;
     }
@@ -410,7 +411,8 @@ function memberTick(dt) {
         a = b ? b.a : here && p.x && Array.isArray(p.x.hj) ? p.x.hj : null;
         if (a) m.lostT = 0;
         else {          // the leader's line, or mine: the last state everybody has goes on
-            const l = m.last && parse(m.last); m.lostT = (m.lostT || 0) + dt; if (!l || l.ph === "meet" || l.ph === "done" || m.lostT > (myLine(l.crew) ? HOLD : 25)) { off(`${m.leader === me() ? "" : name(m.leader)} called it off`); return; }
+            const l = m.last && parse(m.last); m.lostT = (m.lostT || 0) + dt; const meet = !l || l.ph === "meet"; if (meet && m.lostT < 8) return;          // (still gathering, and her line blinks: everybody was thrown out at once, and she went on counting them in)
+            if (meet || l.ph === "done" || m.lostT > (myLine(l.crew) ? HOLD : 25)) { off(`${m.leader === me() ? "" : name(m.leader)} called it off`); return; }
             if (m.lostT > LOST && !myLine(l.crew)) { const next = l.crew.find((u, i) => u !== m.leader && !["left", "gone"].includes(l.res[i]) && (u === me() || fresh(ctx.party.peer(u)))); if (next === me()) takeOver(m, l); }
             a = m.leader === me() ? pubArr() : m.last;
         }

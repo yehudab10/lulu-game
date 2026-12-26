@@ -95,5 +95,6 @@ setInterval(() => {
         else if (Date.now() - T.endAt > 2500) { T.over.add(hc[0]); T.got.set(hc[0], T.got.get(hc[0]) || 0); keep(); }      // (the pay of a job can come a moment after its end)
     } else if (T.was && q && q.x) { T.was = ""; T.driver = null; T.endAt = 0; H.toast("The job is over. Nice teamwork!", "", { prio: 1 }); }
 }, 500);
-on("party:status", e => { if (!(e && e.want)) { clear(); ctx.party.setX("hc", null); } });
+// (left, or into another group. Not a line that blinks: that says { connected } only, and took the crew off the driver's job: nobody was paid a share any more)
+on("party:status", e => { if (e && e.want !== undefined) { clear(); ctx.party.setX("hc", null); } });
 export const togetherDebug = () => ({ why, crew: T.crew, key: T.key, total: T.total, driver: T.driver, got: [...T.got] });

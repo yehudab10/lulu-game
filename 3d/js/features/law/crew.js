@@ -100,7 +100,8 @@ export function myCrew() {
 function statusOf(uid) {
     if (uid === me()) return mine();
     const p = P().peer(uid);
-    const a = p && P().fresh(p, 6000) && p.x && Array.isArray(p.x.pz) ? p.x.pz : null;
+    // (what she last said counts for six seconds, also when her line blinks: with nothing at once the cops "lost" me the moment my partner's phone lost its signal, though they still saw her)
+    const a = p && (P().fresh(p, 6000) || performance.now() - p.lastRecv < 6000) && p.x && Array.isArray(p.x.pz) ? p.x.pz : null;
     if (!a || a.length < 6 || !a.every(Number.isFinite)) return null;
     return { n: a[0] | 0, heat: Math.max(0, Math.min(5, a[1] | 0)), f: a[2] | 0, ev: Math.max(0, Math.min(100, a[3] | 0)) / 100, x: a[4] / 10, z: a[5] / 10,
         v: Math.max(0, Math.min(3, a[6] | 0)), bail: Math.max(0, Math.min(99999, a[7] | 0)), zone: typeof p.x.z === "string" ? p.x.z : "",
