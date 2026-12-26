@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const RAW = typeof location !== "undefined" && new URLSearchParams(location.search).get("sift") === "0";      // (?sift=0: everything, to compare)
 import { watch } from "../town/detail.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 
 const _c = new THREE.Color();
 /** 🙈 The triangles nobody can ever see, taken out of a piece without an index (ci/polish-away: they were a third of Israel's).
@@ -56,6 +57,9 @@ function placed({ p, n }, sx, sy, sz, rx, rz, ry, x, y, z) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(Q, 3)); return g;
 }
+/** A tree or a thin pole (what a Parts call gave back): cut away while it stands between the lens and her, like every tree and pole at home
+ *  (core/seethrough.js) — a fig tree on Rothschild hid the whole of her. Only for the `solid` paint below. */
+export function thin(...gs) { for (const g of gs) { const c = g.attributes.color; if (c) for (let i = 0; i < c.count; i++) c.setX(i, c.getX(i) + LEAF_FLAG); } }
 export class Parts {
     constructor() { this.lists = {}; this.tris = 0; }
     /** Add geometry g (already placed) in colour `hex` to list `look`. */
@@ -153,7 +157,7 @@ let MATS = null;
 export function mats() {
     if (MATS) return MATS;
     MATS = {
-        solid: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
+        solid: seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })),
         shiny: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.2 }),
         glow: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: new THREE.Color("#FFE0A0"), emissiveIntensity: 0.35 }),
     };

@@ -6,7 +6,7 @@ import { ctx, on } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { Merger } from "../town/kit.js";
-import { Parts, person, mats, glow, nightK, Boards, tile, seeded } from "./kit.js";
+import { Parts, person, thin, mats, glow, nightK, Boards, tile, seeded } from "./kit.js";
 import { WALK, SAND, SEA, PIER, STATION, ORIGIN, PLOTS, onSandLot, toWorld, toLocal } from "./layout.js";
 import { C, addPiece, solid, farOff, here, winter, tier, hour, herLocal } from "./index.js";
 import { SEA_SAY } from "./data.js";
@@ -25,7 +25,7 @@ const SUMMER = ["#FFFFFF", "#FFEB3B", "#4FC3F7", "#F48FB1", "#81C784", "#FF8A65"
 export function dressed(P, x, z, h, o = {}) { const n = o.seed || 1, w = winter(); person(P, x, z, h, Object.assign({ top: w ? COATS[n % COATS.length] : SUMMER[n % SUMMER.length], hat: w || n % 3 === 0 ? HATS[n % HATS.length] : null, skirt: n % 2 === 0, bottom: "#263238" }, o)); }
 
 const inGap = (x, pad = 0) => WALK.steps.some(([a, b]) => x > a - pad && x < b + pad);
-function wallLine(x0, z0, x1, z1, r = 0.5) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / (r * 1.6))); for (let i = 0; i <= n; i++) solid(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, r); }
+function wallLine(x0, z0, x1, z1, r = 0.5, tall = false) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / (r * 1.6))); for (let i = 0; i <= n; i++) solid(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, r, "wall", tall); }
 
 function build(root) {
     const M = S.M = mats(), P = new Parts(), R = seeded(50), w = winter(), low = tier() === "low";
@@ -106,7 +106,7 @@ function build(root) {
     const BULB = ["#FFE082", "#FF8A80", "#80D8FF", "#B9F6CA", "#FFE082"];
     const string = (x0, y0, z0, x1, y1, z1, sag, cnt) => { for (let i = 1; i < cnt; i++) { const u = i / cnt, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * sag; P.sphere(0.085, x0 + (x1 - x0) * u, y, z0 + (z1 - z0) * u, BULB[i % 5], { look: "bulb", seg: 5 }); }
         const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map(u => new THREE.Vector3(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * sag + 0.07, z0 + (z1 - z0) * u))), 8, 0.018, 3); P.add(g, "#37474F"); };
-    const pole = (x, z, h, col = "#1565C0") => { P.cyl(0.09, 0.13, h, x, h / 2, z, "#ECEFF1", 7); P.sphere(0.2, x, h + 0.1, z, col, { seg: 7 }); S.lamps.push({ x: ORIGIN.x + x, y: h + 0.1, z: ORIGIN.z + z, r: 7, k: 0.42, glow: 0 }); solid(x, z, 0.2, "post"); };
+    const pole = (x, z, h, col = "#1565C0") => { thin(P.cyl(0.09, 0.13, h, x, h / 2, z, "#ECEFF1", 7)); P.sphere(0.2, x, h + 0.1, z, col, { seg: 7 }); S.lamps.push({ x: ORIGIN.x + x, y: h + 0.1, z: ORIGIN.z + z, r: 7, k: 0.42, glow: 0 }); solid(x, z, 0.2, "post"); };
     for (let z = 16; z <= 76; z += 12) { for (const s of [-1, 1]) pole(s * 6.2, z, 5.4, s > 0 ? "#C62828" : "#1565C0"); string(-6.2, 5.3, z, 6.2, 5.3, z, 0.7, low ? 8 : 14); }
     let px = null;
     for (let x = WALK.x0 + 4; x < WALK.x1; x += 20) { if (Math.abs(x) < 7) continue; pole(x, WALK.z0 + 0.5, 5.0, bi++ % 2 ? "#C62828" : "#F9A825"); if (px != null && x - px < 21) string(px, 4.9, WALK.z0 + 0.5, x, 4.9, WALK.z0 + 0.5, 0.8, low ? 8 : 16); px = x; }
@@ -202,7 +202,7 @@ function terminal(P, Bd, root) {
     P.box(w - 4, 0.9, z1 - z0 - 8, 0, 7.0, cz - 2, "#8C867C");
     for (const hz of [-26, -38, -50]) { for (let k = 0; k < 7; k++) { const an = Math.PI * (k + 0.5) / 7; const g = new THREE.BoxGeometry(w - 6, 0.14, 2.8); g.rotateX(-(Math.PI / 2 - an)); g.translate(0, 11.8 + Math.sin(an) * 2.3, hz + Math.cos(an) * 5.8); P.add(g, k % 2 ? "#9FC3CC" : "#8BB3BE", "shiny"); } for (let x = -40; x <= 40; x += 10) for (const s of [-5.6, 5.6]) P.box(0.3, 4.6, 0.3, x, 9.6, hz + s, ST); }
     if (models.town_mw_train) { const m = new Merger(1e6); for (let k = 0; k < 4; k++) m.add(models.town_mw_train, new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition((k - 1.5) * 15.2, 7.45, -21.5), { Bullet: "#FCCC0A" }); const T = ctx.town && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T; const MM = T && T.mats; try { for (const mesh of m.build(MM || C.trainMats)) { mesh.matrixAutoUpdate = false; mesh.name = "Coney_train"; root.add(mesh); farOff(mesh, 0, -20, 95); } } catch (e) { console.warn("[coney] the train up top", e); } }
-    wallLine(x0, F + 0.1, x1, F + 0.1, 0.7);
+    wallLine(x0, F + 0.1, x1, F + 0.1, 0.7, true);
 }
 const _o = new THREE.Object3D(), _q = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1);
 function hands() {
