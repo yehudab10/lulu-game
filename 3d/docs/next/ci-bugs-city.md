@@ -50,7 +50,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - Speech bubbles of two passers-by can lie on each other for a second on a busy sidewalk (plaza, boardwalk).
 - Midwood walked at 180 random spots of its streets on a phone held upright: the camera never sat behind a wall (the back yards behind the houses can't be walked into).
 - A table at a family's supper sometimes shows a slab of floor over it in the test machine's software graphics (a corner of the floor exactly level with the lens). Real graphics chips cut that off cleanly; nobody can know from here without a phone.
-- How 24, 25, 28 and 30 were found: in ~97 rooms, on low and on high pictures, a ray down from everybody's hips and feet (is there a seat, a floor; is somebody inside a thing), the same for 1,240 people on the streets of five towns (nothing), every seat she can take, and 85 conversations looked at through the lens on an upright phone (can both be seen).
+- How 24, 25, 28 and 30 were found: in ~97 rooms, on low and on high pictures, a ray down from everybody's hips and feet (is there a seat, a floor; is somebody inside a thing), the same for the people met at up to 60 spots each on the streets of Midwood, Lakewood, Coney and Manhattan (nothing), every seat she can take, and 85 conversations looked at through the lens on an upright phone (can both be seen).
 - Reloading the page in the middle of a feature: 45 moments in 22 stories. No coin lost or paid twice, she walks again each time.
 - Prices on answers against what leaves or enters her wallet: 80 stories so far, every price was the price.
 - Not a bug: "home" out of the private jet leads to Israel when she really is in Israel.
