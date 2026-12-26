@@ -266,5 +266,5 @@ export async function exam(rt, r, o = null) {
     if (pass && !K.force.exam) await rt.say(`📝 ${r.examName}`, L2.pass, EX("🎓"));
     return pass;
 }
-export const deskDebug = { business, licence, ledger };
+export const deskDebug = { rung: () => rungNow(), connected: () => connected(), business, licence, ledger };
 export { business };

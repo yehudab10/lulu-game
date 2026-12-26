@@ -176,10 +176,11 @@ export const GAMES = {
         tick(g, t, mem) {
             if (!mem.includes(g.it)) {                       // the holder left: it jumps to whoever's next
                 const c = crew(g, mem);
-                if (c.length < 1) return true;
+                if (c.length < 2) { g.held[g.it] = (g.held[g.it] || 0) + Math.max(0, Math.round(t - g.since)); g.loser = g.it; return true; }          // (nobody left to pass it to: it left with them)
                 Object.assign(g, { it: c[g.itN % c.length], itN: g.itN + 1, since: Math.round(t), guard: Math.round(t + 2200), by: null });
                 return "changed";
             }
+            if (t < g.fuse && crew(g, mem).length < 2) { g.held[g.it] = (g.held[g.it] || 0) + Math.max(0, Math.round(t - g.since)); return true; }   // (all alone in it, told to bump somebody, until the clock ran out)
             if (t < g.fuse) return false;
             g.held[g.it] = (g.held[g.it] || 0) + Math.round(g.fuse - g.since);
             g.loser = g.it;
@@ -214,6 +215,7 @@ export const GAMES = {
         },
         winners(g) { const r = GAMES.kugel.rows(g); return r.length ? [r[0].uid] : []; },
         title(g, me, rows, X) {
+            if (!g.loser) return "🥘 Everybody else left. The kugel is yours!";
             if (g.loser === me) return "🥘💥 The kugel blew up in YOUR car!";
             return `🥘💥 KABOOM — ${esc(X.name(g.loser))} was holding it!`;
         },

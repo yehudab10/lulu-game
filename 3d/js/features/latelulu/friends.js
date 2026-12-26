@@ -35,7 +35,7 @@ export const come = o => { EV.guest = o; EV.inst = o.uid; }, leave = () => { EV.
 /** She kept a straight face at speech i: Lou hears about it. */
 export const keptFace = i => { if (EV.guest) try { ctx.party.broadcast("ltk", EV.guest.uid, i); } catch (e) { /* not connected */ } };
 on("party:bc", ({ p, k, a }) => { if (k === "ltk" && p && Array.isArray(a) && party() && a[0] === ctx.party.uid && Number.isInteger(a[1]) && others().includes(p.uid)) EV.kept.add(a[1]); });
-on("party:status", e => { if (e && e.want === false) { EV.sent = ""; if (!EV.guest) EV.inst = null; } });
+on("party:status", e => { if (e && e.want === false) { EV.sent = ""; ctx.party.setX("le", null); if (!EV.guest) EV.inst = null; } });
 on("boot", () => {
     try { if (ctx.together && ctx.together.addShared) ctx.together.addShared(EVENING, () => (EV.inst == null ? null : String(EV.inst))); } catch (e) { console.warn("[late] shared", e); }
     try { if (ctx.group && ctx.group.invitable) ctx.group.invitable({ id: "late.evening", icon: "🎤", title: "An evening for Lulu", blurb: "Sit in the back with Lou. Don't laugh. There's kugel.", max: 4, canStart: () => (ctx.late.debug.street.tonight() ? (ctx.town && ctx.town.active && ctx.town.id === "midwood" ? "" : "The evening's at the Avenue M Ballroom in Midwood. Go there first.") : "Nobody's having an evening for you tonight."),

@@ -33,7 +33,7 @@ const TABS = [["try", "Try"], ["steps", "Steps"], ["pip", "Pip"], ["book", "Book
 
 css("appsws", `
 .pa.pw { flex-shrink: 0; }          /* (as tall as what is in it: the tabs can only stay put inside their own box) */
-.pw-tabs { display: flex; gap: 5px; flex: none; order: -3; position: sticky; top: -7px; z-index: 3; margin: -7px -4px 0; padding: 7px 4px 6px; background: #FFF8EE; }          /* (the tabs stay put while a long page scrolls) */
+.pw-tabs { display: flex; gap: 5px; flex: none; order: -3; position: sticky; top: -7px; z-index: 3; margin: -7px -4px 0; padding: 7px 4px 6px; background: #FFF8EE; box-shadow: 0 -14px 0 #FFF8EE; }          /* (…and nothing peeks out above them: the page's own top padding is taller than 7) */          /* (the tabs stay put while a long page scrolls) */
 .lphone .btn.pw-tab { flex: 1; min-width: 0; min-height: 38px; padding: 4px 2px; border-radius: 13px; font-size: 13.5px; background: rgba(43, 27, 46, .07); color: var(--ink); box-shadow: none; }
 .lphone .btn.pw-tab.on { background: var(--pc, #2FA6A0); color: #fff; }
 .lphone .btn.pw-tab.focus { transform: none; box-shadow: 0 0 0 3px var(--pc, #2FA6A0); }

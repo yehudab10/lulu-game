@@ -163,6 +163,7 @@ module.exports = {
       await t.L(`(() => { const b = [...document.querySelectorAll("#lpApp [data-book]")].find(x => /world\\.fuel/.test(x.textContent)); b.click(); return true; })()`); await t.frames(2);
       t.check("a row opens: what it gives, that she is asked first, and an example to copy", /Gives: list of/.test(await q("#lpApp") || "") && /for each s in/.test(await q("#lpApp .pw-eg") || "") && await count(`#lpApp [data-do="egcopy"]`) === 1);
       t.check("the tabs stay in view however far a long page is scrolled", await t.L(`(() => { const sc = document.getElementById("lpApp"), tb = document.querySelector("#lpApp .pw-tabs"); sc.scrollTop = 99999; const a = sc.getBoundingClientRect(), b = tb.getBoundingClientRect(); return sc.scrollTop > 500 && b.top >= a.top - 12 && b.bottom <= a.top + 70; })()`));
+      t.check("…and no scrolled text peeks out above them", await t.L(`(() => { const sc = document.getElementById("lpApp").getBoundingClientRect(), tb = document.querySelector("#lpApp .pw-tabs"), up = tb.getBoundingClientRect().top - sc.top, sh = getComputedStyle(tb).boxShadow.match(/-?\\d+px/g) || []; return up <= 0 || -parseFloat(sh[1] || 0) >= up; })()`));
       await t.shot("book");
     });
 

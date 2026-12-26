@@ -95,9 +95,11 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
     await cdp.send("Page.enable");
     cdp.on("Page.frameRequestedNavigation", e => navs.push({ why: e.reason, url: e.url, disposition: e.disposition }));
   } catch (e) { /* no CDP: nothing recorded */ }
-  let loads = 0;
+  let loads = 0, at = "";
+  const bare = u => String(u).split(/[?&]/).filter(x => !/^(party|with)=/.test(x)).join("&");
   page.on("framenavigated", f => {
     if (f !== page.mainFrame()) return;
+    const was = at; at = f.url(); if (loads && was !== at && bare(was) === bare(at)) return;          // (no new page: she left the group, and its link goes out of the address — party/index.js › dropLink)
     if (++loads > 1) errors.push(`page navigated on its own (#${loads}): ${f.url()} — Chrome's reason: ${JSON.stringify(navs.slice(-2))}`);
   });
   const base = t.page.url().split("/3d/")[0];
