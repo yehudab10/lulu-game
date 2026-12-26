@@ -30,7 +30,7 @@ export function decodeShelf(str) {
 }
 /** Publish hers (only what changed). */
 export function publish() {
-    if (!party() || !S) { SHOP_PARTY.cache = []; return; }
+    if (!party() || !S) { SHOP_PARTY.cache = []; if (!party()) SHOP_PARTY.sent = ""; return; }          // (the next group hasn't heard of her shops)
     const mine = Object.entries(S.shops).map(([id, s]) => `${id.slice(5)}|${s.kind}|${encodeShelf(s.shelf)}`).slice(0, 6);
     const key = mine.join(";");
     if (key !== SHOP_PARTY.sent) { SHOP_PARTY.sent = key; try { ctx.party.setX("ps", mine.length ? mine : null); } catch (e) { /* not connected */ } }

@@ -83,6 +83,7 @@ registerState("dinaHome", {
         Home.t = 0; Home.msgT = 0; Home.walkTo = null; Home.ptrDown = false; Home.ptrHover = null;
         cam.snap = true;
         L.show();
+        L.pauseButton();            // (as in her run and her cookie game: on a phone nothing here could pause or leave, and the door is off the picture)
         input.stick2d = true;
         document.body.classList.add("dina-room");
         A.setMusic("../dina.mp3");

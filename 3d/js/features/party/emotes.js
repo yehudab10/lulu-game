@@ -57,7 +57,8 @@ function comboOf(a, b) {
 }
 
 // ── me ────────────────────────────────────────────────────────────────────
-const ME = { i: -1, t: 0, dur: 0, seq: 0, at: -1e9, local: false, bubble: null, combos: new Map(), greet: new Map(), greetT: 0, waveT: 0 };
+const ME = { i: -1, t: 0, dur: 0, seq: Math.floor(Math.random() * 100),          // (never from 0: after a reload the first gesture had the number friends had heard already, and they saw nothing)
+    at: -1e9, local: false, bubble: null, combos: new Map(), greet: new Map(), greetT: 0, waveT: 0 };
 const party = () => !!N.want;
 const onFootNow = () => ctx.state === "footRun" && !!ctx.foot && ctx.foot.active && ctx.foot.phase === "walk" && !!ctx.foot.person;
 /** Online in the world (EVERYONE) with other players around, no party: strangers see her gestures too (one emote system). */

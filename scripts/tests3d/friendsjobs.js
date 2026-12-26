@@ -102,6 +102,7 @@ async function body(t, pages) {
   await B.frames(60);
   t.check("shares are counted once (no repeats from the running total)", (await B.game(COINS)) === b0 + 20, String(await B.game(COINS)));
   t.check("the driver's wallet didn't move (the job's own pay line adds her share)", (await A.game(COINS)) === a0);
+  t.check("the one who rode along left the group: nobody's half goes missing, the driver has it all", await A.L(`import("./js/features/hustle/together.js").then(m => m.payCrew({ crew: [__lulu3d.ctx.party.uid, "zzzzzzzz"], crewKey: m.togetherDebug().key }, 31))`) === 31);
   // ── a solo job pays in full ──
   t.check("solo (no crew) payCrew → the whole pay", await A.L(`import("./js/features/hustle/together.js").then(m => m.payCrew({ def: { id: "cab" } }, 31))`) === 31);
   // ── the job ends → shift over; no more shares ──

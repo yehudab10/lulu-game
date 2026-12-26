@@ -45,6 +45,8 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 26. **The ❚❚ that stands in for the phone in a scene** had its bars in the corner of the circle. Check: `unstuck`.
 27. **Messages at the top were cut after two lines** on an upright phone ("Don't lose t…") unless their author had marked them. All may use four now.
 28. Words: "The The Kugel" in the computer store, "I know a Avrum", the gym's signs could run past their edge.
+29. **No stick and no pedals on a phone**: the title screen (or anything else that ends the room) in the middle of an arcade game, or of the mini cabinet at home, left the machine's look on the page, which hides them; only a reload brought them back. Check: `arcade`.
+30. **The game stood still behind nothing** ("💡 Put something here nobody's tried", an empty lot, 📱): when she could start none of the ideas the card had drawn (no coins, a day of rest), it had no idea to show, threw, and left the game paused with no card and no button. It always has a sentence now, and a card that can't be drawn lets go. The title screen from under it (and from under the ad studio) no longer leaves it "open" for good. Check: `bigidea`.
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

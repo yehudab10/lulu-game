@@ -21,7 +21,7 @@ import * as UI from "./ui.js";
 import { PROSECUTOR_LINES, JUDGE_INTROS, OBJECTIONS, JUDGE_SUSTAIN, JUDGE_OVERRULE, COURT_REACTS, COURT_GALLERY_GUESTS,
     AVIGAIL_FRIEND_LINES, AVIGAIL_FRIEND_EVENT, COURT_EVENTS, COURT_MISTRIAL, DEFENSE_POOL, SPEAKERS } from "./data.js";
 import { S, bump, rand, pick, clamp, bountyFor, worstCharge, chargeWeight, courtLineFor, courtDramaTier, pleaFineFor, bribeCostFor, deliberate, chargeCoins, levyCoins,
-    lawyerChargeArgument, clearWanted, clearLockup, patchLockup, sentenceDays, stat } from "./rules.js";
+    lawyerChargeArgument, addWanted, clearWanted, clearLockup, patchLockup, sentenceDays, stat } from "./rules.js";
 import { Shot, V, runFlow, check, Dead, line, ask, person, lulu } from "./scene.js";
 import { FORCE, carBack, rideNote, goExit, sentenceClaim } from "./service.js";
 import { dressCourt } from "./setdress.js";
@@ -110,7 +110,7 @@ registerState("lawCourt", {
         UI.hideAll();
         st = { data, t: 0, speaker: null, gavel: 0, guestT: 0, guestCool: 0 };
         A.setMusic("../court.mp3");
-        flow = runFlow(f => trial(f, data));
+        flow = runFlow(f => trial(f, data), () => brokeOff(data));
     },
     exit() {
         if (flow) flow.kill();
@@ -372,7 +372,7 @@ async function trial(f, data) {
             } catch (e) { if (e instanceof Dead) throw e; console.error("[law] appeal hook", e); }      // (she left mid-question: the trial ends HERE — never on to a verdict, a strike and a fine nobody sees)
         }
         if (opt.bribe) {
-            chargeCoins(opt.cost || 50);
+            st.bribed = chargeCoins(opt.cost || 50);
             if (Math.random() < 0.6) verdict = "dismissed";
             else { bribeFlop = true; verdict = "fine"; }
         }
@@ -409,6 +409,7 @@ async function trial(f, data) {
         break;
     }
     // consequence
+    st.ruled = verdict;                 // (from here on it's settled: brokeOff())
     let paid = 0, couldnt = false;
     if (verdict === "fine" && !served) {
         paid = levyCoins(fine);
@@ -445,6 +446,18 @@ async function trial(f, data) {
     if (verdict === "jail" && fedClaim) { clearLockup(); fedClaim.go(data); return; }
     if (verdict === "jail") { setState("lawJail", { serve: { days: 0, total: sentenceDays() }, sResume: data.sResume }); return; }
     setState("lawExit", { kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: verdict === "dismissed" ? "⚖️ DISMISSED — free to go!" : served ? "🦺 " + served : carBack() ? "💸 Fine paid. Drive safer!" : "💸 Fine paid — free to go!", sResume: data.sResume });
+}
+
+/** The trial's script broke (a bug): before the verdict took effect the case is POSTPONED — nothing paid, nothing counted, out, and the charges stay on
+ *  file like on bail; after it, the verdict just runs its course (never accused again of what she paid for). */
+function brokeOff(data) {
+    const v = st && st.ruled, cs = ((data && data.charges) || []).filter(c => typeof c === "string");
+    UI.caption(""); UI.fadeTo(false, 300);
+    if (v) clearWanted(); else if (cs.length) addWanted(cs);
+    if (!v && st && st.bribed > 0) { wallet.add(st.bribed); st.bribed = 0; }          // (the jury never got to earn it: exactly what left her pocket, once)
+    if (v === "jail") { setState("lawJail", { serve: { days: 0, total: sentenceDays() }, sResume: data.sResume }); return; }
+    clearLockup();
+    goExit({ kind: "court", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: v ? "⚖️ Free to go!" : "⚖️ The judge lost his glasses. POSTPONED — still WANTED 'til court. 🚨", sResume: data.sResume });
 }
 
 /** 🪝 Another feature may bring ONE event to her hearing (features/purpose: Heshy's alibi): fn(court, { solo }) → an event
