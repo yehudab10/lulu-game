@@ -14,7 +14,7 @@
 // preserveDrawingBuffer), graded, framed, downloaded as a PNG, and a small JPEG
 // thumbnail goes into the album (store("play").album, last 6).
 import * as THREE from "three";
-import { ctx, registerState, setState, addMenuItem, css, emit, on } from "../../core/ctx.js";
+import { ctx, registerState, setState, addMenuItem, css, emit, on, hook } from "../../core/ctx.js";
 import { showPauseMenu } from "../../core/screens.js";
 import { shared } from "../../core/save.js";
 import { input, glyph, rumble } from "../../input.js";
@@ -24,6 +24,7 @@ import { icon } from "../../core/icons.js";
 import { SAVE, saveSoon, sfx, stat, ALBUM_MAX, lift, clamp } from "./common.js";
 import { FILTERS, FRAMES, filterCss, applyMatrix, drawOverlay, compositeOverlay } from "./frames.js";
 import { poseTarget, posesFor, setPose, updatePose, clearPose } from "./poses.js";
+import { SEE } from "../../core/seethrough.js";
 
 const PH = {
     on: false, saved: null, t: 0, lock: 0,
@@ -203,6 +204,7 @@ function initCamera(cam) {
     cam.getWorldDirection(_dir);
     PH.lookFrom.copy(cam.position).addScaledVector(_dir, _v.length());
 }
+hook("prerender", () => { if (PH.on && PH.saved) SEE.set(PH.saved.camObj.position, PH.target); });      // (the camera rig, which isn't holding the lens now, turns it off every frame)
 function applyCamera() {
     const cam = PH.saved.camObj, T = PH.target;
     const cp = Math.cos(PH.pitch);
@@ -214,6 +216,7 @@ function applyCamera() {
     cam.up.set(0, 1, 0);
     cam.lookAt(PH.look);
     if (PH.roll) cam.rotateZ(PH.roll);
+    SEE.set(cam.position, PH.target);      // (a tree's leaves between the lens and her thin out here too: it opened inside a tree's crown on her own street, and she wasn't in the picture)
 }
 
 // ── per frame ─────────────────────────────────────────────────────────────

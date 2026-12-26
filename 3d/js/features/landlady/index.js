@@ -459,7 +459,7 @@ on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot);
     // (while the rumor is out, the street has it too)
     try { ctx.react.addLine({ get line() { return pick(RUMOR); }, when: () => live() && !!S.open && S.open.id === "rumor" }); } catch (e) { /* no react */ }
-    try { ctx.pins.good(p => (live() && S.open && p.id === "mine:" + S.open.home ? `${S.open.kind === "rival" ? HER.name : nameOf(who(S.open.home))} is waiting for you out front.` : "")); } catch (e) { /* no pins */ }
+    try { ctx.pins.good(p => (live() && S.open && p.id === "mine:" + S.open.home ? (n => `${n} ${/^the /i.test(n) ? "are" : "is"} waiting for you out front.`)(S.open.kind === "rival" ? HER.name : nameOf(who(S.open.home))) : "")); } catch (e) { /* no pins */ }
 });
 on("realestate:tenant", () => { if (live() && S.day != null) { sync(); saveSoon(); } });
 on("town:leave", () => { dropPerson(); if (W.sign) { W.sign.removeFromParent(); W.sign = null; } W.signKey = ""; });

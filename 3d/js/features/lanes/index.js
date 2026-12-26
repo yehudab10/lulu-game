@@ -16,6 +16,7 @@
 // Save: store("lanes") { best, games, strikes, shirt, trophy, knishDay } (in the 💾 save code with the rest of the 3D save).
 // Pays: NOTHING. The lane (and the shoes) is a small sink; a first 200+ game → the LANES bowling shirt (features/clothes)
 // + a badge; her best on the board with her username. Dina's mode: never here (no Lulu).
+import * as kit from "../shops/kit.js";
 import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -340,7 +341,7 @@ function claimed() {
     const SF = ctx.storefronts;
     if (!SF || !SF.reservedFor || !SF.claim) return null;
     const r = SF.reservedFor("lanes") || [], key = r.map(f => f.id).join(",");
-    if (key !== LG.claims) { LG.claims = key; for (const f of r) SF.claim(f.id, { label: `🎳 GO INTO ${NAME.toUpperCase()}`, walkIn: { id: "lanes" }, enter: fr => enterLanes({ front: fr }) }); }
+    if (key !== LG.claims) { LG.claims = key; for (const f of r) SF.claim(f.id, { get label() { return doorLabel(); }, walkIn: { id: "lanes" }, enter: fr => enterLanes({ front: fr }) }); }
     return r;
 }
 /** The world spot of the door (the middle of the run, on the sidewalk): {x, z, nx, nz} | null. */
@@ -361,9 +362,11 @@ function doorPos() {
     if (OUT.at && ctx.time < OUT.t && Math.hypot(p.x - OUT.at.x, p.z - OUT.at.z) < 4) return null;
     return d < 30 ? sp : null;
 }
+const doorLabel = () => (kit.open("lanes") ? `🎳 GO INTO ${NAME.toUpperCase()}` : `🎳 ${NAME.toUpperCase()} — ${kit.closedLine("lanes")}`);
 export function enterLanes(opts = {}) {
     if (!ctx.interiors.lanes) return false;
     if (opts.exit) return ctx.interiors.lanes.enter(Object.assign({ from: "foot" }, opts));
+    if (kit.shutSay("lanes")) return false;       // (Shabbos / Yom Tov)
     // (in through one of the claimed fronts: back out of THAT one — the run is ~70 m long, the middle was up to 35 m off)
     const fd = opts.front && opts.front.door;
     const sp = fd ? { x: fd.x, z: fd.z } : doorWorld();
@@ -376,7 +379,7 @@ export function enterLanes(opts = {}) {
 }
 function addDoors() {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: "lanes" }, short: "LANES", label: () => `🎳 GO INTO ${NAME.toUpperCase()}`, act: () => enterLanes() });
+    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: "lanes" }, short: "LANES", label: doorLabel, act: () => enterLanes() });
 }
 function addPinAndBadges() {
     if (ctx.pins && ctx.pins.add && !LG.pinned) { LG.pinned = true; try { ctx.pins.add({ id: "midwood:lanes", town: DOOR.town, local: [DOOR.x, DOOR.z], cat: "town", icon: "🎳", name: NAME, sub: "bowling · alone or with friends" }); } catch (e) { console.error("[lanes] pin", e); } }

@@ -7,7 +7,7 @@ const PART = (process.env.PETS_PART || "").split(",").filter(Boolean);
 module.exports = {
   name: "pets",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,useit,foot,homes,interiors,pins,unstuck,moves,decor,pets",
+  query: "&enable=town,useit,foot,homes,interiors,pins,unstuck,moves,decor,pets,play",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -89,6 +89,9 @@ module.exports = {
       await t.stick(0, -1); await t.frames(90);
       const wk = await g(`(() => { const c = ${W}.comp, p = ctx.foot.pos, h = ctx.foot.facing, v = ctx.foot.vel; return { clip: c.animal.clip, v: c.v, ahead: (c.x - p.x) * Math.sin(h) + (c.z - p.z) * Math.cos(h), d: Math.hypot(c.x - p.x, c.z - p.z), her: Math.hypot(v.x, v.z) }; })()`);
       t.check("she walks: the dog trots along a little AHEAD of her, never left behind", ["walk", "trot", "run"].includes(wk.clip) && wk.v > 0.5 && wk.ahead > 0 && wk.d < 5, JSON.stringify(wk));
+      // 📸 the camera comes out: the pet stays in the picture, and a tree's leaves before the lens thin out as they do while she walks
+      if (await g(`!!(ctx.play && ctx.play.openPhoto) && ctx.play.openPhoto("test")`)) { await t.frames(12); const ph = await g(`import("./js/core/seethrough.js").then(m => ({ st: ctx.state, vis: ${W}.comp.group.visible, see: m.SEE.on }))`);
+        t.check("📸 photo mode: her dog is in it, and nothing's leaves are before her", ph.st === "playPhoto" && ph.vis && ph.see, JSON.stringify(ph)); await g(`(ctx.play.photo.close(), true)`); await t.frames(6); } else t.check("📸 photo mode opens", false);
       await shots("foot-walk");
       await t.stick(0, 0); await t.frames(60);
       // ✋: the prompt names it; pet it

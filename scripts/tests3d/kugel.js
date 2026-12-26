@@ -63,6 +63,11 @@ module.exports = {
       for (let pass = 0; pass < 3 && await g(`${R}.data.wash && ${R}.data.wash.n`) === 0; pass++) { await touch("pointerdown", 0.05, 0.05); for (let r = 0; r <= 8; r++) for (let k = 0; k <= 6; k++) await touch("pointermove", r % 2 ? 1 - k / 6 : k / 6, r / 8); await touch("pointerup", 0.5, 0.5); await t.frames(3); }
       t.check("a finger cleans a plate, and it's off his bill", await g(`${R}.data.wash.n`) >= 1 && o - await g(`${D}.R.owes(${D}.S, "vogel")`) >= 5); await t.tap(1); await t.until(`!${R}.data.wash`, "B dries her hands", 15000); await over(); await leave();
     });
+    await step("cut", async () => {      // (the title in the middle of a plate: the finger's listeners stayed on the page for good)
+      await g(`(window.__li = 0, ["add", "remove"].forEach(k => { const f = window[k + "EventListener"]; window[k + "EventListener"] = function (n, h, c) { if (/^pointer/.test(n) && c === true) window.__li += k === "add" ? 1 : -1; return f.call(this, n, h, c); }; }), true)`);
+      await g(`(${D}.S.down = Math.max(1, ${D}.S.down), true)`); if (!await into("kugelcellar")) return; await run(`${D}.Cellar.debug.washFor(${R}, "vogel")`); await t.until(`${R}.data.wash`, "at the bowl", 30000); const n = await g(`window.__li`);
+      await g(`(L3.setState("footRun", { resume: "interior" }), true)`); await t.frames(10); t.check("cut off over a plate: nothing of it listens any more", n >= 4 && await g(`window.__li`) === 0, `${n} → ${await g(`window.__li`)}`);
+    });
     await step("onfoot", async () => {
       await g(`(${D}.S.seen.caught = 0, true)`); if (!await into("kugel", true)) return; let stops = 0;
       const to = async (x, z, near = 0.3) => { for (let i = 0; i < 260; i++) { const s = await g(`(() => { const r = ${R}; if (!r || r.def.id !== "kugel") return null; const L = r.lulu.obj.position; return { x: L.x, z: L.z, y: ctx.cam.free.yaw, p: r.data.N.phase, a: r.data.N.alarm }; })()`); if (!s) return false; const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); if (d < near) { await t.stick(0, 0); return true; } if (s.p !== "hum") { stops++; await t.stick(0, 0); await t.frames(4); continue; } const fx = Math.sin(s.y), fz = Math.cos(s.y), mx = dx / d, mz = dz / d; await t.stick((-fz * mx + fx * mz) * 0.8, -(fx * mx + fz * mz) * 0.8); await t.frames(4); } await t.stick(0, 0); return false; };

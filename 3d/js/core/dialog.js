@@ -339,17 +339,32 @@ function supersede() {
     const r = cur.resolve;
     cur = null;
     S.superseded++;
-    try { if (r) r(-1); } catch (e) { console.error("[dialog] superseded", e); }
+    cutOff(r);
 }
+/** Whoever is cut off is told "closed" — and so is every line he goes on with in the same breath: a story that didn't look at the answer opened its next line
+ *  over the one that had cut it off (a cop's, in the middle of an arrest), and that one was the one lost. (From the next microtask, not at once: two calls in a row are one speaker.) */
+let hushed = 0;
+const MC = new MessageChannel(); MC.port1.onmessage = () => { hushed = 0; };      // (the end of this very task: a timer would last till the next frame and swallow a line somebody else has by then)
+function cutOff(r) {
+    if (!r) return;
+    queueMicrotask(() => { hushed = 60; }); MC.port2.postMessage(0);
+    try { r(-1); } catch (e) { console.error("[dialog] superseded", e); }
+}
+const hush = () => hushed > 0 && hushed-- > 0;
 export const S = { superseded: 0 };
 
+/** On the title screen nobody is there to talk: a street story whose line was just closed opened its next one there, and it went on into the next run.
+ *  It's told "closed" (-1) like the first, a moment later (never at once: a loop that asks again would spin). */
+const nobody = () => new Promise(r => setTimeout(() => r(-1), 60));
 /** Show one line; resolves when the player advances. */
 export function say(name, text, opts = {}) {
+    if (ctx.state === "title") return nobody();
+    if (hush()) return Promise.resolve(-1);
     supersede();
     return new Promise(resolve => {
         open(name, text, opts);
         const p = staged(name, text, opts);
-        cur = { resolve, options: null, focus: 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, auto: opts.auto || 0, t: 0 };
+        cur = { resolve, st: ctx.state, options: null, focus: 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, auto: opts.auto || 0, t: 0 };
         fitText();
         $more.innerHTML = glyphFn("confirm");
     });
@@ -357,11 +372,13 @@ export function say(name, text, opts = {}) {
 
 /** Ask a question; resolves with the chosen option index. */
 export function choose(name, text, options, opts = {}) {
+    if (ctx.state === "title") return nobody();
+    if (hush()) return Promise.resolve(-1);
     supersede();
     return new Promise(resolve => {
         open(name, text, opts);
         const p = staged(name, text, opts);
-        cur = { resolve, options, focus: opts.focus || 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, t: 0 };
+        cur = { resolve, st: ctx.state, options, focus: opts.focus || 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, t: 0 };
         el.querySelector(".box").classList.add("dl-ask");
         // (sideways: two columns — 2×2 for four, 2 + 1 for three; a long list scrolls under a fade)
         $opts.classList.toggle("dl-grid", options.length >= 3);
@@ -418,6 +435,8 @@ export function closeDialog() { const r = cur && cur.resolve; close(); if (r) r(
 // (runStart at the top: before any feature's own runStart opens a line for the new run)
 hook("runStart", () => { if (cur || ctx.dialogOpen) closeDialog(); }, 1000);
 on("state", ({ to }) => { if (to === "title" && (cur || ctx.dialogOpen)) closeDialog(); });
+// (arrested, or off to the ER, in the middle of somebody's story: he's done talking. A line the arrest itself has already opened stays)
+on("state", ({ to }) => { if (/^(lawArrest|lawBust|cameosER|cameosAmbulance)$/.test(to) && cur && cur.st !== to) { const r = cur.resolve; close(); cutOff(r); } });
 
 /** At most two lines of text per box: a longer line steps the type down a notch, and if that still won't fit it scrolls
  *  inside the text (the box's height cap holds — the scene is never covered). Measured once per line on the whole text. */
