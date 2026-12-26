@@ -364,7 +364,7 @@ export const FOUND = {
     chained:    { who: "the landlord, with a chain", line: "(The doors are chained. The investors are outside. One of them brought a folding chair. He's staying.)" },
 };
 export const L5 = {
-    frontAsk: (c) => `${c.name} wants a big order in. A little voice: buy some yourself first — the price will jump when his order hits.`,
+    frontAsk: (c) => `${c.name} wants a big order in. A little voice: buy some yourself first — the price will jump when the order hits.`,
     frontOpts: ["✍️ Just send his order", "📈 Buy mine first (front-run it)"],
     churnAsk: (c) => `${c.name} never checks the account. Never. A little voice: trade it a few more times this week. Commissions, commissions.`,
     churnOpts: ["🙂 Leave the account alone", "🔁 Trade it a few more times"],

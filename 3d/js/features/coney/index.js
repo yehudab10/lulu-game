@@ -32,6 +32,7 @@ import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 import { ensureModels } from "../../models.js";
 import { freeTree } from "../../core/kept.js";
 import { holyNow } from "../storefronts/hours.js";
+import { hourNow } from "../../core/daytime.js";
 import { SWITCH, NAME, TOWN } from "./data.js";
 import { ORIGIN, PLOTS, SPOTS, plotOf, plotToTown, toWorld, toLocal } from "./layout.js";
 
@@ -42,7 +43,8 @@ export const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
 
 export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], far: [], force: {}, wasShut: null, t: 0, err: null };
 export const shut = () => (C.force.shut != null ? !!C.force.shut : holyNow());
-export const hour = () => { if (C.force.hour != null) return C.force.hour; const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getHours() + d.getMinutes() / 60; };
+/** The hour of day: the sky's, as at every shop and on her 📱 (core/daytime.js); with no game day running the real one. */
+export const hour = () => { if (C.force.hour != null) return C.force.hour; const g = hourNow(); if (g != null) return g; const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getHours() + d.getMinutes() / 60; };
 export const night = () => (C.force.night != null ? !!C.force.night : ((ctx.atmos && ctx.atmos.night) || 0) > 0.5);
 export const month = () => (C.force.month != null ? C.force.month : (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth());
 export const winter = () => { const m = month(); return m >= 10 || m <= 2; };
