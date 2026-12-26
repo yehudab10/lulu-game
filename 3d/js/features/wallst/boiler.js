@@ -41,7 +41,7 @@ function buildBoiler(rt) {
         S.box("#a1887f", d.x - 0.85, d.x + 0.85, 0.72, 0.76, d.z + 0.35, d.z + 1.05); S.box("#6d4c41", d.x - 0.8, d.x - 0.74, 0, 0.72, d.z + 0.4, d.z + 1.0); S.box("#6d4c41", d.x + 0.74, d.x + 0.8, 0, 0.72, d.z + 0.4, d.z + 1.0);
         S.box("#212121", d.x - 0.18, d.x + 0.18, 0.76, 0.84, d.z + 0.55, d.z + 0.8); S.box("#424242", d.x - 0.2, d.x + 0.05, 0.84, 0.88, d.z + 0.6, d.z + 0.7);     // the phone
         S.box("#fafafa", d.x + 0.3, d.x + 0.62, 0.76, 0.8 + ((d.row + d.col) % 3) * 0.03, d.z + 0.5, d.z + 0.9);                                           // the lead sheets
-        S.box("#455a64", d.x - 0.22, d.x + 0.22, 0.42, 0.47, d.z - 0.22, d.z + 0.22); S.box("#455a64", d.x - 0.22, d.x + 0.22, 0.47, 0.9, d.z - 0.28, d.z - 0.22);
+        S.box("#455a64", d.x - 0.22, d.x + 0.22, 0.42, 0.47, d.z - 0.22, d.z + 0.22); S.box("#455a64", d.x - 0.22, d.x + 0.22, 0.47, 0.9, d.z - 0.28, d.z - 0.22); S.box("#616161", d.x - 0.03, d.x + 0.03, 0, 0.42, d.z - 0.03, d.z + 0.03); S.box("#616161", d.x - 0.18, d.x + 0.18, 0, 0.03, d.z - 0.18, d.z + 0.18);      // (on its foot)
         S.col("d" + d.x + d.z, d.x - 0.85, d.x + 0.85, d.z + 0.35, d.z + 1.05);
     }
     // the boss's glass office (back right) + its desk; the bell on its brass post
@@ -50,7 +50,7 @@ function buildBoiler(rt) {
     const glass = rt.own(new THREE.MeshStandardMaterial({ color: "#d7eef7", transparent: true, opacity: 0.28, depthWrite: false, roughness: 0.1 }));
     S.box(glass, 2.8, 2.86, 0, H - 0.2, 2.6, D / 2); S.box(glass, 2.8, W / 2, 0, H - 0.2, 2.56, 2.62);
     S.box("#90a4ae", 2.76, 2.9, 0, H - 0.2, 2.56, 2.7);
-    S.col("officeA", 2.7, 2.95, 2.6, D / 2); S.col("officeB", 4.2, W / 2, 2.5, 2.7);
+    S.col("officeDesk", 3.95, 5.85, 3.95, 4.85); S.col("officeA", 2.7, 2.95, 2.6, D / 2); S.col("officeB", 2.7, W / 2, 2.5, 2.7);
     S.box("#c9a227", 5.15, 5.25, 0, 1.9, -2.45, -2.35); S.box("#c9a227", 4.9, 5.5, 0, 0.06, -2.7, -2.1); S.col("bell", 4.9, 5.5, -2.7, -2.1);
     rt.pointLight("boiler", "#fff4dd", 6, 13).position.set(0, H - 0.6, 0);
     S.bake();

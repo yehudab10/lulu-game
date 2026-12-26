@@ -133,6 +133,7 @@ module.exports = {
       await setCoins(25);
       await g(`ctx.dmv.enter()`);
       if (!await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "dmv"`, "inside the DMV", 60000)) return;
+      { const air = await require("../lib/floating.js")(t, { room: true, below: 0.8 }); t.check("the stools at the test computers stand on something", air.length === 0, air.slice(0, 5).join(" | ")); }
       await t.frames(30);
       { const far = await require("../lib/reach.js")(t); t.check("she can walk to every ✋ in it, and it is offered there", far.length === 0, far.join(" · ")); }
       await room(`(r.lulu.obj.position.set(-4.5, 0, 1.6), r.updateCamera(0, true), true)`); await t.frames(20);

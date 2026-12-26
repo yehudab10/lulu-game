@@ -66,6 +66,8 @@ module.exports = {
     await t.hold(7, 1);
     await t.frames(2);
     await t.shot("ramp-approach");
+    const chev = await G(`(() => { const out = []; ctx.scene.traverse(o => { const q = o.geometry && o.geometry.parameters; if (!q || q.width !== 2.4 || q.height !== 2.4) return; const P = o.geometry.attributes.position, U = o.geometry.attributes.uv; for (let i = 0; i < P.count; i++) if (U.getY(i) > 0.99) out.push(P.getZ(i) > 0); }); return out; })()`);
+    t.check("the yellow chevrons point at the ramp, not back at her", chev.length > 0 && chev.every(Boolean), JSON.stringify(chev.slice(0, 4)));
     if (!await t.until(`__lulu3d.ctx.play.jump.air`, "hits the ramp and takes off", 8000)) return;
     await t.frames(5);
     const y = await G(`ctx.car.model.position.y`);

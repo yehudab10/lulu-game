@@ -154,7 +154,7 @@ function buildResidence(rt, key) {
     S.group("dining");
     const T = A.table, n = Math.max(2, L.seats | 0), per = Math.ceil(n / 2), tw = Math.max(0.9, per * 0.9);
     S.box(C.wood, T.x - tw / 2 - 0.3, T.x + tw / 2 + 0.3, 0.72, 0.78, T.z - 0.6, T.z + 0.6); S.box(C.wood, T.x - tw / 2, T.x + tw / 2, 0, 0.72, T.z - 0.08, T.z + 0.08);
-    for (let i = 0; i < per; i++) for (const sz2 of [-1, 1]) { const x = T.x - tw / 2 + 0.45 + i * 0.9, z = T.z + sz2 * 0.95; S.box(C.chair, x - 0.22, x + 0.22, 0.44, 0.5, z - 0.22, z + 0.22); S.box(C.chair, x - 0.22, x + 0.22, 0.5, 1.05, z + sz2 * 0.17, z + sz2 * 0.22); }
+    for (let i = 0; i < per; i++) for (const sz2 of [-1, 1]) { const x = T.x - tw / 2 + 0.45 + i * 0.9, z = T.z + sz2 * 0.95; S.box(C.chair, x - 0.22, x + 0.22, 0.44, 0.5, z - 0.22, z + 0.22); for (const a of [-0.18, 0.18]) for (const b of [-0.18, 0.18]) S.box(C.chair, x + a - 0.02, x + a + 0.02, 0, 0.44, z + b - 0.02, z + b + 0.02); S.box(C.chair, x - 0.22, x + 0.22, 0.5, 1.05, z + sz2 * 0.17, z + sz2 * 0.22); }
     S.col("dining", T.x - tw / 2 - 0.5, T.x + tw / 2 + 0.5, T.z - 1.2, T.z + 1.2);
     if (n >= 6) for (let i = 0; i < 3; i++) S.cyl("#c9a227", T.x - 1 + i, T.z, 0.04, 0.06, 0.78, 1.1, 6);
     // the piano: a grand (black or white), an upright against a wall, or a keyboard on a stand
