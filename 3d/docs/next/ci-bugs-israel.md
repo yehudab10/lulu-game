@@ -128,6 +128,7 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 101. Out strolling she said "I walked in here for one thing" on a promenade → "I went in for one thing".
 102. **News lay under somebody's words** (nine moments in the replays: the hospital's bill, "your car is parked out front", a cop's warning, the tour's tip): a line over a head now stands above a news line, or under it when there's no room (test bubbletail).
 103. **My own, from 99, caught by the arrivals test before it landed:** by subway from Manhattan to Coney and it was night there at noon (Coney remembers the last town's street as "the highway", metre 641,246, deep in the Vegas Strip). Driving there had it before, too. And her exit off the highway was kept as that metre, so a rescue would have set her down at km 641. Fixed at the source, features/town (tests arrivals, telaviv).
+104. **A tall card on the title (What's new, Where to shop) stood before a wall of brick:** the lens pulled back to show her house above the card, across Midwood's street and into the house opposite. It stays in the street now (test hometown).
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
@@ -206,7 +207,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | fuel | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | gala | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (the lady with the clipboard) · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | gallery | 26 Dec: walked into its window · 26 Dec: walked in on HIGH · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | 75 |
-| garage | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
+| garage | 26 Dec 19:50: the garage page on the title, by touch · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at |  |
 | gone | 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Bling) · 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | goodfor | the desk, the box at the bank, the permit, the coffee: as ✋ of their rooms | nothing |
 | guys | calls, carrying, posts: read + the tests | nothing |
@@ -294,7 +295,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | sem | main house and dorm, every ✋, Shabbos | 7 |
 | shabbos | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | sherut | all routes, pulled into it from the middle of every ✋ in both cities, taken out of it | 9 |
-| shops | the pizza shop and the bakery, every ✋; Shabbos coming in · 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Refael's Bling Bay) · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 46 |
+| shops | the pizza shop and the bakery, every ✋; Shabbos coming in · 26 Dec: as a visitor, phone sideways: walked in, pressed what there was, got out again, every step looked at (Refael's Bling Bay) · 26 Dec 19:50: Where to shop, upright, sideways, on a computer · 4 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 46, 104 |
 | shul | every ✋, paused in the middle · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | soldiers | the three scenes on Yaffo and Ben Yehuda, left in the middle by 🆘, phone, home · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | stocks | 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 1 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
@@ -314,7 +315,7 @@ Reported, not mine to fix: the taillights of the van, the town minivan and Chave
 | vanish | 5 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 4 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | wallst | every ✋ of its 12 rooms · 26 Dec: eight of its rooms walked into on HIGH · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
 | weave | 7 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
-| whatsnew | its card from the title and the Menu, at 320, 390, 568 and 844 wide · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | nothing |
+| whatsnew | its card from the title and the Menu, at 320, 390, 568 and 844 wide · 26 Dec 19:50: the card on an upright phone · 1 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 104 |
 | works | 11 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 2 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |
 | world | a first start with an empty save on a phone; her porch, the car; home built again and again · 26 Dec: Ima's yard on Sukkos and Chanukah · 2 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors | 55, 77 |
 | wrecks | 3 of its stories replayed on an upright phone, watched for ✋ out of reach, broken words, errors · 3 replayed sideways (844x390) on 26 Dec, every picture looked at | nothing |

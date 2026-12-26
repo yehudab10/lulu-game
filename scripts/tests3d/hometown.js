@@ -58,6 +58,13 @@ module.exports = {
     await t.shot("title-midwood");
     t.check("the title looks at the house in Midwood", await g(`(() => { const c = ctx.camera.position, h = ctx.home.lot; return Math.hypot(c.x - h.x, c.z - h.z) < 60; })()`));
 
+    // (a tall card — What's new, Where to shop — pushed the lens back into the house across the street: the lower half of a phone was bare brick)
+    { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 });
+      await t.L(`(document.getElementById("screenCard").style.minHeight = "86vh", true)`); await t.frames(150);
+      const q = await t.L(`import("./js/features/world/home.js").then(H => { const X = __lulu3d.ctx, c = X.camera.position, L = X.home.lot; return { k: +H.FIT.k.toFixed(2), out: Math.round((c.x - L.x) * L.nx + (c.z - L.z) * L.nz) }; })`);
+      t.check("a tall card on an upright phone: the title's lens stays in her own street", q.k > 1.2 && q.out < 34, JSON.stringify(q));
+      await t.L(`(document.getElementById("screenCard").style.minHeight = "", true)`); await t.page.setViewportSize(v0); await t.frames(30); }
+
     // ── ▶ PLAY: the day starts on her porch, in town ──
     await t.click(/PLAY/);
     t.check("▶ PLAY: on foot at home", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "footRun", 3000));
