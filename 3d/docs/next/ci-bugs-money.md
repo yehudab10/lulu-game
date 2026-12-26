@@ -150,6 +150,7 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 117. The title's drawers with a controller on an upright phone: "Scrap…" (`style3d.css`).
 118. Getting out of the car 8 m past a road sign: the lens stood in the sign, the whole screen was one green letter. A sign right at the lens is cut away (`world.js` signMaterial, exit signs, Chez Fabio, Shmuel's, Paint & Pray; check in `foot`).
 119. Photo mode on a computer: two rows of buttons and the help line lay across her and her car. One row (`play/photo.js`).
+120. Riding the cart down aisle 3: a ceiling light lay across the whole picture (`market/room.js`; looked at).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.
