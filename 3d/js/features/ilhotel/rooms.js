@@ -349,7 +349,7 @@ async function concierge(rt, P) {
 /** A tip for P's city: its own list (data.js), else a real pinned place in that town (from 📍 the pins registry). */
 export function tipFor(P) {
     const has = id => !!(ctx.pins && ctx.pins.get && ctx.pins.get(id));
-    const own = ((P.info && P.info.tips) || []).filter(t => has(t.pin));
+    const own = ((P.info && P.info.tips) || []).filter(t => has(t.pin) && !(t.pin === "jlm:tram" && ctx.il && ctx.il.shabbosIL && ctx.il.shabbosIL()));          // (the tram rests on Shabbos)
     if (own.length) return own[Math.floor(Math.random() * own.length)];
     const L = ctx.pins && ctx.pins.list ? ctx.pins.list().filter(p => p.town === P.town && !String(p.id).startsWith("ilhotel")) : [];
     if (!L.length) return null;

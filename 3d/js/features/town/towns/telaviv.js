@@ -138,8 +138,10 @@ export default {
     water: [],
     woods: [],
     // the city beyond: white blocks with solar heaters (the glass towers + Jaffa are features/telaviv/sky.js)
+    // (a row's last block can end 28 m past its line: they stop that far short of Dizengoff's and the Tayelet's own houses —
+    //  a tower stood in the shops at either end of Dizengoff, across the sidewalk, and she walked right through it)
     skyline: [
-        [-160, -392, 160, -392], [-152, -385, -152, -128], [152, -385, 152, -128], [-152, -92, -152, 22], [152, -92, 152, 22],
+        [-160, -392, 160, -392], [-152, -385, -152, -165], [152, -385, 152, -165], [-152, -82, -152, -12], [152, -82, 152, -12],
         [-205, -140, -205, -80], [205, -140, 205, -80],
     ],
     skylineWalls: WHITE.concat(PASTEL, ["#DCD8CE", "#E3E7EA"]),

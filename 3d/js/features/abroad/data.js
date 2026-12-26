@@ -195,7 +195,7 @@ export const L = {
     deported: "The authorities would like you to enjoy the rest of your trip… at home. You're on the next flight. Your return ticket? Used up.",
     jetlag: "🥱 Jet lag — everything is a little slow for a few minutes.",
     texts: { // Ima abroad (the time difference)
-        first: "Mamele it's 3am here are you there yet?? Did you eat?? Text me when you land!! 💕",
+        first: "Mamele it's {time} here are you there yet?? Did you eat?? Text me when you land!! 💕",
         night: "It's 2am here, I'm not sleeping, don't worry about me. Are you wearing a sweater?",
     },
     contactAbroad: "📍 You're in Israel — {name} picks up, but can't do anything from over there.",
