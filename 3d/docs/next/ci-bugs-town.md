@@ -32,6 +32,8 @@ that doesn't exist in the running game, events nobody sends.
 24. **Three texts on each other / cut off on a phone**: "A cop's after you — RUN!" across the COP CHASING panel when the camera was close; the ❚❚ of a long arrest on "TAKING LULU TO THE STATION"; a long room name ("Beis Medrash Gadol Ha…") takes two lines when it must. Test `sweeplogic2` (the name by eye).
 25. **The carrot stayed in her hand** in a tenant's house when Moish got the goat out after all (or the goat stays). Test `landlady`.
 26. **Wrong words**: "the Kleins lives here" (sign inside, ✋ at the door, 🏠 in the phone), "A handy things (4 licenses left)" at the landlord's. Test `landlady`.
+27. **The baking panel lay on the title screen**, and on the next run, for half a minute after leaving in the middle of baking in her own shop. Test `playershops`.
+28. **The Fixer's jobs showed their picture twice** in the line at the top ("📦 📦 Deliver it").
 
 (Slice 3 = 15 to 21, handed over 26 Dec 00:47 UTC.)
 
@@ -125,7 +127,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | gone | 26 Dec: Herschel sent to Tel Aviv, kept over a reload | slice 1: carts at night |
 | goodfor |  |  |
 | guys |  |  |
-| hands |  |  |
+| hands | 26 Dec, 390x844: hands on the van in the pothole, then the title, an arrest, the phone, home | nothing wrong |
 | heist | 26 Dec, 390x844 by finger: dial, pull, three bags, out the front with them, into a shop with them, the title halfway and on the street | 23: no job ever again |
 | highlife |  |  |
 | highwaylook |  |  |
@@ -184,7 +186,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | pins |  |  |
 | places |  |  |
 | play |  |  |
-| playershops |  |  |
+| playershops | 26 Dec, 390x844: the lease at the landlord's, every shelf, stocking, price, the oven by finger, orders shut on Shabbos, the title while baking | 26, 27 |
 | power |  |  |
 | props |  |  |
 | purpose |  |  |
@@ -222,7 +224,7 @@ Empty = not played yet. A feature that was only read, or only ran inside a rando
 | together |  |  |
 | town | 25 Dec: random players in both towns, day and night, upright, sideways, desktop | scenes on foot lost the town |
 | trade |  |  |
-| underworld |  |  |
+| underworld | 25 + 26 Dec: pickpocket and crooked cops with the random players; all three of the Fixer's jobs, the title and an arrest in the middle | 28 |
 | unstuck |  |  |
 | usables |  |  |
 | useit |  |  |
