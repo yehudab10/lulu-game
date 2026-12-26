@@ -10,6 +10,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { HEAD, SIGN } from "./data.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 
 const C = new THREE.Color();
 /** The build's detail: the near build (full) or the FAR one (a fraction of the triangles — what the kerb's busy middle sees). */
@@ -314,12 +315,14 @@ export function buildShell({ planeAt, low = false, far = false } = {}) {
     const tb = tubes(S, G);
     const pool = wing(S, G, P);
     // the plane
-    const pl = plane(S, planeAt.x, planeAt.z);
+    const n0 = S.list.length, pl = plane(S, planeAt.x, planeAt.z);
+    // (its wing, props and stairs give way between the lens and her: at the stairs the wing hid her head)
+    for (const g of S.list.slice(n0)) { const c = g.attributes.color.array; for (let i = 0; i < c.length; i += 3) c[i] += LEAF_FLAG; }
     // the sign out front (on two white posts, by the carpet) — LOW keeps it
     S.box(0.25, 2.4, 0.25, "#F6F3EC", -3.7 - 3.6, 1.2, -22.6).box(0.25, 2.4, 0.25, "#F6F3EC", -3.7 + 3.6 - 0.8, 1.2, -22.6);
     const group = new THREE.Group();
     group.name = far ? "TKAHotelFar" : "TKAHotel";
-    const solid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.04, emissive: "#24221D" });   // (closed shapes: front faces only — no shadow speckle)
+    const solid = seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.04, emissive: "#24221D" }));   // (closed shapes: front faces only — no shadow speckle)
     const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.15, emissive: "#FFC870", emissiveIntensity: 0, side: THREE.DoubleSide });
     const water = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.1, emissive: "#0288D1", emissiveIntensity: 0.25 });
     const ms = new THREE.Mesh(S.merged(), solid); ms.name = "TKAHotel_solid"; ms.castShadow = !low; ms.receiveShadow = true;
