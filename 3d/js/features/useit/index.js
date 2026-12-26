@@ -186,13 +186,17 @@ const LINES = ["Ahh.", "Just a minute. Just one.", "My feet thank me.", "People-
 /** 🌍 multiplayer (ci/partyclock): others see her pose — 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 15 down to stroke something · 0 clear. */
 export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(code, opts); } catch (e) { /* no pose sync yet */ } }
 /** Where seat `id` is on THIS screen (another player sat on it): world { x, y, z, h } | null. */
+const SEAT_FAR = 40, _sw = new THREE.Vector3();
 function sitSpot(id, who = null) {
-    for (const fn of U.spots) { try { const r = fn(id, who); if (r) return r; } catch (e) { /* its own problem */ } }
-    const H = ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
+    // (seat numbers are used twice: Coney's trees have the coach stop's. A friend under a tree was drawn at the coach stop, 280 m off: a seat counts only
+    //  near where she is, `who`: the group she's drawn in)
+    const W = who && who.getWorldPosition ? who.getWorldPosition(_sw) : null, near = r => !W || Math.hypot(r.x - W.x, r.z - W.z) < SEAT_FAR;
+    for (const fn of U.spots) { try { const r = fn(id, who); if (r && near(r)) return r; } catch (e) { /* its own problem */ } }
+    const H = W || ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
     if (id >= 1000 && id < 1100) {          // (Midwood's mall benches: T.benches[id − 1000])
         const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T, b = T && T.benches && T.benches[id - 1000];
         if (!b) return null;
-        townToWorld(b.x, b.z, _tw);
+        townToWorld(b.x, b.z, _tw); if (!near(_tw)) return null;
         const h = townWH(b.rot);
         return { x: _tw.x + Math.sin(h) * 0.18, y: 0, z: _tw.z + Math.cos(h) * 0.18, h };
     }
@@ -201,6 +205,7 @@ function sitSpot(id, who = null) {
     const l = []; streetSeats(l);
     for (const fn of U.providers) { try { const m = fn(); if (m) l.push(...m); } catch (e) { /* a provider's own problem */ } }
     for (const b of l) if (b.id === id) { const d = Math.hypot(b.x - H.x, b.z - H.z); if (d < bd) { bd = d; best = b; } }
+    if (best && bd > SEAT_FAR && W) return null;
     const sn = best && best.seat != null ? best.seat : 0.18;
     return best ? { x: best.x + Math.sin(best.rot) * sn, y: best.y || 0, z: best.z + Math.cos(best.rot) * sn, h: best.rot } : null;
 }
