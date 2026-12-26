@@ -43,7 +43,7 @@ on("interior:enter", ({ id } = {}) => {
 export async function claim(rt) {
     if (RB.job || !live()) return "";
     if (!Array.isArray(S.claims)) S.claims = [];
-    RB.job = { place: "claim", way: "fraud", t: Date.now() }; rt.onGone(() => { RB.job = null; });
+    RB.job = { place: "claim", way: "fraud", t: Date.now() }; if (rt) rt.onGone(() => { RB.job = null; });
     try {
         const now = Date.now();
         S.claims = S.claims.filter(t => now - t < CLAIM.memory * 86400000);
