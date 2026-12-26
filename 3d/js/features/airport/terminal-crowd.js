@@ -212,13 +212,13 @@ export class Crowd {
             _sph.center.set(a.x, 0.9, a.z); _sph.radius = 1.2;
             a.onScreen = _f.intersectsSphere(_sph);
             if (!a.onScreen) continue;
-            const near = Math.hypot(a.x - cx, a.z - cz); a.cd = near - (a.named ? 100 : 0);
+            const near = Math.hypot(a.x - cx, a.z - cz); a.by = near; a.cd = near - (a.named && near < 14 ? 100 : 0);
             // (whoever stands right at the lens is drawn whole: the named ones, however far off, came first and used up the places — at JFK's
-            //  customs four people without a face or arms stood in the front of the picture)
+            //  customs four people without a face or arms stood in the front of the picture. They take the places of the ones across the hall)
             if (near < 8 && !a.named) close.push(a);
             vis.push(a);
         }
-        vis.sort((p, q) => p.cd - q.cd); close.sort((p, q) => p.cd - q.cd); close.length = Math.min(close.length, 6);
+        vis.sort((p, q) => p.cd - q.cd); close.sort((p, q) => p.cd - q.cd); close.length = Math.min(close.length, 6); for (const a of close) a.cd -= 200; if (close.length) vis.sort((p, q) => p.cd - q.cd);
         for (const r of Object.values(this.rigs)) r.begin();
         this.lod.begin();
         let full = 0, nb = 0;
@@ -227,7 +227,7 @@ export class Crowd {
             if (lie) _e.set(-Math.PI / 2, a.ry, 0, "YXZ"); else _e.set(0, a.ry, 0, "XYZ");
             _q.setFromEuler(_e);
             _m.compose(_v.set(a.x, a.y, a.z), _q, _s.setScalar(a.scale));
-            a.whole = full < this.fullMax || !!a.named || close.includes(a);
+            a.whole = full < this.fullMax || (!!a.named && a.by < 14) || close.includes(a);
             if (a.whole) {
                 const rig = this.rigs[a.look], i = rig ? rig.add(a, a.colors) : -1;
                 if (i >= 0) { full++; this.posePerson(rig, i, a); }
