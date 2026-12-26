@@ -58,6 +58,9 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 37. **The daily streak was lost without missing a day**: its day turned at midnight in London, 7 in the evening in New York. Monday before supper and Tuesday after
     it counted as a missed day, and the badge for seven days began again. It goes by her own midnight now; the classic game shares the count and got the same line
     (`meta/progress.js › dayNum, streakOn`; check in `meta`).
+38. **A wall clock on the corner of the realtor's listings**, and "Everything's sold! Come back tomorrow." written into the board's frame. The clock keeps off
+    every board and poster a room draws itself now (`alive/index.js › drawn`; every room looked at, see below).
+39. The message after a deportation was cut after four lines on an upright phone. A long one shows whole now (up to six lines).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

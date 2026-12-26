@@ -58,7 +58,7 @@ module.exports = {
       for (let i = 0; i < 10; i++) { await t.frames(15); await g(`__alive.sample()`); }
       return Object.assign(b, await g(`__alive.end()`));
     };
-    const rows = [];
+    const rows = [], onSign = [];
     let reacted = false;
     // ── every room that opens from the title ──
     const ids = (await g(`Object.keys(ctx.interiors).filter(k => ctx.interiors[k] && typeof ctx.interiors[k].enter === "function")`))
@@ -78,6 +78,10 @@ module.exports = {
       const r = await measure(`__interiors.room.set.scene`);
       rows.push(Object.assign({ place: id }, r));
       console.log(`   · ${id}: people ${r.moving}/${r.people} moved · props moved ${r.props} ${r.propNames.join(",")}${r.still.length ? " · still: " + r.still.join(",") : ""}`);
+      // the wall clock hangs on wall: not on a board or a poster the room drew itself (it was on the realtor's listings and the seminary's sign)
+      const hit = await g(`(() => { const S = __interiors.room.set.scene; let c = null; const planes = []; S.updateMatrixWorld(true); S.traverse(o => { if (o.name === "AliveClock") c = o; else if (o.isMesh && o.visible && o.geometry && o.geometry.type === "PlaneGeometry" && o.material && o.material.map && o.material.map.isCanvasTexture) planes.push(o); });
+        if (!c) return ""; const at = c.getWorldPosition(c.position.clone()); for (const o of planes) { const P = o.geometry.parameters, q = o.worldToLocal(at.clone()); if (P.width * P.height < 12 && Math.abs(q.z) < 0.3 && Math.abs(q.x) < P.width / 2 + 0.2 && Math.abs(q.y) < P.height / 2 + 0.2) return "a board " + P.width + " x " + P.height; } return ""; })()`);
+      if (hit) onSign.push(id + ": " + hit);
       if (SHOTS.includes(id)) await t.shot(id);
       if (!OFF && id === "cityhall") {
         // the cost: a room's people updated 300 times with the idles on vs off (JS time per person per frame)
@@ -98,6 +102,7 @@ module.exports = {
       await t.until(`__lulu3d.state !== "interior"`, `${id}: leaves`, 30000);
       await t.frames(3);
     }
+    if (!OFF) t.check("no wall clock hangs on a board", !onSign.length, onSign.join(" · "));
     // ── outdoors: the towns on foot (the Persons near the camera — cameos, shoppers, the family, the crew; the porch
     //    crowds are instanced, homes' own) ──
     if (!process.env.ALIVE_ROOMS || process.env.ALIVE_ROOMS.split(",").includes("street")) {
