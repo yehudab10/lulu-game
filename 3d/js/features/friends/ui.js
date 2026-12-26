@@ -49,9 +49,9 @@ const JOIN_SUB = { always: "Friends can join you any time", ask: "You get a litt
 const partyRoam = () => !!(ctx.party && ctx.party.active && ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns());
 
 css("friends", `
-.fr-code { font: 700 34px/1.1 var(--font); letter-spacing: .18em; text-align: center; padding: 6px 0 2px; color: #FFE082; }
+.fr-code { font: 700 34px/1.1 var(--font); letter-spacing: .18em; text-align: center; padding: 6px 0 2px; color: #8E24AA; }
 .fr-in { width: 100%; box-sizing: border-box; font: 700 22px var(--font); letter-spacing: .14em; text-transform: uppercase; text-align: center;
-  border-radius: 12px; border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: #fff; padding: 6px; margin: 4px 0; }
+  border-radius: 12px; border: 2px solid rgba(43,27,46,.28); background: #fff; color: var(--ink, #2b1b2e); padding: 6px; margin: 4px 0; }
 .lp-row .fr-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .lp-row.fr-off { opacity: .62; }
 /* a row with a tap on it (▶ Join · ✓ Yes / ✗ No): two buttons side by side — the D-pad's ← → moves between them */

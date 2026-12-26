@@ -45,6 +45,8 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 38 | **A friend's invitation to a game: "tap to join", and the tap only put the invitation away** (the same for "tap to start now", and for the friends' line that opens 👯) | every line up there is put away the moment a finger touches it, before the tap itself (`hud.js › objective`: a line whose own tap does something says so with the class `tap`) | `gamesfair` |
 | 39 | "Ride with" a friend who was walking: she sat in nothing, with the driving controls, until she was put out somewhere | nobody asked whether there is a car (`openworld/ride.js › startRide`) | `rideclash` |
 | 40 | "A friend joined": never her name | the name came a line after the news (`party/net.js › player`) | `partyfreeze` |
+| 41 | Her friend code, and the 4 letters of a group, in pale yellow on cream: hardly to be read; the box to type in grey on grey | colors from when the phone was dark (`friends/ui.js`) | looked at |
+| 42 | A race nobody finished: "Nobody made it!", and a trophy and a silver medal in the list | the place alone decided (`openworld/apps.js`) | looked at |
 
 ## Suspicions, not a bug or not reproduced
 - A page that stands still for 28 s (a friend) and 30 s (the leader): both come back into the group, everybody is drawn again, one leader. Nothing wrong. A real phone in a pocket for minutes can't be shown here.
