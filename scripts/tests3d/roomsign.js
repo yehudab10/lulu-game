@@ -138,6 +138,9 @@ module.exports = {
         t.check(`${id}: …and goes again`, /quiet/.test((await plaque()).cls));
       }
     });
+    // a long name on the narrowest phone: whole, on two lines ("First Minivan Bank of La…")
+    await t.page.setViewportSize({ width: 320, height: 640 }); await t.L(`(import("./js/hud.js").then(H => H.roomSign({ name: "First Minivan Bank of Lakewood", sub: "drive-thru · 9 lanes · still a line", icon: "" })), true)`); await t.frames(12);
+    const cutName = await t.L(`(() => { const e = document.querySelector("#tripLabel.room .xs-name"); return e ? [e.textContent, e.scrollWidth - e.clientWidth, Math.round(document.getElementById("tripLabel").getBoundingClientRect().right)] : null; })()`); t.check("320 px: a long room name isn't cut", !!cutName && cutName[1] <= 1 && cutName[2] <= 320, JSON.stringify(cutName)); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
     await toStreet();
     await t.frames(10);
     t.check("back outside: the road sign again (no plaque)", !/\broom\b/.test((await plaque()).cls), (await plaque()).cls);

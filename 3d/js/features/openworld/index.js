@@ -708,7 +708,7 @@ function spotName(key, plan) {
     const sign = S && (S[key] || (key === "band" && S.bandBus));
     const he = sign && /[\u0590-\u05FF]/.test(sign[0]) && sign.find(x => typeof x === "string" && /[A-Za-z]{3}/.test(x));          // (a sign in Israel: its English line — "Race to עיריית ירושלים")
     const raw = SPOT_FALLBACK[key] || he || (sign && sign[0]) || key;
-    return raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
+    return raw.length > 26 ? raw.slice(0, 27).replace(/\s+\S*$/, "") : raw;          // (whole words: "ST. SHLOIMY'S MEDICAL", not "…MEDICAL CEN…")
 }
 /** A spot (local) moved onto the nearest street's curb lane so a car can get right up to it → world {x, z}. */
 function onStreet(plan, lx, lz) {

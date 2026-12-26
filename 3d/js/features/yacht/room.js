@@ -78,7 +78,7 @@ function build(rt) {
     cy(C.white, TB.x, TB.z, 0.09, 0.06, 0.785, 0.96, 14); for (let k = 0; k < 7; k++) cy([C.pink, "#FFFFFF", "#FFB74D"][k % 3], TB.x + Math.cos(k * 2.4) * 0.09, TB.z + Math.sin(k * 2.4) * 0.09, 0.055, 0.03, 0.98 + (k % 3) * 0.05, 1.06 + (k % 3) * 0.05, 8);
     // ── the bedroom: the round bed, the shell behind it, two night tables, the vanity ──
     K.group("bed"); cy(C.rug, BED.x, BED.z - 0.3, 2.3, 2.3, 0, 0.02, 32); cy(C.wood, BED.x, BED.z, 1.32, 1.38, 0, 0.26, 30); cy(C.white, BED.x, BED.z, 1.25, 1.25, 0.26, 0.5, 30); cy(C.pink, BED.x, BED.z - 0.12, 1.12, 1.2, 0.5, 0.56, 30); for (const s of [-0.45, 0.45]) b(C.white, BED.x + s - 0.34, BED.x + s + 0.34, 0.5, 0.68, BED.z + 0.52, BED.z + 0.95); b(C.navy, BED.x - 0.26, BED.x + 0.26, 0.56, 0.72, BED.z + 0.28, BED.z + 0.52);
-    for (let k = -4; k <= 4; k++) { const h = 1.45 - Math.abs(k) * 0.12; b(k % 2 ? C.cream : C.pink, BED.x + k * 0.33 - 0.165, BED.x + k * 0.33 + 0.165, 0.2, h, D / 2 - 0.24, D / 2 - 0.06); } K.col("bed", BED.x - 1.3, BED.x + 1.3, BED.z - 1.2, D); for (const s of [-1, 1]) { b(C.wood, s * 1.95 - 0.25, s * 1.95 + 0.25, 0, 0.5, 8.3, 8.8); cy(C.brass, s * 1.95, 8.55, 0.03, 0.09, 0.5, 0.75, 10); cy("#FFF3DC", s * 1.95, 8.55, 0.12, 0.19, 0.75, 0.98, 14); K.col("nt" + s, s * 1.95 - 0.3, s * 1.95 + 0.3, 8.2, 9); }
+    for (let k = -4; k <= 4; k++) { const h = 1.45 - Math.abs(k) * 0.12; b(k % 2 ? C.cream : C.pink, BED.x + k * 0.33 - 0.165, BED.x + k * 0.33 + 0.165, 0.2, h, D / 2 - 0.24, D / 2 - 0.06); } K.col("bed", BED.x - 1.3, BED.x + 1.3, BED.z - 1.2, D / 2); for (const s of [-1, 1]) { b(C.wood, s * 1.95 - 0.25, s * 1.95 + 0.25, 0, 0.5, 8.3, 8.8); cy(C.brass, s * 1.95, 8.55, 0.03, 0.09, 0.5, 0.75, 10); cy("#FFF3DC", s * 1.95, 8.55, 0.12, 0.19, 0.75, 0.98, 14); K.col("nt" + s, s * 1.95 - 0.3, s * 1.95 + 0.3, 8.2, 9); }
     b(C.wood, 3.7, 4.6, 0.7, 0.76, 4.1, 5.6); for (const z of [4.2, 5.5]) b(C.wood, 4.35, 4.55, 0, 0.7, z - 0.04, z + 0.04); cy(C.pink, 3.35, 4.85, 0.24, 0.26, 0.36, 0.46, 18); cy(C.brass, 3.35, 4.85, 0.05, 0.2, 0, 0.36, 12); K.col("vanity", 3.65, W, 4.0, 5.7);
     b(C.white, -4.6, -4.0, 0, 2.3, 3.4, 4.0); b(C.brass, -4.0, -3.98, 1.0, 1.3, 3.66, 3.7); K.col("ward", -W, -3.9, 3.2, 4.1);
     K.bake();
@@ -91,7 +91,7 @@ function build(rt) {
     // ── what there is to do ──
     const U = ctx.usables && ctx.usables.attach; if (U) {
         for (const [i, z] of [-6.2, -5.1, -4.1].entries()) U(rt, { id: "sofa" + i, kind: "sit", what: "couch", label: s => (s ? "Stand up" : "Sit on the sofa"), x: 3.0, z, r: 0.6, seat: { x: 3.72, y: 0.06, z, ry: -Math.PI / 2 }, col: "sofa1" });
-        U(rt, { id: "bed", kind: "lie", what: "bed", x: -1.75, z: BED.z - 0.5, r: 0.7, seat: { x: BED.x - 0.2, z: BED.z, ry: Math.PI, y: 0.42 }, col: "bed", onUse: (r, u, st) => { if (st && ctx.perks && ctx.perks.once && ctx.perks.once("yachtNap")) ctx.perks.give("rested", { mins: 60, from: "a nap that rocks" }); } });
+        U(rt, { id: "bed", kind: "lie", what: "bed", x: -1.75, z: BED.z - 0.5, r: 0.7, seat: { x: BED.x - 0.2, z: BED.z, ry: Math.PI, y: 0.06 }, col: "bed", onUse: (r, u, st) => { if (st && ctx.perks && ctx.perks.once && ctx.perks.once("yachtNap")) ctx.perks.give("rested", { mins: 60, from: "a nap that rocks" }); } });
         U(rt, { id: "coffee", kind: "pour", what: "coffee", x: -2.95, z: -4.05, r: 0.7 });
     }
     rt.hot({ id: "yWinSea", x: -3.9, z: 1.2, r: 1.1, label: "🪟 Look at the open sea", action: r => r.say("Lulu", next("winSea", T.sea), { emoji: "🌊" }) });

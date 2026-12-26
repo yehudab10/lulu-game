@@ -281,6 +281,10 @@ module.exports = {
       t.check("blend again (auto = the ⏭ perfect walk)", started);
       await t.frames(30);
       await t.shot("blend-look");
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(40);
+        const at = await g(`(() => { const p = ctx.foot.pos, v = ctx.camera.position.clone().set(p.x, 1.1, p.z).project(ctx.camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; })()`);
+        t.check("upright: Lulu herself is in the picture, not only the girls", Math.abs(at[0]) < 0.75 && Math.abs(at[1]) < 0.9, JSON.stringify(at));
+        await t.page.setViewportSize(v0); }
       await t.until(`__ev.some(e => e.startsWith("community:by") && e.includes('"win"'))`, "ten clean steps + a survived look: BLENDED IN", 40000);
       t.check("…the heat's off (no chase, no Shomrim)", await g(`!ctx.law.chasing && !${C}.chase`));
       await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "…and she walks on", 6000);

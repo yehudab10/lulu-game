@@ -252,25 +252,21 @@ async function taxi(t) {
   t.check("+60 💰 (fixed, no tips)", (await coins(t)) - c0 === 60, `${c0} → ${await coins(t)}`);
   await t.L(`document.getElementById("hsKeep").click()`);
   await t.until(`__lulu3d.state === "playing"`, "keep driving", 20000);
-  // the wrong town: a Midwood fare, driven into Lakewood (picked up out on the road, where the airport is: a driving job never starts in a
-  // town — hustle/jobs.js › offRoad)
-  const toRoad = async () => { if (await g(`ctx.town.active`)) await g(`(ctx.town.leave("reset"), true)`); await t.frames(6); await tp(kS + 900, 5.25); await t.frames(6); };
-  const pickUp = async (fare, what) => {
-    await toRoad();
+  // the wrong town: a Midwood fare driven into Lakewood (picked up on the road: a side job never starts inside a town, hustle/jobs.js › offRoad)
+  const fareTo = async (id, who) => {
+    await g(`(ctx.town.leave("reset"), true)`); await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.town.active`, "back on the road", 20000); await t.frames(10);
     await g(`(() => { const c = ctx.car; ${S3}.debug.fakeAirport({ x: c.pos.x + Math.sin(c.h) * 3, z: c.pos.z + Math.cos(c.h) * 3 }); c.vx = 0; c.vz = 0; return true; })()`);
-    await g(`(ctx.hustle.start("jfk_taxi", { fare: ${JSON.stringify(fare)}, via: "test" }), true)`);
-    if (!await t.until(`__lulu3d.ctx.hustle.job && __lulu3d.ctx.hustle.job.phase === "ride"`, what, 20000)) return false;
-    await g(`(ctx.town.enter({ town: "lakewood", speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "lakewood"`, "into Lakewood", 30000); await t.frames(6);
-    return true;
+    await g(`(ctx.hustle.start("jfk_taxi", { fare: "${id}", via: "test" }), true)`);
+    await t.until(`__lulu3d.ctx.hustle.job && __lulu3d.ctx.hustle.job.phase === "ride"`, `the ${who} hops in`, 20000);
+    await g(`(ctx.town.enter({ town: "lakewood", speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "lakewood"`, "into Lakewood again", 30000); await t.frames(10);
   };
-  if (!await pickUp("bochur", "the bochur hops in")) return;
-  await t.frames(10);
+  await fareTo("bochur", "bochur");
   t.check("the wrong town: no beacon, a ↩️ line", await g(`ctx.hustle.job.target() === null && /Wrong town/.test(ctx.hustle.job.line())`), await g(`ctx.hustle.job.line()`));
   await g(`(ctx.hustle.end("quit", "quit"), true)`);
   // the cap: the 3rd paid run today, then it's not offered
   await g(`(${S3}.debug.SV.taxi = 2, true)`);
   const c2 = await coins(t);
-  if (!await pickUp("yenta", "the yenta hops in")) return;
+  await fareTo("yenta", "yenta");
   const c3 = await coins(t);
   const tg2 = await g(`(() => { const p = ctx.hustle.job.target(); return p ? { x: p.x, z: p.z, key: p.key } : null; })()`);
   t.check("the yenta's landmark (the Simcha Palace / a fallback)", !!tg2, JSON.stringify(tg2));
@@ -284,7 +280,7 @@ async function taxi(t) {
   }
   t.check("past today's cap: not offered", await g(`${S3}.taxi.why() === "capped" && !ctx.hustle.listed().includes("jfk_taxi") && !ctx.hustle.start("jfk_taxi", { fare: "yenta" })`), await g(`${S3}.taxi.why()`));
   // a fare booked at the terminal's arrivals door → the run starts when she's back in her car at the airport
-  await toRoad();
+  await g(`(ctx.town.leave("reset"), true)`); await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.town.active`, "back on the road (2)", 20000); await t.frames(10);
   await g(`(${S3}.debug.SV.taxi = 0, true)`);
   await g(`(() => { const c = ctx.car; ${S3}.debug.fakeAirport({ x: c.pos.x + Math.sin(c.h) * 6, z: c.pos.z + Math.cos(c.h) * 6 }); return true; })()`);
   await helpers(t);

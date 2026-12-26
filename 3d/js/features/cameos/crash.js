@@ -17,6 +17,7 @@
 // It plays for ~1 in 3 knock-outs (a car or an animal; never two in a row; trees / poles go straight
 // to the knock-out), it's skippable (hold ○ / ⏭), and the world keeps running: only the traffic
 // right round the wreck is cleared (not the whole road), and nothing ends in a game-over card.
+import { overShoulder, upright } from "../../core/frame.js";
 import { ctx, on, hook, emit, registerState, setState, pick, rand, wrapAngle, MPH } from "../../core/ctx.js";
 import { registerModels, ensureModels } from "../../models.js";
 import { save3d, store, saveSoon } from "../../core/save.js";
@@ -258,6 +259,7 @@ registerState("cameosCrash", {
         } else {
             // a two-shot between Lulu's car and whoever's in focus
             const f = S.focus.isObject3D ? S.focus.position : S.focus.obj ? S.focus.obj.position : S.focus;
+            if (upright(ctx.camera)) { overShoulder(car.pos, f, _v, _w, { back: 7, up: 3.3, turn: 0.5 }); ctx.cam.cinematic(_v, _w, dt, 1.8, 50); return true; }
             const mx = (car.pos.x + f.x) / 2, mz = (car.pos.z + f.z) / 2;
             let ux = f.x - car.pos.x, uz = f.z - car.pos.z;
             const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L;

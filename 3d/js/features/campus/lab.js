@@ -226,6 +226,7 @@ function traceTick() {
 }
 let tT = 0;
 hook("hud", dt => {
+    if (LABF.moti) LABF.moti.p.update(dt || 0.033, {});          // (every frame: in the look below, twice a second, he moved in jerks)
     tT -= dt || 0.033;
     if (tT > 0) return;
     tT = 0.5;
@@ -239,7 +240,6 @@ hook("hud", dt => {
             p.obj.position.set(w.x, 0, w.z); p.obj.rotation.y = sp.rot + Math.PI * 0.7; ctx.scene.add(p.obj);
             LABF.moti = { p, sp };
         } else if (!want && LABF.moti) { LABF.moti.p.obj.removeFromParent(); LABF.moti = null; }
-        if (LABF.moti) LABF.moti.p.update(0.5, {});
     } catch (e) { console.error("[campus] lab", e); }
 });
 on("run:start", () => { if (LABF.moti) { LABF.moti.p.obj.removeFromParent(); LABF.moti = null; } });

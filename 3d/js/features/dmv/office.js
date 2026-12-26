@@ -94,7 +94,7 @@ function build(rt) {
     B.box(1.3, 1.9, 0.03, "#5C8DC9", px + 0.15, 1.4, D / 2 - 0.25);
     B.box(0.36, 0.05, 0.36, "#424242", px, 0.62, pz + 0.6); B.box(0.06, 0.6, 0.06, "#757575", px, 0.3, pz + 0.6);
     B.box(0.05, 1.3, 0.05, "#212121", px, 0.65, pz - 0.7); B.box(0.3, 0.2, 0.22, "#212121", px, 1.35, pz - 0.7);
-    B.col("photo", px - 0.25, px + 0.25, pz - 0.9, pz - 0.5);
+    B.col("photo", px - 0.12, px + 0.12, pz - 0.8, pz - 0.6);          // (thin: it stands before the only way to the desks and the eye chart)
 
     // ── the test room ──
     for (let k = 0; k < 3; k++) {
@@ -269,9 +269,9 @@ async function certificate(rt, o, d) {
     if (rt.disposed || k !== 1) return;
     const man = rt.byId.wait0 || rt.byId.wait1, mo = { emoji: C.manEmoji, color: "#5D4037", person: man };
     if (!(wallet.coins >= TUNE.cert.fee) || !rt.pay(TUNE.cert.fee)) return rt.say(C.man, C.broke, mo);
+    const n = LC.forge();                              // (paid = done, before he talks: leaving mid-whisper must not eat her coins)
     await rt.say(C.man, C.sell, mo);
     if (rt.disposed) return;
-    const n = LC.forge();
     try { if (ctx.react && ctx.react.did) ctx.react.did("dmvCert", { crooked: 1 }, [], ""); } catch (e) { /* no react */ }
     await rt.say(L.clerk.name, n ? C.done(n) : C.none, o);
 }

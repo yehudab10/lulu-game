@@ -61,8 +61,7 @@ function wanted() { const A = ctx.airport; return OPEN.on && !!(A && A.on && A.r
 function colliderSpecs() {
     const out = [], add = (x, z, r, kind) => out.push({ x, z, r, kind });
     // the glass front (its foot), with no gap: the ✋ at the carpet walks her in
-    // (close together and a hand before the glass: the lens stopped 14 cm behind it, and everybody who left the hotel saw the wall from inside and no Lulu)
-    for (let x = -18; x <= 18.01; x += 1.5) add(x, glassZ(x) + 0.5, 1.2, "wall");
+    for (let x = -18; x <= 18.01; x += 2.0) add(x, glassZ(x) + 0.9, 1.2, "wall");
     for (let z = glassZ(18) + 1; z <= 8.6; z += 2.0) { add(-18.2, z, 1.2, "wall"); add(18.2, z, 1.2, "wall"); }
     for (let x = -17; x <= 17.01; x += 2.0) add(x, 8.6, 1.2, "wall");
     for (const [x, z] of [[-14.5, -8.5], [14.5, -8.5]]) add(x, z, 1.0, "pole");
@@ -80,8 +79,17 @@ function colliderSpecs() {
     for (const [x, z, r] of (H_.valetCols || [])) add(x, z, r, "sign");
     return out;
 }
+// (the lens stops at the glass itself: between two of the circles above it slipped a hand behind it, and whoever checked out saw one flat grey wall)
+// (it leans out over the carpet, 0.7 m by the height of the lens + its white posts: so does the box)
+const LEAN_AT = 1.0;
+const CAM_WALLS = [[-18.4, -14], [-14, -9], [-9, 9], [9, 14], [14, 18.4]].map(([a, b]) => ({ f0: AT.f + a, f1: AT.f + b, r0: AT.r + Math.min(glassZ(a), glassZ(b), a < 0 && b > 0 ? glassZ(0) : 0) - LEAN_AT, r1: AT.r + 8.6, y1: 8 }));
+function camWalls(on) {
+    const L = ctx.airport && ctx.airport.camBoxes; if (!L) return;
+    for (const b of CAM_WALLS) { const i = L.indexOf(b); if (on && i < 0) L.push(b); else if (!on && i >= 0) L.splice(i, 1); }
+}
 function placeColliders() {
     dropColliders();
+    camWalls(true);
     const road = ctx.world.highway, hint = H_.E + 330 + AT.f, q = {};
     for (const c of colliderSpecs()) {
         const p = world(c.x, c.z);
@@ -95,6 +103,7 @@ function addTo(chunk) {
     for (const c of H_.cols) if (Math.floor(c.s / 200) === chunk.k && !chunk.colliders.includes(c)) chunk.colliders.push(c);
 }
 function dropColliders() {
+    camWalls(false);
     for (const c of H_.cols) c.off = true;
     if (ctx.world) for (const ch of ctx.world.chunks.values()) ch.colliders = ch.colliders.filter(c => !c.hotel);
     H_.cols = [];

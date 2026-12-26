@@ -74,7 +74,7 @@ export function openPhoto(from = "pause") {
         canvasFilter: ctx.renderer.domElement.style.filter,
         world: def.world,
     };
-    if (H.screenOpen()) H.hideScreen();
+    if (H.screenOpen()) H.hideScreen(true);
     ctx.paused = false;
     // the soft switch (see the header)
     ctx.states.playPhoto.world = def.world !== false;

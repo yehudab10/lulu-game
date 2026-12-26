@@ -218,6 +218,8 @@ module.exports = {
       t.check("the mic + the agenda are ✋ spots; every window is still there", await g(`["pcn_mic", "pcn_agenda", "win_permits", "win_taxes", "win_complaints"].every(id => __interiors.room.hots.some(h => h.id === id))`));
       await g(`(__interiors.room.lulu.obj.position.set(${"__interiors.room.hots.find(h => h.id === 'pcn_mic').x"}, 0, 1.0), __interiors.room.updateCamera(0, true), true)`);
       await t.frames(30); await t.shot("cityhall5-comment");
+      const tom = await g(`(() => { const o = []; __interiors.room.set.scene.traverse(m => { if (/^pcn-tom:/.test(m.name)) o.push(m.visible ? +[].concat(m.material)[0].opacity.toFixed(2) : 0); }); return o; })()`);
+      t.check("a neighbour between the lens and her fades whole, not the body out from between the arms and legs", tom.length >= 5 && Math.max(...tom) - Math.min(...tom) < 0.05, JSON.stringify(tom));
       // the phone budget holds on comment night too (the same as any night in city hall: ≤ 8 people rigs, ≤ 200 draw calls)
       await g(`(__interiors.room.lulu.obj.position.set(0, 0, 2.0), __interiors.room.updateCamera(0, true), true)`); await t.frames(20);
       const nRigs = await g(`__interiors.room.people.length`), pf = await perf(24);

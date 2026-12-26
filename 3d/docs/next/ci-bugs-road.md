@@ -37,12 +37,38 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 30 | Sal's test drive began with the "pulling in" scene when she had come to him on foot | she just drives off |
 | 31 | A robbery, a cameo or a job's call could start in the middle of Sal's (or the Tushla's) test drive | one thing at a time, as with Uncle Refael's |
 | 32 | A robbery, a cameo or a job's call could start in the middle of her race against the clock or photo hunt (and of a game with friends) | one thing at a time |
+| 33 | At the DMV: she paid Mendy 25 for his certificate, but it only counted once he had finished whispering; leaving or reloading during his line ate the coins | it counts the moment she pays (`dmv/office.js`; check in `dmvcert`, red before) |
+| 34 | Marshal Dooley: his check was paid (45) but counted only after his thank-you; a reload in between ate it | it counts the moment she pays (`feds/marshals.js`; check in `fedsmarshal`, red before) |
+| 35 | At every police stop on the highway the row of road coins stayed: the officer walked through them and one hung in front of his face, as big as a wheel | not drawn round her car while a scene plays there, back right after, none taken (`feel/coinsaway.js`; check in `feel`, red before) |
+| 36 | After every dive out of a moving car she stood up, and then spun three times through the asphalt (only her shoes stuck out) | she stays on her feet (`streets/jack.js`; check in `streets`, red before) |
+| 37 | Every time she rolled out of Paint & Pray the camera sat in the booth's roof for half a second: a yellow wall over the whole screen | the scene's own camera follows her until there is room behind her (`streets/paint.js`; check in `streets`) |
+| 38 | On an upright phone a rider's line was cut off ("To the wedding — STEP O…") and the bubbles on the road had lost their little tails | two lines, whole, with the tail (`roadevents/common.js`; check in `roadevents`) |
+| 39 | A loose ♂ stood in Fabio's lines at the salon beside the drawn icon (and wherever an icon is joined with ♂ / ♀) | swapped as one (`core/icons.js`; check in `icons`) |
+| 40 | Story, upright phone: Heshy and Avigail talk to her at the roadside and nobody saw them: both stood off the sides of the picture | over her shoulder: she, they and Avigail's smoking car are in it (`journey/story.js`; check in `journey`) |
+| 41 | Story: Ima's and Avigail's lines beside her car ran off the edge of an upright screen ("Two hands on the") | the bubble slides over so the line is whole (`journey/story.js`) |
+| 42 | Driving a borrowed police car she pulls somebody over, and the car she stopped was never in the picture: the scene looked backwards, at nothing | from behind her cruiser on to the car in front (`law/bust.js`; check in `rides`, upright and sideways) |
+| 43 | "The Parking Challenge is at the the Oy Vey-sis rest area" | "at the Oy Vey-sis" (`parking/index.js`) |
+| 44 | A wreck's scene on an upright phone (a third of all wrecks): the furious driver stood on the very edge, his line cut in half, and she wasn't in the picture; the ambulance came up unseen | over her shoulder: she, he, his whole line, the ambulance (`core/frame.js`, `cameos/crash.js`, `er.js`; check in `cameos`) |
+| 45 | In the emergency room Nurse Tammy's lines came with the doctor's face and the doctor's with a strange woman's | everybody's own face (`cameos/er.js`; check in `cameos`) |
+| 46 | Officer Krupnik and Velvel at the roadside, upright phone: off the side of the picture | the money hunter fixed the same thing first (`underworld/deal.js`): theirs is kept, mine taken out |
+| 47 | The little portrait beside the words: her own speech bubble was in it, a white sheet across her face (any room) | bubbles are left out (`core/portrait.js`; check in `clothes`, red before) |
+| 48 | On the street Shloime, Toby and Fayge spoke with the face of whoever walked past, a baby's too | a passer-by's face is no longer guessed in a crowd: a drawing instead (`core/portrait.js`; check in `family`) |
+| 49 | Blending in with the school line on an upright phone: only the girls in the picture, Lulu off the edge | she is in it (`community/by.js`; check in `community`) |
+| 50 | Viewing a house: Lulu and the realtor stood on both sides of the tree at the kerb, the camera looked at the tree | the realtor comes to her side of it and the lens looks for a clear place (`realestate/index.js`; check in `realestate`, red before) |
+| 51 | A patient in bed talked with a picture of the blanket | their face, from above (`core/portrait.js`) |
+| 52 | Under a dark evening sky the face beside the words was a black square | its own little lamp there too (`core/portrait.js`) |
+| 53 | "The file" and lines nobody says (signs, phones) came with the face of whoever stood near; the realtor and a promotion too | none, or the right one (`portrait.js`, `corporate`, `careers/engine.js`, `realestate`) |
+| 54 | "Buy a pickle (1 coins)" | "Buy a pickle · 1" with the coin (`cityhall/data.js`) |
+| 55 | Out of the airport hotel in the morning: one flat grey screen, no Lulu, until she was walked away blind (the lens stood inside the leaning glass front) | she stands on the carpet, the lens stops at the glass (`hotel/index.js`, `airport/index.js`; check in `hotelwake`, red before) |
+| 56 | Avigail's wedding, narrow phone: "(bestie seating)" ran under the pause button | on its own line (`foot/wedding.js`; by eye not yet) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
 
 
 **A gap in my own playing, found 2026-12-26 00:00 UTC:** in a test page about 35 features only turn on when they are named (`enable=all` is not enough: abroad, bank, buzz, careers, dmv, feds, fedprison, finance, party, pets, phonestore, power, purpose, react, robbery, scandal, secrets, soldiers, tamper, trade, yacht ...). Everything I played by hand and with the robot before that was without them. The test files name what they need, so their results stand. From here on every feature is named. Robot since then, all named, three screen sizes: about 5,200 random actions (highway, home, jail, court, crashes, phone): no error, nothing stuck, and in the last 1,300 no "undefined", "NaN" or unfilled {word} on the screen.
+
+Reloads: 31 at random moments (driving, on foot, a few in rooms; three screen sizes), the whole save compared before and after: coins the same every time, nothing lost.
 
 Cross-checks over the whole game's code (without `space`), all clean unless a fix above says otherwise: services and members that don't exist, events and event fields nobody sends, states that don't exist, exports, hooks nobody runs, badges and counters nobody counts, {placeholders} nobody fills, delayed actions that don't check whether she is still there.
 
@@ -60,11 +86,11 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | arcade | not yet |
 | arrivals | not yet |
 | artblock | not yet |
-| atmos | by eye: night rain, noon fog, night snow, dusk rain, up and down the lap: played, nothing wrong |
+| atmos | by eye: night rain, noon fog, night snow, dusk rain, up and down the lap: played, nothing wrong; 2026-12-26: weather + hours, picture by picture: nothing wrong |
 | bank | not yet |
 | banter | not yet |
 | bigidea | not yet |
-| bigjobs | not yet |
+| bigjobs | 2026-12-26: its getaway tests + pictures: nothing wrong |
 | bigshot | not yet |
 | bossnap | not yet |
 | broadway | not yet |
@@ -72,11 +98,11 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | bunker | not yet |
 | buzz | not yet |
 | calm | not yet |
-| cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22 |
-| cameras | the ladder (mail, late, summons, court, warrant, arrest) read through and followed, not driven through by hand |
+| cameos | every one by hand with a pause and keys mashed (porch, ride, salon, ER, wreck): 22; 2026-12-26: picture by picture (salon, ER, porch): 39 |
+| cameras | driven past on Ocean Parkway, twice in her own car (a ticket each time) and once in a stranger's (a flash, no ticket): nothing wrong. The ladder after it only read |
 | campus | not yet |
 | carcare | by hand on a Tuesday: the wash, the body shop, tires, the muffler, Gas & Gossip: in, one Back, out; three crashes = three dents: played, nothing wrong |
-| cardoors | not yet |
+| cardoors | 2026-12-26: its tests + pictures: nothing wrong |
 | careers | not yet |
 | cars | by hand with the impound: 11 |
 | casino | not yet |
@@ -92,39 +118,39 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | coneypark | not yet |
 | connect | not yet |
 | corporate | not yet |
-| crime | not yet |
+| crime | 2026-12-26: pictures: nothing wrong |
 | deadsea | not yet |
-| dealers | self-driving, cruise, test drive by hand: 9, 15 |
+| dealers | self-driving, cruise, test drive by hand: 9, 15; 2026-12-26: cards, tablet, showroom: nothing wrong |
 | decor | not yet |
 | dina | not yet |
 | dinner | not yet |
-| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office itself not yet (Shabbos) |
+| dmv | by hand: suspended on a job (no stop, right) and without one: the stop, a pause in it, the arrest, a reload in the cell: 26. The office played whole on an upright phone (number, chair, fee, test, pause in it, booking, reload, road test in the bay): 33 |
 | drlulu | not yet |
 | dualsense | not yet |
 | earn | not yet |
 | estate | not yet |
 | evil | not yet |
-| exits | Mendel, rest areas by hand: 14 |
+| exits | Mendel, rest areas by hand: 14; 2026-12-26: picture by picture by day + night: nothing wrong |
 | family | not yet |
 | farm | not yet |
 | fedprison | not yet |
-| feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office / marshals not yet |
-| feel | not yet |
+| feds | the state line by hand: a bank job over the line, back over it, a dive just before it: played, nothing wrong. The Line Office, the box, the marshals, the audit: looked at picture by picture on an upright phone: 34, 35 |
+| feel | 2026-12-26: 35 |
 | finance | not yet |
-| foot | out and in at 20 awkward spots: 19 |
+| foot | out and in at 20 awkward spots: 19; 2026-12-26: pictures: nothing wrong |
 | fresh | not yet |
 | friends | not yet |
 | fuel | by hand (dry, reverse, borrowed, can, pumps twice, warrant) + robot: 1-5, 12 |
 | gala | not yet |
 | gallery | not yet |
-| garage | cars left, swapped, borrowed, a reload at each step (Midwood, the far shoulder): 27 |
+| garage | cars left, swapped, borrowed, a reload at each step (Midwood, the far shoulder): 27; 2026-12-26: missiles, shield, spray, picture by picture: nothing wrong |
 | gone | not yet |
 | goodfor | not yet |
 | guys | not yet |
 | hands | not yet |
 | heist | not yet |
 | highlife | not yet |
-| highwaylook | not yet |
+| highwaylook | 2026-12-26: its test: nothing wrong |
 | homes | not yet |
 | horizon | not yet |
 | hotel | not yet |
@@ -142,12 +168,12 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | ipo | not yet |
 | jerusalem | not yet |
 | jewels | not yet |
-| journey | not yet |
+| journey | 2026-12-26: story whole, picture by picture upright: 40, 41 |
 | km101 | not yet |
 | kugel | not yet |
 | landlady | not yet |
-| landmarks | not yet |
-| lanes | not yet |
+| landmarks | 2026-12-26: its test + pictures: nothing wrong |
+| lanes | 2026-12-26: bowling, picture by picture upright: nothing wrong |
 | latelulu | not yet |
 | law | by hand in chases, court and jail on an upright phone, four reloads in the cell (same charges, same bail) + robot: 10, 25 |
 | life | not yet |
@@ -160,7 +186,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | meta | not yet |
 | misrad | not yet |
 | missing | not yet |
-| moves | draft and drift with the autopilot: 9 |
+| moves | draft and drift with the autopilot: 9; 2026-12-26: every move, picture by picture: nothing wrong |
 | multiplayer | not yet |
 | native | not yet |
 | netping | not yet |
@@ -189,13 +215,13 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | realestate | not yet |
 | regulars | not yet |
 | rental | not yet |
-| repairs | not yet |
+| repairs | 2026-12-26: its test + pictures: nothing wrong |
 | richcrime | not yet |
-| rides | every vehicle by hand (in, trick, out, in, wreck): played, nothing wrong |
-| roadevents | every event by hand with an ill-timed get-out, crash, chase or call: played, nothing wrong |
+| rides | every vehicle by hand (in, trick, out, in, wreck): played, nothing wrong; 2026-12-26: 42 |
+| roadevents | every event by hand with an ill-timed get-out, crash, chase or call: played, nothing wrong; 2026-12-26: every event, picture by picture: 38 |
 | roadster | by hand, 15 flights at random spots up and down the lap: 21, otherwise nothing wrong |
 | robbery | not yet |
-| roll | not yet |
+| roll | 2026-12-26: its two tests + pictures: nothing wrong |
 | route | asked for spots with and without a warrant: 24 |
 | ruckus | not yet |
 | scandal | not yet |
@@ -210,14 +236,14 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | soldiers | not yet |
 | stocks | not yet |
 | storefronts | not yet |
-| streets | by hand (paint booth in a chase with a pause, flat, chop shop): 13, 17 |
+| streets | by hand (paint booth in a chase with a pause, flat, chop shop): 13, 17; 2026-12-26: picture by picture: 36, 37 |
 | subway | not yet |
-| tamper | by hand: the hold let go, paused, a chase in the middle of it, a reload with three things messed with: played, nothing wrong |
+| tamper | by hand: the hold let go, paused, a chase in the middle of it, a reload with three things messed with: played, nothing wrong; 2026-12-26: picture by picture: nothing wrong |
 | telaviv | not yet |
 | timessq | not yet |
 | together | not yet |
 | town | not yet |
-| trade | not yet |
+| trade | 2026-12-26: market, customs, Pinter, picture by picture both ways: nothing wrong |
 | underworld | by hand, jobs both ways: 7 |
 | unstuck | not yet |
 | usables | not yet |
@@ -227,7 +253,7 @@ Cross-checks over the whole game's code (without `space`), all clean unless a fi
 | weave | not yet |
 | whatsnew | not yet |
 | works | not yet |
-| world | the map's doors with a warrant: 16 |
-| wrecks | not yet |
+| world | the map's doors with a warrant: 16; 2026-12-26: title in every size + holiday pictures: nothing wrong |
+| wrecks | 2026-12-26: picture by picture: nothing wrong |
 | yacht | not yet |
 | yeshiva | not yet |

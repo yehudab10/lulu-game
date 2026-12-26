@@ -9,6 +9,7 @@
 // Random / surprise beats are gated with ctx.enabled("journey") (always on in the game).
 import * as THREE from "three";
 import { ctx, on, hook, emit, registerState, setState, addActor, rand } from "../../core/ctx.js";
+import { overShoulder, keepInView } from "../../core/frame.js";
 import { updateDriving, addCoins } from "../../core/driving.js";
 import { say, closeDialog } from "../../core/dialog.js";
 import { models, ensureModels, cloneWithColors, findNodes } from "../../models.js";
@@ -63,6 +64,7 @@ function bubble(parent, text, y = 3.4, color, scale = 1) {
     s.scale.set(5.2 * scale, 1.62 * scale, 1);
     s.position.y = y;
     s.renderOrder = 10;
+    s.onBeforeRender = (r, sc, cam) => { const k = keepInView(s, cam, 5.2 * scale); s.scale.set(5.2 * scale * k, 1.62 * scale * k, 1); };          // (never cut off by the edge of an upright phone)
     parent.add(s);
     return { sprite: s, remove() { if (s.parent) s.parent.remove(s); m.dispose(); } };
 }
@@ -150,9 +152,14 @@ registerState("storyTalk", {
         if (talk.person) {
             // a side shot from the road framing Lulu and whoever's on the shoulder
             const p = talk.person.obj.position;
-            const mx = (car.pos.x + p.x) / 2, mz = (car.pos.z + p.z) / 2, D = portrait ? 14 : 8;
-            talk.from.set(mx + lx * D - fx * 2.5, 2.6, mz + lz * D - fz * 2.5);
-            talk.look.set(mx, 1.2, mz);
+            if (portrait) {
+                // (upright they'd both be off the sides, 6.5 m apart in a picture 5 m wide)
+                overShoulder(car.pos, p, talk.from, talk.look);
+            } else {
+                const mx = (car.pos.x + p.x) / 2, mz = (car.pos.z + p.z) / 2, D = 8;
+                talk.from.set(mx + lx * D - fx * 2.5, 2.6, mz + lz * D - fz * 2.5);
+                talk.look.set(mx, 1.2, mz);
+            }
         } else {
             // close on Lulu in the driver's seat (she sits on the left), phone to her ear
             const D = portrait ? 5 : 3.2;

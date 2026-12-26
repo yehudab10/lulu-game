@@ -67,7 +67,7 @@ function buildBroker(rt) {
     // or a desk another feature put here (addDesk("broker", …)); with neither, the chair is empty and the sign says so
     const C = ctx.stocks, mendy = !!(C && C.on && C.broker && typeof C.broker.desk === "function");
     if (mendy && !(DESKS.broker || []).length) {
-        rt.person("broker", "npcMan", { x: 0, z: 4.0, ry: Math.PI }, { name: "Mendy Gelbart (your broker)", colors: { Top: "#1b5e20", Bottom: "#263238" } });
+        rt.person("broker", "npcMan", { x: 0, z: 4.0, ry: Math.PI }, { name: "Mendy Gelbart (your broker)", pose: { sit: true }, y: 0.02, colors: { Top: "#1b5e20", Bottom: "#263238" } });
         rt.hot({ id: "broker", x: 0, z: 1.6, r: 1.3, who: "broker", label: "💼 Talk to the broker", action: r2 => C.broker.desk(r2, r2.byId.broker) });
     }
     if (!mendy && !(DESKS.broker || []).length) rt.hot({ id: "desk", x: 0, z: 1.6, r: 1.3, label: "💼 Look at the broker's desk", action: r2 => r2.say("", "An empty chair. A sign on the desk: BACK IN 5 MINUTES. The sign looks like it's been back in 5 minutes since Tuesday.", { emoji: "💼", color: "#1b5e20" }) });

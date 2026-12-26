@@ -33,7 +33,7 @@ module.exports = {
       if (i < 0) return { ok: false, d };
       await t.frames(14);      // (choices don't take a finger in their first 0.3 s: core/dialog.js, a tap that hurried the words along isn't an answer)
       const r = await t.L(`(() => { const e = [...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent)[${i}]; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
-      await t.page.waitForTimeout(320);          // (a finger that comes sooner than that is still hurrying the last line along: core/dialog.js)
+      await t.page.waitForTimeout(340);      // (a tap in the first 0.3 s is no answer: core/dialog.js)
       await t.page.touchscreen.tap(r.x, r.y);
       await t.frames(6);
       return { ok: true, d };
