@@ -594,7 +594,10 @@ export function dialogUpdate(dt, P) {
 /** ○ / B on a question = its "never mind" answer, when it has one (the last option that reads like one) — a controller
  *  player's back button does what it says instead of nothing. A question with no such answer still waits for a pick. */
 const CANCEL = /^[^\p{L}]*(not now|not today|never ?mind|maybe later|no,? thanks|just looking|stay a bit|leave it|cancel|nah\b|no$|back$)/iu;
+/** …and the soft ways out ("Just saying hi", "Not yet", "Later", "Nothing"): only as the LAST answer, where they are the way out — B did nothing there. */
+const SOFT = /^[^\p{L}]*(just (saying hi|saying hello|chatting|chat|look|listening|talking|browsing|passing|visiting|resting|sit)\b|not (yet|tonight|for me|this time|really)\b|later\b|nothing\b|no,? thank you|let me think|(good)?bye\b|see you\b)/iu;
 function cancelIndex(options) {
-    for (let i = options.length - 1; i >= 0; i--) { const o = String(options[i]).replace(/<[^>]*>/g, "").trim(); if (/^(✖|‹|❌)/u.test(o) || CANCEL.test(o)) return i; }
-    return -1;
+    const word = i => String(options[i]).replace(/<[^>]*>/g, "").trim();
+    for (let i = options.length - 1; i >= 0; i--) { const o = word(i); if (/^(✖|‹|❌)/u.test(o) || CANCEL.test(o)) return i; }
+    const last = options.length - 1; return last > 0 && SOFT.test(word(last)) ? last : -1;
 }
