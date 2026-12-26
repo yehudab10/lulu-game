@@ -138,7 +138,7 @@ module.exports = {
       const n0 = await g(`ctx.phone.busy()`); await g(`(${C}.call("ima"), true)`); await t.frames(6);
       const ima = await g(`[ctx.phone.busy(), !!ctx.dialogOpen, [...document.querySelectorAll("#toasts > *")].map(e => e.innerText).join(" ")]`);
       t.check("…and Ima doesn't pick up her phone", !n0 && !ima[0] && !ima[1] && /Yom Kippur/.test(ima[2]), JSON.stringify(ima));
-      await g(`(ctx.seasons.debug.date(null), true)`);
+      await g(`(ctx.seasons.debug.date(new URLSearchParams(location.search).get("seasonDate")), true)`);          // (the test's own day again, not the real one: that may be Shabbos)
     });
 
     // ── 4b. …with her own car stopped in the ambulance's lane on its way (the old test's "Hatzalah is there" wait read red
