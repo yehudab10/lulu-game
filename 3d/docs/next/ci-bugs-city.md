@@ -90,6 +90,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 60. ☰ from Settings, Controls and "Stuck?" under the pause menu switched the highlighted setting → it goes on with the game (as no. 55).
 61. Baking in her own shop went on by the real clock while the game was paused (☰, or a phone call: she came back to a one-star bake), and taps behind the menu counted → the oven waits with her. Check in `playershops`.
 62. The job at the cinema: a phone call while she threads the film threw her out of the booth, and a quarter of the shift's pay was gone → only the time she plays counts. Check in `cinemajob`.
+63. The pose job in Times Square: a touch on ☰ (or on "Keep playing") during "three, two, one" struck the pose, a spoiled picture → only touches on the picture count. Check in `timessqhustle`.
 
 ## Seen, not fixed
 
@@ -125,13 +126,14 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 - **Shabbos coming in in the middle of a story:** the same way. Nothing wrong.
 - **Only a controller** (a pretend one; walking, ✋, answers, ☰, phone) through about 60 rooms with the rich save: she never got stuck.
 - `drluluhands` is red now and then on main since December 26: a joiner's town is left and entered again when the host sits at an exit that town doesn't have. The host in the test uses such a number; hunter 6 knows.
+- A phone that blocks storage altogether: the game starts, she walks, no error (nothing is kept, of course).
 
 ## Every feature
 
 | feature | played how | found |
 |---|---|---|
 | manhattan | tunnel toll in every order; the two streets by the automatic player at 3 sizes | 1, 2 |
-| timessq | the plaza by the automatic player, 3 sizes, 5 rounds; New Year's Eve live over midnight | nothing new |
+| timessq | the plaza by the automatic player, 3 sizes, 5 rounds; New Year's Eve live over midnight; ☰ in the pose job | nothing new, 63 |
 | broadway | office, usher, seat, called up, her part, cut short; 3 sizes | 5, 6, 7, 8, 10, 24 |
 | cinema | tickets, seat, get up at once, the job, cut short; 3 sizes; a phone call in the booth | 3, 4, 8, 10, 24, 62 |
 | comedy | seat, two drinks, heckling, her five minutes, cut short | 10 |
