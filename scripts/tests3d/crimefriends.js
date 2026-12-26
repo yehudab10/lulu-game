@@ -142,6 +142,9 @@ async function body(t, guests) {
   await A.game(`(ctx.crime.debug.force.cop = true, ctx.crime.debug.CR.sus = {}, true)`);
   t.check("I'm her lookout (my objective line says so)", await Hp.until(`!!${LK}.W.watch && ${LK}.W.watch.uid === ${GU} && !!document.querySelector(".lookout-chip")`, "host: watching, the line on screen", 20000));
   if (!await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: knows who's keeping watch", 20000)) return;
+  // (the friend's line blinks: the watch isn't over for it, and the time at the post goes on counting)
+  { const s0 = await A.game(`${LK}.W.since.get(${HU})`); await A.game(`(ctx.party._debug.blink(), true)`); await Hp.frames(50); await g(`(ctx.party._debug.blink(), true)`); await all(p => p.frames(60)); await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: he's there again", 20000);
+    t.check("both lines blink: he goes on keeping watch, his time at the post too", await g(`!!${LK}.W.watch && ${LK}.W.watch.uid === ${GU}`) && s0 != null && await A.game(`${LK}.W.since.get(${HU})`) === s0, JSON.stringify([s0, await A.game(`${LK}.W.since.get(${HU})`)])); }
   // ── 💰 THE LOOKOUT'S CUT: out of her pay, never on top; my own daily cap ──
   await A.until(`(() => { const t0 = ${LK}.W.since.get(${HU}); return t0 != null && ctx.time - t0 > ${LK}.LOOK.postSec + 0.5; })()`, "guest: her lookout has been at his post a while", 60000);
   const day = d => `(() => { const S = ctx.crime.debug.SAVE; ctx.crime.paidToday("jaywalk"); S.paid.jaywalk = ${d}; if (S.work) S.work.jaywalk = ${d}; return true; })()`;
