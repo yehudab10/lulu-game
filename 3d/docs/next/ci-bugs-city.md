@@ -92,6 +92,7 @@ every mini-game, the least-used first, and reports crashes, rooms that stay busy
 62. The job at the cinema: a phone call while she threads the film threw her out of the booth, and a quarter of the shift's pay was gone → only the time she plays counts. Check in `cinemajob`.
 63. The pose job in Times Square: a touch on ☰ (or on "Keep playing") during "three, two, one" struck the pose, a spoiled picture → only touches on the picture count. Check in `timessqhustle`.
 64. From the helicopter over Manhattan the tunnels' roads lay on the river, dark, out to the haze (seen by hunter 5) → the river is whole from the air. Check in `choppercloud` reads the picture.
+65. Whoever flew into Manhattan and then joined a friend at home in Midwood was put down 468 km from her (since December 25: Manhattan stands at no exit, and its street's metre was counted as 33 laps) → she lands beside her. Check: `doorexits-friends`, red in the night run, green again.
 
 ## Seen, not fixed
 
