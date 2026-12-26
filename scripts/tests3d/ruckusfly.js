@@ -52,6 +52,8 @@ module.exports = {
     await g(`(ctx.underworld.debug.UW.enc = null, true)`);
 
     // ── 🥧 food ──
+    // (starting a food fight is a crime: now and then an officer came in the minute it takes everybody to go home, took her in, and the next line had nobody on foot)
+    await t.L(`(window.__calm = setInterval(() => { const F = __lulu3d.ctx.foot; if (F.debug.F && F.debug.F.chase) { window.__cops = (window.__cops || 0) + 1; F.dropChase(); } }, 60), true)`);
     const meet = d => g(`(() => { const D = ${D}; D.clear(); D.R.dukes = 0; ctx.G.invT = 0; ctx.G.hearts = 3; const f = ctx.foot.debug.F, h = window.__h != null ? window.__h : (window.__h = ctx.foot.facing || 0), s = window.__s || (window.__s = { x: f.pos.x, z: f.pos.z });
       f.pos.x = s.x; f.pos.z = s.z; f.lulu.obj.rotation.y = h; const L = D.offers(s.x, s.z, 400).map(o => o.p).filter(p => p.kind === "walker").slice(0, 6); const at = (p, a, b) => { p.x = s.x + Math.sin(h) * a + Math.cos(h) * b; p.z = s.z + Math.cos(h) * a - Math.sin(h) * b; p.chatT = 9; p.holdT = 9; };
       D.peds().forEach(p => { if (D.never(p) === "child" && Math.hypot(p.x - s.x, p.z - s.z) < 60) { p.x += 500; p.holdT = 99; p.chatT = 99; } }); L.forEach((p, i) => at(p, i ? ${d} + 1 + i : ${d}, i ? (i % 2 ? 2.5 : -2.5) : 0)); window.__p = L[0]; L[0].rkNature = "back"; return L.length; })()`);

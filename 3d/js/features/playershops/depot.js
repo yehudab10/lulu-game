@@ -34,7 +34,7 @@ function stand() {
     const x = c.getContext("2d");
     x.fillStyle = "#4E342E"; x.fillRect(0, 0, 512, 192); x.strokeStyle = "#FFE082"; x.lineWidth = 8; x.strokeRect(6, 6, 500, 180);
     x.fillStyle = "#FFE082"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "bold 50px sans-serif"; x.fillText("📦 FELDMAN'S", 256, 66);
-    x.fillStyle = "#FFFFFF"; x.font = "bold 34px sans-serif"; x.fillText("WHOLESALE · shop owners only", 256, 136);
+    x.fillStyle = "#FFFFFF"; x.font = "bold 34px sans-serif"; x.fillText("WHOLESALE · shop owners only", 256, 136, 470);          // (…only as wide as the board: its first and last letters were off it)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     // the sign over the door, facing the lot (−X)
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.82), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));

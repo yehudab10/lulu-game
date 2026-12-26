@@ -222,8 +222,8 @@ setInterval(() => {
 /** "Buy · 5 💰?" is wider than a small tile on a phone: it broke in two lines over the thing's name. Too wide → without the coin. */
 function askFit() {
     for (const em of C.card.querySelectorAll(".dp-opt em.tight")) em.classList.remove("tight");
-    // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin)
-    for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
+    // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin, but for a sale's two prices: they lay over the next card)
+    for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em, .dp-opt em:has(s)")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
 }
 function paint() {
     const card = C.card;
