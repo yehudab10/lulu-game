@@ -21,6 +21,9 @@ css("broadway", `
 .bw-acts button.call { animation: bwCall .5s infinite alternate; background: #FF80AB; } @keyframes bwCall { to { transform: scale(1.12); } }
 @media (orientation: portrait) { .bw-acts button { width: 52px; height: 52px; } .bw-acts { flex-direction: row; right: auto; left: 50%; top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); } body.bw-seat { --bw-up: 78px; } #bwCap { font-size: 19px; } }
 @media (orientation: landscape) { body.bw-hint.bw-seat { --bw-up: 46px; } body.tv.bw-hint.bw-seat { --bw-up: 66px; } body.bw-seat #tx_intUp { position: fixed; left: calc(max(12px, env(safe-area-inset-left)) + 2px); right: auto; top: 96px; bottom: auto; } }
+/* (standing in the hall with a finger: the words lay on the stick and on LEAVE — between the thumbs, over the ✋ line) */
+@media (orientation: landscape) { body.touch.lulu-interior:not(.bw-seat):not(.bw-play):not(.dentshoot) { --bw-up: 42px; } body.touch.lulu-interior:not(.bw-seat):not(.bw-play):not(.dentshoot) #bwCap { max-width: calc(100vw - 2 * (190px + env(safe-area-inset-left))); font-size: 17px; } }
+@media (orientation: portrait) { body.touch.lulu-interior:not(.bw-seat):not(.bw-play):not(.dentshoot) { --bw-up: 188px; } body.touch.lulu-interior:not(.bw-seat):not(.bw-play):not(.dentshoot) #bwCap { font-size: 17px; } }
 /* (standing in the hall with a keyboard or a controller: "E Sit here" lay under the words) */ body.lulu-interior:not(.touch):not(.bw-seat):not(.bw-play):not(.dentshoot) { --bw-up: 98px; } body.tv.lulu-interior:not(.touch):not(.bw-seat):not(.bw-play):not(.dentshoot) { --bw-up: 160px; }
 @media (orientation: portrait) { body.bw-hint .bw-acts { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 52px); } body.bw-hint.bw-seat { --bw-up: 126px; } }
 body.tv #bwCap { font-size: 32px; } body.tv #bwCap b { font-size: 20px; } body.tv .bw-acts button { width: 74px; height: 74px; } 

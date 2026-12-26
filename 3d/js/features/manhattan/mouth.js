@@ -6,8 +6,8 @@
 //   • the walls are colliders, added to whichever highway chunk their s falls in (chunk:build);
 //   • the meshes are ONE group per mouth copy, built when she's within ~900 m of it and dropped past ~1.2 km (or in a
 //     town) — nothing costs anything while she's elsewhere.
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
-import { signPlane } from "../../core/signplane.js";
 import { ctx, on } from "../../core/ctx.js";
 import { LAP, lapS, paved, canvasTex } from "../../world.js";
 import { MOUTHS, MOUTH, TOLL } from "./data.js";
@@ -203,7 +203,7 @@ function buildCopy(m, S) {
     P.lanes.forEach((ld, i) => {
         F.pt(P.canopy[0] - 0.4, RD + dir * ld, p);
         const tex = laneTex(i === P.lanes.length - 1 ? "pass" : "toll");
-        const b = new THREE.Mesh(signPlane(3.1, 1.1, { blank: true }), new THREE.MeshBasicMaterial({ map: tex, fog: true }));
+        const b = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.1), readBoth(new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, fog: true })));
         b.position.set(p.x, 7.25, p.z); b.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(b); own.push(b.geometry, b.material);
     });
     // the arms (one per inbound lane: pivot on the island to its right) + the lane lights
@@ -231,7 +231,7 @@ function buildCopy(m, S) {
     group.add(T.group);
     // the toll board on the canopy's face (toward the way in)
     F.pt(P.canopy[0] - 0.6, dMid, p);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.25), new THREE.MeshBasicMaterial({ map: signTex(m), side: THREE.DoubleSide }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.25), readBoth(new THREE.MeshBasicMaterial({ map: signTex(m), side: THREE.DoubleSide })));
     sign.position.set(p.x, 10.15, p.z); sign.rotation.y = p.h + (dir > 0 ? Math.PI : 0); group.add(sign); own.push(sign.geometry, sign.material);
     ctx.scene.add(group);
     const ms = performance.now() - t0;

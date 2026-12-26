@@ -25,7 +25,7 @@ import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { AT, HEAD, NAME, LINES, PLANE_LINES, GATES } from "./data.js";
-import { buildShell, glassZ, PLANE_DIM } from "./shell.js";
+import { buildShell, glassZ, roofAt, LEAN, PLANE_DIM } from "./shell.js";
 import { LOBBY_DEF } from "./lounge.js";
 import { PLANE_DEF } from "./plane.js";
 import { makeStays, deskTalk } from "./stay.js";
@@ -111,6 +111,21 @@ function dropColliders() {
     H_.cols = [];
 }
 on("chunk:build", ({ chunk, world: w }) => { if (H_.cols.length && !(w && w.district && !w.district.keepHighway)) addTo(chunk); });
+
+/** The glass front leans OUT over her, and the circles she walks into stand behind its foot: at the door, looking away from the hotel, the
+ *  lens stopped at those, inside the glass: one flat wall, no Lulu. → how far along the line the lens may go (null: nothing in the way). */
+const _c0 = {}, _c1 = {};
+function camClip(tgt, dx, dy, dz, D) {
+    if (!H_.F || !H_.cols.length) return null;
+    const a = H_.F.local(tgt.x, tgt.z, _c0), x0 = a.f - AT.f, z0 = a.r - AT.r;
+    if (Math.abs(x0) > 32 || z0 < -34 || z0 > 24) return null;
+    const b = H_.F.local(tgt.x + dx, tgt.z + dz, _c1), ux = b.f - AT.f - x0, uz = b.r - AT.r - z0;
+    const inside = t => { const x = x0 + ux * t, z = z0 + uz * t, y = tgt.y + dy * t; if (Math.abs(x) > 18.6 || z > 9.6) return false;
+        const gz = glassZ(Math.max(-18, Math.min(18, x))), top = Math.max(4, roofAt(x, gz - LEAN)); return y < top + 0.6 && z > gz - LEAN * Math.max(0, y) / top - 0.45; };
+    if (inside(0)) return null;
+    for (let t = 0.2; t < D; t += 0.2) if (inside(t)) return Math.max(0.3, t - 0.2);
+    return null;
+}
 
 // ── build / drop with the airport ──
 function build() {
@@ -328,6 +343,7 @@ ctx.hotel = {
     /** Standing in the world now (the airport is built and the hotel with it). */
     get ready() { return !!H_.group; },
     enter,
+    camClip,
     /** Up the plane's air stairs into the Kugelstellation lounge. */
     board,
     /** 🚇 The lobby's tube to Terminal 4½ (from the lobby's room). */

@@ -46,7 +46,7 @@ function build(root) {
     G.list = Array.from({ length: n }, (_, i) => ({ i, k: -1, x: 0, y: 0, z: 0, h: 0, fly: 0, u: 1, sc: 0.95 + (i % 4) * 0.09, scare: 0, circ: i % 5 === 4 }));
     G.dive = null; G.next = 6;
 }
-const clockS = () => (ctx.worldClock && ctx.worldClock.now ? ctx.worldClock.now() : Date.now() / 1000);
+const clockS = () => (ctx.worldClock && ctx.worldClock.now ? ctx.worldClock.now() : Date.now()) / 1000;      // (seconds: the world clock is in ms)
 function tick(dt, t, p) {
     const now = clockS(), F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
     G.t = t;

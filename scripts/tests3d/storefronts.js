@@ -135,6 +135,9 @@ module.exports = {
           const N = async (iso, ...hs) => { await setDate(iso); return g(`import("/3d/js/features/storefronts/hours.js").then(m => ${JSON.stringify(hs)}.map(h => m.nextOpen(h)))`); };
           const shb = await N("2026-11-28T11:00", "0-6 0-24", "0-4 7-24; 5 7-13", "0-4 0-24; 6 20.5-24"), yt = await N("2026-09-13T09:00", "0-4 10-19", "0-4 7-24");
           t.check(`a shut door on Shabbos and Yom Tov says a true hour (${JSON.stringify([shb, yt])})`, shb.join("|") === "opens after Shabbos|opens tomorrow 7 am|opens 8:30 pm" && yt.join("|") === "opens tomorrow 10 am|opens after Yom Tov");
+          // Shabbos that is also Rosh Hashana, with the second day after it: "opens tomorrow" was a day too early
+          const rh = await N("2026-09-12T11:00", "0-6 0-24", "0-4 10-19", "0-4 0-24; 6 20.5-24");
+          t.check(`a two-day Yom Tov: nobody opens on the second day (${JSON.stringify(rh)})`, rh.join("|") === "opens after Yom Tov|opens Mon 10 am|opens Mon 12 am");
           // the closed door says so (✋ label + her bubble), and the walk-through door doesn't open
           await setDate("2026-11-24T13:00");
           const fid = await g(`(ctx.storefronts.fronts().find(f => f.st && f.st.shop === "RUGELACH RUSH") || {}).id`);
@@ -166,8 +169,8 @@ module.exports = {
         await onFoot();
         const boards = await g(`ctx.storefronts.debug.F.boards.map(b => ({ list: b.list, name: b.name, x: b.x + b.nx * 0.8, z: b.z + b.nz * 0.8 }))`);
         t.check(`${id}: a street directory board on each shopping street (${boards.map(b => b.name).join(", ")})`, boards.length >= (id === "midwood" ? 4 : 1));
-        // (walked round, they said it in mirror writing: core/signplane.js has two faces; a sign that stands free is never one plane drawn from both sides)
-        const mirror = await g(`(() => { const out = []; ctx.scene.traverse(o => { const m = o.material; if (!o.isMesh || !m || m.side !== 2 || !m.map || !m.map.isCanvasTexture || o.geometry.type !== "PlaneGeometry") return; const p = o.geometry.parameters, c = m.map.image; if (c && c.width >= 128 && p.width < 5 && o.matrixWorld.elements[13] < 8 && o.matrixWorld.elements[13] > 1.2) out.push((o.name || (o.parent && o.parent.name) || "?") + " " + c.width + "x" + c.height); }); return out; })()`);
+        // (walked round, they said it in mirror writing: core/twoway.js › readBoth turns the picture round on the back)
+        const mirror = await g(`(() => { const out = []; ctx.scene.traverse(o => { const m = o.material; if (!o.isMesh || !m || m.side !== 2 || m.readsBoth || !m.map || !m.map.isCanvasTexture || o.geometry.type !== "PlaneGeometry") return; const p = o.geometry.parameters, c = m.map.image; if (c && c.width >= 128 && p.width < 5 && o.matrixWorld.elements[13] < 8 && o.matrixWorld.elements[13] > 1.2) out.push((o.name || (o.parent && o.parent.name) || "?") + " " + c.width + "x" + c.height); }); return out; })()`);
         t.check(`${id}: no sign on the street reads backwards from behind`, !mirror.length, mirror.join(", "));
         if (!boards.length) return;
         const b = boards[0];

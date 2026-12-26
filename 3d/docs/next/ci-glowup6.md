@@ -105,3 +105,19 @@ Nothing stands out: rooms 24–260 draws, towns up to 344, 375–401k triangles 
 **A town that stayed in memory** (`banter/bubbles.js`): a finished speech bubble kept pointing at whoever had said the line, and a person of the town keeps the whole town (~40 MB) until that one of the five bubbles is used again. It hung on who spoke last, so `leakstown` was red only now and then; very likely the case `polish-engine.md` calls not explained. A bubble that is over lets go, and one whose speaker is no longer in the world is over (her own goodbye stays up). `leakstown` now gives five people of the town the last word before she leaves: red on the code before, every time it was tried (once).
 
 What didn't need anything: the highway at all hours, Coney Island, Jerusalem's streets (after the tram, slice 3), Lakewood, Midwood at night.
+
+## Slice 5: the graphics taken away and given back (found by ci/bugs-israel)
+A phone may take the graphics from a game in the background. three then makes a NEW `renderer.shadowMap`, and all that was wrapped round the old one's `render` was gone: no cast shadow till a reload; the sky in the
+paint was a dead picture (red instead of pink car). Now: **wrap the shadow pass only through `core/shadowpass.js` › `roundShadows`** (it goes round the new one again, in the same order); `core/gfx.js` › `envAgain` makes the
+sky's picture anew; `core/warm.js` forgets the programs that went. Test `contextback` (red on the old code: 1182 of 25600 points differ, now 9). Not looked at: a real phone.
+
+## Slice 6: the pictures drawn once, after the same loss
+`core/comeback.js` › `whenBack(fn)` runs right after three.js stands again. Went through every render target and everything that trusts the card: the WANTED mugshot (black) and the garage's studio light (dark) are drawn
+again; the coaster's photo can't be, so the board shows none (it sold an empty one for 3 coins); `core/instcull.js` drew the FIRST k copies instead of the k in view until the view changed. Test `contextback2` (all four red
+before). Fine as they are: the minimap and signs (2D canvases), portraits, thumbnails and prints (read back at once), mirrors, bloom, the cinema and Times Square's screen (drawn again as they run), the packed sheets (their
+blocks are kept). Not touched: `features/space` (another account's; `ways/powerplay.js` has a target of its own).
+
+## Slice 7: the people's shadow batch holds nobody who isn't there (found by ci/bugs-israel)
+`lod.js` kept a person as long as they had a parent, and the people of a room thrown away have one: the room stayed for good. Now a person is held only while in the scene being drawn (and 600 passes after); else a WeakRef,
+so a pooled room's people join again when it is back, and on LOW nobody is held. Five Midwood houses twice each: 5 of 10 rooms stayed, now 1 (the last one; three's draw lists and `interiors/pieces.js` keep it until the next).
+Test `shadowpeople`.

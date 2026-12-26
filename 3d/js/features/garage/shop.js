@@ -15,6 +15,7 @@ import * as THREE from "three";
 import { ctx, emit, registerState, setState, css, wrapAngle } from "../../core/ctx.js";
 import { wallet, shared } from "../../core/save.js";
 import { makeSet } from "../../core/sets.js";
+import { whenBack } from "../../core/comeback.js";
 import { SKINS, Particles } from "../../car.js";
 import { models, ensureModels, findNodes } from "../../models.js";
 import { input, glyph, rumble } from "../../input.js";
@@ -446,6 +447,8 @@ function studioEnv(renderer) {
     for (const o of own) o.dispose();
     return rt;
 }
+
+whenBack(r => { if (!shop.set || !shop.env) return; const old = shop.env; shop.env = studioEnv(r); shop.set.scene.environment = shop.env.texture; old.dispose(); });
 
 function buildSet() {
     if (shop.set) return;

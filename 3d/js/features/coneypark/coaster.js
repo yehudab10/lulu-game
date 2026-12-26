@@ -12,6 +12,7 @@ import { track, sAt, placeAt, place, trainAt, RIDE } from "./track.js";
 import { COASTER as C, L } from "./data.js";
 import * as K from "./kit.js";
 import { makePrint, canPrint } from "./print.js";
+import { whenBack } from "../../core/comeback.js";
 
 // (it stands in x −38 … 42, z −14 … 17; people stand and queue in front, to z 20)
 const WOOD = ["#EFE0C0", "#E7D4AE", "#F5E9CF", "#DEC898"], TIE = "#9C7A54", RAIL = "#D63A34";
@@ -337,6 +338,8 @@ function pickFrom(R, list) { const l = list.filter(x => x !== S.lastLine && (x[0
 // ── the picture at the drop: one extra render, straight into the board's own texture (nothing read back) ──
 const _cc = new THREE.Color();
 const CAM = new THREE.PerspectiveCamera(36, 2.2 / 1.4, 0.1, 3000);
+// (that moment is over: a picture that went with the graphics can't be taken again. The board shows none, and nobody pays for an empty one)
+whenBack(() => { if (!S.shot) return; if (S.print) { S.print.removeFromParent(); S.print.geometry.dispose(); S.print.material.dispose(); S.print = null; } S.shot.dispose(); S.shot = S.photo = null; });
 function photo(R) {
     K.tone(2400, 0.05, "square", 0.05); K.noise(0.05, 0.12, 5000);
     if (!S.shot) { S.shot = new THREE.WebGLRenderTarget(440, 280, { samples: 0 }); S.shot.texture.colorSpace = THREE.LinearSRGBColorSpace; }
@@ -411,7 +414,7 @@ export function lookPhoto() {
     const me = ctx.foot.person, F = ctx.foot.debug.F; if (!me) return;
     let t = 0, got = false; const buy = !!S.photo && canPrint();
     const ok = ctx.foot.script({
-        update(dt, P) { t += dt; if (!walkTo(me, BOARD.x - 1.9, 0, BOARD.z + 1.9, dt)) { /* a step aside */ } else me.face(_p.copy(S.board.position).applyMatrix4(S.group.matrixWorld).x, _p.z, dt, 6); F.pos.set(me.obj.position.x, 0, me.obj.position.z); if (buy && !got && t > 0.8 && (P.interact || P.confirm)) {
+        update(dt, P) { t += dt; if (!walkTo(me, BOARD.x - 1.9, 0, BOARD.z + 1.9, dt)) { /* a step aside */ } else me.face(_p.copy(S.board.position).applyMatrix4(S.group.matrixWorld).x, _p.z, dt, 6); F.pos.set(me.obj.position.x, 0, me.obj.position.z); if (buy && S.shot && !got && t > 0.8 && (P.interact || P.confirm)) {
             if (K.coins() < C.photo) { K.say(me.obj, pick(L.printBroke)); return true; }
             got = makePrint(S.shot) && K.pay(C.photo); if (got) { K.noise(0.18, 0.1, 3200); K.sfxWin(false); K.say(me.obj, pick(L.printGot), 3); K.busy("photo2"); K.how({ touch: "Tap ✕ to step away", pad: "{back} step away", keys: "Backspace: step away" }); }
             return true;

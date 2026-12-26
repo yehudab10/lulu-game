@@ -2,6 +2,7 @@
 // A secretary is a PERSON with a character: `leak` 0–1 (loyal ↔ leaky) and `sharp` 0–1 (sloppy ↔ sharp). Read in the
 // world (what she says, what she notices, what gets out), never shown as a number.
 
+import { restWord } from "../seasons/restword.js";
 export const SWITCH = { on: true };
 
 /** The officials' secretaries (NPCs at their doors). City Hall's are features/cityhall's own people (TOWNS[t].secretary) —
@@ -148,7 +149,7 @@ export const DOOR_LINES = {
     peekOk: "Nobody's looking. You read fast. Some of it you can't un-read.",
     peekCaught: n => `${n}: "That is NOT for you. Out. And I'm telling the boss."`,
     cold: n => `${n} doesn't look up. "Busy."`,
-    shabbos: "Closed for Shabbos. Even the files rest.",
+    get shabbos() { return restWord("Closed for Shabbos. Even the files rest."); },
     // the Commission
     gAppeal: "📝 Appeal the ban (form 7-B)",
     gPile: (n, odds) => `📂 "Could my file go to the bottom of the pile?" · ${n} · ${odds}`,

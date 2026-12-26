@@ -121,6 +121,9 @@ function skySig() {
     const u = ctx.world.sky.material.uniforms, L = ctx.lights;
     return u.top.value.r * 7 + u.top.value.g * 5 + u.mid.value.r * 3 + u.mid.value.b * 2 + u.bottom.value.g + L.sun.intensity * 0.5 + ctx.world.groundTint.g * 0.3 + L.sunOffset.x * 0.01;
 }
+/** The graphics were gone and came back: the sky in the paint is empty (her pink car stood there red until the sky changed enough). Made new at the next frame. */
+function envAgain() { if (ENV.pm) { ENV.pm.dispose(); ENV.pm = null; } ENV.sig = -1; ENV.t = 99; }
+if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", envAgain, true);
 function rebuildEnv() {
     const u = ctx.world.sky.material.uniforms, U = ENV.sky.uniforms, L = ctx.lights;
     U.top.value.copy(u.top.value); U.mid.value.copy(u.mid.value); U.bottom.value.copy(u.bottom.value);
@@ -160,12 +163,7 @@ const gone = e => { ENV.tagged.delete(e.target); e.target.removeEventListener("d
 // (from its first picture on: a new car stood there dull for up to 1.5 s, then popped into its shine, and its shader was compiled twice — her
 //  own pink car was red on her drive when a game began; ci/polish-engine)
 atFirstSight((o, sc) => { if (ENV.rt && sc === ctx.scene) shine(o); });
-// (a phone that took the graphics back while the game lay in the background hands them out again empty: the pictures come back by themselves,
-//  this one is drawn, not loaded. Every car stood dull until the sky happened to change)
-let listening = false;
-function watchLoss() { if (listening || !ctx.renderer) return; listening = true; ctx.renderer.domElement.addEventListener("webglcontextrestored", () => { ENV.sig = Infinity; }); }
 function updateEnv(dt) {
-    watchLoss();
     const T = gfx.T;
     if (!T.shadows || !ctx.world || !ctx.world.sky) { if (ENV.rt) dropEnv(); return; }   // (MEDIUM / HIGH only)
     envScene();
