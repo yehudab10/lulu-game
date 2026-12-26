@@ -83,6 +83,8 @@ How I play: two to four real pages on the LOCAL relay (`scripts/lib/party3d.js`)
 | 76 | The exchange (players' companies): the line dropped just as an order went through: she had 200 shares and had not paid; or she had sold them, or collected her money, and got nothing | the relay answers a repeated request with its first answer, but the game never repeated one (`ipo/net.js › write`: the same number, up to 3 times) | `ipomp` (red, then green) |
 | 77 | …the same with a wholesale box of her own: on offer and still in her back room | `playershops/server.js › wsell` looks whether the list got there | `playershopsworld` |
 | 78 | An invitation's link opens a new tab: the old one fell asleep but stayed in the group. Her friends saw her twice, her old car on the road for good, and a group she had started was led by a sleeping tab | nothing told the group (`party/index.js`, `multiplayer/index.js`, `friends/bell.js` on "save:elsewhere"); "Play here instead" comes back to it | new test `friendstabs` (red, then green) |
+| 79 | "Catch up with…" a friend in the same town a lap away put her where the friend's town stands, not her own (seen only when a test pressed two things in one moment) | the warp asked for the town's name, not its exit (`openworld/index.js › warpNow`) | random players |
+| 80 | **Made by #62, on main for a few hours:** on a small phone held upright the news lay on the speedometer again | the new rule ran after the old one and undid it (`hud.js › toastsClear` has both now) | `radiobadge` (red, then green) |
 
 ## Suspicions, not a bug or not reproduced
 - Cinema, comedy club, Broadway: each takes a free seat as she sits down. Two who sit down within the same third of a second can still get the same one. Not seen, not changed.
