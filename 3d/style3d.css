@@ -266,6 +266,9 @@ body.touch .toast { font-size: 16px; padding: 2px 10px 2px 20px; } body.touch .t
 /* a place's title card on a phone held sideways (hud.js sideDock): top-left under the hearts, clear of the road ahead */
 #banner.compact.side { position: absolute; left: max(12px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 58px);
     max-width: min(320px, 38vw); text-align: left; }
+/* (at the wheel the speedometer stands in the middle there: the card ends before it, two short lines instead of one long one over the MPH) */
+body.touch:not(.onfoot) #banner.compact.side { max-width: calc(50vw - 96px); }
+body.touch:not(.onfoot) #banner.compact.side small { white-space: normal; }
 @keyframes toastR { 0% { opacity: 0; transform: translateX(40px); } 10% { opacity: 1; transform: translateX(-4px); }
     18% { transform: none; } 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-12px); } }
 
@@ -688,6 +691,8 @@ body.tv .card.pause-card { width: min(680px, 100%); }
 body.tv .btn.sm { font-size: 24px; min-height: 70px; }
 body.tv .btn.ghost { font-size: 24px; }
 body.tv .settings .set-h { font-size: 17px; }
+/* (TV mode on a phone held upright: the big letters broke "Graphics" into "Grap / hics" beside its value) */
+@media (max-width: 560px) { body.tv .settings .btn { font-size: 15px; padding: 10px 12px; min-height: 48px; gap: 6px; } body.tv .settings .btn b { font-size: 12.5px; } }
 @media (min-aspect-ratio: 5/4) { body.tv.title-mode .card.title-card { width: min(780px, 46vw); } }
 /* a console / TV browser at 720p: the same 10-foot layout, one notch smaller so the home screen still fits */
 @media (max-height: 820px) {

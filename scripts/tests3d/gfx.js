@@ -164,6 +164,15 @@ module.exports = {
     t.check("…and that frame is drawn right after it (the emptied canvas is never shown)", rs.drawnAfter === true, JSON.stringify(rs));
     await g(`(L3.gfx.pixelRatio = L3.gfx.prCap, ctx.gfxDebug.queue("res"), true)`);
     await t.frames(3);
+    // …and while the last picture is held (a race's countdown, until its shaders are built) it waits for the first real draw: nothing would fill the emptied canvas again (ci/bugs-road)
+    const hs = await t.L(`new Promise(res => { const L3 = window.__lulu3d, c = L3.ctx, r = L3.renderer, G = L3.gfx, ss = r.setSize, rd = r.render; let k = 0, during = 0, at = 0, drawn = 0, waited = false;
+      r.setSize = function () { if (c.picture.held()) during++; else at = ++k; return ss.apply(r, arguments); }; r.render = function () { if (at && !drawn) drawn = ++k; return rd.apply(r, arguments); };
+      G.pixelRatio = Math.max(G.T.prMin, G.pixelRatio - 0.2); c.picture.hold(20000); c.gfxDebug.queue("res"); const f0 = L3.frames, t0 = performance.now();
+      const tick = () => { if (L3.frames - f0 < 12) c.picture.hold(20000); else if (!waited) waited = c.gfxDebug.pending === "res"; if (!drawn && performance.now() - t0 < 30000) return requestAnimationFrame(tick); r.setSize = ss; r.render = rd; res({ during, waited, at, drawn, frames: L3.frames - f0 }); };
+      requestAnimationFrame(tick); })`);
+    t.check("a new resolution never empties a picture that is held; it lands right before the next one is drawn", hs.during === 0 && hs.waited && hs.at > 0 && hs.drawn > hs.at, JSON.stringify(hs));
+    await g(`(L3.gfx.pixelRatio = L3.gfx.prCap, ctx.gfxDebug.queue("res"), true)`);
+    await t.frames(3);
     // the phone took the graphics back in the background: the sky in the cars' paint is made anew (it stayed empty: dull cars)
     const paint = `(() => { let m = null; ctx.scene.traverse(o => { if (!m && o.isMesh && o.material && o.material.name === "Body" && o.material.envMap) m = o.material; }); return m; })()`;
     await t.frames(60);

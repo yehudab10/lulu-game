@@ -13,6 +13,7 @@ css("phone-onscreen", `
 .lp-acts { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 .lp-acts .lp-mini { flex: 1 1 0; min-width: 120px; justify-content: center; }
 .lp-onscreen .lp-bub { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: none; box-sizing: border-box; font-size: 15px; }
+.lp-onscreen .lp-bub span b { display: inline; font-size: inherit; color: inherit; opacity: 1; }          /* (one line: the icon stood alone over the words) */
 .lp-onscreen .lp-bub .lp-mini { flex: none; width: auto; margin: 0; }
 `);
 

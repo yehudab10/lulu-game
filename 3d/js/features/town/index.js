@@ -445,8 +445,9 @@ function enterTown(e = null, opts = {}) {
     setPlan(def, en ? en.at : null);
     S.def = S.lastDef = def;
     S.att = en; S.at = en ? en.at : null;
-    // (straight out of another town, by helicopter or the Q: the car's metre is still that town's street's, 500 km off — the map had her anywhere on the loop, a friend she joined was moved 33 laps. She is where she left the road)
-    S.exitS = en ? en.exitS : e ? e.s : (opts.exitS != null ? opts.exitS : S.roadS != null && car.s > 400000 ? S.roadS : car.s);
+    // (straight out of another town, by helicopter or the Q: the car's metre is still that town's street's, 500 km off — the map had her anywhere on the loop, a friend she joined was moved 33 laps, and
+    //  set down on the highway from there she stood at km 641. She is where she left the road; not known: her last real exit)
+    S.exitS = en ? en.exitS : e ? e.s : opts.exitS != null ? opts.exitS : car.s < 400000 ? car.s : S.roadS != null ? S.roadS : S.exitS < 400000 ? S.exitS : 0;
     S.roadS = null;
     // (a stand-alone town built ahead in slices — prebuildFar: Manhattan, built while she drives up to its tunnel)
     const far = !en && S.far && S.far.def === def && S.far.ready ? S.far : null;

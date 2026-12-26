@@ -280,6 +280,8 @@ on("boot", () => {
     const w = ctx.world;
     if (!w || !w.reserve) return;
     for (const R of ROADSIDE) for (const s of AT[R.id]) w.reserve(s - 34, s + 34, 1, 7.5, 50);
+    // (…and the sea out from under them: the weigh station on the coast stood with its back 7 m in the water — journey/env.js › dryPlaces)
+    w.dry = (w.dry || []).concat(...ROADSIDE.map(R => AT[R.id].map(s => ({ s0: s - 34, s1: s + 34, d: 56, ramp: 160 }))));
 });
 
 // ── ctx.civic's side: a door spot near her on the highway, walking in ───

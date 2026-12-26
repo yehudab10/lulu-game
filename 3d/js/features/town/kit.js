@@ -333,6 +333,7 @@ function doorMaterial(name, facade = false) {
 
 /** Hide (or show again) one tagged piece of a merged mesh: its vertices collapse onto its first one (no draw-call change). */
 export function hideTagged(tag, hide = true) {
+    for (const c of tag.cols || []) c.off = hide;          // (what isn't there isn't solid)
     for (const p of tag.parts || []) {
         const pos = p.mesh.geometry.attributes.position;
         if (hide && !p.saved) { p.saved = pos.array.slice(p.start * 3, (p.start + p.count) * 3); (p.mesh.userData.lifted || (p.mesh.userData.lifted = new Set())).add(p); }      // (lifted: detail.js puts the block in order by where things really stand)

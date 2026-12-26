@@ -18,6 +18,7 @@
 //  Events: region {id, from, why} · abroad:passport · abroad:ticket · abroad:step · abroad:missed · abroad:rebook ·
 //          abroad:board · abroad:cabin · abroad:landed {dir} · abroad:benGurion · abroad:home · abroad:turnedBack · abroad:deported
 // ─────────────────────────────────────────────────────────────────────────
+import { addPlaySub } from "../../core/screens.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { saveSoon, wallet } from "../../core/save.js";
@@ -134,6 +135,13 @@ hook("runStart", (G, opts) => {
     if (ctx.party && ctx.party.active && !(opts && opts.homeVia === "group")) return;          // (into a group from the title: her own run first, here as at home)
     G.introStart = () => startAbroad();
 }, -120);
+// (▶ PLAY said "Start at home and go anywhere" and put her down in Jerusalem)
+addPlaySub(() => {
+    if (!SWITCH.on || dina()) return "";
+    if (TK.inAir()) return "Back to your seat on the plane.";
+    if (!region.abroad) return "";
+    const d = DEST.find(x => x.id === S.at); return `Go on in ${d ? d.name : "Israel"}.`;
+}, 20);
 // …and one that starts with her still on a plane OUT: in her seat (before world's home start, −100, which steps aside for `quick`)
 hook("runStart", (G, opts) => {
     if (region.abroad || !SWITCH.on || !TK.inAir() || dina() || !G || G.mode !== "cruise" || G.introStart) return;

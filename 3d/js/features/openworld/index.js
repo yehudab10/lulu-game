@@ -390,6 +390,15 @@ let pendingWarp = null;
 function afterWarp(fn, zoneWanted = "") { pendingWarp = { fn, at: performance.now(), zone: zoneWanted }; }
 let pendingGo = null;
 function afterGo(fn) { pendingGo = fn; }
+/** Where (x, z) is along the highway, however far from here. (nearest() looks round a hint only: from home a friend inside the weigh station was
+ *  "at km 11.9, 8 km off the road", and whoever joined her was set down there) */
+function hwAt(x, z, hint) {
+    const hw = ctx.world.highway || ctx.world.road; let n = hw.nearest(x, z, hint, {});
+    if (!hw.point || Math.abs(n.d) < 250) return n;
+    let best = 1e18, at = hint;
+    for (let s = Math.max(0, z - 2000); s < z * 1.15 + 3000; s += 80) { const q = hw.point(s, 0, {}), dx = q.x - x, dz = q.z - z, d = dx * dx + dz * dz; if (d < best) { best = d; at = s; } }
+    n = hw.nearest(x, z, at, {}); return n;
+}
 /** A friend's latest place: {uid, zone, ex, s, d, vs, x, z, h, foot} (the friend whose link I opened first, then the host). */
 function findFriend(A) {
     const list = members().filter(u => u !== me());
@@ -403,7 +412,7 @@ function findFriend(A) {
             //  the world's; on the highway → s / d)
             const x = p.x.at[0] / 10, z = p.x.at[1] / 10, zn = zoneOfPeer(p);
             if (zn) return { uid: u, zone: zn, ex: (p.x && p.x.ex) || 0, x, z, h: 0, s: 0, d: 0, vs: 0, foot: true, door: { x, z } };
-            const n = ctx.world.highway ? ctx.world.highway.nearest(x, z, ctx.car.s, {}) : ctx.world.road.nearest(x, z, ctx.car.s, {});
+            const n = hwAt(x, z, ctx.car.s);
             return { uid: u, zone: "", s: n.s, d: n.d, vs: 0, x: 0, z: 0, h: 0, foot: true, door: { x, z } };
         }
         if (p && p.m === 7 && p.x && Array.isArray(p.x.cv) && typeof p.x.cv[1] === "string" && p.x.cv[1] && (!A || p.aid === A.id)) {
@@ -1219,7 +1228,7 @@ ctx.openworld = {
     townCars: () => [...TT.cars.values()],
     townLoops: () => { const plan = TT.plan; return plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; plan.world(o.x, o.z, o); if (h != null) o.h = plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null; },      // (its own plan: the community's cars still steer by it in the frame the town goes, and stopped for good on an error)
     debug: {
-        findFriend: A => findFriend(A), get goWhy() { return GT.why; },
+        findFriend: A => findFriend(A), hwAt, get goWhy() { return GT.why; },
         CL, SOLO, NP, TT, townCarsAt, townLive, townClaims, rideLog: () => RLOG.slice(), townSpot, beaconCount, sights: townSights, pins, hostTick, getG, here,
         /** tests: claim a game event as me (exactly what play() would send). */
         claim: (k, ...a) => send(k, ...a),

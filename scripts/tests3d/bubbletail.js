@@ -66,6 +66,17 @@ module.exports = {
       let both = 0, on = null; for (let i = 0; i < 6; i++) { await t.frames(10); const z = await t.L(`(() => { const R = [...document.querySelectorAll("#footBubbles .ffloat")].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); if (R.length !== 2) return null; const [a, b] = R; return { over: a.left < b.right && a.right > b.left && a.top < b.bottom - 1 && a.bottom > b.top + 1, a: [a.top | 0, a.bottom | 0], b: [b.top | 0, b.bottom | 0] }; })()`); if (z) { both++; if (z.over && i) on = z; } }
       t.check("two rising words at one spot: neither lies on the other", both >= 4 && !on, JSON.stringify({ both, on }));
       await t.L(`import("./js/features/foot/bubbles.js").then(F => (F.clearBubbles(), true))`); await t.page.setViewportSize(v0); await t.frames(10); }
+    // ── the news stays readable: the hospital's bill and "your car is sold" lay under somebody's words, on a phone held either way ──
+    { const v0 = t.page.viewportSize();
+      for (const [w, h] of [[390, 844], [844, 390]]) {
+        await t.page.setViewportSize({ width: w, height: h }); await t.frames(20); await g(hush);
+        await t.L(`(() => { const el = document.createElement("div"); el.className = "toast bt-news"; el.style.animation = "none"; el.textContent = "Your Tushla is parked out front"; document.getElementById("toasts").appendChild(el); return true; })()`); await t.frames(12);
+        await t.L(`Promise.all([import("three"), import("./js/features/foot/bubbles.js"), import("./js/hud.js")]).then(([T, F, H]) => { F.clearBubbles(); H.bubbleReset(); const a = document.querySelector(".bt-news").getBoundingClientRect(), c = __lulu3d.ctx.camera; c.updateMatrixWorld();
+          const o = c.position.clone(), at = new T.Vector3((a.left + a.width / 2) / innerWidth * 2 - 1, 1 - (a.bottom + 4) / innerHeight * 2, 0.5).unproject(c).sub(o).normalize().multiplyScalar(6).add(o); at.y -= 2.05; F.bubble(at, "Out again. Hello, street.", 9); return true; })`);
+        const q = await (async () => { let q = null; for (let i = 0; i < 12; i++) { await t.frames(8); q = await t.L(`(() => { const b = document.querySelector("#footBubbles .fbub"), r = b && b.getBoundingClientRect(), z = document.querySelector(".bt-news").getBoundingClientRect(); return { shown: !!(r && r.width > 40), on: !!r && r.left < z.right && r.right > z.left && r.top < z.bottom && r.bottom > z.top, bubble: r && [r.left | 0, r.top | 0, r.right | 0, r.bottom | 0], news: [z.left | 0, z.top | 0, z.right | 0, z.bottom | 0] }; })()`); if (q.shown && !q.on) break; } return q; })();
+        await t.L(`import("./js/features/foot/bubbles.js").then(F => { document.querySelector(".bt-news").remove(); F.clearBubbles(); return true; })`);
+        t.check(`${w}×${h}: somebody's words stand clear of a news line`, q.shown && !q.on, JSON.stringify(q)); }
+      await t.page.setViewportSize(v0); await t.frames(10); }
     // ── a rationed line (nobody sees it) never takes down the one on the screen over the same speaker: all three bubble makers ──
     await g(hush);
     const kept = await t.L(`Promise.all([import("three"), import("./js/hud.js"), import("./js/features/foot/bubbles.js"), import("./js/features/banter/bubbles.js"), import("./js/features/roadevents/common.js")]).then(([T, H, F, B, R]) => {
