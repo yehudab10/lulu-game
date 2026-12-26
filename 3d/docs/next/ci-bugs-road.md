@@ -76,6 +76,8 @@ Fixes only. How I play: the real game in a browser at 390x844, 844x390 and 1280x
 | 69 | Every visit to the fund's floor, the regulator, the pet show left something on the graphics card (30 meshes and a sign, 11 and a sign, the animals), the prison camp a fence texture | gone with the room (`finance/stage.js`, `animals/show.js`, `fedprison/camp.js`; 100 rooms in and out four times each: what still grows is 1 to 3 small things in all, then level; check in `leaksrooms` for the show, red before) |
 | 70 | Out of the theater (the comedy, the gala, the cinema, a gallery opening) while they clap: the audience went on, loud, over the street and the title | quiet when she's out of the door (`broadway/sound.js`; check in `broadway`; found by listening for what still sounds on the title after 90 test files: nothing else did) |
 | 71 | Paint & Pray's roll-up door was a whisper, and `soundmix` red by chance about every third time (−47 to −51 dB, the limit is −50) | 2.5 dB louder (`streets/common.js`) |
+| 72 | Careers: the lost boy's face in the talk box was a red balloon, Bubbe Raizy's was her bun | their faces (`core/portrait.js`, `careers/scene.js`; check in `careerspics`, red before) |
+| 73 | Caught at somebody's front door with a tree by it: the tree in front of her, the officer behind its trunk | the lens and he keep clear of trees, posts and stands (`law/roundcar.js`; check in `homes`) |
 
 Found and given to the hunter whose area it is: cinema till (the job row throws), the Commission's tip check, a missing "near the Kotel", robberies inside party games.
 
