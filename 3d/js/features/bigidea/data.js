@@ -1,4 +1,5 @@
 // features/bigidea/data.js — 📐 the switch, the clock and the screen's own words (roadmap 88). The blocks are blocks.js.
+import { restWord } from "../seasons/restword.js";
 /** `?bigidea=0` turns it off for a page. */
 export const SWITCH = { on: true };
 export const CLOCK = {
@@ -13,7 +14,7 @@ export const UI = {
     sure: "Do it", anyway: "Do it anyway", taken: "Something's standing there already.", dice: "Surprise me", more: "More", back: "Back", mine: "What I've started", fresh: "Have a new idea", three: "Three ideas for today", theirs: "Somebody else's idea",
     yes: "For it", no: "Against it", risk: "What could go wrong",
     broke: "You can't afford that yet.", brokeTown: "The town hasn't got that much.", twice: "You're already doing that.", needs: "That one has to be built first.",
-    holy: "Not today. It'll keep till after Shabbos.",
+    get holy() { return restWord("Not today. It'll keep till after Shabbos."); },
     slot: { do: "Do what?", what: "Do it to what?", where: "Where?", how: "How will you get it done?" },
     size: ["Very small", "Regular size", "Very big"], tue: "Only on Tuesdays", tueOff: "Every day", permit: { "": "With a permit", none: "No permit", bent: "My cousin's permit" },
     noSite: "The red paper",

@@ -9,6 +9,7 @@
 //   z  9 └───────────────────────────────── gate ──────────────────────┘
 //
 // No Spot_door: there is no walking out. The room is LOCKED (def.locked, interiors/engine.js) until she's released.
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
@@ -296,7 +297,7 @@ function yardCompany(rt, t) {
 async function visit(rt, v) {
     const t = T(); if (!t) return;
     const S_ = { person: rt.byId.visitor, emoji: v.emoji || "🪑", color: v.color || "#6a1b9a" };
-    if (holyNow()) return rt.say(v.name, "Gut Shabbos, sweetheart. We'll talk after.", S_);
+    if (holyNow()) return rt.say(v.name, restWord("Gut Shabbos, sweetheart. We'll talk after."), S_);
     let lines = [];
     try { lines = (v.lines ? v.lines(JSON.parse(JSON.stringify(t))) : []) || []; } catch (e) { lines = []; }
     if (!lines.length) lines = ["You look thin. They feed you here? I brought nothing — they took it at the gate."];

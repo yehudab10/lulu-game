@@ -2,6 +2,7 @@
 // ctx.manhattan.root() (street.js), their colliders into the town, the ✋ doors (walked into while open), the carts' ✋ (a
 // knish, a coffee, a shine, the Shmooze — coin SINKS through the shop kit's buy), the vendors, the people by the hour; all
 // of it goes on `manhattan:gone`. Shabbos / Yom Tov: the doors say so, the carts are packed away, the street is nearly empty.
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
@@ -76,7 +77,7 @@ function enterDoor(D) {
 }
 async function buyAt(c) {
     const who = VENDOR[c.kind], items = CARTS.filter(m => m.stand === c.kind), b = bell();
-    if (isShut()) return say(who, "Packed up for Shabbos. Come back after — the knishes will still be round.", { emoji: "🛒" });
+    if (isShut()) return say(who, restWord("Packed up for Shabbos. Come back after — the knishes will still be round."), { emoji: "🛒" });
     const hi = lineFor({ mayor: ["Madam Mayor! On the house? No. Nothing's on the house. But I'll smile."], ceo: ["A CEO at my cart! You want the executive knish? Same knish. Costs more."], crook: ["Cash only. And I count it twice. In front of you."], any: [b.phase === "lunch" ? "Lunch rush! Quick, quick — what'll it be?" : "What'll it be, sweetheart?", "Hot and fresh, like the gossip.", "Best on Gelt Street. Also the only one on this corner."] });
     const i = await choose(who, hi, [...items.map(m => `${m.label} · ${m.price} 💰`), "Not now"], { emoji: "🛒" });
     const m = items[i];

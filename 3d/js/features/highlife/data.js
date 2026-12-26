@@ -1,6 +1,7 @@
 // features/highlife/data.js — 💸 THE HIGH LIFE (roadmap 77 C, ci/highlife): every number + line lives here.
 // Pure data (Node-importable: scripts/tests3d/highliferules.js proves the money paths with a long sim).
 
+import { restWord } from "../seasons/restword.js";
 /** THE SWITCH (`?highlife=0` turns it off for a page; tests: `&enable=…highlife`). */
 export const SWITCH = { on: true };
 
@@ -282,7 +283,7 @@ export const PENT = {
           broke: n => `"With what? The board would like to see ${n.toLocaleString("en-US")}. In coins. Not in confidence."`,
           tries: "\"Again? The board has met about you. Twice. The board is tired. Come back when the board has slept.\"",
           any: "\"No. The board doesn't give reasons. The board gives looks.\"" },
-    shabbos: "\"The board doesn't meet on Shabbos. Come back after. The penthouse isn't going anywhere. It's on the seventieth floor.\"",
+    get shabbos() { return restWord("\"The board doesn't meet on Shabbos. Come back after. The penthouse isn't going anywhere. It's on the seventieth floor.\""); },
     giftTaken: "She doesn't look at the envelope. The envelope disappears. \"The building fund thanks you. Now — where does the money come from?\"",
     scandal: "THE MIDWOOD SHMOOZE: THE CO-OP BOARD'S \"BUILDING FUND\" — 25,000 in an envelope, and a new resident on seventy. Mrs. Pinkas-Ganz has resigned to spend more time with the lobby.",
     letGo: { lease: "The lease ends tonight. Ruben will miss you. The elevator less.", sold: n => `Sold back through the board: ${n.toLocaleString("en-US")} after the transfer tax and the broker. Mrs. Pinkas-Ganz is already interviewing a dentist.` },
