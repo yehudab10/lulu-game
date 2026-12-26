@@ -47,6 +47,8 @@ module.exports = {
     await step("what the street says by the day", async () => {
       const w = await t.L(`(async () => { const q = await import("./js/features/homes/crowd.js"), D = __lulu3d.ctx.seasons.debug, out = {}; for (const [k, d] of Object.entries({ wed: "2026-11-18T18:00", fri: "2026-11-20T12:00", shab: "2026-11-21T11:00", motzei: "2026-11-21T19:30" })) { D.date(d); out[k] = q.waveWords().filter(x => /Shabbos|voch/.test(x)).join("+"); } D.date("2026-11-16T15:00"); return out; })()`);
       t.check("Gut voch! only once Shabbos is out, Good Shabbos! only on Friday and Shabbos", w.wed === "" && /Shabbos/.test(w.fri) && w.shab === "Good Shabbos!" && w.motzei === "Gut voch!", JSON.stringify(w));
+      const n = await t.L(`(async () => { const q = await import("./js/features/homes/crowd.js"), a = __lulu3d.ctx.daytime, was = a.hourNow, has = () => q.waveWords().includes("Nice day!"), W = __lulu3d.ctx.atmos.debug; try { W.weather("clear", 1, true); a.hourNow = () => 13; const noon = has(); a.hourNow = () => 0.5; const midnight = has(); a.hourNow = () => 13; W.weather("rain", 1, true); const rain = has(); return { noon, midnight, rain }; } finally { a.hourNow = was; W.weather(null); } })()`);
+      t.check("\"Nice day!\" by day and when it's dry, not at midnight or in the rain", n.noon && !n.midnight && !n.rain, JSON.stringify(n));
     });
 
     await step("Shabbos", async () => {

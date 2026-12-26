@@ -131,6 +131,12 @@ module.exports = {
     const btns = await t.L(`[...document.querySelectorAll("#screenCard .menu .btn")].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim().slice(0, 12), Math.round(r.top), Math.round(r.bottom)]; })`);
     t.check("…with its buttons on the screen, whatever is picked", btns.length > 0 && btns.every(b => b[2] <= 391), JSON.stringify(btns));
     // (what it does stood in an 85 px column, its last words under the buttons, beside half an empty card)
+    { // (…and a small phone upright, a few perks running: Buy was cut, Done under the edge)
+      const v = t.page.viewportSize(); await t.page.setViewportSize({ width: 320, height: 568 }); await t.frames(8);
+      const low = await t.L(`(() => { const c = document.getElementById("screenCard"), d = c.querySelector(".dp-desc"), x = document.createElement("div"); x.id = "mkTall"; x.style.height = "120px"; d.appendChild(x); c.scrollTop = 0; const o = [...c.querySelectorAll(".menu .btn")].map(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return [b.textContent.trim().slice(0, 10), !!e && b.contains(e) && r.bottom <= innerHeight, Math.round(r.bottom)]; }); return o; })()`);
+      if (process.env.SHOTS) await t.page.screenshot({ path: process.env.SHOTS + "shop.png" });
+      t.check("320×568, a long card: Buy and Done stay in view", low.length >= 1 && low.every(b => b[1]), JSON.stringify(low)); await t.L(`(document.getElementById("mkTall").remove(), 1)`); await t.page.setViewportSize(v); await t.frames(8);
+    }
     const words = await t.L(`(() => { const d = document.querySelector("#screenCard .dp-desc").getBoundingClientRect(), m = document.querySelector("#screenCard .menu").getBoundingClientRect(); return { w: Math.round(d.width), end: Math.round(d.bottom), buttons: Math.round(m.top) }; })()`);
     t.check("…and what it does in whole lines above them", words.w > 300 && words.end <= words.buttons + 4, JSON.stringify(words));
     await t.shot("deli-card-landscape");

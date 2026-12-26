@@ -183,6 +183,8 @@ export class PlayerCar {
         this.h = h;
         this.vx = this.vz = this.vF = this.vR = this.spin = 0;
         this.steerVal = 0;
+        // (one bad number and the springs under her, the lean, the wheels kept it: put back on the road, the car was gone from the picture, and the sun's shadow with it)
+        for (const o of [this, this.springs, ...this.wheels]) for (const k of Object.keys(o)) if (typeof o[k] === "number" && !Number.isFinite(o[k])) o[k] = 0;
         this.skids.clear();
         this.syncObject();
     }

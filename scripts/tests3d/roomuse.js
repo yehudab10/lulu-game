@@ -65,14 +65,16 @@ module.exports = {
       let last = null, settledOnce = false;
       for (let i = 0; i < 30; i++) {
         last = await g(`(() => { const r = ${R}, cam = r.set.camera, C = r.camShot || {}, F = ctx.cam.free, L = r.lulu.obj.position, V = cam.position.constructor;
-          if (!C.on) return { on: false };
+          // (the clothes shop's mirror has a lens of its own, clothes/stage.js › besideCard: the same frame is asked of it)
+          const own = !C.on && !!r.camFn; if (!C.on && !own) return { on: false };
           cam.updateMatrixWorld();
           const a = new V(L.x, L.y + 1.78, L.z).project(cam), b = new V(L.x, L.y + 1.42, L.z).project(cam);
           const head = Math.abs(a.y - b.y) / 2;
           const sit = !!r.data.sitting, o = C.u && (C.u.obj || C.u.part), p = new V();
           if (o && !sit) { o.getWorldPosition(p); p.y = Math.max(p.y, 0) + 0.9; } else p.set(L.x, L.y + 0.9, L.z);
           const q = p.clone().project(cam), on = q.z < 1 && Math.abs(q.x) < 0.97 && Math.abs(q.y) < 0.97;
-          const dw = Math.abs(((C.yaw - F.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+          const was = window.__ownLens, now = window.__ownLens = [cam.position.x, cam.position.y, cam.position.z];
+          const dw = own ? (was && Math.hypot(was[0] - now[0], was[1] - now[1], was[2] - now[2]) < 0.05 ? 0 : 1) : Math.abs(((C.yaw - F.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
           const lens = r.people.filter(x => x.p.obj.visible && !(x.camA < 0.5) && Math.hypot(x.p.obj.position.x - cam.position.x, x.p.obj.position.z - cam.position.z) < 0.8).map(x => x.id);
           const blocked = r.debugBlocked();
           return { on: true, settled: dw < 0.12, head: +head.toFixed(3), on: true, thing: on, tx: +q.x.toFixed(2), ty: +q.y.toFixed(2), lens, blocked, d: +Math.hypot(cam.position.x - L.x, cam.position.z - L.z).toFixed(2) };

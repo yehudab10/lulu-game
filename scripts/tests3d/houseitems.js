@@ -95,6 +95,10 @@ module.exports = {
       t.check("…on her head now", (await g(`${I}.debug.worn()`)) === "lampshade");
       await g(`${I}.use()`);
       t.check("…and off again", (await g(`${I}.debug.worn()`)) === null);
+      // (she says the town she's in: with it on her head in Lakewood "Midwood fashion week" began)
+      const said = await g(`(() => { const F = ctx.foot, say = F.say, r = Math.random; let x = ""; F.say = (o, t) => { x += t + " · "; return true; }; Math.random = () => 0.99; try { ${I}.use(); } finally { Math.random = r; F.say = say; } return x; })()`);
+      t.check("…in Lakewood it's Lakewood's fashion week", /Lakewood fashion week/.test(said), said);
+      if (await g(`${I}.debug.worn()`)) await g(`${I}.use()`);
       await g(`(${I}.take("lampshade"), true)`);
       const r2 = await g(`${I}.use()`);
       t.check("the pan with nothing to do here → put away (ci/props: never a pointless hat), the hand empty, not lost", r2 && r2.verb === "STOW" && (await g(`${I}.hand`)) === null && (await g(`${I}.away`)) && (await g(`${I}.bag`)).some(x => x.id === "pan"), JSON.stringify(r2));

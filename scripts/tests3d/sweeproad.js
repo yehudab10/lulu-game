@@ -341,6 +341,8 @@ async function yard(t) {
   if (!t.check("yard: Trooper Post 7's impound yard is there", !!sp && sp.hw === "trooper", JSON.stringify(sp))) return;
   await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${sp.x} + ${sp.nx} * 0.8, 0.05, ${sp.z} + ${sp.nz} * 0.8); F.phase = "walk"; return true; })()`);
   await g(`(ctx.cars.leaveAt("purple", { kind: "impound", town: "hw:trooper", why: "arrest" }), true)`);
+  const early = await t.L(`import("./js/features/impound/index.js").then(m => { const h = m.IM.held; m.IM.held = null; try { return m.whereLine("purple"); } catch (e) { return "threw " + e.message; } finally { m.IM.held = h; } })`);
+  t.check("yard: …asked where it is before it's held for her here: the same yard, no error", /is at Trooper Post 7's yard\. Pay/.test(early), early);
   await t.frames(20);
   t.check("yard: (she came in her pink car; purple is the impounded one)", (await g(`ctx.car.skinKey`)) === "pink");
   const st = await g(`({ held: ctx.impound.held, label: ctx.impound.gateLabel(), where: (ctx.cars.list().find(c => c.key === "purple") || {}).where })`);

@@ -161,6 +161,20 @@ walk or drive, with the same coins, no error and no broken word; (3) the phone, 
 128. **A party's lobby on a phone's side: START wasn't on the screen at all** (143 px under the card's edge); upright "Leave party" was cut in half (`party/ui.js`; check in `party`).
 129. **With a controller or the keyboard a long page whose only button is Back (the jobs log, letters, credits) opened at its end, and nothing scrolled it up**: its top could not be read. It opens at the top; up / down scroll it (`hud.js` showScreen, readOn; check in `hustle`).
 130. STORY COMPLETE on a phone's side: its title and its last two buttons were off the card (`journey/trip.js`; check in `journey`). Test only: `foot`'s "HAIL RIDE" check counted browser frames, not the game's own steps, and was red now and then.
+131. In the misrad's talk box the people who carry something were a trophy, a birdcage, a fern: their face now (`misrad/props.js`; looked at, nine faces).
+132. The story map on a phone's side: the picked chapter lay on the title (`journey/map.js`).
+133. The Classic 2D friends card on a phone's side: the code's letters, Connect and Back were under its edge (`multiplayer/ui.js`; looked at in four states).
+134. The arcade's Party games card: a game's name stood in a column a word wide beside its line, and on a phone's side one game of eight showed. Name over line now, two columns on its side (`openworld/hud.js`; looked at both ways up).
+135. The cell card on a phone's side with a friend in the cell: the waves to her were under the card's edge (`law/ui.js`; looked at).
+136. **Lulu set down somewhere and speaking in that same moment (the court's metal detector) had a piece of wall for a face, for the whole visit**: her head was looked for where she had stood before (`core/portrait.js`; check in `icons`, red without it).
+137. In a foot chase the red "A cop's after you" lay across the name of the move she just made (`foot/bubbles.js`; looked at).
+138. A small phone on its side (667x375; looked at): Uncle Refael's two buttons stood on two rows over the last car; "Test drive · 60 s" broke over three lines; a party's results lost the top of their title and the foot of their buttons (`shops/card.js`, `shops/dealer.js`, `party/ui.js`).
+139. A small phone on its side: a phone call's card and the "NEXT STOP" banner lay on the car she steers (`journey/phone.js`, `journey/trip.js`; looked at, 667 and 844 wide).
+140. Ordering a Tushla on a phone's side: the car had scrolled away while she picked its paint and wheels; it stays beside them now (`dealers/config.js`; looked at).
+141. In the cell with a cellmate or a friend: who spoke last lay across the other's words. The older line goes above it, or waits (`law/ui.js`; check in `partners`, red without it).
+142. Naming the yacht on a small phone's side: "Not now" was cut in half (`yacht/broker.js`; looked at).
+143. **A party's lobby on a short upright phone (640 high: a small phone, or a browser with its bars) with two friends in: START was cut in half, "Leave party" off the card**; the results' last button too (`party/ui.js`; looked at).
+ Test only: `laptopcarry` (its car stood in the wall of the house, where no player can park; it stands at its own place now) and `bubbletail` (measured a line in the middle of its slide when a passer-by spoke that moment; one that stays on another still fails) and `earnplay` (one random play against one: when the first pair doesn't show it, two more pairs are played and all of them count).
 
 ## Looked at, not a bug
 - An old save: every group of values any feature keeps (35) emptied at once; the title, PLAY, all 35 phone pages and nine new days: no error, no broken number.

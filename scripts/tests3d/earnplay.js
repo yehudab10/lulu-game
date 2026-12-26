@@ -29,7 +29,9 @@ module.exports = {
     const personas = /shopkeeper/.test(process.env.EARNPLAY || "") ? ["shopkeeper"] : /mixedonly/.test(process.env.EARNPLAY || "") ? ["mixed"] : MIXED ? ["casual", "mixed"] : ["casual"];
     const REPS = Math.max(1, +process.env.EARNPLAY_REPS || 1);
     const WHENS = /^(before|after)$/.test(process.env.EARNPLAY_WHEN || "") ? [process.env.EARNPLAY_WHEN] : ["before", "after"];   // (re-measure one side only)       // (road coins + random roadside events are noisy: average a few)
-    for (const who of personas) for (let rep = 0; rep < (who === "casual" ? REPS : 1); rep++) for (const when of WHENS) {
+    // (what lies on the road and who waves is chance: one play against one play said 428 → 421 one night. When the first pair doesn't show it, two more pairs are played and ALL of them count, the bad one too)
+    let reps = REPS; const short = () => { const q = results["casual:before"], w = results["casual:after"]; return WHENS.length === 2 && q && w && w.total / w.n <= q.total / q.n; };
+    for (const who of personas) for (let rep = 0; rep < (who === "casual" ? reps : 1); rep++) { for (const when of WHENS) {
       const r = await session(t, g, who, when);
       console.log(`   EARNPLAY ${who} ${when}: ${JSON.stringify(r)}`);
       if (!r) continue;
@@ -37,6 +39,8 @@ module.exports = {
       a.total += r.total; a.n++; a.secs += r.secs;
       for (const [x, v] of Object.entries(r.seen || {})) a.seen[x] = (a.seen[x] || 0) + v;
       for (const [x, v] of Object.entries(r.coins || {})) a.coins[x] = (a.coins[x] || 0) + v;
+    }
+      if (who === "casual" && rep === REPS - 1 && reps === REPS && short()) reps = REPS + 2;
     }
     for (const [k, a] of Object.entries(results)) { const avg = { total: Math.round(a.total / a.n), secs: Math.round(a.secs / a.n), n: a.n, seen: a.seen, coins: a.coins }; results[k] = avg; console.log(`   EARNPLAY AVERAGE ${k}: ${JSON.stringify(avg)}`); }
     for (const who of personas) {

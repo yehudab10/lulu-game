@@ -21,5 +21,6 @@ export const PROPS = {
 export function carry(p, id) {
     const fn = PROPS[id]; if (!fn) return () => { };
     const b = new Bag(); fn(b); const o = b.build("Prop_" + id, {}); p.obj.add(o);
-    return () => { o.removeFromParent(); o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); };
+    p.obj.userData.portraitHide = [o];          // (what they hold in front of them isn't their face: in the talk box she was a trophy)
+    return () => { delete p.obj.userData.portraitHide; o.removeFromParent(); o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); };
 }

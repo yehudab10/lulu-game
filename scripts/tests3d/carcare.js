@@ -228,6 +228,11 @@ module.exports = {
       const r = await g(`${D}.carAt(${D}.frontsHere().find(f => f.st.named === "MIDWOOD MINIVAN WASH"))`);
       await act(f.id);
       t.check("her car's far off: no card, they tell her to bring it", r && !r.key && !await card(), JSON.stringify(r));
+      // (the body shop, the tires and the mufflers all said "I make the foam")
+      const heard = await g(`(async () => { const F = ctx.foot, was = F.say, B = {}; let now = ""; F.say = (o, x) => { (B[now] = B[now] || []).push(x); };
+        try { for (const f of ${D}.S.claims) { now = f.st.named; for (let i = 0; i < 14; i++) ${D}.act(f); } } finally { F.say = was; } return B; })()`);
+      const wrong = Object.keys(heard).filter(n => !/WASH/.test(n) && heard[n].some(x => /foam|We wash/.test(x)));
+      t.check("without a car every keeper talks about their own trade", (heard["TIRE-D OF IT TIRES"] || []).length === 14 && !wrong.length, wrong.join(", ") || JSON.stringify(heard["TIRE-D OF IT TIRES"]).slice(0, 160));
     });
 
     // ════ Ima's text at the door ════

@@ -1012,7 +1012,7 @@ function walk(dt, P = {}) {
     // 🧱 (ci/lookpass5-treadmill) her legs go at the speed she REALLY covers the ground — pushing into a wall / a car she
     // comes to a stand instead of stepping on the spot; sliding along it she walks at the slide (smoothed: a push-out jitters)
     const real = dt > 0 ? Math.min(RUN * 1.3, Math.hypot(F.pos.x - px0, F.pos.z - pz0) / dt) : speed;
-    F.legSp = F.legSp == null ? real : F.legSp + (Math.min(speed, real) - F.legSp) * Math.min(1, dt * 14);
+    F.legSp = !Number.isFinite(F.legSp) ? real : F.legSp + (Math.min(speed, real) - F.legSp) * Math.min(1, dt * 14);
     L1.update(dt, { walk: F.air ? 0 : F.legSp, dance: F.buskT > 0, wave: F.waveT > 0, air: F.air ? (F.vy > 0 ? 1 : -1) : 0 });
     if (F.waveT > 0) F.waveT -= dt;
     // shield blink
