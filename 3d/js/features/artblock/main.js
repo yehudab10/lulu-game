@@ -1,5 +1,6 @@
 // features/artblock — the trial's life: it comes with the block (Midwood, within sight of Avenue J), goes with it, and
 // TODAY | NEW flips on the spot. Loaded only with the switch (index.js).
+import { roundShadows } from "../../core/shadowpass.js";
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { GLTFLoader } from "../../../vendor/three/examples/jsm/loaders/GLTFLoader.js";
@@ -81,8 +82,8 @@ function stop() {
 }
 let casting = false;
 function installCaster() {
-    if (casting) return; casting = true; const sm = ctx.renderer.shadowMap, was = sm.render;
-    sm.render = function () { const c = AB.now && AB.built && AB.built.caster, l = PF.lulu, f = PF.folk; if (c) c.visible = true; if (l) l.shadow(true); if (f) f.shadow(true); try { return was.apply(this, arguments); } finally { if (c) c.visible = false; if (l) l.shadow(false); if (f) f.shadow(false); } };
+    if (casting) return; casting = true;
+    roundShadows(ctx.renderer, was => function () { const c = AB.now && AB.built && AB.built.caster, l = PF.lulu, f = PF.folk; if (c) c.visible = true; if (l) l.shadow(true); if (f) f.shadow(true); try { return was.apply(this, arguments); } finally { if (c) c.visible = false; if (l) l.shadow(false); if (f) f.shadow(false); } });
 }
 function frame(dt) {
     const T = near();
