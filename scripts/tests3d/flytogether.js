@@ -37,7 +37,7 @@ module.exports = {
     t.check("B sees that A is on it", await B.until(`${D}.FLY.pals(${k}, "out").length === 1`, "B: A's flight", 20000) && /Kugel Kid/.test(await B.game(`${D}.FLY.names(${D}.FLY.pals(${k}, "out"))`)));
     // A: stamped, at the gate. B: missed the one before, on standby for this one
     await A.game(`(${D}.TK.advance("passport", ${D}.TK.seatFor(${k}, "economy")), ${R}.data.side = "air", true)`);
-    await B.game(`(ctx.abroad.buy(${k}, "economy"), ${D}.TK.advance("passport"), Object.assign(${D}.S.ticket.out, { standby: true, group: 4, seat: "SBY" }), ${R}.data.side = "air", true)`);
+    await B.game(`(ctx.abroad.buy(${k}, "economy"), ${D}.TK.advance("passport"), Object.assign(${D}.S.ticket.out, { standby: true, group: 4, seat: "SBY" }), ${R}.lulu.obj.position.set(${R}.hots.find(h => h.id === "gateDesk").x, 0, ${R}.hots.find(h => h.id === "gateDesk").z), ${R}.data.side = "air", true)`);
     await sync(300, [A]); await A.frames(20);          // (B's clock stands back: A's walk down the tube takes real minutes on a slow machine)
     await use(A, "gateDesk"); if (!await talk(A, room("tkaBridge"), "A: boards")) return;
     if (!await tube(A, "tkaCabin", "A boards")) return; await A.frames(60);
