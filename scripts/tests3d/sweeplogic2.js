@@ -76,6 +76,13 @@ module.exports = {
         await t.frames(30);
         const e = await g(`({ open: ctx.dialogOpen, pick: window.__pick, state: __lulu3d.state })`);
         t.check(`pause mid-question → ${how === "title" ? "⌂ Title screen" : "↺ Restart"}: the question is gone (answered "closed")`, e.open === false && e.pick === -1, JSON.stringify(e));
+        // …and whoever was talking doesn't go on over the title's buttons, or on her porch in the new run
+        if (how === "title") {
+          await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000); await t.frames(10);
+          await t.L(`import("./js/core/dialog.js").then(m => { window.__on = 0; (async () => { await m.say("Mr. Koppel", "One."); __on++; await m.say("Mr. Koppel", "Two."); __on++; await m.choose("Mr. Koppel", "Nu?", ["Pay him", "Not now"]); __on++; })(); return 1; })`); await t.frames(20);
+          await t.L(`import("./js/core/screens.js").then(m => (m.pause(), true))`); await t.frames(2); await g(`(document.getElementById("title").click(), true)`); await t.frames(30);
+          t.check(`pause in the middle of a talk → the title screen: it ends there, nobody goes on talking`, await g(`!ctx.dialogOpen && window.__on === 3`), await g(`JSON.stringify([ctx.dialogOpen, window.__on, __lulu3d.state])`));
+        }
         if (how === "title") { await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000); }
         if (await g(`__lulu3d.state`) === "footRun") { await g(`(ctx.foot.end("test"), true)`); await t.frames(6); }
         if (await g(`__lulu3d.state`) !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(4); }

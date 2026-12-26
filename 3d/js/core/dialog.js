@@ -341,10 +341,33 @@ function supersede() {
     S.superseded++;
     try { if (r) r(-1); } catch (e) { console.error("[dialog] superseded", e); }
 }
-export const S = { superseded: 0 };
+export const S = { superseded: 0, stale: 0 };
+
+// She left in the middle of a conversation (the title screen, taken home, a new run): the line that was up answers -1, and
+// whoever was talking just goes on with the next one: it opened over the title's buttons, or on her own porch in the new
+// run, with a price on it. What comes right after such a leaving is answered -1 too, and nothing opens: on the title
+// screen until she touches something, into a new run only what the old talk says in the same breath (a line of the new
+// run's own is never one of those). A talk that won't take -1 for an answer (it asks again and again) is let through.
+let left = "", tired = 0;
+function stale() {
+    if (!left || (left === "title" && ctx.state !== "title")) { left = ""; return null; }
+    if (++tired > 60) { left = ""; return null; }
+    S.stale++;
+    return new Promise(r => (left === "run" ? r(-1) : setTimeout(() => r(-1), 0)));
+}
+function leaving(how) {
+    tired = 0; left = "";
+    if (how === "run" && !cur && !ctx.dialogOpen) return;
+    // (queued before the old talk hears its -1, so it is on when that talk goes on, and not yet while the new run starts)
+    queueMicrotask(() => { left = how; });
+    if (how === "run") setTimeout(() => { if (left === "run") left = ""; }, 0);
+    closeDialog();
+}
+if (typeof addEventListener === "function") for (const e of ["pointerdown", "keydown"]) addEventListener(e, ev => { if (ev.isTrusted) left = ""; }, true);
 
 /** Show one line; resolves when the player advances. */
 export function say(name, text, opts = {}) {
+    const no = stale(); if (no) return no;
     supersede();
     return new Promise(resolve => {
         open(name, text, opts);
@@ -357,6 +380,7 @@ export function say(name, text, opts = {}) {
 
 /** Ask a question; resolves with the chosen option index. */
 export function choose(name, text, options, opts = {}) {
+    const no = stale(); if (no) return no;
     supersede();
     return new Promise(resolve => {
         open(name, text, opts);
@@ -416,8 +440,8 @@ export function closeDialog() { const r = cur && cur.resolve; close(); if (r) r(
 // ⌂ Title / ↺ Restart / a new run while a line or a question is still up (paused mid-question — ☰, ❚❚ or another app —
 // then a pause-menu exit): it doesn't come along — it answered the title's ✕ itself, a dead end (ci/sweep-logic2).
 // (runStart at the top: before any feature's own runStart opens a line for the new run)
-hook("runStart", () => { if (cur || ctx.dialogOpen) closeDialog(); }, 1000);
-on("state", ({ to }) => { if (to === "title" && (cur || ctx.dialogOpen)) closeDialog(); });
+hook("runStart", () => leaving("run"), 1000);
+on("state", ({ from, to }) => { if (to === "title" && (cur || ctx.dialogOpen || /^(playing|footRun|interior)$/.test(from || ""))) leaving("title"); });
 
 /** At most two lines of text per box: a longer line steps the type down a notch, and if that still won't fit it scrolls
  *  inside the text (the box's height cap holds — the scene is never covered). Measured once per line on the whole text. */
