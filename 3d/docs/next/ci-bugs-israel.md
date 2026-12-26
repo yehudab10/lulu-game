@@ -82,6 +82,14 @@ Fixes only. How I play: a page that stays open and takes orders (real taps, `390
 64. **Shuki's lot: seventeen flags hung in the sky with nothing holding them.** The rope they hang on was never drawn; it is now, from pole to pole, and swings with them. (`rental/lot.js`; test `rental`.)
 65. **"One hand in the drawer" in What's new never had its 📍** although it is about a place on the Map: it named a place that doesn't exist (`whatsnew/notes.js`; test `whatsnew` asks for the place of every note).
 66. **The road sign on a small phone sideways cut its line off** ("BUBBE'S HOUSE · GOOD S…", "PARTY RACE · 2.4 k…"): it takes a second line there. (`style3d.css`; test `exitsign`.)
+67. **Things that hung in the air.** Every one of the 116 rooms, all of Jerusalem and more was measured: cut into its pieces, which of them touch nothing? (`scripts/lib/floating.js` does the same in the tests.) Found and put on something:
+    - the traffic court's and Doc-in-a-Box's benches (planks), Hatzalah's ambulance (no wheels), the first-aid screen (`places/roadrooms*.js`; test `roomdress`);
+    - every chair on Wall Street (Shtick & Sons, the Grill, the Goat, the penthouse and the three homes) (`wallst/`; test `wallst`);
+    - Kumquat Park's cafeteria seats and the keynote hall's chairs (`campus/rooms.js`; test `campusrooms`), the DMV's three stools (`dmv/office.js`; test `dmv`);
+    - the federal camp's mess benches and visitors' chairs, and its signs LAW LIBRARY, VISITING, LAUNDRY and YARD (`fedprison/camp.js`; test `fedprison`);
+    - the arrivals barrier at Ben Gurion, the seats in the plane, JFK's baggage scale screen, the casino's three slot signs;
+    - in Jerusalem the braces on every tram pole and the washing on the balconies; the café chairs on Rothschild;
+    - rows of bulbs with no wire: Kilometer 101, the hostel, Rothschild, the comedy club, the wedding.
 
 55 came from counting what piles up in memory, 56 from the calendar (20 days of the year on the street, fifteen Shabbosos by the clock), 58 from listing every sound that runs. 59: after the first upside-down word, all writing in the world was measured (every wall, sign and road in the towns, the highway and 118 rooms): nothing else is mirrored or upside down. 62: every word drawn on a canvas measured against its canvas (13,000 of them).
 
