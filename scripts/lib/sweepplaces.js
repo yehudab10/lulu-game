@@ -120,7 +120,8 @@ function make(t) {
   const cardCheck = async where => {
     const fit = await t.L(`(() => { const c = document.getElementById("screenCard"), r = c.getBoundingClientRect(), bad = [];
       if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push("off screen " + [r.left, r.top, r.right, r.bottom].map(Math.round));
-      for (const b of c.querySelectorAll("button")) { const q = b.getBoundingClientRect(); if (q.width && (q.right > innerWidth + 1 || q.left < -1)) bad.push("button off screen: " + b.textContent.slice(0, 24)); }
+      const swipes = b => { for (let n = b.parentElement; n && n !== c.parentElement; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth + 1) return true; return false; };          // (a row of chips a thumb slides sideways: its last one isn't lost)
+      for (const b of c.querySelectorAll("button")) { const q = b.getBoundingClientRect(); if (q.width && (q.right > innerWidth + 1 || q.left < -1) && !swipes(b)) bad.push("button off screen: " + b.textContent.slice(0, 24)); }
       const title = (c.querySelector(".dp-title, h2, h1, .title") || c).textContent.slice(0, 40);
       return { bad, title }; })()`);
     const spec = await t.L(`import("./js/features/shops/card.js").then(C => { const sp = C.cardSpec(); if (!sp) return null;
@@ -132,8 +133,10 @@ function make(t) {
     const forSale = spec.filter(x => x.st === "buy" && x.buy && x.price != null).sort((a, b) => a.price - b.price);
     let buy = "";
     const cheap = forSale.find(x => x.price <= c0 && x.price > 0);
+    // (a long rack shows a page at a time on a phone since the new outfits, 2026-12-27: "More ›" until the thing is there, as she would — a tile that isn't shown keeps no focus, so it never asks "Buy?")
+    const turnTo = async id => { for (let i = 0; i < 6; i++) { if (!await t.L(`(() => { const b = document.querySelector('#screenCard .dp-opt[data-opt="' + ${JSON.stringify(id)} + '"]'), m = document.querySelector("#screenCard .dp-more"); if (!b || b.offsetParent || !m || !m.offsetParent) return false; m.click(); return true; })()`)) return; await t.frames(3); } };
     if (cheap && !BOUGHT.has(fit.title)) {
-      BOUGHT.add(fit.title);
+      BOUGHT.add(fit.title); await turnTo(cheap.id);
       await t.L(`import("./js/features/shops/card.js").then(C => { C.press(${JSON.stringify(cheap.id)}); return true; })`); await t.frames(3);
       const cMid = await coins();
       await t.L(`import("./js/features/shops/card.js").then(C => { C.press(${JSON.stringify(cheap.id)}); return true; })`); await t.frames(20);
@@ -151,7 +154,7 @@ function make(t) {
     }
     const dear = forSale.find(x => x.price > c0);
     if (dear) {
-      const c3 = await coins();
+      await turnTo(dear.id); const c3 = await coins();
       const msg = await t.L(`import("./js/features/shops/card.js").then(C => { C.press(${JSON.stringify(dear.id)}); C.press(${JSON.stringify(dear.id)}); return (document.querySelector("#screenCard .dp-desc") || {}).textContent || ""; })`);
       await t.frames(6);
       const c4 = await coins();

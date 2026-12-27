@@ -77,6 +77,16 @@ function onLot(x, z) {
 }
 on("town:leave", () => { LOT.town = null; LOT.r = null; });
 
+/** On a street that runs through the town's water (Manhattan's tunnels, from curb to curb and its walkways; l: town-local): that is the
+ *  street, not the river. Whoever stood still in there was "rescued" out of the water every few seconds, back into the tunnel. */
+function inTunnel(l) {
+    for (const st of PL.LONG || []) {
+        const dx = l.x - st.px, dz = l.z - st.pz, al = dx * st.ux + dz * st.uz;
+        if (al > st.a0 && al < st.a1 && Math.abs(dx * st.rx + dz * st.rz) < st.walk) return true;
+    }
+    return false;
+}
+
 // ── "surely normal" ────────────────────────────────────────────────────────
 /** Why (x, z) is NOT a normal spot for a `kind` ("car" | "foot") — or null when it is. opts.ignore: a traffic car to skip. */
 export function normal(x, z, kind = "car", opts = {}) {
@@ -97,7 +107,7 @@ export function normal(x, z, kind = "car", opts = {}) {
         const p = car ? 1.2 : 0.4;
         if (!onLot(x, z)) for (const r of PL.OCCLUDERS) if (_l.x > r.x0 - p && _l.x < r.x1 + p && _l.z > r.z0 - p && _l.z < r.z1 + p) return "block";
         const def = ctx.town.def;
-        for (const W of (def && def.water) || []) if (_l.x > W.x0 + 1 - p && _l.x < W.x1 + 4 + p && _l.z > W.z0 - p && _l.z < W.z1 + p) return "water";
+        if (!inTunnel(_l)) for (const W of (def && def.water) || []) if (_l.x > W.x0 + 1 - p && _l.x < W.x1 + 4 + p && _l.z > W.z0 - p && _l.z < W.z1 + p) return "water";
     }
     // cars: on foot she mustn't land IN one; the car's own spot is cleared of traffic when she lands (clearTraffic)
     const ign = opts.ignore || null, F = footF();
@@ -608,7 +618,7 @@ function insideCar(x, z) {
         toLocal(x, z, _l);
         if (!onLot(x, z) && !(ctx.town.yardAt && ctx.town.yardAt(x, z))) for (const r of PL.OCCLUDERS) if (_l.x > r.x0 + 0.5 && _l.x < r.x1 - 0.5 && _l.z > r.z0 + 0.5 && _l.z < r.z1 - 0.5) return true;
         const def = ctx.town.def;
-        for (const W of (def && def.water) || []) if (_l.x > W.x0 + 5 && _l.x < W.x1 + 3 && _l.z > W.z0 + 2 && _l.z < W.z1 - 2) return true;
+        if (!inTunnel(_l)) for (const W of (def && def.water) || []) if (_l.x > W.x0 + 5 && _l.x < W.x1 + 3 && _l.z > W.z0 + 2 && _l.z < W.z1 - 2) return true;
     }
     for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders || []) {
         if (c.off || c.r < 1 || LOWK(c.kind)) continue;
@@ -628,7 +638,7 @@ function insideFoot(F) {
         // (a back yard behind an empty lot is ground: two seconds of standing still there and the rescue put her out on the street)
         if (!onLot(x, z) && !(ctx.town.yardAt && ctx.town.yardAt(x, z))) for (const r of PL.OCCLUDERS) if (_l.x > r.x0 + 0.3 && _l.x < r.x1 - 0.3 && _l.z > r.z0 + 0.3 && _l.z < r.z1 - 0.3) return true;
         const def = ctx.town.def;
-        for (const W of (def && def.water) || []) if (_l.x > W.x0 + 5 && _l.x < W.x1 + 3 && _l.z > W.z0 + 2 && _l.z < W.z1 - 2) return true;
+        if (!inTunnel(_l)) for (const W of (def && def.water) || []) if (_l.x > W.x0 + 5 && _l.x < W.x1 + 3 && _l.z > W.z0 + 2 && _l.z < W.z1 - 2) return true;
     }
     if (y > 0.3) return false;      // (up on a bench / a car roof: standing on something isn't being in it)
     for (const ch of ctx.world.activeChunks()) {

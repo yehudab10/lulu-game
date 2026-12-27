@@ -8261,3 +8261,8 @@ playable. In a house it is the `railway` piece of `homes/dress.js` (`own: true`:
 A decor slot of its own, `PLAY` (`decor/data.js`): `slotById("play")` finds it, `SLOTS` doesn't list it, because Ima's house has no such corner. `showPlay(rt, opt)` stands
 one in the living room (previews too), `playCorner(rt, …)` gives it its ✋ and the catalogue's. For friends it is an entry of its own in `d.x.rdc` (`<x,z>;<option>`, none while
 the corner is empty), so a page from before it skips it and still reads the rest. `ctx.chess.add({ phone: true })` = Abba plays by phone when nobody is home.
+
+## Story Mode (`features/story/`, `ci/story-engine`)
+
+A page of its own (`3d/story.html`), not a state: see `3d/docs/story/ENGINE.md`. In the game itself there is only `features/webdoor/` (the switch, OFF; it fetches the entry on the title). Party parity: none on purpose
+(solo: no presence, no party, no voice; the brief's rule). Nothing in the game may import a file of `features/story/`: `scripts/pack.js` stops, since the iPhone app plays the pack.

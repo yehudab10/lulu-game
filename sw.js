@@ -45,6 +45,7 @@ self.addEventListener("fetch", e => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
     if (url.searchParams.has("sw") || url.pathname.endsWith("/sw.json") || url.pathname.endsWith("/sw.js")) return;
+    if (/\/3d\/(story\.html|js\/features\/story\/|assets\/story\/)/.test(url.pathname)) return;      // (Story Mode: a page of its own, never kept here)
     if (req.headers.get("range")) return;                       // (audio seeking: let the browser do it)
     if (PACK_RE.test(url.pathname)) e.respondWith(safe(chunk(e, req), req));
     else if (BIG_RE.test(url.pathname)) e.respondWith(safe(bigFile(e, req), req));

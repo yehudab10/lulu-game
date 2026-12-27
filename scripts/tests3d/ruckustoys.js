@@ -28,6 +28,7 @@ const make = part => ({
     const kid = (x, z) => g(`(() => { const k = window.__k = ${D}.peds().find(p => ${D}.never(p) === "child" && p.look === "kid"); k.out = true; k.x = ${x}; k.z = ${z}; k.holdT = 99; k.chatT = 99; return true; })()`), noKid = () => g(`(window.__k.x += 700, true)`);
     const uses = () => g(`(() => { const b = ctx.houseitems.bag[0]; return b ? b.uses : 0; })()`);
     if (part === "toys") {
+    await g(`(ctx.crime.debug.CR.force.cop = false, true)`);          // (five hits in a row: when the town's patrol car drove by it saw two of them, and she was in the station instead of winding up. A cop who sees it: tests "crime", "ruckusfly")
     for (const [id, d] of [["sling", 9], ["cannon", 11], ["hose", 5], ["glove", 4], ["cake", 1.6]]) {
       await meet(d, id); await t.frames(4); const u0 = await uses(); await hold();
       const hit = await U(`window.__ev.some(e => e[0] === "hit")`, `${id} lands`, 20000);

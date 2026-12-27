@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" width="1100" height="300" font-family="Georgia, serif"><rect width="1100" height="300" fill="#f3ead6"/>
+<path d="M62 104Q58 34 110 32Q162 34 158 104Q160 176 110 186Q60 176 62 104Z" fill="#ece2c8" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M60 92Q110 78 160 92L160 101Q110 88 60 101Z" fill="#ddd0ad" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M104 90L84 142h10L114 92ZM112 90L132 138h-10L106 92Z" fill="#ddd0ad" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M78 118Q84 152 100 172M142 118Q136 152 122 174M110 108v72" fill="none" stroke="#b9a97f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 170h40q0 34 -20 36q-20 -2 -20 -36z" fill="#ece2c8" stroke="#3a2c20" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 170l-7 5M210 170l7 5" fill="none" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="110" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Egypt: a headscarf</text>
+<text x="110" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">undyed linen, straight in front,</text>
+<text x="110" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">half round behind, tied at the nape</text>
+<path d="M276 168Q270 84 330 80Q390 84 386 156" fill="none" stroke="#6f5a2c" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276 168Q270 84 330 80Q390 84 386 156" fill="none" stroke="#b08f4c" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M279 152Q276 90 330 85Q382 90 381 148" fill="none" stroke="#7a622f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M386 156L386 170M384 168L268 176" fill="none" stroke="#8a6d36" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="386" cy="164" r="8" fill="#b08f4c" stroke="#3a2c20" stroke-width="1.4"/><circle cx="386" cy="164" r="2.4" fill="#3a2c20"/><circle cx="262" cy="172" r="6.5" fill="#b08f4c" stroke="#3a2c20" stroke-width="1.4"/>
+<path d="M266 166h16v13h-16z" fill="#b08f4c" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 85q12 -6 26 -6" fill="none" stroke="#7f9a82" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="330" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Jerusalem: a clasp</text>
+<text x="330" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">bronze, 4 to 5 cm, a hinged pin;</text>
+<text x="330" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">holds a cloak or a scarf</text>
+<path d="M470 92Q550 70 630 92V109Q550 87 470 109Z" fill="#8a4b3a" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470 94.5Q550 72.5 630 94.5M470 106.5Q550 84.5 630 106.5" fill="none" stroke="#eadfc4" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M474 100l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0" fill="none" stroke="#cf9f35" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470 116Q550 94 630 116V133Q550 111 470 133Z" fill="#8a4b3a" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470 118.5Q550 96.5 630 118.5M470 130.5Q550 108.5 630 130.5" fill="none" stroke="#eadfc4" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M474 124l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0l5 -4l5 0l5 4l5 0" fill="none" stroke="#cf9f35" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M596 86h18v48h-18z" fill="#7a4032" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M598 132L584 200h17L610 132Z" fill="#8a4b3a" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M604 132L616 210h17L616 132Z" fill="#8a4b3a" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M586.0 200v13" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M590.4 200v13" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M594.8 200v13" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M599.2 200v13" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M618.0 210v13" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M622.4 210v13" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M626.8 210v13" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M631.2 210v13" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="550" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Segovia: a woven belt</text>
+<text x="550" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">madder red-brown, cream edge</text>
+<text x="550" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">twice around, tied at the side</text>
+<path d="M748 40a16 18 0 1 0 44 0a22 18 0 1 0 -44 0" fill="#c99a74" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M746 44Q744 14 770 13T794 44Q789 25 770 26T746 44Z" fill="#3a2a22" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M742 66Q770 58 798 66L812 196Q770 204 728 196Z" fill="#8d8f94" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M742 66L712 150L730 157L752 104M798 66L828 150L810 157L788 104" fill="#8d8f94" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M755 62L770 92L785 62L791 66L776 100V199H764V100L749 66Z" fill="#a02f35" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M712 150l18 7 -3 9 -18 -7zM828 150l-18 7 3 9 18 -7zM728 188q42 9 84 0v9q-42 8 -84 0z" fill="#a02f35" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M737 90V186M745 84V190M753 112V192M787 112V192M795 84V190M803 90V186" fill="none" stroke="#74767c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="770" cy="106" r="5" fill="#f3efe6" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="122" r="4" fill="#3d6fa0" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="138" r="5.4" fill="#c9a14a" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="154" r="4.6" fill="#b4703a" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="170" r="5" fill="#4b3527" stroke="#3a2c20" stroke-width="1"/>
+<circle cx="770" cy="185" r="4" fill="#5f8a5a" stroke="#3a2c20" stroke-width="1"/>
+<path d="M728 197L720 226H820L812 197Q770 205 728 197Z" fill="#4a4550" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="770" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Kishinev: a cardigan</text>
+<text x="770" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">gray wool, dark red edge,</text>
+<text x="770" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">six buttons, no two alike</text>
+<path d="M968 40a16 18 0 1 0 44 0a22 18 0 1 0 -44 0" fill="#c99a74" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M966 46Q964 14 990 14T1014 46Q1010 26 990 27T966 46Z" fill="#4a2f22" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M958 66Q990 54 1022 66L1052 204Q990 220 928 204Z" fill="#c8402f" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M958 66L930 148L948 156L966 104M1022 66L1050 148L1032 156L1014 104" fill="#c8402f" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M970 62L990 88L1010 62L1022 70L998 104L990 92L982 104L958 70Z" fill="#b23626" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M990 92V212" fill="none" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M974 210v18h10v-16M996 212v16h10v-18" fill="#e7c9a8" stroke="#3a2c20" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1000" cy="112" r="5.4" fill="#f0e2c4" stroke="#3a2c20"/>
+<circle cx="1000" cy="138" r="5.4" fill="#f0e2c4" stroke="#3a2c20"/>
+<circle cx="1000" cy="164" r="5.4" fill="#f0e2c4" stroke="#3a2c20"/>
+<text x="990" y="246" font-size="15" font-weight="bold" text-anchor="middle" fill="#3a2c20">Brooklyn: the coat</text>
+<text x="990" y="264" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">short, wide, tomato red,</text>
+<text x="990" y="280" font-size="11" font-weight="normal" text-anchor="middle" fill="#3a2c20">three buttons big as cookies</text>
+</svg>

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5.2 -7.6 27.2 15.6" width="1880" height="1078" font-family="Georgia, serif" fill="#3a2c20"><rect x="-5.2" y="-7.6" width="27.2" height="15.6" fill="#f3ead6"/>
+<g transform="translate(0 0)">
+<text x="-2.90" y="-5.50" font-size="0.62" text-anchor="start" fill="#3a2c20" font-weight="bold">Below: the shop</text>
+<rect x="-2.59" y="-3.74" width="5.18" height="7.48" fill="#e9d7b2" stroke="#3a2c20" stroke-width="0.42"/>
+<rect x="-1.48" y="-3.97" width="1.15" height="0.45999999999999996" fill="#fbf5e6"/>
+<rect x="0.55" y="-3.97" width="1.6" height="0.45999999999999996" fill="#7fa9b5"/>
+<rect x="-2.45" y="3.51" width="1.1" height="0.45999999999999996" fill="#fbf5e6"/>
+<rect x="0.45" y="-2.95" width="1.9" height="0.7" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<text x="1.40" y="-2.52" font-size="0.24" text-anchor="middle" fill="#3a2c20" >bench</text>
+<rect x="1.42" y="-1.98" width="0.36" height="0.36" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<rect x="0.62" y="-2.08" width="0.36" height="0.36" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<rect x="1.75" y="-0.50" width="0.5" height="0.6" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<text x="2.00" y="-0.12" font-size="0.24" text-anchor="middle" fill="#3a2c20" >sack</text>
+<rect x="2.24" y="0.45" width="0.12" height="1.3" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<rect x="1.35" y="2.05" width="1.0" height="1.4" fill="#a5713f" stroke="#3a2c20" stroke-width=".03"/>
+<text x="1.85" y="2.83" font-size="0.24" text-anchor="middle" fill="#3a2c20" >hides</text>
+<rect x="-0.30" y="0.40" width="0.8" height="1.8" fill="#9a8a72" stroke="#3a2c20" stroke-width=".03" stroke-dasharray=".12 .08" fill-opacity=".5"/>
+<text x="0.10" y="1.38" font-size="0.24" text-anchor="middle" fill="#3a2c20" >donkey</text>
+<rect x="-2.35" y="-2.00" width="0.75" height="3.2" fill="#cdb892" stroke="#3a2c20" stroke-width=".03"/>
+<text x="-1.98" y="-0.32" font-size="0.24" text-anchor="middle" fill="#3a2c20" >stair</text>
+<path d="M-2.35 -1.90h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 -1.60h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 -1.30h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 -1.00h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 -0.70h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 -0.40h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 -0.10h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 0.20h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 0.50h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 0.80h.75" stroke="#3a2c20" stroke-width=".02"/>
+<path d="M-2.35 1.10h.75" stroke="#3a2c20" stroke-width=".02"/>
+<text x="-2.60" y="-4.75" font-size="0.36" text-anchor="start" fill="#3a2c20" font-style="italic">la calle mayor</text>
+<rect x="1.0" y="-4.75" width="1.4" height=".34" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<text x="1.70" y="-4.85" font-size="0.24" text-anchor="middle" fill="#3a2c20" >Vellida's bench</text>
+<rect x="1.6" y="5.35" width="1.8" height=".6" fill="#7fb0bf" stroke="#3a2c20" stroke-width=".06"/>
+<text x="2.50" y="6.25" font-size="0.24" text-anchor="middle" fill="#3a2c20" >trough</text>
+<text x="0.00" y="7.00" font-size="0.36" text-anchor="middle" fill="#3a2c20" font-style="italic">the lane under the wall</text>
+<rect x="-2.45" y="4.0" width="1.1" height=".28" fill="#cdb892" stroke="#3a2c20" stroke-width=".02"/>
+<rect x="-2.45" y="4.28" width="1.1" height=".28" fill="#cdb892" stroke="#3a2c20" stroke-width=".02"/>
+<rect x="-2.45" y="4.5600000000000005" width="1.1" height=".28" fill="#cdb892" stroke="#3a2c20" stroke-width=".02"/>
+<text x="-0.40" y="3.20" font-size="0.28" text-anchor="middle" fill="#3a2c20" font-weight="bold">MOSÉ'S SHOP</text>
+<circle cx="2.2" cy="0.3" r=".23" fill="#a8321e"/>
+<text x="2.20" y="0.40" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">a</text>
+<circle cx="-0.9" cy="-4.1" r=".23" fill="#a8321e"/>
+<text x="-0.90" y="-4.00" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">b</text>
+<circle cx="0.9" cy="5.0" r=".23" fill="#a8321e"/>
+<text x="0.90" y="5.10" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">c</text>
+<circle cx="-1.9" cy="5.15" r=".23" fill="#a8321e"/>
+<text x="-1.90" y="5.25" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">h</text>
+</g>
+<g transform="translate(8.2 0)">
+<text x="-2.90" y="-5.50" font-size="0.62" text-anchor="start" fill="#3a2c20" font-weight="bold">Above: the room</text>
+<rect x="-2.59" y="-3.74" width="5.18" height="7.48" fill="#e9d7b2" stroke="#3a2c20" stroke-width="0.42"/>
+<path d="M-1.98 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M-1.58 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M-1.18 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M-0.78 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M-0.38 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M0.02 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M0.42 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M0.82 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M1.22 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M1.62 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<path d="M2.02 -3.5V3.5" stroke="#b99d6c" stroke-width=".02"/>
+<rect x="0.85" y="3.51" width="0.9" height="0.45999999999999996" fill="#7fa9b5"/>
+<rect x="-1.93" y="3.51" width="0.85" height="0.45999999999999996" fill="#fbf5e6"/>
+<rect x="0.36" y="-3.51" width="2.0" height="2.3" fill="#c96f4a" stroke="#3a2c20" stroke-width=".03"/>
+<text x="1.36" y="-2.28" font-size="0.24" text-anchor="middle" fill="#3a2c20" >bed for four</text>
+<rect x="1.55" y="0.05" width="0.8" height="1.3" fill="#c4502e" stroke="#3a2c20" stroke-width=".03"/>
+<text x="1.95" y="0.78" font-size="0.24" text-anchor="middle" fill="#3a2c20" >fire</text>
+<rect x="-0.35" y="1.35" width="1.5" height="0.7" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<text x="0.40" y="1.78" font-size="0.24" text-anchor="middle" fill="#3a2c20" >table</text>
+<rect x="-0.95" y="-3.48" width="1.1" height="0.55" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<text x="-0.40" y="-3.12" font-size="0.24" text-anchor="middle" fill="#3a2c20" >chest</text>
+<rect x="2.05" y="1.80" width="0.3" height="1.2" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<rect x="-2.38" y="2.80" width="0.2" height="0.7" fill="#b98a55" stroke="#3a2c20" stroke-width=".03"/>
+<rect x="-2.35" y="3.95" width="1.7" height="1.0" fill="#cdb892" stroke="#3a2c20" stroke-width=".04"/>
+<text x="-1.50" y="5.30" font-size="0.24" text-anchor="middle" fill="#3a2c20" >landing</text>
+<rect x="-2.36" y="-1.9" width=".8" height="2.6" fill="#8a7a5c" stroke="#3a2c20" stroke-width=".03"/>
+<text x="-1.98" y="-0.50" font-size="0.24" text-anchor="middle" fill="#3a2c20" >stair</text>
+<path d="M1.3 4.1L-.1 7.2" stroke="#a8321e" stroke-width=".06" stroke-dasharray=".25 .15"/>
+<text x="0.30" y="7.00" font-size="0.32" text-anchor="start" fill="#a8321e" font-style="italic">to the field</text>
+<text x="-0.60" y="0.40" font-size="0.28" text-anchor="middle" fill="#3a2c20" font-weight="bold">THE ROOM</text>
+<circle cx="1.2" cy="-1.15" r=".23" fill="#a8321e"/>
+<text x="1.20" y="-1.05" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">d</text>
+<circle cx="1.3" cy="3.15" r=".23" fill="#a8321e"/>
+<text x="1.30" y="3.25" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">e</text>
+<circle cx="-1.05" cy="3.3" r=".23" fill="#a8321e"/>
+<text x="-1.05" y="3.40" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">f</text>
+<circle cx="2.45" cy="1.75" r=".23" fill="#a8321e"/>
+<text x="2.45" y="1.85" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">g</text>
+</g>
+<text x="12.40" y="-5.50" font-size="0.62" text-anchor="start" fill="#3a2c20" font-weight="bold">What happens where</text>
+<circle cx="12.63" cy="-4.88" r=".23" fill="#a8321e"/>
+<text x="12.63" y="-4.78" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">a</text>
+<text x="13.15" y="-4.78" font-size="0.36" text-anchor="start" fill="#3a2c20" >tools and thread on a board; his lasts are in a tied sack</text>
+<circle cx="12.63" cy="-4.16" r=".23" fill="#a8321e"/>
+<text x="12.63" y="-4.06" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">b</text>
+<text x="13.15" y="-4.06" font-size="0.36" text-anchor="start" fill="#3a2c20" >the doorway where she spins (scene 1)</text>
+<circle cx="12.63" cy="-3.440000000000001" r=".23" fill="#a8321e"/>
+<text x="12.63" y="-3.34" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">c</text>
+<text x="13.15" y="-3.34" font-size="0.36" text-anchor="start" fill="#3a2c20" >two men under the window at night (scene 6)</text>
+<circle cx="12.63" cy="-2.720000000000001" r=".23" fill="#a8321e"/>
+<text x="12.63" y="-2.62" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">d</text>
+<text x="13.15" y="-2.62" font-size="0.36" text-anchor="start" fill="#3a2c20" >the crack in the boards, over his bench (scene 2)</text>
+<circle cx="12.63" cy="-2.000000000000001" r=".23" fill="#a8321e"/>
+<text x="12.63" y="-1.90" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">e</text>
+<text x="13.15" y="-1.90" font-size="0.36" text-anchor="start" fill="#3a2c20" >the window: the field by day, the lamp by night (2, 5, 8)</text>
+<circle cx="12.63" cy="-1.2800000000000011" r=".23" fill="#a8321e"/>
+<text x="12.63" y="-1.18" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">f</text>
+<text x="13.15" y="-1.18" font-size="0.36" text-anchor="start" fill="#3a2c20" >the half door: behind it the coat, and the three ladders (5, 7)</text>
+<circle cx="12.63" cy="-0.560000000000001" r=".23" fill="#a8321e"/>
+<text x="12.63" y="-0.46" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">g</text>
+<text x="13.15" y="-0.46" font-size="0.36" text-anchor="start" fill="#3a2c20" >the hearth; it smokes in a north wind</text>
+<circle cx="12.63" cy="0.1599999999999989" r=".23" fill="#a8321e"/>
+<text x="12.63" y="0.26" font-size="0.3" text-anchor="middle" fill="#fff" font-weight="bold">h</text>
+<text x="13.15" y="0.26" font-size="0.36" text-anchor="start" fill="#3a2c20" >where the two full skins stand in the morning</text>
+<text x="12.40" y="1.26" font-size="0.62" text-anchor="start" fill="#3a2c20" font-weight="bold">Where things can be hidden</text>
+<text x="12.60" y="1.86" font-size="0.36" text-anchor="start" fill="#3a2c20" >· under the bench: a brick that isn't mortared in</text>
+<text x="12.60" y="2.46" font-size="0.36" text-anchor="start" fill="#3a2c20" >· in the straw of the bed, in the salt jar, behind the hides</text>
+<text x="12.60" y="3.06" font-size="0.36" text-anchor="start" fill="#3a2c20" >· behind the tool board</text>
+<text x="12.60" y="3.66" font-size="0.36" text-anchor="start" fill="#3a2c20" >· in a sole, in a loaf (the script's own two)</text>
+<text x="12.40" y="4.66" font-size="0.62" text-anchor="start" fill="#3a2c20" font-weight="bold">Light</text>
+<text x="12.60" y="5.21" font-size="0.36" text-anchor="start" fill="#3a2c20" >The street side looks north: the shop never gets sun.</text>
+<text x="12.60" y="5.76" font-size="0.36" text-anchor="start" fill="#3a2c20" >Upstairs both openings look south: sun on the boards</text>
+<text x="12.60" y="6.31" font-size="0.36" text-anchor="start" fill="#3a2c20" >from about nine to three in July, and the moon at night.</text>
+<text x="12.60" y="6.86" font-size="0.36" text-anchor="start" fill="#3a2c20" >The window is 4.3 m above the shop floor. Over the wall</text>
+<text x="12.60" y="7.41" font-size="0.36" text-anchor="start" fill="#3a2c20" >it sees the field, and nearly all of the field sees it.</text>
+<path d="M12.4 8.409999999999998h5M12.4 8.259999999999998v.3M13.4 8.259999999999998v.3M17.4 8.259999999999998v.3" stroke="#3a2c20" stroke-width=".05"/>
+<text x="17.70" y="8.51" font-size="0.36" text-anchor="start" fill="#3a2c20" >0, 1, 5 m</text>
+<text x="-4.60" y="-6.60" font-size="0.85" text-anchor="start" fill="#3a2c20" font-weight="bold">Oro's house</text>
+<text x="0.40" y="-6.60" font-size="0.42" text-anchor="start" fill="#3a2c20" font-style="italic">ours, small, as the sources say: about 34 m² inside on each floor. North is up.</text>
+</svg>
