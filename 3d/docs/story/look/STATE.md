@@ -1,6 +1,6 @@
 # How far it goes (2026-12-27)
 
-> **Changed since the table below was measured:** Oro, Luna and Vellida have new heads on MakeHuman's CC0 base (`three-talk.jpg`, `three-moods.jpg`): 17,000 / 8,600 / 4,000 triangles with veil, apron and tied sleeves. The other six still have the old heads. `corner.jpg` and `corner.mp4` show the old Oro and Mosé.
+All nine heads stand on MakeHuman's CC0 base (`3d/blender/story/base/CREDITS.md`).
 
 Look at it: `corner.html` (walk with a thumb or WASD, go in, stand by the empty stool), `corner.mp4` (the same as a film), `cast.html`, `stand.html`. Pictures here are 2×.
 
@@ -10,18 +10,21 @@ The corner in the talk (street, shop, two people, their things), 844 × 390, cou
 | | LOW | MEDIUM (a phone's start) | HIGH |
 |---|---|---|---|
 | draws, shadow passes and post included | 9 | 26 | 26 |
-| triangles, all passes | 32,000 | 77,000 | 113,000 |
-| pictures on the card | 5.3 MB | 17.3 MB | 69 MB (not packed) |
+| triangles, all passes | 35,000 | 87,000 | 134,000 |
+| pictures on the card | 21 MB (plain, half size) | 21 MB (packed) | 69 MB (plain) |
 | shadow + screen targets (worked out, not read) | 16 MB | 46 MB | 118 MB |
 | shaders · linked after the first picture | 8 · 0 | 15 · 0 | 15 · 0 |
-| script a frame here | 1.6 ms | 2.3 ms | 2.1 ms |
-| to download | 3.2 MB | 3.2 MB | 3.4 MB |
+| script a frame here | 1.2 ms | 1.6 ms | 1.7 ms |
+| to download | 3.2 MB | 3.2 MB | 3.6 MB |
 
-- The budget written by engine and places (90 draws, 110,000 triangles in view) leaves room for a crowd on LOW and MEDIUM. HIGH is over in triangles once shadows are counted.
-- **Pictures are packed on the device** in a worker (ETC2 on phones, DXT5 on computers): 1 byte a pixel instead of 4, **no decoder to download**. The price is time at the loading screen: here about 6 s of worker time for LOW and 13 s for MEDIUM, spread over the cores. An old phone will need longer; that's the first thing to measure. If it's too long: `TIERS.pack = false` on that level, or pack once and keep it.
-- Meshes aren't compressed: the whole cast with three meshes each is 8 MB, one person on a phone about 550 KB. A mesh decoder would save perhaps a third of the mesh part; not worth it yet.
-- In and out four times (`leave.html`): shapes, pictures and shaders come back to the same count each time, on LOW and MEDIUM.
-- The open world isn't touched: no file outside `story/` was changed.
+**The wait** (`wait.js`: the shop with six people, from "go" to the first picture, this machine, software graphics; earlier it was 7 s on LOW and 15 to 16 s on MEDIUM, in the engine's stage): LOW 0.5 s; MEDIUM 0.6 s the first time, 0.4 s afterward. These are from my own page, not the engine's stage.
+- LOW packs nothing. Six people + surfaces = 43 MB of plain pictures.
+- MEDIUM starts with the same small plain pictures; a worker packs the full ones (ETC2 / DXT5, **no decoder to download**) and they change places as they come, all of them after about 15 s here. The browser keeps them for the next visit. `engine.js › prepare(renderer, people)` does it ahead, from the room before.
+- Not tried: an iPhone's own storage limits, leaving in the middle of a change-over, a private window without storage (the code goes on without it).
+- A person: 13,000 to 17,000 triangles (HIGH), 6,300 to 8,600 (phone), 3,000 to 4,000 (far). The budget says 400 to 700 each for a crowd: **that figure doesn't exist yet.**
+- HIGH is over 110,000 triangles once shadows are counted.
+- In and out four times (`leave.html`): 0 shapes, 0 pictures, 0 shaders left, on all three levels.
+- The open world isn't touched: no file outside the story's folders was changed.
 
 ## The same soul on LOW
 No shadow picture is drawn every frame. The place's own shadow is drawn once a moment; people darken the ground and the wall by a formula (each is one soft upright shape). No soft background in talks, half-size pictures, the same faces, moods, light layers and grade. Outdoors I like it better than HIGH.
@@ -30,15 +33,15 @@ No shadow picture is drawn every frame. The place's own shadow is drawn once a m
 Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it was really let fall) · lamplight on skin and lime plaster · dusk to night in one glide · a skirt that lies down when she kneels · feet stay where they're put (measured: under 0.2 cm/s sliding).
 
 ## What still looks cheap
-1. **Kinship.** The nine are visibly by one hand. Fix: more range in skulls and eyes, not in noses.
-2. **Girls' loose hair** is a sheet with strands painted on. Good from behind, stiff at the front edge. Braids are missing.
+1. **Hair.** Where the fringe painted on the forehead meets the hair sheet, one sees the edge. Beards are thickness and paint, no strands.
+2. **Girls' loose hair** is one sheet: good from behind, stiff at the ends. Braids are missing.
 3. **Shoulders** crease when an arm goes up. Sleeves don't swing, only skirts, veils and cloaks do.
 4. **Mouths** follow letters, not sounds. Right for text on a screen, wrong for recorded voices.
 5. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. Holding a child's hand is there (`arm("L", "reach", …)`) but no scene has tried it.
-6. **Under the chin** the brush leaves a ragged edge in hard sun.
+6. **Smiles** show a thin light line along the lips from some sides.
 7. **Smoke** isn't made. Dust and haze are.
 8. **The street's far ends** are walls in haze. A real street needs the places session's plan.
-9. The shop is mine after `places/3-spain/2-inside.md`; the patch, Oro's woven belt and the tied-on sleeves aren't made yet.
+9. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made; the patch, Vellida's shawl and Oro's cloak aren't.
 
 ## What a phone won't do
 Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: `_s` people, and beyond 20 m something flatter that isn't built yet.

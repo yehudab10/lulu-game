@@ -3,7 +3,7 @@ import * as THREE from "three";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a);
 export const MOODS = {
     // tilt / nod: what the head does with it (radians); seen from across the room, that and the lids say more than the mouth
-    calm: { smileL: .06, smileR: .05, lids: .07 }, listening: { browUp: .22, lids: .02, tilt: .06 }, tired: { lids: .40, browIn: .30, downL: .16, downR: .20, nod: .08 }, tender: { smileL: .34, smileR: .30, squint: .35, browIn: .40, lids: .12, tilt: .10 },
+    calm: { smileL: .06, smileR: .05, lids: .07 }, listening: { browUp: .22, lids: .02, tilt: .06 }, tired: { lids: .26, browIn: .30, downL: .16, downR: .20, nod: .08 }, tender: { smileL: .34, smileR: .30, squint: .35, browIn: .40, lids: .12, tilt: .10 },
     afraid: { browIn: 1, browUp: .55, wide: 1, wide_: .35, part: .6, jaw: .12, nod: -.05 }, hiding: { browIn: .28, press: .55, lids: -.05, wide: .25, blinks: 2.2, darts: 2, nod: .03 },
     almostLaughing: { smileL: .75, smileR: .62, squint: .85, press: .42, browUp: .35, nod: .07, tilt: .05 }, laughing: { smileL: 1.05, smileR: 1, squint: 1, jaw: .42, part: .5, browUp: .30, nod: -.10 }, lying: { smileL: .42, smileR: .08, browUp: .45, press: .15, blinks: .5, away: 1, tilt: -.06 },
     grief: { browIn: 1.25, downL: .85, downR: .75, squint: .35, press: .25, lids: .06, nod: .10 }, angry: { browDown: 1, press: .6, sneer: .4, squint: .35, nod: .05 }, stubborn: { browDown: .45, press: .8, downL: .25, downR: .25, nod: -.04 }, asking: { browUp: .7, browIn: .4, part: .5, jaw: .05, tilt: .08 }, shut: { lids: .10, press: .6, browDown: .22, downL: .38, downR: .38, nod: .06 }, happy: { smileL: .85, smileR: .85, squint: .75, browUp: .2, part: .25, nod: -.03 },

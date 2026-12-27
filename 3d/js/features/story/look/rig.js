@@ -41,7 +41,7 @@ export class Rig {
             }
             const len = .36 * k; B[`sk${i}a`].quaternion.setFromEuler(E.set(-Math.atan2(st.a.z, len) * .8, 0, Math.atan2(st.a.x, len) * .8, "XYZ")); B[`sk${i}b`].quaternion.setFromEuler(E.set(-Math.atan2(st.b.z - st.a.z * 1.5, len), 0, Math.atan2(st.b.x - st.a.x * 1.5, len), "XYZ"));
         }
-        const hx = this.S.head.x + this.S.neck.x + this.S.chest.x * .5, hy = this.S.head.y + this.S.neck.y; for (let i = 0; i < 3; i++) { const q = this.veil[i], tx = clamp(-hx * .35 + vel.z * .11, -.5, .5), tz = clamp(-vel.x * .1 + (this.lastHy != null ? (hy - this.lastHy) / dtv * .05 : 0), -.4, .4); for (let h = 0; h < 2; h++) { const e = dt / 2; q.vx += ((tx - q.x) * 40 - q.vx * 6) * e; q.vz += ((tz - q.z) * 40 - q.vz * 6) * e; q.x += q.vx * e; q.z += q.vz * e; } B[`v${i}a`].quaternion.setFromEuler(E.set(q.x * .6, 0, q.z * .6, "XYZ")); B[`v${i}b`].quaternion.setFromEuler(E.set(q.x * .8, 0, q.z * .8, "XYZ")); } this.lastHy = hy; this.first = false;
+        const hx = this.S.head.x + this.S.neck.x + this.S.chest.x * .5, hy = this.S.head.y + this.S.neck.y; for (let i = 0; i < 3; i++) { const q = this.veil[i], tx = clamp(clamp(-hx * .2, -.05, .10) + vel.z * .11, -.5, .5), tz = clamp(-vel.x * .1 + (this.lastHy != null ? (hy - this.lastHy) / dtv * .05 : 0), -.4, .4); for (let h = 0; h < 2; h++) { const e = dt / 2; q.vx += ((tx - q.x) * 40 - q.vx * 6) * e; q.vz += ((tz - q.z) * 40 - q.vz * 6) * e; q.x += q.vx * e; q.z += q.vz * e; } B[`v${i}a`].quaternion.setFromEuler(E.set(q.x * .6, 0, q.z * .6, "XYZ")); B[`v${i}b`].quaternion.setFromEuler(E.set(q.x * .8, 0, q.z * .8, "XYZ")); } this.lastHy = hy; this.first = false;
     }
 }
 const m4b = new THREE.Matrix4(), qa = Q(), qb = Q(), qc = Q(), _v1 = v(), _v2 = v();

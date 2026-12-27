@@ -29,7 +29,7 @@ on('gil', 23.4, dict(tone='fair', hair='#6b4a2e', grey=.3, iris='#6f7f86', brows
 PEOPLE['gil']['mh'].update(hair=.45)
 on('ximena', 21.8, dict(tone='fair', hair='#7a4f2c', iris='#5d6f58', tired=.05, blush=.6, scalp=.95, hairline=6.4, brows=.9), sex=0, age=19, weight=-.1, mix=(.75, .1, .15), parts={'head/head-oval': .4, 'eyes/l-eye-scale-incr': .3, 'mouth/mouth-angles-up': .2, 'nose/nose-point-up': .2})
 on('lulu', 22.2, dict(tone='fair', hair='#5a3823', iris='#6a4a2a', tired=.0, blush=.75, scalp=.95, hairline=6.4, brows=1.0), sex=0, age=18, weight=.2, mix=(.6, .15, .25), parts={'head/head-round': .5, 'cheek/l-cheek-volume-incr': .5, 'eyes/l-eye-scale-incr': .55, 'mouth/mouth-angles-up': .5})
-for w in ('ximena', 'lulu'): PEOPLE[w]['clothes']['hair'] = dict(wide=66. if w == 'lulu' else 72., long=46. if w == 'lulu' else 58., line=5.4, hold=15., lift=.6, reach=1.35, wavy=.6)
+for w in ('ximena', 'lulu'): PEOPLE[w]['clothes']['hair'] = dict(wide=66. if w == 'lulu' else 72., long=46. if w == 'lulu' else 58., line=5.4, hold=15., lift=.7 if w == 'lulu' else 1.15, reach=1.35, wavy=.6)
 for w in ('mose', 'gil', 'anton'): PEOPLE[w]['body'].update(chest=PEOPLE[w]['body'].get('chest', 1) * .97)
 if __name__ == '__main__':
     who = sys.argv[1]; bare = who.startswith('head:'); who = who.split(':')[-1]; PEOPLE[who]['bare'] = bare; style = sys.argv[2] if len(sys.argv) > 2 else 'film'; out = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != 'mesh' else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/story/people'); bare or P.prepare(who, PEOPLE[who]); D = PEOPLE[who]

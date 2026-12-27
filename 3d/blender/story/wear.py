@@ -82,6 +82,7 @@ def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, ma
     from scipy.ndimage import gaussian_filter as _g; Xs = np.stack([_g(X[..., q], (1.0, 1.0), mode='nearest') for q in range(3)], -1); Xs[0] = X[0]; X = Xs
     if wavy:                                        # hair: locks of their own thickness, the ends come together
         n = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); c = np.array([0, e[1] - 6, 0]); n *= np.sign(((X - c) * n).sum()); u = np.linspace(0, 1, nu)[None]; w = np.linspace(0, 1, nv)[:, None]; k = np.sin((X[:, :, 2] * .9 + X[:, :, 0] * .25) * 1.1 + 1.5 * np.sin(X[:, :, 1] * .16)) * .5 + .5; part = np.minimum(np.abs(u - .5) * 14, 1); X = X + n * (wavy * (.4 + k * 1.2) * part * np.minimum(w * 9 + .25, 1) )[..., None]
+        for _ in range(4): q = X.reshape(-1, 3).astype(F); g_ = lambda p: fh(p - v(*e)); dd = np.maximum(1.0 * np.minimum(np.repeat(np.arange(nv) / 3., nu), 1) - g_(q), 0); X = (q + grad(g_, q, .1) * dd[:, None]).reshape(nv, nu, 3)      # (the rows left out in the light copies must not cut through the skull)
     return X
 
 # ---------------------------------------------------------------- more pieces

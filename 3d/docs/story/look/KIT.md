@@ -13,8 +13,8 @@ oro=dict(body=dict(tall=163.),                                  # body.py › WO
          tints=dict(main=…, second=…, linen=…, leather=…, hair=…),                      # cloth colors; can be changed while it runs
          clothes=dict(skirt={}, bodice={}, collar={}, sleeve={}, belt={}, veil={}))     # wear.py: also leg apron cap cloak hair. {} = as cut; hem=46 = a man's coat; slot="linen"
 ```
-`v/bin/python make.py head:oro film /tmp/x` = the head alone in 10 s, to look at the face first. `v/bin/python make.py oro` = the person: `oro.person` (close, 12,000 triangles), `oro_m` (a phone, 6,500), `oro_s` (far, 2,800) and one pair of pictures for all three. `./cast.sh v/bin/python <out>` = everybody.
-**A face on the measured base** (use this one; `face=` with `head.py` is the old way, still under the men, Sol, Ximena and Lulu): one line, `on("vellida", 21.6, dict(…look…), sex=0, age=70, weight=.5, mix=(.7, .15, .15), parts={"head/head-age-incr": .7})`. Age in years, H = chin to crown in cm, `parts` = any of MakeHuman's targets; `look` also takes `years` (folds, spots), `scalp` + `hairline`, `lipU` / `lipL`, `browDY`.
+`v/bin/python make.py head:oro film /tmp/x` = the head alone in 10 s, to look at the face first. `v/bin/python make.py oro` = the person: `oro.person` (close, 13,000 to 17,000 triangles), `oro_m` (a phone, 6,300 to 8,600), `oro_s` (far, 3,000 to 4,000) and one pair of pictures for all three. `./cast.sh v/bin/python <out>` = everybody.
+**A face on the measured base** (all nine have it; `face=` with `head.py` is the old way and only a fallback): one line, `on("vellida", 21.6, dict(…look…), sex=0, age=70, weight=.5, mix=(.7, .15, .15), parts={"head/head-age-incr": .7})`. Age in years, H = chin to crown in cm, `parts` = any of MakeHuman's targets; `look` also takes `years` (folds, spots), `scalp` + `hairline`, `lipU` / `lipL`, `browDY`.
 **Look at a new face from the front, three quarters and the side before anything else.** Change bone (jaw, cheek, brow) before you change the nose; stay within ±8 % of `BASE`. Nobody's nose, brow or skin is a sign of anything.
 
 ## In the game

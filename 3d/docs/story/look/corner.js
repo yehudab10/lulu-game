@@ -5,7 +5,7 @@ import { makeLook, U, MOMENTS } from "look/index.js";
 import { ease } from "look/rig.js";
 const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) ? +q.get(k) : d, $ = s => document.querySelector(s), phone = /iPhone|iPad|Android/.test(navigator.userAgent), tier = q.get("tier") || (phone ? "medium" : "high"), v = (x, y, z) => new THREE.Vector3(x, y, z);
 const R = new THREE.WebGLRenderer({ antialias: tier === "low", powerPreference: "high-performance", preserveDrawingBuffer: q.has("shot") }); document.body.prepend(R.domElement); const look = window.LOOK = await makeLook(R, { tier, base: q.get("base") || "../../../assets/story/", ratio: num("dpr", devicePixelRatio) }), cam = look.camera;
-const place = await look.place("shop/shop"), [oro, mose] = await Promise.all([look.person("oro", { gait: "plain", seed: 3 }), look.person("mose", { gait: "man", seed: 8 })]);
+const place = await look.place("shop/shop"), [oro, mose] = await Promise.all([look.person("oro", { gait: "plain", seed: 3, tints: { linen: "#ddd3bd" } }), look.person("mose", { gait: "man", seed: 8, tints: { linen: "#b3a68c" } })]);
 const L1 = look.lamp(place.lamps[0], { k: 4.3, reach: 7, flicker: .8 }), L2 = look.lamp(place.lamps[1], { k: 2.4, reach: 6, flicker: .5 }); look.lampAt = v(.9, .55, -1.7); let m = q.get("m") || "dusk"; look.moment(m);
 // ---- he sits at his bench and works
 const seat = (a, x, z, ry, y = .46) => { a.obj.position.set(x, 0, z); a.obj.rotation.y = ry; a.sit = 1; a.seat = y; a.target = null; a.rig.first = true; };
