@@ -10,7 +10,7 @@
 //   title (html), head?() → html above the tiles (repainted on every focus / buy — the stats of a car),
 //   tiles: [{ id, icon, name, desc?() | desc, price?, state?() → "placed" | "owned" | "buy" | "none",
 //             tag?() → string (instead of the price / state chip), act?() (free press), buy?() → { ok, why } }],
-//   filters?: [{ id, label }] + a tile's kinds: [filter ids]: a row of chips above the tiles (L1 / R1 too); the first is the one it opens with and shows every tile (ci/outfits)
+//   filters?: [{ id, label }] + a tile's kinds: [filter ids]: a row of chips above the tiles (L1 / R1 too; on a phone seven at a time and "More ›"); the first is the one it opens with and shows every tile (ci/outfits)
 //   focus: tile id, onFocus?(id), buttons?: [{ id, label() | label, visible?() , action() }], onClose?(), cls? (extra class on the card) }
 import { parse as parseLine } from "../../core/showit.js";
 import { ctx, css } from "../../core/ctx.js";
@@ -92,8 +92,9 @@ css("shops-card-look", `
 .card.decor-card.shops-card:has(.sp-filters) .menu .btn { flex: 1 1 0; min-width: 0; width: auto; max-width: none; margin: 0; padding: 9px 6px; font-size: 14.5px; }
 @media (max-aspect-ratio: 1/1) { .card.decor-card.shops-card:has(.sp-filters):not(.closet-card) { max-height: 60vh; } }
 @media (max-width: 560px) { .shops-card:has(.sp-filters) .menu .btn .ic { display: none; } .card.decor-card.shops-card:has(.sp-filters) .menu .btn { font-size: 13.5px; } }
-@media (max-height: 460px) { .card.decor-card.shops-card:has(.sp-filters):not(.closet-card) .menu .btn { padding: 4px 8px; font-size: 13px; } .card.decor-card.shops-card:has(.sp-filters):not(.closet-card) .menu { bottom: -6px; padding: 4px 14px 5px; } }
+@media (max-height: 460px) { .card.decor-card.shops-card:has(.sp-filters):not(.closet-card) .menu .btn { padding: 4px 8px; font-size: 13px; } .card.decor-card.shops-card:has(.sp-filters):not(.closet-card) .menu { bottom: -6px; margin: 4px -10px -6px; padding: 4px 10px 5px; } }
 body.tv .card.decor-card.shops-card:has(.sp-filters) .menu .btn { font-size: 21px; padding: 14px 10px; }
+.shops-card .dp-more { display: none; } @media (max-width: 560px), (max-height: 460px) { .shops-card .dp-opt.pg-off { display: none; } .shops-card .dp-more.on { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 18px; min-height: 58px; padding: 4px 2px; font: inherit; color: #3b2140; background: rgba(43, 27, 46, .08); cursor: pointer; } .shops-card .dp-more b { font-size: 12.5px; } .shops-card .dp-more em { font-style: normal; font-size: 11px; opacity: .7; } .shops-card .dp-more.focus { outline: 3px solid #FF4F9A; } }
 body.tv .sp-filters button { font-size: 19px; padding: 9px 20px; }
 .shops-card .dp-opt { border-radius: 18px; box-shadow: 0 3px 0 rgba(43, 27, 46, .1); transition: transform .1s cubic-bezier(.2, .8, .2, 1); gap: 4px; }
 .shops-card .dp-opt:active { transform: scale(.95); }
@@ -340,7 +341,7 @@ export function openCard(spec) {
     const tiles = spec.tiles.map(t => `<button class="dp-opt" data-opt="${t.id}">${tilePic(t)}<b>${t.name}</b><em></em>${t.chip ? `<u class="sp-ch"></u>` : ""}</button>`).join("");
     const F = spec.filters && spec.filters.length > 2 ? spec.filters : [];
     const html = `<div class="dp sp"><div class="dp-head"><span class="dp-title">${spec.title}</span><span class="dp-coins"></span></div>
-      <div class="sp-head"></div>${F.length ? `<div class="sp-filters">${F.map(f => `<button data-spf="${f.id}">${f.label}</button>`).join("")}</div>` : ""}<div class="sp-main"><div class="sp-feat"><div class="sp-hero"></div><div class="dp-desc"></div></div><div class="dp-row">${tiles}</div></div></div>`;
+      <div class="sp-head"></div>${F.length ? `<div class="sp-filters">${F.map(f => `<button data-spf="${f.id}">${f.label}</button>`).join("")}</div>` : ""}<div class="sp-main"><div class="sp-feat"><div class="sp-hero"></div><div class="dp-desc"></div></div><div class="dp-row">${tiles}${F.length ? `<button class="dp-more"></button>` : ""}</div></div></div>`;
     C.heroId = null;
     const cur = Math.max(0, spec.tiles.findIndex(t => t.id === spec.focus));
     const buttons = (spec.buttons || []).map(b => ({ label: typeof b.label === "function" ? b.label(spec.tiles[cur].id) : b.label, cls: b.cls || "", action: () => { if (C.open) { b.action(C.focusId); paint(); } } }));
@@ -351,6 +352,7 @@ export function openCard(spec) {
     (spec.buttons || []).forEach((b, i) => { if (btnEls[i]) btnEls[i].dataset.spbtn = b.id; });
     for (const b of C.card.querySelectorAll(".dp-opt")) b.addEventListener("click", () => press(b.dataset.opt, b));
     for (const b of C.card.querySelectorAll("[data-spf]")) b.addEventListener("click", () => { A.sfxMove(); filterBy(b.dataset.spf); });
+    C.page = Math.floor(cur / PAGE); if (F.length) { C.card.querySelector(".dp-more").addEventListener("click", () => { A.sfxMove(); C.page++; pages(true); }); pages(); }
     C.filter = F.length ? F[0].id : null; if (F.length) C.card.querySelector("[data-spf]").classList.add("on");
     C.focusId = spec.tiles[cur].id;
     if (spec.onFocus) { try { spec.onFocus(C.focusId); } catch (e) { console.error("[shops] focus", e); } }
@@ -358,12 +360,19 @@ export function openCard(spec) {
     return C.card;
 }
 
+/** On a phone a rack with chips shows a page at a time (so she is seen above the card, trying things on): seven and "More ›". On a bigger screen: all of them (the CSS). */
+const PAGE = 7;
+function pages(move) {
+    const L = [...C.card.querySelectorAll(".dp-opt")].filter(b => b.style.display !== "none"), n = L.length <= PAGE + 1 ? 1 : Math.ceil(L.length / PAGE); C.page %= n; L.forEach((b, i) => b.classList.toggle("pg-off", n > 1 && Math.floor(i / PAGE) !== C.page));
+    const m = C.card.querySelector(".dp-more"); m.classList.toggle("on", n > 1); m.innerHTML = `<b>More ›</b><em>${C.page + 1} / ${n}</em>`; if (move) { H.setFocus(L[C.page * PAGE]); paint(); }
+}
+
 /** Only the tiles of one kind (a chip, or L1 / R1): the first of them is the one she's on. */
 export function filterBy(id) {
     if (!C.open || !C.spec.filters) return; const all = id === C.spec.filters[0].id; C.filter = id; C.confirm = null; let first = null;
     for (const b of C.card.querySelectorAll("[data-spf]")) { const on = b.dataset.spf === id; b.classList.toggle("on", on); if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
     for (const b of C.card.querySelectorAll(".dp-opt")) { const t = tileOf(b.dataset.opt), show = all || (t.kinds || []).includes(id); b.style.display = show ? "" : "none"; if (show && !first) first = b; }
-    const row = C.card.querySelector(".dp-row"); if (row) row.scrollTop = 0; if (first) H.setFocus(first); paint();
+    const row = C.card.querySelector(".dp-row"); if (row) row.scrollTop = 0; C.page = 0; pages(); if (first) H.setFocus(first); paint();
 }
 
 /** A tile was pressed (✕ / A / Enter / a tap). */

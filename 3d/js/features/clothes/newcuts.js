@@ -28,7 +28,7 @@ export const NEWCUTS = [
       line: "Goes with everything. Said so itself." },
     { id: "mj_hoodie", n: 9, slot: "top", cut: "hoodie", like: "mw_sweater", shop: "midwood", price: 290, color: "#7E6BB0", brand: "Snooze & Sons", name: "The TIRED Hoodie", icon: "🧥",
       line: "One size: too big. That's the size." },
-    { id: "mj_blazer", n: 10, slot: "outer", cut: "blazer", shape: "cardigan", like: "lk_cardigan", shop: "midwood", price: 620, color: "#9DB49B", brand: "Maison Motek", name: "Somebody's Father's Blazer", icon: "🧥",
+    { id: "mj_blazer", n: 10, slot: "outer", cut: "blazer", shape: "cardigan", like: "lk_cardigan", shop: "midwood", price: 620, color: "#9DB49B", brand: "Maison Motek", name: "Zeidy's Blazer", icon: "🧥",
       line: "He's asking where it went. She's asking where he got it." },
     { id: "mj_denimjacket", n: 11, slot: "outer", cut: "denimjacket", shape: "cardigan", like: "lk_cardigan", shop: "midwood", price: 420, color: "#7FA3CF", brand: "Levi Yitzchak's", name: "The Short Denim Jacket", icon: "🧥",
       line: "Stops at the waist. The sweater under it doesn't. That's the look." },

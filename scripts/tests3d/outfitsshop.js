@@ -15,6 +15,10 @@ module.exports = {
     const racks = await g(`${rt}.hots.filter(h => ["rackA", "rackB", "table", "mannequin"].includes(h.id)).map(h => h.label)`); t.check("three racks and the whole outfits", racks.length === 4 && racks.some(l => /Whole outfits \(8\)/.test(l)), racks.join(" | "));
     const open = id => g(`(${rt}.use(${rt}.hots.find(h => h.id === "${id}")), true)`);
     await open("rackB"); if (!await card()) return; await t.frames(10);
+    // (a phone: seven at a time and More ›, so she is seen above the card; round again to the first page. On a big screen all of them, no More)
+    const vis = `[...document.querySelectorAll("#screenCard .dp-opt")].filter(b => b.offsetParent).map(b => b.dataset.opt)`, p1 = await t.L(vis), seen = new Set(p1); let pg = 0; for (; pg < 4; pg++) { await t.L(`document.querySelector("#screenCard .dp-more").click()`); await t.frames(4); const q = await t.L(vis); if (q[0] === p1[0]) break; q.forEach(x => seen.add(x)); }
+    t.check("a phone: seven at a time, More › goes on to the rest and round again, the first of a page under her thumb", p1.length === 7 && pg === 2 && seen.size === 15 && await t.L(`document.querySelector("#screenCard .dp-opt.focus").dataset.opt`) === p1[0], JSON.stringify([p1.length, pg, seen.size]));
+    await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(10); t.check("a big screen: the whole rack, no More", (await t.L(vis)).length === 15 && await t.L(`!document.querySelector("#screenCard .dp-more").offsetParent`)); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10);
     const all = await t.L(shows), chips = await t.L(`[...document.querySelectorAll("[data-spf]")].map(b => b.dataset.spf)`);
     t.check("a rack: chips for what hangs there, the new things first", chips.join() === "all,new,pants,skirts,shoes" && /^mj_/.test(all[0]) && all.length === 15, chips.join() + " · " + all.join());
     for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1280, 720]]) {

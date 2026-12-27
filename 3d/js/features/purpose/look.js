@@ -30,7 +30,7 @@ export function look(outfit) {
         if (k === "jw") continue;          // (her jewelry: features/jewels)
         const whole = !!(pieceOf(o.top) || {}).whole; if (k === "skirt" && whole) continue;          // (under a dress: nobody sees it)
         const pl = pieceLook(o[k]); if (k === "top" && whole) { if (pl.style === "luxury") lux++; counts[pl.style] = (counts[pl.style] | 0) + 1; }          // (one piece, two places)
-        pts += pl.p; kill = kill || pl.kill;
+        pts += pl.p * (k === "top" && whole ? 2 : 1); kill = kill || pl.kill;
         if (pl.style === "luxury") lux++;
         counts[pl.style] = (counts[pl.style] | 0) + 1;
     }

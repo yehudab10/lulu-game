@@ -26,7 +26,7 @@ module.exports = {
         const cut = names.filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent);
         const dd = c.querySelector(".dp-desc"); if (dd && dd.offsetParent && (dd.scrollHeight > dd.clientHeight + 1 || dd.scrollWidth > dd.clientWidth + 1)) cut.push("line: " + dd.textContent.slice(0, 30));
         // every tile whole on screen (inside the card's visible box, the card not scrolling to reach it)
-        const cb = c.getBoundingClientRect(), hidden = [...c.querySelectorAll(".dp-opt")].filter(b => { const q = b.getBoundingClientRect(); return q.bottom > Math.min(cb.bottom, innerHeight) + 1 || q.top < cb.top - 1; }).map(b => b.textContent.slice(0, 14));
+        const cb = c.getBoundingClientRect(), hidden = [...c.querySelectorAll(".dp-opt")].filter(b => { if (b.classList.contains("pg-off")) return false;          /* (on the next page: "More ›") */ const q = b.getBoundingClientRect(); return q.bottom > Math.min(cb.bottom, innerHeight) + 1 || q.top < cb.top - 1; }).map(b => b.textContent.slice(0, 14));
         if (hidden.length) cut.push("tiles off: " + hidden.join(","));
         const h = c.querySelector(".sp-hero"), hr = h && h.getBoundingClientRect(), pic = h && h.querySelector("img, svg");
         return { on: r.left >= -1 && r.top >= -1 && r.right <= W + 1 && r.bottom <= H + 1, over: c.scrollWidth - c.clientWidth, small, cut, hero: hr ? [Math.round(hr.width), Math.round(hr.height)] : null, heroPic: pic ? pic.tagName : null,

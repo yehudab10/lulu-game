@@ -456,7 +456,7 @@ def shawl(m):          # the plain long wrap that hangs on a hook by the door fo
 
 @cut_("skirt")
 def printmidi(m):          # flowers all over, loose folds, well below the knee
-    K = [(.952, .145, .124, 0), (.91, .160, .139, 0), (.84, .186, .163, 0), (.72, .206, .187, 0), (.56, .232, .214, 0), (.40, .262, .243, 0), (.235, .296, .276, 0)]; skirt_body(m, K, "floral", n=40, rows=9, shape=lambda a, y, t: .016 * S(.15, 1, t) * math.cos(9 * a + math.sin(2 * t))); waistband(m)
+    K = [(.952, .145, .124, 0), (.91, .160, .139, 0), (.84, .186, .163, 0), (.72, .206, .187, 0), (.56, .228, .210, 0), (.40, .250, .232, 0), (.235, .272, .254, 0)]; skirt_body(m, K, "floral", n=40, rows=9, shape=lambda a, y, t: .012 * S(.15, 1, t) * math.cos(9 * a + math.sin(2 * t))); waistband(m)
 
 
 @cut_("top", "skirt")
