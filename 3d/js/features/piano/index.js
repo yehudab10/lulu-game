@@ -14,6 +14,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { store } from "../../core/save.js";
 import { holyNow } from "../storefronts/hours.js";
+import { restWord } from "../seasons/restword.js";
 
 export const S = store("piano", { best: {}, known: {}, n: 0, duets: 0, who: {} });
 let M = null, coming = null;
@@ -30,7 +31,7 @@ function add(rt, P) {
         // (the ✋ asks for its words only when she is beside it: that is when the rest is fetched)
         label: () => { load().catch(() => 0); return P.word || word; },
         open: () => {
-            if (P.rest ? P.rest() : holyNow()) { rt.bubble(P.kind === "guitar" ? "It's Shabbos. The guitar rests too." : "It's Shabbos. The piano rests too.", rt.lulu.obj, 3); return Promise.resolve(); }
+            if (P.rest ? P.rest() : holyNow()) { rt.bubble(restWord(P.kind === "guitar" ? "It's Shabbos. The guitar rests too." : "It's Shabbos. The piano rests too."), rt.lulu.obj, 3); return Promise.resolve(); }
             rt.data.played = (rt.data.played | 0) + 1;
             return load().then(m => m.sit(rt, P, S), e => console.warn("[piano]", e));
         },

@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { store } from "../../core/save.js";
 import { holyNow } from "../storefronts/hours.js";
+import { restWord } from "../seasons/restword.js";
 import { WAYS, COLORS, BW, BD, GAUGE, at } from "./rules.js";
 
 export const S = store("railway", { best: 0, n: 0, days: 0, perfect: 0 });
@@ -55,6 +56,6 @@ function board(rt) {
 function add(rt, P) {
     if (!rt || !P || !P.set || (ctx.G && ctx.G.mode === "dina")) return null; const L = rt.data.railways || (rt.data.railways = []); L.push(P);
     if (L.length === 1) rt.timers.push({ min: 0, max: 0, t: 0.6, gate: false, mine: true, fn: () => { if (!(ctx.party && ctx.party.active)) return; if (M) M.watch(rt, L); else load().catch(() => 0); } });
-    return { label: () => { load().catch(() => 0); return M ? M.label(rt, P, S) : "🚂 Drive the train"; }, open: () => holyNow() ? rt.bubble("It's Shabbos. The trains are resting too.", rt.lulu.obj, 3) : load().then(m => m.drive(rt, P, S), e => console.warn("[railway]", e)) };
+    return { label: () => { load().catch(() => 0); return M ? M.label(rt, P, S) : "🚂 Drive the train"; }, open: () => holyNow() ? rt.bubble(restWord("It's Shabbos. The trains are resting too."), rt.lulu.obj, 3) : load().then(m => m.drive(rt, P, S), e => console.warn("[railway]", e)) };
 }
 ctx.railway = { board, add, S, load, play: null };
