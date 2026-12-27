@@ -13,7 +13,7 @@ import { loadCrowd } from "./crowd.js";
 import { makeSmoke } from "./smoke.js";
 import { makeDust } from "./dust.js";
 import { Actor } from "./moves.js";
-import { setPack, PACK, prepare } from "./pack.js";
+import { setPack, PACK, prepare, LATE } from "./pack.js";
 /** what a chapter will need, packed ahead of time (call it from the room before): prepareLook(renderer, { tier, base, people: ["oro", …] }) */
 export async function prepareLook(renderer, { tier = "medium", base = "assets/story/", people = [], surf = "surf/surf" } = {}) { const T = TIERS[tier]; setPack(renderer, T.pack); await prepare([base + surf + "_c", base + surf + "_n"], { size: T.surf, layers: 8 }); await prepare(people.flatMap(p => [`${base}people/${p}_c`, `${base}people/${p}_n`]), { size: T.tex }); }
 export { PACK, moment, MOMENTS, lamp, lampList, Actor, U };
@@ -24,7 +24,8 @@ export const TIERS = {
     low: { mesh: "_m", pack: false, ratio: 1.25, tex: .5, surf: .5, shadow: 1024, lampShadow: false, soft: false, post: false, dof: false, samples: 0, dust: 60, once: true },
 };
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export async function makeLook(renderer, { tier = "medium", base = "assets/story/", width = innerWidth, height = innerHeight, ratio = devicePixelRatio, fov = 38, scene = null, own = true, surf = "surf/surf", things = "things/things" } = {}) {
+export async function makeLook(renderer, { tier = "medium", base = "assets/story/", width = innerWidth, height = innerHeight, ratio = devicePixelRatio, fov = 38, scene = null, own = true, surf = "surf/surf", things = "things/things", late = false } = {}) {
+    LATE.on = late;
     const T = TIERS[tier], S = scene || new THREE.Scene(), cam0 = new THREE.PerspectiveCamera(fov, width / height, .08, 260), pr = Math.min(T.ratio, ratio), keep = { ratio: renderer.getPixelRatio(), cs: renderer.outputColorSpace, auto: renderer.autoClear, tone: renderer.toneMapping, size: renderer.getSize(new THREE.Vector2()) }; if (own) { renderer.setPixelRatio(pr); renderer.setSize(width, height, false); } const buf = renderer.getDrawingBufferSize(new THREE.Vector2()), pw = own ? width * pr | 0 : buf.x, ph = own ? height * pr | 0 : buf.y; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping;
     setPack(renderer, T.pack); const defines = T.soft ? { SOFT: 1 } : T.once ? {} : { SHADOWED: 1 }, sh = makeShadows(renderer, T.shadow), post = T.post ? makePost(renderer, pw, ph, { samples: T.samples }) : null, sky = makeSky(), flames = makeFlames(), dust = makeDust(T.dust), smoke = makeSmoke(); S.add(sky, flames, dust, smoke); if (own) S.matrixWorldAutoUpdate = false; const people = [], places = [], lamps = [], crowds = []; let focus = v(0, 0, 0), stale = true, m0 = "dusk", span = 7.5; U.uVig.value = T.post ? 0 : .32; U.uScreen.value.set(pw, ph);
     const L = {
