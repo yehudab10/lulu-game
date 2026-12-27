@@ -60,7 +60,7 @@ later.push(async (r, slice, step, grow) => {
 const dark = (G, o) => { G.cast(o, false); o.traverse(m => m.layers.disable(9)); };
 /** The shadows' own shaders (for the ship, for its legs, for her), made in the lift and not on the way down */
 function warm(r) {
-    if (r.mf.on) return; const { G, C } = r.mf, her = r.her.obj, home = her.parent, at = home ? home.children.indexOf(her) : -1, seen = her.visible, p = her.position.clone(), q = her.quaternion.clone(); if (!home) return; try { G.obj.visible = C.obj.visible = her.visible = true; G.obj.add(her); G.cast(C.obj, "live"); G.cast(her, "her"); G.look({ camera: ctx.camera, dt: 0, renderer: ctx.renderer }); r.mf.warm = true; }
+    if (r.mf.on || (r.moon && r.moon.on)) return;          /* (she stands out there already: her shadow is in use) */ const { G, C } = r.mf, her = r.her.obj, home = her.parent, at = home ? home.children.indexOf(her) : -1, seen = her.visible, p = her.position.clone(), q = her.quaternion.clone(); if (!home) return; try { G.obj.visible = C.obj.visible = her.visible = true; G.obj.add(her); G.cast(C.obj, "live"); G.cast(her, "her"); G.look({ camera: ctx.camera, dt: 0, renderer: ctx.renderer }); r.mf.warm = true; }
     finally { dark(G, C.obj); dark(G, her); G.obj.visible = C.obj.visible = false; home.add(her); home.children.pop(); home.children.splice(at, 0, her); her.visible = seen; her.position.copy(p); her.quaternion.copy(q); her.updateMatrixWorld(true); }
 }
 
@@ -224,7 +224,7 @@ PH.m_out = (r, dt) => {
 };
 /** Up again, the hatch, the air. */
 PH.m_in = (r, dt) => {
-    const F = r.mf; if (!F || !F.on) { homeNow(r); return; } const C = F.C, G = F.G, t = tall(), s = r.t, o = r.her.obj; phase(r, dt); bare(true); push(r, 0, dt); r.weight = 0.17; r.vac = 1 - sm((s - 5.6) / 1.4); r.lens.in(F.at3); r.lens.shot([t ? 6.4 : 7.4, s < 4 ? -2.7 : -1.2, t ? 12.5 : 11.4], [0.2, s < 4 ? -2.4 : -0.9, 3.0], t ? 62 : 50, 1.2);
+    if (!(r.mf && r.mf.on) && !adopt(r)) { homeNow(r); return; } const F = r.mf, C = F.C, G = F.G, t = tall(), s = r.t, o = r.her.obj; phase(r, dt); bare(true); push(r, 0, dt); r.weight = 0.17; r.vac = 1 - sm((s - 5.6) / 1.4); r.lens.in(F.at3); r.lens.shot([t ? 6.4 : 7.4, s < 4 ? -2.7 : -1.2, t ? 12.5 : 11.4], [0.2, s < 4 ? -2.4 : -0.9, 3.0], t ? 62 : 50, 1.2);
     if (!F.going) { F.going = true; F.p0 = o.position.clone(); F.r0 = o.rotation.y; outHer(r); C.open(true); r.open = true; r.cab.swing(1); } if (!F.shut) outHer(r); C.rung(0.94, _v); const z0 = _v.x + 0.10;
     if (s < 1.0) { const u = sm(s), y = Math.atan2(Math.sin(PI - F.r0), Math.cos(PI - F.r0)); o.position.set(mix(F.p0.x, 0, u), mix(F.p0.y, _v.y + HIGH, u) + 1.4 * u * (1 - u), mix(F.p0.z, z0, u)); o.rotation.set(0, F.r0 + y * u, 0, "YXZ"); pose(r, dt, "catch", 0.2, 9); }
     else if (s < 4.4) { climb(r, 0.94 * (4.4 - s) / 3.4, s * 1.1, dt); const n = Math.floor(s * 1.8); if (n !== F.rn) { F.rn = n; Hum.touch(0.14); } } else if (!F.shut) { spot(mix(3.62, 2.0, sm((s - 4.4) / 1.1)), -1.75, 0, o.position); o.rotation.set(0, PI, 0, "YXZ"); pose(r, dt, "reach", 0.15, 10); }
@@ -258,15 +258,24 @@ PH.m_back = (r, dt) => {
 // ── without the flight ──
 /** Is everything there that land() needs? (No: land() makes the rest at once, which takes a second or two.) */
 export const made = r => !!(r && r.ready >= 2 && r.mf && r.mf.made);
+/** From the pad into the sky without having flown: the room over Earth, the site as after a start */
+function aboard(r) {
+    r.T = 300; r.orb = 120; r.sun = null; r.pr.pitch = 0.62; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); g.visible = true; r.out.room.add(g); r.punch.visible = false; if (r.curt) r.curt.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; r.reh = null; ctx.space.clock.book(null); r.bk = null; emit("space:book", { t0: null }); ctx.space.site.lift(0);
+    if (!ctx.view) { ctx.view = { space: true, scene: r.out.scene, camera: ctx.camera, frame: () => {} }; r.exp = ctx.renderer.toneMappingExposure; } r.swapProg = [0, 0]; Hum.keep(); Hum.hush(); if (Hum.silent()) Hum.hear(); emit("space:orbit", {});
+}
+/** The Kneidel parked, its door open, the ladder down, and she is outside */
+function standing(r) { const C = r.mf.C; parked(r); C.ladder(1); C.hatch(1); C.open(false); C.whole(true); r.open = false; outHer(r); r.vac = 1; }
+/** She has walked on a ground that isn't ours (ground.js › drop: after a refresh, when the flight's pieces came too late), and now she wants to go home: the ship is there after all, on that very ground. false = still not all there */
+function adopt(r) {
+    const M = r.moon; if (!M || !M.G || r.over || r.to !== "moon" || !(r.ready >= 2) || !r.out.st.ready || !r.suit || !r.cab) return false; const F = part(r); if (!F.made) all(maker(r)); undress(r); if (F.G !== M.G) { const was = F.G; was.obj.visible = false; r.trash.push(was); F.G = M.G; F.G.obj.add(F.C.skirt); }
+    const o = r.her.obj, p = o.position.clone(), y = o.rotation.y; aboard(r); r.strapped = r.skip = true; r.mine = false; r.whiteK = null; r.cov = 0; r.hushT = 0; r.floaty = 60; r.cab.swing(0); r.cab.shut.fill(0); r.cab.free.fill(1); r.re = null; take(r); F.ours = 1; F.star.copy(r.out.way.rot).invert(); toGround(r); standing(r); o.position.copy(p); o.rotation.set(0, y, 0, "YXZ"); if (!r.saw.includes("moon")) r.saw.push("moon"); return true;
+}
 /** She stands at the foot of the ladder, as right after m_out, and nothing of the flight has run: for somebody who comes back after a refresh, and for tests. From the lift's phase on, once r.ready >= 2. Then: begin(r, at); left
  *  alone it does that by itself, at the foot of the ladder. false = not yet. */
 export function land(r) {
     if (!r || r.over || r.to !== "moon" || !(r.ready >= 2) || !r.out.st.ready || !r.suit || !r.cab) return false; const F = part(r); if (!F.made) all(maker(r)); undress(r);
-    if (!ctx.view) {
-        r.T = 300; r.orb = 120; r.sun = null; r.pr.pitch = 0.62; sky(r); const g = r.cab.group; g.position.set(0, 0, 0); g.quaternion.identity(); r.out.room.add(g); r.punch.visible = false; if (r.curt) r.curt.visible = false; if (r.S.ship) r.S.ship.capsule.visible = true; r.reh = null; ctx.space.clock.book(null); r.bk = null; emit("space:book", { t0: null }); ctx.space.site.lift(0);
-        ctx.view = { space: true, scene: r.out.scene, camera: ctx.camera, frame: () => {} }; r.exp = ctx.renderer.toneMappingExposure; r.swapProg = [0, 0]; Hum.keep(); Hum.hush(); if (Hum.silent()) Hum.hear(); emit("space:orbit", {});
-    }
-    r.T = 300; r.strapped = r.skip = true; r.mine = false; r.whiteK = null; r.cov = 0; r.hushT = 0; r.floaty = 60; r.cab.swing(0); r.cab.shut.fill(0); r.cab.free.fill(1); r.re = null; r.weight = 0; take(r); F.ours = 1; F.star.copy(r.out.way.rot).invert(); toGround(r); parked(r); const C = F.C; C.ladder(1); C.hatch(1); C.open(false); C.whole(true); r.open = false; outHer(r); r.vac = 1; r.act.add = {};
+    if (!ctx.view) aboard(r);
+    r.T = 300; r.strapped = r.skip = true; r.mine = false; r.whiteK = null; r.cov = 0; r.hushT = 0; r.floaty = 60; r.cab.swing(0); r.cab.shut.fill(0); r.cab.free.fill(1); r.re = null; r.weight = 0; take(r); F.ours = 1; F.star.copy(r.out.way.rot).invert(); toGround(r); standing(r); r.act.add = {};
     const o = r.her.obj, p = SPOT.out; o.position.set(p.x, F.G.h(p.x, p.z), p.z); o.rotation.set(0, 0, 0, "YXZ"); r.lens.in(F.G.obj); r.lens.shot([3.6, 2.1, 10.6], [0, 1.2, 6.2], tall() ? 62 : 50, 2, true); if (!r.saw.includes("moon")) r.saw.push("moon"); document.body.classList.remove("sp-soft", "sp-look", "sp-bare"); press(r, ""); door(r, ""); go(r, "m_land"); return true;
 }
 PH.m_land = (r, dt) => { phase(r, dt); if (r.t > 0.6) begin(r); };

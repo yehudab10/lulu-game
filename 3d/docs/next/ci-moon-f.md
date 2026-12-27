@@ -31,6 +31,8 @@ as far from the sun as `ground-data.js › SKY` has it, so nothing jumps when th
 For who comes back after a refresh. From the lift on, once `r.ready >= 2`: makes at once whatever isn't made yet (`made(r)` says whether everything is there), changes over without the flight, and she stands at the foot of the ladder. Then
 `begin(r, at)`; left alone it does that itself after 0.6 s. The way home from there is the same as after a real flight.
 
+If the flight's pieces come too late after a refresh, there.js puts her on a bare ground (`Ground.drop`). Then `warm` keeps its hands off her shadow, and when she wants to go home `adopt(r)` puts the Kneidel on that very ground and makes it the flight's: `m_in`, `m_back`, home, as always. (While she walks there is no ship to be seen.) If even then something is missing: the ride's own way home at once.
+
 ## The net
 
 A part that breaks or takes too long (`MOST`, orbit/net.js): on the ground or on the ladder her own seat and the start (`m_back`); anywhere else, or a second time, over Earth, and the ride's own net has her from `belt` on.
@@ -59,7 +61,7 @@ LOW, 390x844, picture and shadow pass of the same frame, the biggest of each par
 
 (window: the shadow pass there is the warming up, once.)
 
-@@MED@@
+MEDIUM (plan: 55 draws, 90 k): the most is `m_in` with 46 draws and about 98 k triangles (of these 15 k in the shadow pass, everybody's things together), `m_out` 41 and 89 k, everything else under 88 k. HIGH (80, 160 k): 46 draws, 111 k.
 
 Seconds: there 57.2 (8 + 12.6 + 19 + 17.6), out 11.2, in 7.6, back 34. Who has been there presses once and is at the moon's edge after 14 s instead of 40.
 
@@ -71,6 +73,7 @@ One shot, at sixty steps a second (`cut:` in moon-far-game.js): from one step to
 
 ## What is left
 
-- `m_in` on LOW is 40 draws for a plan of 35: ground, cabin, hull and her at once.
+- `m_in` on LOW is 40 draws for a plan of 35, and on MEDIUM about 98 k triangles for a plan of 90 k: ground, cabin, hull, her and the picnic at once.
+- On a bare ground (above) the Kneidel appears only when she steps to the ladder.
 - Nothing here was measured on a real phone: software drawing only, so frame times are the script's own work, not the picture's.
 - If the moon's pieces come so late that the straps are already on, their first drawing happens in flight and not behind the straps.
