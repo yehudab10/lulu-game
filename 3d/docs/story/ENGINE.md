@@ -150,6 +150,7 @@ Egypt's morning (`egypt/real.js › SETS.morning`; `look/road.js`, `look/tread.j
 
 ## The night
 Egypt's night (`egypt/real.js › SETS.night`, `look/night.js`; test `storynightlook`; the script's own test `storynight` plays it too). One lamp on the floor; `K.place(…, { lamp: 1 })` = the second lamp a room was baked with is the one that throws shadows. `makeNight` gives the things `feet_big`, `feet_small` (they take the moon away in the strip under the door) and `ajar` (the real leaf turns, a wedge of moon falls in with somebody's shadow in it). A set's `unseen: [ids]` = people who are only a voice (Meryt outside, on purpose). The street is made only for the eye at the crack: earth, wall, the yellow dog asleep. She never barks that night (Shemos 11:7).
+**The dog** (`look/dog.js › makeDog("asleep" | "awake", { shells, moon })`) is one animal for the night and for the road (thing `yellowdog`): one closed skin run together out of round limbs, and a coat of 6 (LOW) to 14 thin skins in one draw. She lies quiet; nothing in her moves.
 In CAMS: `door`, `eye` and `swap: [[what the gray camera looks at, the other camera]]` change a gray camera wherever it comes in a scene, also inside an answer.
 
 ## A thumb that only taps
