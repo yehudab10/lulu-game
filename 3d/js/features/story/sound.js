@@ -15,8 +15,10 @@ export const sound = {
         if (!AC) { this._want = d ? [id, d, secs] : null; bed = d ? { id } : null; return; } const t = AC.currentTime; if (bed && bed.g) { const o = bed; o.g.gain.setTargetAtTime(0, t, secs / 3); setTimeout(() => { try { for (const s of o.src) s.stop(); o.g.disconnect(); } catch (e) { /* gone */ } }, secs * 1000 + 400); }
         bed = null; if (!d) return; const g = AC.createGain(), src = []; g.gain.value = 0; g.connect(master); const s = AC.createBufferSource(); s.loop = true; src.push(s);
         if (d.file) { const b = files.get(d.file); if (!b) return; s.buffer = b; s.connect(g); } else { const [hz, q, amp, wob] = F[d.kind] || F.room, f = AC.createBiquadFilter(), l = AC.createOscillator(), lg = AC.createGain(); s.buffer = brown(); f.type = d.kind === "room" ? "lowpass" : "bandpass"; f.frequency.value = hz; f.Q.value = q; l.frequency.value = wob; lg.gain.value = hz * 0.25; l.connect(lg); lg.connect(f.frequency); l.start(); src.push(l); s.connect(f); const a = AC.createGain(); a.gain.value = amp * 6; f.connect(a); a.connect(g); }
-        s.start(); g.gain.setTargetAtTime(d.vol ?? 0.6, t, secs / 3); bed = { id, g, src };
+        s.start(); g.gain.setTargetAtTime(d.vol ?? 0.6, t, secs / 3); bed = { id, g, src, vol: d.vol ?? 0.6 };
     },
+    /** The crowd closes over her (1) or there is a hole in the noise with her in it (0). */
+    near(k) { if (AC && bed && bed.g && Math.abs((bed.k ?? 1) - k) > 0.03) { bed.k = k; bed.g.gain.setTargetAtTime(bed.vol * (0.15 + 0.85 * k), AC.currentTime, 0.2); } },
     /** One sound: a file of the chapter by name, or knock · door · step · cloth. */
     one(name, vol = 0.6) {
         if (!AC || !on) return; const t = AC.currentTime, hit = (at, hz, len, amp, q = 1.5) => { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = brown(); f.type = "bandpass"; f.frequency.value = hz; f.Q.value = q; g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(amp * vol, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + at + len); s.connect(f); f.connect(g); g.connect(master); s.start(t + at, Math.random() * 3); s.stop(t + at + len + 0.05); };

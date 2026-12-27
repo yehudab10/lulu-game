@@ -24,6 +24,8 @@ export const talk = {
     get telling() { return tell && !tell.over ? tell : null; },
     /** parts: ["We're going away", "because …", …] → how many of them she said (0 = nothing: an answer too). */
     tell(name, parts) { const ends = []; let n = 0; for (const p of parts) ends.push(n += p.split(" ").length); const r = this.say(name, "", false); tell = { parts, ends, words: 0, at: 0, quiet: 0, asked: 0, over: 0, again: true, from: name }; box.classList.add("tell"); paintTell(); return r; },
+    /** What her ear gets of a line behind a wall: words, which of them came through, where her ear is (0…1), is something in the way. null = it's over. */
+    heard(name, words, ok, ear, noisy) { if (name === null) { box.hidden = true; box.classList.remove("heard"); return; } box.hidden = false; box.classList.add("heard"); who.textContent = name; const k = ok.map(Number).join("") + words.length; if (this._k !== k + words[0]) { this._k = k + words[0]; line.textContent = ""; words.forEach((w, i) => { const e = document.createElement("span"); e.textContent = ok[i] ? w + " " : "… "; e.className = ok[i] ? "said" : ""; line.appendChild(e); }); } box.style.setProperty("--ear", ear); box.classList.toggle("noisy", noisy); },
     /** answers: [text, …] → which one. */
     ask(name, text, answers) { const p = this.say(name, text); list = answers; box.classList.add("ask"); answers.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => { if (cur && age > HOLD) done(i); }); b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") focus(i); }); opts.appendChild(b); }); focus(0); return p; },
     /** A line in the middle of the picture (a place, a year), over anything; it goes by itself after `s` seconds or with a tap. */
@@ -37,5 +39,5 @@ export const talk = {
         if (!cur) return false; if (!list.length) { if (go && age > HOLD) done(0); return true; }
         if (P.up || P.navLeft) focus(at - 1); else if (P.down || P.navRight) focus(at + 1); else if ((P.confirm || P.interact) && age > HOLD) done(at); return true;
     },
-    clear() { tell = null; box.classList.remove("tell"); if (cur) { cur = null; } list = []; opts.textContent = ""; box.hidden = true; box.classList.remove("ask"); note.classList.remove("on"); noteT = 0; goal.classList.remove("on"); },
+    clear() { tell = null; box.classList.remove("tell", "heard"); if (cur) { cur = null; } list = []; opts.textContent = ""; box.hidden = true; box.classList.remove("ask"); note.classList.remove("on"); noteT = 0; goal.classList.remove("on"); },
 };

@@ -41,6 +41,10 @@ export default {
 | `{ tell: ["We're going away", "and we can't come back"], id, to: "luna", then: [[], [], []] }` | **she says it herself**, word by word while the button is held; let go = she stops at the last place to breathe. Nothing at all is an answer too (after about 25 s). Kept as `told_<id>` = how many parts; `then` = a list for 0, 1, 2 … parts |
 | `{ spin: true }` … `{ spin: false }` · `{ tremble: "wool", secs }` · `{ knots: 2 }` · `{ spin: "no", secs }` | **her hands** spin under everything that is said meanwhile (a line then goes on with her next twist). While it trembles, losing the beat puts a lump called `"wool"` in the thread, for the whole chapter. Knots are felt while winding. `"no"`: she won't |
 | `{ lumps: { wool: [beats] }, none: [beats] }` | the thread runs through her hands again: the beats of every lump, in order |
+| `{ listen: [{ who, t, at: 0.3, must: true, id }], id, ear }` | her ear at a wall: words with holes in them, whole at the crack (`at` = 0 to 1 along the wall, moved with the stick); hold = she holds her breath. A `must` line always comes through in the end (one is required). Facts `heard_<id>` |
+| `{ blend: { to, pace }, id, goal, greet: [], seen: [], unseen: [] }` | walk like everybody: their pace, their way, close to them. If she stands out the light and the sound draw back; if it goes on, `greet` happens, once. Then `seen` or `unseen` where she arrives. Needs a crowd on the stage (`crowd.near(x, z)`) |
+| `{ bundle: [things], on: "cloth", room: 7, as: "bundle", goal }` | she lays things on a cloth and ties it (hold). A thing's `big` is 1 to 3; over `room` the corners don't meet. Facts `in_<thing>`; the rest stays where she put it, but only for this scene |
+| `{ hand: "luna", wants: ["well"], id }` … `{ hand: false }` | hold = Luna's hand in hers. Let go for long and she's off to what she wants, and comes back by herself. Fact `lost_<id>` |
 | `{ go: "door", goal }` · `{ take: "bread", goal }` · `{ put: "bread", at, goal }` | she does it. A ring shows where; after 30 s without getting nearer, "Take me there" |
 | `{ pack: [things], max: 2, until: "door", goal }` | she takes and puts back until she goes. Facts `has_<thing>` |
 | `{ hide: { spots, by: { guard: { path, see, cone, speed, look } }, secs }, goal, unseen: [], found: [] }` | she hides while they walk their way once. Both ends go on with the story |
@@ -70,10 +74,10 @@ The title's entry checks that the page is there, saves the game, leaves a group 
 Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
 
 ## Tests
-`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhands,storygifts`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhands,storymoves,storygifts`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
 
 ## Credits
 Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They belong on the chapter's last page (`truth`).
 
 ## Not there yet
-The other hand movements of `script/how-it-plays.md` (listen, walk like everybody, the big bundle, a child's hand), recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, the story's place in the 💾 code.
+Changing who she is in the middle of a chapter (script, scenes 10 and 11), things that stay put from one scene to the next, recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, the story's place in the 💾 code.
