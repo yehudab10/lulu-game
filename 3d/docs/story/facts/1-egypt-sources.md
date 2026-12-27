@@ -82,7 +82,13 @@ For the "From:" lines under the scenes. **Every place here was opened,** the Heb
 
 ---
 
-# The newest version (`de45d583`): what's still open
+# Last look (`11cd780a`)
+
+All ten points below are worked in, and every "From:" line is right. Two small things: the neighbors have to have **joined the lamb before it was slaughtered** (Rashi on 12:4, after Pesachim 89a), so "that was settled when it was fetched", not a surprise at sunset; and with a second family in the room, **each family sleeps by itself**, not "everybody leaning on each other".
+
+---
+
+# The version before that (`de45d583`)
 
 Most of the list further down is already worked in, and well: the stone, the morning dough, the shoes, the great-uncle, Meryt and the lamb, "Come with us". **The great-uncle's three weeks are even exact:** by Rashi on 1:22 the decree against Egyptian boys was for one day, the day Moshe was born.
 
