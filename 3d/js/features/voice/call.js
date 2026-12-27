@@ -128,7 +128,7 @@ const inLine = (Q, fn) => { Q.chain = Q.chain.then(() => (Q.dead || !V.on ? null
 function helperReady() { return !!V.turn.ice && V.turn.until > wall() + 20000; }
 function servers(Q) {
     const out = ctx.TEST ? [] : [{ urls: STUN }];          // (a test never talks to the world outside)
-    if (Q.helped && helperReady()) out.push(...V.turn.ice);
+    if (Q.helped && helperReady()) { out.push(...V.turn.ice); Q.until = V.turn.until; }
     return out;
 }
 function newPc(Q) {
@@ -223,9 +223,9 @@ function asked(Q, helped) {
     call(Q, Q.st === "on" && !helped);
 }
 /** The answering side can't start a call: it asks for one. */
-function please(Q) { if (now() - Q.askAt < 5000) return; Q.askAt = now(); post(Q, { t: "r", h: Q.helped ? 1 : 0 }); }
+function please(Q, keepOn = false) { if (now() - Q.askAt < 5000) return; Q.askAt = now(); post(Q, keepOn ? { t: "r", k: 1 } : { t: "r", h: Q.helped ? 1 : 0 }); }
 
-/** A credential for the helper server, once an hour at most → true when there is one. */
+/** A credential for the helper server (it lives half an hour) → true when there is one. */
 let asking = null;
 function helper(fresh = false) {
     const T = V.turn, p = ctx.player;
@@ -233,14 +233,14 @@ function helper(fresh = false) {
     if (asking) return asking;
     if (wall() < T.nextAt || !p || !p.id || !NET.askHelper(p.id(), p.secret())) return Promise.resolve(helperReady());
     T.asked++;
-    return (asking = new Promise(res => { T.res = res; setTimeout(() => { if (T.res === res) { T.nextAt = wall() + 600000; res(helperReady()); } }, 7000); }).then(ok => { asking = null; T.res = null; return ok; }));
+    return (asking = new Promise(res => { T.res = res; setTimeout(() => { if (T.res === res) { T.nextAt = wall() + 600000; res(helperReady()); } }, 15000); }).then(ok => { asking = null; T.res = null; return ok; }));
 }
 export function helperAnswer(m) {
     const T = V.turn;
     if (!T.res) return;
     const ice = m.ok === 1 && Array.isArray(m.ice) ? m.ice.slice(0, 2).filter(s => s && Array.isArray(s.urls) && s.urls.length && s.urls.length <= 4 && s.urls.every(u => typeof u === "string" && (/^turns?:[a-z0-9.-]+\.cloudflare\.com:\d+(\?transport=(udp|tcp))?$/.test(u) || (ctx.TEST && /^turn:127\.0\.0\.1:\d+(\?transport=udp)?$/.test(u))))
         && typeof s.username === "string" && typeof s.credential === "string").map(s => ({ urls: s.urls, username: s.username, credential: s.credential })) : [];
-    if (ice.length) { T.ice = ice; T.until = wall() + Math.max(60, Math.min(3600, +m.ttl || 0)) * 1000; T.nextAt = wall() + 30000; }
+    if (ice.length) { T.ice = ice; T.until = wall() + Math.max(60, Math.min(1800, +m.ttl || 0)) * 1000; T.nextAt = wall() + 30000; }
     else T.nextAt = wall() + (/^(wait|alone|down)$/.test(m.why) ? 30000 : 900000);
     T.res(helperReady());
 }
@@ -339,8 +339,8 @@ function tick() {
         else if (Q.st === "wait" && !caller(Q.uid) && t - Q.since > ANSWER_MS) { Q.st = "call"; Q.at = t; }
         if (Q.track && !Q.src) hear(Q);
         if (Q.an) { Q.lvl = level(Q.an); if (Q.lvl > TALK) Q.till = t + HOLD; if (Q.till > t && !person(fidOf(Q.uid) || Q.uid).mute) talk = true; }
-        if (Q.helped && Q.st === "on" && V.turn.ice && V.turn.until - wall() < 300000 && t > (Q.renewAt || 0)) {          // (the hour is nearly over: a new credential, the call moves over without a gap)
-            Q.renewAt = t + 60000; helper(true).then(() => { if (!Q.dead && V.turn.until - wall() > 300000) { if (caller(Q.uid)) call(Q, true); else please(Q); } });
+        if (Q.helped && Q.st === "on" && Q.until && Q.until - wall() < 300000 && t > (Q.renewAt || 0)) {          // (its half hour is nearly over: a new credential, the call moves over without a gap)
+            Q.renewAt = t + 60000; helper(V.turn.until - wall() < 300000).then(() => { if (!Q.dead && Q.st === "on" && V.turn.until - wall() > 300000) { if (caller(Q.uid)) call(Q, true); else please(Q, true); } });
         }
     }
     if (V.micAn) { V.me.lvl = level(V.micAn); if (V.me.lvl > TALK) V.me.till = t + HOLD; }

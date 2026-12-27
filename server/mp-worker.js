@@ -541,7 +541,7 @@ export class Board {
   }
   voiceReg() {
     if (!this.voice) this.voice = createVoice(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid), on: () => !!W.WORLD.voiceTurn,
-      keys: () => ({ id: this.env && this.env.TURN_KEY_ID, token: this.env && this.env.TURN_KEY_API_TOKEN }) });      // (Worker secrets, never in here)
+      keys: () => ({ id: this.env && this.env.TURN_KEY_ID, token: this.env && this.env.TURN_KEY_API_TOKEN, stats: this.env && this.env.CF_ANALYTICS_TOKEN, account: this.env && this.env.CF_ACCOUNT_ID }) });      // (Worker secrets, never in here)
     return this.voice;
   }
   plaquesReg() {

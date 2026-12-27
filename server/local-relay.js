@@ -439,16 +439,18 @@ function handleNotes(req, res, pathname) {
 const N_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-frame-options": "DENY" };
 // --- 🎙️ voice chat's helper-server credentials (voice.mjs, ci/voice) --------------------------------------------------
 // Dev / test only: VOICE_TURN=1 switches it on. There is no key here and Cloudflare is never asked: VOICE_ICE='[…]' is what "Cloudflare" answers
-// (default: a made-up turn.cloudflare.com entry), VOICE_ICE=down = it refuses. VOICE_CFG='{"perPlayerDay":2}' changes the numbers.
+// (default: a made-up turn.cloudflare.com entry), VOICE_ICE=down = it refuses. VOICE_REAL_GB=250 / down = what its analytics say. VOICE_CFG='{"perPlayerDay":2}' changes the numbers.
 let voiceP = null;
 function voiceReg() {
   if (!voiceP) voiceP = acctReg().then((A) => Promise.all([import("./voice.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
     const q = await a.nodeSql(":memory:");
     if (!q || !A) return null;
-    const fake = async () => { const v = process.env.VOICE_ICE; if (v === "down") return new Response("no", { status: 500 });
+    const fake = async (u) => { if (u === m.GRAPH) { const gb = Number(process.env.VOICE_REAL_GB || 0); return new Response(JSON.stringify({ data: { viewer: { accounts: [{ month: [{ sum: { egressBytes: gb * 1e9 } }], day: [] }] } }, errors: null }), { status: process.env.VOICE_REAL_GB === "down" ? 500 : 200 }); }
+      if (/\/revoke$/.test(u)) return new Response(null, { status: 204 });
+       const v = process.env.VOICE_ICE; if (v === "down") return new Response("no", { status: 500 });
       return new Response(JSON.stringify({ iceServers: v ? JSON.parse(v) : [{ urls: ["stun:stun.cloudflare.com:3478"] }, { urls: ["turn:turn.cloudflare.com:3478?transport=udp", "turns:turn.cloudflare.com:443?transport=tcp"], username: "local", credential: "local" }] }), { status: 201 }); };
     return Object.assign(m.createVoice(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid), on: () => (process.env.VOICE_TURN != null ? process.env.VOICE_TURN === "1" : !!w.WORLD.voiceTurn),
-      keys: () => ({ id: "local-key-id", token: "not-a-real-token-local" }), fetch: fake, config: JSON.parse(process.env.VOICE_CFG || "{}") }), { ask: m.ask, othersIn: m.othersIn, isOn: () => (process.env.VOICE_TURN != null ? process.env.VOICE_TURN === "1" : !!w.WORLD.voiceTurn) });
+      keys: () => ({ id: "local-key-id", token: "not-a-real-token-local", stats: "not-a-real-token-local", account: "0".repeat(32) }), fetch: fake, config: JSON.parse(process.env.VOICE_CFG || "{}") }), { ask: m.ask, othersIn: m.othersIn, isOn: () => (process.env.VOICE_TURN != null ? process.env.VOICE_TURN === "1" : !!w.WORLD.voiceTurn) });
   }));
   return voiceP;
 }

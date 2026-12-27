@@ -58,6 +58,10 @@ module.exports = {
       // the road between them breaks: the same call on a new one
       await A.L(`(() => { const p = __vs.pcs[0]; Object.defineProperty(p, "connectionState", { configurable: true, get: () => "disconnected" }); p.onconnectionstatechange(); setTimeout(() => { delete p.connectionState; }, 5000); return 1; })()`); await sleep(9000);
       t.check("a hiccup that stays: the call is moved to another road", await A.game(`${D}.peers[0].g`) >= 2 && await B.game(`${D}.peers[0].g`) >= 2 && await A.game(UP) && await heard(B) > 0.012);
+      // a credential for the helper server lives half an hour: near its end the call takes the new one, whoever of the two has it, without a gap
+      for (const P of [A, B]) { const g0 = await A.game(`${D}.peers[0].g`), n0 = await A.game(`${D}.peers[0].n`); await sleep(5200);
+        await P.L(`(() => { const V = __lulu3d.ctx.voice._c().V, Q = [...V.peers.values()][0]; V.turn.ice = [{ urls: ["turn:127.0.0.1:9?transport=udp"], username: "u", credential: "c" }]; V.turn.until = Date.now() + 1500000; Q.helped = true; Q.until = Date.now() + 200000; Q.renewAt = 0; return 1; })()`); await sleep(9000);
+        const q = await P.L(`(() => { const Q = [...__lulu3d.ctx.voice._c().V.peers.values()][0], left = Q.until - Date.now(); Q.helped = false; Q.until = 0; return left; })()`); t.check(`a new credential near the end of the old one (${P === A ? "A" : "B"}'s): the same call, both still hear`, await A.game(`${D}.peers[0].g`) > g0 && await A.game(`${D}.peers[0].n`) === n0 && q > 1000000 && await heard(A) > 0.012 && await heard(B) > 0.012, String(q)); }
       // B's page loads again
       await B.page.evaluate(`window.__old = 1`); await B.page.reload(); await B.until(`!window.__old && ctx.voice && ctx.voice.joined`, "in again by herself", 60000); await B.L(SPY);
       await Promise.all([A, B].map(P => P.until(`${D}.peers.some(p => p.st === "on")`, "the call after a reload", 40000))); await B.page.mouse.click(240, 150); await sleep(1200);

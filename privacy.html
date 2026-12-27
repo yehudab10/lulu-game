@@ -119,7 +119,8 @@
             someone you blocked, and never with other players. Our game server only passes it on, locked so that we can't read it.</li>
         <li>Some home networks don't allow a direct connection. Then the scrambled sound may pass through a helper server run by
             Cloudflare, which can't hear it. It sees both internet addresses while you talk. For this our server counts how
-            often you needed the helper that day, under a scrambled number, and deletes that the next time somebody needs it on a later day.</li>
+            often you needed the helper that day, under a scrambled number, and deletes that the next time somebody needs it on a later day. It also keeps the helper's
+            random pass, without your name, for about half an hour.</li>
         <li>To find a way to connect, your browser asks a Cloudflare server what your internet address is.</li>
         <li>You can silence one person, turn them down, or block them, and you can leave the group at any time. Nobody else
             can turn your microphone on.</li>
