@@ -6,6 +6,8 @@ export function makeCamera() {
     const cam = new THREE.PerspectiveCamera(50, 1, 0.08, 160), eye = new THREE.Vector3(), aim = new THREE.Vector3(), E = new THREE.Vector3(), A = new THREE.Vector3(); let tall = 1, held = null, yaw = 0, pitch = 0.16, idle = 9, dist = 3.4, snap = true, side = 0, k = 1, secs = 1; const e0 = new THREE.Vector3(), a0 = new THREE.Vector3(); let f0 = 50, fov = 50;
     return {
         cam, get held() { return !!held; }, /** which way "up" on the stick is */ get yaw() { const d = A.copy(aim).sub(eye); return Math.atan2(d.x, d.z); },
+        /** Which way it looks once it is free again (it glides there from the held picture). */
+        turn(h) { yaw = h; pitch = 0.16; },
         behind(h) { yaw = h; pitch = 0.16; snap = true; },
         /** shot: { from: [x, y, z], at: () => [x, y, z], fov, to: [x, y, z] (it glides there), secs } | null = free */
         hold(shot, s = 0) { held = shot; e0.copy(eye); a0.copy(aim); f0 = fov; k = s > 0 ? 0 : 1; secs = s || 1; if (held) held.t = 0; else if (!s) snap = true; },

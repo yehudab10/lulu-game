@@ -8,7 +8,7 @@ const HOLD = 0.35;      // (s: a tap meant for the line before isn't the answer 
 document.getElementById("scene").addEventListener("pointerup", () => { tapped = true; }); box.addEventListener("click", e => { if (!e.target.closest("button")) tapped = true; }); note.addEventListener("click", () => { tapped = true; });
 // ── a sentence she says herself, word by word while the button is held; let go = she stops at the last place to breathe she has reached ──
 const PACE = 3.4, WAIT = [11, 13];      // (words a second · how long somebody waits for her to begin, then once more after asking again)
-let tell = null;
+let tell = null, by = 0;
 function paintTell() { const T = tell; line.textContent = ""; let n = 0; T.parts.forEach((p, i) => { if (i) { const d = document.createElement("i"); d.className = "dot" + (T.at >= i ? " by" : ""); line.append(" ", d, " "); } for (const w of p.split(" ")) { const e = document.createElement("span"); e.textContent = w + " "; e.className = T.over ? (n < T.ends[T.at - 1] ? "said" : "gone") : n < T.words ? "said" : ""; line.appendChild(e); n++; } }); }
 function stepTell(dt, down) {
     if (tell.took) { tell.at = -1; tell.over = 0.01; }
@@ -22,7 +22,9 @@ const done = v => { sound.speak(null); const c = cur; cur = null; list = []; opt
 export const talk = {
     get open() { return !!cur; }, get asking() { return !!cur && list.length > 0; }, get text() { return cur ? (who.textContent ? who.textContent + ": " : "") + line.textContent : ""; }, get answers() { return [...opts.children].map(b => b.textContent); }, get noteText() { return note.classList.contains("on") ? note.textContent : ""; },
     /** One line; resolves when she has read it. id: its own piece of the scene's voice file (check.js › lineId), when there is one; the words are always written, and going on stops the voice. */
-    say(name, text, own, id) { sound.speak(id); return new Promise(res => { cur = { res }; age = 0; tapped = false; who.textContent = name || ""; line.textContent = text; box.classList.toggle("own", !!own); box.hidden = false; box.scrollTop = 0; }); },
+    say(name, text, own, id) { sound.speak(id); by = 0; box.classList.remove("aside"); return new Promise(res => { cur = { res }; age = 0; tapped = false; who.textContent = name || ""; line.textContent = text; box.classList.toggle("own", !!own); box.hidden = false; box.scrollTop = 0; }); },
+    /** A line said while her hands are busy: it comes, stays long enough to be read twice, goes by itself, and takes no tap. A real line pushes it away. */
+    aside(name, text, id) { if (cur) return; who.textContent = name || ""; line.textContent = text; opts.textContent = ""; box.classList.remove("own", "ask", "tell"); box.classList.add("aside"); box.hidden = false; by = Math.max(2.8, 1.4 + text.length * 0.075, sound.speak(id) + 0.5); }, get asideText() { return by > 0 ? (who.textContent ? who.textContent + ": " : "") + line.textContent : ""; },
     get telling() { return tell && !tell.over ? tell : null; },
     /** parts: ["We're going away", "because …", …] → how many of them she said (0 = nothing: an answer too). */
     tell(name, parts, o = {}) { const ends = []; let n = 0; for (const p of parts) ends.push(n += p.split(" ").length); const r = this.say(name, "", false); tell = { parts, ends, words: 0, at: 0, quiet: 0, asked: 0, over: 0, again: o.again || "", stay: !!o.stay, or: 0, from: name }; box.classList.add("tell"); paintTell(); return r; },
@@ -33,13 +35,13 @@ export const talk = {
     /** A line in the middle of the picture (a place, a year), over anything; it goes by itself after `s` seconds or with a tap. */
     note(text, s) { note.textContent = text || ""; note.classList.toggle("on", !!text); noteT = text ? s : 0; tapped = false; },
     noteUp: () => noteT > 0,
-    goal(text) { if (text) goal.textContent = text; goal.classList.toggle("on", !!text); },
+    goal(text) { if (text) goal.textContent = text; goal.classList.toggle("on", !!text); if (!text) setTimeout(() => { if (!goal.classList.contains("on")) goal.textContent = ""; }, 500); },
     pick(i) { if (this.asking) done(i); },
     /** → true when this frame's press was for the words. */
     update(dt, P, down = false, under = null) {
-        age += dt; if (tell) { stepTell(dt, down); tapped = false; return true; } const go = under ? under.wound && age > 1.2 + (line.textContent.length * 0.055) : P.confirm || P.interact || tapped; tapped = false; if (noteT > 0) { noteT -= dt; if (noteT <= 0 || (go && !cur)) { noteT = 0; note.classList.remove("on"); return !!go; } }
+        if (by > 0 && !cur && (by -= dt) <= 0) { box.hidden = true; box.classList.remove("aside"); } age += dt; if (tell) { stepTell(dt, down); tapped = false; return true; } const go = under ? under.wound && age > 1.2 + (line.textContent.length * 0.055) : P.confirm || P.interact || tapped; tapped = false; if (noteT > 0) { noteT -= dt; if (noteT <= 0 || (go && !cur)) { noteT = 0; note.classList.remove("on"); return !!go; } }
         if (!cur) return false; if (!list.length) { if (go && age > HOLD) done(0); return true; }
         if (P.up || P.navLeft) focus(at - 1); else if (P.down || P.navRight) focus(at + 1); else if ((P.confirm || P.interact) && age > HOLD) done(at); return true;
     },
-    clear() { sound.speak(null); tell = null; box.classList.remove("tell", "heard"); if (cur) { cur = null; } list = []; opts.textContent = ""; box.hidden = true; box.classList.remove("ask"); note.classList.remove("on"); noteT = 0; goal.classList.remove("on"); },
+    clear() { sound.speak(null); tell = null; by = 0; box.classList.remove("aside"); box.classList.remove("tell", "heard"); if (cur) { cur = null; } list = []; opts.textContent = ""; box.hidden = true; box.classList.remove("ask"); note.classList.remove("on"); noteT = 0; goal.classList.remove("on"); },
 };

@@ -41,6 +41,8 @@ export default {
 
 **Switches** (`script.switches: { named: 1 }`): what somebody may still turn off, one setting each, read with `{ if: { named: true }, then, else }`. `&off=named` in the address tries it. `&map=egypt&scene=stone` goes straight to a scene.
 
+**Sounds of a scene**: `sounds: ["straw-1", "bed-stubble"]` in the scene = `assets/story/<chapter>/sound/<name>.mp3`, kept for this scene only; `beds: { wind: { file: "bed-stubble" } }`, `{ sound: "dog-bark" }`. In `chapter.js` `sounds: { tk: "stone-falls", rasp: ["drill-1", "drill-3"] }` = what is played for the built-in names when it is there. **Test what is drawn, not only the sums**: for days nobody who followed or was led by the hand moved on the screen, and every check was green, because the checks looked at the sums. `K.drawn()` says who isn't drawn where the story thinks they stand: ask it wherever somebody follows or is led.
+
 **First and last page** (`dedication.js`, the owner's dedication; its words are one constant): shown once before the first evening (the drawer's `set.knows.words`; `&fresh=1` = again), then the opening line, black and silence, the kitchen. The story's very last chapter says `last: true` in its `chapter.js`: its `truth` and `credits` come first, then the same page until she taps, then the game. Nothing funny next to it, nothing else on it.
 
 | beat | what happens |
@@ -62,8 +64,18 @@ export default {
 | `{ pull: "label", at, secs, goal }` · `{ roll: "stone", by: [spots], secs }` · `{ turn: "stone", each: [[], [], []] }` | a slow pull (hold); a small thing rolls away; a stone turned on a table, longer each time whatever she does (`each` = what follows every turn) |
 | `{ noise: { radio: false } }` · `{ drop: "stone", at }` · `{ hidden: "radio" }` | one of the room's noises stops or starts (`noises` in the chapter and in the scene); a thing lies there; a thing is gone |
 | `{ pet: "lamb", wants: [spots], stay }` · `{ pet: false }` | an animal of the house (`pet.js`): follows her, dashes ahead, stands in the way (she goes slower, he hops aside), sniffs at `wants`. Along her own footsteps when something is between them, so no door holds him. `stay` = where he is. `walk` moves him, too |
+| in a task: `cam` | its own picture while it lasts: the thing, and the face that talks. A task is offered only within 0.95 m (`near`); whoever does nothing is walked there |
+| `{ pull: "…(hold)", secs, show: "bundle" }` | the thing shows it: `userData.loosen(k, t)`, or it comes up in her hands. Let go: a second long nothing is lost, and never what a third has won |
+| `drill.words: [[0.14, who, line]]`, `drill.cams: [[0.36, cam]]`, `tug.hint: [who, line]` | said and cut at a depth, under her work: such a line takes no tap (`talk.aside`) |
+| `{ laugh: "grandpa", with: "sandals", secs }` | without a sound; the thing on him goes up and down |
 | `{ tug: "stone", from: "lamb", idle, t, alone: [] }` | the thing is in his mouth: hold = he pulls, harder and harder; let go = he drops it. After `idle` seconds by himself (fact `alone_<thing>`) |
-| `{ drill: "drill", t, slip: [] }` | a hole through a stone (`drill.js`): hold and let go, evenly. Bad strokes get there too. At 0.62 the hand slips, always; `slip` = what is heard then. The thing shows it: `userData.show(D, dt)` |
+| `{ drill: "drill", t, slip: [] }` | a hole through a stone (`drill.js`): hold and let go, evenly. Bad strokes get there too. With `slip` the hand slips at 0.62, always, and that is what is heard then. The thing shows it: `userData.show(D, dt)`. `{ spun: "stone", secs }` = it turns on its edge, quite straight |
+| `{ gather: [spots], as: "armful", t, goal }` | three places in any order, hold at each; the armful grows (`userData.grow(k)`) |
+| `{ lose: "meryt", along, what: [things], by, of, id, seen, none, fine }` | home behind somebody (`straw.js`): let go = a handful slides out, hold when her head comes round. Caught once at the most, then she doesn't look again. Facts `lost_<id>`, `seen_<id>` |
+| `{ level: "lentils", along: [spots] or secs, words, spill: [[who, line]], id, t }` | keep it level (`level.js`): hold when it wants to slop, let go when it's calm. Three times at the most something goes over. The thing shows it: `userData.level(near the edge, phase, spilled)`. Fact `spilled_<id>` |
+| `{ rock: "bowl", with: "baby", swings }` · `{ carry: "scarf" }` · `{ laugh: ["meryt", "her"] }` | rock until he sleeps (he always does) · in her hands at once · two of them |
+| in `listen`: `say: true`, `move: [[who, at, pose]]` | said on her own side, whole · somebody changes places meanwhile. Fact `breath_<id>`: she held her breath nearly all the time |
+| in a cam: `hide: ["id", "id-beginning"]` | blocks of the piece that aren't drawn in this shot (still walls) |
 | `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` / `at?` (with a seat, `at` takes her onto it: `go` ends *near* a place) · `place` / `at` · `gone` | other people, or `"her"`. A place may have a person's name: whoever is put there under her own name goes to the place |
 | `cam: { from, at, to?, secs?, fov?, up?: { … } }` (`up` = what is different on an upright phone) or `"free"` with `look: "spot"` (which way she and the camera are turned when it lets go: always say it) · `light` · `bed` · `sound` · `crowd` · `fade` · `wait` | the stage |
 | `set` · `if` / `then` / `else` (a value, or `[from, to]`) · `to: "scene"` · `next: "piece"` · `map: "id"` · `end: true` | the way on |
