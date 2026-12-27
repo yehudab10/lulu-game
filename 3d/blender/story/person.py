@@ -96,7 +96,7 @@ def cloth_paint(X, closed, size, rng, style, k=1.0, wear_=.5, weave=1.0, hem=0.0
     A[..., 3:] = unit(A[..., 3:]); return A
 def step01_(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def head_paint(P, L, style, size=1024):
-    rng = np.random.default_rng(5); Fd = cached_fields(P); C_ = FP.plan(Fd, P, L); fl = FP.flow(Fd, P); up = lambda a: resize(a, size, size) if a.shape[0] != size else a
+    rng = np.random.default_rng(5); Fd = cached_fields(P); Fd = {q: resize(w, size, size) for q, w in Fd.items()}; C_ = FP.plan(Fd, P, L); fl = FP.flow(Fd, P); up = lambda a: resize(a, size, size) if a.shape[0] != size else a
     C_ = up(C_.astype(F)); N = unit(up(Fd['n'])); N2 = unit(up(Fd['n2'])); ao = up(Fd['ao']); d = up(Fd['lid']); inl = up(Fd['inl'].astype(F)); fine = np.clip(np.maximum(np.exp(-(d / .38) ** 2), inl), 0, 1); hm = up(Fd['hairmask'].astype(F)); s, c = up(np.sin(fl * 2)), up(np.cos(fl * 2)); fl = np.arctan2(s, c) / 2; A = np.concatenate([C_, N], -1).astype(F); j = np.array([.014, .013, .012, .02, .02, .02], F)
     mk0 = dict(lip=inl); y = up(Fd['p'][..., 1]); px = np.abs(up(Fd['p'][..., 0])); z = up(Fd['p'][..., 2]); mid = np.clip(np.exp(-((px - 2.6) / 2.6) ** 2 - ((y - .9) / 1.2) ** 2) + np.exp(-(px / 2.6) ** 2 - ((y + 5) / 3.2) ** 2), 0, 1) * (z > 4)
     nk = step01_(-8.6, -10.8, y) * step01_(9.2, 7.4, z); mid = np.maximum(mid, nk); fine = np.maximum(fine, .8 * nk)
