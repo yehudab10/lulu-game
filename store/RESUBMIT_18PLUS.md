@@ -41,7 +41,7 @@ Change these answers. Everything not listed stays as it is in `STORE_LISTING.md`
 | Alcohol, Tobacco, or Drug Use or References | **Frequent** | three bars, drinks with effects, three made-up substances, a habit meter, a vaping joke |
 | Mature or Suggestive Themes | **Frequent** | crime (robbing a shop's till, pickpocketing, a bank payroll envelope, the dropped-wallet con, after-hours break-ins, a rolling-pin bluff, car gloveboxes, porch parcels, an ATM's service hatch, a sack off an armoured truck, a corner grocery's till, the casino cage on count night, laundering through casino chips, three silly computer pranks for a crook and a made-up bureau that carries her laptop off in a crate (no real method shown), an insurance claim for a robbery that never happened, a ring of crooks robbing her back, the mafia family's share of a job; a cartoon mafia family job too; neighbours' hidden crimes she can report, tip the paper about or take a cut of), bribes, a recovery storyline, political satire, a pyramid-scheme seminar parody (18+) |
 | Medical or Treatment Information | **Infrequent** | a comedy ER and a recovery meeting — no real medical advice |
-| User-Generated Content | **Yes** | usernames, name plaques (typed text), pet names (typed text), player-run shops |
+| User-Generated Content | **Yes** | usernames, name plaques (typed text), pet names (typed text), notes in jars on the moon (typed text, read by one other player), player-run shops |
 | Messaging and Chat | No | unchanged — preset gestures only |
 | Gambling (real money) | No | unchanged |
 | Loot Boxes | No | unchanged |
@@ -84,13 +84,13 @@ Keep every row in `STORE_LISTING.md` §4 and add one:
 
 | Data type | Collected by | Purposes | Linked to the user? | Used for tracking? |
 |---|---|---|---|---|
-| **User Content → Other User Content** (the text on a name plaque a player sponsors; the name a player types for a pet; the shops a player runs: which shop, its stock and prices, an ad for it put together from fixed pictures, words and colours (nothing typed); a listed shop: its ticker (picked from a list), who holds how many shares, coins the game owes a player; a player's farm pen: which animals, their names picked from a list, the day each was bought; the words of a note a player places in the Western Wall in the game (never shown to other players; read by the developer without a name)) | The game | App Functionality, Analytics | **Yes** | No |
+| **User Content → Other User Content** (the text on a name plaque a player sponsors; the name a player types for a pet; the shops a player runs: which shop, its stock and prices, an ad for it put together from fixed pictures, words and colours (nothing typed); a listed shop: its ticker (picked from a list), who holds how many shares, coins the game owes a player; a player's farm pen: which animals, their names picked from a list, the day each was bought; the words of a note a player places in the Western Wall in the game (never shown to other players; read by the developer without a name); the words of a note a player leaves in a jar on the moon in the game, up to 140 characters (shown, with her username, to the one player who finds the jar), and a report about one) | The game | App Functionality, Analytics | **Yes** | No |
 
 The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the same (pet names added; the farm pen added the same day).
 
 ## D. Notes for Review  (the version page → App Review Information → Notes)
 
-Replace the whole old note with this (4,000 of Apple's 4,000 characters; the block is now 36 lines; 2026-12-23: + the villain businesses (features/evil: joke scams she runs) in CONTENT, six phrasings shortened; 2026-12-22: + SLAPSTICK FIGHTING (features/ruckus; step 2 the same day: pies, crooks + police, shop fronts that break; step 3: a boxing gym, people who hit back; step 4: silly launchers — pickles, a kugel cannon, a spring glove — and a piano on a rope; step 5: two friends may box when both agree, each time), a few wordings shortened; 2026-12-21: + players elect / recall a town's mayor (features/careers elections, features/scandal's recall petition; no typed text) in ONLINE PLAY; + PLAYER LAW (features/careers stage 5, `WORLD.plaw` ON: opt-in arrests, prosecution and rulings by player officials, reportable) in ONLINE PLAY, + blackmail (features/scandal's hush money) in the crime list, EVERYTHING ELSE folded into CONTENT; + WALL NOTES (a note in the Western Wall, features/jerusalem/kotel.js — never shown to other players; the App Privacy row below gained it + Analytics); + smuggling at customs (features/trade's green lane) in the crime list; the phone's new paths;  + players' shops going public under STOCKS (features/ipo — a ticker from a fixed list, trades only against the game; the intro's list, "2D game" and two phrasings trimmed to fit); + the casino's private high-card table (features/highlife, through the casino's own ledger); + stock-market fraud (features/finance), the stale "18+ only" tag off the seminar (no switch any more); + robbing a till, pickpocketing — features/robbery, trimmed to fit; + cons, break-ins (robbery L2); + muggings (L3, merged with stocks' trims); + an ATM, an armoured truck (L5a), a casino cage, insurance fraud (L5b) — trimmed to fit; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
+Replace the whole old note with this (4,000 of Apple's 4,000 characters; the block is now 36 lines; 2026-12-27: + JAR NOTES (the moon, features/space/moon/jar*.js: only true once the relay says `moonjars: 1`; until then leave that line out), nine phrasings shortened; 2026-12-23: + the villain businesses (features/evil: joke scams she runs) in CONTENT, six phrasings shortened; 2026-12-22: + SLAPSTICK FIGHTING (features/ruckus; step 2 the same day: pies, crooks + police, shop fronts that break; step 3: a boxing gym, people who hit back; step 4: silly launchers — pickles, a kugel cannon, a spring glove — and a piano on a rope; step 5: two friends may box when both agree, each time), a few wordings shortened; 2026-12-21: + players elect / recall a town's mayor (features/careers elections, features/scandal's recall petition; no typed text) in ONLINE PLAY; + PLAYER LAW (features/careers stage 5, `WORLD.plaw` ON: opt-in arrests, prosecution and rulings by player officials, reportable) in ONLINE PLAY, + blackmail (features/scandal's hush money) in the crime list, EVERYTHING ELSE folded into CONTENT; + WALL NOTES (a note in the Western Wall, features/jerusalem/kotel.js — never shown to other players; the App Privacy row below gained it + Analytics); + smuggling at customs (features/trade's green lane) in the crime list; the phone's new paths;  + players' shops going public under STOCKS (features/ipo — a ticker from a fixed list, trades only against the game; the intro's list, "2D game" and two phrasings trimmed to fit); + the casino's private high-card table (features/highlife, through the casino's own ledger); + stock-market fraud (features/finance), the stale "18+ only" tag off the seminar (no switch any more); + robbing a till, pickpocketing — features/robbery, trimmed to fit; + cons, break-ins (robbery L2); + muggings (L3, merged with stocks' trims); + an ATM, an armoured truck (L5a), a casino cage, insurance fraud (L5b) — trimmed to fit; 2026-12-16: + the cartoon mafia family job and the 18+ Kvell Method™ seminar parody — careers; 2026-12-20: + neighbours' secrets — features/secrets).
 
 *The owner, 2026-12-13: "cut out stuff from apples notes and only include stuff that they'd actually care about …
 I don't want to give them any reason to reject me." So the note covers what App Review rules are about — how to
@@ -105,10 +105,10 @@ GETTING AROUND
 Tracking prompt at launch. PLAY: you start on foot at home, Midwood. GET IN the pink car: highway exits lead to towns, the airport (Exit 12). Phone: Map, Friends, Messages. Pause: settings, "I'm stuck".
 
 SIMULATED GAMBLING (in-game coins; no real money or prizes)
-- CASINO "Resorts Whirled": Exit 12, by the airport; on the Map. Slots, blackjack, craps, roulette, Hold'em, Bagel Drop (peg board), Wheel of Kugel, a private high-card table.
-- LOTTERY "Tri-State Mazel Lottery": machines in the towns. Scratch cards, nightly draw.
-- BACK-ROOM CARDS: a table in "Shpilkis Appetizing" (Midwood): one hand of high card for 10, 25 or 50 coins.
-- STOCKS: Phone > My stuff > Stocks: a broker trades shares of made-up companies (no real name or price) for coins, with fees. A player may list her in-game shop (ticker from a list); others buy its shares. Coins never pass between players.
+- CASINO "Resorts Whirled": Exit 12; on the Map. Slots, blackjack, craps, roulette, Hold'em, Bagel Drop (peg board), Wheel of Kugel, a private high-card table.
+- LOTTERY "Tri-State Mazel Lottery": scratch cards, nightly draw.
+- BACK-ROOM CARDS: a table in "Shpilkis Appetizing" (Midwood): one hand of high card, 10 to 50 coins.
+- STOCKS: Phone > My stuff > Stocks: a broker trades shares of made-up companies (no real name or price) for coins. A player may list her shop (ticker from a list); others buy shares. Coins never pass between players.
 
 ALCOHOL, MADE-UP SUBSTANCES (cartoon)
 Bars serve drinks: Lulu gets tipsy, then hungover. Three made-up items (an energy drink, a "special" brownie, "Zoom" pills) have comic effects and a cost: hospital, a traffic stop, court.
@@ -119,11 +119,12 @@ SLAPSTICK FIGHTING: punch, box (no bets), toss pies, fire pickles, a kugel canno
 
 USER CONTENT
 - USERNAME (optional), server-checked: profanity, slurs, sexual words, staff impersonation, contact details refused.
-- NAME PLAQUES: a player sponsors one of 7 places: up to 32 characters on a sign; same filter; 3 reports replace its text.
-- PET NAMES: same filter; 3 reports remove one.
-- PLAYER SHOPS: a player sets prices within limits; others pay coins; no typed text. FARM PENS: animals named from a list.
-- PLAYER APPS (Phone > Apps > The Grove; made at a laptop; free): mini-apps players write in a toy text language (viewable; no network/device access, coins or links). Word filter, then a reviewer approves each version before others see it. Report; hide a maker; 3 reports hide an app; we can pull one from every phone. After notice + OK, a typed wish goes to Anthropic's Claude; it writes one.
-- WALL NOTES: a note left in the Western Wall; never shown to others.
+- NAME PLAQUES: a player sponsors one of 7 places: up to 32 characters; same filter; 3 reports replace it.
+- PET NAMES: same; 3 reports remove one.
+- PLAYER SHOPS: limited prices, in coins; no typed text. FARM PENS: animals named from a list.
+- PLAYER APPS (Phone > Apps > The Grove; free): mini-apps players write in a toy language (viewable; no network/device access, coins, links). Word filter, then a reviewer approves each version. 3 reports hide an app; hide a maker; we can pull one. After notice + OK, a typed wish goes to Anthropic's Claude; it writes one.
+- WALL NOTES: left in the Western Wall; never shown to others.
+- JAR NOTES (moon trip): a typed note (max 140) ONE other player finds, with the username. Same filter; no links, numbers, addresses, reply. 2 reports stop a writer until we look; Block works.
 - No chat, voice, photos, links; 8 preset gestures.
 
 ONLINE PLAY
@@ -135,6 +136,18 @@ Google AdMob. Full-screen only at a stop in play (every second knock-out; at mos
 UPDATES
 The app (Capacitor + WebKit) downloads newer copies of its own HTML/JavaScript from our site (DPLA 3.3.1(B)): fixes and content of the kinds described. The rating, store page and these notes are kept current.
 ```
+
+### A message in a jar (the moon): goes on when the relay says `moonjars: 1`
+
+The notes above have it (JAR NOTES); while `WORLD.moonjars` is 0 nobody can leave one: then leave that line out. To do by hand in App Store Connect
+when it goes on:
+
+**App Privacy**, the row *User Content → Other User Content*, add: "the note a player types and leaves in a jar on the moon for one other player to
+find, and a report about one". Purpose *App Functionality*, linked to the user, not used for tracking.
+
+**Age rating**: User-Generated Content is already **Yes**; *Messaging and Chat* stays **No** (one note to nobody in particular, one finder, no answer).
+
+If Apple ever objects: `WORLD.moonjars` to 0 on the server takes the players' notes out of every copy of the game within the hour, with no release.
 
 ### The Grove (apps that players make for each other): SWITCHED ON 2026-12-23
 

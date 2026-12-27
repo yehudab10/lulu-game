@@ -25,6 +25,10 @@ module.exports = { name: "pack", async run(t) {
     const files = js.filter(u => u.startsWith("/3d/js/")), chunks = js.filter(u => u.startsWith("/3d/play/"));
     t.check("…from chunks: nothing of 3d/js but the starter", files.length === 1 && files[0].endsWith("/main.js"), files.slice(0, 5).join());
     t.check("…each asked for once, ≤ 160 of them", chunks.length > 20 && chunks.length <= 160 && new Set(chunks).size === chunks.length, String(chunks.length));
+    // (index.html: only what app.js needs is asked for before the title; the moon, the piano, chess… come after it, one at a time)
+    const list = await p.evaluate(() => Object.entries(JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports).filter(([k]) => k.startsWith("./play/")).map(([k, u]) => [k, new URL(u, location.href).pathname])), cut = list.findIndex(([k]) => k === "./play/app.js") + 1;
+    t.check("…what's only needed later isn't in front of the title", cut > 20 && list.length > cut && list.slice(0, cut).every(([, u]) => chunks.includes(u)) && list.slice(cut).some(([, u]) => !chunks.includes(u)), `${cut} of ${list.length}, ${chunks.length} asked for by the title`);
+    await until(`(() => { const got = new Set(performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)); return ${JSON.stringify(list.map(([, u]) => u))}.every(u => got.has(u)); })()`, "…and it comes by itself, after it", 60000);
     await p.evaluate(() => document.querySelector("#screenCard #play").click());
     if (!await until(`["footRun", "playing"].includes(__lulu3d.state)`, "▶ PLAY starts her at home")) return;
     await p.evaluate(() => { __lulu3d.ctx.interiors.bar.enter(); });

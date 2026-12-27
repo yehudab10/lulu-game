@@ -3860,7 +3860,7 @@ Test `carexit` (touch + keys + a pad; the button checked ON SCREEN and not cover
 / the kerb; each screen reports "I'm there" — `hjh`; in when everyone is, or the leader's ✋ "Start the job now", or
 whoever's there after `MEET_S`) → INSIDE (each part's ✋; the driver = parked along the bank's kerb, `DRIVER_R`) → the
 ALARM (law's 🔗 partnership forms here, not before — its tag would take a phone's one objective slot) → THE GETAWAY (the
-inside roles run to the driver's car and ✋ HOP IN — openworld/ride.js, one passenger a car; the driver waits ≤
+inside roles run to the driver's car and ✋ HOP IN — openworld/ride.js, as many as the car holds; the driver waits ≤
 `RIDE_WAIT` s before her chase starts) → the host splits the take (unchanged). ONE line all the way (the objective slot;
 inside the bank the same two lines under the room's name — `.heist-room`): what we're doing, my part, each friend's
 part, who we're waiting for. ❚❚ › Leave the bank job (`hjl`) any time; nobody left = it's off for the leader too.
@@ -4402,11 +4402,20 @@ per inside slot + the door, published by everyone inside; no picker, nothing sol
 match also checks the two doors are within 80 m (a town can stand at more than one interchange). From OUTSIDE (`outside.js`): a walking friend who goes in is seen taking the
 last steps through the door (a stand-in for ~0.6 s, `together:stepin`) instead of blinking out; they come back out at the door.
 Cost: one Person rig + one nametag sprite per friend inside; nothing when alone. **In the same car (`car.js` + openworld's
-`ride.js`):** on foot by a friend's car (stopped or crawling ≤ 3 m/s, their own car — not a borrowed ride) its PASSENGER
-door (their right side) is a ✋ spot "🚗 HOP IN with <name>" — never the driver's door (no carjacking a friend); one hop
-(`ctx.foot.hopInto(v, { after })` — foot's hop-in beat, `v.seat: "passenger"`) and `ctx.openworld.ride(uid)` sits her in
-their seat (`d.x.rd`; everyone draws her there). ONE passenger a car (`seatOf`): a taken seat reads "💺 SEAT'S TAKEN (Dina)"
-and its ✋ is a "shotgun!" line. Her own car comes along on every ride (hidden, following), so it's never lost: ✋ / ROLL /
+`ride.js`):** on foot by a friend's car (stopped or crawling ≤ 3 m/s; her own or one she borrowed / stole), anywhere around it is a ✋
+spot "🚗 RIDE WITH <name>" — never the driver's seat (no carjacking a friend); one hop
+(`ctx.foot.hopInto(v, { after })` — foot's hop-in beat, `v.seat` = `ctx.openworld.seatDoor(uid, place)`, through that place's door, the back
+doors too: `carDoors` side ±2) and `ctx.openworld.ride(uid, place)` sits her in it (`d.x.rd` = whose car, `d.x.rs` = which place; everyone draws her there).
+**💺 How many (ci/seats, `openworld/seats.js`):** one table by the vehicle's model key (`ctx.foot.vehicle.kind` = a friend's `d.x.v[0]`): minivans + buses 7
+(a whole group), cars / cop car / taxis 4, box truck / ambulance / ice-cream truck 2 (a bench), her own cars, the roadster, the sports car, the sweeper 1,
+steamroller + tractor 0; one nobody listed 1. **A new vehicle she can drive = a row there.** Beside the driver first, then the nearest free back seat;
+nobody moves up when somebody gets out; two in one place at once → the earlier id keeps it, the other takes the next free one, worked out the same on every
+screen (`sort`), no message. Full: a label + a line she says. A copy from before (`d.x.g2` < 2) knows one seat → a car with one of them in it or at its wheel
+has one. `ctx.openworld.seats(uid)` → { n, riders, free }. **Drawn** by `openworld/aboard.js`: a figure per rider in her place, and in a borrowed car the
+driver too; its black glass is clear while friends are in it (the school bus gets holes for its painted windows), and a friend's copy of it is the build with an
+inside (`CarVisual.setRide(…, boarded)`). Out: each by her own door (`foot.start("parked", { outOf })`: the other side when a wall or a lane is there), her own
+car on a stretch of the shoulder of its own (`ownCarAt`); moving, one behind the other. Outside a group (`hopfriend.js`) it's the same: she joins first. Tests `carseats` (four pages), `seatstown`.
+Her own car comes along on every ride (hidden, following), so it's never lost: ✋ / ROLL /
 the 🚪 HOP OUT touch button → slow (< 4 m/s) on her feet at the passenger door with her car parked right there; moving → back
 in her own car alongside, rolling at the driver's speed (no heart). Fair: the driver can't keep her in (hop out always works;
 a driver who parks / walks off / goes inside lets her out at the kerb); she can't steer, brake or honk for them (her honk +
@@ -8160,7 +8169,9 @@ no unless the page is surely a website; in the app `ctx.voice` is null, `call.js
 - **Muted unless she taps to talk:** `openMic()` has one caller, `tap()` when she is already in. `quiet()` mutes her on a lost line, the page put away, another microphone. A new leader touches neither the calls nor a microphone.
 - **Who calls:** the smaller uid. No answer in 12 s → a credential for the helper server if the relay gives one, once more; then "can't reach", and again after 16–60 s. A hiccup over 4 s → the same
   call on another road (ICE restart). A friend whose line to the relay closed is let go of after 20 s; leaving, switching off and `pagehide` end everything at once.
-- **Blocks:** a blocked friends-id gets no key, no answer and no call. Both sides must agree, so one block is enough. Nobody can unmute anybody: there is no message for it.
+- **Blocks: one rule, `call.js › may(uid)`**, asked before every key, message, connection object, microphone track and sound, and over everybody ten times a second + when the list changes
+  (`friends/store.js › blockHooks`): her friends-id is KNOWN (every message carries it; `vf` asks for it; unknown = no), it isn't on my list, my list is whole (`friends/server.js › blocksReady`: the server
+  has answered once on this page), and she hasn't said no. Keys go to one friend at a time, never to the group. A block in the middle: my end closes at once and a sealed `x` closes hers. Test `voiceblock`. Nobody can unmute anybody: there is no message for it.
 - **Sound:** friends go beside the game's sound (their own gain → the speakers), so Sound off doesn't silence them; `audio.js › duckVoice(k)` steps the game back to half while somebody talks. After the
   microphone opens or closes the game's sound is woken three times (an iPhone changes its audio route).
 - **Limits of the helper server:** `server/README.md` › Voice. **Party parity:** it is a group's own thing; alone there is none. Shabbos doesn't stop it (players talk, not Lulu); Dina's mode has no group.

@@ -22,6 +22,10 @@ import { myCard } from "./handshake.js";
 const subtle = (globalThis.crypto && globalThis.crypto.subtle) || null;
 const V = { busy: false, again: false, lastSig: "", keyP: null };
 const acc = () => ctx.accounts || null;
+/** Is her block list whole? The one on this device is there from the first moment; the server may know more (a block made on another device): false until it has
+ *  answered once on this page. An answer that never comes stays a "no" (whoever asks keeps asking: askBlocks). She has no online account: this device's list is all there is. */
+export const blocksReady = () => { const a = acc(); return !!V.merged || !a || !!a.off; };
+export const askBlocks = () => { const a = acc(); if (a && !blocksReady()) a.hello(); };
 export const serverOn = () => !!(acc() && acc().on && !acc().off);
 
 // ── my long-term key pair (made once; JWK in the store, so the save code carries it) ──
@@ -123,6 +127,7 @@ async function reconcile(view) {
         // (an unblock the server never heard of goes up now: its list brought the block back)
         for (const fid of (S.ub || []).slice()) { if (sb.has(fid)) sendUnblock(fid); else S.ub = S.ub.filter(x => x !== fid); }
         for (const b of view.blocks || []) if (!ST.isBlocked(b.f) && ST.FID_RE.test(b.f) && !(S.ub || []).includes(b.f)) { S.blocked.push({ f: b.f, n: "", u: b.n || "", at: b.at || Date.now() }); changed = true; }
+        V.merged = true; ST.blocksChanged();
         // (sent until the server's own list has it, not once: a block made while it couldn't be reached was marked as sent and never got there.
         //  sv = it had it once: gone from there since means she lifted it on another device)
         // (u = their username: `n` is what their card said, which may be another name; the moon knows people by username)

@@ -100,6 +100,8 @@ module.exports = {
       const k1 = await ev(`__lulu3d.ctx.install.info().kept`);
       t.check("…and keeps the models this start already downloaded", n1 > 0 && k1 > 0, `${n1} .glb downloaded, ${k1} kept`);
 
+      // (the pieces only needed later come one at a time after the title, index.html: this start has them all before the next one)
+      t.check("…and every chunk of the game has come", await wait(`(() => { const got = new Set(performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)); return Object.entries(JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports).filter(([k]) => k.startsWith("./play/")).every(([, u]) => got.has(new URL(u, location.href).pathname)); })()`, 60000));
       const b = await start(Q, "the second start");
       const n2 = glbs();
       const packs = S.log.filter(u => /^\/3d\/(play|js)\/.*\.js$/.test(u) && !u.endsWith("/main.js"));

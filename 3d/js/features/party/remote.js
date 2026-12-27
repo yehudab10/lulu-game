@@ -20,7 +20,7 @@
 // when their text changes, no per-frame allocations in the update path.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
-import { models, cloneWithColors, findNodes, ensureModels, registerModels } from "../../models.js";
+import { models, cloneWithColors, findNodes, ensureModels, registerModels, fullOf } from "../../models.js";
 import { spawnPerson, GESTURES } from "../../core/people.js";
 import { SKINS, KITS } from "../../car.js";
 import { makeDecor, attachToModel, animateDecor, disposeDecor, loadDecor } from "../garage/decor.js";
@@ -250,8 +250,11 @@ export class CarVisual {
         this.arm.position.set(hp.x + 0.26, hp.y - 0.38, hp.z + 0.02);
         this.tilt.add(this.arm);
     }
-    /** A borrowed ride (a jacked truck, a hotwired bus…): its model instead of the convertible. key null → her own car. */
-    setRide(key, paint) {
+    /** A borrowed ride (a jacked truck, a hotwired bus…): its model instead of the convertible. key null → her own car.
+     *  boarded: friends sit in it (openworld/aboard.js) → the build SHE drives, with an inside and doors, once it's here — and it stays that one. */
+    setRide(key, paint, boarded = false) {
+        const road = key;
+        if (key && (boarded || this.fullFor === key)) { const fk = fullOf(key); if (fk) { tryLoad(fk); if (models[fk]) { key = fk; this.fullFor = road; } } } else if (!key) this.fullFor = null;
         const k = key ? key + "|" + (paint || "") : null;
         if (k === this.rideKey) return;
         if (key && !models[key]) { if (!this.rideLoading) { this.rideLoading = true; ensureModels([key]).catch(() => { }).finally(() => { this.rideLoading = false; }); } return; }
@@ -664,7 +667,7 @@ function setForm(rc, p) {
     // a borrowed ride (d.x.v = [model key, paint])
     if (!foot) {
         const v = p.x && Array.isArray(p.x.v) && typeof p.x.v[0] === "string" && /^[a-z_0-9]{2,24}$/.test(p.x.v[0]) ? p.x.v : null;
-        rc.v.setRide(v ? v[0] : null, v && typeof v[1] === "string" ? v[1].slice(0, 9) : null);
+        rc.v.setRide(v ? v[0] : null, v && typeof v[1] === "string" ? v[1].slice(0, 9) : null, rc.boarded);
     }
 }
 function animateWalker(rc, dt, sp, o, honk) { if (rc.walker) poseWalker(rc, rc.walker, dt, sp, rc.anim, rc.footY, honk, rc.prop); }

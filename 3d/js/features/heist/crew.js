@@ -10,7 +10,7 @@
 //   3. THE ALARM: once every role is done (or ROLES_S runs out) — confetti, Bubbe's hearing-aid alarm — the crew is out
 //      the door and it's a GETAWAY: each friend's own law (personal in a party) chases them with the plan's heat
 //      (law.startChase in a car; a cop on foot if they're still walking); stun nets / spike strips as usual. Friends can
-//      pile into one car (ride.js: one passenger) — a passenger shares the driver's fate.
+//      pile into one car (as many as it holds: openworld/seats.js) — a passenger shares the driver's fate.
 //   4. THE RESULT, per friend, from their own screen: shook them (cop:chase escaped / disguise / talked out) = "ok";
 //      law:arrest = "busted" (in a town: the precinct, and out of its front door — features/places). A passenger gets
 //      the driver's result.
@@ -33,7 +33,7 @@ import { crackByHand } from "./play.js";
 import * as ROOM from "./crewroom.js";
 import * as WHEEL from "./crewwheel.js";
 import { BAGS, CREW as CREWR } from "./playrules.js";
-import { seatOf as rideSeat } from "../openworld/ride.js";
+import { seatsIn } from "../openworld/ride.js";
 import { setChip, setBeacon, sfx, confetti, stat, inParty, partyFree, inTown, onFoot, luluSays, pick, fmtM, distTo } from "./common.js";
 
 const INVITE_S = ctx.TEST ? 40 : 20;       // an invitation made AT the vault stays open this long (party seconds)
@@ -44,7 +44,7 @@ const RIDE_WAIT = 12;                      // s the driver waits out front for t
 const RESULT_S = 420;                      // a getaway with no result after this long: the job's off for whoever hasn't reported
 export const MAX_TAKE = Math.round((Math.max(...Object.values(HEIST.base)) * Math.max(...PLANS.map(p => p.mul)) + HEIST.heatBonus * 5) / 5) * 5;
 // the roles by crew size (in join order; the one who started it is first): two friends = the vault + the driver, so the
-// getaway is one car — the driver waits out front, the vault hops in (openworld/ride.js: one passenger a car)
+// getaway is one car — the driver waits out front, the vault hops in
 const ORDER = ["vault", "driver", "talker", "lookout"];
 export const ROLE = {
     vault: { emoji: "🔓", name: "the vault", task: "Crack the vault: ✋ at it, inside", doing: "cracking the vault", inside: true },
@@ -70,7 +70,8 @@ const name = u => (u === me() ? "you" : ctx.party ? ctx.party.displayName(u) : "
 const roam = () => inParty() && partyFree() && !!(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns());
 const townName = id => { const d = ctx.town && ctx.town.towns && ctx.town.towns[id]; return d ? d.name : id; };
 /** Who sits in driver uid's passenger seat (openworld/ride.js, read only) — or null. */
-const seatOf = uid => { try { return rideSeat(uid); } catch (e) { return null; } };
+/** Who sits in uid's car, and is there room for another? */
+const carOf = uid => { try { const S = seatsIn(uid); return { riders: S.riders, room: S.free.length > 0 }; } catch (e) { return { riders: [], room: false }; } };
 const inBank = () => { try { const rt = current(); return !!(rt && rt.def && rt.def.id === "bank"); } catch (e) { return false; } };
 
 /** A crew job someone's leading (as this screen sees it): { leader, a } (a = their d.x.hj) — or null. */
@@ -363,15 +364,14 @@ function lineGetaway(j, m) {
     const chasing = ctx.law && ctx.law.chasing;
     if (riding && riding !== me()) return [`🚗 Riding with ${name(riding)}`, "Hang on! Lose the cops together and you both get a share."];
     if (m.role === "driver") {
-        const seat = seatOf(me());
-        const want = j.crew.filter(u => u !== me() && ROLE[roleOf(j, u)] && ROLE[roleOf(j, u)].inside && !j.res[j.crew.indexOf(u)]);
+        const C1 = carOf(me()), seat = C1.riders.map(u => name(u)).join(" and ");
+        const want = j.crew.filter(u => u !== me() && !C1.riders.includes(u) && ROLE[roleOf(j, u)] && ROLE[roleOf(j, u)].inside && !j.res[j.crew.indexOf(u)]);
         if (!m.chased && onFoot()) return ["🏎️ Back to your car!", want.length ? `${want.map(u => name(u)).join(" and ")} ${want.length > 1 ? "are" : "is"} running out too.` : "Quick!"];
-        if (!seat && want.length && !m.chased) return ["🏎️ Wait out front!", `${want.map(u => name(u)).join(" and ")} ${want.length > 1 ? "are" : "is"} running out to your car.`];
-        return ["🏎️ Lose the cops!", seat ? `${name(seat)}'s in your car. Shake them and you both get a share.` : "Shake them and you get your share."];
+        if (C1.room && want.length && !m.chased) return ["🏎️ Wait out front!", `${want.map(u => name(u)).join(" and ")} ${want.length > 1 ? "are" : "is"} running out to your car.`];
+        return ["🏎️ Lose the cops!", seat ? `${seat}${C1.riders.length > 1 ? " are" : "'s"} in your car. Shake them and you ${C1.riders.length > 1 ? "all" : "both"} get a share.` : "Shake them and you get your share."];
     }
     if (drv && !chasing) {
-        const seat = seatOf(drv);
-        if (!seat) return [`🚗 Run out to ${name(drv)}'s car!`, `✋ hop in the passenger seat. ${name(drv)} drives.`];
+        if (carOf(drv).room) return [`🚗 Run out to ${name(drv)}'s car!`, `✋ hop in. ${name(drv)} drives.`];
         return ["🚗 Run to your own car!", `${name(drv)}'s car is full. Lose the cops to get your share.`];
     }
     return ["🚨 Lose the cops!", "Get away clean to get your share."];
@@ -452,8 +452,9 @@ function memberTick(dt) {
             if (r) report(r);
         } else if (!m.chased) {
             // the driver waits out front for the crew to hop in (or RIDE_WAIT s); the others get a moment to reach the car
-            const seat = m.role === "driver" && seatOf(me());
-            const wantRide = m.role !== "driver" && drv && !seatOf(drv);
+            // (everybody who ran out of the bank and fits: a big car takes the whole crew)
+            const mine = m.role === "driver" ? carOf(me()) : null, late = mine && j.crew.some(u => u !== me() && !mine.riders.includes(u) && ROLE[roleOf(j, u)] && ROLE[roleOf(j, u)].inside && !j.res[j.crew.indexOf(u)]);
+            const seat = mine && mine.riders.length && (!mine.room || !late), wantRide = m.role !== "driver" && drv && carOf(drv).room;
             const walking = m.role === "driver" ? onFoot() || ctx.state === "interior" : !!(wantRide && ctx.party.remoteCar && (r => r && r.shown && r.foot)(ctx.party.remoteCar(drv))), wait = walking ? RIDE_WAIT + 18 : RIDE_WAIT;          // (the driver came in to help: she needs a moment to be back at the wheel)
             if (m.role === "driver" ? (seat || m.gT > wait) : (!wantRide || m.gT > wait)) m.chased = crewChase(j, m);
         }

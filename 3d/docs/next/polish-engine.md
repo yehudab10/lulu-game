@@ -342,3 +342,10 @@ Batch 5's tests, on `b6c768e40` (main `192e9ff54` is in it): 22 of 22 (towntraff
    - Lead, not tried: nothing in `3d/js` sets `renderer.debug.checkShaderErrors = false`. With it on, three reads the driver's log after every program and waits for it. Off for players, on in `?test` or behind a switch, may take most of the freeze away.
    - Build the race's shaders before the grid (`party/index.js › warmShaders`), and more patience in a race's first seconds (`hostAlive`'s `grace`; a page that hides gets 20 s already).
 2. **19 of 52 programs in a plain drive belong to nothing in the world.** Part of them are built twice by `models.js › warmShaders`: before the sun's shadow is on, and again after (the key differs in the number of shadow lights).
+
+## 2026-12-27 · what's only needed later isn't in front of the title any more (`3d/index.html`)
+The page asked for EVERY chunk before the title, the `import()`ed ones too (moon, piano, chess, pets' rooms…): each new lazy feature made everybody's
+first load longer. With the moon trip it went over the limit of `scripts/tests3d/pack.js` (166 of 160; `smoke` on main was red from b3b356eb1 on, and
+the app's updates wait for a green one); 2585bd2b1 made the chunks bigger (138), and since then the page itself waits too: `pack.js` writes the list in
+order, `app.js` last of what the title needs. Up to there all at once, the rest (28 chunks, 1.3 MB, 0.5 MB gzipped) one at a time from 2.5 s after the title.
+So: `import()` a part only few players meet, and it costs nobody anything at the start.
