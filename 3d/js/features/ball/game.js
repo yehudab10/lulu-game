@@ -108,7 +108,9 @@ export function shoot(done = null, at = null) {
                 const w = world(at.x, at.z, Q_), dx = w.x - o.position.x, dz = w.z - o.position.z, d = hypot(dx, dz), hoop = G.site;
                 if (d > 0.1) { const s = min(d, 3 * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; L.face(w.x, w.z, dt, 10); L.update(dt, { walk: 3 }); pose(L, "ballLift", 0); }
                 else { L.face(hoop.x, hoop.z, dt, 9); L.update(dt, {}); pose(L, "ballLift", 0); if (sh.t > 0.4 && P && P.interact) { sh.phase = "hold"; sh.t = 0; } }
-                if (P && P.back) { finish(false, true); return false; }
+                // (walking off is a way out too, for a finger: the stick, once it has been let go of since she said "my shot")
+                const go = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.6; if (!go) sh.free = true;
+                if (P && (P.back || (go && sh.free))) { finish(false, true); return false; }
                 carry(L, 0.2, dt); F.pos.set(o.position.x, 0, o.position.z); return true;
             }
             if (sh.phase === "hold") {
