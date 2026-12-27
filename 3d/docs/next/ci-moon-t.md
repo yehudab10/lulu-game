@@ -39,3 +39,5 @@ Tests: `moonlive` (one page, made-up walkers), `moonlivetwo` (two pages, the loc
 - Cabs that slow down, a cart with moon kugel, a shop window in Midwood: not built.
 - The Kneidel and the flag in the picture are simple ones of our own, not the ship's and not the cloth she picked.
 - Whoever walks past on the sidewalk doesn't look up (only who stands on the plaza): `timessq/crowd.js` would need a word for it.
+- Two lines that switch it on: `index.js` › `init`: `wire(api)` (from `./live.js`); `all.js`: `export * as LiveRec from "./live-rec.js"`. Until then only the tests call them.
+- Somebody else's paid ad on one of the ten screens is hidden while the moon is on (only her own stays, on her own phone).
