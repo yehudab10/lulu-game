@@ -648,7 +648,7 @@ She's happy. That's the terrible thing. She holds out her hand, so that Oro will
 
 > **VELLIDA:** Well? Up.
 
-**You do:** what you want to do. The hand is there, the stone is still, and so is everyone. No time is running. The words are there too, pale, the whole sentence. She can press or not press:
+**You do:** what you want to do. The hand is there, the stone is still, and so is everyone. No time is running, and here silence doesn't answer by itself after a while: saying nothing means taking the hand and pulling her up. The words are there too, pale, the whole sentence. She can press or not press:
 
 > 🗨 **To her mother:** Mama · come with us · you can't go up there · Antón gave them Sol's name, and after San Lorenzo they'll come.
 
@@ -689,6 +689,9 @@ The player can turn around, and it's as above. Or go on, and then she has to go 
 She means it. Two days: settle Mama, get Sol out of there, somehow, then run. Oro has never yet had to choose between people, and isn't going to start tonight. She takes the stone off its stick and puts it in Luna's hand.
 
 > **ORO:** Hold this for me.
+
+*(Here the player changes, and there's no dark and no cut. We're close on the two hands. The big one lays the stone in the small one and lets go. **The next press closes the small fingers.** The picture stays with that hand, and when it looks up again, everything's higher than before.)*
+
 > **MOSÉ:** *(very quietly)* Thursday's the last day, Oro.
 > **ORO:** So I've got two to spare.
 
@@ -949,6 +952,29 @@ A flat stone on the other bank. The spindle's broken; it doesn't matter. Luna pi
 Everybody behind them is still crossing. Water, a very little water, between stones. It gets thinner. It drips.
 
 *A faucet.*
+
+---
+
+# If the player waits
+
+When she's asked something and nothing is pressed, whoever asked says one thing more, once. After that, silence is the answer.
+
+| Scene | Who | One more time |
+|---|---|---|
+| 1, the hair | Luna | "Was it a cat?" |
+| 1, what Gil said | Luna | "Mama. Everybody's got a face." |
+| 2, the godfather | Luna | "Is it something to eat?" |
+| 3, "You were out" | Vellida | "Your shoes are dusty." |
+| 5, the shoe | Luna | "It feels different." |
+| 6, "Who's there?" | Luna | *(nothing; she's asleep again)* |
+| 6, "What did he want?" | Vellida | "Oro." |
+| 7, Antón | Antón | "Well. The left ear." |
+| 9, the last night | Vellida | *(nothing, ever: she keeps her hand out)* |
+| 9, at the water | Sol | "What is it?" |
+| 9, "Mama?" | Luna | "Where are you going?" |
+| 10, the bell | Mosé | "Oro?" |
+| 10, the bell | Vellida | *(hums)* |
+| 11, "What IS it?" | Luna | "You don't know either." |
 
 ---
 

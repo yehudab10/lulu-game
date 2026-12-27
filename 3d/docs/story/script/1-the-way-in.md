@@ -42,7 +42,7 @@ In between, lines that are only jokes tonight:
 > **IMA:** She does this. She does the whole block.
 > **BUBBE:** Pinsky, no. Pinsky would look through the curtain. The one with the dog would open.
 >
-> **ABBA:** Why do you wear outdoor shoes in the house? All day, twenty-two years.
+> **ABBA:** Why do you wear outdoor shoes in the house?
 > **IMA:** You never know.
 
 *(They come back later. The shoes are Egypt, the heel is Jerusalem, behind the door is Spain, "he'd open" is Kishinev. Here they get their laugh and go by.)*
