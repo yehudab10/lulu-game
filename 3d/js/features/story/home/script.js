@@ -21,17 +21,17 @@ export default {
                 { say: ["abba", "Why do you wear outdoor shoes in the house?"] }, { say: ["ima", "You never know."] }, { to: "shade" }],
         },
         shade: {
-            piece: "kitchen", light: "bare", bed: "house", her: "stool", set: { bare: 1, did_clock: 1, did_drawings: 1 }, people: { ima: "fridgeSide", abba: "in", bubbe: ["chairW", "peel"] }, things: { shade: "shadeOn", carton: "boxOn", peel: "plate", strip: "stripAt" },
+            piece: "kitchen", close: "stone", light: "bare", bed: "house", her: "stool", set: { bare: 1, did_clock: 1, did_drawings: 1 }, people: { ima: "fridgeSide", abba: "in", bubbe: ["chairW", "peel"] }, things: { shade: "shadeOn", carton: "boxOn", peel: "plate", strip: "stripAt" },
             beats: [{ say: ["bubbe", "Lululeh, eat something first. You're taking down a house on an empty stomach."] }, { say: ["ima", "The shade too. Mind the cord, it's older than me."] }, { pull: "Pull, slowly (hold)", at: "sink", secs: 2, goal: "The shade over the sink." }, { hidden: "shade" }, { sound: "step" },
                 { drop: "stone", at: "s0" }, { cam: { from: [1.5, 0.75, -0.7], to: [0.5, 0.3, 2.45], secs: 7, at: "stone", fov: 34 }, secs: 1 }, { roll: "stone", by: ["s0", "s1", "s2", "s3", "s4", "s5"], secs: 6 }, { sound: "step" }, { hidden: "stone" }, { wait: 2.2 }, { drop: "stone", at: "s5" }, { wait: 0.8 }, { cam: "free", secs: 1.5 }, { take: "stone", goal: "It's by Bubbe's shoe." }, { quiet: true },
                 { say: ["her", "What is this?"] }, { say: ["ima", "That's the thing from the shade."] }, { say: ["her", "What thing?"] }, { say: ["ima", "The THING. You pull it."] }, { say: ["bubbe", "It came with the window."] }, { say: ["ima", "Ma. It was on YOUR shade."] }, { say: ["bubbe", "So it came with that window."] }, { say: ["ima", "You took a stone from a landlord?"] }, { say: ["bubbe", "He owed me."] }, { cam: { from: [-1.0, 1.35, 2.3], at: "stripAt", fov: 30 }, secs: 1.2 }, { wait: 0.8 }, { hidden: "strip" }, { drop: "bit", at: "stripFell" }, { sound: "cloth" }, { wait: 1.6 }, { cam: "free", secs: 1.2 }, { say: ["bubbe", "It's nothing. Put it somewhere."] },
                 { put: "stone", at: "mid" }, { walk: "ima", to: "door", speed: 1.3 }, { say: ["ima", "Lights, Lulu."] }, { gone: "ima" }, { gone: "abba" }, { say: ["bubbe", "Now everybody can see in."] }, { walk: "bubbe", to: "door", speed: 0.8 }, { gone: "bubbe" }, { to: "alone" }],
         },
         alone: {
-            piece: "kitchen", light: "night", bed: "night", noises: ["drip", "bulb"], her: "stool", things: { stone: "mid" }, set: { bare: 1, night: 1, turns: 0, did_clock: 1, did_drawings: 1 },
-            beats: [{ go: "sit", auto: 12 }, { pose: "her", as: "sit", at: "sit" }, { cam: { from: [-1.3, 1.62, 1.75], at: "stone", fov: 30 }, secs: 3 },
-                { turn: "stone", t: "Turn it", each: [[{ say: ["her", "You're broken."] }], [{ noise: { drip: false } }, { wait: 0.8 }], [{ noise: { bulb: false } }, { wait: 0.8 }], [{ light: "fire", secs: 5 }, { bed: null, secs: 4 }, { wait: 1 }], [{ wait: 1.5 }]] },
-                { sound: "step" }, { wait: 1.2 }, { say: ["child", "Mama. It's my turn."] }, { fade: "out", secs: 1.6 }, { map: "graya" }],
+            piece: "kitchen", close: "stone", light: "night", bed: "night", noises: ["drip", "bulb"], her: "stool", things: { stone: "mid" }, set: { bare: 1, night: 1, turns: 0, did_clock: 1, did_drawings: 1 },
+            beats: [{ go: "sit", auto: 12 }, { pose: "her", as: "sit", at: "sit" }, { cam: { from: [-1.3, 1.6, 1.42], at: "stone", fov: 30 }, secs: 3 },
+                { turn: "stone", near: "stone", t: "Turn it", each: [[{ say: ["her", "You're broken."] }], [{ noise: { drip: false } }, { wait: 0.8 }], [{ noise: { bulb: false } }, { wait: 0.8 }], [{ light: "fire", secs: 5 }, { bed: null, secs: 4 }, { wait: 1 }], [{ wait: 1.5 }]] },
+                { sound: "step" }, { wait: 1.2 }, { say: ["child", "Mama. It's my turn."] }, { lift: true }, { fade: "out", secs: 1.6 }, { map: "graya" }],
         },
     },
 };

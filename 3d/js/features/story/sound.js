@@ -31,7 +31,7 @@ export const sound = {
     one(name, vol = 0.6) {
         if (!AC || !on) return; const t = AC.currentTime, hit = (at, hz, len, amp, q = 1.5) => { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = brown(); f.type = "bandpass"; f.frequency.value = hz; f.Q.value = q; g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(amp * vol, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + at + len); s.connect(f); f.connect(g); g.connect(master); s.start(t + at, Math.random() * 3); s.stop(t + at + len + 0.05); };
         const b = files.get(name); if (b) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(master); s.start(); return; }
-        if (name === "knock") for (const k of [0, 0.24, 0.5]) { hit(k, 170, 0.13, 9, 3); hit(k, 620, 0.05, 2); } else if (name === "door") { hit(0, 240, 0.5, 2.2, 5); hit(0.45, 120, 0.25, 8); } else if (name === "cloth") hit(0, 1800, 0.25, 0.9, 0.5); else hit(0, 210, 0.07, 1.6);
+        if (name === "knock") for (const k of [0, 0.24, 0.5]) { hit(k, 170, 0.13, 9, 3); hit(k, 620, 0.05, 2); } else if (name === "door") { hit(0, 240, 0.5, 2.2, 5); hit(0.45, 120, 0.25, 8); } else if (name === "tk") { hit(0, 1500, 0.035, 5, 4); hit(0, 420, 0.05, 2, 2); } else if (name === "cloth") hit(0, 1800, 0.25, 0.9, 0.5); else hit(0, 210, 0.07, 1.6);
     },
     /** The end of a map: its bed and its files go. */
     clear() { for (const k of [...LAY.keys()]) this.layer(k, null); this.bed("", null, 0.3); this._want = null; files.clear(); },

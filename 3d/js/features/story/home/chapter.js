@@ -46,4 +46,5 @@ export default {
     noises: { song: { wave: "triangle", vol: 0.035, tune: [392, 440, 523, 440, 392, 330, 392, 0.01], beat: 0.26 }, tick: { tick: 1, hz: 2100, vol: 0.06 }, hum: { wave: "sawtooth", hz: 60, vol: 0.012 }, drip: { tick: 1.25, hz: 1250, vol: 0.05 }, bulb: { wave: "square", hz: 120, vol: 0.004 } },
     person(spec, { models, G }) { if (spec.id === "her") return lulu({ scene: models.lulu_new }, models.base, { hair: G.herLook.hair }); const M = { ima: "ima_person", abba: "law_abba", dina: "dina_person", bubbe: "homes_bubbe" }[spec.id]; return toy(models[M]); },
     thing: id => MADE[id](),
+    close: { stone: async (renderer, o) => { const m = await import("../look/wayin.js"); return () => m.makeWayIn(renderer, { ...o, base: new URL("../../../../assets/story/", import.meta.url).href }); } },
 };

@@ -35,6 +35,8 @@ export default {
 ## The script (plain data)
 `{ first, again?, her, cast, things, scenes: { id: { piece, next?, light, bed, her, people, things, cam?, crowd?, noises?, set?, dark?, beats } } }`. `again` = where it begins once she has been through it. `next` = the piece to fetch while she's busy here: name it, or she waits at the door.
 
+**A close-up** (`close.js`): something held so near that it is a picture of its own, with its own scene and shaders. In `chapter.js`: `close: { id: async (renderer, o) => start }` (`start()` makes it: `{ L: { scene, camera }, frame(dt, dry), dispose() }`); in a scene `close: "id"` fetches it while she's busy, one scene ahead. The first is the look's stone (`home/`, `look/wayin.js`): `{ turn: "stone", near: "stone", each }`, then `{ lift: true }`. If it doesn't come, the room plays the beat itself; every close-up needs such a second way. A new word on `G`: look first whether it is taken.
+
 **First and last page** (`dedication.js`, the owner's dedication; its words are one constant): shown once before the first evening (the drawer's `set.knows.words`; `&fresh=1` = again), then the opening line, black and silence, the kitchen. The story's very last chapter says `last: true` in its `chapter.js`: its `truth` and `credits` come first, then the same page until she taps, then the game. Nothing funny next to it, nothing else on it.
 
 | beat | what happens |
