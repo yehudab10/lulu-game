@@ -10,6 +10,13 @@ html, body { margin: 0; height: 100%; background: #000; color: #f4efe6; overflow
 @keyframes breathe { 50% { transform: scale(1.8); opacity: .3; } }
 #note { position: fixed; left: calc(24px + var(--l)); right: calc(24px + var(--r)); top: 50%; transform: translateY(-50%); text-align: center; font: 400 calc(24px * var(--t))/1.45 Charter, "Iowan Old Style", Georgia, serif; opacity: 0; transition: opacity .5s; pointer-events: none; text-shadow: 0 0 12px #000, 0 1px 3px #000; white-space: pre-line; }
 #note.on { opacity: 1; }
+/* the owner's dedication (dedication.js) */
+@font-face { font-family: "Story Hebrew"; src: url("../../../assets/story/fonts/frank-ruhl-libre-hebrew.woff2") format("woff2"); font-weight: 400; unicode-range: U+0590-05FF; }
+@font-face { font-family: "Story Hebrew"; src: url("../../../assets/story/fonts/frank-ruhl-libre-quote.woff2") format("woff2"); font-weight: 400; unicode-range: U+0020, U+0022, U+00A0; }
+#words { position: fixed; inset: 0; z-index: 5; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .55em; text-align: center; font: 400 min(calc(24px * var(--t)), 5.8vw)/1.45 Charter, "Iowan Old Style", Georgia, serif; }
+#words p { margin: 0; white-space: nowrap; }
+#words [lang="he"] { font-family: "Story Hebrew", "New Peninim MT", David, "Noto Serif Hebrew", "Times New Roman", serif; }
+.words #pauseBtn { display: none; }
 #goal { position: fixed; left: calc(20px + var(--l)); right: calc(84px + var(--r)); top: calc(20px + var(--u)); font-size: calc(17px * var(--t)); opacity: 0; transition: opacity .4s; pointer-events: none; text-shadow: 0 0 8px #000, 0 1px 3px #000; }
 #goal.on { opacity: 1; }
 #mark { position: fixed; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #f4efe6; border-radius: 50%; box-shadow: 0 0 6px #000; opacity: .75; pointer-events: none; }

@@ -35,6 +35,8 @@ export default {
 ## The script (plain data)
 `{ first, again?, her, cast, things, scenes: { id: { piece, next?, light, bed, her, people, things, cam?, crowd?, noises?, set?, dark?, beats } } }`. `again` = where it begins once she has been through it. `next` = the piece to fetch while she's busy here: name it, or she waits at the door.
 
+**First and last page** (`dedication.js`, the owner's dedication; its words are one constant): shown once before the first evening (the drawer's `set.knows.words`; `&fresh=1` = again), then the opening line, black and silence, the kitchen. The story's very last chapter says `last: true` in its `chapter.js`: its `truth` and `credits` come first, then the same page until she taps, then the game. Nothing funny next to it, nothing else on it.
+
 | beat | what happens |
 |---|---|
 | `{ say: ["mother", "…"] }` · `{ think: "…" }` · `{ note: "…" }` | a line, her own thought, a place or a year. She taps when she has read it (a note also goes by itself). |

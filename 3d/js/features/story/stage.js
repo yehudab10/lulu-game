@@ -16,6 +16,7 @@ import { makeSpin, drawSpin } from "./spin.js";
 import { hint } from "./hint.js";
 import { talk } from "./talk.js";
 import { menu } from "./menu.js";
+import { dedication } from "./dedication.js";
 import { check } from "./check.js";
 import { MAPS, START } from "./chapters.js";
 
@@ -82,7 +83,7 @@ function put(map) {
             for (const k of [...(G.noises || [])]) G.noise(k, false); for (const k of stood ? stood.noises || [] : s.noises || []) G.noise(k, true); G.child = null; G.stick(false); G.gap(0); for (const k of [...folk.keys()]) G.leave(k); G.crowd(null); const keep = stood || {}; for (const [w, a] of Object.entries(stood ? keep.folk : s.people || {})) stood ? G.stand(w, a, a[3]) : Array.isArray(a) && typeof a[0] === "string" ? G.stand(w, a[0], a[1]) : G.stand(w, a);
             if (!stood) { const T1 = Object.fromEntries(Object.entries(s.things || {}).map(([k, a]) => [k, where(a)]).filter(e => e[1])); for (const [k, a] of Object.entries(T1)) if (!G.carry.includes(k)) { G.home[k] = a; lay(k, a); } for (const k of [...things.keys()]) if (!(k in T1) && !G.carry.includes(k)) bin(k); } else { G.home = { ...keep.home }; for (const [k, a] of Object.entries(keep.things || {})) a ? lay(k, a) : thing(k); G.carry = [...(keep.carry || [])]; }
             const h = stood ? [keep.her[0], keep.her[1], keep.her[2] / RAD, 0, keep.her[3]] : G.at(s.her); G.her.y = h[4] ?? 0; G.her.put(h[0], h[1], (h[2] || 0) * RAD); G.her.pose(null); G.her.p.look(null); hands(); camera.behind(G.her.face); G.light(stood ? keep.light : s.light, 0); G.bed(stood ? keep.bed : s.bed, 1.5); G.shot(stood ? keep.shot : s.cam && s.cam !== "free" ? s.cam : null, 0); if (stood ? keep.crowd : s.crowd) G.crowd(stood ? keep.crowd : s.crowd);
-            G.spinning(!!(stood ? keep.spin : s.spin)); if (stood && keep.child && folk.has(keep.child.hand)) G.handBack(keep.child); if (stood && keep.walking) G.walk(true); await loader.settle(); if (dead) throw GONE; spend(); await firstTouch(chapter); if (dead) throw GONE; if (!s.dark) G.fade(0, 0.9).catch(() => { }); if (s.next) G.ahead(s.next);
+            G.spinning(!!(stood ? keep.spin : s.spin)); if (stood && keep.child && folk.has(keep.child.hand)) G.handBack(keep.child); if (stood && keep.walking) G.walk(true); await loader.settle(); if (dead) throw GONE; spend(); if (first) await begin(chapter); else await firstTouch(chapter); if (dead) throw GONE; if (!s.dark) G.fade(0, 0.9).catch(() => { }); if (s.next) G.ahead(s.next);
         },
     };
     let sceneIs = "", buzz = 0; if (!Array.isArray(G.facts.thread)) G.facts.thread = [];
@@ -124,6 +125,12 @@ function put(map) {
 let touched = null;
 const firstTouch = chapter => touched || (touched = new Promise(res => { if (sound.ready || !S.set.sound || !GAME.sound || (navigator.userActivation && navigator.userActivation.hasBeenActive)) return res(); asked = res; talk.note(chapter.opening || chapter.title, 1e9); }));
 let asked = null;
+/** The very first evening: the owner's dedication (up while the kitchen is fetched behind it), the opening line, then black without a sound, and only then the kitchen. */
+let first = null, hush = 0; const until = f => new Promise(res => { asked = res; asked.when = f; });
+async function begin(chapter) {
+    await first; if (!first) return firstTouch(chapter); S.set.knows.words = 1; write(); if (!sound.ready && S.set.sound && GAME.sound && !(navigator.userActivation && navigator.userActivation.hasBeenActive)) await firstTouch(chapter); else { touched = Promise.resolve(); talk.note(chapter.opening || chapter.title, 3.5); await until(() => !talk.noteUp()); }
+    hush = 1.8; await until(() => hush <= 0); first = null; sound.still(false);
+}
 
 /** Take the map that is up down, whole. → is the page as it was before it? */
 function strike() {
@@ -143,8 +150,8 @@ async function go(id, stood = null) {
     } catch (e) { trouble(e); } finally { busy = false; if (after) { const a = after; after = null; go(...a); } }
 }
 async function over(C, chapter, r) {
-    if (cur !== C) return; await C.G.fade(1, 1.4); if (r[0] === "map") { S.done[chapter.id] = Date.now(); return go(r[1]); } S.done[chapter.id] = Date.now(); S.at = { map: START }; write(); const T0 = chapter.truth; if (!T0) return go(START);
-    menu.show(T0.title || "What is true", [].concat(T0.text, chapter.credits || []), [{ t: "Go on", go: () => go(START) }, { t: "Leave the story", go: leave }], null);
+    if (cur !== C) return; await C.G.fade(1, 1.4); if (r[0] === "map") { S.done[chapter.id] = Date.now(); return go(r[1]); } S.done[chapter.id] = Date.now(); S.at = { map: START }; write(); const T0 = chapter.truth, last = async () => { strike(); sound.clear(); await dedication.show({ hold: true }); leave(); }; if (!T0) return chapter.last ? last() : go(START);
+    menu.show(T0.title || "What is true", [].concat(T0.text, chapter.credits || []), chapter.last ? [{ t: "Go on", go: last }] : [{ t: "Go on", go: () => go(START) }, { t: "Leave the story", go: leave }], null);      // (the last chapter of all: the facts and the credits, then the dedication, and out)
 }
 /** A file that never came, a bug: she's told in one line and never stuck. */
 function trouble(e) { console.error("[story]", e); T.trouble = String(e && e.message || e); fadeAt = fadeTo = 1; menu.show("The story stopped.", navigator.onLine === false ? "The connection is gone. Your place is kept." : "Something didn't arrive. Your place is kept.", [{ t: "Try again", go: () => again("asked") }, { t: "Leave the story", go: leave }], null); }
@@ -174,10 +181,10 @@ const dress = () => document.documentElement.style.setProperty("--t", S.set.text
 function paint() { const o = fadeAt >= 1 ? 1 : fadeAt * fadeAt * (3 - 2 * fadeAt); if (paint.was !== o) { paint.was = o; veil.style.opacity = o; } veil.classList.toggle("slow", slow > 1.2); }
 /** One step of the stage. `draw` false = everything but the picture (tests). */
 function frame(dt, draw = true) {
-    frameNaps(); updateInput(dt); const P = input.pressed; T.frames++; T.time += dt; if (P.confirm || P.interact || P.start) sound.wake(); if (asked && !menu.open && !paused && !talk.noteUp()) { const a = asked; asked = null; a(); } if (menu.open) menu.update(P); else if (P.pause) pause();
+    frameNaps(); updateInput(dt); const P = input.pressed; T.frames++; T.time += dt; if (P.confirm || P.interact || P.start) sound.wake(); if (!menu.open && !paused && !leaving) { dedication.step(dt, P); if (hush > 0) hush -= dt; } if (asked && !menu.open && !paused && (asked.when ? asked.when() : !talk.noteUp())) { const a = asked; asked = null; a(); } if (menu.open) menu.update(P); else if (P.pause) pause();
     if (lostAt) { slow = 2; paint(); if (performance.now() - lostAt > 5000 && !T.again) again("the graphics didn't come back"); return; }
     if (!paused && !leaving && !(menu.open && !cur)) { if (fadeAt !== fadeTo) { const d = dt / Math.max(0.01, fadeV); fadeAt = Math.abs(fadeTo - fadeAt) <= d ? fadeTo : fadeAt + Math.sign(fadeTo - fadeAt) * d; } if (cur) cur.update(dt, P); }
-    slow = fadeAt >= 1 && !menu.open && (asked || !talk.noteUp()) ? slow + dt : 0; paint(); if (!cur) return; cur.look(paused ? 0 : dt); if (draw && fadeAt < 1 && !(paused && still++ > 2)) cur.draw(); if (!paused) still = 0;
+    slow = fadeAt >= 1 && !menu.open && !dedication.up && !first && (asked || !talk.noteUp()) ? slow + dt : 0; paint(); if (!cur) return; cur.look(paused ? 0 : dt); if (draw && fadeAt < 1 && !(paused && still++ > 2)) cur.draw(); if (!paused) still = 0;
 }
 let still = 0, last = 0, bad = 0;
 function loop(now) { requestAnimationFrame(loop); const ms = now - last; last = now; if (ms <= 0) return; try { frame(Math.min(0.05, ms / 1000)); } catch (e) { if (!T.err) { T.err = e; console.error("[story] frame", e); trouble(e); } } if (!paused && fadeAt < 0.1 && !document.hidden) { bad = ms > 24 ? bad + 1 : Math.max(0, bad - 1); if (bad > 90 && ratio > 0.75) { bad = 0; ratio = Math.max(0.75, ratio - 0.25); size(); } } }
@@ -191,10 +198,11 @@ export function open() {
     addEventListener("pageshow", e => { if (e.persisted) location.reload(); }); backStep();
     const q = new URLSearchParams(location.search), to = q.get("map");
     // (&fresh=1, for testers: the way in from its first evening again. Only the story's own place and what it knows of her kitchen; chapters lived and gifts stay. Once: a refresh goes on from where she is)
-    if (q.get("fresh") === "1") { S.at = null; delete S.done[START]; delete S.facts[START]; write(); q.delete("fresh"); history.replaceState(history.state, "", `${location.pathname}?${q}`); }
+    if (q.get("fresh") === "1") { S.at = null; delete S.done[START]; delete S.facts[START]; delete S.set.knows.words; write(); q.delete("fresh"); history.replaceState(history.state, "", `${location.pathname}?${q}`); }
+    if (!to && !S.set.knows.words && !S.done[START] && !(S.at && S.at.scene)) { sound.still(true); first = dedication.show(); }
     if (to && MAPS[to] && !(S.at && S.at.map === to)) go(to); else if (S.at && MAPS[S.at.map]) go(S.at.map, S.at.scene ? S.at : null); else go(START);
     if (!TEST) { last = performance.now(); requestAnimationFrame(loop); }
-    window.__story = { T, S, input, renderer, ledger, talk, menu, sound, hold, hint, go, leave, pause, resume, get cur() { return cur; }, get G() { return cur && cur.G; }, get at() { return cur ? `${cur.id}/${cur.scene_}` : ""; }, get fade() { return fadeAt; }, get paused() { return paused; }, get ratio() { return ratio; }, BUDGET, THREE, check,
+    window.__story = { T, S, input, renderer, ledger, talk, menu, dedication, sound, hold, hint, go, leave, pause, resume, get cur() { return cur; }, get G() { return cur && cur.G; }, get at() { return cur ? `${cur.id}/${cur.scene_}` : ""; }, get fade() { return fadeAt; }, get paused() { return paused; }, get ratio() { return ratio; }, BUDGET, THREE, check,
         /** Tests: n steps of 1/30 s, its scripts and loads given their turn after each; the last one is drawn (every = −1: none). */
-        async step(n = 1, every = 0) { for (let i = 0; i < n; i++) { frame(1 / 30, every >= 0 && (i === n - 1 || (every && i % every === 0))); for (let k = 0; k < 12; k++) await null; if (i % 4 === 3 || slow) await new Promise(r => setTimeout(r, 0)); } return T.frames; } };
+        async step(n = 1, every = 0) { for (let i = 0; i < n; i++) { frame(1 / 30, every >= 0 && (i === n - 1 || (every && i % every === 0))); for (let k = 0; k < 12; k++) await null; if (i % 4 === 3 || slow || first || dedication.up) await new Promise(r => setTimeout(r, 0)); } return T.frames; } };
 }
