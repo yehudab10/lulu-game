@@ -1,6 +1,6 @@
 """What goes over the clothes: a square shawl folded to a triangle, a cloak drawn up over the head. In its own file, so a change here doesn't let every dress fall again."""
 import numpy as np
-from scipy.ndimage import gaussian_filter, gaussian_filter1d as g1
+from scipy.ndimage import gaussian_filter, gaussian_filter1d as g1, zoom
 from sdf import *
 import cloth as C
 def _along(P, n):
@@ -34,24 +34,56 @@ def shawl(BP, J0, deep=72., nu=150, nv=64, frames=100, over=2.9, mass=.45, bend=
     X = np.stack([gaussian_filter(X[..., a], (.8, .8), mode='nearest') for a in range(3)], -1); G = grad(g, X.reshape(-1, 3).astype(F), .4).reshape(X.shape); X = X + G * (1.1 * step(.18, .42, u))[None, :, None]      # (her left half lies over her right)
     roll = np.exp(-(np.arange(nv) / 2.2) ** 2)[:, None, None]; X = X + G * roll * .7; sm = lambda a: gaussian_filter(a, (3, 3), mode='nearest')
     ax, y, z = np.abs(X[..., 0]) / k, X[..., 1] / k, X[..., 2] / k; ar = step(11.5, 18, ax) * step(80, 100, y) * step(-15, -7, z) * step(17, 10, z) * .92; W = np.stack([sm(ar * (X[..., 0] > 0)), sm(ar * (X[..., 0] < 0)), sm(step(98, 80, y) * .8 * (1 - ar))], -1); return np.concatenate([unpose(X, W, J, J0), W], -1)
-def mantle(fh, BP, J0, R=146., nu=170, nv=100, frames=110, mass=.42, bend=1.0, hand=(0., 116., 17.), shut=45, sim=None):
+def mantle(fh, BP, J0, R=146., nu=100, nv=60, frames=80, mass=.42, bend=1.0, hand=(0., 116., 17.), sim=None):
     """the cloak for the street: a half circle of dark wool, its straight edge over the head and down both sides, no pin, no button. Falls twice: open, and with a hand holding it shut at the breast.
     → rows × columns × (open xyz, how much goes with each arm / the hips / the head, the way from open to shut)"""
     f = lowered(BP); J = f.J; k = J['k']; e = np.array(J['eye']); R = R * k; ny = J['neck'][1]
-    yk = np.array([0, 40, 70, 96, 112, 124, 130, 134, 140]) * k; aw = np.array([28, 24.5, 24, 24, 23.5, 22.5, 19, 12, 5]) * k; bd = np.array([28, 22.5, 18.5, 14.5, 13.5, 12, 9.5, 7, 4]) * k              # (one full shape for arms, waist and skirt: cloth lies over a gap, it doesn't crawl into it)
+    yk = np.array([0, 40, 70, 96, 112, 124, 130, 134, 140]) * k; aw = np.array([28, 24.5, 24, 24.5, 25, 25, 22.5, 14, 5]) * k; bd = np.array([28, 22.5, 18.5, 15, 14.5, 13.5, 11, 8, 4]) * k              # (one full shape for arms, waist and skirt: cloth lies over a gap, it doesn't crawl into it)
     sk = lambda p: (np.hypot(p[:, 0] / np.interp(p[:, 1], yk, aw), (p[:, 2] + 1) / np.interp(p[:, 1], yk, bd)) - 1) * np.interp(p[:, 1], yk, bd) * .9 + np.maximum(p[:, 1] - 138 * k, 0)
     bk = lambda p: np.linalg.norm((p - v(0, ny - 6, -8.5)) / v(1.5, 1.9, .62), axis=1) * 1. - 6.5 * k                       # (the headcloth's end under it)
     g = lambda p: smin(np.minimum(np.minimum(fh((p - e).astype(F)) - 1.5 + 4 * np.maximum(e[1] - 11 - p[:, 1], 0) + 4 * np.maximum(np.hypot(p[:, 0], p[:, 2] - e[2]) - 14, 0), f(p) - 1.6), sk(p)), bk(p), 2.)
     s = np.linspace(-1, 1, nu) * R; T = np.maximum(np.sqrt(np.maximum(R * R - s * s, 0)), 16.); t = np.linspace(0, 1, nv)[:, None] * T[None]; ss = np.broadcast_to(s[None], t.shape); rho = np.hypot(ss, t); ph = np.arctan2(t, ss)
-    al = np.arcsin(.575); az = np.radians(16) + ph / np.pi * np.radians(328); ap = e + v(0, 19.0, 1.6); X = np.stack([np.sin(az) * rho * np.sin(al), -rho * np.cos(al), np.cos(az) * rho * np.sin(al)], -1) + ap; X[..., 1] = np.maximum(X[..., 1], 5)
+    al = np.arcsin(.575); az = np.radians(16) + ph / np.pi * np.radians(328); ap = e + v(0, 13.0, 1.6); X = np.stack([np.sin(az) * rho * np.sin(al), -rho * np.cos(al), np.cos(az) * rho * np.sin(al)], -1) + ap; X[..., 1] = np.maximum(X[..., 1], 5)
     # its edge lies on the head, a hand behind the brow, and falls in front of the ears
     hd = lambda p: fh((p - e).astype(F)) - 1.9; w_ = 17.; th = np.clip(s, -w_, w_) / 11.; d = np.stack([np.sin(th), np.cos(th), .16 + 0 * th], -1); d /= np.linalg.norm(d, axis=1)[:, None]; q = e + v(0, .5, 1.5) + d * 11.
     for _ in range(50): q -= d * (hd(q.astype(F)) * .7)[:, None]
     D = q - X[0]; D = np.stack([g1(D[:, a], 2, mode='nearest') for a in range(3)], -1); X += D[None] * (np.exp(-(t / 20.) ** 2) * np.exp(-(np.maximum(np.abs(ss) - w_, 0) / 26.) ** 2))[..., None]
     for r in range(nv):
         p = X[r].astype(F)
-        for _ in range(4): p += grad(g, p, .3) * np.maximum(.5 - g(p), 0)[:, None]
+        for _ in range(12): p += grad(g, p, .3) * np.maximum(.6 - g(p), 0)[:, None] * .9
         X[r] = p
-    col = C.solid(g, (-40, 6, -40), (40, 170, 40), 1.6); Y_ = 4.; fl = (np.array([[-200, Y_, -200], [200, Y_, -200], [200, Y_, 200], [-200, Y_, 200]], float), np.array([[3, 2, 1, 0]])); G = C.grid(nu, nv, False); kw = {**dict(frames=frames, mass=mass, stiff=18, bend=bend, air=1., thick=.4), **(sim or {})}
+    col = C.solid(g, (-40, 6, -40), (40, 170, 40), 1.6); Y_ = 4.; fl = (np.array([[-200, Y_, -200], [200, Y_, -200], [200, Y_, 200], [-200, Y_, 200]], float), np.array([[3, 2, 1, 0]])); G = C.grid(nu, nv, False); kw = {**dict(frames=frames, mass=mass, stiff=18, bend=bend, air=1., thick=.4, fric=.6), **(sim or {})}
     pins = np.zeros((nv, nu)); m = nu // 2; pins[0, np.abs(s) < w_ * .8] = 1; A = C.drape(None, X.reshape(-1, 3), G, pins.ravel(), [col, fl], **kw).reshape(nv, nu, 3)
-    return A
+    # ---- the same cloak, a hand holding both edges together at the breast
+    B_ = A.copy(); H_ = np.array([0, hand[1] * k, 0.]); zf = _front(g, H_) + 3.2; near = []; W2 = []
+    for sg in (1, -1):
+        c = int(np.argmin(np.where(sg * s > 0, np.abs(A[0, :, 1] - (hand[1] - 3) * k), 1e9))); d = np.hypot(ss - s[c], t); w = np.exp(-(d / (24 * k)) ** 2) * (sg * ss > 4) * step(127, 121, A[..., 1] / k); W2.append(w); B_ += (np.array([-1.4 * sg, H_[1], zf + .7 * sg]) - A[0, c])[None, None] * w[..., None]; near.append(d < 2.6)
+    for r in range(nv):
+        p = B_[r].astype(F)
+        for _ in range(4): p += grad(g, p, .3) * np.maximum(.5 - g(p), 0)[:, None]
+        B_[r] = p
+    # (her right arm is under it, bent, the fist at the edge)
+    sh_, el_, ha_ = np.array(J['arm']) * [-1, 1, 1], np.array([-23.5 * k, 105. * k, 7.]), np.array([-4. * k, H_[1] - 1, zf - 3.5]); ga = lambda p: np.minimum(g(p), np.minimum(cap(p, sh_, el_, 6.6 * k, 5.8 * k), cap(p, el_, ha_, 5.8 * k, 4.4 * k)) - .6); col2 = C.solid(ga, (-44, 6, -40), (40, 170, 44), 1.6)
+    zs = np.linspace(46, -6, 90)
+    for i, j in np.argwhere((B_[..., 0] < -1.5) & (B_[..., 0] > -31 * k) & (B_[..., 1] > 88 * k) & (B_[..., 1] < 126 * k) & (A[..., 2] > -3)):      # what's before her lies over the arm, not behind it
+        q = np.stack([0 * zs + B_[i, j, 0], 0 * zs + B_[i, j, 1], zs], -1).astype(F); ins = np.nonzero(ga(q) < .7)[0]
+        if len(ins): B_[i, j, 2] = max(B_[i, j, 2], zs[ins[0]] + .4)
+    for r in range(nv):
+        p = B_[r].astype(F)
+        for _ in range(12): p += grad(ga, p, .3) * np.maximum(.6 - ga(p), 0)[:, None] * .8
+        B_[r] = p
+    pins2 = pins.copy(); pins2[near[0] | near[1]] = 1; keep = A[..., 1] > 121.5 * k; keep &= ~(W2[0] + W2[1] > .3); B_[keep] = A[keep]; pins2[keep] = 1;              # (the shoulders keep what lies on them, and the patch with it)
+    B_ = C.drape(None, B_.reshape(-1, 3), G, pins2.ravel(), [col2, fl], **{**kw, 'frames': 70}).reshape(nv, nu, 3)
+    sm = lambda a, r=1.: np.stack([gaussian_filter(a[..., q], (r, r), mode='nearest') for q in range(3)], -1); A, B_ = sm(A, 1.1), sm(B_, 1.1); up = lambda a: np.stack([zoom(a[..., q], 1.6, order=3, mode='nearest', grid_mode=False) for q in range(3)], -1); A, B_ = up(A), up(B_)          # (a coarse cloth falls in big folds; the fine one is drawn from it)
+    ax, y, z = np.abs(A[..., 0]) / k, A[..., 1] / k, A[..., 2] / k; ws = lambda a: gaussian_filter(a, (4, 4), mode='nearest'); ar = 0 * ax; hw = step(134, 146, y); W = np.stack([ws(ar * (A[..., 0] > 0)), ws(ar * (A[..., 0] < 0)), 0 * ax, ws(hw)], -1); P0 = np.array([-15.5 * k, 124.5 * k, 8.]); pd = np.linalg.norm(A - P0, axis=-1)[..., None]
+    a_, b_ = unpose(A, W, J, J0), unpose(B_, W, J, J0); return np.concatenate([a_, W, b_ - a_, pd], -1)
+def _front(g, c):
+    """how far ahead of c the clothes end"""
+    z = np.linspace(0, 40, 200); q = np.stack([0 * z + c[0], 0 * z + c[1], z], -1).astype(F); d = g(q); i = np.nonzero(d < 0)[0]; return z[i[-1]] if len(i) else 10.
+def patch(M_, r=4.3, n=9):
+    """the round piece of red wool, sewn on her right shoulder: cut out of the cloak's own sheet, so it lies on it and moves with it. → rows × columns × (xyz, way to shut), and where on the cloak each point is"""
+    from scipy.ndimage import map_coordinates
+    nv, nu = M_.shape[:2]; i, j = np.unravel_index(np.argmin(M_[..., 10]), (nv, nu)); O_ = M_[..., :3]; dv = np.linalg.norm(O_[i + 1, j] - O_[i - 1, j]) / 2; du = np.linalg.norm(O_[i, j + 1] - O_[i, j - 1]) / 2; a, b = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n)); x = a * np.sqrt(1 - b * b / 2) * r; y = b * np.sqrt(1 - a * a / 2) * r; ii, jj = i + y / dv, j + x / du
+    A_ = np.stack([gaussian_filter(M_[..., q], (2.2, 1.6), mode='nearest') for q in range(10)], -1); at = lambda A: np.stack([map_coordinates(A[..., q], [ii, jj], order=1, mode='nearest') for q in range(3)], -1); P, Q = at(A_[..., :3]), at(A_[..., :3] + A_[..., 7:10]); out = []
+    for X in (P, Q): nn = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0)); nn /= np.linalg.norm(nn, axis=-1)[..., None] + 1e-9; nn *= np.sign((nn.mean((0, 1)) * (X.mean((0, 1)) * [1, 0, 1])).sum()); out.append(X + nn * 1.15)
+    return np.concatenate([out[0], out[1] - out[0]], -1), np.stack([jj / (nu - 1), ii / (nv - 1)], -1)

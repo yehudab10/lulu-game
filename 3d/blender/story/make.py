@@ -38,6 +38,9 @@ PEOPLE['gil']['mh'].update(hairline=6.9, back=1.2); PEOPLE['gil']['look'].update
 for w in ('luna', 'vellida'): PEOPLE[w]['mh']['lash'] = .85
 # the shawl she's known by, from behind and from far; no apron (places/3-spain/clothes.png)
 PEOPLE['vellida']['clothes'].pop('apron', None); PEOPLE['vellida']['clothes']['shawl'] = {}; PEOPLE['vellida']['clothes']['veil'].update(long=37., wide=58.); PEOPLE['vellida']['tints']['second'] = '#8b7f69'
+# Oro for the street and the road: the same woman under her cloak, the patch on it
+import copy
+PEOPLE['orocloak'] = copy.deepcopy(PEOPLE['oro']); PEOPLE['orocloak']['clothes']['mantle'] = {}; PEOPLE['orocloak']['clothes']['veil'].update(long=40., wide=62.); PEOPLE['orocloak']['tints']['second'] = '#5b534b'
 if __name__ == '__main__':
     who = sys.argv[1]; bare = who.startswith('head:'); who = who.split(':')[-1]; PEOPLE[who]['bare'] = bare; style = sys.argv[2] if len(sys.argv) > 2 else 'film'; out = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != 'mesh' else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/story/people'); bare or P.prepare(who, PEOPLE[who]); D = PEOPLE[who]
     if 'mesh' not in sys.argv: P.build(who, D, out, style, detail=1.25)

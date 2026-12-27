@@ -21,7 +21,8 @@ The corner in the talk (street, shop, two people, their things), 844 × 390, cou
 - LOW packs nothing. Six people + surfaces = 43 MB of plain pictures.
 - MEDIUM starts with the same small plain pictures; a worker packs the full ones (ETC2 / DXT5, **no decoder to download**) and they change places as they come, all of them after about 15 s here. The browser keeps them for the next visit. `engine.js › prepare(renderer, people)` does it ahead, from the room before.
 - Not tried: an iPhone's own storage limits, leaving in the middle of a change-over, a private window without storage (the code goes on without it).
-- A person: 13,000 to 17,000 triangles (HIGH), 6,600 to 8,700 (phone), 3,100 to 4,000 (far). On MEDIUM and HIGH the far body throws the shadow. Far people wear half-size pictures. The budget says 400 to 700 each for a crowd: **that figure doesn't exist yet.**
+- A person: 13,000 to 17,000 triangles (HIGH), 6,600 to 8,700 (phone), 3,100 to 4,000 (far). On MEDIUM and HIGH the far body throws the shadow. Far people wear half-size pictures.
+- **A crowd** (`crowd.html`, `L.crowd()`): 560 to 640 triangles each, everybody in one draw, one more for the dark under their feet. 40 people: 2 draws, 24,000 triangles, 0.1 ms of script a frame here, 101 KB to download, no pictures. On HIGH they also throw real shadows (one more draw of the same 24,000).
 - The engine's own stage, six people, before the lighter shadow: LOW 2.0 to 2.5 s from go to half faded in, 51 MB of pictures; MEDIUM 1.6 to 2.8 s, 119,000 triangles; nothing left behind after six visits.
 - In and out four times (`leave.html`): 0 shapes, 0 pictures, 0 shaders left, on all three levels.
 - The open world isn't touched: no file outside the story's folders was changed.
@@ -37,11 +38,12 @@ Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it
 2. **Headcloths** end in points beside the jaw. On Vellida one corner curls. A cloth folded under the chin, as a widow wore it, isn't made.
 3. **Shoulders** crease when an arm goes up. Sleeves don't swing, only skirts, veils and cloaks do.
 4. **Mouths** follow letters, not sounds. Right for text on a screen, wrong for recorded voices.
-5. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
-6. **Smiles** show a thin light line along the lips from some sides.
-7. **Smoke** isn't made. Dust and haze are.
-8. **The street's far ends** are walls in haze. A real street needs the places session's plan.
-9. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl; Oro's cloak and the patch are next.
+5. **The crowd figure** is for six metres and more. Nearer, faces are smudges and hems tear. They walk, stand and turn; they don't talk, carry or sit.
+6. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
+7. **Smiles** show a thin light line along the lips from some sides.
+8. **Smoke** isn't made. Dust and haze are.
+9. **The street's far ends** are walls in haze. A real street needs the places session's plan.
+10. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl, and Oro's cloak with the patch (`orocloak`, oro-cloak.jpg): open, or held shut by her right hand. Her left hand can't hold it yet, and any other big gesture of the arms goes through the wool.
 
 ## What a phone won't do
-Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: `_s` people, and beyond 20 m something flatter that isn't built yet.
+Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: a few `_s` people, the rest from `crowd.js`. Flat pictures for beyond 25 m aren't built.

@@ -1,0 +1,11 @@
+// THE CROWD FIGURE: ?at=street|near|row  &n=24  &m=dusk  &tier=low|medium|high  &patch=1 (one in three of the cloaks)  &oro=1 (she stands among them)
+import * as THREE from "three";
+import { makeLook } from "look/index.js";
+const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) ? +q.get(k) : d, R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); document.body.append(R.domElement);
+const L = window.LOOK = await makeLook(R, { tier: q.get("tier") || "high", base: q.get("base") || "../../../assets/story/" }), at = q.get("at") || "street", place = at === "row" ? null : await L.place("shop/shop"), c = window.CROWD = await L.crowd({ max: 60 }), n = num("n", 24), rnd = i => { const x = Math.sin(i * 91.7 + 4.1) * 9999; return x - Math.floor(x); };
+if (place) for (const [i, k] of [[0, 4.3], [1, 2.4]]) L.lamp(place.lamps[i], { k, reach: 7 }); L.moment(q.get("m") || "dusk");
+if (at === "row") c.kinds.forEach((k, i) => c.add(k, { x: -3.2 + i * .92, z: 1.9, ry: num("ry", .3), patch: true, seed: i * 5 + 2 }));
+else for (let i = 0; i < n; i++) { const k = ["wife", "man", "cloak", "villager", "old", "maid", "clerk", "girl"][i % 8], z = .75 + 2.6 * rnd(i), x = (at === "street" ? -2.6 + 10 * rnd(i + 50) : -7.6 + 15 * rnd(i + 50)), f = c.add(k, { x, z, ry: rnd(i + 9) * 6.28, seed: i * 3.3 + 1, patch: q.has("patch") && i % 24 === 2 }); if (i % 4) f.walk(i % 2 ? [[7.8, z], [at === "street" ? -2.8 : -7.8, z + .2]] : [[at === "street" ? -2.8 : -7.8, z], [7.8, z - .1]], { speed: k === "old" ? .55 : .85 + .5 * rnd(i + 3), loop: true }); }
+if (q.has("oro")) { const o = await L.person("oro", {}); o.place(num("ox", .6), num("oz", 2.3), num("ory", -.6)); }
+const C = L.camera, [p, l, f] = { street: [[-8.3, 1.75, 2.75], [2, .95, 1.75], 36], near: [[-1.2, 1.5, 3.5], [1.6, 1.0, 1.5], 38], row: [[0, 1.35, 8.4], [0, .84, 1.9], 17] }[at]; C.fov = f; C.updateProjectionMatrix(); C.position.set(...p); C.lookAt(...l); L.center = new THREE.Vector3(...l).setY(0);
+await L.warm(); for (let i = 0; i < num("t", 2) * 30; i++) c.update(1 / 30, place || undefined); L.frame(1 / 30); L.frame(1 / 30); window.READY = true; let t = performance.now(); if (!q.has("still")) (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now - t) / 1000 || .016); t = now; L.frame(dt); })(t);

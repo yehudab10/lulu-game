@@ -13,7 +13,7 @@ oro=dict(body=dict(tall=163.),                                  # body.py › WO
          tints=dict(main=…, second=…, linen=…, leather=…, hair=…),                      # cloth colors; can be changed while it runs
          clothes=dict(skirt={}, bodice={}, collar={}, sleeve={}, belt={}, veil={}))     # wear.py: also leg apron cap cloak hair. {} = as cut; hem=46 = a man's coat; slot="linen"
 ```
-`v/bin/python make.py head:oro film /tmp/x` = the head alone in 10 s, to look at the face first. `v/bin/python make.py oro` = the person: `oro.person` (close, 13,000 to 17,000 triangles), `oro_m` (a phone, 6,600 to 8,700), `oro_s` (far, 3,000 to 4,000) and one pair of pictures for all three. `./cast.sh v/bin/python <out>` = everybody.
+`v/bin/python make.py head:oro film /tmp/x` = the head alone in 10 s, to look at the face first. `v/bin/python make.py oro` = the person: `oro.person` (close, 13,000 to 17,000 triangles), `oro_m` (a phone, 6,600 to 8,700), `oro_s` (far, 3,000 to 4,000) and one pair of pictures for all three. `./cast.sh v/bin/python <out>` = everybody. Then `crowd.py <people> <people>` = the crowd's figures, from the far bodies (8 s). What goes over the clothes (shawl, cloak) is `over.py`: it falls over hanging arms.
 **A face on the measured base** (all nine have it; `face=` with `head.py` is the old way and only a fallback): one line, `on("vellida", 21.6, dict(…look…), sex=0, age=70, weight=.5, mix=(.7, .15, .15), parts={"head/head-age-incr": .7})`. Age in years, H = chin to crown in cm, `parts` = any of MakeHuman's targets; `look` also takes `years` (folds, spots), `scalp` + `hairline`, `lipU` / `lipL`, `browDY`.
 **Hands hold something or somebody.** Empty hands in the air undo any face.
 **Look at a new face from the front, three quarters and the side before anything else.** Change bone (jaw, cheek, brow) before you change the nose; stay within ±8 % of `BASE`. Nobody's nose, brow or skin is a sign of anything.
@@ -25,6 +25,11 @@ oro.go(x, z, { speed: 1.1, face: 0 });  oro.sitOn(.455);  oro.kneel = 1;  oro.lo
 oro.arm("L", "reach", { to: () => luna.palm("R") });  oro.hold("R", things.make("candil"), { level: true });        // things: cloth shoe hammer awl candil jug basket bundle spindle wax
 oro.touch("L", luna, "head");                                 // shoulderL shoulderR head cheek back: it stays there while both move
 L.blur = 1; L.post.u.focus.value.set(metres, depth, 1);   L.frame(dt);   L.dispose();
+```
+```js
+const cloaked = await L.person("orocloak");  cloaked.shut(true);                     // the cloak has no pin: open, or held at the breast by her right hand; shut(false) lets go
+const c = await L.crowd({ max: 40 });  c.add("wife", { x, z, tints: { main: "#5d6b7c" } }).walk([[x, z], [x, z]], { speed: 1.1, loop: true });   // wife cloak old man villager clerk girl maid
+c.add("cloak", { x, z, patch: true });  figure.stand({ face });  figure.gone();      // colors come by themselves (what was cheap to dye); six metres away or more
 ```
 Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing happy lying grief angry stubborn shut asking. The head tilts and nods with them. .5 to .9 across a room, .3 to .6 close up. The mouth does the least: look at lids, cheeks and the inner ends of the brows first. In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
 
