@@ -110,6 +110,8 @@ The player lifts the hand.
 
 **If she can't make it spin:** every try runs a bit longer than the one before, whatever she does. By the fifth it goes by itself. If she puts the controller down, Lulu's finger pushes it.
 
+*(That's the way into chapter 3. **The first time it goes to Egypt:** the flowers turn into trodden earth and straw, the stone falls over and has no hole yet, and a lamb's nose takes it away. The picture and the first line are in `1-egypt.md`.)*
+
 ## 4. Which chapter?
 
 **The first time it goes in order, oldest first,** and she doesn't have to choose anything. She turns the stone over in her fingers (drag, or the stick), and her thumb comes to rest on one place: tonight the crooked hole, next time the black side, then the scrape, the groove, and last a crumb of white paint. Lulu says something small:
