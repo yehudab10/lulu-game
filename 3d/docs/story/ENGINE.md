@@ -16,7 +16,7 @@ export default {
   id, folder, title, opening, script,                             // script = plain data, see below
   pieces: {                                                    // a street, a room: loaded in turn
     people: { files: ["people.glb"], build() {} },             // optional: this one stays the whole chapter
-    room: { files: ["room.glb"], spots: { door: [x, z, turn°, y] },
+    room: { files: ["room.glb"], spots: { door: [x, z, turn°, lift, floor] },
             *build({ THREE, piece, models, low }) { piece.root.add(models.room); yield; return { solids }; } },
   },
   lights: { dawn: { sky, fog: [near, far], hemi: [sky, ground, i], sun: [color, i, [x, y, z]], lamps: [{ at, color, i, range, flicker }], exposure } },
@@ -26,6 +26,7 @@ export default {
 };
 ```
 - **Measures**: metres, ground y = 0, facing +Z, turn in degrees. `solids` = boxes `{ x, z, w, d, h, turn }`: she walks round them, they hide her, the camera stays in front of them; up to 1.15 m high they are seen over. `gray.js › grayPiece({ boxes })` makes a whole street from such a list.
+- **Ground that isn't flat**: `build` also returns `height(x, z, y) → y` (`solids.js › field` makes one from a grid of heights; `grayPiece({ heights })` draws it, see graya's street). `y` = where the one who asks stands, so a house with two floors can answer for the right one. A box has its foot at `y`; what is over her head or under her feet isn't in her way. A spot's `lift` = above the ground there (a thing on a table), `floor` = the height she starts from.
 - **`yield` often** in `build` (about every 5 ms of work). Everything is drawn once unseen before its door opens. **No lights in a piece**: there are 4 lamps, always, set by `lights` (another number of lights means new shaders, in the middle of play).
 - **A person**: `{ obj, update(dt), pose(name), talk(on), look(x, y, z | null), hold(thing | null), dispose() }`. Poses: stand walk sit kneel crouch carry bow. The stage moves `obj` and writes `obj.userData.speed`.
 - **The renderer is yours** during a chapter (tone mapping, shadows, targets); it is put back at the end.
@@ -37,12 +38,19 @@ export default {
 |---|---|
 | `{ say: ["mother", "…"] }` · `{ think: "…" }` · `{ note: "…" }` | a line, her own thought, a place or a year. She taps when she has read it (a note also goes by itself). |
 | `{ choose: [{ t, id, set, then, to }], id, who, ask }` | 2 to 4 answers, none marked, no clock. Kept as the fact `chose_<id>` |
+| `{ tell: ["We're going away", "and we can't come back"], id, to: "luna", then: [[], [], []] }` | **she says it herself**, word by word while the button is held; let go = she stops at the last place to breathe. Nothing at all is an answer too (after about 25 s). Kept as `told_<id>` = how many parts; `then` = a list for 0, 1, 2 … parts |
+| `{ spin: true }` … `{ spin: false }` · `{ tremble: "wool", secs }` · `{ knots: 2 }` · `{ spin: "no", secs }` | **her hands** spin under everything that is said meanwhile (a line then goes on with her next twist). While it trembles, losing the beat puts a lump called `"wool"` in the thread, for the whole chapter. Knots are felt while winding. `"no"`: she won't |
+| `{ lumps: { wool: [beats] }, none: [beats] }` | the thread runs through her hands again: the beats of every lump, in order |
+| `{ listen: [{ who, t, at: 0.3, must: true, id }], id, ear }` | her ear at a wall: words with holes in them, whole at the crack (`at` = 0 to 1 along the wall, moved with the stick); hold = she holds her breath. A `must` line always comes through in the end (one is required). Facts `heard_<id>` |
+| `{ blend: { to, pace }, id, goal, greet: [], seen: [], unseen: [] }` | walk like everybody: their pace, their way, close to them. If she stands out the light and the sound draw back; if it goes on, `greet` happens, once. Then `seen` or `unseen` where she arrives. Needs a crowd on the stage (`crowd.near(x, z)`) |
+| `{ bundle: [things], on: "cloth", room: 7, as: "bundle", goal }` | she lays things on a cloth and ties it (hold). A thing's `big` is 1 to 3; over `room` the corners don't meet. Facts `in_<thing>`; the rest stays where she put it, but only for this scene |
+| `{ hand: "luna", wants: ["well"], id }` … `{ hand: false }` | hold = Luna's hand in hers. Let go for long and she's off to what she wants, and comes back by herself. Fact `lost_<id>` |
 | `{ go: "door", goal }` · `{ take: "bread", goal }` · `{ put: "bread", at, goal }` | she does it. A ring shows where; after 30 s without getting nearer, "Take me there" |
 | `{ pack: [things], max: 2, until: "door", goal }` | she takes and puts back until she goes. Facts `has_<thing>` |
 | `{ hide: { spots, by: { guard: { path, see, cone, speed, look } }, secs }, goal, unseen: [], found: [] }` | she hides while they walk their way once. Both ends go on with the story |
 | `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` · `place` / `at` · `gone` | other people, or `"her"` |
 | `cam: { from, at, to?, secs?, fov? }` or `"free"` · `light` · `bed` · `sound` · `crowd` · `fade` · `wait` | the stage |
-| `set` · `if` / `then` / `else` · `to: "scene"` · `next: "piece"` · `map: "id"` · `end: true` | the way on |
+| `set` · `if` / `then` / `else` (a value, or `[from, to]`) · `to: "scene"` · `next: "piece"` · `map: "id"` · `end: true` | the way on |
 | `quiet: true` | **a moment to save at.** A scene's start is one by itself. Only in a scene's own list. Put one after everything she wouldn't want to do twice |
 
 `node scripts/story/check.mjs <id>` says whether a script is whole (names, scenes nobody reaches, scenes without a way on, lines too long). The page checks the spots too, in `?test`.
@@ -57,13 +65,19 @@ One map at a time: the old one is gone before the new one is asked for. `ledger.
 The title's entry checks that the page is there, saves the game, leaves a group and goes. She takes a small copy of her hair along (`G.herLook`, read-only). On a page nobody has touched yet the first map waits in the dark behind one line (`opening`, else the title) for a tap: that is what turns the sound on. ❚❚, Esc, Start and the browser's "back" all open the pause card; "back" once more leaves. No connection, a lost file: a card with two ways on. After it the game starts at its title.
 
 ## The save
-`localStorage.lulu3dStory`, `drawer.js`: version, place, facts, done, her settings. A new shape = `V` + 1 and one step in `UP`. A place that no longer exists leads to the start of its chapter. It isn't in the scrapbook's 💾 code yet.
+`localStorage.lulu3dStory`, `drawer.js`: version, place, facts, done, her settings. A new shape = `V` + 1 and one step in `UP`. A place that no longer exists leads to the start of its chapter.
+
+## What comes home
+`gifts.js`, one way. The story only writes which chapters she has lived (`done` in its drawer). On the game's page the door reads that note and gives what is due through the game's own ways (`ctx.clothes.give`, `ctx.decor.grant`, the wallet), marked thing by thing in the shared save (`storyGifts`), so never twice: not by a replay, a refresh, a wiped story save or the 💾 code on another device. What a gift is, and the 1,800 coins at the very end, stand in the table, not in the note. **Anybody can forge that note in their own browser**; it brings them each thing once, which was judged acceptable. A new piece: an entry in `clothes/data.js` (`prize: true`, like `st_belt`) or an `earned` option in `decor/data.js`; until it exists the gift waits. So far only the belt exists. An app that doesn't know a piece draws her usual one. The gifts arrive on a page with the switch on.
 
 ## The app
 Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
 
 ## Tests
-`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhands,storymoves,storygifts`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+
+## Credits
+Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They go into the chapter's `credits: ["…"]`, shown at the end of its last page; the exact lines are in `places/CREDITS.md`.
 
 ## Not there yet
-Recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, a place in the save code.
+Changing who she is in the middle of a chapter (script, scenes 10 and 11), things that stay put from one scene to the next, recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, the story's place in the 💾 code.

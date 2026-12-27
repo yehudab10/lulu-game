@@ -159,6 +159,11 @@ function accParts(p) {
         out.armL.push(part(box(0.1, 0.2, 0.25), c, { x: 0.07, y: -0.6, z: 0.02 }));
         out.armL.push(part(tor(0.06, 0.012, Math.PI, 5, 10), shade(c, 0.7), { x: 0.07, y: -0.5, z: 0.02, ry: Math.PI / 2 }));
         out.armL.push(part(box(0.02, 0.03, 0.06), "#C9A227", { x: 0.123, y: -0.56, z: 0.02 }));
+    } else if (p.shape === "wovenbelt") {          // (three woven bands, tied at the side, two ends hanging)
+        const lo = lift(c, 0.42);
+        for (const [y, k] of [[1.0, c], [0.98, lo], [0.96, c]]) out.body.push(part(tor(0.212, 0.0125, Math.PI * 2, 5, 26), k, { y, rx: Math.PI / 2, sy: 0.8 }));
+        out.body.push(part(sph(0.026, 10, 8), c, { x: 0.105, y: 0.98, z: 0.158 }));
+        for (const [x, l, r] of [[0.09, 0.2, 0.06], [0.125, 0.165, -0.1]]) { out.body.push(part(box(0.026, l, 0.01), c, { x, y: 0.965 - l / 2, z: 0.178, rz: r, rx: -0.12 })); out.body.push(part(box(0.028, 0.016, 0.012), lo, { x: x + r * 0.08, y: 0.965 - l, z: 0.19, rz: r, rx: -0.12 })); }
     } else if (p.shape === "coffee") {
         out.armR.push(part(cyl(0.042, 0.034, 0.15, 12), c, { x: -0.05, y: -0.47, z: 0.08 }));
         out.armR.push(part(cyl(0.046, 0.046, 0.018, 12), "#F5F5F5", { x: -0.05, y: -0.388, z: 0.08 }));

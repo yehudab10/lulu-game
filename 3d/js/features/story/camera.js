@@ -9,12 +9,12 @@ export function makeCamera() {
         behind(h) { yaw = h; pitch = 0.16; snap = true; },
         /** shot: { from: [x, y, z], at: () => [x, y, z], fov, to: [x, y, z] (it glides there), secs } | null = free */
         hold(shot, s = 0) { held = shot; e0.copy(eye); a0.copy(aim); f0 = fov; k = s > 0 ? 0 : 1; secs = s || 1; if (held) held.t = 0; else if (!s) snap = true; },
-        update(dt, her, look, boxes, low, upright) {
+        update(dt, her, look, boxes, low, upright, ground = () => 0) {
             idle = look.x || look.y ? 0 : idle + dt; yaw = wrap(yaw - look.x); pitch = Math.max(-0.35, Math.min(0.9, pitch + look.y)); let want = 50;
             if (held) { held.t += dt; E.set(...held.from); if (held.to) { const q = Math.min(1, held.t / (held.secs || 8)); E.lerp(A.set(...held.to), q * q * (3 - 2 * q)); } A.set(...held.at()); want = held.fov || 50; }
             else {
-                if (her.speed > 0.4 && idle > 2.2) yaw = wrap(yaw + wrap(her.face - yaw) * Math.min(1, dt * 0.9)); const y = low ? 0.95 : 1.42; A.set(her.x, y, her.z); const full = upright ? 3.9 : 3.3, c = Math.cos(pitch); E.set(her.x - Math.sin(yaw) * full * c, y + 0.25 + Math.sin(pitch) * full, her.z - Math.cos(yaw) * full * c);
-                const free = clear(boxes, [A.x, A.y, A.z], [E.x, E.y, E.z], 0, 0.16) * full, d = Math.max(0.75, free < full ? free - 0.05 : full); dist = snap || d < dist ? d : dist + (d - dist) * Math.min(1, dt * 2.5); E.sub(A).multiplyScalar(dist / full).add(A); if (E.y < 0.25) E.y = 0.25;
+                if (her.speed > 0.4 && idle > 2.2) yaw = wrap(yaw + wrap(her.face - yaw) * Math.min(1, dt * 0.9)); const y = her.y + (low ? 0.95 : 1.42); A.set(her.x, y, her.z); const full = upright ? 3.9 : 3.3, c = Math.cos(pitch); E.set(her.x - Math.sin(yaw) * full * c, y + 0.25 + Math.sin(pitch) * full, her.z - Math.cos(yaw) * full * c);
+                const free = clear(boxes, [A.x, A.y, A.z], [E.x, E.y, E.z], 0, 0.16) * full, d = Math.max(0.75, free < full ? free - 0.05 : full); dist = snap || d < dist ? d : dist + (d - dist) * Math.min(1, dt * 2.5); E.sub(A).multiplyScalar(dist / full).add(A); const g = ground(E.x, E.z, her.y) + 0.25; if (E.y < g) E.y = g;
             }
             if (k < 1) { k = Math.min(1, k + dt / secs); const q = k * k * (3 - 2 * k); E.lerpVectors(e0, E, q); A.lerpVectors(a0, A, q); fov = f0 + (want - f0) * q; } else fov = want;
             const e = snap || held || k < 1 ? 1 : 1 - Math.exp(-dt * 14); eye.lerp(E, e); aim.lerp(A, e); snap = false; cam.position.copy(eye); cam.lookAt(aim);

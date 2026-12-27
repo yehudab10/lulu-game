@@ -118,6 +118,9 @@ PIECES.push({ id: "il_puffer", slot: "outer", shape: "puffer", shop: "prize", pr
     line: "White. Clean. A pen in the pocket. Nobody has ever asked a white coat a question." },
 { id: "il_frames", slot: "acc", shape: "shades", shop: "prize", prize: true, price: 0, color: "#6D4C41", brand: "Zerach Optics", name: "Zerach's frames", icon: "👓",
     line: "No lenses. Perfect eyes. She just likes the attention. See you soon." });
+// hers from her family, never sold (Story Mode, after a chapter: 3d/docs/story/BRIEF.md). No jokes about these
+PIECES.push({ id: "st_belt", slot: "acc", shape: "wovenbelt", shop: "prize", prize: true, price: 0, color: "#7A4B32", brand: "From home", name: "A woven belt", icon: "🧵",
+    line: "Ima has the other one. It ties twice around." });
 // 🕹️ earned with tickets at Dovid & Bubbe's prize counter (features/arcade) — `prize`: not on any shop's rack, never for coins
 
 PIECES.push(

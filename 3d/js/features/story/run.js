@@ -1,11 +1,13 @@
 // features/story/run.js — plays a chapter's script (plain data; the words are listed in check.js › VERBS) on the stage. Every wait is on the stage's own clock and dies with the map.
 import { talk } from "./talk.js";
 import { sound } from "./sound.js";
+import { hold } from "./hold.js";
+import { makeMoves } from "./moves.js";
 import { sees, RAD } from "./solids.js";
 const NEAR = 1.1, HELP = 30;            // (m: "she's there" · s without getting anywhere: the hand offers to take her)
 
 export function makeRun(G) {
-    const script = G.chapter.script, facts = G.facts, name = id => (id === "her" ? (script.her || {}).name || "" : (script.cast[id] || {}).name || ""), thingName = id => script.things[id].name, holds = c => Object.entries(c).every(([k, v]) => (facts[k] ?? 0) === (v === true ? 1 : v === false ? 0 : v)), setAll = o => { for (const [k, v] of Object.entries(o || {})) facts[k] = v === true ? 1 : v === false ? 0 : v; };
+    const script = G.chapter.script, facts = G.facts, name = id => (id === "her" ? (script.her || {}).name || "" : (script.cast[id] || {}).name || ""), thingName = id => script.things[id].name, holds = c => Object.entries(c).every(([k, v]) => { const f = facts[k] ?? 0; return Array.isArray(v) ? f >= v[0] && f <= v[1] : f === (v === true ? 1 : v === false ? 0 : v); }), setAll = o => { for (const [k, v] of Object.entries(o || {})) facts[k] = v === true ? 1 : v === false ? 0 : v; };
     const TO = Symbol("to"), go = scene => ({ [TO]: scene });
     /** She walks somewhere herself: the goal is written, a small ring shows where. Going nowhere for a while = the hand offers to take her there (nobody is stuck because of a thumb). */
     async function reach(spot, say, near = NEAR) {
@@ -29,17 +31,23 @@ export function makeRun(G) {
         for (const w of by) (async () => { for (const s of w.d.path || []) { await G.stroll(w.f, s, w.d.speed || 1.1); await G.sleep(w.d.look ?? 1.2); } w.done = true; })().catch(() => { });
         await G.until(dt => {
             t += dt; const near = spots.findIndex(p => Math.hypot(p[0] - G.her.x, p[1] - G.her.z) < 1); if (inn < 0 && near >= 0) G.offer("use", "Hide", () => { inn = near; G.walk(false); G.her.put(spots[near][0], spots[near][1], G.her.face); G.her.pose("crouch"); talk.goal(""); }); else if (inn >= 0 && t > 1) G.offer("use", "Come out", () => { inn = -1; G.walk(true); G.her.pose(null); }); else G.unoffer("use");
-            let s = 0; for (const w of by) { const q = Math.hypot(G.her.x - w.f.x, G.her.z - w.f.z); s = Math.max(s, inn >= 0 ? (q < 0.8 ? 0.5 : 0) : sees(G.solids, w.d, w.f.x, w.f.z, w.f.h, G.her.x, G.her.z, false)); if (s > 0.2 && q < w.d.see) w.f.p.look(G.her.x, 1.4, G.her.z); else w.f.p.look(null); }
+            let s = 0; for (const w of by) { const q = Math.hypot(G.her.x - w.f.x, G.her.z - w.f.z); s = Math.max(s, inn >= 0 ? (q < 0.8 ? 0.5 : 0) : sees(G.solids, w.d, w.f.x, w.f.z, w.f.h, G.her.x, G.her.z, false, w.f.y, G.her.y)); if (s > 0.2 && q < w.d.see) w.f.p.look(G.her.x, G.her.y + 1.4, G.her.z); else w.f.p.look(null); }
             sus = Math.max(0, Math.min(1, sus + (s > 0 ? (0.35 + s) * (G.set.gentle ? 0.4 : 0.8) : -0.4) * dt)); G.seen = sus; found = sus >= 1; return found || (by.length && by.every(w => w.done)) || t > (H.secs || 60);
         });
         G.seen = 0; G.unoffer("use"); talk.goal(""); G.walk(false); for (const w of by) { w.f.p.look(null); G.halt(w.f); } G.her.pose(null); return found ? b.found : b.unseen;
     }
+    const M = makeMoves(G, { script, facts, name, thingName, beats: (B, id) => beats(B, id) }); G.handBack = def => M.hand(def);
     async function beat(b, i, id) {
+        hold.release();        // (a tap that stood for "held" ends with what it was meant for)
         if (b.set && !b.choose) setAll(b.set);
         if (b.say) { const [w, t] = b.say; G.speaks(w, true); G.turnTo(w); await talk.say(name(w), t); await G.read(); G.speaks(w, false); }
         else if (b.think) { await talk.say("", b.think, true); await G.read(); }
         else if (b.note) { talk.note(b.note, b.secs || Math.max(3, b.note.length * 0.08)); await G.until(() => !talk.noteUp()); await G.sleep(0.4); }
         else if (b.choose) { if (b.who) G.speaks(b.who, false); const n = await talk.ask(b.who ? name(b.who) : "", b.ask || "", b.choose.map(c => c.t)); await G.read(); const c = b.choose[n]; facts["chose_" + b.id] = c.id || n; setAll(c.set); if (c.then) { const r = await beats(c.then, id); if (r) return r; } if (c.to) return go(c.to); }
+        else if (b.tell) { if (b.to) G.turnTo(b.to); G.speaks("her", true); facts["told_" + b.id] = await talk.tell(b.who === false ? "" : name("her"), b.tell); await G.read(); G.speaks("her", false); if (b.then) { const L = b.then[Math.min(facts["told_" + b.id], b.then.length - 1)]; if (L) return beats(L, id); } }
+        else if ("spin" in b) { b.spin === "no" ? await G.refuse(b.secs || 0) : G.spinning(b.spin); } else if (b.tremble) G.spin.tremble(b.tremble, b.secs || 6); else if (b.knots) { G.spin.knot(b.knots); await G.until(() => G.spin.felt >= b.knots && G.spin.twist <= 0); G.spin.knot(0); }
+        else if (b.lumps) { const L = G.spin.thread.slice(); if (!L.length && b.none) return beats(b.none, id); for (const x of L) if (b.lumps[x]) { const r = await beats(b.lumps[x], id); if (r) return r; } }
+        else if (b.listen) await M.listen(b); else if (b.blend) return M.blend(b, id); else if (b.bundle) await M.bundle(b); else if ("hand" in b) M.hand(b);
         else if (b.go) await reach(b.go, b.goal, b.near); else if (b.take) { const t = G.things.get(b.take); await reach(t.at, b.goal, 1.2); await use(t.at, `Take ${thingName(b.take)}`); G.take(b.take); sound.one("cloth"); facts["has_" + b.take] = 1; }
         else if (b.put) { await reach(b.at, b.goal, 1.2); await use(b.at, `Put down ${thingName(b.put)}`); G.drop(b.put, b.at); sound.one("cloth"); facts["has_" + b.put] = 0; } else if (b.pack) await pack(b);
         else if (b.walk) { const p = G.stroll(G.folk.get(b.walk) || G.her, b.to, b.speed || 1.1); if (b.wait !== false) await p; else p.catch(() => { }); } else if (b.face) { if (b.face === "her") G.her.face = G.toward(G.her, b.to); else { const f = G.folk.get(b.face); f.h = G.toward(f, b.to); } }
