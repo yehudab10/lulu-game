@@ -11,7 +11,7 @@ SKY.sun.dir = dirOf(SKY.sun.az, SKY.sun.el); SKY.earth.dir = dirOf(SKY.earth.az,
 export const BALL = 2600;
 /** Seconds, metres. hop = what a tap gives (m/s), leap = held down to the bottom (six times what the same press gives at home: 7.5 m); push = how long her knees take to get there */
 export const WALK = {
-    hop: LOW.jump, leap: 4.93, push: 0.62, quick: 0.13, air: 1.15, grip: 9, turn: 7, r: 0.36, slope: 0.62,
+    hop: LOW.jump, leap: 4.93, push: 0.50, quick: 0.13, air: 1.15, grip: 9, turn: 7, r: 0.36, slope: 0.62,
     far: GROUND.edge, turnAt: GROUND.turn, belt: 0.92,
 };
 export const L = {
