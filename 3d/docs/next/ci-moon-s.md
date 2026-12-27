@@ -96,9 +96,9 @@ Their own switch, `WORLD.moonjars`, ships **0**: `/moon/jar/config` answers "off
 3. `moonjars: 1`, deploy. Check: `/moon/jar/config` has `cfg.max` 140; one account leaves a jar, a second finds it, the first gets one row in the phone.
 4. Back out: `moonjars: 0`, deploy. The tables stay and nobody asks for them; what somebody had begun to write stays on her phone.
 
-No migration: three small tables (`moonjars`, `moonjar_reports`, `moonjar_shut`) are made the first time. At most 20,000 jars, ten of one account waiting. A visit costs 1 look, 1 open, 1 leave, 1 news; no polling.
+No migration: three small tables (`moonjars`, `moonjar_reports`, `moonjar_shut`) are made the first time. At most 20,000 jars, three of one account waiting at once. A visit costs 1 look, 1 open, 1 leave, 1 news; no polling.
 
-**Somebody was reported twice.** Their waiting notes are gone (jars and things stay) and they can put no note in. Whoever is on the Grove's staff (`GROVE_ADMINS` / QA, `apps.mjs › roleOf`) opens the Grove's review page: at the bottom, "Notes from the moon", with what was reported and what was taken out. **Let them write again** clears the two reports; **Keep it closed** leaves it and puts them at the end. A reviewer can't decide about her own notes. By hand: `POST /moon/jar/review/list { pid, sec }`, `POST /moon/jar/review/done { pid, sec, b, let: 1 | 0 }`. **Nobody is told that somebody waits**: look now and then.
+**Somebody was reported twice.** Their waiting notes are gone (jars and things stay) and they can put no note in. Whoever is on the Grove's staff (admin or QA in `grove_staff`: `apps.mjs › roleOf`) opens the Grove's review page: at the bottom, "Notes from the moon", with what was reported and what was taken out. **Let them write again** clears the two reports; **Keep it closed** leaves it and puts them at the end. A reviewer can't decide about her own notes. By hand: `POST /moon/jar/review/list { pid, sec }`, `POST /moon/jar/review/done { pid, sec, b, let: 1 | 0 }`. **Nobody is told that somebody waits**: look now and then.
 
 Which reports count: only from whoever opened that jar, one an account for each writer, from an account at least a day old, two within 14 days. A second report from a brand-new account takes the note out of the reporter's book and counts for nothing.
 

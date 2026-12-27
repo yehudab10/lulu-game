@@ -59,11 +59,14 @@ function carried() { const r = J.r, g = J.own.g, m = r.moon.me; if (!T.act) r.ac
 
 export function step(r, dt) {
     if (J.r !== r) return; J.t += dt; const m = r.moon.me, low = J.G.tier === "low"; if (!J.asked && J.t > 1.2) { J.asked = 1; J.next = 0; ask().catch(e => console.warn("[moon jars] look", e)); } own(); if (J.own && J.arm && !(T.act && T.act.jar)) carried();
-    const q = J.there; if (q && !q.held) { const d = Math.hypot(q.x - m.x, q.z - m.z); q.jar.near(d < (low ? 5 : 16)); _a.set(q.x, q.jar.g.position.y + HIGH * 0.92, q.z); J.glint.step(dt, _a, d, ctx.camera, calm()); if (!q.told && d < 17 && !T.act && U.quiet() && !m.air) { q.told = 1; U.talk(["L", one(JL.see)]); } } else if (J.glint) J.glint.g.visible = false;
-    if (J.own && !J.arm) J.own.near(Math.hypot(STAND.x - m.x, STAND.z - m.z) < (low ? 5 : 14));
+    const q = J.there; if (q && !q.held) { const d = Math.hypot(q.x - m.x, q.z - m.z); q.jar.d = d; _a.set(q.x, q.jar.g.position.y + HIGH * 0.92, q.z); J.glint.step(dt, _a, d, ctx.camera, calm()); if (!q.told && d < 17 && !T.act && U.quiet() && !m.air) { q.told = 1; U.talk(["L", one(JL.see)]); } } else if (J.glint) J.glint.g.visible = false;
+    if (J.own) J.own.d = J.arm || (T.act && T.act.jar) ? -1 : Math.hypot(STAND.x - m.x, STAND.z - m.z);
     // (hers from other times: the nearest is drawn, or two, the others are lids somewhere in the dust)
-    if (J.out.length) { for (const j of J.out) j.d = Math.hypot(j.g.position.x - m.x, j.g.position.z - m.z); J.out.sort((a, b) => a.d - b.d); J.out.forEach((j, i) => { j.g.visible = i < (J.G.tier === "high" ? 2 : 1) && j.d < 40; j.near(!low && j.d < 6); }); }
+    if (J.out.length) { for (const j of J.out) j.d = Math.hypot(j.g.position.x - m.x, j.g.position.z - m.z); J.out.sort((a, b) => a.d - b.d); J.out.forEach((j, i) => { j.g.visible = i < (J.G.tier === "high" ? 2 : 1) && j.d < 40; }); }
+    // (glass and label only on the nearest, two of them on HIGH: that's two draws each)
+    let k = J.G.tier === "high" ? 2 : 1; if (q && q.held) k--; NEAR.length = 0; if (q && !q.held) NEAR.push(q.jar); if (J.own) NEAR.push(J.own); for (const j of J.out) if (j.g.visible) NEAR.push(j); NEAR.sort((a, b) => a.d - b.d); for (const j of NEAR) j.near(j.d < (low ? 5 : 16) && k-- > 0);
 }
+const NEAR = [];
 /** One word at a time, as everything there */
 export function words(r, d) {
     const q = J.there, m = r.moon.me; if (q && !q.held && d(q) < 1.45) return [JL.open, () => { T.act = new Open(r, q); }];
