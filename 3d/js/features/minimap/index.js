@@ -52,12 +52,12 @@ css("minimap", `
 #minimap.right .mm-x { right: auto; left: -3px; }
 #minimap .mm-x::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
 #minimap .mm-x i { width: 12px; height: 3.4px; border-radius: 2px; background: currentColor; }
-#minimap .mm-open { width: 44px; height: 44px; left: 0; top: 0; opacity: 0; transform: scale(.4); transition: transform .24s cubic-bezier(.2, .9, .25, 1.15), opacity .15s ease; }
+#minimap .mm-open { width: 44px; height: 44px; left: 0; top: 0; opacity: 0; visibility: hidden; transform: scale(.4); transition: transform .24s cubic-bezier(.2, .9, .25, 1.15), opacity .15s ease, visibility 0s linear .24s; }
 #minimap .mm-open .ic { width: 27px; height: 27px; }
 #minimap.on:not(.fold) .mm-x, #minimap.on.fold .mm-open { pointer-events: auto; }
 #minimap.fold .mm-face { transform: scale(.25); opacity: 0; pointer-events: none; }
-#minimap.fold .mm-x { opacity: 0; }
-#minimap.fold .mm-open { opacity: 1; transform: none; }
+#minimap.fold .mm-x { opacity: 0; visibility: hidden; } #minimap.fold .mm-face { visibility: hidden; transition: transform .26s ease, opacity .18s ease, visibility 0s linear .26s; }
+#minimap.on.fold .mm-open { opacity: 1; visibility: visible; transform: none; transition: transform .24s cubic-bezier(.2, .9, .25, 1.15), opacity .15s ease; }
 #minimap .mm-open:active, #minimap .mm-x:active { filter: brightness(.92); }
 #minimap .mm-key { position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); font: 700 10px var(--font, sans-serif); color: #fff; background: rgba(20, 8, 26, .55); padding: 1px 6px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
 body.dev-touch #minimap .mm-key, #minimap:not(.fold) .mm-key { display: none; }
@@ -71,11 +71,11 @@ const mk = (tag, cls, parent) => { const e = document.createElement(tag); e.clas
 function build() {
     if (M.el) return;
     const e = M.el = document.createElement("div"); e.id = "minimap";
-    M.face = mk("button", "mm-face", e); M.face.type = "button"; M.face.setAttribute("aria-label", "Open the Map"); M.face.tabIndex = -1;
+    M.face = mk("button", "mm-face", e); M.face.id = "mmFace"; M.face.type = "button"; M.face.setAttribute("aria-label", "Open the Map"); M.face.tabIndex = -1;
     for (let i = 0; i < 2; i++) { const c = mk("canvas", "mm-ground", M.face); c.width = c.height = 1; M.tiles.push({ c, g: c.getContext("2d", { alpha: false }), k: 0, S: 0, cx: 0, cz: 0, ok: false }); }
     M.dots = mk("canvas", "mm-dots", M.face); M.dg = M.dots.getContext("2d");
-    const x = mk("button", "mm-x", e); x.type = "button"; x.innerHTML = "<i></i>"; x.setAttribute("aria-label", "Make the map small"); x.tabIndex = -1;
-    M.fold = mk("button", "mm-open", e); M.fold.type = "button"; M.fold.innerHTML = icon("map") + `<span class="mm-key"></span>`; M.fold.setAttribute("aria-label", "Show the map"); M.fold.tabIndex = -1;
+    const x = mk("button", "mm-x", e); x.id = "mmFold"; x.type = "button"; x.innerHTML = "<i></i>"; x.setAttribute("aria-label", "Make the map small"); x.tabIndex = -1;
+    M.fold = mk("button", "mm-open", e); M.fold.id = "mmOpen"; M.fold.type = "button"; M.fold.innerHTML = icon("map") + `<span class="mm-key"></span>`; M.fold.setAttribute("aria-label", "Show the map"); M.fold.tabIndex = -1;
     M.face.addEventListener("click", ev => { ev.stopPropagation(); if (ctx.phone && ctx.phone.openPhone) ctx.phone.openPhone("lapmap"); });
     x.addEventListener("click", ev => { ev.stopPropagation(); toggle(false); });
     M.fold.addEventListener("click", ev => { ev.stopPropagation(); if (isOn()) { if (ctx.phone && ctx.phone.openPhone) ctx.phone.openPhone("lapmap"); } else toggle(true); });          // (no room for it on this screen just now: the big one)
