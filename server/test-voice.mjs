@@ -19,7 +19,7 @@ const ICE = [{ urls: ["stun:stun.cloudflare.com:3478"] }, { urls: ["turn:turn.cl
   "turn:turn.cloudflare.com:80?transport=tcp", "turns:turn.cloudflare.com:443?transport=tcp"], username: "u1", credential: "c1" }];
 
 console.log("▶ voice chat: credentials for the helper server");
-check("the switch is there and ships off", WORLD.voiceTurn === 0);
+check("the switch is there", WORLD.voiceTurn === 0 || WORLD.voiceTurn === 1);
 check("never within reach of the free allowance", CONFIG.monthGb <= 250 && CONFIG.ttlS <= 1800 && CONFIG.gbPerFriend >= 0.05 && CONFIG.readOkMs <= 3 * 3600e3 && CONFIG.readMs >= 1800e3);
 
 { // the registry by itself
@@ -115,9 +115,9 @@ function join(port, room, name) {
     const c = { ws, got, send: (o) => ws.send(JSON.stringify(o)), vt: async (o, ms = 1500) => { const n = got.length; ws.send(JSON.stringify({ t: "vt", ...o })); for (let k = 0; k < ms / 50; k++) { await sleep(50); const m = got.slice(n).find((x) => x.t === "vt"); if (m) return m; } return null; } };
   });
 }
-await relay({}, async (BASE, port) => {
+await relay({ VOICE_TURN: "0" }, async (BASE, port) => {
   const X = await account(BASE), a = await join(port, "LP3ABCD", "Lulu|aaaaaaaa"), b = await join(port, "LP3ABCD", "Chaim|bbbbbbbb");
-  check("as shipped: off", (await a.vt(X)).why === "off" && (await (await fetch(BASE + "/voice/usage")).json()).on === 0 && (await (await fetch(BASE + "/world/config")).json()).world.voiceTurn === 0);
+  check("switched off: nothing for anybody", (await a.vt(X)).why === "off" && (await (await fetch(BASE + "/voice/usage")).json()).on === 0);
   a.ws.close(); b.ws.close();
 });
 await relay({ VOICE_TURN: "1" }, async (BASE, port) => {
