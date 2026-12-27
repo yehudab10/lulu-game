@@ -438,7 +438,7 @@ function handleNotes(req, res, pathname) {
 }
 const N_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-frame-options": "DENY" };
 // --- 🎙️ voice chat's helper-server credentials (voice.mjs, ci/voice) --------------------------------------------------
-// Dev / test only: VOICE_TURN=1 switches it on. There is no key here and Cloudflare is never asked: VOICE_ICE='[…]' is what "Cloudflare" answers
+// Dev / test only: VOICE_TURN=1 / 0 sets the switch (without it: world.mjs › WORLD.voiceTurn). There is no key here and Cloudflare is never asked: VOICE_ICE='[…]' is what "Cloudflare" answers
 // (default: a made-up turn.cloudflare.com entry), VOICE_ICE=down = it refuses. VOICE_REAL_GB=250 / down = what its analytics say. VOICE_CFG='{"perPlayerDay":2}' changes the numbers.
 let voiceP = null;
 function voiceReg() {
@@ -638,7 +638,7 @@ function handleFarmPens(req, res, pathname) {
   req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
 }
 // --- 🌙 one moon (moon.mjs — the SAME code the worker runs, on node:sqlite) ---------------------------------------------
-// Dev / test only: MOON=1 switches it on, also in this relay's /world/config (production: world.mjs › WORLD.moon, 0 until it's deployed);
+// Dev / test only: MOON=1 / 0 sets the switch, also in this relay's /world/config (without it, and in production: world.mjs › WORLD.moon);
 // MOON_CFG='{"putGapMs":0}' changes the knobs; the clock is the accounts' (/acct/_clock). The production worker has none of these.
 let moonP = null, moonNow = null;
 function moonReg() {
@@ -652,7 +652,7 @@ function moonReg() {
   }));
   return moonP;
 }
-if (process.env.MOON) import("./world.mjs").then((w) => { w.WORLD.moon = process.env.MOON === "1" ? 1 : 0; });
+if (process.env.MOON != null) import("./world.mjs").then((w) => { w.WORLD.moon = process.env.MOON === "1" ? 1 : 0; });
 function handleMoon(req, res, pathname) {
   if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
   const qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);
