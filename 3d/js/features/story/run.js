@@ -1,5 +1,7 @@
 // features/story/run.js — plays a chapter's script (plain data; the words are listed in check.js › VERBS) on the stage. Every wait is on the stage's own clock and dies with the map.
 import { lineId } from "./check.js";
+import { makeTug } from "./pet.js";
+import { makeDrill } from "./drill.js";
 import { talk } from "./talk.js";
 import { sound } from "./sound.js";
 import { hold } from "./hold.js";
@@ -40,7 +42,7 @@ export function makeRun(G) {
     }
     /** A handful of things to do in any order: { tasks: [{ at, t, id, then }], goal, idle }. After `idle` seconds without one the next is done around her (nobody has to). */
     async function tasks(b, id) {
-        const left = [...b.tasks]; let first = true, turn = -1; while (left.length) { let t = 0, pick = null; talk.goal(first ? b.goal || "" : ""); G.walk(true);
+        const left = [...b.tasks]; let first = true, turn = -1; while (left.length) { let t = 0, pick = null; talk.goal(first ? b.goal || "" : ""); G.walk(true, true);
             await G.until(dt => { t += dt; if (t > 5) { const n = Math.floor((t - 5) / 2.6), seen = left.filter(k => k.see && G.inView(k.see)), L = seen.length ? seen : left.filter(k => k.see); if (n !== turn && L.length) { turn = n; const k = L[n % L.length]; G.stir = k.id; G.glint = k.see; if (k.nudge) sound.one(k.nudge, 0.22); } } const near = left.map(k => { const p = G.at(k.at); return { k, q: Math.hypot(G.her.x - p[0], G.her.z - p[1]) }; }).filter(n => n.q < (n.k.near || 1.2)).sort((p, q) => p.q - q.q)[0]; if (near) G.offer("use", near.k.t, () => { pick = near.k; }); else G.unoffer("use"); if (t > (b.idle || 40) && !talk.open) pick = pick || left[0]; return !!pick; });
             first = false; turn = -1; G.stir = G.glint = null; G.unoffer("use"); G.walk(false); talk.goal(""); left.splice(left.indexOf(pick), 1); facts["did_" + pick.id] = 1; const r = await beats(pick.then || [], id); if (r) return r; } return null;
     }
@@ -53,13 +55,25 @@ export function makeRun(G) {
     async function turnNear(b, id) {
         const N = G.closeUp(b.near); if (!N) return null; let t = 0; await G.until(dt => (t += dt) > 15 || N.ready || !!N.err); if (!N.ready) return null; await G.fade(1, 0.5); N.show(); const w = N.way; let there = false; w.on = (what, how) => { if (what === "tk") sound.one("tk", 0.25 + 0.6 * how); else if (what === "falls") sound.one("tk", 0.7); else if (what === "there") there = true; }; G.fade(0, 0.7).catch(() => { });
         for (let n = 0; n < b.each.length; n++) {
-            let idle = 0, was = false; await G.until(dt => { idle += dt; if (idle > 20 && !n) G.offer("use", b.t || "Turn it", null); const go = was && !hold.down || idle > (n ? 14 : 28); was = hold.down; return go; }); G.unoffer("use"); w.nudge(); facts.turns = n + 1; const last = n === b.each.length - 1; if (last) hold.release(); let down = hold.down, long = 0;
+            let idle = 0, was = false; await G.until(dt => { idle += dt; if (idle > 6.5 && !n) G.offer("use", b.t || "Turn it", null); const go = was && !hold.down || idle > (n ? 14 : 28); was = hold.down; return go; }); G.unoffer("use"); w.nudge(); facts.turns = n + 1; const last = n === b.each.length - 1; if (last) hold.release(); let down = hold.down, long = 0;
             await G.until(dt => { long += dt; if (last && down && !hold.down) w.spin(); down = hold.down; return last ? there || long > 25 : w.state === "lies"; }); const r = await beats(b.each[n], id); if (r) return r;
         }
         w.down(); sound.one("cloth", 0.4); return DONE;
     }
     const DONE = {}; async function lift() { const N = G.closeNow(), w = N && N.on && N.way; if (!w) return; let t = 0, was = false; await G.until(dt => { t += dt; const go = was && !hold.down || t > 6; was = hold.down; return go; }); w.lift(); t = 0; await G.until(dt => (t += dt) > 0.9); }
-    async function turn(b, id) { if (b.near) { const r = await turnNear(b, id); if (r === DONE) return null; if (r) return r; } const o = G.things.get(b.turn).obj, y = o.position.y; let w = 0, a = 0; for (let n = 0; n < b.each.length; n++) { let idle = 0, was = false; await G.until(dt => { idle += dt; if (idle > 20 && !n) G.offer("use", b.t || "Turn it", null); const go = was && !hold.down || idle > (n ? 14 : 28); was = hold.down; return go; }); G.unoffer("use"); w = 1; const run = 1.6 + n * 1.1; sound.one("step", 0.35); facts.turns = n + 1; await G.until(dt => { w -= dt / run; a += dt * (6 + 26 * Math.max(0, w)); o.rotation.set(0, a, (1 - Math.max(0, w)) ** 2 * 0.5 * Math.sin(a * 0.7)); o.position.y = y; return n === b.each.length - 1 ? w < 0.35 : w <= 0; }); if (n < b.each.length - 1) { o.rotation.z = 1.2; sound.one("step", 0.5); } const r = await beats(b.each[n], id); if (r) return r; } return null; }
+    async function turn(b, id) { if (b.near) { const r = await turnNear(b, id); if (r === DONE) return null; if (r) return r; } const o = G.things.get(b.turn).obj, y = o.position.y; let w = 0, a = 0; for (let n = 0; n < b.each.length; n++) { let idle = 0, was = false; await G.until(dt => { idle += dt; if (idle > 6.5 && !n) G.offer("use", b.t || "Turn it", null); const go = was && !hold.down || idle > (n ? 14 : 28); was = hold.down; return go; }); G.unoffer("use"); w = 1; const run = 1.6 + n * 1.1; sound.one("step", 0.35); facts.turns = n + 1; await G.until(dt => { w -= dt / run; a += dt * (6 + 26 * Math.max(0, w)); o.rotation.set(0, a, (1 - Math.max(0, w)) ** 2 * 0.5 * Math.sin(a * 0.7)); o.position.y = y; return n === b.each.length - 1 ? w < 0.35 : w <= 0; }); if (n < b.each.length - 1) { o.rotation.z = 1.2; sound.one("step", 0.5); } const r = await beats(b.each[n], id); if (r) return r; } return null; }
+    /** { tug: thing, from: who, idle, alone: [beats when he got bored] }: the thing is in his mouth, her hand is on it. */
+    async function tug(b, id) {
+        const f = G.folk.get(b.from), T = makeTug({ idle: b.idle || 10 }), x0 = f.x, z0 = f.z; f.p.bite(G.things.get(b.tug).obj); f.pose("pull"); let shown = 0;
+        await G.until(dt => { shown += dt; if (shown > 3) G.offer("use", b.t || "Hold on", null); const out = T.step(dt, hold.down); f.p.pull(T.k, T.slip); f.x = x0 - Math.sin(f.h) * 0.16 * T.k; f.z = z0 - Math.cos(f.h) * 0.16 * T.k; f.p.obj.position.set(f.x, G.y(f.x, f.z, f.y), f.z); return out; });
+        G.unoffer("use"); f.p.bite(null); f.p.pull(0, 0); f.pose("stand"); G.drop(b.tug, [+(f.x + Math.sin(f.h) * 0.42).toFixed(2), +(f.z + Math.cos(f.h) * 0.42).toFixed(2), 0, 0.02]); sound.one("tk", 0.8); facts["alone_" + b.tug] = T.alone ? 1 : 0; return T.alone && b.alone ? beats(b.alone, id) : null;
+    }
+    /** { drill: thing, slip: [what is heard when the hand slips] } */
+    async function drill(b, id) {
+        const o = G.things.get(b.drill).obj, D = makeDrill({ gentle: () => G.set.gentle, own: () => G.set.spins, feel: (k, how) => { if (k === "stroke") sound.one(how === "squeak" ? "squeak" : "rasp", how === "even" ? 0.5 : 0.35); else if (k === "slip") { sound.one("tk", 1); G.shake(0.5); } } }); let shown = 0, cry = false; G.drilling = D;
+        const run = () => G.until(dt => { shown += dt; if (shown > 4 && D.strokes < 3) G.offer("use", b.t || "Hold, and let go", null); else G.unoffer("use"); const end = D.step(dt, hold.down); o.userData.show(D, dt); return end || (D.stop && !cry); });
+        await run(); if (D.stop) { cry = true; G.unoffer("use"); if (b.slip) { const r = await beats(b.slip, id); if (r) return r; } D.go(); hold.release(); await run(); } G.unoffer("use"); G.drilling = null; facts.hole = 1; sound.one("tk", 0.6);
+    }
     const M = makeMoves(G, { script, facts, name, thingName, beats: (B, id) => beats(B, id) }); G.handBack = def => M.hand(def);
     async function beat(b, i, id) {
         hold.release();        // (a tap that stood for "held" ends with what it was meant for)
@@ -73,7 +87,7 @@ export function makeRun(G) {
         else if ("spin" in b) { b.spin === "no" ? await G.refuse(b.secs || 0) : G.spinning(b.spin); } else if (b.tremble) G.spin.tremble(b.tremble, b.secs || 6); else if (b.knots) { G.spin.knot(b.knots); await G.until(() => G.spin.felt >= b.knots && G.spin.twist <= 0); G.spin.knot(0); }
         else if (b.lumps) { const L = G.spin.thread.slice(); if (!L.length && b.none) return beats(b.none, id); for (const x of L) if (b.lumps[x]) { const r = await beats(b.lumps[x], id); if (r) return r; } }
         else if (b.listen) await M.listen(b); else if (b.blend) return M.blend(b, id); else if (b.bundle) await M.bundle(b); else if ("hand" in b) M.hand(b);
-        else if (b.tasks) return tasks(b, id); else if (b.pull) await pull(b); else if (b.roll) await roll(b); else if (b.turn) return turn(b, id); else if (b.lift) await lift(); else if (b.noise) for (const [k, v] of Object.entries(b.noise)) G.noise(k, v); else if (b.drop) G.drop(b.drop, b.at); else if (b.hidden) G.binThing(b.hidden); else if (b.become) G.become(b.become, b.was); else if (b.led) await M.led(b);
+        else if (b.tasks) return tasks(b, id); else if (b.pull) await pull(b); else if (b.roll) await roll(b); else if (b.turn) return turn(b, id); else if (b.lift) await lift(); else if ("pet" in b) G.petting(b.pet, b); else if (b.tug) return tug(b, id); else if (b.drill) await drill(b, id); else if (b.noise) for (const [k, v] of Object.entries(b.noise)) G.noise(k, v); else if (b.drop) G.drop(b.drop, b.at); else if (b.hidden) G.binThing(b.hidden); else if (b.become) G.become(b.become, b.was); else if (b.led) await M.led(b);
         else if (b.go) await reach(b.go, b.goal, b.near, b.auto); else if (b.take) { const t = G.things.get(b.take); await reach(t.at, b.goal, 1.2); await use(t.at, `Take ${thingName(b.take)}`); G.take(b.take); sound.one("cloth"); facts["has_" + b.take] = 1; }
         else if (b.put) { await reach(b.at, b.goal, 1.2); await use(b.at, `Put down ${thingName(b.put)}`); G.drop(b.put, b.at); sound.one("cloth"); facts["has_" + b.put] = 0; } else if (b.pack) await pack(b);
         else if (b.walk) { const p = G.stroll(G.folk.get(b.walk) || G.her, b.to, b.speed || 1.1); if (b.wait !== false) await p; else p.catch(() => { }); } else if (b.face) { if (b.face === "her") G.her.face = G.toward(G.her, b.to); else { const f = G.folk.get(b.face); f.h = G.toward(f, b.to); } }

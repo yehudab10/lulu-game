@@ -2,6 +2,7 @@
 export const START = "home";
 export const MAPS = {
     home: () => import("./home/chapter.js"),            // her house in Midwood: the way in (the script's; gray until then)
+    egypt: () => import("./egypt/chapter.js"),          // chapter 1, being built: gray rooms, the script's words
     graya: () => import("./graya/chapter.js"),          // gray test chapter A: every verb, living documentation
     grayb: () => import("./grayb/chapter.js"),          // gray test chapter B: many maps, a held camera, a crowd
     segovia: () => import("./segovia/chapter.js"),      // the measures of chapter 3, gray, to walk through: no story
