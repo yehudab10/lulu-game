@@ -1,0 +1,13 @@
+// how the sun's shadow is READ and DRAWN, taken apart: set("before" | "tap4" | "chip1" | "chip4" | "chip5"), still(true) = the shadow picture isn't drawn again
+import * as THREE from "three";
+const C = THREE.ShaderChunk, WAS = C.shadowmap_pars_fragment, G = () => window.__lulu3d; let kept = null, wrapped = null, way = "before";
+const HEAD = "shadowCoord", BODY = { chip1: "texture( m, q.xyz )", chip4: "( texture( m, vec3( q.xy + e * vec2( -.5, -.5 ), q.z ) ) + texture( m, vec3( q.xy + e * vec2( .5, -.5 ), q.z ) ) + texture( m, vec3( q.xy + e * vec2( -.5, .5 ), q.z ) ) + texture( m, vec3( q.xy + e * .5, q.z ) ) ) * .25",
+    chip5: "( texture( m, q.xyz ) * 2. + texture( m, vec3( q.xy + e * vec2( .4, 1. ), q.z ) ) + texture( m, vec3( q.xy + e * vec2( -1., .4 ), q.z ) ) + texture( m, vec3( q.xy + e * vec2( -.4, -1. ), q.z ) ) + texture( m, vec3( q.xy + e * vec2( 1., -.4 ), q.z ) ) ) / 6." };
+const chunk = w => w === "before" ? WAS : WAS.replace("uniform sampler2D directionalShadowMap[", "uniform highp sampler2DShadow directionalShadowMap[").replace("float getShadow( sampler2D", `float getShadow( highp sampler2DShadow m, vec2 size, float k, float bias, float radius, vec4 q ) { q.xyz /= q.w; q.z += bias; if ( q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1. || q.z > 1. ) return 1.; vec2 e = 1. / size; return mix( 1., ${BODY[w]}, k ); }\n\tfloat getShadow( sampler2D`);
+export function set(w) {
+    const { ctx, renderer: R } = G(), S = ctx.lights.sun, n = S.shadow.mapSize.x; way = w; C.shadowmap_pars_fragment = chunk(w);
+    if (!wrapped) { const d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; const rt = new THREE.WebGLRenderTarget(n, n, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); rt.depthTexture = d; wrapped = { rt, view: { texture: d, width: n, height: n, dispose() {} } }; const go = R.shadowMap.render; R.shadowMap.render = function (l, s, c) { if (way === "before") return go.call(this, l, s, c); S.shadow.map = wrapped.rt; try { return go.call(this, l, s, c); } finally { S.shadow.map = wrapped.view; } }; }
+    if (w === "before") { if (kept) S.shadow.map = kept; } else { if (S.shadow.map !== wrapped.view) kept = S.shadow.map; S.shadow.map = wrapped.view; }
+    ctx.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) { if (m.isShaderMaterial) continue; m.defines = { ...m.defines }; delete m.defines.READ; if (w !== "before") m.defines.READ = w; m.needsUpdate = true; } });
+}
+export const still = on => { G().renderer.shadowMap.autoUpdate = !on; };
