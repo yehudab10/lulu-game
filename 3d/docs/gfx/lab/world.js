@@ -25,7 +25,7 @@ const TAPS = `float getShadow( sampler2D shadowMap, vec2 size, float shadowInten
     return 1. - texture2D( shadowMap, q.xy ).r * .92 * smoothstep( .0, .07, e ) * smoothstep( .9, .4, q.z ); }
 	float notUsed( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {`;
 const G = () => window.__lulu3d, state = { on: [], keep: null, moved: [], last: null, crown: [] };
-const each = f => G().ctx.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) f(m, o); });
+const world = () => { const c = G().ctx; return c.view && c.view.scene || c.scene; }, each = f => world().traverse(o => { if (o.material) for (const m of [].concat(o.material)) f(m, o); });
 // ── crowns, walls ──
 export function crowns(on) {
     if (!on) { for (const [a, old] of state.crown) { a.array.set(old); a.needsUpdate = true; } state.crown = []; return 0; }
@@ -43,21 +43,40 @@ export function crowns(on) {
 const BOX = 48, LOW_SUN = .22, MOVES = /car|lulu|npc|person|traffic|crowd|bike|coin|skin|pigeon|horizon|cloud/i, FLAT = /ground|road|street|walk|mark|sky/i;
 const sq = { rt: null, cam: null, mat: null };
 function tools() {
-    if (sq.rt) return sq; sq.rt = new THREE.WebGLRenderTarget(1024, 1024, { format: THREE.RedFormat, type: THREE.UnsignedByteType, samples: 4, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); sq.cam = new THREE.OrthographicCamera(-BOX - 40, BOX + 40, BOX + 40, -BOX - 40, 1, 400); sq.cam.layers.set(7);      // (this camera only decides what is left out; where things land is the shader's)
+    if (sq.rt) return sq; sq.rt = new THREE.WebGLRenderTarget(1024, 1024, { format: THREE.RedFormat, type: THREE.UnsignedByteType, samples: 4, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); sq.cam = new THREE.OrthographicCamera(-BOX - 40, BOX + 40, BOX + 40, -BOX - 40, 1, 400);      // (this camera only decides what is left out; where things land is the shader's)
     sq.mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false, uniforms: { c: { value: new THREE.Vector3() }, l: { value: new THREE.Vector3() } }, vertexShader: `uniform vec3 c, l; varying float h; void main() { vec4 p = vec4( position, 1. );
 #ifdef USE_INSTANCING
 p = instanceMatrix * p;
 #endif
 p = modelMatrix * p; h = p.y; vec2 g = p.xz - l.xz * max( p.y, 0. ) / l.y - c.xz; gl_Position = vec4( g / ${BOX.toFixed(1)}, 0., 1. ); }`, fragmentShader: `varying float h; void main() { if ( h < .22 ) discard; gl_FragColor = vec4( 1. ); }` }); return sq;
 }
-export function stamp(force) {
-    const { ctx, renderer: R } = G(), S = ctx.lights.sun, k = state.last, at = ctx.camera.position, d = ctx.lights.sunOffset; if (!force && k && Math.hypot(at.x - k.x, at.z - k.z) < 14 && Math.abs(d.x - k.dx) + Math.abs(d.y - k.dy) + Math.abs(d.z - k.dz) < 2.5) return false;
-    const T = tools(), f = ctx.camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), c = T.mat.uniforms.c.value.copy(at).addScaledVector(f, 34).setY(0), l = T.mat.uniforms.l.value.copy(d).normalize(); l.y = Math.max(l.y, LOW_SUN); T.cam.position.set(c.x, 200, c.z); T.cam.up.set(0, 0, -1); T.cam.lookAt(c.x, 0, c.z); T.cam.updateMatrixWorld(); state.last = { x: at.x, z: at.z, dx: d.x, dy: d.y, dz: d.z };
-    const put = []; ctx.scene.traverseVisible(o => { if (!o.isMesh || o.isSkinnedMesh || Array.isArray(o.material) || o.material.transparent || !o.material.isMeshStandardMaterial || !o.geometry.attributes.color || FLAT.test(o.name + o.material.name)) return; for (let a = o; a; a = a.parent) if (MOVES.test(a.name) || a === ctx.car.obj) return; o.layers.enable(7); put.push(o); });
-    const gl = R.getContext(), px = new Uint8Array(4), t0 = performance.now(), was = R.getRenderTarget(), en = R.shadowMap.enabled, cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(), bg = ctx.scene.background, fog = ctx.scene.fog; ctx.scene.background = null; ctx.scene.fog = null; ctx.scene.overrideMaterial = T.mat; R.shadowMap.enabled = false; R.setRenderTarget(T.rt); R.setClearColor(0x000000, 1); R.clear(); ctx.rawRender(ctx.scene, T.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    R.setRenderTarget(was); R.setClearColor(cc, ca); ctx.scene.background = bg; ctx.scene.fog = fog; ctx.scene.overrideMaterial = null; R.shadowMap.enabled = en; for (const o of put) o.layers.disable(7); state.casters = put.length; state.stampMs = performance.now() - t0;
-    const h = .5 / BOX; S.shadow.map = T.rt; S.shadow.matrix.set(h, 0, 0, .5 - c.x * h, 0, 0, h, .5 - c.z * h, 0, 1, 0, 0, 0, 0, 0, 1); return true;
+/** what stands still and may throw a shadow. Looking the world over is the dear part for the processor: a list, made again every few stamps */
+let still = null, stillFor = 0;
+function casters() {
+    const { ctx } = G(); if (still && stillFor-- > 0) return still.filter(o => o.parent); still = []; stillFor = 6;
+    ctx.scene.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || Array.isArray(o.material) || o.material.transparent || !o.material.isMeshStandardMaterial || !o.geometry.attributes.color || FLAT.test(o.name + o.material.name)) return; for (let a = o; a; a = a.parent) if (MOVES.test(a.name) || a === ctx.car.obj) return; still.push(o); }); return still;
 }
+const seen = o => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; }, SC = new THREE.Scene(), near = new THREE.Sphere(); SC.matrixWorldAutoUpdate = false;
+/** The picture for where she is now, in `slices` steps: a generator, one step a frame. It is drawn into a second target and only then changes places with the one in use, so half a picture is never seen */
+export function* stamping(slices = 8) {
+    const { ctx, renderer: R } = G(), S = ctx.lights.sun, at = ctx.camera.position, d = ctx.lights.sunOffset, T = tools(), t0 = performance.now(); state.last = { x: at.x, z: at.z, dx: d.x, dy: d.y, dz: d.z };
+    const f = ctx.camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), c = at.clone().addScaledVector(f, 34).setY(0), l = d.clone().normalize(); l.y = Math.max(l.y, LOW_SUN); const reach = BOX * 1.42, list = casters().filter(o => { if (!seen(o)) return false; if (o.isInstancedMesh) return true; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); near.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return Math.hypot(near.center.x - c.x, near.center.z - c.z) < near.radius + reach + near.radius / l.y; }).sort((a, b) => b.geometry.attributes.position.count - a.geometry.attributes.position.count);
+    const heap = Array.from({ length: slices }, () => ({ n: 0, o: [] })); for (const o of list) { const h = heap.reduce((a, b) => (b.n < a.n ? b : a)), g = o.geometry; h.o.push(o); h.n += Math.min(g.drawRange.count, g.index ? g.index.count : g.attributes.position.count) * (o.count || 1) + 500; }
+    const to = T.rt === S.shadow.map ? T.back || (T.back = T.rt.clone()) : T.rt; state.casters = list.length; state.slices = [performance.now() - t0]; yield;
+    for (const [i, h] of heap.entries()) {
+        const t1 = performance.now(), was = R.getRenderTarget(), en = R.shadowMap.enabled, cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(), au = R.autoClear, info = { ...R.info.render }; T.mat.uniforms.c.value.copy(c); T.mat.uniforms.l.value.copy(l);
+        SC.children = h.o.map(o => { const q = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, T.mat, 0) : new THREE.Mesh(o.geometry, T.mat); if (o.isInstancedMesh) { q.instanceMatrix = o.instanceMatrix; q.count = o.count; } q.matrixAutoUpdate = false; q.matrixWorldAutoUpdate = false; q.matrixWorld.copy(o.matrixWorld); q.frustumCulled = false; return q; });      // (stand-ins that share the shape: the world itself isn't touched)
+        R.shadowMap.enabled = false; R.autoClear = false; R.setRenderTarget(to); R.setClearColor(0x000000, 1); if (!i) R.clear(); ctx.rawRender(SC, T.cam); R.setRenderTarget(was); R.setClearColor(cc, ca); R.autoClear = au; R.shadowMap.enabled = en; SC.children = []; Object.assign(R.info.render, info); state.slices.push(performance.now() - t1); if (i < slices - 1) yield;
+    }
+    const h = .5 / BOX; S.shadow.map = to; if (to !== T.rt) { T.back = T.rt; T.rt = to; } S.shadow.matrix.set(h, 0, 0, .5 - c.x * h, 0, 0, h, .5 - c.z * h, 0, 1, 0, 0, 0, 0, 0, 1); state.stampMs = performance.now() - t0; state.count = (state.count || 0) + 1;
+}
+/** once a frame while it's on; true = a step was made */
+let job = null;
+export function shadowFrame(slices = 8, ahead = 14) { if (!job) { const k = state.last, { ctx } = G(), at = ctx.camera.position, d = ctx.lights.sunOffset; if (k && Math.hypot(at.x - k.x, at.z - k.z) < ahead && Math.abs(d.x - k.dx) + Math.abs(d.y - k.dy) + Math.abs(d.z - k.dz) < 2.5) return false; job = stamping(slices); } if (job.next().done) job = null; return true; }
+export function stamp() { for (const _ of stamping(1)); return true; }
+export const S_ = state;
+/** how much of the picture is covered: 0 = nothing was drawn (that happened, and every number looked splendid) */
+export function covered() { const { ctx, renderer: R } = G(), t = ctx.lights.sun.shadow.map, w = t.width, b = new Uint8Array(w * w * 4); R.readRenderTargetPixels(t, 0, 0, w, w, b); let n = 0; for (let i = 0; i < w * w; i++) if (b[i * 4] > 99) n++; return n / w / w; }
 export function set(parts) {
     const { ctx, renderer: R } = G(), S = ctx.lights.sun, on = new Set(parts), had = new Set(state.on); state.on = [...parts];
     if (on.has("air") || on.has("tone")) { C.fog_fragment = on.has("air") ? FOG() : WAS.fog; C.tonemapping_pars_fragment = on.has("tone") ? WAS.tone.replace("vec3 CustomToneMapping( vec3 color ) { return color; }", TONE) : WAS.tone.replace("vec3 CustomToneMapping( vec3 color ) { return color; }", "vec3 CustomToneMapping( vec3 color ) { return ACESFilmicToneMapping( color ); }"); R.toneMapping = THREE.CustomToneMapping; }
@@ -67,6 +86,6 @@ export function set(parts) {
         }
         else { const k = state.keep; C.shadowmap_pars_fragment = WAS.shadow; R.shadowMap.enabled = k.e; R.shadowMap.autoUpdate = k.a; S.castShadow = k.cast; delete S.shadow.updateMatrices; S.shadow.map = k.map; for (const [o, r] of state.recv) o.receiveShadow = r; } }
     if (on.has("crown") !== had.has("crown")) state.n = crowns(on.has("crown")); const mark = parts.filter(p => p !== "crown").join("_"); each(m => { if (!m.isShaderMaterial) { m.defines = { ...m.defines }; delete m.defines.LAB; if (mark) m.defines.LAB = mark; } m.needsUpdate = true; });      // (three tells built shaders apart by their numbers, not by their text: without a mark two ways would share one)
-    if (state.due) { state.due = false; stamp(true); } return { ...info(), touched: state.n };
+    if (state.due) { state.due = false; job = null; stamp(); } return { ...info(), touched: state.n };
 }
 export const info = () => ({ on: state.on, casters: state.casters, stampMs: +(state.stampMs || 0).toFixed(1), programs: G().renderer.info.programs.length });

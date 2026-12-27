@@ -9,17 +9,17 @@ Pictures: 844 × 390 at 2×, same camera, before | after.
 
 | | Proof | Seen at phone size? | Time here | Else it costs | Verdict |
 |---|---|---|---|---|---|
-| **A** | **Faces with bones** (Story) · [picture](proofs/a-faces.jpg) | **Yes, at once** | LOW × 1.03 to 1.06 · MEDIUM × 1.1 (1.02–1.11) · small upright screen + 7 to 11 % | 8 bytes a corner: 32 to 41 KB a person on a phone (61 to 77 KB close). 0 draws, 0 pictures, 0 shaders | **Take it.** Measure on a phone first, it's at the limit |
+| **A** | **Faces with bones** (Story) · [picture](proofs/a-faces.jpg), [by one small lamp](proofs/a-one-small-lamp.jpg) | **Yes, at once** | LOW × 1.03 to 1.06 · MEDIUM × 1.1 (1.02–1.11) · small upright screen + 7 to 11 % | 8 bytes a corner: 32 to 41 KB a person on a phone (61 to 77 KB close). 0 draws, 0 pictures, 0 shaders | **Take it.** Measure on a phone first, it's at the limit |
 | **C** | **Folds** in sleeves and bodices (Story) · [picture](proofs/c-folds.jpg) | **Yes** | none measurable, and none expected: the same pictures with other colors | the two people tried: 30 KB *less* to download | **Take it** |
-| **E** | **The street's shadow drawn once** (open world) · [picture](proofs/e-shadow-once.jpg) | **LOW: yes, at once.** MEDIUM: nearly the same picture | **MEDIUM × 0.75 (0.70–0.77)** · LOW × 1.05 (1.01–1.09), small upright screen + 10 % | LOW: 1 MB + a 4 MB helper picture (the helper could go after each use) | **Take it, MEDIUM first** |
+| **D** | **Light shafts in one layer** (Story) · [picture](proofs/d-light-shafts.jpg): the moon through the cracks of a plank door, low sun through a window | **Yes, at once** | about + 1 % in the wide view | 1 draw for up to six openings, 1 shader, no picture | **Take it** (made for Egypt) |
+| **E** | **The street's shadow drawn once** (open world) · [picture](proofs/e-shadow-once.jpg) | **LOW: yes, at once.** MEDIUM: nearly the same picture | **MEDIUM × 0.76 (0.73–0.78)** · LOW × 1.06 (1.04–1.08), small upright screen + 10 % | 2 pictures of 1 MB + a 4 MB helper for each | **Take it, MEDIUM first.** On LOW it's just over the 5 % line |
 | B | Eyes (Story) · [picture](proofs/b-eyes.jpg) | Only in a real close-up | none measurable | nothing | Take it along with A |
-| F | A milder color curve (open world) · [picture](proofs/f-tone-crowns.jpg) | A little: brick, asphalt and shade are less black | × 1.00 to 1.02 | nothing | A matter of taste: the owner should see it. Yellow turns orange at golden hour |
 
 ## What I'd leave
 
 | | Proof | Because |
 |---|---|---|
-| D | Light shafts in one box (Story) · [picture](proofs/d-shaft-not-ready.jpg) | Not finished. Faint in the wide view, and from one lens there's a hard wedge on the wall. The idea is cheap (1 draw, one layer; × 1.06 when it filled the whole screen, so it's switched off from inside) and may come back |
+| F | A milder color curve (open world) · [day, dusk, night, a room, Jerusalem](proofs/dropped-tone-everywhere.jpg) | × 1.00 to 1.02, but not better: whites and the bank's walls get duller, night a little milky, yellow turns orange. The game should stay bright. The old curve stays |
 | F | Shade in the crowns' colors (open world) | Free, but next to nobody would notice: the crowns' flat facets shade themselves already |
 | G | Air that's warm toward the sun, thick near the ground (open world) · [picture](proofs/g-air.jpg) | × 1.01 to 1.02, but only seen when you look for it. Three times as strong it began to be worth it; that's a decision about how the highway should look |
 | – | A painter's filter over the picture (Story) · [picture](proofs/dropped-painters-filter.jpg) | **× 1.56**, and the eyes are the first thing it wipes away |
@@ -44,17 +44,38 @@ The white a quarter darker, a dark rim round the iris, the iris lit on the side 
 ### C · Folds — `3d/blender/gfx/folds.py`
 `python folds.py <people> <out> oro mose`. Lays rings (elbow, wrist, shoulder), pulls (armpit) and gathers (waist) over the smooth tubes and works them into all three pictures: direction, how closed, **and color**. The color is what counts when the light is flat. To take it over: the last step of `cast.sh`. It isn't safe to run twice on the same picture. The folds don't move with the arm.
 
-### E · The street's shadow drawn once — `stamp` and `TAPS` in `lab/world.js`
+### D · Light shafts — `lab/shaft.js`
+A box a shaft: the opening pushed along the light. For every pixel the shader works out where the look goes in and comes out, so there's exactly one see-through layer and it ends at floor and walls by itself.
+```js
+const S = makeShafts([{ at: [x, y, z], w: [.045, 0, 0], h: [0, 1.95, 0], reach: 3.2 }, …up to 6], { room: [[low corner], [high corner]], k: 4 }); scene.add(S);   // k: about 1 for a low sun, 4 for a moon through cracks
+S.userData.sync(camera);          // before each picture
+```
+It takes its color and direction from the moment's far light (`uKey`, `uKeyDir`): choose a moon that looks in at the door (`cracks()` in `index-lab.js` shows it; there the stripes on the floor come from the place's own shadow picture). It fades as the lens comes near and isn't drawn from inside. Somebody standing in the shaft gets all of it over them. See it: `lab/corner.html?tier=low&m=night&scene=crack&shot=wide&gfx=shade,eyes,folds,shaft`.
+**Not tried:** dust or straw drifting in it, an opening that moves (a door being opened).
+
+### E · The street's shadow drawn once — `stamping`, `shadowFrame` and `TAPS` in `lab/world.js`
 Whatever stands still is pushed flat onto the ground along the sun's light and drawn from above into one small picture, 1024 × 1024 over 96 × 96 m. Roads, grass and pavements read it **once** a pixel. three's own soft shadow reads its picture about 16 times, and the game draws that picture anew every frame.
 - It takes the place of the sun's own shadow picture, so no material has to know.
-- Drawn again when she has gone 14 m or the sun has moved.
+- Drawn again when she has gone 14 m or the sun has moved: `shadowFrame(8)` once a frame, in eight small steps into a second picture, which then changes places with the first.
+- **Does it jolt while she drives?** `world-drive.js`, 27 m/s, 220 frames each way, drawn 4 times in every 110 frames (480 × 222, ms):
+
+| | middle | 99 % under |
+|---|---|---|
+| MEDIUM as it is | 51.0 | 66.7 |
+| MEDIUM, drawn in one frame | 40.5 | 57.5 |
+| MEDIUM, in eight steps | 41.6 | 57.7 |
+| LOW as it is (no shadow at all) | 38.2 | 45.5 |
+| LOW, drawn in one frame | 40.5 | 59.4 |
+| LOW, in eight steps | 42.0 | 54.4 |
+
+  On MEDIUM its slow frames are shorter than today's. On LOW they get longer, less so in eight steps. The very worst single frame jumps about from run to run (45 and 70 ms for the same thing), so it isn't in the table. My first version of this table was worthless: the picture was empty. The script checks that now.
 - **TRAP:** `core/instcull.js` works out the sun's shadow matrix again *every frame*. A picture drawn once has to keep its own, or the shadows vanish without any error.
 - **TRAP:** the game keeps a mark in the red of a corner's color (over 4 = leaf, over 16 = porch frame). Touch the colors only below that.
 
 **What it doesn't do yet, and has to before it goes in:**
 - Things that move (her, cars, people) throw no real shadow; they keep the soft blob. On MEDIUM they'd lose the shape they have today. The likely answer: a second, small shadow only for them.
 - Walls and trunks get no shadow from each other. Ground that isn't level (bridges, ramps) isn't handled.
-- Drawing it takes 50 to 75 ms here, about half a frame. On foot that's rare; driving fast it's twice a second, so it would have to be spread or cover more ground ahead. That jolt is not measured on a phone.
+- Around 40 m of trees and signs were tried. A dense shopping street, Manhattan and the highway while driving were not.
 
 ### F, G · Curve and air — `TONE`, `FOG` in `lab/world.js`
 Text pieces put in the place of three's own (`tonemapping_pars_fragment`, `fog_fragment`). The air needs nothing new sent to the shader: the sun's direction and the way to the lens are there already.
@@ -65,6 +86,9 @@ Text pieces put in the place of three's own (`tonemapping_pars_fragment`, `fog_f
 
 Here: `node 3d/docs/gfx/lab/measure.js` (Story; `TIERS SHOTS ROUNDS`) · `PARTS="shade;air,tone" ROUNDS=8 AT="Ocean Parkway:200" node 3d/docs/gfx/lab/world-shots.js <out> low noon midwood`.
 Look: `lab/corner.html?tier=low&gfx=shade,eyes,folds` (walk about), `lab/stand.html?who=oro&at=face&lamp=-0.7,1.7,0.5&lk=6&gfx=shade,eyes`.
+
+## Asked for Egypt and not made
+A crowd at dawn, and dust and straw in low sun.
 
 ## Seen on the way (other people's files, not touched)
 - Story Mode on LOW and MEDIUM: Oro's forehead shows through the front of her headcloth (`oro_m`, both before and after). To see in any talk.
