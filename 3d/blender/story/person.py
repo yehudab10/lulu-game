@@ -299,6 +299,12 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         D_, d_ = np.zeros((M.n, 3)), np.zeros((M.n, 3))
         for nm, (a, b) in more.items(): i0, n_ = M.part[nm][:2]; D_[i0:i0 + n_], d_[i0:i0 + n_] = a, b
         mv['shut'] = (np.nonzero(np.linalg.norm(D_, axis=1) > .05)[0], D_, d_)
+    if m_ and 'veil' in M.part:                                                          # whatever of the head lies under the cloth steps back, or its few big corners look through it on a phone
+        from mathutils.bvhtree import BVHTree; from mathutils import Vector
+        i0, n_ = M.part['veil'][:2]; T_ = M.t[(M.t >= i0).all(1) & (M.t < i0 + n_).all(1)]; bv = BVHTree.FromPolygons(M.v['X'].tolist(), T_.tolist()); a0, an = M.part['head'][:2]
+        for i in range(a0, a0 + an):
+            p_, d_ = M.v['X'][i], M.v['N'][i]; h_ = bv.ray_cast(Vector((p_ - d_ * .5).tolist()), Vector(d_.tolist()), 4.)
+            if h_[0] is not None: M.v['X'][i] = p_ - d_ * max(1.3 if only else .75, (2.1 if only else 1.3) - max(h_[3] - .5, 0))
     os.makedirs(out, exist_ok=True); save(out + '/' + name, M, bones, {q: (i, D * hs, dn) for q, (i, D, dn) in mv.items()}, dict(name=name, k=k, headScale=hs, eye=[float(q) for q in S.E * hs], eyeR=float(er * hs), lash=M.lid if m_ else {s: M.part.pop('lash' + s + '_on') for s in 'LR'}, mh=bool(m_), tints=spec.get('tints', {}), **(dict(shutAt=[float(q) * .01 for q in min((G['mantle'] + shut['mantle'])[0], key=lambda p: abs(p[0]) + abs(p[1] - 116. * k))]) if more else {}), J={q: ([float(z) for z in w] if not np.isscalar(w) else float(w)) for q, w in J.items()}, rects=RECT, handR=Rh.tolist()))
     if only: print(name, 'corners', M.n, 'triangles', len(M.t)); return M
     q8 = lambda A: Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)); PX[..., 3] = np.clip(PX[..., 3], .02, 1); 

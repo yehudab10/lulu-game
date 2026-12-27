@@ -51,12 +51,25 @@ def sandals(S):
         rope([top, (mid(.3), h * .82, .046), (mid(.55) - sd * .008, .020, .080), tip], .0026, '#5d4429' if wet else '#96754a', 10, 5)
 def claylamp(S): S.lathe((0, -.02, 0), [(.018, 0), (.042, .006), (.052, .020), (.056, .030), (.050, .029), (.030, .014), (0, .011)], 'clay', '#c9a27c', n=16)
 def pebble(S): S.lathe((0, -.004, 0), [(0, 0), (.009, .0008), (.0125, .004), (.0095, .0078), (0, .0086)], 'plaster', '#fff4dc', n=16)
-EGYPT = ('sandals', 'claylamp', 'pebble')
-ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble)
+def tube(S, P, r, tile, tint, n=6, smooth=True):
+    P = np.array(P, float); k = len(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.array([0, 0, 1.]) if abs(T[0][2]) < .9 else np.array([0, 1., 0]); B = np.cross(T, u); B /= np.linalg.norm(B, axis=1)[:, None]; N = np.cross(B, T); th = np.linspace(0, 2 * np.pi, n, endpoint=False); R = np.broadcast_to(np.asarray(r, float), (k,)); V = P[:, None] + R[:, None, None] * (np.cos(th)[None, :, None] * B[:, None] + np.sin(th)[None, :, None] * N[:, None]); F_ = [[i * n + q, (i + 1) * n + q, (i + 1) * n + (q + 1) % n, i * n + (q + 1) % n] for i in range(k - 1) for q in range(n)] + [list(range(n)), [(k - 1) * n + q for q in range(n)][::-1]]; S.mesh(V.reshape(-1, 3), F_, tile, tint, rough=0, smooth=smooth)
+def drillstick(S):
+    """27 cm, whittled, dark where the string runs; a flint point let into it and bound. The origin is the point"""
+    y = np.linspace(.026, .268, 13); tube(S, np.stack([.0006 * np.sin(y * 40), y, .0006 * np.cos(y * 33)], -1), np.interp(y, [.026, .04, .10, .15, .20, .262, .268], [.0052, .0064, .0066, .0060, .0066, .0060, .0040]), 'wood', '#a98a62', 9); tube(S, [(0, .128, 0), (0, .150, 0), (0, .172, 0)], .0067, 'wood', '#5f4a34', 9)
+    fromsdf(S, lambda p: np.maximum(np.maximum.reduce([p @ np.array([np.cos(a), .30, np.sin(a)]) - (.42 + .05 * i) for i, a in enumerate((.2, 1.5, 2.5, 3.9, 5.2))] + [p[:, 1] * 1. - 2.6]), -(p[:, 1] + 1.4)).astype(np.float32), (-1.2, -1.6, -1.2), (1.2, 2.8, 1.2), .12, .010, 'clay', '#4d4a48', (0, .0140, 0), .6); [S.lathe((0, .029 + i * .0032, 0), [(.0062, 0), (.0076, .0010), (.0076, .0022), (.0062, .0032)], 'straw', '#a58a5c', n=9) for i in range(4)]
+def capstone(S): S.lathe((0, -.004, 0), [(.0, .012), (.007, .009), (.010, .002), (.015, 0), (.030, .003), (.0365, .013), (.034, .025), (.022, .034), (0, .037)], 'plaster', '#d8d0c0', n=22)          # a hollow stone for the palm, 7 cm
+def bow(S):
+    """a bent stick, 44 cm; the hand holds the near end, the string goes from end to end"""
+    t = np.linspace(0, 1, 15); tube(S, np.stack([-.060 * np.sin(t * np.pi) ** .8 - .002, .003 * np.sin(t * 7), -.05 + .49 * t], -1), np.interp(t, [0, .1, .5, .95, 1], [.0078, .0082, .0072, .0058, .0036]), 'wood', '#9d7d55', 8); [tube(S, [(-.008 + .009 * np.cos(q), .009 * np.sin(q), z) for q in np.linspace(0, 6.3, 9)], .0014, 'straw', '#c9b486', 4) for z in (.018, .022, .418, .422)]
+def cord(S): S.cyl((0, .5, 0), .0012, 1.0, 'straw', '#cbb78a', n=5, rough=0, bevel=0)                                                                           # one unit long: stretched between two points
+def coil(S): q = np.linspace(0, 2.4 * 2 * np.pi, 34); tube(S, np.stack([.0080 * np.cos(q), (q / q[-1] - .5) * .0085, .0080 * np.sin(q)], -1), .0012, 'straw', '#cbb78a', 5)
+def hole(S): S.lathe((0, 0, 0), [(.0092, 0), (.0074, .0005), (.0054, .0013), (.0041, .0009), (.0036, .0003), (0, .0003)], 'plaster', '#fffaf0', n=18); S.lathe((0, .0003, 0), [(.0036, 0), (0, .0002)], 'iron', '#1b1613', n=18)
+EGYPT = ('sandals', 'claylamp', 'pebble', 'drillstick', 'capstone', 'bow', 'cord', 'coil', 'hole')
+ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); parts = []; meta = dict(tiles=W.TILES, things={})
     def put(A): o = sum(map(len, parts)); b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4)); return [o, int(A.size), A.dtype.name]
-    only = sys.argv[3:]                                                                  # (the boot has a file of its own: python things.py <wayin dir> boot.things boot; Egypt too: <things dir> egypt.things sandals claylamp pebble)
+    only = list(EGYPT) if sys.argv[3:] == ['egypt'] else sys.argv[3:]                                                                  # (the boot has a file of its own: python things.py <wayin dir> boot.things boot; Egypt too: <things dir> egypt.things egypt)
     for name, fn in ALL.items():
         if (only and name not in only) or (not only and name in ('boot',) + EGYPT): continue
         S = W.Set(2); fn(S); 

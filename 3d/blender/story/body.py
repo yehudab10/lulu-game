@@ -7,7 +7,7 @@ def joints(P=None):
     """where the joints are (her left side; the right one is mirrored)"""
     P = {**WOMAN, **(P or {})}; k = P['tall'] / 162.; a = np.radians(P['arm']); sx = P['shoulder'] * k
     J = dict(hips=(0, 91 * k, -.5), spine=(0, 103 * k, -.8), chest=(0, 116 * k, -1.2), neck=(0, 134.5 * k, -2.2), head=(0, 143.5 * k, -.4), clav=(2.5, 131.5 * k, .5), arm=(sx, 130.5 * k, -1.2))
-    d = np.array([np.sin(a), -np.cos(a), .06]); d /= np.linalg.norm(d); e = np.array(J['arm']) + d * 28.5 * k; d2 = np.array([np.sin(a) * .93, -np.cos(a), .24]); d2 /= np.linalg.norm(d2); w = e + d2 * 24.5 * k
+    d = np.array([np.sin(a), -np.cos(a), .06]); d /= np.linalg.norm(d); e = np.array(J['arm']) + d * 28.5 * k * P.get('reach', 1.); d2 = np.array([np.sin(a) * .93, -np.cos(a), .24]); d2 /= np.linalg.norm(d2); w = e + d2 * 24.5 * k * P.get('reach', 1.)
     J.update(elbow=tuple(e), wrist=tuple(w), hand=tuple(w + d2 * 8.5 * k), leg=(8.6 * k, 86 * k, -.3), knee=(8.8 * k, 46 * k, .6), ankle=(8.6 * k, 8.5 * k, -2.2), toe=(9.6 * k, 2.6 * k, 11.5 * k)); J['k'] = k; J['eye'] = (0, 150.5 * k, 1.6); J['dir2'] = tuple(d2)
     return J
 
