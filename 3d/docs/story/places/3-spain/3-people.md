@@ -23,7 +23,7 @@ Common dress of Castile about 1490, from the paintings of those years and the bo
 
 **Women, from the skin out.** A linen shift, wide sleeves, seen at neck, elbow and wrist. A *saya*: a wool dress, close above, laced at the side or front, wide from the hip, just off the ground; heavy, falls in few deep folds, swings late. Sleeves often separate, tied at the shoulder with the shift puffing out between. Apron. Married women cover their hair: a *toca*, a long strip of linen folded around the head and, for the older ones, under the chin. Outside a cloak, a half circle of wool with no fastening: **it stays shut only if a hand holds it.** (The script lives from that.)
 
-**Men.** Linen shirt; doublet, tight; hose to the waist or loose cloth leggings for poorer men; over it a *sayo*, a skirted coat to mid-thigh or knee, belted. Cap or bonnet of felted wool. Hooded cape for bad weather. In July: shirt, sleeves up, and an apron.
+**Men.** Linen shirt; doublet, tight; hose to the waist or loose cloth leggings for poorer men; over it a *sayo*, a skirted coat to mid-thigh or knee, belted. Cap or bonnet of felted wool. **Jewish men and boys always have their heads covered,** indoors and at work too, with an ordinary cap or bonnet, never something special (the owner's wish for every chapter). Hooded cape for bad weather. In July: shirt, sleeves up, and an apron.
 
 **Children** are dressed as small grown-ups, in things cut down and let out again.
 

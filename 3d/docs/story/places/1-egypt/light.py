@@ -42,7 +42,7 @@ def tube(pts, r0, r1, m, n=14):
     return mesh(v, f + [tuple(range(n))[::-1], tuple(range(len(v) - n, len(v)))], m, True)
 def ball(x, y, z, r, m, sy=1.0): bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=V(x, y, z), segments=32, ring_count=20); o = bpy.context.object; o.scale = (1, 1, sy); o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
 SKIN = {"a": "#8a5a3c", "b": "#a87550", "c": "#6e452e", "d": "#96654a"}; HAIR = mat("#1c1613", .8); GRAYHAIR = mat("#8d8780", .8)
-def person(x, z, face, h=1.62, cloth="#cbbf9f", skin="b", head="hair", pose="stand", hands=None, shawl=None, staff=False, long=True, y=0, belt="#8a6a44", shoes=True):
+def person(x, z, face, h=1.62, cloth="#cbbf9f", skin="b", head="hair", pose="stand", hands=None, shawl=None, staff=False, long=True, y=0, belt="#8a6a44", shoes=True, cap=None):
     """A plain clothed figure. face: 0 = looks south, 90 = east. hands: two points in the world, or None (they hang down)."""
     s = h / 1.65; r = math.radians(face); F, R = (math.sin(r), math.cos(r)), (math.cos(r), -math.sin(r)); at = lambda f, w, u: (x + F[0] * f * s + R[0] * w * s, y + u * s, z + F[1] * f * s + R[1] * w * s); C, K = mat(cloth, bump=.25, scale=30, var=.05), mat(SKIN[skin], .7)
     if pose == "stand": top = 0; hem = .06 if long else .46; P = [(.24 if long else .23, hem), (.215, .5 if long else .6), (.175, .9), (.15, 1.0), (.17, 1.12), (.195, 1.3), (.15, 1.4), (.06, 1.45)]
@@ -62,6 +62,12 @@ def person(x, z, face, h=1.62, cloth="#cbbf9f", skin="b", head="hair", pose="sta
     else:
         m = GRAYHAIR if head == "gray" else HAIR; ball(*at(-.022, 0, 1.585 + top), .112 * s, m, 1.12)
         if head == "long": lathe(*at(-.075, 0, 1.22 + top), [(.075 * s, 0), (.1 * s, .15 * s), (.1 * s, .33 * s)], m, 1, .6, face)
+        if cap:
+            E = mat("#cdbf98" if cap != "band" else "#b9a87e", bump=.25, scale=30, var=.05); ball(*at(.004, 0, 1.628 + top), .124 * s, E, .92)
+            if cap == "wound":
+                for k, (t, q) in enumerate(((.10, 0), (-.08, .022), (.03, .044))): tube([at(.004 + math.cos(a * math.tau / 20) * .118, math.sin(a * math.tau / 20) * .116, 1.612 + q + top + t * .12 * math.cos(a * math.tau / 20 + k)) for a in range(21)], .021 * s, .021 * s, E, 8)
+                tube([at(-.13, .04, 1.6 + top), at(-.16, .05, 1.52 + top), at(-.15, .055, 1.42 + top)], .022 * s, .014 * s, E, 8)
+            if cap == "band": tube([at(.004 + math.cos(a * math.tau / 20) * .123, math.sin(a * math.tau / 20) * .121, 1.608 + top + .01 * math.cos(a * math.tau / 20)) for a in range(21)], .013 * s, .013 * s, mat("#7d6742"), 8)
         if head == "gray": ball(*at(.05, 0, 1.475 + top), .062 * s, m, .9)
     for i, w in enumerate((-1, 1)):
         sh = at(0, w * .19, 1.33 + top); ha = hands[i] if hands and hands[i] else at(.08, w * .27, .8 + (top if pose == "stand" else top + .28)); el = [(sh[k] + ha[k]) / 2 + (R[0] * w * .07, -.1, R[1] * w * .07)[k] * s for k in range(3)]; tube([sh, [(sh[k] * .5 + el[k] * .5) + (0, .0, 0)[k] for k in range(3)], el], .085 * s, .095 * s, C); tube([el, [(el[k] + ha[k]) / 2 for k in range(3)], ha], .042 * s, .032 * s, K); ball(*ha, .043 * s, K, 1.1)
@@ -125,7 +131,7 @@ def world(shut, sets, straw, keep):
     mesh(v, f, mat("#cfae62"))
 AD, PZ = -3.4, -3.6
 def p(id, **k): s = AT[id]; k.setdefault("face", s["facing"]); f = k.pop("face"); person(s["x"], s["z"], f, **k)
-AT_ = dict(cloth="#b09c70", skin="b", head="scarf"); CH = dict(h=1.76, cloth="#97845f", skin="a", long=False); GR = dict(h=1.6, cloth="#a3936f", skin="d", head="gray", shawl="#a99a7c"); HA = dict(h=1.14, cloth="#bfa569", skin="b", head="long"); ME = dict(h=1.6, cloth="#a19272", skin="a", head="long", shawl="#a3977d"); SE = dict(h=1.36, cloth="#a8966a", skin="d", long=False)
+AT_ = dict(cloth="#b09c70", skin="b", head="scarf"); CH = dict(h=1.76, cloth="#97845f", skin="a", long=False, cap="wound"); GR = dict(h=1.6, cloth="#a3936f", skin="d", head="gray", shawl="#a99a7c", cap="sewn"); HA = dict(h=1.14, cloth="#bfa569", skin="b", head="long"); ME = dict(h=1.6, cloth="#a19272", skin="a", head="long", shawl="#a3977d"); SE = dict(h=1.36, cloth="#a8966a", skin="d", long=False)
 def straw():
     p("straw1", shoes=False, face=290, **AT_, hands=[(-9.85, 1.0, -17.2), (-9.85, 1.1, -16.75)]); random.seed(1); m = mat("#d0b064")
     for k in range(110): a, b = random.gauss(0, .06), random.gauss(0, .06); c = random.uniform(-.12, .12); tube([(-9.85 + a * 1.8, 1.02 + b * 1.8 + c, -17.75 + random.uniform(-.12, .12)), (-9.85 + a, 1.12 + b, -17.0), (-9.85 + a * 2, 1.12 + b * 2.2 + c, -16.25 + random.uniform(-.15, .15))], .004, .003, m, 4)
@@ -135,14 +141,14 @@ def ear():
 def door(): p("door_chanan", shoes=False, **CH, hands=[None, (AD + .3, 1.83, -.3)]); hy = mat("#5f6b3c"); [tube([(AD + .3, 1.8, -.3), (AD + .3 + .03 * math.sin(k * 2.4), 1.96, -.31 + .02 * math.cos(k * 2.4))], .003, .006, hy, 5) for k in range(12)]; p("door_hadas", shoes=False, **HA)
 def meal():
     b = mat("#b98f5a", bump=.8, scale=28, var=.35)
-    for id, k in (("meal1", CH), ("meal2", AT_), ("meal3", HA), ("meal4", GR), ("meal5", dict(h=1.58, cloth="#b3a484", skin="c", head="scarf")), ("meal6", dict(h=1.7, cloth="#bfae88", skin="b", long=False))):
+    for id, k in (("meal1", CH), ("meal2", AT_), ("meal3", HA), ("meal4", GR), ("meal5", dict(h=1.58, cloth="#b3a484", skin="c", head="scarf")), ("meal6", dict(h=1.7, cloth="#bfae88", skin="b", long=False, cap="band"))):
         s = AT[id]; r = math.radians(s["facing"]); q = k.get("h", 1.62) / 1.65; w = -.12 if id != "meal3" else -.1; h = (s["x"] + math.sin(r) * .3 * q + math.cos(r) * w * q, 1.12 * q, s["z"] + math.cos(r) * .3 * q - math.sin(r) * w * q); st = (s["x"] + math.sin(r) * .16 + math.cos(r) * .32 * q, 1.0 * q, s["z"] + math.cos(r) * .16 - math.sin(r) * .32 * q); p(id, **k, shoes=k is not GR, staff=True, hands=[h, st]); box(h[0], h[2], .07, .05, .02, h[1] + .03, 20, b)
     lamp(-1.86, .25, -2.85, 26)
-def night(): p("night_grandpa", pose="sit", **GR, hands=[None, (-.8, .42, -4.2)]); p("night_atara", pose="sit", **AT_); lathe(-1.25, 0, -2.75, [(.2, 0), (.36, .14), (.4, .22), (.37, .22), (.3, .08), (.01, .06)], mat("#7d5533", bump=.3, scale=12), 1, .72); lathe(-1.25, .07, -2.75, [(.24, 0), (.26, .08), (.14, .15), (.02, .17)], mat("#c9b98f"), 1.1, .6); ball(-1.0, .24, -2.75, .075, mat(SKIN["b"])); ball(-.81, .43, -4.2, .024, mat("#e9e4d6")); lamp(-1.0, .0, -3.45, 7)
+def night(): p("night_grandpa", pose="sit", **GR, hands=[None, (-.8, .42, -4.2)]); p("night_atara", pose="sit", **AT_); lathe(-1.25, 0, -2.75, [(.2, 0), (.36, .14), (.4, .22), (.37, .22), (.3, .08), (.01, .06)], mat("#7d5533", bump=.3, scale=12), 1, .72); lathe(-1.25, .07, -2.75, [(.24, 0), (.26, .08), (.14, .15), (.02, .17)], mat("#c9b98f"), 1.1, .6); ball(-1.0, .24, -2.75, .075, mat(SKIN["b"])); ball(-.985, .252, -2.75, .076, mat("#cdbf98")); ball(-.81, .43, -4.2, .024, mat("#e9e4d6")); lamp(-1.0, .0, -3.45, 7)
 def basket():
     p("out_meryt", **ME, hands=[(2.42, 1.0, 1.25), (2.72, 1.0, 1.25)]); lathe(2.57, .98, 1.28, [(.15, 0), (.21, .12), (.23, .2), (.2, .2), (.13, .04), (.01, .03)], mat("#b08f52", bump=.9, scale=60, var=.25)); p("basket_atara", **AT_, face=170, hands=[(2.2, 1.12, 1.6), (2.5, 1.1, 1.68)]); lathe(2.33, 1.12, 1.66, [(.12, 0), (.2, .09), (.22, .14), (.12, .19), (.02, .21)], mat("#8a6a44")); p("dark_sits", pose="sit", h=1.7, cloth="#8d8168", skin="a", face=30)
 def road():
-    for x, z, k in ((17.2, 7.9, CH), (16.6, 9.3, GR), (18.3, 8.1, HA), (19.3, 10.6, dict(h=1.6, cloth="#b3a484", skin="c", head="scarf")), (20.6, 10.2, dict(h=1.72, cloth="#c4b48e", skin="a", long=False)), (21.6, 12.6, dict(h=1.55, cloth="#a99a7c", skin="d", head="scarf", shawl="#93866c")), (22.6, 12.4, SE), (23.4, 14.2, dict(h=1.7, cloth="#bfae88", skin="b", long=False)), (25.2, 14.6, dict(h=1.6, cloth="#c4b48e", skin="c", head="scarf"))): person(x, z, 125, **k, staff=k is not HA)
+    for x, z, k in ((17.2, 7.9, CH), (16.6, 9.3, GR), (18.3, 8.1, HA), (19.3, 10.6, dict(h=1.6, cloth="#b3a484", skin="c", head="scarf")), (20.6, 10.2, dict(h=1.72, cloth="#c4b48e", skin="a", long=False, cap="sewn")), (21.6, 12.6, dict(h=1.55, cloth="#a99a7c", skin="d", head="scarf", shawl="#93866c")), (22.6, 12.4, dict(SE, cap="sewn")), (23.4, 14.2, dict(h=1.7, cloth="#bfae88", skin="b", long=False, cap="band")), (25.2, 14.6, dict(h=1.6, cloth="#c4b48e", skin="c", head="scarf"))): person(x, z, 125, **k, staff=k is not HA)
     for i, k in enumerate((ME, dict(h=1.7, cloth="#a3977d", skin="c", long=False), dict(h=1.62, cloth="#97896c", skin="d", head="long", shawl="#83765c"))): p("far_" + "abc"[i], **k)
     for i in "de": p("far_" + i, h=1.65, cloth="#9f9175", skin="a", head="long", shawl="#8b7e63")
 # name: camera, sets, door shut, hidden, (kind, sun time), sun power, colour, sky (top, horizon, power), exposure, people
