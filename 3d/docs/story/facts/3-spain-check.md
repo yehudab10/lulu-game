@@ -2,6 +2,10 @@
 
 Checked: `script/3-spain.md` at commit `cd274571` (line numbers are from there). Replaces my check of the first draft. Sources in (brackets) are the ones listed in `3-spain.md`. **What isn't listed is right, or freely invented and harmless.**
 
+## Third look: commit `b5b1734e`
+
+**Nothing left to correct.** 9 August 1492 was a Thursday, so "Thursday's the last day" is right. The death sentence is said plainly now, twice. The clerk's pen is exactly what it needed. One note for the last page: of the four books named there, I've read Colmenares, Bartolomé Herrero and Soyer (in part), **not Melammed's book**, only an article of hers. It's still the right book to name.
+
 ## Second look: commit `1441ce31`
 
 **The owner can read it.** Everything I'd called wrong is fixed. Two small things, and one thing to know:

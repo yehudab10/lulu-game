@@ -54,6 +54,19 @@ Marks as in the other files: **[C]** certain · **[L]** likely · **[D]** disput
 
 **The sum:** a girl who was five in 1942 is 89 now.
 
+## Answers to the outline (`5-outline.md`)
+
+| Question | Answer |
+|---|---|
+| **Did the mother take the child to the door herself?** | **Both happened. In Antwerp in the summer of 1942 your last scene is right.** The committee's escorts fetched children from home, and the parents generally weren't told where, so that nobody could visit or be made to say it [C, from a survivor's account, summary only] (8). But that was the organized way, and it came later. Before that, mothers did it themselves: the one in (2) brought hers. [C] **So Perel can stand at the door, and she can know the address, and that's a danger too.** |
+| **How did she come by an address?** | Through whomever she knew: friends, customers, employees, landlords, a parish priest. Those who'd been in the country longer had better chances. [C, historians Vromen and Steinberg, quoted in (7)] Standing behind somebody in a queue: invented, and just right. |
+| **Was a five-year-old taught a new name beforehand?** | Often the escort did it on the way, or the hosts. Rescuers also remembered children whose parents had prepared them carefully at home. [C] (3, 7) The game at the kitchen table: LIKELY. In one account a child of six, asked her name on the tram, turned to the escort to ask which one she should say. **A real child: don't use it.** |
+| **The order of prohibitions (scenes 2 and 3)** | **Turn them around.** Curfew: August 1941. School: December 1941. **The star: June 1942. Then** parks, cinemas and the inside of the tram: mid-July. She could still ride, but only out on the platform. I found nothing on shops. |
+| **Scene 3, the sewing** | It's on **Perel's** coat, not the child's: under six you had none. **So the child can ask why she doesn't get one.** That may settle your question 3: nothing is hidden, and nobody has to name it. And on the way to the door Perel can't be wearing it. |
+| **Perel from Kishinev** | Plausible. Many came from Eastern Europe in the 1920s. Most in Antwerp were from Poland; Kishinev was Romanian after 1918, and whether a Romanian passport made a difference in 1942 is for the historian. |
+| **The husband** | The outline doesn't mention one. Men were sent to work in northern France from the spring on, and most of them were later deported. [C] (1, 4) An empty chair and a postcard would be true. **The postcard in (2) is a real one: not its words.** |
+| **The three Thursdays** | True to what children tell: they waited, and then the waiting got thinner. It's the best thing in the outline, and the hardest. |
+
 ## What I read, and what I couldn't
 
 1. *Antwerp Commemorates*, the city's own site: [the persecution](https://www.antwerpcommemorates.be/themes/jodenvervolging-in-antwerpen), [timeline](https://www.antwerpcommemorates.be/timeline). Read. The source of nearly every date. Its own pages differ by a day here and there.
@@ -65,3 +78,4 @@ Marks as in the other files: **[C]** certain · **[L]** likely · **[D]** disput
 7. A doctoral dissertation, University of North Texas, on child rescue in Western Europe, quoting Andrée Geulen. [PDF](https://digital.library.unt.edu/ark:/67531/metadc149581/m2/1/high_res_d/dissertation.pdf) Searched.
 
 **Not read, and it matters:** the voices of the **mothers**. Those who gave a child away and were killed left almost nothing; I found none for Antwerp. Nor could I hear the USC Shoah Foundation's or Yad Vashem's recordings, or read Lieven Saerens's big book on Antwerp or Sylvain Brachfeld's collections of the children's own accounts. **The museum at Kazerne Dossin in Mechelen is whom to ask:** they'd know a historian of this town, and they'd be the ones hurt if we got it wrong.
+8. Harry Markowicz, essays in the US Holocaust Memorial Museum's *Echoes of Memory*. One read in part; the sentence about parents not being told is from a **summary**.
