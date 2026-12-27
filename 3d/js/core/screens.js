@@ -314,7 +314,7 @@ const ROWS = [
     ["steer", "Steer"], ["gas", "Gas"], ["brake", "Brake · reverse"], ["handbrake", "Handbrake drift"],
     ["boost", "Nitro"], ["honk", "Horn"], ["camera", "Camera"], ["fire", "Fire missile"],
     ["item", "Pepper spray"], ["interact", "Interact (on foot)"], ["jump", "Jump (on foot · hold = higher)"], ["freeLook", "Look around (it stays put)"],
-    ["recentre", "On foot: camera behind her"], ["lookBack", "Look behind"], ["map", "Map / scrapbook"], ["radio", "Car radio (next station)"], ["pause", "Pause"],
+    ["recentre", "On foot: camera behind her"], ["lookBack", "Look behind"], ["map", "Map / scrapbook"], ["radio", "Car radio (next station)"], ["minimap", "Mini-map on / off"], ["pause", "Pause"],
 ];
 /** Features add / relabel a row of the button guide: setControlRow("bail", "Bail out", "interact") (glyphs: input.js glyphSet). */
 export function setControlRow(action, label, after = null) {

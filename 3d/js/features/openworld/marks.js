@@ -89,6 +89,8 @@ export function beacon(key, x, z, hex, r, h) {
 }
 /** Where beacon `key` stands now ({ x, z }) — null when it is off (the goal line's arrow: hud.js › objective's `at`). */
 export function beaconAt(key) { const b = pool.find(p => p.key === key); return b ? b.g.position : null; }
+/** Every light that is on: fn(key, x, z, colour) (the mini-map shows where she is meant to go). */
+export function eachBeacon(fn) { for (const b of pool) if (b.key != null && b.g.visible) fn(b.key, b.g.position.x, b.g.position.z, b.hex); }
 export function hideBeacon(key) { for (const b of pool) if (b.key === key) b.hide(); }
 /** Hide every beacon whose key starts with `prefix` (all of them for ""). */
 export function hideBeacons(prefix = "") { for (const b of pool) if (b.key != null && String(b.key).startsWith(prefix)) b.hide(); }
