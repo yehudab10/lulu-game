@@ -53,7 +53,7 @@ He does it on the inside, following Rashi on 12:13.
 
 **9. The morning.**
 *Now:* nobody opens the door before first light. In the morning, while the Egyptians are urging them to go, the mother kneads dough, and it has no time to rise. They leave around noon, with the dough on their shoulders, belts on and sticks in their hands. They pass people who are burying their dead; one sees only backs.
-*Work that night:* no work is done after dark. The stone is drilled in the morning before. At night the mother only rocks the baby, and the boy plays with the stone like a top.
+*Work that night:* no work is done after dark. The stone is drilled the day before, in the morning, right after they come back from the field. At night the mother only rocks the baby, and the boy plays with the stone like a top.
 *Question:* is something missing that must not be missing (staffs, belts, the way the dough was carried)?
 
 **10. The mirror, and Yosef.**

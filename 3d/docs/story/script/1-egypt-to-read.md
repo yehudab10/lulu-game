@@ -38,11 +38,13 @@ At sunrise you're in the field gathering straw. Nobody has made you do it since 
 
 At home Grandpa makes something out of Hadas's stone: a weight for a spindle. "If we go, she'll need one," he says. "If we stay, she'll need one." He holds it and you drill, slowly, back and forth. He looks at you through the hole. "Look at that. In the middle." He gives it a twist, and it turns quite straight, without a sound.
 
-Then word goes from house to house: ask your neighbors for things. Silver, gold, clothes. "Please," Moshe has said. You stand in Meryt's room with a bowl of lentils that you've made too many of, and through the wall one hears the lamb. She knows what he's for; to her people he's holy. "I've only told him to be quiet," she says. Then you have to ask her for silver. You look around, and she looks around, and there's nothing there but a pot. You both laugh until the lentils spill. Then she gives you her grandmother's scarf.
+Then word goes from house to house: ask your neighbors for things. Silver, gold, clothes. "Please," Moshe has said. In front of Meryt's door sits her eldest, **Senbi**, whistling on a straw. He gives it to Hadas. She blows, and there's only air. "It's broken," she says. "It isn't broken," says Senbi. "You are. Keep it."
+
+You stand in Meryt's room with a bowl of lentils that you've made too many of, and through the wall one hears the lamb. She knows what he's for; to her people he's holy. "I've only told him to be quiet," she says. Then you have to ask her for silver. You look around, and she looks around, and there's nothing there but a pot. You both laugh until the lentils spill. Then she gives you her grandmother's scarf.
 
 "Are you coming back?" she asks. You hold the button and say as much of the truth as you can.
 
-At noon you sit with your ear against the wall. On the other side Meryt is telling her eldest, **Senbi**, the story he always wants. Eighty years ago, when baby boys weren't allowed to live, there was one on the other side of this wall, and he screamed. So Meryt's grandmother took a brick out. Whenever somebody came to look, the baby went through the wall in a basket. Once they even brought a baby with them and made it cry, so that the hidden one would answer. "And?" asks Senbi. "Your great-grandmother cried louder. About the price of onions."
+At noon you sit with your ear against the wall. On the other side Meryt is telling Senbi the story he always wants. Eighty years ago, when baby boys weren't allowed to live, there was one on the other side of this wall, and he screamed. So Meryt's grandmother took a brick out. Whenever somebody came to look, the baby went through the wall in a basket. Once they even brought a baby with them and made it cry, so that the hidden one would answer. "And?" asks Senbi. "Your great-grandmother cried louder. About the price of onions."
 
 "I did not scream," whispers Grandpa, who has his ear on the wall next to yours.
 
@@ -118,7 +120,7 @@ She puts the old basket in your arms. "For the baby," she says. And then, "Go."
 
 The yellow dog lies at the end of the row. Everybody goes past him with sticks in their hands, and he doesn't bark.
 
-At the edge of the fields everybody stops and turns around once. Yesterday Senbi gave Hadas a straw to whistle on, and she couldn't do it. She wets it and blows. And it whistles. She spins around to show him.
+At the edge of the fields everybody stops and turns around once. Hadas still has Senbi's straw. She wets it and blows. And it whistles. She spins around to show him.
 
 You take her hand.
 
