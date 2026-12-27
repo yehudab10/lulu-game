@@ -32,7 +32,7 @@ module.exports = t => {
     async awake(n) { const t0 = Date.now(); await t.until(`(r => !!(r && r.moon && r.moon.on) && !document.querySelector("#moonLids:not(.open)"))(window.__lulu3d.${on})`, `${n}: awake on the moon`, 150000); await M.there(); const seen = await t.L(`(window.__seen.end = 1, window.__seen)`); return Object.assign(seen, { ms: Date.now() - t0 }); },
     /** The hands: everything she can do up there, played. what: "picnic" | "flag" | "chicken" | "stone" */
     async play(what) {
-      const T = `window.__There.thereDebug.T`; const spot = { picnic: `[9, 18, 0]`, flag: `[16, 24, 0.5]`, chicken: `[(${T}.hen.x) - 1, (${T}.hen.z) - 1, 0.78]`, stone: `[-4.5, 32.6, 0]` }[what]; await t.L(`(() => { const r = window.__lulu3d.${on}, p = ${spot}; ${T}.bot = 1; ${what === "chicken" ? `${T}.hen.hops = 4;` : ""} r.moon.W.place(...p); return true; })()`);
+      const T = `window.__There.thereDebug.T`; const spot = { picnic: `[9, 18, 0]`, flag: `[16, 24, 0.5]`, chicken: `[(${T}.hen.x) - 1, (${T}.hen.z) - 1, 0.78]`, stone: `[-4.5, 32.6, 0]` }[what]; await t.L(`(() => { const r = window.__lulu3d.${on}, p = ${spot}; ${T}.bot = 1; ${what === "chicken" ? `${T}.hen.hops = 4;` : ""} r.moon.W.place(...p); ${T}.do = null; return true; })()`); await K.step(0.1, undefined, false);
       for (let i = 0; i < 80 && !(await t.L(`!!${T}.do`)); i++) await K.step(0.25, undefined, false); if (!(await t.L(`!!${T}.do`))) throw new Error("no word for " + what); await K.step(0.05, undefined, true);
     },
     async finish(what) { for (let i = 0; i < 400; i++) { if (await t.L(`!window.__There.thereDebug.T.act`)) return true; await K.step(0.5, undefined, false); } throw new Error("never ended: " + what); },

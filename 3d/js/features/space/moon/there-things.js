@@ -8,7 +8,7 @@ import { HEN } from "./there-lines.js";
 
 const V3 = THREE.Vector3, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, sm = u => { u = clamp(u); return u * u * (3 - 2 * u); }, TAU = Math.PI * 2;
 /** f(Parts) → a mesh. q: how fine */
-export function thing(G, name, f, o = {}) { const was = Parts.q; Parts.q = o.q || (G.tier === "low" ? 0.7 : 1); const P = new Parts(); try { f(P); } finally { Parts.q = was; } const m = new THREE.Mesh(P.build(), paint(G.L, o.mat ? { mat: o.mat } : {})); m.name = name; return m; }
+export function thing(G, name, f, o = {}) { const was = Parts.q; Parts.q = G.tier === "low" ? (o.q ? 0.6 : 0.5) : 1; const P = new Parts(); try { f(P); } finally { Parts.q = was; } const m = new THREE.Mesh(P.build(), paint(G.L, o.mat ? { mat: o.mat } : {})); m.name = name; return m; }
 export const drop = o => { if (!o) return; o.removeFromParent(); o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); for (const t of [].concat(m.material)) { if (t.map) t.map.dispose(); t.dispose(); } } }); };
 
 /** Several of them, as they stand (each its own place and turn), as one: one draw. Their material is the first one's */

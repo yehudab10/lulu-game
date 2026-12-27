@@ -216,7 +216,7 @@ function carry(r, dt) {
 }
 /** She stands on the ground (the first time, or again after a refresh): what is hers is there */
 export function start(r) {
-    const M = r.moon, G = T.G = M.G; clear(); T.r = r; T.said = {}; T.act = null; T.t = 0; T.still = 0; line.l.length = soon.length = 0; line.t = 0; ptr.down = false; const s = S(), f = s.w.flag, N = s.now, back = !!r.back && !M.seen; M.seen = 1; if (!N) return;
+    const M = r.moon, G = T.G = M.G; clear(); T.r = r; T.said = {}; if (!r.moon.trashed) { r.moon.trashed = 1; r.trash.push({ dispose() { if (T.r === r) { clear(); T.r = null; } } }); } T.act = null; T.t = 0; T.still = 0; line.l.length = soon.length = 0; line.t = 0; ptr.down = false; const s = S(), f = s.w.flag, N = s.now, back = !!r.back && !M.seen; M.seen = 1; if (!N) return;
     T.ear = new THREE.Object3D(); G.obj.add(T.ear); T.lamp = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.13, 0.02), new THREE.MeshBasicMaterial({ color: "#FF7FB0" })); T.lamp.name = "Moon_phonelamp"; T.lamp.visible = false; if (r.suit && r.suit.kit) { T.lamp.position.set(0.268, 1.60, 0.03); T.lamp.rotation.y = Math.PI / 2; r.suit.kit.add(T.lamp); }
     // the table (once laid, it stays), the basket, the flag or the mop it will be, the chicken, a potato
     if (s.ate || did("laid")) { T.cloth = new Spread(G, P0, HIS.yaw, 0); T.cloth.lie(); T.food = FOOD.map((F, i) => { const m = F(G), to = [[0.02, 0.05], [-0.42, 0.42], [-0.38, -0.40]][i]; m.position.set(P0.x + SIDE[0] * to[0] - EYE[0] * to[1], 0, P0.z + SIDE[1] * to[0] - EYE[1] * to[1]); m.position.y = G.h(m.position.x, m.position.z) + 0.035; m.rotation.y = i * 0.8 + 0.4; G.obj.add(m); return m; }); serve(G); }
