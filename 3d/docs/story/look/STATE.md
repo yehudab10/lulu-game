@@ -34,17 +34,17 @@ No shadow picture is drawn every frame. The place's own shadow is drawn once a m
 Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it was really let fall) · lamplight on skin and lime plaster · dusk to night in one glide · a skirt that lies down when she kneels · feet stay where they're put (measured: under 0.2 cm/s sliding).
 
 ## What still looks cheap
-1. **Lulu's loose hair** is one sheet: good from behind, lank in front, stiff at the ends. Combed-back hair, braids and beards are thickness and paint (a painted strand each, an edge that thins out); good to about half a metre, not closer.
-2. **Headcloths** end in points beside the jaw. On Vellida one corner curls. A cloth folded under the chin, as a widow wore it, isn't made.
+1. **Lulu's loose hair** is one sheet: good from behind, lank in front, stiff at the ends. Ximena's wave over the ears (the fashion of about 1490, `facts/3-spain.md`) has a hard edge at the brow. Parted hair, braids and beards are thickness and paint (a painted strand each, an edge that thins out); good to about half a metre, not closer.
+2. **Headcloths** end in points beside the jaw. A cloth folded under the chin, as a widow wore it, isn't made.
 3. **Shoulders** crease when an arm goes up. Sleeves don't swing, only skirts, veils and cloaks do.
-4. **Mouths** follow letters, not sounds. Right for text on a screen, wrong for recorded voices.
+4. **Mouths** follow a voice's loudness and the text's letters (`voice.js`). Not tried with a real recording. The shapes are English letters', not sounds'.
 5. **The crowd figure** is for six metres and more. Nearer, faces are smudges and hems tear. They walk, stand and turn; they don't talk, carry or sit.
 6. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
 7. **The way in** (`wayin.html`): the thread on the shoe is a wire, Mosé's fingers are coarse up there at the edge, and Lulu's hand is Oro's hand in another sleeve from the start (on purpose, but Lulu's own skin is a little lighter). Later stones (black side, groove, paint) are on the model; turning it over in her fingers isn't made.
 8. **Smiles** show a thin light line along the lips from some sides.
 9. **Smoke** isn't made. Dust and haze are.
 10. **The street's far ends** are walls in haze. A real street needs the places session's plan.
-11. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl, and Oro's cloak with the patch (`orocloak`, oro-cloak.jpg): open, or held shut by her right hand. Her left hand can't hold it yet, and any other big gesture of the arms goes through the wool.
+11. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl, and Oro's cloak with the patch (`orocloak`, oro-cloak.jpg): open, or held shut by her right hand. Only her fist comes out. Her left hand can't hold it yet, and any other big gesture of the arms goes through the wool.
 
 ## What a phone won't do
 Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: a few `_s` people, the rest from `crowd.js`. Flat pictures for beyond 25 m aren't built.

@@ -108,10 +108,10 @@ def wrapa(a): return (a + np.pi) % TAU - np.pi
 def felt(A, X):
     """a round of red wool, cut with scissors, sewn down with big stitches: the one pure red in the story"""
     o_ = X.reshape(-1, 3).mean(0) * [1, 0, 1]; A[..., 3:] *= np.sign((A[..., 3:].reshape(-1, 3).mean(0) * o_).sum()); h, w = A.shape[:2]; y, x = np.meshgrid(np.linspace(-1, 1, h), np.linspace(-1, 1, w), indexing='ij'); r = np.hypot(x * np.sqrt(1 - y * y / 2), y * np.sqrt(1 - x * x / 2)); a = np.arctan2(y, x); m = A[..., :3].mean(-1, keepdims=True) / .8; rng = np.random.default_rng(12); nap = noise(h, w, 7, rng) * .5 + noise(h, w, 22, rng) * .5; C_ = np.array([.66, .135, .10], F) * (.35 + .65 * m) * (1 + .13 * nap)[..., None]
-    n_ = A[..., 3:]; ex, ey = x / (r + .05), y / (r + .05); T1 = np.gradient(X, axis=1).mean((0, 1)); T2 = np.gradient(X, axis=0).mean((0, 1)); T1 /= np.linalg.norm(T1); T2 /= np.linalg.norm(T2); out = ex[..., None] * T1 + ey[..., None] * T2; rim = step(.84, 1., r) - .8 * np.exp(-((r - .80) / .045) ** 2); A[..., 3:] = unit(n_ + out * (rim * .9)[..., None] + (T1 * nap[..., None] + T2 * np.roll(nap, 3, 0)[..., None]) * .16)          # its edge turned under, thicker there
-    C_ *= (1 - .34 * np.exp(-((r - .81) / .035) ** 2) - .30 * step(.95, 1.02, r))[..., None]; st = np.zeros((h, w), F)
-    for q in np.arange(19) / 19 * TAU + rng.normal(0, .055, 19): ln, tl = rng.uniform(.075, .115), rng.normal(.35, .16); u = (r - .895) * np.cos(tl) + wrapa(a - q) * r * np.sin(tl); v_ = -(r - .895) * np.sin(tl) + wrapa(a - q) * r * np.cos(tl); st = np.maximum(st, step(ln, ln * .7, np.abs(u)) * step(.030, .012, np.abs(v_)))          # small stitches over the edge, not one like the other
-    A[..., :3] = C_ * (1 - .62 * st[..., None]) + np.array([.40, .15, .11], F) * .62 * st[..., None]; return A
+    n_ = A[..., 3:]; ex, ey = x / (r + .05), y / (r + .05); T1 = np.gradient(X, axis=1).mean((0, 1)); T2 = np.gradient(X, axis=0).mean((0, 1)); T1 /= np.linalg.norm(T1); T2 /= np.linalg.norm(T2); out = ex[..., None] * T1 + ey[..., None] * T2; rim = .5 * step(.90, 1., r) - .22 * np.exp(-((r - .84) / .05) ** 2); A[..., 3:] = unit(n_ + out * (rim * .8)[..., None] + (T1 * nap[..., None] + T2 * np.roll(nap, 3, 0)[..., None]) * .16)          # its edge turned under, thicker there
+    C_ *= (1 - .13 * np.exp(-((r - .85) / .04) ** 2) - .22 * step(.96, 1.02, r))[..., None]; st = np.zeros((h, w), F)
+    for q in np.arange(19) / 19 * TAU + rng.normal(0, .055, 19): ln, tl = rng.uniform(.085, .135), rng.normal(.35, .20); u = (r - .895) * np.cos(tl) + wrapa(a - q) * r * np.sin(tl); v_ = -(r - .895) * np.sin(tl) + wrapa(a - q) * r * np.cos(tl); st = np.maximum(st, step(ln, ln * .7, np.abs(u)) * step(.036, .016, np.abs(v_)))          # small stitches over the edge, not one like the other
+    A[..., :3] = C_ * (1 - .85 * st[..., None]) + np.array([.27, .085, .07], F) * .85 * st[..., None]; return A
 def ties(A):
     """the laces that hold a sleeve to the shoulder, over the shift's linen"""
     h, w = A.shape[:2]; y = np.linspace(0, 1, h)[:, None] * np.ones((1, w)); x = np.ones((h, 1)) * np.linspace(0, 1, w)[None]; m = np.zeros((h, w), F)
@@ -231,7 +231,8 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
     if 'mantle' in G: p_, puv = O.patch(G['mantle']); shut = dict(mantle=G['mantle'][..., 7:10], patch=p_[..., 3:]); G['patch'] = p_[..., :3]
     G.update({n: G[n][..., :3] for n in Wo})
     if ('shawl' in G or 'mantle' in G) and 'veil' in G:                                                     # the headcloth's ends lie under the shawl
-        q = G['veil'].reshape(-1, 3).astype(F); lo_ = step(J['neck'][1] + 9.5 * k, J['neck'][1] + 2 * k, q[:, 1]); q -= grad(f, q, .3) * (np.maximum(f(q) - 1.5, 0) * lo_)[:, None]; G['veil'] = q.reshape(G['veil'].shape)
+        q = G['veil'].reshape(-1, 3).astype(F); ey_ = E0[1]; g_ = lambda p: np.minimum(fh((p - E0).astype(F)) + 3 * np.maximum(ey_ - 13 - p[:, 1], 0), f(p) + 3 * np.maximum(p[:, 1] - J['neck'][1] - 4 * k, 0)); lo_ = step(ey_ - 4.5, ey_ - 8.5, q[:, 1])
+        for _ in range(3): q -= grad(g_, q, .3) * (np.maximum(g_(q) - 1.1, 0) * lo_)[:, None] * .8; G['veil'] = q.reshape(G['veil'].shape)
     def cloth(nm, X, closed, su, sv, slot, weights, sides=(1,), hem=0, gloss=.12, c=None, sway=None, **kw):
         x0, y0, x1, y1 = RECT[nm]; only or put(nm, ((lambda q: felt(q, X)) if nm == 'patch' else woven if nm == 'belt' and wo[nm].get('woven') else ties if nm == 'puff' else lambda q: q)(cloth_paint(X, closed, (y1 - y0, x1 - x0), rng, style, hem=hem, **kw)), gloss=gloss); Xl, Nl, uv, T = sheet(X, closed, su, sv); T, Nl = outward(Xl, Nl, T, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); X2, N2, uv2, T2 = sheet(X, closed, 1, 1); T2, _ = outward(X2, N2, T2, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); q = rectuv(nm, uv2); q[:, 0] = (q[:, 0] - .5) * 2; heavy.append((X2, T2, q, True))
         for sg in sides:

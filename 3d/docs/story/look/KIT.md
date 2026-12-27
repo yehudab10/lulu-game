@@ -33,6 +33,9 @@ c.add("cloak", { x, z, patch: true });  figure.stand({ face });  figure.gone(); 
 ```
 Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing happy lying grief angry stubborn shut asking. The head tilts and nods with them. .5 to .9 across a room, .3 to .6 close up. The mouth does the least: look at lids, cheeks and the inner ends of the brows first. In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
 
+**A real voice** (`voice.js`): `oro.say("I heard.", { curve: loudness(audioBuffer), time: () => secondsIntoTheSound })`; in a chapter `talk("I heard.", { curve, time })`. Loudness opens the jaw, the text shapes the lips, a pause shuts the mouth and the text waits. No words: `say(null, { level: () => 0…1 })`; `hush()` ends it. Take the curve from the dry voice.
+**A big cast:** `K.people(list, { small: ["sol"] })` for those nobody sees close up: half-size pictures, a quarter of the memory.
+
 ## The way in, close up
 `wayin.js` (see `wayin.html`: click = turn, hold H = the hand flat; wayin.jpg). Made by `wayin.py <out>`.
 ```js
