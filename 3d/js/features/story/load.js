@@ -10,6 +10,8 @@ export const frameNaps = () => { const q = nap.q; nap.q = []; for (const r of q)
 const BASE = new URL("../../../assets/story/", import.meta.url).href;
 async function get(url, alive) { for (let n = 0; ; n++) { try { const r = await fetch(url); if (!r.ok) throw Object.assign(new Error(`${r.status} ${url}`), { gone: r.status === 404 }); return await r.arrayBuffer(); } catch (e) { if (n >= 3 || e.gone || !alive()) throw e; await new Promise(r => setTimeout(r, 700 * 2 ** n)); } } }
 
+/** The sounds of a scene: `sounds: ["straw-1", …]` → assets/story/<folder>/sound/<name>.mp3. A missing one is the built-in one, or silence. */
+export const fetchSound = (folder, name) => fetch(`${BASE}${folder}/sound/${name}.mp3`).then(r => r.ok ? r.arrayBuffer() : null, () => null);
 /** The voices of a scene: `voice: true` → assets/story/<folder>/voice/<scene>.mp3 and .json. Never waited for longer than a moment, never missed. */
 export async function fetchVoice(folder, name, alive) { try { const at = `${BASE}${folder}/voice/${name}`, [ab, map] = await Promise.all([fetch(at + ".mp3").then(r => r.ok ? r.arrayBuffer() : null), fetch(at + ".json").then(r => r.ok ? r.json() : null)]); return alive() && ab && map ? [ab, map] : null; } catch (e) { return null; } }
 

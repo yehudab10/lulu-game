@@ -1,29 +1,38 @@
 // features/story/egypt/chapter.js — CHAPTER 1, Atara (3d/docs/story/script/1-egypt.md, on ci/story-script). Being built: gray boxes for the room, gray people, the script's own words. What comes from the places and look sessions takes the place of these, piece by piece.
-import { grayPiece, walls } from "../gray.js";
+import * as THREE from "three";
+import { tablePiece } from "../table.js";
 import { grayPerson } from "../figure.js";
 import { lamb } from "./lamb.js";
 import { THINGS } from "./things.js";
 import script from "./script.js";
-const mud = "#a58a68", dark = "#8a7154";
+const LIES = [[/patch/, "#7d5a3c"], [/lambstraw/, "#dcc06a"], [/hearth/, "#8f4a2c"], [/strip/, "#6b5a45"], [/./, "#d8c188"]], ALSO = {      // (places of ours: where things of the first scene lie, and the way home from the field)
+    baby_mat: [-1.2, -1.3, 90, 0.04], in_bowl: [-2.2, -2.7, 0, 0.06], bowl: [-2.2, -2.7, 0, 0], sandals_on: [-1.0, -7.05, 90, 0.29], bundle: [-0.45, -5.9, 0, 0], opened: [-0.75, -5.55, 0, 0.03], nail: [-4.5, -1.3, 0, 1.6], in_door: [-3.15, -7.2, 90, 1.0], sniff1: [-1.6, -1.2], sniff2: [-0.75, -3.6], sniff3: [-3.9, -6.6], stone: [-2.5, -3.3, 0, 0.02], cheese_wall: [-0.5, -5.0, 90], sandals_her: [-1.35, -6.35, 180], out_back: [-3.3, -9.4, 180], work: [-0.95, -4.33, 0, 0.02], watch: [-1.75, -3.6, 130], lamb_dust: [-2.1, -4.6, 80], home1: [-12, -30], home2: [-9, -15], home3: [-7, -10.4], home4: [0.2, -10.3], home5: [3.1, -9.7], long1: [9.8, -10.2, 90], long2: [10.6, -2, 180], heap: [2.5, -8.2, 20, 0.03], street1: [-4.6, 1.3, 90], man: [-5.4, 1.2, 90], ringed: [-6.6, 0.95, 40], third: [-7.6, 1.6, 90], chanan_street: [-4.3, 1.9, 200], hadas_street: [2.3, 1.55, 200], bowl_noon2: [-1.35, -2.75, 0, 0], in_noon: [-1.35, -2.75, 0, 0.06], chest_scarf: [0.55, -5.98, 12, 0.44], sit_ear: [-0.42, -3.35, 200], slide0: [-1.0, -5.9, 60], home_street: [-3.0, 1.6, 90], dish_m: [0.95, -3.35, 0, 0.05], her_lamb: [-3.2, -3.3, 90], lamb_first: [-2.05, -3.3, -90] };
+/** The table's row, what lies on its floors, the frames of its doors. */
+function row() {
+    const p = tablePiece("row.json", "row", { ground: "#b39a6b" });
+    return { ...p, *build(a) {
+        const T = a.models.row.json, mine = b => b.id === "a_bundle", r = yield* p.build({ ...a, models: { ...a.models, row: { json: { ...T, blocks: T.blocks.filter(b => !mine(b)) } } } }), parts = [...T.blocks.filter(b => b.piece === "row" && b.kind === "ground" && b.id !== "a_bowl").map(b => ({ ...b, color: LIES.find(l => l[0].test(b.id))[1] })), ...T.sets.frames.parts], M = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 1 }), parts.length), m = new THREE.Matrix4(), c = new THREE.Color(); yield;
+        parts.forEach((b, i) => { M.setMatrixAt(i, m.makeScale(b.w, b.h, b.d).setPosition(b.x, (b.y || 0) + b.h / 2, b.z)); M.setColorAt(i, c.set(b.color)); }); M.receiveShadow = true; M.frustumCulled = false; a.piece.root.add(M); yield;
+        // the stubble: short stalks in one draw, thinner where her neighbor's strip is
+        const n = 1500, S = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.2, 0.035), new THREE.MeshStandardMaterial({ color: "#d2b05a", roughness: 1 }), n), e = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { let x, z; do { x = -29 + rnd() * 62; z = -42 + rnd() * 29; } while (x > 1.2 && x < 15 && z > -30.5 && z < -12.6); S.setMatrixAt(i, m.compose(v.set(x, 0.08, z), q.setFromEuler(e.set((rnd() - 0.5) * 0.5, rnd() * 3, (rnd() - 0.5) * 0.5)), one)); if (i % 300 === 299) yield; } S.frustumCulled = false; a.piece.root.add(S);
+        return { ...r, spots: { ...r.spots, ...ALSO }, solids: [...r.solids, ...T.blocks.filter(b => b.piece === "row" && (b.solid || mine(b))).map(b => ({ ...b }))] };
+    } };
+}
 export default {
     id: "egypt", folder: "egypt", title: "Atara", opening: "A room, before it is light.", script,
-    soon: { title: "To be continued", text: ["This chapter is being built. It goes this far for now."] },
-    pieces: {
-        /** One room, five by four, a stair to the roof. West: the wall to Meryt, one brick thick, with the round patch low down. */
-        room: {
-            *build({ piece }) {
-                const steps = Array.from({ length: 7 }, (_, i) => ({ x: -0.2 + i * 0.3, z: -1.62, w: 0.3, d: 0.62, h: 0.26 * (i + 1), color: dark }));
-                const r = yield* grayPiece({ ground: "#8f7757", size: [14, 12], color: mud, boxes: [...walls(0, 0, 5.2, 4.4, { e: 0.7 }, 2.4, 0.28), ...steps, { x: -2.44, z: 0.55, w: 0.05, d: 0.62, h: 0.6, y: 0.05, color: "#7c6547", ghost: true }, { x: -1.75, z: 1.45, w: 0.8, d: 1.75, h: 0.03, color: "#b7a072", ghost: true }, { x: 0.1, z: 1.55, w: 1.5, d: 0.7, h: 0.03, color: "#b7a072", ghost: true }, { x: 2.05, z: -1.5, w: 0.42, d: 0.42, h: 0.75, color: "#a5623f" }] }); piece.root.add(r.parts); return { solids: r.solids };
-            },
-            spots: { her: [-0.62, 0.75, 90], lamb: [0.5, 0.75, -90], stoneOut: [0.35, 0.75, 0, 0.02], hadas: [0.12, 0.0, 10], hanan: [2.15, 0.7, 90], grandpa: [-1.75, 1.45, 180], sandalsOn: [-1.75, 1.62, 90, 0.36], bowl: [-1.0, -1.35, 0, 0.0], byBowl: [-0.95, -0.75, 180], inBowl: [-1.0, -1.35, 0, 0.06], mat: [0.1, 1.55, 90, 0.04], bundle: [-2.0, 0.05, 0, 0.0], byBundle: [-1.35, 0.05, -90], opened: [-1.75, 0.05, 0, 0.02], byWall: [-0.75, 0.35, -90], nail: [2.4, 1.35, 90, 1.5], byDoor: [1.7, 0.7, 90], byGrandpa: [-1.05, 1.35, -90], ring: [0.2, -1.05, 0], foot: [1.05, 1.5, -90], out: [3.6, 0.7, 90], corner: [1.7, 1.6], jar: [1.75, -1.1], low: [-2.0, 0.6], kneel: [0, 1.15, 180], old: [0, -0.72, 0], work: [0, 0.15, 0, 0.02] },
-        },
-    },
+    soon: { title: "To be continued", text: ["That's as far as it's built."] },
+    // One piece: the alley, both houses inside, the path, the stubble, where the road begins (assets/story/egypt/row.json is the places session's table; copy it again when theirs changes).
+    pieces: { row: row() },
     lights: {
-        dark: { sky: "#1a1512", fog: [10, 30], hemi: ["#c9b8a0", "#6b5844", 0.95], sun: ["#8fa0c8", 0.35, [9, 7, 2]], lamps: [{ at: [-0.6, 1.35, -0.5], color: "#ffcf9c", i: 3.6, range: 7, flicker: 0.18 }], exposure: 1.05 },
-        dawn: { sky: "#c79a80", fog: [14, 50], hemi: ["#dcb99a", "#6b5238", 1.1], sun: ["#ffb87c", 1.6, [12, 4, 3]], lamps: [{ at: [-0.6, 1.15, -0.4], color: "#ffa858", i: 2, range: 6, flicker: 0.18 }] },
-        night: { sky: "#0a0807", fog: [8, 24], hemi: ["#6e5842", "#2a1d14", 0.5], sun: ["#8090b8", 0.12, [6, 9, 3]], lamps: [{ at: [0.42, 0.75, 0.05], color: "#ffc48a", i: 2.2, range: 5, flicker: 0.2 }], exposure: 1.05 },
+        early: { sky: "#39415a", fog: [30, 120], hemi: ["#a79c8e", "#54463a", 0.85], sun: ["#8fa0c8", 0.35, [-9, 3, 4]], lamps: [{ at: [-1.5, 1.2, -4.6], color: "#ffcf9c", i: 4, range: 7.5, flicker: 0.18 }], exposure: 1.12 },
+        sunrise: { sky: "#e8c79a", fog: [40, 130], hemi: ["#d9cdb8", "#8b7148", 0.9], sun: ["#ffc98a", 2.6, [14, 3.2, -1.2]] },
+        noon: { sky: "#e6e2d2", fog: [40, 120], hemi: ["#a5937a", "#6b5538", 0.75], sun: ["#fff0d0", 3.2, [1, 9, 7]], lamps: [{ at: [-1.7, 1.5, -0.9], color: "#fff0cf", i: 3, range: 5 }], exposure: 1.1 },
+        street: { sky: "#dfe0d2", fog: [50, 140], hemi: ["#e9dcc4", "#a08458", 1.05], sun: ["#fff0d0", 2.4, [9, 11, 6]] },
+        morning: { sky: "#e6e2d2", fog: [40, 120], hemi: ["#d8c8aa", "#8a7250", 1.15], sun: ["#fff0d0", 1.8, [9, 11, -4]], exposure: 1.05 },
     },
-    beds: { house: { kind: "room", vol: 0.3 }, night: { kind: "room", vol: 0.14 } },
+    // (made by the sound session: 3d/docs/story/sound/EGYPT.md. After the lamb is gone: never "house" again, only "plain")
+    sounds: { tk: "stone-falls", gather: ["straw-1", "straw-2", "straw-3"], strawdrop: "straw-drop", rasp: ["drill-1", "drill-3"], raspback: "drill-2", through: "drill-through", tug: "lamb-tug", rockon: "bowl-rock", rockoff: "bowl-rock-back" },
+    beds: { wind: { file: "bed-stubble", vol: 0.8 }, alley: { file: "bed-alley", vol: 0.7 }, house: { file: "bed-room", vol: 0.85 }, plain: { kind: "room", vol: 0.3 }, night: { kind: "room", vol: 0.14 } },
     person: spec => (spec.id === "lamb" ? lamb() : grayPerson(spec)),
     thing: id => THINGS[id](),
 };
