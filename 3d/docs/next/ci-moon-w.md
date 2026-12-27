@@ -37,6 +37,18 @@ Her eyes are shut (`#moonLids`) from `run:start`, before the first frame, and op
 - **On the ground** nothing pays.
 - `node scripts/money-benchmark.mjs` has the rows; `moonways` has the bounds.
 
+## What it costs (LOW, shadows included; the budget is 35 draws and 45k triangles)
+On the ground 32 draws, 37k; with the table laid 34 draws, 37k. No shader is made as she steps down, and trip after trip the page holds no more. Two things of ours are skipped on LOW when they're a pixel from here: the potato (15 m) and the jar's rings (20 m). `moonthere` holds the budget: whoever adds a draw up there will meet it.
+
+## Ima's call
+After "Bye!" and 2.6 s: one of three lines about the screens of Times Square, another every trip, but only when she's connected in the moon's room (`shared-net.js › inRoom`), else "I told the whole building." The choice is tested by hand (`T.onAir`), not with a second player.
+
+## What is left
+- The cloth on the moon in the night sky comes out pale violet, not red: the disc is brighter than white. It's about 7 px wide on a phone.
+- A friend on the couch who comes along to the moon (`friends.js`) hasn't been tried with a second real player.
+- `hold.act = "phone"` isn't sent while she walks and talks, so others don't see her on the phone.
+- The crate being caught, and the court after it, has not been looked at as a picture.
+
 ## Rows in other people's files
 `scripts/money-benchmark.mjs` (the moon's rows) · `space/after/friends.js › guest()` (`to:` a friend's couch goes where the ship goes) · `moon/index.js`, `moon/all.js` (imports).
 
