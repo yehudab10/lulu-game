@@ -191,6 +191,13 @@ function tick(dt) {
 /** At the wheel of her ship: the next pair of buoys, else home. */
 const _g = { kind: "at", hex: "#FF9A2E", d: 0 };
 function gate(K) { const g = GATES[K.gate] || null; if (!g) return null; const w = fromConey(g.x, g.z); _g.x = w.x; _g.z = w.z; return _g; }
+/** The folded button says its key to whoever plays with keys: not to a controller, never to fingers (a phone counts as "keyboard" for a moment when she
+ *  types a name on the glass). */
+let fingers = null;
+function keyName() {
+    if (fingers == null) { try { fingers = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches; } catch (e) { fingers = false; } }
+    const k = M.fold && M.fold.lastChild, key = input.device === "keyboard" && !fingers ? "L" : ""; if (k && k.textContent !== key) { k.textContent = key; k.style.display = key ? "" : "none"; }
+}
 /** Put it where it goes (the spot's own size). */
 function layout(at) {
     const e = M.el, D = at.fold ? M.D || 100 : Math.round(at.d), U = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
@@ -199,14 +206,14 @@ function layout(at) {
     if (x !== M.x || y !== M.y) { e.classList.toggle("glide", M.shown && M.x >= 0); M.x = x; M.y = y; e.style.transform = `translate(${x}px,${y}px)`; M.moved++; }
     if (at.fold !== M.folded) { M.folded = at.fold; e.classList.toggle("fold", at.fold); if (at.fold) M.job = null; else M.dotT = 9; }
     e.classList.toggle("right", at.side === "r"); e.style.setProperty("--ox", at.side === "r" ? "100%" : "0%"); e.style.setProperty("--oy", at.side === "r" || document.body.classList.contains("touch") ? "0%" : "100%");
-    const k = M.fold.lastChild, key = input.device === "gamepad" ? "" : "L"; if (k.textContent !== key) { k.textContent = key; k.style.display = key ? "" : "none"; }
+    keyName();
 }
 hook("tick", dt => { try { tick(dt); } catch (e) { if (!M.err) { M.err = e; console.error("[minimap]", e); } } });
 on("boot", build);
 H.onFit(() => { if (!M.el || !M.liveT || ctx.paused || M.spotT < (M.shown ? 0.38 : 0.15)) return; place(); });
 const anew = () => { forget(); forgetPlaces(); M.job = null; M.spotT = 9; M.H = null; if (M.front) M.front.town = ""; };
 for (const e of ["run:start", "town:enter", "town:leave"]) on(e, anew);
-on("pins:found", forgetPlaces); on("party:status", () => { if (!(ctx.party && ctx.party.active)) seen.friends = []; }); on("device", () => { again(); M.spotT = 9; });
+on("pins:found", forgetPlaces); on("party:status", () => { if (!(ctx.party && ctx.party.active)) seen.friends = []; }); on("device", () => { keyName(); again(); M.spotT = 9; });
 addEventListener("resize", () => { again(); M.spotT = 9; });
 on("settings", () => { again(); M.spotT = 9; });
 
