@@ -1,13 +1,13 @@
-// features/story/gifts.js — 🧺 WHAT COMES HOME WITH HER (the owner, 2026-12-27; 3d/docs/story/BRIEF.md): after a chapter some things are hers in the open world. ONE WAY: the story's page only writes down
+// features/story/gifts.js — 🧺 WHAT COMES HOME WITH HER (the owner, 2026-12-27; the list: 3d/docs/story/script/1-the-way-in.md): after a chapter some things are hers in the open world. ONE WAY: the story's page only writes down
 // which chapters she has lived (drawer.js › done); this runs on the GAME's page (door.js, website only), reads that note and gives each thing once, through the game's own ways.
 // The note is not trusted (anybody can write in their own browser's storage): only chapters and gifts of this table count, what a gift is and how many coins stands here, and what was given is marked in
 // the game's own save, thing by thing, in the same breath. So a replay, a refresh, two tabs, a wiped story save or the 💾 code on another device give nothing twice. No price, no counter, no pop-up.
 // A gift the game doesn't know yet (its piece isn't built) waits and is not marked. Nothing after the chapter on Europe, by the brief. Pure but for give(): test storygifts.
 const V = 1;
 export const GIFTS = {
-    egypt: [{ id: "belt", wear: "st_belt" }, { id: "basket", home: ["shelf", "st_basket"] }],
-    jerusalem: [{ id: "scarf", wear: "st_scarf" }, { id: "bowl", home: ["shelf", "st_bowl"] }],
-    spain: [{ id: "shoes", wear: "st_shoes" }, { id: "pot", home: ["shelf", "st_pot"] }],
+    egypt: [{ id: "scarf", wear: "st_scarf" }, { id: "doughbowl", home: ["shelf", "st_doughbowl"] }],
+    jerusalem: [{ id: "clasp", wear: "st_clasp" }, { id: "saltbowl", home: ["shelf", "st_saltbowl"] }],
+    spain: [{ id: "belt", wear: "st_belt" }, { id: "pot", home: ["shelf", "st_pot"] }],
     kishinev: [{ id: "cardigan", wear: "st_cardigan" }, { id: "tin", home: ["shelf", "st_tin"] }],
     brooklyn: [{ id: "coat", wear: "st_coat" }, { id: "shade", home: ["shelf", "st_shade"] }],
 };

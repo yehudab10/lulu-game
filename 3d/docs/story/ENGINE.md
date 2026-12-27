@@ -68,7 +68,7 @@ The title's entry checks that the page is there, saves the game, leaves a group 
 `localStorage.lulu3dStory`, `drawer.js`: version, place, facts, done, her settings. A new shape = `V` + 1 and one step in `UP`. A place that no longer exists leads to the start of its chapter.
 
 ## What comes home
-`gifts.js`, one way. The story only writes which chapters she has lived (`done` in its drawer). On the game's page the door reads that note and gives what is due through the game's own ways (`ctx.clothes.give`, `ctx.decor.grant`, the wallet), marked thing by thing in the shared save (`storyGifts`), so never twice: not by a replay, a refresh, a wiped story save or the 💾 code on another device. What a gift is, and the 1,800 coins at the very end, stand in the table, not in the note. **Anybody can forge that note in their own browser**; it brings them each thing once, which was judged acceptable. A new piece: an entry in `clothes/data.js` (`prize: true`, like `st_shoes`) or an `earned` option in `decor/data.js`; until it exists the gift waits. So far only the shoes exist. An app that doesn't know a piece draws her usual one. The gifts arrive on a page with the switch on.
+`gifts.js`, one way. The story only writes which chapters she has lived (`done` in its drawer). On the game's page the door reads that note and gives what is due through the game's own ways (`ctx.clothes.give`, `ctx.decor.grant`, the wallet), marked thing by thing in the shared save (`storyGifts`), so never twice: not by a replay, a refresh, a wiped story save or the 💾 code on another device. What a gift is, and the 1,800 coins at the very end, stand in the table, not in the note. **Anybody can forge that note in their own browser**; it brings them each thing once, which was judged acceptable. A new piece: an entry in `clothes/data.js` (`prize: true`, like `st_belt`) or an `earned` option in `decor/data.js`; until it exists the gift waits. So far only the belt exists. An app that doesn't know a piece draws her usual one. The gifts arrive on a page with the switch on.
 
 ## The app
 Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
@@ -77,7 +77,7 @@ Website only. The door is fetched by `features/webdoor/` (the only lines in the 
 `SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhands,storymoves,storygifts`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
 
 ## Credits
-Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They belong on the chapter's last page (`truth`).
+Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They go into the chapter's `credits: ["…"]`, shown at the end of its last page; the exact lines are in `places/CREDITS.md`.
 
 ## Not there yet
 Changing who she is in the middle of a chapter (script, scenes 10 and 11), things that stay put from one scene to the next, recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, the story's place in the 💾 code.

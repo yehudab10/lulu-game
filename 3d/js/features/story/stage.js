@@ -128,7 +128,7 @@ async function go(id, stood = null) {
 }
 async function over(C, chapter, r) {
     if (cur !== C) return; await C.G.fade(1, 1.4); if (r[0] === "map") return go(r[1]); S.done[chapter.id] = Date.now(); S.at = { map: START }; write(); const T0 = chapter.truth; if (!T0) return go(START);
-    menu.show(T0.title || "What is true", T0.text, [{ t: "Go on", go: () => go(START) }, { t: "Leave the story", go: leave }], null);
+    menu.show(T0.title || "What is true", [].concat(T0.text, chapter.credits || []), [{ t: "Go on", go: () => go(START) }, { t: "Leave the story", go: leave }], null);
 }
 /** A file that never came, a bug: she's told in one line and never stuck. */
 function trouble(e) { console.error("[story]", e); T.trouble = String(e && e.message || e); fadeAt = fadeTo = 1; menu.show("The story stopped.", navigator.onLine === false ? "The connection is gone. Your place is kept." : "Something didn't arrive. Your place is kept.", [{ t: "Try again", go: () => again("asked") }, { t: "Leave the story", go: leave }], null); }
