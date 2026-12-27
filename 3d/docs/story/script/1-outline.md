@@ -18,7 +18,7 @@
 | 2 · Four days | There's been a lamb in the house for four days, the children have given it a name, and nobody has told them why it's there | **stop talking**, the first easy time ("Why's he living with us?") |
 | 3 · The wall | Noon. The hole in the wall is long since filled in, but one still hears through it. Meryt is telling her eldest a story, the one about the baby in the basket. It's her family's story too, and she tells it with other people in the main part | **listen**, where it's easy and warm |
 | 4 · Asking | They've been told to ask their neighbors for things. Atara stands in front of Meryt, who has lost nearly everything this year, and Meryt says, "What do you still want?" | **keep her face still** |
-| 5 · Dough and sandals | Evening. Everything in one cloth, dough and all. Where the lamb was, there's straw on the floor. The little one looks at it and doesn't ask. Her father sits there barefoot. "Wake me when it's tomorrow" | **pack** |
+| 5 · Dough and sandals | Evening. Everything in one cloth, dough and all. Where the lamb was, there's straw on the floor. The little one looks at it and doesn't ask. Her father sits there barefoot, the sandals in his lap. "Wake me when it's tomorrow" | **pack** |
 | 6 · The night | The door's shut, and nobody goes out before morning. They've eaten standing up. He says he doesn't believe a word of it, and is making something for the little one, for the road: a weight for a spindle. The player drills | **spin**, slowly, in the dark |
 | 7 · The door | A knock, before midnight. It's Meryt, with her boy | see below |
 | 8 · Out | First light. The doors open, all of them, nearly at once. Nobody shouts. Everybody's carrying dough | **walk with the others**; hold what she can |
@@ -57,7 +57,7 @@ He takes three steps. One of the straps breaks. It's thirty years old.
 
 At first light, at the edge of the fields. No sea, no army behind them. Somebody turns around and looks at the houses, and it's hard to believe, but one can miss them. The little one puts the stone on a stick for the first time. *Tk, t-tk.*
 
-The sound gets thinner. In the kitchen in Midwood it falls over. By the door there are shoes in a straw basket.
+The sound gets thinner. In the kitchen in Midwood it falls over. By the door there's an old straw basket, and Ima, at eleven at night, has her shoes on.
 
 ## What the rest of the story gets from here
 

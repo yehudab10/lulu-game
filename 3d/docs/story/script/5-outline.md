@@ -19,7 +19,7 @@
 | 7 | The way there, on foot, across town. It's hot; Perel has the jacket over her arm, the sewn side inward. She has to be home by eight. On the stairs a shoe comes open. The child wants to do it herself, and Perel lets her, for once, as long as it takes. It doesn't hold | hold the jacket so that nothing shows. Then nothing. Wait |
 | 8 | The door | a hand, a sentence, the stone |
 
-**What we never see:** a camp, a train, a ghetto wall, a selection, somebody being taken. No uniforms close up. No numbers. And because a child's shoe is never only a shoe in this subject: her shoes are only ever seen on her feet, being tied. Never empty, never alone, never with a name in them, in this chapter or in the kitchen right after it.
+**What we never see:** a camp, a train, a ghetto wall, a selection, somebody being taken. No uniforms close up. No numbers. And because a child's shoe is never only a shoe in this subject: her shoes are only ever seen on her feet. Clothes and bags are worn or in somebody's hand. Nothing of theirs is ever shown empty, left behind, alone in a picture, in a row or in a heap, and there's never a name in it; not on the stairs, not at the window, not in Brooklyn, not at home afterward.
 
 ## The door, and where it stops
 
@@ -37,7 +37,7 @@ After that, three Thursdays at a window. Each is shorter than the one before. On
 
 - **It's said beforehand,** by Bubbe: "You can't help her. You can sit with her. Can you do that?" So nobody is cheated.
 - **There's never a choice that looks like a way out.** What's in the player's hands is how these months are for a child: what she's told, what's in the bag, whether there's time for the shoes.
-- **One sees that it's chance.** A family on the second floor does everything right, and one morning their door's open. A careless man on the third is still there. Perel gets an address only because a customer's hem needed doing that day.
+- **One sees that it's chance.** A family on the second floor does everything right, and one morning nobody answers the child's knock. A careless man on the third is still there. Perel gets an address only because a customer's hem needed doing that day.
 - However it's played, it takes the same road. What's different is what the child has in her bag, and what she remembers.
 
 ## Before and after

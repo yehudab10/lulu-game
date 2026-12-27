@@ -23,8 +23,6 @@ Every chapter but one leaves a mark on the stone. When Lulu picks it up the mark
 
 The names go down the family too, changing language: *Shappira*, *Vellida* (Oro's mother) and *Sheindel* all mean beautiful. *Oro* and *Golda* are both gold. *Perel* is a pearl, and so is *Lulu*. The game never says so. Someone will notice, and tell the others.
 
-*(A suggestion, for the owner to decide because it's about Lulu herself: her real name is Perel. As a baby she couldn't say it; what came out was "Lulu." She has always known she was named for "somebody of Bubbe's." Then Bubbe has been calling her mother's name for eighteen years. It would be said once, in passing, at the last table. Without it everything else still works.)*
-
 ## The secret, and who lied
 
 They all did. When each woman hands the stone to her daughter, the girl asks where it's from, and the mother tells her a little less than what happened. The player does this herself, chapter after chapter, with her own thumb: the true sentence is there, and she decides where to stop talking.

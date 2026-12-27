@@ -134,7 +134,7 @@ He isn't a bad man, and you can hear that. A door.
 
 > **LUNA:** What's the present?
 
-**You do:** go down, or stay lying there. Downstairs there's one lamp and thirty shoes, nobody's yet, standing in rows with their toes to the door. Mosé doesn't look up. There's a second stool. If she sits, he pushes the wax over to her, and they work: he pulls, she waxes the thread, turn by turn, hold and let go.
+**You do:** go down, or stay lying there. Downstairs there's one lamp and a bench so full of work that you can't see the bench: soles, straps, wax, a knife, half a boot upside down on his knee. Mosé doesn't look up. There's a second stool. If she sits, he pushes the wax over to her, and they work: he pulls, she waxes the thread, turn by turn, hold and let go.
 
 > **MOSÉ:** He offered me.
 > **ORO:** I heard.
@@ -330,7 +330,7 @@ He sands it, blows, packs up. At the door he bows, not very low, toward the benc
 
 **What can go differently.** Mosé can say, "The house until the thirty-first." If Oro asks for something more (she can hold the rope and not let go), Antón adds two water skins, too fast, as if he'd been waiting to give something more.
 
-**Last picture.** Night. Clapping from Reina's house; it's over early. The workshop, thirty lasts on the wall, and a donkey standing in the middle, asleep. *Tk, t-tk,* he moves a foot.
+**Last picture.** Night. Clapping from Reina's house; it's over early. The workshop, the lamp still on, and a donkey standing in the middle, asleep. *Tk, t-tk,* he moves a foot.
 
 ---
 
@@ -698,11 +698,11 @@ Vellida takes Sol's face in both her hands. She has had her back for as long as 
 
 > **VELLIDA:** Don't pull so tight.
 
-If an old woman is going to ride, something has to come off the donkey. Mosé takes down his lasts without anybody asking him, and stands them against a tree, in pairs. *(If they stayed at home, it's the pot and the blanket, and a night in the open without either.)*
+If an old woman is going to ride, something has to come off the donkey. Mosé takes down the sack with his lasts without anybody asking him, carries it over to a tanner who has always wanted them, and puts it in his arms. *(If they stayed at home, it's the pot and the blanket, and a night in the open without either.)*
 
 *(To Sol, at the water, she can still say it, as above. Then Sol says: "I have a mother-in-law in Ávila. God help me." And almost laughs. If Oro doesn't, Sol stands there with a question on her face, and that's how Oro will always see her.)*
 
-**Last picture.** Twelve wooden feet under a tree, toes to the road.
+**Last picture.** Mosé, coming back. He doesn't know what to do with his hands.
 
 ### If she says all of it
 
@@ -896,7 +896,7 @@ And he throws it over his shoulder into the grass. *Tk.*
 
   Luna doesn't cry. She tells the man what he's called.
 
-**And then only the step is left.** Mosé first. Luna doesn't step, she jumps, in both shoes, and one of them stays behind in the mud, and she goes back for it, and so for a moment she's again in the country she isn't allowed to be in.
+**And then only the step is left.** Mosé first. Luna doesn't step, she jumps. She lands in the mud, and one foot starts to slide out of its shoe; she grabs the strap, holds it on, and has to take one step back to get it loose. So for a moment she's again in the country she isn't allowed to be in.
 
 ### The last thing
 
@@ -964,7 +964,7 @@ Everybody behind them is still crossing. Water, a very little water, between sto
 Nothing says which it was, or how many there are.
 
 1. **Nothing said.** Vellida was happy. Oro knows what it cost, and how long it could last.
-2. **Half said.** Vellida's alive, across the border, and will be asking for the rest of her life. The lasts are standing under a tree; Mosé will have to carve new feet, of strangers.
+2. **Half said.** Vellida's alive, across the border, and will be asking for the rest of her life. The lasts are with a tanner in Segovia; Mosé will have to carve new feet, of strangers.
 3. **All said.** Sol's out, in her mother's place. Vellida's sitting at a window with a spindle that isn't turning, and this time it's not because of Shabbos.
 4. **Gone with them.** "Two days." Luna has the stone.
 

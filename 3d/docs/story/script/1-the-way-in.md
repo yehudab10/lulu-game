@@ -42,8 +42,8 @@ In between, lines that are only jokes tonight:
 > **IMA:** She does this. She does the whole block.
 > **BUBBE:** Pinsky, no. Pinsky would look through the curtain. The one with the dog would open.
 >
-> **ABBA** *(tripping)*: Why are there always shoes by this door?
-> **IMA:** So we know where they are.
+> **ABBA:** Why do you wear outdoor shoes in the house? All day, twenty-two years.
+> **IMA:** You never know.
 
 *(They come back later. The shoes are Egypt, the heel is Jerusalem, behind the door is Spain, "he'd open" is Kishinev. Here they get their laugh and go by.)*
 
@@ -98,7 +98,7 @@ She turns it again. It runs longer. The faucet has stopped; the water in the sin
 
 Again. No headlights cross the ceiling any more. The bulb had a flicker, and a hum; you notice it now that it's gone.
 
-Again, and now she has the trick of it, the limp and all: a little push each time it leans. The stone stays in the middle of the picture, and what's under it changes so slowly that you see it only once it's done. The plastic tablecloth with the flowers has no flowers. It isn't plastic. It's wood, with knife marks. The light isn't white, and it moves. At the edge of the picture there's a pair of boots, new, with the thread still hanging out. The sleeve on the arm isn't Lulu's sleeve.
+Again, and now she has the trick of it, the limp and all: a little push each time it leans. The stone stays in the middle of the picture, and what's under it changes so slowly that you see it only once it's done. The plastic tablecloth with the flowers has no flowers. It isn't plastic. It's wood, with knife marks. The light isn't white, and it moves. At the edge of the picture a man's hand is holding half a boot, with the thread still hanging out. The sleeve on the arm isn't Lulu's sleeve.
 
 It leans, it's going to fall, and a hand comes down flat on it. A woman's hand, with a cut on the thumb that has healed badly. It's the one the player has been pushing with.
 
@@ -186,12 +186,12 @@ After each chapter somebody in the family comes across a thing that has always b
 
 | After | To wear | For the house | How she comes by it |
 |---|---|---|---|
-| **1 Egypt** | **a woven belt,** wide, brown and sand | **the straw basket** by the door, for shoes | Ima, late, in the hall, one shoe on: "Where's my belt. I can't leave without a belt." She finds two. Looks at Lulu. "Come here." Ties it for her, too tight. "There. Now you can go somewhere." |
+| **1 Egypt** | **a woven belt,** wide, brown and sand | **the straw basket** by the door, for whatever has to come along | Ima, late, in the hall, shoes on, of course: "Where's my belt. I can't leave without a belt." She finds two. Looks at Lulu. "Come here." Ties it for her, too tight. "There. Now you can go somewhere." |
 | **2 Jerusalem** | **a linen headscarf,** the color of flour | **a small stone bowl** for salt | Lulu wipes the table with the first rag from the drawer. **BUBBE:** "That's not a rag!" She shakes it out, folds it, ties it on her. "Now it's not a rag." The bowl was under it. "That's for salt. What else would it be for?" |
-| **3 Spain** | **brown leather shoes,** good ones, a size too big | **the pot** | At the bottom of a closet, wrapped in newspaper. **IMA:** "Bubbe's. She bought them for me to grow into." **LULU:** "Did you?" **IMA:** "I'm still waiting." They fit Lulu, nearly. The doorbell: Mrs. Pinsky, with a pot. "This is yours." **IMA:** "Eleven YEARS you told me it was yours!" |
+| **3 Spain** | **brown leather shoes,** good ones, a size too big | **the pot** | Ima comes in with them in her hand; she's been clearing out for the painters. **IMA:** "Bubbe's. She bought them for me to grow into." **LULU:** "Did you?" **IMA:** "I'm still waiting." They fit Lulu, nearly. The doorbell: Mrs. Pinsky, with a pot. "This is yours." **IMA:** "Eleven YEARS you told me it was yours!" |
 | **4 Kishinev** | **a gray cardigan** with six buttons, no two the same | **the button tin** | A button comes off Lulu's coat. **BUBBE** opens the tin. "Take one." "They don't match." "Who told you they have to match?" The cardigan is at the back of her chair; she's been wearing it since before Ima. "Take it. I'm always hot." She isn't. |
 | **5 Europe** | nothing | nothing | |
-| **6 Brooklyn** | **Bubbe's good coat,** navy, wide shoulders, 1950s | **the shade with the stone,** back in Ima's kitchen | **BUBBE:** "It was always too big for me. They gave you what they had." It fits Lulu as if somebody had measured. Bubbe walks around her once. "Look at that. It was waiting." |
+| **6 Brooklyn** | **Bubbe's good coat,** navy, wide shoulders, 1950s | **the shade with the stone,** back in Ima's kitchen | Bubbe holds it open for her, by the shoulders, and Lulu slips in. **BUBBE:** "It was always too big for me. They gave you what they had." It fits Lulu as if somebody had measured. Bubbe walks around her once. "Look at that. It was waiting." |
 
 **The coins,** once, at the very end, when the whole story has been lived: in the pocket of the coat there's an envelope, soft from being old, and Bubbe closes Lulu's hand over it.
 
