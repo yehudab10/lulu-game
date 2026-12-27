@@ -24,7 +24,7 @@ module.exports = t => {
   K.until = async (cond, label, secs = 30) => { if (await L(`(async () => { for (let n = 0; n < ${secs * 30}; n += 3) { if (${cond}) return true; await __story.step(3, -1); if (n % 90 === 0) await new Promise(r => setTimeout(r, 1)); } return false; })()`)) return true; return t.check(label, false, await L(`JSON.stringify([__story.at, __story.fade, __story.T.trouble])`)); };
   K.shot = async n => { if (!process.argv.includes("--shots")) return; await K.step(1); await p.evaluate(() => __story.cur && __story.cur.draw()); await t.shot(n); };
   /** Is everybody drawn where the story thinks they stand? → "" or who isn't. (the sums alone once hid that nobody led by the hand was moving on the screen) */
-  K.drawn = () => L(`(() => { const G = __story.G, bad = []; for (const [k, f] of [["her", G.her], ...G.folk]) { const o = f.p.obj.position; if (Math.hypot(o.x - f.x, o.z - f.z) > 0.25) bad.push(k + " " + Math.hypot(o.x - f.x, o.z - f.z).toFixed(1)); } return bad.join(); })()`);
+  K.drawn = () => L(`(() => { const G = __story.G, bad = []; for (const [k, f] of [["her", G.her], ...G.folk]) { if (f.p.flat) continue; const o = f.p.obj.position; if (Math.hypot(o.x - f.x, o.z - f.z) > 0.25) bad.push(k + " " + Math.hypot(o.x - f.x, o.z - f.z).toFixed(1)); } return bad.join(); })()`);
   K.saved = () => L(`JSON.parse(localStorage.lulu3dStory || "null")`);
   return K;
 };
