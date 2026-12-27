@@ -15,7 +15,7 @@ const NAME = /^[\p{L}\p{N} _.'’&+#()·-]{1,28}$/u, HEX = /^#[0-9a-fA-F]{6}$/, 
 /** What a walker's row may be, whoever sent it → a clean one, or null. */
 export function clean(w) {
     if (!w || w.uid == null || !fin(w.x) || !fin(w.z) || Math.hypot(w.x, w.z) > 140) return null; const c = w.colors || {}, col = {}, hair = c.Hair || c.hair; if (HEX.test(hair)) col.Hair = hair; const st = c.style || w.style || "", waves = w.em && fin(w.em.at) && performance.now() / 1000 - w.em.at < 2.6;          // (whatever she shows the others, from here it is a wave)
-    return { uid: String(w.uid).slice(0, 40), name: typeof w.name === "string" && NAME.test(w.name) ? w.name : "Somebody", x: w.x, z: w.z, y: fin(w.y) ? Math.max(0, Math.min(6, w.y)) : 0, yaw: fin(w.yaw) ? w.yaw : 0, act: waves ? "wave" : typeof w.act === "string" && w.act.length < 9 && w.act !== "walk" ? w.act : "", colors: col, style: /^(bouncy|avigail)$/.test(st) ? st : "" };
+    return { uid: String(w.uid).slice(0, 40), name: typeof w.name === "string" && NAME.test(w.name) ? w.name : "Somebody", x: w.x, z: w.z, y: fin(w.y) ? Math.max(0, Math.min(8, w.y)) : 0, yaw: fin(w.yaw) ? w.yaw : 0, act: waves ? "wave" : typeof w.act === "string" && w.act.length < 9 && w.act !== "walk" ? w.act : "", colors: col, style: /^(bouncy|avigail)$/.test(st) ? st : "" };
 }
 const herName = () => { try { const n = ctx.player && ctx.player.name(); if (typeof n === "string" && NAME.test(n)) return n; } catch (e) { /* no name yet */ } return "Lulu"; };
 

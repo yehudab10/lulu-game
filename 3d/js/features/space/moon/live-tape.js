@@ -1,5 +1,5 @@
 // features/space/moon/live-tape.js: 🎞️ her own walk, in a kilobyte. A few short clips of where she was and what she did, four times a second; the square plays them back once. Pure (tests import it in node).
-//   A clip = one letter (what it is) + 7 letters a sample: x and z in tenths of a metre (two each), her height over the ground, the way she looks, what she does. What isn't one of ours when it's read is thrown away.
+//   A clip = one letter (what it is) + 7 letters a sample: x and z in tenths of a metre (two each), her height over the ground (eighths of a metre, she jumps 7.5), the way she looks, what she does. What isn't one of ours when it's read is thrown away.
 import { TAPE } from "./live-data.js";
 const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", AT = new Map([...A].map((c, i) => [c, i])), TAU = Math.PI * 2;
 /** What she can be doing (the wire's words, ci-moon.md › 3, and a wave); "" = standing, walking, in the air. */
@@ -7,8 +7,8 @@ export const ACTS = ["", "sit", "eat", "plant", "shake", "phone", "catch", "reac
 /** What a clip is about, the ones worth keeping first. */
 export const KINDS = { s: "steps", f: "flag", j: "jump", p: "picnic", c: "chicken" };
 const EDGE = 204.7, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), two = v => { const n = Math.round((clamp(v, -EDGE, EDGE) + 204.8) * 10); return A[n >> 6] + A[n & 63]; };
-export const packSample = p => two(p.x) + two(p.z) + A[Math.round(clamp(p.y || 0, 0, 6.3) * 10)] + A[Math.round((((p.yaw || 0) % TAU + TAU) % TAU) / TAU * 64) & 63] + A[Math.max(0, ACTS.indexOf(p.act || ""))];
-const unpackSample = s => { const n = [...s].map(c => AT.get(c)); return { x: ((n[0] << 6) + n[1]) / 10 - 204.8, z: ((n[2] << 6) + n[3]) / 10 - 204.8, y: n[4] / 10, yaw: n[5] / 64 * TAU, act: ACTS[n[6]] || "" }; };
+export const packSample = p => two(p.x) + two(p.z) + A[Math.round(clamp(p.y || 0, 0, 7.87) * 8)] + A[Math.round((((p.yaw || 0) % TAU + TAU) % TAU) / TAU * 64) & 63] + A[Math.max(0, ACTS.indexOf(p.act || ""))];
+const unpackSample = s => { const n = [...s].map(c => AT.get(c)); return { x: ((n[0] << 6) + n[1]) / 10 - 204.8, z: ((n[2] << 6) + n[3]) / 10 - 204.8, y: n[4] / 8, yaw: n[5] / 64 * TAU, act: ACTS[n[6]] || "" }; };
 /** [{ kind letter, s: [packed samples] }] → a string */
 export const pack = clips => clips.slice(0, TAPE.clips).map(c => c.k + c.s.slice(0, TAPE.clip).join("")).join(".");
 /** A string out of a save → [{ k, s: [{ x, y, z, yaw, act }], len (seconds) }] or null: whole clips only, nothing that jumps about. */
