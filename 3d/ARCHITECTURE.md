@@ -473,6 +473,11 @@ The line carries one thing at a time: the scripts → what the title's picture s
     one that places its copies in its SHADER (frustumCulled = false + its own shader) calls `cullCopies(im, { pad })`, or stays whole. The copies in the sun's box
     come first, and the sun's pass draws only those. `?instcull=0`.
     Test `instcull` (pixel for pixel). `node scripts/smooth/who.js [tier] [hour]` = whose triangles a street is, and which aren't in the picture.
+  * **The sun's shadow is read by the chip (`core/shadowread.js`, ci/gfx-shadow).** three r170 softens a shadow by hand: 16 reads for every pixel that can lie in one, the
+    dearest thing in a MEDIUM or HIGH frame. The same pass now leaves a depth picture and the chip reads it softly: four reads, weighted so that the sum is the
+    old one exactly. Same casters, same places, same edges, drawn every frame as before, so bridges, movers, rooms and night need nothing special. Directional lights only. LOW has no shadow
+    picture and is untouched. `light.shadow.map` is still something with `.texture`, `.width` and `.dispose()`, but its texture is a `sampler2DShadow` now: a shader of your own that reads
+    `directionalShadowMap` by hand must call three's `getShadow`. `?shadow=old`. Tests `shadowread`, `shadowread2`; `node scripts/smooth/shadowread.js <out> <place> [tier] [rounds]` = before | after and the frame's ratio.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
     ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:
