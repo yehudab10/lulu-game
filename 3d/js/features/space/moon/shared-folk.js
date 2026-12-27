@@ -14,7 +14,7 @@ import { Light, accent } from "./shared-light.js";
 import { melt } from "./shared-melt.js";
 
 /** How many whole people a device has room for besides her; how many light ones, how many names; metres a name is read, and where somebody becomes whole and light again (some slack, so it doesn't flicker) */
-export const MANY = { low: 1, medium: 1, high: 2 }, LIGHT = { low: 10, medium: 16, high: 24 }, TAGS = { low: 2, medium: 5, high: 8 }, NAME = 34, NEAR = [12, 16], DOTS = { low: 40, medium: 50, high: 60 };
+export const MANY = { low: 1, medium: 1, high: 2 }, LIGHT = { low: 10, medium: 16, high: 24 }, TAGS = { low: 2, medium: 5, high: 8 }, NAME = 34, NEAR = [12, 16], DOTS = { low: 40, medium: 42, high: 46 };
 const _c = new THREE.Color(), _t = new THREE.Color(), _p = new THREE.Vector3(), _v = new THREE.Vector3();
 /** What is red on the suit gets her own color: [vertex …] once, then as often as she likes */
 function redOf(g, own) { const a = g.attributes.color, l = []; _t.set(PAINT.tomato); for (let i = 0; i < a.count; i++) if ((!own || own[i]) && Math.abs(a.getX(i) - _t.r) + Math.abs(a.getY(i) - _t.g) + Math.abs(a.getZ(i) - _t.b) < 0.02) l.push(i); return l; }
@@ -28,7 +28,10 @@ function* person(G, N, tier, U) {
     const C = N.colors, k = keyOf(C.style), per = spawnPerson(k, { colors: C.hair ? { Hair: C.hair } : null }); yield; per.obj.name = "Moon_other"; per.obj.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     // (never her finest face: that one is for herself)
     if (per.doll) { const d = per.doll, was = d.lod, least = tier === "high" ? 1 : 2; d.lod = l => was.call(d, Math.max(l, least)); d.lod(d.level); } yield;
-    let ball = null; const suit = yield* suitSteps(per, U, "low"); suit.out(true); yield; if (tier === "low" && suit.kit) suit.kit.traverse(o => { if (o.isMesh && o.material.name === "bubble") { o.geometry.dispose(); o.geometry = new THREE.SphereGeometry(0.265, 12, 9).translate(0, 1.585, 0.012); ball = o.geometry; } }); const one = yield* melt(per.obj, suit, tier), M = one ? one.mesh : suit.mesh, F = { N, per, suit, one, ball, red: M ? redOf(M.geometry, one && one.own) : [], key: "", obj: per.obj, act: new Body(per, 1 + Math.random() * 5) };
+    let ball = null; const suit = yield* suitSteps(per, U, "low"); suit.out(true); yield; if (suit.kit) suit.kit.traverse(o => {
+        if (!o.isMesh || o.material.name !== "bubble") return; const g = o.material.uniforms.uGlass; if (g) g.value = 1;          // (real glass, as hers out here; every suit has its own material: the flight's stay as they are)
+        if (tier === "low") { o.geometry.dispose(); o.geometry = new THREE.SphereGeometry(0.265, 12, 9).translate(0, 1.585, 0.012); ball = o.geometry; }
+    }); const one = yield* melt(per.obj, suit, tier), M = one ? one.mesh : suit.mesh, F = { N, per, suit, one, ball, red: M ? redOf(M.geometry, one && one.own) : [], key: "", obj: per.obj, act: new Body(per, 1 + Math.random() * 5) };
     F.wear = c => { if (c === F.key) return; F.key = c; if (!M) return; accent(c, _c); const a = M.geometry.attributes.color; for (const i of F.red) a.setXYZ(i, _c.r, _c.g, _c.b); a.needsUpdate = true; }; F.wear(C.accent); F.look = lookOf(C, k); return F;
 }
 /** Everybody but her. U = the light of the ground (G.L). marks(uid, list) = where their boots came down */

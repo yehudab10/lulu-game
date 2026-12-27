@@ -30,13 +30,18 @@ const MARK = { cream: "#F6EEDB", tomato: "#D8432D", teal: "#2F8F8A", nose: "#F2B
 const whole = fn => { const q = Parts.q; Parts.q = 1; try { return fn(); } finally { Parts.q = q; } }, stand = B => { for (const g of B.l) g.translate(0, HIGH, 0).rotateY(-Math.PI / 2); return B; };
 const leg = i => { const a = (i + 0.5) / 4 * TAU, s = Math.sin(a), c = Math.cos(a); return (r, y) => [s * r, y, c * r]; };
 
+/** Flat on the flat piece of an n-sided hull that is there at angle a, height y (on the ball itself it would stand in the air beside it) → out → matrix */
+function facet(ys, rs, n, a, y) {
+    const i = Math.max(0, ys.findIndex(q => q > y) - 1), y0 = ys[i], y1 = ys[i + 1], r0 = rs(y0), r1 = rs(y1), w = TAU / n, mid = (Math.floor(a / w) + 0.5) * w, l = Math.hypot(y1 - y0, r1 - r0), N = new THREE.Vector3(Math.sin(mid) * (y1 - y0) / l, (r0 - r1) / l, Math.cos(mid) * (y1 - y0) / l), r = (r0 + (r1 - r0) * (y - y0) / (y1 - y0)) * Math.cos(w / 2) / Math.cos(a - mid);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), N), p = new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r); return out => new THREE.Matrix4().compose(p.clone().addScaledVector(N, out), q, new THREE.Vector3(1, 1, 1));
+}
 /** All the others on the ring. lean: for the lightest phones. → a geometry with aMk */
 export function plainShip(lean) {
     return whole(() => {
         const B = new Parts(), P = MARK, n = lean ? 8 : 12, ys = lean ? [-3.8, -3.4, -2.55, -1.5, 0.3, 2.05, 3.36, 4.1] : [-3.8, -3.4, -2.6, -1.5, -0.2, 1.05, 2.05, 2.9, 3.36], rs = y => (y < -3.6 ? 1.3 : y < -3 ? 2.95 : y > 4 ? 0.3 : at(y)), hue = y => (y < -3 ? STEEL : y < -2.6 && lean ? BURNT : y < -1.7 ? P.teal : y < 2 ? P.cream : P.tomato);
         B.round(ys.map(y => [y, rs(y)]), n, (i, j, y) => (i === 1 ? BURNT : hue(y)), { gloss: 0.7 }); if (!lean) B.round([[3.3, 0.6], [4.05, 0.34]], 6, BRASS, { gloss: 0.6 }); B.add(new THREE.OctahedronGeometry(0.72), P.nose, { y: 4.62, gloss: 0.9 }); B.round([[-4.5, 1.02], [-3.7, 0.5]], lean ? 5 : 8, "#6B5A54");
         for (let i = 0; i < 4; i++) { const L = leg(i), q = L(4.9, -4.86); B.beam(L(2.35, -2.35), L(4.85, -4.82), 0.36, PAINT.cream, { round: lean ? 3 : 5, gloss: 0.7 }); B.add(new THREE.ConeGeometry(0.80, 0.22, lean ? 5 : 7, 1, true), PAINT.tomato, { x: q[0], y: q[1], z: q[2] }); }
-        for (const w of [CAPSULE.windows[0], CAPSULE.windows[2]]) { const k = lean ? 6 : 10; B.add(flat(w.r + 0.17, k), PAINT.mustard, { m: on(w.a, w.y, 0.02), gloss: 0.8 }); B.add(flat(w.r - 0.02, k), PANE, { m: on(w.a, w.y, 0.05), gloss: 1, glow: 0.5 }); }
+        for (const w of [CAPSULE.windows[0], CAPSULE.windows[2]]) { const k = lean ? 6 : 10, f = facet(ys, rs, n, w.a, w.y); B.add(flat(w.r + 0.17, k), PAINT.mustard, { m: f(0.03), gloss: 0.8 }); B.add(flat(w.r - 0.02, k), PANE, { m: f(0.06), gloss: 1, glow: 0.5 }); }
         // the door: its frame, itself with round corners, its little window
         B.add(panel(H.w + 0.44, H.h + 0.44, 0.05, 8), PAINT.mustard, { ry: H.a, gloss: 0.8 }); B.add(panel(H.w + 0.06, H.h + 0.06, 0.09, 8), P.tomato, { ry: H.a, gloss: 0.7 }); B.add(flat(0.30, lean ? 4 : 6), PANE, { m: on(H.a, H.y + 0.42, 0.13), gloss: 1, glow: 0.5 });
         const [x0, y0] = RUNGS.top, [x1, y1] = RUNGS.foot; for (const s of [-1, 1]) B.beam([x0, y0 + 0.12, s * 0.27], [x1, y1, s * 0.27], lean ? 0.11 : 0.09, PAINT.mustard, { round: 3 }); if (!lean) for (let i = 0; i < 5; i++) { const u = (i + 0.4) / 5, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; B.flat3([[x, y - 0.045, 0.27], [x, y - 0.045, -0.27], [x, y + 0.045, -0.27], [x, y + 0.045, 0.27]], PAINT.cream); }
