@@ -242,6 +242,7 @@ export function step(r, dt, P) {
 }
 
 // ══ 🔖 after a refresh ══
+const FIELD = PH.field; PH.field = (r, dt, P) => { if (r.to === "moon" && !r.grass) { r.grass = 1; keep({ grass: 1 }); } FIELD(r, dt, P); };      // (down on the grass: from now on a refresh finds her home, ways.js › landed)
 PH.m_wake = (r, dt) => { r.wk = (r.wk || 0) + dt; if (r.bk) { r.bk = null; ctx.space.clock.book(null); emit("space:book", { t0: null }); } if (r.wk > 75) finish(r, "abort", "slow"); };
 /** o = { now, awake() } → the ride's result | null. Behind her closed eyes: the site, the ship, the ground, and she on it, where she stood; then awake() opens them. Nothing of the way there runs, nothing is paid again */
 export async function back(o) {

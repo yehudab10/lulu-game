@@ -57,7 +57,7 @@ export const WAY = {
     seat: "Go to the moon. That's my seat", crate: "Hide in the cheese crate", crateBack: "Get back into the cheese crate", short: "HIDE",
     back: p => `Give him his things from the moon · ${p} 💰`, sold: ["From the MOON? It's the same kugel. Look at it. It's looking down on me.", "Moon kugel. I'll put it in the front. No, in the back. People should have to ask."],
     kept: "It's Mrs. Tzenner. Your seat to the moon is still yours. It's the one with your crumbs on it. Come to the tower when you're ready.",
-    line: { on: "Back to the moon.", off: "Back to the rocket. Your seat to the moon is still yours." }, tower: ["I was JUST on the moon. …The seat's still mine. Good.", "That's the tower. I was further than the tower."], sleep: ["Five more minutes.", "…Why is it so quiet?", "Something's under my back. It's a moon."],
+    line: { on: "Back to the moon.", down: "Go on by the rocket. You were just landing.", off: "Back to the rocket. Your seat to the moon is still yours." }, tower: ["I was JUST on the moon. …The seat's still mine. Good.", "That's the tower. I was further than the tower."], sleep: ["Five more minutes.", "…Why is it so quiet?", "Something's under my back. It's a moon."],
 };
 
 // ── what they say about it on the ground ──
