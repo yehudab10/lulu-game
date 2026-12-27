@@ -84,6 +84,9 @@ module.exports = {
       await t.frames(20);
       await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(5090.6, 0.05, -11124.9); return true; })()`);
       t.check("out on the river she's brought back", await t.until(`!__lulu3d.ctx.unstuck.normal(__lulu3d.ctx.foot.pos.x, __lulu3d.ctx.foot.pos.z, "foot")`, "back on a street", 30000));
+      // (the nearest street out there is the tunnel's walkway, and that counts as river no more: she was brought "back" to it every three seconds for as long as she stood still)
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__un = 0; m.on("unstuck", () => window.__un++); return 1; })`); await t.frames(300);
+      t.check("…once: standing there she is left alone", await g(`window.__un`) === 0, await g(`window.__un`));
     }
   },
 };
