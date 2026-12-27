@@ -45,11 +45,11 @@ And in all of them the stone: *tk, t-tk*. It's the only sound that goes through 
 
 **The room.** A computed echo of a small plastered stone room: a handful of early bounces, less than half a second of tail, its brightness gone first. The street has its own, open above.
 
-**Voices.** first I wrote down who is speaking ("a man of about thirty-eight, tired at the end of a long working day, a child is asleep upstairs"), then had whole talks made from that, so that he stays one man from line to line. Three tools, ten different voices for Mosé and eleven for Oro; then more takes of the two that fitted, and single lines again in the same voice. The lines were cut by hand between the breaths and set so that his hands and his words take turns. Loudness of speech: -20 to -22 LUFS by line. What came of the tools:
+**Voices.** First I wrote down who is speaking ("a man of about thirty-eight, tired at the end of a long working day, a child is asleep upstairs"), then had whole talks made from that, so that he stays one man from line to line. Three tools, ten different voices for Mosé and eleven for Oro; then more takes of the two that fitted, and single lines again in the same voice. The lines were cut by hand between the breaths and set so that his hands and his words take turns. Loudness of speech: -20 to -22 LUFS by line. What came of the tools:
 
-- **Kokoro**: clear and clean, but it reads. No breath, the same tune in every sentence.
-- **VoxCPM2**: takes "quiet" at its word and whispers, down to a croak. Too much for a kitchen table.
-- **Qwen3-TTS**: the only one that breathed in before a sentence, hesitated, and let an ending fall. Both voices in the film are from it.
+- **Kokoro**: clear and clean, but it can't be told how to say something, and in the pictures of its sound there isn't a breath between the sentences.
+- **VoxCPM2**: took "quiet" at its word and whispered, down to a croak. Too much for a kitchen table. Another description might have helped; I stopped there.
+- **Qwen3-TTS**: breathed in before a sentence, hesitated, and let an ending fall. Both voices in the film are from it. Not every take: about one in three was worth cutting.
 
 In the version without words, the two small "mm" sounds are from the same made voices; the breaths and the sighs are people's, from CC0 recordings.
 
