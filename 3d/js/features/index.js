@@ -208,6 +208,7 @@ import "./pickup/index.js";        // 🔖 where she was: a refresh or a freeze 
 import "./ball/index.js";          // 🏀 every hoop plays (ci/playable-out; `?ball=0` off): the ball, a shot by hand, rebounds, 21, one-on-one with a local, friends on the same ball (ctx.ball)
 import "./handball/index.js";      // 🧱 the harbor park's handball wall (ci/playable-out; `?handball=0` off): rally alone, a friend, or Faigy; one ball for everybody (ctx.handball)
 import "./space/index.js";         // 🚀 SCHLEP-X, across the highway from Getzel's field (roadmap 121, ci/space; OFF until the ride is whole, `?space=1` on): the launch on everybody's clock, and Lulu in the seat (ctx.space)
+import "./webdoor/index.js";       // 📖 the door to Story Mode: the website only, OFF for players, `?story=1` (3d/docs/story/ENGINE.md)
 import "./connect/talk.js";        // 🗣️ the talk of the town: people bring up what she did elsewhere (tales.js), and tell her about what she's never tried (leads.js → her Map)
 import "./connect/door.js";        // 🚪 somebody is at the door of her own home: who knows her, and why tonight (guests.js)
 import "./minimap/index.js";      // 🗺️ the mini-map in the corner (turns with her, the way to her ping along the streets, places, friends, police; tap = the 📱 Map; ⚙️ / L / hold View). Last: it reads the towns' own data

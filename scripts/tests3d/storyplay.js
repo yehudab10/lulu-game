@@ -1,0 +1,22 @@
+// 📖 BOTH GRAY CHAPTERS, PLAYED THROUGH with the controller (features/story): home → A → B → home, every verb of a script (check.js › VERBS), both ends of a choice and of a hiding; what the scripts say is whole.
+const lib = require("../lib/story.js"), path = require("path"), { pathToFileURL } = require("url");
+module.exports = {
+  name: "storyplay", fast: false, viewport: { width: 844, height: 390 }, query: "&story=1", save3d: { settings: { quality: "low" } },
+  async run(t) {
+    const K = lib(t), D = path.resolve(__dirname, "../../3d/js/features/story"), mod = f => import(pathToFileURL(path.join(D, f)).href), { check, VERBS } = await mod("check.js"), A = (await mod("graya/script.js")).default, B = (await mod("grayb/script.js")).default;
+    // ── the scripts ──
+    t.check("the gray scripts are whole", ![...check(A), ...check(B)].length, [...check(A), ...check(B)].join(" | ")); const used = new Set(), walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === "object") { for (const k of Object.keys(x)) used.add(k); Object.values(x).forEach(walk); } }; walk([A, B]); const not = Object.keys(VERBS).filter(v => !used.has(v)); t.check("…and between them use every verb there is", !not.length, not.join());
+    const bad = structuredClone(A); bad.scenes.room.beats[1].say[0] = "nobody"; bad.scenes.street.beats.pop(); bad.scenes.attic = { piece: "room", her: "bed", beats: [{ end: true }] }; const L = check(bad).join(" | "); t.check("a wrong name, a scene without a way on, one nobody can reach: said", /nobody called "nobody"/.test(L) && /street: ends without/.test(L) && /attic: no way leads here/.test(L), L);
+    // ── home → A ──
+    await K.open("", null); if (!await K.play(`__story.at === "graya/room"`, "from her house into chapter A", 120)) return; t.check("nothing was answered for her: her house asked once", await K.L(`__bot.log.some(l => l[1] === "?")`));
+    await K.play(`__story.talk.asking`, "the first choice", 60); await K.shot("choice"); await K.L(`(__bot.want = ["bread", "book"], 1)`); await K.play(`__story.G.offered === "Go"`, "two things in her hands", 60); t.check("two hands: the bread and the book", await K.L(`__story.G.carry.join()`) === "bread,book"); await K.shot("carry");
+    await K.play(`__story.at === "graya/street"`, "out of the room", 40); t.check("the street was ready behind the door", await K.L(`(w => w[2] && w[1] < 300)(__story.T.waits.find(w => w[0] === "graya/street"))`), await K.L(`JSON.stringify(__story.T.waits)`)); await K.play(`/coming down/.test(__story.talk.text)`, "down to the cart", 90); await K.shot("street");
+    await K.L(`(__bot.hide = "cart", 1)`); await K.play(`__story.G.her.posed === "crouch"`, "behind the cart", 30); await K.shot("hide"); await K.play(`"seen" in __story.G.facts`, "until he has passed", 90); t.check("hidden behind the cart he doesn't see her", await K.L(`__story.G.facts.seen`) === 0);
+    await K.play(`__story.at.startsWith("grayb")`, "A to its end, into B", 120); const S = await K.saved(); t.check("what she decided is kept", S.facts.graya.chose_knock === "neighbor", JSON.stringify(S.facts.graya));
+    // ── B ──
+    await K.L(`(__bot.hide = null, __bot.log.length = 0, 1)`); await K.play(`/Fetch the jug/.test(document.getElementById("goal").textContent)`, "the square", 60); await K.shot("crowd"); await K.play(`__story.menu.open || __story.at.startsWith("home")`, "B to its end", 240); await K.play(`__story.at.startsWith("home")`, "…and home again", 30); t.check("B is done, A is behind her", !!(await K.saved()).done.grayb);
+    // ── the other ends: found, and staying ──
+    await K.open("&map=graya", { v: 1, at: { map: "graya", scene: "street" } }); await K.L(`(__bot.hide = "mid", __bot.avoid = "Hide", 1)`); await K.play(`/Where's your mother/.test(__story.talk.text)`, "standing in the open he finds her", 120); t.check("found is a way on, not an end", await K.play(`__story.at.startsWith("grayb")`, "…and she goes on", 150));
+    await K.L(`(__bot.pick = 1, 1)`); await K.play(`__story.at === "grayb/house"`, "she stays: another scene", 240); await K.shot("house"); t.check("nothing went wrong on the way", await K.L(`!__story.T.trouble && !__story.T.err && !__story.T.over.length`), await K.L(`JSON.stringify([__story.T.trouble, String(__story.T.err), __story.T.over])`)); t.check("every map took its own things with it", await K.L(`__story.T.swept.length + __story.T.left`) === 0, await K.L(`__story.T.swept.slice(0, 6).join()`));
+  },
+};

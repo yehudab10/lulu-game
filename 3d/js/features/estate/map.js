@@ -38,6 +38,7 @@ export const MAP = {
     appschool: { dies: { debt: "loan" } }, shopsLift: { dies: { bad: "watch", debt: "owe" } },
     highlife: { dies: { trouble: "heat heatAt cases", debt: "owing behind repoDue tab stmt" }, estate: { stakes: "list" } },
     guys: { dies: { bad: "job" }, rest: "hers", say: "Her guys know. Guys always know." },
+    story: H,       // (Story Mode: a drawer of its own, on a page of its own. Nothing that happens to her in town reaches it)
     casino: { dies: { name: "tier invited" }, rest: "hers" }, lottery: H,
 
     // ── the estate ──

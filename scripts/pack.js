@@ -19,10 +19,12 @@ const ROOT = path.resolve(__dirname, ".."), JS = path.join(ROOT, "3d/js"), OUT =
 // (MIN was 90e3 until 2026-12-27: with 2,114 files that made 167 chunks at the start, now 138. Raising it renames every chunk: everybody downloads the game once more, so not often)
 const KEEP = 4, KEEP_H = 24, MIN = 140e3, MAX = 420e3, ONE_IN = 9;
 const TOOLS = { esbuild: "0.25.12", rollup: "4.53.3" };
+// (Story Mode is a page of its own, never in the pack: the iPhone app plays the pack. A story file in here stops the build)
+const STORY = f => /(^|\/)features\/story\//.test(f.split(path.sep).join("/"));
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const walk = (d, out = []) => { for (const f of fs.readdirSync(d).sort()) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (f.endsWith(".js")) out.push(p); } return out; };
 /** What the pack was made from: every source file, this script, the tools. */
-const sourceKey = () => { const h = crypto.createHash("sha256"); for (const f of walk(JS)) h.update(path.relative(JS, f) + "\0").update(fs.readFileSync(f)); h.update(fs.readFileSync(__filename)); return h.digest("hex").slice(0, 16); };
+const sourceKey = () => { const h = crypto.createHash("sha256"); for (const f of walk(JS)) if (!STORY(f)) h.update(path.relative(JS, f) + "\0").update(fs.readFileSync(f)); h.update(fs.readFileSync(__filename)); return h.digest("hex").slice(0, 16); };
 const readBuild = () => { try { return JSON.parse(fs.readFileSync(BUILD, "utf8")); } catch (e) { return null; } };
 /** The builds players have had, newest first: [{ at, files }] — main's list, not this branch's own tries (those were never live). */
 function liveBuilds() {
@@ -82,6 +84,7 @@ async function build() {
   const { output } = await bundle.generate({ format: "es", chunkFileNames: "[name].js", entryFileNames: "[name].js", minifyInternalExports: false, hoistTransitiveImports: false, generatedCode: { constBindings: true },
     manualChunks: (id, api) => { if (!name.size) cut(id, api); return name.get(id); } });
   await bundle.close();
+  const told = name.order.filter(STORY); if (told.length) throw new Error(`pack: the game imports a file of Story Mode (${rel(told[0])}): it would be in the iPhone app`);
   // nothing may need a LATER chunk: that would change the order the game's files run in
   const chunks = output.filter(o => o.type === "chunk"), pos = new Map(); [...new Set(name.order.map(m => name.get(m)))].forEach((n, i) => pos.set(n + ".js", i));
   for (const c of chunks) for (const d of c.imports) if (pos.has(c.fileName) && pos.get(d) > pos.get(c.fileName)) throw new Error(`pack: ${c.fileName} needs ${d}, which runs after it`);

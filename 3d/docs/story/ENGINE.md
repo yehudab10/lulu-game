@@ -1,0 +1,69 @@
+# Story Mode: how to build a chapter
+
+Read [BRIEF.md](BRIEF.md) first. This page is for whoever builds a chapter. The living example is `3d/js/features/story/graya/` (every tool in five minutes) and `grayb/`.
+Play them: `npm run serve`, then `/3d/?story=1` → Story Mode, or straight in: `/3d/story.html?story=1&map=graya`.
+
+## What it is
+Story Mode is **a page of its own**, `3d/story.html`, with its own renderer and its own save. The open world is left, not paused. Its code never loads the game's save, law, friends or voice, so a chapter can't touch them; test `storyapp` fails on an import from outside `features/story/` (allowed: three.js, `js/input.js`, the gate).
+
+Why (`scripts/story/measure.js`; LOW, software graphics, one run, this browser's own processes): world asleep = 585 + 214 MB (page + graphics); its shapes and textures freed in the page = 556 + 233 MB; another page = 145 + 90 MB, there in 0.2 s, back at the title in 3.3 s.
+
+## A chapter = a folder
+`features/story/<id>/chapter.js`, one line in `chapters.js`, models in `3d/assets/story/<id>/`.
+
+```js
+export default {
+  id, folder, title, opening, script,                             // script = plain data, see below
+  pieces: {                                                    // a street, a room: loaded in turn
+    people: { files: ["people.glb"], build() {} },             // optional: this one stays the whole chapter
+    room: { files: ["room.glb"], spots: { door: [x, z, turn°, y] },
+            *build({ THREE, piece, models, low }) { piece.root.add(models.room); yield; return { solids }; } },
+  },
+  lights: { dawn: { sky, fog: [near, far], hemi: [sky, ground, i], sun: [color, i, [x, y, z]], lamps: [{ at, color, i, range, flicker }], exposure } },
+  beds: { wind: { kind: "wind", vol: 0.6 } },                  // wind room fire murmur rain, or { file: "x.mp3" } listed in a piece's files
+  truth: { title, text: ["…", { t: "Read more", href }] },     // the last page: what is true, what is invented
+  person(spec, { models }), thing(id, spec, { models }), crowd(spec), draw(renderer, scene, camera), end(G),   // all optional: gray without them
+};
+```
+- **Measures**: metres, ground y = 0, facing +Z, turn in degrees. `solids` = boxes `{ x, z, w, d, h, turn }`: she walks round them, they hide her, the camera stays in front of them; up to 1.15 m high they are seen over. `gray.js › grayPiece({ boxes })` makes a whole street from such a list.
+- **`yield` often** in `build` (about every 5 ms of work). Everything is drawn once unseen before its door opens. **No lights in a piece**: there are 4 lamps, always, set by `lights` (another number of lights means new shaders, in the middle of play).
+- **A person**: `{ obj, update(dt), pose(name), talk(on), look(x, y, z | null), hold(thing | null), dispose() }`. Poses: stand walk sit kneel crouch carry bow. The stage moves `obj` and writes `obj.userData.speed`.
+- **The renderer is yours** during a chapter (tone mapping, shadows, targets); it is put back at the end.
+
+## The script (plain data)
+`{ first, her, cast, things, scenes: { id: { piece, next?, light, bed, her, people, things, cam?, crowd?, dark?, beats } } }`. `next` = the piece to fetch while she's busy here: name it, or she waits at the door.
+
+| beat | what happens |
+|---|---|
+| `{ say: ["mother", "…"] }` · `{ think: "…" }` · `{ note: "…" }` | a line, her own thought, a place or a year. She taps when she has read it (a note also goes by itself). |
+| `{ choose: [{ t, id, set, then, to }], id, who, ask }` | 2 to 4 answers, none marked, no clock. Kept as the fact `chose_<id>` |
+| `{ go: "door", goal }` · `{ take: "bread", goal }` · `{ put: "bread", at, goal }` | she does it. A ring shows where; after 30 s without getting nearer, "Take me there" |
+| `{ pack: [things], max: 2, until: "door", goal }` | she takes and puts back until she goes. Facts `has_<thing>` |
+| `{ hide: { spots, by: { guard: { path, see, cone, speed, look } }, secs }, goal, unseen: [], found: [] }` | she hides while they walk their way once. Both ends go on with the story |
+| `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` · `place` / `at` · `gone` | other people, or `"her"` |
+| `cam: { from, at, to?, secs?, fov? }` or `"free"` · `light` · `bed` · `sound` · `crowd` · `fade` · `wait` | the stage |
+| `set` · `if` / `then` / `else` · `to: "scene"` · `next: "piece"` · `map: "id"` · `end: true` | the way on |
+| `quiet: true` | **a moment to save at.** A scene's start is one by itself. Only in a scene's own list. Put one after everything she wouldn't want to do twice |
+
+`node scripts/story/check.mjs <id>` says whether a script is whole (names, scenes nobody reaches, scenes without a way on, lines too long). The page checks the spots too, in `?test`.
+
+## Memory
+The limit taken for an old iPhone: **840 MB** for the page, the fallback WebKit hard-coded for iOS ([bug 188091](https://bugs.webkit.org/show_bug.cgi?id=188091)); newer ones get more. WebKit's memory handler gets strict at half of its threshold (`MemoryPressureHandler.cpp`), so the whole page should stay under 420 MB. **No real iPhone has been measured yet.** From that, an estimate for a chapter: textures 90 MB on the card, shapes 30 MB, sound 20 MB decoded (`stage.js › BUDGET`; the console says when it's over), ≤ 120 draws and 150k triangles a picture on LOW, first piece ≤ 4 MB to download, chapter ≤ 15 MB.
+**The split** (places' proposal, `places/3-spain/6-budget.md`; waiting for the look session): in view ≤ 110k triangles and 90 draws, of that 45k / 32 MB of pictures for the place, 65k for people (6 to 8k for one who speaks, five at once; 400 to 700 in a crowd).
+**From chapter to chapter the page stays.** Twenty rounds through three maps end where they began (test `storymemory`: 7.8 → 8.1 MB of script memory, the same number of shapes, pictures and shaders), and a new page would cost her the sound: an iPhone plays nothing on a fresh page before the first touch. If something does stay behind, the next map gets a new page by itself.
+One map at a time: the old one is gone before the new one is asked for. `ledger.js` lists everything uploaded and frees it at a map's end; what you forgot is freed too and named in the console (`T.swept`; tests fail on it). If something really stays, the page starts over by itself at the next map.
+
+## In and out
+The title's entry checks that the page is there, saves the game, leaves a group and goes. She takes a small copy of her hair along (`G.herLook`, read-only). On a page nobody has touched yet the first map waits in the dark behind one line (`opening`, else the title) for a tap: that is what turns the sound on. ❚❚, Esc, Start and the browser's "back" all open the pause card; "back" once more leaves. No connection, a lost file: a card with two ways on. After it the game starts at its title.
+
+## The save
+`localStorage.lulu3dStory`, `drawer.js`: version, place, facts, done, her settings. A new shape = `V` + 1 and one step in `UP`. A place that no longer exists leads to the start of its chapter. It isn't in the scrapbook's 💾 code yet.
+
+## The app
+Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
+
+## Tests
+`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+
+## Not there yet
+Recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, a place in the save code.
