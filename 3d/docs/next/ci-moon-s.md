@@ -46,15 +46,22 @@ isn't there: no figure, name, word, wave, ship, cloth, seat, flag or print, not 
 
 ## What it draws
 
-Worst view (from the edge, everybody in front: 8 people near, 4 far, 12 ships, 40 flags of which LOW shows 16), nearest person's live shadow counted, two people talking at once:
+Worst view: 8 people near and 4 far, 12 ships with her beside one of them, 40 flags (LOW shows 16), the first one's sign in sight, the nearest person's live shadow counted. Measured with today's body and with the new Lulu's (she is lighter, and one draw more); the worse of the two counts:
 
-| | draws (limit) | triangles (limit) | whole people |
-|---|---|---|---|
-| LOW | 10 (10) | 11,968 (12 k) | 1 |
-| MEDIUM | 15 (20) | 23,250 (25 k) | 1 |
-| HIGH | 22 (30) | 38,859 (45 k) | 2 |
+| | draws (limit) | triangles (limit) | whole people | the ship beside her |
+|---|---|---|---|---|
+| LOW | 10 (10) | 11,862 (12 k) | 1 | – |
+| MEDIUM | 15 (20) | 23,874 (25 k) | 1 | 2,374, with something on its nose up to 2,610 |
+| HIGH | 24 (30) | 42,705 (45 k) | 2 | 3,986, with something on its nose up to 4,642 |
 
-(Measured on 71b733d97: LOW at 390×844, the others at 844×390.) **LOW has nothing to spare**: whatever is added there has to be saved somewhere else. It shows two labels at most, and a word takes the place of the speaker's name. `Shared.sharedDebug.bill()` counts it. Its own time: 0.3–0.6 ms a frame on the test machine; the longest single frame 20 ms on LOW, 38 ms on HIGH, once, when forty flags' shadows are laid.
+(Measured on 728314740 at 844×390, the new Lulu's draws just before it.) An earlier count (LOW 10 draws) had left out the first one's sign: with it LOW stood at 12. Sign and shadows are one draw each now. **With more than eight near**, each costs 400 / 602 / 772 more, so ten and more at once go a little over on LOW and MEDIUM (LOW 12.7 k with eleven light ones).
+
+**LOW has nothing to spare**: whatever is added there has to be saved somewhere else. It shows two labels at most, one while the sign is in sight and the nearest is a new Lulu; a word takes the place of the speaker's name. `Shared.sharedDebug.bill()` counts it. Its own time: 0.3–0.6 ms a frame on the test machine; the longest single frame 20 ms on LOW, 38 ms on HIGH, once, when forty flags' shadows are laid (measured in the first round).
+
+**Hair.** Everybody has some, whatever comes in: no style or one nobody knows gets the plain hairdo; one whose model has still to be fetched too, until it has come. A heavier hairdo is welded coarser until it costs no more than the plain one (`shared-melt.js › MOST`). Whoever is a few steps off has a hairline, and black hair is lifted a little, or it would be gone before a black sky (`shared-light.js › hairOf`).
+
+**The ship beside her** comes up out of the plain one in 0.45 s, grain by grain; the plain one goes when all of it is there.
+
 All shaders are made during the coast, hidden (`shared.js › make`); `moonshared` checks that nobody's arrival needs a new one. After a refresh on the ground it is all made at once, behind her closed eyes.
 
 ## 📮 Hand-over: the relay (coordinator)

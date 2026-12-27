@@ -38,7 +38,7 @@ const TURN = `attribute vec2 aK; attribute vec3 iH, iA; attribute vec4 iP; vec3 
 export function accent(hex, out) { const h = { h: 0, s: 0, l: 0 }; out.set(hex).getHSL(h); return out.setHSL(h.h, Math.min(1, h.s * 1.05), Math.max(0.26, Math.min(0.52, h.l))); }
 
 /** Hair a few steps away: black hair before a black sky would be no hair at all */
-export function hairOf(hex, out) { out.set(hex || "#5A3420"); const m = Math.max(out.r, out.g, out.b); return m < 0.07 ? out.multiplyScalar(0.07 / Math.max(0.012, m)).addScalar(0.008) : out; }
+export function hairOf(hex, out) { out.set(hex || "#5A3420"); const m = Math.max(out.r, out.g, out.b); if (m >= 0.07) return out; if (m > 0.012) out.multiplyScalar(0.07 / m); else out.addScalar(0.07 - m); return out.addScalar(0.008); }
 
 /** What her limbs do: [left leg, right leg, left arm, right arm] (radians, forward is minus), how far she sinks, how she leans */
 const _l = [0, 0, 0, 0]; let _sink = 0, _lean = 0;
