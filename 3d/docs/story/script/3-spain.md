@@ -43,7 +43,12 @@ The stone on its stick, turning, in the sun now. *Tk, t-tk.* A narrow street, ha
 > **ORO:** Mama. It's a stone.
 > **VELLIDA:** So the queen had a stone.
 
+Bells, far off, outside the walls, and singing. It's some feast; it's always some feast.
+
 **Antón** comes down the street, a sack on each shoulder, a head like an egg.
+
+> **ORO:** Today? Isn't it a holiday?
+> **ANTÓN:** Nobody told the sheep.
 
 > **LUNA:** Mama, why doesn't he have hair?
 
@@ -71,7 +76,7 @@ Vellida is looking at the wall across the street.
 
 > **ANTÓN:** *(quickly)* Next Tuesday, then.
 
-Bells, from outside the walls. All morning the whole town has been at the monastery of Santa Cruz, in a procession. Now the people are coming home, up on the big street, and it's odd how quiet they are. Then somebody down by the gate shouts something, and everyone comes out of the doors with whatever they had in their hands. Oro takes Luna's hand (**you do:** hold) and they go down with the others.
+The bells have stopped. All morning the whole town has been out at the monastery of Santa Cruz, in a procession. Now the people are coming home, up on the big street, and it's odd how quiet they are. Then somebody down by the gate shouts something, and everyone comes out of the doors with whatever they had in their hands. Oro takes Luna's hand (**you do:** hold) and they go down with the others.
 
 Gil, the gatekeeper, was there. He still has the candle. He's trying to say it in the right order. What you hear depends on where you've got to in the crowd, and it's never all of it:
 
@@ -82,6 +87,7 @@ Gil, the gatekeeper, was there. He still has the candle. He's trying to say it i
 > **REINA:** What did he say?
 > **A MAN:** July.
 > **REINA:** What's in July? *(then she's understood)* Guay.
+> **VELLIDA:** And I cleaned the whole house for Pesach.
 
 Nobody screams. Somebody laughs, because it can't be that. A dyer's hands are blue up to the elbow, and he's holding them away from his clothes, and goes on doing it.
 
@@ -157,7 +163,7 @@ He isn't a bad man, and you can hear that. A door.
 
 **She wants:** her sister to say it isn't that bad.
 
-A week ago the chief rabbi of Castile, who lived in a big house at the top of this town, was baptized, with the king and queen beside him. Reina tells it in the doorway in one breath:
+A week ago the chief rabbi of Castile was baptized, with the king and queen beside him. His house is on this street. Oro has walked past his door every day of her life. Reina tells it in the doorway in one breath:
 
 > **REINA:** Don Abraham. DON ABRAHAM. Eighty years old. What does he want to be when he grows up?
 
@@ -175,7 +181,7 @@ If she stands out, a head turns, there's a hole in the noise.
 
 She's being kind. That's the worst of it.
 
-**Sol's kitchen.** Whitewashed, tidy, two of everything, and it stinks of burned garlic. Sol, a spindle in her hand. They don't hug at once. They look.
+**Sol's kitchen.** Whitewashed, tidy, two of everything, and it stinks of burned garlic. Sol, a spindle in her hand. She only comes up to Oro's shoulder, she always did. They don't hug at once. They look.
 
 > **SOL:** You got old.
 > **ORO:** You got fat.
@@ -223,7 +229,9 @@ Then what Sol wanted, with her two knots:
 > **ORO:** What?
 > **SOL:** She can't walk to Portugal. She can't walk to the well.
 > **ORO:** After July they take everything from anybody who hides one of us.
-> **SOL:** They'd have to look. Who looks at an old woman?
+> **SOL:** I know.
+> **ORO:** And her they…
+> **SOL:** I KNOW what they do, Oro. I'm married to a man who copies it out. *(then)* Diego says yes. He said it before I'd finished asking. Who looks at an old woman?
 > **ORO:** She says she has one daughter.
 > **SOL:** I know what she says. What does she DO?
 > **ORO:** …Fridays she puts out five bowls. Then she counts, and says she's getting old, and puts one back.
@@ -252,7 +260,7 @@ Sol goes to the window.
 
 **She wants:** a price that isn't an insult.
 
-The street has turned into a market nobody would want to go to. Beds outside the doors. Oro spins; people come and go through her house as if she weren't there.
+The street has turned into a market nobody would want to go to. Beds outside the doors. Every third door has nobody behind it any more. Oro spins; people come and go through her house as if she weren't there.
 
 > **A MAN:** For the house? I've got a jacket.
 > **VELLIDA:** Does it have a roof?
@@ -351,7 +359,7 @@ If the corners don't meet, something comes off again.
 
 **Behind the door.** For the coat you have to take it off its hook. It has always hung there, summer and winter; Vellida never lets anybody move it.
 
-Under it, scratched in the plaster: **three ladders of small lines, side by side.** Luna's, up to here. Oro's, up to there. And one more that climbs as high as Oro's shoulder.
+Under it, scratched in the plaster: **three ladders of small lines, side by side.** Luna's, up to here. Oro's, up to there. And one more that has just as many lines, and only gets as high as Oro's shoulder. Somebody small.
 
 > **LUNA:** Who's that?
 > **VELLIDA:** *(from the bed, not turning around)* That's from before.
@@ -402,33 +410,35 @@ Ximena walks past the donkey, says excuse me to him, stops at the window.
 
 **She wants:** one night's sleep in her own bed.
 
-Four in the bed, a donkey downstairs, moonlight on bare walls. Under the window, in the lane, two men. Antón's voice you know.
+Four in the bed, a donkey downstairs, a little light from the stars on bare walls. Under the window, in the lane, two men. Antón's voice you know.
 
 **You do:** listen. The donkey chews. Luna turns over. Hold the button, hold your breath.
 
-> **A DRY VOICE:** …only your mark. Here.
-> **ANTÓN:** You said it was only a question.
-> **THE DRY VOICE:** It was. In April I asked who carries word between the Jews and the converts. You told me who gets it.
-> **ANTÓN:** I said there's a woman. I said she's decent.
-> **THE DRY VOICE:** The clerk's wife. Inés, at San Martín. If she's decent, nothing will happen to her.
+> **ANTÓN:** I've said it already. In April. They wrote it down.
+> **A DRY VOICE:** And now you come and say it once more, before the fathers. That's how it's done. The same words.
+> **ANTÓN:** They asked who takes in wool from the Jews. I said there's a woman. I said she's decent.
+> **THE DRY VOICE:** The clerk's wife. Inés, at San Martín.
+> **ANTÓN:** I said she's DECENT.
+> **THE DRY VOICE:** Then say that too.
 
 *(If somebody noticed Oro in June:)*
 
-> **THE DRY VOICE:** And a woman was there on San Juan's eve. With empty hands.
+> **THE DRY VOICE:** Somebody else says a woman was there on San Juan's eve. With empty hands.
 
-> **ANTÓN:** And me?
-> **THE DRY VOICE:** You?
-> **ANTÓN:** That I… carried it.
-> **THE DRY VOICE:** I never asked you that, and you never said it. Did you?
-
-A silence. Pen on paper.
+> **ANTÓN:** And if I don't remember it any more?
+> **THE DRY VOICE:** Then they'll ask you why.
 
 > **ANTÓN:** When?
-> **THE DRY VOICE:** After San Lorenzo. Everybody's at the harvest now.
+> **THE DRY VOICE:** After San Lorenzo.
+> **ANTÓN:** And then? With her?
+
+A silence.
+
+> **THE DRY VOICE:** I only carry the message.
 
 Feet, one pair. The other man stays. If the player leans out, she sees him from above: a head like an egg, one hand on the wall of the house. *Of the house that's his now.* He stands like that for a long time. Then he goes to the trough, fills the two water skins, and puts them down in front of the door, quietly, so as not to wake anybody.
 
-*(However badly the player listens, three things always come through: Antón gave her name; it's Sol; after San Lorenzo. San Lorenzo is August 10.)*
+*(However badly the player listens, three things always come through: Antón gave her name; it's Sol; after San Lorenzo it begins. San Lorenzo is August 10. What the player doesn't know, and nobody will ever know: whether he'll say it again.)*
 
 > **LUNA:** *(half asleep)* Who's there?
 
@@ -471,7 +481,13 @@ She can give him his answer too, or not. The words stand there, pale, and nobody
 > **LUNA:** They're too big.
 > **MOSÉ:** That's the road's part. The road comes in there.
 
-The street's full, and it moves, the way it moved on the first of May, only slower and with beds. Some women have tambourines; the rabbis have said to sing. It isn't happy and it isn't sad. It's loud, and that's what it's for. At the corner Oro stops.
+Many went weeks ago; these are the ones who are left, and they still fill the street. It moves, the way it moved on the first of May, only slower and with beds. Some women have tambourines.
+
+> **VELLIDA:** Music? THIS week?
+> **REINA:** The rabbi said, sing.
+> **VELLIDA:** He must be very worried.
+
+It isn't happy and it isn't sad. It's loud, and that's what it's for. At the corner Oro stops.
 
 > **MOSÉ:** What did you forget?
 > **ORO:** Nothing.
@@ -508,17 +524,19 @@ There's nobody in there. He hears it himself.
 
 **She wants:** to believe that this is only a few days.
 
-They're not on the road. Nobody is. The whole quarter is sitting on the other side of the stream, four hundred paces from home, in the tanners' stink, in the caves, among the graves. Some men have ridden to the king to ask for more time. So everybody's waiting.
+They're not on the road. Nobody is. Whoever was still left in the quarter is sitting on the other side of the stream, four hundred paces from home, in the tanners' stink, in the caves, among the graves. Some men have ridden to the king to ask for more time. So everybody's waiting.
 
 By daylight it looks like a street that somebody has dropped.
 
 > **REINA:** You're across from me again.
 > **VELLIDA:** I asked for something with a view.
 > **REINA:** You have a view.
+> **VELLIDA:** Where are the Cohens?
+> **REINA:** Down by the tanners, where there aren't any graves. We get the view, they get the smell.
 
 They have. There's the wall, and over the wall the house, and in it their window.
 
-**You do:** carry water. Below the tanneries you can't drink it, so she has to go above them, along the bank, past everybody. A full skin takes both hands. On the way, what one sees: a man shaving very carefully. Two girls plaiting each other's hair. Paloma and her husband, throwing pebbles at a tin. A family that has set up its table, with a cloth, on the slope, so everything slides. People put a hand out for a mouthful, and the player gives some or walks on, and there's always less in it when she arrives.
+**You do:** carry water. Below the tanneries you can't drink it, so she has to go above them, along the bank, past everybody. A full skin takes both hands. On the way, what one sees: two girls plaiting each other's hair. Paloma and her husband, throwing pebbles at a tin. A family that has set up its table, with a cloth, on the slope, so everything slides. People put a hand out for a mouthful, and the player gives some or walks on, and there's always less in it when she arrives.
 
 **Vellida and her husband.** She has found him, among the stones, without having to look. She sits down.
 
@@ -527,7 +545,7 @@ They have. There's the wall, and over the wall the house, and in it their window
 **Fray Martín.** Twenty, sunburned, with a wooden cross that's too big for him and sandals that have cut his feet to pieces. He goes from fire to fire and says the same thing, and he means it, he's nearly crying.
 
 > **FRAY MARTÍN:** One word. You could sleep at home tonight.
-> **MOSÉ:** Sit down.
+> **MOSÉ:** At Bartolo's? *(the friar doesn't understand)* Sit down.
 > **FRAY MARTÍN:** You'll listen?
 > **MOSÉ:** Give me that sandal.
 
@@ -546,7 +564,9 @@ A few do go up with him. The dyer from the square, with his blue hands, his wife
 
 **Thursday nobody eats:** it's the fast for Jerusalem. They sit on the ground, as one does. They've been sitting on the ground since Tuesday.
 
-**Friday.** No word from the king. Toward evening, in the caves, small lights, as every Friday. Then it's dark, and across the valley there's one more.
+Once a day a rider comes to the edge of the slope, somebody from the town, with a good hat. He looks across, counts, and rides back.
+
+**Friday.** No word from the king. A man is shaving, very carefully, in a bucket. Toward evening, in the caves, small lights, as every Friday. Then it's dark, and across the valley there's one more.
 
 **Somebody has lit a lamp in their window.**
 
@@ -566,7 +586,7 @@ A few do go up with him. The dyer from the square, with his blue hands, his wife
 
 **She wants:** all of them. It's still what she wants.
 
-Three stars, and Shabbos is over. Somebody at one of the fires says:
+Three stars, and Shabbos is over. The moon's almost full; you can see every stone in the water. Somebody at one of the fires says:
 
 > **A VOICE:** What are we waiting for?
 
@@ -609,7 +629,7 @@ She's happy. That's the terrible thing. She holds out her hand, so that Oro will
 
 **You do:** what you want to do. The hand is there, the stone is still, and so is everyone. No time is running. The words are there too, pale, the whole sentence. She can press or not press:
 
-> 🗨 **To her mother:** Mama · come with us · you can't go up there · Antón gave them Sol's name, and they're coming for her after San Lorenzo.
+> 🗨 **To her mother:** Mama · come with us · you can't go up there · Antón gave them Sol's name, and after San Lorenzo they'll come.
 
 Everything now goes four ways.
 
@@ -692,6 +712,11 @@ Nobody moves. The stream.
 > **SOL:** No.
 > **VELLIDA:** What do I have to do? Sit there and not spin. I've trained for it all my life.
 > **SOL:** No. NO.
+> **ORO:** Mama, if they find you. It's not only… there's a law. For anybody who's still here.
+> **VELLIDA:** I'm sixty-six. There's a law for that too. *(to Sol)* And your fathers can only judge somebody they've put water on. With me they'd have to start from the beginning.
+
+Nobody laughs. She waits a moment, in case.
+
 > **VELLIDA:** They count heads. A shoemaker, a wife, a girl, an old woman on a donkey. Nobody's looked at an old woman since I became one. *(She's already undoing the shawl.)* Nine years I didn't talk to you. Do you want to spend tonight arguing?
 > **SOL:** And Diego?
 > **VELLIDA:** Is he a good man?
@@ -716,7 +741,7 @@ Then to Oro, quietly:
 
 Yellow land, no shade, a line of people to the horizon. Somebody's tambourine, now and then, one beat, as if by accident. Six days have gone by, and there's as much road in front of them as behind. People who lived on the same street are walking in the same order.
 
-**You do:** walk, and hold what you're holding. A hand, a halter, or the spindle. You can spin while you walk; many do. Village women stand by the road with a jug. One gives them water and cries. One gives them water and says that they'd only have to say one word. One, a girl, holds out a fig to Luna, pulls it back, looks at it, bites off half, and gives her the other half.
+**You do:** walk, and hold what you're holding. A hand, a halter, or the spindle. You can spin while you walk; many do. Village women stand by the road with a jug, though since yesterday that's forbidden. One gives them water and cries. One gives them water and says that they'd only have to say one word. One, a girl, looks over her shoulder first, holds out a fig to Luna, pulls it back, looks at it, bites off half, and gives her the other half.
 
 *(In the evening of this day they'll stop early, all of them, the whole line, because it's Friday.)*
 
@@ -724,6 +749,8 @@ Yellow land, no shade, a line of people to the horizon. Somebody's tambourine, n
 > **MOSÉ:** To stay. We're walking.
 > **LUNA:** And if we stop?
 > **MOSÉ:** Then we'll be resting.
+
+He says it lightly. From today nobody has to protect them any more, and anybody may take them. He and Oro have both done the sum: there's a week too much road.
 
 **Bread and a donkey.** If the coins were in the loaf: a cry from Luna.
 
@@ -742,7 +769,7 @@ It takes a moment, and then it goes down the line, and you can hear it run, peop
 
   > **MOSÉ:** What is it?
 
-  > 🗨 **To Mosé:** It's San Lorenzo · they're coming for Sol · and Mama's with her · and I knew it when I pulled her up.
+  > 🗨 **To Mosé:** It's San Lorenzo · from today they can come for Sol · and Mama's with her · and I knew it when I pulled her up.
 
   *(Nothing:)* "It's the sun," he says, and gives her his hat. *(Everything:)* he walks on beside her for a good while. "Give me the bundle," he says. She doesn't. "Oro. Give me the bundle." She has carried it since Segovia. She gives it to him.
 
@@ -750,7 +777,7 @@ It takes a moment, and then it goes down the line, and you can hear it run, peop
 
   > **VELLIDA:** San Lorenzo. When she was little, she thought it was for her. The bells. *(the donkey walks)* You can tell me any time. I'm old. Don't take too long.
 
-  > 🗨 **To her mother:** Antón gave them Sol's name · today is the day. *(And if she said it to Sol at the water:* · she knows, I told her.*)*
+  > 🗨 **To her mother:** Antón gave them Sol's name · from today they can come. *(And if she said it to Sol at the water:* · she knows, I told her.*)*
 
   *(If she tells her:)* Vellida says nothing. After a while she has herself lifted down, turned around, and lifted up again. **From now on she rides backward,** facing the way they came. *(If she doesn't:)* she rides forward, and hums, and it's a tune for getting a little girl to sleep.
 
@@ -791,6 +818,16 @@ They've been imagining a river. It's August. There's some water between the ston
 > **LUNA:** I could jump over that.
 
 On this side a table, and a queue. A clerk who counts heads, and a guard whose work is to look for gold, silver, coin. He's got a cold. He doesn't enjoy it, and is thorough.
+
+> **THE GUARD:** You're late.
+
+Nobody says anything. Everybody in the queue knows how late, and what it costs. He looks along it: beds, children, a woman with a rooster. He blows his nose for a long time.
+
+> **THE GUARD:** *(to the clerk)* What did we write yesterday?
+> **THE CLERK:** The ninth.
+> **THE GUARD:** And the day before?
+> **THE CLERK:** The ninth.
+> **THE GUARD:** Then it's the ninth. *(to Oro)* Open it.
 
 > **THE CLERK:** *(not looking up)* How many?
 > **ORO:** …
@@ -870,7 +907,7 @@ A flat stone on the other bank. The spindle's broken; it doesn't matter. Luna pi
 
   > 🗨 It's Grandma's · she's keeping a place for Aunt Sol · so that they'd look at the window and not at the road.
 
-  Sol has put back the shawl. She's looking at the other bank.
+  Sol still has the shawl over her face. She'll have to wear it here too; for somebody like her this side is no better. She's looking at the other bank.
 
 - **You're Luna.** She's got it in her fist. It's warm. Mosé sits beside her.
 
@@ -913,12 +950,12 @@ Everybody behind them is still crossing. Water, a very little water, between sto
 
 Nothing says which it was, or how many there are.
 
-1. **Nothing said.** Vellida had both daughters for six days, and was happy. Oro knows what the six days cost.
+1. **Nothing said.** Vellida was happy. Oro knows what it cost, and how long it could last.
 2. **Half said.** Vellida's alive, across the border, and will be asking for the rest of her life. The lasts are standing under a tree; Mosé will have to carve new feet, of strangers.
 3. **All said.** Sol's out, in her mother's place. Vellida's sitting at a window with a spindle that isn't turning, and this time it's not because of Shabbos.
 4. **Gone with them.** "Two days." Luna has the stone.
 
-What happened after San Lorenzo in the house at San Martín isn't told, not even at the end. They didn't know either.
+What happened after San Lorenzo in the house at San Martín isn't told, not even at the end. Nor whether Antón said it a second time. They never found out either.
 
 **What always happens:** the edict, the end of July, the days in the field, the sale for a donkey, the road, the scratch. And the stone is on the other side, in Luna's hand.
 
@@ -928,11 +965,11 @@ What happened after San Lorenzo in the house at San Martín isn't told, not even
 
 *To scroll by oneself, white on dark, in the kitchen.*
 
-> Oro, Vellida, Sol, Luna and Mosé never existed. Neither did Antón.
-> The order to leave did, and it was read out in Segovia on May 1, 1492. Houses really were given for a donkey.
+> Oro, Vellida, Sol, Luna and Mosé never existed. Neither did Antón. Their names were common ones.
+> The order to leave did, and it was read out in Segovia on May 1, 1492. In another town's list a man sold his house for 15 *reales* and his donkey for 40.
 > A priest of the town wrote, long afterward, that its Jews spent their last days among the graves across the stream, and that some of them had gone to ask the king for time.
 > Women were accused before the Inquisition because of what they didn't do on a Saturday. Some took their spinning along on a visit, and it never got any longer.
-> Portugal let people in for money and for a few months. Those who couldn't pay were made slaves, and children were taken from their parents. Five years later nobody there was allowed to be a Jew.
+> Portugal let people in for money and for a few months. Those who couldn't pay were made slaves. Children were taken from them and shipped to an island off Africa. Five years later nobody there was allowed to be a Jew.
 > *Where to read more →*
 
 ---
@@ -951,10 +988,20 @@ They spoke Castilian, like their neighbors; Ladino as a language of its own came
 
 ---
 
+## For a rabbi, before anything is built
+
+Mourning a baptized daughter for seven days (1, 9) · a thirteen-year-old's wedding, two days before the fast of Tammuz (4) · music in the Nine Days, "because the rabbi said so" (7) · families sleeping among the graves, and Vellida talking to her husband there (8) · the spindle put into Oro's hand on Shabbos (3).
+
+## For a historian
+
+The red patch: was it really worn in Segovia? · a messenger who calls a witness back (6) · how late a family could still cross, and whether a guard could look away (11): the date in the book is our invention.
+
+---
+
 ## For the owner: five questions
 
 1. **The third ending.** An old mother puts on a shawl and sits down at a window in her daughter's place. She does it with a joke. Is that right for you, or does it make too much of a heroine out of her?
 2. **Can Oro go back up the hill (the fourth ending)?** She doesn't "choose to convert"; she thinks it's for two days. The player will know better. Some people will find it hard that a mother does that. I think it's the truest one, and it prepares chapter 5.
 3. **Sol.** She was baptized and has kept Shabbos in secret for nine years. She's a loving person in the story and nobody judges her but her mother. Is that how you want it told?
-4. **People living among the graves.** A historian says that's where they were. Vellida talks to her husband there. Nothing's done with the graves, nobody plays on them. Is it all right to show?
+4. **The last page says that children were taken from parents who couldn't pay.** The story stops at the border, with a little girl and a price a head. I think leaving it out would be exactly the kind of half-truth the story is about. Do you want that sentence there?
 5. **The friar.** He's a decent boy who's doing something terrible and believes it's kind. Do you want him like that?

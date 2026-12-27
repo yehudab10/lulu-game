@@ -27,7 +27,7 @@ The names go down the family too, changing language: *Shappira*, *Vellida* (Oro'
 
 They all did. When each woman hands the stone to her daughter, the girl asks where it's from, and the mother tells her a little less than what happened. The player does this herself, chapter after chapter, with her own thumb: the true sentence is there, and she decides where to stop talking.
 
-So the story shrinks. In Spain it's still "from a queen's house in Jerusalem." In Kishinev it's "from my mother, she was always losing keys." In Brooklyn Bubbe says, "It came with the window."
+So the story shrinks. In Spain it's still "from a queen's house in Jerusalem." (It may even be true: there was one, and it burned.) In Kishinev it's "from my mother, she was always losing keys." In Brooklyn Bubbe says, "It came with the window."
 
 Bubbe's is the biggest lie and the smallest sentence. It was her mother's.
 
