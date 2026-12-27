@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-27 ──
+    { id: "handball-wall", date: "2026-12-27", kind: "small", emoji: "🧱", title: "A wall to play against",
+      text: "There's a handball wall by the river in Manhattan. Keep it up alone, call a friend, or try Faigy. That wall raised her." },
     { id: "every-hoop", date: "2026-12-27", kind: "big", emoji: "🏀", title: "Every hoop plays",
       text: "Find the ball, hold to shoot, let go in the green. Play 21 with a friend, or take on Bubby Gittel. She never misses." },
     { id: "solid-posts", date: "2026-12-27", kind: "small", emoji: "🚏", title: "Lamp posts are solid now",
