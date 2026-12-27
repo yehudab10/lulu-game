@@ -46,7 +46,7 @@ const myFid = () => { const p = ctx.player; return p && p.id ? p.id() : ""; };
 /** Her block came (or was there): everything between us ends now, what was still waiting to be sent to her is thrown away, and if she already has a key of mine her page is
  *  told, so that it stops calling (sealed; it shows "can't reach", as with any call that fails). */
 function refuse(uid) {
-    V.out = V.out.filter(o => o.d.to !== uid);
+    V.out = V.out.filter(o => o.no || o.d.to !== uid);          // (a "no" that is still waiting goes out)
     for (const id of [...V.parts.keys()]) if (id.startsWith(uid)) V.parts.delete(id);
     drop(uid);
     const k = V.keys.get(uid);
@@ -338,14 +338,15 @@ export function onRel({ uid, k, d }) {
     P.x[d.i] = d.x;
     for (let i = 0; i < P.n; i++) if (!P.x[i]) return;
     V.parts.delete(id);
-    const key = V.keys.get(uid), Q = V.peers.get(uid);
+    const key = V.keys.get(uid);
     if (!key || !key.secret || key.s !== d.s) return;
     if (blocked(uid)) { refuse(uid); return; }                        // (she still calls: told once more)
-    if (!Q || Q.sid !== d.s) return;
     open(key.secret, P.x.join("")).then(m => {
-        if (!m || m.a !== d.s || m.b !== V.sid || !Number.isInteger(m.q) || m.q <= key.last || Q.dead || !V.on) return;          // (not hers, not for this call of mine, or said before)
+        if (!m || m.a !== d.s || m.b !== V.sid || !Number.isInteger(m.q) || m.q <= key.last || !V.on) return;          // (not hers, not for this call of mine, or said before)
         key.last = m.q;
-        if (m.t === "x") { key.no = true; Q.st = "fail"; shut(Q); V.out = V.out.filter(o => o.d.to !== uid); changed(); return; }          // (she doesn't want a call with me: none, until she asks for one)
+        const Q = V.peers.get(uid);
+        if (m.t === "x") { key.no = true; if (Q) { Q.st = "fail"; shut(Q); } V.out = V.out.filter(o => o.d.to !== uid); changed(); return; }          // (she doesn't want a call with me: none, until she asks for one)
+        if (!Q || Q.sid !== d.s) return;
         if (!may(uid)) { enforce(); return; }
         if (m.t === "o" && !caller(uid)) onOffer(Q, m);
         else if (m.t === "a" && caller(uid)) onAnswer(Q, m);
