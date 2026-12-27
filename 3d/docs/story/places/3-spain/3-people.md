@@ -51,10 +51,18 @@ Common dress of Castile about 1490, from the paintings of those years and the bo
 
 Lap and right hip of a spinning woman shiny with wool grease · apron with a burn · elbows · hems dark a hand high, stiff with lane mud · headcloth yellow at the fold · Mosé's apron black at the thigh · the donkey's rope burn on Antón's sleeve.
 
+## One piece that lasts
+
+**Oro's belt**, for the open world. A woven wool band 4 cm wide and 1.9 m long, madder red-brown with a cream edge and a small stepped line in weld yellow down the middle; no buckle, it goes around twice and is tied at the side, the ends end in twists of thread. One end is darned in a different brown. It has no patch, no sign and no story written on it, and works over a coat or a dress five hundred years later. *(O; woven belts are ordinary for the time, this one is ours.)*
+
+**Whose it is matters:** in one ending nobody knows what became of Oro, and nothing may come from somebody who was killed. So let it go around **Luna**, twice, before they leave: it crosses the border in every ending. That needs a line from the script.
+
+Not the cloak: it carried the patch.
+
 ## For a long road
 
 - Everything one owns is **worn**: two shirts, two skirts, the winter coat on top, in August. (A coat was worth more than a house that summer.) So by August people are wider and slower than in May.
-- Skirts pinned up a hand. Cloths over the mouth in the dust. Straw hats over headcloths. Shoes around the neck to save them.
+- Skirts pinned up a hand. Cloths over the mouth in the dust. Straw hats over headcloths.
 - The load: a bundle on a band across chest or forehead; a child on the hip; pots on a string.
 - **Dust to the knee on day one, to the waist on day six.** At the border everybody is the same color except where they sweated. The patch is just another brown spot.
 

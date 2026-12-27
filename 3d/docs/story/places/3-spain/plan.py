@@ -18,7 +18,7 @@ CULDESAC = [(18.5, -13), (18.5, -30)]
 UPHILL = [(76, -15), (92, -17), (105, -25), (113, -38), (117.8, -52)]
 WALL = [(96, 26), (56, 25), (30, 23.5), (0, 21.7), (-30, 17), (-55, 5), (-73, -10.5), (-81.5, -20.5)]
 WALL2 = [(-88.5, -26.5), (-108, -46)]
-STREAM = [(150, 118), (110, 104), (70, 90), (40, 80), (0, 72), (-40, 60), (-72, 50), (-104, 42), (-130, 38)]
+STREAM = [(134.5, 112.5), (110, 104), (70, 90), (40, 80), (0, 72), (-40, 60), (-72, 50), (-104, 42), (-130, 38)]
 ROAD = [(-79, -30), (-85, -23.5), (-94, -10), (-82, 4), (-95, 18), (-80, 34), (-73, 47), (-71, 54), (-82, 63), (-104, 61), (-130, 56)]
 FIELDPATH = [(-82, 63), (-70, 73), (-59, 84), (-61, 97), (-74, 106)]   # around the graves, never through
 BANK = [(-71, 55), (-56, 60.5), (-38, 65.5), (-18, 71.5), (0, 77)]
@@ -140,7 +140,8 @@ GATES = [dict(id="gateE", name="East gate of the quarter: a brick arch, two leav
          dict(id="gateN", name="North gate, to the Almuzara", x=-23, z=-41, w=4.0, h=5.0, open=[2.4, 3.2], rot=0, mark="L"),
          dict(id="gateW", name="GIL'S GATE, the west gate before San Andrés", x=-70.4, z=-23.9, w=4.6, h=5.0, open=[2.7, 3.3], rot=54, mark="L"),
          dict(id="postern", name="The Jews' Postern (today del Sol)", x=38, z=24, w=4.2, h=6.0, open=[1.5, 2.5], rot=0, mark="K"),
-         dict(id="andres", name="The gate of San Andrés: arch between a square and a round tower", x=-85, z=-23.5, w=9.5, h=11, open=[3.4, 5.0], rot=41, mark="K")]
+         dict(id="andres", name="The gate of San Andrés: arch between a square and a round tower", x=-85, z=-23.5, w=9.5, h=11, open=[3.4, 5.0], rot=-41, mark="K"),
+         dict(id="gateL", name="The lane's own small gate, shut for good since May", x=-69.5, z=-13.1, w=3.6, h=3.6, open=[1.8, 2.5], rot=42, mark="L")]
 TOWERS = [dict(x=78, z=26.4, r=3.0, h=10.5), dict(x=14, z=23.4, r=2.8, h=10), dict(x=-30, z=18, r=2.8, h=10), dict(x=-64, z=-1.6, r=2.8, h=10),
           dict(x=-80.2, z=-17.4, r=3.4, h=13, name="round tower"), dict(x=-90.8, z=-28.8, r=3.6, h=13.5, square=True, name="square tower")]
 THINGS = [dict(id="fountain", name="The spout (el caño)", x=-18.2, z=-19.4, mark="L"), dict(id="trough", name="The trough in the lane, by Oro's back wall", x=-56.6, z=-7.0, w=1.8, d=0.7, mark="O"), dict(id="bench", name="The bench by Oro's street door", x=-51.4, z=-18.6, w=1.4, d=0.4, mark="O"), dict(id="mulberry", name="A mulberry tree", x=-28.5, z=-21.4, mark="O"),
@@ -164,7 +165,7 @@ DOORS = [
  dict(x=1.3, z=3.95, w=0.9, h=1.1, fl=1, a="x", sill=0.8, n="THE WINDOW: lane, wall, stream, the field"), dict(x=-1.5, z=3.95, w=0.85, h=1.85, fl=1, a="x", n="THE HALF DOOR to a wooden landing over the lane; the top half opens by itself; the coat and the three ladders of lines behind it")]
 FURN = [  # id, what, floor, x, z, w, d, h
  dict(id="bench", n="work bench", fl=0, x=1.4, z=-2.6, w=1.9, d=0.7, h=0.72), dict(id="stool1", n="his stool", fl=0, x=1.6, z=-1.8, w=0.36, d=0.36, h=0.42), dict(id="stool2", n="the second stool", fl=0, x=0.8, z=-1.9, w=0.36, d=0.36, h=0.42),
- dict(id="lasts", n="thirty lasts on the wall", fl=0, x=2.26, z=0.2, w=0.2, d=2.6, h=1.9), dict(id="hides", n="hides and cork", fl=0, x=1.85, z=2.75, w=1.0, d=1.4, h=0.9), dict(id="manger", n="where the donkey stands from July", fl=0, x=0.1, z=1.3, w=0.8, d=1.8, h=0),
+ dict(id="lasts", n="a tied sack: his lasts", fl=0, x=2.0, z=-0.2, w=0.5, d=0.6, h=0.55), dict(id="tools", n="tool board: knives, awls, wax, thread", fl=0, x=2.3, z=1.1, w=0.12, d=1.3, h=1.6), dict(id="hides", n="hides and cork", fl=0, x=1.85, z=2.75, w=1.0, d=1.4, h=0.9), dict(id="manger", n="where the donkey stands from July", fl=0, x=0.1, z=1.3, w=0.8, d=1.8, h=0),
  dict(id="stairs", n="ladder stair", fl=0, x=-1.98, z=-0.4, w=0.75, d=3.2, h=2.7),
  dict(id="bed", n="the bed for four", fl=1, x=1.36, z=-2.36, w=2.0, d=2.3, h=0.5), dict(id="hearth", n="hearth and hood", fl=1, x=1.95, z=0.7, w=0.8, d=1.3, h=0.3), dict(id="table", n="board on trestles", fl=1, x=0.4, z=1.7, w=1.5, d=0.7, h=0.7),
  dict(id="chest", n="Vellida's chest", fl=1, x=-0.4, z=-3.2, w=1.1, d=0.55, h=0.6), dict(id="shelf", n="shelf: five bowls", fl=1, x=2.2, z=2.4, w=0.3, d=1.2, h=1.5), dict(id="pegs", n="the coat on its hook", fl=1, x=-2.28, z=3.15, w=0.2, d=0.7, h=1.8)]
@@ -175,6 +176,11 @@ EYE = dict(window=(1.3, 1.45 + 2.85, 3.9))
 def house_world(x, z):
     r = math.radians(HOUSE["rot"]); return HOUSE["x"] + x * math.cos(r) + z * math.sin(r), HOUSE["z"] - x * math.sin(r) + z * math.cos(r)
 
+# the joints: from house to house, around the squares, down the passage and the steps
+JOINTS = [[(-25.2, -29), (-28.6, -29)], [(-37, -21), (-35.9, -22.8)], [(-20.8, -29), (-16.6, -28)], [(-15.4, -17.4), (-15, -21)], [(-15.8, -12.2), (-18.9, -6.2)], [(-33.4, -6.2), (-36.1, -9), (-36.1, 6.5)], [(-39.2, -16.8), (-39.2, 3.2)],
+          [(-8.3, -11.9), (-8.3, 12.2)], [(-5.7, -11.6), (-5.7, 12.4)], [(39.5, 10.8), (39.5, 23.2)], [(36.5, -12.6), (36.5, -10.6)], [(36.5, 10.4), (36.5, 12.5)], [(-65.6, -10.8), (-71.2, -17.2), (-71.2, -21.6)], [(-68.4, -14.2), (-67.6, -14.9)], [(-70.9, -11.8), (-72.6, -10.2)],
+          [(-70.6, -26.8), (-70, -34.5)], [(-77.5, -34.8), (-82, -34.2), (-88.8, -30.4)], [(17.2, -30.3), (20.9, -30.3)], [(113.9, -48.8), (113.9, -51)], [(113.9, -58.3), (113.9, -66.4)], [(119.7, -48.9), (121.8, -50.2)], [(121.4, -57.2), (121.4, -66.4)],
+          [(75.9, -17.5), (77.4, -18.1)], [(75.9, -12.4), (77.4, -12)]]
 # closing walls between the houses (2.4 m, plaster): what keeps the player in the streets
 def closing():
     out = []
@@ -197,7 +203,7 @@ def closing():
     run(STREET, 2.6, lambda x, z: x < 76); run(STREET, -2.6, lambda x, z: x < 76)
     run(LANE, 1.45, lambda x, z: x > -66); run(UPHILL, 2.9, lambda x, z: x > 77 and z > -49); run(UPHILL, -2.9, lambda x, z: x > 77 and z > -49); run(ALMUZARA, 2.2, lambda x, z: z < -28.8); run(ALMUZARA, -2.2, lambda x, z: z < -28.8)
     run(SOL, 1.45, lambda x, z: z < 12); run(SOL, -1.45, lambda x, z: z < 12); run(CULDESAC, 1.1, lambda x, z: z < -16); run(CULDESAC, -1.1, lambda x, z: z < -16)
-    return [[(round(x, 2), round(z, 2)) for x, z in l] for l in out]
+    return [[(round(x, 2), round(z, 2)) for x, z in l] for l in out + JOINTS]
 # ── checks ───────────────────────────────────────────────────────────────
 def corners(b, grow=0.0):
     r = math.radians(b["rot"]); w, d = b["w"] / 2 + grow, b["d"] / 2 + grow
@@ -253,6 +259,7 @@ def checks():
             see += ok
             if ok: pts.append((tx, round(ty, 1), tz))
     return bad, see / tot, eye, pts
+OSM = {"street", "lane", "sol", "almuzara", "road"}      # shape after OpenStreetMap, then pulled together by hand (../CREDITS.md)
 def path_len(l): return sum(math.hypot(c - a, d - b) for (a, b), (c, d) in zip(l, l[1:]))
 
 if __name__ == "__main__":
@@ -263,7 +270,7 @@ if __name__ == "__main__":
     for b in B: b["y"] = round(ground(-53, -18.4) if b["id"] == "oro" else ground(b["x"], b["z"]), 2)
     xs = list(range(-130, 136, 5)); zs = list(range(-90, 126, 5))
     json.dump(dict(about="see plan.py; metres, x east, z south, y up; mark K known / L likely / O ours",
-                   lines={k: dict(pts=v[0], w=v[1], name=v[2], mark=v[3]) for k, v in LINES.items()}, wall=dict(pts=FULLWALL, thick=2.5, top=WALLTOP, merlon=1.1, note="9 m and more outside; inside only about 3 m above the lane, plus merlons"),
+                   lines={k: dict(pts=v[0], w=v[1], name=v[2], mark=v[3], src="osm" if k in OSM else "ours") for k, v in LINES.items()}, wall=dict(src="osm", pts=FULLWALL, thick=2.5, top=WALLTOP, merlon=1.1, note="9 m and more outside; inside only about 3 m above the lane, plus merlons"),
                    stream=STREAM, buildings=B, gates=GATES, towers=TOWERS, things=THINGS, open=OPEN, house=HOUSE, rooms=ROOMS, doors=DOORS, furniture=FURN, solkitchen=SOLK, window=WIN, listen=LISTEN, closing=closing(), seen=SEEN,
                    ground=dict(x0=-130, z0=-90, step=5, nx=len(xs), nz=len(zs), y=[[round(ground(x, z), 2) for x in xs] for z in zs])), open(os.path.join(HERE, "plan.json"), "w"), ensure_ascii=False)
     FACE = lambda r: ["S", "SE", "E", "NE", "N", "NW", "W", "SW"][int(((r % 360) + 22.5) // 45) % 8]
@@ -271,8 +278,8 @@ if __name__ == "__main__":
     for b in B: t.append(f"| `{b['id']}` | {b['name']} | {b['x']} | {b['z']} | {b['y']} | {b['w']} x {b['d']} | {b['h']} | {b['floors']} | {FACE(b['rot'])} | {b['rot']} | {b['mark']} |")
     t += ["", "| gate | what | x | z | wide | high | opening | rot | mark |", "|---|---|--:|--:|--:|--:|---|--:|---|"]
     for g in GATES: t.append(f"| `{g['id']}` | {g['name']} | {g['x']} | {g['z']} | {g['w']} | {g['h']} | {g['open'][0]} x {g['open'][1]} | {g['rot']} | {g['mark']} |")
-    t += ["", "| way | what | length | wide | mark |", "|---|---|--:|--:|---|"]
-    for n, (l, w, nm, m) in LINES.items(): t.append(f"| `{n}` | {nm} | {path_len(l):.0f} m | {w} m | {m} |")
+    t += ["", "| way | what | length | wide | mark | shape from |", "|---|---|--:|--:|---|---|"]
+    for n, (l, w, nm, m) in LINES.items(): t.append(f"| `{n}` | {nm} | {path_len(l):.0f} m | {w} m | {m} | {'OSM' if n in OSM else 'ours'} |")
     t += ["", "| thing | what | x | z | size | mark |", "|---|---|--:|--:|---|---|"]
     for g in THINGS: t.append(f"| `{g['id']}` | {g['name']} | {g['x']} | {g['z']} | {g.get('w','')}{' x '+str(g['d']) if 'd' in g else ''} | {g['mark']} |")
-    open(os.path.join(HERE, "table.md"), "w").write("# The gray-box table (made by `plan.py`; don't edit)\n\nMetres. x east, z south, y up; Oro's house stands at x -53, z -14. `rot`: degrees around y, 0 = the front looks south (+z), 90 = east. K known, L likely, O ours. The same in `plan.json`, with the ground's heights every 5 m.\n\n" + "\n".join(t) + "\n")
+    open(os.path.join(HERE, "table.md"), "w").write("# The gray-box table (made by `plan.py`; don't edit)\n\nMetres. x east, z south, y up; Oro's house stands at x -53, z -14. `rot`: degrees around y, 0 = the front looks south (+z), 90 = east. K known, L likely, O ours. **From OpenStreetMap** (shape only, pulled together by hand; see [CREDITS.md](../CREDITS.md)): the ways marked OSM below, the line of the town wall with its towers, the stream, and where the gates, the bridge and the burial field lie to each other. Every size and every house is ours. The same in `plan.json`, with the ground's heights every 5 m.\n\n" + "\n".join(t) + "\n")

@@ -90,7 +90,7 @@ def plan():
     it = 'font-style="italic"'
     text(o, 29, -12.6, "la calle mayor", 2.0, "middle", it); text(o, 12, 14.4, "the lane under the wall", 1.9, "middle", it)
     text(o, 73, -18.6, "E gate", 2.2, "middle"); text(o, -26.6, -40.4, "N gate, shut", 2.2, "end"); text(o, 92, -9.4, "up to San Martín", 2, "end", it)
-    text(o, 41.6, 29.6, "the Jews' Postern", 2.2, style=it); text(o, -108, -17.5, "GATE OF", 2.2, "middle"); text(o, -108, -14.8, "SAN ANDRÉS", 2.2, "middle")
+    text(o, -65, -7.2, "lane gate", 1.6, "middle"); text(o, 41.6, 29.6, "the Jews' Postern", 2.2, style=it); text(o, -108, -17.5, "GATE OF", 2.2, "middle"); text(o, -108, -14.8, "SAN ANDRÉS", 2.2, "middle")
     text(o, -31, -10, "the square", 1.9, style=it); text(o, 24, 81.5, "the Clamores", 2.4, "middle", it, "#3f6f83", 17); text(o, -20, 57.2, "wool drying", 2, "middle", it)
     text(o, -86, 97, "the burial field, and caves in the rock", 2.3, "middle", it); text(o, -83.5, 51.5, "bridge", 2, "middle", style=it); text(o, -125, 51.5, "the road west", 2.2, style=it); text(o, -57.5, 57.5, "stepping stones", 1.8, style=it)
     text(o, 3, 82, "clean water", 1.8, "middle", it); text(o, 62, 36.5, "the slope, too steep but for goats", 2.2, "middle", it, rot=2); text(o, -64, 1, "", 1.8)
@@ -125,7 +125,7 @@ def house():
             z = a["z"] + (s / 2 if a["z"] < 0 else -s / 2)
             g.append(f'<rect x="{a["x"]-a["w"]/2:.2f}" y="{z-s/2-.02:.2f}" width="{a["w"]}" height="{s+.04}" fill="{"#7fa9b5" if "sill" in a else "#fbf5e6"}"/>')
         col = dict(bed="#c96f4a", hearth="#c4502e", hides="#a5713f", manger="#9a8a72", stairs="#cdb892")
-        names = dict(bench="bench", lasts="", hides="hides", manger="donkey", stairs="stair", bed="bed for four", hearth="fire", table="table", chest="chest", shelf="", pegs="", stool1="", stool2="")
+        names = dict(bench="bench", lasts="sack", tools="", hides="hides", manger="donkey", stairs="stair", bed="bed for four", hearth="fire", table="table", chest="chest", shelf="", pegs="", stool1="", stool2="")
         for f in FURN:
             if f["fl"] != fl: continue
             g.append(f'<rect x="{f["x"]-f["w"]/2:.2f}" y="{f["z"]-f["d"]/2:.2f}" width="{f["w"]}" height="{f["d"]}" fill="{col.get(f["id"], "#b98a55")}" stroke="{INK}" stroke-width=".03"' + (' stroke-dasharray=".12 .08" fill-opacity=".5"' if f["id"] == "manger" else "") + '/>')
@@ -147,11 +147,11 @@ def house():
     text(g, -.6, .4, "THE ROOM", .28, "middle", 'font-weight="bold"'); star(g, 1.2, -1.15, "d"); star(g, 1.3, 3.15, "e"); star(g, -1.05, 3.3, "f"); star(g, 2.45, 1.75, "g"); o += g + ["</g>"]
     y = -5.5; X = 12.4
     text(o, X, y, "What happens where", .62, style='font-weight="bold"')
-    for k, t in (("a", "the lasts, thirty wooden feet, toes to the door"), ("b", "the doorway where she spins (scene 1)"), ("c", "two men under the window at night (scene 6)"), ("d", "the crack in the boards, over his bench (scene 2)"), ("e", "the window: the field by day, the lamp by night (2, 5, 8)"),
+    for k, t in (("a", "tools and thread on a board; his lasts are in a tied sack"), ("b", "the doorway where she spins (scene 1)"), ("c", "two men under the window at night (scene 6)"), ("d", "the crack in the boards, over his bench (scene 2)"), ("e", "the window: the field by day, the lamp by night (2, 5, 8)"),
                  ("f", "the half door: behind it the coat, and the three ladders (5, 7)"), ("g", "the hearth; it smokes in a north wind"), ("h", "where the two full skins stand in the morning")):
         y += .72; star(o, X + .23, y - .1, k); text(o, X + .75, y, t, .36)
     y += 1.0; text(o, X, y, "Where things can be hidden", .62, style='font-weight="bold"')
-    for t in ("under the bench: a brick that isn't mortared in", "in the straw of the bed, in the salt jar, behind the hides", "inside a last: the heel piece lifts out", "in a sole, in a loaf (the script's own two)"): y += .6; text(o, X + .2, y, "· " + t, .36)
+    for t in ("under the bench: a brick that isn't mortared in", "in the straw of the bed, in the salt jar, behind the hides", "behind the tool board", "in a sole, in a loaf (the script's own two)"): y += .6; text(o, X + .2, y, "· " + t, .36)
     y += 1.0; text(o, X, y, "Light", .62, style='font-weight="bold"')
     for t in ("The street side looks north: the shop never gets sun.", "Upstairs both openings look south: sun on the boards", "from about nine to three in July, and the moon at night.", "The window is 4.3 m above the shop floor. Over the wall", "it sees the field, and nearly all of the field sees it."): y += .55; text(o, X + .2, y, t, .36)
     y += 1.0; o.append(f'<path d="M{X} {y}h5M{X} {y-.15}v.3M{X+1} {y-.15}v.3M{X+5} {y-.15}v.3" stroke="{INK}" stroke-width=".05"/>'); text(o, X + 5.3, y + .1, "0, 1, 5 m", .36)

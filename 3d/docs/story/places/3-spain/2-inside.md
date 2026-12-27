@@ -9,7 +9,7 @@ A craftsman's house in the quarter had 30 to 40 m² a floor, stone and brick bel
 - **Floor:** river pebbles set on edge at the door, trodden earth behind. **Walls:** lime plaster gone gray to shoulder height, a dark band where backs lean. **Beams:** pine poles, peeled, smoked. Boards between them with gaps one can see light through.
 - **Light:** only from the north, through door and hatch: even, gray, never sun. At night one lamp on the bench, and everything else is guessed.
 - **By the hatch:** the bench, a plank 5 cm thick with a rim so nothing rolls off, scarred, a bowl of water let into it.
-- **Right wall:** the lasts, three rows of ten on pegs: beech or poplar feet, each with a scratch mark; toes to the door.
+- **Right wall:** a board with knives, awls, hanks of waxed thread. Under it **a sack, tied: his lasts. They're never seen lined up**, and there are no shoes standing about: what he's working on is on his knee or in his hand (brief, rule 8).
 - **Back right:** half hides over a pole (red-brown, one side pale), cork in slabs like bread, a barrel for soaking.
 - **Left:** the stair, steep as a ladder, 11 steps, no rail; polished in the middle.
 - **Back:** a door to the lane and three steps down, **the first one too high: everybody falls on it.**
@@ -48,7 +48,7 @@ Sizes in cm. **✋** = she holds it, so it needs a good close look.
 | ✋ spindle stick | 26, thumb-thick below | olive or box wood, polished, a notch on top | hook the thread, twist, let drop |
 | ✋ the ball of thread | 6 to 11 as it grows | gray-white wool, two-ply, lumps the size of a lentil | winds up again at the border |
 | ✋ raw wool | a cloud, 30 | cream, greasy, bits of straw | held in the left hand or on a distaff in the belt |
-| ✋ lasts | 15 to 28 | beech, heel worn, cobbler's marks | twelve make a load of about 7 kg |
+| ✋ the sack of lasts | 50 high | hemp, tied; twelve wooden feet in it, about 7 kg | lifted, put down, given away. One at a time in his hand, no more |
 | ✋ awl, half-moon knife, hammer | 12 / 14 / 24 | iron, pear-wood handles dark with wax | |
 | ✋ wax ball | 5 | black: beeswax and pitch, grooved by thread | pull the thread through |
 | ✋ Luna's shoes | 21, for a foot of 17 | new red-brown calf, cork in the sole | *clop* |

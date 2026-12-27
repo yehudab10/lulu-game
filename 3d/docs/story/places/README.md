@@ -16,6 +16,8 @@ The places of Story Mode: maps, houses, things, clothes, light, sound. Kept by `
 | [5-sound.md](3-spain/5-sound.md) | what one hears, and what the music may be |
 | [6-budget.md](3-spain/6-budget.md) | what an old phone can carry (proposal to the engine) |
 | [sources.md](3-spain/sources.md) | every reference: what, who, when, where, what I took, what I did **not** see |
+| [ch3-graybox.json](ch3-graybox.json) | the gray box as boxes, spots and pieces, for the engine |
+| [CREDITS.md](CREDITS.md) | the lines that must stand in the credits, and what comes from the map |
 | [others.md](others.md) | the other five chapters: half a page and a mood drawing each |
 
 **Marks:** **K** known (a document, or the thing stands) · **L** likely (how such places were) · **O** ours (made up for the story). If a mark is missing, take it as O.

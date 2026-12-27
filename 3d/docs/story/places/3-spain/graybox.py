@@ -162,7 +162,7 @@ k = Mesh("oro_halfdoor"); k.box(-1.08 - .85, 3.4, .06, .85, 2.9, 3.85, WOOD); k.
 for f in P["furniture"]:
     if f["h"] == 0 or f["id"] == "stairs": continue
     k = Mesh("oro_" + f["id"]); b = 0 if f["fl"] == 0 else 2.85; m = dict(bed=ROOF, hearth=DARK, hides=ROOF).get(f["id"], WOOD)
-    if f["id"] == "lasts": [k.box(f["x"], f["z"] - 1.15 + i * .26, .2, .1, .9 + r * .42, 1.06 + r * .42, m) for i in range(10) for r in range(3)]
+    if f["id"] == "tools": k.box(f["x"], f["z"], .06, f["d"], .95, 1.6, m)
     elif f["id"] in ("table", "bench"): k.box(f["x"], f["z"], f["w"], f["d"], f["h"] - .06, f["h"], m); [k.box(f["x"] + sx * (f["w"] / 2 - .12), f["z"], .08, f["d"] * .8, 0, f["h"] - .06, m) for sx in (-1, 1)]; k.v = [(a, b_, c + b) for a, b_, c in k.v]
     elif f["id"] == "shelf": k.box(f["x"], f["z"], f["w"], f["d"], b + 1.2, b + 1.25, m); [cyl(k, f["x"], f["z"] - .44 + i * .22, .085, b + 1.25, b + 1.33, ROOF, 8) for i in range(5)]
     elif f["id"] == "pegs": k.box(f["x"], f["z"], .16, .5, b + .55, b + 1.7, DARK)

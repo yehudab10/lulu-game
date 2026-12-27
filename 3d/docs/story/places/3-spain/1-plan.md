@@ -10,7 +10,7 @@
 |---|---|---|
 | The main street, east to west along the inside of the south wall | K | Called the main street then, *Judería Vieja* today. About 290 m from the first gate to San Andrés; **ours is 160**. Bends kept |
 | The arch at its east end, two leaves, shut at night | K | Beside the old great synagogue, by 1492 a church for some 75 years. We stop short of that church |
-| The other gates | L | Seven or eight of its own, sources disagree. We show **three**: east, north (always shut in our story) and Gil's in the west |
+| The other gates | L | Seven or eight of its own, sources disagree. We show **four**: east, north (always shut in our story), Gil's in the west, and a small one across the lane, shut for good, so that nobody gets around Gil |
 | **Gil's gate**, standing before the town gate of San Andrés | L | That both existed: K. That one stood exactly here: ours |
 | The gate of San Andrés, a square and a round tower | K | It stands. **What one sees today is mostly rebuilding of about 1500**, so keep ours plainer: rough stone, a round arch, no ornament |
 | The town wall | K | Usual figure 9 m high, 2.5 m thick (from popular sources only). High outside, **low inside**: about 2.7 m above the lane, plus the teeth. Houses really were built against it |
@@ -54,7 +54,7 @@ So three pieces, never all at once: **the quarter · the hill · the road and th
 ## Lost and found
 
 - The main street bends every 20 to 30 m, so one never sees more than the next corner. The ground falls to the west: downhill is always toward home.
-- Two ways run side by side, the street and the lane under the wall, joined four times: the postern lane, the covered passage, the steps, Gil's gate. Whoever turns wrong comes out somewhere she knows.
+- Two ways run side by side, the street and the lane under the wall, joined three times: the postern lane, the covered passage, the steps (and through Oro's own house). Whoever turns wrong comes out somewhere she knows.
 - One blind alley (three doors, washing) for losing Luna in.
 - Three marks that can be heard or smelled from around a corner: the forge, the oven, the tanneries when the wind is south.
 - **Views on purpose** (red on the plan): out of the postern the whole valley opens at once; from the square straight to the synagogue's round window; at the end of the climb San Martín's arcade; from Oro's window the field.
@@ -74,6 +74,14 @@ The path goes **around** the graves, never between them, and the field is closed
 
 ## For the engine
 
-`graybox.glb` in `3d/assets/story/spain/`: 98 nodes with the ids from the table, 14,000 triangles, no textures. x east, z south, y up. Oro's house is a parent node `oro` with `oro_walls0`, `oro_walls1`, `oro_floor1`, `oro_roof`, `oro_landing`, … under it, so the roof or the upper floor can be hidden. Ground heights every 5 m are in `plan.json › ground`.
+**[`../ch3-graybox.json`](../ch3-graybox.json)** is the gray box in the form the engine asked for: 400 boxes (id, kind, x, z, w, d, h, turn, piece, foot height), named spots with facing and scene, the ways, and the pieces with what comes next. It has the three small sets too (Sol's kitchen, road, border), each with its own zero.
 
-⚠️ `scripts/copy-web.js` copies all of `3d/assets` into the iPhone app. **`3d/assets/story/` needs an exclude there before anything of ours lands on main**, or the brief's "website only" is broken.
+`blocks.py` makes it **and walks it**: somebody 0.7 m wide reaches every spot in the town and on the hill; nobody gets out of the world; with the gates locked at night the quarter is shut; on July 31 one gets out through both gates.
+
+**The ground isn't flat.** The street falls 8 m from the east gate to Gil's, and the stream lies 17 m below the lane. Flat ground would lose the view from the window (scenes 2, 5, 8). Every box has its foot height; the ground itself is in `plan.json › ground`, every 5 m. Sol's kitchen, the road and the border are flat.
+
+**Where the real measures don't fit the camera:** the covered passage is 2.2 m wide and the blind alley 2.0 m: fine. The postern is 1.5 m, but shut. Oro's room is 4.8 x 7.1 m under 2.5 m: the camera has to stand in a corner, or the roof (`oro_roof`) is hidden.
+
+`graybox.glb` in `3d/assets/story/spain/` is the same as a model with roofs and stairs, about 14,000 triangles, no textures; Oro's house is a parent node `oro` with its walls, floors and roof under it.
+
+⚠️ `3d/assets/story/` must be kept out of the iPhone app (`scripts/copy-web.js`); the engine session has taken that on.

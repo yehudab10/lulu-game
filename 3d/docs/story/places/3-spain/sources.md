@@ -7,7 +7,7 @@ Nothing here is copied into the repo. The drawings are ours.
 
 | What | Who, when | What I took |
 |---|---|---|
-| [Street map of Segovia](https://www.openstreetmap.org/#map=17/40.9490/-4.1260) (measured) | © OpenStreetMap contributors, ODbL, today | bends of the streets, line of the wall and its towers, stream, bridge, cemetery. Ours is redrawn and pulled together, not copied. **If the plan is ever shown to players, keep the credit** |
+| [Street map of Segovia](https://www.openstreetmap.org/#map=17/40.9490/-4.1260) (measured) | © OpenStreetMap contributors, ODbL, today | bends of the streets, line of the wall and its towers, stream, bridge, cemetery. Ours is redrawn and pulled together, not copied. **The credit line belongs in the story's credits:** [CREDITS.md](../CREDITS.md) |
 | Ground heights, tile N40W005 (measured) | SRTM (NASA/USGS), via AWS Terrain Tiles | wall about 25 to 30 m above the stream; the far slope climbing again to the town's height |
 | The border by Fuentes de Oñoro (measured) | OpenStreetMap | the border line runs along the river Turones / Tourões |
 | Views of Segovia, 1562 | Anton van den Wyngaerde | **not seen.** The oldest true picture of the town. [Article with a reconstruction](https://oa.upm.es/83964/) (EGA 29, 2024), also not opened to me. **Worth getting: it's the one thing that could correct our skyline** |

@@ -1,15 +1,18 @@
 # What an old phone can carry
 
-**A proposal, not yet agreed with the engine session** (its branch had no document when this was written). For the weakest phone the game still runs on, LOW graphics, one of our three pieces loaded.
+**The engine's limits** (its message of 27 December; its own estimate, nobody has measured it on a phone), and what the place plans to use, so that people and surprises have room:
 
-| | Quarter | Hill | Road / border | What the game does now (LOW, `gfx-perf.md`) |
-|---|--:|--:|--:|---|
-| Triangles in view, all | 110,000 | 90,000 | 80,000 | on foot 185,000, a room 53,000 |
-| … of that, place | 45,000 | 35,000 | 20,000 | |
-| … people | 65,000 | 55,000 | 60,000 | |
-| Draw calls | 90 | 70 | 60 | on foot 263, a room 167 |
-| Texture memory on the card | 32 MB | 24 MB | 20 MB | |
-| Download for the piece | 3 MB | 2 MB | 1.5 MB | |
+| On LOW, one piece loaded | The engine's limit | Quarter | Hill | Road / border |
+|---|--:|--:|--:|--:|
+| Triangles in one picture, all | 150,000 | 110,000 | 90,000 | 80,000 |
+| … place alone | 90,000 | 45,000 | 35,000 | 20,000 |
+| Draw calls, all | 120 | 90 | 70 | 60 |
+| … place alone | 60 | 25 | 20 | 15 |
+| Textures on the card, places | 45 MB (of 90) | 32 | 24 | 20 |
+| Shapes in memory | 30 MB, whole chapter | | | |
+| Download | first piece 4 MB, all 15 MB | 3 | 2 | 1.5 |
+
+For comparison, the open world today on LOW (`gfx-perf.md`): on foot 185,000 triangles and 263 draws, a room 53,000 and 167.
 
 **Where it comes from**
 

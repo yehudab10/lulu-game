@@ -2,6 +2,12 @@
 
 A first idea of each place, so that the script knows what it can lean on. **No research has been done for these yet.** What stands here is from the facts files, the outlines, and general knowledge (marked *memory*). Nothing may be built from it before it has its own sources.
 
+## What comes home with her
+
+![five pieces](keep.svg)
+
+One piece a chapter that can be worn or kept long afterward (the owner's wish), each described where it belongs, Segovia's in [3-people.md](3-spain/3-people.md). None from Europe, nothing holy, no mark, nothing from somebody who was killed: **so each should be in the hands of the one who lived when the chapter ends.** The script decides that, not the drawing.
+
 ## 1 · Egypt, the row
 
 ![Egypt](mood-1-egypt.svg)
@@ -13,6 +19,8 @@ A first idea of each place, so that the script knows what it can lean on. **No r
 **Colors:** mud `#64534A`, straw `#C9A85C`, night `#1B2136`, lamp `#E8A24E`. **Sound:** a lamb in a house; a drill in stone; then nothing; one voice.
 
 **Don't:** pyramids, columns, painted eyes, chains. The mark on the doorposts and whether the camera may see it: for the rabbi. **To find first:** clothes and tools of poor people, not of tombs.
+
+**One piece that lasts:** Atara's sash. Undyed linen, a hand wide, fringed, two thin blue lines along one edge; goes around the waist or the hair *(memory: such linen survives from Egypt; look before drawing)*.
 
 ## 2 · Jerusalem, 70
 
@@ -26,6 +34,8 @@ A first idea of each place, so that the script knows what it can lean on. **No r
 
 **Don't:** the Temple as a view or its burning as a picture. One sees smoke, and people looking in one direction. **To find first:** the "Burnt House" and the houses beside it (N. Avigad): the real rooms.
 
+**One piece that lasts:** Shappira's clasp. A bronze bow brooch as long as a thumb, plain, a spring and a pin, greenish in the grooves; it held a cloak and holds a scarf *(memory: a common kind all over that world)*.
+
 ## 4 · Kishinev, 1903
 
 ![Kishinev](mood-4-kishinev.svg)
@@ -38,19 +48,23 @@ A first idea of each place, so that the script knows what it can lean on. **No r
 
 **Don't:** thatched huts and fiddles. It's a modern town with shops and photographers. Feathers, broken glass, an empty chair: enough. **To find first:** a street map of 1903, photographs taken the week after (choose with care).
 
+**One piece that lasts:** Golda's kerchief. Fine wool, black ground, big red and pink roses with green leaves, a knotted fringe; and since she sells buttons, one of mother-of-pearl sewn to a corner *(memory)*.
+
 ## 5 · Antwerp, before
 
 ![Antwerp](mood-5-antwerp.svg)
 
 *The brief's extra lines: one ordinary room and one street, before. No more than this.*
 
-**The place:** a stairwell in a brick house in the streets behind the station, and the kitchen on the second floor: stove, sewing machine by the window, a line with a half-finished coat, a shelf of glasses. Below, a narrow street with a bakery, a bicycle, a tram bell around the corner. **Size:** 14 steps, a landing, one room 4 x 4 m, 40 m of street.
+**The place:** a stairwell in a brick house in the streets behind the station, and the kitchen on the second floor: stove, sewing machine by the window with her at it (the coat she's sewing is always under her hands, never on a hanger), a shelf of glasses. Below, a narrow street with a bakery, a bicycle, a tram bell around the corner. **Size:** 14 steps, a landing, one room 4 x 4 m, 40 m of street.
 
 **Light:** a skylight over the stairs; mornings, gray and soft, sometimes ten minutes of sun on the third step.
 
-**Colors:** green oil paint to the shoulder `#6F8377`, cream above `#B9B39D`, worn wood `#8B6A4C`, small brown shoes. Nothing gets darker as the months go by. **The place stays exactly the same; there are fewer names by the bells.**
+**Colors:** green oil paint to the shoulder `#6F8377`, cream above `#B9B39D`, worn wood `#8B6A4C`, a milk bottle on the mat. Nothing gets darker as the months go by. **The place stays exactly the same; there are fewer names by the bells.**
 
-**Don't:** flags, uniforms close up, posters, searchlights, black and white, rain for effect. **To find first:** nothing, until the owner has said yes.
+**Don't:** a shoe, a coat, a bag or hair without the person (brief, rule 8): on a foot or in a hand, or not in the picture. No flags, uniforms close up, posters, searchlights, black and white, rain for effect. **To find first:** nothing, until the owner has said yes.
+
+**No piece that lasts from here:** nothing from this chapter is ever a present (brief).
 
 ## 6 · Brooklyn, after
 
@@ -63,3 +77,5 @@ A first idea of each place, so that the script knows what it can lean on. **No r
 **Colors:** pale green wall `#C6C9A6`, enamel white `#EEEBE0`, oilcloth, shade `#E6D9AC`. The first warm chapter. **Sound:** the fridge, a radio in English next door, spoons. What one hears is that somebody has stopped talking.
 
 **Don't:** sepia, candlesticks as a symbol, photographs that explain everything. One photograph, turned to the wall or not, is plenty. **To find first:** ask in the owner's own neighborhood; nobody's names here.
+
+**One piece that lasts:** Sheindel's coat, the first one she bought herself: short, wide, tomato red wool, three buttons as big as cookies, lining of printed silk *(memory of the fashion of about 1950)*. It's the one Lulu would have worn anyway.

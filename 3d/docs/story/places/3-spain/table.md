@@ -1,6 +1,6 @@
 # The gray-box table (made by `plan.py`; don't edit)
 
-Metres. x east, z south, y up; Oro's house stands at x -53, z -14. `rot`: degrees around y, 0 = the front looks south (+z), 90 = east. K known, L likely, O ours. The same in `plan.json`, with the ground's heights every 5 m.
+Metres. x east, z south, y up; Oro's house stands at x -53, z -14. `rot`: degrees around y, 0 = the front looks south (+z), 90 = east. K known, L likely, O ours. **From OpenStreetMap** (shape only, pulled together by hand; see [CREDITS.md](../CREDITS.md)): the ways marked OSM below, the line of the town wall with its towers, the stream, and where the gates, the bridge and the burial field lie to each other. Every size and every house is ours. The same in `plan.json`, with the ground's heights every 5 m.
 
 | id | what | x | z | y | wide x deep | eaves | floors | front looks | rot | mark |
 |---|---|--:|--:|--:|---|--:|--:|---|--:|---|
@@ -52,22 +52,23 @@ Metres. x east, z south, y up; Oro's house stands at x -53, z -14. `rot`: degree
 | `gateN` | North gate, to the Almuzara | -23 | -41 | 4.0 | 5.0 | 2.4 x 3.2 | 0 | L |
 | `gateW` | GIL'S GATE, the west gate before San Andrés | -70.4 | -23.9 | 4.6 | 5.0 | 2.7 x 3.3 | 54 | L |
 | `postern` | The Jews' Postern (today del Sol) | 38 | 24 | 4.2 | 6.0 | 1.5 x 2.5 | 0 | K |
-| `andres` | The gate of San Andrés: arch between a square and a round tower | -85 | -23.5 | 9.5 | 11 | 3.4 x 5.0 | 41 | K |
+| `andres` | The gate of San Andrés: arch between a square and a round tower | -85 | -23.5 | 9.5 | 11 | 3.4 x 5.0 | -41 | K |
+| `gateL` | The lane's own small gate, shut for good since May | -69.5 | -13.1 | 3.6 | 3.6 | 1.8 x 2.5 | 42 | L |
 
-| way | what | length | wide | mark |
-|---|---|--:|--:|---|
-| `street` | La calle mayor (today Judería Vieja) | 159 m | 3.8 m | K |
-| `lane` | The lane under the wall | 135 m | 2.6 m | L |
-| `sol` | The lane to the Jews' Postern (today del Sol) | 36 m | 2.6 m | K |
-| `passage` | The covered passage | 28 m | 2.2 m | O |
-| `steps` | The steps | 24 m | 2.4 m | O |
-| `almuzara` | The street to the Almuzara, shut at the north gate | 26 m | 3.0 m | K |
-| `culdesac` | The blind alley | 17 m | 2.0 m | L |
-| `uphill` | Up to San Martín, outside the quarter | 61 m | 5.0 m | K |
-| `road` | The road down (la Hontanilla) and out | 169 m | 3.4 m | K |
-| `fieldpath` | The path up the field | 60 m | 1.6 m | L |
-| `bank` | Along the stream to clean water, above the tanneries | 74 m | 1.6 m | O |
-| `stones` | The short way down, and stepping stones | 32 m | 1.4 m | O |
+| way | what | length | wide | mark | shape from |
+|---|---|--:|--:|---|---|
+| `street` | La calle mayor (today Judería Vieja) | 159 m | 3.8 m | K | OSM |
+| `lane` | The lane under the wall | 135 m | 2.6 m | L | OSM |
+| `sol` | The lane to the Jews' Postern (today del Sol) | 36 m | 2.6 m | K | OSM |
+| `passage` | The covered passage | 28 m | 2.2 m | O | ours |
+| `steps` | The steps | 24 m | 2.4 m | O | ours |
+| `almuzara` | The street to the Almuzara, shut at the north gate | 26 m | 3.0 m | K | OSM |
+| `culdesac` | The blind alley | 17 m | 2.0 m | L | ours |
+| `uphill` | Up to San Martín, outside the quarter | 61 m | 5.0 m | K | ours |
+| `road` | The road down (la Hontanilla) and out | 169 m | 3.4 m | K | OSM |
+| `fieldpath` | The path up the field | 60 m | 1.6 m | L | ours |
+| `bank` | Along the stream to clean water, above the tanneries | 74 m | 1.6 m | O | ours |
+| `stones` | The short way down, and stepping stones | 32 m | 1.4 m | O | ours |
 
 | thing | what | x | z | size | mark |
 |---|---|--:|--:|---|---|
