@@ -57,7 +57,7 @@ He takes three steps. One of the straps breaks. It's thirty years old.
 
 At first light, at the edge of the fields. No sea, no army behind them. Somebody turns around and looks at the houses, and it's hard to believe, but one can miss them. The little one puts the stone on a stick for the first time. *Tk, t-tk.*
 
-The sound gets thinner. In the kitchen in Midwood it falls over. By the door there's an old straw basket, and Ima, at eleven at night, has her shoes on.
+The sound gets thinner. In the kitchen in Midwood it falls over. On the counter there's a wooden bowl with a cloth over it, and Ima, at eleven at night, has her shoes on.
 
 ## What the rest of the story gets from here
 
