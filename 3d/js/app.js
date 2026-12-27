@@ -19,13 +19,13 @@ import { skipInput, skipping, skipBefore, skipAfter, FF_DT, FF_STEPS } from "./c
 import { pause, applyUiSettings, openMenuItem, revealMenuItem, titleLabels, openView, titleView } from "./core/screens.js";
 import { resetRun, startRun, endRun, damage, addCoins, KO } from "./core/driving.js";
 import { applyTvMode, detectPlatform } from "./core/platform.js";
-import { gfx, resolveTier, adaptFrame } from "./core/quality.js";
+import { gfx, TIERS, resolveTier, adaptFrame } from "./core/quality.js";
 import { updateLods, LOD, installShadowProxies } from "./lod.js";
 import { installOneDraw } from "./core/onedraw.js";
 import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
-import { installWarm, warmPass, mayDraw, warmShadows, shadersIn, holdPicture, pictureHeld, warmStats } from "./core/warm.js";
+import { installWarm, warmPass, mayDraw, warmShadows, shadersIn, holdPicture, pictureHeld, warmStats, nextLevelReady } from "./core/warm.js";
 import { installCull } from "./core/instcull.js";
 import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
@@ -540,16 +540,27 @@ function updateHud(dt) {
 // one — on an iPhone that is a white flash, every time AUTO slid the resolution.
 let gfxPending = null;
 function adaptQuality(intervalMs, workMs) {
-    if (ctx.skipping) return;
+    if (ctx.skipping || gfxPending === "tier") return;          // (a step is on its way: nothing more is asked for until it's taken)
     const r = adaptFrame(intervalMs, workMs);
     if (r) gfxPending = r === "tier" || gfxPending === "tier" ? "tier" : "res";
 }
 function applyGfxPending() {
     const r = gfxPending;
     if (!r || pictureHeld()) return;          // (a new size empties the canvas, and while the last picture is held nothing draws it again: plain sky blue under a race's countdown)
+    if (r === "tier" && !nextLevelReady(renderer, [ctx.scene, ctx.view && ctx.view.scene], underNext)) return;      // (its shaders first, a few a frame: core/warm.js › 4)
     gfxPending = null;
     if (r === "res") { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); resize(); }
-    else applySettings();
+    else { applySettings(); if (asCanvas) { asCanvas.dispose(); asCanvas = null; } }
+}
+/** Run fn as if the level AUTO is stepping down to were on already: drawn the way the canvas is (below HIGH there is no bloom in between), shadows and the
+ *  headlight as it has them. Into a tiny picture of its own that three takes for the canvas (its "XR" target): the canvas itself is never touched. */
+let asCanvas = null;
+function underNext(fn) {
+    const T = TIERS[gfx.demoted] || gfx.T, S = renderer.shadowMap, was = S.enabled, auto = S.autoUpdate, rt = renderer.getRenderTarget(), lamp = ctx.lights.spot, lit = lamp && lamp.visible;
+    if (!asCanvas) { asCanvas = new THREE.WebGLRenderTarget(4, 4, { samples: 4, depthBuffer: true, colorSpace: THREE.SRGBColorSpace, internalFormat: "RGBA8" }); asCanvas.isXRRenderTarget = true; }
+    S.enabled = T.shadows; S.autoUpdate = false; if (lamp && !T.spot) lamp.visible = false;
+    renderer.setRenderTarget(asCanvas);
+    try { fn(); } finally { renderer.setRenderTarget(rt); S.enabled = was; S.autoUpdate = auto; if (lamp) lamp.visible = lit; }
 }
 /** Tests: AUTO asked for a change ("res" / "tier") — it lands at the top of the next frame. */
 ctx.gfxDebug = { queue(r) { gfxPending = r; return true; }, get pending() { return gfxPending; } };

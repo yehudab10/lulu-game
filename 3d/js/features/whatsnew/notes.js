@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-27 ──
     { id: "say-something", date: "2026-12-27", kind: "big", emoji: "🎙️", title: "Talk to your friends", web: true,
       text: "In a group? Tap the microphone and talk. Tap again to mute. Only your group hears you, and nothing starts before you tap." },
+    { id: "first-drive", date: "2026-12-27", kind: "small", emoji: "🛣️", title: "A smoother first drive",
+      text: "The game used to freeze for a few seconds, two or three times, soon after you got in the car. Not anymore." },
     { id: "solid-posts", date: "2026-12-27", kind: "small", emoji: "🚏", title: "Lamp posts are solid now",
       text: "Benches and garbage cans too. Walk around them, or hop. And the camera stays with her beside a house instead of going behind it." },
     { id: "lobby-goes", date: "2026-12-27", kind: "small", emoji: "👯", title: "Nobody waits in the lobby",
