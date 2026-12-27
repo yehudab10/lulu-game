@@ -12,8 +12,8 @@ import { SHADY } from "../ways/crook-lines.js";
 import { WAY } from "./there-data.js";
 import { MW, cheese } from "./ways.js";
 
-/** Behind the hangar, its face to the back lot (the site's metres). */
-export const AT = { x: -58, z: -17, h: Math.PI };
+/** Behind the hangar, out in the sun (the site's metres). */
+export const AT = { x: -56, z: -31, h: 0 };
 export const LINE = {
     how: { touch: "Keep your face away from the pencil. Swipe: ↑ ← → ↓", key: "Keep your face away from the pencil: ↑ ← → ↓" }, label: "CHEESE", to: "MOON. THIS SIDE UP. MOSTLY.",
     open: ["Cheese, I check with a pencil. My father checked with a pencil.", "To the moon they send cheese. It's MADE of… never mind. I check."],
@@ -37,9 +37,9 @@ export function crate(o = {}) {
             const sh = new THREE.Shape(); sh.moveTo(-0.56, 0.08); sh.lineTo(0.56, 0.08); sh.lineTo(0.56, 1.42); sh.lineTo(-0.56, 1.42); for (const x of COL) for (const y of ROW) { const h = new THREE.Path(); h.absarc(x, y, R, 0, Math.PI * 2, true); sh.holes.push(h); } const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 20 }), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: Y, roughness: 0.75 })); m.position.z = 0.385; m.castShadow = m.receiveShadow = true; m.userData.own = true; m.name = "CheeseFront"; S.add(m);
             const sign = board(1.02, 0.17, 512, (c, w, h) => { c.fillStyle = PAINT.tomato; c.fillRect(0, 0, w, h); c.fillStyle = PAINT.cream; c.textAlign = "center"; c.textBaseline = "middle"; c.font = font(h * 0.86, 800); c.fillText(LINE.label, w / 2, h * 0.55, w * 0.9); }); sign.userData.flat = PAINT.tomato; sign.position.set(0, 1.29, 0.434); S.add(sign); const to = board(0.9, 0.085, 512, (c, w, h) => { c.fillStyle = Y; c.fillRect(0, 0, w, h); c.fillStyle = "#6B4417"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = font(h * 0.7, 700); c.fillText(LINE.to, w / 2, h * 0.55, w * 0.98); }); to.userData.flat = Y; to.position.set(0, 0.165, 0.434); S.add(to);
             S.face = face(); S.add(S.face.g); S.pen = S.thing(k => { k.cyl(0.016, 0.016, 0.6, PAINT.mustard, 0, 0, 0.42, { rx: Math.PI / 2 }, 6); k.cyl(0.004, 0.016, 0.07, "#F1DDB8", 0, 0, 0.085, { rx: -Math.PI / 2 }, 8); k.ball(0.007, PAINT.ink, 0, 0, 0.05, {}, 6); k.cyl(0.0175, 0.0175, 0.05, PAINT.steel, 0, 0, 0.73, { rx: Math.PI / 2 }, 8); k.ball(0.019, "#F28CA8", 0, 0, 0.765, {}, 8); }, "SpaceHeld");
-            S.z = S.person("zanvil", { x: 1.0, z: 0.95, h: -2.2 }); S.z.sayY = 2.02; S.hidden = true; S.her = { x: 0, z: -0.1, y: 0, h: 0, opts: {} };
+            S.z = S.person("zanvil", { x: 1.0, z: 0.9, h: -1.95 }); S.z.sayY = 2.02; S.hidden = true; S.her = { x: 0, z: -0.1, y: 0, h: 0, opts: {} };
         },
-        start(S) { S.c = 0; S.r = 1; S.fx = COL[0]; S.fy = ROW[1]; S.n = -1; S.hits = 0; S.ow = 0; S.ph = "wait"; S.pt = -1.4; S.tip = new THREE.Vector3(0.4, 0.8, 0.95); S.aim = [1, 1]; S.z.say(LINE.open, 3); S.blink = 2; S.jab = 0; },
+        start(S) { S.c = 0; S.r = 1; S.fx = COL[0]; S.fy = ROW[1]; S.n = -1; S.hits = 0; S.ow = 0; S.ph = "wait"; S.pt = -1.4; S.tip = new THREE.Vector3(0.4, 0.8, 0.95); S.aim = [1, 1]; S.z.say(LINE.open, 3); S.blink = 2; S.jab = 0; S.hv = new THREE.Vector3(); },
         next(S) { S.n++; S.ph = "aim"; S.pt = 0; S.D = mix(1.55, 0.85, S.n / (N - 1)); S.aim = Math.random() < 0.62 ? [S.c, S.r] : [Math.floor(rnd(0, 2)), Math.floor(rnd(0, 3))]; S.fake = S.n >= 4 && S.n % 2 === 0 ? 1 : 0; S.bd = null; },
         step(S, dt, I) {
             S.tell(S.fin ? "" : LINE.how); S.pt += dt; if (S.fin) return;
@@ -57,12 +57,12 @@ export function crate(o = {}) {
         late(S, dt) {
             const k = 1 - Math.exp(-15 * dt); S.fx += (COL[S.c] - S.fx) * k; S.fy += (ROW[S.r] - S.fy) * k; const sq = S.ouch != null && S.t - S.ouch < 0.9; S.jab *= Math.exp(-7 * dt); S.face.g.position.set(S.fx + (sq ? Math.sin(S.t * 46) * 0.006 : 0), S.fy, 0.3 - S.jab * 0.09); if ((S.blink -= dt) < -0.12) S.blink = rnd(1.6, 3.6); S.face.look((S.tip.x - S.fx) * 3, (S.tip.y - S.fy) * 3, sq || S.blink < 0);
             const ax = COL[S.aim[0]], ay = ROW[S.aim[1]], w = S.ph === "aim" ? clamp(S.pt / S.D, 0, 1) : 0, tx = S.fin ? 0.62 : ax + Math.sin(S.t * 17) * 0.012 * w, ty = S.fin ? 1.2 : ay + Math.cos(S.t * 13) * 0.012 * w, tz = S.fin ? 1.0 : S.ph === "poke" ? mix(0.62, Z - 0.1, ease(S.pt / 0.09)) : S.ph === "aim" ? mix(0.78, 0.6, ease(w * 2)) + (w > 0.8 ? (w - 0.8) * 0.5 : 0) : 0.8;
-            S.tip.x = toward(S.tip.x, tx, dt, 13); S.tip.y = toward(S.tip.y, ty, dt, 13); S.tip.z = S.ph === "poke" ? tz : toward(S.tip.z, tz, dt, 14); const dx = 0.62, dy = 0.2, dz = 0.6, l = Math.hypot(dx, dy, dz); S.pen.position.copy(S.tip); S.pen.rotation.set(-Math.asin(dy / l), Math.atan2(dx, dz), 0, "YXZ"); S.pen.position.addScaledVector(S.v || (S.v = new THREE.Vector3(dx / l, dy / l, dz / l)), -0.045);
-            S.z.at.x = toward(S.z.at.x, 1.0 + S.tip.x * 0.35, dt, 5); const hw = S.w(S.tip.x + dx / l * 0.62, S.tip.y + dy / l * 0.62, S.tip.z + dz / l * 0.62, S.hv || (S.hv = new THREE.Vector3())); S.z.p.hand = { x: hw.x, y: hw.y, z: hw.z, w: 1, lean: 0.12 }; const lv = S.lv || (S.lv = new THREE.Vector3()); S.G.localToWorld(lv.copy(S.tip)); S.z.p.lookAt(lv.x, lv.z, 0.6);
+            S.tip.x = toward(S.tip.x, tx, dt, 13); S.tip.y = toward(S.tip.y, ty, dt, 13); S.tip.z = S.ph === "poke" ? tz : toward(S.tip.z, tz, dt, 14); const dx = 0.58, dy = 0.5, dz = 0.52, l = Math.hypot(dx, dy, dz); S.pen.position.copy(S.tip); S.pen.rotation.set(-Math.asin(dy / l), Math.atan2(dx, dz), 0, "YXZ"); S.pen.position.addScaledVector(S.v || (S.v = new THREE.Vector3(dx / l, dy / l, dz / l)), -0.045);
+            S.z.at.x = toward(S.z.at.x, 0.84 + S.tip.x * 0.85, dt, 6); const hw = S.w(S.tip.x + dx / l * 0.62, S.tip.y + dy / l * 0.62, S.tip.z + dz / l * 0.62, S.hv || (S.hv = new THREE.Vector3())); S.z.p.hand = { x: hw.x, y: hw.y, z: hw.z, w: 1, lean: S.tip.y < 0.6 ? 0.4 : 0.15 }; const lv = S.lv || (S.lv = new THREE.Vector3()); S.G.localToWorld(lv.copy(S.tip)); S.z.p.lookAt(lv.x, lv.z, 0.6);
         },
-        cam(S, up) { const c = Math.sin(S.t * 0.35) * 0.02; return up ? { from: [0.12 + c, 1.45, 4.5], look: [0.3, 1.02, 0], fov: 48, rate: 4 } : { from: [0.1 + c, 1.3, 3.5], look: [0.28, 0.98, 0], fov: 42, rate: 4 }; },
+        cam(S, up) { const c = Math.sin(S.t * 0.35) * 0.02; return up ? { from: [0.22 + c, 1.4, 5.1], look: [0.3, 0.84, 0], fov: 48, rate: 4 } : { from: [0.1 + c, 1.3, 3.5], look: [0.28, 0.98, 0], fov: 42, rate: 4 }; },
         bot(S, I, q) { I.bot = null; if (S.ph !== "aim" || S.pt < 0.3) return; if (S.bd == null) S.bd = Math.random() < 0.08 + q * 0.94; if (S.bd && S.c === S.aim[0] && S.r === S.aim[1]) I.bot = S.c ? 1 : 2; },
-        end(S) { S.hidden = false; },
+        end(S) { S.hidden = false; const w = S.w(-0.1, 0, 1.2, S.hv); S.F.pos.x = w.x; S.F.pos.z = w.z; S.me.obj.position.set(w.x, 0.02, w.z); },
     });
 }
 /** The whole of it: in, past the pencil, and up; or out, and running. */

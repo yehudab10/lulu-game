@@ -84,6 +84,7 @@ import { ownRows, ownMixed } from "./earnown-rows.mjs";
 import * as INS from "../3d/js/features/insure/rules.js";
 import * as SPD from "../3d/js/features/space/ways/ways-data.js";
 import * as SPR from "../3d/js/features/space/ways/rules.js";
+import * as MOON from "../3d/js/features/space/moon/there-data.js";
 
 const require = createRequire(import.meta.url);
 
@@ -536,6 +537,10 @@ export async function bench({ keep = E.SLOPE.keep, floor = E.SLOPE.floor, dayHou
         curves.push({ name: "space › things sewn into the suit, 1…9 (all of them through)", tot: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => SPR.parcels(n)) });
         curves.push({ name: "space › one more crew flight a day, 1…8 (captain, well)", tot: cum([1, 2, 3, 4, 5, 6, 7, 8].map((n, i, a) => CR.capPay(SPR.flightPay(5, 1), SPR.flightPay(5, 1) * i, CD.CAREER_DAY, CR.roleMult(i)))) });
         { const T = SPR.three({ runs: 800 }); three({ group: "space", job: "a stranger's suit, things sewn in", size: "evening", mins: SPD.MINS.crook, days: 1 / 2, clean: T.clean, once: T.once, careful: T.careful.per, careless: T.careless.per, reckless: T.greedy.per, bust: `the things gone, Zanvil, a charge, about ${SPD.CROOK.fine} all in all`, src: "sim:space/ways/rules.simulate" }); }
+        // 🌙 the moon (features/space/moon): a captain's day out there, her own rocket with a second one on its side (a sink), and going as cheese
+        for (const w of WHO) { const g = w === "excellent" ? 1 : w === "decent" ? 0.67 : 0, len = MOON.MIN.flight * (w === "lazy" ? 1.3 : 1) + PACE.career[w], [lo, hi] = SPD.PAY[4]; row("space", "the moon, a captain's day", w, ((w === "excellent" ? hi : w === "decent" ? (lo + hi) / 2 : lo) + MOON.extra(g)) * 60 * (1 - PLAYER[w].idle) / len, 0, MOON.MIN.flight, "none; overtime thins (careers' payroll)", "import"); }
+        row("space", `the moon with her own rocket (fuel and a second one: ${MOON.FAR.toLocaleString("en-US")})`, "any", 0, MOON.FAR, MOON.MIN.flight, "a sink", "import"); curves.push({ name: "space › things that were on the moon, 1…9 (all of them through)", tot: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => MOON.moonParcels(n)) });
+        { const T = MOON.three({ runs: 800 }); three({ group: "space", job: "to the moon as cheese, things sewn in", size: "evening", mins: MOON.MIN.crook, days: 1 / 2, clean: T.clean, once: T.once, careful: T.careful.per, careless: T.careless.per, reckless: T.greedy.per, bust: `the things gone, Zanvil, a charge, about ${SPD.CROOK.fine} all in all`, src: "sim:space/moon/there-data.simulate" }); }
         ownRows(row);      // 🏚️ what she owns, worked by her own hands (roadmap 105)
         // 🧰 the side jobs + 🏆 the best mixed player (before = the careful crook's jobs weren't worth her minutes)
         const side = sideJobs();
