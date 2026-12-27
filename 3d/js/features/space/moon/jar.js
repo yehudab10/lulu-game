@@ -59,7 +59,7 @@ function carried() { const r = J.r, g = J.own.g, m = r.moon.me; if (!T.act) r.ac
 
 export function step(r, dt) {
     if (J.r !== r) return; J.t += dt; const m = r.moon.me, low = J.G.tier === "low"; if (!J.asked && J.t > 1.2) { J.asked = 1; J.next = 0; ask().catch(e => console.warn("[moon jars] look", e)); } own(); if (J.own && J.arm && !(T.act && T.act.jar)) carried();
-    const q = J.there; if (q && !q.held) { const d = Math.hypot(q.x - m.x, q.z - m.z); q.jar.d = d; _a.set(q.x, q.jar.g.position.y + HIGH * 0.92, q.z); J.glint.step(dt, _a, d, ctx.camera, calm()); if (!q.told && d < 17 && !T.act && U.quiet() && !m.air) { q.told = 1; U.talk(["L", one(JL.see)]); } } else if (J.glint) J.glint.g.visible = false;
+    const q = J.there; if (q && !q.held) { const d = Math.hypot(q.x - m.x, q.z - m.z); q.jar.d = d; _a.set(q.x, q.jar.g.position.y + HIGH * 0.92, q.z); J.glint.step(dt, _a, d, ctx.camera, calm()); if (low && T.cloth && Math.hypot(P0.x - m.x, P0.z - m.z) < 6) J.glint.g.visible = false; /* (the laid table is the most a small phone draws up there) */ if (!q.told && d < 17 && !T.act && U.quiet() && !m.air) { q.told = 1; U.talk(["L", one(JL.see)]); } } else if (J.glint) J.glint.g.visible = false;
     if (J.own) J.own.d = J.arm || (T.act && T.act.jar) ? -1 : Math.hypot(STAND.x - m.x, STAND.z - m.z);
     // (hers from other times: the nearest is drawn, or two, the others are lids somewhere in the dust)
     if (J.out.length) { for (const j of J.out) j.d = Math.hypot(j.g.position.x - m.x, j.g.position.z - m.z); J.out.sort((a, b) => a.d - b.d); J.out.forEach((j, i) => { j.g.visible = i < (J.G.tier === "high" ? 2 : 1) && j.d < 40; }); }
