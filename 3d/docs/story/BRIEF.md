@@ -54,6 +54,7 @@ It should also be good: funny where people are funny, warm, and playable with tw
 |---|---|---|
 | `ci/story-facts` | what happened, as told by historians and by Jews who were there | `3d/docs/story/facts/` |
 | `ci/story-place` | what it looked like: maps, houses, streets, light, clothes, things | `3d/docs/story/places/` |
+| `ci/story-look` | a new look for the story, as far as a phone can take it: people with real faces, light, materials (the owner, 2026-12-27: "upgrade the graphics for story mode … see how far you can take it") | `3d/js/features/story/look/`, `3d/blender/story/`, `3d/assets/story/`, `3d/docs/story/look/` |
 | `ci/story-script` | the whole arc on one page, the way in, chapter 3's script and how each scene is played | `3d/docs/story/script/` |
 | `ci/story-engine` | the menu entry, the way in and out, many maps, memory, the save, the tools a chapter is built with | `3d/js/features/story/`, `3d/docs/story/ENGINE.md` |
 
