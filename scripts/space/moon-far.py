@@ -13,7 +13,7 @@ from PIL import Image
 R = 1737.0
 FAN = dict(s0=16.0, s1=470.0, z0=64.0, w0=30.0, w1=300.0, k=150.0)
 # where the sun is, seen from s = 100 km: degrees over the ground there, degrees to the right of straight ahead
-SUN = dict(at=80.0, up=15.0, az=112.0)
+SUN = dict(at=80.0, up=15.0, az=-112.0)
 rng = np.random.default_rng(20)
 
 def fan_s(v): F = FAN; K = np.log((F['s1'] - F['s0']) / F['z0'] + 1); return F['s0'] + F['z0'] * (np.exp(v * K) - 1)
@@ -47,16 +47,16 @@ def crater(d, D, age, peak=0.0, terr=0.0):
 
 def ground(S, X, quick=False):
     """Heights over the strip, km; albedo; made in the fan's own dots."""
-    ny, nx = S.shape; H = 2.4 * noise(S, X, 1 / 150, 1, 5, 0.5) + 1.7 * noise(S, X, 1 / 34, 2, 5, 0.52) + 0.42 * noise(S, X, 1 / 8.5, 12, 4, 0.55)
+    ny, nx = S.shape; H = 2.4 * noise(S, X, 1 / 150, 1, 5, 0.5) + 1.7 * noise(S, X, 1 / 34, 2, 4, 0.5) + 0.42 * noise(S, X, 1 / 8.5, 12, 3, 0.5)
     # old mountains in a bow across the far end: what stands on the edge when Earth comes up behind it
     m = np.exp(-(((S - 318 - 0.00055 * (X + 20) ** 2) / 26) ** 2)) + 0.55 * np.exp(-(((S - 236 + 0.0009 * (X + 90) ** 2) / 14) ** 2)); rg = np.clip(0.62 + 1.9 * noise(S, X, 1 / 30, 21, 5, 0.55), 0, 1.5); H = H + 4.6 * m * rg ** 1.6; A = 0.5 + 0.55 * noise(S, X, 1 / 120, 3, 4) + 0.25 * noise(S, X, 1 / 18, 4, 4)
     # a dark old sea, far off to the left: fewer craters in it, lower, smooth
     sea = 1 / (1 + np.exp(-(noise(S, X, 1 / 150, 8, 4) * 2.6 + 0.9 * np.exp(-(((S - 205) / 60) ** 2 + ((X + 95) / 85) ** 2)) - 0.62) * 9)); H = H * (1 - 0.75 * sea) - 1.0 * sea; A = A * (1 - 0.42 * sea)
     L = []
     def add(s, x, D, age, pk=0.0, te=0.0, ray=0.0): L.append((s, x, D, age, pk, te, ray))
-    lo = 1.1 if quick else 0.5; D = lo; n = 0
+    lo = 1.1 if quick else 0.9; D = lo; n = 0
     while D < 44:
-        area = (FAN['s1'] + 60) * 2 * (FAN['w0'] + FAN['w1'] + 30); cnt = int((0.135 if D < 9 else 0.10) * area / (1.54 * D * D))
+        area = (FAN['s1'] + 60) * 2 * (FAN['w0'] + FAN['w1'] + 30); cnt = int((0.06 if D < 1.7 else 0.085 if D < 4 else 0.12 if D < 9 else 0.10) * area / (1.54 * D * D))
         for _ in range(cnt):
             d = D * 2 ** rng.random(); s = rng.uniform(-10, FAN['s1'] + 20); w = fan_w(np.array(s)) + d; x = rng.uniform(-1, 1) * (FAN['w0'] + FAN['w1'] + 30)
             if abs(x) > w: continue
@@ -82,7 +82,7 @@ def ground(S, X, quick=False):
         H[a:b, i0:i1] += crater(d, Dm, age, pk, te)
         if age < 0.30: ray[a:b, i0:i1] = np.maximum(ray[a:b, i0:i1], (0.30 - age) * 1.6 * np.exp(-np.clip(d - 0.7, 0, None) * 2.2))
         if ry: ray[a:b, i0:i1] = np.maximum(ray[a:b, i0:i1], ry * np.exp(-np.clip(d - 0.8, 0, None) * 1.3) * (0.55 + 0.45 * np.sin(an * 9 + 2 * np.sin(an * 4))))
-    H += 0.055 * noise(S, X, 1 / 5.0, 11, 4, 0.6)
+    H += 0.05 * noise(S, X, 1 / 6.0, 11, 2, 0.5)
     return H, np.clip(A + 0.55 * ray, 0.15, 1.4), sea
 
 def shade(H, S, X, A):
@@ -124,7 +124,7 @@ def main():
     nx, ny = (1024, 1024) if quick else (3072, 3072); v = np.linspace(0, 1, ny); s = fan_s(v); U = np.linspace(-1, 1, nx); S = np.repeat(s[:, None], nx, 1); X = U[None, :] * fan_w(s)[:, None]
     H, A, sea = ground(S, X, quick); I, lit, mu0 = shade(H, S, X, A); print('heights', H.min(), H.max(), 'light', I.mean(), np.percentile(I, [1, 50, 99]))
     I = np.clip(I / np.percentile(I, 99.7), 0, 1); im = Image.fromarray((np.sqrt(I) * 255).astype(np.uint8)[::-1])          # (row 0 of the picture = the far end)
-    for name, w, h, q in [('moon-far-light', 1280, 1280, 36), ('moon-far-light-1k', 768, 896, 34)]: f = os.path.join(out, name + '.webp'); im.resize((w, h), Image.LANCZOS).convert('RGB').save(f, quality=q, method=6); print(name, os.path.getsize(f))
+    for name, w, h, q in [('moon-far-light', 1088, 1152, 30), ('moon-far-light-1k', 640, 768, 26)]: f = os.path.join(out, name + '.webp'); im.resize((w, h), Image.LANCZOS).convert('RGB').save(f, quality=q, method=6); print(name, os.path.getsize(f))
     h0, h1 = float(H.min()), float(H.max()); hh = Image.fromarray(((H - h0) / (h1 - h0) * 255).astype(np.float32)[::-1], mode='F').resize((192, 256), Image.BOX); f = os.path.join(out, 'moon-far-high.webp'); Image.fromarray(np.clip(np.asarray(hh) + 0.5, 0, 255).astype(np.uint8)).convert('RGB').save(f, quality=82, method=6); print('high', os.path.getsize(f), 'km', round(h0, 3), round(h1, 3))
-    G, _ = grain(256 if quick else 512); f = os.path.join(out, 'moon-far-grain.webp'); Image.fromarray((np.sqrt(G) * 255).astype(np.uint8)).resize((256, 256), Image.LANCZOS).convert('RGB').save(f, quality=60, method=6); print('grain', os.path.getsize(f), 'mean', G.mean())
+    G, _ = grain(256 if quick else 512); f = os.path.join(out, 'moon-far-grain.webp'); Image.fromarray((np.sqrt(G) * 255).astype(np.uint8)).resize((192, 192), Image.LANCZOS).convert('RGB').save(f, quality=50, method=6); print('grain', os.path.getsize(f), 'mean', G.mean())
 main()
