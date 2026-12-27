@@ -222,6 +222,8 @@ function build(rt) {
     rt.pointLight("tubeSouth", "#fff8e8", 4, 12).position.set(-6, 2.8, 3);
     rt.pointLight("lamp", "#ffe082", 2.5, 4).position.set(-8.95, 1.3, -8.4);
 
+    // 🏓 (features/pingpong) the yard's table, inside the track
+    if (ctx.pingpong) ctx.pingpong.add(rt, { id: "yard", x: 7.3, z: 4.8, ry: -Math.PI / 2, foe: "wall", color: "#5C6F86" });
     // ── people ──
     rt.person("pinsky", "copPerson", { x: -6.0, z: -3.1, ry: 0 }, { name: "CO Pinsky", colors: CO });
     rt.person("dunst", "copPerson", { x: 0.9, z: 7.6, ry: -Math.PI / 2 }, { name: "CO Dunst", colors: CO });

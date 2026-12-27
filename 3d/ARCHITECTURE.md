@@ -1534,6 +1534,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | feds 🕴️ | line: yes · agents: solo | The state line is scenery at a lap metre (0 messages); the locals stop there for whoever they chase. Her case is hers: the agents only work when she is on her own run; near her a friend sees the parked gray car and the two of them (`showMine`, 0 messages). |
 | missing 🔎 | place: yes · story: personal | The week (who the town talks about, the step, the lookalike, the agents, what is said) comes from the world's date + the shared line clock: 0 messages. What she found out, did and is suspected of is her own save; nobody uses up anybody's. Friends see her walk him (`mp.event "mswalk"`, one line) and her visitor home for a day (room note `mh:<id>`). For two: `missing.two`, party state `x.mz` = [key, round, a small number]; the friend leaves → she goes on alone. |
 | richcrime 🐐 | personal | Community service + Lola are her own result (hours, a fine); the vest is her outfit, Lola a puppet on her update (0 messages). |
+| pingpong 🏓 | **on, together** | the last ball + the score ride on her update (`d.x.tt`; `d.tt` for strangers in a public room, who watch); a friend has the next game (› Table tennis) |
 | piano 🎹 | **on, together** | friends in the room hear every key (`d.x.pn`), one sits beside her: melody + left hand on the group's clock (› The piano) |
 | hotel 🛎️ | **on** wherever the airport is (🌍 Free Roam too); the lobby + the plane's lounge **shared rooms** (her own hotel room personal) | Built from the airport's frame (fixed data), so every friend's hotel stands on the same spot; the lobby is `SHARED.hotelLobby` ("jfk") and its people (the dates, the board's rows, the spotter) run on the world clock / the party clock (`rt.every` / `rt.moment`). Sitting is `ctx.usables` (friends see her sit). Never in Dina's mode. |
 | cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings are shared by the world plan (`ribbon.js` › `worldSpot`). The PROTESTS are the same for friends in a group in one town (one agreed topic in `x.chp`, the group's clock for where the line is, the shared sky's hours; a friend's chant / honk cheers my crowd) and their place on the loop follows the world clock for strangers online (`sync.js`); nothing pays. Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew run with friends out in the world (not in a party game) and are SEEN by friends in the same town (`x.chi`) and by strangers (`showMine` `ch_*`) — the talking, the fee and the cut are hers (`show.js`). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
@@ -8132,3 +8133,19 @@ One engine for every piano and keyboard in the world. A room says where one stan
   group's clock + 2.4 s; each screen plays the friend's half on time itself and leaves a hole where she missed.
 - **Party parity:** friends in the room hear it and join; every piano stands in a friends-only room (houses, residences) or one that isn't shared (the King
   Dovid's lobby), so strangers never meet one. Dina's mode: none (`add` returns null). Nothing pays; `piano:played { tune, stars, two, heard }`.
+
+## Table tennis (`features/pingpong/`, `ci/playable-in`)
+
+`ctx.pingpong.add(rt, { id, x, z, ry, foe, color, rest })` puts a table in a room (four meshes, one collider), somebody of `people.js` at its far end and the ✋ at the
+near one. `index.js` is all that loads with the game; `play.js` comes when she is within 4.5 m (or a friend / a stranger in the room is playing).
+
+- **`rules.js` (pure).** A ball's whole flight is worked out the moment it leaves a bat: `shot = { legs, end: "in" | "net" | "out", tc, hit }`, from nine whole numbers
+  (`shot.w`), so `fromWire()` gives the same flight on any screen. `strike()` turns aim, power, timing error and stretch into the next one, with no dice.
+  `Match` keeps serve, rally, points. `think()` is the other player: only his spread, legs, nerve and dislikes come from `people.js`.
+- **`play.js` › `Table`.** `frame()` runs every frame for a game of hers or one she watches. Bodies stand off the bat side; the arm goes to the bat through `Person.hand`.
+  The lens is `rt.camFn`; while a ball comes at her it is drawn over her back. Game time runs at 0.86.
+- **`net.js`.** `[table, side, n, first, ball, s0, s1, by, vs, match]`: the last ball + the score, on updates that go out anyway (0 messages more). Each screen hits its
+  own balls and says itself that it missed; net / out follow from the ball. A ball going to a friend is drawn a little slower, so her answer is there in time.
+  The near end keeps the match; a second friend waits for a turn; a friend gone 2.5 s = the regular is back. Strangers get the first eight fields as `d.tt`
+  (checked by `wireOk`), they watch.
+- **Party parity:** on, together. Dina's mode: none. Nothing pays; `pingpong:over { foe | pal, won, score, rally }`.

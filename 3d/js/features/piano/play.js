@@ -130,7 +130,7 @@ export async function sit(rt, P, S) {
         start() {
             for (const c of cols) c.on = false; rt.vel.set(0, 0, 0); rt.luluPose = P.stand ? {} : { sit: true }; rt.faceTo = null; duckMusic(0.02);
             K.show({ down: k => down(k), up: k => up(k), flip }); N.sit(P.id, 0); window.addEventListener("keydown", kd, true); window.addEventListener("keyup", ku, true); set(-1, "");
-            const C = new THREE.Vector3(), Lk = new THREE.Vector3();
+            const C = (rt.fadePeople(0, true), new THREE.Vector3()), Lk = new THREE.Vector3();
             rt.camFn = (r, dt, snap) => {
                 const c = r.set.camera, tall = innerHeight > innerWidth, d = cam.d * (tall ? 1 : 0.8), a = snap ? 1 : 1 - Math.exp(-dt * 3.4), off = K.solidNow() / innerHeight;
                 C.set(P.seat.x + Math.sin(cam.y) * d * 0.94, 1.15 + d * 0.34, P.seat.z + Math.cos(cam.y) * d * 0.94);

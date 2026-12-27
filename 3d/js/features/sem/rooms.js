@@ -345,6 +345,8 @@ function dormBuild(rt) {
     d.tzippy = rt.person("tzippy", "npcWoman", { x: 5.8, z: -3.2, ry: 0 }, { colors: CAST.tzippy.colors, name: CAST.tzippy.name, pose: { sit: true } });
     d.shira = rt.person("shira", "npcWoman", { x: SHIRA.x, z: SHIRA.z + 0.05, ry: Math.PI }, { colors: CAST.shira.colors, name: CAST.shira.name, pose: { sit: true } });
     d.bracha = rt.person("bracha", "npcWoman", { x: 10.0, z: -1.0, ry: -Math.PI * 0.75 }, { colors: CAST.bracha.colors, name: CAST.bracha.name });
+    // 🏓 (features/pingpong) the hall's table; nobody plays after curfew
+    if (ctx.pingpong && !late) ctx.pingpong.add(rt, { id: "dorm", x: -0.3, z: 2.85, ry: -Math.PI / 2, foe: "perel", color: "#2E7D32", rest: () => SM.shabbos() });
     d.wakeAt = { x: BUNK.x - 0.2, z: BUNK.z + 1.1, ry: Math.PI };
     // where she starts: at the front door (the street), or by her bunk (the morning)
     if (wake) { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = 0; }
