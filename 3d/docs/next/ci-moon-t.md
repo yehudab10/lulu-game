@@ -30,13 +30,14 @@ Tests: `moonlive` (one page, made-up walkers), `moonlivetwo` (two pages, the loc
 
 ## Numbers (2026-12-27, software WebGL, four busy cores)
 
-- In the square: one draw more. The little picture: 17–18 draws, 17–25 k triangles (the ground 8 k, the figure with its suit the rest), 7 / 12 / 15 times a second (LOW / MEDIUM / HIGH): 3–5 draws a frame together at 60 frames.
-- Script: 0.1–0.2 ms a frame, 1.1–1.5 ms in the frame that draws a new picture; 0.26 / 0.30 / 0.43 ms a frame on average at 60 (LOW / MEDIUM / HIGH). What the graphics chip of a real phone needs for it isn't measured.
+- In the square: one draw more. The little picture: 16–18 draws (her flag is one of them), 17 k triangles on MEDIUM, 22 k on HIGH (the ground 8 k, the figure with its suit the rest), 7 / 12 / 15 times a second (LOW / MEDIUM / HIGH): 3–5 draws a frame together at 60 frames.
+- Script: 0.1–0.2 ms a frame, 1.1–1.5 ms in the frame that draws a new picture; 0.26 / 0.30 / 0.43 ms a frame on average at 60 (LOW / MEDIUM / HIGH; measured before the real ship and the paid turns went in). What the graphics chip of a real phone needs for it isn't measured.
 - The ground takes about 0.7–1 s to make, a few thousandths of a second a frame. All of it goes when she leaves (counted: opened and closed three times, nothing stays).
-- `S.moon.tape` ≤ 1.2 KB (with a jump and the first steps: 0.5 KB).
+- `S.moon.tape` ≤ 1.2 KB (first steps, a jump, the flag and lunch: 0.9 KB).
 - The lens, all over the ground (120 walkers): never lower than her belt, never in anything, her chest hidden in < 0.1 % of the pictures.
 
 ## Left
 
 - Whoever walks past on the sidewalk doesn't look up (only who stands on the plaza): `timessq/crowd.js` would need a word for it.
+- In EARLIER she eats sitting on the bare ground: the tablecloth and the food aren't in the picture.
 - Left out on purpose: cabs that slow down, a cart with moon kugel, a shop window in Midwood.
