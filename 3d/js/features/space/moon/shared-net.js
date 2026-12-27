@@ -4,12 +4,14 @@
 //   listen()    a screen down in the city: a join that only listens → { walkers() → [{ uid, name, x, y, z, yaw, act, colors }], n, close() }
 import { ctx } from "../../../core/ctx.js";
 import { MP_URL, allowed, strangerLabel } from "../../multiplayer/net.js";
-import { Sub, roomFor } from "../../multiplayer/place.js";
+import { Sub, baseOf, roomFor } from "../../multiplayer/place.js";
 import { SKINS } from "../../../car.js";
 import { GROUND, RING, SPOT, ZONE } from "./moon-data.js";
 import { foot, wireIn } from "./shared-rules.js";
 
-const LATE = 0.3, now = () => performance.now() / 1000, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), HOME = new Set(["ladder", "down", "up"]), HEX = /^#[0-9a-fA-F]{6}$/;
+/** Seconds. (netDebug.clock: a picture that is stepped by hand) */
+export const now = () => (netDebug.clock ? netDebug.clock() : performance.now() / 1000);
+const LATE = 0.3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), HOME = new Set(["ladder", "down", "up"]), HEX = /^#[0-9a-fA-F]{6}$/;
 export const ROOM = roomFor([ZONE, 0, 0, 0]);
 const SHY = SPOT.pod.r + 1;
 
@@ -36,7 +38,7 @@ export class Walker {
         if (this.new) { this.new = false; this.x = x; this.z = z; this.yaw = yaw; this.out = act === "down" || act === "ladder"; this.home = home; }
         // another place all at once (off the ladder, back to it, a refresh): she goes there on her feet
         if (this.home !== home || Math.hypot(x - this.px, z - this.pz) > 6) { this.home = home; this.ox = this.x - x; this.oz = this.z - z; } this.px = x; this.pz = z;
-        const far = Math.hypot(this.ox, this.oz); if (far > 0) { const k = Math.max(0, 1 - Math.max(1.6, 4.4 - this.v0 || 0) * dt / far); this.ox *= k; this.oz *= k; if (far < 0.02) this.ox = this.oz = 0; }
+        const far = Math.hypot(this.ox, this.oz); if (far > 0) { const k = Math.max(0, 1 - Math.max(0.9, 3.3 - (this.v0 || 0)) * dt / far); this.ox *= k; this.oz *= k; if (far < 0.02) this.ox = this.oz = 0; }
         let X = x + this.ox, Z = z + this.oz; const l = Math.hypot(X, Z); if (l < SHY) { const q = SHY / Math.max(0.01, l); X = l < 0.01 ? SHY : X * q; Z *= q; }          // (round the ship in the middle, not through it)
         const w = (a, b) => (dt > 0 ? (a - b) / dt : 0), vx = w(X, this.x), vz = w(Z, this.z), v = Math.min(12, Math.hypot(vx, vz)); this.v += (v - this.v) * Math.min(1, dt * 8); this.v0 = Math.hypot(b.x - a.x, b.z - a.z) / Math.max(0.05, b.t - a.t);
         if (far > 0.6 && v > 0.8) yaw = Math.atan2(vx, vz); this.yaw = wrap(this.yaw + wrap(yaw - this.yaw) * Math.min(1, dt * 9)); this.x = X; this.z = Z;
@@ -59,7 +61,8 @@ function called(W, room, id, sid, un, sk) { const t = now(); if (t - W.nameAt < 
 const ALL = new Map();
 /** Everybody else on the moon, moved on by dt. → [Walker] */
 export function here(dt) {
-    const MP = ctx.mpNet && ctx.mpNet.MP, out = []; if (!MP || !MP.connected && !MP.want) { ALL.clear(); return out; }
+    const MP = ctx.mpNet && ctx.mpNet.MP, out = []; if (netDebug.fake) return netDebug.fake(dt, ALL);
+    if (!MP || !MP.connected && !MP.want) { ALL.clear(); return out; }
     const seen = new Set(); for (const k in MP.peers) {
         const p = MP.peers[k], w = p.w; if (!w || w.z !== ZONE || p.dropping || (p.sid && p.sid === MP.sid)) continue; const uid = String(p.sid || p.id); seen.add(uid); let W = ALL.get(uid); if (!W) ALL.set(uid, W = new Walker(uid));
         if (W.at !== w.at) { W.at = w.at; W.feed([ZONE, w.a, w.b, w.h], p.f, typeof p.st === "number" ? p.st : null); W.look(p.hc, p.hs, p.sk); }
@@ -70,6 +73,18 @@ export function here(dt) {
 export const forget = () => ALL.clear();
 /** What she is called among them (who keeps a landing place, whose flag it is). */
 export const myUid = () => { const MP = ctx.mpNet && ctx.mpNet.MP; return MP ? String((MP.roomKind === "place" && MP.sid) || MP.myId || "") : ""; };
+
+/** Online by her own choice, and the relay is there (a test: only when it says so). */
+export const on = () => allowed();
+/** She is in the moon's own room (its notes are the moon's) */
+export const inRoom = () => { const MP = ctx.mpNet && ctx.mpNet.MP; return !!(MP && MP.connected && MP.roomKind === "place" && baseOf(MP.room) === ROOM); };
+/** An account with a username: only she has something that stays */
+export const named = () => !!(ctx.accounts && ctx.accounts.on && ctx.accounts.name && !ctx.accounts.off);
+/** The relay's /moon/…: with her account when she has one (mine: only then) → its answer, or null */
+export async function ask(path, body, mine = false) {
+    if (ctx.accounts && ctx.accounts.on && !ctx.accounts.off && ctx.accounts.call) { const r = await ctx.accounts.call(path, body); if (r && r.st === 200) return r.j; if (mine || (r && r.st)) return null; } if (mine) return null;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000); try { const r = await fetch(String(MP_URL).replace(/^ws/, "http") + path + "?n=" + (body.n || 16), { signal: c.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); }
+}
 
 // ── a screen in the city ──
 /** One listen-only join; nobody up there hears or sees it. Without the net, or offline by choice: an empty list. */
@@ -87,4 +102,5 @@ export function listen() {
         close() { if (sub) sub.close(); sub = null; M.clear(); },
     };
 }
-export const netDebug = { ALL, Walker, nameOf, ROOM };
+/** fake: tests and pictures (dt, map) → [Walker] */
+export const netDebug = { ALL, Walker, nameOf, ROOM, fake: null, clock: null };
