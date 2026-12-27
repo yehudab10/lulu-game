@@ -9,6 +9,7 @@ import { SWITCH, blank } from "./moon-data.js";
 import { RD } from "../orbit/ride.js";
 import * as Ways from "./ways.js";
 import * as After from "./after.js";
+import * as Jars from "./jar-keep.js";         // 🫙 (what is hers of them: a few lines of the save)
 import { wire as watch } from "./live.js";      // (Times Square: a check whether she is there; the rest comes when there is something to see)
 
 let S = blank(), M = null, coming = null;
@@ -23,5 +24,5 @@ export const api = {
     /** Where a friend who holds the other couch is going → "moon" | undefined (ways.js) */
     along: Ways.along,
 };
-export function init(s) { S = Object.assign(s, Object.assign(blank(), s)); Ways.init(S, api); After.init(S, api); watch(api); }
-export const debug = { Ways: Ways.waysDebug, After: After.afterDebug, SWITCH, load, get M() { return M; }, get S() { return S; } };
+export function init(s) { S = Object.assign(s, Object.assign(blank(), s)); Ways.init(S, api); After.init(S, api); Jars.init(S, api); watch(api); }
+export const debug = { Ways: Ways.waysDebug, After: After.afterDebug, Jars, SWITCH, load, get M() { return M; }, get S() { return S; } };

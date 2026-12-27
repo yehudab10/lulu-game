@@ -87,6 +87,8 @@ function rude(w0) {
 // turns the direction of the text round, no letters in boxes. (A joiner or a variation mark only right beside a picture.)
 const PICTURE = /\p{Extended_Pictographic}(\ufe0f|\u200d|[\u{1f3fb}-\u{1f3ff}]|\p{Extended_Pictographic})*/gu;
 const LETTERS = /\p{Cf}|\p{Zl}|\p{Zp}|\p{Co}|\p{Cn}|[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u034f\u115f\u1160\u2800\u3164\uffa0\u{1f100}-\u{1f1ad}]|(?![\u0300-\u036f\u0591-\u05c7])\p{M}|(?![A-Za-z\u00aa\u00b5\u00ba\u00c0-\u024f\u1e00-\u1eff\u0590-\u05ff\ufb1d-\ufb4f])\p{L}/u;
+/** For another short text other players read (space/moon/jar-rules.js): the same look at letters and words, not a second one. */
+export { seen, tokens, rude, DIG };
 export const hebrew = s => /[\u0590-\u05ff\ufb1d-\ufb4f]/.test(String(s));
 /** One text a player typed that others will read. → "" or the reason. */
 export function prose(text) {

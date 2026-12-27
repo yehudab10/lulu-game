@@ -24,3 +24,6 @@ export const PRINTS = { max: 200, friend: 80, step: 0.62 };
 export const WAY = { there: 58, back: 38 };
 /** What a trip there leaves in the save (S.moon), and what is thrown away when somebody has written nonsense into it. */
 export const blank = () => ({ n: 0, at: null, prints: "", flag: 0, ate: 0, met: 0, saw: 0, now: null });
+/** 🫙 Jars somebody left (jar*.js). `?moonjars=1` / `?moonjars=0` for a page; the master flips it. */
+const QJ = typeof location !== "undefined" ? new URLSearchParams(location.search).get("moonjars") : null;
+export const JARS = { on: QJ === "1" };
