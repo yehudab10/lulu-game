@@ -78,6 +78,8 @@ const TITLES = {
   g7: { kind: "film", text: "JEWISH GTA.", tall: "JEWISH<br>GTA.", y: 0.46, yTall: 0.45 }, g7b: { kind: "film2", text: "(no relation.)", y: 0.585, yTall: 0.57 },
   logo: { kind: "logo", y: 0.245, yTall: 0.275 },
   store: { kind: "play", text: "Download it on the <b>App Store</b> today", tall: "Download it on the<br><b>App Store</b> today", y: 0.585, yTall: 0.505 },
+  webplay: { kind: "play", text: "Play on <b>lulu.boats</b>", y: 0.585, yTall: 0.515 },
+  webon: { kind: "tag", text: "on your computer or mobile device", tall: "on your computer<br>or mobile device", y: 0.735, yTall: 0.62 },
   visit: { kind: "tag", text: "or visit <b>lulu.boats</b> on a computer", tall: "or visit <b>lulu.boats</b><br>on a computer", y: 0.735, yTall: 0.635 },
 };
 // a cut: shot · from (s into the take) · bars | sec · words: [[title, in, out]] (s into the cut) · say: [[voice line, at, "phone" | "door"]] · snd: the game's own sound, dB · grade

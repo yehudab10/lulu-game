@@ -28,8 +28,9 @@ CO = dict(gamma=1.2, gain=1.06); BR = dict(gamma=1.18, gain=1.05)
 shot("pursuit", 2, 1.2, "add cops", grade=dict(gamma=1.2, gain=1.08)); shot("bkopen", 2, 0.1, "add a bank", xray=1); shot("hgtable", 2, 0.4, "add a weird dinner", xray=1); shot("bird", 2, 0.1, "add a lawyer")
 shot("fedsmen", 2, 1.4, "add the feds"); shot("nyfly", 2, 1.2, "add new york", grade=dict(gamma=1.25, gain=1.12), xray=1); shot("shuk", 2, 0.2, "add israel", grade=dict(gamma=1.25, gain=1.1)); shot("pent", 1, 0.8, "add rich people", grade=BR); shot("boat", 1, 0.8, hold=1)
 shot("piano", 4, 1.05, "add a piano", zoom=(1.28, 0.45, 0.36)); shot("latecoat", 1, 0.05, "fake her death"); shot("latehand", 1, 0.45, hold=1)
-seg("moon", 2, ui="moon"); MOON = t; shot("launch", 5, 1.6, xray=1); shot("launch2", 3, 0.4); shot("capsule2", 4, 0.6)
-seg("map", 10, ui="map"); WALL = t; seg("wall", 14, wall=1); QUIET = t; seg("last", 6, ui="last"); seg("away", 10.4, take="away", frm=0.1, end=1)
+shot("fly", 2, 0.5, "add flying cars"); shot("camels", 2, 0.8, "add camels"); shot("square", 2, 0.1, "add times square"); shot("coaster", 2, 2.1, "add a roller coaster", grade=BR)
+seg("moon", 2, ui="moon"); MOON = t; shot("launch", 5, 1.6, xray=1); shot("capsule2", 3, 0.6); shot("picnic", 4, 0.5)
+seg("map", 10, ui="map"); WALL = t; seg("wall", 12, wall=1); QUIET = t; seg("away", 10.4, take="away", frm=0.1, end=1)
 TOTAL = t; sec = lambda b: b * K; by = {}
 for s in S: s["f0"] = round(s["t0"] * FPS); s["f1"] = round(s["t1"] * FPS); by.setdefault(s["name"], s)
 rnd.seed(4); pills = {}
@@ -47,7 +48,7 @@ Y = [470, 670, 802, 964, 1126]; W_ = [0.0, IN[3], IN[5], IN[8], IN[11]]
 ui = dict(chat=dict(kind="chat", name=CH["name"], dur=D_("chat"), lines=[dict(s=s, at=a, me=m, t=W_[i], y=Y[i]) for i, (s, a, m) in enumerate(CH["one"])]),
     chat2=dict(kind="chat", name=CH["name"], dur=D_("chat2"), lines=[dict(chip=CH["date"], t=0.0, y=640), dict(card=CH["card"], t=0.27, y=760, me=1)]),
     p1=dict(kind="box", dur=D_("p1"), s=PROMPT, keys=keys(PROMPT, 7.55 - P0, 11.95 - P0), enter=12.37 - P0), more=dict(kind="box", dur=D_("more"), s=M_, keys=keys(M_, 0.18, 1.2), enter=sec(3)), moon=dict(kind="box", dur=D_("moon"), s=N_, keys=keys(N_, 0.03, 0.66), enter=0.76),
-    later=dict(kind="mid", dur=D_("later"), s="9,440 updates later.", at=sec(1)), count=dict(kind="count", dur=sec(10), over=1, when=[[0, 0], [sec(3), 52], [sec(6), 174], [sec(8), 184], [sec(10), 192]], data=DATA), days=dict(kind="days", dur=D_("days")), log=dict(kind="log", dur=D_("log")), code=dict(kind="code", dur=D_("code")), map=dict(kind="map", dur=D_("map")), tree=dict(kind="tree", dur=D_("tree")), tests=dict(kind="tests", dur=D_("tests")), stamp=dict(kind="stamp", dur=sec(10), over=1, each=sec(2), list=[["35,398,183", "letters of code"], ["8,725", "pages, if you print it"], ["1,301", "automatic tests"], ["192", "features"], ["63", "days."]]), last=dict(kind="last", name=CH["name"], dur=D_("last"), s=CH["one"][0][0], at=CH["one"][0][1]), **{"pill-" + k: v for k, v in pills.items()})
+    later=dict(kind="mid", dur=D_("later"), s="9,440 updates later.", at=sec(1)), count=dict(kind="count", dur=sec(10), over=1, when=[[0, 0], [sec(3), 52], [sec(6), 174], [sec(8), 184], [sec(10), 192]], data=DATA), days=dict(kind="days", dur=D_("days")), log=dict(kind="log", dur=D_("log")), code=dict(kind="code", dur=D_("code")), map=dict(kind="map", dur=D_("map")), tree=dict(kind="tree", dur=D_("tree")), tests=dict(kind="tests", dur=D_("tests")), stamp=dict(kind="stamp", dur=sec(8), over=1, each=sec(2), list=[["35,398,183", "letters of code"], ["8,725", "pages, if you print it"], ["1,301", "automatic tests"], ["192", "features"]]), **{"pill-" + k: v for k, v in pills.items()})
 if "plan" in sys.argv: json.dump(dict(ui=ui), open(os.path.join(HERE, "origin.json"), "w"), indent=0); print(f"{TOTAL:.2f} s, drop at {DROP:.2f} s"); print(",".join(ui)); sys.exit()
 DRAFT = "--draft" in sys.argv; D = 2 if DRAFT else 1; w, h = W // D, H // D
 WALLF = lambda i: os.path.join(OLD, "ui", "wall", f"{i:04d}.jpg")
@@ -85,9 +86,8 @@ for n in ("chat", "chat2"):
 for n in ("p1", "more", "moon"):
     for k in ui[n]["keys"]: key(by[n]["t0"] + k, 0.12)
     key(by[n]["t0"] + ui[n]["enter"], 0.4)
-for i in range(5): boom(WALL + (4 + 2 * i) * K, 0.35, 0.8)
+for i in range(4): boom(WALL + (4 + 2 * i) * K, 0.35, 0.8)
 for i in range(int(D_("log") / 0.045)): key(by["log"]["t0"] + i * 0.045, 0.02 + 0.05 * i / 200)
-pop(QUIET + 0.05, 0)
 for n in pills:
     for k in pills[n]["keys"]: key(by[n]["t0"] + k, 0.05)
 crash(by["crash"]["t0"], 0.5); womp(by["crash"]["t0"] + 0.45)
@@ -112,7 +112,7 @@ def limit(x, top=0.64):
     k = 48; m = np.abs(x).max(1); n = len(m) // k * k; q = m[:n].reshape(-1, k).max(1); g = np.minimum(1, top / np.maximum(q, 1e-9)); p = np.concatenate([g, np.ones(5)]); g = np.min([p[i:i + len(g)] for i in range(5)], 0); y = np.ones(len(g)); v = 1.0
     for i, z in enumerate(g): v = z if z < v else v + (z - v) * 0.011; y[i] = v
     G = np.interp(np.arange(len(x)), np.arange(len(y)) * k + k / 2, np.minimum(y, np.concatenate([[1], y[:-1]]))); return np.clip(x * G[:, None], -top * 1.05, top * 1.05)
-A = os.path.join(WORK, "mix-origin.wav"); g = 1.0
+A = os.path.join(WORK, f"mix-origin{'-web' if '--web' in sys.argv else ''}.wav"); g = 1.0
 import re
 for _ in range(0 if "wall" in sys.argv else 4):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_s24le", A], input=limit(mix * g).astype(np.float32).tobytes(), check=True)
@@ -168,7 +168,8 @@ if "wall" in sys.argv:
     os.makedirs(os.path.dirname(WALLF(0)), exist_ok=True); q = by["wall"]; a_ = int(os.environ.get("WALL", "0").split(",")[0])
     for i, im in enumerate(wall(q["f1"] - q["f0"])): Image.fromarray(im).save(WALLF(a_ + i), quality=95)
     sys.exit()
-OUT = os.path.join(WORK, f"origin{'-draft' if DRAFT else ''}.mp4")
+WEB = "--web" in sys.argv      # (the other ending: no store, only the website)
+OUT = os.path.join(WORK, f"origin{'-web' if WEB else ''}{'-draft' if DRAFT else ''}.mp4")
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", A, "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", "24" if DRAFT else "14", "-profile:v", "high", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-g", "60", "-c:a", "aac", "-b:a", "256k", "-map_metadata", "-1", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
 under = np.zeros((h, w, 3), np.uint8); pill = None; cnt0 = by["foot"]["f0"]; cnt1 = by["days"]["f0"]; st0 = round((WALL + 4 * K) * FPS)
 for s in S:
@@ -195,12 +196,12 @@ for s in S:
             m = Image.new("L", q.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, q.width - 1, q.height - 1), 52 * (1 - e) / D, fill=255); o.paste(q, (round(x0 / D), round(y0 / D)), m); im = np.asarray(o)
         if s.get("punch") and i < 6: k = (1 - i / 6) ** 2; im = blur(im, 1 + 0.34 * k, 1 + 0.16 * k)
         if cnt0 <= s["f0"] + i < cnt1: im = lay(im, os.path.join(UI, "count", f"{s['f0'] + i - cnt0:04d}.png"))
-        if s.get("wall") and s["f0"] + i >= st0: im = lay(im, os.path.join(UI, "stamp", f"{min(s['f0'] + i - st0, round(sec(10) * FPS) - 1):04d}.png"))
+        if s.get("wall") and s["f0"] + i >= st0: im = lay(im, os.path.join(UI, "stamp", f"{min(s['f0'] + i - st0, round(sec(8) * FPS) - 1):04d}.png"))
         if pill:
             f = os.path.join(UI, "pill-" + pill[0], f"{s['f0'] + i - pill[1]:04d}.png")
             if os.path.exists(f): im = lay(im, f)
         if s.get("end"):
-            for id_, a in (("logo", 0.05), ("store", 2 * K), ("visit", 4 * K)):
+            for id_, a in (("logo", 0.05), ("webplay" if WEB else "store", 2 * K), ("webon" if WEB else "visit", 4 * K)):
                 k = i - round(a * FPS); d = os.path.join(WORK, "titles-tall", id_)
                 if k >= 0: L_ = sorted(os.listdir(d)); im = lay(im, os.path.join(d, L_[min(k, len(L_) - 1)]))
         under = im; enc.stdin.write(im.tobytes())
