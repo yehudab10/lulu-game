@@ -1,0 +1,18 @@
+// 🌘 The sun's shadow read by the chip (core/shadowread.js), in the street and in a room: a town's shadows are there with the copies out of view left out (core/instcull.js) or not;
+// a room has a picture of its own and gives it back; ?shadow=old is three's own way. The rest: shadowread.
+module.exports = {
+  name: "shadowread2", fast: false, viewport: { width: 480, height: 270 }, query: "&enable=town,foot,lulu,homes,interiors", save2d: { totalCoins: 300, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game; await g(`L3.startRun({ mode: "cruise", quick: true })`); if (!await t.until(`__lulu3d.state === "playing"`, "driving", 60000)) return;
+    await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("golden"), ctx.atmos.debug.freeze(true), true)`);
+    await t.L(`import("./js/core/shadowread.js").then(m => { window.__sr = m; window.__dark = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (b[i] + b[i + 1] + b[i + 2] - a[i] - a[i + 1] - a[i + 2] > 24) n++; return n; }; return true; })`);
+    // a town full of copies (instcull), then a room, then home again: one picture each, given back
+    await g(`(ctx.town.load("midwood"), true)`); await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "models", 120000); await g(`(ctx.town.enter({ town: "midwood", speed: 0 }), true)`); await t.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "in town", 90000); await g(`(ctx.town.debug.place("Ocean Parkway", 200, 1.75, 0, 1), true)`); await t.frames(60);
+    const cul = await t.L(`import("./js/core/instcull.js").then(async m => { const c = __lulu3d.ctx; c.hold = 1; const shot = () => { const R = __lulu3d.renderer, T = c.THREE, rt = new T.WebGLRenderTarget(240, 135), px = new Uint8Array(240 * 135 * 4), was = R.getRenderTarget(); R.setRenderTarget(rt); R.clear(); R.render(c.scene, c.camera); R.readRenderTargetPixels(rt, 0, 0, 240, 135, px); R.setRenderTarget(was); rt.dispose(); return px; }; const a = shot(); m.CULL.on = false; const b = shot(); m.CULL.on = true; const S = c.lights.sun; S.castShadow = false; const z = shot(); S.castShadow = true; c.hold = 0; let d = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) > 24) d++; return { differ: d, shadow: __dark(b, z) }; })`);
+    t.check("the street's shadows are there, with the copies out of view left out or not", cul.shadow > 800 && cul.differ < cul.shadow * 0.02, JSON.stringify(cul));
+    const made = () => t.L(`__sr.SHADOWREAD.made`), before = await made(); await g(`(ctx.town.leave("reset"), true)`); await t.until(`!__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "out", 30000); await t.frames(10); if (await g(`L3.state !== "playing"`)) await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`); await t.frames(10);
+    const seen = []; for (let i = 0; i < 2; i++) { await g(`(ctx.interiors.bank.enter({ exit: () => { L3.setState("title"); } }), true)`); await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "in the bank", 90000); await t.frames(20); seen.push(await made());
+      await g(`(window.__interiors.force.escape = false, window.__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "title"`, "out of the bank", 30000); await t.frames(10); seen.push(await made()); }
+    t.check("a room has a picture of its own and gives it back", before >= 1 && before <= 2 && seen[1] <= before && seen[3] === seen[1] && seen[2] === seen[0], JSON.stringify([before, seen]));
+  },
+};
