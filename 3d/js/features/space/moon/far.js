@@ -58,7 +58,7 @@ later.push(async (r, slice, step, grow) => {
 
 /** The shadows' own shaders (for the ship, for its legs, for her), made in the lift and not on the way down */
 function warm(r) {
-    if (ctx.view || r.mf.on) return; const { G, C } = r.mf, her = r.her.obj, home = her.parent, at = home ? home.children.indexOf(her) : -1, seen = her.visible, p = her.position.clone(), q = her.quaternion.clone(); if (!home) return; try { G.obj.visible = C.obj.visible = her.visible = true; G.obj.add(her); G.cast(C.obj, "live"); G.cast(her, "her"); G.look({ camera: ctx.camera, dt: 0, renderer: ctx.renderer }); r.mf.warm = true; }
+    if (r.mf.on) return; const { G, C } = r.mf, her = r.her.obj, home = her.parent, at = home ? home.children.indexOf(her) : -1, seen = her.visible, p = her.position.clone(), q = her.quaternion.clone(); if (!home) return; try { G.obj.visible = C.obj.visible = her.visible = true; G.obj.add(her); G.cast(C.obj, "live"); G.cast(her, "her"); G.look({ camera: ctx.camera, dt: 0, renderer: ctx.renderer }); r.mf.warm = true; }
     finally { G.cast(C.obj, false); G.cast(her, false); G.obj.visible = C.obj.visible = false; home.add(her); home.children.pop(); home.children.splice(at, 0, her); her.visible = seen; her.position.copy(p); her.quaternion.copy(q); her.updateMatrixWorld(true); }
 }
 
