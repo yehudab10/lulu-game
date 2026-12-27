@@ -37,7 +37,7 @@ export function thumbFor(slot, o, size = 112) {
 async function render(slot, o, size) {
     const r = ctx.renderer;
     if (!r) return null;
-    const obj = buildOption(slot.where, slot.id, o.id, "DecorThumb");
+    const obj = slot.build ? slot.build(o.id) : buildOption(slot.where, slot.id, o.id, "DecorThumb");
     if (!obj) return null;
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight("#fff6e8", "#7a6a5a", 1.7));

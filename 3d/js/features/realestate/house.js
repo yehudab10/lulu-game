@@ -15,13 +15,15 @@ import { VIEWING, MINE, PATTER, TENANTS, does } from "./data.js";
 import { realtorOf } from "./office.js";
 import { TYPES as HOUSE_TYPES } from "../homes/types.js";
 import { S } from "./registry.js";
-import { slotById, optOf } from "../decor/data.js";
+import { slotById, optOf, PLAY } from "../decor/data.js";
+import { showPlay, playCorner, picture } from "./playcorner.js";
 import { buildOption, disposeObj, wallTex, couchCover, Kit } from "../decor/props.js";
 import { YARD_SLOTS } from "./yard.js";
 import { openPicker, pickerTick, pickerOpen, closePicker } from "../decor/picker.js";
 import { HOUSE_SPOTS } from "../decor/house.js";
 import { COLORS as WRECK_COLORS } from "../wrecks/data.js";
 
+PLAY.build = picture;
 let API = null;                 // index.js: { buy(rec, opts), valueOf(rec), pitch(rec), townId(), afterBuy }
 export function bindHouse(api) { API = api; }
 /** Who's going in and why: { rec, mode: "viewing" | "owner" } (set right before the handoff). */
@@ -112,6 +114,10 @@ function build(rt) {
         // 🕹️ (features/arcade) the mini cabinet she won for her shelf PLAYS — its ✋ and its little screen are the arcade's
         if (!visit && !tn && placedHere("shelf") === "arcade_minicab" && ctx.arcade && ctx.arcade.miniCab) {
             try { ctx.arcade.miniCab(rt, { x: bx + 2.4, z: -1.75, screen: { x: bx + 2.4, y: 0.87, z: -2.41 } }); } catch (e) { console.warn("[realestate] mini cabinet", e); }
+        }
+        if (!tn && rec) {
+            // 🎹 the corner with something to play (playcorner.js): hers, or her friend's
+            try { showPlay(rt, visit ? fdc && fdc.play : placedHere("play")); playCorner(rt, { key: rec.id, change: visit || (ctx.party && ctx.party.active) ? null : (r, sp) => pickHere(r, "play", sp) }); } catch (e) { console.error("[realestate] the play corner", e); }
         }
         if (tn) {
             // a tenant lives here: their stuff everywhere, no redecorating (that's their home now)
@@ -253,7 +259,7 @@ function placeHere(slot, opt) {
 }
 const pickerApi = () => ({
     owns: (s, o) => !!(ctx.decor && ctx.decor.owns(s, o)),
-    placed: s => placedHere(s),
+    placed: s => placedHere(s) || (s === "play" ? "none" : null),
     place: (s, o) => placeHere(s, o),
     preview: (s, o) => show(CUR.rt, s, o == null ? placedHere(s) : o),
     // a NEW thing is bought through features/decor (the same catalogue, prices, wallet, toasts) — then it goes HERE; her
@@ -276,6 +282,7 @@ function show(rt, slot, opt) {
         if (CUR.rec) emit("realestate:yardPreview", { id: CUR.rec.id, slot, opt: opt || null });
         return;
     }
+    if (slot === "play") return showPlay(rt, opt);
     if (slot === "couch") {
         const o = opt && optOf(sl, opt), c = (o && o.couch) || null;
         if (!c) { if (V.couch) V.couch.visible = false; if (V.cover) V.cover.visible = false; return; }

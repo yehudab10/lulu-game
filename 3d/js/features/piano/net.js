@@ -9,7 +9,7 @@
 import { ctx } from "../../core/ctx.js";
 import { friends } from "../together/where.js";
 import { myRoom } from "../together/rooms.js";
-import { pack, unpack } from "./rules.js";
+import { pack, unpack, LOW } from "./rules.js";
 import * as Y from "./synth.js";
 
 export const LAG = 380, KEEP = 3500;
@@ -41,7 +41,7 @@ export function hear(vol, kindOf, mute = null) {
     for (const q of O) {
         seen.add(q.uid); let h = N.heard.get(q.uid); const L = unpack(q.notes, q.t0), end = q.seq + L.length;
         if (!h) { h = { n: L.length ? end - L.filter(x => t - x[1] < 1200).length : end }; N.heard.set(q.uid, h); }
-        for (let i = Math.max(h.n, q.seq); i < end; i++) { const [m, at] = L[i - q.seq], wait = (at + LAG - t) / 1000; h.n = i + 1; if (wait < -1.5 || wait > 4) continue; h.last = performance.now(); N.press.set(m, performance.now() + Math.max(0, wait) * 1000); if (mute !== q.uid) Y.on(m, { vol: vol(q), kind: kindOf(q), wait, len: 0.35 }); }
+        for (let i = Math.max(h.n, q.seq); i < end; i++) { const [m, at] = L[i - q.seq], wait = (at + LAG - t) / 1000; h.n = i + 1; if (wait < -1.5 || wait > 4) continue; h.last = performance.now(); N.press.set(m, performance.now() + Math.max(0, wait) * 1000); if (mute === q.uid) continue; const kind = kindOf(q); if (kind === "guitar") Y.strum(m - LOW, { vol: vol(q), wait, len: 1.2 }); else Y.on(m, { vol: vol(q), kind, wait, len: 0.35 }); }
     }
     for (const u of N.heard.keys()) if (!seen.has(u)) N.heard.delete(u);
     return O;

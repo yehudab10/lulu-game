@@ -667,6 +667,10 @@ function hostelBuild(rt) {
     B.bake();
     d.host = rt.person("host", "npcMan", { x: 3.6, z: 2.8, ry: Math.PI }, { colors: (I.host && I.host.colors) || { Shirt: "#2E7D32" }, name: (I.host && I.host.name) || "The night desk" });
     d.guitar = rt.person("guitar", "npcMan", { x: 0.3, z: 1.2, ry: Math.PI / 2 }, { colors: { Shirt: "#FF7043", Pants: "#37474F", Hair: "#8D6E63" }, name: (I.guitar && I.guitar.name) || "Guitar guy", pose: { sit: true } });
+    // 🎸 …with an actual guitar, which he lends to anybody who asks (features/piano)
+    if (ctx.piano) { const g = ctx.piano.guitar(rt, P.id === "telaviv:hostel" ? "#00897B" : "#E65100"); g.position.set(0.3, 0.62, 1.42); g.rotation.set(0.1, Math.PI / 2, -1.1, "YXZ");
+        const X = ctx.piano.add(rt, { id: "ilg", kind: "guitar", name: "His guitar", stand: true, obj: g, seat: { x: -0.55, z: 0.1, ry: 0.35 }, cols: [], rest: () => ST.shabbosAt(P), before(r) { r.bubble("Careful, she's sensitive. The guitar, not me. Also me.", d.guitar.p.obj, 3); }, after(r, st, up) { if (!up && st >= 0) r.wait(2.6).then(() => { if (!r.disposed) r.bubble(st >= 2 ? "Wait. There are MORE than four chords?" : "Yeah. That's how I play it too.", d.guitar.p.obj, 3); }); } });
+        if (X) rt.hot({ id: "ilGuitarPlay", x: -0.5, z: 1.0, r: 0.9, label: () => { X.label(); return "🎸 Ask to try his guitar"; }, action: () => X.open() }); }
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: 6 });
     d.snorer = C.add({ id: "snorer", look: "man", x: 4.4, z: -2.2, y: 1.72, ry: Math.PI / 2, pose: { lie: true }, seed: 0.42, named: true });
     C.add({ look: "woman", x: 2.5, z: 1.2, ry: -Math.PI / 2, pose: { sit: true }, seed: 0.66 });

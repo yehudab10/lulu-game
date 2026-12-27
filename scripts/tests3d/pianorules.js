@@ -21,6 +21,9 @@ module.exports = {
     t.check("a bit early while learning is only eager", (() => { const q = new R.Run("ode", { wait: true }); q.press(64); q.step(0.05); return q.press(64).ok; })());
     // the other hand comes along, in time, all of it
     for (const part of ["hi", "low"]) { const q = new R.Run("waltz", { part, auto: true }); let n = 0, p = 0; for (let i = 0; i < 9999 && !q.done; i++) { const o = q.step(1 / 60); n += o.play.length; p += o.pad.length; } t.check(`playing the ${part === "hi" ? "melody" : "left hand"}: the other hand plays all its notes`, n === q.other.length && p === q.S.pad.length, `${n}/${q.other.length}`); }
+    // the guitar
+    const gt = T.TUNES.filter(x => x.chords), gb = gt.filter(x => { const s = R.song(x.id).strum; return !s.length || s.some(n => n.n < 0 || n.n > 7) || s.some((n, i) => i && n.t <= s[i - 1].t); }); t.check(`the guitar: ${gt.length} tunes in its eight chords`, gt.length >= 6 && R.STRUM.length === 8 && !gb.length, gb.map(x => x.id).join());
+    { const q = new R.Run("bus", { part: "strum" }); q.press(q.due.n); let n = 0, k = 0; while (!q.done && k++ < 9999) { while (q.due && q.due.t <= q.t) q.press(q.due.n); n += q.step(1 / 60).play.length; } t.check("…somebody picks the melody while she strums, the soft chords are hers alone", R.starsOf(q.quality) === 3 && n >= q.S.hi.length - 1 && q.pads.length === 0, `${n}/${q.S.hi.length}`); }
     // a pad
     const g = new R.Run("freylach"); t.check("a pad: any octave is right, a black key by the white one below it", g.press(76, true).ok && g.same(67, 68, true) && !g.same(69, 68, true) && !g.same(67, 68, false));
     // free
