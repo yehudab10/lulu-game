@@ -1,9 +1,9 @@
 {
  "//": "made by scripts/pack.js from 3d/js: never edit",
- "key": "c4c630117ddf9217",
+ "key": "371e8d50d8125450",
  "builds": [
   {
-   "at": 1798349123059,
+   "at": 1798349196668,
    "files": [
     "core-kept.bb161a60c2.js",
     "spatial.325864e71a.js",
@@ -49,7 +49,7 @@
     "decor-picker.3178dd9379.js",
     "decor-house.3d0b038803.js",
     "realestate-signs.c361d8bbba.js",
-    "realestate-house.6485be5181.js",
+    "realestate-house.ee1e878095.js",
     "playershops-server.3f7cfa3386.js",
     "friends-handshake.a3d4ec0ac8.js",
     "friends-ui.676e8f75fc.js",
@@ -144,24 +144,24 @@
     "space-after-after-data.1798afb285.js",
     "app.8705e3c406.js",
     "richplay.b88820fd1a.js",
-    "net.2e48686004.js",
     "phone.7b7915fe9c.js",
-    "pieces.6852d47bed.js",
-    "game2.154e5c4b6b.js",
-    "rooms.bb5d92ac8c.js",
-    "rocket.c10ccada3b.js",
     "game.4b1b47f023.js",
-    "play3.1511ea0b2d.js",
-    "play2.dccc1d2a97.js",
-    "play4.14ab9cce1f.js",
-    "all.1a8710bf10.js",
     "play.b866e153bd.js",
+    "play4.14ab9cce1f.js",
     "room.eb0903c72e.js",
-    "play5.c18dbb99a5.js",
+    "play2.dccc1d2a97.js",
+    "pieces.6852d47bed.js",
+    "net.2e48686004.js",
+    "play3.1511ea0b2d.js",
+    "rooms.bb5d92ac8c.js",
+    "game2.154e5c4b6b.js",
+    "main.8cbc2a6374.js",
     "names.e4d6ab168e.js",
     "sound.1b1357db5d.js",
-    "main.8cbc2a6374.js",
-    "launchsite.a4d1a62b4c.js"
+    "play5.c18dbb99a5.js",
+    "rocket.c10ccada3b.js",
+    "launchsite.a4d1a62b4c.js",
+    "all.1a8710bf10.js"
    ]
   },
   {
