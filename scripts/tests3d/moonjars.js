@@ -1,4 +1,4 @@
-// 🫙 A message in a jar, she by herself (features/space/moon/jar*.js). As players have it until the relay says `moonjars: 2`: one of the site's jars half in the dust, opened by hand, read, in her book, on the shelf at home; no empty jar and nothing
+// 🫙 A message in a jar, she by herself (features/space/moon/jar*.js). As players have it until the relay says `moonjars: 1`: one of the site's jars half in the dust, opened by hand, read, in her book, on the shelf at home; no empty jar and nothing
 // that looks as if she could leave one. Then with a relay made of paper (netDebug.fake): the empty jar, what she may write and what not, her words staying in the field, the lid, the jar left; what the relay can answer instead. Two real pages: moonjarstwo.js.
 const { hostPage, setWallCap } = require("../lib/party3d.js"), { moonDrop } = require("../lib/moonpage.js"), JD = "__m.Jar.jarDebug", TT = "__m.There.thereDebug.T", SJ = "ctx.space.moon.S.jars";
 module.exports = {

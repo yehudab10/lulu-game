@@ -3,7 +3,7 @@ import { ctx } from "../../../core/ctx.js";
 
 export const JD = { list: null, sure: "" };
 const post = async (what, body = {}) => { try { const r = await ctx.accounts.call("/moon/jar/review/" + what, body); return r && r.st === 200 && r.j ? r.j : null; } catch (e) { return null; } };
-export const on = () => !!(ctx.worldClock && ctx.worldClock.flags && ctx.worldClock.flags.moonjars > 0);
+export const on = () => !!(ctx.worldClock && ctx.worldClock.flags && ctx.worldClock.flags.moonjars === 1);
 export async function load() { const j = on() ? await post("list") : null; JD.list = j && j.ok && Array.isArray(j.list) ? j.list : null; return JD.list; }
 /** Under everything else on that page. ui = { esc, go() draw again, toast(text) } */
 export function draw(box, ui) {

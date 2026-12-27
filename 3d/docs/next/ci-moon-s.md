@@ -89,13 +89,13 @@ No migration: the same Board object makes two small tables, `moon` and `moon_fir
 
 ## 🫙 Hand-over: the jars (coordinator)
 
-**ON since 2026-12-27, `moonjars: 2`, on the website only** (the owner's word). The game asks for 2 AND for a website (`jar-net.js › switchOn`, `voice/gate.js › onWebsite`): in the iPhone app nothing is asked, left or found, until the owner says so after Apple's yes. Never send 1: older copies of the app would switch it on. To let the app in: take `onWebsite()` out of `switchOn`, the JAR NOTES line into Apple's notes, the App Privacy row, `privacy.html`.
+**ON since 2026-12-27, `moonjars: 1`, on the website and in the iPhone app alike** (the owner's word: only voice chat stays out of the app, it needs a new permission).
 
 Their own switch, `WORLD.moonjars`. At 0 `/moon/jar/config` answers "off", the game asks nothing, and the jars up there are the ones from the people of the site. Nobody is offered to leave one. It doesn't need `moon: 1`.
 
 1. Merge, run `node server/test-moonjars.mjs` (and the four above), deploy with `moonjars: 0`. Check `/world/config` has `"moonjars":0`, `/moon/jar/config` says `{"v":1,"off":1}`.
 2. **Before 1**: the lines in `store/RESUBMIT_18PLUS.md` (JAR NOTES, App Privacy) and `privacy.html` are in this same landing. While it is 0, leave the JAR NOTES line out of what goes to Apple.
-3. `moonjars: 2`, deploy. Check: `/moon/jar/config` has `cfg.max` 140; one account leaves a jar, a second finds it, the first gets one row in the phone.
+3. `moonjars: 1`, deploy. Check: `/moon/jar/config` has `cfg.max` 140; one account leaves a jar, a second finds it, the first gets one row in the phone.
 4. Back out: `moonjars: 0`, deploy. The tables stay and nobody asks for them; what somebody had begun to write stays on her phone.
 
 No migration: three small tables (`moonjars`, `moonjar_reports`, `moonjar_shut`) are made the first time. At most 20,000 jars, three of one account waiting at once. A visit costs 1 look, 1 open, 1 leave, 1 news; no polling.

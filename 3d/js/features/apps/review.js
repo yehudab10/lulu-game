@@ -23,7 +23,7 @@ export function init(H) {
 
     async function queue() { const r = await N.post("review/queue"); V.err = r.ok ? "" : WHY[r.why] || WHY.offline; if (r.ok) { V.q = r; if (N.NET.me) N.NET.me.q = r.n; } if (here("review")) go(); moon(); }
     /** 🫙 Notes in jars on the moon that two players reported (space/moon/jar-desk.js; only while the relay has them on) */
-    let jars = null; async function moon() { const W = ctx.worldClock; if (!W || !W.flags || !(W.flags.moonjars > 0)) return; try { jars = jars || await import("../space/moon/jar-desk.js"); await jars.load(); if (here("review") && !V.desk) go(); } catch (e) { console.warn("[review] moon", e); } }
+    let jars = null; async function moon() { const W = ctx.worldClock; if (!W || !W.flags || W.flags.moonjars !== 1) return; try { jars = jars || await import("../space/moon/jar-desk.js"); await jars.load(); if (here("review") && !V.desk) go(); } catch (e) { console.warn("[review] moon", e); } }
     function openQueue() { H.stopApp(); NAV.page = "review"; V.desk = false; V.sure = ""; queue(); go({ top: true }); }
     async function open(id, live) {
         H.stopApp(); NAV.page = "rev"; NAV.id = id; Object.assign(V, { a: null, tab: "try", why: "", note: "", ln: 0, sure: "", err: "", see: false, did: [], from: live ? "info" : "review" }); go({ top: true });
