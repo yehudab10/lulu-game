@@ -11,11 +11,11 @@ import { busy, makeTown } from "./live-town.js";
 import { at, unpack } from "./live-tape.js";
 import { TIME, W } from "./live-data.js";
 
-const NAME = /^[\p{L}\p{N} _.'’&+-]{1,28}$/u, HEX = /^#[0-9a-fA-F]{6}$/, fin = Number.isFinite;
+const NAME = /^[\p{L}\p{N} _.'’&+#()·-]{1,28}$/u, HEX = /^#[0-9a-fA-F]{6}$/, fin = Number.isFinite;
 /** What a walker's row may be, whoever sent it → a clean one, or null. */
 export function clean(w) {
-    if (!w || w.uid == null || !fin(w.x) || !fin(w.z) || Math.hypot(w.x, w.z) > 140) return null; const c = w.colors || {}, col = {}, hair = c.Hair || c.hair; if (HEX.test(hair)) col.Hair = hair; const st = c.style || w.style || "";
-    return { uid: String(w.uid).slice(0, 40), name: typeof w.name === "string" && NAME.test(w.name) ? w.name : "Somebody", x: w.x, z: w.z, y: fin(w.y) ? Math.max(0, Math.min(6, w.y)) : 0, yaw: fin(w.yaw) ? w.yaw : 0, act: typeof w.act === "string" && w.act.length < 9 ? w.act : "", colors: col, style: /^(bouncy|avigail)$/.test(st) ? st : "" };
+    if (!w || w.uid == null || !fin(w.x) || !fin(w.z) || Math.hypot(w.x, w.z) > 140) return null; const c = w.colors || {}, col = {}, hair = c.Hair || c.hair; if (HEX.test(hair)) col.Hair = hair; const st = c.style || w.style || "", waves = w.em && fin(w.em.at) && performance.now() / 1000 - w.em.at < 2.6;          // (whatever she shows the others, from here it is a wave)
+    return { uid: String(w.uid).slice(0, 40), name: typeof w.name === "string" && NAME.test(w.name) ? w.name : "Somebody", x: w.x, z: w.z, y: fin(w.y) ? Math.max(0, Math.min(6, w.y)) : 0, yaw: fin(w.yaw) ? w.yaw : 0, act: waves ? "wave" : typeof w.act === "string" && w.act.length < 9 && w.act !== "walk" ? w.act : "", colors: col, style: /^(bouncy|avigail)$/.test(st) ? st : "" };
 }
 const herName = () => { try { const n = ctx.player && ctx.player.name(); if (typeof n === "string" && NAME.test(n)) return n; } catch (e) { /* no name yet */ } return "Lulu"; };
 
@@ -53,7 +53,7 @@ export function open({ S, listen = null }) {
             const okay = P.cast(cast, sew); if (!mode) { if (okay) begin(want); else return; } if (!okay) { const j = cast.findIndex(w => P.figs.has(w.uid)); if (j > 0) cast.unshift(...cast.splice(j, 1)); }
             k = Math.min(1, k + dt / TIME.open); if (k >= 1) borrow(); if (want === "early" && k >= 1) pt += dt; const w = cast[0], lag = ctx.time - last;
             if (lag >= 1 / P.F.fps && P.figs.has(w.uid)) { const a = performance.now(); P.film(cast.slice(0, P.F.people), q, s, Math.min(0.25, Math.max(0.01, lag))); last = ctx.time; D.films++; D.filmMs += (performance.now() - a - D.filmMs) * 0.1; }
-            const L = W.lines[want]; wall.words(want, w.name, L[Math.floor((want === "early" ? pt : now) / TIME.line) % L.length]); wave = w.act === "wave" ? 1.2 : Math.max(0, wave - dt); jump += ((w.y > 0.9 ? 1 : 0) - jump) * Math.min(1, dt * 3.5); wall.mat.uniforms.uK.value = 1.12 - 0.12 * night();
+            const L = W.lines[want]; D.who = w.name; wall.words(want, w.name, L[Math.floor((want === "early" ? pt : now) / TIME.line) % L.length]); wave = w.act === "wave" ? 1.2 : Math.max(0, wave - dt); jump += ((w.y > 0.9 && w.act !== "ladder" ? 1 : 0) - jump) * Math.min(1, dt * 3.5); wall.mat.uniforms.uK.value = 1.12 - 0.12 * night();
             if ((bandT -= dt) < 0) { bandT = 1; if (held.includes(swapped())) hold = 0.8; T.X.news((W.band[want].join("   •   ") + "   •   ").repeat(2)); }
             // it dawns on them: that's her
             if (want === "early" && her) { if (know >= 0) know += dt; else if (pt > Math.min(11, tape.reduce((a, c) => a + c.len, 0) * 0.4)) know = 0; if (know > 3.2 && !said) { said = true; const f = ctx.foot.debug && ctx.foot.debug.F; if (f && f.lulu && ctx.foot.say) ctx.foot.say(f.lulu.obj, W.lulu[Math.floor(Math.random() * W.lulu.length)], 3.2); } } else know = -1;
