@@ -37,6 +37,10 @@ export function simulate(p, { jobs = 20, runs = 500, seed = 11 } = {}) {
 export function three(o = {}) { const out = {}; for (const k in PLAYERS) out[k] = simulate(PLAYERS[k], o); out.once = simulate(PLAYERS.careful, { ...o, jobs: 1, runs: 8000 }).per; out.clean = moonParcels(PLAYERS.careful.n); return out; }
 export { MINS, PARCEL };
 
+/** The flag, picked and never typed: a cloth [name, a, b, pattern], an edge. What is saved and sent are their places in these lists, so: only add at the end. */
+export const CLOTH = [["the checkered one", "#D8432E", "#F6EEDC", "check"], ["the blue one", "#3E78B2", "#F6EEDC", "check"], ["the lemons", "#F7E08A", "#F2B93B", "dots"], ["the good one", "#F8F2E4", "#E7D9BC", "vine"], ["the one from the porch", "#2F8F8B", "#F6EEDC", "stripe"], ["the pink one", "#F28CA8", "#FBE3EA", "check"]];
+export const EDGE = ["a plain hem", "lace", "a zigzag", "a fringe"];
+
 // ── the words of the ways ──
 export const WAY = {
     ask: "Ask about the moon",
