@@ -145,10 +145,10 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4):
     # ---- clothes
     bare = spec.get('bare'); wo = spec.get('clothes', {}); G = {} if bare else {n: cached(n, key_, fn) for n, (key_, fn) in pieces(spec).items()}; sk, sl, bo, co, ve = [G.get(n) for n in ('skirt', 'sleeve', 'bodice', 'collar', 'veil')]; heavy = []
     def cloth(nm, X, closed, su, sv, slot, weights, sides=(1,), hem=0, gloss=.12, c=None, sway=None, **kw):
-        x0, y0, x1, y1 = RECT[nm]; put(nm, cloth_paint(X, closed, (y1 - y0, x1 - x0), rng, style, hem=hem, **kw), gloss=gloss); Xl, Nl, uv, T = sheet(X, closed, su, sv); T, Nl = outward(Xl, Nl, T, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); X2, _, uv2, T2 = sheet(X, closed, 1, 1); q = rectuv(nm, uv2); q[:, 0] = (q[:, 0] - .5) * 2; heavy.append((X2, T2, q, True))
+        x0, y0, x1, y1 = RECT[nm]; put(nm, cloth_paint(X, closed, (y1 - y0, x1 - x0), rng, style, hem=hem, **kw), gloss=gloss); Xl, Nl, uv, T = sheet(X, closed, su, sv); T, Nl = outward(Xl, Nl, T, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); X2, N2, uv2, T2 = sheet(X, closed, 1, 1); T2, _ = outward(X2, N2, T2, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); q = rectuv(nm, uv2); q[:, 0] = (q[:, 0] - .5) * 2; heavy.append((X2, T2, q, True))
         for sg in sides:
             bi, bw = weights(Xl, uv, 'L' if sg > 0 else 'R'); M.add(nm + ('' if len(sides) == 1 else 'LR'[sg < 0]), Xl * [sg, 1, 1], Nl * [sg, 1, 1], rectuv(nm, uv), T if sg > 0 else T[:, ::-1], bi, bw, slot, sg, 0 if sway is None else sway(Xl, uv))
-        if len(sides) > 1: heavy.append((X2 * [-1, 1, 1], T2, None, False))
+        if len(sides) > 1: heavy.append((X2 * [-1, 1, 1], T2[:, ::-1], None, False))
     def wskirt(X, uv, s):
         n = len(X); y = X[:, 1] / k; a = np.arctan2(X[:, 0], X[:, 2] + 1); h = step(62, 97, y); lowr = step(52, 26, y); P_ = [(ix['hips'], h)]
         for i in range(8): da = np.abs((a - i * np.pi / 4 + np.pi) % TAU - np.pi) / (np.pi / 4); w = np.clip(1 - da, 0, 1); w = w * w * (3 - 2 * w); P_ += [(ix[f'sk{i}a'], (1 - h) * (1 - lowr) * w), (ix[f'sk{i}b'], (1 - h) * lowr * w)]

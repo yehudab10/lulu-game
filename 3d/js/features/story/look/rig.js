@@ -1,0 +1,47 @@
+// THE BODY: numbers in, bones out. Arms and legs are told WHERE the hand or foot should be and find their own bend. All in the person's own space (x her left, y up, z ahead; metres).
+import * as THREE from "three";
+const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), E = new THREE.Euler(), m4 = new THREE.Matrix4(), _x = v(), _y = v(), _z = v(), clamp = (x, a, b) => Math.min(b, Math.max(a, x)); export const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
+const basis = (d, n, q) => { _x.copy(d).normalize(); _z.copy(n).addScaledVector(_x, -n.dot(_x)).normalize(); _y.crossVectors(_z, _x); return q.setFromRotationMatrix(m4.makeBasis(_x, _y, _z)); };
+class Limb {
+    constructor(a, b, c, hinge) { Object.assign(this, { a, b, c }); this.d0 = b.userData.rest.clone(); this.d1 = c.userData.rest.clone(); this.l0 = this.d0.length(); this.l1 = this.d1.length(); this.n = v().crossVectors(this.d0, this.d1); if (this.n.length() < 1e-5) this.n.copy(hinge); this.n.normalize(); if (this.n.dot(hinge) < 0) { this.flip = true; } this.i0 = basis(this.d0, this.n, Q()).invert(); this.i1 = basis(this.d1, this.n, Q()).invert(); this.q = Q(); this.q1 = Q(); this.t = v(); this.pole = v(); this.u = v(); this.w = v(); this.e = v(); this.nn = v(); }
+    /** the end of the limb to `to`, the elbow / knee toward `pole` (both in the space of the parent of bone a) */
+    solve(to, pole) {
+        const t = this.t.copy(to).sub(this.a.position); let L = clamp(t.length(), Math.abs(this.l0 - this.l1) + .01, (this.l0 + this.l1) * .9985); t.normalize(); const c = clamp((this.l0 * this.l0 + L * L - this.l1 * this.l1) / (2 * this.l0 * L), -1, 1), s = Math.sqrt(1 - c * c); this.pole.copy(pole).addScaledVector(t, -pole.dot(t)).normalize();
+        this.u.copy(t).multiplyScalar(c).addScaledVector(this.pole, s); this.w.copy(t).multiplyScalar(L).addScaledVector(this.u, -this.l0).normalize(); this.nn.crossVectors(this.u, this.w); if (this.nn.length() < 1e-4) this.nn.crossVectors(this.pole, t).negate(); this.nn.normalize();
+        basis(this.u, this.nn, this.q).multiply(this.i0); basis(this.w, this.nn, this.q1).multiply(this.i1); this.a.quaternion.copy(this.q); this.b.quaternion.copy(this.q).invert().multiply(this.q1);
+    }
+}
+const FN = ["index", "middle", "ring", "little"];
+export class Rig {
+    constructor(p) {
+        const B = this.B = p.bones, k = this.k = p.meta.k; this.p = p; this.arm = { L: new Limb(B.armL, B.foreL, B.handL, v(1, 0, 0)), R: new Limb(B.armR, B.foreR, B.handR, v(1, 0, 0)) }; this.leg = { L: new Limb(B.legL, B.shinL, B.footL, v(1, 0, 0)), R: new Limb(B.legR, B.shinR, B.footR, v(1, 0, 0)) };
+        this.hipY = B.hips.userData.at.y; this.sk = Array.from({ length: 8 }, () => ({ a: v(), va: v(), b: v(), vb: v() })); this.veil = Array.from({ length: 3 }, () => ({ x: 0, z: 0, vx: 0, vz: 0 })); this.lastV = v(); this.o = new THREE.Vector3(); this.first = true;
+        this.S = { hip: v(), hipR: v(), spine: v(), chest: v(), neck: v(), head: v(), clavL: v(), clavR: v(), hand: { L: v(.20 * k, .78 * k, .06), R: v(-.20 * k, .78 * k, .06) }, elbow: { L: v(.5, -.1, -1), R: v(-.5, -.1, -1) }, handQ: { L: null, R: null }, foot: { L: v(.095 * k, 0, 0), R: v(-.095 * k, 0, 0) }, footR: { L: v(), R: v() }, knee: { L: v(.12, 0, 1), R: v(-.12, 0, 1) }, grip: { L: .25, R: .25 }, thumb: { L: .2, R: .2 }, spread: { L: 0, R: 0 }, armIn: "chest" };
+    }
+    set(b, r) { this.B[b].quaternion.setFromEuler(E.set(r.x, r.y, r.z, "YXZ")); }
+    apply(dt) {
+        const B = this.B, S = this.S, k = this.k; B.hips.position.copy(B.hips.userData.rest).add(S.hip); for (const [b, r] of [["hips", S.hipR], ["spine", S.spine], ["chest", S.chest], ["neck", S.neck], ["head", S.head], ["clavL", S.clavL], ["clavR", S.clavR]]) this.set(b, r);
+        B.root.updateMatrixWorld(true); const inv = this.inv || (this.inv = new THREE.Matrix4()); inv.copy(this.p.obj.matrixWorld);
+        const T = this.T || (this.T = v()), P = this.P || (this.P = v()), loc = (o, bone, dir) => { if (dir) { P.copy(o).transformDirection(inv); m4b.copy(bone.matrixWorld).invert(); return P.transformDirection(m4b); } T.copy(o).applyMatrix4(inv); return bone.worldToLocal(T); };
+        for (const s of ["L", "R"]) {
+            const c = B["clav" + s]; loc(S.hand[s], c); loc(S.elbow[s], c, true); this.arm[s].solve(T, P); const h = B["hand" + s]; if (S.handQ[s]) { c.updateMatrixWorld(true); const q = B["fore" + s].getWorldQuaternion(qa).invert(); this.p.obj.getWorldQuaternion(qb); h.quaternion.copy(q.multiply(qb).multiply(S.handQ[s])); } else h.quaternion.set(0, 0, 0, 1);
+            const sg = s === "L" ? 1 : -1, g = S.grip[s], sp = S.spread[s]; FN.forEach((f, i) => { const w = 1 + (i - 1.5) * .10; B[f + "1" + s].quaternion.setFromEuler(E.set(-(i - 1.4) * .10 * sp, 0, -sg * (g * 1.25 * w - .12), "ZYX")); B[f + "2" + s].quaternion.setFromEuler(E.set(0, 0, -sg * (g * 1.65 * w - .12), "ZYX")); }); const th = S.thumb[s]; B["thumb1" + s].quaternion.setFromEuler(E.set(-th * .5, sg * th * .55, -sg * th * .45, "YXZ")); B["thumb2" + s].quaternion.setFromEuler(E.set(-th * .15, sg * th * .3, -sg * th * .75, "YXZ"));
+            const f = S.foot[s], an = B["foot" + s].userData.at; T.set(f.x, f.y + an.y, f.z + an.z).applyMatrix4(inv); B.hips.worldToLocal(T); P.copy(S.knee[s]).transformDirection(inv).transformDirection(m4b.copy(B.hips.matrixWorld).invert()); this.leg[s].solve(T, P); this.leg[s].b.updateMatrixWorld(true); const q = B["shin" + s].getWorldQuaternion(qa).invert(); this.p.obj.getWorldQuaternion(qb); B["foot" + s].quaternion.copy(q.multiply(qb)).multiply(qc.setFromEuler(E.set(S.footR[s].x, S.footR[s].y, S.footR[s].z, "YXZ")));
+        }
+        this.cloth(dt);
+    }
+    /** the skirt goes where the legs push it, and comes after; the veil lags behind the head */
+    cloth(dt) {
+        const B = this.B, k = this.k, pr = {}, w = this.p.obj.position, dtv = Math.max(dt, .001), vel = this.vel || (this.vel = v()), ry = this.p.obj.rotation.y; if (this.first) { this.lastP = w.clone(); this.lastR = ry; } const mv = _v1.copy(w).sub(this.lastP).divideScalar(dtv); this.lastP.copy(w); const tr = clamp((ry - this.lastR) / dtv, -4, 4); this.lastR = ry; mv.applyAxisAngle(_v2.set(0, 1, 0), -ry); vel.lerp(mv.clampLength(0, 3), 1 - Math.exp(-dt * 6));
+        for (const s of ["L", "R"]) for (const [n, b] of [["k", "shin"], ["f", "foot"]]) { const o = B[b + s], r = o.userData.at, q = pr[n + s] = pr[n + s] || v(); o.getWorldPosition(q); this.p.obj.worldToLocal(q); q.x -= r.x; q.z -= r.z; q.y = r.x; }
+        for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4, sx = Math.sin(a), cz = Math.cos(a), st = this.sk[i]; for (const [n, key, lag] of [["k", "a", 1], ["f", "b", 1.35]]) {
+                let dx = 0, dz = 0, W = 0; for (const s of ["L", "R"]) { const q = pr[n + s], side = s === "L" ? 1 : -1, near = Math.max(.02, .5 + .62 * side * sx), out = q.x * sx + q.z * cz, g = near * near * (out > 0 ? 1.25 : .42); dx += q.x * g; dz += q.z * g; W += near * near; } dx /= W; dz /= W; dx -= vel.x * .055 * lag + tr * cz * .03 * lag; dz -= vel.z * .055 * lag - tr * sx * .03 * lag;
+                const p = st[key], V = st["v" + key]; if (this.first) p.set(dx, 0, dz); else for (let h = 0; h < 2; h++) { const e = dt / 2; V.x += ((dx - p.x) * 95 - V.x * 13) * e; V.z += ((dz - p.z) * 95 - V.z * 13) * e; p.x += V.x * e; p.z += V.z * e; }
+            }
+            const len = .36 * k; B[`sk${i}a`].quaternion.setFromEuler(E.set(-Math.atan2(st.a.z, len) * .8, 0, Math.atan2(st.a.x, len) * .8, "XYZ")); B[`sk${i}b`].quaternion.setFromEuler(E.set(-Math.atan2(st.b.z - st.a.z * 1.5, len), 0, Math.atan2(st.b.x - st.a.x * 1.5, len), "XYZ"));
+        }
+        const hx = this.S.head.x + this.S.neck.x + this.S.chest.x * .5, hy = this.S.head.y + this.S.neck.y; for (let i = 0; i < 3; i++) { const q = this.veil[i], tx = clamp(-hx * .35 + vel.z * .11, -.5, .5), tz = clamp(-vel.x * .1 + (this.lastHy != null ? (hy - this.lastHy) / dtv * .05 : 0), -.4, .4); for (let h = 0; h < 2; h++) { const e = dt / 2; q.vx += ((tx - q.x) * 40 - q.vx * 6) * e; q.vz += ((tz - q.z) * 40 - q.vz * 6) * e; q.x += q.vx * e; q.z += q.vz * e; } B[`v${i}a`].quaternion.setFromEuler(E.set(q.x * .6, 0, q.z * .6, "XYZ")); B[`v${i}b`].quaternion.setFromEuler(E.set(q.x * .8, 0, q.z * .8, "XYZ")); } this.lastHy = hy; this.first = false;
+    }
+}
+const m4b = new THREE.Matrix4(), qa = Q(), qb = Q(), qc = Q(), _v1 = v(), _v2 = v();

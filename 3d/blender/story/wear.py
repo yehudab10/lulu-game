@@ -27,11 +27,11 @@ def collar(f, k, nu=128, nv=22, top=63., cut=(38, 66, 60), pleats=26, off=.12):
     """the linen shirt that shows at the neck, gathered into a narrow band"""
     th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; lo = _neckline(th, *cut) - 9; hi = np.where(np.cos(th) > 0, top + (80 - top) * (1 - np.abs(np.cos(th)) ** 1.4), 80 - 4 * np.abs(np.cos(th))); el = hi + (lo - hi) * s
     fold = np.cos(th * pleats + .8 * np.sin(5 * th)) * step(0, .25, s) * step(1.3, .3, s) * .16; return shell(f, el, 121 * k, th, off + fold + .16 * bump(s - .06, .07))
-def sleeve(f, J, nu=44, nv=56, r0=5.7, r1=4.0, frames=26, extra=1.10, stop=.95, seed=5, bend=1.0, mass=.3):
+def sleeve(f, J, nu=44, nv=56, r0=4.9, r1=4.0, frames=26, extra=1.10, stop=.95, seed=5, bend=1.0, mass=.3):
     """a tube on her left arm, a little too long, so it breaks into folds; sewn in at the shoulder and the wrist"""
-    a, e, w = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; a = a + (a - e) / np.linalg.norm(a - e) * 1.5 + np.array([-1.2, -1.8, 0]); w = e + (w - e) * stop; L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); s = np.linspace(0, 1, nv); d = s * (L1 + L2); c = np.where(d[:, None] < L1, a + (e - a) * (d / L1)[:, None], e + (w - e) * ((d - L1) / L2)[:, None])
+    a, e, w = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; a = a + (a - e) / np.linalg.norm(a - e) * 2.6 + np.array([-1.6, -1.4, 0]); w = e + (w - e) * stop; L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); s = np.linspace(0, 1, nv); d = s * (L1 + L2); c = np.where(d[:, None] < L1, a + (e - a) * (d / L1)[:, None], e + (w - e) * ((d - L1) / L2)[:, None])
     for _ in range(5): c[1:-1] = (c[:-2] + c[1:-1] * 2 + c[2:]) / 4
-    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; z = np.array([0, 0, 1.]); x = np.cross(t, z); x /= np.linalg.norm(x, axis=1)[:, None]; y = np.cross(x, t); th = np.linspace(0, TAU, nu, endpoint=False); r = r0 + (r1 - r0) * s ** 1.2 + 1.1 * np.sin(np.clip((s - .5) * 2.2, 0, 1) * np.pi)
+    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; z = np.array([0, 0, 1.]); x = np.cross(t, z); x /= np.linalg.norm(x, axis=1)[:, None]; y = np.cross(x, t); th = np.linspace(0, TAU, nu, endpoint=False); r = r0 + (r1 - r0) * s ** 1.2 + 1.0 * np.sin(np.clip(s * 3, 0, 1) * np.pi / 2) * (1 - s) + 1.1 * np.sin(np.clip((s - .5) * 2.2, 0, 1) * np.pi)
     zig = .35 * np.sin(np.pi * 17 * s)[:, None] * (np.sin(s * np.pi) ** .5)[:, None] * (1 + .5 * np.sin(th * 2 + 4 * s[:, None]))
     X = c[:, None] + (r[:, None] + zig)[..., None] * (np.sin(th)[None, :, None] * -x[:, None] + np.cos(th)[None, :, None] * y[:, None]); rest = X.copy(); ax = (c - c[0]); rest = X + ax[:, None] * (extra - 1) * step(0, 1, s)[:, None, None]
     rest[-1] = X[-1]; pins = np.zeros((nv, nu)); pins[0] = pins[1] = 1; pins[-1] = pins[-2] = 1; rest[-2] = X[-2]; col = C.solid(lambda p: f(p) - .3, (6, 60, -14), (62, 140, 22), 1.0)
@@ -55,12 +55,12 @@ def skirt(f, k, nu=176, nv=84, waist=101.0, hem=2.0, full=2.3, seed=1, frames=60
     sh = shoe(f.J, k); g = lambda p: np.minimum(f(p), sh(np.abs(p) * v(1, 0, 0) + p * v(0, 1, 1)) - .3); col = C.solid(g, (-34, 0, -20), (34, 128, 22), 1.4); fl = (np.array([[-200, 0, -200], [200, 0, -200], [200, 0, 200], [-200, 0, 200]], float) + [0, .4, 0], np.array([[3, 2, 1, 0]]))
     X = C.drape(rest.reshape(-1, 3), start.reshape(-1, 3), C.grid(nu, nv, True), pins.ravel(), [col, fl], frames=frames, mass=mass, stiff=22, bend=bend)
     return X.reshape(nv, nu, 3)
-def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, mass=.18, bend=.25, seed=2):
+def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, mass=.18, bend=.25, seed=2, hold=23.):
     """a cloth laid over the head, held at the hairline"""
     e = np.array(J['eye']); f = lambda p: np.minimum(fh(p - v(*e)) - .5, fb(p) - 1.6); s = np.linspace(-.5, .5, nu) * wide; t = np.linspace(0, 1, nv) * long; R = 9.2; q = np.pi * R / 2
     x = np.where(np.abs(s) < q, R * np.sin(s / R), np.sign(s) * (R + .16 * (np.abs(s) - q))); y = np.where(np.abs(s) < q, R * np.cos(s / R) + 4, 4 - (np.abs(s) - q) * .985) + e[1] - 1.0
     X = np.stack([np.repeat(x[None], nv, 0), np.repeat(y[None], nv, 0), front + e[2] - np.repeat(t[:, None], nu, 1)], -1); X[:, :, 2] -= (np.abs(s) / 9.) [None] ** 1.2 * .9
-    pins = np.zeros((nv, nu)); on = np.abs(s) < 11.; pins[0, on] = 1
+    pins = np.zeros((nv, nu)); on = np.abs(s) < hold; pins[0, on] = 1
     # the held edge lies on the forehead
     fx = lambda p: fh(p - v(*e)) - .45
     p0 = X[0, on].astype(F); g = p0.copy()

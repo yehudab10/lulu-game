@@ -18,24 +18,24 @@ void main() {
 }`;
 const FRAG = `
 precision highp float; ${COMMON}
-uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet; varying vec3 vW, vN, vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir;
+uniform sampler2D mapC, mapN; uniform vec3 uTint[8]; uniform float uWet; uniform vec4 uPr[6]; uniform vec2 uSeen; varying vec3 vW, vN, vDn; varying mat3 vM; varying vec2 vUv; varying float vD; flat varying int vSlot; flat varying float vMir;
 void main() {
     vec4 tc = texture2D(mapC, vUv), tn = texture2D(mapN, vUv); vec3 alb = tc.rgb * tc.rgb * (tc.rgb * .3 + .7); float ao = tc.a, gloss = tn.a; bool skin = vSlot == 0, eye = vSlot == 6, cloth = vSlot >= 1 && vSlot <= 3;
     alb *= uTint[vSlot]; vec3 N = normalize(vN); if (abs(vMir) > .5) { vec3 t = tn.xyz * 2. - 1.; t.x *= sign(vMir); N = normalize(vM * (t + vDn)); }
     vec3 V = normalize(cameraPosition - vW); if (!gl_FrontFacing && !skin && !eye) N = -N; float nv = clamp(dot(N, V), 0., 1.);
-    vec3 aoc = pow(vec3(max(ao, .02)), skin ? vec3(.75, 1.05, 1.15) : vec3(.95, 1.02, 1.05)); vec3 L = around(N) * aoc, S = vec3(0.);
+    vec3 aoc = pow(vec3(max(ao, .02)), skin ? vec3(.75, 1.05, 1.15) : vec3(.95, 1.02, 1.05)); vec3 n2 = N * N; vec4 pr = n2.x * uPr[N.x > 0. ? 0 : 1] + n2.y * uPr[N.y > 0. ? 2 : 3] + n2.z * uPr[N.z > 0. ? 4 : 5]; vec3 sky0 = around(N); sky0 = (sky0 - uGlow * pow(max(dot(N, uGlowDir) * .5 + .5, 0.), 3.)) * pr.x * 1.25 + uGlow * pr.y; vec3 L = (sky0 + (uLampC[0] * pr.z + uLampC[1] * pr.w) * .30 + uFill * (.35 + .65 * nv)) * aoc, S = vec3(0.);
     float bump = (vnoise(vUv * vec2(520., 260.)) - .5) * .10; float pw = mix(12., 90., gloss * gloss), sk = mix(.02, .22, gloss); if (eye) { pw = 260.; sk = 1.4; }
     /* the far light */
     { float d = dot(N, uKeyDir), sh = keyShade(vW, normalize(vN)) * smoothstep(.0, .55, ao + .25); vec3 k; if (skin) k = vec3(smoothstep(-.32, .95, d + bump), smoothstep(-.12, .98, d + bump), smoothstep(-.06, 1., d + bump)); else k = vec3(smoothstep(-.12, 1., d + bump)); k = mix(k * k, k, .55); L += uKey * k * sh; vec3 h = normalize(uKeyDir + V); S += uKey * pow(max(dot(N, h), 0.), pw) * sk * sh * step(0., d); }
-    for (int i = 0; i < 4; i++) { vec3 q = uLampP[i].xyz - vW; float r = length(q), R = uLampP[i].w; if (r > R * 2.) continue; q /= r; float at = 1. / (1. + r * r * 1.6) * smoothstep(R * 2., R * .3, r), d = dot(N, q), sh = i == 0 ? lampShade(vW, normalize(vN)) : 1.; sh *= smoothstep(0., .5, ao + .25);
+    for (int i = 0; i < 4; i++) { vec3 q = uLampP[i].xyz - vW; float r = length(q), R = uLampP[i].w; if (r > R * 2.) continue; q /= r; float at = 1. / (1. + r * r * 1.6) * smoothstep(R * 2., R * .3, r), d = dot(N, q), sh = i == 0 ? lampShade(vW, normalize(vN)) * uSeen.x : i == 1 ? uSeen.y : 1.; sh *= smoothstep(0., .5, ao + .25);
         vec3 k = skin ? vec3(smoothstep(-.38, .95, d + bump), smoothstep(-.16, .98, d + bump), smoothstep(-.08, 1., d + bump)) : vec3(smoothstep(-.15, 1., d + bump)); L += uLampC[i] * k * at * sh; S += uLampC[i] * pow(max(dot(N, normalize(q + V)), 0.), pw) * sk * at * sh; }
-    if (cloth) { float f = pow(1. - nv, 3.); L += around(N) * f * .55 * ao; }
-    vec3 c = alb * L + S * (eye ? 1. : ao); if (skin) { float f = pow(1. - nv, 4.); c += around(reflect(-V, N)) * f * .10 * ao; } if (eye) c += around(reflect(-V, N)) * (.05 + .3 * pow(1. - nv, 3.)) * ao;
+    if (cloth) { float f = pow(1. - nv, 3.); L += sky0 * f * .6 * ao; }
+    vec3 c = alb * L + S * (eye ? 1. : ao); if (skin) { float f = pow(1. - nv, 4.); c += sky0 * f * .16 * ao; } if (eye) c += around(reflect(-V, N)) * (.05 + .3 * pow(1. - nv, 3.)) * ao;
     c = haze(c, vW, vD); gl_FragColor = vec4(develop(c), 1.); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain;
 }`;
 export function personMaterial(c, n, tints = {}, defines = {}) {
-    const t = SLOTS.map(s => new THREE.Color(tints[s] || "#ffffff")); if (tints) for (const i of [1, 2, 3, 4]) t[i].multiplyScalar(1.55);          // (the cloth's own picture is a tone round .8)
-    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 } } });
+    const t = SLOTS.map(s => new THREE.Color(tints[s] || "#ffffff")); if (tints) for (const i of [1, 2, 3, 4]) { const c = t[i], l = c.r * .3 + c.g * .59 + c.b * .11; c.lerp(new THREE.Color(l, l, l), .12).multiplyScalar(1.7); }          // (the cloth's own picture is a tone round .8)
+    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 }, uPr: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(i === 2 ? .95 : i === 3 ? .5 : .75, .4, 0, 0)) }, uSeen: { value: new THREE.Vector2(1, 1) } } });
 }
 /** colour and "how open" travel as two pictures (webp keeps its loss out of the numbers) and are joined here */
 export async function twoInOne(url, size = 1, maxW = 4096) {
@@ -53,11 +53,17 @@ export async function readPerson(url) {
 export async function loadPerson(url, { size = 1, tints, defines } = {}) {
     const [{ meta, g, mv }, c, n] = await Promise.all([readPerson(url), twoInOne(url + "_c", size), twoInOne(url + "_n", size)]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; return p;
 }
+const _p = new THREE.Vector3();
 export class Person {
     constructor(meta, g, mv, mat) {
         this.meta = meta; this.g = g; this.mv = mv; const B = this.bones = {}, list = meta.bones.map(([name, par, at]) => { const b = new THREE.Bone(); b.name = name; b.userData.at = new THREE.Vector3(...at).multiplyScalar(.01); B[name] = b; return b; });
         meta.bones.forEach(([name, par], i) => { const b = list[i]; b.position.copy(b.userData.at); if (par >= 0) { b.position.sub(list[par].userData.at); list[par].add(b); } b.userData.rest = b.position.clone(); });
         this.obj = new THREE.Group(); this.mesh = new THREE.SkinnedMesh(g, mat); this.mesh.frustumCulled = true; this.obj.add(this.mesh); this.mesh.add(list[0]); this.mesh.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(list), new THREE.Matrix4()); this.mesh.computeBoundingSphere = () => {}; this.mesh.boundingSphere = g.boundingSphere;
+    }
+    /** how the light of the place lies where they stand (place.at), and whether the lamps see them */
+    lightAt(place, dt = 1) {
+        const u = this.mesh.material.uniforms, p = _p.copy(this.obj.position); p.y += 1.1; const q = place.at(p), k = this.lit ? 1 - Math.exp(-dt * 5) : 1; this.lit = true; for (let i = 0; i < 6; i++) u.uPr.value[i].lerp(q[i], k);
+        for (let i = 0; i < 2; i++) { const l = U.uLampP.value[i], d2 = (l.x - p.x) ** 2 + (l.y - p.y) ** 2 + (l.z - p.z) ** 2; let m = 0; for (const e of q) m = Math.max(m, i ? e.w : e.z); const s = Math.min(1, Math.max(0, m * Math.max(d2, .4) * 1.6 - .25)); u.uSeen.value.setComponent(i, u.uSeen.value.getComponent(i) + (s - u.uSeen.value.getComponent(i)) * k); }
     }
     dispose() { this.g.dispose(); this.mesh.material.dispose(); this.mesh.skeleton.dispose(); (this.maps || []).forEach(t => t.dispose()); this.obj.removeFromParent(); }
 }
