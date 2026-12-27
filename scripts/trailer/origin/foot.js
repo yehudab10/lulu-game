@@ -1,0 +1,1 @@
+module.exports=async T=>{const ev=+(process.env.EV||1);await T.step(30);await T.e(`(resetGame(),state="playing",1)`);await T.step(200);await T.e(`(startFootWorld("wreck"),1)`);await T.step(200);await T.key("ArrowUp",true);await T.rec(90,null,ev);console.log(await T.e(`state`));};

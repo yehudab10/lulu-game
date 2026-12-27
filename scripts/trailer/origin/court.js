@@ -1,0 +1,1 @@
+module.exports=async T=>{const ev=+(process.env.EV||1);for(const f of (process.env.FN||"").split(",")){try{await T.step(20);await T.e(`(${f},1)`);await T.step(60);await T.rec(+(process.env.N||60),null,ev);console.log(f,await T.e(`state`));}catch(e){console.log(f,String(e).slice(0,150));}}};

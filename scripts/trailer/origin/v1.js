@@ -1,0 +1,3 @@
+module.exports=async T=>{ const ev=+(process.env.EV||1); await T.step(20); await T.rec(45,null,ev); await T.p.keyboard.press("Enter"); await T.e(`(__seed(8),1)`).catch(()=>0);
+ // she drives, weaves between them, and one she doesn't see
+ await T.rec(300,async i=>{ const o=await T.e(`JSON.stringify({s:state,x:player&&player.x,o:(typeof obstacles!=="undefined"?obstacles:[]).map(o=>[o.x,o.y,o.w,o.h]),l:lives})`).catch(e=>"{}"); const q=JSON.parse(o); if(i%40===0)console.log(i,o.slice(0,200)); if(!q.o)return; const near=q.o.filter(o=>o[1]>150&&o[1]<700&&Math.abs(o[0]-q.x)<62).sort((a,b)=>b[1]-a[1])[0]; const go=i<150&&near?(q.x>240?-1:1)*(q.x>330?-1:1):0; await T.key("ArrowLeft",go<0); await T.key("ArrowRight",go>0); if(i===150)await T.e(`(lives=1,1)`); },ev); };

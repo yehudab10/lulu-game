@@ -36,4 +36,5 @@ python3 scripts/trailer/build.py wide [--draft]     # the cut + the sound → <w
 - **The late Lulu**: never the car alone. She is in the picture with the string in her hand, nobody is in the car, and the mustache comes next.
 - **Dr. Lulu**: only on a build with the clay ducks on the shelves (2026-12-24 or later), never a row of heads.
 - `on(…, { lead: n })` = the test waits n frames before it does its thing, so the shot has a beat first.
+- **"How it started"** (`trailer/lulu-how-it-started*.mp4`, 2026-12-27, one minute, upright): a text, a prompt being typed, the FIRST Lulu (`252042c64`, 2026-05-14, one `game.js`), the crash, the versions between, the drop. `oldfilm.js <dir of an old version> <page> <out> <script> [w h scale]` films any old version frame by frame; `origin.py plan` → `origin-ui.js` (texts, prompts, counter) → `origin.py build`. The counter is the repository's real count of commits by date (`DATA`). The clock is made in `origin.py`, not taken from anywhere.
 - `?enable=all` is not enough for some features: the rig names every one.
