@@ -54,14 +54,14 @@ export default {
 | `{ lumps: { wool: [beats] }, none: [beats] }` | the thread runs through her hands again: the beats of every lump, in order |
 | `{ listen: [{ who, t, at: 0.3, must: true, id }], id, ear }` | her ear at a wall: words with holes in them, whole at the crack (`at` = 0 to 1 along the wall, moved with the stick); hold = she holds her breath. A `must` line always comes through in the end (one is required). Facts `heard_<id>` |
 | `{ blend: { to, pace }, id, goal, greet: [], seen: [], unseen: [] }` | walk like everybody: their pace, their way, close to them. If she stands out the light and the sound draw back; if it goes on, `greet` happens, once. Then `seen` or `unseen` where she arrives. Needs a crowd on the stage (`crowd.near(x, z)`) |
-| `{ bundle: [things], on: "cloth", room: 7, as: "bundle", goal }` | she lays things on a cloth and ties it (hold). A thing's `big` is 1 to 3; over `room` the corners don't meet. Facts `in_<thing>`, and `off_<thing>` for what she took off again. The rest stays where she put it for this scene; in a later one a thing may lie by a fact: `things: { pot: { if: { in_pot: false }, at: "hearth" } }` |
+| `{ bundle: [things], on: "cloth", room: 7, as: "bundle", goal }` | she lays things on a cloth and ties it (hold). A thing's `big` is 1 to 3; over `room` the corners don't meet. Facts `in_<thing>`, and `off_<thing>` for what she took off again. The rest stays where she put it for this scene; in a later one a thing may lie by a fact: `things: { pot: { if: { in_pot: false }, at: "hearth" } }`. `says: { thing: [[who, line]] }` when it is put there, `back:` a thing a child puts back (once; the second time it leaves the cloth for good, fact `kept_<thing>`), `alone: [things]` packed for her after 45 s of nothing |
 | `{ hand: "luna", wants: ["well"], id }` … `{ hand: false }` | hold = Luna's hand in hers. Let go for long and she's off to what she wants, and comes back by herself. Fact `lost_<id>` |
 | `{ go: "door", goal }` · `{ take: "bread", goal }` · `{ put: "bread", at, goal }` | she does it. A ring shows where; after 30 s without getting nearer, "Take me there" |
 | `{ pack: [things], max: 2, until: "door", goal }` | she takes and puts back until she goes. Facts `has_<thing>` |
 | `{ hide: { spots, by: { guard: { path, see, cone, speed, look } }, secs }, goal, unseen: [], found: [] }` | she hides while they walk their way once. Both ends go on with the story |
 | `{ become: "luna", was: "oro" }` · `{ led: "mose", to, goal }` | she is somebody else from here on: no cut, the camera comes down to her height; later scenes say `as: "luna"`. `led`: a big hand has hers; held, they go; let go, he stops, and after a while takes it again |
 | `{ tasks: [{ at, t, id, see?, nudge?, then }], goal, idle }` | a handful of things to do in any order (`t` = what the button says; `see: [x, y, z]` = the thing itself). When she does nothing for 5 seconds they catch the eye one after the other: a dot of light at `see`, the sound `nudge`, and the piece moves it a little if it knows how (`G.stir` = the task's id). After `idle` seconds the next one happens around her. Facts `did_<id>` |
-| `{ pull: "label", at, secs, goal }` · `{ roll: "stone", by: [spots], secs }` · `{ turn: "stone", each: [[], [], []] }` | a slow pull (hold); a small thing rolls away; a stone turned on a table, longer each time whatever she does (`each` = what follows every turn) |
+| `{ pull: "label", at, secs, goal }` · `{ roll: "stone", by: [spots], secs }` · `{ turn: "stone", each: [[], [], []] }` | a slow pull (hold); a small thing rolls away; a stone turned on a table, longer each time whatever she does (`each` = what follows every turn). `idle: 12` = after that long it goes on by itself |
 | `{ noise: { radio: false } }` · `{ drop: "stone", at }` · `{ hidden: "radio" }` | one of the room's noises stops or starts (`noises` in the chapter and in the scene); a thing lies there; a thing is gone |
 | `{ pet: "lamb", wants: [spots], stay }` · `{ pet: false }` | an animal of the house (`pet.js`): follows her, dashes ahead, stands in the way (she goes slower, he hops aside), sniffs at `wants`. Along her own footsteps when something is between them, so no door holds him. `stay` = where he is. `walk` moves him, too |
 | in a task: `cam` | its own picture while it lasts: the thing, and the face that talks. A task is offered only within 0.95 m (`near`); whoever does nothing is walked there |
@@ -73,7 +73,11 @@ export default {
 | `{ gather: [spots], as: "armful", t, goal }` | three places in any order, hold at each; the armful grows (`userData.grow(k)`) |
 | `{ lose: "meryt", along, what: [things], by, of, id, seen, none, fine }` | home behind somebody (`straw.js`): let go = a handful slides out, hold when her head comes round. Caught once at the most, then she doesn't look again. Facts `lost_<id>`, `seen_<id>` |
 | `{ level: "lentils", along: [spots] or secs, words, spill: [[who, line]], id, t }` | keep it level (`level.js`): hold when it wants to slop, let go when it's calm. Three times at the most something goes over. The thing shows it: `userData.level(near the edge, phase, spilled)`. Fact `spilled_<id>` |
-| `{ rock: "bowl", with: "baby", swings }` · `{ carry: "scarf" }` · `{ laugh: ["meryt", "her"] }` | rock until he sleeps (he always does) · in her hands at once · two of them |
+| `{ rock: "bowl", with: "baby", swings }` · `{ carry: "scarf" }` · `{ laugh: ["meryt", "her"] }` | rock until he sleeps (he always does) · in her hands at once · two of them. A thing with `userData.rock(x, how far)` moves its own way (dough); `on`, `off` its two sounds, `words: [[after, who, line]]` |
+| `{ keep: "fist", t: "Her hand", idle: 11 }` · `{ give: "hyssop", to: "chanan" }` | a hand held for as long as the player likes, no clock; let go, or never taken, and it opens by itself (`userData.keep(k, open, t)`, fact `kept_<thing>` in seconds) · into somebody's hands, `"nothing"` = out of them |
+| `{ rock: "bowl", with, sentence: [parts], until: 9 }` · `{ rest: [parts], said: 9, id, secs }` | a sentence that comes with the rocking, a piece each time she lets the bowl go; she stops, it is quiet; never begun, she talks by herself. It stays on the glass until `rest`: what is left stands there pale, the button says it, or it fades (fact `told_<id>`) |
+| `{ pass: "holed", by: "senbi", words }` | a stone that turns, his turn, her turn, as long as the player likes; only leaving it alone ends it (fact `passed`) |
+| `{ visit: "meryt", past: "end_of_row", stand, id }` | somebody she can go up to or walk past; nothing tells her to (fact `visit_<id>`; after 45 s of nothing she goes) |
 | in `listen`: `say: true`, `move: [[who, at, pose]]` | said on her own side, whole · somebody changes places meanwhile. Fact `breath_<id>`: she held her breath nearly all the time |
 | in a cam: `hide: ["id", "id-beginning"]` | blocks of the piece that aren't drawn in this shot (still walls) |
 | `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` / `at?` (with a seat, `at` takes her onto it: `go` ends *near* a place) · `place` / `at` · `gone` | other people, or `"her"`. A place may have a person's name: whoever is put there under her own name goes to the place |
@@ -121,10 +125,25 @@ The title's entry checks that the page is there, saves the game, leaves a group 
 Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
 
 ## Tests
-`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup,storytable`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup,storytable,storywords,storyclose,storyvoice,storyegypt,storytomorrow,storynight,storyout,storyreal,storythumb`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
 
 ## Credits
 Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They go into the chapter's `credits: ["…"]`, shown at the end of its last page; the exact lines are in `places/CREDITS.md`.
+
+## People out of a close picture
+A cam's `hide: [...]` takes names of people too (`"her"`, `"hadas"`), not only parts of the piece: for as long as that picture lasts.
+
+## Gray here, real there
+A chapter's `real: { scenes: ["tomorrow"], make: async gray => … }` names the scenes that have their real look; `make` gives the same chapter with other pieces, people and lights (egypt/real.js over look/engine.js). The map is put up anew at the seam, facts and place are kept. `&gray=1` = all gray, `&look=low|medium|high`. A person or thing nobody has made is a gray one in the room's light (look/dress.js). `K.place(file, { half, parts, more })`: a file turned half round, some of its baked mesh as things (the bowl, the bundle), spots and walls from the table.
+
+## A thumb that only taps
+A wait that ends by itself must not start over with every press: ask `hold.long` (this press has lasted 0.35 s), not `hold.down`. Test `storythumb` taps through the whole of Egypt without holding or walking once.
+
+## Where this comes from
+A chapter's `from: [{ after: "wall", title, from: [...], ours }]` is a page of the ❚❚ menu, one for each scene, there once the scene named in `after` has been left (fact `been_<scene>`). What the sources tell, and what is ours; no quotations.
+
+## Poses
+`sit` is on a chair or a bench. On the ground: `floor`, `hold_up` (a thing against the light), `palm` (a hand on the wall). `lace`: on a bench, bent over a sandal. A chapter's own people need the same names.
 
 ## Not there yet
 Recorded voices, a pack for the story's own files (they load one by one), Hebrew letters in the page's font, the story's place in the 💾 code.
