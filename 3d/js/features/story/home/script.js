@@ -4,7 +4,7 @@ export default {
     things: { radio: { name: "the radio" }, bird: { name: "the bird" }, bag: { name: "the bread bag" }, shade: { name: "the shade" }, stone: { name: "the stone" }, strip: { name: "the peel" }, bit: { name: "the peel" }, carton: { name: "the box" }, peel: { name: "the potatoes" } },
     scenes: {
         empty: {
-            piece: "kitchen", light: "bright", bed: "house", noises: ["song", "tick", "hum"], her: "in", people: { ima: ["phone", "phone"], abba: "fridgeSide", dina: ["under", "sit"], bubbe: ["chairW", "peel"] }, things: { radio: "radioOn", bird: "birdOn", bag: "bagOn", shade: "shadeOn", carton: "boxOn", peel: "plate" },
+            piece: "kitchen", light: "bright", bed: "house", noises: ["song", "tick", "hum"], her: "start", people: { ima: ["phone", "phone"], abba: "fridgeSide", dina: ["under", "sit"], bubbe: ["chairW", "peel"] }, things: { radio: "radioOn", bird: "birdOn", bag: "bagOn", shade: "shadeOn", carton: "boxOn", peel: "plate" },
             cam: { from: [2.75, 2.15, 2.5], to: [2.45, 1.95, 2.3], secs: 12, at: [-0.5, 1.0, -0.6], fov: 60, up: { at: [0.75, 1.0, -1.1] } },
             beats: [
                 { say: ["ima", "No, white. WHITE. What do you mean, which white?"] }, { face: "ima", to: "her" }, { say: ["ima", "The painters come at eight. Don't stand there with arms. Take something down."] }, { cam: "free", secs: 1.6, look: "sink" },
@@ -16,7 +16,7 @@ export default {
                     { at: "bag", id: "bag", see: [-2.95, 1.5, -1.1], nudge: "cloth", t: "Take the bread bag", then: [{ hidden: "bag" }, { say: ["bubbe", "No."] }, { say: ["her", "It's a heel. It's from Tuesday."] }, { say: ["bubbe", "So it's a heel from Tuesday. Give."] }, { pose: "bubbe", as: "eat" }, { wait: 1.6 }, { pose: "bubbe", as: "peel" }] },
                     { at: "plug", id: "plug", see: [2.1, 2.45, -2.3], t: "Reach behind the fridge", near: 1.0, then: [{ noise: { hum: false } }, { sound: "step" }, { wait: 1.2 }, { say: ["abba", "Huh."] }, { say: ["ima", "It made a NOISE?"] }, { say: ["abba", "Twenty-two years."] }] },
                 ], goal: "Take things down.", idle: 45 },
-                { quiet: true }, { walk: "ima", to: "door", speed: 1.5 }, { walk: "ima", to: "in", speed: 1.5 }, { say: ["her", "What did you forget?"] }, { say: ["ima", "Nothing. I always look."] },
+                { quiet: true }, { pose: "ima", as: "stand" }, { walk: "ima", to: "door", speed: 1.5 }, { walk: "ima", to: "in", speed: 1.5 }, { say: ["her", "What did you forget?"] }, { say: ["ima", "Nothing. I always look."] },
                 { say: ["bubbe", "Who's that, with the dog?"] }, { say: ["ima", "That's Mr. Russo, Ma. He's been there thirty years."] }, { say: ["bubbe", "He'd open."] }, { say: ["ima", "She does this. She does the whole block."] }, { say: ["bubbe", "Pinsky, no. Pinsky would look through the curtain. The one with the dog would open."] },
                 { say: ["abba", "Why do you wear outdoor shoes in the house?"] }, { say: ["ima", "You never know."] }, { to: "shade" }],
         },
