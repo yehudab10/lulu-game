@@ -28,8 +28,8 @@
 | When (1492) | What happens | What she knows |
 |---|---|---|
 | Mon 2 Jan | Granada surrenders. | Bells and processions. The war tax may end. Jews had helped pay for that war. [C] |
-| Sat 31 Mar, **3 Nisan**, a Shabbos | The edict is signed at Granada. It is kept quiet for a month, while Jews at court try to buy it off. [C] (5, 9) | **Nothing.** The Segovia men closest to the court may know. |
-| Thu 12 – Thu 19 Apr | Pesach. | **The last one, and she doesn't know it.** |
+| Sat 31 Mar, **3 Nisan**, a Shabbos | The edict is signed at Granada. It is kept quiet for a month, while Jews at court try to buy it off. [C] (5, 9) | Nothing official. The Segovia men closest to the court may know. |
+| Thu 12 – Thu 19 Apr | Pesach. | **The last one.** Nothing has been announced, but rumors may be about: in Soria, a man remembered ten years later, a converso came into a Jew's house that Pesach and warned him to get ready to leave, and not to be baptized, "because then they'll look for a way to put you in the fire". [L] (28) |
 | **Tue 1 May, 4 Iyar** | The crier. An unnamed witness wrote it down in Segovia: read out at the monastery of Santa Cruz, "all the people" there in procession; Jews to leave within three months, no gold, silver, coin or arms. He ends by thanking God for it. [C] (3) | Everything at once, and in Torquemada's own house. Many **didn't believe it would be carried out**. [L] (1) |
 | Fri 4 May | First known sale: David Collarano and his son Jacob sign away the lease of the house they live in, for 4,000 maravedís. **Three days after the crier.** [C] (3) | Some neighbors are quick. Are they wise or frightened? |
 | Mon 14 May | The crown confirms its protection, because Jews fear being hurt, killed or robbed; and again allows them to sell. [C] (5) | It's on paper. Whether it holds depends on the town. |
@@ -102,6 +102,7 @@
 - In 1496 Yuçe had to ask two baptized Jews to translate his mother's Hebrew deed so that he could prove his house was his. [C] (3)
 - From Maqueda: one son baptized in Lisbon, one in Elvas; the mother dead a Jew at home, the father dead a Jew in Portugal; a wife and little boy who stayed Jews in Morocco while the man came back and married again. [C] (17)
 - One returnee was heard to say he'd never have turned Christian if not for the debts people owed him. [C that it was testified] (10)
+- A tailor of Soria, baptized in 1492: "this is the true captivity", when a man doesn't dare to speak in his own house. An old shoemaker, asked how he was: "Badly. I've lost my property and I've lost my Law." Others, after ten years, said they were glad. [C that it was testified] (28)
 - After it all, the one who stayed and the one who came back lived on the same street, and each knew what the other had been. (My reading, not a source's.)
 - **Seneor.** Jewish writers were hard on him ("hater of light", a pun on his name). [C] (9) Another report says the queen threatened worse for all the Jews if he left. [D] (7) He was about eighty and died within a year. Don't settle it.
 
@@ -116,6 +117,7 @@
 ## 8. The road, the sea, and after
 
 - On foot, on asses, in carts; "some falling, others rising, some dying, others being born", and no Christian who didn't feel for them, says Bernáldez. All along the way people asked them to be baptized; very few were. **The rabbis had the women and young people sing and play tambourines.** [C] (8)
+- **They were often escorted.** It was common for the crown to name someone to walk a town's Jews to the border and answer for their safety. Some were robbed all the same: one man from Soria lost 1,300 gold coins at an inn near Salamanca in June, and most of the suspicion ended on a shepherd. [C] (28)
 - Many hoped for a miracle: the sea would open. At the coast they cried out, waited, and it didn't. [C that he reports it] (8)
 - **From Segovia most probably went to Portugal.** [L] (12) That's about 250 km of walking, one to two weeks with children and carts (my estimate).
   - A head tax bought six months (one chronicle says eight). Some 600 rich or useful households could stay. [C] (23)
@@ -169,7 +171,7 @@
 7. Tambourines on the road, so that nobody would hear the crying.
 8. The gate that locks at night, and next year no gate at all, and no one behind it.
 9. In 1494 the smith is back at the cathedral. Two bolts, ten maravedís, a new name.
-10. Pesach in April. Everything was already signed.
+10. Pesach in April. Everything was already signed, and perhaps somebody at the table had heard something.
 
 ## MUST NOT GET WRONG
 
@@ -229,3 +231,4 @@ Read by me, whole or the relevant part, unless it says otherwise.
 25. The badge laws of 1412, 1476 and 1480: **from search summaries only**, several agreeing.
 26. The communities' ordinance of 1432, extract. [text](https://cojs.org/sumptuary-laws-castile-1432-communal-ordinance/)
 27. On the keys: an article in *Sefarad* 80:1 (2020), pp. 263–295, and the *JHI Blog*, 27 Nov 2019: **summaries only**.
+28. Enrique Cantera Montenegro, "Notas acerca de la expulsión de los judíos en la diócesis de Osma (Soria)", *Espacio, Tiempo y Forma* III, 13 (2000), pp. 57–84 (parts), quoting the trial records edited by C. Carrete Parrondo. [PDF](https://revistas.uned.es/index.php/ETFIII/article/download/3643/3500/6933)
