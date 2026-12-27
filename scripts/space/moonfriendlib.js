@@ -7,12 +7,12 @@ const Q = port => `&space=1&moon=1&enable=pickup,unstuck,onegame,multiplayer,acc
 /** One page with its hands: P (game, L, until, frames) + M (moonwlib) + K (ridelib) */
 const hands = P => { const t = { page: P.page, game: P.game, L: P.L, frames: P.frames, until: async (c, n, ms) => { if (!(await P.until(c, n, ms))) throw new Error(`${P.label}: never: ${n}`); } }, M = MOON(t); return Object.assign(P, { t, M, K: M.K }); };
 const T0 = Date.now(), at = s => console.log(`     ${Math.round((Date.now() - T0) / 1000)} s ${s}`);
-/** → { A, B, relay, code, uid, close } ; o.query: more for the friend's page */
+/** → { A, B, relay, code, uid, close } ; o.moon 0: the friend's game knows no moon */
 async function open(t, port, o = {}) {
   process.env.MOON = "1"; process.env.ACCT_FAST = "1"; const relay = await startRelay(port); delete process.env.MOON; delete process.env.ACCT_FAST; setWallCap(4 * 60000);
   const A = hands(hostPage(t)), W = { A, B: null, relay, async close() { if (W.B) { t.check("the friend's page: no errors", !W.B.errors.length, W.B.errors.slice(0, 3).map(s => s.slice(0, 300)).join(" | ")); if (!W.B.closed) try { await W.B.page.close(); } catch (e) { /* gone */ } } relay.kill(); } };
   await A.t.until(`["title", "playing", "footRun"].includes(ctx.state)`, "the page"); await ready(A); await A.game(`L3.startRun({ mode: "cruise", quick: true })`); await A.t.until(`["playing", "footRun"].includes(ctx.state)`, "A plays", 120000); await A.game(`(ctx.party.hostRoam(), true)`); await A.t.until(`ctx.state === "playing" && ctx.party.activity && ctx.party.activity.k === "roam"`, "A: out in the world", 120000);
-  W.code = await A.game(`ctx.party.code`); W.uid = await A.game(`ctx.party.uid`); const B = W.B = hands(await guestPage(t, "friend", Object.assign({}, S2, { mpName: "Dovi", selectedSkin: "blue", luluHair: "#C0392B" }), `${Q(port)}${o.query || ""}&party=${W.code}&with=${W.uid}`, { width: 640, height: 360 }, S3));
+  W.code = await A.game(`ctx.party.code`); W.uid = await A.game(`ctx.party.uid`); const B = W.B = hands(await guestPage(t, "friend", Object.assign({}, S2, { mpName: "Dovi", selectedSkin: "blue", luluHair: "#C0392B" }), `${o.moon === 0 ? Q(port).replace("&moon=1", "&moon=0") : Q(port)}&party=${W.code}&with=${W.uid}`, { width: 640, height: 360 }, S3));
   await ready(B); await B.t.until(`ctx.party.connected && ctx.party.activity && ctx.party.activity.k === "roam" && ["playing", "footRun"].includes(ctx.state)`, "the friend joins", 240000); await B.game(`ctx.party.uid`).then(u => { W.fid = u; }); at("in one group"); await site(A, 0); await site(B, 1); await rich(A); return W;
 }
 /** The relay's switches as on the real one; no waiting between lines */
