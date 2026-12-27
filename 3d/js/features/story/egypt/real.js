@@ -9,7 +9,7 @@ import { THINGS } from "./things.js";
 const AT = [-2.37, 0, -2.23], LAMP = [-0.4, 0.96, -6.46], LAMP2 = [-1.0, 0.1, -3.45];      // (the room's file is turned half round: its x' z' = -(x + 2.37), -(z + 2.23); the lamp on the bin, the lamp by the patch)
 const FILE = { stone: "pebble" }, HOME = { bowl: [-2.2, -2.7, 0, 0], bundle: [-0.45, -5.9, 0, 0], mold: [-4.5, -1.3, 0, 1.6] };
 // (real bodies need more room than gray ones: where somebody stands, and from where the picture is taken, when it isn't the gray scene's)
-const SPOTS = { sandals_on: [-0.98, -7.05, 90, 0.17], hadas_lamb: [-1.62, -3.95, 300], her_lamb: [-2.77, -3.36, 86] };
+const SPOTS = { sandals_on: [-0.98, -7.05, 90, 0.232], hadas_lamb: [-1.62, -3.95, 300], her_lamb: [-2.77, -3.36, 86] };
 const CAMS = { tomorrow: { cam: { from: [-2.2, 1.02, -1.2], at: [-2.45, 0.7, -3.5], fov: 44, up: { from: [-2.2, 1.15, -0.9], fov: 54 } }, bowl: { from: [-0.75, 1.3, -1.3], at: [-2.1, 0.5, -2.7], fov: 46, up: { from: [-0.9, 1.45, -1.0], fov: 54 } }, bundle: { from: [-2.9, 1.28, -4.75], at: [-0.9, 0.7, -6.15], fov: 47, up: { from: [-2.8, 1.45, -3.8], fov: 54 } } } };
 const view = (s, C) => (C ? { ...s, cam: C.cam || s.cam, beats: s.beats.map(b => (b.tasks ? { ...b, tasks: b.tasks.map(q => (C[q.id] ? { ...q, cam: C[q.id] } : q)) } : b)) } : s);
 export function real(gray, { spots, solids }) {
