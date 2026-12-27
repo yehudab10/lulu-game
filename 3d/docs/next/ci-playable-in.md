@@ -44,4 +44,10 @@ Left out on purpose: anything in a shul, the beis medrash or a kiddush table (no
 
 ## Decided
 
-(filled in as it is built)
+- **The piano, slice 1, built 2026-12-27.** No menu to pick a way of playing: free playing is what you get, ◀ ▶ turns the sheet, a tune begins on her first
+  right note. "Learn" and "perform" aren't a setting: the first time through a tune waits, after that it doesn't.
+- Musical families (`who.musical`, 1 house in 5) now have a piano, whatever they live from; before only the music teacher and the wedding band did (1 in 14).
+- On a pad ○ always gets up, so it is no note: seven notes on d-pad + □ ✕ △, and in a tune any octave and the white key below a black one count.
+- Good playing charms the people in a house she sneaked into: not a cheat (it's loud, it brings somebody who may not have known) and the best joke in it.
+- The guitar in teenagers' rooms still has its old uses: slice 3 gives it this engine.
+- Her own houses: a piano to buy and put up belongs in decor's catalogue (after the table).
