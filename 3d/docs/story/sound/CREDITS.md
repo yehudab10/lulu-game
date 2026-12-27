@@ -17,11 +17,6 @@ From freesound.org, taken out of the research collection FSD50K, where each clip
 | 395629 | swifts | BeeProductive | the swifts |
 | 23640 | Mensen op de achtergrond | kupper | people a few doors away; filtered until no word is left |
 | 394909 | Door closing | nikviolinist97 | the shutter down the street |
-| 268869 | Male breathing | Iwiploppenisse | he breathes out through his nose (version without words) |
-| 429326 | 11-suspiro 2 | Tomycatts | his breath in, and the long sigh |
-| 409864 | Exhalacion tranquila | Pipe98x | the breath that's nearly a laugh |
-| 427722 | 05. Suspiro madre | lemigoga | her breath in, and her sigh at the end |
-| 429185 | SCOPS OWL - 1 | SamuelGremaud | the small owl at the end |
 
 FSD50K: E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra. The collection as a collection is CC BY 4.0.
 
@@ -29,10 +24,11 @@ FSD50K: E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra. The collection as a c
 
 The awl going through, the air of the street and of the room, the flame, the two echoes. `make/foley.py`, `make/kit.py`.
 
-## Voices and breaths
+## Voices and music
 
-Made with Qwen3-TTS 1.7B (VoiceDesign and Base, Apache 2.0) from written descriptions; the descriptions are in `make/cast.py`. No recording of a person was used as a model for them. Which other tools were tried: `SOUND.md`.
+- `corner-takes.mp4` and `kitchen/`: voices, and the tune in both films, made with Suno on the owner's account (`takes/README.md` on `ci/story-voicetakes`). No person's voice.
+- `corner-voices.mp4`: voices made with Qwen3-TTS 1.7B VoiceDesign (Apache 2.0) from written descriptions (`make/cast.py`). No recording was used as a model for them.
 
 ## Picture
 
-The scene of `look/corner.html`, drawn again by the look's own code with the talk's new times and mouths. Its credits: `3d/blender/story/base/CREDITS.md`.
+The scene of `look/corner.html`, drawn again by the look's own code with mouths that follow the voices. Its credits: `3d/blender/story/base/CREDITS.md`.

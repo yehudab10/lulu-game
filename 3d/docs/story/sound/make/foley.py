@@ -30,7 +30,8 @@ def awl(rng):
 def hammer(rng,hard=1.):
     a=load(f(203086),.355,.50); b=load(f(386226),0,.30); n=max(len(a),len(b)); x=np.zeros(n); x[:len(a)]+=peak(bp(a,70,1800),0); b=speed(b,rng.uniform(1.03,1.12)); x[:len(b)]+=peak(bp(b,130,1500),-7)
     return peak(fade(x,.001,.12),-6)*hard
-def foley(M,E,rng,quiet_after=None):
+def foley(M,E,rng,talk=()):
+    """talk: [[from, to], …] where somebody speaks: his thread is softer there"""
     L=LEAD; soft=[]
     for i in(273112,273103):                          # leather soles on paving stones; each step is another one
         x=load(f(i)); 
@@ -56,15 +57,15 @@ def foley(M,E,rng,quiet_after=None):
     if E['up']: M.put('room',fade(peak(bp(speed(st,.80),90,2400)[::-1],0),.03,.2),E['up']+L-.05,-33,.1); M.put('room',fade(peak(speed(c2,1.07),0),.12,.3),E['up']+L-.05,-34,.1)
     # his hands
     H=lambda t,h=1.,db=-22: M.put('street',hammer(rng,h),t+L,db,.45)
-    for t,h in((-2.15,.8),(-1.72,1.),(-1.30,.95),(-.62,.9),(-.2,1.)): H(t,h,-15)
+    for t,h in(((-2.15,.8),(-1.72,1.),(-1.30,.95),(-.62,.9),(-.2,1.)) if L else ((.06,.8),(.47,1.))): H(t,h,-15)
     cut=E['talk']
     for t in E['pulls']:
         if t<.55: continue
-        near=-21 if t<2.9 else -17; a=t+.05
+        near=-21 if t<2.9 else -17; a=t+.05; near-=5*any(a<q and p<a+1 for p,q in talk)
         if t+.75>E['quiet']: continue
         bus='street' if t<2.9 else 'room'; pan=.45 if t<2.9 else -.35 if t<6.9 else .3
         M.put(bus,pull(rng,rng.uniform(.84,1.0)),a+L,near-9+rng.uniform(-1,1),pan); M.put(bus,awl(rng),t+2.18+L,near-12,pan)
-def far(M,E,rng,night,secs):
+def far(M,E,rng,night,secs,owl=True):
     L=LEAD; end=E['end']; n=M.n; ins=E['inside']+L
     # the street's own air, then the room's
     air=np.stack([bp(brown(n,rng),60,1500) for _ in(0,1)],1); air/=np.sqrt((air**2).mean()); air2=np.stack([bp(brown(n,rng),45,420) for _ in(0,1)],1); air2/=np.sqrt((air2**2).mean()); g=curve([[0,-90],[.5,-56],[ins-.02,-56],[ins+.05,-67],[night+L,-68],[night+L+5,-73],[secs,-73]],n); h=curve([[0,-90],[ins-.05,-90],[ins+.1,-62],[secs-1,-62],[secs,-66]],n); M.bus('dry')[:]+=air*g+air2*h
@@ -75,7 +76,7 @@ def far(M,E,rng,night,secs):
     # after the last words: somebody closes a shutter down the street; then, a long way off, a small owl
     sh=load(f(394909),1.45,2.75); sh=fade(peak(bp(sh,110,1300)),.01,.4); M.put('street',sh,L+max(night+6.2,E['up']-2.6),-26,.55)
     o=load(f(429185)); 
-    for t0,at in((3.45,L+E['up']+1.15 if E['up'] else secs-4),):
+    for t0,at in ((3.45,L+E['up']+1.15 if E['up'] else secs-4),) if owl else ():
         w=bp(o[int(t0*SR):int((t0+.62)*SR)],1050,1700,4); M.put('street',fade(peak(w),.05,.12),at,-35,.6)
     # the lamp: nearly nothing
     fl=bp(rng.standard_normal(n),70,260)*np.clip(1+.8*np.interp(np.arange(n)/SR,np.arange(0,secs+1,.11),rng.standard_normal(int(secs/.11)+12)[:len(np.arange(0,secs+1,.11))]),0,3); fl/=np.sqrt((fl**2).mean()); M.bus('dry')[:]+=(fl*curve([[0,-90],[ins,-90],[ins+.3,-62],[night+L,-61],[night+L+6,-57],[secs,-57]],n)[:,0])[:,None]*np.array([.8,.55])

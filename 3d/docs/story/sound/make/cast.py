@@ -1,4 +1,4 @@
-"""Who speaks: the descriptions the voices were made from (a = the ones in the film)."""
+"""Who speaks: the descriptions the free voices were made from. In the film: Mosé b, Oro a."""
 MOSE={
  "a":"A man of about thirty-eight. Low, warm, slightly rough baritone, tired at the end of a long working day. He speaks very quietly and slowly, close to the listener, because a child is asleep upstairs. Plain neutral American English. Understated film acting: no performance, sentences fall and trail off, real pauses.",
  "b":"Middle-aged craftsman, deep soft chest voice with a little gravel, intimate and hushed, unhurried, dry and gentle, thinking while he speaks. Neutral accent. Naturalistic, like an ordinary man talking to his wife late at night, not a narrator.",

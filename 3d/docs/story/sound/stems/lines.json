@@ -1,0 +1,28 @@
+{
+ "voices-takes": [
+  {"who": "Mosé", "words": "He offered me.", "start": 7.35, "end": 8.4},
+  {"who": "Oro", "words": "I heard.", "start": 9.7, "end": 10.6},
+  {"who": "Mosé", "words": "I thought about it.", "start": 11.8, "end": 12.7},
+  {"who": "Oro", "words": "How long?", "start": 14.4, "end": 15.55},
+  {"who": "Mosé", "words": "As long as a heel.", "start": 16.4, "end": 17.6},
+  {"who": "Oro", "words": "And?", "start": 19.0, "end": 19.65},
+  {"who": "Mosé", "words": "Then the heel was finished.", "start": 20.7, "end": 21.95},
+  {"who": "Mosé", "words": "I know everybody's feet here.", "start": 26.1, "end": 28.15},
+  {"who": "Mosé", "words": "I look at the street and I see feet.", "start": 29.1, "end": 30.8},
+  {"who": "Mosé", "words": "There I look", "start": 32.3, "end": 33.45},
+  {"who": "Mosé", "words": "and see people.", "start": 33.8, "end": 34.8}
+ ],
+ "voices-free": [
+  {"who": "Mosé", "words": "He offered me.", "start": 7.4, "end": 8.42},
+  {"who": "Oro", "words": "I heard.", "start": 9.7, "end": 10.88},
+  {"who": "Mosé", "words": "I thought about it.", "start": 11.7, "end": 13.1},
+  {"who": "Oro", "words": "How long?", "start": 14.3, "end": 15.82},
+  {"who": "Mosé", "words": "As long as a heel.", "start": 16.4, "end": 17.78},
+  {"who": "Oro", "words": "And?", "start": 18.95, "end": 20.1},
+  {"who": "Mosé", "words": "Then the heel was finished.", "start": 20.7, "end": 22.21},
+  {"who": "Mosé", "words": "I know everybody's feet here, Oro.", "start": 26.0, "end": 27.92},
+  {"who": "Mosé", "words": "I look at the street and I see feet.", "start": 28.7, "end": 31.52},
+  {"who": "Mosé", "words": "There", "start": 32.25, "end": 32.91},
+  {"who": "Mosé", "words": "I'll look and see people.", "start": 33.35, "end": 34.71}
+ ]
+}
