@@ -142,6 +142,11 @@ export function houseUsables(rt, V, api) {
     for (const w of V.whoPieces || []) {
         const pu = w.use && PIECE_USE[w.use]; if (!pu) continue;
         const f = fwd(w, 0.75);
+        // 🎹 really played (features/piano): she sits on its bench (a keyboard on a stand: she stands at it), the whole house hears
+        if (w.use === "piano" && ctx.piano && withUses) {
+            const s = fwd(w, w.id === "keyboard" ? 0.6 : 0.66), P = { id: "who_" + w.id, kind: w.id === "keyboard" ? "keys" : "piano", name: w.id === "keyboard" ? "The keyboard" : "The piano", stand: w.id === "keyboard", seat: { x: s.x, z: s.z, ry: (w.ry || 0) + Math.PI }, cols: ["who_" + w.id], key: V.home.key, house: { V, bang: api.bang } }, X = ctx.piano.add(rt, P);
+            if (X) { U.attach(rt, { id: "who_" + w.id, kind: "piano", what: "piano", x: f.x, z: f.z, r: 0.9, uses: [{ id: "play", label: X.label, sound: "none", noise: 0, act: () => { X.open(); } }] }); ctx.piano.recall(rt, P); continue; }
+        }
         if (pu[0] === "sit") U.attach(rt, { id: "who_" + w.id, kind: "sit", what: pu[1], x: f.x, z: f.z, seat: { x: w.x, z: w.z, ry: w.ry }, col: "who_" + w.id });
         else U.attach(rt, { id: "who_" + w.id, kind: pu[0], what: pu[1], uses: uses(w.use), x: f.x, z: f.z, r: 0.8 });
     }

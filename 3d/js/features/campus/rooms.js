@@ -272,6 +272,8 @@ function buildAtrium(rt) {
     rt.person("tova", "npcWoman", { x: -5.9, z: -3.8, ry: Math.PI }, { name: TOVA, colors: { Top: "#f4f1ea", Bottom: "#37474f" } });
     rt.person("staff1", "npcMan", { x: 4.4, z: -1.2, ry: -Math.PI / 2 }, { name: "an engineer on a call", colors: { Top: "#37474f", Bottom: "#212121" } });
     rt.person("staff2", "npcWoman", { x: 2.2, z: 4.4, ry: Math.PI }, { name: "a designer staring at the tree", colors: { Top: ORANGE, Bottom: "#263238" } });
+    // 🏓 (features/pingpong) every campus has one, and somebody who has a meeting at it
+    if (ctx.pingpong) ctx.pingpong.add(rt, { id: "atrium", x: 6.2, z: -3.6, ry: 0, foe: "synergy", color: "#1F5F8B" });
     rt.every(9, 14, r2 => { const s = r2.byId.staff1; if (s && !r2.busy) r2.bubble(pick(["…no, the ORANGE orange. Not the other orange.", "Can we make it thinner? Can we make the MEETING thinner?", "I'm in the atrium. Yes, by the tree. Everyone's by the tree."]), s.p.obj, 2.6); });
     rt.every(12, 18, r2 => { const s = r2.byId.staff2; if (s && !r2.busy) r2.bubble(pick(["What if the phone… was a tree.", "Needs more kumquat.", "*sketches the tree for the 40th time*"]), s.p.obj, 2.4); });
     rt.hot({ id: "tova", x: -5.9, z: -2.0, r: 1.5, who: "tova", label: "👋 Talk to Tova", action: r2 => askTova(r2) });

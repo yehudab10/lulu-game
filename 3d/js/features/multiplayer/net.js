@@ -385,6 +385,7 @@ function applyState(id, d, snap, src = LEGACY) {
     // (🎳 her game in the alley — public, watch-only for strangers: [lane, gid, frames, her balls, Shimmy's balls] — lanes/net.js)
     p.mh = Array.isArray(d.mh) && d.mh.length >= 5 && d.mh.length <= 6 ? d.mh : null;            // (🙌 her hands on something: read + checked in hands/rules.js › decode)
     p.cr = Array.isArray(d.cr) && d.cr.length === 2 && Number.isInteger(d.cr[0]) && Math.abs(d.cr[0]) < 2e9 && Number.isInteger(d.cr[1]) && d.cr[1] >= -1 && d.cr[1] < 1e6 ? d.cr : null;
+    p.tt = ctx.pingpong && ctx.pingpong.wireOk ? ctx.pingpong.wireOk(d.tt) : null;          // (🏓 her game at a table: the last ball + the score, watch-only — pingpong/net.js)
     p.bw = Array.isArray(d.bw) && d.bw.length === 5 && Number.isInteger(d.bw[0]) && d.bw[0] >= 1 && d.bw[0] <= 4 && typeof d.bw[1] === "string" && /^[a-z0-9]{1,8}$/.test(d.bw[1])
         && (d.bw[2] === 3 || d.bw[2] === 10) && typeof d.bw[3] === "string" && /^[a-z0-9]{0,126}$/.test(d.bw[3]) && typeof d.bw[4] === "string" && /^[a-z0-9]{0,126}$/.test(d.bw[4]) ? d.bw : null;                                                                            // (her encounter's cars, as puppets)
     p.dc = typeof d.dc === "string" && /^[a-z0-9_]{1,16}$/.test(d.dc) ? d.dc : null;          // (her bling decoration)
@@ -585,6 +586,7 @@ function sendState() {
     if (me.dm) d.dm = me.dm;                          // (🪞 the clay face she has on herself for a while, 24 bytes — features/drlulu/mine.js)
     if (me.dl) d.dl = me.dl;                          // (🩺 faces she made out of clay, walking by her, ≤ 2 × ~40 bytes — features/drlulu/net.js)
     if (me.mh) d.mh = me.mh;                          // (🙌 what she has her hands on together with others, ~30 bytes, only while she does — features/hands)
+    if (me.tt) d.tt = me.tt;                          // (🏓 the last ball of her game + the score, ~50 bytes, only while she plays — features/pingpong)
     if (me.bw) d.bw = me.bw;
     if (me.cr) d.cr = me.cr;                          // (🎡 the casino's roulette: [joined, the spin with her bet | −1])                          // (🎳 her own game in the alley, while she's bowling — watch-only for strangers)                          // (her business near her — a registered kind, dx×10, dz×10, heading×100 — ≤ 3)
     if (me.f) d.f = me.f;                             // (on foot: her move / look / height — the friends' foot code, party/remote.js)                          // (her salon hairdo — the default sheitel is never sent)

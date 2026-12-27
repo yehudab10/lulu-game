@@ -1520,6 +1520,7 @@ export class Room {
         for (const [o, ids] of [...copies]) if (o.userData.wholeOf) for (const i of [...ids]) for (const [m, j] of o.userData.wholeOf(i)) { let s = copies.get(m); if (!s) copies.set(m, s = new Set()); s.add(j); }
         const seat = hit.size || copies.size ? this.seatNow(cam, L) : null;
         if (seat) { for (const o of [...hit]) if (seat.has(o)) { hit.delete(o); gone.delete(o); } for (const [o, ids] of [...copies]) { for (const i of [...ids]) if (seat.copy(o, i)) ids.delete(i); if (!ids.size) copies.delete(o); } }
+        if (this.camFn && this.camFn.keep) for (const o of [...hit]) if (this.camFn.keep(o)) { hit.delete(o); gone.delete(o); }      // (camFn.keep(mesh): the thing this shot is OF, a piano, never fades from under her hands)
         const some = this.someGone || (this.someGone = new Map());
         for (const [o, ids] of copies) {
             let f = some.get(o);
