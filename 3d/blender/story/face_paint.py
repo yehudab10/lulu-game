@@ -38,7 +38,9 @@ def plan(Fd, P, L):
     hair = hexc(L.get('hair', '#2a1c14'))
     if L.get('brows', 1) > 0:                                                                                                              # brows: a wedge, thick inside, thin outside
         t = np.clip((x - 1.05) / 4.0, 0, 1); cy = P['browY'] + .05 + .62 * np.sin(np.clip(t * 1.15, 0, 1) * np.pi * .72) - .45 * t ** 3 + L.get('browup', 0); th = (.40 - .27 * t) * L.get('brows', 1); a = step(1.25, .45, np.abs(y - cy) / th) * step(.75, 1.35, x) * step(5.25, 4.4, x) * (z > 3); st = .72 + .28 * np.sin((x * 1.0 + (y - cy) * 1.6) * 16 + rng.standard_normal() * 3); m(hair * .8 + base * .08, a * st * .92)
-    hl = 7.6 - .03 * x ** 2 - (.8 * step(4, 6, x)); on = (y > hl - .5) | ((z < 3.2) & (y > -1.5)) | ((z < -1.5) & (y > -8)); a = np.where(z > 3, step(hl - .5, hl + .7, y), step(4.4, 2.6, z) * step(-3.5, -1.2, y + (z < -1) * 6)); m(hair * (1 + .25 * noise(h, w, 14, rng)[..., None]), a * L.get('scalp', 1))
+    G = type('G', (), P); gh, gb, near = H.grown(G, x, y, z); hc = hexc(L.get('hair', '#2a1c14')); gy = L.get('grey', 0); hc = hc + (np.array([.62, .59, .55], F) - hc) * gy; st = 1 + .20 * noise(h, w, 9, rng) + .22 * np.clip(cur - .9, -.6, .6); a = gh * L.get('scalp', 1); m(hc * st[..., None], np.clip(a * 1.15, 0, 1) if P['hair'] > 0 or L.get('scalp', 1) == 1 else a)
+    if P['beard'] > 0 or P['moust'] > 0:
+        tp = -4.15 + P['noseL']; ms = np.exp(-((y - (mY + .85 - .16 * x)) / .42) ** 4) * step(P['mouthW'] + .7, P['mouthW'] - .2, x) * (z > 6) * P['moust']; bb = np.clip(np.maximum(gb * (1 - near) * P['beard'], ms * (1 - inl)), 0, 1); m(hc * 1.05 * st[..., None], bb * .95); a = np.maximum(a, bb)
     m(deep * .3, np.clip(-cur - 1.2, 0, 1) * .5); C *= (1 + .05 * noise(h, w, 40, rng))[..., None]; C *= 1 + .05 * np.stack([noise(h, w, 24, rng), 0 * x, -noise(h, w, 24, rng)], -1); Fd['lid'] = d; Fd['inl'] = inl; Fd['hairmask'] = a; return np.clip(C, 0, 1)
 def flow(Fd, P):
     """which way the brush goes: round the eyes, round the mouth, down the cheeks"""

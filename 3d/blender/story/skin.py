@@ -10,8 +10,8 @@ def rays(u, v):
     """u −π…π round the head (0 = the nose), v 0 = crown … 1 = the root of the neck"""
     u = np.asarray(u, F); v = np.asarray(v, F); fr = .5 + .5 * np.cos(u); lo = -46 - 21 * step(.25, 1., fr)
     a = np.clip(v / VB, 0, 1); b = np.clip((v - VB) / (1 - VB), 0, 1); s = step(0, 1, b)
-    el = np.where(v < VB, 90 + (lo - 90) * a, lo + (-6 - lo) * s); el = np.radians(el)
-    o = np.stack([0 * v, -2 - 14.2 * b, 1.5 - 3.6 * s], -1); d = np.stack([np.cos(el) * np.sin(u), np.sin(el), np.cos(el) * np.cos(u)], -1)
+    el = np.where(v < VB, 90 + (lo - 90) * a, lo + (-4 - lo) * s); el = np.radians(el)
+    o = np.stack([0 * v, -2 - 16.6 * b, 1.5 - 3.6 * s], -1); d = np.stack([np.cos(el) * np.sin(u), np.sin(el), np.cos(el) * np.cos(u)], -1)
     return o.astype(F), d.astype(F)
 def out(f, u, v, n=90):
     o, d = rays(u, v); t = np.full(len(o), .5, F); live = np.ones(len(o), bool)

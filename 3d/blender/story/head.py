@@ -10,8 +10,12 @@ BASE = dict(
     eyeX=3.2, eyeY=0.0, eyeZ=7.15, eyeR=1.32,
     noseL=0.0, noseZ=11.15, noseW=.95, bridge=.66, bridgeZ=9.05, tip=.78, hump=0.0,
     lipU=1.15, lipL=1.12, mouthW=2.4, mouthY=-7.15, mouthZ=8.95,
-    neckR=4.1, neckBack=-2.4, age=0.0)
+    neckR=4.1, neckBack=-2.4, age=0.0,
+    beard=0.0, beardL=1.0, moust=0.0, hair=0.0, hairline=7.4, hairN=11)          # beard and hair are more clay on the same head; their strands are cut in
 
+def grown(g, x, y, z):
+    """where hair and beard grow, 0…1 (x ≥ 0)"""
+    h = step(g.hairline - .9, g.hairline + .5, y + .030 * x * x + .9 * step(4, 6.2, x)) * step(1.0, 4, z) + step(4.2, 2.4, z) * step(-3.2, -.8, y + step(1.5, -1.5, z) * 6.2); b = step(-4.4, -7.0, y - .55 * np.maximum(x - 3.0, 0)) * step(-2.0, 1.2, z) * step(-14.0, -11.5, y); near = np.exp(-((x / (g.mouthW * 1.05)) ** 2 + ((y - g.mouthY + .15) / 1.15) ** 2) ** 2); return np.clip(h, 0, 1), np.clip(b, 0, 1), near
 def head(P=None, ears=True):
     P = {**BASE, **(P or {})}; g = type('P', (), P)
     age = g.age
@@ -30,7 +34,7 @@ def head(P=None, ears=True):
         d = smin(d, ell(p, (g.cheekW, g.cheekY, g.cheekZ), (1.7 * g.cheekR, 1.35 * g.cheekR, 2.6), rot(8, 36, 10)), 2.6)
         d = smin(d, ell(p, (2.7, -4.3, 6.9), (2.0 * g.fat, 2.5 * g.fat, 1.95 * g.fat)), 2.2)
         d = smin(d, ell(p, (1.7, -3.2, 7.6), (1.5, 2.0, 1.5)), 1.8)                              # beside the nose
-        if g.hollow > 0: d = sub(d, ell(p, (5.0, -6.0, 6.0), (1.3, 2.4, 1.6), rot(0, 40, 0)) + .8 - .8 * g.hollow, 2.4)
+        if g.hollow > 0: d = sub(d, ell(p, (5.0, -6.0, 6.0), (2.2, 2.6, 2.2), rot(0, 40, 0)) + 1.15 - .75 * g.hollow, 3.4)
         # ---- brow + sockets
         d = smin(d, cap(p, (1.1, g.browY - .25, 8.55), (4.6, g.browY + .15, 6.6), .55 + g.brow * .5, .5 + g.brow * .3), 1.3)
         sock = ell(p, (3.2, .05, 9.75), (2.0, 1.15, 1.55 * g.socket), rot(0, 16, -4))
@@ -64,20 +68,37 @@ def head(P=None, ears=True):
         E = (g.eyeX, g.eyeY, g.eyeZ)
         d = smin(d, sphere(p, E, g.eyeR + .17), .55)
         # ---- neck
-        n = cap(p, (0, -5.0, -1.4), (0, -17.5, g.neckBack - .9), g.neckR, g.neckR * 1.08)
-        n = smin(n, cap(p, (4.7, -4.4, -1.8), (.9, -17.2, 1.2), .8, .7), 1.8)                    # the muscle from ear to collarbone
+        n = cap(p, (0, -5.0, -1.4), (0, -24, g.neckBack - 2.0), g.neckR, g.neckR * 1.16)
+        n = smin(n, cap(p, (4.7, -4.4, -1.8), (1.2, -19.5, 1.2), .8, .8), 1.8)                    # the muscle from ear to collarbone
         n = smin(n, ell(p, (0, -12.2, 1.9), (1.0, 2.0, .9)), 1.6)
         d = smin(d, n, 1.7)
         # ---- years
         if age > 0:
-            fold = cap(p, (1.75, -4.5, 9.3), (3.35, -7.6, 7.75), .16, .20); d = sub(d, fold, .5 + .3 * age) if age > .3 else d
+            fold = cap(p, (1.8, -4.4, 9.2), (3.2, -7.2, 7.8), .02); d = d + age * .17 * bump(fold, .42)
             d = d + age * .10 * bump(cap(p, (3.0, -8.4, 7.4), (3.3, -10.0, 6.0), .02), .35)
             d = d + age * .13 * bump(cap(p, (1.9, -1.35, 8.75), (3.9, -1.9, 8.1), .02), .22)     # under the eyes
-            for k in (3.0, 3.9, 4.8): d = d + age * .045 * bump(y - k - .12 * np.cos(x * 1.1), .13) * step(4.6, 3.0, x) * step(4, 6, z)
+            for k, a_ in ((3.0, .8), (3.8, 1.), (4.7, .6)): d = d + age * .032 * a_ * bump(y - k - .16 * np.cos(p0[:, 0] * .9 + k), .15) * step(4.4, 2.0, np.abs(p0[:, 0] - .4 * np.sin(k * 5))) * step(4, 6, z)
+        # ---- hair, beard: a mass with grooves that follow how it grows
+        if g.hair > 0:
+            on = grown(g, x, y, z)[0]; an = np.arctan2(p0[:, 0], z + 1.5); gv = np.sin(an * g.hairN * 1.6 + 1.1 * np.sin(y * .75 + an * 3) + 1.3 * np.sin(an * 5)) * .5 + .5; gv = 1 - (1 - gv) ** 2; d = d - on * g.hair * (.66 + .34 * gv * step(11.2, 8.5, y))
+        if g.beard > 0:
+            _, on, near = grown(g, x, y, z)
+            b = ell(p, (0, g.chinY - .55 * g.beardL, g.chinZ - .35), (3.1, 1.9 + 1.7 * g.beardL, 2.0)); b = smin(b, d - .75 * on, 1.2); gv = np.sin(x * 5.2 + .8 * np.sin(y * 1.3) + y * .5) * .5 + .5; b = b + .16 * gv * on; k_ = np.clip(on * (1 - near), 0, 1); d = d + (np.minimum(b, d) - d) * step(.0, .6, k_) * step(0, 1, g.beard) + 0
+        if g.moust > 0:
+            t = cap(p, (.25, mY + 1.05, mZ + .15), (mW + .25, mY + .25, mZ - 1.15), .42, .28) + .06 * np.sin(x * 9 + y * 5); d = smin(d, t, .45)
         return d
     f.P = g
     return f
 
+def ear(f):
+    """her left ear, sitting on the head f"""
+    o = march(f, np.array([[20., -1.3, .1]], F), np.array([[-1., 0, 0]], F), 30, 90, .7)[0]; X = 20. - o; R = rot(0, -24, 0) @ rot(-8, 0, 0); rim = [(-.1, 1.55, .9), (.05, 2.55, .35), (.12, 2.75, -.55), (.18, 2.2, -1.35), (.2, 1.0, -1.65), (.16, -.4, -1.4), (.08, -1.5, -.75)]
+    def e(p0):
+        p = (p0 - v(X + .25, -1.3, -.15)) @ R; q = p / v(1, 1, 1); d = ell(q, (0, .5, -.35), (.34, 2.5, 1.5)); d = smin(d, ell(q, (.02, -1.95, -.15), (.30, .85, .62)), .5); d = sub(d, ell(q, (.55, -.05, -.05), (.62, 1.15, .78)), .35); d = sub(d, ell(q, (.52, 1.5, -.55), (.42, .95, .6)), .3)
+        h = np.full(len(q), 9., F)
+        for a, b in zip(rim[:-1], rim[1:]): h = smin(h, cap(q, a, b, .24), .15)
+        d = smin(d, h, .16); d = smin(d, ell(q, (.16, -.35, .75), (.26, .5, .3)), .25); d = smin(d, cap(q, (-.7, -.6, .2), (0, 0, 0), .8), .5); return d
+    e.X = X; return e
 if __name__ == '__main__':
     import sys, time
     t = time.time(); f = head(); clay(f, sys.argv[1], [(0, 0), (35, 0), (90, 0), (30, -25)]); print(time.time() - t)
