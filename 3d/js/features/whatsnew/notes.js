@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-27 ──
     { id: "minimap", date: "2026-12-27", kind: "big", emoji: "🗺️", title: "A map in the corner",
       text: "It turns with you and shows the way to your pin, street by street. Tap it for the big Map. Tap the minus to put it away." },
+    { id: "moon-jars", date: "2026-12-27", kind: "small", emoji: "🫙", title: "Leave a note on the moon", where: "hw:space", web: true,
+      text: "Put a few words and a small thing into a jar. One other player finds it. And there may be one up there for you." },
     { id: "moon-town", date: "2026-12-27", kind: "small", emoji: "🏘️", title: "A town on the moon", where: "hw:space",
       text: "Bring a chair, a lamp or a whole bathtub. It stands in the town on the moon with your name on it. And look for jars in the dust." },
     { id: "room-for-everyone", date: "2026-12-27", kind: "small", emoji: "🚐", title: "Room for everyone",

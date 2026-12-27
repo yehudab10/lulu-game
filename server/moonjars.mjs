@@ -4,7 +4,7 @@
 //
 // ADDITIVE like /plaques/*: new endpoints under /moon/jar/* (moon.mjs hands them over) on the existing global Board object + three small
 // tables. Nothing that exists changes shape; an old client never calls it; a new client asks only while GET /world/config says
-// moonjars: 1. KILL SWITCH: world.mjs › WORLD.moonjars (0: /moon/jar/config says { off: 1 }, everything else { ok: false, why: "off" };
+// moonjars: 2 (the website only; 1 is what older copies ask for, never used). KILL SWITCH: world.mjs › WORLD.moonjars (0: /moon/jar/config says { off: 1 }, everything else { ok: false, why: "off" };
 // the games go back to the jars of the people from the site).
 //
 // WORDS A PLAYER TYPED, READ BY SOMEBODY SHE DOESN'T KNOW, OFTEN A CHILD. So:

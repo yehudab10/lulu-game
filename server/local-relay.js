@@ -655,7 +655,7 @@ function moonReg() {
   }));
   return moonP;
 }
-if (process.env.MOONJARS) import("./world.mjs").then((w) => { w.WORLD.moonjars = process.env.MOONJARS === "1" ? 1 : 0; });          // 🫙 MOONJARS=1, MOONJARS_CFG: the same for the jars (moonjars.mjs)
+if (process.env.MOONJARS) import("./world.mjs").then((w) => { w.WORLD.moonjars = process.env.MOONJARS === "1" ? 2 : 0; });          // 🫙 MOONJARS=1, MOONJARS_CFG: the same for the jars (moonjars.mjs)
 if (process.env.MOON != null) import("./world.mjs").then((w) => { w.WORLD.moon = process.env.MOON === "1" ? 1 : 0; });
 if (process.env.MOONTOWN) import("./world.mjs").then((w) => { w.WORLD.moontown = process.env.MOONTOWN === "1" ? 1 : 0; });      // (🏘️ the town up there, moontown.mjs)
 function handleMoon(req, res, pathname) {

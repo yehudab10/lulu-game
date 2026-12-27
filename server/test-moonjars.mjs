@@ -62,8 +62,8 @@ const account = async (name) => { const X = { pid: rnd(16, "ABCDEFGHIJKLMNOPQRST
 const key = () => rnd(12, "abcdefghijklmnopqrstuvwxyz0123456789"), SP = { x: -20, z: 40 }, leave = (X, note, o = {}) => post("leave", X, Object.assign({ k: key(), th: 1, note }, SP, o));
 const find = async (X) => { const l = await post("look", X); return l.jar ? Object.assign({ i: l.jar.i }, await post("open", X, { i: l.jar.i })) : null; };
 try {
-  console.log("▶ switched off (as it ships)");
-  check("the switch ships 0", WORLD.moonjars === 0);
+  console.log("▶ switched off");
+  check("the switch is 0 or 2 (never 1: the app's older copies would hear it)", WORLD.moonjars === 0 || WORLD.moonjars === 2);
   const A = await account("Avigail"), B = await account("Bluma"), C = await account("Chaya"), D = await account("Dovid"), E = await account("Efraim"), N = await account("");
   on = false; check("off: config says so, nothing is taken, nothing given", (await M.handle("/moon/jar/config", "GET", {}, "1")).body.off === 1 && (await leave(A, "Hello")).why === "off" && (await post("look", A)).why === "off" && M.jars.waiting() === 0); on = true;
 
@@ -121,7 +121,7 @@ try {
   const here = path.dirname(fileURLToPath(import.meta.url)), port = 42000 + (process.pid % 18000), P = spawn(process.execPath, [path.join(here, "local-relay.js")], { env: { ...process.env, PORT: String(port), ACCT_FAST: "1", MOONJARS: "1", MOON: "" }, stdio: ["ignore", "ignore", "inherit"] }), BASE = `http://127.0.0.1:${port}`, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     for (let i = 0; i < 40; i++) { try { if ((await fetch(BASE + "/health")).ok) break; } catch (x) { /* not yet */ } await wait(150); } const http = async (u, X, b = {}) => { await wait(40); const r = await fetch(BASE + u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, pid: X.pid, sec: X.sec }) }); return r.json(); };
-    const flags = (await (await fetch(BASE + "/world/config")).json()).world; check("its own switch: jars on, the flags off", flags.moonjars === 1 && flags.moon === 0 && (await (await fetch(BASE + "/moon/jar/config")).json()).cfg.max === NOTE.max && (await (await fetch(BASE + "/moon/config")).json()).off === 1);
+    const flags = (await (await fetch(BASE + "/world/config")).json()).world; check("its own switch: jars on, the flags off", flags.moonjars === 2 && flags.moon === 0 && (await (await fetch(BASE + "/moon/jar/config")).json()).cfg.max === NOTE.max && (await (await fetch(BASE + "/moon/config")).json()).off === 1);
     const X = await (async () => { const Y = { pid: rnd(16, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"), sec: rnd(32, "abcdefghijklmnopqrstuvwxyz") }; await http("/acct/hello", Y); await http("/acct/name", Y, { name: "KugelFan18" }); return Y; })(), Y = await (async () => { const Z = { pid: rnd(16, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"), sec: rnd(32, "abcdefghijklmnopqrstuvwxyz") }; await http("/acct/hello", Z); await http("/acct/name", Z, { name: "Pickle42" }); return Z; })();
     const long = "ééé ".repeat(34) + "hi"; const l = await http("/moon/jar/leave", X, { k: key(), th: 7, note: long, ...SP }), k2 = await http("/moon/jar/look", Y), o = k2.jar && await http("/moon/jar/open", Y, { i: k2.jar.i }); check("the longest note there is goes through whole", l.ok && o && o.note === long && o.n === "KugelFan18", [l, k2, o]);
   } finally { P.kill(); }
