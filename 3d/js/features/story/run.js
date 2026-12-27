@@ -1,5 +1,6 @@
 // features/story/run.js — plays a chapter's script (plain data; the words are listed in check.js › VERBS) on the stage. Every wait is on the stage's own clock and dies with the map.
 import { lineId } from "./check.js";
+import { makeStraw } from "./straw.js";
 import { makeTug } from "./pet.js";
 import { makeDrill } from "./drill.js";
 import { talk } from "./talk.js";
@@ -76,6 +77,7 @@ export function makeRun(G) {
         const run = () => G.until(dt => { shown += dt; if (shown > 4 && D.strokes < 3) G.offer("use", b.t || "Hold, and let go", null); else G.unoffer("use"); const end = D.step(dt, hold.down); o.userData.show(D, dt); return end || (D.stop && !cry); });
         await run(); if (D.stop) { cry = true; G.unoffer("use"); if (b.slip) { const r = await beats(b.slip, id); if (r) return r; } D.go(); hold.release(); await run(); } G.unoffer("use"); G.drilling = null; facts.hole = 1; sound.one("tk", 0.6);
     }
+    const W = makeStraw(G, { beats: (B, id) => beats(B, id), facts, sound, hold, talk });
     const M = makeMoves(G, { script, facts, name, thingName, beats: (B, id) => beats(B, id) }); G.handBack = def => M.hand(def);
     async function beat(b, i, id) {
         hold.release();        // (a tap that stood for "held" ends with what it was meant for)
@@ -89,7 +91,7 @@ export function makeRun(G) {
         else if ("spin" in b) { b.spin === "no" ? await G.refuse(b.secs || 0) : G.spinning(b.spin); } else if (b.tremble) G.spin.tremble(b.tremble, b.secs || 6); else if (b.knots) { G.spin.knot(b.knots); await G.until(() => G.spin.felt >= b.knots && G.spin.twist <= 0); G.spin.knot(0); }
         else if (b.lumps) { const L = G.spin.thread.slice(); if (!L.length && b.none) return beats(b.none, id); for (const x of L) if (b.lumps[x]) { const r = await beats(b.lumps[x], id); if (r) return r; } }
         else if (b.listen) await M.listen(b); else if (b.blend) return M.blend(b, id); else if (b.bundle) await M.bundle(b); else if ("hand" in b) M.hand(b);
-        else if (b.tasks) return tasks(b, id); else if (b.pull) await pull(b); else if (b.roll) await roll(b); else if (b.turn) return turn(b, id); else if (b.lift) await lift(); else if ("pet" in b) G.petting(b.pet, b); else if (b.tug) return tug(b, id); else if (b.drill) await drill(b, id); else if (b.spun) await spun(b); else if (b.noise) for (const [k, v] of Object.entries(b.noise)) G.noise(k, v); else if (b.drop) G.drop(b.drop, b.at); else if (b.hidden) G.binThing(b.hidden); else if (b.become) G.become(b.become, b.was); else if (b.led) await M.led(b);
+        else if (b.tasks) return tasks(b, id); else if (b.pull) await pull(b); else if (b.roll) await roll(b); else if (b.turn) return turn(b, id); else if (b.lift) await lift(); else if ("pet" in b) G.petting(b.pet, b); else if (b.tug) return tug(b, id); else if (b.drill) await drill(b, id); else if (b.spun) await spun(b); else if (b.gather) await W.gather(b); else if (b.lose) return W.lose(b, id); else if (b.noise) for (const [k, v] of Object.entries(b.noise)) G.noise(k, v); else if (b.drop) G.drop(b.drop, b.at); else if (b.hidden) G.binThing(b.hidden); else if (b.become) G.become(b.become, b.was); else if (b.led) await M.led(b);
         else if (b.go) await reach(b.go, b.goal, b.near, b.auto); else if (b.take) { const t = G.things.get(b.take); await reach(t.at, b.goal, 1.2); await use(t.at, `Take ${thingName(b.take)}`); G.take(b.take); sound.one("cloth"); facts["has_" + b.take] = 1; }
         else if (b.put) { await reach(b.at, b.goal, 1.2); await use(b.at, `Put down ${thingName(b.put)}`); G.drop(b.put, b.at); sound.one("cloth"); facts["has_" + b.put] = 0; } else if (b.pack) await pack(b);
         else if (b.walk) { const p = G.stroll(G.folk.get(b.walk) || G.her, b.to, b.speed || 1.1); if (b.wait !== false) await p; else p.catch(() => { }); } else if (b.face) { if (b.face === "her") G.her.face = G.toward(G.her, b.to); else { const f = G.folk.get(b.face); f.h = G.toward(f, b.to); } }
