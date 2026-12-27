@@ -134,7 +134,8 @@ export const along = uid => { if (!live()) return undefined; try { const q = par
 
 export function init(S, api) {
     MW.api = api; MW.S = clean(S); if (!SWITCH.on) return; register();
-    // (pickup hears of the moon before it hears of space, which tells it at boot too: whoever came first is asked first)
-    on("boot", () => { if (ctx.pickup) ctx.pickup.about("moon", { now: () => live() && !!MW.S.now, line: () => (MW.S.now && MW.S.now.did.grass ? L.line.down : can() ? L.line.on : L.line.off), at: tower }); ctx.space.ways.add(offers); LD.then.push(() => { MW.crate().then(m => m.stand && m.stand()).catch(e => console.warn("[space moon] crate", e)); }); });
+    // (whoever tells pickup first is asked first, and space tells it at boot: so here, at once, or the mark would say she was by the rocket)
+    let told = false; const tellIt = () => { if (told || !ctx.pickup) return; told = true; ctx.pickup.about("moon", { now: () => live() && !!MW.S.now, line: () => (MW.S.now && MW.S.now.did.grass ? L.line.down : can() ? L.line.on : L.line.off), at: tower }); }; tellIt();
+    on("boot", () => { tellIt(); ctx.space.ways.add(offers); LD.then.push(() => { MW.crate().then(m => m.stand && m.stand()).catch(e => console.warn("[space moon] crate", e)); }); });
 }
 export const waysDebug = { MW, get W() { return MW.S && MW.S.w; }, clean, home, keep, offers, captain, strap, cheese, sell, fly, stay, shut, open, lids, can, tower, again, wake };
