@@ -28,7 +28,7 @@ def collar(f, k, nu=128, nv=22, top=63., cut=(38, 66, 60), pleats=26, off=.12):
     """the linen shirt that shows at the neck, gathered into a narrow band"""
     th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; lo = _neckline(th, *cut) - 9; hi = np.where(np.cos(th) > 0, top + (80 - top) * (1 - np.abs(np.cos(th)) ** 1.4), 80 - 4 * np.abs(np.cos(th))); el = hi + (lo - hi) * s
     fold = np.cos(th * pleats + .8 * np.sin(5 * th)) * step(0, .25, s) * step(1.3, .3, s) * .16; return shell(f, el, 121 * k, th, off + fold + .16 * bump(s - .06, .07))
-def sleeve(f, J, nu=44, nv=56, r0=3.4, r1=4.0, frames=26, extra=1.10, stop=.95, puff=0.0, seed=5, bend=1.0, mass=.3):
+def sleeve(f, J, nu=44, nv=56, r0=3.4, r1=2.95, frames=26, extra=1.10, stop=.985, puff=0.0, seed=5, bend=1.0, mass=.3):
     """a tube on her left arm, a little too long, so it breaks into folds; sewn in at the shoulder and the wrist"""
     a, e, w = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]; a = a + (a - e) / np.linalg.norm(a - e) * 3.4 + np.array([-1.0, -1.2, 0]); w = e + (w - e) * stop; L1, L2 = np.linalg.norm(e - a), np.linalg.norm(w - e); s = np.linspace(0, 1, nv); d = s * (L1 + L2); c = np.where(d[:, None] < L1, a + (e - a) * (d / L1)[:, None], e + (w - e) * ((d - L1) / L2)[:, None])
     for _ in range(5): c[1:-1] = (c[:-2] + c[1:-1] * 2 + c[2:]) / 4

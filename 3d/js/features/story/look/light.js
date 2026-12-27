@@ -12,7 +12,7 @@ export const U = {
 export const MOMENTS = {
     // colours are light, not paint: linear strength is colour × number
     dusk: { up: ["#6485c9", 1.25], low: ["#9f9fc4", .95], ground: ["#6a5f6a", .50], glow: ["#ff9a5e", .55], glowDir: [-.9, .22, .5], key: ["#ff9c58", 2.4], keyDir: [-.78, .36, .52], fill: ["#a9b0d6", .30], fog: ["#7f8ab8", .55], fogD: .012, expo: 1.35, lift: [.008, .012, .030], gain: [1.02, 1, 1], sat: 1.06, con: 1.08 },
-    late: { up: ["#41558f", .50], low: ["#8d7ba3", .34], ground: ["#443a40", .24], glow: ["#d97f63", .30], fill: ["#8f9ccc", .20], glowDir: [-.9, .18, .5], key: ["#8fa0d6", .22], keyDir: [.45, .75, .45], fog: ["#4d5479", .42], fogD: .02, expo: 1.18, lift: [.010, .011, .026], gain: [1.02, 1, 1], sat: 1.0, con: 1.05 },
+    late: { up: ["#4a6cc0", .95], low: ["#7f8fc8", .70], ground: ["#4b4a62", .34], glow: ["#e08a68", .22], fill: ["#8f9ccc", .20], glowDir: [-.95, .16, .3], key: ["#8fa6e0", .30], keyDir: [.45, .75, .45], fog: ["#4a5f9c", .42], fogD: .016, expo: 1.32, lift: [.006, .010, .028], gain: [1.02, 1, 1], sat: 1.04, con: 1.08 },
     night: { up: ["#2c3c6e", .34], low: ["#2e3a60", .20], ground: ["#221f2a", .16], glow: ["#000000", 0], fill: ["#7f92cc", .13], glowDir: [-.9, .2, .5], key: ["#8ea6e8", .30], keyDir: [.5, .72, .42], fog: ["#1c2440", .30], fogD: .026, expo: 1.45, lift: [.006, .009, .024], gain: [1.02, 1, .98], sat: .96, con: 1.06 },
     noon: { up: ["#7d9fd0", .85], low: ["#c9c3b4", .62], ground: ["#b09878", .55], glow: ["#000000", 0], fill: ["#ffffff", .10], glowDir: [0, 1, 0], key: ["#fff0d2", 2.3], keyDir: [-.42, .82, .38], fog: ["#c8d0d8", .9], fogD: .006, expo: .82, lift: [.006, .006, .010], gain: [1, 1, 1], sat: 1, con: 1.03 },
 };

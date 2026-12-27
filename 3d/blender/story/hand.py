@@ -30,7 +30,7 @@ def hand(k=1.0, slim=1.0, curl=1.0, age=0.0):
             for i in (1, 2): g = smin(g, sphere(p, q[i] + np.array([.12, 0, 0]), r[i] * (.80 + .16 * age)), .3)
             g = smin(g, sphere(p, q[0] + np.array([.20, .1, 0]), r[0] * (.72 + .15 * age)), .6)                                 # knuckle
             t = q[3] - q[2]; t /= np.linalg.norm(t); nail = q[3] - t * .35 + np.array([.42, 0, 0]) * r2 / .6
-            g = sub(g, box(p, tuple(nail + np.array([.18, 0, 0])), (.16, .48, .36), .1), .1); d = smin(d, g, .42)
+            d = smin(d, g, .42)
         q = J['thumb']; r = np.linspace(THUMB[2], THUMB[3], 4) * s; g = cap(p, q[0], q[1], r[0], r[1] * .95)
         for i in (1, 2): g = smin(g, cap(p, q[i], q[i + 1] - (q[i + 1] - q[i]) * (0 if i < 2 else .1), r[i] * .95, r[i + 1]), .25)
         d = smin(d, g, .9); return d * k

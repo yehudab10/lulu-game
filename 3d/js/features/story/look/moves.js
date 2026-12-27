@@ -21,6 +21,8 @@ export class Actor {
     stand() { this.sitting = 0; this.arm("both", "hang"); return this; }
     /** hold: "hang" | "clasp" | "front" (something in front) | "reach" (to: a point in the world, or () => point) | "own" (at: person's space) */
     arm(s, mode, o = {}) { for (const k of s === "both" ? ["L", "R"] : [s]) { const a = this.arms[k]; if (a.mode !== mode || o.at || o.to) { this.handFrom[k].copy(this.hand[k]); a.w = 0; } Object.assign(a, { at: null, to: null, grip: null, q: null, thumb: null, elbow: null }, { mode, ...o }); } return this; }
+    /** puts a thing into a hand (null = lets go). at: metres in the hand's own space, turn: radians */
+    hold(s, thing, { at = [-.022, -.085, .012], turn = [0, 0, 0], level = false } = {}) { const B = this.rig.B["hand" + s], old = this["_h" + s]; if (old) old.removeFromParent(); this["_h" + s] = thing; if (thing) { B.add(thing); thing.position.set(at[0] * (s === "L" ? 1 : -1), at[1], at[2]).multiplyScalar(this.k); thing.rotation.set(...turn); thing.userData.level = level ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn)) : null; } return this; }
     /** where the palm of a hand is, in the world */
     palm(s, out = v()) { const B = this.rig.B["hand" + s]; out.copy(this.rig.B["middle1" + s].userData.at).sub(B.userData.at).multiplyScalar(.72); return B.localToWorld(out); }
     update(dt) {
@@ -50,7 +52,7 @@ export class Actor {
             else if (a.mode === "reach") { T.copy(typeof a.to === "function" ? a.to() : a.to); o.worldToLocal(T); }
             if (a.grip != null) grip = a.grip; if (a.thumb != null) th = a.thumb; if (a.elbow) el = a.elbow; if (a.q) S.handQ[s] = a.q; const u = ease(a.w); if (a.w < 1) T.lerpVectors(this.handFrom[s], T, u); if (this.shake) { T.x += Math.sin(t * 41 + sg) * .0022 * this.shake; T.y += Math.sin(t * 37 + sg * 2) * .003 * this.shake; } this.hand[s].copy(T); S.hand[s].copy(T); S.elbow[s].set(...el); S.grip[s] = damp(S.grip[s], grip + .03 * n(.7, 15 + sg), 8, dt); S.thumb[s] = damp(S.thumb[s], th, 8, dt);
         }
-        this.face.update(dt); this.rig.apply(dt); if (this.onUpdate) this.onUpdate(dt);
+        this.face.update(dt); this.rig.apply(dt); for (const s of ["_hL", "_hR"]) { const h = this[s]; if (h && h.userData.level) { h.parent.getWorldQuaternion(_q).invert(); h.quaternion.copy(_q).multiply(o.quaternion).multiply(h.userData.level); } } if (this.onUpdate) this.onUpdate(dt);
     }
     /** the point other people look at */
     eyes(out = this._e || (this._e = v())) { this.rig.B.head.getWorldPosition(out); out.y += .075 * this.k; return out.addScaledVector(_b.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y)), .08); }

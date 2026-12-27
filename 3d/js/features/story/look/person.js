@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON } from "./glsl.js";
+import { picture } from "./pack.js";
 const TYPES = { int16: Int16Array, int8: Int8Array, uint16: Uint16Array, uint8: Uint8Array };
 export const SLOTS = ["skin", "main", "second", "linen", "leather", "hair", "eye", "fixed"];
 
@@ -38,12 +39,6 @@ export function personMaterial(c, n, tints = {}, defines = {}) {
     const t = SLOTS.map(s => new THREE.Color(tints[s] || "#ffffff")); if (tints) for (const i of [1, 2, 3, 4]) { const c = t[i], l = c.r * .3 + c.g * .59 + c.b * .11; c.lerp(new THREE.Color(l, l, l), .12).multiplyScalar(1.7); }          // (the cloth's own picture is a tone round .8)
     return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, defines: { ...defines }, uniforms: { ...U, mapC: { value: c }, mapN: { value: n }, uTint: { value: t }, uWet: { value: 0 }, uFloor: { value: 0 }, uPr: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(i === 2 ? .95 : i === 3 ? .5 : .75, .4, 0, 0)) }, uSeen: { value: new THREE.Vector2(1, 1) } } });
 }
-/** colour and "how open" travel as two pictures (webp keeps its loss out of the numbers) and are joined here */
-export async function twoInOne(url, size = 1, maxW = 4096) {
-    const get = async u => createImageBitmap(await (await fetch(u)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), [a, b] = await Promise.all([get(url + ".webp"), get(url + "a.webp")]); const w = Math.min(a.width * size, maxW) | 0, h = a.height * w / a.width | 0, cv = new OffscreenCanvas(w, h), x = cv.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high";
-    x.drawImage(a, 0, 0, w, h); const p = x.getImageData(0, 0, w, h); x.drawImage(b, 0, 0, w, h); const q = x.getImageData(0, 0, w, h).data; for (let i = 0; i < q.length; i += 4) p.data[i + 3] = q[i]; a.close(); b.close();
-    const t = new THREE.DataTexture(p.data, w, h, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
-}
 export async function readPerson(url) {
     const b = await (await fetch(url + ".person")).arrayBuffer(), n = new DataView(b).getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base = 8 + n, arr = k => { const [o, len, ty] = meta.buf[k]; return new TYPES[ty](b, base + o, len); };
     const g = new THREE.BufferGeometry(), at = (name, k, size, norm) => g.setAttribute(name, new THREE.BufferAttribute(arr(k).slice(), size, norm)); at("pos4", "pos", 4, false); at("nrm4", "nrm", 4, true); at("uv", "uv", 2, true); at("skinIndex", "bi", 4, false); at("skinWeight", "bw", 4, true); g.setAttribute("dn4", new THREE.BufferAttribute(new Int8Array(meta.n * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(arr("idx").slice(), 1));
@@ -51,8 +46,9 @@ export async function readPerson(url) {
     const mv = {}; for (const k in meta.buf) if (k.startsWith("m_")) mv[k.slice(2)] = { i: arr(k), d: arr("d_" + k.slice(2)) };
     return { meta, g, mv };
 }
-export async function loadPerson(url, { size = 1, tints, defines } = {}) {
-    const [{ meta, g, mv }, c, n] = await Promise.all([readPerson(url), twoInOne(url + "_c", size), twoInOne(url + "_n", size)]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; return p;
+/** mesh: "" (close), "_m" (a phone), "_s" (far away: no hands to speak of, a face that only blinks); they wear the same pictures */
+export async function loadPerson(url, { size = 1, tints, defines, mesh = "" } = {}) {
+    const [{ meta, g, mv }, c, n] = await Promise.all([readPerson(url + mesh), picture(url + "_c", { size }), picture(url + "_n", { size })]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; return p;
 }
 const _p = new THREE.Vector3();
 export class Person {

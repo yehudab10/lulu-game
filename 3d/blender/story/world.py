@@ -55,7 +55,7 @@ class Set:
     # -------------------------------------------------------------- joining
     def gather(s, jig=1.0):
         """bend everything a little (walls lean, stones aren't square), then one mesh: positions, normals, tile, tint"""
-        P, N, K_, C_ = [], [], [], []; dg = bpy.context.evaluated_depsgraph_get(); off = s.rng.uniform(0, 50, 3)
+        P, N, K_, C_, G_ = [], [], [], [], []; dg = bpy.context.evaluated_depsgraph_get(); off = s.rng.uniform(0, 50, 3)
         def wob(x, f, sd): return np.sin(x[:, 0] * f + sd) * np.cos(x[:, 1] * f * 1.3 + sd * 2) + np.sin(x[:, 2] * f * .9 + sd * 3) * np.cos(x[:, 0] * f * .7 - sd)
         for o in s.o:
             if o['bevel'] > 0: m = o.modifiers.new('v', 'BEVEL'); m.width = o['bevel']; m.segments = o['segs']; m.limit_method = 'ANGLE'; m.angle_limit = .7; m.harden_normals = False
@@ -68,8 +68,8 @@ class Set:
                 vn = np.zeros_like(W); [np.add.at(vn, t[:, k], fn) for k in range(3)]; vn /= np.maximum(np.linalg.norm(vn, axis=1), 1e-9)[:, None]; n = vn[t]; hard = (n * un[:, None]).sum(-1) < .72; n[hard] = np.repeat(un[:, None], 3, 1)[hard]
             else:
                 vn = np.zeros_like(W); [np.add.at(vn, t[:, k], fn) for k in range(3)]; vn /= np.maximum(np.linalg.norm(vn, axis=1), 1e-9)[:, None]; n = vn[t]; hard = (n * un[:, None]).sum(-1) < .985; n[hard] = np.repeat(un[:, None], 3, 1)[hard]
-            P.append(W[t]); N.append(n); K_.append(np.full(len(t), o['tile'])); C_.append(np.tile(hexc(o['tint']) * (1 + s.rng.normal(0, .025)), (len(t), 1))); e.to_mesh_clear()
-        s.P, s.N, s.K, s.C = [np.concatenate(a) for a in (P, N, K_, C_)]; return len(s.P)
+            P.append(W[t]); N.append(n); K_.append(np.full(len(t), o['tile'])); lo = co * np.array(o.scale) if len(co) else co; ex = lo.max(0) - lo.min(0); d = M[:3, int(np.argmax(ex))]; d = np.abs([d[0], d[2], d[1]]); G_.append(np.full(len(t), int(np.argmax(d)) * 127 + (1 if np.argmax(d) == 2 else 0))); C_.append(np.tile(hexc(o['tint']) * (1 + s.rng.normal(0, .025)), (len(t), 1))); e.to_mesh_clear()
+        s.P, s.N, s.K, s.C, s.G_ = [np.concatenate(a) for a in (P, N, K_, C_, G_)]; return len(s.P)
     def probe_grid(s, lo, hi, n):
         """little cubes hung in the air: what they catch is how the light lies there, for people walking through"""
         ax = [np.linspace(a, b, k) for a, b, k in zip(lo, hi, n)]; G = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); s.pg = dict(lo=list(lo), hi=list(hi), n=list(n)); s.G = G; h = .03; D = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float); Q = []
@@ -77,7 +77,7 @@ class Set:
         s.PQ = (G[:, None, None] + np.array(Q)[None]).reshape(-1, 4, 3); return len(G)
     def bake(s, layers, size=1024, spp=48, margin=3, tris_hidden=None):
         """layers: name → what shines: dict(sky=1) | dict(glow=(dir, width)) | dict(lamp=(x,y,z), r=.03) | dict(sun=dir). → pictures (size, size) + the second set of picture coordinates"""
-        r = np.round(s.P.reshape(-1, 3) / .0005).astype(np.int64); u, first, inv = np.unique(r, axis=0, return_index=True, return_inverse=True); t = inv.reshape(-1, 3); st = np.sort(t, 1); ok = (st[:, 0] != st[:, 1]) & (st[:, 1] != st[:, 2]); _, fi = np.unique(st, axis=0, return_index=True); one = np.zeros(len(t), bool); one[fi] = True; ok &= one; s.P, s.N, s.K, s.C, t = s.P[ok], s.N[ok], s.K[ok], s.C[ok], t[ok]     # corners that lie on each other become one, slivers and doubles go
+        r = np.round(s.P.reshape(-1, 3) / .0005).astype(np.int64); u, first, inv = np.unique(r, axis=0, return_index=True, return_inverse=True); t = inv.reshape(-1, 3); st = np.sort(t, 1); ok = (st[:, 0] != st[:, 1]) & (st[:, 1] != st[:, 2]); _, fi = np.unique(st, axis=0, return_index=True); one = np.zeros(len(t), bool); one[fi] = True; ok &= one; s.P, s.N, s.K, s.C, s.G_, t = s.P[ok], s.N[ok], s.K[ok], s.C[ok], s.G_[ok], t[ok]     # corners that lie on each other become one, slivers and doubles go
         n = len(t); X = u * .0005; q = s.PQ.reshape(-1, 3) if hasattr(s, 'PQ') else np.zeros((0, 3)); AX = np.concatenate([X, q]); T = t.tolist() + (np.arange(len(q)).reshape(-1, 4) + len(X)).tolist(); m = bpy.data.meshes.new('all'); m.from_pydata(np.stack([AX[:, 0], -AX[:, 2], AX[:, 1]], -1).tolist(), [], T); o = bpy.data.objects.new('all', m)
         for k in list(s.o): bpy.data.objects.remove(k, do_unlink=True)
         s.o = []; sc = bpy.context.scene; sc.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True); assert len(m.polygons) == n + len(q) // 4
@@ -114,7 +114,7 @@ def surfaces(size=512, style='film', seed=4):
         from scipy.spatial import cKDTree; Q = np.concatenate([P_ + [a, b] for a in (-1, 0, 1) for b in (-1, 0, 1)]); t = cKDTree(Q * [jx, jy]); d, i = t.query(np.stack([y, x], -1).reshape(-1, 2) * [jx, jy], k); return d.reshape(n, n, k), (i % len(P_)).reshape(n, n, k)
     def flat(rgb, var=.05): return np.tile(np.array(rgb, np.float32), (n, n, 1)) * (1 + var * TW(90))[..., None] * (1 + .5 * var * np.stack([TW(50), 0 * x, -TW(50)], -1))
     # plaster: lime over rubble, patched, stained where rain ran
-    h = .45 * TW(120) + .22 * TW(28) + .10 * TW(9); c = flat((.80, .74, .63), .07); st = np.clip(TW(70) - .5, 0, 1); c -= st[..., None] * np.array([.10, .12, .13]); chips = step01(.95, 1.25, TW(60) + .35 * TW(14)); c = c * (1 - chips[..., None]) + np.array([.60, .47, .34]) * chips[..., None]; h = h * .8 - chips * 1.3; col.append(c); hgt.append(h * .006); glo.append(.10 + 0 * x)
+    h = .45 * TW(120) + .22 * TW(28) + .10 * TW(9); c = flat((.80, .74, .63), .07); st = np.clip(TW(70) - .5, 0, 1); c -= st[..., None] * np.array([.10, .12, .13]); chips = step01(1.75, 2.1, TW(60) + .35 * TW(14)); c = c * (1 - .8 * chips[..., None]) + np.array([.62, .51, .39]) * .8 * chips[..., None]; h = h * .8 - chips * 1.0; col.append(c); hgt.append(h * .006); glo.append(.10 + 0 * x)
     # stone: courses of blocks, each its own tone, mortar between
     rows = 7; r = (y * rows + .10 * TW(120)); ri = np.floor(r).astype(int) % rows; fr = r - np.floor(r); m = np.zeros((n, n)); tone = np.zeros((n, n, 3)); hb = np.zeros((n, n))
     for q in range(rows):
@@ -156,11 +156,11 @@ def save_surfaces(path, C_, N_):
     for nm, A in (('c', C_), ('n', N_)): B = A.reshape(-1, n, 4); q(B[..., :3]).save(f'{path}_{nm}.webp', quality=88, method=5); q(B[..., 3]).save(f'{path}_{nm}a.webp', quality=78, method=5)
 def save_set(path, S, L, order, extra=None):
     """the set as the game reads it: corners in millimetres, the light layers in one picture (square-rooted, × the layer's own top)"""
-    P = S.P2.reshape(-1, 3); N = S.N.reshape(-1, 3); uv = S.UV2.reshape(-1, 2); K_ = np.repeat(S.K, 3); C_ = np.repeat(S.C, 3, 0); a = np.concatenate([np.round(P * 1000), np.round(N * 127), np.round(uv * 65535), K_[:, None], np.round(np.clip(C_, 0, 1) * 255)], 1).astype(np.int64); u, inv = np.unique(a, axis=0, return_inverse=True); meta = dict(n=len(u), nt=len(inv), tiles=TILES, layers=order, top=[], buf={}, **(extra or {})); parts = []
+    P = S.P2.reshape(-1, 3); N = S.N.reshape(-1, 3); uv = S.UV2.reshape(-1, 2); K_ = np.repeat(S.K, 3); C_ = np.repeat(S.C, 3, 0); a = np.concatenate([np.round(P * 1000), np.round(N * 127), np.round(uv * 65535), K_[:, None], np.round(np.clip(C_, 0, 1) * 255), np.repeat(S.G_, 3)[:, None]], 1).astype(np.int64); u, inv = np.unique(a, axis=0, return_inverse=True); meta = dict(n=len(u), nt=len(inv), tiles=TILES, layers=order, top=[], buf={}, **(extra or {})); parts = []
     size = L[order[0]].shape[0]; img = np.zeros((size, size, 4), np.float32)
     for i, k in enumerate(order): A = clean(L[k]); top = float(np.percentile(A, 99.7)); meta['top'].append(top); img[..., i] = np.sqrt(np.clip(A / top, 0, 1))
     if S.PUV is not None: yy = np.clip((S.PUV[:, 1] * size).astype(int), 0, size - 1); xx = np.clip((S.PUV[:, 0] * size).astype(int), 0, size - 1); g = np.zeros((len(yy), 4), np.float32); [g.__setitem__((slice(None), i), clean(L[k], it=1)[yy, xx]) for i, k in enumerate(order)]; meta['probes'] = S.pg
     def put(name, A): meta['buf'][name] = [sum(map(len, parts)), A.size, A.dtype.name]; b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4))
-    p4 = np.zeros((len(u), 4), np.int16); p4[:, :3] = u[:, :3]; p4[:, 3] = u[:, 8]; put('pos', p4); n4 = np.zeros((len(u), 4), np.int8); n4[:, :3] = u[:, 3:6]; put('nrm', n4); put('uv', u[:, 6:8].astype(np.uint16)); c4 = np.zeros((len(u), 4), np.uint8); c4[:, :3] = u[:, 9:12]; put('col', c4); put('idx', inv.astype(np.uint16 if len(u) < 65536 else np.uint32).ravel())
+    p4 = np.zeros((len(u), 4), np.int16); p4[:, :3] = u[:, :3]; p4[:, 3] = u[:, 8]; put('pos', p4); n4 = np.zeros((len(u), 4), np.int8); n4[:, :3] = u[:, 3:6]; put('nrm', n4); put('uv', u[:, 6:8].astype(np.uint16)); c4 = np.zeros((len(u), 4), np.uint8); c4[:, :4] = u[:, 9:13]; put('col', c4); put('idx', inv.astype(np.uint16 if len(u) < 65536 else np.uint32).ravel())
     if S.PUV is not None: put('probes', g.astype(np.float32).ravel())
     h = json.dumps(meta, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(path + '.set', 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + b''.join(parts)); q = lambda A: Image.fromarray((np.clip(A, 0, 1)[::-1] * 255 + .5).astype(np.uint8)); q(img[..., :3]).save(path + '_l.webp', quality=92, method=5); q(img[..., 3]).save(path + '_la.webp', quality=88, method=5); print(path, 'corners', len(u), 'triangles', len(inv) // 3)

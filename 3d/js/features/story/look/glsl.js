@@ -22,7 +22,7 @@ float lampShade(vec3 w, vec3 n) { return uLampShadowOn < .5 ? 1. : tap(uLampShad
 vec3 folk(vec3 p, vec3 n) { vec3 o = vec3(1.); for (int i = 0; i < 6; i++) { if (uCapA[i].w <= 0.) continue; vec3 a = uCapA[i].xyz, b = uCapB[i].xyz, pa = p - a, ba = b - a; if (dot(pa, pa) > 16.) continue; float bb = dot(ba, ba), h = clamp(dot(pa, ba) / bb, 0., 1.), r = mix(uCapA[i].w, uCapB[i].w, h); vec3 d = h * ba - pa; float l = length(d); o.x *= 1. - clamp(max(.25, dot(-n, -d) / l * .5 + .5) * r * r * 1.9 / (l * l), 0., .82);
 #ifndef SOFT
 #ifndef SHADOWED
-    for (int k = 0; k < 2; k++) { vec3 L = k == 0 ? uKeyDir : normalize(uLampP[0].xyz - p); float ld = dot(L, ba), pd = dot(pa, ba), ln = dot(pa, L), t = (ln * bb - pd * ld) / max(bb - ld * ld, .001) * -1., s = clamp((pd + max(t, 0.) * ld) / bb, 0., 1.); t = max(dot(a + ba * s - p, L), 0.); if (t <= .02) continue; float q = length(p + L * t - a - ba * s) - mix(uCapA[i].w, uCapB[i].w, s) * 1.05; float e = smoothstep(-.10, .06 + t * (k == 0 ? .10 : .07), q); if (k == 0) o.y *= e; else o.z *= e; }
+    for (int k = 0; k < 2; k++) { vec3 tl = uLampP[0].xyz - p; float far = k == 0 ? 99. : length(tl); vec3 L = k == 0 ? uKeyDir : tl / far, d0 = a - p; float b1 = dot(L, ba), s = clamp((b1 * dot(L, d0) - dot(ba, d0)) / max(bb - b1 * b1, .0005), 0., 1.); vec3 c = d0 + ba * s; float t = dot(c, L); if (t <= .03 || t > far - .05) continue; float R = mix(uCapA[i].w, uCapB[i].w, s) * .92, q = length(c - L * t) - R, e = smoothstep(-.35 * R - .02 * t, .03 + t * (k == 0 ? .12 : .10), q); if (k == 0) o.y *= e; else o.z *= e; }
 #endif
 #endif
     } return o; }

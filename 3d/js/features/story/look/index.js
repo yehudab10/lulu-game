@@ -4,28 +4,30 @@
 import * as THREE from "three";
 import { U, moment, MOMENTS, lamp, lampList, tick } from "./light.js";
 import { loadPerson } from "./person.js";
-import { loadPlace, surfaces } from "./world.js";
+import { loadPlace, loadThings, surfaces } from "./world.js";
 import { makeSky, SKY } from "./sky.js";
 import { makeShadows } from "./shadow.js";
 import { makePost } from "./post.js";
 import { makeFlames } from "./flame.js";
 import { makeDust } from "./dust.js";
 import { Actor } from "./moves.js";
-export { moment, MOMENTS, lamp, lampList, Actor, U };
+import { setPack, PACK } from "./pack.js";
+export { PACK, moment, MOMENTS, lamp, lampList, Actor, U };
 // what each level pays for. LOW has no shadow picture drawn every frame: the place's own is drawn once a moment, people darken the ground by a formula.
 export const TIERS = {
-    high: { ratio: 2, tex: 1, surf: 1, shadow: 2048, lampShadow: true, soft: true, post: true, dof: true, samples: 4, dust: 260 },
-    medium: { ratio: 1.5, tex: 1, surf: 1, shadow: 1024, lampShadow: true, soft: false, post: true, dof: true, samples: 4, dust: 140 },
-    low: { ratio: 1.25, tex: .5, surf: .5, shadow: 1024, lampShadow: false, soft: false, post: false, dof: false, samples: 0, dust: 60, once: true },
+    high: { mesh: "", pack: false, ratio: 2, tex: 1, surf: 1, shadow: 2048, lampShadow: true, soft: true, post: true, dof: true, samples: 4, dust: 260 },
+    medium: { mesh: "_m", pack: true, ratio: 1.5, tex: 1, surf: 1, shadow: 1024, lampShadow: true, soft: false, post: true, dof: true, samples: 4, dust: 140 },
+    low: { mesh: "_m", pack: true, ratio: 1.25, tex: .5, surf: .5, shadow: 1024, lampShadow: false, soft: false, post: false, dof: false, samples: 0, dust: 60, once: true },
 };
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export async function makeLook(renderer, { tier = "medium", base = "assets/story/", width = innerWidth, height = innerHeight, ratio = devicePixelRatio, fov = 38 } = {}) {
     const T = TIERS[tier], S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(fov, width / height, .08, 260), pr = Math.min(T.ratio, ratio), keep = { ratio: renderer.getPixelRatio(), cs: renderer.outputColorSpace, auto: renderer.autoClear, tone: renderer.toneMapping, size: renderer.getSize(new THREE.Vector2()) }; renderer.setPixelRatio(pr); renderer.setSize(width, height, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping;
-    const defines = T.soft ? { SOFT: 1 } : T.once ? {} : { SHADOWED: 1 }, sh = makeShadows(renderer, T.shadow), post = T.post ? makePost(renderer, width * pr | 0, height * pr | 0, { samples: T.samples }) : null, sky = makeSky(), flames = makeFlames(), dust = makeDust(T.dust); S.add(sky, flames, dust); S.matrixWorldAutoUpdate = false; const people = [], places = [], lamps = []; let focus = v(0, 0, 0), stale = true, m0 = "dusk", span = 7.5; U.uVig.value = T.post ? 0 : .32; U.uScreen.value.set(width * pr | 0, height * pr | 0);
+    setPack(renderer, T.pack); const defines = T.soft ? { SOFT: 1 } : T.once ? {} : { SHADOWED: 1 }, sh = makeShadows(renderer, T.shadow), post = T.post ? makePost(renderer, width * pr | 0, height * pr | 0, { samples: T.samples }) : null, sky = makeSky(), flames = makeFlames(), dust = makeDust(T.dust); S.add(sky, flames, dust); S.matrixWorldAutoUpdate = false; const people = [], places = [], lamps = []; let focus = v(0, 0, 0), stale = true, m0 = "dusk", span = 7.5; U.uVig.value = T.post ? 0 : .32; U.uScreen.value.set(width * pr | 0, height * pr | 0);
     const L = {
         tier, T, scene: S, camera: cam, people, places, sky, post, focus, blur: 0, shadowLamp: null,
         async place(id, { at = [0, 0, 0] } = {}) { const p = await loadPlace(base + id, surfaces(base + "surf/surf", T.surf), { defines, light: 1 }); p.mesh.position.set(...at); p.mesh.updateMatrixWorld(); S.add(p.mesh); places.push(p); stale = true; return p; },
-        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex, defines, tints: o.tints }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); return a; },
+        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex, defines, tints: o.tints, mesh: o.far ? "_s" : T.mesh }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); return a; },
+        async things() { return L._t || (L._t = await loadThings(base + "things/things.things", surfaces(base + "surf/surf", T.surf), { defines })); },
         lamp(at, o) { const l = lamp(at, o); lamps.push(l); return l; },
         moment(a, b = a, t = 0) { moment(a, b, t); m0 = [a, b, t]; const s = k => ({ night: 1, late: .45 })[k] || 0; SKY.uStars.value = s(a) * (1 - t) + s(b) * t; stale = true; },
         /** shaders + pictures ready before the first frame anyone sees (a phone would stand still in the middle of a scene) */
@@ -35,9 +37,9 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
             const l = L.shadowLamp || lampList[0]; if (T.once) { if (stale) { people.forEach(a => a.obj.visible = false); sh.render(S, v(0, 0, 0), { span: 9 }); people.forEach(a => a.obj.visible = !a.hidden); stale = false; } U.uLampShadowOn.value = 0; } else sh.render(S, c, { span, far: true, lamp: T.lampShadow && l && l.on > .02 ? l.p : null, lampAt: L.lampAt || v(c.x, .9, c.z) }); if (dry) return;
             if (post) { post.u.focus.value.z = T.dof ? L.blur : 0; post.render(S, cam); } else { renderer.setRenderTarget(null); renderer.clear(); renderer.render(S, cam); }
         },
-        info() { return { ...renderer.info.render, programs: renderer.info.programs.length, ...renderer.info.memory }; },
-        dispose() { for (const a of people) a.p.dispose(); for (const p of places) p.dispose(); surfaces(base + "surf/surf").then(b => b.dispose()); sh.dispose(); post && post.dispose(); for (const o of [sky, flames, dust]) { o.geometry.dispose(); o.material.dispose(); } lamps.forEach(l => l.out()); renderer.setPixelRatio(keep.ratio); renderer.setSize(keep.size.x, keep.size.y, false); renderer.outputColorSpace = keep.cs; renderer.autoClear = keep.auto; renderer.toneMapping = keep.tone; renderer.setRenderTarget(null); },
+        info() { return { ...renderer.info.render, programs: renderer.info.programs.length, ...renderer.info.memory, pictures: +(PACK.bytes / 1048576).toFixed(1) }; },
+        dispose() { for (const a of people) a.p.dispose(); for (const p of places) p.dispose(); L._t && L._t.dispose(); surfaces(base + "surf/surf").then(b => b.dispose()); sh.dispose(); post && post.dispose(); for (const o of [sky, flames, dust]) { o.geometry.dispose(); o.material.dispose(); } lamps.forEach(l => l.out()); renderer.setPixelRatio(keep.ratio); renderer.setSize(keep.size.x, keep.size.y, false); renderer.outputColorSpace = keep.cs; renderer.autoClear = keep.auto; renderer.toneMapping = keep.tone; renderer.setRenderTarget(null); },
     }; L.moment("dusk"); return L;
 }
 /** everybody as a soft upright shape: what they keep from the ground and the wall beside them */
-function caps(people) { const A = U.uCapA.value, B = U.uCapB.value; for (let i = 0; i < A.length; i++) { const a = people[i]; if (!a || a.obj.visible === false) { A[i].set(0, -99, 0, 0); B[i].set(0, -98, 0, 0); continue; } const k = a.k, p = a.obj.position, h = a.rig.B.hips.matrixWorld.elements, c = a.rig.B.neck.matrixWorld.elements; A[i].set((p.x + h[12]) / 2, p.y + .16 * k, (p.z + h[14]) / 2, .20 * k); B[i].set(c[12], c[13] - .1 * k, c[14], .17 * k); } }
+function caps(people) { const A = U.uCapA.value, B = U.uCapB.value; for (let i = 0; i < A.length; i++) { const a = people[i]; if (!a || a.obj.visible === false) { A[i].set(0, -99, 0, 0); B[i].set(0, -98, 0, 0); continue; } const k = a.k, p = a.obj.position, h = a.rig.B.hips.matrixWorld.elements, c = a.rig.B.head.matrixWorld.elements; A[i].set((p.x + h[12]) / 2, p.y + .18 * k, (p.z + h[14]) / 2, .235 * k); B[i].set(c[12], c[13] + .07 * k, c[14], .125 * k); } }
