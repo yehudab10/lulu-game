@@ -96,7 +96,8 @@ export function dressFront(key, x, z, add) {
     ];
     const toy = (px, pz, R) => TOYS[Math.floor(R() * TOYS.length)](px, pz, R);
     const mailbox = (px, pz, R) => { box(0.1, 1.05, 0.1, "#8D6E63", px, 0.52, pz); box(0.22, 0.24, 0.44, pk(["#37474F", "#ECEFF1", "#1F3A5F", "#5B2C2C"], R), px, 1.16, pz); box(0.03, 0.18, 0.08, "#E53935", px + 0.12, 1.3, pz - 0.1); };
-    const hoop = (px, py, pz) => { box(1.1, 0.75, 0.05, "#FFFFFF", px, py, pz + 0.05); box(0.45, 0.32, 0.02, "#E53935", px, py - 0.08, pz + 0.085); for (const s of [-0.22, 0.22]) box(0.04, 0.04, 0.45, "#FB8C00", px + s, py - 0.27, pz + 0.3); box(0.48, 0.04, 0.04, "#FB8C00", px, py - 0.27, pz + 0.52); };
+    // (the garage's hoop: a round rim under its board, 0.36 m out; `add.hoop` tells the town where it hangs — features/ball plays on it)
+    const hoop = (px, py, pz) => { box(1.1, 0.75, 0.05, "#FFFFFF", px, py, pz + 0.05); box(0.45, 0.32, 0.02, "#E53935", px, py - 0.08, pz + 0.085); box(0.1, 0.05, 0.12, "#FB8C00", px, py - 0.27, pz + 0.1); { const g = new THREE.TorusGeometry(0.23, 0.02, 4, 12); g.rotateX(Math.PI / 2); g.translate(px, py - 0.27, pz + 0.37); add(g, "#FB8C00"); n++; } if (add.hoop) add.hoop(px, py - 0.27, pz + 0.37); };
     // the whole house's roll (shutters on the windows, window boxes) + each door's own
     const H = rngOf(hash(`${key}:${Math.round(x)}:${Math.round(z)}:front`));
     if (key === "town_mw_house") {
