@@ -203,7 +203,7 @@ The next door is eight steps away, so Hadas wants to go the long way, around the
 **If she waits:** "Mama. You've got straw in your ear."
 **What it changes:** in scene 5, how she looks at the place where he lay.
 
-**Last picture.** From the field: seven back doors in the sun. By the sixth lies a neat little heap of straw. It wasn't there before. A boy's arm comes out and takes it in.
+**Last picture.** From the field: seven back doors in the first sun. *(They face north and have it only early.)* By the sixth lies a neat little heap of straw. It wasn't there before. A boy's arm comes out and takes it in.
 
 **A place to stop.**
 
@@ -460,7 +460,7 @@ Chanan picks him up, the way he picks up the baby. The lamb looks over his shoul
 
 Chanan's standing inside, in front of the open door, with a bowl and a bunch of hyssop, dry little stalks tied together.
 
-**What the camera sees.** From inside, at a child's height. His back. He dips the bunch in, and touches the one post, on the inside, and the other, and reaches up to the beam. He does it as he does everything: slowly, and properly, like somebody who knows about doors. Three dark strokes on the wood. He stands there for a moment and looks at them. Across the street a door is open, and in there a man is standing just like that.
+**What the camera sees.** From inside, at a child's height. His back. He dips the bunch in, and touches the one post, on the inside, and the other, and reaches up to the beam. He does it as he does everything: slowly, and properly, like somebody who knows about doors. Three dark strokes on the wood. He stands there for a moment and looks at them. Down the row one hears the other doors being opened, one after the other.
 
 Nobody says anything. **You do:** nothing. Pour water over his hands when he comes in; he holds them out.
 
@@ -527,7 +527,7 @@ She kneels down in front of him. **You do:** hold out your hand for the sandals.
 
 **If she does nothing:** the dough gets done, the family packs around her, and Hadas chooses. They have four stones and a broom with them then.
 
-At sunset there's a knock. It's the woman from the stubble, with her husband and her mother. There are only three of them, too few for a lamb of their own. It was settled the day he was fetched.
+At sunset there's a knock. It's the woman from the stubble, with her husband. There are only two of them, too few for a lamb of their own. It was settled the day he was fetched.
 
 > **THE WOMAN:** You too?
 > **ATARA:** Come in.
@@ -558,7 +558,7 @@ At sunset there's a knock. It's the woman from the stubble, with her husband and
 > 🔊 **GRANDPA:** I've been standing for eighty years.
 > **CHANAN:** Lean on me.
 
-Then the picture goes slowly up. They're standing around one lamp, the family and the three from the end of the row, with their belts on, each with a stick in one hand, as if the road began in the middle of this room. The bread's flat and has black spots. There are leaves, green and hard. And the meat, from the fire, and it smells good. That's the worst of it.
+Then the picture goes slowly up. They're standing around one lamp, the family and the two from the end of the row, with their belts on, each with a stick in one hand, as if the road began in the middle of this room. The bread's flat and has black spots. There are leaves, green and hard. And the meat, from the fire, and it smells good. That's the worst of it.
 
 Hadas has a piece in her hand. She's holding it the way she held the rope.
 
@@ -711,7 +711,7 @@ It isn't loud. It's as when somebody has stubbed a toe in the dark, only that it
 
 Grandpa's hand has opened. The stone falls on the edge of the hearth. ***Tk.*** A piece breaks off one side, as big as two fingernails, and jumps away into the dark.
 
-And then the next house. And across the street. And farther off, and farther, until it's everywhere, as when it begins to rain.
+And then the next house. And the one after that. And farther off, and farther, until it's everywhere, as when it begins to rain.
 
 **What the camera sees.** Nothing but this room. Chanan has woken up and is holding his hand over the baby's ear. Hadas is asleep. Grandpa lays his palm on the round patch. The camera stays on this hand, and doesn't go through the wall. Through the gap under the door one sees the dog: awake, his head up. In the whole night he's the only one who's silent.
 

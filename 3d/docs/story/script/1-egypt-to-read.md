@@ -74,7 +74,7 @@ You have your hand around hers, around the rope. Nobody takes it from her. Then 
 
 Then Chanan stands inside, at the open door, with a bunch of hyssop and touches the two posts and the beam. Hadas looks at it for a long time, and nods. You pack. Everyone has to have shoes on, but Grandpa has no teeth left for the meat. "I can't chew it," he says. "Then I don't need the shoes."
 
-The three from the end of the row come over; they're too few for a lamb of their own, and it was settled the day he was fetched.
+The two from the end of the row come over; they're too few for a lamb of their own, and it was settled the day he was fetched.
 
 **Night.** One sees only feet, in sandals, standing. Two of them are bare. "Why do I have to stand?" asks Grandpa. "I've been standing for eighty years." They have sticks in their hands and belts on. The leaves are so bitter that everyone's crying and laughing. "He was good company," says Grandpa. "Nothing for tomorrow."
 

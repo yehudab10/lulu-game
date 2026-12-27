@@ -22,7 +22,7 @@ He does it on the inside, following Rashi on 12:13.
 *If it may not be seen:* one sees only the girl, looking.
 
 **3. The meal.**
-*Now:* three neighbors have come over, because one household is too small for a lamb. They stand, with belts, shoes and sticks. One sees roasted meat, flat bread and bitter leaves. The player lets the mother take a bite of the leaves. Everybody's eyes run, and they have to laugh. The old man grumbles about having to stand. He's barefoot: he has no teeth and can't eat even an olive's worth, so he says he doesn't need the shoes (we're thinking of Rashi on Shemos 12:4). No blessing is heard.
+*Now:* two neighbors have come over, because one household is too small for a lamb. They stand, with belts, shoes and sticks. One sees roasted meat, flat bread and bitter leaves. The player lets the mother take a bite of the leaves. Everybody's eyes run, and they have to laugh. The old man grumbles about having to stand. He's barefoot: he has no teeth and can't eat even an olive's worth, so he says he doesn't need the shoes (we're thinking of Rashi on Shemos 12:4). No blessing is heard.
 *Question:* does the joke about the shoes hold? Is it right that no blessing is heard, or should one see that something was said? May the player do the eating?
 *If no:* one only watches.
 
