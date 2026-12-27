@@ -22,6 +22,8 @@ module.exports = {
     t.check("a ping: its way is drawn, its pin is on the map", await g(`${D}.RT.n > 1 && ${D}.seen.drawn.lights === 1`), JSON.stringify(await g(`${D}.seen.drawn`)));
     t.check("…the pin the 📱 Map has: the same places, no others", await g(`${D}.seen.places.length > 0 && ${D}.seen.places.every(p => ctx.pins.list().some(q => q.icon === p.icon))`)); await t.shot("ping");
     await g(`ctx.pins.clear()`); await t.frames(20); t.check("…cleared: no way, no light", await g(`${D}.RT.n === 0 && !${D}.seen.goal`));
+    await g(`(ctx.town.plan && (window.__q = ctx.town.spot("court")), import("./js/features/hustle/beacon.js").then(m => m.beacons.target.show(window.__q.x, window.__q.z, "#43A047")), true)`); await t.frames(20);
+    t.check("a side job's light: the way there, in its colour", await g(`${D}.RT.n > 1 && ${D}.seen.goal && ${D}.seen.goal.hex === "#43A047"`)); await t.L(`import("./js/features/hustle/beacon.js").then(m => (m.beacons.target.hide(), 0))`); await t.frames(20);
     t.check("it turns with her: up is where she drives", await g(`(() => { const v = ${D}.view(); return Math.abs(Math.atan2(Math.sin(v.H - ctx.car.h), Math.cos(v.H - ctx.car.h))) < 0.05; })()`));
     await g(`(ctx.minimap.north = true)`); await t.frames(20); t.check("⚙️ north up: the town's own north, whatever way she drives", await g(`Math.abs(${D}.view().H - ctx.town.plan.ROT) < 0.02`)); await g(`(ctx.minimap.north = false, true)`);
 
@@ -39,7 +41,11 @@ module.exports = {
     t.check("the minus: small again, in the same corner", await g(`(() => { const v = ${D}.view(); return v.folded && v.at.side === "l"; })()`)); await g(`(ctx.minimap.on = true)`); await up("on");
     await t.L(`(document.querySelector("#minimap .mm-face").click(), 0)`); await t.frames(6); t.check("a tap on the map: the 📱 Map", await g(`ctx.phone.isOpen`) && await t.L(`!!document.querySelector("#lpApp canvas.pin-map, #lpApp .tg-map canvas")`));
     await g(`(ctx.phone.closePhone(), true)`); await t.frames(20);
-    t.check("⚙️ three rows", (await g(`(() => { const m = ctx; return 1; })()`)) && await t.L(`import("./js/core/ctx.js").then(m => m.menuItems("settings").filter(i => /^minimap/.test(i.id)).length)`) === 3);
+    await t.L(`import("./js/core/screens.js").then(m => (m.showSettings(() => __lulu3d.H.hideScreen()), 0))`); await t.frames(3); await t.L(`(document.querySelector("#set_x_minimap").click(), 0)`); await t.frames(3);
+    const cardIs = () => t.L(`["mmOn", "mmBig", "mmNorth"].map(i => (document.querySelector("#screenCard #" + i + " b") || {}).textContent).join("|")`), c0 = await cardIs();
+    for (const i of ["mmBig", "mmNorth", "mmOn"]) { await t.L(`(document.querySelector("#screenCard #${i}").click(), 0)`); await t.frames(3); } const c1 = await cardIs();
+    t.check("⚙️ one row, its own card: on / off, the size, which way is up", c0 === "ON|SMALL|WHERE YOU'RE GOING" && c1 === "OFF|BIG|NORTH" && await g(`!ctx.minimap.on && ctx.minimap.big && ctx.minimap.north`), c0 + " → " + c1);
+    await g(`(ctx.minimap.on = true, ctx.minimap.big = false, ctx.minimap.north = false, L3.H.hideScreen(true), true)`); await t.frames(10);
 
     // ── manners ──
     await up("back"); await g(`(ctx.dialogOpen = true)`); await t.frames(4); t.check("somebody speaks: it steps aside", !(await view()).shown); await g(`(ctx.dialogOpen = false, true)`); await up("…and comes back");

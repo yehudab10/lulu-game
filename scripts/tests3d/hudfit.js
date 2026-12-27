@@ -28,6 +28,7 @@ const ONLY = process.env.HUDFIT_VIEWS ? process.env.HUDFIT_VIEWS.split(",") : nu
 
 /** The HUD's pieces, by name → selector. Pieces of one group never count against each other (a stack lays them out). */
 const PIECES = {
+  minimap: "#minimap.on:not(.fold) .mm-face, #minimap.on.fold .mm-open",      // (features/minimap: it gives way to everything)
   pills: "#hud .hud-tl .pill", tripLabel: "#tripLabel",      /* (ci/exitsign: the road sign — the trip bar's spot) */ pause: "#pauseBtn", phone: "#phoneBtn",
   left: "#slot-left > *", center: "#slot-center > *:not(#banner):not(#objLine)", banner: "#banner", right: "#slot-right > *",
   obj: "#objLine > *",      // (ci/hud: the objective line — the top objective + the badges)

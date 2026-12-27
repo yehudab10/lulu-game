@@ -649,7 +649,9 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box", "#footWed.on .ttl", "#footWed.on .pz", "#footWed.on .prm" /* (the wedding has a title, a pause button and a prompt of its own) */];
+/** The mini-map (features/minimap) or its small button: it gives way to every HUD piece by itself; words over somebody's head and the news keep off it. */
+const MINIMAP = "#minimap.on:not(.fold) .mm-face, #minimap.on.fold .mm-open";
+const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", MINIMAP, "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box", "#footWed.on .ttl", "#footWed.on .pz", "#footWed.on .prm" /* (the wedding has a title, a pause button and a prompt of its own) */];
 let bubAt = -1e9, bubRects = [], bubNews = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
@@ -716,7 +718,7 @@ export function dockSpot(w, h) {
     const tl = document.querySelector("#hud .hud-tl"), lx = tl ? Math.max(12, Math.min(80, tl.getBoundingClientRect().left)) : 12;          // (where the hearts start: past an iPhone's camera, held sideways)
     const W = innerWidth, Hh = innerHeight, x = Math.max(12, Math.min(W - w - 12, lx)), c = clearWindow();
     let top = 12;
-    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#radioBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
+    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#radioBtn", MINIMAP, "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
     let bottom = W > Hh ? Hh : c.y0 * Hh;                       // upright: above the window; on its side: the left column
     for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn", "#metaTutBox > *"]) for (const o of document.querySelectorAll(sel)) {
@@ -873,6 +875,13 @@ export function aimTick(cam, me) {
         if (deg !== o.deg) { o.deg = deg; o.el.style.setProperty("--aim", deg + "deg"); }
     }
 }
+/** Where the line at the top sends her, if it says where: { x, z, prio, id } (reused) | null (the mini-map's way there). */
+const _obAt = { x: 0, z: 0, prio: 0, id: "" };
+export function objectiveAt() {
+    let best = null, q = null;
+    for (const o of OB.list) { if (!o.at || (best && best.prio >= o.prio) || o.el.parentElement !== OB.main || !o.el.textContent) continue; let p = null; try { p = o.at(); } catch (e) { p = null; } if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) { best = o; q = p; } }
+    if (!best) return null; _obAt.x = q.x; _obAt.z = q.z; _obAt.prio = best.prio; _obAt.id = best.el.dataset.obj; return _obAt;
+}
 /** Place the objectives: the top one(s) full, the rest folded to badges; on a phone, the line under the top band. */
 function layoutObjectives() {
     const line = objLine();
@@ -1020,7 +1029,7 @@ function toastsClear() {
     if (el.toasts.style.maxWidth !== mw) el.toasts.style.maxWidth = mw;          // (a controller on a phone held sideways: beside the banner, narrower, above the speedometer)
     const sp = document.querySelector("#hud .hud-br .speedo");          // (in a room there is none: the chips on the right are what they'd lie on — "REPORTED — get out!")
     const up = low && sp && shownEl(sp), mr0 = parseFloat(el.toasts.style.marginRight) || 0; let mr = 0;
-    if (up || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)", "#slot-right > *"].concat(wide && touch ? ["#slot-center > * > *"] : []));      // (…and under the middle column's chips: "2 riders" lay across "Your first game with friends")
+    if (up || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)", "#slot-right > *", MINIMAP].concat(wide && touch ? ["#slot-center > * > *"] : []));      // (…and under the middle column's chips: "2 riders" lay across "Your first game with friends")
     // (there, between the gadgets' chips and the speedometer there's no room for a line: to the left of the chips it stands beside. "Chase cam" was read through a shield)
     if (up) { const r = el.toasts.getBoundingClientRect(), R = r.right + mr0; for (const c of document.querySelectorAll("#slot-right > *, #slot-right .gx-hud > *")) { if (!shownEl(c) || c.classList.contains("gx-hud")) continue; const q = c.getBoundingClientRect(); if (q.left < R && q.top < r.bottom + 2 && q.bottom > r.top - 2) mr = Math.max(mr, Math.round(R - q.left + 6)); } }
     if (mr !== mr0) el.toasts.style.marginRight = mr ? mr + "px" : "";

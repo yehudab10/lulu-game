@@ -89,7 +89,7 @@ export const MAP = {
     timessq: H, timessqPhoto: H, timessqStands: H, timessqPretzel: H, useit: H, useitHoop: H, useitPlay: H, nudnik: H, computerRaid: H, cameos: H, dinaCookie: H, outwork: H, onegame: H, together: H, late: H,
     // ── the world's, the game's: clocks, settings, what was read ──
     arrivals: W, atmos: W, cameosInsurance: W, animals: W, blocktalk: W, broadwayKnown: W, earn: W, gone: W, heistFoot: W, heistSnatch: W, home: W, househours: W, market: W, netping: W, onegameBus: W, pins: W, shops: W, shopsChop: W,
-    soldiers: W, subway: W, townsaid: W, worldHome: W, dualsense: W, life: W, whatsnew: W,
+    soldiers: W, subway: W, townsaid: W, worldHome: W, dualsense: W, life: W, whatsnew: W, minimap: W,
 };
 
 /** The shared 2D save: only what isn't simply hers (coins in her pocket, hair, items, stickers, badges, bests, settings: hers). */

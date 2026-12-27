@@ -66,6 +66,7 @@ one, spend them in the other.
 | 📱 Lulu's phone · pause | touchpad · OPTIONS | L3 · Start | Tab · P/Esc | 📱 (top right; its ☰ Menu = pause) |
 | 🗺️ Story map (shortcut) | L3 | 📱 › Map | 📱 › Map | 📱 › Map |
 | 📻 Car radio (next station) | CREATE | View | T | tap the radio ticker (or 📱 › Radio) |
+| 🗺️ Mini-map on / off | hold CREATE | hold View | L | its − button; tap the map = the 📱 Map |
 | Bais Yaakov blend-in: step on the beat | ✕ | A | E | 👟 STEP |
 | Skip a cutscene | hold ○ | hold B | hold Backspace | tap ⏭ SKIP |
 | Party quick chat | hold D-pad ↑, aim with right stick | hold D-pad ↑ | hold F (or 1–8) | 💬 |

@@ -5,7 +5,9 @@ import { ctx } from "../../core/ctx.js";
 import { LAP, lapS } from "../../world.js";
 import * as PN from "../pins/index.js";
 import { locateAll } from "../together/where.js";
-import { eachBeacon } from "../openworld/marks.js";
+import { eachBeacon as eachLight } from "../openworld/marks.js";
+import { beacons as JOB } from "../hustle/beacon.js";
+import { objectiveAt, OBJ } from "../../hud.js";
 import { lapPlaces } from "../world/lapmap.js";
 import { disc, glyph, warm } from "../world/mapicons.js";
 import { INK, PINK, VIOLET } from "../world/mapkit.js";
@@ -41,14 +43,21 @@ function car() {
     const F = ctx.foot.debug && ctx.foot.debug.F; if (!F || !F.car) return null;
     return ctx.car.pos;
 }
-/** Where she is meant to go: her own ping first, else the nearest light somebody put up for her. */
+/** Every light in the world that says "here": the open world's, and the side jobs' own two. */
+function eachBeacon(fn) { eachLight(fn); for (const k in JOB) { const b = JOB[k]; if (b.on) fn("job:" + k, b.group.position.x, b.group.position.z, b.hex); } }
+/** Where she is meant to go: what's on a clock, her own ping, what the line at the top is about, a side job's light, the nearest other light. */
 function goal(me) {
+    const o = objectiveAt(), at = (x, z, hex, key) => ({ x, z, d: Math.hypot(x - me.x, z - me.z), kind: "at", hex, key });
+    if (o && o.prio >= OBJ.timed) return at(o.x, o.z, "#FF9A2E", lightAt(o));
     const id = PN.ctxCurrent(), p = id && PN.get(id), t = p && PN.pointerOn() ? PN.target(id) : null;
     if (t && !t.arrived) { t.icon = p.icon; t.hex = VIOLET; t.town = p.town || ""; t.ping = true; return t; }
-    let b = null, bd = 1e9;
-    eachBeacon((k, x, z, hex) => { if (/^pin/.test(k)) return; const d = Math.hypot(x - me.x, z - me.z); if (d < bd) { bd = d; b = { x, z, d, kind: "at", hex, key: k }; } });
+    if (o) return at(o.x, o.z, "#FF9A2E", lightAt(o));
+    if (JOB.target.on) return at(JOB.target.group.position.x, JOB.target.group.position.z, JOB.target.hex, "job:target");
+    let b = null; eachBeacon((k, x, z, hex) => { if (/^pin/.test(k)) return; const d = Math.hypot(x - me.x, z - me.z); if (!b || d < b.d) b = at(x, z, hex, k); });
     return b;
 }
+/** The light that stands where the line at the top points (drawn once, not twice). */
+function lightAt(o) { let k = ""; eachBeacon((q, x, z) => { if (Math.hypot(x - o.x, z - o.z) < 3) k = q; }); return k; }
 /** The slow half: what is there (called with the seconds since the last time). */
 export function gather(dt, me, reach, own = null) {
     if ((N.t += dt) > 1 || N.town !== inTown()) { if (N.town !== inTown()) { N.town = inTown(); N.at.clear(); } N.t = 0; places(me, reach); warm(N.places.map(p => p.icon)); }
@@ -60,14 +69,15 @@ export function gather(dt, me, reach, own = null) {
 
 /** V = { g, D (side, CSS px), U (canvas px per CSS px), fx, fy (where she is on it), z (CSS px per metre), H (what's up), x, z0 (her) , face, foot, t, pal } */
 export function draw(V) {
-    const { g, D, U, fx, fy, z, H } = V, W = D * U, R = D / 2, co = Math.cos(H), si = Math.sin(H), n = N.drawn; n.places = n.cops = n.friends = n.lights = n.car = n.edge = 0;
+    const { g, D, U: U0, fx, fy, z, H } = V, F = Math.max(1, D / 172), U = U0, pr = (D < 130 ? 7.5 : 9) * F, W = D * U,          // (F: a big map on a television has big signs on it)
+        R = D / 2, co = Math.cos(H), si = Math.sin(H), n = N.drawn; n.places = n.cops = n.friends = n.lights = n.car = n.edge = 0;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(W / 2, W / 2, (R - 2) * U, 0, 6.2832); g.clip();
     const put = (x, zz, o) => { const ux = -(x - V.x), uy = -(zz - V.z0); o.x = fx + (ux * co - uy * si) * z; o.y = fy + (ux * si + uy * co) * z; return o; };
     // the way there
     if (RT.n > 1) {
         g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); const s = startAt(); put(s.x, s.z, _p); g.moveTo(_p.x * U, _p.y * U);
         for (let i = RT.i + 1; i < RT.n; i++) { put(RT.pts[i].x, RT.pts[i].z, _p); g.lineTo(_p.x * U, _p.y * U); }
-        const hex = N.goal && N.goal.hex || VIOLET; g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 6.4 * U; g.stroke(); g.strokeStyle = hex; g.lineWidth = 4 * U; g.stroke();
+        const hex = N.goal && N.goal.hex || VIOLET; g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 6.4 * F * U; g.stroke(); g.strokeStyle = hex; g.lineWidth = 4 * F * U; g.stroke();
     }
     /** On the map where it is, or at the rim in its direction → 1 on it, 2 at the rim, 0 not at all. */
     const place = (x, zz, r, rim) => {
@@ -78,33 +88,33 @@ export function draw(V) {
         _p.x = fx + ax * u; _p.y = fy + ay * u; n.edge++; return 2;
     };
     const used = V.used; used.length = 0; const free = (x, y, r) => { for (let i = 0; i < used.length; i += 3) if (Math.hypot(used[i] - x, used[i + 1] - y) < used[i + 2] + r) return false; return true; }, take = (x, y, r) => used.push(x, y, r);
-    const G = N.goal, pr = D < 130 ? 7.5 : 9;
+    const G = N.goal;
     // what matters most takes its room first, and is drawn last
     let gm = 0, gx = 0, gy = 0; if (G) { gm = place(G.px != null ? G.px : G.x, G.pz != null ? G.pz : G.z, pr + 2, true); gx = _p.x; gy = _p.y; take(gx, gy, pr + 3); }
     let cm = 0, cx = 0, cy = 0; if (N.car && Math.hypot(N.car.x - V.x, N.car.z - V.z0) > 4) { cm = place(N.car.x, N.car.z, pr, true); cx = _p.x; cy = _p.y; if (cm === 1 || free(cx, cy, pr)) take(cx, cy, pr); else cm = 0; }
-    take(fx, fy, 8);
+    take(fx, fy, 8 * F);
     for (const q of N.places) { if (place(q.x, q.z, pr, false) !== 1 || !free(_p.x, _p.y, pr - 1)) continue; take(_p.x, _p.y, pr); disc(g, U, _p.x * U, _p.y * U, q.icon, pr * U, q.home ? PINK : null); n.places++; }
     for (const u of N.cops) {
-        if (!place(u.x, u.z, 7, true)) continue; n.cops++;
-        const on = Math.floor(V.t * 4 + n.cops) % 2, x = _p.x * U, y = _p.y * U; g.beginPath(); g.arc(x, y, 9 * U, 0, 6.2832); g.fillStyle = on ? "rgba(255,40,70,.35)" : "rgba(40,110,255,.35)"; g.fill();
-        g.beginPath(); g.arc(x, y, 5 * U, 0, 6.2832); g.fillStyle = on ? "#FF2846" : "#2A6BFF"; g.fill(); g.lineWidth = 1.6 * U; g.strokeStyle = "#fff"; g.stroke();
+        if (!place(u.x, u.z, 7 * F, true)) continue; n.cops++;
+        const on = Math.floor(V.t * 4 + n.cops) % 2, x = _p.x * U, y = _p.y * U; g.beginPath(); g.arc(x, y, 9 * F * U, 0, 6.2832); g.fillStyle = on ? "rgba(255,40,70,.35)" : "rgba(40,110,255,.35)"; g.fill();
+        g.beginPath(); g.arc(x, y, 5 * F * U, 0, 6.2832); g.fillStyle = on ? "#FF2846" : "#2A6BFF"; g.fill(); g.lineWidth = 1.6 * U; g.strokeStyle = "#fff"; g.stroke();
     }
     if (cm) { disc(g, U, cx * U, cy * U, "car", pr * U, PINK); n.car = cm; }
     let named = 0;
     for (const f of N.friends) {
-        const m = place(f.x, f.z, 6, true); if (!m) continue; n.friends++; const x = _p.x * U, y = _p.y * U;
-        g.beginPath(); g.arc(x, y, 5.5 * U, 0, 6.2832); g.fillStyle = f.hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke();
-        if (m === 1 && named++ < 4) { const s = String(f.name).slice(0, 10); g.font = `700 ${9.5 * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3 * U; g.strokeStyle = "rgba(255,255,255,.94)"; g.strokeText(s, x, y - 12 * U); g.fillStyle = INK; g.fillText(s, x, y - 12 * U); }
+        const m = place(f.x, f.z, 6 * F, true); if (!m) continue; n.friends++; const x = _p.x * U, y = _p.y * U;
+        g.beginPath(); g.arc(x, y, 5.5 * F * U, 0, 6.2832); g.fillStyle = f.hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke();
+        if (m === 1 && named++ < 4) { const s = String(f.name).slice(0, 10); g.font = `700 ${9.5 * F * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3 * U; g.strokeStyle = "rgba(255,255,255,.94)"; g.strokeText(s, x, y - 12 * F * U); g.fillStyle = INK; g.fillText(s, x, y - 12 * F * U); }
     }
-    eachBeacon((k, x, zz, hex) => { if (k === "pin" || (G && G.key === k)) return; if (place(x, zz, 5, false) !== 1) return; n.lights++; g.beginPath(); g.arc(_p.x * U, _p.y * U, 5 * U, 0, 6.2832); g.fillStyle = hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke(); });
+    eachBeacon((k, x, zz, hex) => { if (k === "pin" || (G && G.key === k)) return; if (place(x, zz, 5, false) !== 1) return; n.lights++; g.beginPath(); g.arc(_p.x * U, _p.y * U, 5 * F * U, 0, 6.2832); g.fillStyle = hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke(); });
     if (gm) {
         n.lights++; const x = gx * U, y = gy * U, puls = 1 + 0.12 * Math.sin(V.t * 5); g.beginPath(); g.arc(x, y, (pr + 4.5) * puls * U, 0, 6.2832); g.globalAlpha = 0.32; g.fillStyle = G.hex; g.fill(); g.globalAlpha = 1;
         if (G.icon) disc(g, U, x, y, G.icon, (pr + 1.5) * U, G.hex); else { g.beginPath(); g.arc(x, y, pr * 0.8 * U, 0, 6.2832); g.fillStyle = G.hex; g.fill(); g.lineWidth = 2.4 * U; g.strokeStyle = "#fff"; g.stroke(); }
     }
     // north, a small mark on the rim
-    { const a = V.north + H, x = R + Math.sin(a) * (R - 9), y = R - Math.cos(a) * (R - 9); if (free(x, y, 5)) { g.beginPath(); g.arc(x * U, y * U, 6.4 * U, 0, 6.2832); g.fillStyle = "rgba(43,27,46,.78)"; g.fill(); g.font = `700 ${8 * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText("N", x * U, (y + 0.4) * U); } }
+    { const a = V.north + H, x = R + Math.sin(a) * (R - 9 * F), y = R - Math.cos(a) * (R - 9 * F); if (free(x, y, 5 * F)) { g.beginPath(); g.arc(x * U, y * U, 6.4 * F * U, 0, 6.2832); g.fillStyle = "rgba(43,27,46,.78)"; g.fill(); g.font = `700 ${8 * F * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText("N", x * U, (y + 0.4) * U); } }
     // her
-    g.translate(fx * U, fy * U); g.beginPath(); g.arc(0, 0, 11 * U, 0, 6.2832); g.fillStyle = "rgba(233,30,99,.2)"; g.fill(); g.rotate(H - V.face); g.scale(U, U); g.lineJoin = "round";
+    g.translate(fx * U, fy * U); g.beginPath(); g.arc(0, 0, 11 * F * U, 0, 6.2832); g.fillStyle = "rgba(233,30,99,.2)"; g.fill(); g.rotate(H - V.face); g.scale(U * F, U * F); g.lineJoin = "round";
     g.beginPath(); g.moveTo(0, -9); g.lineTo(6.6, 7); g.lineTo(0, 3.6); g.lineTo(-6.6, 7); g.closePath(); g.lineWidth = 3.4; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = PINK; g.fill();
     g.restore();
 }

@@ -16,7 +16,8 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook, css, emit, addMenuItem } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { input, rumble } from "../../input.js";
+import { input, rumble, glyph } from "../../input.js";
+import { ui } from "../../core/uisfx.js";
 import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import { warm } from "../world/mapicons.js";
@@ -77,7 +78,7 @@ function build() {
     M.fold = mk("button", "mm-open", e); M.fold.type = "button"; M.fold.innerHTML = icon("map") + `<span class="mm-key"></span>`; M.fold.setAttribute("aria-label", "Show the map"); M.fold.tabIndex = -1;
     M.face.addEventListener("click", ev => { ev.stopPropagation(); if (ctx.phone && ctx.phone.openPhone) ctx.phone.openPhone("lapmap"); });
     x.addEventListener("click", ev => { ev.stopPropagation(); toggle(false); });
-    M.fold.addEventListener("click", ev => { ev.stopPropagation(); toggle(true); });
+    M.fold.addEventListener("click", ev => { ev.stopPropagation(); if (isOn()) { if (ctx.phone && ctx.phone.openPhone) ctx.phone.openPhone("lapmap"); } else toggle(true); });          // (no room for it on this screen just now: the big one)
     (document.getElementById("hud") || document.body).appendChild(e);
     warm(["car", "city", "plane", "home"]);
 }
@@ -198,9 +199,15 @@ addEventListener("resize", () => { again(); M.spotT = 9; });
 on("settings", () => { again(); M.spotT = 9; });
 
 // ── ⚙️ ────────────────────────────────────────────────────────────────────
-addMenuItem("settings", { id: "minimap", order: 55, label: () => `🗺️ Mini-map <b>${isOn() ? "ON" : "OFF"}</b> <small style="opacity:.75">${isOn() ? "A small map in the corner while you drive and walk" : "Only its little button stays in the corner"}</small>`, action: () => toggle() });
-addMenuItem("settings", { id: "minimapSize", order: 55.1, visible: isOn, label: () => `🗺️ Mini-map size <b>${S.big ? "BIG" : "SMALL"}</b>`, action: () => { S.big = !S.big; saveSoon(); again(); M.spotT = 9; } });
-addMenuItem("settings", { id: "minimapNorth", order: 55.2, visible: isOn, label: () => `🧭 The mini-map <b>${S.north ? "NORTH UP" : "TURNS"}</b> <small style="opacity:.75">${S.north ? "North is always at the top" : "Where you're going is always at the top"}</small>`, action: () => { S.north = !S.north; saveSoon(); M.H = null; } });
+// (one row; what can be set about it stands on its own small card, so the settings stay one page)
+addMenuItem("settings", { id: "minimap", order: 55, label: () => `🗺️ Mini-map <b>${isOn() ? "ON" : "OFF"} ›</b> <small style="opacity:.75">On or off, its size, and which way is up</small>`, action: (b, back) => { card(back); return "card"; } });
+function card(back, focus = "mmOn") {
+    const row = (id, label, value, off = false) => `<button class="btn alt setting nav" id="${id}"${off ? " disabled" : ""}><span>${label}</span><b${/^(ON|OFF)$/.test(value) ? ` class="set-sw${value === "ON" ? " on" : ""}"` : ""}>${value}</b></button>`, v = isOn();
+    const c = H.showScreen(`<h2>🗺️ Mini-map</h2><div class="settings">${row("mmOn", "A map in the corner", v ? "ON" : "OFF")}${row("mmBig", "Size", S.big ? "BIG" : "SMALL", !v)}${row("mmNorth", "At the top", S.north ? "NORTH" : "WHERE YOU'RE GOING", !v)}</div>`,
+        [{ label: `Done ${glyph("back")}`, action: back }], { onBack: back, cls: "settings-card", focus });
+    const on = (id, fn) => { const e = c.querySelector("#" + id); if (e) e.addEventListener("click", () => { ui("pick"); fn(); card(back, id); }); };
+    on("mmOn", () => toggle()); on("mmBig", () => { ctx.minimap.big = !S.big; }); on("mmNorth", () => { ctx.minimap.north = !S.north; });
+}
 
 ctx.minimap = {
     get on() { return isOn(); }, set on(v) { toggle(!!v); }, toggle,
