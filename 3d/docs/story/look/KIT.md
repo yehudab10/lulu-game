@@ -49,7 +49,7 @@ Turns run 2.8, 4.3, 6.1, 8.3 s whatever she does; the fifth goes on until `down(
 **The light is baked in four layers** (sky, evening glow, lamp 1, lamp 2), so one picture serves every hour and the lamps may flicker, move a hand's breadth, and go out. Another lamp may be carried anywhere, but it lights no more than what it reaches directly.
 
 ## A light
-A moment is a row in `light.js › MOMENTS` (dusk late night noon): sky above and near the horizon, ground, glow and where it stands, one far light, haze, and the grade. `L.moment("dusk", "night", t)` glides. Warm light, cool shadow, nothing black. If a face can't be read at phone size, raise `fill`, not `expo`.
+A moment is a row in `light.js › MOMENTS` (dusk late night noon): sky above and near the horizon, ground, glow and where it stands, one far light, haze, and the grade. `L.moment("dusk", "night", t)` glides. Smoke: `L.smoke([x, y, z], { kind: "hearth" | "chimney" | "wick", k: 1, wind: [.2, 0, .1] })`, one draw for all; `.on = 0` lets it thin out, a wick stops by itself. Warm light, cool shadow, nothing black. If a face can't be read at phone size, raise `fill`, not `expo`.
 
 ## Before you say it's good
 A face at arm's length · hands · feet on the ground · somebody turning · all three levels · by lamplight and by day · at 844 × 390. `node 3d/docs/story/look/measure.js` for the counts.

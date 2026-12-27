@@ -42,7 +42,7 @@ Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it
 6. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
 7. **The way in** (`wayin.html`): Lulu's hand has Oro's shape from the start; the skin and the sleeve change with the table. Later stones (black side, groove, paint) are on the model; turning it over in her fingers isn't made.
 8. **Smiles** show a thin light line along the lips from some sides.
-9. **Smoke** isn't made. Dust and haze are.
+9. **Smoke** (`smoke.js`) cuts straight where it meets a wall; keep it a hand's breadth away. It doesn't gather under a ceiling.
 10. **The street's far ends** are walls in haze. A real street needs the places session's plan.
 11. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl, and Oro's cloak with the patch (`orocloak`, oro-cloak.jpg): open, or held shut by her right hand. Only her fist comes out. Her left hand can't hold it yet, and any other big gesture of the arms goes through the wool.
 
