@@ -23,6 +23,7 @@ function make(t, W) {
     let sp = []; for (let i = 0; i < 20 && !sp.length; i++) { sp = await S.spotsHere(t, W.rx); if (!sp.length) await t.frames(30); }
     if (!sp.length) { t.check(`${what}: the ✋ at ${W.name}`, false, JSON.stringify((await S.spotsHere(t, /./)).map(s => s.label))); return false; }
     E.at = Object.assign({}, E.at, { x: sp[0].at.x, z: sp[0].at.z });
+    await g(`(ctx.pickup && ctx.pickup.debug.mark(), true)`);      // (she was put here, not walked: where she is gets known once a second)
     E.u0 = await g(`window.__unstuckN || 0`);
     if (await g(`(() => { const p = ctx.foot.debug.interactables(); return !!(p && p.ent === ctx.foot.spots()[${sp[0].i}]); })()`)) await t.tap(0);
     else await g(`(ctx.foot.spots()[${sp[0].i}].act(), true)`);
