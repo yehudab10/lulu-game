@@ -46,8 +46,8 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 #talk.tell .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d9b98a; opacity: .45; vertical-align: middle; }
 #talk.tell .dot.by { opacity: 1; }
 #talk.tell #more { display: none; }
-#spin { position: fixed; right: calc(18px + var(--r)); bottom: calc(150px + var(--d)); width: 104px; pointer-events: none; }
-@media (max-height: 420px) { #spin { bottom: auto; top: calc(70px + var(--u)); width: 92px; } }
+#spin { position: fixed; right: calc(18px + var(--r)); bottom: calc(150px + var(--d)); width: 124px; touch-action: none; cursor: pointer; }
+@media (max-height: 420px) { #spin { bottom: auto; top: calc(70px + var(--u)); width: 116px; } }
 #talk.heard { padding-bottom: 30px; }
 #talk.heard span { opacity: .3; }
 #talk.heard span.said { opacity: 1; }
@@ -60,3 +60,10 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 @media (orientation: portrait) { .dev-touch.lean #talk { right: calc(14px + var(--r)); width: calc(100% - 28px); bottom: calc(180px + var(--d)); } }
 #gap { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 55% 60% at 50% 55%, rgba(255, 244, 220, .16) 30%, rgba(0, 0, 0, .62) 100%); }
 .lean #hand { z-index: 3; bottom: auto !important; top: calc(72px + var(--u)); }
+#thumb { position: fixed; width: 44px; height: 56px; margin: -28px 0 0 -22px; pointer-events: none; z-index: 4; opacity: .7; transform: translateY(-7px) scale(1.12); transition: transform .22s, opacity .22s; }
+#thumb.down { transform: none; opacity: 1; }
+#thumb svg { display: block; overflow: visible; }
+#thumb path { fill: none; stroke: #f0d9b0; stroke-width: 2; stroke-linecap: round; }
+#thumb path:first-child { fill: rgba(240, 217, 176, .16); }
+#thumb.down path:first-child { fill: rgba(240, 217, 176, .5); }
+#hold { position: fixed; right: calc(14px + var(--r)); max-width: 60%; padding: 6px 12px; border-radius: 8px; background: rgba(12, 10, 8, .8); font-size: calc(17px * var(--t)); pointer-events: none; z-index: 4; }

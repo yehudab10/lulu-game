@@ -16,7 +16,7 @@ export function makeSpin({ thread = [], gentle = () => false, own = () => false,
             const T = BEAT[S.turn % 2] * (gentle() ? 1.35 : 1), hard = S.shake > 0; S.angle += dt * (3 + S.w * 22) * (S.w > 0.02 ? 1 : 0) * (1 + 0.25 * Math.sin(S.angle)); S.idle += dt;
             if (hard) { S.shake -= dt; feel("shake"); }
             if (S.twist > 0) { S.twist -= dt; S.len = Math.max(0.05, S.len - dt * 2.6); } else { S.w = Math.max(0, S.w - dt / T); if (S.w > 0) S.len = Math.min(1, S.len + dt / T * 0.9); }
-            const self = own() || S.idle > OWN;
+            const self = own() || S.guide || S.idle > OWN;        // (guide: a thumb print shows her how, hint.js: the stone turns with it)
             if (edge) { if (self && hard) S.steadied = true; S.idle = 0; if (hard && !own() && S.twist <= 0 && S.w > (gentle() ? 0.82 : 0.66)) lump("early"); if (S.w < 0.86 || S.w === 0) wind(true); }
             else if (self && S.w < 0.3 && S.twist <= 0) wind(false);
             if (S.w === 0 && S.twist <= 0 && !S.stood) { S.stood = true; if (hard) lump("late"); else { S.broke++; feel("stood"); } } else if (S.w > 0) S.stood = false;
