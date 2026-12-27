@@ -4414,7 +4414,7 @@ screen (`sort`), no message. Full: a label + a line she says. A copy from before
 has one. `ctx.openworld.seats(uid)` → { n, riders, free }. **Drawn** by `openworld/aboard.js`: a figure per rider in her place, and in a borrowed car the
 driver too; its black glass is clear while friends are in it (the school bus gets holes for its painted windows), and a friend's copy of it is the build with an
 inside (`CarVisual.setRide(…, boarded)`). Out: each by her own door (`foot.start("parked", { outOf })`: the other side when a wall or a lane is there), her own
-car on a stretch of the shoulder of its own (`ownCarAt`); moving, one behind the other. Outside a group (`hopfriend.js`) it's the same: she joins first. Test `seats` (four pages).
+car on a stretch of the shoulder of its own (`ownCarAt`); moving, one behind the other. Outside a group (`hopfriend.js`) it's the same: she joins first. Tests `carseats` (four pages), `seatstown`.
 Her own car comes along on every ride (hidden, following), so it's never lost: ✋ / ROLL /
 the 🚪 HOP OUT touch button → slow (< 4 m/s) on her feet at the passenger door with her car parked right there; moving → back
 in her own car alongside, rolling at the driver's speed (no heart). Fair: the driver can't keep her in (hop out always works;
