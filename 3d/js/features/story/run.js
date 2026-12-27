@@ -10,9 +10,9 @@ export function makeRun(G) {
     const script = G.chapter.script, facts = G.facts, name = id => (id === "her" ? (script.her || {}).name || "" : (script.cast[id] || {}).name || ""), thingName = id => script.things[id].name, holds = c => Object.entries(c).every(([k, v]) => { const f = facts[k] ?? 0; return Array.isArray(v) ? f >= v[0] && f <= v[1] : f === (v === true ? 1 : v === false ? 0 : v); }), setAll = o => { for (const [k, v] of Object.entries(o || {})) facts[k] = v === true ? 1 : v === false ? 0 : v; };
     const TO = Symbol("to"), go = scene => ({ [TO]: scene });
     /** She walks somewhere herself: the goal is written, a small ring shows where. Going nowhere for a while = the hand offers to take her there (nobody is stuck because of a thumb). */
-    async function reach(spot, say, near = NEAR) {
-        const [x, z] = G.at(spot); G.walk(true); talk.goal(say); G.mark = [x, z]; let best = 1e9, t = 0;
-        await G.until(dt => { const q = Math.hypot(G.her.x - x, G.her.z - z); if (q < near) return true; if (q < best - 0.4) { best = q; t = 0; } else t += dt; if (t > HELP) G.offer("help", "Take me there", () => { G.fadeNow(1); G.her.put(x, z, G.her.face); G.camera.behind(G.her.face); G.fade(0, 0.8); }); return false; });
+    async function reach(spot, say, near = NEAR, auto = 0) {
+        const [x, z] = G.at(spot); G.walk(true); talk.goal(say); G.mark = [x, z]; let best = 1e9, t = 0, idle = 0;
+        await G.until(dt => { idle = G.her.speed > 0.1 ? 0 : idle + dt; if (auto && idle > auto) { G.walk(false); G.stroll(G.her, spot, 0.9).catch(() => { }); auto = 0; } const q = Math.hypot(G.her.x - x, G.her.z - z); if (q < near) return true; if (q < best - 0.4) { best = q; t = 0; } else t += dt; if (t > HELP) G.offer("help", "Take me there", () => { G.fadeNow(1); G.her.put(x, z, G.her.face); G.camera.behind(G.her.face); G.fade(0, 0.8); }); return false; });
         G.unoffer("help"); G.mark = null; talk.goal(""); G.walk(false);
     }
     async function use(spot, label, near = 1.3) { const [x, z] = G.at(spot); G.walk(true); await G.until(() => { const q = Math.hypot(G.her.x - x, G.her.z - z); if (q < near) G.offer("use", label, () => { G.used = true; }); else G.unoffer("use"); if (G.used) { G.used = false; return true; } return false; }); G.unoffer("use"); G.walk(false); }
@@ -36,6 +36,18 @@ export function makeRun(G) {
         });
         G.seen = 0; G.unoffer("use"); talk.goal(""); G.walk(false); for (const w of by) { w.f.p.look(null); G.halt(w.f); } G.her.pose(null); return found ? b.found : b.unseen;
     }
+    /** A handful of things to do in any order: { tasks: [{ at, t, id, then }], goal, idle }. After `idle` seconds without one the next is done around her (nobody has to). */
+    async function tasks(b, id) {
+        const left = [...b.tasks]; let first = true; while (left.length) { let t = 0, pick = null; talk.goal(first ? b.goal || "" : ""); G.walk(true);
+            await G.until(dt => { t += dt; const near = left.map(k => { const p = G.at(k.at); return { k, q: Math.hypot(G.her.x - p[0], G.her.z - p[1]) }; }).filter(n => n.q < (n.k.near || 1.2)).sort((p, q) => p.q - q.q)[0]; if (near) G.offer("use", near.k.t, () => { pick = near.k; }); else G.unoffer("use"); if (t > (b.idle || 40) && !talk.open) pick = pick || left[0]; return !!pick; });
+            first = false; G.unoffer("use"); G.walk(false); talk.goal(""); left.splice(left.indexOf(pick), 1); facts["did_" + pick.id] = 1; const r = await beats(pick.then || [], id); if (r) return r; } return null;
+    }
+    /** A slow steady pull (hold); a jerk doesn't do it, letting go loses a little. */
+    async function pull(b) { let k = 0; const near = b.at ? G.at(b.at) : null; if (near) await reach(b.at, b.goal, 1.1); await G.until(dt => { k = Math.max(0, k + (hold.down ? dt / (b.secs || 1.8) : -dt * 0.35)); G.pulled = Math.min(1, k); G.offer("use", b.pull, null); return k >= 1; }); G.unoffer("use"); G.pulled = 0; }
+    /** Something small rolls: { roll: thing, by: [spots], secs }. */
+    async function roll(b) { const T = G.things.get(b.roll), P = b.by.map(s => G.at(s)), o = T.obj, L = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), all = L.reduce((x, y) => x + y, 0); let t = 0; await G.until(dt => { t = Math.min(1, t + dt / (b.secs || 4)); let s = all * (1 - (1 - t) ** 2), i = 0; while (i < L.length - 1 && s > L[i]) s -= L[i++]; const q = Math.min(1, s / L[i]); o.position.set(P[i][0] + (P[i + 1][0] - P[i][0]) * q, G.y(P[i][0], P[i][1]) + 0.03 + Math.abs(Math.sin(s * 14)) * 0.008, P[i][1] + (P[i + 1][1] - P[i][1]) * q); o.rotation.set(0, s * 3, s * 26); return t >= 1; }); T.at = b.by.at(-1); }
+    /** The stone on the table: twist and let go, each time it runs longer, whatever she does. { turn: thing, each: [[beats] …] } */
+    async function turn(b, id) { const o = G.things.get(b.turn).obj, y = o.position.y; let w = 0, a = 0; for (let n = 0; n < b.each.length; n++) { let idle = 0, was = false; await G.until(dt => { idle += dt; G.offer("use", b.t || "Turn it", null); const go = was && !hold.down || idle > 14; was = hold.down; return go; }); G.unoffer("use"); w = 1; const run = 1.6 + n * 1.1; sound.one("step", 0.35); facts.turns = n + 1; await G.until(dt => { w -= dt / run; a += dt * (6 + 26 * Math.max(0, w)); o.rotation.set(0, a, (1 - Math.max(0, w)) ** 2 * 0.5 * Math.sin(a * 0.7)); o.position.y = y; return n === b.each.length - 1 ? w < 0.35 : w <= 0; }); if (n < b.each.length - 1) { o.rotation.z = 1.2; sound.one("step", 0.5); } const r = await beats(b.each[n], id); if (r) return r; } return null; }
     const M = makeMoves(G, { script, facts, name, thingName, beats: (B, id) => beats(B, id) }); G.handBack = def => M.hand(def);
     async function beat(b, i, id) {
         hold.release();        // (a tap that stood for "held" ends with what it was meant for)
@@ -48,7 +60,8 @@ export function makeRun(G) {
         else if ("spin" in b) { b.spin === "no" ? await G.refuse(b.secs || 0) : G.spinning(b.spin); } else if (b.tremble) G.spin.tremble(b.tremble, b.secs || 6); else if (b.knots) { G.spin.knot(b.knots); await G.until(() => G.spin.felt >= b.knots && G.spin.twist <= 0); G.spin.knot(0); }
         else if (b.lumps) { const L = G.spin.thread.slice(); if (!L.length && b.none) return beats(b.none, id); for (const x of L) if (b.lumps[x]) { const r = await beats(b.lumps[x], id); if (r) return r; } }
         else if (b.listen) await M.listen(b); else if (b.blend) return M.blend(b, id); else if (b.bundle) await M.bundle(b); else if ("hand" in b) M.hand(b);
-        else if (b.go) await reach(b.go, b.goal, b.near); else if (b.take) { const t = G.things.get(b.take); await reach(t.at, b.goal, 1.2); await use(t.at, `Take ${thingName(b.take)}`); G.take(b.take); sound.one("cloth"); facts["has_" + b.take] = 1; }
+        else if (b.tasks) return tasks(b, id); else if (b.pull) await pull(b); else if (b.roll) await roll(b); else if (b.turn) return turn(b, id); else if (b.noise) for (const [k, v] of Object.entries(b.noise)) G.noise(k, v); else if (b.drop) G.drop(b.drop, b.at); else if (b.hidden) G.binThing(b.hidden);
+        else if (b.go) await reach(b.go, b.goal, b.near, b.auto); else if (b.take) { const t = G.things.get(b.take); await reach(t.at, b.goal, 1.2); await use(t.at, `Take ${thingName(b.take)}`); G.take(b.take); sound.one("cloth"); facts["has_" + b.take] = 1; }
         else if (b.put) { await reach(b.at, b.goal, 1.2); await use(b.at, `Put down ${thingName(b.put)}`); G.drop(b.put, b.at); sound.one("cloth"); facts["has_" + b.put] = 0; } else if (b.pack) await pack(b);
         else if (b.walk) { const p = G.stroll(G.folk.get(b.walk) || G.her, b.to, b.speed || 1.1); if (b.wait !== false) await p; else p.catch(() => { }); } else if (b.face) { if (b.face === "her") G.her.face = G.toward(G.her, b.to); else { const f = G.folk.get(b.face); f.h = G.toward(f, b.to); } }
         else if (b.pose) (b.pose === "her" ? G.her : G.folk.get(b.pose)).pose(b.as || "stand"); else if (b.place) { const p = G.at(b.at); if (b.place === "her") { G.her.put(p[0], p[1], (p[2] || 0) * RAD); G.camera.behind(G.her.face); } else G.stand(b.place, b.at); } else if (b.gone) G.leave(b.gone);
