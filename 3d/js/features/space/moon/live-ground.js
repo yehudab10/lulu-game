@@ -1,0 +1,12 @@
+// features/space/moon/live-ground.js: 🌑 the moon as the little picture sees it: the light version of the real ground (ground-scene.js › scenery, small) and a painted Earth of our own (one round face, no map: orbit/earth.js would bring its pictures with it).
+import * as THREE from "three";
+import { scenery } from "./ground-scene.js";
+/** Earth, as low over the edge as a picture this small needs it (she stays big under it). */
+const low = d => { const l = Math.hypot(d.x, d.z), e = 0.185; return new THREE.Vector3(d.x / l * Math.cos(e), Math.sin(e), d.z / l * Math.cos(e)); };
+export function* stageSteps({ tier = "medium", prints = "" } = {}) {
+    const G = yield* scenery({ tier, prints, small: true }), dir = low(G.kit.u.uEarthD.value), sun = G.kit.S, e = new THREE.PlaneGeometry(2, 2), em = new THREE.ShaderMaterial({ name: "MoonLive_earth", depthWrite: false, transparent: true, vertexShader: "varying vec2 v; void main() { v = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: `varying vec2 v; float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        void main() { float r = length(v); if (r > 1.0) discard; vec3 q = vec3(v, sqrt(1.0 - r * r)); float l = smoothstep(-0.05, 0.4, dot(q, normalize(vec3(-0.7, 0.25, 0.45)))), a = n(v * 2.6 + 4.0) * 0.65 + n(v * 6.0) * 0.35; vec3 c = mix(vec3(0.02, 0.12, 0.42), vec3(0.14, 0.24, 0.07), smoothstep(0.52, 0.58, a)); c = mix(c, vec3(0.95), smoothstep(0.52, 0.72, n(v * vec2(3.0, 5.5) + 9.0) * 0.7 + n(v * 11.0) * 0.3)); c += vec3(0.1, 0.3, 0.7) * pow(r, 6.0) * 0.8; gl_FragColor = vec4(c * l * 1.5, smoothstep(1.0, 0.96, r)); }` });
+    const earth = new THREE.Mesh(e, em); earth.name = "MoonLive_earth"; earth.scale.setScalar(26); earth.frustumCulled = false; earth.renderOrder = -5; G.scene.add(earth);
+    return { G, scene: G.scene, obj: G.obj, L: G.L, sun, earthDir: dir, prints: G.prints, rocks: G.form.rocks, h: (x, z) => G.h(x, z), n: (x, z, o) => G.n(x, z, o), pod: o => G.pod(o), cast: (o, s) => G.cast(o, s),
+        look(camera, dt, renderer) { G.look({ camera, dt, renderer }); earth.position.copy(camera.position).addScaledVector(dir, 380); earth.quaternion.copy(camera.quaternion); }, dispose() { G.dispose(); e.dispose(); em.dispose(); } };
+}

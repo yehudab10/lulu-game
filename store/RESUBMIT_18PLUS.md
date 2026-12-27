@@ -269,6 +269,8 @@ The neighbors in the cartoon town notice that some grown-ups have moved away wit
 The notes already describe a made-up company, coins that are only earned in play, and slapstick crime with chases, jail and court, so the 4,000 characters stay as they are. The one thing near a line of theirs ("No chat … 8 preset gestures"):
 "Lulu can ride a made-up company's cartoon rocket; friends in a group who both agree may sit beside her or talk to her from the ground by picking from set lines, with nothing typed and no voice, and nobody is hurt."
 
+Since 2026-12-27 the same rocket goes on to the moon. Players who are up there at the same time see each other's cartoon figure and username, as on the road and in town; they can wave with the preset gestures. No chat, nothing typed; a blocked player is never shown.
+
 ## 🎙️ LATER, NOT IN THIS VERSION: voice chat between friends in a group (ci/voice)
 
 **Nothing here goes to Apple now.** The owner, 2026-12-27: "keep it off from the app version for now until approved our initial version". Voice chat is on the
