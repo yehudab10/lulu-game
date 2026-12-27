@@ -73,7 +73,7 @@ The story's tune with everything taken away that later people added: one gut str
 | Hadas, 6 | the good take: clear, serious | about 285 Hz |
 | the woman in the field | low, plain | about 215 Hz |
 
-**Hadas has the good take** (`takes/egypt-home.mp3` on `ci/story-goodtakes`, cut with `make/egypt-hadas.py`): 33 of her 37 lines. Four are swallowed there: *"I'd have named him anyway."*, *"When does it get big?"*, *"That was Tomorrow."*, *"It isn't in the middle any more."* They're only written, because the free girl measures like another person (0.91 where the same voice gives 0.97). These four are worth the next take.
+**Hadas has the good take** (`takes/egypt-home.mp3` on `ci/story-goodtakes`, cut with `make/egypt-hadas.py`): all 37 lines. Three are swallowed, as a small child does, with the words on the screen: *"I'd have named him anyway."* (a recognizer hears "the name…"), *"When does it get big?"* (the end), *"That was Tomorrow."* ("…was Tomorrow"). When another take is made anyway, these three go into it. The free girl can't fill in: she measures like another person (0.91 where the same voice gives 0.97).
 
 **Everybody else is free.** Meryt too: her good take gets too many lines wrong ("They were three legs", "He never washed a big bowl", "The forehand"), and nobody changes their voice in the middle of a chapter. Indoors everyone has a little of the mud room on them, out of doors nobody.
 
