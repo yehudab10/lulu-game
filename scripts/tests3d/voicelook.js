@@ -22,9 +22,20 @@ module.exports = {
           await sleep(1300); let hit = await A.L(HITS); if (hit.length) { await sleep(1500); hit = await A.L(HITS); } t.check(`${how}, ${w} × ${h} ${d}: its own place`, !hit.length, hit.join(", ")); await t.shot(`voice-${how === "driving" ? "car" : "foot"}-${w}x${h}-${d}`);
         }
       }
+      // a controller: a TAP on View / CREATE is still the radio, HELD it's the microphone
+      if (await A.game(`ctx.foot.active`)) { await A.page.setViewportSize({ width: 640, height: 360 }); await A.L(`(window.__rad = 0, 1)`); await A.L(`import("./js/input.js").then(m => { window.__inp = m.input; const f = () => { if (m.input.pressed && m.input.pressed.radio) window.__rad++; requestAnimationFrame(f); }; f(); return 1; })`);
+        const m0 = await A.game(`ctx.voice.mic`); await t.hold(8); await sleep(150); await t.hold(8, 0); await sleep(700); t.check("a tap on View: the radio, not the microphone", await A.L(`window.__rad`) > 0 && await A.game(`ctx.voice.mic`) === m0);
+        const r0 = await A.L(`window.__rad`); await t.hold(8); await sleep(1200); await t.hold(8, 0); await sleep(500); t.check("held: the microphone, not the radio", await A.game(`ctx.voice.mic`) === "off" && m0 === "live" && await A.L(`window.__rad`) === r0, m0); await A.game(`(ctx.voice.tap(), 1)`); await sleep(900); }
+      t.check("the game's own sound is awake after all that", await A.L(`import("./js/audio.js").then(m => m.audio.ready && !m.isMuted())`));
       // in 👯: she and her friend
       await A.page.setViewportSize({ width: 390, height: 844 }); await A.game(`(ctx.phone.openPhone("owparty"), 1)`); await sleep(1800); t.check("👯 shows my microphone and my friend's", await A.L(`!!document.getElementById("vcMe") && document.querySelectorAll("#lpApp [data-vc]").length === 1`)); await t.shot("voice-party");
       await A.L(`(document.querySelector("#lpApp [data-u]").click(), 1)`); await sleep(1200); t.check("her page: silence her, how loud", await A.L(`!!document.getElementById("vcMute") && !!document.getElementById("vcVol")`)); await t.shot("voice-friend");
+      // the lobby has no HUD: there the button stands by itself
+      await A.game(`(ctx.phone.closePhone(), ctx.group.leave(), 1)`); await sleep(800); await A.game(`(L3.setState("title"), ctx.party.hostParty(), 1)`); await A.until(`ctx.party.connected && ctx.state === "partyLobby"`, "a lobby", 40000); const c2 = await A.game(`ctx.party.code`);
+      await B.game(`(ctx.party.join("${c2}"), 1)`); await A.until(`ctx.voice.available && ctx.state === "partyLobby"`, "a friend in the lobby", 40000); await sleep(900);
+      for (const [w, h] of [[390, 844], [844, 390], [320, 568]]) { await A.page.setViewportSize({ width: w, height: h }); await sleep(900);
+        const c = await A.L(`(() => { const v = document.getElementById("voiceBtn"), r = v.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const hit = [...document.querySelectorAll("#screenCard button, #screenCard h1, #screenCard h2")].filter(e => { const q = e.getBoundingClientRect(); return q.width > 2 && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1; }).map(e => e.textContent.slice(0, 20)); return { w: r.width, on: v.contains(at), hit, st: __lulu3d.state }; })()`);
+        t.check(`in the lobby, ${w} × ${h}: there, on nothing`, c.st !== "partyLobby" || (c.w > 20 && c.on && !c.hit.length), JSON.stringify(c)); await t.shot(`voice-lobby-${w}x${h}`); }
     } catch (e) { t.check("voicelook threw", false, String(e && e.stack || e).slice(0, 500)); }
     finally { if (B) { t.check("no page errors", !B.errors.length, B.errors.slice(0, 2).join(" | ").slice(0, 400)); await B.page.close().catch(() => { }); } relay.kill(); }
   },
