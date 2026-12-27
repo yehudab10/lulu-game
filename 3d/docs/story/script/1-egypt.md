@@ -1,6 +1,6 @@
 # Chapter 1 · Egypt
 
-*Eight scenes, about 36 minutes. Players begin here. It can be built and played behind the switch; it isn't public before a rabbi has read it.*
+*Eight scenes, about 33 minutes; that's the most it may take (the talking is about 13 of them). Players begin here. It can be built and played behind the switch; it isn't public before a rabbi has read it.*
 
 ## The people
 
@@ -128,7 +128,7 @@ The lamb stays, on his rope, at the foot of the mat. He looks after them as if t
 
 ## 2. Straw
 
-*Sunrise. The stubble behind the row, a path, seven back doors. 5 minutes.*
+*Sunrise. The stubble behind the row, a path, seven back doors. 4 minutes.*
 
 **She wants:** to give somebody something without being caught.
 
@@ -214,7 +214,7 @@ The next door is eight steps away, so Hadas wants to go the long way, around the
 
 ## 3. The wall
 
-*Noon. The same room, hot. The shutters are closed; the light comes in as strips. 4 minutes.*
+*Noon. The same room, hot. The shutters are closed; the light comes in as strips. 3 minutes.*
 
 **She wants:** the baby to sleep. And then she wants to hear how it ends, though she's known it all her life.
 
@@ -292,7 +292,7 @@ Atara looks at Grandpa. He isn't laughing any more. He has laid his hand flat on
 
 ## 4. Asking
 
-*Afternoon. The room, the street in front of the row, then Meryt's room. 6 minutes.*
+*Afternoon. The room, the street in front of the row, then Meryt's room. 5 minutes.*
 
 **She wants:** not to have to do this.
 
@@ -399,7 +399,7 @@ It's quiet. Meryt goes to the chest. There's one thing in it. A linen scarf, was
 
 ## 5. Tomorrow
 
-*Late afternoon till evening. The room; the open door. 6 minutes.*
+*Late afternoon till evening. The room; the door. 5 minutes.*
 
 **She wants:** to do this right.
 
@@ -454,9 +454,9 @@ Chanan picks him up, the way he picks up the baby. The lamb looks over his shoul
 
 ### The door
 
-The light's going red. Chanan's standing in the doorway with a bowl and a bunch of hyssop, dry little stalks tied together.
+The light's going red. Chanan's standing inside, in front of the open door, with a bowl and a bunch of hyssop, dry little stalks tied together.
 
-**What the camera sees.** From inside, at a child's height. His back. He dips the bunch in, and touches the one post, and the other, and reaches up to the beam. He does it as he does everything: slowly, and properly, like somebody who knows about doors. Three dark strokes in the last of the light. He stands there for a moment and looks at them. Along the row other men are standing like that in front of other doors.
+**What the camera sees.** From inside, at a child's height. His back. He dips the bunch in, and touches the one post, on the inside, and the other, and reaches up to the beam. He does it as he does everything: slowly, and properly, like somebody who knows about doors. Three dark strokes in the last of the light. He stands there for a moment and looks at them. Across the street a door is open, and in there a man is standing just like that.
 
 Nobody says anything. **You do:** nothing. Pour water over his hands when he comes in; he holds them out.
 
@@ -525,7 +525,7 @@ She kneels down in front of him. **You do:** hold out your hand for the sandals.
 
 **A place to stop.**
 
-*From:* the lamb, killed toward evening, and for everybody at the same time (Shemos 12:6) · hyssop, the two posts and the beam (12:7, 22) · that it's a sign, and the house is passed over (12:13, 23) · nothing left till morning (12:10) · the women who brought fish and warm water out to the field (Sotah 11b) · the mirrors (Rashi on Shemos 38:8, *to be opened*).
+*From:* the lamb, killed toward evening, and for everybody at the same time (Shemos 12:6) · hyssop, the two posts and the beam (12:7, 22), from the inside (Rashi on 12:13) · that it's a sign, and the house is passed over (12:13, 23) · nothing left till morning (12:10) · the women who brought fish and warm water out to the field (Sotah 11b) · the mirrors (Rashi on Shemos 38:8, *to be opened*).
 *Ours:* everything they say to each other; that Chanan does it because the lamb knows him.
 
 ⟲ *If the strokes on the door may not be seen:* the camera stays on Hadas, who's looking at them.
@@ -534,7 +534,7 @@ She kneels down in front of him. **You do:** hold out your hand for the sandals.
 
 ## 6. Everybody stands
 
-*Night. The door's shut. A full moon, so bright that it draws a line under the door. 4 minutes.*
+*Night. The door's shut. A full moon, so bright that it draws a line under the door. 3 minutes.*
 
 **She wants:** it to be over, one way or the other.
 
@@ -570,8 +570,6 @@ She eats it. She takes a long time over it.
 > 🔊 **GRANDPA:** No. *(he hears it himself)* There'll be a morning.
 
 One bare foot rises, and rubs the other.
-
-**You do:** a small foot stops in front of yours. It's the loose strap. Atara bends down (hold). *"I'll do it MYSELF."* The foot goes away again.
 
 ### Can't sleep
 
@@ -610,7 +608,7 @@ Then he raises his head. **There's a shadow in the line of light under the door.
 
 ## 7a. The knock
 
-*The same night. 6 minutes. This is the version we play.*
+*The same night. Together with "The wall" 4 minutes, longer if the player stays with the boy. This is the version we play.*
 
 **She wants:** what Meryt wants. That's the trouble.
 
@@ -727,7 +725,7 @@ The rest of the sentence is still standing there, pale: **at the end.** The butt
 
 ## 8. Out
 
-*From first light till noon. The room, the row, the edge of the fields. 7 minutes.*
+*From first light till noon. The room, the row, the edge of the fields. 5 minutes.*
 
 **She wants:** her father, on his feet.
 
@@ -819,7 +817,7 @@ Meryt puts the basket into Atara's arms, on top of the bowl.
 > **THE WOMAN:** For Yosef. They're bringing him along. Somebody promised him.
 > **GRANDPA:** Good. I'm not the slowest, then.
 
-It's noon. The sun's right over them, and everybody can see them go. In front of the houses along the way people are standing in small groups with their backs to the road, close together. One doesn't see what's in the middle. The whole row walks past there without a word.
+It's noon. The sun's right over them, and everybody can see them go. Far off, at the edge of the picture, people are standing close together with their backs to the road. The whole row walks past there without a word.
 
 **You do:** walk with the others. Their pace. It's easy, for once: nobody here wants to stand out, and nobody wants to be alone. If she walks too fast, she's in among strangers, and somebody makes room. If she stands still, a woman takes her by the elbow without a word. It's the one from the stubble.
 
