@@ -5,8 +5,9 @@ export default {
     scenes: {
         empty: {
             piece: "kitchen", light: "bright", bed: "house", noises: ["song", "tick", "hum"], her: "in", people: { ima: ["phone", "phone"], abba: "fridgeSide", dina: ["under", "sit"], bubbe: ["bubbe", "peel"] }, things: { radio: "radioOn", bird: "birdOn", bag: "bagOn", shade: "shadeOn", carton: "boxOn", peel: "plate" },
+            cam: { from: [2.75, 2.15, 2.5], to: [2.45, 1.95, 2.3], secs: 12, at: [-0.5, 1.0, -0.6], fov: 60, up: { at: [0.75, 1.0, -1.1] } },
             beats: [
-                { say: ["ima", "No, white. WHITE. What do you mean, which white?"] }, { face: "ima", to: "her" }, { say: ["ima", "The painters come at eight. Don't stand there with arms. Take something down."] },
+                { say: ["ima", "No, white. WHITE. What do you mean, which white?"] }, { face: "ima", to: "her" }, { say: ["ima", "The painters come at eight. Don't stand there with arms. Take something down."] }, { cam: "free", secs: 1.6 },
                 { tasks: [
                     { at: "radio", id: "radio", t: "Pull the plug", then: [{ noise: { song: false } }, { hidden: "radio" }, { sound: "cloth" }, { say: ["dina", "That was my SONG."] }, { say: ["abba", "That was the weather."] }] },
                     { at: "fridge", id: "drawings", t: "Take the drawings", near: 1.0, then: [{ sound: "cloth" }, { say: ["dina", "That's me, that's you, that's Ima being late."] }, { say: ["her", "Why am I so small?"] }, { say: ["dina", "You're far away."] }, { walk: "dina", to: "door", speed: 1.4 }, { gone: "dina" }] },

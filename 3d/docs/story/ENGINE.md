@@ -52,7 +52,7 @@ export default {
 | `{ pull: "label", at, secs, goal }` · `{ roll: "stone", by: [spots], secs }` · `{ turn: "stone", each: [[], [], []] }` | a slow pull (hold); a small thing rolls away; a stone turned on a table, longer each time whatever she does (`each` = what follows every turn) |
 | `{ noise: { radio: false } }` · `{ drop: "stone", at }` · `{ hidden: "radio" }` | one of the room's noises stops or starts (`noises` in the chapter and in the scene); a thing lies there; a thing is gone |
 | `walk` / `to` / `speed` / `wait: false` · `face` / `to` · `pose` / `as` · `place` / `at` · `gone` | other people, or `"her"` |
-| `cam: { from, at, to?, secs?, fov? }` or `"free"` · `light` · `bed` · `sound` · `crowd` · `fade` · `wait` | the stage |
+| `cam: { from, at, to?, secs?, fov?, up?: { … } }` (`up` = what is different on an upright phone) or `"free"` · `light` · `bed` · `sound` · `crowd` · `fade` · `wait` | the stage |
 | `set` · `if` / `then` / `else` (a value, or `[from, to]`) · `to: "scene"` · `next: "piece"` · `map: "id"` · `end: true` | the way on |
 | `quiet: true` | **a moment to save at.** A scene's start is one by itself. Only in a scene's own list. Put one after everything she wouldn't want to do twice |
 
