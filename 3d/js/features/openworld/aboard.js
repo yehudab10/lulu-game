@@ -12,12 +12,14 @@ import { shared } from "../../core/save.js";
 import { personKey } from "../party/remote.js";
 import { placesOf } from "./seats.js";
 
+const FAR = 90;                   // m from the lens: a head in a car window is a dot
 const WHO = new Map();            // uid → { person, host, look, place }
 const seeing = new Map();         // a car's model → { first, was: [[mesh, its own material]] }
 
+let made = 0;                     // (a new figure takes a slow phone a moment: one a frame)
 function figure(uid) {
     const s = WHO.get(uid);
-    if (!models.luluPerson) return s || null;
+    if (!models.luluPerson || made) return s || null;
     // (her outfit, hair colour and hairdo: mine when it's me, a friend's from her party record — features/clothes. Whatever she looks like
     //  NOW: it was the look of her first ride, and always the brown hair)
     const me = ctx.party && uid === ctx.party.uid, q = !me && ctx.party && ctx.party.peer ? ctx.party.peer(uid) : null, sh = me ? shared.get() : null;
@@ -27,7 +29,7 @@ function figure(uid) {
     const person = spawnPerson(key, { colors: hc ? { Hair: hc } : null, outfit: me ? undefined : (ctx.clothes && q ? ctx.clothes.outfitOf(q) : false) });
     person.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
     const n = { person, host: null, look, place: -1 };
-    WHO.set(uid, n);
+    WHO.set(uid, n); made++;
     return n;
 }
 
@@ -58,15 +60,21 @@ function seeInto(obj, kind) {
     seeing.set(obj, g = { first: obj.children[0], was: [] });
     obj.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const c = clearOf(o.material, kind); if (c) { g.was.push([o, o.material, c]); o.material = c; } });
 }
+/** Its shader is made while a friend drives about in a borrowed car, not in the moment somebody hops in (core/warm.js compiles whatever is put into the scene). */
+let warmed = false;
+function warmGlass(body) {
+    body.traverse(o => { if (warmed || !o.isMesh || Array.isArray(o.material) || o.material.name !== "GlassTint") return; warmed = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), clearOf(o.material, null)); m.name = "AboardWarm"; m.visible = false; m.receiveShadow = o.receiveShadow; ctx.scene.add(m); });
+}
 function shut(obj) { const g = seeing.get(obj); if (g) for (const [o, m, c] of g.was) if (o.material === c) o.material = m; seeing.delete(obj); }
 
 /** cars: driver → Map(rider → place); kindOf(uid) → what she drives. */
 export function drawAboard(dt, cars, me, kindOf) {
-    const want = new Map(), open = new Set();
+    const want = new Map(), open = new Set(); made = 0;
+    if (!warmed && ctx.party && ctx.party.active) { const f = ctx.foot && ctx.foot.shellObj; if (f) warmGlass(f); else if (ctx.party.remoteCar) for (const u of ctx.party.members()) { const rc = u !== me ? ctx.party.remoteCar(u) : null; if (rc && rc.v.ride) { warmGlass(rc.v.ride); break; } } }
     for (const [driver, seats] of cars) {
         const kind = kindOf(driver), L = placesOf(kind), mine = driver === me, rc = mine ? null : ctx.party.remoteCar(driver);
         if (rc) rc.boarded = true;
-        if (mine ? ctx.foot && ctx.foot.active : !rc || !rc.shown || rc.foot) continue;
+        if (mine ? ctx.foot && ctx.foot.active : !rc || !rc.shown || rc.foot || Math.hypot(rc.x - ctx.camera.position.x, rc.z - ctx.camera.position.z) > FAR) continue;
         let host, body = null;
         if (L.own) {
             if (mine) host = ctx.car.anchors && ctx.car.anchors.passenger;

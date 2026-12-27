@@ -332,7 +332,8 @@ export function tickSeats(dt) {
 export function seatEye() {
     if (!RIDE.uid) return null;
     const L = placesOf(RIDE.kind), a = L.at[RIDE.seat] || L.at[1] || L.at[0];
-    return L.own ? [1.62, -0.16, -0.05, a[0]] : [L.y + 1.2 * L.s, a[1] + 0.16, -0.05, a[0]];
+    const back = L.at[0][1] - a[1] > 0.5;          // (from the back she leans over a little: between the front seats, not at a headrest)
+    return L.own ? [1.62, -0.16, -0.05, a[0]] : [L.y + 1.2 * L.s + (back ? 0.08 : 0), a[1] + 0.16, -0.05, a[0] * (back ? 0.4 : 1)];
 }
 /** Hide a friend's own car while they ride with someone (show filter). */
 export const ridingWith = p => (p && p.x && typeof p.x.rd === "string" && p.x.rd) || null;      // (an older page sends her decorations under this key: a list)

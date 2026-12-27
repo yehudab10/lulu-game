@@ -38,7 +38,7 @@ module.exports = {
       await place(1200);
       const riding = () => Promise.all(all.map(P => P.game(`ctx.openworld.riding`)));
       const allIn = async us => { for (let i = 0; i < 80; i++) { const r = await riding(); if (r.every((x, k) => k === 0 ? !x : us.includes([ua, ub, uc, ud][k]) ? x === ua : !x)) return true; await sleep(200); } return false; };
-      const seesKind = (P, k) => P.until(`ctx.openworld.driveKind(${J(ua)}) === ${J(k)} && (ctx.party.remoteCar(${J(ua)}) || {}).shown`, `sees A in the ${k}`, 60000);
+      const seesKind = (P, k) => P.until(`((ctx.party.peer(${J(ua)}).x || {}).v || [])[0] === ${J(k)} && (ctx.party.remoteCar(${J(ua)}) || {}).shown`, `sees A in the ${k}`, 60000);
       /** All four screens: these riders, each in a place of her own, the driver seen too; the same places everywhere. → the places | null */
       const agreed = async us => {
         let last = null;
@@ -87,16 +87,24 @@ module.exports = {
       // ── 4 · a two-seater ──
       await Promise.all(all.map(wheel)); await place(2000); await A.until(`ctx.foot.active || (ctx.state === "playing")`, "ready", 20000); await A.game(drive("streets_sports", "#E53935")); await Promise.all(G.map(P => seesKind(P, "streets_sports"))); await sleep(600);
       const y = await B.game(`ctx.openworld.ride(${J(ua)})`); await C.until(`(ctx.party.peer(${J(ub)}).x || {}).rd === ${J(ua)}`, "C heard it", 20000); const n = await C.game(`ctx.openworld.ride(${J(ua)})`);
-      t.check("a two-seater takes one, and says no to the second", y === "" && /Babka Baron called shotgun/.test(n) && !await C.game(`ctx.openworld.riding`), J([y, n])); await agreed([ub]); await shot(A, "twoseater");
+      t.check("a two-seater takes one, and says no to the second", y === "" && /Babka Baron called shotgun/.test(n) && !await C.game(`ctx.openworld.riding`), J([y, n]));
+      t.check("…and she's seen in it, through clear windows", !!await agreed([ub]) && (await Promise.all(all.map(clear))).every(([n, d]) => n > 0 && d === 0)); await shot(A, "twoseater");
 
       // ── 5 · an ordinary car, full; then a friend with yesterday's copy of the game ──
       await A.game(drive("sedan", "#66BB6A")); await Promise.all(G.map(P => seesKind(P, "sedan"))); await sleep(400);
       const more = await Promise.all([C, D].map(P => P.game(`ctx.openworld.ride(${J(ua)})`))); t.check("she changes into an ordinary car with B inside: B stays, C and D fit too", more.every(x => x === "") && await allIn([ub, uc, ud]), J([more, await riding()]));
       const P5 = await agreed([ub, uc, ud]); t.check("…four in it, everyone in her own place", !!P5, J(P5)); await shot(A, "sedan-driver"); await shot(C, "sedan-rider");
-      await Promise.all(G.map(P => P.game(`(ctx.openworld.hopOut({ moving: true }), 1)`))); await allIn([]); await sleep(800);
+      const apart = async who => { const L = await Promise.all(who.map(P => P.game(`[ctx.car.pos.x, ctx.car.pos.z]`))); return Math.min(...L.flatMap((p, i) => L.slice(i + 1).map(q => Math.hypot(p[0] - q[0], p[1] - q[1])))); };
+      await Promise.all(G.map(P => P.game(`(ctx.openworld.hopOut({ moving: true }), 1)`))); await allIn([]); const d1 = await apart(G);
+      t.check(`three hop out while it rolls: each in her own car, one behind the other (${d1.toFixed(1)} m)`, d1 > 3, String(d1)); t.check("…and the black windows are black again", (await A.until(`(() => { let k = 0; ctx.foot.shellObj.traverse(m => { if (m.isMesh && m.material.name === "GlassTint" && m.material.transparent) k++; }); return !k; })()`, "black", 15000))); await sleep(600);
       await A.game(`(window.__g2 = setInterval(() => ctx.party.setX("g2", 1), 10), ctx.party.setX("g2", 1), 1)`); await Promise.all([B, C].map(P => P.until(`ctx.party.peer(${J(ua)}).x.g2 === 1`, "an older copy", 20000)));
       const o1 = await B.game(`ctx.openworld.ride(${J(ua)})`); await C.until(`(ctx.party.peer(${J(ub)}).x || {}).rd === ${J(ua)}`, "C heard it", 20000); const o2 = await C.game(`ctx.openworld.ride(${J(ua)})`);
       t.check("a driver with yesterday's copy, which knows one seat: one gets in, the next is told", o1 === "" && /shotgun/.test(o2), J([o1, o2]));
+      // ── 6 · the driver is gone (she left the group) with three of them in the car ──
+      await A.game(`(clearInterval(window.__g2), ctx.party.setX("g2", 2), 1)`); await C.until(`ctx.party.peer(${J(ua)}).x.g2 === 2`, "today's copy", 20000);
+      await Promise.all([C, D].map(P => P.game(`ctx.openworld.ride(${J(ua)})`))); const again = await allIn([ub, uc, ud]); await A.game(`(ctx.party.leave(), 1)`);
+      const free = (await Promise.all(G.map(P => P.until(`!ctx.openworld.riding && ["playing", "footRun"].includes(ctx.state)`, "let out", 60000)))).every(Boolean), d2 = await apart(G);
+      t.check(`the driver leaves the group: everybody is in a car of her own, none in another (${d2.toFixed(1)} m)`, again && free && d2 > 3, J([again, free, d2]));
     } catch (e) { t.check("seats threw", false, String(e && e.stack || e).slice(0, 500)); }
     finally { for (const P of pages) { t.check(`${P.label}: no page errors`, !P.errors.length, P.errors.slice(0, 2).join(" | ").slice(0, 400)); await P.page.close().catch(() => 0); } relay.kill(); }
   },
