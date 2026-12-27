@@ -33,15 +33,15 @@ const relay = async (port, env) => {
     async post(u, body) { if (u.startsWith("/acct/")) await sleep(40); const r = await fetch(BASE + u, { method: "POST", headers: { "Content-Type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) }); return { st: r.status, j: await r.json().catch(() => null) }; },
     async get(u) { const r = await fetch(BASE + u); return { st: r.status, j: await r.json().catch(() => null) }; } };
 };
-const port = 41000 + (process.pid % 20000), FREE = { putBurst: 9999 }, N = await relay(port, { MOON: "1", MOONTOWN: "1", MOONTOWN_CFG: JSON.stringify(FREE) }), OFF = await relay(port + 1, { MOON: "1", MOONTOWN: "" }), LIM = await relay(port + 2, { MOON: "1", MOONTOWN: "1", MOONTOWN_CFG: JSON.stringify({ mine: 4, show: 2, readGapMs: 60000 }) });
+const port = 41000 + (process.pid % 20000), FREE = { putBurst: 9999 }, N = await relay(port, { MOON: "1", MOONTOWN: "1", MOONTOWN_CFG: JSON.stringify(FREE) }), OFF = await relay(port + 1, { MOON: "1", MOONTOWN: "0" }), LIM = await relay(port + 2, { MOON: "1", MOONTOWN: "1", MOONTOWN_CFG: JSON.stringify({ mine: 4, show: 2, readGapMs: 60000 }) });
 try {
   let made = 0;
   const account = async (T, named = true) => { const X = { pid: pid(), sec: sec() }; await sleep(40); await T.post("/acct/hello", X); if (named) { X.name = ["Honker", "Kugel", "Pickle", "Bagel", "Knish", "Turbo", "Cozy", "Jolly", "Sunny", "Maple"][made % 10] + (10 + made++); const r = await T.post("/acct/name", { ...X, name: X.name }); if (!r.j || !r.j.ok) throw new Error("name " + JSON.stringify(r.j)); } return X; };
   const me = (X) => ({ pid: X.pid, sec: X.sec }), clock = (T, ms) => T.post("/acct/_clock", { offset: ms }), hold = (T, X, i, k) => T.post("/moon/town/hold", { ...me(X), i, k }), put = (T, X, i, k, y = 0) => T.post("/moon/town/put", { ...me(X), i, k, y }), list = (T, X) => (X ? T.post("/moon/town/list", me(X)) : T.get("/moon/town/list"));
   const seen = (j) => j.l.map((s, x) => ({ ...R.thingIn(s), who: j.n[j.w[x]] }));
 
-  console.log("▶ switched off (as it ships)");
-  check("the switch ships 0", WORLD.moontown === 0);
+  console.log("▶ switched off");
+  check("the switch is 0 or 1", WORLD.moontown === 0 || WORLD.moontown === 1);
   let r = await OFF.get("/moon/town/config"); check("config says off", r.st === 200 && r.j.off === 1);
   r = await list(OFF); check("the list says off, and has none", r.j.off === 1 && !r.j.l);
   const O = await account(OFF); r = await put(OFF, O, trip(), 2); check("nothing is taken", r.j.ok === false && r.j.why === "off"); r = await hold(OFF, O, trip(), 2); check("no place is given", r.j.why === "off");

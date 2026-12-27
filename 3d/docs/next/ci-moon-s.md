@@ -113,7 +113,7 @@ Which reports count: only from whoever opened that jar, one an account for each 
 
 ## 🏘️ Hand-over: the town (`moontown`)
 
-`WORLD.moontown` ships **0**: `/moon/town/*` then answers "off" and no game asks. It lives inside `moon`: it needs `moon: 1`, and one deploy can carry both.
+`WORLD.moontown` was deployed 0, then **1** on 2026-12-27. With 0 `/moon/town/*` then answers "off" and no game asks. It lives inside `moon`: it needs `moon: 1`, and one deploy can carry both.
 
 1. Run `node server/test-moontown.mjs` and `test-moon.mjs`.
 2. Deploy with `moontown: 0`; `/moon/town/config` says `{"v":1,"off":1}`.
