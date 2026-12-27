@@ -92,6 +92,8 @@ export const carWear = {
             return w.look.parts.some(([s]) => s === "camel" || s === "wool" || s === "trench" || s === "puffer" || s === "robe" || s === "cardigan") ? w.look.pal[6] : w.look.pal[2];
         });
     },
+    /** a car made too early, today's figure in its seat, and the new one is here now (party/remote.js makes it again, once) */
+    late(model) { if (!sure(() => true)) return false; let hers = false; model.traverse(o => { if (o.userData.hers) hers = true; }); return !hers; },
     debug: () => ({ worn: [...WORN].map(([k, w]) => [k, Math.round(w.ms)]), made: MADE.size }),
 };
 /** Is everything here to make her with? (Asked for the first time: the hairdos she doesn't wear are fetched.) */
