@@ -97,7 +97,7 @@ Nobody screams. Somebody laughs, because it can't be that. A dyer's hands are bl
 
 **What can go differently.** What Luna has been told, she keeps. *(Nothing:)* she asks Vellida, who says, "He said it's hot." *(One or two pieces:)* "Can I have the room with the window?" *(Everything:)* she's quiet, and then: "Do you have to say it out loud? That you're stopping?" *(If the hand was let go in the square:)* she's gone for half a minute, and is found at the front, right under Gil's candle. She has heard more than anybody.
 
-**Heard and seen.** Doorways, thread, hot stone. Afterward no hammering anywhere: every workshop on the street has stopped at once.
+**Heard and seen.** Doorways, thread, hot stone. Swifts, low and screaming, through the street and back. Afterward no hammering anywhere: every workshop on the street has stopped at once.
 
 **Last picture.** Evening. Gil pushes the gate shut, as every night.
 
@@ -134,7 +134,7 @@ He isn't a bad man, and you can hear that. A door.
 
 > **LUNA:** What's the present?
 
-**You do:** go down, or stay lying there. Downstairs there's one lamp and a bench so full of work that you can't see the bench: soles, straps, wax, a knife, half a boot upside down on his knee. Mosé doesn't look up. There's a second stool. If she sits, he pushes the wax over to her, and they work: he pulls, she waxes the thread, turn by turn, hold and let go.
+**You do:** go down, or stay lying there. Downstairs there's one lamp and a bench so full of work that you can't see the bench: straps, wax, high cork soles that a lady ordered in March and now wants flat, a knife, half a boot upside down on his knee. Mosé doesn't look up. There's a second stool. If she sits, he pushes the wax over to her, and they work: he pulls, she waxes the thread, turn by turn, hold and let go.
 
 > **MOSÉ:** He offered me.
 > **ORO:** I heard.
@@ -569,6 +569,11 @@ Once a day a rider comes to the edge of the slope, somebody from the town, with 
 
 > **LUNA:** What's he counting?
 > **MOSÉ:** Who's still here.
+
+> **LUNA:** Where are the swifts?
+> **VELLIDA:** Gone. They always go now.
+> **LUNA:** Do they come back?
+> **VELLIDA:** *They* do.
 
 **Friday.** No word from the king. A man is shaving, very carefully, in a bucket. Toward evening, in the caves, small lights, as every Friday. Then it's dark, and across the valley there's one more.
 
