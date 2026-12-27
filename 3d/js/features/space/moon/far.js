@@ -44,7 +44,7 @@ const part = r => r.mf || (r.mf = { on: false, ready: false, stage: "", d: NEAR,
 /** All of it that needs no net, a piece at a time: whoever is in a hurry (land) runs the same generator to its end. */
 function* make(r) {
     const F = r.mf, t = tier(), sc = r.out.scene; F.at3.name = "Moon_chase"; sc.add(F.at3); r.trash.push({ dispose() { undress(r); if (F.on) give(r); F.at3.removeFromParent(); if (F.gone) F.pot.drop(F.gone); for (const x of [F.moon, F.C, F.G, F.inn && F.inn.few !== F.inn.all && F.inn.few]) if (x) x.dispose(); } });
-    F.moon = makeMoon({ tier: t }); F.moon.obj.visible = false; yield; F.C = yield* landerSteps(r.S.ship, t); r.out.room.add(F.C.obj); yield; F.G = yield* groundSteps({ tier: t, scene: sc }); F.G.obj.visible = false; F.G.obj.add(F.C.skirt); yield; { const m = r.cab.group.getObjectByName("Kneidel_things"); if (m) F.inn = { m, all: m.geometry, few: fewer(m.geometry, t === "low" ? 4200 : 9000) }; } yield; F.made = true;
+    F.moon = makeMoon({ tier: t }); F.moon.obj.visible = false; yield; F.C = yield* landerSteps(r.S.ship, t); r.out.room.add(F.C.obj); yield; F.G = yield* groundSteps({ tier: t, scene: sc }); F.G.obj.visible = false; F.G.obj.add(F.C.skirt); yield; { const m = r.cab.group.getObjectByName("Kneidel_things"); if (m) F.inn = { m, all: m.geometry, few: fewer(m.geometry, { low: 4200, medium: 7000 }[t] || 9000) }; } yield; F.made = true;
 }
 const maker = r => part(r).gen || (r.mf.gen = make(r));
 later.push(async (r, slice, step, grow) => {

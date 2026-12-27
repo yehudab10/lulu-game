@@ -35,3 +35,42 @@ For who comes back after a refresh. From the lift on, once `r.ready >= 2`: makes
 
 A part that breaks or takes too long (`MOST`, orbit/net.js): on the ground or on the ladder her own seat and the start (`m_back`); anywhere else, or a second time, over Earth, and the ride's own net has her from `belt` on.
 
+## Windows, shadow, light
+
+- While one can look in (`C.open(true)`) the hull has a real hole at every window and at the door (`CUT` in far-ship.js). A window without a hole shows the painted back of its own pane: a flat pale disc.
+- The ship throws its shadow from 50 m up to 50 m up (`stand`, slot "live"; standing still, `G.pod`). `dark(G, o)` takes a shadow away **and** takes the thing off the shadow layer: `G.cast(o, false)` alone leaves it on, and then it is drawn into everybody else's shadow squares.
+- The sun goes by behind her at `m_turn` 1.9 s: a slow swell on the brass (`F.swell`, about 1.5 s up and down), nothing at all with reduced motion.
+- `F.ours` = how much of the cabin's light is ours: it comes in over the first two seconds of `m_burn` and leaves in the last two of `m_back`, so neither joint is a step.
+- `warm(r)` makes the shadow pass' shaders before the flight. The people's and the visitors' own shaders are made on purpose in `m_coast` at 1.5 s (shared.js › `ready`), when only Earth is in the window.
+
+## Measured
+
+LOW, 390x844, picture and shadow pass of the same frame, the biggest of each part (plan: 45 k triangles, 35 draws):
+
+| part | draws | triangles |
+| --- | --- | --- |
+| window | 27 | 39.8 k |
+| m_burn, m_coast | 19 | 30.4 k |
+| m_turn | 18 | 37.5 k |
+| m_down | 29 | 37.5 k |
+| m_out | 31 | 39.1 k |
+| m_in | **40** | 42.7 k |
+| m_back | 35 | 39.2 k |
+
+(window: the shadow pass there is the warming up, once.)
+
+@@MED@@
+
+Seconds: there 57.2 (8 + 12.6 + 19 + 17.6), out 11.2, in 7.6, back 34. Who has been there presses once and is at the moon's edge after 14 s instead of 40.
+
+One shot, at sixty steps a second (`cut:` in moon-far-game.js): from one step to the next the lens moves at most 0.25 m, the stars turn at most 1.9 degrees (in `m_in`, when she gets in), Earth's size changes at most 0.08 degrees. The only jump of Earth is in `m_turn` at 1.7 s, while it is behind her.
+
+## Tests
+
+`moonflight` (there and back, `land()` twice, nothing left behind, an ordinary flight after it), `moonnet` (every part breaks once; the skip). `scripts/space/moon-far-game.js` takes pictures (`m_down@14.5`), measures (`perf:a>b`, `"each":true` for every frame) and looks for cuts (`cut:a>b`).
+
+## What is left
+
+- `m_in` on LOW is 40 draws for a plan of 35: ground, cabin, hull and her at once.
+- Nothing here was measured on a real phone: software drawing only, so frame times are the script's own work, not the picture's.
+- If the moon's pieces come so late that the straps are already on, their first drawing happens in flight and not behind the straps.
