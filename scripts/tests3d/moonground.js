@@ -27,6 +27,9 @@ module.exports = {
     // home
     await K.put(-35, -40, 0); await K.home(); await K.walk(18); t.check("home is one press: she walks there by herself", await g(`(r => !r || r.phase !== "m_walk")(${K.on})`), await g(`(r => r && [r.phase, r.moon.me])(${K.on})`)); t.check("everything is as it was", await g(`(r => !r || (!r.moon.on && r.act.constructor.name === "Actor" && !document.body.classList.contains("sp-moon")))(${K.on})`));
     // a second trip leaves nothing the first didn't
-    await K.off(); const m1 = await K.left(); await K.land(); await K.walk(1, 0, -1); await t.frames(3); await K.off(); const m2 = await K.left(); t.check("a second trip leaves nothing behind", m2.geo <= m1.geo + 2 && m2.tex <= m1.tex + 1, JSON.stringify([m1, m2]));
+    // (not by the renderer's count: the street at home goes on, and a bus that comes by is new too. Everything that stood in the ride's scene has to be let go, unless it's a thing that's made once and used again)
+    await K.off(); const mem = await g(`(async () => { const P = (await import("three")).BufferGeometry.prototype, a = P.addEventListener, d = P.removeEventListener; window.__live = new Set(); P.addEventListener = function (k, f) { if (k === "dispose") __live.add(this); return a.call(this, k, f); }; P.removeEventListener = function (k, f) { if (k === "dispose") __live.delete(this); return d.call(this, k, f); }; return true; })()`) && [];
+    for (let i = 0; i < 2; i++) { await K.land(); await K.walk(1, 0, -1); await t.frames(3); await g(`(() => { const r = ${K.on}, home = new Set(); ctx.scene.traverse(o => o.geometry && home.add(o.geometry)); window.__old = window.__mine || new Map(); window.__mine = new Map(); r.out.scene.traverse(o => { if (o.geometry && !home.has(o.geometry)) __mine.set(o.geometry, o.name || o.type); }); return true; })()`); const n = await g(`[...__mine.keys()].filter(q => __live.has(q)).length`); await K.off(); mem.push({ stood: n, left: await g(`[...__mine].filter(([q]) => __live.has(q) && !__old.has(q)).map(q => q[1])`) }); }
+    t.check("another trip leaves nothing behind", mem[1].stood > 8 && !mem[1].left.length, mem);
   },
 };
