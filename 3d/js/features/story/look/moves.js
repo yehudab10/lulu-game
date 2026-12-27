@@ -20,6 +20,8 @@ export class Actor {
     turn(ry) { return new Promise(r => { this.turnTo = ry; this.turned = r; }); }
     /** sits down on something h metres high (they stand right in front of it) */
     sitOn(h) { this.sitH = h; this.sitting = 1; return this; }
+    /** bent over a field, picking up what lies there; 0 = up again */
+    gather(q = 1) { this.sitting = 0; this.lean = 1.55 * q; this.kneel = .72 * q; if (q < .02) return this.arm("both", "hang"); for (const [s, sg] of [["L", 1], ["R", -1]]) { const p = v(), k = this.k; this.arm(s, "reach", { slow: 1, grip: .55, thumb: .45, elbow: [sg * .7, .2, -.6], to: () => { const t = this.t * 1.15 + this.s + (sg > 0 ? 0 : 2.4), up = Math.max(0, Math.sin(t)); return this.obj.localToWorld(p.set(sg * (.13 - .07 * up) * k, (.10 + .16 * up) * k, (.50 - .10 * up + .05 * Math.sin(t * .37)) * k)); } }); } return this; }
     stand() { this.sitting = 0; this.arm("both", "hang"); return this; }
     /** hold: "hang" | "clasp" | "front" (something in front) | "reach" (to: a point in the world, or () => point) | "own" (at: person's space) */
     arm(s, mode, o = {}) { for (const k of s === "both" ? ["L", "R"] : [s]) { const a = this.arms[k]; if (a.mode !== mode || o.at || o.to) { this.handFrom[k].copy(this.hand[k]); a.w = 0; } Object.assign(a, { at: null, to: null, grip: null, q: null, thumb: null, elbow: null, each: null }, { mode, ...o }); } return this; }

@@ -82,8 +82,14 @@ class Set:
         n = len(t); X = u * .0005; q = s.PQ.reshape(-1, 3) if hasattr(s, 'PQ') else np.zeros((0, 3)); AX = np.concatenate([X, q]); T = t.tolist() + (np.arange(len(q)).reshape(-1, 4) + len(X)).tolist(); m = bpy.data.meshes.new('all'); m.from_pydata(np.stack([AX[:, 0], -AX[:, 2], AX[:, 1]], -1).tolist(), [], T); o = bpy.data.objects.new('all', m)
         for k in list(s.o): bpy.data.objects.remove(k, do_unlink=True)
         s.o = []; sc = bpy.context.scene; sc.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True); assert len(m.polygons) == n + len(q) // 4
-        m.uv_layers.new(name='lm'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15, margin_method='FRACTION', island_margin=.0022, area_weight=0, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
-        uv = np.zeros(len(m.loops) * 2, np.float32); m.uv_layers['lm'].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2); ls = [list(p.loop_indices) for p in m.polygons]; s.UV2 = np.array([uv[l] for l in ls[:n]]); s.PUV = np.array([uv[l].mean(0) for l in ls[n:]]) if len(q) else None
+        m.uv_layers.new(name='lm'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        fl = s.flat[ok] if hasattr(s, 'flat') else None               # (open ground: laid out from above in the lowest strip of the picture, a hand's breadth a dot is enough; the walls get the rest)
+        if fl is not None: bpy.ops.object.mode_set(mode='OBJECT'); m.polygons.foreach_set('select', np.concatenate([~fl, np.ones(len(q) // 4, bool)])); bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.uv.smart_project(angle_limit=1.15, margin_method='FRACTION', island_margin=.0022, area_weight=0, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+        uv = np.zeros(len(m.loops) * 2, np.float32); m.uv_layers['lm'].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
+        if fl is not None:
+            H = .32; lf = np.repeat(fl, 3); lf = np.concatenate([lf, np.zeros(len(uv) - len(lf), bool)]); uv[~lf, 1] = H + .004 + uv[~lf, 1] * (1 - H - .004); vix = np.zeros(len(m.loops), int); m.loops.foreach_get('vertex_index', vix); g_ = AX[vix[lf]][:, [0, 2]]; uv[lf] = (g_ - g_.min(0)) / np.ptp(g_, axis=0) * [.996, H - .006] + .002; m.uv_layers['lm'].data.foreach_set('uv', uv.astype(np.float32).ravel())
+        ls = [list(p.loop_indices) for p in m.polygons]; s.UV2 = np.array([uv[l] for l in ls[:n]]); s.PUV = np.array([uv[l].mean(0) for l in ls[n:]]) if len(q) else None
         co = np.array([v.co for v in m.vertices]); vi = np.array([[m.loops[i].vertex_index for i in l] for l in ls[:n]]); s.P2 = co[vi][:, :, [0, 2, 1]] * [1, 1, -1]
         ghosts = None
         if len(q):          # the little measuring cubes see the light but nobody sees them: they used to throw spots on the walls
@@ -202,7 +208,7 @@ def save_surfaces(path, C_, N_):
     for nm, A in (('c', C_), ('n', N_)): B = A.reshape(-1, n, 4); q(B[..., :3]).save(f'{path}_{nm}.webp', quality=88, method=5); q(B[..., 3]).save(f'{path}_{nm}a.webp', quality=78, method=5)
 def save_set(path, S, L, order, extra=None):
     """the set as the game reads it: corners in millimetres, the light layers in one picture (square-rooted, × the layer's own top)"""
-    P = S.P2.reshape(-1, 3); N = S.N.reshape(-1, 3); uv = S.UV2.reshape(-1, 2); K_ = np.repeat(S.K, 3); C_ = np.repeat(S.C, 3, 0); a = np.concatenate([np.round(P * 1000), np.round(N * 127), np.round(uv * 65535), K_[:, None], np.round(np.clip(C_, 0, 1) * 255), np.repeat(S.G_, 3)[:, None]], 1).astype(np.int64); u, inv = np.unique(a, axis=0, return_inverse=True); meta = dict(n=len(u), nt=len(inv), tiles=TILES, layers=order, top=[], buf={}, **(extra or {})); parts = []
+    P = S.P2.reshape(-1, 3); N = S.N.reshape(-1, 3); uv = S.UV2.reshape(-1, 2); K_ = np.repeat(S.K, 3); C_ = S.C.reshape(-1, 3) if S.C.ndim == 3 else np.repeat(S.C, 3, 0); a = np.concatenate([np.round(P * 1000), np.round(N * 127), np.round(uv * 65535), K_[:, None], np.round(np.clip(C_, 0, 1) * 255), np.repeat(S.G_, 3)[:, None]], 1).astype(np.int64); u, inv = np.unique(a, axis=0, return_inverse=True); meta = dict(n=len(u), nt=len(inv), tiles=TILES, layers=order, top=[], buf={}, **(extra or {})); parts = []
     size = L[order[0]].shape[0]; img = np.zeros((size, size, 4), np.float32)
     for i, k in enumerate(order): A = clean(L[k]); top = float(np.percentile(A, 99.7)); meta['top'].append(top); img[..., i] = np.sqrt(np.clip(A / top, 0, 1))
     if S.PUV is not None: yy = np.clip((S.PUV[:, 1] * size).astype(int), 0, size - 1); xx = np.clip((S.PUV[:, 0] * size).astype(int), 0, size - 1); g = np.zeros((len(yy), 4), np.float32); [g.__setitem__((slice(None), i), clean(L[k], it=1)[yy, xx]) for i, k in enumerate(order)]; meta['probes'] = S.pg

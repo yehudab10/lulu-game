@@ -73,12 +73,16 @@ PEOPLE['meryt']['mh'].update(hair=.62, hairline=6.0, drawn=2, round=.05, back=-.
 PEOPLE['senbi'] = dict(hands=.96, body=dict(tall=134., reach=.95, shoulder=14.6, chest=.92, bust=0, waist=1.04, hips=.86, limb=.84), head=1.06, barefoot=1, barearm=14.5, tints=dict(main='#b5976e', second='#8a7456', linen='#cfc3a6', leather='#8a7248', hair='#1f1611'), clothes=tunic(44., 1.5))
 on('senbi', 21.0, dict(tone='nile2', hair='#1f1611', iris='#35231a', brows=.95, tired=.1, blush=.45, scalp=.96, hairline=6.6, back=.35), neck=.74, wide=.38, sex=1, age=9.5, weight=-.1, mix=(.55, .32, .13), parts={'head/head-oval': .3, 'chin/chin-width-decr': .25, 'eyes/l-eye-scale-incr': .30, 'nose/nose-point-up': .15, 'ears/l-ear-wing-incr': .35, 'mouth/mouth-angles-up': .25})
 PEOPLE['senbi']['look']['curl'] = .62; PEOPLE['senbi']['mh'].update(hair=1.05, hairline=6.6, back=.35, lash=.9)
+# a woman in the field at sunrise, 47: nobody sent her either. "You too?" Stout, short, a dry mouth; her cloth pulled forward against the sun
+PEOPLE['fieldwoman'] = dict(body=dict(tall=156., shoulder=15.8, chest=1.06, bust=1.0, waist=1.24, hips=1.12, limb=1.08), barefoot=1, barearm=17.5, tints=dict(main='#a8946f', second='#7d6b50', linen='#c4b48f', leather='#8a7248', hair='#4a4038'), clothes=dict(tunic(9., 1.65), veil=dict(long=46., wide=50., line=5.6, hold=25., seed=5)))
+on('fieldwoman', 21.9, dict(tone='nile2', hair='#4a4038', grey=.35, iris='#35231a', brows=1.1, tired=.75, blush=.45, scalp=.95, hairline=6.4, years=.55), sex=0, age=50., weight=.45, muscle=.15, mix=(.60, .27, .13), parts={'nose/nose-scale-depth-decr': .30, 'nose/nose-hump-decr': .40, 'nose/nose-point-up': .20, 'head/head-round': .45, 'cheek/l-cheek-volume-incr': .35, 'mouth/mouth-angles-up': .15, 'chin/chin-width-incr': .1})
+PEOPLE['fieldwoman']['mh'].update(hair=.35, hairline=6.4, lash=.7, neck=.84, wide=.50)
 # the baby, wound in linen: asleep more often than anybody else in this story
 PEOPLE['baby'] = dict(nofeet=1, hands=.02, body=dict(tall=62., reach=.35, arm=5., shoulder=9., chest=.7, bust=0, waist=.8, hips=.7, limb=.7), tints=dict(main='#cfc3a6', linen='#d6cbb0', leather='#cfc3a6', hair='#2b1e17'), clothes=dict(swaddle={}, lcap=dict(front=31., low=15., behind=2., bag=.18, roll=.05, off=.13, seed=7)))
 on('baby', 12.6, dict(tone='nilechild', hair='#2b1e17', iris='#35231a', brows=.45, tired=0, blush=.7, scalp=.75, hairline=7.6, curl=1.3), neck=.70, wide=.40, sex=0, age=1.6, weight=.15, mix=(.62, .24, .14), parts={'cheek/l-cheek-volume-incr': .15, 'head/head-round': .3, 'eyes/l-eye-scale-incr': .2, 'nose/nose-point-up': .2})
 PEOPLE['baby']['mh'].update(hair=.18, hairline=7.6, lash=.6)
 # undyed linen, all of it; and every Jewish man and boy has his head covered, plainly (the owner, 27 December): Grandpa a small old cap, Chanan a cloth wound round, the baby a little cap
-for w in ('grandpa', 'hadas', 'atara', 'chanan', 'meryt', 'senbi', 'baby'): PEOPLE[w]['undyed'] = 1
+for w in ('grandpa', 'hadas', 'atara', 'chanan', 'meryt', 'senbi', 'baby', 'fieldwoman'): PEOPLE[w]['undyed'] = 1
 # their hands at the drill, from a foot away: the picture spent on the hands
 for w, sk in (('grandpa', (330, 170)), ('atara', (330, 170))): PEOPLE[w + 'hand'] = copy.deepcopy(PEOPLE[w]); PEOPLE[w + 'hand'].update(size=dict(hand=(760, 540), gown=(660, 250), skirt=sk, belt=(300, 24), shoe=(200, 170), veil=(200, 160), tie=(200, 24), lcap=(200, 100)), fine=3400)
 if __name__ == '__main__':

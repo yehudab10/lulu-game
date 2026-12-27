@@ -64,8 +64,26 @@ def bow(S):
 def cord(S): S.cyl((0, .5, 0), .0012, 1.0, 'straw', '#cbb78a', n=5, rough=0, bevel=0)                                                                           # one unit long: stretched between two points
 def coil(S): q = np.linspace(0, 2.4 * 2 * np.pi, 34); tube(S, np.stack([.0080 * np.cos(q), (q / q[-1] - .5) * .0085, .0080 * np.sin(q)], -1), .0012, 'straw', '#cbb78a', 5)
 def hole(S): S.lathe((0, 0, 0), [(.0092, 0), (.0074, .0005), (.0054, .0013), (.0041, .0009), (.0036, .0003), (0, .0003)], 'plaster', '#fffaf0', n=18); S.lathe((0, .0003, 0), [(.0036, 0), (0, .0002)], 'iron', '#1b1613', n=18)
-EGYPT = ('sandals', 'claylamp', 'pebble', 'drillstick', 'capstone', 'bow', 'cord', 'coil', 'hole')
-ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole)
+def stalks(S, A, B, w, tints, bow=.0, seed=1):
+    """stalks of barley from A to B, each three narrow strips round its middle, broken off at the ends, a little bent; one after the other, so a part of them can be shown"""
+    r = np.random.default_rng(seed); X, T, G = [], [], {}
+    for i, (a, b) in enumerate(zip(np.asarray(A, float), np.asarray(B, float))):
+        d = b - a; L = np.linalg.norm(d); d /= L; u = np.cross(d, r.normal(size=3)); u /= np.linalg.norm(u); q = np.cross(d, u); m = (a + b) / 2 + u * bow * L * r.uniform(-1, 1); k = len(X); wi = w * r.uniform(.75, 1.2)
+        for p, e in ((a, 1.), (m, 1.1), (b, .55)): X += [p + wi * e * (u * np.cos(t) + q * np.sin(t)) for t in (0, 2.094, 4.189)]
+        T += [[k + 3 * j + c, k + 3 * j + (c + 1) % 3, k + 3 * j + 3 + (c + 1) % 3, k + 3 * j + 3 + c] for j in (0, 1) for c in (0, 1, 2)]
+    S.mesh(np.array(X), T, 'straw', tints, rough=0, smooth=True)
+def armful(S):
+    """as much as she can hardly see over: across both arms, 95 cm wide. Built from the middle outwards: draw the first part of it and it's less"""
+    r = np.random.default_rng(5); n = 250; R = .185 * np.sqrt((np.arange(n) + .5) / n); a = np.arange(n) * 2.4; c = np.stack([r.normal(0, .06, n), .055 + R * np.sin(a) * .86, R * np.cos(a)], -1); d = np.stack([np.ones(n), r.normal(0, .13, n), r.normal(0, .16, n)], -1); L = r.uniform(.24, .47, n)[:, None]; stalks(S, c - d * L, c + d * L, .0034, '#ffdc98', .04, 3)
+def bunch(S):
+    """a handful that slipped out on the path"""
+    r = np.random.default_rng(8); n = 34; a = r.normal(0, .20, n); c = np.stack([r.normal(0, .035, n), .006 + .022 * r.uniform(0, 1, n), r.normal(0, .06, n)], -1); d = np.stack([np.sin(a), r.normal(0, .025, n), np.cos(a)], -1); L = r.uniform(.14, .30, n)[:, None]; stalks(S, np.maximum(c - d * L, [-9, .004, -9]), np.maximum(c + d * L, [-9, .004, -9]), .0032, '#ffdc98', .05, 4)
+def heap(S):
+    """what's left of it, put down at Meryt's door"""
+    r = np.random.default_rng(9); n = 210; q = np.sqrt(r.uniform(0, 1, n)); a = r.normal(0, .34, n) + .1; h = .20 * (1 - q ** 1.6) * r.uniform(.15, 1, n); t = r.uniform(0, 6.28, n); c = np.stack([q * .30 * np.cos(t), .008 + h, q * .20 * np.sin(t)], -1); d = np.stack([np.cos(a), r.normal(0, .10, n) - .12 * q, np.sin(a)], -1); L = r.uniform(.16, .36, n)[:, None]; stalks(S, np.maximum(c - d * L, [-9, .004, -9]), np.maximum(c + d * L, [-9, .004, -9]), .0034, '#ffdc98', .05, 6)
+def whistle(S): S.cyl((0, 0, .035), .0021, .085, 'straw', '#ffdc98', turn=(90, 0, 0), n=6, rough=0, bevel=0)          # one stalk, the fifth
+EGYPT = ('armful', 'bunch', 'heap', 'whistle', 'sandals', 'claylamp', 'pebble', 'drillstick', 'capstone', 'bow', 'cord', 'coil', 'hole')
+ALL = dict(cloth=cloth, shoe=shoe, boot=boot, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax, sandals=sandals, claylamp=claylamp, pebble=pebble, drillstick=drillstick, capstone=capstone, bow=bow, cord=cord, coil=coil, hole=hole, armful=armful, bunch=bunch, heap=heap, whistle=whistle)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); parts = []; meta = dict(tiles=W.TILES, things={})
     def put(A): o = sum(map(len, parts)); b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4)); return [o, int(A.size), A.dtype.name]

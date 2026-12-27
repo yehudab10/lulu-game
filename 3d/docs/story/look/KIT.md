@@ -76,3 +76,11 @@ const d = await makeDrilling(look, { him, her, at: [-1.42, 2.1], facing: Math.PI
 ```
 **The second way in:** `makeWayIn(renderer, { tier, base, to: "egypt" })`, the same calls as the first. After `there` it goes on by itself: `falls lies nose sniff pushes takes gone`. MEDIUM: 30 MB of pictures.
 
+**The field behind the row** (scene 2, sunrise): `field.py` bakes the seven houses from behind, the path, the bank, the ground with Meryt's black strip (one minute); `field.js` grows the stalks round the camera, and the land beyond.
+```js
+const p = await look.place("field/field", { at: FIELD_AT }), f = makeField(look, p);      MOMENTS.sunrise_eg = SUNRISE;  look.moment("sunrise_eg");      // FIELD_AT, SUNRISE, makeField: field.js. Same metres as the row's plan (row.json)
+f.sync(camera);      // every frame before the picture        f.dispose();
+woman.gather(1);     // bent over, both hands among the stalks; gather(0) = up again
+const arm = things.make("armful", atara);  arm.userData.grow(.33 … 1);      // also: "bunch" (slipped out on the path), "heap" (by Meryt's door), "whistle"
+```
+A place with `sun: 1` in its file has the sun in the third layer, baked: its shadows are sharp at any distance and people add only their own. **Lamp 0 must be a dead one there** (`k: 0`), lamp 1 is the light in Atara's open door. File coordinates end at ±32.7 m from the file's middle: past that a corner lands on the other side of the world.
