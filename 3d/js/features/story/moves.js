@@ -1,6 +1,7 @@
 // features/story/moves.js — four more things her hands and feet can do (3d/docs/story/script/how-it-plays.md): LISTEN at a wall, WALK LIKE EVERYBODY, tie a BUNDLE, hold a child's HAND. No meters, no "failed": every one ends,
 // and what came of it is a fact the script can ask for. They ease by themselves after a while, and more with "Hiding: more time". The sums of listening and of blending in are plain functions: test storymoves.
 import { talk } from "./talk.js";
+import { lineId } from "./check.js";
 import { sound } from "./sound.js";
 import { hold } from "./hold.js";
 import { input } from "../../input.js";
@@ -21,14 +22,15 @@ export function makeMoves(G, { script, beats, name, thingName, facts }) {
         /** { listen: [{ who, t, at: 0…1, must }], id, ear } */
         async listen(b) {
             let ear = b.ear ?? 0.5, breath = 1, good = 0, t0 = 0; G.stick(true); await G.sleep(0.3);
-            for (const L of b.listen) {
+            let breathed = 0; for (const L of b.listen) {
+                if (L.move) for (const [w, at, pose] of L.move) G.stand(w, at, pose); if (L.say) { talk.heard(null); G.speaks(L.who, true); talk.aside(name(L.who), L.t, lineId(L.who, L.t)); await G.until(() => !talk.asideText); G.speaks(L.who, false); continue; }
                 const long = 2.6 + L.t.length * 0.075; let t = 0, best = through(L.t, 0); const words = L.t.split(" ");
                 await G.until(dt => {
-                    t += dt; t0 += dt; ear = Math.max(0, Math.min(1, ear + input.moveX * dt * 0.45)); const held = hold.down && breath > 0; breath = Math.max(0, Math.min(1, breath + (held ? -dt / 5 : dt / 3))); const noise = Math.max(0, Math.sin(t0 * 0.9) * 1.6 - 0.75);
+                    t += dt; t0 += dt; ear = Math.max(0, Math.min(1, ear + input.moveX * dt * 0.45)); const held = hold.down && breath > 0; if (held) breathed += dt; breath = Math.max(0, Math.min(1, breath + (held ? -dt / 5 : dt / 3))); const noise = Math.max(0, Math.sin(t0 * 0.9) * 1.6 - 0.75);
                     const c = clarity(ear, L.at ?? 0.5, (0.22 + (L.must ? t * 0.05 : 0)) * easy(), noise, held), now = through(L.t, c); best = best.map((x, i) => x || now[i]); talk.heard(name(L.who), words, best, ear, noise > 0.2 && !held); return t > long && (!L.must || best.every(Boolean)) && (best.every(Boolean) ? t > long * 0.7 : true); });
                 if (best.filter(Boolean).length > words.length * 0.7) good++; if (L.id) facts["heard_" + L.id] = best.every(Boolean) ? 1 : 0; await G.sleep(0.5);
             }
-            talk.heard(null); G.stick(false); facts["heard_" + b.id] = good;
+            talk.heard(null); G.stick(false); facts["heard_" + b.id] = good; facts["breath_" + b.id] = breathed > t0 * 0.4 ? 1 : 0;
         },
         /** { blend: { to, pace }, id, goal, greet: [beats], unseen, seen }: the crowd is up already; she walks with it to `to`. */
         async blend(b, id) {
