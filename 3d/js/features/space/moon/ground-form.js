@@ -88,7 +88,10 @@ export function* formSteps({ tier = "medium", quick = false, small = false } = {
     const [sx, sy, sz] = SKY.sun.dir, _l = [];
     /** How much of the sun is seen from a point: 0 in the shadow of a hill or a boulder … 1 */
     const lit = (x, y, z) => { let k = 1; for (let s = 0.5; s < 90; s *= 1.13, s += 0.12) { const c = y + sy * s - h(x + sx * s, z + sz * s); k = Math.min(k, 0.5 + c / (0.02 * s + 0.05)); if (k <= 0) return 0; } for (const b of near(x + sx * 3.5, z + sz * 3.5, 6.5, _l)) if (b.r > 0.4) { const ox = x - b.x, oy = y - b.y, oz = z - b.z, t = ox * sx + oy * sy + oz * sz; if (t > 0) continue; const d = Math.sqrt(Math.max(0, ox * ox + oy * oy + oz * oz - t * t)); k = Math.min(k, 0.5 + (d - b.r * 0.85) / 0.12); } return clamp(k); };
-    const F = { H0, G0, H1, G1, craters: cr, rocks, h, slope, near, lit, at0, tier }; if (quick) return F; yield; F.maps = yield* mapSteps(F, small ? "small" : tier); return F;
+    // the lowest place in every square of 16 m, and → the lowest within r of a place
+    yield; const LO = new Float32Array(256).fill(1e9), side = N0 / 16; for (let j = 0; j < N0; j++) { const q = (j / side | 0) * 16; for (let i = 0; i < N0; i++) { const k = q + (i / side | 0), y = H0[j * N0 + i]; if (y < LO[k]) LO[k] = y; } if (j % 128 === 127) yield; }
+    const deep = (x, z, r) => { const c = side * D0; let m = 0; for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const dx = Math.max(0, Math.abs((i + 0.5) * c - W0 - x) - c / 2), dz = Math.max(0, Math.abs((j + 0.5) * c - W0 - z) - c / 2); if (dx * dx + dz * dz <= r * r) m = Math.min(m, LO[j * 16 + i]); } return m; };
+    const F = { deep, H0, G0, H1, G1, craters: cr, rocks, h, slope, near, lit, at0, tier }; if (quick) return F; yield; F.maps = yield* mapSteps(F, small ? "small" : tier); return F;
 }
 
 // ── what the picture needs of it: slopes, light and dark dust, the shadows ──
