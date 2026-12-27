@@ -46,8 +46,8 @@ hook("tick", dt => {
 function field() { if (!news(14) || !look("getzel")) return; const m = fieldDebug.B.man, p = ctx.state === "footRun" ? ctx.foot.pos : ctx.state === "playing" && ctx.car.speed < 14 ? ctx.car.pos : null; if (!m || !p || !MA.S.met || MA.hit === MA.S.n) return; if (Math.hypot(m.obj.position.x - p.x, m.obj.position.z - p.z) < 18) { MA.hit = MA.S.n; getzel(say("getzel"), 6); } }
 
 // ── the moon in the sky has a tablecloth on it ──
-/** Six by six dots of a tablecloth on the disc everybody sees at night (only on her screen, only since she left one there). */
-export function spot() { if (MA.drawn || !MA.S || !MA.S.ate) return false; const t = moonTex(), c = t.image; if (!c || !c.getContext) return false; const g = c.getContext("2d"), s = c.width / 128, x = 70, y = 72, n = 5, q = 2.6; g.save(); g.scale(s, s); g.translate(x, y); g.rotate(-0.2); g.fillStyle = "#F8F2E4"; g.fillRect(-0.8, -0.8, n * q + 1.6, n * q + 1.6); g.fillStyle = "#D8432E"; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2 === 0) g.fillRect(i * q, j * q, q, q); g.restore(); t.needsUpdate = true; return (MA.drawn = true); }
+/** Four by four checks of a tablecloth on the disc everybody sees at night (only on her screen, only since she left one there). The disc is so bright that a cloth's own red burns out to white: this one is nearly black, and comes out a pale violet. */
+export function spot() { if (MA.drawn || !MA.S || !MA.S.ate) return false; const t = moonTex(), c = t.image; if (!c || !c.getContext) return false; const g = c.getContext("2d"), s = c.width / 128, x = 67, y = 64, n = 4, q = 8; g.save(); g.scale(s, s); g.translate(x, y); g.rotate(-0.2); g.fillStyle = "#A8685C"; g.fillRect(-0.8, -0.8, n * q + 1.6, n * q + 1.6); g.fillStyle = "#480000"; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2 === 0) g.fillRect(i * q, j * q, q, q); g.restore(); t.needsUpdate = true; return (MA.drawn = true); }
 
 // ── the stone ──
 /** A stone that looks like a potato. (x, y, z = the middle of its foot) */

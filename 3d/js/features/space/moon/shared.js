@@ -53,7 +53,7 @@ function mine(r) { const e = ST.me, a = r.act; if (!a) return; if (e && now() - 
 const online = () => !!(ctx.mp && ctx.mp.online) && Net.on();
 /** Everybody's flags from the relay, once a visit. Nothing is asked while its switch is off */
 async function fetchList(G) {
-    if (!switchOn() || !online() || now() - ST.listAt < 600) return; ST.listAt = now(); ST.sent.list++; try { const j = await Net.ask("/moon/list", { n: SHOW[tier()] || 16 }); if (!j || j.off || !Array.isArray(j.list)) return; const ok = []; for (const e of j.list.slice(0, 90)) { const f = e && flagIn(e.f); if (!f || typeof e.n !== "string" || !e.n || Net.blocked(e.n)) continue; ok.push(Object.assign(f, { name: e.n.slice(0, 24), t: Number(e.t) || 0, p: e.p ? printsIn(e.p) : null, friend: !!e.fr })); }
+    if (!switchOn() || !online() || now() - ST.listAt < 600) return; ST.listAt = now(); ST.sent.list++; try { const j = await Net.ask("/moon/list", { n: SHOW[tier()] || 16 }); if (!j || j.off || !Array.isArray(j.list)) return; const ok = []; for (const e of j.list.slice(0, 90)) { const f = e && flagIn(e.f); if (!f || typeof e.n !== "string" || !e.n) continue; ok.push(Object.assign(f, { name: e.n.slice(0, 24), t: Number(e.t) || 0, p: e.p ? printsIn(e.p) : null, friend: !!e.fr })); }
         ST.list = ok; ST.spots = []; if (typeof j.o === "string" && j.o.length <= 4000) for (let i = 0; i + 4 <= j.o.length; i += 4) { const f = flagIn("000" + j.o.slice(i, i + 4)); if (f) ST.spots.push([f.x, f.z]); }
         ST.first = j.first && typeof j.first === "object" ? { name: typeof j.first.n === "string" ? j.first.n.slice(0, 24) : "", at: Number(j.first.at) || 0 } : null; ST.mineAt = j.me && flagIn(j.me.f) ? j.me : null; if (ST.on && ST.on.G === G) ST.on.stale = true; } catch (e) { ST.listAt = now() - 540; }
 }
@@ -76,29 +76,31 @@ export const cloths = () => ST.L.filter(N => N.cloth && !N.inside).map(N => ({ u
 // ── on the ground ──
 /** All of it that will ever be drawn, hidden, a piece at a time while she coasts (what is added to a scene gets its shaders then, core/warm.js): nothing is new when she comes down, or when somebody arrives. After a refresh: at once */
 function* make(S) {
-    const { G, t } = S; S.folk = new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); }); S.folk.words = words; yield; S.shade = new Shade(G); yield; S.ships = yield* shipSteps(G, t, S.shade); yield; S.field = flagField(G, t, SHOW[t], S.shade); yield; S.sign = firstSign(G, "", false); S.sign.obj.visible = false; yield;
-    S.tag = new NameTag(); S.tag.sp.visible = false; G.obj.add(S.tag.sp); S.bub = new Bubble(); S.bub.sp.visible = false; G.obj.add(S.bub.sp); S.made = true;
+    const { G, t } = S; S.folk = new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); S.walked.add(uid); }); S.folk.words = words; yield; S.shade = new Shade(G); yield; S.ships = yield* shipSteps(G, t, S.shade); yield; S.field = flagField(G, t, SHOW[t], S.shade); yield; S.sign = firstSign(G, "", false); S.sign.obj.visible = false; yield;
+    S.tag = new NameTag(); S.tag.sp.visible = false; G.obj.add(S.tag.sp); S.bub = new Bubble(); S.bub.sp.visible = false; G.obj.add(S.bub.sp); yield; S.cloth = new Spread(G, SPOT.picnic, There.table.seats[0].yaw, 0); S.cloth.lie(); S.cloth.mesh.visible = false; S.made = true;
 }
 const slice = () => new Promise(q => requestAnimationFrame(q));
 function ready(r, G) {
-    const t = tier(), S = { r, G, t, folk: null, shade: null, field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, bub: null, over: false, made: false, born: now() }; S.gen = make(S); ST.next = S; if (r.trash) r.trash.push({ dispose: () => shut(S) });
+    const t = tier(), S = { r, G, t, folk: null, shade: null, field: null, ships: null, sign: null, dirty: new Map(), walked: new Set(), printT: 0, stale: true, up: new Map(), tag: null, bub: null, cloth: null, over: false, made: false, born: now() }; S.gen = make(S); ST.next = S; if (r.trash) r.trash.push({ dispose: () => shut(S) });
     slow((function* () { while (!S.over && !S.made) { S.gen.next(); yield; } })(), slice, null, 3).catch(e => console.error("[moon] everybody's things", e)); fetchList(G); return S;
 }
 function open(r, G) { const S = ST.next && ST.next.r === r && ST.next.G === G && !ST.next.over ? ST.next : ready(r, G); while (!S.made) S.gen.next(); ST.next = null; S.born = now(); ST.on = S; Net.forget(); fetchList(G); return S; }
 function shut(S) { if (S.over) return; S.over = true; if (ST.next === S) ST.next = null; if (ST.on === S) { ST.on = null; ST.L = []; ST.slot = -1; ST.notes.clear(); Net.forget(); } for (const x of [S.folk, S.field, S.ships, S.shade, S.sign, S.tag, S.bub, S.cloth]) if (x) x.dispose(); }
 /** Hers isn't in here (there.js has it in its hands): friends' first, then as the relay sorts them; a flag that comes both ways is one */
 function layFlags(S) {
-    S.stale = false; readNotes(); const l = [], at = []; const add = f => { if (l.length >= SHOW[S.t] || at.some(q => Math.hypot(q.x - f.x, q.z - f.z) < 0.4)) return; if (ST.flag && Math.hypot(ST.flag.x - f.x, ST.flag.z - f.z) < 0.4) return; l.push(f); at.push(f); }; for (const [uid, f] of ST.notes) { const N = ST.L.find(q => q.uid === uid); if (N && N.hide) continue; f.name = N ? N.name : f.name || ""; add(f); } for (const f of ST.list || []) add(f);
+    S.stale = false; readNotes(); const l = [], at = []; const add = f => { if (l.length >= SHOW[S.t] || at.some(q => Math.hypot(q.x - f.x, q.z - f.z) < 0.4)) return; if (ST.flag && Math.hypot(ST.flag.x - f.x, ST.flag.z - f.z) < 0.4) return; l.push(f); at.push(f); }; for (const [uid, f] of ST.notes) { if (Net.hides(uid)) continue; const N = ST.L.find(q => q.uid === uid); f.name = N ? N.name : f.name || ""; add(f); } for (const f of ST.list || []) if (!Net.blocked(f.name)) add(f);
     S.field.set(l, wall()); const had = S.tracks || new Set(), has = new Set(); let c = 0; for (const f of l) if (f.p && f.p.length && c < TRACKS[S.t]) { const k = "f:" + f.x.toFixed(1) + ":" + f.z.toFixed(1); has.add(k); c++; if (!had.has(k)) S.G.prints.others(k, f.p); } for (const k of had) if (!has.has(k)) S.G.prints.others(k, null); S.tracks = has; S.flags = l;
-    if (ST.first && (!S.signed || S.sign.name !== ST.first.name)) { const was = S.sign; S.sign = firstSign(S.G, ST.first.name); S.signed = true; was.dispose(); }
+    const one = ST.first && (Net.blocked(ST.first.name) ? "" : ST.first.name); if (ST.first && (!S.signed || S.one !== one)) { const was = S.sign; S.one = one; S.sign = firstSign(S.G, one); S.signed = true; was.dispose(); }
 }
 /** Whose flag is it? Written over the nearest one, when she stands by it */
-function nameNear(S, me, cam) { let b = null, d = 4.2; for (const f of S.flags || []) if (f.name) { const q = Math.hypot(f.x - me.x, f.z - me.z); if (q < d) { d = q; b = f; } } if (!b) { S.tag.sp.visible = false; return; } S.tag.set(b.name, "#F2B93B", null); const s = S.tag.sp, k = 0.46 * S.tag.base; s.scale.set(k, k * S.tag.aspect, 1); s.material.opacity = Math.min(1, (4.2 - d) * 1.6); s.position.set(b.x + Math.cos(b.yaw) * 0.5, S.G.h(b.x, b.z) + 2.42, b.z - Math.sin(b.yaw) * 0.5); s.visible = true; void cam; }
+function nameNear(S, me, cam) { let b = null, d = 4.2; for (const f of S.flags || []) if (f.name) { const q = Math.hypot(f.x - me.x, f.z - me.z); if (q < d) { d = q; b = f; } } if (!b || (S.t === "low" && S.folk.labels >= 2)) { S.tag.sp.visible = false; return; } S.tag.set(b.name, "#F2B93B", null); const s = S.tag.sp, k = 0.46 * S.tag.base; s.scale.set(k, k * S.tag.aspect, 1); s.material.opacity = Math.min(1, (4.2 - d) * 1.6); s.position.set(b.x + Math.cos(b.yaw) * 0.5, S.G.h(b.x, b.z) + 2.42, b.z - Math.sin(b.yaw) * 0.5); s.visible = true; void cam; }
 export function step(dt, cam) {
     const r = RD.on, M = r && r.to === "moon" && r.moon, G = M && M.G, live = G && (M.on || PHASE[r.phase]) && !(r.phase === "m_back" && r.t > 9); let S = ST.on; if (S && (!live || S.G !== G)) { if (!live && S.r === r && G) { S.away = (S.away || 0) + dt; if (S.away < 1) return; } shut(S); S = null; } if (!live) { if (G && !S && !ST.next && r.phase === "m_coast" && r.t > 1.5) ready(r, G); return; } if (!S) S = open(r, G); S.away = 0;
     const a = performance.now(), me = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z }, L = ST.L = online() || Net.netDebug.fake ? Net.here(dt) : [];
     // a landing place of her own, once she knows who else is there
-    if (now() - S.born > 1.2 && (Net.inRoom() || Net.netDebug.fake)) { const uid = Net.myUid(), s = mySlot(uid, L.map(N => [N.slot, N.uid]), ST.slot); if (uid) ST.slot = s; }
+    if (now() - S.born > 1.2 && (Net.inRoom() || Net.netDebug.fake)) { const uid = Net.myUid(), s = mySlot(uid, Net.netDebug.fake ? L.map(N => [N.slot, N.uid]) : Net.places(), ST.slot); if (uid) ST.slot = s; }
+    // somebody has just been blocked (or it has just turned out who she is): her prints and her flag go with her
+    { const bk = Net.blockKey(), h = Net.gone(); if (bk !== S.bk || h !== S.hk) { S.bk = bk; S.hk = h; S.stale = true; } for (const uid of S.walked) if (Net.hides(uid)) { S.walked.delete(uid); S.dirty.set(uid, null); } }
     laid(S, L, r); apart(L, me, M.on); S.folk.step(dt, L, me, cam);
     // their ships: down out of the black as they land, up again as they go
     if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } S.ships.step(me); }
@@ -110,7 +112,7 @@ export function step(dt, cam) {
     const ms = performance.now() - a; ST.cost += (ms - ST.cost) * 0.05; ST.peak = Math.max(ST.peak, ms);
 }
 /** Everybody's picnic is at the same place. Somebody has spread her cloth there and she hasn't: then that one lies there, till she brings hers */
-function laid(S, L, r) { const want = L.some(N => N.cloth && !N.inside) && !(There.T.r === r && There.T.cloth); if (want === !!S.cloth) return; if (want) { S.cloth = new Spread(S.G, SPOT.picnic, There.table.seats[0].yaw, 0); S.cloth.lie(); } else { S.cloth.dispose(); S.cloth = null; } }
+function laid(S, L, r) { const want = L.some(N => N.cloth && !N.inside) && !(There.T.r === r && There.T.cloth); S.cloth.mesh.visible = want; }
 /** Two who stand in the same spot: on every screen the others give way a little, nobody is pushed */
 function apart(L, me, on) { for (const N of L) { if (N.inside || N.act !== "walk" || N.y > 0.3) { N.ax = N.az = 0; continue; } let x = 0, z = 0; const off = (a, b) => { const dx = N.x - a, dz = N.z - b, d = Math.hypot(dx, dz); if (d < 0.85) { const h = d > 0.03 ? 0 : parseInt(N.uid.slice(0, 4), 36) || 1, k = 0.85 - d; x += (h ? Math.sin(h) : dx / d) * k; z += (h ? Math.cos(h) : dz / d) * k; } }; if (on) off(me.x, me.z); for (const O of L) if (O !== N && O.uid < N.uid && !O.inside) off(O.x, O.z); N.ax = (N.ax || 0) + (x - (N.ax || 0)) * 0.12; N.az = (N.az || 0) + (z - (N.az || 0)) * 0.12; N.x += N.ax; N.z += N.az; } }
 

@@ -1,0 +1,82 @@
+# 🌍 One moon for everybody (`ci/moon-s`)
+
+Whoever stands on the moon stands on the same one. If somebody else is up there she sees them, by username, in the suit, walking, jumping, waving, sitting at the picnic. If nobody is, the flags and footprints of whoever came before are.
+
+**The first half works with the relay as it is. The second half waits for a deploy** (below).
+
+## What is where (`3d/js/features/space/moon/`)
+
+| File | What |
+|---|---|
+| `shared.js` | puts it together; what the other parts call: `free(x, z)`, `planted(flag)`, `walkers()`, `cloths()`, `seated()`, `oneFlag()`; on `ctx.space.moon`: `wire()` (what goes out), `wave(i)` (the emote wheel) |
+| `shared-rules.js` | pure, the relay reads it too: a flag / footprints as short strings, the ring of ships, where a flag may stand, what goes on the wire |
+| `shared-net.js` | who is there, moved smoothly 0.3 s behind; `listen()` → `{ n, on, walkers(), close() }` for a screen that only looks (Times Square) |
+| `shared-folk.js` | the nearest as whole people, names, words, footprints |
+| `shared-puppet.js` | the ground's own way of walking, led along somebody else's way; poses, the eight gestures |
+| `shared-melt.js` | a whole person in one skinned mesh |
+| `shared-light.js` | everybody further off: one draw, limbs turned in the shader; one more for those past 40–60 m |
+| `shared-ships.js` | the others' Kneidels on the ring (`far-ship.js › lightShip`; the one beside her finely) |
+| `shared-flags.js` | the flags, the first one's sign |
+| `shared-shade.js` | the shadows of all that, laid on the ground once |
+
+Relay: `server/moon.mjs`, its tests `server/test-moon.mjs`, rows in `world.mjs`, `mp-worker.js`, `local-relay.js`. Outside those: one row at the end of `myPose()` in `features/multiplayer/index.js`, one import in `moon/all.js`.
+Tools: `scripts/space/moon-shared.js` (pictures with made-up people), `scripts/lib/moonpage.js` (a test page onto the ground without the flight). Tests: `moonshared`, `moontwo`, `moonblock`.
+
+## The wire
+
+No new message and none more: the same update five times a second, with `w = ["moon", x, z, yaw]` and `f = [what she does, 0, height in 8 cm, landing place 0–15 + 16 × the cloth she spread]`. That makes the relay put her into the room `WTMOON` (40 people + 40 listeners, then a second room: people in different rooms don't see each other, and a listener hears only the first).
+
+- **Old copies of the game**: her place on the road goes out as `null` while she is up there, so neither the 2D game nor an older 3D copy puts her on its highway (`moontwo` listens in the lobby as an old copy).
+- **Everything that comes in is clamped or thrown away** (`moonshared` feeds nonsense). Nothing anybody typed is shown but the filtered username.
+- Nobody can push, stop or take anything: others give way on her screen only.
+- Her flag is also a note in the room (30 minutes), so whoever is up there sees it at once, without the relay's table.
+
+## Whoever she has blocked
+
+isn't there: no figure, name, word, wave, ship, cloth, seat, flag or print, not in `walkers()` and not on Times Square (`shared-net.js › called()`, `hides()`; test `moonblock`, two real accounts).
+
+- She is known by the username the server gives for her ticket (or by the friend's id she had), compared with both names of a block. With "Other players' names: Off" it is asked for all the same, just not shown.
+- **Hidden until it is clear who it is**, but only for somebody who has blocked anybody: others then appear a second or two later than for everybody else. Without a ticket after 4 seconds she counts as somebody without an account.
+- A block made up there works at once; for up to 6 seconds, until the server has said the username, no stranger is drawn at all.
+- Flags in the room's notes carry no name. If their owner isn't there and was never seen, somebody who has blocked anybody doesn't get them; with `moon: 1` they come from the relay with a name anyway.
+- A name she has *reported* can't be resolved on her device any more: if she has blocked anybody, that player stays hidden as well.
+
+**What can't be recognized: a player without an account** (or whose client sends no ticket). There is nothing to know her by, so somebody blocked who comes back without an account stands there as a color and a number. The same goes for the rest of the game's multiplayer.
+
+## What it draws
+
+Worst view (from the edge, everybody in front: 8 people near, 4 far, 12 ships, 40 flags of which LOW shows 16), nearest person's live shadow counted, two people talking at once:
+
+| | draws (limit) | triangles (limit) | whole people |
+|---|---|---|---|
+| LOW | LOW_D (10) | LOW_T (12 k) | 1 |
+| MEDIUM | 15 (20) | 22.9 k (25 k) | 1 |
+| HIGH | 22 (30) | 38.6 k (45 k) | 2 |
+
+LOW is over by the third name and the two speech bubbles: 10 draws when nobody talks. `Shared.sharedDebug.bill()` counts it. Her own time a frame: about 0.5 ms on the test machine; the longest single frame 16–28 ms, once, when many flags' shadows are laid.
+All shaders are made during the coast, hidden (`shared.js › make`); `moonshared` checks that nobody's arrival needs a new one. After a refresh on the ground it is all made at once, behind her closed eyes.
+
+## 📮 Hand-over: the relay (coordinator)
+
+`WORLD.moon` ships **0**: `/moon/*` then answers "off", and the game asks it nothing.
+
+1. Merge, run `node server/test-moon.mjs`, `test-world.mjs`, `test-accounts.mjs`, `test-farmpens.mjs`.
+2. Start **Deploy Shared Road worker** by hand with `moon: 0`.
+3. Check: `/world/config` shows `"moon":0`; `/moon/config` says `{"v":1,"off":1}`; `/moon/list` says off; a normal drive and a friend's car as before.
+4. Set `moon: 1` in `server/world.mjs`, deploy again. Check `/moon/config` (`cfg` is there) and `/moon/list` (`"list":[]`).
+5. One account flies up and plants: 20 s later, or when she climbs back in, `/moon/list` holds one row with her username and `first` is she.
+6. Back out: `moon: 0`, deploy. The table stays and nobody asks for it.
+
+No migration: the same Board object makes two small tables, `moon` and `moon_first`, the first time it is asked.
+
+**What it costs.** A visit to the moon: 1 list, 1 put (2 if she plants again), 1–2 room notes, 2 room joins (there and back). Nothing while nobody flies there, no polling, no message more per hour of play. A list reads at most about 40 friends + 2 × (flags shown + 10) + 500 places, so **up to about 700 rows, plus a name for each flag**; that is the number to watch on the Free plan, and `CONFIG.spots` (500) is the knob. A put writes one row and its three index entries. One row an account, about 400 bytes, 20,000 rows at most.
+
+**Two things to know**
+- *The 20,000-row cap.* Finding the oldest reads the whole table (no index on `at`: that would be one more row written every put). So 100 go at a time: 20,000 rows read once every hundred new accounts, 200 each.
+- *"First one ever" can be claimed by hand.* The relay sees an account and a flag, not a flight: a hand-made request from any account can be the first. To give it back: `DELETE FROM moon_first` (the next landing is first), or put the right `pid` in. The best moment to turn `moon: 1` on is therefore together with the release.
+
+**About people**: a row is the account's id, a flag (one of 8 cloths, one of 4 hems, a place, a turn), up to 300 signs of footprints, two times. Shown: the username, never the id. Deleting the account deletes the row; the sign then says "Somebody. Didn't leave a name." Whoever is blocked, either way, isn't in her list.
+
+## Left
+
+LEFT

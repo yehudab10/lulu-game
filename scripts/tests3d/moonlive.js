@@ -5,7 +5,8 @@ const path = require("path"), DIR = process.env.ML_SHOTS || "", SHOTS = !!DIR, t
 const BOOK = [["giant", "kugel-1-4-0-12-0"], ["big", "kugel-0-1-0-3-1"], ["big", "kugel-1-2-0-5-2", "hers"], ["big", "co-kugelair"], ["big", "kugel-0-1-0-3-1"]], TURN = { "waist-west": [0, 2], "w3-big": [0, 1], "e2-big": [0], "w2-big": [0] }, AD = { "waist-west": "ad:kugel-1-4-0-12-0", "w3-big": "ad:kugel-0-1-0-3-1", "e2-big": "ad:kugel-1-2-0-5-2", "w2-big": "kugelair" };
 const book = g => g(`(() => { const D = ctx.adspend.debug, T = D.now(); window.OWN = D.S.ads.length; ${JSON.stringify(BOOK)}.forEach(([tier, code, hers], i) => { const b = { id: (hers ? "hers" : "made-up") + i, tier, code, at: T - 60000 + i, until: T + 6 * 86400000 }; if (hers) D.S.ads.push(Object.assign(b, { paid: 1, w: 0, q: 1, crook: [], ran: 0, told: true, srv: "" })); else D.NV.list.push(b); }); D.NV.rev++; return true; })()`);
 async function booked(t, g) {
-  await g(`(window.NOW = window.NOW || Date.now, window.AHEAD = 0, Date.now = () => NOW.call(Date) + AHEAD, true)`); await book(g); const seen = [];
+  await g(`(window.NOW = window.NOW || Date.now, window.AHEAD = (Math.floor(NOW.call(Date) / 24000) + 0.4) * 24000, window.NOW0 = NOW.call(Date), Date.now = () => AHEAD + (NOW.call(Date) - NOW0) / 100, true)`);          // (the clock all but stands, in the middle of a round: no turn ends while we look)
+  await book(g); const seen = [];
   for (let i = 0; i < 3; i++) {
     const at = await g(`(() => { const w = ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on() && ctx.worldClock, n = Math.floor((w ? ctx.worldClock.now() : Date.now()) / 24000); return Object.fromEntries(ctx.timessq.screens().map((s, k) => [s.id, Math.floor((n + (k % 3)) / 3) % 3])); })()`);
     await t.frames(150); const now = await g(`Object.fromEntries(LIVE.V.wall.ids.map(id => [id, [LIVE.V.wall.open(id), ctx.timessq.screens().find(s => s.id === id).ad]]))`);
