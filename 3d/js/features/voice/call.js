@@ -10,7 +10,8 @@ import * as NET from "../party/net.js";
 import { N } from "../party/net.js";
 import * as A from "../../audio.js";
 import { keyPair, sharedSecret, seal, open } from "../friends/crypto.js";
-import { isBlocked } from "../friends/store.js";
+import { isBlocked, blockHooks } from "../friends/store.js";
+import { blocksReady, askBlocks } from "../friends/server.js";
 import { pack, check, unpack } from "./sdp.js";
 import { allowed, can } from "./gate.js";
 import { prefs, person } from "./prefs.js";
@@ -25,20 +26,48 @@ export const V = {
     on: false, sid: "", key: null, code: "",
     mic: "off",                    // off (muted) · opening · live · denied · none · busy · never (this browser has no microphone for pages)
     stream: null, track: null, micSrc: null, micAn: null, micTok: 0,
-    q: 0, keys: new Map(), peers: new Map(), out: [], parts: new Map(), lastOut: 0, helloAt: 0,
+    q: 0, keys: new Map(), told: new Map(), askedBl: -1e9, peers: new Map(), out: [], parts: new Map(), lastOut: 0,
     turn: { ice: null, until: 0, nextAt: 0, asked: 0 }, duck: 1, timer: 0, pcN: 0, sig: "", me: { lvl: 0, till: 0 },
 };
 const buf = new Float32Array(2048);
 const rnd = n => { let s = ""; const b = crypto.getRandomValues(new Uint8Array(n)); for (const x of b) s += "abcdefghjkmnpqrstuvwxyz23456789"[x % 31]; return s; };
 const voOf = p => { const v = p && typeof p.vo === "string" && p.vo.length > 1 ? p.vo : ""; return v ? { sid: v.slice(0, 6), st: +v[7] } : null; };
+// ── WHO MAY BE HEARD AND REACHED: one rule, `may(uid)`, asked wherever a key, a message, a connection or a sound is about to exist. ─────────
+// Her friends-id is on every message of hers, and in her snapshots once they are complete. Until it is known the answer is NO ("not on my list" said about
+// somebody without a name was a hole: a blocked player whose id came a second late got a whole call). Every id a player ever showed counts.
+const IDS = new Map();                      // uid → Set of friends-ids (kept over a leave: the uid is hers for as long as her tab lives)
+function note(uid, f) { if (typeof f !== "string" || !FID.test(f)) return; let s = IDS.get(uid); if (!s) { IDS.set(uid, s = new Set()); if (IDS.size > 200) IDS.delete(IDS.keys().next().value); } if (s.size < 8) s.add(f); }
+const idsOf = uid => { const p = N.players.get(uid); if (p && p.x) note(uid, p.x.fid); return IDS.get(uid) || null; };
+/** Somebody she blocked. */
+export const blocked = uid => { const s = idsOf(uid); if (s) for (const f of s) if (isBlocked(f)) return true; return false; };
+/** Nobody is blocked in either direction, and we know that: my list is whole, her id is known, and she hasn't said no (`rec.no`). */
+export function may(uid) { const k = V.keys.get(uid); return V.on && allowed() && blocksReady() && !!idsOf(uid) && !blocked(uid) && !(k && k.no); }
+const myFid = () => { const p = ctx.player; return p && p.id ? p.id() : ""; };
+/** Her block came (or was there): everything between us ends now, what was still waiting to be sent to her is thrown away, and if she already has a key of mine her page is
+ *  told, so that it stops calling (sealed; it shows "can't reach", as with any call that fails). */
+function refuse(uid) {
+    V.out = V.out.filter(o => o.d.to !== uid);
+    for (const id of [...V.parts.keys()]) if (id.startsWith(uid)) V.parts.delete(id);
+    drop(uid);
+    const k = V.keys.get(uid);
+    if (k && k.secret && now() - (k.saidNo || -1e9) > 4000) { k.saidNo = now(); send(uid, k, { t: "x" }); }
+}
+/** The rule over everybody, at once: when the list changes, and ten times a second. */
+function enforce() {
+    if (!V.on) return;
+    for (const uid of new Set([...V.peers.keys(), ...V.keys.keys()])) {
+        if (blocked(uid)) { const k = V.keys.get(uid); if (V.peers.has(uid) || (k && !k.saidNo)) refuse(uid); }
+        else { const Q = V.peers.get(uid); if (Q && Q.pc && !may(uid)) { shut(Q); Q.st = "fail"; } const k = V.keys.get(uid); if (k && k.saidNo) V.keys.delete(uid); }      // (she lifted her block: from the start, with fresh words)
+    }
+    changed();
+}
+blockHooks.push(enforce);
 const fidOf = uid => { const p = N.players.get(uid), k = V.keys.get(uid); return (p && p.x && typeof p.x.fid === "string" && p.x.fid) || (k && k.f) || ""; };
-/** Somebody she blocked: never a call, in either direction (the other way round THEIR page doesn't answer). */
-export const blocked = uid => { const p = N.players.get(uid), k = V.keys.get(uid); return !!((p && p.x && p.x.fid && isBlocked(p.x.fid)) || (k && k.f && isBlocked(k.f))); };
 
 // ── joining, leaving ─────────────────────────────────────────────────────
 export async function join() {
     if (V.on || !allowed() || !can().call || !N.want) return V.on;
-    V.on = true; V.sid = rnd(6); V.code = N.code; V.q = 0; V.helloAt = 0;
+    V.on = true; V.sid = rnd(6); V.code = N.code; V.q = 0;
     if (V.mic !== "live" && V.mic !== "opening") V.mic = can().mic ? "off" : "never";
     say();
     const sid = V.sid;
@@ -55,7 +84,7 @@ export async function join() {
 export function leave() {
     closeMic();
     for (const uid of [...V.peers.keys()]) drop(uid);
-    V.on = false; V.sid = ""; V.key = null; V.keys.clear(); V.out.length = 0; V.parts.clear();
+    V.on = false; V.sid = ""; V.key = null; V.keys.clear(); V.told.clear(); V.out.length = 0; V.parts.clear();
     V.turn.ice = null; V.turn.until = 0; V.turn.asked = 0; V.turn.nextAt = 0;
     clearInterval(V.timer); V.timer = 0; V.duck = 1; A.duckVoice(1);
     say(); changed();
@@ -106,7 +135,7 @@ export function closeMic() {
 /** The microphone went away by itself: muted, and index.js says so. */
 function lost() { mute(); emit("voice:lost", {}); }
 export function mute() { closeMic(); say(); changed(); }
-function feed(Q) { if (Q.sender) Q.sender.replaceTrack(V.track).catch(() => { /* the call just ended */ }); }
+function feed(Q) { if (Q.sender) Q.sender.replaceTrack(may(Q.uid) ? V.track : null).catch(() => { /* the call just ended */ }); }
 /** An iPhone changes the way its sound goes when a page opens or closes the microphone, and may leave the game's own sound asleep: woken, now and a moment later. */
 function wake() { for (const ms of [0, 350, 1200]) setTimeout(() => { if (A.audio.started && !document.hidden && !A.audioHeld()) A.unlockAudio(); }, ms); }
 function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* only Safari has it */ } }
@@ -137,8 +166,9 @@ function servers(Q) {
 }
 function newPc(Q) {
     shut(Q);
+    if (!may(Q.uid)) throw new Error("may not");          // (no connection object, whoever asked for it)
     const pc = Q.pc = new RTCPeerConnection({ iceServers: servers(Q), bundlePolicy: "max-bundle", rtcpMuxPolicy: "require", iceTransportPolicy: Q.helped && ctx.voiceRelayOnly ? "relay" : "all" });
-    pc.ontrack = e => { if (Q.pc !== pc || !e.track || e.track.kind !== "audio") return; Q.track = e.track; hear(Q); };
+    pc.ontrack = e => { if (Q.pc !== pc || !e.track || e.track.kind !== "audio") return; if (!may(Q.uid)) { enforce(); return; } Q.track = e.track; hear(Q); };
     pc.onconnectionstatechange = () => {
         if (Q.pc !== pc) return;
         const s = pc.connectionState;
@@ -252,7 +282,7 @@ export function helperAnswer(m) {
 // ── hearing ──────────────────────────────────────────────────────────────
 function hear(Q) {
     const ac = A.sharedAudio();
-    if (!Q.track || Q.src || !ac) return;                                          // (no sound before her first tap on the page: tick() tries again)
+    if (!Q.track || Q.src || !ac || !may(Q.uid)) return;                                          // (no sound before her first tap on the page: tick() tries again)
     try {
         const st = new MediaStream([Q.track]);
         Q.el = new Audio(); Q.el.muted = true; Q.el.srcObject = st; Q.el.play().catch(() => { /* it only has to be there: some browsers hand out no sound otherwise */ });
@@ -262,37 +292,42 @@ function hear(Q) {
         loud(Q);
     } catch (e) { Q.err = "sound: " + String((e && e.message) || e).slice(0, 80); Q.src = null; }
 }
-function loud(Q) { if (Q.gain) { const p = person(fidOf(Q.uid) || Q.uid), ac = A.sharedAudio(); Q.gain.gain.setTargetAtTime(p.mute || blocked(Q.uid) ? 0 : 1.5 * prefs.vol * p.vol, ac.currentTime, 0.03); } }
+function loud(Q) { if (Q.gain) { const p = person(fidOf(Q.uid) || Q.uid), ac = A.sharedAudio(); Q.gain.gain.setTargetAtTime(p.mute || !may(Q.uid) ? 0 : 1.5 * prefs.vol * p.vol, ac.currentTime, 0.03); } }
 export function relevel() { for (const Q of V.peers.values()) loud(Q); changed(); }
 function level(an) { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); }
 const TALK = 0.012, HOLD = 380;
 
 // ── the post ─────────────────────────────────────────────────────────────
-function post(Q, body) {
-    const secret = secretOf(Q), sid = Q.sid;
-    if (!secret) return;
-    const my = V.sid;
-    seal(secret, { a: my, b: sid, q: ++V.q, ...body }).then(x => {
-        if (V.sid !== my || Q.dead) return;
+function post(Q, body) { const k = V.keys.get(Q.uid); if (secretOf(Q) && may(Q.uid)) send(Q.uid, k, body, Q); }
+function send(uid, k, body, Q = null) {
+    const my = V.sid, sid = k.s;
+    seal(k.secret, { a: my, b: sid, q: ++V.q, ...body }).then(x => {
+        if (V.sid !== my || (Q && (Q.dead || !may(uid)))) return;
         const g = rnd(4), n = Math.ceil(x.length / PART);
-        for (let i = 0; i < n; i++) V.out.push({ k: "v", d: { to: Q.uid, s: my, g, i, n, x: x.slice(i * PART, (i + 1) * PART) } });
+        for (let i = 0; i < n; i++) V.out.push({ k: "v", no: body.t === "x", d: { to: uid, s: my, g, i, n, x: x.slice(i * PART, (i + 1) * PART) } });
     });
 }
-function sendKey(to, want) { if (V.key) { const d = { s: V.sid, k: V.key.pub }; if (to) d.to = to; if (want) d.w = 1; if (N.xk.fid && FID.test(N.xk.fid)) d.f = N.xk.fid; V.out.unshift({ k: "vk", d }); } }
+/** My key, for ONE friend, and only when the rule allows her: with it she could call. (It went to the whole group at once: a blocked player got it too, and her page called.) */
+function sendKey(to, want) { const f = myFid(); if (V.key && may(to) && FID.test(f)) { V.told.set(to, now()); V.out.unshift({ k: "vk", d: { to, s: V.sid, k: V.key.pub, f, ...(want ? { w: 1 } : {}) } }); } }
+/** "Who are you?": my friends-id for hers, before anything else. */
+function askWho(to, want) { const f = myFid(); if (FID.test(f)) V.out.unshift({ k: "vf", d: { to, s: V.sid, f, ...(want ? { w: 1 } : {}) } }); }
 /** "party:rel" (net.js): what came for me. */
 export function onRel({ uid, k, d }) {
-    if (!V.on || !V.key || (k !== "vk" && k !== "v") || !UID.test(uid) || (d.to != null && d.to !== N.uid) || !SID.test(d.s)) return;
+    if (!V.on || !V.key || (k !== "vk" && k !== "v" && k !== "vf") || !UID.test(uid) || (d.to != null && d.to !== N.uid) || !SID.test(d.s)) return;
+    note(uid, d.f);
+    if (k === "vf") { if (d.w === 1 && !blocked(uid) && now() - (V.told.get("?" + uid) || -1e9) > 1500) { V.told.set("?" + uid, now()); askWho(uid, false); } return; }
     if (k === "vk") {
         if (typeof d.k !== "string" || !PUB.test(d.k)) return;
         const old = V.keys.get(uid), f = typeof d.f === "string" && FID.test(d.f) ? d.f : "";
-        if (f && isBlocked(f)) { V.keys.set(uid, { s: d.s, f, secret: null, last: 0 }); drop(uid); return; }                    // (never a word back)
+        if (blocked(uid)) { refuse(uid); return; }                    // (no key back)
+        if (old && old.s === d.s) old.no = false;                     // (she asks again: her block is lifted)
         if (!old || old.s !== d.s || old.k !== d.k) {
             const rec = { s: d.s, k: d.k, f, secret: null, last: 0, said: old && old.s === d.s ? old.said : 0 }, my = V.key.priv;
             V.keys.set(uid, rec);
             sharedSecret(my, d.k).then(sec => { if (V.keys.get(uid) === rec) { rec.secret = sec; tick(); } });
         }
         const rec = V.keys.get(uid);
-        if (d.w === 1 && now() - (rec.said || -1e9) > 1500) { rec.said = now(); sendKey(uid, false); }
+        if (d.w === 1 && now() - (rec.said || -1e9) > 1500 && now() - (V.told.get(uid) || -1e9) > 2500) { rec.said = now(); sendKey(uid, false); }
         return;
     }
     if (d.to !== N.uid || typeof d.g !== "string" || !/^[a-z0-9]{4}$/.test(d.g) || !Number.isInteger(d.n) || d.n < 1 || d.n > 5 || !Number.isInteger(d.i) || d.i < 0 || d.i >= d.n || typeof d.x !== "string" || !SEALED.test(d.x)) return;
@@ -304,10 +339,14 @@ export function onRel({ uid, k, d }) {
     for (let i = 0; i < P.n; i++) if (!P.x[i]) return;
     V.parts.delete(id);
     const key = V.keys.get(uid), Q = V.peers.get(uid);
-    if (!key || !key.secret || key.s !== d.s || !Q || Q.sid !== d.s) return;
+    if (!key || !key.secret || key.s !== d.s) return;
+    if (blocked(uid)) { refuse(uid); return; }                        // (she still calls: told once more)
+    if (!Q || Q.sid !== d.s) return;
     open(key.secret, P.x.join("")).then(m => {
         if (!m || m.a !== d.s || m.b !== V.sid || !Number.isInteger(m.q) || m.q <= key.last || Q.dead || !V.on) return;          // (not hers, not for this call of mine, or said before)
         key.last = m.q;
+        if (m.t === "x") { key.no = true; Q.st = "fail"; shut(Q); V.out = V.out.filter(o => o.d.to !== uid); changed(); return; }          // (she doesn't want a call with me: none, until she asks for one)
+        if (!may(uid)) { enforce(); return; }
         if (m.t === "o" && !caller(uid)) onOffer(Q, m);
         else if (m.t === "a" && caller(uid)) onAnswer(Q, m);
         else if (m.t === "n" && caller(uid)) { if (m.p === Q.n) call(Q); }
@@ -321,17 +360,21 @@ function tick() {
     if (!allowed() || prefs.off || !N.want || N.code !== V.code) { leave(); return; }
     if (!V.key) return;
     const t = now();
-    if (N.connected && !V.helloAt) { V.helloAt = t; if (NET.members().length > 1) sendKey("", true); }
+    enforce();
+    if (!blocksReady() && t - V.askedBl > 5000) { V.askedBl = t; askBlocks(); }
     // who is there to talk to
     for (const [uid, Q] of V.peers) {
         const p = N.players.get(uid), vo = voOf(p);
-        if (blocked(uid) || (p && (!vo || vo.sid !== Q.sid)) || (p && p.left && t - p.leftAt > LEFT_MS) || (!p && !(Q.pc && Q.pc.connectionState === "connected" && !N.connected))) drop(uid);
+        if ((p && (!vo || vo.sid !== Q.sid)) || (p && p.left && t - p.leftAt > LEFT_MS) || (!p && !(Q.pc && Q.pc.connectionState === "connected" && !N.connected))) drop(uid);
     }
     for (const [uid, p] of N.players) { const vo = voOf(p); if (vo && !p.left && !V.peers.has(uid) && UID.test(uid) && !blocked(uid)) peer(uid, vo.sid); }
     let talk = false;
     for (const Q of V.peers.values()) {
+        if (!idsOf(Q.uid)) { if (t >= Q.keyAt) { askWho(Q.uid, true); Q.keyAt = t + 2500; } if (t - Q.since > 25000) Q.st = "fail"; continue; }
+        if (!may(Q.uid)) { if (t - Q.since > 25000) Q.st = "fail"; continue; }
+        if (!Q.known) { Q.known = true; Q.keyAt = 0; }
         const key = V.keys.get(Q.uid), secret = secretOf(Q);
-        if (!secret) { if (t >= Q.keyAt && !(key && key.s === Q.sid && !key.secret && key.k)) { if (Q.keyAt || t - Q.since > 1500) { sendKey(Q.uid, true); Q.keyAt = t + Q.keyGap; Q.keyGap = Math.min(20000, Q.keyGap * 1.6); } } if (Q.st === "wait" && t - Q.since > 25000) Q.st = "fail"; continue; }
+        if (!secret) { if (t >= Q.keyAt && !(key && key.s === Q.sid && !key.secret && key.k)) { sendKey(Q.uid, true); Q.keyAt = t + Q.keyGap; Q.keyGap = Math.min(20000, Q.keyGap * 1.6); } if (Q.st === "wait" && t - Q.since > 25000) Q.st = "fail"; continue; }
         const pc = Q.pc, st = pc ? pc.connectionState : "";
         if (st === "connected") Q.st = "on";
         if (!pc && caller(Q.uid) && !Q.busy && t >= Q.at) { Q.busy = true; call(Q).then(() => { Q.busy = false; }); }
@@ -352,6 +395,7 @@ function tick() {
     const want = talk ? 0.5 : 1;
     if (V.duck !== want) { V.duck += (want - V.duck) * (talk ? 0.45 : 0.18); if (Math.abs(want - V.duck) < 0.02) V.duck = want; A.duckVoice(V.duck); }
     // the post, at the relay's pace
+    while (V.out.length && !V.out[0].no && blocked(V.out[0].d.to)) V.out.shift();          // (the last door: nothing but "no" ever leaves for her)
     if (V.out.length && t - V.lastOut >= GAP && N.connected) { if (NET.sendRel(V.out[0].k, V.out[0].d)) V.out.shift(); V.lastOut = t; }
     for (const [id, P] of V.parts) if (t - P.at > 15000) V.parts.delete(id);
     changed();
