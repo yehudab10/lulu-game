@@ -14,7 +14,7 @@ CELL = {
     "shine": (960, 192, 64, 64), "plain": (960, 256, 64, 64), "sole": (960, 320, 64, 64),
     "hair": (0, 384, 512, 160), "head": (512, 384, 512, 256), "skin": (0, 544, 128, 96), "sneaker": (128, 544, 192, 96), "shoe": (320, 544, 192, 96),
     "eyes": (0, 640, 200, 112), "mouth": (0, 752, 96, 80),
-    "bowling": (0, 832, 192, 192), "denim": (192, 832, 192, 192), "shawl": (384, 832, 192, 192), "crepe": (576, 832, 192, 192), "plaid": (768, 832, 96, 96), "sequin": (864, 832, 96, 96), "print": (768, 928, 96, 96), "print2": (864, 928, 96, 96),
+    "bowling": (0, 832, 192, 192), "denim": (192, 832, 192, 192), "shawl": (384, 832, 192, 192), "crepe": (576, 832, 96, 192), "floral": (672, 832, 96, 192), "plaid": (768, 832, 96, 96), "sequin": (864, 832, 96, 96), "print": (768, 928, 96, 96), "print2": (864, 928, 96, 96),
     "none": (1002, 642, 20, 108), "label": (960, 832, 64, 96), "neon": (960, 928, 64, 96), "cards": (960, 752, 64, 80),
 }
 EYES, MOUTHS = 5, 10
@@ -219,13 +219,13 @@ def bowling(w, h):          # the lane shirt: cream panels down the front, a nam
 def denim(w, h):
     """a leg of jeans (u 0 her front, .5 the side seam, 1 behind; v the waist to the hem): twill, a wash that has worn off on the thigh, yellow stitching"""
     X, Y = grid(w, h); u, t = X / w, Y / h; v = .84 + .035 * np.sin((X + Y) * 1.7) + .13 * (noise(w, h, 80, 5, 131, 2) - .5) + .07 * (noise(w, h, 6, 5, 132, 2) - .5)
-    fade = np.exp(-((u - .10) / .17) ** 2 - ((t - .42) / .17) ** 2) + .55 * np.exp(-((u - .92) / .15) ** 2 - ((t - .34) / .13) ** 2) + .35 * np.exp(-((u - .08) / .16) ** 2 - ((t - .62) / .06) ** 2); fade = np.clip(fade * (.75 + .5 * noise(w, h, 40, 9, 133, 2)), 0, 1)
+    fade = np.exp(-((u - .10) / .17) ** 2 - ((t - .42) / .17) ** 2)  + .35 * np.exp(-((u - .08) / .16) ** 2 - ((t - .62) / .06) ** 2); fade = np.clip(fade * (.75 + .5 * noise(w, h, 40, 9, 133, 2)), 0, 1)
     rgb, al = grey(v + .10 * fade), 1 - .42 * fade; rgb = rgb * (1 - .45 * fade[..., None]) + np.array([.80, .89, .98]) * .45 * fade[..., None]
     dash = (np.sin((X + Y) * 1.45) > -.35) * 1.0; st = np.zeros((h, w)); line = lambda d, r=.9: np.exp(-(d / r) ** 2); seam = np.exp(-(((u - .5) * w) / 1.6) ** 2)
     st = np.maximum(st, line((u - .5) * w - 4) * dash); st = np.maximum(st, line((t - .972) * h) * dash)
     st = np.maximum(st, line((t - (.020 + .085 * np.clip((u - .16) / .30, 0, 1) ** 1.7)) * h, 1.0) * (u > .16) * (u < .47) * dash)          # (the pocket)
-    st = np.maximum(st, line((t - .055 - .035 * u) * h, .9) * (u > .53) * dash)          # (the yoke behind)
-    px, py = np.abs(u - .755) / .105, (t - .165) / .062; e = np.maximum(px, np.maximum(-py, py - .55 + .45 * px)); st = np.maximum(st, line((e - 1) * 9, 1.0) * dash)          # (a pocket behind)
+    st = np.maximum(st, line((t - .062) * h, .9) * (u > .53) * dash)          # (the yoke behind)
+    px, py = np.abs(u - .755) / .105, (t - .138) / .052; e = np.maximum(px, np.maximum(-py, py - .55 + .45 * px)); st = np.maximum(st, line((e - 1) * 9, 1.0) * dash)          # (a pocket behind)
     q = (st * .85)[..., None]; rgb = rgb * (1 - .30 * seam)[..., None]; return rgb * (1 - q) + np.array([.93, .72, .42]) * q, al * (1 - st * .85)
 
 
@@ -236,6 +236,15 @@ def plaid(w, h):
     return rgb, al
 
 
+def floral(w, h):          # little flowers thrown on a cloth: the cloth keeps the piece's own colour (narrow here: half of her skirt is as wide as this cell is, so they come out round)
+    rs = np.random.RandomState(11); P = [(((i % 4) + .5 + .16 * rs.randn()) * w / 4 % w, ((i // 4) + .5 * ((i % 4) % 2) + .3) * h / 7, rs.randint(3), rs.rand() * 6) for i in range(28)]
+    def f(d, s):
+        E = lambda x, y, r, c: d.ellipse([(x - r * .5) * s, (y - r) * s, (x + r * .5) * s, (y + r) * s], fill=c)
+        for x, y, k, a in P:
+            E(x + 2.6 * math.cos(a), y + 5.6 * math.sin(a), 2.6, "#6f9a62")
+            for q in range(5): E(x + 1.8 * math.cos(a + q * 1.2566), y + 3.6 * math.sin(a + q * 1.2566), 2.9, ("#fffaf2", "#e2607f", "#f7c95c")[k])
+            E(x, y, 2.2, ("#f2b13c", "#fff1cf", "#c8553a")[k])
+    return ink(w, h, f)
 def sequin(w, h):
     rs = np.random.RandomState(7); X, Y = grid(w, h); v = np.full((h, w), .42); n, r = 16, w / 16 * .60
     for i in range(-1, n + 2):
@@ -286,7 +295,7 @@ def shawl(w, h):          # a woven border: the travel wrap, the trench's lining
 def sheet():
     A = np.zeros((S, S, 4)); A[..., :3] = .5
     def put(name, k, rgb, al): x, y, w, h = CELL[name]; x += k * w; A[y:y + h, x:x + w, :3] = np.clip(rgb, 0, 1); A[y:y + h, x:x + w, 3] = np.clip(al, 0, 1)
-    for n, f in dict(cotton=cotton, knit=knit, silk=silk, pleat=pleat, satin=satin, tights=tights, rib=rib, wool=wool, velour=velour, quilt=quilt, leather=leather, shine=shine, plain=plain, sole=sole, hair=hair, head=head, skin=skin, sneaker=sneaker, shoe=shoe, bowling=bowling, denim=denim, plaid=plaid, sequin=sequin, print=tee_print, print2=hood_print, shawl=shawl, crepe=crepe, label=label, neon=neon, cards=cards).items(): rgb, al = f(*CELL[n][2:]); put(n, 0, rgb, np.maximum(al, .12))          # (never quite clear: the device that packs the picture loses the colour of a clear pixel, and a name tag came out black)
+    for n, f in dict(cotton=cotton, knit=knit, silk=silk, pleat=pleat, satin=satin, tights=tights, rib=rib, wool=wool, velour=velour, quilt=quilt, leather=leather, shine=shine, plain=plain, sole=sole, hair=hair, head=head, skin=skin, sneaker=sneaker, shoe=shoe, bowling=bowling, denim=denim, plaid=plaid, floral=floral, sequin=sequin, print=tee_print, print2=hood_print, shawl=shawl, crepe=crepe, label=label, neon=neon, cards=cards).items(): rgb, al = f(*CELL[n][2:]); put(n, 0, rgb, np.maximum(al, .12))          # (never quite clear: the device that packs the picture loses the colour of a clear pixel, and a name tag came out black)
     for k in range(EYES): put("eyes", k, *eyes(k))
     for k in range(MOUTHS): put("mouth", k, *mouth(k))
     return (A * 255 + .5).astype(np.uint8)

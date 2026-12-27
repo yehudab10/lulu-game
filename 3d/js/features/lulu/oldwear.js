@@ -32,7 +32,7 @@ export function wearCuts(obj, o) {
     const hair = hairOf(U.personKey || ""), l = lookOf(o, { hair }), parts = l.parts.filter(([s]) => s !== "head" && s !== HAIRS[hair] && !/^(jw|job):/.test(s)), names = parts.map(p => p[0]), level = ctx.gfx && ctx.gfx.tier === "low" ? 2 : 1;
     const go = () => {
         if (U.cutWant !== want) return; if (!U.cuts) U.cuts = make(obj); const C = U.cuts; if (!C) return; U.cutCloth = U.cutCloth || clothOf(obj, C.m.skeleton);
-        U.hem = l.hem; U.trousers = l.trousers; U.knee = l.knee && l.hem > 0.4; U.carries = l.carries; C.d.wear({ ...l, parts }); C.m.visible = true; show(obj, false);
+        U.hem = l.hem; U.trousers = l.trousers; U.knee = l.hem > 0.4 ? l.knee : 0; U.carries = l.carries; C.d.wear({ ...l, parts }); C.m.visible = true; show(obj, false);
     };
     if (pictureNow() && names.every(s => has(s, level))) go(); else Promise.all([getPicture(), loadShapes(names, level)]).then(go).catch(e => console.warn("[lulu] new cuts", e));
 }

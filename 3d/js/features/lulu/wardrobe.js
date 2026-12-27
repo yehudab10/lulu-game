@@ -17,17 +17,17 @@ const JOB = {
     cop: { ...JACKET, head: "capcop" }, nurse: JACKET, farmer: { under: ["*"], head: "strawhat" }, clerk: OPEN, attendant: { ...JACKET, head: "visor" }, lawyer: JACKET, judge: { wears: true, under: ["*"], hem: 0.12 }, bt: JACKET, bcba: OPEN, mafia: JACKET, guru: { ...JACKET, head: "headset" },
     advisor: JACKET, reporter: JACKET, candidate: JACKET, mayor: JACKET, fin: JACKET, corp: JACKET,
 };
-/** THE NEW CUTS (3d/blender/lulu/modern.py; a piece names its shape itself: clothes/newcuts.js › cut). trousers: legs of their own (no `legs`, no lap: cloth.js) · knee: a skirt that ends at her knee or above it, always with
+/** THE NEW CUTS (3d/blender/lulu/modern.py; a piece names its shape itself: clothes/newcuts.js › cut). trousers: legs of their own (no `legs`, no lap: cloth.js) · knee: a skirt that ends at her knee or above it, (the number: where its hem is), always with
  *  `leggings` under it · whole: one piece from her neck down, so what she has in her skirt's slot stays in the closet · hem: how low it hangs */
 export const CUT = {
     jeans: { trousers: 1 }, widejeans: { trousers: 1 }, trousers: { trousers: 1 }, joggers: { trousers: 1 }, overalls: { trousers: 1, bib: 1 }, plisse: { trousers: 1, whole: 1 }, suit: { trousers: 1, whole: 1 }, jumpsuit: { trousers: 1, whole: 1 },
-    kilt: { knee: 1 }, denimskirt: { knee: 1 }, teedress: { knee: 1, whole: 1 }, shirtdress: { whole: 1 }, gown: { whole: 1, hem: 0.12 },
+    kilt: { knee: 0.482 }, denimskirt: { knee: 0.425 }, teedress: { knee: 0.436, whole: 1 }, shirtdress: { whole: 1 }, sundress: { whole: 1 }, gown: { whole: 1, hem: 0.12 },
 };
-/** a coat that is closed down to her shins (without a long skirt in it `petti` closes it from below) · tops too thick to go under a jacket as they are ("slimtop": doll.js draws them in) */
-const EASY = new Set(["tee", "teedress", "jumpsuit", "plisse"]), LONG = new Set(["camel", "wool", "trench", "cape", "shawl"]), THICK = new Set(["cable", "hoodie", "tracktop", "vest"]), OPENJ = new Set(["blazer", "denimjacket", "sequins"]);
+/** a coat that is closed down to her shins (without a long skirt in it `petti` closes it from below) · tops too thick to go under a jacket as they are ("slimtop": doll.js draws them in; "slimmer" under a cardigan, which is close itself) */
+const EASY = new Set(["tee", "sundress", "teedress", "jumpsuit", "plisse"]), LONG = new Set(["camel", "wool", "trench", "cape", "shawl"]), THICK = new Set(["cable", "hoodie", "tracktop", "vest"]), OPENJ = new Set(["blazer", "denimjacket", "sequins"]);
 /** tights the color of skin, under a skirt at the knee, would read as bare legs: there the leggings are black */
 const LEGGINGS = "#1d1b22", bare = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return r > 120 && r > g && g >= b && r - b > 18 && r - b < 130; };
-const SHORT = new Set(["tee", "elbow", "jumpsuit", "teedress", "plisse"]);
+const SHORT = new Set(["tee", "elbow", "jumpsuit", "teedress", "plisse", "sundress"]);
 /** Does she wear trousers, a skirt at the knee or a short sleeve that a coat doesn't cover? (clothes/wrap.js: the wrap by the door of a holy place) */
 export function shortish(o) {
     const c = pieceById(o.outer), s = c && shapeOf(c); if (LONG.has(s) || s === "robe") return false; const t = pieceById(o.top), k = pieceById(o.skirt), T = t ? shapeOf(t) : "", W = CUT[T], B = (W && W.whole ? W : CUT[k ? shapeOf(k) : ""]) || {};
@@ -38,7 +38,7 @@ export const jobShape = p => (p && p.slot === "acc" && /^career_/.test(p.shape) 
 const OVERCOAT = new Set(["wrap", "pearls", "bag", "kugel", "zipbag", "money", "backpack"]);
 /** what a layer hides: { slot: [bits] } ("*" = all of it) */
 const HIDES = {
-    camel: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] }, trench: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] }, wool: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] },
+    camel: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] }, trench: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] }, wool: { top: ["belly", "back", "sleeves", "cuffs", "hem", "strings"], skirt: ["band", "skirthip", "skirttop"] },
     puffer: { top: ["*"], skirt: ["band", "skirthip"] }, robe: { top: ["*"], skirt: ["*"] }, cardigan: { top: ["back", "sleeves", "cuffs", "hem"] }, cable: { skirt: ["band", "skirthip"] }, lanes: { skirt: ["band", "skirthip"] }, crewtop: { skirt: ["band", "skirthip"] }, turtle: { skirt: ["band", "skirthip"] },
     hoodie: { skirt: ["band", "skirthip"] }, tracktop: { skirt: ["band", "skirthip"] }, peplum: { skirt: ["band", "skirthip"] }, vest: { skirt: ["band", "skirthip"] }, blazer: { top: ["sleeves", "cuffs", "arms", "jack", "slimtop"] }, sequins: { top: ["sleeves", "cuffs", "arms", "jack", "slimtop"] }, denimjacket: { top: ["sleeves", "cuffs", "arms", "jack", "slimtop"] },
     shawl: { top: ["belly", "back", "sleeves", "cuffs", "hem", "collar"], skirt: ["band", "skirthip", "skirttop"] }, cape: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] },
@@ -77,11 +77,12 @@ export function lookOf(o = {}, { hair = "sheitel", colors = null } = {}) {
 if (B.bib && !long && S.outer !== "puffer" && (!J || coat)) S.bib = S.top === "hoodie" || S.top === "cable" || S.top === "tee" || S.top === "vest" || S.top === "tracktop" ? (OPENJ.has(S.outer) ? "bib" : "bibT") : "bib";
     }
     if (whole && long && S.top === "gown") hide.top.push("flarein");
-    if (hide.top) hide.top = hide.top.filter(b => b !== "slimtop"); if (S.outer && (THICK.has(S.top) || (EASY.has(S.top) && !OPENJ.has(S.outer)))) hide.top = [...(hide.top || []), "slimtop"];
+    if (hide.top) hide.top = hide.top.filter(b => b !== "slimtop"); if ((S.outer || S.skirt === "overalls") && (THICK.has(S.top) || (EASY.has(S.top) && S.outer && !OPENJ.has(S.outer)))) hide.top = [...(hide.top || []), "slimtop"];
+    if (S.outer === "cardigan" && THICK.has(S.top)) hide.top.push("slimmer"); if (trousers && !whole && !long && (S.outer === "cardigan" || (hide.skirt || []).includes("skirthip"))) hide.skirt = [...(hide.skirt || []), "tuckin"];
     if (coat && (J || OVERCOAT.has(S.acc))) S.acc += "C"; if (coat && J) hide.acc = [S.outer === "puffer" ? "slim" : "puff"];          // (a belt in the size of the coat)
     const parts = []; for (const [k, s] of Object.entries(S)) if (s && !(hide[k] || []).includes("*")) parts.push([s, (hide[k] || []).filter((b, i, l) => l.indexOf(b) === i).sort()]);
     if (o.jw) { parts.push(["jw:" + o.jw, []]); if (/h\d/.test(o.jw)) { const h = parts.find(q => q[0] === S.hair); if (h && !h[1].includes("topshades")) h[1] = [...h[1], "topshades"].sort(); } }          // (her jewelry, features/jewels/worn.js: made over everything above, in the same mesh; what's in her hair takes the place of her glasses)
     const C = colors || {}, c = (k, m) => (P[k] ? P[k].color : C[m] || BASE[k]);
     const socks = c("tights", "Tights");
-    return { parts, hair, trousers: trousers && !long, knee, carries: CARRIED.test(S.acc || ""), hem: S.outer === "robe" ? 0.12 : (J && !coat && J.hem) || (whole && whole.hem) || (knee && !long ? 0.42 : 0.27), pal: [C.Skin || SKIN, tone(/^#[0-9a-f]{6}$/i.test(C.Hair) ? C.Hair : HAIR), c("top", "Top"), c("skirt", "Bottom"), knee && bare(socks) ? LEGGINGS : socks, c("shoes", "Shoes"), P.outer ? P.outer.color : "#ffffff", P.acc ? P.acc.color : "#ffffff"] };
+    return { parts, hair, trousers: trousers && !long, knee: knee ? B.knee : 0, carries: CARRIED.test(S.acc || ""), hem: S.outer === "robe" ? 0.12 : (J && !coat && J.hem) || (whole && whole.hem) || (knee && !long ? 0.42 : 0.27), pal: [C.Skin || SKIN, tone(/^#[0-9a-f]{6}$/i.test(C.Hair) ? C.Hair : HAIR), c("top", "Top"), c("skirt", "Bottom"), knee && bare(socks) ? LEGGINGS : socks, c("shoes", "Shoes"), P.outer ? P.outer.color : "#ffffff", P.acc ? P.acc.color : "#ffffff"] };
 }

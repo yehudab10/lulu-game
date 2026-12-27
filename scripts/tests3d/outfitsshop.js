@@ -12,11 +12,11 @@ module.exports = {
     const enter = async id => { await g(`(ctx.foot && ctx.foot.active && ctx.foot.end("test"), ctx.clothes.enterAs("${id}", { exit: () => L3.setState("playing") }), true)`); const ok = await t.until(`__lulu3d.state === "interior" && window.__interiors && ${rt} && ${rt}.ready`, "inside " + id, 60000); await t.frames(12); return ok; };
     if (!await enter("midwood")) return;
     // ── the racks ──
-    const racks = await g(`${rt}.hots.filter(h => ["rackA", "rackB", "table", "mannequin"].includes(h.id)).map(h => h.label)`); t.check("three racks and the whole outfits", racks.length === 4 && racks.some(l => /Whole outfits \(6\)/.test(l)), racks.join(" | "));
+    const racks = await g(`${rt}.hots.filter(h => ["rackA", "rackB", "table", "mannequin"].includes(h.id)).map(h => h.label)`); t.check("three racks and the whole outfits", racks.length === 4 && racks.some(l => /Whole outfits \(8\)/.test(l)), racks.join(" | "));
     const open = id => g(`(${rt}.use(${rt}.hots.find(h => h.id === "${id}")), true)`);
     await open("rackB"); if (!await card()) return; await t.frames(10);
     const all = await t.L(shows), chips = await t.L(`[...document.querySelectorAll("[data-spf]")].map(b => b.dataset.spf)`);
-    t.check("a rack: chips for what hangs there, the new things first", chips.join() === "all,new,pants,skirts,shoes" && /^mj_/.test(all[0]) && all.length === 13, chips.join() + " · " + all.join());
+    t.check("a rack: chips for what hangs there, the new things first", chips.join() === "all,new,pants,skirts,shoes" && /^mj_/.test(all[0]) && all.length === 15, chips.join() + " · " + all.join());
     for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1280, 720]]) {
       await t.page.setViewportSize({ width: w, height: h }); await t.frames(20);
       const q = await t.L(`(() => { const c = document.querySelector("#screenCard").getBoundingClientRect(), f = [...document.querySelectorAll("[data-spf]")], r = f.map(b => b.getBoundingClientRect()), m = [...document.querySelectorAll("#screenCard .menu .btn")].filter(b => b.style.display !== "none").map(b => b.getBoundingClientRect()); return { card: [c.left, c.top, c.right, c.bottom].map(Math.round), chipH: Math.min(...r.map(b => b.height)), chipIn: r[0].left >= c.left && r[0].top >= c.top && r[0].bottom <= c.bottom, menu: m.every(b => b.left >= -1 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1 && b.top >= 0), over: document.documentElement.scrollWidth - innerWidth, big: (() => { const e = document.querySelector("#screenCard .dp-opt.focus").getBoundingClientRect(); return e.width; })() }; })()`);
@@ -24,7 +24,7 @@ module.exports = {
     }
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10);
     await t.L(`document.querySelector('[data-spf="pants"]').click()`); await t.frames(4); const pants = await t.L(shows); t.check("👖 Pants: only those, the first one under her thumb", pants.join() === "mj_jeans,mj_wide,mj_trousers,mj_overalls,mj_joggers" && await t.L(`document.querySelector("#screenCard .dp-opt.focus").dataset.opt`) === "mj_jeans", pants.join());
-    await t.tap(5); await t.frames(4); const r1 = await t.L(shows); t.check("R1 on a controller: the next chip", r1.length === 4 && r1.includes("mj_kilt"), r1.join()); await t.tap(4); await t.frames(4); await t.tap(4); await t.frames(4); t.check("…L1: back past it", (await t.L(shows)).every(id => /^mj_/.test(id)), "");
+    await t.tap(5); await t.frames(4); const r1 = await t.L(shows); t.check("R1 on a controller: the next chip", r1.length === 6 && r1.includes("mj_kilt"), r1.join()); await t.tap(4); await t.frames(4); await t.tap(4); await t.frames(4); t.check("…L1: back past it", (await t.L(shows)).every(id => /^mj_/.test(id)), "");
     await t.click(/^Done/); await idle("put away");
     // ── a whole outfit: she owns the jeans ──
     await open("mannequin"); if (!await card()) return; await t.frames(8);

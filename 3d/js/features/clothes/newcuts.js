@@ -7,16 +7,16 @@
 //   n     = its number in what other pages are sent (wear.js › encode): a new piece takes the next free one, a number is never used again
 //   whole = one piece from her neck down (a dress, a jumpsuit): what is in her skirt's slot waits in the closet, and comes back with the next top
 //   set   = pieces that go together: 👗 the whole outfit (shop.js)
-/** (the next free number: 34) */
+/** (the next free number: 37) */
 export const NEWCUTS = [
     // ── MIDWOOD: Avenue J'adore ──
     { id: "mj_jeans", n: 1, slot: "skirt", cut: "jeans", like: "mw_satin", shop: "midwood", price: 240, color: "#5B7FB5", brand: "Levi Yitzchak's", name: "The Straight Jeans", icon: "👖",
       line: "Straight leg, high waist, five pockets. Four of them are real." },
     { id: "mj_wide", n: 2, slot: "skirt", cut: "widejeans", like: "lk_navy", shop: "midwood", price: 320, color: "#9DBBDD", brand: "Levi Yitzchak's", name: "Very Wide Jeans", icon: "👖",
       line: "Two legs in there. Possibly three. Nobody has checked." },
-    { id: "mj_trousers", n: 3, slot: "skirt", cut: "trousers", like: "mw_tennis", shop: "midwood", price: 300, color: "#CDBBA0", brand: "Maison Motek", name: "Pleated Wide Trousers", icon: "👖",
+    { id: "mj_trousers", n: 3, slot: "skirt", cut: "trousers", like: "mw_tennis", shop: "midwood", price: 300, color: "#F1E7D3", brand: "Maison Motek", name: "Pleated Wide Trousers", icon: "👖",
       line: "The pants of a person with a calendar. And a second calendar." },
-    { id: "mj_overalls", n: 4, slot: "skirt", cut: "overalls", like: "mw_satin", shop: "midwood", price: 380, color: "#46648F", brand: "Farmer's Dotter", name: "Denim Overalls", icon: "👖",
+    { id: "mj_overalls", n: 4, slot: "skirt", cut: "overalls", like: "mw_satin", shop: "midwood", price: 380, color: "#6C8FC0", brand: "Farmer's Dotter", name: "Denim Overalls", icon: "👖",
       line: "Pockets on pockets. She has never farmed. Yet." },
     { id: "mj_kilt", n: 5, slot: "skirt", cut: "kilt", like: "mw_tennis", shop: "midwood", price: 260, color: "#C9405A", brand: "Country Club Kallah", name: "The Pleated Mini Kilt", icon: "🏴",
       line: "Leggings included. They're sewn to the idea." },
@@ -24,23 +24,23 @@ export const NEWCUTS = [
       line: "The skirt every closet on Avenue J has two of. This is the third." },
     { id: "mj_tee", n: 7, slot: "top", cut: "tee", like: "lk_blouse", shop: "midwood", price: 140, color: "#FAF7F0", brand: "Shmatta Vintage", name: "Bagel Club Tee", icon: "👕",
       line: "Members only. Everybody is a member." },
-    { id: "mj_ribtee", n: 8, slot: "top", cut: "elbow", like: "mw_turtle", shop: "midwood", price: 130, color: "#8FA98A", brand: "Shayna Studio", name: "Elbow-Sleeve Rib Top", icon: "👚",
+    { id: "mj_ribtee", n: 8, slot: "top", cut: "elbow", like: "mw_turtle", shop: "midwood", price: 130, color: "#F3C3CC", brand: "Shayna Studio", name: "Elbow-Sleeve Rib Top", icon: "👚",
       line: "Goes with everything. Said so itself." },
     { id: "mj_hoodie", n: 9, slot: "top", cut: "hoodie", like: "mw_sweater", shop: "midwood", price: 290, color: "#7E6BB0", brand: "Snooze & Sons", name: "The TIRED Hoodie", icon: "🧥",
       line: "One size: too big. That's the size." },
-    { id: "mj_blazer", n: 10, slot: "outer", cut: "blazer", shape: "cardigan", like: "lk_cardigan", shop: "midwood", price: 620, color: "#6E6259", brand: "Maison Motek", name: "Somebody's Father's Blazer", icon: "🧥",
+    { id: "mj_blazer", n: 10, slot: "outer", cut: "blazer", shape: "cardigan", like: "lk_cardigan", shop: "midwood", price: 620, color: "#9DB49B", brand: "Maison Motek", name: "Somebody's Father's Blazer", icon: "🧥",
       line: "He's asking where it went. She's asking where he got it." },
     { id: "mj_denimjacket", n: 11, slot: "outer", cut: "denimjacket", shape: "cardigan", like: "lk_cardigan", shop: "midwood", price: 420, color: "#7FA3CF", brand: "Levi Yitzchak's", name: "The Short Denim Jacket", icon: "🧥",
       line: "Stops at the waist. The sweater under it doesn't. That's the look." },
     { id: "mj_boots", n: 12, slot: "shoes", cut: "platforms", like: "lk_shoes", shop: "midwood", price: 460, color: "#26222A", brand: "Chunky & Sons", name: "Platform Boots", icon: "🥾",
       line: "Two inches taller. Can finally see over the kiddush table." },
-    { id: "mj_track", n: 13, slot: "top", cut: "tracktop", like: "mw_turtle", shop: "midwood", price: 260, color: "#2F4B8A", brand: "Schvitz Sport", name: "The Track Jacket", icon: "🧥",
+    { id: "mj_track", n: 13, slot: "top", cut: "tracktop", like: "mw_turtle", shop: "midwood", price: 260, color: "#EFA9C2", brand: "Schvitz Sport", name: "The Track Jacket", icon: "🧥",
       line: "For running. Late, mostly." },
-    { id: "mj_joggers", n: 14, slot: "skirt", cut: "joggers", like: "lk_navy", shop: "midwood", price: 230, color: "#2F4B8A", brand: "Schvitz Sport", name: "The Matching Joggers", icon: "👖",
+    { id: "mj_joggers", n: 14, slot: "skirt", cut: "joggers", like: "lk_navy", shop: "midwood", price: 230, color: "#EFA9C2", brand: "Schvitz Sport", name: "The Matching Joggers", icon: "👖",
       line: "Has never jogged. Has jogged to the bakery." },
     { id: "mj_jumpsuit", n: 15, slot: "top", cut: "jumpsuit", whole: true, like: "lk_blouse", like2: "lk_black", shop: "midwood", price: 540, color: "#B4623F", brand: "Shayna Studio", name: "The Rust Jumpsuit", icon: "🥻",
       line: "One zip and she's dressed. Two zips if there's a bathroom." },
-    { id: "mj_teedress", n: 16, slot: "top", cut: "teedress", whole: true, like: "mw_turtle", like2: "mw_satin", shop: "midwood", price: 280, color: "#3F7F78", brand: "Shmatta Vintage", name: "The T-Shirt Dress", icon: "👗",
+    { id: "mj_teedress", n: 16, slot: "top", cut: "teedress", whole: true, like: "mw_turtle", like2: "mw_satin", shop: "midwood", price: 280, color: "#B9A3E0", brand: "Shmatta Vintage", name: "The T-Shirt Dress", icon: "👗",
       line: "A T-shirt that kept going. Leggings included." },
     { id: "mj_hightops", n: 17, slot: "shoes", cut: "hightops", like: "mw_sneakers", shop: "midwood", price: 240, color: "#D9A21B", brand: "Chunky & Sons", name: "Mustard High-Tops", icon: "👟",
       line: "The color is called Mustard. It is not called Yellow. They'll correct you." },
@@ -50,6 +50,12 @@ export const NEWCUTS = [
       line: "Holds all of the hair. Has held a curtain." },
     { id: "mj_tote", n: 20, slot: "acc", cut: "tote", shape: "bigbag", like: "lk_pocketbook", shop: "midwood", price: 170, color: "#EFE4CC", brand: "Bean There", name: "The Errands Tote", icon: "🛍️",
       line: "Comes with a challah looking out of it. The challah is not for sale." },
+    { id: "mj_floral", n: 34, slot: "skirt", cut: "printmidi", like: "mw_tennis", shop: "midwood", price: 220, color: "#8FB7D9", brand: "Shayna Studio", name: "The Flower Midi", icon: "🌼",
+      line: "Forty flowers. Nobody had to water one." },
+    { id: "mj_satin", n: 35, slot: "skirt", cut: "satin", like: "mw_satin", shop: "midwood", price: 250, color: "#C5ACE3", brand: "Maison Motek", name: "Lilac Satin Skirt", icon: "💜",
+      line: "Made for a wedding. Better with sneakers." },
+    { id: "mj_sundress", n: 36, slot: "top", cut: "sundress", whole: true, like: "mw_turtle", like2: "mw_tennis", shop: "midwood", price: 360, color: "#F6D77A", brand: "Shmatta Vintage", name: "The Summer Dress", icon: "🌻",
+      line: "Worn in July. And in February, out of spite." },
 
     // ── JFK: Maison de Gelt (nobody else has these) ──
     { id: "jg_plisse", n: 21, slot: "top", cut: "plisse", whole: true, like: "jfk_silk", like2: "jfk_midi", shop: "jfk", price: 14000, color: "#D9A05B", brand: "Maison de Gelt", name: "The Liquid Pleats", icon: "✨",
@@ -92,6 +98,8 @@ export const LOOKS = {
         { id: "denim", name: "All the Denim", icon: "👖", pieces: ["mj_tee", "mj_wide", "mj_denimjacket", "mw_sneakers", "mj_claw"] },
         { id: "farm", name: "Farm to Avenue J", icon: "🌽", pieces: ["mj_ribtee", "mj_overalls", "mj_boots", "mj_tote"] },
         { id: "run", name: "Running (Errands)", icon: "🏃‍♀️", pieces: ["mj_track", "mj_joggers", "mw_sneakers", "mw_coffee"] },
+        { id: "satin", name: "Wedding, Then Bagels", icon: "💜", pieces: ["mj_ribtee", "mj_satin", "mw_sneakers", "mj_claw"] },
+        { id: "garden", name: "Somebody's Garden", icon: "🌼", pieces: ["mw_turtle", "mj_floral", "mw_flats", "mw_shades"] },
     ],
     jfk: [
         { id: "gala", name: "The Gala", icon: "🥂", pieces: ["jg_gown", "jfk_slippers"] },

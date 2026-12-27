@@ -11,6 +11,12 @@ def cut_(slot, *bare):
     return f
 
 
+PANTS = ("jeans", "widejeans", "trousers", "joggers", "overalls", "jumpsuit", "plisse", "suit")
+def soft(n, m, ao):
+    """trousers hang easy: no dark fold baked into the middle of them, in front or behind"""
+    return np.maximum(ao, [.90 * S(.60, .72, p[1]) * S(.99, .96, p[1]) * S(.13, .06, abs(p[0])) for p in m.P]) if n in PANTS else ao
+
+
 # ── legs ─────────────────────────────────────────────────────────────────────────────────────────
 def pants_w(s, sg):
     """her hips, then the thigh, then the shin; the seam between her legs stays with her hips, or it would gape in a stride"""
@@ -19,15 +25,15 @@ def pants_w(s, sg):
     return f
 
 
-HIP = [(.972, .0, .146, .125, 0), (.925, .0, .157, .137, 0), (.880, .0, .175, .154, -.002), (.835, .010, .178, .164, -.002), (.790, .046, .147, .158, -.002), (.750, .078, .114, .145, -.002), (.715, .092, .100, .130, -.002)]          # (height, how far out its middle is, half width, half depth, its middle front to back)
+HIP = [(.972, .0, .146, .125, 0), (.925, .0, .157, .137, 0), (.880, .0, .177, .158, -.002), (.835, .010, .182, .164, -.002), (.790, .046, .151, .163, -.002), (.750, .076, .121, .156, -.002), (.715, .088, .110, .149, -.002)]          # (height, how far out its middle is, half width, half depth, its middle front to back)
 
 
 def pants(m, K, cell, slot=SKIRT, n=18, rows=17, gloss=0.0, fuzz=0.0, shape=None, tint="#ffffff", closed=True, v=(0, 1), bits=True, top=None, pal=None, kind=CLOTH):
     """K: HIP, then on down each leg. Both legs in one: above the crotch each side is half of her, cut off at the middle"""
-    ys = [y for y in np.linspace(K[0][0], K[-1][0], m.rows(rows) + 1)]; ys = np.array(sorted({K[0][0], K[-1][0], *[y for y in ys if min(abs(y - .90), abs(y - .52), abs(y - .44)) > .012], .90, .52, .44, *([.745] if m.q > .5 else [])} - ({K[0][0]} if 0 else set()), reverse=True)); c = m.cols(n); th = np.linspace(-PI, PI, c + 1); R = curve(K, ys); was = m.bit; ends = []; y0, y1 = ys[0], ys[-1]
+    ys = [y for y in np.linspace(K[0][0], K[-1][0], m.rows(rows) + 1)]; ys = np.array(sorted({K[0][0], K[-1][0], *[y for y in ys if min(abs(y - .90), abs(y - .52), abs(y - .44), abs(y - .745)) > .014], .90, .52, .44, *([.745] if m.q > .5 else [])} - ({K[0][0]} if 0 else set()), reverse=True)); c = m.cols(n); th = np.linspace(-PI, PI, c + 1); R = curve(K, ys); was = m.bit; ends = []; y0, y1 = ys[0], ys[-1]
     for s, sg in SIDES:
         P0 = np.zeros((len(ys), c + 1, 3))
-        for i, y in enumerate(ys): cx, rx, rz, cz = R[i]; g = np.array([shape(a * sg, y, (y0 - y) / (y0 - y1)) for a in th]) if shape else 0; P0[i] = np.stack([sg * cx + (rx + g) * np.sin(th), np.full(c + 1, y), cz + (rz + g) * np.cos(th)], 1); k = S(.735, .80, y); inn = sg * np.sin(th) < 0; P0[i, inn, 2] = cz + rz * np.sign(np.cos(th[inn])) * (np.abs(np.cos(th[inn])) * (1 - k) + k)          # (one flat front and one easy seat, no crease between the two halves)
+        for i, y in enumerate(ys): cx, rx, rz, cz = R[i]; g = np.array([shape(a * sg, y, (y0 - y) / (y0 - y1)) for a in th]) if shape else 0; P0[i] = np.stack([sg * cx + (rx + g) * np.sin(th), np.full(c + 1, y), cz + (rz + g) * np.cos(th)], 1); k = S(.640, .800, y); inn = sg * np.sin(th) < 0; P0[i, inn, 2] = cz + rz * np.sign(np.cos(th[inn])) * (np.abs(np.cos(th[inn])) * (1 - k) + k)          # (one flat front and one easy seat, no crease between the two halves)
         di = np.gradient(P0, axis=0); dj = np.zeros_like(P0); dj[:, 1:-1] = P0[:, 2:] - P0[:, :-2]; dj[:, 0] = dj[:, -1] = P0[:, 1] - P0[:, -2]; N = np.cross(di, dj); N /= np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-9); P = P0.copy(); P[..., 0] = np.where(sg * P[..., 0] < 0, 0, P[..., 0])
         cut = lambda i, j: None if ys[i + 1] > .80 and max(abs(P[a, b, 0]) for a in (i, i + 1) for b in (j, j + 1)) < 1e-9 else ("skirthip" if ys[i + 1] >= .90 - 1e-6 else "thigh" if ys[i + 1] >= .52 - 1e-6 else "shin") if bits else m.bit
         w = pants_w(s, sg); m.sheet(P, lambda i, j: (abs(th[j]) / PI, v[0] + (v[1] - v[0]) * (y0 - ys[i]) / (y0 - y1)), w, cell, slot, gloss=gloss, fuzz=fuzz, cut=cut, N=N, tint=tint, kind=kind); m.bit = "shin" if bits else was; ends.append(P)
@@ -52,12 +58,12 @@ def fly(m, y=.956, r=(.147, .125), tint=GOLD, kind=METAL):
 
 @cut_("skirt", "legs")
 def jeans(m):          # straight, high in the waist, a turned-up hem
-    K = leg((.60, .096, .092, .104, -.002), (.44, .097, .079, .087, .0), (.25, .097, .074, .081, -.004), (.100, .096, .072, .079, -.006)); pants(m, K, "denim"); waistband(m, .976, .934, r=(.147, .126), cell="denim", tint="#eef0f6"); loops(m); fly(m); m.bit = "shin"
+    K = leg((.60, .097, .096, .118, -.002), (.44, .097, .079, .087, .0), (.25, .097, .074, .081, -.004), (.100, .096, .072, .079, -.006)); pants(m, K, "denim"); waistband(m, .976, .934, r=(.147, .126), cell="denim", tint="#eef0f6"); loops(m); fly(m); m.bit = "shin"
     for s, sg in SIDES: m.ring([(.150, .070, .077, -.005), (.149, .0755, .0825, -.005), (.090, .0755, .0825, -.006), (.089, .062, .069, -.006)], 16, "denim", SKIRT, leg_w(s), ys=[0] * 4, x0=sg * .095, v=(.55, .72), tint=(1, 1, 1), half=False, u=(.70, .95))
     m.bit = "all"
 
 
-WIDE = leg((.60, .104, .102, .112, -.002), (.44, .112, .108, .118, .0), (.25, .119, .118, .129, .004), (.040, .124, .130, .142, .010))
+WIDE = leg((.60, .106, .102, .120, -.002), (.44, .117, .107, .120, .0), (.25, .127, .113, .128, .004), (.040, .135, .121, .140, .010))          # (their insides a little apart: in a run they don't go through each other)
 
 
 @cut_("skirt", "legs")
@@ -84,7 +90,7 @@ KILT = [(.952, .146, .125, 0), (.915, .157, .136, 0), (.86, .183, .160, 0), (.76
 
 @cut_("skirt")
 def kilt(m):          # a plaid kilt: knife pleats behind and at the sides, a flat apron in front, two little buckles
-    per = 11; f = pleats(per, .003, .022); pl = (lambda a, y, t: f(a, y, t) * S(.55, .75, abs(a))) if m.q > .7 else None; th = pleat_th(m, per); fold = lambda i, j: (1 - .42 * S(.55, .75, abs(th[j])) * (abs(th[j]) / PI * per % 1 < .02),) * 3; skirt_body(m, KILT, "plaid", inner=("tights", TIGHTS), n=26, rows=6, th=th, shape=pl, **({"tint": fold} if m.q > .7 else {})); waistband(m, tint="#d8d4dc"); sh = Shell(KILT)
+    per = 11; f = pleats(per, .003, .022); pl = (lambda a, y, t: f(a, y, t) * S(.55, .75, abs(a))) if m.q > .7 else None; th = pleat_th(m, per); fold = lambda i, j: (1 - .42 * S(.55, .75, abs(th[j])) * (abs(th[j]) / PI * per % 1 < .02),) * 3; skirt_body(m, KILT, "plaid", inner=("plain", SKIRT), n=26, rows=6, th=th, shape=pl, **({"tint": fold} if m.q > .7 else {})); waistband(m, tint="#d8d4dc"); sh = Shell(KILT)
     if m.q > .5:
         for y in (.925, .885): m.bit = "skirthip"; o, F = frame(sh, -.80, y, .010); m.box(o, (.075, .014, .008), F, "leather", NONE, hip_w, bevel=.002, tint="#2b2329", gloss=.5); m.box(o + F[2] * .005, (.020, .022, .005), F, "shine", NONE, hip_w, bevel=.002, tint=GOLD, kind=METAL)
         m.bit = "skirttop"; m.sheet([[sh.at(-.62 + e, y, o) for e, o in ((-.020, -.003), (-.014, .006), (.0, .007), (.03, -.002))] for y in np.linspace(.93, .486, 6)], lambda i, j: (.3 + .02 * j, i / 5), cloth_w, "plaid", SKIRT, tint="#e6e2ea")
@@ -93,7 +99,7 @@ def kilt(m):          # a plaid kilt: knife pleats behind and at the sides, a fl
 
 @cut_("skirt")
 def denimskirt(m):          # five pockets, a straight cut, just over the knee, a frayed hem
-    K = [(.956, .146, .125, 0), (.92, .157, .136, 0), (.86, .181, .158, 0), (.76, .199, .178, 0), (.60, .213, .196, 0), (.425, .228, .212, 0)]; skirt_body(m, K, "denim", n=26, rows=8, v=(0, .92), inner=("tights", TIGHTS)); waistband(m, .976, .934, r=(.147, .126), cell="denim", tint="#eef0f6"); loops(m); fly(m); sh = Shell(K)
+    K = [(.956, .146, .125, 0), (.92, .157, .136, 0), (.86, .181, .158, 0), (.76, .199, .178, 0), (.60, .213, .196, 0), (.425, .228, .212, 0)]; skirt_body(m, K, "denim", n=26, rows=8, v=(0, .92), inner=("plain", SKIRT)); waistband(m, .976, .934, r=(.147, .126), cell="denim", tint="#eef0f6"); loops(m); fly(m); sh = Shell(K)
     if m.q > .5:
         m.bit = "skirttop"; m.sheet([[sh.at(e, y, o) for e, o in ((-.040, -.002), (-.032, .004), (.032, .004), (.040, -.002))] for y in np.linspace(.932, .43, 7)], lambda i, j: (.62, i / 6), cloth_w, "denim", SKIRT, tint="#e8eaf0", cut=lambda i, j: "skirthip" if i == 0 else "skirttop")
         for y in (.86, .775, .690, .605, .520): m.button(sh, 0, y, .0085, .0045, NONE, "#d8b06a", w=cloth_w, kind=METAL)
@@ -157,6 +163,7 @@ def hoodie(m):          # thick and big: dropped shoulders, a pouch, two strings
     P = [[(( .076 + d + .030 * f(a)) * math.sin(a), 1.378 - .040 * (1 - f(a)) ** 2 + y + .012 * f(a), -.006 + (.070 + d) * math.cos(a) - (.050 + d * .5) * f(a) ** 2) for a in th] for y, d in ((-.020, -.010), (.016, -.004), (.030, .010), (.022, .028), (-.006, .040), (-.034, .034), (-.044, .014))]; w = lambda p: band(p[1], [(1.43, "Neck"), (1.33, "Chest")]); m.sheet(P, lambda i, j: (abs(th[j]) / PI, .1 + .1 * i), w, "cotton", TOP, wrap=True, fuzz=.35)
     if m.q > .5:
         B = [[sh.at(PI + e * wd, y, o * (1 - .75 * abs(e) ** 2.2)) for e in np.linspace(-1, 1, 8)] for y, wd, o in ((1.368, .70, .030), (1.345, .95, .050), (1.300, .92, .062), (1.245, .80, .052), (1.200, .55, .030), (1.180, .30, .002))]; m.sheet(B, lambda i, j: (.1 + .1 * j, .1 + .12 * i), on("Chest"), "cotton", TOP, fuzz=.35, tint="#f0ecee")
+        m.bit = "strings"
         for sg in (1, -1): m.tube([sh.at(sg * (.17 + .02 * i), y, .012 if i else .030) for i, y in enumerate((1.342, 1.300, 1.245, 1.190 + .012 * sg))], [(.0042, .0042)] * 4, 5, "plain", NONE, torso_w, tint="#f7f3ea"); m.ball(sh.at(sg * .23, 1.186 + .012 * sg, .012), (.006, .011, .006), 6, 3, "shine", NONE, torso_w, tint=STEEL, kind=METAL)
         m.bit = "belly"; E = [(1.040, .42), (1.034, .45), (.985, .62), (.930, .80), (.888, .82)]; m.sheet([[sh.at(x * a, y, -.003 if abs(x) == 1 or i == 0 else .011) for x in (-1, -.97, -.5, 0, .5, .97, 1)] for i, (y, a) in enumerate(E)], lambda i, j: (.1 + .1 * j, .3 + .1 * i), torso_w, "cotton", TOP, fuzz=.35, tint="#f4f0f2")
     printed(m, sh, "print2", 1.225, 1.065, .58, off=.005); m.bit = "all"
@@ -199,17 +206,17 @@ def overalls(m):          # wide denim legs, a bib with a pocket, straps with br
 
 
 def _bib(m, G):          # their front, in the size of what is under it (wardrobe.js: `bib` over a blouse, `bibT` over a T-shirt or something thick)
-    U = [(y, a + G, b + G, c) for y, a, b, c in [(1.377, .062, .059, -.006), (1.354, .096, .073, -.006), (1.322, .150, .090, -.005), (1.282, .182, .106, -.003), (1.208, .182, .126, .004), (1.128, .166, .142, .012), (1.044, .158, .136, .006), (.975, .155, .134, 0), (.925, .160 - G * .7, .140 - G * .7, 0)]]; sh = Shell(U)
-    Y = np.append(np.linspace(1.010, .925, m.rows(3) + 1), .922); m.ring([(y, *(curve(U, y) + [o, o, 0])) for y, o in [(1.012, -.012)] + [(y, .003) for y in Y[:-1]] + [(Y[-1], -.014)]], 24, "denim", SKIRT, torso_w, ys=[0] * (len(Y) + 1), v=(.55, .75), tint="#eef0f6")
+    U = [(y, a + G, b + G, c) for y, a, b, c in [(1.377, .062, .059, -.006), (1.354, .096, .073, -.006), (1.322, .150, .090, -.005), (1.282, .182, .106, -.003), (1.208, .182, .126, .004), (1.128, .166, .142, .012), (1.044, .154, .133, .006), (.985, .158 - G * .5, .139 - G * .5, 0), (.930, .159 - G, .139 - G, 0), (.880, .178 - G, .159 - G, -.002)]]; sh = Shell(U)          # (down into the hips of the trousers: bib, waist and legs are one thing)
+    Y = np.append(np.linspace(1.030, .882, m.rows(5) + 1), .880); m.ring([(y, *(curve(U, y) + [o, o, 0])) for y, o in [(1.032, -.012)] + [(y, .003 - .0025 * S(.93, .882, y)) for y in Y[:-1]] + [(Y[-1], -.012)]], 24, "denim", SKIRT, torso_w, ys=[0] * (len(Y) + 1), v=(.62, .78))
     Y = np.linspace(1.208, .985, m.rows(6) + 1); wd = lambda y: .72 + .25 * S(1.12, 1.0, y); X = (-1, -.97, -.6, -.2, .2, .6, .97, 1); m.sheet([[sh.at(x * wd(y), y, -.004 if abs(x) == 1 else .005) for x in X] for y in [1.2085] + list(Y)], lambda i, j: (.58 + .3 * abs(X[j]), .3 + .4 * i / len(Y)), torso_w, "denim", SKIRT)
     if m.q > .5: m.sheet([[sh.at(x * .36, y, -.002 if abs(x) == 1 else .010) for x in (-1, -.95, 0, .95, 1)] for y in (1.168, 1.166, 1.10, 1.070, 1.068)], lambda i, j: (.70 + .1 * abs(j - 2) / 2, .11 + .025 * i), torso_w, "denim", SKIRT, tint="#eceef4")
     for sg in (1, -1):
-        lay(m, sh, [(sg * .56, 1.190), (sg * .62, 1.265), (sg * .80, 1.318), (sg * 1.40, 1.350), (sg * 2.15, 1.338), (sg * 2.65, 1.26), (sg * 2.85, 1.13), (sg * 2.90, 1.00)], .0165, .007, "denim", SKIRT, tint="#eef0f6", n=14)
+        lay(m, sh, [(sg * .56, 1.190), (sg * .62, 1.265), (sg * .80, 1.318), (sg * 1.40, 1.350), (sg * 2.15, 1.338), (sg * 2.65, 1.26), (sg * 2.84, 1.13), (sg * 2.88, 1.015)], .0165, .007, "denim", SKIRT, tint="#eef0f6", n=14)
         if m.q > .5: o, F = frame(sh, sg * .56, 1.190, .010); m.box(o, (.036, .030, .008), F, "shine", NONE, torso_w, bevel=.003, tint=GOLD, kind=METAL); m.button(sh, sg * .56, 1.166, .009, .008, NONE, GOLD, kind=METAL)
 @cut_("outer", "skirt")
 def bib(m): _bib(m, .006)
 @cut_("outer", "skirt")
-def bibT(m): _bib(m, .026)
+def bibT(m): _bib(m, .015)
 
 
 # ── boots ────────────────────────────────────────────────────────────────────────────────────────
@@ -292,8 +299,8 @@ def jumpsuit(m):          # a mechanic's, but make it lunch: a pointed collar, a
 
 @cut_("top", "skirt", "legs")
 def teedress(m):          # one very long T-shirt, to the knee, a pocket, a stripe round the hem
-    K = [(1.377, .056, .053, -.006), (1.354, .092, .069, -.006), (1.322, .146, .086, -.005), (1.282, .183, .105, -.003), (1.208, .185, .127, .004), (1.128, .174, .147, .010), (1.044, .172, .148, .005), (.967, .178, .155, .002), (.90, .188, .166, 0), (.862, .193, .172, 0)]; top_body(m, K, "cotton", rows=9); sh = Shell(K); short(m, "cotton", TEE); skin_arms(m, .115); crew(m, cell="rib")
-    B = [(.866, .1925, .1715, 0), (.76, .206, .188, 0), (.60, .222, .206, 0), (.436, .236, .220, 0)]; skirt_body(m, B, "cotton", n=26, rows=6, slot=TOP, inner=("tights", TIGHTS), shape=lambda a, y, t: .006 * S(.2, 1, t) * math.cos(8 * a)); m.bit = "skirttop"
+    K = [(1.377, .056, .053, -.006), (1.354, .092, .069, -.006), (1.322, .146, .086, -.005), (1.282, .183, .105, -.003), (1.208, .185, .127, .004), (1.128, .174, .147, .010), (1.044, .172, .148, .005), (.967, .178, .155, .002), (.90, .188, .166, 0), (.862, .193, .172, 0)]; top_body(m, K, "cotton", rows=9, v=(0, .5)); sh = Shell(K); short(m, "cotton", TEE); skin_arms(m, .115); crew(m, cell="rib")
+    B = [(.866, .1925, .1715, 0), (.76, .206, .188, 0), (.60, .222, .206, 0), (.436, .236, .220, 0)]; skirt_body(m, B, "cotton", n=26, rows=6, slot=TOP, inner=("plain", TOP), shape=lambda a, y, t: .006 * S(.2, 1, t) * math.cos(8 * a)); m.bit = "skirttop"
     for y in (.500, .478): m.ring([(y, *(curve(B, y) + [.006, .006, 0])), (y - .011, *(curve(B, y - .011) + [.006, .006, 0]))], 26, "plain", NONE, cloth_w, ys=[y, y - .011], tint="#f7f3ea")
     if m.q > .5: m.bit = "belly"; m.sheet([[sh.at(.62 + x * .20, y, -.003 if abs(x) == 1 else .005) for x in (-1, -.95, 0, .95, 1)] for y in (1.215, 1.213, 1.15, 1.125, 1.122)], lambda i, j: (.1 + .1 * j, .2 + .1 * i), torso_w, "cotton", TOP, tint="#ece8ea")
     tidy(m); m.bit = "all"
@@ -303,7 +310,7 @@ def teedress(m):          # one very long T-shirt, to the knee, a pocket, a stri
 def _ballcap(m, B):          # six panels, a curved brim, a J
     pt, (rx, rz) = brimline(B); K = [(.146, -rx), (.143, -.125), (.126, -.058), (.094, -.016), (.050, .005), (.004, .010), (.000, .002)]; K = K if m.q > .5 else [K[0], K[2], K[4], K[5]]
     turns(m, 26, lambda a, y, d, l: pt(a, y, d, l) if d > -rx * .99 else np.array([0, pole(pt, y) + .008, (pt(0, y)[2] + pt(PI, y)[2]) / 2]), K, "cotton", ACC); th = np.linspace(-.98, .98, m.cols(16) + 1); f = lambda a: max(0, math.cos(a / .98 * PI / 2)) ** .5
-    P = [[pt(a, .012, .004 + .120 * t * f(a)) + [0, -.030 * t * f(a) - .070 * t * (a / .98) ** 2, 0] for a in th] for t in ((0, .35, .7, .96, 1) if m.q > .5 else (0, 1))]; m.sheet(P, lambda i, j: (.1 + .8 * j / len(th), .10 + .15 * i / (len(P) - 1)), on("Head"), "cotton", ACC, two=True, tint="#e8e4e6")
+    P = [[pt(a, .012, .004 + .120 * t * f(a)) + [0, -.030 * t * f(a) - .070 * t * (a / .98) ** 2 * f(a), 0] for a in th] for t in ((0, .35, .7, .96, 1) if m.q > .5 else (0, 1))]; m.sheet(P, lambda i, j: (.1 + .8 * j / len(th), .10 + .15 * i / (len(P) - 1)), on("Head"), "cotton", ACC, two=True, tint="#e8e4e6")
     if m.q > .5:
         o = pt(0, .066, .003); n = np.array([0, .22, 1.]); n /= np.linalg.norm(n); X = np.array([1., 0, 0]); Y = np.cross(n, X); m.tube([o + X * x * 1.15 + Y * y * 1.15 + n * .005 for x, y in ((-.010, .026), (.020, .026), (.010, .026), (.010, -.012), (.002, -.023), (-.010, -.022), (-.017, -.012))], [(.0052, .0052)] * 7, 6, "plain", NONE, on("Head"), front=n, tint="#f7f3ea"); m.ball([0, pole(pt, .146) + .010, (pt(0, .146)[2] + pt(PI, .146)[2]) / 2], (.010, .006, .010), 7, 3, "cotton", ACC, on("Head"))
 
@@ -445,3 +452,15 @@ def shawl(m):          # the plain long wrap that hangs on a hook by the door fo
     closing(m, [(y, a - .004, b - .004, c) for y, a, b, c in K[-3:]], ((.337, .070), (.352, .14), (.358, 9)), torso_w, "#6d7a90")          # (it needs no petti)
     w = lambda p: band(p[1], [(1.42, "Neck"), (1.35, "Chest")]) if p[1] > 1.13 else torso_w(p); n = m.cols(20); th = np.linspace(-PI, PI, n + 1); m.tube([(.122 * math.sin(a), 1.360 - .026 * math.cos(a), -.004 + .110 * math.cos(a)) for a in th], [(.034, .024)] * (n + 1), 9, "crepe", OUTER, w, front=(0, 1, 0), fuzz=.5, tint="#eef1f6")
     for sg in (1, -1): Y = [y for y in [1.335, 1.27] + ys_of(m, K, 15, 1.24) if y > .93]; m.sheet([[sh.at(sg * (.34 + e * .30), y, .010 + .008 * math.cos(e * 5)) for e in (-1, -.5, 0, .5, 1)] for y in Y], lambda i, j: (.1 + .2 * j, i / len(Y)), torso_w, "crepe", OUTER, fuzz=.5, two=True, tint="#eef1f6", flip=sg < 0)
+
+
+@cut_("skirt")
+def printmidi(m):          # flowers all over, loose folds, well below the knee
+    K = [(.952, .145, .124, 0), (.91, .160, .139, 0), (.84, .186, .163, 0), (.72, .206, .187, 0), (.56, .232, .214, 0), (.40, .262, .243, 0), (.235, .296, .276, 0)]; skirt_body(m, K, "floral", n=40, rows=9, shape=lambda a, y, t: .016 * S(.15, 1, t) * math.cos(9 * a + math.sin(2 * t))); waistband(m)
+
+
+@cut_("top", "skirt")
+def sundress(m):          # a summer dress: short full sleeves, a square of buttons, a tied waist, flowers to the middle of her shins
+    K = TORSO[:6] + [(1.044, .142, .122, .006), (.985, .150, .129, .002), (.955, .152, .131, 0)]; top_body(m, K, "floral", rows=10); sh = Shell(K); short(m, "floral", [(-.052, .014, .014), (-.044, .044, .044), (-.014, .074, .072), (.030, .086, .084), (.085, .084, .083), (.128, .066, .068), (.140, .058, .060)], rows=8, v=(0, .4)); skin_arms(m, .110); crew(m, cell="cotton")
+    if m.q > .5: m.bit = "bib"; [m.button(sh, 0, y, .0075, .003, NONE, CREAM) for y in (1.31, 1.265, 1.22, 1.175)]
+    B = [(.960, .151, .130, 0), (.92, .164, .143, 0), (.86, .190, .168, 0), (.74, .212, .192, 0), (.58, .238, .220, 0), (.42, .264, .246, 0), (.250, .292, .274, 0)]; skirt_body(m, B, "floral", n=40, rows=9, slot=TOP, shape=lambda a, y, t: .016 * S(.10, 1, t) * math.cos(10 * a)); m.bit = "belt"; m.ring([(.985, .140, .119, 0), (.984, .155, .134, 0), (.940, .159, .138, 0), (.939, .142, .120, 0)], 24, "cotton", TOP, hip_w, ys=[0] * 4, tint="#d9d2d8"); tidy(m); m.bit = "all"

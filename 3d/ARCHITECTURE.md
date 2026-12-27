@@ -2964,7 +2964,7 @@ buy not yet confirmed (`S.pending`) finishes at the next launch, `/wear/mine` re
 twice). Needs an account with a username; offline / the relay down → "come back when you're online", the rest of the shop works.
 Every number + line: `data.js`. Test `clothes`.
 **The new cuts (ci/outfits; the owner, 2026-12-27: "more modern outfits for Lulu … less tsnius could be fine in Midwood and more unique in JFK while Lakewood remains more modest"):**
-32 pieces that are new SHAPES, in `clothes/newcuts.js` (the line that holds is written at its top: trousers, short sleeves, a skirt at the knee; never anything bare above the knee, a midriff, a
+35 pieces that are new SHAPES, in `clothes/newcuts.js` (the line that holds is written at its top: trousers, short sleeves, a skirt at the knee; never anything bare above the knee, a midriff, a
 low neck, anything sheer or tight). A piece names its shape (`cut`); the shapes are `3d/blender/lulu/modern.py` (one function each, `python3 3d/blender/lulu/pieces.py --only jeans,tee`; `pip install bpy`),
 their cloths four cells of the one picture (denim, plaid, sequins, two prints). `lulu/wardrobe.js › CUT` says what goes with each: `trousers` (legs of their own, no `legs`, no lap and no hem rule in
 `cloth.js`) · `knee` (`leggings` always, black if her tights are the color of skin; seated the skirt lies round her thighs: `cloth.js`, `kn2`) · `whole` (neck to hem in one piece, in the TOP slot: what is in the skirt's
@@ -2979,6 +2979,7 @@ older piece, and a later version's number falls back the same way here. A new pi
 **The shop with this many pieces:** chips over a rack (`card.js › filters`, a tile's `kinds`, L1 / R1; `clothes/kinds.js` reads the kind off the piece), the new ones first, whole outfits (`LOOKS`, at the mannequin and from any piece in
 one): tried on together, bought together for what she doesn't own yet, all of it or none.
 Tests `outfits` (the list, the wire, every piece on both Lulus in 20 poses from 13 sides, painted: `OUTFIT_PICS=<dir>`, `OUTFIT_ONLY='[{…}]'`), `outfitsshop`, `outfitsmp`, `outfitsfriends`, `outfitswrap`. Look: `scripts/lulu/lookbook.js` (a shop's contact sheet: `docs/qa/outfits-*.jpg`).
+**When she sits in a short skirt** (`cloth.js`, `CUT.knee` = the height of its hem): the whole skirt turns with her thighs: on top to the front of her knees, underneath up to the backs of them, so there is no lap apron and no open mouth. **Layers** (`wardrobe.js` words, `doll.js` moves the points once, when she's put together): `slimtop` a thick top under a jacket, `slimmer` under a cardigan, `tuckin` the hips of trousers under a sweater's hem, `legin` / `flarein` inside a long coat. Every coat over a print, and hats and earrings on the three hairstyles: `3d/docs/qa/outfits-hair.jpg`, `scripts/lulu/stage.js`.
 
 **Arcade (arcade, ci/arcade — roadmap 70):** 🕹️ Dovid & Bubbe's — a walk-in arcade on Avenue M (Midwood, south side, across from
 the lanes). **Where:** the papered COMING SOON front of `avem` nearest town-local (104, −74) — `storefronts/data.js › ARCADE` keeps

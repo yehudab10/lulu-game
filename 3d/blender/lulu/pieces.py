@@ -135,7 +135,7 @@ def skirt_body(m, keys, cell, n=28, rows=8, shape=None, gloss=0, fuzz=0, th=None
     was = m.bit; m.bit = bit; ys = np.linspace(keys[0][0], keys[-1][0], m.rows(rows) + 1)
     if keys[-1][0] < .385: ys[np.abs(ys - .397).argmin()] = .397
     P = m.ring(keys, n, cell, slot, w, ys=ys, shape=shape, gloss=gloss, fuzz=fuzz, th=th, cut=lambda i, j: bit if ys[i] < .40 else bit + "hip" if ys[i] > .90 else bit + "top", **k); hem = P[-1]; y1 = keys[-1][0]; c = np.array([0, 0, 0.])
-    U, iw = inside(P, ys, w, ((y1, 0), (y1 + .060, .034), (y1 + .105, .115), (y1 + .115, 9))); m.sheet(U, lambda i, j: (abs(j / (len(hem) - 1) * 2 - 1), .95 - .1 * i), iw, *(inner or (cell, slot)), wrap=True, flip=False, tint="#d8d4d8" if inner else "#a8a0a8", gloss=0, fuzz=0, kind=CLOTH); m.bit = was; return P
+    U, iw = inside(P, ys, w, ((y1, 0), (y1 + .060, .034), (y1 + .105, .115), (y1 + .115, 9))); m.sheet(U, lambda i, j: (abs(j / (len(hem) - 1) * 2 - 1), .95 - .1 * i), iw, *(inner or (cell, slot)), wrap=True, flip=False, tint="#8c868e" if inner else "#a8a0a8", gloss=0, fuzz=0, kind=CLOTH); m.bit = was; return P
 
 
 def hip_w(p): return {"Hips": 1}          # (a waistband goes with the skirt, not with her back)
@@ -685,7 +685,7 @@ def build(name, q): m = Piece(q); SHAPES[name](m); return m
 STOOD = {}
 def _stand(s): STOOD.update(s)
 def one(n):
-    L = [build(n, q) for q in (1.0, .6, .38)]; sl = SLOT.get(n, "acc"); over = [v for k, v in STOOD.items() if k != sl and not (sl == "outer" and k == "top") and not (n == "robe" and k in ("skirt", "legs")) and k not in uniforms.BARE.get(n, modern.BARE.get(n, ()))]; aos = [occlusion(m, over, rays=48 if i == 0 else 32) for i, m in enumerate(L)]; b = write(os.path.join(OUT, n + ".bin"), n, L[1:], aos[1:]) + write(os.path.join(OUT, n + ".near.bin"), n, L[:1], aos[:1]); return "%-11s %5d %5d %5d tris  %4d KB" % (n, *(len(m.I) for m in L), b // 1024), b
+    L = [build(n, q) for q in (1.0, .6, .38)]; sl = SLOT.get(n, "acc"); over = [v for k, v in STOOD.items() if k != sl and not (sl == "outer" and k == "top") and not (n == "robe" and k in ("skirt", "legs")) and k not in uniforms.BARE.get(n, modern.BARE.get(n, ()))]; aos = [modern.soft(n, m, occlusion(m, over, rays=48 if i == 0 else 32)) for i, m in enumerate(L)]; b = write(os.path.join(OUT, n + ".bin"), n, L[1:], aos[1:]) + write(os.path.join(OUT, n + ".near.bin"), n, L[:1], aos[:1]); return "%-11s %5d %5d %5d tris  %4d KB" % (n, *(len(m.I) for m in L), b // 1024), b
 
 
 def main():
