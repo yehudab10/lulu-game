@@ -1,0 +1,52 @@
+# The kit: how to make a person, a house, a light
+
+Why it looks like this: [DIRECTION.md](DIRECTION.md). What it costs and what is still poor: [STATE.md](STATE.md). See it: `stand.html` (one person, `?who=oro&at=face|bust|full|hand&mood=hiding&m=dusk`), `cast.html` (all), `corner.html` (walk, go in, sit down; `?tier=low|medium|high`). They run from any static server at the repository's root.
+
+**Once:** `python3 -m venv v && v/bin/pip install bpy numpy scipy scikit-image pillow`. Everything is made by the scripts in `3d/blender/story/`; no outside picture. **One outside thing: the heads start from MakeHuman's base mesh and shape targets, CC0** (`3d/blender/story/base/CREDITS.md`; get them once with `git clone --depth 1 https://github.com/makehumancommunity/makehuman`, set `MH_DATA=…/makehuman/makehuman/data`). `STORY_CACHE` keeps draped cloth between runs.
+
+## A person (a minute)
+A person is a row in `make.py › PEOPLE`:
+```python
+oro=dict(body=dict(tall=163.),                                  # body.py › WOMAN: tall, shoulder, chest, waist, hips, belly, limb … cm or factors
+         face=dict(jawW=3.85, fat=1.04, brow=.18, lipU=1.2),    # head.py › BASE: forty numbers in cm. age, beard, moust, hair, hairline, hollow
+         look=dict(tone="olive", hair="#3b281c", iris="#6a4526", tired=.6, ears=0),     # face_paint.py: tone olive fair dark weather · blush contour grey brows
+         tints=dict(main=…, second=…, linen=…, leather=…, hair=…),                      # cloth colors; can be changed while it runs
+         clothes=dict(skirt={}, bodice={}, collar={}, sleeve={}, belt={}, veil={}))     # wear.py: also leg apron cap cloak hair. {} = as cut; hem=46 = a man's coat; slot="linen"
+```
+`v/bin/python make.py head:oro film /tmp/x` = the head alone in 10 s, to look at the face first. `v/bin/python make.py oro` = the person: `oro.person` (close, 13,000 to 17,000 triangles), `oro_m` (a phone, 6,600 to 8,700), `oro_s` (far, 3,000 to 4,000) and one pair of pictures for all three. `./cast.sh v/bin/python <out>` = everybody. Then `crowd.py <people> <people>` = the crowd's figures, from the far bodies (8 s). What goes over the clothes (shawl, cloak) is `over.py`: it falls over hanging arms.
+**A face on the measured base** (all nine have it; `face=` with `head.py` is the old way and only a fallback): one line, `on("vellida", 21.6, dict(…look…), sex=0, age=70, weight=.5, mix=(.7, .15, .15), parts={"head/head-age-incr": .7})`. Age in years, H = chin to crown in cm, `parts` = any of MakeHuman's targets; `look` also takes `years` (folds, spots), `scalp` + `hairline`, `lipU` / `lipL`, `browDY`.
+**Hands** come from the same base (`mhand.py`), 760 triangles close, 420 on a phone; `fine=` for a shot from a foot away (`orohand`). **They hold something or somebody.** Empty hands in the air undo any face.
+**Look at a new face from the front, three quarters and the side before anything else.** Change bone (jaw, cheek, brow) before you change the nose; stay within ±8 % of `BASE`. Nobody's nose, brow or skin is a sign of anything.
+
+## In the game
+```js
+const L = await makeLook(renderer, { tier, base });  await L.place("shop/shop");  const oro = await L.person("oro", { gait: "plain" });      // plain man old child heavy tired
+oro.go(x, z, { speed: 1.1, face: 0 });  oro.sitOn(.455);  oro.kneel = 1;  oro.lookAt = mose;  oro.feel({ hiding: .7, tired: .4 });  oro.say("I heard.");
+oro.arm("L", "reach", { to: () => luna.palm("R") });  oro.hold("R", things.make("candil"), { level: true });        // things: cloth shoe hammer awl candil jug basket bundle spindle wax
+oro.touch("L", luna, "head");                                 // shoulderL shoulderR head cheek back: it stays there while both move
+L.blur = 1; L.post.u.focus.value.set(metres, depth, 1);   L.frame(dt);   L.dispose();
+```
+```js
+const cloaked = await L.person("orocloak");  cloaked.shut(true);                     // the cloak has no pin: open, or held at the breast by her right hand; shut(false) lets go
+const c = await L.crowd({ max: 40 });  c.add("wife", { x, z, tints: { main: "#5d6b7c" } }).walk([[x, z], [x, z]], { speed: 1.1, loop: true });   // wife cloak old man villager clerk girl maid
+c.add("cloak", { x, z, patch: true });  figure.stand({ face });  figure.gone();      // colors come by themselves (what was cheap to dye); six metres away or more
+```
+Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing happy lying grief angry stubborn shut asking. The head tilts and nods with them. .5 to .9 across a room, .3 to .6 close up. The mouth does the least: look at lids, cheeks and the inner ends of the brows first. In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
+
+## The way in, close up
+`wayin.js` (see `wayin.html`: click = turn, hold H = the hand flat; wayin.jpg). Made by `wayin.py <out>`.
+```js
+const w = await makeWayIn(renderer, { tier, base });  await w.warm();  w.on = (what, how) => …;     // "tk" (how loud 0…1) "falls" "lies" "runs" "there"
+w.spin();  w.nudge();  w.frame(dt);  w.down();  w.lift();  w.at(turns, deep);  w.dispose();       // w.turns, w.deep 0 (flowers) … 1 (wood, lamplight), w.state
+```
+Turns run 2.8, 4.3, 6.1, 8.3 s whatever she does; the fifth goes on until `down()`. The sleeve, the skin's light and the table change with `deep`, by themselves. No sound in here: hang yours on `on`.
+
+## A house (two minutes)
+`shop.py` is the example. `S = world.Set(seed)`; `S.box(center, size, tile, color, turn=, rough=)`, `cyl`, `lathe` (anything turned), `tiles` (a roof), `mesh`; `S.cut(wall, S.arch(…))` = a door or window. Metres, y up. Tiles: plaster stone wood cobble clay brick iron straw. `rough` = how crooked (.012 furniture, .03 to .05 walls). Then `gather`, `probe_grid(lo, hi, n)` (how the light lies in the air: **cover everywhere a person may stand**), `bake`, `save_set`. One house with its street: 16,000 triangles, one draw.
+**The light is baked in four layers** (sky, evening glow, lamp 1, lamp 2), so one picture serves every hour and the lamps may flicker, move a hand's breadth, and go out. Another lamp may be carried anywhere, but it lights no more than what it reaches directly.
+
+## A light
+A moment is a row in `light.js › MOMENTS` (dusk late night noon): sky above and near the horizon, ground, glow and where it stands, one far light, haze, and the grade. `L.moment("dusk", "night", t)` glides. Warm light, cool shadow, nothing black. If a face can't be read at phone size, raise `fill`, not `expo`.
+
+## Before you say it's good
+A face at arm's length · hands · feet on the ground · somebody turning · all three levels · by lamplight and by day · at 844 × 390. `node 3d/docs/story/look/measure.js` for the counts.
