@@ -199,7 +199,7 @@ After each chapter somebody in the family comes across a thing that has always b
 > **LULU:** Bubbe, I can't…
 > **BUBBE:** You can't. Listen to her. Put it in your pocket.
 
-*(How much is the coordinator's to say. It should be what a grandmother gives, not what a game pays.)*
+*(1,800 coins, once: a hundred times chai. What a grandmother gives, not what a game pays. Nobody explains the number.)*
 
 **What isn't among them, and why:** the red patch, Sol's dress, Vellida's shawl, Oro's cloak. We don't know what became of those women, so nobody wears their clothes. The shoes come from Luna, who got across.
 
