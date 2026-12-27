@@ -416,6 +416,7 @@ addUse({ id: "hopscotch", short: "HOP", label: "🟨 HOPSCOTCH", find: hopSpot, 
 
 // ── 🏀 30-second free throws ──
 function ftSpot() {
+    if (ctx.ball && ctx.ball.on) return null;          // (features/ball: a real ball lies there now, shot by hand. This is what was here before it, `?ball=0`)
     if (!ensure() || !P.court) return null;
     if (ctx.useit.debug.horse && ctx.useit.debug.horse.HZ.g) return null;      // (a H-O-R-S-E game on: its own ✋s)
     const F = P.court.F, Pp = ctx.foot.pos, st = at(F, P.court.line.lx, P.court.line.lz), r = at(F, P.court.rim.lx, P.court.rim.lz);

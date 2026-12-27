@@ -187,6 +187,14 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | oneinch | `oneinch` | bad: wise |  | the rest |  | The man with the moving furniture sleeps better. He doesn't know why. The lamp does. |
 | hands | `hands` |  |  | the rest |  |  |
 | space | `space` |  |  | the rest |  | Three tablecloths in a field, washed and ironed. Getzel says he's holding them for somebody. |
+| pickup | `pickup` |  |  | the rest |  |  |
+| ball | `ball` |  |  | the rest |  |  |
+| handball | `handball` |  |  | the rest |  |  |
+| piano | `piano` |  |  | the rest |  |  |
+| pingpong | `pingpong` |  |  | the rest |  |  |
+| chess | `chess` |  |  | the rest |  |  |
+| railway | `railway` |  |  | the rest |  |  |
+| minimap | `minimap` |  |  |  | the rest |  |
 | bank | `bank` | debt: book, called, repoAt | acct | the rest |  | The account is frozen. The teller cried, then asked for a form. |
 | dmv | `dmv` | trouble: recs, susp, warned, forged |  | the rest |  | Her points died with her. The photo they kept. |
 | goodfor | `goodfor` |  |  | the rest |  |  |
@@ -201,4 +209,4 @@ Written by `node scripts/estate-map.mjs` from `3d/js/features/estate/map.js` (ch
 | telaviv | `telaviv` |  |  | the rest |  |  |
 | telaviv | `tlvFire` |  |  | the rest |  |  |
 
-**Keep nothing of their own about her:** garage, roadevents, banter, party, streets, feel, multiplayer, native, lulu, cardoors, looktest, highwaylook, nozoom, fresh, install, unstuck, usables, bugreport, wallst, qtrain, landmarks, estate (reads careers).
+**Keep nothing of their own about her:** garage, roadevents, banter, party, streets, feel, multiplayer, native, lulu, cardoors, looktest, highwaylook, nozoom, fresh, install, unstuck, usables, bugreport, wallst, qtrain, landmarks, estate (reads careers), voice.

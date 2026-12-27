@@ -41,7 +41,7 @@ export async function board(t) {
     // (her rocket, her say: the couch beside her is one friend's, the others get the chairs and the headphones)
     if (t.way === "own" && mates.length > 1) { const j = await ask("zev", RICH.couch, mates.map(m => m.name).concat(RICH.alone)); if (j < 0) return null; mates.forEach((m, i) => { m.seat = i === j ? "beside" : "control"; }); }
     for (const m of mates) note(t.way, "invited", { friend: m.id, seat: m.seat });
-    try { out = await sp.ride.go({ way: t.way, role: t.role, suit: t.suit, trick: t.trick, job: t.job || null, with: mates.filter(m => m.seat === "beside").map(m => m.id), quick: S.flown.length + S.seats + S.launches > 1 }); } catch (e) { console.error("[space] ride", e); }
+    try { out = await sp.ride.go({ way: t.way, role: t.role, suit: t.suit, trick: t.trick, job: t.job || null, to: t.to, with: mates.filter(m => m.seat === "beside").map(m => m.id), quick: S.flown.length + S.seats + S.launches > 1 }); } catch (e) { console.error("[space] ride", e); }
     if (!out) { note(t.way, "stayed"); return null; } if (out.how === "home") { if (S.tk && S.tk.way === t.way) S.tk = null; S.last = t.way; S.up++; } saveSoon(); note(t.way, out.how === "home" ? "flew" : "back"); return out;
 }
 

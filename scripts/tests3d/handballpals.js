@@ -1,0 +1,25 @@
+// 🧱👭 THE WALL WITH A FRIEND (features/handball): two real pages in a group on the LOCAL relay. A keeps a rally up, B walks on and joins: the same ball (six numbers),
+// the same turn and score on both screens; B leaves, and A isn't left waiting for her.
+const { startRelay, guestPage, hostPage, setWallCap, clockSettled } = require("../lib/party3d.js"), { SAVES } = require("../lib/ball.js"), G = `ctx.handball.debug.G`;
+const PORT = 25700 + (process.pid % 20000), Q = `&enable=handball,foot,town,world,atmos,earn,manhattan,chopper,multiplayer,party,together,openworld&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
+module.exports = Object.assign({
+  name: "handballpals", viewport: { width: 640, height: 360 }, query: Q,
+  async run(t) { const relay = await startRelay(PORT), guests = []; setWallCap(6 * 60000); try { await body(t, guests); } catch (e) { t.check("handballpals threw", false, String(e && e.stack || e).slice(0, 400)); } finally { for (const b of guests) { t.check("B: no page errors", b.errors.length === 0, b.errors.slice(0, 3).join(" | ").slice(0, 400)); try { await b.page.close(); } catch (e) { /* */ } } relay.kill(); } },
+}, SAVES);
+async function body(t, guests) {
+  const A = hostPage(t), U = (P, c, w, ms) => P.until(`(() => { const ctx = __lulu3d.ctx; return !!(${c}); })()`, w, ms); A.label = "A";
+  await A.game(`L3.startRun({ mode: "cruise", quick: true })`); if (!await U(A, `ctx.state === "playing"`, "A: a run", 120000)) return; await A.game(`(ctx.party.hostRoam(), true)`); if (!await U(A, `ctx.party.activity && ctx.party.activity.k === "roam" && ctx.state === "playing"`, "Free Roam", 120000)) return;
+  const B = await guestPage(t, "B", { totalCoins: 0, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, Q + `&party=${await A.game(`ctx.party.code`)}&with=${await A.game(`ctx.party.uid`)}`, { width: 568, height: 320 }, SAVES.save3d); guests.push(B);
+  if (!await U(B, `ctx.party.connected && ctx.party.activity && ctx.party.activity.k === "roam" && ctx.state === "playing"`, "B joins", 240000)) return;
+  for (const [P, x] of [[A, 1.6], [B, -5]]) {
+    await P.game(`(ctx.G.invT = 9999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.town.load("manhattan"), true)`); if (!await U(P, `ctx.town.loaded("manhattan")`, "Manhattan", 120000)) return; await P.game(`(ctx.town.enter({ town: "manhattan", exitS: ctx.town.exitOf("manhattan"), speed: 0 }), true)`); if (!await U(P, `ctx.town.active`, "in", 60000)) return; await P.game(`(ctx.foot.start("droveOff"), true)`); await U(P, `ctx.state === "footRun" && ctx.foot.phase === "walk"`, "on foot", 30000);
+    await P.L(`Promise.all([import("./js/features/manhattan/data.js"), import("./js/features/chopper/data.js")]).then(([m, c]) => { window.__put = (x, z) => { const F = __lulu3d.ctx.foot.debug.F, X = m.ORIGIN.x + c.WALL.x + x, Z = m.ORIGIN.z + c.WALL.z + z; F.pos.set(X, 0, Z); F.lulu.obj.position.set(X, 0, Z); F.vel.set(0, 0, 0); }; __put(${x}, 7.2); return true; })`);
+    if (!await U(P, `${G} && ${G}.on`, "the wall's game", 30000)) return; await P.game(`(${G}.force.hour = 3, ${G}.force.side = 0, true)`); await clockSettled(P.page);
+  }
+  const ua = await A.game(`ctx.party.uid`), ub = await B.game(`ctx.party.uid`), hits = async (P, u) => { if (!await U(P, `${G}.g && ${G}.g.p[${G}.g.i] === "${u}" && ${G}.fl && ${G}.meet`, "its turn", 20000)) return false; const m = await P.game(`${G}.meet`); await P.L(`(__put(${m.x + 0.4}, ${m.z + 0.5}), true)`); await U(P, `!${G}.fl || ${G}.fl.t > ${G}.meet.t - 0.12`, "it comes", 8000); await P.page.keyboard.press("e"); return P.frames(2).then(() => true); };
+  await A.game(`(ctx.handball.debug.game.serve(), true)`); t.check("A serves alone: B's screen flies the same six numbers", await U(B, `${G}.l && ${G}.g && ${G}.g.p[0] === "${ua}"`, "B sees it", 15000) && JSON.stringify(await A.game(`${G}.l`)) === JSON.stringify(await B.game(`${G}.l`)));
+  await B.L(`(__put(-1, 7), true)`); t.check("B on the court: ✋ PLAY A", await U(B, `(p => p && /^🧱 PLAY /.test(p.label) && !/FAIGY/.test(p.label))(ctx.foot.debug.interactables())`, "the prompt", 15000)); await B.page.keyboard.press("e"); t.check("two in the game on both", await U(A, `${G}.g && ${G}.g.p.length === 2`, "A sees B in", 20000) && await U(B, `${G}.g && ${G}.g.p.length === 2`, "B in", 5000));
+  await A.game(`(ctx.handball.debug.game.serve(), true)`); await hits(B, ub); const back = await U(A, `(${G}.g.i === 0 && ${G}.g.n >= 2) || ${G}.g.s[0] + ${G}.g.s[1] > 0`, "B's answer on A's screen", 20000), n = await A.game(`JSON.stringify(${G}.g)`); t.check("B hits A's serve back: it's A's turn on A's screen", back && JSON.parse(n).n >= 2, n);
+  await A.L(`(__put(6, 12), true)`); await U(A, `${G}.g && ${G}.g.s[1] === 1`, "A lets it go", 20000); const same = await U(B, `${G}.g && ${G}.g.s[1] === 1`, "B has the point too", 20000); t.check("A lets it go: B's point, on both", same, await A.game(`JSON.stringify(${G}.g)`) + await B.game(`JSON.stringify(${G}.g)`));
+  await B.L(`(__put(30, 40), true)`); t.check("B walks off: the game ends for A too", await U(A, `!${G}.g`, "over", 25000));
+}

@@ -217,6 +217,8 @@ function onMessage(ev) {
     try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (!m || !m.t) return;
     LINE.heard(m.t === "po");
+    if (m.t === "r") { relIn(m); return; }
+    if (m.t === "vt") { emit("party:vt", m); return; }                 // (features/voice: the helper server's answer)
     if (m.t === "h") {
         N.rid = m.id; N.connected = true; N.connectedAt = now(); N.everConnected = true; N.backoff = 500; N.attempts = 0;
         N.byRid.clear();
@@ -224,6 +226,7 @@ function onMessage(ev) {
         N.urgent = true;
         emit("party:status", { connected: true });
         SV.quick = 6; SV.nextAt = 0; SV.piAt = 0;                   // (a few quick pings to learn the relay's clock)
+        if (Array.isArray(m.r)) for (const e of m.r) relIn(e);
     } else if (m.t === "po") {
         if (SV.piAt && m.n === "p" + SV.piN) { const rtt = now() - SV.piAt; SV.piAt = 0; srvSample(m.st, rtt, SV.piWall + rtt); }
     } else if (m.t === "+") peerJoined(m.id, m.name);
@@ -235,6 +238,24 @@ function onMessage(ev) {
         if (p && p.rid === m.id) { p.left = true; p.leftAt = now(); emit("party:player", { p, left: true }); }
     }
 }
+
+// One-time events straight through the relay (its "r": passed on once, ≤ 512 bytes, ≤ 4 a second, kept 20 s for whoever arrives late). Nothing in a snapshot
+// carries them: features/voice sets up its calls with them. In: emit("party:rel", { uid, k, d }), each one once.
+const REL = { seen: [], n: 0 };
+function relIn(m) {
+    if (!m || typeof m.k !== "string" || typeof m.id !== "string" || !m.d || typeof m.d !== "object" || Array.isArray(m.d)) return;
+    const uid = N.byRid.get(m.from), key = m.from + ":" + m.id;
+    if (!uid || uid === N.uid || REL.seen.includes(key)) return;
+    REL.seen.push(key); if (REL.seen.length > 80) REL.seen.shift();
+    emit("party:rel", { uid, k: m.k, d: m.d });
+}
+/** → false when there is no line right now (the caller keeps the pace and tries again). */
+export function sendRel(k, d) { return N.connected && rawSend({ t: "r", id: N.si + (++REL.n).toString(36), k, d }); }
+/** Ask the relay for a credential for the helper server (server/voice.mjs; an older relay never answers). */
+export function askHelper(pid, sec) { return N.connected && rawSend({ t: "vt", pid, sec }); }
+/** My voice in every snapshot (features/voice): "-" = I could but haven't joined · "ab12cd:0" muted · ":1" the microphone is on · ":2" only listening · null = none (the app). */
+export function setVoice(v) { if (N.vo !== v) { N.vo = v; N.urgent = true; } }
+const VO_RE = /^(-|[a-z0-9]{6}:[0-2])$/;
 
 function parseUid(name) { const i = String(name || "").lastIndexOf("|"); return i >= 0 ? name.slice(i + 1) : null; }
 function peerJoined(rid, name) {
@@ -291,6 +312,7 @@ function applySnap(rid, d, hello) {
     p.hs = typeof d.hs === "string" && /^[a-z]{1,12}$/.test(d.hs) ? d.hs : null;   // (her salon hairdo; none = the default)
     p.dc = typeof d.dc === "string" && /^[a-z0-9_]{1,16}$/.test(d.dc) ? d.dc : null;   // (her bling decoration; none = none)
     p.rd = d.rd ? 1 : 0;
+    p.vo = typeof d.vo === "string" && VO_RE.test(d.vo) ? d.vo : null;
     p.m = d.m | 0; p.f = d.f | 0;
     p.aid = d.a | 0;
     p.x = d.x || null;            // activity extras (finish, score, cop…) – read by the activities
@@ -634,6 +656,7 @@ function sendSnap(t, noPose = false) {
     if (pr.hs) d.hs = pr.hs;
     if (pr.dc) d.dc = pr.dc;
     if (pr.rd) d.rd = 1;
+    if (N.vo) d.vo = N.vo;
     if (N.pose && !noPose) d.p = N.pose;
     const xk = N.xk;
     let hasXk = false;

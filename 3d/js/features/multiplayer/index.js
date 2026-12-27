@@ -173,6 +173,8 @@ function myPose() {
     me.mh = ctx.hands && ctx.hands.wire ? ctx.hands.wire() : null;          // (🙌 her hands on something several people hold: features/hands)
     // 🎳 her game in the alley (a public room): everyone in the alley watches it on its lane (lanes/net.js publicWire)
     { let bw = null; try { bw = me.in && me.in[0] === "lanes" && ctx.lanes && ctx.lanes.publicWire ? ctx.lanes.publicWire() : null; } catch (e) { bw = null; } me.bw = bw; }
+    // 🏓 her game at a table in a public room: everyone in it watches (pingpong/net.js)
+    { let tt = null; try { tt = me.in && ctx.pingpong && ctx.pingpong.publicWire ? ctx.pingpong.publicWire() : null; } catch (e) { tt = null; } me.tt = tt; }
     // 🎡 at the casino: when she walked in + the roulette spin she has a bet on (features/casino/roulette.js — who draws the shared wheel's number)
     { let cr = null; try { cr = me.in && me.in[0] === "casino" && ctx.casino && ctx.casino.publicWire ? ctx.casino.publicWire() : null; } catch (e) { cr = null; } me.cr = cr; }
     // her foot code — the same one friends get (d.x.f): a roll / slide / vault / dance…, the jumpsuit or a disguise, a jump's
@@ -194,6 +196,8 @@ function myPose() {
         try { me.ev = k && ctx.dealers && ctx.dealers.myCfg ? ctx.dealers.myCfg(k) : null; } catch (e) { me.ev = null; }
         try { me.cc = k && ctx.carcare && ctx.carcare.shown ? ctx.carcare.shown(k) : null; } catch (e) { me.cc = null; }
     }
+    // 🌙 on the moon (features/space/moon/shared.js puts `wire` there with her first flight to it; null anywhere else): one place room for everybody up there
+    const mo = ctx.space && ctx.space.moon && ctx.space.moon.wire ? ctx.space.moon.wire() : null; if (mo) Object.assign(me, mo);
     return me;
 }
 

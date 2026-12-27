@@ -268,3 +268,23 @@ The neighbors in the cartoon town notice that some grown-ups have moved away wit
 
 The notes already describe a made-up company, coins that are only earned in play, and slapstick crime with chases, jail and court, so the 4,000 characters stay as they are. The one thing near a line of theirs ("No chat … 8 preset gestures"):
 "Lulu can ride a made-up company's cartoon rocket; friends in a group who both agree may sit beside her or talk to her from the ground by picking from set lines, with nothing typed and no voice, and nobody is hurt."
+
+Since 2026-12-27 the same rocket goes on to the moon. Players who are up there at the same time see each other's cartoon figure and username, as on the road and in town; they can wave with the preset gestures. No chat, nothing typed; a blocked player is never shown.
+
+## 🎙️ LATER, NOT IN THIS VERSION: voice chat between friends in a group (ci/voice)
+
+**Nothing here goes to Apple now.** The owner, 2026-12-27: "keep it off from the app version for now until approved our initial version". Voice chat is on the
+website only. In the app there is no button, no setting, no microphone request and no What's-new line (`3d/js/features/voice/gate.js`; test `voiceapp`), so the
+app's answers, privacy label and notes for review stay exactly as they are: the app has no voice chat and never uses the microphone.
+
+When the owner says so, the app needs a new App Store build (golden rule 4c: `version` + `minNative` up together), and:
+
+- **The microphone sentence** (`NSMicrophoneUsageDescription`), for example: "Lulu's Road Trip uses the microphone so friends in your group can hear you. Only while you turn it on."
+- **Checked on a real iPhone first:** that the app's web view may use the microphone at all, the sound after the microphone closes, a phone call coming in, the screen locked.
+- **App Privacy:** Audio Data is only "collected" if it is kept; live voice that nobody stores probably isn't, but read Apple's current wording that day. The IP address
+  that friends in a call can see, and Cloudflare as the helper server, belong in the privacy page (they are there, for the website).
+- **Age rating:** the question about people talking to each other / user-generated content becomes "yes" for voice.
+- **Rule 1.2 (safety):** a way to report a person for what they said (today: report a NAME, silence, block, leave the group), blocking that also ends the voice (it does), and a
+  contact that is answered. Reporting a voice is NOT built.
+- **Notes for Review:** how two reviewers get into one group and talk; that it is only friends in a group, never strangers.
+- `privacy.html`: take out "website only".

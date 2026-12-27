@@ -69,11 +69,6 @@ export const USES = {
         { id: "seed", label: "🌻 Give it a seed", gesture: "give", sound: "click", lines: ["*a seed* …the budgie takes it like a tiny gentleman."] },
         { id: "bell", label: "🔔 Ring its little bell", gesture: "point", sound: "bell", lines: ["*ding* …the bird rings it back. Twice. They have a THING now."], fx: "noise" },
     ],
-    train: [
-        { id: "run", label: "🚂 Run the train", gesture: "point", sound: "jingle", lines: ["*toot toot* …round the lake, through the tunnel, past the tiny cows."], fx: "noise" },
-        { id: "points", label: "🛤️ Switch the points", gesture: "reach", sound: "click", lines: ["*click* …now it goes to the mountain. Bold timetable change."] },
-        { id: "stop", label: "⏹ Stop the train", gesture: "point", sound: "click", lines: ["*stops it at the station* …right on time. For once."] },
-    ],
     computer: [
         { id: "wake", label: "💻 Wiggle the mouse", gesture: "reach", sound: "click", lines: ["*wiggle* …a password box. And a sticky note under the keyboard. She doesn't look. (She looks.) It says \"password\"."] },
         { id: "type", label: "⌨️ Type something", gesture: "reach", sound: "click", lines: ["*types* \"hi from lulu\" …and closes it. No harm done.", "*clackety-clack* …she plays one round of solitaire. Wins."] },
@@ -87,12 +82,8 @@ export const USES = {
         { id: "spin", label: "🌍 Spin the globe", gesture: "swat", sound: "rustle", lines: ["*spins it* …the whole world, going round."] },
         { id: "stop", label: "👆 Stop it with a finger", gesture: "point", sound: "click", again: true, lines: ["*stops it* …Monsey. Of course.", "*stops it* …the middle of the Pacific. Somebody's going on a CRUISE.", "*stops it* …Jerusalem. A sign? A sign."] },
     ],
-    guitar: [
-        { id: "strum", label: "🎸 Strum it", gesture: "squeeze", sound: "piano", lines: ["*strum* …out of tune. In a cool way."], fx: "noise" },
-        { id: "song", label: "🎶 Play a song", gesture: "squeeze", sound: "piano", lines: ["*strums three chords* …that's every song, technically."], fx: "noise", noise: 1.5 },
-    ],
     lamp: null,
 };
 /** The pieces who-lives-here brings (dress.js PIECES `use`) → the usables kind + the noun. */
 export const PIECE_USE = { piano: ["piano", "piano"], fish: ["squeak", "fish tank"], bird: ["squeak", "birdcage"], train: ["squeak", "train set"], computer: ["switch", "computer"],
-    toolbox: ["squeak", "toolbox"], globe: ["squeak", "globe"], guitar: ["piano", "guitar"], recliner: ["sit", "recliner"] };
+    toolbox: ["squeak", "toolbox"], globe: ["squeak", "globe"], guitar: ["piano", "guitar"], chess: ["squeak", "chess set"], recliner: ["sit", "recliner"] };

@@ -20,6 +20,8 @@ import { buildView, viewMix } from "./view.js";
 import { buildBalcony } from "./balcony.js";
 import { STYLE, LULU, BUFFET, BREAKFAST, CONCIERGE } from "./data.js";
 import * as ST from "./stays.js";
+/** The lobby's pianist, who gives her his bench. */
+const PSAY = { yes: ["Please. My wrists have waited thirty years for somebody to ask.", "Sit, sit. I'll stand here and worry."], good: ["You want my job? I'm serious. Take my job.", "Where were you when I was looking for a teacher?"], bad: ["Thank you. Now everybody appreciates me.", "I'll… take it from here."] };
 const rest = t => (ctx.il && ctx.il.restSay ? ctx.il.restSay(t) : t);          // ("It's Shabbos" on Yom Tov: jerusalem/clock.js)
 
 export const RM = { room: null, log: [] };
@@ -233,6 +235,11 @@ function lobbyBuild(rt) {
     rt.hot({ id: "ilConcierge", x: CONC.x, z: CONC.z + 0.95, r: 1.2, who: "concierge", label: CONCIERGE.label, action: r => concierge(r, P) });
     rt.hot({ id: "ilBuffet", x: BUF.x - 1.2 * M, z: BUF.z, r: 1.6, label: BUFFET.label, action: r => buffet(r, P) });
     rt.hot({ id: "ilPiano", x: PIANO.x + 1.4 * M, z: PIANO.z + 2.4, r: 1.3, who: "pianist", label: "🎹 Listen to the piano", action: r => r.bubble(pick((I.lines && I.lines.piano) || ["He plays. Everybody hums. It's lovely."]), r.lulu.obj, 3) });
+    // 🎹 …and he gives her the bench if she asks (features/piano): he stands beside it and worries
+    const PN = ctx.piano && ctx.piano.add(rt, { id: "il", name: "The lobby's grand", seat: { x: PIANO.x, z: PIANO.z + 1.55, ry: Math.PI }, cols: ["piano"], rest: () => ST.shabbosAt(P),
+        before(r) { const q = d.pianist, o = q.p.obj; r.bubble(pick(PSAY.yes), o, 3); q.pose = {}; q.collide = false; q.at0 = q.at0 || { x: o.position.x, z: o.position.z, ry: o.rotation.y }; o.position.set(PIANO.x - 1.3 * M, 0, PIANO.z + 0.2); o.rotation.y = 0.75 * M; },
+        after(r, st, up) { const q = d.pianist, o = q.p.obj; if (!up) { if (st >= 0) r.wait(2.6).then(() => { if (!r.disposed) r.bubble(pick(st >= 2 ? PSAY.good : PSAY.bad), o, 3); }); return; } const a = q.at0; o.position.set(a.x, 0, a.z); o.rotation.y = a.ry; q.pose = { sit: true }; q.collide = true; } });
+    if (PN) rt.hot({ id: "ilPlay", x: PIANO.x - 0.7 * M, z: PIANO.z + 2.3, r: 1.0, label: () => { PN.label(); return "🎹 Ask for a turn at the piano"; }, action: () => PN.open() });
     // (ci/il-office: Shimon of the King Dovid has a favor to ask, or owes her one — features/guys)
     rt.hot({ id: "ilDoorman", x: -1.2, z: Z1 - 0.9, r: 1.2, who: "doorman", label: () => `🚪 Go out to the street`, async action(r) {
         const G = P.id === "jerusalem:kingdovid" && ctx.guys && ctx.guys.biz ? ctx.guys : null, fav = G && G.biz("shimon"), hi = G ? G.greet("shimon") : "", o = { emoji: "🚪", color: "#8D1B1B", person: r.byId.doorman }; if (!fav && !hi) return r.leave();
@@ -660,6 +667,10 @@ function hostelBuild(rt) {
     B.bake();
     d.host = rt.person("host", "npcMan", { x: 3.6, z: 2.8, ry: Math.PI }, { colors: (I.host && I.host.colors) || { Shirt: "#2E7D32" }, name: (I.host && I.host.name) || "The night desk" });
     d.guitar = rt.person("guitar", "npcMan", { x: 0.3, z: 1.2, ry: Math.PI / 2 }, { colors: { Shirt: "#FF7043", Pants: "#37474F", Hair: "#8D6E63" }, name: (I.guitar && I.guitar.name) || "Guitar guy", pose: { sit: true } });
+    // 🎸 …with an actual guitar, which he lends to anybody who asks (features/piano)
+    if (ctx.piano) { const g = ctx.piano.guitar(rt, P.id === "telaviv:hostel" ? "#00897B" : "#E65100"); g.position.set(0.3, 0.62, 1.42); g.rotation.set(0.1, Math.PI / 2, -1.1, "YXZ");
+        const X = ctx.piano.add(rt, { id: "ilg", kind: "guitar", name: "His guitar", stand: true, obj: g, seat: { x: -0.55, z: 0.1, ry: 0.35 }, cols: [], rest: () => ST.shabbosAt(P), before(r) { r.bubble("Careful, she's sensitive. The guitar, not me. Also me.", d.guitar.p.obj, 3); }, after(r, st, up) { if (!up && st >= 0) r.wait(2.6).then(() => { if (!r.disposed) r.bubble(st >= 2 ? "Wait. There are MORE than four chords?" : "Yeah. That's how I play it too.", d.guitar.p.obj, 3); }); } });
+        if (X) rt.hot({ id: "ilGuitarPlay", x: -0.5, z: 1.0, r: 0.9, label: () => { X.label(); return "🎸 Ask to try his guitar"; }, action: () => X.open() }); }
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: 6 });
     d.snorer = C.add({ id: "snorer", look: "man", x: 4.4, z: -2.2, y: 1.72, ry: Math.PI / 2, pose: { lie: true }, seed: 0.42, named: true });
     C.add({ look: "woman", x: 2.5, z: 1.2, ry: -Math.PI / 2, pose: { sit: true }, seed: 0.66 });

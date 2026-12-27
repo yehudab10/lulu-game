@@ -18,6 +18,7 @@ const WOOD = "#8D6E63", DARK = "#3E2723", METAL = "#B0BEC5", PAPER = "#FAFAFA";
 /** Turn a local offset (dx right, dz forward = the way the piece faces) by ry → world. */
 const at3 = (x, z, ry, dx, dz) => [x + Math.cos(ry) * dx + Math.sin(ry) * dz, z - Math.sin(ry) * dx + Math.cos(ry) * dz];
 /** A drawing helper for a piece at x, z facing ry: box(w, h, d, col, dx, y, dz, o) in the piece's own frame. */
+export { P as drawer };
 function P(k, x, z, ry = 0) {
     const f = (fn, dx, dz) => { const [wx, wz] = at3(x, z, ry, dx, dz); return [wx, wz]; };
     return {
@@ -44,11 +45,7 @@ export const PIECES = {
         p.box(1.0, 0.7, 0.4, WOOD, 0, 0.35, 0); p.box(0.96, 0.5, 0.36, "#4FC3F7", 0, 0.97, 0, { m: "glow" }); p.box(1.0, 0.56, 0.4, "#E1F5FE", 0, 0.98, 0, { m: "glass" });
         p.box(1.02, 0.06, 0.42, "#263238", 0, 1.28, 0); for (let i = 0; i < 4; i++) p.ball(0.04, ["#FF7043", "#FFD54F", "#FF7043", "#BA68C8"][i], -0.3 + i * 0.2, 0.9 + (i % 2) * 0.12, 0.05, { sx: 1.6 }, 6);
         for (let i = 0; i < 3; i++) p.cyl(0.015, 0.02, 0.25, "#43A047", -0.38 + i * 0.35, 0.86, -0.08, {}, 5); p.box(0.9, 0.04, 0.3, "#D7CCC8", 0, 0.74, 0); } },
-    railway: { w: 1.5, d: 0.85, view: "low", rooms: ["living", "kids", "dining", "bedroom"], use: "train", draw(p) {
-        for (const [sx, sz] of [[-0.68, -0.36], [0.68, -0.36], [-0.68, 0.36], [0.68, 0.36]]) p.box(0.05, 0.55, 0.05, WOOD, sx, 0.27, sz);
-        p.box(1.5, 0.05, 0.85, "#7CB342", 0, 0.57, 0); p.torus(0.42, 0.02, "#5D4037", -0.2, 0.6, 0, { rx: Math.PI / 2, sz: 0.75 }); p.torus(0.25, 0.015, "#5D4037", 0.45, 0.6, -0.05, { rx: Math.PI / 2 });
-        p.box(0.16, 0.1, 0.08, "#C62828", 0.2, 0.65, 0.05); p.box(0.12, 0.09, 0.08, "#1565C0", 0.04, 0.645, 0.15, { ry: 0.6 }); p.cyl(0.025, 0.025, 0.07, "#212121", 0.26, 0.72, 0.05);
-        p.cone(0.12, 0.25, "#6D4C41", -0.55, 0.7, -0.25); p.cone(0.09, 0.2, "#2E7D32", 0.55, 0.69, 0.25); p.box(0.18, 0.15, 0.14, "#FFF8E1", -0.15, 0.66, -0.25); p.cone(0.13, 0.1, "#B71C1C", -0.15, 0.78, -0.25, {}, 4); } },
+    railway: { w: 1.55, d: 0.9, view: "low", rooms: ["living", "kids", "dining", "bedroom"], use: "train", own: true },          // (features/railway builds it: the train runs)
     birdcage: { w: 0.45, d: 0.45, view: "", small: true, rooms: ["living", "kitchen", "dining"], use: "bird", draw(p) {
         p.cyl(0.02, 0.02, 1.0, "#5D4037", 0, 0.5, 0, {}, 6); p.cyl(0.18, 0.2, 0.03, "#5D4037", 0, 0.02, 0);
         for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; p.cyl(0.006, 0.006, 0.4, "#D4AF37", Math.cos(a) * 0.17, 1.22, Math.sin(a) * 0.17, { m: "shiny" }, 4); }
@@ -88,7 +85,7 @@ export const PIECES = {
     plants3: { w: 0.9, d: 0.45, view: "", small: true, rooms: ["living", "dining", "kitchen", "porch"], draw(p, R) {
         for (let i = 0; i < 3; i++) { const sx = -0.3 + i * 0.3, h = 0.25 + R() * 0.25; p.cyl(0.11, 0.09, 0.22, ["#BF6E3A", "#ECEFF1", "#6D4C41"][i], sx, 0.11, 0);
             for (let j = 0; j < 5; j++) p.ball(0.1, ["#2E7D32", "#388E3C", "#43A047"][j % 3], sx + (R() - 0.5) * 0.14, 0.28 + h * R(), (R() - 0.5) * 0.14, { sy: 1.4 }, 6); } } },
-    guitar: { w: 0.42, d: 0.3, view: "", small: true, rooms: ["kids", "bedroom", "living"], use: "guitar", draw(p) {
+    guitar: { w: 0.42, d: 0.3, view: "", small: true, rooms: ["kids", "bedroom"], use: "guitar", own: true, draw(p) {
         p.ball(0.17, "#E65100", 0, 0.28, 0.04, { sz: 0.35, sy: 1.1 }, 10); p.ball(0.13, "#E65100", 0, 0.52, 0.04, { sz: 0.35 }, 10); p.cyl(0.05, 0.05, 0.01, "#3E2723", 0, 0.38, 0.1, { rx: Math.PI / 2 });
         p.box(0.05, 0.55, 0.03, "#5D4037", 0, 0.88, 0.02); p.box(0.08, 0.12, 0.03, "#3E2723", 0, 1.2, 0.02); } },
     recliner: { w: 0.95, d: 0.95, view: "low", rooms: ["living"], use: "recliner", draw(p) {
@@ -152,8 +149,7 @@ export const HOBBY_DRESS = {
     fish: { piece: "fishTank" },
     bird: { piece: "birdcage" },
     plants: { piece: "plants3", things(a) { a.wall(["living", "kitchen", "dining"], 0.4, 0.6, (p) => { p.cyl(0.005, 0.005, 0.4, "#795548", 0, 0.2, 0.2); p.cyl(0.12, 0.09, 0.14, "#BF6E3A", 0, -0.05, 0.2); for (let i = 0; i < 6; i++) p.ball(0.07, "#388E3C", (i % 3 - 1) * 0.09, -0.12 - (i > 2 ? 0.12 : 0), 0.2 + (i % 2 ? 0.05 : -0.05), { sy: 1.6 }, 6); }); } },
-    chess: { things(a) { a.onTop(["CoffeeTable", "KitchenTable", "ShabbosTable"], (p) => { p.box(0.42, 0.02, 0.42, "#5D4037", 0, 0.01, 0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) p.box(0.09, 0.022, 0.09, (i + j) % 2 ? "#F5F0E1" : "#3E2723", -0.15 + i * 0.1, 0.012, -0.15 + j * 0.1);
-        for (let i = 0; i < 6; i++) p.cyl(0.018, 0.022, 0.06 + (i % 3) * 0.02, i < 3 ? "#FAFAFA" : "#212121", -0.15 + (i % 3) * 0.1, 0.05, i < 3 ? -0.15 : 0.15, {}, 6); }); } },
+    chess: { things(a) { a.board(["CoffeeTable", "KitchenTable", "ShabbosTable"]); } },
     radios: { things(a) { a.wall(["living", "kitchen", "dining"], 1.0, 0.5, (p) => shelf(p, 1.0, q => { for (let i = 0; i < 3; i++) { const x = -0.3 + i * 0.3; q.box(0.24, 0.16, 0.12, ["#8D6E63", "#C62828", "#FFF8E1"][i], x, -0.0, 0.1); q.cyl(0.04, 0.04, 0.01, "#212121", x - 0.05, 0.0, 0.165, { rx: Math.PI / 2 }); q.box(0.06, 0.06, 0.005, "#D4AF37", x + 0.06, 0.0, 0.163); } })); } },
     photos: { things(a) { for (let n = 0; n < 3; n++) a.wall(["living", "dining", "kitchen"], 0.4, 0.32, (p, R) => { p.box(0.4, 0.3, 0.02, "#212121", 0, 0, 0); p.box(0.36, 0.26, 0.022, ["#90CAF9", "#FFCC80", "#A5D6A7", "#CE93D8"][Math.floor(R() * 4)], 0, 0, 0); p.ball(0.05, "#FFF59D", 0.1, 0.06, 0.012, {}, 6); });
         a.onTop(["Bookcase", "CoffeeTable"], (p) => { p.box(0.14, 0.09, 0.08, "#212121", 0, 0.05, 0); p.cyl(0.035, 0.035, 0.05, "#424242", 0, 0.05, 0.06, { rx: Math.PI / 2 }); }); } },
@@ -220,6 +216,9 @@ export function dressWho(api, who) {
             }
             return false;
         },
+        /** ♟️ The chess set on the first of these tables: a real game (features/chess), so its pieces aren't part of the merged mesh; usables-house.js builds it. */
+        board(names) { for (const n of names) { const pc = api.at(n); if (!pc) continue; api.whoPieces.push({ id: "chess", x: pc.x - (n === "CoffeeTable" ? 0.31 : 0),          // (beside the fruit bowl)
+             z: pc.z, y: TOPS[n], ry: 0, room: pc.room || null, use: "chess" }); done.push("top:" + n); return true; } return false; },
         /** A thing hung on the back wall of one of these rooms, where the wall is free (w × h, its middle at ~1.6 m). */
         wall(list, w, h, draw) {
             for (const r of roomsOf(list).sort(() => R() - 0.5)) {
@@ -259,7 +258,7 @@ export function dressWho(api, who) {
                 for (let i = 0; i < 2; i++) at.push({ x: r.x0 + 0.3 + pc.w / 2 + R() * Math.max(0, r.w - 0.6 - pc.w), z: F.fz - pc.d / 2 - 0.02, ry: Math.PI });
                 const p = LY.place({ id: "who_" + id, name: id, room: r, w: pc.w, d: pc.d, view: pc.view || "", small: !!pc.small && Math.max(pc.w, pc.d) < 0.6, at, slide: 0.9 });
                 if (!p) continue;
-                pc.draw(P(k, p.x, p.z, p.ry), R);
+                if (!pc.own) pc.draw(P(k, p.x, p.z, p.ry), R);          // (own: a thing she takes away with her can't be part of the one merged mesh; usables-house.js builds it)
                 api.addCol("who_" + id, p.rect.x0, p.rect.x1, p.rect.z0, p.rect.z1, pc.view || "", true);
                 const rec = { id, x: p.x, z: p.z, ry: p.ry, room: r.type, use: pc.use || null };
                 api.whoPieces.push(rec);
@@ -297,11 +296,13 @@ export function dressWho(api, who) {
     }
     const run = (D0) => { if (!D0) return; for (const id of [].concat(D0.pieces || D0.piece || [])) a.piece(id); if (D0.things) { try { D0.things(a); } catch (e) { console.error("[homes] who dress", e); } } };
     run(TRADE_DRESS[who.trade]);
+    // (a musical family has a piano, whatever they live from: features/piano)
+    if (who.musical && !(TRADE_DRESS[who.trade] && /^(piano|keyboard)$/.test(TRADE_DRESS[who.trade].piece))) a.piece("piano");
     run(HOBBY_DRESS[who.hobby]);
     run(STATE_DRESS[who.state]);
     run(MONEY_DRESS[who.money]);
     run(STAGE_DRESS[who.stage]);
-    if (who.teen && api.room("kids")) run(TEEN_DRESS);
+    if (who.teen && api.room("kids")) { run(TEEN_DRESS); a.piece("guitar"); }
     return done;
 }
 /** A drawing helper raised by y (everything the inner draw says is above a surface / at a height on the wall). */

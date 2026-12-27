@@ -138,17 +138,21 @@ function shotSpot() {
     return { x: w.x, z: w.z, px: r.x, pz: r.z };
 }
 addUse({ id: "horseShot", short: "SHOOT", label: c => (HZ.g && HZ.g.phase === "match" ? "🏀 MATCH THE SHOT" : "🏀 YOUR SHOT"), r: 11, find: shotSpot, act(c) {      // (r 11: your turn reaches from anywhere on the court — she walks to the spot)
-    const g = HZ.g, n = g.n, sp = SPOTS[g.spot];
-    const dist = Math.hypot(sp[0], sp[1] + 6.1);
+    const g = HZ.g, n = g.n, sp = SPOTS[g.spot], dist = Math.hypot(sp[0], sp[1] + 6.1);
+    const done = made => {
+        if (!HZ.g || HZ.g.id !== g.id || HZ.g.n !== n) return false;
+        send({ op: "shot", gid: g.id, n, made });
+        applyShot(HZ.g, ME, made);
+        return true;
+    }, word = made => { if (!HZ.g || !HZ.g.over) say(made ? pick(["Nothing but net!", "Match THAT."]) : pick(["Brick.", "The wind. It was the wind."]), 1.8); };
+    // (features/ball: her own hands: she walks to the spot, holds ✋ and lets go in the green. null = she walked off it, still her turn)
+    if (!HZ.force.length && ctx.ball && ctx.ball.on && ctx.ball.shootFrom({ x: c.x, z: c.z }, made => { if (made != null && done(made)) word(made); })) return;
     const made = HZ.force.length ? !!HZ.force.shift() : Math.random() < Math.max(0.3, 0.7 - dist * 0.05);
     const ball = flyBall(c.x, c.z, made);
     useAt(c, { g: "shoot", at: 0.15, dur: 2.2, code: 13,
         end(o) {
             ball.done = true;
-            if (!HZ.g || HZ.g.id !== g.id || HZ.g.n !== n) return;
-            send({ op: "shot", gid: g.id, n, made });
-            applyShot(HZ.g, ME, made);
-            if (o && !HZ.g.over) say(made ? pick(["Nothing but net!", "Match THAT."]) : pick(["Brick.", "The wind. It was the wind."]), 1.8);
+            if (done(made) && o) word(made);
         } });
 } });
 

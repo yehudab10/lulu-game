@@ -455,7 +455,7 @@ function build(rt) {
     // ── 🔐 the peek + the looks + (in about one house in five) the safe (safes.js) ──
     if (ctx.enabled("safes")) try { safesBuild(rt, V, { surf, rooms, D, W: 6.2, noise: r => makeNoise(rt, r), bang: at => bang(rt, at) }); } catch (e) { console.error("[homes] safes", e); }
     // ── ✋ everything that looks usable is usable (usables-house.js: sit, open, switch, the TV…) ──
-    if (ctx.enabled("usables")) try { houseUsables(rt, V, { D, doorX, noise: r => makeNoise(rt, r), distract: (sec, line) => distract(rt, sec, line) }); } catch (e) { console.error("[homes] usables", e); }
+    if (ctx.enabled("usables")) try { houseUsables(rt, V, { D, doorX, noise: r => makeNoise(rt, r), distract: (sec, line) => distract(rt, sec, line), bang: () => bang(rt) }); } catch (e) { console.error("[homes] usables", e); }
     // ── the residents ──
     const spotsFor = {
         bubbe: [room("kitchen") && { x: room("kitchen").cx + 1.4, z: -D / 2 + 1.15, ry: Math.PI, path: [[room("kitchen").cx + 1.4, -D / 2 + 1.15], [room("kitchen").cx - 1.0, -D / 2 + 1.05]] }],
@@ -1107,7 +1107,7 @@ function tick(rt, dt) {
     V.t += dt;
     frontFade(rt, V, dt);
     const P = input.pressed || {};
-    if (P.item && V.mode !== "guest" && !ctx.dialogOpen) { V.crouch = !V.crouch; tone(V.crouch ? 300 : 420, 0.06, "triangle", 0.05); }
+    if (P.item && !rt.mode && V.mode !== "guest" && !ctx.dialogOpen) { V.crouch = !V.crouch; tone(V.crouch ? 300 : 420, 0.06, "triangle", 0.05); }
     // 🤸 the quiet roll: □ / X · C (the keyboard's C is "camera" off foot) · 🤸 ROLL
     if (V.rollCool > 0) V.rollCool -= dt;
     if ((P.roll || (P.camera && input.device === "keyboard")) && canRoll(rt, V)) startRoll(rt);
@@ -1180,7 +1180,7 @@ function tick(rt, dt) {
                 r.cone.material.opacity = 0.16 + r.meter * 0.22;
             }
         }
-        let mode = r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep && !(rt.mode && rt.camFn) ? "💤" : "";      // (not in a close shot of what she's doing: it lay on her words)
+        let mode = K.animal && rt.mode && rt.camFn && r.state !== "calling" ? "" : r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep && !(rt.mode && rt.camFn) ? "💤" : "";      // (not in a close shot of what she's doing: it lay on her words)
         let lvl = r.state === "calling" ? V.callT / 5 : r.state === "alarm" ? 1 : r.meter;
         // (a friend's screen drives this resident — sharedVisit.js: its alert shows here too, whoever it's alert to)
         if (r.following && r.fRank >= 2 && mode !== "!" && mode !== "📞") { mode = "!"; lvl = 1; }
