@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-27 ──
+    { id: "moon-town", date: "2026-12-27", kind: "small", emoji: "🏘️", title: "A town on the moon", where: "hw:space",
+      text: "Bring a chair, a lamp or a whole bathtub. It stands in the town on the moon with your name on it. And look for jars in the dust." },
     { id: "new-cuts", date: "2026-12-27", kind: "small", emoji: "👖", title: "A whole new wardrobe",
       text: "Avenue J, the airport and Lakewood have new clothes: jeans, jumpsuits, a gown with clouds for sleeves. Friends see you try them on." },
     { id: "say-something", date: "2026-12-27", kind: "big", emoji: "🎙️", title: "Talk to your friends", web: true,

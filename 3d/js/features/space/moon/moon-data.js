@@ -4,8 +4,8 @@
 /** ON for players since 2026-12-27. `?moon=0` off for a page: the ordinary trip and nothing else. */
 const ask = k => (typeof location !== "undefined" ? new URLSearchParams(location.search).get(k) : null);
 export const SWITCH = { on: ask("moon") !== "0" };
-/** 🏘️ The moon town (town.js): off until it lands, `?moontown=1` for a page. Off = nothing of it is fetched, asked or drawn. */
-export const TOWN = { on: ask("moontown") === "1" };
+/** 🏘️ The moon town (town.js): on since 2026-12-27, `?moontown=0` for a page without it. Off = nothing of it is fetched, asked or drawn. */
+export const TOWN = { on: ask("moontown") !== "0" };
 
 export const NM = { rocket: "the Longer Schlep", place: "the moon", sub: "very very far" };
 
@@ -28,6 +28,6 @@ export const PRINTS = { max: 200, friend: 80, step: 0.62 };
 export const WAY = { there: 58, back: 38 };
 /** What a trip there leaves in the save (S.moon), and what is thrown away when somebody has written nonsense into it. */
 export const blank = () => ({ n: 0, at: null, prints: "", flag: 0, ate: 0, met: 0, saw: 0, now: null });
-/** 🫙 Jars somebody left (jar*.js). `?moonjars=1` / `?moonjars=0` for a page; the master flips it. */
+/** 🫙 Jars somebody left (jar*.js). On since 2026-12-27, `?moonjars=0` for a page without them. (Whether players may leave their own is the relay's: WORLD.moonjars.) */
 const QJ = typeof location !== "undefined" ? new URLSearchParams(location.search).get("moonjars") : null;
-export const JARS = { on: QJ === "1" };
+export const JARS = { on: QJ !== "0" };
