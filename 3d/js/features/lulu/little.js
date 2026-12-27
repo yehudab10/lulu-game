@@ -45,7 +45,7 @@ function writeDown(p, look, face) {
     return out;
 }
 const shape = o => { const geo = new THREE.BufferGeometry(), f = (k, l) => geo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(l), 3)); f("position", o.p); f("normal", o.n); f("color", o.c); geo.setIndex(o.i); geo.computeBoundingSphere(); return geo; };
-const NOT_HERE = new Set(["legs", "coffee", "pocketbook"]);          // (under the seat; or in a hand that is on the wheel)
+const NOT_HERE = new Set(["legs", "coffee", "pocketbook", "tote"]);          // (under the seat; or in a hand that is on the wheel)
 const NOTHING = shape({ p: [], n: [], c: [], i: [] });          // (a hair's color slot this outfit leaves out: the glasses pushed up in it)
 const shapes = parts => Object.fromEntries(Object.entries(parts).map(([s, o]) => [s, shape(o)]));
 const mesh = (name, s, geo, look) => { const m = new THREE.Mesh(geo, mat(NAMES[s], +s ? look.pal[s - 1] : "#ffffff")); m.castShadow = true; m.name = name + "_" + NAMES[s]; m.userData.slot = +s; return m; };
