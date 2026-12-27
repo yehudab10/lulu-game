@@ -135,7 +135,7 @@ export function makeRun(G) {
     return {
         /** The whole chapter from a scene (and a beat of it) on → ["map", id] | ["end"] */
         async play(id, i = 0, stood = null) {
-            for (;;) { const s = script.scenes[id]; if (!s) throw new Error(`no scene "${id}"`); await G.setScene(id, s, stood); if (!stood || !i) { i = 0; G.quiet(id, 0); } const r = await beats(s.beats, id, i); stood = null; i = 0; if (!r) throw new Error(`scene "${id}" has no way on`); if (Array.isArray(r[TO])) return r[TO]; await G.fade(1, 0.8); id = r[TO]; }
+            for (;;) { const s = script.scenes[id]; if (!s) throw new Error(`no scene "${id}"`); await G.setScene(id, s, stood); if (!stood || !i) { i = 0; G.quiet(id, 0); } const r = await beats(s.beats, id, i); stood = null; i = 0; if (!r) throw new Error(`scene "${id}" has no way on`); if (Array.isArray(r[TO])) return r[TO]; await G.fade(1, 0.8); if (G.other && G.other(r[TO])) { facts["been_" + id] = 1; return ["scene", r[TO]]; } id = r[TO]; }
         },
     };
 }

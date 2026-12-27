@@ -125,13 +125,16 @@ The title's entry checks that the page is there, saves the game, leaves a group 
 Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
 
 ## Tests
-`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup,storytable,storywords,storyclose,storyvoice,storyegypt,storytomorrow,storynight,storyout`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup,storytable,storywords,storyclose,storyvoice,storyegypt,storytomorrow,storynight,storyout,storyreal`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
 
 ## Credits
 Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They go into the chapter's `credits: ["…"]`, shown at the end of its last page; the exact lines are in `places/CREDITS.md`.
 
 ## People out of a close picture
 A cam's `hide: [...]` takes names of people too (`"her"`, `"hadas"`), not only parts of the piece: for as long as that picture lasts.
+
+## Gray here, real there
+A chapter's `real: { scenes: ["tomorrow"], make: async gray => … }` names the scenes that have their real look; `make` gives the same chapter with other pieces, people and lights (egypt/real.js over look/engine.js). The map is put up anew at the seam, facts and place are kept. `&gray=1` = all gray, `&look=low|medium|high`. A person or thing nobody has made is a gray one in the room's light (look/dress.js). `K.place(file, { half, parts, more })`: a file turned half round, some of its baked mesh as things (the bowl, the bundle), spots and walls from the table.
 
 ## Where this comes from
 A chapter's `from: [{ after: "wall", title, from: [...], ours }]` is a page of the ❚❚ menu, one for each scene, there once the scene named in `after` has been left (fact `been_<scene>`). What the sources tell, and what is ours; no quotations.

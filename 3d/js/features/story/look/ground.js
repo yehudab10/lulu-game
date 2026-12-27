@@ -1,0 +1,17 @@
+// A PIECE OF GROUND SEEN FROM A FOOT AWAY: 72 × 54 cm painted, going on mirrored. For close-ups on the floor (the drill, the lamb's nose).   const g = await loadGround(L, L.base + "ground/earth", { at: [x, y, z], turn });  g.dark.value.set(x, y, z, how high it floats)
+import * as THREE from "three";
+import { U } from "./light.js";
+import { COMMON } from "./glsl.js";
+import { picture } from "./pack.js";
+const V = `varying vec3 vW; varying vec2 vU; varying float vD; varying mat3 vR; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vU = uv; vR = mat3(modelMatrix); vec4 m = viewMatrix * w; vD = -m.z; gl_Position = projectionMatrix * m; }`;
+const F = `precision highp float; ${COMMON} uniform sampler2D mC, mN; uniform vec4 uDark; uniform vec2 uFade; uniform float uDust; varying vec3 vW; varying vec2 vU; varying float vD; varying mat3 vR;
+void main() { vec3 c = texture2D(mC, vU).rgb, t = texture2D(mN, vU).xyz * 2. - 1.; c = c * c * (c * .3 + .7); vec3 N = normalize(vR * vec3(t.x, t.z, t.y)), V = normalize(cameraPosition - vW), S = vec3(0.), L = around(N) + uFill; vec3 fo = folk(vW, vec3(0., 1., 0.)); L *= fo.x; vec2 d0 = vW.xz - uDark.xz; if (uDust > 0.) { float r = length(d0) * 1000., n = vnoise(vW.xz * 90.) * 5. + vnoise(vW.xz * 420.) * 4., w = 10. * uDust; c = mix(c, vec3(.80, .76, .68), clamp(uDust * 1.6, 0., .93) * smoothstep(24. + w + n, 20. + n * .6, r)); }      /* white, fine, in a ring */ float hh = uDark.w, touch = 1. - .70 * exp(-dot(d0, d0) / (.00010 + hh * hh * .25)) * exp(-hh * 26.);
+    { float sh = keyShade(vW, vec3(0., 1., 0.)); L += uKey * max(dot(N, uKeyDir), 0.) * sh; }
+    for (int i = 0; i < 4; i++) { vec3 r = uLampP[i].xyz - vW; float d = length(r), R = uLampP[i].w; if (d > R * 2.) continue; r /= d; vec3 k = uLampC[i] / (1. + d * d * 1.6) * smoothstep(R * 2., R * .3, d) * (i == 0 ? lampShade(vW, vec3(0., 1., 0.)) : 1.); L += k * max(dot(N, r), 0.); S += k * pow(max(dot(N, normalize(r + V)), 0.), 20.) * .05; }
+    float e = smoothstep(uFade.y, uFade.x, length(vU - .5)); vec3 col = haze(c * L * touch + S, vW, vD); gl_FragColor = vec4(develop(col), e); gl_FragColor.rgb += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * uGrain; }`;
+export async function loadGround(L, url, { at = [0, 0, 0], turn = 0, size = 1, wide = 1.08, fade = [.55, .74] } = {}) {
+    const [c, n] = await Promise.all(["_c", "_n"].map(k => picture(url + k, { size, plain: true }))); for (const t of [c, n]) { t.anisotropy = 4; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.needsUpdate = true; }
+    const g = new THREE.PlaneGeometry(wide, wide).rotateX(-Math.PI / 2), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - .5) * wide / .72 + .5, (uv.getY(i) - .5) * wide / .54 + .5);
+    const dark = { value: new THREE.Vector4(0, 0, 0, 9) }, m = new THREE.ShaderMaterial({ transparent: true, vertexShader: V, fragmentShader: F, defines: L.T.soft ? { SOFT: 1 } : L.T.once ? {} : { SHADOWED: 1 }, uniforms: { ...U, mC: { value: c }, mN: { value: n }, uDark: dark, uFade: { value: new THREE.Vector2(...fade) }, uDust: { value: 0 } } }), mesh = new THREE.Mesh(g, m); mesh.position.set(...at); mesh.rotation.y = turn; mesh.userData.noShadow = true; mesh.renderOrder = 1; L.scene.add(mesh);
+    return { mesh, dark, dust: m.uniforms.uDust, dispose() { g.dispose(); m.dispose(); c.dispose(); n.dispose(); mesh.removeFromParent(); } };
+}
