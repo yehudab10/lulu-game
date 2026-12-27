@@ -13,7 +13,7 @@
 // LOW graphics (and today's base lulu_car, ?look=0) get no door — the caller does a quick lean-in instead.
 //
 // ctx.carDoors = {
-//   has(obj, side)            → can this car's door on `side` (+1 the driver's = +X · -1 the passenger's) swing?
+//   has(obj, side)            → can this car's door on `side` (+1 the driver's = +X · -1 the passenger's · ±2 the back doors, full builds only) swing?
 //   swing(obj, side, k, dur)  → turn it to k (0 shut … 1 open) over dur s (a moving / finished door is simply re-aimed)
 //   set(obj, side, k)         → put it there now
 //   angle(obj, side)          → 0…1 where it is now (0 when it has no door)
@@ -109,11 +109,13 @@ function doorsOf(obj) {
     if (D !== undefined) return D;
     D = null;
     // (1) a build with its own door nodes (ci/carlook's FULL builds)
-    const fl = obj.getObjectByName("Door_FL"), fr = obj.getObjectByName("Door_FR");
+    const fl = obj.getObjectByName("Door_FL"), fr = obj.getObjectByName("Door_FR"), rl = obj.getObjectByName("Door_RL"), rr = obj.getObjectByName("Door_RR");
     if (fl || fr) {
         D = { obj, kind: "node", sides: {} };
         if (fl) D.sides[1] = { node: fl, rest: fl.rotation.y, k: 0, to: 0, v: 0 };
         if (fr) D.sides[-1] = { node: fr, rest: fr.rotation.y, k: 0, to: 0, v: 0 };
+        if (rl) D.sides[2] = { node: rl, rest: rl.rotation.y, k: 0, to: 0, v: 0 };          // (the back doors: a friend's passengers — openworld/seats.js)
+        if (rr) D.sides[-2] = { node: rr, rest: rr.rotation.y, k: 0, to: 0, v: 0 };
     } else {
         // (2) her convertible: carve the doors out of the merged body
         let body = null;
@@ -199,7 +201,7 @@ function apply(D, side) {
     // opening: it swings out and gives a little past its stop (an overshoot that settles) · closing: it gathers speed
     // into the frame (the slam) — a door with weight, not a gate on a motor
     const k = S.k, e = S.dir > 0 ? 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2) : k * k;
-    const a = -side * OPEN * e;
+    const a = -Math.sign(side) * OPEN * e;
     if (D.kind === "node") S.node.rotation.y = S.rest + a;
     else if (S.pivot) S.pivot.rotation.y = a;
 }
@@ -302,7 +304,7 @@ ctx.carDoors = {
         }
         const at = S.node || (D.on && S.pivot) || null, w = at || D.body.isMesh && D.body.parent || D.body;
         w.updateWorldMatrix(true, false);
-        out.set(side * 0.03, S.top - 0.08, S.back + 0.1);
+        out.set(Math.sign(side) * 0.03, S.top - 0.08, S.back + 0.1);
         if (!at) out.add(S.hinge);
         out.applyMatrix4(w.matrixWorld);
         out.y = Math.min(out.y, 0.98);          // (a door with its window frame: the hand is on the handle, not on the glass)

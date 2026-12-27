@@ -140,7 +140,7 @@ export function locateAll() {
     const me = ctx.party && ctx.party.uid, riding = ctx.openworld && ctx.openworld.riding;
     for (const u of friends()) {
         const p = ctx.party.peer(u);
-        if (u === riding || (p && p.x && p.x.rd && p.x.rd === me)) continue;      // (in the same car as me: nothing to find)
+        if (u === riding || (p && p.x && p.x.rd && (p.x.rd === me || p.x.rd === riding))) continue;      // (in the same car as me: nothing to find)
         const l = locate(u); if (l) out.push(l);
     }
     out.sort((a, b) => a.dist - b.dist);

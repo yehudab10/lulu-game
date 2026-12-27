@@ -3,7 +3,7 @@
 // group yet: on foot right beside a FRIEND's car (her car as drawn on this screen — parked, at a light, crawling ≤ CRAWL m/s)
 // → ✋ "🚗 RIDE WITH <name>" (a tap on the car itself does the same) → the friends' one-tap join (her own "who can join me"
 // decides: always = in at once · ask me = ONE quiet chip on her screen · nobody = a one-line no on mine), and the moment we're
-// in her group she's in the passenger seat (openworld.ride). Inside a group the passenger-door spot (car.js) does it.
+// in her group she's in a free place of the car (openworld.ride: as many as it holds, exactly as in a group, since she is in it by then). Inside a group the passenger-door spot (car.js) does it.
 // Strangers' cars: nothing new (today's behaviour). A friend's car is never one to borrow / hotwire — that's RIDE, always.
 import { ctx, on } from "../../core/ctx.js";
 import { fidByMp, byMp } from "../friends/bell.js";

@@ -44,7 +44,9 @@ import { beacon, hideBeacon, hideBeacons, roofProp, tickProps, beaconCount } fro
 import { syncTownTraffic, clearTownTraffic, townCarsAt, townLive, TT, loopPoint, townClaims } from "./towntraffic.js";
 import { registerApps } from "./apps.js";
 import { initSpots, spotsDebug } from "./spots.js";
-import { initRide, startRide, stopRide, riding, tickSeats, ridingWith, RLOG } from "./ride.js";
+import { initRide, startRide, stopRide, riding, tickSeats, ridingWith, seatsIn, placeFor, seatEye, kindOf, RLOG } from "./ride.js";
+import { doorOf } from "./seats.js";
+import { aboardDebug } from "./aboard.js";
 
 const SAVE = store("openworld", { best: {}, games: 0, wins: 0, snaps: 0, pins: 0 });
 const OFF = 20000;                 // the flat frame's s offset (towns sit south of the highway's start)
@@ -127,7 +129,7 @@ const FLAT = {
 
 // ── 🌍 FREE ROAM: the party activity ─────────────────────────────────────
 // (g2: this copy knows the old lobby games as world games — games.js NEW_GAMES; an older copy in the group blocks them)
-const ROAM = { zone: null, exitS: null, leftExit: null, leftT: -9, extra: { z: "", ex: 0, g2: 1 } };
+const ROAM = { zone: null, exitS: null, leftExit: null, leftT: -9, extra: { z: "", ex: 0, g2: 2 } };
 const POSE = { s: 0, d: 0, h: 0 };
 /** The road metre of the town she's in, from the town itself (the note kept by town:enter / town:leave can be empty, and then a friend stayed on the lap she was on before). */
 const exNow = () => { const T = ctx.town; return Math.round((T && T.active && T.highwayS) || ROAM.exitS || 0); };
@@ -1176,7 +1178,7 @@ function pinTick() {
 // ── lifecycle ────────────────────────────────────────────────────────────
 on("run:start", () => { SOLO.g = null; if (!party()) { unpin(); leaveGame(); } });
 on("title", () => { SOLO.g = null; unpin(); leaveGame(); clearTownTraffic(); });
-on("party:status", e => { if (e && e.want === false) { stopRide(true); leaveGame(); clearTownTraffic(); CL.last = null; } else if (ctx.party.setX) ctx.party.setX("g2", 1); });          // (from her first packet on: in a friend's first second in the group a game was refused, "a friend has an older version")
+on("party:status", e => { if (e && e.want === false) { stopRide(true); leaveGame(); clearTownTraffic(); CL.last = null; } else if (ctx.party.setX) ctx.party.setX("g2", 2); });          // (from her first packet on: in a friend's first second in the group a game was refused, "a friend has an older version")
 on("state", ({ to }) => { if (to !== "playing" && to !== "footRun" && to !== "playPhoto") HUD.hideAll(); });
 
 let lastW = 0;
@@ -1191,7 +1193,7 @@ requestAnimationFrame(frame);
 // ── the service ──────────────────────────────────────────────────────────
 const E = {
     roam, party, me, now, zone, members, nameOf, skinHex, posOf, isHost, getG, requestGame, blockReason, endGameNow, optIn, invitePos, send,
-    warpToFriend, warpToGame, warpBack, canGoBack, startRide, stopRide, riding, setRide(uid) { if (uid) ROAM.extra.rd = uid; else delete ROAM.extra.rd; }, pin, unpin, get pinned() { return NP.pin; }, townSights, findFriend, zoneOfPeer, GAMES, ORDER, CL, SAVE,
+    warpToFriend, warpToGame, warpBack, canGoBack, startRide, stopRide, riding, setRide(uid, seat) { if (uid) { ROAM.extra.rd = uid; ROAM.extra.rs = seat || 1; } else { delete ROAM.extra.rd; delete ROAM.extra.rs; } }, pin, unpin, get pinned() { return NP.pin; }, townSights, findFriend, zoneOfPeer, GAMES, ORDER, CL, SAVE,
     fmtRace: HUD.fmtRace,
 };
 registerApps(E);
@@ -1217,8 +1219,12 @@ ctx.openworld = {
     back: () => warpBack(),
     get canGoBack() { return canGoBack(); },
     warpTo: uid => warpToFriend(uid),
-    /** 🚗 Ride along in friend uid's passenger seat ("" or why not) · hop out. */
-    ride: uid => startRide(uid),
+    /** 🚗 Ride along in friend uid's car ("" or why not; seat: the place she wants, else the best free one) · hop out. */
+    ride: (uid, seat) => startRide(uid, seat),
+    /** 💺 uid's car (mine too): { n: passengers it holds, riders: [uid by place], free: [place…] } · the place somebody standing at `at` takes (0 = full)
+     *  · that place's door { side, code, x, y, z, w } · what she drives (null = her own car) · my own eyes in the seat I ride in. */
+    seats: uid => seatsIn(uid), seatFor: (uid, at) => placeFor(uid, at), seatDoor: (uid, i) => doorOf(kindOf(uid), i), driveKind: uid => kindOf(uid),
+    get seatEye() { return seatEye(); },
     hopOut: opts => stopRide(false, opts || {}),
     get riding() { return riding(); },
     pin, unpin, get pinned() { return NP.pin; },
@@ -1232,6 +1238,6 @@ ctx.openworld = {
         CL, SOLO, NP, TT, townCarsAt, townLive, townClaims, rideLog: () => RLOG.slice(), townSpot, beaconCount, sights: townSights, pins, hostTick, getG, here,
         /** tests: claim a game event as me (exactly what play() would send). */
         claim: (k, ...a) => send(k, ...a),
-        touching, posOf, spots: spotsDebug,
+        touching, posOf, spots: spotsDebug, aboard: aboardDebug,
     },
 };

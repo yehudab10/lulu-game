@@ -206,6 +206,8 @@ const CARLESS = new Set(["copWalk", "jailbreak", "discharged"]);   // reasons th
  *   | home (a run's start: she's at her front door, the car parked in the driveway — features/world)
  * opts: { line, crash (parked → the parking crash lines), parked (her car's on the shoulder), noIntro (the caller already showed her getting out: no hop),
  *         at {x, z} (where she stands), stubAi(dt, car) (drives the car she left behind), drivable,
+ *         outOf { v {x, z, h}, side, code, seat [x, y, z], obj, to: [{x, z}…] } (out of a friend's car: from her place in it, through its door (code), to the
+ *         first of the spots that is clear and not in a lane — openworld/ride.js),
  *         face (yaw she stands facing), camBlend (s: glide the picture there from wherever the camera is),
  *         home { frame(F, roadH, dt) → walking yaw, quiet() → no random townsfolk / nudges yet, onOwnCar() (after she hops in),
  *                driveState (the driving state her own car's hop-in lands in, instead of "playing"),
@@ -272,7 +274,8 @@ function start(reason = "carWreck", opts = {}) {
     const outD = Math.abs(rd.nearest(F.hopTo.x, F.hopTo.z, near.s, {}).d);
     if (outD > B.EDGE.fence - 1.5) F.outLim = Math.min(76, outD + 3);
     // 🚪 out through a door (ci/cardoors): she steps out of her stopped car on the side that's clear
-    if (F.car && !opts.at && !opts.noIntro && DOOR_OUT.has(reason) && !opts.crash) doorOut(F, h);
+    if (opts.outOf) outOfTheirs(F, opts.outOf);
+    else if (F.car && !opts.at && !opts.noIntro && DOOR_OUT.has(reason) && !opts.crash) doorOut(F, h);
     // where the caller's own animation put her (streets' bail-out dive lands her here)
     if (opts.at) F.hopTo.set(opts.at.x, 0.05, opts.at.z);
     F.pos.copy(F.hopFrom);
@@ -474,19 +477,20 @@ function doorObjFor(v, opts) {
 function hopIn(v, opts = {}) {
     const go = () => { if (opts.before) opts.before(); enterCar(v); if (opts.after) opts.after(); };
     if (!F || ctx.state !== "footRun" || ctx.skipping || F.phase === "getin") return go();
-    const sx = v.seat === "passenger" ? -0.38 : 0.38;      // (a friend's passenger seat: features/together)
-    const to = carPt(v, sx, 0.62, -0.06);
-    if (Math.hypot(to.x - F.pos.x, to.z - F.pos.z) > 7) return go();
+    const P = v.seat || null, sx = P ? P.x : 0.38;      // (a place in a friend's car — openworld/seats.js › doorOf: { side, code, x, y, z, w })
+    const to = carPt(v, sx, P ? P.y : 0.62, P ? P.z : -0.06);
+    if (Math.hypot(to.x - F.pos.x, to.z - F.pos.z) > (P ? 9 : 7)) return go();
     // her side of the car: the door on that side if it has one (the convertible's passenger door: she slides over),
     // else the seat's own side
     const dx = F.pos.x - v.x, dz = F.pos.z - v.z, lx = dx * Math.cos(v.h) - dz * Math.sin(v.h);
-    const seatSide = sx > 0 ? 1 : -1, CD = ctx.carDoors;
-    // (a friend's car: only its passenger door — from the driver's side, where she's sitting, it's still the hop)
-    const obj = CD && !(v.seat === "passenger" && lx > 0.3) ? doorObjFor(v, opts) : null;
-    let side = Math.abs(lx) > 0.3 ? Math.sign(lx) : seatSide;
+    const seatSide = P ? P.code : sx > 0 ? 1 : -1, CD = ctx.carDoors;
+    // (a friend's car: only the door of her own place — from the other side it's still the hop)
+    const obj = CD && !(P && lx * P.side < -0.3) ? doorObjFor(v, opts) : null;
+    let side = P ? seatSide : Math.abs(lx) > 0.3 ? Math.sign(lx) : seatSide;
     // (a hard-top whose road build has no door: its full build stands in for the beat — ctx.carDoors.dress)
     let dressed = false;
-    if (obj && !v.own && v.key && !CD.has(obj, side) && !CD.has(obj, seatSide)) dressed = CD.dress(obj, v.key, v.colors, seatSide) || CD.dress(obj, v.key, v.colors, side);
+    if (obj && P && P.kind && !CD.has(obj, side)) dressed = CD.dress(obj, P.kind, P.paint ? { Paint: P.paint } : null, side, { auto: true });
+    else if (obj && !v.own && v.key && !CD.has(obj, side) && !CD.has(obj, seatSide)) dressed = CD.dress(obj, v.key, v.colors, seatSide) || CD.dress(obj, v.key, v.colors, side);
     if (obj && !CD.has(obj, side)) side = seatSide;
     const door = obj && CD.has(obj, side) ? obj : null;
     if (dressed && !door) CD.undress(obj);
@@ -495,7 +499,7 @@ function hopIn(v, opts = {}) {
     const vault = hurry && (!door || /^LookCar/.test(firstMeshRoot(door)));
     const g = F.getin = { v, opts, from: F.pos.clone(), to, side, door, hurry, vault, k: 0, t: 0, seated: false, dressed: dressed && !!door };
     if (door && !hurry) {
-        g.spot = carPt(v, side * 1.18, 0.05, -1.38);      // (just behind the door's back edge: it swings open in front of her, never through her)
+        g.spot = Math.abs(side) > 1 || (P && !P.own) ? carPt(v, Math.sign(side) * (P.w + 0.25), 0.05, P.z - 0.75) : carPt(v, side * 1.18, 0.05, -1.38);      // (just behind the door's back edge: it swings open in front of her, never through her)
         g.reach = clamp(Math.hypot(g.spot.x - F.pos.x, g.spot.z - F.pos.z) / 5.5, 0.12, GETIN.reach);
         g.dur = g.reach + GETIN.step;
         g.openAt = g.reach * 0.35;
@@ -504,7 +508,7 @@ function hopIn(v, opts = {}) {
     // 🎥 the door shot (ci/camfix): the beat is watched from a clear three-quarter shot, the picture glides there (a cut if
     // the glide would pass through her head), and the driving camera takes over with one eased glide once she's seated
     if (door && !hurry && ctx.camera && ctx.cam && ctx.cam.blend && !ctx.skipping) {
-        const shot = pickDoorShot(v, side, clipCam, ctx.camera, [door, F.lulu.obj, ctx.car.obj], { her: F.pos, next: v.state === "worldPullOut" ? "front" : "behind" });
+        const shot = pickDoorShot(v, Math.sign(side), clipCam, ctx.camera, [door, F.lulu.obj, ctx.car.obj], { her: F.pos, next: v.state === "worldPullOut" ? "front" : "behind" });
         if (shot) {
             g.shot = shot;
             // (a glide from a picture that doesn't show her properly — her head off the screen, the lens in her hair —
@@ -584,10 +588,10 @@ function updateGetIn(dt, P) {
     // the car she stepped into is the one she drives from now on: its door comes along at the same angle, then shuts
     const doorK = g.door ? CD.angle(g.door, g.side) : 0;
     // (a friend's car she rides in stays on the road as it is: its door just swings shut behind her)
-    const theirs = g.door && g.v.seat === "passenger";
+    const theirs = g.door && !!g.v.seat;
     if (theirs) CD.swing(g.door, g.side, 0, g.hurry ? 0.14 : GETIN.shut);
     else if (g.door) CD.set(g.door, g.side, 0);
-    if (g.dressed) CD.undress(g.door);              // (the road car goes back as it was before it leaves the street)
+    if (g.dressed && !theirs) CD.undress(g.door);              // (the road car goes back as it was before it leaves the street)
     doorBehind = doorK > 0.05 && !theirs ? { side: g.side, k: doorK, dur: g.hurry ? 0.14 : GETIN.shut, at: ctx.time } : null;
     if (g.opts.before) g.opts.before();
     fromDoorShot = !!g.shot;
@@ -1314,6 +1318,15 @@ function doorOut(F, h) {
     F.getout = { v, obj, side, mid: carPt(v, side * 0.85, 0.5, -0.25), shut: false };
     CD.swing(obj, side, 1, GETOUT.open);
 }
+/** Out of a friend's car she rode in: from her own seat, through that seat's door if it has one, to a spot nobody else gets. */
+function outOfTheirs(F, o) {
+    const CD = ctx.carDoors, stub = F.car && F.car.stub, lane = p => { const n = road().nearest(p.x, p.z, F.s, {}), st = n && n.street; return st ? Math.abs(n.d) < (st.parkLane ? st.park - 1.0 : 3.5 * (st.lanes || 1) - 0.3) : Math.abs(n.d) < 6.2; };
+    const why = p => stepOutBlocked(p.x, p.z, stub), to = o.to.find(p => !lane(p) && !why(p)) || o.to.find(p => !why(p)) || o.to.find(p => !lane(p)) || o.to[0], own = to === o.to[0];
+    F.hopFrom = carPt(o.v, ...o.seat); F.hopTo.set(to.x, 0.05, to.z);
+    if (!own || !CD || !o.obj || !CD.has(o.obj, o.code)) return;
+    F.getout = { v: o.v, obj: o.obj, side: o.code, mid: carPt(o.v, o.side * (Math.abs(o.seat[0]) + 0.4), Math.max(0.5, o.seat[1] - 0.1), o.seat[2]), shut: false };
+    CD.swing(o.obj, o.code, 1, GETOUT.open);
+}
 function updateGetOut(dt) {
     const g = F.getout, o = F.lulu.obj, t = F.phaseT, CD = ctx.carDoors;
     // rise in the seat · step through the open door · onto her feet, facing out — then it shuts behind her
@@ -1412,7 +1425,7 @@ function footCamera(dt) {
     }
     if (F.phase === "intro" && (F.getout || F.outShot) && ctx.camera) {
         if (!F.outShot) {
-            F.outShot = pickDoorShot(F.getout.v, F.getout.side, clipCam, ctx.camera, [F.getout.obj, F.lulu.obj, ctx.car.obj], { her: F.hopTo, next: "behind" }) || null;
+            F.outShot = pickDoorShot(F.getout.v, Math.sign(F.getout.side), clipCam, ctx.camera, [F.getout.obj, F.lulu.obj, ctx.car.obj], { her: F.hopTo, next: "behind" }) || null;
             // (into the shot: a glide that keeps her in the picture — or a cut, when the straight line there would pass
             //  through her in the seat / a wall)
             const s = F.outShot;
@@ -3037,7 +3050,7 @@ ctx.foot = {
     get shellObj() { return shell ? shell.obj : null; },
     /** Put her behind the wheel of v = { vtype, key, colors, x, z, h, handling?, how } (ends the walk; "playing"). */
     drive(v) { enterCar(v); return true; },
-    /** The same, with the hop-in beat (no cut): v as drive() (+ seat: "passenger" — she hops in on the right),
+    /** The same, with the hop-in beat (no cut): v as drive() (+ seat: a place in a friend's car, ctx.openworld.seatDoor() — she gets in there),
      *  opts { before(), after() } around the moment she lands in the seat. */
     hopInto(v, opts = {}) { hopIn(v, opts); return true; },
     /** Hand Lulu to another feature for a moment: { update(dt, P, F) → true while running, camera?(dt) → true, abort?(why) }. */
