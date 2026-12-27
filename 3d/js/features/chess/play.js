@@ -30,10 +30,10 @@ const sneaking = P => !!(P.house && P.house.V.mode !== "guest");
 /** Friends at this board: [{ uid, w (her colour), pos }] */
 function others(id) {
     const R = myRoom(), Pt = ctx.party, out = []; if (!R || !Pt || !Pt.peer) return out;
-    for (const u of friends()) { const p = Pt.peer(u), x = p && p.x; if (!x || !Pt.fresh(p, 8000) || !Array.isArray(x.in) || x.in[0] !== R.id || String(x.in[1] || "") !== R.inst || !Array.isArray(x.cs) || x.cs[0] !== id || typeof x.cs[2] !== "string" || x.cs[2].length > 80) continue; out.push({ uid: u, w: x.cs[1] < 0 ? -1 : 1, pos: x.cs[2] }); }
+    for (const u of friends()) { const p = Pt.peer(u), x = p && p.x; if (!x || !Pt.fresh(p, 8000) || !Array.isArray(x.in) || x.in[0] !== R.id || String(x.in[1] || "") !== R.inst || !Array.isArray(x.cb) || x.cb[0] !== id || typeof x.cb[2] !== "string" || x.cb[2].length > 80) continue; out.push({ uid: u, w: x.cb[1] < 0 ? -1 : 1, pos: x.cb[2] }); }
     return out;
 }
-let sent = ""; const publish = w => { const Pt = ctx.party; if (!Pt || !Pt.active || !Pt.setX) { sent = ""; return; } const k = w ? JSON.stringify(w) : ""; if (k === sent) return; sent = k; try { Pt.setX("cs", w); } catch (e) { /* not connected */ } };
+let sent = ""; const publish = w => { const Pt = ctx.party; if (!Pt || !Pt.active || !Pt.setX) { sent = ""; return; } const k = w ? JSON.stringify(w) : ""; if (k === sent) return; sent = k; try { Pt.setX("cb", w); } catch (e) { /* not connected */ } };
 const nOf = s => { const m = /\/([0-9a-z]+)$/.exec(s); return m ? parseInt(m[1], 36) : 0; };
 
 export function label(rt, P, S) {

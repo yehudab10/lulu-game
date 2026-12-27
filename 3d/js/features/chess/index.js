@@ -7,7 +7,7 @@
 //   ctx.chess.play → play.js once it's fetched, beside a board (tests)
 //
 // Nothing pays. It's no work: Shabbos is fine (Yom Kippur isn't). Dina's mode: none. Save: store("chess") { g: { house: { p, by, d, s } }, w: { kind: [won, lost, drawn] } }.
-// Friends see the board as it stands and one can take Black (d.x.cs). Event: chess:over { by, r: 1 | -1 | 0, n }. ARCHITECTURE › Chess; tests `chessrules`, `chess`.
+// Friends see the board as it stands and one can take Black (d.x.cb). Event: chess:over { by, r: 1 | -1 | 0, n }. ARCHITECTURE › Chess; tests `chessrules`, `chess`.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { store } from "../../core/save.js";
