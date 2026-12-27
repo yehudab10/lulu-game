@@ -10,3 +10,10 @@
 - `kitchen-family.mp3` (149 s): Ima 0–68 s, Bubbe 69–131 s, Abba 132–147 s, all their lines of the kitchen and Bubbe's and Abba's of the way back. Abba's "Huh" isn't there.
 - `kitchen-girls.mp3` (49 s): Lulu 0–24 s, Dina / a little girl 25–48 s (plus six spare child's lines). Dina swallows "being late": the line in the game is best "That's me. That's you. That's Ima."
 - `kitchen-scene.py`: start and end of the lines used in the sample scene (seconds; 0.2 s of room on each side). It reads both files as 44.1 kHz mono wav (`t44.wav`, `d44.wav`).
+
+## Egypt (chapter 1)
+
+- `egypt-home.mp3` (271 s): Hadas 0–77 s, nearly every line clear; Grandpa 78–249 s, too mumbled to use; his last lines (249–271 s) come in the girl's voice.
+- `egypt-wall.mp3` (364 s): Meryt 0–245 s, good to about 165 s, then uneven; Senbi 248–292 s and Atara 296–364 s sound like Meryt and swallow words.
+- `egypt-home.txt`, `egypt-wall.txt`: what a speech recognizer heard (start, end, pitch, words). A line may be used when it hears the script's words.
+- Learned: a take over about 170 seconds gets mumbled, and the voices run into each other. Shorter takes, two people at most when they're alike.
