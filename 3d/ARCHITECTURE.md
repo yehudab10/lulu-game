@@ -2978,7 +2978,7 @@ older piece, and a later version's number falls back the same way here. A new pi
 (`wardrobe.js › shortish`), a plain long wrap goes on by itself and comes off outside; nobody says a word.
 **The shop with this many pieces:** chips over a rack (`card.js › filters`, a tile's `kinds`, L1 / R1; `clothes/kinds.js` reads the kind off the piece), the new ones first, whole outfits (`LOOKS`, at the mannequin and from any piece in
 one): tried on together, bought together for what she doesn't own yet, all of it or none.
-Tests `outfits` (the list, the wire, every piece on both Lulus in 20 poses from 13 sides, painted: `OUTFIT_PICS=<dir>`, `OUTFIT_ONLY='[{…}]'`), `outfitsshop`, `outfitsmp`, `outfitsfriends`. Look: `scripts/lulu/lookbook.js` (a shop's contact sheet: `docs/qa/outfits-*.jpg`).
+Tests `outfits` (the list, the wire, every piece on both Lulus in 20 poses from 13 sides, painted: `OUTFIT_PICS=<dir>`, `OUTFIT_ONLY='[{…}]'`), `outfitsshop`, `outfitsmp`, `outfitsfriends`, `outfitswrap`. Look: `scripts/lulu/lookbook.js` (a shop's contact sheet: `docs/qa/outfits-*.jpg`).
 
 **Arcade (arcade, ci/arcade — roadmap 70):** 🕹️ Dovid & Bubbe's — a walk-in arcade on Avenue M (Midwood, south side, across from
 the lanes). **Where:** the papered COMING SOON front of `avem` nearest town-local (104, −74) — `storefronts/data.js › ARCADE` keeps
