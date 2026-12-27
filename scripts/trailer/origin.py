@@ -21,7 +21,7 @@ def seg(name, beats=None, to=None, **k):
     global t; e = to if to is not None else t + beats * K; S.append(dict(name=name, t0=t, t1=e, beats=beats or 0, **k)); t = e
 PROMPT = "make a game about a girl named Lulu. she keeps crashing her car."
 seg("chat", to=7.216, ui="chat"); seg("p1", to=12.759, ui="p1"); seg("title", to=13.868, old=("f1", 3), grow=1); seg("drive", to=16.266, old=("f1", 130)); seg("crash", to=20.405, old=("f1", 202), push=1); seg("chat2", to=22.970, ui="chat2")
-seg("more", 4, ui="more"); seg("foot", 3, old=("f2", 4), punch=1); seg("cop", 3, old=("f3", 6), punch=1); seg("beta", 2, old=("f4", 0), punch=1, drop=150); seg("beta2", 4, old=("f4", 34), punch=1); seg("later", 4, ui="later"); DROP = t
+seg("more", 4, ui="more"); seg("foot", 3, old=("f2", 4), punch=1); seg("cop", 3, old=("f3", 6), punch=1); seg("beta", 2, old=("f4", 0), punch=1, drop=150); seg("beta2", 2, old=("f4", 34), punch=1); seg("days", 6, ui="days"); seg("log", 10, ui="log"); seg("code", 6, ui="code"); seg("later", 4, ui="later"); DROP = t
 def shot(name, beats, frm, pill=None, **k): seg(name, beats, take=name, frm=frm, punch=1, pill=pill, **k)
 CO = dict(gamma=1.2, gain=1.06); BR = dict(gamma=1.18, gain=1.05)
 shot("pursuit", 2, 1.2, "add cops", grade=dict(gamma=1.2, gain=1.08)); shot("bkdial", 1, 0.4, "add a bank"); shot("bkopen", 1, 0.25, hold=1); shot("hgtable", 1, 0.8, "add a weird dinner"); shot("hgcarry", 1, 0.8, hold=1)
@@ -29,7 +29,8 @@ shot("bird", 2, 0.1, "add a lawyer")      # (the song stops for two beats here)
 shot("fedsmen", 2, 1.4, "add the feds"); shot("nyfly", 2, 1.5, "add new york", grade=dict(gamma=1.25, gain=1.12)); shot("shuk", 1, 0.4, "add israel", grade=dict(gamma=1.25, gain=1.1)); shot("float", 1, 0.6, hold=1); shot("pent", 1, 0.8, "add rich people", grade=BR); shot("boat", 1, 0.8, hold=1)
 shot("piano", 4, 1.05, "add a piano", zoom=(1.28, 0.45, 0.36)); shot("latecoat", 1, 0.05, "fake her death"); shot("latehand", 1, 0.45, hold=1)
 seg("moon", 2, ui="moon")      # (…and here)
-MOON = t; shot("launch", 6, 1.6); shot("launch2", 4, 0.4); shot("capsule2", 4, 0.6); QUIET = t; seg("picnic", 5, take="picnic", frm=0.4); seg("one", 4, ui="one"); seg("away", 9.6, take="away", frm=0.1, end=1)
+MOON = t; shot("launch", 6, 1.6); shot("launch2", 4, 0.4); shot("capsule2", 4, 0.6)
+seg("same", 2, ui="same"); WALL = t; seg("wall", 14, wall=1); QUIET = t; seg("last", 6, ui="last"); seg("away", 9.6, take="away", frm=0.1, end=1)
 TOTAL = t; sec = lambda b: b * K; by = {}
 for s in S: s["f0"] = round(s["t0"] * FPS); s["f1"] = round(s["t1"] * FPS); by.setdefault(s["name"], s)
 rnd.seed(4); pills = {}
@@ -47,9 +48,10 @@ Y = [470, 670, 802, 964, 1126]; W_ = [0.0, IN[3], IN[5], IN[8], IN[11]]
 ui = dict(chat=dict(kind="chat", name=CH["name"], dur=D_("chat"), lines=[dict(s=s, at=a, me=m, t=W_[i], y=Y[i]) for i, (s, a, m) in enumerate(CH["one"])]),
     chat2=dict(kind="chat", name=CH["name"], dur=D_("chat2"), lines=[dict(chip=CH["date"], t=0.0, y=640), dict(card=CH["card"], t=0.27, y=760, me=1)]),
     p1=dict(kind="box", dur=D_("p1"), s=PROMPT, keys=keys(PROMPT, 7.55 - P0, 11.95 - P0), enter=12.37 - P0), more=dict(kind="box", dur=D_("more"), s=M_, keys=keys(M_, 0.18, 1.2), enter=sec(3)), moon=dict(kind="box", dur=D_("moon"), s=N_, keys=keys(N_, 0.03, 0.66), enter=0.76),
-    later=dict(kind="mid", dur=D_("later"), s="9,440 updates later.", at=sec(1)), count=dict(kind="count", dur=sec(12), over=1, when=[[0, 0], [sec(3), 52], [sec(6), 174], [sec(8), 184], [sec(11.7), 227], [sec(12), 227]], data=DATA), one=dict(kind="mid", dur=D_("one"), s="It started<br>with one text."), **{"pill-" + k: v for k, v in pills.items()})
+    later=dict(kind="mid", dur=D_("later"), s="9,440 updates later.", at=sec(1)), count=dict(kind="count", dur=sec(10), over=1, when=[[0, 0], [sec(3), 52], [sec(6), 174], [sec(8), 184], [sec(10), 192]], data=DATA), days=dict(kind="days", dur=D_("days")), log=dict(kind="log", dur=D_("log")), code=dict(kind="code", dur=D_("code")), same=dict(kind="mid", dur=D_("same"), s="and it’s all one game."), stamp=dict(kind="stamp", dur=sec(10), over=1, each=sec(2), list=[["35,398,183", "letters of code"], ["8,725", "pages, if you print it"], ["1,301", "automatic tests"], ["192", "features"], ["63", "days."]]), last=dict(kind="last", name=CH["name"], dur=D_("last"), s=CH["one"][0][0], at=CH["one"][0][1]), **{"pill-" + k: v for k, v in pills.items()})
 if "plan" in sys.argv: json.dump(dict(ui=ui), open(os.path.join(HERE, "origin.json"), "w"), indent=0); print(f"{TOTAL:.2f} s, drop at {DROP:.2f} s"); print(",".join(ui)); sys.exit()
 DRAFT = "--draft" in sys.argv; D = 2 if DRAFT else 1; w, h = W // D, H // D
+WALLF = lambda i: os.path.join(OLD, "ui", "wall", f"{i:04d}.jpg")
 # ── the sound ──
 N = int((TOTAL + 1) * SR); bus = {k: np.zeros((N, 2)) for k in ("song", "tick", "fx", "game")}; rng = np.random.default_rng(3); dB = lambda x: 10 ** (x / 20)
 def load(f, a=0.0, d=None): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.4f}", "-i", f] + (["-t", f"{d:.4f}"] if d else []) + ["-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
@@ -84,13 +86,16 @@ for n in ("chat", "chat2"):
 for n in ("p1", "more", "moon"):
     for k in ui[n]["keys"]: key(by[n]["t0"] + k, 0.12)
     key(by[n]["t0"] + ui[n]["enter"], 0.4)
+for i in range(5): boom(WALL + (4 + 2 * i) * K, 0.5, 0.8)
+for i in range(int(D_("log") / 0.045)): key(by["log"]["t0"] + i * 0.045, 0.02 + 0.05 * i / 200)
+pop(QUIET, 0)
 for n in pills:
     for k in pills[n]["keys"]: key(by[n]["t0"] + k, 0.05)
 crash(by["crash"]["t0"], 0.5); womp(by["crash"]["t0"] + 0.45)
 SONG = os.path.join(WORK, "ticking.mp3")      # (not in the repository: it is TIN's)
 def song(a, frm, d, g0, g1, tail=0.02):
     x = load(SONG, frm, d + tail); n = int(tail * SR); x[-n:] *= np.linspace(1, 0, n)[:, None]; x[:240] *= np.linspace(0, 1, 240)[:, None]; put("song", x * np.linspace(dB(g0), dB(g1), len(x))[:, None], a)
-song(0, 0, 22.970, 9, 5); song(22.970, at(14 - 16), 20 * K, 3, 0); song(DROP, at(18), QUIET - DROP, 0, 0, 0.3); song(QUIET, 0.139, TOTAL - QUIET, 9, 9)
+song(0, 0, 22.970, 9, 5); song(22.970, at(18) - (DROP - 22.970), DROP - 22.970, 5, 0); song(DROP, at(18), QUIET - DROP, 0, 0, 0.3); song(QUIET, 0.139, TOTAL - QUIET, 9, 9)
 for s in S:      # (what the game itself played while the shot was filmed)
     f = os.path.join(WORK, f"tall-{s.get('take')}.wav")
     if s.get("take") and os.path.exists(f): x = load(f, s["frm"], sec(s["beats"])); n = 600; x[:n] *= np.linspace(0, 1, n)[:, None]; x[-n:] *= np.linspace(1, 0, n)[:, None]; put("game", x, s["t0"], dB(2 if s["name"] == "bird" else -9))
@@ -102,12 +107,12 @@ def limit(x, top=0.64):
     G = np.interp(np.arange(len(x)), np.arange(len(y)) * k + k / 2, np.minimum(y, np.concatenate([[1], y[:-1]]))); return np.clip(x * G[:, None], -top * 1.05, top * 1.05)
 A = os.path.join(WORK, "mix-origin.wav"); g = 1.0
 import re
-for _ in range(4):
+for _ in range(0 if "wall" in sys.argv else 4):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_s24le", A], input=limit(mix * g).astype(np.float32).tobytes(), check=True)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", A, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr; r = r[r.rfind("Summary"):]; I = float(re.search(r"I:\s+(-?[\d.]+)", r)[1]); pk = float(re.search(r"Peak:\s+(-?[\d.]+)", r)[1])
     if abs(I + 14) < 0.2: break
     g *= dB(-14 - I)
-print(f"{TOTAL:.2f} s, {I:.1f} LUFS, peak {pk:.1f}")
+if "wall" not in sys.argv: print(f"{TOTAL:.2f} s, {I:.1f} LUFS, peak {pk:.1f}")
 if "--sound" in sys.argv: sys.exit()
 # ── the picture ──
 def jpgs(d, a, n, ext):
@@ -121,6 +126,29 @@ def take(n_, frm, n):
         elif i == 0 or i < n - 3: print("  short:", n_, n - i); 
         yield last
     p.stdout.close(); p.wait()
+def tiles(): 
+    A = sorted(f[len(os.path.join(WORK, "tall-")):-4] for f in __import__("glob").glob(os.path.join(WORK, "tall-*.mp4"))); A = [a for a in A if a not in ("picnic", "away", "home2", "slow3", "slow4", "ima", "speech", "awaynight", "nbank", "launch", "nvan")]; random.Random(12).shuffle(A); return A
+def wall(n):      # (one shot, then what is round it, then all of them: nine by nine)
+    G = 9; C = [(x, y) for y in range(G) for x in range(G)]; C.sort(key=lambda c: (max(abs(c[0] - 4), abs(c[1] - 4)), random.Random(c[0] * 31 + c[1]).random())); T = ["picnic"] + tiles(); print("  wall:", len(set(T)), "shots"); T = (T * 2)[:G * G]; T = [{"bunker": "piano" if "flip" in T else "flip"}.get(x, x) for x in T]      # (not that one: the owner)
+    def ld(name, tw, th, m):
+        c = os.path.join(OLD, "small", f"{name}-{tw}-{m}.npy")
+        if not os.path.exists(c):
+            os.makedirs(os.path.dirname(c), exist_ok=True); q = subprocess.run(["ffmpeg", "-v", "error", "-ss", "0.5", "-i", os.path.join(WORK, f"tall-{name}.mp4"), "-vf", f"scale={tw}:{th}:flags=area", "-frames:v", str(m), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout; np.save(c + ".tmp.npy", np.frombuffer(q, np.uint8).reshape(-1, th, tw, 3)); os.replace(c + ".tmp.npy", c)
+        return np.load(c, mmap_mode="r")
+    from concurrent.futures import ThreadPoolExecutor
+    F1 = 44; cw, ch = w // G, -(-h // G) + 1; near = lambda i: (1080 if i == 0 else 540 if i < 9 else 270) // D
+    a_, b_ = (int(x) for x in os.environ.get("WALL", f"0,{n}").split(","))      # (in parts: WALL=a,b)
+    with ThreadPoolExecutor(4) as ex: V = list(ex.map(lambda i: ld(T[i], cw, ch, n), range(G * G))); NV = list(ex.map(lambda i: ld(T[i], near(i), near(i) * 16 // 9, F1), range(25))) if a_ < F1 else []
+    if "load" in sys.argv: return
+    for f in range(a_, b_):
+        u = min(1, f / (4.6 * K * FPS)); u = 1 - (1 - u) ** 2.4; z = G ** (1 - u); tw = w / G * z; th = h / G * z; o = np.zeros((h, w, 3), np.uint8)
+        for i, (x, y) in enumerate(C):
+            x0 = round(w / 2 + (x - 4.5) * tw); x1 = round(w / 2 + (x - 3.5) * tw); y0 = round(h / 2 + (y - 4.5) * th); y1 = round(h / 2 + (y - 3.5) * th); q0, q1, r0, r1 = max(0, x0), min(w, x1), max(0, y0), min(h, y1)
+            if q1 <= q0 or r1 <= r0: continue
+            v = NV[i] if f < F1 and i < 25 else V[i]; im = v[f % len(v)]
+            if x1 - x0 == cw and r1 - r0 <= ch: o[r0:r1, q0:q1] = im[:r1 - r0, :q1 - q0]; continue
+            sx = im.shape[1] / (x1 - x0); sy = im.shape[0] / (y1 - y0); o[r0:r1, q0:q1] = np.asarray(Image.fromarray(im).resize((q1 - q0, r1 - r0), Image.BILINEAR, box=((q0 - x0) * sx, (r0 - y0) * sy, (q1 - x0) * sx, (r1 - y0) * sy)))
+        yield o
 def crop(im, z, cx=0.5, cy=0.5):
     if z <= 1.0001: return im
     a, c = w / z, h / z; x = min(max(0, cx * w - a / 2), w - a); y = min(max(0, cy * h - c / 2), h - c); return np.asarray(Image.fromarray(im).resize((w, h), Image.BILINEAR, box=(x, y, x + a, y + c)))
@@ -129,11 +157,15 @@ def lay(im, f):
     o = Image.open(f).resize((w, h), Image.LANCZOS) if D > 1 else Image.open(f); bb = o.getbbox()
     if not bb: return im
     a = np.asarray(o.crop(bb), np.float32); im = im.copy(); x0, y0, x1, y1 = bb; r = im[y0:y1, x0:x1].astype(np.float32); al = a[..., 3:] / 255; im[y0:y1, x0:x1] = (r + (a[..., :3] - r) * al + 0.5).astype(np.uint8); return im
+if "wall" in sys.argv:
+    os.makedirs(os.path.dirname(WALLF(0)), exist_ok=True); q = by["wall"]; a_ = int(os.environ.get("WALL", "0").split(",")[0])
+    for i, im in enumerate(wall(q["f1"] - q["f0"])): Image.fromarray(im).save(WALLF(a_ + i), quality=95)
+    sys.exit()
 OUT = os.path.join(WORK, f"origin{'-draft' if DRAFT else ''}.mp4")
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-i", A, "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "veryfast" if DRAFT else "slow", "-crf", "24" if DRAFT else "14", "-profile:v", "high", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-g", "60", "-c:a", "aac", "-b:a", "256k", "-map_metadata", "-1", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
-under = np.zeros((h, w, 3), np.uint8); pill = None; cnt0 = by["foot"]["f0"]; cnt1 = by["later"]["f0"]
+under = np.zeros((h, w, 3), np.uint8); pill = None; cnt0 = by["foot"]["f0"]; cnt1 = by["days"]["f0"]; st0 = round((WALL + 4 * K) * FPS)
 for s in S:
-    n = s["f1"] - s["f0"]; src = jpgs(os.path.join(UI, s["ui"]), 0, n, (4, "jpg")) if "ui" in s else jpgs(os.path.join(OLD, s["old"][0]), s["old"][1], n, (5, "jpg")) if "old" in s else take(s["take"], s["frm"], n) if "take" in s else (np.zeros((h, w, 3), np.uint8) for _ in range(n))
+    n = s["f1"] - s["f0"]; src = jpgs(os.path.join(UI, s["ui"]), 0, n, (4, "jpg")) if "ui" in s else jpgs(os.path.join(OLD, s["old"][0]), s["old"][1], n, (5, "jpg")) if "old" in s else take(s["take"], s["frm"], n) if "take" in s else jpgs(os.path.join(UI, "wall"), 0, n, (4, "jpg")) if s.get("wall") else (np.zeros((h, w, 3), np.uint8) for _ in range(n))
     gr = s.get("grade")
     if gr: x = np.arange(256) / 255; L = (np.clip(x * gr.get("gain", 1), 0, 1) ** (1 / gr.get("gamma", 1)) * 255 + 0.5).astype(np.uint8)
     if s.get("pill"): pill = (s["name"], s["f0"])
@@ -150,6 +182,7 @@ for s in S:
             m = Image.new("L", q.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, q.width - 1, q.height - 1), 52 * (1 - e) / D, fill=255); o.paste(q, (round(x0 / D), round(y0 / D)), m); im = np.asarray(o)
         if s.get("punch") and i < 6: k = (1 - i / 6) ** 2; im = blur(im, 1 + 0.34 * k, 1 + 0.16 * k)
         if cnt0 <= s["f0"] + i < cnt1: im = lay(im, os.path.join(UI, "count", f"{s['f0'] + i - cnt0:04d}.png"))
+        if s.get("wall") and s["f0"] + i >= st0: im = lay(im, os.path.join(UI, "stamp", f"{min(s['f0'] + i - st0, round(sec(10) * FPS) - 1):04d}.png"))
         if pill:
             f = os.path.join(UI, "pill-" + pill[0], f"{s['f0'] + i - pill[1]:04d}.png")
             if os.path.exists(f): im = lay(im, f)

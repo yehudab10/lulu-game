@@ -27,3 +27,4 @@ __pycache__/
 # the edit cut to somebody else's song, with a private chat in it: never in this public repository
 trailer/*-ticking*.mp4
 scripts/trailer/origin.json
+scripts/trailer/work.json
