@@ -7,6 +7,8 @@
 import { ctx } from "../../../core/ctx.js";
 import { SWITCH, blank } from "./moon-data.js";
 import { RD } from "../orbit/ride.js";
+import * as Ways from "./ways.js";
+import * as After from "./after.js";
 
 let S = blank(), M = null, coming = null;
 /** Everything of the moon asks this first. */
@@ -16,7 +18,9 @@ export const load = () => (M ? Promise.resolve(M) : coming || (coming = import("
 export const api = {
     live, load, get on() { return !!(RD.on && RD.on.moon && RD.on.moon.on); }, get S() { return S; },
     /** After a refresh up there: the rest of her trip, from where she stood. → Promise<the ride's result | null> (there.js › back) */
-    back: () => (live() ? load().then(m => (m.back ? m.back() : null)) : Promise.resolve(null)),
+    back: o => (live() ? load().then(m => (m.back ? m.back(o) : null)) : Promise.resolve(null)),
+    /** Where a friend who holds the other couch is going → "moon" | undefined (ways.js) */
+    along: Ways.along,
 };
-export function init(s) { S = Object.assign(s, Object.assign(blank(), s)); }
-export const debug = { SWITCH, load, get M() { return M; }, get S() { return S; } };
+export function init(s) { S = Object.assign(s, Object.assign(blank(), s)); Ways.init(S, api); After.init(S, api); }
+export const debug = { Ways: Ways.waysDebug, After: After.afterDebug, SWITCH, load, get M() { return M; }, get S() { return S; } };
