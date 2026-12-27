@@ -101,7 +101,7 @@ const _k = Math.SQRT2;
 const stepOf = z => Math.pow(_k, Math.ceil(Math.log(z) / Math.log(_k) - 0.02));
 function want(aim) {
     const t = M.front; if (!t || !t.ok) return true;
-    if (t.night !== M.night || t.town !== townKey()) return true;
+    if (t.night !== M.night || t.town !== townKey() || ctx.time - t.t > 15) return true;          // (…and now and then: something was built, or came down)
     const kt = stepOf(aim); if (Math.abs(Math.log(kt / t.k)) > 0.2 && (kt < t.k * 0.8 || M.z > t.k * 1.02 || aim > t.k * 1.02)) return true;
     const half = t.S / 2 / t.k, far = Math.max(Math.abs(M.pos.x - t.cx), Math.abs(M.pos.z - t.cz));
     return far > (half - M.D * 0.66 / M.z) * 0.62;
@@ -112,7 +112,7 @@ function start(aim, vx, vz) {
     if (t.c.width !== px) t.c.width = t.c.height = px;
     if (t.S !== Scss) { t.S = Scss; t.c.style.width = t.c.style.height = Scss + "px"; }
     const lead = Math.min(1, 0.2 * M.D / M.z / (Math.hypot(vx, vz) * 2 + 0.01)) * 2;
-    t.k = kt; t.cx = M.pos.x + vx * lead; t.cz = M.pos.z + vz * lead; t.ok = false; t.night = M.night; t.town = townKey();
+    t.k = kt; t.cx = M.pos.x + vx * lead; t.cz = M.pos.z + vz * lead; t.ok = false; t.night = M.night; t.town = townKey(); t.t = ctx.time;
     const T = ctx.town, s = T && T.active ? (T.attached && T.highwayS != null ? T.highwayS : NaN) : ctx.car.s;
     M.job = { t, gen: drawGround({ g: t.g, px, k: kt * px / Scss, cx: t.cx, cz: t.cz, pal: M.night ? PAL.night : PAL.day, s }), key: t.town, ms: 0, worst: 0, steps: 0 };
 }

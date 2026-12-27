@@ -13,7 +13,7 @@ import { paved, pavedAt } from "../../world.js";
 import { planOf } from "../town/plan.js";
 import { placed, streetEnds, blockPolyOf } from "../world/mapkit.js";
 import { X } from "../town/exit.js";
-import { LAND } from "./data.js";
+import { LAND, AIRPORT } from "./data.js";
 
 /** The canvas speaks metres: the town's own (place = { x, z, rot }), or the world's. */
 export function metres(V, at = null) {
@@ -30,7 +30,7 @@ function* shapeOf(def, T) {
     let S = SHAPES.get(T.walls);
     if (S && S.done) return S;
     const plan = planOf(def); if (!plan) return null;
-    S = { done: false, blocks: new Path2D(), houses: new Path2D(), n: 0, streets: [], water: new Path2D(), sand: new Path2D(), park: new Path2D(), rail: null, land: LAND[def.id] || {}, box: { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 } };
+    S = { done: false, blocks: new Path2D(), houses: new Path2D(), n: 0, streets: [], water: new Path2D(), sand: new Path2D(), piers: new Path2D(), lots: new Path2D(), park: new Path2D(), rail: null, land: LAND[def.id] || {}, box: { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 } };
     for (const b of plan.BLOCKS) poly(S.blocks, blockPolyOf(b));
     const by = new Map();
     for (const st of plan.STREETS.concat(plan.APPROACH || [])) {
@@ -43,6 +43,10 @@ function* shapeOf(def, T) {
     for (const w of def.water || []) rect(S.water, w);
     for (const w of S.land.water || []) rect(S.water, w);
     for (const w of S.land.sand || []) rect(S.sand, w);
+    for (const w of S.land.block || []) rect(S.piers, w);
+    for (const w of S.land.lot || []) rect(S.lots, w);
+    for (const w of S.land.house || []) rect(S.houses, w);
+    for (const p of S.land.poly || []) poly(S.houses, p);
     for (const w of (S.land.park || []).concat(def.glades || [])) rect(S.park, w);
     for (const [x0, z0, x1, z1] of def.woods || []) { S.park.moveTo(x0 + 9, z0); S.park.lineTo(x1 + 9, z1); S.park.lineTo(x1 - 9, z1); S.park.lineTo(x0 - 9, z0); S.park.closePath(); }
     if (def.rail && def.rail.x != null) { S.rail = new Path2D(); const z = [S.box.z0 - 40, S.box.z1 + 40]; S.rail.moveTo(def.rail.x, z[0]); S.rail.lineTo(def.rail.x, z[1]); S.railW = def.rail.level === "street" ? 3 : Math.min(12, def.rail.deck || 9); }
@@ -65,6 +69,7 @@ function* drawTown(V, def, T, at) {
     g.fillStyle = pal.water; g.fill(S.water); g.strokeStyle = pal.waterEdge; g.lineWidth = m(1); g.stroke(S.water);
     g.fillStyle = pal.block; g.fill(S.blocks);
     g.fillStyle = pal.park; g.fill(S.park);
+    g.fillStyle = pal.yard; g.fill(S.lots); g.fillStyle = pal.street; g.fill(S.piers);
     if (S.rail && S.railW > 5) { g.strokeStyle = pal.park; g.lineWidth = S.railW + 5; g.stroke(S.rail); }
     yield;
     metres(V, at);
@@ -74,53 +79,75 @@ function* drawTown(V, def, T, at) {
     yield;
     metres(V, at);
     g.fillStyle = pal.house; g.fill(S.houses); g.strokeStyle = pal.houseEdge; g.lineWidth = m(0.9); g.stroke(S.houses);
+    // what other features have built in it (their own solids; she's in it, or they aren't there): walls, booths, a house on its lot
+    if (T.colliders && at) {
+        const q = new Path2D(); let n = 0;
+        for (const c of T.colliders) if (c.own && !c.off && c.r >= 0.75 && !SMALL.test(c.kind || "")) { const x = c.x - at.x, z = c.z - at.z; q.moveTo(x + c.r, z); q.arc(x, z, c.r, 0, 6.2832); n++; }
+        if (n) { metres(V, { x: at.x, z: at.z, rot: 0 }); g.strokeStyle = pal.houseEdge; g.lineWidth = m(1.8); g.stroke(q); g.fillStyle = pal.house; g.fill(q); metres(V, at); }
+    }
     if (S.rail) { g.lineCap = "butt"; g.strokeStyle = pal.rail; g.lineWidth = m(2.6); g.stroke(S.rail); g.setLineDash([m(2), m(4)]); g.lineWidth = m(6); g.stroke(S.rail); g.setLineDash([]); }
     yield;
 }
 
 // ── the highway ──────────────────────────────────────────────────────────
-const CELL = 100, ROW = 4, CELLS = new Map(), D0 = -332, D1 = 220;
+const CELL = 100, ROW = 4, CELLS = new Map(), D0 = -332, D1 = 252;
 const _a = {}, _b = {}, _c = {}, _d = {};
 /** Everything has moved (a new run, into a town and out of it): what is paved is asked again. */
 export function forget() { CELLS.clear(); }
 export const cellCount = () => CELLS.size;
-/** The edge between `a` (paved) and `b` (not) at metre s, to a quarter of a metre. */
-function edge(s, a, b) { for (let i = 0; i < 3; i++) { const m = (a + b) / 2; if (pavedAt(s, m) >= 2) a = m; else b = m; } return a; }
-/** 100 metres of the road's sides: what is paved there, as one path (world metres off the cell's own corner). */
+/** The edge between `a` (paved, `lv` or more) and `b` (not) at metre s, to a quarter of a metre. */
+function edge(s, a, b, lv) { for (let i = 0; i < 3; i++) { const m = (a + b) / 2; if (pavedAt(s, m) >= lv) a = m; else b = m; } return a; }
+/** 100 metres of the road's sides, as two paths (world metres off the cell's own corner): lots she can drive on (2), and lanes (3). The road is asked
+ *  every ROW metres; what is paved in one row runs on into what is paved in the next, so a slanting edge is a slanting line. */
 function* cellOf(i) {
     let C = CELLS.get(i); if (C && C.exits === X.exits.length && ctx.time - C.t < 20) return C;        // (what is paved is planned as she drives: an old answer is asked again)
     const road = ctx.world.highway, s0 = i * CELL; road.point(s0, 0, _a);
-    C = { x: _a.x, z: _a.z, path: new Path2D(), n: 0, t: ctx.time, exits: X.exits.length };
-    let t = performance.now();
-    for (let r = 0; r < CELL / ROW; r++) {
-        const s = s0 + r * ROW, mid = s + ROW / 2, e = s + ROW + 0.1; let from = null;
+    C = { x: _a.x, z: _a.z, lots: new Path2D(), lanes: new Path2D(), n: 0, t: ctx.time, exits: X.exits.length };
+    let t = performance.now(), was = [[], []];
+    for (let r = 0; r <= CELL / ROW; r++) {
+        const s = s0 + r * ROW, now = [[], []], from = [null, null];
         for (let d = D0; d <= D1; d += 2) {
-            if (!(d & 31) && performance.now() - t > 0.6) { yield; t = performance.now(); }
-            if (d > -8 && d < 8) { if (from != null) { quad(C, road, s, e, from, -7); from = null; } d = 6; continue; }
-            const on = d < D1 && pavedAt(mid, d) >= 2;
-            if (on && from == null) from = d === 8 ? 7 : edge(mid, d, d - 2);
-            else if (!on && from != null) { quad(C, road, s, e, from, edge(mid, d - 2, d)); from = null; }
+            if (!(d & 15) && performance.now() - t > 0.5) { yield; t = performance.now(); }
+            const mid = d > -8 && d < 8, v = mid || d >= D1 ? 0 : pavedAt(s, d);
+            for (let l = 0; l < 2; l++) {
+                const on = v >= l + 2;
+                if (on && from[l] == null) from[l] = d === 8 ? 6 : edge(s, d, d - 2, l + 2);
+                else if (!on && from[l] != null) { now[l].push([from[l], mid ? -6 : edge(s, d - 2, d, l + 2)]); from[l] = null; }
+            }
+            if (mid) d = 6;
         }
+        for (let l = 0; l < 2 && r; l++) {
+            const p = l ? C.lanes : C.lots, met = new Set();
+            for (const a of was[l]) {
+                const m = now[l].filter(b => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 0.3); m.forEach(b => met.add(b));
+                if (m.length === 1 && Math.abs(m[0][0] - a[0]) < 7 && Math.abs(m[0][1] - a[1]) < 7) quad(C, p, road, s - ROW, s, a[0], a[1], m[0][0], m[0][1]);
+                else if (m.length) for (const b of m) { const x = Math.max(a[0], b[0]), y = Math.min(a[1], b[1]); quad(C, p, road, s - ROW, s, x, y, x, y); }
+                else quad(C, p, road, s - ROW, s - ROW / 2, a[0], a[1], a[0], a[1]);
+            }
+            for (const b of now[l]) if (!met.has(b)) quad(C, p, road, s - ROW / 2, s, b[0], b[1], b[0], b[1]);
+        }
+        was = now;
     }
     if (CELLS.size > 60) CELLS.delete(CELLS.keys().next().value);
     CELLS.set(i, C);
     return C;
 }
-function quad(C, road, s0, s1, d0, d1) {
-    if (d1 - d0 < 0.5) return;
-    road.point(s0, d0, _a); road.point(s0, d1, _b); road.point(s1, d1, _c); road.point(s1, d0, _d); C.n++;
-    const p = C.path; p.moveTo(_a.x - C.x, _a.z - C.z); p.lineTo(_b.x - C.x, _b.z - C.z); p.lineTo(_c.x - C.x, _c.z - C.z); p.lineTo(_d.x - C.x, _d.z - C.z); p.closePath();
+function quad(C, p, road, s0, s1, a0, a1, b0, b1) {
+    road.point(s0 - 0.05, a0, _a); road.point(s0 - 0.05, a1, _b); road.point(s1 + 0.05, b1, _c); road.point(s1 + 0.05, b0, _d); C.n++;
+    p.moveTo(_a.x - C.x, _a.z - C.z); p.lineTo(_b.x - C.x, _b.z - C.z); p.lineTo(_c.x - C.x, _c.z - C.z); p.lineTo(_d.x - C.x, _d.z - C.z); p.closePath();
 }
-/** Buildings beside the road, as the things she can't walk through say it. */
-const SOLID = /^(house|shop|wall|building|terminal|store|town|campus|farm|lot|block|hangar|rest|gas)/;
+const SMALL = /^(car|tree|planter|lamp|pole|sign|bench|chair|stand|sherut|ped|lake|pond|useit|table|prop)/;
 function* drawHighway(V, inTown) {
     const { g, pal, k } = V, road = ctx.world.highway, half = V.px / k * 0.72, m = px => px / k, s0 = V.s - half, s1 = V.s + half;
     if (!road || !Number.isFinite(V.s)) return;
     if (!inTown && paved.length) {
         const list = []; for (let i = Math.floor(s0 / CELL); i <= Math.floor(s1 / CELL); i++) list.push(yield* cellOf(i));
         g.lineJoin = "round";
-        for (const C of list) if (C.n) { metres(V, C); g.strokeStyle = pal.streetEdge; g.lineWidth = m(2.4); g.stroke(C.path); }
-        for (const C of list) if (C.n) { metres(V, C); g.fillStyle = pal.ramp; g.fill(C.path); }
+        // (all the edges first, then all the ground: a line only where something ends)
+        for (const [w, col] of [["lots", pal.lot], ["lanes", pal.ramp]]) {
+            for (const C of list) if (C.n) { metres(V, C); g.strokeStyle = pal.streetEdge; g.lineWidth = m(2.4); g.stroke(C[w]); }
+            for (const C of list) if (C.n) { metres(V, C); g.fillStyle = g.strokeStyle = col; g.fill(C[w]); g.lineWidth = m(0.7); g.stroke(C[w]); }
+        }
         yield;
     }
     const p = new Path2D(); road.at(V.s, _a); const o = { x: _a.x, z: _a.z };
@@ -133,13 +160,17 @@ function* drawHighway(V, inTown) {
     yield;
     if (inTown || !ctx.world.chunks) return;
     // what stands beside it right now: the trees, and what she can't walk through
+    const A = ctx.airport; if (A && A.planned && Math.abs(A.planned.s + 330 - V.s) < half + 700) {
+        metres(V, o); for (const [col, b] of AIRPORT) { const w = [[b.f0, b.r0], [b.f1, b.r0], [b.f1, b.r1], [b.f0, b.r1]].map(([f, r]) => A.spot(f, r)); if (!w[0]) break;
+            g.beginPath(); w.forEach((e, i) => (i ? g.lineTo(e.x - o.x, e.z - o.z) : g.moveTo(e.x - o.x, e.z - o.z))); g.closePath(); g.fillStyle = pal[col]; g.fill(); if (col === "house") { g.strokeStyle = pal.houseEdge; g.lineWidth = m(1); g.stroke(); } }
+    }
     const q = new Path2D(), t = new Path2D(); let n = 0, nt = 0;
     for (const c of ctx.world.chunks.values()) {
         if (c.s1 < s0 || c.s0 > s1 || !c.colliders) continue;
         for (const h of c.colliders) {
             const x = h.x - o.x, z = h.z - o.z;
             if (h.kind === "tree") { const r = Math.max(2.4, h.r * 3); t.moveTo(x + r, z); t.arc(x, z, r, 0, 6.2832); nt++; }
-            else if (h.r >= 0.9 && SOLID.test(h.kind || "")) { q.moveTo(x + h.r, z); q.arc(x, z, h.r, 0, 6.2832); n++; }
+            else if (h.r >= 0.9 && !h.off && !SMALL.test(h.kind || "") && !/^cop/.test(h.kind || "")) { q.moveTo(x + h.r, z); q.arc(x, z, h.r, 0, 6.2832); n++; }
         }
     }
     metres(V, o);
