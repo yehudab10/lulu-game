@@ -3,7 +3,7 @@
 import * as THREE from "three";
 
 /** Cell in metres (small things — eyes, a mouth — keep finer ones) */
-export const CELL = { low: 0.046, medium: 0.038, high: 0.028 };
+export const CELL = { low: 0.062, medium: 0.042, high: 0.028 };
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
 /** suit = orbit/suit.js' with its bubble out. → { mesh, red: Set of corners from the suit (for her color), tris: [before, after], dispose() } or null (another kind of body: then nothing is changed) */
 export function* melt(obj, suit, tier) {

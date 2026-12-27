@@ -20,11 +20,11 @@ import { firstSign, flagField, oneFlag } from "./shared-flags.js";
 import { shipSteps } from "./shared-ships.js";
 import { Shade } from "./shared-shade.js";
 import { EM } from "./shared-puppet.js";
-import { NameTag } from "../../party/remote.js";
+import { Bubble, NameTag } from "../../party/remote.js";
 
 /** Flags a device draws, and how many of them with prints */
 export const SHOW = { low: 16, medium: 40, high: 60 }, TRACKS = { low: 4, medium: 10, high: 18 };
-const now = Net.now, wall = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now()), tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", ST = { on: null, slot: -1, list: null, spots: [], notes: new Map(), first: null, listAt: -1e9, put: "", gone: 0, L: [], cost: 0, peak: 0, sent: { list: 0, put: 0, note: 0 }, emN: 0 };
+const now = Net.now, wall = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now()), tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", ST = { on: null, next: null, slot: -1, list: null, spots: [], notes: new Map(), first: null, listAt: -1e9, put: "", gone: 0, L: [], cost: 0, peak: 0, sent: { list: 0, put: 0, note: 0 }, emN: 0 };
 export { oneFlag, flagIn, flagOut };
 export const switchOn = () => { const W = ctx.worldClock; return !!(W && W.flags && W.flags.moon === 1); };
 
@@ -74,21 +74,28 @@ export const walkers = () => ST.L.filter(N => !N.inside).map(N => N.row);
 export const cloths = () => ST.L.filter(N => N.cloth && !N.inside).map(N => ({ uid: N.uid, name: N.name })); export const seated = () => ST.L.filter(N => N.act === "sit" || N.act === "eat").map(N => ({ uid: N.uid, name: N.name, x: N.x, z: N.z }));
 
 // ── on the ground ──
-function open(r, G) {
-    const t = tier(), S = { r, G, t, folk: new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); }), shade: new Shade(G), field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, over: false, born: now() }; S.folk.words = words; ST.on = S; Net.forget();
-    if (r.trash) r.trash.push({ dispose: () => shut(S) }); const slice = () => new Promise(q => requestAnimationFrame(q)); slow(shipSteps(G, t, S.shade), slice, null, 3).then(s => { if (S.over) s.dispose(); else S.ships = s; }).catch(e => console.error("[moon] ships", e)); fetchList(G); return S;
+/** All of it that will ever be drawn, hidden, a piece at a time while she coasts (what is added to a scene gets its shaders then, core/warm.js): nothing is new when she comes down, or when somebody arrives. After a refresh: at once */
+function* make(S) {
+    const { G, t } = S; S.folk = new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); }); S.folk.words = words; yield; S.shade = new Shade(G); yield; S.ships = yield* shipSteps(G, t, S.shade); yield; S.field = flagField(G, t, SHOW[t], S.shade); yield; S.sign = firstSign(G, "", false); S.sign.obj.visible = false; yield;
+    S.tag = new NameTag(); S.tag.sp.visible = false; G.obj.add(S.tag.sp); S.bub = new Bubble(); S.bub.sp.visible = false; G.obj.add(S.bub.sp); S.made = true;
 }
-function shut(S) { if (S.over) return; S.over = true; if (ST.on === S) { ST.on = null; ST.L = []; ST.slot = -1; ST.notes.clear(); Net.forget(); } S.folk.dispose(); if (S.field) S.field.dispose(); if (S.ships) S.ships.dispose(); S.shade.dispose(); if (S.sign) S.sign.dispose(); if (S.tag) S.tag.dispose(); if (S.cloth) S.cloth.dispose(); }
+const slice = () => new Promise(q => requestAnimationFrame(q));
+function ready(r, G) {
+    const t = tier(), S = { r, G, t, folk: null, shade: null, field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, bub: null, over: false, made: false, born: now() }; S.gen = make(S); ST.next = S; if (r.trash) r.trash.push({ dispose: () => shut(S) });
+    slow((function* () { while (!S.over && !S.made) { S.gen.next(); yield; } })(), slice, null, 3).catch(e => console.error("[moon] everybody's things", e)); fetchList(G); return S;
+}
+function open(r, G) { const S = ST.next && ST.next.r === r && ST.next.G === G && !ST.next.over ? ST.next : ready(r, G); while (!S.made) S.gen.next(); ST.next = null; S.born = now(); ST.on = S; Net.forget(); fetchList(G); return S; }
+function shut(S) { if (S.over) return; S.over = true; if (ST.next === S) ST.next = null; if (ST.on === S) { ST.on = null; ST.L = []; ST.slot = -1; ST.notes.clear(); Net.forget(); } for (const x of [S.folk, S.field, S.ships, S.shade, S.sign, S.tag, S.bub, S.cloth]) if (x) x.dispose(); }
 /** Hers isn't in here (there.js has it in its hands): friends' first, then as the relay sorts them; a flag that comes both ways is one */
 function layFlags(S) {
     S.stale = false; readNotes(); const l = [], at = []; const add = f => { if (l.length >= SHOW[S.t] || at.some(q => Math.hypot(q.x - f.x, q.z - f.z) < 0.4)) return; if (ST.flag && Math.hypot(ST.flag.x - f.x, ST.flag.z - f.z) < 0.4) return; l.push(f); at.push(f); }; for (const [uid, f] of ST.notes) { const N = ST.L.find(q => q.uid === uid); if (N && N.hide) continue; f.name = N ? N.name : f.name || ""; add(f); } for (const f of ST.list || []) add(f);
-    if (l.length && !S.field) S.field = flagField(S.G, S.t, SHOW[S.t], S.shade); if (S.field) S.field.set(l, wall()); const had = S.tracks || new Set(), has = new Set(); let c = 0; for (const f of l) if (f.p && f.p.length && c < TRACKS[S.t]) { const k = "f:" + f.x.toFixed(1) + ":" + f.z.toFixed(1); has.add(k); c++; if (!had.has(k)) S.G.prints.others(k, f.p); } for (const k of had) if (!has.has(k)) S.G.prints.others(k, null); S.tracks = has; S.flags = l;
-    if (ST.first && (!S.sign || S.sign.name !== ST.first.name)) { if (S.sign) S.sign.dispose(); S.sign = firstSign(S.G, ST.first.name); }
+    S.field.set(l, wall()); const had = S.tracks || new Set(), has = new Set(); let c = 0; for (const f of l) if (f.p && f.p.length && c < TRACKS[S.t]) { const k = "f:" + f.x.toFixed(1) + ":" + f.z.toFixed(1); has.add(k); c++; if (!had.has(k)) S.G.prints.others(k, f.p); } for (const k of had) if (!has.has(k)) S.G.prints.others(k, null); S.tracks = has; S.flags = l;
+    if (ST.first && (!S.signed || S.sign.name !== ST.first.name)) { const was = S.sign; S.sign = firstSign(S.G, ST.first.name); S.signed = true; was.dispose(); }
 }
 /** Whose flag is it? Written over the nearest one, when she stands by it */
-function nameNear(S, me, cam) { let b = null, d = 4.2; for (const f of S.flags || []) if (f.name) { const q = Math.hypot(f.x - me.x, f.z - me.z); if (q < d) { d = q; b = f; } } if (!b) { if (S.tag) S.tag.sp.visible = false; return; } if (!S.tag) { S.tag = new NameTag(); S.G.obj.add(S.tag.sp); } S.tag.set(b.name, "#F2B93B", null); const s = S.tag.sp, k = 0.46 * S.tag.base; s.scale.set(k, k * S.tag.aspect, 1); s.material.opacity = Math.min(1, (4.2 - d) * 1.6); s.position.set(b.x + Math.cos(b.yaw) * 0.5, S.G.h(b.x, b.z) + 2.42, b.z - Math.sin(b.yaw) * 0.5); s.visible = true; void cam; }
+function nameNear(S, me, cam) { let b = null, d = 4.2; for (const f of S.flags || []) if (f.name) { const q = Math.hypot(f.x - me.x, f.z - me.z); if (q < d) { d = q; b = f; } } if (!b) { S.tag.sp.visible = false; return; } S.tag.set(b.name, "#F2B93B", null); const s = S.tag.sp, k = 0.46 * S.tag.base; s.scale.set(k, k * S.tag.aspect, 1); s.material.opacity = Math.min(1, (4.2 - d) * 1.6); s.position.set(b.x + Math.cos(b.yaw) * 0.5, S.G.h(b.x, b.z) + 2.42, b.z - Math.sin(b.yaw) * 0.5); s.visible = true; void cam; }
 export function step(dt, cam) {
-    const r = RD.on, M = r && r.to === "moon" && r.moon, G = M && M.G, live = G && (M.on || PHASE[r.phase]) && !(r.phase === "m_back" && r.t > 9); let S = ST.on; if (S && (!live || S.G !== G)) { if (!live && S.r === r && G) { S.away = (S.away || 0) + dt; if (S.away < 1) return; } shut(S); S = null; } if (!live) return; if (!S) S = open(r, G); S.away = 0;
+    const r = RD.on, M = r && r.to === "moon" && r.moon, G = M && M.G, live = G && (M.on || PHASE[r.phase]) && !(r.phase === "m_back" && r.t > 9); let S = ST.on; if (S && (!live || S.G !== G)) { if (!live && S.r === r && G) { S.away = (S.away || 0) + dt; if (S.away < 1) return; } shut(S); S = null; } if (!live) { if (G && !S && !ST.next && r.phase === "m_coast" && r.t > 1.5) ready(r, G); return; } if (!S) S = open(r, G); S.away = 0;
     const a = performance.now(), me = M.on && M.me ? M.me : { x: SPOT.out.x, z: SPOT.out.z }, L = ST.L = online() || Net.netDebug.fake ? Net.here(dt) : [];
     // a landing place of her own, once she knows who else is there
     if (now() - S.born > 1.2 && (Net.inRoom() || Net.netDebug.fake)) { const uid = Net.myUid(), s = mySlot(uid, L.map(N => [N.slot, N.uid]), ST.slot); if (uid) ST.slot = s; }
@@ -97,7 +104,7 @@ export function step(dt, cam) {
     if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } S.ships.step(me); }
     // prints: not more than three times a second, the mesh is written anew each time
     if ((S.printT -= dt) <= 0 && S.dirty.size) { S.printT = 0.33; for (const [uid, l] of S.dirty) G.prints.others("w:" + uid, l); S.dirty.clear(); }
-    const c = ctx.mp && ctx.mp.notes && Net.inRoom() ? ctx.mp.notes().size : 0; if (c !== S.noteN || L.length !== S.len) { S.noteN = c; S.len = L.length; S.stale = true; } if (S.stale) layFlags(S); nameNear(S, me, cam); if (S.sign) S.sign.obj.visible = Math.hypot(me.x - SIGN.x, me.z - SIGN.z) < 32; if (M.on) mine(r);
+    const c = ctx.mp && ctx.mp.notes && Net.inRoom() ? ctx.mp.notes().size : 0; if (c !== S.noteN || L.length !== S.len) { S.noteN = c; S.len = L.length; S.stale = true; } if (S.stale) layFlags(S); nameNear(S, me, cam); S.sign.obj.visible = !!S.signed && Math.hypot(me.x - SIGN.x, me.z - SIGN.z) < 32; if (M.on) mine(r);
     // hers goes out: the note when it stands (and once more with the prints of the walk home), the relay's row twenty seconds later or when she climbs in
     if (ST.flag && M.on) { ST.noteT = (ST.noteT || 0) + dt; if (!ST.noteAt && ST.noteT > 2) { ST.noteAt = now(); ST.noteT = 0; note(G); S.putT = 20; } } if (!S.putT && M.on && now() - S.born > 25) S.putT = 0.01; if (S.putT > 0 && (S.putT -= dt) <= 0) { S.putT = -1; put(G); } if (r.phase === "m_in" && !S.last) { S.last = true; if (ST.noteAt) note(G); if (ST.flag) put(G); }
     const ms = performance.now() - a; ST.cost += (ms - ST.cost) * 0.05; ST.peak = Math.max(ST.peak, ms);
@@ -107,7 +114,7 @@ function laid(S, L, r) { const want = L.some(N => N.cloth && !N.inside) && !(The
 /** Two who stand in the same spot: on every screen the others give way a little, nobody is pushed */
 function apart(L, me, on) { for (const N of L) { if (N.inside || N.act !== "walk" || N.y > 0.3) { N.ax = N.az = 0; continue; } let x = 0, z = 0; const off = (a, b) => { const dx = N.x - a, dz = N.z - b, d = Math.hypot(dx, dz); if (d < 0.85) { const h = d > 0.03 ? 0 : parseInt(N.uid.slice(0, 4), 36) || 1, k = 0.85 - d; x += (h ? Math.sin(h) : dx / d) * k; z += (h ? Math.cos(h) : dz / d) * k; } }; if (on) off(me.x, me.z); for (const O of L) if (O !== N && O.uid < N.uid && !O.inside) off(O.x, O.z); N.ax = (N.ax || 0) + (x - (N.ax || 0)) * 0.12; N.az = (N.az || 0) + (z - (N.az || 0)) * 0.12; N.x += N.ax; N.z += N.az; } }
 
-for (const h of ["prerender", "prerenderView"]) hook(h, (dt, cam) => { if (!ST.hand && (ST.on || (RD.on && RD.on.moon))) try { step(dt || 0, cam || ctx.camera); } catch (e) { if (!ST.err) { ST.err = e; console.error("[moon] everybody", e); } } });
+for (const h of ["prerender", "prerenderView"]) hook(h, (dt, cam) => { if (!ST.hand && (ST.on || ST.next || (RD.on && RD.on.moon))) try { step(dt || 0, cam || ctx.camera); } catch (e) { if (!ST.err) { ST.err = e; console.error("[moon] everybody", e); } } });
 if (ctx.space && ctx.space.moon) Object.assign(ctx.space.moon, { wire, wave });
 // (there.js asks `free` and `seated` here itself. The two files import each other: nothing of There may be read while this one loads)
 /** What is drawn of it: [draws, triangles], the live shadow of the nearest one counted twice (tools and tests; a sprite is a draw of two) */
