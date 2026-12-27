@@ -1,9 +1,12 @@
 # The whole story, on one page
 
-> *In loving memory of*
-> *Sarah Tyberg a"h*
+> In loving memory of
+>
+> Sarah Tyberg a"h
+>
+> שרה הינדא בת אברהם הלוי ע"ה
 
-*These two lines stand by themselves before the first evening, and again on the very last page. Nothing funny comes directly before or after them, and nothing else is on the picture with them.*
+*These three lines stand by themselves before the first evening, and again on the very last page. Nothing funny comes directly before or after them, and nothing else is on the picture with them.*
 
 ## The thing
 
