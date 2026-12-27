@@ -67,7 +67,7 @@ Marks as in the other files: **[C]** certain · **[L]** likely · **[D]** disput
 | **The husband** | The outline doesn't mention one. Men were sent to work in northern France from the spring on, and most of them were later deported. [C] (1, 4) An empty chair and a postcard would be true. **The postcard in (2) is a real one: not its words.** |
 | **The three Thursdays** | True to what children tell: they waited, and then the waiting got thinner. It's the best thing in the outline, and the hardest. |
 
-## Does anything in the outline resemble a real person? (commits `eb904ec4`, `3ca18541`)
+## Does anything in the outline resemble a real person? (commits `eb904ec4`, `3ca18541`, `d533579f`: cat, postcard, coat and age are now corrected there)
 
 I read the rest of (2) for this, and searched the two studies (3, 7) and the short memoirs (5) for each detail.
 
@@ -82,6 +82,10 @@ I read the rest of (2) for this, and searched the two studies (3, 7) and the sho
 | The Thursdays at the window | No. That a child went on waiting for a parent for years is told by more than one. The Thursdays are yours. |
 | **The cat in the hall** | **Take it out.** Regina Sluszny, a hidden child from Antwerp who is well known in Belgium, tells how it was through the **cats** of the people who then took her in that she came to them. It's a different scene, but the same town, a small girl, a cat, a stranger's house. People there would think of her. Something else has to make a child let go. |
 | **The husband sent to work in France, and the postcard** | **Keep the first, take out the second.** Thousands of Antwerp men were sent there (1, 4). But "from France, a postcard" is exactly how Daniel Goldsmith tells of his father (2). Without it: he goes, and no word comes. |
+
+**The new door scene (`d533579f`): the shoe comes open, the child ties it and doesn't look up, the steps go down, "Look!"** No match in any of the texts here, nor in four web searches and the ADL's collection of hidden children's stories, searched for words. A child sent away from its mother in Antwerp is a real story (Fred Kader, at the station, told by her to walk away), but a different one.
+
+**A child's shoe is never only a shoe here.** The heaps of shoes at Auschwitz are what most people see before them, and in 2020 the museum there [found the name of a six-year-old, Amos Steinberg, written in one](https://www.auschwitz.org/en/museum/news/touching-discoveries-in-childrens-shoes,1435.html), probably by his mother (search summary only; I didn't read the page). That isn't a reason to drop the scene, which is about a living child tying her own. But never show the shoes alone, empty, or without her feet in them, and don't write a name in them.
 
 **How much I read, so that nobody takes "no" for more than it is.** One interview nearly whole (2). Three more interviews in the Washington museum's collection (9), and three short memoirs, only in part or by searching for words. Two studies that quote several dozen testimonies (3, 7), also by searching for words, not from cover to cover. No video, and nothing told by a mother from Antwerp herself. There are thousands of testimonies. "No" means "not in what I saw". The museum in Mechelen should be asked this very question before anything is public.
 
