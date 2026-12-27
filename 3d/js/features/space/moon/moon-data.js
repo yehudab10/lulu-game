@@ -8,7 +8,9 @@ export const SWITCH = { on: Q === "1" || (Q !== "0" && false) };
 export const NM = { rocket: "the Longer Schlep", place: "the moon", sub: "very very far" };
 
 /** The ground she can walk on, in its own metres: 0,0 = where the Kneidel stands, x right and z toward her as she climbs out, y up. Past `edge` it goes on to the horizon, and she is turned round softly. */
-export const GROUND = { edge: 95, turn: 80, horizon: 420 };
+export const GROUND = { edge: 95, turn: 80, horizon: 420, seed: 1950 };      // (one moon: the same hills and stones on every screen; the seed never changes once players have been there)
+/** Everybody's place on the relay while they stand on it, and where the others' ships stand (metres round 0,0). */
+export const ZONE = "moon", RING = { r: 26, n: 12 };
 /** Where things stand on it (metres). */
 export const SPOT = {
     pod: { x: 0, z: 0, r: 4.2 }, out: { x: 0, z: 6.4, h: 0 },
