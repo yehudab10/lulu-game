@@ -61,3 +61,18 @@ A moment is a row in `light.js › MOMENTS` (dusk late night noon): sky above an
 
 ## Before you say it's good
 A face at arm's length · hands · feet on the ground · somebody turning · all three levels · by lamplight and by day · at 844 × 390. `node 3d/docs/story/look/measure.js` for the counts.
+
+## Egypt's own (27 December)
+```js
+const look = await makeLook(renderer, { tier, base, surf: "surf/egypt", things: "things/egypt" });      // its own eight surfaces and things, in place of Spain's
+const tom = await look.lamb();                    // tom.go(x, z) · follow(who) · nibble(() => point) · push(() => point) · tug(0…1) · skip() · rest() · up()
+```
+**The lamb in the stage's words** (`features/story/egypt/lamb.js`): `obj, update, pose("stand"|"pull"|"lie"), look, talk, hop, bite(thing), pull(k, slip), dispose`; `obj.userData.speed` = the stage moves him, he only walks. Not tried on the stage yet.
+
+**The drill** (`drilling.js`) shows the state of `features/story/drill.js` as it is:
+```js
+const [him, her] = await Promise.all([look.person("grandpahand", { gait: "man", close: true }), look.person("atarahand", { close: true })]);
+const d = await makeDrilling(look, { him, her, at: [-1.42, 2.1], facing: Math.PI / 2 });      d.show(D, dt);  d.through();  d.dispose();
+```
+**The second way in:** `makeWayIn(renderer, { tier, base, to: "egypt" })`, the same calls as the first. After `there` it goes on by itself: `falls lies nose sniff pushes takes gone`. MEDIUM: 30 MB of pictures.
+

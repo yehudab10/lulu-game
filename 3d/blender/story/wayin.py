@@ -11,7 +11,7 @@ STATE = 'worn'                                        # 'worn': the kitchen's an
 def n3(p, f, sd): q = p * f; return (np.sin(q[:, 0] * 1.7 + sd + 1.3 * np.sin(q[:, 1] * 1.1 + sd)) + np.sin(q[:, 1] * 2.1 + 2 * sd + 1.1 * np.sin(q[:, 2] * 1.3)) + np.sin(q[:, 2] * 1.9 + 3 * sd + 1.2 * np.sin(q[:, 0] * .9 + sd))) / 3
 def stone(p):
     r = np.hypot(p[:, 0], p[:, 2]); a = np.arctan2(p[:, 2], p[:, 0]); dome = np.where(p[:, 1] > 0, H0 * (1 - .46 * (r / R0) ** 2.0), H0 * (1 - .04 * (r / R0) ** 4));          # flat below, a low dome above (facts/1-egypt-town.md, 5)
-    q = np.stack([r - (R0 - .34), np.abs(p[:, 1]) - (dome - .34)], -1); d = np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - .34 + .035 * np.cos(2 * a + .6) + .02 * np.sin(5 * a)
+    q = np.stack([r - (R0 - .34), np.abs(p[:, 1]) - (dome - .34)], -1); d = np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - .34 + (.035 * np.cos(2 * a + .6) + .02 * np.sin(5 * a)) * np.clip(r / 1.1, 0, 1) ** 2
     if STATE != 'worn':
         if STATE == 'new': h = .36 + .05 * np.exp(-((np.abs(p[:, 1]) - H0) / .12) ** 2) - r; d = -S.smin(-d.astype(np.float32), -h.astype(np.float32), .05)
         return (d + .020 * n3(p, 1.6, 1.) + .010 * n3(p, 5., 2.) + .003 * n3(p, 19., 3.)).astype(np.float32)
@@ -114,8 +114,8 @@ if __name__ == '__main__':
         sys.argv.append('stone')
     if 'stone' not in sys.argv[2:]:
         for n, f, fl, big, sd in (('a', cloth_table, .4, 18, 3), ('b', wood_table, .0, 30, 5), ('e', earth_table, .9, 14, 8)):
-            if 'earth' in sys.argv[2:] and n != 'e': continue
-            rng = np.random.default_rng(sd); c, hg, dp = f(rng); D = painted(c, hg, dp, rng, fl, big); q8(D[..., :3]).save(f'{out}/table_{n}_c.webp', quality=86); q8(D[..., 3:] * .5 + .5).save(f'{out}/table_{n}_n.webp', quality=84)
+            if ('earth' in sys.argv[2:]) != (n == 'e'): continue                    # python wayin.py <ground dir> earth → earth_c, earth_n
+            rng = np.random.default_rng(sd); c, hg, dp = f(rng); D = painted(c, hg, dp, rng, fl, big); nm = 'earth' if n == 'e' else 'table_' + n; q8(D[..., :3]).save(f'{out}/{nm}_c.webp', quality=86); q8(D[..., 3:] * .5 + .5).save(f'{out}/{nm}_n.webp', quality=84)
     for f in os.listdir(out):                                                    # the loader wants a gray picture beside each: here nothing but white
         if f.endswith(('_c.webp', '_n.webp')) and not os.path.exists(out + '/' + f[:-5] + 'a.webp'): Image.new('L', Image.open(out + '/' + f).size, 255).save(out + '/' + f[:-5] + 'a.webp', quality=50)
     print({f: os.path.getsize(out + '/' + f) // 1024 for f in sorted(os.listdir(out))})

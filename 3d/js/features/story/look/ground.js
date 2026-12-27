@@ -1,4 +1,4 @@
-// A PIECE OF GROUND SEEN FROM A FOOT AWAY: 72 × 54 cm painted, going on mirrored. For close-ups on the floor (the drill, the lamb's nose).   const g = await loadGround(L, L.base + "wayin/table_e", { at: [x, y, z], turn });  g.dark.value.set(x, y, z, how high it floats)
+// A PIECE OF GROUND SEEN FROM A FOOT AWAY: 72 × 54 cm painted, going on mirrored. For close-ups on the floor (the drill, the lamb's nose).   const g = await loadGround(L, L.base + "ground/earth", { at: [x, y, z], turn });  g.dark.value.set(x, y, z, how high it floats)
 import * as THREE from "three";
 import { U } from "./light.js";
 import { COMMON } from "./glsl.js";
