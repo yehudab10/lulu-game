@@ -2,7 +2,7 @@
 // round it, one small sign) lies where it lies. Nobody can push, take, undo or block anything of anybody's. Alone, offline, or with the relay's switch off it is her own moon, and nothing here asks for anything.
 //
 //  Comes with all.js, does nothing until r.moon.G is there, and lets go of everything when she's off again. Files: shared-rules.js (pure, the relay's too) · shared-net.js (who is there) · shared-folk.js + shared-puppet.js (bodies) ·
-//  shared-ships.js · shared-flags.js. What stays is the relay's server/moon.mjs, only while /world/config says moon: 1.
+//  shared-light.js (those further off) · shared-ships.js · shared-flags.js · shared-shade.js (their shadows). What stays is the relay's server/moon.mjs, only while /world/config says moon: 1.
 //
 //  For the other parts:  free(x, z, r?) is there room for a flag here?  ·  planted({ cloth, edge, x, z, yaw }) hers stands now  ·  walkers() everybody else  ·  cloths() where somebody's tablecloth lies  ·  oneFlag() (shared-flags.js)
 //  On ctx.space.moon: wire() what goes out (multiplayer/index.js › myPose asks), wave(i?) the emote wheel (party/emotes.js asks).
@@ -18,11 +18,12 @@ import { GAP, MAX, flagIn, flagOut, ground, mySlot, printsIn, printsRound, wireI
 import { Folk } from "./shared-folk.js";
 import { firstSign, flagField, oneFlag } from "./shared-flags.js";
 import { shipSteps } from "./shared-ships.js";
+import { Shade } from "./shared-shade.js";
 import { EM } from "./shared-puppet.js";
 import { NameTag } from "../../party/remote.js";
 
 /** Flags a device draws, and how many of them with prints */
-export const SHOW = { low: 16, medium: 40, high: 90 }, TRACKS = { low: 4, medium: 10, high: 18 };
+export const SHOW = { low: 16, medium: 40, high: 60 }, TRACKS = { low: 4, medium: 10, high: 18 };
 const now = Net.now, wall = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now()), tier = () => (ctx.gfx && ctx.gfx.tier) || "medium", ST = { on: null, slot: -1, list: null, spots: [], notes: new Map(), first: null, listAt: -1e9, put: "", gone: 0, L: [], cost: 0, peak: 0, sent: { list: 0, put: 0, note: 0 }, emN: 0 };
 export { oneFlag, flagIn, flagOut };
 export const switchOn = () => { const W = ctx.worldClock; return !!(W && W.flags && W.flags.moon === 1); };
@@ -74,14 +75,14 @@ export const cloths = () => ST.L.filter(N => N.cloth && !N.inside).map(N => ({ u
 
 // ── on the ground ──
 function open(r, G) {
-    const t = tier(), S = { r, G, t, folk: new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); }), field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, over: false, born: now() }; S.folk.words = words; ST.on = S; Net.forget();
-    if (r.trash) r.trash.push({ dispose: () => shut(S) }); const slice = () => new Promise(q => requestAnimationFrame(q)); slow(shipSteps(G, t), slice, null, 3).then(s => { if (S.over) s.dispose(); else S.ships = s; }).catch(e => console.error("[moon] ships", e)); fetchList(G); return S;
+    const t = tier(), S = { r, G, t, folk: new Folk(G, t, (uid, l) => { S.dirty.set(uid, l); }), shade: new Shade(G), field: null, ships: null, sign: null, dirty: new Map(), printT: 0, stale: true, up: new Map(), tag: null, over: false, born: now() }; S.folk.words = words; ST.on = S; Net.forget();
+    if (r.trash) r.trash.push({ dispose: () => shut(S) }); const slice = () => new Promise(q => requestAnimationFrame(q)); slow(shipSteps(G, t, S.shade), slice, null, 3).then(s => { if (S.over) s.dispose(); else S.ships = s; }).catch(e => console.error("[moon] ships", e)); fetchList(G); return S;
 }
-function shut(S) { if (S.over) return; S.over = true; if (ST.on === S) { ST.on = null; ST.L = []; ST.slot = -1; ST.notes.clear(); Net.forget(); } S.folk.dispose(); if (S.field) S.field.dispose(); if (S.ships) S.ships.dispose(); if (S.sign) S.sign.dispose(); if (S.tag) S.tag.dispose(); if (S.cloth) S.cloth.dispose(); }
+function shut(S) { if (S.over) return; S.over = true; if (ST.on === S) { ST.on = null; ST.L = []; ST.slot = -1; ST.notes.clear(); Net.forget(); } S.folk.dispose(); if (S.field) S.field.dispose(); if (S.ships) S.ships.dispose(); S.shade.dispose(); if (S.sign) S.sign.dispose(); if (S.tag) S.tag.dispose(); if (S.cloth) S.cloth.dispose(); }
 /** Hers isn't in here (there.js has it in its hands): friends' first, then as the relay sorts them; a flag that comes both ways is one */
 function layFlags(S) {
     S.stale = false; readNotes(); const l = [], at = []; const add = f => { if (l.length >= SHOW[S.t] || at.some(q => Math.hypot(q.x - f.x, q.z - f.z) < 0.4)) return; if (ST.flag && Math.hypot(ST.flag.x - f.x, ST.flag.z - f.z) < 0.4) return; l.push(f); at.push(f); }; for (const [uid, f] of ST.notes) { const N = ST.L.find(q => q.uid === uid); if (N && N.hide) continue; f.name = N ? N.name : f.name || ""; add(f); } for (const f of ST.list || []) add(f);
-    if (l.length && !S.field) S.field = flagField(S.G, S.t, SHOW[S.t]); if (S.field) S.field.set(l, wall()); const had = S.tracks || new Set(), has = new Set(); let c = 0; for (const f of l) if (f.p && f.p.length && c < TRACKS[S.t]) { const k = "f:" + f.x.toFixed(1) + ":" + f.z.toFixed(1); has.add(k); c++; if (!had.has(k)) S.G.prints.others(k, f.p); } for (const k of had) if (!has.has(k)) S.G.prints.others(k, null); S.tracks = has; S.flags = l;
+    if (l.length && !S.field) S.field = flagField(S.G, S.t, SHOW[S.t], S.shade); if (S.field) S.field.set(l, wall()); const had = S.tracks || new Set(), has = new Set(); let c = 0; for (const f of l) if (f.p && f.p.length && c < TRACKS[S.t]) { const k = "f:" + f.x.toFixed(1) + ":" + f.z.toFixed(1); has.add(k); c++; if (!had.has(k)) S.G.prints.others(k, f.p); } for (const k of had) if (!has.has(k)) S.G.prints.others(k, null); S.tracks = has; S.flags = l;
     if (ST.first && (!S.sign || S.sign.name !== ST.first.name)) { if (S.sign) S.sign.dispose(); S.sign = firstSign(S.G, ST.first.name); }
 }
 /** Whose flag is it? Written over the nearest one, when she stands by it */
@@ -93,7 +94,7 @@ export function step(dt, cam) {
     if (now() - S.born > 1.2 && (Net.inRoom() || Net.netDebug.fake)) { const uid = Net.myUid(), s = mySlot(uid, L.map(N => [N.slot, N.uid]), ST.slot); if (uid) ST.slot = s; }
     hers(S); laid(S, L, r); apart(L, me, M.on); S.folk.step(dt, L, me, cam);
     // their ships: down out of the black as they land, up again as they go
-    if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } }
+    if (S.ships) { const q = []; for (const N of L) { let k = S.up.get(N.uid); if (k == null) k = N.act === "down" ? 0 : 1; k = Math.max(0, Math.min(1, k + (N.act === "up" ? -dt / 7 : N.act === "down" ? dt / 5 : dt))); S.up.set(N.uid, k); if (N.slot < RING.n) q.push({ slot: N.slot, k: 1 - (1 - k) * (1 - k) }); } for (const u of S.up.keys()) if (!L.some(N => N.uid === u)) S.up.delete(u); const key = q.map(e => e.slot + ":" + e.k.toFixed(3)).join(); if (key !== S.shipKey) { S.shipKey = key; S.ships.set(q); } S.ships.step(me); }
     // prints: not more than three times a second, the mesh is written anew each time
     if ((S.printT -= dt) <= 0 && S.dirty.size) { S.printT = 0.33; for (const [uid, l] of S.dirty) G.prints.others("w:" + uid, l); S.dirty.clear(); }
     const c = ctx.mp && ctx.mp.notes && Net.inRoom() ? ctx.mp.notes().size : 0; if (c !== S.noteN || L.length !== S.len) { S.noteN = c; S.len = L.length; S.stale = true; } if (S.stale) layFlags(S); nameNear(S, me, cam); if (M.on) mine(r);

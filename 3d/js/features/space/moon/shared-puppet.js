@@ -14,7 +14,7 @@ Object.assign(POSES, {
     mCatch: P({ Spine: [0.52, 0, 0], Head: [-0.22, 0, 0], UpperArmL: [-1.35, 0.30], UpperArmR: [-1.35, -0.30], ForeArmL: [-0.30, 0], ForeArmR: [-0.30, 0], ThighL: [-0.86, 0.14], ThighR: [-0.52, -0.14], ShinL: [1.05, 0], ShinR: [0.95, 0] }), mReach: P({ Spine: [0.12, 0, 0], Head: [-0.12, 0, 0], UpperArmR: [-1.75, -0.08], ForeArmR: [-0.18, 0] }),
     mClimb: P({ Spine: [0.06, 0, 0], Head: [-0.15, 0, 0], UpperArmL: [-2.1, 0.12], UpperArmR: [-1.7, -0.12], ForeArmL: [-0.7, 0], ForeArmR: [-1.0, 0], ThighL: [-0.75, 0.05], ThighR: [-0.15, -0.05], ShinL: [1.0, 0], ShinR: [0.35, 0] }),
 });
-const POSE = { sit: "mSit", eat: "mEat", plant: "mPlant", shake: "mShake", phone: "mPhone", catch: "mCatch", reach: "mReach", look: "mLook", ladder: "mClimb" };
+export const POSE = { sit: "mSit", eat: "mEat", plant: "mPlant", shake: "mShake", phone: "mPhone", catch: "mCatch", reach: "mReach", look: "mLook", ladder: "mClimb" };
 /** The eight of the wheel (party/emotes.js, the same order): where the arms go, t = seconds into it. → what is added to arms that hang; s = seconds it lasts */
 export const EM = [
     { s: 2.6, a: t => ({ UpperArmR: [-2.55, -0.30], ForeArmR: [-0.35, 0.55 * Math.sin(t * 9)] }) }, { s: 2.4, a: () => ({ UpperArmR: [-1.45, -0.05], ForeArmR: [0.2, 0] }) }, { s: 2.4, a: () => ({ UpperArmR: [-1.35, -0.05], ForeArmR: [-0.85, 0] }) },
