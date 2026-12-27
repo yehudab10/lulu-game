@@ -19,12 +19,14 @@ const _c = new THREE.Color(), _t = new THREE.Color(), _p = new THREE.Vector3(), 
 /** What is red on the suit gets her own color: [vertex …] once, then as often as she likes */
 function redOf(g, own) { const a = g.attributes.color, l = []; _t.set(PAINT.tomato); for (let i = 0; i < a.count; i++) if ((!own || own[i]) && Math.abs(a.getX(i) - _t.r) + Math.abs(a.getY(i) - _t.g) + Math.abs(a.getZ(i) - _t.b) < 0.02) l.push(i); return l; }
 
+/** Color and hairdo as this device can draw it now: a style nobody knows is the hair she has by herself, one that has still to be fetched is put on when it is here */
+const lookOf = (C, k = personKey(C.style)) => (C.hair || "") + "|" + k;
 function* person(G, N, tier, U) {
     const C = N.colors, k = personKey(C.style), per = spawnPerson(models[k] ? k : "luluPerson", { colors: C.hair ? { Hair: C.hair } : null }); yield; per.obj.name = "Moon_other"; per.obj.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     // (never her finest face: that one is for herself)
     if (per.doll) { const d = per.doll, was = d.lod, least = tier === "high" ? 1 : 2; d.lod = l => was.call(d, Math.max(l, least)); d.lod(d.level); } yield;
     const suit = yield* suitSteps(per, U, "low"); suit.out(true); yield; const one = yield* melt(per.obj, suit, tier), M = one ? one.mesh : suit.mesh, F = { N, per, suit, one, red: M ? redOf(M.geometry, one && one.own) : [], key: "", obj: per.obj, act: new Body(per, 1 + Math.random() * 5) };
-    F.wear = c => { if (c === F.key) return; F.key = c; if (!M) return; accent(c, _c); const a = M.geometry.attributes.color; for (const i of F.red) a.setXYZ(i, _c.r, _c.g, _c.b); a.needsUpdate = true; }; F.wear(C.accent); F.look = (C.hair || "") + "|" + (C.style || ""); return F;
+    F.wear = c => { if (c === F.key) return; F.key = c; if (!M) return; accent(c, _c); const a = M.geometry.attributes.color; for (const i of F.red) a.setXYZ(i, _c.r, _c.g, _c.b); a.needsUpdate = true; }; F.wear(C.accent); F.look = lookOf(C, k); return F;
 }
 /** Everybody but her. U = the light of the ground (G.L). marks(uid, list) = where their boots came down */
 export class Folk {
@@ -32,7 +34,7 @@ export class Folk {
     /** L = shared-net.js' walkers, me = { x, z } */
     step(dt, L, me, camera) {
         const t = now(), G = this.G; for (const N of L) { N.dm = Math.hypot(N.x - me.x, N.z - me.z); N.d = N.dm - (this.F.has(N.uid) ? 4 : 0) - (N.friend ? 3 : 0); } const by = L.filter(N => !N.inside).sort((a, b) => a.d - b.d), whole = by.filter(N => N.dm < NEAR[this.F.has(N.uid) ? 1 : 0]).slice(0, this.many), W = new Set(whole.map(N => N.uid)), seen = new Set(L.map(N => N.uid));
-        for (const [uid, F] of this.F) { const N = F.N; if (!seen.has(uid) || !W.has(uid)) { this.drop(uid); continue; } if (F.look !== (N.colors.hair || "") + "|" + (N.colors.style || "") && t - (F.lookT || (F.lookT = t)) > 1.5) this.drop(uid); }
+        for (const [uid, F] of this.F) { const N = F.N; if (!seen.has(uid) || !W.has(uid)) { this.drop(uid); continue; } if (F.look !== lookOf(N.colors) && t - (F.lookT || (F.lookT = t)) > 1.5) this.drop(uid); }
         this.make(whole);
         for (const N of whole) { const F = this.F.get(N.uid); if (!F) continue; F.N = N; F.wear(N.colors.accent); const P = F.P || (F.P = this.legs(N)); F.act.W = P; P.follow(dt, N); F.act.show(dt, N, t); F.obj.visible = true; if (F.suit.hair) F.suit.hair(P.air ? Math.min(0.4, 0.12 + 0.3 * Math.max(0, -P.vy * 0.1)) : 0.05, t); }
         // everybody else: light, or a few dots

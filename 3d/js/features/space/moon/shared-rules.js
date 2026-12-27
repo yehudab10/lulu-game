@@ -71,19 +71,21 @@ export function ground(x, z) {
 }
 
 // ── on the wire while she is up there. Nothing new: w and f of the update that goes out anyway (multiplayer/net.js checks and passes both, also in old copies) ──
-//   w = ["moon", x, z, yaw]   f = [what she does, 0, height over the ground in 8 cm (up to 9.6 m: a full jump is 7.5), landing place 0..15 | her tablecloth lies there × 16]
+//   w = ["moon", x, z, yaw]   f = [what she does, 0, height over the ground in 8 cm (up to 9.6 m: a full jump is 7.5), landing place 0..15 | her tablecloth lies there × 16 | her own ship's paint × 32 (0 the company's, else 1 + site/livery.js' number without the name)]
 /** What somebody up there is doing; the number is the wire's. */
 export const ACT = { walk: 0, sit: 1, eat: 2, plant: 3, shake: 4, phone: 5, catch: 6, reach: 7, look: 9, ladder: 10, down: 15, up: 16 };
 export const ACTS = Object.fromEntries(Object.entries(ACT).map(([k, v]) => [v, k]));
 export const AIR = 0.08;
+/** The most a paint can say (seven bits are free in a number the relay lets through up to 4095) */
+export const PAINTS = 60;
 export function wireOut(o) {
     const n = (v, a, b) => clamp(Math.round(v) || 0, a, b), r = v => Math.round((+v || 0) * 100) / 100;
-    return { w: ["moon", r(o.x), r(o.z), r(Math.atan2(Math.sin(o.yaw || 0), Math.cos(o.yaw || 0)))], f: [ACT[o.act] || 0, 0, n((o.air || 0) / AIR, 0, 120), n(o.slot, 0, 15) | (o.cloth ? 16 : 0)] };
+    return { w: ["moon", r(o.x), r(o.z), r(Math.atan2(Math.sin(o.yaw || 0), Math.cos(o.yaw || 0)))], f: [ACT[o.act] || 0, 0, n((o.air || 0) / AIR, 0, 120), n(o.slot, 0, 15) | (o.cloth ? 16 : 0) | n(o.paint, 0, PAINTS) << 5] };
 }
-/** f of an update (four checked integers, or nothing) → { act, air, slot, cloth } */
+/** f of an update (four checked integers, or nothing) → { act, air, slot, cloth, paint } */
 export function wireIn(f) {
-    const a = Array.isArray(f) && f.length === 4 && f.every(Number.isInteger) ? f : [0, 0, 0, 15], b = a[3] < 0 || a[3] > 31 ? 15 : a[3];
-    return { act: ACTS[a[0]] || "walk", air: clamp(a[2], 0, 120) * AIR, slot: b & 15, cloth: !!(b & 16) };
+    const a = Array.isArray(f) && f.length === 4 && f.every(Number.isInteger) ? f : [0, 0, 0, 15], b = a[3] < 0 || a[3] >> 5 > PAINTS ? 15 : a[3];
+    return { act: ACTS[a[0]] || "walk", air: clamp(a[2], 0, 120) * AIR, slot: b & 15, cloth: !!(b & 16), paint: b >> 5 };
 }
 /** The foot of the ladder of ship i: everybody climbs down at their OWN ship, which on her own screen is the one in the middle and on all the others the one on the ring. There she comes out here, and walks over to where she says she is (shared-net.js › Walker). */
 export function foot(i) { const b = BERTHS[i % RING.n], k = 1 - 5.4 / RING.r; return { x: b.x * k, z: b.z * k, yaw: b.yaw }; }

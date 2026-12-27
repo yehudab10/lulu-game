@@ -27,7 +27,7 @@ function figure(d) {
     }
     // her head: the face in front, the hair round it and down her neck, the collar of the bubble; the box on her back
     if (d) {
-        B.add(new THREE.SphereGeometry(1, d > 1 ? 10 : 6, d > 1 ? 7 : 4), "#F2C7A5", 0, 0, at(0, 1.565, 0.045, 0.130, 0.142, 0.118)); B.add(new THREE.SphereGeometry(1, d > 1 ? 10 : 6, d > 1 ? 7 : 4), "#fff", 0, 1, at(0, 1.60, -0.030, 0.168, 0.158, 0.150)); B.add(new THREE.SphereGeometry(1, d > 1 ? 8 : 5, d > 1 ? 5 : 3), "#fff", 0, 1, at(0, 1.47, -0.075, 0.150, 0.17, 0.085));
+        B.add(new THREE.SphereGeometry(1, d > 1 ? 10 : 6, d > 1 ? 7 : 4), "#F2C7A5", 0, 0, at(0, 1.565, 0.045, 0.130, 0.142, 0.118)); B.add(new THREE.SphereGeometry(1, d > 1 ? 10 : 6, d > 1 ? 7 : 4), "#fff", 0, 1, at(0, 1.632, -0.012, 0.172, 0.150, 0.172)); B.add(new THREE.SphereGeometry(1, d > 1 ? 8 : 5, d > 1 ? 5 : 3), "#fff", 0, 1, at(0, 1.47, -0.075, 0.150, 0.17, 0.085));
         for (const s of [1, -1]) B.add(new THREE.CircleGeometry(0.021, d > 1 ? 6 : 4), "#2A1C16", 0, 0, at(s * 0.048, 1.572, 0.166)); B.tube([[1.425, 0.16, 0.16, steel], [1.40, 0.215, 0.215, steel], [1.365, 0.20, 0.20, steel]], d > 1 ? 10 : 7, 0);
         B.add(new THREE.BoxGeometry(0.36, 0.38, 0.15), cream, 0, 0, at(0, 1.10, -0.262)); B.add(new THREE.BoxGeometry(0.31, 0.12, 0.16), tomato, 0, 2, at(0, 1.35, -0.262)); for (const s of [1, -1]) B.add(new THREE.CylinderGeometry(0.058, 0.058, 0.46, d > 1 ? 6 : 4, 1, true), s > 0 ? mustard : steel, 0, 0, at(s * 0.10, 1.14, -0.352));
     } else { B.add(new THREE.OctahedronGeometry(0.17), "#fff", 0, 1, at(0, 1.58, -0.02)); B.add(new THREE.PlaneGeometry(0.2, 0.2), "#F2C7A5", 0, 0, at(0, 1.56, 0.12)); B.add(new THREE.PlaneGeometry(0.34, 0.5), mustard, 0, 0, at(0, 1.14, -0.30, 1, 1, 1, Math.PI)); }
@@ -36,6 +36,9 @@ function figure(d) {
 const TURN = `attribute vec2 aK; attribute vec3 iH, iA; attribute vec4 iP; vec3 turned(vec3 v, float o) { float a = aK.x < 0.5 ? 0.0 : aK.x < 1.5 ? iP.x : aK.x < 2.5 ? iP.y : aK.x < 3.5 ? iP.z : iP.w, h = (aK.x < 2.5 ? ${HIP.toFixed(2)} : ${SHO.toFixed(2)}) * o, c = cos(a), s = sin(a); v.y -= h; v = vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); v.y += h; return v; }`;
 /** Very pale or very dark cars still leave a color that is seen on cream */
 export function accent(hex, out) { const h = { h: 0, s: 0, l: 0 }; out.set(hex).getHSL(h); return out.setHSL(h.h, Math.min(1, h.s * 1.05), Math.max(0.26, Math.min(0.52, h.l))); }
+
+/** Hair a few steps away: black hair before a black sky would be no hair at all */
+export function hairOf(hex, out) { out.set(hex || "#5A3420"); const m = Math.max(out.r, out.g, out.b); return m < 0.07 ? out.multiplyScalar(0.07 / Math.max(0.012, m)).addScalar(0.008) : out; }
 
 /** What her limbs do: [left leg, right leg, left arm, right arm] (radians, forward is minus), how far she sinks, how she leans */
 const _l = [0, 0, 0, 0]; let _sink = 0, _lean = 0;
@@ -57,7 +60,7 @@ export class Light {
     set(near, far, dt, steps) {
         const t = now(); [near, far].forEach((L, w) => { const { mesh, H, A, P } = this.K[w]; let c = 0; for (const N of L) {
             if (c >= this.max) break; const v = Math.min(4, N.v || 0), was = Math.floor((N.ph || 0) / Math.PI), still = v < 0.25 || N.y > 0.05 || N.act !== "walk"; if (!still) N.ph = (N.ph || 0) + v * dt / PACE * Math.PI * 2; const k = Math.floor((N.ph || 0) / Math.PI); if (k !== was && w === 0 && steps) steps(N, k & 1);
-            const a = limbs(N, t), hop = still ? 0 : Math.abs(Math.cos(N.ph)) * 0.05 * Math.min(2, v), y = this.G.h(N.x, N.z) + N.y + hop - _sink; mesh.setMatrixAt(c, _m.compose(_p.set(N.x, y, N.z), _q.setFromEuler(_e.set(_lean, N.yaw, 0, "YXZ")), _s)); P.setXYZW(c, a[0] - _lean, a[1] - _lean, a[2], a[3]); _c.set(N.colors.hair || "#5A3420"); H.setXYZ(c, _c.r, _c.g, _c.b); accent(N.colors.accent, _c); A.setXYZ(c, _c.r, _c.g, _c.b); c++; }
+            const a = limbs(N, t), hop = still ? 0 : Math.abs(Math.cos(N.ph)) * 0.05 * Math.min(2, v), y = this.G.h(N.x, N.z) + N.y + hop - _sink; mesh.setMatrixAt(c, _m.compose(_p.set(N.x, y, N.z), _q.setFromEuler(_e.set(_lean, N.yaw, 0, "YXZ")), _s)); P.setXYZW(c, a[0] - _lean, a[1] - _lean, a[2], a[3]); hairOf(N.colors.hair, _c); H.setXYZ(c, _c.r, _c.g, _c.b); accent(N.colors.accent, _c); A.setXYZ(c, _c.r, _c.g, _c.b); c++; }
         mesh.count = c; mesh.visible = c > 0; if (c) mesh.instanceMatrix.needsUpdate = H.needsUpdate = A.needsUpdate = P.needsUpdate = true; });
     }
     get tris() { return this.K.reduce((s, k) => s + k.tris * k.mesh.count, 0); }
