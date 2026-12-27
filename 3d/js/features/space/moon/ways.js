@@ -120,7 +120,7 @@ on("pickup:back", e => { if (!MW.S || !MW.S.now) return; if (!e || e.big !== "mo
 async function wake() {
     const N = MW.S.now, job = N.way === "job"; if (job) hold(true); let up = false, out = null; MW.pay = null;
     try { out = await MW.api.back({ now: N, fly, awake() { up = true; MW.back = false; open(); } }); } catch (e) { console.error("[space moon] back", e); }
-    MW.back = false; if (job) { hold(false); const s = EN.S().shift; if (s && s.role === "space") EN.endShift("walked"); } if (!up) { MW.S.now = MW.S.now || N; stay(true); return null; } if (job && out && out.how === "home") await word(); return out;
+    if (out && out.how === "home") { CK.S.last = N.way; CK.S.up++; } MW.back = false; if (job) { hold(false); const s = EN.S().shift; if (s && s.role === "space") EN.endShift("walked"); } if (!up) { MW.S.now = MW.S.now || N; stay(true); return null; } if (job && out && out.how === "home") await word(); return out;
 }
 /** Where a page that can't bring her back up there puts her: by the tower. */
 export function tower() { const f = frame(SITE.lap), x = PLACES.tower.x + 2, z = PLACES.tower.z + 14, p = f.w(x, 0, z), n = ctx.world.highway.nearest(p.x, p.z, SITE.lap, {}); return { ls: lapS(n.s), d: n.d, h: f.h + Math.atan2(SITE.pad.x - x, SITE.pad.z - z) - n.h, car: 0 }; }
