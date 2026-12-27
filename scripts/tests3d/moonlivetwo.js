@@ -5,6 +5,7 @@ module.exports = { name: "moonlivetwo", fast: "real", query: Q, viewport: { widt
   process.env.MOON = "1"; process.env.ACCT_FAST = "1"; const relay = await startRelay(PORT); delete process.env.MOON; delete process.env.ACCT_FAST; setWallCap(6 * 60000); let B = null; const q = tsq(t);
   try {
     const A = hostPage(t); B = await guestPage(t, "up there", Object.assign({}, S2, { selectedSkin: "blue", luluHair: "#C0392B" }), Q, { width: 480, height: 270 }, S3); const both = fn => Promise.all([A, B].map(fn));
+    await both(P => P.until(`["title", "playing"].includes(ctx.state)`, "the title", 120000)); await both(P => P.L(`import("/3d/js/features/multiplayer/worldclock.js").then(m => m.config(true)).then(f => !!f)`));          // (the first page was there before the relay)
     if (!(await both(P => P.until(`["title", "playing"].includes(ctx.state) && ctx.worldClock.flags && ctx.worldClock.flags.place`, "the relay's switches", 90000))).every(Boolean)) return; await A.game(`ctx.accounts.setName("KugelFan18")`); await B.game(`ctx.accounts.setName("Pickle42")`);
     await B.game(`(L3.startRun({ mode: "cruise", quick: true, s: 10200 }), true)`); await B.until(`ctx.state === "playing"`, "drives", 60000);
     if (!await q.there() || !await q.foot(-101, 236, 0.35)) return; await A.until(`ctx.mp.connected`, "online", 60000); const wire = `import("./js/features/space/moon/live.js").then(m => { m.wire(__lulu3d.ctx.space.moon); window.LIVE = m.LIVE; return true; })`; await A.L(wire);
