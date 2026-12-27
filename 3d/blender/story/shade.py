@@ -56,9 +56,9 @@ def bodice(u, v, rng):              # u round the body (.5 = the breastbone), v 
     return h
 def gown(u, v, rng):                # the dress in one piece: u round the hole for the head (0 = the back, .25 her left arm, .5 the breast), v outward: the sash in front and behind, the elbows at the sides
     w = noise(rng, u, v, 12, 6) * .30 + noise(rng, u, v, 26, 10) * .10; near = lambda c, r: step(r, r * .55, np.abs((u - c + .5) % 1 - .5)); fb = np.maximum(near(.5, .13), near(0., .13)); arm = np.maximum(near(.25, .15), near(.75, .15))
-    h = .62 * fb * step(.38, 1., v) * ridge(56 * u + w * 1.6) * (.4 + .6 * step(-.6, .7, noise(rng, u, v, 16, 1)))                                                        # gathered by the sash
-    for c in (.14, .36, .64, .86): d = (u - c) * (1 if c in (.14, .64) else -1); h = h + .50 * near(c, .10) * step(.12, .4, v) * step(.95, .6, v) * ridge(26 * d - 2.2 * v + w)                                 # long pulls from the shoulder to the sash
-    return h + arm * (.55 * np.exp(-((v - .80) / .13) ** 2) + .30 * np.exp(-((v - .48) / .12) ** 2)) * ridge(8.5 * v + 1.1 * np.sin(2 * np.pi * u * 2 + 1) + w * 1.5)
+    some = lambda n, a, b: step(a, b, noise(rng, u, v, n, 2)); h = .34 * fb * step(.52, 1., v) * ridge(37 * u + w * 2.6) * some(13, -.3, .9)                                                        # gathered by the sash
+    for c in (.14, .36, .64, .86): d = (u - c) * (1 if c in (.14, .64) else -1); h = h + .27 * near(c, .10) * step(.16, .42, v) * step(.86, .52, v) * ridge(15 * d - 1.6 * v + w * 1.6) * some(9, -.2, .9)                                 # long pulls from the shoulder to the sash
+    e = np.where(u < .5, .25, .75); return h + arm * .30 * np.exp(-((v - .80) / .10) ** 2) * some(11, -.1, .9) * ridge(5.2 * v + 9. * (u - e) + w * 2.6)          # a few at the elbow, no two alike, and they run out
 def work(src, out, name, amount=1.):
     m, A = read(f'{src}/{name}.person'); uv = A('uv').reshape(-1, 2) / 65535.; X = A('pos').reshape(-1, 4)[:, :3] / m['q']
     C = np.asarray(Image.open(f'{src}/{name}_c.webp').convert('RGB'), np.float32) / 255; N = np.asarray(Image.open(f'{src}/{name}_n.webp').convert('RGB'), np.float32) / 255; O = np.asarray(Image.open(f'{src}/{name}_ca.webp').convert('L').resize(C.shape[1::-1]), np.float32) / 255; C, N, O = C.copy(), N.copy(), O.copy(); HH, WW = O.shape

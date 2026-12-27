@@ -8,5 +8,5 @@ const p = await loadPerson(q.get("url") || "../../../assets/story/people/" + (q.
 const AT = { face: [1.5, .55, 24], bust: [1.38, 1.15, 28], full: [.82, 4.4, 26], hand: [.86, 1.0, 26], head: [1.5, .8, 24], mouth: [1.43, .3, 20], eye: [1.51, .3, 20] }, [y, r, f] = AT[q.get("at") || "full"], yaw = num("yaw", 25) * Math.PI / 180, pi = num("pitch", 6) * Math.PI / 180, cx = num("cx", 0), cy = num("cy", 0);
 cam.fov = f; cam.updateProjectionMatrix(); cam.position.set(cx + Math.sin(yaw) * Math.cos(pi) * r, y + cy + Math.sin(pi) * r, Math.cos(yaw) * Math.cos(pi) * r); cam.lookAt(cx, y + cy, 0);
 if (q.has('wire')) p.mesh.material.wireframe = true;
-const { act } = await import("./bench-act.js").catch(() => ({})); window.P = p; window.THREE = THREE; let t = performance.now(), n = 0;
+window.NOLOOK = q.has('profile'); const { act } = await import("./bench-act.js").catch(() => ({})); window.P = p; window.THREE = THREE; let t = performance.now(), n = 0;
 function draw(now) { const dt = Math.min(.05, (now - t) / 1000); t = now; if (act) act(p, dt, q, cam); tick(dt, q.has("still") ? num("still", 1) : null); R.render(S, cam); if (++n === 3) window.READY = true; requestAnimationFrame(draw); } requestAnimationFrame(draw);

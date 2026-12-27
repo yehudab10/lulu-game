@@ -41,7 +41,7 @@ export class Lamb {
     mouth(out = v()) { this.B.head.updateWorldMatrix(true, false); return this.B.head.localToWorld(out.set(0, -.044, .138)); }
     back(out = v()) { this.B.body.updateWorldMatrix(true, false); return this.B.body.localToWorld(out.set(0, .095, .06)); }
     eyes(out = v()) { this.B.head.updateWorldMatrix(true, false); return this.B.head.localToWorld(out.set(0, .024, .058)); }
-    update(dt) {
+    update(dt) { dt = Math.max(0, dt || 0);
         const o = this.obj, B = this.B, g = this.g, t = this.t += dt, n = (f, s) => Math.sin(t * f + this.s * s) * .6 + Math.sin(t * f * 1.7 + this.s * s * 2.3) * .4; let want = 0, tr = null;
         if (this.friend) { const q = this.friend.obj.position, dx = q.x - o.position.x, dz = q.z - o.position.z, d = Math.hypot(dx, dz); if (d > this.near + (this.walking ? 0 : .45)) { this.walking = true; tr = Math.atan2(dx, dz); want = clamp((d - this.near) * 1.6, .25, 1.15); } else this.walking = false; if (!this.lookAt || this.lookAt === this.friend) this.lookAt = this.friend; }
         if (this.target) { const T = this.target, dx = T.x - o.position.x, dz = T.z - o.position.z, d = Math.hypot(dx, dz); if (d < .05) { this.target = null; if (T.face != null) this.turnTo = T.face; T.r(); } else { tr = Math.atan2(dx, dz); want = T.speed * clamp(d / .25, .35); } } else if (this.turnTo != null) { tr = this.turnTo; if (Math.abs(wrap(tr - o.rotation.y)) < .04) this.turnTo = null; }
