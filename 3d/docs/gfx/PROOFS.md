@@ -90,7 +90,7 @@ Text pieces put in the place of three's own (`tonemapping_pars_fragment`, `fog_f
 - To take it over: the two uniforms (`uDust`, `uDustC`) into `light.js`, `dusty()` into `glsl.js`, `tread.js` as it is, the far light's picture over 11 m in place of 7.5 (`REACH.span`).
 - **Left for the look session:** the people are Spain's crowd in linen tints with a stand-in head cloth. They need Egypt's tunics and bare feet, and are a little too light against the sun.
 - **On purpose:** nobody is driven or afraid, households walk together, a child beside each. No animals: the player will be asking where the lamb is, and that's the script's to answer. First light, not night (`facts/1-egypt.md`, 3).
-- Cost: being measured
+- Cost against the same street with bare air (software drawing, `node 3d/docs/gfx/lab/dawn-run.js low|medium|high`): **LOW +13 %, MEDIUM +22 %, HIGH +30 %**. Straw and bundles are 5 to 7 of that, puffs and flying straw next to nothing, the rest is the low dust. It's dearer than the light shafts: good for a scene of its own, not for every street. First to cut on LOW: one of the two noises in `dusty()`.
 
 ## Measuring on a real phone
 `lab/phone.html`: buttons, a table, "Smaller is faster". Story Mode's two buttons are harmless anywhere. Midwood's start the real game and would touch the save, so they refuse on lulu.boats and run only from a copy served at home (`npm run serve`), and put the save back afterward.
