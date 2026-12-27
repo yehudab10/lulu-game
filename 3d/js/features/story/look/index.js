@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { U, moment, MOMENTS, lamp, lampList, tick } from "./light.js";
 import { loadPerson } from "./person.js";
-import { loadPlace, loadThings, surfaces } from "./world.js";
+import { loadPlace, loadThings, surfaces, dropSurfaces } from "./world.js";
 import { makeSky, SKY } from "./sky.js";
 import { makeShadows } from "./shadow.js";
 import { makePost } from "./post.js";
@@ -46,7 +46,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
             if (post) { post.u.focus.value.z = T.dof ? L.blur : 0; post.render(S, cam); } else { renderer.setRenderTarget(null); renderer.clear(); renderer.render(S, cam); }
         },
         info() { return { ...renderer.info.render, programs: renderer.info.programs.length, ...renderer.info.memory, pictures: +(PACK.bytes / 1048576).toFixed(1) }; },
-        async dispose() { for (const a of people) a.p.dispose(); for (const p of places) p.dispose(); L._t && L._t.dispose(); for (const c of crowds) c.dispose();  sh.dispose(); post && post.dispose(); for (const o of [sky, flames, dust]) { o.geometry.dispose(); o.material.dispose(); o.children.forEach(c => c.material.dispose()); } lamps.forEach(l => l.out()); if (own) { renderer.setPixelRatio(keep.ratio); renderer.setSize(keep.size.x, keep.size.y, false); } else for (const o of [sky, flames, dust]) o.removeFromParent(); renderer.outputColorSpace = keep.cs; renderer.autoClear = keep.auto; renderer.toneMapping = keep.tone; renderer.setRenderTarget(null); (await surfaces(base + "surf/surf")).dispose(); },
+        async dispose() { for (const a of people) a.p.dispose(); for (const p of places) p.dispose(); L._t && L._t.dispose(); for (const c of crowds) c.dispose();  sh.dispose(); post && post.dispose(); for (const o of [sky, flames, dust]) { o.geometry.dispose(); o.material.dispose(); o.children.forEach(c => c.material.dispose()); } lamps.forEach(l => l.out()); if (own) { renderer.setPixelRatio(keep.ratio); renderer.setSize(keep.size.x, keep.size.y, false); } else for (const o of [sky, flames, dust]) o.removeFromParent(); renderer.outputColorSpace = keep.cs; renderer.autoClear = keep.auto; renderer.toneMapping = keep.tone; renderer.setRenderTarget(null); dropSurfaces(); },
     }; L.moment("dusk"); return L;
 }
 /** everybody as a soft upright shape: what they keep from the ground and the wall beside them */

@@ -42,7 +42,7 @@ Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almos
 const w = await makeWayIn(renderer, { tier, base });  await w.warm();  w.on = (what, how) => …;     // "tk" (how loud 0…1) "falls" "lies" "runs" "there"
 w.spin();  w.nudge();  w.frame(dt);  w.down();  w.lift();  w.at(turns, deep);  w.dispose();       // w.turns, w.deep 0 (flowers) … 1 (wood, lamplight), w.state
 ```
-Turns run 2.8, 4.3, 6.1, 8.3 s whatever she does; the fifth goes on until `down()`. The sleeve, the skin's light and the table change with `deep`, by themselves. No sound in here: hang yours on `on`.
+Turns run 2.8, 4.3, 6.1, 8.3 s whatever she does; the fifth goes on until `down()`. The sleeve, the skin's light and the table change with `deep`, by themselves. No sound in here: hang yours on `on`. `w.hers` and `w.pose` are where the two hands lie (try others: set them, then `w.rehand = w.repose = true`). `w.look(width / height)` after the page turns. The boot has its own file: `things.py <out> boot.things boot`.
 
 ## A house (two minutes)
 `shop.py` is the example. `S = world.Set(seed)`; `S.box(center, size, tile, color, turn=, rough=)`, `cyl`, `lathe` (anything turned), `tiles` (a roof), `mesh`; `S.cut(wall, S.arch(…))` = a door or window. Metres, y up. Tiles: plaster stone wood cobble clay brick iron straw. `rough` = how crooked (.012 furniture, .03 to .05 walls). Then `gather`, `probe_grid(lo, hi, n)` (how the light lies in the air: **cover everywhere a person may stand**), `bake`, `save_set`. One house with its street: 16,000 triangles, one draw.

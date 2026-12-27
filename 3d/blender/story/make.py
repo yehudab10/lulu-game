@@ -41,6 +41,7 @@ PEOPLE['vellida']['clothes'].pop('apron', None); PEOPLE['vellida']['clothes']['s
 # Oro for the street and the road: the same woman under her cloak, the patch on it
 import copy
 PEOPLE['orocloak'] = copy.deepcopy(PEOPLE['oro']); PEOPLE['orocloak']['clothes']['mantle'] = {}; PEOPLE['orocloak']['clothes']['veil'].update(long=40., wide=62.); PEOPLE['orocloak']['tints']['second'] = '#5b534b'
+PEOPLE['mosehand'] = copy.deepcopy(PEOPLE['mose']); PEOPLE['mosehand'].update(size=dict(hand=(760, 570), sleeve=(520, 330), bodice=(200, 120)), fine=3400); PEOPLE['mosehand']['clothes'] = dict(bodice={}, sleeve=PEOPLE['mose']['clothes']['sleeve'])
 # parted in the middle, both (facts/3-spain.md, Girls' hair); Ximena, who is grown, with the wave of about 1490 over her ears
 for w in ('luna', 'ximena'): [PEOPLE[w][q].update(drawn=2) for q in ('mh', 'look')]
 PEOPLE['ximena']['clothes']['bands'] = {}; PEOPLE['ximena']['tints']['hair'] = '#a87040'; PEOPLE['luna']['tints']['hair'] = '#6e4c31'; PEOPLE['ximena']['mh'].update(noears=1, hair=.12); PEOPLE['orocloak']['clothes']['veil'].update(wide=50., hold=24.); PEOPLE['vellida']['clothes']['veil'].update(wide=50., hold=24.)

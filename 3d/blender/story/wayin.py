@@ -42,22 +42,28 @@ def make_stone():
             I.append(key[q])
     return np.array(V, np.float32), np.array(I, np.uint16), pic, nrm, ao
 TAU = 2 * np.pi
-CM = 1024 / 72.                                      # the table's pictures: 72 × 54 cm on 1024 × 768
-def cloth_table(rng, w=1024, h=768):
+CM = 1536 / 72.                                      # the table's pictures: 72 × 54 cm on 1536 × 1152
+def cloth_table(rng, w=1536, h=1152):
+    big = _cloth(np.random.default_rng(3), w * 2, h * 2); f = lambda a: a.reshape(h, 2, w, 2, *a.shape[2:]).mean((1, 3)); return f(big[0]), f(big[1]), big[2]
+def _cloth(rng, w, h):
     """a plastic tablecloth with flowers, from the store on the corner: cream, a print that repeats, fold lines from the package"""
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32); c = np.tile(np.array([.90, .86, .75], np.float32), (h, w, 1)); m = lambda col, a: c.__iadd__((np.array(col, np.float32) - c) * np.clip(a, 0, 1)[..., None]); s = 170.
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32); c = np.tile(np.array([.90, .86, .75], np.float32), (h, w, 1)); m = lambda col, a: c.__iadd__((np.array(col, np.float32) - c) * np.clip(a, 0, 1)[..., None]); s = 510.; Z = 3.
     for ln in (0, .5): m([.79, .82, .74], .35 * (np.abs(((x / s + ln) % 1) - .5) < .012)); m([.79, .82, .74], .35 * (np.abs(((y / s + ln) % 1) - .5) < .012))
-    petals = [('#c8463c', '#e9b23f', 5, 21), ('#d98aa0', '#f0d27a', 6, 17), ('#5f7fb4', '#f3e3a8', 5, 14)]
+    petals = [('#c8463c', '#e9b23f', 5, 63), ('#d98aa0', '#f0d27a', 6, 51), ('#5f7fb4', '#f3e3a8', 5, 42)]
     for i in range(-1, int(w / s) + 2):
         for j in range(-1, int(h / s) + 2):
             for q, (dx, dy) in enumerate(((.0, .0), (.42, .30), (-.28, .36))):
-                col, mid, n, r = petals[(q + (i + j) % 2) % 3]; cx, cy = (i + .5 + dx + .25 * (j % 2)) * s, (j + .5 + dy) * s; dx_, dy_ = x - cx, y - cy; d = np.hypot(dx_, dy_); near = d < 90
+                col, mid, n, r = petals[(q + (i + j) % 2) % 3]; cx, cy = (i + .5 + dx + .25 * (j % 2)) * s, (j + .5 + dy) * s; x0, x1, y0, y1 = [int(min(max(q_, 0), n_)) for q_, n_ in ((cx - 270, w), (cx + 270, w), (cy - 270, h), (cy + 270, h))]
+                if x1 - x0 < 2 or y1 - y0 < 2: continue
+                part = c[y0:y1, x0:x1]; m = lambda col, a: part.__iadd__((np.array(col, np.float32) - part) * np.clip(a, 0, 1)[..., None]); dx_, dy_ = x[y0:y1, x0:x1] - cx, y[y0:y1, x0:x1] - cy; d = np.hypot(dx_, dy_); near = d < 270
                 if not near.any(): continue
                 a = np.arctan2(dy_, dx_) + i + q; 
-                for t in (.6, 2.5, 4.4): lx, ly = dx_ - np.cos(t + q) * r * 1.65, dy_ - np.sin(t + q) * r * 1.65; u = lx * np.cos(t + q) + ly * np.sin(t + q); v = -lx * np.sin(t + q) + ly * np.cos(t + q); m([.36, .50, .30], .85 * ((u / (r * .95)) ** 2 + (v / (r * .34 * (1.05 - .4 * u / r))) ** 2 < 1)); m([.26, .38, .22], .5 * (np.abs(v) < 1.1) * (np.abs(u) < r * .8))
+                for t in (.6, 2.5, 4.4): lx, ly = dx_ - np.cos(t + q) * r * 1.65, dy_ - np.sin(t + q) * r * 1.65; u = lx * np.cos(t + q) + ly * np.sin(t + q); v = -lx * np.sin(t + q) + ly * np.cos(t + q); m([.36, .50, .30], .85 * ((u / (r * .95)) ** 2 + (v / (r * .34 * (1.05 - .4 * u / r))) ** 2 < 1)); m([.26, .38, .22], .5 * (np.abs(v) < 3.3) * (np.abs(u) < r * .8))
                 e = d / (r * (.72 + .34 * np.abs(np.cos(a * n / 2)))); m(hexc(col), .92 * np.clip((1.02 - e) * 9, 0, 1)); m(hexc(col) * .72, .5 * np.exp(-((e - .55) / .25) ** 2) * (np.abs(np.sin(a * n / 2)) > .9)); m(hexc(mid), .95 * np.clip((.30 - d / r) * 14, 0, 1))
-    hgt = .15 * noise(h, w, 260, rng) + .8 * np.exp(-((x - w * .335) / 5) ** 2) + .7 * np.exp(-((y - h * .70) / 5) ** 2) + .06 * noise(h, w, 9, rng); return c, hgt, 1.2
-def wood_table(rng, w=1024, h=768):
+    hgt = .15 * noise(h, w, 780, rng) + .8 * np.exp(-((x - w * .335) / 15) ** 2) + .7 * np.exp(-((y - h * .70) / 15) ** 2) + .06 * noise(h, w, 27, rng); return c, hgt, 1.2
+def wood_table(rng, w=1536, h=1152):
+    c, hg, dp = _wood(rng, 1024, 768); return np.clip(resize(c, h, w), 0, 1), resize(hg, h, w), dp
+def _wood(rng, w, h):
     """an old table in a kitchen in Spain: three planks, washed pale along the grain, cut into for thirty years, a ring from a hot pot, a drop of wax"""
     y, x = np.mgrid[0:h, 0:w].astype(np.float32); warp = 13 * noise(h, w, 210, rng) + 4 * noise(h, w, 60, rng); pl = np.array([-9., h * .335, h * .705, h + 9]); k = np.searchsorted(pl, y[:, 0]) - 1; tone = np.array([1.0, .90, 1.06])[np.clip(k, 0, 2)][:, None]; yy = y + warp + 400 * np.clip(k, 0, 2)[:, None]
     kn = [(230, 120, 26), (770, 600, 20), (610, 330, 15)]; 
@@ -77,7 +83,7 @@ if __name__ == '__main__':
     if 'table' not in sys.argv[2:]:
         V, I, pic, nrm, ao = make_stone(); D = dabs(np.concatenate([pic, nrm], -1), noise(*pic.shape[:2], 60, np.random.default_rng(3)) * 3, np.random.default_rng(4), 11, 1.8, 'brush', 1.2, .4, None, False, np.array([.03, .03, .03, .04, .04, .04], np.float32)); pic = pic * .55 + D[..., :3] * .45; nrm = unit(nrm * .7 + D[..., 3:] * .3); q8(pic).save(out + '/stone_c.webp', quality=90); q8(ao).save(out + '/stone_ca.webp', quality=80); q8(nrm * .5 + .5).save(out + '/stone_n.webp', quality=92); h = json.dumps(dict(n=len(V), t=len(I) // 3), separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 8) % 4); open(out + '/stone.stone', 'wb').write(b'LULU' + struct.pack('<I', len(h)) + h + V.tobytes() + I.tobytes()); print('stone', len(V), len(I) // 3)
     if 'stone' not in sys.argv[2:]:
-        for n, f, fl, big, sd in (('a', cloth_table, .4, 15, 3), ('b', wood_table, .0, 22, 5)): rng = np.random.default_rng(sd); c, hg, dp = f(rng); D = painted(c, hg, dp, rng, fl, big); q8(D[..., :3]).save(f'{out}/table_{n}_c.webp', quality=86); q8(D[..., 3:] * .5 + .5).save(f'{out}/table_{n}_n.webp', quality=84)
+        for n, f, fl, big, sd in (('a', cloth_table, .4, 18, 3), ('b', wood_table, .0, 30, 5)): rng = np.random.default_rng(sd); c, hg, dp = f(rng); D = painted(c, hg, dp, rng, fl, big); q8(D[..., :3]).save(f'{out}/table_{n}_c.webp', quality=86); q8(D[..., 3:] * .5 + .5).save(f'{out}/table_{n}_n.webp', quality=84)
     for f in os.listdir(out):                                                    # the loader wants a gray picture beside each: here nothing but white
         if f.endswith(('_c.webp', '_n.webp')) and not os.path.exists(out + '/' + f[:-5] + 'a.webp'): Image.new('L', Image.open(out + '/' + f).size, 255).save(out + '/' + f[:-5] + 'a.webp', quality=50)
     print({f: os.path.getsize(out + '/' + f) // 1024 for f in sorted(os.listdir(out))})

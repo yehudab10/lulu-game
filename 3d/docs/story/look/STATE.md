@@ -40,7 +40,7 @@ Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it
 4. **Mouths** follow a voice's loudness and the text's letters (`voice.js`). Not tried with a real recording. The shapes are English letters', not sounds'.
 5. **The crowd figure** is for six metres and more. Nearer, faces are smudges and hems tear. They walk, stand and turn; they don't talk, carry or sit.
 6. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
-7. **The way in** (`wayin.html`): the thread on the shoe is a wire, Mosé's fingers are coarse up there at the edge, and Lulu's hand is Oro's hand in another sleeve from the start (on purpose, but Lulu's own skin is a little lighter). Later stones (black side, groove, paint) are on the model; turning it over in her fingers isn't made.
+7. **The way in** (`wayin.html`): Lulu's hand has Oro's shape from the start; the skin and the sleeve change with the table. Later stones (black side, groove, paint) are on the model; turning it over in her fingers isn't made.
 8. **Smiles** show a thin light line along the lips from some sides.
 9. **Smoke** isn't made. Dust and haze are.
 10. **The street's far ends** are walls in haze. A real street needs the places session's plan.
