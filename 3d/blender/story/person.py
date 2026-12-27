@@ -314,6 +314,14 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         for i in range(a0, a0 + an):
             p_, d_ = M.v['X'][i], M.v['N'][i]; h_ = bv.ray_cast(Vector((p_ - d_ * .5).tolist()), Vector(d_.tolist()), 4.)
             if h_[0] is not None: M.v['X'][i] = p_ - d_ * max(1.3 if only else .75, (2.1 if only else 1.3) - max(h_[3] - .5, 0))
+    if m_ and 'gown' in M.part:                                                            # and no neck comes through the tunic it stands in
+        from mathutils.bvhtree import BVHTree; from mathutils import Vector
+        i0, n_ = M.part['gown'][:2]; T_ = M.t[(M.t >= i0).all(1) & (M.t < i0 + n_).all(1)]; bv = BVHTree.FromPolygons(M.v['X'].tolist(), T_.tolist()); a0, an = M.part['head'][:2]
+        for i in range(a0, a0 + an):
+            p_ = M.v['X'][i]
+            if p_[1] > E0[1] + Lm['chinY'] * 1.02: continue
+            c_n = np.array([0, p_[1] - 3.0, -1.5]); d_ = p_ - c_n; L_n = np.linalg.norm(d_); d_ /= L_n; h_ = bv.ray_cast(Vector(c_n.tolist()), Vector(d_.tolist()), L_n + 1.0)
+            if h_[0] is not None: M.v['X'][i] = c_n + d_ * max(h_[3] - (1.3 if only else .8), 1.)
     os.makedirs(out, exist_ok=True); save(out + '/' + name, M, bones, {q: (i, D * hs, dn) for q, (i, D, dn) in mv.items()}, dict(name=name, k=k, headScale=hs, eye=[float(q) for q in S.E * hs], eyeR=float(er * hs), lash=M.lid if m_ else {s: M.part.pop('lash' + s + '_on') for s in 'LR'}, mh=bool(m_), tints=spec.get('tints', {}), **(dict(shutAt=[float(q) * .01 for q in min((G['mantle'] + shut['mantle'])[0], key=lambda p: abs(p[0]) + abs(p[1] - 116. * k))]) if more else {}), J={q: ([float(z) for z in w] if not np.isscalar(w) else float(w)) for q, w in J.items()}, rects=RECT, handR=Rh.tolist()))
     if spec.get('undyed') and not only:                                                    # linen nobody dyed: the brush's little pinks and greens go
         for q in ('gown', 'skirt', 'belt', 'veil', 'tie', 'lcap', 'wrap', 'swaddle'):
