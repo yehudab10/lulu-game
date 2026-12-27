@@ -47,11 +47,19 @@ export function makeMoves(G, { script, beats, name, thingName, facts }) {
                 const her = G.her, at = Math.hypot(her.x - cx, her.z - cz) < 1.15, hand = G.carry.filter(x => b.bundle.includes(x)), last = hand[hand.length - 1]; still = her.speed < 0.05 ? still + dt : 0;
                 const loose = b.bundle.filter(id => !on.includes(id) && !G.carry.includes(id)).map(id => { const p = G.at(G.things.get(id).at); return { id, q: Math.hypot(her.x - p[0], her.z - p[1]) }; }).filter(t => t.q < 1.1).sort((p, q) => p.q - q.q)[0];
                 if (at && last) G.offer("use", `Put ${thingName(last)} on the cloth`, () => { G.drop(last, slot(on.length)); on.push(last); sound.one("cloth"); tight = false; });
-                else if (at && on.length && tight) G.offer("use", `Take ${thingName(on[on.length - 1])} off`, () => { G.take(on.pop()); lay(); sound.one("cloth"); tight = false; });
+                else if (at && on.length && tight) G.offer("use", `Take ${thingName(on[on.length - 1])} off`, () => { const o = on.pop(); facts["off_" + o] = 1; G.take(o); lay(); sound.one("cloth"); tight = false; });
                 else if (at && on.length) { G.offer("use", tie > 0 ? "Pull…" : "Tie the corners (hold)", null); tie = hold.down ? tie + dt : 0; if (tie > 1.3) { tie = 0; sound.one("cloth"); if (on.reduce((n, id) => n + big(id), 0) > (b.room || 7)) { tight = true; talk.note("The corners don't meet.", 2.2); } else tied = true; } }
                 else if (loose && G.carry.length < 2) G.offer("use", `Take ${thingName(loose.id)}`, () => { G.take(loose.id); sound.one("cloth"); }); else if (last && still > 0.6) G.offer("use", `Put ${thingName(last)} down here`, () => { G.drop(last, [+(her.x + Math.sin(her.face) * 0.5).toFixed(2), +(her.z + Math.cos(her.face) * 0.5).toFixed(2), 0, 0.05]); sound.one("cloth"); }); else G.unoffer("use");
                 return tied; });
             G.unoffer("use"); talk.goal(""); G.walk(false); for (const id of G.carry.filter(x => b.bundle.includes(x))) G.drop(id, [+(G.her.x + 0.5).toFixed(2), +G.her.z.toFixed(2), 0, 0.05]); for (const id of b.bundle) facts["in_" + id] = on.includes(id) ? 1 : 0; for (const id of on) G.binThing(id); if (b.as) G.take(b.as);
+        },
+        /** { led: "mose", to, goal }: the other way round, a big hand has hers. Held (the button), they go; let go, and he stops, waits, and after a while takes it again himself. */
+        async led(b) {
+            const f = G.folk.get(b.led), [x, z, turn] = G.at(b.to); let idle = 0; talk.goal(b.goal || ""); await G.until(dt => {
+                const her = G.her, on = hold.down || idle > 7, q = Math.hypot(x - f.x, z - f.z), a = Math.atan2(x - f.x, z - f.z); idle = hold.down ? 0 : idle + dt; if (idle > 14) idle = 0;
+                if (on && q > 0.15) { const v = 1.0; f.x += Math.sin(a) * v * dt; f.z += Math.cos(a) * v * dt; f.h = a; f.pace = v; f.pose("walk"); } else { f.pace = 0; f.pose("stand"); }
+                const hx = f.x + Math.sin(f.h + Math.PI / 2) * 0.45, hz = f.z + Math.cos(f.h + Math.PI / 2) * 0.45, d = Math.hypot(hx - her.x, hz - her.z); if (on && d > 0.02) { const s = Math.min(d, 1.8 * dt); her.x += (hx - her.x) / d * s; her.z += (hz - her.z) / d * s; her.face = f.h; } her.p.look(f.x, f.y + 1.5, f.z); f.p.obj.position.set(f.x, G.y(f.x, f.z, f.y), f.z); return q <= 0.15; });
+            f.pace = 0; f.pose("stand"); if (turn != null) f.h = turn * Math.PI / 180; G.her.p.look(null); talk.goal("");
         },
         /** { hand: "luna", wants: [spots], id }: from now on the button takes her hand. { hand: false } = it's over. Steps each frame through G.child. */
         hand(b) {

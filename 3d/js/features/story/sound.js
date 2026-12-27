@@ -1,12 +1,12 @@
 // features/story/sound.js — what is heard: one bed under a scene (made in code, or a file of the chapter), and single sounds (a knock, a door, steps). A chapter's bed:
 // { kind: "wind" | "room" | "fire" | "murmur" | "rain", vol } or { file: "x.mp3", vol }. No sound is ever the only way something is said.
-let AC = null, master = null, on = true, bed = null, noise = null; const files = new Map();      // name → AudioBuffer, this map's
+let AC = null, master = null, on = true, bed = null, noise = null; const files = new Map(), LAY = new Map();      // name → AudioBuffer, this map's
 const F = { wind: [320, 0.6, 0.13, 0.5], room: [150, 0.4, 0.08, 0.1], fire: [900, 0.7, 0.05, 2.4], murmur: [420, 2.2, 0.16, 1.3], rain: [2400, 0.3, 0.09, 0.2] };
 function brown() { if (noise) return noise; const n = AC.sampleRate * 4, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = (v + 0.04 * (Math.random() * 2 - 1)) / 1.02; d[i] = v * 3.2; } for (let i = 0; i < 2000; i++) d[i] = d[i] * i / 2000 + d[n - 2000 + i] * (1 - i / 2000); return (noise = b); }
 export const sound = {
-    get ready() { return !!AC && AC.state === "running"; }, get bedId() { return bed && bed.id; },
+    get ready() { return !!AC && AC.state === "running"; }, get layers() { return [...LAY.keys()]; }, get bedId() { return bed && bed.id; },
     /** From inside a tap or a key: the browser wants one before it plays anything. */
-    wake() { if (!on) return; try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!AC) { AC = new C(); master = AC.createGain(); master.connect(AC.destination); if (this._want) { const w = this._want; this._want = null; this.bed(...w); } } if (AC.state !== "running") AC.resume().catch(() => { }); } catch (e) { /* silent, then */ } },
+    wake() { if (!on) return; try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!AC) { AC = new C(); master = AC.createGain(); master.connect(AC.destination); for (const [k, l] of [...LAY]) if (l.wait) this.layer(k, l.wait); if (this._want) { const w = this._want; this._want = null; this.bed(...w); } } if (AC.state !== "running") AC.resume().catch(() => { }); } catch (e) { /* silent, then */ } },
     enable(v) { on = v; if (master) master.gain.setTargetAtTime(v ? 1 : 0, AC.currentTime, 0.05); if (v && AC) this.wake(); },
     hush(v) { if (AC) v ? AC.suspend().catch(() => { }) : on && AC.resume().catch(() => { }); },
     keep(name, buf) { files.set(name, buf); }, async decode(name, ab) { try { const C = window.OfflineAudioContext; if (!C) return; files.set(name, await new C(1, 1, 32000).decodeAudioData(ab)); } catch (e) { console.warn("[story] sound", name, e); } },
@@ -17,6 +17,12 @@ export const sound = {
         if (d.file) { const b = files.get(d.file); if (!b) return; s.buffer = b; s.connect(g); } else { const [hz, q, amp, wob] = F[d.kind] || F.room, f = AC.createBiquadFilter(), l = AC.createOscillator(), lg = AC.createGain(); s.buffer = brown(); f.type = d.kind === "room" ? "lowpass" : "bandpass"; f.frequency.value = hz; f.Q.value = q; l.frequency.value = wob; lg.gain.value = hz * 0.25; l.connect(lg); lg.connect(f.frequency); l.start(); src.push(l); s.connect(f); const a = AC.createGain(); a.gain.value = amp * 6; f.connect(a); a.connect(g); }
         s.start(); g.gain.setTargetAtTime(d.vol ?? 0.6, t, secs / 3); bed = { id, g, src, vol: d.vol ?? 0.6 };
     },
+    /** Small noises of a room, each on its own, so that each can stop: { kind, vol, hz } or { tick: seconds, hz }. */
+    layer(id, d) {
+        const o = LAY.get(id); if (o) { LAY.delete(id); if (o.g) o.g.gain.setTargetAtTime(0, AC.currentTime, 0.12); clearInterval(o.t); if (o.src) setTimeout(() => { for (const s of o.src) try { s.stop(); } catch (e) { /* gone */ } }, 700); } if (!d) return; if (!AC) { LAY.set(id, { wait: d }); return; } const L = { def: d }; LAY.set(id, L);
+        if (d.tick) { L.t = setInterval(() => { if (on && AC.state === "running") { const v = AC.createOscillator(), g = AC.createGain(); v.frequency.value = d.hz || 1900; g.gain.setValueAtTime(d.vol ?? 0.05, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0005, AC.currentTime + 0.05); v.connect(g); g.connect(master); v.start(); v.stop(AC.currentTime + 0.06); } }, d.tick * 1000); return; }
+        const g = AC.createGain(), v = AC.createOscillator(), src = [v]; g.gain.value = 0; g.connect(master); v.type = d.wave || "sine"; v.frequency.value = d.hz || 98; v.connect(g); if (d.tune) { let i = 0; L.t = setInterval(() => { v.frequency.setTargetAtTime(d.tune[i++ % d.tune.length], AC.currentTime, 0.02); }, (d.beat || 0.28) * 1000); } v.start(); g.gain.setTargetAtTime(d.vol ?? 0.03, AC.currentTime, 0.2); L.g = g; L.src = src;
+    },
     /** The crowd closes over her (1) or there is a hole in the noise with her in it (0). */
     near(k) { if (AC && bed && bed.g && Math.abs((bed.k ?? 1) - k) > 0.03) { bed.k = k; bed.g.gain.setTargetAtTime(bed.vol * (0.15 + 0.85 * k), AC.currentTime, 0.2); } },
     /** One sound: a file of the chapter by name, or knock · door · step · cloth. */
@@ -26,5 +32,5 @@ export const sound = {
         if (name === "knock") for (const k of [0, 0.24, 0.5]) { hit(k, 170, 0.13, 9, 3); hit(k, 620, 0.05, 2); } else if (name === "door") { hit(0, 240, 0.5, 2.2, 5); hit(0.45, 120, 0.25, 8); } else if (name === "cloth") hit(0, 1800, 0.25, 0.9, 0.5); else hit(0, 210, 0.07, 1.6);
     },
     /** The end of a map: its bed and its files go. */
-    clear() { this.bed("", null, 0.3); this._want = null; files.clear(); },
+    clear() { for (const k of [...LAY.keys()]) this.layer(k, null); this.bed("", null, 0.3); this._want = null; files.clear(); },
 };

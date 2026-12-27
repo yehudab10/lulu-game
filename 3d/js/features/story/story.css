@@ -59,3 +59,4 @@ body:not(.dev-touch) #hand { right: auto; left: 50%; transform: translateX(-50%)
 .dev-touch.lean #talk { left: auto; right: calc(14px + var(--r)); transform: none; width: min(560px, calc(100% - 200px)); }
 @media (orientation: portrait) { .dev-touch.lean #talk { right: calc(14px + var(--r)); width: calc(100% - 28px); bottom: calc(180px + var(--d)); } }
 #gap { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 55% 60% at 50% 55%, rgba(255, 244, 220, .16) 30%, rgba(0, 0, 0, .62) 100%); }
+.lean #hand { z-index: 3; bottom: auto !important; top: calc(72px + var(--u)); }
