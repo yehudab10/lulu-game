@@ -27,6 +27,7 @@ export default {
 ```
 - **Measures**: metres, ground y = 0, facing +Z, turn in degrees. `solids` = boxes `{ x, z, w, d, h, turn }`: she walks round them, they hide her, the camera stays in front of them; up to 1.15 m high they are seen over. `gray.js › grayPiece({ boxes })` makes a whole street from such a list.
 - **Ground that isn't flat**: `build` also returns `height(x, z, y) → y` (`solids.js › field` makes one from a grid of heights; `grayPiece({ heights })` draws it, see graya's street). `y` = where the one who asks stands, so a house with two floors can answer for the right one. A box has its foot at `y`; what is over her head or under her feet isn't in her way. A spot's `lift` = above the ground there (a thing on a table), `floor` = the height she starts from.
+- **From a table**: `table.js › tablePiece("graybox.json", "quarter")` makes a piece of the places session's table: walls, falling ground, decks, two floors, spots. Walk Segovia with `&map=segovia` (only the measures, not the chapter). Stairs are only drawn: a scene puts her on the right floor. She stops at a ledge or a drop of more than 40 cm.
 - **`yield` often** in `build` (about every 5 ms of work). Everything is drawn once unseen before its door opens. **No lights in a piece**: there are 4 lamps, always, set by `lights` (another number of lights means new shaders, in the middle of play).
 - **A person**: `{ obj, update(dt), pose(name), talk(on), look(x, y, z | null), hold(thing | null), dispose() }`. Poses: stand walk sit kneel crouch carry bow. The stage moves `obj` and writes `obj.userData.speed`.
 - **The renderer is yours** during a chapter (tone mapping, shadows, targets); it is put back at the end.
@@ -81,7 +82,7 @@ The title's entry checks that the page is there, saves the game, leaves a group 
 Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
 
 ## Tests
-`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup,storytable`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
 
 ## Credits
 Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They go into the chapter's `credits: ["…"]`, shown at the end of its last page; the exact lines are in `places/CREDITS.md`.
