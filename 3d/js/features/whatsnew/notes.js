@@ -17,7 +17,14 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-27 ──
+    { id: "lobby-goes", date: "2026-12-27", kind: "small", emoji: "👯", title: "Nobody waits in the lobby",
+      text: "When whoever leads your group drops off, the next one gets everybody going. And in town, no more cars out of nowhere." },
+    { id: "where-you-were", date: "2026-12-27", kind: "small", emoji: "🔖", title: "Right where you were",
+      text: "The game froze? PLAY takes you back to where you were, and what you paid for is still yours. Or start at home, like always." },
     // ── 2026-12-26 ──
+    { id: "fly-together", date: "2026-12-26", kind: "big", emoji: "✈️", title: "Fly together",
+      text: "Buy the same flight to Israel and sit side by side. The plane waits for whoever is late. Standby gets two whole minutes. No running." },
     { id: "schlepx", date: "2026-12-26", kind: "big", emoji: "🚀", title: "Lulu goes to space", where: "hw:space",
       text: "There's a rocket across the highway from a cow. Get a job there, or a seat. Go up. Look out of the window. Then call Ima, she's worried." },
     { id: "sit-up-straight", date: "2026-12-26", kind: "small", emoji: "🍽️", title: "People sit ON the chairs",

@@ -94,7 +94,7 @@ export function rent(rack = null) {
     const r = buyExtra("telaviv", "scooter", SC.fee);
     const F = F_();
     if (!r.ok) { if (F && F.lulu && ctx.foot.say) ctx.foot.say(F.lulu.obj, SL.broke, 2.6); return false; }
-    R.on = true; R.rides++; R.dist = 0; R.bellT = 0; R.lean = 0;
+    R.on = true; R.wait = false; R.rides++; R.dist = 0; R.bellT = 0; R.lean = 0;
     R.last = { rack: rack ? rack.id : "", t: Date.now() };
     const m = rideMesh();
     if (!m.parent) ctx.scene.add(m);
@@ -121,7 +121,7 @@ function unwrapLulu() {
 }
 export function hopOff(why = "off", quiet = false) {
     if (!R.on) return false;
-    R.on = false;
+    R.on = R.wait = false;
     unwrapLulu();
     if (R.mesh) { R.mesh.visible = false; R.mesh.removeFromParent(); }
     const F = F_();
@@ -134,7 +134,11 @@ export function hopOff(why = "off", quiet = false) {
 function rideTick(dt) {
     if (!R.on) return;
     const F = F_(), L = herLocal();
-    if (!F || !L || !ctx.foot.active || ctx.state !== "footRun" || (F.phase && F.phase !== "walk")) return hopOff("gone", true);
+    if (!F || !L || !ctx.foot.active || ctx.state !== "footRun") return hopOff("gone", true);
+    // (knocked over, or somebody stops her for a moment: it stands there until she's up again. The ride she had paid for was over, without a word)
+    const wait = !!(F.phase && F.phase !== "walk");
+    if (wait !== R.wait) { R.wait = wait; if (R.mesh) R.mesh.visible = !wait; if (wait) unwrapLulu(); else R.lastH = F.lulu.obj.rotation.y; }
+    if (wait) return;
     const bd = beachDebug && beachDebug.B;
     if ((bd && bd.wet) || L.z > BEACH.PROM1 + 0.6) return hopOff("sand");
     wrapLulu(F);
@@ -190,7 +194,7 @@ function rentSpot() {
 function offSpot() {
     return {
         r: 3, short: "HOP OFF",
-        pos() { if (!R.on) return null; const F = F_(); return F ? { x: F.pos.x, z: F.pos.z } : null; },
+        pos() { if (!R.on || R.wait) return null; const F = F_(); return F ? { x: F.pos.x, z: F.pos.z } : null; },
         label: () => "🛴 HOP OFF",
         act() { hopOff("off"); },
     };
@@ -207,7 +211,7 @@ export function scooterSpots() {
 const PAL = { on: new Map(), last: null, t: 0 };
 function palOff(rc) { const m = PAL.on.get(rc); PAL.on.delete(rc); rc.deck = 0; if (m) m.removeFromParent(); }
 function pals() {
-    const P = ctx.party, live = !!(P && P.active), mine = live && R.on ? 1 : null;
+    const P = ctx.party, live = !!(P && P.active), mine = live && R.on && !R.wait ? 1 : null;
     if (!live) PAL.last = null; else if (mine !== PAL.last) { PAL.last = mine; P.setX("sco", mine); }
     const seen = new Set();
     if (live && inTlv()) for (const u of P.members()) {

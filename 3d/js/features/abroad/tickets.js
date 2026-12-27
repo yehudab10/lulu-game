@@ -8,15 +8,15 @@
 // Nothing here ever pays out a coin; every price leaves the wallet through garage/buy.js (never below 0).
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { roomClock } from "../interiors/engine.js";
 import { buyExtra } from "../garage/buy.js";
 import { SKED, FLIGHTS, FARE, PASSPORT, CLASSES } from "./data.js";
 import { S } from "./region.js";
 
 // ── the clock ──
 const T = { skip: 0 };
-/** Seconds on the shared clock (tests: `skip(sec)` moves it on). */
-export function nowS() { const r = roomClock(); return (r != null ? r : Date.now()) / 1000 + T.skip; }
+/** Seconds on the relay's clock (this device's own before it's measured; tests: `skip(sec)` moves it on). Never a group's clock: that one starts
+ *  at the host's page, so joining a friend moved every departure — two friends had two timetables, and a ticket was for a flight years away. */
+export function nowS() { const w = ctx.worldClock; return (w ? w.now() : Date.now()) / 1000 + T.skip; }
 export function skip(sec) { T.skip += +sec || 0; return T.skip; }
 export const depOf = k => k * SKED.period + SKED.offset;
 /** The flight k on route `dir` ("out" | "back"): { k, dep, no, redeye, gate, from, to } */
@@ -41,7 +41,7 @@ export function fare(f, cls = "economy", t = nowS()) {
 export const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
 /** "2:25 PM" for a departure (the device's clock face — New York time). */
 export function clockOf(dep) {
-    const r = roomClock(), d = new Date((dep - T.skip) * 1000 - (r != null ? r - Date.now() : 0));
+    const w = ctx.worldClock, d = new Date((dep - T.skip) * 1000 - (w ? w.now() - Date.now() : 0));
     let h = d.getHours(); const m = d.getMinutes(), ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
     return `${h}:${String(m).padStart(2, "0")} ${ap}`;
 }
@@ -98,8 +98,12 @@ export function status(t = nowS()) {
     let phase = L.step;
     if (L.missedK === L.k) phase = "missed";
     else if (L.step !== "boarded" && HOLD.k !== L.k && (left < SKED.gateClose - (L.standby && L.step === "passport" ? SKED.standbyGrace : 0) || (L.step === "booked" && !L.standby && left < SKED.checkinClose))) phase = "missed";
-    return { phase, f, left, dir: tk.leg, standby: L.standby, cls: tk.cls, group: L.group, seat: L.seat };
+    return { phase, f, left, dir: tk.leg, standby: L.standby, cls: tk.cls, group: L.group, seat: L.seat, place: L.place };
 }
+/** On standby and her seat is there: she can walk on (the last `standbyOpen` seconds before the gate closes, and the grace after). */
+export const standbyReady = (st = status()) => !!st.standby && st.phase === "passport" && st.left <= SKED.gateClose + SKED.standbyOpen;
+/** …how long the door is still open for her (s). */
+export const standbyLeft = (st = status()) => Math.max(0, st.left - (SKED.gateClose - SKED.standbyGrace));
 /** Mark the current leg's flight as missed (once — tick() does it when the clock passes the closing time). */
 export function markMissed(t = nowS()) {
     const tk = S.ticket, L = tk && tk[tk.leg];
@@ -134,13 +138,21 @@ export function rebook(how = "fee", t = nowS()) {
         fee = rebookFee();
         if (fee) { const r = buyExtra("rebook", f.no, fee); if (!r.ok) return { ok: false, why: "broke", fee, f }; }
     }
-    L.k = f.k; L.missedK = null; L.standby = how === "standby";
+    L.k = f.k; L.missedK = null; L.standby = how === "standby"; delete L.place;
     if (L.step === "boarded") L.step = "passport";
     if (how === "standby" && L.step === "booked") L.step = "checkin";
     if (how === "standby") { L.group = SKED.groups; L.seat = "SBY"; }
     saveSoon();
     emit("abroad:rebook", { how, k: f.k, fee });
     return { ok: true, fee, f };
+}
+export const rowOf = seat => Math.max(4, Math.min(9, parseInt(seat, 10) || 6));
+/** Her seat on her pass once it's scanned (fly.js › claim: next to her friends): n = row·10 + place. */
+export function sitAt(n) {
+    const L = leg(), tk = S.ticket; if (!L || !(n >= 0) || L.place === n) return L ? L.seat : "";
+    const row = Math.floor(n / 10), i = n % 10;
+    L.seat = tk.cls === "business" ? ["1A", "1F", "2A", "2F"][i % 4] : `${row + Math.floor(i / 3)}${"ABC"[i % 3]}`;
+    L.place = n; saveSoon(); return L.seat;
 }
 /** Pick the flight home (Ben Gurion's desk; already paid) — the soonest on sale unless k given. */
 export function pickBack(k = null, t = nowS()) {

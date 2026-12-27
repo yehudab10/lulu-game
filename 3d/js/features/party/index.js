@@ -120,7 +120,7 @@ ctx.party = {
     get activity() { return N.A; },
     /** Playing with a friend is possible here (online, the relay set) — the 📱 👯 rows' on/off. */
     get allowed() { return NET.allowed(); },
-    hostParty, hostRoam, hostAndInvite, joinParty, leave,
+    hostParty, hostRoam, hostAndInvite, joinParty, leave, cross,
     /** Join by code; opts.with = the uid to land next to (features/friends' one-tap JOIN). */
     join: (code, opts) => { if (opts && typeof opts.with === "string" && /^[A-Za-z0-9_-]{1,24}$/.test(opts.with)) P.with = opts.with; return joinParty(code); }, openHub, openJoin: code => openJoin(code || ""),
     /** Share / copy the invite link (it lands friends right next to ME in Free Roam). → a promise of the message. */
@@ -308,10 +308,12 @@ function hostParty(opts = {}) {
     P.joinMsg = ""; P.lostShown = false;
     NET.start(code, true);
     P.ready = false; P.actId = N.A.id;
-    P.autoAct = opts && opts.act && ACTS[opts.act] ? opts.act : null;
+    P.autoAct = opts && opts.act && ACTS[opts.act] ? opts.act : null; meant();
     if (!keep) setState("partyLobby");
     return code;
 }
+/** What the group is about to do goes with the group (A.auto), not only with the page that leads: should her line drop before it starts, the next one starts it. */
+function meant() { if (P.autoAct && N.isHost && N.A && N.A.k === "lobby" && N.A.auto !== P.autoAct) NET.setA(Object.assign({}, N.A, { auto: P.autoAct })); }
 /** 🌍 Hang out: host straight into Free Roam (friends who open the link land right next to you). */
 function hostRoam() { return hostParty({ act: ACTS.roam ? "roam" : null }); }
 /** "📤 Play with a friend: send a link": the group, and then really the link (👯 › Add a friend did it; from the title, a dead link and 📍 Nearby the
@@ -337,6 +339,19 @@ function joinParty(code, back = null) {
     if (!keep) setState("partyLobby");
     return true;
 }
+/** ✈️ The group crosses the ocean together (features/abroad › fly.js): its room is per side (net.js › start), so everybody who was on the plane goes
+ *  into the same group's room over there, a few seconds apart. Nobody is taken anywhere, and it waits CROSS_MS for the ones still in the tube. */
+const CROSS_MS = 120000;
+function cross() {
+    if (!N.want || !NET.validCode(N.code)) return false;
+    const code = N.code;
+    P.lightPending = null; P.lightTry = 0; P.joinMsg = ""; P.lostShown = false; P.with = "";
+    R.clearCars();
+    NET.start(code, false, { w: 0 });
+    P.ready = false; P.actId = -1; P.autoAct = null; P.crossAt = performance.now();
+    return true;
+}
+const crossing = () => !!P.crossAt && performance.now() - P.crossAt < CROSS_MS;
 /** She left: the friend's link she came by goes out of the page's address, or the next reload took her straight back in. */
 function dropLink() {
     try { const q = location.search; if (!/[?&]party=/.test(q)) return; const l = q.slice(1).split("&").filter(x => !/^(party|with)=/.test(x)); history.replaceState(history.state, "", location.pathname + (l.length ? "?" + l.join("&") : "") + location.hash); } catch (e) { /* fine */ }
@@ -453,7 +468,8 @@ function syncLine(on) {
 function syncTick() {
     const w = P.syncWait;
     if (!w) return;
-    if (!N.isHost || !N.connected) { P.syncWait = null; syncLine(false); return; }
+    if (!N.isHost) { P.syncWait = null; syncLine(false); return; }
+    if (!N.connected) { syncLine(false); return; }          // (her line blinks: the start waits for it. It was thrown away, and nobody ever started: the group stood in the lobby for good)
     const ok = NET.allSettled(), late = performance.now() - w.since > SYNC_WAIT;
     if (ok || late) { if (!ok) P.syncLate = (P.syncLate | 0) + 1; hostStart(w.k, w.extra, true); }
     else syncLine(true);
@@ -618,7 +634,8 @@ function enterActivity(A) {
 function lightEnter(A) {
     // (the teleport needs the friend's position: until her snapshots are in, keep it pending — tried each frame, ~20 s max)
     const first = !P.lightTry;
-    if (first) { P.lightTry = performance.now(); if (ctx.traffic) ctx.traffic.config.enabled = true; NET.sendEvent("in", A.id); }
+    if (first) { P.lightTry = performance.now(); T.roadTrafficOn(); NET.sendEvent("in", A.id); }
+    if (crossing()) { P.lightPending = null; P.lightTry = 0; return; }          // (they just landed together: nobody is carried to anybody)
     if (ctx.state === "interior") P.lightTry = performance.now();      // (ci/friendsfix: walking out of a room first — the ~20 s start once she's out)
     // (…but she went somewhere else on her own meanwhile — into a town, out of one: that's her answer, no late teleport back.
     //  partyworld's town checks: a still-pending join pulled the guest out of Lakewood a few seconds after she drove in)
@@ -2143,7 +2160,7 @@ function frame() {
         if (N.isHost) hostTick();
         // (two of them out in the world, each on her own run, and the group still "in the lobby": it is started once, and once it wasn't — the one who led changed
         //  in that very moment. They stood in one group and never saw each other)
-        if (N.isHost && N.connected && N.A && N.A.k === "lobby" && !P.autoAct && !P.syncWait && openRun() && NET.members().length > 1) { if ((P.strayT = (P.strayT || 0) + dt) > 4) { P.strayT = 0; P.autoAct = ACTS.roam ? "roam" : null; } } else P.strayT = 0;
+        if (N.isHost && N.connected && N.A && N.A.k === "lobby" && !P.autoAct && !P.syncWait && (openRun() || ACTS[N.A.auto]) && NET.members().length > 1) { if ((P.strayT = (P.strayT || 0) + dt) > 4) { P.strayT = 0; P.autoAct = ACTS.roam ? "roam" : null; } } else P.strayT = 0;
         // hosted straight into an activity (🌍 Hang out): start it the moment we're the connected host
         if (P.autoAct && N.isHost && N.connected && N.A && N.A.k === "lobby" && NET.clockSynced()) { const k = P.autoAct; P.autoAct = null; hostStart(k); }
         syncTick();
@@ -2220,9 +2237,11 @@ on("party:status", () => { if (ctx.state === "partyLobby") renderLobby(false); }
 // (she opened the game in another tab, an invitation's link does just that: this one falls asleep, and leaves. It stayed in the group: her friends saw
 //  her twice, her old car standing on the road for good, and a group she had started was led by a sleeping tab. "Play here instead" comes back to it.)
 on("save:elsewhere", () => { if (N.want) NET.stop(false); });
-on("party:adopted", () => { P.autoAct = ACTS.roam ? "roam" : null; });          // (nobody led the group they came for: out into the world together, as any group)
+on("party:adopted", () => { P.autoAct = ACTS.roam ? "roam" : null; meant(); });          // (nobody led the group they came for: out into the world together, as any group)
 on("party:host", e => {
     if (!N.want) return;
+    // (I lead now, and what the last one was about to start hasn't started: I do. Nobody did)
+    if (e && e.me && !e.fresh && N.A && N.A.k === "lobby" && ACTS[N.A.auto]) P.autoAct = N.A.auto;
     // (playing together in the world, who leads changes nothing a player can see — no "host" toasts; a race / Road Trip
     //  still says who runs the lobby)
     const roamNow = N.A && N.A.k === "roam";
@@ -2250,6 +2269,7 @@ function soloTick() {
     if (!N.want || !N.connected) { SOLO.since = 0; return; }
     if (NET.members().length >= 2) N.expect = true;
     if (NET.othersHere()) { SOLO.since = 0; return; }
+    if (crossing()) { SOLO.since = 0; return; }          // (✈️ her friends are still walking off the plane)
     // (✈️ ci/il-office: she came by a code or a link and nobody has EVER been here. The group is per side of the ocean (net.js › room), so with a
     //  friend in Israel and her at home this lasted for good, without a word)
     if (N.expect && N.A && N.A.k === "lobby" && NET.members().length < 2 && (openRun() || ctx.state === "interior") && performance.now() - N.connectedAt > SOLO_MS) {

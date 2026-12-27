@@ -212,7 +212,7 @@ function drawGateBoard(g, W, H) {
         if (i === st.group) { g.strokeStyle = YEL; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 31, 0, Math.PI * 2); g.stroke(); }
         drawLines(g, String(i), x, y + 2, 34, now >= i ? "#FFFFFF" : "#90A4AE");
     }
-    const line = st.phase === "missed" ? "DOORS CLOSED" : st.phase === "boarded" ? "BOARDED" : board > 0 ? `BOARDING AT ${TK.clockOf(f.dep - SKED.boardOpen)}` : now >= st.group ? `GROUP ${st.group} — THAT'S YOU!` : `NOW BOARDING GROUP ${Math.max(1, now)}`;
+    const line = st.phase === "missed" ? "DOORS CLOSED" : st.phase === "boarded" ? "BOARDED" : board > 0 ? `BOARDING AT ${TK.clockOf(f.dep - SKED.boardOpen)}` : st.standby ? (TK.standbyReady(st) ? "STANDBY — THAT'S YOU!" : "STANDBY: PLEASE WAIT") : now >= st.group ? `GROUP ${st.group} — THAT'S YOU!` : `NOW BOARDING GROUP ${Math.max(1, now)}`;
     drawLines(g, line, W / 2, 226, 26, now >= st.group && board <= 0 ? "#69F0AE" : "#FFE082", { maxW: W - 20 });
 }
 /** The tube behind the open door: the ribbed walls running away, the carpet, the plane's door lit at the end. */
@@ -246,11 +246,11 @@ export function gateTick(rt, J) {
         if (bk !== G.keys.board) { G.keys.board = bk; G.board.redraw(); }
         if (G.gate) {
             G.gate.mesh.visible = lit; if (d.gateBoard && d.gateBoard.mesh) d.gateBoard.mesh.visible = !lit;
-            if (lit) { const gk = `${st.phase}|${TK.groupNow(st.f, t)}|${Math.max(0, Math.round((st.f.dep - SKED.boardOpen - t) / 60))}`; if (gk !== G.keys.gate) { G.keys.gate = gk; G.gate.redraw(); } }
+            if (lit) { const gk = `${st.phase}|${st.standby ? (TK.standbyReady(st) ? 2 : 1) : 0}|${TK.groupNow(st.f, t)}|${Math.max(0, Math.round((st.f.dep - SKED.boardOpen - t) / 60))}`; if (gk !== G.keys.gate) { G.keys.gate = gk; G.gate.redraw(); } }
         }
     }
     // her group is boarding → the door's frame pulses
-    G.pulse = st && st.phase === "passport" && !st.standby && TK.groupNow(st.f, t) >= st.group && st.left > SKED.gateClose ? 1 : 0;
+    G.pulse = st && (TK.standbyReady(st) || st.phase === "passport" && !st.standby && TK.groupNow(st.f, t) >= st.group && st.left > SKED.gateClose) ? 1 : 0;
     // the "go here" light: the next step of the status line (none while she stands in a line, talks or is right there)
     const at = nextStep(rt, J, st);
     const L = rt.lulu.obj.position;

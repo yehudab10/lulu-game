@@ -2,7 +2,10 @@
 // At the start of the game: this file, the careers row (job.js), who is who (talk.js), numbers ways-data.js, words ways-lines.js, sums rules.js. When she's on the site: play.js (load.js) with the scenes on stage.js, the shift, the yard, who stands about.
 //
 // 🔔 Hooks, one event each, all `space:way { id, step, … }` (STEPS):  hired · promoted { rank } · seat { role } a seat is hers · caught { charge } · aboard sneaked in · launch her own · invited { friend, seat }.  Finer steps (each piece of work, the screw, quit, fired, flew, stayed) use the same event.
-import { ctx, emit } from "../../../core/ctx.js";
+import { ctx, on, emit } from "../../../core/ctx.js";
+import { lapS } from "../../../world.js";
+import { frame, inside } from "../place.js";
+import { SITE } from "../data.js";
 import { saveSoon } from "../../../core/save.js";
 import { X, need, tell, ask } from "./talk.js";
 import { LD, load, soon } from "./load.js";
@@ -41,6 +44,10 @@ export async function board(t) {
     try { out = await sp.ride.go({ way: t.way, role: t.role, suit: t.suit, trick: t.trick, job: t.job || null, with: mates.filter(m => m.seat === "beside").map(m => m.id), quick: S.flown.length + S.seats + S.launches > 1 }); } catch (e) { console.error("[space] ride", e); }
     if (!out) { note(t.way, "stayed"); return null; } if (out.how === "home") { if (S.tk && S.tk.way === t.way) S.tk = null; S.last = t.way; S.up++; } saveSoon(); note(t.way, out.how === "home" ? "flew" : "back"); return out;
 }
+
+// 🔖 a refresh on the way up, or with a seat in her pocket at the site: ▶ PLAY puts her down by the tower, where the seat waits (features/pickup)
+const upNow = () => { const sp = ctx.space; return !!(sp && sp.live() && ((sp.ride && sp.ride.on) || (S.tk && ctx.state === "footRun" && inside(ctx.foot.pos.x, ctx.foot.pos.z)))); };
+on("boot", () => { if (ctx.pickup) ctx.pickup.about("space", { now: upNow, line: () => (S.tk ? SEATS.kept : SEATS.keptOn), at: () => { const f = frame(SITE.lap), t = PLACES.tower, x = t.x + 2, z = t.z + 14, p = f.w(x, 0, z), n = ctx.world.highway.nearest(p.x, p.z, SITE.lap, {}); return { ls: lapS(n.s), d: n.d, h: f.h + Math.atan2(SITE.pad.x - x, SITE.pad.z - z) - n.h, car: 0 }; } }); });
 
 export function init(drawer) { S = Object.assign(drawer, R.clean(drawer)); if (!S.tk || typeof S.tk !== "object" || typeof S.tk.way !== "string") S.tk = null; Job.JB.seat = board; Job.register(S); Object.assign(Rich.RB, { S, board, note }); Object.assign(Power.PW, { S, board, note }); Object.assign(Crook.CK, { S, board, note }); LD.then.push(m => { m.FK.offers = (at, who) => api.offers(at, who); m.FK.sore = id => Power.sore(id) || Crook.knows(id); m.FK.working = () => Job.JB.busy || Crook.CK.on || !!m.Shift.WALK.on; m.FK.gone = id => id === "yitta" && !!S.tk && S.tk.way === "call"; }); }
 

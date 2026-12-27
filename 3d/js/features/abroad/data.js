@@ -13,7 +13,8 @@ export const SKED = {
     boardOpen: 420,        // boarding starts 7:00 before the departure
     checkinClose: 240,     // check-in closes 4:00 before
     gateClose: 60,         // the gate closes 1:00 before
-    standbyGrace: 25,      // (…and stays open this much longer for somebody on standby who is there: a pause, a look at another app right then cost her the seat)
+    standbyOpen: 120,      // standby is called this long before the gate closes: two minutes to walk on, with whoever she's flying with (owner 2026-12-27)
+    standbyGrace: 55,      // (…and the door stays open this much longer for her, till the plane really goes: a pause, a look at another app right then cost her the seat)
     buyMin: 300,           // the soonest flight on sale departs ≥ 5:00 from now (check-in still open)
     show: 3,               // flights on sale at once
     lastMinute: 1500,      // departs within 25:00 → a last-minute fare
@@ -21,6 +22,9 @@ export const SKED = {
     earlyOk: 0.4, lastGroup: 4,   // ci/freedom: boarding before her group — the agent lets her 40 % of the time (once a leg); no → the LAST group
     groups: 4,
 };
+/** 👯 fly.js: a group on one plane. wait = the plane waits this long for a friend who isn't stamped yet · tube = …for one in the jet bridge after the
+ *  departure time · quiet = a friend's line may blink this long · nag = "we're waiting for…" every so often (s). */
+export const FLY = { wait: 120, tube: 60, quiet: 12, nag: 30 };
 /** The flights: k % 3 picks the row (out = JFK → TLV, back = TLV → JFK). */
 export const FLIGHTS = {
     out: [{ no: "TKA 18", note: "" }, { no: "TKA 36", note: "" }, { no: "TKA 54", note: "red-eye", redeye: true }],
@@ -107,6 +111,14 @@ export const L = {
     rebookFree: "Business changes free. You're on {no} at {when}. Breathe.",
     standby: "You're on the standby list for {no}. Sit by the gate and look hopeful.",
     standbyWon: "STANDBY: LULU? …Lulu! There's a seat. Middle. Next to a man eating a whole salami.",
+    standbyCall: "STANDBY: LULU? …Lulu! There's a seat. Middle. Next to a man eating a whole salami. The doors close in {left}. Come when you're ready.",
+    standbyPals: "STANDBY: LULU and {who}! There's room. The doors close in {left}. Come together, sit together.",
+    standbyLast: "Lulu! Last call! I'm not leaving without you, my mother would hear about it. In. IN!",
+    // 👯 fly.js: a group on one plane
+    waitPals: ["We're holding the door for {who}. {left}.", "The captain knows {who} is coming. The captain has a mother too. {left}."],
+    allIn: "Everybody's in? Everybody's IN. Doors closed!",
+    goNow: "🛫 Go without {who}", goSay: "Captain says fine. Somebody'll have to tell {who}.",
+    napWait: "😴 …the others are still up. The plane lands when it lands.",
     statusNone: "No ticket yet",
     // (📱 the pinned row's line + the ticket row inside it, when there's no ticket: say what to do, in words — ci/lookpass)
     rowNone: "The sea, the shuk, and no homework.", rowHome: "Pick your flight home.",
@@ -120,6 +132,7 @@ export const L = {
         passport: "go to {gate} — boarding by groups",
         boarded: "on the plane",
         standby: "standby: wait at {gate}",
+        standbyGo: "your standby seat is ready — doors close in {left}",
         missed: "missed — talk to TKA",
         open: "pick your flight home at the TKA desk",
     },

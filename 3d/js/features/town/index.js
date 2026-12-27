@@ -1122,6 +1122,8 @@ ctx.town = {
     /** Street names of the current (or next) town. */
     /** The highway distance she left at (the town keeps the highway's look and weather from there). */
     get highwayS() { return S.active ? S.exitS : null; },
+    /** The highway's own traffic, on or off. In a town it's off, whatever anybody wants: it counts from when she's back out there. */
+    roadTraffic(on) { if (S.active) S.savedTraffic = !!on; else if (ctx.traffic) ctx.traffic.config.enabled = !!on; },
     get streets() { return (S.def ? PL.STREETS : setPlan(townFor(0)).STREETS).map(s => s.name); },
     /** The buildings that block a line of sight: world-space rects {x0, z0, x1, z1}. */
     get occluders() { return PL.OCCLUDERS.map(r => { const a = toWorld(r.x0, r.z0, {}), b = toWorld(r.x1, r.z1, {}); return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z) }; }); },
