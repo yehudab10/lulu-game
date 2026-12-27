@@ -28,14 +28,17 @@ module.exports = {
       const ub = await B.game(`ctx.party.uid`), quiet = async P => { const s = await P.L(`({ g: __vs.gum, p: __vs.pc })`); return s.g === 0 && s.p === 0; };
       t.check("before the first tap: no microphone, no connection", await quiet(A) && await quiet(B));
       t.check("…and each sees the other hasn't joined", await A.game(`ctx.voice.kind("${ub}")`) === "out");
-      // A joins alone
-      await A.L(`document.getElementById("voiceBtn").click()`); await A.until(`ctx.voice.mic === "live"`, "A's microphone", 15000); await sleep(1200);
-      t.check("A is live; nobody else joined: still no connection anywhere", await btn(A) === "live" && await A.L(`__vs.pc`) === 0 && await quiet(B));
-      t.check("one short line says what happened", /can hear you/.test(await A.L(`document.getElementById("toasts").textContent`)));
-      t.check("her microphone is on for her friends to see, nothing connected", await B.game(`ctx.voice.kind("${ua}")`) === "in" && await B.game(`ctx.voice.debug().on`) === false);
-      // B joins with the key
-      await B.page.keyboard.press("k"); await B.until(`ctx.voice.mic === "live"`, "B's microphone (K)", 15000);
-      await Promise.all([A, B].map(P => P.until(UP, "the call", 25000)));
+      // the first tap joins, muted
+      const click = `document.getElementById("voiceBtn").click()`;
+      await A.L(click); await A.until(`ctx.voice.joined`, "A is in", 15000); await sleep(1200);
+      t.check("A's first tap: in, MUTED, no microphone asked for; nobody else joined: no connection anywhere", await btn(A) === "muted" && await quiet(A) && await quiet(B));
+      t.check("one short line says so", /You hear them, they don't hear you\. Tap to talk/.test(await A.L(`document.getElementById("toasts").textContent`)));
+      t.check("her friend sees she's in", await B.game(`ctx.voice.kind("${ua}")`) === "in" && await B.game(`ctx.voice.debug().on`) === false);
+      await B.page.keyboard.press("k"); await B.until(`ctx.voice.joined`, "B is in (K)", 15000); await Promise.all([A, B].map(P => P.until(UP, "the call, both muted", 25000)));
+      const g0 = await Promise.all([A, B].map(P => P.L(`__vs.gum`))), h0 = await Promise.all([heard(A), heard(B)]); t.check("both in, both muted: silence, and still no microphone asked for", g0.join() === "0,0" && h0.every(x => x < 0.002) && await btn(B) === "muted", JSON.stringify([g0, h0]));
+      // the next tap talks
+      await A.L(click); await A.until(`ctx.voice.mic === "live"`, "A talks", 15000); await sleep(150); const now1 = await A.L(`document.getElementById("toasts").textContent`); t.check("the next tap: heard, and a line says so", await heard(B) > 0.012 && await A.L(`__vs.gum`) === 1 && /can hear you/.test(now1) && await heard(A) < 0.002);
+      await B.page.keyboard.press("k"); await B.until(`ctx.voice.mic === "live"`, "B talks (K)", 15000);
       const [a1, b1] = await Promise.all([heard(A), heard(B)]); t.check("each hears the other", a1 > 0.012 && b1 > 0.012, JSON.stringify([a1, b1]));
       t.check("who talks is seen", await A.L(`new Promise(r => { let n = 0; const i = setInterval(() => { if (__lulu3d.ctx.voice.talking("${ub}")) { clearInterval(i); r(true); } if (++n > 60) { clearInterval(i); r(false); } }, 50); })`));
       t.check("the game steps back a little", await A.L(`new Promise(r => { let m = 1; const i = setInterval(() => { m = Math.min(m, __lulu3d.ctx.voice.debug().duck); }, 50); setTimeout(() => { clearInterval(i); r(m); }, 2500); })`) < 0.85);
@@ -53,8 +56,15 @@ module.exports = {
       const sil = P => P.L(`(() => { const c = __lulu3d.ctx, d = document.createElement("div"); d.innerHTML = c.voice.friendRows("${ua}"); document.body.append(d); c.voice.wire(d, { refresh() {} }); const h = d.textContent; d.querySelector("#vcMute").click(); d.remove(); return h; })()`);
       const words = await sil(B); await sleep(700); t.check("silence one friend: her sound is at nothing for me, only for me", await B.game(`${D}.peers[0].gain`) < 0.01 && await B.game(`ctx.voice.kind("${ua}")`) === "mute" && await A.game(`${D}.peers[0].gain`) > 0.5, words);
       await sil(B); await sleep(700); t.check("…and back", await B.game(`${D}.peers[0].gain`) > 0.5);
-      // the relay's line blinks: the call doesn't notice
-      await A.game(`(ctx.party._debug.N.sock.close(), 1)`); await sleep(4000); t.check("the line to the relay blinks: the same call goes on", await A.L(`__vs.pcs.length`) === 1 && await heard(B) > 0.012);
+      // NEVER HEARD WITHOUT A TAP THAT MEANS IT: after each of these she is muted, stays muted, and one tap makes her heard again on the same call
+      const back = async (what, does, wait = 3500) => { const g = await A.L(`__vs.gum`); await A.L(does); let line = ""; for (let i = 0; i < 25 && !/muted again/.test(line); i++) { await sleep(100); line = await A.L(`document.getElementById("toasts").textContent`); } await sleep(wait); const b = await btn(A), g1 = await A.L(`__vs.gum`), h = await heard(B), tr = await A.L(`__vs.tracks.every(x => x.readyState === "ended")`);
+        await A.L(click); await A.until(`ctx.voice.mic === "live"`, "talks again", 15000); const h2 = await heard(B); t.check(`${what}: muted again, by a line, not live by itself; the same call`, b === "muted" && g1 === g && tr && h < 0.002 && h2 > 0.012 && /muted again\. Tap to talk/.test(line) && await A.L(`__vs.pcs.length`) === 1, JSON.stringify([b, g, g1, tr, h, h2, line])); };
+      await back("the line to the relay blinks", `(__lulu3d.ctx.party._debug.N.sock.close(), 1)`);
+      const HIDE = on => `(${on ? `Object.defineProperty(document, "hidden", { configurable: true, get: () => true })` : `delete document.hidden`}, document.dispatchEvent(new Event("visibilitychange")), 1)`;
+      await A.L(HIDE(true)); await sleep(300); t.check("the page is put away: the microphone goes that moment", await A.L(`__vs.tracks.every(x => x.readyState === "ended")`) && await btn(A) !== "live"); await A.L(HIDE(false)); await sleep(1500); t.check("…and it comes back muted", await A.game(`ctx.voice.mic`) === "off"); await A.L(click); await A.until(`ctx.voice.mic === "live"`, "talks", 15000);
+      await back("a phone call silences the microphone for a while", `(() => { const k = __vs.tracks[__vs.tracks.length - 1]; Object.defineProperty(k, "muted", { configurable: true, get: () => true }); k.onmute(); return 1; })()`);
+      await back("a phone call takes it", `(() => { const k = __vs.tracks[__vs.tracks.length - 1]; k.stop(); k.onended(); return 1; })()`);
+      await back("a new leader", `import("./js/core/ctx.js").then(m => { const N = m.ctx.party._debug.N, h = N.host; N.host = h === "${ub}" ? "${ua}" : "${ub}"; m.emit("party:host", { host: N.host }); N.host = h; m.emit("party:host", { host: h }); return 1; })`);
       // the road between them breaks: the same call on a new one
       await A.L(`(() => { const p = __vs.pcs[0]; Object.defineProperty(p, "connectionState", { configurable: true, get: () => "disconnected" }); p.onconnectionstatechange(); setTimeout(() => { delete p.connectionState; }, 5000); return 1; })()`); await sleep(9000);
       t.check("a hiccup that stays: the call is moved to another road", await A.game(`${D}.peers[0].g`) >= 2 && await B.game(`${D}.peers[0].g`) >= 2 && await A.game(UP) && await heard(B) > 0.012);

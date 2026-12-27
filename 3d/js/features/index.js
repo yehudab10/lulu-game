@@ -71,6 +71,8 @@ import "./crime/index.js";        // 🦹 more cartoon crime in town (solo): �
 import "./cityhall/index.js";     // 🏛️ city hall: a walk-in city hall in each town (take-a-number, Permits · Taxes · Complaints, the mayor's office) + a mayor in each town (posters, ribbon cuttings for absurd things)
 import "./family/index.js";       // 👨‍👩‍👧 more of Lulu's family: Fayge (her older sister), Ash + Chani (2) in a Midwood basement — her day in town (the playgroup, errands, Ima's), her door, her banter
 import "./houseitems/index.js";   // 🍳 the things she takes from houses DO something: one in hand, the item button — BONK a crook / a chasing cop, GIVE (its owner knows it), EAT (a heart, capped), DROP (a distraction), WEAR, SHOW
+import "./railway/index.js";      // 🚂 the model railway in a train family's house runs (ci/playable-in): the lever, the points, wooden people who want to get home; play.js is fetched beside one (ctx.railway)
+import "./chess/index.js";        // ♟️ the chess set on a family's table is a game (ci/playable-in): real chess against whoever is home, it stays on the table till she's back; play.js is fetched beside a board (ctx.chess)
 import "./pingpong/index.js";     // 🏓 table tennis (ci/playable-in): Kumquat's atrium, the federal camp's yard, the sem's dorm; somebody with a temper at the other end, or a friend; play.js is fetched near a table (ctx.pingpong)
 import "./piano/index.js";        // 🎹 every piano is really played (ci/playable-in): keys on the screen, tunes, the room listens, two at one bench; play.js is fetched beside one (ctx.piano)
 import "./usables/index.js";     // ✋ the things in a room that look usable ARE usable: sit, open, switch, the TV, the tap… (one shared kinds table, indoors + out; ci/safes)

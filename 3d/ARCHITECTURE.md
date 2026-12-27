@@ -1541,6 +1541,8 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | missing 🔎 | place: yes · story: personal | The week (who the town talks about, the step, the lookalike, the agents, what is said) comes from the world's date + the shared line clock: 0 messages. What she found out, did and is suspected of is her own save; nobody uses up anybody's. Friends see her walk him (`mp.event "mswalk"`, one line) and her visitor home for a day (room note `mh:<id>`). For two: `missing.two`, party state `x.mz` = [key, round, a small number]; the friend leaves → she goes on alone. |
 | richcrime 🐐 | personal | Community service + Lola are her own result (hours, a fine); the vest is her outfit, Lola a puppet on her update (0 messages). |
 | pingpong 🏓 | **on, together** | the last ball + the score ride on her update (`d.x.tt`; `d.tt` for strangers in a public room, who watch); a friend has the next game (› Table tennis) |
+| chess ♟️ | **on, together** | the board rides on her update as 72 letters (`d.x.cb`, only while she sits at it): friends in the room see it and one takes the other color (› Chess) |
+| railway 🚂 | **on, together** | her train rides on her update as eight small fields (`d.x.rw`); a friend has the other train, one day for both (› The model railway) |
 | piano 🎹 | **on, together** | friends in the room hear every key (`d.x.pn`), one sits beside her: melody + left hand on the group's clock (› The piano) |
 | hotel 🛎️ | **on** wherever the airport is (🌍 Free Roam too); the lobby + the plane's lounge **shared rooms** (her own hotel room personal) | Built from the airport's frame (fixed data), so every friend's hotel stands on the same spot; the lobby is `SHARED.hotelLobby` ("jfk") and its people (the dates, the board's rows, the spotter) run on the world clock / the party clock (`rt.every` / `rt.moment`). Sitting is `ctx.usables` (friends see her sit). Never in Dina's mode. |
 | cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings are shared by the world plan (`ribbon.js` › `worldSpot`). The PROTESTS are the same for friends in a group in one town (one agreed topic in `x.chp`, the group's clock for where the line is, the shared sky's hours; a friend's chant / honk cheers my crowd) and their place on the loop follows the world clock for strangers online (`sync.js`); nothing pays. Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew run with friends out in the world (not in a party game) and are SEEN by friends in the same town (`x.chi`) and by strangers (`showMine` `ch_*`) — the talking, the fee and the cut are hers (`show.js`). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
@@ -8124,6 +8126,7 @@ no unless the page is surely a website; in the app `ctx.voice` is null, `call.js
   relay events (`net.js › sendRel` / `party:rel`, the relay's `r`): `vk` (a fresh public key + her friends-id) and `v` (sealed for ONE friend with that key: `o` offer, `a` answer, `r` please call,
   `n` I have no such call). About 3–4 events a call, none while it runs. Her internet address is only ever inside a sealed `v`, to somebody who has joined too.
 - **Papers:** no text from another page reaches the browser. `sdp.js › check` lets six fields of a known shape in and `unpack` writes the description around them.
+- **Muted unless she taps to talk:** `openMic()` has one caller, `tap()` when she is already in. `quiet()` mutes her on a lost line, a new leader, the page put away, another microphone.
 - **Who calls:** the smaller uid. No answer in 12 s → a credential for the helper server if the relay gives one, once more; then "can't reach", and again after 16–60 s. A hiccup over 4 s → the same
   call on another road (ICE restart). A friend whose line to the relay closed is let go of after 20 s; leaving, switching off and `pagehide` end everything at once.
 - **Blocks:** a blocked friends-id gets no key, no answer and no call. Both sides must agree, so one block is enough. Nobody can unmute anybody: there is no message for it.
@@ -8155,6 +8158,8 @@ One engine for every piano and keyboard in the world. A room says where one stan
 - **`play.js`**: the room mode. The lens is `rt.camFn` (+ `camFn.fades`, and **`camFn.keep(mesh)`**, new in the interiors engine: what the shot is OF never
   fades; a house's small things are one merged mesh, the piano with them). While she plays, letters are the piano's: a capture listener on the
   window keeps them from the game. `homes`: □ / d-pad ↓ don't roll / crouch her while a mode runs.
+- **The guitar** (`kind: "guitar"`, `obj: ctx.piano.guitar(rt)`): eight pads (`STRUM`), `Run`'s part `"strum"` = the tune's chords, `synth.strum()` string by string; `seat.ry` faces
+  the room, `obj` is carried and put back. Known / best are kept as `g:<tune>`. One player (a friend hears it: note = C3 + the chord).
 - **`room.js`**: who listens. In a sneak visit note 3 is homes' `bang()` (the nearest grown-up comes); while it goes well (`q ≥ 0.6`) whoever is near and
   noticing is `fooled` for a moment at a time, and is himself again 2 s after the end. The lullaby halves `V.hush` for 40 s. `S.who[house]`
   = the last tune + stars there (24 kept): said to her the next time she is a guest.
@@ -8182,3 +8187,35 @@ near one. `index.js` is all that loads with the game; `play.js` comes when she i
 
 ## The handball wall (`features/handball/`, `ci/playable-out`)
 One court at `chopper/data.js › WALL`; `game.js` is imported within 45 m of it. A hit is six numbers (`rules.js`, pure, 1/240 s steps), and one count (`G.q`) covers ball, turn and score together, so a friend's screen can never have the ball of one moment with the score of another: `d.x.hw` = [touches, in the air?, six numbers, the game, whose screen runs Faigy, where she stands], 0 messages. The one whose turn it is judges the rally on her own screen. `aimed` takes a hit off until it lands inside the lines, then adds how badly she met it. Events `handball:game` · `handball:rally` · `handball:point`; save `handball`. **Party parity:** friends join and see everything; strangers see her throw pose only. Never in Dina's mode.
+## Chess (`features/chess/`, `ci/playable-in`)
+
+`ctx.chess.board(rt)` builds a set (a board, 64 squares, six instanced pieces: 8 draws, its own shapes, no .glb); `ctx.chess.add(rt, { id, set, x, z, key, house })` makes
+it playable → `{ label, open }`. In a house `homes/dress.js` picks the table (`a.board`, an entry of `whoPieces`, so it isn't in the merged mesh) and
+`homes/usables-house.js` gives it its ✋. `play.js` is fetched when she stands by one, or when a friend may be playing.
+
+- **`rules.js` (pure).** All the rules: castling, en passant, a pawn that arrives is a queen (no choice to make), mate, stalemate, three times the same, too few pieces.
+  `perft` proves it against the known counts. `pack()` / `unpack()`: a position = 64 letters + whose move, castling, en passant, quiet moves, the move's number; the
+  same string is the save and the wire. `between(G, s)` finds the move that makes one of the other. `Thinker.step(ms)` looks ahead a little every frame (4 ms).
+- **`lines.js`.** How far each of the family looks, how often they slip and by how much, and what they call out.
+- **`play.js`.** `rt.runMode` + `rt.camFn`: the lens fits the board to the glass, upright and sideways. Bubbles are put off while she plays (they'd lie on the board): what
+  is said is on the strip `#chTop`. Sneaking: one move, then she's up; `recall()` is the family noticing.
+- **Party parity:** on, together (friends-only rooms). `d.x.cb = [board, color, position]`; the higher move number is right; the one who sat first is the house's game.
+  Dina's mode: none. Nothing pays; `chess:over { by, r, n }`.
+
+## The model railway (`features/railway/`, `ci/playable-in`)
+
+`ctx.railway.board(rt)` builds the table (one vertex-colored mesh from `Heap` + a train standing on it: 3 draws); `ctx.railway.add(rt, { id, set, x, z, house })` makes it
+playable. In a house it is the `railway` piece of `homes/dress.js` (`own: true`: not part of the merged mesh), placed by `homes/usables-house.js`.
+
+- **`rules.js` (pure).** Four ways between two ends (0 / 1 over the top, 2 / 3 back along the bottom), points at each end, forward only. `Train`: speed, `coast()` (the
+  mark), `lean` in tight corners → off, `spot(k)` = where coach k is on the way she came. `Day`: who waits for which station, seats, the family's train (`drive()`: it keeps
+  its distance, so a bump is hers), 2 minutes. `driver(slip, limit)` drives a day for the tests. `Ghost` = a friend's train between two messages.
+- **`play.js`.** `rt.runMode` + `rt.camFn`; upright the table is seen from its short end, so its long side goes up the glass. The way she'll go is lit up.
+- **Party parity:** on, together. `d.x.rw = [table, seat, the day's start (party clock), way, mm, mm/s, points, coaches, who's aboard, off, home]`. Each screen moves its own
+  train and says itself that it bumped; the earlier day counts for both. Dina's mode: none. Nothing pays; `railway:over { n, perfect, falls, two }`.
+
+### Something to play in her own home (`realestate/playcorner.js`)
+
+A decor slot of its own, `PLAY` (`decor/data.js`): `slotById("play")` finds it, `SLOTS` doesn't list it, because Ima's house has no such corner. `showPlay(rt, opt)` stands
+one in the living room (previews too), `playCorner(rt, …)` gives it its ✋ and the catalogue's. For friends it is an entry of its own in `d.x.rdc` (`<x,z>;<option>`, none while
+the corner is empty), so a page from before it skips it and still reads the rest. `ctx.chess.add({ phone: true })` = Abba plays by phone when nobody is home.

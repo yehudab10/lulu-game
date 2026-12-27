@@ -66,7 +66,7 @@ export function say() {
 }
 
 // ── the microphone ───────────────────────────────────────────────────────
-/** Open it (the browser asks, the first time) → "" or why not. */
+/** Open it (the browser asks, the first time) → "" or why not. ONLY index.js › tap() calls this: nothing else may ever make her heard. */
 export async function openMic() {
     if (!V.on || !allowed()) return "off";
     if (V.mic === "live" || V.mic === "opening") return "";
@@ -82,6 +82,8 @@ export async function openMic() {
     if (why || !st || !st.getAudioTracks()[0]) { V.mic = why || "none"; say(); changed(); wake(); return V.mic; }
     V.stream = st; V.track = st.getAudioTracks()[0]; V.mic = "live";
     V.track.onended = () => { if (V.track && V.track.readyState === "ended") { closeMic(); say(); changed(); } };          // (unplugged, a phone call took it: she is muted, and sees it)
+    // (an iPhone only silences it for a phone call and gives it back afterwards by itself: not here. Muted, until she taps)
+    V.track.onmute = () => { const t = V.track; setTimeout(() => { if (t && t === V.track && t.muted) mute(); }, 600); };
     session("play-and-record");
     const ac = A.sharedAudio();
     if (ac) try { V.micSrc = ac.createMediaStreamSource(st); V.micAn = ac.createAnalyser(); V.micAn.fftSize = 2048; V.micSrc.connect(V.micAn); } catch (e) { V.micSrc = V.micAn = null; }
@@ -94,7 +96,7 @@ export function closeMic() {
     V.micTok++;
     const t = V.track, was = V.mic;
     V.track = null;
-    if (t) { t.onended = null; t.enabled = false; }
+    if (t) { t.onended = t.onmute = null; t.enabled = false; }
     for (const Q of V.peers.values()) feed(Q);
     if (V.stream) for (const x of V.stream.getTracks()) x.stop();
     if (V.micSrc) try { V.micSrc.disconnect(); } catch (e) { /* gone */ }
@@ -363,7 +365,6 @@ function changed() {
 export function back() {
     if (!V.on) return;
     wake();
-    if (V.mic === "live" && (!V.track || V.track.readyState !== "live")) { closeMic(); openMic(); }
     for (const Q of V.peers.values()) { const s = Q.pc && Q.pc.connectionState; if (s === "disconnected" || s === "failed") Q.downAt = now() - HICCUP_MS; if (Q.el && Q.el.paused) Q.el.play().catch(() => {}); if (Q.st === "fail") Q.at = Math.min(Q.at, now()); }
 }
 /** Seen from outside: "" (she isn't in voice / can't be) · wait · on · fail. */

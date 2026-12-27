@@ -16,17 +16,18 @@ module.exports = {
       [B, C] = await Promise.all([go("B", "Latke Legend"), go("C", "Babka Baron")]);
       await Promise.all([A, B, C].map(P => P.until(`ctx.voice && ctx.voice.available && ctx.party.players.length === 3`, "three together", 60000)));
       const [ub, uc] = await Promise.all([B, C].map(P => P.game(`ctx.party.uid`))), ids = [ua, ub, uc], all = [A, B, C];
-      await Promise.all(all.map(P => P.game(`(ctx.voice.tap(), 1)`))); await Promise.all(all.map((P, i) => P.until(ids.filter((_, j) => j !== i).map(u => `${st(u)} === "on"`).join(" && "), "a mesh of three", 30000)));
+      await Promise.all(all.map(P => P.game(`ctx.voice.tap().then(() => ctx.voice.mic === "live" ? 0 : ctx.voice.tap()).then(() => 1)`))); await Promise.all(all.map((P, i) => P.until(ids.filter((_, j) => j !== i).map(u => `${st(u)} === "on"`).join(" && "), "a mesh of three", 30000)));
       const h = await Promise.all(all.flatMap((P, i) => ids.filter((_, j) => j !== i).map(u => heard(P, u)))); t.check("three at once: everybody hears everybody", h.every(x => x > 0.012), JSON.stringify(h));
       // the leader goes
       const was = (await pcs(B)).split(",").find(x => x.startsWith(uc)); await A.game(`(ctx.group.leave(), 1)`); await B.until(`ctx.party.host && ctx.party.host !== "${ua}" && ctx.party.players.length === 2`, "a new leader", 40000);
+      await sleep(600); t.check("a new leader: both are muted, nobody is live by herself", (await Promise.all([B, C].map(P => P.game(`ctx.voice.mic`)))).join() === "off,off" && await heard(B, uc) < 0.002); await Promise.all([B, C].map(P => P.game(`ctx.voice.tap().then(() => 1)`))); await sleep(500);
       t.check("the leader left: the other two talk on, on the same call", await heard(B, uc) > 0.012 && await heard(C, ub) > 0.012 && (await pcs(B)).split(",").includes(was));
       await B.until(`!${st(ua)}`, "nobody holds on to her who left", 25000);
       // she comes back, blocked by B
       const fa = await A.game(`ctx.friends.me ? (ctx.friends.me.fid || ctx.party._debug.N.xk.fid) : ctx.party._debug.N.xk.fid`); await B.L(`import("./js/features/friends/store.js").then(m => { m.block(${JSON.stringify(fa)}, "Kugel Kid"); return m.isBlocked(${JSON.stringify(fa)}); })`);
       await A.game(`(ctx.party.join("${code}"), 1)`); await A.until(`ctx.party.players.length === 3 && ctx.voice.joined`, "A is back, in again", 40000); await A.until(`${st(uc)} === "on"`, "A and C", 30000); await sleep(4000);
       t.check("a friend she blocked: no call between them, in neither direction", !(await B.game(`${D}.peers.some(p => p.uid === "${ua}")`)) && (await A.game(`(${D}.peers.find(p => p.uid === "${ub}") || { pc: "" }).pc`)) === "" && fa, String(fa));
-      t.check("…and everybody else goes on", await heard(C, ub) > 0.012); await A.game(`(ctx.voice.tap(), 1)`); await A.until(`ctx.voice.mic === "live"`, "A talks", 10000); t.check("…A with C too", await heard(C, ua) > 0.012);
+      t.check("…and everybody else goes on", await heard(C, ub) > 0.012); await A.game(`ctx.voice.tap().then(() => ctx.voice.mic === "live" ? 0 : ctx.voice.tap()).then(() => 1)`); await A.until(`ctx.voice.mic === "live"`, "A talks", 10000); t.check("…A with C too", await heard(C, ua) > 0.012);
       // off in Settings
       await C.L(`(async () => { const m = await import("./js/core/ctx.js"); m.menuItems("settings").find(i => i.id === "voice").action(); })()`); await sleep(1200);
       t.check("switched off in Settings: every call over, the button gone, her friends see it", await C.game(`!${D}.on && !${D}.peers.length && !ctx.voice.available`) && await B.game(`ctx.voice.kind("${uc}")`) === "no");

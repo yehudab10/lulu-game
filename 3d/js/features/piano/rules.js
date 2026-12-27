@@ -31,13 +31,19 @@ export function leftHand(T) {
     });
     return { low, pad };
 }
+/** 🎸 The guitar's eight chords (its pads, left to right), and when she strums them under a tune. */
+export const STRUM = ["C", "G", "D", "Am", "Em", "E", "Dm", "F"];
+export function strums(T) {
+    const out = []; if (!T.chords) return out; const at = { march: [0, 2], waltz: [0], ballad: [0, 2], oompah: [0, 1] }[T.style];
+    T.chords.split(/\s+/).forEach((c, i) => at.forEach((b, k) => out.push({ n: STRUM.indexOf(c), t: i * T.bar + b, d: ((at[k + 1] || T.bar) - b) * 0.9 }))); return out;
+}
 const SONGS = new Map();
 /** A tune ready to play: { T, hi, low, pad, len, spb }. */
 export function song(id) {
     let s = SONGS.get(id); if (s) return s;
     const T = TUNES.find(t => t.id === id); if (!T) return null;
     const hi = parse(T.notes), H = leftHand(T);
-    s = { T, hi, low: H.low, pad: H.pad, len: hi.len, spb: 60 / T.bpm }; SONGS.set(id, s); return s;
+    s = { T, hi, low: H.low, pad: H.pad, strum: strums(T), len: hi.len, spb: 60 / T.bpm }; SONGS.set(id, s); return s;
 }
 
 /** How near in time (seconds) a note counts, and for how much. */
@@ -47,12 +53,12 @@ export const STARS = [0.45, 0.7, 0.9];
 export const starsOf = q => STARS.filter(x => q >= x).length;
 
 export class Run {
-    /** part "hi" | "low" · wait: the tune waits for her · auto: it started by itself at a time both screens agree on (two at one piano) */
+    /** part "hi" | "low" | "strum" (the guitar: its notes are chords, 0 … 7) · wait: the tune waits for her · auto: it started by itself at a time both screens agree on (two at one piano) */
     constructor(id, { part = "hi", wait = false, auto = false } = {}) {
-        const S = this.S = song(id); this.part = part; this.wait = wait; this.mine = S[part]; this.other = part === "hi" ? S.low : S.hi;
+        const S = this.S = song(id); this.part = part; this.wait = wait; this.mine = S[part]; this.other = part === "hi" ? S.low : S.hi; this.pads = part === "strum" ? [] : S.pad;
         this.t = this.mine[0].t; this.going = false; this.done = false; this.i = 0; this.sum = 0; this.hits = 0; this.missed = 0; this.wrong = 0; this.tried = false; this.last = [];
         this.held = false; this.iO = 0; this.iP = 0; this.auto = auto;
-        if (auto) { this.t = 0; this.going = true; } else { while (this.iO < this.other.length && this.other[this.iO].t < this.t - 1e-6) this.iO++; while (this.iP < S.pad.length && S.pad[this.iP].t < this.t - 1e-6) this.iP++; }
+        if (auto) { this.t = 0; this.going = true; } else { while (this.iO < this.other.length && this.other[this.iO].t < this.t - 1e-6) this.iO++; while (this.iP < this.pads.length && this.pads[this.iP].t < this.t - 1e-6) this.iP++; }
     }
     /** The note she is to play now (or next). */
     get due() { return this.mine[this.i] || null; }
@@ -91,7 +97,7 @@ export class Run {
         this.t = t;
         if (!this.wait) while (this.due && (t - this.due.t) * spb > HIT[HIT.length - 1][0]) { this.i++; this.missed++; out.miss++; this.mark(0); }
         while (this.iO < this.other.length && this.other[this.iO].t <= t + 1e-6 && !(this.held && this.other[this.iO].t >= N.t - 1e-6)) out.play.push(this.other[this.iO++]);
-        const P = this.S.pad; while (this.iP < P.length && P[this.iP].t <= t + 1e-6 && !(this.held && P[this.iP].t >= N.t - 1e-6)) out.pad.push(P[this.iP++]);
+        const P = this.pads; while (this.iP < P.length && P[this.iP].t <= t + 1e-6 && !(this.held && P[this.iP].t >= N.t - 1e-6)) out.pad.push(P[this.iP++]);
         if (!this.due && t >= this.S.len) { this.done = true; out.end = true; }
         return out;
     }

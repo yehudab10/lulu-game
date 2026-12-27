@@ -2,8 +2,10 @@
 // push to mute"). This file is the part a player sees: the round microphone beside 📱 (only with somebody else in the group), the key (K · hold L3
 // on a controller), the marks in 👯, the settings. The calls are in call.js and are loaded when a group forms.
 //   • WEBSITE ONLY: gate.js. In the iPhone app none of this exists.
-//   • Nothing connects and the browser is asked for nothing before her first tap. After that the choice is kept on this device: she joins muted and hears
-//     the others. Tap = the microphone is on, tap again = it's really off (given back to the browser, not just silent).
+//   • Nothing connects before her first tap. That tap JOINS, muted: she hears them, they don't hear her. Only the next one opens the microphone (and brings the
+//     browser's question). After that the choice is kept on this device: she joins muted. Tap = the microphone is on, tap again = it's really off (given back).
+//   • NOBODY IS EVER HEARD WITHOUT A TAP THAT MEANS EXACTLY THAT. A reload, her line to the relay lost, a new leader, the page put away, a phone call, another
+//     microphone chosen: always back to muted (`quiet`), and she taps again.
 //   • Kill switches: `?voice=0`, gate.js › VOICE.
 //   ctx.voice = { available, joined, mic, tap(), leave(), talking(uid), state(uid), mark(uid), myRow(), friendRows(uid), wire(el, api), debug() }
 import { ctx, on, emit, addMenuItem, css } from "../../core/ctx.js";
@@ -30,35 +32,37 @@ const pid = uid => { const p = N.players.get(uid); return (p && p.x && typeof p.
 
 // ── the button ───────────────────────────────────────────────────────────
 const SAY = {
+    joined: "🎙️ You're in. You hear them, they don't hear you. Tap to talk.",
     first: "🎙️ Your group can hear you. Tap again to mute.",
-    listen: "🎙️ You're in. You can hear your group.",
+    again: "🎙️ You're muted again. Tap to talk.",
     denied: "🎙️ The browser said no to the microphone. You can still listen.",
     none: "🎙️ There's no microphone here. You can still listen.",
     busy: "🎙️ Something else is using the microphone. Try again.",
     never: "🎙️ This browser can't use a microphone. You can still listen.",
     cant: "🎙️ This browser can't do voice chat.",
 };
-const tell = k => H.toast(SAY[k], "", { prio: 3, key: "voice" });
+const tell = k => H.toast(SAY[k], "", { prio: 3, key: "voice", last: true });
 let busy = false;
 /** The one thing the button, the key and the controller do. */
 async function tap() {
     if (!available() || busy) return;
     A.unlockAudio();
     if (!can().call) { tell("cant"); return; }
-    const first = !prefs.joined;
     if (joined() && (micNow() === "live" || micNow() === "opening")) { C.mute(); ui("back"); paint(); return; }
     ui("pick");
     busy = true;
     try {
         if (!await load()) return;
         prefs.joined = true; keep();
-        if (!joined() && !await C.join()) return;
+        if (!joined()) { if (await C.join()) tell(micNow() === "never" ? "never" : "joined"); return; }          // (this tap was for joining: nobody hears her yet)
         busy = false;
         const why = await C.openMic();
-        if (why && why !== "off") tell(why); else if (first && !why) tell("first");
+        if (why && why !== "off") tell(why); else if (!why && !prefs.talked) { prefs.talked = true; keep(); tell("first"); }
         if (!why) named();
     } finally { busy = false; paint(); }
 }
+/** She was on, and something happened that wasn't her tap: muted, and one line says so. */
+function quiet(say = true) { if (!C || !C.V.on || (micNow() !== "live" && micNow() !== "opening")) return; C.mute(); if (say) tell("again"); paint(); }
 let btn = null, shown = "", lit = -1;
 function build() {
     if (btn || !allowed()) return;
@@ -76,7 +80,7 @@ function look() {
     const m = micNow();
     return m === "live" || m === "opening" ? m : m === "off" ? "muted" : "none";
 }
-const LABEL = { off: "Voice chat: tap to talk to your group", muted: "Muted. Tap to talk", opening: "Turning the microphone on", live: "Your group can hear you. Tap to mute", none: "No microphone. You can listen" };
+const LABEL = { off: "Voice chat: tap to join. You start muted", muted: "Muted. Tap to talk", opening: "Turning the microphone on", live: "Your group can hear you. Tap to mute", none: "No microphone. You can listen" };
 function paint() {
     if (!btn) return;
     const vis = available(), l = vis ? look() : "", talk = vis && joined() && anyoneTalks(), key = l === "off" && !prefs.joined && input.device !== "touch" ? glyph("voice") : ""          /* (which key: until she has found it) */, k = l + talk + key;
@@ -109,7 +113,7 @@ const markIn = k => (PIC[k] ? icon(PIC[k]) : "") + (k === "talk" ? `<i class="vc
 function mark(uid) { if (!available()) return ""; const k = kind(uid); return `<span class="vc-mk" data-vc="${esc(uid)}" data-k="${k}">${markIn(k)}</span>`; }
 const line = (uid, k = kind(uid)) => { const n = esc(nameOf(uid)); return { no: `${n} has no voice chat`, out: `${n} hasn't joined the voice chat`, mute: `You've silenced ${n}`, in: "Muted, but listening", wait: "Connecting", live: "Microphone on", talk: "Talking", fail: `Can't reach ${n}'s voice right now` }[k]; };
 const row = (id, pic, title, sub, data = "", dis = false) => `<button class="btn lp-row" id="${id}"${data}${dis ? " disabled" : ""}><span class="lp-av">${pic}</span><span class="lp-tx"><b>${title}</b><small>${sub}</small></span></button>`;
-const MY = { off: ["Talk to your group", "Your voice goes straight to them. Privacy: see Settings"], muted: ["You're muted", "Tap to talk"], opening: ["Turning the microphone on", "The browser may ask you"], live: ["Your group can hear you", "Tap to mute"], none: ["You can listen", "No microphone here. Tap to try again"] };
+const MY = { off: ["Join the voice chat", "You start muted. Privacy: see Settings"], muted: ["You're muted", "Tap to talk"], opening: ["Turning the microphone on", "The browser may ask you"], live: ["Your group can hear you", "Tap to mute"], none: ["You can listen", "No microphone here. Tap to try again"] };
 const myRow = () => { if (!available()) return ""; const l = look(), t = MY[l]; return row("vcMe", icon(l === "live" || l === "opening" ? "mic" : l === "none" ? "mic-none" : "mic-off"), t[0], t[1], ` data-vcme="${l}"`); };
 const VOL = [0.5, 1, 1.6], VN = ["Quiet", "Normal", "Loud"], near = (list, v) => list.reduce((b, x, i) => (Math.abs(x - v) < Math.abs(list[b] - v) ? i : b), 0);
 function friendRows(uid) {
@@ -148,10 +152,10 @@ addMenuItem("settings", { id: "voiceVol", order: 59.3, visible: () => allowed() 
     action: () => { prefs.vol = LOUD[(near(LOUD, prefs.vol) + 1) % 3]; keep(); if (C) C.relevel(); emit("settings", { id: "voiceVol" }); } });
 addMenuItem("settings", { id: "voiceMic", order: 59.4, visible: () => allowed() && !prefs.off && prefs.joined && mics.length > 1,
     label: () => `🎙️ Microphone ${small(esc(micName()))}`,
-    action: () => { const i = mics.findIndex(m => m.id === prefs.micId); prefs.micId = mics[(Math.max(0, i) + 1) % mics.length].id; keep(); if (C && C.V.mic === "live") { C.closeMic(); C.openMic(); } emit("settings", { id: "voiceMic" }); } });
+    action: () => { const i = mics.findIndex(m => m.id === prefs.micId); prefs.micId = mics[(Math.max(0, i) + 1) % mics.length].id; keep(); quiet(); emit("settings", { id: "voiceMic" }); } });
 
 // ── the group comes and goes ─────────────────────────────────────────────
-let timer = 0, tried = 0;
+let timer = 0, tried = 0, hush = false;
 function step() {
     if (!allowed()) return;
     const inGroup = N.want;
@@ -159,7 +163,7 @@ function step() {
     const av = available();
     if (av && !C) load();
     // (she joined once: from then on she is in as soon as there is somebody, muted)
-    if (av && C && !C.V.on && prefs.joined && !asleep && can().call && performance.now() - tried > 3000) { tried = performance.now(); C.join().then(ok => { if (ok) named(); }); }
+    if (av && C && !C.V.on && prefs.joined && !asleep && can().call && performance.now() - tried > 3000) { tried = performance.now(); C.join().then(ok => { if (ok && prefs.talked) named(); }); }
     input.onStickHold = av ? tap : null;
     // (a screen of the group's own — the lobby, the results — has no HUD: the button stands by itself in the corner there)
     if (btn) { const hud = document.getElementById("hud"), alone = av && !!hud && hud.classList.contains("hidden") && /^party/.test(ctx.state), at = alone ? document.body : document.querySelector("#hud .hud-tr"); if (at && btn.parentNode !== at) { btn.classList.toggle("alone", alone); if (alone) at.appendChild(btn); else at.insertBefore(btn, at.firstChild); } }
@@ -171,6 +175,9 @@ if (allowed()) {
     on("boot", () => { build(); step(); });
     on("party:status", () => { setTimeout(() => { if (!N.want && C && C.V.on) C.leave(); step(); }, 0); });          // (leaving ends every call; flying over leaves and comes back in one breath)
     on("party:player", () => step());
+    let led = null;
+    on("party:host", () => { const h = N.host; if (led && h && h !== led) quiet(); led = h; });
+    on("party:status", e => { if (e && e.connected === false) quiet(); if (e && e.want === false) led = null; });
     on("party:rel", m => { if (C) C.onRel(m); });
     on("party:vt", m => { if (C) C.helperAnswer(m); });
     on("voice:change", () => { paint(); refreshMarks(); });
@@ -182,7 +189,7 @@ if (allowed()) {
     // the page goes: every call ends and the microphone is given back. It comes back out of the browser's memory: in again, muted
     addEventListener("pagehide", () => { asleep = true; if (C && C.V.on) C.leave(); });
     addEventListener("pageshow", e => { if (e.persisted) { asleep = false; step(); } });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && C) C.back(); });
+    document.addEventListener("visibilitychange", () => { if (!C) return; if (document.hidden) { hush = joined() && micNow() === "live"; quiet(false); } else { C.back(); if (hush) tell("again"); hush = false; } });
     if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", () => { if (joined() && micNow() === "live") named(); });
     setInterval(() => { if (btn && shown && micNow() === "live") paint(); }, 100);
 }
