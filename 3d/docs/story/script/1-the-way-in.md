@@ -42,7 +42,7 @@ In between, lines that are only jokes tonight:
 > **IMA:** She does this. She does the whole block.
 > **BUBBE:** Pinsky, no. Pinsky would look through the curtain. The one with the dog would open.
 >
-> **ABBA:** Why do you wear outdoor shoes in the house? All day, twenty-two years.
+> **ABBA:** Why do you wear outdoor shoes in the house?
 > **IMA:** You never know.
 
 *(They come back later. The shoes are Egypt, the heel is Jerusalem, behind the door is Spain, "he'd open" is Kishinev. Here they get their laugh and go by.)*
@@ -191,7 +191,7 @@ After each chapter somebody in the family comes across a thing that has always b
 | **3 Spain** | **a woven belt** | **the pot** | Ima, late, in the hall: "Where's my belt. I can't leave without a belt." She finds two. Looks at Lulu. "Come here." It goes around her, and she ties it, too tight. "There. Now you won't get lost." Then the doorbell: Mrs. Pinsky, with a pot. "This is yours." **IMA:** "Eleven YEARS you told me it was yours!" |
 | **4 Kishinev** | **a gray cardigan** with six buttons, no two the same | **the button tin** | A button comes off Lulu's coat. **BUBBE** opens the tin. "Take one." "They don't match." "Who told you they have to match?" She's wearing the cardigan; she's had it since before Ima. She takes it off and holds it out. "Take it. I'm always hot." She isn't. |
 | **5 Europe** | nothing | nothing | |
-| **6 Brooklyn** | **Bubbe's good coat,** red, wide shoulders, 1950s | **the shade with the stone,** back in Ima's kitchen | Bubbe holds it open for her, by the shoulders, and Lulu slips in. **BUBBE:** "It was always too big for me. They gave you what they had." It fits Lulu as if somebody had measured. Bubbe walks around her once. "Look at that. It was waiting." |
+| **6 Brooklyn** | **the red coat,** wide shoulders | **the shade with the stone,** back in Ima's kitchen | Bubbe holds it open for her, by the shoulders, Lulu slips in, and Bubbe does up the buttons, from the bottom, one for each line. **LULU:** "Whose was it?" **BUBBE:** "Hincha Leah's. She put it on me at the door." *(button)* "She lived to a hundred and one." *(button)* **LULU:** "I never heard of her." **BUBBE:** "You hear of her every time somebody's angry with you. Who do you think the Leah is for?" *(the last button)* "There. It was always too big for me." |
 
 **The coins,** once, at the very end, when the whole story has been lived: in the pocket of the coat there's an envelope, soft from being old, and Bubbe closes Lulu's hand over it.
 

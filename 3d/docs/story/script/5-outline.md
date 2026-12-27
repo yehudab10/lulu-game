@@ -46,7 +46,7 @@ After that, three Thursdays at a window. Each is shorter than the one before. On
 
 **Bubbe closes it.** The kitchen, quiet, longer than after the others. She's still sitting there. Lulu asks, "What did she say to you?" Bubbe says, "Thursday." She gets up and makes tea. Nothing is given, nothing found in a drawer.
 
-**Then Brooklyn.** The player is Sheindel, grown up, and her own little girl wants to tie her shoes herself, on a morning when they're late. Nobody at that table says why she suddenly has all the time in the world.
+**Then Brooklyn.** The player is Sheindel, grown up, and her own little girl wants to tie her shoes herself, on a morning when they're late. Nobody at that table says why she suddenly has all the time in the world (`6-outline.md`).
 
 ## What I'm not sure of
 
