@@ -1176,7 +1176,7 @@ function pinTick() {
 // ── lifecycle ────────────────────────────────────────────────────────────
 on("run:start", () => { SOLO.g = null; if (!party()) { unpin(); leaveGame(); } });
 on("title", () => { SOLO.g = null; unpin(); leaveGame(); clearTownTraffic(); });
-on("party:status", e => { if (e && e.want === false) { stopRide(true); leaveGame(); clearTownTraffic(); CL.last = null; } });
+on("party:status", e => { if (e && e.want === false) { stopRide(true); leaveGame(); clearTownTraffic(); CL.last = null; } else if (ctx.party.setX) ctx.party.setX("g2", 1); });          // (from her first packet on: in a friend's first second in the group a game was refused, "a friend has an older version")
 on("state", ({ to }) => { if (to !== "playing" && to !== "footRun" && to !== "playPhoto") HUD.hideAll(); });
 
 let lastW = 0;
