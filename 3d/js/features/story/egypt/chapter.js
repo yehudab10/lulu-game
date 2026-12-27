@@ -20,7 +20,7 @@ function row() {
 }
 export default {
     id: "egypt", folder: "egypt", title: "Atara", opening: "A room, before it is light.", script,
-    soon: { title: "To be continued", text: ["This chapter is being built. It goes this far for now."] },
+    soon: { title: "To be continued", text: ["That's as far as it's built."] },
     // One piece: the alley, both houses inside, the path, the stubble, where the road begins (assets/story/egypt/row.json is the places session's table; copy it again when theirs changes).
     pieces: { row: row() },
     lights: {
