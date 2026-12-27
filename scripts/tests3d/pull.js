@@ -47,11 +47,13 @@ module.exports = {
     await step("what the street says by the day", async () => {
       const w = await t.L(`(async () => { const q = await import("./js/features/homes/crowd.js"), D = __lulu3d.ctx.seasons.debug, out = {}; for (const [k, d] of Object.entries({ wed: "2026-11-18T18:00", fri: "2026-11-20T12:00", shab: "2026-11-21T11:00", motzei: "2026-11-21T19:30" })) { D.date(d); out[k] = q.waveWords().filter(x => /Shabbos|voch/.test(x)).join("+"); } D.date("2026-11-16T15:00"); return out; })()`);
       t.check("Gut voch! only once Shabbos is out, Good Shabbos! only on Friday and Shabbos", w.wed === "" && /Shabbos/.test(w.fri) && w.shab === "Good Shabbos!" && w.motzei === "Gut voch!", JSON.stringify(w));
+      const n = await t.L(`(async () => { const q = await import("./js/features/homes/crowd.js"), a = __lulu3d.ctx.daytime, was = a.hourNow, has = () => q.waveWords().includes("Nice day!"), W = __lulu3d.ctx.atmos.debug; try { W.weather("clear", 1, true); a.hourNow = () => 13; const noon = has(); a.hourNow = () => 0.5; const midnight = has(); a.hourNow = () => 13; W.weather("rain", 1, true); const rain = has(); return { noon, midnight, rain }; } finally { a.hourNow = was; W.weather(null); } })()`);
+      t.check("\"Nice day!\" by day and when it's dry, not at midnight or in the rain", n.noon && !n.midnight && !n.rain, JSON.stringify(n));
     });
 
     await step("Shabbos", async () => {
 // (in a town the payphones are off anyway: ask as if she were out on the highway)
-      const mk = `import("./js/features/hustle/markers.js").then(m => { const C = __lulu3d.ctx, was = C.enabled; C.G.runTime = 99; C.G.mode = "cruise"; C.enabled = () => true; try { return m.canOffer(); } finally { C.enabled = was; } })`;
+      const mk = `import("./js/features/hustle/markers.js").then(m => { const C = __lulu3d.ctx, was = C.enabled, tw = C.town; C.town = Object.create(tw || {}, { active: { value: false } }); C.G.runTime = 99; C.G.mode = "cruise"; C.enabled = () => true; try { return m.canOffer(); } finally { C.enabled = was; C.town = tw; } })`;
       if (!await t.boot(module.exports.query + "&shabbosDate=2026-11-21T11:00&seasonDate=2026-11-21T11:00") || !await start()) return;
       await t.until(`!__lulu3d.ctx.firstStart()`, "her first moment is over", 30000); await fresh();
       t.check("Shabbos: nobody calls her to a shop", await g(`ctx.seasons.day().shabbos`) && (await call()) === "");
@@ -59,8 +61,8 @@ module.exports = {
       t.check("…Dvorah's machine says so, no side job to take", /Good Shabbos! Dispatch is closed/.test(j) && !(await t.L(`!!document.querySelector(".lp-job")`)), j.slice(0, 160));
       await g(`(L3.setState("playing"), 1)`); await t.frames(2);
 // (their own gates, asked as if she were on the highway)
-      const gates = `Promise.all([import("./js/features/airport/stage3.js"), import("./js/features/hustle/together.js"), import("./js/features/streets/chop.js")]).then(([A, T, C]) => { const X = __lulu3d.ctx, was = X.enabled, eng = X.engaged;
-        X.enabled = () => true; X.engaged = () => false; try { return [A.taxiWhy() === "holy" ? "holy" : "x", /closed today/.test(T.togetherDebug().why("cab")) ? "closed" : "x", C.mayRing() ? 1 : 0].join("/"); } finally { X.enabled = was; X.engaged = eng; } })`;
+      const gates = `Promise.all([import("./js/features/airport/stage3.js"), import("./js/features/hustle/together.js"), import("./js/features/streets/chop.js")]).then(([A, T, C]) => { const X = __lulu3d.ctx, was = X.enabled, eng = X.engaged, tw = X.town;
+        X.enabled = () => true; X.engaged = () => false; X.town = Object.create(tw || {}, { active: { value: false } }); try { return [A.taxiWhy() === "holy" ? "holy" : "x", /closed today/.test(T.togetherDebug().why("cab")) ? "closed" : "x", C.mayRing() ? 1 : 0].join("/"); } finally { X.enabled = was; X.engaged = eng; X.town = tw; } })`;
       const rest = { holy: await t.L(gates) };
       const no = await t.L(mk); await g(`(ctx.seasons.debug.date("2026-11-23T11:00"), 1)`); const yes = await t.L(mk); rest.mon = await t.L(gates);
       t.check("…JFK's fares, the chop shop and a job with a friend rest too; on Monday they're back", rest.holy === "holy/closed/0" && rest.mon === "x/x/1", JSON.stringify(rest));

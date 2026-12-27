@@ -206,6 +206,12 @@ module.exports = {
       await g(`(ctx.homes.debug.RUN.hearts = 3, ctx.G.hearts = 1, true)`);
       const b = await eat();
       t.check("cholent: capped at 3 hearts a run — the 4th is just delicious", b && b.after === b.before && b.n === 3, JSON.stringify(b));
+      // (walk up to the stove, face the pot: ✋ is the cholent — the tap and the oven, a step off, used to win on every spot)
+      const pot = await g(`(() => { const c = ctx.homes.debug.VISIT.cur, r = c.rt, h = r.hots.find(q => q.id === "cholent"); if (!h) return null; ctx.homes.debug.RUN.cholent.delete(c.V.home.key);
+        const o = r.lulu.obj, p0 = o.position.clone(), y0 = o.rotation.y, names = new Set(); o.rotation.y = Math.PI;
+        for (const dz of [0.5, 0.6, 0.7]) { o.position.x = h.x; o.position.z = h.z + dz; const n = r.findNear(); names.add(n ? n.id : "nothing"); }
+        o.position.copy(p0); o.rotation.y = y0; return [...names]; })()`);
+      t.check("cholent: facing the pot on the stove, ✋ is the cholent", pot && pot.length === 1 && pot[0] === "cholent", JSON.stringify(pot));
       await leave();
     });
 

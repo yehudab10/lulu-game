@@ -125,8 +125,8 @@ export default {
         ],
         // (dir +1 = east, on the right-hand track; right of +z is −x in the town's frame)
         trains: [
-            { line: "L1", dest: "JAFFA GATE", color: "#B71C1C", track: -2.7, dir: 1, local: true, cars: 2, bell: true },
-            { line: "L1", dest: "MACHANE YEHUDA", color: "#B71C1C", track: 2.7, dir: -1, local: true, cars: 2, bell: true },
+            { line: "L1", dest: "JAFFA GATE", color: "#B71C1C", track: -2.7, dir: 1, local: true, cars: 2, bell: true, rests: true },
+            { line: "L1", dest: "MACHANE YEHUDA", color: "#B71C1C", track: 2.7, dir: -1, local: true, cars: 2, bell: true, rests: true },
         ],
         ride: { icon: "🚋", seat: "🪑 SIT AND WAIT FOR THE TRAM", first: ["jlmTram", "Your first ride on the Jerusalem light rail"],
             ride: ["Ding-ding! I'm on a TRAM. In JERUSALEM.", "Everyone's on their phone. Same as the Q. But in Hebrew.", "A tram with a view. Of more stone. Beautiful stone."],
@@ -172,6 +172,8 @@ export default {
     water: [],
     woods: [],
     // the city beyond: stone blocks with solar heaters (gaps where the tram runs out west)
+    // (past the ends of the streets she stops; the Old City + the plaza lie beyond Yaffo's: ctx.town.edgeAt)
+    edge: 50, open: [{ x0: -80, x1: 80, z0: 240, z1: 480 }],
     skyline: [
         [-150, -285, -150, 250], [160, -110, 160, 250], [-140, -290, -14, -290], [14, -290, 150, -290], [44, -232, 44, -290],
     ],

@@ -8,6 +8,7 @@ import { buyExtra } from "../garage/buy.js";
 import { Bag } from "../works/parts.js";
 import { tone } from "../interiors/fx.js";
 import { SWITCH, GOLD, L } from "./data.js";
+import { hourNow } from "../../core/daytime.js";
 
 const G = store("chopper"), GC = new THREE.Color(GOLD.hex), RUB = new THREE.Color("#8E867A"), _c = new THREE.Color();
 export const on_ = () => SWITCH.on;
@@ -34,9 +35,11 @@ on("carcare:dent", e => { const c = e && ctx.carcare && ctx.carcare.cond(e.key);
 // ── the toilet ──
 const nameNow = () => { try { const n = String((ctx.player && ctx.player.label && ctx.player.label()) || "Lulu"); return /#/.test(n) ? "Lulu" : n; }          // (a name with a number is the one the game gave out, not hers)
      catch (e) { return "Lulu"; } };
+/** The hour outside her window (the sky's), not the phone's: it said good morning at midnight. */
+const skyHour = () => { const h = hourNow(); return h != null ? Math.floor(h) : new Date().getHours(); };
 /** What it says to her: the hour, her purse, her week. */
 export function greeting(o = {}) {
-    const n = o.name || nameNow(), h = o.hour != null ? o.hour : new Date().getHours(), c = o.coins != null ? o.coins : wallet.coins, T = L.gold.talk, k = c < 50 && !o.any ? "poor" : (o.trips != null ? o.trips : G.trips) > 0 && (o.dice != null ? o.dice : Math.random()) < 0.3 ? "flew" : h < 5 ? "late" : h < 12 ? "morning" : h < 18 ? "day" : "evening"; return pick(T[k]).replace("{n}", n);
+    const n = o.name || nameNow(), h = o.hour != null ? o.hour : skyHour(), c = o.coins != null ? o.coins : wallet.coins, T = L.gold.talk, k = c < 50 && !o.any ? "poor" : (o.trips != null ? o.trips : G.trips) > 0 && (o.dice != null ? o.dice : Math.random()) < 0.3 ? "flew" : h < 5 ? "late" : h < 12 ? "morning" : h < 18 ? "day" : "evening"; return pick(T[k]).replace("{n}", n);
 }
 /** In a home she owns, on a small podium in the living room: it didn't fit through the bathroom door (realestate/house.js calls this as it builds). */
 export function house(rt, at) {

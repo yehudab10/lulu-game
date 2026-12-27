@@ -70,7 +70,7 @@ function shared() {
     const c2 = can.getContext("2d");
     c2.clearRect(0, 0, 1024, 128);
     c2.fillStyle = LOOK.belt; c2.font = "italic bold 88px Georgia, serif"; c2.textAlign = "left"; c2.fillText(NAME, 16, 92);
-    c2.fillStyle = LOOK.stripe; c2.font = "bold 26px sans-serif"; c2.fillText(TAG.toUpperCase(), 560, 110);
+    c2.fillStyle = LOOK.stripe; c2.font = "bold 26px sans-serif"; c2.fillText(TAG.toUpperCase(), 560, 110, 452);          // (as wide as what is left of the side: it ran off the end)
     const ltex = new THREE.CanvasTexture(can); if ("colorSpace" in ltex) ltex.colorSpace = THREE.SRGBColorSpace;
     const lg = [];
     for (const sx of [-1, 1]) { const g = new THREE.PlaneGeometry(6.4, 0.8); g.rotateY(sx * Math.PI / 2); g.translate(sx * (hw + 0.012), 1.42, sx > 0 ? 0.3 : -0.3); lg.push(g); }

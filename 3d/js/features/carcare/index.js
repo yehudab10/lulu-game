@@ -293,7 +293,7 @@ function act(f) {
     if (!shopOpen(f)) { staffSay(f, `"${((NAMED[f.st.named] || {}).shut || "CLOSED")}" — ${nextOpen(R.hours) || "back soon"}`, 3); return true; }
     if (R.kind === "gossip") return gossip(f);
     const t = carAt(f);
-    if (!t.key) { staffSay(f, t.why === "minivan" ? pick(L.minivan) : t.why === "borrowed" ? L.notHers : pick(L.noCar)); return true; }
+    if (!t.key) { staffSay(f, t.why === "minivan" ? pick(L.minivan) : t.why === "borrowed" ? L.notHers : pick(L.noCar.any.concat(L.noCar[R.kind] || []))); return true; }
     const spec = { wash: washCard, body: bodyCard, tires: tireCard, muffler: mufCard }[R.kind](f, t);
     return withCard(spec);
 }
@@ -351,7 +351,7 @@ function washCard(f, t) {
                 if (ctx.anim && d0 > 0.05 && t.obj) { const st = { d: d0 }; paintLook(t.obj, d0, 0);
                     ctx.anim.to(st, { d: 0 }, { dur: 0.9, ease: "inOut", key: "wash", onUpdate: () => paintLook(t.obj, st.d, 1 - st.d / d0), onDone: () => paintLook(t.obj, 0, 1) }); }
                 served("wash", t.key, "wash", PRICE.wash);
-                const line = pick(L.washed);
+                const line = pick(L.washed).split("{who}").join(SHOPS[f.st.named].who[1]);      // (Lakewood's wash is Gitty's: "Hershel says" there)
                 staffSay(f, line, 4.5);
                 cardSay(shortOf(line, "sparkle"));
                 return { ok: true };

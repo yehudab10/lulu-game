@@ -162,6 +162,34 @@ module.exports = {
       t.check("…and nothing of hers moved", await kind("purple") === "impound" && await kind("orange") === "impound" && await kind("pink") === "impound", await recs());
     });
 
+    // ANOTHER car of hers in the impound says nothing about this one: left by the road it is written down as left; swapped out of, it isn't "impounded" too
+    await step("not that one", async () => {
+      await W.pause(t, true); await g(`(ctx.foot.active && ctx.foot.end("test"), true)`);
+      await t.L(`import("./js/features/garage/buy.js").then(m => m.equipSkin("purple"))`);
+      await g(`(ctx.cars.leaveAt("pink", { kind: "impound", town: "midwood", why: "tow" }), ctx.cars.leaveAt("purple", { kind: "home" }), ctx.cars.leaveAt("orange", { kind: "home" }), true)`);
+      await g(`(L3.startRun({ mode: "cruise", quick: true, s: 6100 }), ctx.law.hold(9999), true)`); await t.until(`__lulu3d.state === "playing"`, "driving the purple one", 20000);
+      await g(`(ctx.car.vx = ctx.car.vz = 0, true)`); await t.frames(20);
+      const A = await g(`({ held: ctx.impound.held && ctx.impound.held.key, sk: ctx.car.skinKey })`); t.check("the pink one is in the impound, she drives the purple one", A.held === "pink" && A.sk === "purple", JSON.stringify(A));
+      await walkOut("by the road"); await t.frames(20);
+      await g(`(ctx.foot.drive({ vtype: "car", key: "sedan", x: ctx.car.pos.x + 14, z: ctx.car.pos.z, h: ctx.car.h }), true)`); await t.frames(30); await g(`(${D}.track(), true)`);
+      t.check("off in somebody else's: the purple one is where she left it", await kind("purple") === "left", await recs());
+      // (she has the purple one "with" her but it stands nowhere; she gets into the orange one that does)
+      await g(`(ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot again", 8000);
+      const at = await g(`(() => { const p = ctx.foot.pos; ctx.cars.leaveAt("orange", { kind: "left", x: p.x + 3, z: p.z, h: 0 }); ${D}.rec("purple"); ${D}.SAVE.cars.purple = { kind: "with" }; ${D}.syncProps(); return Object.keys(${D}.S.props); })()`); await t.frames(6);
+      const got = await g(`ctx.cars.getIn("orange")`); await t.frames(20);
+      t.check("into the orange one: the purple one isn't in the impound (it never was)", got && await kind("purple") !== "impound", JSON.stringify([at, got]) + await recs());
+      await W.pause(t, false); await W.moved(t);
+    });
+
+    // a save from before that fix: the car that was never taken is home again, free; the really impounded one stays, and nothing is paid
+    await step("the old save", async () => {
+      await W.pause(t, true); const c0 = await coins();
+      const R = await g(`(() => { const C = ${D}.SAVE.cars; C.pink = { kind: "with" }; C.purple = { kind: "impound", town: "midwood" }; C.orange = { kind: "impound", town: "midwood", why: "tow", day: "2026-12-20" }; ${D}.migrate(); return { purple: C.purple.kind, orange: C.orange.kind }; })()`);
+      t.check("an old save: the car nobody took is home, the towed one still waits at the impound", R.purple !== "impound" && R.orange === "impound", JSON.stringify(R));
+      await g(`(${D}.migrate(), true)`); t.check("…nothing paid, nothing given, and once is enough", await coins() === c0 && await kind("orange") === "impound" && await kind("purple") !== "impound", await recs());
+      await W.pause(t, false); await W.moved(t);
+    });
+
     const r = await W.report(t); W.log(r);
     W.check(t, "cars2", r, ["nan", "flat", "underground"]);
   },

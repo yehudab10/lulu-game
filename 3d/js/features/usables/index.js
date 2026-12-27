@@ -72,9 +72,11 @@ export function attach(rt, spec) {
     L.push(u);
     // (a seat: its ✋ reaches the seat too — sitting there, the prompt is "🧍 Stand up")
     if (K.hold && spec.seat) u.r = Math.max(u.r, Math.hypot(spec.seat.x - spec.x, spec.seat.z - spec.z) + 0.25);
-    u.hot = rt.hot({ id: "use_" + spec.id, x: spec.x, z: spec.z, r: u.r, label: () => labelOf(u), enabled: r2 => (!spec.enabled || spec.enabled(r2)) && !r2.data.sitting || r2.data.sitting === u, action: r2 => use(r2, u) });
+    u.hot = rt.hot({ id: "use_" + spec.id, x: spec.x, z: spec.z, r: u.r, label: () => labelOf(u), enabled: r2 => (!spec.enabled || spec.enabled(r2)) && !r2.data.sitting && !(K.hold && taken(r2, spec)) || r2.data.sitting === u, action: r2 => use(r2, u) });
     return u;
 }
+/** Somebody is in that seat already (they'd be pushed through each other, and she out of it again). */
+const taken = (rt, spec) => { const s = spec.seat || spec; return (rt.people || []).some(q => q.p && q.p.obj.visible && Math.hypot(q.p.obj.position.x - s.x, q.p.obj.position.z - s.z) < 0.45); };
 export const SPACING = 0.6;
 /** Free floor for her (her radius, the room's colliders, inside its bounds)? */
 export function floorOk(rt, x, z) {
@@ -155,7 +157,7 @@ export function use(rt, u) {
     // the room's camera frames her + the thing while she uses it (interiors' use shot — ci/roomcam; a seat: while she sits)
     rt.useShot = K.hold ? null : { u, t: 2.8 };
     // she does it
-    if (K.hold) { if (next) sitDown(rt, u); else standUp(rt); }
+    if (K.hold) { if (next) { if (!sitDown(rt, u)) return 0; } else standUp(rt); }
     else { reach(rt, K.pose); }
     // a line only the first time in this room (then just the motion + the sound: quiet)
     if (u.used === 1 && K.lines && K.lines.length) { try { rt.bubble(pick(K.lines), rt.lulu.obj, 2.6); } catch (e) { /* */ } }
@@ -202,29 +204,42 @@ function reach(rt, code) {
     rt.luluPose = Object.assign({}, rt.luluPose || {}, { wave: true });
     rt.timers.push({ once: true, t: 0.7, gate: false, fn: () => { if (!rt.disposed && rt.luluPose && rt.luluPose.wave) { const p = Object.assign({}, rt.luluPose); delete p.wave; rt.luluPose = p; } } });
 }
+// 👯 Somebody else in the room sits on this seat already → a spot beside her (a couch, a bench, a bed: toward the middle of the thing), or null: a chair for one.
+const WIDE = /couch|sofa|bench|bed/, SIDE = 0.62;
+const matesIn = () => { try { return ctx.together && ctx.together.mates ? ctx.together.mates().filter(m => m.sit) : []; } catch (e) { return []; } };
+function freeSeat(u, M = matesIn()) {
+    const s = u.seat || { x: u.x, z: u.z, ry: 0 }, on = (x, z) => M.some(m => Math.hypot(m.x - x, m.z - z) < 0.42);
+    if (!on(s.x, s.z)) return s;
+    if (!WIDE.test(String(u.what || ""))) return null;
+    const c = Math.cos(s.ry || 0), n = -Math.sin(s.ry || 0), k = u.obj && (u.obj.position.x - s.x) * c + (u.obj.position.z - s.z) * n < -0.05 ? -1 : 1;
+    for (const d of [k, -k]) { const x = s.x + c * SIDE * d, z = s.z + n * SIDE * d; if (!on(x, z)) return { x, y: s.y, z, ry: s.ry, beside: true }; }
+    return null;
+}
 function sitDown(rt, u) {
-    const s = u.seat || { x: u.x, z: u.z, ry: 0 };
+    const s = freeSeat(u);
+    if (!s) { u.state = 0; try { rt.bubble("Taken.", rt.lulu.obj, 1.6); } catch (e) { /* */ } return false; }
     const o = rt.lulu.obj;
     rt.data.sitting = u;
     rt.data.sitFrom = { x: o.position.x, z: o.position.z };
     // (the furniture's own collider would push her straight back off it: off while she sits)
-    u.cols = u.col ? rt.cols.filter(c => c.id === u.col && Math.abs((c.x0 + c.x1) / 2 - s.x) < 1.6 && Math.abs((c.z0 + c.z1) / 2 - s.z) < 1.6 && c.on) : [];
+    u.cols = u.col ? rt.cols.filter(c => c.id === u.col && s.x > c.x0 - 1.1 && s.x < c.x1 + 1.1 && s.z > c.z0 - 1.1 && s.z < c.z1 + 1.1 && c.on) : [];      // (from its edge, not its middle: a long sofa's end seats threw her off)
     for (const c of u.cols) c.on = false;
     // 🎞️ she eases onto the seat (0.25 s) instead of snapping there — tick() moves her; the seat hold waits (ci/animate)
     rt.data.seatGlide = { x0: o.position.x, z0: o.position.z, r0: o.rotation.y, x1: s.x, z1: s.z, r1: s.ry || 0, t: 0, dur: 0.25, lx: o.position.x, lz: o.position.z };
-    rt.luluPose = { sit: true };
+    rt.luluPose = { sit: true }; rt.seatY = s.y != null ? s.y : null;      // (a bar stool is higher than a chair: she sat with her lap through its top)
     rt.vel.x = 0; rt.vel.z = 0;
     // (NOT rt.lock: a locked room shows no ✋ and doesn't answer B — she must always be able to leave; the seat holds
     //  her in place in tick() instead — QA 2026-11-29, stuck in a house after "Flop on the bed")
     rt.data.seat = { x: s.x, z: s.z };
-    try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(11, { prop: u.i }); } catch (e) { /* */ }
+    try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(11, s.beside ? {} : { prop: u.i }); } catch (e) { /* */ }
     if (u.kind === "lie") rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && rt.data.sitting === u) rt.bubble("zzz…", o, 1.6); } });
     log("sit", { id: u.id, kind: u.kind });
+    return true;
 }
 export function standUp(rt, { stay = false } = {}) {
     const u = rt.data.sitting;
     if (!u) return;
-    rt.data.sitting = null; rt.data.seat = null; rt.data.seatGlide = null;
+    rt.data.sitting = null; rt.data.seat = null; rt.data.seatGlide = null; rt.seatY = null;
     const o = rt.lulu.obj, f = rt.data.sitFrom;
     // 🎞️ back up onto her feet where she stood, eased (0.18 s) — the stick cuts it short
     if (f && !stay) rt.data.standGlide = { x0: o.position.x, z0: o.position.z, x1: f.x, z1: f.z, t: 0, dur: 0.18, lx: o.position.x, lz: o.position.z };
@@ -273,7 +288,14 @@ export function tick(rt, dt, P) {
         else if (S) { o.position.x = S.x; o.position.z = S.z; rt.vel.x = 0; rt.vel.z = 0; }
     }
     UZ.friendT += dt;
-    if (UZ.friendT > 0.5) { UZ.friendT = 0; friends(rt); }
+    if (UZ.friendT > 0.5) { UZ.friendT = 0; friends(rt); if (sat && rt.data.seat) clash(rt, rt.data.sitting); }
+}
+/** Two sat down on one spot in the same moment: the one whose name comes later moves over, or gets up. */
+function clash(rt, u) {
+    const S = rt.data.seat, me = ctx.party && ctx.party.active ? ctx.party.uid : ""; if (!u || !S || !me) return;
+    const M = matesIn(); if (!M.some(m => !/^mp:/.test(m.uid) && m.uid < me && Math.hypot(m.x - S.x, m.z - S.z) < 0.3)) return;
+    const s = freeSeat(u, M); if (!s) { standUp(rt); return; }
+    S.x = s.x; S.z = s.z; rt.lulu.obj.position.x = s.x; rt.lulu.obj.position.z = s.z;
 }
 // ── friends in the same room (golden rule 11) ─────────────────────────────
 const inst = rt => String((rt.data.V && rt.data.V.home && rt.data.V.home.key) || rt.data.inst || "");
@@ -281,7 +303,7 @@ function myMask(L) { let m = 0; for (const u of L) if (u.state && !u.remote && u
 function friends(rt) {
     const L = rt.data.usables, P = ctx.party;
     const mine = myMask(L), room = rt.def && rt.def.id;
-    try { if (P && P.active && P.setX) { const want = mine ? [room, inst(rt).slice(0, 32), mine] : null; const was = JSON.stringify(UZ.sent || null); if (JSON.stringify(want) !== was) { UZ.sent = want; P.setX("uz", want); } } } catch (e) { /* */ }
+    try { if (P && P.active && P.setX) { const want = mine ? [room, inst(rt).slice(0, 32), mine] : null; const was = JSON.stringify(UZ.sent || null); if (JSON.stringify(want) !== was) { UZ.sent = want; P.setX("uz", want); } } else UZ.sent = null; } catch (e) { /* */ }
     let theirs = UZ.force.mask || 0;
     try {
         if (P && P.active && P.members) for (const uid of P.members()) {

@@ -81,6 +81,8 @@ export function punchRow(place) {
 export function hoursOf(place) { return (KIT.hours[place] || {})[(ctx.town && ctx.town.id) || "lakewood"] || (KIT.hours[place] || {}).all || null; }
 /** Is `place` open right now (the world clock + Shabbos)? */
 export function open(place) { return openAt(hoursOf(place)); }
+/** At a shut door: she says so. → true (it's shut) */
+export function shutSay(place) { if (open(place)) return false; const L = KIT.shutDry; if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, L[Math.floor(Math.random() * L.length)], 2.6); return true; }
 /** "CLOSED · opens 7 am" (for the ✋ label) */
 export function closedLine(place) { const n = nextOpen(hoursOf(place)); return `CLOSED${n ? " · " + n : ""}`; }
 /** "Open today 7 am–1 am" (the door sign / the card's head) */
@@ -93,7 +95,7 @@ export function till() { tone(1568, 0.05, "square", 0.06); tone(2093, 0.18, "tri
 
 // ── the keeper ───────────────────────────────────────────────────────────
 const GEST = { enter: null, buy: "thanks", free: "give", poor: "flinch", special: "show", nothing: "lean", bye: null, sold: "flinch" };
-const last = new Map();
+const last = new WeakMap();          // (weak: it kept every keeper she had met, and the whole room behind them)
 /**
  * The keeper reacts: a line from KIT.keeper[place][ev] (or the place's own `lines`), a gesture on top, and a short wave on
  * `enter` / `bye` (the caller's update draws it: `waving(person)`). `say(text)` shows the line (the room's bubble / foot's).

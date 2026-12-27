@@ -7,6 +7,7 @@
 //
 //  ctx.cinema = { on, now() → showing(), next(), enter(), title(id), debug }
 // ─────────────────────────────────────────────────────────────────────────
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx, on, hook, setState } from "../../core/ctx.js";
 import { holyNow } from "../storefronts/hours.js";
@@ -26,7 +27,7 @@ const door = () => { const s = spot(); if (!s) return null; const d = s.door || 
 function enter(from = "foot") { const I = ctx.interiors[ROOM]; if (!I || dina() || shut()) return false; if (ctx.foot && ctx.foot.handoff && ctx.state === "footRun") { ctx.foot.handoff(ROOM, null); return true; } I.enter({ exit: () => setState("footRun", { resume: "interior" }), door: ROOM, from }); return true; }
 on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) { const s = { r: 2.6, door: true, room: ROOM, short: "ENTER", pos: door, label: () => (shut() ? "🔒 The Dent — closed" : L.door), act: () => { if (shut()) { const o = ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.lulu; if (o && ctx.foot.say) ctx.foot.say(o.obj, "The marquee says: " + L.shut, 3); return; } enter(); } }; Object.defineProperty(s, "walkIn", { get: () => (cinemaOn() && !shut() ? { id: ROOM } : null) }); ctx.foot.addSpot(s); }
-    if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "tool", id: "dent", order: 62, visible: () => cinemaOn() && Room.S.nights > 0, row: () => { const q = C.nextStart(); return { icon: "🎬", color: "#96202E", title: "The Dent", sub: shut() ? "Closed for Shabbos" : `${reel(q.film).title} · in ${q.inS < 75 ? "a minute" : Math.round(q.inS / 60) + " min"}` }; } });
+    if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "tool", id: "dent", order: 62, visible: () => cinemaOn() && Room.S.nights > 0, row: () => { const q = C.nextStart(); return { icon: "🎬", color: "#96202E", title: "The Dent", sub: shut() ? restWord("Closed for Shabbos") : `${reel(q.film).title} · in ${q.inS < 75 ? "a minute" : Math.round(q.inS / 60) + " min"}` }; } });
 });
 // ── the marquee: tonight's title in the letters they've got (one is always missing) ──
 const MQ = { m: null, key: "", town: null };

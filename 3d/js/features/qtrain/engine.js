@@ -77,7 +77,8 @@ function cardShow([line, sub]) {
 const cardHide = () => card.classList.remove("on");
 const WAIT = { fn: null, t: 0 };
 registerState("qRide", { hud: false, touch: false, pausable: false, world: false, driving: false,
-    update(dt) { WAIT.t += dt; if (WAIT.fn && WAIT.t > (ctx.TEST ? 0.1 : 0.4)) { const f = WAIT.fn; WAIT.fn = null; Promise.resolve().then(f).catch(e => { for (const l of LINES) if (l.Q.to) l.Q.err = String(e && e.stack || e); console.error("[q] ride", e); }); } } });
+    update(dt) { WAIT.t += dt; if (WAIT.fn && WAIT.t > (ctx.TEST ? 0.1 : 0.4)) { const f = WAIT.fn; WAIT.fn = null; Promise.resolve().then(f).catch(e => { for (const l of LINES) if (l.Q.to) l.Q.err = String(e && e.stack || e); console.error("[q] ride", e); }); } },
+    exit() { if (WAIT.fn) { WAIT.fn = null; cardHide(); } } });      // (taken out of it before the doors opened: abroad/kit.js)
 function behind(words, fn) { cardShow(words); WAIT.fn = fn; WAIT.t = 0; setState("qRide"); }
 on("boot", () => { if (ctx.town && ctx.town.allowState) { ctx.town.allowState("qRide"); ctx.town.allowState("interior"); } });       // (the card: the town stays up behind it)
 

@@ -36,6 +36,7 @@ function publish() {
 }
 on("clothes:changed", publish);
 setInterval(publish, 2000);
+on("party:status", e => { if (e && e.want === false) { sentOt = null; ctx.party.setX("ot", null); } else publish(); });          // (left and into another group within those two seconds: they'd never have heard)
 /** A friend's outfit from her party record (p.x.ot) — {} when she sends none (an old client: the default look). */
 const outfitOf = p => decode(p && p.x && typeof p.x.ot === "string" ? p.x.ot : "");
 

@@ -67,7 +67,10 @@ const CEILING = {
   far: 80,          // lod.js FAR_IDLE 24 far copies nobody shows + one a car waiting in traffic's pools
   shadow: 128,      // lod.js 64 layouts × ≤ 2 sides
   seated: 900,      // core/lap.js 25 models in a skirt × 6 steps of a sit × ≤ 6 parts (the plain five-limb rig only; a few KB each)
+  wheels: 60,       // core/onedraw.js › oneWheels: one a wheel of each model that drives by (≤ 2 a model)
+  pieces: 180,      // interiors/pieces.js MOST 90 pieces × ≤ 2 meshes
   kits: 6,          // dealers/models.js one of each part
+  feet: 3,          // core/feet.js one shape, one paint, one picture for everybody (LOW)
   nearcars: 6,      // town/nearcars.js two a town, as many towns as ever stood at once (≤ 3)
   billboards: 3, neon: 4, ads: 7,      // roadevents/roadside.js, journey/env.js, banter/billboards.js MAX_FACES
   shared: 40,       // a feature's one kit for good (its materials, its picture)

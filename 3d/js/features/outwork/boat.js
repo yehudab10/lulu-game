@@ -76,7 +76,7 @@ on("yacht:horn", () => { const q = PT.on; if (!q) return; if (q.ask && q.ask.id 
 
 /** One of them says something, and the captain lets them. */
 function speak(who, t, s = 3.6) { const p = who && who.obj ? who.obj : PT.sway[who | 0]; if (!p) return; try { if (PT.said && PT.said !== p) ctx.foot.clearSay(PT.said); PT.said = p; ctx.foot.say(p, t, s, who && who.obj ? { own: true } : { own: true, y: 2.1 }); } catch (e) { /* */ } SL.sayT = Math.max(SL.sayT, s + 0.6); if (PT.on) PT.on.sayT = s + 1.4; }
-const sick = q => { q.sayT = 6; speak(Math.floor(Math.random() * 3), pick(BOAT.sick.filter(x => x !== q.lastSick)), 3.2); };
+const sick = q => { q.sayT = 6; q.lastSick = pick(BOAT.sick.filter(x => x !== q.lastSick)); speak(Math.floor(Math.random() * 3), q.lastSick, 3.2); };
 /** They want something: what it is, how long she has, how it's going. */
 const ASKS = {
     horn: { secs: 13, line: () => pick(BOAT.horn), how: BOAT.how.horn, ok: BOAT.hornOk, no: BOAT.hornNo },

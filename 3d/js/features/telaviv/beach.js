@@ -18,7 +18,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { PL, toWorld, toLocal, wH } from "../town/plan.js";
-import { Parts, person, SKIN, nearOnly } from "../jerusalem/geo.js";
+import { Parts, person, SKIN, nearOnly, thin } from "../jerusalem/geo.js";
 import { Patches } from "../town/spill.js";
 import { fireTick, fireRests, fireGone, FS } from "./fire.js";
 import { solid, inTlv, herLocal } from "./index.js";
@@ -112,11 +112,11 @@ function umbrella(P, x, z, col) {
 function palm(P, x, z, k) {
     const lean = 0.08 + (k % 3) * 0.05, dir = k % 2 ? 1 : -1;
     let px = x, py = 0;
-    for (let i = 0; i < 6; i++) { P.cyl(0.2 - i * 0.012, 0.24 - i * 0.012, 1.25, px, py + 0.62, z, i % 2 ? "#8D7355" : "#7C6448", 6, { rz: -dir * lean }); px += dir * Math.sin(lean) * 1.25; py += Math.cos(lean) * 1.22; }
+    for (let i = 0; i < 6; i++) { thin(P.cyl(0.2 - i * 0.012, 0.24 - i * 0.012, 1.25, px, py + 0.62, z, i % 2 ? "#8D7355" : "#7C6448", 6, { rz: -dir * lean })); px += dir * Math.sin(lean) * 1.25; py += Math.cos(lean) * 1.22; }
     for (let f = 0; f < 8; f++) {
         const a = f * Math.PI / 4 + k, g = new THREE.BoxGeometry(0.5, 0.05, 2.6);
         g.translate(0, 0, 1.2); g.rotateX(0.5 + (f % 2) * 0.2); g.rotateY(a); g.translate(px, py + 0.2, z);
-        P.add(g, f % 2 ? "#4E8F3A" : "#3F7A2E");
+        thin(P.add(g, f % 2 ? "#4E8F3A" : "#3F7A2E"));
     }
     P.sphere(0.35, px, py - 0.05, z, "#6D5B2E", { seg: 6 });
     solid(x, z, 0.45, "tree");
@@ -146,7 +146,8 @@ export function buildBeach(group) {
     //  evening's people · Fl: the fire + the wall's line of light · L: the light they throw)
     const S = new Parts(), D = new Parts(), F = new Parts(), E = new Parts(), Fl = new Parts(), L = new Patches(), Lf = new Patches();
     Lf.disc(FIRE.x, FIRE.z, 7.5, { k: 1.5, hex: "#ff9440" });
-    const flat = (w, d, x, z, y, mat) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); own.push(g, mat); return m; };
+    // (in pieces of 60 m, like Coney's: a triangle kilometres long loses its depth where the lens cuts it, and the ground shows through)
+    const flat = (w, d, x, z, y, mat) => { const g = new THREE.PlaneGeometry(w, d, Math.ceil(w / 60), Math.ceil(d / 60)); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); own.push(g, mat); return m; };
     // the Tayelet's paving (the whole street + its sidewalks), the sand, the wet sand
     flat(500, BEACH.PROM1 - BEACH.PROM0, 0, (BEACH.PROM0 + BEACH.PROM1) / 2, 0.075, new THREE.MeshStandardMaterial({ map: T.wave, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }));
     // (the sand keeps a warm glow of the promenade's lamps at night — under the night sky's green-blue fill it read as a lawn)
@@ -158,7 +159,7 @@ export function buildBeach(group) {
     // the land along the coast beyond the town's ends (sand-coloured, under the promenade line)
     for (const s of [-1, 1]) flat(1300, 120, s * 900, 10, 0.03, new THREE.MeshStandardMaterial({ color: "#D9D2C4", roughness: 1 }));
     // the SEA: shallow turquoise at the shore → deep blue far out (vertex colours), the ripple map scrolls
-    const sg = new THREE.PlaneGeometry(4000, 1600, 1, 16); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.06, BEACH.SHORE - 2 + 800);
+    const sg = new THREE.PlaneGeometry(4000, 1600, 60, 16); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.06, BEACH.SHORE - 2 + 800);
     const cols = new Float32Array(sg.attributes.position.count * 3), cA = new THREE.Color("#3FC1C9"), cB = new THREE.Color("#1F6FA8"), cC = new THREE.Color("#174E86"), c = new THREE.Color();
     for (let i = 0; i < sg.attributes.position.count; i++) { const dz = sg.attributes.position.getZ(i) - BEACH.SHORE; const u = Math.min(1, Math.max(0, dz / 60)), v = Math.min(1, Math.max(0, (dz - 60) / 600)); c.copy(cA).lerp(cB, u).lerp(cC, v); cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
     sg.setAttribute("color", new THREE.BufferAttribute(cols, 3));
@@ -342,6 +343,7 @@ function tick(dt) {
     if (B.sandMats) { const k = ((ctx.atmos && ctx.atmos.night) || 0) * 0.75; for (const m of B.sandMats) m.emissiveIntensity = k; }
     const T = TEX;
     if (T) { T.sea.offset.x = (T.sea.offset.x + dt * 0.006) % 1; T.sea.offset.y = (T.sea.offset.y + dt * 0.004) % 1; T.foam.offset.x = (T.foam.offset.x + dt * 0.01) % 1; }
+    if (ctx.life && ctx.life.sea) { const q = (ctx.foot && ctx.foot.active && ctx.foot.pos) || ctx.car.pos, l = toLocal(q.x, q.z, {}), a = B.t * 0.55, w = toWorld(l.x, BEACH.SHORE + Math.sin(a) * 1.6, {}); ctx.life.sea(w.x, w.z, Math.max(0, -Math.cos(a))); }      // (heard as the first strip runs up)
     B.foam.forEach((m, k) => { const s = Math.sin(B.t * 0.55 + k * 1.9); m.position.z = s * 1.6; m.material.opacity = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(B.t * 0.55 + k * 1.9 + 1.2)); });
     // the pairs' balls: an arc from one paddle to the other and back
     if (B.balls) {
@@ -367,6 +369,14 @@ function tick(dt) {
 // ── 🌊 swimming ──
 function F_() { return ctx.foot && ctx.foot.debug && ctx.foot.debug.F; }
 function endSwim() { B.wet = false; B.deep = false; B.slow = 1; if (B.ring) B.ring.visible = false; }
+/** How far down somebody is `past` metres into the sea (and how far she leans into the swim). */
+function sunk(past) {
+    const depth = Math.min(1.25, past * BEACH.DEPTH), bob = Math.sin(B.t * 2.4) * 0.05;
+    return depth >= BEACH.SWIM_AT ? { y: -0.67 + bob, rx: 1.05 } : { y: -depth * 0.75 + bob * 0.4, rx: 0 };
+}
+// (…her friends too: party/remote.js asks this for every walker it draws, else a friend having a swim stood on top of the water)
+const _sk = {};
+ctx.sinkAt = (x, z) => { if (!B.built || !inTlv()) return null; const past = toLocal(x, z, _sk).z - BEACH.SHORE; return past > 0.5 && Math.abs(_sk.x) < 1500 ? sunk(past) : null; };
 function swimTick(dt) {
     const F = F_(), L = herLocal();
     if (!F || !L || !F.lulu || ctx.state !== "footRun" || F.phase !== "walk") { if (B.wet) endSwim(); return; }
@@ -389,9 +399,9 @@ function swimTick(dt) {
     B.deep = deep;
     B.slow = deep ? BEACH.SWIM : 1 - (1 - BEACH.WADE) * Math.min(1, depth / BEACH.SWIM_AT);
     // her figure: sunk to the waist, then to the shoulders and pitched forward into a swim, bobbing on the swell
-    const o = F.lulu.obj, bob = Math.sin(B.t * 2.4) * 0.05;
-    if (deep) { o.rotation.x = 1.05; o.position.y = -0.62 + bob; }
-    else o.position.y = 0.05 - depth * 0.75 + bob * 0.4;
+    const o = F.lulu.obj, w = sunk(past);
+    if (deep) o.rotation.x = w.rx;
+    o.position.y = 0.05 + w.y;
     // the ring she makes on the water
     if (B.ring) { B.ring.visible = true; B.ring.position.set(o.position.x, 0.1, o.position.z); const s = 1 + 0.25 * Math.sin(B.t * 3); B.ring.scale.set(s, 1, s); }
 }

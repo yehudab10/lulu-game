@@ -28,7 +28,7 @@ export function held() { let on = false, at = null; const dn = e => { if (e.targ
 /** The ladle in her own hand: held, it pours; let go, it stops. l0: what's in the pot · o: { live(mine), stop() } → how much she took */
 export async function ladle(X, P, l0, o = {}) {
     const { rt, B } = X, T = B.T, H = held(), bv = T.bowlPos(X.me); let mine = 0, wait = 0.5; P.pourAt(bv, false); rt.lulu.hand = { x: bv.x + 0.12, y: bv.y + 0.34, z: bv.z - 0.1, w: 1, lean: 0.12 };
-    await X.mode({ up: L.soup.pass, prompt: () => L.soup.pour, id: "hgPour", update(r, dt, In) {
+    await X.mode({ up: L.soup.pass, finger: true, prompt: () => L.soup.pour, id: "hgPour", update(r, dt, In) {
         wait -= dt; const t = B.test && B.test.take, on = t != null ? mine < t - 0.001 : H.on && wait <= 0; if (In.back || (t != null && !on) || (o.stop && o.stop())) return true; const n = on ? Math.min(dt * (B.fast ? 6 : 0.62), R.CAP - mine, l0 - mine, t != null ? t - mine : 9) : 0; mine += n; if (n) { T.soup(X.me, mine); if (o.live) o.live(mine); P.level(l0 - mine); glug(dt); } P.pourAt(bv, n > 0); return false;
     }, stop() { H.off(); } }); X.ok();
     P.pourAt(bv, null); rt.lulu.hand = null; return mine;
@@ -64,7 +64,7 @@ export async function share(X, b, P, gone, G = null) {
     const near = (dx, dz) => { const [x, z] = pos(sel); let best = null, bs = 1e9; for (const i of ids) { if (i === sel) continue; const [a, c] = pos(i), u = (a - x) * dx + (c - z) * dz, v = Math.abs((a - x) * dz) + Math.abs((c - z) * dx); if (u < 0.2) continue; const s = u + v * 1.4; if (s < bs) { bs = s; best = i; } } if (best) { sel = best; tone(700, 0.04, "triangle", 0.05); } };
     const after = to => { if (done.has(to) || (gave[to] || 0) < 0.12) return; done.add(to); if (!B.Q.has(to)) return; X.bub(to, byId(to).thank, 2.6); B.Q.get(to).p.act("thanks"); if (G) return; let k = 0; for (const [f, t, n] of R.followers(b, to)) { if (done.has(f + ">")) continue; done.add(f + ">"); X.later(1.2 + k++ * 0.9, () => { const m = Math.min(n, b[f]); b[f] -= m; b[t] += m; T.soup(f, b[f]); T.soup(t, b[t]); X.bub(f, byId(f).no, 2.4); B.Q.get(f).p.act("give"); glug(1); }); } };
     X.later(4, () => { if (!done.size && B.Q.has("rivka") && b.nochum < 0.05) X.bub("rivka", "Nochum's bowl is empty. He's ASLEEP. Somebody?", 3); });
-    await X.mode({ up: L.soup.done, prompt: () => (b[ME] > 0.02 ? fill(L.soup.give, { who: X.short(sel) }) : L.soup.dry), id: "hgShare", update(r, dt, In) {
+    await X.mode({ up: L.soup.done, finger: true, prompt: () => (b[ME] > 0.02 ? fill(L.soup.give, { who: X.short(sel) }) : L.soup.dry), id: "hgShare", update(r, dt, In) {
         const tst = B.test && B.test.give; if (tst) { for (const [id, n] of Object.entries(tst)) { const k = R.give(b, id, n, ME); gave[id] = (gave[id] || 0) + k; T.soup(id, b[id]); T.soup(ME, b[ME]); after(id); } if (G) G.live(gave); return true; } if (B.test && B.test.take != null) return true;
         if (G) { if (G.stop()) return true; G.live(gave); } moved -= dt; const mx = input.moveX, mz = input.moveY; if (Math.hypot(mx, mz) > 0.5) { if (moved <= 0) { moved = 0.3; Math.abs(mx) > Math.abs(mz) ? near(-Math.sign(mx), 0) : near(0, -Math.sign(mz)); } } else moved = Math.min(moved, 0.02);
         if (H.finger && !busy) { let best = null, bs = 95; for (const i of ids) { V.copy(T.bowlPos(i)).project(rt.set.camera); const d = Math.hypot((V.x + 1) / 2 * innerWidth - H.finger.x, (1 - V.y) / 2 * innerHeight - H.finger.y); if (d < bs) { bs = d; best = i; } } if (best) sel = best; }

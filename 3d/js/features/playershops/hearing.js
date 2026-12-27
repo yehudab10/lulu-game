@@ -20,7 +20,7 @@ const H = () => (API.S.met.hearing = API.S.met.hearing || {});
 export function fileBlock() {
     if (struck()) return "struck";
     const h = H();
-    if (h.lost != null && API.today() - h.lost < HEARING.retryDays) return HEARING.wait(HEARING.retryDays - (API.today() - h.lost));
+    if (h.lost != null && API.today() >= h.lost && API.today() - h.lost < HEARING.retryDays) return HEARING.wait(HEARING.retryDays - (API.today() - h.lost));
     return "";
 }
 /** ⚖️ ci/freedom: after a loss — the clerk can hurry it (a fee) or take an envelope (a risk that grows: reported =
@@ -69,7 +69,7 @@ function addCase() {
     if (!C || !C.addCase || added) return false;
     added = true;
     C.addCase({
-        id: CID, town: "midwood", oneADay: true, solo: true, priority: 6,
+        id: CID, town: "midwood", oneADay: true, solo: true, priority: 6, again: true,
         title: HEARING.title, label: HEARING.label, docket: () => HEARING.docket,
         available: () => !!(API && H().filed) && !struck() && !fileBlock(),
         cast: { people: Object.assign({ seat: "respCounsel", model: "npcMan", colors: { Top: "#8E2B2B", Bottom: "#263238" } }, HEARING.counsel) },

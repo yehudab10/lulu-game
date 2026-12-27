@@ -78,6 +78,13 @@ module.exports = {
       await g(`(${RD}.debug.RD.next = 0, true)`);
       await t.frames(10);
       t.check("6 full-pay rides a day: none left at full pay — people still wave, for a little less (ci/limits: no wall)", (await g(`${RD}.left()`)) === 0);
+      // (Shabbos: they walk. Whoever still waved when it came in lets her go, and nobody new does)
+      let up = false;
+      for (let k = 0; k < 20 && !up; k++) { up = await g(`${RD}.debug.spawn(true)`); if (!up) await t.frames(15); }
+      await g(`(ctx.seasons.debug.date("2026-11-21T12:00"), true)`); await t.frames(4);
+      const gone = !(await g(`${RD}.waiting`)); await g(`(${RD}.debug.RD.next = 0, true)`); await t.frames(60);
+      t.check("on Shabbos nobody on the street asks for a ride", up && gone && !(await g(`${RD}.waiting`)));
+      await g(`(ctx.seasons.debug.date("2026-11-16T12:00"), true)`);
     });
 
     await step("more shift places", async () => {

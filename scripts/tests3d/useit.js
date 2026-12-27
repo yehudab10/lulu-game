@@ -24,6 +24,7 @@ module.exports = {
           const w = (${where})(T.townDebug, P, c, X.placesDebug, H, Y.yardDebug, W.fountainDebug); if (!w) return null; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(w.px - w.x, w.pz - w.z); return w; })`);
       if (!t.check(`${name}: there is one here`, !!at)) return;
       await t.frames(8);
+      for (let i = 0; i < 12 && (await label()) !== lab; i++) await t.frames(4);          // (what is in reach is looked for a few times a second, not every frame)
       t.check(`facing ${name}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
       const n0 = await t.L(`(window.__useN["${evt}"] || 0)`);
       await t.key("e");
@@ -35,6 +36,14 @@ module.exports = {
       t.check(`…${name}: its effect happened once`, (await t.L(`(window.__useN["${evt}"] || 0)`)) === n0 + 1);
     };
     const ATM_AT = `(T, P, c) => { const sp = c.town.spot("bank"); if (!sp || sp.cx == null) return null; const a = T.modelPt(sp, T.ATM.x, T.ATM.z), w = T.modelPt(sp, T.ATM.x, T.ATM.stand + 0.8); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
+    // (she WALKS up to the bank's machine: the block's front line kept everybody 3 m off its porch, and only the tests, which put her there, ever used it or its service hatch)
+    const walkUpAtm = async where => {
+      const at = await t.L(`import("./js/features/useit/town.js").then(m => { const T = m.townDebug, c = __lulu3d.ctx, F = c.foot.debug.F, sp = c.town.spot("bank"); if (!sp || sp.cx == null) return null; const w = T.modelPt(sp, 6.1, 11.6), a = T.modelPt(sp, 6.1, 8), h = Math.atan2(a.x - w.x, a.z - w.z);
+        F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.h = F.camYaw = F.lulu.obj.rotation.y = h; if (c.cam.free) { c.cam.free.yaw = h; c.cam.snap(); c.cam.free.yaw = h; } return true; })`);
+      if (!at) return; await t.frames(10); await t.stick(0, -1); await t.frames(70); await t.stick(0, 0); await t.frames(10);
+      const q = await t.L(`import("./js/features/useit/town.js").then(m => { const c = __lulu3d.ctx, q = m.townDebug.bankLocal(c.town.spot("bank"), c.foot.pos.x, c.foot.pos.z); return [q.x, q.z, c.foot.debug.F.lulu.obj.position.y].map(v => +v.toFixed(2)); })`);
+      t.check(`${where}: from the sidewalk up the bank's steps to the machine, on her own feet`, q[1] < 8.3 && q[1] > 7.3 && q[2] > 0.5, JSON.stringify(q));
+    };
     const STAT_AT = `(T, P, c) => { const sp = c.town.spot("cityhall"); if (!sp || sp.cx == null) return null; const a = T.modelPt(sp, T.STAT.x, T.STAT.z), w = T.modelPt(sp, T.STAT.x, T.STAT.stand + 0.8); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
     const LUCK_AT = `(T, P, c) => { const C = P.PL.circle; if (!C || !C.statue) return null; const a = P.toWorld(C.x, C.z, {}), w = P.toWorld(C.x, C.z - C.r - 1.3, {}); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
     const HOOP_AT = `(T, P, c, X, H) => { const h = H.home.house; if (!h || !h.visible) return null; h.updateMatrixWorld(); const a = h.localToWorld(X.HOOP.clone()), s = h.localToWorld(X.STAND.clone());
@@ -52,6 +61,7 @@ module.exports = {
           F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(b.x - x, b.z - z); return { id: b.id, x: b.x, z: b.z }; })()`);
       if (!t.check(`${name}: there is one`, !!b)) return;
       await t.frames(8);
+      for (let i = 0; i < 12 && (await label()) !== lab; i++) await t.frames(4);          // (what is in reach is looked for a few times a second, not every frame)
       t.check(`facing ${name}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
       await t.key("e");
       if (!await t.until(`!!__lulu3d.ctx.useit.sitting`, `she sits: ${name}`, 10000)) return;
@@ -155,6 +165,8 @@ module.exports = {
           F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = m.wH(Math.PI / 2); return true; })`);
         if (t.check("Lakewood has its lake", ok)) {
           await t.frames(6);
+          // (a goose that has wandered up is nearer than the water: a moment, and she turns to the lake again)
+          for (let i = 0; i < 40 && (await label()) === "🍞 FEED THE GEESE"; i++) { await t.L(`import("./js/features/town/life.js").then(m => { for (const q of m.LIFE.geese) if (Math.hypot(q.obj.position.x - __lulu3d.ctx.foot.pos.x, q.obj.position.z - __lulu3d.ctx.foot.pos.z) < 30) { q.mode = "graze"; q.calmT = 60; q.x = q.obj.position.x += 60; if (q.home) q.home.x += 60; } return true; })`); await t.frames(6); }
           t.check("at the water's edge facing the lake: 🪨 SKIP A STONE", (await label()) === "🪨 SKIP A STONE", String(await label()));
           const n0 = await t.L(`import("./js/features/useit/lake.js").then(m => m.lakeDebug.SAVE.skips)`);
           await t.key("e");
@@ -166,6 +178,7 @@ module.exports = {
           t.check(`…a stone skipped (her best ${n1.best})`, n1.skips === n0 + 1 && n1.best >= 1, JSON.stringify({ n0, n1 }));
           t.check("…and no ripple / stone left behind in the scene", await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "RingGeometry")`));
         }
+        await walkUpAtm("Lakewood");
         await townUse("the bank's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");
         t.check("…the ATM's screen is gone again", !(await t.L(`import("./js/features/useit/town.js").then(() => __lulu3d.ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "PlaneGeometry" && o.material && o.material.map && o.material.map.image && o.material.map.image.width === 256 && o.material.map.image.height === 170))`)));
         await townUse("the gold minivan", LUCK_AT, "🚐 RUB FOR LUCK", "luck");
@@ -206,9 +219,16 @@ module.exports = {
     if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits in Midwood", 10000)) {
       await t.frames(60);
       await t.shot("useit-bench-midwood");
-      await g(`ctx.useit.debug.standUp()`);
-      t.check("…sat and got up again in Midwood", await t.until(`!__lulu3d.ctx.useit.sitting`, "up", 10000));
+      // (📱 a phone had nothing on the glass here but a stick: the ✋ stays, says GET UP, and does it)
+      const ub = await t.page.evaluate(() => { const b = document.getElementById("tx_foot_hand"); return { up: b.style.display !== "none", text: b.innerText }; });
+      t.check("…the ✋ stays while she sits and says GET UP", ub.up && /GET UP/.test(ub.text), JSON.stringify(ub));
+      await t.key("e");
+      t.check("…sat and got up again in Midwood (by the ✋)", await t.until(`!__lulu3d.ctx.useit.sitting`, "up", 10000));
+      // (…and by ○, as from every seat indoors: outdoors it did nothing)
+      await t.frames(20); await g(`(() => { const F = ctx.foot.debug.F, b = ${JSON.stringify(mb)}, fx = Math.sin(b.rot), fz = Math.cos(b.rot), x = b.x + fx * 2.1, z = b.z + fz * 2.1; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz); return 1; })()`); await t.frames(8);
+      await t.key("e"); if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits again", 10000)) { await t.frames(60); await t.tap(1); t.check("…○ gets her up from a bench", await t.until(`!__lulu3d.ctx.useit.sitting`, "up by ○", 6000)); }
     }
+    await walkUpAtm("Midwood");
     await townUse("Midwood's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");
     await townUse("Midwood's mayor statue", STAT_AT, "🫡 SALUTE", "salute");
     await townUse("Midwood's city hall fountain", DRINK_AT, "💧 TAKE A DRINK", "drink");

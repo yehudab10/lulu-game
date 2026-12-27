@@ -222,6 +222,36 @@ function busMeets(c, T) {
     }
     return false;
 }
+/** The points of a turn (local) every ~1.5 m, from `from` m along it on. */
+function turnDots(pts, from = 0) {
+    const out = []; let at = 0;
+    for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], sl = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(sl / 1.5));
+        for (let k = 0; k <= n; k++) if (at + sl * k / n >= from) out.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n });
+        at += sl;
+    }
+    return out;
+}
+/** 🚌 Offline: is the city bus in the way of a turn (local points), or will it be in the next 5 s? The driver waits at the line. (One turned
+ *  left right in front of it: they stood nose to nose in the crossing for good, and Ocean Pkwy filled up behind them.) */
+export function busCrosses(pts, hx, hz) {
+    if (!TT.solo || !TT.clock) return false;
+    const T = TT.clock() / 1000; let dots = null;
+    for (const c of TT.cars.values()) {
+        const D = c.data; if (!D || !D.loop || TT.claims.has(D.key)) continue;
+        // (right behind this driver in its own lane: it waits for them, not they for it; hx, hz = the way they drive)
+        const b0 = loopPoint(D.loop, loopAt(D.loop, D.phase, D.v, T, _lb).u, _bm), bx = b0.x - pts[0].x, bz = b0.z - pts[0].z;
+        if (bx * hx + bz * hz < 0 && Math.abs(bx * hz - bz * hx) < 2.5) continue;
+        for (let t = 0; t < (TT.holding ? 0.1 : 5); t += 0.25) {
+            loopPoint(D.loop, loopAt(D.loop, D.phase, D.v, T + t, _lb).u, _bm);
+            if (Math.hypot(_bm.x - pts[0].x, _bm.z - pts[0].z) > 45) continue;
+            const fx = Math.sin(_bm.h) * 3.4, fz = Math.cos(_bm.h) * 3.4;
+            if (!dots) dots = turnDots(pts);
+            for (const k of [-1, 0, 1]) for (const p of dots) if (Math.hypot(_bm.x + fx * k - p.x, _bm.z + fz * k - p.z) < 2.9) return true;
+        }
+    }
+    return false;
+}
 function blockedAhead(c, T) {
     if (busMeets(c, T)) return true;
     // (along the loop itself — round its corners too: points 3, 6 and 9 m on from where it is now)
@@ -235,6 +265,14 @@ function blockedAhead(c, T) {
         if (!q || q.mode !== "turn" || o.speed < 1) continue;
         const e = q.turn.pts[q.turn.pts.length - 1], w = worldPose({ x: e.x, z: e.z, h: 0 });
         for (const k of [6, 9, 12]) { const p = worldPose(loopPoint(L, u + k, {})); if (Math.hypot(p.x - w.x, p.z - w.z) < 3) return true; }
+    }
+    // (…and one that has just begun to turn across it, however slowly: it finishes its turn)
+    for (const o of ctx.traffic.cars) {
+        const q = o.data && o.data.town;
+        if (!q || q.mode !== "turn" || q.stuck > 1.5 || Math.hypot(o.x - c.x, o.z - c.z) > 40) continue;
+        const now = loopPoint(L, u, {}), fx = Math.sin(now.h) * 3.4, fz = Math.cos(now.h) * 3.4, D2 = turnDots(q.turn.pts, q.turn.u);
+        if (D2.some(p => [-1, 0, 1].some(k => Math.hypot(p.x - now.x - fx * k, p.z - now.z - fz * k) < 2.6))) continue;      // (the bus is in ITS way already: the bus goes)
+        for (const k of [4.5, 6, 8, 10, 12]) { const b = loopPoint(L, u + k, {}); if (D2.some(p => Math.hypot(p.x - b.x, p.z - b.z) < 2.6)) return true; }
     }
     const onFoot = ctx.foot && ctx.foot.active, P = onFoot ? ctx.foot.pos : ctx.car && ctx.car.pos;
     if (P && near(P.x, P.z, onFoot ? 1.5 : 2.2)) return true;

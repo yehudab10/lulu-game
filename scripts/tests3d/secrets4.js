@@ -42,6 +42,9 @@ module.exports = {
     await t.frames(30);
     await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__scWrap) { const o = r.render.bind(r); window.__scWrap = true; r.render = (s, c) => { const V = window.__scAt; if (V && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } const p = __lulu3d.ctx.secrets.debug.PL.cur.p; window.__scAt = [p.x + p.nx * 18 + p.ux * 7, 5.5, p.z + p.nz * 18 + p.uz * 7, p.x - p.nx * 2, 2.2, p.z - p.nz * 2]; return true; })()`);
     await t.frames(10); await t.shot("secrets-jfk-shed"); await t.L(`(window.__scAt = null, true)`);
+    // her back to its side wall, her camera turned toward it: the lens stays out here with her (the wall is a row of small circles: it went in, one grey board)
+    const lens = await g(`(() => { const C = ${D}.PL.cur, p = C.p, L = c => [(c.x - p.x) * p.ux + (c.z - p.z) * p.uz, (c.x - p.x) * p.nx + (c.z - p.z) * p.nz], w = Math.max(...C.cols.out.map(c => L(c)[0])), F = ctx.foot.debug.F; window.__shed = { w, L }; F.pos.set(p.x + p.ux * (w + 2) - p.nx * 5, 0.05, p.z + p.uz * (w + 2) - p.nz * 5); F.vel.set(0, 0, 0); ctx.foot.obj.position.copy(F.pos); ctx.cam.free.yaw = Math.atan2(p.ux, p.uz); ctx.cam.snap(); return w; })()`);
+    await t.frames(30); const cl = await g(`window.__shed.L(ctx.camera.position).map(v => +v.toFixed(1))`); t.check("the lens stays outside the shed's side wall", !(Math.abs(cl[0]) < lens - 0.2 && cl[1] < 0 && cl[1] > -11), JSON.stringify([lens, cl]));
     // found: the lunch bag → the hatch (another night) → the big find
     await g(`ctx.secrets.debug.found("vault", 2)`);
     t.check("the lunch bag: on to the hatch", (await g(`ctx.secrets.trails().vault.step`)) === 3);

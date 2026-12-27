@@ -50,6 +50,9 @@ function friendHere(uid) {
     const pt = P(), p = uid && pt.peer(uid);
     return p && uid !== me() && pt.members().includes(uid) && pt.fresh(p, 6000) && p.x && p.x.z === zone() && zone() ? p : null;
 }
+/** Her line is gone for a moment, and she's still in the group (it waits ~20 s for anybody). A watch goes on meanwhile: a blink of the line had ended it, her time at
+ *  the post and her cut with it. */
+function blinking(uid) { const pt = P(), p = uid && pt && pt.peer(uid); return !!p && pt.members().includes(uid) && (p.left || !pt.fresh(p, 6000)); }
 /** Where a friend is on my screen: { x, z, foot, obj } | null. */
 function friendAt(uid) {
     const rc = P().remoteCar ? P().remoteCar(uid) : null;
@@ -132,6 +135,7 @@ function watchTick(dt) {
     if (!w) return;
     const uid = w.uid, p = friendHere(uid), at = p ? friendAt(uid) : null, tr = trouble(uid);
     const custody = ctx.law && ctx.law.crew && ctx.law.crew.inCustody ? ctx.law.crew.inCustody() : false;
+    if (party() && !p && !custody && blinking(uid) && ctx.time - w.t0 <= LOOK.maxSec) { W.farT = 0; return; }
     if (!party() || !p || custody || (tr && tr.custody) || ctx.time - w.t0 > LOOK.maxSec) { stop(!p ? "gone" : custody || (tr && tr.custody) ? "custody" : "time"); return; }
     const far = !at || dist(at, myPos()) > LOOK.r;
     W.farT = far ? W.farT + dt : 0;
@@ -180,7 +184,7 @@ function crookTick() {
     if (!k) W.seenBy.clear();
     // (at her post since when — on MY screen: the cut needs postSec of it)
     if (k && !W.since.has(k)) W.since.set(k, ctx.time);
-    for (const u of [...W.since.keys()]) if (u !== k) W.since.delete(u);
+    for (const u of [...W.since.keys()]) if (u !== k && !blinking(u)) W.since.delete(u);
     cutTick();
     // her chase began with a lookout by her: ask for the partnership from this side too
     const c = chasedMe();
@@ -278,7 +282,8 @@ on("boot", registerCharge);
 hook("hud", dt => {
     try {
         if (ctx.state !== "playing" && ctx.state !== "footRun") { if (W.spot) { W.spot(); W.spot = null; } return; }
-        if (!party()) { if (W.watch) stop("party"); if (W.spot) { W.spot(); W.spot = null; } return; }
+        if (!party()) { for (const h of W.held.values()) if (!h.done) { h.done = true; giveBack(h, h.n, "party"); } W.held.clear();      // (the group's over with her cut still held: it's hers)
+            if (W.watch) stop("party"); if (W.spot) { W.spot(); W.spot = null; } return; }
         registerCharge();
         offerTick();
         watchTick(Math.max(0, Math.min(0.25, dt || 0)));

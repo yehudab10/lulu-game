@@ -160,7 +160,7 @@ function postersTick() {
         const face = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.56), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
         face.position.set(0, 0.95, 0.12); face.rotation.x = -0.22; b.add(face);
         const back = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.6, 0.02), POST_MAT); back.position.set(0, 0.95, 0.1); back.rotation.x = -0.22; b.add(back);
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.03, 0.4), POST_MAT); leg.position.set(0, 0.62, 0); leg.rotation.x = 1.2; b.add(leg);
+        for (const s of [-0.32, 0.32]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.86, 0.04), POST_MAT); leg.position.set(s, 0.43, 0.12); b.add(leg); }      // (two stakes in the ground: the board hung in the air on a brace that ended at her knees)
         g.add(b);
     };
     let u = -7.5;

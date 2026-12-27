@@ -79,14 +79,19 @@ body.tv #dialog .name { left: 120px; font-size: 18px; top: -15px; }
 #dialog .text { flex: none; overflow: hidden; }
 #dialog .text.dl-step { font-size: 16px; line-height: 1.28; }
 #dialog .box.dl-ask .text { min-height: 0; }
-#dialog .text.dl-step2 { overflow-y: auto; max-height: 5.2em; }
+#dialog .text.dl-step2 { overflow-y: auto; max-height: 5.2em; scrollbar-width: none; } #dialog .text.dl-step2::-webkit-scrollbar { display: none; }
+#dialog .text.dl-up { -webkit-mask-image: linear-gradient(transparent, #000 20px); mask-image: linear-gradient(transparent, #000 20px); }
 #dialog .text .ie .ic, #dialog .name .ie .ic { width: 1.2em; height: 1.2em; }
 #dialog .dl-vh, #dialog .opt .vh { position: absolute !important; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; font-size: 1px;
   line-height: 1px; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
 #dialog .opts { flex: 0 1 auto; min-height: 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 4px 5px 6px; margin-left: -5px; margin-right: -5px; }
 #dialog .opts::-webkit-scrollbar { display: none; }
 #dialog .opts.dl-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
-#dialog .opt { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
+/* (a list that has to scroll: the way out stays at its foot, the rest scrolls behind it. "Not now" was under the fold of a phone with five offers above it) */
+#dialog .opts.dl-pinned { -webkit-mask-image: none; mask-image: none; }
+#dialog .opts.dl-pinned .opt.dl-pin { position: sticky; bottom: 0; top: 0; z-index: 2; box-shadow: 0 3px 0 rgba(0,0,0,.15), 0 0 0 5px #FFF8EE, 0 9px 0 5px #FFF8EE, 0 -9px 8px 4px #FFF8EE; }
+#dialog .opts.dl-pinned .opt.dl-pin.focus { box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--pink), 0 9px 0 5px #FFF8EE, 0 -9px 8px 5px #FFF8EE; }
+#dialog .opt { position: relative; display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
 #dialog .opt .dl-l { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 #dialog .opt .dl-l > span:first-child { overflow-wrap: anywhere; }
 #dialog .opt small { display: block; font-size: .78em; font-weight: 600; opacity: .72; margin-top: 1px; }
@@ -132,9 +137,20 @@ body.tv #dialog .opt { min-height: 60px; }
 #dialog .opt:nth-child(4) { animation-delay: .045s; } #dialog .opt:nth-child(n+5) { animation-delay: .05s; }
 @keyframes dlgOpt { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes dlgPoint { from { transform: translateX(0); } to { transform: translateX(3px); } }
+/* TV mode: a long line steps down there too (the TV size outranked it), and on a phone (somebody pressed TV mode) the box keeps the phone's sizes: a long
+   question filled it to the brim, the answers lay under it with no height at all, and there was no way out */
+body.tv #dialog .text.dl-step { font-size: 24px; } body.tv #dialog .text.dl-step2 { font-size: 22px; }
+@media (max-height: 540px), (max-width: 600px) {
+  body.tv #dialog { width: calc(100% - 2 * max(14px, env(safe-area-inset-left), env(safe-area-inset-right))); bottom: max(8px, env(safe-area-inset-bottom)); }
+  body.tv #dialog .text { font-size: 17px; } body.tv #dialog .text.dl-step { font-size: 15px; } body.tv #dialog .text.dl-step2 { font-size: 14.5px; }
+  body.tv #dialog .who { width: 48px; height: 48px; font-size: 30px; } body.tv #dialog .name { left: 68px; top: -10px; font-size: 12px; }
+  body.tv #dialog .opt { font-size: 16px; min-height: 44px; }
+}
+/* (whatever the sizes: there is always an answer to press — the question gives way and scrolls) */
+#dialog .box.dl-ask .text.dl-step2 { flex: 0 1 auto; min-height: 2.6em; } #dialog .box.dl-ask .opts { min-height: 58px; }
 /* wide screens (a sideways phone, a tablet, a TV): the choices side by side */
 @media (orientation: landscape) {
-  #dialog .opts.dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  #dialog .opts.dl-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 8px 10px; }
   #dialog .opts.dl-grid.dl-odd > .opt:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
 }
 /* a sideways phone: ≤ 45 % of the height, the question on one line */
@@ -286,7 +302,7 @@ function open(name, text, opts = {}) {
     $name.innerHTML = drawEmoji(ESC(name || ""));
     $name.style.color = col;
     $text.textContent = "";
-    $text.classList.remove("dl-step", "dl-step2");
+    $text.classList.remove("dl-step", "dl-step2", "dl-up");
     $opts.innerHTML = "";
     $opts.className = "opts";
     el.querySelector(".box").classList.remove("dl-ask", "dl-cue");
@@ -339,17 +355,32 @@ function supersede() {
     const r = cur.resolve;
     cur = null;
     S.superseded++;
-    try { if (r) r(-1); } catch (e) { console.error("[dialog] superseded", e); }
+    cutOff(r);
 }
+/** Whoever is cut off is told "closed" — and so is every line he goes on with in the same breath: a story that didn't look at the answer opened its next line
+ *  over the one that had cut it off (a cop's, in the middle of an arrest), and that one was the one lost. (From the next microtask, not at once: two calls in a row are one speaker.) */
+let hushed = 0;
+const MC = new MessageChannel(); MC.port1.onmessage = () => { hushed = 0; };      // (the end of this very task: a timer would last till the next frame and swallow a line somebody else has by then)
+function cutOff(r) {
+    if (!r) return;
+    queueMicrotask(() => { hushed = 60; }); MC.port2.postMessage(0);
+    try { r(-1); } catch (e) { console.error("[dialog] superseded", e); }
+}
+const hush = () => hushed > 0 && hushed-- > 0;
 export const S = { superseded: 0 };
 
+/** On the title screen nobody is there to talk: a street story whose line was just closed opened its next one there, and it went on into the next run.
+ *  It's told "closed" (-1) like the first, a moment later (never at once: a loop that asks again would spin). */
+const nobody = () => new Promise(r => setTimeout(() => r(-1), 60));
 /** Show one line; resolves when the player advances. */
 export function say(name, text, opts = {}) {
+    if (ctx.state === "title") return nobody();
+    if (hush()) return Promise.resolve(-1);
     supersede();
     return new Promise(resolve => {
         open(name, text, opts);
         const p = staged(name, text, opts);
-        cur = { resolve, options: null, focus: 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, auto: opts.auto || 0, t: 0 };
+        cur = { resolve, st: ctx.state, options: null, focus: 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, auto: opts.auto || 0, t: 0 };
         fitText();
         $more.innerHTML = glyphFn("confirm");
     });
@@ -357,11 +388,13 @@ export function say(name, text, opts = {}) {
 
 /** Ask a question; resolves with the chosen option index. */
 export function choose(name, text, options, opts = {}) {
+    if (ctx.state === "title") return nobody();
+    if (hush()) return Promise.resolve(-1);
     supersede();
     return new Promise(resolve => {
         open(name, text, opts);
         const p = staged(name, text, opts);
-        cur = { resolve, options, focus: opts.focus || 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, t: 0 };
+        cur = { resolve, st: ctx.state, options, focus: opts.focus || 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, t: 0 };
         el.querySelector(".box").classList.add("dl-ask");
         // (sideways: two columns — 2×2 for four, 2 + 1 for three; a long list scrolls under a fade)
         $opts.classList.toggle("dl-grid", options.length >= 3);
@@ -375,7 +408,8 @@ export function choose(name, text, options, opts = {}) {
             b.dataset.label = String(o).replace(/<[^>]*>/g, "");
             b.innerHTML = optionHtml(o);
             b.style.visibility = "hidden";
-            b.addEventListener("click", ev => { ev.stopPropagation(); pickOption(i); });
+            // (a finger that hurries the words along, or taps twice: the choices come up under it at that moment. It isn't an answer yet)
+            b.addEventListener("click", ev => { ev.stopPropagation(); if (ev.isTrusted && ev.pointerType !== "mouse" && cur && cur.up != null && performance.now() - cur.up < 300) return; pickOption(i); });
             b.addEventListener("pointerenter", () => setFocus(i, false));
             $opts.appendChild(b);
         });
@@ -415,14 +449,16 @@ export function closeDialog() { const r = cur && cur.resolve; close(); if (r) r(
 // ⌂ Title / ↺ Restart / a new run while a line or a question is still up (paused mid-question — ☰, ❚❚ or another app —
 // then a pause-menu exit): it doesn't come along — it answered the title's ✕ itself, a dead end (ci/sweep-logic2).
 // (runStart at the top: before any feature's own runStart opens a line for the new run)
-hook("runStart", () => { if (cur || ctx.dialogOpen) closeDialog(); }, 1000);
+hook("runStart", () => { const r = cur && cur.resolve; if (cur || ctx.dialogOpen) close(); cutOff(r); }, 1000);      // (…nor whoever she was talking to: he went on with his next line on her own porch, a price on it)
 on("state", ({ to }) => { if (to === "title" && (cur || ctx.dialogOpen)) closeDialog(); });
+// (arrested, or off to the ER, in the middle of somebody's story: he's done talking. A line the arrest itself has already opened stays)
+on("state", ({ to }) => { if (/^(lawArrest|lawBust|cameosER|cameosAmbulance)$/.test(to) && cur && cur.st !== to) { const r = cur.resolve; close(); cutOff(r); } });
 
 /** At most two lines of text per box: a longer line steps the type down a notch, and if that still won't fit it scrolls
  *  inside the text (the box's height cap holds — the scene is never covered). Measured once per line on the whole text. */
 function fitText() {
     if (!cur) return;
-    $text.classList.remove("dl-step", "dl-step2");
+    $text.classList.remove("dl-step", "dl-step2", "dl-up");
     const keep = $text.innerHTML;
     $text.innerHTML = lineHtml(cur.segs, cur.full.length);
     const lines = () => { const lh = parseFloat(getComputedStyle($text).lineHeight) || 24; return $text.scrollHeight / lh; };
@@ -436,12 +472,13 @@ function fitText() {
 /** The box's height cap (≤ 45 % of a wide screen, ≤ 40 % of a tall one, the name plate included): a long list of choices
  *  scrolls inside the box instead. Measured while the choices are still invisible (no jump when they slide in). */
 function optsContentH() {
+    if ($opts.classList.contains("dl-pinned")) return $opts.scrollHeight;          // (the last one may be the pinned one: its offset is where it's held)
     const last = $opts.lastElementChild;
     return last ? last.offsetTop + last.offsetHeight - $opts.offsetTop + (parseFloat(getComputedStyle($opts).paddingBottom) || 0) : 0;
 }
 function capOpts() {
     if (!cur || !cur.options) return;
-    $opts.style.maxHeight = ""; $opts.style.flexShrink = ""; el.style.maxHeight = "";
+    $opts.style.maxHeight = ""; $opts.style.flexShrink = ""; el.style.maxHeight = ""; $opts.classList.remove("dl-pinned");
     const keep = $text.innerHTML;
     if (cur.typing) $text.innerHTML = lineHtml(cur.segs, cur.full.length);       // (measure with the whole line in)
     const H = window.innerHeight || 1, W = window.innerWidth || 1;
@@ -463,10 +500,15 @@ function capOpts() {
     // (a list only a few pixels too tall — the last row clipped by 3 px with no "more" cue reads as cut: the box takes
     //  those pixels instead; ci/cardui2)
     const extra = $opts.scrollHeight - $opts.clientHeight;
-    if (extra > 0 && extra <= 12) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
+    // (and up to four answers are all there to see, when a seventh of the screen more is enough: the King Dovid's "Maybe later" was under the fold)
+    if (extra > 0 && extra <= ($opts.children.length <= 4 ? Math.max(12, H * 0.15) : 12)) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
+    // (still too long: the way out is held at the foot, when there's room for an answer and a peek of the next over it; one column only)
+    const out = cancelIndex(cur.options), pin = $opts.children[out], h0 = pin ? pin.offsetHeight : 0, far = pin && pin.offsetTop - $opts.offsetTop + h0 > $opts.clientHeight - 4 && H > W && $opts.clientHeight > h0 * 2.6;
+    [...$opts.children].forEach(b => b.classList.toggle("dl-pin", b === pin)); $opts.classList.toggle("dl-pinned", !!far);
     moreFade();
 }
-window.addEventListener("resize", () => { if (cur && cur.options) { capOpts(); setFocus(cur.focus, false); } });
+// (the phone turned while a question is up: measured again for the new width, and its END in view — half of it was hidden, with nothing to say so)
+window.addEventListener("resize", () => { if (!cur) return; fitText(); if (cur.options) { capOpts(); setFocus(cur.focus, false); } textEnd(); });
 // (the box's own size can change after the cap was measured — the speaker's face arrives, the line steps its type down:
 //  measure again on the next frame; ci/cardui2)
 if (typeof ResizeObserver !== "undefined") {
@@ -474,6 +516,11 @@ if (typeof ResizeObserver !== "undefined") {
     new ResizeObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const h = el.querySelector(".box").offsetHeight;
         if (cur && cur.options && !cur.typing && Math.abs(h - lastH) > 1) { lastH = h; capOpts(); } }); }).observe(el.querySelector(".box"));
 }
+/** A line longer than its room (dl-step2): the END stays in view, as it's typed and after — that's where the question is — and what went up is faded,
+ *  a finger can pull it back down. (It used to stop at the fourth line: she was asked something nobody could read.) */
+function textEnd() { if ($text.classList.contains("dl-step2")) { $text.scrollTop = $text.scrollHeight; textFade(); } }
+function textFade() { $text.classList.toggle("dl-up", $text.classList.contains("dl-step2") && $text.scrollTop > 3); }
+$text.addEventListener("scroll", textFade, { passive: true });
 /** The "more below" fade on a scrolling list of choices (gone once she's scrolled to the end). */
 function moreFade() {
     const h = optsContentH(), more = h > $opts.clientHeight + 6 && $opts.scrollTop + $opts.clientHeight < h - 6;
@@ -488,10 +535,12 @@ function setFocus(i, sound = true) {
     [...$opts.children].forEach((b, k) => b.classList.toggle("focus", k === cur.focus));
     // (a long list: the focused choice scrolls into the box — a pad / keyboard player never picks blind)
     const fb = $opts.children[cur.focus];
-    if (fb && optsContentH() > $opts.clientHeight + 2) {
-        const top = fb.offsetTop - $opts.offsetTop, bot = top + fb.offsetHeight;
+    const held = $opts.classList.contains("dl-pinned") ? $opts.querySelector(".dl-pin") : null;
+    if (fb && fb !== held && optsContentH() > $opts.clientHeight + 2) {
+        const room = held ? held.offsetHeight + 8 : 0, past = held && cur.focus > [...$opts.children].indexOf(held);          // (an answer listed after the way out: that one is held over it then)
+        const top = fb.offsetTop - $opts.offsetTop - (past ? room : 0), bot = fb.offsetTop - $opts.offsetTop + fb.offsetHeight + (past ? 0 : room);
         if (top < $opts.scrollTop) $opts.scrollTop = top - 4;
-        else if (bot > $opts.scrollTop + $opts.clientHeight - 20) $opts.scrollTop = bot - $opts.clientHeight + 24;
+        else if (bot > $opts.scrollTop + $opts.clientHeight - 20) $opts.scrollTop = Math.min(top - 4, bot - $opts.clientHeight + 24);          // (never past its own first line)
         moreFade();
     }
     if (sound) sfxMove();
@@ -503,11 +552,13 @@ function finishTyping() {
     $text.innerHTML = lineHtml(cur.segs, cur.full.length);
     if (cur.sing) mannerClass($text, { manner: "sing" });        // (the little drawn notes, once the line is all there)
     if (cur.options) {
+        cur.up = performance.now();
         [...$opts.children].forEach(b => { b.style.visibility = "visible"; });
         ui("toast");                                 // (the choices arriving)
         capOpts();
         setFocus(cur.focus, false);
     }
+    textEnd();
 }
 
 function pickOption(i) {
@@ -539,12 +590,13 @@ export function dialogUpdate(dt, P) {
     if (cur.typing) {
         cur.shown = Math.min(cur.full.length, cur.shown + dt * 55);
         const n = Math.floor(cur.shown);
-        if (n !== cur.drawn) { cur.drawn = n; $text.innerHTML = lineHtml(cur.segs, n); }
+        if (n !== cur.drawn) { cur.drawn = n; $text.innerHTML = lineHtml(cur.segs, n); textEnd(); }
         if (cur.shown >= cur.full.length) { finishTyping(); if (cur && cur.options) cur.fresh = cur.t; }
     }
     if (cur.options && !cur.typing) {
-        if (P.up || P.navLeft) setFocus(cur.focus - 1);
-        else if (P.down || P.navRight) setFocus(cur.focus + 1);
+        // (a stick still pushed from walking up to somebody doesn't run through the answers: it counts from her first new push; and never in the frame of her ✕)
+        const nav = P.up || P.navLeft ? -1 : P.down || P.navRight ? 1 : 0;
+        if (nav && !(P.navHeld && (!cur.steered || P.confirm || P.interact || P.start))) { cur.steered = true; setFocus(cur.focus + nav); }
     }
     if (P.pause) return;            // (☰ / Options / Esc pause the game — app.js — never answer the question)
     if (P.confirm || P.interact || P.start) advance();
@@ -554,7 +606,10 @@ export function dialogUpdate(dt, P) {
 /** ○ / B on a question = its "never mind" answer, when it has one (the last option that reads like one) — a controller
  *  player's back button does what it says instead of nothing. A question with no such answer still waits for a pick. */
 const CANCEL = /^[^\p{L}]*(not now|not today|never ?mind|maybe later|no,? thanks|just looking|stay a bit|leave it|cancel|nah\b|no$|back$)/iu;
+/** …and the soft ways out ("Just saying hi", "Not yet", "Later", "Nothing"): only as the LAST answer, where they are the way out — B did nothing there. */
+const SOFT = /^[^\p{L}]*(just (saying hi|saying hello|chatting|chat|look|listening|talking|browsing|passing|visiting|resting|sit)\b|not (yet|tonight|for me|this time|really)\b|later\b|nothing\b|no,? thank you|let me think|(good)?bye\b|see you\b|(stand|get) up$|step (back|away|down)$|walk (away|on|off|out)$|go (back|home)$|(leave|done|enough|stop|that's all|that's it)[.!]?$)/iu;
 function cancelIndex(options) {
-    for (let i = options.length - 1; i >= 0; i--) { const o = String(options[i]).replace(/<[^>]*>/g, "").trim(); if (/^(✖|‹|❌)/u.test(o) || CANCEL.test(o)) return i; }
-    return -1;
+    const word = i => String(options[i]).replace(/<[^>]*>/g, "").trim();
+    for (let i = options.length - 1; i >= 0; i--) { const o = word(i); if (/^(✖|‹|❌)/u.test(o) || CANCEL.test(o)) return i; }
+    const last = options.length - 1; return last > 0 && SOFT.test(word(last)) ? last : -1;
 }

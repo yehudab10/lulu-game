@@ -107,7 +107,7 @@ css(ID, `
 .heist-chip.on { display: flex; }
 .heist-chip b { background: rgba(33,18,46,.84); color: #FFE082; border-radius: 999px; padding: 5px 16px; font-weight: 700; font-size: 15px;
   letter-spacing: .03em; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.22); border: 2px solid var(--hacc, #FF4081); }
-.heist-chip small { background: rgba(255,248,238,.9); color: var(--ink, #2b1b2e); border-radius: 999px; padding: 2px 12px; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.heist-chip small { background: rgba(255,248,238,.9); color: var(--ink, #2b1b2e); border-radius: 12px; padding: 2px 12px; font-weight: 600; font-size: 12px; white-space: normal; width: max-content; max-width: min(84vw, 560px); text-align: center; line-height: 1.25; }
 .heist-chip .heist-meter { width: 150px; height: 7px; border-radius: 99px; background: rgba(255,255,255,.25); overflow: hidden; }
 .heist-chip .heist-meter i { display: block; height: 100%; background: linear-gradient(90deg, #FFD740, #FF4081); }
 @media (max-width: 560px) { .heist-chip b { font-size: 12px; padding: 4px 10px; } .heist-chip small { font-size: 10px; } }

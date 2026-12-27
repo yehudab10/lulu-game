@@ -13,6 +13,7 @@
 // `gate("<room>Door")` before the elevator. A home: open on Shabbos; friends only (features/together: `def.privateHome`).
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { input } from "../../input.js";
 import { defineInterior } from "../interiors/engine.js";
 import { drawLines, tone } from "../interiors/fx.js";
 import { kit, shell, sign, redraw } from "./kit.js";
@@ -154,7 +155,7 @@ function buildResidence(rt, key) {
     S.group("dining");
     const T = A.table, n = Math.max(2, L.seats | 0), per = Math.ceil(n / 2), tw = Math.max(0.9, per * 0.9);
     S.box(C.wood, T.x - tw / 2 - 0.3, T.x + tw / 2 + 0.3, 0.72, 0.78, T.z - 0.6, T.z + 0.6); S.box(C.wood, T.x - tw / 2, T.x + tw / 2, 0, 0.72, T.z - 0.08, T.z + 0.08);
-    for (let i = 0; i < per; i++) for (const sz2 of [-1, 1]) { const x = T.x - tw / 2 + 0.45 + i * 0.9, z = T.z + sz2 * 0.95; S.box(C.chair, x - 0.22, x + 0.22, 0.44, 0.5, z - 0.22, z + 0.22); S.box(C.chair, x - 0.22, x + 0.22, 0.5, 1.05, z + sz2 * 0.17, z + sz2 * 0.22); }
+    for (let i = 0; i < per; i++) for (const sz2 of [-1, 1]) { const x = T.x - tw / 2 + 0.45 + i * 0.9, z = T.z + sz2 * 0.95; S.box(C.chair, x - 0.22, x + 0.22, 0.44, 0.5, z - 0.22, z + 0.22); for (const a of [-0.18, 0.18]) for (const b of [-0.18, 0.18]) S.box(C.chair, x + a - 0.02, x + a + 0.02, 0, 0.44, z + b - 0.02, z + b + 0.02); S.box(C.chair, x - 0.22, x + 0.22, 0.5, 1.05, z + sz2 * 0.17, z + sz2 * 0.22); }
     S.col("dining", T.x - tw / 2 - 0.5, T.x + tw / 2 + 0.5, T.z - 1.2, T.z + 1.2);
     if (n >= 6) for (let i = 0; i < 3; i++) S.cyl("#c9a227", T.x - 1 + i, T.z, 0.04, 0.06, 0.78, 1.1, 6);
     // the piano: a grand (black or white), an upright against a wall, or a keyboard on a stand
@@ -163,6 +164,7 @@ function buildResidence(rt, key) {
     if (L.piano === "grand" || L.piano === "white") { const c = L.piano === "white" ? "#fafafa" : "#111111", k = L.piano === "white" ? "#212121" : "#fafafa"; S.box(c, pp.x - 1.2, pp.x + 1.0, 0.62, 0.95, pp.z - 1.0, pp.z + 0.6); S.box(c, pp.x - 1.1, pp.x + 0.9, 0, 0.62, pp.z - 0.3, pp.z - 0.15); S.box(k, pp.x - 1.1, pp.x + 0.9, 0.82, 0.9, pp.z - 1.15, pp.z - 0.98); S.box(c, pp.x - 1.2, pp.x + 1.0, 0.95, 1.6, pp.z + 0.5, pp.z + 0.6); S.col("piano", pp.x - 1.4, pp.x + 1.2, pp.z - 1.3, pp.z + 0.8); }
     else if (L.piano === "upright") { S.box("#3e2723", pp.x - 0.8, pp.x + 0.8, 0, 1.3, pp.z, pp.z + 0.6); S.box("#fafafa", pp.x - 0.75, pp.x + 0.75, 0.72, 0.78, pp.z - 0.25, pp.z); S.col("piano", pp.x - 0.9, pp.x + 0.9, pp.z - 0.3, pp.z + 0.7); }
     else if (L.piano === "keys") { S.box("#212121", pp.x - 0.6, pp.x + 0.6, 0.72, 0.8, pp.z - 0.18, pp.z + 0.18); S.box("#fafafa", pp.x - 0.55, pp.x + 0.55, 0.8, 0.82, pp.z - 0.15, pp.z + 0.05); for (const dx of [-0.45, 0.45]) S.box("#424242", pp.x + dx - 0.03, pp.x + dx + 0.03, 0, 0.72, pp.z - 0.03, pp.z + 0.03); S.col("piano", pp.x - 0.7, pp.x + 0.7, pp.z - 0.3, pp.z + 0.3); }
+    if (L.piano !== "keys") { const z = pp.z - (L.piano === "upright" ? 0.72 : 1.6), c = L.piano === "white" ? "#212121" : L.piano === "upright" ? "#3e2723" : "#111111"; S.box("#7a1f25", pp.x - 0.42, pp.x + 0.42, 0.4, 0.47, z - 0.17, z + 0.17); for (const dx of [-0.36, 0.36]) S.box(c, pp.x + dx - 0.03, pp.x + dx + 0.03, 0, 0.4, z - 0.14, z + 0.14); S.col("pianoBench", pp.x - 0.45, pp.x + 0.45, z - 0.2, z + 0.2); }
     // the fireplace on the left wall + the bar (or a kitchen island)
     S.group("fire");
     if (L.fire) { S.box("#cfc6bb", -W / 2 + 0.06, -W / 2 + 0.6, 0, 1.4, -0.2, 2.0); S.box("#2b2b2b", -W / 2 + 0.55, -W / 2 + 0.62, 0.25, 1.0, 0.2, 1.6); S.box("#cfc6bb", -W / 2 + 0.06, -W / 2 + 0.75, 1.4, 1.5, -0.3, 2.1); S.col("fire", -W / 2, -W / 2 + 0.8, -0.3, 2.1); }
@@ -222,15 +224,24 @@ function buildResidence(rt, key) {
     rt.hot({ id: "phView", x: A.view.x, z: A.view.z, r: 1.4, label: L.view === "shaft" ? "🪟 Look at the view (of a wall)" : "🌆 Look at the view", action: r2 => r2.say("", pickLine(key, "view"), { emoji: L.view === "shaft" ? "🪟" : "🌆", color: "#263238" }) });
     if (rt.data.scope) rt.hot({ id: "phScope", x: A.scope.x, z: A.scope.z, r: 1.1, label: "🔭 Look through the telescope", action: r2 => r2.say("", pickLine(key, "scope"), { emoji: "🔭", color: "#263238" }) });
     rt.hot({ id: "phSofa", x: sx + 0.6, z: sz, r: 1.3, label: () => (rt.luluPose && rt.luluPose.sit ? "🛋️ Stand up" : "🛋️ Sit on the sofa"), action: r2 => sit(r2, key) });
-    rt.hot({ id: "phPiano", x: pp.x, z: pp.z - (L.piano === "upright" ? 0.8 : 1.5), r: 1.2, label: "🎹 Play the piano", action: r2 => piano(r2, key) });
+    // (🎹 really played: features/piano)
+    const PX = ctx.piano && ctx.piano.add(rt, { id: "ph", kind: L.piano === "keys" ? "keys" : "piano", name: { keys: "The keyboard", white: "The white grand", grand: "The grand" }[L.piano] || "The piano", stand: L.piano === "keys", seat: { x: pp.x, z: pp.z - (L.piano === "upright" ? 0.72 : L.piano === "keys" ? 0.52 : 1.6), ry: 0 }, cols: ["piano", "pianoBench"] });
+    rt.hot({ id: "phPiano", x: pp.x, z: pp.z - (L.piano === "upright" ? 1.2 : L.piano === "keys" ? 0.8 : 2.1), r: 1.2, label: PX ? PX.label : "🎹 Play the piano", action: r2 => (PX ? PX.open() : piano(r2, key)) });
     runHooks(key, rt);
 }
 /** Sit on the sofa (a pose the room shares with friends: features/together draws it) / stand up. */
 function sit(rt, key) {
     const me = rt.lulu && rt.lulu.obj, A = LOOKS[key].at; if (!me) return;
-    if (rt.luluPose && rt.luluPose.sit) { rt.luluPose = null; me.position.y = 0; me.position.x = A.sofa.x + 1.2; return; }
-    me.position.set(A.sofa.x - (LOOKS[key].sofa === "L" ? 1.25 : 0.1), 0.12, A.sofa.z + (LOOKS[key].sofa === "L" ? 0.2 : 0)); me.rotation.y = Math.PI / 2; rt.luluPose = { sit: true };
+    if (rt.luluPose && rt.luluPose.sit) return stand(rt);
+    // (the sofa is solid: it pushed her off its own seat, in the walk-up onto nothing beside the loveseat. Solid again when she gets up. Between two cushions)
+    const L = LOOKS[key].sofa === "L", d = rt.data, S = d.phSit = { x: A.sofa.x + (L ? -1.12 : 0.12), z: A.sofa.z + (L ? 0.5 : 0), x0: me.position.x, z0: me.position.z, cols: rt.cols.filter(c => /^(sofa[AB]|coffee)$/.test(c.id) && c.on) }; for (const c of S.cols) c.on = false;
+    me.position.set(S.x, 0, S.z); me.rotation.y = Math.PI / 2; rt.vel.set(0, 0, 0); rt.faceTo = null; rt.luluPose = { sit: true };
+    // (the stick and ○ get her up, as from every seat: pushed, she slid about the room sitting)
+    const hold = () => { if (rt.disposed || d.phSit !== S) return; if (!rt.luluPose || !rt.luluPose.sit) return stand(rt); const push = Math.hypot(input.moveX || 0, input.moveY || 0); if (push < 0.3) S.armed = true; if (S.armed && push > 0.5 || (input.pressed && input.pressed.back)) return stand(rt); me.position.x = S.x; me.position.z = S.z; rt.vel.set(0, 0, 0); rt.timers.push({ once: true, t: 0, gate: false, fn: hold }); }; hold();
     rt.say("", pickLine(key, "sofa"), { emoji: "🛋️", color: "#5d4037" });
+}
+function stand(rt) {
+    const S = rt.data.phSit, me = rt.lulu.obj; rt.luluPose = null; if (!S) return; rt.data.phSit = null; for (const c of S.cols) c.on = true; me.position.set(S.x0, 0, S.z0);
 }
 /** The piano: a little phrase (the room's own synth) + a line. */
 export const TUNES = [[523, 659, 784, 659, 523], [392, 440, 494, 523, 587, 523], [659, 587, 523, 494, 523]];

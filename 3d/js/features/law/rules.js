@@ -14,11 +14,11 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ── the shared 2D save ───────────────────────────────────────────────────
 export const S = {
-    get convictions() { return shared.get().convictions || 0; },
-    get offenses() { return shared.get().offenses || 0; },
-    get escapes() { return shared.get().escapes || 0; },
-    get wanted() { const w = shared.get().wanted; return Array.isArray(w) ? w : []; },
-    get lockup() { const l = shared.get().lockup; return l && typeof l === "object" ? l : null; },
+    get convictions() { return shared.peek().convictions || 0; },
+    get offenses() { return shared.peek().offenses || 0; },
+    get escapes() { return shared.peek().escapes || 0; },
+    get wanted() { const q = shared.peek().wanted; if (!Array.isArray(q) || !q.length) return []; return shared.get().wanted; },
+    get lockup() { if (!shared.peek().lockup) return null; const l = shared.get().lockup; return l && typeof l === "object" ? l : null; },
     get avigailRel() {
         if (ctx.avigail && ctx.avigail.rel) { try { return ctx.avigail.rel(); } catch (e) { /* fall back to the save */ } }
         const r = shared.get().avigailRel; return typeof r === "number" ? r : 50;

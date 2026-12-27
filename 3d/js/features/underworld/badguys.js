@@ -17,11 +17,12 @@ import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import { TUNE, RAGER, GANG, COPBUST, COMM, GANG_PAINT, TAIL_PAINT } from "./data.js";
 import { UW, rand, pick, fill, clamp, need, models, person, seatIn, paintCar, luluTop, lulu, bubble, banner, toast, log, stat,
-    earn, removeCar, later, chasing, inTown } from "./common.js";
+    earn, removeCar, later, chasing, inTown, way } from "./common.js";
 import { rivalFor, rivalResult } from "./heat.js";
 
-const laneOf = d => (d > 3.5 ? 5.25 : 1.75);
-const other = d => (laneOf(d) > 3.5 ? 1.75 : 5.25);
+// (lanes on the side W: +1 up the lap · −1 the far carriageway — the car's own `dir`)
+const laneOf = (d, W = 1) => W * (d * W > 3.5 ? 5.25 : 1.75);
+const other = (d, W = 1) => W * (d * W > 3.5 ? 1.75 : 5.25);
 const tmpN = {};
 
 // ── spawning ─────────────────────────────────────────────────────────────
@@ -43,11 +44,11 @@ export async function spawnBadCar(kind, opts = {}) {
     const car = ctx.car;
     const rival = opts.rival || (kind === "tail" ? null : rivalFor(kind));
     const T = kind === "rager" ? TUNE.rager : TUNE.gang;
-    const lane = other(car.d);
+    const w = way(), lane = other(car.d, w);      // (the Fixer's tail follows her down the lap too)
     const E = { kind, rival, phase: "approach", t: 0, pt: 0, said: {}, car: null, person: null, undo: null, lane,
         life: kind === "rager" ? T.life : opts.tail || rand(T.tail[0], T.tail[1]), outT: 0, copSee: 0, bumps: 0, nextBump: rand(...TUNE.rager.bumpEvery),
         chatT: rand(4, 7), result: "", job: opts.job || null, paint: null };
-    const c = ctx.traffic.add(carKind, car.s - (opts.behind ?? T.startBehind), lane, 1, Math.max(car.speed, 12) + 6, {
+    const c = ctx.traffic.add(carKind, car.s - w * (opts.behind ?? T.startBehind), lane, w, Math.max(car.speed, 12) + 6, {
         ai: (dt, cc) => drive(E, dt, cc), keep: true, noNearMiss: true, data: { underworld: kind, local: true },
         onRemove: () => cleanup(E),
     });
@@ -91,47 +92,48 @@ function flash(E, on) {
 function drive(E, dt, c) {
     const car = ctx.car;
     E.t += dt; E.pt += dt;
-    const her = laneOf(car.d);
-    let wantS = car.s - 9, wantD = her, top = luluTop() * (E.kind === "rager" ? TUNE.rager.top : TUNE.gang.top), brake = false, hard = false;
+    const W = c.dir, herS = W * car.s;      // (all the distances below run along HER way; W * c.s is written back at the end of each)
+    const her = laneOf(car.d, W);
+    let wantS = herS - 9, wantD = her, top = luluTop() * (E.kind === "rager" ? TUNE.rager.top : TUNE.gang.top), brake = false, hard = false;
     switch (E.phase) {
         case "approach":
-            wantS = car.s - (E.kind === "rager" ? 9 : TUNE.gang.gap);
+            wantS = herS - (E.kind === "rager" ? 9 : TUNE.gang.gap);
             // slot in behind her once there's room (≥ 14 m back) and then FINISH the lane change: steering back out
             // at 14 m left him sitting in the other lane, 9 m back, until he gave up (a race he usually won by luck)
-            if (c.s < car.s - 14) E.merge = true;
-            else if (c.s > car.s - 5 && Math.abs(c.d - her) > 1.2) E.merge = false;     // (alongside / ahead: not yet)
+            if (W * c.s < herS - 14) E.merge = true;
+            else if (W * c.s > herS - 5 && Math.abs(c.d - her) > 1.2) E.merge = false;     // (alongside / ahead: not yet)
             wantD = E.merge ? her : E.lane;
-            if (!E.merge) wantS = car.s - 18;                                           // …drop back first
-            if (Math.abs(c.s - wantS) < 4 && Math.abs(c.d - her) < 0.6) go(E, E.kind === "rager" ? "tailgate" : "tail");
+            if (!E.merge) wantS = herS - 18;                                           // …drop back first
+            if (Math.abs(W * c.s - wantS) < 4 && Math.abs(c.d - her) < 0.6) go(E, E.kind === "rager" ? "tailgate" : "tail");
             else if (E.pt > 30) go(E, "leave");
             break;
         // 😡
         case "tailgate":
-            wantS = car.s - 8;
+            wantS = herS - 8;
             flash(E, true);
             if (!E.said.tg) { E.said.tg = true; say(E, E.rival && !E.rival.fresh && !E.said.again ? pick(RAGER.again) : pick(RAGER.honk)); E.said.again = true; honk(E); later(1.6, () => lulu(pick(RAGER.lulu))); }
             if (E.pt > 4.5) { flash(E, false); go(E, "alongside"); }
             break;
         case "alongside":
-            wantD = other(car.d); wantS = car.s - 0.3;
-            if (Math.abs(c.s - car.s) < 2.2 && Math.abs(c.d - wantD) < 0.5) E.side = (E.side || 0) + dt; else E.side = 0;
+            wantD = other(car.d, W); wantS = herS - 0.3;
+            if (Math.abs(W * c.s - herS) < 2.2 && Math.abs(c.d - wantD) < 0.5) E.side = (E.side || 0) + dt; else E.side = 0;
             if (E.side > 0.45) { go(E, "bump"); E.bumped = false; say(E, pick(RAGER.bump)); }
             else if (E.pt > 9) go(E, "tailgate");
             break;
         case "bump":
-            wantS = car.s; wantD = car.d; hard = true;
+            wantS = herS; wantD = car.d; hard = true;
             if (E.bumped || E.pt > 1.1) {
                 if (E.bumped) onBump(E);
                 go(E, "recover");
             }
             break;
         case "recover":
-            wantS = car.s - 6; wantD = other(car.d);
+            wantS = herS - 6; wantD = other(car.d, W);
             if (E.pt > 1.6) { E.nextBump = rand(...TUNE.rager.bumpEvery); go(E, E.t > E.life ? "giveup" : "tailgate"); }
             break;
         // 😎
         case "tail":
-            wantS = car.s - TUNE.gang.gap;
+            wantS = herS - TUNE.gang.gap;
             E.chatT -= dt;
             if (E.chatT <= 0) {
                 E.chatT = rand(6, 9);
@@ -144,9 +146,9 @@ function drive(E, dt, c) {
                 if (E.sideT == null) E.sideT = rand(6, 8);
                 E.sideT -= dt;
                 if (E.sideT < 0) {
-                    wantD = other(car.d);
-                    if (Math.abs(c.d - wantD) < 0.8) wantS = car.s - 1.2;
-                    if (!E.said.side && Math.abs(c.s - car.s) < 4) { E.said.side = true; say(E, pick(GANG.side)); }
+                    wantD = other(car.d, W);
+                    if (Math.abs(c.d - wantD) < 0.8) wantS = herS - 1.2;
+                    if (!E.said.side && Math.abs(W * c.s - herS) < 4) { E.said.side = true; say(E, pick(GANG.side)); }
                     if (E.sideT < -4) { E.sideT = rand(8, 11); E.said.side = false; }
                 }
             }
@@ -155,41 +157,41 @@ function drive(E, dt, c) {
         // endings
         case "giveup":
             if (!E.said.gu) { E.said.gu = true; say(E, pick(E.kind === "rager" ? RAGER.giveUp : GANG.giveUp), E.kind === "rager" ? "angry" : "nice"); honk(E); end(E, "escaped", "giveup"); }
-            wantS = car.s + 400; wantD = other(car.d); top = 34;
-            if (c.s < car.s + 8) wantD = c.d;
+            wantS = herS + 400; wantD = other(car.d, W); top = 34;
+            if (W * c.s < herS + 8) wantD = c.d;
             break;
         case "pulled":        // pulled over by a cop / the Shomrim: onto the shoulder, stop
-            wantD = 8.6; c.dTarget = 8.6;
+            wantD = W * 8.6; c.dTarget = wantD;
             c.speed = Math.max(0, c.speed - 7 * dt);
-            c.d += Math.sign(8.6 - c.d) * Math.min(Math.abs(8.6 - c.d), 2.2 * dt);
-            c.s += c.speed * dt;
+            c.d += Math.sign(wantD - c.d) * Math.min(Math.abs(wantD - c.d), 2.2 * dt);
+            c.s += W * c.speed * dt;
             if (E.person) E.person.update(dt, { sit: true, talk: E.pt % 4 < 2 });
             return;
         case "fallback":      // she lost them: they ease off and drop back
             c.speed = Math.max(0, c.speed - 5 * dt);
-            c.s += c.speed * dt;
+            c.s += W * c.speed * dt;
             return;
         case "leave":
         default:
-            wantS = car.s + 400; wantD = other(car.d); top = 34;
-            if (c.s < car.s + 8) wantD = c.d;
+            wantS = herS + 400; wantD = other(car.d, W); top = 34;
+            if (W * c.s < herS + 8) wantD = c.d;
             break;
     }
     // escaping: she simply drove away from him
-    const gap = car.s - c.s;
+    const gap = way() === W ? herS - W * c.s : Math.abs(herS - W * c.s);      // (she turned round: any distance is a distance)
     const loseAt = E.kind === "rager" ? TUNE.rager.outrun : TUNE.gang.lose;
     const loseFor = E.kind === "rager" ? TUNE.rager.outrunFor : TUNE.gang.loseFor;
     if (!E.result && E.phase !== "approach" && gap > loseAt) { E.outT += dt; if (E.outT > loseFor) lost(E); } else E.outT = 0;
     // speed: chase the wanted slot (position control), capped at his top speed
     if (brake) c.speed = Math.max(0, c.speed - 9 * dt);
     else {
-        const err = wantS - c.s;
+        const err = wantS - W * c.s;
         const v = Math.max(0, car.speed) + clamp(err * 0.9, -10, 13);
         c.speed += clamp(v - c.speed, -11 * dt, 8 * dt);
     }
     // never drive INTO her from behind (bumps come from the side, on purpose)
     if (!hard && Math.abs(c.d - car.d) < 2.3) {
-        const g = c.s - car.s;
+        const g = W * c.s - herS;
         if (g < 0 && g > -6.5) c.speed = Math.min(c.speed, Math.max(0, car.speed - 1));
         if (g > 0 && g < 6.5) c.speed = Math.max(c.speed, car.speed + 0.5);
     }
@@ -197,7 +199,7 @@ function drive(E, dt, c) {
     c.dTarget = wantD;
     const ds = wantD - c.d;
     c.d += Math.sign(ds) * Math.min(Math.abs(ds), (hard ? 3.6 : 2.4) * dt);
-    c.s += c.speed * dt;
+    c.s += W * c.speed * dt;
     if (E.person) E.person.update(dt, { sit: true, talk: E.phase === "tailgate" || E.phase === "bump" || E.phase === "tail", point: E.phase === "alongside" });
 }
 function honk(E) {
@@ -266,7 +268,7 @@ export function badTick(dt, E) {
     if (E.shomrim) shomrimTick(dt, E);
     if (E.cop) copTick(dt, E);
     // gone: far enough away (or the pulled-over scene is well behind her)
-    const rel = c.s - ctx.car.s;
+    const rel = (c.s - ctx.car.s) * c.dir;
     if ((E.result && (rel > 320 || rel < -170)) || E.t > 240) removeCar(c);
 }
 
@@ -295,7 +297,7 @@ function copBust(E) {
     go(E, "pulled");
     flash(E, false);
     // our cruiser slides in behind him, lights going
-    const u = ctx.traffic.add("cop", c.s - 26, laneOf(c.d), 1, c.speed + 4, { keep: true, noNearMiss: true, data: { underworld: "cop", local: true },
+    const u = ctx.traffic.add("cop", c.s - c.dir * 26, laneOf(c.d, c.dir), c.dir, c.speed + 4, { keep: true, noNearMiss: true, data: { underworld: "cop", local: true },
         ai: (dt, cc) => responderAi(E.cop, dt, cc), onRemove: () => { if (E.cop) E.cop.car = null; } });
     u.onCrash = () => false;
     E.cop = { car: u, bar: ctx.law.lightBar ? ctx.law.lightBar(u.obj) : null, target: E, gap: 8, t: 0, said: false };
@@ -315,20 +317,21 @@ function copTick(dt, E) {
 }
 /** A responder (our cruiser / the Shomrim): catch up to `gap` m behind its target, then pull onto the shoulder with it. */
 function responderAi(K, dt, c) {
-    if (!K) { c.speed = Math.max(0, c.speed - 8 * dt); c.s += c.speed * dt; return; }
+    const W = c.dir;
+    if (!K) { c.speed = Math.max(0, c.speed - 8 * dt); c.s += W * c.speed * dt; return; }
     const T = K.target.car;
-    if (!T) { c.speed = Math.max(0, c.speed - 8 * dt); c.s += c.speed * dt; return; }
-    const wantS = T.s - K.gap;
+    if (!T) { c.speed = Math.max(0, c.speed - 8 * dt); c.s += W * c.speed * dt; return; }
+    const wantS = T.s * W - K.gap;
     const caught = K.target.phase === "pulled";
-    const err = wantS - c.s;
+    const err = wantS - W * c.s;
     const v = Math.max(0, T.speed) + clamp(err * 0.8, -12, K.fast ? 20 : 14);
     c.speed += clamp(v - c.speed, -12 * dt, (K.fast ? 10 : 7) * dt);
     c.speed = clamp(c.speed, 0, K.fast ? luluTop() * 1.25 : 40);
-    const wantD = caught && Math.abs(err) < 14 ? 8.6 : Math.abs(err) < 18 ? T.d : (laneOf(T.d) > 3.5 ? 1.75 : 5.25);
+    const wantD = caught && Math.abs(err) < 14 ? W * 8.6 : Math.abs(err) < 18 ? T.d : other(T.d, W);
     c.dTarget = wantD;
     c.d += Math.sign(wantD - c.d) * Math.min(Math.abs(wantD - c.d), 2.4 * dt);
-    c.s += c.speed * dt;
-    K.gapNow = T.s - c.s;
+    c.s += W * c.speed * dt;
+    K.gapNow = (T.s - c.s) * W;
 }
 
 // ── 🔦 the Shomrim (a call from the 📞 app) ──────────────────────────────
@@ -341,7 +344,7 @@ export async function callShomrim(E = UW.enc) {
     const useKind = spec && await need([spec.model]) ? kind : "cop";
     if (!E.car || E.result) { E.shomrim = null; return false; }
     const c = E.car;
-    const u = ctx.traffic.add(useKind, c.s - 90, other(c.d), 1, Math.max(c.speed, 15) + 10, { keep: true, noNearMiss: true, data: { underworld: "shomrim", local: true },
+    const u = ctx.traffic.add(useKind, c.s - c.dir * 90, other(c.d, c.dir), c.dir, Math.max(c.speed, 15) + 10, { keep: true, noNearMiss: true, data: { underworld: "shomrim", local: true },
         ai: (dt, cc) => responderAi(E.shomrim, dt, cc), onRemove: () => { if (E.shomrim) E.shomrim.car = null; } });
     u.onCrash = () => false;
     E.shomrim = { car: u, bar: ctx.law && ctx.law.lightBar ? ctx.law.lightBar(u.obj) : null, target: E, gap: 9, t: 0, fast: true, caught: false };

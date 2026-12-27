@@ -195,7 +195,7 @@ ctx.ilhotel = {
         reset() { ST.SAVE.stay = null; ST.SAVE.tips = {}; ST.SAVE.tka = 0; saveSoon(); } },
 };
 // (the TKA's suite: the King Dovid's doorman hears about it — features/connect)
-on("hotel:checkin", e => { if (e && e.suite) { ST.SAVE.tka = (ST.SAVE.tka | 0) + 1; saveSoon(); } });
+on("hotel:room", e => { if (e && e.suite) { ST.SAVE.tka = (ST.SAVE.tka | 0) + 1; saveSoon(); } });
 if (ctx.TEST) window.__ilhotel = ctx.ilhotel;
 
 // (the King Dovid's middle stands 1.7 m out of the row and takes no lens: she came out of the door and the picture was the inside of the wall)

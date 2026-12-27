@@ -29,7 +29,7 @@ import { J, RIDES, BIG_CAM, force, jackSpot, currentRide, canBail, bail, bailHin
 import { HEAT, spawnRoadblock, layStrip, puncture, repairTyres } from "./heat.js";
 import { PROPS, loadProps, smashNear, addLooseProp, debrisCount, geysersOn, restoreProp, keepSpray, propAt, jiggleProp } from "./props.js";
 import { PAINT, cost as paintCost, start as paintStart, garageAhead, nearestGarage, paintCar, restorePaint } from "./paint.js";
-import { CHOP, chopRequest, chopShopAhead } from "./chop.js";
+import { CHOP, chopRequest, chopShopAhead, spawnTarget } from "./chop.js";
 
 // a sports coupe joins the traffic (and the carjack menu)
 registerKind("streets_sports", { len: 4.3, halfW: 0.93, circles: [1.2, -1.2], r: 0.92, mass: 1.1, model: "streets_sports", paint: true });
@@ -107,6 +107,6 @@ ctx.streets = {
     chop: { request: chopRequest, get job() { return CHOP.job; } },
     /** Test knobs: { reaction: "fist"|"yell"|"chase"|"call", jack: true (spot without the gate), bail: true } */
     force,
-    debug: { bot, sim, play, J, HEAT, PROPS, PAINT, CHOP, loadProps, garageAhead, chopShopAhead, addLooseProp, PROP_KINDS, nearestCandidate, debrisCount, geysersOn, models },
+    debug: { bot, sim, play, J, HEAT, PROPS, PAINT, CHOP, spawnTarget, loadProps, garageAhead, chopShopAhead, addLooseProp, PROP_KINDS, nearestCandidate, debrisCount, geysersOn, models },
 
 };

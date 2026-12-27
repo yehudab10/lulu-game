@@ -31,14 +31,18 @@ css("openworld", `
 #owCount small { font-size: 16px; font-weight: 700; text-shadow: 0 2px 0 rgba(0,0,0,.6); max-width: 90vw; text-align: center; }
 body.tv #owChip { font-size: 22px; padding: 7px 20px; } body.tv #owBoard { font-size: 19px; min-width: 220px; } body.tv #owCount .n { font-size: 160px; }
 @media (max-width: 600px) { #owChip { font-size: 13px; padding: 4px 11px; max-width: 94vw; } #owBoard { font-size: 12px; min-width: 0; } #owBoard .r .n { max-width: 80px; } #owCount .n { font-size: 84px; } }
-@media (max-height: 430px) { #owBoard { display: none !important; } #owCount .n { font-size: 72px; } }
+@media (max-height: 430px) { #owBoard { display: none !important; } #owCount .n { font-size: 72px; } #owCount small { max-width: 62vw; } }
 /* the phone apps */
 .ow-head { display: flex; align-items: center; gap: 10px; }
 .ow-res .lp-row.me { box-shadow: inset 0 0 0 2px #E91E63; }
 .ow-res .rk { font-size: 20px; width: 30px; text-align: center; }
 .lp-row .lp-meta.ow-d { font-variant-numeric: tabular-nums; opacity: .75; }
 .lp-row[disabled] { opacity: .5; }
+.card.ow-spot .menu .btn { flex-direction: column; gap: 1px; } .card.ow-spot .menu .btn small { display: block; font-size: 12.5px; line-height: 1.2; }          /* (the game's name stood in a column a word wide beside its line) */
+@media (max-height: 460px) and (min-width: 601px) { .card.ow-spot { width: min(740px, 94vw); padding: 8px 16px; } .card.ow-spot h2 { font-size: 20px; margin: 0; } .card.ow-spot .pt-sub { margin: 0; font-size: 12px; } .card.ow-spot .ow-crew { margin: 2px 0 4px; }
+  .card.ow-spot .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; margin-top: 9px; } .card.ow-spot .menu .btn { width: 100%; margin: 0; font-size: 15px; padding: 6px 10px; } .card.ow-spot .menu .btn small { font-size: 11px; } .card.ow-spot #owSpotBack { grid-column: 1 / -1; bottom: -8px; } }
 .ow-spot .btn.ow-off { opacity: .55; filter: grayscale(.6); }
+.card.ow-spot #owSpotBack { position: sticky; bottom: -10px; z-index: 3; box-shadow: 0 4px 0 #D9D0CC, 0 26px 0 10px var(--cream, #FFF9F0), 0 -14px 14px 6px var(--cream, #FFF9F0); }      /* (nine rows on a phone: the way out stood far under the edge) */
 .ow-crew { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; margin: 4px 0 8px; font: 700 14px var(--font); }
 .ow-who { display: inline-flex; align-items: center; gap: 5px; } .ow-who i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .ow-who small { opacity: .7; font-weight: 600; }

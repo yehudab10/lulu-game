@@ -22,13 +22,15 @@ export const LINES = {
 };
 
 const OVER = ["There's no price for OVER! …I'm asking my supervisor.", "Eight is for THROUGH! What are you, a pigeon?"];
+let tick = 0;
 /** Each frame on the lap: the booth in front of her, the arms, the lights. `copies`: mouth.js' live copies. */
 export function tickToll(dt, copies, shutNow) {
-    const car = ctx.car;
+    const car = ctx.car; tick++;
     for (const c of copies.values()) for (const a of c.arms) {
         a.open += Math.sign(a.want - a.open) * Math.min(Math.abs(a.want - a.open), dt * 1.6);
         a.lift.rotation.x = -a.open * 1.45;
-        if (a.want > 0 && a.closeAt && performance.now() > a.closeAt && !a.broken) { a.want = 0; a.closeAt = 0; a.by = null; }
+        // (a lane she paid for stays open while she's still in it: a phone call at the booth and the arm came down on her, paid, and nobody asked again)
+        if (a.want > 0 && a.closeAt && performance.now() > a.closeAt && !a.broken && !(tick - a.held <= 2)) { a.want = 0; a.closeAt = 0; a.by = null; a.asked = false; c.lights[c.arms.indexOf(a)].material.color.set("#D32F2F"); }
     }
     if (!car || (ctx.town && ctx.town.active)) return;
     const at = mouthAt(car.s);
@@ -54,6 +56,7 @@ export function tickToll(dt, copies, shutNow) {
         emit("manhattan:toll", { id: at.id, how: "paid", price: TOLL.price });
         emit("stat", { id: "manhattanTolls", n: 1 });
     }
+    if (a.want === 1 && a.by !== "npc" && at.u < P.arms + 5) a.held = tick;
     // through: the arm drops behind her
     if (a.want === 1 && a.by !== "npc" && at.u > P.arms + 5 && !a.broken) { a.closeAt = performance.now() + 1200; a.asked = false; light.material.color.set("#D32F2F"); }
     // through a CLOSED arm, at speed: it snaps up and stays up

@@ -23,7 +23,7 @@ module.exports = {
     // (…a tap anywhere ends it; or walking off does: the stick is always under her thumb, and the scene listens to it beside "back"; or the scene's own file
     //  puts a "back" button on the screen: earn's is crewhand.js › crewOff. Pressed by a finger, both ways up: here, and Israel's in waysoutjlm / waysouttlv)
     const mine = /^(coneypark|works|broadway|exits|earn)[\\/]/, src = {}, file = m => (src[m.f] = src[m.f] || fs.readFileSync(path.join(F0, m.f), "utf8"));
-    const taps = m => /\btap: \(\) => true/.test(m.s) && /\bP\.interact\b/.test(m.s), button = m => mine.test(m.f) || /addTouchButton\(\{[^}]*action: "back"/.test(file(m));
+    const taps = m => (/\btap: \(\) => true/.test(m.s) || /\bget hand\(\)/.test(m.s) && /\bhandWord: "/.test(m.s)) && /\bP\.interact\b/.test(m.s), button = m => mine.test(m.f) || /addTouchButton\(\{[^}]*action: "back"/.test(file(m));
     const walks = m => { const or = /\bP\.back \|\| ([^{}]*?)\) *[&{]/.exec(m.s); return !!or && (/input\.moveX/.test(or[1]) || (/\bgo\b/.test(or[1]) && /\bgo = Math\.hypot\(input\.moveX/.test(m.s))); };
     const st = chunks("foot.script").filter(m => BACK.test(m.s) && !taps(m) && !walks(m) && !button(m)); t.check(`…and every street scene (its own button, or walking off, or a tap anywhere)`, !st.length, st.map(m => m.f + ":" + m.at).join(" "));
     // ── the button: there, in the picture, on top, both ways up ──
@@ -73,6 +73,8 @@ module.exports = {
       // the ✋ in a room is under the right thumb, as on the street; LEAVE has its own place beside it
       await g(`(() => { const r = ${R}, h = r.hots.find(h => h.id !== "door" && (!h.enabled || h.enabled(r))); r.lulu.obj.position.x = h.x; r.lulu.obj.position.z = h.z; return true; })()`); await touch(); await t.until(`(() => { const e = document.getElementById("tx_intTalk"); return e && e.offsetWidth > 0; })()`, "a ✋ in the room", 8000);
       for (const [n, w, h] of [["upright", 390, 844], ["sideways", 844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(8); const a = await at("tx_intTalk"), b = await at("tx_intLeave"); t.check(`${n}: ✋ on the right, clear of LEAVE and of the stick`, !!a && !!b && a.top && a.in && a.x > w * 0.7 && a.y > h * 0.7 && b.top && b.x > w * 0.55, JSON.stringify([a, b])); }
+      // in the middle of something (a mode) LEAVE stood there and did nothing: the way out is that thing's own button
+      await t.L(`(window.__md = false, ${R}.runMode({ up: "LEAVE IT", update: () => window.__md }), true)`); await t.frames(6); t.check("in a mode: its own way out, no dead LEAVE beside it", !!await at("tx_intUp") && !await at("tx_intLeave")); await t.L(`(window.__md = true)`); await t.frames(6); t.check("…and LEAVE again after it", !!await at("tx_intLeave"));
       // a ✋ that runs on by itself (a shift at a window, a class): LEAVE comes back while nobody is talking to her
       await g(`(${R}.use({ id: "long", x: 0, z: 0, action: () => new Promise(() => 0) }), true)`); await t.frames(4); t.check("a ✋ has just begun: no LEAVE yet", await g(`${R}.busy`) && !await at("tx_intLeave")); await t.page.waitForTimeout(1100);
       await press("a ✋ that goes on", "tx_intLeave", /LEAVE/, `__lulu3d.ctx.dialogOpen`); await t.click("/Leave/"); await t.until(`__lulu3d.state === "footRun"`, "outside", 30000);

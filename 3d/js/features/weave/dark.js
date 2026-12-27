@@ -4,7 +4,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { zi } from "../drlulu/clay.js";
-import { THEORY, LOCAL, FACE } from "./dark-data.js";
+import { THEORY, LOCAL, FACE, ASIDE } from "./dark-data.js";
 import { S, R, live, safe, saveSoon, note, letter } from "./state.js";
 
 const T = S.told;
@@ -18,6 +18,11 @@ const okRow = (r, e) => (r[0] === "bossnap:done" ? e.how !== "caught" : r[0] ===
 LOCAL.rows.forEach((r, i) => on(r[0], e => { if (!live() || !down() || T["l12" + i] || !okRow(r, e || {}) || S.later.some(x => x.id === "local")) return; R.later(S, "local", 0.5, String(i)); saveSoon(); }));
 /** (index.js › DUE) */
 export function local(v) { const r = LOCAL.rows[v | 0]; if (!r || T["l12" + (v | 0)] || !down()) return; T["l12" + (v | 0)] = 1; saveSoon(); letter(LOCAL.from, r[1], "🧽", "#00838F"); }
+// ── a word aside ── what she has done that they'd hear of: down in Tunkel's basement · an auction of a late lady's things · somebody sent off to a new life · a face at Dr. Lulu's
+const HEARD = { down, auction: () => !!T.auction, gone: () => safe(() => !!(ctx.vanish && ctx.vanish.on && ctx.vanish.done.length), false), face: () => safe(() => !!(ctx.drlulu && ctx.drlulu.on && ctx.drlulu.faces().length), false) };
+on("late:auction", () => { if (live() && !T.auction) { T.auction = 1; saveSoon(); } });
+/** One of the other stories comes up, once in a save: who = "swain" | "grubman" | "aide" → what they say about it, or "". */
+export function aside(who) { if (!live()) return ""; const i = ASIDE.findIndex((r, k) => r[0] === who && !T["as" + k] && HEARD[r[1]]()); if (i < 0) return ""; T["as" + i] = 1; saveSoon(); note("aside", { i }); return ASIDE[i][2]; }
 // ── the second-hand face ── S.face = { n: whose it was, id: Dr. Lulu's own number for it, on: who wears it now }
 on("drlulu:face", e => { if (!live() || !e || e.v !== "awful" || (S.face && S.face.on)) return; const f = safe(() => ctx.drlulu.faces().filter(x => x.name === e.name).pop(), null); if (!f) return; S.face = { n: String(e.name).slice(0, 40), id: f.id | 0, on: "" }; saveSoon(); give(); });
 /** Somebody over there she hasn't met yet, and nobody a story still needs. */
@@ -34,4 +39,4 @@ hook("prerender", dt => {
     if ((t -= dt || 0.016) > 0) return; t = 0.4; if (!S.face || !S.face.on || !live()) { for (const p of [...W.keys()]) drop(p); return; }
     for (const p of [...W.keys()]) if (!p.obj.parent) drop(p); const up = safe(() => ctx.gone.debug.V.up, null); for (const k in up || {}) for (const f of up[k].folk) { if (f.id !== S.face.on || W.has(f.p)) continue; const c = safe(() => ctx.drlulu.faces().find(x => x.id === S.face.id), null); if (!c) continue; const e = ctx.gone.get(f.id) || {}, w = safe(() => ctx.drlulu.wear(f.p, second(c.f), { colors: e.colors, template: models[models[e.key] ? e.key : e.lady ? "npcWoman" : "npcMan"] }), null); W.set(f.p, w); note("wears", { ok: !!w }); }
 });
-export const darkDebug = { THEORY, LOCAL, FACE, give, local, worn: () => [...W.values()].filter(Boolean).length };
+export const darkDebug = { ASIDE, aside, THEORY, LOCAL, FACE, give, local, worn: () => [...W.values()].filter(Boolean).length };

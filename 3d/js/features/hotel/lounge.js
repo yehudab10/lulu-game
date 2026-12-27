@@ -421,7 +421,7 @@ function useThings(rt) {
         U.attach(rt, { id, kind: "sit", what: "couch", label: s => ic(s ? "up" : "sit", s ? "Stand up" : "Sink into the lounge"), x: sx, z: sz, r: 0.8, seat: { x, y, z, ry }, col: c,
             onUse: (r, u, s, remote) => { if (!remote && s) { r.bubble(pick(LINES.lounge), r.lulu.obj, 2.6); emit("hotel:sit", { id }); } } });
     }
-    for (const [i, st] of rt.data.stools.entries()) U.attach(rt, { id: "stool" + i, kind: "sit", what: "chair", label: s => ic(s ? "up" : "sit", s ? "Stand up" : "Sit at the bar"), x: st.x + 0.6, z: st.z, r: 0.6, seat: { x: st.x, z: st.z, ry: -Math.PI / 2 }, col: "stool" + i });
+    for (const [i, st] of rt.data.stools.entries()) U.attach(rt, { id: "stool" + i, kind: "sit", what: "chair", label: s => ic(s ? "up" : "sit", s ? "Stand up" : "Sit at the bar"), x: st.x + 0.6, z: st.z, r: 0.6, seat: { x: st.x, y: 0.32, z: st.z, ry: -Math.PI / 2 }, col: "stool" + i });
 }
 
 function hots(rt) {

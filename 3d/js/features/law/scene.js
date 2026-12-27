@@ -30,13 +30,22 @@ export class Flow {
     kill() { this.alive = false; for (const w of this.timers) w.r(); this.timers.length = 0; if (isOpen()) closeDialog(); }
 }
 export class Dead extends Error {}
-/** Run fn(flow); "Dead" (the state left mid-script) is swallowed. */
-export function runFlow(fn) {
+/** Run fn(flow); "Dead" (the state left mid-script) is swallowed. A script that THROWS leaves nothing to skip or to wait for — she sat in court or in
+ *  the cell for good — so every scene says how it ends then: `end()`, its own last step (the error stays in the console). */
+export function runFlow(fn, end) {
     const f = new Flow();
-    Promise.resolve().then(() => fn(f)).catch(e => { if (!(e instanceof Dead)) console.error("[law flow]", e); });
+    Promise.resolve().then(() => fn(f)).catch(e => {
+        if (e instanceof Dead) return;
+        console.error("[law flow]", e);
+        if (!f.alive || !end) return;
+        if (isOpen()) closeDialog();
+        try { end(); } catch (e2) { console.error("[law flow] its end", e2); if (ctx.onegame && ctx.onegame.home) ctx.onegame.home(); }
+    });
     return f;
 }
-export function check(f) { if (!f.alive) throw new Dead(); }
+/** Tests: the n-th check() from now throws, like a bug in the script would. */
+export const CRASH = { n: 0 };
+export function check(f) { if (!f.alive) throw new Dead(); if (CRASH.n > 0 && --CRASH.n === 0) throw new Error("test: the scene's script broke"); }
 
 /** A speaker's line through the core dialogue box (auto-advances after `auto` s). */
 export async function line(f, who, text, opts = {}) {
@@ -118,9 +127,11 @@ export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /**
  * Leave room for a side / bottom menu card: shifts the picture so the action
  * sits in the free part of the screen (call every frame; side = 0 clears).
+ * under = the share of the screen the picture sits lower, for a plaque on top of it.
  */
-export function frameFor(camera, side) {
+export function frameFor(camera, side, under = 0) {
     const W = window.innerWidth, Hh = window.innerHeight;
+    if (!side && under) { camera.setViewOffset(W, Hh, 0, -Hh * under, W, Hh); return; }
     if (!side) { if (camera.view && camera.view.enabled) camera.clearViewOffset(); return; }
     if (W >= Hh) camera.setViewOffset(W, Hh, W * 0.2 * side, 0, W, Hh);
     else camera.setViewOffset(W, Hh, 0, Hh * 0.2 * side, W, Hh);

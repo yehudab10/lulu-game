@@ -166,6 +166,7 @@ module.exports = {
     await g(`(ctx.G.hearts = 1, ctx.G.shopsSnack = false, true)`);
     await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "good:knots"); rt.use(h); return true; })()`);
     await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="knots"]')`, "the menu card", 5000);
+    await t.frames(50); const lens = await g(`(() => { const c = ctx.view.camera.position, o = __interiors.room.lulu.obj.position; return Math.hypot(c.x - o.x, c.y - o.y, c.z - o.z); })()`); t.check("the lens stays by the counter while she picks", lens < 6.5, `${lens.toFixed(1)} m`);
     t.check("✋ on the garlic knots opens the card ON them", await t.L(`(document.querySelector("#screenCard .dp-opt.focus") || {}).dataset?.opt`) === "knots");
     await click("knots"); await t.frames(2); await click("knots"); await t.frames(4);
     t.check("🧄 garlic knots → 🍽️ Fed (ctx.perks)", await g(`ctx.perks.has("fed")`));

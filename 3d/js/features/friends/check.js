@@ -17,7 +17,7 @@ export function lines({ names = true } = {}) {
     const L = [], t = Date.now();
     const A = ctx.accounts, M = ctx.mp, W = ctx.worldClock;
     L.push(`Friends check · ${new Date(t).toISOString().slice(0, 16).replace("T", " ")}Z${tryGet(() => (ctx.native && ctx.native.ota && ctx.native.ota.active ? " · app" : " · web"), "")}`);
-    const acct = !A ? "none" : A.off ? "deleted" : A.on ? (A.name ? "ok" : "ok, no name yet") : `not reached${A.fails ? ` (${A.fails} tries)` : ""}`;
+    const acct = !A ? "none" : A.off ? "deleted" : A.on ? (A.name ? "ok" : "ok, no name yet") : `not reached${A.fails ? ` (${A.fails} ${+A.fails === 1 ? "try" : "tries"})` : ""}`;
     L.push(`account: ${acct} · last answer ${ago(tryGet(() => A.helloAge, -1))}`);
     const why = [];
     if (tryGet(() => ctx.native.ota.solo, false)) why.push("playing solo (app update)");

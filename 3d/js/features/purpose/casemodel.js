@@ -6,6 +6,7 @@
 //   bagDrop(rt, own, { x, z, len, cap }) → { scale: {x, y, z}, end: {x, y, z}, run(k), flap(k), show(n, cap) }
 //   carousel(rt, own, { x, z, len, r }) → { at(s) → {x, y, z, ry}, P (perimeter), tick(t), bags }
 import * as THREE from "three";
+import { readBoth } from "../../core/twoway.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 export const LOOK = { w: 0.44, h: 0.62, d: 0.25, y0: 0.075, pink: "#F2679A", rib: "#D94E84", dark: "#B0306A", trim: "#39424A", chrome: "#D5DDE2", lining: "#FBD3E2", strap: "#C2185B" };
@@ -107,7 +108,7 @@ export function makeCase(own, { big = false } = {}) {
         g.fillStyle = "#1A237E"; g.font = "900 34px Arial"; g.fillText("TLV", W / 2, 84);
         g.font = "700 15px Arial"; g.fillText(big ? "PRIORITY" : "ECONOMY", W / 2, 112);
     }));
-    const tag = new THREE.Mesh(own(new THREE.PlaneGeometry(0.075, 0.1)), own(new THREE.MeshStandardMaterial({ map: tagTex, roughness: 0.7, side: THREE.DoubleSide })));
+    const tag = new THREE.Mesh(own(new THREE.PlaneGeometry(0.075, 0.1)), readBoth(own(new THREE.MeshStandardMaterial({ map: tagTex, roughness: 0.7, side: THREE.DoubleSide }))));
     tag.position.set(0.11, h - 0.03, hd * 0.3 + 0.02); tag.rotation.set(0.1, 0.5, -0.2); lieG.add(tag);
     // what's inside: a grid of slots on the back half's tray (z up when it lies open)
     const cols = 2, rows = big ? 4 : 2, slots = [], inside = new THREE.Group(); lieG.add(inside);

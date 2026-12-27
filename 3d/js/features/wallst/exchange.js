@@ -41,6 +41,8 @@ const EXTRAS = [
 for (let i = TRADERS.length - 1; i >= 0; i--) { const t = TRADERS[i]; if (Math.abs(t.x) < 1.2 && t.z < -3) TRADERS.splice(i, 1); }
 
 /** The big board's art: a black board, amber letters, green up / red down; a PRACTICE banner until ci/stocks is on. */
+/** A company's name in whole words, as many as there is room for ("Gold Star", not "Gold Star Beha"). */
+export const whole = (n, max = 16) => { const W = String(n).split(" "); while (W.length > 1 && W.join(" ").length > max) { W.pop(); while (W.length > 1 && /^\W+$/.test(W[W.length - 1])) W.pop(); } return W.join(" "); };
 export function boardArt(g, w, h, B, b) {
     g.fillStyle = "#0d1110"; g.fillRect(0, 0, w, h);
     g.fillStyle = "#1a2320"; g.fillRect(0, 0, w, h * 0.16);
@@ -53,7 +55,7 @@ export function boardArt(g, w, h, B, b) {
     rows.forEach((r, i) => {
         const c = Math.floor(i / per), k = i % per, x0 = w * (0.04 + c * 0.5), y = h * (0.56 - (per - 1) * 0.0575 + k * 0.115), up = r.chg >= 0, fs = h * 0.085;
         g.font = `700 ${fs}px "Courier New", monospace`; g.textAlign = "left"; g.fillStyle = "#ffcc66"; g.fillText(r.sym, x0, y);
-        g.font = `500 ${fs * 0.62}px Fredoka, Arial`; g.fillStyle = "#b0bec5"; g.fillText(r.name.slice(0, 14), x0 + w * 0.11, y);
+        g.font = `500 ${fs * 0.62}px Fredoka, Arial`; g.fillStyle = "#b0bec5"; g.fillText(whole(r.name), x0 + w * 0.11, y, w * 0.155);
         g.font = `700 ${fs}px "Courier New", monospace`; g.textAlign = "right"; g.fillStyle = "#ffffff"; g.fillText(r.price.toFixed(2), x0 + w * 0.36, y);
         g.fillStyle = up ? "#7cff8a" : "#ff6e6e"; g.fillText(`${up ? "▲" : "▼"}${Math.abs(r.chg).toFixed(1)}%`, x0 + w * 0.46, y);
     });
@@ -177,7 +179,7 @@ function buildExchange(rt) {
     // the people: Mr. Klinger at the bell, the gallery guide + visitors up top, a runner by the clerks' window
     rt.person("klinger", "npcMan", { x: -8.5, z: D / 2 - 1.2, ry: Math.PI }, { name: L.bellMan, y: 3.5, colors: { Top: "#3e2723", Bottom: "#212121", Hair: "#bdbdbd" } });
     rt.person("guard", "npcMan", { x: 4.6, z: -D / 2 + 4.6, ry: -Math.PI / 2 }, { name: "Zalman (the floor guard)", colors: { Top: "#263238", Bottom: "#212121", Hair: "#5d4037" } });
-    rt.person("guide", "npcWoman", { x: W / 2 - 1.4, z: -5.6, ry: -Math.PI / 2 }, { name: L.guide, y: EX.galleryY, colors: { Top: "#6a1b9a", Bottom: "#37474f" } });
+    rt.person("guide", "npcWoman", { x: W / 2 - 1.4, z: -5.6, ry: -Math.PI / 2 }, { name: L.guide, collide: false, y: EX.galleryY, colors: { Top: "#6a1b9a", Bottom: "#37474f" } });
     // (the tour group up in the gallery + the clerks at the phones are crowd figures: they lean on the rail and point)
     rt.data.galleryAt = new THREE.Object3D(); rt.data.galleryAt.position.set(W / 2 - 1.6, EX.galleryY + 1.9, 1.5); rt.set.add(rt.data.galleryAt);
     rt.every(9, 15, r2 => { if (!r2.busy && !isShut()) r2.bubble(pick(["*click* Got the shouting man.", "Which one is the money?", "In my day we just put it under the mattress.", "Is it always this loud? It's always this loud."]), r2.data.galleryAt, 2.4); });
@@ -190,7 +192,8 @@ function buildExchange(rt) {
     // ✋ what's here
     rt.hot({ id: "board", x: 0, z: BOARD.z - 2.2, r: 1.6, label: "📈 Read the big board", action: r2 => readBoard(r2) });
     rt.hot({ id: "bell", x: -8.5, z: 6.4, r: 1.5, who: "klinger", label: "🔔 Ask about the bell", action: r2 => askBell(r2) });
-    rt.hot({ id: "gallery", x: W / 2 - 1.6, z: -9.6, r: 1.6, label: "🔭 Go up to the visitors' gallery", action: r2 => askGuide(r2) });
+    rt.hot({ id: "gallery", x: W / 2 - 1.6, z: -7.2, r: 1.6,          // (at the foot of the steps; it was under the top one, and only the side wall offered it)
+        label: "🔭 Call up to the visitors' gallery", action: r2 => askGuide(r2) });
     rt.hot({ id: "guard", x: 3.5, z: -D / 2 + 4.6, r: 1.2, who: "guard", label: "🛂 Talk to the floor guard", action: r2 => r2.say("Zalman (the floor guard)", lineFor({ mayor: ["Madam Mayor! Walk anywhere you like. Just don't buy anything — the Shmooze is watching."], ceo: ["Morning, boss. Mind the paper, it's slippery when it's bad news."], crook: ["I've got my eye on you. I've got BOTH eyes on you."], any: ["Visitors up to the gallery, traders on the floor. You? Stand by the wall and look impressed.", "No running on the floor. Except when the bell rings. Then EVERYBODY runs."] }), { emoji: "🛂", color: "#263238", person: r2.byId.guard }) });
     rt.hot({ id: "booth", x: -7, z: -0.4, r: 1.2, label: "🗣️ Listen at a booth", action: r2 => r2.say("a trader in a blue jacket", bell().open ? pick(L.shouts) : pick(L.after), { emoji: "🗣️", color: JACKETS[0] }) });
     const nextPaper = pool(L.paper);
@@ -207,6 +210,16 @@ function readBoard(rt) {
 async function askBell(rt) {
     const o = rt.byId.klinger, S = { emoji: "🔔", color: BRASS, person: o }, b = bell();
     const hi = lineFor({ mayor: ["Madam Mayor! You want to ring it? You can't. But I'll let you LOOK at it."], ceo: ["A CEO on my floor! Your stock went up when you walked in. Or down. I wasn't watching."], crook: ["I know you. Keep your hands where the bell can see them."], any: ["Klinger. I ring the bell. Forty years. Never missed. Once I sneezed."] });
+    rt.camFn = bellLens; S.framed = true;
+    try { return await bellTalk(rt, hi, b, S); } finally { if (rt.camFn === bellLens) rt.camFn = null; }
+}
+/** He stands on his balcony, above any picture a talk makes (and from below the bell hangs in front of his face): from its side, at his height. */
+function bellLens(rt) {
+    const c = rt.set.camera, o = rt.byId.klinger.p.obj.position, up = c.aspect < 1, f = up ? 58 : 50;
+    c.position.set(o.x + 3.3, o.y + 1.9, o.z - 4); c.lookAt(o.x - 0.2, o.y + (up ? 0.1 : 0.7), o.z);
+    if (c.fov !== f) { c.fov = f; c.updateProjectionMatrix(); } return true;
+}
+async function bellTalk(rt, hi, b, S) {
     const i = await rt.choose(L.bellMan, hi, ["🔔 When's the bell?", "🙋 Can I ring it?", "Not now"], S);
     if (i === 0) return rt.say(L.bellMan, b.phase === "shut" ? "Not today. Today even the bell rests." : b.open ? `Close is ${inWords(b.inH)}. At five o'clock — DING — and three hundred people stop shouting at once.` : `The open is ${inWords(b.inH)}. Nine o'clock — DING — and they're off.`, S);
     if (i === 1) return rt.say(L.bellMan, "Ring it? Kid, people pay a fortune to ring this bell. Companies on their big day. Not you. Not today. Maybe if you take a company public.", S);
@@ -215,7 +228,7 @@ async function askBell(rt) {
 async function askGuide(rt) {
     const o = rt.byId.guide, S = { emoji: "🔭", color: "#6a1b9a", person: o };
     if (isShut()) return rt.say(L.guide, L.galleryShut, S);
-    const i = await rt.choose(L.guide, "Up you come! Mind the steps. What would you like to know?", ["📈 What's going on down there?", "🔔 The bell", "💡 Is this advice?", "Not now"], S);
+    const i = await rt.choose(L.guide, "Hello down there! What would you like to know?", ["📈 What's going on down here?", "🔔 The bell", "💡 Is this advice?", "Not now"], S);
     if (i === 0) return rt.say(L.guide, pick(L.gallery.slice(0, 2)), S);
     if (i === 1) return rt.say(L.guide, L.gallery[2], S);
     if (i === 2) return rt.say(L.guide, L.gallery[3], S);

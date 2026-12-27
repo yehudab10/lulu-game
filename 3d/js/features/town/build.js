@@ -12,6 +12,7 @@
 // malls, frontage strips, a college quad, the skyline around a city town, barricades).
 //
 // Returns T = { root, colliders + near(x, z), coins, lamps, cranes, stops, bumps, spots, jam, … dispose() }.
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { FRONTS } from "./fronts.js";
 import { Patches } from "./spill.js";
 import { frontTints, dressFront, frontGround, FRONT_KEYS } from "./housefronts.js";
@@ -27,6 +28,7 @@ import { facadeBake } from "./facade.js";
 import { shapeFor, farKey, paintTop, ensureFarModels, dropCarObject } from "./carshape.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
 import { watch } from "./detail.js";
+import { Walls, wallsOfModel, Posts, postsOfModel } from "./walls.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
@@ -117,9 +119,10 @@ export function* buildTownSteps(def) {
     merge.facade = mergeFar.facade = facadeBake();     // (🏠 the facade attributes: not on LOW)
     const atlas = new Atlas(2048);
     const colliders = [];
-    const T = { def, root, colliders, coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [], litFronts: [] };
+    const T = { def, root, colliders, walls: new Walls(), posts: new Posts(), coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [], litFronts: [] };
+    merge.posts = T.posts;
 
-    const col = (lx, lz, r, kind = "town") => colliders.push({ x: wx(lx, lz), z: wz(lx, lz), r, kind });
+    const col = (lx, lz, r, kind = "town") => { const c = { x: wx(lx, lz), z: wz(lx, lz), r, kind }; colliders.push(c); return c; };
     const sign = (spec, x, y, z, yaw, w, h, twoSided = false) => {
         const uv = atlas.sign(spec);
         atlas.quad(uv, x, y, z, yaw, w, h);
@@ -142,6 +145,8 @@ export function* buildTownSteps(def) {
         if (!DOORS_OFF && DOOR_KEYS.has(key) && !opts.doors) opts = Object.assign({ doors: DOOR_ONLY[key] || true }, opts);     // (🚪 its door panel moves: kit.js › DOOR_MATS)
         const M = mtx(x, z, rot, opts.scale || 1, opts.y || 0);
         merge.add(m, M, tints, opts.fkey ? opts : Object.assign({ fkey: key }, opts));
+        if (!opts.tag && !opts.noShadow && !(opts.y > 1)) T.walls.add(wallsOfModel(m, key), x, z, rot, opts.scale || 1);          // (🎥 the camera's line of sight: walls.js; no cars, no trees)
+        if (!opts.tag && !(opts.y > 0.3)) T.posts.model(postsOfModel(m), M);          // (🚏 …and the small things she'd walk through)
         return M;
     };
     /** Local point of a model's anchor for a placement at (x, z, rot). */
@@ -241,10 +246,25 @@ export function* buildTownSteps(def) {
                 else for (let u = m0; u < m1 - 1; u += 6) laneLine(marks, st, u, Math.min(m1, u + 3), off, w, color, strip);
             }
         }
+        // (two streets that both end in one corner: the road goes right round it. A corner of lawn stuck into the roadway between their two square ends)
+        for (const [c, dir, end] of [[cr[0], 1, a0], [cr[n - 1], -1, a1]]) {
+            if (!c || Math.abs(c.a - end) > 14) continue; const o = PL.STREETS[c.node.ns === st.id ? c.node.ew : c.node.ns], oa = nodeAlong(o, c.node); if (Math.min(Math.abs(oa - o.a0), Math.abs(oa - o.a1)) > 14) continue;
+            const L = stretchEnd(st, c, dir, -st.curb, q => q.curb), R_ = stretchEnd(st, c, dir, st.curb, q => q.curb); if ((end - Math.min(L, R_)) * dir <= 0.05 && (end - Math.max(L, R_)) * dir <= 0.05) continue;
+            if (dir > 0) strip(asphalt, st, Math.min(L, end), end, -st.curb, st.curb, 0.03, null, Math.min(R_, end), end); else strip(asphalt, st, end, Math.max(L, end), -st.curb, st.curb, 0.03, null, end, Math.max(R_, end));
+        }
+        // (a side street that ENDS here, a T: the sidewalk across from it goes on. It was cut there too, as wide as the street that isn't there: a square of lawn in
+        //  the middle of Avenue J's sidewalk; ci/glowup6)
+        for (const c of cr) for (const side of [-1, 1]) {
+            if (goesOn(st, c, side, def)) continue;
+            const dA = side * st.outer, dB = side * (def.paveToFronts ? st.front + 0.8 : st.walk), E = (dir, d) => stretchEnd(st, c, dir, d, o => o.outer), u0 = E(1, dA), u1 = E(-1, dA);
+            if (!(u1 - u0 > 1) || u1 - u0 > 60) continue;
+            strip(walks, st, u0, u1, dA, dB, 0.045, null, E(1, dB), E(-1, dB)); (T.tees || (T.tees = [])).push({ st: st.id, a: c.a, side });
+            const cp = streetPoint(st, (u0 + u1) / 2, side * (st.outer + 0.08), {}), g = new THREE.BoxGeometry(0.18, 0.12, u1 - u0); g.rotateY(st.h); g.translate(cp.x, 0.06, cp.z); addColored(merge, g, "#B8B4AC", cp.x, cp.z, "flat");
+        }
         yield "ground@201";
     }
     // the boulevard's malls + service roads, frontage strips, the skyline (landmarks.js) — they add to these lists
-    const B = { def, R, T, S, O, root, own, merge, mergeFar, atlas, mats, colliders, col, sign, place, anchorAt, anchorOf, parkedCar, pt, strip, asphalt, walks, marks,
+    const B = { def, R, T, S, O, root, own, merge, mergeFar, atlas, mats, colliders, col, sign, place, anchorAt, anchorOf, parkedCar, wallsOf, pt, strip, asphalt, walks, marks,
         addColored, poleAt, pickOf, layoutFace, placeFace, DIMS, PARKED, BRICK, STUCCO, clearAt };
     buildBoulevards(B);
     yield "ground@207";
@@ -270,7 +290,7 @@ export function* buildTownSteps(def) {
                 }
                 if (def.noStops || !stopsAt(st, n) || (st.oneway && dir !== st.oneway)) continue;      // (a town with no cars: no stop signs)
                 const dA = dir * 0.4, dB = dir * (st.curb - 0.2);
-                const uA = cutAt(st, n, dir, dA, cs.outer + 2), uB = cutAt(st, n, dir, dB, cs.outer + 2);
+                const uA = cutAt(st, n, dir, dA, cs.outer + 3.4), uB = cutAt(st, n, dir, dB, cs.outer + 3.4);          // (painted just before the zebra: it ran right through it, "#"; `along`, the stop sign's place, is where it was; ci/glowup6)
                 strip(marks, st, uA - 0.25, uA + 0.25, dA, dB, 0.041, "#F2F2EE", uB - 0.25, uB + 0.25);
                 T.stops.push({ street: st.id, dir, along, node: n, na });
             }
@@ -317,6 +337,7 @@ export function* buildTownSteps(def) {
     const counters = {};
     for (const b of PL.BLOCKS) {
         const lot = blockPoly(b);
+        B.gappy = false;
         if (b.solid) {
             const step = 2.1, rad = 1.25;
             // an empty lot's street side stays OPEN (its driveway: Lulu drives out of it — ci/hometown); its back and sides stay solid
@@ -324,8 +345,14 @@ export function* buildTownSteps(def) {
             for (const [face, kind] of Object.entries(b.faces)) {
                 const use = def.uses && def.uses[kind];
                 if (use && use.lot) { const fr = railSplit(faceFrame(lot, face), def.rail)[0]; lots.push(lotSpotOf(fr, fr.len / 2 + (use.u || 0), Object.assign({ dims: use.dims }, use))); }
+                // (features/shops' car lot is open too: the ✋, the camera and the watchdog all took her for standing on it, and an invisible
+                //  wall behind the price boards kept her off)
+                const row = use && (use.with || []).filter(w => w.tag);
+                if (row && row.length) { const us = row.map(w => w.u), a = Math.min(...us), z = Math.max(...us), D = row[0].dims, fr = railSplit(faceFrame(lot, face), def.rail)[0]; lots.push(lotSpotOf(fr, fr.len / 2 + (a + z) / 2, { dims: { w: z - a + D.w, d: D.d } })); }
             }
             for (const c of clearingsOf(def, b.key)) lots.push(lotSpotOf(railSplit(faceFrame(lot, c.face), def.rail)[0], railSplit(faceFrame(lot, c.face), def.rail)[0].len / 2 + (c.u || 0), { dims: c }));
+            B.gappy = lots.length > 0;          // (she can walk in over the lot: the buildings themselves are solid there — wallsOf)
+            if (B.gappy) (T.yards || (T.yards = [])).push(b);          // (…and what's between them is ground: ctx.town.yardAt)
             const open = (x, z) => lots.some(sp => { const dx = x - sp.lotX, dz = z - sp.lotZ; return Math.abs(dx * sp.ux + dz * sp.uz) < sp.w / 2 + 0.3 && -(dx * sp.nx + dz * sp.nz) < 8; });
             const ring = (x, z, r, k) => { if (!lots.length || !open(x, z)) col(x, z, r, k); };
             if (!b.quad) {
@@ -577,7 +604,7 @@ export function* buildTownSteps(def) {
                 const x = x0 + (x1 - x0) * t + nx * off + (R() - 0.5) * 2, z = z0 + (z1 - z0) * t + nz * off + (R() - 0.5) * 2;
                 const key = R() < 0.55 ? "treePine" : "treeRound", rot = R() * 6.28, tint = { Leaves: leaf(R), PineLeaves: R() < 0.5 ? "#2F8F46" : "#3C7D4A" }, scale = 1.1 + R() * 0.5;
                 // (a GLADE — def.glades: room for something among the trees, features/bunker — : its dice thrown, the tree left out, so nothing else in the town moves)
-                if ((def.glades || []).some(g => x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1)) continue;
+                if ((def.glades || []).concat(def.noTrees || []).some(g => x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1)) continue;
                 place(key, x, z, rot, tint, { scale, noShadow: true });
                 if (off === 0) col(x, z, 1.4, "tree");
             }
@@ -594,9 +621,21 @@ export function* buildTownSteps(def) {
         });
         waterTex.repeat.set((x1 - x0) / 18, (z1 - z0) / 18);
         const wm = new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.15, metalness: 0.1 });
-        const wg = new THREE.PlaneGeometry(x1 - x0, z1 - z0); wg.rotateX(-Math.PI / 2); wg.translate((x0 + x1) / 2 + 4, 0.02, (z0 + z1) / 2);
-        own.push(waterTex, wm, wg);
-        const water = new THREE.Mesh(wg, wm);
+        // (left out under a street that runs through it — the tunnels: road and river lie a centimetre apart there, and the river flickered over the roadway)
+        let parts = [[x0, z0, x1, z1]];
+        for (const st of def.streets || []) {
+            if (st.axis === "ns" && st.c > x0 + 12 && st.c < x1 - 12 && st.a0 < z1 && st.a1 > z0) parts = parts.flatMap(q => (st.c > q[0] && st.c < q[2] ? [[q[0], q[1], st.c - 16, q[3]], [st.c + 8, q[1], q[2], q[3]]] : [q]));
+            if (st.axis === "ew" && st.c > z0 + 12 && st.c < z1 - 12 && st.a0 < x1 && st.a1 > x0) parts = parts.flatMap(q => (st.c > q[1] && st.c < q[3] ? [[q[0], q[1], q[2], st.c - 12], [q[0], st.c + 12, q[2], q[3]]] : [q]));
+        }
+        const whole = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2 + 4, 0.02, (z0 + z1) / 2);
+        const wg = parts.length > 1 ? mergeGeometries(parts.map(q => {
+            const g = new THREE.PlaneGeometry(q[2] - q[0], q[3] - q[1]), uv = g.attributes.uv, U = i => ((uv.getX(i) ? q[2] : q[0]) - x0) / (x1 - x0), V = i => (z1 - (uv.getY(i) ? q[1] : q[3])) / (z1 - z0);
+            for (let i = 0; i < 4; i++) uv.setXY(i, U(i), V(i));
+            g.rotateX(-Math.PI / 2); g.translate((q[0] + q[2]) / 2 + 4, 0.02, (q[1] + q[3]) / 2); return g;
+        })) : whole;
+        own.push(waterTex, wm, wg); if (whole !== wg) own.push(whole);
+        const water = new THREE.Mesh(wg, wm); water.userData.river = { street: wg, sky: whole };      // (from the air the tunnels are gone and the river is whole: index.js › above)
+        wg.parameters = whole.parameters;
         water.receiveShadow = true; water.matrixAutoUpdate = false;
         root.add(water);
         (T.waters || (T.waters = [])).push(water);
@@ -604,6 +643,7 @@ export function* buildTownSteps(def) {
         addColored(merge, sg, "#E3D3A6", x0, (z0 + z1) / 2, "flat");
         for (let z = z0 + 6; z < z1 - 4; z += 2.4) col(x0 + 4.2, z, 1.4, "lake");
         for (let k = 0; k < 16; k++) place("town_reeds", x0 + 3 + R() * 3, z0 + 10 + R() * (z1 - z0 - 20), R() * 6, null, { scale: 0.8 + R() * 0.6 });
+        shoreOf(B, W);
         if (W.geese) T.spots.lake = { x: x0 - 1.5, z: (z0 + z1) / 2, z0: z0 + 20, z1: z1 - 30, x0 };
     }
     // the railway on its embankment, the skyline, the barricades (rail.js / landmarks.js)
@@ -673,7 +713,8 @@ export function* buildTownSteps(def) {
     // night: lamp halos + pools of light (2 draw calls, hidden by day)
     const glowTex = canvasTex(64, 64, (g, w, h) => {
         const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-        gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,255,0.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        // (it runs out gently: with a straight ramp to the rim, HIGH — which draws in linear light — made every lamp's halo a ball with an edge)
+        for (const [at, a] of [[0, 1], [0.3, 0.45], [0.6, 0.2], [0.8, 0.055], [0.92, 0.01], [1, 0]]) gr.addColorStop(at, `rgba(255,255,255,${a})`);
         g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }, false);
     const haloGeo = new THREE.BufferGeometry();
@@ -697,6 +738,7 @@ export function* buildTownSteps(def) {
     T.spill = spill.build(root);
     if (T.spill) own.push(T.spill.geometry, T.spill.material);
 
+    yield "posts";
     // ── colliders: a coarse grid so a lookup only returns what's near ─────
     yield "pools";
     const CELL = 24, grid = new Map();
@@ -713,6 +755,7 @@ export function* buildTownSteps(def) {
     T.indexCollider = index;      // (a collider added AFTER the build — the game spots' cabinet — joins the grid here)
     const EMPTY = [];
     T.near = (x, z) => grid.get(Math.floor(x / CELL) * 100000 + Math.floor(z / CELL)) || EMPTY;
+    yield* T.posts.ready((x, z) => ({ x: wx(x, z), z: wz(x, z) }), (x, z) => T.near(x, z).some(c => !c.off && (c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + 0.1) ** 2));
     /** Another feature's solid in this town (WORLD x/z, r): Lulu's house on its empty lot (ctx.town.addCollider). */
     T.addCollider = c => {
         colliders.push(c);
@@ -971,6 +1014,13 @@ export function lotSpot(spot) {
     }
     return null;
 }
+/** Does the street crossing st at c go on past st's `side`? (Where the town meets the interchange's road, and at a traffic circle: yes, that ground is somebody else's.) */
+function goesOn(st, c, side, def) {
+    const o = PL.STREETS[c.node.ns === st.id ? c.node.ew : c.node.ns]; if (!o || PL.circle && Math.hypot(PL.circle.x - c.node.x, PL.circle.z - c.node.z) < 30 || st.boulevard || o.boulevard) return true;
+    const p = streetPoint(st, c.a, side * (st.outer + 4), {}), q = streetCoords(o, p.x, p.z, {}); if (q.along > o.a0 - 1 && q.along < o.a1 + 1) return true;
+    for (const w of PL.STREETS) { if (w === st || w === o) continue; const k = streetCoords(w, p.x, p.z, {}); if (Math.abs(k.d) < w.outer + 1 && k.along > w.a0 - 1 && k.along < w.a1 + 1) return true; }          // (two streets from either side that meet here: Dizengoff Square)
+    const e = def.entry && street(def.entry.street); return !!e && e.id === o.id && Math.abs(q.along - (def.entry.dir === -1 ? o.a1 : o.a0)) < 40;
+}
 /** The storefront models whose fronts are paved to the sidewalk (ci/lookpass). */
 const PAVE_SHOPS = /^(town_mw_store|town_mw_bakery|town_shop|town_pizza)$/;
 /** …and the public buildings: a broad walk from the steps to the sidewalk (ci/polish-home: the bank, the hospital, the shul and the precinct stood behind a
@@ -980,6 +1030,33 @@ const PAVE_PUBLIC = /^(town_hall|town_yeshiva|town_mw_shul|town_mw_apts)$/, NO_W
  *  face is laid out as ever, with the same dice, and the houses in the gap are left out: nothing else in the town moves, so no
  *  front door gets another address (features/works' lots; a `uses` lot re-rolls the whole town after it). */
 const clearingsOf = (def, key) => (def.clearings || []).filter(c => c.block === key);
+/** A building's footprint as solid circles just inside its walls. Only a block with an open lot needs it: the ring round the
+ *  block has a gap there, and from behind she walked through the back walls of every shop and house of the block. */
+function wallsOf(B, x, z, rot, w, d, R = 1.2, kind = "house") {
+    if (kind === "house") (B.T.boxes || (B.T.boxes = [])).push({ x, z, rot, w, d });
+    const r = Math.min(R, w / 2, d / 2), c = Math.cos(rot), s = Math.sin(rot), W = w / 2 - r, D = d / 2 - r;
+    const at = (mx, mz, q = r) => B.col(x + mx * c + mz * s, z - mx * s + mz * c, q, kind);
+    const run = L => { const n = Math.max(1, Math.ceil(2 * L / (r * 1.42))); return Array.from({ length: n + 1 }, (_, i) => -L + 2 * L * i / n); };
+    for (const mx of run(W)) { at(mx, -D); at(mx, D); }
+    for (const mz of run(D).slice(1, -1)) { at(-W, mz); at(W, mz); }
+    for (const a of [-1, 1]) for (const b of [-1, 1]) at(a * (w / 2 - r * 0.42), b * (d / 2 - r * 0.42), r * 0.42);          // (its corners)
+}
+/** The water's edge: solid on the three sides the sand strip isn't on (Manhattan's harbour and river lie WEST and SOUTH of the
+ *  streets: she walked out over them). A street that runs through it — the tunnels — stays open. */
+function shoreOf(B, W) {
+    const x0 = W.x0 + 4, x1 = W.x1 + 4, { z0, z1 } = W, others = (B.def.water || []).filter(o => o !== W);
+    for (const [ax, az, bx, bz, nx, nz] of [[x1, z0, x1, z1, -1, 0], [x0, z0, x1, z0, 0, 1], [x0, z1, x1, z1, 0, -1]]) {
+        const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len;
+        for (let u = 0; u <= len;) {
+            const x = ax + ux * u, z = az + uz * u;
+            let free = 6;
+            for (const s of PL.STREETS) { const ex = x - s.px, ez = z - s.pz, a = ex * s.ux + ez * s.uz; if (a > s.a0 && a < s.a1) free = Math.min(free, Math.abs(ex * s.rx + ez * s.rz) - 11); }
+            // (no edge where one water runs on into the next)
+            if (free >= 1 && !others.some(o => x + nx * -2 > o.x0 + 4 && x + nx * -2 < o.x1 + 4 && z + nz * -2 > o.z0 && z + nz * -2 < o.z1)) B.col(x + nx * free, z + nz * free, free, "lake");
+            u += Math.max(1.4, Math.min(6, free));
+        }
+    }
+}
 /** Lay out one block face (or a frontage strip) of `kind` along the frame `fr` and place everything on it. */
 function* placeFace(B, kind, fr, counters, clear = null) {
     const { R, T, S, merge, place, sign, anchorAt, parkedCar, col, PARKED } = B;
@@ -1042,9 +1119,11 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         }
         if (it.use) {                  // a landmark another feature models (the town's `uses`: data, see layoutFace)
             const u = it.use;
+            if (B.gappy && !u.tag) { if (!u.walls && !it.own) wallsOf(B, cx, cz, fr.rot, D.w, D.d); else (T.boxes || (T.boxes = [])).push({ x: cx, z: cz, rot: fr.rot, w: D.w, d: D.d }); }
             // (a `tag: true` landmark can be lifted out of the merge — features/shops' cars on the dealer's lot: its
             //  Fixed_* nodes, the pad and the price board, stay put; the tag is on its spot)
             const tag = u.tag ? {} : null;
+            if (tag) tag.cols = [-1.15, 0, 1.15].map(m => col(cx + fr.nx * m, cz + fr.nz * m, 0.9, "car"));          // (a car on the lot is solid: she walked through it)
             if (tag) { place(it.key, cx, cz, fr.rot, u.tints || null, { dark: false, tag, skip: /^Fixed_/ }); place(it.key, cx, cz, fr.rot, u.tints || null, { dark: false, skip: /^(?!Fixed_)/ }); }
             else place(it.key, cx, cz, fr.rot, u.tints || null, { dark: false });
             // (`walls: [w, d]` — the model's footprint, front + sides, as solid circles: an OPEN lot inside the block (features/shops'
@@ -1077,6 +1156,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         const shift = k === "town_duplex" ? -1.5 : 0;
         const sx = cx + Math.cos(fr.rot) * shift, sz = cz - Math.sin(fr.rot) * shift;
         const dark = R() < 0.32; if (cut) continue;          // (the dice are thrown all the same)
+        if (B.gappy) wallsOf(B, cx, cz, fr.rot, D.w, D.d);
         // 🏡 each house its own front (housefronts.js — its own seeded roll: trim / door colours, shutters, window boxes, an
         //    awning, porch things; the tints ride the house itself — free on every tier —, the things are merged into the
         //    "fronts" clusters, drawn on MEDIUM + HIGH and near: index.js › cullClusters)
@@ -1097,7 +1177,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
         if (k === "town_yeshiva") { const M = mtx(sx, sz, fr.rot), b = (w, h, d, c, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); g.applyMatrix4(M); addColored(merge, g, c, sx, sz, "fronts"); }, Z = 10.2;
             for (const q of [-1, 1]) { b(0.24, 3.1, 0.24, "#6B4226", q * 1.44, 1.55, Z); b(0.3, 0.16, 0.3, "#37302A", q * 2.0, 2.28, Z + 0.1); b(0.2, 0.36, 0.2, "#FFE2A0", q * 2.0, 2.54, Z + 0.1); b(0.32, 0.1, 0.32, "#37302A", q * 2.0, 2.77, Z + 0.1); }
             b(3.12, 0.2, 0.26, "#6B4226", 0, 3.12, Z); b(2.64, 0.72, 0.1, "#F3D9A0", 0, 3.58, Z); b(3.12, 0.16, 0.26, "#6B4226", 0, 4.0, Z); for (const x of [-1.44, -0.44, 0.44, 1.44]) b(0.1, 0.76, 0.16, "#6B4226", x, 3.58, Z); b(4.9, 0.22, 0.5, "#D8D2C6", 0, 4.86, 9.95); }
-        if (fk) { const FM = mtx(sx, sz, fr.rot); dressFront(k, sx, sz, (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }); }
+        if (fk) { const FM = mtx(sx, sz, fr.rot); const put = (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }, c = Math.cos(fr.rot), q = Math.sin(fr.rot); put.hoop = (x, y, z) => (T.hoops = T.hoops || []).push({ x: sx + x * c + z * q, y, z: sz - x * q + z * c, rot: fr.rot }); dressFront(k, sx, sz, put); }
         // (features/homes: the front doors people live behind — model origin + frame, local coords)
         if (k === "town_duplex" || k === "town_townhouses" || k === "town_mw_house" || k === "town_mw_rowhouse")
             T.homes.push({ key: k, x: sx, z: sz, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, lotX, lotZ, w: D.w, dark, walls: tints && tints.Walls, face: kind });
@@ -1183,7 +1263,7 @@ function* placeFace(B, kind, fr, counters, clear = null) {
     if (kind === "homes" || kind === "townhouses" || kind === "mwhomes" || kind === "rowhouses" || kind === "shtiebel") {   // yard / street trees between the sidewalk and the lots
         for (let u = 6; u < fr.len - 4; u += 13 + R() * 6) {
             const tx = fr.ox + fr.ux * u + fr.nx * 1.6, tz = fr.oz + fr.uz * u + fr.nz * 1.6;
-            const how = [R() < 0.8 ? "treeRound" : "treePine", tx, tz, R() * 6.28, { Leaves: leaf(R), PineLeaves: "#2F8F46" }, { scale: 0.75 + R() * 0.3 }]; if (gaps.length && inGap(u, 1)) continue; place(...how);
+            const how = [R() < 0.8 ? "treeRound" : "treePine", tx, tz, R() * 6.28, { Leaves: leaf(R), PineLeaves: "#2F8F46" }, { scale: 0.75 + R() * 0.3 }]; if (gaps.length && inGap(u, 1) || (B.def.noTrees || []).some(q => tx > q.x0 && tx < q.x1 && tz > q.z0 && tz < q.z1)) continue; place(...how);          // (noTrees: a place kept free for something of a feature's; the dice are thrown all the same)
             col(tx, tz, 0.4, "tree");
         }
     }

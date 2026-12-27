@@ -15,7 +15,7 @@ import { seeThrough } from "../../core/seethrough.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { save3d, shared } from "../../core/save.js";
 import { models, cloneWithColors, findNodes, ensureModels, needAtHome, instanced } from "../../models.js";
-import { ribbon, facingRoad, worldMaterials, canvasTex, SHOULDER, paved } from "../../world.js";
+import { ribbon, facingRoad, worldMaterials, canvasTex, SHOULDER, paved, LAP } from "../../world.js";
 import { spawnPerson } from "../../core/people.js";
 import { shadowProxy } from "../../lod.js";
 import { facadeModel } from "../town/facade.js";
@@ -122,6 +122,8 @@ function buildHouse(g, lot) {
     for (const k of ["sukkah", "chanukah"]) {
         const d = findNodes(house, "Deco_" + k)[0];
         if (d) { d.visible = false; home.deco[k] = d; }
+        // (she goes in and sits down: its walls between the lens and her are cut away, like the street's sukkahs')
+        if (d && k === "sukkah") d.traverse(o => { if (o.isMesh) { const c = mats().sukkah || (mats().sukkah = new Map()), m = o.material, k = m.name + m.color.getHexString(); if (!c.has(k)) c.set(k, seeThrough(m.clone(), { all: true })); o.material = c.get(k); } });
     }
     // MEDIUM / HIGH: the house casts its shadow in one draw (lod.js) — the title shot + every run's start; the holiday
     // decorations and anything hung on an anchor keep their own
@@ -168,7 +170,10 @@ function buildHouse(g, lot) {
 export function parkRoad() {
     const P = home.park;
     if (!P || !ctx.world || !ctx.world.road) return P;
-    const n = ctx.world.road.nearest(P.x, P.z, ctx.car ? ctx.car.s : 0, {});
+    const R = ctx.world.road; let n = R.nearest(P.x, P.z, ctx.car ? ctx.car.s : 0, {});
+    // (it looks round a hint only: from a town off the map — Tel Aviv, Jerusalem, Manhattan, Coney — it found a beach 24 km away, and the title
+    //  drew her lawn as sand under the beach's sky. Then: once round the lap)
+    if (Math.abs(n.d) > 250) { let best = 1e9, at = 0; for (let s = 0; s < LAP; s += 60) { const q = R.point(s, 0, {}), d = Math.hypot(q.x - P.x, q.z - P.z); if (d < best) { best = d; at = s; } } n = R.nearest(P.x, P.z, at, {}); }
     P.s = n.s; P.d = n.d;
     return P;
 }
@@ -258,6 +263,9 @@ function buildTownHome(spot, town) {
     const dr = spot.drive || { x: spot.x + spot.nx * (spot.d || 24) / 2, z: spot.z + spot.nz * (spot.d || 24) / 2 };
     const want = { x: dr.x - spot.nx * 3.2, z: dr.z - spot.nz * 3.2 };
     buildHouse(g, { x: want.x - pa.x, z: want.z - pa.z, rot });
+    // (Sukkos: the model has the sukkah beside the house, where a row house stands here — it was wholly inside the neighbours'. On this lot it's
+    //  on the front lawn, between the driveway and the path; features/useit's seat in it follows)
+    if (home.deco.sukkah) home.deco.sukkah.position.set(-11.3, 0, 2.7);
     // the driveway: a pale slab from the kerb to the garage door
     const P = home.park, len = Math.hypot(dr.x - P.x, dr.z - P.z) + 3.6;
     const dg = new THREE.PlaneGeometry(3.4, len);
@@ -358,6 +366,13 @@ export function houseColliders() {
     try { for (const c of list) T.addCollider(c, where); } catch (e) { console.warn("[world] house colliders", e); }
     return true;
 }
+// (the town was taken down and built anew at the same exit — home from Lakewood, a new day: a new town has none of them. "Done" was
+//  remembered, so she walked in through the walls of her family's house, all round, for the rest of the day)
+on("town:built", e => {
+    if (!e || e.town !== home.town || e.exitS == null) return;
+    for (const k of [...colDone]) { const [town, s] = k.split(":"); if (town === e.town && Math.abs(+s - e.exitS) < 1) colDone.delete(k); }
+    if (home.exitS != null && Math.abs(home.exitS - e.exitS) < 1) houseColliders();
+});
 on("town:enter", e => { if (e && e.town === home.town) houseColliders(); });
 
 /** Where home should be now: the town engine's lot (features/town › ctx.town.home + spotOf), else the highway site. */
@@ -390,7 +405,10 @@ function dropHome() {
     if (!g) return;
     g.removeFromParent();
     for (const k of ["houseShadow", "vanShadow"]) { try { if (home[k] && home[k].dispose) home[k].dispose(); } catch (e) { /* (lod's own) */ } home[k] = null; }
-    home.group = null; home.house = null; home.ready = false;
+    // (the people leave it too: still hanging in a house nobody sees, each Lulu stayed one of the living — her bones and dress worked
+    //  out every frame, with her whole house, one more every time home was built somewhere else)
+    for (const p of Object.values(home.people)) if (p && p.obj) p.obj.removeFromParent();
+    home.group = null; home.house = null; home.ready = false; HB.house = null;
     home.people = {}; home.van = null; home.vanPath = null; home.neighbours = [];
     home.decoFor = null; home.extras = []; home.flames = [];
 }
@@ -870,7 +888,7 @@ export function freeSpot() {
  *  house's porch + front door, her car and LULU herself are measured on screen and fitted into the space the title's
  *  pieces leave free (freeRect: beside the column sideways, between the logo and the buttons upright) — turned toward
  *  it and pulled back when they don't fit; all eased, so the slow sway of titleShot reads as a drift. */
-export const FIT = { k: 1, sx: 0, sy: 0, init: false, last: null, off: (() => { try { return new URLSearchParams(location.search).get("titlefit") === "0"; } catch (e) { return false; } })() };
+export const FIT = { town: 1.45, k: 1, sx: 0, sy: 0, init: false, last: null, off: (() => { try { return new URLSearchParams(location.search).get("titlefit") === "0"; } catch (e) { return false; } })() };
 const _fp = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 export function titleCamera(dt, camera) {
     if (!home.ready || ctx.state !== "title") return false;
@@ -919,7 +937,8 @@ function fitOf(camera, pos, look) {
     if (x0 > x1) return { k: 1, sx: 0, sy: 0 };
     // pull back so the group takes ≤ ~78 % of the free space (a little in when it's tiny), then centre it there
     const need = Math.max((x1 - x0) / Math.max(0.1, (fr.x1 - fr.x0) * 0.76), (y1 - y0) / Math.max(0.1, (fr.y1 - fr.y0) * 0.8));
-    const k = Math.max(0.8, Math.min(2.4, need < 0.55 ? 0.85 : need > 1 ? need : 1));
+    // (in town no further than her own street is wide: behind a tall card, What's new or Where to shop, the lens stood in the house across and the lower half was bare brick)
+    const k = Math.max(0.8, Math.min(home.site === "town" ? (camera.aspect < 1 ? FIT.town : FIT.town * 1.3) : 2.4, need < 0.55 ? 0.85 : need > 1 ? need : 1));
     // (pulling back by k shrinks offsets from the screen's middle by ~1/k)
     const cx = (x0 + x1) / 2 / k, cy = (y0 + y1) / 2 / k;
     return { k, sx: (fr.x0 + fr.x1) / 2 - cx, sy: (fr.y0 + fr.y1) / 2 - cy };

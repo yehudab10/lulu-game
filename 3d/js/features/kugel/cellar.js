@@ -88,7 +88,7 @@ function apron(rt, rec, kind = "ducks") {
     if (kind === "dots") for (let i = 0; i < 11; i++) b.ball(0.03, i % 2 ? "#FFFFFF" : "#5F8A9C", -0.15 + (i * 0.115) % 0.33, 0.63 + (i * 0.17) % 0.52, z - 0.005, { sz: 0.25 }, 8);
     if (kind === "map") for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) if ((i + j) % 2) b.box(0.1, 0.1, 0.008, "#C65B5B", -0.155 + i * 0.103, 0.63 + j * 0.1, z);
     if (kind === "bib") { b.ball(0.1, "#B98A5C", 0, 1.03, z, { sx: 1.25, sz: 0.3 }, 10); for (const q of [-1, 1]) b.ball(0.014, "#2A1A14", q * 0.04, 1.05, z + 0.03, {}, 6); }
-    const g = put(rt, b, "Apron", "other", false); g.removeFromParent(); rec.p.obj.add(g); if (kind === "cook") { const m = board(0.36, 0.3, 200, (q, w, h) => { q.fillStyle = "#D6483B"; q.fillRect(0, 0, w, h); words(q, "KISS", w / 2, h * 0.3, h * 0.34, "#FFF6E0", w * 0.9); words(q, "THE COOK", w / 2, h * 0.7, h * 0.26, "#FFF6E0", w * 0.92); }); rt.own(m.geometry, m.material, m.material.map); m.position.set(0, 0.92, 0.183); g.add(m); } return g;
+    const g = put(rt, b, "Apron", "other", false); g.removeFromParent(); rec.p.obj.add(g); if (/woman/i.test(rec.p.obj.userData.personKey || "")) { g.rotation.x = -0.1; g.position.z = 0.115; }      /* (it hangs over a skirt that widens: the skirt came through it) */ if (kind === "cook") { const m = board(0.36, 0.3, 200, (q, w, h) => { q.fillStyle = "#D6483B"; q.fillRect(0, 0, w, h); words(q, "KISS", w / 2, h * 0.3, h * 0.34, "#FFF6E0", w * 0.9); words(q, "THE COOK", w / 2, h * 0.7, h * 0.26, "#FFF6E0", w * 0.92); }); rt.own(m.geometry, m.material, m.material.map); m.position.set(0, 0.92, 0.183); g.add(m); } return g;
 }
 const O = (c, p) => ({ emoji: "🧽", color: "#5F8A9C", person: p });
 const speak = (rt, id, t) => { const c = CREW.find(q => q.id === id.replace(/2$/, "")), p = rt.byId[id]; return rt.say(c.short ? "Mr. Zlatkin" : c.name, t, O(c, p)); };
@@ -114,7 +114,7 @@ export async function reveal(rt) {
 async function washFor(rt, id) {
     const c = CREW.find(q => q.id === id); if (!c) return; const p = rt.byId[id]; let n = 0; rt.lock = true; const move = p ? { x: p.home.x } : null; void move;
     try { Fr.wash(id); n = await wash(rt, { x: 0.65, z: SINK.z, plates: 6, onPlate: () => { const left = R.plate(S, id); did("plate", { id, left }); return left > 0; } }); } finally { Fr.wash(""); if (!rt.disposed) rt.lock = false; }
-    if (rt.disposed || !n) return; if (R.owes(S, id) <= 0) return leaves(rt, c, true); await speak(rt, id, fill(L.washed[0], { n, m: n * 5 }));
+    if (rt.disposed || !n) return; if (R.owes(S, id) <= 0) return leaves(rt, c, true); await speak(rt, id, fill(n === 1 ? L.washed[0].replace("{n} plates", "one plate") : L.washed[0], { n, m: n * 5 }));
 }
 /** Somebody's bill says zero. */
 export async function leaves(rt, c, washed) {
@@ -129,7 +129,7 @@ function hots(rt) {
     for (const c of CREW) { const p = X.crew[c.id]; if (!p) continue; rt.hot({ id: "kc_" + c.id, x: p.home.x, z: p.home.z, r: 1.35, who: c.id, label: `💬 ${c.name}`, action: () => person(rt, c) }); }
     if (S.end !== "own" && S.end !== "told") rt.hot({ id: "kc_wash", x: 0.65, z: SINK.z + 0.95, r: 0.8, label: "🧽 Wash a few", action: async () => { const id = ["pinkas", "krepl", "vogel", "hersh", "zlatkin", "bluma"].find(k => R.owes(S, k) && rt.byId[k]); if (id) return washFor(rt, id); rt.bubble("There's nobody left to wash for. I washed myself out of a job.", rt.lulu.obj, 3); } });
     if (ctx.party && ctx.party.active && S.end !== "own" && S.end !== "told") rt.hot({ id: "kc_ask", x: 2.45, z: SINK.z + 0.85, r: 0.7, label: FR.ask, action: () => { let why = "Nobody's around."; try { why = ctx.group.offer("kugel.dishes"); } catch (e) { /* alone */ } rt.bubble(why || FR.asked, rt.lulu.obj, 3); } });
-    rt.hot({ id: "kc_paper", x: -W + 0.85, z: 0.7, r: 0.85, label: "📰 Read THE DRAIN", action: async () => { X.film.shot((r, tall) => ({ eye: [-W + (tall ? 2.0 : 1.2), 1.55, 0.72], look: [-W, 1.52, 0.7], fov: tall ? 50 : 52 })); rt.lulu.obj.position.z = 1.35; await rt.wait(1.0); if (rt.disposed) return; await rt.runMode({ tap: true, up: "PUT IT DOWN", prompt: () => "Enough news", update(r, dt, P) { this.t = (this.t || 0) + dt; return this.t > 0.4 && !!(P.back || P.interact || P.confirm); } }); if (!rt.disposed) { X.film.cut(); did("read", {}); } } });
+    rt.hot({ id: "kc_paper", x: -W + 0.85, z: 0.7, r: 0.85, label: "📰 Read THE DRAIN", action: async () => { X.film.shot((r, tall) => ({ eye: [-W + (tall ? 2.0 : 1.45), tall ? 1.55 : 1.44, 0.72], look: [-W, tall ? 1.52 : 1.41, 0.7], fov: tall ? 50 : 52 })); rt.lulu.obj.position.z = 1.35; await rt.wait(1.0); if (rt.disposed) return; await rt.runMode({ tap: true, up: "PUT IT DOWN", prompt: () => "Enough news", update(r, dt, P) { this.t = (this.t || 0) + dt; return this.t > 0.4 && !!(P.back || P.interact || P.confirm); } }); if (!rt.disposed) { X.film.cut(); did("read", {}); } } });
     rt.hot({ id: "kc_bed", x: 2.45, z: 1.7, r: 0.95, label: "🪢 Try a hammock", action: async () => { noise(0.2, 0.06, 420); rt.lulu.act("flop"); await rt.wait(1); if (!rt.disposed) rt.bubble(L.bed, rt.lulu.obj, 2.8); } });
 }
 async function person(rt, c) {

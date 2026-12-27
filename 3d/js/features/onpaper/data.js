@@ -38,7 +38,7 @@ export const NAME = "THE ALMOST TOWER";
 export const KOBI = {
     who: "Kobi the contractor", emoji: "👷", color: "#E65100", colors: { Top: "#E65100", Bottom: "#455A64", Hair: "#4E342E" },
     hello: ["You're standing in your living room. A little to the left. THERE. That's your living room.", "You see a hole. I see a hole with a balcony."],
-    pitch: p => `Four rooms, a sun balcony, a sea view if you lean. On paper: ${p.toLocaleString()} 💰, a floor at a time. What can go wrong? Don't answer.`,
+    pitch: p => `Four rooms, a sun balcony, a sea view if you lean. On paper: ${p.toLocaleString("en-US")} 💰, a floor at a time. What can go wrong? Don't answer.`,
     bankQ: "The bank's paper? If I disappear, they pay you back. Where would I disappear to? …It costs a little.",
     signed: ["Mazel tov! You're the owner of some air!", "Sign here. And here. And here, that's my mother's birthday card."],
     after: ["After the holidays.", "After the holidays. God willing. Bli neder.", "Come after the holidays. We'll sit."],
@@ -49,7 +49,7 @@ export const KOBI = {
     fix: ["Hollow? HOLLOW? …It's a little hollow. Boys, again. She has ears."],
     hush: h => `Shhh. Here's ${h} 💰. You heard nothing. It's a MODERN column. It breathes.`,
     solid: ["That one's solid! You see? You hurt its feelings."],
-    extraQ: c => `Come here. Closer. The plan says six floors. Who counts? For ${c.toLocaleString()} 💰 there's a seventh. A penthouse. On paper it's a "water tank".`,
+    extraQ: c => `Come here. Closer. The plan says six floors. Who counts? For ${c.toLocaleString("en-US")} 💰 there's a seventh. A penthouse. On paper it's a "water tank".`,
     extraUp: "Seven! SEVEN! It looks like it was always there!", extraDown: "The inspector counted. Who COUNTS?! It comes down, and there's a fine. I told you it was a water tank.",
     extraReal: "You have the PAPER? A real one? With a stamp? I've never seen one. Can I hold it?",
     favor: "SHE knows him?! Why didn't you SAY? For him there are no holidays! UP!",
@@ -59,7 +59,7 @@ export const KOBI = {
 };
 export const GONE = {
     note: ["BACK IN 5 MINUTES", "(it has been a while)"], see: ["The booth is empty. The suitcase is gone. There's a note.", "Five minutes. He took his CHAIR for five minutes?"],
-    bank: v => `The bank's paper holds: ${v.toLocaleString()} 💰 back. I am SO grown up.`, none: v => `The buyers sold his crane. My share: ${v.toLocaleString()} 💰.`,
+    bank: v => `The bank's paper holds: ${v.toLocaleString("en-US")} 💰 back. I am SO grown up.`, none: v => `The buyers sold his crane. My share: ${v.toLocaleString("en-US")} 💰.`,
 };
 /** The lady on the balcony across the street. She has seen it all, and says it by what is really true. */
 export const MAZAL = { who: "Mazal, second floor", emoji: "👵", color: "#8E24AA", key: "npcWoman", colors: { Shirt: "#8E24AA", Skirt: "#4A148C", Hair: "#ECEFF1" },
@@ -80,7 +80,7 @@ export const BUYER = { who: "Dr. Ra'anan, dentist", emoji: "🦷", color: "#0083
         { q: "Why are you selling?", g: "I want to buy the next hole.", p: "I need the coins.", b: "No reason. NO reason." },
     ],
     nephew: n => (n ? `My nephew knocked. ${n === 1 ? "One column says" : n + " columns say"} hello from the inside. I'm taking that off.` : "My nephew knocked on everything. He's disappointed. He likes finding things."),
-    offer: v => `For the paper: ${v.toLocaleString()} 💰.`, offerKeys: v => `With keys? ${v.toLocaleString()} 💰.`, yes: "Done! I'm going to stare at this poster all night.", no: "Think about it. I'll be here. I like the hole.",
+    offer: v => `For the paper: ${v.toLocaleString("en-US")} 💰.`, offerKeys: v => `With keys? ${v.toLocaleString("en-US")} 💰.`, yes: "Done! I'm going to stare at this poster all night.", no: "Think about it. I'll be here. I like the hole.",
 };
 export const SAY = {
     poster: ["The people on the poster are so happy. One of them is walking a dog on the roof."], model: ["Tiny trees! TINY TREES! There's a tiny me!", "In the model there's a pool. In the hole there's… also water."],

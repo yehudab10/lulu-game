@@ -1,14 +1,15 @@
 // 💻 features/computer — MAKING APPS ON THE WIDE SCREEN (roadmap 93 a): the app runs in a phone beside its code and changes the moment she saves; what she is
 // typing survives an app that ticks beside it; Steps, Pip, the Book, a mistake, Variables, delete; an app begun on the phone is simply there, also in the middle of a
 // sentence that is being written; "Describe it" with a pretend writer: start, put the computer away, find it on the phone with "New"; "Change it", put it back; a reload; no coin.
-const { spawn } = require("child_process"), path = require("path");
+const { spawn } = require("child_process"), path = require("path"), fs = require("fs");
 const PORT = 20000 + Math.floor(Math.random() * 20000), URL_ = `ws://127.0.0.1:${PORT}`, HTTP = `http://127.0.0.1:${PORT}`, SRV = path.join(__dirname, "..", "..", "server");
+const GATE = path.join(require("os").tmpdir(), `lulu-gate-${process.pid}-${PORT}`);      // (lib/appsai-gate.mjs: the slow app is written once she is up)
 let relay = null;
 const start = () => new Promise((ok, no) => {
-  relay = spawn(process.execPath, ["--no-warnings", path.join(SRV, "local-relay.js")], { env: { ...process.env, PORT: String(PORT), ACCT_FAST: "1", APPSAI: "1", APPSAI_FAKE: path.join(SRV, "appsai-fake.mjs") } });
+  relay = spawn(process.execPath, ["--no-warnings", path.join(SRV, "local-relay.js")], { env: { ...process.env, PORT: String(PORT), ACCT_FAST: "1", APPSAI: "1", APPSAI_FAKE: path.join(__dirname, "..", "lib", "appsai-gate.mjs"), APPSAI_GATE: GATE } });
   relay.stdout.on("data", d => { if (/listen/i.test(String(d))) ok(); }); relay.on("error", no); setTimeout(ok, 1500); relay.unref(); relay.stdout.unref(); relay.stderr.unref();
 });
-process.on("exit", () => { try { relay && relay.kill(); } catch (e) { } });
+process.on("exit", () => { try { relay && relay.kill(); } catch (e) { } try { fs.rmSync(GATE, { force: true }); } catch (e) { } });
 module.exports = {
   name: "computermake", fast: "real", prepare: () => start(), viewport: { width: 1280, height: 720 },
   query: `&enable=world,foot,phone,decor,usables,pins,apps,appschool,phonestore,interiors,town,computer&phonestore=1&appstier=1&mpurl=${encodeURIComponent(URL_)}`,
@@ -51,7 +52,7 @@ module.exports = {
       await H.click(`#lcApp [data-draft="say"]`); await t.until(`!!document.querySelector("#paSay")`, "the box", 10000); t.check("no disclaimer, one line under the box", /^Don't type anything personal\.$/.test(await H.text("#paOwn")) && !/Anthropic|Claude/.test(await H.text())); await fit("say");
       t.check("no line of text wider than is comfortable", await t.L(`document.querySelector("#paSay").getBoundingClientRect().width`) <= 640);
       await H.type("#paSay", "a very slow tap counter"); await H.click(`[data-say="go"]`); await t.frames(4); t.check("being written", /less than a minute/.test(await H.text())); await fit("wait");
-      await H.close(); await g(`ctx.phone.openPhone("apps")`); await t.frames(3); t.check("she got up: her phone shows it is still being written", /Writing…/.test(await H.text("#lpApp")));
+      await H.close(); await g(`ctx.phone.openPhone("apps")`); await t.frames(3); t.check("she got up: her phone shows it is still being written", /Writing…/.test(await H.text("#lpApp"))); fs.writeFileSync(GATE, "");
       await t.until(`${AI}.job === null`, "it is written", 20000); await t.frames(6); t.check("…and there it is, New", /Tap Counter/.test(await H.text("#lpApp")) && await H.n("#lpApp .pw-new") === 1, await H.text("#lpApp"));
       await H.click(`#lpApp [data-draft="my.3"]`); await H.click("#paItems .pa-btn"); t.check("it runs on her phone", (await H.nav()).page === "app" && /^1/.test(await H.items()), await H.items()); await g(`(ctx.phone.closePhone(), true)`); await H.settle();
       await H.sit(); await H.click(`#lcApp [data-draft="my.3"]`); await H.click(`#lcApp .lc-side [data-do="say"]`); await H.type("#paSay", "make it pink"); await H.click(`[data-say="go"]`); await t.until(`${AI}.job === null`, "changed", 20000); await t.frames(4);

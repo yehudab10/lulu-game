@@ -143,10 +143,11 @@ function build(rt) {
         B.col("tbl" + tx, tx - 0.65, tx + 0.65, 0.45, 1.75);
         B.box(0.2, 0.32, 0.2, "#CE93D8", tx, 0.9, 1.1);
     }
+    B.box(0.46, 0.05, 0.44, "#6D4C41", SM - 1.4, 0.45, 2.2); B.box(0.46, 0.5, 0.05, "#6D4C41", SM - 1.4, 0.72, 2.41); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(0.04, 0.43, 0.04, "#5D4037", SM - 1.4 + a * 0.2, 0.215, 2.2 + b * 0.18);      // (Bubbe's chair)
     // the people
     const P = (id, key, at, o) => { try { rt.person(id, key, at, o); } catch (e) { /* a model */ } };
     P("host", K.hostKey, { x: DF, z: -0.6, ry: 0 }, { name: K.host, colors: K.hostColors, pose: {} });
-    P("bubbe", "npcWoman", { x: SM - 1.4, z: 1.85, ry: Math.PI }, { name: "Bubbe", colors: { Top: "#7E57C2", Bottom: "#4A148C", Hair: "#BDBDBD" }, pose: { sit: true }, y: 0.05, collide: false });
+    P("bubbe", "npcWoman", { x: SM - 1.4, z: 2.2, ry: Math.PI }, { name: "Bubbe", colors: { Top: "#7E57C2", Bottom: "#4A148C", Hair: "#BDBDBD" }, pose: { sit: true }, y: 0.05, collide: false });
     P("aunt", "npcWoman", { x: SM + 1.3, z: 0.4, ry: 0.3 }, { name: "Tante Fraidy", colors: { Top: "#00897B", Bottom: "#263238", Hair: "#3E2723" }, pose: {} });
     P("dance1", "npcMan", { x: DF - 1.3, z: 0.6, ry: 0.8 }, { name: "Cousin Mendy", colors: { Top: "#FFFFFF", Bottom: "#212121", Hair: "#212121" }, pose: {} });
     P("dance2", "npcKid", { x: DF + 1.3, z: 0.7, ry: -0.8 }, { name: "Cousin Yitzi", colors: { Top: "#B23A48", Bottom: "#212121", Hair: "#5D4037" }, pose: {} });
@@ -164,6 +165,8 @@ function build(rt) {
             try { if (ctx.perks && ctx.perks.give) ctx.perks.give("fed", { from: "simcha" }); } catch (e) { /* */ }
             return r.say("", pick(L.food), tag); } });
     rt.hot({ id: "purpose:dance", x: DF + 2.0, z: 1.5, r: 1.1, label: "💃 Join the circle", action: r => { try { r.lulu.act("wave", 1.2); } catch (e) { /* */ } return r.say("", pick(L.dance), tag); } });
+    // (in by the front door, like the other rooms of this kit: she arrived inside the wall between the two rooms, the lens in her face)
+    rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9); rt.lulu.obj.rotation.y = Math.PI;
     for (const g of GUESTS) { try { g(rt, { DF, SM, tag }); } catch (e) { console.error("[purpose] guest", e); } }
 }
 const DEF = defineInterior({

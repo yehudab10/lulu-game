@@ -10,7 +10,7 @@
 import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { toWorld, toLocal, wH } from "../town/plan.js";
-import { railAt, railEta, railNow, weekday } from "../town/rail.js";
+import { railAt, railEta, railNow, weekday, rests } from "../town/rail.js";
 import { addUse, U, footF, pose, cue } from "./index.js";
 import { input, glyph } from "../../input.js";
 import * as H from "../../hud.js";
@@ -47,7 +47,7 @@ function ensure() {
         const bd = s.board, bp = bd ? W(bd.x, bd.z) : W(x, sz + fz * 0.47); board.position.set(bp.x, bd ? bd.y : 2.05, bp.z); board.rotation.y = bd ? wH(bd.rot) : face; g.add(board);
         // the bench by the house's end
         const bn = s.bench, bc = bn ? W(bn.x, bn.z) : W(x - 5.1, sz + fz * 0.75), bench = new THREE.Group(); bench.position.set(bc.x, 0, bc.z); bench.rotation.y = bn ? wH(bn.rot) : face; g.add(bench);
-        const box = (m, w, h, d, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(px, py, pz); o.castShadow = true; bench.add(o); };
+        const box = (m, w, h, d, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(px, py, pz); o.castShadow = true; o.userData.standing = true; bench.add(o); };          // (standing: she can't walk through it — town/standing.js)
         box(wood, 1.6, 0.07, 0.42, 0, 0.45, 0); box(wood, 1.6, 0.4, 0.06, 0, 0.72, -0.22);
         for (const lx of [-0.7, 0.7]) box(iron, 0.06, 0.45, 0.4, lx, 0.22, 0);
         const door = W(sp.x, sp.z), seatW = bn ? W(bn.x + Math.sin(bn.rot) * 0.05, bn.z + Math.cos(bn.rot) * 0.05) : W(x - 5.1, sz + fz * 0.75 + fz * 0.05);
@@ -67,13 +67,14 @@ function paint(force = false) {
         const rows = [];
         for (const tr of trains()) {
             if (!tr.cfg.local && !s.express) continue;
-            if (tr.cfg.weekdays && !weekday()) continue;
+            if ((tr.cfg.weekdays && !weekday()) || rests(tr)) continue;
             const to = nextStop(tr, s);
             if (RD() && !to) continue;                     // (a tram at the end of its line: not on this stop's board)
             const eta = railEta(tr, s.zc, t), name = to ? to.name : BEYOND[s.name] || "LAST STOP", same = tr.cfg.twin && rows.find(r => r[0] === tr.cfg.line && r[3] === name);
             if (same) same[2] = Math.min(same[2], eta); else rows.push([tr.cfg.line, tr.cfg.color, eta, name]);          // (two Qs that way: one row, the next one)
         }
-        const key = rows.map(r => r[0] + r[3] + fmt(r[2])).join("|");
+        const rest = !rows.length && trains().some(rests);
+        const key = (rest ? "rest" : "") + rows.map(r => r[0] + r[3] + fmt(r[2])).join("|");
         if (!force && key === s.last) continue;
         s.last = key;
         const g = s.can.getContext("2d");
@@ -88,10 +89,10 @@ function paint(force = false) {
             g.textAlign = "right"; g.fillStyle = r[2] <= 0 ? "#69F0AE" : "#FFD54F"; g.font = "bold 20px monospace";
             g.fillText(r[2] <= 0 ? "NOW" : fmt(r[2]), 310, y - 1);
         });
-        if (!rows.length) { g.fillStyle = "#90A4AE"; g.font = "18px monospace"; g.fillText("no trains. it happens.", 12, 90); }
+        if (!rows.length) { g.fillStyle = "#90A4AE"; g.font = "18px monospace"; g.fillText(rest ? ctx.il.restSay("no trams. it's Shabbos.") : "no trains. it happens.", 12, 90); }
         s.tex.needsUpdate = true;
         // (ci/jlm3: a street tram stop's bench says when the next one comes — "🪑 WAIT FOR THE TRAM · 0:40")
-        if (RD() && s.seat) { const nx = rows.reduce((m, r) => Math.min(m, r[2]), Infinity); s.seat.label = `${RD().seat}${isFinite(nx) && nx > 0 ? " · " + fmt(nx) : ""}`; }
+        if (RD() && s.seat) { const nx = rows.reduce((m, r) => Math.min(m, r[2]), Infinity); s.seat.label = rest ? "🪑 SIT" : `${RD().seat}${isFinite(nx) && nx > 0 ? " · " + fmt(nx) : ""}`; }
     }
 }
 hook("prerender", () => {
@@ -191,6 +192,7 @@ const TRAIN = addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 
     // (the ✋ while riding: stay on one more stop — the prompt names the stop after the one she's set for)
     const stayLabel = () => { const k = ahead.indexOf(to); return k >= 0 && k < ahead.length - 1 ? `${glyph("interact")} STAY ON → ${ahead[k + 1].name}` : ""; };
     ctx.foot.script({
+        get hand() { return phase === "ride" && !!RD() && !!stayLabel(); }, handWord: "STAY ON",
         update(dt) {
             t += dt;
             const o = L.obj, r = railAt(tr, railNow(), _r);

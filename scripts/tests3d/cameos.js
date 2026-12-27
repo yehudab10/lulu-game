@@ -139,6 +139,10 @@ module.exports = {
       await mash(OPTS, 30);
       await t.frames(6);
       await t.shot("porch-choice");
+      // Avigail is SEEN in her doorway (a solid "hall" stood in front of her: only her hand came through it)
+      const see = await t.L(`Promise.all([import("three"), import("./js/features/cameos/avigail.js")]).then(([T, m]) => { const v = m.porchView(); if (!v) return "no visit"; v.scene.updateMatrixWorld(true); const r = new T.Raycaster(), p = new T.Vector3(); let n = 0; const of = o => { for (; o; o = o.parent) if (o === v.her) return true; return false; };
+        for (const [x, y] of [[0, 1.45], [0.1, 1.5], [-0.1, 1.5], [0, 1.6], [0, 1.2]]) { p.set(v.her.position.x + x, y, v.her.position.z).sub(v.cam.position).normalize(); r.set(v.cam.position, p); const h = r.intersectObjects(v.scene.children, true).find(q => q.object.visible && !(q.object.material && q.object.material.transparent && q.object.material.opacity < 0.1)); if (h && of(h.object)) n++; } return n + " of 5"; })`);
+      t.check(`Avigail is seen in her own doorway (${see})`, +see[0] >= 4);
       t.check("the porch shows the friendship meter chip", await t.L(`/friends|rivals|frenemies/.test(document.getElementById("cameosChips").textContent)`));
       const ok = await mash(`__lulu3d.state === "playing"`, 140, "/rugelach/i");
       t.check("the porch conversation finishes → back on the road", ok);
@@ -205,6 +209,15 @@ module.exports = {
       t.check("on-foot Lulu model (luluPerson_bouncy) is loaded for the foot feature", await t.game(`ctx.cameos.salon.hasFootModel("bouncy")`));
       await t.frames(20);
       await t.shot("car-new-hair");
+      // (ci/bugs-touch) she only looked in: "Not today", by finger, upright, and she's out with the hair she came with. There was no way out without a new one
+      if (await t.game(`ctx.state === "playing"`)) {
+        await t.page.setViewportSize({ width: 390, height: 844 }); const hair = () => t.L(`(() => { const s = JSON.parse(localStorage.luluSaveV2); return [s.luluHair, s.luluHairStyle].join(); })()`); await t.L(`import("./js/core/save.js").then(m => (m.flushShared(), true))`); const h0 = await hair();
+        await t.game(`(window.__out = 0, ctx.interiors.salon.enter({ from: "foot", exit: () => { window.__out = 1; L3.setState("playing"); } }), true)`); await t.until(`__lulu3d.state === "cameosSalon"`, "in at the door", 20000);
+        await mash(`/SILHOUETTE/.test(document.getElementById("screenCard").textContent) && !document.getElementById("screen").classList.contains("hidden")`, 40); await t.frames(12);
+        const b = await t.L(`(() => { const b = [...document.querySelectorAll(".salon-card .btn")].find(b => /Not today/.test(b.textContent)), q = b && b.getBoundingClientRect(); if (!b) return null; const x = q.x + q.width / 2, y = q.y + q.height / 2, o = document.elementFromPoint(x, y); return { x, y, top: !!o && (o === b || b.contains(o)), h: q.height }; })()`);
+        t.check("the styles have a way out: Not today", !!b && b.top && b.h >= 40, JSON.stringify(b)); await t.shot("salon-nottoday"); if (b) { await t.L(`(document.elementFromPoint(${b.x}, ${b.y}).closest("button").click(), true)`); await t.until(`window.__out === 1`, "out of the salon", 20000); t.check("…out, with the hair she came with", await hair() === h0, h0 + " → " + await hair()); }
+        await t.page.setViewportSize({ width: 960, height: 540 });
+      }
     }
 
     if (want("crash")) {
@@ -216,8 +229,17 @@ module.exports = {
       await t.until(`__lulu3d.state === "wrecked"`, "out of hearts → wrecked");
       await t.until(`__lulu3d.state === "cameosCrash"`, "the crash aftermath claims the wreck", 90000);
       t.check("the crash aftermath claims the wreck (hooks.wreck)", true);
+      await t.frames(4);
+      const lens = await t.game(`(() => { const q = ctx.car.pos.clone().project(ctx.camera); return { x: +q.x.toFixed(2), y: +q.y.toFixed(2), z: +q.z.toFixed(3) }; })()`);
+      t.check("…and the lens is on her car from the start, not up an empty road", Math.abs(lens.x) < 1 && Math.abs(lens.y) < 1 && lens.z < 1, JSON.stringify(lens));
       await t.frames(70);
       await t.shot("crash-driver");
+      // (upright: she and the driver who storms out are both in the picture — he was cut off at the edge, his line with him)
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(60);
+        const at = await t.game(`(() => { const S = ctx.cameos.crash.crashScene(), f = S && S.focus && (S.focus.obj || S.focus); if (!f) return null; const V = p => { const v = p.clone(); v.y = 1.3; v.project(ctx.camera); return [+v.x.toFixed(2), +v.y.toFixed(2), v.z < 1]; }; return { she: V(ctx.car.pos), he: V(f.position) }; })()`);
+        const seen = q => q[2] && Math.abs(q[0]) < 0.9 && Math.abs(q[1]) < 0.9;
+        t.check("upright: she and the angry driver are both in the picture", !!at && seen(at.she) && seen(at.he), JSON.stringify(at));
+        await t.page.setViewportSize(v0); await t.frames(3); }
       await t.until(`__lulu3d.ctx.cameos.crash.crashScene() && __lulu3d.ctx.cameos.crash.crashScene().slammed`, "the revenge car flattens the angry driver", 90000);
       await t.frames(6);
       await t.shot("crash-revenge");
@@ -232,6 +254,7 @@ module.exports = {
       t.check("Dr. Shtern delivers a diagnosis", await t.L(`/You've got/.test(document.querySelector("#dialog .text").textContent) || /DR\\. SHTERN/i.test(document.querySelector("#dialog .name").textContent)`));
       await mash(OPTS, 40);
       await t.shot("er-care");
+      t.check("Nurse Tammy asks with her own face (it was the doctor's)", await t.L(`import("./js/core/dialog.js").then(m => { const o = m.DLG.opts && m.DLG.opts.person; return /Tammy/.test(m.DLG.name) && !!o && /tammy|Woman/.test((o.obj || o).userData.personKey || ""); })`));
       t.check("care menu offers two treatments + the RUN option", await t.L(`document.querySelectorAll("#dialog .opt").length === 3 && /RUN/.test(document.querySelectorAll("#dialog .opt")[2].textContent)`));
       await t.tap(0);   // the first (paid) treatment
       await mash(`!!document.querySelector(".punch")`, 40);

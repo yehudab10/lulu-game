@@ -3,6 +3,7 @@
 //
 // THE SWITCH: `?broadway=1` on for a page, `?broadway=0` off; a test page (?test) follows `&enable=…broadway…`. Its door is on Times
 // Square-ish, so it is never open to walk into while that (or Manhattan) is off.
+import { restWord } from "../seasons/restword.js";
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]broadway=([^&]*)/) || [])[1];
 export const SWITCH = { on: true };
@@ -45,7 +46,7 @@ export const HALF = 0.5;             // the booth on the square, for whatever ha
 
 export const NAME = "The Schmaltz Theater";
 export const L = {
-    door: "🎭 The Schmaltz Theater", dark: "🎭 The Schmaltz: dark tonight", shut: "GONE HOME FOR SHABBOS. SO SHOULD YOU.",
+    door: "🎭 The Schmaltz Theater", dark: "🎭 The Schmaltz: dark tonight", get shut() { return restWord("GONE HOME FOR SHABBOS. SO SHOULD YOU."); },
     office: "Pessy (box office)", usher: "Mr. Fein (the usher)",
     officeHi: (show, when) => `${show}, ${when}. Where do you want to sit? Don't say "somewhere good." Everybody says that.`,
     officeOn: show => `${show} started already. I can still sell you a chair. The usher will sigh at you, that's free.`,
@@ -76,5 +77,5 @@ export const LOTTO = { h: 18, at: "6 pm", perf: 2, odds: 1 / 6, guests: 3, grace
     say: { usher: "The LOTTO! Row C, all of you. Eleven years I work here, I never won it. Go. Sit. Enjoy.", back: "You won, mazel tov. You're also late. Row C is sitting. For you there's the back, it's very exclusive, it's by the door.", gone: "The lotto seats? A man from Teaneck has them. He was early. Teaneck people are always early." } };
 export const BOOTH = { who: "Shprintzy (half-price tickets)", label: "🎟️ Half-price tickets",
     hi: (show, at) => `Half price! ${show}, ${at}. It's the whole show. The sign is a joke. My brother painted the sign.`, on: show => `${show} started. For half price you get the half that's left. That's not a joke, that's math.`,
-    shut: "Closed. Shabbos is full price.", in: "Your name's in the hat. It's a real hat. It was my zeidy's. We pick at six.", again: "You're in the hat already. One name, one hat. What do you want, two heads?", late: "We picked already. Tomorrow's hat is open, I'll put you in.",
+    get shut() { return restWord("Closed. Shabbos is full price."); }, in: "Your name's in the hat. It's a real hat. It was my zeidy's. We pick at six.", again: "You're in the hat already. One name, one hat. What do you want, two heads?", late: "We picked already. Tomorrow's hat is open, I'll put you in.",
     lotto: "🎩 The lotto (free)" };

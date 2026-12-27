@@ -76,8 +76,10 @@ module.exports = {
       await holdHorn(18);
       if (await t.until(`__lulu3d.state === "lawStop"`, "cop: HOLD L1 → 🚨 pull-over scene", 20000)) {
         t.check("cop: a ticket was written from the book", (await g(`ctx.rides.current.data.tickets`)) === 3);
-        await t.frames(20);
+        await t.frames(80);
         await t.shot("cop-pullover");
+        const who = await g(`(() => { const v = ctx.camera.position.clone().set(__ahead.x, 1, __ahead.z).project(ctx.camera); return [+v.x.toFixed(2), +v.y.toFixed(2), v.z < 1]; })()`);
+        t.check("cop: the car she stopped is in the picture", who[2] && Math.abs(who[0]) < 0.9 && Math.abs(who[1]) < 0.9, JSON.stringify(who));
         await t.hold(1, 1); await t.frames(30); await t.hold(1, 0);
         await t.until(`__lulu3d.state === "playing"`, "cop: ⏭ the pull-over lands back on the road", 60000);
       }

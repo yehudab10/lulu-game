@@ -21,7 +21,7 @@ export const PEOPLE = {
  */
 export const BEATS = [
     {
-        id: "pizza", town: "midwood", spot: "pizza", u: -3.6, n: 2.4, hours: [12, 21], who: ["shloime", "toby", "gitty"], table: true,
+        id: "pizza", town: "midwood", spot: "pizza", u: 3.4, n: 0.75, hours: [12, 21], who: ["shloime", "toby", "gitty"], table: true,
         label: "👀 SHLOIME… AND TOBY?!", far: ["*two people at the little table outside the pizza shop, sharing ONE slice, very carefully not looking at each other*", "*Shloime is hiding behind a menu. Upside down.*"],
         lines: [
             ["lulu", "TOBY?! And… is that Shloime Pollack? From LAKEWOOD? With Baby Gitty?"],

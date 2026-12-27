@@ -54,6 +54,7 @@ module.exports = {
       for (const [w, h] of [[390, 844], [844, 390]]) {
         const r = await fits(w, h, sel);
         t.check(`${name} fits ${w} × ${h}, every control ≥ 44 × 40`, fitOk(r, w, h), JSON.stringify(r));
+        if (sel === ".card.bk-loanc") { const v = await t.L(`JSON.stringify(["bkSign", "bkLoanBack"].map(i => Math.round(innerHeight - document.getElementById(i).getBoundingClientRect().bottom)))`); t.check(`…and both ways out of it, sign and not now, are on the screen without scrolling (${w} × ${h})`, JSON.parse(v).every(d => d >= 0), v); }
         await t.shot(`bankloans-${name.replace(/\W+/g, "-").toLowerCase()}-${w > h ? "side" : "up"}`);
       }
       await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);

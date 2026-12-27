@@ -22,7 +22,7 @@ const HANG = y => `(window.__up = setInterval(() => { const c = __lulu3d.ctx, F 
 async function body(t, pages) {
   const A = hostPage(t); A.game = t.game; const B = await guestPage(t, "B", SAVE2("Goes Up", true), Q, undefined, SAVE3); pages.push(B); await B.until(`__lulu3d && __lulu3d.state === "title"`, "B boots", 120000);
   // the field
-  await road(A, 9130 - 112, 30); await road(B, 9130 - 100, 26); await A.until(`${S}.connected`, "A: online"); await B.until(`${S}.connected`, "B: online"); if (!t.check("A sees B at the field", await A.until(`Object.values(${S}.peers).some(p => p.onScreen)`, "A sees B", 60000))) return;
+  await road(A, 10230 - 112, 30); await road(B, 10230 - 100, 26); await A.until(`${S}.connected`, "A: online"); await B.until(`${S}.connected`, "B: online"); if (!t.check("A sees B at the field", await A.until(`Object.values(${S}.peers).some(p => p.onScreen)`, "A sees B", 60000))) return;
   t.check("the field stands for both", await A.game(`!!${FD}.B.g`) && await B.game(`!!${FD}.B.g`)); await B.game(`(${FD}.go(), true)`); await B.game(HANG(3.5)); t.check("she goes up there on the other screen too", await A.until(`(${inG(JETS)}) > 1.5`, "up", 30000)); await t.shot("field");
   t.check("the clock is only hers", await B.game(`${FD}.R.on`) && !await A.game(`${FD}.R.on`)); await B.game(`(clearInterval(window.__up), ${FD}.stop(), true)`); await B.until(`!__lulu3d.ctx.play.jump.pilot`, "down", 20000);
   // the evening: B doesn't own one now

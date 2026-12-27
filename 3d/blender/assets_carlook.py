@@ -68,8 +68,8 @@ def cop_spec():
 def van_spec():
     return Spec(name="Van", kind="van", L=2.45, W=0.97, zb=0.32, belt=1.12, hood=1.00, deck=1.14, roof=1.92,
                 ws=(-1.62, -0.98), rw=(2.22, 2.40), tumble=0.06, nose_round=0.55, tail_round=0.2, box=4.5,
-                R=0.36, TW=0.26, track=0.84, FY=-1.60, RY=1.65, head=(0.62, 0.86, "rect"), tail=(0.80, 1.10),
-                tail_size=(0.18, 0.46), grille=(0.80, 0.16), bumper="dark", doors=[(-0.95,), (-0.15,), (1.95,)],
+                R=0.36, TW=0.26, track=0.84, FY=-1.60, RY=1.65, head=(0.62, 0.86, "rect"), tail=(0.76, 0.86),
+                tail_size=(0.18, 0.34), grille=(0.80, 0.16), bumper="dark", doors=[(-0.95,), (-0.15,), (1.95,)],
                 handles=[-0.55, 0.30], windows=[(-0.90, -0.22), (-0.05, 0.95), (1.10, 2.05)], rails=True)
 
 
@@ -96,7 +96,7 @@ def minivan_spec():
     return Spec(name="TownMinivan", kind="van", L=2.50, W=0.98, zb=0.34, belt=1.18, hood=1.02, deck=1.16, roof=1.90,
                 ws=(-1.55, -0.85), rw=(2.18, 2.42), tumble=0.08, nose_round=0.7, tail_round=0.3, box=4.0,
                 R=0.36, TW=0.26, track=0.84, FY=-1.62, RY=1.68, paint=("Paint", "#C3C8CE"), head=(0.62, 0.90, "rect"),
-                tail=(0.84, 1.15), tail_size=(0.18, 0.50), grille=(0.80, 0.14), bumper="dark",
+                tail=(0.76, 0.90), tail_size=(0.18, 0.36), grille=(0.80, 0.14), bumper="dark",
                 doors=[(-0.85,), (-0.20,), (1.95,)], handles=[-0.45, 0.25], rails=True, extras=seats,
                 side_glass=mat("Glass", "#9FD8FF", rough=0.05))
 
@@ -425,7 +425,7 @@ def chaverim_spec():
     return Spec(name="CommunityChaverim", kind="van", L=2.70, W=1.0, zb=0.42, belt=1.24, hood=1.10, deck=1.24, roof=1.95,
                 ws=(-1.42, -0.85), rw=(2.40, 2.62), tumble=0.06, nose_round=0.5, tail_round=0.2, box=4.5,
                 R=0.40, TW=0.30, track=0.86, FY=-1.55, RY=1.60, paint=("Paint", "#3A4149"), head=(0.62, 0.95, "rect"),
-                tail=(0.86, 1.20), tail_size=(0.18, 0.48), grille=(0.80, 0.16), bumper="dark", doors=[(-0.82,), (0.25,), (1.30,)],
+                tail=(0.78, 0.90), tail_size=(0.17, 0.34), grille=(0.80, 0.16), bumper="dark", doors=[(-0.82,), (0.25,), (1.30,)],
                 handles=[-0.45, 0.6], windows=[(-0.78, 0.20), (0.32, 1.25), (1.38, 2.32)], extras=ch)
 
 

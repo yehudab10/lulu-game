@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { defineInterior, sliced, pick, pool } from "../interiors/engine.js";
 import { rooms, signTexture, D } from "./rooms.js";
-import { TOWNS, MAYOR, TICKET, WINDOWS, CLOSED, CLERKS, COMPLAINTS, BOARD, WAITING, SECRETARY, OUT_CUTTING } from "./data.js";
+import { TOWNS, MAYOR, TICKET, WINDOWS, CLOSED, RESTS, CLERKS, COMPLAINTS, BOARD, WAITING, SECRETARY, OUT_CUTTING } from "./data.js";
 import { S, saveSoon, force, townId, mayorIn, closedWindow, stat } from "./state.js";
 import { dressHall } from "./hall-set.js";
 
@@ -160,7 +160,7 @@ function* build(rt) {
     rt.hot({ id: "secretary", x: LB - 1.95, z: -1.05, who: "secretary", r: 0.9, label: `💬 ${T.secretary.name}`,
         action: r => r.say(T.secretary.name, V.mayor ? secLine() : OUT_CUTTING, { emoji: "🗂️", person: r.byId.secretary, color: "#6A1B9A" }) });
     if (V.mayor) {
-        try { rt.person("mayor", "npcMan", { x: MO, z: -2.1, ry: 0 }, { name: T.mayor.name, colors: T.mayor.colors, pose: {}, scale: 1.04 }); } catch (e) { /* model */ }
+        try { rt.person("mayor", "npcMan", { x: MO, z: -2.1, ry: 0 }, { name: T.mayor.name, colors: T.mayor.colors, pose: { sit: true }, y: 0.05, scale: 1.04 }); } catch (e) { /* model */ }
         rt.hot({ id: "mayor", x: MO, z: -0.5, who: "mayor", r: 1.1, label: `${T.mayor.emoji} Meet ${T.mayor.short}`, action: talkMayor });
     } else {
         rt.hot({ id: "mayor", x: MO, z: -0.5, r: 1.1, label: "🪑 Look at the mayor's empty chair", action: r => r.say("Lulu", pick(["Empty. A note on the desk: 'OUT CUTTING. BACK SOON.' Behind it, his portrait smiles at nobody.", "His chair is still spinning. He left in a hurry. A ribbon emergency."]), { emoji: "🪑" }) });
@@ -198,6 +198,8 @@ export const COVER = { fee: 5,
     done: ["*slides over to the next window* What do you need, sweetheart?", "Fine. FINE. *moves the BACK IN 5 sign an inch* What do you need?"],
     wait: "I'll wait." };
 async function windowTalk(rt, w, shut, as = null) {
+    const day = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null;
+    if (day && (day.shabbos || day.yomtov)) return rt.say(w.label, pick(RESTS).replace("{day}", day.shabbos ? "Shabbos" : "Yom Tov"), { emoji: "🕯️", color: "#795548" });
     if (shut) {
         await rt.say(`${w.label}`, closedLine(), { emoji: "🚪", color: "#795548" });
         if (rt.disposed) return;

@@ -63,7 +63,7 @@ function due() {
     const sc = school(), prog = sc && sc.walk;
     if (!prog || !PROGRAMMES[prog]) return null;
     if (ctx.state !== "footRun" || !ctx.foot || !ctx.foot.active || ctx.dialogOpen) return null;
-    if (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0)) return null;
+    if (ctx.law && ctx.law.hunted) return null;          // (an old warrant doesn't cost her the ceremony)
     const T = ctx.town, q = GR.quad;
     const dr = !q && T && T.active && T.spot ? T.spot("collegeDoor") : null;
     const sp = T && T.active && q && q.town === T.id ? q : dr ? Object.assign({ door: true }, dr) : T && T.active && T.spot ? T.spot("college") : null;
@@ -151,7 +151,7 @@ async function ceremony({ prog, sp }) {
         }
         for (const x of R.caps) x.rec.pose = { cheer: true };
         R.cheer = true;
-        try { ui("reward"); if (ctx.foot.confetti) ctx.foot.confetti(F.pos.x, F.pos.z); } catch (e) { /* */ }
+        try { ui("reward"); const fx = ctx.car && ctx.car.fx; if (fx && fx.burst) for (const col of [[1, 0.25, 0.5], [1, 0.84, 0.25], [0.25, 0.77, 1], [1, 1, 1]]) fx.burst(F.pos.x, 2.4, F.pos.z, 10, 3, col, 1.4, 1.1); } catch (e) { /* */ }
         await wait(1.9);
         R.cheer = false; for (const x of R.caps) { x.rec.pose = {}; try { x.rec.p.act("clap"); } catch (e) { /* */ } }
         GR.beat = "done";

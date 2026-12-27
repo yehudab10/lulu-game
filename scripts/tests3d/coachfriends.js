@@ -80,6 +80,9 @@ async function body(t, pages) {
   const inside = await A.game(`(() => { const R = ctx.coach.debug.CO.ride, m = R && R.I.mesh && R.I.mesh.obj; const p = Object.values(${S}.peers).find(p => p.f); const g = p && (p.ghost || p.g); const o = g && g.obj; if (!m || !o) return null; const q = m.worldToLocal(o.getWorldPosition(new o.position.constructor())); return { x: +q.x.toFixed(2), y: +q.y.toFixed(2), z: +q.z.toFixed(2) }; })()`);
   t.check("SEAT: …and B is drawn inside A's coach (not on the kerb)", !inside || (Math.abs(inside.x) < 1.6 && Math.abs(inside.z) < 6.5 && inside.y > 0.6), JSON.stringify(inside));
   await t.shot("coachfriends-seated");
+  // one seat each (without a group everybody got the first seat, in a group a seat by her id alone: they sat in each other)
+  const SEAT = `ctx.coach.debug.CO.ride.k`; let ks = []; for (let i = 0; i < 40; i++) { ks = [await A.game(SEAT), await B.game(SEAT)]; if (ks[0] !== ks[1]) break; await A.frames(4); }
+  t.check("SEAT: each has a seat of her own", ks[0] !== ks[1], ks.join(" / "));
   // off before it leaves: both get off with ✋ and stand on the kerb again
   await A.game(`(ctx.coach.debug.getOff(), true)`); await B.game(`(ctx.coach.debug.getOff(), true)`);
   t.check("✋ before it leaves: both get off (no fare taken)", await A.until(`!ctx.coach.riding`, "A off", 15000) && await B.until(`!ctx.coach.riding`, "B off", 15000));

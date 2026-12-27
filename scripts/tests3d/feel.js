@@ -83,6 +83,12 @@ module.exports = {
     await A(`(A.spatial.setMaxVoices(8), __capH.forEach(h => h.stop()), A.spatial.stopAll(), true)`);
     await t.frames(4);
     t.check("stopAll frees every emitter", (await A(`A.spatial.stats().emitters`)) === 0);
+    // a sound cut short (one honk at her, the police siren's yelp): it was told to stop before it started, so it never sounded and no other sound round her moved until its time was up
+    await A(`(globalThis.__cutH = A.spatial.play("horn", { x: ctx.car.pos.x + 5, y: 1, z: ctx.car.pos.z }, { dur: 1.5 }), true)`);
+    await t.frames(4);
+    const cut = await A(`A.spatial.voices.filter(v => v.src && v.em && v.em.kind === "horn").length`);
+    t.check("a sound cut short is heard too", cut === 1, String(cut));
+    await A(`(A.spatial.stopAll(), true)`);
 
     // ── passing traffic whooshes ──
     const p0 = await g(`ctx.feel.debug.passes().n`);
@@ -207,6 +213,27 @@ module.exports = {
     t.check("20 hits (with heals + repairs): no leaked geometries / textures / scene objects", mem1.geo <= mem0.geo + 1 && mem1.tex <= mem0.tex + 1 && mem1.kids <= mem0.kids,
       `${JSON.stringify(mem0)} → ${JSON.stringify(mem1)} · ${JSON.stringify(st)}`);
     t.check("spatial emitters stay bounded", (await A(`A.spatial.stats().emitters`)) <= 8);
-    await g(`(ctx.traffic.config.enabled = true, true)`);
+    // ── a police stop beside a row of coins: not drawn while the officer is there, back when he's gone, none taken ──
+    const row = `(() => { const W = ctx.world, p = ctx.car.pos, out = []; for (const c of W.chunks.values()) for (const q of c.coins || []) if (!q.taken && Math.hypot(q.x - p.x, q.z - p.z) < 25) out.push(q); return { n: out.length, away: out.filter(q => q.under > W.time).length }; })()`;
+    await g(`(L3.startRun({ mode: "cruise", s: 400 }), true)`);
+    await t.until(`__lulu3d.state === "playing"`, "a fresh cruise", 20000);
+    await g(`(() => { let b = null; for (const c of ctx.world.activeChunks()) for (const k of c.coins || []) { if (k.taken) continue; const n = ctx.world.road.nearest(k.x, k.z, c.s0 + 100, {}); if (n.d > 0 && n.s > 420 && (!b || n.s < b.s)) b = { s: n.s, d: n.d }; } if (!b) return false; const s = b.s - 4.5, p = ctx.world.road.point(s, b.d, {}); ctx.car.place(p.x, p.z, ctx.world.road.at(s).h); ctx.car.s = s; ctx.car.d = b.d; ctx.cam.snap(); return true; })()`);
+    await t.frames(4);
+    const before = await g(row);
+    await g(`ctx.law.stop({ reason: "SPEEDING", charges: ["SPEEDING"] })`);
+    await t.until(`__lulu3d.state === "lawBust"`, "pulled over", 20000); await t.frames(30);
+    const during = await g(row);
+    t.check("pulled over beside a row of coins: none hangs in the officer's way", before.n > 0 && before.away === 0 && during.n >= before.n && during.away === during.n, JSON.stringify([before, during]));
+    await g(`(L3.setState("playing"), true)`); await t.frames(12);
+    const after = await g(row);
+    t.check("…and they're all back when it's over", after.away === 0 && after.n >= before.n, JSON.stringify(after));
+    // ── on foot with her back to her own car, looking all the way up: the lens is in the car, so the car isn't drawn; one step on, it's there ──
+    await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+    await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot by her car", 20000);
+    const look = async pitch => { await g(`(() => { const F = ctx.foot.debug.F, s = F.car.stub, f = ctx.cam.free; F.pos.x = s.x + Math.cos(s.h) * 1.55; F.pos.z = s.z - Math.sin(s.h) * 1.55; f.yaw = s.h + Math.PI / 2; f.pitch = ${pitch}; f.idle = 0; ctx.cam.snap(); return true; })()`); await t.frames(6);
+      return g(`(() => { const s = ctx.foot.debug.F.car.stub, c = ctx.camera.position, dx = c.x - s.x, dz = c.z - s.z, x = dx * Math.cos(s.h) - dz * Math.sin(s.h), z = dx * Math.sin(s.h) + dz * Math.cos(s.h); return { inside: Math.abs(x) < 1.02 && Math.abs(z) < 2.22 && c.y < 1.22, drawn: s.obj.visible }; })()`); };
+    const up = await look(-0.35), level = await look(0.3);
+    t.check("looking up beside her car: the lens never sees it from the inside", up.inside && !up.drawn, JSON.stringify(up));
+    t.check("…and the car is there again as soon as the lens is out", !level.inside && level.drawn, JSON.stringify(level));
   },
 };

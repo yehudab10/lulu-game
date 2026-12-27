@@ -50,7 +50,7 @@ export function holy() {
     if (RB.force.holy != null) return RB.force.holy;
     try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return !!(d && (d.shabbos || d.yomtov)); } catch (e) { return false; }
 }
-const inParty = () => { try { return !!(ctx.party && ctx.party.activity && ctx.party.activity()); } catch (e) { return false; } };
+const inParty = () => { try { const a = ctx.party && ctx.party.active && ctx.party.activity; return !!(a && a.k && !/^(lobby|roam|trip)$/.test(a.k)); } catch (e) { return false; } };
 /** On at all for this player right now (THE switch + US + not Dina / the tutorial / Shabbos). */
 export const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !abroad() && !(ctx.G && ctx.G.tutorial) && !holy();
 /** Free to start a job now (not mid-chase, not mid-arrest, not in a party game). */

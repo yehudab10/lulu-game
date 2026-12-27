@@ -23,6 +23,7 @@ module.exports = {
     t.check("title has 📸 Photo mode", (await t.titleItems()).some(s => /Photo mode/.test(s)));
     await t.click(/Photo mode/);
     t.check("photo mode opens from the title", await G(`ctx.state === "playPhoto" && !document.getElementById("pp-root").classList.contains("hidden")`));
+    { const o = await t.L(`(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; return { help: r("#pp-ui .pp-help"), bar: r("#pp-ui .pp-bar") }; })()`); t.check("the line that says how it works isn't behind the panel", o.help[1] <= o.bar[0] + 2, JSON.stringify(o)); }
     await t.frames(4);
     await t.tap(1);
     await t.until(`__lulu3d.state === "title" && !!document.querySelector("#screenCard .logo")`, "○ goes back to the title screen");
@@ -65,6 +66,8 @@ module.exports = {
     await t.hold(7, 1);
     await t.frames(2);
     await t.shot("ramp-approach");
+    const chev = await G(`(() => { const out = []; ctx.scene.traverse(o => { const q = o.geometry && o.geometry.parameters; if (!q || q.width !== 2.4 || q.height !== 2.4) return; const P = o.geometry.attributes.position, U = o.geometry.attributes.uv; for (let i = 0; i < P.count; i++) if (U.getY(i) > 0.99) out.push(P.getZ(i) > 0); }); return out; })()`);
+    t.check("the yellow chevrons point at the ramp, not back at her", chev.length > 0 && chev.every(Boolean), JSON.stringify(chev.slice(0, 4)));
     if (!await t.until(`__lulu3d.ctx.play.jump.air`, "hits the ramp and takes off", 8000)) return;
     await t.frames(5);
     const y = await G(`ctx.car.model.position.y`);
@@ -232,6 +235,10 @@ module.exports = {
         await G(`(() => { const s = ctx.play.photo.state, o = ctx.foot.obj; s.t = 2; s.yaw = o.rotation.y + 0.4; s.pitch = 0.15; s.dist = 3.4; s.rise = 0; })()`);
         await t.frames(12);
         await t.shot("photo-foot-dance");
+        // (nobody looks up under her skirt: pulled all the way down and in, on the street and on something high)
+        const low = up => G(`(() => { const s = ctx.play.photo.state, o = ctx.foot.obj; s.t = 2; s.target.set(o.position.x, o.position.y + ${up} + 1, o.position.z); s.pitch = -0.12; s.dist = 1.6; s.rise = -0.8; })()`).then(() => t.frames(6)).then(() => G(`ctx.camera.position.y - (ctx.play.photo.state.target.y - 1)`));
+        const lows = [await low(0), await low(6)];
+        t.check("the lens never sinks below the hem of her skirt, not on a terrace either", lows.every(v => v > 0.4), lows.join(" / "));
         await t.tap(1);
         t.check("○ goes straight back to the walk", await G(`ctx.state === "footRun" && ctx.foot.phase === "walk" && !ctx.paused`));
         t.check("…exactly where she stood", await G(`ctx.foot.obj.position.toArray()`).then(p => p.every((v, i) => Math.abs(v - fp0[i]) < 1e-9)));

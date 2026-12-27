@@ -18,6 +18,7 @@
 // Nothing here PAYS: a sale returns less than she paid (proven for every row in highlifeplaces). Homes are open on
 // Shabbos; boards don't meet. Dina's mode: none. Not counted in realestate's registry (its 10-home count is the relay's).
 // Save: S.res[id] (the morning's S.pent migrated into S.res.penthouse, unchanged).
+import { restWord } from "../seasons/restword.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import { choose, say } from "../../core/dialog.js";
@@ -177,7 +178,7 @@ export async function door(go, id = "penthouse") {
     const i = await ask(r.doorman, hello, first, M);
     if (i > 0 && i <= extra.length) return extra[i - 1].act();
     if (i !== 0) return;
-    if (holy()) return tell(r.doorman, id === "penthouse" ? r.shabbos : `"${r.president.split(" (")[0]} doesn't do business on Shabbos. Come back after. It isn't going anywhere."`, M);
+    if (holy()) return tell(r.doorman, id === "penthouse" ? r.shabbos : restWord(`"${r.president.split(" (")[0]} doesn't do business on Shabbos. Come back after. It isn't going anywhere."`), M);
     await tell(r.doorman, r.ask, M);
     let gave = false;
     for (let k = 0; k < 3; k++) {

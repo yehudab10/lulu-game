@@ -7,6 +7,7 @@
 //      (alone in the dock, two charges or more) page four is gone — law's own court hook (court.js › EVENT_HOOKS, drop: 1:
 //      the lightest charge leaves the sheet). Decided when she pays: found → the judge finds the page in the clerk's drawer:
 //      BRIBING A PUBLIC SERVANT on her file (federal — features/fedprison's tag) and her name in the paper (power's door).
+import { restWord } from "../seasons/restword.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon, wallet } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
@@ -25,7 +26,7 @@ export const CLERK = {
     pageDone: "\"What rugelach? I don't see any rugelach.\" (She is eating the rugelach.)",
     pageHeld: "\"It's arranged. Page four is very nervous. Go get arrested — I mean, don't. But if.\"",
     broke: n => `"Rugelach AND ${n}. You have neither."`,
-    shabbos: "\"Shabbos. The court is closed. Even the pages rest.\"",
+    get shabbos() { return restWord("\"Shabbos. The court is closed. Even the pages rest.\""); },
     // her hearing (law's court event)
     gone: [
         { who: "BAILIFF", p: "bailiff", text: "Your honor — the file. Page four is… not here." },

@@ -8,6 +8,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { addCoins } from "../../core/driving.js";
 import { models, cloneWithColors, findNodes } from "../../models.js";
 import * as H from "../../hud.js";
+import { holyNow } from "../storefronts/hours.js";
 import { CM, on, onFoot, luluPos, rand, pick, clamp, getPerson, putPerson, walkTo, bubble, luluSay, sfx, stat, townCfg, hintOnce, later } from "./common.js";
 import { respond, leave, removeVehicle } from "./fleet.js";
 import { SCENES, ARRIVE_FAST, CHESED, GOSSIP_CHESED, LULU_CALL, ORGS } from "./lines.js";
@@ -22,12 +23,14 @@ let bike = null, spare = null;
 const inTown = () => !!(ctx.town && ctx.town.active);
 const keyOf = list => list.find(k => models[k]) || "npcMan";
 
+/** Shabbos / Yom Tov: nobody of theirs is out with a car, and nobody phones for one (somebody hurt is another matter). */
+export const carsOut = () => !holyNow();
 /** Start a scene of `kind` (random if omitted) near her: in town on a free kerb, else on the highway's shoulder ahead. */
 export function startScene(kind = null, opts = {}) {
     if (CM.scene || !CM.loaded) return null;
     const town = inTown();
     const cfg = townCfg();
-    const kinds = (town && cfg ? cfg.scenes.kinds : ["flat", "lockout", "battery"]).filter(k => SCENES[k] && (!cfg || cfg.orgs[SCENES[k].org] !== false));
+    const kinds = (town && cfg ? cfg.scenes.kinds : ["flat", "lockout", "battery"]).filter(k => SCENES[k] && (!cfg || cfg.orgs[SCENES[k].org] !== false) && (k === "hurt" || carsOut()));
     kind = kind || pick(kinds);
     const def = SCENES[kind];
     if (!def) return null;
@@ -234,7 +237,7 @@ function maybeStart(dt) {
     startScene();
 }
 /** The highway's version (fleet.js asks for it on the approach to a town). */
-CM.onRoadside = () => { if (!CM.scene && on()) startScene(pick(["flat", "battery", "lockout"])); };
+CM.onRoadside = () => { if (!CM.scene && on() && carsOut()) startScene(pick(["flat", "battery", "lockout"])); };
 
 // ── on foot: ✋ "call Chaverim for them" ──────────────────────────────────
 export const sceneSpot = {

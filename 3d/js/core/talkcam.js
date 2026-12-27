@@ -123,6 +123,8 @@ function isClear(o) {
     if (!mm || mm.colorWrite === false || (mm.transparent && mm.opacity < 0.5)) return true;
     return !!(o.isInstancedMesh && o.count === 0);
 }
+/** Drawn, or drawn as part of its room's one-mesh shell (interiors/onedraw.js hides the originals: their walls and counters are still there). */
+const there = o => o.visible || o.userData.inShell === true;
 function rootOf(o) { let n = o; while (n.parent) n = n.parent; return n; }
 function shownIn(o) { for (let n = o; n; n = n.parent) if (!n.visible) return false; return !!o.parent; }
 /** The dialogue box's top edge as a view y (-1 bottom … 1 top); re-read every ~0.4 s while a box is up. */
@@ -138,6 +140,10 @@ function boxTop(dt) {
 
 // ── who she's talking to ───────────────────────────────────────────────
 function luluLine() { return /^(lulu|you)\b/i.test(String(DLG.name || "").replace(/<[^>]*>/g, "").trim()); }
+/** A hall's people drawn as ONE crowd (features/airport/terminal-crowd.js: the airports, the plane, the hotels): no body of their
+ *  own to find, only a bubble anchor at their feet — the lens stayed where it was, once straight over Lulu's own head. */
+const NOBODY = [], crowdOf = R => (R.data && R.data.crowd && R.data.crowd.agents) || NOBODY;
+function crowdTalker(R) { const a = crowdOf(R).find(q => q.talkT > 9 && q.anchor); return a ? a.talkAs || (a.talkAs = { p: { obj: a.anchor }, pose: a.pose }) : null; }
 /** The person of this line (or the conversation's), or null. env.room for rooms. */
 function findPartner(env) {
     const L = env.lulu;
@@ -145,7 +151,7 @@ function findPartner(env) {
     const o = DLG.opts || {};
     if (o.person) { const x = objOf(o.person); if (ok(x)) return o.person; }
     if (env.room) {
-        const R = env.room, cand = [R.talker, R.active && R.active.who && R.byId[R.active.who], R.near && R.near.who && R.byId[R.near.who]];
+        const R = env.room, cand = [R.talker, crowdTalker(R), R.active && R.active.who && R.byId[R.active.who], R.near && R.near.who && R.byId[R.near.who]];
         for (const c of cand) if (c && ok(objOf(c)) && !(c.pose && c.pose.lie)) return c;
     }
     if (luluLine()) return S.partner && ok(objOf(S.partner)) ? S.partner : null;
@@ -172,7 +178,7 @@ function blockedRay(env, v, stop, share = 1) {
     RAY.set(tmpCam.position, _d); RAY.camera = tmpCam; RAY.near = 0.05; RAY.far = Math.min(D - stop, D * share);
     if (RAY.far <= 0.1) return false;
     for (const x of RAY.intersectObjects(env.roots, !env.flat)) {
-        if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
+        if (!x.object.isMesh || !there(x.object) || x.object.userData.depthTwin || isClear(x.object)) continue;
         if (env.mine && env.mine(x.object)) continue;
         if (DBG.on) (DBG.hits = DBG.hits || []).push((x.object.name || (x.object.parent && x.object.parent.name) || "?") + "@" + (D - x.distance).toFixed(2));
         return true;
@@ -246,7 +252,8 @@ function wallOf(env, heads) {
     for (const h of heads) {
         _d.subVectors(tmpCam.position, h); const D = _d.length(); _d.divideScalar(D || 1);
         let r = null; try { r = env.clip(h, _d.x, _d.y, _d.z, D); } catch (e) { r = null; }
-        const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25) bad += 3;
+        // (a room's teller window: its GLASS stopped the clip, every slanting shot was "behind a wall", and the only one left looked down its brass rail)
+        const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25 && (env.flat || !env.roots || blockedRay(env, h, 0.05))) bad += 3;
     }
     return bad;
 }
@@ -288,7 +295,7 @@ function lensRoom(env) {
     for (const v of ROOM_DIRS) {
         RAY.set(tmpCam.position, v); RAY.camera = tmpCam; RAY.near = 0; RAY.far = TALK.lensRoom;
         for (const x of RAY.intersectObjects(env.roots, false)) {
-            if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
+            if (!x.object.isMesh || !there(x.object) || x.object.userData.depthTwin || isClear(x.object)) continue;
             if (env.mine && env.mine(x.object)) continue;
             return 3;
         }
@@ -333,7 +340,7 @@ function fgLeaves(env, heads) {
         _fp.set(-1 + (ix + 0.5) * 2 / G.cols, -1 + (iy + 0.5) * 2 / G.rows, 0.5).unproject(tmpCam).sub(tmpCam.position).normalize();
         RAY.set(tmpCam.position, _fp); RAY.camera = tmpCam; RAY.near = 0.05; RAY.far = pd - 0.3; n++;
         for (const x of RAY.intersectObjects(env.roots, false)) {
-            if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
+            if (!x.object.isMesh || !there(x.object) || x.object.userData.depthTwin || isClear(x.object)) continue;
             if (env.mine && env.mine(x.object)) continue;
             if (leafy(x)) hit++;
             break;
@@ -355,7 +362,7 @@ function pastOf(env, p, far) {
     _bg.subVectors(p, tmpCam.position); const D = _bg.length(); _bg.divideScalar(D || 1);
     RAY.set(tmpCam.position, _bg); RAY.camera = tmpCam; RAY.near = D + 0.25; RAY.far = D + far;
     for (const x of RAY.intersectObjects(env.roots, true)) {
-        if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
+        if (!x.object.isMesh || !there(x.object) || x.object.userData.depthTwin || isClear(x.object)) continue;
         if (env.mine && env.mine(x.object)) continue;
         return x.distance - D;
     }
@@ -775,6 +782,8 @@ function idle(dt) {
     if (!ctx.paused) { S.lastFrame = ctx.frames; S.closedT += dt; }
     return true;
 }
+// (…and straight down: over the bank's teller window the brass rail right under the lens split the whole picture)
+const ROOM_LENS = [...LENS_DIRS, [0, 0, -1]];
 const _lo = new THREE.Vector3(), _ld = new THREE.Vector3(), LRAY = new THREE.Raycaster();
 /** A room: the lens keeps TALK.lens of air from the room's box (+ its wall's thickness) and from any wall-sized mesh. */
 function roomLensOk(room, C) {
@@ -783,11 +792,11 @@ function roomLensOk(room, C) {
     const roots = room.rayRoots ? room.rayRoots() : null;
     if (!roots) return true;
     LRAY.camera = tmpCam; LRAY.near = 0; LRAY.far = TALK.lens;
-    for (const [dx, dz] of LENS_DIRS) {
-        LRAY.set(_lo.copy(C), _ld.set(dx, 0, dz));
+    for (const [dx, dz, dy = 0] of ROOM_LENS) {
+        LRAY.set(_lo.copy(C), _ld.set(dx, dy, dz));
         for (const x of LRAY.intersectObjects(roots, true)) {
             const o = x.object;
-            if (!o.isMesh || !o.visible || o.userData.depthTwin || isClear(o)) continue;
+            if (!o.isMesh || !there(o) || o.userData.depthTwin || isClear(o)) continue;
             if (room.fadeable && room.fadeable(o) && !(room.wallLike && room.wallLike(o))) continue;     // (furniture fades)
             return false;
         }
@@ -803,6 +812,7 @@ export function talkRoom(room, camera, dt, snap) {
     E.clip = (tgt, dx, dy, dz, D) => room.camClip(tgt, dx, dy, dz, D);
     E.roots = room.rayRoots ? room.rayRoots() : null;
     E.people = room.people.map(q => q.p && q.p.obj).filter(Boolean);
+    for (const a of crowdOf(room)) if (a.anchor) E.people.push(a.anchor);
     if (ctx.dialogOpen && E.scene) for (const p of livePeople()) { const o = p.obj; if (o && !E.people.includes(o) && o !== E.lulu && shownIn(o) && rootOf(o) === E.scene) E.people.push(o); }
     E.mine = o => { for (let n = o; n; n = n.parent) { if (n === E.lulu) return true; const po = objOf(S.partner); if (po && n === po) return true; } return false; };
     E.lensOk = C => roomLensOk(room, C);

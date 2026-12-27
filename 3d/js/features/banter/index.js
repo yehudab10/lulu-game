@@ -15,7 +15,7 @@
 // deterministic. Debug / test hooks live on ctx.banter.
 import { ctx, on, hook, wrapAngle } from "../../core/ctx.js";
 import { quiet, knobs } from "./util.js";
-import { updateBubbles, setHeadSource, bubbleRects, npcBubble, luluBubble, hideLulu } from "./bubbles.js";
+import { updateBubbles, dropGone, setHeadSource, bubbleRects, npcBubble, luluBubble, hideLulu } from "./bubbles.js";
 import { headWorld, rigInfo, gesture, lookAt, listen, driverFace, flinch, jolt } from "./rig.js";
 import { tickLulu, say, luluState, CAT } from "./lulu.js";
 import { tickNpc, npcState, forceReply, forcePed, npcPeds, npcArms } from "./npc.js";
@@ -37,6 +37,7 @@ hook("hud", dt => {
     updateBubbles(dt, !quiet());
 }, -10);
 on("state", ({ to }) => { if (to !== "playing") updateBubbles(0, false); });
+on("town:leave", () => dropGone());          // (a line still waiting to end held the whole town while nothing ticked: a pause, a card. Her own goodbye stays up)
 
 // tests: hold lane d at a speed (ctx.banter.autopilot = { d, speed })
 hook("controls", ctl => {

@@ -32,15 +32,19 @@ let car = null;
 //  (the town's parked cars are kept in the town's own frame — plan.js › toWorld / wH turn them into the world's)
 const worldOf = pc => { const w = toWorld(pc.x, pc.z, {}); return { x: w.x, z: w.z, h: wH(pc.rot) }; };
 const backOf = pc => { const w = worldOf(pc); return { x: w.x - Math.sin(w.h) * 2.0, z: w.z - Math.cos(w.h) * 2.0 }; };
+/** Its glovebox hasn't been looked in yet. */
+const closed = pc => !!pc.live && !pc.live.moved && !VISIT.cars.has(pc.tag);
+/** She stands right at the back of a car whose glovebox is shut (≤ 1 m). */
+const at = () => { const b = live() && carSpot.pos(), me = ctx.foot && ctx.foot.pos; return !!(b && me && Math.hypot(b.x - me.x, b.z - me.z) <= 1.0); };
 export const carSpot = {
-    r: 1.6, short: "GLOVEBOX", ambient: true,
+    r: 1.6, short: "GLOVEBOX", get ambient() { return !at(); },      // (right at it, it's this; a step away anything else in reach is)
     pos() {
         car = null;
         if (!onFoot() || SWITCH.car === false) return null;
         const me = ctx.foot.pos;
         let best = null, bd = CAR.reach;
         for (const pc of PK.live) {
-            if (!pc.live || pc.live.moved || VISIT.cars.has(pc.tag)) continue;
+            if (!closed(pc)) continue;
             const b = backOf(pc), d = Math.hypot(b.x - me.x, b.z - me.z);
             if (d < bd) { bd = d; best = pc; }
         }
@@ -194,5 +198,7 @@ on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
     ctx.foot.addSpot(carSpot);
     ctx.foot.addSpot(porchSpot);
+    // (features/tamper's bumper kick stood at the same end and always won: right at a shut glovebox there is no kick)
+    if (ctx.rob) ctx.rob.atGlove = at;
     if (ctx.rob && ctx.rob.debug) ctx.rob.debug.street = { PK, PC, VISIT, glovebox, takeParcel, carSpot, porchSpot, backOf, worldOf, parcelHere };
 });

@@ -113,7 +113,7 @@ function myPose() {
     if (foot) {
         const fp = footPos();
         if (fp) { wx = fp.x; wz = fp.z; }
-        const fv = ctx.foot.vel;
+        const fv = ctx.foot.netVel;
         me.sp = fv ? Math.hypot(fv.x, fv.z) : typeof ctx.foot.speed === "number" ? ctx.foot.speed : 1.3;
         if (typeof ctx.foot.facing === "number") yaw = ctx.foot.facing;
         if (fp && ctx.world && !inTown) {
@@ -173,6 +173,8 @@ function myPose() {
     me.mh = ctx.hands && ctx.hands.wire ? ctx.hands.wire() : null;          // (🙌 her hands on something several people hold: features/hands)
     // 🎳 her game in the alley (a public room): everyone in the alley watches it on its lane (lanes/net.js publicWire)
     { let bw = null; try { bw = me.in && me.in[0] === "lanes" && ctx.lanes && ctx.lanes.publicWire ? ctx.lanes.publicWire() : null; } catch (e) { bw = null; } me.bw = bw; }
+    // 🏓 her game at a table in a public room: everyone in it watches (pingpong/net.js)
+    { let tt = null; try { tt = me.in && ctx.pingpong && ctx.pingpong.publicWire ? ctx.pingpong.publicWire() : null; } catch (e) { tt = null; } me.tt = tt; }
     // 🎡 at the casino: when she walked in + the roulette spin she has a bet on (features/casino/roulette.js — who draws the shared wheel's number)
     { let cr = null; try { cr = me.in && me.in[0] === "casino" && ctx.casino && ctx.casino.publicWire ? ctx.casino.publicWire() : null; } catch (e) { cr = null; } me.cr = cr; }
     // her foot code — the same one friends get (d.x.f): a roll / slide / vault / dance…, the jumpsuit or a disguise, a jump's
@@ -194,6 +196,8 @@ function myPose() {
         try { me.ev = k && ctx.dealers && ctx.dealers.myCfg ? ctx.dealers.myCfg(k) : null; } catch (e) { me.ev = null; }
         try { me.cc = k && ctx.carcare && ctx.carcare.shown ? ctx.carcare.shown(k) : null; } catch (e) { me.cc = null; }
     }
+    // 🌙 on the moon (features/space/moon/shared.js puts `wire` there with her first flight to it; null anywhere else): one place room for everybody up there
+    const mo = ctx.space && ctx.space.moon && ctx.space.moon.wire ? ctx.space.moon.wire() : null; if (mo) Object.assign(me, mo);
     return me;
 }
 
@@ -331,6 +335,7 @@ hook("update", (dt, P, controlsOn) => {
 // my honks go out to the room (rate-limited)
 on("honk", () => { if (MP.connected && honkCd <= 0) { honkCd = 0.5; N.sendEvent("honk"); } });
 // a peer honks nearby → 📣 + a little two-tone honk
+on("save:elsewhere", () => { if (MP.want) N.disconnect(false); });      // (the game is open in another tab: this one sleeps, and isn't on the road any more)
 on("mp:honk", ({ peer }) => {
     if (!(peer && peer.onScreen && Math.abs(peer.rel) < 320)) return;
     // (her own horn — d.hn, the one she bought — the way friends hear it; without the garage: the old two-tone)
@@ -477,6 +482,7 @@ ctx.worldDate = () => {
     }
     return new Date(WD.t);
 };
+ctx.worldDate.own = true;                 // (the real one, not a test's: features/jerusalem/clock.js)
 ctx.mp.setFr = N.setFr;                 // (features/friends: ➕ a friend from 📍 Nearby)
 ctx.mp.relabel = N.relabel;             // (features/friends: a friend recognised in EVERYONE → 👯 + her name over her ghost)
 // Tap a NAME over a car (a ghost in EVERYONE) → 📍 Nearby's page for that driver (➕ ask to be friends — features/friends).

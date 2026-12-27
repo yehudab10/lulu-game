@@ -134,12 +134,21 @@ async function body(t, guests) {
     const hr2 = await A.L(`__lulu3d.ctx.playershops.debug.helloNow()`);
     t.check("…A's till: 12 + the 5 tip", (await A.game(`L3.wallet.coins`)) === cA2 + 17, `${cA2} → ${await A.game(`L3.wallet.coins`)} hello: ${JSON.stringify(hr2)} log: ${JSON.stringify(await A.game(`ctx.playershops.debug.SVR.SV.log.slice(-5)`))} buy: ${JSON.stringify(await B.game(`ctx.playershops.debug.SVR.SV.lastBuy`))}`);
   }
+  // …one more sells, and A turns her shelf round before she has heard of it: what's sold stays sold (the whole old count went out again: the coin AND the kugel)
+  { await sleep(1200); const sh = `ctx.playershops.debug.S.shops[${FJ}]`, units = () => A.game(`${sh}.shelf.concat(${sh}.stock).reduce((n, x) => n + (x && x.g === "kugel" && !x.ing ? x.n : 0), 0)`), n0 = await units();
+    const DROP = (re, n) => `(() => { const f = window.fetch; let k = ${n}; window.fetch = async (u, o) => { const r = await f(u, o); if (${re}.test(String(u)) && k-- > 0) { if (k <= 0) window.fetch = f; throw new Error("the line dropped"); } return r; }; return true; })()`;
+    await B.L(DROP("/shops\\/buy/", 1)); const b = await B.L(`__lulu3d.ctx.playershops.debug.SVR.buy(${FJ}, 0, 15, 0)`); t.check("the relay sold it and the answer got lost: she's asked for the price once, and has it (it was gone from the shelf and nobody had it)", !!(b && b.ok) && b.p === 15, JSON.stringify(b)); t.check("a third one sells", !!(b && b.ok), JSON.stringify(b));
+    t.check("…A, who hasn't heard, moves the rest to another spot, dearer", await A.game(`(() => { const P = ctx.playershops.debug, sh = ${sh}; if (!P.unshelve(${FJ}, 0)) return false; return P.shelve(${FJ}, sh.stock.findIndex(x => x.g === "kugel" && !x.ing), 3, 16); })()`));
+    let v = null; for (let k = 0; k < 30; k++) { v = await A.L(`fetch(${JSON.stringify(RELAY)} + "/shops/view?id=" + ${JSON.stringify(F.id.replace(/^shop:/, ""))}, { cache: "no-store" }).then(r => r.json())`); if (v.shelf.some(x => x.s === 3)) break; await sleep(500); }
+    t.check(`…the sold one is not back on it (${n0} before the sale)`, (await units()) === n0 - 1 && v.shelf.reduce((n, x) => n + x.n, 0) === n0 - 1, JSON.stringify([await units(), v.shelf])); const w0 = await A.game(`L3.wallet.coins`); await A.L(DROP("/shops\\/collect/", 2)); await A.L(`__lulu3d.ctx.playershops.debug.helloNow()`); const w1 = await A.game(`L3.wallet.coins`); await sleep(900); await A.L(`__lulu3d.ctx.playershops.debug.helloNow()`); const w2 = await A.game(`L3.wallet.coins`); await sleep(900); await A.L(`__lulu3d.ctx.playershops.debug.helloNow()`);
+    t.check("the till's answer lost twice on the way: her 12 coins come with the next hello, once", w1 === w0 && w2 === w0 + 12 && (await A.game(`L3.wallet.coins`)) === w2, JSON.stringify([w0, w1, w2])); t.check("…nor counted twice at her next hello", (await units()) === n0 - 1, String(await units())); }
   // 📦 shops2 stage 4: WHOLESALE — A offers a box of kugel to other shops; B (who opens a kugel shop of her own) buys the
   // whole box from A's crate, into her car; A's till gets 85 %
   {
     await B.game(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
     await B.until(`ctx.state === "footRun"`, "B out again", 15000);
     const wsOk = await A.L(`(async () => { const P = __lulu3d.ctx.playershops, sh = P.debug.S.shops[${FJ}]; sh.ws = [{ s: 0, g: "kugel", n: 6, p: 14, st: 2 }]; return P.debug.SVR.wsell(${FJ}, sh.ws); })()`);
+    { const was = await A.L(`(async () => { const P = __lulu3d.ctx.playershops.debug, sh = P.S.shops[${FJ}], f = window.fetch; await new Promise(k => setTimeout(k, 1000)); window.fetch = async (u, o) => { const r = await f(u, o); if (/shops\\/wsell/.test(String(u))) { window.fetch = f; throw new Error("the line dropped"); } return r; }; const r = await P.SVR.wsell(${FJ}, sh.ws); window.fetch = f; return r; })()`); t.check("…and when that answer gets lost on the way, she still knows it's on offer", !!(was && was.ok), JSON.stringify(was)); }
     t.check("📦 A offers a box of 6 kugel wholesale (14 a piece — cost × 1.1–1.3)", wsOk && wsOk.ok === true, JSON.stringify(wsOk));
     const G = await B.game(`(() => { const f = ctx.playershops.leasable().find(x => x.id !== ${FJ}); return f ? f.id : null; })()`);
     const bc = await B.L(`(async () => { const P = __lulu3d.ctx.playershops, f = P.debug.frontById(${JSON.stringify(G)}); const c = await P.debug.SVR.claim(f.id, "kugel"); if (c.ok) P.debug.open(f, "kugel", { how: "lease", deposit: 0 }); return c; })()`);
@@ -160,6 +169,7 @@ async function body(t, guests) {
       t.check("B: the box → ✅ Buy the box (84)", await pickOpt(/kugel.*84/) && await pickOpt(/Buy the box/));
       t.check("…84 of her coins, the box in her car", await B.until(`L3.wallet.coins === ${cB3} - 84 && ctx.playershops.debug.S.car.length === ${car0} + 1`, "B bought the box", 20000), `${cB3} → ${await B.game(`L3.wallet.coins`)}`);
       const cA3 = await A.game(`L3.wallet.coins`);
+      t.check("…A wants that box back: it's gone, she is told so", await A.L(`(async () => { const P = __lulu3d.ctx.playershops.debug, sh = P.S.shops[${FJ}]; if (!P.SVR.settleNow) return false; await P.SVR.settleNow(${FJ}, sh); return sh.ws.length === 0; })()`));
       await A.L(`__lulu3d.ctx.playershops.debug.helloNow()`);
       t.check("…A's till: 85 % of 84 (71), and the box is off her list", (await A.game(`L3.wallet.coins`)) === cA3 + 71 && (await A.game(`(ctx.playershops.debug.S.shops[${FJ}].ws || []).length`)) === 0, `${cA3} → ${await A.game(`L3.wallet.coins`)}`);
     }

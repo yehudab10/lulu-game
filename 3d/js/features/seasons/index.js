@@ -32,6 +32,7 @@ import { registerModels, ensureModels, models } from "../../models.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import { today, setDate, setForced, DAYS } from "./calendar.js";
+import { setRestDay } from "./restword.js";
 import { RECIPES, KIND_DEFS, TUNE, AGAIN } from "./data.js";
 import { planChunk, planTown, recipesFor, groupsForTown, groupsForChunk } from "./places.js";
 import { D, KINDS, addSet, dropSet, dropAll, tick as dressTick, hasSet } from "./dress.js";
@@ -288,6 +289,7 @@ addMenuItem("titleInfo", {
 });
 
 // ── the service ──────────────────────────────────────────────────────────
+setRestDay(() => current());
 ctx.seasons = {
     /** THE STABLE "what is today" API for other features (the Erev Shabbos rush, day plans…): the calendar day whether or
      *  not the ⚙️ holiday decorations are on — the HOST's day in a 🎉 party (null until it arrives); `?season=` previews

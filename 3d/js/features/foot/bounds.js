@@ -386,7 +386,13 @@ export function damp(F) {
 export const FREE = [];
 /** Position limit (after the move). The soft edges keep her well inside it; it's only a safety net. */
 export function limit(F, near, dt = 1 / 30) {
+    if (ctx.world && ctx.world.keepOut && !ctx.world.district && Math.abs(near.d) > 14) for (const f of ctx.world.keepOut) {
+        const q = f(F.pos.x, F.pos.z); if (!q) continue;          // (a lake, a hill: core/driving.js)
+        const k = Math.min(1, dt * 12), into = F.vel.x * q.nx + F.vel.z * q.nz; F.pos.x += (q.x - F.pos.x) * k; F.pos.z += (q.z - F.pos.z) * k; if (into < 0) { F.vel.x -= into * q.nx; F.vel.z -= into * q.nz; }
+    }
     if (FREE.length && FREE.some(f => f(F.pos.x, F.pos.z))) return;
+    const e = ctx.town && ctx.town.active && ctx.town.edgeAt ? ctx.town.edgeAt(F.pos.x, F.pos.z) : null;
+    if (e) { const ex = e.x - F.pos.x, ez = e.z - F.pos.z, l = Math.hypot(ex, ez) || 1, k = Math.min(l, 12 * dt) / l; F.pos.x += ex * k; F.pos.z += ez * k; const vo = -(F.vel.x * ex + F.vel.z * ez) / l; if (vo > 0) { F.vel.x += ex / l * vo; F.vel.z += ez / l * vo; } }
     // (on a road off the highway — a ramp, an interchange's cross road on to an attached town — there's no fence: the
     //  road goes somewhere. Midwood's line is ~75 m out along its cross road, and the fence turned her back before it)
     // (and once she's been out there, stepping off the road onto the verge mustn't drag her back 15 m: the fence widens)
@@ -395,9 +401,12 @@ export function limit(F, near, dt = 1 / 30) {
     //  where it stands; and the push back in is a quick glide, never a jump: stepping off a lawn's grounds, the limit
     //  falls from the old fence to the new one, and snapping that in one frame was a teleport of up to 8 m)
     const lim = Math.max((F.bx && edgesOn() && !onGrounds(F)) ? EDGE.fence - 0.35 : EDGE.oldFence, F.outLim || 0);
-    const ad = Math.abs(near.d);
-    if (ad <= lim) return;
-    const push = Math.min(ad - lim, 12 * dt) * Math.sign(near.d);
+    // 🌊 (on the coast: the water's edge)
+    const sea = near.d > 0 && !(ctx.world && ctx.world.district) && ctx.journey && ctx.journey.seaAt ? ctx.journey.seaAt(near.s) - 0.4 : Infinity;
+    const ad = Math.abs(near.d), top = Math.min(lim, sea);
+    if (ad <= top) return;
+    if (sea < lim) { const nx = -Math.cos(near.h), nz = Math.sin(near.h), vo = F.vel.x * nx + F.vel.z * nz; if (vo > 0) { F.vel.x -= nx * vo; F.vel.z -= nz * vo; } }
+    const push = Math.min(ad - top, 12 * dt) * Math.sign(near.d);
     F.pos.x += Math.cos(near.h) * push; F.pos.z -= Math.sin(near.h) * push;
 }
 

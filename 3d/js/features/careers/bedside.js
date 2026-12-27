@@ -94,7 +94,7 @@ function callIn() {
             else if (sh) H.toast(nurse().radio[sh.i % nurse().radio.length], "", { key: "careers:radio" });
         } });
 }
-on("interior:exit", () => { BS.rec = null; BS.chart = null; BS.pat = null; hideSheet(); hideRing(); });
+on("interior:leave", () => { BS.rec = null; BS.chart = null; BS.pat = null; hideSheet(); hideRing(); });
 
 // ── the play ──
 /** Bed four, played: → "well" | "okay" | "bad" (null if the room closed under it). */
@@ -130,11 +130,12 @@ export async function play(rt, pat, o = {}) {
 // ── the bandage ring (a drawn SVG over the room: a track, the green arc, the needle; ✋ or a tap) ──
 css("careersRing", `
 #careersRing { position: fixed; left: 50%; bottom: calc(18% + env(safe-area-inset-bottom)); width: 132px; height: 132px; margin-left: -66px;
-  z-index: 30; pointer-events: auto; opacity: 0; transform: scale(.7); transition: opacity .22s ease, transform .22s ease; touch-action: none; }
-#careersRing.on { opacity: 1; transform: scale(1); }
+  z-index: 30; pointer-events: none; opacity: 0; transform: scale(.7); transition: opacity .22s ease, transform .22s ease; touch-action: none; }
+#careersRing.on { opacity: 1; transform: scale(1); pointer-events: auto; }      /* (only while it's there: unseen, it went on eating taps in the middle of the screen after the shift) */
 #careersRing.hit svg .trk { stroke: #66BB6A; } #careersRing.miss svg .trk { stroke: #EF5350; }
 #careersRing .wr { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font: 800 14px system-ui, sans-serif; color: #fff;
   text-shadow: 0 1px 3px rgba(0,0,0,.6); letter-spacing: .04em; }
+@media (max-aspect-ratio: 1/1) { body.touch #careersRing { bottom: calc(25% + env(safe-area-inset-bottom)); } }      /* (over the walk stick: "WRAP 2 / 3" lay behind it) */
 #careersSheet { position: fixed; right: max(14px, env(safe-area-inset-right)); top: 18%; width: 168px; z-index: 29; pointer-events: none;
   opacity: 0; transform: translateY(-12px) rotate(3deg); transition: opacity .25s ease, transform .25s ease; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
 #careersSheet.on { opacity: 1; transform: translateY(0) rotate(2deg); }

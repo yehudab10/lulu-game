@@ -167,7 +167,7 @@ export const WED_GUEST = [
     "From the OTHER side they look even more in love. Kineahora!",
     "I'm not crying, I have a SIMCHA in my eye.",
     "Did you see the centerpieces? FOUR feet tall. FOUR.",
-    "Nu, when's the viort? I skipped lunch for THIS.",
+    "Nu, when's the vort? I skipped lunch for THIS.",
     "Aviel? Lovely boy. Couldn't park a car to save his life.",
     "Tzippy, SIT DOWN, the kallah is WALKING!",
     "I knew them when they were just a shidduch and a maybe.",
@@ -177,7 +177,7 @@ export const WED_GUEST = [
 ];
 export const WED_LULU = [
     "I'm not crying, YOU'RE crying!",
-    "Mazel tov!! ...is there a viort? I'm STARVING.",
+    "Mazel tov!! ...is there a vort? I'm STARVING.",
     "Avigail's getting MARRIED and I'm here in walking shoes. Iconic.",
     "I caught the bouquet — is that legally binding?",
     "She made me PROMISE I'd dance. My knees made no such promise.",

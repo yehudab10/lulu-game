@@ -22,6 +22,7 @@ import { Line } from "./line.js";
 import * as CO from "./courier.js";
 import { dressGate, gateTick, gateFrame } from "./gate.js";
 import { boardVia } from "./bridge.js";
+import * as FLY from "./fly.js";
 import { tone } from "../interiors/fx.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
@@ -39,7 +40,7 @@ export function statusLine(t = TK.nowS(), at = "") {
     if (st.phase === "open") return `Return paid · ${L.st.open}`;
     const f = st.f, board = f.dep - SKED.boardOpen - t;
     const when = st.phase === "missed" ? `${f.no} left` : board > 0 ? `${f.no} boards in ${TK.mmss(board)}` : `${f.no} boarding now · departs in ${TK.mmss(st.left)}`;
-    const what = st.phase === "missed" ? L.st.missed : st.standby && st.phase !== "boarded" ? fill(L.st.standby, { gate: f.gate }) : fill(L.st[st.phase] || "", { gate: f.gate });
+    const what = st.phase === "missed" ? L.st.missed : TK.standbyReady(st) ? fill(L.st.standbyGo, { left: TK.mmss(TK.standbyLeft(st)) }) : st.standby && st.phase !== "boarded" ? fill(L.st.standby, { gate: f.gate }) : fill(L.st[st.phase] || "", { gate: f.gate });
     if (at && st.phase !== "missed" && !st.standby) {
         if (at === "gate") return st.phase === "passport" ? when : `${when} · ${fill(L.st[st.phase] || "", { gate: f.gate })}`;
         if (at === "desk" && st.phase === "booked") return `${when} · check in here`;
@@ -110,7 +111,8 @@ function builder(rt, api) {
     // 🛋️ the Kugel Lounge: a gold rope round two armchairs + a tray of rugelach
     const Lg = LOUNGE;
     B.box(1.2, 0.45, 0.8, "#6D4C41", Lg.x - 0.7, 0.23, Lg.z); B.box(1.2, 0.45, 0.8, "#6D4C41", Lg.x + 0.7, 0.23, Lg.z);
-    B.box(0.5, 0.5, 0.5, "#D7CCC8", Lg.x, 0.25, Lg.z);
+    B.box(0.5, 0.5, 0.5, "#D7CCC8", Lg.x, 0.25, Lg.z); B.col("tkaLounge", Lg.x - 1.3, Lg.x + 1.3, Lg.z - 0.4, Lg.z + 0.4);      // (she walked straight through them)
+    for (const s of [-1, 1]) B.box(0.05, 1.8, 0.04, "#C9A227", Lg.x + s * 0.62, 0.9, Lg.z - 0.58);      // (the sign's two posts)
     B.sign(["KUGEL LOUNGE", "BUSINESS CLASS"], Lg.x, 1.6, Lg.z - 0.55, 1.4, 0.42, { bg: "#3E2723", fg: ["#FFD54F", "#FFFFFF"], font: 70 });
     // 🛫 a gate you can find (gate.js): the signs at each decision point, TKA's board, the podium, the lantern, the jet-bridge door
     dressGate(rt, B);
@@ -147,6 +149,7 @@ const tkaSay = (rt, text, agent, sp = L.tka) => { if (agent) { agent.talkT = 99;
 
 /** 🎫 Shira at the TKA island: buy · check in (the line) · a missed flight · just looking. */
 async function desk(rt, agent) {
+    TK.offPlane();
     const st = TK.status();
     if (st.phase === "none") return sell(rt, agent);
     if (st.phase === "missed") return missed(rt, agent);
@@ -167,13 +170,13 @@ export async function sell(rt, agent) {
     const pp = TK.passport();
     if (pp.state === "none") { await tkaSay(rt, L.noPassport, agent); return; }
     if (pp.state === "applied") { await tkaSay(rt, fill(L.passportWait, { left: TK.mmss(pp.left) }), agent); return; }
-    const offers = [];
+    const offers = [], withMe = f => { const l = FLY.pals(f.k, "out"); return l.length ? ` · 👯 ${FLY.names(l)}` : ""; };
     for (const f of TK.onSale("out")) for (const cls of ["economy", "business"]) offers.push({ f, cls, price: TK.fare(f, cls) });
-    const opts = offers.map(o => `${CLASSES[o.cls].emoji} ${o.f.no} · ${TK.clockOf(o.f.dep)} (in ${TK.mmss(o.f.dep - TK.nowS())})${o.f.redeye ? " · red-eye" : ""} · ${CLASSES[o.cls].name} · ${o.price.toLocaleString()} 💰`).concat(["‹ Just looking"]);
+    const opts = offers.map(o => `${CLASSES[o.cls].emoji} ${o.f.no} · ${TK.clockOf(o.f.dep)} (in ${TK.mmss(o.f.dep - TK.nowS())})${o.f.redeye ? " · red-eye" : ""} · ${CLASSES[o.cls].name} · ${o.price.toLocaleString("en-US")} 💰${withMe(o.f)}`).concat(["‹ Just looking"]);
     const i = await rt.choose(L.tka.who, L.pickFlight, opts, SAY(L.tka));
     if (rt.disposed || i < 0 || i >= offers.length) return;
     const o = offers[i];
-    const k = await rt.choose(L.tka.who, fill(L.confirm, { no: o.f.no, when: TK.clockOf(o.f.dep), cls: CLASSES[o.cls].name, price: o.price.toLocaleString() }), [`✅ Buy · ${o.price.toLocaleString()} 💰`, "‹ No"], SAY(L.tka));
+    const k = await rt.choose(L.tka.who, fill(L.confirm, { no: o.f.no, when: TK.clockOf(o.f.dep), cls: CLASSES[o.cls].name, price: o.price.toLocaleString("en-US") }), [`✅ Buy · ${o.price.toLocaleString("en-US")} 💰`, "‹ No"], SAY(L.tka));
     if (rt.disposed || k !== 0) return;
     const r = TK.buy(o.f.k, o.cls);
     if (!r.ok) { await tkaSay(rt, r.why === "broke" ? L.broke : r.why === "gone" ? "That one just closed. Pick another?" : "Hmm.", agent); return; }
@@ -284,8 +287,8 @@ async function gateDesk(rt) {
     if (st.phase === "security" || st.phase === "checkin") { await rt.say(L.gate.who, L.gateFirst[st.phase], g); return true; }
     if (st.phase !== "passport") return false;
     const now = TK.groupNow(st.f);
-    if (st.standby) { await rt.say(L.gate.who, fill(L.standby, { no: st.f.no }), g); return true; }
-    if (now < st.group) {
+    if (st.standby && !TK.standbyReady(st)) { await rt.say(L.gate.who, fill(L.standby, { no: st.f.no }), g); return true; }
+    if (!st.standby && now < st.group) {
         // (ci/freedom: she may try to board early — the agent decides, once a leg; no → the last group)
         const k = await rt.choose(L.gate.who, fill(L.gateNotYet, { group: st.group, now: Math.max(0, now) || "nobody yet" }), [L.early.wait, L.early.try], g);
         if (rt.disposed || k !== 1) return true;
@@ -300,7 +303,8 @@ async function gateDesk(rt) {
     if (G) G.scan = 1.2;
     rt.burst(new THREE.Vector3(GATEWAY.podium.x, 1.25, GATEWAY.podium.z + 0.3), ["#69F0AE", "#FFFFFF"], 8, 1.0, 0.05);
     TK.HOLD.k = st.f.k;
-    try { await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), g); } finally { if (rt.disposed) TK.HOLD.k = null; }
+    FLY.claim(st); const seat = S.ticket.out.seat || st.seat;
+    try { await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat }), g); } finally { if (rt.disposed) TK.HOLD.k = null; }
     if (agent) { agent.talkT = 0; agent.faceTo = null; }
     if (!rt.disposed) board(rt);
     return true;
@@ -311,9 +315,10 @@ function stampNext() { const st = TK.status(); return !!S.ticket && st.dir === "
 function gateReady() { const st = TK.status(); return !!S.ticket && st.dir === "out" && (st.phase === "passport" || st.phase === "missed"); }
 /** Through the podium, down the rope lane, through the door → the jet bridge (bridge.js) → the cabin. */
 export function board(rt) {
-    const st = TK.status();
-    TK.advance("boarded");
-    note("board", { k: st.f.k, standby: !!st.standby });
+    const st = TK.status(), sb = !!st.standby;
+    if (sb) { S.ticket.out.standby = false; FLY.claim(st); st.seat = S.ticket.out.seat; }
+    TK.advance("boarded"); FLY.publish();
+    note("board", { k: st.f.k, standby: sb });
     emit("abroad:board", { k: st.f.k, dir: st.dir });
     // her car stays where it is (cars keep their own rules — JFK's lot is the safe spot)
     try { leaveCar(); } catch (e) { console.warn("[abroad] car", e); }
@@ -337,9 +342,17 @@ async function lounge(rt) {
     if (!L2.lounge && ctx.perks && ctx.perks.give) { L2.lounge = true; ctx.perks.give("rested", { from: "the Kugel Lounge" }); }
 }
 
+/** On standby and in the hall when her seat is called: it's hers. The plane doesn't leave without somebody it has called, however long the phone
+ *  lay on the table (a pause, another app): the doors wait till she's walked on, or out of the hall. */
+export function holdSeat() {
+    const rt = J.rt, L2 = S.ticket && S.ticket.leg === "out" && S.ticket.out;
+    if (!rt || rt.disposed || rt.data.side !== "air" || !L2 || !L2.standby || L2.step !== "passport" || L2.k == null || L2.missedK === L2.k) return;
+    if (TK.depOf(L2.k) - TK.nowS() <= SKED.gateClose + SKED.standbyOpen) TK.HOLD.k = L2.k;
+}
 // ── the ticker (4 Hz while she's in the hall) ──
 function tick(rt, dt) {
     if (rt.disposed || !tripOn()) return;
+    holdSeat();
     if (J.line) J.line.tick(dt);
     if (J.pc) J.pc.tick(dt);
     const st = TK.status();
@@ -363,10 +376,18 @@ function tick(rt, dt) {
             rt.wait(1.6).then(() => { if (!rt.disposed && rt.focusAt && rt.focusAt.x === P.x) rt.focusAt = null; });
         }
     }
-    // standby: at the gate's close, she's airside (waited it out) → a seat
-    if (st.standby && st.phase === "passport" && st.left <= SKED.gateClose + 2 && st.left > SKED.gateClose - 8 && d.side === "air") {
-        S.ticket.out.standby = false;
-        rt.say(L.gate.who, L.standbyWon, SAY(L.gate)).then(() => { if (!rt.disposed) board(rt); });
+    // standby, airside: two minutes before the gate closes there IS a seat. She walks on when she's ready (the podium's ✋) — with whoever
+    // she's flying with. Still there when it closes (away from the phone, a pause): the agent comes and gets her
+    if (TK.standbyReady(st) && d.side === "air") {
+        const last = st.left <= SKED.gateClose + 2;
+        if (!d.tka.standby && !last && !ctx.dialogOpen && !rt.busy) {
+            d.tka.standby = true; d.tka.looked = true;
+            const l = FLY.pals(st.f.k, "out").filter(q => q.step === 1);
+            rt.say(L.gate.who, fill(l.length ? L.standbyPals : L.standbyCall, { left: TK.mmss(TK.standbyLeft(st)), who: FLY.names(l) }), SAY(L.gate));
+        } else if (last && !d.tka.last && !ctx.dialogOpen && !rt.busy) {
+            d.tka.last = true;
+            rt.say(L.gate.who, d.tka.standby ? L.standbyLast : L.standbyWon, SAY(L.gate)).then(() => { if (!rt.disposed) board(rt); else TK.HOLD.k = null; });
+        }
         return;
     }
     // missed: the gate closed without her
@@ -418,5 +439,5 @@ export function landAtJfk() {
 on("boot", () => { try { const T = api(); if (T && T.addBuilder) T.addBuilder(builder); } catch (e) { console.warn("[abroad] terminal", e); } });
 // security with a boarding pass = a step of the trip
 on("airport:scanned", () => { const st = TK.status(); if (tripOn() && st.dir === "out" && st.phase === "checkin") { TK.advance("security"); note("security", {}); } });
-on("interior:exit", e => { if (e && e.id === "terminal") { if (J.line) J.line.done = true; if (J.pc) J.pc.done = true; J.line = J.pc = null; J.rt = null; } });
-export const JFK = { statusLine, lawFile, settleFile, desk, sell, board, leaveCar, landAtJfk, J };
+on("interior:leave", e => { if (e && e.id === "terminal") { if (J.line) J.line.done = true; if (J.pc) J.pc.done = true; J.line = J.pc = null; J.rt = null; if (!TK.inAir()) TK.HOLD.k = null; } });
+export const JFK = { holdSeat, statusLine, lawFile, settleFile, desk, sell, board, leaveCar, landAtJfk, J };

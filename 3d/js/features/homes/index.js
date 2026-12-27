@@ -48,6 +48,8 @@ import { SCENES } from "./scenes.js";
 import { JOBS, DAY_CAP, DAY_UNIT, payJob, initVisits, ledger, offerFor, offerHint, offerLabel, askLines, markDone, startDelivery, delivery, deliveryFor, deliveryLabel, busyLine, finishDelivery, thanksLines,
     cancelDelivery, porchHook, invited, useInvite, VISITS } from "./visits.js";
 import { HOOKS as CROWD_HOOKS } from "./crowd.js";
+/** "With a rubber chicken": the thing by its name ("a pepper" was the spray, "a blower" the leaf blower). */
+const withWhat = id => { const n = (ITEMS_[id] || ITEMS_.seltzer).name; return /^(a|an|her) /.test(n) ? n : "a " + n; };
 
 registerModels(Object.assign({ homesKit: "homes_kit", homesItems: "homes_items", homesStreet: "homes_street", homesMail: "homes_mail", homesDelivery: "homes_delivery" }, PEOPLE_MODELS));
 
@@ -288,11 +290,11 @@ function doorstep(home, ans = null) {
             return !sc.done;
         },
         get tap() { return !!sc.lock; }, camera: dt => !!sc.lock && sc.lock.camera(dt),
-        abort() { sc.done = true; if (sc.lock) { sc.lock.end("back"); sc.lock = null; if (sc.lockRes) sc.lockRes({ how: "gone", rattles: 0 }); } clearAns(sc); },
+        abort() { sc.done = true; if (sc.lock) { sc.lock.end("back"); sc.lock = null; if (sc.lockRes) sc.lockRes({ how: "gone", rattles: 0 }); } clearAns(sc); const r = sc.waitRes; sc.waitT = null; sc.waitRes = null; if (r) r(); },      // (cut off in the wait after a knock: whoever waits must hear of it, or no front door ever answers again)
     });
     return ok ? sc : null;
 }
-const waitGame = (sc, sec) => new Promise(res => { sc.waitT = sc.t + sec; sc.waitRes = res; });
+const waitGame = (sc, sec) => new Promise(res => { if (sc.done) return res(); sc.waitT = sc.t + sec; sc.waitRes = res; });
 function clearAns(sc) { if (sc.ans) { if (sc.ans.p.obj.parent) sc.ans.p.obj.parent.remove(sc.ans.p.obj); sc.ans = null; } }
 const LOCK_SAY = { locked: ["Locked. For now.", "Locked. Hairpin?"], changed: "A new lock. A GOOD one. Because of me.", nobody: "…nobody. Phew. Quieter." };
 const DOOR_DRESSED = { Top: "#FFFFFF", Bottom: "#212121", Shoes: "#212121" };
@@ -445,6 +447,7 @@ async function knock(home, sc) {
     emit("stat", { id: "homesKnocks", n: 1 });
     const slow = ctx.missing && ctx.missing.doorWait ? ctx.missing.doorWait() : 0;          // (🔎 people are disappearing: a door takes longer, and asks who it is)
     await waitGame(sc, 1.3 + slow);
+    if (sc.done) return;
     const rec = S.fam[home.key];
     const cfg = TOWN_CFG[home.town] || TOWN_CFG.lakewood;
     const scn = (HS.doorScene && HS.doorScene.key === home.key && HS.doorScene.sc) || sceneNow(home);
@@ -610,7 +613,7 @@ function backOutside() {
         held: L.held || null, own: !!(home.family || claimOf(home) === "mine") });
     HS.log.push({ ev: "exit", key: home.key, exit: L.exit, reported: L.reported });
     // the group chat always knows
-    if (L.spotted && broke) groupText(L.reported ? `🚨 The ${plural(home.name)} just called the Shomrim. Someone was IN THEIR HOUSE. With a ${L.used[0] || "seltzer"}.` : `👀 Chani says somebody was creeping around the ${plural(home.name)}'. Lock your doors, ladies.`);
+    if (L.spotted && broke) groupText(L.reported ? `🚨 The ${plural(home.name)} just called the Shomrim. Someone was IN THEIR HOUSE. With ${withWhat(L.used[0])}.` : `👀 Chani says somebody was creeping around the ${plural(home.name)}'. Lock your doors, ladies.`);
     // 🔐 what she walked out of the safe with is hers now (safes.js)
     try { exitPay(L); } catch (e) { console.error("[homes] safe pay", e); }
     if (L.reported) {

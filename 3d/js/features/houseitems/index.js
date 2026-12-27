@@ -38,7 +38,9 @@ if (!S.mem || typeof S.mem !== "object") S.mem = {};
 if (!Array.isArray(S.bag)) S.bag = [];
 const R = { hidSeq: 0, lampHid: 0, arm: "", armT: 0, keepT: 0, chipT: 0, chipKey: "", eat: 0, prop: null, propId: "", worn: null, pressT: -1, log: [], force: {}, acts: 0, lastAct: "", hideT: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+// (…and the town she says it in: "You're welcome, Midwood" with a broom in Jerusalem)
+const here = s => { const T = ctx.town; return T && T.active && T.id !== "midwood" && T.name ? s.replace(/\b(Midwood|Brooklyn)\b(?! water)/g, T.name) : s; };
+const fill = (s, o) => here(String(s)).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const log = (ev, d = {}) => { R.log.push(Object.assign({ ev }, d)); if (R.log.length > 60) R.log.shift(); emit("houseitems:" + ev, d); };
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun" && ctx.foot.phase === "walk");
 const F = () => (ctx.foot && ctx.foot.debug && ctx.foot.debug.F) || null;
@@ -49,7 +51,7 @@ const CARRY = [], carried = () => CARRY.filter(d => { try { return d.on(); } cat
 const ext = () => { const d = R.ext ? carried().find(x => x.id === R.ext) : null; if (R.ext && !d) R.ext = ""; return d || null; };
 const cur = () => (!R.ext && !S.away && S.hand < S.bag.length ? S.bag[S.hand] : null);
 const pocketed = () => !!(!R.ext && S.away && S.bag.length);
-const pepperN = () => { try { return shared.get().pepperSpray | 0; } catch (e) { return 0; } };
+const pepperN = () => { try { return shared.peek().pepperSpray | 0; } catch (e) { return 0; } };
 const plain = () => S.bag.length + (pepperN() > 0 ? 1 : 0), slots = () => plain() + carried().length;
 const driving = () => !!(ctx.state === "playing" && ctx.car && !(ctx.foot && ctx.foot.active));
 
@@ -150,7 +152,7 @@ function anchor(x, z, y = 2.0) {
 }
 // (ci/props: every line here answers what SHE just pressed — `own`: never rationed away by the pop-up budget)
 function say(text, obj = null, dur = 2.6) {
-    try { if (ctx.foot && ctx.foot.say) return !!ctx.foot.say(obj || ctx.foot.obj, text, dur, { own: true }); } catch (e) { /* */ }
+    try { if (ctx.foot && ctx.foot.say) return !!ctx.foot.say(obj || ctx.foot.obj, here(String(text)), dur, { own: true }); } catch (e) { /* */ }
     return false;
 }
 
@@ -479,10 +481,10 @@ addTouchButton({ id: "hi_swap", emoji: "🔄", label: "SWAP", action: "itemSwap"
 // ── 🎒 the hand chip (ci/props): on foot, under the coins — what's in hand, the pockets, and what the press will DO ──
 css("houseitems", `
 #hud .hud-tl .hi-chip { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 5px 10px; max-width: 290px; }
-.hi-chip .hi-hand { font-size: 22px; line-height: 1; }
+.hi-chip .hi-hand { flex: none; font-size: 22px; line-height: 1; }
 .hi-chip .hi-hand.empty { opacity: .35; font-size: 16px; }
-.hi-chip .hi-pk { display: inline-flex; gap: 2px; font-size: 13px; opacity: .8; padding: 1px 5px; border-radius: 999px; background: rgba(59,33,64,.08); }
-.hi-chip .hi-do { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hi-chip .hi-pk { flex: none; display: inline-flex; gap: 2px; font-size: 13px; opacity: .8; padding: 1px 5px; border-radius: 999px; background: rgba(59,33,64,.08); }
+.hi-chip .hi-do { display: inline-flex; align-items: center; gap: 5px; line-height: 1.15; min-width: 0; }
 .hi-chip .hi-do.arm { color: #C2185B; }
 body.tv #hud .hud-tl .hi-chip { font-size: 20px; max-width: 420px; } body.tv .hi-chip .hi-hand { font-size: 30px; }
 `);

@@ -12,11 +12,16 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Person } from "../../core/people.js";
-import { keep, freeMaterial } from "../../core/kept.js";
+import { keep, keptAs, freeMaterial } from "../../core/kept.js";
+import { FrameTime } from "../../core/groups.js";
 import { LAP_GLSL } from "../../core/lap.js";
-import { bakeSkin, skinnable, skinWorks, townSkinWanted, thinSkin, FAR } from "../homes/skinrig.js";
+import { NECK, bakeSkin, skinnable, skinWorks, townSkinWanted, thinSkin, FAR } from "../homes/skinrig.js";
 
 const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
+/** The uniforms of one skinned person: a matrix a limb + the head's own (last), the face (eyes open, mouth open), the bends, the seat. */
+const uniforms = () => ({ uM: { value: [...PARTS, "head"].map(() => new THREE.Matrix4()) }, uF: { value: new THREE.Vector2(1, 0) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector3() } });
+/** 🙂 Heads and faces of their own (ci/glowup6). ?faces=0 = one stiff body from the hips up, as before. */
+export const FACES = { on: !(typeof location !== "undefined" && /[?&]faces=0\b/.test(location.search)) };
 /** NPC.cap: how many at once by graphics level. Generous on purpose: a skinned person is ONE mesh (+ one shadow draw)
  *  where today's is ~6 parts × its materials (~16 draws in a room), so the cap is a safety net, not a look — set so a
  *  room / a cutscene never shows some people animated and the rest stiff (no feature spawns 40 at once). LOW too
@@ -63,9 +68,18 @@ export function ownBake(p, geo) {
     if (gone) NPC.live.add(p);
     return () => { if (p.bake.geo === geo) release(p); };
 }
+/** 🎒 What somebody wore or carried goes with them (ci/glowup6): a cap, a tray, a torch made for this one person stayed on the graphics card after they
+ *  had left the street, in more than twenty features. Whoever shares such a shape gets it sent again the next time it is drawn; kept ones stay (core/kept.js). */
+function undress(p) {
+    p.obj.traverse(o => {
+        if (!o.isMesh || o.name === "NpcSkin" || o.userData.shared) return;
+        if (o.geometry && !keptAs(o.geometry)) o.geometry.dispose();
+        for (const m of [].concat(o.material || [])) if (m.map && m.map.isCanvasTexture && !keptAs(m.map) && !keptAs(m)) m.map.dispose();
+    });
+}
 function drop(p) {
     NPC.live.delete(p);
-    release(p);
+    release(p); undress(p);
     const m = p.obj.children[0];
     if (m && m.isMesh && m.name === "NpcSkin") { m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }
 }
@@ -82,7 +96,7 @@ function prune() { for (const p of NPC.live) if (inDeadScene(p.obj) || (p.out &&
 function onShow() { let n = 0; for (const p of NPC.live) { let o = p.obj; while (o && o.visible) o = o.parent; if (!o) n++; } return n; }
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
-const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB; uniform vec3 uS;${LAP_GLSL}
+const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[6]; uniform vec2 uF; uniform vec4 uB; uniform vec3 uS;${LAP_GLSL}
 mat3 npcRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 vec3 npcMove(vec3 p, out mat3 R) {
     R = mat3(1.0);
@@ -105,31 +119,37 @@ vec3 npcMove(vec3 p, out mat3 R) {
         p = mix(p, L * (p - J) + J, sp.z);
         if (sp.z > 0.5) R = L;
     }
+    if (k == 0) {
+        // 🙂 her eyes shut to a line, her mouth opens (homes/skinrig.js › SLOT 4, 5: pv.w = the middle of each); then the head by itself, all of it
+        // from the chin up, none at the shoulders (sp.z) — uM[5] turns about the neck
+        if (sp.x > 4.5) p.y = pv.w + (p.y - pv.w) * (1.0 + 1.25 * uF.y) - 0.006 * uF.y; else if (sp.x > 3.5) p.y = mix(pv.w, p.y, uF.x);
+        if (sp.z > 0.0) { p = mix(p, (uM[5] * vec4(p, 1.0)).xyz, sp.z); if (sp.z > 0.5) R = mat3(uM[5]); }
+    }
     mat4 M = k == 0 ? uM[0] : (k == 1 ? uM[1] : (k == 2 ? uM[2] : (k == 3 ? uM[3] : uM[4])));
     R = mat3(M) * R;
     return (M * vec4(p, 1.0)).xyz;
 }`;
 function hook(mat, U, withNormal) {
     mat.onBeforeCompile = sh => {
-        sh.uniforms.uM = U.uM; sh.uniforms.uB = U.uB; sh.uniforms.uS = U.uS;
+        sh.uniforms.uM = U.uM; sh.uniforms.uF = U.uF; sh.uniforms.uB = U.uB; sh.uniforms.uS = U.uS;
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + HEAD);
         if (withNormal) sh.vertexShader = sh.vertexShader
             .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nmat3 npcR; vec3 npcT = npcMove(position, npcR); objectNormal = npcR * objectNormal;")
             .replace("#include <begin_vertex>", "vec3 transformed = npcT;");
         else sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "mat3 npcR; vec3 transformed = npcMove(position, npcR);");
     };
-    mat.customProgramCacheKey = () => withNormal ? "npcSkin5" : "npcSkinDepth5";
+    mat.customProgramCacheKey = () => withNormal ? "npcSkin6" : "npcSkinDepth6";
 }
 
 /** The same patch on a material nobody wears (features/interiors/roomkit.js asks for its shader ahead). */
-export const npcPatch = mat => hook(mat, { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector3() } }, true);
+export const npcPatch = mat => hook(mat, uniforms(), true);
 
 const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion();
 class NpcPerson extends Person {
     constructor(template, B, scale) {
         const obj = new THREE.Group();
         obj.name = template.name;
-        const U = { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector3() } };
+        const U = uniforms();
         const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
         hook(mat, U, true);
         const mesh = new THREE.Mesh(B.geo, mat);
@@ -144,16 +164,27 @@ class NpcPerson extends Person {
         super(obj);
         this.look = false; this.npc = true;
         this.U = U; this.piv = piv; this.lastPhase = this.phase; this.gone = 0;
+        this.neck = (B.nodes.Arm_L.piv.y + B.nodes.Arm_R.piv.y) / 2 + NECK; this.blink = this.phase; this.faceT = -1;
         // (taken out of the scene — sent home for the meeting, walked off: out of the budget at the next look, not 10 s of frames later)
         this.out = false; obj.addEventListener("removed", () => { this.out = true; }); obj.addEventListener("added", () => { this.out = false; });
     }
     /** Back in the live budget (it was dropped while out of the drawn scenes) the moment a feature updates it again. */
-    update(...a) {
+    keepLive() {
         if (!NPC.live.has(this) && this.obj.parent && !inDeadScene(this.obj)) {
             NPC.live.add(this); this.gone = 0;
             if (this.released) { this.released = false; this.bake.users++; wake(this.bake); }
         }
-        return super.update(...a);
+    }
+    /** Something hangs on her body (a cap, a mustache, a face made by hand)? Then the head stays with it: the old way. */
+    update(dt, opts) { this.headOwn = FACES.on && !(this.bake && this.bake.own) && this.limbs.Body.children.length === 0; this.keepLive(); return super.update(dt, opts); }
+    livelyFace() {
+        const F = this.vis, U = this.U, M = U.uM.value[5], own = this.headOwn;
+        if (own && (F[0] || F[1])) { M.makeRotationFromEuler(_e.set(F[1], F[0], 0, "YXZ")); const e = M.elements, n = this.neck; e[12] = -e[4] * n; e[13] = n - e[5] * n; e[14] = -e[6] * n; } else M.identity();
+        // (blinks: every 2–6 s by her own clock, now and then two; a figure whose clock stands keeps its eyes open)
+        let eye = 1; const t = this.t;
+        if (own && t !== this.faceT) { let u = t + this.blink * 3.7; const per = 2.3 + (this.blink * 1.31 % 1) * 2.6, n = Math.floor(u / per); u -= n * per; if (n % 5 === 2 && u > 0.26) u -= 0.26; eye = u < 0.15 ? Math.max(0.12, Math.abs(u / 0.075 - 1)) : 1; }
+        if (own && this.idleRole === "sleep") eye = 0.12;
+        this.faceT = t; U.uF.value.set(eye, own ? Math.min(1, F[4]) : 0);
     }
     /** Right before the frame is drawn: each limb's transform (relative to its rest) + the knees / elbows → the shader. */
     handOff() {
@@ -167,6 +198,7 @@ class NpcPerson extends Person {
             //  hung in the air. The drawn legs sit down with her; the Leg_L / Leg_R nodes features read are untouched.)
             if (i >= 3 && this.low > 0) M[i].premultiply(_m.makeTranslation(0, -this.low, 0));      // (this.low: on the way down / up, as far as the body is)
         });
+        this.livelyFace();
         // knees: down when the thigh's forward (sitting); through a step while walking · elbows: a little, more as the arm comes forward
         const ang = n => { if (!n) return 0; _q.copy(n.userData.base).invert().multiply(n.quaternion); _e.setFromQuaternion(_q, "XYZ"); return _e.x; };
         const walking = Math.abs(this.phase - this.lastPhase) > 1e-4; this.lastPhase = this.phase;
@@ -226,12 +258,15 @@ function lod(p) {
         k = d > NPC.lod.far + (was === "far" ? -h : h) ? "far" : d > NPC.lod.mid + (was === "geo" ? h : -h) ? "mid" : "geo";
     }
     if (k === (p.tier || "geo")) return;
+    if (k !== "geo" && !B[k]) { if (!THINNING.may()) return; THINNING.spend(() => tierGeo(B, k)); }          // (a street she just came to: a few figures a frame, the full one till then)
     p.tier = k;
     mesh.geometry = k === "geo" ? B.geo : tierGeo(B, k);
     NPC.lod.swaps++;
 }
 /** index.js' prerender hook. */
+const THINNING = new FrameTime(3);
 export function npcHandOff() {
+    THINNING.frame();
     for (const p of NPC.live) {
         // (out of every scene that's drawn — the town she left, a cameo put away: kept ~1 s once it's been shown, ~10 s if
         //  it was just spawned and not added yet — then it no longer counts; it comes back the moment it's updated in a scene)
@@ -247,7 +282,7 @@ function npcWorks() {
     if (works !== null) return works;
     works = false;
     try {
-        const R = ctx.renderer, U = { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector3() } };
+        const R = ctx.renderer, U = uniforms();
         const g = new THREE.BoxGeometry(0.1, 0.1, 0.1), n = g.attributes.position.count;
         g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
         g.setAttribute("sp", new THREE.BufferAttribute(new Float32Array(n * 3), 3));

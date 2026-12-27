@@ -1,5 +1,6 @@
 // features/gallery/data.js — 🖼️ NU., THE OVERPRICED ART GALLERY (roadmap 96, ci/gallery; the plan: 3d/docs/next/ci-gallery.md).
 // The switch, every number, every person, every line. Every artist and every work here is made up by us; no copy of a real one.
+import { restWord } from "../seasons/restword.js";
 const Q = typeof location !== "undefined" ? location.search : "", QS = (Q.match(/[?&]gallery=([^&]*)/) || [])[1];
 /** THE SWITCH. `?gallery=0` off / `=1` on for a page; a test page follows `&enable=…gallery…`. */
 export const SWITCH = { on: true };
@@ -83,7 +84,7 @@ export const MOVERS = { a: "Motty", b: "Shmotty", emoji: "📦", color: "#5D7B3A
 
 export const L = {
     door: "🚪 NU. — go in", shut: "🔒 NU. — closed", shutSay: ["The sign says closed. It says it very quietly.", "Closed. You can see a potato through the glass. It's lit beautifully."],
-    holySay: "Closed for Shabbos. The potato is resting.",
+    get holySay() { return restWord("Closed for Shabbos. The potato is resting."); },
     // the snob, as she comes in: his "Nu" is a hello
     hello: ["Nu.", "Nu?", "You're letting the air in.", "Coats stay on. It's part of it.", "We don't have a bathroom. We have a position on bathrooms."],
     again: ["Ah. You.", "Nu. The collector.", "I told someone about you. They sat down."],

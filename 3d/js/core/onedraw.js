@@ -21,6 +21,8 @@
 // SWITCH: OFF for players until a real phone says it's faster. `?onedraw=1` on · `0` off · `ab` = five seconds each way on the
 // same spot, both average fps in a corner. onePaint has its own knob: ON, `?onepaint=0` off.
 import * as THREE from "three";
+import { keep } from "./kept.js";
+import { roundShadows } from "./shadowpass.js";
 
 export const SWITCH = { on: false };
 const Q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search), KNOB = Q.get("onedraw"), AB = KNOB === "ab";
@@ -221,7 +223,7 @@ export function oneDrawInfo() { return { on: S.on, failed: S.failed, sent: S.sen
 /** app.js, once: the game's own renders (the public renderer.render) draw the roots in one go. */
 export function installOneDraw(renderer) {
     if (!USED) return;
-    const render = renderer.render, sm = renderer.shadowMap, shadows = sm.render; S.r = renderer;
+    const render = renderer.render; S.r = renderer;
     const real = fn => {          // (the sun's pass, a picture taken inside this one: the real parts)
         for (const p of S.hidden) p.layers.mask = 1; for (const m of S.shown) m.visible = false;
         try { return fn(); } finally { for (const p of S.hidden) p.layers.mask = 0; for (const m of S.shown) m.visible = true; }
@@ -240,7 +242,7 @@ export function installOneDraw(renderer) {
             return render.call(this, scene, camera);
         } finally { scene.matrixWorldAutoUpdate = auto; for (const p of S.hidden) p.layers.mask = 1; for (const m of S.shown) m.visible = false; S.hidden.length = S.shown.length = 0; }
     };
-    sm.render = function () { return S.hidden.length ? real(() => shadows.apply(this, arguments)) : shadows.apply(this, arguments); };
+    roundShadows(renderer, shadows => function () { return S.hidden.length ? real(() => shadows.apply(this, arguments)) : shadows.apply(this, arguments); });
 }
 
 // ── ?onedraw=ab: five seconds each way, both averages in a corner (for a real phone; core/quality.js holds still meanwhile) ──
@@ -252,4 +254,25 @@ function abTick() {
     oneDrawOn(T.side === 1);
     if (!T.el) { T.el = document.createElement("div"); T.el.id = "oneDrawAB"; T.el.style.cssText = "position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:99999;background:rgba(20,12,24,.85);color:#fff;font:700 15px sans-serif;padding:6px 12px;border-radius:10px;pointer-events:none;white-space:pre"; document.body.appendChild(T.el); }
     const f = i => T.n[i] ? Math.round(1000 * T.n[i] / T.ms[i]) + " fps" : "…", s = `${T.side ? "" : "▶ "}BEFORE ${f(0)}     ${T.side ? "▶ " : ""}AFTER ${f(1)}`; if (s !== T.text) T.el.textContent = T.text = s;
+}
+
+// ── 🛞 A WHEEL IS ONE DRAW (ci/glowup6). A car driving by had its tire, its rim and its cap drawn one by one, four times over: 8-12 of its 13-21 draws.
+// A wheel turns as one piece and nobody paints the wheel of a passing car, so onePaint does it once a model, for every copy of it. Not while the whole car is
+// one draw (SWITCH above), which takes the wheels in as they are. ?onewheel=0 off.
+const WHEELS = !(typeof location !== "undefined" && /[?&]onewheel=0\b/.test(location.search)), DONE = new Map(), FROM = new WeakMap();
+/** What a merged wheel was made of → [{ geometry, material, local }] (lod.js: the far copy takes each part in its own paint), or undefined. */
+export const madeOf = g => FROM.get(g);
+export function oneWheels(wheels) {
+    if (!WHEELS || USED) return;
+    for (const w of wheels) {
+        const L = []; let ok = true; w.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(w.matrixWorld).invert();
+        w.traverse(o => { if (o === w && !o.isMesh) return; if (o.isMesh ? (Array.isArray(o.material) || !o.visible || o.isInstancedMesh || o.isSkinnedMesh) : o.children.length === 0) ok = false; else if (o.isMesh) L.push(o); });
+        if (!ok || w.isMesh || L.length < 2) continue;
+        const key = L.map(o => o.geometry.uuid + ":" + o.material.uuid).join(); let made = DONE.get(key);
+        if (!made) { const parts = L.map(o => ({ geometry: o.geometry, material: o.material, cast: o.castShadow, local: new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld) })), P = onePaint(parts);
+            made = P.ones.length === 1 && !P.rest.length ? P.ones[0] : 0; if (made) { keep(made.geometry, "wheels"); keep(made.material, "wheels"); FROM.set(made.geometry, parts); } DONE.set(key, made); }
+        if (!made) continue;
+        const m = new THREE.Mesh(made.geometry, made.material); m.name = "OneWheel"; m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow;
+        for (const c of [...w.children]) w.remove(c); w.add(m);
+    }
 }

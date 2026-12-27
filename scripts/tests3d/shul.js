@@ -99,6 +99,7 @@ module.exports = {
         t.check(`${id}: inside the shul`, await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "shul"`, "inside", 30000));
         t.check(`${id}: named for this town`, await room(`r.def.name === ctx.shul.debug.def.name && /${id === "lakewood" ? "Carpool Lane" : "Young Israel"}/i.test(r.def.title)`));
         t.check(`${id}: she comes in by the women's entrance (the women's section, not the men's hall)`, await room(`(() => { const p = r.lulu.obj.position; return p.x > -1.6 && p.x < 3.4; })()`));
+        t.check(`${id}: …with her door behind her and the shul before her`, await room(`(() => { const p = r.lulu.obj.position, d = r.spots.door; return Math.hypot(p.x - d.x, p.z - d.z) < 2.5 && (p.x - d.x) * Math.sin(r.lulu.obj.rotation.y) + (p.z - d.z) * Math.cos(r.lulu.obj.rotation.y) > 0.8; })()`), JSON.stringify(await room(`[r.lulu.obj.position.x, r.lulu.obj.position.z, r.lulu.obj.rotation.y, r.spots.door.x, r.spots.door.z]`)));
         await walkOut();
         await t.frames(20);
         t.check(`${id}: she's back on the street at the shul's own door`, await g(`(() => { const sp = ctx.shul.spot(), p = ctx.foot.pos; return !!sp && Math.hypot(sp.x - p.x, sp.z - p.z) < 7 && ctx.town.active; })()`));

@@ -19,6 +19,7 @@ body.dina-select-on .screen { background: none; }
 .dina-select .ds-title { align-self: center; background: rgba(0,0,0,.35); color: #fff; border-radius: 16px; padding: 6px 22px;
   font-size: 32px; font-weight: 700; text-shadow: 0 3px 0 #7A2A5C; animation: dsbob 2.1s ease-in-out infinite; }
 @keyframes dsbob { 50% { transform: translateY(-4px); } }
+.dina-select .ds-girls { flex: 1 1 auto; cursor: pointer; }
 .dina-select .ds-cards { display: flex; justify-content: space-between; gap: 18px; align-items: flex-end; margin-top: auto; margin-bottom: 8px; }
 .dina-select .ds-card { flex: 0 1 300px; border: 5px solid var(--acc); border-radius: 20px; background: linear-gradient(#FFFDF8, #FCEAF1);
   padding: 0 0 10px; cursor: pointer; font: 600 15px var(--font); color: #555; box-shadow: 4px 6px 0 rgba(0,0,0,.25); overflow: hidden;
@@ -48,6 +49,7 @@ function build() {
     const set = makeSet({ light: "day", fog: [18, 60] });
     const own = (...a) => set.own(...a);
     const sc = set.scene;
+    set.sun.position.set(-5, 11, 10);          // (in their faces: from behind them both girls stood there dark as night)
     sc.background = own(canvasTexture(16, 256, (x, w, h) => {
         const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#A8E6CF"); gr.addColorStop(0.62, "#FFE3B0"); gr.addColorStop(1, "#FFD59A");
         x.fillStyle = gr; x.fillRect(0, 0, w, h);
@@ -88,6 +90,7 @@ function build() {
 function html() {
     const runs = S2.runsPlayed();
     return `<div class="ds-title">Pick a Bruck Sister!</div>
+        <div class="ds-girls"></div>
         <div class="ds-cards">
             <button class="ds-card" id="dsLulu" style="--acc:#FF4FA3"><b>Lulu — 18</b><i>Pink car. Big sister energy.</i><span class="tap">${isTouch() ? "TAP" : g("confirm")} ▶</span></button>
             <button class="ds-card" id="dsDina" style="--acc:#A06DC8"><b>Dina — 8</b><i>Has Morgan. Runs fast.</i><span class="tap">${isTouch() ? "TAP" : g("confirm")} ▶</span></button>
@@ -128,6 +131,8 @@ registerState("dinaSelect", {
         const card = H.showScreen(html(), [], { cls: "dina-select", focus: "dsDina", onBack: leave });
         card.querySelector("#dsLulu").addEventListener("click", () => { sfx.charSelect(); leave(); });
         card.querySelector("#dsDina").addEventListener("click", pickDina);
+        // ("Tap a sister": the girl herself, too, above her card)
+        card.querySelector(".ds-girls").addEventListener("click", e => card.querySelector(e.clientX < innerWidth / 2 ? "#dsLulu" : "#dsDina").click());
         const room = card.querySelector("#dsRoom");
         if (room) room.addEventListener("click", toRoom);
         A.setMusic("../lulu.mp3");

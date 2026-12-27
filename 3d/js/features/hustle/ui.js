@@ -59,6 +59,9 @@ body.tv .hs-job { margin-top: calc(3vh + 8px); }     /* TV: the trip bar sits lo
 /* the radio's card steps aside while a card is up at the top (they sat on each other on a phone held sideways) */
 body:has(#banner.compact:not(.hidden)) .hs-radio:not(.gone) { opacity: 0; }
 
+/* …and while it's up the small words under the round buttons do (the station's name, the 📱 key): they showed through it, and it says both itself */
+body:has(.hs-radio:not(.gone):not(.off):not(.squeezed)) :is(#radioBtn .rb-nm, #phoneBtn .lp-key) { visibility: hidden; }
+
 /* 📻 the radio ticker: a small card under the pause button, short-lived */
 .hs-radio { max-width: min(320px, 34vw); background: rgba(20,16,32,.74); color: #fff; border-radius: 14px; padding: 6px 11px 7px; text-align: left;
   font-weight: 600; font-size: 12.5px; line-height: 1.28; box-shadow: 0 3px 12px rgba(0,0,0,.25); cursor: pointer; border-left: 3px solid var(--acc, #FF80AB);
@@ -96,7 +99,7 @@ body.tv #hsCap { font-size: 30px; padding: 14px 28px; } body.tv #hsCap b { font-
 /* the pass / fail card (its own state; the car rolls to a stop behind it) */
 .card.hs-card { width: min(500px, 100%); padding: 14px 18px 16px; }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  .screen:has(.card.hs-card) { justify-content: flex-start; padding-left: max(3vw, 18px); background: linear-gradient(90deg, rgba(20,12,30,.45), rgba(20,12,30,0) 62%); }
+  .screen:has(.card.hs-card) { justify-content: flex-start; padding-left: max(3vw, 18px, env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(20,12,30,.45), rgba(20,12,30,0) 62%); }
   .card.hs-card { width: min(470px, 46vw); }
 }
 .hs-res .top { font-size: 34px; font-weight: 700; line-height: 1; margin-top: 2px; letter-spacing: .02em; color: #2E7D32; text-shadow: 0 3px 0 rgba(0,0,0,.1); }

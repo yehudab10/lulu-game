@@ -3,7 +3,7 @@
 // Every walk-in place runs on the interiors engine (interiors/engine.js: a Room with its own little scene), so this
 // is ONE layer over all of them — no per-building netcode:
 //   • me: while I'm inside a SHARED room in a 🎉 party, my spot in that room rides in my snapshot extras:
-//         d.x.in = [room id, instance, x×100, z×100, facing×100, pose bits]   (~7 Hz, ~40 bytes)
+//         d.x.in = [room id, instance, x×100, z×100, facing×100, pose bits]   (~7 Hz, ~40 bytes; lying or up high: + height, tilt x, tilt z, ×100)
 //     (instance: which one — a house's "town:house:door", whose home for Lulu's house; "" = the door I came in by,
 //      d.x.dr, tells two bars apart)
 //   • friends: anyone in my party whose d.x.in is MY room is drawn in my room's scene: their Lulu (hair, jumpsuit),
@@ -113,7 +113,16 @@ function myBits(rt) {
     const p = rt.luluPose || {}, o = rt.lulu.obj;
     let own = 0;
     if (rt.def && rt.def.shareBits) { try { own = (rt.def.shareBits(rt) | 0) & ROOM_BITS; } catch (e) { own = 0; } }
-    return (p.sit ? 1 : 0) | (p.dance ? 2 : 0) | (p.point ? 4 : 0) | (p.cheer ? 8 : 0) | (o.scale.y < 0.88 ? 16 : 0) | (ctx.dialogOpen ? 32 : 0) | own;
+    // (the pose she is really in, core/people.js › poseKey: 1 sit · 2 dance · 4 cheer · 16 point. A room that seats her itself — the Kugel's booth — never told
+    //  rt.luluPose, and her friends saw her stand on the bench. Hidden, for a close look at something: what the room says)
+    const k = o.visible && rt.lulu.from && rt.lulu.from.key >= 0 ? rt.lulu.from.key : (p.sit ? 1 : 0) | (p.dance ? 2 : 0) | (p.cheer ? 4 : 0) | (p.point ? 16 : 0);
+    return (k & 1 ? 1 : 0) | (k & 2 ? 2 : 0) | (k & 16 ? 4 : 0) | (k & 4 ? 8 : 0) | (o.scale.y < 0.88 ? 16 : 0) | (ctx.dialogOpen ? 32 : 0) | own;
+}
+/** She isn't simply standing on the floor: lying in a bed, up on a balcony, in the water → [height × 100, tilt x × 100, tilt z × 100], else null.
+ *  (Friends saw her standing upright in the mattress. Three more numbers in d.x.in, only then; an older client ignores them.) */
+function offFloor(rt) {
+    const o = rt.lulu.obj, dy = o.position.y - rt.groundAt(o.position.x, o.position.z), tilt = Math.max(Math.abs(o.rotation.x), Math.abs(o.rotation.z)) > 0.15;
+    return tilt || Math.abs(dy) > 0.28 ? [Math.round(dy * 100), Math.round(o.rotation.x * 100), Math.round(o.rotation.z * 100)] : null;       // (0.28: the hop of an emote is under it, and the friend's own figure hops)
 }
 function poseOf(bits, walk) {
     return { walk, sit: !!(bits & 1), dance: !!(bits & 2), point: !!(bits & 4), cheer: !!(bits & 8), talk: !!(bits & 32) };
@@ -159,10 +168,11 @@ class Mate {
     push(a) {
         if (!(Number.isFinite(a[2]) && Number.isFinite(a[3]) && Number.isFinite(a[4]))) return;
         if (Math.abs(a[2]) > 10000 || Math.abs(a[3]) > 10000) return;        // (a room is ±30 m: anything else is junk)
-        const k = a[2] + "," + a[3] + "," + a[4] + "," + a[5];
+        const n = (v, m) => (Number.isFinite(v) ? Math.max(-m, Math.min(m, v / 100)) : 0), dy = n(a[6], 12), rx = n(a[7], 3.2), rz = n(a[8], 3.2);
+        const k = a[2] + "," + a[3] + "," + a[4] + "," + a[5] + "," + dy + "," + rx + "," + rz;
         if (k === this.key && this.buf.length) { this.buf[this.buf.length - 1].t2 = performance.now(); return; }
         this.key = k;
-        this.buf.push({ t: performance.now(), x: a[2] / 100, z: a[3] / 100, ry: a[4] / 100, bits: a[5] | 0 });
+        this.buf.push({ t: performance.now(), x: a[2] / 100, z: a[3] / 100, ry: a[4] / 100, bits: a[5] | 0, dy, rx, rz });
         if (this.buf.length > 12) this.buf.shift();
     }
     update(dt, p) {
@@ -177,6 +187,7 @@ class Mate {
             this.person = q; this.pk = pk;
         }
         const o = this.person.obj, rt = this.rt;
+        if (ctx.voice && this.tag && this.uid) { const talk = ctx.voice.talking(this.uid); if (talk !== !!this.tk) { this.tk = talk; this.tag.set(this.name, this.tag.col, { talk }); } }
         // (she changed in the fitting room while I watched: her new outfit, in place)
         const ot = otOf(p);
         if (ot !== this.ot && ctx.clothes) { this.ot = ot; ctx.clothes.dress(o, ot ? ctx.clothes.decode(ot) : {}); }
@@ -196,8 +207,9 @@ class Mate {
             const u = s1 === s0 ? 1 : Math.max(0, Math.min(1, (T - s0.t) / Math.max(1, s1.t - s0.t)));
             const x = s0.x + (s1.x - s0.x) * u, z = s0.z + (s1.z - s0.z) * u;
             const px = o.position.x, pz = o.position.z;
-            if (!this.placed) { o.position.set(x, rt.groundAt(x, z), z); o.rotation.y = s0.ry; this.placed = true; }
-            else { o.position.x = x; o.position.z = z; o.position.y += (rt.groundAt(x, z) - o.position.y) * Math.min(1, dt * 12); }
+            if (!this.placed) { o.position.set(x, rt.groundAt(x, z) + s1.dy, z); o.rotation.y = s0.ry; this.placed = true; }
+            else { o.position.x = x; o.position.z = z; o.position.y += (rt.groundAt(x, z) + s1.dy - o.position.y) * Math.min(1, dt * 12); }
+            o.rotation.x += (s1.rx - o.rotation.x) * Math.min(1, dt * 12); o.rotation.z += (s1.rz - o.rotation.z) * Math.min(1, dt * 12);
             const sp = dt > 0 ? Math.hypot(o.position.x - px, o.position.z - pz) / dt : 0;
             this.sp = (this.sp || 0) + (sp - (this.sp || 0)) * Math.min(1, dt * 8);
             walk = this.sp > 0.25 ? this.sp : 0;
@@ -227,7 +239,7 @@ class Mate {
             const k = Math.min(1.2, dist / 9);
             this.tag.sp.position.set(o.position.x, o.position.y + 2.25 * o.scale.y, o.position.z);
             this.tag.sp.scale.set(this.tag.base * k * 0.62, this.tag.base * this.tag.aspect * k * 0.62, 1);
-            this.tag.sp.visible = dist > 1.6 && !(rt.bubbles && rt.bubbles.list && rt.bubbles.list.some(b => b.at === o));
+            this.tag.sp.visible = dist > 1.6 && o.position.y > -1 && !(this.lens && this.lens.camA < 0.6) && !(rt.bubbles && rt.bubbles.list && rt.bubbles.list.some(b => b.at === o));
         }
     }
     /** The people of the scene my friend is in (d.x.rc), as puppets in my copy of the room. */
@@ -269,7 +281,7 @@ function strangerCast(m, uid) {
     for (const [k, o] of M.mates) { if (k === uid) break; if (o.mpView && o.castMap) used += o.castMap.size; }
     return rows.slice(0, Math.max(0, STRANGER_CAST - used));
 }
-function clearMates() { for (const m of M.mates.values()) m.dispose(); M.mates.clear(); }
+function clearMates() { if (M.rt) M.rt.others = null; for (const m of M.mates.values()) m.dispose(); M.mates.clear(); }
 
 /** Per frame (features/together's rAF). */
 import { shareVisit } from "../homes/sharedVisit.js";
@@ -282,7 +294,8 @@ export function tick(dt) {
             M.sendT = 0.1;
             const o = R.rt.lulu.obj;
             _a[0] = R.id; _a[1] = R.inst; _a[2] = Math.round(o.position.x * 100); _a[3] = Math.round(o.position.z * 100);
-            _a[4] = Math.round(wrap(o.rotation.y) * 100); _a[5] = myBits(R.rt);
+            _a[4] = Math.round(wrap(o.rotation.y) * 100); _a[5] = myBits(R.rt); _a.length = 6;
+            const up = offFloor(R.rt); if (up) _a.push(...up);
             const k = _a.join("|");
             if (k !== M.sent) { M.sent = k; ctx.party.setX("in", _a.slice()); }
             // (…and the cast of the scene I'm in, if this room stages one)
@@ -340,6 +353,7 @@ export function tick(dt) {
         try { m.syncCast(rc, dt); } catch (e) { /* another player's scene never breaks my room */ }
         if (m.gone) { m.dispose(); M.mates.delete(uid); }
     }
+    rt.others = [...M.mates.values()].map(m => { const q = m.lens || (m.lens = {}); q.p = m.person; return q; });       // (whoever of them stands between the lens and her is faded as the room's own people are: engine.js › fadePeople)
 }
 /** A friend inside room `id` / instance `inst` right now (in my zone) → their name, or null (homes' door menu asks). */
 export function friendIn(id, inst) {
@@ -398,7 +412,7 @@ export function mates() {
     for (const [uid, m] of M.mates) {
         if (m.leaving > 0 || !m.person || !m.person.obj.visible) continue;
         const o = m.person.obj, b = m.buf[m.buf.length - 1];
-        out.push({ uid, name: m.name || "", x: o.position.x, z: o.position.z, sit: !!(b && b.bits & 1), person: m.person, dm: m.mpView ? m.mpView.x.dm : null });          // (person, dm: her figure and the clay face she has on, features/drlulu/mine.js)
+        out.push({ uid, name: m.name || "", x: o.position.x, z: o.position.z, sit: !!(b && b.bits & 1), dm: m.mpView ? m.mpView.x.dm : null });          // (dm: the clay face she has on, features/drlulu/mine.js. Plain values only: a test sends this list over the wire; her figure is mateFigure(uid))
     }
     return out;
 }
@@ -410,4 +424,4 @@ export function debug() {
     for (const [uid, m] of M.mates) { const o = m.person.obj; out.push({ uid, x: +o.position.x.toFixed(2), z: +o.position.z.toFixed(2), leaving: m.leaving > 0, visible: o.visible && !!o.parent, tag: !!(m.tag && m.tag.sp.parent) }); }
     return { room: M.id, inst: M.inst, mates: out, sent: M.sent };
 }
-on("party:status", e => { if (e && e.want === false) { clearMates(); M.rt = null; M.sent = null; } });
+on("party:status", e => { if (e && e.want === false) { clearMates(); M.rt = null; M.sent = null; M.sentCast = ""; ctx.party.setX("in", null); ctx.party.setX("rc", null); } });

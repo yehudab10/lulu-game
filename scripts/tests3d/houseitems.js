@@ -95,6 +95,10 @@ module.exports = {
       t.check("…on her head now", (await g(`${I}.debug.worn()`)) === "lampshade");
       await g(`${I}.use()`);
       t.check("…and off again", (await g(`${I}.debug.worn()`)) === null);
+      // (she says the town she's in: with it on her head in Lakewood "Midwood fashion week" began)
+      const said = await g(`(() => { const F = ctx.foot, say = F.say, r = Math.random; let x = ""; F.say = (o, t) => { x += t + " · "; return true; }; Math.random = () => 0.99; try { ${I}.use(); } finally { Math.random = r; F.say = say; } return x; })()`);
+      t.check("…in Lakewood it's Lakewood's fashion week", /Lakewood fashion week/.test(said), said);
+      if (await g(`${I}.debug.worn()`)) await g(`${I}.use()`);
       await g(`(${I}.take("lampshade"), true)`);
       const r2 = await g(`${I}.use()`);
       t.check("the pan with nothing to do here → put away (ci/props: never a pointless hat), the hand empty, not lost", r2 && r2.verb === "STOW" && (await g(`${I}.hand`)) === null && (await g(`${I}.away`)) && (await g(`${I}.bag`)).some(x => x.id === "pan"), JSON.stringify(r2));
@@ -175,6 +179,10 @@ module.exports = {
       t.check("a kugel out of the window: the cruiser behind her swerves for it", cop && r3 && r3.target === "cop", JSON.stringify(r3));
     });
 
+    // the chip's words, on a phone, with a full bag: whole ("…it's pou" was all of it), the bag's pictures side by side
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10);
+    const W = await t.L(`(() => { const c = document.createElement("div"); c.className = "pill hi-chip"; c.innerHTML = '<b class="hi-hand">🍳</b><span class="hi-pk"><i>🍾</i><i>🐔</i></span><span class="hi-do">🎒 Pan on your head — pigeons above</span>'; document.querySelector("#hud .hud-tl").appendChild(c); const d = c.querySelector(".hi-do"), k = c.querySelector(".hi-pk"), r = document.createRange(); r.selectNodeContents(d); const a = r.getBoundingClientRect(), b = c.getBoundingClientRect(), i = [...k.children].map(x => x.getBoundingClientRect()); const o = { text: a.right, chip: b.right, bottom: a.bottom - b.bottom, side: Math.abs(i[0].top - i[1].top) }; c.remove(); return o; })()`);
+    t.check("on a phone the chip's words are whole and the bag's pictures stand side by side", W.text <= W.chip && W.bottom <= 0 && W.side < 3, JSON.stringify(W));
     t.check("nothing pays coins", (await g(`ctx.G.coins`)) === c0, `${c0} → ${await g(`ctx.G.coins`)}`);
   },
 };

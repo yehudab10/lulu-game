@@ -55,7 +55,7 @@ const near = (p, r) => { const m = myPos(); return !!(m && p.shown && p.foot && 
 const X = { i: null, y: null, s: null, sy: null, r: null };
 let sentKey = "";
 function publish(force = false) {
-    if (!inGroup()) return;
+    if (!inGroup()) { sentKey = ""; return; }          // (the next group hears it anew)
     const f = F(), fam = on_() && f.don ? { n: f.name >= 0 ? f.name : undefined, d: FF.isDon(f) ? 1 : undefined, of: FF.isDon(f) ? undefined : f.don, t: turfOn() ? 1 : undefined } : {};
     for (const k in X) if (X[k]) fam[k] = X[k];
     const v = Object.keys(fam).length ? fam : null, key = JSON.stringify(v);

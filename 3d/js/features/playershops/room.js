@@ -110,14 +110,14 @@ function build(rt) {
     rt.hot({ id: "counter", x: SF + 1.6, z: 1.1, r: 1.1, label: () => (c && c.mode === "shop" ? "🛎️ Rate the shop at the counter" : owner && API.orders ? `🛎️ Take orders at the counter${API.orders.cur ? " (1 on)" : ""}` : "🛎️ Look at the counter"), action: r => (c && c.mode === "shop" ? counterMenu(r) : owner && API.orders ? API.orders.counterOrders(r) : r.say("Lulu", owner
         ? (live ? pick(["Open for business! Only REAL players buy here. While I'm out, what sells goes into the till — it comes to my phone.", "The till's ready. Real customers only. No pretend ones."])
             : pick(["Opening soon! Only REAL players can buy here — no pretend customers. When the shop opens for real, they'll pay at this counter.", "The till is empty. Tidy. Ready. Like me."]))
-        : `${c.friend ? c.friend.name : "Your friend"}'s shop isn't open yet. Only real players will buy here, once it opens. Looking is free!`, { emoji: "💁‍♀️" })) });
+        : `${c && c.friend ? c.friend.name : "Your friend"}'s shop isn't open yet. Only real players will buy here, once it opens. Looking is free!`, { emoji: "💁‍♀️" })) });
     // 📦 shops2 stage 4: her wholesale boxes, for another shop owner (only when she has some on offer)
     if (c && c.mode === "shop" && c.friend && c.friend.ws && c.friend.ws.length) {
         B.box(0.6, 0.45, 0.5, "#C8A165", SF + 2.7, 0.225, 1.6); B.col("wscrate", SF + 2.4, SF + 3.0, 1.35, 1.85);
         rt.hot({ id: "wholesale", x: SF + 2.2, z: 1.9, r: 1.0, label: () => `📦 Wholesale boxes (${(c.friend.ws || []).length})`, action: wsBuy });
     }
     // the back room: her boxes, the oven (baking kinds), the desk + keys
-    rt.hot({ id: "stock", x: BR - 1.6, z: -0.8, r: 1.3, label: () => `📦 Look in the back room (${owner && sh ? sh.stock.length : 0} boxes)`, action: r => (owner ? stockList(r) : r.say("Lulu", "The back room's private. Even friends don't see the back room. Especially friends.", { emoji: "💁‍♀️" })) });
+    rt.hot({ id: "stock", x: BR - 1.6, z: -0.8, r: 1.3, label: () => `📦 Look in the back room (${owner && sh ? sh.stock.length : 0} ${+(owner && sh ? sh.stock.length : 0) === 1 ? "box" : "boxes"})`, action: r => (owner ? stockList(r) : r.say("Lulu", "The back room's private. Even friends don't see the back room. Especially friends.", { emoji: "💁‍♀️" })) });
     if (kind.bake) {
         B.col("oven", BR + 1.4, BR + 2.4, -D / 2, -D / 2 + 0.85);
         rt.hot({ id: "oven", x: BR + 1.9, z: -D / 2 + 1.5, r: 1.1, label: "🔥 Bake in the oven", action: r => (owner ? bakeMenu(r) : r.say("Lulu", "Don't touch the oven. It's her oven. It has feelings.", { emoji: "💁‍♀️" })) });
@@ -177,7 +177,7 @@ async function shelfMenu(rt, k) {
     if (cur) {
         const j = await rt.choose("Shelf " + (k + 1), slotLine(cur, i), ["➕ Add more from the back", "💲 Change the price", "↩️ Take it off the shelf", "‹ Back"]);
         if (j === 0) return addTo(rt, slot, cur);
-        if (j === 1) return pricePick(rt, slot, cur.g, cur.stars).then(p => { if (p) { cur.price = p; API.S.shops[c.id].shelf[slot] = cur; } });
+        if (j === 1) return pricePick(rt, slot, cur.g, cur.stars).then(p => { if (p && sh.shelf[slot] === cur) { cur.price = p; saveSoon(); if (API.SVR) API.SVR.dirty(c.id); } });     // (the new price goes out like any other change: customers went on paying the old one)
         if (j === 2) { if (!API.unshelve(c.id, slot)) await say(rt, "The back room's full. No room to put it back."); }
         return;
     }
@@ -192,7 +192,7 @@ async function addTo(rt, slot, cur) {
     const it = opts[i].x;
     const p = cur ? cur.price : await pricePick(rt, slot, it.g, it.stars);
     if (!p) return;
-    if (!API.shelve(c.id, opts[i].k, slot, p)) await say(rt, `It won't fit. ${SHELF.perSlot} to a spot — I'm not running a jenga shop.`);
+    if (!API.shelve(c.id, sh.stock.indexOf(it), slot, p)) await say(rt, `It won't fit. ${SHELF.perSlot} to a spot — I'm not running a jenga shop.`);
     else if (rt.lulu && rt.lulu.act) rt.lulu.act("place");
 }
 async function pricePick(rt, slot, g, stars) {
@@ -244,18 +244,23 @@ async function wsOffer(rt, sh) {
     const steps = [...new Set([lo, Math.round((lo + hi) / 2), hi])];
     const j = await rt.choose("📦 Wholesale", `${GOODS[it.g].name}: the town allows ${lo}–${hi} a piece wholesale (it cost ${c}). Other shop owners buy the whole box.`, steps.map(p => `🏷️ ${p} 💰 a piece`).concat(["‹ Back"]));
     if (j < 0 || j >= steps.length) return;
+    await API.SVR.settleNow(ROOM.cur.id, sh);           // (a box sold a moment ago doesn't go back on offer)
+    if (!sh.stock.includes(it)) return;
     const n = Math.min(W.perBox, it.n), free = [0, 1, 2, 3].find(s => !sh.ws.some(b => b.s === s));
     const box = { s: free, g: it.g, n, p: steps[j], st: it.stars || 0 };
     const r = await API.SVR.wsell(ROOM.cur.id, sh.ws.concat([box]).map(b => ({ s: b.s, g: b.g, n: b.n, p: b.p, st: b.st })));
     if (!r || !r.ok) { await say(rt, "The town's computer said no. Try again in a moment."); return; }
-    it.n -= n; if (it.n <= 0) sh.stock.splice(opts[i].k, 1);
+    it.n -= n; if (it.n <= 0) sh.stock.splice(sh.stock.indexOf(it), 1);
     sh.ws.push(box); saveSoon();
     await say(rt, `On offer: ${n} ${GOODS[it.g].name} at ${steps[j]} each. Other shops can buy the box. The coins come to my till.`);
 }
 async function wsTakeBack(rt, sh) {
     const i = await rt.choose("📦 Wholesale", "Take which box back?", sh.ws.map(b => `${GOODS[b.g].emoji} ${GOODS[b.g].name} ×${b.n} · ${b.p} 💰`).concat(["‹ Back"]));
     if (i < 0 || i >= sh.ws.length) return;
-    const b = sh.ws[i], rest = sh.ws.filter((_, k) => k !== i);
+    const b = sh.ws[i];
+    await API.SVR.settleNow(ROOM.cur.id, sh);
+    if (!sh.ws.includes(b)) { await say(rt, "Too late — another shop just bought that one. The coins are in my till."); return; }
+    const rest = sh.ws.filter(x => x !== b);
     const r = await API.SVR.wsell(ROOM.cur.id, rest.map(x => ({ s: x.s, g: x.g, n: x.n, p: x.p, st: x.st })));
     if (!r || !r.ok) { await say(rt, "The town's computer is thinking. Try again in a moment."); return; }
     sh.ws = rest; sh.stock.push({ g: b.g, n: b.n, stars: b.st || 0, day: API.today(), ing: false }); saveSoon();
@@ -401,18 +406,17 @@ css("playershops-bake", `
 `);
 const STEPS = ["Mix it", "Into the oven", "Out — golden"];
 /** One bake: 3 beats; press when the marker is in the green. → stars 1–3 */
-function bakeGame() {
+function bakeGame(rt) {
     if (ROOM.bakeAuto != null) return Promise.resolve(ROOM.bakeAuto);
     return new Promise(res => {
         const el = document.createElement("div"); el.className = "ps-bake";
         el.innerHTML = `<div class="t"></div><div class="bar"><div class="zone"></div><div class="mark"></div></div><div class="beats"></div><small>Tap / ✕ when it's in the green</small>`;
         document.body.appendChild(el);
-        let step = 0, hits = 0, t = 0, last = performance.now(), done = false, zone = [0.4, 0.6];
-        const T0 = performance.now();
+        let step = 0, hits = 0, t = 0, last = performance.now(), done = false, zone = [0.4, 0.6], run = 0, still = -1e9;      // run: seconds really played · still: when the game last stood still
         const setStep = () => { const w = 0.22 - step * 0.04, c = 0.2 + Math.random() * (0.6 - w); zone = [c, c + w]; el.querySelector(".zone").style.cssText = `left:${zone[0] * 100}%;width:${w * 100}%`; el.querySelector(".t").textContent = `🔥 ${STEPS[step]}`; el.querySelector(".beats").textContent = "⭐".repeat(hits) + "·".repeat(BAKE.steps - step); };
         setStep();
         const press = () => {
-            if (done) return;
+            if (done || ctx.paused) return;
             const x = (Math.sin(t) + 1) / 2;
             if (x >= zone[0] && x <= zone[1]) hits++;
             step++;
@@ -420,14 +424,16 @@ function bakeGame() {
         };
         const finish = () => { done = true; el.removeEventListener("pointerdown", press); el.remove(); res(Math.max(1, hits)); };
         el.addEventListener("pointerdown", press);
+        if (rt) rt.onGone(() => { done = true; el.remove(); });      // (taken out of the shop in the middle: the panel lay on the title for half a minute)
         const loop = now => {
             if (done) return;
             const dt = Math.min(0.05, (now - last) / 1000); last = now;
-            t += dt * (2.2 + step * 0.7);
+            if (ctx.paused) { still = now; requestAnimationFrame(loop); return; }      // (☰ or a phone call in the middle: the oven went on without her, one ⭐)
+            run += dt; t += dt * (2.2 + step * 0.7);
             el.querySelector(".mark").style.left = `calc(${((Math.sin(t) + 1) / 2) * 100}% - 3px)`;
             const pr = input.pressed || {};
-            if (pr.confirm || pr.interact || pr.jump) press();
-            if ((now - T0) / 1000 > BAKE.secs) { while (!done && step < BAKE.steps) { step++; } finish(); }
+            if ((pr.confirm || pr.interact || pr.jump) && now - still > 250) press();
+            if (run > BAKE.secs) { while (!done && step < BAKE.steps) { step++; } finish(); }
             requestAnimationFrame(loop);
         };
         requestAnimationFrame(loop);
@@ -441,7 +447,7 @@ async function bakeMenu(rt) {
     if (i < 0 || i >= ing.length) return;
     if (rt.lulu && rt.lulu.act) rt.lulu.act("reach");
     oven(true);
-    const stars = await bakeGame();
+    const stars = await bakeGame(rt);
     oven(false);
     API.bakeDone(c.id, ing[i].k, stars);
     ROOM.last = { stars };

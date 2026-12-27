@@ -9,6 +9,7 @@ import { SHARED } from "../together/rooms.js";
 import { input } from "../../input.js";
 import { kit } from "../abroad/kit.js";
 import * as SFX from "../town/sfx.js";
+import { trainSound, trainQuiet } from "./sound.js";
 import { railAt, railEta, railNow } from "../town/rail.js";
 import { hourNow } from "../../core/daytime.js";
 import { crowd, h01, part } from "./car.js";
@@ -88,6 +89,7 @@ function tick(rt, dt) {
     if (here && !d.here) { SFX.chime(0.8); d.sat = false; }
     if (!here && d.here) SFX.chime(0.5);
     d.here = here; d.k += Math.max(-dt * 2.4, Math.min(dt * 2.4, (here ? 1 : 0) - d.k)); if (d.k !== d.kw) { d.kw = d.k; d.doors.set(d.k); }
+    trainSound(d.snd = d.snd || {}, { k: d.k, v: r.on ? r.v : 0, z: r.z, near: r.on ? Math.max(0, 1 - Math.max(0, Math.abs(r.z - v.zc) - 24) / 110) : 0 });
     let z = DOORS[0]; for (const q of DOORS) if (Math.abs(q - P.z) < Math.abs(z - P.z)) z = q; d.on.z = z;
     if (here && !d.leave && P.x < X0 + 0.55 && Math.abs(P.z - z) < 0.8 && (input.moveX || input.moveY)) board(rt);
     if (d.sat) { const q = d.bench; if (Math.hypot(input.moveX || 0, input.moveY || 0) > 0.4) { d.sat = false; rt.luluPose = null; P.set(q.x - 0.8, 0, q.z); } else rt.luluPose = { sit: true }; } else if (rt.luluPose) rt.luluPose = null;
@@ -100,7 +102,7 @@ defineInterior({
     model: "homesKit", models: ["npcMan", "npcWoman"], music: "../walking.mp3", light: "day", sky: "#BFE3F7", outdoor: false, ceil: 2.7,
     sharedLife: false, noWalkOut: true, build, tick,
     luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.sat) { o.position.set(d.bench.x - 0.1, 0, d.bench.z); o.rotation.y = -Math.PI / 2; rt.vel.set(0, 0, 0); } },
-    dispose(rt) { if (rt.data.win) rt.data.win.dispose(); UP.rt = null; },
+    dispose(rt) { trainQuiet(rt.data.snd || {}); if (rt.data.win) rt.data.win.dispose(); UP.rt = null; },
 });
 SHARED.subwayPlatform = () => (UP.v ? UP.v.stop + UP.v.dir : null);
 on("title", () => { UP.v = null; });

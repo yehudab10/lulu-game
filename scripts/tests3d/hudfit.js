@@ -28,7 +28,7 @@ const ONLY = process.env.HUDFIT_VIEWS ? process.env.HUDFIT_VIEWS.split(",") : nu
 
 /** The HUD's pieces, by name → selector. Pieces of one group never count against each other (a stack lays them out). */
 const PIECES = {
-  pills: "#hud .hud-tl .pill", tripLabel: "#tripLabel",      /* (ci/exitsign: the road sign — the trip bar's spot) */ pause: "#pauseBtn", phone: "#phoneBtn",
+  pills: "#hud .hud-tl .pill", tripLabel: "#tripLabel",      /* (ci/exitsign: the road sign — the trip bar's spot) */ pause: "#pauseBtn", phone: "#phoneBtn", mic: "#voiceBtn",
   left: "#slot-left > *", center: "#slot-center > *:not(#banner):not(#objLine)", banner: "#banner", right: "#slot-right > *",
   obj: "#objLine > *",      // (ci/hud: the objective line — the top objective + the badges)
   speedo: "#hud .speedo", skip: "#skipBtn", prompt: "#slot-bottom .prompt", padHint: "#padHint",
@@ -170,7 +170,8 @@ module.exports = {
     await inCar(t);
     if (await g(`ctx.town.active`)) { await g(`ctx.town.leave("quiet")`); await t.until(`!__lulu3d.ctx.town.active`, "back on the highway", 20000); }
     await setSave(`m.shared.update(s => { s.parkingUnlocked = true; });`);
-    await g(`ctx.exits.debug.restAhead(320)`);
+    // (she's back at her town's own exit, and the next rest area is a drive away: up to it, its lot is built when she's near)
+    await g(`(() => { const r = ctx.world.road, s = ctx.exits.debug.restAhead(320) - 320, p = r.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);
     if (!await t.until(`__lulu3d.ctx.parking.debug.courses().length > 0`, "a rest area's 🅿️ course", 30000)) return;
     await g(`ctx.parking.debug.toBox()`);
     if (!await t.until(`__lulu3d.state === "parking" && __lulu3d.ctx.parking._debug.phase === "drive"`, "the challenge's level 1", 30000)) return;
@@ -193,5 +194,9 @@ module.exports = {
     await t.page.setViewportSize({ width: 390, height: 844 });
     await setSave(`m.save3d.settings.tv = "off";`);
     await g(`(ctx.applySettings(), true)`);
+    // 💰 a rich girl's drive, upright: six digits and four things working on her (the wallet ran under the 🎵 beside the phone)
+    await g(`(L3.state !== "playing" && L3.setState("playing"), true)`); await t.frames(10); await device(t, "touch");
+    const rich = await t.L(`(() => { document.body.classList.add("lp-incar"); const m = document.querySelector("#hud .hud-tl .coin").closest(".pill"), x = document.createElement("span"); x.style.cssText = "display:inline-block;width:92px"; m.appendChild(x); const n = document.querySelector("#hud .hud-tl .coin").parentElement, r = m.getBoundingClientRect(), b = document.getElementById("radioBtn").getBoundingClientRect(); const out = { pill: [r.left, r.top, r.right, r.bottom].map(Math.round), radio: [b.left, b.top, b.right, b.bottom].map(Math.round) }; x.remove(); return out; })()`);
+    t.check("upright in the car: a long wallet goes under the hearts, never under the 🎵", rich.radio[2] > rich.radio[0] && (rich.pill[2] <= rich.radio[0] || rich.pill[1] >= rich.radio[3] || rich.pill[3] <= rich.radio[1]), JSON.stringify(rich));
   },
 };

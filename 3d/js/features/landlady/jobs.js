@@ -91,7 +91,8 @@ export function setupJob(rt, job, at, done) {
         const h = hot(spot); Object.defineProperties(h, { x: { get: () => P.x }, z: { get: () => P.z } });
         hot({ id: "ll_carrot", x: kx + 1.0, z: bz + 1.35, r: 1.0, enabled: () => !carrot, label: "Is there a carrot in the fridge?", action: r => {
             carrot = true; good(); const k = new Kit(); k.cyl(0.05, 0.012, 0.28, "#FB8C00", 0, -0.05, 0); k.ball(0.05, "#43A047", 0, 0.12, 0);
-            r.luluHold(own(k.build("Carrot")), { y: -0.36, z: 0.06 }); hers("A carrot. Hello, Bissel. Look what I have. Look what's walking to the DOOR.", 3);
+            r.luluHold(own(k.build("Carrot")), { y: -0.36, z: 0.06 }); J.undo = () => { r.luluHold(null); J.undo = null; };      // (Moish came, or the goat stays: the carrot stayed in her hand)
+            hers("A carrot. Hello, Bissel. Look what I have. Look what's walking to the DOOR.", 3);
         } });
     } else if (job === "crib") {
         const cx = bx + 0.7, cz = 0.4, W = "#D7A86E", got = [], parts = [["legs", "The legs"], ["sides", "The sides"], ["mattress", "The mattress"]], spotOf = [[-1.5, 1.2], [0.1, 1.75], [1.6, 1.2]];

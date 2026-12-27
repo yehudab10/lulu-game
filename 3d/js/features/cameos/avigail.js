@@ -216,13 +216,15 @@ export async function spawnAvigailWalker(opts = {}) {
 
 // ── the porch scene ──────────────────────────────────────────────────────
 // Dialogue pools (src/10-dina-nap-salon.js), assembled FRESH each visit.
+/** ("It's 2 in the afternoon", at whatever hour she really stands there) */
+function whatTime() { const h = Math.floor(ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : 14) % 24; return h === 0 ? "It's midnight." : h === 12 ? "It's noon." : `It's ${h % 12} ${h < 12 ? "in the morning" : h < 18 ? "in the afternoon" : h < 21 ? "in the evening" : "at night"}.`; }
 const OPENERS = [
     { prompt: "Nobody's home! This is her cat speaking.", expr: "suspicious", rugelachIdx: 2, choices: [
         { label: "Cats can't talk.", reply: "...Meow. Dang it. Hold on, I'm getting dressed.", expr: "annoyed" },
         { label: "I see your feet under the door.", reply: "These are DECORATIVE feet. Very on-trend this season.", expr: "suspicious" },
         { label: "I brought rugelach.", reply: "WHY didn't you LEAD with that?! Door's basically open.", expr: "excited" }] },
     { prompt: "I'm not coming out. I'm in my pajamas and my FEELINGS.", expr: "dramatic", rugelachIdx: 1, choices: [
-        { label: "It's 2 in the afternoon.", reply: "Time is a SOCIAL CONSTRUCT, Lulu. So is your invitation.", expr: "smug" },
+        { get label() { return whatTime(); }, reply: "Time is a SOCIAL CONSTRUCT, Lulu. So is your invitation.", expr: "smug" },
         { label: "There's rugelach out here.", reply: "...Pajamas ARE a fashion statement. I'll be RIGHT out.", expr: "excited" },
         { label: "Same hat. Let me in.", reply: "Oh you GET it. Ugh, fine. Unlocking the door of doom.", expr: "love" }] },
     { prompt: "State your business! And NO, I did not order a salad.", expr: "suspicious", rugelachIdx: 0, choices: [
@@ -318,6 +320,8 @@ function buildSet() {
     const house = cloneWithColors(models.cameos_porch);
     set.add(house);
     const door = findNodes(house, "Door")[0];
+    // (the hall behind the door is a solid box: its front stood in the open doorway and Avigail behind it, seen by nobody. Only its inside is drawn)
+    house.traverse(o => { if (o.isMesh && o.material && o.material.name === "PorchInside") { o.material = set.own(o.material.clone()); o.material.side = THREE.BackSide; o.castShadow = false; } });
     // warm porch light pooling on the doormat
     const lamp = new THREE.PointLight("#FFD27A", 6, 9, 1.6);
     lamp.position.set(1.25, 2.1, 0.6);
@@ -344,6 +348,9 @@ function dressPorch() {
     if (lk) setParts.back.material.color.copy(ctx.atmos.look().bottom);
 }
 
+/** (tests) the visit as the lens has it. */
+export const porchView = () => (porch && porch.her ? { cam: set.camera, her: porch.her.obj, scene: set.scene } : null);
+
 export async function startPorch(opts = {}) {
     if (porch) return;
     porch = { loading: true };
@@ -366,7 +373,7 @@ registerState("cameosPorch", {
         p.lulu.obj.position.set(0.3, 0, 1.75);
         p.lulu.obj.rotation.y = Math.PI;          // facing the door
         p.her = spawnPerson("avigailPerson");
-        p.her.obj.position.set(-0.05, 0, -0.6);   // just inside the doorway
+        p.her.obj.position.set(0.2, 0, -0.6);     // just inside the doorway, clear of Lulu's head
         set.add(p.lulu.obj, p.her.obj);
         if (p.door) p.door.rotation.y = 0;
         set.show();
@@ -420,7 +427,7 @@ function updateChips(p) {
 async function runPorch(p) {
     await wait(0.8);
     if (porch !== p) return;            // (the scene was left before the knock: no stray dialogue on the road)
-    caption("*knock knock knock*", "gold", 2200);
+    caption("KNOCK KNOCK KNOCK", "gold", 2200);
     sfx.knock(); p.knocking = 0.8;
     await say("Lulu", "Knock knock! I KNOW you're home, Avigail.", { emoji: "💁‍♀️", color: "#E91E63", auto: 1.4 });
     if (porch !== p) return;

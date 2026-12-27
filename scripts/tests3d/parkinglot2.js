@@ -92,6 +92,10 @@ module.exports = {
       await at(k.x + 3, k.z + 3); await t.frames(4);
       await t.until(`!!__lulu3d.${R}.car`, "the trade-in car (she walks up to his lot)", 8000);
       const car = await g(`${R}.car`);
+      await g(`(ctx.seasons.debug.date("2026-11-21T12:00"), true)`); await t.frames(60);
+      const shut = !(await g(`${R}.car`));
+      await g(`(ctx.seasons.debug.date("2026-11-16T12:00"), true)`); await t.until(`!!__lulu3d.${R}.car`, "the trade-in is back on a weekday", 8000);
+      t.check("…and on Shabbos there's none: his showroom is shut", shut);
       await at(car.x + 1.0, car.z + 1.0); await t.frames(4);
       t.check("…✋ PARK IT FOR UNCLE REFAEL", /UNCLE REFAEL/.test(await label() || ""), await label());
       t.check("she takes the keys", await g(`${R}.takeKeys()`));

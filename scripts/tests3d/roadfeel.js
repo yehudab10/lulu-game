@@ -63,9 +63,10 @@ module.exports = {
     // ── engines ──
     const au = await t.L(`(async () => { const A = await import("/3d/js/audio.js"); const B = A.newBox(); let ch = 0, g = 1;
       for (let i = 0; i < 600; i++) { A.stepBox(B, 17 + Math.sin(i / 9) * 0.8, 0.5, 1 / 30); if (B.g !== g) { if (i > 60) ch++; g = B.g; } }
-      const up = A.newBox(); let dips = 0, was = 0; for (let i = 0; i < 400; i++) { A.stepBox(up, i / 10, 1, 1 / 30); if (up.rpm < was - 0.02) dips++; was = up.rpm; }
-      return { ch, top: up.g, dips, bus: A.voiceFor({ top: 0.7, acc: 0.5 }, 5).pitch, pink: A.voiceFor({ top: 1, acc: 1 }).pitch, red: A.voiceFor({ top: 1.25, acc: 1.15 }).pitch, ev: A.voiceFor({ ev: true }).ev, evBus: A.voiceFor({ ev: true }, 5, true).ev }; })()`);
+      const sick = A.newBox(); A.stepBox(sick, NaN, NaN, 1 / 30); A.stepBox(sick, 10, 0.5, 1 / 30); const up = A.newBox(); let dips = 0, was = 0; for (let i = 0; i < 400; i++) { A.stepBox(up, i / 10, 1, 1 / 30); if (up.rpm < was - 0.02) dips++; was = up.rpm; }
+      return { well: Number.isFinite(sick.rpm + sick.load), ch, top: up.g, dips, bus: A.voiceFor({ top: 0.7, acc: 0.5 }, 5).pitch, pink: A.voiceFor({ top: 1, acc: 1 }).pitch, red: A.voiceFor({ top: 1.25, acc: 1.15 }).pitch, ev: A.voiceFor({ ev: true }).ev, evBus: A.voiceFor({ ev: true }, 5, true).ev }; })()`);
     t.check("the gearbox doesn't hunt at the edge of a gear, and the revs drop on every change", au.ch === 0 && au.top === 5 && au.dips >= 4, JSON.stringify(au));
+    t.check("one bad number does not stay in the engine's sound", au.well);
     t.check("a bus growls lower than her pink car, a fast one sings higher, an electric one has no engine", au.bus < au.pink && au.red > au.pink && au.ev && !au.evBus, JSON.stringify(au));
 
     // ── traffic ──

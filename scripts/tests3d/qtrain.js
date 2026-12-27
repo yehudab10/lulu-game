@@ -28,6 +28,7 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.manhattan.in() && __lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "script"`, "on the stairs", 120000)) return t.check("arrived", false, await q.err());
     const low = await q.at(); t.check("she comes up from below the street", low.y < -0.5, JSON.stringify(low));
     if (!await q.there()) return;
+    const at0 = await g(`[ctx.town.highwayS, ctx.qtrain.debug.Q.exitS]`); t.check("the map has her at Midwood's exit, where she left the road (it took her street's own metre)", Math.abs(at0[0] - at0[1]) < 1, JSON.stringify(at0));
     const at = await q.at(); t.check("out on Broadway's sidewalk, on foot, her car not here", Math.abs(at.x + 73.1) < 0.6 && Math.abs(at.z + 55) < 0.6 && Math.abs(at.y) < 0.1 && at.own === "gone", JSON.stringify(at));
     t.check("no \"find a car\" over her head", !(await g(`ctx.foot.debug.F.goal`)));
     // the entrance blocks nothing: clear of every shop door, cart kerb, lot, lamp and the walk's line

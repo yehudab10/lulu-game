@@ -1,5 +1,6 @@
 // features/adspend/mordy.js — 📺 MORDY, who sells the screens: a man, a folding table and a very bright board at the south end of the plaza. One ✋ that asks
 // what she came for (golden rule 13); the ad itself is put together in studio.js. Gone on Shabbos / Yom Tov.
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
@@ -37,7 +38,7 @@ addPiece("mordy", root => {
     G.box(-0.7, -0.36, 0.78, 0.92, 0.8, 1.06, "#37474F"); G.box(-0.57, -0.49, 0.92, 0.95, 0.9, 0.96, "#FFD54F"); G.rbox(0.1, 0.78, 0.94, 0.25, 0.3, 0.06, 0.22, "#FFFFFF"); G.rbox(0.1, 0.84, 0.94, -0.12, 0.3, 0.012, 0.22, "#FFF59D"); G.prim("cyl12", 0.6, 0.78, 1.0, 0, 0.045, 0.13, 0.045, "#1565C0"); G.prim("cyl12", 0.6, 0.905, 1.0, 0, 0.048, 0.015, 0.048, "#FFFFFF");
     for (const x of [1.16, 1.98]) G.stick(x, 0, 0.98, x + (x < 1.5 ? 0.08 : -0.08), 2.12, 0.72, 0.05, "#5D4037"); G.stick(1.57, 0, 0.34, 1.57, 1.9, 0.74, 0.05, "#5D4037"); G.box(1.08, 2.06, 0.62, 0.68, 0.86, 0.98, "#5D4037");
     const body = new THREE.Mesh(G.geometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true })); body.name = "AdspendMordy_table"; body.castShadow = body.receiveShadow = true; grp.add(body);
-    const tex = board(), lit = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.38), new THREE.MeshStandardMaterial({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.6, side: THREE.DoubleSide })); lit.name = "AdspendMordy_board"; lit.position.set(1.57, 1.38, 0.85); lit.rotation.x = -0.11; grp.add(lit);
+    const tex = board(), lit = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.38), readBoth(new THREE.MeshStandardMaterial({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.6, side: THREE.DoubleSide }))); lit.name = "AdspendMordy_board"; lit.position.set(1.57, 1.38, 0.85); lit.rotation.x = -0.11; grp.add(lit);
     const c = Math.cos(AT.h), s = Math.sin(AT.h), w = (x, z) => [AT.x + x * c + z * s, AT.z - x * s + z * c];
     for (const [x, z, r] of [[-0.45, 0.95, 0.55], [0.45, 0.95, 0.55], [1.57, 0.8, 0.55], [0, 0, 0.45]]) { const p = w(x, z), q = ctx.manhattan.toWorld(p[0], p[1]); T.P.cols.push([p[0], p[1], r + 0.35]); ctx.town.addCollider({ x: q.x, z: q.z, r, kind: "wall", manhattan: true }); }
     // (nobody parks in front of his table: only the crowd reads these)

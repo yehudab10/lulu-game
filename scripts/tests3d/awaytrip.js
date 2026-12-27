@@ -29,7 +29,7 @@ module.exports = {
       await t.shot("seat");
     }
     // ── Tel Aviv: day is day wherever her car's number stands; out of the hotel the lens isn't in the wall; the balcony has her on it ──
-    await g(`(ctx.abroad.debug.setRegion("il"), ${R}.opts.exit = () => ctx.abroad.destinations().find(d => d.id === "telaviv").go(), ${R}.leave(), true)`);
+    await g(`(${T}.landed(), ctx.abroad.debug.setRegion("il"), ${R}.opts.exit = () => ctx.abroad.destinations().find(d => d.id === "telaviv").go(), ${R}.leave(), true)`);
     if (await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.ctx.ilhotel.debug.W.places.length`, "Tel Aviv", 90000)) {
       await t.frames(20); await g(`(ctx.atmos.debug.time("noon"), window.__P = ctx.ilhotel.debug.W.places.find(p => /SeaHotel/.test(p.id)), ctx.interiors.ilRoom.enter({ from: "foot", place: __P, exit: ctx.ilhotel.debug.ST.toStreet(__P) }), true)`);
       if (await room("ilRoom")) {
@@ -44,10 +44,12 @@ module.exports = {
       }
     }
     // ── home: Ima, straight ahead, coming to her with the sign ──
-    await g(`(ctx.abroad.debug.setRegion("us"), ctx.abroad.debug.JFK.landAtJfk(), true)`);
+    await g(`(${T}.landed(), ctx.abroad.debug.setRegion("us"), ctx.abroad.debug.JFK.landAtJfk(), true)`);
     if (await room("terminal")) {
       await t.until(`(() => { const r = ${R}, h = r.hots.find(q => q.id === "imaHome"), p = r.lulu.obj.position; return h && Math.hypot(h.x - p.x, h.z - p.z) < h.r; })()`, "Ima comes to her", 30000);
       const n = await g(`(() => { const n = ${R}.findNear(); return n && n.id; })()`); t.check("the ✋ is Ima", n === "imaHome", n); await t.shot("ima");
+      const sg = await g(`(() => { let m = null; ${R}.set.scene.traverse(o => { if (o.name === "TerminalSigns") m = o; }); if (!m) return null; const P = m.geometry.attributes.position, S = []; for (let i = 0; i < P.count; i += 4) { const x = [0, 1, 2, 3].map(k => P.getX(i + k)), y = [0, 1, 2, 3].map(k => P.getY(i + k)); S.push([Math.min(...x), Math.max(...x), Math.min(...y)]); } S.sort((a, b) => a[0] - b[0]); return { n: S.length, gap: Math.min(...S.slice(1).map((q, i) => q[0] - S[i][1])), low: Math.max(...S.map(q => q[2])) }; })()`);
+      t.check("the greeters' signs stand side by side, in their raised hands", sg && sg.n === 4 && sg.gap > 0 && sg.low < 1.9, JSON.stringify(sg));
     }
     // ── over the turnstile in Coney's terminal, caught: the picture stays under the ceiling the whole way ──
     await g(`(${R}.opts.exit = () => ctx.onegame && ctx.onegame.home ? ctx.onegame.home({ via: "test" }) : L3.setState("footRun", { resume: "interior" }), ${R}.leave(), true)`); await t.until(`/footRun|playing/.test(__lulu3d.state)`, "outside", 60000);

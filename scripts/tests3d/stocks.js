@@ -1,5 +1,5 @@
 // 📈 THE STOCK MARKET, played (features/stocks — ci/stocks, roadmap 74 C). The rules + the long-run sim are `stocksrules`.
-//   • the listings (9, six letters, the game's own companies) + every reader's shape; the same price for the same instant
+//   • the listings (9 + Tushla once she flies, six letters, the game's own companies) + every reader's shape; the same price for the same instant
 //   • the broker (ctx.stocks.broker.desk(rt) — ci/wallst's desk API, driven by a scripted room): three sentences, a PRACTICE
 //     account first, an order he prices and asks again for → paper shares, the wallet untouched
 //   • the real account (for everyone): a dry order never spends; a buy takes exactly `paid` from the SAVED wallet; NO caps —
@@ -24,22 +24,27 @@ module.exports = {
     await t.until(`__lulu3d.state === "title"`, "title", 90000);
 
     await step("readers", async () => {
-      const r = await g(`(() => { const S = ctx.stocks, T = S.tickers(), q = S.quote("KUMQAT"), h = S.history("KUMQAT", 10), b = S.board(), o = S.open();
-        return { on: S.on, n: T.length, six: T.every(x => /^[A-Z]{6}$/.test(x.t)), q, h: h.length, rows: b.rows.length, idx: b.index, o, same: S.quote("KUMQAT", 1.8e12).price === S.quote("KUMQAT", 1.8e12).price }; })()`);
-      t.check(`9 listings, every ticker six letters (no real listing has one): ${r.n}`, r.on && r.n === 9 && r.six);
+      const r = await g(`(() => { const S = ctx.stocks, T = S.tickers(), own = "STICKR NEBECH SHTARK ASFALT KUMQAT MAHALL KUGAIR TRAILZ SLICES".split(" "), q = S.quote("KUMQAT"), h = S.history("KUMQAT", 10), b = S.board(), o = S.open();
+        return { on: S.on, n: T.length, own: own.every(k => T.some(x => x.t === k)), six: T.every(x => /^[A-Z]{6}$/.test(x.t)), q, h: h.length, rows: b.rows.length, idx: b.index, o, same: S.quote("KUMQAT", 1.8e12).price === S.quote("KUMQAT", 1.8e12).price }; })()`);
+      t.check(`its own nine listings (+ what another feature lists: Tushla), every ticker six letters (no real listing has one): ${r.n}`, r.on && r.own && r.n >= 9 && r.n <= 10 && r.six);
       t.check(`a quote has its shape (${JSON.stringify(r.q)})`, r.q.price > 0 && r.q.open > 0 && typeof r.q.change === "number" && r.q.ask > r.q.price && r.q.bid < r.q.price && /up|down|flat/.test(r.q.mood));
-      t.check(`history + the board + the index (${r.idx}) + open() answer`, r.h === 10 && r.rows === 9 && r.idx > 0 && typeof r.o.open === "boolean" && r.same);
+      const dawn = await g(`(() => { const S = ctx.stocks, d = new Date(2026, 10, 17, 8, 0), f = T => S.tickers().map(x => S.quote(x.t, T)); const a = f(d.getTime()), b = f(d.getTime() + 4 * 36e5); return { moved: a.filter(q => q.change !== 0).length, free: a.every(q => q.cost === 0), noon: b.every(q => q.cost === q.change) }; })()`);
+      t.check("at eight in the morning the day's change counts from yesterday's bell (it said +0.0 % from midnight to nine), a trade costs what it did", dawn.moved >= 6 && dawn.free && dawn.noon, JSON.stringify(dawn));
+      t.check(`history + the board + the index (${r.idx}) + open() answer`, r.h === 10 && r.rows === r.n && r.idx > 0 && typeof r.o.open === "boolean" && r.same);
     });
 
     await step("the broker (a practice account)", async () => {
       const r = await g(`(async () => { const S = ctx.stocks; ${D}.FORCE.open = true; const before = S.buy("STICKR", 1, { practice: true }).why;
         const said = [], picks = [0, 0, 0, 0, 0, 99]; const rt = { say: async (w, x) => { said.push(x); }, choose: async (w, x, o) => { said.push("? " + x + " [" + o.join(" | ") + "]"); return picks.shift(); } };
         await S.broker.desk(rt, "Mendy");
-        return { before, said, h: S.holdings(true), acc: S.accounts() }; })()`);
+        // (at Nickel & Dime the man at the desk himself is handed over: he was called "[object Object]")
+        const names = []; await S.broker.desk({ say: async w => { names.push(w); }, choose: async w => { names.push(w); return 99; } }, { name: "Mendy Gelbart (your broker)", p: {} });
+        return { names, before, said, h: S.holdings(true), acc: S.accounts() }; })()`);
       const all = r.said.join("\n");
       t.check(`before an account an order says "account" (${r.before})`, r.before === "account");
       t.check("Mendy explains it in three sentences and says it's not advice", /slice of a company/.test(all) && /how I eat/.test(all) && /not advice|Not your adviser/i.test(all), all.slice(0, 600));
       t.check("practice (to learn) and a real account are both offered, side by side", /\[📝 A practice account[^\]]*\| 🪙 A real account/.test(all));
+      t.check(`handed the person at the desk, the box says his name (${r.names[0]})`, r.names.length > 0 && r.names.every(n => /Mendy/.test(n)));
       t.check("he prices the order and asks again before it happens", /plus my \d+ — that's \d+ practice coins\. Sure\?/.test(all));
       t.check(`→ 1 Gold Star in paper shares, ${r.h.cash} practice coins left, a practice account only`, r.acc.practice && !r.acc.real && r.h.rows.length === 1 && r.h.rows[0].t === "STICKR" && r.h.cash < 1000, JSON.stringify(r.h));
       t.check("the wallet is untouched by practice", (await coins()) === 1000);
@@ -64,8 +69,9 @@ module.exports = {
     });
 
     await step("her own deed + the regulator's tape", async () => {
-      const r = await g(`(async () => { const S = ctx.stocks; S.buy("STICKR", 2); (await import("./js/core/ctx.js")).emit("corp:work", { co: "aba", id: "x", q: "well" });
-        S.buy("STICKR", 1); const k = S.knows("STICKR"), tr = S.trades(); return { k, last: tr[tr.length - 1], n: tr.length }; })()`);
+      const r = await g(`(async () => { const S = ctx.stocks, C = await import("./js/core/ctx.js"), heard = []; C.on("stocks:trade", e => heard.push(e)); S.buy("STICKR", 2); C.emit("corp:work", { co: "aba", id: "x", q: "well" });
+        S.buy("STICKR", 1); const k = S.knows("STICKR"), tr = S.trades(); return { k, last: tr[tr.length - 1], n: tr.length, heard: heard.map(e => (e.knew || []).length) }; })()`);
+      t.check("…and says so out loud (the Commission listens to stocks:trade)", r.heard.length === 2 && r.heard[1] >= 1, JSON.stringify(r.heard));
       t.check(`a good day at Gold Star leaves a know mark (${r.k.map(m => m.key)}) and the next trade carries it`, r.k.length >= 1 && r.last.knew.length >= 1 && r.last.t === "STICKR");
     });
 

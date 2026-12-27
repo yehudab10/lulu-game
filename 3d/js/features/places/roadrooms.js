@@ -34,7 +34,7 @@ const ROOMS = {
         board: { x: 1.6, y: 1.8, z: -3.55, w: 1.8, h: 1.1, bg: "#fff8e1", fg: "#bf360c", text: "MOST WANTED\nthe guy who\ndrives 41 in\nthe left lane" },
         desk: "sarge",              // (bails a friend out — law/crew.js)
         people: [["sarge", "copPerson", { x: -1.0, z: -2.7, ry: 0 }, { name: "Sgt. Feldman" }],
-            ["lenny", "npcMan", { x: -3.9, z: -2.0, ry: Math.PI / 2 }, { name: "Lenny", pose: { sit: true }, y: 0.5, colors: { Top: "#ff7043", Bottom: "#5d4037" }, faceLulu: false, collide: false }]],
+            ["lenny", "npcMan", { x: -3.9, z: -2.68, ry: 0 }, { name: "Lenny", pose: { sit: true }, y: 0.93, stool: true, colors: { Top: "#ff7043", Bottom: "#5d4037" }, faceLulu: false, collide: false }]],
         cols: [[-2.7, 0.7, -2.0, -1.0], [-5, -2.9, -3.6, -0.5], [3.5, 4.5, -3.5, -2.7]],
         hots: [
             { id: "sarge", x: -1.0, z: -0.6, who: "sarge", label: "🚔 Talk to Sgt. Feldman", emoji: "🌻", color: "#263238", lines: [
@@ -57,12 +57,13 @@ const ROOMS = {
     roadsideCourt: {
         name: "the Highway Traffic Court", short: "the traffic court", emoji: "⚖️", title: "⚖️ HIGHWAY TRAFFIC COURT — (IT'S A TRAILER)", tagline: "Judge Kessler presiding · tee time at 2",
         wall: "#a1887f", trim: "#5d4037", floor: ["#6d4c41", "#795548"], sky: "#e8d9c4", music: "../story-relax.mp3",
-        boxes: [["#4e342e", -2.0, 2.0, 0, 1.3, -3.2, -2.2], ["#3e2723", -2.1, 2.1, 1.3, 1.38, -3.3, -2.1],                    // the bench
+        boxes: [["#4e342e", -2.0, 2.0, 0, 1.3, -2.75, -2.2], ["#3e2723", -2.1, 2.1, 1.3, 1.38, -2.8, -2.1],                    // the bench
             ["#90a4ae", -3.4, -1.8, 0.45, 0.5, 0.4, 0.9], ["#90a4ae", -1.0, 0.6, 0.45, 0.5, 0.4, 0.9], ["#90a4ae", 1.4, 3.0, 0.45, 0.5, 0.4, 0.9],   // folding chairs
             ["#1b5e20", 2.6, 3.0, 0, 1.0, -3.3, -2.9], ["#cfd8dc", 2.65, 2.95, 1.0, 1.3, -3.25, -2.95],                   // the golf bag
             ["#c62828", -4.6, -4.5, 0, 2.2, -3.4, -3.3]],
+        legs: [[-3.4, -1.8, 0.4, 0.9, 0.45], [-1.0, 0.6, 0.4, 0.9, 0.45], [1.4, 3.0, 0.4, 0.9, 0.45]],
         board: { x: -3.2, y: 1.9, z: -3.55, w: 1.6, h: 0.9, bg: "#fffde7", fg: "#4e342e", text: "TODAY'S DOCKET\n1. you\n2. lunch\n3. golf" },
-        people: [["judge", "homesDad", { x: 0, z: -2.7, ry: 0 }, { name: "Judge Kessler", colors: { Top: "#212121", Bottom: "#212121", Hair: "#e0e0e0" }, y: 0.4 }],
+        people: [["judge", "homesDad", { x: 0, z: -3.12, ry: 0 }, { name: "Judge Kessler", colors: { Top: "#212121", Bottom: "#212121", Hair: "#e0e0e0" }, y: 0.4 }],
             ["clerk", "npcWoman", { x: -3.6, z: -1.6, ry: Math.PI / 2 }, { name: "Rhoda, the clerk", colors: { Top: "#7e57c2", Hair: "#ffcc80" }, faceLulu: false, collide: false }]],
         cols: [[-2.1, 2.1, -3.3, -2.0], [2.5, 3.1, -3.4, -2.8]],
         hots: [
@@ -86,7 +87,9 @@ const ROOMS = {
         boxes: [["#ffffff", -4.6, -1.6, 0.4, 2.4, -3.4, 0.6], ["#ff8f00", -4.65, -1.55, 1.3, 1.6, -3.4, 0.6],                 // the ambulance (its back)
             ["#e0e0e0", 0.2, 2.2, 0.55, 0.65, -3.2, -2.4], ["#9e9e9e", 0.3, 2.1, 0, 0.55, -3.1, -2.5],                         // the cot
             ["#37474f", 3.0, 4.6, 0, 0.9, -3.4, -2.6], ["#212121", 3.3, 3.8, 0.9, 1.3, -3.2, -2.8],                           // the radio desk
-            ["#d7a86e", 3.4, 4.4, 0.9, 0.95, -2.5, -2.1]],                                                                   // (the rugelach tray)
+            ["#d7a86e", 3.4, 4.4, 0.9, 0.95, -2.5, -2.1],
+            ["#455a64", 3.7, 4.14, 0.4, 0.46, -2.22, -1.78], ["#90a4ae", 3.88, 3.96, 0, 0.4, -2.04, -1.96], ["#455a64", 4.14, 4.2, 0.46, 1.0, -2.2, -1.8]],                                                                   // (the rugelach tray)
+        wheels: [[-1.72, -2.5], [-1.72, -0.3], [-4.48, -2.5], [-4.48, -0.3]],
         board: { x: 1.2, y: 1.9, z: -3.55, w: 1.7, h: 0.9, bg: "#e3f2fd", fg: "#1565c0", text: "DAYS WITHOUT\nPANICKING\n4,816" },
         people: [["yossi", "npcMan", { x: 1.2, z: -1.6, ry: 0 }, { name: "Yossi", colors: { Top: "#ff8f00", Bottom: "#263238", Hair: "#3e2723" } }],
             ["dispatch", "npcWoman", { x: 3.9, z: -2.0, ry: -Math.PI / 2 }, { name: "Malky (dispatch)", pose: { sit: true }, colors: { Top: "#1565c0", Hair: "#5d4037" }, faceLulu: false, collide: false }]],
@@ -135,7 +138,7 @@ const ROOMS = {
         board: { x: 3.5, y: 1.75, z: -3.4, w: 1.6, h: 0.9, bg: "#0d47a1", fg: "#ffffff", text: "JUDGE PFEFFER\n(you're on mute)" },
         desk: "dot",
         people: [["dot", "copPerson", { x: 0.5, z: -2.8, ry: 0 }, { name: "Officer Dot" }],
-            ["trucker", "npcMan", { x: -3.9, z: -2.6, ry: Math.PI / 2 }, { name: "Big Moe (a trucker)", pose: { sit: true }, y: 0.5, colors: { Top: "#c62828", Bottom: "#1a237e", Hair: "#5d4037" }, faceLulu: false, collide: false }]],
+            ["trucker", "npcMan", { x: -3.62, z: -2.9, ry: Math.PI / 2 }, { name: "Big Moe (a trucker)", pose: { sit: true }, y: 0.05, colors: { Top: "#c62828", Bottom: "#1a237e", Hair: "#5d4037" }, faceLulu: false, collide: false }]],
         cols: [[-1.1, 2.1, -2.3, -1.3], [-5, -2.9, -3.6, -1.1]],
         hots: [
             { id: "dot", x: 0.5, z: -0.6, who: "dot", label: "⚖️ Talk to Officer Dot", emoji: "⚖️", color: "#37474f", lines: [
@@ -160,6 +163,7 @@ const ROOMS = {
         boxes: [["#00897b", -1.8, 1.8, 0, 1.1, -2.6, -1.8], ["#ffffff", -1.9, 1.9, 1.1, 1.16, -2.7, -1.7],                  // the desk
             ["#80cbc4", -4.6, -2.8, 0.45, 0.5, 0.2, 0.8], ["#80cbc4", -4.6, -2.8, 0.45, 0.5, 1.2, 1.8],                       // waiting chairs
             ["#e53935", 3.8, 4.7, 0, 1.9, -3.4, -2.7], ["#2e7d32", -4.6, -4.0, 0, 1.2, -3.4, -2.8]],                         // vending machine · a plant
+        legs: [[-4.6, -2.8, 0.2, 0.8, 0.45], [-4.6, -2.8, 1.2, 1.8, 0.45]],
         board: { x: 1.8, y: 2.0, z: -3.55, w: 1.5, h: 0.8, bg: "#ffffff", fg: "#00897b", text: "NOW SERVING\nwhoever's here" },
         people: [["dvora", "npcWoman", { x: 0, z: -3.0, ry: 0 }, { name: "Dvora (reception)", colors: { Top: "#00897b", Hair: "#212121" } }],
             ["waiting", "npcMan", { x: -3.7, z: 0.5, ry: Math.PI / 2 }, { name: "A man with a sock on his hand", pose: { sit: true }, colors: { Top: "#fbc02d" }, faceLulu: false, collide: false }]],
@@ -201,6 +205,9 @@ function build(rt, R) {
     col("f1", -W, DOOR.x - 0.7, D / 2 - 0.12, D / 2 + 1); col("f2", DOOR.x + 0.7, W, D / 2 - 0.12, D / 2 + 1);
     into = furn;
     for (const b of R.boxes) box(...b);
+    // (what a plank and an ambulance stand on: without them the benches and the ambulance hung in the air)
+    for (const [x0, x1, z0, z1, h] of R.legs || []) for (const x of [x0 + 0.1, x1 - 0.1]) for (const z of [z0 + 0.06, z1 - 0.06]) box("#546e7a", x - 0.025, x + 0.025, 0, h, z - 0.025, z + 0.025);
+    for (const [x, z] of R.wheels || []) for (const [c, rad, w] of [["#212121", 0.42, 0.3], ["#b0bec5", 0.2, 0.34]]) { const m = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(rad, rad, w, 16)), M(c)); m.rotation.z = Math.PI / 2; m.position.set(x, 0.42, z); m.receiveShadow = true; rt.add(m); into.push(m); }
     if (R.bars) for (let x = R.bars.x0 + 0.2; x < R.bars.x1; x += 0.25) box("#607d8b", x - 0.03, x + 0.03, 0, 2.5, R.bars.z - 0.03, R.bars.z + 0.03);
     (R.cols || []).forEach((c, i) => col("c" + i, ...c));
     if (R.board) {

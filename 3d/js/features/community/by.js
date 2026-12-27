@@ -34,6 +34,7 @@ css("community-by", `
 .cm-blend small { display: block; font-size: 12px; opacity: .92; margin-top: 3px; font-weight: 600; }
 .cm-blend.look { background: rgba(183, 28, 28, .94); }
 .cm-blend .glyph { min-width: 20px; height: 20px; font-size: 11px; background: #fff; color: var(--ink); }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .cm-blend { min-width: 0; width: 214px; padding: 6px 10px 7px; } .cm-blend b { font-size: 13px; } .cm-blend .dots i { width: 12px; height: 12px; } }
 body.tv .cm-blend { min-width: 420px; padding: 12px 22px; } body.tv .cm-blend b { font-size: 24px; } body.tv .cm-blend small { font-size: 17px; }
 body.tv .cm-blend .dots i { width: 20px; height: 20px; }
 .cm-chip { background: rgba(26, 42, 108, .9); color: #fff; border-radius: 14px; padding: 5px 12px 6px; font-weight: 700; font-size: 13.5px; text-align: center;
@@ -199,8 +200,9 @@ function disguise(B, on) {
 }
 function blendCam(by, dt) {
     const lp = ctx.foot.pos, S = by.spot;
-    _a.set(lp.x + S.nx * 6.2 - S.ux * 2.2, 4.8, lp.z + S.nz * 6.2 - S.uz * 2.2);   // (high enough to clear the parked minivans)
-    _b.set(lp.x + S.ux * 1.5, 1.1, lp.z + S.uz * 1.5);
+    const up = ctx.camera.aspect < 1, back = up ? 7.2 : 6.2, on = up ? 0.3 : 1.5;          // (upright she was off the edge: only the girls in front of her were in the picture)
+    _a.set(lp.x + S.nx * back - S.ux * 2.2, up ? 5.2 : 4.8, lp.z + S.nz * back - S.uz * 2.2);   // (high enough to clear the parked minivans)
+    _b.set(lp.x + S.ux * on, 1.1, lp.z + S.uz * on);
     ctx.cam.cinematic(_a, _b, dt, 2.2, 52);
 }
 
@@ -317,7 +319,9 @@ export function endBlend(by, result) {
     emit("community:by", { phase: "end", result });
 }
 function render(by, B, final = false) {
-    if (!card) { card = document.createElement("div"); card.className = "cm-blend"; H.hudSlot("center").appendChild(card); }
+    if (!card) { card = document.createElement("div"); card.className = "cm-blend"; H.dropBanners(b => String(b.html || "").includes(BY.hint)); }      // (she's in the line: the card telling her to walk up to it goes)
+    // (a phone held sideways: at the left, under the hearts. In the middle it stood on her and on the girls she hides among)
+    { const slot = H.hudSlot(innerWidth > innerHeight && innerHeight <= 480 ? "left" : "center"); if (card.parentNode !== slot) slot.appendChild(card); }
     const look = B.look > 0;
     const dots = Array.from({ length: NEED }, (_, i) => `<i class="${i < B.ok ? "on" : ""}${i === B.ok && !final ? " now" : ""}"></i>`).join("");
     const k = B.nextBeat != null ? clamp(1 - Math.abs(B.t - B.nextBeat) / PERIOD, 0, 1) : 0;

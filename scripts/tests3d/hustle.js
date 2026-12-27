@@ -10,7 +10,7 @@
 //  • layouts: desktop, TV 1080 / 720, phone landscape + portrait (touch)
 const STATIONS = ["auto", "simcha", "lounge", "talk", "dovid", "country", "off"];
 // (a station is on whichever of its songs is "on" when she tunes in: any of them)
-const SIMCHA = /wedding|story-electric|luludriving|merge-left|table-nine|dreidel-drop/, LOUNGE = /story-relax|story-beach|salon|avigail|slow-merge|linen-candle/;
+const SIMCHA = /wedding|story-electric|luludriving|merge-left|table-nine|dreidel-drop/, LOUNGE = /story-relax|story-beach|salon|avigail|slow-merge|linen-candle|not-the-q|nobody-swims/;
 
 module.exports = {
   name: "hustle",
@@ -47,6 +47,10 @@ module.exports = {
     await t.click(/Side Jobs/);
     t.check("…and opens the jobs log", await t.L(`!!document.querySelector("#screenCard .hs-log")`));
     await t.shot("log");
+    // (with a pad a long page whose only button is Back opened at its end, and nothing scrolled it up: its top could not be read)
+    { const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.L(`(() => { const b = document.querySelector("#screenCard .btn"); b && b.click(); })()`); await t.frames(6); await t.click(/Side Jobs/); await t.frames(6);
+      const y = () => t.L(`Math.round(document.getElementById("screenCard").scrollTop)`), y0 = await y(); await t.tap(13); await t.frames(3); const y1 = await y(); await t.tap(12); await t.frames(3); const y2 = await y();
+      t.check("a pad: the log opens at its top, down and up scroll it", y0 === 0 && y1 > 20 && y2 === 0, [y0, y1, y2].join()); await t.page.setViewportSize(vp); await t.frames(4); }
     await t.tap(1);
     t.check("○ comes back to the Scrapbook group", await g(`L3.titleView`) === "book");
 
@@ -83,6 +87,9 @@ module.exports = {
     t.check("…still off the road", offRoad(tk), JSON.stringify(tk));
     await t.shot("radio-talk");
     t.check("an ad reads as an AD", await g(`ctx.hustle.radio.debugSay("ad")`) && await t.L(`/^\\s*AD\\b/.test(document.querySelector(".hs-radio .tx").textContent)`));
+    { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20); await g(`ctx.hustle.radio.debugSay("ad")`); await t.frames(30);          // (the phone on its side: the words under the round buttons showed through the card)
+      const on = await t.L(`(() => { const R = e => e && e.offsetParent && getComputedStyle(e).visibility !== "hidden" ? e.getBoundingClientRect() : null, a = R(document.querySelector(".hs-radio:not(.off)")), W = ["#radioBtn .rb-nm", "#phoneBtn .lp-key.on"].map(s => R(document.querySelector(s))).filter(Boolean); return { card: !!a, on: a ? W.filter(q => a.left < q.right && a.right > q.left && a.top < q.bottom && a.bottom > q.top).length : -1 }; })()`);
+      t.check("sideways, the station's name and the phone's key don't show through the radio card", on.card && !on.on, JSON.stringify(on)); await t.page.setViewportSize(v0); await t.frames(20); }
     await t.tap(8);
     // 🎤 DOVID DOV FM: one real song, the whole thing, on a loop; Lulu knows whose brother that is
     t.check("→ DOVID DOV FM", await st() === "dovid");
@@ -102,8 +109,8 @@ module.exports = {
     await t.tap(8);
     // 🤠 ROUTE 9 COUNTRY: all its own songs
     t.check("→ ROUTE 9 COUNTRY 99.9", await st() === "country");
-    t.check("…playing one of its own songs", /stuck-on-route-9|minivan-left-me|cholent-tailgate/.test(await audioSrc() || ""), await audioSrc());
-    t.check("…the ticker names the song", await t.L(`/Stuck on Route 9|My Minivan Left Me|Cholent on the Tailgate/.test(document.querySelector(".hs-radio .tx").textContent)`), await t.L(`document.querySelector(".hs-radio .tx").textContent`));
+    t.check("…playing one of its own songs", /stuck-on-route-9|minivan-left-me|cholent-tailgate|lulu-got-my-mailbox/.test(await audioSrc() || ""), await audioSrc());
+    t.check("…the ticker names the song", await t.L(`/Stuck on Route 9|My Minivan Left Me|Cholent on the Tailgate|Lulu Got My Mailbox/.test(document.querySelector(".hs-radio .tx").textContent)`), await t.L(`document.querySelector(".hs-radio .tx").textContent`));
     t.check("…Tex Teitelbaum talks", await g(`ctx.hustle.radio.debugSay("dj")`) && await t.L(`/TEX TEITELBAUM|Tex Teitelbaum/.test(document.querySelector(".hs-radio .tx").textContent)`));
     await t.shot("radio-country");
     await t.tap(8);
@@ -308,6 +315,39 @@ module.exports = {
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.tv = "off"; })`);
     await g(`(ctx.applySettings(), true)`);
     await t.tap(11);
+
+    // ── DOWN the lap (the far carriageway): the pickup, the drop-off, the phone and the hall are ahead of HER, on her shoulder ──
+    //    (everything was laid out for the up-the-lap side: the fare waited 260 m behind her on the other side of the road, and a payphone
+    //     she could never reach held every other offer back)
+    const down = (s, d = -5.25) => g(`(() => { const p = ctx.world.road.point(${s}, ${d}, {}); ctx.car.place(p.x, p.z, p.h + Math.PI); ctx.car.s = ${s}; ctx.car.d = ${d}; ctx.world.dir = -1;
+      ctx.world.prebuild(${s}); ctx.cam.snap(); return true; })()`);
+    const near = xy => g(`(() => { const q = ${xy}, n = ctx.world.road.nearest(q.x, q.z, ctx.hustle.job && ctx.hustle.job.cur ? ctx.hustle.job.cur.dropS || ctx.hustle.job.cur.s : ctx.car.s, {}); return { ds: n.s - ctx.car.s, d: n.d }; })()`);
+    await g(`(ctx.hustle.job && ctx.hustle.end("quit", "quit"), ctx.hustle._dbg.J.pending = null, ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law && ctx.law.hold && ctx.law.hold(9999), true)`);
+    await down(9000);
+    await g(`ctx.hustle.start("cab", { fares: ["groom"] })`);
+    await t.until(`__lulu3d.ctx.hustle.job && __lulu3d.ctx.hustle.job.cur && __lulu3d.ctx.hustle.job.cur.ready`, "down the lap: the fare is waiting", 60000);
+    const pk = await near(`ctx.hustle.job.cur.stand`);
+    t.check("down the lap: the fare stands ahead of her, on her own shoulder", pk.ds < -200 && pk.d < -8, JSON.stringify(pk));
+    await down(`ctx.hustle.job.cur.s + 2.5`, -7.2);
+    await t.until(`__lulu3d.ctx.hustle.job && __lulu3d.ctx.hustle.job.phase === "ride"`, "…hops in", 60000);
+    const dr = await near(`ctx.hustle.job.cur.drop`);
+    t.check("…and the drop-off is further on her way", dr.ds < -500 && dr.d < -8, JSON.stringify(dr));
+    await down(`ctx.hustle.job.cur.dropS - 60`); await t.frames(4);
+    const dr2 = await near(`ctx.hustle.job.cur.drop`);
+    t.check("…driven past: another spot just ahead", dr2.ds < -60 && dr2.d < -8, JSON.stringify(dr2));
+    await g(`ctx.hustle.end("quit", "quit")`);
+    await down(9000);
+    await g(`ctx.hustle.offer("cab", "marker", { ahead: 200 })`);
+    await t.until(`__lulu3d.ctx.hustle.marker && __lulu3d.ctx.hustle.marker.pad`, "a payphone down the lap", 60000);
+    const mk = await near(`ctx.hustle.marker.pad`);
+    t.check("a payphone rings ahead of her too, on her side", mk.ds < -150 && mk.d < -6, JSON.stringify(mk));
+    await tp(9600, 5.25, 0); await g(`(ctx.world.dir = 1, true)`); await t.frames(4);
+    t.check("…she turned round: it doesn't hold the next offer back", await g(`!ctx.hustle.marker`));
+    // in a town the jobs' spots came out in the middle of a block: the phone says why, no job starts
+    // (all in one go: with the stand-in town left for a frame, other features asked it for streets it doesn't have)
+    const inT = await g(`(() => { ctx.hustle.hold(1e6); const was = Object.getOwnPropertyDescriptor(ctx, "town"); Object.defineProperty(ctx, "town", { configurable: true, value: { active: true, id: "midwood" } });
+      try { return ctx.hustle.start("cab") === null && !ctx.hustle.job; } finally { Object.defineProperty(ctx, "town", was || { configurable: true, writable: true, value: undefined }); } })()`);
+    t.check("in a town no highway job starts", inT);
 
     // ── the station survives a reload ───────────────────────────────────────
     await g(`ctx.hustle.radio.tune("lounge")`);

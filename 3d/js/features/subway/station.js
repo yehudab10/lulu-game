@@ -2,6 +2,7 @@
 // board, a bench, the stairs) — one engine, a look per stop (data.js › LOOKS). Paying takes a second (from the second time on the card taps
 // by itself: she just walks through). Not paying is up to her, and up to who is looking: the agent looks up and down again, an officer may
 // be there today (at his post, behind the pillar, behind a newspaper), a camera turns; their looks are drawn on the floor. fare.js = the rules.
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx, on, emit, pick } from "../../core/ctx.js";
 import { defineInterior, roomClock } from "../interiors/engine.js";
@@ -94,7 +95,7 @@ function build(rt) {
     const bx = G.booth.x, bz = G.booth.z;
     B.box(2.3, 1.05, 0.12, look.trim, bx, 0.52, bz + 1.1); B.box(0.12, 1.05, 2.9, look.trim, bx + 1.15, 0.52, bz - 0.35); B.box(2.5, 0.07, 0.45, "#D7CFC2", bx, 1.07, bz + 1.12); B.box(2.5, 0.3, 3.1, look.trim, bx, 2.5, bz - 0.35);
     for (const [x, z] of [[bx + 1.15, bz + 1.1], [bx + 1.15, bz - 1.75], [bx - 1.1, bz + 1.1]]) B.box(0.1, 1.3, 0.1, "#37474F", x, 1.7, z);
-    B.sign(["TICKETS", free ? "CLOSED. good Shabbos" : "coins · questions · opinions"], bx, 2.5, bz + 1.22, 2.0, 0.28, { bg: "#111111", fg: "#FFF3D6", font: 60 });
+    B.sign(["TICKETS", free ? restWord("CLOSED. good Shabbos") : "coins · questions · opinions"], bx, 2.5, bz + 1.22, 2.0, 0.28, { bg: "#111111", fg: "#FFF3D6", font: 60 });
     const pane = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.2, 1.2)), rt.own(new THREE.MeshStandardMaterial({ color: "#BFE3F7", transparent: true, opacity: 0.14, roughness: 0.1, depthWrite: false }))); pane.position.set(bx, 1.7, bz + 1.1); rt.add(pane);
     rt.cols.push({ id: "booth", x0: -X, x1: bx + 1.25, z0: bz - 1.9, z1: bz + 1.35, on: true });
     // the bench, the pillar, the map, a plant nobody waters

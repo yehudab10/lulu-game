@@ -227,6 +227,9 @@ on("chunk:build", ({ chunk, world, s0, s1 }) => {
                 road.point(ss, side * (FACADE + r), _p);
                 chunk.addCollider({ x: _p.x, z: _p.z, r, kind: "house" });
             }
+            // (and its front without a gap: two big circles met behind the school's own door, the lens went in there as she came out, and the picture was a wall)
+            const m = Math.ceil((def.w - 1.9) / 1.2);
+            for (let k = 0; k <= m; k++) { road.point(shop.s - def.w / 2 + 0.95 + (def.w - 1.9) * k / m, side * (FACADE + 0.95), _p); chunk.addCollider({ x: _p.x, z: _p.z, r: 0.95, kind: "house" }); }
         }
     }
     if (doors.length) doorsByChunk.set(chunk.k, doors);

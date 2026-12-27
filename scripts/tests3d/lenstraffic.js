@@ -42,5 +42,8 @@ module.exports = {
     await t.frames(60);
     const d = await g(`+Math.hypot(ctx.camera.position.x - ctx.car.pos.x, ctx.camera.position.z - ctx.car.pos.z).toFixed(2)`);
     t.check("clear road again: the chase cam eases back out (≥ 4.5 m behind)", d >= 4.5, String(d));
+    // another car of hers stands on the very spot the run starts from: it isn't behind her (upright the lens sat in her hair through the countdown)
+    await t.page.setViewportSize({ width: 390, height: 844 }); await g(`(() => { const c = ctx.traffic.add("truck", ctx.car.s, ctx.car.d, 1, 0, { keep: true, immune: true, noNearMiss: true, ai: (dt, c) => { c.speed = 0; c.x = ctx.car.pos.x; c.z = ctx.car.pos.z; c.h = ctx.car.h; } }); c.free = true; c.x = ctx.car.pos.x; c.z = ctx.car.pos.z; return true; })()`);
+    await t.frames(50); const on = await g(`+Math.hypot(ctx.camera.position.x - ctx.car.pos.x, ctx.camera.position.z - ctx.car.pos.z).toFixed(2)`); t.check("something on her own spot isn't a truck behind her: the lens stays out", on >= 4.5, String(on));
   },
 };

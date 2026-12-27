@@ -135,7 +135,8 @@ ICON2D.pkg_birnbaum = (() => { const c = document.createElement("canvas"); c.wid
 // (the shop card's tile for one of them shows the pack itself in place of the kit's glyph — by the tile's own id)
 css("purposeGoods", `.pg-thumb { width: 36px; height: 36px; object-fit: contain; display: block; }
 ` + Object.keys(IL_GOODS).map(id => `.shops-card .dp-opt[data-opt="${id}"] > i { background: url(${thumb(id)}) center / contain no-repeat; font-size: 0; width: 46px; height: 46px; border-radius: 0; box-shadow: none; }
-.shops-card .dp-opt[data-opt="${id}"] > i > * { display: none; }`).join("\n"));
+.shops-card .dp-opt[data-opt="${id}"] > i > *, .shops-card .sp-hero[data-hero="${id}"] > * { display: none; }
+.shops-card .sp-hero[data-hero="${id}"]::before { content: ""; height: 76%; aspect-ratio: 1; background: url(${thumb(id)}) center / contain no-repeat; position: relative; z-index: 1; }`).join("\n"));
 
 // ── the stand at Tzvika's stall (the shuk): a wooden table with a riser, one of each pack on it, a painted plate ──
 function standAt() {

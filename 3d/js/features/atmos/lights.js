@@ -42,7 +42,7 @@ class Glows {
                 }`,
             fragmentShader: `varying vec2 vUv; varying vec4 vC;
                 void main() { float r = dot(vUv, vUv); if (r > 1.0) discard;
-                    float a = exp(-r * 5.5) * 0.85 + exp(-r * 40.0) * 1.2;
+                    float e = 1.0 - r, a = exp(-r * 5.5) * 0.85 * e * e + exp(-r * 40.0) * 1.2;      // (exactly 0 at the rim: on HIGH, which draws in linear light, what was left there made every lamp's halo a ball with an edge)
                     gl_FragColor = vec4(vC.rgb * a * vC.a, 1.0); }`,
         });
         this.mesh = new THREE.Mesh(g, this.mat);
@@ -189,11 +189,16 @@ export function lightsBoot() {
 }
 /** Before anything loads (app.js › boot, "lights"). */
 export function lightsFirst() { if (ctx.enabled("atmos") && wantSpot()) addSpot(); }
+/** The headlight goes and comes WITH the graphics level ("gfx", in the same frame): one light more or less and every shader is made again, so three seconds later was a freeze of its own. */
+export function lightsLevel() {
+    if (!spot && ctx.enabled("atmos") && wantSpot()) addSpot();   // quality raised in Settings
+    else if (spot && !wantSpot()) { ctx.scene.remove(spot, spot.target); spot.dispose(); spot = ctx.lights.spot = null; }   // …or lowered
+}
 function addSpot() {
     if (spot) return;
     spot = new THREE.SpotLight("#fff1d6", 0, 75, 0.46, 0.6, 1.1);
     spot.castShadow = false;
-    ctx.scene.add(spot, spot.target);
+    ctx.scene.add(spot, spot.target); ctx.lights.spot = spot;          // (app.js › underNext: the number of lights is in every shader's key)
 }
 
 // ── street lamps (Cruise): procedural; every chunk's lamps in ONE set of instanced meshes (LB) ──────
@@ -387,8 +392,7 @@ export function lightsTick(dt) {
     windowScanT -= dt;
     if (windowScanT <= 0) {
         windowScanT = 3; scanWindows();
-        if (!spot && ctx.enabled("atmos") && wantSpot()) addSpot();   // quality raised in Settings
-        else if (spot && !wantSpot()) { ctx.scene.remove(spot, spot.target); spot.dispose(); spot = null; }   // …or lowered
+        lightsLevel();
     }
     setWindows(smooth(0.3, 0.85, S.night));
 

@@ -94,14 +94,14 @@ function build(rt) {
     B.box(1.3, 1.9, 0.03, "#5C8DC9", px + 0.15, 1.4, D / 2 - 0.25);
     B.box(0.36, 0.05, 0.36, "#424242", px, 0.62, pz + 0.6); B.box(0.06, 0.6, 0.06, "#757575", px, 0.3, pz + 0.6);
     B.box(0.05, 1.3, 0.05, "#212121", px, 0.65, pz - 0.7); B.box(0.3, 0.2, 0.22, "#212121", px, 1.35, pz - 0.7);
-    B.col("photo", px - 0.25, px + 0.25, pz - 0.9, pz - 0.5);
+    B.col("photo", px - 0.12, px + 0.12, pz - 0.8, pz - 0.6);          // (thin: it stands before the only way to the desks and the eye chart)
 
     // ── the test room ──
     for (let k = 0; k < 3; k++) {
         const x = TR - 1.8 + k * 1.8;
         B.box(1.2, 0.06, 0.6, "#A1887F", x, 0.75, -1.0); B.box(0.06, 0.75, 0.55, "#6D4C41", x - 0.55, 0.37, -1.0); B.box(0.06, 0.75, 0.55, "#6D4C41", x + 0.55, 0.37, -1.0);
         B.box(0.5, 0.38, 0.32, "#CFD8DC", x, 0.98, -1.12); B.box(0.42, 0.28, 0.02, k === 1 ? "#2E7D32" : "#263238", x, 1.0, -0.95);
-        B.box(0.42, 0.05, 0.42, "#455A64", x, 0.48, -0.35);
+        B.box(0.42, 0.05, 0.42, "#455A64", x, 0.48, -0.35); B.box(0.07, 0.46, 0.07, "#90A4AE", x, 0.23, -0.35); B.box(0.36, 0.03, 0.36, "#90A4AE", x, 0.015, -0.35);      // (the stool on its foot)
         B.col("desk" + k, x - 0.62, x + 0.62, -1.32, -0.68);
     }
     B.sign(["E", "F  P", "T  O  Z", "L P E D", "IF YOU CAN READ THIS", "YOU ARE STILL IN LINE"], TR + 2.2, 1.6, bz + 0.03, 0.75, 1.15,
@@ -113,7 +113,7 @@ function build(rt) {
     rt.hot({ id: "screen", x: WR + 0.4, z: -1.4, r: 0.8, label: L.board, action: r => r.say("Lulu", L.boardSay(V.now, V.mine), { emoji: "🖥️" }) });
     rt.hot({ id: "win1", x: w1, z: cz + 0.95, r: 0.95, who: "clerk", label: () => `🪪 Go to window 1${V.called ? ": your number!" : ""}`, action: windowOne });
     rt.hot({ id: "win2", x: w2, z: cz + 0.95, r: 0.8, label: L.window2, action: r => r.say("Window 2", pick(L.window2Say), { emoji: "🚪", color: "#795548" }) });
-    rt.hot({ id: "desks", x: TR, z: 0.1, r: 1.1, label: () => (S.susp && S.susp.paid && !S.susp.quiz ? L.opt.quiz : L.desk), action: r => (S.susp && S.susp.paid && !S.susp.quiz ? quiz(r) : r.say("Lulu", L.deskSay, { emoji: "📝" })) });
+    rt.hot({ id: "desks", x: TR, z: 0.1, r: 1.1, label: () => (S.susp && S.susp.paid && !S.susp.quiz ? L.opt.quiz : L.desk), action: r => (S.susp && S.susp.paid && !S.susp.quiz ? rests(r) || quiz(r) : r.say("Lulu", L.deskSay, { emoji: "📝" })) });
     rt.hot({ id: "eye", x: TR + 2.2, z: bz + 1.0, r: 0.7, label: L.eye, action: r => r.say("Lulu", pick(L.eyeSay), { emoji: "👁️" }) });
     rt.hot({ id: "poster", x: TR - 0.9, z: bz + 1.0, r: 0.7, label: L.poster, action: r => r.say("Lulu", pick(L.posterSay), { emoji: "🖼️" }) });
 
@@ -174,7 +174,14 @@ function offers(rt) {
     out.push({ label: L.opt.photo, fn: photo });
     return out;
 }
+/** 🕯️ Shabbos + Yom Tov: nothing starts here and nothing is paid (whatever she began waits for her). true = said so. */
+function rests(rt) {
+    const day = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null;
+    if (!day || !(day.shabbos || day.yomtov)) return false;
+    rt.say("A sign", L.rests.replace("{day}", day.shabbos ? "Shabbos" : "Yom Tov"), { emoji: "🕯️", color: "#795548" }); return true;
+}
 async function windowOne(rt) {
+    if (rests(rt)) return;
     const V = rt.data.V, who = rt.byId.clerk, o = { emoji: L.clerk.emoji, person: who, color: L.clerk.color };
     // (no number called yet: she says so in one plain line — and ci/freedom (golden rule 14): she may try to CUT the line)
     if (!V.called) {
@@ -269,9 +276,9 @@ async function certificate(rt, o, d) {
     if (rt.disposed || k !== 1) return;
     const man = rt.byId.wait0 || rt.byId.wait1, mo = { emoji: C.manEmoji, color: "#5D4037", person: man };
     if (!(wallet.coins >= TUNE.cert.fee) || !rt.pay(TUNE.cert.fee)) return rt.say(C.man, C.broke, mo);
+    const n = LC.forge();                              // (paid = done, before he talks: leaving mid-whisper must not eat her coins)
     await rt.say(C.man, C.sell, mo);
     if (rt.disposed) return;
-    const n = LC.forge();
     try { if (ctx.react && ctx.react.did) ctx.react.did("dmvCert", { crooked: 1 }, [], ""); } catch (e) { /* no react */ }
     await rt.say(L.clerk.name, n ? C.done(n) : C.none, o);
 }

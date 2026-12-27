@@ -51,6 +51,9 @@ module.exports = {
         for (const f of fr) count[f.s] = (count[f.s] || 0) + 1;
         console.log(`   STOREFRONTS ${id}`, JSON.stringify(count));
         t.check(`${id}: every front has a door + a façade point`, fr.every(f => f.door && (f.facade || f.landmark)), JSON.stringify(fr.filter(f => !f.door || !(f.facade || f.landmark)).slice(0, 3)));
+        // (Kings Hwy runs slanted, and its shops stood outside every wall the lens knows: with her back to one, the camera was inside it and she was gone)
+        const bare = JSON.parse(await g(`JSON.stringify(ctx.storefronts.fronts().filter(f => { if (!f.door) return false; for (let a = 0; a < 16; a++) if (ctx.foot.debug.camSolid(f.door.x + Math.sin(a * Math.PI / 8) * 5, f.door.z + Math.cos(a * Math.PI / 8) * 5)) return false; return true; }).map(f => f.name))`));
+        t.check(`${id}: every shop is a wall to the lens behind her`, bare.length === 0, bare.join(", "));
         if (id === "midwood") t.check("midwood: Brooklyn Kollege's registrar has a door too (a landmark)", fr.some(f => f.landmark === "college" && f.s === "open"));
         if (id === "midwood") t.check("midwood: the long Avenue M front is kept for the bowling alley (COMING SOON: EAST MIDWOOD LANES)", fr.filter(f => f.bowl).length >= 4, String(fr.filter(f => f.bowl).length));
         const sc = await g(`ctx.town.debug.S.T.signs.scale`);
@@ -128,6 +131,13 @@ module.exports = {
           t.check("Cholent & Chill: shut Tuesday, open Thursday night", tue11["CHOLENT & CHILL"] === "closed" && thu20["CHOLENT & CHILL"] === "open", `${tue11["CHOLENT & CHILL"]}/${thu20["CHOLENT & CHILL"]}`);
           t.check("Friday night (Shabbos): every shop is shut", Object.values(fri20).every(s => s === "closed"), JSON.stringify(Object.entries(fri20).filter(([, s]) => s !== "closed")));
           t.check("Motzei Shabbos: Sushi Shmushi is open again, the butcher isn't", sat2130["SUSHI SHMUSHI"] === "open" && sat2130["GLATT-ITUDE BUTCHER"] === "closed", `${sat2130["SUSHI SHMUSHI"]}/${sat2130["GLATT-ITUDE BUTCHER"]}`);
+          // a holy day's sign: day-and-night Glatt Mahal opens when Shabbos goes out (it said "opens tomorrow 12 am"), and nobody opens "10 am" on the morning of Yom Tov
+          const N = async (iso, ...hs) => { await setDate(iso); return g(`import("/3d/js/features/storefronts/hours.js").then(m => ${JSON.stringify(hs)}.map(h => m.nextOpen(h)))`); };
+          const shb = await N("2026-11-28T11:00", "0-6 0-24", "0-4 7-24; 5 7-13", "0-4 0-24; 6 20.5-24"), yt = await N("2026-09-13T09:00", "0-4 10-19", "0-4 7-24");
+          t.check(`a shut door on Shabbos and Yom Tov says a true hour (${JSON.stringify([shb, yt])})`, shb.join("|") === "opens after Shabbos|opens tomorrow 7 am|opens 8:30 pm" && yt.join("|") === "opens tomorrow 10 am|opens after Yom Tov");
+          // Shabbos that is also Rosh Hashana, with the second day after it: "opens tomorrow" was a day too early
+          const rh = await N("2026-09-12T11:00", "0-6 0-24", "0-4 10-19", "0-4 0-24; 6 20.5-24");
+          t.check(`a two-day Yom Tov: nobody opens on the second day (${JSON.stringify(rh)})`, rh.join("|") === "opens after Yom Tov|opens Mon 10 am|opens Mon 12 am");
           // the closed door says so (✋ label + her bubble), and the walk-through door doesn't open
           await setDate("2026-11-24T13:00");
           const fid = await g(`(ctx.storefronts.fronts().find(f => f.st && f.st.shop === "RUGELACH RUSH") || {}).id`);
@@ -159,6 +169,9 @@ module.exports = {
         await onFoot();
         const boards = await g(`ctx.storefronts.debug.F.boards.map(b => ({ list: b.list, name: b.name, x: b.x + b.nx * 0.8, z: b.z + b.nz * 0.8 }))`);
         t.check(`${id}: a street directory board on each shopping street (${boards.map(b => b.name).join(", ")})`, boards.length >= (id === "midwood" ? 4 : 1));
+        // (walked round, they said it in mirror writing: core/twoway.js › readBoth turns the picture round on the back)
+        const mirror = await g(`(() => { const out = []; ctx.scene.traverse(o => { const m = o.material; if (!o.isMesh || !m || m.side !== 2 || m.readsBoth || !m.map || !m.map.isCanvasTexture || o.geometry.type !== "PlaneGeometry") return; const p = o.geometry.parameters, c = m.map.image; if (c && c.width >= 128 && p.width < 5 && o.matrixWorld.elements[13] < 8 && o.matrixWorld.elements[13] > 1.2) out.push((o.name || (o.parent && o.parent.name) || "?") + " " + c.width + "x" + c.height); }); return out; })()`);
+        t.check(`${id}: no sign on the street reads backwards from behind`, !mirror.length, mirror.join(", "));
         if (!boards.length) return;
         const b = boards[0];
         await at(b.x, b.z); await t.frames(8);

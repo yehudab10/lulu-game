@@ -163,6 +163,7 @@ module.exports = {
       await t.L(`(() => { const b = [...document.querySelectorAll("#lpApp [data-book]")].find(x => /world\\.fuel/.test(x.textContent)); b.click(); return true; })()`); await t.frames(2);
       t.check("a row opens: what it gives, that she is asked first, and an example to copy", /Gives: list of/.test(await q("#lpApp") || "") && /for each s in/.test(await q("#lpApp .pw-eg") || "") && await count(`#lpApp [data-do="egcopy"]`) === 1);
       t.check("the tabs stay in view however far a long page is scrolled", await t.L(`(() => { const sc = document.getElementById("lpApp"), tb = document.querySelector("#lpApp .pw-tabs"); sc.scrollTop = 99999; const a = sc.getBoundingClientRect(), b = tb.getBoundingClientRect(); return sc.scrollTop > 500 && b.top >= a.top - 12 && b.bottom <= a.top + 70; })()`));
+      t.check("…and no scrolled text peeks out above them", await t.L(`(() => { const sc = document.getElementById("lpApp").getBoundingClientRect(), tb = document.querySelector("#lpApp .pw-tabs"), up = tb.getBoundingClientRect().top - sc.top, sh = getComputedStyle(tb).boxShadow.match(/-?\\d+px/g) || []; return up <= 0 || -parseFloat(sh[1] || 0) >= up; })()`));
       await t.shot("book");
     });
 
@@ -277,6 +278,23 @@ module.exports = {
       await g(`(ctx.G.mode = ${JSON.stringify(m0)}, true)`);
       t.check("THE COIN PROOF: making, changing, running and deleting apps moved no coin, and no app text is in either save", await coins() === c0 && !/Press me|Lap Timer|my.d/.test((await t.L(`localStorage.getItem("luluSaveV2") || ""`)) + (await t.L(`localStorage.getItem("lulu3dSave") || ""`))), `${c0} → ${await coins()}`);
       await g(`(ctx.phone.closePhone(), true)`);
+    });
+
+    // ── 📲 "Everything moves with a save code": her own apps too (they live beside the save, and were left behind) ──
+    await step("a new phone", async () => {
+      const app = (n, w) => `app "${n}"\nscreen main\n  text "${w}"\nend\n`, put = (list, n) => t.L(`(localStorage.setItem("lulu3dAppDrafts", ${JSON.stringify(JSON.stringify({ n, list }))}), true)`);
+      const mem = o => t.L(`(localStorage.setItem("lulu3dApps", ${JSON.stringify(JSON.stringify(o))}), true)`), has = () => t.L(`localStorage.getItem("lulu3dApps")`);
+      const back = async () => { await t.boot(); await t.frames(10); return g(`${WS}.pack().list.map(d => d.id + "=" + (/app "([^"]+)"/.exec(d.src) || [])[1] + "/" + (/text "([^"]+)"/.exec(d.src) || [])[1])`); };
+      await put([{ id: "my.1", src: app("Kugel Timer", "old phone"), at: 5000 }, { id: "my.2", src: app("Shared", "newer"), at: 9000 }, { id: "my.3", src: app("Only There", "hello"), at: 5000 }], 4); await mem({ "k.notes": { list: "buy kugel" }, "my.1": { n: 1 } }); await t.boot(); await t.frames(10);
+      const code = await t.L(`import("./js/features/meta/screens.js").then(m => m.saveToShortCode())`);
+      t.check("the code left no app text in this phone's own save", !/Kugel Timer/.test(await t.L(`localStorage.getItem("lulu3dSave") || ""`)));
+      t.check("…and here nothing changes at the next start", (await back()).join() === "my.1=Kugel Timer/old phone,my.2=Shared/newer,my.3=Only There/hello");
+      await put([{ id: "my.1", src: app("Mine Here", "new phone"), at: 7000 }, { id: "my.2", src: app("Shared", "older"), at: 1000 }], 3); await mem({ "my.1": { n: 7 }, "k.gas": { a: 2 } }); await t.boot(); await t.frames(10);
+      const nav = t.page.waitForNavigation({ timeout: 60000 }).catch(() => null); await t.L(`(import("./js/features/meta/screens.js").then(async m => m.applySave((await m.readCode(${JSON.stringify(code)})).obj)), true)`); await nav;
+      const got = await back();
+      t.check(`a save code loaded on another phone brings her apps, and loses none that were there (${got.join(", ")})`, got.slice().sort().join() === "my.1=Kugel Timer/old phone,my.2=Shared/newer,my.3=Only There/hello,my.4=Mine Here/new phone");
+      const m = JSON.parse(await has()); t.check(`…and what they remember, each to its own (${JSON.stringify(m)})`, m["k.notes"].list === "buy kugel" && m["my.1"].n === 1 && m["my.4"].n === 7 && m["k.gas"].a === 2);
+      t.check("…once: the start after that is the same", (await back()).join() === got.join());
     });
   },
 };

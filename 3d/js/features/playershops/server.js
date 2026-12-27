@@ -37,6 +37,19 @@ async function req1(path, body) {
         return { st: r.status, j: await r.json().catch(() => null) };
     } finally { clearTimeout(tm); }
 }
+// A buy / a collect whose answer got lost: did it go through? With a request number (relay: "rid: 1" in its config) the same question gets the
+// same answer and moves nothing twice, so it's asked again: at once, and by the next press / the next round. An older relay would sell a second
+// time: it's asked once, as ever. Kept by the page only (a tab opened twice must not be paid twice).
+const OPEN = new Map(), OPEN_S = 540; let ridN = 0;
+async function sure(path, body) {
+    if (!(SV.cfg && SV.cfg.rid)) return req(path, body);
+    const key = path + JSON.stringify(body), o = OPEN.get(key), rid = o && now() - o.at < OPEN_S ? o.rid : "s" + Date.now().toString(36) + (++ridN).toString(36) + Math.random().toString(36).slice(2, 8);
+    if (!o || o.rid !== rid) OPEN.set(key, { rid, at: now() });
+    for (let k = 0; ; k++) {
+        try { const r = await req(path, Object.assign({ rid }, body)); if (r.j && r.st < 500) { if (r.st !== 429) OPEN.delete(key); return r; } if (k) return r; } catch (e) { if (k) throw e; }
+        await new Promise(res => setTimeout(res, 1200));
+    }
+}
 /** Is the shops relay up (and switched on)? */
 export async function probe() {
     SV.probeAt = now();
@@ -78,6 +91,29 @@ export async function claim(id, kind, edictStruck) {
     } catch (e) { return { ok: true, local: true }; }
 }
 export async function release(id) { if (!SV.on) return; try { await req("/shops/release", { id: wire(id) }); } catch (e) { /* */ } }
+/** What the relay was last told is on her shelves (id → [{ s, g, n }]): what's missing there now was SOLD, whatever she has moved about since.
+ *  (Her whole shelf goes out after every change: sold units she hadn't heard about yet were back on it, and their coins in the till as well.) */
+const told = new Map();
+const tell = (id, list) => told.set(id, list.map(x => ({ s: x.s, g: x.g, n: x.n })));
+function settle(id, sh, v) {
+    let sold = 0;
+    const was = told.get(id) || (SV.dirty.has(id) ? [] : sh.shelf.map((x, s) => ({ s, g: x && x.g, n: listed(x, s) })).filter(x => x.g && x.n > 0));
+    for (const w of was) {
+        const l = v.shelf.find(x => x.s === w.s && x.g === w.g); let d = w.n - (l ? l.n : 0);
+        if (d <= 0) continue;
+        sold += d;
+        // (off that spot — or, if she has put it somewhere else by now, off wherever it is)
+        for (const s of [w.s, ...sh.shelf.keys()]) { const x = sh.shelf[s]; if (!d || !x || x.g !== w.g) continue; const t = Math.min(d, x.n); x.n -= t; d -= t; if (x.n <= 0) sh.shelf[s] = null; }
+        for (let k = sh.stock.length - 1; d > 0 && k >= 0; k--) { const x = sh.stock[k]; if (x.g !== w.g || x.ing) continue; const t = Math.min(d, x.n); x.n -= t; d -= t; if (x.n <= 0) sh.stock.splice(k, 1); }
+    }
+    tell(id, v.shelf);
+    // 📦 a wholesale box that's gone from the relay was bought (the coins are in the till)
+    if (Array.isArray(sh.ws) && Array.isArray(v.ws)) { const on = new Set(v.ws.map(b => b.s)); sh.ws = sh.ws.filter(b => on.has(b.s)); }
+    SV.soldN = (SV.soldN || 0) + sold;
+    return sold;
+}
+/** Before her shelf or her boxes go out: what has sold in the meantime comes off first. */
+export async function settleNow(id, sh) { const v = SV.on ? await view(id) : null; if (v && v.ok) settle(id, sh, v); return !!(v && v.ok); }
 /** Her shelf changed: send it a few seconds later (one request per change burst). */
 export function dirty(id) { SV.dirty.add(id); SV.pushAt = now() + 4; }
 export async function pushTick(S) {
@@ -86,8 +122,9 @@ export async function pushTick(S) {
     for (const id of ids) {
         const sh = S.shops[id];
         if (!sh) continue;
+        if (told.has(id)) await settleNow(id, sh);
         const shelf = sh.shelf.map((x, s) => (x && x.n > 0 && listed(x, s) > 0 ? { s, g: x.g, n: listed(x, s), p: x.price, st: x.stars || 0 } : null)).filter(Boolean);
-        try { const r = await req("/shops/stock", { id: wire(id), shelf }); log("stock", { id, ok: !!(r.j && r.j.ok), why: r.j && r.j.why }); } catch (e) { SV.dirty.add(id); }
+        try { const r = await req("/shops/stock", { id: wire(id), shelf }); if (r.j && r.j.ok) tell(id, shelf); log("stock", { id, ok: !!(r.j && r.j.ok), why: r.j && r.j.why }); } catch (e) { SV.dirty.add(id); told.delete(id); }      // (did it get there or not? then nothing is taken for sold until the relay has said yes again)
     }
 }
 /** Now and then out in the world: say hello (her shops stay hers), see what sold, bring the till home. → { coins, sold } */
@@ -101,19 +138,12 @@ export async function hello(S) {
         for (const id of Object.keys(S.shops)) {
             const v = await view(id);
             if (!v || !v.ok) continue;
-            const sh = S.shops[id], byS = new Map(v.shelf.map(x => [x.s, x]));
-            sh.shelf.forEach((x, s) => {
-                if (!x || SV.dirty.has(id)) return;
-                const on = listed(x, s);                         // (what the relay was told; the rest stayed behind the counter)
-                if (on <= 0) return;
-                const left = byS.has(s) ? byS.get(s).n : 0;
-                if (left < on) { sold += on - left; x.n -= on - left; if (x.n <= 0) sh.shelf[s] = null; }
-            });
+            const sh = S.shops[id]; if (!sh) continue;
+            settle(id, sh, v);
             sh.thumbs = v.shop.t | 0;
-            // 📦 a wholesale box that's gone from the relay was bought (the coins are in the till)
-            if (Array.isArray(sh.ws) && Array.isArray(v.ws)) { const on = new Set(v.ws.map(b => b.s)); sh.ws = sh.ws.filter(b => on.has(b.s)); }
         }
-        if (r.j.till > 0) { const c = await req("/shops/collect", {}); coins = c.j && c.j.ok ? c.j.coins | 0 : 0; }
+        sold = SV.soldN || 0; SV.soldN = 0;
+        if ((r.j.till > 0 || OPEN.has("/shops/collect{}")) && !SV.collecting) { SV.collecting = true; let c; try { c = await sure("/shops/collect", {}); } finally { SV.collecting = false; } coins = c.j && c.j.ok ? c.j.coins | 0 : 0; }
     } catch (e) { /* offline */ }
     log("hello", { coins, sold });
     return { coins, sold };
@@ -125,7 +155,7 @@ export async function buy(id, slot, p, tip = 0, stranger = false) {
     if (!SV.on) return { ok: false, why: "off" };
     try {
         // (ci/freedom: stranger = she said yes to a new face's surcharge — the relay answered "new" with a `fee` before)
-        const r = await req("/shops/buy", stranger ? { id: wire(id), slot, p, tip, stranger: true } : { id: wire(id), slot, p, tip });
+        const r = await sure("/shops/buy", stranger ? { id: wire(id), slot, p, tip, stranger: true } : { id: wire(id), slot, p, tip });
         SV.lastBuy = { st: r.st, j: r.j };
         return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" };
     } catch (e) { return { ok: false, why: "offline" }; }
@@ -135,9 +165,12 @@ export async function clerk(id, on) { if (!SV.on) return { ok: false, why: "off"
 /** Stage 3: she's at her own counter (a visitor can tip her) — pinged while she's inside her shop; off when she leaves. */
 export async function counter(id, off = false) { if (!SV.on) return false; try { const r = await req("/shops/counter", { id: wire(id), off: !!off }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 /** 📦 shops2 stage 4: her wholesale boxes (≤ 4: [{ s, g, n, p, st }]) → { ok, why } */
-export async function wsell(id, list) { if (!SV.on || !(SV.cfg && SV.cfg.ws)) return { ok: false, why: "off" }; try { const r = await req("/shops/wsell", { id: wire(id), list }); return r.j || { ok: false }; } catch (e) { return { ok: false, why: "offline" }; } }
+export async function wsell(id, list) { if (!SV.on || !(SV.cfg && SV.cfg.ws)) return { ok: false, why: "off" }; try { const r = await req("/shops/wsell", { id: wire(id), list }); return r.j || { ok: false }; } catch (e) {
+    // (the answer got lost: did the list get there? A box on offer AND still in her back room was sold twice over, one taken back was gone)
+    const v = await view(id), key = l => l.map(b => `${b.s}:${b.g}:${b.n}`).sort().join(); return v && v.ok && Array.isArray(v.ws) && key(v.ws) === key(list) ? { ok: true } : { ok: false, why: "offline" };
+} }
 /** 📦 buy a whole wholesale box from another's shop → { ok, why, g, n, st, p, total } */
-export async function wbuy(id, slot, p) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await req("/shops/wbuy", { id: wire(id), slot, p }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; } catch (e) { return { ok: false, why: "offline" }; } }
+export async function wbuy(id, slot, p) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await sure("/shops/wbuy", { id: wire(id), slot, p }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; } catch (e) { return { ok: false, why: "offline" }; } }
 export async function thumb(id) { try { const r = await req("/shops/thumb", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 export async function report(id) { try { const r = await req("/shops/report", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 export async function rename(id, name) { try { const r = await req("/shops/name", { id: wire(id), name }); return r.j || { ok: false }; } catch (e) { return { ok: false, why: "offline" }; } }

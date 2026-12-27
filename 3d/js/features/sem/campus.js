@@ -69,7 +69,7 @@ function wall(A, ax, az, bx, bz, h = 2.6, t = 0.6) {
     const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az), cx = (ax + bx) / 2, cz = (az + bz) / 2;
     A.box(t, h, len, cx, h / 2, cz, WALL, { ry });
     A.box(t + 0.22, 0.18, len + 0.1, cx, h + 0.09, cz, TRIM, { ry });
-    for (let u = 0; u <= len; u += 1.3) { solid(ax + (bx - ax) * u / len, az + (bz - az) * u / len, 0.6, "wall"); CB.cols++; }
+    for (let u = 0; u <= len; u += 1.3) { solid(ax + (bx - ax) * u / len, az + (bz - az) * u / len, 0.6, "wall", true); CB.cols++; }
 }
 
 /** A building: a stone block with floors of arched windows on the face toward the courtyard, a parapet + solar tanks. f = the

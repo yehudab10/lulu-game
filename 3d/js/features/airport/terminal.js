@@ -285,6 +285,8 @@ function makeBoards(rt) {
     }, { px: 256 });
     d.scaleScreen.mesh.position.set(sf.x, sf.y + 0.5, sf.z + 0.08);
     rt.add(d.scaleScreen.mesh);
+    const post = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.07, 0.6, 0.05)), rt.own(new THREE.MeshStandardMaterial({ color: "#37474F", roughness: 0.6 })));      // (up from the scale's stand: the screen hung in the air)
+    post.position.set(sf.x, sf.y + 0.24, sf.z + 0.045); post.name = "ScalePost"; rt.add(post);
 }
 
 function makeSigns(rt) {
@@ -301,10 +303,12 @@ function makeSigns(rt) {
     for (let i = 0; i < N; i++) {
         const s = rt.spots["greeter" + i];
         if (!s) continue;
-        const pg = new THREE.PlaneGeometry(1.15, 0.38);
+        // (as wide as the room beside the next one: "SHLOMO?" was half behind his neighbour's; and on their raised hands, it hung in the air over them)
+        const by = Math.min(...D.SIGNS.map((_, k) => rt.spots["greeter" + k]).filter(q => q && q !== s).map(q => Math.hypot(q.x - s.x, q.z - s.z))), w = Math.min(1.15, by - 0.06), h = 0.33 * w;
+        const pg = new THREE.PlaneGeometry(w, h);
         const uv = pg.attributes.uv;
         for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / N);
-        pg.rotateY(Math.PI); pg.translate(s.x, 2.2, s.z - 0.12);   // (held up toward the arrivals doors — the hall's camera — so they read right)
+        pg.rotateY(Math.PI); pg.translate(s.x, 1.86 + h / 2, s.z - 0.14);   // (held up toward the arrivals doors — the hall's camera — so they read right)
         geos.push(pg);
     }
     if (!geos.length) return;
@@ -527,9 +531,10 @@ async function duckLine(rt) {
     // the guard zooms to the arch
     const g = A.guard; g.path = null;
     const so = rt.spot("scanOut");
-    const zoom = d.crowd.walkTo(g, so.x + 0.4, so.z, 4.2);
+    // (through the arch to HER side: with the arch between them there was no room for a lens anywhere but on top of her head)
+    const zoom = d.crowd.walkTo(g, so.x + 0.4, so.z, 4.2).then(() => rt.disposed ? null : d.crowd.walkTo(g, 11.1, so.z, 3));
     await rt.walkTo(9.0, -2.4, 3);
-    await rt.walkTo(11.2, -3.6, 2);
+    await rt.walkTo(10.3, -2.65, 2);
     d.crouch = false;
     await zoom;
     g.faceTo = L;
@@ -541,6 +546,9 @@ async function duckLine(rt) {
     if (i === 1) {
         await say(rt, "Officer Segal", D.LINE.pleadGuard, S_GUARD, g);
         g.faceTo = null;
+        await d.crowd.walkTo(g, so.x + 0.4, so.z, 4.2);
+        if (rt.disposed) return;
+        await rt.walkTo(11.2, -3.6, 2);
         await scanner(rt, true);
     } else {
         await rt.walkTo(10.9, -2.65, 2); await rt.walkTo(5.5, -1.9, 3); await rt.walkTo(4.2, -1.2, 2);

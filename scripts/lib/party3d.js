@@ -73,7 +73,7 @@ function startRelay(port = 25000 + (process.pid % 20000)) {
   });
 }
 /** A second game page (a friend) in the same browser, opened at …/3d/?test<query>. */
-async function guestPage(t, label, save2d, query, viewport = { width: 640, height: 360 }, save3d = null) {
+async function guestPage(t, label, save2d, query, viewport = { width: 640, height: 360 }, save3d = null, init = null) {
   const browser = t.page.context().browser();
   const page = await browser.newPage({ viewport });
   const errors = [];
@@ -87,6 +87,7 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
     if (!sessionStorage.getItem("__seeded")) { localStorage.setItem("luluSaveV2", JSON.stringify(save2d)); if (save3d) localStorage.setItem("lulu3dSave", JSON.stringify(save3d)); }
     sessionStorage.setItem("__seeded", "1");
   }, { save2d, save3d });
+  if (init) await page.addInitScript(init);          // (something in place before any of the game's own code: features/voice's test plays the app)
   // (a guest page that navigates on its own after its first load is a bug worth naming: Chrome says WHY — "reload",
   //  "scriptInitiated", "formSubmissionGet", "anchorClick"… — and to where; it lands in `errors` → "<label>: no page errors")
   const navs = [];
@@ -95,9 +96,11 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
     await cdp.send("Page.enable");
     cdp.on("Page.frameRequestedNavigation", e => navs.push({ why: e.reason, url: e.url, disposition: e.disposition }));
   } catch (e) { /* no CDP: nothing recorded */ }
-  let loads = 0;
+  let loads = 0, at = "";
+  const bare = u => String(u).split(/[?&]/).filter(x => !/^(party|with)=/.test(x)).join("&");
   page.on("framenavigated", f => {
     if (f !== page.mainFrame()) return;
+    const was = at; at = f.url(); if (loads && was !== at && bare(was) === bare(at)) return;          // (no new page: she left the group, and its link goes out of the address — party/index.js › dropLink)
     if (++loads > 1) errors.push(`page navigated on its own (#${loads}): ${f.url()} — Chrome's reason: ${JSON.stringify(navs.slice(-2))}`);
   });
   const base = t.page.url().split("/3d/")[0];
@@ -105,6 +108,7 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
   //  and every shop that closes for it was shut on B's screen while A's was open)
   query = query || "";
   if (!/[?&]shabbosDate=/.test(query)) query += "&shabbosDate=2026-11-16T15:00";
+  if (!/[?&]ilDay=/.test(query)) query += "&ilDay=1";
   if (!/[?&]season(Date)?=/.test(query)) query += "&seasonDate=2026-11-16T12:00";
   await page.goto(`${base}/3d/?test${query}`);
   const ev = evalRetry(page, label);   // (one retry on the CI-only "Execution context was destroyed")

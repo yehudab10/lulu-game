@@ -143,6 +143,7 @@ module.exports = {
       t.check("✋ → inside the office", await roomReady());
       const R0 = await g(`(() => { const r = window.__interiors.room; return { id: r.def.id, soft: !!r.soft, realtor: !!r.byId.realtor, hots: r.hots.map(h => h.id), title: r.def.title }; })()`);
       t.check("the realtor's office, the realtor at her desk, the board", R0.id === "realty" && R0.realtor && R0.hots.includes("board") && R0.hots.includes("realtor"), JSON.stringify(R0));
+      t.check("she sits on her chair (she stood right through it)", await g(`(q => !!(q && q.pose.sit))(__interiors.room.byId.realtor)`));
       t.check("a soft cut in (no loading curtain)", R0.soft);
       await t.frames(20);
       await t.shot("office");
@@ -203,6 +204,11 @@ module.exports = {
       await t.tap(0);
       await t.frames(30);
       t.check("the realtor hurries up the sidewalk + her pitch", (await dlg()).open && (await evs(/realestate:view/)).length === 1);
+      await t.frames(50);
+      const see = await g(`(() => { const c = ctx.camera, me = ctx.foot.pos, a = { x: c.position.x, y: c.position.y, z: c.position.z }, v = c.position.clone().set(me.x, 1.2, me.z).project(c); return { block: ctx.cam.lineBlock(a, { x: me.x, y: 1.3, z: me.z }), at: [+v.x.toFixed(2), +v.y.toFixed(2)], hemi: ctx.lights.hemi.intensity, night: ctx.atmos && ctx.atmos.night }; })()`);
+      // (leaves on the way to her are cut open round her — core/seethrough.js, held on HER: she's seen. A single tree counts 1.5 – 1.6; a car is 1 and is NOT cut)
+      const cut = await t.L(`import("./js/core/seethrough.js").then(m => { const d = m.SEE.debug, p = __lulu3d.ctx.foot.pos; return !!d.on && Math.hypot(d.b[0] - p.x, d.b[2] - p.z) < 0.9; })`);
+      t.check("…and she is in the picture, no tree before the lens", (see.block < 1 || see.block >= 1.5 && see.block < 1.7 && cut) && Math.abs(see.at[0]) < 0.95 && Math.abs(see.at[1]) < 0.95, JSON.stringify(see));
       await t.shot("viewing-lawn");
       const o = await toChoice();
       t.check("…then: look inside / buy / a mortgage / not today", o.length === 4 && /Look inside/.test(o[0]) && /Buy it/.test(o[1]), o.join(" | "));
@@ -403,6 +409,8 @@ module.exports = {
       await t.tap(0);
       await t.frames(4);
       t.check("✋ at the bed → decor's picker card", (await g(`ctx.decor.debug.pickerSlot`)) === "bed");
+      // on a phone (upright or sideways) the card takes the lower half: the picture moves up, the bed she's choosing is above it (it stood behind the card)
+      const vp = t.page.viewportSize(); for (const [how, width, height, top] of [["upright", 375, 667, 60], ["sideways", 667, 375, 30]]) { await t.page.setViewportSize({ width, height }); await t.frames(70); const q = await g(`(() => { const r = __interiors.room, c = r.set.camera, h = r.hots.find(h => h.id === "slot:bed"), v = r.lulu.obj.position.clone(); v.set(h.x, 0.4, h.z - 0.3); c.updateMatrixWorld(true); v.project(c); return { y: Math.round((1 - v.y) / 2 * innerHeight), card: Math.round(document.querySelector("#screenCard").getBoundingClientRect().top) }; })()`); t.check(`a phone ${how}: the bed is in the picture above the card`, q.y > top && q.y < q.card - 20, JSON.stringify(q)); if (process.env.PICK_SHOT) await t.page.screenshot({ path: process.env.PICK_SHOT + how + ".png" }); } await t.page.setViewportSize(vp); await t.frames(10);
       await t.tap(15); await t.frames(3);            // → the next bed (a new one)
       const c0 = await coins();
       await t.tap(0); await t.tap(0); await t.frames(3);   // ask → buy
@@ -427,6 +435,8 @@ module.exports = {
       // no wall (ci/limits): pricey rented homes — vacancies + upkeep/tax per house; each one still adds (golden rule 14 › More never makes less)
       const cap = await g(`(() => { const R = ctx.realestate, reg = R.registry, S = R.debug.S; const ids = []; for (let k = 0; k < 8; k++) { const id = "lakewood:cap" + k; if (reg.claim(id, { town: "nowhere", address: "#" + k, price: 30000, paid: 0 }).ok) { ids.push(id); S.rent[id] = { tenant: 0, since: 0, pile: 0 }; } } const total = R.rentToday().reduce((a, r) => a + r.n, 0); for (const id of ids) { reg.release(id, "test"); delete S.rent[id]; } return { n: ids.length + 1, total }; })()`);
       t.check("no wall (ci/limits): nine pricey rented homes — the upkeep + property tax grow with each house, yet more never makes less (each still adds: between one house's rent and nine's)", cap.total > 300 * 0.9 && cap.total < 9 * 300 * 0.95, JSON.stringify(cap));
+      const left = await g(`(() => { const R = ctx.realestate, id = ${JSON.stringify(homeId)}, r = R.debug.S.rent[id]; r.pile = 77; R.tenantOut(id); R.findTenant(id); const n = R.rentPile(id); r.pile = 0; R.debug.S.rent[id].pile = 0; return n; })()`);
+      t.check("a new tenant before she's been to the mailbox: what the last one left is still in it", left === 77, String(left));
       await g(`(ctx.realestate.tenantOut(${JSON.stringify(homeId)}), true)`);
     });
     await step("selling", async () => {

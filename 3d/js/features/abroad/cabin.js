@@ -15,11 +15,12 @@ import { defineInterior, pick } from "../interiors/engine.js";
 import { input } from "../../input.js";
 import { SHARED } from "../together/rooms.js";
 import { Crowd } from "../airport/terminal-crowd.js";
-import { L, CABIN } from "./data.js";
+import { L, CABIN, SKED, FLY as FLYN } from "./data.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, cardShow } from "./kit.js";
 import { walk as bridgeWalk } from "./bridge.js";
+import * as FLY from "./fly.js";
 
 const X0 = -8.2, X1 = 8.2, ZW = -1.95, ZF = 3.05, PITCH = 0.86, ROW0 = -6.6, AISLE = 0.55;
 const ceilY = z => 2.12 + 0.5 * Math.sin(Math.PI * Math.max(0, Math.min(1, (z - ZW) / (ZF - ZW))));
@@ -65,7 +66,7 @@ function build(rt) {
     rt.root.visible = false;
     const d = rt.data, B = kit(rt), st = TK.status(), tk = S.ticket || { cls: "economy", leg: "out" };
     const biz = tk.cls === "business", dir = st.dir || "out";
-    d.dir = dir; d.biz = biz; d.f = st.f || TK.flight(0, dir); d.t = 0; d.phase = "seat"; d.slept = false; d.mealT = 0; d.shake = 0;
+    d.dir = dir; d.biz = biz; d.f = st.f || TK.flight(0, dir); d.t = 0; d.phase = "seat"; d.slept = false; d.waited = 0; d.nagT = 0; d.mealT = 0; d.shake = 0;
     // light: a warm cabin
     const set = rt.set; set.hemi.color.set("#FFF4E0"); set.hemi.groundColor.set("#8D8A86"); set.hemi.intensity = 1.5; set.sun.intensity = 0.9;
     rt.pointLight("cab1", "#FFF1DC", 3, 10, 1.6, true);
@@ -102,21 +103,25 @@ function build(rt) {
     B.sign(["TKA", "TRANS KUGEL AIRLINES"], X0 + 0.09, 1.38, AISLE, 1.4, 0.5, { bg: "#1A237E", fg: ["#FFD54F", "#FFFFFF"], ry: Math.PI / 2, font: 80 });
     // seats: rows of three on the window side (the aisle in front); business: two wide seats up front
     d.seats = [];
-    const myRow = biz ? 1 : Math.max(CABIN.economyRow[0], Math.min(CABIN.economyRow[1], parseInt(st.seat || "6", 10) || 6));
+    // (👯 with friends they sit side by side — window, middle, aisle, then the row behind; business: 1A · 1F · 2A · 2F: fly.js)
+    const place = st.place >= 0 ? st.place % 10 : 0, right = biz && place % 2 === 1, sd = d.sd = right ? -1 : 1;
+    const crew = ctx.party && ctx.party.active ? ctx.party.members().length : 1, row0 = biz ? 1 : (st.place >= 0 ? Math.floor(st.place / 10) : Math.min(CABIN.economyRow[1], parseInt(st.seat || "6", 10) || 6));
+    const myRow = biz ? 1 + (place >> 1) % 2 : Math.max(CABIN.economyRow[0], Math.min(CABIN.rows + 2, row0 + Math.floor(place / 3)));
+    const myZ = biz ? (right ? 2.25 : -1.15) : [-1.45, -0.95, -0.45][place % 3];
     for (let r = 1; r <= CABIN.rows + 2; r++) {
         const x = rowX(r), bizRow = r <= 2;
         const zs = bizRow ? [-1.15, 2.25] : [-1.45, -0.95, -0.45, 1.55, 2.05, 2.55];
         for (const z of zs) {
             const w = bizRow ? 1.0 : 0.46, col = bizRow ? "#3E2723" : "#283593";
-            B.box(0.48, 0.12, w, col, x, 0.44, z);
+            B.box(0.48, 0.12, w, col, x, 0.44, z); B.box(0.34, 0.39, 0.06, "#78909C", x, 0.195, z);      // (on its foot, not in the air)
             B.box(0.1, bizRow ? 0.9 : 0.72, w, col, x + 0.26, bizRow ? 0.9 : 0.82, z);
             B.box(0.48, 0.06, 0.06, "#9E9E9E", x, 0.62, z + w / 2);
             d.seats.push({ r, x, z, biz: bizRow });
         }
-        if (bizRow) { if (biz && r === myRow) B.box(0.08, 0.62, 1.3, "#BCAAA4", x - 0.82, 0.31, -1.15); else B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, -1.15); B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, 2.25); }   // privacy walls
+        if (bizRow) for (const z of [-1.15, 2.25]) { if (biz && r === myRow && z === myZ) B.box(0.08, 0.62, 1.3, "#BCAAA4", x - 0.82, 0.31, z); else B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, z); }   // privacy walls
     }
     // her seat
-    const mine = d.seats.find(s => s.r === myRow && (biz ? true : s.z === -1.45)) || d.seats[0];
+    const mine = d.seats.find(s => s.r === myRow && s.z === myZ) || d.seats[0];
     d.mine = mine;
     // the windows: one merged mesh, one sky texture (it scrolls past — a texture offset, nothing per frame allocated)
     d.sky = rt.own(skyTexture());
@@ -153,7 +158,8 @@ function build(rt) {
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: tier() === "low" ? 6 : 10 });
     let n = 0;
     for (const s of d.seats) {
-        if (s === mine || (s.z < 0 && s.r <= mine.r && s.r >= mine.r - 2)) continue;   // (her row + the two in front of it: the camera looks back at her over their seats)
+        if (s === mine || (s.z < 0 && s.r <= mine.r && s.r >= mine.r - 2) || (right && s.z > 0 && s.r <= mine.r)) continue;
+        if (crew > 1 && (biz ? s.biz : s.z < 0 && s.r >= row0 - 2 && s.r <= row0 + Math.floor((crew - 1) / 3))) continue;          // (the seats her friends may take)   // (her row + the two in front of it: the camera looks back at her over their seats)
         const busy = s.biz ? s.r === 2 : (n++ % 7) !== 3;
         if (!busy) continue;
         C.add({ look: (s.r + Math.round(s.z * 10)) % 5 === 0 ? "kid" : (s.r + n) % 2 ? "woman" : "man", x: s.x, z: s.z, y: 0.02, ry: -Math.PI / 2, pose: { sit: true }, seed: (s.r * 0.37 + s.z * 0.11 + 1) % 1, collide: false });
@@ -166,18 +172,22 @@ function build(rt) {
     rt.luluPose = { sit: true };
     rt.wait(0.8).then(() => { if (!rt.disposed) rt.bubble((st.dir === "back" ? L.cabinHome : L.cabinIn).replace("{seat}", st.seat || (biz ? "1A" : "6A")), rt.lulu.obj, 3); });
     // ✋ one menu in her seat
-    rt.hot({ id: "flight", x: mine.x, z: mine.z, r: 1.6, label: () => d.t > CABIN.sleepAfter ? `${L.sleepLabel} · ✈️ more` : "✈️ In flight", action: r => menu(r) });
+    rt.hot({ id: "flight", x: mine.x, z: mine.z, r: 1.6, label: () => (d.phase === "boarding" ? `🚪 Boarding · waiting for ${FLY.names(FLY.missing(d.waited)) || "the doors"}` : d.t > CABIN.sleepAfter ? `${L.sleepLabel} · ✈️ more` : "✈️ In flight"), action: r => menu(r) });
     rt.askLeave = async () => { await rt.say("Lulu", "Get off? We're at thirty-six thousand feet. I checked the door. It's a no.", { emoji: "🚪" }); };
     outside(rt);
     d.win = 0; d.winOn = false; d.camMode = "";
     rt.updateCamera = (dt, snap) => seatCam(rt, dt, snap);      // (this room's own lens: LENS / her window)
     CB.room = rt;
+    // 👯 friends on this flight: the door stays open for whoever is still on the way; one of us took off a moment ago → she's in the same air
+    FLY.sit(d.f.k);
+    if (FLY.missing(0).length) d.phase = "boarding";
     emit("abroad:cabin", { in: true, k: d.f.k, dir });
 }
 async function menu(rt) {
     const d = rt.data;
     const opts = [], acts = [];
-    if (d.t > CABIN.sleepAfter) { opts.push(L.sleepLabel); acts.push(sleep); }
+    if (d.phase === "boarding") { const who = FLY.names(FLY.missing(d.waited)); if (who) { opts.push(L.goNow.replace("{who}", who)); acts.push(r => { FLY.takeOff(); return r.say("Flight attendant", L.goSay.replace("{who}", who), { emoji: "🛫", color: "#1A237E" }); }); } }
+    if (d.t > CABIN.sleepAfter && !d.napping) { opts.push(L.sleepLabel); acts.push(sleep); }
     opts.push("🪟 Look out the window"); acts.push(r => { d.win = CABIN.window.look; return r.say("Lulu", pick(L.windowLines), { emoji: "🪟" }); });
     opts.push("🗺️ The seat-back map"); acts.push(r => shot(r, "map", () => r.say("Lulu", pick(L.mapLines), { emoji: "🗺️" })));
     opts.push("💬 Your neighbor"); acts.push(r => r.say("Lulu", pick(L.neighbour), { emoji: "💬" }));
@@ -204,6 +214,9 @@ function sleep(rt) {
     if (d.phase !== "seat") return;
     d.slept = true;
     emit("stat", { id: "abroadNaps", n: 1 });
+    // (👯 one plane: it lands early once everybody of the group on it sleeps)
+    FLY.nap();
+    if (FLY.awake().length) { d.napping = true; rt.bubble(L.napWait, rt.lulu.obj, 3); return; }
     land(rt, true);
 }
 /** Down we come: the next room behind the travel card (Ben Gurion out, JFK home). */
@@ -223,7 +236,14 @@ export function land(rt, slept = false) {
 function tick(rt, dt) {
     const d = rt.data;
     if (!d.crowd) return;
-    d.t += dt;
+    if (d.phase === "boarding") boarding(rt, dt); else d.t += dt;
+    if (d.phase !== "boarding" && d.phase !== "landing") {
+        // (one plane with her friends on it: as far as it is, on every screen. She doesn't jump back)
+        if (!FLY.tookOff(CABIN.flight)) FLY.takeOff();
+        else if (FLY.FLYING.mates.size) d.t = Math.max(d.t, TK.nowS() - FLY.FLYING.t0);
+        if (!d.tookOff && d.t > 15) d.tookOff = true;          // (she came aboard a plane that's up already: no second "prepare for takeoff")
+        if (d.napping && d.phase === "seat" && !FLY.awake().length && !ctx.dialogOpen && !rt.busy) { land(rt, true); return; }
+    }
     d.crowd.update(dt, rt.set.camera);
     if (d.sky) d.sky.offset.x = (d.sky.offset.x + dt * 0.035) % 1;
     // takeoff: a shake + the clap
@@ -253,12 +273,25 @@ function tick(rt, dt) {
         d.phase = "captain";
     }
 }
+/** The doors are open: friends are still on the way. */
+function boarding(rt, dt) {
+    const d = rt.data; d.waited += dt;
+    const l = FLY.missing(d.waited);
+    if (FLY.tookOff(CABIN.flight) || !l.length) {
+        if (!FLY.FLYING.t0) { FLY.takeOff(); rt.bubble(L.allIn, d.attendant.anchor, 2.4); }
+        d.phase = "seat"; return;
+    }
+    if ((d.nagT -= dt) <= 0 && d.waited > 4) {
+        d.nagT = FLYN.nag; const st = TK.status(), left = Math.max(0, st.left - (SKED.gateClose - SKED.standbyGrace));
+        rt.bubble(pick(L.waitPals).replace("{who}", FLY.names(l)).replace("{left}", left > 0 ? `Doors close in ${TK.mmss(left)}` : "They're in the tube"), d.attendant.anchor, 3.4);
+    }
+}
 function luluPost(rt) {
     const d = rt.data, o = rt.lulu.obj;
     if (!d.sit) return;
     o.position.set(d.sit.x, 0.02, d.sit.z); o.rotation.y = d.sit.ry; rt.vel.set(0, 0, 0);
 }
-function dispose(rt) { const d = rt.data; if (d.crowd) d.crowd.dispose(); frame(false); CB.room = null; emit("abroad:cabin", { in: false }); }
+function dispose(rt) { const d = rt.data; if (d.crowd) d.crowd.dispose(); frame(false); CB.room = null; FLY.stand(); emit("abroad:cabin", { in: false }); }
 
 // ── 🪟 outside: the sky dome, the cloud deck, the sea, the coast (the last stretch), the wing — a group drawn only in the view ──
 const SKY_R = 280, WY = -0.45;     // (the wing's top: a metre and a half under her window)
@@ -369,8 +402,8 @@ function seatCam(rt, dt, snap) {
         fov = up ? 72 : 50;
     } else {
         const c = LENS[mode][up ? "up" : "wide"];
-        CV.set(Math.max(X0 + 0.25, m.x + c[0]), c[1], m.z + c[2]);
-        CT.set(m.x + c[3], c[4] + ly * 0.4, m.z + c[5] + lx * 0.8);
+        CV.set(Math.max(X0 + 0.25, m.x + c[0]), c[1], m.z + c[2] * d.sd);          // (1F, 2F: the other side of the aisle, the same picture mirrored)
+        CT.set(m.x + c[3], c[4] + ly * 0.4, m.z + c[5] * d.sd + lx * 0.8);
         fov = c[6];
     }
     const k = snap ? 1 : 1 - Math.exp(-dt * 6);

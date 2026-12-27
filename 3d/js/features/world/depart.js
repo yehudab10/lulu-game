@@ -70,7 +70,9 @@ export function wantsDeparture(G, opts) {
     if (!ctx.enabled("world")) return false;
     // (a group on her OWN run starts at home too — features/onegame home({ via: "group" }) from the title / a link:
     //  ci/friends-stage2, "a group forms where the players are, never on the highway")
-    if (((ctx.party && ctx.party.active) && !(opts && opts.homeVia === "group")) || G.mode === "party") return false;
+    // (…and so does whoever plays on her own run beside her friends, however she comes home: out of prison, Shabbos on the road, "I'm stuck". She was
+    //  put on the highway's first metre in her car. Only the old party games, everybody in one run, don't start at home)
+    if (((ctx.party && ctx.party.active) && !(opts && opts.homeVia === "group") && !(ctx.group && ctx.group.roaming)) || G.mode === "party") return false;
     if (!ctx.foot || typeof ctx.foot.start !== "function") return false;
     const s0 = opts && opts.s != null ? opts.s : 12;
     return s0 < 60;

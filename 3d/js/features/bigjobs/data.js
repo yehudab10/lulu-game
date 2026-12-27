@@ -1,6 +1,7 @@
 // features/bigjobs/data.js — 💼 every word and place of the big jobs. Numbers of the pay: rules.js.
 // at: [local x, local z] of the town · face: which way the front looks (nx, nz).
 
+import { restWord } from "../seasons/restword.js";
 export const SWITCH = { on: true, piano: true, teachers: true, pages: true, wedding: true };
 export const TUNE = {
     alone: 14,            // seconds she has been walking about before anybody comes up to her
@@ -88,7 +89,7 @@ export const L = {
     busy: "One thing at a time. Look at your hands. You have two.",
     holy: "Not today. It'll keep.",
     drop: { ask: "You want out?", opts: ["Keep going", "I can't do it"], said: { piano: "I understand. The florist said the same thing.", teachers: "I'll keep counting. It's soothing.", pages: "That's how the book ends too, actually.", wedding: "Fine. I'll tell them the soup is a concept." } },
-    row: { sub: "tap to see what's next", holy: "it'll keep till after Shabbos" },
+    row: { sub: "tap to see what's next", get holy() { return restWord("it'll keep till after Shabbos"); } },
 };
 
 // ══ 🎹 the piano ══

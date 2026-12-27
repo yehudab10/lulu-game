@@ -124,7 +124,7 @@ function homeHtml(items, info) {
     const bar = info.filter(x => x.bar).map(x => x.label).filter(Boolean).join("");
     const notes = info.filter(x => !x.bar && !x.for && !x.group).map(x => x.label).filter(Boolean).join("");
     return `<div class="home" data-title-seq="${T.seq}">
-        <div class="home-bar"><span class="hb coins" title="Coins (shared with the 2D game)"><span class="coin"></span><b>${wallet.coins.toLocaleString()}</b></span>${bar}<span class="hb-sp"></span>${input.padConnected ? controllerLine() : ""}</div>
+        <div class="home-bar"><span class="hb coins" title="Coins (shared with the 2D game)"><span class="coin"></span><b>${wallet.coins.toLocaleString("en-US")}</b></span>${bar}<span class="hb-sp"></span>${input.padConnected ? controllerLine() : ""}</div>
         <div class="logo"><span class="l1">LULU'S</span><span class="l2">ROAD TRIP</span><span class="l3">2.0</span></div>
         ${hero ? `<div class="home-hero">${tileHtml(hero, info, "hero")}</div>` : ""}
         ${tiles.length ? `<div class="home-tiles" data-n="${tiles.length}">${tiles.map(i => tileHtml(i, info, "")).join("")}</div>` : ""}
@@ -157,6 +157,9 @@ function groupHtml(g, items, info) {
     </div>`;
 }
 
+/** Upright the chips at the top (coins, the streak, a holiday, the controller) wrap into two or three rows: the logo stands under the LAST one
+ *  (style3d.css reads --bar-b; it stood at a fixed height and the chips lay on LULU'S). */
+const barRO = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(l => { const b = l[l.length - 1].target; if (b.isConnected) document.documentElement.style.setProperty("--bar-b", Math.ceil(b.getBoundingClientRect().bottom) + "px"); });
 /** Re-render the current title view (keeps the focus on the same element when it still exists). */
 function renderTitle(focusId) {
     const items = menuItems("title"), info = menuItems("titleInfo");
@@ -171,6 +174,7 @@ function renderTitle(focusId) {
         onTab: home ? null : d => { const tabs = subTabs(items); const k = tabs.indexOf(T.view); openView(tabs[(k + d + tabs.length) % tabs.length]); },
         cls: home ? "title-card home-card" : "title-card tsub-card",
     });
+    if (barRO) { barRO.disconnect(); const b = card.querySelector(".home-bar"); if (b) barRO.observe(b); }
     const seq = T.seq;
     const byId = new Map(items.map(i => [i.id, i]));
     card.querySelectorAll("[data-ti]").forEach(b => b.addEventListener("click", () => {
@@ -284,7 +288,7 @@ addMenuItem("title", { id: "play", order: 5, group: "play", label: () => `▶ PL
 addMenuItem("title", { id: "skin", order: 32, group: "garage", short: "Car", label: () => `🚗 Car: ${SKINS[ctx.car.skinKey].name}`,
     pic: () => { const k = SKINS[ctx.car.skinKey]; return `<span class="t-car" style="--p:${k.light}">${icon("car", { size: 40, a: k.body, b: "#cfeaff" })}</span>`; },
     sub: () => { const n = ownedSkins().length, m = ownedSkins(true).length;
-        return n > 1 ? (m > 1 ? `You have ${n} cars. ${glyph("confirm")} to switch.` : `You have ${n} cars — the others aren't at home (📱 🗺️ Map)`) : "Buy more at Uncle Refael's in town"; }, action: cycleSkin });
+        return n > 1 ? (m > 1 ? `You have ${n} cars. Switch to the next one.` : `You have ${n} cars — the others aren't at home (📱 🗺️ Map)`) : "Buy more at Uncle Refael's in town"; }, action: cycleSkin });
 addMenuItem("title", { id: "controls", order: 86, group: "more", label: "🎮 Controls", action: () => showControls(() => showTitle(true)) });
 addMenuItem("title", { id: "settings", order: 80, group: "more", label: "⚙️ Settings", sub: "Sound, graphics and the screen", action: () => showSettings(() => showTitle(true)) });
 addMenuItem("title", { id: "back2d", order: 99, group: "more", short: "Classic 2D", label: "🕹️ Classic 2D", sub: "The original game, with the same coins and cars", action: () => { location.href = "../classic.html"; } });
@@ -324,8 +328,8 @@ export function setControlRow(action, label, after = null) {
 // / Anywhere, each a drawn button + a short name (a feature's long note stays as hidden text); a touch phone gets a
 // PICTURE of its two layouts instead of rows. Same rows, same bindings: nothing about play changes.
 const GROUPS = [
-    ["drive", "Driving", ["steer", "gas", "brake", "handbrake", "boost", "honk", "camera", "fire", "item", "radio", "bail", "rideAct"]],
-    ["foot", "On foot", ["interact", "footMove", "jump", "freeLook", "recentre", "lookBack"]],
+    ["drive", "Driving", ["steer", "gas", "brake", "handbrake", "boost", "honk", "camera", "lookBack", "fire", "item", "radio", "bail", "rideAct"]],
+    ["foot", "On foot", ["interact", "footMove", "jump", "freeLook", "recentre"]],
     ["any", "Anywhere", null],
 ];
 const vhEsc = t => esc(t);
@@ -352,8 +356,10 @@ function groupedRows() {
 export function controlsHtml(dev = "pad") {
     const kind = dev === "keyboard" ? "keyboard" : input.padConnected ? input.padKind : "ps";
     const G = glyphSet(kind);
-    return `<div class="ctl4" data-dev="${dev}">${groupedRows().map(gr => `<section class="ctl-g ctl-${gr.id}"><h3>${icon(gr.id === "drive" ? "steer" : gr.id === "foot" ? "foot" : "pad")}${gr.name}</h3>
-        <div class="ctl-rows">${gr.rows.map(([a, t]) => `<div class="ctl-r"><span class="glyph${dev === "keyboard" ? " k" : ""}">${G[a] || "—"}</span><span class="ctl-t">${shortLabel(t, gr.id)}</span></div>`).join("")}</div></section>`).join("")}</div>`;
+    // (a row this device has no button for isn't a row: "— Map / scrapbook" told an Xbox pad and a keyboard nothing. "Look behind" is the wheel's: on foot the same button puts the camera behind her)
+    const rows = groupedRows().map(gr => ({ ...gr, rows: gr.rows.filter(([a]) => G[a]) })).filter(gr => gr.rows.length);
+    return `<div class="ctl4" data-dev="${dev}">${rows.map(gr => `<section class="ctl-g ctl-${gr.id}"><h3>${icon(gr.id === "drive" ? "steer" : gr.id === "foot" ? "foot" : "pad")}${gr.name}</h3>
+        <div class="ctl-rows">${gr.rows.map(([a, t]) => `<div class="ctl-r"><span class="glyph${dev === "keyboard" ? " k" : ""}">${G[a]}</span><span class="ctl-t">${shortLabel(t, gr.id)}</span></div>`).join("")}</div></section>`).join("")}</div>`;
 }
 /** The touch screen's two layouts, drawn from where the real buttons sit (measured from the game, as fractions of the
  *  screen — keep in step with style3d.css's touch layout: polish6 put NITRO / HONK / CAM in a column beside the brake on a
@@ -409,7 +415,7 @@ export function showControls(back) {
     const menus = ctlTab === "pad" ? `<p class="ctl-menus">Menus: ${glyph("confirm", "gamepad")} pick · ${glyph("back", "gamepad")} back · ${glyph("tabPrev", "gamepad")} ${glyph("tabNext", "gamepad")} tabs</p>` : "";
     const go = d => { const k = CTL_TABS.findIndex(t => t[0] === ctlTab); ctlTab = CTL_TABS[(k + d + CTL_TABS.length) % CTL_TABS.length][0]; A.sfxMove(); showControls(back); };
     const card = H.showScreen(`<h2>${icon("pad")} Controls</h2>${tabs}<div class="ctl-body">${body}</div>${menus}`,
-        [{ label: `Got it ${glyph("confirm")}`, action: () => { ctlTab = null; back(); } }], { onBack: () => { ctlTab = null; back(); }, onTab: go, wide: true, cls: "controls-card", focus: "ctlTab_" + ctlTab });
+        [{ label: `Got it ${glyph("confirm")}`, action: () => { ctlTab = null; back(); } }], { onBack: () => { ctlTab = null; back(); }, onPause: ctx.paused ? () => { ctlTab = null; resume(); } : null, onTab: go, wide: true, cls: "controls-card", focus: "ctlTab_" + ctlTab });
     card.querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => { if (b.dataset.ct !== ctlTab) { ctlTab = b.dataset.ct; A.sfxMove(); showControls(back); } }));
 }
 css("controls-lp4", `
@@ -448,6 +454,12 @@ const QUALITY = ["auto", "high", "medium", "low"];
 const TV = ["auto", "on", "off"];
 const CHATTER = ["chatty", "normal", "quiet"];
 const cap = s => s[0].toUpperCase() + s.slice(1);
+/** A setting another feature added ("📍 Name <b>ON</b> <small>what it is</small>") laid out like ours: the name and what it is on the left, the value on the right. */
+export function settingRow(label) {
+    const h = String(label), v = /<b[\s>][\s\S]*?<\/b>/.exec(h);
+    if (/^\s*<span>/.test(h)) return h;
+    return v ? `<span>${(h.slice(0, v.index) + h.slice(v.index + v[0].length)).trim()}</span>${v[0]}` : `<span>${h}</span>`;
+}
 export function showSettings(back, focusId = null) {
     const S = save3d.settings;
     // (ci/phoneui: an ON / OFF setting shows a switch — the word stays in the text for screen readers + tests)
@@ -469,10 +481,10 @@ export function showSettings(back, focusId = null) {
         ${row("steer", "🛞 Steering", Math.round(S.steerSens * 100) + "%")}
         ${row("invert", "🔃 Invert look", S.invertLook ? "ON" : "OFF")}
         ${row("lookSens", "🎥 Look speed", Math.round((S.lookSens || 1) * 100) + "%")}
-        ${menuItems("settings").map(i => `<button class="btn alt setting nav" id="set_x_${i.id}">${i.label}</button>`).join("")}
+        ${menuItems("settings").map(i => `<button class="btn alt setting nav" id="set_x_${i.id}">${settingRow(i.label)}</button>`).join("")}
         <button class="btn alt setting nav" id="set_controls"><span>🎮 Button guide</span><b>›</b></button>
     </div>`;
-    const card = H.showScreen(html, [{ label: `Done ${glyph("back")}`, action: () => back() }], { onBack: () => back(), focus: focusId || (H.screenOpen() && H.screenCard().querySelector(".settings") ? H.currentFocus() : 0), wide: true, cls: "settings-card" });
+    const card = H.showScreen(html, [{ label: `Done ${glyph("back")}`, action: () => back() }], { onBack: () => back(), onPause: ctx.paused ? resume : null, focus: focusId || (H.screenOpen() && H.screenCard().querySelector(".settings") ? H.currentFocus() : 0), wide: true, cls: "settings-card" });
     const on = (id, fn) => { const b = card.querySelector("#set_" + id); if (b) b.addEventListener("click", () => { A.sfxSelect(); fn(); saveSoon(); if (ctx.applySettings) ctx.applySettings(); emit("settings", { id }); showSettings(back); }); };
     on("quality", () => { S.quality = QUALITY[(QUALITY.indexOf(S.quality) + 1) % QUALITY.length]; });
     on("tv", () => { S.tv = TV[(TV.indexOf(S.tv) + 1) % TV.length]; });
@@ -502,27 +514,45 @@ export function applyUiSettings() {
 
 // ── pause overlay ────────────────────────────────────────────────────────
 let pauseFocus = null, padLost = false;
+let hers = false, acting = false;      // (paused by pause(), not by a phone / a camera with their own way back · one of its buttons is being pressed)
+const pauseUp = () => H.screenOpen() && !!H.screenCard().querySelector(".pause-menu");
+let under = null;      // (the state whose own card lies under the pause menu: hud.js › stashScreen)
 export function pause() {
     const def = ctx.states[ctx.state];
     if (ctx.paused || !def || !(def.pausable || ctx.pauseHatch)) return;     // (pauseHatch: features/unstuck — a hung scene)
-    ctx.paused = true;
+    ctx.paused = hers = true;
     pauseFocus = null;
     A.sfxHorn(false);
     A.updateEngine(0, 0, 0, 0, false, false);
     A.duckMusic(0.12);
     ui("open");
+    under = null; if (H.screenOpen()) { H.stashScreen(); under = ctx.state; }
     showPauseMenu();
     emit("pause", { paused: true });
 }
+/** The pause is over, whatever is on the screen now (the scene changed under the pause menu / the phone). */
+export function unpause() { if (!ctx.paused) return; ctx.paused = false; under = null; padLost = false; A.duckMusic(0.32); emit("pause", { paused: false }); }
+on("state", ({ to }) => { if (to === "title") unpause(); });
 export function resume() {
     if (!ctx.paused) return;
-    H.hideScreen();
-    ctx.paused = false;
+    if (!(under && under === ctx.state && H.unstashScreen())) H.hideScreen(true);
+    under = null;
+    ctx.paused = hers = false;
     padLost = false;
     ui("close");
     A.duckMusic(0.32);
     emit("pause", { paused: false });
 }
+// ❚❚ pressed while a scene was leaving on its own clock (the salon's, the hospital's fade: 0.4 s): the scene went on under the menu, put "its" card away — hers —
+// and the game stood still for good, no menu, no way back. Her menu stays up over whatever comes; where there is no pausing, or once another card has
+// taken its place and is closed, the game goes on.
+H.gateHide(() => {
+    if (!ctx.paused || !hers || acting) return false;
+    if (pauseUp()) return true;
+    queueMicrotask(() => { if (ctx.paused && hers && !H.screenOpen() && !(ctx.phone && ctx.phone.isOpen) && ctx.state !== "playPhoto") resume(); });
+    return false;
+});
+on("state", ({ to }) => { const d = ctx.states[to]; if (ctx.paused && hers && !(d && d.pausable) && to !== "playPhoto") { if (pauseUp()) H.hideScreen(true); under = null; ctx.paused = hers = false; padLost = false; A.duckMusic(0.32); emit("pause", { paused: false }); } });
 // a controller that drops mid-drive pauses the game (app.js) → say why on the card
 on("pad", ({ connected }) => {
     padLost = !connected;
@@ -538,14 +568,14 @@ export function showPauseMenu() {
         <div class="pm-main">${main.map((i, k) => btn(i, k === 0 ? "" : "alt")).join("")}</div>
         ${tools.length ? `<div class="pm-tools">${tools.map(i => btn(i, "alt sm")).join("")}</div>` : ""}
         ${exit.length ? `<div class="pm-exit">${exit.map(i => btn(i, "ghost sm")).join("")}</div>` : ""}</div>`;
-    const card = H.showScreen(html, [], { onBack: resume, focus: pauseFocus || 0, cls: "pause-card" });
+    const card = H.showScreen(html, [], { onBack: resume, onPause: resume, focus: pauseFocus || 0, cls: "pause-card" });          // (☰ again = go on. It used to press whatever was highlighted, "Title screen" too)
     const byId = new Map(items.map(i => [i.id, i]));
     card.querySelectorAll("[data-pi]").forEach(b => b.addEventListener("click", () => {
         const it = byId.get(b.dataset.pi);
         if (!it) return;
         A.sfxSelect();
         pauseFocus = it.id;
-        try { it.action(b); } catch (e) { console.error(`[pause] ${it.id}`, e); }
+        acting = true; try { it.action(b); } catch (e) { console.error(`[pause] ${it.id}`, e); } finally { acting = false; }
     }));
     return card;
 }

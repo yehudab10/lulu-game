@@ -361,14 +361,14 @@ async function interview(rt, who, o, co) {
 function rCanJoin() {
     const s = CS(), held = Object.keys(s.roles);
     const p = s.past.corp;
-    if (p && p.firedAt && now() - p.firedAt < 7 * 86400000) return "You were let go. Mr. Gelt remembers. Mr. Gelt forgets in a week. Try then.";
+    if (p && p.firedAt && Math.abs(now() - p.firedAt) < 7 * 86400000) return "You were let go. Mr. Gelt remembers. Mr. Gelt forgets in a week. Try then.";
     if (held.length >= 3) return "Three jobs already? When do you sleep? Drop one and come back.";
     return "";
 }
 async function myJob(rt, who, o, co) {
     const rec = CS().roles.corp, sh = CS().shift, nx = RANKS[rec.rank];
     if (sh && sh.role === "corp") return true;
-    const status = `${rankName("corp", rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${rankName("corp", rec, rec.rank + 1)}.` : "Top of the ladder. The chair spins."} Shifts left today: ${left("corp")}.`;
+    const status = `${rankName("corp", rec)}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more ${+(Math.max(0, nx.sp - rec.sp)) === 1 ? "point" : "points"} to ${rankName("corp", rec, rec.rank + 1)}.` : "Top of the ladder. The chair spins."} Shifts left today: ${left("corp")}.`;
     const i = CF.force.my != null ? CF.force.my : await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
     if (CF.force.my != null) CF.force.my = null;
     if (i === 0) {
@@ -396,9 +396,9 @@ async function lookBoard(rt) {
 // rule 14: the file on the boss's desk is hers to read — and the boss, if he's in, has a view on that
 async function readFile(rt) {
     const co = CUR.co, row = COMPANIES[co], b = books(co), bossIn = !!inNow(co, "boss");
-    const lines = [`📁 "${row.short.toUpperCase()} — PRIVATE." Income ${b.income.toLocaleString()} a day, costs ${b.costs.toLocaleString()}. Reputation ${b.rep}. A sticky note: "Ask about the printer. AGAIN."`];
+    const lines = [`📁 "${row.short.toUpperCase()} — PRIVATE." Income ${b.income.toLocaleString("en-US")} a day, costs ${b.costs.toLocaleString("en-US")}. Reputation ${b.rep}. A sticky note: "Ask about the printer. AGAIN."`];
     if (!isStaff()) lines.push(`Another sticky note: "Front desk — hire someone who can find 22-B."`);
-    await rt.say("📁 The file", lines.join(" "), {});
+    await rt.say("📁 The file", lines.join(" "), { emoji: "📁" });
     emit("corp:file", { co, seen: bossIn });
     log("file", { co, bossIn });
     if (bossIn && !rt.disposed) {

@@ -401,6 +401,14 @@ function closeTab(id) { const here = NAV.page === "make" && NAV.id === id; OPEN 
 // ── the Workshop (stage 2): her own apps ──
 const HANDS = { S, ID, REG, RUN, NAV, SDK, tier, entry, ensure, startApp, stopApp, drawApp, show, goHome, forget, ungrant, api: () => API, toast: t => { if (API && t) API.toast(t); }, moved, /** null on the phone, else how wide the computer's window is */ desk: () => (SEAT ? { both: SEAT.both() } : null), away: () => moved() && !seated(), way: () => ctx.computer.go(), wayRow, room: () => safe(() => ctx.computer.room(), 0) | 0, opened: id => opened(id), onScreen, live, loaned: () => !seated() && loan(), lent: loan, drop, typing, tick() { clearInterval(RUN.timer); RUN.timer = setInterval(beat, TUNE.tickMs); }, toLine(d, ln) { WS.atLine(d, ln); API.refresh({ top: true }); } };
 const WS = HANDS.WS = workshop(HANDS);
+// (📲 "Everything moves with a save code": the apps she made and what her apps remember (her Notes!) live beside the save, so they get their own section in
+//  the code. What came from there wins, app by app; what only this phone had stays; the last ones used go along, DATA_ALONG characters at most)
+const DATA_ALONG = 60000;
+try {
+    ctx.player.backup.add("apps", () => { const d = data(), o = {}; let n = 0; for (const id of Object.keys(d).reverse()) { n += JSON.stringify(d[id]).length; if (n > DATA_ALONG) break; o[id] = d[id]; } return Object.assign(WS.pack(), { data: o }); },
+        v => { const moved = WS.merge(v), d = data(); for (const [a, b] of Object.entries(moved)) if (d[a]) { d[b] = d[a]; delete d[a]; }
+            for (const [id, x] of Object.entries((v && v.data) || {})) if (/^[a-z0-9_.-]{1,40}$/i.test(id) && id !== "__proto__" && x && typeof x === "object" && !Array.isArray(x) && JSON.stringify(x).length <= LIMITS.store * 2) { delete d[id]; d[id] = x; } writeNow(); });
+} catch (e) { console.warn("[apps] backup", e); }
 // ── the Grove + Review (stage 3) ──
 NET_GATE.loaned = () => !seated() && loan();
 const GR = HANDS.grove = grove(HANDS), RV = HANDS.review = reviewer(HANDS);

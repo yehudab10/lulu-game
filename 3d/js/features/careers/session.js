@@ -12,7 +12,7 @@
 // session on her fieldwork chart (rules.js › n.btSessions — the BCBA path counts them).
 // A shift = one session (`indoor`): engine.js › INDOOR.bt. The game's own people only: nothing here touches another player.
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { ui } from "../../core/uisfx.js";
 import BT from "./roles/bt.js";
 import * as R from "./rules.js";
@@ -52,7 +52,7 @@ Object.assign(SHOTS, {
     bench: () => (up() ? [[3.5, 1.45, -2.75], [5.25, 0.85, -3.0], 54] : [[3.6, 1.15, -2.9], [5.3, 0.82, -3.02], 46]),
     // the debrief: she stands beside Mrs. Adler's small chair, both three-quarters to the lens
     // (ci/polish4: upright a little wider and aimed higher — her head sat under the coin chip)
-    debrief: () => (up() ? [[4.1, 1.55, -2.2], [4.3, 1.1, -4.9], 64] : [[4.05, 1.35, -2.5], [4.3, 1.05, -4.9], 50]),
+    debrief: () => (up() ? [[3.95, 1.55, -2.0], [4.08, 1.1, -4.9], 74] : [[3.9, 1.35, -2.4], [4.1, 1.05, -4.9], 50]),
     // the "no": her on the rug and the child on the trampoline in one picture
     noShot: () => (up() ? [[2.8, 2.6, -0.5], [2.8, 0.5, -4.4], 76] : [[3.1, 1.6, -2.15], [2.8, 0.1, -4.5], 62]),
     // the goodbye at the Lab's gate, from the side: the child waving, the parent's hand, her face
@@ -173,7 +173,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         walk(rt, sib, [[2.9, -2.0], [4.6, -2.15], [AT.sibling.x, AT.sibling.z]], 1.45, { x: RUG_KID.x, z: RUG_KID.z });
         await walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [RUG_KID.x, RUG_KID.z]], 2.4, { x: RUG_KID.x, z: RUG_KID.z + 3 });
         if (rt.disposed) return;
-        kid.p.obj.position.y = -0.36; kid.pose = { sit: true };                 // (down on the rug, at the game)
+        kid.p.obj.position.y = -0.12; kid.pose = { sit: true };                 // (down on the rug, at the game)
         SE.beat = "hello";
         await say(`${call.emoji} ${NAME}, ${call.age}`, call.hello, { emoji: call.emoji, color: r.color });
         if (rt.disposed) return;
@@ -253,7 +253,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         // back to the rug, by their own choice; the rest of the asks she'll have to count happen here
         cur.bounce = false; kid.pose = {}; kid.p.obj.position.set(AT.tramp.x + 0.75, 0, AT.tramp.z + 0.5);
         shot(rt, "lab");
-        walk(rt, kid, [[RUG_KID.x, RUG_KID.z]], 1.9, { x: RUG_KID.x, z: RUG_KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
+        walk(rt, kid, [[RUG_KID.x, RUG_KID.z]], 1.9, { x: RUG_KID.x, z: RUG_KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.12; kid.pose = { sit: true }; });
         rt.faceTo = null;
         if (!SE.force.fast) await rt.walkTo(HER.x, HER.z, 4);
         me.obj.position.set(HER.x, 0, HER.z); rt.data.luluY = -0.38; rt.faceTo = { x: 3.05, z: -2.3 }; rt.luluPose = { sit: true }; cur.onRug = true;
@@ -296,7 +296,7 @@ INDOOR[ID] = async function session(rt, r, o) {
         walk(rt, parent, [[4.9, -2.2], [3.45, -2.1]], 1.7, { x: 3.1, z: -3.4 });
         walk(rt, sib, [[4.6, -2.15], [3.9, -1.75]], 1.7, { x: 3.1, z: -3.4 });
         walk(rt, kid, [[2.9, -3.0], [2.9, -2.3]], 2.0, { x: 3.1, z: -3.4 });
-        if (!SE.force.fast) await rt.walkTo(3.1, -3.35, 4);
+        if (!SE.force.fast) await rt.walkTo(3.35, -2.85, 4);          // (beside the toys on the rug: she stood on the train)
         rt.faceTo = { x: 2.95, z: -2.2 };
         shot(rt, "bye");
         await wait(rt, 0.5);
@@ -311,8 +311,8 @@ INDOOR[ID] = async function session(rt, r, o) {
         SE.last = { child: call.id, qs: qs.slice(), q, stars }; SE.stats.sessions++;
         pushResult(q);
         rt.faceTo = null;
-        if (!SE.force.fast) await rt.walkTo(3.85, -4.85, 3);
-        rt.faceTo = { x: 4.45, z: -3.0 };
+        if (!SE.force.fast) await rt.walkTo(3.4, -4.75, 3);          // (beside the very small chair, not in it)
+        rt.faceTo = { x: 4.2, z: -3.0 };
         shot(rt, "debrief"); act(adler, q === "bad" ? "shrug" : "clap");
         await say("Mrs. Adler", L.super[q].replace(/\{name\}/g, NAME), AD);
         await say("Mrs. Adler", L.fieldwork(s.n.btSessions), AD, 1.8);
@@ -431,3 +431,5 @@ const O2 = (n, q) => ({ t: `✏️ ${n}`, q });
 HOOKS.tick.push((rt, dt) => tickLab(rt, dt));
 
 export const sessionDebug = { SE, sessionQ, tickLab, CLIP };
+// (she was taken out in the middle of it: the clipboard comes off the screen, and the next session can begin)
+on("interior:leave", () => { if (!SE.on) return; SE.on = false; SE.beat = ""; SE.cur = null; clip(null); });

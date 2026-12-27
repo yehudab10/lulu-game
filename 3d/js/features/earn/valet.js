@@ -5,6 +5,7 @@
 // the podium for the next one. VALET.perNight a real day. Her own car stays where she left it (features/cars).
 // Shown to others: the guest's car waiting at the kerb while she drives up isn't (she's on foot — d.ec is sent only from a
 // car); the car she's parking is HER ride on everyone's screen already.
+import { seeThrough } from "../../core/seethrough.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
@@ -14,6 +15,7 @@ import { beacon, hideBeacon } from "../openworld/marks.js";
 import { kerbAt } from "../places/out.js";
 import { VALET } from "./data.js";
 import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, payJob } from "./common.js";
+import { solidProps, along } from "../town/props.js";
 
 const PAINT = ["#37474F", "#ECEFF1", "#1A237E", "#4A148C", "#B71C1C", "#212121", "#C0A060"];
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -28,7 +30,7 @@ const podiumAt = () => { const sp = hallSpot(); return sp && sp.ux != null ? { x
 // ── the podium (a small stand + a VALET sign, both ways along the pavement) — only on the wedding evenings ──
 function podiumMesh() {
     const g = new THREE.Group(); g.name = "EarnValetPodium";
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.1, 0.45), new THREE.MeshStandardMaterial({ color: "#1B1B1B", roughness: 0.6 }));
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.1, 0.45), seeThrough(new THREE.MeshStandardMaterial({ color: "#1B1B1B", roughness: 0.6 }), { all: true }));      // (cut away between the lens and her: on a phone held upright she was a black box)
     stand.position.y = 0.55; g.add(stand);
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96;
     const x = cv.getContext("2d");
@@ -39,13 +41,15 @@ function podiumMesh() {
     for (const ry of [0, Math.PI]) { const s = new THREE.Mesh(geo, m); s.position.set(0, 1.45, ry ? -0.02 : 0.02); s.rotation.y = ry; g.add(s); }
     return g;
 }
+const solid = solidProps();      // (she stood in the middle of it, the sign through her head)
 function podiumTick() {
     const want = open() ? podiumAt() : null;
-    if (!want) { if (VA.podium) VA.podium.removeFromParent(); return; }
+    if (!want) { solid.clear(); if (VA.podium) VA.podium.removeFromParent(); return; }
     if (!VA.podium) VA.podium = podiumMesh();
     VA.podium.position.set(want.x, 0, want.z);
     VA.podium.rotation.y = Math.atan2(want.sp.ux, want.sp.uz);
     if (!VA.podium.parent && ctx.scene) ctx.scene.add(VA.podium);
+    { const r = VA.podium.rotation.y; solid.set(`${want.x.toFixed(1)}:${want.z.toFixed(1)}`, along(want.x, want.z, Math.cos(r), -Math.sin(r), 0.8, 0.26)); }
 }
 const near = (p, r) => { const f = onFoot() ? ctx.foot.pos : null; return f && p && Math.hypot(p.x - f.x, p.z - f.z) < r; };
 const podiumSpot = {

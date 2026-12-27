@@ -52,7 +52,7 @@ css("foot-wedding", `
 @keyframes wedBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
 @keyframes wedPop { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 body.tv #footWed .ttl { font-size: 32px; } body.tv #footWed .prm { font-size: 36px; } body.tv #footWed .mazel { font-size: 110px; }
-@media (max-width: 600px) { #footWed .ttl { font-size: 16px; } #footWed .prm { font-size: 19px; white-space: normal; width: 92vw; } #footWed .mazel { font-size: 44px; } }
+@media (max-width: 600px) { #footWed .ttl { font-size: 16px; max-width: calc(100vw - 136px - 2 * env(safe-area-inset-right, 0px)); white-space: normal; text-align: center; text-wrap: balance; box-sizing: border-box; padding: 5px 12px; } #footWed .ttl small { margin-left: 4px; } #footWed .prm { font-size: 19px; white-space: normal; width: 92vw; } #footWed .mazel { font-size: 44px; } }
 `);
 const ui = document.createElement("div");
 ui.id = "footWed";
@@ -204,6 +204,8 @@ function build(opts) {
         bulbs.setMatrixAt(i, m4);
     }
     set.add(bulbs);
+    const wireMat = set.own(new THREE.MeshBasicMaterial({ color: "#5D4037" }));      // (the wires they hang on)
+    for (const x of [-2.5, 0, 2.5]) set.add(new THREE.Mesh(set.own(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 1, 2, 3, 4, 5, 6].map(k => new THREE.Vector3(x, 3.45 - Math.sin(k / 6 * Math.PI) * 0.35, 8 - k / 6 * 13.3))), 24, 0.009, 3)), wireMat));
 
     // the chuppah + flower stands down the aisle
     const ch = models.foot_chuppah.clone(true);
@@ -295,6 +297,7 @@ function setPrompt(main, sub, bob = true) {
     if (W.prm !== html) { W.prm = html; $(".prm").innerHTML = html; $(".prm").classList.toggle("bob", bob); }
 }
 
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("footWedding"); });       // (the ballroom is on a town street: she came out of the wedding on the highway)
 registerState("footWedding", {
     hud: false, touch: false, pausable: true, world: false, driving: false,
     enter(opts = {}) {
@@ -427,7 +430,6 @@ function stomp() {
     const hideAt = ctx.time + 2.4;
     const hide = () => { if (!W) return; if (ctx.time >= hideAt) mz.style.display = "none"; else setTimeout(hide, 50); };
     setTimeout(hide, 50);
-    bubble(W.bride.obj, "MAZEL TOV!!!", 2.4, { cls: "big" });
     for (const gu of W.guests) gu.cheerT = 2.2 + Math.random();
 }
 
@@ -596,10 +598,10 @@ function updateCamera(dt) {
         if (k >= 1) _from.set(1.6, 1.9, Math.max(CENTER.z + 1.5, b.z - 4.4));
         _look.set(0, 1.25, b.z);
     } else if (W.phase === 1 && !W.stomped && W.circles >= 7) {
-        _from.set(2.3, 1.05, CENTER.z + 1.6);
-        _look.set(0.45, 0.45, W.glass.position.z);
+        _from.set(0.35, 1.7, CENTER.z + 3.4);
+        _look.set(0.25, 1.0, W.glass.position.z);
     } else if (W.phase === 1) {
-        _from.set(3.4, 2.5, CENTER.z + 3.4);
+        _from.set(0.75, 2.3, CENTER.z + 4.3);          // (from the aisle, between the poles: from the corner one stood right in front of the two of them)
         _look.set(0, 1.15, CENTER.z - 0.2);
     } else if (W.phase === 2 && W.tossed) {
         const lp = W.lulu.obj.position;

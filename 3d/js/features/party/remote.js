@@ -117,9 +117,9 @@ function roundRect(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRe
 export class NameTag extends Label {
     constructor() { super(512, 112, 2.7); }
     set(name, color, o) {
-        const host = !!(o && o.host), ready = !!(o && o.ready), status = (o && o.status) || "", me = !!(o && o.me);
-        if (this.key && this.n === name && this.col === color && this.h === host && this.r === ready && this.st === status && this.me === me) return;
-        this.key = true; this.n = name; this.col = color; this.h = host; this.r = ready; this.st = status; this.me = me;
+        const host = !!(o && o.host), ready = !!(o && o.ready), status = (o && o.status) || "", me = !!(o && o.me), talk = !!(o && o.talk);
+        if (this.key && this.tk === talk && this.n === name && this.col === color && this.h === host && this.r === ready && this.st === status && this.me === me) return;
+        this.key = true; this.n = name; this.col = color; this.h = host; this.r = ready; this.st = status; this.me = me; this.tk = talk;
         const g = this.c.getContext("2d");
         g.clearRect(0, 0, 512, 112);
         // (🏅 features/accounts/badges.js: "Shloims 🧪 QA" → the name, then a small coloured pill)
@@ -137,8 +137,12 @@ export class NameTag extends Label {
         g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = 4; g.stroke();
         g.fillStyle = color; g.beginPath(); g.arc(x + 40, 53, 17, 0, Math.PI * 2); g.fill();
         g.strokeStyle = "#fff"; g.lineWidth = 4; g.stroke();
+        if (talk) {          // (🎙️ features/voice: she's talking — a green edge, and her dot sends out waves)
+            g.strokeStyle = "#5BE584"; g.lineWidth = 7; roundRect(g, x, 12, tw, 82, 41); g.stroke();
+            g.lineCap = "round"; g.lineWidth = 5; for (const r of [27, 37]) { g.beginPath(); g.arc(x + 36, 53, r, -0.75, 0.75); g.stroke(); }
+        }
         g.fillStyle = "#fff"; g.textAlign = "left"; g.textBaseline = "middle";
-        g.fillText(text, x + 66, 55, bw ? nameW : tw - 80);
+        g.fillText(text, x + (talk ? 82 : 66), 55, bw ? nameW - (talk ? 16 : 0) : tw - (talk ? 96 : 80));
         if (badge) {
             const bx = x + 66 + nameW + 10;
             g.fillStyle = badge.bg; roundRect(g, bx, 32, bw, 42, 21); g.fill();
@@ -597,7 +601,9 @@ function step(rc, p, dt, road, cam) {
     if (honk && !rc.honkWas) { rc.pop.show("📣"); rc.v.wave(); rc.honked = true; }
     rc.honkWas = honk;
     // sprites stay readable at a distance — and get out of the way when a car is right by the camera
-    const dist = Math.hypot(tmpP.x - cam.x, tmpP.z - cam.z);
+    // (carried somewhere — the coaster, the wheel —: from where she sits, not from where she got on: her name filled the picture of the one beside her)
+    const seatM = rc.foot && rc.tilted && rc.walker && rc.walker.obj && rc.walker.obj.matrixWorld.elements;
+    const dist = seatM ? Math.hypot(seatM[12] - cam.x, seatM[13] - cam.y, seatM[14] - cam.z) : Math.hypot(tmpP.x - cam.x, tmpP.z - cam.z);
     const kk = Math.max(1, Math.min(4, dist / 14));
     const near = Math.max(0, Math.min(1, (dist - 7) / 8));
     rc.tag.sp.scale.set(rc.tag.base * kk, rc.tag.base * rc.tag.aspect * kk, 1);
@@ -685,14 +691,17 @@ export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
         if (!rc.seated) POSE.seats++;
         rc.seated = true;
     } else if (rc.seated) { rc.seated = false; ob.position.x = 0; ob.position.z = 0; }
+    // (in the sea she's IN it on this screen too — ctx.sinkAt(x, z) → { y, rx } | null: features/telaviv/beach.js; she used to stand on top of the water)
+    let sea = null;
+    if (ctx.sinkAt && a !== 11 && !seat && ob.parent) { const e = ob.parent.matrixWorld.elements; sea = ctx.sinkAt(e[12], e[14]); }
     const ease = k => Math.min(1, dt * k);
     let rx = 0;
     if (a === 1) { rc.rollA = (rc.rollA || 0) + dt * 12.5; rx = rc.rollA; }
-    else { rc.rollA = 0; rx = a === 2 ? -1.05 : a === 4 ? -1.5 : sp > 5.3 ? 0.14 : 0; }
+    else { rc.rollA = 0; rx = a === 2 ? -1.05 : a === 4 ? -1.5 : sea && sea.rx ? sea.rx : sp > 5.3 ? 0.14 : 0; }
     ob.rotation.x = a === 1 ? rx : ob.rotation.x + (rx - ob.rotation.x) * ease(9);
     // her height rides in at ~10 Hz: ease toward it (a jump's arc, up on a bench / a car roof)
     rc.jy = (rc.jy || 0) + ((rc.footY || 0) - (rc.jy || 0)) * ease(14);
-    ob.position.y = (a === 1 ? 0.45 * (1 - Math.cos(rc.rollA)) : 0) + rc.jy;
+    ob.position.y = (a === 1 ? 0.45 * (1 - Math.cos(rc.rollA)) : 0) + rc.jy + (sea ? sea.y : 0) + (rc.deck || 0);          // (rc.deck: she stands on something with wheels — features/telaviv/scooter.js)
     const em = rc.emote && a === 0 ? rc.emote : null;                // an emote (emotes.js) plays over a plain walk
     if (em) {
         w.update(dt, Object.assign({ walk: sp }, em.pose));
@@ -703,7 +712,7 @@ export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
     if (seat && seat.abs && ob.parent) { ob.position.y = _seatV.y; if (seat.q) ob.quaternion.copy(_seatQ.invert().multiply(seat.q)); rc.tilted = true; rc.seatY = ob.position.y - 0.4; } else if (rc.tilted) { rc.tilted = false; rc.seatY = 0; ob.rotation.set(0, 0, 0); }
     // (…and her name over her head there, not over the spot where she got on)
     { const tg = rc.tag && (rc.tag.sp || rc.tag); if (tg && tg.position && tg.parent === ob.parent && (rc.tilted || rc.tagOff)) { rc.tagOff = rc.tilted; tg.position.x = rc.tilted ? ob.position.x : 0; tg.position.z = rc.tilted ? ob.position.z : 0; } }
-    w.update(dt, { walk: a === 0 || a === 3 || (a >= 12 && a < 16) ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3 || !!(seat && seat.cheer), air: a === 10 ? 1 : 0, cuffed: a === 16 });
+    w.update(dt, { walk: !rc.deck && (a === 0 || a === 3 || (a >= 12 && a < 16)) ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3 || !!(seat && seat.cheer), air: a === 10 ? 1 : 0, cuffed: a === 16 });
 }
 
 // a friend's emote (emotes.js reads d.x.e and sets rc.emote = { i, t, dur, pose, hop })

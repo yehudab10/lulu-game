@@ -26,7 +26,7 @@ export const bounty = (convictions = 0) => Math.min(400, Math.round(13 * 4 * (1 
 /** What's still traceable of `onFile` after `days` real days of lying low (HEIST.cold of it a day goes cold: spent, swapped, forgotten). */
 export const traced = (onFile, days) => Math.max(0, Math.round((onFile || 0) * Math.pow(1 - HEIST.cold, Math.max(0, days || 0))));
 /** How hot the banks are: her jobs of the last days (ms timestamps), each fading over CHASE.days / 2 — 0 … 3. */
-export const heatOf = (jobs, now = Date.now()) => Math.min(3, (jobs || []).reduce((a, t) => a + Math.max(0, 1 - Math.max(0, now - t) / 86400000 / (CHASE.days / 2)), 0));
+export const heatOf = (jobs, now = Date.now()) => Math.min(3, (jobs || []).reduce((a, t) => a + Math.max(0, 1 - Math.abs(now - t) / 86400000 / (CHASE.days / 2)), 0));
 /** How often the bank job's getaway ends in a bust for this player: the plan's ★, how she drives and what she did before. */
 export const bustOf = (stars, who = "careless") => (who === "careful" ? Math.max(0.05, CHASE.bust[stars] - CHASE.care) : who === "reckless" ? Math.min(0.9, CHASE.bust[stars] + 0.12) : CHASE.bust[stars]);
 

@@ -32,7 +32,7 @@ css("gallery-hang", `
 #artBar button svg { width: 26px; height: 26px; flex: none; } #artBar button:active { transform: translateY(4px); box-shadow: 0 0 0 #2B1B2E; } #artBar .yes { background: #FF4F9A; color: #fff; } #artBar.bad .yes { background: #CFC6CC; color: #6E6470; }
 #artBar .glyph { font-size: 13px; } body.touch #artBar .glyph { display: none; }
 #artWhy { position: fixed; z-index: 9; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 74px); transform: translateX(-50%); background: rgba(43,27,46,.9); color: #FFF8EE; font: 700 15px var(--font); border-radius: 999px; padding: 7px 16px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; max-width: 94vw; } #artWhy.on { opacity: 1; }
-body.art-placing #touch .stickbase, body.art-placing #tx_intTalk { visibility: hidden; }
+body.art-placing #stickZone, body.art-placing #tx_intTalk { visibility: hidden; }
 body.art-carry #tx_intLeave { display: none !important; }
 .art-pick { text-align: left; } .art-pick h3 { margin: 2px 4px 10px; font: 800 21px var(--font); } .art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; max-height: 52vh; overflow-y: auto; padding: 3px; }
 .art-card { display: flex; flex-direction: column; gap: 6px; align-items: center; background: #fff; border: 3px solid transparent; border-radius: 16px; padding: 8px 8px 10px; font: 700 14px/1.2 var(--font); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.12); text-align: center; } .art-card .pic { width: 100%; height: 96px; display: grid; place-items: center; background: #EFEBE4; border-radius: 10px; overflow: hidden; } .art-card img { max-width: 100%; max-height: 96px; display: block; } .art-card.focus { border-color: var(--pink); transform: translateY(-2px); }
@@ -168,7 +168,7 @@ function enter() {
     const rt = current(); if (!rt || rt.disposed || !artOn()) return; const P = placeOf(rt); HG.rt = rt; HG.place = P; HG.set = HG.crate = HG.carry = HG.movers = null; if (!P) return; draw(); movers(rt);
 }
 export function leave() { if (HG.carry) drop(false); if (HG.set) HG.set.dispose(); if (HG.crate) for (const x of HG.crate.own) x.dispose(); HG.rt = HG.place = HG.set = HG.crate = HG.carry = HG.movers = null; }
-on("interior:enter", () => { try { enter(); } catch (e) { fail("enter", e); } }); on("interior:exit", () => { try { leave(); } catch (e) { fail("exit", e); } });
+on("interior:enter", () => { try { enter(); } catch (e) { fail("enter", e); } }); on("interior:leave", () => { try { leave(); } catch (e) { fail("exit", e); } });
 /** A place's owner says: look again who this room belongs to (she just bought it, a friend's list came). */
 export function again() { try { const rt = HG.rt || current(); if (!rt || rt.disposed || !rt.ready) return; if (HG.carry) drop(false); const p = placeOf(rt), old = HG.place; HG.rt = rt; HG.place = p; if (p && old && old.crateAt) p.crateAt = old.crateAt; draw(); if (!p) { rt.hots = rt.hots.filter(h => !String(h.id).startsWith("art:")); } } catch (e) { fail("again", e); } }
 hook("hud", dt => { const rt = HG.rt; if (!rt || rt.disposed || !HG.place) return; dt = dt || 1 / 60; try { const p = rt.lulu.obj.position; if (HG.set) HG.set.tick(dt, p); if (HG.carry) aim(dt); moversTick(rt, dt); if (HG.crate) HG.crate.o.scale.y = 1; } catch (e) { fail("tick", e); } });

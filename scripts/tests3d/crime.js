@@ -209,6 +209,8 @@ module.exports = {
       if (!await t.until(`${CU}.PARK.shown`, "the double-park prompt", 4000)) console.log("    park why:", await g(`${C}.PARK.why + " speed " + ctx.car.speed.toFixed(2) + " foot " + !!ctx.foot.active + " chase " + ctx.law.chasing + " st " + L3.state + " live " + ctx.crime.active`));
       const pr = await promptText();
       t.check("the prompt offers to double-park", /Double-park/i.test(pr), pr);
+      // (on a phone the prompt said ✋ and there was none in the car)
+      const see = await require("../lib/realtap.js")(t, "tx_dpPark"); t.check("on a phone there is a button for it, and it works", see.on && await t.until(`!!${CU}.PARK.on`, "parked by a finger", 4000), JSON.stringify(see)); await g(`(${C}.parkEnd("reset"), true)`); await t.until(`${CU}.PARK.shown`, "the prompt again", 6000);
       for (let i = 0; i < 6 && !await g(`!!${C}.PARK.on`); i++) { await t.tap(0); await t.frames(3); }
       t.check("✕ → hazards on, 'one second'", await g(`!!${C}.PARK.on`));
       // a town driver comes up behind her and has to wait

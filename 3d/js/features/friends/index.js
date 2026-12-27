@@ -157,7 +157,7 @@ export async function join(fid, onWait) {
 // ── the loop (real time: it's all network) ────────────────────────────────
 setInterval(() => { if (cryptoOk()) HS.tick(); }, 250);
 setInterval(() => { if (!cryptoOk()) return; BL.tickBell(); if (C.mine && Date.now() > C.until) closeCode(); }, 1000);
-on("party:status", e => { if (!(e && e.want)) HS.dropChannel("party"); });
+on("party:status", e => { if (e && e.want !== undefined) HS.dropChannel("party"); });
 // a friend recognised in EVERYONE: knocks carry which ghost each of us is (sealed) → relabel the ghosts
 on("friends:presence", () => { if (ctx.mp && ctx.mp.relabel) ctx.mp.relabel(); });
 // I just came into the EVERYONE room (a new ghost id): tell my friends which one is me (a knock round; ≤ 1 a minute)
@@ -219,7 +219,7 @@ ctx.friends = {
     get live() { return live(); },
     get me() { return ST.me().fid; },
     get list() { return ST.S.list.map(f => ({ f: f.f, n: f.n, label: ST.labelOf(f), sk: f.sk, presence: BL.seen.get(f.f) || null })); },
-    get blocked() { return ST.S.blocked.map(b => ({ f: b.f, n: b.n })); },
+    get blocked() { return ST.S.blocked.map(b => ({ f: b.f, n: b.n, u: b.u || "" })); },
     get join() { return ST.S.join; }, set join(v) { ST.setJoin(v); },
     get hidden() { return ST.S.hidden; }, set hidden(v) { ST.setHidden(v); },
     CAP: ST.CAP,

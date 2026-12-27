@@ -58,11 +58,19 @@ async function body(t, guests) {
   }
   t.check("with friends in 🌍 Free Roam the market is open (listings on both screens)", (await g(`ctx.realestate.listings().length`)) > 0 && (await A.game(`ctx.realestate.listings().length`)) > 0);
 
+  // she is THERE on the friend's screen, before and after she owns a home in this town (her decorations went out under the key that says "I'm riding along":
+  // whoever owned a home in a town was invisible to every friend in it, and nobody could ride with her — till 2026-12-26)
+  const drawn = `!!(ctx.party.remoteCar(${HU}) || {}).shown`;
+  t.check("the guest sees the host in town", await A.until(drawn, "guest sees the host", 30000));
+
   // ── the host buys a home ──
   const id = await g(`ctx.realestate.listings()[0].id`), ID = JSON.stringify(id);
   const ok = await g(`ctx.realestate.debug.buyNow(${ID})`);
   t.check("the host buys a home (cash)", ok && (await g(`ctx.realestate.owns(${ID})`)));
   if (!await A.until(`(() => { const o = ctx.realestate.ownerOf(${ID}); return !!o && !o.me && o.name === "Kugel Kid"; })()`, "guest: it's Kugel Kid's now", 60000)) return;
+  await A.frames(20);
+  t.check("…and the host herself is still there on the guest's screen, now that she owns a home here", await A.game(drawn));
+  t.check("…she doesn't count as somebody's passenger", !(await A.game(`!!(ctx.party.peer(${HU}).x || {}).rd`)));
   t.check("…the guest sees it as the host's: no longer listed", !(await A.game(`ctx.realestate.debug.isListed(${ID})`)));
   t.check("…and can't buy it (the registry says taken)", (await A.game(`ctx.realestate.registry.claim(${ID}, { town: "lakewood", address: "x" }).why`)) === "taken");
   await A.until(`ctx.realestate.debug.W.friends.some(r => r.id === ${ID}) && ctx.realestate.debug.counts().mailboxes >= 1`, "guest: a mailbox in the host's colour at that house", 20000);

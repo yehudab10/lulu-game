@@ -13,8 +13,9 @@ css("stocks-phone", `
 .sk-row .nm { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .sk-row .px { font:700 13px ui-monospace,monospace; }
 .sk-up { color:#2E7D32; } .sk-dn { color:#C62828; }
-.sk-row svg { flex:0 0 54px; }
-.sk-btns { display:flex; gap:6px; margin:4px 0 8px; }
+.sk-row > svg { flex:0 0 54px; }          /* (the chart only: the drawn star in front took its 54 px too, and the names stood in two columns) */
+.sk-row > span:first-child { flex:0 0 22px; text-align:center; }
+.sk-btns { display:flex; gap:6px; margin:9px 0 8px; }
 .sk-btns .btn { flex:1; padding:6px 4px; font-size:12px; }
 .sk-ph .sk-fine { display:block; font-size:11px; opacity:.7; }
 .sk-say { font-style:italic; }

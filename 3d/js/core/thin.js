@@ -5,27 +5,30 @@
 //   are never joined (a hand at the hip stays a hand). Keeps position, normal, color, skinIndex, skinWeight.
 //   Choose `size` = about one dot where it will be seen (a car 60 m off: 0.1; a shadow on MEDIUM's map: 0.05).
 import * as THREE from "three";
+import { Groups } from "./groups.js";
 
 export function thin(g, size, { by = "" } = {}) {
     const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight;
-    const n = P.count, I = g.index, m = I ? I.count : n, spot = new Map(), at = new Int32Array(n), vert = new Map(), to = new Int32Array(n);
+    const n = P.count, I = g.index, m = I ? I.count : n, spot = new Groups(4, n), at = new Int32Array(n), vert = new Groups(5, n), to = new Int32Array(n), L = spot.k, W = vert.k;
     const sum = [], src = [], where = [];      // (a spot's corners added up; a new corner's own first corner; its spot)
     const bone = i => { let b = 0, w = -1; for (let k = 0; k < 4; k++) { const x = SW.getComponent(i, k); if (x > w) { w = x; b = SI.getComponent(i, k); } } return b; };
-    const q = x => Math.round(x * 6);
+    const q = x => Math.round(x * 6), bones = by === "bone" && !!SW;
     for (let i = 0; i < n; i++) {
-        const k = Math.floor(P.getX(i) / size) + "," + Math.floor(P.getY(i) / size) + "," + Math.floor(P.getZ(i) / size) + (by === "bone" && SW ? "," + bone(i) : "");
-        let s = spot.get(k); if (s === undefined) { spot.set(k, s = sum.length); sum.push([0, 0, 0, 0]); }
-        at[i] = s; const a = sum[s]; a[0] += P.getX(i); a[1] += P.getY(i); a[2] += P.getZ(i); a[3]++;
-        const f = N ? [N.getX(i), N.getY(i), N.getZ(i)] : null, big = f ? (Math.abs(f[0]) > Math.abs(f[1]) ? (Math.abs(f[0]) > Math.abs(f[2]) ? 0 : 2) : Math.abs(f[1]) > Math.abs(f[2]) ? 1 : 2) : 0;
-        const v = s + (f ? "|" + big + (f[big] < 0 ? "-" : "+") : "") + (C ? "|" + q(C.getX(i)) + "," + q(C.getY(i)) + "," + q(C.getZ(i)) : "");
-        let w = vert.get(v); if (w === undefined) { vert.set(v, w = src.length); src.push(i); where.push(s); }
+        const px = P.getX(i), py = P.getY(i), pz = P.getZ(i);
+        L[0] = Math.floor(px / size); L[1] = Math.floor(py / size); L[2] = Math.floor(pz / size); L[3] = bones ? bone(i) : 0;
+        const s = spot.id(); if (s === sum.length) sum.push([0, 0, 0, 0]);
+        at[i] = s; const a = sum[s]; a[0] += px; a[1] += py; a[2] += pz; a[3]++;
+        W[0] = s; W[1] = -1;
+        if (N) { const x = N.getX(i), y = N.getY(i), z = N.getZ(i), ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z), big = ax > ay ? (ax > az ? 0 : 2) : ay > az ? 1 : 2; W[1] = big * 2 + ((big === 0 ? x : big === 1 ? y : z) < 0 ? 1 : 0); }
+        if (C) { W[2] = q(C.getX(i)); W[3] = q(C.getY(i)); W[4] = q(C.getZ(i)); }
+        const w = vert.id(); if (w === src.length) { src.push(i); where.push(s); }
         to[i] = w;
     }
-    const out = [], had = new Set();
+    const out = [], had = new Groups(3, Math.ceil(m / 3) || 1), H = had.k;
     for (let t = 0; t < m; t += 3) {
         const a = I ? I.getX(t) : t, b = I ? I.getX(t + 1) : t + 1, c = I ? I.getX(t + 2) : t + 2, x = at[a], y = at[b], z = at[c];
         if (x === y || y === z || x === z) continue;
-        const k = x < y && x < z ? x + "," + y + "," + z : y < z ? y + "," + z + "," + x : z + "," + x + "," + y; if (had.has(k)) continue; had.add(k);      // (the same one twice)
+        if (x < y && x < z) { H[0] = x; H[1] = y; H[2] = z; } else if (y < z) { H[0] = y; H[1] = z; H[2] = x; } else { H[0] = z; H[1] = x; H[2] = y; } const was = had.n; had.id(); if (had.n === was) continue;      // (the same one twice)
         out.push(to[a], to[b], to[c]);
     }
     const V = src.length, r = new THREE.BufferGeometry(), p = new Float32Array(V * 3);

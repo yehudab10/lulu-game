@@ -105,7 +105,7 @@ on("boot", () => { if (ctx.foot && ctx.foot.addSpot) for (const it of LIST.items
 
 // ── 📞 her number: in Contacts once she has texted, while Lulu is in Jerusalem — what's left on the list, and where she lives ──
 export function ruchieSays() {
-    if (shabbosIL()) return RUCHIE_CALL.shabbos;
+    if (shabbosIL()) return ctx.il.restSay(RUCHIE_CALL.shabbos);
     return cur() ? (left().length ? RUCHIE_CALL.left(names(left())) : RUCHIE_CALL.bring) : openNow() ? RUCHIE_CALL.open : RUCHIE_CALL.shut;
 }
 const HER_PIN = "ilhotel:jerusalem:ruchie";

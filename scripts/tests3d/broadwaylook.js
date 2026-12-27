@@ -15,6 +15,16 @@ module.exports = {
     await g(`ctx.broadway.enter()`); if (!await t.until(`__lulu3d.ctx.state === "interior" && __lulu3d.ctx.broadway.debug.B`, "inside", 60000)) return t.check("inside", false, await g(`ctx.broadway.debug.err()`));
     if (process.env.BW_MISHAP) await g(`(ctx.broadway.debug.mishap("${process.env.BW_MISHAP}"), true)`);
     await t.frames(20); if (process.env.BW_LOBBY || (!process.env.BW_AT && !process.env.BW_STRIP)) { const RT = "ctx.broadway.debug.Room.R.rt"; await snap("lobby"); for (const [n, x, z, h] of [["office", 5.2, -15.6, 1.5], ["doors", 2.4, -13.2, 0], ["aisle", 3.45, -8, 0]]) { await g(`(ctx.broadway.ticket("front"), ${RT}.lulu.obj.position.set(${x}, 0, ${z}), ${RT}.lulu.obj.rotation.y = ${h}, ctx.cam.free.yaw = ${h}, true)`); await t.frames(50); await snap(n); } }
+    // the lens among the rows: the chairs in the way go, one by one (all 180 are one mesh: one on the line and the house sat in the air)
+    if (!process.env.BW_AT && !process.env.BW_STRIP) {
+      const R = `ctx.broadway.debug.Room.R.rt`; let some = 0, all = 0;
+      for (let i = 0; i < 10 && !some; i++) {
+        await g(`(ctx.broadway.ticket("front"), ${R}.lulu.obj.position.set(${3.45 - i * 0.5}, 0, ${-7 + i * 0.7}), ctx.cam.free.yaw = ${i * 0.7}, ${R}.updateCamera(0, true), true)`); await t.frames(14);
+        const q = await g(`({ some: [...(${R}.someGone || [])].filter(([o, f]) => o.count > 100 && f.left.size <= 8 && !o.material.transparent && o.visible).length, all: [...(${R}.faded || [])].filter(([o]) => o.isInstancedMesh && o.count > 100).length })`);
+        some += q.some; all += q.all;
+      }
+      t.check("among the seats, only the chairs in the camera's way go; the other 180 stay under the audience", some > 0 && all === 0, JSON.stringify({ some, all }));
+    }
     if (process.env.BW_LOBBY) return;      // (BW_LOBBY=1: only the lobby + the way in)
     await g(`(ctx.broadway.ticket("${SEAT}"), window.__s = 0, ctx.broadway.debug.Room.sit(ctx.broadway.debug.Room.R.rt), true)`); await t.until(`__lulu3d.ctx.broadway.debug.Room.R.rt.data.seatS`, "seated", 20000); await t.frames(60);
     for (const [show, s] of AT) { if (process.env.BW_STRIP) break; await g(`(ctx.broadway.debug.at("${show}", ${s} - 1), true)`); await t.frames(6); for (let k = 5; k >= 0; k--) { await g(`(ctx.broadway.debug.at("${show}", ${s} - ${k} * 0.1), true)`); await t.frames(k ? 5 : 16); } await snap(`${show}-${s}`); }

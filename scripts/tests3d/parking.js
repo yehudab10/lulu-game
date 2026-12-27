@@ -143,7 +143,18 @@ module.exports = {
       t.check("the pause menu offers 'Leave the Parking Challenge'", await t.L(`!!document.querySelector('[data-pi="parkLeave"]')`));
       await t.L(`document.querySelector('[data-pi="parkLeave"]').click()`);
       t.check("…→ plain driving, right where she is", await t.until(`__lulu3d.state === "playing"`, "left via pause", 4000) && await g(`ctx.parking._debug.endStats.why === "quit"`));
-      await t.frames(30);
+      await t.frames(60);
+      t.check("…and it stays left: standing in the START box it isn't started again under her", await g(`ctx.state === "playing" && !ctx.parking.active`));
+
+      // ── not unlocked: "Hold E to unlock" in the START box is his answer, not "get out of the car" (both are a held E) ──
+      await t.L(`import("./js/core/save.js").then(m => { m.shared.update(x => { x.parkingUnlocked = false; }); m.wallet.add(1500); return true; })`);
+      await toBox(); await t.until(`__lulu3d.ctx.parking.asking`, "the attendant asks", 15000);
+      await t.page.keyboard.down("KeyE"); await t.frames(45);
+      const uE = await g(`({ st: ctx.state, foot: !!(ctx.foot && ctx.foot.active) })`);
+      await t.page.keyboard.up("KeyE"); await t.frames(4);
+      t.check("a held E in the START box unlocks the challenge and she stays in the car", uE.st === "parking" && !uE.foot && await t.L(`import("./js/core/save.js").then(m => m.shared.get().parkingUnlocked === true)`), JSON.stringify(uE));
+      await g(`(ctx.parking.quit(), true)`); await t.frames(10);
+      await place(16.5, 12, Math.PI / 2, 2); await t.frames(6);          // (out of the box: only then may it start again)
     }
 
     if (PARTS.includes("layouts")) {

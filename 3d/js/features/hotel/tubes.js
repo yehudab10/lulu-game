@@ -211,7 +211,7 @@ export function enterTube(rt, id, { at = "start", cut = true } = {}) {
         D.inRoom = false; D.atPool = false; D.inTube = id;
         if (!D.tubeCam) { D.tubeCam = rt.def.cam; rt.def.cam = Object.assign({}, rt.def.cam || {}, { roomy: false, dist: 3.6, height: 1.1 }); }
         for (const k in D.tubes) D.tubes[k].visible = k === id;
-        D.tubeT = 0; D.stepAt = { x, z };
+        D.tubeT = 0;
         if (id === "rooms" && D.wingSigns) D.wingSigns.redraw(0);
         rt.updateCamera(0, true);
     };
@@ -223,7 +223,7 @@ export function enterTube(rt, id, { at = "start", cut = true } = {}) {
     return true;
 }
 /** Out of the tube's lobby end: onto the balcony by its mouth. */
-export function leaveTube(rt) {
+export function leaveTube(rt) { rt.data.floor = null;
     const D = rt.data, id = D.inTube, t = T[id];
     if (!t || rt.disposed) return false;
     const swap = () => {
@@ -273,7 +273,7 @@ export function tubeTick(rt, dt) {
         return;
     }
     if (D.inRoom || D.atPool) return;
-    D.tubeT = (D.tubeT || 0) + dt;
+    D.tubeT = (D.tubeT || 0) + dt; rt.data.floor = "carpet";
     // (the lens level with her, never pitched down from above: a pitched orbit's ray met the low oval roof, the rig pulled
     //  in + rose over her head and looked straight down — level, it looks along the tube past her shoulder)
     //  (a hair below level: the rig eases the pitch back up a little each frame, and the engine reads the def's ceiling as
@@ -289,14 +289,11 @@ export function tubeTick(rt, dt) {
         d = Math.atan2(Math.sin(d), Math.cos(d));
         F.yaw += d * Math.min(1, dt * 2);
     }
-    // her steps on the carpet: soft
-    const sp = D.stepAt || (D.stepAt = { x: o.x, z: o.z });
-    if (Math.hypot(o.x - sp.x, o.z - sp.z) > 0.62) { sp.x = o.x; sp.z = o.z; tone(120 + Math.random() * 30, 0.05, "sine", 0.02, 80); }
     // the ends (a second in: no bounce back out)
     if (D.tubeT > 1.0 && !rt.busy) {
         if (o.z > t.z1 - TUBE.out) return void leaveTube(rt);
         if (id === "terminal" && o.z < t.z0 + 0.9) {
-            D.tubeT = -5;
+            D.tubeT = -5; rt.data.floor = null;
             if (ctx.hotel && ctx.hotel.toTerminal) ctx.hotel.toTerminal(rt);
             return;
         }

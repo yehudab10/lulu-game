@@ -230,7 +230,8 @@ module.exports = {
       const cardFit = `(() => { const c = document.querySelector(".shops-card"); if (!c || c.offsetParent === null) return { open: false }; const bad = [];
         for (const o of c.querySelectorAll(".dp-opt")) { const r = o.getBoundingClientRect(), i = o.querySelector("i"), b = o.querySelector("b"); if (!i || !b) continue;
           const ir = (i.querySelector("svg") || i).getBoundingClientRect(), br = b.getBoundingClientRect();   // (the drawn phone itself: it can spill out of its <i>)
-          if (ir.bottom > br.top + 1 || ir.top < r.top - 1 || br.bottom > r.bottom + 1 || ir.left < r.left - 1 || ir.right > r.right + 1) bad.push(o.dataset.opt); }
+          if (ir.bottom > br.top + 1 || ir.top < r.top - 1 || br.bottom > r.bottom + 1 || ir.left < r.left - 1 || ir.right > r.right + 1) bad.push(o.dataset.opt);
+          const em = o.querySelector("em"), e = em && em.getBoundingClientRect(); if (e && e.width && (e.left < r.left - 1 || e.right > r.right + 1 || e.bottom > r.bottom + 1)) bad.push(o.dataset.opt + " price"); }
         const cr = c.getBoundingClientRect(); return { open: true, bad, n: c.querySelectorAll(".dp-opt").length, onScreen: cr.top >= -1 && cr.bottom <= innerHeight + 1 }; })()`;
       const closeIt = () => t.L(`import("./js/features/shops/card.js").then(m => (m.closeCard(), true))`);
       for (const [vn, vp] of [["upright", UP], ["sideways", SIDE]]) {

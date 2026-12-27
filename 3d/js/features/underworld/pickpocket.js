@@ -15,6 +15,7 @@
 // back to her), 📣 STOP THIEF (a grown-up near him sticks a foot out), the prop once she's close, or the chase (fastest).
 // Keys / pad: the roll button, ✋, the item button; 1–4 on keys. Coins only ever come BACK (no new reward but the old 4
 // for her own tackle).
+import { friendly } from "../life/steps.js";
 import { ctx } from "../../core/ctx.js";
 import { PICK, COMM, TUNE, SPAWN } from "./data.js";
 import { UW, SAVE, dirty, rand, pick, fill, need, models, person, lulu, bubble, toast, banner, log, stat, takeCoins, refund, coins, drop, later } from "./common.js";
@@ -226,9 +227,7 @@ function her() { return ctx.foot && ctx.foot.debug && ctx.foot.debug.F && ctx.fo
 function tellTick(E, dt, dist) {
     E.eyeT = (E.eyeT || 0) - dt;
     if (E.eyeT <= 0) { E.eyeT = 2.2; bubble(PICK.eyes, E.p.obj, { own: true, cls: "kid", y: 2.05, dur: 2.1 }); }
-    // his footsteps (soft, quick — the sound is a bonus; everything else reads with it off)
-    E.stepT = (E.stepT || 0) - dt;
-    if (E.stepT <= 0 && dist < 9) { E.stepT = 0.42; try { tone(150, 0.045, "triangle", 0.045, 95); } catch (e) { /* no audio */ } }
+    friendly(E.p);          // (his footsteps: his own feet's, and hers aren't the only ones she hears — features/life/steps.js)
     if (E.told) return;
     E.told = true;
     // a grown-up nearby warns her — or she notices herself

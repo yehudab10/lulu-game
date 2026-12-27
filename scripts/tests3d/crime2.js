@@ -106,6 +106,11 @@ module.exports = {
       const sh = await coins() - c2;
       t.check(`a shift of marks pays the cut (+${sh}, ≤ 54)`, sh > 0 && sh <= 54, JSON.stringify((await g(`${C}.log.filter(e => e.ev === "monte").slice(-3)`))));
       t.check("Yanky remembers a partner", await g(`${C}.SAVE.mem.yanky.mood === "partner"`));
+      // she calls 911 and is gone before the cop gets there (the title, a drive home): next time she's in town he can be reported
+      // again (the press did nothing for the rest of the day, and no cop made him fold any more)
+      await press(`ctx.dialogOpen`); await answer(/Report/, `${O}.MONTE.reported`, 200);
+      await g(`(${C}.rebuild(), true)`); await t.until(`${OU}.MONTE.yanky && ${OU}.MONTE.yanky.p`, "back in town", 6000); await t.frames(4);
+      t.check("a report she walked away from isn't held against the next one", await g(`${O}.MONTE.state === "open" && !${O}.MONTE.reported`), JSON.stringify(await g(`[${O}.MONTE.state, ${O}.MONTE.reported]`)));
       // report: 911 → a beat cop → nabbed → paid once
       const c3 = await coins();
       await press(`ctx.dialogOpen`); await answer(/Report/, `${C}.log.some(e => e.ev === "monte" && e.phase === "reported")`, 400);
@@ -178,6 +183,7 @@ module.exports = {
       t.check("✋ RETURN at the family's door", await press(`${O}.PORCH.E && ${O}.PORCH.E.phase === "done"`));
       t.check(`the family's thanks: +38 (${c0} → ${await coins()})`, (await coins()) - c0 === 38);
       t.check("…and the household hears who brought it back (crime:porch → features/homes)", (await t.L(`window.__porch.some(e => e.phase === "back")`)));
+      t.check("…and the one she knocked over gets up and goes, box or no box (he lay there for good)", await t.until(`!${OU}.PORCH.E || !${OU}.PORCH.E.p`, "he's off", 9000));
       await g(`${O}.dropPorch()`);
       // 📞 Shomrim
       await stand(22);
@@ -187,6 +193,7 @@ module.exports = {
       await g(`${O}.porchShomrim()`);
       t.check("📞 a Shomer runs him down and brings it back", await t.until(`${OU}.PORCH.E && ${OU}.PORCH.E.phase === "done"`, "the Shomer", 30000));
       t.check(`…a little thank-you (+${(await coins()) - c1})`, (await coins()) - c1 === 18);
+      t.check("…he's led away, nobody stands there frozen", await t.until(`!${OU}.PORCH.E || !${OU}.PORCH.E.p`, "led away", 9000));
       await g(`${O}.dropPorch()`);
       // let him go
       await stand(22);

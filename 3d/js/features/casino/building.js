@@ -9,12 +9,14 @@
 //     is built;
 //   • with the 18+ switch off: a "CLOSED FOR RENOVATIONS" banner across the doors + a barrier (index.js says when).
 import * as THREE from "three";
+import { readBoth } from "../../core/twoway.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
 import { SITE, NAME, TAG } from "./data.js";
 import { drawSymbol } from "./art.js";
 import { spawnPerson } from "../../core/people.js";
 import { models } from "../../models.js";
+import { seeThrough } from "../../core/seethrough.js";
 
 const B = { valet: null, group: null, closed: null, cols: [], chunk: null, at: null, door: null, mats: [], bulbs: null, chase: -1 };
 const W = SITE.w, D = SITE.d, HH = SITE.h;
@@ -95,6 +97,9 @@ function build() {
     for (const { color, o, list } of groups.values()) {
         const merged = mergeGeometries(list, false); for (const x of list) x.dispose();
         const m = o.e ? new THREE.MeshBasicMaterial({ color, toneMapped: false }) : new THREE.MeshStandardMaterial({ color, roughness: color === "#E0B23A" ? 0.35 : 0.8, metalness: color === "#E0B23A" ? 0.6 : 0.05 });
+        // (coming out of the door the lens can stand right behind a palm: its trunk was the whole picture until she moved. The palms open along the
+        //  line of sight, like the pillars; the pylon and the poles only right at the lens)
+        if (/8D6E63|2E7D32/i.test(color)) seeThrough(m, { all: true }); else if (color === RED || color === TRIM) seeThrough(m, { near: true });
         B.mats.push(m);
         const mesh = new THREE.Mesh(merged, m); mesh.name = "casino_" + color; mesh.castShadow = !o.e && color === "#3A1F5C"; mesh.receiveShadow = !o.e;
         g.add(mesh);
@@ -111,7 +116,9 @@ function build() {
         const b = new THREE.Mesh(rim, mats[1]); b.position.set(0, 5.05, cz);
         const c = new THREE.Mesh(under, mats[2]); c.position.set(0, 4.48, cz);
         g.add(a, b, c);
-        for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 4.5, 12), mats[1]); p.position.set(sx * 6.2, 2.25, cz + R * 0.55); g.add(p); }
+        // (a pillar is as wide as she is: between the lens and her at the door it hid all of her on a phone. It opens along the line of sight, like a lamp post)
+        const gold = seeThrough(new THREE.MeshStandardMaterial({ color: "#E0B23A", roughness: 0.35, metalness: 0.6 }), { all: true }); B.mats.push(gold);
+        for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 4.5, 12), gold); p.name = "casinoPillar"; p.position.set(sx * 6.2, 2.25, cz + R * 0.55); g.add(p); }
     }
     // the big sign across the front, over the canopy
     const st = signTex(1024, 192, (c, w, h) => {
@@ -136,7 +143,7 @@ function build() {
     const pm = new THREE.MeshBasicMaterial({ map: pt, toneMapped: false, side: THREE.DoubleSide }); B.mats.push(pm, pt);
     const py = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 4.8), pm); py.position.set(-W / 2 + 1.6, 5.4, zf + 2.32); g.add(py);
     // the roadside sign's face (both sides, the same canvas as the tower's)
-    const rs = new THREE.Mesh(new THREE.PlaneGeometry(POLE.w, POLE.sh), new THREE.MeshBasicMaterial({ map: st, toneMapped: false, side: THREE.DoubleSide }));
+    const rs = new THREE.Mesh(new THREE.PlaneGeometry(POLE.w, POLE.sh), readBoth(new THREE.MeshBasicMaterial({ map: st, toneMapped: false })));
     B.mats.push(rs.material); rs.position.set(POLE.x, POLE.h + POLE.sh / 2 - 0.3, POLE.z + 0.42); rs.name = "CasinoRoadSign"; g.add(rs);
     // THE MARQUEE: bulbs round the canopy's edge + along the tower's top — one instanced mesh, a light that chases
     const bulbs = [];
@@ -152,7 +159,7 @@ function build() {
         c.fillStyle = "#FFEB3B"; c.fillRect(0, 0, w, h);
         c.fillStyle = "#111"; for (let x = -h; x < w; x += 48) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 24, h); c.lineTo(x + 24 + h, 0); c.lineTo(x + h, 0); c.fill(); }
         c.fillStyle = "#FFEB3B"; c.fillRect(20, 26, w - 40, h - 52);
-        c.fillStyle = "#111"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 44px ${FONT}`; c.fillText("CLOSED FOR RENOVATIONS", w / 2, h / 2 + 2);
+        c.fillStyle = "#111"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 44px ${FONT}`; c.fillText("CLOSED FOR RENOVATIONS", w / 2, h / 2 + 2, w - 64);
     });
     const cm = new THREE.MeshBasicMaterial({ map: ct }); B.mats.push(cm, ct);
     const closed = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), cm); closed.position.set(0, 2.2, zf + 1.4); closed.name = "CasinoClosed"; g.add(closed);

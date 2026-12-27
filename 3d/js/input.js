@@ -12,7 +12,7 @@
 //   Start / Options ... pause                   View / Create  car radio (next station)
 //   D-pad ↑ ........... fire (missile)          D-pad ↓ .... item (pepper spray / shield)
 //   A / ✕ on foot ..... interact                Touchpad ... 📱 Lulu's phone (PlayStation)
-//   L3 ................ PlayStation: the story map shortcut · Xbox / Switch (no touchpad): 📱 the phone
+//   L3 ................ PlayStation: the story map shortcut · Xbox / Switch (no touchpad): 📱 the phone · HELD, with a friend in the group: the microphone (keyboard K)
 // ON FOOT (input.foot, set by features/foot) a few buttons change meaning — the car's never do:
 //   B / ○ ............. JUMP (hold = higher)    X / □ ...... roll · slide · vault (features/moves)
 //   Right stick ....... FREE LOOK (it stays)    R3 ......... camera back behind her
@@ -50,6 +50,7 @@ const drag = { id: null, type: "", x: 0, y: 0, dx: 0, dy: 0, moved: 0, t0: 0 };
 const LOOK_PX = { mouse: 0.0058, touch: 0.0095, pen: 0.0075 };      // radians per CSS pixel
 let prevButtons = [];
 let navRepeat = { dir: 0, t: 0 };
+let l3Held = -1;                // L3 held down this long (s; −1: not, or already used)
 
 export const input = {
     // continuous
@@ -72,6 +73,7 @@ export const input = {
     guessed: true,          // nothing has been pressed yet: `device` is a guess, and a controller that's there already wins (core/screens.js › title)
     padConnected: false, padName: "", padKind: "xbox", padIndex: -1,
     onDeviceChange: null,
+    onStickHold: null,     // features/voice, with friends only
     onPadChange: null,
 };
 
@@ -131,9 +133,56 @@ window.addEventListener("keyup", e => {
     const a = keyAction(e);
     if (a) keys.delete(a);
 });
-window.addEventListener("blur", () => keys.clear());
+window.addEventListener("blur", () => { keys.clear(); letGo(); });
+// (an iPhone pushes the whole page up to show a text field over its keyboard, and may leave it there afterwards — every button then sits
+//  above where a finger finds it: no field in use any more = the page goes back to its place. The game itself never scrolls the page)
+const typingNow = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+document.addEventListener("focusout", () => setTimeout(() => {
+    if (typingNow()) return; const b = document.body;
+    if (window.scrollX || window.scrollY || b.scrollTop) { window.scrollTo(0, 0); b.scrollTop = 0; }
+}, 150));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { keys.clear(); letGo(); } });
 
 // ── touch controls ─────────────────────────────────────────────────────
+/** Nothing on the glass is held any more: the stick back in the middle, the pedals and buttons up. (The app put away, the screen locked, a call
+ *  coming in: the finger that lets go is never heard of, and she walked on / the car stayed on the gas.) */
+let stickOff = null;
+function letGo() {
+    if (stickOff) stickOff();
+    touch.gas = touch.brake = touch.boost = touch.honk = false; touch.held.clear();
+    drag.id = null; tapped.clear();
+    for (const b of document.querySelectorAll("#touch .tbtn.down")) b.classList.remove("down");
+}
+/** A SECOND FINGER PRESSES BUTTONS TOO. A browser makes a "click" only of a tap that's alone on the glass: with a thumb on the stick or on
+ *  GAS every button that waits for a click (📱, ❚❚, a chip, "Take exit") did nothing at all. So a short tap that had company is given its click here;
+ *  if the browser sends one of its own after all, that one is dropped. */
+const tapped = new Map();      // (fingers down right now: pointerId → where, when, on what, was it ever not alone)
+const given = { t: -1e9, x: 0, y: 0, own: 0 };
+function bindSecondFinger() {
+    addEventListener("pointerdown", e => {
+        if (e.pointerType !== "touch") return;
+        if (e.isPrimary) tapped.clear();      // (the first finger on the glass: one that's still in the list lost its "up")
+        const q = { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target, both: tapped.size > 0 };
+        for (const o of tapped.values()) o.both = true;
+        tapped.set(e.pointerId, q);
+    }, { capture: true, passive: true });
+    addEventListener("pointercancel", e => tapped.delete(e.pointerId), { capture: true, passive: true });
+    addEventListener("pointerup", e => {
+        const q = tapped.get(e.pointerId); tapped.delete(e.pointerId);
+        if (!q || !q.both || !e.isTrusted || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 14 || performance.now() - q.t > 700) return;
+        const b = q.el && q.el.closest && q.el.closest("button, a, [role=button], .opt, .btn, .nav, .pill"), at = document.elementFromPoint(e.clientX, e.clientY);
+        if (!b || b.disabled || !at || !b.contains(at) || b.closest("#stickZone")) return;
+        // (a moment later: the browser's own click, if it makes one, comes first and is the only one)
+        const own = given.own;
+        setTimeout(() => { if (!b.isConnected || given.own !== own || performance.now() - given.t < 60) return; given.t = performance.now(); given.x = q.x; given.y = q.y;
+            b.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: q.x, clientY: q.y, detail: 1 })); }, 40);
+    }, { capture: true, passive: true });
+    addEventListener("click", e => { if (!e.isTrusted) return; given.own++; if (performance.now() - given.t < 400 && Math.hypot(e.clientX - given.x, e.clientY - given.y) < 16) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+/** A game played with the finger ON the picture (a mode / a script that says `finger: true`: washing a plate, turning a dial): the walking stick is put away.
+ *  Its touch zone is the lower left 45 × 60 % of the screen, unseen: a finger set down there did nothing, or pushed the sponge the other way. */
+let fingerOn = false;
+export const fingerPlay = on => { if (on !== fingerOn) { fingerOn = on; document.body.classList.toggle("finger-play", on); if (on && stickOff) stickOff(); } };
 const TOUCH_DEAD = 0.08;      // the touch stick's dead zone (of its 60 px reach)
 export function bindTouch() {
     const zone = document.getElementById("stickZone");
@@ -151,6 +200,7 @@ export function bindTouch() {
     });
     let cy = 0;
     const moveStick = e => {
+        if (stickId == null && e.type === "pointermove" && e.pointerType === "touch" && e.isTrusted) stickId = e.pointerId;      // (let go of for her — letGo — but the thumb never left the glass)
         if (e.pointerId !== stickId) return;
         const dx = Math.max(-60, Math.min(60, e.clientX - cx));
         const dy = Math.max(-60, Math.min(60, e.clientY - cy));
@@ -166,6 +216,7 @@ export function bindTouch() {
         if (e.pointerId !== stickId) return;
         stickId = null; touch.steer = 0; touch.moveY = 0; knob.style.transform = "";
     };
+    stickOff = () => { if (stickId != null) endStick({ pointerId: stickId }); };
     zone.addEventListener("pointerup", endStick);
     zone.addEventListener("pointercancel", endStick);
 
@@ -197,6 +248,9 @@ export function bindTouch() {
         el.addEventListener("pointerleave", off);
     }
     bindLookDrag();
+    bindSecondFinger();
+    // (the last finger is off the glass: whatever still counts as held lost its own "up" on the way)
+    for (const ev of ["touchend", "touchcancel"]) window.addEventListener(ev, e => { if (!e.touches || !e.touches.length) letGo(); }, { passive: true });
     window.addEventListener("touchstart", () => setDevice("touch"), { passive: true });
 }
 
@@ -369,7 +423,12 @@ export function updateInput(dt) {
         if (edge(4)) P.tabPrev = true;
         if (edge(5)) P.tabNext = true;
         if (edge(17)) P.phone = true;                                        // touchpad: 📱 the phone
-        if (edge(10)) { if (input.padKind === "ps") P.map = true; else P.phone = true; }   // L3: map (PS) / phone (no touchpad)
+        // L3: map (PS) / phone (no touchpad). With a friend in the group (features/voice sets input.onStickHold) a TAP is still that, on the way up,
+        // and holding it down for half a second is the microphone
+        const l3 = () => { if (input.padKind === "ps") P.map = true; else P.phone = true; };
+        if (!input.onStickHold) { if (edge(10)) l3(); l3Held = -1; }
+        else if (edge(10)) l3Held = 0;
+        else if (l3Held >= 0) { if (!down(10)) { l3(); l3Held = -1; } else if ((l3Held += dt) >= 0.45) { l3Held = -1; input.onStickHold(); } }
         if (edge(14)) P.navLeft = true;
         if (edge(15)) P.navRight = true;
         if (edge(5)) P.boost = true;
@@ -388,7 +447,7 @@ export function updateInput(dt) {
             if (dir < 0) P.up = true; else if (dir > 0) P.down = true;
         } else if (dir !== 0) {
             navRepeat.t -= dt;
-            if (navRepeat.t <= 0) { navRepeat.t = 0.16; if (dir < 0) P.up = true; else P.down = true; }
+            if (navRepeat.t <= 0) { navRepeat.t = 0.16; P.navHeld = true; if (dir < 0) P.up = true; else P.down = true; }
         }
         prevButtons = gp.buttons.map(x => !!(x && (x.pressed || x.value > 0.5)));
     }
@@ -476,23 +535,23 @@ export function triggerRumble(left, right, ms) {
 const GLYPHS = {
     xbox: { confirm: "A", back: "B", gas: "RT", brake: "LT", handbrake: "X", camera: "Y", boost: "RB", honk: "LB",
         pause: "☰", look: "R-stick", lookBack: "R3", steer: "L-stick", move: "L-stick", fire: "D-pad ↑", item: "D-pad ↓",
-        interact: "A", phone: "L3", radio: "View", tabPrev: "LB", tabNext: "RB", reverse: "LT",
+        interact: "A", phone: "L3", radio: "View", voice: "hold L3", tabPrev: "LB", tabNext: "RB", reverse: "LT",
         jump: "B", footMove: "X", emote: "Y", recentre: "R3", freeLook: "R-stick" },
     ps: { confirm: "✕", back: "○", gas: "R2", brake: "L2", handbrake: "□", camera: "△", boost: "R1", honk: "L1",
         pause: "OPTIONS", look: "R-stick", lookBack: "R3", steer: "L-stick", move: "L-stick", fire: "D-pad ↑", item: "D-pad ↓",
-        interact: "✕", phone: "TOUCHPAD", map: "L3", radio: "CREATE", tabPrev: "L1", tabNext: "R1", reverse: "L2",
+        interact: "✕", phone: "TOUCHPAD", map: "L3", radio: "CREATE", voice: "hold L3", tabPrev: "L1", tabNext: "R1", reverse: "L2",
         jump: "○", footMove: "□", emote: "△", recentre: "R3", freeLook: "R-stick" },
     nintendo: { confirm: "B", back: "A", gas: "ZR", brake: "ZL", handbrake: "Y", camera: "X", boost: "R", honk: "L",
         pause: "+", look: "R-stick", lookBack: "R3", steer: "L-stick", move: "L-stick", fire: "D-pad ↑", item: "D-pad ↓",
-        interact: "B", phone: "L3", radio: "−", tabPrev: "L", tabNext: "R", reverse: "ZL",
+        interact: "B", phone: "L3", radio: "−", voice: "hold L3", tabPrev: "L", tabNext: "R", reverse: "ZL",
         jump: "A", footMove: "Y", emote: "X", recentre: "R3", freeLook: "R-stick" },
-    keyboard: { confirm: "Enter", back: "Esc", gas: "↑ / W", brake: "↓ / S", handbrake: "Space", camera: "C", boost: "Shift",
+    keyboard: { confirm: "Enter", back: "Backspace" /* (Esc pauses: a seat, a scene, a job said "Esc: get up" and got the pause menu) */, gas: "↑ / W", brake: "↓ / S", handbrake: "Space", camera: "C", boost: "Shift",
         honk: "H", pause: "P", look: "", lookBack: "V", steer: "← → / A D", music: "U", move: "WASD / arrows",
-        fire: "M", item: "G", interact: "E", phone: "Tab", radio: "T", tabPrev: "Q", tabNext: "R", reverse: "↓ / S",
+        fire: "M", item: "G", interact: "E", phone: "Tab", radio: "T", voice: "K", tabPrev: "Q", tabNext: "R", reverse: "↓ / S",
         jump: "Space", footMove: "C", emote: "B", recentre: "V", freeLook: "Mouse drag" },
     touch: { confirm: "Tap", back: "Back", gas: "GAS", brake: "BRAKE", handbrake: "", camera: "CAM", boost: "NITRO",
-        honk: "HONK", pause: "❚❚", steer: "STEER", move: "STICK", fire: "🚀", item: "🌶️", interact: "✋", phone: "📱", radio: "📻",
-        tabPrev: "◀", tabNext: "▶", reverse: "REVERSE",
+        honk: "HONK", pause: "❚❚", steer: "STEER", move: "STICK", fire: "🚀", item: "🌶️", interact: "✋", phone: "📱", radio: "📻", voice: "",
+        tabPrev: "‹", tabNext: "›", reverse: "REVERSE",
         jump: "JUMP", footMove: "ROLL", emote: "😀", recentre: "", freeLook: "drag the picture" },
 };
 

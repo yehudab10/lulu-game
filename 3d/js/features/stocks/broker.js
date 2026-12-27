@@ -47,6 +47,7 @@ export async function desk(rt, who = BROKER.name) {
     const X = S();
     if (!X || !X.on) return;
     const o = { emoji: BROKER.emoji, color: BROKER.color };
+    if (who && typeof who === "object") { o.person = who; who = who.name || BROKER.name; }      // (wallst hands over the man at the desk himself: he was called "[object Object]")
     const acc = X.accounts();
     if (!acc.practice && !acc.real) {
         await rt.say(who, BROKER.hello, o);

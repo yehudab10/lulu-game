@@ -23,6 +23,7 @@ import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom, arrive } from "./kit.js";
 import { boardVia } from "./bridge.js";
+import * as FLY from "./fly.js";
 import { Line } from "./line.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
@@ -139,6 +140,7 @@ function build(rt) {
     for (const z of PC.zs) { const c = { id: "lane" + z, x0: PC.x + 0.7, x1: PC.x + 0.9, z0: z - 0.35, z1: z + 0.55, on: true }; rt.cols.push(c); d.gate.push(c); }
     // THE HALL: the rail + the greeters with balloons and signs
     B.box(0.06, 0.95, 6.0, "#B0BEC5", 1.2, 0.95, 1.6);
+    for (const z of [-1.35, 0.12, 1.6, 3.08, 4.55]) B.box(0.07, 0.5, 0.07, "#78909C", 1.2, 0.25, z);      // (its posts: the rail hung in the air)
     B.col("rail", 1.16, 1.24, -1.4, 4.6);
     const BAL = ["#E53935", "#1E88E5", "#FDD835", "#43A047", "#8E24AA", "#FB8C00", "#FFFFFF"];
     for (let i = 0; i < 9; i++) { const z = -0.6 + i * 0.6; B.box(0.01, 1.1, 0.01, "#ECEFF1", 2.2 + (i % 2) * 0.3, 2.0, z); const s = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.2, 10, 8)), B.mat(BAL[i % BAL.length])); s.position.set(2.2 + (i % 2) * 0.3, 2.7 + (i % 3) * 0.12, z); s.scale.y = 1.2; rt.add(s); }
@@ -240,6 +242,7 @@ async function kerb(rt) {
     rt.leave();
 }
 async function desk(rt) {
+    TK.offPlane();
     const o = SAY(L.tka), st = TK.status(), who = rt.data.A.tka;
     if (!S.ticket) {
         const k = await rt.choose(L.tka.who, "No ticket home? Motek. Standby on the next one — it's on us. Don't tell anyone.", ["🧍 Standby home, please", "‹ Not yet"], o);
@@ -254,7 +257,7 @@ async function desk(rt) {
     }
     const pickReturn = async () => {
         const fl = TK.onSale("back");
-        const i = await rt.choose(L.tka.who, L.bgDesk, fl.map(f => `🛫 ${f.no} · ${TK.clockOf(f.dep)} (in ${TK.mmss(f.dep - TK.nowS())})`).concat(["‹ Not yet — I'm staying"]), o);
+        const i = await rt.choose(L.tka.who, L.bgDesk, fl.map(f => { const l = FLY.pals(f.k, "back"); return `🛫 ${f.no} · ${TK.clockOf(f.dep)} (in ${TK.mmss(f.dep - TK.nowS())})${l.length ? ` · 👯 ${FLY.names(l)}` : ""}`; }).concat(["‹ Not yet — I'm staying"]), o);
         if (rt.disposed || i < 0 || i >= fl.length) return;
         TK.pickBack(fl[i].k);
         note("pickBack", { k: fl[i].k });
@@ -307,9 +310,10 @@ async function gate(rt) {
         if (!r.ok || rt.disposed) return;
     }
     TK.HOLD.k = st.f.k;
+    FLY.claim(st); st.seat = S.ticket.back.seat || st.seat;
     try { await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), o); } catch (e) { TK.HOLD.k = null; throw e; }
     if (rt.disposed) { TK.HOLD.k = null; return; }
-    TK.advance("boarded");
+    TK.advance("boarded"); FLY.publish();
     note("board", { k: st.f.k });
     emit("abroad:board", { k: st.f.k, dir: "back" });
     // (ci/jfk2: through Gate C4's door and down the jet bridge — the same one entry as JFK's gate 18)

@@ -1,9 +1,10 @@
 // features/ruckus — 🥊 THE RING, the DATA: the gym downstairs, its trainer, and everybody who gets in with her. Add an opponent = a row in FOES
 // (a name, a look, a HABIT somebody can learn to read, lines). NO BETTING on the ring in any form, ever (the owner's word); nothing here pays coins.
+import { restWord } from "../seasons/restword.js";
 export const GYM = {
     id: "ruckusgym", name: "Pincus's Gym", town: "midwood", list: "avej",
     sign: ["PINCUS'S GYM", "downstairs · mind your head"], style: { bg: "#3B0D0D", fg: ["#FFD54F", "#FFF3E0"] },
-    label: "🥊 DOWN TO PINCUS'S GYM", shut: ["CLOSED. Even Zlata rests on Shabbos.", "CLOSED. Go eat something with your family."],
+    label: "🥊 DOWN TO PINCUS'S GYM", get shut() { return restWord(["CLOSED. Even Zlata rests on Shabbos.", "CLOSED. Go eat something with your family."]); },
 };
 /** falls: this many times down and it's over · half: m from the middle to the ropes · y: how high the ring stands · count: s between rounds */
 export const RING = { falls: 3, half: 2.6, y: 0.4, jab: 3, near: 1.3, roll: 0.42, rollV: 6.2, cool: 0.12 };

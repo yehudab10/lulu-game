@@ -37,7 +37,7 @@ export const STANDIN = {
  *  Used when ctx.wallst is on (and enabled); otherwise every job is at the STANDIN desk in the bank lobby. */
 export const WROOMS = {
     broker: { jobs: ["broker", "trader", "analyst"], host: "feivish",
-        S: { desk: { x: 3.3, z: -1.1, ry: Math.PI / 2 }, her: { x: 2.5, z: -1.1, ry: Math.PI / 2 }, client: { x: 4.1, z: -1.1, ry: -Math.PI / 2 }, host: { x: 4.6, z: -2.2, ry: -Math.PI / 2 }, door: { x: 0, z: -3.9 } } },
+        S: { desk: { x: 3.3, z: -1.1, ry: Math.PI / 2 }, her: { x: 2.5, z: -1.1, ry: Math.PI / 2 }, client: { x: 4.1, z: -1.1, ry: -Math.PI / 2 }, host: { x: 4.75, z: -0.25, ry: -Math.PI / 2 }, door: { x: 0, z: -3.9 } } },
     fundFloor: { jobs: ["fund"], host: "kessler",
         S: { desk: { x: -3.0, z: 3.3, ry: Math.PI / 2 }, her: { x: -3.8, z: 3.3, ry: Math.PI / 2 }, client: { x: -2.2, z: 3.3, ry: -Math.PI / 2 }, host: { x: -1.5, z: 2.2, ry: -Math.PI / 2 }, door: { x: 0, z: -5.3 } } },
     regulator: { jobs: ["regulator"], host: "gittel",
@@ -364,7 +364,7 @@ export const FOUND = {
     chained:    { who: "the landlord, with a chain", line: "(The doors are chained. The investors are outside. One of them brought a folding chair. He's staying.)" },
 };
 export const L5 = {
-    frontAsk: (c) => `${c.name} wants a big order in. A little voice: buy some yourself first — the price will jump when his order hits.`,
+    frontAsk: (c) => `${c.name} wants a big order in. A little voice: buy some yourself first — the price will jump when the order hits.`,
     frontOpts: ["✍️ Just send his order", "📈 Buy mine first (front-run it)"],
     churnAsk: (c) => `${c.name} never checks the account. Never. A little voice: trade it a few more times this week. Commissions, commissions.`,
     churnOpts: ["🙂 Leave the account alone", "🔁 Trade it a few more times"],
@@ -383,7 +383,7 @@ export const L5 = {
     washSay: n => `The family's money goes in as "an investor" and comes out clean. ${n} 💰 for you. Nobody asks. Yet.`,
     paid: n => `(Nobody noticed. ${n} coins, quietly. Nobody ever notices. Until somebody does.)`,
     caught: (who, claw) => `${who} — and the clawback: −${claw} 💰.`,
-    banned: d => `Banned from the floor for ${d} days. The guard at the door has your picture. It's not a flattering picture.`,
+    banned: d => `Banned from the floor for ${d} ${+d === 1 ? "day" : "days"}. The guard at the door has your picture. It's not a flattering picture.`,
     bannedDesk: "You're banned from the floor this week. Your picture is on the guard's desk. Next to his sandwich.",
     // the crooked way back past the ban (golden rule 14: a person, a price, a risk): Reb Feivel Lichtig, Esq. "has a word"
     lawyerAsk: (p) => `A man in a very shiny suit appears beside the desk. "Reb Feivel Lichtig, Esquire. A ban? I know the Commissioner's brother-in-law. ${p} coins and I have a word." He winks. It's a long wink.`,

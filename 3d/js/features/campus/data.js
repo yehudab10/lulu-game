@@ -1,6 +1,7 @@
 // features/campus/data.js — 🍊 KUMQUAT PARK: every number, name and line of the corporate park (ci/kumquat, roadmap 72 B).
 //
 // THE SWITCH: `?campus=0` turns it off for a page, `?campus=1` on; a test page (?test) follows `&enable=…campus…`.
+import { restWord } from "../seasons/restword.js";
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]campus=([^&]*)/) || [])[1];
 /** `on`: the web. `app`: the iPhone-app brake (false = the park does not exist inside the iPhone app). */
@@ -84,10 +85,9 @@ export const L = {
         "Visitor? Left. Employee? Badge. Lost? Also left.",
         "The greenhouse? Straight ahead. That's Mrs. Kern. She teaches people to make apps. Wipe your feet.",
     ],
-    guardShut: [
-        "We're closed today. Shabbos. Even the phones are resting. Come back after.",
-        "Nobody's in today — Yom Tov. The kumquat is on holiday too.",
-    ],
+    get guardShut() {
+        return [restWord("We're closed today. Shabbos. Even the phones are resting. Come back after."), "Nobody's in today. The kumquat is on holiday too."];
+    },
     guardNight: [
         "We're closed for the night. The glass boxes need their sleep.",
         "It's late, kiddo. The only thing open is my thermos.",

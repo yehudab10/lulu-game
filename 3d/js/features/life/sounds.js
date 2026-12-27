@@ -69,6 +69,44 @@ function stepWood(sr) {
     return edges(norm(b, 0.8), sr);
 }
 
+/** Soft dry sand: a long low push with a few grains, no heel. */
+function stepSand(sr) {
+    const b = mk(sr, 0.2);
+    for (let i = 0; i < b.length; i++) { const t = i / sr, env = Math.min(1, t / 0.022) * Math.exp(-t / 0.055); b[i] = (Math.random() < 0.08 ? N() * 1.3 : N() * 0.5) * env; }
+    lp(b, sr, 1500); hp(b, sr, 140);
+    return edges(norm(b, 0.75), sr);
+}
+/** A shoe on a hard floor inside: a small clean tap, the sole a moment after, and a little of the room. */
+function stepTile(sr) {
+    const b = mk(sr, 0.17);
+    for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = N() * Math.exp(-t / 0.006) * 0.8 + (t > 0.035 ? N() * Math.exp(-(t - 0.035) / 0.009) * 0.28 : 0) + N() * Math.exp(-t / 0.045) * 0.05; }
+    bp(b, sr, 420, 2600);
+    for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] += Math.sin(TAU * 150 * t) * Math.exp(-t / 0.02) * 0.3; }
+    return edges(norm(b, 0.8), sr, 1);
+}
+function stepCarpet(sr) {
+    const b = mk(sr, 0.13);
+    for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = N() * Math.min(1, t / 0.008) * Math.exp(-t / 0.026) * 0.6 + Math.sin(TAU * 82 * t) * Math.exp(-t / 0.028) * 0.5; }
+    lp(b, sr, 780);
+    return edges(norm(b, 0.75), sr);
+}
+
+// ── hands (core/bodysound.js › HANDS): small, close, dry ──
+/** Noise shaped by env(t), between lo and hi Hz. */
+const puff = (sr, sec, lo, hi, env, peak = 0.75, ms = 2) => { const b = mk(sr, sec); for (let i = 0; i < b.length; i++) b[i] = N() * env(i / sr); bp(b, sr, lo, hi); return edges(norm(b, peak), sr, ms); };
+const swell = (sec, at) => t => (t < at ? Math.pow(t / at, 1.6) : Math.pow(Math.max(0, 1 - (t - at) / (sec - at)), 1.8));
+const clapOne = sr => puff(sr, 0.1, 700, 3400, t => Math.exp(-t / 0.008) + 0.55 * (t > 0.011 ? Math.exp(-(t - 0.011) / 0.016) : 0), 0.8, 1);
+const swish = sr => puff(sr, 0.3, 1100, 4200, swell(0.3, 0.09), 0.7);
+const whoof = sr => puff(sr, 0.24, 260, 1500, swell(0.24, 0.07), 0.75);
+const rustle = sr => puff(sr, 0.12, 1500, 6000, t => (Math.random() < 0.12 ? 1.8 : 0.35) * Math.min(1, t / 0.012) * Math.exp(-t / 0.035), 0.7);
+const scratch = sr => puff(sr, 0.22, 2200, 6500, t => Math.abs(Math.sin(TAU * 9 * t)) * Math.min(1, t / 0.02) * Math.min(1, (0.22 - t) / 0.05), 0.6);
+const bite = sr => puff(sr, 0.13, 700, 3600, t => (Math.random() < 0.1 ? 1.9 : 0.3) * Math.exp(-t / 0.035), 0.7);
+function tapDown(sr) { const b = mk(sr, 0.12); for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = (Math.sin(TAU * 230 * t) * 0.7 + Math.sin(TAU * 610 * t) * 0.35) * Math.exp(-t / 0.018) + N() * Math.exp(-t / 0.003) * 0.35; } return edges(norm(lp(b, sr, 3200), 0.75), sr, 1); }
+function pat(sr) { const b = mk(sr, 0.1); for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = N() * Math.exp(-t / 0.009) * 0.8 + Math.sin(TAU * 130 * t) * Math.exp(-t / 0.02) * 0.6; } return edges(norm(lp(b, sr, 1300), 0.75), sr, 1); }
+/** Onto a seat: cloth, and the seat taking her weight. */
+function sitDown(sr) { const b = mk(sr, 0.22); for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = N() * Math.min(1, t / 0.02) * Math.exp(-t / 0.05) * 0.5 + Math.sin(TAU * (96 - 90 * t) * t) * Math.min(1, t / 0.008) * Math.exp(-t / 0.05) * 0.5; } return edges(norm(lp(b, sr, 1100), 0.75), sr); }
+function gulp(sr) { const b = mk(sr, 0.11); let ph = 0; for (let i = 0; i < b.length; i++) { const u = i / b.length; ph += TAU * (210 + 260 * u * u) / sr; b[i] = Math.sin(ph) * Math.sin(Math.PI * u) ** 1.4; } return edges(norm(b, 0.7), sr); }
+
 // ── splashes + the leaf pile ─────────────────────────────────────────────
 function splash(sr, big = 1) {
     const b = mk(sr, 0.35 + 0.25 * big);
@@ -289,6 +327,15 @@ function click(sr) {
     return edges(norm(b, 0.6), sr, 0.5);
 }
 
+/** Breaking water, always (5 s, no seam): a low body and the hiss over it. How it rises and falls is the foam's: surf.js. */
+function surf(sr) {
+    const n = sr * 5, x = sr, m = n + x, a = mk(sr, 6), h = mk(sr, 6); for (let i = 0; i < m; i++) { a[i] = N(); h[i] = N(); }
+    lp(a, sr, 420); lp(a, sr, 700); bp(h, sr, 1300, 5200);
+    for (let i = 0; i < m; i++) { const t = i / sr; a[i] = a[i] * 3.2 + h[i] * 0.34 * (0.8 + 0.2 * Math.sin(TAU * 0.4 * t)); }
+    const b = a.slice(0, n); for (let i = 0; i < x; i++) { const k = i / x; b[i] = a[i] * Math.sqrt(k) + a[n + i] * Math.sqrt(1 - k); }
+    return norm(b, 0.7);
+}
+
 // ── register (kinds are built lazily by spatial on the first unlock) ─────
 const STEP = { ref: 2, max: 22, prio: 1, doppler: 0, lift: 0.05 };
 const AMB = { ref: 6, max: 70, prio: 1, doppler: 0 };
@@ -300,6 +347,13 @@ const KINDS = {
     lifeStepSnow: Object.assign({ gen: stepSnow, gain: 0.2 }, STEP),
     lifeStepMetal: Object.assign({ gen: stepMetal, gain: 0.22 }, STEP),
     lifeStepWood: Object.assign({ gen: stepWood, gain: 0.22 }, STEP),
+    lifeStepSand: Object.assign({ gen: stepSand, gain: 0.2 }, STEP),
+    lifeStepTile: Object.assign({ gen: stepTile, gain: 0.17 }, STEP),
+    lifeStepCarpet: Object.assign({ gen: stepCarpet, gain: 0.13 }, STEP),
+    lifeClap: Object.assign({ gen: clapOne, gain: 0.2 }, STEP), lifeSwish: Object.assign({ gen: swish, gain: 0.13 }, STEP), lifeWhoof: Object.assign({ gen: whoof, gain: 0.17 }, STEP),
+    lifeTap: Object.assign({ gen: tapDown, gain: 0.17 }, STEP), lifePat: Object.assign({ gen: pat, gain: 0.18 }, STEP), lifeRustle: Object.assign({ gen: rustle, gain: 0.12 }, STEP),
+    lifeSit: Object.assign({ gen: sitDown, gain: 0.12 }, STEP),
+    lifeScratch: Object.assign({ gen: scratch, gain: 0.09 }, STEP), lifeBite: Object.assign({ gen: bite, gain: 0.13 }, STEP), lifeGulp: Object.assign({ gen: gulp, gain: 0.09 }, STEP),
     lifeSplash: { gen: sr => splash(sr, 0), ref: 3, max: 45, gain: 0.32, prio: 1, doppler: 0 },
     lifeSplashBig: { gen: sr => splash(sr, 1), ref: 5, max: 70, gain: 0.45, prio: 2, doppler: 0.3 },
     lifeCrunch: { gen: crunch, ref: 3, max: 45, gain: 0.4, prio: 1, doppler: 0 },
@@ -317,6 +371,7 @@ const KINDS = {
     lifeFlutter: Object.assign({ gen: flutter, gain: 0.34, lift: 1 }, AMB),
     lifeCoo: Object.assign({ gen: coo, gain: 0.2, lift: 0.3 }, AMB, { ref: 3, max: 30 }),
     lifeAlarm: { gen: alarmTail, ref: 8, max: 90, gain: 0.3, prio: 2, doppler: 0, lift: 0.8 },
+    lifeSurf: { gen: surf, loop: true, ref: 16, max: 150, gain: 0.2, prio: 1, doppler: 0, lift: 0.3 },
     lifeHiss: { gen: hiss, loop: true, ref: 2.5, max: 22, gain: 0.12, prio: 1, doppler: 0, lift: 0.3 },
     lifeTrain: { gen: trainHorn, ref: 30, max: 260, gain: 0.22, prio: 1, doppler: 0, lift: 4 },
     lifeRattle: { gen: rattle, ref: 3, max: 40, gain: 0.35, prio: 1, doppler: 0, lift: 0.8 },
@@ -342,4 +397,11 @@ export function probe(kind) {
     let m = 0, nan = false;
     for (let i = 0; i < b.length; i++) { if (!Number.isFinite(b[i])) nan = true; m = Math.max(m, Math.abs(b[i])); }
     return { sec: +(b.length / 24000).toFixed(2), peak: +m.toFixed(2), nan };
+}
+/** Tests: a kind as it is heard close by — length, loudness (dB of its loudest 30 ms at its own gain), when it is there (30 % of its peak) and at its top (ms), its middle pitch (Hz). */
+export function measure(kind) {
+    const K = KINDS[kind], sr = 24000, b = K.gen(sr), w = 720; let e = 0, best = 0, m = 0, at = 0, nan = false, d = 0, s = 0;
+    for (let i = 0; i < b.length; i++) { const v = b[i]; if (!Number.isFinite(v)) nan = true; if (Math.abs(v) > m) { m = Math.abs(v); at = i; } e += v * v; if (i >= w) e -= b[i - w] ** 2; if (e > best) best = e; s += v * v; if (i) d += (v - b[i - 1]) ** 2; }
+    const on = b.findIndex(v => Math.abs(v) > m * 0.3);
+    return { kind, on: Math.round(on / sr * 1000), sec: +(b.length / sr).toFixed(2), db: +(10 * Math.log10(best / w * K.gain ** 2)).toFixed(1), peakAt: Math.round(at / sr * 1000), hz: Math.round(Math.sqrt(d / s) * sr / TAU), nan };
 }

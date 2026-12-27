@@ -37,7 +37,7 @@ const putH = v => { const s = JSON.stringify(v); if (last.h === s) return; last.
 const putG = v => { const s = JSON.stringify(v); if (last.g === s) return; last.g = s; try { P().setX("dlg", v); } catch (e) { /* left */ } };
 // the clinic is one room with two doors into it: her own copy and a friend's visit are the same instance
 addShared(ROOM, () => (CUR.id === "faces" && roam() ? "clinic:" + (CUR.visit ? CUR.visit.uid : me()) : null));
-on("interior:exit", e => { if (e && e.id === ROOM) { CUR.visit = null; J.sit = null; if (roam()) { putG(null); putO(null); putH(null); } J.busy = false; } });
+on("interior:leave", e => { if (e && e.id === ROOM) { CUR.visit = null; J.sit = null; if (roam()) { putG(null); putO(null); putH(null); } J.busy = false; } });
 
 /** Is somebody (uid) in the clinic `inst` with her? */
 const inside = u => { const q = x(u), a = q && Array.isArray(q.in) ? q.in : null; return !!a && a[0] === ROOM && a[1] === "clinic:" + (CUR.visit ? CUR.visit.uid : me()); };
@@ -61,10 +61,10 @@ const unchair = (rt, q) => { q.clay.drop(); q.p.obj.removeFromParent(); const i 
 export function waiting() { if (!asked() || !J.friend || CUR.visit) return ""; const q = x(J.friend), g = q && q.dlg; return Array.isArray(g) && g[0] === me() && g[1] >= 0 && inside(J.friend) ? J.friend : ""; }
 export async function doctor(rt) {
     const u = waiting(); if (!u || J.busy) return; J.busy = true; const d = rt.data, r = d.r, g = () => { const q = x(u); return q && Array.isArray(q.dlg) && q.dlg[0] === me() ? q.dlg : null; }, w = WANTS[g()[1] % WANTS.length], c = Object.assign(look(u), { want: w }), helping = () => { const h = J.other && x(J.other), a = h && h.dlh; return Array.isArray(a) && a[0] === me() && a[1] === 1 && RE.test(a[2]) && inside(J.other) ? a[2] : null; }; c.target = goal(g()[1]);
-    const rows = R.T.greed[r.greed].rows; d.busy = true; const q = chair(rt, c); let n0 = g()[2] | 0, gone = false, got = null;
+    const rows = R.T.greed[r.greed].rows; d.busy = true; const q = chair(rt, c); let n0 = g()[2] | 0, gone = false, heard = performance.now(), got = null;       // (a line that blinks isn't a friend who left: the other two wait as long)
     try {
         putO([u, 1, pack(blank()), rows, 0]); await rt.say(c.name, w.say, { emoji: "🙂", color: "#00897B", person: q.p });
-        J.tick = () => { const s = d.clay; if (!s || s.over) return; const y = g(); if (!y) { if (!gone) { gone = true; rt.bubble(PAL.left, rt.lulu.obj, 3, { hold: true }); } } else if ((y[2] | 0) !== n0) { n0 = y[2] | 0; if (!s.ah) s.sneeze = 0.01; if (!s.pulls) s.pulls = 1; } const h = helping(); if (h) { const f2 = unpack(h); for (const j of IDX) if (Math.abs(s.f[j] - f2[j]) > 0.001) { s.f[j] = f2[j]; s.dirty = true; } s.zones = MINE_; if (s.pulls < 1) s.pulls = 1; } else s.zones = ZONES; putO([u, 1, pack(s.f), rows, 0]); };
+        J.tick = () => { const s = d.clay; if (!s || s.over) return; const y = g(); if (y) heard = performance.now(); if (!y) { if (!gone && performance.now() - heard > 4000) { gone = true; rt.bubble(PAL.left, rt.lulu.obj, 3, { hold: true }); } } else if ((y[2] | 0) !== n0) { n0 = y[2] | 0; if (!s.ah) s.sneeze = 0.01; if (!s.pulls) s.pulls = 1; } const h = helping(); if (h) { const f2 = unpack(h); for (const j of IDX) if (Math.abs(s.f[j] - f2[j]) > 0.001) { s.f[j] = f2[j]; s.dirty = true; } s.zones = MINE_; if (s.pulls < 1) s.pulls = 1; } else s.zones = ZONES; putO([u, 1, pack(s.f), rows, 0]); };
         d.clay = null; got = await shape(rt, c, q, q.clay, { rows }); J.tick = null; if (rt.disposed || got.quit) return;
         const k = Math.round(got.q * 100); putO([u, 2, pack(got.f), rows, k]); S.pals = (S.pals | 0) + 1; emit("stat", { id: "drPals", n: 1 }); const line = pick(PAL[got.q >= R.T.good ? "good" : "bad"]); tone(got.q >= R.T.good ? 880 : 220, 0.2, "triangle", 0.09); rt.bubble(line, got.mouth, 3.4, { hold: true }); await rt.wait(3.2); if (rt.disposed) return;
     } finally { J.tick = null; J.busy = false; d.busy = false; if (got && got.off) got.off(); if (!rt.disposed) unchair(rt, q); if (roam()) putO([u, 0, pack(blank()), rows, 0]); emit("drlulu:pal", { with: u, q: got ? got.q : 0, role: "doctor" }); }

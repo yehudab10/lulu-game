@@ -217,8 +217,9 @@ export function rec(home) {
 /** A reminder in her notes, in the words she found it in (never the worked-out code). */
 export function note(home, text) {
     if (!text) return;
-    const r = rec(home);
-    r.notes = (r.notes || []).filter(n => n.s !== text).concat([{ s: String(text).slice(0, 220), at: Date.now() }]).slice(-NOTES.max);
+    const r = rec(home), t = String(text), s = t.length > 640 ? t.slice(0, 640).replace(/\s+\S*$/, "") + "…" : t;
+    // (a clue is kept whole: cut at 220 letters its last number was gone, and the cut copy never matched the next one, so one note stood there five times over)
+    r.notes = (r.notes || []).filter(n => n.s !== s && !(n.s.length >= 200 && t.startsWith(n.s))).concat([{ s, at: Date.now() }]).slice(-NOTES.max);
     saveSoon();
 }
 export function learn(home, piece, text = null) {
@@ -291,6 +292,7 @@ export function leadText(s, to, from = null) {
 }
 /** The nearest house with a safe she could still crack (not this one, not emptied lately) → { home, say, note } | null. */
 export function leadFor(from, { r = 1e9, list = null } = {}) {
+    if (!from.ap) return null;          // (a house without a street door of its own: nothing is "nearest" to it)
     let best = null, bd = r;
     for (const h of list || DOORS) {
         if (h.key === from.key || !safeOf(h) || emptyNow(S.h[h.key])) continue;
@@ -525,7 +527,7 @@ async function openDial(rt, st) {
         pad.appendChild(b);
     }
     const onKey = e => { if (/^[0-9]$/.test(e.key)) { press(st, e.key); e.preventDefault(); } else if (e.key === "Backspace") { press(st, "⌫"); e.preventDefault(); } else if (e.key === "Enter") { press(st, "TRY"); e.preventDefault(); } };
-    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("keydown", onKey, true); rt.onGone(() => window.removeEventListener("keydown", onKey, true));
     paintDial(st);
     log("dial", { key: home.key });
     await rt.runMode({
@@ -867,7 +869,7 @@ async function openLock(rt, st, D) {
         else if (k === "Backspace") { act("⌫"); e.preventDefault(); }
         else if (k === "Enter" || k === " ") { act(rot ? "SET" : "TRY"); e.preventDefault(); }
     };
-    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("keydown", onKey, true); rt.onGone(() => window.removeEventListener("keydown", onKey, true));
     paintLock(st);
     log("dial", { key: home.key, ui: D.ui });
     await rt.runMode({

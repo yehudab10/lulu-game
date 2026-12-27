@@ -11,17 +11,19 @@ import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { defineInterior, pick, pool } from "../interiors/engine.js";
 import { rooms, movingBoxes, W, D } from "./rooms.js";
-import { VIEWING, MINE, PATTER, TENANTS } from "./data.js";
+import { VIEWING, MINE, PATTER, TENANTS, does } from "./data.js";
 import { realtorOf } from "./office.js";
 import { TYPES as HOUSE_TYPES } from "../homes/types.js";
 import { S } from "./registry.js";
-import { slotById, optOf } from "../decor/data.js";
+import { slotById, optOf, PLAY } from "../decor/data.js";
+import { showPlay, playCorner, picture } from "./playcorner.js";
 import { buildOption, disposeObj, wallTex, couchCover, Kit } from "../decor/props.js";
 import { YARD_SLOTS } from "./yard.js";
 import { openPicker, pickerTick, pickerOpen, closePicker } from "../decor/picker.js";
 import { HOUSE_SPOTS } from "../decor/house.js";
 import { COLORS as WRECK_COLORS } from "../wrecks/data.js";
 
+PLAY.build = picture;
 let API = null;                 // index.js: { buy(rec, opts), valueOf(rec), pitch(rec), townId(), afterBuy }
 export function bindHouse(api) { API = api; }
 /** Who's going in and why: { rec, mode: "viewing" | "owner" } (set right before the handoff). */
@@ -44,7 +46,7 @@ export function nameHouse(rec, mode, owner = null) {
     HOUSE_DEF.title = mode === "owner" ? `🔑 ${rec.address.toUpperCase()} — YOURS` : mode === "visit" ? `🏠 ${String(owner).toUpperCase()}'S PLACE` : `🪧 FOR SALE — ${rec.address.toUpperCase()}`;
     HOUSE_DEF.tagline = mode === "owner" ? "home sweet (empty) home" : mode === "visit" ? `${rec.address} · friends over 👯` : `${rec.label} · ${fmt(API ? API.valueOf(rec) : rec.price)} 💰`;
     const r = mode === "owner" && rec && S.rent[rec.id], tn = r && r.tenant != null ? TENANTS[r.tenant % TENANTS.length] : null;
-    if (tn) { HOUSE_DEF.title = `🔑 ${rec.address.toUpperCase()}`; HOUSE_DEF.tagline = `${tn.name.replace(/ \(.*/, "")} lives here`; HOUSE_DEF.short = "your tenant's house"; }
+    if (tn) { HOUSE_DEF.title = `🔑 ${rec.address.toUpperCase()}`; HOUSE_DEF.tagline = `${tn.name.replace(/ \(.*/, "")} ${does(tn, "lives", "live")} here`; HOUSE_DEF.short = "your tenant's house"; }
     if (ctx.interiors.realestateHouse) ctx.interiors.realestateHouse.name = HOUSE_DEF.name;
 }
 
@@ -106,12 +108,16 @@ function build(rt) {
         // her FIRST own home: the pieces she'd picked at Ima's go up here by themselves, free (ci/moveout — roadmap 23)
         if (!visit && !tn && rec && !S.decor[rec.id] && ctx.moveout && ctx.moveout.seed && ctx.moveout.seed(rec.id, S.decor)) saveSoon();
         // decorations she placed here (features/decor's catalogue + props; the room is decor's size)
-        // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rd)
+        // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rdc)
         const fdc = visit && rec ? friendDecor(rec.id) : null;
         for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) show(rt, id, o); }
         // 🕹️ (features/arcade) the mini cabinet she won for her shelf PLAYS — its ✋ and its little screen are the arcade's
         if (!visit && !tn && placedHere("shelf") === "arcade_minicab" && ctx.arcade && ctx.arcade.miniCab) {
             try { ctx.arcade.miniCab(rt, { x: bx + 2.4, z: -1.75, screen: { x: bx + 2.4, y: 0.87, z: -2.41 } }); } catch (e) { console.warn("[realestate] mini cabinet", e); }
+        }
+        if (!tn && rec) {
+            // 🎹 the corner with something to play (playcorner.js): hers, or her friend's
+            try { showPlay(rt, visit ? fdc && fdc.play : placedHere("play")); playCorner(rt, { key: rec.id, change: visit || (ctx.party && ctx.party.active) ? null : (r, sp) => pickHere(r, "play", sp) }); } catch (e) { console.error("[realestate] the play corner", e); }
         }
         if (tn) {
             // a tenant lives here: their stuff everywhere, no redecorating (that's their home now)
@@ -138,11 +144,11 @@ function build(rt) {
         // a welcome card on the wall (hers: not over a tenant's couch)
         if (!tn) {
             const c = document.createElement("canvas"); c.width = 512; c.height = 160; const g = c.getContext("2d");
-            g.fillStyle = "#FFF3F8"; g.fillRect(0, 0, 512, 160); g.fillStyle = "#AD1457"; g.font = "bold 52px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-            g.fillText("LULU'S PLACE ♥", 256, 62); g.font = "bold 26px sans-serif"; g.fillStyle = "#6D4C41"; g.fillText(rec ? rec.address : "", 256, 122);
+            g.fillStyle = "#FFF3F8"; g.fillRect(0, 0, 512, 160); g.fillStyle = "#AD1457"; g.font = "700 52px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+            g.fillText("LULU'S PLACE ♥", 256, 62); g.font = "600 26px Fredoka, sans-serif"; g.fillStyle = "#6D4C41"; g.fillText(rec ? rec.address : "", 256, 122);
             const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
             const p = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.6, 0.5)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })));
-            p.position.set(lx - 0.2, 1.9, bz + 0.01); rt.add(p);
+            p.position.set(lx - 0.2, 1.68, bz + 0.01); rt.add(p);      // (under the wall clock, which hung over her name; the clock itself stays: moved, it stood where pictures hang)
         }
     } else {
         // the sellers' things, half packed
@@ -253,7 +259,7 @@ function placeHere(slot, opt) {
 }
 const pickerApi = () => ({
     owns: (s, o) => !!(ctx.decor && ctx.decor.owns(s, o)),
-    placed: s => placedHere(s),
+    placed: s => placedHere(s) || (s === "play" ? "none" : null),
     place: (s, o) => placeHere(s, o),
     preview: (s, o) => show(CUR.rt, s, o == null ? placedHere(s) : o),
     // a NEW thing is bought through features/decor (the same catalogue, prices, wallet, toasts) — then it goes HERE; her
@@ -276,6 +282,7 @@ function show(rt, slot, opt) {
         if (CUR.rec) emit("realestate:yardPreview", { id: CUR.rec.id, slot, opt: opt || null });
         return;
     }
+    if (slot === "play") return showPlay(rt, opt);
     if (slot === "couch") {
         const o = opt && optOf(sl, opt), c = (o && o.couch) || null;
         if (!c) { if (V.couch) V.couch.visible = false; if (V.cover) V.cover.visible = false; return; }

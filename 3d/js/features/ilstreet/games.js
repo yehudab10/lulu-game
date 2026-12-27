@@ -43,7 +43,7 @@ const out = (rt, u, v) => { if (rt.lulu) rt.lulu.obj.position.set(-u, 0, v); };
 /** She's out of the room in the middle of something: nothing of it stays on the screen or listens. */
 export function stopAll() { hint(""); for (const f of LIVE.splice(0)) f.off(); }
 const LIVE = [];
-async function mode(rt, F, up, update) { LIVE.push(F); try { await rt.runMode({ up, update: (r, dt, In) => { if (r.disposed) return true; return update(dt, In || {}); } }); } finally { F.off(); LIVE.splice(0); hint(""); } }
+async function mode(rt, F, up, update) { LIVE.push(F); try { await rt.runMode({ up, finger: true, update: (r, dt, In) => { if (r.disposed) return true; return update(dt, In || {}); } }); } finally { F.off(); LIVE.splice(0); hint(""); } }
 
 // ═══ 🥣 HUMMUS ═══
 const hummus = {

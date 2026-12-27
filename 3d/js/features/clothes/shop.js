@@ -466,7 +466,7 @@ export function nameShop(id) {
 /** Walk in through a town's door (✋ at the shopfront). */
 export function enterShop() {
     const sp = inTown() && ctx.town.spot("clothes");
-    if (!sp || !ctx.interiors.clothesShop) return false;
+    if (!sp || !ctx.interiors.clothesShop || kit.shutSay("clothes")) return false;
     nameShop(ctx.town.id);
     const n = ctx.world.road.nearest(sp.x, sp.z, ctx.car.s, {});
     const dr = { id: "clothes", s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
@@ -484,7 +484,7 @@ export function enterAs(id, opts = {}) {
 }
 export function addDoors() {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: "clothesShop" }, short: "CLOTHES", label: () => `👗 GO INTO ${shopOf(inTown() ? ctx.town.id : "lakewood").name.toUpperCase()}`, act: () => enterShop() });
+    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: "clothesShop" }, short: "CLOTHES", label: () => { const n = shopOf(inTown() ? ctx.town.id : "lakewood").name.toUpperCase(); return kit.open("clothes") ? `👗 GO INTO ${n}` : `👗 ${n} — ${kit.closedLine("clothes")}`; }, act: () => enterShop() });
 }
 
 on("clothes:stock", () => { if (cardOpen()) repaint(); });     // (the world's numbers arrived while the card is up)

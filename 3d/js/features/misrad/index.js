@@ -22,7 +22,7 @@ css("misrad", `.mis-form { filter: drop-shadow(0 4px 0 rgba(43,27,46,.35)); tran
 const D = { out: 0, at: null };
 /** Sun-Thu 8 to 8, Friday till 1; never on Shabbos or Yom Tov. → "open" | "shut" | "holy" */
 export function hours() {
-    const I = ctx.il; try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); if ((I && I.shabbosIL && I.shabbosIL()) || (d && d.yomtov)) return "holy"; } catch (e) { /* no calendar */ }
+    const I = ctx.il; try { if (I && I.shabbosIL && I.shabbosIL()) return "holy"; } catch (e) { /* no calendar */ }
     if (!I || !I.ilHour) return "open"; const h = I.ilHour(), w = I.ilDay(); return w === 6 ? "shut" : h >= 8 && h < (w === 5 ? 13 : 20) ? "open" : "shut";
 }
 const chased = () => !!((ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || (ctx.foot && ctx.foot.chasing));

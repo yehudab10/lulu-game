@@ -80,6 +80,12 @@ registerState("underworldDeal", {
         const car = ctx.car, road = ctx.world.road, o = D.offer;
         const who = o.who && o.who();
         let ms = car.s, md = car.d;
+        // (an upright phone's picture is narrower than the way between them: from the side it showed a field. On the line through both, from behind her car, they fit)
+        if (who && ctx.camera.aspect < 1) {
+            const dx = who.x - car.pos.x, dz = who.z - car.pos.z, l = Math.hypot(dx, dz) || 1;
+            ctx.cam.cinematic(_a.set(car.pos.x - dx / l * 6.4, 3.9, car.pos.z - dz / l * 6.4), _b.set((car.pos.x + who.x) / 2, 0.7, (car.pos.z + who.z) / 2), dt, 2.2, 50);
+            return true;
+        }
         if (who) { road.nearest(who.x, who.z, car.s, tmpB); ms = (car.s + tmpB.s) / 2; md = (car.d + tmpB.d) / 2; }
         road.point(ms - 2.5, md - 9.5, tmp);
         _a.set(tmp.x, 2.9, tmp.z);

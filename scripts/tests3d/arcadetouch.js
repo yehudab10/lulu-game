@@ -34,7 +34,7 @@ module.exports = {
     const tapEl = async sel => { const r = await rectOf(sel); if (!r) return false; await tap(r[0], r[1]); return true; };
     /** the screen point of a world point (the room's camera) */
     const scr = (x, y, z) => g(`(() => { const rt = ${R}, v = rt.lulu.obj.position.clone().set(${x}, ${y}, ${z}).project(rt.set.camera), r = document.getElementById("scene").getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; })()`);
-    const tapOpt = async re => { for (let i = 0; i < 60; i++) { const r = await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent) && getComputedStyle(b).visibility === "visible" && b.offsetParent); if (!b) return null; const q = b.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })()`); if (r) { await t.frames(6); await tap(r[0], r[1]); await t.frames(6); return true; } await t.L(`import("./js/core/dialog.js").then(m => (m.dialogFastForward(), true))`); await t.frames(4); } return false; };
+    const tapOpt = async re => { for (let i = 0; i < 60; i++) { const r = await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent) && getComputedStyle(b).visibility === "visible" && b.offsetParent); if (!b) return null; const q = b.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })()`); if (r) { await t.frames(6); await t.page.waitForTimeout(350); await tap(r[0], r[1]);          /* (a person reads it first: a finger in the first 0.3 s was hurrying the words, core/dialog.js) */ await t.frames(6); return true; } await t.L(`import("./js/core/dialog.js").then(m => (m.dialogFastForward(), true))`); await t.frames(4); } return false; };
     /** the play surface is the game's: nothing of the walk's (stick, jump pad, pedals, the room's ✋ / 🚪) on it; ✕ there */
     const layout = () => t.L(`(() => { const vis = s => { const e = document.querySelector(s); if (!e) return false; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === "none" || c.visibility === "hidden") return false; } return true; };
       const extra = [...document.querySelectorAll("#touchExtra > button")].filter(b => getComputedStyle(b).display !== "none").map(b => b.id);
@@ -180,6 +180,7 @@ module.exports = {
         await t.frames(40);
         const L = await layout();
         t.check(`${v}: ${id} — the stick gone, ✕ there`, L.stick === false && L.away === true, JSON.stringify(L));
+        if (id === "dance0" && v === "up") { const q = await t.L(`(() => { const r = s => document.querySelector(s).getBoundingClientRect(), a = r("#tx_arcAway"), l = r("#arcArrows .l"); return [Math.round(a.top), Math.round(l.bottom), innerHeight]; })()`); t.check("up: dance0 — ✕ in the bottom corner, far from where a thumb taps \"left\" (it stood right under the arrow: she walked out of the dance)", q[0] - q[1] > 150 && q[0] > q[2] * 0.8, JSON.stringify(q)); }
         if (id === "hoops0") hoopCheck(v, await g(`JSON.stringify(${D}.hoopFrame("hoops0"))`));
         await t.shot(`${id}-${v}`);
         await tapEl("#tx_arcAway");

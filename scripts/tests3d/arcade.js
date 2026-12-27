@@ -56,6 +56,12 @@ module.exports = {
 
     // ── 💳 the card: a game with no credits → nothing; load it through the machine's own choice ──
     t.check("no credits → the game doesn't start", await g(`(() => { ${D}.S.credits = 0; ${D}.use("roller0"); return true; })()`) && await t.frames(10) === undefined && await g(`!__interiors.room.mode && ${D}.S.credits === 0`));
+    await t.frames(110);
+    // …and she's told why, by a real press: Dovid answers from behind her back, out of the picture (nothing at all came: a dead button)
+    await g(`(() => { const r = window.__interiors.room, h = r.hots.find(x => x.id === "roller0"); r.lulu.obj.position.set(h.x, 0, h.z); r.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.frames(30);
+    await t.tap(0); await t.frames(16);
+    const told = await g(`(() => { const r = window.__interiors.room, b = r.bubbles.list.find(q => /No credits/.test(q.text)); if (!b) return null; const q = r.bubbles.box(b, r.set.camera), d = r.byId.dovid.p.obj.position, v = r.set.camera.position.clone().set(d.x, d.y + 1.6, d.z).project(r.set.camera); return { drawn: !b.gone && b.mat.opacity > 0.5, whole: !!q && q.x0 > -1.01 && q.x1 < 1.01 && q.y0 > -1 && q.y1 < 1, dovidOut: !(v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) }; })()`);
+    t.check("a ✋ at a machine with no credits: the answer is on the screen, though Dovid is not", !!told && told.dovidOut && told.drawn && told.whole, JSON.stringify(told));
     await t.frames(30);
     await g(`(${D}.use("card"), true)`);
     await t.until(`__lulu3d.ctx.dialogOpen`, "the card machine asks", 8000);
@@ -70,6 +76,8 @@ module.exports = {
     if (await t.until(`!!__interiors.room.mode && __lulu3d.ctx.arcade.debug.V.cabs.roller0.game`, "at Roll-a-Latke", 20000)) {
       t.check("a game costs its credits (4), not coins", await g(`ctx.arcade.card === 51`) && await coins() === c1);
       await t.frames(20);
+      { const v = JSON.parse(await g(`(() => { const h = document.querySelector("#arcBoard .how"); return JSON.stringify({ said: h.textContent, cap: !!h.querySelector(".glyph"), out: [...document.querySelectorAll("#arcBoard .cell")].filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.textContent) }); })()`));
+        t.check("the scoreboard's line shows its key caps, not their code, and every number and label stays in its box", /step away/.test(v.said) && !/[<>]/.test(v.said) && v.cap && !v.out.length, JSON.stringify(v)); }
       await t.shot("roller");
       const holds = [16, 15, 17, 14, 16, 15, 18, 13, 16];
       for (let i = 0; i < 9; i++) {
@@ -206,6 +214,9 @@ module.exports = {
       await t.until(`!__interiors.room.byId.dovid.goal`, "Dovid steps aside", 15000);
       await t.frames(20);
       await t.shot("prizes");
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(12);          // (the longest name there is, the phone on its side, the two pills in one row as with thumbs: it lay on her coins)
+        const q = await t.L(`import("./js/features/arcade/play.js").then(P => { const r = document.querySelector("#arcBoard .row"), was = r.innerHTML; P.cells([["prize", "The Dovid & Bubbe's poster", "#FFFFFF"], ["price", "150 🎟️", "#7CFF6B"], ["you have", "1,200 🎟️", "#FFE14F"]]); const a = r.getBoundingClientRect(), B = [...document.querySelectorAll("#hud .hud-tl .pill")].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()).slice(0, 2), p = B[0].left + B[0].width + 6 + B[1].width; return { board: a.left | 0, coins: p | 0 }; })`);
+        t.check("sideways, a prize's whole name stays off her coins", q.coins > 0 && q.board >= q.coins, JSON.stringify(q)); await t.page.setViewportSize(v0); await t.frames(12); }
       // walk the pointer to the poster (shelf 0, first): down + left a few times
       for (let i = 0; i < 4; i++) { await t.page.keyboard.press("ArrowDown"); await t.frames(3); }
       for (let i = 0; i < 5; i++) { await t.page.keyboard.press("ArrowRight"); await t.frames(3); }
@@ -270,12 +281,17 @@ module.exports = {
       await t.frames(10);
       const l = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
       t.check(`✋ at the door: GO INTO DOVID & BUBBE'S (${l})`, /DOVID/.test(l));
+      await g(`(${D}.A.force.open = false, true)`); await t.frames(4); const lc = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
+      t.check(`✋ …and while it's shut it says so, not GO INTO (${lc})`, /DOVID.*CLOSED · opens/.test(lc)); await g(`(${D}.A.force.open = true, true)`); await t.frames(4);
       await t.shot("door");
       await t.tap(0);
       t.check("…and in she goes", await t.until(inArcade, "in through the door", 60000));
       await t.frames(10);
-      await g(`(__interiors.room.leave(), true)`);
-      await t.until(`__lulu3d.state === "footRun"`, "back out on Avenue M", 30000);
+      // (off to the title screen in the middle of a game: the machine's look stayed on the page, and on a phone the stick and the pedals with it)
+      await g(`(ctx.arcade.debug.S.credits += 20, ${D}.use("roller0"), true)`);
+      const at = await t.until(`document.body.classList.contains("arcade-play")`, "at the machine", 20000);
+      await g(`(L3.setState("title"), true)`); await t.frames(5);
+      t.check("the title screen in the middle of a game: nothing of the machine stays on the page", at && !(await t.L(`document.body.classList.contains("arcade-play")`)));
     }
     await g(`(${D}.A.force.open = null, true)`);
   },

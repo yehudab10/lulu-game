@@ -13,7 +13,7 @@ import * as H from "../../hud.js";
 import { facingRoad } from "../../world.js";
 import { SPAWN, TUNE, MECH } from "./data.js";
 import { UW, live, chance, rand, pick, fill, coins, pay, earn, inTown, onFoot, chasing, calm, mode, need, models, cloneWithColors,
-    person, pt, carDist, makePad, bubble, toast, banner, log, stat, unbuiltAhead, reserve, drop, lulu } from "./common.js";
+    person, pt, carDist, way, makePad, bubble, toast, banner, log, stat, unbuiltAhead, reserve, drop, lulu } from "./common.js";
 import { addHeat } from "./heat.js";
 import { startDeal } from "./deal.js";
 
@@ -43,7 +43,7 @@ export function rideNow() {
 export function mechTick(dt) {
     const O = UW.offer;
     if (O && O.kind === "velvel") { tickShack(O, dt); return; }
-    if (!live() || ctx.state !== "playing" || inTown() || onFoot() || calm() || !/^(cruise|story)$/.test(mode())) return;
+    if (!live() || ctx.state !== "playing" || inTown() || onFoot() || calm() || way() < 0 || !/^(cruise|story)$/.test(mode())) return;      // (his shack stands on the up-the-lap side)
     const PL = ctx.party && ctx.party.planNow ? ctx.party.planNow() : null;
     if (PL && PL.world) { worldShackTick(PL); return; }
     UW.mechT -= dt * (damaged() || rideNow() ? 1.6 : 1);
@@ -150,6 +150,7 @@ function tickShack(O, dt) {
         if (rel < -150 || rel > 1000) clearShack(O);
         return;
     }
+    if (rel > 1300) { clearShack(O); return; }        // (she turned round / went home by a teleport: it held every other offer back for ever)
     if (ctx.state !== "playing") return;
     if (!O.announced && rel < 380) { O.announced = true; banner(MECH.banner, MECH.sub, 3200, "uw:offer"); }
     const near = rel < 170 && rel > -6 && !chasing();

@@ -261,7 +261,9 @@ async function sweep(t, ctx0 = {}) {
     const out = await waitFor(t, `L3.state === "footRun"`, 900);
     await t.frames(30);
     for (let k = 0; k < 30 && await g(`!!(ctx.foot.debug.F && ctx.foot.debug.F.phase === "script")`); k++) await t.frames(6);      // (a way out that is played: up the bunker's ladder)
+    let wall = await unseen(t); if (wall) { await t.frames(40); wall = await unseen(t); }
     const { probs, dist } = await outProbs(t, { at: d.at, world: world0, u0, near: ctx0.near, out });
+    if (wall && out) probs.push(`she isn't in the picture: ${wall}`);
     const line = `${name} [${room}, ${how}]: back out at the door (${dist.toFixed(1)} m)`;
     t.check(line, probs.length === 0, probs.join(", "));
     (probs.length ? R.wrong : R.done).push(probs.length ? `${name} [${room}]: ${probs.join(", ")}` : `${name} [${room}]`);
@@ -269,6 +271,17 @@ async function sweep(t, ctx0 = {}) {
   if (R.unreached.length) console.log(`  · ${ctx0.world || world0}: NOT REACHED (listed, not failed):\n      ${R.unreached.join("\n      ")}`);
   console.log(`  · ${ctx0.world || world0}: ${R.done.length} doors right, ${R.wrong.length} wrong, ${R.unreached.length} not reached`);
   return R;
+}
+
+/** Is there a wall between the lens and her, at her knees, her heart and her head? → its name, or "". (What is cut away between the two — trees,
+ *  the walls of a town: a material with `see…` in its key — is no wall; nor is a sprite or thin glass.) Out of the TKA Hotel, the highway's school and
+ *  three doors of the campus the lens stood inside the building: the whole picture was one flat color. */
+async function unseen(t) {
+  return t.L(`(() => { const c = __lulu3d.ctx, o = c.foot && c.foot.obj; if (__lulu3d.state !== "footRun" || !o) return ""; const T = c.THREE, r = new T.Raycaster(), eye = c.camera.position.clone(), hit = [];
+    for (const h of [0.5, 1.1, 1.6]) { const to = o.position.clone(); to.y += h; const d = to.sub(eye), L = d.length(); r.set(eye, d.normalize()); r.camera = c.camera; r.far = L - 0.5;
+      const q = r.intersectObjects([c.scene], true).find(x => { for (let p = x.object; p; p = p.parent) if (!p.visible || p === o) return false; if (x.object.isSprite || x.object.isPoints || x.object.isLine) return false; const m = [].concat(x.object.material)[0]; if (!m || (m.transparent && m.opacity < 0.6) || m.colorWrite === false) return false; let k = ""; try { k = m.customProgramCacheKey ? String(m.customProgramCacheKey()) : ""; } catch (e) { /* none */ } return !/see/i.test(k + String(m.onBeforeCompile || "")); });
+      if (!q) return ""; hit.push((q.object.name || (q.object.parent && q.object.parent.name) || q.object.type) + "@" + q.distance.toFixed(1)); }
+    return hit.join(" "); })()`);
 }
 
 /** Into a town (the way the doors test does it), stopped, then on foot. */
@@ -299,4 +312,4 @@ const CALM = `(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 999,
   ctx.traffic && (ctx.traffic.config.enabled = false, ctx.traffic.clear()),
   ctx.wallst && ctx.wallst.debug && (ctx.wallst.debug.MKT.force.hour = 10.5, ctx.wallst.debug.MKT.force.shut = false), true)`;
 
-module.exports = { ENABLE, sweep, outProbs, countRescues, standAt, spotsHere, whereExpr, findDoors, intoTown, onFoot, clearDialog, waitFor, CALM, NEAR };
+module.exports = { ENABLE, sweep, unseen, outProbs, countRescues, standAt, spotsHere, whereExpr, findDoors, intoTown, onFoot, clearDialog, waitFor, CALM, NEAR };

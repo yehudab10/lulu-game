@@ -44,6 +44,8 @@ module.exports = {
       t.check("the trees are kept off it; the highway's fence line has a hole there (the lawn is 130 m out)", P.res && P.free, JSON.stringify(P));
       const B = await g(`(() => { const b = ${L}.built(), o = ${L}.C.spots.find(s => s.obj).obj; return { tris: b.tris, total: Object.values(b.tris).reduce((a, n) => a + n, 0), meshes: o.children.filter(c => c.isMesh).map(c => c.name), solid: b.solid.length }; })()`);
       t.check("one model: the static park, the glass, the signs atlas, the staff's parked cars (+ the food truck and its sign)", ["CampusStatic", "CampusGlass", "CampusSigns", "CampusCars", "CampusTruck", "CampusTruckSign"].every(n => B.meshes.includes(n)) && B.meshes.length === 6, B.meshes.join());
+      const TREE = await t.L(`import("./js/core/seethrough.js").then(m => { let o = null; __lulu3d.ctx.scene.traverse(x => { if (x.name === "CampusStatic") o = x; }); if (!o) return null; const c = o.geometry.attributes.color; let n = 0; for (let i = 0; i < c.count; i++) if (c.getX(i) > 3) n++; return { cut: m.isSeeThrough(o.material), n, all: c.count }; })`);
+      t.check("the park's trees are cut away between the lens and her, like every tree", !!TREE && TREE.cut && TREE.n > 500 && TREE.n < TREE.all / 2, JSON.stringify(TREE));
       t.check("inside the budget: ≤ 48 k triangles for the whole park", B.total <= 48000, JSON.stringify(B.tris) + " = " + B.total);
       t.check("its buildings are solid (colliders round the walls)", B.solid > 150, String(B.solid));
       // (ci/glowup2: the glass is one-sided — a pane wound the wrong way round is a hole one looks through the building by)

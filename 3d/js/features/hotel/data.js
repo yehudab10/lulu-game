@@ -1,4 +1,5 @@
 // features/hotel/data.js — 🛎️ THE TKA HOTEL by JFK: every name, number and line (roadmap 48 b).
+import { restWord } from "../seasons/restword.js";
 import { icon } from "../../core/icons.js";
 /** A ✋ prompt's drawn icon + its words (core/icons.js; the prompts are HTML). */
 export const ic = (name, text) => `${icon(name)} ${text}`;
@@ -307,7 +308,7 @@ export const GATES = {
         name: "Bernie (the pool lift)", emoji: "🛗", color: "#00838F",
         tip: 10, ok: 0.55, more: 0.15, min: 0.15,        // his tip · the bluff's odds (fewer every time she's tried it lately)
         ask: "Room key, please. The pool's for guests — I'm the one who checks.",
-        holy: "Room key, please. The pool's for guests — I'm the one who checks. No key, no pool. Have a good Shabbos.",
+        get holy() { return restWord("Room key, please. The pool's for guests — I'm the one who checks. No key, no pool. Have a good Shabbos."); },
         opts: { no: "Never mind", bluff: "🤥 \"Room 412. The key's upstairs.\"", tip: n => `💵 Slip him ${n} 💰` },
         bluffOk: ["412? Mrs. Katz's granddaughter! Go, go — towels are on the left.", "412… sure. You've got the look of a 412. Up you go."],
         bluffNo: ["412 checked out on TUESDAY. Nice try. Come on — back to the lobby.", "*checks a clipboard* 412 is a dentist from Toledo. You're not a dentist from Toledo. Lobby. Now."],

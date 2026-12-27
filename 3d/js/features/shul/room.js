@@ -18,6 +18,7 @@ import { worldNow } from "../storefronts/hours.js";
 import { models, findNodes } from "../../models.js";
 import { store, saveSoon } from "../../core/save.js";
 import { defineInterior, pick, pool, roomClock } from "../interiors/engine.js";
+import { afterFloaters } from "../connect/talk.js";
 import * as D from "./data.js";
 
 // ── the room's measurements (metres) ─────────────────────────────────────
@@ -199,6 +200,7 @@ function build(rt) {
     const door = kit(rt, "Door"); if (door) { door.position.set(DOOR.x, 0, Z1); add(door); }
     const mdoor = kit(rt, "Door"); if (mdoor) { mdoor.position.set(-5.5, 0, Z1); add(mdoor); }
     rt.spots.door = { x: DOOR.x, z: DOOR.z, ry: Math.PI };
+    rt.lulu.obj.position.set(DOOR.x, 0, DOOR.z - 1.6); rt.lulu.obj.rotation.y = Math.PI;      // (in from her door, the shul before her: she stood in the middle of the room, looking at the way out)
 
     // ── the lobby: the coat rack with a hundred identical black hats, the memorial board, the candy man's seat ──
     S.box(2.9, 0.1, 0.5, 4.9, 1.05, Z0 + 0.3, WOOD).box(2.9, 0.1, 0.5, 4.9, 1.55, Z0 + 0.3, WOOD).box(2.9, 0.1, 0.5, 4.9, 2.05, Z0 + 0.3, WOOD)
@@ -299,7 +301,7 @@ function build(rt) {
     hotspots(rt, V);
     // first sight
     rt.every(18, 34, ambient, { gate: true, first: 6 });
-    rt.wait(1.1).then(() => { if (!rt.disposed) rt.bubble(V.said(), rt.lulu.obj, 3.2); });
+    rt.wait(1.1).then(() => { if (!rt.disposed) afterFloaters(rt, () => rt.bubble(V.said(), rt.lulu.obj, 3.2)); });      // ("First time here" and the plaque first)
     emit("shul:enter", { kind: P.kind, chanukah: P.chanukah });
     SAVE.visits++; saveSoon();
 }

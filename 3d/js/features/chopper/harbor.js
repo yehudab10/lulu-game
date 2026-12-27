@@ -7,8 +7,10 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { Bag, rng } from "../works/parts.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 import { disposeObj } from "../decor/props.js";
-import { ORIGIN } from "../manhattan/data.js";
+import { ORIGIN, GRID } from "../manhattan/data.js";
+import { WALL } from "./data.js";
 
 export const HARBOR = { west: -296, south: -410, near: 120, lift: 0.4, tubes: { a: { x: -160, z: -340 }, b: { x: -290, z: 130 } }, pad: [-274, -178, 17] };
 const H = HARBOR, C = { grass: "#86AF5C", grass2: "#77A150", path: "#D9C39B", brick: "#B98468", quay: "#8F8B84", line: "#FFF6DC", sand: "#E6D3A1", blue: "#3F7FB5", green: "#3E8E6B", red: "#C45A48" };
@@ -27,7 +29,17 @@ function court(b, b2, x, z, w, d, col, inner) {
     for (const s of [-1, 1]) { rect(b, x - w / 2, z + s * d / 2 - l / 2, x + w / 2, z + s * d / 2 + l / 2, C.line, 2); rect(b, x + s * w / 2 - l / 2, z - d / 2, x + s * w / 2 + l / 2, z + d / 2, C.line, 2); ring(b, x, z + s * (d / 2 - 4.4), 3.6, l, C.line); b2.cyl(0.09, 0.11, 3.4, "#5A6470", x, 1.7, z + s * (d / 2 + 0.7), {}, 6); b2.box(1.7, 1.1, 0.08, "#FFF6DC", x, 3.4, z + s * (d / 2 + 0.3)); }
     rect(b, x - w / 2, z - l / 2, x + w / 2, z + l / 2, C.line, 2); ring(b, x, z, 2.6, l, C.line);
 }
-function tree(b, x, z, r, R, cols) { const h = 2.0 + R() * 1.1; b.cyl(0.16, 0.22, h, "#7A5A3A", x, h / 2, z, {}, 5); const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, 0.92 + R() * 0.2, 1); g.rotateY(R() * 6); b.add(g, ["#4E8F45", "#5C9C4C", "#6BA653", "#43803F"][Math.floor(R() * 4)], x, h + r * 0.66, z); cols.push([x, z, 0.4]); }
+/** 🧱 The handball wall (features/handball plays on it): one wall, its painted court in front, a fish on its back. Everything where rules.js says the lines are. */
+function handballWall(f, b, cols) {
+    const { x, z } = WALL, w = 3.6, l = 0.09; rect(f, x - 9, z - 3.4, x + 9, z + 14.4, C.green); rect(f, x - w, z, x + w, z + 10.4, C.blue, 1);
+    for (const s of [-1, 1]) rect(f, x + s * w - l / 2, z, x + s * w + l / 2, z + 10.4, C.line, 2); for (const q of [4.9, 10.4]) rect(f, x - w, z + q - l / 2, x + w, z + q + l / 2, C.line, 2);
+    b.box(7.5, 5.0, 0.34, "#D9CDB4", x, 2.5, z - 0.17); b.box(7.8, 0.14, 0.5, "#8F8B84", x, 5.04, z - 0.17); for (const s of [-1, 1]) b.box(l, 4.9, 0.02, "#C45A48", x + s * w, 2.45, z + 0.008); b.box(w * 2, l, 0.02, "#C45A48", x, 4.86, z + 0.008);
+    for (const [q, h, c] of [[-2.2, 1.1, "#3F7FB5"], [0, 1.7, "#E4B04A"], [2.2, 1.1, "#3E8E6B"]]) b.cyl(h, h, 0.03, c, x + q, 2.5, z - 0.355, { rx: Math.PI / 2 }, 20);          // (its back: three suns, seen from the street)
+    b.box(3.2, 0.09, 0.5, "#A5744A", x + 6.6, 0.46, z + 6); for (const s of [-1, 1]) b.box(0.1, 0.42, 0.45, "#37474F", x + 6.6 + s * 1.3, 0.22, z + 6); for (let i = -4; i <= 4; i++) cols.push([x + i * 0.9, z - 0.17, 0.42]); for (const s of [-1, 0, 1]) cols.push([x + 6.6 + s, z + 6, 0.35]);
+}
+/** (a tree between the lens and her is cut away like every town's own: core/seethrough.js) */
+let LEAFY = null; const leafy = () => (LEAFY = LEAFY || seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, name: "HarborSolid" })));
+function tree(b, x, z, r, R, cols) { const n0 = b.parts.solid.length, h = 2.0 + R() * 1.1; b.cyl(0.16, 0.22, h, "#7A5A3A", x, h / 2, z, {}, 5); const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, 0.92 + R() * 0.2, 1); g.rotateY(R() * 6); b.add(g, ["#4E8F45", "#5C9C4C", "#6BA653", "#43803F"][Math.floor(R() * 4)], x, h + r * 0.66, z); for (const q of b.parts.solid.slice(n0)) { const c = q.attributes.color; for (let i = 0; i < c.count; i++) c.setX(i, c.getX(i) + LEAF_FLAG); } cols.push([x, z, 0.4]); }
 function boat(b, x, z, h, s, sail) { b.sub(k => { k.box(1.5, 0.7, 4.6, "#FFFFFF", 0, 0.35, 0); k.box(1.1, 0.7, 1.4, "#FFFFFF", 0, 0.35, 2.6, { ry: Math.PI / 4 }); k.box(1.2, 0.1, 3.8, "#B98468", 0, 0.74, 0); k.cyl(0.06, 0.08, 7, "#E8EEF2", 0, 4, 0.5, {}, 5); const t = new THREE.BufferGeometry(); t.setAttribute("position", new THREE.Float32BufferAttribute([0, 1.3, 0.3, 0, 7.3, 0.4, 0.5, 1.3, -2.5, 0, 1.3, 0.3, 0.5, 1.3, -2.5, 0, 7.3, 0.4, 0, 1.3, 0.8, 0, 6.6, 0.6, -0.3, 1.3, 2.7, 0, 1.3, 0.8, -0.3, 1.3, 2.7, 0, 6.6, 0.6], 3)); t.setAttribute("uv", new THREE.Float32BufferAttribute(new Array(24).fill(0), 2)); t.setIndex([...Array(12).keys()]); t.computeVertexNormals(); k.add(t, sail, 0, 0, 0); }, x, 0.05, z, { ry: h, s }); }
 
 function park() {
@@ -40,9 +52,9 @@ function park() {
     for (let z = S + 10; z < N - 4; z += 12) if (Math.abs(z - H.pad[1]) > 20) { b.box(0.6, 0.09, 2.2, "#A5744A", W + 7.2, 0.46, z); b.box(0.09, 0.5, 2.2, "#A5744A", W + 7.6, 0.72, z); for (const s of [-1, 1]) b.box(0.5, 0.42, 0.1, "#37474F", W + 7.3, 0.22, z + s * 0.8); }
     // the west strip, from the tip up to the tunnel: lawn · courts · the heliport's own place · lawn · courts · garden
     const lawn = (x0, z0, x1, z1) => { rect(f, x0, z0, x1, z1, C.grass); way(f, x0, z0, x1, z1, 2.2, C.path); way(f, x0, z1, x1, z0, 2.2, C.path); disc(f, (x0 + x1) / 2, (z0 + z1) / 2, 4.6, C.path, 1); disc(f, (x0 + x1) / 2, (z0 + z1) / 2, 2.6, C.grass2, 2); lamp(b, (x0 + x1) / 2, (z0 + z1) / 2); };
-    lawn(W + 10, -396, -256, -350); lawn(W + 10, -344, -256, -300); court(f, b, -271, -283, 13, 20, C.green, C.blue); court(f, b, -271, -254, 13, 20, C.blue, C.red); lawn(W + 10, -238, -256, -206);
+    lawn(W + 10, -396, -256, -350); lawn(W + 10, -344, -256, -300); court(f, b, -271, -283, 13, 20, C.green, C.blue); court(f, b, -271, -254, 13, 20, C.blue, C.red); handballWall(f, b, cols);
     lawn(W + 10, -150, -256, -108); court(f, b, -271, -90, 13, 20, C.red, C.green); lawn(W + 10, -72, -256, -30); disc(f, -271, -10, 13, C.sand, 0); ring(f, -271, -10, 13, 1.2, C.path, 1); lawn(W + 10, 12, -256, 56); court(f, b, -271, 74, 13, 20, C.green, C.blue);
-    for (const [x, z] of [[-271, -283], [-271, -254], [-271, -90], [-271, 74]]) open.push([x, z, 13]);
+    for (const [x, z] of [[-271, -283], [-271, -254], [-271, -90], [-271, 74]]) open.push([x, z, 13]); open.push([-271, WALL.z + 6, 11]);
     // things to climb on, in the sand
     b.box(3, 0.2, 3, "#FFD54F", -274, 2.4, -12); for (const s of [-1, 1]) for (const t of [-1, 1]) b.cyl(0.1, 0.1, 2.4, "#E4572E", -274 + s * 1.3, 1.2, -12 + t * 1.3, {}, 6); b.cone(2.4, 1.5, "#E4572E", -274, 4.2, -12, {}, 4); b.beam([-272.4, 2.4, -12], [-267, 0.3, -12], 1.0, "#29B6F6", 0.1); cols.push([-274, -12, 1.8]); open.push([-271, -10, 13]);
     // the tip: Dead Battery Park. A big round lawn, paths out of it like spokes, the café, the boathouse
@@ -96,8 +108,8 @@ function cut(root) {
 const far = (k, x, z) => { const [a, b, c, d] = PIECES[k]; return Math.hypot(Math.max(Math.max(a, H.west) - x, 0, x - c), Math.max(Math.max(b, H.south) - z, 0, z - d)); };
 
 export function build() {
-    drop(); const g = new THREE.Group(); g.name = "HarborPark"; g.position.set(ORIGIN.x, 0, ORIGIN.z); const k = park(), flats = k.f.build("HarborGround"), solid = k.b.build("HarborThings"); g.add(flats, solid); const cuts = [...cut(flats), ...cut(solid)]; g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = o.parent === flats || o === flats; } });
-    P = { g, flats, solid, cuts, sky: null, up: false, cols: [], trees: k.trees, hid: [] }; for (const [x, z, r] of k.cols) { const c = ctx.town.addCollider({ x: ORIGIN.x + x, z: ORIGIN.z + z, r, kind: "tree" }); if (c) P.cols.push(c); } g.visible = false; ctx.scene.add(g); return P;
+    drop(); const g = new THREE.Group(); g.name = "HarborPark"; g.position.set(ORIGIN.x, 0, ORIGIN.z); const k = park(), flats = k.f.build("HarborGround"), solid = k.b.build("HarborThings"); for (const m of solid.children) if (m.isMesh && m.material.name === "DecorSolid") m.material = leafy(); g.add(flats, solid); const cuts = [...cut(flats), ...cut(solid)]; g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = o.parent === flats || o === flats; } });
+    P = { g, flats, solid, cuts, sky: null, up: false, cols: [], over: [], trees: k.trees, hid: [] }; for (const [x, z, r] of k.cols) { const c = ctx.town.addCollider({ x: ORIGIN.x + x, z: ORIGIN.z + z, r, kind: "tree" }); if (c) P.cols.push(c); } g.visible = false; ctx.scene.add(g); return P;
 }
 /** The sky's own things: made the first time she is up there, kept while the town stands. */
 function lift(on) {
@@ -105,6 +117,10 @@ function lift(on) {
     if (on && !P.sky) {
         const s = P.sky = new THREE.Group(), b = new Bag(); s.name = "HarborSky"; mound(b, H.tubes.a.x, H.tubes.a.z, Math.PI, 46); mound(b, H.tubes.b.x, H.tubes.b.z, -Math.PI / 2, 26); b.box(52, 0.9, 62, C.quay, H.west - 24, 0.1, H.tubes.b.z); b.box(46, 0.3, 56, C.grass, H.west - 24, 0.55, H.tubes.b.z); s.add(b.build("HarborMounds")); s.add(P.shore = shore()); s.add(P.glow = glows(LAMPS));
         const w = ctx.town.built && ctx.town.built.waters && ctx.town.built.waters[0]; if (w) for (const [x0, z0, x1, z1] of [[330, H.south, 1900, 1500], [603, -1780, 1900, H.south]]) { const q = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), uv = q.attributes.uv, gp = w.geometry.parameters; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / gp.width, uv.getY(i) * (z1 - z0) / gp.height); const m = new THREE.Mesh(q, w.material); m.position.set((x0 + x1) / 2, H.lift + 0.02, (z0 + z1) / 2); m.name = "HarborWater"; m.userData.shared = true; s.add(m); }
+        // the tunnels' roads lay on the river out to the haze: asphalt is painted with a depth bias (-4 for its lines), stronger than the 40 cm the water is lifted. So: the same water once more over the two, with that bias
+        const W = (ctx.town.built && ctx.town.built.waters) || [], wa = W[0], wb = W[1], over = (o, x0, z0, x1, z1) => { if (!o) return; const B = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position), q = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), p = q.attributes.position; for (let i = 0; i < 4; i++) q.attributes.uv.setXY(i, (p.getX(i) - B.min.x) / (B.max.x - B.min.x), (B.max.z - p.getZ(i)) / (B.max.z - B.min.z));
+            const mt = o.material.clone(); mt.polygonOffset = true; mt.polygonOffsetFactor = mt.polygonOffsetUnits = -4; const m = new THREE.Mesh(q, mt); m.position.y = H.lift + 0.03; m.name = "HarborOver"; m.userData.shared = true; P.over.push(m); s.add(m); }, ta = GRID.tunnels.a, tb = GRID.tunnels.b;
+        over(wa, ta.c - 14, ta.from - 60, ta.c + 14, H.south); over(wb, tb.from - 60, tb.c - 14, H.west - 52, tb.c + 14);
         P.g.add(s);
     }
     if (P.sky) P.sky.visible = on;
@@ -116,5 +132,5 @@ export function tick(me) {
     if (up && P.shore && ctx.scene.fog) { const n = ctx.atmos ? ctx.atmos.night || 0 : 0; P.shore.material.color.copy(ctx.scene.fog.color).lerp(_c.set("#6F8CB0"), 0.3 * (1 - n)).multiplyScalar(1 - n * 0.2); P.glow.material.opacity = Math.max(0, n - 0.15); P.glow.visible = n > 0.2; }
 }
 export function drop() {
-    if (!P) return; if (P.up) lift(false); for (const c of P.cols) c.r = 0; P.g.traverse(o => { if (o.userData.shared) o.geometry.dispose(); }); if (P.shore) for (const o of [P.shore, P.glow]) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } disposeObj(P.g); P = null;
+    if (!P) return; if (P.up) lift(false); for (const c of P.cols) c.r = 0; P.g.traverse(o => { if (o.userData.shared) o.geometry.dispose(); }); for (const m of P.over) m.material.dispose(); if (P.shore) for (const o of [P.shore, P.glow]) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } disposeObj(P.g); P = null;
 }

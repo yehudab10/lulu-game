@@ -130,7 +130,7 @@ function haltAt(f, T) {
 function tram(hold, f) {
     if (hold && RAIL.hold == null) {
         const T = ctx.town.debug.S.T; if (!T || !T.trains) return;
-        if (ctx.useit && ctx.useit.debug && ctx.useit.debug.station && ctx.useit.debug.station.riding) { SN.rode = SN.n; return; }
+        if (ctx.useit && ctx.useit.debug && ctx.useit.debug.station && ctx.useit.debug.station.ST.riding) { SN.rode = SN.n; return; }
         if (ctx.foot && ctx.foot.phase === "script") return;         // (walking in, getting on: wait)
         // (she was on it: it stops where it has let her off, never jumps back under her eyes)
         if (SN.rode === SN.n) { if (T.trains.some(tr => tr.obj.visible && tr.state === "dwell")) return; RAIL.hold = railNow(); } else { const h = haltAt(f, T); if (railNow() < h) return; RAIL.hold = h; }

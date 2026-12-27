@@ -27,7 +27,7 @@ css("partners-plan", `
 .pz-plan { display: none; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; margin-top: 6px; }
 .pz-plan.on { display: flex; }
 .pz-plan b { background: rgba(33,18,46,.84); color: #FFE082; border-radius: 999px; padding: 5px 16px; font-weight: 700; font-size: 15px; white-space: nowrap; border: 2px solid #7E57C2; }
-.pz-plan small { background: rgba(255,248,238,.9); color: var(--ink, #2b1b2e); border-radius: 999px; padding: 2px 12px; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.pz-plan small { background: rgba(255,248,238,.9); color: var(--ink, #2b1b2e); border-radius: 12px; padding: 2px 12px; font-weight: 600; font-size: 12px; white-space: normal; width: max-content; max-width: min(84vw, 560px); text-align: center; line-height: 1.25; }
 @media (max-width: 560px) { .pz-plan b { font-size: 12px; padding: 4px 10px; } .pz-plan small { font-size: 10px; } }
 body.tv .pz-plan b { font-size: 24px; padding: 8px 24px; } body.tv .pz-plan small { font-size: 18px; }
 `);

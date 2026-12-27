@@ -14,7 +14,7 @@ import * as H from "../../hud.js";
 import { facingRoad } from "../../world.js";
 import { SPAWN, TUNE, COP, CAST } from "./data.js";
 import { UW, live, chance, rand, pick, fill, coins, pay, inTown, onFoot, chasing, calm, mode, need, models, cloneWithColors,
-    person, pt, carDist, makePad, bubble, toast, banner, log, stat, removeCar, drop } from "./common.js";
+    person, pt, carDist, way, makePad, bubble, toast, banner, log, stat, removeCar, drop } from "./common.js";
 import { addHeat, heat } from "./heat.js";
 import { startDeal } from "./deal.js";
 
@@ -31,7 +31,7 @@ function canCrook() {
 
 // ── a ⚠️ warning → his cruiser on the shoulder ahead ─────────────────────
 export function onWarning() {
-    if (!canCrook() || UW.offer || chasing() || inTown() || onFoot() || ctx.state !== "playing") return false;
+    if (!canCrook() || UW.offer || chasing() || inTown() || onFoot() || way() < 0 || ctx.state !== "playing") return false;
     if (!/^(cruise|story)$/.test(mode()) || (ctx.hustle && ctx.hustle.job)) return false;
     if (UW.runT < SPAWN.firstAfter && !UW.force.offer) return false;
     const price = priceNow();
@@ -107,7 +107,7 @@ export function offersTick(dt) {
         if (rel < -140 || rel > 600) clearOffer(O);
         return;
     }
-    if (chasing() && ctx.state === "playing") { clearOffer(O); return; }          // (no deals mid-chase: he's gone)
+    if ((chasing() && ctx.state === "playing") || rel > 600) { clearOffer(O); return; }          // (no deals mid-chase: he's gone)
     if (ctx.state !== "playing") return;
     const near = rel < 170 && rel > -6;
     if (near) { H.prompt(COP.prompt); O.prompted = true; }

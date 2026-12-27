@@ -97,7 +97,7 @@ function coatParts(p, shirt) {
         for (const y of [1.08, 0.93, 0.78]) out.push(part(sph(0.016, 8, 6), shade(c, 0.55), { y, z: 0.205 + (1.08 - y) * 0.15 }));
     } else if (p.shape === "puffer") {
         out.push(part(sph(1, 16, 12), c, { y: 1.09, sx: 0.252, sy: 0.27, sz: 0.205 }));
-        for (const [y, r] of [[1.25, 0.2], [1.12, 0.245], [0.98, 0.238], [0.86, 0.19]]) out.push(part(tor(r, 0.018, Math.PI * 2, 5, 20), shade(c, 0.86), { y, rx: Math.PI / 2, sz: 0.8 }));
+        for (const [y, r] of [[1.25, 0.2], [1.12, 0.245], [0.98, 0.238], [0.86, 0.19]]) out.push(part(tor(r, 0.018, Math.PI * 2, 5, 20), shade(c, 0.86), { y, rx: Math.PI / 2, sy: 0.82 }));
         out.push(part(tor(0.09, 0.045), c, { y: 1.34, rx: Math.PI / 2 }));                         // the big collar
     } else if (p.shape === "cardigan") {
         out.push(part(sph(1, 10, 8), shirt, { y: 1.13, sx: 0.042, sy: 0.215, sz: 0.153 }));        // (the blouse down the front)
@@ -129,7 +129,7 @@ function accParts(p) {
     } else if (p.shape === "pearls") {
         for (let k = 0; k < 16; k++) {
             const a = (k / 16) * Math.PI * 2;
-            out.body.push(part(sph(0.017, 8, 6), c, { x: Math.sin(a) * 0.112, y: 1.31 - Math.max(0, Math.cos(a)) * 0.05, z: Math.cos(a) * 0.1 + 0.012 }));
+            out.body.push(part(sph(0.017, 8, 6), c, { x: Math.sin(a) * 0.115, y: 1.31 - Math.max(0, Math.cos(a)) * 0.05, z: Math.cos(a) * 0.128 + 0.014 }));
         }
     } else if (p.shape === "bag") {
         out.body.push(part(box(0.17, 0.12, 0.065), c, { x: -0.285, y: 0.93, z: -0.03 }));
@@ -216,14 +216,16 @@ export function dress(obj, outfit) {
 }
 
 // ── her Lulus: every one people.js spawns for HER is dressed + remembered (a change re-dresses them in place) ──
-const mine = new Set();
+// (held lightly: held hard, the Lulu of every room she had ever been in stayed, and her room with her — some megabytes a visit, for good)
+const mine = { refs: new Set(), all: new WeakSet(), add(o) { if (!this.all.has(o)) { this.all.add(o); this.refs.add(typeof WeakRef === "function" ? new WeakRef(o) : { deref: () => (o.parent ? o : null) }); } }, has(o) { return this.all.has(o); },
+    *[Symbol.iterator]() { for (const w of this.refs) { const o = w.deref(); if (o) yield o; else this.refs.delete(w); } } };
 setDresser((obj, outfit) => {
     dress(obj, outfit);
-    if (outfit === undefined) mine.add(obj);
+    if (outfit === undefined) { mine.add(obj); if (mine.refs.size > 24) for (const _ of mine) { /* the empty ones go */ } }
 });
 function redressMine() {
     for (const obj of mine) {
-        if (!obj.parent) { mine.delete(obj); continue; }
+        if (!obj.parent) continue;
         dress(obj);
     }
     if (ctx.foot && ctx.foot.obj && !mine.has(ctx.foot.obj) && ctx.foot.lookCode === 0) dress(ctx.foot.obj);

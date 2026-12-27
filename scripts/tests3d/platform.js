@@ -32,6 +32,10 @@ module.exports = {
     await t.tap(1);
     t.check("○ again → the home screen", await t.L(`/PLAY/.test(document.querySelector("#screenCard").textContent)`) && await focus() === "tg_more");
     for (let i = 0; i < 6 && await focus() !== "play"; i++) await t.tap(12);
+    // a phone's keyboard pushes the page up; when the last text field is left, the page is back in its place
+    const page = await t.L(`(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), i = document.createElement("input"), j = document.createElement("input"), h = document.createElement("div"); h.style.cssText = "position:absolute;top:0;width:1px;height:3000px"; document.body.append(h, i, j);
+      i.focus({ preventScroll: true }); window.scrollTo(0, 120); document.body.scrollTop = 120; const at = () => window.scrollY + document.body.scrollTop, up = at(); j.focus({ preventScroll: true }); await w(400); const next = at(); j.blur(); await w(400); const after = at(); h.remove(); i.remove(); j.remove(); return { up, next, after }; })()`);
+    t.check("after typing the page is back in its place (and stays up while she types in the next field)", page.up > 0 && page.next > 0 && page.after === 0, JSON.stringify(page));
     t.check("D-pad ↑ back to ▶ PLAY", await focus() === "play");
 
     // drive briefly in TV mode with the DualSense (R2 = gas)
@@ -46,6 +50,9 @@ module.exports = {
     // no WebGL → friendly fallback card with a link to the 2D game
     await t.page.goto(t.page.url().replace(/\?.*$/, "?test&nowebgl"));
     await t.page.waitForTimeout(1500);
+    const SC = require("../lib/styleclash.js")();
+    t.check("every feature's styles are put into the page (no two under one name)", SC.n > 100 && !SC.twice.length, SC.twice.join(" · "));
+    t.check("…and no feature's plain style dresses another feature's screen", !SC.clash.length, SC.clash.join(" · "));
     t.check("no-WebGL fallback card", await t.L(`/2D game/.test((document.getElementById("loading") || {}).textContent || "")`));
     t.check("fallback mentions the PlayStation", await t.L(`/PlayStation/.test(document.getElementById("loading").textContent)`));
     await t.shot("nowebgl");

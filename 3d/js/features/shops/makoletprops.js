@@ -14,9 +14,11 @@ import { ctx, on, addActor } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { tween } from "../../core/tween.js";
 import { addUse, useAt, facing, footF } from "../useit/index.js";
+import { solidProps, along } from "../town/props.js";
 
 const VIS = 45, REACH = 1.6, COIN = 1;
 const M = { key: "", g: null, lid: null, freezer: null, gumball: null, actor: null };
+const solid = solidProps();        // (she walks round the freezer, never through it)
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 /** A box / cylinder with one colour, placed — for merging. */
@@ -66,15 +68,17 @@ function build(sp) {
     M.freezer = { x: fx - ix * 1.0, z: fz - iz * 1.0, px: fx, pz: fz };
     M.gumball = { x: gx - ix * 0.75, z: gz - iz * 0.75, px: gx, pz: gz };
     M.g = g; M.hinge = hinge; M.knob = knob;
+    M.solid = [...along(fx, fz, sp.ux, sp.uz, 1.2, 0.34), [gx, gz, 0.16]];
     return g;
 }
-function clear() { if (M.g) { M.g.removeFromParent(); M.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); } M.g = null; M.key = ""; M.freezer = M.gumball = null; }
+function clear() { if (M.g) { M.g.removeFromParent(); M.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); } solid.clear(); M.g = null; M.key = ""; M.freezer = M.gumball = null; }
 
 function tick() {
     const T = ctx.town, sp = T && T.active && T.spot ? T.spot("makolet") : null;
     if (!sp || !ctx.scene) { if (M.g) clear(); return true; }
     const key = `${T.id}:${sp.x.toFixed(1)}:${sp.z.toFixed(1)}`;
     if (key !== M.key) { clear(); M.key = key; ctx.scene.add(build(sp)); }
+    solid.set(key, M.solid);
     const her = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
     M.g.visible = !!her && Math.hypot(her.x - sp.x, her.z - sp.z) < VIS;
     return true;
@@ -92,14 +96,14 @@ addUse({ id: "makoletFreezer", short: "ICE POP", r: REACH, label: () => `🧊 An
         if (!wallet.spend(COIN)) { say("*peers into the freezer* …no coin. The ice pops stay frozen. Like her bank account."); return; }
         useAt(c, { g: "reach", kind: "open", at: 0.35, dur: 1.6,
             beat: (t) => { if (M.hinge && t < 0.1) anim(M.hinge, { "rotation.x": -1.15 }, { dur: 0.35, ease: "back", key: "lid" }); },
-            end: () => { if (M.hinge) anim(M.hinge, { "rotation.x": 0 }, { dur: 0.3, ease: "out", key: "lid" }); say(pick([`*clink* ${COIN} 💰 … a blue raspberry ice pop. Her tongue is a crime scene.`, `*clink* ${COIN} 💰 … the ice pop is frozen to the wrapper. Classic.`, `*clink* ${COIN} 💰 … *slurp* — summer, on a stick.`])); } });
+            end: () => { if (M.hinge) anim(M.hinge, { "rotation.x": 0 }, { dur: 0.3, ease: "out", key: "lid" }); say(pick([`*clink* A blue raspberry ice pop. Her tongue is a crime scene.`, `*clink* The ice pop is frozen to the wrapper. Classic.`, `*clink* *slurp* Summer, on a stick.`])); } });
     } });
 addUse({ id: "makoletGumball", short: "GUMBALL", r: REACH, label: () => `🍬 A gumball · ${COIN} 💰`, find: () => (near(M.gumball) ? M.gumball : null),
     act: c => {
         if (!wallet.spend(COIN)) { say("*pats her pockets* …not even one coin. The gumballs judge her."); return; }
         useAt(c, { g: "reach", kind: "buy", at: 0.3, dur: 1.4,
             beat: (t) => { if (M.knob && t < 0.1) anim(M.knob, { "rotation.y": M.knob.rotation.y + Math.PI }, { dur: 0.45, ease: "inOut", key: "knob" }); },
-            end: () => say(pick([`*clink* ${COIN} 💰 … *chomp* — it tastes like 1987.`, `*clink* ${COIN} 💰 … a green one. Lime? Mint? A mystery.`])) });
+            end: () => say(pick([`*clink* *chomp* It tastes like 1987.`, `*clink* A green one. Lime? Mint? A mystery.`])) });
     } });
 
 export const makoletPropsDebug = { M, tick };

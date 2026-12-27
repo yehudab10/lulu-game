@@ -64,7 +64,7 @@ export async function talk() {
         const c = await choose(W.operator.name, pick(L.pesselHello), [`Sit down · ${W.cost} coins`, "Not now"], { emoji: "🎡", person: S.op });
         if (c !== 0) return;
         if (!K.pay(W.cost)) { await dlgSay(W.operator.name, pick(L.pesselBroke), { person: S.op }); return; }
-        ride();
+        if (ctx.pickup) ctx.pickup.paid("wheel", W.cost, { what: "your ride", from: W.operator.name, secs: 60 }); ride();
     } finally { S.talking = false; }
 }
 export function ride() {
@@ -100,7 +100,7 @@ function step(R, dt, P, me, F) {
     return true;
 }
 function finish(R, me, F, cut) {
-    if (R.done) return; R.done = true; S.ride = null; K.busy(""); ctx.foot.pose(0);
+    if (R.done) return; R.done = true; S.ride = null; if (ctx.pickup) ctx.pickup.done("wheel"); K.busy(""); ctx.foot.pose(0);
     if (cut) { me.obj.position.y = 0; return; }
     _p.set(R.id < 0 ? 1 : -1.2, 0, Z + 6.4).applyMatrix4(S.group.matrixWorld); me.obj.position.copy(_p); me.obj.rotation.set(0, yaw(), 0); F.pos.set(_p.x, 0, _p.z); if (F.h != null) F.h = yaw();
     if (ctx.cam.free) ctx.cam.free.reset(yaw() + 2.4); ctx.cam.snap(); if (R.id >= 0) K.say(S.op && S.op.obj, pick(L.pesselOff));
@@ -116,6 +116,11 @@ function camera(R, dt, me) {
     if (R.snap || !R.c) { R.c = _v.clone(); R.l = _look.clone(); R.snap = false; } else { R.c.lerp(_v, Math.min(1, dt * 9)); R.l.lerp(_look, Math.min(1, dt * 9)); }
     cam.position.copy(R.view === 0 ? _v : R.c); cam.up.set(0, 1, 0); cam.lookAt(R.l); cam.fov += (fov - cam.fov) * Math.min(1, dt * 5); cam.updateProjectionMatrix(); ctx.cam.snap(); return true;
 }
+/** The deck it stands on, its four feet, the ticket box, the sign's posts. */
+export const solids = [];
+for (let x = -4.6; x <= 4.7; x += 0.92) for (const z of [-1.2, 0, 1.2]) solids.push([x, Z + z, 0.6, "deck"]);
+for (const x of [-6.6, 6.6]) for (const z of [-3.1, 3.1]) solids.push([x, Z + z, 0.45, "post"]);
+solids.push([3.0, 6.6, 0.42, "counter"], [3.8, 6.6, 0.42, "counter"], [-9.8, 9.06, 0.2, "post"], [-3, 9.06, 0.2, "post"]);
 export const actions = [{ id: "wheel", x: 2.2, z: 9.2, r: 2.8, label: () => `SIT ON ${W.name} · ${W.cost} coins`, act: talk }];
 export function dispose() { if (S.ride && ctx.foot && ctx.foot.person) finish(S.ride, ctx.foot.person, ctx.foot.debug.F, true); if (S.unseat) S.unseat(); Object.assign(S, { group: null, rotor: null, cars: null, bulbs: null, sign: null, op: null, unseat: null }); }
 export const debug = { S, low, turned, still };

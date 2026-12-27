@@ -181,7 +181,7 @@ export const BL = {
     broke: "None you can afford, sweetie. …Coming quietly, then.",
     noLawyer: "‹ Never mind — I'll come quietly",
     lawyerTag: (fee, cut) => `${fee} coins · fine −${Math.round(cut * 100)}%`,
-    bill: paid => `${paid > 0 ? `That's ${paid.toLocaleString()} coins` : "No coins? …We'll write that down"}, and a day's hold on your credit cards. Your debit card still works. We're not monsters.`,
+    bill: paid => `${paid > 0 ? `That's ${paid.toLocaleString("en-US")} coins` : "No coins? …We'll write that down"}, and a day's hold on your credit cards. Your debit card still works. We're not monsters.`,
     stay: "Crunch, crunch. …Bureau walls, sweetie. Very thick. Just a little while.",
     fooled: "The flower van lady squints at you… and goes back to her crossword.",
     badge: { id: "bureauMet", icon: "🕴️", name: "Met the Bureau", desc: "Get a knock on the door from the Bureau of Beeps" },

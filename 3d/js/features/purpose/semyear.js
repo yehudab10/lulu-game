@@ -17,7 +17,7 @@ import { MAIN } from "../sem/rooms.js";
 import { attach, tw, stageShot, unstage, beep } from "./suitcase.js";
 import { SEMYEAR as Y, CASE } from "./data.js";
 
-export const G = store("purposeSem", { grad: 0 });
+export const G = store("purposeSem", { grad: 0, hood: 0 });
 const X = { live: () => false, busy: false };
 const KIND = { cls: "#4AA8FF", ch: "#FF4F9A", cur: "#9B6BFF" };
 /** { cls, ch, cur, n, need, stars: [kind…] (capped at need, in the order: classes, chessed, curfews) } */
@@ -74,9 +74,11 @@ function scroll(own) {
 }
 /** (picture tests hold the beat at a named moment: X.pause = "peak" | "hug") */
 const gate = async (rt, name) => { while (X.pause === name && !rt.disposed) await rt.wait(0.15); };
+/** The hoodie is hers from graduation on (called away before it was handed over: it hangs in her closet the next time she is at the sem or at home). */
+function hoodie() { if (G.hood || !ctx.clothes || !ctx.clothes.give) return; ctx.clothes.give("sem_hoodie"); G.hood = 1; saveSoon(); }
 async function graduate(rt) {
     if (X.busy || G.grad) return;
-    X.busy = true; rt.busy = true;          // (rt.busy: no ✋ prompt on screen during the beat)
+    X.busy = true; rt.onGone(() => { X.busy = false; }); rt.busy = true;          // (rt.busy: no ✋ prompt on screen during the beat)
     try {
         const d = attach(rt), o = rt.lulu.obj, M = rt.byId.menaheles, sp = { emoji: "🗂️", person: M };
         if (!models.imaPerson) { try { await ensureModels(["imaPerson"]); } catch (e) { /* she's there in words */ } }
@@ -137,7 +139,7 @@ async function graduate(rt) {
         try {
             if (ctx.clothes && ctx.clothes.give && ctx.clothes.wear) {
                 await rt.say(M.name || "The menaheles", Y.hoodie, sp);
-                ctx.clothes.give("sem_hoodie");
+                hoodie();
                 ctx.clothes.wear(Object.assign({}, ctx.clothes.current ? ctx.clothes.current() : {}, { top: "sem_hoodie" }), "gift");
             }
         } catch (e) { console.warn("[purpose] hoodie", e); }
@@ -154,6 +156,7 @@ on("interior:enter", e => {
     try {
         const rt = current();
         if (!rt) return;
+        if (G.grad && (e.id === "semMain" || e.id === "luluHome")) hoodie();
         if (e.id === "semMain" && SEM.enrolled) {
             chart(rt);
             const h = rt.hots.find(x => x.id === "semOffice");

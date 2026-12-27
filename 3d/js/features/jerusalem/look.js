@@ -12,7 +12,7 @@
 import { ctx } from "../../core/ctx.js";
 import { Patches } from "../town/spill.js";
 import { PL } from "../town/plan.js";
-import { Parts, mats, facing, sift } from "./geo.js";
+import { Parts, mats, facing, sift, thin } from "./geo.js";
 import { solid } from "./index.js";
 
 const SEEN = [-165, 175, -350, 440];      // (where she, or the lens behind her, can be)
@@ -32,6 +32,8 @@ export function buildLook(group) {
     const FS = [0, 1, 2, 3].map(() => new Parts()), sec = (x, z) => FS[(x < 0 ? 0 : 1) + (z < 60 ? 0 : 2)];
     const F = { box: (...a) => sec(a[3], a[5]).box(...a), sphere: (...a) => sec(a[1], a[3]).sphere(...a), cyl: (...a) => sec(a[3], a[5]).cyl(...a) };
     beyond(F, n);
+    // (the terraces behind the corner of Strauss + HaNevi'im: she walked round the last house and into them)
+    for (const [x0, z0, x1, z1] of [[122, -121.6, 156, -121.6], [156, -121.6, 156, -152]]) { const m = Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.6); for (let i = 0; i <= m; i++) solid(x0 + (x1 - x0) * i / m, z0 + (z1 - z0) * i / m, 1.1, "wall"); }
     hills(F, n);
     LK.stats = { n, tris: Math.round(P.tris + G.tris), far: Math.round(FS.reduce((s, p) => s + p.tris, 0)) };
     for (const p of FS) for (const k in p.lists) p.lists[k] = p.lists[k].map(g => facing(g, SEEN)).filter(g => g.attributes.position.count);      // (the far side of a far house)
@@ -70,9 +72,9 @@ function yaffo(P, G, Y, RL, n) {
     for (const s of RL.stations || []) for (const dz of [-12.5, 12.5]) if (!atCross(s.z + dz, 1) && s.z + dz < RL.z1 + 4) at.push(s.z + dz);   // (on the island, past the shelter)
     for (const z of at) {
         P.cyl(0.3, 0.34, 0.35, x0, 0.18, z, "#8C857A", 8);
-        P.cyl(0.13, 0.17, 6.5, x0, 3.4, z, "#55605A", 8);
+        thin(P.cyl(0.13, 0.17, 6.5, x0, 3.4, z, "#55605A", 8));
         P.box(Math.abs(tracks[1] - tracks[0]) + 1.0, 0.12, 0.12, x0, 6.35, z, "#55605A");
-        for (const tx of tracks) { P.box(0.04, 0.12, 0.6, tx, 6.25, z, "#3B3F3C", { rx: 0.0 }); P.box(0.05, 0.75, 0.05, tx, 5.95, z, "#3B3F3C"); P.box(0.9, 0.06, 0.06, (tx + x0) / 2, 5.8, z, "#55605A", { rz: (tx > x0 ? -1 : 1) * 0.55 }); }
+        for (const tx of tracks) { P.box(0.04, 0.12, 0.6, tx, 6.25, z, "#3B3F3C", { rx: 0.0 }); P.box(0.05, 0.75, 0.05, tx, 5.95, z, "#3B3F3C"); P.box(1.62, 0.06, 0.06, x0 + Math.sign(tx - x0) * 0.8, 5.92, z, "#55605A", { rz: Math.sign(tx - x0) * 0.52 }); }      // (the brace, from the pole up to its arm)
         P.cyl(0.18, 0.18, 0.12, x0, 6.65, z, "#3B3F3C", 8);
         solid(x0, z, 0.25, "pole");
         n.poles++;
@@ -91,12 +93,11 @@ function yaffo(P, G, Y, RL, n) {
         if (k % 2 === 0) {
             P.box(1.5, 0.02, 1.5, x, 0.055, z, "#3A3936");
             for (let g = -0.6; g <= 0.6; g += 0.3) P.box(0.04, 0.025, 1.5, x + g, 0.06, z, "#2A2A28");
-            P.cyl(0.11, 0.16, 3.6, x, 1.8, z, "#6B5A45", 6);
-            P.cyl(0.06, 0.08, 1.2, x + 0.3, 3.6, z + 0.1, "#6B5A45", 5, { rz: -0.5 });
+            thin(P.cyl(0.11, 0.16, 3.6, x, 1.8, z, "#6B5A45", 6), P.cyl(0.06, 0.08, 1.2, x + 0.3, 3.6, z + 0.1, "#6B5A45", 5, { rz: -0.5 }));
             const c = LEAF[(k + (s > 0 ? 1 : 0)) % LEAF.length];
-            P.sphere(1.45, x, 4.75, z, c, { sy: 0.72, seg: 8 });
-            P.sphere(1.0, x + 0.7, 5.05, z + 0.4, LEAF[(k + 2) % LEAF.length], { sy: 0.7, seg: 7 });
-            P.sphere(0.95, x - 0.6, 5.15, z - 0.5, LEAF[(k + 3) % LEAF.length], { sy: 0.7, seg: 7 });
+            thin(P.sphere(1.45, x, 4.75, z, c, { sy: 0.72, seg: 8 }),
+                P.sphere(1.0, x + 0.7, 5.05, z + 0.4, LEAF[(k + 2) % LEAF.length], { sy: 0.7, seg: 7 }),
+                P.sphere(0.95, x - 0.6, 5.15, z - 0.5, LEAF[(k + 3) % LEAF.length], { sy: 0.7, seg: 7 }));
             solid(x, z, 0.4, "trunk");      // (a "trunk", not a "tree": its leaves are high over her camera — foot/jump.js camClip pulls the lens in only for a "tree"'s crown)
             n.trees++;
         } else {

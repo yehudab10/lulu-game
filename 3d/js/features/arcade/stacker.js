@@ -37,8 +37,8 @@ export class Stacker {
         g.fillStyle = "#12051C"; g.fillRect(0, 0, W, H);
         txt(g, "TOWER OF BABKA", W / 2, 16, 18, "#FFE14F", { glow: 8 });
         for (let r = 0; r < STACK.rows; r++) for (let cI = 0; cI < STACK.cols; cI++) { g.fillStyle = r === STACK.minor - 1 ? "#6A6A26" : r === STACK.rows - 1 ? "#8A2A72" : "#4E3486"; g.fillRect(x0 + cI * cw + 2, y0 - (r + 1) * ch + 2, cw - 4, ch - 4); }
-        txt(g, "MINOR", x0 - 2, y0 - (STACK.minor - 0.5) * ch, 9, "#FFE14F", { align: "right" });
-        txt(g, "JACKPOT", W - x0 + 2, y0 - (STACK.rows - 0.5) * ch, 9, "#FF4F9A", { align: "left" });
+        // (along the edge, beside their rows: across it there was room for half the word)
+        for (const [s, x, r, col] of [["MINOR", x0 / 2, STACK.minor, "#FFE14F"], ["JACKPOT", W - x0 / 2, STACK.rows, "#FF4F9A"]]) { g.save(); g.translate(x, y0 - (r - 0.5) * ch); g.rotate(-Math.PI / 2); txt(g, s, 0, 0, 10, col); g.restore(); }
         const lit = (r, x, w, col) => { for (let i = 0; i < w; i++) { g.fillStyle = col; g.fillRect(x0 + (x + i) * cw + 2, y0 - (r + 1) * ch + 2, cw - 4, ch - 4); } };
         if (G) {
             G.rows.forEach((row, r) => lit(r, row.x, row.w, "#FF4F9A"));

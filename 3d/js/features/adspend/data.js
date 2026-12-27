@@ -4,6 +4,7 @@
 // PURE: every company, price, line and number (server/ads.mjs and the Node test read this file too).
 //
 // THE SWITCH: `?adspend=1` on for a page, `?adspend=0` off; a test page (?test) follows `&enable=…adspend…`. Off = the square's own rota.
+import { restWord } from "../seasons/restword.js";
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]adspend=([^&]*)/) || [])[1];
 export const SWITCH = { on: true };
@@ -118,7 +119,7 @@ export const L = {
     spot: "📺 Mordy, who sells the screens",
     hi: ["You're looking UP. Good. Everybody looks up. That's the business.", "Mordy. The screens. Not the scheduler Mordy, the OTHER Mordy. What do you need?", "Forty-two screens and I know every one by name. That's Shprintzy. She flickers."],
     noShop: "You got a business? No? Get one. A shop, a stand, anything with a door. Then come back and I'll make it forty feet tall.",
-    holy: "It's Shabbos. The screens say so. In very big letters.",
+    get holy() { return restWord("It's Shabbos. The screens say so. In very big letters."); },
     rowNew: "📺 Put my shop up there", rowMine: "📈 How is my ad doing?", rowWho: "👀 Who's paying this week?", rowTaste: "🎯 What do people like this week?", not: "Not now",
     taste: { joke: "Jokes. This week they stop for jokes. A man laughed so hard he missed his bus, and he was DRIVING it.", proud: "They want to believe in something. Tell them it's good. Mean it.", price: "Money's tight, they read the prices. Say 'cheap' without saying 'cheap'." },
     tasteNot: { joke: " Jokes? Not this week. Somebody told one Sunday and it's still quiet.", proud: " Don't brag. This week nobody's in the mood.", price: " And no prices. They came here to forget prices." },

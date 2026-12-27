@@ -74,7 +74,7 @@ function addCases() {
         if (added.has(cid)) continue;
         added.add(cid);
         C.addCase({
-            id: cid, town: h.town, oneADay: false, solo: true, priority: 10,
+            id: cid, town: h.town, oneADay: false, solo: true, priority: 10, again: true,
             title: `COUNCIL v. LULU — ${String(h.address).toUpperCase()}`,
             label: `⚖️ Fight the Ordinance (${h.address})`,
             docket: () => `📋 NOW: The Town Council v. Lulu — the Abandoned Kugel Ordinance (${h.address})`,

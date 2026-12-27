@@ -34,6 +34,10 @@ css("shops-card", `
 .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex-basis: 100%; }
 @media (min-width: 561px) { .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) { flex-wrap: nowrap; }
   .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn, .card.decor-card.shops-card .menu:has([data-spbtn="lift"]) .btn[data-spbtn="buy"] { flex: 1 1 0; } }
+/* (a short phone upright: two buttons share a row at the card's foot; Done was off it) */
+@media (max-height: 760px) and (max-width: 560px) { .card.decor-card.shops-card { max-height: 78vh; } .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) { flex-wrap: nowrap; position: sticky; bottom: -6px; z-index: 3; } .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) .btn { flex: 1 1 0; min-width: 0; width: auto; padding: 9px 8px; font-size: 14.5px; } .card.decor-card.shops-card .menu .btn[data-spbtn="test"] { flex-grow: 1.7 !important; } }
+/* (a small phone on its side: "Test drive" and "Done" stood on two rows, over the last car) */
+@media (max-height: 460px) and (min-width: 561px) { .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) { flex-wrap: nowrap; } .card.decor-card.shops-card .menu:not(:has([data-spbtn="lift"])) .btn { flex: 0 1 auto; min-width: 0; } }
 .sp-head { margin: 0 2px 8px; color: #3b2140; font-size: 14px; }
 .sp-head:empty { display: none; }
 .sp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; margin-top: 4px; }
@@ -46,6 +50,7 @@ css("shops-card", `
 .shops-card .dp-opt.na { opacity: .62; }
 .shops-card .dp-opt { position: relative; }
 .shops-card .dp-opt em s { opacity: .6; font-weight: 400; margin-right: 2px; }
+.shops-card .dp-opt em.nowas s { display: none; }
 .shops-card .dp-opt u.sp-ch { position: absolute; top: -5px; right: -3px; text-decoration: none; font-size: 9.5px; font-weight: 800; letter-spacing: .02em;
   padding: 1px 6px; border-radius: 999px; background: #E91E63; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); white-space: nowrap; pointer-events: none; }
 .shops-card .dp-opt u.sp-ch.sold { background: #546E7A; }
@@ -67,6 +72,8 @@ body.tv .shops-card .dp-opt u.sp-ch { font-size: 14px; } body.tv .sp-punch { fon
 @media (max-height: 460px) { .card.decor-card.shops-card { max-height: 72vh; padding: 6px 10px 6px; } .shops-card .dp-head { margin-bottom: 4px; }
   .shops-card .dp-opt { min-height: 50px; padding: 3px 2px; } .shops-card .dp-opt i { font-size: 18px; line-height: 1; } .shops-card .dp-desc { margin: 3px 2px 0; font-size: 11.5px; }
   .card.decor-card.shops-card .menu .btn { padding: 5px 14px; font-size: 14px; } .shops-card .sp-head { margin-bottom: 3px; } }
+/* (a thing with a long line — the cholent stays with you — made the card taller than a phone on its side: Buy and Done were under its edge. They keep to the bottom, the card scrolls behind them. Upright: decor/picker.js, every card of this kind) */
+@media (max-height: 460px) { .card.decor-card.shops-card .menu { position: sticky; bottom: -6px; z-index: 3; margin-bottom: -6px; padding: 4px 0 6px; background: linear-gradient(rgba(255, 249, 240, 0), #FFF9F0 30%); } }
 body.tv .shops-card .dp-row { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } body.tv .shops-card .dp-opt { min-height: 110px; }
 body.tv .sp-head { font-size: 20px; } body.tv .sp-stat { font-size: 15px; } body.tv .sp-bar { height: 11px; }
 body.tv .shops-card .dp-opt i.sp-dot { width: 44px; height: 44px; }
@@ -87,7 +94,9 @@ css("shops-card-look", `
 .shops-card .dp-opt i.sp-dot.sp-pic .ic { width: 42px; height: 42px; }
 .shops-card .dp-opt em { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); }
 .shops-card .dp-opt em .ic, .shops-card .dp-coins .ic { width: 16px; height: 16px; }
+.shops-card .dp-opt em { white-space: nowrap; }
 .shops-card .dp-opt.confirm em { animation: spAsk .9s ease-in-out infinite; }
+.shops-card .dp-opt em.tight { font-size: 10px; padding: 1px 4px; } .shops-card .dp-opt em.tight .ic { display: none; }
 @keyframes spAsk { 50% { transform: scale(1.08); } }
 .shops-card .dp-coins { display: inline-flex; align-items: center; gap: 5px; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); }
 .shops-card .dp-coins .ic { width: 20px; height: 20px; }
@@ -163,6 +172,12 @@ css("shops-card-look", `
   .shops-card .dp-opt > i .ic.ic-garment { width: 30px; height: 30px; }
   .sp-feat .dp-desc { font-size: 11px; line-height: 1.25; }
 }
+/* …with one row of tiles, what the thing DOES gets the whole width under them (it stood in an 85 px column beside half an empty card, its end cut off) */
+@media (max-height: 460px) and (min-width: 561px) {
+  .shops-card:not(.closet-card):not(.cc-card):not(.pst-card) .sp-main:not(:has(.dp-opt:nth-child(7))) > .sp-feat { display: contents; }
+  .shops-card:not(.closet-card):not(.cc-card):not(.pst-card) .sp-main:not(:has(.dp-opt:nth-child(7))) > .dp-row { grid-row: 1; }
+  .shops-card:not(.closet-card):not(.cc-card):not(.pst-card) .sp-main:not(:has(.dp-opt:nth-child(7))) > .sp-feat > .dp-desc { grid-column: 1 / -1; text-align: left; font-size: 13px; line-height: 1.45; padding: 2px 2px 4px; }
+}
 body.tv .sp-main { grid-template-columns: 220px minmax(0, 1fr); } body.tv .sp-hero { width: 210px; height: 180px; } body.tv .sp-hero .ic, body.tv .sp-hero svg { width: 120px; height: 120px; }
 body.tv .shops-card .dp-opt i.sp-img { width: 84px; height: 72px; } body.tv .shops-card .dp-opt b { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .sp-hero.swap > * { animation: none; } }
@@ -198,12 +213,22 @@ function tagOf(t) {
 //  the card's: 68 on the HUD, 43 on the card. The card's wallet chip follows the wallet live)
 setInterval(() => {
     if (!C.open || !C.card) return;
+    askFit();          // (the phone was turned)
     const n = Math.floor(wallet.coins);
     if (n === C.coinsShown) return;
     C.coinsShown = n;
     const coins = C.card.querySelector(".dp-coins");
     if (coins) coins.innerHTML = `💰 <b>${fmt(wallet.coins)}</b>`;
 }, 300);
+/** "Buy · 5 💰?" is wider than a small tile on a phone: it broke in two lines over the thing's name. Too wide → without the coin. */
+function askFit() {
+    for (const em of C.card.querySelectorAll(".dp-opt em.tight")) em.classList.remove("tight");
+    for (const em of C.card.querySelectorAll(".dp-opt em.nowas")) em.classList.remove("nowas");
+    // (…and "✓ Driving it" / "✓ Driveway" ran out of theirs; a price keeps its coin, but for a sale's two prices: they lay over the next card)
+    for (const em of C.card.querySelectorAll(".dp-opt.confirm em, .dp-opt.owned em, .dp-opt.placed em, .dp-opt em:has(s)")) if (em.offsetWidth > em.parentElement.clientWidth - 6) em.classList.add("tight");
+    // (both prices still wider than the tile: today's alone — the line under the tiles says what came off)
+    for (const x of C.card.querySelectorAll(".dp-opt em.tight s")) { const em = x.parentElement; if (em.offsetWidth > em.parentElement.clientWidth - 4) em.classList.add("nowas"); }
+}
 function paint() {
     const card = C.card;
     if (!card || !C.open) return;
@@ -229,6 +254,7 @@ function paint() {
         const u = b.querySelector("u.sp-ch"), ch = t.chip ? call(t.chip, "") : "";
         if (u) { u.textContent = ch; u.style.display = ch ? "" : "none"; u.classList.toggle("sold", /SOLD/.test(ch)); }
     }
+    askFit();
     const f = tileOf(C.focusId), d = card.querySelector(".dp-desc");
     hero(card, f);
     if (d) d.innerHTML = C.msg ? parseLine(C.msg).text : (f ? descOf(f) : "");      // (🎬 never a *direction* — core/showit.js)
@@ -269,6 +295,7 @@ function hero(card, t) {
     else if (t.dot) inner = t.dotIcon ? icon(t.dotIcon, { a: t.dot }) : `<i class="sp-hdot" style="background:${t.dot}"></i>`;
     else inner = "";
     h.style.setProperty("--hero", t.dot || "#FF8FBF");
+    h.dataset.hero = t.id;          // (a thing that paints its own pack puts it here as on its tile: purpose/goods.js)
     h.innerHTML = inner;
     h.classList.remove("swap"); void h.offsetWidth; h.classList.add("swap");
 }
@@ -295,7 +322,7 @@ export function openCard(spec) {
     //  player's first slice was a theft. BUY IT is the big one there)
     if ((spec.buttons || []).some(b => b.id === "lift") && !spec.buttons.some(b => b.id === "buy")) {
         const buys = id => { const t = tileOf(id); return !!(t && t.buy && stateOf(t) === "buy"); };
-        spec.buttons = [{ id: "buy", cls: "pink", visible: buys, label: id => (buys(id) ? `Buy it · ${pr(tileOf(id)) ? fmt(pr(tileOf(id))) + " 💰" : "free"}` : "Buy it"), action: id => { if (buys(id)) C.confirm = id; press(id); } }, ...spec.buttons];
+        spec.buttons = [{ id: "buy", cls: "pink", visible: buys, label: id => (buys(id) ? `Buy it · ${pr(tileOf(id)) ? fmt(pr(tileOf(id))) + " 💰" : "free"}` : "Buy it"), action: id => { if (C.just && C.just.id === id && performance.now() - C.just.at < 450) return; if (buys(id)) C.confirm = id; press(id); } }, ...spec.buttons];
     }
     const tiles = spec.tiles.map(t => `<button class="dp-opt" data-opt="${t.id}">${tilePic(t)}<b>${t.name}</b><em></em>${t.chip ? `<u class="sp-ch"></u>` : ""}</button>`).join("");
     const html = `<div class="dp sp"><div class="dp-head"><span class="dp-title">${spec.title}</span><span class="dp-coins"></span></div>
@@ -345,7 +372,7 @@ export function press(id, btn = null) {
     if (C.confirm !== id) { C.confirm = id; A.sfxMove(); paint(); return; }
     C.confirm = null;
     const r = t.buy() || { ok: false };
-    if (r.ok) { S.sfxBuy(); rumble(0.3, 0.6, 200, true); C.bought++; }
+    if (r.ok) { S.sfxBuy(); rumble(0.3, 0.6, 200, true); C.bought++; C.just = { id, at: performance.now() }; }          // (just: a double tap on Buy it bought two)
     else { S.sfxDeny(); shake(btn); }
     paint();
 }

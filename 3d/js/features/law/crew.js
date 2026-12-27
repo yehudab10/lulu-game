@@ -100,7 +100,8 @@ export function myCrew() {
 function statusOf(uid) {
     if (uid === me()) return mine();
     const p = P().peer(uid);
-    const a = p && P().fresh(p, 6000) && p.x && Array.isArray(p.x.pz) ? p.x.pz : null;
+    // (what she last said counts for six seconds, also when her line blinks: with nothing at once the cops "lost" me the moment my partner's phone lost its signal, though they still saw her)
+    const a = p && (P().fresh(p, 6000) || performance.now() - p.lastRecv < 6000) && p.x && Array.isArray(p.x.pz) ? p.x.pz : null;
     if (!a || a.length < 6 || !a.every(Number.isFinite)) return null;
     return { n: a[0] | 0, heat: Math.max(0, Math.min(5, a[1] | 0)), f: a[2] | 0, ev: Math.max(0, Math.min(100, a[3] | 0)) / 100, x: a[4] / 10, z: a[5] / 10,
         v: Math.max(0, Math.min(3, a[6] | 0)), bail: Math.max(0, Math.min(99999, a[7] | 0)), zone: typeof p.x.z === "string" ? p.x.z : "",
@@ -253,7 +254,7 @@ function hostTick(dt) {
         let far = false;
         for (let i = 0; i < chased.length && !far; i++) for (let j = i + 1; j < chased.length; j++) if (Math.hypot(chased[i][1].x - chased[j][1].x, chased[i][1].z - chased[j][1].z) > CREW_TUNE.splitD) { far = true; break; }
         const sk = "s" + c.n;
-        if (!far) { HS.splitT.delete(sk); continue; }
+        if (!far) { if (st.length === c.ps.length) HS.splitT.delete(sk); continue; }      // (somebody's line blinks: the count waits for her, it doesn't begin again)
         HS.splitT.set(sk, (HS.splitT.get(sk) || 0) + 200);
         if (HS.splitT.get(sk) < CREW_TUNE.splitMs) continue;
         HS.splitT.delete(sk);
@@ -482,7 +483,7 @@ class CellMate {
         const colors = Object.assign({}, JUMPSUIT, p.hc ? { Hair: p.hc } : {});
         // (her salon hairdo, as the party draws her walking — ci/crime-friends: it was the plain sheitel in her colour)
         this.key = personKey(p.hs);
-        this.person = spawnPerson(this.key, { colors });
+        this.person = spawnPerson(this.key, { colors, outfit: false });
         set.add(this.person.obj);
         const NT = P().visuals && P().visuals.NameTag;
         this.tag = NT ? new NT() : null;
@@ -548,7 +549,7 @@ function escortMates() {
 }
 function escortPerson(uid) {
     const p = P().peer(uid) || {}, key = personKey(p.hs);
-    const person = spawnPerson(key, { colors: p.hc ? { Hair: p.hc } : {} });
+    const person = spawnPerson(key, { colors: p.hc ? { Hair: p.hc } : {}, outfit: ctx.clothes && ctx.clothes.outfitOf ? ctx.clothes.outfitOf(p) : false });          // (HER clothes: with nothing said it's the player's own, and a friend taken in beside her wore them)
     const cf = cuffs(); person.obj.add(cf); cf.position.set(0, 0.86, 0.2);
     const NT = P().visuals && P().visuals.NameTag, tag = NT ? new NT() : null;
     if (tag) { let hex = "#E91E63"; try { hex = P().skinHex(P().skinOf(uid)); } catch (e) { /* default */ } tag.set(nameOf(uid), hex, {}); ctx.scene.add(tag.sp); }
@@ -865,7 +866,7 @@ export const crewApi = {
     /** 🔓 Spring a partner (caught with me) from the precinct door. → "" | why not */
     springOut: uid => springOut(uid),
     tune: CREW_TUNE,
-    debug: { C, escorts: () => escortDebug(), hostEvent: (uid, k, a) => hostEvent(uid, k, a), crews: () => clone(crews()), status: uid => statusOf(uid || me()), cell: () => [...C.cell.mates.keys()], court: () => (C.court ? [...C.court.keys()] : []), hold: () => L.crewHold(), hud: () => L.crewHud(), giveSpot: () => !!C.give, pickKept },
+    debug: { C, escorts: () => escortDebug(), escortLook: uid => { for (const M of ESC.values()) if (M.has(uid)) return ctx.clothes.seen(M.get(uid).p.obj); return null; }, hostEvent: (uid, k, a) => hostEvent(uid, k, a), crews: () => clone(crews()), status: uid => statusOf(uid || me()), cell: () => [...C.cell.mates.keys()], court: () => (C.court ? [...C.court.keys()] : []), hold: () => L.crewHold(), hud: () => L.crewHud(), giveSpot: () => !!C.give, pickKept },
 };
 
 // its own rAF (the status rides over driving, walking and the law's scenes alike; nothing runs outside a party)

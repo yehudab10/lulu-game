@@ -34,5 +34,8 @@ module.exports = {
     await B.use("jBagel"); await until(`!!${p}.bagel`, "a bagel", 6000); await B.use("j_line1"); await B.talk(); t.check("🤳 the man with the phone films his bagel now", await g(`${V}.watchers(${p}).find(w => w.id === "line1").busy && !${p}.bagel`));
     await B.use("jBagel"); await until(`!!${p}.bagel`, "another bagel", 6000); const s0 = await g(`${p}.guard.sleep`); await B.use("jGuard"); await B.talk(/Leave him the bagel/); t.check("😴 the guard sleeps deeper beside his", await g(`${p}.guard.sleep`) > s0 + 1);
     await until(`!window.__interiors.room.busy`, "free", 9000); await g(`(window.__interiors.room.leave(), true)`); await until(`ctx.state === "footRun"`, "out with nothing"); t.check("nothing taken: no job, nothing on file for it", await g(`!ctx.heist.job`));
+    // ── the title in the middle of a job: the next one still starts (the dreamed one stayed, and "do it now" did nothing in any bank) ──
+    await g(`(ctx.heist.store.recent.length = 0, true)`); if (!await job()) return; await g(`(L3.setState("title"), true)`); await t.frames(5); t.check("🛌 the title in the middle: that job is over", await g(`!${p} && !ctx.heist.job`));
+    await B.run(); await B.town("midwood"); t.check("…and the next one starts in its own room", await job() && await g(`${p}.rt === window.__interiors.room && window.__interiors.room.hots.some(h => h.id === "jDial")`));
   },
 };

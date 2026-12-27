@@ -40,10 +40,10 @@ function boardTex(rows, title) {
     g.textAlign = "left"; g.font = "bold 21px sans-serif";
     rows.slice(0, 8).forEach((r, i) => {
         const y = 92 + i * 36;
-        g.fillStyle = "#FFFFFF"; g.fillText(r[0], 28, y);
+        g.fillStyle = "#FFFFFF"; g.fillText(r[0], 28, y, 448 - g.measureText(r[1]).width);          // (a long address never runs into its price)
         g.fillStyle = "#A5D6A7"; g.textAlign = "right"; g.fillText(r[1], 486, y); g.textAlign = "left";
     });
-    if (!rows.length) { g.fillStyle = "#FFFFFF"; g.font = "bold 24px sans-serif"; g.fillText("Everything's sold! Come back tomorrow.", 40, 190); }
+    if (!rows.length) { g.fillStyle = "#FFFFFF"; g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.fillText("Everything's sold!", 256, 180); g.fillText("Come back tomorrow.", 256, 222); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     return t;
 }
@@ -65,13 +65,13 @@ function build(rt) {
     V.list = list;
     const tex = rt.own(boardTex(list.map(r => [`${r.address} · ${r.label}`, `${fmt(API.valueOf(r))} 💰`]), "TODAY'S LISTINGS"));
     const board = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.4, 1.8)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })));
-    board.position.set(OF + 1.25, 1.55, bz + 0.01); rt.add(board);
+    board.position.set(OF + 1.25, 1.55, bz + 0.01); rt.add(board); board.userData.keepClear = true;      // (the clock hung on its corner)
     // a "SOLD!" sign as decor + her name over the desk
     const nameTex = (() => { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d");
         g.fillStyle = R.signBg; g.fillRect(0, 0, 512, 96); g.fillStyle = R.signFg[0]; g.font = "bold 40px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(R.firm.toUpperCase(), 256, 50);
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const np = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.7, 0.32)), rt.own(new THREE.MeshStandardMaterial({ map: rt.own(nameTex), roughness: 0.7 })));
-    np.position.set(OF - 0.95, 2.3, bz + 0.01); rt.add(np);
+    np.position.set(OF - 0.95, 2.3, bz + 0.01); rt.add(np); np.userData.keepClear = true;
     // the waiting area: a couch, a coat rack, a coffee table with brochures, a framed picture, the "coffee machine"
     const couch = B.put("Couch", WA - 0.4, bz + 0.75, 0, 2.2, 0.9);
     B.put("CoffeeTable", WA - 0.4, 0.3, 0, 1.1, 0.6);
@@ -86,7 +86,7 @@ function build(rt) {
     try { dressOffice(rt, { OF, WA, bz, R }); } catch (e) { console.error("[realestate] office dress", e); }
     // the realtor at the desk
     try {
-        rt.person("realtor", R.name === "Mendel Brick" ? "npcMan" : "npcWoman", { x: OF - 0.6, z: -1.75, ry: 0 }, { name: R.name, colors: R.colors, pose: {} });
+        rt.person("realtor", R.name === "Mendel Brick" ? "npcMan" : "npcWoman", { x: OF - 0.6, z: -1.8, ry: 0 }, { name: R.name, colors: R.colors, pose: { sit: true }, y: 0.05 });
         rt.hot({ id: "realtor", x: OF - 0.6, z: -0.2, who: "realtor", r: 1.5, label: () => `💬 Talk to ${R.name.split(" ")[0]}`, action: talkRealtor });
     } catch (e) { console.warn("[realestate] realtor", e); }
     rt.hot({ id: "board", x: OF + 1.25, z: bz + 0.95, r: 1.3, label: "📋 See today's listings", action: openBoard });

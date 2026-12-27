@@ -18,6 +18,7 @@ import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { kerbAt } from "../places/out.js";
 import { dayLedger, live, townId, onFoot, busy, dist, chip, payJob, thin } from "../earn/common.js";
+import { holyNow } from "../storefronts/hours.js";
 import * as CO from "./course.js";
 import { REFAEL } from "./pay.js";
 
@@ -51,7 +52,8 @@ export function bay() {
     const p = CO.toWorld(c, RV.bay.x, RV.bay.z, {});
     return { x: p.x, z: p.z, h: CO.hWorld(c, CO.START_H) };
 }
-const open = () => live() && !!kerb() && !(ctx.parking && ctx.parking.active);
+// (Shabbos / Yom Tov: his showroom is shut, and nobody brings a trade-in back)
+const open = () => live() && !holyNow() && !!kerb() && !(ctx.parking && ctx.parking.active);
 
 // ── the trade-in at his kerb ──
 function bringCar() {
@@ -77,7 +79,7 @@ const keysSpot = {
 export const DONE_LINE = "*Uncle Refael, from the showroom door* No more trade-ins today, motek — the lot's FULL. Tomorrow, first thing!";
 const doneSpot = {
     r: 3.2, short: "REFAEL",
-    pos() { if (!(live() && left() <= 0 && !R.car && !R.job)) return null; const k = kerb(); return k && nearFoot(k, 4) ? { x: k.x, z: k.z } : null; },
+    pos() { if (!(live() && !holyNow() && left() <= 0 && !R.car && !R.job)) return null; const k = kerb(); return k && nearFoot(k, 4) ? { x: k.x, z: k.z } : null; },
     label: () => "🔑 UNCLE REFAEL'S CURB",
     act() { try { const k = kerb(); if (k && ctx.foot && ctx.foot.say) ctx.foot.say(ctx.foot.obj, DONE_LINE, 3.4); } catch (e) { /* */ } },
 };

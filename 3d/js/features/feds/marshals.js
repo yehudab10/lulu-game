@@ -58,7 +58,7 @@ async function talk(rt, P) {
             const rows = [["go", L.go]]; if (wallet.coins >= R.MT.check) rows.push(["check", L.check(R.MT.check)]); if (M.looks < 2) rows.push(["look", L.look]); rows.push(["out", L.out]);
             const i = await rt.choose(DOOLEY.name, L.menu, rows.map(r => r[1]), O), k = rows[i] && rows[i][0]; if (!k || rt.disposed) return;
             if (k === "go") { await D(L.goYes, "thanks"); return go(); }
-            if (k === "check") { if (!wallet.spend(R.MT.check)) continue; await D(L.checkYes, "clap"); free(true); return; }
+            if (k === "check") { if (!wallet.spend(R.MT.check)) continue; free(true); await D(L.checkYes, "clap"); return; }          // (paid = off his hook, before he talks)
             if (k === "look") { const ok = roll() < R.lookP(M); M.looks++; saveSoon(); if (ok) { await D(L.lookYes, "look"); free(); return; } if (!await D(L.lookNo, "show")) return; continue; }
             if (X.pym) { await D(L.outDoor, "shrug"); X.talked = true; return; }          // (she can try the door: Pym runs)
             await D(L.outYes(next(X.id)), "wave"); free(); return;

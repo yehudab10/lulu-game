@@ -183,7 +183,7 @@ export function poolHots(rt, back) {
     const B0 = rt.bounds; rt.bounds = { x0: DECK.x0 + 0.4, x1: DECK.x1 - 0.4, z0: DECK.z0 + 0.45, z1: DECK.z1 - 0.45 };      // (see room.js: the deck's own walls while its ✋ are placed)
     if (U && U.attach) for (const L of LOUNGERS) {
         if (L.i === 3) continue;            // (the sunbather's)
-        U.attach(rt, { id: "lounger" + L.i, kind: "lie", what: "lounger", label: s => ic(s ? "up" : "sun", s ? "Get up" : "Sunbathe"), x: L.x + 0.85, z: L.z - 0.2, r: 0.7, seat: { x: L.x, y: 0.35, z: L.z, ry: Math.PI }, col: "lounger" + L.i });
+        U.attach(rt, { id: "lounger" + L.i, kind: "lie", what: "lounger", label: s => ic(s ? "up" : "sun", s ? "Get up" : "Sunbathe"), x: L.x + 0.85, z: L.z - 0.2, r: 0.7, seat: { x: L.x + 0.24, z: L.z + 0.1, ry: Math.PI / 2 }, col: "lounger" + L.i });
     }
     rt.bounds = B0;
 

@@ -64,6 +64,8 @@ module.exports = {
       for (let i = 0; i < 4; i++) await wk(); await t.frames(40); t.check("a fourth week: sold at auction, the debt is off it", await g(`${Y}.S.own === null && ctx.highlife.owing === 0 && ctx.highlife.behind === 0`), await g(`JSON.stringify({ o: ctx.highlife.owing, b: ctx.highlife.behind })`)); t.check("somebody else's ship lies there", await g(`${Y}.B.who.kind === "broker"`));
       await g(`(${HL}.coins(300000), ${Y}.buy(0, "Oy Vessel"), true)`); const a = await g(`${HL}.purse()`); const back = await g(`${Y}.letGo()`); t.check("he takes it back for less", back === 144000 && (await g(`${HL}.purse()`)) === a + back, back);
     }
+    // the title screen with the name card up: the question ends with it (it never came back, and Mr. Knotkin was "busy" until the page was loaded again)
+    await g(`(window.__nm = "waiting", ${D}.nameCard(1, 5).then(v => { window.__nm = v; }), true)`); if (await t.until(`document.querySelector("#ynStern")`, "the name card again", 9000)) { await t.frames(6); await g(`(L3.setState("title"), true)`); await t.frames(10); t.check("the title screen with his card up: no name, and it's over", await g(`window.__nm === null && !document.querySelector("#ynStern")`), await g(`window.__nm`)); }
     t.check("nothing threw", !(await err()), await err());
   },
 };

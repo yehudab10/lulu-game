@@ -136,6 +136,7 @@ function openCounter(rt, place, keeperId, focus) {
         return `${kit.punchRow(place)}${gd ? (off.special ? `<span class="sp-today"> · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b></span>` : `<span class="sp-today"> · ⭐ today's special (${gd.icon}) is gone</span>`) : ""} · <small>🕐 ${kit.todayLine(place)}</small>`;
     };
     return rt.runMode({
+        orbit: true,       // (a price card, not a mini-game: the lens stays by the counter)
         start() {
             openCard({ title: TITLES[place], tiles, focus: tiles.some(t => t.id === focus) ? focus : tiles[0].id, head,
                 onFocus: id => { if (goods) goods.focus(id); }, onPoor: () => react("poor") });
@@ -191,7 +192,7 @@ function* dressStore(rt) {
     yield "dress";
     // the front windows (lit: the parking lot at night / by day — a painted view) + the doors' frame
     const lot = D2.paint("lot", 512, 200, (g, w, h) => {
-        const hr = new Date().getHours(), night = hr < 6 || hr >= 19;
+        const hr = worldNow().getHours(), night = hr < 6 || hr >= 19;      // (the sky's hour: it was night in the window at noon)
         const sky = g.createLinearGradient(0, 0, 0, h * 0.55); sky.addColorStop(0, night ? "#0D1B3E" : "#8EC5E8"); sky.addColorStop(1, night ? "#33406B" : "#D8ECF6");
         g.fillStyle = sky; g.fillRect(0, 0, w, h * 0.55);
         g.fillStyle = "#6E6E6E"; g.fillRect(0, h * 0.55, w, h * 0.45);
@@ -710,6 +711,8 @@ function joyride(rt) {
     return rt.runMode({
         start(r) {
             o.position.set(JOY.x, 0, JOY.z0); o.rotation.y = Math.PI;
+            // (the lens flies over the aisles, above the ceiling lights: one lay across the whole picture)
+            const lamps = r.set.scene.getObjectByName("Dress_glow"); if (lamps) { lamps.visible = false; r.data.joyLamps = lamps; }
             r.data.riding = true; r.data.joyV = 0; r.data.joyT = 0; r.vel.x = r.vel.z = 0;
             r.bubble(pick(LINES.joyStart), o, 2.2);
             tone(330, 0.12, "triangle", 0.08, 660);
@@ -742,6 +745,7 @@ function joyride(rt) {
         },
         stop(r) {
             r.data.riding = false; r.data.joyPhase = null;
+            if (r.data.joyLamps) r.data.joyLamps.visible = true;
             o.position.y = 0; o.position.z = Math.max(o.position.z, JOY.z1 + 0.05);
             r.bubble(pick(LINES.joyLulu), o, 2.4);
         },

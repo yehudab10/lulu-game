@@ -63,7 +63,7 @@ export function chipShow(on) {
     }
     const s = R.slotOf(t), lap = t.lap ? (t.lap.half ? " — now back to the start" : " — to the far fence") : "";
     const pct = Math.round(100 * (1 - R.left(t) / Math.max(1, t.total)));
-    const html = `Day ${t.day} · ${R.left(t)} days left<div class="fp-next">${s.icon} ${s.short}${lap}</div><div class="fp-bar"><i style="width:${pct}%"></i></div>`;
+    const html = `Day ${t.day} · ${R.left(t)} ${+(R.left(t)) === 1 ? "day" : "days"} left<div class="fp-next">${s.icon} ${s.short}${lap}</div><div class="fp-bar"><i style="width:${pct}%"></i></div>`;
     if (chip._h !== html) { chip.innerHTML = html; chip._h = html; }
 }
 

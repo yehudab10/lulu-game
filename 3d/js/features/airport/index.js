@@ -381,6 +381,8 @@ ctx.airport = {
      *  the camera may sit along the unit direction (dx, dy, dz) before it's inside Terminal 4½ or the tower → a distance
      *  (< D), or null (nothing in the way / she's nowhere near the airport). */
     camClip(tgt, dx, dy, dz, D) { return camClip(tgt, dx, dy, dz, D); },
+    /** Another building on the landside (features/hotel) as boxes in the same frame { f0, f1, r0, r1, y1 }: the lens stops at its walls too. */
+    camBoxes: CAM_BOXES,
     /** A point of the landside in its own frame (f along the terminal, r out from the road) → world {x, z, h (yaw facing
      *  toward the road)} | null until it is built. For OUTSIDE features' doors on the terminal front (features/clothes'
      *  Maison de Gelt, 2026-11-27 — the owner allowed the luxury store's door here, nothing else). */

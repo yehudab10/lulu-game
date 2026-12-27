@@ -25,6 +25,7 @@
 //  ctx.cameras { cams, tickets(), unread(), mailbox(), read(), schoolHours(), debug } · events cameras:<flash|mail|late|summons|
 //  ruled|warrant|served> · stats camFlashes, camPaid…
 // ─────────────────────────────────────────────────────────────────────────
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, emit, hook, claimHooks, css, MPH } from "../../core/ctx.js";
@@ -34,6 +35,7 @@ import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import { ID, PKWY, SCHOOL, SCHOOL_HOURS, TUNE, CHARGE, L } from "./data.js";
 import { worldNow, holyNow } from "../storefronts/hours.js";
+import { solidProps } from "../town/props.js";
 
 export const S = store(ID, { day: "", n: 0, seq: 0, tickets: [], warrant: false });
 if (!Array.isArray(S.tickets)) S.tickets = [];
@@ -85,7 +87,7 @@ function signPlane(lines, bg, fg) {
     g.font = "700 34px Fredoka, Arial, sans-serif"; g.fillText(lines[0], 128, 58, 230);
     g.font = "700 20px Fredoka, Arial, sans-serif"; g.fillText(lines[1], 128, 112, 236);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.56), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide }));
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.56), readBoth(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide })));
     mesh.userData.tex = tex;
     return mesh;
 }
@@ -108,7 +110,9 @@ function pole(cam, x, z, yaw) {
     ctx.scene.add(g);
     cam.group = g;
 }
+const solid = solidProps();
 function dropCams() {
+    solid.clear();
     for (const c of CM.cams) {
         if (c.group) { ctx.scene.remove(c.group); c.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material !== bakedMat) o.material.dispose(); } }); }
         if (c.sign) c.sign.userData.tex.dispose();
@@ -147,6 +151,7 @@ export function buildCams() {
         pole(cam, x, z, Math.atan2(sp.nx, sp.nz));
         CM.cams.push(cam);
     }
+    solid.set(key, CM.cams.map(c => [c.group.position.x, c.group.position.z, 0.12]));
     CM.town = key;
     log("built", { town: T.id, n: CM.cams.length });
     return true;
@@ -215,9 +220,10 @@ css("cameras", `#camFlash { position: fixed; inset: 0; background: #fff; opacity
 .cn-chip.late { background: #FFE0CC; color: #B23C00; } .cn-chip.court { background: #EDE7F6; color: #4527A0; }
 .cn-where { margin-top: 6px; font-size: 13px; font-weight: 600; color: #6d5a70; }
 .card.cam-card .menu { margin-top: 10px; }
+.card.cam-card .menu { position: sticky; bottom: -10px; z-index: 3; margin: 6px -16px -10px; padding: 12px 16px 10px; background: linear-gradient(rgba(255, 247, 236, 0), #FFF7EC 12px); }          /* (two letters: with a pad the card opened at its end, on the button) */
 @media (max-width: 560px) { .cn-body { grid-template-columns: 1fr; gap: 10px; } .cam-notice h2.cn-h { font-size: 19px; } .cn-speed { justify-content: center; } .cn-chips, .cn-where { justify-content: center; text-align: center; } }
 @media (max-height: 460px) { .card.cam-card { padding: 10px 14px 8px; } .cn-top { margin-bottom: 4px; } .cn-top .cn-ic { width: 32px; height: 32px; } .cn-top .cn-ic .ic { width: 21px; height: 21px; }
-  .cam-notice h2.cn-h { font-size: 19px; } .cn-mph { width: 58px; height: 58px; font-size: 25px; } .cn-limit { width: 50px; height: 62px; font-size: 25px; } .cn-chips { margin-top: 6px; } .card.cam-card .menu { margin-top: 6px; } }
+  .cam-notice h2.cn-h { font-size: 19px; } .cn-mph { width: 58px; height: 58px; font-size: 25px; } .cn-limit { width: 50px; height: 62px; font-size: 25px; } .cn-chips { margin-top: 6px; } .card.cam-card .menu { margin-top: 2px; } }
 body.tv .card.cam-card { width: min(980px, 100%); } body.tv .cam-notice h2.cn-h { font-size: 34px; } body.tv .cn-mph { width: 104px; height: 104px; font-size: 44px; }
 body.tv .cn-limit { width: 86px; height: 106px; font-size: 44px; } body.tv .cn-chip { font-size: 24px; } body.tv .cn-where { font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { .cam-notice .cn-photo, .cn-stamp { transform: none; } }`);
@@ -256,7 +262,7 @@ function snapshot(cam, mph) {
         g.drawImage(el, (el.width - sw) / 2, (el.height - sh) / 2, sw, sh, 0, 0, W, Hh);
         g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, Hh - 18, W, 18);
         g.fillStyle = "#FFEB3B"; g.font = "bold 12px monospace"; g.textBaseline = "middle";
-        g.fillText(`${mph} MPH · LIMIT ${cam.limit} · ${cam.where.toUpperCase()}`.slice(0, 30), 5, Hh - 9);
+        g.fillText(`${mph} MPH · LIMIT ${cam.limit} · ${cam.where.toUpperCase()}`, 5, Hh - 9, W - 10);          // (whole: it stopped at "OCEAN")
         return cv.toDataURL("image/jpeg", 0.6);
     } catch (e) { console.warn("[cameras] snapshot", e); return ""; }
 }

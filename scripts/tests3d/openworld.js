@@ -95,6 +95,9 @@ module.exports = {
 async function solo(t) {
   const g = t.game;
   t.check("ctx.openworld service", await g(`!!(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.seeded && ctx.openworld.start)`));
+  // (a friend inside a place far up the highway: joined from home, she was set down 4 km short of it and 8 km beside the road)
+  const far = await g(`[900, 5400, 15690, 25000].map(s => { const p = ctx.world.highway.point(s, 23, {}), n = ctx.openworld.debug.hwAt(p.x, p.z, 2600); return Math.round(Math.hypot(n.s - s, n.d - 23) * 10) / 10; })`);
+  t.check("a friend's door anywhere along the highway is found from anywhere", far.every(e => e < 1), JSON.stringify(far));
   t.check("the lobby has 🌍 Free Roam (party.addActivity)", await t.L(`fetch("js/features/openworld/index.js").then(r => r.text()).then(s => /addActivity\\("roam"/.test(s))`));
   t.check("no new title tiles", !(await t.titleItems()).some(x => /roam|open world|nearby/i.test(x)));
   await g(`L3.startRun({ mode: "cruise", quick: true })`);
@@ -139,6 +142,7 @@ async function solo(t) {
   t.check("arriving at a pin clears it (and its beacon)", await g(`!ctx.openworld.pinned && ctx.openworld.debug.beaconCount() === 0`));
 
   // a solo time trial across town
+  await t.page.evaluate(() => import("./js/core/ctx.js").then(m => { window.__owg = 0; m.on("stat", e => { if (e && e.id === "owGames") window.__owg++; }); }));
   const why = await g(`ctx.openworld.start("pin")`);
   t.check("time trial starts", why === "", why);
   await t.until(`__lulu3d.ctx.openworld.game && __lulu3d.ctx.openworld.game.ph === "go"`, "game state", 5000);
@@ -150,11 +154,13 @@ async function solo(t) {
   t.check("the pin is far (a real trip across town) and marked", Math.hypot(G1.pin.x - (await g(`ctx.car.pos.x`)), G1.pin.z - (await g(`ctx.car.pos.z`))) > 150 && await g(`ctx.openworld.debug.beaconCount() >= 1`));
   t.check("one objective chip while it runs (+ arrow)", await t.L(`/Race to/.test(document.getElementById("owChip").textContent) && getComputedStyle(document.querySelector("#owChip .ar")).display !== "none"`));
   await t.shot("trial-chip");
+  t.check("nothing else starts in the middle of it (one activity at a time)", await g(`ctx.engaged()`) === "owgame", String(await g(`ctx.engaged()`)));
   await g(PLACE(G1.pin.x, G1.pin.z));
   await t.until(`__lulu3d.ctx.openworld.game && __lulu3d.ctx.openworld.game.ph === "done"`, "reaching the pin finishes the trial", 10000);
   await t.until(`__lulu3d.ctx.phone.isOpen`, "the scoreboard opens in the phone", 8000);
   t.check("scoreboard: a time + 🔁 Rematch", await t.L(`/Rematch/.test(document.getElementById("lpApp").textContent) && /\\d:\\d\\d\\.\\d/.test(document.getElementById("lpApp").textContent)`));
   await t.shot("trial-results");
+  t.check("…and afterwards she is free again", await g(`ctx.engaged()`) === "", String(await g(`ctx.engaged()`)));
   await t.L(`document.getElementById("owDone").click()`);
   await t.frames(4);
 
@@ -169,6 +175,7 @@ async function solo(t) {
   await t.until(`__lulu3d.ctx.openworld.game && __lulu3d.ctx.openworld.game.ph === "done"`, "every sight snapped → done", 10000);
   t.check("photo hunt: all 4 snapped", await g(`Object.keys(ctx.openworld.debug.CL.last.got).length === 4`));
   await t.until(`__lulu3d.ctx.phone.isOpen`, "photo results", 8000);
+  t.check("alone it is no game with friends (\"Your first game with friends +50\")", await t.page.evaluate(() => window.__owg) === 0);
   await t.shot("photo-results");
   await g(`ctx.phone.closePhone()`);
   await t.frames(3);

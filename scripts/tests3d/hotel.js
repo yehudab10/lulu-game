@@ -75,6 +75,10 @@ module.exports = {
     await t.frames(6);
     const l = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
     t.check(`✋ on the red carpet: ${l}`, /TKA HOTEL/.test(l));
+    // …and whichever way she looks there, the lens stays out of the glass front (it leans out over her: looking away from the door was one flat wall)
+    { const H = "ctx.hotel.debug", in0 = []; for (let q = 0; q < 8; q++) { await g(`(ctx.cam.free.yaw = ${q} * Math.PI / 4, ctx.cam.free.pitch = 0.3, true)`); await t.frames(14);
+        const c = await g(`(() => { const c = ctx.camera.position, L = ${H}.local ? ${H}.local(c.x, c.z) : null; return L ? { x: L.x, y: c.y, z: L.z } : null; })()`); if (!c || (Math.abs(c.x) < 18 && c.z > -11.7 + 1.2 * (c.x / 18) ** 2 - 2.2 * c.y / 8 && c.z < 9)) in0.push([q, c]); }
+      t.check("looking all round at the hotel's door, the lens is never inside the glass", in0.length === 0, JSON.stringify(in0)); }
     await t.tap(0);
     const inn = await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "inside the lobby", 60000);
     t.check("…in: the TKA lobby", inn);

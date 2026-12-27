@@ -1,9 +1,9 @@
 // features/clothes/stage.js — the two moments every change of clothes shares (the shop's fitting room, a closet):
 //   changeAnim(rt, apply)  ≈ 1.1 s: a curtain closes (if the room has one), a spin with a sparkle — the clothes change at the
 //                          middle of it — and it opens; ✕ / ○ / skipping jumps to the end (the change still happens)
-//   mirrorOn(rt, on)       the mirror view: the room's own camera eases in close in front of her (no cut) and back
+//   mirrorOn(rt, on)       the mirror view: the lens stands in front of her, she looks into it (besideCard), and back
 import * as THREE from "three";
-import { ctx, on } from "../../core/ctx.js";
+import { ctx, on, emit } from "../../core/ctx.js";
 import { input } from "../../input.js";
 import { sfx } from "../interiors/fx.js";
 import { ANIM } from "./data.js";
@@ -104,19 +104,17 @@ export function changeAnim(rt, apply) {
     });
 }
 
-// the mirror camera: the room def's camera, swapped for a close one in front of her, put back however the room ends
-const MIRROR_CAM = { dist: 3.4, height: 1.4, lookY: 0.7, clampX: 0 };
-let CAM = null;           // { def, cam } while a mirror view is on
+// the mirror: the lens stands in front of her and she looks into it, whole, above (or beside) whatever is asked. (It was the room's own
+// camera, only closer: since that one follows from behind, all she saw of a blouse she tried on was the back of her head.)
+let CAM = null;           // { rt, stop } while a mirror view is on
 export function mirrorOn(rt, on) {
-    if (on) {
-        if (CAM && CAM.def === rt.def) return;
-        mirrorOff();
-        CAM = { def: rt.def, cam: rt.def.cam };
-        rt.def.cam = Object.assign({}, CAM.cam, MIRROR_CAM);
-    } else mirrorOff();
+    if (!on) { mirrorOff(); return; }
+    if (CAM && CAM.rt === rt) return;
+    mirrorOff();
+    CAM = { rt, stop: besideCard(rt, () => (ctx.dialogOpen ? document.querySelector("#dialog") : null)) };
 }
-function mirrorOff() { if (CAM) { CAM.def.cam = CAM.cam; CAM = null; } }
-on("interior:exit", mirrorOff);
+function mirrorOff() { const c = CAM; CAM = null; if (c) { c.rt.faceTo = null; c.stop(); } }
+on("interior:leave", mirrorOff);
 on("state", ({ to }) => { if (to !== "interior") mirrorOff(); });
 export const mirrorShown = () => !!CAM;
 
@@ -124,6 +122,7 @@ export const mirrorShown = () => !!CAM;
  *  upright one). `card()` → the card's element. Drag on the picture / the right stick turns her round. → stop() (the room's own camera takes over again from where this one stood). */
 export function besideCard(rt, card) {
     const cam = rt.set.camera, fov0 = cam.fov, at = rt.lulu.obj.position, TOP = 2.02, LOW = -0.06, MID = (TOP + LOW) / 2, to = new THREE.Vector3(), look = new THREE.Vector3(0, 0, 0);
+    document.body.classList.add("mirror-up"); emit("mirror", { on: true });      // (the hearts and the pills lay on her face, on any hat; the card has the coins)
     if (rt.clearFades) rt.clearFades();          // (what the room's own camera had made see-through is solid again: this lens has nothing in its way)
     let turn = 0, n = 0, fx = 0.5, fy = 0.5, sx = null, sy = 0, wantFov = fov0, dist = 3, drag = null, done = false;
     const down = e => { if (!e.target.closest || !e.target.closest(".card")) drag = e.clientX; }, move = e => { if (drag == null) return; turn += (e.clientX - drag) * 0.012; drag = e.clientX; }, up = () => { drag = null; };
@@ -142,6 +141,7 @@ export function besideCard(rt, card) {
         cam.fov += (wantFov - cam.fov) * k; const x = 0.5 - fx, y = 0.5 - fy; if (sx == null) sx = sy = 0; sx += (x - sx) * k; sy += (y - sy) * k;
         cam.setViewOffset(innerWidth, innerHeight, sx * innerWidth, sy * innerHeight, innerWidth, innerHeight); cam.updateProjectionMatrix(); return true;
     };
-    const stop = () => { if (done) return; done = true; for (const [k, f] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]) removeEventListener(k, f); rt.camFn = null; cam.fov = fov0; cam.clearViewOffset(); cam.updateProjectionMatrix(); };
+    rt.camFn.fades = true;          // (once she's moved out Ima's exercise bike stands right before her old closet)
+    const stop = () => { if (done) return; done = true; document.body.classList.remove("mirror-up"); emit("mirror", { on: false }); for (const [k, f] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]) removeEventListener(k, f); rt.camFn = null; cam.fov = fov0; cam.clearViewOffset(); cam.updateProjectionMatrix(); };
     return stop;
 }

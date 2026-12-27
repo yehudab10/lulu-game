@@ -142,6 +142,17 @@ module.exports = {
       t.check(`${shape}: no HUD chip / sign / speedo over her car`, !chip, chip || "");
       t.check(`${shape}: holding GAS already counts — the lesson never shows GAS`, ![...coaches].some(c => /tGas/.test(c)) && !!tut && tut.done.gas === "did", JSON.stringify({ coaches: [...coaches], tut }));
       t.check(`${shape}: …and shows STEER where it's done: a thumb on the stick, in town`, coaches.has("steer@stickBase") && tut.part === "town", JSON.stringify([...coaches]));
+      // (the same corner in a party: its board stands under the coins too — the chip goes under the board, not on its title)
+      for (const [vw, vh] of [[844, 390], [390, 844]]) {
+        await t.page.setViewportSize({ width: vw, height: vh }); await t.frames(3);
+        const pt = await t.L(`import("./js/features/party/ui.js").then(async U => { const M = await import("./js/features/meta/progress.js");
+          M.showStreak(1, 25); U.hud('<div class="t">🏡 TO BUBBE\\'S</div><div class="r me"><i></i><span class="n">Kugel Kid</span></div><div class="r"><i></i><span class="n">Latke Legend</span></div>', "", ""); M.dockStreak(); await new Promise(r => setTimeout(r, 900));      // (it slides in)
+         
+          const c = document.querySelector(".meta-streak"), b = document.getElementById("ptBoard"); if (!c || !b || b.offsetParent === null) { U.hideHud(); return null; }
+          const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); const o = { ct: Math.round(a.top), cb: Math.round(a.bottom), bt: Math.round(r.top), bb: Math.round(r.bottom), h: Math.round(r.height) }; U.hideHud(); M.dockStreak(); return o; })`);
+        t.check(`${vw}x${vh}: in a party the "Day" chip is under the board, not on it`, !!pt && pt.h > 20 && (pt.ct >= pt.bb || pt.cb <= pt.bt), JSON.stringify(pt));
+      }
+      await t.page.setViewportSize({ width: w, height: h }); await t.frames(3);
       if (PICS) console.log(`   strip ${shape}: ${strip.length} pictures`);
     }
   },

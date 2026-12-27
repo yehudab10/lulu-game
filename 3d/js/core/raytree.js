@@ -3,7 +3,7 @@
 // every few frames; each swept every triangle of every piece whose ball it met. Now a ray only meets the few triangles by it.
 // EXACTLY three's hits (the same triangle test, the same sides, the same distances) — the tree only leaves out triangles whose box
 // the ray doesn't cross. Only a plain mesh with one material, no groups, no morphs, the whole draw range — and STATIC: a geometry
-// seen changing is swept whole from then on.
+// seen changing (a third time) is swept whole from then on.
 //   rayTree(geometry, material) → the tree | null (this mesh: its own raycast)
 //   instHits(instancedMesh, raycaster, hits) → the same for one drawn many times (the yeshiva's 101 hats, a hall's chairs: three placed every
 //     single copy again for every ray, 300 ms of walking in and then every few frames): each copy's ball is kept until it moves
@@ -18,16 +18,17 @@ const PAD = 1e-3;        // (a flat mesh's box has no thickness; a ray along a s
 
 export function rayTree(g, mat) {
     const pos = g.attributes.position, idx = g.index;
-    let e = TREES.get(g);
+    let e = TREES.get(g), again = 0;
     if (e) {
-        if (e.t && (e.pos !== pos || e.pv !== pos.version || e.idx !== idx || (idx && e.iv !== idx.version))) e.t = null;
-        return Array.isArray(mat) ? null : e.t;
+        const moved = e.t && (e.pos !== pos || e.pv !== pos.version || e.idx !== idx || (idx && e.iv !== idx.version));
+        if (!moved || e.again >= 2) { if (moved) e.t = null; return Array.isArray(mat) ? null : e.t; }
+        again = e.again + 1;          // (a room's last touches on a shape are no movement: sorted again, twice at most)
     }
     if (Array.isArray(mat)) return null;
     const n = (g.userData.real || (idx ? idx.count : pos.count)) / 3;      // (real: town/detail.js keeps lighter lists for far off behind its own)
     let t = null;
-    if (n >= TREE_MIN && Number.isInteger(n) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && (g.drawRange.count === Infinity || g.drawRange.count === g.userData.real)) t = build(pos, idx, n);
-    TREES.set(g, { t, pos, pv: pos.version, idx, iv: idx ? idx.version : 0 });
+    if (n >= TREE_MIN && Number.isInteger(n) && !g.groups.length && !Object.keys(g.morphAttributes).length && g.drawRange.start === 0 && g.drawRange.count >= n * 3) t = build(pos, idx, n);
+    TREES.set(g, { t, pos, pv: pos.version, idx, iv: idx ? idx.version : 0, again });
     return t;
 }
 function build(pos, idx, n) {

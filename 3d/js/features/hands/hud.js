@@ -19,6 +19,15 @@ css("hands", `
 /* a screen on its side: one low row, so nothing stands in front of her */
 @media (min-aspect-ratio: 1/1) { .mhands { bottom: max(6%, 40px); display: grid; grid-template-columns: auto auto auto; grid-template-areas: "ring who go" "ring bar go"; column-gap: 14px; row-gap: 4px; align-items: center; } .mhands .ring, .mhands .lvl { grid-area: ring; width: 78px; height: 78px; } .mhands .lvl { width: 26px; } .mhands .ring i, .mhands .ring::before { inset: 6px; } .mhands .ring b { font-size: 15px; } .mhands .who { grid-area: who; align-self: end; max-width: 34vw; } .mhands .bar { grid-area: bar; align-self: start; } .mhands button { grid-area: go; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 460px) { .mhands { bottom: 10px; } .mhands .ring, .mhands .lvl { height: 66px; } .mhands .ring { width: 66px; } }
+/* …and on a phone, with its thumbs' buttons: the ring + "Let go" stand beside the stick, what to do + the bar go up top ("Let go" lay on HEAVE: she pulled, and let go) */
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) {
+    body.touch .mhands { left: calc(max(24px, env(safe-area-inset-left)) + 138px); transform: none; bottom: 12px; grid-template-columns: auto; grid-template-areas: "go" "ring"; justify-items: center; row-gap: 6px; }
+    body.touch .mhands .who, body.touch .mhands .bar { position: fixed; left: 50%; transform: translateX(-50%); } body.touch .mhands .who { top: 62px; } body.touch .mhands .bar { top: 86px; }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) {
+    body.touch .mhands { left: 20px; transform: none; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 152px); display: grid; grid-template-columns: auto auto; grid-template-areas: "who who" "ring go" "bar bar"; gap: 6px 10px; align-items: center; justify-items: center; }
+    body.touch .mhands .ring, body.touch .mhands .lvl { grid-area: ring; height: 78px; } body.touch .mhands .ring { width: 78px; } body.touch .mhands .who { grid-area: who; } body.touch .mhands .bar { grid-area: bar; } body.touch .mhands button { grid-area: go; }
+}
 `);
 let el = null, K = {};
 export function show(kind, word, leave) {

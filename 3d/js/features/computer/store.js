@@ -20,19 +20,20 @@ import { wallet, saveSoon } from "../../core/save.js";
 export const STORE = { id: "dreidelStore", hours: "0-4 10-20; 5 10-14; 6 20.5-24", f: null, force: null };
 const live = () => !!(ctx.computer && ctx.computer.on), pick = a => a[Math.floor(Math.random() * a.length)], NAME = "Getzel";
 export const shopOpen = () => (STORE.force != null ? STORE.force : openAt(STORE.hours));
+const the = m => (/^the /i.test(m.name) ? m.name : `The ${m.name}`);
 const LN = {
     hi: ["COMPUTERS! …Sorry. It's a big room and I'm by myself.", "Welcome to Dreidel! You spin it, you win it. You pay for it, but you win it.",
         "You're looking for the Getzel with the CAMERA? Under the movie theater? My cousin. Our bubbe had one name and she used it."],
     ask: ["Talk to me. What are we computing?", "What'll it be? They're all great. That's not a promise, that's a mood."],
     orange: ["What's that in your bag? Is that… ORANGE? In MY store? …It's fine. I'm fine. How much did they take from you?", "A Kumquat. Very nice. One button. My light switch has one button. I paid four coins for it."], orangeBack: "I'll take it, but I'll keep it in the back. People eat here.",
-    tapeAsk: (m, n) => `The ${m.name} is cracked? I have tape. ${n} coins. It's very good tape.`, tapeYes: n => `Tape it for ${n} coins`, glassYes: n => `New glass for ${n} coins`, tapeNo: "Leave it", taped: ["There. Now it's stronger than when it was new. Don't tell anybody.", "Tape! They laugh. Then they come back for tape."], glass: "New glass! Same crumbs. I kept your crumbs.", tapeRow: "🩹 One of mine is cracked", takeRow: "🎒 Take one along",
+    tapeAsk: (m, n) => `${the(m)} is cracked? I have tape. ${n} coins. It's very good tape.`, tapeYes: n => `Tape it for ${n} coins`, glassYes: n => `New glass for ${n} coins`, tapeNo: "Leave it", taped: ["There. Now it's stronger than when it was new. Don't tell anybody.", "Tape! They laugh. Then they come back for tape."], glass: "New glass! Same crumbs. I kept your crumbs.", tapeRow: "🩹 One of mine is cracked", takeRow: "🎒 Take one along",
     never: ["Me? I never used one. A baker doesn't eat bread. …He does? Huh.", "My nephew says they do something with numbers. Good boy. Expensive boy."],
     good: ["Every one of them does everything. The dear ones do it with more room.", "You make apps? Four open at once, on The Kugel. I saw it. I didn't understand it. I cried."],
     bought: ["SOLD! …Sorry. Mazel tov. Don't put it in the oven.", "Good choice! I say that every time, and I mean it every time."],
     desk: "I'll bring it to your desk. Your mother let me in last time. I left with soup.", bag: "In your bag it goes. Sit down when you use it. It gets warm, like a real one.",
     poor: ["It's a little more than that, sweetheart.", "Come back with friends. Coins, I mean. Coins are friends."],
-    back: (m, n) => `The ${m.name}? I can do ${n}. It's been loved. Loved is used.`, sold: ["Pleasure. Your apps stay yours, they're not in there. I shook it.", "Done. I'll wipe it. With a cloth."],
-    none: "You only have the one, and it came with the room. I don't take a girl's first computer.", put: m => `The ${m.name} on the desk. I'll tell my back.`, one: "Only one of yours goes on a desk. That was easy.",
+    back: (m, n) => `${the(m)}? I can do ${n}. It's been loved. Loved is used.`, sold: ["Pleasure. Your apps stay yours, they're not in there. I shook it.", "Done. I'll wipe it. With a cloth."],
+    none: "You only have the one, and it came with the room. I don't take a girl's first computer.", put: m => `${the(m)} on the desk. I'll tell my back.`, one: "Only one of yours goes on a desk. That was easy.",
     bye: ["Tell your friends! Tell strangers!", "Come again! I'll be here! I live here!"], nothing: ["You looked! Looking is free! For now!", "Go home, think, come back. That's what I do. I live here."],
 };
 

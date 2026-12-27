@@ -15,6 +15,7 @@
 //  ctx.scandal { on, stories(), front(), under(id), open(story), learn(who, from), held(), use(key, how), today(), debug }
 //  Events: scandal:open {id, who, by} · scandal:stage {id, stage} · scandal:learn {key, who} · scandal:use {key, how, wrong}
 // ─────────────────────────────────────────────────────────────────────────
+import { restWord } from "../seasons/restword.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { LIFE } from "../town/life.js";
@@ -134,7 +135,7 @@ function tickerOf(who) {
 export function use(key, how) {
     const h = S.held.find(x => x.key === key);
     if (!live() || !h || S.used[key]) return { ok: false, line: "" };
-    if (how !== "keep" && holy()) return { ok: false, line: "Nobody's printing anything on Shabbos. Nobody's BUYING anything on Shabbos. Ask after." };
+    if (how !== "keep" && holy()) return { ok: false, line: restWord("Nobody's printing anything on Shabbos. Nobody's BUYING anything on Shabbos. Ask after.") };
     const o = OFFICIALS[h.who];
     const mk = h.m || month(), U = S.uses[mk] || (S.uses[mk] = { rival: 0, hush: 0 });
     for (const k of Object.keys(S.uses)) if (k !== mk) delete S.uses[k];

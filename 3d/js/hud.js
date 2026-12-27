@@ -87,8 +87,8 @@ function coinSound(d) {
     ui("coin");
 }
 // (one formatter, made once: Number#toLocaleString builds a new one on every call — ~0.3 ms a frame while the score ticks)
-const scoreFmt = (() => { try { return new Intl.NumberFormat(); } catch (e) { return null; } })();
-export function setScore(n) { n = Math.floor(n); if (n !== lastScore) { lastScore = n; el.score.textContent = scoreFmt ? scoreFmt.format(n) : n.toLocaleString(); } }
+const scoreFmt = (() => { try { return new Intl.NumberFormat("en-US"); } catch (e) { return null; } })();
+export function setScore(n) { n = Math.floor(n); if (n !== lastScore) { lastScore = n; el.score.textContent = scoreFmt ? scoreFmt.format(n) : n.toLocaleString("en-US"); } }
 export function setSpeed(mph) { mph = Math.round(mph); if (mph !== lastMph) { lastMph = mph; el.mph.textContent = mph; } }
 let lastBoostW = "", lastBoostFull = null;
 export function setBoost(frac, key) {
@@ -210,13 +210,16 @@ export function roomSignPing(sec = 2) { if (SG.room) { SG.room.n++; SG.room.hold
 export function roomSignHide() { if (SG.room) SG.loudT = 0; }
 /** ci/artpass — the room's signs on screen (NDC rects, the interiors engine): the plaque slides sideways off the biggest one
  *  it would cover (to the side with room), else stays. Re-sent every frame while the plaque is up. */
-export function roomSignClear(rects) {
-    SG.clear = rects && rects.length ? rects : null; SG.clearT = NT.now;
+export function roomSignClear(rects, her = null) {      // (her: Lulu's head, the same way)
+    rects = (rects || []).filter(q => q.x1 - q.x0 < 2);      // (wider than the screen: a window's view, not a sign)
+    SG.clear = rects.length ? rects : null; SG.clearT = NT.now; SG.her = her;
     // (the objective line indoors keeps off them too — re-placed twice a second while she's in a room)
     if (OB.line && OB.phone && NT.now - (SG.lineT || 0) > 0.5) { SG.lineT = NT.now; try { placeLine(OB.line, document.querySelector("#hud .hud-top")); } catch (e) { /* not laid out yet */ } }
 }
 /** The room's plaque is coming or up (not yet faded): toasts wait for it. */
 const plaqueBusy = () => !!SG.room && !(SG.kind === "room" && SG.quiet === true);
+/** The big 3-2-1 of a game with friends (openworld/hud.js) has the middle: "Your first game with friends" was printed across "GELT DASH". */
+const counting = () => { const e = document.getElementById("owCount"); return !!e && e.style.display === "flex"; };
 function dockSign(s) {
     const want = SG.kind === "room" && !SG.quiet && SG.clear && NT.now - (SG.clearT || 0) < 0.5;
     if (!want) { if (s.style.translate) s.style.translate = ""; SG.dockXY = null; return; }
@@ -231,9 +234,13 @@ function dockSign(s) {
     if (hit(0, 0)) {
         // just under the sign it covers (the plaque stays centred, the board stays readable), if that's still the top half…
         const under = Math.max(...px.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 4).map(q => q.b)) + 8 - r.top;
-        if (r.bottom + under < H * 0.5 && !hit(0, under)) dy = under;
+        const q = SG.her, top = q && (q.x1 + 1) / 2 * W > r.left && (q.x0 + 1) / 2 * W < r.right ? (1 - q.y1) / 2 * H - 6 : H;
+        if (r.bottom + under < Math.min(top, H * (H > W ? 0.42 : 0.5)) && !hit(0, under)) dy = under;      // (upright her head is there: it lay over her face in the Kumquat store, on her hair in the Loft)
         else {      // …else sideways, to whichever side has room
-            const left = 12 - r.left, right = W - 12 - r.right;
+            // (beside the hearts / the coins and the phone button, never on them)
+            const by = [...document.querySelectorAll("#hud .hud-tl .pill, #phoneBtn, #pauseBtn, #radioBtn, #voiceBtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(q => q.bottom > r.top - 4 && q.top < r.bottom + 4);
+            const lo = Math.max(12, ...by.filter(q => q.left < W / 2).map(q => q.right + 8)), hi = Math.min(W - 12, ...by.filter(q => q.left > W / 2).map(q => q.left - 8));
+            const left = lo - r.left, right = hi - r.right;
             dx = !hit(right, 0) ? right : !hit(left, 0) ? left : 0;
         }
     }
@@ -358,7 +365,7 @@ function signedNum(text) {
 function mergeText(oldT, newT) {
     const a = signedNum(oldT), b = signedNum(newT);
     if (!a || !b || (a.sign === "+") !== (b.sign === "+")) return null;
-    return newT.slice(0, b.at) + b.sign + (a.n + b.n).toLocaleString() + newT.slice(b.at + b.len);
+    return newT.slice(0, b.at) + b.sign + (a.n + b.n).toLocaleString("en-US") + newT.slice(b.at + b.len);
 }
 // a trailing reward ("… +25 💰", "−40 🪙", "+1 ⭐") is its own piece: never wrapped, never cut — the words before it may
 // take two lines (ci/icons: "First time …" hid the +25 on an upright phone)
@@ -368,7 +375,7 @@ function paintToast(t) {
     const m = AMT.exec(t.text);
     if (m) {
         t.el.textContent = "";
-        const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = m[1] + m[2];
+        const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = m[1].replace(/\s*·$/u, "") + m[2];      // (the amount has its own box: the dot before it hung there alone)
         const am = document.createElement("span"); am.className = "amt"; am.textContent = m[3];
         t.el.append(tx, am);
     } else {      // (one span: a toast is a flex row, so words around a drawn icon would each become a column of their own)
@@ -378,20 +385,21 @@ function paintToast(t) {
     if (t.n > 1 && !t.summed) { const c = document.createElement("span"); c.className = "ct"; c.textContent = "×" + t.n; t.el.appendChild(c); }
 }
 
-/** A small toast on the right edge. opts: { key (merge id), merge: false (never merge), prio: 1 flavour | 2 | 3 must-see }. */
+/** A small toast on the right edge. opts: { key (merge id), last: true (a switch she flips: only the last word counts — it replaces the one up, no ×2), merge: false (never merge), prio: 1 flavour | 2 | 3 must-see }. */
 export function toast(text, cls = "", opts = {}) {
     text = String(text);
     if (text.indexOf("*") >= 0) { const pl = parseLine(text); if (pl.only) return; text = pl.text; }      // (🎬 a *stage direction* is never written on screen — core/showit.js)
     cls = cls || "";
     const key = opts.key || toastKey(text, cls);
     let prio = prioOf(text, cls, opts);
+    if (menu && NT.inMenu) NT.inMenu(text, key, prio);
     if (opts.merge !== false) {
         const live = NT.toasts.find(t => t.key === key && !t.out);
         if (live) {
-            const sum = mergeText(live.text, text);
+            const sum = opts.last ? "" : mergeText(live.text, text);
             live.summed = live.summed || !!sum;
             live.text = sum || text;
-            live.n++;
+            live.n += opts.last ? 0 : 1;
             live.t = 0;
             paintToast(live);
             live.el.style.animation = "none"; void live.el.offsetWidth; live.el.style.animation = "";
@@ -399,7 +407,7 @@ export function toast(text, cls = "", opts = {}) {
             return;
         }
         const w = NT.waiting.find(t => t.key === key);
-        if (w) { const sum = mergeText(w.text, text); w.summed = w.summed || !!sum; w.text = sum || text; w.age = 0; w.n++; return; }
+        if (w) { if (opts.last) { w.text = text; w.age = 0; return; } const sum = mergeText(w.text, text); w.summed = w.summed || !!sum; w.text = sum || text; w.age = 0; w.n++; return; }
     }
     const c = prio === 1 ? NT.calm() || {} : null;
     if (prio === 1 && c.acted) prio = 2;                  // the answer to a button she just pressed (🎥 camera, "not here") — always shows
@@ -413,6 +421,8 @@ export function toast(text, cls = "", opts = {}) {
     NT.waiting.push({ text, cls, key, n: 1, age: 0, summed: false, prio, src: srcNow() });
     pumpToasts();
 }
+/** Somebody whose screen is up over the HUD says it there (features/phone: "Lose the cops first!" was said behind the handset). fn(text, key, prio) */
+export function setMenuToast(fn) { NT.inMenu = fn; }
 /** Take a toast down early (its words stopped being true — e.g. the cops' "you're not hidden" once she IS hidden). */
 export function dropToast(key) {
     for (let i = NT.waiting.length - 1; i >= 0; i--) if (NT.waiting[i].key === key) NT.waiting.splice(i, 1);
@@ -422,7 +432,7 @@ function pumpToasts() {
     if (popupsBlocked()) return;
     // (ci/artpass: a room's name plaque and a toast never share the screen — the plaque first, then the toast; a toast
     //  that waited behind it doesn't go stale for it)
-    if (plaqueBusy()) { for (const w of NT.waiting) w.age = Math.min(w.age, 0.5); return; }
+    if (NT.waiting.length && (plaqueBusy() || counting())) { for (const w of NT.waiting) w.age = Math.min(w.age, 0.5); return; }
     const max = toastMax();
     while (NT.waiting.length && NT.toasts.filter(t => !t.out).length < max) {
         NT.waiting.sort((a, b) => b.prio - a.prio);
@@ -434,7 +444,7 @@ function pumpToasts() {
         if (w.prio >= 2 && !EARNED.test(w.text) && !SPENT.test(w.text)) ui("toast");      // (money has the wallet's own sound)
         popSrc(t.el, w.src);
         paintToast(t);
-        el.toasts.appendChild(t.el);
+        el.toasts.appendChild(t.el); toastsClear();
         NT.toasts.push(t);
     }
 }
@@ -516,6 +526,7 @@ export function hideBanner() {
 }
 /** A fresh start (new run): forget queued banners / waiting toasts and the current banner. */
 export function clearNotices() {
+    SG.place = null;            // ("WELCOME TO MANHATTAN" hung over her own porch: quit there, PLAY at home)
     NT.bq.length = 0;
     NT.waiting.length = 0;
     NT.cur = null;
@@ -598,7 +609,7 @@ export function keepClear(e, avoid, dir = 1, gap = 6) {
     if (dy !== cur) { e.dataset.fitDy = dy; e.style.translate = dy ? `0 ${dy}px` : ""; }
     return dy;
 }
-const TOPS = ["#hud .hud-tl .pill", "#hud .hud-top", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)"];
+const TOPS = ["#hud .hud-tl .pill", "#hud .hud-top", "#pauseBtn", "#phoneBtn", "#radioBtn", "#voiceBtn", "#objLine.phone:not(.empty)"];
 // (a piece marked data-fit="self" keeps clear of the centre stack on its own on a wide screen — hustle's 📻 ticker
 // steps down the right column — so there the centre doesn't also duck under it: two pieces each dodging the other
 // would chase each other down the screen. On a screen held upright the centre stack carries on under BOTH columns
@@ -638,33 +649,55 @@ export function clearWindow() {
 // ── THE SAFE AREA FOR A WORLD SPEECH BUBBLE (ci/polish1) — one rule for every bubble pinned to someone in the world (on
 // foot, in a room, in court, at the wheel): whole on the screen with a side gutter, BELOW the hearts / coins / 📱 / the
 // objective line, ABOVE the ✋ prompt, the thumbs' buttons and the line box.
-const BUB_SEL = ["#hud .hud-tl .pill", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box"];
-let bubAt = -1e9, bubRects = [];
+const BUB_SEL = ["#hud .hud-tl .pill", ".mhands .who", "#banner:not(.hidden):not(.held)", "#pauseBtn", "#phoneBtn", "#radioBtn", "#voiceBtn", "#unstuckPause.on", "#skipBtn.show", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-center > *:not(#banner):not(#objLine)", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button", "#dialog .box", "#pianoTop", "#footWed.on .ttl", "#footWed.on .pz", "#footWed.on .prm" /* (the wedding has a title, a pause button and a prompt of its own) */];
+let bubAt = -1e9, bubRects = [], bubNews = [];
 /** The HUD pieces a bubble keeps off, in px ({ left, right, top, bottom }) — read at most every 0.4 s. */
 export function hudRects() {
     const now = performance.now();
     if (now - bubAt < 400 && now >= bubAt) return bubRects;
-    bubAt = now; bubRects = [];
-    for (const sel of BUB_SEL) for (const e of document.querySelectorAll(sel)) {
+    bubAt = now; bubRects = []; readEdges();
+    const room = document.body.classList.contains("lulu-interior");
+    for (const sel of ["#slot-left .jtext", "#tripLabel", ...BUB_SEL]) for (const e of document.querySelectorAll(sel)) {
+        if (room && e.id === "tripLabel") continue;          // (the road sign: a driver's words lay on "Brooklyn 1.9 mi". A room's plaque steps aside by itself)
         const r = e.getBoundingClientRect();
         if (!r.width || !r.height) continue;
         const cs = getComputedStyle(e);
         if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
-        bubRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+        bubRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, card: e.classList.contains("jtext") });
     }
+    // (the news lines, for bubbleSpot alone: the rooms have a rule of their own for them, interiors/fx.js)
+    bubNews = []; for (const e of document.querySelectorAll("#toasts .toast")) { const r = e.getBoundingClientRect(); if (r.width && r.height && r.bottom > 0) bubNews.push(r); }
     return bubRects;
+}
+/** A real iPhone's edges in px (its camera, held sideways at the left or the right; the home bar): words over somebody's head slid under the camera. */
+const edges = { l: 0, r: 0, t: 0, b: 0 }; let edgeEl = null;
+/** Those edges right now, for a layout that is worked out in px (false: as last read, for every frame). */
+export function phoneEdges(now = true) { if (now || !edgeEl) readEdges(); return edges; }
+addEventListener("resize", () => { bubAt = -1e9; });          // (the phone turned: read everything again)
+function readEdges() {
+    if (!edgeEl) { edgeEl = document.createElement("div"); edgeEl.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"; document.body.appendChild(edgeEl); }
+    const c = getComputedStyle(edgeEl); edges.t = parseFloat(c.paddingTop) || 0; edges.r = parseFloat(c.paddingRight) || 0; edges.b = parseFloat(c.paddingBottom) || 0; edges.l = parseFloat(c.paddingLeft) || 0;
 }
 /** Keep a bubble (w × h px; x = its centre, y = its BOTTOM edge, where the tail starts) inside the safe area → { x, y }.
  *  A piece of the top band it would sit under pushes it down below that piece; the prompt / the buttons / the line box
  *  push it up; the top wins when there is no room for both. tail: the px its tail hangs under y. */
 export function bubbleSpot(x, y, w, h, tail = 10) {
     const W = innerWidth, Hh = innerHeight, g = 8, hw = Math.min(w / 2, W / 2 - g);
-    x = Math.max(hw + g, Math.min(W - hw - g, x));
-    let top = g, bot = Hh - g - tail;
-    for (const r of hudRects()) {
+    const R = hudRects(), E = edges, lo = hw + Math.max(g, E.l), hi = W - hw - Math.max(g, E.r);
+    x = lo < hi ? Math.max(lo, Math.min(hi, x)) : W / 2;
+    let top = Math.max(g, E.t), bot = Hh - Math.max(g, E.b) - tail;
+    // (a text that came in stands at the left: beside it where there's room, its tail still at the speaker. "Where…" ended under somebody's "Spoons!")
+    for (const r of R) if (r.card && r.right > x - hw - 4 && r.left < x + hw && y > r.top && y - h < r.bottom + 4) { const q = r.right + hw + 6; if (q <= hi && q - x < hw * 1.2) x = q; }
+    for (const r of R) {
         if (r.right < x - hw - 4 || r.left > x + hw + 4) continue;
         if ((r.top + r.bottom) / 2 < Hh * 0.5) { if (r.bottom + 6 > top && y - h < r.bottom + 6) top = r.bottom + 6; }
         else if (r.top - tail - 4 < bot && y + tail > r.top - 4) bot = r.top - tail - 4;
+    }
+    // (news: the hospital's bill, "your car is sold", a cop's warning lay under somebody's words. Over it where there's room, else under it)
+    for (const r of bubNews) {
+        const at = Math.max(top + h, Math.min(bot, y));
+        if (r.right < x - hw - 4 || r.left > x + hw + 4 || at - h > r.bottom + 4 || at + tail < r.top - 4) continue;
+        const over = r.top - tail - 4; if (over - h >= top && at - over < r.bottom + 6 + h - at + 40) bot = Math.min(bot, over); else top = Math.max(top, r.bottom + 6);
     }
     return { x, y: Math.max(top + h, Math.min(bot, y)) };
 }
@@ -680,13 +713,14 @@ export function inClearWindow(x, y) { const c = clearWindow(); return x > c.x0 *
  *  not a phone (place it as you like). banter's bubbles ask it. */
 export function dockSpot(w, h) {
     if (!phoneHud() || el.hud.classList.contains("hidden")) return undefined;
-    const W = innerWidth, Hh = innerHeight, x = Math.max(12, Math.min(W - w - 12, 12)), c = clearWindow();
+    const tl = document.querySelector("#hud .hud-tl"), lx = tl ? Math.max(12, Math.min(80, tl.getBoundingClientRect().left)) : 12;          // (where the hearts start: past an iPhone's camera, held sideways)
+    const W = innerWidth, Hh = innerHeight, x = Math.max(12, Math.min(W - w - 12, lx)), c = clearWindow();
     let top = 12;
-    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
+    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#radioBtn", "#voiceBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
     let bottom = W > Hh ? Hh : c.y0 * Hh;                       // upright: above the window; on its side: the left column
     for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn", "#metaTutBox > *"]) for (const o of document.querySelectorAll(sel)) {
-        if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6 && r.top > top) bottom = Math.min(bottom, r.top - 6); }
+        if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6 && r.bottom > top) bottom = Math.min(bottom, r.top - 6); }      // (r.top > top: with a tall left stack the stick was no longer in the way, and her line lay on it)
     if (W > Hh && x + w > c.x0 * W) return null;                 // (too wide for the left column)
     return top + h <= bottom ? { x, y: Math.round(top) } : null;
 }
@@ -708,7 +742,8 @@ export function objective(e, opts = {}) {
     if (o.away && !e.dataset.awayBound) {
         e.dataset.awayBound = 1;
         e.addEventListener("pointerdown", ev => {
-            if (e.parentElement !== OB.main || (ev.target.closest && ev.target.closest("button, a, input, .nav"))) return;
+            // (a chip whose own tap DOES something says so with the class "tap": "tap to join" put the invitation away instead, before the tap got there)
+            if (e.parentElement !== OB.main || e.classList.contains("tap") || (ev.target.closest && ev.target.closest("button, a, input, .nav"))) return;
             ev.preventDefault(); ev.stopPropagation(); putAwayObj(o, true);
         });
     }
@@ -767,8 +802,10 @@ export function awayList() {
         if (!o.away || !o.el.isConnected || out.some(x => x.id === o.el.dataset.obj)) continue;
         const away = isAwayObj(o);
         if (!away && !objActive(o.el)) continue;
-        const txt = (o.el.textContent || "").replace(/\s+/g, " ").trim();
-        out.push({ id: o.el.dataset.obj, label: o.label || txt.slice(0, 40), icon: o.icon || ((txt.match(EMOJI) || [""])[0]), away });
+        // (its pieces are apart on the screen, by their own margins: glued together they read "THE NOSH PIT0.3 mi")
+        const bits = [], W = document.createTreeWalker(o.el, NodeFilter.SHOW_TEXT); for (let n; (n = W.nextNode());) bits.push(n.data);
+        const txt = bits.join(" ").replace(/\s+/g, " ").replace(/ ([,.:!?)\/])/g, "$1").trim(), icon = o.icon || ((txt.match(EMOJI) || [""])[0]);
+        out.push({ id: o.el.dataset.obj, label: o.label || (icon && txt.startsWith(icon) ? txt.slice(icon.length).trim() : txt).slice(0, 40), icon, away });
     }
     return out;
 }
@@ -901,7 +938,7 @@ function layoutObjectives() {
 /** The phone's line: under the top band upright; between the pills and the 📱 on its side. The trip bar shares the spot. */
 function placeLine(line, trip) {
     const W = innerWidth, H = innerHeight, rs = [];
-    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn"]) for (const o of document.querySelectorAll(sel)) if (shownEl(o)) rs.push(o.getBoundingClientRect());
+    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#radioBtn", "#voiceBtn"]) for (const o of document.querySelectorAll(sel)) if (shownEl(o)) rs.push(o.getBoundingClientRect());
     const pills = rs.filter((r, i) => i < rs.length), corner = rs.filter(r => r.left > W * 0.6);
     let top, left, right;
     if (W > H) {
@@ -914,7 +951,7 @@ function placeLine(line, trip) {
     }
     // (ci/artpass: inside a room on an upright phone the line is a small pill in the left column under the coins, never
     //  centre-top over the room — and it keeps off the room's own signs, as the plaque does: below one it would cover)
-    const room = W <= H && document.body.classList.contains("lulu-interior");
+    const room = W <= H && document.body.classList.contains("lulu-interior"), free = top;
     line.classList.toggle("in-room", room);
     if (room && SG.clear && NT.now - (SG.clearT || 0) < 1) {
         const lw = Math.min(W * 0.6, line.getBoundingClientRect().width || 120);
@@ -925,9 +962,11 @@ function placeLine(line, trip) {
         }
     }
     line.style.top = Math.round(top) + "px"; line.style.left = Math.round(left) + "px"; line.style.right = room ? "auto" : Math.round(right) + "px";
-    if (trip) trip.style.top = W > H ? "" : Math.round(top) + "px";
+    if (trip) trip.style.top = W > H ? "" : Math.round(free) + "px";      // (the room's plaque steps off the signs by itself — dockSign: following the line it lay on Lulu's head in the Loft)
     // (the trip bar outranks everything that's on — the Shabbos countdown, a story leg: the badges go right under it)
-    if (OB.tripWins && trip && shownEl(trip)) { const r = trip.getBoundingClientRect(); line.style.top = Math.round(r.bottom + 6) + "px"; }
+    if (OB.tripWins && trip && shownEl(trip)) { const r = trip.getBoundingClientRect(), down = SG.dockXY && SG.dockXY[1] > 10;
+        const pl = room && el.tripLabel && !SG.quiet ? el.tripLabel.getBoundingClientRect() : null;
+        line.style.top = Math.round(pl && pl.height ? Math.max(top, pl.bottom + 6) : down ? r.top : r.bottom + 6) + "px"; }      // (down: a room's plaque that stepped under the room's own sign left the top free; the 🚨 lay in the middle of its name)
 }
 /** A long objective shrinks a little (to 78 %), then wraps — never cut off with "…". */
 function fitMain() {
@@ -954,12 +993,37 @@ export function fitHud() {
     const s = id => document.getElementById("slot-" + id);
     if (OB.phone && innerWidth > innerHeight) keepClear(document.querySelector("#hud .hud-br"), ["#objLine:not(.empty)"]);
     else { const br = document.querySelector("#hud .hud-br"); if (br && br.dataset.fitDy) { br.dataset.fitDy = 0; br.style.translate = ""; } }
-    keepClear(s("left"), TOPS);
-    keepClear(s("right"), TOPS.concat("#slot-left > *"));
+    keepClear(s("left"), TOPS.concat("#banner.side:not(.hidden)"));          // (a town's WELCOME docked there: it lay on the top of a text, "Your license is SUSPENDED" with no sender)
+    keepClear(s("right"), TOPS.concat("#slot-left > *", "#radioBtn .rb-nm", "#phoneBtn .lp-key"));          // (the station's name and the pad's L3 hang below their buttons: "DISTRACTED 2×" lay on them)
+    tuckWords(s("right"));          // (…and where there is no room below them, the small words step aside)
     keepClear(s("center"), TOPS.concat(PORTRAIT.matches ? SIDES : SIDES_WIDE, "#hud .hud-br .speedo"));
+    toastsClear();
     keepClear(el.padHint, BOTTOM, -1);
     dockPrompt(s("bottom"));
     keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
+}
+/** The small words under the round buttons (the station's name, the 📱 key) step aside while the chips at the right are over them: half of "LULU FM" looked out from behind the gadgets. */
+function tuckWords(slot) {
+    const W = document.querySelectorAll("#radioBtn .rb-nm, #phoneBtn .lp-key"); if (!slot || !W.length) return;
+    const C = [...slot.children].filter(shownEl).map(e => e.getBoundingClientRect());
+    for (const e of W) { const r = e.getBoundingClientRect(), on = r.width > 0 && C.some(c => c.left < r.right && c.right > r.left && c.top < r.bottom && c.bottom > r.top); if (on !== (e.style.visibility === "hidden")) e.style.visibility = on ? "hidden" : ""; }
+}
+/** The news lines step down under a banner (a phone held sideways: both have the middle, and "COMBO ×1.5" was read through "NEW MOVE: DODGE ROLL!");
+ *  on a small phone held upright they step up, off the speedometer. */
+function toastsClear() {
+    if (!el.toasts.childElementCount && !+el.toasts.dataset.fitDy) return;
+    const touch = document.body.classList.contains("touch"), wide = !PORTRAIT.matches, low = wide && !touch && innerHeight <= 480; let mw = "", side = 0;
+    // (…and beside the chips on the right — missiles, pepper spray —, not under them)
+    if (low) { const sr = document.getElementById("slot-right"); if (sr) for (const c of sr.children) if (shownEl(c)) side = Math.max(side, innerWidth - c.getBoundingClientRect().left); }
+    const rt = side ? Math.round(side + 8) + "px" : ""; if (el.toasts.style.right !== rt) el.toasts.style.right = rt;
+    if (low && !el.banner.classList.contains("hidden") && el.banner.offsetWidth) { const room = Math.floor(innerWidth - el.banner.getBoundingClientRect().right - (side ? side + 20 : 26)); if (room >= (side ? 110 : 140)) mw = room + "px"; }
+    if (el.toasts.style.maxWidth !== mw) el.toasts.style.maxWidth = mw;          // (a controller on a phone held sideways: beside the banner, narrower, above the speedometer)
+    const sp = document.querySelector("#hud .hud-br .speedo");          // (in a room there is none: the chips on the right are what they'd lie on — "REPORTED — get out!")
+    const up = low && sp && shownEl(sp), mr0 = parseFloat(el.toasts.style.marginRight) || 0; let mr = 0;
+    if (up || !wide && touch) keepClear(el.toasts, ["#hud .hud-br .speedo"], -1); else keepClear(el.toasts, ["#banner.compact:not(.hidden):not(.held)", "#slot-right > *"].concat(wide && touch ? ["#slot-center > * > *"] : []));      // (…and under the middle column's chips: "2 riders" lay across "Your first game with friends")
+    // (there, between the gadgets' chips and the speedometer there's no room for a line: to the left of the chips it stands beside. "Chase cam" was read through a shield)
+    if (up) { const r = el.toasts.getBoundingClientRect(), R = r.right + mr0; for (const c of document.querySelectorAll("#slot-right > *, #slot-right .gx-hud > *")) { if (!shownEl(c) || c.classList.contains("gx-hud")) continue; const q = c.getBoundingClientRect(); if (q.left < R && q.top < r.bottom + 2 && q.bottom > r.top - 2) mr = Math.max(mr, Math.round(R - q.left + 6)); } }
+    if (mr !== mr0) el.toasts.style.marginRight = mr ? mr + "px" : "";
 }
 /** The least room (px) between the WALK stick and ✋ for the ✋ pill to dock there. */
 const DOCK_MIN = 150;
@@ -979,14 +1043,26 @@ function dockPrompt(slot) {
     const drive = !hand && pill && b.classList.contains("touch") && !b.classList.contains("onfoot") && innerWidth > innerHeight && st && shownEl(st);
     const col = drive && [...document.querySelectorAll("#tBoost, #tHonk, #tCam, #tBrake")].filter(shownEl).map(e => e.getBoundingClientRect().left);
     if (drive && col.length) {
-        const to = Math.min(...col) - 12, room = to - from;
+        const to = Math.min(...col) - 12;
+        // (GET OUT / BAIL and the gadgets' buttons stand between the stick and there: right of them. A long hint lay behind them, was lifted over them and across her car)
+        const xb = [...document.querySelectorAll("#touchExtra > *")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(r => r.left >= from - 14 && r.right < innerWidth * 0.5).map(r => r.right + 10), after = Math.max(from, ...xb);
+        const lo = to - after >= DOCK_MIN ? after : from, room = to - lo;
         if (room >= DOCK_MIN) {
             pill.style.whiteSpace = "normal"; pill.style.fontSize = ""; pill.style.maxWidth = room + "px";
             if (pill.offsetHeight > 64) pill.style.fontSize = "14px";
-            slot.style.left = Math.round(from + (room - Math.min(room, pill.offsetWidth)) / 2) + "px"; slot.style.right = "auto"; slot.style.transform = "none";
+            slot.style.left = Math.round(lo + (room - Math.min(room, pill.offsetWidth)) / 2) + "px"; slot.style.right = "auto"; slot.style.transform = "none";
             slot.style.bottom = Math.round(Math.max(8, innerHeight - st.getBoundingClientRect().bottom + 4)) + "px";
             slot.dataset.dock = "drive";
             return;
+        }
+    }
+    // (no ✋ just now, but other buttons down there — the helicopter's VIEW: beside those, in the same row. Lifted over them, "Stick: hold it over the H" lay on the H)
+    if (pill && b.classList.contains("touch") && b.classList.contains("onfoot") && innerWidth > innerHeight && st && shownEl(st) && !(hand && shownEl(hand))) {
+        const B = [...document.querySelectorAll("#touchExtra > *, #touch .tbtn")].filter(shownEl).map(e => e.getBoundingClientRect()).filter(r => r.left > from && r.bottom > innerHeight * 0.75), to = Math.min(...B.map(r => r.left)) - 10;
+        if (B.length && to - from >= DOCK_MIN) {
+            pill.style.maxWidth = to - from + "px"; pill.style.whiteSpace = "normal"; pill.style.fontSize = pill.offsetHeight > 64 ? "14px" : "";
+            slot.style.left = "auto"; slot.style.transform = "none"; slot.style.right = Math.round(innerWidth - to) + "px"; slot.style.bottom = Math.round(Math.max(8, innerHeight - Math.max(...B.map(r => r.bottom)) + 2)) + "px";
+            slot.dataset.dock = "1"; return;
         }
     }
     if (!pill || !hand || !shownEl(hand) || hand.getBoundingClientRect().left - 10 - from < DOCK_MIN) {
@@ -1045,6 +1121,16 @@ export function hideLoading() {
 // grid of shop cards is just as controller-friendly as a vertical list.
 let menu = null;
 
+// 👆👆 A DOUBLE TAP isn't two choices. The second tap of "Back Back" landed on what had just come up under the finger: "Title screen" in the pause
+// menu, and she was out of her game. Right after a card comes up, a click in the same spot on ANOTHER button than the one just clicked is dropped (+ + + goes on).
+let cameUp = -1e9; const last = { t: -1e9, k: "", x: 0, y: 0 }, keyOf = b => b.id || b.textContent;
+document.addEventListener("click", e => {
+    if (!e.isTrusted || !e.detail || !e.target.closest) return;
+    const b = e.target.closest("button, .nav"), n = performance.now(), k = b ? keyOf(b) : "";
+    if (b && el.screenCard.contains(b) && cameUp >= last.t && n - cameUp < 350 && n - last.t < 400 && k !== last.k && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    last.t = n; last.k = k; last.x = e.clientX; last.y = e.clientY;
+}, true);
+
 /**
  * showScreen(html, buttons, opts)
  *   buttons: [{label, cls, action, id}] — appended as a vertical menu under html
@@ -1067,12 +1153,15 @@ export function showScreen(html, buttons = [], { onBack = null, focus = 0, onTab
         e.addEventListener("click", () => { sfxSelect(); b.action(e); });
         box.appendChild(e);
     });
-    menu = { onBack, onTab, onPause, focusEl: null };
+    menu = { onBack, onTab, onPause, focusEl: null, steered: !!(menu && menu.steered) }; cameUp = performance.now();
     el.screen.classList.remove("hidden");
     el.screenCard.style.animation = "none"; void el.screenCard.offsetWidth; el.screenCard.style.animation = "";
     const list = focusables();
     const f = typeof focus === "string" ? findIn(focus, list) : list[Math.min(focus, list.length - 1)];
     setFocusEl(f || list[0], false);
+    // (with fingers a new screen starts at its top: a page whose only button is Back opened scrolled to its end)
+    // (…with keys and a controller too: its top could not be read at all. Up / down scroll such a page: readOn)
+    if (focus === 0 && (list.length < 2 || document.body.classList.contains("dev-touch"))) for (const e of [el.screenCard, el.screenCard.parentElement]) if (e) e.scrollTop = 0;
     pumpBanners();                                     // hold the banner out of sight while the card is up
     return el.screenCard;
 }
@@ -1083,12 +1172,33 @@ function findIn(id, list) {
     return e && list.includes(e) ? e : null;
 }
 
-export function hideScreen() {
+let hideGate = null;
+/** core/screens.js: asked before a card is put away (true = it stays: she has the game paused, and that card is her way back). */
+export function gateHide(fn) { hideGate = fn; }
+export function hideScreen(own) {
+    if (own !== true && hideGate && hideGate()) { stash = null; return; }
     el.screen.classList.add("hidden");
-    menu = null;
+    menu = null; stash = null;
     pumpToasts();
     pumpBanners();
 }
+
+/** The pause menu opens OVER a card (a blackjack hand, a shop's shelf): the card is put by as it is, and is back when she plays on. It was wiped, and with
+ *  it the game she sat at: she put the app away in the middle of a hand and it was played out without her. (Whoever closes his card meanwhile: gone.) */
+let stash = null, fed = 0;
+export function stashScreen() {
+    if (!menu) return;
+    const c = el.screenCard, f = document.createDocumentFragment(), top = c.scrollTop, scr = [...c.querySelectorAll("*")].filter(e => e.scrollTop).map(e => [e, e.scrollTop]);
+    f.append(...c.childNodes); stash = { f, cls: c.className, menu, top, scr };
+}
+export function unstashScreen() {
+    const s = stash; stash = null; if (!s) return false;
+    const c = el.screenCard; c.className = s.cls; c.replaceChildren(s.f); menu = s.menu;
+    el.screen.classList.remove("hidden"); c.scrollTop = s.top; for (const [e, y] of s.scr) e.scrollTop = y;
+    pumpBanners(); return true;
+}
+/** Once a game step: does the open card answer "back" right now? (somebody fed it the buttons the step before, and it has a way out) */
+export const menuLive = () => fed > 0 && --fed >= 0 && !!menu && !!menu.onBack;
 
 /** Move the menu cursor to an element (or the id of one) on the open card. */
 export function setFocus(target) {
@@ -1133,8 +1243,16 @@ export function refreshFocus(keep = true) {
     if (!keep || !menu.focusEl || !list.includes(menu.focusEl)) setFocusEl(list[0], false);
 }
 
+/** A page to read (one button, or none): up / down scroll it. → false when it has nowhere to go that way (a short card). */
+function readOn(dy) {
+    const c = el.screenCard, scrolls = e => e && e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY);
+    const e = [c, c.parentElement].find(scrolls) || [...c.querySelectorAll("*")].find(scrolls); if (!e) return false;
+    const to = Math.max(0, Math.min(e.scrollHeight - e.clientHeight, e.scrollTop + dy * e.clientHeight * 0.6)); if (Math.abs(to - e.scrollTop) < 2) return false;
+    e.scrollTop = to; return true;
+}
 function move(dx, dy) {
     const list = focusables();
+    if (list.length < 2 && dy && readOn(dy)) return;
     if (!list.length) return;
     const cur = menu.focusEl && list.includes(menu.focusEl) ? menu.focusEl : null;
     if (!cur) { setFocusEl(list[0]); return; }
@@ -1165,17 +1283,19 @@ function move(dx, dy) {
 export function menuInput(P) {
     if (modal) { modalInput(P); return true; }
     if (!menu) return false;
+    fed = 2;
     refreshFocus(true);
     if (P.pause && !P.back && menu.onPause) { ui("back"); menu.onPause(); }
-    else if (P.up) move(0, -1);
-    else if (P.down) move(0, 1);
-    else if (P.navLeft) move(-1, 0);
-    else if (P.navRight) move(1, 0);
-    else if (P.confirm || P.start) {
-        const b = menu.focusEl;
-        if (b) b.click();
-    } else if (P.back && menu.onBack) { ui("back"); menu.onBack(); }
-    else if ((P.tabPrev || P.tabNext) && menu.onTab) { sfxMove(); menu.onTab(P.tabNext ? 1 : -1); }
+    // (a button is never lost to the stick: held, it steps again and again, and it ate the ✕ / ○ / Esc of the same frame —
+    //  on a slow phone nearly every one. A step she just made still comes before her ✕: that row is the one
+    //  she means. And a stick still pushed from the walk or the drive doesn't run through a menu that has just come up)
+    else if (P.back && menu.onBack) { ui("back"); menu.onBack(); }
+    else {
+        const ok = P.confirm || P.start;
+        if (!P.navHeld || (!ok && menu.steered)) { if (P.up || P.down || P.navLeft || P.navRight) menu.steered = true; if (P.up) move(0, -1); else if (P.down) move(0, 1); else if (P.navLeft) move(-1, 0); else if (P.navRight) move(1, 0); }
+        if (ok) { if (menu.focusEl) menu.focusEl.click(); }
+        else if ((P.tabPrev || P.tabNext) && menu.onTab) { sfxMove(); menu.onTab(P.tabNext ? 1 : -1); }
+    }
     return true;
 }
 

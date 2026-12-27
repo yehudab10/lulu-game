@@ -39,8 +39,9 @@ export function goBlock(id, { friend = false } = {}) {
     const G = ctx.G || {}, st = ctx.state;
     if (ctx.region && ctx.region.abroad) return "You're in Israel — your homes are in America. Fly home first ✈️";
     if (G.mode === "dina" || /^dina/.test(st || "")) return "Not while you're playing as Dina.";
-    if (ctx.law && (ctx.law.chasing || (ctx.law.wanted || 0) > 0)) return "Lose the cops first!";
+    if (ctx.law && (ctx.law.chasing || ctx.law.fugitive || (ctx.law.wanted || 0) >= 2)) return "Lose the cops first!";      // (a warrant on file is 1 star for as long as it is there: nobody is after her)
     if (/^law/.test(st || "") || (ctx.civic && ctx.civic.place) || (ctx.er && ctx.er.active)) return "Not right now. Sort this out first.";
+    if (ctx.fedprison && ctx.fedprison.serving) return "Not till your time's done. The gate has opinions.";
     if (ctx.hustle && ctx.hustle.job) return "Finish the job first.";
     if (ctx.heist && ctx.heist.busy && ctx.heist.busy()) return "Finish what you started first.";
     if (GO.testDrive) return "Bring the test car back first.";

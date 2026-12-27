@@ -65,7 +65,7 @@ export function cakeOn(T) {
 /** Her hand on the plate: pulled all the way (the stick, a finger drawn down) = "take" · ✋ while it stands in the middle = "share". o: { up, back(), stop() } → "take" | "share" | null */
 export async function pullPlate(X, g, mid, to, o) {
     const { rt, B } = X; let k = 0, done = null; const HD = holder(), hand = () => { rt.lulu.hand = { x: g.position.x + 0.2, y: TB.y + 0.1, z: g.position.z - 0.12, w: 1, lean: 0.14 }; };
-    await X.mode({ up: o.up, id: "hgForks", prompt: () => (k > 0.35 ? L.forks.pull : `${L.forks.cut}`), update(r, dt, In) {
+    await X.mode({ up: o.up, finger: true, id: "hgForks", prompt: () => (k > 0.35 ? L.forks.pull : `${L.forks.cut}`), update(r, dt, In) {
         if (ctx.dialogOpen) return false; if (o.stop && o.stop()) return true; if (In.back) return o.back(); const T_ = B.test && B.test.fork, f = HD.finger, want = T_ ? (T_ === "take" ? 1 : 0) : f ? Math.max(0, Math.min(1, (f.y - f.y0) / (innerHeight * 0.18))) : Math.max(0, input.moveY || 0); k += (want - k) * Math.min(1, dt * 5); g.position.set(mid[0] + (to[0] - mid[0]) * k, TB.y + 0.012, mid[1] + (to[1] - mid[1]) * k); hand(); if (k > 0.05 && Math.random() < dt * 8) tone(300 + k * 200, 0.05, "triangle", 0.04, 280);
         // (all the way = hers; ✋ / a tap while it stands in the middle = cut in two)
         if (k > 0.96) done = "take"; else if (k < 0.12 && (In.interact || In.confirm || T_ === "share" || HD.tapped())) done = "share"; return !!done;

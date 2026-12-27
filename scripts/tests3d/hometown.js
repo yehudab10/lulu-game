@@ -58,10 +58,20 @@ module.exports = {
     await t.shot("title-midwood");
     t.check("the title looks at the house in Midwood", await g(`(() => { const c = ctx.camera.position, h = ctx.home.lot; return Math.hypot(c.x - h.x, c.z - h.z) < 60; })()`));
 
+    // (a tall card — What's new, Where to shop — pushed the lens back into the house across the street: the lower half of a phone was bare brick)
+    { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 });
+      await t.L(`(document.getElementById("screenCard").style.minHeight = "86vh", true)`); await t.frames(150);
+      const q = await t.L(`import("./js/features/world/home.js").then(H => { const X = __lulu3d.ctx, c = X.camera.position, L = X.home.lot; return { k: +H.FIT.k.toFixed(2), out: Math.round((c.x - L.x) * L.nx + (c.z - L.z) * L.nz) }; })`);
+      t.check("a tall card on an upright phone: the title's lens stays in her own street", q.k > 1.2 && q.out < 34, JSON.stringify(q));
+      await t.L(`(document.getElementById("screenCard").style.minHeight = "", true)`); await t.page.setViewportSize(v0); await t.frames(30); }
+
     // ── ▶ PLAY: the day starts on her porch, in town ──
     await t.click(/PLAY/);
     t.check("▶ PLAY: on foot at home", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "footRun", 3000));
     t.check("…IN Midwood (the town is the district)", await g(`ctx.town.active && ctx.town.id === "midwood"`));
+    // help called from ANY of its streets has a place to start from (Kings Hwy, slanted, had no ends: Chaverim was put nowhere and never came)
+    const lost = await t.L(`import("./js/features/community/fleet.js").then(m => { const p = window.__lulu3d.ctx.town.plan; return p.STREETS.filter((st, i) => { const q = m.streetSpan(p.S0 + i * 1000 + (st.a0 + st.a1) / 2); return !q || !Number.isFinite(q.a0 + q.a1 + q.base); }).map(st => st.name); })`);
+    t.check("a volunteer's van finds both ends of every street", lost.length === 0, JSON.stringify(lost));
     t.check("…at the bottom of her porch steps", await g(`ctx.home.near(ctx.foot.pos.x, ctx.foot.pos.z, 14)`), await g(`JSON.stringify([ctx.foot.pos.x, ctx.foot.pos.z])`));
     t.check("…her car in the driveway", await g(`(() => { const P = ctx.home.park, c = ctx.foot.parkedCar; return !!c && Math.hypot(c.x - P.x, c.z - P.z) < 1.5; })()`));
     // the lot is closed on its sides + back (a hedge with colliders): no walking from her yard into the neighbours' walls
@@ -140,6 +150,12 @@ module.exports = {
       t.check("…her car at a kerb nearby", await g(`(() => { const c = ctx.foot.parkedCar; return !!c && Math.hypot(c.x - ${other.x}, c.z - ${other.z}) < 45; })()`));
       await g(`ctx.onegame.home({ family: true })`);
       await atPorch("dinner (always the FAMILY house)");
+      // 🧱 away and home again: the town was built anew, and the house still has its walls (she walked in through them, all round)
+      await t.until(`__lulu3d.ctx.town.active`, "in town", 9000); const lot = await g(`({ x: ctx.home.lot.x, z: ctx.home.lot.z, s0: ctx.town.id })`);
+      await g(`(L3.setState("title"), true)`); await t.frames(20); await g(`(ctx.town.unload && ctx.town.unload("midwood"), true)`).catch(() => 0); await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.frames(20); await g(`ctx.onegame.home({ family: true })`); await atPorch("home again");
+      const into = await t.L(`import("./js/features/world/home.js").then(h => { const c = __lulu3d.ctx, H = h.home.house, F = c.foot.debug.F, r = H.rotation.y, x = H.position.x, z = H.position.z; let n = 0; for (const ch of c.world.activeChunks()) for (const q of ch.colliders) if (Math.hypot(q.x - x, q.z - z) < 10 && q.r > 2.5) n++; F.pos.set(x + Math.sin(r) * 9.5 - Math.cos(r) * 3, 0.05, z + Math.cos(r) * 9.5 + Math.sin(r) * 3); F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = r + Math.PI; c.cam.free.reset(r + Math.PI); c.cam.snap(); return n; })`);
+      t.check(`home again: the family house is solid (${into} walls)`, into >= 3); await t.stick(0, -1); await t.frames(150); await t.stick(0, 0); const at = await t.L(`import("./js/features/world/home.js").then(h => h.houseLocal(__lulu3d.ctx.foot.pos.x, __lulu3d.ctx.foot.pos.z))`);
+      t.check("…she walks at it and stays outside", at[1] > 2.5, JSON.stringify(at)); await g(`ctx.onegame.home({ family: true })`); await atPorch("back on the porch");
       await g(`(ctx.home.setStartAt(null), true)`);
     } else t.check("(a neighbour's house for startAt)", false);
 

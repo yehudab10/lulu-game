@@ -16,6 +16,8 @@
 // Save: store("lanes") { best, games, strikes, shirt, trophy, knishDay } (in the 💾 save code with the rest of the 3D save).
 // Pays: NOTHING. The lane (and the shoes) is a small sink; a first 200+ game → the LANES bowling shirt (features/clothes)
 // + a badge; her best on the board with her username. Dina's mode: never here (no Lulu).
+import * as kit from "../shops/kit.js";
+import { holyNow } from "../storefronts/hours.js";
 import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
@@ -88,6 +90,7 @@ function drawHi(rt) {
 async function counter(rt) {
     const sh = rt.byId.sheldon;
     if (G.game && order(G.game).next) { await rt.say(`🎳 ${NAME}`, `You're on lane ${G.game.lane}. It's waiting for you. Lanes don't wait forever. They do, actually. But I don't.`, { person: sh }); return; }
+    if (holyNow()) { rt.bubble(LINES.shabbos, sh.p.obj, 3.4); return; }          // (it came in while she's here: her game ends, no new one)
     const free = freeLane();
     if (!free) { await rt.say(`🎳 ${NAME}`, "Every lane's taken. Watch a game, have a knish. Or join somebody — they don't bite. Mostly.", { person: sh }); return; }
     const i = await rt.choose(`🎳 ${SHEL()}`, pick(LINES.hello), [`🎳 A game — 10 frames · ${TUNE.fee}`, `⚡ A quick game — 3 frames · ${TUNE.fee}`, `🥇 Me vs. Shimmy · ${TUNE.fee}`, "👀 Just looking"], { person: sh });
@@ -125,6 +128,7 @@ function laneLabel(k) {
 }
 async function snack(rt) {
     const rv = rt.byId.rivky;
+    if (holyNow()) { rt.bubble(LINES.shabbosKnish, rv.p.obj, 3.4); return; }
     if (S.knishDay === today()) { await rt.say("🥔 Rivky", LINES.knishDone, { person: rv }); return; }
     const i = await rt.choose("🥔 Rivky", `A knish? ${TUNE.knishPrice}. One a day.`, [`🥔 A knish · ${TUNE.knishPrice}`, "Not now"], { person: rv });
     if (i !== 0) return;
@@ -217,7 +221,7 @@ function useThings(rt) {
     // the snack bar's two stools (room.js builds them into the merged room)
     for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
         const x = SNACK.x - 0.78, z = SNACK.z + dz;
-        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, z, ry: Math.PI / 2 }, col: "stool" + i });
+        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, y: 0.29, z, ry: Math.PI / 2 }, col: "stool" + i });
     }
 }
 
@@ -238,7 +242,7 @@ function jukebox(rt) {
     const i = JK.i + 1 + Math.floor(Math.random() * Math.max(1, JUKE.length - 1));
     playJuke(i);
     const title = String(SONGS[JUKE[JK.i]] || "a song").split(" — ")[0].replace(/^'|'$/g, "");
-    rt.bubble(`*clink* ${JUKE_COIN} 💰 … 🎵 ${title}`, rt.lulu.obj, 2.8);
+    rt.bubble(`*clink* 🎵 ${title}`, rt.lulu.obj, 2.8);
     try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ljuke", { i: JK.i }); } catch (e) { /* offline */ }
 }
 // (another player in the alley picked a song: the same one here — only while she's in the lanes too)
@@ -340,7 +344,7 @@ function claimed() {
     const SF = ctx.storefronts;
     if (!SF || !SF.reservedFor || !SF.claim) return null;
     const r = SF.reservedFor("lanes") || [], key = r.map(f => f.id).join(",");
-    if (key !== LG.claims) { LG.claims = key; for (const f of r) SF.claim(f.id, { label: `🎳 GO INTO ${NAME.toUpperCase()}`, walkIn: { id: "lanes" }, enter: fr => enterLanes({ front: fr }) }); }
+    if (key !== LG.claims) { LG.claims = key; for (const f of r) SF.claim(f.id, { get label() { return doorLabel(); }, walkIn: { id: "lanes" }, enter: fr => enterLanes({ front: fr }) }); }
     return r;
 }
 /** The world spot of the door (the middle of the run, on the sidewalk): {x, z, nx, nz} | null. */
@@ -361,9 +365,11 @@ function doorPos() {
     if (OUT.at && ctx.time < OUT.t && Math.hypot(p.x - OUT.at.x, p.z - OUT.at.z) < 4) return null;
     return d < 30 ? sp : null;
 }
+const doorLabel = () => (kit.open("lanes") ? `🎳 GO INTO ${NAME.toUpperCase()}` : `🎳 ${NAME.toUpperCase()} — ${kit.closedLine("lanes")}`);
 export function enterLanes(opts = {}) {
     if (!ctx.interiors.lanes) return false;
     if (opts.exit) return ctx.interiors.lanes.enter(Object.assign({ from: "foot" }, opts));
+    if (kit.shutSay("lanes")) return false;       // (Shabbos / Yom Tov)
     // (in through one of the claimed fronts: back out of THAT one — the run is ~70 m long, the middle was up to 35 m off)
     const fd = opts.front && opts.front.door;
     const sp = fd ? { x: fd.x, z: fd.z } : doorWorld();
@@ -376,7 +382,7 @@ export function enterLanes(opts = {}) {
 }
 function addDoors() {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: "lanes" }, short: "LANES", label: () => `🎳 GO INTO ${NAME.toUpperCase()}`, act: () => enterLanes() });
+    ctx.foot.addSpot({ pos: () => doorPos(), r: 2.4, door: true, walkIn: { id: "lanes" }, short: "LANES", label: doorLabel, act: () => enterLanes() });
 }
 function addPinAndBadges() {
     if (ctx.pins && ctx.pins.add && !LG.pinned) { LG.pinned = true; try { ctx.pins.add({ id: "midwood:lanes", town: DOOR.town, local: [DOOR.x, DOOR.z], cat: "town", icon: "🎳", name: NAME, sub: "bowling · alone or with friends" }); } catch (e) { console.error("[lanes] pin", e); } }

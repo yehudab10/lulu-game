@@ -168,6 +168,9 @@ module.exports = {
         const p = await g(`${K}.at()`), o = await g(`${K}.who()`);
         await stand(o.x + p.nx * 1.6, o.z + p.nz * 1.6, o.x, o.z); await t.frames(4);
         t.check(`${id}: ✋ over them`, !!(await g(`${K}.spot()`)), JSON.stringify({ label: await g(`${K}.label()`), who: await g(`${K}.who()`), me: await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`) }));
+        // (their ✋ existed and lost: beside them she was offered the meter, a bumper, somebody's car)
+        const off = []; for (const [u, n] of [[0, 1.6], [-1.2, 1.4], [1.2, 1.4], [0, 1.2]]) { await stand(o.x + p.nx * n + p.ux * u, o.z + p.nz * n + p.uz * u, o.x, o.z); await t.frames(4); off.push(await g(`(ctx.foot.debug.interactables() || {}).label || ""`)); }
+        const theirs = await g(`${K}.label()`); t.check(`${id}: beside them it's them she is offered`, off.filter(x => x === theirs).length >= 3, off.join(" | "));
         await g(`(${K}.play(), true)`);
         return t.until(`__lulu3d.ctx.dialogOpen`, `${id} starts`, 10000);
       };
@@ -187,12 +190,21 @@ module.exports = {
       }
       // 3 · the lake — Raizy walks by: cover for them
       await g(`(${K}.nextDay(), true)`);
+      // (first: her walk is ended while Raizy walks up. The wait hears of it, nobody stays "busy", the beat can be met again)
+      if (await meet("lakewood", 4, 16, "lake")) {
+        for (let k = 0; k < 60 && !(await g(`${K}.extra() === "raizy"`)); k++) { if (await g(`ctx.dialogOpen`)) await t.L(`(document.querySelector("#dialog").click(), 1)`); await t.frames(6); }
+        t.check("(Raizy's on her way)", await g(`${K}.extra() === "raizy" && ${K}.CP.busy === true`));
+        await g(`(ctx.foot.end("test"), true)`); await t.frames(20); t.check("cut off there: they let go of her", await g(`${K}.CP.busy === false && ${K}.C.n === 2`));
+        await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on her feet again", 20000); await g(`(ctx.foot.debug.F.phase = "walk", true)`); await t.frames(10);
+      }
       if (await meet("lakewood", 4, 16, "lake")) {
         for (let k = 0; k < 60 && !await t.L(`[...document.querySelectorAll("#dialog button")].some(b => /LAWYER/.test(b.textContent))`); k++) { await t.frames(10); if (await g(`ctx.dialogOpen`) && !await t.L(`document.querySelectorAll("#dialog button").length`)) await t.tap(0); }
         t.check("…Raizy walks up (the near miss)", await g(`${K}.extra() === "raizy"`));
         await choose(/LAWYER/); await talkThrough(); await t.until(`!__lulu3d.ctx.dialogOpen`, "beat 3 over", 20000); await t.frames(10);
         t.check("beat 3 (the lake): Lulu covered for them (\"he's my LAWYER\")", await g(`${K}.C.n === 3 && ${K}.C.cover[2] === 1`), await g(`JSON.stringify(${K}.C)`));
       }
+      const guess = await t.L(`import("./js/core/portrait.js").then(m => ["Shloime", "Toby", "Raizy"].map(n => { const p = m.speaker(n, { emoji: "🧔" }, __lulu3d.ctx.scene, __lulu3d.ctx.camera); return p ? (p.obj || p).userData.personKey : null; }))`);
+      t.check("nobody speaks with a passing baby's face", !guess.some(k => /baby/i.test(k || "")), JSON.stringify(guess));
       t.check("story only: no coins from the couple", (await g(`ctx.G.coins`)) === g0 && (await coins()) === j0);
     });
     await step("Avigail", async () => {
@@ -245,6 +257,7 @@ module.exports = {
       };
       if (await wed()) {
         const c1 = await g(`ctx.G.coins`);
+        t.check("out of the wedding: on the ballroom's own street", await g(`ctx.town.active`));
         t.check("the bouquet pays (first wedding today)", c1 - c0 >= 15, `${c0} → ${c1}`);
         await t.frames(30);
         if (await wed()) t.check("…a second wedding the same real day: the dancing only, no coins", (await g(`ctx.G.coins`)) === c1);

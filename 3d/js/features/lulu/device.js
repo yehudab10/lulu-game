@@ -75,7 +75,7 @@ export async function time(make, { calm = () => true, frame = () => new Promise(
             const p = i % 2 ? [draw("today", N), draw("new", N)] : [draw("new", N), draw("today", N)].reverse(); await frame(); if (calm() && !lost()) pairs.push(p);          // (the page went away meanwhile: that pair says nothing)
         }
         return pairs;
-    } finally { rt.dispose(); for (const p of all) { p.obj.removeFromParent(); if (p.doll) p.doll.free(); } }
+    } finally { rt.dispose(); for (const p of all) { p.obj.removeFromParent(); p.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); if (p.doll) p.doll.free(); } }
 }
 /** Time them and write the answer down, for the next start. → "new" | "today" | "unsure" | "later" (the quiet moment was over too soon: that was no try) */
 export async function settle(tier, make, how) {

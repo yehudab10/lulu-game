@@ -15,6 +15,8 @@ import { shared } from "../../core/save.js";
 import { start as startLook, wants, settle, stand, standing, report, say, HER } from "./device.js"; import * as H from "../../hud.js";
 import { driverTick } from "./driver.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
+import { roundShadows } from "../../core/shadowpass.js";
+import { feetFrame } from "../../core/feet.js";
 import { npcFactory, npcHandOff, NPC, inDeadScene } from "./npc.js";
 import { SEATED } from "./car.js"; import { carWithHer, hairForCar, warmLittle, carWear } from "./little.js";                 // (her improved car: ctx.carBuild)
 
@@ -106,10 +108,8 @@ if (!OFF) {
     });
     // the one-draw shadow (person.js › shadowCaster): its material is visible only while the shadow maps are drawn
     on("boot", () => {
-        const sm = ctx.renderer && ctx.renderer.shadowMap;
-        if (!sm || sm.__luluShadow) return;
-        const render = sm.render; sm.__luluShadow = true;
-        sm.render = function () { SHADOW_MAT.visible = true; try { return render.apply(this, arguments); } finally { SHADOW_MAT.visible = false; } };
+        const r = ctx.renderer; if (!r || r.__luluShadow) return; r.__luluShadow = true;
+        roundShadows(r, render => function () { SHADOW_MAT.visible = true; try { return render.apply(this, arguments); } finally { SHADOW_MAT.visible = false; } });
     });
     // right before every frame is drawn: what features turned on her limb sockets goes to her bones (person.js › handOff)
     let driverT = 0;
@@ -120,6 +120,7 @@ if (!OFF) {
             if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
             try { p.handOff(); if (p.cloth) { const t = performance.now(), d = Math.min(0.1, (t - (p.clothT || t)) / 1000); p.cloth(d, p.cw); tickDoll(p, d); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
+        try { feetFrame(NPC.live, LIVE); } catch (e) { console.error("[lulu] feet", e); }
     };
     hook("prerender", handOffAll);
     // (…and before a room's / a set's own draw: app.js › present — the same hand-off, none of the world's other hooks)

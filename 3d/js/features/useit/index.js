@@ -50,6 +50,27 @@ function seatsNear(x, z, r) {
     for (const fn of U.providers) { try { const l = fn(); if (l) for (const b of l) _list.push(b); } catch (e) { console.error("[useit] seats", e); } }
     return _list.filter(b => Math.abs(b.x - x) < r && Math.abs(b.z - z) < r);
 }
+/** 👯 Who else sits on this seat (friends and everyone, where this screen draws them) → [{ off (m along it), uid }]. A seat had ONE spot: two
+ *  friends who sat down on one bench sat inside each other. */
+const _ow = new THREE.Vector3();
+function sitters(b) {
+    const out = [], c = Math.cos(b.rot), s = Math.sin(b.rot);
+    const add = (x, z, uid) => { const dx = x - b.x, dz = z - b.z, off = dx * c - dz * s; if (Math.abs(off) < 1 && Math.abs(dx * s + dz * c) < 0.8) out.push({ off, uid }); };
+    try {
+        const P = ctx.party, ps = new Set();
+        if (P && P.active) for (const uid of P.members()) { const rc = uid !== P.uid && P.remoteCar(uid); if (rc && rc.shown && rc.foot && rc.anim === 11 && rc.walker) { rc.walker.obj.getWorldPosition(_ow); add(_ow.x, _ow.z, uid); ps.add(uid); } }
+        if (!ps.size && ctx.mp && ctx.mp.drawnPeers) for (const q of ctx.mp.drawnPeers()) if (q.foot && Array.isArray(q.f) && q.f[0] === 11) add(q.x, q.z, "");
+    } catch (e) { console.error("[useit] sitters", e); }
+    return out;
+}
+/** Room beside them on a bench (1.8 m: three people) → m along it, or null: a chair for one is taken, a bench is full. `side`: where she stands. */
+const wide = b => (b.kind || "bench") === "bench";
+function freeSpot(b, L, side) {
+    if (!L.length) return 0;
+    if (!wide(b)) return null;
+    for (const o of side < 0 ? [-0.62, 0.62, 0] : [0.62, -0.62, 0]) if (L.every(q => Math.abs(q.off - o) > 0.45)) return o;
+    return null;
+}
 /** The seat she'd sit on: the nearest one within reach whose sitting spot (in front of it) she's facing / standing at. */
 let nearSeat = null;
 function pickSeat() {
@@ -63,6 +84,7 @@ function pickSeat() {
         if (d > bd) continue;
         // (facing it: the seat is ahead of her, or she's right on its spot)
         if (d > 0.6 && (dx * fx + dz * fz) / d < TUNE.FACE) continue;
+        if (freeSpot(b, sitters(b), 1) == null) continue;           // (somebody sits there)
         bd = d; best = Object.assign({}, b, { sx, sz });
     }
     nearSeat = best;
@@ -82,13 +104,26 @@ function sit(b) {
     const F = ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
     if (!L) return false;
     let t = 0, up = -1, wait = 0, y0 = 0; const G0 = b.floor || 0;
-    U.sitting = { kind: b.kind || "bench", x: b.x, z: b.z };
+    U.sitting = { kind: b.kind || "bench", x: b.x, z: b.z }; U.wantUp = false;
     U.stats.sits++;
-    const sin = b.seat != null ? b.seat : 0.18, seatX = b.x + Math.sin(b.rot) * sin, seatZ = b.z + Math.cos(b.rot) * sin;
+    const sin = b.seat != null ? b.seat : 0.18;
+    let seatX, seatZ, nearX, nearZ, off = 0, lookT = 0;
     // (where she stands to sit down: her heels where they'll be when she sits, so her feet stay put and only the hips go back)
-    const nearX = seatX + Math.sin(b.rot) * TUNE.HEELS, nearZ = seatZ + Math.cos(b.rot) * TUNE.HEELS, hr = Math.sin(b.rot), hc = Math.cos(b.rot);
+    const hr = Math.sin(b.rot), hc = Math.cos(b.rot);
+    const place = o => { off = o; seatX = b.x + hr * sin + hc * o; seatZ = b.z + hc * sin - hr * o; nearX = seatX + hr * TUNE.HEELS; nearZ = seatZ + hc * TUNE.HEELS; };
+    const o0 = L.obj.position, side = (o0.x - b.x) * hc - (o0.z - b.z) * hr;
+    place(freeSpot(b, sitters(b), side) || 0);
+    /** Somebody sat down on the same spot in the same moment: the one whose name comes later moves over (a chair for one: gets up). */
+    const clash = () => {
+        const me = ctx.party && ctx.party.uid, S = sitters(b); if (!S.some(q => Math.abs(q.off - off) < 0.3 && q.uid && q.uid < me)) return;
+        const o = freeSpot(b, S, side); if (o == null) { U.wantUp = true; return; }
+        place(o); b.off = o; share(b);
+    };
     const ok = ctx.foot.script({
-        update(dt) {
+        // (📱 the ✋ says how to get up: on a phone there was nothing at all on the glass, only a stick nobody told her about · ○ / Esc gets her up as in every room)
+        get hand() { return t > TUNE.WALK_IN + 0.4 && up < 0; }, handWord: "GET UP",
+        update(dt, P) {
+            if (P && (P.interact || P.back) && !ctx.dialogOpen && up < 0 && t > TUNE.WALK_IN + 0.4) U.wantUp = true;
             const o = L.obj, far = Math.hypot(o.position.x - nearX, o.position.z - nearZ);
             // (a seat a few steps off: she walks there first, then sits — never a slide into it)
             if (up < 0 && t + dt >= TUNE.WALK_IN && t < TUNE.WALK_IN && far > 0.06 && wait < 2.4) wait += dt; else t += dt;
@@ -110,12 +145,13 @@ function sit(b) {
                 y0 = o.position.y;
             } else if (up < 0 || t - up < TUNE.STAND) {
                 // her hips go back into the seat exactly as she sits (SIT_S), and come out of it as she stands
-                const s = up < 0 ? _e((t - TUNE.WALK_IN) / SIT_S) : 1 - _e((t - up) / SIT_S), k = up < 0 && s < 1 ? Math.min(1, dt * 14) : 1;
+                if (up < 0 && t > TUNE.WALK_IN + SIT_S && (lookT += dt) > 0.4) { lookT = 0; clash(); }
+                const s = up < 0 ? _e((t - TUNE.WALK_IN) / SIT_S) : 1 - _e((t - up) / SIT_S), k = up < 0 && (s < 1 || off) ? Math.min(1, dt * 14) : 1;
                 o.position.x += (nearX + (seatX - nearX) * s - o.position.x) * k; o.position.z += (nearZ + (seatZ - nearZ) * s - o.position.z) * k;
                 if (b.y) o.position.y = y0 + (b.y - y0) * s;
                 L.face(o.position.x + Math.sin(b.rot) * 2, o.position.z + Math.cos(b.rot) * 2, dt, 14);          // (the last of the turn, never a snap)
                 L.update(dt, { sit: up < 0, talk: up < 0 && t > TUNE.LEAN_AFTER && Math.sin(t * 0.7) > 0.85 });
-                if (up < 0 && t - dt < TUNE.WALK_IN + 0.05) seated(b);
+                if (up < 0 && t - dt < TUNE.WALK_IN + 0.05) { b.off = off; seated(b); }
             } else if (Math.hypot(o.position.x - b.sx, o.position.z - b.sz) > 0.05 && t - up < TUNE.STAND + 2.4) {
                 // …and a step clear of it (off the porch: the way she came)
                 const sp = stepTo(o, b.sx, b.sz, dt, 3.2);
@@ -150,13 +186,17 @@ const LINES = ["Ahh.", "Just a minute. Just one.", "My feet thank me.", "People-
 /** 🌍 multiplayer (ci/partyclock): others see her pose — 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 15 down to stroke something · 0 clear. */
 export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(code, opts); } catch (e) { /* no pose sync yet */ } }
 /** Where seat `id` is on THIS screen (another player sat on it): world { x, y, z, h } | null. */
+const SEAT_FAR = 40, _sw = new THREE.Vector3();
 function sitSpot(id, who = null) {
-    for (const fn of U.spots) { try { const r = fn(id, who); if (r) return r; } catch (e) { /* its own problem */ } }
-    const H = ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
+    // (seat numbers are used twice: Coney's trees have the coach stop's. A friend under a tree was drawn at the coach stop, 280 m off: a seat counts only
+    //  near where she is, `who`: the group she's drawn in)
+    const W = who && who.getWorldPosition ? who.getWorldPosition(_sw) : null, near = r => !W || Math.hypot(r.x - W.x, r.z - W.z) < SEAT_FAR;
+    for (const fn of U.spots) { try { const r = fn(id, who); if (r && near(r)) return r; } catch (e) { /* its own problem */ } }
+    const H = W || ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
     if (id >= 1000 && id < 1100) {          // (Midwood's mall benches: T.benches[id − 1000])
         const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T, b = T && T.benches && T.benches[id - 1000];
         if (!b) return null;
-        townToWorld(b.x, b.z, _tw);
+        townToWorld(b.x, b.z, _tw); if (!near(_tw)) return null;
         const h = townWH(b.rot);
         return { x: _tw.x + Math.sin(h) * 0.18, y: 0, z: _tw.z + Math.cos(h) * 0.18, h };
     }
@@ -165,6 +205,7 @@ function sitSpot(id, who = null) {
     const l = []; streetSeats(l);
     for (const fn of U.providers) { try { const m = fn(); if (m) l.push(...m); } catch (e) { /* a provider's own problem */ } }
     for (const b of l) if (b.id === id) { const d = Math.hypot(b.x - H.x, b.z - H.z); if (d < bd) { bd = d; best = b; } }
+    if (best && bd > SEAT_FAR && W) return null;
     const sn = best && best.seat != null ? best.seat : 0.18;
     return best ? { x: best.x + Math.sin(best.rot) * sn, y: best.y || 0, z: best.z + Math.cos(best.rot) * sn, h: best.rot } : null;
 }
@@ -187,8 +228,10 @@ function installSitSpot() {
 }
 function getSeat() { return seatDispatch; }
 installSitSpot(); on("boot", installSitSpot);
+/** Others see her sit: snapped to the seat's own spot (its number), or, beside somebody, just where she is. */
+function share(b) { if (b.id != null) pose(11, b.off ? {} : { prop: b.id }); }
 function seated(b) {
-    if (b.id != null) pose(11, { prop: b.id });
+    share(b);
     cue("creak");
     emit("useit:sit", { kind: b.kind || "bench", x: b.x, z: b.z });
     emit("stat", { id: "useitSits", n: 1 });
@@ -272,6 +315,11 @@ Object.assign(GESTURES, {
         g.crouch = u * low; g.lean = (0.3 + 0.3 * low) * u; g.armR = (-1.25 + r * 0.16) * u; g.armRz = (0.02 + r * 0.05) * u; g.armL = -0.45 * u * low; g.armLz = -0.1 * u; } },
     // a crisp salute: hand to the brow, held, down
     salute: { dur: 1.2, beat: 0.25, fn(k, t, g) { const u = k < 0.2 ? _e(k / 0.2) : k > 0.82 ? 1 - _e((k - 0.82) / 0.18) : 1; g.armR = -2.45 * u; g.armRz = 0.95 * u; g.lean = -0.05 * u; } },
+    // (asked for all over the game and never there, so nobody moved: arms up after a win, a rap on wood, a shove at something heavy, a look at a phone)
+    cheer: { dur: 1.3, beat: 0.2, fn(k, t, g) { const u = k < 0.18 ? _e(k / 0.18) : k > 0.8 ? 1 - _e((k - 0.8) / 0.2) : 1, b = Math.sin(t * 13) * 0.16 * u; g.armR = -2.75 * u + b; g.armL = -2.75 * u - b; g.armRz = 0.28 * u; g.armLz = -0.28 * u; g.lean = -0.06 * u; } },
+    knock: { dur: 0.9, beat: 0.25, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.95) * Math.PI); g.armR = -1.45 * Math.min(1, u * 2.4) + Math.sin(t * 21) * 0.12 * u; g.armRz = 0.1 * u; g.lean = 0.08 * u; } },
+    push: { dur: 0.7, beat: 0.2, fn(k, t, g) { const u = Math.sin(k * Math.PI); g.armR = g.armL = -1.4 * Math.min(1, u * 1.8); g.lean = 0.26 * u; } },
+    phone: { dur: 2.6, beat: 0.3, fn(k, t, g) { const u = k < 0.15 ? _e(k / 0.15) : k > 0.85 ? 1 - _e((k - 0.85) / 0.15) : 1; g.armR = (-1.3 + Math.sin(t * 6) * 0.02) * u; g.armRz = -0.25 * u; g.lean = 0.1 * u; } },
     // a finger on a screen, tap tap tap
     tap: { dur: 1.1, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.95) * Math.PI); g.armR = (-1.45 + Math.max(0, Math.sin(k * Math.PI * 8)) * 0.12) * Math.min(1, u * 3); g.armRz = 0.1; g.lean = 0.08 * u; } },
     // two hands up, a set shot

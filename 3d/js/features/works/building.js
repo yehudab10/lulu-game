@@ -3,7 +3,7 @@
 // the contact sheet (scripts/works-sheet.js buildings) builds the same things alone. FRAME: the lot's middle on the ground, +z out to
 // the street; everything stays inside LOT.
 import * as THREE from "three";
-import { Bag, TAU, rng, h01, words, board } from "./parts.js";
+import { Bag, TAU, rng, h01, words, board, leafy } from "./parts.js";
 
 const { sin, cos, PI, floor, max, min, round } = Math;
 export const LOT = { w: 22, d: 19 }, ZF = LOT.d / 2;          // (the front line: the sidewalk starts at z ZF)
@@ -17,7 +17,7 @@ const NAMES = {
 const pickOf = (a, n) => a[floor(n * a.length) % a.length];
 
 // ── small things ──
-function tree(k, x, z, s = 1, c = "#4E8B57") { k.cyl(0.13 * s, 0.18 * s, 1.7 * s, "#7A5433", x, 0.85 * s, z, {}, 7); k.ball(1.0 * s, c, x, 2.4 * s, z, { sy: 0.95 }, 9); k.ball(0.66 * s, "#66A66E", x + 0.5 * s, 2.9 * s, z + 0.2 * s, {}, 8); k.ball(0.6 * s, "#5C9A63", x - 0.55 * s, 2.7 * s, z - 0.1 * s, {}, 8); }
+function tree(q, x, z, s = 1, c = "#4E8B57") { q.leaf(k => { k.cyl(0.13 * s, 0.18 * s, 1.7 * s, "#7A5433", x, 0.85 * s, z, {}, 7); k.ball(1.0 * s, c, x, 2.4 * s, z, { sy: 0.95 }, 9); k.ball(0.66 * s, "#66A66E", x + 0.5 * s, 2.9 * s, z + 0.2 * s, {}, 8); k.ball(0.6 * s, "#5C9A63", x - 0.55 * s, 2.7 * s, z - 0.1 * s, {}, 8); }); }
 function bench(k, x, z, ry = 0, c = "#2E7D6B") { k.sub(b => { b.box(1.9, 0.08, 0.5, c, 0, 0.48, 0); b.box(1.9, 0.45, 0.07, c, 0, 0.84, -0.24, { rx: -0.12 }); for (const s of [-0.75, 0.75]) b.box(0.08, 0.48, 0.44, DARK, s, 0.24, 0); }, x, 0, z, { ry }); }
 function lamp(k, x, z) { k.cyl(0.06, 0.09, 3.1, DARK, x, 1.55, z, {}, 7); k.ball(0.2, "#FFE9A8", x, 3.2, z, { m: "glow" }, 9); }
 function flowers(k, x, z, w, n = 7) { k.box(w, 0.3, 0.6, "#8D5A33", x, 0.15, z); for (let i = 0; i < n; i++) { const a = x - w / 2 + (i + 0.5) * w / n; k.ball(0.2, "#5FA069", a, 0.36, z, { sy: 0.7 }, 6); k.ball(0.11, ["#F06292", "#FFD54F", "#FFFFFF", "#FF7043"][i % 4], a, 0.54, z + (i % 2) * 0.12 - 0.06, {}, 6); } }
@@ -142,7 +142,7 @@ export function buildThing(i, { matte = x => x, low = false } = {}) {
         hands: (x, y, zz) => { for (const [l, w, sp] of [[1.35, 0.13, 0.9], [0.9, 0.2, -0.23]]) { const b = new Bag(); b.box(w, l, 0.06, "#C62828", 0, l * 0.4, 0); const m = matte(b.build("works_hand")); m.position.set(x, y, zz + (l > 1 ? 0.06 : 0)); group.add(m); later.push(t => { m.rotation.z = -t * sp + Math.sin(t * 0.7) * 0.6; }); own.push(m); } } };
     if (HATS[i.what]) shop(c); else { const W = WORKS[i.what] || WORKS.benches; W.call(c, c); }
     if ((i.opts || {}).permit === "none") { k.box(2.6, 0.24, 0.08, "#C9A27A", -LOT.w / 2 + 2.2, 1.0, ZF - 0.5, { rz: 0.4 }); k.box(2.6, 0.24, 0.08, "#B98B58", -LOT.w / 2 + 2.2, 1.0, ZF - 0.5, { rz: -0.35 }); }
-    const body = matte(k.rising().build("works_body", { shadow: !low })); group.add(body);
+    const body = leafy(matte(k.rising().build("works_body", { shadow: !low }))); group.add(body);
     return { group, tall: c.tall, door: c.door, name: N[0], solid: c.solid || SOLID[i.what] || [],          // solid: boxes [x0, z0, x1, z1] she can't walk through
         /** k 0–1: how much of it stands, from the ground up; the signs come last. */
         rise(v) { body.traverse(o => { if (o.isMesh) o.geometry.setDrawRange(0, v >= 1 ? Infinity : floor(o.geometry.index.count * v / 3) * 3); }); for (const o of own) o.visible = v >= 1; },

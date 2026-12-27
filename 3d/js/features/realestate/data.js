@@ -271,6 +271,8 @@ export const BANK_TEXTS = {
 };
 
 // ── tenants (stage 3): the realtor finds one; rent piles up in that home's mailbox (RENT caps it) ──
+/** "Shmerel lives here", "the Kleins live here". */
+export const does = (tn, one, many) => (/^the /i.test(tn.name) ? many : one);
 export const TENANTS = [
     { name: "Shmerel", emoji: "🎺", key: "npcMan", colors: { Top: "#6D4C41" }, line: "Rent's in the mailbox! Also I practice the shofar at 6 a.m. For Elul. It's ALWAYS Elul for me.", lines: ["Is it okay if I keep a goat? A small one. A mini-goat.", "The faucet drips in G-sharp. I've been composing."] },
     { name: "Mrs. Feigenbaum", emoji: "👵", key: "npcWoman", colors: { Top: "#8E24AA", Hair: "#BDBDBD" }, line: "Your rent, darling. Exact change. In a kugel tin. Return the tin.", lines: ["You look thin. Sit. Eat. It's YOUR house, I'm just living in it.", "I re-arranged the kitchen. It's better now. Don't argue."] },
@@ -302,7 +304,7 @@ export const SELL_LINES = {
 // ── THE GOVERNMENT (stage 5/6; the knobs themselves live on the server: server/homes.mjs CONFIG) ──
 export const COUNCIL = {
     from: "🏛️ The Town Council", fine: "Subject to change if the government decides differently.",
-    seized: (addr, ord, days) => `NOTICE: by order of ${ord} (${days} days without a visit = "abandoned kugel"), ${addr} has been taken for the public good and is now a Municipal Kugel Storage Facility. You may contest this at the courthouse. Subject to change if the government decides differently. 🏛️`,
+    seized: (addr, ord, days) => `NOTICE: by order of ${ord} (${days} ${+days === 1 ? "day" : "days"} without a visit = "abandoned kugel"), ${addr} has been taken for the public good and is now a Municipal Kugel Storage Facility. You may contest this at the courthouse. Subject to change if the government decides differently. 🏛️`,
     lost: addr => `NOTICE: ${addr}, seized under the Abandoned Kugel Ordinance, has been returned to the market. You may still petition the court for compensation. Subject to change if the government decides differently. 🏛️`,
     amended: (ord, date) => `The Council has amended ${ord} (${date}). Please re-read your deed. You won't. Nobody does. 🏛️`,
     taken: by => `Oy — ${by || "someone"} JUST signed for that one. The whole world's buying in this town! Let's find you another.`,

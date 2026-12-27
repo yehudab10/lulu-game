@@ -84,7 +84,7 @@ function lfTick(dt) {
     }
     chip(LF.c, "lost", "👛", null);
     if (LF.item) { const p = herPosOrNull(); if (!ok || !p || Math.hypot(LF.item.x - p.x, LF.item.z - p.z) > LOST.lose) { lfDrop(); } else if (LF.mesh) LF.mesh.children[1].rotation.y += dt * 3; return; }
-    if (!ok || !onFoot() || busy()) return;
+    if (!ok || holyNow() || !onFoot() || busy()) return;       // (Shabbos: nothing to carry home, nobody to pay her for it)
     LF.next -= dt;
     if (LF.next > 0) return;
     LF.next = LOST.every[0] + Math.random() * (LOST.every[1] - LOST.every[0]);

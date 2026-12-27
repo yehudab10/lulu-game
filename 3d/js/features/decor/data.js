@@ -136,7 +136,16 @@ export const SETS = [
     { id: "disco", icon: "🪩", name: "Disco Night", line: "Saturday night fever. Well — motzei Shabbos fever." },
 ];
 
-export const slotById = id => SLOTS.find(s => s.id === id) || null;
+/** 🎹 Something to play, in a home of her own only (features/realestate/playcorner.js stands it there; Ima's house has no corner for it, so it isn't one of SLOTS).
+ *  `build` = its picture (thumbs.js). */
+export const PLAY = { id: "play", where: "own", room: "living", icon: "🎹", name: "Something to play", verb: "Something to play", build: null, opts: [
+    { id: "none", icon: "▫️", name: "An empty corner", price: 0, desc: "Quiet. The neighbors like it like this." },
+    { id: "chess", icon: "♟️", name: "A chess table", price: 260, desc: "Abba plays by phone. He's been waiting for somebody to ask." },
+    { id: "keys", icon: "🎹", name: "A keyboard on a stand", price: 480, desc: "Real keys, real tunes. It rests on Shabbos, like everybody." },
+    { id: "train", icon: "🚂", name: "A model railway", price: 780, desc: "Four stations, two sets of points, a lot of small people with somewhere to be." },
+    { id: "piano", icon: "🎼", name: "An upright piano", price: 950, desc: "Four men and a staircase brought it. It isn't going anywhere, ever." },
+] };
+export const slotById = id => (id === "play" ? PLAY : SLOTS.find(s => s.id === id)) || null;
 export const optOf = (slot, id) => { const s = typeof slot === "string" ? slotById(slot) : slot; return s ? s.opts.find(o => o.id === id) || null : null; };
 /** The pieces of a set: [{ slot, opt }]. */
 export const setPieces = setId => {

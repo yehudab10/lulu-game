@@ -53,7 +53,7 @@ export function cardHtml() {
     const stamp = s ? (test ? `<div class="dc-stamp test">ROAD TEST</div>` : `<div class="dc-stamp">SUSPENDED</div>`) : "";
     const words = s ? (test ? L.rowTest : L.rowSusp(LC.daysLeft())) : L.rowOk(pts, LC.nextFade());
     const list = recs.filter(r => !r.faded).slice(0, 8).map(r => `<li class="${r.spent ? "off" : ""}"><span>${r.what}</span><small>${r.spent ? "spent" : `fades in ${r.fadesIn} d`}</small><b>+${r.pts}</b></li>`).join("");
-    return `<div class="dmv-wrap"><div class="dmv-card" role="img" aria-label="${L.cardName}, ${pts} points${s ? ", suspended" : ""}">
+    return `<div class="dmv-wrap"><div class="dmv-card" role="img" aria-label="${L.cardName}, ${pts} ${+pts === 1 ? "point" : "points"}${s ? ", suspended" : ""}">
 <div class="dc-top"><span>${L.cardState}</span><small>${L.cardKind}</small></div>
 <div class="dc-body"><div class="dc-photo">${faceSvg(LC.S.photo || 0)}</div>
 <div><div class="dc-name">${L.cardName}</div><div class="dc-row">${L.cardClass}</div><div class="dc-pts">${pts}<small> / ${TUNE.limit} points</small></div><div class="dc-pips">${pips}</div></div></div>${stamp}</div>

@@ -15,6 +15,7 @@ import { addUse } from "../useit/index.js";
 import { hourNow } from "../../core/daytime.js";
 import * as H from "../../hud.js";
 import * as SFX from "../town/sfx.js";
+import { trainSound, trainQuiet } from "./sound.js";
 import { icon } from "../../core/icons.js";
 import { railAt, railEta, railNext, railNow, railProfile, railRun, weekday } from "../town/rail.js";
 import { LINES } from "../qtrain/engine.js";
@@ -179,7 +180,7 @@ function tick(rt, dt) {
     // the doors: open while it stands in a station, shut before it goes
     const here = r.on && r.dwell, want = here ? 1 : 0, k = d.car.open + Math.max(-dt / RIDE.doors, Math.min(dt / RIDE.doors, want - d.car.open));
     if (want && !d.wasHere) SFX.chime(0.7);
-    d.wasHere = here; d.car.doors(k);
+    d.wasHere = here; d.car.doors(k); trainSound(d.snd = d.snd || {}, { k, v: r.on ? r.v : 0, z: r.z, inside: true });
     const at = N.ahead.findIndex(s => Math.abs(s.zc - r.z) < 1), idx = here && at >= 0 ? at + 1 : here ? 0 : N.ahead.indexOf(N.to) + 1;
     d.car.stripAt(idx, here);
     // the stick stands her up; a friend on her seat: she slides along to the next free one
@@ -219,7 +220,7 @@ defineInterior({
         const near = d.up && Math.abs(o.position.x) > 0.3 && Math.hypot(rt.vel.x, rt.vel.z) < 0.25 && d.v > 0.12 && !d.leaving;
         d.holdK = (d.holdK || 0) + ((near ? 1 : 0) - (d.holdK || 0)) * Math.min(1, dt * 6);
         hold(rt.lulu, d.holdK); },
-    dispose(rt) { const d = (rt && rt.data) || (RIDING.rt && RIDING.rt.data); if (d && d.win) d.win.dispose(); RIDING.rt = null; },
+    dispose(rt) { const d = (rt && rt.data) || (RIDING.rt && RIDING.rt.data); if (d) trainQuiet(d.snd || {}); if (d && d.win) d.win.dispose(); RIDING.rt = null; },
 });
 SHARED.subwayCar = () => (RIDING.now ? RIDING.now.key + (RIDING.now.car ? "c" + RIDING.now.car : "") : null);
 

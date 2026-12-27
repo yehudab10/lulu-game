@@ -93,5 +93,5 @@ export function buildStaff(rt, co, talk) {
 /** Borrow a person for a scene (work.js): they stop their routine until `release`. */
 export function borrow(id) { const st = ST.people[id]; if (st) st.busy = true; return st || null; }
 export function release(id) { const st = ST.people[id]; if (!st) return; st.busy = false; const rt = current(); if (rt && !rt.disposed) place(rt, st); }
-on("interior:exit", () => { ST.people = {}; });
+on("interior:leave", () => { ST.people = {}; });
 export { ROOM_ID, CUR };

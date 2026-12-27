@@ -22,8 +22,8 @@ export const LAY = {
         focus: [-6.35, 1.06, 1.88], cam: { dist: 0.8, height: 0.22, yaw: Math.PI / 2 + 0.4, lookY: -0.15 } },
     counter: { x0: 0.3, x1: 3.9, z0: 3.75, z1: 4.35, clerk: { x: 2.2, z: 4.95 }, hot: { x: 2.2, z: 3.05 } },
     shelves: { x0: -4.3, x1: -0.9, hot: { x: -2.6, z: 4.0 }, podium: { x: -0.35, y: 0.5, z: 4.45 }, focus: [-0.35, 0.82, 4.45], cam: { dist: 1.9, height: 0.55, yaw: Math.PI - 0.3, lookY: -0.2 } },
-    groom: { tub: { x: 5.75, z: 4.55 }, who: { x: 4.75, z: 4.95 }, hot: { x: 4.45, z: 3.7 }, focus: [5.75, 1.05, 4.55], cam: { dist: 2.1, height: 0.75, yaw: Math.PI - 0.5, lookY: -0.2 } },
-    vet: { table: { x: -5.6, z: 4.35 }, who: { x: -6.2, z: 4.95 }, hot: { x: -4.3, z: 3.6 }, focus: [-5.6, 1.12, 4.35], cam: { dist: 2.1, height: 0.7, yaw: Math.PI + 0.5, lookY: -0.2 } },
+    groom: { tub: { x: 5.75, z: 4.55 }, who: { x: 4.75, z: 4.95 }, hot: { x: 4.45, z: 3.7 }, focus: [5.75, 1.05, 4.55], cam: { dist: 2.1, height: 0.75, yaw: Math.PI - 0.5, tallYaw: Math.PI, lookY: -0.2 } },
+    vet: { table: { x: -5.6, z: 4.35 }, who: { x: -6.2, z: 4.95 }, hot: { x: -4.3, z: 3.6 }, focus: [-5.6, 1.12, 4.35], cam: { dist: 2.1, height: 0.7, yaw: Math.PI + 0.5, tallYaw: Math.PI, lookY: -0.2 } },
 };
 /** The six tanks on the left wall: { x0, x1 (depth, from the wall in), y0, y1, z0, z1 (along the wall) }. */
 export const TANKS = [];
@@ -42,8 +42,9 @@ export function camTo(rt, lay, THREE) {
     rt.focusAt = new THREE.Vector3(L.x + (f[0] - L.x) / 0.45, L.y + (f[1] - L.y) / 0.45, L.z + (f[2] - L.z) / 0.45);
     if (!rt.data.cam0) rt.data.cam0 = rt.def.cam;
     // (an upright phone is narrow: a step back so the whole animal fits; sideways: the look point drops under the card)
-    const far = aspect < 0.7 ? 1.25 : 1;
-    rt.def.cam = Object.assign({}, rt.data.cam0, { dist: C.dist * far / (k * 0.78), height: C.height * far / (k * 0.82), yaw: C.yaw, lookY: (C.lookY || 0) - (short ? 0.16 : 0), clampX: -3, centerZ: null });
-    rt.yaw = C.yaw;
+    // (…and that step back, at the tub and the vet's table, was INTO the tanks and the bench beside them: straight on there)
+    const far = aspect < 0.7 ? 1.25 : 1, yaw = far > 1 && C.tallYaw != null ? C.tallYaw : C.yaw;
+    rt.def.cam = Object.assign({}, rt.data.cam0, { dist: C.dist * far / (k * 0.78), height: C.height * far / (k * 0.82), yaw, lookY: (C.lookY || 0) - (short ? 0.16 : 0), clampX: -3, centerZ: null });
+    rt.yaw = yaw;
 }
 export function camBack(rt) { rt.focusAt = null; if (rt.data.cam0) { rt.def.cam = rt.data.cam0; rt.data.cam0 = null; rt.yaw = rt.def.cam.yaw || 0; } }

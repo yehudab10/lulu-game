@@ -140,6 +140,22 @@ module.exports = {
       t.check("still paid once", (await coins()) === c0 - 60, `${c0} → ${await coins()}`);
     });
 
+    // ════ TWO cars held at once: each payment is its own (the second one used to wipe out the first) ════
+    if (want("two")) await step("two", async () => {
+      await toTown();
+      await onFoot("two");
+      await t.L(`Promise.all([import("./js/core/save.js"), import("./js/features/garage/data.js")]).then(([s, m]) => { s.wallet.add(400); s.shared.update(x => { for (const k of ["blue", "red"]) if (!x.ownedSkins.includes(k)) x.ownedSkins.push(k); }); m.syncInv(); return true; })`);
+      await g(`(ctx.cars.leaveAt("blue", { kind: "impound", town: "midwood", why: "arrest" }), ctx.cars.leaveAt("red", { kind: "impound", town: "midwood", why: "arrest" }), true)`);
+      await t.frames(10);
+      t.check("two cars held: both paid for", await g(`ctx.impound.payFor("blue", "map", true)`) === "paid" && await g(`ctx.impound.payFor("red", "map", true)`) === "paid");
+      const c0 = await coins();
+      await t.frames(20);
+      t.check("…and both are coming, one after the other", await g(`ctx.impound.coming("blue") && ctx.impound.coming("red") && ctx.impound.bringing === "blue"`));
+      t.check("…neither is asked for again", await g(`ctx.impound.payFor("blue", "map", true)`) === "none" && await g(`ctx.impound.payFor("red", "map", true)`) === "none" && await coins() === c0);
+      await t.until(`["blue", "red"].every(k => __lulu3d.ctx.cars.where(k).kind === "left")`, "Tuvia brings them both", 240000);
+      await g(`(ctx.cars.leaveAt("blue", { kind: "home" }), ctx.cars.leaveAt("red", { kind: "home" }), true)`); await t.frames(20);
+    });
+
     // ════ AWAY: towed in front of her (3 real days) — she sees Tuvia hook it ════
     if (want("away")) await step("away", async () => {
       await toTown();

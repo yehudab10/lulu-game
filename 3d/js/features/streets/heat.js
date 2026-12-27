@@ -184,10 +184,19 @@ function checkStrips() {
     }
 }
 // ── flat tyres ──────────────────────────────────────────────────────────
+/** Which car is under her (a flat belongs to the car, not to her). */
+const wheels = () => { const v = ctx.foot && ctx.foot.vehicle; return v ? "ride:" + v.kind : (ctx.car && ctx.car.skinKey) || ""; };
+/** Still in the car the flat happened to? (Two borrowed sedans are two cars: out and back in is the same one, where she left it.) */
+function sameWheels(f) {
+    const so = (ctx.foot && ctx.foot.shellObj) || null, p = ctx.car.pos;
+    if (f.on !== wheels() || (so && so !== f.shell && Math.hypot(p.x - f.x, p.z - f.z) > 6)) return false;
+    f.shell = so; f.x = p.x; f.z = p.z;
+    return true;
+}
 export function puncture(dur = 22) {
     const G = ctx.G;
     if (HEAT.flat) { HEAT.flat.t = 0; return; }
-    HEAT.flat = { t: 0, dur, side: Math.random() < 0.5 ? -1 : 1, scrape: sfx.scrape(), noBoostWas: !!G.noBoost };
+    HEAT.flat = { t: 0, dur, on: wheels(), shell: (ctx.foot && ctx.foot.shellObj) || null, x: ctx.car.pos.x, z: ctx.car.pos.z, side: Math.random() < 0.5 ? -1 : 1, scrape: sfx.scrape(), noBoostWas: !!G.noBoost };
     G.noBoost = true;
     sfx.pop();
     rumble(0.9, 0.8, 420, true);
@@ -210,6 +219,7 @@ function updateFlat(dt) {
     checkStrips();
     const f = HEAT.flat;
     if (!f) return;
+    if (!sameWheels(f)) { repairTyres(); return; }      // (she took another car: this one has its tires)
     f.t += dt;
     const car = ctx.car;
     if (f.scrape) f.scrape.set(clamp(car.speed / 30, 0, 1) * 0.16);
@@ -239,6 +249,7 @@ hook("hud", () => {
     car.tilt.position.y -= 0.05;
 });
 
+on("streets:carjack", () => repairTyres());               // (somebody else's car, somebody else's tires)
 function reset() {
     for (const b of HEAT.blocks.slice()) removeBlock(b);
     for (const st of HEAT.spikes.slice()) removeStrip(st);

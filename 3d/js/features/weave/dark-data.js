@@ -23,5 +23,12 @@ export const LOCAL = {
         ["weave:flower", "Dear Miss. The flower you wear: does it need water? We have so much water."],
     ],
 };
+/** ONE LINE ASIDE, each once in a save: somebody of one story has heard of another (dark.js › aside): [who says it, what she must have done, the line]. Their own file asks for it. */
+export const ASIDE = [
+    ["swain", "down", "The kugel tonight is Mr. Tunkel's. He doesn't send a bill. He only hums, and waits."],
+    ["swain", "auction", "I bid on a ship lately, at an evening for a late lady. For the silver. A mustache in the third row bid like it was coming home."],
+    ["grubman", "gone", "Somebody says you find people a new place. With corn, they said. I'm not asking. How warm is it there?"],
+    ["aide", "face", "And, Doctor? We heard about the faces. Can you do AWAKE?"],
+];
 /** A SECOND-HAND FACE: Dr. Lulu made somebody a terrible one; somebody who had to go away needed a face nobody would look at twice, and it was cheap. */
 export const FACE = { line: n => `Don't stare at the chin. It was cheap. It used to be ${n}'s.`, wears: "wears a face she knows" };

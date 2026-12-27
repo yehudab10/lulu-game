@@ -21,8 +21,8 @@ import { ROOM, L, MENDY, PFEFFER, PRICE, FILMED, PARTS } from "./data.js";
 
 const { W, D, HALL } = Wall, P2 = Math.PI / 2;
 /** Whose room it is this time. */
-export const CUR = { show: false, n: 4, drill: false };
-export const dress = o => Object.assign(CUR, { show: false, n: 4, drill: false }, o);
+export const CUR = { show: false, n: 4, drill: false, tail: false };
+export const dress = o => Object.assign(CUR, { show: false, n: 4, drill: false, tail: false }, o);
 export const BEDS = 11, TABLE = { x: -0.7, z: 0.5 }, BATH = { x: 4.28 }, KIT = { x0: -4.7, x1: -1.7, z: -D + 0.36 };
 /** Bed i (0…10): where it hangs, its place on the wall of twelve (the twelfth is a shelf nobody asks about). */
 export const bed = i => { const q = i < 9 ? i : i + 1, c = q % 4, r = Math.floor(q / 4); return { x: -2.9 + c * 1.96, y: 0.4 + r * 0.72, z: D - 0.5 }; };
@@ -82,7 +82,7 @@ function* build(rt) {
     // (in a small room off the big one the lens stays in there with her: through the arch it saw a wall with half of her in it)
     const own = [has("cellar") && Wall.CELLAR, has("cinema") && Wall.CINE].filter(Boolean).map(q => ({ x0: q.x0 + 0.45, x1: q.x1 - 0.45, z0: q.z0 + 0.45, z1: q.z1 - 0.45, q })), clip = rt.camClip; rt.camClip = function (t, ...a) { const Z = own.find(o => t.x > o.q.x0 + 0.5 && t.z > o.q.z0 && t.z < o.q.z1); if (!Z) return clip.call(this, t, ...a); const was = this.bounds; this.bounds = Z; try { return clip.call(this, t, ...a); } finally { this.bounds = was; } };
     hots(rt, show, has); if (show) mendy(rt); else if (CUR.drill) Drill.people(rt); else if (Object.keys(LS.stay).length) { Drill.stayed(rt); Drill.hello(rt); } if (!show && !CUR.drill && (SV.pf === "in" || SV.pf === "stays")) pfeffer(rt); if (!show) { SV.visits++; saveSoon(); }
-    if (!show && ctx.perks && ctx.perks.hideout && ctx.law && ctx.law.stars > 0) rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { try { ctx.perks.hideout(true, rt); } catch (e) { /* no law */ } } });
+    if (!show && ctx.perks && ctx.perks.hideout && ctx.law && ctx.law.wanted > 0) rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { try { ctx.perks.hideout(true, rt, CUR.tail); } catch (e) { /* no law */ } } });
     if (CUR.drill) rt.timers.push({ once: true, t: 0.2, gate: false, fn: () => { Drill.run(rt).catch(e => console.error("[bunker] drill", e)); } });
     if (!show && !CUR.drill) rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && !rt.busy) rt.bubble(X.first ? pick(L.first) : SV.drip && Math.random() < 0.5 ? pick(L.leaks) : pick(L.back), rt.lulu.obj, 3); } });
 }
@@ -94,7 +94,10 @@ function hots(rt, show, has) {
 }
 /** One bathroom, for eleven. In she goes. */
 async function bathroom(rt) {
-    const B = rt.data.bath, o = rt.lulu.obj; if (B.busy) return void rt.bubble(LS.did.hershel === "bath" ? "\"Occupied! …It's Hershel.\"" : "Occupied.", B.door, 2.4); B.busy = true; rt.lock = true; try { await rt.walkTo(BATH.x, -D + 0.95, 2); if (rt.disposed) return; rt.lulu.act("open"); tone(180, 0.2, "triangle", 0.05, 240); B.want = 1; await rt.wait(0.5); await rt.walkTo(BATH.x, -D + 0.5, 1); if (rt.disposed) return; o.visible = false; B.want = 0; await rt.wait(0.45); if (rt.disposed) return; noise(0.05, 0.15, 500); rt.data.sheet.redraw("bath", vacant(false)); await rt.wait(1.3); if (rt.disposed) return; noise(1.3, 0.13, 900); tone(260, 1.1, "sine", 0.05, 60); await rt.wait(1.5); if (rt.disposed) return; rt.data.sheet.redraw("bath", vacant(true)); B.want = 1; await rt.wait(0.35); if (rt.disposed) return; o.visible = true; o.rotation.y = 0; await rt.walkTo(BATH.x - 0.3, -D + 1.6, 2); B.want = 0; if (!rt.disposed) rt.bubble(rt.data.show ? "It's the show one. …It worked, though." : pick(["One bathroom. ELEVEN beds. I did the math in there.", "The mirror says HELLO, SURVIVOR. In lipstick. Mendy wears lipstick?"]), rt.lulu.obj, 3); } finally { o.visible = true; B.busy = false; rt.lock = false; }
+    const B = rt.data.bath, o = rt.lulu.obj; if (B.busy) return void rt.bubble(LS.did.hershel === "bath" ? "\"Occupied! …It's Hershel.\"" : "Occupied.", B.door, 2.4); B.busy = true; rt.lock = true;
+    // (the picture: the door, from the hall. Her own camera had nobody to look at in there: it stood squashed in the corner)
+    const see = (r, dt) => { const c = r.set.camera, t = window.innerHeight > window.innerWidth; c.position.lerp(new THREE.Vector3(BATH.x - 1.1, 1.75, -D + (t ? 4.3 : 3.7)), 1 - Math.exp(-dt * 4)); r.camLook.lerp(new THREE.Vector3(BATH.x - 0.1, 1.05, -D), 1 - Math.exp(-dt * 5)); c.lookAt(r.camLook); return true; }; rt.camFn = see;
+    try { await rt.walkTo(BATH.x, -D + 0.95, 2); if (rt.disposed) return; rt.lulu.act("open"); tone(180, 0.2, "triangle", 0.05, 240); B.want = 1; await rt.wait(0.5); await rt.walkTo(BATH.x, -D + 0.5, 1); if (rt.disposed) return; o.visible = false; B.want = 0; await rt.wait(0.45); if (rt.disposed) return; noise(0.05, 0.15, 500); rt.data.sheet.redraw("bath", vacant(false)); await rt.wait(1.3); if (rt.disposed) return; noise(1.3, 0.13, 900); tone(260, 1.1, "sine", 0.05, 60); await rt.wait(1.5); if (rt.disposed) return; rt.data.sheet.redraw("bath", vacant(true)); B.want = 1; await rt.wait(0.35); if (rt.disposed) return; o.visible = true; o.rotation.y = 0; await rt.walkTo(BATH.x - 0.3, -D + 1.6, 2); B.want = 0; if (!rt.disposed) rt.bubble(rt.data.show ? "It's the show one. …It worked, though." : pick(["One bathroom. ELEVEN beds. I did the math in there.", "The mirror says HELLO, SURVIVOR. In lipstick. Mendy wears lipstick?"]), rt.lulu.obj, 3); } finally { if (rt.camFn === see) rt.camFn = null; o.visible = true; B.busy = false; rt.lock = false; }
 }
 /** Down on bed number one for a minute. (Rested, once a real day: the perks' own rule) */
 async function lieDown(rt) {

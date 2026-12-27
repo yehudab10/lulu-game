@@ -354,11 +354,14 @@ async function buskerMenu(r) {
 css("jlm-clap", `
 #jlmClap { position: fixed; left: 50%; bottom: 24%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 39; pointer-events: none;
   background: rgba(43,27,46,.55); padding: 6px 10px; border-radius: 999px; }
-#jlmClap span { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px;
+#jlmClap span { width: 30px; height: 30px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 17px;
   background: rgba(255,255,255,.18); transition: transform .08s, background .12s; }
 #jlmClap span.on { background: #FFD54F; transform: scale(1.25); }
 #jlmClap span.hit { background: #43A047; } #jlmClap span.miss { background: rgba(0,0,0,.35); opacity: .6; }
-#jlmClap b { color: #fff; font: 700 13px var(--font); align-self: center; margin-left: 4px; }
+#jlmClap b { color: #fff; font: 700 13px var(--font); align-self: center; margin-left: 4px; white-space: nowrap; }
+/* (held upright the song's name lay on the ✋ she claps with, and the row ran off both sides: the name goes over the dots, both above the buttons) */
+@media (max-width: 600px) { #jlmClap { bottom: calc(env(safe-area-inset-bottom, 0px) + 236px); padding-top: 26px; border-radius: 22px; } #jlmClap b { position: absolute; left: 0; right: 0; top: 5px; margin: 0; text-align: center; } }
+@media (max-height: 500px) { body.touch #jlmClap { bottom: calc(env(safe-area-inset-bottom, 0px) + 126px); } }
 `);
 /** 🎸 clap along: he plays `song`, eight beats light up; ✋ on each. → started? */
 export function startClap(song, r) {
@@ -517,7 +520,7 @@ const sabichSpot = {
 };
 export async function sabich(yes = null) {
     if (R.busy) return false;
-    if (shabbos()) { herSay(SABICH.closed); return false; }
+    if (shabbos()) { herSay(ctx.il.restSay(SABICH.closed)); return false; }
     R.busy = true;
     try {
         talking("sabich");

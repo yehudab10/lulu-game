@@ -17,6 +17,8 @@
 //  ctx.storefronts = { fronts() (the town's fronts + live state), stateOf(f), enter(f), directory(list),
 //    leasable() (FOR LEASE, not kept for a feature), reservedFor(tag), claim(id, spec), release(id), debug }
 // ─────────────────────────────────────────────────────────────────────────
+import { readBoth } from "../../core/twoway.js";
+import { soon, gone } from "../../core/soon.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, setState, claimHooks } from "../../core/ctx.js";
 import { setFrontNamer } from "../town/fronts.js";
@@ -31,6 +33,7 @@ import { ring, bellTick, BELL, TENANTS, tenantOf } from "./bell.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
 import { canvasTex } from "../../world.js";
 import { keep, freeTree } from "../../core/kept.js";
+import { solidProps, along } from "../town/props.js";
 
 setFrontNamer(nameFront);
 
@@ -57,7 +60,8 @@ export function stateOf(f, date) {
 }
 
 // ── the town's fronts (world coords), refreshed on the way in ───────────
-function refresh() {
+function refresh(later = false) {
+    gone("storefronts");
     clearLook();
     const T = ctx.town;
     if (!T || !T.active || !T.fronts) { F.town = null; F.list = []; return; }
@@ -75,11 +79,10 @@ function refresh() {
             nx: at.nx, nz: at.nz, ux: at.ux, uz: at.uz, w: dr ? 2.4 : 8, facade: null, landmark: R.landmark,
             gate: dr ? { x: sp.x, z: sp.z, nx: sp.nx, nz: sp.nz, ux: sp.ux, uz: sp.uz } : null });
     }
-    buildLook();
-    buildBoards();
-    hiddenPins();
+    const look = () => { buildLook(); buildBoards(); hiddenPins(); };
+    if (later) soon("storefronts", look); else look();
 }
-on("town:enter", () => refresh());
+on("town:enter", e => refresh(!!(e && e.drove)));
 on("town:built", e => { if (ctx.town && ctx.town.active && e && e.town === ctx.town.id) refresh(); });
 on("town:leave", () => { clearLook(); F.town = null; F.list = []; F.near = null; });
 on("title", () => { clearLook(); F.town = null; F.list = []; });
@@ -228,6 +231,7 @@ function clearLook() {
     if (F.glow) { F.glow.im.removeFromParent(); F.glow.im.geometry.dispose(); F.glow.im.material.dispose(); F.glow.im.dispose(); F.glow = null; }
     freeTree(F.group); F.group = null;
     for (const b of F.boards) freeTree(b.obj);
+    boardSolid.clear();
     F.boards = [];
 }
 function buildLook() {
@@ -415,6 +419,7 @@ function boardTex(street) {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
     return t;
 }
+const boardSolid = solidProps();
 function buildBoards() {
     const names = STREETS[F.town] || {};
     for (const list of Object.keys(names)) {
@@ -425,12 +430,13 @@ function buildBoards() {
         const obj = new THREE.Group();
         const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.2, 0.12), new THREE.MeshStandardMaterial({ color: "#263238" }));
         post.position.set(0, 0.6, 0); obj.add(post);
-        const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshBasicMaterial({ map: boardTex(names[list]), side: THREE.DoubleSide, toneMapped: false }));
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), readBoth(new THREE.MeshBasicMaterial({ map: boardTex(names[list]), side: THREE.DoubleSide, toneMapped: false })));
         panel.position.set(0, 1.55, 0); obj.add(panel);
         obj.position.set(x, 0, z); obj.rotation.y = Math.atan2(first.nx, first.nz);
         ctx.scene.add(obj);
         F.boards.push({ list, name: names[list], x, z, nx: first.nx, nz: first.nz, ux: first.ux, uz: first.uz, obj });
     }
+    boardSolid.set("boards", F.boards.flatMap(b => along(b.x, b.z, b.ux, b.uz, 1.2, 0.12)));
 }
 function nearBoard() {
     const p = herPos();

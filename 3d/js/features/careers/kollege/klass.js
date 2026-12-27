@@ -231,6 +231,8 @@ hook("hud", dt => {
         // (his slide to her: a classmate in the front row between the lens and the two of them fades, as in the class's own shots)
         if (sh.name === "talk") try { const r = sh.rt, P = r.byId.prof && r.byId.prof.p.obj, to = [headOf(r.lulu.obj, new THREE.Vector3())]; if (P) to.push(headOf(P, new THREE.Vector3()));
             r.lensAt = { f: ctx.frames, eye: cam.position.clone(), to, keep: P ? [P] : [], r: 2.8 }; r.fadePeople(dt); } catch (e) { /* */ }
+        // (every other picture is set by hand: whoever the walking camera had made see-through is solid again — the boy on the trampoline stayed a ghost)
+        else try { sh.rt.fadePeople(dt, true); } catch (e) { /* */ }
         return;
     }
     // re-solve on a new shot / a new speaker / a turned phone, and every FRAME.re s while people move

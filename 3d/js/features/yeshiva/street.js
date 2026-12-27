@@ -73,8 +73,9 @@ async function contest() {
     ST.contest = true;
     ctx.foot.say(o, STARE.contest.start[Math.floor(Math.random() * 2)], 1.8);
     let t = 0, ok = true;
-    await new Promise(res => { const a = addActor({ foot: true, update: dt => { t += dt; const p = herPos(); if (Math.hypot(p.x - x0, p.z - z0) > 1.4 || ctx.dialogOpen) { ok = false; } if (!ok || t > 3.2) { res(); return false; } return true; } }); });
+    await new Promise(res => { const a = addActor({ foot: true, update: dt => { t += dt; const p = herPos(); if (Math.hypot(p.x - x0, p.z - z0) > 1.4 || ctx.dialogOpen) { ok = false; } if (!ok || t > 3.2) { res(); return false; } return true; }, dispose() { if (t <= 3.2) ok = false; res(); } }); });      // (dispose: her walk ended in the middle, an arrest, the title)
     ST.contest = false;
+    if (!ctx.foot || !ctx.foot.active) return;
     if (ok) { ST.wins++; ctx.foot.say(r.p.obj, STARE.contest.win[Math.floor(Math.random() * 2)].split("(")[0].trim(), 3.0); r.stareSkip = true; r.p.obj.rotation.y = r.y0 != null ? r.y0 : r.p.obj.rotation.y; setTimeout(() => { r.stareSkip = false; }, 25000); emit("stat", { id: "lsdWins", n: 1 }); }
     else ctx.foot.say(o, STARE.contest.lose.replace(/[()]/g, ""), 2.4);
 }

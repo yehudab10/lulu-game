@@ -67,7 +67,7 @@ css("pets", `
 .pets-sw { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(43, 27, 46, .25); flex: none; }
 .pets-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #E91E63; color: #fff; }
 @media (max-height: 520px) { .pets-pic.big { width: 60px; height: 60px; border-radius: 16px; } .pets-hero { padding: 6px 10px; } .pets-hero b { font-size: 16px; } .pets-acts .btn { min-height: 36px; font-size: 13px; } }
-.pets-tag.home { background: rgba(43, 27, 46, .12); color: inherit; }
+.pets-tag.away { background: rgba(43, 27, 46, .12); color: inherit; }
 `);
 
 let open = "";            // the pet whose card is open
@@ -86,10 +86,10 @@ ${nameFieldHtml({ value: R.petName(p), save: true })}
 ${sp.comes !== "home" ? `<button class="btn pets-main ${along ? "on" : ""}" data-a="along">${along ? "With you" : "Bring along"}</button>` : `<button class="btn pets-quiet" disabled>Stays home</button>`}
 <button class="btn pets-quiet" data-a="feed" ${food && p.mood < TUNE.moodMax ? "" : "disabled"}>${food ? `Feed (${S.bag[food]} left)` : "No food"}</button>
 </div>
-${wears.map(id => `<button class="btn lp-row pets-wear" data-w="${id}"><span class="pets-sw" style="background:${ITEMS[id].col}"></span><span class="lp-tx"><b>${ITEMS[id].name}</b></span><span class="lp-meta"><span class="pets-tag ${p.wear[ITEMS[id].slot] === id ? "" : "home"}">${p.wear[ITEMS[id].slot] === id ? "on" : "off"}</span></span></button>`).join("")}
+${wears.map(id => `<button class="btn lp-row pets-wear" data-w="${id}"><span class="pets-sw" style="background:${ITEMS[id].col}"></span><span class="lp-tx"><b>${ITEMS[id].name}</b></span><span class="lp-meta"><span class="pets-tag ${p.wear[ITEMS[id].slot] === id ? "" : "away"}">${p.wear[ITEMS[id].slot] === id ? "on" : "off"}</span></span></button>`).join("")}
 <button class="btn lp-row lp-mini" data-a="back">All pets</button>`;
     }
-    return S.list.map(q => `<button class="btn lp-row" data-p="${q.id}">${pic(q)}<span class="lp-tx"><b>${R.petName(q)}</b><small>${SPECIES[q.sp].name} · ${feelWord(q)}</small>${mood(q)}</span><span class="lp-meta"><span class="pets-tag ${S.active === q.id ? "" : "home"}">${S.active === q.id ? "with you" : "at home"}</span></span></button>`).join("")
+    return S.list.map(q => `<button class="btn lp-row" data-p="${q.id}">${pic(q)}<span class="lp-tx"><b>${R.petName(q)}</b><small>${SPECIES[q.sp].name} · ${feelWord(q)}</small>${mood(q)}</span><span class="lp-meta"><span class="pets-tag ${S.active === q.id ? "" : "away"}">${S.active === q.id ? "with you" : "at home"}</span></span></button>`).join("")
         + `<p class="lp-fine">${Object.keys(S.bag).length ? "Food: " + Object.entries(S.bag).map(([id, n]) => `${ITEMS[id].name} ×${n}`).join(" · ") : "No pet food in the bag."}</p>`;
 }
 const pin = () => {

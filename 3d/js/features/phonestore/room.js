@@ -211,7 +211,7 @@ export function phonesCard(rt) {
         start() {
             rt.focusAt = FOCUS.phones;
             openCard({
-                title: `<span class="pst-t">KUMQUAT</span> · Phones`, tiles: phoneTiles(rt), focus: nextUp(),
+                title: `<span class="pst-brand">KUMQUAT</span> · Phones`, tiles: phoneTiles(rt), focus: nextUp(),
                 head: () => `In your hand: <b>${model().name}</b>`,
                 onFocus: id => { rt.data.focus = id; },
                 onPoor: () => { const o = rt.byId.maven2 || rt.byId.maven; if (o) rt.bubble(L.poor, o.p.obj, 2.6); },
@@ -236,7 +236,7 @@ function caseTiles(rt) {
 }
 export function casesCard(rt) {
     return rt.runMode({
-        start() { rt.focusAt = FOCUS.bar; openCard({ title: `<span class="pst-t">KUMQUAT</span> · Cases`, tiles: caseTiles(rt), focus: SV.case, head: () => `On your <b>${model().name}</b>` }); },
+        start() { rt.focusAt = FOCUS.bar; openCard({ title: `<span class="pst-brand">KUMQUAT</span> · Cases`, tiles: caseTiles(rt), focus: SV.case, head: () => `On your <b>${model().name}</b>` }); },
         update(r, dt, P) { return !cardTick(P); },
         stop() { if (cardOpen()) closeCard(true); rt.focusAt = null; },
     });

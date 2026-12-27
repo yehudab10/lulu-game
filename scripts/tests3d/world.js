@@ -82,6 +82,8 @@ module.exports = {
     t.check("Cruise starts on foot at home", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.places.home.depart().live`, "home start", 4000));
     await t.frames(20);
     await t.shot("home-start");
+    const hl = await t.L(`import("./js/input.js").then(m => { const c = __lulu3d.ctx, dev = d => { m.input.device = d; m.input.onDeviceChange(d); return String(c.G.hint || ""); }, was = m.input.device, r = [String(c.G.hint || ""), dev("touch"), dev(was)]; return r; })`);
+    t.check("a finger instead of the controller: the help line about the stick and the button goes, and comes back with the controller", /hop in/.test(hl[0]) && !hl[1] && hl[2] === hl[0], JSON.stringify(hl));
     t.check("✋ GET IN → her car", await g(`ctx.foot.debug.getIn()`));
     if (!await t.until(`__lulu3d.state === "worldPullOut"`, "the driveway pull-out", 4000)) return;
     await t.hold(7, 1);
@@ -168,6 +170,16 @@ module.exports = {
     await t.frames(60);
     await t.shot("lookout");
     await t.until(`__lulu3d.state === "playing"`, "back on the road after the lookout", 8000);
+    // …and round the end of its fence: neither the car nor she goes on over the lake or into the hills
+    await t.L(`import("three").then(T => (window.__T3 = T, 1))`);
+    const under = who => t.L(`(() => { const T = __T3, c = __lulu3d.ctx, p = ${who}, rc = new T.Raycaster(new T.Vector3(p.x, 60, p.z), new T.Vector3(0, -1, 0)), B = []; c.scene.traverse(o => { if (/^WorldLookout_body/.test(o.name) || /^WorldLookout_body/.test((o.parent && o.parent.name) || "")) B.push(o); }); if (!B.length) return "no lookout"; const h = rc.intersectObjects(B, false).filter(h => h.object.isMesh)[0]; if (!h) return ""; const m = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex] : h.object.material; return m.name; })()`);
+    const seen = new Set(), wet = [];
+    for (const [ds, dir] of [[-26, -1.57], [26, -1.57], [-40, -1.2], [40, -1.95]]) {
+      await g(`(() => { const p = ctx.world.road.point(${lookS} + ${ds}, 15, {}); ctx.car.place(p.x, p.z, p.h + ${dir}); ctx.car.s = ${lookS} + ${ds}; return 1; })()`);
+      for (let k = 0; k < 16; k++) { await g(`(() => { const h = ctx.world.road.at(ctx.car.s).h + ${dir}; ctx.car.vx = Math.sin(h) * 16; ctx.car.vz = Math.cos(h) * 16; return 1; })()`); await t.frames(6); const u = await under("c.car.pos"); seen.add(u); if (k > 1 && /Water|Hill/.test(u)) wet.push(`${ds} ${u} d ${await g(`ctx.car.d.toFixed(1)`)}`); }
+    }
+    t.check("round the end of the Lookout's fence the car keeps off the lake and out of the hills", seen.size > 1 && !seen.has("no lookout") && !wet.length, `${[...seen].join("/")}; ${wet.slice(0, 5).join(", ")}`);
+    await g(`(() => { const p = ctx.world.road.point(${lookS}, 3, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${lookS}; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; return 1; })()`); await t.frames(10);
 
     // ── a 🎉 party: the same fixed places for every friend (pulling in is personal) ──
     t.check("party: world is ON (not in the OFF set) and the places come in party mode", await t.L(`fetch("js/features/party/index.js").then(r => r.text()).then(s => { const m = /const OFF = new Set\\(\\[([^\\]]*)\\]/.exec(s); return !!m && !/"world"/.test(m[1]); })`)

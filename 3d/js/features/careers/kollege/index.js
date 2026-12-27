@@ -9,6 +9,8 @@
 import { ctx, on, emit, setState } from "../../../core/ctx.js";
 import { saveSoon, wallet } from "../../../core/save.js";
 import { SHOPS } from "../../storefronts/data.js";
+import { holyNow } from "../../storefronts/hours.js";
+import { restWord } from "../../seasons/restword.js";
 import { S, now, live, addSp } from "../engine.js";
 import { SWITCH } from "../data.js";
 import * as KR from "./rules.js";
@@ -20,7 +22,8 @@ import { gradDebug } from "./grad.js";
 const NAME = "BROOKLYN KOLLEGE OF KNOWLEDGE", ROW = SHOPS[NAME] || {};
 const on_ = () => live("kollege");
 const school = () => S().school;
-const K = { town: null, claimed: null, said: 0, visits: 0 };
+const K = { town: null, claimed: null, said: 0, visits: 0, shutSaid: 0 };
+const SHUT = () => restWord("Closed for Shabbos.");
 HOOKS.registrar = ROW.who || null;
 const WHO = (ROW.who && ROW.who.name) || "the Registrar";
 const coins = () => { try { return wallet.coins | 0; } catch (e) { return 0; } };
@@ -30,6 +33,8 @@ const held = (role, rank) => { const r = S().roles[role]; return !!r && r.rank >
 function enter(f) {
     const reg = ctx.interiors && ctx.interiors[ROOM_ID];
     if (!reg) return false;
+    // (Shabbos / Yom Tov: shut like every shop on the avenue and every other job in careers — it was the one door that opened)
+    if (holyNow()) { if (ctx.foot && ctx.foot.say && ctx.foot.obj && !(ctx.time < K.shutSaid)) { K.shutSaid = ctx.time + 3; ctx.foot.say(ctx.foot.obj, SHUT(), 2.6); } return true; }
     const dr = f.door, n = ctx.world.road.nearest(dr.x, dr.z, ctx.car.s, {});
     const ref = { id: "storefront:" + f.id, s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
     K.visits++;
@@ -47,7 +52,7 @@ function claim() {
     if (!id || !on_() || !SF || !SF.claim || !SF.fronts) return;
     const f = SF.fronts().find(x => x.landmark === "college");
     if (!f || K.claimed === f.id) return;
-    SF.claim(f.id, { label: "🎓 BROOKLYN KOLLEGE", walkIn: { id: ROOM_ID }, enter: () => { const full = SF.fronts().find(x => x.id === f.id); return enter(full && full.door ? full : f); } });
+    SF.claim(f.id, { get label() { return holyNow() ? `🔒 BROOKLYN KOLLEGE — ${restWord("closed for Shabbos")}` : "🎓 BROOKLYN KOLLEGE"; }, get walkIn() { return holyNow() ? null : { id: ROOM_ID }; }, enter: () => { const full = SF.fronts().find(x => x.id === f.id); return enter(full && full.door ? full : f); } });
     K.claimed = f.id;
 }
 on("town:enter", () => setTimeout(claim, 0));

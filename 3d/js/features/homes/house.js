@@ -198,7 +198,7 @@ function build(rt) {
     const allCast = home.cast;
     // ── the floor plan: this door's house TYPE (types.js — seeded from the door's stable id, the family, the building) ──
     const plan = planOf(home, cast, sd, R), T = plan.T, D = plan.D, WALL = plan.wall;
-    V.htype = plan.id; V.D = D; V.wall = WALL;
+    V.htype = plan.id; V.floors = T.floors || null; V.D = D; V.wall = WALL;
     // (the camera's ceiling follows the type's: under a starter's 2.6 m or a basement's 2.25 m walls the default 3 m let
     //  the lens rise over the back wall's top and look at it from behind; the family home keeps the engine's default)
     DEF.ceil = WALL >= 2.7 ? undefined : WALL + 0.05;
@@ -446,7 +446,7 @@ function build(rt) {
     // ── loot ──
     if (surf.couch) rt.hot({ id: "couch", x: surf.couch.x - 0.6, z: surf.couch.z, r: 1.2, label: "🛋️ Dig in the couch cushions", action: r2 => couch(r2) });
     const cho = sd.cholent || "ready";
-    if (surf.stove && cho !== "none") rt.hot({ id: "cholent", x: surf.stove.x + 0.2, z: surf.stove.z + 0.75, r: 1.0,
+    if (surf.stove && cho !== "none") rt.hot({ id: "cholent", x: surf.stove.x + 0.2, z: surf.stove.z + 0.75, r: 1.0, pull: 0.6,          // (the tap and the oven, a step off, won everywhere she could stand)
         label: () => cho === "notYet" ? "🍲 Peek at the cholent (it's not ready…)" : V.mode === "guest" ? "🍲 Have some cholent" : "🍲 Eat the cholent", enabled: () => !RUN.cholent.has(home.key), action: r2 => cholent(r2) });
     const sv = surf.fridge || surf.souvenir || surf.dsouvenir;
     if (sv) rt.hot({ id: "souvenir", x: sv.x, z: sv.z, r: 1.1, label: "🎁 Pocket a souvenir", enabled: () => !RUN.souvenir.has(home.key), action: r2 => souvenir(r2) });
@@ -455,7 +455,7 @@ function build(rt) {
     // ── 🔐 the peek + the looks + (in about one house in five) the safe (safes.js) ──
     if (ctx.enabled("safes")) try { safesBuild(rt, V, { surf, rooms, D, W: 6.2, noise: r => makeNoise(rt, r), bang: at => bang(rt, at) }); } catch (e) { console.error("[homes] safes", e); }
     // ── ✋ everything that looks usable is usable (usables-house.js: sit, open, switch, the TV…) ──
-    if (ctx.enabled("usables")) try { houseUsables(rt, V, { D, doorX, noise: r => makeNoise(rt, r), distract: (sec, line) => distract(rt, sec, line) }); } catch (e) { console.error("[homes] usables", e); }
+    if (ctx.enabled("usables")) try { houseUsables(rt, V, { D, doorX, noise: r => makeNoise(rt, r), distract: (sec, line) => distract(rt, sec, line), bang: () => bang(rt) }); } catch (e) { console.error("[homes] usables", e); }
     // ── the residents ──
     const spotsFor = {
         bubbe: [room("kitchen") && { x: room("kitchen").cx + 1.4, z: -D / 2 + 1.15, ry: Math.PI, path: [[room("kitchen").cx + 1.4, -D / 2 + 1.15], [room("kitchen").cx - 1.0, -D / 2 + 1.05]] }],
@@ -550,7 +550,7 @@ function build(rt) {
         // (+ the quiet roll, the first few sneaks: one line, the same toast — ci/roll)
         const rollTip = (HS.rollTips || 0) < 3 ? ` · ${input.device === "touch" ? "🤸" : glyph("footMove").replace(/<[^>]+>/g, "")} roll past a look` : "";
         if (rollTip && hm.mode !== "guest") { HS.rollTips = (HS.rollTips || 0) + 1; saveSoon(); }
-        if (hm.mode !== "guest") H.toast(`🤫 ${glyph("item").replace(/<[^>]+>/g, "")} crouch to sneak · grab things · use them on people${rollTip}`, "pink", { key: "homes:hint" });
+        if (hm.mode !== "guest") H.toast(`🤫 ${input.device === "touch" ? "tap SNEAK" : glyph("item").replace(/<[^>]+>/g, "") + " crouch to sneak"} · grab things · use them on people${rollTip}`, "pink", { key: "homes:hint" });
         else treat(rt);
     } });
     // 🧭 ✋ spots never stacked, never in a piece (layout.js spread): the grabs give way first, the door + windows last
@@ -1107,7 +1107,7 @@ function tick(rt, dt) {
     V.t += dt;
     frontFade(rt, V, dt);
     const P = input.pressed || {};
-    if (P.item && V.mode !== "guest" && !ctx.dialogOpen) { V.crouch = !V.crouch; tone(V.crouch ? 300 : 420, 0.06, "triangle", 0.05); }
+    if (P.item && !rt.mode && V.mode !== "guest" && !ctx.dialogOpen) { V.crouch = !V.crouch; tone(V.crouch ? 300 : 420, 0.06, "triangle", 0.05); }
     // 🤸 the quiet roll: □ / X · C (the keyboard's C is "camera" off foot) · 🤸 ROLL
     if (V.rollCool > 0) V.rollCool -= dt;
     if ((P.roll || (P.camera && input.device === "keyboard")) && canRoll(rt, V)) startRoll(rt);
@@ -1180,7 +1180,7 @@ function tick(rt, dt) {
                 r.cone.material.opacity = 0.16 + r.meter * 0.22;
             }
         }
-        let mode = r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep ? "💤" : "";
+        let mode = K.animal && rt.mode && rt.camFn && r.state !== "calling" ? "" : r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep && !(rt.mode && rt.camFn) ? "💤" : "";      // (not in a close shot of what she's doing: it lay on her words)
         let lvl = r.state === "calling" ? V.callT / 5 : r.state === "alarm" ? 1 : r.meter;
         // (a friend's screen drives this resident — sharedVisit.js: its alert shows here too, whoever it's alert to)
         if (r.following && r.fRank >= 2 && mode !== "!" && mode !== "📞") { mode = "!"; lvl = 1; }
@@ -1487,7 +1487,7 @@ function hud(rt, maxM, spotted) {
     else if (V.caller && V.caller.state === "calling") html = `<div class="int-meter">📞 THE ${plural(V.home.name).toUpperCase()} ARE CALLING IT IN!<div class="bar"><i style="width:${Math.round(V.callT / 5 * 100)}%;background:#FF6D00"></i></div><small style="display:block;font-weight:600">stop the caller — or get OUT</small></div>`;
     else if (V.reported) html = `<div class="int-meter">🚨 REPORTED — get out!</div>`;
     else if (spotted) html = `<div class="int-meter">😱 SPOTTED!<small style="display:block;font-weight:600">${glyph("interact")} use something on them · or run</small></div>`;
-    else html = `<div class="int-meter">${V.crouch ? "🤫 SNEAKING" : "🧍 STANDING"} <small style="font-weight:600;opacity:.85">· ${glyph("item")} ${V.crouch ? "stand" : "crouch"}</small><div class="bar"><i style="width:${Math.round(maxM * 100)}%;background:${maxM > 0.66 ? "#FF5252" : maxM > 0.3 ? "#FFAB40" : "#FFE082"}"></i></div><small style="display:block;font-weight:600;opacity:.8">👁 noticed</small></div>`;
+    else html = `<div class="int-meter">${V.crouch ? "🤫 SNEAKING" : "🧍 STANDING"} <small style="font-weight:600;opacity:.85">${input.device === "touch" ? "" : `· ${glyph("item")} ${V.crouch ? "stand" : "crouch"}`}</small><div class="bar"><i style="width:${Math.round(maxM * 100)}%;background:${maxM > 0.66 ? "#FF5252" : maxM > 0.3 ? "#FFAB40" : "#FFE082"}"></i></div><small style="display:block;font-weight:600;opacity:.8">👁️ noticed</small></div>`;
     const key = html + ":" + Math.round(maxM * 20) + V.mode + spotted + V.reported + Math.round(V.callT * 4);
     if (key !== V.hudKey) { V.hudKey = key; rt.extraEl.innerHTML = html; }
 }

@@ -14,7 +14,7 @@ import { addScore } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { holyNow } from "../storefronts/hours.js";
 import { SPAWN, TUNE, JOB_DEFS, PAY, PACKAGES, FIXER } from "./data.js";
-import { UW, live, chance, rand, pick, need, models, cloneWithColors, person, pt, carDist, lulu, bubble, toast, log, stat, earn,
+import { UW, live, chance, rand, pick, need, models, cloneWithColors, person, pt, carDist, way, lulu, bubble, toast, log, stat, earn,
     chasing, inTown, onFoot, calm, mode, drop, later as gLater } from "./common.js";
 import { addHeat, heat } from "./heat.js";
 import { spawnBadCar, badTick, dropBad } from "./badguys.js";
@@ -54,13 +54,18 @@ export function offer(id = null) {
 const fixerText = msg => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "THE FIXER", emoji: "🕶️", color: "#455A64", msg, thread: "fixer", dur: 5 }); } catch (e) { /* no phone */ } };
 
 // ── a beacon spot on the shoulder ────────────────────────────────────────
-function spot(s, d = 8.4) { const q = pt(s, d); return { x: q.x, z: q.z, s }; }
+/** `ahead` metres up HER road (either way along the lap), on her own shoulder. */
+function spot(ahead, d = 8.4) { const w = way(), s = ctx.car.s + w * ahead, q = pt(s, w * d); return { x: q.x, z: q.z, s, w }; }
+/** She drove past it. */
+const passed = at => (at.s - ctx.car.s) * at.w < -45;
+/** …or turned round and is off the other way (a pick-up waits up her new road; a drop-off stays where it is). */
+const missed = at => passed(at) || (way() !== at.w && carDist(at.x, at.z) > 150);
 
 // ── 📦 THE PACKAGE ───────────────────────────────────────────────────────
 function createPackage(opts = {}) {
     const car = ctx.car;
     const job = {
-        id: "uw_package", phase: "pickup", t: 0, emoji: "📦", cond: 1, tLeft: PAY.packageTime, at: spot(car.s + (opts.dist || 320)), crate: null, onCar: null, sniffT: 0, sniffed: false,
+        id: "uw_package", phase: "pickup", t: 0, emoji: "📦", cond: 1, tLeft: PAY.packageTime, at: spot(opts.dist || 320), crate: null, onCar: null, sniffT: 0, sniffed: false,
         contents: pick(PACKAGES), intro: "The Fixer: \"A package. Dead drop up the road. Don't open it. Don't SMELL it.\"",
         line() { return this.phase === "pickup" ? FIXER.pickup.package : FIXER.deliver; },
         timeLeft() { return this.phase === "deliver" ? this.tLeft : null; },
@@ -83,7 +88,7 @@ function createPackage(opts = {}) {
     need(["uw_package"]).then(ok => {
         if (!ok || ctx.hustle.job !== job || job.phase !== "pickup") return;
         const crate = cloneWithColors(models.uw_package);
-        const q = pt(job.at.s, 10.6);
+        const q = pt(job.at.s, job.at.w * 10.6);
         crate.position.set(q.x, 0, q.z);
         crate.rotation.y = q.h + 0.4;
         ctx.scene.add(crate);
@@ -106,11 +111,11 @@ function tickPackage(job, dt) {
                 car.attach(job.slot, c);
                 job.onCar = c;
             }
-            job.at = spot(car.s + rand(950, 1250));
+            job.at = spot(rand(950, 1250));
             job.tLeft = PAY.packageTime;
             toast("📦 Got it. It's… heavier than it looks. And damp.", "", "uw:job");
             log("job", { id: job.id, phase: "deliver" });
-        } else if (job.at.s - car.s < -45) job.at = spot(car.s + 300);    // missed the drop: there's another one
+        } else if (missed(job.at)) job.at = spot(300);    // missed the drop: there's another one
         return;
     }
     job.tLeft -= dt;
@@ -120,7 +125,7 @@ function tickPackage(job, dt) {
         else job.sniffT = Math.max(0, job.sniffT - dt);
     }
     if (carDist(job.at.x, job.at.z) < STOP_R && slow()) { ctx.hustle.end("pass", "delivered"); return; }
-    if (job.at.s - car.s < -45) job.at = spot(car.s + 250);
+    if (passed(job.at)) job.at = spot(250);
     if (job.tLeft <= 0) ctx.hustle.end("fail", "late");
 }
 function summaryPackage(job, result, why) {
@@ -145,7 +150,7 @@ function summaryPackage(job, result, why) {
 function createWheelman(opts = {}) {
     const car = ctx.car;
     const job = {
-        id: "uw_wheelman", phase: "pickup", t: 0, emoji: "🧤", at: spot(car.s + (opts.dist || 340)), feivel: null, seated: false, maxHeat: 0, chatT: 5, chased: false,
+        id: "uw_wheelman", phase: "pickup", t: 0, emoji: "🧤", at: spot(opts.dist || 340), feivel: null, seated: false, maxHeat: 0, chatT: 5, chased: false,
         intro: "The Fixer: \"Fingers Feivel. Back door of Kosher Kingdom. He'll be in a hurry.\"",
         line() { return this.phase === "pickup" ? FIXER.pickup.wheelman : this.phase === "lose" ? `${FIXER.lose} ${"★".repeat(Math.max(1, this.heat || 1))}` : FIXER.drop; },
         timeLeft() { return null; },
@@ -181,8 +186,8 @@ function tickWheelman(job, dt) {
             log("job", { id: job.id, phase: "lose" });
             // the alarm: a 2★ chase (no law → straight to the drop-off)
             if (ctx.law && ctx.law.startChase && ctx.law.startChase("AIDING AND ABETTING (MACAROONS)", { heat: 2, msg: "🚨 THE KOSHER KINGDOM ALARM!" })) job.chased = true;
-            else { job.phase = "drop"; job.at = spot(car.s + 500); }
-        } else if (job.at.s - car.s < -45) job.at = spot(car.s + 300);
+            else { job.phase = "drop"; job.at = spot(500); }
+        } else if (missed(job.at)) job.at = spot(300);
         return;
     }
     if (job.phase === "lose") {
@@ -190,7 +195,7 @@ function tickWheelman(job, dt) {
         if (job.chatT <= 0) { job.chatT = rand(6, 9); bubble(pick(FIXER.feivel), car.obj, { cls: "angry", y: 2.2 }); }
         if (!(ctx.law && ctx.law.chasing)) {
             job.phase = "drop";
-            job.at = spot(car.s + rand(450, 600));
+            job.at = spot(rand(450, 600));
             toast("😎 Lost 'em! Now the laundromat →", "gold", "uw:job");
             log("job", { id: job.id, phase: "drop" });
         }
@@ -198,7 +203,7 @@ function tickWheelman(job, dt) {
     }
     if (ctx.law && ctx.law.chasing) { job.phase = "lose"; return; }        // a patrol picked her up again
     if (carDist(job.at.x, job.at.z) < STOP_R && slow()) { bubble(FIXER.feivelBye, car.obj, { cls: "nice", y: 2.2 }); ctx.hustle.end("pass", "dropped"); return; }
-    if (job.at.s - car.s < -45) job.at = spot(car.s + 300);
+    if (passed(job.at)) job.at = spot(300);
 }
 function summaryWheelman(job, result, why) {
     if (result !== "pass") {
@@ -226,7 +231,7 @@ function createTail(opts = {}) {
         timeLeft() { return this.tLeft; },
         low() { return this.tLeft < 12; },
         target() { return null; },
-        meters() { const E = this.E; if (!E || !E.car) return null; const gap = Math.max(0, ctx.car.s - E.car.s); return [{ cls: "tail", label: `🕶️ ${Math.round(gap)} m`, frac: Math.min(1, gap / TUNE.gang.lose) }]; },
+        meters() { const E = this.E; if (!E || !E.car) return null; const gap = Math.max(0, (ctx.car.s - E.car.s) * E.car.dir); return [{ cls: "tail", label: `🕶️ ${Math.round(gap)} m`, frac: Math.min(1, gap / TUNE.gang.lose) }]; },
         update(dt) { tickTail(this, dt); },
         onEvent() {},
         summary(result, why) { return summaryTail(this, result, why); },

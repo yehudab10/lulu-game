@@ -140,7 +140,7 @@ export const OWN = {
     third: "A third stand. Between two brothers. In the MIDDLE. That's either a business or a wedding seat.",
     buy: "🔑 Buy it", no: "👋 Not today",
     prep: "How many portions?", price: "And the price?", open: "Open up!",
-    left: n => `${n} portions left over. The pigeons are catering a wedding.`, sold: "Sold out! SOLD OUT! There's a man licking the counter!", dear: "They read the price. They laughed. They took a PICTURE of the price.",
+    left: n => `${n} ${+n === 1 ? "portion" : "portions"} left over. The pigeons are catering a wedding.`, sold: "Sold out! SOLD OUT! There's a man licking the counter!", dear: "They read the price. They laughed. They took a PICTURE of the price.",
     inspector: ["Whose stand is this? Where's the paper? The one with the stamp.", "No stamp, no stand. That's the fine. The falafel I'll take for evidence. One. Two."],
 };
 export const TEXTS = {

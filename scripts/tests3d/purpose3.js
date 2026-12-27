@@ -314,12 +314,17 @@ module.exports = {
       t.check("her star chart stands by the notice board; at 7 the office is just the office", await g(`!!${R}.data.pSemChart && ${R}.cols.some(c => c.id === "pSemChart")`) && !/graduation/i.test(await lab()), await lab());
       await g(`(${Y}.SEM.onTime = 30, true)`);
       t.check("at 20 (never more on the chart) the menaheles' ✋ offers her graduation", (await g(`${Y}.count().n`)) === 20 && /graduation/i.test(await lab()));
+      // (taken out of the room while she walks up to her — an arrest, the title: the office isn't shut for good)
+      const inn = async () => { await g(`(ctx.interiors.semMain.enter({ exit: () => {} }), true)`); await inRoom("semMain", "the sem again"); await t.frames(10); };
+      await use("semOffice"); await pickOpt(/My graduation/); await t.until(`__lulu3d.${Y}.X.busy`, "on her way", 8000); await leave(); await inn();
+      t.check("taken out of the room on the way to her: she can still graduate", !(await g(`${Y}.G.grad || ${Y}.X.busy`)) && /graduation/i.test(await lab()));
       await use("semOffice"); await pickOpt(/My graduation/);
       for (let i = 0; i < 400 && !(await g(`${Y}.G.grad > 0 && !${Y}.X.busy`)); i++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3); }
       await closeAll();
       t.check("graduated, once: the reference is hers (careers reads it)", await g(`${Y}.G.grad > 0 && ctx.purpose.reference() === true`) && !/graduation/i.test(await lab()));
       t.check("…Ima was there", await g(`!!${R}.byId.imaGrad`));
       t.check("…and not a coin moved", await coins() === c0);
+      await leave(); await g(`(${Y}.G.hood = 0, true)`); await inn(); t.check("graduated and never got the hoodie: it's there the next time", await g(`${Y}.G.hood === 1 && ctx.clothes.owned.includes("sem_hoodie")`));
       await leave();
       await g(`(ctx.purpose.debug.SWITCH.s3e = false, true)`);
       t.check("3e's switch off: no reference", !(await g(`ctx.purpose.reference()`)));

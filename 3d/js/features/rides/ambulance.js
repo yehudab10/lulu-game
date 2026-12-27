@@ -264,7 +264,7 @@ function collideER() {
     for (let k = -5; k <= 5; k += 2) { const q = pt(RUN.erS + k, RUN.side * 13.4); imp = Math.max(imp, car.collideStatic(q.x, q.z, 1.0)); }
     for (const k of [-3.4, 3.4]) { const q = pt(RUN.erS + k, RUN.side * 9.2); imp = Math.max(imp, car.collideStatic(q.x, q.z, 0.25)); }
     if (imp > 10) { emit("crash", { impact: imp, kind: "rides_er" }); damage(imp / 20, "St. Shloimy's has a DOOR, Lulu", "rides_er"); }
-    else if (imp > 2.5) { A.sfxBump(); rumble(0.5, 0.4, 150, true); }
+    else if (imp > 2.5) { A.sfxBump((imp - 2) / 8); rumble(0.5, 0.4, 150, true); }
 }
 
 // a bump with someone in the back

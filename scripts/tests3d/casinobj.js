@@ -61,6 +61,12 @@ module.exports = {
     if (!await settled()) return;
     c1 = await coins();
     t.check(`doubled 21 beats a dealer bust: +40 back (${c0} → ${c1})`, c1 === c0 + 20, String(c1));
+    // (ci/bugs-touch) the app put away in the middle of a hand: the pause menu lay over the table, and ▶ Resume found the table gone, the hand played out without her
+    c0 = c1; await g(`(${D}.bj.BJT.force = [10, 6, 9, 10, 10], ${D}.bj.deal())`); await t.until(`${"__lulu3d.ctx.casino.debug"}.bj.BJT.cur.phase === "play"`, "her turn", 20000);
+    await t.L(`(Object.defineProperty(document, "hidden", { configurable: true, get: () => true }), document.dispatchEvent(new Event("visibilitychange")), true)`); await t.frames(4);
+    t.check("the app is put away mid-hand: paused", await g(`ctx.paused`) && await t.L(`!!document.querySelector("#screenCard .pause-menu")`)); await t.L(`(delete document.hidden, document.getElementById("resume").click(), true)`); await t.frames(20);
+    t.check("…and back: the table and her hand are still there", await t.L(`!!document.querySelector("#screenCard .cz-bj") && !document.getElementById("screen").classList.contains("hidden")`) && await g(`${D}.bj.BJT.cur && ${D}.bj.BJT.cur.phase === "play"`));
+    await g(`${D}.bj.act("stand")`); if (!await settled()) return; c1 = await coins(); t.check("…she plays it out", c1 === c0 + 10, `${c0} → ${c1}`); c0 = c1;
     // ③ blackjack (A + K) vs the dealer's 9 + 7: 3 : 2 → 25 back for 10
     c0 = c1;
     await g(`(${D}.bj.BJT.force = [1, 9, 13, 7], ${D}.bj.deal())`);

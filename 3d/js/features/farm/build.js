@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { packSheet } from "../../core/packtex.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 import { Geo } from "./geo.js";
 import { Patches } from "../town/spill.js";
 import { COL, LOT, BARN, SILO, MILL, STAND, SIGN, POND, FEED, YARDS, PLOTS, SCARECROW, CLIMB, STALLS, FOOT, PLOTS_SIGN, NEIGH } from "./data.js";
@@ -143,7 +144,7 @@ function yard(G, S, Y) {
     G.rbox(ex, 0, ez, ang, 0.1, 1.2, 0.1, COL.woodLight);
 }
 function tree(G, S, x, z, k = 1, kind = "oak") {
-    const r = G.rnd;
+    const r = G.rnd, c0 = G.col.length;
     if (kind === "pine") {
         G.prim("cyl", x, 0, z, 0, 0.22 * k, 1.5 * k, 0.22 * k, "#6b4a2f");
         for (let i = 0; i < 3; i++) G.prim("cone", x, (1.0 + i * 1.7) * k, z, r() * 6, (2.2 - i * 0.55) * k, 2.9 * k, (2.2 - i * 0.55) * k, i % 2 ? "#2f6b3a" : "#3a7a44", 0.1);
@@ -158,6 +159,7 @@ function tree(G, S, x, z, k = 1, kind = "oak") {
         for (let i = 0; i < n; i++) { const a = r() * 6.28, d = i ? 1.1 * k : 0; G.prim("ico1", x + Math.cos(a) * d, (3.6 + (i ? r() * 0.9 : 0.5)) * k, z + Math.sin(a) * d, r() * 6, (2.1 - i * 0.25) * k, (1.7 - i * 0.2) * k, (2.1 - i * 0.25) * k, cc[i % cc.length], 0.1); }
         if (apple) for (let i = 0; i < 6; i++) { const a = r() * 6.28, e = r() * 1.2 - 0.3, rr = 1.95 * k * Math.cos(e * 0.6); G.prim("ico0", x + Math.cos(a) * rr, (3.9 + e) * k, z + Math.sin(a) * rr, 0, 0.17, 0.17, 0.17, COL.apple); }
     }
+    for (let i = c0; i < G.col.length; i += 3) G.col[i] += LEAF_FLAG;          // (cut away between the lens and her, like every tree of the towns: core/seethrough.js)
     S.solid.push([x, z, 0.45 * k, "tree"]);
 }
 function haybale(G, x, y, z, rot = 0, round = false) {
@@ -416,7 +418,7 @@ function stand(G, T, GL, S) {
 }
 
 function bigSign(G, T, S) {
-    const { x, z, w, h, y } = SIGN;
+    const { x, z, w, h, y } = SIGN, c0 = G.col.length;
     // a V of two boards, one toward each direction of traffic
     for (const sgn of [-1, 1]) {
         const rot = sgn * 0.62, c = Math.cos(rot), s = Math.sin(rot), ox = x + sgn * (w / 2) * c * 0.98, oz = z - Math.abs((w / 2) * s) * 0.9;
@@ -430,6 +432,7 @@ function bigSign(G, T, S) {
         for (const u of [-w / 2 + 0.6, w / 2 - 0.6]) { const a = P(u, 0, -0.2), b = P(u, 0, -2.0); G.stick(a[0], y - 0.4, a[2], b[0], 0.05, b[2], 0.12, COL.post); }
         for (const u of [-w / 2 + 0.6, w / 2 - 0.6]) { const p = P(u, 0, -0.12); G.box(p[0] - 0.16, p[0] + 0.16, 0, y + h / 2 + 0.35, p[2] - 0.16, p[2] + 0.16, COL.post); S.solid.push([p[0], p[2], 0.35, "prop"]); }
     }
+    for (let i = c0; i < G.col.length; i += 3) G.col[i] += LEAF_FLAG;          // (…and the big board with its back and posts: standing behind it there was only the board)
     // a wagon wheel + flower barrels at its foot
     for (const [bx, bz] of [[x - 3.2, z + 1.6], [x + 3.2, z + 1.6], [x, z + 2.4]]) {
         G.prim("cyl12", bx, 0, bz, 0, 0.5, 0.6, 0.5, COL.wood, 0.08); G.prim("cyl12", bx, 0.2, bz, 0, 0.53, 0.06, 0.53, COL.metal);
@@ -656,10 +659,10 @@ export function buildFarm() {
     const group = new THREE.Group(); group.name = "KugelAcres";
     const mesh = (name, geo, mat, cast = false) => { const m = new THREE.Mesh(geo.geometry(), mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; group.add(m); return m; };
     const flat = o => Object.assign(new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, flatShading: true, roughness: 0.94 }, o)), { name: o.name });
-    mesh("FarmStatic", G, flat({ name: "FarmStatic" }), true);
+    mesh("FarmStatic", G, seeThrough(flat({ name: "FarmStatic" })), true);
     mesh("FarmInside", I, Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), { name: "FarmInside" })).receiveShadow = false;
     mesh("FarmRoof", R, flat({ name: "FarmRoof", side: THREE.DoubleSide, roughness: 0.8 }), true);
-    packSheet(mesh("FarmSigns", T, Object.assign(new THREE.MeshStandardMaterial({ map: atlas(), roughness: 0.85 }), { name: "FarmSigns" })).material, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
+    packSheet(mesh("FarmSigns", T, Object.assign(seeThrough(new THREE.MeshStandardMaterial({ map: atlas(), roughness: 0.85 }), { all: true }), { name: "FarmSigns" })).material, ctx.renderer);      // (a quarter of the memory: core/packtex.js)
     mesh("FarmWater", pondWater(), flat({ name: "FarmWater", roughness: 0.3, metalness: 0, transparent: true, opacity: 0.9 }));
     mesh("FarmGlow", GL, Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, emissive: "#ffcf7a", emissiveIntensity: 0.15, roughness: 0.6 }), { name: "FarmGlow" }));
     const sh = mesh("FarmShafts", SH, Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }), { name: "FarmShafts" }));

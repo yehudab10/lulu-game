@@ -136,6 +136,19 @@ module.exports = {
     t.check("the service is up", await g(`!!ctx.unstuck && typeof ctx.unstuck.now === "function"`));
     await W.reset(t);
 
+    // 0 · a barn (one circle, wider than the 8 m the car used to look round itself): she can't drive into its wall
+    {
+      const B = await g(`(() => { const r = ctx.world.road, s = ctx.car.s + 60, p = r.point(s, 34, {}), ch = ctx.world.activeChunks().find(c => s >= c.s0 && s < c.s0 + 200); if (!ch) return null;
+        const c = ch.addCollider({ x: p.x, z: p.z, r: 9.75, kind: "tree" }); window.__barn = c; const q = r.point(s, 14, {}), h = Math.atan2(p.x - q.x, p.z - q.z); return { x: q.x, z: q.z, h, back: { x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h } }; })()`);
+      if (t.check("a barn by the highway", !!B)) {
+        await g(`(ctx.G.hearts = 99, ctx.G.maxHearts = 99, true)`); await putCar(B.x, B.z, B.h); await t.hold(7, 1);
+        let min = 99; for (let i = 0; i < 25; i++) { await t.frames(4); min = Math.min(min, await g(`Math.hypot(ctx.car.pos.x - window.__barn.x, ctx.car.pos.z - window.__barn.z)`)); }
+        await t.hold(7, 0);
+        t.check(`gas into a barn: she stops at its wall (nearest ${min.toFixed(2)} m of its middle, its circle is 9.75)`, min >= 9.6 && min < 14, String(min));
+        await g(`(window.__barn.off = true, ctx.G.hearts = 3, ctx.G.maxHearts = 3, true)`); await t.frames(60); await putCar(B.back.x, B.back.z, B.back.h); await t.frames(5); await W.reset(t);
+      }
+    }
+
     // 1 · the car into something solid by the road
     let sol = await solidNear(1);
     if (t.check("a solid thing by the highway", !!sol, JSON.stringify(sol))) {
@@ -166,6 +179,9 @@ module.exports = {
     await g(`(ctx.car.pos.x = NaN, true)`);
     if (await autoFired(n0, "nan", "highway: a NaN car")) await carOK("highway: after NaN", null);
     // …and a traffic car that lost its place: it goes, it never hits her (it stayed for good, and on foot it threw her off the map)
+    // (…and her speed: the car was put right, the picture stayed black — the lens's angle had caught it)
+    await g(`(ctx.car.vx = NaN, true)`); await t.frames(120);
+    t.check("highway: a NaN speed leaves the lens and her car's body well", await g(`Number.isFinite(ctx.camera.fov) && Number.isFinite(ctx.camera.position.x) && Number.isFinite(ctx.car.pos.x + ctx.car.vx) && (() => { let ok = true; ctx.car.obj.updateMatrixWorld(true); ctx.car.obj.traverse(o => { if (!Number.isFinite(o.matrixWorld.elements[0] + o.matrixWorld.elements[13])) ok = false; }); return ok; })()`), await g(`JSON.stringify([ctx.camera.fov, ctx.camera.position.x, ctx.car.vx])`));
     const lost = await g(`(() => { const T = ctx.traffic, c = T.add("sedan", ctx.car.s + 60, 5.25, 1, 15); if (!c) return null; c.keep = true; window.__lost = c; c.s = NaN; return true; })()`);
     await t.frames(6);
     t.check("highway: a traffic car without a place is taken away", lost === null || await g(`!ctx.traffic.cars.includes(window.__lost) && Number.isFinite(ctx.car.pos.x)`));
@@ -252,6 +268,7 @@ module.exports = {
       await t.frames(wait);
       t.check(`${st}: hung for 12 s → the pause hatch opens`, await g(`ctx.unstuck.debug.hatch`));
       if (via === "hatch") t.check(`${st}: …and a touch ❚❚ shows (the HUD is hidden)`, await g(`ctx.unstuck.debug.button`));
+      if (via === "hatch") { const off = JSON.parse(await t.L(`(() => { const b = document.getElementById("unstuckPause"), r = document.createRange(); r.selectNodeContents(b); const q = r.getBoundingClientRect(), o = b.getBoundingClientRect(); return JSON.stringify([q.x + q.width / 2 - o.x - o.width / 2, q.y + q.height / 2 - o.y - o.height / 2].map(Math.round)); })()`)); t.check(`${st}: …its bars in the middle of the button`, Math.abs(off[0]) < 5 && Math.abs(off[1]) < 5, off); }
       await ready();
       if (await press(`a hung scene (${st}, via ${via})`, { via })) {
         await t.until(`__lulu3d.state === "playing"`, `${st}: back on the road`, 6000);
@@ -367,7 +384,7 @@ module.exports = {
       await W.reset(t);
       // a block's middle (a house) — in world coords
       const block = await g(`(() => { const pl = ctx.town.plan, n = pl.OCCLUDERS.length; let best = null, bd = 1e9; const me = ctx.town.debug.local(ctx.car.pos.x, ctx.car.pos.z);
-        for (const r of pl.OCCLUDERS) { const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, d = Math.hypot(cx - me.x, cz - me.z); if (d < bd && r.x1 - r.x0 > 8 && r.z1 - r.z0 > 8) { const w = ctx.town.debug.world(cx, cz); if (ctx.unstuck.debug.onLot(w.x, w.z)) continue; bd = d; best = { cx, cz }; } }     // (not her own lot / a car lot: open ground)
+        for (const r of pl.OCCLUDERS) { const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, d = Math.hypot(cx - me.x, cz - me.z); if (d < bd && r.x1 - r.x0 > 8 && r.z1 - r.z0 > 8) { const w = ctx.town.debug.world(cx, cz); if (ctx.unstuck.debug.onLot(w.x, w.z) || ctx.town.yardAt(w.x, w.z)) continue; bd = d; best = { cx, cz }; } }     // (not her own lot / a car lot / the yard behind one: open ground, no house to be in)
         return best ? Object.assign(ctx.town.debug.world(best.cx, best.cz), { n }) : null; })()`);
       // 13 · the car inside a house → the nearest street, in her lane
       if (t.check(`${id}: a block to test`, !!block)) {

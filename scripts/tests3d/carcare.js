@@ -138,6 +138,7 @@ module.exports = {
       t.check("one dent fixed for 25", (await cond()).dents === 2 && await coins() === before - 25);
       const open = await press("diy");
       t.check("🪠 DIY: 10 coins, the card closes, the game starts", !open && await g(`${D}.D.on`) && await coins() === before - 35);
+      t.check("…and the buttons that do nothing now are out of the panel's way", await t.L(`["stickBase", "tRoll", "tJump", "tx_foot_hand"].every(i => { const e = document.getElementById(i); return !e || getComputedStyle(e).visibility === "hidden"; })`));
       for (let i = 0; i < 12 && await g(`${D}.D.on`); i++) {
         await g(`(() => { const D = ${D}.D; D.x = (D.zone[0] + D.zone[1]) / 2; D.dir = 0; ${D}.diyTap(); return true; })()`);
         await t.frames(3);
@@ -227,6 +228,11 @@ module.exports = {
       const r = await g(`${D}.carAt(${D}.frontsHere().find(f => f.st.named === "MIDWOOD MINIVAN WASH"))`);
       await act(f.id);
       t.check("her car's far off: no card, they tell her to bring it", r && !r.key && !await card(), JSON.stringify(r));
+      // (the body shop, the tires and the mufflers all said "I make the foam")
+      const heard = await g(`(async () => { const F = ctx.foot, was = F.say, B = {}; let now = ""; F.say = (o, x) => { (B[now] = B[now] || []).push(x); };
+        try { for (const f of ${D}.S.claims) { now = f.st.named; for (let i = 0; i < 14; i++) ${D}.act(f); } } finally { F.say = was; } return B; })()`);
+      const wrong = Object.keys(heard).filter(n => !/WASH/.test(n) && heard[n].some(x => /foam|We wash/.test(x)));
+      t.check("without a car every keeper talks about their own trade", (heard["TIRE-D OF IT TIRES"] || []).length === 14 && !wrong.length, wrong.join(", ") || JSON.stringify(heard["TIRE-D OF IT TIRES"]).slice(0, 160));
     });
 
     // ════ Ima's text at the door ════

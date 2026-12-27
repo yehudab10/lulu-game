@@ -235,7 +235,7 @@ const WHY = {
     limit: () => "Two terms in a row. The town charter says sit one out. Run again after that.",
     full: () => "The ballot's full. Six names. Try next term.",
     sigs: () => `${C().sigs.length} of ${sigsNeed()} signatures. Keep knocking.`,
-    poor: () => `That's ${V.FILE.fee.toLocaleString()} 💰. You don't have it yet.`,
+    poor: () => `That's ${V.FILE.fee.toLocaleString("en-US")} 💰. You don't have it yet.`,
 };
 /** The filing's facts for vote.js › canFile. */
 function fileFacts(town, p = pos()) {
@@ -280,7 +280,7 @@ async function takePetition(rt, nm, o, town, p) {
     if (pre) { await rt.say(nm, WHY[pre](p), o); log("refused", { why: pre }); return true; }
     const left = p.fileEnd - p.day;
     const by = left <= 0 ? "today" : `by ${dayName(p, p.fileEnd)}`;
-    const i = await rt.choose(nm, `Mayor of ${townName(town)}? Form C-1. In triplicate. Bring me ${sigsNeed()} signatures from ${townName(town)}'s households ${by}. Then the fee, ${V.FILE.fee.toLocaleString()}. And a slogan.`, ["📋 Take the petition", "Not now"], o);
+    const i = await rt.choose(nm, `Mayor of ${townName(town)}? Form C-1. In triplicate. Bring me ${sigsNeed()} signatures from ${townName(town)}'s households ${by}. Then the fee, ${V.FILE.fee.toLocaleString("en-US")}. And a slogan.`, ["📋 Take the petition", "Not now"], o);
     if (i !== 0) return true;
     const why0 = ROLES.candidate && hire("candidate") ? "" : "max";
     if (why0) { await rt.say(nm, "You've got three jobs already. Quit one first. Then come run the town.", o); return true; }
@@ -300,7 +300,7 @@ async function startRound(rt, nm, o) {
 async function petitionDesk(rt, nm, o, town, p) {
     const c = C(), n = c.sigs.length, need = sigsNeed();
     const opts = [], acts = [];
-    if (n >= need) { opts.push(`🗳️ File the form · ${V.FILE.fee.toLocaleString()} 💰`); acts.push("file"); }
+    if (n >= need) { opts.push(`🗳️ File the form · ${V.FILE.fee.toLocaleString("en-US")} 💰`); acts.push("file"); }
     if (!S().shift) { opts.push("▶️ Knock on more doors"); acts.push("round"); }
     opts.push("Not now"); acts.push("no");
     const i = await rt.choose(nm, n >= need ? `${n} signatures. Let me see… ${n} real ones. Mostly. File it?` : `${n} of ${need}. Keep knocking. Filing closes ${p.fileEnd === p.day ? "tonight" : dayName(p, p.fileEnd)}.`, opts, o);

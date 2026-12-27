@@ -32,7 +32,7 @@ export function choices(from) {
 export const ASK = { busy: false, last: "" };
 /** "Where to?" → she's off, or she's looking for the tenth. From a place without a stop of its own: ask(who's talking). */
 export async function ask(who = DRIVER.name) {
-    const from = ctx.abroad.at; if (ASK.busy || !from || R.cur) return "";
+    const from = ctx.abroad.at; if (ASK.busy || !from || ctx.sherut.riding) return "";
     ASK.busy = true;
     try {
         // (Shabbos, Yom Tov: no driver, no fare, no tenth passenger; the day passes and she's where she wanted to be)

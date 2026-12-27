@@ -57,7 +57,8 @@ function comboOf(a, b) {
 }
 
 // ── me ────────────────────────────────────────────────────────────────────
-const ME = { i: -1, t: 0, dur: 0, seq: 0, at: -1e9, local: false, bubble: null, combos: new Map(), greet: new Map(), greetT: 0, waveT: 0 };
+const ME = { i: -1, t: 0, dur: 0, seq: Math.floor(Math.random() * 100),          // (never from 0: after a reload the first gesture had the number friends had heard already, and they saw nothing)
+    at: -1e9, local: false, bubble: null, combos: new Map(), greet: new Map(), greetT: 0, waveT: 0 };
 const party = () => !!N.want;
 const onFootNow = () => ctx.state === "footRun" && !!ctx.foot && ctx.foot.active && ctx.foot.phase === "walk" && !!ctx.foot.person;
 /** Online in the world (EVERYONE) with other players around, no party: strangers see her gestures too (one emote system). */
@@ -66,11 +67,14 @@ const carNow = () => ctx.state === "playing" && !!ctx.G && (party() ? ctx.G.mode
 /** Inside a room shared with friends (features/together: friends there see her gesture). */
 const roomNow = () => party() && ctx.state === "interior" && !!(ctx.together && ctx.together.inRoom && ctx.together.inRoom());
 /** Can I emote right now? (on foot — solo or a party — or in the car with friends) */
+/** She stands on the moon (space/moon/shared.js puts `wave` there with her first flight to it: () → may she now, (i) → she does). */
+const moonWave = () => { const m = ctx.space && ctx.space.moon; return !!(m && m.on && m.wave && m.wave()); };
 function allowed() {
     if (!ctx.enabled("party")) return false;        // (this module can load with the feature off: then multiplayer keeps its wheel)
     if (ctx.paused || ctx.dialogOpen || H.screenOpen()) return false;
     if (ctx.phone && ctx.phone.isOpen) return false;
     if (roomNow()) return true;                     // (a room is drawn as its own view — that's fine)
+    if (moonWave()) return true;                    // (on the moon: a view of its own, and there's somebody to wave to)
     if (ctx.view) return false;
     return onFootNow() || carNow();
 }
@@ -83,6 +87,7 @@ export function play(i, opts = {}) {
     const w = performance.now();
     if (!opts.force && w - ME.at < 900) return false;            // no spamming
     ME.at = w;
+    if (!opts.force && moonWave()) return ctx.space.moon.wave(i);
     ME.i = i; ME.t = 0; ME.dur = E.dur || DUR; ME.local = !!opts.local;
     if (!ME.local) ME.seq = (ME.seq + 1) % 100;
     // the phrase over her head (on foot: foot's own bubble) or over my car

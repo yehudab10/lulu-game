@@ -361,6 +361,9 @@ module.exports = {
         await t.page.setViewportSize({ width: w, height: h });
         await standAt(box); await t.frames(30);
         await labelIs("✋ HOLD — flip the big switch", `phone ${nm}: the tamper ✋ at the box`);
+        // (urgent only right at it: from metres off it took the ✋ from the person, the stairs, the shop door she stood at)
+        const pr = await g(`(() => { const N = ${D}.TM.nearW, F = ctx.foot.debug.F, x = F.pos.x, z = F.pos.z, o = []; for (const d of [0.5, 2]) { F.pos.x = N.x + d; F.pos.z = N.z; o.push(${D}.SPOT.first); } F.pos.x = x; F.pos.z = z; return o.join(); })()`);
+        t.check(`phone ${nm}: its ✋ comes first right at the box, not two metres off`, pr === "true,false", pr);
         // (framed from behind her, the way her camera sits — the HUD and the ✋ prompt are the real ones)
         const camAt = `(() => { const s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(box)}); const dx = s.stand.x - s.x, dz = s.stand.z - s.z, d = Math.hypot(dx, dz) || 1; window.__tpAt = [s.stand.x + dx / d * 4.2 - dz / d * 1.0, 2.7, s.stand.z + dz / d * 4.2 + dx / d * 1.0, s.x, 1.3, s.z]; return true; })()`;
         await g(camAt); await t.frames(8); await t.shot("tamper-phone-" + nm);

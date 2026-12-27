@@ -21,6 +21,7 @@
 //    corner.js her turn in the bagel · live.js her face on a screen · steps.js the red steps' seats · corners.js the pretzel cart + the cowboy · lines.js what they say)
 //  Events: timessq:ticket { amount, late } · timessq:built { root } · timessq:gone · timessq:show { id, ad } · timessq:midnight { year }
 // ─────────────────────────────────────────────────────────────────────────
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { NL } from "../../core/nightlight.js";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
@@ -71,7 +72,7 @@ function dress(force = false) {
 /** The news band: what really happened (the Shmooze's front page, the market), then the square's own lines. */
 function news() {
     const out = [];
-    if (shut()) return "GOOD SHABBOS   •   ";
+    if (shut()) return restWord("GOOD SHABBOS   •   ");
     try { const f = ctx.scandal && ctx.scandal.front && ctx.scandal.front(); if (f && f.head) out.push(String(f.head).toUpperCase()); } catch (e) { /* no paper today */ }
     for (const l of src("news") || []) out.push(l);
     try { const b = ctx.wallst && ctx.wallst.board ? ctx.wallst.board() : null; for (const r of (b && b.live && b.rows || []).slice(0, 5)) out.push(`${r.sym} ${r.price.toFixed(2)} ${r.chg >= 0 ? "▲" : "▼"}${Math.abs(r.chg).toFixed(1)}%`); } catch (e) { /* closed */ }

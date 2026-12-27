@@ -55,6 +55,31 @@ function doing(uid) {
     return pr.label;
 }
 
+/** Where no road leads from here: another country (a plane), Coney or Manhattan (the Q; at the wheel the tunnel) → what she has to get to
+ *  FIRST { x, z, d, label } | null: the road does it. to / here: a town, "" = the highway. (From Coney and Manhattan no place and no friend had
+ *  a direction at all; a friend in Coney "head out of town"; a place in Israel, asked for at home, "leave Midwood" and then nothing.) */
+const IL = t => t === "jerusalem" || t === "telaviv" || t === "deadsea", QTOWN = { coney: "midwood:coneyQ", manhattan: "midwood:manhattanQ" };
+function over(to, here) {
+    if (to && to === here) return null;
+    if (IL(here)) return { id: here === "deadsea" ? "deadsea:bus" : `sherut:${here}`, say: IL(to) ? `a sherut to ${townName(to)}` : "the sherut to the airport" };
+    if (ctx.region && ctx.region.abroad) return null;
+    const wheel = ctx.state === "playing";
+    if (QTOWN[here]) return here === "manhattan" && wheel ? { tunnel: true, say: "the tunnel out" } : { id: `${here}:q`, say: "the Q home" };
+    if (IL(to)) return { id: "hw:jfk", say: "a plane from JFK" };
+    if (QTOWN[to]) return to === "manhattan" && wheel ? { id: "hw:manhattan", say: "the tunnel" } : { id: QTOWN[to], say: "the Q" };
+    return null;
+}
+export function wayOver(to, here) {
+    const v = over(to, here), P = ctx.pins, me = myPos();
+    if (!v || !P || !P.get) return null;
+    let t = null;
+    if (v.tunnel) {
+        const M = ctx.manhattan, G = M && M.grid && M.grid.tunnels;
+        if (G && M.toWorld) t = [M.toWorld(G.a.c, G.a.portal), M.toWorld(G.b.portal, G.b.c)].map(w => ({ x: w.x, z: w.z, d: Math.hypot(w.x - me.x, w.z - me.z), label: "" })).sort((a, b) => a.d - b.d)[0];
+    } else { const q = P.get(v.id); if (q && !over(q.town || "", here)) t = P.target(q.id); }
+    return t ? { x: t.x, z: t.z, d: t.d, label: `${v.say} first${t.label ? ": " + t.label : ""}` } : null;
+}
+
 /** Where friend uid is, from here. */
 export function locate(uid) {
     if (!ctx.party || !ctx.party.active || !ctx.car) return null;
@@ -90,6 +115,8 @@ export function locate(uid) {
     }
     // another zone: the way there
     const where = pz ? `in ${townName(pz)}` : "on the highway";
+    const by = wayOver(pz, Z);
+    if (by) return done("exit", by.x, by.z, `${where} · ${by.label}`);
     if (!Z) {
         // I'm on the highway, they're in a town: their exit
         const road = ctx.world && ctx.world.road, ex = +x.ex || 0;

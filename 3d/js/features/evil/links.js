@@ -22,7 +22,7 @@ on("boot", () => {
         if (ctx.phone && ctx.phone.add) ctx.phone.add({ kind: "owned", id: "evil", order: 59, head: "My terrible ideas", headIcon: "😈", visible: () => live() && running().length > 0,
             row: () => { const L = running(), w = L.find(id => S.runs[id].visit != null || S.runs[id].asks); return { icon: L.length === 1 ? SCHEMES[L[0]].emoji : "😈", color: "#4A148C", title: L.length === 1 ? SCHEMES[L[0]].name : `${L.length} terrible ideas`, sub: word(w || L[0]), badge: w ? 1 : 0 }; },
             render(el) {
-                el.innerHTML = running().map(id => { const r = S.runs[id], X = SCHEMES[id]; return `<div class="ph-note"><b>${X.emoji} ${esc(X.name)}</b><div>${esc(word(id))}.</div><div>${r.till > 0 ? `${fmt(r.till)} coins in the till` : "The till is empty"}</div><button class="ph-btn" data-ev="${id}">Put it on my Map</button></div>`; }).join("");
+                el.innerHTML = running().map(id => { const r = S.runs[id], X = SCHEMES[id]; return `<div class="ph-note"><b>${X.emoji} ${esc(X.name)}</b><div>${esc(word(id))}.</div><div>${r.till > 0 ? `${fmt(r.till)} coin${r.till === 1 ? "" : "s"} in the till` : "The till is empty"}</div><button class="ph-btn" data-ev="${id}">Put it on my Map</button></div>`; }).join("");
                 el.onclick = e => { const b = e.target.closest && e.target.closest("[data-ev]"); if (b) try { ctx.pins.ping("midwood:evil_" + b.dataset.ev, { from: "phone" }); } catch (x) { /* no map */ } };
             } });
     } catch (e) { console.warn("[evil] phone", e); }

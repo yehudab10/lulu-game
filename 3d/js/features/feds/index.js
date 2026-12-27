@@ -22,6 +22,8 @@ import { boardSvg, render } from "./board.js";
 ctx.feds = {
     get on() { return live(); },
     get state() { return stateNow(); },
+    /** The two officers walking up to her window at the state line: [{ x, z, h }] (law › partyOut shows them to a friend in her group). */
+    get officers() { const s = handDebug.H && handDebug.H.scene; return s ? [s.a, s.b].filter(Boolean).map(q => ({ x: q.obj.position.x, z: q.obj.position.z, h: q.obj.rotation.y })) : []; },
     get file() { return JSON.parse(JSON.stringify(S)); },
     /** Another feature saw her do something that crossed a line: fact("load", "A truck of pickles", 2). → bool */
     fact: (k, what, w = 1, o = {}) => live() && !!fact(k, what, w, o),

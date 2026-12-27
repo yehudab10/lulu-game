@@ -9,6 +9,7 @@
 //   z  9 └───────────────────────────────── gate ──────────────────────┘
 //
 // No Spot_door: there is no walking out. The room is LOCKED (def.locked, interiors/engine.js) until she's released.
+import { restWord } from "../seasons/restword.js";
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
@@ -128,6 +129,7 @@ function build(rt) {
     for (const [x, z] of tables) {
         box("#b0bec5", x - 1.3, x + 1.3, 0.72, 0.78, z - 0.45, z + 0.45); cyl("#78909c", x, z, 0.08, 0, 0.72, 8);
         box("#90a4ae", x - 1.3, x + 1.3, 0.42, 0.47, z - 0.95, z - 0.7); box("#90a4ae", x - 1.3, x + 1.3, 0.42, 0.47, z + 0.7, z + 0.95);
+        for (const s of [-1, 1]) for (const k of [-1, 1]) box("#78909c", x + s * 1.1 - 0.03, x + s * 1.1 + 0.03, 0, 0.42, z + k * 0.825 - 0.08, z + k * 0.825 + 0.08);      // (the benches' legs)
         col("t" + x, x - 1.35, x + 1.35, z - 0.5, z + 0.5);
     }
     // the commissary window (east wall)
@@ -158,25 +160,28 @@ function build(rt) {
     box("#37474f", -9.4, -8.9, 0.8, 0.98, 1.8, 2.2); box("#eceff1", -9.3, -9.0, 0.98, 1.12, 2.05, 2.1);                     // the typewriter + its page
     box("#fff59d", -9.9, -9.6, 0.8, 0.95, 1.7, 1.95);                                                                       // a stack of briefs
     into = shell;
-    sign("LAW LIBRARY", 1.8, 0.38, -9.1, 1.6, -0.9, 0, "#3e2723", "#FFE082");
+    // (the wall signs stand on two short posts on top of their own low wall: they hung in the air over the way in)
+    const onWall = (text, w, h, x, y, z, ry, bg, fg) => { sign(text, w, h, x, y, z, ry, bg, fg); const b = ry ? 0.04 : -0.04; for (const s of [-1, 1]) box("#455a64", x + s * (w / 2 - 0.15) - 0.03, x + s * (w / 2 - 0.15) + 0.03, 1.1, y + h / 2 - 0.03, z + b - 0.025, z + b + 0.025); };
+    onWall("LAW LIBRARY", 1.8, 0.38, -10.2, 1.6, -0.94, 0, "#3e2723", "#FFE082");
     // the VISITING ROOM: two tables, plastic chairs, the phone on the partition
     into = furn;
     for (const [x, z] of [[-3.6, 1.2], [-0.6, 2.6]]) {
         box("#eceff1", x - 0.6, x + 0.6, 0.72, 0.76, z - 0.45, z + 0.45); cyl("#90a4ae", x, z, 0.05, 0, 0.72, 6);
         box("#ff8a65", x - 0.25, x + 0.25, 0.42, 0.46, z - 1.0, z - 0.6); box("#ff8a65", x - 0.25, x + 0.25, 0.42, 0.46, z + 0.6, z + 1.0);
+        for (const s of [-1, 1]) cyl("#90a4ae", x, z + s * 0.8, 0.04, 0, 0.42, 6);      // (the chairs' feet)
         col("vt" + x, x - 0.65, x + 0.65, z - 0.5, z + 0.5);
     }
     box("#263238", -4.9, -4.5, 1.1, 1.6, 4.4, 4.5); box("#000000", -4.8, -4.6, 1.3, 1.5, 4.36, 4.4);                       // the phone
     into = shell;
-    sign("VISITING", 1.5, 0.34, -1.2, 1.55, -0.9, 0, "#5c6f86", "#ffffff");
+    onWall("VISITING", 1.5, 0.34, -3.4, 1.55, -0.94, 0, "#5c6f86", "#ffffff");
     // the LAUNDRY (the work detail): washers, a press, a cart of towels
     into = furn;
     for (let i = 0; i < 3; i++) { const x = X0 + 0.4 + i * 1.3; box("#eceff1", x, x + 1.15, 0, 1.25, Z1 - 1.25, Z1 - 0.05); cyl("#37474f", x + 0.58, Z1 - 1.27, 0.32, 0.4, 0.42, 14).rotation.x = Math.PI / 2; }
     col("wash", X0, X0 + 4.4, Z1 - 1.3, Z1);
     box("#b0bec5", -8.4, -7.0, 0, 0.95, 6.4, 7.4); box("#78909c", -8.45, -6.95, 0.95, 1.05, 6.35, 7.45); col("press", -8.5, -6.9, 6.3, 7.5);
-    box("#90caf9", -10.6, -9.6, 0.3, 0.95, 5.3, 6.0); box("#ffffff", -10.55, -9.65, 0.95, 1.15, 5.35, 5.95); col("cart", -10.7, -9.5, 5.2, 6.1);
+    box("#90caf9", -10.6, -9.6, 0.3, 0.95, 5.3, 6.0); box("#ffffff", -10.55, -9.65, 0.95, 1.15, 5.35, 5.95); for (const x of [-10.5, -9.7]) for (const z of [5.4, 5.9]) box("#455a64", x - 0.03, x + 0.03, 0, 0.3, z - 0.03, z + 0.03); col("cart", -10.7, -9.5, 5.2, 6.1);
     into = shell;
-    sign("LAUNDRY · WORK DETAIL", 2.2, 0.36, -9.2, 1.55, 4.66, Math.PI, "#5c6f86", "#ffffff");
+    onWall("LAUNDRY · WORK DETAIL", 2.2, 0.36, -9.6, 1.55, 4.58, Math.PI, "#5c6f86", "#ffffff");
     // the GATE: the search arch, the CO's stand
     into = furn;
     box(steel, -2.0, -1.85, 0, 2.3, 6.0, 6.3); box(steel, -0.15, 0.0, 0, 2.3, 6.0, 6.3); box(steel, -2.0, 0.0, 2.2, 2.35, 6.0, 6.3);
@@ -188,7 +193,7 @@ function build(rt) {
     // ── THE YARD: chain-link (posts + a painted mesh), razor coil, the tower ──
     const fenceMat = M("#ffffff", { map: (() => { const t = canvasPlane(rt.set, 1, 1, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = "#90a4ae"; g.lineWidth = w * 0.06; for (let i = -4; i < 8; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4 + h, h); g.moveTo(i * w / 4 + h, 0); g.lineTo(i * w / 4, h); g.stroke(); } }, { px: 64 }); t.mesh.visible = false; const m = t.mesh.material.map; m.wrapS = m.wrapT = THREE.RepeatWrapping; return m; })(), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
     const fence = (x0, x1, z0, z1) => {
-        const len = Math.hypot(x1 - x0, z1 - z0), mat = fenceMat.clone(); rt.own(mat); mat.map = fenceMat.map.clone(); mat.map.needsUpdate = true; mat.map.repeat.set(len / 0.6, 2.6 / 0.6);
+        const len = Math.hypot(x1 - x0, z1 - z0), mat = fenceMat.clone(); rt.own(mat); mat.map = rt.own(fenceMat.map.clone()); mat.map.needsUpdate = true; mat.map.repeat.set(len / 0.6, 2.6 / 0.6);
         const g = rt.own(new THREE.PlaneGeometry(len, 2.6)), m = new THREE.Mesh(g, mat);
         m.position.set((x0 + x1) / 2, 1.3, (z0 + z1) / 2); m.rotation.y = Math.atan2(-(z1 - z0), x1 - x0); rt.add(m);
         const n = Math.ceil(len / 2.4);
@@ -208,6 +213,7 @@ function build(rt) {
     cyl("#455a64", 4.0, 7.8, 0.04, 0, 2.2, 6); cyl("#455a64", 5.2, 7.8, 0.04, 0, 2.2, 6); box("#455a64", 4.0, 5.2, 2.15, 2.2, 7.78, 7.82);
     cyl("#fbc02d", LAP.start.x - 0.6, LAP.start.z, 0.06, 0, 1.1, 8); box("#fbc02d", LAP.start.x - 0.9, LAP.start.x - 0.3, 1.0, 1.3, LAP.start.z - 0.03, LAP.start.z + 0.03);
     into = shell;
+    box("#78909c", 1.48, 1.54, 2.5, 2.56, 1.6, 3.2);      // (the bar over the yard's way in, with its sign)
     sign("YARD", 1.0, 0.36, 1.5, 2.3, 2.4, Math.PI / 2, "#1b5e20", "#ffffff");
 
     // light: tubes inside, sun in the yard (the set's own); the cell's lamp glows
@@ -216,6 +222,8 @@ function build(rt) {
     rt.pointLight("tubeSouth", "#fff8e8", 4, 12).position.set(-6, 2.8, 3);
     rt.pointLight("lamp", "#ffe082", 2.5, 4).position.set(-8.95, 1.3, -8.4);
 
+    // 🏓 (features/pingpong) the yard's table, inside the track
+    if (ctx.pingpong) ctx.pingpong.add(rt, { id: "yard", x: 7.3, z: 4.8, ry: -Math.PI / 2, foe: "wall", color: "#5C6F86" });
     // ── people ──
     rt.person("pinsky", "copPerson", { x: -6.0, z: -3.1, ry: 0 }, { name: "CO Pinsky", colors: CO });
     rt.person("dunst", "copPerson", { x: 0.9, z: 7.6, ry: -Math.PI / 2 }, { name: "CO Dunst", colors: CO });
@@ -259,13 +267,12 @@ function build(rt) {
         rt.person("visitor", vis.model === "npcMan" ? "npcMan" : "npcWoman", { x: -3.6, z: 2.05, ry: Math.PI }, { name: vis.name, colors: vis.colors || { Top: "#8e24aa", Bottom: "#4a148c", Hair: "#5d4037" }, pose: { sit: true }, faceLulu: false });
         rt.hot({ id: "visit", x: -3.6, z: 0.35, r: 1.2, who: "visitor", label: `${vis.emoji || "🪑"} Visiting: ${vis.name}`, action: rt => visit(rt, vis) });
     }
-    // 🪑 seats (features/usables): the yard's bench beside Sal, the far mess table's bench, the visiting room's chairs — two
+    // 🪑 seats (features/usables): the yard's bench beside Sal, the far mess table's bench — two
     //  players inside (slice 3) sit together; a friend's screen sees her sitting (together's pose bits)
     if (ctx.usables && ctx.usables.attach) {
         const seat = (id, x, z, sx, sz, ry, what = "bench", c = null) => ctx.usables.attach(rt, { id, kind: "sit", what, x, z, r: 0.6, seat: { x: sx, z: sz, ry }, col: c });
         seat("yardBench0", 6.1, 8.0, 6.85, 8.05, Math.PI, "bench", "bench"); seat("yardBench1", 9.1, 8.0, 8.35, 8.05, Math.PI, "bench", "bench");   // (from the bench's ends: Sal's ✋ is the middle)
         seat("messBench0", 8.4, -6.0, 8.4, -5.38, 0); seat("messBench1", 9.6, -6.0, 9.6, -5.38, 0);
-        seat("visit1", -0.6, 4.3, -0.6, 3.6, Math.PI, "chair");
     }
 
     // ambient: the tower's searchlight sweeps, Pinsky counts under his breath, the press thumps
@@ -297,7 +304,7 @@ function yardCompany(rt, t) {
 async function visit(rt, v) {
     const t = T(); if (!t) return;
     const S_ = { person: rt.byId.visitor, emoji: v.emoji || "🪑", color: v.color || "#6a1b9a" };
-    if (holyNow()) return rt.say(v.name, "Gut Shabbos, sweetheart. We'll talk after.", S_);
+    if (holyNow()) return rt.say(v.name, restWord("Gut Shabbos, sweetheart. We'll talk after."), S_);
     let lines = [];
     try { lines = (v.lines ? v.lines(JSON.parse(JSON.stringify(t))) : []) || []; } catch (e) { lines = []; }
     if (!lines.length) lines = ["You look thin. They feed you here? I brought nothing — they took it at the gate."];

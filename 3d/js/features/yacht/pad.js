@@ -1,4 +1,4 @@
-// features/yacht/pad.js — 🚁 the H on the roof, for whoever flies (features/chopper: ctx.chopper.addPad). The same place on all three ships; she
+// features/yacht/pad.js — 🚁 the H on the roof, for whoever flies (features/chopper/cloud.js reads ctx.yacht.pad). The same place on all three ships; she
 // walks to it through the gap in the glass by the wheel. Only her own ship, moored: sailing, towed or somebody else's, there is no pad.
 //
 //   ctx.yacht.pad = { id, town, name,
@@ -8,9 +8,9 @@
 //     arrive()   puts her there (Coney Island has to be up: go there first); the captain has something to say about it. → true / false
 //   }
 // Everything is known without the ship being built: the berth never moves.
-import { ctx, on, emit } from "../../core/ctx.js";
+import { ctx, emit } from "../../core/ctx.js";
 import { ORIGIN } from "../coney/layout.js";
-import { BERTH, L } from "./data.js";
+import { BERTH, L, bare } from "./data.js";
 import { PAD, Y } from "./decks.js";
 import { B, put } from "./berth.js";
 import { S, live, mine, shut, next } from "./index.js";
@@ -20,7 +20,7 @@ import { PP } from "./people.js";
 const X = ORIGIN.x + BERTH.x, Z = ORIGIN.z + BERTH.z, OFF = { u: 38.4, v: 2.3 };
 const here = () => live() && mine() && !S.towed && !SL.on && !B.away && !shut();
 export const pad = {
-    id: "yacht", town: "coney", get name() { return S.name ? `the ${S.name}` : "the yacht"; },
+    id: "yacht", town: "coney", get name() { return S.name ? `the ${bare(S.name)}` : "the yacht"; },
     open: here,
     at: () => (here() ? { x: X + PAD.u, y: PAD.y, z: Z + PAD.v, h: Math.PI / 2, r: PAD.r } : null),
     off: () => (here() ? { x: X + OFF.u, y: Y.fly, z: Z + OFF.v, h: -Math.PI / 2 } : null),
@@ -31,4 +31,3 @@ export const pad = {
     },
 };
 ctx.yacht.pad = pad;
-on("boot", () => { if (ctx.chopper && ctx.chopper.addPad) ctx.chopper.addPad(pad); });

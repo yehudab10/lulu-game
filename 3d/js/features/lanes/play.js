@@ -226,6 +226,7 @@ export function atLane(rt) {
     G.cam = true;
     bindSwipe(rt);
     return rt.runMode({
+        finger: true,          // (a swipe that began left of the middle landed on the unseen stick: no ball, a step to the side)
         up: "STEP AWAY",
         start() { },
         update(r, dt, P) {

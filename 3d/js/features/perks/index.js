@@ -23,7 +23,7 @@ import { heal } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { BOOSTS, L, STAY, STASH_MAX, HOME_LINE, LOCAL, FROM } from "./data.js";
 // the places (their top level only defines things: what they use from here is read when she gets there)
-import { room, hideout, HOME } from "./home.js";
+import { room, hideout, tailed, HOME } from "./home.js";
 import { BARX } from "./bar.js";
 import { JFKX } from "./jfk.js";
 
@@ -212,7 +212,7 @@ export function stay({ place = "hotel", tier = 1, nights = 1, startAt = null } =
 export const inStay = (place = null) => !!(S.stay && S.stay.until > now() && (!place || S.stay.place === place));
 
 ctx.perks = {
-    give, has, list, clear, once, stay, inStay, discount, discounted, BOOSTS, room, hideout, localTown, fromName,
+    give, has, list, clear, once, stay, inStay, discount, discounted, BOOSTS, room, hideout, tailed, localTown, fromName,
     /** What a home of her own gives, in a few plain words (the realtor's card). */
     homeLine: () => (ctx.purpose && ctx.purpose.on && ctx.purpose.homeLine ? ctx.purpose.homeLine(HOME_LINE) : HOME_LINE),
     get stash() { return S.stash.map(x => Object.assign({}, x)); },

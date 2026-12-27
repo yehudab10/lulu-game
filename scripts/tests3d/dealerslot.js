@@ -78,12 +78,16 @@ module.exports = {
     await step("drive", async () => {
       await put("sal", -3.2, 8.6); await t.frames(6);
       const c0 = await t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+      // (she came on foot: his place hasn't had its "pulling in" scene this drive, and it must not play as she drives OFF)
+      await t.L(`import("./js/features/world/places.js").then(m => (m.forgetVisits(), window.__visits = 0, import("./js/core/ctx.js"))).then(m => (m.on("world:visit", () => { window.__visits++; }), true))`);
       t.check("🔑 she's off in the Gelt Spyder", await g(`ctx.dealers.debug.drive.startDrive("sal", "geltspyder", ctx.dealers.debug.D.at, id => { window.__talk = id; })`));
       await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.car.skinKey === "geltspyder"`, "at the wheel", 8000);
       await t.frames(20);
       t.check("Sal is in the seat beside her", await g(`(() => { let k = 0; ctx.car.obj.traverse(o => { if (o.name === "SalSeat") k++; }); return k === 1; })()`));
       t.check("the line says where to: the Lookout", /Lookout/.test(await t.L(`(document.querySelector("#objLine") || document.body).textContent`)));
       await t.shot("drive-start");
+      t.check("nothing else starts meanwhile (one activity at a time)", await g(`ctx.engaged()`) === "dealerdrive", String(await g(`ctx.engaged()`)));
+      await t.frames(30); t.check("she is driving: no arrival scene on his forecourt", await t.L(`window.__visits`) === 0 && await g(`ctx.state`) === "playing", await g(`ctx.state`));
       await g(`(ctx.emit ? 0 : 0, true)`);
       await t.L(`import("./js/core/ctx.js").then(m => { m.emit("crash", { impact: 9, kind: "test" }); return true; })`);
       await g(`(() => { const s = ${goal} - 300, p = ctx.world.road.point(s, 5.25, {}); ctx.traffic.clear(); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.car.vx = Math.sin(p.h) * 24; ctx.car.vz = Math.cos(p.h) * 24; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);

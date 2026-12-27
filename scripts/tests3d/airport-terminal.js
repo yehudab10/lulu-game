@@ -174,6 +174,9 @@ async function solo(t) {
   await use(t, "line", "the security line");
   await talk(t, `__at.opts().some(o => /Duck/.test(o))`, "the line asks", null, 20);
   await talk(t, `__at.opts().some(o => /Bubbe/.test(o))`, "duck → the line's outrage → the guard stops her", /Duck/, 200);
+  // (2026-12-26: the talk camera didn't know who was speaking in the hall — it hung straight over her own head)
+  const lens = await g(`(() => { const r = ${R}, c = r.set.camera.position, l = r.lulu.obj.position; return { mode: ctx.talkcam.mode, d: Math.hypot(c.x - l.x, c.z - l.z) }; })()`);
+  t.check("Officer Segal stops her: the camera frames the two of them, not the top of her head", lens.mode === "two" && lens.d > 1.6, JSON.stringify(lens));
   await t.shot("security-duck");
   await talk(t, `!!(${R}.data.scan && ${R}.data.scan.done) && ${idle}`, "plead → the BEEP-O-MATIC", /Bubbe/, 300);
   const scan = await g(`${R}.data.scan`);
@@ -193,6 +196,8 @@ async function solo(t) {
   await talk(t, `!${R}.data.inLine && ${idle}`, "…through the snake and the scanner", null, 300);
   t.check("the second time: keys + a bobby pin (Rex already has the kugel)", await g(`${R}.data.scan.done && !${R}.data.scan.kugel && ${R}.data.side === "air"`));
   t.check("the line + scanner cost nothing", (await g(`JSON.parse(localStorage.getItem("luluSaveV2")).totalCoins`)) === coins0);
+  // (Officer Segal rides his round past Rex: while he's there the ✋ is his; wait till he's on his way again)
+  await t.until(`(() => { const r = window.__at.room(), at = id => r.hots.find(h => h.id === id), a = at("guard"), b = at("dog"), d = Math.hypot(a.x - b.x, a.z - b.z); const was = window.__segal; window.__segal = d; return d > 2.6 && d > was; })()`, "Officer Segal has ridden past Rex", 60000);
   await use(t, "dog", "Rex"); await talk(t, idle, "Rex guards the kugel", null, 20);
   await use(t, "guard", "the Segway guard"); await talk(t, idle, "the guard talks", null, 20);
   await g(`(() => { const r = __at.room(); r.lulu.obj.position.set(13.4, 0, -4.4); r.yaw = 0; return true; })()`);

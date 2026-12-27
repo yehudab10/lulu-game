@@ -38,7 +38,7 @@ export function atKotel(x, z) {
 /** A row of colliders from (x0, z0) to (x1, z1), every `step` m. */
 function wallLine(x0, z0, x1, z1, r = 0.7, step = 1.1, kind = "wall") {
     const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / step));
-    for (let i = 0; i <= n; i++) solid(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, r, kind);
+    for (let i = 0; i <= n; i++) solid(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, r, kind, kind === "wall");      // (a wall stops the lens too, however thin)
 }
 /** An Old City house: a stone box with a little dome (and sometimes an arched window). */
 function house(P, x, z, w, d, h, i) {
@@ -84,6 +84,8 @@ export function buildOldCity(group) {
     P.arch(0, Z + 3.05, 0, OC.gateHalf, 6.8, 0.3, 0.55, "#C4AE84", 9);
     P.box(3.2, 0.9, 0.15, 0, 10.2, Z - 3.08, "#F0E8D6");             // (the inscription plaque over the arch)
     for (const s of [-1, 1]) wallLine(s * (OC.gateHalf + 0.6), Z - 3, s * (OC.gateHalf + 0.6), Z + 3, 0.55, 1);
+    // (…and the two towers' own stone, front + back: between the passage and the city wall she — and the lens — went right in)
+    for (const s of [-1, 1]) for (const dz of [-3.8, 2.2]) wallLine(s * (OC.gateHalf + 0.6), Z + dz, s * (OC.gateHalf + 4), Z + dz, 0.8, 1);
     // the plaza outside the gate: cypresses + olive trees, an Ottoman lamp
     for (const [x, z] of [[-15, 262.5], [-21, 262.8], [-34, 262.4], [-40, 262.8], [-60, 262.5], [44, 261.5], [62, 262.5]]) {
         P.cyl(0.13, 0.18, 1.4, x, 0.7, z, "#5D4A36", 5);
@@ -121,6 +123,7 @@ export function buildOldCity(group) {
     // ── David St: a narrow lane (|x| < 2.6) under arches, shut shop doorways both sides, a stripe for every step ──
     for (const s of [-1, 1]) {
         P.box(11.4, 1, Z1 - Z - 3, s * 8.6, 0.5, (Z + 3 + Z1) / 2, shade(4));           // (the plaza's sides: low)
+        wallLine(s * 3.5, Z + 3.6, s * 3.5, Z1, 0.6, 1, "ledge"); wallLine(s * 3.5, Z + 3.6, s * 14, Z + 3.6, 0.6, 1, "ledge");          // (…a step a metre high: she waded in it to her waist)
         for (let z = Z1, i = 0; z < DS; z += 4.2, i++) {
             house(P, s * 8.8, z + 2.1, 12, 4.2, 5.5 + (i % 3) * 0.9, i + (s > 0 ? 5 : 0));
             P.box(0.06, 2.4, 1.8, s * 2.79, 1.2, z + 2.1, DARK);                         // (a shop's dark doorway)

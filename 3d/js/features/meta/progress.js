@@ -301,7 +301,7 @@ export function dockStreak() {
     for (const p of tl.querySelectorAll(".pill")) { if (p.offsetParent === null) continue; const r = p.getBoundingClientRect(); if (r.width) { top = Math.max(top, r.bottom); left = Math.min(left, r.left); } }
     if (!Number.isFinite(left)) left = 12;
     const w = streakEl.getBoundingClientRect().width || 160;
-    for (const sel of ["#objLine:not(.empty)", "#hud .hud-top"]) {
+    for (const sel of ["#objLine:not(.empty)", "#hud .hud-top", "#ptBoard"]) {        // (#ptBoard: a party's own board — the chip sat on its title and first name)
         const o = document.querySelector(sel); if (!o || o.offsetParent === null) continue;
         const r = o.getBoundingClientRect();
         if (r.width && r.height && r.left < left + w && r.right > left && r.top < top + 60) top = Math.max(top, r.bottom);
@@ -320,15 +320,21 @@ hook("hud", () => {
     setTimeout(() => el.remove(), 500);
 });
 on("state", ({ to }) => { if (streakEl && !(ctx.states[to] || {}).hud) { streakEl.remove(); streakEl = null; } if (to === "title") streakPending = null; });
-export function dayNum() { return Math.floor(now() / 86400000); }
+/** Her own day (it turns at HER midnight: by the world's clock it turned at 7 in the evening in New York, and whoever played one
+ *  day before supper and the next one after it lost the streak without missing a day). */
+export function dayNum(ms = now(), tz = new Date(ms).getTimezoneOffset()) { return Math.floor((ms - tz * 60000) / 86400000); }
+/** The streak on `day` after a save that says { dayNum, streak } → the new streak | 0 (that day has been counted; also a save written
+ *  by the world's clock, which was a day ahead in the evening, or a flight west). */
+export const streakOn = (s, day) => (s.dayNum === day || s.dayNum === day + 1 ? 0 : s.dayNum === day - 1 ? (s.streak || 0) + 1 : 1);
 on("run:start", () => {
     if (!ctx.enabled("meta")) return;   // a surprise payout: off in scripted test runs
     const day = dayNum();
-    if (shared.get().dayNum === day) return;
+    if (!streakOn(shared.get(), day)) return;
     let streak = 0, pay = 0;
     shared.update(s => {
-        if (s.dayNum === day) return;
-        s.streak = s.dayNum === day - 1 ? (s.streak || 0) + 1 : 1;
+        const n = streakOn(s, day);
+        if (!n) return;
+        s.streak = n;
         s.dayNum = day;
         streak = s.streak;
         pay = 25 * Math.min(streak, 7);

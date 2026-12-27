@@ -10,7 +10,7 @@ import * as H from "../../hud.js";
 import { TUNE, OFFERS, JOBS, COLOR } from "./data.js";
 import { J, startJob } from "./jobs.js";
 import { beacons } from "./beacon.js";
-import { need, models, cloneWithColors, findNodes, pt, placeFacing, rand, pick, carDist, reserve, solid, unbuiltAhead } from "./util.js";
+import { need, models, cloneWithColors, findNodes, pt, placeFacing, rand, pick, carDist, reserve, solid, unbuiltAhead, way } from "./util.js";
 import * as SFX from "./sfx.js";
 import { holyNow } from "../storefronts/hours.js";
 
@@ -41,7 +41,7 @@ export function canOffer() {
     if (party ? !partyRoad() : G.mode !== "cruise") return false;
     if (J.job || J.pending || M.marker || M.offering) return false;
     if (holyNow()) return false;              // (Shabbos / Yom Tov: no payphone rings, the board is empty, Dvorah's radio is off)
-    if (ctx.foot && ctx.foot.active) return false;
+    if ((ctx.foot && ctx.foot.active) || (ctx.town && ctx.town.active)) return false;
     if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2)) return false;
     if (ctx.meta && ctx.meta.calm && ctx.meta.calm()) return false;
     if (ctx.phone && ctx.phone.busy && ctx.phone.busy()) return false;
@@ -70,16 +70,17 @@ export async function spawnMarker(jobId, { ahead = TUNE.markerAhead, s = null } 
     if (M.marker) return M.marker;
     const kind = jobId === "delivery" ? "board" : "payphone";
     const key = kind === "board" ? "hustle_jobboard" : "hustle_payphone";
-    const mk = { jobId, kind, s: s != null ? s : ahead >= 600 ? unbuiltAhead(ahead, 14) : ctx.car.s + ahead, obj: null, pad: null, handset: null, prompted: false, done: false, ringT: 0, t: 0 };
+    const w = s != null ? 1 : way();      // (a planned one stands on the up-the-lap side)
+    const mk = { jobId, kind, w, s: s != null ? s : ahead >= 600 ? unbuiltAhead(ahead, 14) : ctx.car.s + w * ahead, obj: null, pad: null, handset: null, prompted: false, done: false, ringT: 0, t: 0 };
     M.marker = mk;
-    const undo = reserve(mk.s - 12, mk.s + 12, 1, 8.5, 20);
+    const undo = reserve(mk.s - 12, mk.s + 12, w, 8.5, 20);
     if (!await need([key]) || M.marker !== mk || !ctx.world) { undo(); if (M.marker === mk) M.marker = null; return null; }
     const obj = cloneWithColors(models[key]);
-    placeFacing(obj, mk.s, TUNE.propD, 1);
+    placeFacing(obj, mk.s, w * TUNE.propD, w);
     ctx.scene.add(obj);
     mk.obj = obj;
     mk.handset = findNodes(obj, "Handset")[0] || null;
-    const p = pt(mk.s, TUNE.markerD);
+    const p = pt(mk.s, w * TUNE.markerD);
     mk.pad = { x: p.x, z: p.z };
     beacons.marker.show(p.x, p.z, JOBS[jobId].color, { pad: true, r: 1.2 });
     const col = solid([{ x: obj.position.x, z: obj.position.z, r: kind === "board" ? 1.1 : 0.7 }], kind === "board" ? "You took the HELP WANTED sign literally" : "You hung up on the payphone. Hard.");
@@ -99,8 +100,9 @@ export async function spawnMarker(jobId, { ahead = TUNE.markerAhead, s = null } 
 function markerTick(mk, dt) {
     const car = ctx.car;
     mk.t += dt;
-    const ahead = mk.s - car.s;
-    if (ahead < -60) return false;                       // long gone
+    const ahead = (mk.s - car.s) * mk.w;
+    if (!mk.done && way() !== mk.w && Math.abs(ahead) > 160) missed(mk);      // (she turned round: it can't wait for her for ever, holding every other offer back)
+    if (ahead < -60 || (mk.done && ahead > 1500)) return false;                       // long gone
     if (mk.done) return ahead > -60;                     // taken: the prop stays as scenery
     if (ahead < -25) { missed(mk); return true; }
     // the payphone rings (and its handset rattles) when she's near

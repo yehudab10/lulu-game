@@ -1,0 +1,20 @@
+// 🚚 On foot by the road, a truck stops behind her: the walking camera comes in to her side of it instead of standing in its box (ci/glowup6; core/bigthings.js › truckClip).
+// Shown first: that is where the lens stood. A car behind her and a truck that drives past move nothing; when the truck is gone the lens goes back to its place.
+module.exports = {
+  name: "lenstruck", viewport: { width: 640, height: 296 }, query: "&enable=foot,world", save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game; await g(`L3.startRun({ mode: "cruise", quick: true })`); if (!await t.until(`__lulu3d.state === "playing"`, "driving", 60000)) return;
+    await g(`(() => { ctx.traffic.config.enabled = false; ctx.traffic.clear(); const s = 9500, p = ctx.world.road.point(s, 8, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 8; ctx.car.vF = 0; ctx.world.prebuild(s); return 1; })()`); await t.frames(6);
+    await g(`ctx.foot.start("droveOff", { noIntro: true, drivable: true })`); if (!await t.until(`__lulu3d.ctx.foot.active && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000)) return;
+    await t.L(`(window.__lt = { put(kind, v) { const c = __lulu3d.ctx, q = this.at; this.gone(); const k = this.c = c.traffic.add(kind, c.car.s, 5, 1, v, { keep: true }); this.kind = k; this.v = v; return true; }, gone() { if (this.c) { const T = __lulu3d.ctx.traffic, i = T.cars.indexOf(this.c); if (i >= 0) T.cars.splice(i, 1); this.c.obj.removeFromParent(); this.c = null; } } }, true)`);
+    // (she stands well off the road, the camera looking along it; the truck is held where the lens had settled, along the road, at the speed it's said to have)
+    await g(`(() => { const F = ctx.foot.debug.F, p = ctx.world.road.point(9540, 20, {}); F.pos.set(p.x, F.pos.y, p.z); F.lulu.obj.position.x = p.x; F.lulu.obj.position.z = p.z; ctx.cam.free.yaw = p.h; ctx.cam.snap(); return 1; })()`); await t.frames(45);
+    const see = () => g(`(() => { const c = ctx.camera.position, p = ctx.foot.pos, k = __lt.c; let inside = false; if (k) { const o = k.obj.position, h = k.h || k.obj.rotation.y, dx = c.x - o.x, dz = c.z - o.z, a = dx * Math.sin(h) + dz * Math.cos(h), l = dx * Math.cos(h) - dz * Math.sin(h); inside = Math.abs(a) < k.spec.len / 2 && Math.abs(l) < (k.spec.halfW || 1) && c.y < 3.6; } return { x: c.x, z: c.z, y: +c.y.toFixed(2), back: +Math.hypot(c.x - p.x, c.z - p.z).toFixed(2), inside }; })()`);
+    const at = await see(), hold = `(() => { const k = __lt.c; if (!k) return 0; const p = ctx.foot.pos, x = ${at.x}, z = ${at.z}, h = Math.atan2(p.x - x, p.z - z) + Math.PI / 2, d = Math.hypot(p.x - x, p.z - z), u = (d + 0.4) / d; k.obj.position.set(p.x + (x - p.x) * u, 0, p.z + (z - p.z) * u); k.h = k.obj.rotation.y = h; k.s = ctx.car.s; k.speed = __lt.v; k.want = k.base = 0; return 1; })()`;
+    const stand = async (kind, v, n = 40) => { await g(`(__lt.put("${kind}", ${v}), 1)`); await t.L(`import("./js/core/ctx.js").then(m => { if (!window.__lth) { window.__lth = 1; m.hook("prerender", () => { if (window.__ltHold) (0, eval)(window.__ltHold); }, -50); m.hook("tick", () => { if (window.__ltHold) (0, eval)(window.__ltHold); }, 50); } window.__ltHold = ${JSON.stringify("const ctx = __lulu3d.ctx; ")}.concat(${JSON.stringify(hold)}); return true; })`); await t.frames(n); return see(); };
+    const P = await stand("truck", 20); t.check(`a truck driving past moves nothing (its box is where the lens stands, ${at.back} m behind her: that was the picture when one stopped there)`, P.inside && Math.abs(P.back - at.back) < 0.35, JSON.stringify(P));
+    const T = await stand("truck", 0); t.check("one that stands there: the lens is out of it, on her side", !T.inside && T.back < at.back - 0.8 && T.back >= 0.9, JSON.stringify(T));
+    const C = await stand("sedan", 0); t.check("a car behind her moves nothing", Math.abs(C.back - at.back) < 0.35, JSON.stringify(C));
+    await t.L(`(window.__ltHold = null, __lt.gone(), true)`); await t.frames(50); const E = await see(); t.check("gone: the lens is back in its place", Math.abs(E.back - at.back) < 0.3, JSON.stringify(E));
+  },
+};

@@ -56,6 +56,8 @@ module.exports = {
       if (!await t.until(`__lulu3d.state === "playing" && __lulu3d.ctx.foot.vehicle && __lulu3d.ctx.foot.vehicle.kind === "farm_tractor"`, "on the tractor", 10000)) return;
       await t.frames(6);
       t.check("she drives it: the tractor's shell (four wheels that turn), very slow handling, the parked one hidden", await g(`ctx.foot.shellObj && ctx.foot.shellObj.getObjectByName("Wheel_RL") && ctx.car.stats.top <= 0.35 && !${TR}.TC.obj.visible`));
+      t.check("…Lulu sits on it (an open seat: it drove by itself)", await g(`(() => { const o = ctx.foot.shellObj.getObjectByName("TractorLulu"); return !!o && o.visible && Math.abs(o.position.x) < 0.1; })()`));
+      t.check("a two-sided farm sign reads the right way from behind too", await t.L(`import("./js/features/farm/geo.js").then(m => { const T = new m.Geo(1); T.face([0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1,1],true); const at = i => T.uv[i * 2], x = i => T.pos[i * 3]; return [0,1,2,3,4,5].every(i => at(i) === x(i)) && [6,7,8,9,10,11].every(i => at(i) === 1 - x(i)); })`));
       await shots("tractor-drive");
       const c0 = await coins();
       await g(`(${TR}.TC.force.lanes = true, true)`);
@@ -79,6 +81,9 @@ module.exports = {
       const b0 = await g(`(() => { const b = ctx.farm.plots()[0]; return { x: b.x1 + 3.6, z: (b.z0 + b.z1) / 2 }; })()`);
       await stand(b0.x, b0.z);
       await g(`(() => { const F = ctx.foot.debug.F, sp = ${LV}.L.spot, b = ctx.farm.plots()[0], w = ctx.farm.debug.local(sp, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, {}); const h = Math.atan2(w.x - F.pos.x, w.z - F.pos.z); F.h = h; F.lulu.obj.rotation.y = h; return true; })()`);
+      // (a poplar behind the beds stood between the lens and her: a green wall on a phone)
+      const TREE = await t.L(`import("./js/core/seethrough.js").then(m => { let o = null; __lulu3d.ctx.scene.traverse(x => { if (x.name === "FarmStatic") o = x; }); if (!o) return null; const c = o.geometry.attributes.color; let n = 0; for (let i = 0; i < c.count; i++) if (c.getX(i) > 3) n++; return { cut: m.isSeeThrough(o.material), n, all: c.count }; })`);
+      t.check("the farm's trees are cut away between the lens and her, like every tree", !!TREE && TREE.cut && TREE.n > 500 && TREE.n < TREE.all / 2, JSON.stringify(TREE));
       await t.until(`!!__lulu3d.ctx.careers.debug.crows.CW.flock`, "the crows come", 15000);
       await t.until(`__lulu3d.ctx.careers.debug.crows.CW.flock && __lulu3d.ctx.careers.debug.crows.CW.flock.phase === "peck"`, "they land", 10000);
       const n = await g(`(() => { let n = 0; ${CW}.CW.flock.G.traverse(o => { if (o.name === "Crow") n++; }); return n; })()`);

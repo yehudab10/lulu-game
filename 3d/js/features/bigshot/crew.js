@@ -214,7 +214,7 @@ on("interior:enter", () => {
     });
     C.chatT = Math.min(C.chatT, 7); note("room", { id: rt.def.id, n: ids.length });
 });
-on("interior:exit", () => { C.figs.clear(); C.rt = null; C.room = null; C.crumbs.length = 0; C.fh = null; });
+on("interior:leave", () => { C.figs.clear(); C.rt = null; C.room = null; C.crumbs.length = 0; C.fh = null; });
 function inRoom(dt) {
     const rt = C.rt; if (!rt || rt.disposed || !rt.ready || current() !== rt) return;
     const L = rt.lulu.obj, v = rt.vel, hs = v ? Math.hypot(v.x, v.z) : 0; C.hx = L.position.x; C.hz = L.position.z;

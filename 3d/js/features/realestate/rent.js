@@ -33,7 +33,7 @@ export function findTenant(id, who = null) {
     const taken = new Set(Object.values(S.rent).filter(r => r && r.tenant != null).map(r => r.tenant % TENANTS.length));
     const all = TENANTS.map((x, i) => i).filter(i => !TENANTS[i].only), free = all.filter(i => !taken.has(i)), L = free.length ? free : all;
     const k = who != null && TENANTS[who] ? who : L[Math.floor(Math.random() * L.length)];
-    S.rent[id] = { tenant: k, since: today() + 1, pile: 0 };
+    S.rent[id] = { tenant: k, since: today() + 1, pile: (S.rent[id] && S.rent[id].pile) || 0 };      // (what the last one left in the mailbox is still there)
     saveSoon();
     emit("realestate:tenant", { id, phase: "in", who: TENANTS[k].name });
     emit("stat", { id: "reTenants", n: 1 });
@@ -70,6 +70,8 @@ export function rentToday(d = today()) {
 export function tick() {
     const d = today();
     if (S.days.rent == null) { S.days.rent = d; return; }
+    // (the phone's clock stood days ahead and was put back: no rent came until that day came round. It starts again from today, nothing paid for it)
+    if (d < S.days.rent - 1) { S.days.rent = d; for (const id in S.rent) if (S.rent[id] && S.rent[id].since > d + 1) S.rent[id].since = d + 1; saveSoon(); return; }
     if (d <= S.days.rent) return;
     S.days.rent = d;
     let total = 0;

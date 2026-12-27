@@ -23,12 +23,14 @@ import { addCoins } from "../../core/driving.js";
 import { say, choose } from "../../core/dialog.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
+import { MINIVAN } from "../cars/data.js";
 import { SWITCH, MACHINES, STOCK, PRICE, SPOTS, REGULARS, HOUR_MS, MOTTEL, LINES, SHLOIMY, TRUNK, HELPER, PITCH } from "./data.js";
 import { SKINS } from "../../car.js";
 import * as R from "./rules.js";
 import { makeMachines } from "./model.js";
 import { cartInit, mottelOps, mottelDo, cartDebug } from "./cart.js";
 import { CART } from "./data.js";
+import { solidProps, along } from "../town/props.js";
 
 export const S = store("route", { machines: [], loose: [], car: 0, next: 1, ledger: [] });
 if (!Array.isArray(S.machines)) S.machines = [];
@@ -162,6 +164,7 @@ function machineAt(m) {
 }
 function stateOf(m) { return m.off || m.jam || m.stock <= 0 ? "out" : m.stock < m.hold * 0.25 ? "low" : "ok"; }
 const TINT = { fresh: "#D32F2F", dented: "#A6574B", mottel: "#8D6E63", shloimy: "#1E5FC2" };
+const solid = solidProps();        // (the machines are solid: her own she walked straight through)
 export function redraw() {
     if (!W.set) return;
     const list = [];
@@ -170,6 +173,7 @@ export function redraw() {
     const mp = mottelPos();
     if (mp) { const p = slotPos(mp.sp, -6.9 / 1.15 - 2.9 / 1.15 + 0.2); list.push(Object.assign(p, { tint: TINT.mottel, state: "low", snacks: true })); }
     W.set.set(list);
+    solid.set(list.map(p => `${p.x.toFixed(1)}:${p.z.toFixed(1)}`).join("|"), list.flatMap(p => along(p.x, p.z, Math.cos(p.rot), -Math.sin(p.rot), 0.95, 0.32)));
 }
 function build() {
     drop();
@@ -224,7 +228,7 @@ function heWork(dt) {
     e.p.update(dt || 0.016);
 }
 function drop() {
-    heDrop();
+    heDrop(); solid.clear();
     if (W.set) { W.set.dispose(); W.set = null; }
     if (W.mottel) { if (W.mottel.obj.parent) W.mottel.obj.parent.remove(W.mottel.obj); W.mottel = null; }
     W.town = ""; W.spots = {};
@@ -292,9 +296,9 @@ const MO = { emoji: MOTTEL.emoji, color: "#5D4037" };
 let busy = false;
 /** The car she is driving (its key — Ima's minivan too) and how many items its trunk holds (data.js › TRUNK). */
 export function carNow() {
-    try { const F = ctx.foot; if (F && F.car && F.car.key === "town_minivan") return "town_minivan"; return (ctx.car && ctx.car.skinKey) || shared.get().selectedSkin || null; } catch (e) { return null; }
+    try { const F = ctx.foot, at = F && (F.active ? F.parkedCar && F.parkedCar.key : F.vehicle && F.vehicle.kind); if (at === "town_minivan") return at; return (ctx.car && ctx.car.skinKey) || shared.get().selectedSkin || null; } catch (e) { return null; }
 }
-const carName = k => k === "town_minivan" ? "Ima's minivan" : `a ${(SKINS[k] && SKINS[k].name) || "car"}`;
+const carName = k => k === "town_minivan" ? ((ctx.foot && ctx.foot.parkedCar || {}).handling === MINIVAN.handling ? "Ima's minivan" : "a minivan") : `a ${(SKINS[k] && SKINS[k].name) || "car"}`;
 export const trunkCases = () => R.trunkOf(carNow());
 export const trunkItems = () => trunkCases() * STOCK.case;
 const herSay = (text, sec = 2.6) => { try { const F = ctx.foot; if (F && F.say && F.obj) F.say(F.obj, text, sec); } catch (e) { /* */ } };
@@ -349,9 +353,11 @@ export async function talkMottel() {
 }
 
 // ── ✋ a spot: a person says yes or no ──
+/** A case of her OWN is still open at Courtroom 2B (places/courts.js: a summons, a lien, something she filed: priority 5 and up; the others are other people's). */
+const myCase = () => { const C = ctx.civic && ctx.civic.courts, c = C && ctx.town && ctx.town.active ? C.caseIn(ctx.town.id) : null; return !!(c && (c.priority || 0) >= 5); };
 function whyNo(id) {
-    if (id === "precinct" && ctx.law && (ctx.law.chasing || ctx.law.fugitive || (ctx.law.wanted && ctx.law.wanted() > 0))) return SPOTS[id].no;
-    if (id === "court" && ctx.law && ctx.law.pendingCase && ctx.law.pendingCase()) return SPOTS[id].no;
+    if (id === "precinct" && ctx.law && (ctx.law.chasing || ctx.law.fugitive || ctx.law.wanted > 0)) return SPOTS[id].no;
+    if (id === "court" && (myCase() || (ctx.law && (ctx.law.warrants || []).length))) return SPOTS[id].no;
     return null;
 }
 export async function askSpot(id) {
@@ -507,7 +513,7 @@ export function renderPin(el) {
         const P = SPOTS[spotOf(m.spot)], st = stateOf(m), pct = Math.round(100 * Math.max(0, m.stock) / m.hold);
         h += `<div class="rt-row"><span>${P.emoji}</span><span class="nm">${esc(P.name)}<small>${esc(TOWN_NAME[townOf(m.spot)] || "")} · ${m.off ? "unplugged" : m.jam ? "jammed" : m.stock <= 0 ? "empty" : `${m.stock} left`} · ${m.price} each</small></span><span class="rt-bar ${st}"><i style="width:${pct}%"></i></span><span class="rt-coin">${fmt(m.box)}</span></div>`;
     }
-    if (S.cart && S.cart.owned) h += `<div class="rt-row"><span>${CART.emoji}</span><span class="nm">My food cart<small>${S.cart.portions} portions · ${Object.keys(S.cart.permit || {}).length ? "permit: " + Object.keys(S.cart.permit).map(t => TOWN_NAME[t] || t).join(", ") : "no permit"} · lunch is at noon</small></span></div>`;
+    if (S.cart && S.cart.owned) h += `<div class="rt-row"><span>${CART.emoji}</span><span class="nm">My food cart<small>${S.cart.portions} ${+S.cart.portions === 1 ? "portion" : "portions"} · ${Object.keys(S.cart.permit || {}).length ? "permit: " + Object.keys(S.cart.permit).map(t => TOWN_NAME[t] || t).join(", ") : "no permit"} · lunch is at noon</small></span></div>`;
     if (S.helper) { const H = S.helper, d = Math.max(0, Math.round((now() - H.checked) / (HOUR_MS * 24))); h += `<div class="rt-row"><span>${HELPER.emoji}</span><span class="nm">${esc(H.name)}<small>${H.quit ? "gone — see the ledger" : `does your rounds every evening${H.cart ? ` + the cart on ${esc(PITCH[H.cart].name)}` : ""} · you last turned up ${d ? d + " game day" + (d === 1 ? "" : "s") + " ago" : "today"} · ${fmt(R.wageOf(H, S.machines.length))} a day + ${Math.round(HELPER.cut * 100)} %`}</small></span></div>`; }
     h += `<span class="rt-fine">📦 ${S.car} in your car${S.loose.length ? ` · 🚚 ${S.loose.length} on Mottel's truck` : ""} · coins wait in each box till you collect</span></div>`;
     if (S.ledger.length) { h += `<div class="rt-box"><h4>📒 Ledger</h4>`; for (const l of S.ledger.slice(0, 8)) h += `<div class="rt-fine">${esc(l.text)}</div>`; h += `</div>`; }

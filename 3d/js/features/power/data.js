@@ -4,6 +4,7 @@
 // their name on a building or yeshiva or shul or something".
 // Tone: warm + affectionate, jokes about people only; fictional mayors, local issues; nothing holy is a prop / gag / reward.
 
+import { restWord } from "../seasons/restword.js";
 /** THE SWITCH — ON for players since 2026-12-06 (the coordinator looked at the three landings + the look pass; the plaque
  *  registry is live on the relay). `?power=0` turns it off for a page; a test page: only with `&enable=…power…`. */
 export const SWITCH = { on: true };
@@ -68,7 +69,7 @@ export const MAYOR_LINES = {
     again: n => `AGAIN this week? …The mayor's door is open. The re-election fund's door is right next to it: ${n.toLocaleString("en-US")} coins.`,
     againRow: n => `again this week — a ${n.toLocaleString("en-US")}-coin donation to the re-election fund`,
     againBroke: n => `The re-election fund takes ${n.toLocaleString("en-US")}. Cash. The mayor doesn't do IOUs.`,
-    shabbos: "The office is closed for Shabbos. Even the mayor rests. Mostly from you.",
+    get shabbos() { return restWord("The office is closed for Shabbos. Even the mayor rests. Mostly from you."); },
     notYet: "The mayor's office has never heard of you. Yet.",
     rows: {
         permit: "📝 Wave my permit through",

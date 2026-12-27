@@ -10,6 +10,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { HEAD, SIGN } from "./data.js";
+import { readBoth } from "../../core/twoway.js";
+import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 
 const C = new THREE.Color();
 /** The build's detail: the near build (full) or the FAR one (a fraction of the triangles — what the kerb's busy middle sees). */
@@ -98,7 +100,7 @@ function roofGeometry() {
 
 // ── the glass front: a curved, outward-leaning curtain under the beak ──
 export const glassZ = x => HEAD.glassZ - 1.2 * (1 - (x / 18) ** 2);       // (bows out at the middle)
-const LEAN = 2.2;
+export const LEAN = 2.2;
 function glassFront(G, S) {
     const N = Q.far ? 12 : 24, pos = [], col = [];
     const pts = [];
@@ -262,7 +264,7 @@ function signMesh() {
     g.font = `700 42px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`; g.fillText(SIGN.line, 256, 186);
     g.fillStyle = "#8D6E63"; g.font = `600 20px Fredoka, Arial, sans-serif`; g.fillText(SIGN.sub, 256, 232);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    return new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide }));
+    return new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), readBoth(new THREE.MeshBasicMaterial({ map: t, toneMapped: false })));      // (from the hotel's door it read "LETOH AKT")
 }
 
 /** The glass's look without geometry (JFK's kerb view has no triangles to spare): by day a soft sky reflection (lighter
@@ -314,12 +316,14 @@ export function buildShell({ planeAt, low = false, far = false } = {}) {
     const tb = tubes(S, G);
     const pool = wing(S, G, P);
     // the plane
-    const pl = plane(S, planeAt.x, planeAt.z);
+    const n0 = S.list.length, pl = plane(S, planeAt.x, planeAt.z);
+    // (its wing, props and stairs give way between the lens and her: at the stairs the wing hid her head)
+    for (const g of S.list.slice(n0)) { const c = g.attributes.color.array; for (let i = 0; i < c.length; i += 3) c[i] += LEAF_FLAG; }
     // the sign out front (on two white posts, by the carpet) — LOW keeps it
     S.box(0.25, 2.4, 0.25, "#F6F3EC", -3.7 - 3.6, 1.2, -22.6).box(0.25, 2.4, 0.25, "#F6F3EC", -3.7 + 3.6 - 0.8, 1.2, -22.6);
     const group = new THREE.Group();
     group.name = far ? "TKAHotelFar" : "TKAHotel";
-    const solid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.04, emissive: "#24221D" });   // (closed shapes: front faces only — no shadow speckle)
+    const solid = seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.04, emissive: "#24221D" }));   // (closed shapes: front faces only — no shadow speckle)
     const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.15, emissive: "#FFC870", emissiveIntensity: 0, side: THREE.DoubleSide });
     const water = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.1, emissive: "#0288D1", emissiveIntensity: 0.25 });
     const ms = new THREE.Mesh(S.merged(), solid); ms.name = "TKAHotel_solid"; ms.castShadow = !low; ms.receiveShadow = true;

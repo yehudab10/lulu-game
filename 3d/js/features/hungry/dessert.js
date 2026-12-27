@@ -40,7 +40,7 @@ const row = (r, tall) => (tall ? { eye: [5.9, Y + 2.05, G + 0.4], look: [-1.6, Y
 // ── 🍰 her two hands on the dome ──
 async function lift(X, K, D) {
     const { rt, B, film } = X, T = B.T, o = rt.lulu.obj, HD = holder(); B.phase = "dessert"; let k = 0, said = 0; const y0 = D.dome.position.y; o.rotation.y = -Math.PI / 2;
-    await X.mode({ up: "LEAVE", id: "hgDome", prompt: () => L.truth.hold, update(r, dt, In) {
+    await X.mode({ up: "LEAVE", finger: true, id: "hgDome", prompt: () => L.truth.hold, update(r, dt, In) {
         if (ctx.dialogOpen) return false; if (In.back) { rt.askLeave(); return false; } const on = !!HD.finger || input.interactHeld || (B.test && B.test.lift); k = Math.max(0, Math.min(1, k + (on ? dt / (B.fast ? 0.3 : 3.4) : -dt * 0.5))); D.dome.position.y = y0 + k * 0.62 + (on ? Math.sin(rt.t * 40) * 0.004 : 0); D.dome.rotation.z = k * 0.12; rt.lulu.hand = { x: D.dome.position.x + 0.3, y: D.dome.position.y + 0.34, z: D.dome.position.z, w: 1, lean: 0.1 }; T.look = Math.min(1, k * 2.2); if (on && Math.random() < dt * 5) tone(160 + k * 240, 0.16, "sine", 0.05, 170 + k * 260);
         if (said < 3 && k > 0.2 + said * 0.28) { const l = L.truth.held[said++]; rt.bubble(l, said === 2 ? new THREE.Vector3(-5.4, RM.glass > 0 ? Y + 1.6 : 2, G + 1.3) : D.hi(D.late[0] || T.eaters[0]), 2, { hold: true }); } return k >= 1;
     }, stop() { HD.off(); rt.lulu.hand = null; } }); X.ok();

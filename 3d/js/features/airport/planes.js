@@ -120,7 +120,7 @@ export function makePlanes(G, scene) {
         P.clock += dt;
         // (a party: its clock; 🌍 online: the WORLD clock — the same planes overhead for everyone at JFK; else her own)
         const WS = ctx.mp && ctx.mp.worldSky;
-        const T = ctx.party && ctx.party.active && ctx.party.clock ? ctx.party.clock() : WS && WS.on() && ctx.worldClock ? (ctx.worldClock.now() / 1000) % 864000 : P.clock;
+        const T = ctx.party && ctx.party.active && ctx.party.clock ? (ctx.party.clock() / 1000) % 864000 : WS && WS.on() && ctx.worldClock ? (ctx.worldClock.now() / 1000) % 864000 : P.clock;
         const sun = ctx.lights && ctx.lights.sun, night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
         const sx = sun ? sun.position.x - sun.target.position.x : 0.3, sy = sun ? Math.max(0.2, sun.position.y - sun.target.position.y) : 1, sz = sun ? sun.position.z - sun.target.position.z : 0.3;
         P.live.length = 0; P.visibleN = 0;

@@ -6,10 +6,11 @@
 //      MOTHER — IMA"), crossing slowly ahead so you can actually read it
 //   🎈 hot-air balloons drifting far off the road, burners puffing
 //   🍂 autumn leaves swirling up behind the car in the leafy (fall) legs
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { canvasTex } from "../../world.js";
-import { S, clamp, lerp, smooth, rand, pick, leafTex, say, V1, V2, V3, M4, Q4, C1, P0, UP } from "./common.js";
+import { S, clamp, lerp, smooth, rand, pick, leafTex, say, sheltered, V1, V2, V3, M4, Q4, C1, P0, UP } from "./common.js";
 import { addGlowSource } from "./lights.js";
 import * as sfx from "./sfx.js";
 
@@ -278,6 +279,7 @@ function buildPlane() {
             transformed.z += sin(transformed.x * uLead * 0.45 + uTime * 7.0) * (0.12 + 0.55 * fromLead);
             transformed.y += sin(transformed.x * uLead * 0.3 + uTime * 5.0) * 0.12 * fromLead;`);
     };
+    readBoth(bannerMat);          // (flown past the other way it read in a mirror)
     bannerMat.customProgramCacheKey = () => "atmosBanner";
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(BANNER_W, BANNER_H, 44, 2), bannerMat);
     banner.frustumCulled = false;
@@ -456,7 +458,7 @@ function addLeaf(x, y, z, vx, vy, vz) {
 let leafAcc = 0, leafAmb = 0;
 function updateLeaves(dt) {
     const car = ctx.car;
-    const leafy = S.biome === "fall" && S.rain < 0.6 && S.snow < 0.3;
+    const leafy = S.biome === "fall" && S.rain < 0.6 && S.snow < 0.3 && !sheltered();      // (no leaves in a tunnel)
     if (leafy && dt > 0) {
         ensureLeaves();
         const onFoot = !!(ctx.foot && ctx.foot.active);

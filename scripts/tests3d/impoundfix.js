@@ -12,7 +12,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
 
 module.exports = {
   name: "impoundfix",
-  query: "&enable=impound,cars,town,foot,law,places,cityhall,community,phone,world",
+  query: "&enable=impound,cars,town,foot,law,places,cityhall,community,phone,world,pins",
   viewport: { width: 844, height: 390 },
   hasTouch: true,
   save2d: { totalCoins: 900, cruiseUnlocked: true, ownedSkins: SKINS, selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
@@ -51,6 +51,18 @@ module.exports = {
     const onlyHeld = k => g(`(() => { for (const x of ${JSON.stringify(SKINS)}) if (x !== "${k}" && ctx.cars.where(x) && ctx.cars.where(x).kind === "impound") ctx.cars.leaveAt(x, { kind: "home" }); return true; })()`);
     const carShown = k => g(`(o => { if (!o || !o.parent) return "none"; let col = ""; o.traverse(m => { if (m.isMesh && m.material && m.material.name === "Body") col = "#" + m.material.color.getHexString(); }); return col; })(ctx.civic.impound.car())`);
     const body = k => t.L(`import("./js/car.js").then(m => m.SKINS["${k}"].body.toLowerCase())`);
+
+    // 📍 two cars in two towns' lots: the one fetched, the Map's pin moves on to the other one's town (it stayed at the empty lot)
+    await step("two lots", async () => {
+      const pinTown = () => g(`((ctx.pins.list().find(p => p.id === "impound") || {}).town || "none")`);
+      await highway();
+      await g(`(ctx.cars.leaveAt("purple", { kind: "impound", town: "midwood" }), true)`); await t.frames(20);
+      t.check("a car held in Midwood: its pin is there", await pinTown() === "midwood", await pinTown());
+      await g(`(ctx.cars.leaveAt("orange", { kind: "impound", town: "lakewood" }), ctx.cars.leaveAt("purple", { kind: "home" }), true)`); await t.frames(20);
+      t.check("…that one's home, the other is held in Lakewood: the pin is at Lakewood's lot", await pinTown() === "lakewood", await pinTown());
+      await g(`(ctx.cars.leaveAt("orange", { kind: "home" }), true)`); await t.frames(20);
+      t.check("…nothing held: no pin", await pinTown() === "none", await pinTown());
+    });
 
     const D = "ctx.impound.debug", DU = "__lulu3d.ctx.impound.debug";
     const fs = require("fs"), path = require("path");
@@ -310,5 +322,17 @@ module.exports = {
       await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen()) m.closeDialog(); })`);
     });
 
+    // ⚖️ arrested on foot by somebody who doesn't say where she stands (a bribe that was a trap…): there, not at the wheel
+    await step("arrested on foot, no spot given", async () => {
+      await g(`(L3.setState("title"), true)`); await t.frames(5);
+      await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a new run", 20000);
+      if (!await toLot("lakewood")) return;
+      await t.L(`(window.__arr = [], true)`);
+      const at = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`);
+      await g(`(ctx.law.arrest(["BRIBERY"]), true)`);
+      if (!await t.until(`__lulu3d.state === "lawArrest"`, "arrested", 20000)) return;
+      const e = (await t.L(`window.__arr`)).find(q => q.onFoot != null) || {};
+      t.check("arrested on foot without a spot: she stands where she stood, nobody at the wheel", !!e.standing && !e.drv && Math.hypot(e.x - at.x, e.z - at.z) < 1, JSON.stringify(e));
+    });
   },
 };

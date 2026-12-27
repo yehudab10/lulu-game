@@ -22,13 +22,16 @@
 
 export const LANE = 1.75, PARK = 4.6, CURB = 5.6, WALK = 8.6, FRONT = 11, STOP = 7.6;
 export const SLEN = 1000;
+/** …a street that reaches further than half of that from its own 0 (Manhattan's tunnels: 1,700 m) gets a wider place of its own, past all the
+ *  others: 1,360 m down the Dead Battery Tunnel her s was Canal Street's — the blade said so, and road.point(s) was over there. */
+const LONG0 = 15000, LONG = 3500, SPARE = 400;
 export const HALF_PI = Math.PI / 2;
 
 /** The current town's plan (filled by setPlan). Modules read PL.* at call time. */
-export const PL = { def: null, ORIGIN: { x: 0, z: 0 }, ROT: 0, COS: 1, SIN: 0, S0: 500000, STREETS: [], NODES: [], BLOCKS: [], STRIPS: [], OCCLUDERS: [], byName: {}, circle: null, APPROACH: null };
+export const PL = { def: null, ORIGIN: { x: 0, z: 0 }, ROT: 0, COS: 1, SIN: 0, S0: 500000, STREETS: [], NODES: [], BLOCKS: [], STRIPS: [], OCCLUDERS: [], ROWS: [], byName: {}, circle: null, APPROACH: null, LONG: [] };
 /** Each def's computed plan (a town is planned once; switching between two built towns just swaps these in). */
 const PLANS = new Map();
-const PLAN_KEYS = ["def", "S0", "STREETS", "NODES", "BLOCKS", "STRIPS", "OCCLUDERS", "byName", "circle", "APPROACH"];
+const PLAN_KEYS = ["def", "S0", "STREETS", "NODES", "BLOCKS", "STRIPS", "OCCLUDERS", "ROWS", "byName", "circle", "APPROACH", "LONG"];
 
 /** A street's geometry from its data: direction, right vector, and every lateral width. */
 function makeStreet(s, id) {
@@ -81,6 +84,7 @@ export function setPlan(def, at = null) {
     PL.def = def;
     PL.S0 = def.s0 || 500000;
     PL.STREETS = def.streets.map(makeStreet);
+    PL.LONG = []; for (const st of PL.STREETS) if (st.a0 < -SLEN / 2 || st.a1 > SLEN / 2) { st.base = PL.S0 + LONG0 + LONG * PL.LONG.length; PL.LONG.push(st); }
     PL.byName = {};
     for (const st of PL.STREETS) PL.byName[st.name] = st;
     // crossings (the grid first: ns × ew; then every diagonal with whatever it crosses)
@@ -168,6 +172,15 @@ export function setPlan(def, at = null) {
     PL.OCCLUDERS = PL.BLOCKS.filter(b => b.solid).map(b => blockRect(b, FRONT + 1.2))
         .concat(PL.STRIPS.filter(sp => sp.st.axis !== "diag" && sp.solid !== false).map(sp => sp.rect))
         .concat((def.occluders || []).map(([x0, x1, z0, z1]) => ({ x0, x1, z0, z1 })));      // (an open block's own rows, by hand: Coney's midway)
+    // the rows along a SLANTED street (Kings Hwy): boxes in the street's own frame (x = along it, z = across it). The outlines above are
+    // straight, so its shops stood outside every one of them, and the lens behind her walked in through their windows. For the lens only.
+    PL.ROWS = PL.STREETS.filter(st => st.axis === "diag").flatMap(st => PL.BLOCKS.filter(b => b.solid).map(b => {
+        const r = blockRect(b, FRONT + 1.2), m = (r.x0 + r.x1) / 2, far = z => (m - st.px) * st.rx + (z - st.pz) * st.rz, d = [far(r.z0), far(r.z1)], near = Math.min(...d.map(Math.abs));
+        if (near > 40 || d[0] * d[1] < 0) return null;
+        const side = d[0] > 0 ? 1 : -1, al = x => (x - st.px - side * (st.front + 1.2) * st.rx) / st.ux;
+        return { st, side, x0: al(r.x0), x1: al(r.x1), d0: st.front + 1.2, d1: Math.max(st.front + 14, near + 1) };
+    }).concat(PL.STRIPS.filter(sp => sp.st === st && sp.solid !== false).map(sp => ({ st, side: sp.side, x0: Math.min(sp.from, sp.to), x1: Math.max(sp.from, sp.to), d0: st.front + 1.2, d1: st.front + (sp.depth || 13) }))).filter(Boolean)
+        .map(r => Object.assign(r, r.side > 0 ? { z0: r.d0, z1: r.d1 } : { z0: -r.d1, z1: -r.d0 })));
     // an ATTACHED town's approach: the interchange's cross road, from its T-junction to where the town's own drawn
     // street takes over — a street of the plan (she drives it on the town's road) that the build never draws (the
     // highway's interchange already did) and nothing else in town uses (no blocks, nodes, parking, people, drivers)
@@ -229,6 +242,7 @@ export const lH = h => h - PL.ROT;
 export const dirWorld = (x, z, out = {}) => { out.x = x * PL.COS + z * PL.SIN; out.z = -x * PL.SIN + z * PL.COS; return out; };
 export function streetOfS(s) {
     if (s == null) return null;
+    if (PL.LONG && PL.LONG.length) for (const st of PL.LONG) if (s >= st.base + st.a0 - SPARE && s <= st.base + st.a1 + SPARE) return st;
     const k = Math.floor((s - PL.S0 + SLEN / 2) / SLEN);
     return k >= 0 && k < PL.STREETS.length ? PL.STREETS[k] : k === PL.STREETS.length && PL.APPROACH ? PL.APPROACH : null;
 }

@@ -28,16 +28,17 @@ import { spawnPerson } from "../../core/people.js";
 import { registerKind, kindSpec } from "../../traffic.js";
 import { SKINS, wearBody } from "../../car.js";
 import { LANES_OURS } from "../../world.js";
-import { input, glyph, addTouchButton, rumble } from "../../input.js";
+import { input, glyph, addTouchButton, rumble, fingerPlay } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import * as L from "./lines.js";
 import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble, HUSH as SAY_HUSH, clearFor } from "./bubbles.js";
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
+import { openAt, nextOpen } from "../storefronts/hours.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
-import { lungeTick, lungeClear } from "./lunge.js";
+import { lungeTick, lungeClear, seeStars } from "./lunge.js";
 import { addExitButton, midPrompt, EX as EXIT, exitCar, exitMode } from "./exit.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
 import { dropCrumb, target as chaseGoal, stride, walkOff } from "./pursuer.js";
@@ -287,7 +288,7 @@ function start(reason = "carWreck", opts = {}) {
     G.invT = 2.0; G.invSoft = true;        // (a courtesy shield as she climbs out: no blink — see line ~651)
     H.setHearts(G.hearts, G.maxHearts);
     A.sfxHorn(false);
-    if (opts.noIntro) {
+    if (opts.noIntro || opts.noCar) {          // (no car = nothing to climb out of: every arrival in Israel began with that shot, squeezed into her own middle)
         // the caller already showed her getting out (parking's walk-out): she starts on her feet beside the car
         F.pos.copy(F.hopTo);
         F.lulu.obj.position.copy(F.pos);
@@ -360,7 +361,7 @@ function makeCarStub(pos, h, { drivable, ai = null, hazards = true }) {
         }
         c.obj.userData.footHaz = haz;
     }
-    return { stub: c, drivable, wrecked: !drivable, key: shell ? shell.key : key, colors, vtype: shell ? shell.vtype : null };
+    return { stub: c, drivable, wrecked: !drivable, key: shell ? shell.key : key, colors, vtype: shell ? shell.vtype : null, handling: shell ? shell.handling : null };      // (Ima's minivan stays Ima's after a stop)
 }
 
 /** Tear the session down. why: car | hail | own | gameover | er | arrest | title | runStart | restart … */
@@ -602,6 +603,17 @@ function updateGetIn(dt, P) {
 const _hd = new THREE.Vector3(), _hv = new THREE.Vector3();
 let doorBehind = null;     // { side, k, dur } — the door she just came through, still open: the driven car's shuts behind her
 
+/** "Lulu's eyes" (core/camera.js) sit where her head is in her own open car: in a van, a truck, a bus that's INSIDE the bodywork, and she drove
+ *  looking at a black wall. → null: that place is fine · [height, forward, look]: the nearest one with nothing of the car itself in front of it. */
+function eyeIn(obj) {
+    const T = ctx.car.tilt, R = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), Y = 1.68, Z = -0.06;
+    T.updateWorldMatrix(true, true); T.getWorldQuaternion(q);
+    let front = 0; obj.traverse(m => { if (m.isMesh && m.geometry && m.visible) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); for (const c of [g.boundingBox.min, g.boundingBox.max]) front = Math.max(front, T.worldToLocal(m.localToWorld(o.copy(c))).z); } });
+    const seen = h => { for (let a = h.object; a; a = a.parent) if (!a.visible) return false; const m = h.object.material; return !(m && m.transparent && m.opacity < 0.6); };
+    const wall = (z, side, up = -0.035) => { R.set(T.localToWorld(o.set(0.38, Y, z)), d.set(side, up, 1).normalize().applyQuaternion(q)); R.near = 0; R.far = front - z + 0.4; return R.far > 0 && R.intersectObject(obj, true).some(seen); };
+    for (let z = Z; z < front + 0.2; z += 0.15) if (!wall(z, 0) && !wall(z, 0, 0.16) && !(wall(z, 0.35) && wall(z, -0.35))) return z === Z ? null : [Y, z + 0.08, -0.035];
+    return [Y, front + 0.1, -0.035];
+}
 function attachShell(v) {
     // (ci/carlook: the vehicle she drives is its FULL improved build on MEDIUM / HIGH — loaded the first time, swapped in
     //  under her when it arrives; until then, and on LOW, the one every car on the road uses)
@@ -617,6 +629,7 @@ function attachShell(v) {
     shutDoorBehind(obj);
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     ctx.car.setRide(obj, shell.wheels);
+    try { shell.eye = eyeIn(obj); } catch (e) { console.error("[foot] eyes", e); }
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
     if (v.handling) ctx.car.stats = Object.assign({}, SKINS[ctx.car.skinKey] || ctx.car.stats, v.handling);
 }
@@ -648,6 +661,7 @@ function swapShellFull(key, fk) {
     shell.wheels = findNodes(obj, "Wheel_");
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     ctx.car.setRide(obj, shell.wheels);
+    try { shell.eye = eyeIn(obj); } catch (e) { console.error("[foot] eyes", e); }
 }
 function restoreCar() {
     const car = ctx.car;
@@ -715,14 +729,15 @@ function updateDriveOff(dt, P, controlsOn) {
         start("droveOff");
         return;
     }
-    const ok = ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
+    const rides = !!(ctx.openworld && ctx.openworld.riding);      // (in a friend's passenger seat it's "Hop out", openworld/ride.js: this took its place as soon as the friend stopped)
+    const ok = !rides && ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
         (Math.abs(car.d) > 6.4 || atTownKerb(car)) && car.speed < 0.8 && input.throttle < 0.05 &&
         !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());      // (stopped in the 🅿️ START box: that's the challenge)
     driveOff.t = ok ? driveOff.t + dt : 0;
     const show = driveOff.t > 1.3;
     // (ci/exit-car: stopped ANYWHERE else — mid-street, a lot — keys / a pad are told the held way out: hold E / △; ✕ /
     //  E's tap stays the kerb's, where it can't be mistaken for the gas. Touch has the one 🚪 button all along — ./exit.js)
-    const mid = !ok && ctx.state === "playing" && controlsOn && EXIT.mode === "out" && !EXIT.braking && car.speed < 0.8 &&
+    const mid = !ok && !rides && ctx.state === "playing" && controlsOn && EXIT.mode === "out" && !EXIT.braking && car.speed < 0.8 &&
         input.throttle < 0.05 && !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());
     driveOff.mt = mid ? (driveOff.mt || 0) + dt : 0;
     midPrompt(driveOff.mt > 1.3);
@@ -761,6 +776,7 @@ registerState("footRun", {
         if (data.resume || F.suspended) resume(data);
     },
     exit(next) {
+        fingerPlay(false);
         document.body.classList.remove("onfoot");
         input.stick2d = false;
         input.foot = false;
@@ -854,6 +870,7 @@ function footUpdate(dt, P) {
     else if (F.phase === "script") updateScript(dt, P);
     else walk(dt, P);
     if (!F) return;
+    fingerPlay(F.phase === "script" && !!(F.script && F.script.finger));
     if (F.phase !== "walk" && (F.y || F.air)) { F.y = 0; F.vy = 0; F.air = false; }     // a scene took her: back on the ground
 
     // keep road coordinates, the invisible car anchor, and the world in step with her
@@ -888,7 +905,8 @@ function footUpdate(dt, P) {
         if (!F) return;
         B.update(F, dt);
         if (!F) return;
-        if (F.phase === "walk") interact(P, dt);
+        if (F.phase === "walk") { F.offered = true; interact(P, dt); }
+        else if (F.offered) { F.offered = false; if (/^(hail|approach|enter|knock)$/.test(F.phase)) H.prompt(""); }          // (she's on her way to it: "✋ HAIL RIDE" stood there till the car had stopped, its button gone)
         if (!F) return;
         chatter(dt);
         arrivedOnFoot();
@@ -922,7 +940,9 @@ function updateScript(dt, P) {
     scriptTap = false;
     try { more = !!(sc && sc.update(dt, P, F)); } catch (e) { console.error("[foot] script", e); }
     if (!F || F.phase !== "script" || F.script !== sc) return;
-    if (handBtn && sc.hand && sc.handWord) { const html = `👉<small>${sc.handWord}</small>`; if (handBtn.dataset.html !== html) { handBtn.dataset.html = html; handBtn.classList.add("has"); handBtn.innerHTML = html; } }      // (what the ✋ does in this script, in one word: features/chopper)
+    const word = sc.handWord ? (sc.hand ? sc.handWord : "") : sc.tap ? "TAP" : "";      // (a game played with one press and no word of its own: the ✋ went on saying what it said before, DRIVE under a protest chant)
+    if (handBtn && word) { const html = `👉<small>${word}</small>`; if (handBtn.dataset.html !== html) { handBtn.dataset.html = html; handBtn.classList.add("has"); handBtn.innerHTML = html; } }      // (what the ✋ does in this script, in one word: features/chopper)
+    if (!more && P && (sc.hand || sc.tap)) P.interact = false;          // (the ✋ that ended it is spent: the same press, the same frame, began the nearest ✋ again. "DONE" in the Dead Sea's mud put her back in the mud)
     if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
 }
 
@@ -992,7 +1012,7 @@ function walk(dt, P = {}) {
     // 🧱 (ci/lookpass5-treadmill) her legs go at the speed she REALLY covers the ground — pushing into a wall / a car she
     // comes to a stand instead of stepping on the spot; sliding along it she walks at the slide (smoothed: a push-out jitters)
     const real = dt > 0 ? Math.min(RUN * 1.3, Math.hypot(F.pos.x - px0, F.pos.z - pz0) / dt) : speed;
-    F.legSp = F.legSp == null ? real : F.legSp + (Math.min(speed, real) - F.legSp) * Math.min(1, dt * 14);
+    F.legSp = !Number.isFinite(F.legSp) ? real : F.legSp + (Math.min(speed, real) - F.legSp) * Math.min(1, dt * 14);
     L1.update(dt, { walk: F.air ? 0 : F.legSp, dance: F.buskT > 0, wave: F.waveT > 0, air: F.air ? (F.vy > 0 ? 1 : -1) : 0 });
     if (F.waveT > 0) F.waveT -= dt;
     // shield blink
@@ -1036,11 +1056,15 @@ function landed() {
     F.longJump = false;
 }
 
+const _famP = new THREE.Vector3();
 /** Push her out of what's solid at her height (jump.js), find the ground under her. */
 function collideStatic() {
     return collideAll(F, (p, reach) => {
         if (F.booth) pushC(p, F.booth.x, F.booth.z, 0.95);
         if (F.y < 1.6) for (const ped of F.peds) pushC(p, ped.p.obj.position.x, ped.p.obj.position.z, 0.3);
+        // (her own family on the porch: Ima in the doorway, Dina on the step. She walked right into them, two heads in one)
+        const fam = F.phase === "walk" && F.y < 1.6 && ctx.places && ctx.places.home && ctx.places.home.people;
+        if (fam) for (const k of ["ima", "dina"]) { const o = fam[k] && fam[k].obj; if (!o || !o.visible || !o.parent || !o.parent.visible) continue; o.getWorldPosition(_famP); if (Math.abs(_famP.x - p.x) < 2 && Math.abs(_famP.z - p.z) < 2) pushC(p, _famP.x, _famP.z, k === "dina" ? 0.18 : 0.26); }
         // a stopped car she can hop onto (her own, a stopped traffic car): two boxes, hood + roof
         for (const c of ctx.traffic.cars) {
             if (!standable(c)) continue;
@@ -1160,7 +1184,7 @@ function knockout(c, sp) {
     G.crashes = (G.crashes || 0) + 1;
     H.setHearts(G.hearts, G.maxHearts);
     H.flash();
-    A.sfxCrash(0.7);
+    A.sfxCrash(0.5);          // (a body, not a windshield)
     rumble(1, 1, 450, true);
     S.knockouts++; saveSoon();
     if (!c.ai) { c.want = 0; c.speed *= 0.4; }
@@ -1182,6 +1206,7 @@ function updateKnock(dt) {
         F.pos.x += k.vx * dt; F.pos.z += k.vz * dt;
         k.vx *= Math.exp(-2 * dt); k.vz *= Math.exp(-2 * dt);
         k.vy -= 14 * dt; k.y = Math.max(0.05, k.y + k.vy * dt);
+        if (!k.down && k.vy < 0 && k.y <= 0.05) { k.down = true; if (!ctx.skipping) A.sfxLand(0.9); }      // (she's thrown, and lands: heard when she does)
         o.rotation.x += (-1.5 - o.rotation.x) * Math.min(1, dt * 9);
     } else if (t < (k.dazed ? 1.7 : 1.15)) {      // (knocked out: a beat longer flat on her back, seeing stars)
         k.y += (0.2 - k.y) * Math.min(1, dt * 10);
@@ -1347,8 +1372,14 @@ function beginWalk() {
         const hs = S.hints || (S.hints = {});
         if (input.device !== "touch" && !hs[input.device]) { hs[input.device] = 1; saveSoon(); ctx.G.hint = `${glyph("interact")} to interact · ${glyph("boost")} run`; }
     }
-    F.hintT = F.home && F.home.hintT ? F.home.hintT : 6;
+    F.hintT = F.home && F.home.hintT ? F.home.hintT : 6; F.hintOwn = ctx.G.hint;
 }
+// (a finger after a controller: "L-stick … A to hop in" stayed up beside the WALK pad)
+on("device", () => {
+    if (!F || F.hintOwn == null || ctx.G.hint !== F.hintOwn) return;
+    if (F.home && typeof F.home.hint === "function") ctx.G.hint = F.home.hint(); else if (!(F.home && F.home.hint) && input.device === "touch") ctx.G.hint = "";
+    F.hintOwn = ctx.G.hint;
+});
 
 function updateStub(dt) {
     const c = F.car && F.car.stub;
@@ -1413,10 +1444,12 @@ function footCamera(dt) {
             F.introCam = { k: c.k, f: Math.min(1, c.lim / c.D) };
         }
         const ic = F.introCam;
+        if (ic.f > 0.35) {          // (a wall right behind her on both sides: her own camera then, never a lens pressed into her)
         shot.from.set(mx + (-fx * 6.2 + rx * 2.4 * ic.k) * ic.f, 1.2 + 1.6 * ic.f, mz + (-fz * 6.2 + rz * 2.4 * ic.k) * ic.f);
         shot.look.set(mx + fx * 1.5, 1.0, mz + fz * 1.5);
         cam.cinematic(shot.from, shot.look, dt, 2.5, 52);
         return true;
+        }
     }
     if (F.phase === "arrest" && F.arrest) {
         const a = F.arrest;
@@ -1449,9 +1482,14 @@ function footCamera(dt) {
 // (the free camera stays on her side of a wall: jump.js camClip — the colliders she walks into, a town's blocks)
 // (ci/sweep-camera: + the airport's terminal + tower boxes, as the chase cam has — on foot at the kerb the free camera only
 //  knew the terminal's collision circles)
+/** JFK's walls for the lens: the terminal + the tower (airport), the hotel's leaning glass front (hotel). */
+const airClip = (tgt, dx, dy, dz, D) => {
+    const a = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null, h = ctx.hotel && ctx.hotel.camClip ? ctx.hotel.camClip(tgt, dx, dy, dz, D) : null;
+    return a == null ? h : h == null ? a : Math.min(a, h);
+};
 const clipCam = (tgt, dx, dy, dz, D) => {
     if (!F) return D;
-    const r = camClip(F, tgt, dx, dy, dz, D), air = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null;
+    const r = camClip(F, tgt, dx, dy, dz, D), air = airClip(tgt, dx, dy, dz, D);
     // (a townsperson right in front of the lens near her counts like a wall: the camera comes in on her side — features/homes)
     let ppl = null;
     if (ctx.homes && ctx.homes.camBlock) { try { ppl = ctx.homes.camBlock(tgt, dx, dy, dz, D); } catch (e) { ppl = null; } }
@@ -2179,7 +2217,7 @@ function interactables() {
         const reg = ctx.interiors && ctx.interiors[dr.id];
         // (walking up to a door: its inside starts loading now, so the step through is short)
         if (reg && reg.warm && Math.hypot(dr.x - p.x, dr.z - p.z) < 22) reg.warm();
-        consider("enter", dr, reg ? `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}` : "🔔 KNOCK", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
+        consider("enter", dr, reg ? doorLabel(dr) : "🔔 KNOCK", dr.x, dr.z, 3.2);     // (ci/doors: was 2.3 — the whole step)
     }
     if (F.booth) consider("disguise", F.booth, "🥸 DUCK IN — change your look", F.booth.fx, F.booth.fz, 2.2);
     for (const pc of F.parked) {
@@ -2278,7 +2316,7 @@ function doorAhead() {
         const r = doorReach(at, sp.door === true ? null : sp.door, p);
         look(r.x, r.z, sp.r || 2.0, lbl, at.x, at.z);
     }
-    for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}`);
+    for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, doorLabel(dr));
     return best;
 }
 
@@ -2476,8 +2514,14 @@ function doorNo(door) {
     return DOOR_NO[h % DOOR_NO.length];
 }
 // ── doors → the interiors feature ───────────────────────────────────────
+// (the bar and the cheder keep Shabbos and Yom Tov like every shop on the street: the jukebox played and the class sat on Shabbos)
+const RESTS = { bar: "0-6 0-24", school: "0-6 0-24" };
+const rests = door => !!RESTS[door.id] && !openAt(RESTS[door.id]);
+const doorName = door => L.FOOT_DOOR_NAME[door.id] || door.id.toUpperCase();
+const doorLabel = door => { if (!rests(door)) return `🚪 ENTER ${doorName(door)}`; const n = nextOpen(RESTS[door.id]); return `🕐 ${doorName(door)}: CLOSED${n ? " · " + n : ""}`; };
 function enterDoor(door) {
     const reg = ctx.interiors && ctx.interiors[door.id];
+    if (reg && rests(door)) { bubble(F.lulu.obj, pick(["Closed. The lights are off and somebody is having soup.", "Closed! The sign says so. I'll be back."]), 2.6); A.sfxBump(); return; }
     if (!reg) {
         bubble(new THREE.Vector3(door.x, 0.2, door.z), doorNo(door), 3, { own: true });   // (ci/freedom: a reason in the world, per door)
         bubble(F.lulu.obj, pick(["Closed?! On a TUESDAY?", "Ugh. Fine. NEXT.", "Who closes at noon?!"]), 1.8);
@@ -2547,7 +2591,7 @@ function updateApproach(dt) {
 function startHotwire(pc) {
     const v = VEH[pc.vtype];
     const tm = ctx.buzz && ctx.buzz.timing ? ctx.buzz.timing() : null;     // (features/buzz: slow-motion / jittery hands)
-    F.hotwire = { pc, pins: v.pins, zoneW: v.zoneW * (tm ? tm.zone : 1), speed: v.speed * (tm ? tm.speed : 1), hit: 0, misses: 0, pos: 0, dir: 1, zoneC: rand(0.28, 0.72), result: null, resultT: 0 };
+    F.hotwire = { pc, pins: v.pins, zoneW: v.zoneW * (tm ? tm.zone : 1), speed: v.speed * (tm ? tm.speed : 1), hit: 0, misses: pc.slips || 0, pos: 0, dir: 1, zoneC: rand(0.28, 0.72), result: null, resultT: 0, armed: false };
     F.phase = "hotwire"; F.phaseT = 0;
     hotTap = false;
     bubble(F.lulu.obj, pick(L.FOOT_STEAL_LINES), 2.0);
@@ -2580,6 +2624,10 @@ function updateHotwire(dt, P) {
         drawHotwire();
         return;
     }
+    // (changed her mind: the stick, let go and pushed again, walks her off. It used to hold her there till the car was hers or its alarm went)
+    const push = Math.hypot(input.moveX, input.moveY);
+    if (push < 0.3) h.armed = true;
+    if ((h.armed && push > 0.6) || P.back) { hot.classList.add("hidden"); F.hotwire = null; F.phase = "walk"; F.phaseT = 0; hotTap = false; return; }
     const tap = P.interact || P.confirm || hotTap;
     hotTap = false;
     if (tap) {
@@ -2590,7 +2638,7 @@ function updateHotwire(dt, P) {
             if (h.hit >= h.pins) { h.result = "win"; h.resultT = 0; A.sfxCoin(6); }
             else { h.zoneC = rand(0.22, 0.78); h.speed *= 1.06; }
         } else {
-            h.misses++;
+            h.misses++; h.pc.slips = h.misses;      // (the car remembers: walking off doesn't take a slip back)
             A.sfxBump();
             rumble(0.5, 0.3, 160, true);
             floater(F.lulu.obj, "✖ slipped!", "#FF8A80", 1.0, 2.2);
@@ -2756,6 +2804,8 @@ function chaseLine(ch) {
     if (ch.dist < 9 && (S.coach.dodge || 0) < 2 && ctx.moves && ctx.moves.on) return `<small>${roll} when he grabs</small>`;
     return "<small>distance</small>";
 }
+// (this HUD stands still in a room: "RUN! Shift sprint" stayed over the whole film she had ducked into. He's still out there when she comes out, and so is the banner)
+on("interior:enter", () => { if (chaseEl) { chaseEl.remove(); chaseEl = null; } });
 function clearChips() {
     if (chipEl) { chipEl.remove(); chipEl = null; }
     if (goalEl) { goalEl.remove(); goalEl = null; }
@@ -2781,7 +2831,7 @@ function hud() {
     const carries = (ctx.G.mode === "story" && ctx.trip) || F.coins || B.chip(F);
     if (!carries) { if (chipEl) { chipEl.remove(); chipEl = null; chipText = ""; } }
     else if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
-    const f = frac(F), best = Math.max(shared.get().footRunHigh || 0, F.maxFrac);
+    const f = frac(F), best = Math.max(shared.peek().footRunHigh || 0, F.maxFrac);
     const label = ctx.G.mode === "story" && ctx.trip ? "trip" : "🏡";
     // (the "🏡 %" was the old walk-to-Bubbe's run's progress: in the open world it read "🏡 100% · best 100%" in every town
     //  and room and meant nothing to a player — only a story trip, where it's the trip's progress, shows it; ci/sweep-phone)
@@ -2793,7 +2843,7 @@ function hud() {
         if (!chaseEl) { chaseEl = document.createElement("div"); chaseEl.className = "foot-chase"; H.hudSlot("center").appendChild(chaseEl); H.objective(chaseEl, { prio: H.OBJ.chase, id: "footchase" }); }
         const gp = clamp(ch.dist / 32, 0, 1);
         const col = gp > 0.6 ? "#7CFC4F" : gp > 0.3 ? "#FFD740" : "#FF5252";
-        chaseEl.innerHTML = `🚨 COP CHASING — RUN! ⚡ <small>${glyph("boost")} sprint</small><div class="meter"><i style="width:${(gp * 100).toFixed(0)}%;background:${col}"></i></div>${chaseLine(ch)}`;
+        chaseEl.innerHTML = `🚨 COP CHASING — RUN! ⚡ <small>${input.device === "touch" ? "stick all the way" : `${glyph("boost")} sprint`}</small><div class="meter"><i style="width:${(gp * 100).toFixed(0)}%;background:${col}"></i></div>${chaseLine(ch)}`;
     } else if (chaseEl) { chaseEl.remove(); chaseEl = null; }
 }
 
@@ -2806,7 +2856,7 @@ const carProbe = { s: 0 };
 const homeStreet = () => ctx.state === "playing" && !ctx.world.district && ctx.world.road === ctx.world.highway && ctx.car.s >= 0 && ctx.car.s < 160;     // (not the scripted pull-out: its own shot)
 const carClipFn = (tgt, dx, dy, dz, D) => {
     // (ci/airport-polish: and the airport's buildings — ctx.airport.camClip: the terminal + the tower; null away from it)
-    const air = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null;
+    const air = airClip(tgt, dx, dy, dz, D);
     // (ci/sweep-camera: and a rest area's lot — its buildings are solid; backed into one, the chase cam showed one flat white)
     if (!(ctx.town && ctx.town.active) && !homeStreet() && !(ctx.exits && ctx.exits.inside)) return air;
     carProbe.s = ctx.car.s; const r = camClip(carProbe, tgt, dx, dy, dz, D);
@@ -2840,6 +2890,13 @@ ctx.foot = {
     get pos() { return F ? F.pos : null; },
     /** Her walking velocity (world m/s) — null when she isn't on foot. */
     get vel() { return F ? F.vel : null; },
+    /** How fast she really goes, for the other players' screens: a script moves her itself, so there it is measured (her friends saw her glide on still legs). */
+    get netVel() {
+        if (!F || F.phase !== "script" || Math.hypot(F.vel.x, F.vel.z) > 0.3) { if (F) F.nv = null; return F ? F.vel : null; }
+        const o = F.lulu.obj.position, n = F.nv || (F.nv = { x: 0, z: 0, px: o.x, pz: o.z, t: ctx.time }), dt = ctx.time - n.t;
+        if (dt > 0.08) { const x = (o.x - n.px) / dt, z = (o.z - n.pz) / dt, far = Math.hypot(x, z) > 9; n.x = far ? 0 : x; n.z = far ? 0 : z; n.px = o.x; n.pz = o.z; n.t = ctx.time; }          // (> 9 m/s: put somewhere, not walked)
+        return n;
+    },
     /** What she's doing, as a small code for the party's friends (remote.js): 0 walk/run · 1 roll · 2 slide · 3 vault
      *  · 4 knocked flat · 5 dance (busk) · 6 wave · 7 busy (hotwire / approach) · 8 sit (sliding into a car) · 9 talk · 10 in the air (a jump)
      *  · 11 sitting on a prop · 12 reach · 13 toss · 14 lean · 15 crouching to stroke (pose() below — what a prop / a room's thing set)
@@ -2862,7 +2919,10 @@ ctx.foot = {
             if (F.script && F.script.netAnim != null) return F.script.netAnim | 0;          // (a script's own word for it: features/deadsea lies on the water, 4)
             const mv = ctx.moves && ctx.moves.debug && ctx.moves.debug.foot ? ctx.moves.debug.foot() : null;
             if (mv && mv.on) return mv.kind === "roll" ? 1 : mv.kind === "slide" ? 2 : 3;
-            return 8;
+            // (the pose she is in on her own screen — core/people.js › poseKey: 1 sit · 2 dance · 4 cheer · 8 wave · 16 point · 256 talk. Every script
+            //  went out as 8: at the lottery machine, over a dealer's card, walking up to a bench, friends saw her sitting in the air)
+            const k = F.lulu && F.lulu.from ? F.lulu.from.key : -1;
+            return k < 0 || k & 1 ? 8 : k & 2 ? 5 : k & 4 ? 3 : k & 8 ? 6 : k & 16 ? 7 : k & 256 ? 9 : 0;
         }
         if (F.buskT > 0) return 5;
         if (F.waveT > 0) return 6;
@@ -2894,7 +2954,7 @@ ctx.foot = {
     get parkedCar() {
         const c = F && F.car && F.car.stub;
         if (!c || !ctx.traffic.cars.includes(c)) return null;
-        return { x: c.x, z: c.z, h: c.h, key: F.car.key, paint: (F.car.colors && F.car.colors.Paint) || null, wrecked: !!F.car.wrecked, drivable: !!F.car.drivable };
+        return { x: c.x, z: c.z, h: c.h, key: F.car.key, paint: (F.car.colors && F.car.colors.Paint) || null, wrecked: !!F.car.wrecked, drivable: !!F.car.drivable, handling: F.car.handling || null };
     },
     /** Something that isn't a traffic car hit her (a friend's car in a party): src = { h, speed, who? }. */
     bump(src) {
@@ -2907,6 +2967,8 @@ ctx.foot = {
     /** Her feet's height (m) and the ground under her (a bench 0.55, a car's hood / roof…). */
     get height() { return F ? F.y || 0 : 0; },
     get ground() { return F ? F.ground || 0 : 0; },
+    /** She stands on a floor of the place (a step, a deck), not on a thing she climbed · how hard she last landed (0…1). */
+    get softFloor() { return !!(F && F.floor); }, get landP() { return F ? F.landP || 0 : 0; },
     /** The yaw "up on the stick" walks toward (the free camera's) — moves' roll uses it too. */
     get frameYaw() { return F ? (F.frameYaw != null ? F.frameYaw : F.h) : null; },
     /** Jump now (features/moves' slide → LONG JUMP passes { long: true, vx, vz }): applied on her next walking frame. */
@@ -2916,9 +2978,15 @@ ctx.foot = {
     /** Lulu's on-foot Object3D / Person (people.js) while walking. */
     get obj() { return F && F.lulu ? F.lulu.obj : null; },
     get person() { return F ? F.lulu : null; },
+    /** The same person by the name the street scenes call her (`ctx.foot.lulu.act("eat")`): it never existed, so she stood still in all of them. */
+    get lulu() { return F ? F.lulu : null; },
+    /** ★ Cartoon stars over somebody's head for a moment (robbery's BONKs). */
+    stars: seeStars,
     /** The borrowed ride she's driving (null in her own car): { kind, vtype, color }. */
     get vehicle() { return shell ? { kind: shell.key, vtype: shell.vtype, color: shell.colors && shell.colors.Paint || null } : null; },
     get borrowed() { return shell ? shell.vtype : null; },
+    /** Where her eyes are in it (core/camera.js): undefined = her own car · null = the usual place · [height, forward, look]. */
+    get shellEye() { return shell ? shell.eye || null : undefined; },
     /** Her OWN car this run: "ok" (she's in it / fine) | "parked" (left on the road, in one piece) | "wrecked" | "gone" (impounded / left behind). */
     get ownCar() { return ownCar; },
     /** Her own parked car takes ctx.car's current skin (features/shops: picking which car to drive in her driveway). */
@@ -3000,6 +3068,8 @@ ctx.foot = {
     /** A low ceiling outdoors: fn(x, z) (world) → its height, 0 = none. The camera stays under it while she's under it. → remove(). */
     addLid(fn) { LIDS.push(fn); return () => { const i = LIDS.indexOf(fn); if (i >= 0) LIDS.splice(i, 1); }; },
     /** 🪜 Raised ground she walks up onto: fn(x, z) (world) → metres above the street, 0 = none. → remove(). */
+    /** Raised ground at (x, z): its height, 0 = the street. */
+    floorAt(x, z) { let h = 0; for (const f of FLOORS) h = Math.max(h, f(x, z) || 0); return h; },
     addFloor(fn) { FLOORS.push(fn); return () => { const i = FLOORS.indexOf(fn); if (i >= 0) FLOORS.splice(i, 1); }; },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway

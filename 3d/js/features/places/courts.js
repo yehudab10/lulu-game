@@ -42,6 +42,7 @@ function courtTown() { const P = ctx.civic && ctx.civic.place; return (P && P.id
 //             "judge", "bailiff" and "lulu" (Lulu herself, in the gallery) are always there
 //   hearings  [{ title, steps }] — a step is [castKey, text] | { do: "gavel" | "luluToStand" | "luluToGallery" | a name in
 //             def.acts | fn(H, api) } | { choose: { who, text, options: [{ label, then: [steps] }] } } (H.choices records them)
+//   again     (default false) once heard, it is heard again when available() says there's a new matter (else: heard is heard)
 //   oneADay   (default true) one hearing a real day · solo (default true) locked in a 🎉 party · available() → may it run now?
 //   priority  (default 0) higher = heard first when several cases are open in the same town
 //   setup(H, api) / tick(H, dt, api) / shot(who, H) → a camera or null / acts { name: fn(H, api) } / done(H) at every
@@ -70,6 +71,9 @@ export const hearingToday = (c = caseById("shloime")) => !!c && !caseDone(c) && 
  *  hearing of each case a real day (`oneADay`); her own trials (law/court.js, Abba in Midwood) never go through the docket. */
 export function caseIn(town) {
     const here = CASES.filter(c => !c.town || c.town === town).sort((a, b) => (b.priority || 0) - (a.priority || 0));   // (stable: same priority → registration order)
+    // (heard once, and there's a NEW matter: the same loan behind a second time, an appeal filed anew, a judge who couldn't reach the Council. Only a case
+    //  that says `again`, and only one whose ruling itself ends its matter: nothing is ever paid twice for the same one — test moneyreload)
+    for (const c of here) if (c.again && c.available && caseDone(c) && c.available()) { progress(c).n = 0; saveSoon(); }
     const open = here.filter(c => !caseDone(c) && (!c.available || c.available()));
     return open.find(c => hearingToday(c)) || open[0] || null;
 }
@@ -111,7 +115,7 @@ const SHOT = {
     petitioner: [[-2.1, 1.75, -3.1], [-3.25, 1.3, -0.35], 40], petCounsel: [[-0.8, 1.75, -3.1], [-1.95, 1.35, -0.35], 40],
     respCounsel: [[2.1, 1.75, -3.1], [3.25, 1.35, -0.35], 40], respondent: [[0.9, 1.75, -3.1], [1.95, 1.3, -0.35], 40],
     bailiff: [[-3.3, 1.9, -1.4], [-5.7, 1.5, -3.6], 40], gallery: [[-0.6, 1.8, 0.6], [-2.2, 1.05, 2.95], 42],
-    stand: [[1.5, 2.1, -2.1], [3.9, 1.9, -5.05], 40],
+    stand: [[1.5, 2.1, -2.1], [3.9, 1.72, -5.05], 40],
 };
 let H = null;
 registerState("placesHearing", {
@@ -120,7 +124,7 @@ registerState("placesHearing", {
         const c = caseById(data.id);
         H = { c, n: data.n, t: 0, C: null, cast: {}, seat: {}, extra: [], speaker: null, choices: [], done: false, flow: null, back: data.back };
         A.setMusic("../court.mp3");
-        H.flow = runFlow(f => play(f));
+        H.flow = runFlow(f => play(f), finish);
     },
     exit() {
         if (!H) return;
@@ -196,8 +200,8 @@ async function line(f, who, text) {
     // (whoever speaks has their own face in the box: it guessed at the nearest head — a juror's, over the judge's words)
     const P = H.cast[who] || (H.faces && H.faces[who]);
     await dlgSay(sp.name, text, { emoji: sp.emoji, color: sp.color, auto: 0, person: P && P.obj && P.obj.parent ? P : undefined });
+    check(f);                // (she may have left while it was being said: the hearing, H, is gone)
     H.speaker = null;
-    check(f);
 }
 function shotOn(who) {
     const C = H.C, own = H.c.shot && H.c.shot(who, H);

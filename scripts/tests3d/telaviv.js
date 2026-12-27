@@ -30,16 +30,30 @@ module.exports = {
     t.check("Ben Gurion's kerb lists Jerusalem AND Tel Aviv", await g(`(() => { const D = ctx.abroad.destinations().map(d => d.id); return D.includes("jerusalem") && D.includes("telaviv"); })()`), JSON.stringify(await g(`ctx.abroad.destinations().map(d => d.id)`)));
 
     // ── the debug entry: ▶ PLAY → on foot on Rothschild ──
+    // (the lens never starts inside her: the "climbing out of the car" shot, with no car there, was pressed into her own middle for half a second)
+    await g(`(window.__near = 99, window.__nearIv = setInterval(() => { const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, c = ctx.camera && ctx.camera.position; if (!F || !F.lulu || ctx.state !== "footRun" || !c) return; const o = F.lulu.obj.position, d = Math.hypot(c.x - o.x, Math.max(0, Math.abs(c.y - 0.9) - 0.8), c.z - o.z); if (d < window.__near) window.__near = d; }, 8), true)`);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun"`, "?abroad=il&town=telaviv puts her on foot in Tel Aviv", 120000)) return;
     await g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     await t.frames(20);
+    const near = await g(`(clearInterval(window.__nearIv), window.__near)`); t.check("from the first frame on the lens stands outside her", near > 0.75, String(near));
     t.check("she's in Israel (ctx.region) at Tel Aviv (stage 1's ctx.abroad.at)", (await g(`ctx.region.id + ":" + ctx.abroad.at`)) === "il:telaviv", await g(`ctx.region.id + ":" + ctx.abroad.at`));
     const hers = await g(`(() => { const F = ctx.foot.debug.F, pr = ctx.foot.debug.interactables(); return { car: !!F.car, own: ctx.foot.ownCar, label: pr ? pr.label : "" }; })()`);
     t.check("her car stayed in America: no car of hers at the kerb, no 🚗 GET BACK IN", !hers.car && hers.own === "gone" && !/GET BACK IN|GET IN/.test(hers.label), JSON.stringify(hers));
     t.check("the code-built pieces are up", (await g(`ctx.telaviv.built`)).includes("streets"), JSON.stringify(await g(`ctx.telaviv.built`)));
     const look = await g(`(() => { const D = ctx.town.debug, T = D.S.T; return { stops: T.stops.length, parked: T.pcars.length, stores: T.stores.length, fronts: T.fronts.length, homes: T.homes.length, scale: T.signs.scale }; })()`);
     t.check("no cars, no parked cars, no stop signs; no US storefront states / FOR LEASE fronts", look.stops === 0 && look.parked === 0 && look.homes === 0 && look.stores === 0 && look.fronts === 0 && look.scale >= 0.5, JSON.stringify(look));
+    // she stays in the town: past the end of a street she used to walk on without end
+    {
+      const walk = async (x, z, a, b, n) => {
+        await g(`(() => { const F = ctx.foot.debug.F, at = ctx.town.debug.world(${x}, ${z}); window.__was = window.__was || [F.pos.x, F.pos.z]; F.pos.set(at.x, 0, at.z); return true; })()`); await t.frames(2);
+        for (let i = 0; i < n; i++) { await g(`(ctx.foot.debug.F.pos.x += ${a} * 0.4, ctx.foot.debug.F.pos.z += ${b} * 0.4, true)`); await t.frames(1); }
+        return g(`(() => { const F = ctx.foot.debug.F, l = ctx.town.debug.local(F.pos.x, F.pos.z); return [+l.x.toFixed(1), +l.z.toFixed(1)]; })()`);
+      };
+      const far = [await walk(-240, -40, -1, 0, 260), await walk(110, -330, 0, -1, 260)];
+      t.check("past the ends of the streets she stops within 60 m", far[0][0] > -312 && far[1][1] > -406, JSON.stringify(far));
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(window.__was[0], 0, window.__was[1]); return true; })()`); await t.frames(4);
+    }
     const bh = await t.L(`import("./js/models.js").then(m => { const def = __lulu3d.ctx.town.def, keys = ["tlv_b3", "tlv_b4", "tlv_b4a", "tlv_sea8", "tlv_sea6", "tlv_upper"], mats = k => { const n = new Set(); m.models[k] && m.models[k].traverse(o => o.material && n.add(o.material.name)); return [...n]; };
       return { fill: def.faceKinds.bauhaus.fill, upper: def.upper.town_mw_store.key, pave: !!def.paveToFronts, solar: !!def.solar,
         ok: keys.every(k => { const n = mats(k); return n.includes("Tank") && n.includes("Panel") && n.includes("Window") && !n.includes("TankWood") && !n.includes("TankRoof") && !n.includes("FireEscape"); }) }; })`);
@@ -55,6 +69,10 @@ module.exports = {
         probe("Rothschild Blvd", -335, -126, 2.6); probe("Rothschild Blvd", -335, -126, -12.7); probe("Rothschild Blvd", -335, -126, 12.7);
         probe("Gordon St", -96, 48, 6); probe("Gordon St", -96, 48, -6); probe("Dizengoff St", -185, 185, 6.4); probe("Tayelet", -245, 245, 7.7); probe("Tayelet", -245, 245, -7.7); return bad.slice(0, 8); })()`);
       t.check("Rothschild (the walk + both sidewalks) → Gordon → the Tayelet, Dizengoff: nothing solid in the way", blocked.length === 0, JSON.stringify(blocked));
+      // …nor standing over it: the skyline's last tower came down in the shops at both ends of Dizengoff, across the sidewalk, and she walked through it
+      const over = await t.L(`import("three").then(T => { const D = __lulu3d.ctx.town.debug, r = D.S.T.root, o = D.PL.ORIGIN, L = [], bad = []; r.updateMatrixWorld(true); r.traverse(m => { if (m.isMesh && !m.isInstancedMesh) L.push(m); });
+        for (let a = -185; a <= 185; a += 6) for (const d of [-8.4, 8.4]) { const p = D.pt("Dizengoff St", a, d), h = new T.Raycaster(new T.Vector3(o.x + p.x, 90, o.z + p.z), new T.Vector3(0, -1, 0)).intersectObjects(L, false)[0]; if (h && h.point.y > 9) bad.push(a + ":" + d + ":" + h.point.y.toFixed(0)); } return bad; })`);
+      t.check("no building stands on Dizengoff's sidewalks", over.length === 0, over.join(" "));
       await at(-2.6, -300, 0);
       const z0 = await g(`ctx.foot.debug.F.pos.z`);
       await t.stick(0, -1);
@@ -169,6 +187,10 @@ module.exports = {
       t.check("a Monday night: dancing, but not Thursday's crowd", mo === "night" && v3.dance && !v3.dance2 && !v3.queue, mo + " " + JSON.stringify(v3));
       const fr = await set(5, 14, "noon"), v4 = await vis();
       t.check("Friday afternoon: the beach fills up (Tel Aviv stays open into Shabbos)", fr === "friday" && v4.friday, fr + " " + JSON.stringify(v4));
+      // (Shabbos keeps Friday's full beach, but not Friday's words: "Friday on the beach" was her line on a Shabbos morning)
+      await set(1, 14, "noon"); await g(`((window.__say0 = ctx.foot.say), (window.__saw = []), (ctx.foot.say = function (o, x) { window.__saw.push(String(x)); return window.__say0.apply(this, arguments); }), 1)`);
+      await set(6, 12, "noon"); const sw = await g(`((ctx.foot.say = window.__say0), window.__saw)`);
+      t.check("Shabbos at the beach: she says it's Shabbos, never Friday", sw.some(x => /Shabbos/.test(x)) && !sw.some(x => /Friday/.test(x)), JSON.stringify(sw));
       const goods = await g(`({ adult: ${NT}.barGoods("tlv_beachbar", true), kid: ${NT}.barGoods("tlv_beachbar", false), kioskDay: ${NT}.barGoods("tlv_kiosk", true) })`);
       t.check("the beach bar's drinks only behind ctx.adult; limonana for everyone; the kiosk pours only after dark",
         goods.adult.includes("tlvBeer") && !goods.kid.includes("tlvBeer") && !goods.kid.includes("tlvArak") && goods.kid.includes("tlvLimonana") && !goods.kioskDay.includes("tlvBeer"), JSON.stringify(goods));
@@ -185,7 +207,7 @@ module.exports = {
       await t.shot("beachbar-thursday");
       await t.L(`import("./js/features/shops/card.js").then(m => (m.closeCard(true), true))`);
       await t.frames(10);
-      await g(`(ctx.il.IL.force = null, true)`);
+      await g(`(ctx.il.IL.force = { day: 1 }, true)`);
       await time("noon");
     });
 
@@ -261,6 +283,55 @@ module.exports = {
       await pick(1);
       const bg = await t.until(`__lulu3d.ctx.abroad.at === "benGurion" && __lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.def.id === "benGurion" && window.__interiors.room.ready`, "at Ben Gurion", 90000);
       t.check("Ben Gurion airport → she's in Ben Gurion's hall, still in Israel, nothing paid", bg && (await g(`ctx.region.id`)) === "il" && (await coins()) === c0, `${await g(`ctx.abroad.at`)} · ${c0 - await coins()}`);
+    });
+
+    // (the title looked for her house on the highway from where she stood: from here it found the beach leg, 24 km off, and her lawn was sand)
+    await step("home on the title", async () => {
+      if (!await t.boot("&enable=town,foot,homes,world,journey,atmos,seasons&abroad=il&town=telaviv")) return;
+      await g(`(L3.startRun({ mode: "cruise", quick: true }), 1)`);
+      if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.id === "telaviv"`, "in Tel Aviv again", 90000)) return;
+      await g(`(L3.setState("title"), 1)`); await t.frames(30);
+      const w = await t.L(`(async () => { const { home } = await import("./js/features/world/home.js"), { env } = await import("./js/features/journey/env.js"), c = __lulu3d.ctx, q = c.world.highway.point(home.park.s, home.park.d, {}); return { site: home.site, off: Math.round(Math.hypot(q.x - home.park.x, q.z - home.park.z)), d: Math.round(home.park.d), sand: +env.sand.toFixed(2) }; })()`);
+      t.check("from Tel Aviv to the title: her house is found by the highway, its lawn is grass", w.site === "town" && Math.abs(w.d) < 2000 && w.sand === 0, JSON.stringify(w));
+      const sub = await t.L(`(document.querySelector("#screen") || document.body).innerText`);
+      t.check("▶ PLAY says where she goes on, not \"Start at home\"", /Go on in Tel Aviv/.test(sub) && !/Start at home/.test(sub), sub.slice(0, 120));
+    });
+
+    // (the light followed the stretch of highway her car was left at in America: from km 24 Tel Aviv's noon was a brown dusk, from km 38 its paving desert sand)
+    await step("its own light", async () => {
+      if (!await t.boot("&enable=town,foot,homes,world,journey,atmos,seasons,abroad,telaviv,jerusalem")) return;
+      await t.L(`import("./js/features/abroad/region.js").then(m => { m.S.region = "us"; m.S.at = ""; m.S.ticket = null; })`);      // (she was in Israel in the save)
+      await g(`(L3.startRun({ mode: "cruise", s: 38000 }), 1)`);
+      if (!await t.until(`__lulu3d.state === "playing"`, "on the road at km 38", 60000)) return;
+      const ENV = `import("./js/features/journey/env.js").then(m => ({ key: m.env.key, desert: +m.env.desert.toFixed(2), sand: +m.env.sand.toFixed(2) }))`, home = await t.L(ENV);
+      await t.L(`import("./js/features/abroad/region.js").then(m => { m.S.region = "il"; m.S.at = "telaviv"; return __lulu3d.ctx.abroad.destinations().find(d => d.id === "telaviv").go(); }).then(() => 1)`);
+      if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.id === "telaviv"`, "from there to Tel Aviv", 90000)) return;
+      await t.frames(20);
+      const there = await t.L(ENV);
+      t.check("her car left in the desert at home: Tel Aviv keeps its own light and ground", home.desert === 1 && there.key === "fall" && there.desert === 0 && there.sand === 0, JSON.stringify({ home, there }));
+    });
+
+    // ── a town looks like itself, however far she has driven: Midwood's noon was a dusk from km 24 on, sand from km 35, the Vegas night after that ──
+    await step("towns look like themselves", async () => {
+      if (!await t.boot("&enable=town,foot,homes,world,journey,atmos,seasons")) return;
+      await t.L(`import("./js/features/abroad/region.js").then(m => { m.S.region = "us"; m.S.at = ""; m.S.ticket = null; })`);
+      await g(`(L3.startRun({ mode: "cruise", s: 300 }), 1)`);
+      if (!await t.until(`__lulu3d.state === "playing"`, "on the road", 60000)) return;
+      await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.atmos.debug.weather("clear", 0, true), ctx.town.load("midwood"), true)`); await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models", 60000);
+      const LOOK = `import("./js/features/journey/env.js").then(m => { const c = __lulu3d.ctx, u = c.world.sky.material.uniforms, i = c.atmos.info(); return { key: m.env.key, sand: +m.env.sand.toFixed(2), desert: +m.env.desert.toFixed(2), sun: +c.lights.sun.intensity.toFixed(2), top: u.top.value.getHexString(), fog: c.scene.fog.color.getHexString(), night: +i.night.toFixed(2), exit: Math.round(c.town.highwayS || 0) }; })`;
+      const seen = [], road = [];
+      for (const km of [0, 24, 35, 52]) {
+        await g(`(() => { const s = ${km * 1000 + 300}, p = ctx.world.road.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.world.prebuild(s); return true; })()`); await t.frames(120);
+        road.push(await t.L(LOOK));
+        await g(`(ctx.town.warp({ town: "midwood", exitS: ctx.town.exitOf("midwood", ${km * 1000}), speed: 0, quiet: true }), true)`); await t.until(`__lulu3d.ctx.town.active`, "in Midwood", 30000); await t.frames(120);
+        seen.push(await t.L(LOOK));
+        await g(`(ctx.town.leave("highway"), L3.setState("playing"), true)`); await t.frames(120);          // (out by the on-ramp)
+        const back = await t.L(`import("./js/features/journey/env.js").then(m => ({ s: Math.round(__lulu3d.ctx.car.s), key: m.env.key, desert: +m.env.desert.toFixed(2), its: m.paletteAt(__lulu3d.ctx.car.s).key }))`);
+        t.check(`…from the town at km ${Math.round(back.s / 1000)} back on the highway: the road's own scenery (${back.its}) is there again`, back.key === back.its && (back.its !== "desert" || back.desert > 0.5), JSON.stringify(back));
+      }
+      const same = q => JSON.stringify(Object.assign({}, q, { exit: 0 })), far = seen[3].exit > seen[1].exit && seen[1].exit > seen[0].exit;
+      t.check("Midwood at noon at km 0, 24, 35 and 52: the same light and the same ground", far && seen.every(q => same(q) === same(seen[0])), JSON.stringify(seen));
+      t.check("…and the road between keeps its changing scenery", new Set(road.map(q => q.key)).size >= 3, JSON.stringify(road.map(q => q.key)));
     });
   },
 };

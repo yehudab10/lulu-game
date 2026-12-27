@@ -66,6 +66,7 @@ module.exports = {
       const p2 = await shiftOf("trader", "shout", "TR", "miss", "three orders missed");
       t.check("🕰️ never shouted: missed", await g(`${FD}.TR.log.slice(-3).every(x => x.q === "miss")`), String(p2));
       t.check("📄 the SHOUT button + the sheet are gone", await g(`!document.querySelector("#finShout.on") && !document.querySelector("#finSheet.on")`));
+      await t.frames(20); t.check("…and nothing unseen of it goes on eating taps in the middle of the screen", await t.L(`(() => { const e = document.querySelector("#finShout"); if (!e) return true; const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !(q && e.contains(q)); })()`));
     });
     await step("the tape rule (pure)", async () => {
       t.check("🔁 the wiggle is seeded (the same seed, the same tape)", await g(`${FD}.R.wiggle(20, 7, 12) === ${FD}.R.wiggle(20, 7, 12)`));

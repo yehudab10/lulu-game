@@ -13,11 +13,12 @@
 // (no new .glb: 2–4 draw calls a spot),
 // built when the town is entered and disposed with it. Placed from ctx.town.spot(…) — never fixed coordinates
 // (towns move: ci/oneworld).
+import { soon } from "../../core/soon.js";
 import * as THREE from "three";
 import { lensProp } from "../../core/lensfolk.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
-import { input, glyph } from "../../input.js";
+import { input, glyph, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
 import { tone } from "../parking/sfx.js";
 import { esc } from "./hud.js";
@@ -240,7 +241,7 @@ function openCard(spot) {
 }
 
 // ── per frame: the 🕹️ / 📋 bob, the drive-up prompt ───────────────────────
-/** Solid: the cabinet is one block, the board's two posts are (she can walk between them). Added once the town's own
+/** Solid: the cabinet is one block, the board from post to post (its panel starts at her waist: between them she walked through it). Added once the town's own
  *  chunk is the active one (at town:enter it isn't yet), into the town's collider grid. */
 function addSolids() {
     const ch = ctx.world.activeChunks();
@@ -249,11 +250,13 @@ function addSolids() {
     if (!tc) return;
     for (const sp of SP.list) {
         const yaw = Math.atan2(sp.nx, sp.nz), cx = Math.cos(yaw), cz = -Math.sin(yaw);
-        const cs = sp.kind === "arcade" ? [[0, 0.52]] : [[-1.0, 0.2], [1.0, 0.2]];
+        const cs = sp.kind === "arcade" ? [[0, 0.52]] : [-1, -0.6, -0.2, 0.2, 0.6, 1].map(u => [u, 0.2]);
         for (const [lu, r] of cs) SP.cols.push(tc.addCollider({ x: sp.x + cx * lu, z: sp.z + cz * lu, r, kind: "prop" }));
     }
     SP.solid = true;
 }
+// (in the car: the prompt says ✋, and a phone has no ✋ there)
+addTouchButton({ id: "owGames", emoji: "🎉", label: "GAMES", action: "interact", visible: () => SP.shown && ctx.state === "playing" });
 hook("update", (dt, P) => {
     if (SP.list.length && !SP.solid) addSolids();
     if (!SP.list.length) return;
@@ -271,7 +274,8 @@ hook("update", (dt, P) => {
     SP.shown = show;
 }, 20);
 
-on("town:enter", () => { try { build(); } catch (e) { console.error("[openworld] spots", e); } });
+const up = () => { try { build(); } catch (e) { console.error("[openworld] spots", e); } };
+on("town:enter", e => { if (e && e.drove) soon("spots", up); else up(); });          // (driving in: in one of the next frames)
 on("town:leave", () => clear());
 on("title", () => clear());
 

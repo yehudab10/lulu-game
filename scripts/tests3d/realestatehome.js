@@ -32,6 +32,11 @@ module.exports = {
       await g(`JSON.stringify({ st: L3.state, town: ctx.town.active && ctx.town.id, pos: ctx.foot.pos && [+ctx.foot.pos.x.toFixed(1), +ctx.foot.pos.z.toFixed(1)], want: [${rec.x.toFixed(1)}, ${rec.z.toFixed(1)}] })`));
     t.check("…her car at a kerb nearby", await g(`(() => { const c = ctx.foot.parkedCar; return !!c && Math.hypot(c.x - ${rec.x}, c.z - ${rec.z}) < 45; })()`));
     await t.shot("start-at-her-house");
+    // in and out of her own door: the lens has room behind her (it sat 1.2 m off: her back filled an upright phone)
+    { const vp = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await g(`ctx.realestate.goIn(${JSON.stringify(rec.id)}, "owner")`);
+      if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && __interiors.room.ready`, "in her house", 40000)) { await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out of her house", 20000); await t.frames(60);
+        const d = await g(`Math.hypot(ctx.camera.position.x - ctx.foot.pos.x, ctx.camera.position.z - ctx.foot.pos.z)`); t.check(`out of her own house the camera has room (${d.toFixed(1)} m)`, d > 3); }
+      await t.page.setViewportSize(vp); }
     // dinner is always at Ima's
     await g(`ctx.onegame.home({ family: true })`);
     t.check("dinner still brings her home to the family (Midwood)", await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.ctx.town.id === "midwood"`, "dinner at Ima's", 30000));

@@ -92,6 +92,9 @@ module.exports = {
         if (!ok || typeof ok === "string") { t.check(`${orient} ${nm}: opens (${ok})`, false); continue; }
         await shot(nm, orient);
         await audit(`${orient} ${nm}`, o.sel);
+        // (what Bubbe says at the end of a trip: whole on a phone held upright, and never the tops of a line that is cut off)
+        if (nm === "tripdone") { const q = await t.L(`(() => { const b = document.querySelector("#screenCard .quote"), q = b && b.querySelector(".q"); return q && { whole: q.scrollHeight <= q.clientHeight + 1, box: getComputedStyle(b).webkitLineClamp }; })()`);
+          t.check(`${orient} tripdone: Bubbe's words aren't cut through`, q && q.box === "none" && (orient === "side" || q.whole), JSON.stringify(q)); }
         if (o.lotCam) {
           // the car the card is about stands in the free space above the card (projected into the screen)
           const v = await t.L(`(() => { const ctx = __lulu3d.ctx, sp = ctx.town.spot("lot_" + (ctx.shops.debug.card.cardFocus() || "purple")); if (!sp) return null;

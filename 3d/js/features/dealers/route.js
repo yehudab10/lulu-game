@@ -358,7 +358,7 @@ export function follow(R, dt, opts = {}) {
     else if (v0 > v + 0.35) brake = Math.max(0.12, Math.min(1, (v0 - v) * 0.3));
     if (v < 0.05 && v0 < 0.8) { throttle = 0; brake = 1; }
     R.v = v;
-    return { steer, throttle, brake, handbrake: false, analog: true, blocked: gap < 12 && v0 > 1 };
+    return { steer, throttle, brake, hold: true, handbrake: false, analog: true, blocked: gap < 12 && v0 > 1 };
 }
 
 export const routeDebug = { NAV, startOf, destOf, search, buildTown, buildExit, exitFor, follow, gapAhead, obstacles, boxBusy };

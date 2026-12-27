@@ -39,7 +39,8 @@ module.exports = {
       if (!await t.until(`__lulu3d.ctx.underworld.debug.E && __lulu3d.ctx.underworld.debug.E.phase === "run"`, "the bump-and-lift", 10000)) return;
       const stolen = await g(`${U}.E.stolen`);
       // she's 2.3 m behind him (out of his ✋ grab-on-contact reach), he's tired (slower), facing him: □
-      await g(`(() => { const E = ${U}.E, F = ctx.foot.debug.F; E.runT = 8; const n = ctx.world.road.nearest(E.x, E.z, ctx.car.s, {}); const p = ctx.world.road.point(n.s - E.dir * 2.3, n.d, {});
+      await g(`(() => { const E = ${U}.E, F = ctx.foot.debug.F; E.runT = 8; { const m = ctx.world.road.nearest(E.x, E.z, ctx.car.s, {}), far = ctx.world.road.point(m.s + E.dir * 14, m.d, {}); E.x = far.x; E.z = far.z; }          // (well past her own parked car: beside it the same button rightly vaults it)
+        const n = ctx.world.road.nearest(E.x, E.z, ctx.car.s, {}); const p = ctx.world.road.point(n.s - E.dir * 2.3, n.d, {});
         F.pos.set(p.x, 0.05, p.z); F.lulu.obj.position.copy(F.pos); return true; })()`);
       const d0 = await g(`(() => { const E = ${U}.E, F = ctx.foot.pos; return +Math.hypot(E.x - F.x, E.z - F.z).toFixed(2); })()`);
       await g(`(() => { const E = ${U}.E; const F = ctx.foot.debug.F; F.vel.set(0, 0, 0); const n = ctx.world.road.nearest(E.x, E.z, ctx.car.s, {}), q = ctx.world.road.point(n.s + E.dir * 1.2, n.d, {}); F.lulu.obj.rotation.y = Math.atan2(q.x - F.pos.x, q.z - F.pos.z); return true; })()`);

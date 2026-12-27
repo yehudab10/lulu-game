@@ -36,7 +36,7 @@ export function tillNow(place, hour, robbed, now = Date.now()) {
  *  now — a place that saw her in other clothes is only × LOOK.place as alert (it's looking for the other girl). */
 export function alertNow(rec, now = Date.now(), calm = RISK.placeCalm, look = null) {
     if (!rec) return 0;
-    const days = Math.max(0, (now - (rec.at || now)) / 86400000), a = Math.max(0, (rec.alert || 0) - calm * days);
+    const days = Math.abs(now - (rec.at || now)) / 86400000, a = Math.max(0, (rec.alert || 0) - calm * days);
     return look != null && rec.look != null && rec.look !== look ? a * LOOK.place : a;
 }
 /** After a job at a place: its new record (`calm`: how fast that place forgets — the casino keeps her photo; `look`: the

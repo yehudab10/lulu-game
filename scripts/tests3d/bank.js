@@ -103,6 +103,10 @@ module.exports = {
       const o = await toChoice();
       t.check("…she pitches an account: Open (free) / Just chatting / Not today", o.length === 3 && /Open an account/.test(o[0]), o.join(" | "));
       await t.shot("bank-teller-pitch");
+      // (her pane was a solid board: nobody saw the teller, and the chat was filmed straight down the brass rail over her window)
+      await t.frames(20); const W = await g(`(() => { const R = window.__interiors.room, T = ctx.THREE, c = ctx.view.camera, h = R.byId.teller.p.obj.position.clone(); h.y += 1.5; const d = h.clone().sub(c.position), D = d.length(), rc = new T.Raycaster(c.position, d.normalize(), 0.05, D - 0.4); rc.camera = c;
+        const solid = x => (x.object.visible || x.object.userData.inShell) && !(x.object.material.transparent && x.object.material.opacity < 0.5), hit = rc.intersectObjects(R.rayRoots(), true).filter(solid).map(x => x.object.material.name); rc.set(c.position, new T.Vector3(0, -1, 0)); rc.near = 0; rc.far = 0.45; return { hit, under: rc.intersectObjects(R.rayRoots(), true).filter(solid).map(x => x.object.material.name) }; })()`);
+      t.check("…and she's in the picture: through her glass, no brass rail under the lens", !W.hit.length && !W.under.length, JSON.stringify(W));
       await pickOpt(/Open an account/);
       for (let k = 0; k < 20 && !(await cardUp()); k++) { if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(6); }
       t.check("…an account opens (free) and the account card shows", (await g(`ctx.bank.open`)) && (await cardUp()) && (await coins()) === 500 && (await bal()) === 0);

@@ -8,6 +8,7 @@
 // The town lets the interior state play in it (ctx.town.allowState("interior")) — only for the bank (and
 // features/homes' houses): any other interior in a town still sends her back to the highway, as before.
 import * as THREE from "three";
+import { readBoth } from "../../core/twoway.js";
 import { ctx, on, setState } from "../../core/ctx.js";
 import { Kit } from "../decor/props.js";
 import { defineInterior, sliced, pool, pick } from "../interiors/engine.js";
@@ -16,6 +17,7 @@ import { BANK, JOB, TELLER, TELLER_BK, GUARD, LINE, FOUNDER, LOLLY, CHASE } from
 import { setPlan, soloBlocked, bankHeat, J, goIn, roomTick, steppedOut, nightIn } from "./job.js";
 import { W } from "./playdata.js";
 import { tick as playTick, lookAt, known, on as playing } from "./play.js";
+import * as kit from "../shops/kit.js";
 import { prop, inTown, stat, inParty, partyFree } from "./common.js";
 import { vaultLabel, vaultAct, roleLabel, roleAct } from "./crew.js";
 
@@ -49,6 +51,8 @@ const def = defineInterior({
         // 🏛️ set-dressed (ci/roomdress): the name in gold, panels, an island, the loan desk, rates, pendants — bank-set.js
         try { yield* dressBank(rt); } catch (e) { console.error("[bank] dress", e); }
 
+        // (the teller's window is GLASS: the model's pane is a solid board. Nobody at the counter saw her, and a chat was filmed down its brass rail)
+        rt.root.traverse(o => { if (!o.isMesh || !o.material || o.material.name !== "GlassBank") return; const m = o.material = rt.own(o.material.clone()); m.transparent = true; m.opacity = 0.22; m.depthWrite = false; o.castShadow = false; });
         try { furniture(rt); } catch (e) { console.error("[bank] furniture", e); }
         // ── people ──
         rt.person("teller", "heistTeller", "teller", { name: "The Teller", collide: false });
@@ -135,7 +139,7 @@ function furniture(rt) {
 /** A little painted board: a big line and a small one. */
 function board(rt, [a, b], w, h) {
     const c = document.createElement("canvas"); c.width = 384; c.height = Math.round(384 * h / w); const g = c.getContext("2d"), H = c.height; g.fillStyle = "#1F4D3A"; g.fillRect(0, 0, 384, H); g.strokeStyle = "#C9A646"; g.lineWidth = 8; g.strokeRect(5, 5, 374, H - 10); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#F4E3A1"; g.font = "800 56px Fredoka, Arial"; g.fillText(a, 192, H * 0.38); g.fillStyle = "#CDE3D6"; g.font = "700 32px Fredoka, Arial"; g.fillText(b, 192, H * 0.74);
-    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, side: THREE.DoubleSide })));
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), readBoth(rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, side: THREE.DoubleSide }))));
 }
 /** 👀 A look around on an ordinary visit: one thing learned, said in one line how much she has. */
 async function look(rt, what) { await lookAt(rt, what, townId()); if (!rt.disposed && ["founder", "guard"].includes(what)) rt.bubble(W.known(known(townId())), rt.lulu.obj, 2.6); }
@@ -170,6 +174,7 @@ function door() {
 export function enterBank({ night = false } = {}) {
     const sp = inTown() && ctx.town.spot("bank");
     if (!sp || !ctx.interiors || !ctx.interiors.bank) return false;
+    if (!night && kit.shutSay("bank")) return false;       // (Shabbos / Yom Tov; round the back at night is its own business)
     const n = ctx.world.road.nearest(sp.x, sp.z, ctx.car.s, {});
     const dr = { id: "bank", s: n.s, d: n.d, side: Math.sign(n.d) || 1 };
     const b = BANK[townId()] || BANK.lakewood;
@@ -183,7 +188,7 @@ export function enterBank({ night = false } = {}) {
 }
 on("boot", () => {
     if (ctx.town && ctx.town.allowState) ctx.town.allowState("interior");
-    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: door, r: 2.6, door: true, walkIn: { id: "bank" }, label: () => (nightIn() ? "🌙 ROUND THE BACK" : `🏦 ENTER ${((BANK[townId()] || BANK.lakewood).name).toUpperCase()}`), short: "BANK", act: () => enterBank({ night: nightIn() }) });
+    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: door, r: 2.6, door: true, walkIn: { id: "bank" }, label: () => (nightIn() ? "🌙 ROUND THE BACK" : kit.open("bank") ? `🏦 ENTER ${((BANK[townId()] || BANK.lakewood).name).toUpperCase()}` : `🏦 ${((BANK[townId()] || BANK.lakewood).name).toUpperCase()} — ${kit.closedLine("bank")}`), short: "BANK", act: () => enterBank({ night: nightIn() }) });
 });
 // only the town's own buildings play inside a town — the bank and a house (features/homes' "home": its families
 // live on these streets) — and, since ci/doors, ANY room she walks into from the street (below); a room that opens while
@@ -193,9 +198,9 @@ const TOWN_INTERIORS = new Set(["richOffice", "richIsland", "richStudio", "yacht
 // from this town's street (or reached from another room) is IN the town — whatever its id. The list above only still
 // matters for a room that opens while she isn't on foot here (driving, a cutscene); a new walk-in room needs no entry
 // on it. (Leaving "quietly" from a stand-alone town — Manhattan — put her past its exit on the highway.)
-on("state", ({ from, to, data }) => {
+on("state", ({ to, data }) => {
     if (to !== "interior" || !inTown() || (data && TOWN_INTERIORS.has(data.id)) || !ctx.town.leave) return;
-    if ((from === "footRun" || from === "interior") && ctx.foot && ctx.foot.active) return;
+    if (ctx.foot && ctx.foot.active) return;       // (whatever stood between two rooms: down Tunkel's stairs, through to the pet show, the town was gone when she came out)
     // (…and a room somebody DROVE her to that puts her back where she was — `from: "car"`, features/highlife's town car: at
     //  her wheel in Midwood / Manhattan the town packed itself away under her car and she came out on the highway)
     if (data && data.from === "car") return;

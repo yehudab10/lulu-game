@@ -126,7 +126,7 @@ function open(row) {
     if (dina()) return false;
     if (row.adult && !ctx.adult) return false;
     const u = S.used[row.id], days = (row.cap && row.cap.days) || 1;
-    if (u && (days <= 1 ? dayKey(new Date(u)) === dayKey() : now() - u < days * DAY)) return false;   // (once a real day / in N days)
+    if (u && (days <= 1 ? dayKey(new Date(u)) === dayKey() : Math.abs(now() - u) < days * DAY)) return false;   // (once a real day / in N days)
     if (row.offer && offerLive()) return false;
     return true;
 }

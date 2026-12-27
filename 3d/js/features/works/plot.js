@@ -52,7 +52,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     }
     function standRide(r) {
         if (S.B) { S.group.remove(S.B.group); free(S.B.group); S.B = null; } if (!r) return;
-        S.thin = -1; S.B = R.buildRide(r, { matte: K.matte, low: K.lowTier(), site: S.mode === "site" }); S.wayOff = false; S.group.add(S.B.group); S.group.updateMatrixWorld(true); S.B.update(0, { still: true });
+        S.thin = -1; S.B = R.buildRide(r, { matte: K.matte, dye: K.shirts, low: K.lowTier(), site: S.mode === "site" }); S.wayOff = false; S.group.add(S.B.group); S.group.updateMatrixWorld(true); S.B.update(0, { still: true });
         if (S.unseat) S.unseat(); const u = K.seats(SEAT0, SEATN * 2, id => friendSeat(id % SEATN, id >= SEATN)); S.unseat = u;
         K.clock(CLK, R.period(r), () => !!S.riding, S.group, 45);
         if (!S.lunch) { const k = new Bag(); k.cyl(0.03, 0.03, 9, "#C9A27A", 0, -4.6, 0, {}, 6); k.cyl(0.36, 0.26, 0.26, "#C99B68", 0, 0, 0, {}, 12); k.torus(0.3, 0.03, "#8D5A33", 0, 0.14, 0, {}, Math.PI, 12); k.box(0.34, 0.16, 0.2, "#E0AE6C", -0.06, 0.17, 0, { ry: 0.4 }); k.box(0.36, 0.05, 0.22, "#C2475A", -0.06, 0.18, 0, { ry: 0.4 }); k.ball(0.07, "#5E8C31", 0.18, 0.18, 0.08, { sx: 1.8 }, 7); k.cyl(0.05, 0.05, 0.3, "#4DD0E1", 0.14, 0.25, -0.1, {}, 8); S.lunch = K.matte(k.build("works_lunch")); S.lunch.visible = false; S.group.add(S.lunch); }
@@ -98,7 +98,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
     async function plans(over = false) {
         if (S.ui || S.riding || S.talking || S.mode !== (over ? "open" : "empty")) return; if (!over && !W.free(LOT) && !W.tour()) return void K.say(S.fink && S.fink.obj, T.one, 4); const F = ctx.foot.debug.F, me = ctx.foot.person; if (!me) return;
         let seed = (Math.random() * 60000) | 0, dice = () => R.clean({ move: pick(R.MOVE_IDS), theme: pick(R.THEME_IDS), size: 1, speed: 1, safety: 1, seed: seed = (seed * 7 + 131) % 60000 }), r = dice(), built = null, how = "own";
-        const tour = W.tour(); if (tour) { S.talking = S.fink; const c = await choose(FINK.name, T.tour(tour.name), [tour.n ? `Empty the box · ${tour.n} coins` : "Is it behaving?", "Good"], { emoji: "🎢", person: S.fink }); if (c === 0) K.say(S.fink && S.fink.obj, pick(W.tourBox() ? L.box : L.empty), 3); S.talking = null; return; }
+        const tour = W.tour(); if (tour) { S.talking = S.fink; const c = await choose(FINK.name, T.tour(tour.name), [tour.n ? `Empty the box · ${tour.n} coin${tour.n === 1 ? "" : "s"}` : "Is it behaving?", "Good"], { emoji: "🎢", person: S.fink }); if (c === 0) K.say(S.fink && S.fink.obj, pick(W.tourBox() ? L.box : L.empty), 3); S.talking = null; return; }
         if (over) { S.fink = person(FINK, 1.6, 15.4, 0.15); for (const p of [...S.folk, ...(S.pk || []), S.op]) if (p) p.obj.position.y = -60; S.mode = "plan"; }
         S.ui = { t: 0, a: 0 }; const home = F.pos.clone(), show = () => { S.mode = "plan"; standRide(r); empty.hide(true); };
         const ok = ctx.foot.script({ noPickups: true, update(dt) { F.pos.copy(home); me.update(dt, {}); return !!S.ui; }, camera(dt) { return planCam(dt); }, abort() { S.ui = null; } });
@@ -140,7 +140,7 @@ export function makePlot({ LOT, SEAT0, CLK, W, n = 0 }) {
         try {
             if (!mine) return void await theirs(row);
             for (; ;) {
-                const box = Math.floor(row.box || 0), p = B.paint(row.r), worn = W.worn(row) < 0.93, o = [["Ride it", "ride"], [box ? `Empty the box · ${box} coins` : "What's in the box?", "box"]]; const rent = W.rent(LOT); if (rent) o.push([`Pay the ground rent · ${rent} coins`, "rent"]); if (worn) o.push([`Paint it · ${p} coins`, "paint"]); o.push(["Tear it down", "down"], ["Not now", ""]);
+                const box = Math.floor(row.box || 0), p = B.paint(row.r), worn = W.worn(row) < 0.93, o = [["Ride it", "ride"], [box ? `Empty the box · ${box} coin${box === 1 ? "" : "s"}` : "What's in the box?", "box"]]; const rent = W.rent(LOT); if (rent) o.push([`Pay the ground rent · ${rent} coins`, "rent"]); if (worn) o.push([`Paint it · ${p} coins`, "paint"]); o.push(["Tear it down", "down"], ["Not now", ""]);
                 const c = await choose(NEPHEW.name, row.full ? "The box is full, so I shut the gate. I don't know where else to put it." : pick(L.nephew), o.map(q => q[0]), { emoji: "🎢", person: S.op }), a = c < 0 ? "" : o[c][1];
                 if (!a) return; if (a === "ride") { ride(); return; }
                 if (a === "box") { const n = W.take(LOT); await dlgSay(NEPHEW.name, n ? pick(L.box) : pick(L.empty), { person: S.op }); if (n) K.sfxWin(false); continue; }

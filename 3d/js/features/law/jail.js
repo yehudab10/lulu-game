@@ -206,7 +206,7 @@ registerState("lawJail", {
         UI.hideAll();
         st = { data, phase: "load", t: 0, cellmateT: 2.5, guardT: 0, courtT: 22, j: null, serve: null, lock: null, esc: null, sResume: data.sResume };
         A.setMusic("../prison.mp3");
-        flow = runFlow(f => main(f, data));
+        flow = runFlow(f => main(f, data), () => brokeOff(data));
     },
     exit() {
         if (flow) flow.kill();
@@ -264,6 +264,7 @@ async function main(f, data) {
     emit("law:booked", { charges: st.j.charges, bail: st.j.bail });
     emit("arrest", { charges: st.j.charges });   // multiplayer's WANTED-poster board listens for this
     await intake(f);
+    st.cell = true;
     await cellPhase(f);
 }
 
@@ -336,10 +337,12 @@ function snap() {
 
 // ── the cell: escape / bail / lawyer / court ─────────────────────────────
 function cellShot() {
-    J.shot.set(V(-0.9, 1.75, 5.4), V(0.25, 1.25, -1.9), 50);
+    // (from further left the lock on the gate hung right across her face)
+    J.shot.set(V(0.15, 1.75, 5.4), V(innerWidth < innerHeight ? 0.12 : 0.45, 1.25, -1.9), 50);
 }
 async function cellPhase(f) {
     st.phase = "cell";
+    check(f);
     const j = jailShow();
     UI.fadeTo(false, 400);
     j.mate.obj.visible = true; j.guard.obj.visible = true;
@@ -365,7 +368,7 @@ function cellMenuHtml() {
     return `<h2>🚔 BOOKED!</h2>
         ${offer && offer.k === "spring" ? `<button class="btn pink" id="lawHelp"><span class="lbl">🔓 ${offer.name} is at the back door — GO!<small>out the door with her · you'll be a FUGITIVE</small></span></button>` : ""}
         ${ask && !locked ? `<p class="fine2" id="lawAsk"><b>🏃 ${ask} wants to BREAK OUT together — press 🏃 too, or wait for court</b></p>` : ""}
-        <p class="fine2"><span class="coin"></span> <b>${coins.toLocaleString()}</b> coins · booked ${S.offenses}× · ${S.convictions} strike${S.convictions === 1 ? "" : "s"}${S.convictions >= 2 ? " ⚠️" : ""}</p>
+        <p class="fine2"><span class="coin"></span> <b>${coins.toLocaleString("en-US")}</b> coins · booked ${S.offenses}× · ${S.convictions} strike${S.convictions === 1 ? "" : "s"}${S.convictions >= 2 ? " ⚠️" : ""}</p>
         <div class="sheet"><b>— CHARGE SHEET —</b>${j.charges.map(c => "• " + c).join("<br>")}</div>
         <div class="law-grid">
             <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : (again ? "🏃 Try again" : "🏃 Escape")}<small>${locked ? "the guard's onto you" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one makes a scene · both pick") : again ? "he's watching — it's harder now" : "pick the lock"}</small></span></button>
@@ -455,7 +458,7 @@ function showLawyers() {
     const j = st.j, tiers = lawyerTiers(j.abba);
     // (ci/cardui2: each lawyer a row — a drawn face on a disc (tinted by how good), the name + the one-line pitch, the fee a
     //  coin chip; the coins she has a pill; the old words stay as hidden text)
-    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Retain a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString()}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · fees scale with your charge sheet & strikes</span></p>`;
+    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Retain a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString("en-US")}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · fees scale with your charge sheet & strikes</span></p>`;
     const TINT = ["#c9c1cf", "#4aa8ff", "#ffc62b", "#9b6bff"];
     const btns = tiers.map((t, i) => {
         const fee = lawyerFee(t, j.charges.length), afford = t.free || wallet.coins >= fee;
@@ -605,7 +608,41 @@ function startEscape(kind = null, capOverride = "") {
     if (ev.kind === "faint") { j.guard.obj.position.set(6.5, 0, 2.2); }
     UI.caption("🏃 JAILBREAK!", cap);
     X.unlock();
-    flow = runFlow(f => escapeScript(f));
+    flow = runFlow(f => escapeScript(f), escapeOut);
+}
+/** The way out's script broke (a bug): she's out all the same, on the run. */
+function escapeOut() {
+    if (!S.lockup || S.lockup.mode !== "fugitive") {
+        if (st.j && st.j.charges.length) addWanted(st.j.charges);
+        saveLockup("fugitive", [], 0, 0, 55, 0, 0, false, { mode3d: run.mode });
+    }
+    UI.caption(""); UI.fadeTo(false, 300);
+    const foot = !carBack() && ctx.foot && ctx.foot.start;
+    resumeDriving({ s: st.sResume, fugitive: true, banner: "Cops will RECOGNIZE you...", onPlaced: foot ? () => ctx.foot.start("jailbreak") : null });
+    startFugitive(0);
+}
+/** Jail's script broke (a bug). On the way in or being booked: on to the cell, as ⏭ does. In the cell: out, nothing paid, still WANTED (like bail).
+ *  Serving: the time counts as served. */
+function brokeOff(data) {
+    UI.progress(null); UI.caption(""); UI.fadeTo(false, 300); H.hideScreen();
+    if (st.serve || data.serve) {
+        const fed = !!(data.serve && data.serve.fed);
+        clearLockup(); emit("law:release", { how: fed ? "fed" : "served", days: 0, fees: 0 });
+        if (fed && ctx.onegame && ctx.onegame.home) { ctx.onegame.home({ via: "bureau" }); return; }
+        goExit({ kind: "jail", dest: "foot", note: "", caption: "⛓️ Time served.", sResume: st.sResume });
+        return;
+    }
+    if (st.cellDone) return;            // (already on her way out)
+    if (!data.resume && !st.cell) {
+        st.cell = true;
+        flow = runFlow(async f => { if (!st.j) st.j = book(data.charges); await cellPhase(f); }, () => brokeOff(data));
+        return;
+    }
+    const cs = ((st.j && st.j.charges) || data.charges || (data.resume && data.resume.charges) || []).filter(c => typeof c === "string");
+    if (cs.length) addWanted(cs);
+    clearLockup(); st.cellDone = true;
+    emit("law:release", { how: "bail", paid: 0 });
+    goExit({ kind: "police", dest: carBack() ? "drive" : "foot", footReason: "copWalk", note: rideNote(), caption: "🚪 They lost the key AND the form. Out — but still WANTED 'til court. 🚨", sResume: st.sResume });
 }
 async function escapeScript(f) {
     await f.sleep(2.6);
@@ -655,7 +692,8 @@ async function serveTime(f, sv) {
     st.pose = { who: "serve" };
     j.mate.obj.visible = true; j.guard.obj.visible = true; j.me.obj.visible = true;
     if (j.gate) j.gate.rotation.y = 0;
-    j.shot.set(V(0.4, 1.9, 5.0), V(-0.4, 1.2, -1.6), 52).cut();
+    const low = innerWidth > innerHeight && innerHeight <= 480;          // (a phone held sideways: closer, and a little to the left of them, where the plaque is)
+    j.shot.set(V(0.4, 1.9, 5.0), V(low ? -0.75 : -0.4, 1.2, -1.6), low ? 42 : 52).cut();
     tapArmed = true;
     X.cellSlam();
     await f.until(() => st.serve.days >= st.serve.total, 99999);
@@ -757,7 +795,8 @@ function animate(dt) {
     }
     cellTick(dt, j);          // (🔗 partners in the cell — crew.js)
     const portrait = window.innerWidth < window.innerHeight;
-    frameFor(j.set.camera, H.screenOpen() ? (portrait ? 1 : 1) : 0);
+    // (serving time on a phone's side: the plaque, its bar and the line under it took the top half, and what she said lay right across her)
+    frameFor(j.set.camera, H.screenOpen() ? 1 : 0, pose.who === "serve" && !portrait && window.innerHeight < 500 ? 0.22 : 0);
     j.shot.update(dt);
     UI.updateBubbles(j.set.camera);
 }
@@ -878,7 +917,7 @@ registerState("lawExit", {
         // (on the first frame, not inside this enter: foot's start changes the state itself — a soft cut is already
         //  covering the swap: goExit's dissolve)
         if (ctx.civic && ctx.civic.place) { xst.town = true; return; }
-        xflow = runFlow(f => exitScript(f, data));
+        xflow = runFlow(f => exitScript(f, data), () => driveOn(data));
     },
     exit() {
         if (xflow) xflow.kill();
@@ -966,9 +1005,13 @@ async function exitScript(f, data) {
     UI.fadeTo(true, 600);
     await f.sleep(0.65);
     check(f);
+    driveOn(data);
+}
+/** Back on the road (or on foot): the walk-out's last step, also when its script breaks. */
+function driveOn(data) {
     UI.caption("");
     UI.fadeTo(false, 500);
-    if (drive) { resumeDriving({ s: data.sResume, banner: data.caption }); return; }
+    if (data.dest === "drive") { resumeDriving({ s: data.sResume, banner: data.caption }); return; }
     // on foot: her car's impounded
     const foot = ctx.foot && ctx.foot.start;
     resumeDriving({ s: data.sResume, banner: data.caption, onPlaced: foot ? () => ctx.foot.start(data.footReason || "copWalk") : null });

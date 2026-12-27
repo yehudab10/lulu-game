@@ -69,11 +69,12 @@ export const L = {
     pass: ["The DMV. Abandon hope, all ye who take a number.", "I can feel the line from out here.", "Ima says she renewed her license here in 1994. She's still waiting for the photo."],
     title: "🪪 THE DMV", tagline: "Take a number. Then take a seat. Then take a nap.",
     machine: "🎫 Take a number",
-    ticket: (n, now) => `A-${String(n).padStart(3, "0")}. NOW SERVING A-${String(now).padStart(3, "0")}. ${n - now} people ahead of me. In DMV time, that's a week.`,
+    ticket: (n, now) => `A-${String(n).padStart(3, "0")}. NOW SERVING A-${String(now).padStart(3, "0")}. ${n - now} ${+(n - now) === 1 ? "person" : "people"} ahead of me. In DMV time, that's a week.`,
     ticketHave: n => `I already have A-${String(n).padStart(3, "0")}. Clutching it like a lottery ticket.`,
     called: n => `*ding* A-${String(n).padStart(3, "0")}, window 1!`,
     calledMe: "That's me! THAT'S ME!",
     noNumber: "Number, please. The machine's by the door. Everybody takes a number. Even the mayor. ESPECIALLY the mayor.",
+    rests: "Closed for {day}. Your place in line is safe. It hasn't moved since Tuesday anyway.",
     notYet: (n, now) => `You're A-${String(n).padStart(3, "0")}. I'm on A-${String(now).padStart(3, "0")}. Have a seat. Sitting makes it go faster. Scientifically.`,
     clerk: { name: "Mrs. Fruma Glick", emoji: "🪪", color: "#1E4E8C" },
     // ci/freedom (golden rule 14): cutting the line — the regulars shout, Mrs. Glick decides

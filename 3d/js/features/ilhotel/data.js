@@ -50,7 +50,7 @@ export const PLACES = {
             poor: "Ah. The King Dovid is… a dear hotel. There's a hostel on HaNevi'im — clean, cheerful — and family never charges. Go to your Dodah!",
             shabbosNo: "It's Shabbos, motek — no money at the desk until it's out. A booked room just goes on. Sit, have a cookie, Shabbat shalom.",
             shabbosBack: room => `Shabbat shalom! Room ${room} — the Shabbos elevator is on, it stops on every floor. Every. Floor.`,
-            late: "Late checkout? For you — three o'clock. Don't tell the man in 418, he asked rudely.",
+            late: "Late checkout? For you — three o'clock. Don't tell the man in 417, he asked rudely.",
             lateNo: "You already have late checkout. Any later and you'd be a tenant.",
             checkedOut: "Checked out! Come back — the walls will still be there. They've been there a while.",
             doorman: ["Welcome, welcome! Mind the step — it's from 1931.", "Taxi? No? Good. Walk. Jerusalem is for walking.", "My cousin has a shop on Ben Yehuda. Tell him Shimon sent you. He'll give you a 'special price'."],
@@ -125,7 +125,7 @@ export const PLACES = {
             lateNo: "You already have late checkout. Any later and you'd need a lifeguard license.",
             checkedOut: "Checked out! The sea isn't going anywhere. Come back.",
             doorman: ["Shalom! Shoes optional, smile required.", "Beach is that way. Everything is that way, actually.", "My brother teaches surfing. He's very bad at it. Very fun."],
-            piano: ["The DJ is playing something with waves in it. Real waves are right there, but okay.", "The lounge DJ takes requests. He plays them three hours later.", "Somebody's dancing by the pool. It's eleven in the morning."],
+            piano: ["The DJ is playing something with waves in it. Real waves are right there, but okay.", "The lounge DJ takes requests. He plays them three hours later.", "Somebody's dancing by the pool. The music's in here."],
             guests: ["A family from Brooklyn is comparing sunburns.", "A man in a towel is on a work call. With video.", "Two grandmothers have taken every beach chair 'for the grandchildren'. The grandchildren are in Haifa."],
         },
         tips: [

@@ -14,7 +14,7 @@
 // preserveDrawingBuffer), graded, framed, downloaded as a PNG, and a small JPEG
 // thumbnail goes into the album (store("play").album, last 6).
 import * as THREE from "three";
-import { ctx, registerState, setState, addMenuItem, css, emit, on } from "../../core/ctx.js";
+import { ctx, registerState, setState, addMenuItem, css, emit, on, hook } from "../../core/ctx.js";
 import { showPauseMenu } from "../../core/screens.js";
 import { shared } from "../../core/save.js";
 import { input, glyph, rumble } from "../../input.js";
@@ -24,6 +24,8 @@ import { icon } from "../../core/icons.js";
 import { SAVE, saveSoon, sfx, stat, ALBUM_MAX, lift, clamp } from "./common.js";
 import { FILTERS, FRAMES, filterCss, applyMatrix, drawOverlay, compositeOverlay } from "./frames.js";
 import { poseTarget, posesFor, setPose, updatePose, clearPose } from "./poses.js";
+import { SEE } from "../../core/seethrough.js";
+import { current } from "../interiors/engine.js";
 
 const PH = {
     on: false, saved: null, t: 0, lock: 0,
@@ -39,6 +41,7 @@ const PH = {
 registerState("playPhoto", {
     hud: false, touch: false, pausable: false, world: true, driving: false,
     exit(next) { if (PH.on) teardown(next, true); },
+    left(next) { if (PH.on) teardown(next, false); },      // (app.js › worldHooks: the state she was in has been left already)
     update(dt, P) { photoUpdate(dt, P); },
     camera() { return true; },
 });
@@ -73,7 +76,7 @@ export function openPhoto(from = "pause") {
         canvasFilter: ctx.renderer.domElement.style.filter,
         world: def.world,
     };
-    if (H.screenOpen()) H.hideScreen();
+    if (H.screenOpen()) H.hideScreen(true);
     ctx.paused = false;
     // the soft switch (see the header)
     ctx.states.playPhoto.world = def.world !== false;
@@ -176,7 +179,7 @@ function teardown(next, external) {
 }
 
 // ── the orbit camera ──────────────────────────────────────────────────────
-const _v = new THREE.Vector3(), _dir = new THREE.Vector3();
+const _v = new THREE.Vector3(), _dir = new THREE.Vector3(), HEM = 0.42;
 function subjectPoint(out) {
     const kind = PH.poseKind;
     if (kind === "foot") { const o = ctx.foot.obj; return out.set(o.position.x, o.position.y + 1.0, o.position.z); }
@@ -203,17 +206,33 @@ function initCamera(cam) {
     cam.getWorldDirection(_dir);
     PH.lookFrom.copy(cam.position).addScaledVector(_dir, _v.length());
 }
+hook("prerender", () => { if (PH.on && PH.saved) SEE.set(PH.saved.camObj.position, PH.target); });      // (the camera rig, which isn't holding the lens now, turns it off every frame)
+/** In a room the lens stops at the walls, as it does while she walks about in it: turned round, it stood behind one and the picture was a
+ *  bare wall. (Not in a room with a fixed lens or in the middle of a game in it: those pictures are taken from outside the box.) */
+const _t = new THREE.Vector3();
+function wallStop(pos, T) {
+    const r = PH.saved.state === "interior" ? current() : null;
+    if (!r || r.disposed || !r.camClip || !r.orbitOn()) return;
+    _t.set(T.x, Math.max(T.y, (r.lulu ? r.lulu.obj.position.y : 0) + 1.3), T.z); _dir.subVectors(pos, _t);
+    const D = _dir.length(); if (D < 0.6) return;
+    _dir.divideScalar(D);
+    const c = r.camClip(_t, _dir.x, _dir.y, _dir.z, D), d = Math.max(0.5, typeof c === "number" ? c : c.d);
+    if (d < D) pos.copy(_t).addScaledVector(_dir, d);
+}
 function applyCamera() {
     const cam = PH.saved.camObj, T = PH.target;
     const cp = Math.cos(PH.pitch);
     cam.position.set(T.x + Math.sin(PH.yaw) * cp * PH.dist, T.y + PH.rise + Math.sin(PH.pitch) * PH.dist, T.z + Math.cos(PH.yaw) * cp * PH.dist);
-    if (cam.position.y < 0.22) cam.position.y = 0.22;
+    // (never lower than the hem of her skirt, wherever she stands: up on steps, a terrace or a deck the lens sank to her feet)
+    cam.position.y = Math.max(cam.position.y, 0.22, PH.poseKind === "foot" ? T.y - 1.0 + HEM : 0);
+    wallStop(cam.position, T);
     // glide from where the game camera was looking onto the subject
     const e = Math.min(1, PH.t / 0.45), k = e * e * (3 - 2 * e);
     PH.look.set(T.x, T.y + PH.rise, T.z).lerp(PH.lookFrom, 1 - k);
     cam.up.set(0, 1, 0);
     cam.lookAt(PH.look);
     if (PH.roll) cam.rotateZ(PH.roll);
+    SEE.set(cam.position, PH.target);      // (a tree's leaves between the lens and her thin out here too: it opened inside a tree's crown on her own street, and she wasn't in the picture)
 }
 
 // ── per frame ─────────────────────────────────────────────────────────────
@@ -329,6 +348,8 @@ function photoInfo() {
         if (st) place = G.jArriving || /^arriv/.test(PH.saved ? PH.saved.state : "") ? st.nice : `the road to ${st.nice}`;
     } catch (e) { /* journey optional */ }
     if (PH.saved && /^foot/.test(PH.saved.state)) place = place === "the open road" ? "the sidewalk" : place;
+    // (a picture taken in the bank was "the open road" too: a room says its own name)
+    if (PH.saved && PH.saved.state === "interior") { const r = current(), nm = r && r.def && (r.def.name || r.def.short); if (nm) place = nm; }
     const now = new Date();
     const M = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][now.getMonth()];
     const wanted = ctx.law && ctx.law.wanted ? ctx.law.wanted : 0;
@@ -441,7 +462,7 @@ export function openAlbum(focus = 0) {
     const card = H.showScreen(albumHtml(), [
         { label: "🎯 Reset camera", cls: "alt", action: () => { initCamera(PH.saved.camObj); closeAlbum(); } },
         { label: `📸 Back to the camera ${glyph("back")}`, action: closeAlbum },
-    ], { onBack: closeAlbum, wide: true, focus });
+    ], { onBack: closeAlbum, wide: true, focus, cls: "pp-albumcard" });
     card.querySelectorAll(".pp-th").forEach(b => b.addEventListener("click", () => viewPhoto(+b.dataset.i)));
 }
 function closeAlbum() { H.hideScreen(); ui.ui.classList.toggle("off", !PH.ui); refreshUI(); }
@@ -538,6 +559,7 @@ body.play-photo > :not(#scene):not(#screen):not(#pp-root):not(script):not(style)
   .pp-bar.cam .pp-btn.snap { width: 66px; height: 66px; order: 0; margin: 0; } .pp-bar.cam .pp-btn.snap .e { width: 54px; height: 54px; }
   .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); }
 }
+/* (one row wherever the picture is wide: two rows, and the line that says how it works over them, lay across her and her car) */ @media (min-aspect-ratio: 1/1) and (min-height: 421px) and (min-width: 701px) { .pp-bar.cam { flex-direction: row; gap: 14px; } body:not(.touch) .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 112px); } }
 @media (max-height: 420px) { .pp-bar.cam { flex-direction: row; gap: 14px; } .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 96px); } }
 body.tv .pp-bar.cam .pp-btn { width: 96px; font-size: 16px; } body.tv .pp-bar.cam .pp-btn .e { width: 72px; height: 72px; } body.tv .pp-bar.cam .pp-btn .e svg { width: 42px; height: 42px; }
 body.tv .pp-bar.cam .pp-btn.snap { width: 112px; height: 112px; } body.tv .pp-bar.cam .pp-btn.snap .e { width: 92px; height: 92px; }
@@ -548,6 +570,9 @@ body.tv .pp-bar.cam .pp-btn.snap { width: 112px; height: 112px; } body.tv .pp-ba
   .pp-album { grid-template-columns: repeat(2, 1fr); } .pp-help { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); }
   .pp-top { max-width: calc(100vw - 20px); }
 }
+/* (a phone on its side: the way back to the camera was cut off by the card's edge; on a TV the two rows of buttons lay over her car) */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .card.pp-albumcard > .menu { position: sticky; bottom: -12px; flex-direction: row; justify-content: center; margin-top: 6px; padding: 6px 0 4px; background: linear-gradient(transparent, #FFF7EC 14px); z-index: 3; } .card.pp-albumcard h2 { font-size: 20px; margin: 0; } .card.pp-albumcard .fine { margin: 2px 0; } .card.pp-albumcard .pp-album { margin-top: 12px; } }
+@media (min-aspect-ratio: 1/1) { body.tv .pp-bar.cam { flex-direction: row; gap: 18px; } body.tv .pp-help { bottom: calc(3vh + 150px); } }
 body.tv .pp-top { top: 3vh; left: 3vw; } body.tv .pp-badge, body.tv .pp-chip { font-size: 20px; padding: 8px 18px; }
 body.tv .pp-help { font-size: 19px; bottom: calc(3vh + 132px); }
 body.tv .pp-bar { bottom: 3vh; }
@@ -616,7 +641,7 @@ export function refreshUI() {
         `</div><div class="pp-main">` +
         btn("album", last && last.img ? `<img src="${last.img}" alt="">` : icon("book", { size: 26 }), `Album${SAVE.album.length ? " " + SAVE.album.length : ""}`, G("pause", "Tab"), last && last.img ? "thumb" : "") +
         btn("snap", icon("camera", { size: 30 }), "", G("confirm", "Enter"), "snap", "📸 Take the photo") +
-        btn("exit", icon("check", { size: 26 }), "Done", G("back", "Esc")) +
+        btn("exit", icon("check", { size: 26 }), "Done", G("back", "Backspace")) +
         `</div>`;
 }
 on("device", () => refreshUI());

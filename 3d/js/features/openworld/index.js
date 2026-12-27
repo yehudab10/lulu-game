@@ -37,6 +37,7 @@ import { rumble, input } from "../../input.js";
 import * as H from "../../hud.js";
 import * as AU from "../../audio.js";
 import { tone } from "../parking/sfx.js";
+import { LAP } from "../../world.js";
 import { GAMES, ORDER, NEW_GAMES, winners } from "./games.js";
 import * as HUD from "./hud.js";
 import { beacon, hideBeacon, hideBeacons, roofProp, tickProps, beaconCount } from "./marks.js";
@@ -128,6 +129,8 @@ const FLAT = {
 // (g2: this copy knows the old lobby games as world games — games.js NEW_GAMES; an older copy in the group blocks them)
 const ROAM = { zone: null, exitS: null, leftExit: null, leftT: -9, extra: { z: "", ex: 0, g2: 1 } };
 const POSE = { s: 0, d: 0, h: 0 };
+/** The road metre of the town she's in, from the town itself (the note kept by town:enter / town:leave can be empty, and then a friend stayed on the lap she was on before). */
+const exNow = () => { const T = ctx.town; return Math.round((T && T.active && T.highwayS) || ROAM.exitS || 0); };
 function registerRoam() {
     if (!ctx.party || !ctx.party.addActivity) return;
     ctx.party.addActivity("roam", {
@@ -147,7 +150,7 @@ function registerRoam() {
         pose() {
             const z = zone();
             if (z !== ROAM.zone) { ROAM.zone = z; ctx.party.respawned(); }       // a new frame: friends restart my track
-            ROAM.extra.z = z; ROAM.extra.ex = Math.round(ROAM.exitS || 0);
+            ROAM.extra.z = z; ROAM.extra.ex = exNow();
             ctx.party.setExtra(ROAM.extra);
             if (!z) return null;
             const c = ctx.car;
@@ -218,7 +221,7 @@ function lateJoin(A) {
 /** → true once handled (joined beside the friend, or nothing to do); false = the friend's position hasn't come in yet. */
 function lightJoin(A) {
     if (ctx.party.isHost) return true;
-    if (ctx.state === "interior") { goToFriend(null); return false; }      // (out of her room first — then off to the friend)
+    if (ctx.state === "interior") { goToFriend(ctx.region && ctx.region.abroad ? findFriend(A) : null); return false; }      // (out of her room first — then off to the friend)
     const t = findFriend(A);
     if (!t) return false;
     if (!goToFriend(t)) return false;
@@ -230,6 +233,9 @@ function lightJoin(A) {
  *  dissolve hides it); she arrives ON FOOT beside the friend when the friend is walking / indoors (no climb-out scene),
  *  in her car just behind when the friend drives. → true once on her way, false = not yet (the caller tries again). */
 let roomOutAt = 0;
+/** How many of the group came before me (not counting friend t): each lands a car's length further back. Three who opened the same link landed in
+ *  one and the same spot, their cars inside each other. */
+function joinRow(t) { const L = members().filter(u => u !== t.uid); return Math.max(0, Math.min(6, L.indexOf(me()) - (L.includes(ctx.party.host) && ctx.party.host !== me() ? 1 : 0))); }
 const GT = { why: "" };          // (tests: why the last goToFriend didn't go)
 function goToFriend(t) {
     const r0 = goToFriend0(t);
@@ -238,6 +244,7 @@ function goToFriend(t) {
 }
 function goToFriend0(t) {
     if (ctx.state === "interior") {
+        const hold = noWayOut(t); if (hold) return hold;
         if (performance.now() - roomOutAt > 4000) { roomOutAt = performance.now(); const r = roomNow(); try { if (r && r.leave) r.leave(); } catch (e) { console.error("[openworld] out of the room", e); } }
         return "room";
     }
@@ -245,6 +252,9 @@ function goToFriend0(t) {
     if (ctx.state !== "playing" && ctx.state !== "footRun") return "state " + ctx.state;
     // (✈️ ci/il-office: overseas her cars stay in America — the cut below goes through one: it left it parked on Yaffo, and her in it when
     //  the climb-out was missed. There a friend is joined on foot, from on foot)
+    // (a passenger who asks for another friend gets out first: she was taken there and still counted as sitting in the first friend's car; if that
+    //  friend was walking, she stood there on foot, invisible to the group, with no way to get out)
+    if (riding() && riding() !== t.uid) stopRide(true);
     if (ctx.region && ctx.region.abroad) return besideAbroad(t);
     if (onFoot()) {
         if (ctx.foot.phase && ctx.foot.phase !== "walk") return "phase " + ctx.foot.phase;
@@ -253,15 +263,35 @@ function goToFriend0(t) {
         if (ctx.foot.drive) { const p = ctx.foot.pos; try { ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 }); } catch (e) { console.error("[openworld] join: her car for the cut", e); } }
         if (onFoot()) return "still on foot";
     }
-    if (t.zone) { if (!warpTo(t, t.foot ? 8 : 14)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t), t.zone); }
-    else { if (!warpTo({ zone: "", s: t.s, d: t.d }, t.foot ? 10 : 22)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t)); }
+    const row = joinRow(t) * 9;
+    if (t.zone) { if (!warpTo(t, (t.foot ? 8 : 14) + row)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t), t.zone); }
+    else { if (!warpTo({ zone: "", s: t.s, d: t.d }, (t.foot ? 10 : 22) + row)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t)); }
     return true;
 }
+/** ✈️ The trip's own rooms have no street behind them: out of Ben Gurion's hall, or off a plane, she landed on the TITLE and out of the group.
+ *  In the air she joins once she's down; from the hall she goes straight over, behind the travel card. → why not (yet), or "" = just leave */
+function noWayOut(t) {
+    const r = roomNow(), id = r && r.def && r.def.id, tell = (k, msg) => { if (IL.said !== k) { IL.said = k; H.toast(msg, "pink", { prio: 2 }); } return k; };
+    if (id === "tkaCabin" || id === "tkaBridge") return tell("air", "✈️ You're on a plane. Land first, then join them.");
+    if (id !== "benGurion" || !ctx.abroad) return "";
+    if (!t) return "no friend";
+    if (!r.data.stamped) return tell("passport", "🛂 Passport control first, then you can join them.");
+    if (!ilZone(t)) return tell(t.uid, `🚐 ${HUD.esc(nameOf(t.uid))} is on the way somewhere. Try again when they get there.`);
+    r.opts.exit = () => { ctx.abroad.cardShow(`🚐 → ${HUD.esc(nameOf(t.uid))}`, ""); IL.card = performance.now(); setState("playing"); };
+    return "";
+}
+/** (the card goes once she stands there; the friend moved on, the group ended while she was between places → where she sleeps in Israel) */
+setInterval(() => {
+    if (!IL.card || IL.busy) return;
+    if (onFoot() && zone()) { IL.card = 0; ctx.abroad.cardHide(); }
+    else if (ctx.state !== "playing" || !roam() || performance.now() - IL.card > 15000) { IL.card = 0; if (ctx.state === "playing") ctx.abroad.startAbroad(); else ctx.abroad.cardHide(); }
+}, 200);
 /** ✈️ Beside friend t in one of Israel's places, on foot all the way (her own city's streets or another's). → true once on her way */
-const IL = { busy: false, said: "" };
+const IL = { busy: false, said: "", card: 0 };
+const ilZone = t => !!(t.zone && ctx.town.towns[t.zone] && ctx.town.towns[t.zone].region);
 function besideAbroad(t) {
     const nm = nameOf(t.uid);
-    if (!t.zone || !(ctx.town.towns[t.zone] && ctx.town.towns[t.zone].region)) {          // (at the airport, on the road between two places: nowhere to stand yet; the join tries for ~20 s)
+    if (!ilZone(t)) {          // (at the airport, on the road between two places: nowhere to stand yet; the join tries for ~20 s)
         if (IL.said !== t.uid) { IL.said = t.uid; H.toast(`🚐 ${HUD.esc(nm)} is on the way somewhere. Try again when they get there.`, "pink", { prio: 2 }); }
         return "on the road";
     }
@@ -272,7 +302,7 @@ function besideAbroad(t) {
     ctx.town.load(t.zone).then(() => {
         if (!roam()) return;                                                                 // (the group was left while the place was loading)
         dissolve(() => {
-            const a = t.door ? 0 : (t.h || 0) + Math.PI, x = t.x + Math.sin(a) * (t.door ? 0 : 1.8), z = t.z + Math.cos(a) * (t.door ? 0 : 1.8), T = ctx.town;
+            const a = t.door ? 0 : (t.h || 0) + Math.PI + joinRow(t) * 0.8, x = t.x + Math.sin(a) * (t.door ? 0 : 1.8), z = t.z + Math.cos(a) * (t.door ? 0 : 1.8), T = ctx.town;
             if (zone() !== t.zone) {
                 if (onFoot() && ctx.foot.end) ctx.foot.end("friend");
                 if (T.active) T.leave("reset");
@@ -302,7 +332,7 @@ setInterval(() => {
     const cv = kind && pl && !pl.hw && typeof pl.id === "string" && pl.id ? [kind, pl.id, Math.round(pl.exitS || 0)] : null;
     const cvKey = cv ? cv.join(":") : "";
     if (ctx.state !== "interior" && !cv && !ROAM.extra.cv) return;
-    const z = zone(), ex = Math.round(ROAM.exitS || 0);
+    const z = zone(), ex = exNow();
     if (ROAM.extra.z === z && ROAM.extra.ex === ex && (ROAM.extra.cv ? ROAM.extra.cv.join(":") : "") === cvKey) return;
     ROAM.extra.z = z; ROAM.extra.ex = ex; ROAM.extra.cv = cv;
     ctx.party.setExtra(ROAM.extra);
@@ -345,7 +375,7 @@ function besideFriend(uid, tries = 300, from = null) {
     if (!fp || !rc || !rc.shown) { if (tries > 0 && ctx.party.active) setTimeout(() => besideFriend(uid, tries - 1, from), 100); return; }
     if (Math.hypot(fp.x - from.x, fp.z - from.z) > 4 || Math.hypot(rc.x - fp.x, rc.z - fp.z) < 8) return;
     const ok = (x, z) => !(ctx.unstuck && ctx.unstuck.normal) || !ctx.unstuck.normal(x, z, "foot");
-    const a0 = Math.atan2(fp.x - rc.x, fp.z - rc.z);         // (the side she's coming from first)
+    const a0 = Math.atan2(fp.x - rc.x, fp.z - rc.z) + joinRow({ uid }) * 0.8;         // (the side she's coming from first; the next one who comes, beside her)
     for (const r of [1.8, 2.6, 3.2]) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) {
         const a = a0 + k * Math.PI / 4;
         const x = rc.x + Math.sin(a) * r, z = rc.z + Math.cos(a) * r;
@@ -360,6 +390,15 @@ let pendingWarp = null;
 function afterWarp(fn, zoneWanted = "") { pendingWarp = { fn, at: performance.now(), zone: zoneWanted }; }
 let pendingGo = null;
 function afterGo(fn) { pendingGo = fn; }
+/** Where (x, z) is along the highway, however far from here. (nearest() looks round a hint only: from home a friend inside the weigh station was
+ *  "at km 11.9, 8 km off the road", and whoever joined her was set down there) */
+function hwAt(x, z, hint) {
+    const hw = ctx.world.highway || ctx.world.road; let n = hw.nearest(x, z, hint, {});
+    if (!hw.point || Math.abs(n.d) < 250) return n;
+    let best = 1e18, at = hint;
+    for (let s = Math.max(0, z - 2000); s < z * 1.15 + 3000; s += 80) { const q = hw.point(s, 0, {}), dx = q.x - x, dz = q.z - z, d = dx * dx + dz * dz; if (d < best) { best = d; at = s; } }
+    n = hw.nearest(x, z, at, {}); return n;
+}
 /** A friend's latest place: {uid, zone, ex, s, d, vs, x, z, h, foot} (the friend whose link I opened first, then the host). */
 function findFriend(A) {
     const list = members().filter(u => u !== me());
@@ -373,7 +412,7 @@ function findFriend(A) {
             //  the world's; on the highway → s / d)
             const x = p.x.at[0] / 10, z = p.x.at[1] / 10, zn = zoneOfPeer(p);
             if (zn) return { uid: u, zone: zn, ex: (p.x && p.x.ex) || 0, x, z, h: 0, s: 0, d: 0, vs: 0, foot: true, door: { x, z } };
-            const n = ctx.world.highway ? ctx.world.highway.nearest(x, z, ctx.car.s, {}) : ctx.world.road.nearest(x, z, ctx.car.s, {});
+            const n = hwAt(x, z, ctx.car.s);
             return { uid: u, zone: "", s: n.s, d: n.d, vs: 0, x: 0, z: 0, h: 0, foot: true, door: { x, z } };
         }
         if (p && p.m === 7 && p.x && Array.isArray(p.x.cv) && typeof p.x.cv[1] === "string" && p.x.cv[1] && (!A || p.aid === A.id)) {
@@ -399,6 +438,8 @@ function warpTo(at, back = 0) {
     if (at.zone && T && !T.active && T.load && !(T.loaded ? T.loaded(at.zone) : true)) return warpNow(at, back);   // (still downloading: it cuts in when it arrives)
     return dissolve(() => warpNow(at, back));
 }
+/** Two exits' road metres: the same exit, whole laps apart? */
+const lapsOff = (a, b) => { const k = Math.round((a - b) / LAP); return k !== 0 && Math.abs(a - b - k * LAP) < 3; };
 function warpNow(at, back = 0) {
     const T = ctx.town, car = ctx.car;
     const done = () => {
@@ -411,7 +452,8 @@ function warpNow(at, back = 0) {
     };
     if (at.zone) {
         if (!T || !T.enter) return false;
-        if (T.active && T.id !== at.zone) T.leave("reset");
+        // (…or the same town a lap away: its streets stand at another exit, and she was put down where they would be on the friend's)
+        if (T.active && (T.id !== at.zone || at.ex && T.attached && lapsOff(T.highwayS, at.ex))) T.leave("reset");
         if (!T.active) {
             const go = () => {
                 if (!T.active && !T.enter({ town: at.zone, exitS: at.ex || ROAM.exitS || car.s, speed: 0 })) { H.toast("🚧 Couldn't get into town — try again", "red"); return; }
@@ -427,7 +469,7 @@ function warpNow(at, back = 0) {
         return done();
     }
     if (T && T.active) T.leave("reset");
-    const s = Math.max(GRID_S, (at.s || 0) - back), d = at.d > 3.5 ? 5.25 : at.d < -3.5 ? -5.25 : at.d < 0 ? -1.75 : 1.75;
+    const own = !(roam() && ctx.G.mode === "party"), s = own ? (at.s || 0) - back : Math.max(GRID_S, (at.s || 0) - back), d = at.d > 3.5 ? 5.25 : at.d < -3.5 ? -5.25 : at.d < 0 ? -1.75 : 1.75;
     if (roam() && ctx.G.mode === "party") ctx.party.placeCar(s, Math.abs(d) < 1 ? 1.75 : d, 0);
     else { const p = ctx.world.road.point(s, d, {}); car.place(p.x, p.z, p.h); car.s = s; car.d = d; ctx.world.prebuild(s); }
     return done();
@@ -462,6 +504,7 @@ function sparkle(x, z) { if (ctx.car && ctx.car.fx) ctx.car.fx.burst(x, 1.2, z, 
 function warpToFriend(uid, quiet = false) {
     const p = roam() && members().includes(uid) ? ctx.party.peer(uid) : null;
     if (!p || !p.samples || !p.samples.length) { H.toast("📶 Can't see where they are yet", "red"); return false; }
+    if (!quiet && riding() === uid) { H.toast(`🚗 You're in ${nameOf(uid)}'s car already`, ""); return true; }
     const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f)) || (p.m === 7 && !!(p.x && Array.isArray(p.x.at)));   // (7 + a door: indoors)
     const t = z ? { uid, zone: z, ex: (p.x && p.x.ex) || 0, x: -sm.d, z: sm.s - OFF, h: sm.yaw, foot } : { uid, zone: "", s: sm.s, d: sm.d, foot };
     // (ci/friendsfix: from on foot / a room too — it waits for her to be out of the room, ≤ 8 s)
@@ -517,6 +560,8 @@ function getG() { return roam() ? ctx.party.activity.g || null : SOLO.g; }
 function setG(g) { if (roam()) ctx.party.setA(Object.assign({}, ctx.party.activity, { g })); else SOLO.g = g; }
 function send(kind, ...a) { if (roam()) ctx.party.sendEvent(kind, ...a); else hostEvent("me", kind, a); }
 const clone = o => JSON.parse(JSON.stringify(o));
+// (one activity at a time: a game can't start on a side job, but a robbery, a stray cameo or a job's call could start in the middle of her race against the clock)
+ctx.addActivity("owgame", () => { const g = getG(); return !!g && g.ph === "go" && Array.isArray(g.ps) && g.ps.includes(me()); });
 
 /** Host: a player's event. */
 function hostEvent(uid, kind, a) {
@@ -572,8 +617,10 @@ function launch(g, t) {
 }
 /** Opt in to the invitation that's open (once). */
 function optIn(g = getG()) {
-    if (!g || g.ph !== "in" || g.ps.includes(me()) || CL.optSent === g.n) return false;
-    CL.optSent = g.n;
+    if (!g) return false;
+    const inv = (roam() ? ctx.party.code : "s") + ":" + g.n;           // (the group too: a second group's first game has the same number, and her yes was swallowed)
+    if (g.ph !== "in" || g.ps.includes(me()) || CL.optSent === inv) return false;
+    CL.optSent = inv;
     send("owi", g.n);
     H.toast(`✅ You're in: ${GAMES[g.k].emoji} ${GAMES[g.k].name}!`, "gold");
     tone(660, 0.1, "triangle", 0.16, 990);
@@ -599,6 +646,10 @@ function hostTick(force = false) {
 }
 
 /** Why game k can't start from here right now ("" = it can). */
+/** Where her car can't be: abroad (it's at JFK), Coney Island (no cars: she came by train). She plays on her feet there — "Go" for a time trial
+ *  in Jerusalem put her pink car on Yaffo Street, and she drove it. The games made of cars bumping wait for a place with cars. */
+const noCar = () => !!(ctx.region && ctx.region.abroad) || !!(ctx.town && ctx.town.active && ctx.town.id === "coney");
+const BUMPS = new Set(["cnr", "kugel", "tag"]);
 function blockReason(k) {
     const G = GAMES[k];
     if (!G) return "?";
@@ -612,6 +663,7 @@ function blockReason(k) {
     const g = getG();
     if (g && g.ph === "go") return `${GAMES[g.k].emoji} ${GAMES[g.k].name} is already on`;
     if (g && g.ph === "in") return `${GAMES[g.k].emoji} ${GAMES[g.k].name} is starting — join in!`;
+    if (BUMPS.has(k) && noCar()) return "That one's played in cars, and yours isn't here";
     if (G.town && !zone()) return "Happens in town — take the exit 🏙️";
     if (roam() && NEW_GAMES.has(k) && members().some(u => u !== me() && !olderOk(u))) return "A friend has an older version — ask them to reload the game 🔄";
     return "";
@@ -631,7 +683,7 @@ function requestGame(k, opts = {}) {
 }
 function here() {
     const c = ctx.car, z = zone();
-    if (z) { const p = clearOfJams(c.pos.x, c.pos.z, c.h); return { zone: z, ex: Math.round(ROAM.exitS || 0), x: +p.x.toFixed(1), z: +p.z.toFixed(1), h: +c.h.toFixed(3) }; }
+    if (z) { const p = clearOfJams(c.pos.x, c.pos.z, c.h); return { zone: z, ex: exNow(), x: +p.x.toFixed(1), z: +p.z.toFixed(1), h: +c.h.toFixed(3) }; }
     return { zone: "", s: +c.s.toFixed(1), d: +c.d.toFixed(2) };
 }
 /** A town start spot that isn't inside one of the town's forever-jams (Route 9): the line-up goes behind the jam. */
@@ -653,7 +705,8 @@ function endGameNow() {
     const g = getG();
     if (!g || g.ph !== "go" || !isHost()) return false;
     const ng = clone(g); ng.ph = "done"; ng.endAt = Math.round(now()); ng.cut = true;
-    if (ng.k === "kugel") { ng.held[ng.it] = (ng.held[ng.it] || 0) + Math.max(0, Math.round(now() - ng.since)); ng.loser = ng.it; }
+    // (whoever has it now had it until now: called off early, the cop of the whole game "was the cop the least" and won)
+    if (ng.held) { ng.held[ng.it] = (ng.held[ng.it] || 0) + Math.max(0, Math.round(now() - ng.since)); if (ng.k === "kugel") ng.loser = ng.it; }
     setG(ng);
     return true;
 }
@@ -668,8 +721,9 @@ const SPOT_FALLBACK = { chair: "the one free parking spot", lake: "the lake (min
 function spotName(key, plan) {
     const S = plan && plan.def && plan.def.lines && plan.def.lines.SIGNS;
     const sign = S && (S[key] || (key === "band" && S.bandBus));
-    const raw = SPOT_FALLBACK[key] || (sign && sign[0]) || key;
-    return raw.length > 26 ? raw.slice(0, 25) + "…" : raw;
+    const he = sign && /[\u0590-\u05FF]/.test(sign[0]) && sign.find(x => typeof x === "string" && /[A-Za-z]{3}/.test(x));          // (a sign in Israel: its English line — "Race to עיריית ירושלים")
+    const raw = SPOT_FALLBACK[key] || he || (sign && sign[0]) || key;
+    return raw.length > 26 ? raw.slice(0, 27).replace(/\s+\S*$/, "") : raw;          // (whole words: "ST. SHLOIMY'S MEDICAL", not "…MEDICAL CEN…")
 }
 /** A spot (local) moved onto the nearest street's curb lane so a car can get right up to it → world {x, z}. */
 function onStreet(plan, lx, lz) {
@@ -797,6 +851,7 @@ function tickGames() {
     if (!g) { if (CL.n !== -1) leaveGame(); return; }
     const key = src + ":" + g.n + (g.ph === "in" ? "i" : g.ph === "off" ? "x" : "");
     if (key !== CL.key) enterGame(g, key);
+    if (g.ph === "in" || g.ph === "go") CL.lived = src + ":" + g.n;
     const t = now(), mine = g.ps.includes(me());
     // an open invitation from a game spot: walking / driving up to the spot opts me in (one from the phone: the chip / 📱 only)
     if (g.ph === "in") {
@@ -808,7 +863,7 @@ function tickGames() {
         return;
     }
     // the 3-2-1 (it shows over a paused game too: the party never stops)
-    if (g.ph === "go" && mine && t < g.t0 && ctx.state === "playing" && g.at.zone === zone()) {
+    if (g.ph === "go" && mine && t < g.t0 && atIt() && g.at.zone === zone()) {
         const G = GAMES[g.k], n = Math.ceil((g.t0 - t) / 1000);
         HUD.count(`${G.emoji} ${G.name.toUpperCase()}`, n > 3 ? "…" : n, roleLine(g));
         if (n <= 3 && CL.lastCount !== n) { CL.lastCount = n; tone(440, 0.12, "square", 0.16); rumble(0.1, 0.2, 80); }
@@ -818,7 +873,9 @@ function tickGames() {
         H.banner(`<b>GO!</b><small>${roleLine(g)}</small>`, 1600, { key: "ow", prio: 3 });
         tone(660, 0.18, "triangle", 0.2, 990); rumble(0.3, 0.6, 200, true);
     }
-    if (g.ph === "done" && CL.res !== key) { CL.res = key; finishGame(g); }
+    // (only a game this page has seen going on: the last one stays in the group's state, so a reload, or joining later, "finished" it
+    //  again: its scoreboard came up and a winner was paid once more for every reload)
+    if (g.ph === "done" && CL.res !== key) { CL.res = key; if (CL.lived === key) finishGame(g); }
     // a player who ended up in another zone mid-game (an on-ramp, a scene that sent her back to the highway): back in
     if (g.ph === "go" && mine && roam() && t > g.t0 && (g.at.zone || "") !== zone() && ctx.state === "playing" && !ctx.paused) {
         CL.away = (CL.away || 0) + 1;
@@ -857,7 +914,7 @@ function enterGame(g, key) {
     if (g.ph !== "go") return;
     const mine = g.ps.includes(me()), t = now();
     if (!mine) { if (roam()) H.toast(`${G.emoji} ${G.name} started without you — catch the next one!`, ""); return; }
-    if (onFoot() && ctx.state === "footRun") backInCar();          // (opted in on foot: the car's back under her for GO)
+    if (onFoot() && ctx.state === "footRun" && !noCar()) backInCar();          // (opted in on foot: the car's back under her for GO)
     if (ctx.phone && ctx.phone.isOpen && ctx.phone.closePhone) { try { ctx.phone.closePhone(); } catch (e) { /* fine */ } }
     if (riding()) stopRide(true);
     if (roam() && t < g.t0 + 1500 && CL.warped !== key) {
@@ -869,7 +926,7 @@ function enterGame(g, key) {
         if (far) { CL.before = Object.assign(here(), { n: g.n }); warpTo(g.at, back); } else CL.before = null;
     }
     emit("openworld:start", { k: g.k, n: g.n });
-    emit("stat", { id: "owGames", n: 1 });
+    if (g.ps.length > 1) emit("stat", { id: "owGames", n: 1 });          // ("Your first game with friends +50" came for a time trial all alone)
 }
 /** Where an invitation is: the spot it was started from, else the starter. */
 function invitePos(g) { return g.spot ? { x: g.spot.x, z: g.spot.z } : posOf(g.by); }
@@ -887,6 +944,8 @@ function warpBack() {
     if (!b || onFoot() || ctx.state !== "playing") return false;
     const g = getG();
     if (g && g.ph === "go" && g.ps.includes(me())) return false;          // (not while the game is still on)
+    if (riding()) stopRide(true);
+    if (onFoot()) backInCar();                                            // (…let out at the kerb, on her feet)
     CL.before = null;
     return warpTo(b, 0);
 }
@@ -932,7 +991,8 @@ function finishGame(g) {
         tone(90, 0.5, "sawtooth", 0.22, 40); rumble(0.9, 1, 500, true);
     }
     if (!mine) { H.toast(`${G.emoji} ${CL.lastTitle.replace(/<[^>]+>/g, "")}`, "gold"); return; }
-    const won = winners(g).includes(me());
+    // (called off before anybody won it: nobody's 20 coins — "Cop Tag", "Call it off", 20 coins, and again; a race somebody really finished stays hers)
+    const won = winners(g).includes(me()) && (!g.cut || !!(g.fin && g.fin[me()] != null));
     SAVE.games++;
     if (won) { SAVE.wins++; emit("stat", { id: "owWins", n: 1 }); if (g.ps.length > 1 && !G.coop) addCoins(20, "openworld"); }
     if (g.k === "pin" && g.ps.length === 1 && g.fin[me()] != null) {
@@ -947,7 +1007,7 @@ function finishGame(g) {
 }
 function showResults() {
     const app = roam() ? "owparty" : "nearby";
-    const ok = ctx.phone && ctx.phone.openPhone && ctx.state === "playing" && ctx.phone.openPhone(app, { results: true });
+    const ok = ctx.phone && ctx.phone.openPhone && atIt() && ctx.phone.openPhone(app, { results: true });
     if (!ok) H.banner(`<b>${CL.lastTitle}</b><small>📱 ${roam() ? "👯 Friends" : "📍 Nearby"} for the scoreboard + rematch</small>`, 4200, { key: "ow", prio: 2 });
 }
 
@@ -1006,6 +1066,13 @@ function stopSiren(uid) { const h = CL.sirens.get(uid); if (h) { try { h.stop();
 function stopSirens() { for (const uid of [...CL.sirens.keys()]) stopSiren(uid); }
 function decorateFriend(rc, p) { rc.noBonk = p.uid === riding(); }
 
+/** At it: at the wheel, or on her feet where no car of hers can be (noCar). */
+const atIt = () => ctx.state === "playing" || (ctx.state === "footRun" && onFoot() && noCar());
+function playStep(g) {
+    if (g && g.ph === "go" && CL.L && g.ps.includes(me()) && atIt() && (g.at.zone || "") === zone()) {
+        try { GAMES[g.k].play(g, me(), now(), X); } catch (e) { console.error("[openworld] play", e); }
+    }
+}
 // ── per driving frame: my claims, the town's party traffic, the solo clock ──
 hook("update", (dt, P, controlsOn) => {
     if (!roam()) SOLO.ms += dt * 1000;
@@ -1021,9 +1088,7 @@ hook("update", (dt, P, controlsOn) => {
         if (landed || performance.now() - w.at > 30000) { pendingWarp = null; if (landed) { try { w.fn(); } catch (e) { console.error("[openworld] after warp", e); } } }
     }
     const g = getG();
-    if (g && g.ph === "go" && CL.L && g.ps.includes(me()) && ctx.state === "playing" && (g.at.zone || "") === zone()) {
-        try { GAMES[g.k].play(g, me(), now(), X); } catch (e) { console.error("[openworld] play", e); }
-    }
+    playStep(g);
     pinTick(dt);
 }, 30);
 
@@ -1040,6 +1105,7 @@ hook("controls", ctl => {
 let hudT = 0;
 hook("hud", dt => {
     const car = ctx.car;
+    if (ctx.state === "footRun" && !ctx.paused && noCar()) { if (!roam()) SOLO.ms += (dt || 0) * 1000; playStep(getG()); }          // (a game on foot has the same clock + the same finish)
     HUD.arrowTick(onFoot() && ctx.foot.pos ? ctx.foot.pos : car.pos);
     hudT -= dt;
     if (hudT > 0) return;
@@ -1110,7 +1176,7 @@ function pinTick() {
 // ── lifecycle ────────────────────────────────────────────────────────────
 on("run:start", () => { SOLO.g = null; if (!party()) { unpin(); leaveGame(); } });
 on("title", () => { SOLO.g = null; unpin(); leaveGame(); clearTownTraffic(); });
-on("party:status", e => { if (e && e.want === false) { stopRide(true); leaveGame(); clearTownTraffic(); CL.last = null; } });
+on("party:status", e => { if (e && e.want === false) { stopRide(true); leaveGame(); clearTownTraffic(); CL.last = null; } else if (ctx.party.setX) ctx.party.setX("g2", 1); });          // (from her first packet on: in a friend's first second in the group a game was refused, "a friend has an older version")
 on("state", ({ to }) => { if (to !== "playing" && to !== "footRun" && to !== "playPhoto") HUD.hideAll(); });
 
 let lastW = 0;
@@ -1131,6 +1197,9 @@ const E = {
 registerApps(E);
 on("boot", () => initSpots(E));
 initRide(E);
+/** Is she playing a game with friends (or a time trial) right now? What Ima's steering-flipping call, texts, grudges, payphones and Dvorah's
+ *  jobs ask before they come: the old race room answered it, and since that room went nobody did: they came in the middle of a race. */
+ctx.multiplayer = { get inRace() { const g = getG(); return !!(g && g.ph === "go" && g.ps.includes(me())); } };
 ctx.openworld = {
     /** Towns in a 🎉 party: only while the party free-roams (town/index.js asks). */
     partyTowns: () => roam(),
@@ -1157,9 +1226,9 @@ ctx.openworld = {
     /** world(local {x, z, h}) → the same pose in world coords (in place): the town can stand turned at its interchange */
     /** 🌍 The live town loop cars (traffic cars; data.key is the seeded loop key) — the Purim van dresses one. */
     townCars: () => [...TT.cars.values()],
-    townLoops: () => (TT.plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; TT.plan.world(o.x, o.z, o); if (h != null) o.h = TT.plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null),
+    townLoops: () => { const plan = TT.plan; return plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; plan.world(o.x, o.z, o); if (h != null) o.h = plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null; },      // (its own plan: the community's cars still steer by it in the frame the town goes, and stopped for good on an error)
     debug: {
-        findFriend: A => findFriend(A), get goWhy() { return GT.why; },
+        findFriend: A => findFriend(A), hwAt, get goWhy() { return GT.why; },
         CL, SOLO, NP, TT, townCarsAt, townLive, townClaims, rideLog: () => RLOG.slice(), townSpot, beaconCount, sights: townSights, pins, hostTick, getG, here,
         /** tests: claim a game event as me (exactly what play() would send). */
         claim: (k, ...a) => send(k, ...a),

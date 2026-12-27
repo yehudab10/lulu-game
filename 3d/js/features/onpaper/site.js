@@ -49,8 +49,11 @@ function storey(P, y, raw, i, crooked) {
 }
 function man(key, colors, x, z, ry, scale = 1) { let p = null; try { p = spawnPerson(key, { colors, scale }); } catch (e) { return null; } if (!p) return null; p.obj.position.set(x, 0, z); p.obj.rotation.y = ry; p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; }); p.home = { x, z, ry }; V.g.add(p.obj); return p; }
 function helmet(p, hex) { const g = new THREE.SphereGeometry(0.225, 9, 5, 0, 6.3, 0, 1.5), m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.5 }), h = new THREE.Mesh(g, m); h.position.set(0, 1.64, 0); h.scale.set(1, 0.95, 1.1); p.obj.add(h); V.own.push(g, m); }
-const solid = (x, z, r, kind = "house") => { const w = world(x, 0, z), c = ctx.town.addCollider({ x: w.x, z: w.z, r, kind }); if (c) V.solids.push(c); };
+const solid = (x, z, r, kind = "house") => { const w = world(x, 0, z), c = ctx.town.addCollider({ x: w.x, z: w.z, r, kind, tall: kind === "fence" }); if (c) V.solids.push(c); };
 
+/** The booth has a roof: the lens stays under it while she does (from above there was only orange; a step out from its edge too). */
+let lidOn = false; const _l = new THREE.Vector3();
+function lid() { if (lidOn || !ctx.foot || !ctx.foot.addLid) return; lidOn = true; ctx.foot.addLid((x, z) => { if (!V.g || !V.booth) return 0; V.g.worldToLocal(_l.set(x, 0, z)); return Math.abs(_l.x - AT.booth[0]) < 3.2 && _l.z > AT.booth[1] + 0.25 && _l.z < AT.booth[1] + 4.25 ? 2.5 : 0; }); }
 /** p = the project (rules.js) or null · home = the finished building's facts · o: { extraDown } */
 export function build(p, home = null) {
     const sp = ctx.town && ctx.town.active && ctx.town.spot && ctx.town.spot(LOT); if (!sp) return false;
@@ -58,6 +61,7 @@ export function build(p, home = null) {
     V.M = Object.assign(mats(), { win: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.15 }), lit: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.15, emissive: new THREE.Color("#FFC36B"), emissiveIntensity: 0 }) }); const P = new Parts(), done = !!(p && p.done) || !!home, f = p ? p.f : 0, s = p ? signs(p) : { crew: 4, crane: true, car: "old" }, low = ctx.gfx && ctx.gfx.tier === "low";
     const Bd = V.B = new Boards({ gone: { lines: GONE.note, bg: "#FFF59D", fg: ["#263238", "#5D4037"] }, hat: { lines: ["DANGER! HOLE!", "it was here first"], bg: "#FDD835", fg: ["#111111", "#5D4037"], border: "#111111" }, office: { lines: ["SALES OFFICE", "come in. it's open. it has no door."], bg: "#E65100", fg: ["#FFFFFF", "#FFE0B2"] }, name: { lines: [NAME, "6 floors"], bg: "#FFFFFF", fg: ["#0D3B57", "#E65100"] }, name7: { lines: [NAME, "6 floors. SIX."], bg: "#FFFFFF", fg: ["#0D3B57", "#E65100"] }, vaad: { lines: ["THE BUILDING'S BOARD", "don't write on it. people wrote on it."], bg: "#C9A36B", fg: ["#3E2723", "#5D4037"], border: "#6D4C41" } });
     P.box(26, 0.05, 16, 0, 0.03, 0, done ? "#D9D3C5" : "#C2A27A");
+    lid(); V.booth = !done;
     if (!done) {
         // the hole (dark earth, a puddle, a heap), the hoarding and its gap
         const hole = new THREE.CircleGeometry(1, 26); hole.scale(8.2, 5, 1); hole.rotateX(-Math.PI / 2); hole.translate(0, 0.075, B0); P.add(hole, f ? "#8D7358" : "#5B4634", "flat"); if (!f) { const w = new THREE.CircleGeometry(1, 16); w.scale(2.6, 1.3, 1); w.rotateX(-Math.PI / 2); w.translate(-2.5, 0.09, B0 + 1); P.add(w, "#7FA9B8", "shiny"); }

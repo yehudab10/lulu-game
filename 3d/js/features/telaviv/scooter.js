@@ -6,7 +6,7 @@
 // Cheap: the racks are one merged mesh (part of the city's build); the ridden scooter is ONE small mesh while she rides.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { ctx, emit, on } from "../../core/ctx.js";
+import { ctx, emit, on, hook } from "../../core/ctx.js";
 import { toWorld } from "../town/plan.js";
 import { Parts, mats } from "../jerusalem/geo.js";
 import { inTlv, herLocal } from "./index.js";
@@ -94,7 +94,7 @@ export function rent(rack = null) {
     const r = buyExtra("telaviv", "scooter", SC.fee);
     const F = F_();
     if (!r.ok) { if (F && F.lulu && ctx.foot.say) ctx.foot.say(F.lulu.obj, SL.broke, 2.6); return false; }
-    R.on = true; R.rides++; R.dist = 0; R.bellT = 0; R.lean = 0;
+    R.on = true; R.wait = false; R.rides++; R.dist = 0; R.bellT = 0; R.lean = 0;
     R.last = { rack: rack ? rack.id : "", t: Date.now() };
     const m = rideMesh();
     if (!m.parent) ctx.scene.add(m);
@@ -121,7 +121,7 @@ function unwrapLulu() {
 }
 export function hopOff(why = "off", quiet = false) {
     if (!R.on) return false;
-    R.on = false;
+    R.on = R.wait = false;
     unwrapLulu();
     if (R.mesh) { R.mesh.visible = false; R.mesh.removeFromParent(); }
     const F = F_();
@@ -134,7 +134,11 @@ export function hopOff(why = "off", quiet = false) {
 function rideTick(dt) {
     if (!R.on) return;
     const F = F_(), L = herLocal();
-    if (!F || !L || !ctx.foot.active || ctx.state !== "footRun" || (F.phase && F.phase !== "walk")) return hopOff("gone", true);
+    if (!F || !L || !ctx.foot.active || ctx.state !== "footRun") return hopOff("gone", true);
+    // (knocked over, or somebody stops her for a moment: it stands there until she's up again. The ride she had paid for was over, without a word)
+    const wait = !!(F.phase && F.phase !== "walk");
+    if (wait !== R.wait) { R.wait = wait; if (R.mesh) R.mesh.visible = !wait; if (wait) unwrapLulu(); else R.lastH = F.lulu.obj.rotation.y; }
+    if (wait) return;
     const bd = beachDebug && beachDebug.B;
     if ((bd && bd.wet) || L.z > BEACH.PROM1 + 0.6) return hopOff("sand");
     wrapLulu(F);
@@ -190,7 +194,7 @@ function rentSpot() {
 function offSpot() {
     return {
         r: 3, short: "HOP OFF",
-        pos() { if (!R.on) return null; const F = F_(); return F ? { x: F.pos.x, z: F.pos.z } : null; },
+        pos() { if (!R.on || R.wait) return null; const F = F_(); return F ? { x: F.pos.x, z: F.pos.z } : null; },
         label: () => "🛴 HOP OFF",
         act() { hopOff("off"); },
     };
@@ -202,4 +206,22 @@ export function scooterSpots() {
     ctx.foot.addSpot(rentSpot());
     ctx.foot.addSpot(offSpot());
 }
-export const scooterDebug = { R, SC, RACKS, rent, hopOff };
+
+// ── 👯 a friend on one: she stood on nothing, running at nine metres a second (d.x.sco = 1 on the snapshot she sends anyway) ──
+const PAL = { on: new Map(), last: null, t: 0 };
+function palOff(rc) { const m = PAL.on.get(rc); PAL.on.delete(rc); rc.deck = 0; if (m) m.removeFromParent(); }
+function pals() {
+    const P = ctx.party, live = !!(P && P.active), mine = live && R.on && !R.wait ? 1 : null;
+    if (!live) PAL.last = null; else if (mine !== PAL.last) { PAL.last = mine; P.setX("sco", mine); }
+    const seen = new Set();
+    if (live && inTlv()) for (const u of P.members()) {
+        const p = u !== P.uid && P.peer(u), rc = p && p.x && p.x.sco === 1 ? P.remoteCar(u) : null; if (!rc || !rc.shown || !rc.foot || !rc.walker) continue;
+        seen.add(rc); let m = PAL.on.get(rc);
+        if (!m) { const s = rideMesh(); m = new THREE.Mesh(s.geometry, s.material); m.name = "Tlv_scooter_pal"; m.castShadow = true; m.position.y = -SC.deck; PAL.on.set(rc, m); }
+        rc.deck = SC.deck; if (m.parent !== rc.walker.obj) rc.walker.obj.add(m);
+    }
+    for (const rc of [...PAL.on.keys()]) if (!seen.has(rc)) palOff(rc);
+}
+on("party:status", () => { PAL.last = null; });          // (a new group hasn't heard)
+hook("tick", dt => { if ((PAL.t += dt || 0) < 0.25) return; PAL.t = 0; if (PAL.on.size || PAL.last != null || (ctx.party && ctx.party.active && inTlv())) pals(); });
+export const scooterDebug = { PAL, R, SC, RACKS, rent, hopOff };

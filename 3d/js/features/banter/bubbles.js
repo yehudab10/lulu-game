@@ -188,12 +188,15 @@ export function npcBubble(text, target, { dur = 2.4, y = 2.3, cls = "", own = fa
     const sp = stage(text, target, { el: b.inner, mute: !ok });          // 🎬 core/showit.js
     fill(b.inner, sp); if (sp.manner) b.el.classList.add("si-" + sp.manner);
     b.on = true; b.t = 0; b.dur = dur; b.target = target; b.y = y; b.text = text;
+    { const p = ok && target.userData && target.userData.person; if (p && p.speak) p.speak(Math.min(dur, 0.5 + String(text).length * 0.055)); }          // (their mouth moves: as foot/bubbles.js)
     pop(b.inner);
     popSrc(b.el);
     return b;
 }
 export function npcBubbles() { return npc; }
-export function dropTarget(target) { for (const b of npc) if (b.on && b.target === target) { b.on = false; b.el.classList.add("hide"); } }
+/** A line is over: it lets go of who said it too (ci/glowup6: a finished bubble kept its speaker, and with a speaker of a town the whole town, ~40 MB, after she had left it). */
+const over = b => { b.on = false; b.target = null; b.el.classList.add("hide"); };
+export function dropTarget(target) { for (const b of npc) if (b.on && b.target === target) over(b); }
 
 function placeNpc(b, W, Hh) {
     const cam = ctx.camera;
@@ -232,14 +235,16 @@ export function updateBubbles(dt, show) {
     for (const b of npc) {
         if (!b.on) continue;
         b.t += dt;
-        if (b.t >= b.dur || !b.target || !b.target.parent) { b.on = false; b.el.classList.add("hide"); continue; }
+        if (b.t >= b.dur || !b.target || !b.target.parent) { over(b); continue; }
         if (b.t > b.dur - 0.22) b.el.classList.add("out");
         placeNpc(b, W, Hh);
     }
 }
+/** Lines of whoever isn't in the world any more (their town was put away). */
+export function dropGone() { for (const b of npc) if (b.target) { let o = b.target; while (o.parent) o = o.parent; if (o !== ctx.scene) over(b); } }
 export function clearBubbles() {
     hideLulu();
-    for (const b of npc) if (b.on) { b.on = false; b.el.classList.add("hide"); }
+    for (const b of npc) if (b.on) over(b);
 }
 /** Screen rectangles of the visible bubbles (tests: small, off the road centre). */
 export function bubbleRects() {

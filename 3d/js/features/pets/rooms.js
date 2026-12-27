@@ -28,6 +28,7 @@ function enter(e) {
     const rt = current();
     if (!live() || !rt || !e) return;
     const id = e.id, walked = rt.opts && rt.opts.from === "foot", home = isHome(id, rt);
+    if (RM.home) dropHome();
     RM.rt = rt; RM.id = id;
     if (home) buildHome(rt);
     const c = W.comp;
@@ -81,7 +82,11 @@ function inside(dt) {
     if (W.errand) { if (!W.errand.step(dt, her, c, clampIn)) W.errand = null; c.finish(dt, { clamp: clampIn }); return; }
     c.follow(her, dt, { calm: true, clamp: cc => { _p.set(cc.x, 0, cc.z); try { rt.collide(_p, 0.22); } catch (e) { /* a room without walls */ } cc.x = _p.x; cc.z = _p.z; } });
 }
-hook("tick", dt => { if (ctx.state === "interior" && !ctx.paused && RM.rt && current() === RM.rt) inside(dt); });
+hook("tick", dt => {
+    // (taken out of the room without walking out: arrested, home from the menu, the title: no "interior:exit" then, and her dog stayed behind in a room that's gone)
+    if (RM.rt && RM.rt.disposed) exit();
+    if (ctx.state === "interior" && !ctx.paused && RM.rt && current() === RM.rt) inside(dt);
+});
 
 // ── her home ──
 function buildHome(rt) {
@@ -186,3 +191,5 @@ on("pets:adopt", () => { const rt = current(); if (rt && RM.rt === rt && isHome(
 on("pets:active", () => { const rt = current(); if (rt && RM.rt === rt && isHome(RM.id, rt)) buildHome(rt); });
 
 export const roomsApi = { RM, buildHome, isHome };
+// (she looks in the mirror: the dog lay down before the lens, over the shoes she was choosing. It waits outside the picture)
+on("mirror", ({ on: m }) => { const c = W.comp; if (c && W.where === "room") c.group.visible = !m; });

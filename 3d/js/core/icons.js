@@ -33,6 +33,10 @@ const D = {
     "star-empty": ["#fff", 0, 0, `<path class="a" style="fill-opacity:.3" d="M12 2.8l2.7 5.6 6.1.8-4.4 4.3 1.1 6.1L12 16.7l-5.5 2.9 1.1-6.1-4.4-4.3 6.1-.8z"/>`],
     trophy: [GOLD, "#e8a10c", 0, `<path class="n" d="M7 6H4.2c0 3.4 1.4 5.2 3.6 5.6M17 6h2.8c0 3.4-1.4 5.2-3.6 5.6"/><path class="b" d="M8 19h8v2.4H8z"/><path class="a" d="M10.5 14.6h3l.5 4.4h-4z"/><path class="a" d="M6.6 3h10.8v4.6c0 4-2.4 7-5.4 7s-5.4-3-5.4-7z"/><path class="h" d="M8.6 5h1.4v3.4c0 1 .3 2 .8 2.8-1.4-.4-2.2-1.6-2.2-3.4z"/>`],
     phone: [PINK, SKY, 0, `<rect class="a" x="5.4" y="2.4" width="13.2" height="19.2" rx="3"/><rect class="b" x="7.4" y="5.2" width="9.2" height="12" rx="1"/><path class="k" d="M10.6 19.2h2.8" style="stroke-width:1.6"/><path class="h" d="M8.4 6.2h2.4L8.4 9.4z"/>`],
+    // 🎙️ voice chat (features/voice): on · muted · there is no microphone here
+    mic: [PINK, GREY, 0, `<path class="n" d="M5.6 11.2c0 3.6 2.8 6 6.4 6s6.4-2.4 6.4-6M12 17.4v3.2M8.6 21h6.8"/><rect class="a" x="8.4" y="2.6" width="7.2" height="11.8" rx="3.6"/><path class="h" d="M9.8 5.8c.2-1.2.9-1.8 1.8-1.9v3.2c-.8 0-1.4.4-1.8 1z"/>`],
+    "mic-off": [GREY, RED, 0, `<path class="n" d="M5.6 11.2c0 3.6 2.8 6 6.4 6s6.4-2.4 6.4-6M12 17.4v3.2M8.6 21h6.8"/><rect class="a" x="8.4" y="2.6" width="7.2" height="11.8" rx="3.6"/><path class="n" d="M3.6 3.8l16.8 16.4" style="stroke-width:4.6"/><path class="n" d="M3.6 3.8l16.8 16.4" style="stroke:var(--ic-b,#ff4b4b);stroke-width:2.2"/>`],
+    "mic-none": ["#fff", GOLD, 0, `<path class="n" d="M5.6 11.2c0 3.6 2.8 6 6.4 6M12 17.4v3.2M8.6 21h4" style="opacity:.7"/><rect class="a" x="8.4" y="2.6" width="7.2" height="11.8" rx="3.6" style="fill-opacity:.35"/><circle class="b" cx="17.6" cy="17" r="4.4"/><path class="k" d="M17.6 14.8v2.4M17.6 19v.1" style="stroke-width:1.7"/>`],
     pause: ["#fff", 0, 0, `<rect class="a" x="5.4" y="4" width="4.6" height="16" rx="1.6"/><rect class="a" x="14" y="4" width="4.6" height="16" rx="1.6"/>`],
     foot: [PINK, PURPLE, "#ffd2b0", `<path class="n" d="M10.6 9.8l-3 3.6M14.8 9.6l2.8 3.2" style="stroke-width:4.2"/><path class="n" d="M10.6 9.8l-3 3.6M14.8 9.6l2.8 3.2" style="stroke:var(--ic-c,#ffd2b0);stroke-width:2"/><path class="n" d="M11.2 15l-1.6 5.8M14.2 15l1.8 5.6" style="stroke-width:4.6"/><path class="n" d="M11.2 15l-1.6 5.8M14.2 15l1.8 5.6" style="stroke:var(--ic-b,${PURPLE});stroke-width:2.4"/><path class="a" d="M10.6 8h4.2l2.4 8H8.2z"/><circle class="c" cx="12.8" cy="4.8" r="2.8"/><path style="fill:#6b3b22" d="M10 4.8a2.8 2.8 0 0 1 5.6-.2c-1.2.2-2.4-.4-3-1.2-.6.8-1.4 1.4-2.6 1.4z"/>`],
     run: [PINK, PURPLE, "#ffd2b0", `<circle class="c" cx="15.4" cy="4.4" r="2.4"/><path class="a" d="M10.6 8.6l4.4-.6 .4 5.8-5.6.8z"/><path class="n" d="M14.8 9.4l3.4 2.4M10.8 10.2l-3.4.2" style="stroke-width:2.4"/><path class="n" d="M11.2 14.6l-4 2.6-1.8-.6M14.6 13.8l1.6 3.6 3.2 2" style="stroke-width:2.8"/><path class="n" d="M2.6 8.4h3M2 12h2.4" style="stroke-width:1.6;opacity:.6"/>`],
@@ -223,7 +227,7 @@ export const EMOJI = {
     "❤️": "heart", "❤": "heart", "♥️": "heart", "💖": "heart", "💗": "heart", "🤍": "heart-empty", "🖤": "heart-empty", "💔": "heart-break",
     "🟡": "coin", "🪙": "coin", "💰": "coins", "💵": "coins", "💸": "coins",
     "⭐": "star", "⭐️": "star", "🌟": "star", "★": "star", "☆": "star-empty", "🏆": "trophy", "🥇": "trophy",
-    "📱": "phone", "📲": "phone", "❚❚": "pause", "⏸️": "pause", "⏸": "pause",
+    "📱": "phone", "📲": "phone", "❚❚": "pause", "🎙️": "mic", "🎙": "mic", "⏸️": "pause", "⏸": "pause",
     "🚶‍♀️": "walk", "🚶": "walk", "🚶‍♂️": "walk", "🏃‍♀️": "run", "🏃": "run", "👣": "walk",
     "🚗": "car", "🚙": "car", "🚘": "car", "🏎️": "car", "🚕": "car", "🚖": "car",
     "✋": "hand", "🖐️": "hand", "👋": "hand", "🙋": "hand", "🙋‍♀️": "hand", "👉": "hand",
@@ -262,7 +266,7 @@ export const EMOJI = {
     "💇‍♀️": "scissors", "🪧": "sign", "🚜": "tractor",
     "🥔": "knish", "🍭": "lollipop", "🍬": "lollipop", "🍞": "bread", "🥯": "bagel", "🍩": "food", "🥨": "food", "🍪": "food", "🧇": "food",
     "🥞": "food", "🍰": "food", "🎂": "gift", "🧃": "cup", "🍷": "cup", "🫖": "coffee",
-    "🏊": "swim", "🏊‍♀️": "swim", "🌊": "swim", "🌀": "swirl", "💅": "polish", "🏈": "ball", "⚽": "ball", "🧸": "gift",
+    "🏊": "swim", "🏊‍♀️": "swim", "🌊": "swim", "🌀": "swirl", "💅": "polish", "🏈": "ball", "🤼": "ball", "⚽": "ball", "🧸": "gift",
     "🐦": "paw", "🐟": "food", "🥒": "pickle", "🍣": "sushi", "🍱": "platter", "🧋": "jug", "🥜": "chips", "🍋": "food", "🧊": "drop", "🛋️": "sit",
     "🥴": "woozy", "💪": "muscle", "🍻": "mugs", "🍫": "brownie", "💊": "pill", "🤕": "hangover", "🐌": "snail",
     "🤤": "drool", "😪": "sleepy", "🫨": "shaky", "🥱": "yawn",
@@ -270,7 +274,8 @@ export const EMOJI = {
 // (longest first, so "🚶‍♀️" wins over "🚶")
 const EMOJI_KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length);
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const EMOJI_RE = new RegExp("(" + EMOJI_KEYS.map(esc).join("|") + ")\\uFE0F?", "gu");
+// (+ a man / woman joined on to one of them — "💇‍♂️": the whole of it is swapped, or its ♂ stayed behind as a sign of its own)
+const EMOJI_RE = new RegExp("(" + EMOJI_KEYS.map(esc).join("|") + ")\\uFE0F?(?:\\u200D[\\u2640\\u2642]\\uFE0F?)?", "gu");
 
 // ── the CSS every icon needs (once, on first use) ────────────────────────────────────────────────────────────
 const CSS = `

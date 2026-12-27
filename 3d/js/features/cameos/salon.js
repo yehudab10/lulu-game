@@ -5,6 +5,7 @@
 // (car.addHairStyle) and on foot (luluPerson_<style> models).
 // Entered from the road (pull into the pink lot and stop) or on foot through
 // ctx.interiors.salon (the foot feature shows the door).
+import { seeThrough } from "../../core/seethrough.js";
 import { drapeCape, restHands } from "../lulu/cape.js";
 import { ctx, on, emit, registerState, setState, addActor, rand, css } from "../../core/ctx.js";
 import { registerModels, ensureModels } from "../../models.js";
@@ -137,7 +138,7 @@ export async function spawnSalonShop(opts = {}) {
     sign.position.set(sp.x, 0, sp.z);
     sign.rotation.y = road.at(S - 120).h + Math.PI;
     const tex = signTexture(["💇 CHEZ FABIO", "PULL IN →"], "#AD1457", "#ffffff", 512, 256);
-    const boardMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
+    const boardMat = seeThrough(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), { near: true });
     const board = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, 0.1), [M.metal, M.metal, M.metal, M.metal, boardMat, M.metal]);
     board.position.y = 3.4;
     board.castShadow = true;
@@ -428,11 +429,11 @@ function showStyle(S, style, color) {
 }
 
 /** A side-panel picker; the focused button previews live on Lulu. Resolves with the picked index. */
-function panel(html, buttons, onFocus, focus = 0) {
+function panel(html, buttons, onFocus, focus = 0, back = -1) {      // (back: the button ○ / Esc stands for)
     return new Promise(resolve => {
         sidePanel(true);
         H.showScreen(html, buttons.map((b, i) => Object.assign({}, b, { action: () => { salon && (salon.onFocus = null); H.hideScreen(); sidePanel(false); resolve(i); } })),
-            { focus, cls: "salon-card" });
+            { focus, cls: "salon-card", onBack: back < 0 ? null : () => { const b = H.screenCard().querySelectorAll(".menu .btn")[back]; if (b) b.click(); } });
         if (salon) salon.onFocus = onFocus;
     });
 }
@@ -447,13 +448,14 @@ async function runSalon(S) {
     S.phase = 2;
     let style = null, color = null;
     while (salon === S && !color) {
-        caption("💇‍♂️ And zee SILHOUETTE, darling?", "pink");
+        caption("");          // (the card says it: twice, one lay on the other on a phone's side)
         const cur = Math.max(0, SALON_STYLES.findIndex(x => x.style === S.style));
         const si = await panel(`<h2>💇 Chez Fabio</h2><p>And zee <b>SILHOUETTE</b>, darling?</p><p class="fine">${glyph("move")} preview on Lulu · ${glyph("confirm")} pick</p>`,
-            SALON_STYLES.map(st => ({ label: `${st.icon} ${st.label}`, cls: "pink" })),
-            i => { if (i >= 0 && i < 3) showStyle(S, SALON_STYLES[i].style, S.color); }, cur);
+            SALON_STYLES.map(st => ({ label: `${st.icon} ${st.label}`, cls: "pink" })).concat({ label: "‹ Not today", cls: "alt" }),
+            i => { if (i >= 0 && i < 3) showStyle(S, SALON_STYLES[i].style, S.color); }, cur, SALON_STYLES.length);
         clearCaptions();
         if (salon !== S) return;
+        if (si >= SALON_STYLES.length) { S.asIs = true; leaveSalon(S); return; }          // (up again with the hair she came with: she couldn't leave without a new one)
         style = SALON_STYLES[si];
         showStyle(S, style.style, S.color);
         sfx.sting();
@@ -466,14 +468,14 @@ async function runSalon(S) {
             grid.push({ label: "‹ Another style", cls: "purple" });
             const ci = await panel(`<h2>🎨 The color</h2><div class="quote">💇‍♂️ ${style.fabio}</div><p class="fine">Every shade is a look — pick what's YOU 💖</p>`,
                 grid, i => { if (i >= 0 && i < SALON_COLORS.length) S.lulus[style.style].setColor(SALON_COLORS[i].hex); else S.lulus[style.style].setColor(S.color); },
-                Math.max(0, SALON_COLORS.findIndex(c => c.hex === S.color)));
+                Math.max(0, SALON_COLORS.findIndex(c => c.hex === S.color)), SALON_COLORS.length);
             if (salon !== S) return;
             if (ci >= SALON_COLORS.length) { S.lulus[style.style].setColor(S.color); break; }   // back to the styles
             const pc = SALON_COLORS[ci];
             S.lulus[style.style].setColor(pc.hex);
             sfx.sting();
             const yes = await panel(`<h2>${pc.label}${pc.blonde ? " ✨" : ""}</h2><div class="quote">💇‍♂️ Go ${pc.label}, darling? A MARVELOUS choice!</div>`,
-                [{ label: `YES! GO ${pc.label} ${glyph("confirm")}`, cls: "" }, { label: "← PICK AGAIN", cls: "alt" }], null, 0);
+                [{ label: `YES! GO ${pc.label} ${glyph("confirm")}`, cls: "" }, { label: "← PICK AGAIN", cls: "alt" }], null, 0, 1);
             if (salon !== S) return;
             if (yes === 0) color = pc;
         }
@@ -539,7 +541,7 @@ function leaveSalon(S) {
             // she walked in on foot, she walks back OUT on foot (no free car)
             if (ctx.state === "cameosSalon") { try { data.exit(); } catch (e) { console.error(e); } }
         } else if (ctx.state === "cameosSalon") {
-            resumeDriving({ s: data.s, banner: `💇 <b>Looking FABULOUS!</b><small>Thank ZEE ART, darling.</small>` });
+            resumeDriving({ s: data.s, banner: S.asIs ? "" : `💇 <b>Looking FABULOUS!</b><small>Thank ZEE ART, darling.</small>` });
         }
     }, 380);
 }
@@ -548,6 +550,7 @@ css("cameos-salon", `
 .card.salon-card .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .card.salon-card .menu .btn { width: 100%; font-size: 16px; padding: 10px 12px; }
 .card.salon-card .menu .btn.pink, .card.salon-card .menu .btn.purple { grid-column: 1 / -1; }
+.card.salon-card .menu .btn.pink ~ .btn.alt:last-child { grid-column: 1 / -1; }
 .card.salon-card .menu .btn:only-child { grid-column: 1 / -1; }
 .btn.swatchbtn { justify-content: flex-start; gap: 10px; background: #fff; color: var(--ink); text-align: left; }
 .btn.swatchbtn small { display: block; font-size: 11px; color: #B8860B; }

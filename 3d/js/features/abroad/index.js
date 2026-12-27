@@ -18,11 +18,12 @@
 //  Events: region {id, from, why} · abroad:passport · abroad:ticket · abroad:step · abroad:missed · abroad:rebook ·
 //          abroad:board · abroad:cabin · abroad:landed {dir} · abroad:benGurion · abroad:home · abroad:turnedBack · abroad:deported
 // ─────────────────────────────────────────────────────────────────────────
+import { addPlaySub } from "../../core/screens.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { SWITCH, L, JETLAG, CLASSES, MEDIC, INTERCITY } from "./data.js";
+import { SWITCH, L, JETLAG, CLASSES, MEDIC, INTERCITY, IL as ILT } from "./data.js";
 import { region, S } from "./region.js";
 import * as TK from "./tickets.js";
 import "./passport.js";
@@ -31,9 +32,13 @@ import { JFK, J, statusLine, tripOn } from "./jfk.js";
 import { CB } from "./cabin.js";
 import { BR, boardVia, walk as bridgeWalk } from "./bridge.js";
 import { BG } from "./bengurion.js";
+import * as FLY from "./fly.js";
+const { FLYING, landedTogether, pals, names } = FLY;
 import { transit, enterRoom, cardHide, cardShow, arrive } from "./kit.js";
 import { PHOTOS } from "./passport.js";
 import * as CO from "./courier.js";
+/** What time it is at Ima's right now, the way she writes it ("3am"): seven hours behind the clock over here. */
+const homeHour = () => { const h = Math.floor(((ctx.il && ctx.il.ilHour ? ctx.il.ilHour() : region.ilTime().h) - ILT.dh + 24) % 24); return `${h % 12 || 12}${h < 12 ? "am" : "pm"}`; };
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
@@ -56,7 +61,7 @@ function landed(info = {}) {
         S.at = "benGurion"; saveSoon();
         BG.arriving = true;
         // Ima texts, with the time difference
-        setTimeout(() => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "IMA", emoji: "👩", msg: L.texts.first, dur: 4 }); } catch (e) { /* */ } }, 6000);
+        setTimeout(() => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "IMA", emoji: "👩", msg: L.texts.first.replace("{time}", homeHour()), dur: 4 }); } catch (e) { /* */ } }, 6000);
         return enterRoom("benGurion", { exit: () => { } });
     }
     region.set("us", "landed");
@@ -66,11 +71,20 @@ function landed(info = {}) {
 /** A run that starts abroad (a reload, ▶ PLAY): where she sleeps — a destination's own start, else Ben Gurion's hall.
  *  `card` { line, sub, hold } words the black card (the medics' patch-up below). */
 function startAbroad(card = null) {
+    if (TK.inAir()) return resumeFlight();
     // (ci/ilhotel: a bed she has there — a hotel room, a hostel bunk, a cousin's couch — starts her in it)
     for (const b of BEDS) { try { if (b(S.at, card) === true) return true; } catch (e) { console.warn("[abroad] bed", e); } }
     const d = DEST.find(x => x.id === S.at && typeof x.start === "function");
     if (d) { cardShow(card ? card.line : `🇮🇱 ${d.name}`, card ? card.sub : region.ilTime().label); arrive(() => d.start()).then(ok => { if (!ok) hall(card); }); return true; }
     return hall(card);
+}
+/** The page went away (a reload, the app put away, quit to the title) with her scanned and on her way to her seat: she's still on that
+ *  plane. (Her ticket said "on the plane" for good: no flight home from Ben Gurion ever again, no other ticket at JFK.) */
+function resumeFlight() {
+    const f = TK.status().f;
+    note("resume", { k: f.k, dir: f.dir });
+    transit(() => enterRoom("tkaCabin", { exit: () => { } }), `${f.no} · ${f.from} → ${f.to.replace(/ *\(.*\)$/, "")}`, "still in the air", 0.6);
+    return true;
 }
 /** Ben Gurion's hall (where a run abroad starts when there's nowhere else). */
 function hall(card = null) {
@@ -120,20 +134,36 @@ function deport(why = "law") {
 // ── a run from the title / ↺ restart while she's abroad: it starts abroad (world/depart.js + cars skip themselves) ──
 hook("runStart", (G, opts) => {
     if (!region.abroad || dina() || (G && (G.mode === "dina" || G.mode === "party"))) return;
-    if (ctx.party && ctx.party.active) return;
+    if (ctx.party && ctx.party.active && !(opts && opts.homeVia === "group")) return;          // (into a group from the title: her own run first, here as at home)
     G.introStart = () => startAbroad();
 }, -120);
+// (▶ PLAY said "Start at home and go anywhere" and put her down in Jerusalem)
+addPlaySub(() => {
+    if (!SWITCH.on || dina()) return "";
+    if (TK.inAir()) return "Back to your seat on the plane.";
+    if (!region.abroad) return "";
+    const d = DEST.find(x => x.id === S.at); return `Go on in ${d ? d.name : "Israel"}.`;
+}, 20);
+// …and one that starts with her still on a plane OUT: in her seat (before world's home start, −100, which steps aside for `quick`)
+hook("runStart", (G, opts) => {
+    if (region.abroad || !SWITCH.on || !TK.inAir() || dina() || !G || G.mode !== "cruise" || G.introStart) return;
+    if ((opts && opts.rolling) || (ctx.party && ctx.party.active)) return;
+    if (opts) opts.quick = true;
+    G.introStart = () => resumeFlight();
+}, -80);
 // caught abroad → the station (trouble() above)
 on("law:arrest", e => { if (region.abroad) setTimeout(() => trouble({ what: String(((e && e.charges) || []).slice(0, 2).join(" and ") || "running from a policeman").toLowerCase() }), 0); });
 // she crossed the ocean: a 🎉 group stays on its side (the party room is per region — features/party/net.js)
 on("region", e => {
-    try { if (ctx.party && ctx.party.active && ctx.party.leave) { ctx.party.leave(false); H.toast(L.partyLeft, "", { key: "abroad:party" }); } } catch (err) { console.warn("[abroad] party", err); }
+    // (👯 …except whoever flew over with her: the same group goes on on this side)
+    try { if (ctx.party && ctx.party.active && landedTogether() && ctx.party.cross) { ctx.party.cross(); note("together", { n: FLYING.mates.size }); }
+        else if (ctx.party && ctx.party.active && ctx.party.leave) { ctx.party.leave(false); H.toast(L.partyLeft, "", { key: "abroad:party" }); } } catch (err) { console.warn("[abroad] party", err); }
     // (the EVERYONE world is per region too — multiplayer/net.js lobbyName(): hop to this side's room)
     try { const N = ctx.mpNet, M = N && N.MP; if (M && M.want && (M.roomKind === "everyone" || M.roomKind === "place")) N.switchRoom("lobby", "everyone"); } catch (err) { /* */ }
     note("region", e);
 });
 // the clock ticks on the title too: a missed flight is missed whether she's looking or not
-setInterval(() => { try { if (!SWITCH.on || !S.ticket) return; const st = TK.status(); if (st.phase === "missed" && S.ticket[S.ticket.leg].missedK !== st.f.k) TK.markMissed(); } catch (e) { /* */ } }, 2000);
+setInterval(() => { try { if (!SWITCH.on || !S.ticket) return; JFK.holdSeat(); const st = TK.status(); if (st.phase === "missed" && S.ticket[S.ticket.leg].missedK !== st.f.k) TK.markMissed(); } catch (e) { /* */ } }, 2000);
 
 // ── 📱 Messages › ✈️ TKA (a row, not an app tile) ──
 function pinHtml() {
@@ -143,12 +173,12 @@ function pinHtml() {
     h += `<div class="btn lp-row"><span class="lp-av">🎫</span><span class="lp-tx"><b>${S.ticket ? esc(S.ticket.cls === "business" ? "Business" : "Economy") + " · round trip" : "No ticket"}</b><small>${esc(S.ticket ? statusLine() : pp.state === "ready" ? L.pickNone : L.passFirst)}</small></span></div>`;
     if (!S.ticket && pp.state === "ready" && !region.abroad) {
         for (const f of TK.onSale("out")) for (const cls of ["economy", "business"]) {
-            const p = TK.fare(f, cls);
-            h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString()} 💰</small></span></button>`;
+            const p = TK.fare(f, cls), l = pals(f.k, "out");
+            h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString("en-US")} 💰${l.length ? ` · 👯 ${esc(names(l))}` : ""}</small></span></button>`;
         }
     }
-    if (region.abroad && !inBG()) h += `<button class="btn lp-row ab-sherut"><span class="lp-av">🚐</span><span class="lp-tx"><b>Sherut to Ben Gurion</b><small>${esc(statusLine())}</small></span></button>`;
-    if (V.confirm) h += `<button class="btn lp-row ab-yes"><span class="lp-av">✅</span><span class="lp-tx"><b>Buy ${esc(V.confirm.no)} · ${V.confirm.price.toLocaleString()} 💰</b><small>${esc(V.confirm.cls)} · round trip</small></span></button>`;
+    if (region.abroad && !inBG() && !onVan()) h += `<button class="btn lp-row ab-sherut"><span class="lp-av">🚐</span><span class="lp-tx"><b>Sherut to Ben Gurion</b><small>${esc(statusLine())}</small></span></button>`;
+    if (V.confirm) h += `<button class="btn lp-row ab-yes"><span class="lp-av">✅</span><span class="lp-tx"><b>Buy ${esc(V.confirm.no)} · ${V.confirm.price.toLocaleString("en-US")} 💰</b><small>${esc(V.confirm.cls)} · round trip</small></span></button>`;
     if (V.msg) h += `<p class="lp-note">${esc(V.msg)}</p>`;
     h += `<p class="lp-fine">A departure every 20 minutes. Check-in closes ${TK.mmss(240)} before, the gate 1:00 before. Miss it and it's gone.</p>`;
     void st;
@@ -156,9 +186,11 @@ function pinHtml() {
 }
 const V = { confirm: null, msg: "" };
 const inBG = () => { const r = current(); return !!(r && r.def && r.def.id === "benGurion") || ctx.state === "abroadTransit"; };
+/** (in the van already: there's no other one to call) */
+const onVan = () => !!(ctx.sherut && ctx.sherut.riding);
 /** Back to the airport from wherever she is abroad (a destination's streets): the sherut, behind the card. */
 function sherut() {
-    if (!region.abroad || inBG()) return false;
+    if (!region.abroad || inBG() || onVan()) return false;
     try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
     IC.at = S.at; S.at = "benGurion"; BG.arriving = false; saveSoon();
     note("sherut", {});
@@ -171,7 +203,7 @@ function sherut() {
 const IC = { n: 0, last: null };
 function intercity(to) {
     const d = DEST.find(x => x.id === to);
-    if (!d || !region.abroad || dina() || inBG() || S.at === to) return false;
+    if (!d || !region.abroad || dina() || inBG() || onVan() || S.at === to) return false;
     try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
     const from = DEST.find(x => x.id === S.at), pay = Math.max(0, Math.min(ctx.sherut && ctx.sherut.on && ctx.sherut.rest() ? 0 : d.fare != null ? d.fare : INTERCITY.fare, wallet.coins | 0));
     if (pay > 0) wallet.spend(pay);
@@ -188,7 +220,7 @@ const PIN_ROW = () => ({ icon: "✈️", color: "#1A237E", title: region.abroad 
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
-        ctx.phone.addPin({ id: "abroad", order: 56, visible: () => tripOn() && !(ctx.party && ctx.party.active),
+        ctx.phone.addPin({ id: "abroad", order: 56, visible: () => tripOn() && !(ctx.party && ctx.party.active && !ctx.party.ownRun),          // (with friends in the world too: they buy the same flight)
             row: PIN_ROW,
             render(el, api) {
                 el.innerHTML = pinHtml();
@@ -215,7 +247,10 @@ on("boot", () => {
     const og = ctx.onegame;
     if (!og || typeof og.home !== "function" || og.home.__abroad) return;
     const orig = og.home;
-    og.home = function (opts) { if (region.abroad && !dina() && !(opts && opts.via === "dina")) return startAbroad(); return orig.apply(this, arguments); };
+    // (with no run going, the title, a game's results: a run first, and that starts abroad — runStart above. Without one she stood in Israel in
+    //  nobody's game: a group joined from the title never took her to her friend)
+    const running = () => { const G = ctx.G || {}; return !!G.started && !G.ended && G.mode === "cruise" && ctx.state !== "title"; };
+    og.home = function (opts) { if (region.abroad && !dina() && !(opts && opts.via === "dina") && running()) return startAbroad(); return orig.apply(this, arguments); };
     og.home.__abroad = true;
 });
 
@@ -239,7 +274,7 @@ ctx.abroad = {
     status: () => TK.status(), statusLine,
     get ticket() { return S.ticket ? JSON.parse(JSON.stringify(S.ticket)) : null; },
     passport: () => TK.passport(),
-    onSale: dir => TK.onSale(dir), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
+    onSale: dir => TK.onSale(dir), clockOf: dep => TK.clockOf(dep), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
     landed, startAbroad, deport, trouble,
     /** 🛫 THE ONE WAY ONTO A PLANE (bridge.js; JFK's gate 18, Ben Gurion's C4 — business / the private jet reuse it): from a gate
      *  room `rt`, she walks `o.walk` ([[x, z]…]: the podium → the door), then down the jet bridge; at the plane's door `o.next()`
@@ -271,7 +306,7 @@ ctx.abroad = {
     debug: {
         SW, boardingLine,
         IC,
-        S, TK, LOG, J, CB, BG, BR, JFK, SWITCH, MED, pinRow: PIN_ROW,
+        S, TK, FLY, LOG, J, CB, BG, BR, JFK, SWITCH, MED, pinRow: PIN_ROW,
         on(v = true) { SWITCH.on = !!v; },
         /** A ready passport now (tests). */
         passport() { S.passport = { at: Date.now(), readyAt: Date.now() - 1, exp: false, photo: 0, paid: 0 }; saveSoon(); return true; },

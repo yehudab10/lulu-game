@@ -56,6 +56,8 @@ export const KINDS = {
     party: { name: "party goods", emoji: "🎉", bake: false, color: "#7E57C2", goods: ["balloon", "chicken", "giftbox"] },
     carcare: { name: "car care", emoji: "🔧", bake: false, color: "#1565C0", goods: ["washToken", "airFresh"] },
 };
+/** "A kugel shop", "A party goods shop" (not "A party goods"). */
+export const aShop = k => `A ${KINDS[k].name}${/ (shop|bar)$|bakery/.test(KINDS[k].name) ? "" : " shop"}`;
 export const LICENCES = {
     midwood: { kugel: 5, sushi: 4, carcare: 4, party: 4, handy: 4, cake: 4 },
     lakewood: { kugel: 6, sushi: 5, carcare: 5, party: 5, handy: 5, cake: 5 },

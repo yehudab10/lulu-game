@@ -165,7 +165,7 @@ async function body(t, pages) {
   await B.game(`(${F}.join = "ask", true)`);
   await A.game(`(window.__jr = null, ${F}.joinFriend(${JSON.stringify(la.f)}).then(m => window.__jr = m), true)`);
   if (!await B.until(`${F}.joinAsks().length === 1`, "B: A's join ask", 30000)) return;
-  await B.frames(4);
+  await B.until(`(c => !!c && c.offsetParent !== null && !!c.textContent)(document.getElementById("frChip"))`, "B: the chip is drawn", 5000);          // (friends/ui.js draws it every 0.4 s: four frames could be too soon)
   const chip = await B.L(`(() => { const c = document.getElementById("frChip"); return c && c.offsetParent !== null ? c.textContent : ""; })()`);
   t.check("B \"ask me\": ONE quiet chip says A wants to join", /Kugel Kid #\d\d wants to join you/.test(chip), chip);
   await B.game(`${F}.answerJoin(${JSON.stringify(lb.f)}, true)`);

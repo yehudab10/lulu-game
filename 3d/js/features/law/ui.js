@@ -34,6 +34,12 @@ css("law", `
 #lawUI .law-bar .track { height: 12px; border-radius: 6px; background: rgba(0,0,0,.5); overflow: hidden; border: 2px solid rgba(255,255,255,.4); }
 #lawUI .law-bar .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FF5252, #FFB300); }
 #lawUI .law-bar .lbl { color: #fff; font-weight: 700; font-size: 14px; margin-top: 4px; text-shadow: 0 2px 0 #000; }
+/* (a phone held sideways: the plaque, its bar and her own words stood one under the other over the middle of the cell, nobody was seen doing the time. In the corner) */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  #lawUI:has(.law-bar:not(.hidden)) .law-cap { left: max(14px, env(safe-area-inset-left)); top: 14px; transform: none; width: 292px; max-width: 292px; box-sizing: border-box; font-size: 17px; padding: 7px 10px 8px; animation: none; }
+  #lawUI:has(.law-bar:not(.hidden)) .law-cap small { font-size: 13px; }
+  #lawUI .law-bar { left: max(14px, env(safe-area-inset-left)); top: 110px; transform: none; width: 292px; }
+  #lawUI .law-bar .lbl { font-size: 13px; } }
 #lawUI .law-bubble { position: absolute; transform: translate(-50%, -100%); background: #fff; color: var(--ink); border-radius: 16px;
   padding: 8px 14px; font-weight: 700; font-size: 16px; max-width: 280px; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.2);
   white-space: normal; animation: lawPop .3s cubic-bezier(.2,1.6,.4,1); }
@@ -108,7 +114,7 @@ body.tv #lawUI .law-head { font-size: 30px; } body.tv #lawUI .law-cap { font-siz
 body.tv #lawUI .law-bubble { font-size: 24px; max-width: 420px; } body.tv #lawUI .law-toast { font-size: 36px; }
 body.tv #lawUI .law-meter { width: 320px; } body.tv #lawUI .law-meter .f { font-size: 18px; }
 body.tv .law-wanted .stars { font-size: 40px; } body.tv .law-wanted .tag { font-size: 20px; }
-@media (max-aspect-ratio: 1/1) { #lawUI .law-cap { font-size: 18px; top: calc(max(12px, env(safe-area-inset-top)) + 60px); padding: 7px 14px 8px; }
+@media (max-aspect-ratio: 1/1) { #lawUI .law-cap { font-size: 18px; top: var(--under-meter, calc(max(12px, env(safe-area-inset-top)) + 60px)); padding: 7px 14px 8px; }
   #lawUI .law-cap small { font-size: 13px; } #lawUI .law-bar { top: calc(max(12px, env(safe-area-inset-top)) + 136px); }
   #lawUI .law-head { left: max(10px, env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 172px); font-size: 15px; padding: 5px 12px; text-align: left; white-space: normal;
     animation: lawPulse 0.9s ease-in-out infinite alternate; }
@@ -117,7 +123,7 @@ body.tv .law-wanted .stars { font-size: 40px; } body.tv .law-wanted .tag { font-
 @keyframes lawPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 @keyframes lawPop { from { transform: translate(-50%, -100%) scale(.7); opacity: 0; } to { opacity: 1; } }
 /* law scenes: the menu card sits off to the side so the 3D set stays visible */
-body.law-scene #screen { background: linear-gradient(90deg, rgba(10,6,20,0) 40%, rgba(10,6,20,.55)); justify-content: flex-end; align-items: center; padding-right: max(3vw, 14px); }
+body.law-scene #screen { background: linear-gradient(90deg, rgba(10,6,20,0) 40%, rgba(10,6,20,.55)); justify-content: flex-end; align-items: center; padding-right: max(3vw, 14px, env(safe-area-inset-right)); }
 body.law-scene #screenCard { width: min(430px, 100%); }
 /* (ci/artpass2) on a phone held sideways the cell card docks narrow on the right — the cell, the bars and Lulu stay in view */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
@@ -135,6 +141,13 @@ body.law-scene .law-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1
 body.law-scene .law-grid .btn { min-height: 64px; }
 body.law-scene .law-emotes { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
 body.law-scene .law-emotes .btn { min-height: 0; min-width: 0; padding: 6px 12px; font-size: 22px; flex: 0 0 auto; }
+/* (…and on its side with a friend in the cell the waves to her were under the card's edge) */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  body.law-scene #screenCard .law-grid .btn { font-size: 14.5px; padding: 6px 7px; } body.law-scene #screenCard .law-grid .btn .lbl { flex-flow: row wrap; justify-content: center; gap: 0 5px; } body.law-scene #screenCard .law-grid .btn small { flex-basis: 100%; }
+  body.law-scene #screenCard h2 { font-size: 19px; margin: 0; } body.law-scene #screenCard .fine2 { font-size: 11.5px; margin: 2px 0; } body.law-scene #screenCard .sheet { font-size: 11px; padding: 4px 8px; margin: 4px 0; } body.law-scene #screenCard .law-grid { gap: 6px; margin-top: 6px; } body.law-scene #screenCard .law-grid .btn { min-height: 46px; }
+  body.law-scene .law-emotes { margin-top: 3px; } body.law-scene #screenCard .law-emotes .btn { width: auto; font-size: 17px; padding: 3px 10px; }
+  body.law-scene #lawHelp { padding: 5px 8px !important; font-size: 14.5px !important; }
+}
 body.law-scene .btn.locked { background: #757575; }
 body.law-scene .btn.gold { background: #F9A825; } body.law-scene .btn.teal { background: #00897B; } body.law-scene .btn.blue { background: #1E88E5; }
 body.law-scene .sheet { background: #F3EBD3; border: 2px solid #9E8A5A; border-radius: 8px; padding: 8px 12px; font: 700 13px "Courier New", monospace;
@@ -147,6 +160,7 @@ body.law-scene .fine2 { font-size: 13px; opacity: .7; margin: 4px 0; }
   body.law-scene .sheet { font-size: 11.5px; padding: 5px 9px; }
   body.law-scene .law-grid .btn { min-height: 54px; font-size: 15px; }
 }
+@media (max-aspect-ratio: 1/1) and (max-height: 760px) { body.law-scene #screenCard { max-height: 60vh; padding: 9px 12px; } body.law-scene #screenCard h2 { margin: 0 0 2px; font-size: 21px; } body.law-scene .fine2 { margin: 2px 0; } }          /* (a short phone: Court and the clock under it were cut off) */
 body.tv.law-scene #screenCard { width: min(640px, 100%); } body.tv.law-scene #screenCard .btn { font-size: 24px; }
 /* ci/cardui2: the lawyers as rows — a face on a disc, the name + pitch, the fee a coin chip */
 .law-lawyers h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -163,7 +177,8 @@ body.law-scene .law-lawyers .btn.lw-btn { padding: 8px 12px 8px 8px; min-height:
 .law-lawyers .lw-fee { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 11px 3px 6px; border-radius: 999px; background: #FFF3C4; color: #5C4300; font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .18); }
 .law-lawyers .lw-fee .ic { width: 18px; height: 18px; } .law-lawyers .lw-fee.free { background: #FFE1EE; color: #AD1457; }
 body.law-scene .law-lawyers .btn.locked .lw-fee { background: #E0E0E0; color: #616161; }
-@media (max-height: 460px) { .law-lawyers .lw-note { display: none; } body.law-scene .law-lawyers .btn.lw-btn { min-height: 46px; padding: 5px 10px 5px 6px; } .law-lawyers .lw-ic { width: 34px; height: 34px; } .law-lawyers .lw-ic .ic { width: 24px; height: 24px; } }
+@media (max-aspect-ratio: 1/1) and (max-width: 560px) { body.law-scene #screenCard.law-lawyers .btn.lw-btn { min-height: 50px; padding: 4px 12px 4px 8px; } }          /* (with Abba they are five rows: Back was under the edge) */
+@media (max-height: 460px) { .law-lawyers .lw-note { display: none; } body.law-scene #screenCard.law-lawyers .btn.lw-btn { min-height: 46px; padding: 5px 10px 5px 6px; } .law-lawyers .lw-ic { width: 34px; height: 34px; } .law-lawyers .lw-ic .ic { width: 24px; height: 24px; } }
 `);
 
 const root = document.createElement("div");
@@ -232,12 +247,13 @@ export function flashWhite() {
 
 // ── world-anchored speech bubbles ────────────────────────────────────────
 const _v = new THREE.Vector3();
+let said = 0;
 const live = new Map();   // key → { el, obj, y, until }
 /** Show `text` over a 3D object (or Vector3) for `sec` seconds. */
 export function bubble(key, obj, text, { who = "", y = 2.1, sec = 3 } = {}) {
     let b = live.get(key);
     if (!b) { const el = document.createElement("div"); el.className = "law-bubble"; bubbles.appendChild(el); b = { el }; live.set(key, b); }
-    b.obj = obj; b.y = y; b.until = performance.now() + sec * 1000;
+    b.obj = obj; b.y = y; b.until = performance.now() + sec * 1000; b.n = ++said;
     const sp = stage(text, obj, { el: b.el });                            // 🎬 core/showit.js
     fill(b.el, sp, { html: (who ? `<b>${who}</b>` : "") + sp.text });
     b.el.style.display = "";
@@ -251,7 +267,8 @@ const keepClear = () => {
 /** Call every frame from the scene that owns the bubbles. */
 export function updateBubbles(camera) {
     const now = performance.now(), W = window.innerWidth, Hh = window.innerHeight;
-    for (const [k, b] of live) {
+    const placed = [];          // (the newest first: two in the cell talk at once and the one's words lay across the other's)
+    for (const [k, b] of [...live].sort((p, q) => q[1].n - p[1].n)) {
         if (now > b.until) { b.el.remove(); live.delete(k); continue; }
         if (b.obj.isObject3D) { b.obj.getWorldPosition(_v); _v.y += b.y; } else _v.set(b.obj.x, b.obj.y + b.y, b.obj.z);
         _v.project(camera);
@@ -266,6 +283,14 @@ export function updateBubbles(camera) {
         for (const r of keepClear()) if (x + bw / 2 > r.left && x - bw / 2 < r.right && y > r.top && y - bh < r.bottom) y = Math.max(y, r.bottom + bh + 12);
         // (ci/polish1: + the one safe area every world bubble keeps to — hud.js › bubbleSpot)
         const sp = bw ? H.bubbleSpot(x, Math.min(Hh - 20, y), bw, bh, 9) : { x, y: Math.min(Hh - 20, y) };
+        // (an older line goes above the newer one; no room up there, it waits unseen till that is gone)
+        let lost = false;
+        if (bw) {
+            const on = yy => placed.find(o => Math.abs(o.x - sp.x) < (o.w + bw) / 2 + 4 && yy > o.y - o.h - 4 && yy - bh < o.y + 12), o = on(sp.y);
+            if (o) { const up = o.y - o.h - 12; if (!on(up) && up - bh > 8 && Math.abs(H.bubbleSpot(sp.x, up, bw, bh, 9).y - up) < 2) sp.y = up; else lost = true; }
+            if (!lost) placed.push({ x: sp.x, y: sp.y, w: bw, h: bh });
+        }
+        if (lost !== !!b.lost) { b.lost = lost; b.el.style.visibility = lost ? "hidden" : ""; }
         // (the tail points AT the speaker: it slides along the edge toward them; pushed below them, it points up — foot/bubbles.js)
         const under = !!bw && sp.y - bh > sy - 2, tx = H.tailShift(sx - sp.x, bw / 2);
         if (under !== !!b.under) { b.under = under; b.el.classList.toggle("under", under); }
@@ -277,11 +302,12 @@ export function updateBubbles(camera) {
 
 // ── the jury-mood meter ──────────────────────────────────────────────────
 export function juryMeter(court) {
-    if (!court || !court.factors.length) { meter.classList.add("hidden"); return; }
+    if (!court || !court.factors.length) { meter.classList.add("hidden"); root.style.removeProperty("--under-meter"); return; }
     const lp = Math.max(0.04, Math.min(0.96, 0.5 + (court.lean || 0) * 0.22));
     meter.innerHTML = `<div class="t">⚖️ JURY MOOD</div><div class="g"><div class="n" style="left:${(lp * 100).toFixed(1)}%"></div></div>` +
         court.factors.slice(-3).map(f => `<div class="f ${f.a >= 0 ? "p" : "m"}">${f.a >= 0 ? "▲" : "▼"} ${f.t}</div>`).join("");
     meter.classList.remove("hidden", "blip"); void meter.offsetWidth; meter.classList.add("blip");
+    root.style.setProperty("--under-meter", `${meter.offsetTop + meter.offsetHeight + 8}px`);      // (upright the verdict goes under it: the card lay across "GUILTY")
 }
 
 // ── the lockpick bar ─────────────────────────────────────────────────────

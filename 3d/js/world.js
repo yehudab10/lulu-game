@@ -4,6 +4,7 @@
 // signs. Features add set pieces through the "chunk:build" event, change the
 // look with world.biomeAt / setSky, and keep roadside space free with reserve().
 import * as THREE from "three";
+import { seeThrough } from "./core/seethrough.js";
 import { cullCopies } from "./core/instcull.js";
 import { models, instanced, cloneWithColors, findNodes } from "./models.js";
 import { ctx, emit, listenersOf } from "./core/ctx.js";
@@ -259,9 +260,11 @@ function signEntry(lines, bg = "#1f7a46", fg = "#ffffff", w = 512, h = 256) {
         g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
         const n = lines.length;
         lines.forEach((line, i) => {
-            const size = i === 0 && n > 1 ? h * 0.26 : h * (n > 1 ? 0.22 : 0.36);
+            // (three lines and more share the board's whole height: they stood on each other in its middle)
+            const step = n > 2 ? 0.5 / (n - 1) : 0;
+            const size = h * Math.min(i === 0 && n > 1 ? 0.26 : n > 1 ? 0.22 : 0.36, step ? step * 0.95 : 1);
             g.font = `700 ${size}px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;
-            g.fillText(line, w / 2, h * (n === 1 ? 0.52 : 0.34 + i * (0.36 / Math.max(1, n - 1)) * (n > 2 ? 1 : 0.95)), w - 50);
+            g.fillText(line, w / 2, h * (n === 1 ? 0.52 : step ? 0.26 + i * step : 0.34 + i * 0.342), w - 50);
         });
     }, false);
     signTexCache.set(key, e = { key, tex: t, refs: 0, ext: false });
@@ -280,7 +283,7 @@ function releaseSign(e) {
 const signMats = new Map();
 function signMaterial(tex) {
     let m = signMats.get(tex);
-    if (!m) signMats.set(tex, m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
+    if (!m) signMats.set(tex, m = seeThrough(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), { near: true }));          // (she gets out 8 m past one: the lens stood in it, the whole screen was one green letter)
     return m;
 }
 
@@ -700,9 +703,10 @@ class Chunk {
         for (let i = 0; i < idx.length; i++) if (i < 24 || i >= 30) keep.push(idx[i]);   // (group 4 = the +Z face)
         box.setIndex(keep); box.clearGroups();
         const parts = [box];
+        // (the posts BEHIND the board: in front of it they ate the letters, "HAN -BUILT IN MONSEY, I ALY")
         for (const off of (w > 2.5 ? [-w * 0.32, w * 0.32] : [0])) {
             const sy = 2.2 + ht * 0.6;
-            parts.push(G.post.clone().scale(1, sy, 1).translate(off, sy / 2, 0.06));
+            parts.push(G.post.clone().scale(1, sy, 1).translate(off, sy / 2, -0.13));
         }
         // an exit-number tab on top of the board, at its right end ("EXIT 91"): its metal joins the merged metal,
         // its face is a ref-counted sign texture like the board's (freed with the chunk)

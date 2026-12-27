@@ -40,7 +40,7 @@ css("petshow", `
 #petShow .ps-big { font-weight: 900; font-size: clamp(24px, 7.4vw, 40px); color: #fff; text-shadow: 0 3px 0 #2B1B2E, 0 0 14px rgba(0,0,0,.5); text-align: center; max-width: 92vw; min-height: 1.2em; }
 #petShow .ps-dots { display: flex; gap: 6px; } #petShow .ps-dots i { width: 13px; height: 13px; border-radius: 50%; background: rgba(43,27,46,.45); border: 2px solid #FFF8EE; } #petShow .ps-dots i.y { background: #58C36B; } #petShow .ps-dots i.n { background: #E5484D; }
 @media (max-height: 460px) { #petShow { top: 8px; gap: 3px; } #petShow .ps-t { font-size: 14px; padding: 3px 12px; max-width: 54vw; } #petShow .ps-t small { font-size: 11.5px; } #petShow .ps-big { font-size: 23px; } #petShow .ps-dots i { width: 9px; height: 9px; } #petShowKeys { bottom: 10px; justify-content: flex-start; padding-left: max(16px, env(safe-area-inset-left)); } #petShowKeys button { width: 76px; height: 54px; font-size: 22px; } }
-body.petshow-on #tripLabel { visibility: hidden !important; }
+body.petshow-on #tripLabel { visibility: hidden !important; } body:has(#petShowKeys) #stickZone { visibility: hidden; }      /* (her thumbs are on the three arrows: the stick lay under the left one) */
 #petShowKeys { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; z-index: 31; }
 #petShowKeys button { width: 88px; height: 72px; border-radius: 18px; border: 0; background: #FFF8EE; color: #2B1B2E; font: 800 30px var(--font); box-shadow: 0 4px 0 rgba(43,27,46,.4); } #petShowKeys button:active { transform: translateY(3px); } #petShowKeys button small { display: block; font-size: 11px; font-weight: 700; }
 `);
@@ -81,7 +81,7 @@ function build(rt) {
     rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => !rt.disposed && rt.bubble(pickOf(L.hello), rt.byId.tzippy.p.obj, 4) });
 }
 /** An animal on this floor: { a, x, z, h, v } — moved by the show, not by the pet system. */
-function beast(rt, sp, look, scale, wear) { const a = makeAnimal(sp, { look, wear, scale: scale || SIZE[sp + "." + look] || SIZE[sp] || 1 }); rt.set.add(a.group); const b = { a, sp, x: 0, z: 0, h: 0, v: 0, to: null, act: "", put(x, z, h) { this.x = x; this.z = z; this.h = h; } }; rt.data.zoo.push(b); return b; }
+function beast(rt, sp, look, scale, wear) { const a = makeAnimal(sp, { look, wear, scale: scale || SIZE[sp + "." + look] || SIZE[sp] || 1 }); rt.set.add(a.group); rt.own(a); const b = { a, sp, x: 0, z: 0, h: 0, v: 0, to: null, act: "", put(x, z, h) { this.x = x; this.z = z; this.h = h; } }; rt.data.zoo.push(b); return b; }
 /** Hers: whoever came with her, else Shmulik the turtle. */
 function entry(rt) { const p = ctx.pets && ctx.pets.active(); const mine = p && p.species !== "hamster" ? p : null; rt.data.mine = mine; const b = mine ? beast(rt, mine.species, mine.look, 0, wearDefs(mine.wear)) : beast(rt, "turtle", "box", 3); b.name = mine ? mine.name : "Shmulik"; b.put(0.9, -3.9, 0); rt.data.me = b; }
 function rivals(rt, P) { useKit(RIG, defineFarmSpecies); const Dt = rt.data;          // (Zalmen's Professor is a chicken: the farm teaches the kit its animals only once it is built, and the door was stuck for who had never been near it)
@@ -147,10 +147,10 @@ async function finish(rt, R) {
     const Dt = rt.data, S = save(), me = Dt.me, name = me.name, say = t => t.replace(/\{pet\}/g, name), tz = rt.byId.tzippy.p.obj; S.last = Dt.P.rounds[0];
     lens(rt, "face"); me.to = null; me.put(0, CZ - 0.2, 0); rt.lulu.obj.position.set(0.95, 0, CZ - 0.3); rt.lulu.obj.rotation.y = 0;
     if (R.place === 1) {
-        S.wins++; title(say(pickOf(L.win)), `${R.me} points`); A.sfxFanfare(); crowd(rt, "cheer"); act(me, "happy", 1.4); for (let i = 0; i < 3; i++) { rt.burst(new THREE.Vector3(me.x, 1.1, me.z), CONFETTI, 18, 2.4, 0.06); await wait(rt, 0.6); }
+        S.wins++; title(say(pickOf(L.win)), `${R.me} ${+R.me === 1 ? "point" : "points"}`); A.sfxFanfare(); crowd(rt, "cheer"); act(me, "happy", 1.4); for (let i = 0; i < 3; i++) { rt.burst(new THREE.Vector3(me.x, 1.1, me.z), CONFETTI, 18, 2.4, 0.06); await wait(rt, 0.6); }
         if (Dt.mine) { S.champ = { name, day: dayNo() }; LS.store.news = { day: dayNo(), kind: "showWin", pet: name.slice(0, 20) }; if (!Dt.mine.guest && ctx.pets.give) { const g = ctx.pets.give("showRosette", {}); if (["dog", "cat", "rabbit", "parrot"].includes(Dt.mine.species)) { ctx.pets.wear(Dt.mine.id, "showRosette"); me.a.dress(wearDefs({ neck: "showRosette" })); } note("rosette", { fresh: g.ok }); const food = { parrot: "seeds", rabbit: "greens", turtle: "flakes" }[Dt.mine.species] || "kibble"; ctx.pets.give(food, {}); } if (ctx.earn && ctx.earn.first) try { ctx.earn.first("animals.show", "First place at the pet show"); } catch (e) { /* earn's own rules */ } }
         if (ctx.react && ctx.react.did) try { ctx.react.did("petShow", { trusted: 1 }, [], "block"); } catch (e) { /* react is off */ }
-    } else { if (!R.dq) { title(say(R.place === 2 ? pickOf(L.second) : pickOf(L.last)), `${R.me} points · place ${R.place}`); rt.bubble(R.place === 2 ? "Clap for Lulu! Clap like you mean it!" : "Everybody's a winner. Except by points.", tz, 3.2); crowd(rt, R.place === 2 ? "cheer" : ""); } await wait(rt, 2.6); }
+    } else { if (!R.dq) { title(say(R.place === 2 ? pickOf(L.second) : pickOf(L.last)), `${R.me} ${+R.me === 1 ? "point" : "points"} · place ${R.place}`); rt.bubble(R.place === 2 ? "Clap for Lulu! Clap like you mean it!" : "Everybody's a winner. Except by points.", tz, 3.2); crowd(rt, R.place === 2 ? "cheer" : ""); } await wait(rt, 2.6); }
     saveSoon(); note("end", { place: R.place, me: R.me, o: R.o.join(), dq: R.dq, out: R.out }); emit("stat", { id: "petShows", n: 1 }); emit("animals:show", { ev: "end", place: R.place, dq: R.dq }); await wait(rt, 1.2);
 }
 
@@ -197,11 +197,12 @@ const ROUND = {
 
 defineInterior({ id: ROOM, name: "The Pet Show", short: "the show", emoji: "🏆", title: "🏆 THE GRAND PET SHOW", tagline: "All animals. No refunds.", model: "petshow_kit", models: ["npcMan", "npcWoman"], music: "../story-relax.mp3", light: "indoor", sky: "#f6e7cc", bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.3, z1: D / 2 - 0.35 }, cam: { dist: 7.2, height: 3.6, yaw: Math.PI, lookY: 0.4 }, ceil: 3.6,
     build, tick, beforeLeave(rt) { if (PW.comp) PW.comp.group.visible = true; ui(false); return Promise.resolve(); } });
-on("interior:exit", e => { if (e && e.id === ROOM) { SW.rt = null; ui(false); if (PW.comp) PW.comp.group.visible = true; } });
+on("interior:leave", e => { if (e && e.id === ROOM) { SW.rt = null; ui(false); if (PW.comp) PW.comp.group.visible = true; } });
 on("title", () => ui(false));
 
 // (one breath between two rooms: the store's is gone before the hall's begins, like features/subway's stairs)
 registerState("petShowStep", { hud: true, touch: true, pausable: false, world: false, driving: false, enter() {}, exit() {}, update() {} });
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("petShowStep"); });       // (the town stays up behind it: she came out of the show on a country road)
 /** Tzippy's row in the store (pets/store/shop.js › ask): the door to the back. rt = the store's room. */
 export function toShow(rt) {
     if (!showOpen()) { rt.bubble(pickOf(L.shut), rt.byId.clerk.p.obj, 3.6); return false; }

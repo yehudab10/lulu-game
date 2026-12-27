@@ -19,13 +19,13 @@ import { skipInput, skipping, skipBefore, skipAfter, FF_DT, FF_STEPS } from "./c
 import { pause, applyUiSettings, openMenuItem, revealMenuItem, titleLabels, openView, titleView } from "./core/screens.js";
 import { resetRun, startRun, endRun, damage, addCoins, KO } from "./core/driving.js";
 import { applyTvMode, detectPlatform } from "./core/platform.js";
-import { gfx, resolveTier, adaptFrame } from "./core/quality.js";
+import { gfx, TIERS, resolveTier, adaptFrame } from "./core/quality.js";
 import { updateLods, LOD, installShadowProxies } from "./lod.js";
 import { installOneDraw } from "./core/onedraw.js";
 import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
 import { vignette } from "./core/sets.js";
-import { installWarm, warmPass, mayDraw, warmShadows, shadersIn, holdPicture, pictureHeld, warmStats } from "./core/warm.js";
+import { installWarm, warmPass, mayDraw, warmShadows, shadersIn, holdPicture, pictureHeld, warmStats, nextLevelReady } from "./core/warm.js";
 import { installCull } from "./core/instcull.js";
 import { holdShaders } from "./core/kept.js";
 import { Post } from "./core/post.js";
@@ -242,7 +242,7 @@ function frameInput(dt) {
     updateInput(dt);
     const P = input.pressed;
     if ((P.confirm || P.start || P.honk) && !A.audio.ready) A.unlockAudio();
-    if (P.music) { save3d.music = A.toggleMusic(); H.toast(save3d.music ? "🎵 Music on" : "🔇 Music off"); }
+    if (P.music) { save3d.music = A.toggleMusic(); H.toast(save3d.music ? "🎵 Music on" : "🔇 Music off", "", { key: "music", last: true }); }
     skipInput(dt);                      // the ⏭ pill (hold ○/B, Backspace, or click it)
     return P;
 }
@@ -261,7 +261,7 @@ async function testFrame(dt) {
     try {
         // (a full-size picture drawn for a check: back to the small canvas — but NOT while a screenshot is being taken: the resize
         //  clears the canvas and this frame may not draw, so a shot came out one flat sky-blue in rooms; afterShot() restores)
-        if (TC.restore && !TC.shooting) TC.restore();
+        if (TC.restore && !TC.shooting && !pictureHeld()) TC.restore();
         testBeforeStep();               // (the page's clock: one frame later)
         const P = frameInput(dt);
         if (skipping()) { await fastForward(P); TC.drawn = ctx.frames; }
@@ -284,7 +284,7 @@ async function testFrame(dt) {
 /** Tests: one full-size picture right now (screenshots / visual checks under the fast clock), then back. */
 function realFrame() {
     if (!ctx.world || !ctx.car) return false;
-    const sc = TC.scale;
+    const sc = pictureHeld() ? 1 : TC.scale;          // (the picture held is the one she sees: as it is)
     if (sc !== 1) renderer.setPixelRatio(gfx.pixelRatio);
     present(0);
     if (sc !== 1) TC.restore = () => { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); TC.restore = null; };
@@ -292,11 +292,21 @@ function realFrame() {
     return true;
 }
 
+/** The hooks that keep the street going. 📸 While she takes a picture they run as behind the pause menu (the state she was in, paused):
+ *  asked "is she on foot?" and told "playPhoto", a dozen features cleared away what stood around her, out of her picture. */
+function worldHooks(name, ...a) {
+    const was = ctx.state === "playPhoto" && ctx.prevState !== "title" && ctx.states[ctx.prevState] ? ctx.prevState : "";
+    if (!was) { runHooks(name, ...a); return; }
+    ctx.state = was; ctx.paused = true;
+    runHooks(name, ...a);
+    ctx.paused = false;
+    if (ctx.state === was) ctx.state = "playPhoto"; else ctx.states.playPhoto.left(ctx.state);      // (one of them took her somewhere else: the camera is put away)
+}
 /** One step of game time: input → the current state → world + camera → HUD. */
 function step(dt, P) {
     ctx.time += dt;
     ctx.stateT += dt;
-    const def = ctx.states[ctx.state];
+    const def = ctx.states[ctx.state], card = H.menuLive();
     try {
         // a question / a line takes the controls — except ☰ / Esc, which pause (they used to ADVANCE it: ☰ is "start"
         // too, so it picked the highlighted answer); while paused the pause card has them and the question waits
@@ -305,16 +315,18 @@ function step(dt, P) {
         if (ctx.paused) {
             H.menuInput(P);
         } else if (def) {
+            // (Esc on an open card is its "back", as its button says; it opened the pause menu over the card. A pad's ☰ still pauses)
+            if (P.pause && P.back && !P.start && card) P = Object.assign({}, P, { pause: false });
             if (P.pause && (def.pausable || ctx.pauseHatch)) pause();     // (pauseHatch: a scene that has hung — features/unstuck)
             else {
-                if (P.camera && def.driving && !def.camera) H.toast("🎥 " + cam.cycle());   // (a cutscene runs its own camera)
+                if (P.camera && def.driving && !def.camera) H.toast("🎥 " + cam.cycle(), "", { key: "camera", last: true });   // (a cutscene runs its own camera)
                 if (def.update) def.update(dt, P);
             }
         }
     } catch (e) {
         console.error("Lulu3D frame error", e);
     }
-    runHooks("tick", dt);               // (cheap per-frame accumulators: features/unstuck checks every 0.5 s)
+    worldHooks("tick", dt);             // (cheap per-frame accumulators: features/unstuck checks every 0.5 s)
     if (!ctx.paused) stepTweens(dt);    // (core/tween.js: every drawer / door / switch — game time, frozen by a pause)
 
     const cur = ctx.states[ctx.state] || def;
@@ -328,7 +340,7 @@ function step(dt, P) {
             if (w.road && w.road.at && c && !w.district) {
                 const rh = w.road.at(c.s, _rh).h, v = (c.vx || 0) * Math.sin(rh) + (c.vz || 0) * Math.cos(rh);
                 const facingDown = Math.sin(c.h) * Math.sin(rh) + Math.cos(c.h) * Math.cos(rh) < -0.3;      // (reversing never counts)
-                if (v > 3) { _backT = 0; w.dir = 1; }
+                if (v > 3 && !(facingDown && c.vF < 0)) { _backT = 0; w.dir = 1; }      // (backing up a bit on the far carriageway isn't turning round)
                 else if (v < -6 && facingDown && Math.abs(c.d) < 11) { _backT += dt; if (_backT > 2) w.dir = -1; }      // (on the highway's carriageways only: JFK's / a ramp's own roads never flip it)
                 else _backT = 0;
             }
@@ -367,6 +379,9 @@ function paintWorld() {
 }
 /** The picture as it is now once more, onto the canvas (core/transition.js holds it): with the glow of HIGH and the nearer fog of LOW,
  *  or the held picture is another one than the frame before it. */
+let cornered = false;         // (a face was drawn into the canvas and nothing has painted over it: the next frame draws, whatever else would let it stand — a paused picture, shaders on their way. It was one sky-blue screen)
+ctx.uncorner = () => { if (performance.now() - paintedAt < 5 && !pictureHeld()) ctx.repaint(); else cornered = STILL.due = true; };      // (a face drawn into the corner AFTER this frame's draw — a line said when a promise lands: it stood there, big, for one frame)
+let paintedAt = -1e9;
 ctx.repaint = () => { const v = ctx.view; if (!v) paintWorld(); else if (!v.hold) (post || renderer).render(v.scene, v.camera); };
 
 /** Draw the frame. `draw` false (only ?test's fast clock, core/testclock.js): everything a frame does but the draw
@@ -375,6 +390,7 @@ function present(dt, draw = true) {
     refreshTouchButtons();
     warmPass(renderer);                 // (what was added since the last frame: its shaders, before it is drawn — core/warm.js)
     if (!mayDraw(renderer)) draw = false;          // (a race's first picture waits for its shaders: the last one stays — core/warm.js)
+    if (cornered) { cornered = false; draw = true; }
     const v = ctx.view;
     vignette(!!(v && v.frame && v.scene && v.scene.userData.vignette));
     if (v) {
@@ -388,10 +404,11 @@ function present(dt, draw = true) {
     }
     else {
         updateLods(camera);
-        runHooks("prerender", dt, camera);   // (features that pack what's in view right before the draw: atmos' street lamps)
+        worldHooks("prerender", dt, camera); // (features that pack what's in view right before the draw: atmos' street lamps)
         gfxFrame(dt, camera);           // contact shadows, wind, reflections, exposure (core/gfx.js)
         if (draw) paintWorld();
     }
+    paintedAt = performance.now();
     holdShaders(renderer);              // (a compiled shader outlives the room it was made for — core/kept.js)
     // positional audio follows the camera that just rendered (silent behind a set, paused or skipping)
     A.spatial.update(dt, camera, ctx.car ? ctx.car.pos : null, !v && !ctx.paused && !ctx.skipping);
@@ -523,16 +540,27 @@ function updateHud(dt) {
 // one — on an iPhone that is a white flash, every time AUTO slid the resolution.
 let gfxPending = null;
 function adaptQuality(intervalMs, workMs) {
-    if (ctx.skipping) return;
+    if (ctx.skipping || gfxPending === "tier") return;          // (a step is on its way: nothing more is asked for until it's taken)
     const r = adaptFrame(intervalMs, workMs);
     if (r) gfxPending = r === "tier" || gfxPending === "tier" ? "tier" : "res";
 }
 function applyGfxPending() {
     const r = gfxPending;
-    if (!r) return;
+    if (!r || pictureHeld()) return;          // (a new size empties the canvas, and while the last picture is held nothing draws it again: plain sky blue under a race's countdown)
+    if (r === "tier" && !nextLevelReady(renderer, [ctx.scene, ctx.view && ctx.view.scene], underNext)) return;      // (its shaders first, a few a frame: core/warm.js › 4)
     gfxPending = null;
     if (r === "res") { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); resize(); }
-    else applySettings();
+    else { applySettings(); if (asCanvas) { asCanvas.dispose(); asCanvas = null; } }
+}
+/** Run fn as if the level AUTO is stepping down to were on already: drawn the way the canvas is (below HIGH there is no bloom in between), shadows and the
+ *  headlight as it has them. Into a tiny picture of its own that three takes for the canvas (its "XR" target): the canvas itself is never touched. */
+let asCanvas = null;
+function underNext(fn) {
+    const T = TIERS[gfx.demoted] || gfx.T, S = renderer.shadowMap, was = S.enabled, auto = S.autoUpdate, rt = renderer.getRenderTarget(), lamp = ctx.lights.spot, lit = lamp && lamp.visible;
+    if (!asCanvas) { asCanvas = new THREE.WebGLRenderTarget(4, 4, { samples: 4, depthBuffer: true, colorSpace: THREE.SRGBColorSpace, internalFormat: "RGBA8" }); asCanvas.isXRRenderTarget = true; }
+    S.enabled = T.shadows; S.autoUpdate = false; if (lamp && !T.spot) lamp.visible = false;
+    renderer.setRenderTarget(asCanvas);
+    try { fn(); } finally { renderer.setRenderTarget(rt); S.enabled = was; S.autoUpdate = auto; if (lamp) lamp.visible = lit; }
 }
 /** Tests: AUTO asked for a change ("res" / "tier") — it lands at the top of the next frame. */
 ctx.gfxDebug = { queue(r) { gfxPending = r; return true; }, get pending() { return gfxPending; } };
@@ -580,12 +608,12 @@ window.__lulu3d = {
         if (!ctx.world || !ctx.car) return true;
         // (at FULL size: on the small canvas a close wall loses its texture and reads as one flat colour — qa7's flat
         //  check. Back to the small canvas on the next frame)
-        if (TC.scale !== 1 && !TC.restore) { renderer.setPixelRatio(gfx.pixelRatio); TC.restore = () => { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); TC.restore = null; }; }
+        if (TC.scale !== 1 && !TC.restore && !pictureHeld()) { renderer.setPixelRatio(gfx.pixelRatio); TC.restore = () => { renderer.setPixelRatio(gfx.pixelRatio * TC.scale); TC.restore = null; }; }
         present(0, true); TC.drawn = ctx.frames;
         return true;
     },
     get drawnFrame() { return TC.drawn; },
-    afterShot() { TC.shooting = false; if (TC.restore) TC.restore(); return true; },
+    afterShot() { TC.shooting = false; if (TC.restore && !pictureHeld()) TC.restore(); return true; },
 };
 
 boot();

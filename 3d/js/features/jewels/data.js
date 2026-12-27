@@ -1,5 +1,6 @@
 // features/jewels/data.js — 💎 KARATNIK, the jeweler on Gelt Street (roadmap 97, ci/jewels): THE SWITCH, every piece with its price and what he says about it, his hours, every number, every line.
 // Our own names only: no real jeweler, no real brand, nobody real. Nothing holy is a piece. What a piece looks like on her: pieces.js.
+import { restWord } from "../seasons/restword.js";
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
 /** THE SWITCH (`?jewels=0` turns it off for a page). The shop also needs Gelt Street (ctx.wallst.on); what she owns she can wear anywhere. */
 export const SWITCH = { on: Q.get("jewels") !== "0" };
@@ -60,7 +61,7 @@ export const TRAYS = [
 ];
 
 export const L = {
-    door: { shut: "Shut. A brass plate: CLOSED FOR SHABBOS. THE DIAMONDS ARE RESTING.", night: "Dark. A sign: OPEN AT 10. IF YOU HAVE TO ASK, 10:30." },
+    door: { get shut() { return restWord("Shut. A brass plate: CLOSED FOR SHABBOS. THE DIAMONDS ARE RESTING."); }, night: "Dark. A sign: OPEN AT 10. IF YOU HAVE TO ASK, 10:30." },
     gate: {          // between the two doors: he looks up, over his glasses
         first: ["*looks at you over his glasses* …One moment.", "*looks at your shoes. looks at you. looks at your shoes* …Fine."],
         any: ["*holds you up to the light, more or less* …Come.", "Hands out of the pockets. Not you, Dovi. …Come in.", "*sighs, and presses the button*"],

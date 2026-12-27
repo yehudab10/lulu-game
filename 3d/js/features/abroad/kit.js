@@ -3,7 +3,7 @@
 // and a black travel card between rooms (transit: the old room → her seat → the next room, never a frame of the street).
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { ctx, registerState, setState, css } from "../../core/ctx.js";
+import { ctx, on, registerState, setState, css } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { signTexture } from "../cityhall/rooms.js";
 
@@ -76,6 +76,7 @@ document.body.insertBefore(card, document.getElementById("screen"));
 const TR = { on: false, next: null, t: 0 };
 export function cardShow(line, sub = "", mark = "") { card.innerHTML = `${MARKS[mark] || PLANE}<div class="ac-line">${line || ""}</div>${sub ? `<small>${sub}</small>` : ""}`; card.style.transition = "none"; card.classList.add("on"); void card.offsetWidth; card.style.transition = ""; }
 export function cardHide() { card.classList.remove("on"); }
+on("title", () => { TR.next = null; cardHide(); });          // (whatever it was on the way to: never a black card over the title)
 export const cardUp = () => card.classList.contains("on");
 
 registerState("abroadTransit", {
@@ -84,6 +85,8 @@ registerState("abroadTransit", {
         TR.t += dt;
         if (TR.next && TR.t >= TR.hold) { const f = TR.next; TR.next = null; try { f(); } catch (e) { console.error("[abroad] transit", e); cardHide(); } }
     },
+    // (somebody else took her out of it before she got there — a friend's host started the game: that trip is off. The card stayed over everything, for good)
+    exit() { if (TR.next) { TR.next = null; cardHide(); } },
 });
 /** Leave the room she's in for `next()` (which enters the next room) behind the card. Call from a room's exit callback. */
 export function transit(next, line, sub = "", hold = 1.2, mark = "") {
@@ -101,7 +104,8 @@ export async function arrive(fn) {
 export async function enterRoom(id, opts) {
     const I = ctx.interiors[id];
     if (!I) { cardHide(); return false; }
-    try { await I.warm(); } catch (e) { /* the loading path */ }
+    const st = ctx.state; try { await I.warm(); } catch (e) { /* the loading path */ }
+    if (/^(abroadTransit|ilLift)$/.test(st) && ctx.state !== st) { cardHide(); return false; }      // (she's somewhere else by now)
     const ok = I.enter(opts);
     const t0 = performance.now();
     const lift = () => { const r = current(); if ((r && r.ready) || performance.now() - t0 > 20000 || ctx.state !== "interior") { cardHide(); return; } requestAnimationFrame(lift); };

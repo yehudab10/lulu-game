@@ -150,7 +150,7 @@ export function knockout(info = {}, { fee = true, hearts = true, where = "car" }
     G.invT = Math.max(G.invT || 0, 2); G.invSoft = true;
     H.setHearts(Math.max(0, G.hearts), G.maxHearts);
     const bits = [];
-    if (banked) bits.push(`score banked: ${banked.toLocaleString()}${G.newBest && banked >= save3d.best ? " 🏆" : ""}`);
+    if (banked) bits.push(`score banked: ${banked.toLocaleString("en-US")}${G.newBest && banked >= save3d.best ? " 🏆" : ""}`);
     if (paid) bits.push(`🚛 tow &amp; patch-up −${paid} 💰`);
     H.banner(`💫 <b>BACK ON YOUR FEET</b>${bits.length ? `<small>${bits.join(" · ")}</small>` : ""}`, 2600, { prio: 2 });
     const out = { n: G.knockouts, banked, fee: paid, where, why: info.why || null, source: info.source || null };
@@ -327,10 +327,22 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
     env.offroad = offroad; env.wet = Math.max(0, Math.min(1, (ctx.atmos && ctx.atmos.wet) || 0));
     const n = Math.max(1, Math.ceil(dt / (1 / 120)));
     for (let i = 0; i < n; i++) car.step(dt / n, ctl, env);
-    if (absd > 70 && !rp.paved) {   // invisible fence far out in the fields (not on a road out there: an interchange's cross road)
-        const push = (absd - 70) * Math.sign(rp.d);
+    // invisible fence far out in the fields (not on a road out there: an interchange's cross road) — on the coast the water's edge
+    const far = rp.d > 0 && !world.district && ctx.journey && ctx.journey.seaAt ? Math.min(70, ctx.journey.seaAt(rp.s) - 1.5) : 70;
+    if (absd > far && !rp.paved) {
+        const push = (absd - far) * Math.sign(rp.d);
         car.pos.x -= -Math.cos(rp.h) * push;
         car.pos.z -= Math.sin(rp.h) * push;
+        const nx = -Math.cos(rp.h) * Math.sign(rp.d), nz = Math.sin(rp.h) * Math.sign(rp.d), out = car.vx * nx + car.vz * nz;
+        if (out > 0) { car.vx -= out * nx; car.vz -= out * nz; }          // (against the fence she stands: it used to say 75 mph there)
+    }
+
+    // (water, a hill: places off the road that nobody drives into — world.keepOut: (x, z) → the edge { x, z, nx, nz } | null)
+    if (absd > 14 && !world.district && world.keepOut) for (const f of world.keepOut) {
+        const q = f(car.pos.x, car.pos.z); if (!q) continue;
+        const k = Math.min(1, dt * 12), into = car.vx * q.nx + car.vz * q.nz;
+        car.pos.x += (q.x - car.pos.x) * k; car.pos.z += (q.z - car.pos.z) * k;
+        if (into < 0) { car.vx -= into * q.nx; car.vz -= into * q.nz; }
     }
 
     // static obstacles, coins, hearts, speed traps
@@ -338,13 +350,14 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
         if (Math.abs(ch.s0 + 100 - car.s) > 220) continue;
         for (const c of ch.colliders) {
             const dx = c.x - car.pos.x, dz = c.z - car.pos.z;
-            if (dx * dx + dz * dz > (car.circles ? 144 : 64) || c.off || c.walk) continue;      // (walk: a wall her car slides along by itself — features/landmarks)
+            const far = Math.max(car.circles ? 12 : 8, c.r + 3);      // (as wide as the thing is: a barn's circle is 9.75 m, she drove into its wall and stood in there)
+            if (dx * dx + dz * dz > far * far || c.off || c.walk) continue;      // (walk: a wall her car slides along by itself — features/landmarks)
             const imp = car.collideStatic(c.x, c.z, c.r);
             if (!imp) continue;
             emit("crash", { impact: imp, kind: c.kind, collider: c });
             if (c.onHit && c.onHit(imp) === false) continue;
             if (imp > 10) damage(imp / 20, c.kind === "tree" ? "Lulu vs. a tree: the tree won" : "That wasn't on the GPS", c.kind);
-            else if (imp > 2.5) { A.sfxBump(); rumble(0.6, 0.4, 160, true); G.shake = Math.max(G.shake, 0.3); }
+            else if (imp > 2.5) { A.sfxBump((imp - 2) / 8); rumble(0.6, 0.4, 160, true); G.shake = Math.max(G.shake, 0.3); }
         }
         for (const coin of ch.coins) {
             if (coin.taken || G.selfDriving) continue;      // (a self-driving car doesn't collect: no AFK coins — features/dealers)
@@ -413,7 +426,7 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
             emit("crash", e);
             if (e.car && e.car.onCrash && e.car.onCrash(e) === false) continue;
             if (e.impact > 6.5) damage(e.impact / 16, e.fault === "them" ? "They drove right into you!" : e.oncoming ? "Head-on? REALLY, Lulu?" : "Tailgating doesn't pay", e.kind, { fault: e.fault });
-            else if (e.impact > 1.5) { A.sfxBump(); rumble(0.5, 0.5, 150, true); G.shake = Math.max(G.shake, 0.25); }
+            else if (e.impact > 1.5) { A.sfxBump((e.impact - 1) / 5.5); rumble(0.5, 0.5, 150, true); G.shake = Math.max(G.shake, 0.25); }
         } else if (e.type === "nearMiss" && controlsOn && G.invT <= 0 && !G.selfDriving && !car.aloft) closeCall(e.oncoming);   // (self-driving: no bonus)
         else if (e.type === "moved") H.toast("📣 Move it, buddy!", "");
         else if (e.type === "oncomingHonk") { if (!car.aloft) honkFromAfar(); }
@@ -467,7 +480,7 @@ export function updateActors(dt, onFoot) {
             if (hit) {
                 emit("crash", Object.assign({ actor: a }, hit));
                 if (hit.impact > 6.5 && !hit.harmless) damage(hit.impact / 16, hit.why || "Watch the road, Lulu!", hit.source || "actor");
-                else if (hit.impact > 1.5) { A.sfxBump(); rumble(0.5, 0.5, 150, true); ctx.G.shake = Math.max(ctx.G.shake, 0.25); }
+                else if (hit.impact > 1.5) { A.sfxBump((hit.impact - 1) / 5.5); rumble(0.5, 0.5, 150, true); ctx.G.shake = Math.max(ctx.G.shake, 0.25); }
             }
         }
     }
@@ -492,10 +505,10 @@ export function autopilot(dt) {
     if (car.s > 2600) resetRun();
 }
 
-/** Drive the car along the road toward lane d at a target speed (cutscenes, arrivals). */
-export function autoDrive(dt, d = 1.75, speed = 12) {
+/** Drive the car along the road toward lane d at a target speed (cutscenes, arrivals). dir −1: down the lap. */
+export function autoDrive(dt, d = 1.75, speed = 12, dir = 1) {
     const { car, world } = ctx;
-    const tgt = world.road.point(car.s + 14, d, {});
+    const tgt = world.road.point(car.s + dir * 14, d, {});
     const want = Math.atan2(tgt.x - car.pos.x, tgt.z - car.pos.z);
     const diff = wrapAngle(want - car.h);
     return { steer: THREE.MathUtils.clamp(-diff * 3, -1, 1), throttle: car.speed < speed ? 0.5 : 0, brake: car.speed > speed + 3 ? 0.4 : 0, handbrake: false, analog: true, fine: false, pull: 0 };
@@ -557,7 +570,7 @@ registerState("gameover", {
         H.showScreen(`<h2>💥 Wrecked!</h2>
             <div class="quote">${info.quote || `"Lulu, mamele… are you OK? Call me when you get there!" — Bubbe 📞`}</div>
             ${statsHtml()}
-            ${G.newBest ? '<p><b>🏆 New best score!</b></p>' : `<p class="fine">Best: ${save3d.best.toLocaleString()}</p>`}`,
+            ${G.newBest ? '<p><b>🏆 New best score!</b></p>' : `<p class="fine">Best: ${save3d.best.toLocaleString("en-US")}</p>`}`,
             [
                 { label: `↺ Try again ${glyph("confirm")}`, action: () => { H.hideScreen(); startRun({ mode: G.mode }); } },
                 { label: "⌂ Title screen", cls: "alt", action: () => { H.hideScreen(); setState("title"); } },
@@ -571,7 +584,7 @@ export function statsHtml(extra = "") {
     const G = ctx.G;
     const miles = ((ctx.car.s - (G.startS || 0)) / 1609).toFixed(2);
     return `<div class="stats">
-        <div class="stat"><b>${Math.floor(G.score).toLocaleString()}</b><span>SCORE</span></div>
+        <div class="stat"><b>${Math.floor(G.score).toLocaleString("en-US")}</b><span>SCORE</span></div>
         <div class="stat"><b>${G.coins}</b><span>COINS</span></div>
         <div class="stat"><b>${miles}</b><span>MILES</span></div>
         <div class="stat"><b>${G.closeCalls}</b><span>CLOSE CALLS</span></div>

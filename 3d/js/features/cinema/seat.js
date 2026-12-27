@@ -35,7 +35,7 @@ export function seatMode(rt, o) {
             if (S.poseT > 0 && (S.poseT -= dt) <= 0) S.pose = null; r.luluPose = S.pose === "clap" ? { sit: true, clap: true } : { sit: true }; const L = r.lulu, g = { laugh: "laugh", eat: "eat", throw: "toss", shush: "whisper", hat: "point", share: "give", take: "reachOut" }[S.pose]; if (g && S.did !== S.pose) L.act(g, S.poseT); S.did = S.pose;
             return o.tick(dt, S) === true;
         },
-        stop(r) { bar.classList.remove("on"); document.body.classList.remove("bw-seat", "bw-dark"); r.camFn = null; r.luluPose = null; r.data.seatS = null; o.cap.clear(); },
+        stop(r) { bar.classList.remove("on"); document.body.classList.remove("bw-seat", "bw-dark", "bw-hint"); r.camFn = null; r.luluPose = null; r.data.seatS = null; o.cap.clear(); },
     };
 }
 function camera(rt, dt, snap, S, o) {

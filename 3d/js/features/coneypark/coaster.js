@@ -12,6 +12,7 @@ import { track, sAt, placeAt, place, trainAt, RIDE } from "./track.js";
 import { COASTER as C, L } from "./data.js";
 import * as K from "./kit.js";
 import { makePrint, canPrint } from "./print.js";
+import { whenBack } from "../../core/comeback.js";
 
 // (it stands in x −38 … 42, z −14 … 17; people stand and queue in front, to z 20)
 const WOOD = ["#EFE0C0", "#E7D4AE", "#F5E9CF", "#DEC898"], TIE = "#9C7A54", RAIL = "#D63A34";
@@ -119,7 +120,7 @@ function trains(g) {
     const b = K.matte(k.build("bar")).children[0]; S.bars = new THREE.InstancedMesh(b.geometry, b.material, CARS * RIDE.trains); S.bars.frustumCulled = false; S.bars.name = "krechtzer_bars"; g.add(S.bars);
     // cheap riders so a train is never empty: a body, a head, hair (one instanced mesh; they leave the seats real people take)
     const r = new Kit(); r.cyl(0.17, 0.22, 0.55, "#FFFFFF", 0, 0.92, 0, {}, 8); r.ball(0.15, "#F0C49C", 0, 1.34, 0.02, {}, 10); r.ball(0.16, "#4E342E", 0, 1.39, -0.03, { sy: 0.8 }, 8); r.box(0.4, 0.16, 0.5, "#37474F", 0, 0.7, 0.2);
-    const rm = K.matte(r.build("rider")).children[0]; S.extras = new THREE.InstancedMesh(rm.geometry, rm.material, N * RIDE.trains); S.extras.frustumCulled = false; S.extras.name = "krechtzer_extras"; S.shirts = ["#FFE0B2", "#FFF9C4", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC"].map(c => new THREE.Color(c)); for (let i = 0; i < N * RIDE.trains; i++) S.extras.setColorAt(i, S.shirts[i % 6]); g.add(S.extras);
+    const rm = K.matte(r.build("rider")).children[0]; S.extras = new THREE.InstancedMesh(rm.geometry, rm.material, N * RIDE.trains); S.extras.frustumCulled = false; S.extras.name = "krechtzer_extras"; K.shirts(S.extras); S.shirts = ["#FFE0B2", "#FFF9C4", "#D1C4E9", "#C8E6C9", "#F8BBD0", "#B3E5FC"].map(c => new THREE.Color(c)); for (let i = 0; i < N * RIDE.trains; i++) S.extras.setColorAt(i, S.shirts[i % 6]); g.add(S.extras);
 }
 /** Car c of train k's matrix, in the ride's frame → m (its place in _P). */
 function carMatrix(s, c, m, P = _P) {
@@ -155,6 +156,8 @@ function friendSeat(id) {
 
 // ── build / update ──
 export function build(group) {
+    // (the track at the height of her chest, either side of the station: she walked through the rails, and the train through her)
+    if (solids.length === 14) { const T = track(), n = Math.round(1.6 / T.ds); for (let i = 0; i < T.N; i += n) { const p = T.P[i]; if (p[1] < 2.1 && Math.abs(p[0]) > 13) solids.push([p[0], p[2], 1.1, "wall"]); } }
     S.group = group; group.updateMatrixWorld(true);
     for (const m of structure()) group.add(m);
     station(group); trains(group);
@@ -220,7 +223,7 @@ export async function talk() {
             if (c === 3) { for (const l of L.izzyHistory) if (await dlgSay(C.operator.name, l, { person: S.people.izzy }) === -1) return; continue; }
             if (c < 0 || c > 2) return;
             if (!K.pay(C.cost)) { await dlgSay(C.operator.name, pick(L.izzyBroke), { person: S.people.izzy }); return; }
-            S.calm = c === 2; ride(c === 1 ? 6 : 0);
+            if (ctx.pickup) ctx.pickup.paid("krechtzer", C.cost, { what: "your ride", from: C.operator.name, secs: 75 }); S.calm = c === 2; ride(c === 1 ? 6 : 0);
             return;
         }
     } finally { S.talking = false; }
@@ -337,6 +340,8 @@ function pickFrom(R, list) { const l = list.filter(x => x !== S.lastLine && (x[0
 // ── the picture at the drop: one extra render, straight into the board's own texture (nothing read back) ──
 const _cc = new THREE.Color();
 const CAM = new THREE.PerspectiveCamera(36, 2.2 / 1.4, 0.1, 3000);
+// (that moment is over: a picture that went with the graphics can't be taken again. The board shows none, and nobody pays for an empty one)
+whenBack(() => { if (!S.shot) return; if (S.print) { S.print.removeFromParent(); S.print.geometry.dispose(); S.print.material.dispose(); S.print = null; } S.shot.dispose(); S.shot = S.photo = null; });
 function photo(R) {
     K.tone(2400, 0.05, "square", 0.05); K.noise(0.05, 0.12, 5000);
     if (!S.shot) { S.shot = new THREE.WebGLRenderTarget(440, 280, { samples: 0 }); S.shot.texture.colorSpace = THREE.LinearSRGBColorSpace; }
@@ -353,7 +358,7 @@ function photo(R) {
     if (S.board && !S.print) { S.print = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.28), new THREE.MeshBasicMaterial({ map: S.shot.texture })); S.print.position.copy(S.board.position); S.print.position.z += 0.012; S.print.material.color.setScalar(1.3); S.group.add(S.print); }
 }
 function finish(R, me, F, cut = false) { K.roof(false);
-    if (R.done) return; R.done = true; me.idleOn = true;
+    if (R.done) return; R.done = true; me.idleOn = true; if (ctx.pickup) ctx.pickup.done("krechtzer");
     K.rushOff(); ctx.foot.pose(0); K.busy(""); S.ride = null; me.obj.rotation.order = "XYZ";
     local(R.out ? OUTG.x : GATE.x, 0, OUTG.z + 1.2, _p); const y = yawOf();
     me.obj.quaternion.identity(); me.obj.rotation.set(0, y, 0);
@@ -411,7 +416,7 @@ export function lookPhoto() {
     const me = ctx.foot.person, F = ctx.foot.debug.F; if (!me) return;
     let t = 0, got = false; const buy = !!S.photo && canPrint();
     const ok = ctx.foot.script({
-        update(dt, P) { t += dt; if (!walkTo(me, BOARD.x - 1.9, 0, BOARD.z + 1.9, dt)) { /* a step aside */ } else me.face(_p.copy(S.board.position).applyMatrix4(S.group.matrixWorld).x, _p.z, dt, 6); F.pos.set(me.obj.position.x, 0, me.obj.position.z); if (buy && !got && t > 0.8 && (P.interact || P.confirm)) {
+        update(dt, P) { t += dt; if (!walkTo(me, BOARD.x - 1.9, 0, BOARD.z + 1.9, dt)) { /* a step aside */ } else me.face(_p.copy(S.board.position).applyMatrix4(S.group.matrixWorld).x, _p.z, dt, 6); F.pos.set(me.obj.position.x, 0, me.obj.position.z); if (buy && S.shot && !got && t > 0.8 && (P.interact || P.confirm)) {
             if (K.coins() < C.photo) { K.say(me.obj, pick(L.printBroke)); return true; }
             got = makePrint(S.shot) && K.pay(C.photo); if (got) { K.noise(0.18, 0.1, 3200); K.sfxWin(false); K.say(me.obj, pick(L.printGot), 3); K.busy("photo2"); K.how({ touch: "Tap ✕ to step away", pad: "{back} step away", keys: "Backspace: step away" }); }
             return true;

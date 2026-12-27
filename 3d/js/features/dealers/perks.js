@@ -81,10 +81,11 @@ hook("controls", ctl => {
     let v = CC.v;
     if (CC.adaptive && ctx.traffic && ctx.traffic.cars) {
         // the car ahead in her lane: hold a gap that grows with speed
+        const D = ctx.world && ctx.world.dir === -1 && !ctx.world.district ? -1 : 1;      // (either way along the lap: down it the car didn't see anybody ahead)
         let lead = null, lg = 1e9;
         for (const o of ctx.traffic.cars) {
-            if (o.hit || o.dir <= 0 || Math.abs(o.d - car.d) > 1.7) continue;
-            const ds = o.s - car.s;
+            if (o.hit || (o.dir || 1) !== D || Math.abs(o.d - car.d) > 1.7) continue;
+            const ds = (o.s - car.s) * D;
             if (ds > 2 && ds < 70 && ds < lg) { lg = ds; lead = o; }
         }
         const want = 8 + car.speed * 1.2;

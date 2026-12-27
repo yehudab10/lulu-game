@@ -65,7 +65,7 @@ export async function found(id, both = false) {
     if (back > 0) { wallet.spend(back); H.toast(`He took it all back · −${back} 💰`, "red", { prio: 3, key: "ilfalafel" }); }
     FW.dirty = 0; FW.heat = 0; saveSoon(); emit("ilstreet:found", { id, both, back });
     if (both) { await herSay(T.FOUND.both[5]); setTimeout(() => { for (const w of ["s", "r"]) if (WAR.ppl[w]) WAR.ppl[w].goto = null; }, 2500); }
-    try { if (ctx.react && ctx.react.deed) ctx.react.deed("crooked", { what: "ilfalafel" }); } catch (e) { /* nobody at home heard */ }
+    try { if (ctx.react && ctx.react.did) ctx.react.did("ilfalafel", { crooked: 1 }, [], "street"); } catch (e) { /* nobody at home heard */ }
 }
 /** Caught by somebody official: the station on Yaffo (features/iltrouble), the flight home only when there's no station. */
 export function caught(what, cost, kind = "stand", who = "the man with the flashlight") { return ctx.abroad && ctx.abroad.trouble ? ctx.abroad.trouble({ what, kind, where: "jerusalem", who, cost }) : false; }

@@ -20,6 +20,7 @@ export async function breathe(rt) {
     rt.data.calm = st;
     rt.camFn = (r, dt) => { const tall = innerWidth < innerHeight, k = 1 - Math.exp(-dt * 5), fov = tall ? 66 : 44; from.set(tall ? 0.2 : 0.5, tall ? 2.75 : 2.4, tall ? 2.85 : 2.6); look.set(tall ? 0.15 : 0.25, 0.55, -1.05); cam.position.lerp(from, k); r.camLook.lerp(look, k); cam.lookAt(r.camLook); cam.fov += (fov - cam.fov) * k; cam.updateProjectionMatrix(); return true; };
     const pd = e => { if (!(e.target && e.target.closest && e.target.closest("button"))) st.held = true; }, pu = () => { st.held = false; }; addEventListener("pointerdown", pd, true); addEventListener("pointerup", pu, true); addEventListener("pointercancel", pu, true);
+    rt.onGone(() => { removeEventListener("pointerdown", pd, true); removeEventListener("pointerup", pu, true); removeEventListener("pointercancel", pu, true); });
     if (ctx.G) ctx.G.hint = CLASS.hint;
     const hum = f => { tone(f, 1.5, "sine", 0.05, f * 0.98); tone(f * 1.5, 1.5, "sine", 0.025, f * 1.47); };
     await rt.runMode({

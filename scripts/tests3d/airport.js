@@ -310,6 +310,12 @@ module.exports = {
       t.check("planes are flying (arrivals + departures on one clock)", pl.length >= 1, JSON.stringify(pl.map(p => [p.kind, Math.round(p.f), Math.round(p.r), Math.round(p.y)])));
       t.check("…an arrival on final is in view from the lot", await inView("arr"));
       t.check("…each in a parody livery", pl.every(p => /KUGEL AIR|EL OY|SHMEAR JET|NU\? AIR/.test(p.livery)), pl.map(p => p.livery).join(", "));
+      // with friends the planes follow the party's clock, which counts milliseconds (they flew a thousand times too fast)
+      const at = `ctx.airport.debug.planes().map(p => [p.kind, Math.round(p.f / 10), Math.round(p.y / 5)])`;
+      await g(`(window.__pt = [Object.getOwnPropertyDescriptor(ctx.party, "active"), ctx.party.clock, 76000], Object.defineProperty(ctx.party, "active", { get: () => true, configurable: true }), ctx.party.clock = () => window.__pt[2], true)`);
+      await t.frames(3); const p0 = await g(at); await g(`(window.__pt[2] += 50, true)`); await t.frames(3); const p1 = await g(at);
+      await g(`(Object.defineProperty(ctx.party, "active", window.__pt[0]), ctx.party.clock = window.__pt[1], true)`);
+      t.check("in a party the planes fly at a plane's pace", p0.length >= 1 && p0.length === pl.length && p1.length === p0.length && p1.every((q, k) => q[0] === p0[k][0] && Math.abs(q[1] - p0[k][1]) <= 1 && Math.abs(q[2] - p0[k][2]) <= 1), JSON.stringify([p0, p1]));
       // a departure climbing away over the landside's east end, from the kerb
       await look(60, 186, 480, 210, 44, "planes-departing");
       t.check("…a departure climbing out is in view from the kerb", await inView("dep"));

@@ -32,6 +32,7 @@ export async function talk() {
     try {
         if (holy()) return void await tell(L.holy); if (F.FR.t) { const i = await ask(FT.go, FT.offOpts); if (i === 0 && F.FR.t) enter(W.at, TROOM); else if (i === 2) { F.close("no"); await tell(FT.off); } return; }
         if (F.can()) { const i = await ask(FT.ask, FT.askOpts); if (i === 0) { const w = F.ask(); await tell(w || FT.asked); return; } if (i !== 1) return; }
+        { const w = ctx.weave && ctx.weave.aside ? ctx.weave.aside("swain") : ""; if (w) await tell(w); }
         if (S.cur) { if (await ask(L.back, L.backOpts) === 0) enter(W.at); return; }
         if (S.shut > S.played) return void await tell(L.shut); if ((isRich() || S.host) && await upstairs()) return; if (S.keep) { if (await ask(L.two, L.twoOpts) === 0) { await tell(L.car); beginTwo(); enter(W.at); } return; } if (S.ch >= 1) return void await tell(L.later); if (S.back > S.played) return void await tell(L.out);
         if (!isHungry()) { if (await ask(L.fed, L.fedOpts) !== 0) return; await tell(L.fedSay); }

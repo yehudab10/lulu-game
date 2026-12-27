@@ -9,8 +9,9 @@
         // ── Daily streak: the FIRST run of each day pays out, and consecutive
         //    days stack the bonus (25 × streak, capped at ×7). Miss a day and
         //    the streak starts over. ──
-        var dayNum = Math.floor(Date.now() / 86400000);
-        if (save.dayNum !== dayNum) {
+        // (her own midnight, like 3D's features/meta: the save is shared; a day ahead = counted by the world's clock)
+        var dayNum = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+        if (save.dayNum !== dayNum && save.dayNum !== dayNum + 1) {
             save.streak = (save.dayNum === dayNum - 1) ? (save.streak || 0) + 1 : 1;
             save.dayNum = dayNum;
             var streakPay = 25 * Math.min(save.streak, 7);

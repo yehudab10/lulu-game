@@ -135,6 +135,9 @@ export function collideAll(F, extra) {
             lowCircle(p, c.x, c.z, c.r, top, c._lowS, reach, c.kind);
         }
     }
+    // 🚏 (a town's small standing things — lamp posts, bins, benches, boards: town/walls.js › Posts. She hops over what is lower than her feet)
+    const B = ctx.town && ctx.town.active && ctx.town.built;
+    if (B && B.posts) B.posts.near(p.x, p.z, c => { if (c.top > reach && !(FLOORS.length && floorAt(c.x, c.z) > 0)) pushC(p, c.x, c.z, c.r); });          // (…and what lies under a plank or a deck is under her feet)
     for (const pc of F.parked) {
         const D = (pc.vtype === "car" || pc.vtype === "cop") && carDims(pc.key);
         if (D) carBox(p, pc.x, pc.z, pc.h, D, reach);
@@ -203,6 +206,7 @@ export function camSolidAt(x, z) {
     if (!pl || !pl.OCCLUDERS) return false;
     const L = pl.local(x, z, _cl4), p = CAM_PAD + CAM_FRONT;
     for (const r of pl.OCCLUDERS) if (L.x > r.x0 - p && L.x < r.x1 + p && L.z > r.z0 - p && L.z < r.z1 + p) return !openLot(x, z);
+    for (const r of pl.ROWS || []) { const st = r.st, ex = L.x - st.px, ez = L.z - st.pz, u = ex * st.ux + ez * st.uz, v = ex * st.rx + ez * st.rz; if (u > r.x0 - p && u < r.x1 + p && v > r.z0 - p && v < r.z1 + p) return !openLot(x, z); }
     return false;
 }
 export function camClip(F, tgt, dx, dy, dz, D) {
@@ -210,7 +214,8 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     if (h2 < 1e-4) return D;
     // (raised ground — the red steps — is solid under the lens too)
     if (FLOORS.length && floorAt(tgt.x + dx * D, tgt.z + dz * D) + floorAt(tgt.x + dx * D * 0.5, tgt.z + dz * D * 0.5) > 0) for (let s = 0.6; s < D; s += 0.3) if (tgt.y + dy * s < floorAt(tgt.x + dx * s, tgt.z + dz * s) + CAM_PAD) { D = Math.max(0.6, s - 0.3); break; }
-    if (LIDS.length && dy > 0) { const h0 = lidAt(tgt.x, tgt.z); if (h0 && tgt.y < h0) for (let s = 0.6; s < D; s += 0.3) { const h = lidAt(tgt.x + dx * s, tgt.z + dz * s); if (!h) break; if (tgt.y + dy * s > h - 0.3) { D = Math.max(0.6, s - 0.3); break; } } }
+    if (LIDS.length && dy > 0) { const h0 = lidAt(tgt.x, tgt.z); let under = !!h0;          // (she out in the open, the lens in under one and up through it — the barn's loft: the same)
+        if (!h0 || tgt.y < h0) for (let s = 0.6; s < D; s += 0.3) { const h = lidAt(tgt.x + dx * s, tgt.z + dz * s); if (!h) { if (under) break; continue; } if (tgt.y + dy * s > h - 0.3) { if (under) D = Math.max(0.6, s - 0.3); break; } under = true; } }
     const wdx = dx, wdz = dz;      // (the world direction: the town blocks below turn dx / dz into the town's frame)
     let best = D, under = false, outOf = 0, hard = D;      // (hard: the nearest house / wall / block — never gone through)
     // (out: where the line LEAVES what stops the camera at `best` (∞: unknown / it never leaves). A camera already past it is
@@ -238,7 +243,8 @@ export function camClip(F, tgt, dx, dy, dz, D) {
                 if (nCrown < _crowns.length) _crowns[nCrown++] = c;
                 continue;
             }
-            if (c.r < 0.8 || topOf(c) != null || (blocks && c.kind === "house" && !c.camWall)) continue;
+            // (`tall`: a wall made of small circles — Jerusalem's: a thin wall is a wall for the lens too)
+            if ((c.r < 0.8 && !c.tall) || topOf(c) != null || (blocks && c.kind === "house" && !c.camWall)) continue;
             const ox = tgt.x - c.x, oz = tgt.z - c.z;
             // (the traffic circle's island is a 6 m lawn — only its statue in the middle stands tall)
             const cr = c.kind === "island" ? Math.min(c.r, 2.8) : c.r;
@@ -270,13 +276,17 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             //  front door sat inside the house — one flat colour, her out of the picture. The lens stops at the walls.)
             let p = CAM_PAD + CAM_FRONT, close = false;
             if (ax > r.x0 - p && ax < r.x1 + p && az > r.z0 - p && az < r.z1 + p) { p = 0.05; close = true; }     // (right up against it)
-            const x0 = r.x0 - p, x1 = r.x1 + p, z0 = r.z0 - p, z1 = r.z1 + p;
+            // (…only the side she's AT gives way: at a corner the line to the lens slipped past the bare outline on the other side, where the
+            //  shop's wall stands a metre out of it — Avenue J at the sheitel shop: one brown wall and no Lulu)
+            const P = close ? CAM_PAD + CAM_FRONT : p, x0 = r.x0 - (ax < r.x0 ? p : P), x1 = r.x1 + (ax > r.x1 ? p : P), z0 = r.z0 - (az < r.z0 ? p : P), z1 = r.z1 + (az > r.z1 ? p : P);
             if (ax > x0 && ax < x1 && az > z0 && az < z1) {
                 // (she's INSIDE the block: an open lot in it — features/shops' car lot. The camera stays over the lot: it stops
                 //  where the lot ends and the block goes on — the backyards behind it)
-                if (openLot(tgt.x, tgt.z)) for (let t = 0.3; t < best; t += 0.3) {
+                // (…or in a back yard behind the lot: over the grass, up to the next house's wall. The lens went straight through the neighbours' house)
+                const lot = openLot(tgt.x, tgt.z), yard = !lot && ctx.town.yardAt ? (x, z) => ctx.town.yardAt(x, z, 0.3) : () => false;
+                if (lot || yard(tgt.x, tgt.z)) for (let t = 0.3; t < best; t += 0.3) {
                     const px = tgt.x + wx * t, pz = tgt.z + wz * t, Lp = pl.local(px, pz, _cl2);
-                    if (Lp.x > r.x0 && Lp.x < r.x1 && Lp.z > r.z0 && Lp.z < r.z1 && !openLot(px, pz)) { best = Math.max(CAM_MIN, t - 0.3); hard = Math.min(hard, best); exitAt = Infinity; break; }
+                    if (Lp.x > r.x0 && Lp.x < r.x1 && Lp.z > r.z0 && Lp.z < r.z1 && !openLot(px, pz) && !yard(px, pz)) { best = Math.max(CAM_MIN, t - 0.3); hard = Math.min(hard, best); exitAt = Infinity; break; }
                 }
                 continue;
             }
@@ -314,7 +324,24 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             }
             best = t0; hard = Math.min(hard, t0); exitAt = out;
         }
+        // (…and the shops along a slanted street, in that street's own frame: town/plan.js › ROWS)
+        for (const r of pl.ROWS || []) {
+            const st = r.st, ex = ax - st.px, ez = az - st.pz, u = ex * st.ux + ez * st.uz, v = ex * st.rx + ez * st.rz, du = dx * st.ux + dz * st.uz, dv = dx * st.rx + dz * st.rz;
+            let p = CAM_PAD + CAM_FRONT; if (u > r.x0 - p && u < r.x1 + p && v > r.z0 - p && v < r.z1 + p) p = 0.05;
+            if (u > r.x0 - p && u < r.x1 + p && v > r.z0 - p && v < r.z1 + p) continue;
+            let t0 = 0, t1 = best, out = Infinity, miss = false;
+            for (const [o, d, lo, hi] of [[u, du, r.x0 - p, r.x1 + p], [v, dv, r.z0 - p, r.z1 + p]]) {
+                if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) miss = true; continue; }
+                const a = (lo - o) / d, b = (hi - o) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); out = Math.min(out, Math.max(a, b));
+            }
+            if (miss || t0 > t1 || !(tgt.y + dy * t0 < 8) || openLot(tgt.x + wx * t0, tgt.z + wz * t0)) continue;
+            if (p < 0.1) { const tw = houseFront(F, tgt, wx, wz, h2, t0); if (tw < t0) t0 = tw; }
+            best = t0; hard = Math.min(hard, t0); exitAt = out;
+        }
     }
+    // (🎥 …and whatever wall truly comes between: beside a house front, looking along it, the block's outline runs behind the bay windows and
+    //  the next house's corner — town/walls.js knows the buildings' own walls. Her own camera only: the car's has its framing)
+    if (F && F.lulu && pl && T.built && T.built.walls) { const L = pl.local(tgt.x, tgt.z, _cl), w = T.built.walls.clip(L.x, tgt.y, L.z, wdx * pl.COS - wdz * pl.SIN, dy, wdx * pl.SIN + wdz * pl.COS, best, CAM_PAD, FRONT_MIN); if (w < best) { best = w; hard = Math.min(hard, w); exitAt = Infinity; } }
     // (on foot: the family house's open garage — world/home.js: its circles leave the garage's front corners out. Her own
     //  free camera only: the car's chase cam (foot's carProbe, no F.lulu) has the drive-out's own framing at home)
     const hh = F && F.lulu && ctx.houseCamHit ? ctx.houseCamHit(tgt, wdx, dy, wdz, D) : null;

@@ -54,9 +54,9 @@ function frameGroup() {
     return g;
 }
 /** A collider at LOCAL (lx, lz). */
-export function solid(lx, lz, r, kind = "wall") {
+export function solid(lx, lz, r, kind = "wall", tall = false) {
     const w = toWorld(lx, lz, {});
-    return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind }) : null;
+    return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind, tall }) : null;
 }
 on("town:enter", e => {
     if (!e || e.town !== "jerusalem") return;

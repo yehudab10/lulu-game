@@ -33,6 +33,8 @@ module.exports = {
     t.check("full: she asks for a box; he remembers", S.last === "box" && S.box === true && S.n === 1 && S.best >= 4, JSON.stringify(S)); t.check("the pita: 12 coins; fed", c0 - await coins() === 12 && await g(`ctx.perks.has("fed")`), String(c0 - await coins()));
     // The Milk
     await t.frames(10); const milk = async (rows, play) => { await g(`(${R}.busy = true, window.__done = false, ${R}.hots.find(h => h.id === "milk").action(${R}).finally(() => { window.__done = true; ${R}.busy = false; }), true)`); for (let k = 0; k < 160 && !await g(`window.__done`); k++) { if (await g(`!!ctx.dialogOpen`)) { const o = await opts(); if (o.length) await click(Math.max(0, o.findIndex(x => rows.test(x)))); else { await t.tap(0); await t.frames(2); } } else if (play && await g(`!!${R}.mode`)) await play(); else await t.frames(4); } };
+    // (the camera has looked at the bag on the counter: copying it for her hand threw, and the milk she paid for never came)
+    await g(`(${R}.pieceOf(${R}.data.bag.children[0]), true)`);
     await milk(/road/); t.check("one for the road", (await g(`ctx.km101.S.milk`)) === 1); await milk(/here/, async () => { await g(`${R}.squeezeTest = true`); await t.frames(14); await g(`${R}.squeezeTest = false`); await t.frames(6); }); t.check("squeezed, not burst: a faster walk", await g(`ctx.perks.has("coffee")`) && (await g(`ctx.km101.S.drank`)) === 1);
     await milk(/here/, async () => { await g(`${R}.squeezeTest = true`); await t.frames(20); }); t.check("held too long: it bursts, and life goes on", (await g(`ctx.km101.S.drank`)) === 2 && await g(`!${R}.mode`)); await g(`${R}.squeezeTest = false`);
     // tea, Madam
@@ -40,10 +42,14 @@ module.exports = {
     // broke: cucumbers
     await g(`import("/3d/js/core/save.js").then(m => { m.wallet.spend(m.wallet.coins - 2); return true; })`); await start(`${K}.meal`); await talk([/looking/], () => g(`!!(${M} && ${R}.data.shot === "seat" && ${M}.n > 0)`)); await g(`(${M}.full = 0.99)`); for (let k = 0; k < 20 && !await g(`!!${M}.over`); k++) { await t.tap(0); await t.frames(6); }
     await talk([/move/], () => g(`window.__done === true`)); t.check("no money: she cuts cucumbers, owes nothing", await coins() === 2 && (await g(`ctx.km101.S.peeled`)) === 1 && await g(`!${R}.data.owe`)); t.check("the box is remembered as a compliment, \"I can't move\" isn't", ["insulted", "mother"].includes(await g(`ctx.km101.S.last`)));
+    // LEAVE asks what the van asks
+    const same = () => g(`${R} === window.__rt101 && !${R}.leaving && !${R}.busy`), leave = () => g(`(window.__rt101 = ${R}, ${R}.askLeave(), true)`); let asked = "";
+    await leave(); await talk([/^🚪/, /Not now/], async () => { const o = await opts(); if (o.some(x => /Jerusalem/.test(x))) asked = o.join(" | "); return !!asked && !await g(`!!ctx.dialogOpen`); }); await t.frames(10); t.check("LEAVE asks where to; Not now: she's still there, and free to walk", /Jerusalem/.test(asked) && /Not now/.test(asked) && await same(), asked);
     // out again, by the van; Ima finds what she brought
-    await g(`(ctx.sherut.ask(), true)`); await talk([/Jerusalem/], () => g(`!!(${R} && ${R}.def.id === "sherutCabin" && ${R}.ready)`)); t.check("the van takes her on", await g(`!!ctx.sherut.riding && ctx.sherut.riding.to === "jerusalem"`)); await g(`ctx.sherut.debug.nap()`); if (!await t.until(`__lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "in Jerusalem", 90000)) return;
+    await leave(); await talk([/^🚪/, /Jerusalem/], () => g(`!!(${R} && ${R}.def.id === "sherutCabin" && ${R}.ready)`)); t.check("the van takes her on", await g(`!!ctx.sherut.riding && ctx.sherut.riding.to === "jerusalem"`)); await g(`ctx.sherut.debug.nap()`); if (!await t.until(`__lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "in Jerusalem", 90000)) return;
     await g(`(ctx.emit ? ctx.emit("abroad:home", {}) : import("/3d/js/core/ctx.js").then(m => m.emit("abroad:home", {})), true)`); await t.frames(4); t.check("home: the milk and the box are Ima's now", (await g(`ctx.km101.S.milk`)) === 0 && !(await g(`ctx.km101.S.box`)));
     // Shabbos: the kitchen sleeps
     await g(`(${K}.X.shut = true, ctx.km101.go(), true)`); if (!await here()) return; t.check("Shabbos: no lunch, no milk; Salim, Madam and the van are there", JSON.stringify(await g(`["sit", "milk", "tea", "camel", "door"].map(id => { const h = ${R}.hots.find(q => q.id === id); return !h.enabled || !!h.enabled(${R}); })`)) === "[false,false,true,true,true]");
+    await g(`(ctx.sherut.debug.R.force.rest = true, true)`); await leave(); await talk([/^🚪/, /Tel Aviv/], () => g(`ctx.town.id === "telaviv" && ctx.state === "footRun"`)); t.check("…and LEAVE takes her to town on Shabbos too", await t.until(`__lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun"`, "in Tel Aviv, on Shabbos", 60000));
   },
 };

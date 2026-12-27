@@ -75,7 +75,7 @@ function patch(m) {
 /** A copy of m (the see-through one the room camera swaps in) that keeps the room's shading — a clone drops shader patches. */
 export function groundClone(m) {
     const c = m.clone();
-    if (m.userData.ground) { c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; }
+    for (const k of ["onBeforeCompile", "customProgramCacheKey"]) if (Object.prototype.hasOwnProperty.call(m, k)) c[k] = m[k];          // (its own patches too: a piece in one draw has its paint in one)
     return c;
 }
 

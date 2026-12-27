@@ -62,6 +62,8 @@ module.exports = {
       await tp(s0 + 40, 2.3, 12);
       await t.frames(12);
       await t.shot("toll-approach");
+      const paint = await g(`(() => { const out = [], p = {}; ctx.scene.updateMatrixWorld(); ctx.scene.traverse(o => { const q = o.geometry && o.geometry.parameters; if (!q || q.width !== 6.4 || q.height !== 2.4) return; const e = o.matrixWorld.elements, n = ctx.world.road.nearest(e[12], e[14], ctx.car.s, {}); ctx.world.road.point(n.s, 0, p); out.push(+(e[4] * Math.sin(p.h) + e[6] * Math.cos(p.h)).toFixed(2)); }); return out; })()`);
+      t.check("SLOW and TOLL AHEAD on the road are the right way up for the driver", paint.length >= 3 && paint.every(k => k > 0.9), JSON.stringify(paint));
       await t.until(`window.__toll && window.__toll.paid`, "driving through an open toll lane pays", 90000);
       t.check("driving through an open toll lane pays", await g(`window.__toll.paid === true`));
       t.check("…without losing a heart", await g(`ctx.G.hearts`) === 3, `hearts ${await g(`ctx.G.hearts`)}`);
@@ -230,5 +232,9 @@ module.exports = {
     }
     await g(`ctx.roadevents.autopilot = null`);
     t.check("still driving at the end", await g(`["playing", "wrecked"].includes(ctx.state)`), await g(`ctx.state`));
+    // what a rider says is never cut off ("To the wedding — STEP O…")
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    const cut = await g(`import("./js/features/roadevents/common.js").then(async m => { const { HITCH_LINES } = await import("./js/features/roadevents/config.js"); const bad = []; for (const l of HITCH_LINES) { const b = m.bubble(l, ctx.car.obj, { t: 1 }), e = b.el; if (e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth) bad.push(l); m.killBubble && m.killBubble(b); } return bad; })`);
+    t.check("on an upright phone every rider's line is whole", cut.length === 0, JSON.stringify(cut));
   },
 };

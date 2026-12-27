@@ -52,7 +52,7 @@ css("party", `
 .pt-leave { width: auto !important; font-size: 14px !important; padding: 8px 16px !important; background: #A1887F !important; margin-top: 4px; }
 .pt-status { font-size: 14px; font-weight: 700; margin-top: 8px; opacity: .8; }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  body.party-stage .screen { justify-content: flex-start; padding-left: max(4vw, 20px); background: linear-gradient(90deg, rgba(43,27,46,.4), rgba(43,27,46,0) 55%); }
+  body.party-stage .screen { justify-content: flex-start; padding-left: max(4vw, 20px, env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(43,27,46,.4), rgba(43,27,46,0) 55%); }
   body.party-stage .card { width: min(500px, 44vw); }
 }
 @media (max-aspect-ratio: 1/1) {
@@ -102,6 +102,21 @@ body.tv .pt-lobby { width: min(760px, 100%) !important; } body.tv .pt-opts .btn,
 body.tv #ptBoard { font-size: 20px; min-width: 240px; } body.tv #ptBoard .t { font-size: 16px; } body.tv #ptChip { font-size: 22px; }
 body.tv #ptWheel .disc { height: 92px; min-width: 120px; } body.tv #ptWheel .disc b { font-size: 40px; } body.tv #ptWheel .disc span { font-size: 19px; }
 @media (max-width: 600px), (max-height: 520px) { .pt-acts .btn small, .pt-link, .pt-lobby .pt-h { display: none; } .pt-acts .btn { padding: 9px 4px; } .pt-lobby .pt-opts { margin-top: 8px; } .pt-lobby .pt-acts { margin-top: 8px; } }
+/* (the party's own card: on a phone's side START was not on the screen at all, held upright "Leave party" was cut in half) */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) { .pt-lobby .pt-acts { grid-template-columns: repeat(3, 1fr); } .pt-lobby .pt-acts .btn { font-size: 14px; } }
+/* (…on a short phone, or a browser's bars on any: START was cut in half with two friends in, "Leave party" was off the card, the results' too) */
+@media (max-height: 700px) and (max-width: 600px) { body.party-stage .card.pt-lobby { max-height: 74%; padding: 10px 14px; } .pt-lobby .pt-crew { margin: 6px 0 0; } .pt-lobby .pt-opts, .pt-lobby .pt-acts { margin-top: 6px; } .pt-lobby .pt-opts .btn { padding: 7px 4px; } .pt-lobby .pt-acts .btn { padding: 7px 4px; min-height: 0; }
+  .pt-lobby .menu { flex-direction: row; justify-content: center; gap: 8px; margin-top: 8px; } .pt-lobby .menu .btn { width: auto; min-width: 0; flex: 1 1 0; margin: 0; padding: 10px 6px !important; font-size: 15px !important; } .pt-lobby .menu .pt-big { flex: 2 1 0; font-size: 17px !important; } .pt-lobby .pt-status { margin-top: 5px; font-size: 13px; }
+  .card.pt-lobby:has(.pt-res) h2 { font-size: 21px; margin: 0; } .pt-lobby .pt-res { margin: 6px 0; padding: 4px 8px; } .pt-lobby .pt-res div { padding: 4px; font-size: 14.5px; } }
+@media (max-height: 460px) and (min-width: 601px) { .card.pt-lobby { width: min(560px, 66vw) !important; padding: 8px 14px !important; } .pt-lobby .pt-crew { margin: 6px 0 0; } .pt-lobby .pt-code.sm span { width: 32px; height: 38px; font-size: 23px; line-height: 38px; }
+  .pt-lobby .pt-opts .btn { padding: 5px 4px; min-height: 44px; } .pt-lobby .pt-opts, .pt-lobby .pt-acts { margin-top: 6px; } .pt-lobby .pt-acts { grid-template-columns: repeat(5, 1fr); gap: 5px; } .pt-lobby .pt-acts .btn { font-size: 13px; padding: 6px 2px; min-height: 48px; }
+  .pt-lobby .menu { flex-direction: row; justify-content: center; margin-top: 8px; gap: 8px; } .pt-lobby .menu .pt-big { flex: 1; font-size: 18px !important; padding: 10px 12px !important; } .pt-lobby .menu .pt-leave { margin: 0; min-height: 44px; } .pt-lobby .pt-status { margin-top: 5px; font-size: 13px; } }
+/* (…and the results: "Everyone made it to Bubbe's!" was cut off at the top, its buttons at the bottom) */
+@media (max-height: 400px) and (min-width: 601px) { .card.pt-lobby:has(.pt-res) h2 { font-size: 21px; margin: 0; } .pt-lobby:has(.pt-res) .pt-sub { margin: 0; font-size: 13px; } .pt-lobby .pt-res { margin: 5px 0; padding: 3px 8px; } .pt-lobby .pt-res div { padding: 3px 6px; font-size: 14.5px; } .pt-lobby .pt-res div b { font-size: 17px; }
+  .pt-lobby:has(.pt-res) .menu .btn { flex: 1 1 0; width: auto; min-width: 0; font-size: 15px !important; padding: 8px 6px !important; } }
+/* (a phone on its side: half the letters, Join and Back were under the edge of the card) */
+@media (max-height: 460px) and (min-width: 601px) { .card.pt-join { width: min(700px, 96vw); padding: 10px 16px; } .pt-join h2 { font-size: 21px; margin: 0; } .pt-join .pt-sub { font-size: 13px; margin: 0; } .pt-join .pt-code { margin: 4px 0; } .pt-join .pt-code span { width: 40px; height: 44px; font-size: 27px; line-height: 44px; }
+  .pt-join .pt-keys { grid-template-columns: repeat(10, 1fr); gap: 6px; width: 100%; margin-top: 8px; } .pt-join .pt-keys .btn { min-height: 44px; padding: 6px 0; font-size: 20px; } .pt-join .menu { flex-direction: row; margin-top: 10px; gap: 8px; } .pt-join .menu .btn { flex: 1; width: auto; min-width: 0; padding: 8px; font-size: 16px; } }
 @media (max-width: 600px) { #ptChip.place { display: none !important; } #ptBoard { min-width: 0; font-size: 12px; } #ptBoard .r .n { max-width: 84px; } #ptCount .n { font-size: 92px; } .pt-code span { width: 44px; height: 54px; font-size: 32px; line-height: 54px; } }
 `);
 

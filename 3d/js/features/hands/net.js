@@ -47,3 +47,5 @@ export function sayEnd(key) { N.sent++; N.ends.set(key, wall()); try { if (ctx.m
 const end = key => { if (typeof key !== "string" || !/^[a-z0-9]{1,8}$/.test(key)) return; if (N.ends.size > 60) N.ends.delete(N.ends.keys().next().value); N.ends.set(key, wall()); if (N.onEnd) N.onEnd(key); };
 on("mp:event", e => { if (e && e.k === "hands" && e.d) end(e.d.k); });
 on("party:bc", e => { if (e && e.k === "mhe" && e.a) end(e.a[0]); });
+// (left the group: what she had her hands on isn't told to the next one. Her extras go along when she steps from one group straight into another)
+on("party:status", e => { if (e && e.want === false) { N.sentX = ""; ctx.party.setX("mh", null); } });

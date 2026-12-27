@@ -38,7 +38,7 @@ export function offer(n) {
     return { pay: Math.max(LEAK.floor, Math.round(LEAK.base * Math.pow(LEAK.decay, n))), risk: Math.min(LEAK.riskMax, LEAK.risk0 + LEAK.riskStep * n) };
 }
 /** How many sales are still on everybody's mind (each fades in LEAK.rest real days). */
-export const hotOf = (s, now = Date.now()) => Math.max(0, (s.hot || 0) - (s.at ? Math.max(0, now - s.at) / 86400000 / LEAK.rest : 0));
+export const hotOf = (s, now = Date.now()) => Math.max(0, (s.hot || 0) - (s.at ? Math.abs(now - s.at) / 86400000 / LEAK.rest : 0));
 /** The cost of a trace on a sale that paid `pay`. */
 export const traceCost = pay => Math.round(pay * LEAK.clawback + LEAK.fine);
 /** Sell what's in her pocket (r: a 0…1 roll). → { ok, pay, traced, cost } and the save moves on. */

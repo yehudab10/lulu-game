@@ -22,5 +22,5 @@ module.exports = Object.assign({ name: "subwayleaks", async run(t) {
   const b = await P.snap(); console.log(`   ride ${TRIPS}: ` + P.line(b));
   const own = s => ["geo", "tex", "mat"].flatMap(k => s[k].rows.filter(r => /subway/.test(r[3].split(" < ")[0])).map(r => `${r[0]}× ${k} ${r[2]} ← ${r[3].split(" < ")[0]}`));
   t.check("none of the car's own things are left behind", own(b).length === 0, own(b).join(" ;; "));
-  t.check("nothing of it is lost", b.geo.lost === 0 && b.tex.lost === 0, JSON.stringify([b.geo.lost, b.tex.lost]));
+  t.check("nothing of it is lost", b.geo.lost === 0 && b.tex.lost === 0, JSON.stringify([b.geo.lost, b.tex.lost]) + " " + ["geo", "tex"].flatMap(k => b[k].rows.filter(r => r[1] === "lost").map(r => `${r[0]}× ${k} ${r[2]} ← ${r[3]}`)).join(" ;; "));
 } }, LEAK, { query: "&enable=all&subway=1", fast: false });

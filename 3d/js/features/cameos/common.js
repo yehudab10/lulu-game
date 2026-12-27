@@ -1,6 +1,7 @@
 // features/cameos — shared helpers: spawn timers (port of 2D 01b-spawn-tuning),
 // in-world speech bubbles, roadside spot finding, captions / chips / fades,
 // a tiny WebAudio synth for the cameo stings, and wallet helpers.
+import { keepInView } from "../../core/frame.js";
 import { iconize } from "../../core/icons.js";
 import { stage } from "../../core/showit.js";
 import * as THREE from "three";
@@ -204,14 +205,15 @@ export function bubble(text, { bg = "#ffffff", fg = "#2b1b2e", tail = true, size
         g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
         lines.forEach((l, i) => g.fillText(l, c.width / 2, y0 + 22 + lh * (i + 0.5)));
         tex.needsUpdate = true;
-        sp.userData.text = t;
+        sp.userData.text = t; sp.userData.wide = boxW / c.width;
     };
     sp.tick = (dt, camera = ctx.view ? ctx.view.camera : ctx.camera) => {
         sp.userData.age += dt;
         const d = camera ? camera.position.distanceTo(sp.getWorldPosition(_w)) : 10;
         const pop = Math.min(1, sp.userData.age * 6);
         const s = clamp(d * 0.17, 1.2, 10) * sp.userData.base * (0.6 + 0.4 * ease(pop));
-        sp.scale.set(s * 2.1, s * 2.1 * BUBBLE_H / BUBBLE_W, 1);
+        const k = keepInView(sp, camera, s * 2.1 * (sp.userData.wide || 1), s * 2.1);          // (whole on an upright phone)
+        sp.scale.set(s * 2.1 * k, s * 2.1 * k * BUBBLE_H / BUBBLE_W, 1);
     };
     sp.dispose = () => { tex.dispose(); mat.dispose(); if (sp.parent) sp.parent.remove(sp); };
     sp.setText(text);
@@ -240,7 +242,7 @@ css("cameos", `
 @keyframes camPop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 body.tv #cameosCap .cap { font-size: 26px; padding: 12px 26px; } body.tv #cameosCap .cap.big { font-size: 40px; }
 body.tv #cameosChips .hud-chip { font-size: 22px; padding: 8px 18px; }
-@media (max-width: 600px) { #cameosCap { top: max(64px, env(safe-area-inset-top)); } #cameosCap .cap { font-size: 15px; } #cameosCap .cap.big { font-size: 22px; } }
+@media (max-width: 600px) { #cameosCap { top: max(64px, env(safe-area-inset-top), var(--under-chips, 0px)); } #cameosCap .cap { font-size: 15px; } #cameosCap .cap.big { font-size: 22px; } }
 body.cameos-panel #screen { background: none; justify-content: flex-end; align-items: center; }
 body.cameos-panel #screen .card { width: min(430px, 46vw); }
 @media (max-aspect-ratio: 1/1) { body.cameos-panel #screen { align-items: flex-end; justify-content: center; }
@@ -276,6 +278,7 @@ export function clearCaptions() { for (const t of capTimers) clearTimeout(t); ca
 export function chips(list) {
     const e = overlay("cameosChips");
     e.innerHTML = list.map(t => `<div class="hud-chip">${t}</div>`).join("");
+    document.body.style.setProperty("--under-chips", list.length ? `${Math.round(e.getBoundingClientRect().bottom + 6)}px` : "0px");      // (narrow phones: the words go under them, not behind)
 }
 /** Show a showScreen card as a side panel so the 3D scene stays visible. */
 export function sidePanel(on) { document.body.classList.toggle("cameos-panel", !!on); }

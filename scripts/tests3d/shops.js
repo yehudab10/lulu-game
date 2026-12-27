@@ -168,6 +168,19 @@ module.exports = {
       }
       t.check("standing on the lot by the showroom: the camera never goes inside it", camIn.length === 0, camIn.join(" | "));
       await t.shot("lot-on-it-camera");
+      // …and she WALKS onto it from the sidewalk (put there by a test she stood fine; on her own feet an invisible wall behind the
+      // price boards stopped her), between two cars, while a car itself stops her — unless it's out on a test drive
+      await W.pause(t, false);
+      const walkIn = async du => {
+        await labelAt("lot_orange", du, 1);
+        for (let i = 0; i < 30; i++) { await g(`(() => { const sp = ctx.town.spot("lot_orange"), F = ctx.foot.debug.F; F.pos.x -= sp.nx * 0.4; F.pos.z -= sp.nz * 0.4; return true; })()`); await t.frames(2); }
+        return g(`(() => { const sp = ctx.town.spot("lot_orange"), p = ctx.foot.debug.F.pos; return (p.x - sp.x) * sp.nx + (p.z - sp.z) * sp.nz; })()`);
+      };
+      const between = await walkIn(1.95), into = await walkIn(0);
+      t.check("she walks onto the lot from the sidewalk, between two cars to the back", between < -9.5, String(between));
+      t.check("…a car on it is solid: she stops at its bumper", into > -5 && into < -3, String(into));
+      const offs = await t.L(`import("./js/features/town/kit.js").then(k => { const tag = __lulu3d.ctx.town.spot("lot_orange").tag, o = () => tag.cols.map(c => !!c.off).join(); k.hideTagged(tag, true); const a = o(); k.hideTagged(tag, false); return a + "|" + o(); })`);
+      t.check("…and not when it's away from its place", offs === "true,true,true|false,false,false", offs);
       // driving up to the lot: one quiet line says what to do (the ✋ needs her on her feet)
       await W.pause(t, false);
       await g(`(ctx.foot.debug.getIn ? ctx.foot.debug.getIn() : ctx.foot.end("test"), true)`);
@@ -329,6 +342,19 @@ module.exports = {
     const items = async (townId) => {
       if (!await town(townId)) return;
       t.check(`${townId}: the makolet stands in town (town data)`, await g(`!!ctx.town.spot("makolet")`));
+      await atCounter("makolet");
+      // (she walked straight through the counter, the freezer and the lotto machine)
+      { const thru = [];
+        await W.pause(t, false);
+        for (const n of ["ShopsRack_makolet", "makoletProps", "lottoMachine"]) {
+          const c = await g(`(() => { const o = ctx.scene.getObjectByName("${n}"); if (!o) return null; const q = (n => n === "makoletProps" ? o.children[0] : o)("${n}").position; const F = ctx.foot.debug.F; F.pos.set(q.x, 0.05, q.z); F.phase = "walk"; return [q.x, q.z]; })()`);
+          if (!c) continue;
+          await t.frames(12);
+          const d = await g(`Math.hypot(ctx.foot.pos.x - (${c[0]}), ctx.foot.pos.z - (${c[1]}))`);
+          if (d < 0.45) thru.push(`${n} ${d.toFixed(2)}`); else thru.n = (thru.n || 0) + 1;
+        }
+        await W.pause(t, true); await W.moved(t);
+        t.check(`${townId}: what stands outside the makolet is solid (${thru.n || 0} things)`, !thru.length && thru.n >= 2, thru.join(", ")); }
       await atCounter("makolet");
       const l1 = await label();
       t.check(`${townId}: ✋ at the makolet door (${l1})`, /MAKOLET/.test(l1));

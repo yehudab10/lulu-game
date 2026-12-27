@@ -23,7 +23,7 @@ export async function party(rt) {
     const next = () => { let w = st.want; while (w === st.want) w = Math.floor(Math.random() * 4); st.want = w; st.left = Math.max(1.5, 2.7 - st.n * 0.12); who.forEach((q, i) => { q.pose = i === w ? { sit: true, cheer: true } : { sit: true }; }); if (Math.random() < 0.6) rt.bubble(pick(PARTY.want), who[w].p.obj, 1.6); };
     rt.camFn = (r, dt) => { const tall = innerWidth < innerHeight, c = r.set.camera, k = 1 - Math.exp(-dt * 5), fov = tall ? 66 : 44; from.set(tall ? 0.25 : 0.5, tall ? 2.8 : 2.45, tall ? 2.85 : 2.6); look.set(tall ? 0.2 : 0.25, 0.72, -1.05); c.position.lerp(from, k); r.camLook.lerp(look, k); c.lookAt(r.camLook); c.fov += (fov - c.fov) * k; c.updateProjectionMatrix(); return true; };
     const tap = e => { if (e.target && e.target.closest && e.target.closest("button")) return; let b = -1, bd = 1e9; SEATS.forEach(([x, z], i) => { V.set(x, 0.9, z).project(rt.set.camera); const d = Math.hypot((V.x + 1) / 2 * innerWidth - e.clientX, (1 - V.y) / 2 * innerHeight - e.clientY); if (d < bd) { bd = d; b = i; } }); if (bd < 130) { st.tapAt = b; e.stopPropagation(); } };
-    addEventListener("pointerdown", tap, true); if (ctx.G) ctx.G.hint = HINT;
+    addEventListener("pointerdown", tap, true); rt.onGone(() => removeEventListener("pointerdown", tap, true)); if (ctx.G) ctx.G.hint = HINT;
     let edge = false; next();
     const fling = i => { const c = COLORS[st.n % COLORS.length], o = pair(c); o.traverse(m => { if (m.isMesh) mats.push(m.geometry); }); g.add(o); st.fly = { o, i, k: 0 }; st.n++; if (rt.lulu.act) rt.lulu.act("toss"); tone(420, 0.16, "triangle", 0.09, 760); };
     await rt.runMode({

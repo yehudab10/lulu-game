@@ -10,6 +10,7 @@ const Q = `&enable=party,atmos,play&mpurl=${encodeURIComponent(URL)}`;
 
 async function room(run) {
   const net = await partyNet(URL, 3), [X, Y, Z] = net.copies, still = new Set();
+  for (const M of net.copies) M.N.evNonce0 = M.N.evNonce;
   for (const M of net.copies) M.onHostEvent((uid, k, a) => { const A = M.N.A; if (k === "fin" && A.id === a[0]) M.setA(Object.assign({}, A, { fin: Object.assign({}, A.fin, { [uid]: a[1] }) })); });
   const iv = setInterval(() => { for (const M of net.copies) if (!still.has(M)) { M.N.mode = 3; M.N.pose = [1000, 175, 2000, 0, 0, 0, 0, 0]; M.tick(); } }, 16);
   // a page standing still: no frames, no timers, its messages wait. (starve: no frames, but timers and messages run)
@@ -17,12 +18,13 @@ async function room(run) {
   try {
     const code = X.newCode(); X.start(code, true); await sleep(300); Y.start(code, false); Z.start(code, false); await sleep(2300);
     const race = ago => X.setA({ k: "race", id: 5, ph: "go", t0: Math.round(X.clock() - ago), seed: 9, ps: X.members(), fin: {} });
-    return await run({ X, Y, Z, race, freeze, hosts: () => [X, Y, Z].filter(M => M.N.isHost).length, others: () => [Y, Z].filter(M => M.N.isHost).length });
+    return await run({ X, Y, Z, race, freeze, hosts: () => [X, Y, Z].filter(M => M.N.isHost).length, still, others: () => [Y, Z].filter(M => M.N.isHost).length });
   } finally { clearInterval(iv); for (const M of net.copies) M.stop(true); net.done(); }
 }
 async function until(fn, ms) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return Date.now() - t0; await sleep(50); } return -1; }
 
 async function netChecks(t) {
+  const seen = []; globalThis.__partyNetLog = (n, p) => { if (n === "party:player" && p && p.joined) seen.push(p.p.n); };
   // (each in its own room, side by side: every one of them waits for real seconds)
   await Promise.all([
     room(async ({ X, Y, Z, race, freeze, others }) => {
@@ -52,7 +54,27 @@ async function netChecks(t) {
       const all = [X, Y, Z].map(M => JSON.stringify(Object.entries(M.N.A.fin || {}).sort()));
       t.check("the old host's own finish isn't lost when she wakes up replaced: three times on every screen", hosts() === 1 && all.every(a => a === all[0]) && JSON.parse(all[0]).length === 3, all[0] + (all.every(a => a === all[0]) ? "" : " ≠ " + all.slice(1)));
     }),
+    room(async ({ X, Y }) => {
+      // (very rich, at home, leading a game: more than the relay takes in one update)
+      const V = { f: [0, 0, 0], ot: "lk_blouse,mw_skirt,lk_tights,mw_sneakers,lk_coat,mw_bag,3a5", un: "a".repeat(56), in: ["ownHome", "midwood:-178:240", 123, -456, 157, 0], pr: ["in", "🏠", "in her own home"],
+        re: Array.from({ length: 10 }, (_, i) => `m-${178 + i},${240 + i},1h3k`), rd: Array.from({ length: 10 }, (_, i) => `-${178 + i},${240 + i}:3a52b1c4d21`), ps: Array.from({ length: 6 }, (_, i) => `${178 + i}:-240|grocery|a3b2c5d1e4f2`), gw: Array.from({ length: 13 }, (_, i) => `p${i},-${1200 + i},145,-${300 + i},157,3`) };
+      for (const k in V) X.setX(k, V[k]); X.setA({ k: "roam", id: 5, ph: "go", t0: 1, seed: 3123456789, ps: X.members(), fin: {}, arr: {}, g: { k: "photo", ps: X.members(), spots: Array.from({ length: 6 }, () => ({ x: 1234.5, z: -1234.5, name: "The Kosher Pizza Palace", icon: "🍕" })) } });
+      await sleep(1200); const x = (Y.N.players.get(X.N.uid) || {}).x || {};
+      t.check("too much for one update: friends still know what she wears, her name, that she walks and where she is", ["f", "ot", "un", "in", "pr"].every(k => JSON.stringify(x[k]) === JSON.stringify(V[k])), Object.keys(x).join() + `, ${X.N.maxLen} long`);
+    }),
+    room(async ({ X, Y, Z, still }) => {
+      const got = []; X.onHostEvent((u, k, a) => { if (k === "say") got.push(a[0]); });
+      for (let i = 1; i <= 5; i++) Y.sendEvent("say", i);
+      await sleep(700);
+      // (Y reloads her page: the same uid from the tab's storage, everything else new. Z plays the new page; the clock has moved on a few seconds)
+      Y.stop(false); still.add(Y); Z.stop(false); Z.N.uid = Y.N.uid; Z.N.si = "new1"; Z.N.seq = 0; Z.N.evNonce = Z.N.evNonce0 + 60;
+      Z.start(X.N.code, false); await sleep(1500);
+      for (let i = 6; i <= 8; i++) Z.sendEvent("say", i);
+      await sleep(1200);
+      t.check("what a friend tells the host after a reload arrives (once each)", got.join() === "1,2,3,4,5,6,7,8", got.join());
+    }),
   ]);
+  globalThis.__partyNetLog = null; t.check("whoever joins is told by her name (it said \"A friend joined\")", seen.length > 5 && seen.every(n => n === "Kugel Kid"), JSON.stringify([...new Set(seen)]));
 }
 
 module.exports = {

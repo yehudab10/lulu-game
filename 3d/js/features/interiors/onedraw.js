@@ -69,7 +69,7 @@ export function oneDraw(rt) {
     const sig = list.map(o => o.geometry.attributes.position.count + ":" + o.material.color.getHexString() + ":" + o.material.roughness).join("|");
     let c = cache.get(rt.def.id);
     if (!c || c.sig !== sig) { if (c) c.geo.dispose(); cache.set(rt.def.id, c = { sig, geo: merge(list) }); }
-    for (const o of list) o.visible = false;
+    for (const o of list) { o.visible = false; o.userData.inShell = true; }      // (inShell: hidden, but there. The camera's checks count it as solid)
     const mesh = new THREE.Mesh(c.geo, rt.own(material()));
     mesh.name = "RoomShell"; mesh.castShadow = list.some(o => o.castShadow); mesh.receiveShadow = true;
     mesh.raycast = () => {}; mesh.userData.fadeOk = false; mesh.userData.wallLike = true;

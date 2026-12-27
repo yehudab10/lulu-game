@@ -489,7 +489,7 @@ registerState("dinaCaught", {
             <div class="dina-medal ${res.medal}">${label}</div>
             <p class="${res.newBest ? "dina-best" : ""}">${res.newBest ? `⭐ NEW BEST HAUL: ${res.haul}!` : `Haul ${res.haul} · best ${res.best}`}</p>
             <p><b>Banked: 💰 ${res.banked}</b>${res.winBonus ? ` (+${res.winBonus} win bonus!)` : ""}</p>
-            <p class="fine">Added to your bank: ${wallet.coins.toLocaleString()} 💰 — shared with Lulu's road trip</p>`,
+            <p class="fine">Added to your bank: ${wallet.coins.toLocaleString("en-US")} 💰 — shared with Lulu's road trip</p>`,
             [
                 { label: `🏠 Go inside ${g("confirm")}`, cls: "pink", action: () => setState("dinaHome", { from: "run" }) },
                 { label: "↺ Race home again", cls: "alt", action: () => setState("dinaRun") },

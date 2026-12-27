@@ -17,7 +17,7 @@
 import { ctx, on } from "../../core/ctx.js";
 import { CM, townCfg, onFoot, luluPos } from "./common.js";
 import { KIND, track, removeVehicle } from "./fleet.js";
-import { startScene, endScene } from "./scenes.js";
+import { startScene, carsOut, endScene } from "./scenes.js";
 import { SCENES } from "./lines.js";
 import { models } from "../../models.js";
 
@@ -162,7 +162,7 @@ function tickScenes() {
     const T = ctx.party.clock(), w = Math.floor(T / WIN), into = (T - w * WIN) / 1000;
     if (CM.scene || w === PC.sceneW || !CM.loaded) return;
     const sc = sceneFor(w);
-    if (!sc) { PC.sceneW = w; return; }
+    if (!sc || (sc.kind !== "hurt" && !carsOut())) { PC.sceneW = w; return; }
     if (into > sc.callT - 4) { PC.sceneW = w; return; }      // too late to catch the start: next one
     const at = sceneAt(w);
     if (!at) { PC.sceneW = w; return; }

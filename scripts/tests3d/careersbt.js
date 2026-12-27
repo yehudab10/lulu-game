@@ -87,6 +87,12 @@ module.exports = {
       t.check("🧩 the technician's stage is on in this test", await g(`ctx.careers.stage("bt") === true`));
       const P = await g(`(() => { const rt = ${R}; return { adler: !!rt.byId.super, sit: !!(rt.byId.super && rt.byId.super.pose.sit), hot: rt.hots.find(h => h.id === "super")._careers || "", tramp: !!rt.data.tramp }; })()`);
       t.check(`the Learning Lab: Mrs. Adler on her very small chair, her ✋ is the job's desk, the trampoline — ${JSON.stringify(P)}`, P.adler && P.sit && P.hot === "bt" && P.tramp);
+      // (by her own FEET, from the door: the last row of desks left 42 cm in front of the lab's gate, and nobody ever got in to her)
+      const way = await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === "super"), o = rt.lulu.obj.position, d = rt.hots.find(x => x.id === "door"), S = 0.15, seen = new Set(), q = [[Math.round(d.x / S), Math.round((d.z + 0.8) / S)]]; let best = 99;
+        const free = (i, k) => { const p = o.clone(); p.x = i * S; p.z = k * S; rt.collide(p, 0.32); return Math.hypot(p.x - i * S, p.z - k * S) < 0.03; };
+        for (let n = 0; n < q.length && n < 9000; n++) { const [i, k] = q[n]; best = Math.min(best, Math.hypot(i * S - h.x, k * S - h.z)); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const key = (i + a) + "," + (k + b); if (!seen.has(key)) { seen.add(key); if (free(i + a, k + b)) q.push([i + a, k + b]); } } }
+        return { best: +best.toFixed(2), r: h.r, cells: q.length }; })()`);
+      t.check(`she can WALK from the door to Mrs. Adler's ✋ — ${JSON.stringify(way)}`, way && way.cells > 500 && way.best < way.r - 0.3);
       await useHot("super");
       let o = await opts();
       t.check(`rule 13: she ASKS — the job is a row among her own (${JSON.stringify(o)})`, /Work as a technician/.test(o[0] || "") && o.some(x => /Something else/.test(x)) && o.some(x => /Not now/.test(x)));

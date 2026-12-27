@@ -12,7 +12,7 @@
 //                the thumb (a pad / keys player sees the button to press, not a finger)
 //   coachCard(kind, word, opts) → `<span class="coach">pic + WORD</span>` (a compact pill for a HUD line)
 // Motion: CSS keyframes (≤ 1.4 s loops); prefers-reduced-motion = a still picture.
-import { css } from "./ctx.js";
+import { css, on } from "./ctx.js";
 import { icon } from "./icons.js";
 
 const INK = "#2b1b2e";
@@ -142,5 +142,7 @@ export function coachOff(kind) {
     const e = onEl;
     offT = setTimeout(() => { if (e === onEl && !e.classList.contains("on")) e.innerHTML = ""; }, 200);
 }
+// (a scene takes over — an arrest, the ER —: whoever pointed isn't asked any more, and the thumb went on tapping at the empty air of the courtroom)
+on("state", () => coachOff());
 /** The coach on screen (tests): { kind, target } | null */
 export function coachState() { return onEl && onEl.classList.contains("on") ? { kind: onEl.dataset.kind, target: onEl.dataset.target } : null; }

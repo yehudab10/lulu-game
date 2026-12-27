@@ -238,7 +238,7 @@ function addCourtCase(L) {
     if (CT.added.has(cid)) return true;
     CT.added.add(cid);
     C.addCase({
-        id: cid, town: null, oneADay: false, solo: true, priority: 7,
+        id: cid, town: null, oneADay: false, solo: true, priority: 7, again: true,
         title: LC.title, label: LC.label, docket: () => LC.docket,
         available: () => { const x = B().loans[L.id]; return !!x && x.court && !x.plan && x.due > 0; },
         cast: { bank: Object.assign({ seat: "respCounsel", model: "npcMan", colors: { Top: "#004D40", Bottom: "#263238" } }, LC.counsel) },
@@ -251,6 +251,10 @@ function addCourtCase(L) {
     });
     return true;
 }
+// (the docket lives in memory: a hearing she was called to is put back on it after a reload)
+const summoned = () => { if (live()) for (const L of open()) if (L.court && !L.plan) addCourtCase(L); };
+on("boot", () => setTimeout(summoned, 0));
+on("town:enter", summoned);
 /** (tests / a hearing heard elsewhere) put a loan on the plan now. */
 export function toPlan(id) { const L = B().loans[id]; if (!L) return false; L.plan = true; L.planAt = S.played; saveSoon(); return true; }
 

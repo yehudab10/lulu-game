@@ -30,12 +30,14 @@ export const readEv = v => (Array.isArray(v) && Number.isInteger(v[0]) && v[0] >
 export function publish(i, list) { const v = list && party() ? [i, list] : null, key = JSON.stringify(v); if (key === EV.sent) return; EV.sent = key; EV.inst = v ? ctx.party.uid : EV.guest ? EV.guest.uid : null; if (i <= 0) EV.kept.clear(); try { ctx.party.setX("le", v); } catch (e) { /* not in a group */ } }
 export const rowOf = uid => { try { const p = ctx.party.peer(uid); return p && p.x && (!ctx.party.fresh || ctx.party.fresh(p, 8000)) ? readEv(p.x.le) : null; } catch (e) { return null; } };
 /** Friends whose evening is on right now */
+/** Her line is gone, a moment ago: she isn't. */
+export const blinks = uid => { try { const p = ctx.party.peer(uid); return !!p && !!p.left && performance.now() - p.leftAt < 8000; } catch (e) { return false; } };
 export const evenings = () => (live() ? others().map(uid => (rowOf(uid) ? { uid, name: nameOf(uid) } : null)).filter(Boolean) : []);
 export const come = o => { EV.guest = o; EV.inst = o.uid; }, leave = () => { EV.guest = null; EV.inst = null; };
 /** She kept a straight face at speech i: Lou hears about it. */
 export const keptFace = i => { if (EV.guest) try { ctx.party.broadcast("ltk", EV.guest.uid, i); } catch (e) { /* not connected */ } };
 on("party:bc", ({ p, k, a }) => { if (k === "ltk" && p && Array.isArray(a) && party() && a[0] === ctx.party.uid && Number.isInteger(a[1]) && others().includes(p.uid)) EV.kept.add(a[1]); });
-on("party:status", e => { if (e && e.want === false) { EV.sent = ""; if (!EV.guest) EV.inst = null; } });
+on("party:status", e => { if (e && e.want === false) { EV.sent = ""; ctx.party.setX("le", null); if (!EV.guest) EV.inst = null; } });
 on("boot", () => {
     try { if (ctx.together && ctx.together.addShared) ctx.together.addShared(EVENING, () => (EV.inst == null ? null : String(EV.inst))); } catch (e) { console.warn("[late] shared", e); }
     try { if (ctx.group && ctx.group.invitable) ctx.group.invitable({ id: "late.evening", icon: "🎤", title: "An evening for Lulu", blurb: "Sit in the back with Lou. Don't laugh. There's kugel.", max: 4, canStart: () => (ctx.late.debug.street.tonight() ? (ctx.town && ctx.town.active && ctx.town.id === "midwood" ? "" : "The evening's at the Avenue M Ballroom in Midwood. Go there first.") : "Nobody's having an evening for you tonight."),

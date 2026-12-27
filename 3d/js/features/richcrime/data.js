@@ -1,6 +1,7 @@
 // features/richcrime — 🐐 RICH PEOPLE'S CRIMES (roadmap 94, ci/richcrime): every number, every word. Plan: 3d/docs/next/ci-richcrime.md.
 // Only RUN pays coins (a played, risky job); everything else is a price, a risk or some bending over (rules.js; proven in scripts/tests3d/richcrimerules.js).
 
+import { restWord } from "../seasons/restword.js";
 export const SWITCH = { on: true, vest: true, isle: true, cousin: true, run: true };
 
 // ══ 🦺 COMMUNITY SERVICE ══ an hour = one piece of litter. No clock runs: she stops, comes back, or pays the fine after all.
@@ -71,7 +72,7 @@ export const VEST_L = {
     page: "A piece of litter is an hour. Go whenever you like, stop whenever you like.",
     show: "Show me the table", pay: n => `Pay the fine instead · ${n}`, pinned: "It's on your Map.",
     noTown: "Mrs. Wasserman's table is by the courthouse in Midwood and in Lakewood.",
-    shabbos: "The table's folded up. It's Shabbos. Even garbage rests.",
+    get shabbos() { return restWord("The table's folded up. It's Shabbos. Even garbage rests."); },
     sign: ["COMMUNITY SERVICE", "PLEASE BEND"],
 };
 
@@ -170,7 +171,7 @@ export const FEIFER = {
     outBack: "Out back is Coney Island Avenue. The seaplane is behind the dumpster. Don't ask how he lands.",
     sums: ["A small umbrella", "A big umbrella", "A beach umbrella"], all: "Every umbrella I have",
     how: h => `How many umbrellas? There ${h ? `are ${h}` : "are none"} out there now.`,
-    sent: n => `${n} umbrellas. *turns off the light, turns it on again* They're gone. Nobody can touch them. Not the judge, not the bills. Not you, without an appointment.`,
+    sent: n => `${n} ${+n === 1 ? "umbrella" : "umbrellas"}. *turns off the light, turns it on again* They're gone. Nobody can touch them. Not the judge, not the bills. Not you, without an appointment.`,
     broke: "You're a little short of umbrellas.",
     homeAsk: (h, b) => `All ${h}? You'd have ${b} in your hand. The goat keeps the rest.`,
     homeOpts: b => [`Bring it all home · ${b} back`, "Leave it there"],

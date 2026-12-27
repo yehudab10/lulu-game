@@ -112,7 +112,7 @@ addTouchButton({ id: "yaView", emoji: "🎥", label: "VIEW", action: "camera", v
 addTouchButton({ id: "yaHome", emoji: "⚓", label: "GO HOME", action: "back", visible: () => SL.on && SL.phase === "sail" });
 export function cast(o = {}) {
     const F = ctx.foot && ctx.foot.debug.F, me = F && F.lulu; if (!F || !me || SL.on || !B.ship || shut()) return false; const own = B.who.kind === "mine";
-    if (!own) { if (!wallet.spend(TRIAL)) { luluSays(pick(["A hundred and fifty coins of fuel. For an HOUR.", "I can't even afford to turn it on."]), 3); return false; } H.setCoins(wallet.coins); }
+    if (!own) { if (!wallet.spend(TRIAL)) { luluSays(pick(["A hundred and fifty coins of fuel. For an HOUR.", "I can't even afford to turn it on."]), 3); return false; } H.setCoins(wallet.coins); if (ctx.pickup) ctx.pickup.paid("yacht", TRIAL, { what: "your hour at sea", from: "The harbor", secs: 90 }); }
     build(); SL.g.visible = true; SL.on = true; SL.phase = "cast"; const K = SL.K = SEA.begin(B.S.id); SL.M = { x: 178, z: 318, a: 1.2, rock: 0 }; Object.assign(SL, { t: 0, pt: 0, view: SL.view || 0, yaw: 0, pitch: 0, c: null, l: null, horns: 0, hornT: 0, sayT: 0, met: 0, hitBuoys: 0, alarmT: 0, v0: 0, tried: !own, lookT: 0, own }); SL.wake.pts.length = 0; SL.dip.fill(0);
     if (SL.wake.bow) { SL.wake.bow.geometry.dispose(); SL.wake.bow.removeFromParent(); SL.wake.bow = null; }
     B.away = "sailing"; if (B.plank) B.plank.visible = false; document.body.classList.add("yacht-sail"); 
@@ -165,7 +165,7 @@ function blink(dt) {
     SL.alarmT -= dt; const on = SL.alarmT > 0 && SL.alarmT < 7; if (SL.alarm.visible !== on) SL.alarm.visible = on; if (on) { const c = SL.alarmCol, n = c.length / 3; for (let i = 0; i < n; i++) { const k = Math.sin(SL.t * (7 + (i % 5)) + i * 1.7) > 0 && SL.alarmT > (i % 9) * 0.35 ? 1 : 0.04; c[i * 3] = k; c[i * 3 + 1] = k * 0.55; c[i * 3 + 2] = k * 0.08; } SL.alarm.geometry.attributes.color.needsUpdate = true; }
 }
 function done(me, F, cut) {
-    if (!SL.on) return; const K = SL.K; SL.on = false; SL.phase = ""; SL.bump = SL.said = false; document.body.classList.remove("yacht-sail"); how(""); me.hand = null; B.away = null; for (const b of SL.bits || []) { b.m.removeFromParent(); b.m.geometry.dispose(); b.m.material.dispose(); } SL.bits = null;
+    if (!SL.on) return; const K = SL.K; SL.on = false; if (ctx.pickup) ctx.pickup.done("yacht"); SL.phase = ""; SL.bump = SL.said = false; document.body.classList.remove("yacht-sail"); how(""); me.hand = null; B.away = null; for (const b of SL.bits || []) { b.m.removeFromParent(); b.m.geometry.dispose(); b.m.material.dispose(); } SL.bits = null;
     if (B.ship) { B.ship.position.set(BERTH.x, 0, BERTH.z); B.ship.rotation.set(0, 0, 0); if (B.shade) { B.shade.position.set(BERTH.x, 0, BERTH.z); B.shade.rotation.y = 0; } } if (B.plank && B.who && B.who.kind !== "none") B.plank.visible = true; if (SL.g) SL.g.visible = false; _m.identity();
     const cost = SL.own ? K.bill : Math.round(K.bill * 0.2); if (SL.own) { S.trips++; S.dents += K.hits; } if (cost > 0) S.repairs += cost; S.sailed++; saveSoon();
     const r = { own: SL.own, tier: K.tier, through: K.through, gates: SEA.GATES.length, hits: K.hits, cost, horns: SL.horns, secs: Math.round(SL.t), whole: K.gate >= SEA.GATES.length }; note("trip", r); SL.last = r;

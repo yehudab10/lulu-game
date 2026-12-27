@@ -90,6 +90,17 @@ export function matte(root) {
     root.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshStandardMaterial || m.emissiveMap || (m.emissive && m.emissive.getHex())) return; let l = MATTE.get(m); if (!l) { l = keep(new THREE.MeshLambertMaterial({ vertexColors: m.vertexColors, map: m.map, color: m.color }), "shared"); l.name = m.name; MATTE.set(m, l); } o.material = l; });
     return root;
 }
+/** Riders in many colours, one draw: each one's own colour dyes only what is white on them (the shirt). It dyed all of them: green faces, red hands. */
+const DYED = new Map();
+export function shirts(mesh) {
+    const m = mesh.material; let l = DYED.get(m);
+    if (!l) {
+        l = keep(m.clone(), "shared"); l.name = m.name; DYED.set(m, l); const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+        l.onBeforeCompile = (sh, r) => { if (prev) prev.call(l, sh, r); sh.vertexShader = sh.vertexShader.replace("#include <color_vertex>", "#include <color_vertex>\n#if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )\n if ( min( color.r, min( color.g, color.b ) ) < 0.93 ) vColor.xyz = color.xyz;\n#endif"); };
+        l.customProgramCacheKey = () => key + "|shirts";
+    }
+    mesh.material = l; return mesh;
+}
 /** She looks into a booth: no rain or snow falls between her and the counter. */
 export const roof = on => { if (ctx.atmos && ctx.atmos.roof) ctx.atmos.roof(on); };
 export const isNight = () => !!(ctx.atmos && ctx.atmos.night > 0.4);
@@ -173,6 +184,7 @@ body.cp-busy #stickZone, body.cp-busy #footPad, body.cp-busy #touch .pedals, bod
 body.cp-busy #touchExtra > button:not([id^="tx_cp"]) { display: none !important; }
 body.cp-busy.arcade-play #touchExtra#touchExtra#touchExtra > button[id^="tx_cp"][data-v="true"] { display: flex !important; }
 body.cp-busy #arcBoard .how:empty { display: none; }
+body.cp-busy #tripLabel { visibility: hidden !important; }      /* (the ride's help line and the scoreboard hang where the street sign is) */
 #cpHow { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
   background: rgba(255,248,238,.93); color: #2B1B2E; border-radius: 999px; padding: 5px 16px; font: 700 15px var(--font); opacity: 0; transition: opacity .5s; max-width: calc(100vw - 32px); text-align: center; }
 #cpHow.on { opacity: 1; }

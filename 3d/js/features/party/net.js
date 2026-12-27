@@ -38,6 +38,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { shared } from "../../core/save.js";
 import { watch } from "../../core/line.js";
+import { shiftSnap, shiftA } from "./laps.js";
 
 const QS = new URLSearchParams(location.search);
 export const RELAY = (ctx.TEST && QS.get("mpurl")) || "wss://lulu-shared-road.lulu-boats-1f4cdd.workers.dev";
@@ -81,7 +82,8 @@ export const N = {
     byRid: new Map(),            // relay id → uid
     host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
     seq: 0, sendT: 0, sends: [], urgent: false, lastSendAt: 0,
-    evNonce: 0, pending: [],     // my reliable events → host
+    evNonce: Math.floor((Date.now() - 1.78e12) / 100),      // (from the time, never from 0: after a reload she has the same uid, and the host drops every number it has already seen: nothing she told it arrived any more)
+    pending: [],                 // my reliable events → host
     own: [],                     // …the last few of the game's own, sent or handled by me: told again if a new host never heard them
     silentTicks: 0,              // frames the host's been silent (takeover hysteresis)
     bcNonce: rint(1, 1e6), bcast: [],
@@ -152,20 +154,28 @@ function rawSend(obj) {
     return false;
 }
 
-/** Start (or rejoin) party `code`. host = true: I'm creating it. */
-export function start(code, host) {
+/** For a page that loads again (a phone throws it away while she sends the link from another app): which group she is in, when she last was, and whether
+ *  she was still waiting there for the first friend. (Said again while she plays: it was only the moment she joined, and after a quarter of an hour a reload
+ *  took her out of the group.) */
+function remember() { N.memAt = now(); try { sessionStorage.setItem("luluParty", JSON.stringify({ code: N.code, at: Date.now(), w: N.expect ? 0 : 1 })); } catch (e) { /* fine */ } }
+/** Start (or rejoin) party `code`. host = true: I'm creating it. back = { w }: I was in it a moment ago, the page loaded again (w: nobody had come yet). */
+export function start(code, host, back = null) {
     if (!allowed() || !validCode(code)) return false;
+    const over = N.want || N.justLeft;          // (straight from one group into another: also ▶ Join, which leaves and joins in one breath)
     stop(false);
     if (!shared.get().mpName || !NAMES.includes(shared.get().mpName)) shared.update(s => { s.mpName = NAMES[rint(0, NAMES.length - 1)]; });
     // (expect: a joiner expects friends there — a group of one she joined dissolves by itself, index.js › soloTick; the
     //  one who hosts may wait alone for her first friend)
-    Object.assign(N, { want: true, expect: !host, code, room: ROOM_PREFIX + code + (ctx.region && ctx.region.abroad ? "IL" : ""), connected: false, rid: null, joinedAt: now(), connectedAt: 0, everConnected: false,
+    Object.assign(N, { want: true, expect: back ? !back.w : !host, back: !!back, code, room: ROOM_PREFIX + code + (ctx.region && ctx.region.abroad ? "IL" : ""), connected: false, rid: null, joinedAt: now(), connectedAt: 0, everConnected: false,
         reconnectAt: 0, backoff: 500, attempts: 0, host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
-        pending: [], own: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: {} });
+        pending: [], own: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: over ? N.xk : {} });
+    // (xk: every feature says a thing once and then only when it changes. Straight from one group into the next none of them sees a moment
+    //  without a group, so an empty line stayed empty: her new friends saw no clothes, no pet, no home of hers until she changed something.
+    //  Whoever forgets on "party:status" what it has sent takes it off the line there itself)
     N.players.clear(); N.byRid.clear();
     C.synced = false; C.samples.length = 0; C.pend.clear(); C.nextPing = 0; C.hostLive = false;
     if (host) becomeHost(1, true);
-    try { sessionStorage.setItem("luluParty", JSON.stringify({ code, at: Date.now() })); } catch (e) { /* fine */ }
+    remember();
     openSocket();
     emit("party:status", { want: true });
     return true;
@@ -174,6 +184,7 @@ export function start(code, host) {
 /** Leave the party (forget = don't auto-rejoin on reload). */
 export function stop(forget = true) {
     const was = N.want;
+    if (was) { N.justLeft = true; setTimeout(() => { N.justLeft = false; }, 0); }
     N.want = false; N.connected = false;
     if (N.sock) { const s = N.sock; N.sock = null; try { s.onclose = null; s.onmessage = null; s.close(); } catch (e) { /* gone */ } }
     N.players.clear(); N.byRid.clear(); N.isHost = false; N.host = null; N.roster = []; N.pending = []; N.silentTicks = 0; N.bcast = [];
@@ -206,6 +217,8 @@ function onMessage(ev) {
     try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (!m || !m.t) return;
     LINE.heard(m.t === "po");
+    if (m.t === "r") { relIn(m); return; }
+    if (m.t === "vt") { emit("party:vt", m); return; }                 // (features/voice: the helper server's answer)
     if (m.t === "h") {
         N.rid = m.id; N.connected = true; N.connectedAt = now(); N.everConnected = true; N.backoff = 500; N.attempts = 0;
         N.byRid.clear();
@@ -213,6 +226,7 @@ function onMessage(ev) {
         N.urgent = true;
         emit("party:status", { connected: true });
         SV.quick = 6; SV.nextAt = 0; SV.piAt = 0;                   // (a few quick pings to learn the relay's clock)
+        if (Array.isArray(m.r)) for (const e of m.r) relIn(e);
     } else if (m.t === "po") {
         if (SV.piAt && m.n === "p" + SV.piN) { const rtt = now() - SV.piAt; SV.piAt = 0; srvSample(m.st, rtt, SV.piWall + rtt); }
     } else if (m.t === "+") peerJoined(m.id, m.name);
@@ -225,22 +239,40 @@ function onMessage(ev) {
     }
 }
 
+// One-time events straight through the relay (its "r": passed on once, ≤ 512 bytes, ≤ 4 a second, kept 20 s for whoever arrives late). Nothing in a snapshot
+// carries them: features/voice sets up its calls with them. In: emit("party:rel", { uid, k, d }), each one once.
+const REL = { seen: [], n: 0 };
+function relIn(m) {
+    if (!m || typeof m.k !== "string" || typeof m.id !== "string" || !m.d || typeof m.d !== "object" || Array.isArray(m.d)) return;
+    const uid = N.byRid.get(m.from), key = m.from + ":" + m.id;
+    if (!uid || uid === N.uid || REL.seen.includes(key)) return;
+    REL.seen.push(key); if (REL.seen.length > 80) REL.seen.shift();
+    emit("party:rel", { uid, k: m.k, d: m.d });
+}
+/** → false when there is no line right now (the caller keeps the pace and tries again). */
+export function sendRel(k, d) { return N.connected && rawSend({ t: "r", id: N.si + (++REL.n).toString(36), k, d }); }
+/** Ask the relay for a credential for the helper server (server/voice.mjs; an older relay never answers). */
+export function askHelper(pid, sec) { return N.connected && rawSend({ t: "vt", pid, sec }); }
+/** My voice in every snapshot (features/voice): "-" = I could but haven't joined · "ab12cd:0" muted · ":1" the microphone is on · ":2" only listening · null = none (the app). */
+export function setVoice(v) { if (N.vo !== v) { N.vo = v; N.urgent = true; } }
+const VO_RE = /^(-|[a-z0-9]{6}:[0-2])$/;
+
 function parseUid(name) { const i = String(name || "").lastIndexOf("|"); return i >= 0 ? name.slice(i + 1) : null; }
 function peerJoined(rid, name) {
     const uid = parseUid(name);
     if (!uid || uid === N.uid) return;
     N.byRid.set(rid, uid);
-    const p = player(uid);
+    const nm = String(name).slice(0, String(name).lastIndexOf("|")), p = player(uid, nm);          // (her name first: "A friend joined" was all anybody read)
     if (p.left) emit("party:player", { p, back: true });
     p.rid = rid; p.left = false;
-    if (!p.n) p.n = String(name).slice(0, String(name).lastIndexOf("|"));
+    if (!p.n) p.n = nm;
 }
 
 /** A remote player record (created on first sight). */
-function player(uid) {
+function player(uid, name = "") {
     let p = N.players.get(uid);
     if (!p) {
-        p = { uid, rid: null, si: "", q: -1, n: "", sk: "pink", hn: "beep", hc: "", rd: 0, m: 0, f: 0, cs: false,
+        p = { uid, rid: null, si: "", q: -1, n: name, sk: "pink", hn: "beep", hc: "", rd: 0, m: 0, f: 0, cs: false,
             lastRecv: now(), firstRecv: now(), left: false, leftAt: 0, samples: [], bcSeen: -1, aid: 0, rs: 0, data: {} };
         N.players.set(uid, p);
         emit("party:player", { p, joined: true });
@@ -249,9 +281,19 @@ function player(uid) {
 }
 
 // ── receiving a snapshot ─────────────────────────────────────────────────
+let FRAME = null;
+/** fn(p, d) → { k, V }: how many laps a friend's update is moved by to be on MY lap (laps.js; party/index.js says). */
+export const setFrame = fn => { FRAME = fn; };
+/** Her update as it is seen from my lap (in place), and whatever was heard before in the old one forgotten when that changes. */
+function onMyLap(p, d) {
+    const was = p.lk | 0; let k = was, V = null;
+    try { const r = FRAME(p, d); k = r.k | 0; V = r.V; } catch (e) { console.error("[party] lap", e); }
+    if (k !== was) { p.lk = k; p.samples.length = 0; p.respawn = true; }
+    p.lV = V; if (k && V) shiftSnap(d, k, V);
+}
 function applySnap(rid, d, hello) {
     if (!d || d.pv !== PV || typeof d.u !== "string" || d.u === N.uid) return;
-    const p = player(d.u);
+    const p = player(d.u, typeof d.n === "string" ? d.n : "");
     if (p.rid !== rid) { p.rid = rid; N.byRid.set(rid, d.u); }
     p.left = false;
     if (d.si !== p.si) {   // a new page load (or first sight): forget per-session state
@@ -260,6 +302,7 @@ function applySnap(rid, d, hello) {
     if (typeof d.q === "number") { if (d.q <= p.q) return; p.q = d.q; }
     if (!hello) p.lastRecv = now();
     else p.lastRecv = now() - 1500;   // a hello replay may be old: not "fresh" until a live packet arrives
+    if (FRAME) onMyLap(p, d);
     p.cs = !!d.cs;
     p.ck = d.ck === 1 ? 1 : d.ck === 0 ? 0 : null;              // (her clock settled; null = an older page that doesn't say)
     if (typeof d.n === "string" && NAMES.includes(d.n)) p.n = d.n;
@@ -269,6 +312,7 @@ function applySnap(rid, d, hello) {
     p.hs = typeof d.hs === "string" && /^[a-z]{1,12}$/.test(d.hs) ? d.hs : null;   // (her salon hairdo; none = the default)
     p.dc = typeof d.dc === "string" && /^[a-z0-9_]{1,16}$/.test(d.dc) ? d.dc : null;   // (her bling decoration; none = none)
     p.rd = d.rd ? 1 : 0;
+    p.vo = typeof d.vo === "string" && VO_RE.test(d.vo) ? d.vo : null;
     p.m = d.m | 0; p.f = d.f | 0;
     p.aid = d.a | 0;
     p.x = d.x || null;            // activity extras (finish, score, cop…) – read by the activities
@@ -323,9 +367,9 @@ function hostSnap(p, H, hello) {
     if (Array.isArray(H.r)) N.roster = H.r.filter(u => typeof u === "string").slice(0, MAX_PLAYERS);
     if (H.A && typeof H.A === "object" && (H.A.v | 0) !== (N.A.v | 0) || (H.A && was !== p.uid)) {
         const prev = N.A;
-        N.A = H.A;
+        N.A = shiftA(H.A, p.lk | 0, p.lV); N.Ak = p.lk | 0;
         emit("party:act", { A: N.A, prev });
-    }
+    } else if (H.A && typeof H.A === "object" && (N.Ak | 0) !== (p.lk | 0)) { N.A = shiftA(H.A, p.lk | 0, p.lV); N.Ak = p.lk | 0; }          // (I'm on another lap than when I heard it: the same state, its places on this one)
     if (H.ak && typeof H.ak === "object") {
         N.acks = H.ak;   // remembered: a new host starts from these
         const mine = H.ak[N.uid];
@@ -469,13 +513,16 @@ export function fresh(p, ms = 2500) {
     const age = now() - p.lastRecv;
     return age < ms || ((p.f & 16) && age < 60000);
 }
+/** A line that goes and is back in a second or two (wifi to mobile, a tunnel) isn't somebody leaving. The list dropped her that instant, and whatever looked at
+ *  it just then was over for good: Cops & Robbers for everybody, a chase together, her place in a game that was starting, a job she had offered. (After 5 s: "X left".) */
+const BLINK_MS = 4500;
 /** Present party members (in the roster, connected), me included, in roster order. */
 export function members() {
     const out = [];
     for (const u of N.roster) {
         if (u === N.uid) { out.push(u); continue; }
         const p = N.players.get(u);
-        if (p && !p.left && now() - p.lastRecv < 20000) out.push(u);
+        if (p && (!p.left || now() - p.leftAt < BLINK_MS) && now() - p.lastRecv < 20000) out.push(u);
     }
     if (!out.includes(N.uid)) out.push(N.uid);
     return out;
@@ -505,7 +552,8 @@ export function hostAlive() {
     // (…and still HOSTING: the host's packets carry H. The host who reloads comes back with the same uid but a blank page that
     //  doesn't host — the others kept waiting for her, she waited for a host: stuck on the lobby screen, nobody leading.
     //  ci/friendsfix — friendshunt)
-    const grace = startGrace() + ((h && (h.f & 16)) ? 20000 : 0);
+    // (nothing runs in the lobby yet, everybody waits for her to start it: with her app put away she isn't given the 20 s more)
+    const grace = startGrace() + ((h && (h.f & 16) && !(N.A && N.A.k === "lobby")) ? 20000 : 0);
     return !!h && !h.left && now() - h.lastRecv < grace && now() - (h.lastH || 0) < grace && h.lastRecv - (h.lastH || 0) < ((h.f & 16) ? 24000 : 4000);
 }
 
@@ -536,6 +584,7 @@ export function tick() {
     if (!N.connected) return;
     LINE.tick(company() ? 5000 : 0);
     if (!N.connected) return;
+    if (t - (N.memAt || 0) > 15000) remember();
     srvPing(t);
     electHost(t);
     if (N.isHost) hostTick(t);
@@ -565,10 +614,16 @@ function electHost(t) {
     // hysteresis: silent for 4 s of wall time AND for TAKEOVER_TICKS of my own frames — one long stall of MY page (a crawling
     // tab, a model load) isn't the host being gone (a takeover flip-flopped the host for ~10 frames on a slow CI page)
     if (++N.silentTicks < TAKEOVER_TICKS) return;
-    const cands = N.roster.filter(u => u !== N.host && (u === N.uid || fresh(N.players.get(u), 2500)));
+    // (not one whose app is put away: she counts as here for a minute, but can't lead. The others waited for her, with no leader at all)
+    const cands = N.roster.filter(u => u !== N.host && (u === N.uid || fresh(N.players.get(u), 2500) && !(N.players.get(u).f & 16)));
     if (!N.roster.length || !N.host) {
         // nobody has ever hosted this room (an empty or brand-new code)
-        if (t - N.connectedAt > 2500 && ![...N.players.values()].some(p => fresh(p))) { N.lost = true; }
+        const here = [...N.players.values()].filter(p => fresh(p));
+        // (a group she was in a moment ago isn't a wrong code: it's still hers, she leads it)
+        if (t - N.connectedAt > 2500 && !here.length) { if (N.back) { becomeHost(0, true); emit("party:adopted", {}); } else N.lost = true; }
+        // two (or more) with the link of a group that's over, or who all reloaded at once: nobody leads, and each of them waited for the other for
+        // good ("Joining…"). The first id leads. Epoch 0: a real leader who was only slow to speak outranks her at once
+        else if (here.length && t - N.connectedAt > 5000 && here.every(p => !p.lastH && t - p.firstRecv > 4000 && p.uid > N.uid)) { N.lost = false; becomeHost(0, true); emit("party:adopted", {}); }
         return;
     }
     if (cands[0] === N.uid || (!cands.length)) becomeHost(N.epoch + 1, false);
@@ -588,6 +643,8 @@ function hostTick(t) {
     if (keep.length !== N.roster.length) { N.roster = keep; N.urgent = true; emit("party:roster", {}); }
 }
 
+/** Extras a friend can do without for a while, the first to go first: the people in a house she visits, her pictures, her rooms, shelves, homes, … */
+const BULKY = ["hv", "gw", "rdc", "ps", "hr", "ya", "wk", "re", "fam", "nc", "da", "pl", "cal"];
 function sendSnap(t, noPose = false) {
     N.lastSendAt = t;
     N.sends.push(t);
@@ -599,6 +656,7 @@ function sendSnap(t, noPose = false) {
     if (pr.hs) d.hs = pr.hs;
     if (pr.dc) d.dc = pr.dc;
     if (pr.rd) d.rd = 1;
+    if (N.vo) d.vo = N.vo;
     if (N.pose && !noPose) d.p = N.pose;
     const xk = N.xk;
     let hasXk = false;
@@ -624,7 +682,9 @@ function sendSnap(t, noPose = false) {
         d.H = H;
     }
     let s = JSON.stringify({ t: "s", d });
-    if (s.length > 1900 && d.x?.hv) { delete d.x.hv; s = JSON.stringify({ t: "s", d }); }
+    // (too long for the relay: what she owns goes first, one thing after the other, never how she looks and moves. All of it went at once: a rich
+    //  player at home who led a game was a car standing in her living room, without clothes or a name)
+    if (hasXk) for (const k of BULKY) { if (s.length <= 1900) break; if (d.x[k] != null) { delete d.x[k]; s = JSON.stringify({ t: "s", d }); } }
     if (s.length > 1900 && d.x && hasXk) { d.x = Object.assign({}, N.extra, { pr: xk.pr }); s = JSON.stringify({ t: "s", d }); }   // the bulky extras go first (presence stays)
     // (the one-off broadcasts are the last to go: a ring's "pzs", a claim — repeated extras come back next packet)
     if (s.length > 1900 && d.x) { delete d.x; s = JSON.stringify({ t: "s", d }); N.slim = (N.slim | 0) + 1; }

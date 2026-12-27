@@ -38,7 +38,7 @@ const rest = () => !!(ctx.sherut && ctx.sherut.rest && ctx.sherut.rest());
 function quiet() { const O = S.out, far = !!(O && O.gone && ctx.km101 && ctx.km101.on); if (far) { O.at = "k101"; O.s = AT.k101; } saveSoon(); AB.at = far ? "km101" : "telaviv"; saveSoon(); emit("rental:rest", {}); transit(() => { stop(); if (far) return void ctx.km101.go(); const D = ctx.abroad.destinations().find(d => d.id === "telaviv"); ctx.abroad.arrive(() => D.go()).then(ok => { if (!ok) ctx.abroad.startAbroad(); }); }, LOT.rest[0], LOT.rest[1], 3.4, "stars"); return true; }
 export function lot(line = "🚗 " + LOT.title, sub = "it's two minutes. it's not two minutes") { if (rest()) return quiet(); here(); transit(() => enterRoom(ROOM, { exit: leftLot }), line, sub, 0.8); return true; }
 function leftLot() {
-    const w = X.leave; X.leave = ""; if (w === "drive") return road();
+    const w = X.leave; X.leave = ""; if (w === "drive") return road(); if (w === "rest") return quiet();
     AB.at = "telaviv"; saveSoon(); const D = ctx.abroad.destinations().find(d => d.id === "telaviv"); transit(() => ctx.abroad.arrive(() => D.go()).then(ok => { if (!ok) ctx.abroad.startAbroad(); }), "🏖️ Tel Aviv", "Shuki drives you back. he talks the whole way", 0.7);
 }
 /** Onto the road where her car stands. */

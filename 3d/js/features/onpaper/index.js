@@ -38,14 +38,14 @@ export function hole() {
 const bill = c => { if (c < 0) { if (!wallet.spend(-c)) return false; } else if (c > 0) wallet.add(c); S.net = (S.net | 0) + c; if (S.p) S.p.net = (S.p.net | 0) + c; saveSoon(); return true; };
 const o = (who, id) => ({ emoji: who.emoji, color: who.color, person: SITE.SITE.folk[id] || undefined });
 const K = (t, opts) => (opts ? choose(KOBI.who, t, opts, o(KOBI, "kobi")) : dsay(KOBI.who, t, o(KOBI, "kobi")));
-const coin = n => `${Math.abs(n).toLocaleString()} 💰`;
+const coin = n => `${Math.abs(n).toLocaleString("en-US")} 💰`;
 function rebuild() { try { SITE.build(S.home ? null : hole(), S.home); } catch (e) { fail("site", e); } }
 
 // ── 👷 Kobi ──
 export async function kobi() {
     if (G.busy || !here()) return; G.busy = true; const p = hole(); SITE.SITE.talking = "kobi";
     try {
-        if (shut()) return void say(SAY.shabbos, 3);
+        if (shut()) return void say(ctx.il.restSay(SAY.shabbos), 3);
         if (!p.mine) return await sell(p);
         const rows = [], add = (k, t) => rows.push([k, t]), can = p.day !== today();
         if (p.f < T.floors) add("floor", `${ASK.floor} · ${coin(R.due(p))}`); else add("keys", `${ASK.keys} · ${coin(R.due(p))}`);
@@ -108,14 +108,14 @@ export function moveIn() { const p = S.p; if (!p || !p.done || S.home) return fa
 export async function dentist() {
     if (G.busy || !here()) return; const p = S.p; if (!p || !p.mine) return; G.busy = true; SITE.SITE.talking = "buyer"; const B = (t, op) => (op ? choose(BUYER.who, t, op, o(BUYER, "buyer")) : dsay(BUYER.who, t, o(BUYER, "buyer")));
     try {
-        if (shut()) return void say(SAY.shabbos, 3);
+        if (shut()) return void say(ctx.il.restSay(SAY.shabbos), 3);
         if (p.gone) return await payout(p);
         if (p.said !== today()) { p.said = today(); const w = pick(BUYER.worry), L = ["g", "p", "b"].sort(() => Math.random() - 0.5), i = await B(BUYER.hello[0] + " " + w.q, L.map(k => w[k])); if (i < 0) { p.said = ""; return; } p.haggle = { g: "good", p: "plain", b: "bad" }[L[i]]; p.found = p.flaws.filter(() => Math.random() < T.find).length; saveSoon(); await B(BUYER.nephew(p.found)); }
         const v = R.worth(p, { found: p.found || 0, haggle: p.haggle || "plain", tired: S.tired || 0 }), i = await B(p.done ? BUYER.offerKeys(v) : BUYER.offer(v), [`${ASK.take} · ${coin(v)}`, ASK.keep]); if (i !== 0) return void await B(BUYER.no);
         await B(BUYER.yes); finishDeal(p, v); say(pick(SAY.sold), 3.2);
     } catch (e) { fail("dentist", e); } finally { G.busy = false; SITE.SITE.talking = null; }
 }
-function finishDeal(p, v) { bill(v); S.tired = Math.min(T.tired.max, (S.tired || 0) * 0.6 + T.tired.keep); const net = p.net | 0; p.mine = false; p.end = today(); p.sold = v; saveSoon(); tone(660, 0.12, "sine", 0.07, 990); H.toast(`📄 ${net >= 0 ? "+" : ""}${net.toLocaleString()} 💰 on the whole deal`, net >= 0 ? "gold" : "", { prio: 3, key: "onpaper" }); emit("onpaper:sold", { v, net }); emit("stat", { id: "onpaperSold", n: 1 }); rebuild(); }
+function finishDeal(p, v) { bill(v); S.tired = Math.min(T.tired.max, (S.tired || 0) * 0.6 + T.tired.keep); const net = p.net | 0; p.mine = false; p.end = today(); p.sold = v; saveSoon(); tone(660, 0.12, "sine", 0.07, 990); H.toast(`📄 ${net >= 0 ? "+" : ""}${net.toLocaleString("en-US")} 💰 on the whole deal`, net >= 0 ? "gold" : "", { prio: 3, key: "onpaper" }); emit("onpaper:sold", { v, net }); emit("stat", { id: "onpaperSold", n: 1 }); rebuild(); }
 async function payout(p) { const v = R.worth(p); say(p.bank ? GONE.bank(v) : GONE.none(v), 4); finishDeal(p, v); }
 
 // ── 👵 Mazal: what is really true, said her way ──

@@ -311,7 +311,7 @@ export function showRewarded(onReward) {
 /** "ready" · "none" (no ad here) · "busy" (she's driving, chased, in the middle of something) */
 export function buildAdState() {
     if (!modeOK() || !S.rewardedReady || S.hold) return "none";
-    if (ctx.skipping || (ctx.cutscene && ctx.cutscene.active && ctx.cutscene.active()) || (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0))) return "busy";
+    if (ctx.skipping || (ctx.cutscene && ctx.cutscene.active && ctx.cutscene.active()) || (ctx.law && ctx.law.hunted)) return "busy";
     if (ctx.hustle && ctx.hustle.job) return "busy";
     const onFoot = ctx.state === "footRun" && ctx.foot && ctx.foot.phase === "walk", parked = ctx.state === "playing" && Math.abs((ctx.car && ctx.car.speed) || 0) < 1, inside = ctx.state === "interior" || ctx.state === "home";
     return onFoot || parked || inside ? "ready" : "busy";

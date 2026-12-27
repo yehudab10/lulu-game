@@ -399,6 +399,6 @@ module.exports = {
     });
 
     t.check("the TKA's stay in New York, at the end: untouched", (await g(`JSON.stringify(ctx.hotel.debug.SAVE.stay)`)) === tka0);
-    await g(`(ctx.hotel.debug.SAVE.stay = null, ctx.ilhotel.debug.reset(), ctx.il.IL.force = null, true)`);
+    await g(`(ctx.hotel.debug.SAVE.stay = null, ctx.ilhotel.debug.reset(), ctx.il.IL.force = { day: 1 }, true)`);
   },
 };

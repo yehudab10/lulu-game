@@ -129,6 +129,12 @@ module.exports = {
       await C.game(`ctx.friends.askByName(${JSON.stringify(nameB)})`);
       await B.game(`ctx.accounts.hello(true)`); await sleep(500);
       t.check("…C's next ask never arrives", await B.game(`ctx.friends.badge`) === 0);
+      // …the same with the server out of reach the moment she taps it (ci/bugs-together: it was marked as sent, and never got there)
+      const blocksOnServer = `ctx.accounts.hello(true).then(() => 0) && (ctx.accounts.view.blocks || [])`, cut = P => P.page.route("**/acct/**", r => r.abort()), back = P => P.page.unroute("**/acct/**");
+      await cut(B); await B.game(`(ctx.friends.unblock(${JSON.stringify(idC)}), true)`); await sleep(1200); await back(B);
+      t.check("an unblock made offline: lifted on the server too, and not back on her list", await B.until(`!(${blocksOnServer}.some(b => b.f === ${JSON.stringify(idC)})) && !ctx.friends.blocked.some(b => b.f === ${JSON.stringify(idC)})`, "the block is gone", 20000)); await sleep(600);
+      await cut(B); await B.game(`(ctx.friends.block(${JSON.stringify(idC)}, ""), true)`); await sleep(1200); await back(B);
+      t.check("a block made offline reaches the server", await B.until(`${blocksOnServer}.some(b => b.f === ${JSON.stringify(idC)})`, "the block is up", 20000)); t.check("…and stays on her list", await B.game(`ctx.friends.blocked.some(b => b.f === ${JSON.stringify(idC)})`));
 
       // ── WHO ──
       await A.game(`ctx.friends.setWho("nobody")`);

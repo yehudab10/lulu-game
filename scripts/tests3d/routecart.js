@@ -45,6 +45,17 @@ module.exports = {
     const c1 = await coins();
     t.check("lunch with no permit: the line opens (the corner's rent paid to Mr. Pinter)", await g(`${K}.startLine()`) && await g(`${K}.L.on`) && await coins() === c1 - 20);
     await t.until(`__lulu3d.ctx.route.cart.L.q.length > 0`, "a customer", 15000);
+    // a finger: nothing else to press lies on (or under) the three dishes, upright and sideways
+    await t.L(`(window.dispatchEvent(new Event("touchstart")), true)`); await t.frames(12);
+    for (const [nm, w, h] of [["upright", 390, 844], ["sideways", 844, 390]]) {
+      await t.page.setViewportSize({ width: w, height: h }); await t.frames(16); await t.shot("line-" + nm);
+      const hit = await t.L(`(() => { const D = [...document.querySelectorAll("#rt-line .row button")].map(b => b.getBoundingClientRect()), out = [];
+        for (const e of document.querySelectorAll("#touch *, #touchExtra > button, #footPad *, #stickZone, #stickBase, #hud button")) { const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width < 4 || !e.checkVisibility() || s.pointerEvents === "none" && e.id !== "stickBase" || s.visibility === "hidden") continue;
+          for (const d of D) if (Math.min(d.right, r.right) - Math.max(d.left, r.left) > 2 && Math.min(d.bottom, r.bottom) - Math.max(d.top, r.top) > 2) { out.push(e.id || e.className); break; } }
+        return { n: D.length, in: D.every(d => d.left >= 0 && d.right <= innerWidth && d.bottom <= innerHeight), out }; })()`);
+      t.check(`${nm}: the three dishes are free (no stick, JUMP or ROLL on them)`, hit.n === 3 && hit.in && !hit.out.length, JSON.stringify(hit));
+    }
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
     // malkaAt was set (force 0 < risk) → serve till she comes
     let paid = 0;
     for (let k = 0; k < 40 && await g(`${K}.L.on`); k++) {

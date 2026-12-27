@@ -121,7 +121,7 @@ function update(force = false) {
     const skin = SKINS[ctx.car ? ctx.car.skinKey : "pink"] || SKINS.pink;
     let [r, g, b] = hexRGB(skin.body);
     if (skin.body === "#212121") [r, g, b] = [255, 64, 129];   // the Black Ninja glows its pink stripe
-    const chase = ctx.law && ctx.law.wanted > 0;
+    const chase = ctx.law && ctx.law.hunted;          // (not for an old warrant: it flashed red and blue for weeks)
     if (chase) { const on = Math.floor(ctx.time * 6) % 2; [r, g, b] = on ? [255, 0, 40] : [0, 60, 255]; }
     if (flashT > 0 && flashCol) [r, g, b] = flashCol;
     want.r = r; want.g = g; want.b = b;

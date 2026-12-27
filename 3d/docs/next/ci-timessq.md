@@ -97,7 +97,9 @@ and maybe even bring friends — if they get there on time — and have it be so
      line's words, who sings it and its start / end second, to stage and caption by. Not on main until something plays them.
    - All 8 songs of 12-22 are made; the other 6 takes stay in the owner's Suno library, not downloaded: `168a05a7…`, `d178a18d…`, `667cc97d…`
      (Radiator), `d418251c…`, `abd79743…`, `e647acd9…` (Kugel).
-   - Twelve Angry Mechutanim has no song yet (a 12-25 candidate).
+   - **12-25: all 10 made, all 4 downloads used.** On the radio (`hustle/data.js`): `lulu-got-my-mailbox` (country), `not-the-q` (four men a cappella
+     on a platform) + `nobody-swims` (Faye, a lemonade stand in winter) on Smooth 88.8. **Twelve Angry Mechutanim's song, "The Seating Chart"**
+     (1:51: one dry old man, eleven who shout NOT ME), waits with its timed words on branch `ci/mechutanim` for its stage. Nothing more without the owner's word.
 
 ## How it ties into the whole game — FAME, as Gelt Street is MONEY
 The owner: "add more immersion and interaction in Times Square as well — try to fit it into the entire game thing as a whole similar to

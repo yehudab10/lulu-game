@@ -74,7 +74,7 @@ export const MAP = {
     weave: { dies: { name: "looks boss", trouble: "name addr ask", bad: "cold", debt: "owes" }, estate: { book: "one" }, has: "book", say: "Her profile is still up. It has more visitors than when she wrote in it." },
     hungry: { rest: "hers", say: "An invitation came for her anyway. Cream paper. It knew the new address." }, drlulu: H, bossnap: H,
     kugel: { rest: "hers", say: "The kugel place has a new customer, a gentleman with a mustache. He ordered what she always orders. The man who hums didn't ask." },
-    oneinch: { dies: { bad: "wise" }, rest: "hers", say: "The man with the moving furniture sleeps better. He doesn't know why. The lamp does." }, hands: H,
+    pickup: H, oneinch: { dies: { bad: "wise" }, rest: "hers", say: "The man with the moving furniture sleeps better. He doesn't know why. The lamp does." }, hands: H,
     timessqTips: { dies: { bad: "grudge" } }, buzz: { dies: { trouble: "dui" } }, crime: { dies: { trouble: "mem" } },
 
     // ── hers always: her room at Ima's, what she wears, her phone, her pets, what she learned, what she saw (each with nothing to divide) ──
@@ -84,9 +84,9 @@ export const MAP = {
     onpaper: { rest: "hers", say: "A flat in Tel Aviv, on paper. Nobody could find the building to divide it." }, roadster: H, purposeCase: H, purposeImported: H, purposeSem: H, sem: H, misrad: H, abroad: H,
     journey: H, arcade: H, lanes: H, hustle: H, moves: H, play: H, openworld: H, friends: H, accounts: H, secrets: H, safes: H, interiors: H, world: H, rides: H, meta: H, metaHw: H,
     ilshops: { rest: "hers", say: "The falafel man in Tel Aviv is still expecting her." }, ilfalafel: H, ilbeach: H, ilhotel: H, deadsea: H, rental: H, km101: H, telaviv: H, tlvFire: H, jlmdo: H, kotel: H, shul: H, shabbos: H, yeshiva: H,
-    coney: H, coneypark: H, comedy: H, cinema: H, broadway: H, dinner: H, foot: H, parking: H, parkingFriends: H, heistPub: W, bankjob: H, storefrontsBack: H, hotelGates: H, airport: H, airport3: H, coach: H,
+    coney: H, coneypark: H, space: { rest: "hers", when: "after.n", say: "Three tablecloths in a field, washed and ironed. Getzel says he's holding them for somebody." }, comedy: H, cinema: H, broadway: H, dinner: H, foot: H, parking: H, parkingFriends: H, heistPub: W, bankjob: H, storefrontsBack: H, hotelGates: H, airport: H, airport3: H, coach: H,
     community: H, family: H, purposeGifts: H, purposeKitchen: H, purposeAsks: H, purposeSimcha: H, perks: H, goodfor: H, carcare: H, cars: H, seasons: H, exits: H, sherut: H, dealers: H, shops3: { rest: "hers", say: "A punch card with nine holes. Nobody took it. They should have." },
-    timessq: H, timessqPhoto: H, timessqStands: H, timessqPretzel: H, useit: H, useitHoop: H, useitPlay: H, nudnik: H, computerRaid: H, cameos: H, dinaCookie: H, outwork: H, onegame: H, together: H, late: H,
+    timessq: H, timessqPhoto: H, timessqStands: H, timessqPretzel: H, useit: H, useitHoop: H, useitPlay: H, ball: H, handball: H, piano: H, pingpong: H, chess: H, railway: H, nudnik: H, computerRaid: H, cameos: H, dinaCookie: H, outwork: H, onegame: H, together: H, late: H,
     // ── the world's, the game's: clocks, settings, what was read ──
     arrivals: W, atmos: W, cameosInsurance: W, animals: W, blocktalk: W, broadwayKnown: W, earn: W, gone: W, heistFoot: W, heistSnatch: W, home: W, househours: W, market: W, netping: W, onegameBus: W, pins: W, shops: W, shopsChop: W,
     soldiers: W, subway: W, townsaid: W, worldHome: W, dualsense: W, life: W, whatsnew: W,

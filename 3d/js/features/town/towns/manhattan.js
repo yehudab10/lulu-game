@@ -86,10 +86,12 @@ export default {
         return null;
     },
     // rows of towers outside the blocks: east of Water St, north of Canal St (either side of the Times Square block)
+    // (side: along z, −1 is east; along x, +1 is north. They stood the other way round, inside the blocks: two rows of towers in each other, one
+    //  of them right across Broke St and one across Gelt St)
     strips: [
-        { street: "Water St", side: 1, from: ZB + 12, to: ZC - 12, use: "towers", depth: 20 },
-        { street: "Canal St", side: -1, from: XW + 12, to: -200, use: "towers", depth: 20 },
-        { street: "Canal St", side: -1, from: 40, to: XR - 12, use: "towers", depth: 20 },
+        { street: "Water St", side: -1, from: ZB + 12, to: ZC - 12, use: "towers", depth: 20 },
+        { street: "Canal St", side: 1, from: XW + 12, to: -200, use: "towers", depth: 20 },
+        { street: "Canal St", side: 1, from: 40, to: XR - 12, use: "towers", depth: 20 },
     ],
     spots: {},
     people: [],
@@ -104,11 +106,14 @@ export default {
     notices: [],
     // the harbour south of Dead Battery Park + the river west of West St (the tubes run under them: a grassy berm each)
     water: [{ x0: TB.from - 80, x1: XR + 400, z0: TA.from - 80, z1: ZB - 150 }, { x0: TB.from - 80, x1: XW - 60, z0: ZB - 150, z1: ZC + 60 }],
+    // (past the ends of the streets she stops; the park down to the harbour is open: ctx.town.edgeAt)
+    edge: 62, open: [{ x0: -330, x1: 330, z0: -430, z1: -250 }],
     woods: [],
     // the city beyond: tall boxes past every edge (landmarks.js › skyline, `skylineH` = Manhattan heights)
     skyline: [
         [XR + 40, ZB - 20, XR + 40, ZC + 30], [XW - 30, ZC + 30, -200, ZC + 30], [40, ZC + 30, XR + 40, ZC + 30],
-        ...(TSQ.on ? [[-215, 476, 45, 476]] : [[-200, 440, 40, 440]]), [XW - 720, ZB - 260, XW - 720, ZC + 260],      // (the last one: the far bank, across the river)
+        ...(TSQ.on ? [[-215, 476, 45, 476]] : [[-200, 440, 40, 440]]), [XW - 720, ZB - 260, XW - 720, TB.c - 44], [XW - 720, TB.c + 16, XW - 720, ZC + 260],      // (the last two: the far bank, across the river,
+        // with a gap where the Hollandaise Tunnel runs: one of its towers, hedge, trees and all, stood across the road INSIDE the tube. A row's last block ends up to 28 m past its line)
     ],
     skylineH: { min: 30, max: 110 },
     skylineWalls: STONE.concat(GLASS, BRICK, ["#9EA7AD", "#B0B6BA"]),

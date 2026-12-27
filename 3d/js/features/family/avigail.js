@@ -207,7 +207,9 @@ function drawMarquee() {
     g.fillStyle = "#1B1B1B"; g.fillRect(0, 0, 512, 192); g.strokeStyle = "#E8C766"; g.lineWidth = 8; g.strokeRect(6, 6, 500, 180);
     g.fillStyle = "#F8BBD0"; g.textAlign = "center"; g.textBaseline = "middle";
     const [a, b] = text.split("\n");
-    g.font = "bold 44px sans-serif"; g.fillText(a, 256, 62); g.fillStyle = "#FFFFFF"; g.font = "bold 50px sans-serif"; g.fillText(b, 256, 132);
+    // (as big as fits the board: "RIVKY & DOVI · MAZEL TOV" lost a letter or three at either end)
+    const row = (tx, y, size) => { g.font = `bold ${size}px sans-serif`; const w = g.measureText(tx).width; if (w > 470) g.font = `bold ${Math.floor(size * 470 / w)}px sans-serif`; g.fillText(tx, 256, y); };
+    row(a, 62, 44); g.fillStyle = "#FFFFFF"; row(b, 132, 50);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshBasicMaterial({ map: tex }), geo = new THREE.PlaneGeometry(2.6, 0.98);
     const m = new THREE.Mesh(geo, mat);

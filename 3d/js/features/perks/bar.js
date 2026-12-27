@@ -100,6 +100,7 @@ async function darts(rt) {
     H.banner(`<b>🎯 DARTS</b><small>${input.device === "touch" ? "TAP" : glyph("interact")} when the dot's on the bullseye</small>`, 1500);
     let el = null, dot = null;
     const mode = {
+        up: "ENOUGH",
         tap: true,      // (a tap / a click anywhere throws — the engine's modeTapOn; on a phone ✋ was hidden and nothing threw)
         t: 0, n: 0, pts: 0, hits: [], wait: 0,
         start() {
@@ -110,6 +111,7 @@ async function darts(rt) {
             dot = el.querySelector(".pd-dot");
         },
         update(r, dt, P) {
+            if (P.back) return true;
             this.t += dt;
             const sp = BAR.darts.speed * (ctx.buzz && ctx.buzz.timing ? ctx.buzz.timing().speed : 1), x = Math.sin(this.t * sp * 1.3) * 0.82, y = Math.sin(this.t * sp * 1.9 + 0.7) * 0.82;
             if (dot) dot.style.transform = `translate(${(x * 54).toFixed(1)}px, ${(y * 54).toFixed(1)}px)`;

@@ -44,13 +44,16 @@ css("shops-guide", `
 .card.sg-card .menu .btn.sg-row.sg-on.focus { box-shadow: var(--ring), 0 3px 0 rgba(43, 27, 46, .12); }
 .card.sg-card .menu .btn.sg-play { width: 100%; }
 body.title-mode .card.sg-card { width: min(760px, 100%); }
-body.title-mode.title-mode .screen:has(> .card.sg-card) { justify-content: center; padding-left: 16px; }
+body.title-mode.title-mode .screen:has(> .card.sg-card) { justify-content: center; padding-left: max(16px, env(safe-area-inset-left)); }
 @media (max-height: 520px) { .card.sg-card .menu { grid-template-columns: 1fr 1fr; }
   /* PLAY + Done side by side, pinned to the card's foot (never below the fold): the last row of the grid, sticky */
   .card.sg-card .menu .btn:not(.sg-row) { grid-column: auto; width: 100%; min-height: 46px; position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 12px var(--cream), 0 4px 0 rgba(43, 27, 46, .12); }
-  .card.sg-card .menu .btn:not(.sg-row):only-of-type, .card.sg-card .menu .btn:not(.sg-row):last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: min(320px, 100%); }
+  .card.sg-card .menu .btn:not(.sg-row):only-of-type, .card.sg-card .menu .btn:not(.sg-row):last-child:nth-child(odd) { grid-column: 1 / -1; }
   .sg-more { display: none !important; } .btn.sg-row.focus .sg-short { display: block; }
   .card.sg-card .menu .btn.sg-row { min-height: 54px; } .sg-ic { width: 40px; height: 40px; } .sg-ic .ic { width: 26px; height: 26px; } .sg-sub { margin-bottom: 6px; font-size: 13px; } }
+/* (a short phone upright: nothing said there was a way out further down) */
+@media (max-height: 760px) and (max-width: 600px) { .card.sg-card .menu .btn:not(.sg-row):not(.sg-play) { position: sticky; bottom: 0; z-index: 2; min-height: 46px; box-shadow: 0 4px 0 #D9D0CC, 0 26px 0 10px var(--cream), 0 -12px 12px 6px var(--cream); }
+  .btn.sg-row:has(.sg-pin) { flex-wrap: wrap; } .btn.sg-row .sg-tx { flex-basis: 60%; } .btn.sg-row .sg-pin { margin-left: 58px; } }
 @media (prefers-reduced-motion: reduce) { .card.sg-card .menu .btn.sg-row { animation: none; transition: none; } }
 body.tv .card.sg-card .menu .btn.sg-row { font-size: 24px; padding: 14px 22px 14px 14px; } body.tv .sg-tx b { font-size: 24px; } body.tv .sg-tx small { font-size: 18px; }
 body.tv .sg-ic { width: 66px; height: 66px; } body.tv .sg-ic .ic { width: 44px; height: 44px; }

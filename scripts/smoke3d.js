@@ -12,6 +12,9 @@
 //
 //   SMOKE3D_QUERY="&newlulu=1"   added to every page's address (a file run with a switch on)
 //   SMOKE3D_STOP_MIN=<n>    no new file after n minutes: says what it didn't play, and what was red so far (CI)
+//   SMOKE3D_VIEW=390x844    every page at this size; with --shots it also prints what is cut off / on top of each other (lib/layoutaudit.js)
+//   SMOKE3D_HOUR=21.5       the sky held at this hour whatever the file sets (to LOOK at a visit by night; what is shut then stays shut: a red check is no news)
+//   SMOKE3D_STRIP=<dir>     a small picture every half second of play + who jumps, spins or repeats a line (lib/playstrip.js; sheets: lib/playstrip.py)
 //   SMOKE3D_FAST=0          every file on the old clock (default: the fast test clock, except `fast: false` files)
 //   SMOKE3D_PROF=1          a PROF line per file: wall, boot, game frames, draws, ms per game frame
 //   SMOKE3D_TIMES=<file>    each file's seconds + pass, as JSON (CI → scripts/durations.js)
@@ -41,6 +44,8 @@ const SHOTS = process.argv.includes("--shots");
 // hundred of them answer it with a PICTURE TOUR for whoever is building the thing (both phone shapes, the slow clock: 22 files took 9,800 s
 // instead of 2,000 and careersmayor went red on a picture). No check lives in a tour; the night run plays what everybody plays at home.
 if (process.env.SMOKE3D_TOURS === "0") process.argv = process.argv.filter(a => a !== "--shots");
+// SMOKE3D_VIEW=390x844   every page at this size (to LOOK at a file's --shots on a phone; a check that measures its own size may differ)
+const VIEW = (m => m && { width: +m[1], height: +m[2] })(/^(\d+)x(\d+)$/.exec(process.env.SMOKE3D_VIEW || ""));
 const NAN = require("./lib/nantrap.js");
 const PROF = !!process.env.SMOKE3D_PROF;
 // THE FAST TEST CLOCK (3d/js/core/testclock.js): the picture is drawn every 6th frame on a small canvas, the game runs
@@ -118,7 +123,11 @@ async function runFile(browser, base, file, run = {}) {
   const mod = require(path.join(TESTS, file));
   const name = mod.name || file.replace(/\.js$/, "");
   const FAST = fastFor(mod);
-  const page = fastPage(await browser.newPage({ viewport: mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch, deviceScaleFactor: mod.deviceScaleFactor || undefined }), FAST);
+  const page = fastPage(await browser.newPage({ viewport: VIEW || mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch, deviceScaleFactor: mod.deviceScaleFactor || undefined }), FAST);
+  if (VIEW) { const snap = page.screenshot.bind(page); page.screenshot = async (o, ...a) => { const r = await snap(o, ...a);
+    for (const w of await page.evaluate(require("./lib/layoutaudit.js")).catch(() => [])) console.log(`    👀 ${path.basename((o && o.path) || "?", ".png")}: ${w}`); return r; }; }
+  if (process.env.SMOKE3D_HOUR) await page.addInitScript(h => setInterval(() => { try { const c = window.__lulu3d && window.__lulu3d.ctx; if (c && c.atmos && c.atmos.debug && c.daytime) { c.atmos.debug.freeze(true); c.atmos.debug.time(c.daytime.clockFor(h)); } } catch (e) { /* not up yet */ } }, 400), +process.env.SMOKE3D_HOUR);
+  if (process.env.SMOKE3D_STRIP) await require("./lib/playstrip.js")(page, path.resolve(process.env.SMOKE3D_STRIP), name);      // 🎞️ the visit as a strip of small pictures
   const newPage0 = browser.newPage;
   browser.newPage = async (...a) => fastPage(await newPage0.apply(browser, a), FAST);
   const errors = [];
@@ -225,13 +234,15 @@ async function runFile(browser, base, file, run = {}) {
     async shot(label) {
       if (!SHOTS) return;
       fs.mkdirSync(path.join(ROOT, "smoke-shots"), { recursive: true });
-      await page.screenshot({ path: path.join(ROOT, "smoke-shots", `3d-${name}-${label}.png`) });
+      await page.screenshot({ path: path.join(ROOT, "smoke-shots", `3d-${name}-${label}${VIEW ? "-" + VIEW.width : ""}.png`) });
     },
     async boot(query = mod.query || "") {
       // The game follows the REAL calendar (Erev Shabbos asks for the rush at the door, holidays dress the town), so a test
       // run on a Friday afternoon / during Chanukah saw a different game. Pin an ordinary Monday unless the test says otherwise
       // (a test that wants a Friday sets ctx.shabbos.debug.date(...) / its own ?shabbosDate= / ?season=).
       if (!/[?&]shabbosDate=/.test(query)) query += "&shabbosDate=2026-11-16T15:00";
+      if (process.env.SMOKE3D_HOUR) query = query.replace(/([?&]enable=)(?!all)([^&]*)/, (a, k, v) => (v.split(",").includes("atmos") ? a : `${k}atmos,${v}`));      // (no sky, no night)
+      if (!/[?&]ilDay=/.test(query)) query += "&ilDay=1";          // (Israel's weekday too: a run on a Friday found every van resting for Shabbos)
       if (!/[?&]season(Date)?=/.test(query)) query += "&seasonDate=2026-11-16T12:00";
       // Random incoming calls are PAUSED in the game (ctx.phone.randomCalls, off by default); the tests that wait for one
       // run with them on — a test that checks the paused behaviour (nocalls, calls) says &randomCalls=0 itself.
@@ -273,7 +284,9 @@ async function runFile(browser, base, file, run = {}) {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
   // (--allow-natives-syntax: a test may ask the engine to compile a function for good before it measures it: poseperf)
-  const launch = () => chromium.launch({ args: ["--js-flags=" + ["--allow-natives-syntax", process.env.SMOKE3D_JSFLAGS].filter(Boolean).join(" "), "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
+  const launch = () => chromium.launch({ args: ["--js-flags=" + ["--allow-natives-syntax", process.env.SMOKE3D_JSFLAGS].filter(Boolean).join(" "), "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required",
+    // (features/voice: a microphone that beeps once a second, and nobody to ask; the pages' own addresses as they are, there is no multicast on a test machine)
+    "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
   let browser = await launch();
   const files = fs.readdirSync(TESTS).filter(f => f.endsWith(".js"))
     .sort((a, b) => (a !== "core.js") - (b !== "core.js") || a.localeCompare(b))

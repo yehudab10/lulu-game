@@ -138,7 +138,7 @@ css("dina", `
 #dinaLayer { position: fixed; inset: 0; pointer-events: none; font-family: var(--font); color: var(--ink); overflow: hidden; }
 #dinaLayer.off { display: none; }
 #dinaLayer .dl-hud { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  width: min(760px, calc(100% - 132px)); display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  width: min(760px, calc(100% - 108px - 2 * max(12px, env(safe-area-inset-left), env(safe-area-inset-right)))); display: flex; gap: 10px; align-items: center; justify-content: space-between;
   background: rgba(43, 27, 46, .66); color: #fff; border-radius: 18px; padding: 7px 14px; font-weight: 700; font-size: 16px;
   box-shadow: 0 4px 0 rgba(0,0,0,.18); }
 #dinaLayer .dl-hud:empty { display: none; }
@@ -178,6 +178,7 @@ css("dina", `
 #dinaLayer .dl-btn { pointer-events: auto; position: absolute; border: none; border-radius: 16px; font: 700 16px var(--font); color: #fff; cursor: pointer;
   background: #43A047; box-shadow: 0 4px 0 rgba(0,0,0,.22); padding: 9px 14px; display: flex; align-items: center; gap: 6px; }
 #dinaLayer .dl-btn .glyph { background: rgba(255,255,255,.92); color: var(--ink); }
+@media (max-aspect-ratio: 1/1) { #dinaLayer:has(.dl-skip) .dl-prompt { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 48px); } }          /* (over the bus's own "Skip") */
 body.touch #dinaLayer .dl-prompt { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 178px); }
 body.tv #dinaLayer .dl-hud { font-size: 24px; width: min(1200px, 84vw); padding: 12px 24px; top: 4vh; }
 body.tv #dinaLayer .dl-hud .t { font-size: 26px; }

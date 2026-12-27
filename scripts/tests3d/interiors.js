@@ -80,6 +80,9 @@ module.exports = {
       await t.stick(0.3, -1); await t.frames(20); await t.stick(0, 0); await t.frames(4);
       const z1 = await t.game(`__it.room().lulu.obj.position.z`);
       t.check("bar: the stick walks Lulu into the room", z1 < z0 - 1, `${z0.toFixed(2)} → ${z1.toFixed(2)}`);
+      // a ✋ that has no words right now isn't there (a dried-up leak, a seat after the speeches: they said "null")
+      const mute = await t.game(`(() => { const r = window.__interiors.room, p = r.lulu.obj.position, h = { id: "mute", x: p.x, z: p.z, r: 3, pull: 9, label: () => null, action() { } }; r.hots.push(h); const a = r.findNear(); h.label = () => "words"; const b = r.findNear(); r.hots.pop(); return [a ? a.id : null, b ? b.id : null]; })()`);
+      t.check("a ✋ without words isn't offered, with words it is", mute[0] !== "mute" && mute[1] === "mute", JSON.stringify(mute));
       // Sol: free seltzer ⭐ + 3 coins (first time only)
       let w0 = await t.L(W);
       await use("bartender", "bar: Sol");
@@ -114,6 +117,13 @@ module.exports = {
       await advance();
       await t.frames(10);
       await t.shot("bar-after");
+      // (ci/bugs-touch) with the sound asleep — a call, a phone that hasn't let the page sing yet — its clock stands still: the dance never ended
+      await t.L(`import("./js/audio.js").then(a => { const c = a.sharedAudio(); return c ? c.suspend().then(() => true) : true; })`);
+      await use("jukebox", "bar: jukebox, no sound"); await t.frames(6); await advance(2); await t.until(`window.__interiors.room && window.__interiors.room.data.dancing`, "bar: she dances with the sound asleep", 20000);
+      t.check("bar: …and it ends all the same", await t.until(`!window.__interiors.room.data.dancing`, "bar: the silent dance ends", 15000)); await advance(); await t.frames(10);
+      await use("jukebox", "bar: jukebox, a third time"); await t.frames(6); await advance(2); await t.until(`window.__interiors.room && window.__interiors.room.data.dancing`, "bar: dancing again", 20000); await t.frames(20);
+      await t.tap(1); t.check("bar: she can have ENOUGH of it", await t.until(`!window.__interiors.room.data.dancing`, "bar: enough", 1500)); await advance(); await t.frames(10);
+      await t.L(`import("./js/audio.js").then(a => { const c = a.sharedAudio(); if (c) c.resume(); return true; })`);
       await leave("bar", "playing");
       // back on the road (the same run): ci/buzz moved the courage OFF the wheel — no shield, no 2×, no chip; 💪 Nerve on foot
       await t.frames(6);
@@ -271,6 +281,12 @@ module.exports = {
       await t.page.setViewportSize({ width: 390, height: 780 });
       await t.game(`(L3.input.device = "touch", true)`);
       if (await enter("hospital")) {
+        // (just in by the door: its ✋ says nothing yet, and its button must not stand there lit; pressed, it threw her out again)
+        const use = `(() => { const b = document.getElementById("tx_intTalk"); return !!b && b.offsetParent !== null; })()`;
+        const byDoor = armed => t.game(`(() => { const r = window.__interiors.room, d = r.hots.find(h => h.id === "door"), o = r.lulu.obj.position; o.x = d.x; o.z = d.z; r.vel.set(0, 0, 0); r.outArmed = ${armed}; return true; })()`);
+        await byDoor(false); await t.frames(6); const early = await t.L(use), nearDoor = await t.game(`(window.__interiors.room.near || {}).id`);
+        await byDoor(true); await t.frames(6); const later = await t.L(use);
+        t.check("touch: no USE button for the door she just came in by, till she has stepped in", nearDoor === "door" && !early && later, `near ${nearDoor}, at once ${early}, later ${later}`);
         await t.game(`__it.at("vending")`); await t.frames(12);
         t.check("touch: the ✋ USE button shows near a hotspot", await t.L(`(() => { const b = document.getElementById("tx_intTalk"); return !!b && b.offsetParent !== null; })()`));
         t.check("touch: the driving pedals are hidden inside", await t.L(`getComputedStyle(document.querySelector("#touch .pedals")).display === "none"`));

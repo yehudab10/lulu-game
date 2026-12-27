@@ -36,7 +36,7 @@ function start({ me, by }) {
     I.warm(); let n = 0; const go = () => { if (!party() || !onFoot()) return; if (!decode((peer(by) || {}).kg)) { if (n++ < 30) setTimeout(go, 150); return; } G.help = { uid: by, name: nameOf(by) }; G.n = 0; G.gone = 0; if (!Street.join()) G.help = null; }; go();
 }
 on("boot", () => { try { ctx.group.invitable({ id: "kugel.dishes", icon: "🧽", title: "Dishes, side by side", blurb: "A friend's washing somebody out of a basement. There's a second bowl.", max: 4, canStart, start }); } catch (e) { /* no friends */ } });
-on("interior:exit", e => { if (e && e.id === CELLAR) { G.help = null; G.jam = -1; G.bill = ""; G.t = 0; } });
+on("interior:leave", e => { if (e && e.id === CELLAR) { G.help = null; G.jam = -1; G.bill = ""; G.t = 0; } });
 
 hook("hud", dt => {
     if ((G.t -= dt || 0.03) > 0) return; G.t = 0.5; if (!party()) { if (G.sent) { G.sent = ""; } G.got.clear(); return; }

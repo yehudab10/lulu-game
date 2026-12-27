@@ -12,6 +12,7 @@ import { kit } from "../abroad/kit.js";
 import { hourNow } from "../../core/daytime.js";
 import { railNow } from "../town/rail.js";
 import * as SFX from "../town/sfx.js";
+import { trainSound, trainQuiet } from "./sound.js";
 import { canvas, seeded, sky, roofs } from "../qtrain/view.js";
 import { shore } from "../coney/ride.js";
 import { CAR as C, FSAY as T, FLABEL as LB, LOOKS } from "./data.js";
@@ -140,9 +141,10 @@ function tick(rt, dt) {
     d.t += dt; const now = railNow(), r = v.at(now, _r), P = rt.lulu.obj.position, here = r.on && r.here;
     if (!d.under) light(rt);
     for (const f of d.ticks) f(dt, now % 1e5, P);
-    d.train.visible = r.on; d.train.position.z = r.z; SFX.rumble(r.on ? 0.25 + r.v * 0.6 : 0);
+    d.train.visible = r.on; d.train.position.z = r.z;
     if (here && !d.here) { SFX.chime(0.8); d.sat = false; } if (!here && d.here) SFX.chime(0.5);
     d.here = here; d.k += Math.max(-dt * 2.4, Math.min(dt * 2.4, (here ? 1 : 0) - d.k)); if (!here && Math.abs(r.z) > 0.3) d.k = 0; if (d.k !== d.kw) { d.kw = d.k; d.doors(d.k); }
+    trainSound(d.snd = d.snd || {}, { k: d.k, v: r.on ? r.v * 14 : 0, z: r.z, near: r.on ? Math.max(0, 1 - Math.max(0, Math.abs(r.z) - 14) / 90) : 0 });
     // (its own wind: her bow would like a word)
     let z = DOORS[0]; for (const q of DOORS) if (Math.abs(q - P.z) < Math.abs(z - P.z)) z = q; d.on.z = z;
     if (here && !d.leave && P.x < X0 + 0.55 && Math.abs(P.z - z) < 0.8 && (input.moveX || input.moveY)) board(rt);
@@ -155,7 +157,7 @@ defineInterior({
     model: "homesKit", models: ["npcMan", "npcWoman", "town_mw_train"], music: "../story-relax.mp3", light: "indoor", sky: "#14161B", ceil: 3.0,
     sharedLife: false, noWalkOut: true, build, tick,
     luluPost(rt) { const d = rt.data, o = rt.lulu.obj; if (d.sat) { o.position.set(d.sat.x - 0.1, 0, d.sat.z); o.rotation.y = -Math.PI / 2; rt.vel.set(0, 0, 0); } },
-    dispose() { SFX.rumble(0); SFX.rumbleStop(); ROOM.rt = null; },
+    dispose(rt) { trainQuiet(rt && rt.data.snd || {}); ROOM.rt = null; },
 });
 SHARED.subwayTrack = () => (ROOM.v ? ROOM.v.id + ROOM.v.dir : null);
 on("title", () => { ROOM.v = null; });

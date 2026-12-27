@@ -24,9 +24,10 @@ module.exports = {
         const H = ray.intersectObject(r.root.parent || r.root, true).find(h => { let q = h.object; if (q.isSprite || (q.material && (q.material.visible === false || (q.material.transparent && q.material.opacity < 0.3)))) return false; for (; q; q = q.parent) if (!q.visible) return false; return true; });
         if (H) bad.push(who + " " + n + " behind " + (H.object.name || H.object.type) + " @" + H.distance.toFixed(1) + "/" + (far + 0.42).toFixed(1)); } }
       return bad; }; return true; })`);
-    const face = async (where, when) => { for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(3); await t.L(`(() => { const r = __interiors.room; if (r.camFn) r.camFn(r, 0, true); return true; })()`); const look = () => t.L(`${W} ? window.__face() : ["no walk"]`); let b = await look();
+    const face = async (where, when) => { for (const [w, h] of [[390, 844], [844, 390]]) { await t.L(`(() => { const w = ${W}; if (w && ${when === "at the end"}) w.d = Math.min(w.d, w.len - 0.45); return true; })()`); await t.page.setViewportSize({ width: w, height: h }); await t.frames(3); await t.L(`(() => { const r = __interiors.room; if (r.camFn) r.camFn(r, 0, true); return true; })()`); const look = () => t.L(`${W} ? window.__face() : ["no walk"]`); let b = await look();
       for (let i = 0; i < 10 && b.length && b.every(x => / behind (term|bg)-?/.test(x)); i++) { await t.frames(5); b = await look(); }      // (a traveller on their way somewhere: gone in a moment)
       t.check(`👁️ ${where}, ${when}, ${w}×${h}: his whole face and hers are in the picture`, !b.length, b.join(" · ")); } };
+    // (she walks on while the window turns: both pictures from the same step, or the second one came when she was past him)
     const near = async (where) => { for (let i = 0; i < 260 && await t.L(`!!${W} && !!__interiors.room.mode && ${W}.d < ${W}.len - 0.45`); i++) { if (await t.L(`${W}.pace < 0.44`)) await t.tap(0); await t.frames(2); } await face(where, "at the end"); };
     const asked = () => t.until(`${vis}.length > 2`, "his question", 8000);
     await t.L(`Promise.all([import("./js/features/trade/walk.js"), import("./js/features/abroad/kit.js"), import("./js/features/abroad/bengurion.js")]).then(([w, k, b]) => { window.__wk = w.WALK; window.__fac = w.factor; window.__enter = k.enterRoom; window.__bg = b.BG; return true; })`);
@@ -39,7 +40,9 @@ module.exports = {
     t.check("🟩 the green lane is a walk", await desk()); await face("JFK", "at the start"); for (let i = 0; i < 3; i++) { await t.tap(0); await t.frames(5); } await t.frames(30);
     const P = await g(`(() => { const r = __interiors.room, c = r.set.camera, L = r.lulu.obj; c.updateMatrixWorld(); const v = L.position.clone(); v.y += 1.45; v.project(c); const f = Math.sin(L.rotation.y) * (c.position.x - L.position.x) + Math.cos(L.rotation.y) * (c.position.z - L.position.z); return { x: +v.x.toFixed(2), y: +v.y.toFixed(2), face: +f.toFixed(1), z: v.z < 1 }; })()`);
     t.check(`🎥 she walks toward the lens, in the picture (${JSON.stringify(P)})`, P.z && Math.abs(P.x) < 0.9 && Math.abs(P.y) < 0.9 && P.face > 1); await t.shot("customs-walk");
-    await walk(); await asked(); await face("JFK", "half way"); t.check("half way he asks; the short answer", await opt(`/Good night/`)); await t.until(`!!${W} && !!__interiors.room.mode`, "on she goes", 6000); await near("JFK"); await walk();
+    const flat = await g(`(() => { const C = __interiors.room.data.crowd, c = __interiors.room.set.camera.position; return C.agents.filter(a => a.onScreen && !a.named).map(a => [a.id, Math.hypot(a.x - c.x, a.z - c.z), !!a.whole]).filter(q => q[1] < 8).sort((p, q) => p[1] - q[1]).slice(0, 6); })()`);
+    t.check(`whoever stands right at the lens has a face and arms (${flat.length})`, flat.every(q => q[2]), JSON.stringify(flat));
+    await walk(); await asked(); await face("JFK", "half way"); t.check("half way he asks; the short answer", await opt(`/Bye now/`)); await t.until(`!!${W} && !!__interiors.room.mode`, "on she goes", 6000); await near("JFK"); await walk();
     t.check("past him: the goods are home", await t.until(`!${W} && __lulu3d.ctx.trade.debug.S.where === ""`, "past", 15000)); for (let i = 0; i < 30 && await g(`!!ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(5); }
     t.check("…the room's own camera is back", await g(`!__interiors.room.camFn && !__interiors.room.staged && !__interiors.room.luluPose`)); await t.frames(20);
     // 2 ── she stands there while he looks; then she turns back and declares
@@ -53,7 +56,7 @@ module.exports = {
     await g(`(() => { const r = __interiors.room, h = r.hots.find(x => x.id === "bgPassport0"); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return true; })()`);
     for (let i = 0; i < 700 && !await t.L(`!!${W} && !!__interiors.room.mode && /alk/.test(${word})`); i++) { await t.frames(6); if (await t.L(`(() => { const b = ${vis}.find(b => /Nothing to declare/.test(b.textContent)); if (b) b.click(); return !!b; })()`)) continue; if (await g(`!!ctx.dialogOpen`) && !await t.L(`${vis}.length`)) await t.tap(0); }
     t.check("🇮🇱 Ben Gurion's green lane is a walk too", await t.L(`!!${W}`)); await face("Ben Gurion", "at the start"); await t.tap(0); await t.frames(20); await t.shot("customs-walk-tlv");
-    await walk(); await asked(); await face("Ben Gurion", "half way"); await opt(`/Good night/`); await t.until(`!!${W} && !!__interiors.room.mode`, "on", 6000); await near("Ben Gurion"); await walk();
+    await walk(); await asked(); await face("Ben Gurion", "half way"); await opt(`/Bye now/`); await t.until(`!!${W} && !!__interiors.room.mode`, "on", 6000); await near("Ben Gurion"); await walk();
     t.check("…past the booth, stamped, with her goods in Israel", await (async () => { for (let i = 0; i < 80 && !await g(`!!__interiors.room.data.stamped`); i++) { await t.frames(5); if (await g(`!!ctx.dialogOpen`)) await t.tap(0); } return g(`!!__interiors.room.data.stamped && ${TD}.S.carry.length === 3 && __interiors.room.lulu.obj.position.x > -4.5`); })());
   },
 };

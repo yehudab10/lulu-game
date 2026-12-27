@@ -17,7 +17,7 @@ export const held = () => !!(S.case && !S.case.wait && (S.case.phase === "ask" |
 /** The first thing that happens in the room, however she got here. */
 export async function arrive(rt) {
     const d = rt.data; let C = S.case;
-    if (C && shabbos()) { if (!C.wait) { C.wait = true; save(); } rt.busy = true; try { await rt.wait(0.8); if (!rt.disposed) await say(rt, HELLO.shabbos[S.n > 1 ? 1 : 0]); } finally { rt.busy = false; } log("shabbos"); return; }
+    if (C && shabbos()) { if (!C.wait) { C.wait = true; save(); } rt.busy = true; try { await rt.wait(0.8); if (!rt.disposed) await say(rt, ctx.il.restSay(HELLO.shabbos[S.n > 1 ? 1 : 0])); } finally { rt.busy = false; } log("shabbos"); return; }
     if (!C && S.slip && !shabbos()) { C = S.case = Object.assign({ what: "eating cake and running", kind: "any", cost: TUNE.fine.cost, phase: "ask" }, S.slip.case || {}, { phase: "ask", cake: true, facts: [], word: 0 }); S.slip = null; save(); }
     if (!C || C.phase === "scrub") { await rt.wait(1.2); if (!rt.disposed && !rt.busy) rt.bubble(C ? "The crates are in the SHUK, motek. These are chairs." : S.n ? "Look who came to visit! Shoshi! Without handcuffs!" : pick(HELLO.walkIn), rt.byId.miz.p.obj, 4); return; }
     const old = C.wait; C.wait = false; save(); rt.busy = true;
@@ -33,8 +33,9 @@ export async function arrive(rt) {
 export function up(rt) { rt.luluPose = null; rt.camFn = null; rt.faceTo = null; rt.data.sitting = false; }
 /** The lens: over her shoulder at whoever she talks to, both of them above the words. */
 export function frame(rt, who) {
-    const A = who === "judge" ? { from: [2.05, 1.9, -0.75], look: [-0.25, 0.98, 2.75], tall: [1.7, 2.35, -2.5] } : { from: [0.7, 1.75, -1.75], look: [3.35, 0.82, 0.45], tall: [-0.35, 2.2, -2.9] };
-    rt.camFn = (r, dt, snap) => { const c = r.set.camera, up_ = innerWidth < innerHeight, f = up_ ? A.tall : A.from, k = snap ? 1 : 1 - Math.exp(-dt * 3.2); c.position.x += (f[0] - c.position.x) * k; c.position.y += (f[1] - c.position.y) * k; c.position.z += (f[2] - c.position.z) * k; r.camLook.x += (A.look[0] - r.camLook.x) * k; r.camLook.y += (A.look[1] - (up_ ? 0.45 : 0.1) - r.camLook.y) * k; r.camLook.z += (A.look[2] - r.camLook.z) * k; c.lookAt(r.camLook); return !r.disposed; };
+    const A = who === "judge" ? { from: [2.05, 1.9, -0.75], look: [-0.25, 0.98, 2.75], tall: [2.7, 2.35, -2.2] } : { from: [0.7, 1.75, -1.75], look: [3.35, 0.82, 0.45], tall: [-0.35, 2.2, -2.9] };
+    let cut = true;      // (a cut, not a glide: on the way it went through her head)
+    rt.camFn = (r, dt, snap) => { if (cut) { cut = false; snap = true; } const c = r.set.camera, up_ = innerWidth < innerHeight, f = up_ ? A.tall : A.from, k = snap ? 1 : 1 - Math.exp(-dt * 3.2); c.position.x += (f[0] - c.position.x) * k; c.position.y += (f[1] - c.position.y) * k; c.position.z += (f[2] - c.position.z) * k; r.camLook.x += (A.look[0] - r.camLook.x) * k; r.camLook.y += (A.look[1] - (up_ ? 0.45 : 0.1) - r.camLook.y) * k; r.camLook.z += (A.look[2] - r.camLook.z) * k; c.lookAt(r.camLook); return !r.disposed; };
 }
 async function questions(rt, C, old) {
     const n = S.n, st = stage(); let word = 0; const act = g => { const p = rt.byId.miz.p; if (p.act) p.act(g); };

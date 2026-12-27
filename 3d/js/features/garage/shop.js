@@ -15,6 +15,7 @@ import * as THREE from "three";
 import { ctx, emit, registerState, setState, css, wrapAngle } from "../../core/ctx.js";
 import { wallet, shared } from "../../core/save.js";
 import { makeSet } from "../../core/sets.js";
+import { whenBack } from "../../core/comeback.js";
 import { SKINS, Particles } from "../../car.js";
 import { models, ensureModels, findNodes } from "../../models.js";
 import { input, glyph, rumble } from "../../input.js";
@@ -40,7 +41,7 @@ const VIEWS = {
     head:  { t: [0.38, 1.78, -0.38], R: 1.0, elev: 0.18, turn: -0.75 },
     prop:  { t: [0, 1.42, 0], R: 1.5, elev: 0.2, turn: null },
 };
-const fmt = n => Math.round(n).toLocaleString();
+const fmt = n => Math.round(n).toLocaleString("en-US");
 
 const shop = {
     open: false, tab: "cars", focusKey: null, focusT: 0, armed: null, set: null, env: null,
@@ -447,6 +448,8 @@ function studioEnv(renderer) {
     return rt;
 }
 
+whenBack(r => { if (!shop.set || !shop.env) return; const old = shop.env; shop.env = studioEnv(r); shop.set.scene.environment = shop.env.texture; old.dispose(); });
+
 function buildSet() {
     if (shop.set) return;
     const set = makeSet({ light: "indoor", sky: "#141b20", fov: 38 });
@@ -741,12 +744,12 @@ export const shopDebug = shop;
 
 // ── styles ───────────────────────────────────────────────────────────────
 css("garage-shop", `
-body.gx-open .screen { background: linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(10,16,20,.35)); padding: 12px; }
+body.gx-open .screen { background: linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(10,16,20,.35)); padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 .card.gx-card { background: rgba(28,38,44,.94); color: #ECEFF1; padding: 14px 16px 12px; display: flex; flex-direction: column;
   width: min(560px, 54vw); max-height: calc(100% - 4px); overflow: hidden; border: 2px solid rgba(255,193,7,.45); }
 @media (min-aspect-ratio: 21/20) { body.gx-open .screen { justify-content: flex-end; } }
 @media (max-aspect-ratio: 21/20) {
-  body.gx-open .screen { align-items: flex-end; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(10,16,20,.35)); padding: 8px; }
+  body.gx-open .screen { align-items: flex-end; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(10,16,20,.35)); padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
   .card.gx-card { width: 100%; max-height: 61vh; border-radius: 24px; }
 }
 .gx { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; gap: 8px; }

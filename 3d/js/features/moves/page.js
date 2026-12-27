@@ -8,7 +8,7 @@ import { setControlRow } from "../../core/screens.js";
 import { S, MOVES, MOVE, starsOf, saveSoon, fmtMult, reset, hideCallout } from "./common.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = n => Math.round(n || 0).toLocaleString();
+const fmt = n => Math.round(n || 0).toLocaleString("en-US");
 const pl = (n, one, many) => `${fmt(n)} ${Math.round(n || 0) === 1 ? one : many}`;
 let sel = "drift";
 

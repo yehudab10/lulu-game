@@ -11,7 +11,7 @@
 //   phone   the insurance company: she's on the phone, the hold music drifts by, one menu, one pick
 // Then Mrs. Adler says how the day went: paid by rank inside the career cap. The game's own people only.
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { ui } from "../../core/uisfx.js";
 import BCBA from "./roles/bcba.js";
 import BT from "./roles/bt.js";
@@ -106,7 +106,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         await say("Mrs. Adler", L.chairIntro(M.who, NAME), AD);
         if (rt.disposed) return;
         walk(rt, tech, [[2.9, -2.1], [2.9, -3.0], [TECH.x, TECH.z]], 2.0, { x: 3.2, z: -2.3 }).then(() => { tech.p.obj.position.y = -0.38; tech.pose = { sit: true }; });
-        walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [KID.x, KID.z]], 2.4, { x: KID.x + 0.3, z: KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.36; kid.pose = { sit: true }; });
+        walk(rt, kid, [[2.9, -2.1], [2.9, -3.0], [KID.x, KID.z]], 2.4, { x: KID.x + 0.3, z: KID.z + 3 }).then(() => { kid.p.obj.position.y = -0.12; kid.pose = { sit: true }; });
         // she takes the second very small chair
         rt.faceTo = null;
         if (!BW.force.fast) await rt.walkTo(AT.smallChair.x - 0.4, AT.smallChair.z + 0.3, 4);
@@ -177,7 +177,7 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
         // the day
         const q = dayQ(qs);
         BW.beat = "done";
-        await stand(3.85, -4.85, { x: 4.45, z: -3.0 });
+        await stand(3.4, -4.75, { x: 4.2, z: -3.0 });          // (beside the very small chair, not in it)
         shot(rt, "debrief"); act(adler, q === "bad" ? "shrug" : "clap");
         BW.last = { case: call.id, qs: qs.slice(), q }; BW.stats.days++;
         pushResult(q);
@@ -196,3 +196,4 @@ INDOOR[ID] = async function caseDay(rt, r, o) {
 };
 
 export const bcbaDebug = { BW, dayQ };
+on("interior:leave", () => { if (!BW.on) return; BW.on = false; BW.beat = ""; clip(null); });      // (cut short: session.js)

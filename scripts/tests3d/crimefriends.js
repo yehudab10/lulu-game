@@ -142,6 +142,9 @@ async function body(t, guests) {
   await A.game(`(ctx.crime.debug.force.cop = true, ctx.crime.debug.CR.sus = {}, true)`);
   t.check("I'm her lookout (my objective line says so)", await Hp.until(`!!${LK}.W.watch && ${LK}.W.watch.uid === ${GU} && !!document.querySelector(".lookout-chip")`, "host: watching, the line on screen", 20000));
   if (!await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: knows who's keeping watch", 20000)) return;
+  // (the friend's line blinks: the watch isn't over for it, and the time at the post goes on counting)
+  { const s0 = await A.game(`${LK}.W.since.get(${HU})`); await A.game(`(ctx.party._debug.blink(), true)`); await Hp.frames(50); await g(`(ctx.party._debug.blink(), true)`); await all(p => p.frames(60)); await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: he's there again", 20000);
+    t.check("both lines blink: he goes on keeping watch, his time at the post too", await g(`!!${LK}.W.watch && ${LK}.W.watch.uid === ${GU}`) && s0 != null && await A.game(`${LK}.W.since.get(${HU})`) === s0, JSON.stringify([s0, await A.game(`${LK}.W.since.get(${HU})`)])); }
   // ── 💰 THE LOOKOUT'S CUT: out of her pay, never on top; my own daily cap ──
   await A.until(`(() => { const t0 = ${LK}.W.since.get(${HU}); return t0 != null && ctx.time - t0 > ${LK}.LOOK.postSec + 0.5; })()`, "guest: her lookout has been at his post a while", 60000);
   const day = d => `(() => { const S = ctx.crime.debug.SAVE; ctx.crime.paidToday("jaywalk"); S.paid.jaywalk = ${d}; if (S.work) S.work.jaywalk = ${d}; return true; })()`;
@@ -172,6 +175,14 @@ async function body(t, guests) {
   await all(p => p.frames(10));
   const pa5 = await coins(A), ph5 = await coins(Hp);
   t.check(`a lookout on an older copy (no answer): she gets all 10 back, he 0 (${pa4}→${pa5}, ${ph4}→${ph5})`, pa5 - pa4 === 10 && ph5 === ph4);
+  // the group is over while the cut is still held (he left at once): it's hers, right away — not gone with him
+  await A.game(day(0));
+  const pa6 = await coins(A);
+  await A.game(`(ctx.crime.debug.pay("jaywalk", 10, 12), window.__p0 = ctx.party, ctx.party = Object.create(window.__p0, { active: { value: false } }), true)`);
+  await A.frames(8);
+  const pa7 = await coins(A);
+  await A.game(`(ctx.party = window.__p0, true)`);
+  t.check(`the group ends with her cut still held: she has all 10 (${pa6}→${pa7})`, pa7 - pa6 === 10);
   await g(`(ctx.party.broadcast = window.__bc0, true)`);
   await A.game(day(0)); await g(day(0));
 
@@ -188,10 +199,12 @@ async function body(t, guests) {
 
   // ══ 4. TAKEN IN TOGETHER: she's beside me in the arrest + the ride-in; her hairdo in the cell ══
   await g(`(window.__esc = new Set(), setInterval(() => { const e = __lulu3d.ctx.law.crew.debug.escorts(); for (const k in e) for (const u of e[k]) window.__esc.add(k + ":" + u); }, 30), true)`);
+  await g(`(ctx.clothes.give("lk_blouse"), ctx.clothes.wear({ top: "lk_blouse" }), true)`);          // (something of my own on: she wore MY clothes in this scene)
   await g(`(() => { const F = ctx.foot.debug.F; ctx.foot.dropChase(); return ctx.law.arrest(["SERIAL JAYWALKING", "KEEPING LOOKOUT"], { onFoot: true, x: F.pos.x, z: F.pos.z, h: ctx.foot.facing || 0 }); })()`);
   await A.frames(10);
   await A.game(`(ctx.foot.dropChase(), ctx.law.arrest(["SERIAL JAYWALKING"], { skipCinematic: true }))`);
   if (await Hp.until(`(${CR}.debug.escorts().arrest || []).includes(${GU})`, "host: she's beside me in the arrest scene", 30000)) {
+    const look = await g(`(${CR}.debug.escortLook(${GU}) || {}).top`); t.check("…in HER clothes (the sky-blue top), not my blouse", String(look).toLowerCase() === "#4fc3f7", look);
     await Hp.frames(40);
     await Hp.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "crimefriends-arrest.png") }).catch(() => { });
   }

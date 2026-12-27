@@ -7,6 +7,7 @@
 // still happens for less (mult: the back room, the slow hours — the boss says so). Solo pay — with friends each player
 // works her own shift. Never in Dina's mode; asleep in ?test unless &enable=earn.
 import * as THREE from "three";
+import { readBoth } from "../../core/twoway.js";
 import { lensProp } from "../../core/lensfolk.js";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
@@ -142,7 +143,7 @@ const ASK = { card: { x: -3.05, y: 1.12, z: -1.75 }, x: -3.0, z: -1.2, r: 0.85 }
 on("interior:enter", e => {
     const id = e && INSIDE[e.id], rt = current();
     if (!id || !rt || !rt.def || rt.def.id !== e.id || !live() || party() || !signAt(id)) return;
-    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshBasicMaterial({ map: signTex(), side: THREE.DoubleSide }));
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26), readBoth(new THREE.MeshBasicMaterial({ map: signTex(), side: THREE.DoubleSide })));
     card.position.set(ASK.card.x, ASK.card.y + 0.13, ASK.card.z); card.rotation.x = -0.12; card.name = "ShiftCard"; rt.add(card);
     rt.hot({ id: "earn:job", x: ASK.x, z: ASK.z, r: ASK.r, enabled: () => live() && !SH.cur && !holyNow(),
         label: () => { const [a, b] = band(mult(id)); return `${SHIFTS[id].emoji} Ask about the job · ${a}–${b} 💰`; },
@@ -263,7 +264,7 @@ function chipTick(cur) {
     if (!def || !def.hud) { clearChip(); return; }
     const S = SHIFTS[cur.id], t = target(cur), p = herPos();
     const far = t && p ? Math.hypot(t.x - p.x, t.z - p.z) : null;
-    const txt = `${S.emoji} ${S.name} <span class="ok">${cur.n}/${S.n}</span> · ${fmtT(cur.t)}<small>${t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
+    const txt = `${S.emoji} ${S.name} <span class="ok">${cur.n}/${S.n}</span> ·&nbsp;${fmtT(cur.t)}<small>${t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
     if (!SH.chip) { SH.chip = document.createElement("div"); SH.chip.className = "earn-chip day-chip"; H.hudSlot("left").appendChild(SH.chip); SH.chipText = "";
         H.objective(SH.chip, { prio: H.OBJ.timed, id: "shift", icon: S.emoji, badge: ".ok", at: () => beaconAt("earn:shift") }); }
     if (txt !== SH.chipText) { SH.chipText = txt; SH.chip.innerHTML = txt; }
@@ -272,7 +273,7 @@ function clearChip() { if (SH.chip) { SH.chip.remove(); SH.chip = null; SH.chipT
 
 // walking by, a board she hasn't been called from today speaks up once (a bubble over it: in the world, no pop-up)
 function callout() {
-    if (!onFoot() || !left() || !ctx.foot.say) return;
+    if (!onFoot() || holyNow() || !left() || !ctx.foot.say) return;
     const p = ctx.foot.pos, L = ledger(); L.called = L.called || [];
     for (const [id, s] of SH.signs) {
         if (L.called.includes(id) || !left(id) || Math.hypot(s.at.x - p.x, s.at.z - p.z) > SHIFT.callout) continue;

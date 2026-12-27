@@ -221,7 +221,7 @@ function crewTab(S) {
         ["bubbe", "👵", "Bubbe", ONEGAME.story ? `${(S.postcards || []).length} / 5 postcards` : "always has kugel"],
         ["uncle", "👨", "The uncles", `${fmt(stat(S, "uncles3"))} run-ins`],
         ["heshy", "🏊", "Heshy", `${fmt(stat(S, "heshy2"))} pool finds`],
-        ["ima", "📞", "Ima", `${fmt(stat(S, "imaCalls"))} calls taken · ${fmt(stat(S, "imaDeclines"))} declined`],
+        ["ima", "📞", "Ima", `${fmt(stat(S, "imaCalls"))} ${+(fmt(stat(S, "imaCalls"))) === 1 ? "call" : "calls"} taken · ${fmt(stat(S, "imaDeclines"))} declined`],
     ];
     if ((S.dinaRunsPlayed || 0) > 0) fam.push(["dina", "🎒", "Dina", `${fmt(S.dinaRunsPlayed)} runs home${S.dinaMedals && S.dinaMedals.gold ? ` · 🥇×${S.dinaMedals.gold}` : ""}`]);
     return `<div class="mb-paper mb-avi nav" id="mbAvi">
@@ -297,6 +297,8 @@ export function saveToCode() {
     if (typeof s.totalCoins !== "number") s.totalCoins = 0;
     const three = structuredClone(save3d);
     delete three.settings;          // graphics / TV mode are per-device
+    // (the sections were for the code only: left in this device's own save, tomorrow's start would hand them back here, old text over new)
+    if (save3d.player && save3d.player.sx) { delete save3d.player.sx; saveNow(); }
     s.lulu3d = three;
     return SAVE_CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(s))));
 }

@@ -37,6 +37,10 @@ module.exports = {
     for (const id of ["il_bomba", "il_halva", "il_mud"]) { await t.L(`(() => { const b = document.querySelector(".shops-card .dp-opt[data-opt='${id}']"); b && b.click(); return !!b; })()`); await t.frames(8); await t.L(`(() => { const b = document.querySelector(".shops-card .dp-opt[data-opt='${id}']"); b && b.click(); return !!b; })()`); await t.frames(10); }
     console.log("    items:", JSON.stringify(await g(`ctx.purpose.suitcase.items()`)), "btns", JSON.stringify(await t.L(`[...document.querySelectorAll(".shops-card .btn, .shops-card button")].map(b => b.textContent.trim().slice(0, 30)).slice(0, 14)`)));
     await t.frames(10); await shots("v-shuk-bought");
+    // (the mud's big picture was a bottle of nail polish: the kit's small glyph, while its tile shows the pack itself)
+    const big = await t.L(`(() => { const c = document.querySelector(".shops-card"), h = c && c.querySelector(".sp-hero"); if (!h) return null; const id = h.dataset.hero, i = c.querySelector(".dp-opt[data-opt='" + id + "'] > i"), tile = i ? getComputedStyle(i).backgroundImage : "", bigP = getComputedStyle(h, "::before").backgroundImage;
+      return { id, len: tile.length, same: tile === bigP, w: Math.round(parseFloat(getComputedStyle(h, "::before").width)), glyph: [...h.children].some(k => k.offsetParent !== null && k.getBoundingClientRect().width > 0) }; })()`);
+    t.check("the thing she looks at is big what it is on its tile (his own packs)", !!big && big.len > 200 && big.same && big.w > 20 && !big.glyph, JSON.stringify(big));
     await t.L(`(() => { const b = [...document.querySelectorAll(".btn")].find(b => /Done/.test(b.textContent)); if (b) b.click(); return !!b; })()`); await t.frames(10);
     await g(`(ctx.phone.openPhone("messages", { pin: "purposeCase" }), true)`); await t.frames(30);
     await shots("w-phone-suitcase");

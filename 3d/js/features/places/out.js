@@ -282,7 +282,9 @@ registerState("placesArrive", {
         const sp = AR.sp;
         _a.set(sp.x + sp.nx * 15 + sp.ux * 7, 3.4, sp.z + sp.nz * 15 + sp.uz * 7);
         const f = AR.lulu ? AR.lulu.obj.position : AR.cruiser.position;
-        _b.set((f.x + sp.x) / 2, 1.7, (f.z + sp.z) / 2);
+        // (an upright phone sees only ~6 m of it: more of the look goes to the cruiser and to her — half of the car was all it showed)
+        const w = ctx.camera.aspect < 1 ? 0.8 : 0.5;
+        _b.set(sp.x + (f.x - sp.x) * w, 1.7, sp.z + (f.z - sp.z) * w);
         ctx.cam.cinematic(_a, _b, dt, 2.2, 48);
         return true;
     },

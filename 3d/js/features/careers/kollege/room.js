@@ -20,7 +20,8 @@ export const AT = {
     door: { x: -1.7, z: -5.4 }, inYaw: -0.4, inYawUp: -1.0,      // (upright the lens is narrow: she comes in turned further toward the counter + its sign)
     registrar: { x: -5.25, z: -3.9, ry: Math.PI / 2 }, counter: { x: -3.55, z: -3.9 },
     seat: { x: -1.5, z: 0.2 }, aisle: { x: -0.55, z: 0.2 },
-    rows: [2.0, 0.2, -1.6], cols: [-3.9, -2.7, -1.5, 1.5, 2.7, 3.9],
+    rows: [2.0, 0.2, -1.3],          // (the last one: room behind it for her to walk to the Learning Lab's gate, Mrs. Adler and her job)
+    cols: [-3.9, -2.7, -1.5, 1.5, 2.7, 3.9],
     // the classmates' seats (row index, column index) — Mendy in the front row by the aisle
     mates: [[0, 3], [0, 1], [0, 5], [1, 0], [1, 4], [2, 3], [2, 1]],
     prof: { x: 2.7, z: 4.95, ry: Math.PI }, lectern: { x: 3.55, z: 4.55 },
@@ -244,6 +245,7 @@ function build(rt) {
         hand((4 + 7 / 60) * Math.PI / 6, w * 0.24, w * 0.045); hand(7 * Math.PI / 30, w * 0.36, w * 0.03);
     }, { px: 256 });
     clock.mesh.material.transparent = true;
+    clock.mesh.name = "KollegeClock";      // (features/alive hangs no second one beside it, with another time)
     clock.mesh.position.set(-W / 2 + 0.03, 2.75, -1.85); clock.mesh.rotation.y = Math.PI / 2; rt.add(clock.mesh);
     // the course catalogue, pinned to a cork board on the Registrar's wall ("The catalogue's on the wall"), between her clock
     // and the first window (ci/polish4: on the right wall by the Learning Lab its lines ran through the heads of the parent
@@ -402,9 +404,11 @@ function build(rt) {
         grp = "labfence";
         for (let x = 1.25; x <= 5.2; x += 0.33) { if (x > 2.3 && x < 3.5) continue; box(["#F28482", "#F6BD60", "#84A59D", "#8ECAE6"][Math.round(x * 3) % 4], x - 0.05, x + 0.05, 0, 0.5, -2.5, -2.44); }
         box("#FFFDF5", 1.2, 2.3, 0.3, 0.36, -2.5, -2.46); box("#FFFDF5", 3.5, 5.25, 0.3, 0.36, -2.5, -2.46);
-        for (let z = -5.3; z <= -2.6; z += 0.33) box(["#F28482", "#F6BD60", "#84A59D", "#8ECAE6"][Math.round(-z * 3) % 4], 1.22, 1.28, 0, 0.5, z - 0.05, z + 0.05);
-        box("#FFFDF5", 1.22, 1.26, 0.3, 0.36, -5.35, -2.5);
-        col("labfenceA", 1.15, 2.3, -2.56, -2.38); col("labfenceB", 3.5, 5.3, -2.56, -2.38); col("labfenceC", 1.15, 1.33, -5.5, -2.45);
+        // (…and the way in from the AISLE: the front gap has the last row of desks right in front of it, 42 cm — nobody fits
+        //  through there, so she could never walk up to Mrs. Adler; the side fence stops at the trampoline)
+        for (let z = -5.3; z <= -2.6; z += 0.33) if (z < -3.95 || z > -2.7) box(["#F28482", "#F6BD60", "#84A59D", "#8ECAE6"][Math.round(-z * 3) % 4], 1.22, 1.28, 0, 0.5, z - 0.05, z + 0.05);
+        box("#FFFDF5", 1.22, 1.26, 0.3, 0.36, -5.35, -3.98); box("#FFFDF5", 1.22, 1.26, 0.3, 0.36, -2.7, -2.5);
+        col("labfenceA", 1.15, 2.3, -2.56, -2.38); col("labfenceB", 3.5, 5.3, -2.56, -2.38); col("labfenceC", 1.15, 1.33, -5.5, -3.93); col("labfenceD", 1.15, 1.33, -2.72, -2.45);
         // the toy shelf along the door wall: cubbies with bins
         grp = "labshelf";
         const sx = AT.shelf.x;

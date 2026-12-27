@@ -133,7 +133,7 @@ html, body {
 #tripLabel.route { padding-bottom: 7px; }
 /* a place's own title card (JFK, a rest area, a town's welcome): the title + a small line under it */
 #tripLabel .xs-main b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-#tripLabel .xs-main small { font-size: .64em; font-weight: 700; opacity: .92; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#tripLabel .xs-main small { font-size: .64em; font-weight: 700; opacity: .92; letter-spacing: .03em; overflow: hidden; max-width: 100%; white-space: normal; text-wrap: balance; text-align: center; line-height: 1.2; }      /* (two lines if it must: sideways the welcome signs lost the end of their joke) */
 #tripLabel.place .xs-g svg, #tripLabel.rest .xs-g.plane svg { width: 1.5em; height: 1.5em; }
 /* the street-name blade: a slim green blade with a thin white border, the town tiny under the street */
 #tripLabel.xsign.blade { --sg: #12683f; flex-direction: column; padding: 3px 13px 2px; border-radius: 3px; border-width: 1.5px; box-shadow: 0 0 0 1.5px var(--sg), 0 2px 6px rgba(0,0,0,.3); }
@@ -150,8 +150,10 @@ html, body {
         linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 50%, rgba(0,0,0,.14)), var(--sg);
     transition: opacity .7s ease, transform .7s ease; }
 #tripLabel.room .xs-body { gap: 9px; }
-#tripLabel.room .xs-name { letter-spacing: .03em; }
-#tripLabel.room .xs-sub { font-size: .6em; color: #e8c977; opacity: 1; letter-spacing: .05em; margin-top: 1px; }
+#tripLabel.room .xs-name { letter-spacing: .03em; white-space: normal; text-align: center; }      /* (a long name takes two lines: "Beis Medrash Gadol Ha…" lost its joke) */
+#tripLabel.route .xs-name { white-space: normal; text-wrap: balance; text-align: center; }      /* (a small phone sideways cut "GOOD SHABBOS!" and "to the flag" off) */
+#tripLabel.room .xs-sub { white-space: normal; text-align: center; font-size: .6em; color: #e8c977; opacity: 1; letter-spacing: .05em; margin-top: 1px; }
+@media (max-aspect-ratio: 1/1) { #tripLabel.room .xs-name { white-space: normal; text-wrap: balance; line-height: 1.12; } #tripLabel.room .xs-sub, #tripLabel .xs-main small { white-space: normal; text-wrap: balance; line-height: 1.25; } }      /* (upright a long line lost its end: "a TV nobody should …", "everything costs mor…") */
 #tripLabel.room .xs-g svg { width: 1.4em; height: 1.4em; --ic-line: #f0d896; }      /* (a brass outline: the icon set's ink line vanishes on the plaque) */
 #tripLabel.room.swap { animation: xsHang .75s cubic-bezier(.3,1.3,.4,1); }
 @keyframes xsHang { 0% { transform: perspective(320px) rotateX(-95deg); opacity: 0; } 55% { transform: perspective(320px) rotateX(10deg); opacity: 1; }
@@ -166,7 +168,7 @@ body.hud-clean #tripLabel.xsign { font-size: 14px; }
     position: absolute;
     top: max(12px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));
-    pointer-events: auto;
+    pointer-events: auto; display: flex; gap: 8px; align-items: flex-start;          /* (📻 beside 📱: in a line of text it hung 8 px lower and touched it) */
 }
 .round-btn {
     width: 48px; height: 48px; border-radius: 50%; border: none;
@@ -264,6 +266,9 @@ body.touch .toast { font-size: 16px; padding: 2px 10px 2px 20px; } body.touch .t
 /* a place's title card on a phone held sideways (hud.js sideDock): top-left under the hearts, clear of the road ahead */
 #banner.compact.side { position: absolute; left: max(12px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 58px);
     max-width: min(320px, 38vw); text-align: left; }
+/* (at the wheel the speedometer stands in the middle there: the card ends before it, two short lines instead of one long one over the MPH) */
+body.touch:not(.onfoot) #banner.compact.side { max-width: calc(50vw - 96px); }
+body.touch:not(.onfoot) #banner.compact.side small { white-space: normal; }
 @keyframes toastR { 0% { opacity: 0; transform: translateX(40px); } 10% { opacity: 1; transform: translateX(-4px); }
     18% { transform: none; } 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-12px); } }
 
@@ -286,7 +291,8 @@ body.touch .toast { font-size: 16px; padding: 2px 10px 2px 20px; } body.touch .t
     position: absolute; left: 0; bottom: 0; width: 45%; height: 60%;
     pointer-events: auto; display: flex; align-items: flex-end; padding: 0 0 max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
 }
-#stickZone span { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom));
+body.finger-play #stickZone { visibility: hidden; }      /* (input.js › fingerPlay) */
+#stickZone span { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: calc(max(24px, env(safe-area-inset-bottom)) - 16px);
     width: 150px; text-align: center; color: #fff; font-weight: 700; font-size: 12px; letter-spacing: 0.2em;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
 #stickBase {
@@ -328,7 +334,7 @@ body.onfoot #footPad { display: flex; }
 
 /* ── screens ─────────────────────────────────────────────── */
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-    body.title-mode .screen { justify-content: flex-start; padding-left: max(5vw, 24px); background: linear-gradient(90deg, rgba(43, 27, 46, 0.35), rgba(43, 27, 46, 0) 60%); }
+    body.title-mode .screen { justify-content: flex-start; padding-left: max(5vw, 24px, env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(43, 27, 46, 0.35), rgba(43, 27, 46, 0) 60%); }
     body.title-mode .card { width: min(500px, 46vw); }
 }
 .screen {
@@ -508,8 +514,9 @@ body.touch .hud-slot.center { top: calc(max(12px, env(safe-area-inset-top)) + 10
 .settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 8px; }
 .btn.setting { width: 100%; justify-content: space-between; font-size: 16px; padding: 9px 14px; text-align: left; line-height: 1.2; }
 /* (a long value — a 16-letter username — ends in "…" instead of pushing every row past the card's edge; ci/sweep-phone) */
+.btn.setting > span > small { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; margin-top: 2px; }
 .btn.setting b { flex: 0 1 auto; min-width: 0; max-width: min(62%, 11em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #FCE4EC; color: var(--pink-dark); border-radius: 999px; padding: 2px 10px; font-size: 14px; }
-.settings .set-h { grid-column: 1 / -1; text-align: left; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .55; margin: 6px 2px -4px; }
+.settings .set-h { grid-column: 1 / -1; text-align: left; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .55; margin: 6px 2px 0; }
 .settings .set-h:first-child { margin-top: 0; }
 @media (max-width: 600px) { .settings { grid-template-columns: minmax(0, 1fr); } }
 .controls.ctl3 { grid-template-columns: 1.4fr 1fr 1fr; }
@@ -535,7 +542,7 @@ body.tv #banner { font-size: 34px; padding: 22px 36px; } body.tv #banner small {
 body.tv #banner.compact { font-size: 26px; padding: 10px 26px; } body.tv #banner.compact small { font-size: 18px; }
 body.tv #padHint, body.tv .prompt { font-size: 22px; padding: 10px 24px; }
 body.tv .glyph { min-width: 32px; height: 32px; font-size: 18px; }
-body.tv .screen { padding: 5vh 5vw; }
+body.tv .screen { padding: 5vh max(5vw, env(safe-area-inset-right)) 5vh max(5vw, env(safe-area-inset-left)); }
 body.tv .card { width: min(900px, 100%); padding: 32px 40px; border-radius: 34px; }
 body.tv .card.wide { width: min(1300px, 100%); }
 body.tv .card h2 { font-size: 44px; } body.tv .card p { font-size: 24px; } body.tv .card .quote { font-size: 28px; }
@@ -636,7 +643,7 @@ body.tv .hud-chip { font-size: 22px; padding: 8px 18px; }
 .pm-exit .btn { flex: 1; }
 
 /* settings + controls: centred and wide, even over the title's left-hand layout */
-body.title-mode .screen:has(> .card.wide) { justify-content: center; padding-left: 16px; }
+body.title-mode .screen:has(> .card.wide) { justify-content: center; padding-left: max(16px, env(safe-area-inset-left)); }
 body.title-mode .card.wide { width: min(820px, 100%); }
 .card.settings-card { width: min(760px, 100%); }
 /* A laptop / 720p screen: the settings list has grown (online, names, pointers, ping, move to another device…) — three
@@ -684,10 +691,12 @@ body.tv .card.pause-card { width: min(680px, 100%); }
 body.tv .btn.sm { font-size: 24px; min-height: 70px; }
 body.tv .btn.ghost { font-size: 24px; }
 body.tv .settings .set-h { font-size: 17px; }
+/* (TV mode on a phone held upright: the big letters broke "Graphics" into "Grap / hics" beside its value) */
+@media (max-width: 560px) { body.tv .settings .btn { font-size: 15px; padding: 10px 12px; min-height: 48px; gap: 6px; } body.tv .settings .btn b { font-size: 12.5px; } }
 @media (min-aspect-ratio: 5/4) { body.tv.title-mode .card.title-card { width: min(780px, 46vw); } }
 /* a console / TV browser at 720p: the same 10-foot layout, one notch smaller so the home screen still fits */
 @media (max-height: 820px) {
-    body.tv .screen { padding: 3vh 4vw; }
+    body.tv .screen { padding: 3vh max(4vw, env(safe-area-inset-right)) 3vh max(4vw, env(safe-area-inset-left)); }
     body.tv .card.title-card { padding: 16px 22px 18px; }
     body.tv .home { gap: 10px; }
     body.tv .home-bar > *:not(.hb-sp) { font-size: 18px; padding: 4px 12px; }
@@ -758,11 +767,14 @@ body.dev-touch .btn .glyph, body.dev-touch .tsub-g { display: none; }
 @media (min-aspect-ratio: 1/1) {
     body.touch .hud-slot.right { flex-direction: row-reverse; flex-wrap: wrap; align-items: flex-start; max-width: 46vw; top: calc(max(12px, env(safe-area-inset-top)) + 58px); }
     body.touch #toasts { top: 30%; right: calc(max(16px, env(safe-area-inset-right)) + 172px); max-width: 34vw; }
+    /* (on foot there are no pedals to keep clear of up there: at the edge, off her own speech bubble. "−14 medical bill" had its number behind it) */
+    body.touch.onfoot #toasts { right: max(16px, env(safe-area-inset-right)); max-width: max(150px, min(34vw, calc(50vw - 160px))); }
 }
 /* portrait: one row of pills, the trip bar under it, feature chips below that,
    extra touch buttons (🚀 fire…) on the left above NITRO, clear of the speedo */
 @media (max-aspect-ratio: 1/1) {
     body.touch .hud-tl { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; max-width: calc(100% - 96px); }
+    body.touch.lp-incar .hud-tl { max-width: calc(100% - 148px); }      /* (in the car the radio stands beside the phone: a rich wallet with four things working on her ran under it) */
     body.touch .hud-tl .pill { padding: 5px 11px; font-size: 16px; }
     body.touch .hud-top { top: calc(max(12px, env(safe-area-inset-top)) + 62px); width: calc(100% - 32px); }
     body.touch .hud-slot.left, body.touch .hud-slot.right, body.touch .hud-slot.center { top: calc(max(12px, env(safe-area-inset-top)) + 122px); }
@@ -904,6 +916,7 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
 #objLine .law-wanted .mtr { width: 64px; flex: none; }
 #objLine .law-wanted .mtr .lbl { font-size: 9px; letter-spacing: 0.04em; white-space: nowrap; text-align: left; }
 #objLine .law-wanted .hint, #objLine .law-wanted .crew { display: none; }
+#objLine .law-wanted:not(:has(.tag, .stars, .mtr)) .crew { display: block; font-size: 12px; padding: 3px 9px; }      /* (partners and no stars yet: the tag is all there is; hidden, it left an empty pill) */
 #objLine .hs-job { flex-wrap: nowrap; justify-content: center; gap: 4px; }
 #objLine .hs-obj { flex: 0 1 auto; font-size: 13px; padding: 3px 9px; gap: 5px; }
 #objLine .hs-dist { font-size: 11px; padding: 2px 7px 2px 4px; }
@@ -913,6 +926,7 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
 #objLine .heist-chip b { font-size: 12px; padding: 4px 10px; }
 #objLine .heist-chip small { font-size: 10px; padding: 2px 8px; }
 #objLine .heist-chip .heist-meter { width: 40px; flex: none; }
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) { #objLine .heist-chip:not(.crime-news) { flex-direction: column; gap: 3px; } #objLine .heist-chip:not(.crime-news) small { font-size: 12px; } #objLine .heist-chip:not(.crime-news) .heist-meter { width: 90px; } }      /* (upright: under each other, not three things squeezed under the phone button) */
 #objLine .day-chip { display: flex; align-items: center; gap: 6px; padding: 5px 11px; font-size: 13px; }
 #objLine .day-chip small { display: inline; font-size: 13.5px; }      /* (ci/artpass: short words now — readable, ≥ 11 px on a phone after the HUD zoom) */
 #objLine .re-badge { font-size: 13px; padding: 4px 12px; }
@@ -935,11 +949,21 @@ body.tv .day-chip { font-size: 20px; max-width: 440px; } body.tv .day-chip small
     body.touch #stickZone { padding-left: max(14px, env(safe-area-inset-left)); }
     body.touch #stickZone span { left: max(14px, env(safe-area-inset-left)); width: 128px; }
 }
+/* …and at 320 px (a small iPhone, or any iPhone on "Display Zoom: Larger") the pedals and ROLL step aside too: REVERSE lay on a third of the stick */
+@media (max-aspect-ratio: 1/1) and (max-width: 350px) {
+    body.touch .pedals { right: 10px; gap: 8px; }
+    body.touch .tbtn.pedal { width: 80px; padding: 0 4px; } body.touch .tbtn.brake { width: 72px; } body.touch .tbtn.brake.rev { font-size: 11.5px; letter-spacing: 0; }
+    body.touch #footPad { right: 10px; gap: 8px; } body.touch #tJump { width: 86px; height: 86px; } body.touch #tRoll { width: 58px; height: 58px; }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 380px) { .tsub-tab .ie { display: none; } } @media (max-aspect-ratio: 1/1) and (max-width: 440px) { body:not(.dev-touch) .tsub-tab .ie { display: none; } }          /* ("Scrapbo…" up to 375 px: many a phone is 360) */
+/* a mirror (the closet, the jewels): nothing of the HUD on her face */
+body.decor-picking #tripLabel, body.mirror-up #hud .hud-tl, body.mirror-up #objLine, body.mirror-up #slot-left, body.mirror-up #tripLabel { visibility: hidden; }
 /* a controller / keyboard on a phone held upright (no touch layout): the touch-portrait arrangement — the pills in a
    row (two once the score is long), the trip bar full width under them, the chips under that, a compact speedo. The
    desktop column of pills ran into the trip label, and the bottom prompt + hint sat on the big speedo. */
 @media (max-aspect-ratio: 1/1) and (max-width: 600px) {
     body:not(.touch) .hud-tl { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; max-width: calc(100% - 96px); }
+    body.lp-incar:not(.touch) .hud-tl { max-width: calc(100% - 148px); }
     body:not(.touch) .hud-tl .pill { padding: 5px 11px; font-size: 16px; }
     body:not(.touch) .hud-top { top: calc(max(12px, env(safe-area-inset-top)) + 100px); width: calc(100% - 32px); }
     body:not(.touch) .hud-slot.left, body:not(.touch) .hud-slot.right, body:not(.touch) .hud-slot.center { top: calc(max(12px, env(safe-area-inset-top)) + 162px); }
@@ -1093,6 +1117,7 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 #screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 15px; }
 #screenCard.home-card .tile.grp .t-s { display: none; }
 #screenCard.home-card .home-notes { align-items: flex-start; animation: tFade .4s .5s both ease-out; }
+#screenCard.home-card .home-notes > p { background: rgba(255, 250, 244, .94); border-radius: 14px; padding: 4px 12px; opacity: 1 !important; }          /* (its words stand on the street: "Open warrants" was dark red on a dark road) */
 #screenCard.home-card .home-notes > * { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); }
 @keyframes tLogo { 0% { opacity: 0; transform: translateY(-18px) scale(.7) rotate(-6deg); } 60% { opacity: 1; transform: translateY(2px) scale(1.06) rotate(1deg); }
     100% { opacity: 1; transform: none; } }
@@ -1100,8 +1125,12 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 @keyframes tFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 /* short landscape (a phone on its side): a compact column, everything on one screen */
+/* a small phone held sideways (540 to 820 px) and an almost square screen (a foldable, open) too: the menu on the left. In the middle it left the house no room, and the lens backed into the neighbours' wall */
+@media (min-aspect-ratio: 5/4) and (min-width: 540px) and (max-width: 819.9px), (min-aspect-ratio: 1/1) and (max-aspect-ratio: 5/4) and (min-width: 540px) {
+    body.title-mode .screen:has(> #screenCard.home-card) { justify-content: flex-start; padding-left: max(3.5vw, 16px, env(safe-area-inset-left)); }
+}
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-    body.title-mode #screenCard.home-card { width: min(380px, 46vw); }
+    body.title-mode #screenCard.home-card { width: clamp(352px, 46vw, 380px); }          /* (narrower, the book lay on the word "Scrapbook": a small iPhone held sideways) */
     #screenCard.home-card .home { display: flex; gap: 8px; }
     #screenCard.home-card .logo .l1 { font-size: clamp(40px, 12vh, 58px); }
     #screenCard.home-card .logo .l2 { font-size: clamp(16px, 5vh, 24px); padding: 3px 12px 5px; }
@@ -1120,12 +1149,17 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
     body.title-mode .screen:has(> #screenCard.home-card) { align-items: flex-end; justify-content: center;
         background: linear-gradient(0deg, rgba(24, 12, 34, .5), rgba(24, 12, 34, 0) 42%), linear-gradient(180deg, rgba(24, 12, 34, .30), rgba(24, 12, 34, 0) 26%); }
     body.title-mode #screenCard.home-card { width: min(440px, 100%); }
-    #screenCard.home-card .logo { position: fixed; left: 50%; top: max(58px, calc(env(safe-area-inset-top) + 46px)); align-items: center; transform-origin: 50% 50%;
+    #screenCard.home-card .logo { position: fixed; left: 50%; top: max(58px, calc(env(safe-area-inset-top) + 46px), calc(var(--bar-b, 0px) + 10px)); align-items: center; transform-origin: 50% 50%;
         translate: -50% 0; }
     #screenCard.home-card .logo .l1 { font-size: clamp(56px, 17vw, 96px); }
     #screenCard.home-card .logo .l2 { margin-left: 0; font-size: clamp(22px, 6.4vw, 38px); }
     #screenCard.home-card .logo .l3 { margin: -10px -10px 0 0; align-self: flex-end; }
     #screenCard.home-card .home-bar { left: max(12px, env(safe-area-inset-left)); max-width: none; justify-content: center; flex-direction: row; flex-wrap: wrap; }
+    /* (three chips — a controller too — and six digits: smaller, so they fit in one row. A streak and a holiday besides: they wrap, the logo stands under the
+       last row, core/screens.js › --bar-b. In one row at any price her coins were off the screen) */
+    #screenCard.home-card .home-bar:has(> .pad-status.on) { gap: 5px; }
+    #screenCard.home-card .home-bar:has(> .pad-status.on) > *:not(.hb-sp) { font-size: 12px; padding: 4px 9px; white-space: nowrap; }
+    #screenCard.home-card .home-bar:has(> .pad-status.on) > .coins { font-size: 14px; padding: 4px 10px 4px 6px; }
     #screenCard.home-card .home-foot { position: static; max-width: none; }
     #screenCard.home-card .home-foot .pad-status { text-align: center; }
     #screenCard.home-card .home-notes { align-items: center; }
@@ -1134,6 +1168,12 @@ body.tv #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 22px; paddi
 body.tv #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 22px; }
 body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 84px; }
 body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 34px; }
+/* (TV mode on a phone — it is one tap in the settings: the tiles' pictures lay on their words, the tabs read "Gar…") */
+@media (max-height: 540px), (max-width: 600px) {
+    body.tv.title-mode #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 14px; } body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 20px; }
+    body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 52px; } body.tv .tsub-tab { font-size: 14px; padding: 6px 4px; } body.tv .tsub-tab .ie { display: none; }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) { body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { display: none; } }
 body.tv #screenCard.home-card .tile.hero { min-height: 116px; } body.tv #screenCard.home-card .tile.hero .t-l { font-size: 46px; }
 @media (min-aspect-ratio: 5/4) { body.tv.title-mode #screenCard.home-card { width: min(640px, 40vw); } }
 @media (prefers-reduced-motion: reduce) {
@@ -1167,10 +1207,10 @@ body.dialog-calm #touch *, body:has(#screen:not(.hidden)) #touch * { pointer-eve
 #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br, .hud-slot, #objLine) { transition: opacity .18s cubic-bezier(.2, .8, .2, 1); }
 body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .controls-card)) #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br, .hud-slot, #objLine) { opacity: 0; transition-duration: .12s; }
 
-/* toasts never ellipsize their reward (ci/icons): the words may wrap to two lines, the amount ("+25 💰") stays whole */
+/* toasts never ellipsize their reward (ci/icons): the words may wrap, the amount ("+25 💰") stays whole.
+   Up to six lines for everybody: at two, a sentence stopped in the middle on an upright phone ("It's on your phone. Don't lose t…") */
 #toasts .toast { white-space: normal; text-overflow: clip; display: flex; align-items: center; gap: 0; line-height: 1.18; border-radius: 18px; text-align: right; }
-#toasts .toast .tx { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-#toasts .toast.tall .tx { -webkit-line-clamp: 4; }
+#toasts .toast .tx { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; }
 #toasts .toast .amt { flex: none; white-space: nowrap; margin-left: .3em; }
 #toasts .toast .ct { flex: none; }
 /* (ci/artpass: upright, 46vw was ~180 px — "Chaverim pulling up behind / you…" broke onto two ragged right-aligned lines:

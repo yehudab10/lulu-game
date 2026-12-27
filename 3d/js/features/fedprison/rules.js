@@ -112,7 +112,7 @@ export function simulate({ terms = 2000, seed = 7 } = {}) {
 
 // ── 🤫 slice 4: the schemes (pure) ──
 /** How thick Sal's books are now: her washes, one less every SCHEMES.sal.rest real days she leaves them alone (`at`: the last). */
-export const salUses = (uses, at, now = Date.now()) => Math.max(0, (uses || 0) - (at ? Math.max(0, now - at) / 86400000 / SCHEMES.sal.rest : 0));
+export const salUses = (uses, at, now = Date.now()) => Math.max(0, (uses || 0) - (at ? Math.abs(now - at) / 86400000 / SCHEMES.sal.rest : 0));
 /** Sal's audit risk at her `uses`-th wash. */
 export const salRisk = uses => Math.min(SCHEMES.sal.riskMax, SCHEMES.sal.risk + SCHEMES.sal.riskGrow * Math.max(0, +uses || 0));
 /** One wash through Sal's books: r (0–1) → { ok, back, frozen }. */

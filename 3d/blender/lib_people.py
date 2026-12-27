@@ -102,6 +102,10 @@ def build_person(name, spec=None):
         #  waist ≈ 0.19 × 0.16, hem ≈ 0.26 × 0.24 at k = wf = 1)
         skirt = bm_cyl(0.30 * k * wf * 0.87, top_r * 1.03, waist - hem_z + 0.06 * k, 16)
         bmesh.ops.scale(skirt, vec=(1.0, 0.89, 1.0), verts=skirt.verts)
+        if bottom == "dress":
+            # (a ring at the knee, halfway down the leg: seated, the cloth bends there — core/lap.js. A skirt of its own gets it at load,
+            #  models.js > kneeOf, but not one that is a piece with the top)
+            bmesh.ops.bisect_plane(skirt, geom=skirt.verts[:] + skirt.edges[:] + skirt.faces[:], plane_co=(0, 0, hip / 2 - (waist + hem_z) / 2), plane_no=(0, 0, 1))
         body.append(Part(coll, "skirt", skirt, sk, loc=(0, 0, (waist + hem_z) / 2)))
     else:
         body.append(Part(coll, "hips", bm_sphere(0.18 * k * wf, 0.14 * k * wf, 0.12 * k), BOT, loc=(0, 0, hip + 0.06 * k)))

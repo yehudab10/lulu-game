@@ -3,6 +3,7 @@
 // train, on the subway, just like in real life."
 //
 // THE SWITCH: ON. `?subway=0` = the rides as they were before (on a page); a test page (?test) follows `&enable=…subway…`.
+import { restWord } from "../seasons/restword.js";
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]subway=([^&]*)/) || [])[1];
 export const SWITCH = { on: true };
@@ -94,7 +95,7 @@ export const FSAY = {
     broke: ["*sigh* Go, go. Pay me when you're rich.", "No coins? Again with the no coins. The gate's open. Go."],
     owes: "Look who's rich! You remember a certain somebody who opened a gate for you?",
     paidBack: "Every coin! I'm framing one of them.",
-    holy: ["Good Shabbos! It's open, walk in, walk in.", "Nobody pays today. Go in good health."],
+    get holy() { return restWord(["Good Shabbos! It's open, walk in, walk in.", "Nobody pays today. Go in good health."]); },
     shout: ["HEY! That's TWO COINS, young lady!", "I SAW that! I see everything! I have a window!", "Two coins! It's TWO COINS! Oy, she's gone."],
     again: ["You again. I know your shoes by now.", "Oh, it's the jumper. How's the knee?"],
     okay: "Okay, okay. Here's your two coins.", thanks: "Was that so hard?",

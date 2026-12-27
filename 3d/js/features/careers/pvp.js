@@ -140,7 +140,7 @@ function publish(force = false) {
         const v = X.m || X.k || X.a || X.r || X.p ? { m: X.m || undefined, k: X.k || undefined, a: X.a || undefined, r: X.r || undefined, p: X.p || undefined } : null;
         const key = JSON.stringify(v);
         if (key !== PV.sent || force) { PV.sent = key; try { ctx.party.setX("pl", v); } catch (e) { /* */ } }
-    }
+    } else PV.sent = null;          // (the next group hears it anew)
     if (mpOn() && ctx.mp && ctx.mp.event) {
         const t = now();
         const mk = m + "|" + X.k;

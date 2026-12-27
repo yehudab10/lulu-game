@@ -56,7 +56,8 @@ import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } f
 import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
 import "./shoppers.js";                  // (🛍️ customers walk in and out of the open shops through their doors)
 import { coinPose } from "../../core/coin.js";
-const _cpose = {}, _here = {}, _hsc = {};
+import { standing } from "./standing.js";
+const _cpose = {}, _here = {}, _hsc = {}, _yard = {}, _edge = {};
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
 /** The models a town needs: Lakewood's set, or the town's own list (def.models). */
@@ -315,6 +316,7 @@ function advanceBuilds(ms = BUILD_MS, target = null) {
 }
 function finishBuild(en, T) {
     en.T = T; en.ready = true; en.gen = null;
+    try { setupNearCars(T); } catch (e) { console.error("[town] near cars", e); }          // (here, on the way up to it: it took 30 ms in the frame she drove in)
     T.root.updateMatrixWorld(true);
     ctx.scene.add(T.root);
     ctx.scene.add(T.coinMesh);
@@ -444,7 +446,10 @@ function enterTown(e = null, opts = {}) {
     setPlan(def, en ? en.at : null);
     S.def = S.lastDef = def;
     S.att = en; S.at = en ? en.at : null;
-    S.exitS = en ? en.exitS : e ? e.s : (opts.exitS != null ? opts.exitS : car.s);
+    // (straight out of another town, by helicopter or the Q: the car's metre is still that town's street's, 500 km off — the map had her anywhere on the loop, a friend she joined was moved 33 laps, and
+    //  set down on the highway from there she stood at km 641. She is where she left the road; not known: her last real exit)
+    S.exitS = en ? en.exitS : e ? e.s : opts.exitS != null ? opts.exitS : car.s < 400000 ? car.s : S.roadS != null ? S.roadS : S.exitS < 400000 ? S.exitS : 0;
+    S.roadS = null;
     // (a stand-alone town built ahead in slices — prebuildFar: Manhattan, built while she drives up to its tunnel)
     const far = !en && S.far && S.far.def === def && S.far.ready ? S.far : null;
     if (far) S.far = null;
@@ -603,6 +608,7 @@ function leaveTown(why = "highway", opts = {}) {
     S.timers.length = 0;
     S.footYaw = null;
     const F = ctx.foot && ctx.foot.active && ctx.foot.debug && ctx.foot.debug.F && ctx.foot.debug.F.pos ? ctx.foot.debug.F : null;
+    S.roadS = why === "warp" ? S.exitS : null;
     if (why === "warp") {
         // (a warp out: the caller puts her down somewhere else right away — nothing to place here)
     } else if (!drove && F && att && why !== "reset") {
@@ -733,6 +739,7 @@ function tick(dt) {
     lodDrivers(ctx.camera.position);
     tickParked(dt);
     tickNearCars(T);
+    S.ticked = true;
     if ((S.cullN = (S.cullN || 0) + 1) % 3 === 1) cullClusters(T);
     S.tendT -= dt;
     if (S.tendT <= 0 && !partyTowns()) {
@@ -905,10 +912,23 @@ on("title", () => { if (S.active) leaveTown("reset"); dropAllBuilt(true); S.tran
 // (on the title — or any scene where nothing drives — a standing town is still culled for the camera: the title shot looks
 //  down E 34th St at Lulu's house in Midwood)
 // (no hook runs on the title, so the town keeps a light idle loop of its own — it does nothing while she drives / walks)
+/** A scene in the town where nothing drives or walks (the cruiser pulling up at the precinct) runs no actors, so tick() above
+ *  doesn't either: what the town draws was still judged from where the scene BEFORE it stood (the precinct's sign hung in the air
+ *  over an empty lawn). Judged for the scene's own lens here, whenever that has moved. */
+const _cc = new THREE.Vector3(Infinity, 0, 0);
+function cullScene() {
+    if (S.ticked) { S.ticked = false; _cc.x = Infinity; return; }
+    const st = ctx.states[ctx.state], c = ctx.camera.position;
+    if (!S.T || !st || !st.world || c.distanceToSquared(_cc) < 1) return;
+    _cc.copy(c);
+    cullClusters(S.T);
+}
 function idle() {
     requestAnimationFrame(idle);
     try {
-        if (S.active || ctx.state === "playing" || ctx.state === "footRun" || !ctx.world || !ctx.camera) return;
+        if (!ctx.world || !ctx.camera) return;
+        if (S.active) { cullScene(); return; }
+        if (ctx.state === "playing" || ctx.state === "footRun") return;
         // HOME is built from boot, in slices, while the title is up (its models load first) — the game opens on Lulu's street
         if (ctx.state === "title" && ctx.enabled("town") && !(ctx.party && ctx.party.active)) { const h = home(); if (h) ctx.town.prebuild(h.town, h.exitS); }
         if (S.built.length && (S.cullT = (S.cullT || 0) + 1) % 3 === 0) for (const en of S.built) if (en.ready) withPlan(en, () => { cullClusters(en.T, true); cullStanding(en); });
@@ -1102,6 +1122,8 @@ ctx.town = {
     /** Street names of the current (or next) town. */
     /** The highway distance she left at (the town keeps the highway's look and weather from there). */
     get highwayS() { return S.active ? S.exitS : null; },
+    /** The highway's own traffic, on or off. In a town it's off, whatever anybody wants: it counts from when she's back out there. */
+    roadTraffic(on) { if (S.active) S.savedTraffic = !!on; else if (ctx.traffic) ctx.traffic.config.enabled = !!on; },
     get streets() { return (S.def ? PL.STREETS : setPlan(townFor(0)).STREETS).map(s => s.name); },
     /** The buildings that block a line of sight: world-space rects {x0, z0, x1, z1}. */
     get occluders() { return PL.OCCLUDERS.map(r => { const a = toWorld(r.x0, r.z0, {}), b = toWorld(r.x1, r.z1, {}); return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z) }; }); },
@@ -1194,7 +1216,7 @@ ctx.town = {
     above(on) {
         S.above = !!on;
         // (its water lies 2 cm over the ground: too little to tell apart from hundreds of meters up, so up there it lies higher)
-        for (const w of (S.active && S.T && S.T.waters) || []) { w.position.y = on ? 0.4 : 0; w.updateMatrix(); }
+        for (const w of (S.active && S.T && S.T.waters) || []) { w.position.y = on ? 0.4 : 0; w.updateMatrix(); const R = w.userData.river; if (R) w.geometry = on ? R.sky : R.street; }
     },
     /**
      * Build the attached town `id` at the interchange `exitS` AHEAD of a warp, in slices (~ms per call) — features/places
@@ -1308,6 +1330,34 @@ ctx.town = {
         const def = TOWNS[id], P = def && def.attach && ctx.world && ctx.world.highway ? placeAt(def, exitS, branchK(def, exitS)) : null;
         return P ? { x: P.at.x, z: P.at.z, rot: P.at.rot, cu: P.cu, d0: P.d0 } : null;
     },
+    /** Anything that stands on the pavement (a post, a sign, a bench, a car…) within r m of its edge — not the houses' ring. */
+    thingAt(x, z, r = 0.25) { const T = S.T; return !!(T && T.near) && T.near(x, z).some(c => !c.off && c.kind !== "house" && c.kind !== "town" && Math.hypot(c.x - x, c.z - z) < c.r + r); },
+    /** Open ground BEHIND the houses of a block that has an empty lot: she walks in over the lot, and between the buildings it's grass
+     *  (build.js › wallsOf: those buildings are solid). `pad`: how far off their walls. The camera and the rescue ask. */
+    yardAt(x, z, pad = 0.1) {
+        const T = S.T; if (!T || !T.yards || !T.boxes) return false;
+        const L = toLocal(x, z, _yard);
+        if (!T.yards.some(b => L.x > b.x0 && L.x < b.x1 && L.z > b.z0 && L.z < b.z1)) return false;
+        return !T.boxes.some(b => { const dx = L.x - b.x, dz = L.z - b.z, c = Math.cos(b.rot), s = Math.sin(b.rot); return Math.abs(dx * c - dz * s) < b.w / 2 + pad && Math.abs(dx * s + dz * c) < b.d / 2 + pad; });
+    },
+    /** 🚏 (tests: every still piece of scenery is in the list of posts — standing.js) */
+    postsCut: standing,
+    /** Past the end of every street of a stand-alone town (its data: `edge` = how many metres from the nearest street she may be, `open` =
+     *  the places beyond them): → { x, z } the way back to the edge, or null. foot/bounds.js asks: its own limit only counts metres to the
+     *  SIDE of a street, so off the end of one she walked out of Jerusalem and never stopped. */
+    edgeAt(x, z) {
+        const def = S.active && S.def; if (!def || !def.edge) return null;
+        const L = toLocal(x, z, _edge); let bd = 1e9, bx = 0, bz = 0;
+        if ((def.open || []).some(o => L.x > o.x0 && L.x < o.x1 && L.z > o.z0 && L.z < o.z1)) return null;
+        for (const st of PL.STREETS) {
+            const a = Math.max(st.a0, Math.min(st.a1, (L.x - st.px) * st.ux + (L.z - st.pz) * st.uz)), px = st.px + st.ux * a, pz = st.pz + st.uz * a, d = Math.hypot(L.x - px, L.z - pz);
+            if (d < bd) { bd = d; bx = px; bz = pz; }
+        }
+        if (bd <= def.edge) return null;
+        const k = def.edge / bd; return toWorld(bx + (L.x - bx) * k, bz + (L.z - bz) * k, {});
+    },
+    /** A tree's trunk within r m of this spot (somebody put there would stand with her head in its leaves). */
+    treeAt(x, z, r = 2.2) { const T = S.T; return !!(T && T.near) && T.near(x, z).some(c => c.kind === "tree" && !c.off && Math.hypot(c.x - x, c.z - z) < r); },
     /** Add a solid (WORLD {x, z, r, kind}) to the town she's in — or to the one standing at `at` = { town, exitS }
      *  (Lulu's house on its empty lot: ci/hometown). → the collider, or null. */
     addCollider(c, at = null) {

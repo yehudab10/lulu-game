@@ -13,7 +13,7 @@ import * as H from "../../hud.js";
 import { FOODS, REVIEWS, DELIVERY, PAY, TUNE, JOBS } from "./data.js";
 import { registerJob, finishJob } from "./jobs.js";
 import { seatWorld, ease } from "./rider.js";
-import { need, models, cloneWithColors, findNodes, pt, rand, pick, clamp, carDist, bubble, burst } from "./util.js";
+import { need, models, cloneWithColors, findNodes, pt, way, rand, pick, clamp, carDist, bubble, burst } from "./util.js";
 import { meterHit } from "./ui.js";
 import * as SFX from "./sfx.js";
 
@@ -23,10 +23,10 @@ const CUSTOMER = { npcWoman: { Top: "#7E57C2", Bottom: "#37474F" }, npcMan: { To
 registerJob("delivery", (opts = {}) => {
     const food = FOODS.find(f => f.id === opts.food) || pick(FOODS);
     const car = ctx.car;
-    const D = opts.dist || rand(850, 1150);
+    const D = opts.dist || rand(850, 1150), w = way();
     const job = {
         id: "delivery", def: JOBS.delivery, phase: "drive", t: 0, food,
-        intro: food.board, dropS: car.s + D, drop: null, T: D / 21.5 * food.cool + 9, heat: 1, spill: 0, rideT: 0,
+        intro: food.board, w, dropS: car.s + w * D, drop: null, T: D / 21.5 * food.cool + 9, heat: 1, spill: 0, rideT: 0,
         dish: null, customer: null, custKey: Math.random() < 0.5 ? "npcWoman" : "npcMan", steamT: 0, wob: 0, splashCd: 0, lineCd: 0,
         line() { return this.phase === "hand" ? "Delivered!" : DELIVERY.toLine(food); },
         get emoji() { return food.emoji; },
@@ -38,13 +38,13 @@ registerJob("delivery", (opts = {}) => {
         summary(result, why) { return summary(this, result, why); },
         dispose() { dispose(this); },
     };
-    const q = pt(job.dropS, 8.6);
+    const q = pt(job.dropS, w * 8.6);
     job.drop = { x: q.x, z: q.z };
     need(["hustle_food", job.custKey]).then(ok => {
         if (!ok || !ctx.hustle || ctx.hustle.job !== job) return;
         loadDish(job, opts.from || null);
         const p = spawnPerson(job.custKey, { colors: CUSTOMER[job.custKey] });
-        const c = pt(job.dropS + 1, 10.6);
+        const c = pt(job.dropS + job.w, job.w * 10.6);
         p.obj.position.set(c.x, 0, c.z);
         ctx.scene.add(p.obj);
         job.customer = p;
@@ -102,7 +102,7 @@ function tick(job, dt) {
         job.dish.position.y = -0.2 + Math.abs(Math.sin(ctx.time * 19)) * 0.06 * w;
     }
     if (job.customer) {
-        const ahead = job.dropS - car.s;
+        const ahead = (job.dropS - car.s) * job.w;
         job.customer.face(car.pos.x, car.pos.z, dt, 3);
         job.customer.update(dt, { wave: ahead < 160 && ahead > -10 && job.phase === "drive", cheer: job.phase === "hand" });
     }
@@ -127,11 +127,11 @@ function tick(job, dt) {
     if (d < 55 && car.speed > TUNE.stopSpeed) H.prompt(`🛑 Slow down to hand over the ${job.food.id}`);
     else if (d >= 55) H.prompt("");
     if (d < TUNE.stopR + 1 && car.speed < TUNE.stopSpeed + 1) { H.prompt(""); handOff(job); return; }
-    if (job.dropS - car.s < -40) {
+    if ((job.dropS - car.s) * job.w < -40) {
         // drove past: the customer jogs to a spot up the road
-        job.dropS = car.s + rand(90, 140);
-        const q = pt(job.dropS, 8.6); job.drop.x = q.x; job.drop.z = q.z;
-        if (job.customer) { const c = pt(job.dropS + 1, 10.6); job.customer.obj.position.set(c.x, 0, c.z); bubble("Over HERE! Yoo-hoo!", job.customer.obj, { dur: 2.4, y: 2.0, cls: "angry" }); }
+        const w = job.w = way(); job.dropS = car.s + w * rand(90, 140);
+        const q = pt(job.dropS, w * 8.6); job.drop.x = q.x; job.drop.z = q.z;
+        if (job.customer) { const c = pt(job.dropS + w, w * 10.6); job.customer.obj.position.set(c.x, 0, c.z); bubble("Over HERE! Yoo-hoo!", job.customer.obj, { dur: 2.4, y: 2.0, cls: "angry" }); }
     }
 }
 
@@ -209,8 +209,8 @@ function dispose(job) {
     const c = job.customer;
     if (c) {
         // the customer goes back inside once Lulu has driven on
-        const s = job.dropS;
-        addActor({ foot: true, update(dt) { c.face(ctx.car.pos.x, ctx.car.pos.z, dt, 3); c.update(dt, { wave: true }); return ctx.car.s - s < 80; }, dispose() { if (c.obj.parent) c.obj.parent.remove(c.obj); } });
+        const s = job.dropS, w = job.w;
+        addActor({ foot: true, update(dt) { c.face(ctx.car.pos.x, ctx.car.pos.z, dt, 3); c.update(dt, { wave: true }); return (ctx.car.s - s) * w < 80 && Math.abs(ctx.car.s - s) < 700; }, dispose() { if (c.obj.parent) c.obj.parent.remove(c.obj); } });
     }
     job.customer = null;
     H.prompt("");

@@ -51,6 +51,8 @@ module.exports = {
       const pa = await g(`(ctx.stocks.board().rows.find(x => x.t === "KUGELZ") || {}).price`), pb = await B.game(`(ctx.stocks.board().rows.find(x => x.t === "KUGELZ") || {}).price`);
       t.check(`ONE price for both players (hers ${pa}, his ${pb})`, pa > 0 && pa === pb);
       const hc0 = await B.game(`L3.wallet.coins`), sc0 = await g(`L3.wallet.coins`);
+      // (the line drops just as the relay has said yes, buying now and selling below: the order is asked for again, it isn't done twice)
+      await B.game(`(() => { const f = window.fetch; window.__lose = 1; window.__lost = 0; window.fetch = async (u, o) => { const r = await f(u, o); if (window.__lose && /stocks\\/(order|collect)/.test(String(u)) && r.status === 200) { window.__lose = 0; window.__lost++; throw new Error("the line dropped"); } return r; }; return true; })()`);
       const bb = await B.game(`ctx.ipo.buy("KUGELZ", 200)`);
       const hc1 = await B.game(`L3.wallet.coins`), sc1 = await g(`L3.wallet.coins`);
       t.check(`he buys 200 from the float at the ask + a fee (${bb && bb.paid}; his coins ${hc0} → ${hc1})`, bb && bb.ok && hc0 - hc1 === bb.paid);
@@ -60,14 +62,16 @@ module.exports = {
       for (let d = 0; d < 3; d++) { OFF += DAY; await api("/shops/_clock", { offset: OFF }); await api("/shops/stock", Object.assign({ id: REF, shelf: [0, 1, 2].map(s => ({ s, g: "kugelSweet", n: 6, p: 25 })) }, me)); for (const X of buyers) for (let k = 0; k < 6; k++) await api("/shops/buy", Object.assign({ id: REF, slot: k % 3, p: 25 }, X)); }
       const due = await B.game(`ctx.ipo.debug.N.mine(true).then(m => m.due)`);
       t.check(`real sales at her shop pay HIM a dividend (${due} due)`, due > 0);
-      const col = await B.game(`ctx.ipo.collect()`), hc2 = await B.game(`L3.wallet.coins`);
+      const col = await B.game(`(window.__lose = 1, ctx.ipo.collect())`), hc2 = await B.game(`L3.wallet.coins`);
       t.check(`…collected into HIS wallet (+${col && col.coins}: ${hc1} → ${hc2})`, col && col.coins === due && hc2 - hc1 === due);
       // a week on: the funds pay her this week's part of the escrow
       OFF += 5 * DAY; await api("/shops/_clock", { offset: OFF });
       for (const X of buyers) await api("/shops/buy", Object.assign({ id: REF, slot: 0, p: 25 }, X));
       const myDue = await g(`ctx.ipo.debug.N.mine(true).then(m => m.due)`);
       t.check(`a week on, the funds pay her this week's part (${myDue})`, myDue > 0);
-      t.check("he sells his 200 back to the float", (await B.game(`ctx.ipo.sell("KUGELZ", 200).then(r => r.ok)`)) === true);
+      const hc3 = await B.game(`(window.__lose = 1, L3.wallet.coins)`), sl = await B.game(`ctx.ipo.sell("KUGELZ", 200)`), hc4 = await B.game(`L3.wallet.coins`);
+      t.check(`he sells his 200 back to the float, and has the coins (${hc3} → ${hc4})`, sl && sl.ok && hc4 - hc3 === sl.paid, JSON.stringify(sl));
+      t.check("…all three answers (bought, collected, sold) were lost on the way once, and he had 200, not 400", (await B.game(`window.__lost`)) === 3 && (await B.game(`new Promise(k => setTimeout(k, 1500)).then(() => ctx.ipo.sell("KUGELZ", 1)).then(r => r.ok)`)) !== true);
       t.check("friend: no page errors", B.errors.length === 0, B.errors.slice(0, 2).join(" | "));
     } catch (e) { t.check("ipomp threw", false, String(e && e.stack || e).slice(0, 600)); }
     finally { if (B) await B.page.close().catch(() => {}); relay.kill(); }

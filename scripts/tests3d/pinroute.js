@@ -38,6 +38,9 @@ module.exports = {
     const lw = await T("lakewood:pizza"), jfk = await T("hw:jfk");
     t.check(`Midwood → Lakewood's pizza: the route to the Lakewood exit (${lw && lw.label})`, !!lw && lw.kind === "exit" && /leave Midwood, then .* to the Lakewood exit/.test(lw.label), JSON.stringify(lw));
     t.check(`Midwood → JFK: the route out of town and along the highway (${jfk && jfk.label})`, !!jfk && jfk.kind === "exit" && /leave Midwood, then .* on the highway/.test(jfk.label), JSON.stringify(jfk));
+    // Midwood → a place in another country ("You heard about: the Dead Sea" said "leave Midwood", and on the highway nothing at all)
+    await g(`(ctx.pins.add({ id: "test:far", name: "Far", icon: "🧂", cat: "town", town: "deadsea", local: [0, 0], hidden: () => true }), true)`);
+    const far = await T("test:far"); t.check(`Midwood → Israel: to JFK, then a plane (${far && far.label})`, !!far && far.kind === "via" && /a plane from JFK first: leave Midwood/.test(far.label) && Math.abs(far.d - jfk.d) < 5, JSON.stringify(far));
     // ── 2. on the highway just past Midwood's on-ramp, heading up the lap: "turn around", pointing BACK ──
     await g(`(ctx.town.leave("highway"), true)`);
     await t.frames(10);

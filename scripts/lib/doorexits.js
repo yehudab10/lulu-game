@@ -23,6 +23,7 @@ function make(t, W) {
     let sp = []; for (let i = 0; i < 20 && !sp.length; i++) { sp = await S.spotsHere(t, W.rx); if (!sp.length) await t.frames(30); }
     if (!sp.length) { t.check(`${what}: the ✋ at ${W.name}`, false, JSON.stringify((await S.spotsHere(t, /./)).map(s => s.label))); return false; }
     E.at = Object.assign({}, E.at, { x: sp[0].at.x, z: sp[0].at.z });
+    await g(`(ctx.pickup && ctx.pickup.debug.mark(), true)`);      // (she was put here, not walked: where she is gets known once a second)
     E.u0 = await g(`window.__unstuckN || 0`);
     if (await g(`(() => { const p = ctx.foot.debug.interactables(); return !!(p && p.ent === ctx.foot.spots()[${sp[0].i}]); })()`)) await t.tap(0);
     else await g(`(ctx.foot.spots()[${sp[0].i}].act(), true)`);
@@ -116,7 +117,7 @@ function make(t, W) {
       const { probs, dist } = await S.outProbs(t, { at: E.at, world: W.town, u0: E.u0, near: 3.5 });
       t.check(`${W.town}: she leaves the group on the street → she stays where she stands (${dist.toFixed(1)} m)`, probs.length === 0, probs.join(", "));
     },
-    /** The page reloaded while she's inside → the title → ▶ PLAY. ends(A) → "" when that's where a day starts. */
+    /** The page reloaded while she's inside → the title → ▶ PLAY: at that door again, or ends(A) → "" (where a day starts). */
     async reload(ends) {
       if (!await goIn("reload")) return;
       await t.page.reload();
@@ -127,7 +128,9 @@ function make(t, W) {
       await t.frames(60); await S.countRescues(t);
       const { probs, A } = await S.outProbs(t, {});
       const B = Object.assign(A, await g(`({ town: ctx.town.active ? ctx.town.id : null, home: (() => { const p = ctx.home && ctx.home.park; return p ? Math.hypot(ctx.car.pos.x - p.x, ctx.car.pos.z - p.z) : null; })() })`));
-      const why = [ends(B), ...probs].filter(Boolean).join(", ");
+      // (features/pickup: ▶ PLAY takes her back where she was: outside the door she went in by)
+      const back = B.town === W.town && Math.hypot(B.x - E.at.x, B.z - E.at.z) < 12;
+      const why = [back ? "" : ends(B), ...probs].filter(Boolean).join(", ");
       t.check(`${W.town} · ${W.name} · the game reloaded inside, then ▶ PLAY: her day starts where it should (${B.town || "THE HIGHWAY"})`, !why, `${why} ${JSON.stringify(B)}`);
     },
   };

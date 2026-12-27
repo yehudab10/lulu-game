@@ -77,6 +77,9 @@ module.exports = {
       console.log("   CROWD lakewood", JSON.stringify(ci), "town's own people:", base);
       t.check("ped counts are up: ≥ 50 townsfolk in Lakewood (the town's own ~15 + the crowd)", ci.peds >= 50 && ci.peds > base * 3, `${ci.peds} crowd + ${base}`);
       t.check("variety: strollers, scooters, dogs, porches, e-bikes, the mail carrier", ci.strollers > 0 && ci.dogs > 0 && ci.porch >= 8 && ci.bikes > 0 && ci.types.includes("scooter") && ci.types.includes("mail"), ci.types.join(","));
+      const inIt = await g(`(() => { const P = ctx.homes.debug.CR.peds.filter(p => p.still && p.kind === "porch" && p.home), G = ctx.scene.getObjectByName("SafeStickers"), out = []; if (ctx.town.treeAt) for (const p of P) if (ctx.town.treeAt(p.x, p.z, 0.5)) out.push("tree " + p.type);
+        if (G) { const m = G.children[1], a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) for (const p of P) if (Math.hypot(p.x - a[i * 16 + 12], p.z - a[i * 16 + 14]) < 0.5) out.push("board " + p.type); } return out; })()`);
+      t.check("nobody at home stands in the lawn's tree or in the alarm company's board", inIt.length === 0, inIt.join(", "));
       t.check("front doors to knock on: ≥ 40", await g(`ctx.homes.homes().length`) >= 40, String(await g(`ctx.homes.homes().length`)));
       // perf: the same view with the crowd off → on
       await g(`ctx.town.debug.place("Main St", 60, 1.75, 0, 1)`);
@@ -153,6 +156,19 @@ module.exports = {
       t.check("…still in town (a house visit doesn't unload Lakewood)", await g(`ctx.town.active && ctx.homes.homes().length > 40`), JSON.stringify(await g(`({ town: ctx.town.active, doors: ctx.homes.homes().length })`)));
     });
 
+    // ── knocked, and gone before anybody came (the title, an arrest…): the next door still answers. The wait after a knock was never
+    //    told that the scene was over, and no front door in town opened its menu again until a reload ──
+    await step("cut off after a knock", async () => {
+      const busy = () => g(`${D}.HS.busy`), menu = async i => { await toDoor(i); await t.tap(0); return t.until(`__lulu3d.ctx.dialogOpen`, `door ${i}: the menu`, 8000); };
+      if (!await menu(4)) return;
+      for (let i = 0; i < 20 && !await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => b.style.visibility !== "hidden" && /Knock/.test(b.textContent)); if (b) b.click(); return !!b; })()`); i++) { await t.L(`(document.querySelector("#dialog").click(), 1)`); await t.frames(4); }
+      await t.frames(3); t.check("(she's waiting on the step)", await busy() === true && await g(`ctx.foot.phase`) === "script");
+      await g(`(ctx.foot.end("test"), true)`); await t.frames(6); t.check("cut off: the door lets go of her", await busy() === false);
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot again", 20000); await g(`(ctx.foot.debug.F.phase = "walk", true)`);
+      t.check("…and another front door answers", await menu(5));
+      await t.click(/Leave it/); await t.frames(10); if (await g(`ctx.dialogOpen`)) { await t.click(/Leave it/); await t.frames(10); }
+    });
+
     // ── 3. sneak in a window: detection ──
     let house = 1;
     await step("sneak", async () => {
@@ -163,6 +179,8 @@ module.exports = {
       await t.frames(12);
       const r0 = await g(`${D}.room()`);
       t.check("in through the window: crouched, sneaking", r0.mode === "sneak" && r0.crouch, JSON.stringify({ mode: r0.mode, crouch: r0.crouch }));
+      const mt = await t.L(`(async () => { const { input } = await import("./js/input.js"), was = input.device, f = n => new Promise(ok => { const f0 = __lulu3d.frames, w = () => (__lulu3d.frames - f0 >= n ? ok() : setTimeout(w, 5)); w(); }); input.device = "touch"; await f(6); const m = document.querySelector(".int-extra .int-meter"), b = m && m.querySelector(".bar"), q = m && m.getBoundingClientRect(), r = b && b.getBoundingClientRect(), o = { t: m && m.textContent, key: !!(m && m.querySelector(".glyph")), in: !b || r.right <= q.right - 4 && r.left >= q.left + 4 }; input.device = was; await f(6); return o; })()`);
+      t.check("the meter on a phone: SNEAKING, no pepper spray's button beside it (hers says SNEAK), its bar inside it", /SNEAKING|STANDING/.test(mt.t) && !mt.key && mt.in, JSON.stringify(mt));
       t.check("residents have view cones on the floor", r0.res.some(r => r.cone), JSON.stringify(r0.res.map(r => r.kind + ":" + r.cone)));
       t.check("rooms are procedural from the templates", r0.rooms.includes("living") && r0.rooms.includes("kitchen"), r0.rooms.join(","));
       await t.shot("sneak-window");
@@ -270,6 +288,11 @@ module.exports = {
       t.check("court has its own BURGLARY lines", /BURGLARY/.test(cd), cd);
       await g(`(${D}.force.cop = false, true)`);
       await t.shot("arrest");
+      // (at a front door with a tree by it, upright: both of them stand clear in the picture while they talk; the tree stood in front of her and he behind its trunk)
+      { const v0 = t.page.viewportSize(); await t.page.setViewportSize({ width: 390, height: 844 }); await t.until(`__lulu3d.state !== "lawArrest" || !!document.querySelector("#dialog.open")`, "the officer speaks", 40000); await t.frames(30);
+        const q = await g(`(() => { const T = ctx.town.active && ctx.town.built, C = ctx.camera.position, out = {}; ctx.scene.traverse(o => { const k = o.visible && o.userData && o.userData.personKey; const n = !k ? "" : /^lulu/i.test(k) ? "lulu" : k === "copPerson" ? "cop" : ""; if (!n || Math.hypot(o.position.x - C.x, o.position.z - C.z) > 14) return;
+          const p = o.position, v = p.clone(); v.y = 1.2; v.project(ctx.camera); const dx = p.x - C.x, dz = p.z - C.z, L2 = dx * dx + dz * dz; const cs = (T && T.near ? T.near(p.x, p.z) : []).filter(c => c.kind === "tree" && (k => k > 0.05 && k < 0.97 && Math.hypot(C.x + dx * k - c.x, C.z + dz * k - c.z) < c.r + 0.15)(((c.x - C.x) * dx + (c.z - C.z) * dz) / L2)); out[n] = [+v.x.toFixed(2), +v.y.toFixed(2), cs.length]; }); return out; })()`);
+        t.check("upright: she and the officer in the picture, no trunk in front of either", !!q.lulu && !!q.cop && [q.lulu, q.cop].every(x => Math.abs(x[0]) < 0.95 && x[2] === 0), JSON.stringify(q)); await t.page.setViewportSize(v0); }
       await g(`(L3.setState("title"), true)`);
       await t.frames(10);
     });

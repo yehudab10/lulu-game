@@ -111,13 +111,13 @@ const carSpot = k => ({
 });
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(tabletSpot); EV_IDS.forEach((_, k) => ctx.foot.addSpot(carSpot(k))); } });
 
-css("dealers-ev", `.dl-ev { font-family: Helvetica, Arial, sans-serif; } .dl-post { font-size: 12px; opacity: .8; margin-top: 6px; }`);
+css("dealers-evcard", `.dl-ev { font-family: Helvetica, Arial, sans-serif; } .dl-post { font-size: 12px; opacity: .8; margin-top: 6px; }`);
 const evBar = m => Math.max(0, Math.min(1, ((m || 1) - 0.7) / 1.2));     // (0.7 → 1.9: acceleration goes off Refael's chart)
 function subLine() {
     const s = schlep;
     if (!s.active()) return `Not subscribed · ${SUB.price} 💰 / ${SUB.days} days · cancel any time`;
     const st = DS.sub;
-    return st && st.cancelled ? `Cancelled — runs out in ${s.daysLeft()} days (no more charges)` : `✓ Active — renews in ${s.daysLeft()} days (${SUB.price} 💰)`;
+    return st && st.cancelled ? `Cancelled — runs out in ${s.daysLeft()} ${+(s.daysLeft()) === 1 ? "day" : "days"} (no more charges)` : `✓ Active — renews in ${s.daysLeft()} ${+(s.daysLeft()) === 1 ? "day" : "days"} (${SUB.price} 💰)`;
 }
 function headHtml(id) {
     if (id === "schlep") {
@@ -148,7 +148,7 @@ export function openTabletCard(focus) {
     tiles.push({
         id: "schlep", name: "⚡ Full Schlep Driving", dot: "#111111",
         state: () => (schlep.active() ? "owned" : "look"),
-        tag: () => (schlep.active() ? (E.armed === "cancel" ? "Tap again to cancel" : `${schlep.daysLeft()} days left`) : E.armed === "schlep" ? "Tap again to subscribe" : `${SUB.price} 💰 / ${SUB.days} days`),
+        tag: () => (schlep.active() ? (E.armed === "cancel" ? "Tap again to cancel" : `${schlep.daysLeft()} ${+(schlep.daysLeft()) === 1 ? "day" : "days"} left`) : E.armed === "schlep" ? "Tap again to subscribe" : `${SUB.price} 💰 / ${SUB.days} ${+SUB.days === 1 ? "day" : "days"}`),
         desc: () => "",
         act: () => subHere(),
     });
@@ -162,7 +162,7 @@ export function openTabletCard(focus) {
         act: () => chargerHere(),
     });
     openCard({ title: "⚡ Tushla Motors", head: id => headHtml(id), tiles, focus: focus || EV_IDS.find(k => !owns("car", k)) || "schlep" });
-    return ctx.foot.script({ update(dt, P) { return cardTick(P); } });
+    return ctx.foot.script({ update(dt, P) { return cardTick(P); }, abort() { if (cardOpen()) closeCard(true); } });
 }
 function buyHere(k) {
     const c = EV_CARS[k];
@@ -198,7 +198,7 @@ function subHere() {
     if (schlep.active()) {
         const st = DS.sub;
         if (st.cancelled) { schlep.subscribe(); cardSay("⚡ Welcome back. It never left. (It's software.)"); repaint(); return; }
-        if (E.armed !== "cancel") { E.armed = "cancel"; cardSay(`Tap again to cancel. It keeps working for the ${schlep.daysLeft()} days you paid for, then stops — no more charges.`); repaint(); return; }
+        if (E.armed !== "cancel") { E.armed = "cancel"; cardSay(`Tap again to cancel. It keeps working for the ${schlep.daysLeft()} ${+(schlep.daysLeft()) === 1 ? "day" : "days"} you paid for, then stops — no more charges.`); repaint(); return; }
         E.armed = null; schlep.cancel(); cardSay("Cancelled. 😢 Reb Zev Volt posted about it."); repaint(); return;
     }
     if (!canPay(SUB.price, "subscription")) { cardSay(`${SUB.price} 💰 for ${SUB.days} days — come back with the coins.`); return; }

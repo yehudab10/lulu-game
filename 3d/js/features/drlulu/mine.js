@@ -1,6 +1,7 @@
 // features/drlulu/mine.js — 🪞 HER OWN NEW FACE: Lulu wears one too (a friend made it: pal.js; or another story gives her one: ctx.drlulu.mine(face, { mins, rows })). It wears off by itself, the last part of it
 // little by little, and everybody sees it: on her update  d.dm = [the twenty letters as they are now, eyebrow rows]  (in a 🎉 group d.x.dm), nobody else's face is ever sent or kept.
 // Every Lulu on this screen is looked at twice a second: hers, her friends' and strangers' on foot, whoever is in the same room. Behind the wheel nobody has it on (a little figure in a car).
+import { mateFigure } from "../together/rooms.js";
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
@@ -33,7 +34,7 @@ hook("hud", dt => {
         const P = ctx.party, of = u => { const q = P.peer(u); return q && q.x && P.fresh(q, 8000) && mineOk(q.x.dm) ? q.x.dm : null; };
         if (P && P.active) for (const u of P.members()) if (u !== P.uid) { const rc = P.remoteCar ? P.remoteCar(u) : null; if (rc && rc.walker) give(rc.walker.limbs ? rc.walker : under(rc.walker.obj), of(u)); }
         eachGhost((id, p, g) => { if (p.dm || M.on.size) { const q = g.obj && under(g.obj); if (q) give(q, p.dm || null); } });
-        const T = ctx.together && ctx.together.mates ? ctx.together.mates() : null; if (T) for (const m of T) give(m.person, m.dm || (P && P.active && !/^mp:/.test(m.uid) ? of(m.uid) : null));
+        const T = ctx.together && ctx.together.mates ? ctx.together.mates() : null; if (T) for (const m of T) give(mateFigure(m.uid), m.dm || (P && P.active && !/^mp:/.test(m.uid) ? of(m.uid) : null));
     } catch (e) { if (M.fail !== String(e)) { M.fail = String(e); console.error("[drlulu] mine", e); } }
     for (const [p, q] of [...M.on]) { if (seen.has(p)) q.gone = 0; else if ((q.gone = (q.gone | 0) + 1) > 4) { q.F.drop(); M.on.delete(p); } }          // (a room she left, a friend who drove off)
     const P = ctx.party; if (!P || !P.active) { M.sent = ""; return; } const s = w ? w.join() : ""; if (s !== M.sent) { M.sent = s; try { P.setX("dm", w); } catch (e) { /* left */ } }

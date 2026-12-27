@@ -16,13 +16,13 @@ import { wallet, saveSoon } from "../../core/save.js";
 import { registry, S } from "./registry.js";
 import { log } from "./deal.js";
 import { SV } from "./server.js";
-import { SLOTS } from "../decor/data.js";
+import { SLOTS, slotById } from "../decor/data.js";
 
-// 🛋️ what a friend sees inside a home of hers (roadmap 23 d2): her decorations there, published as d.x.rd — a separate
+// 🛋️ what a friend sees inside a home of hers (roadmap 23 d2): her decorations there, published as d.x.rdc — a separate
 // key so a client that doesn't know it simply ignores it — one entry per home in this town, parallel to d.x.re:
 // "<re entry's id part>:<one base-36 char per decor slot (0 = nothing, k = the slot's k-th option)>"
 export const RD_SLOTS = SLOTS.filter(s => ["bed", "lamp", "art", "shelf", "rug", "wallpaper", "door", "porch", "mailbox", "lawn", "couch"].includes(s.id)).map(s => s.id);
-const slotOpts = id => (SLOTS.find(s => s.id === id) || { opts: [] }).opts;
+const slotOpts = id => (slotById(id) || { opts: [] }).opts;
 function encodeRd(id) {
     const P0 = S.decor[id] || {};
     return RD_SLOTS.map(sl => { const k = slotOpts(sl).findIndex(o => o.id === P0[sl]); return k >= 0 && k < 35 ? (k + 1).toString(36) : "0"; }).join("");
@@ -33,6 +33,11 @@ function decodeRd(str) {
     RD_SLOTS.forEach((sl, i) => { const k = parseInt(str[i] || "0", 36) - 1, o = slotOpts(sl)[k]; if (k >= 0 && o) out[sl] = o.id; });
     return out;
 }
+
+// 🎹 what stands in the corner with something to play (playcorner.js) goes as an entry of its own, "<the id part>;<its option>": a page from before it reads the
+// eleven letters above and skips this one (a twelfth letter made it throw all of her decorations away)
+const PLAYS = slotById("play").opts, playOf = id => { const k = PLAYS.findIndex(o => o.id === (S.decor[id] || {}).play); return k > 0 ? k.toString(36) : ""; };
+const playIn = (rdA, xz) => { const e = rdA.find(e => typeof e === "string" && e.startsWith(xz + ";")), o = e && PLAYS[parseInt(e.slice(xz.length + 1), 36)]; return o && o.id !== "none" ? o.id : null; };
 
 const TOWN_L = { lakewood: "l", midwood: "m" }, L_TOWN = { l: "lakewood", m: "midwood" };
 const P = { cache: new Map(), at: 0, sent: "" };      // id → { uid, name, hex, since }
@@ -67,20 +72,21 @@ export function tick() {
     const town = ctx.town && ctx.town.active ? ctx.town.id : null;
     const homes = town ? nearest(registry.listFor(town)) : [];
     const mine = homes.map(h => encode(h.id, h)).filter(Boolean);
-    const rd = homes.map(h => `${h.id.split(":").slice(1).join(",")}:${encodeRd(h.id)}`);
+    const rd = homes.flatMap(h => { const xz = h.id.split(":").slice(1).join(","), p = playOf(h.id); return p ? [`${xz}:${encodeRd(h.id)}`, `${xz};${p}`] : [`${xz}:${encodeRd(h.id)}`]; });
     const key = mine.join("|") + "#" + rd.join("|");
-    if (key !== P.sent) { P.sent = key; try { ctx.party.setX("re", mine.length ? mine : null); ctx.party.setX("rd", rd.length ? rd : null); } catch (e) { /* not connected */ } }
+    if (key !== P.sent) { P.sent = key; try { ctx.party.setX("re", mine.length ? mine : null); ctx.party.setX("rdc", rd.length ? rd : null); } catch (e) { /* not connected */ } }
     // theirs
     const next = new Map();
     for (const uid of friends()) {
         const p = ctx.party.peer(uid), a = p && p.x && Array.isArray(p.x.re) ? p.x.re : null;
         if (!a || !ctx.party.fresh(p, 8000)) continue;
-        const rdA = p.x && Array.isArray(p.x.rd) ? p.x.rd : [];
+        const rdA = p.x ? [p.x.rdc, p.x.rd].find(Array.isArray) || [] : [];      // (rd: a page from before 2026-12-26. It is the key of whoever rides along, openworld/ride.js: with a home in town nobody saw her ride)
         for (const s of a.slice(0, 10)) {
             const d = decode(s);
             if (!d || next.has(d.id)) continue;
             const xz = d.id.split(":").slice(1).join(","), r = rdA.find(e => typeof e === "string" && e.startsWith(xz + ":"));
-            next.set(d.id, { uid, name: ctx.party.displayName(uid), hex: hexOf(uid), since: d.since, dc: r ? decodeRd(r.slice(xz.length + 1)) : null });
+            const dc = r ? decodeRd(r.slice(xz.length + 1)) : null, pl = playIn(rdA, xz); if (dc && pl) dc.play = pl;
+            next.set(d.id, { uid, name: ctx.party.displayName(uid), hex: hexOf(uid), since: d.since, dc });
         }
     }
     let changed = next.size !== P.cache.size;

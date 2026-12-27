@@ -229,6 +229,8 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   cache), write with `shared.update(s => { s.missiles++; })` (read-modify-write, safe with an open 2D tab).
   `shared.stat(id, n)` / `shared.best(id, v)` feed the 2D scrapbook's `save.stats`.
 * `wallet.coins`, `wallet.add(n)`, `wallet.spend(n) → bool`.
+  **Paid, written down, THEN said:** what a price bought and that a reward was given go into the save in the same breath as the coins, before the
+  next `await` (the next line anybody says): the app can be shut on any line. `node scripts/paidfirst.js` names the places (test `paidfirst`).
 * **`ctx.player`** (`js/core/player.js`) — ONE player identity for every online feature (👯 friends, 🏘️ the property
   registry): `id()` a random public id (16 base32 chars, made on first use, nothing personal) · `secret()` a separate
   192-bit secret that leaves the device ONLY to prove "I am id X" to a server keeping its hash (never in a party / Shared
@@ -499,6 +501,12 @@ The line carries one thing at a time: the scripts → what the title's picture s
       question waits for all the chip has to do. They're put as soon as the driver says "built", ≤ 4 ms a frame. `?finish=0` = off.
     - **`ctx.picture.hold(ms)`**: the last picture stays until the new one's shaders are built, at most `ms`; the game, the clock and the
       network go on. For a cut under something that is up anyway (a friends' race: the countdown). Not for a door or a walk.
+    - **AUTO's step to a lower level** (owner 2026-12-27, "the game froze for a few seconds about 2-3 times" on a first drive in Chrome; test `gfxstep`, tool
+      `scripts/smooth/firstdrive.js`): a shader is made for the target, for shadows or none and for the number of lights, so HIGH → MEDIUM and MEDIUM → LOW
+      each made ~57 again inside one frame, and the headlight that left up to 3 s after LOW made 41 more. Now `nextLevelReady` asks for them ≤ 4 ms a frame
+      under the coming level's conditions (`app.js › underNext`), draws each once into a 4 × 4 picture nobody sees (three a frame: the card does a part of its work at the first
+      draw), and only then is the step taken, the headlight with it (`atmos › lightsLevel` on "gfx"). The longest frame here, no graphics chip: 9.1 → 0.6 s, 7.5 + 4.9 → 1.8 s.
+      A level that changes one more thing in a shader's key must change it in `underNext` too.
     - `checkShaderErrors` is on in `?test` and off for players (`?shaderlog=1` / `0`); by itself it saves nearly nothing (the uniforms question
       waits just as long). A shader that doesn't build is still `[shader] … didn't build` in the console.
   * **A dressed room's sign atlas** (`interiors/dress.js` › `D.paint`): the edge smear drew the 2048² atlas onto ITSELF four
@@ -1232,7 +1240,9 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   a CLEAR ZONE round her (lines ±0.45 / ±0.9 m either side of her chest + knees; a door-sized thing standing open there
   fades too, `narrow()`). `cam.open: { x0, x1, z0, z1 }` lets a room's lens step out past an open side (Ima's house and,
   since ci/lookpass3, every stranger's house + her own bought ones: `z1: 1.0`, the dollhouse cut-away front — sweepcamera
-  allows the declared side). `def.cam.roomy: false` / `?roomy=0` = the old behaviour. Test `camfix` (Ima's
+  allows the declared side). Standing still with the lens pinned at a wall against her head (`ROOMY.pin`), it goes round to
+  where there is room; never while she steers or at the way out. A thing she uses with her back to a wall (`gapBehind`) isn't
+  turned to: that line has no room for the lens. `def.cam.roomy: false` / `?roomy=0` = the old behaviour. Test `camfix` (Ima's
   3 rooms, a shop, the hotel lobby, the plane lounge, the casino floor; opacity 1, 15–52 % of the picture's height).
 - **🎥 Look pass 3 — the room camera** (ci/lookpass3, `engine.js`): `PEOPLE_FADE.cover / tall` — a person nearer the lens
   than her covering > 9 % of the picture (or 45 % of its height) goes for the frame (never the one she talks to / faces);
@@ -1379,6 +1389,16 @@ Kinds (defined by `features/feel/kinds.js`): `siren` `sirenYelp` `rotor` `ambula
 Users: law (one siren loop per lit cruiser, `spatialSirens()`; the chopper's rotor), banter (`npcHorn(kind, vol,
 beeps, obj)`), roadevents (`sfx.bell/trainHorn/jingle/honk/ambulance(…, at)`), feel (passing traffic, the
 dragging bumper, the hubcap). For an ambience bed (a town square, a fountain) use `loop(kind, {x, y, z})`.
+**What a body does — `core/bodysound.js` (ci/soundsync).** Never time a step or a clap yourself: the animation calls `BODY.foot(person, speed, how)` in
+the frame a foot comes down and `BODY.hand(person, what)` where a gesture (`act("clap")`, `sweep`, `place`, `eat`, `write` …: `HANDS`) has its contact.
+`features/life/steps.js` plays them: the ground under it outside, that room's floor inside (`score.js › FLOORS`, or a room's own `def.floorSound` =
+"wood" / "carpet" / "tile" / "concrete" / "sand" / null, or a function). A gesture whose scene plays its own `tone` / `noise` stays quiet by itself.
+Inside a room use `A.spatial.flat(kind, { gain, rate, pan })`: the positional voices are the street's. Test `soundsync`.
+**Dancing on the beat — `js/beats.js`.** The poses `dance` and `clap` follow the song that plays: `BEATS` has where its beat falls, tracked by
+`python3 scripts/beats.py` (a new song: run it, commit the file; `--check` against the theater's songs). `beatNow()` → { beat, per } for anything else that
+should move with the music; a scene with a band of its own tells it: `setGroove({ per, at })`, null when over. No song = the old pace.
+**A room's air:** `features/life/roomtone.js` (which: `score.js › roomTone` / `def.tone`). **The sea:** a shore calls `ctx.life.sea(x, z, in01)` every frame.
+**A train:** `features/subway/sound.js › trainSound` from what the picture shows (doors' k, speed, metres). Tests `soundsync`, `soundsea`.
 **The score — the 3D game's own music (2026-11-29):** 15 tracks in `3d/assets/music/` (written for the game; 64–80 kbps,
 levelled to the root tracks; the app bundle takes the folder with `3d/assets`). `js/score.js` is the one table:
 `TRACK` (chase · sneak/tiptoe · home · shops · office · bowling · terminal), `ROOM_MUSIC` (an interiors def id → its
@@ -1520,6 +1540,10 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | feds 🕴️ | line: yes · agents: solo | The state line is scenery at a lap metre (0 messages); the locals stop there for whoever they chase. Her case is hers: the agents only work when she is on her own run; near her a friend sees the parked gray car and the two of them (`showMine`, 0 messages). |
 | missing 🔎 | place: yes · story: personal | The week (who the town talks about, the step, the lookalike, the agents, what is said) comes from the world's date + the shared line clock: 0 messages. What she found out, did and is suspected of is her own save; nobody uses up anybody's. Friends see her walk him (`mp.event "mswalk"`, one line) and her visitor home for a day (room note `mh:<id>`). For two: `missing.two`, party state `x.mz` = [key, round, a small number]; the friend leaves → she goes on alone. |
 | richcrime 🐐 | personal | Community service + Lola are her own result (hours, a fine); the vest is her outfit, Lola a puppet on her update (0 messages). |
+| pingpong 🏓 | **on, together** | the last ball + the score ride on her update (`d.x.tt`; `d.tt` for strangers in a public room, who watch); a friend has the next game (› Table tennis) |
+| chess ♟️ | **on, together** | the board rides on her update as 72 letters (`d.x.cb`, only while she sits at it): friends in the room see it and one takes the other color (› Chess) |
+| railway 🚂 | **on, together** | her train rides on her update as eight small fields (`d.x.rw`); a friend has the other train, one day for both (› The model railway) |
+| piano 🎹 | **on, together** | friends in the room hear every key (`d.x.pn`), one sits beside her: melody + left hand on the group's clock (› The piano) |
 | hotel 🛎️ | **on** wherever the airport is (🌍 Free Roam too); the lobby + the plane's lounge **shared rooms** (her own hotel room personal) | Built from the airport's frame (fixed data), so every friend's hotel stands on the same spot; the lobby is `SHARED.hotelLobby` ("jfk") and its people (the dates, the board's rows, the spotter) run on the world clock / the party clock (`rt.every` / `rt.moment`). Sitting is `ctx.usables` (friends see her sit). Never in Dina's mode. |
 | cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings are shared by the world plan (`ribbon.js` › `worldSpot`). The PROTESTS are the same for friends in a group in one town (one agreed topic in `x.chp`, the group's clock for where the line is, the shared sky's hours; a friend's chant / honk cheers my crowd) and their place on the loop follows the world clock for strangers online (`sync.js`); nothing pays. Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew run with friends out in the world (not in a party game) and are SEEN by friends in the same town (`x.chi`) and by strangers (`showMine` `ch_*`) — the talking, the fee and the cut are hers (`show.js`). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
 | clothes 👗 | **shared room**, personal buys; friends SEE her outfit | The shop is town data (`uses.clothes`) and a room in `together/rooms.js` SHARED (one per town + `"jfk"`: `ctx.clothes.shopNow()`). Trying on / buying / the fitting room / the closet are her own (her wallet, her save). Her outfit rides in the party state as `d.x.ot` (a short comma list of piece ids — `ctx.clothes.encode` / `decode`; old clients ignore it, a client that sends none = the default look); a friend's Lulu is dressed with it on the street (party/remote's walker — not in a disguise / the jumpsuit), in a shared room (together/rooms' Mate, re-dressed in place when it changes), stepping in (together/outside) and in the passenger seat (openworld/ride). Strangers in the EVERYONE room stay plain ghosts (no outfits on crowds). |
@@ -1537,6 +1561,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | vanish 🧳 | **personal** | Her clients, targets, room and pictures are hers. While she talks to one of them on the street a friend near sees them too (`mp.event("vanwith")`: numbers only, one at the start, one at the end). **For two** (`pair.js`, `ctx.group.invitable` "vanish.scene"): one makes the room, a friend in the same room takes the picture; `d.x.vt` carries a key, what's done and where the lens looked, never a picture; the second half of the pay is split |
 | vanish 🧳 | **personal** | Her clients, targets, room and pictures are hers. While she talks to one of them on the street a friend near sees them too (`mp.event("vanwith")`: numbers only, one at the start, one at the end). No part for two yet |
 | hands 🙌 | **the world's** (the thing, how far it is, how it ended); her share of coins personal | Which moment, where and when = the world clock + the town's own free kerbs (0 messages). Who has her hands on it: her own number on the update she already sends (`d.mh` ≈ 30 bytes, `d.x.mh` in a group); every screen adds up. 1 state sent at once as her hands go on, 1 event + 1 room note at the end. Friends and strangers alike, on the street and in public rooms |
+| space 🚀 | **the world's** (the site, the launches); the ride her own, seats for friends | A launch slot every 15 minutes on the shared clock, its end seeded by its number: 0 messages. Somebody flying herself = 1 `ctx.mp.event` with the second it leaves; everybody draws the same flight from `space/path.js`. **The moon is the world's too:** one for everybody, a place room for who is there now; flags and prints that stay = 1 list + 1 put a trip (`server/moon.mjs`, `WORLD.moon`). |
 | misrad 🪟 · guys 🫱 | on; the line and the favors are her own | Friends in City Hall on Yaffo are in the same room with the same people in the same chairs (`SHARED.misrad`, the engine's seeded dice), and while one is there the window waits longer for her. Whose turn it is, her papers, favors, the chair's plate and its clients are each player's own (her own result: golden rule 11). No messages. |
 | bigjobs 💼 | on; her job is her own | One person asks one player: the job, its people and its pay are hers alone, also in a group (two friends can have two different jobs at once). The rooms (stairs, printer's, the wedding) are private. People near her see the first three teachers of her line (`ctx.mp.showMine("bj_teachers")`, 0 messages); the trailer with the piano, the pages in the wind and who came up to her aren't drawn for others (a code-built model can't ride on `showMine`). No new message, no server change. |
 | regulars 🫶 | on; hers alone | Who remembers whom is each player's own (friendship, chapters, tips); the six stand there on her screen once SHE has met them, so two friends side by side may see different people. Not shared on purpose: a regular is somebody who knows HER. No message, no server change. |
@@ -1641,6 +1666,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.gone` | gone | 🧳 `add(who)` → row \| null · `at(place)` · `get / all(by?)` · `found(id)` · `move(id, place)` · `back(id, how)` · `handle(by, fn)` · `addPlace(id, place)` · `await ready(id)` + `spawn(id)` → Person · `talk(id, io)`; events `gone:add / found / back` (the contract: `docs/next/ci-vanish.md`) |
 | `ctx.vanish` | vanish | 🧳 `on` · `job` ({ c, step: find \| scene \| show }) · `offer` · `done` [cases] · `debug` (`send(c)`, `at(c, step)`, `enter()`, `F`); events `vanish:job { c }` · `vanish:glad { c }` · `vanish:gone { c, name, newName, place }` · `vanish:done { c, g, n, client, name, place }` |
 | `ctx.hands` | hands | 🙌 **one thing, many hands** (roadmap 120, `ci/manyhands`; `?hands=0`): `open({ id, kind: "push" \| "count" \| "hold" \| "carry" \| "chain", need, at, to?, grips?, label, word, can, draw(s), done(r), rt? })` → handle { p, n, mine, over, hands(), join(), leave(), close() } \| null · `get(id)` · `busy` · `let()` · `clock()`; events `hands:on / off / pull / done / moment / five / picture / paid` (the contract: `docs/next/ci-manyhands.md`) |
+| `ctx.space` | space | 🚀 **SCHLEP-X** (roadmap 121, `ci/space`; `?space=0` off): `live()` ask this first · `frame()` the site's own metres ↔ the world · `inside(x, z)` · `clock` { `now, slot, at, next, book, rest` } · `site` { `built, rocket, hold, release, lift, arm, hush, person` } · `ride` { `go(o)` → result \| null, `couch(person)`, `warm, abort, on, busy, phase, last` } · `ways` { `offers(at, who)`, `add(fn)` (a way up of yours), `talk, board, rank, ticket, seats, hull` } · `after` { `tale(who)`, `news()`, `theirs()` }; events `space:launch / zero / scrub / booster / site / enter / souvenir / book / board / inside / up / part / orbit / window / walk / job / home / way` (what they carry: › SCHLEP-X) |
 | `ctx.guys` | guys | 🫱 `add(def)` · `met / owe / owes / standing / letDown(id)` · `use(id, door)` → { ok, why, line } · `await drop(door, { name, emoji, color, person })` → null \| { ok, id, line } · `biz / greet(id)` · `waiting(worst)` · `ring(id)`. Doors: window · judge · inspector · contractor · rental. Events `guys:helped / use / ring / answer / sour / done`. |
 | `ctx.bigjobs` | bigjobs | 💼 `on` · `job` (the one she's on: { id, ed, step, … }) · `offer` (who is asking) · `done` [{ id, q, g, n, day }] · `debug` (`take(id)`, `days(n)`, `A.force`). Events `bigjobs:start { id }` · `bigjobs:done { id, g: flop / so / good / great, q, n, who, … }` · `bigjobs:drop { id }` |
 | `ctx.regulars` | regulars | 🫶 `on` · `list()` → [{ id, name, jobs, ch, bond, … }] who she has met · `debug` (`done(kind, pay)`, `days(n)`). Events `regulars:met { id, name }` · `regulars:tip { id, n }` · `regulars:chapter { id, ch }` · `regulars:end { id }` |
@@ -2680,6 +2706,10 @@ in a box, so no AI. Friends: on the highway the party's road-frame netcode; in a
 corner never snaps; a frame / zone change bumps the respawn counter (friends poof instead of sliding); friends in
 another zone are hidden (`show(p)`), the 👯 app says where they are and **🚀 warps** you there. My extras ride in `d.x`
 (`{z: zone, ex: exit s}`), town coin pickups reuse the party's `"k"` broadcast (`"c-1:i"`, chunk −1 = the town).
+🔁 **Laps** (`party/laps.js`; tests `partylaps`, `friendslaps`): the road is a loop, but every lap (and its copy of a town) lies
+~15 km further on in a screen's world, and each friend's own run is on its own lap. Whatever a friend sends is moved onto MY lap as it comes in
+(`net.js › onMyLap`), so readers of a peer (`p.samples`, `p.x`, `party:bc`, host events, `A.g`) never think about laps. **A new extra / broadcast / event that
+carries world x, z or a road metre goes into the tables at the top of `laps.js`** (or is sent in the town's local metres).
 **Games** (`games.js`): the host owns `A.g` (a plain object in the activity state: the whole truth in every host
 snapshot); screens claim only what they saw (reliable events `owg` start · `owf` finish · `owb` bust · `owd` delivered
 · `owk` kugel pass · `owp` snap) and the host validates against `g` (game number, holder, head start…). Solo, the
@@ -2822,7 +2852,7 @@ discount: a home's value never depends on it, so nothing to flip); her FIRST hom
 owned, nothing bought yet) asks 10 / 20 / 35 % down over 30 or 45 played days; one goal line at the top of 📞 the realtor's
 contact (`moveOutStep()`: office → look inside a starter home → buy → "Start my days here"; gone once her days start at a home
 of her own). A played day earns ~500–650; starter homes are ~5,200 (Midwood) / ~7,000 (Lakewood). **d2**: a friend in her home
-sees HER decorations — `party.js` publishes them as `d.x.rd` (one base-36 char per decor slot, parallel to `d.x.re`; a separate
+sees HER decorations — `party.js` publishes them as `d.x.rdc` (one base-36 char per decor slot, parallel to `d.x.re`; a separate
 key so older clients ignore it) → `friendDecor(id)` → `house.js` (inside) + `yard.js` (outside); 👯 "Come to my place"
 (`visit.js`, a `ctx.group.invitable`): the home's id rides as `d.x.rv` for 30 s, friends who say yes get 🏠 Go there to it
 (`goBlock(id, { friend: true })`). The five things Ima's house had that her homes didn't: the couch (inside — the kit couch in
@@ -8058,3 +8088,136 @@ One thing in the world that whoever is there can put her hands on; one person ca
 ## 🥧 What's in the kugel? + 📏 One inch a night (roadmap 116, ci/oneinch)
 - **`features/kugel/`** takes ONE front that was closed for good on Kings Highway (`addGoneSign`, tag `kugel:front`; it keeps the town's shared CLOSED sign cell, its own board is drawn by `street.js`). Rooms `kugel` (dressed by `CUR.dark`: the dining room by day; the same room + the kitchen after closing) and `kugelcellar`; from one into the other: `rt.opts.exit` → `setState("kugelStairs")` → `enter` (a room's state entered twice closes the new room). Night: `nightTick` = hum / warn / quiet; moving while it's quiet fills `N.alarm`; `caught()` feeds her. People below come from `rules.js › below` + `ctx.gone.at("kugel-basement")` (optional). Everything costs or is free; nothing pays.
 - **`features/oneinch/`** dresses one of homes' own doors: `state.js › household()` sets the record's name, cast, `scenes` / `scene()` and `nudge(room, name, p)`. homes/house.js calls `home.nudge` in `build1` before a piece is built, so everything that stands on or by it follows. The door is kept off the market with real estate's own `rec.family` flag while it's his (a registry source would make homes give the door up).
+
+## Wrapping the shadow pass
+Never assign `renderer.shadowMap.render` yourself: a lost graphics context gives a new shadowMap and the wrapper is gone. Use `roundShadows(renderer, render => function () {…})` (`core/shadowpass.js`). Test `contextback`.
+A picture you draw ONCE into a render target is empty after such a loss, and so is all you trust the card to hold: say `whenBack(renderer => draw it again)` (`core/comeback.js`). Test `contextback2`.
+
+## People: heads, faces, steps, feet (`core/people.js`, `features/lulu/npc.js`, `core/feet.js`, `ci/glowup6`)
+A townsperson drawn in one draw (`NpcPerson`) has a head of its own: `person.vis` = [turn, nod, smoothed speed, seconds still speaking, mouth], worked out in
+`Person.update` when `person.headOwn` is true, and sent as the sixth limb matrix (`uM[5]`) + `uF` (eyes, mouth). `lookAt` / `glance` turn the head first, the
+shoulders follow. `person.speak(secs)` moves the mouth; every speech bubble over a person calls it. The bake (`homes/skinrig.js › SLOT`) marks eyes (4) and mouth (5) by their
+material's name. **Anything hung on `limbs.Body` keeps the head with the body** (hang a hat there and it stays on). Steps come from the leg's length (`stepRate`, `stride`): move a walker by
+the same speed you pass as `walk`, or the feet slide. On LOW `feetFrame` puts one shade under everybody live, one instanced mesh a scene (never carry an instanced mesh from a room that closes into the next).
+When the live budget lets somebody go (`npc.js › drop`), what they wore and carried is freed with them (`undress`); a shape to keep: `core/kept.js › keep`. Shapes that can wait a moment
+are made within a little time a frame: `core/groups.js › FrameTime`. Test: `livefaces`.
+
+## SCHLEP-X (`features/space/`, roadmap 121, `ci/space`)
+`data.js › SWITCH` (ON; `?space=0` / `1`). Plan, contracts, budgets: `3d/docs/next/ci-space.md`; each part's own note `ci-space-a.md` (site) · `-b.md` (orbit) · `-c.md` (ways) · `-d.md` (after). Everything asks `ctx.space.live()` first: the switch, not Dina's mode, `ctx.region` us; and `clock.rest()`: Shabbos, Yom Tov, fasts, the afternoon before.
+- **What all parts stand on:** `data.js` names + measures · `clock.js` when it goes (one slot = 900 s; which end, fly / tip / scrub, comes from the slot's number, so every screen agrees without a word on the wire; `book()` = her own crewed flight in between; `force` for tests) · `path.js` the way up and down, pure: the show from the road and the window she looks out of read the same function · `place.js` the site's frame. The save `store("space")` has one drawer a part; nobody writes in another's.
+- **`site/`, the place:** from the start only `index.js` + `site-data.js` (the reserved ground, floor, signs, the pin `hw:space`, the clock's events). The rest is `launchsite.js`, fetched within 2 km or 75 s before a launch she could see, built from 700 m a step a frame, put away at 950 m. **Nothing that is there from the start may import another file of `site/`**, or it all comes along. `hold(who)` / `release(who)`: the ride has the lift and the arm. `person(id).obj.visible = false`: whoever hides a person has them until they show them again. `livery.js` = her own paint, a friend's as one number.
+- **`orbit/`, the ride:** `ride.go({ way, role, suit, trick, job, with, quick })` → `{ how: "home" | "abort", secs, saw, job, walk, vayter, landed }`, or null when it didn't leave. One foot script stepped by phases: `lift · arm · enter · straps · count · climb · hush · drift · window · dock · through · room (scope, ima, soup, sit) · gloves · lock · walk · reel · comein · leave · belt · flip · burn · fall · touch · field`. The world is swapped for space in the white of the cloud (`path.js › T.swap`): `ctx.view = { space, scene, camera, frame }` says so to the rest of the game. `index.js` and `ride.js` are the light part, `all.js` brings the rest once she's on the site.
+- **The net under the phases (`net.js`):** `MOST` = a longest time for each. One that takes longer or throws → the next safe part (off the tower → her seat → the fall → the grass), with `[space ride] net: a → b` in the console. A new phase needs its row there; `spacenet` breaks them on purpose.
+- **`ways/`, how she gets a seat:** `job.js` (a careers row) · `rich.js` · `power.js` · `crook.js` are the light halves; `load.js` → `play.js` brings the scenes, each one `stage.js › play()`. Every way ends in one door, `board()`. Numbers `ways-data.js`, sums `rules.js` (pure), words in the `*-lines.js`. Bills go through `ctx.highlife.addBill`, favors ask `ctx.power`'s rungs, being caught is `ctx.law.arrest` / `addWarrant` with charges from `CROOK.charge`.
+- **Foot's own goal** ("Find a car") is hidden by a class on the page, not by a flag in foot: `space-way` while a scene plays, `space-errand` while a way is going on, `sp-ride` during the ride; one rule for the three, `.foot-goal { display: none }`.
+- **`after/`, what it changes:** all from one event, `space:home`. Words + numbers `after-data.js`, choosing `rules.js` (pure). Tushla's price holds the town's opinion of the last launch, so launches never add up (`market.js`; `scripts/space/tushla.js` is the sim). `sound.js`: everything heard, made in code; between `cut()` and `hear()` the output is zero, so a new sound must go through its lines.
+- **With friends (`after/friends.js`):** everybody flies their OWN whole ride and leaves at the same second; nobody can hold, hurt or lose anybody. Asked through `ctx.group.invitable("space.seat")`. On the wire: `rkt` on the group's update (15 values: role, key, liftoff, where, couch, microphone, heard, place, paint) and ONE event a flight, `mp.event("rkt", { t, h })`. Lines at the microphone travel as numbers; everything read is checked, else ignored. Her count waits up to 20 s for a friend's straps.
+- **The town looks up:** `homes/crowd.js › lookUp(at, secs, { key, n, r })` → how many are looking. One more person a call, each once per `key`, on her own screen only; free for anything else in the sky.
+- **Events:** `space:launch { n, t0, end, crewed }` (5 min before) · `zero` (the same) · `scrub { why, who, n }` · `booster { end, n }` · `book { t0 | null }`; on the ground `site { on }` · `enter { room }` · `souvenir { id, n }`; on the ride `board { way, role, t0 }` · `inside` · `up` · `part` · `orbit` · `window { s }` · `walk { on, secs }` · `job { id, grade }` · `home { way, role, how, saw, grade, secs, walk, vayter, landed }`; and `way { id, step, … }` for whatever happens on the way to a seat (the table in `ci-space-c.md`).
+- **`moon/`, further than round (`ci/moon`; contracts `3d/docs/next/ci-moon.md`):** the same foot script with more phases: `m_burn · m_coast · m_turn · m_down · m_out` → `m_walk` → `m_in · m_back` → the ride's own `belt`. A flight with `to: "moon"` has `r.mf` (far.js) and `r.moon` (the ground, her, `hold` = who has her hands); an ordinary one has neither and takes none of these paths. From the start only `index.js`, `moon-data.js`, `ways.js`, `after.js`, `live.js`; the rest is `all.js`, fetched when she goes. Nothing of the moon may import `all.js` or `shared.js` for the square's screens (they would bring the whole moon to the city).
+  One moon: the ground comes from `GROUND.seed`, never change it (flags and prints stand on it); who is there now = the place room `WTMOON`; blocks are asked in ONE place, `shared-net.js › hides(uid)` / `blocked(name)`. The seat `S.moon.w.tk` is used up only in `ways.js › home()`. `renderer.info` forgets the ground's shadow pass: add `G.st.cast`. `core/post.js` reads an optional `scene.userData.bloom` (without it exactly the usual glow).
+- **Tools and tests:** `node scripts/space/imports.mjs` after every merge (does each import point at something that is there?) · `scripts/space/*.js` for pictures and measuring · 16 tests `space*`, `spacewhole` is the whole trip on LOW and MEDIUM.
+
+## Voice chat (`features/voice/`, `server/voice.mjs`, `ci/voice`)
+Friends in one group talk, browser to browser. **The website only** (the owner: not in the app until its first version is approved): `gate.js › allowed()` is asked at every door and says
+no unless the page is surely a website; in the app `ctx.voice` is null, `call.js` is never loaded and `getUserMedia` / `RTCPeerConnection` are never touched (test `voiceapp`).
+- **Files:** `gate.js` (where it exists, `can()`) · `index.js` (the button, the key, 👯 rows, settings; loads the calls when a group forms) · `call.js` (the calls) · `sdp.js` (a call's
+  papers) · `prefs.js` (localStorage `lulu3dVoice`, this device only, never in the save).
+- **`ctx.voice`:** `available joined mic tap() talking(uid) kind(uid) mark(uid) myRow() friendRows(uid) wire(el, api) debug()`; event `voice:change`. Null-check it.
+- **On the wire.** Snapshot field `d.vo` (`net.js › setVoice`): `"-"` could but hasn't joined · `"<call id>:0"` muted, `:1` microphone on, `:2` only listening · none = no voice (the app). Two
+  relay events (`net.js › sendRel` / `party:rel`, the relay's `r`): `vk` (a fresh public key + her friends-id) and `v` (sealed for ONE friend with that key: `o` offer, `a` answer, `r` please call,
+  `n` I have no such call). About 3–4 events a call, none while it runs. Her internet address is only ever inside a sealed `v`, to somebody who has joined too.
+- **Papers:** no text from another page reaches the browser. `sdp.js › check` lets six fields of a known shape in and `unpack` writes the description around them.
+- **Muted unless she taps to talk:** `openMic()` has one caller, `tap()` when she is already in. `quiet()` mutes her on a lost line, the page put away, another microphone. A new leader touches neither the calls nor a microphone.
+- **Who calls:** the smaller uid. No answer in 12 s → a credential for the helper server if the relay gives one, once more; then "can't reach", and again after 16–60 s. A hiccup over 4 s → the same
+  call on another road (ICE restart). A friend whose line to the relay closed is let go of after 20 s; leaving, switching off and `pagehide` end everything at once.
+- **Blocks:** a blocked friends-id gets no key, no answer and no call. Both sides must agree, so one block is enough. Nobody can unmute anybody: there is no message for it.
+- **Sound:** friends go beside the game's sound (their own gain → the speakers), so Sound off doesn't silence them; `audio.js › duckVoice(k)` steps the game back to half while somebody talks. After the
+  microphone opens or closes the game's sound is woken three times (an iPhone changes its audio route).
+- **Limits of the helper server:** `server/README.md` › Voice. **Party parity:** it is a group's own thing; alone there is none. Shabbos doesn't stop it (players talk, not Lulu); Dina's mode has no group.
+
+## Every hoop plays (`features/ball/`, `ci/playable-out`)
+`index.js` + `sites.js` are all of it that loads with the game: twice a second `nearest` looks for a hoop within 42 m of her feet, and then `game.js` (+ `look.js`, `wire.js`, `folk.js`) is imported. A **site** is one hoop in one shape (rim, board, the ground in front, the arc, 21's line, the chalk mark, where the ball lies, where the local waits); a new hoop anywhere = one more line there (Lakewood's garages say where theirs hang through `housefronts.js`'s `add.hoop` → `T.hoops`; the harbor's come from `chopper/data.js › COURTS`).
+- **A shot is six numbers** (`rules.js › launch`: where it leaves her hands, how fast), flown in whole 1/240 s steps with the ring, the board, the net, a car in the driveway. Nothing is decided beforehand. The meter's timing + how she stood only bend the six numbers (`errors`). Pure: `ballrules` runs it in Node.
+- **One ball, one last word** (`wire.js`, `d.x.bk` = [hoop, touches, mode, where / six numbers, whose, game's count, game, local], 0 messages): every touch raises the count, the higher count wins, the smaller uid at a tie; the score has its own count and only the shooter's screen writes it. Whoever is at the hoop repeats the last word, so a friend who walks up later has it. One-on-one's local is run by whoever asked her to play; the others draw her where that screen says.
+- **Her body**: walking with the ball is foot's own walk (police, traffic, friends go on); only the shot is a `ctx.foot.script`. Held gestures are `ballDribble` / `ballLift` / `ballGuard` with `low` set every frame.
+- `ctx.ball.shootFrom({ x, z }, cb)`: a shot by hand from a spot for another feature's game (H-O-R-S-E) → `cb(made)`, `cb(null)` = she walked off.
+- Events: `ball:shot { made, d, e, streak, site, place }` · `ball:game { k: 21 | 1, op: start | won | lost | left, … }` · `ball:block` · `ball:steal`. Save `ball`. **Party parity:** as above; strangers see the ball as a puppet (`ball_low`, `ball_up`). Never in Dina's mode.
+## The piano (`features/piano/`, `ci/playable-in`)
+
+One engine for every piano and keyboard in the world. A room says where one stands and gets back what its ✋ needs:
+`const X = ctx.piano.add(rt, { id, seat: { x, z, ry }, kind: "piano" | "keys", stand, cols, name, house, key, before, after, rest })` →
+`rt.hot({ …, label: X.label, action: X.open })`. `seat.ry` faces the keys; `cols` are the colliders she sits inside (off while she plays).
+
+- **`index.js`** is all that loads with the game. `label()` runs only when she stands beside it: that is when `play.js` (with the rest) is imported.
+- **`tunes.js`** (data) + **`rules.js`** (pure): `Run` = one go at a tune. It begins on her first right note. `wait: true` (a tune not in `S.known`)
+  holds the time at every note until she finds it; else a note more than 0.25 s late is missed. `leftHand()` makes the other part from the
+  chords (or `low`). `Ear` judges free playing ("nice" / "ok" / "mash"). A pad presses `loose`: any octave, a black key by the white one below.
+- **`synth.js`**: three notes an instrument, drawn once by an `OfflineAudioContext` (off the main thread), played faster / slower; ≤ 26 voices; the rooms'
+  plain `tone` until they are ready.
+- **`keys.js`**: the keyboard + the falling notes on one 2D canvas, redrawn only when something on it changed; the sheet's strip (upright: over the keys;
+  sideways: at the top). `body.piano-play` puts the walking controls away and GET UP under the phone button.
+- **`play.js`**: the room mode. The lens is `rt.camFn` (+ `camFn.fades`, and **`camFn.keep(mesh)`**, new in the interiors engine: what the shot is OF never
+  fades; a house's small things are one merged mesh, the piano with them). While she plays, letters are the piano's: a capture listener on the
+  window keeps them from the game. `homes`: □ / d-pad ↓ don't roll / crouch her while a mode runs.
+- **The guitar** (`kind: "guitar"`, `obj: ctx.piano.guitar(rt)`): eight pads (`STRUM`), `Run`'s part `"strum"` = the tune's chords, `synth.strum()` string by string; `seat.ry` faces
+  the room, `obj` is carried and put back. Known / best are kept as `g:<tune>`. One player (a friend hears it: note = C3 + the chord).
+- **`room.js`**: who listens. In a sneak visit note 3 is homes' `bang()` (the nearest grown-up comes); while it goes well (`q ≥ 0.6`) whoever is near and
+  noticing is `fooled` for a moment at a time, and is himself again 2 s after the end. The lullaby halves `V.hush` for 40 s. `S.who[house]`
+  = the last tune + stars there (24 kept): said to her the next time she is a guest.
+- **`net.js`**: `d.x.pn = [piano, side, seq, t0, notes, tune, start, hit, due]` on the group's own update (0 messages more). A friend's keys sound 380 ms
+  after she pressed them, in her rhythm. Two at one bench: the later uid moves to the low end; the first right note sets `start` = the
+  group's clock + 2.4 s; each screen plays the friend's half on time itself and leaves a hole where she missed.
+- **Party parity:** friends in the room hear it and join; every piano stands in a friends-only room (houses, residences) or one that isn't shared (the King
+  Dovid's lobby), so strangers never meet one. Dina's mode: none (`add` returns null). Nothing pays; `piano:played { tune, stars, two, heard }`.
+
+## Table tennis (`features/pingpong/`, `ci/playable-in`)
+
+`ctx.pingpong.add(rt, { id, x, z, ry, foe, color, rest })` puts a table in a room (four meshes, one collider), somebody of `people.js` at its far end and the ✋ at the
+near one. `index.js` is all that loads with the game; `play.js` comes when she is within 4.5 m (or a friend / a stranger in the room is playing).
+
+- **`rules.js` (pure).** A ball's whole flight is worked out the moment it leaves a bat: `shot = { legs, end: "in" | "net" | "out", tc, hit }`, from nine whole numbers
+  (`shot.w`), so `fromWire()` gives the same flight on any screen. `strike()` turns aim, power, timing error and stretch into the next one, with no dice.
+  `Match` keeps serve, rally, points. `think()` is the other player: only his spread, legs, nerve and dislikes come from `people.js`.
+- **`play.js` › `Table`.** `frame()` runs every frame for a game of hers or one she watches. Bodies stand off the bat side; the arm goes to the bat through `Person.hand`.
+  The lens is `rt.camFn`; while a ball comes at her it is drawn over her back. Game time runs at 0.86.
+- **`net.js`.** `[table, side, n, first, ball, s0, s1, by, vs, match]`: the last ball + the score, on updates that go out anyway (0 messages more). Each screen hits its
+  own balls and says itself that it missed; net / out follow from the ball. A ball going to a friend is drawn a little slower, so her answer is there in time.
+  The near end keeps the match; a second friend waits for a turn; a friend gone 2.5 s = the regular is back. Strangers get the first eight fields as `d.tt`
+  (checked by `wireOk`), they watch.
+- **Party parity:** on, together. Dina's mode: none. Nothing pays; `pingpong:over { foe | pal, won, score, rally }`.
+
+## The handball wall (`features/handball/`, `ci/playable-out`)
+One court at `chopper/data.js › WALL`; `game.js` is imported within 45 m of it. A hit is six numbers (`rules.js`, pure, 1/240 s steps), and one count (`G.q`) covers ball, turn and score together, so a friend's screen can never have the ball of one moment with the score of another: `d.x.hw` = [touches, in the air?, six numbers, the game, whose screen runs Faigy, where she stands], 0 messages. The one whose turn it is judges the rally on her own screen. `aimed` takes a hit off until it lands inside the lines, then adds how badly she met it. Events `handball:game` · `handball:rally` · `handball:point`; save `handball`. **Party parity:** friends join and see everything; strangers see her throw pose only. Never in Dina's mode.
+## Chess (`features/chess/`, `ci/playable-in`)
+
+`ctx.chess.board(rt)` builds a set (a board, 64 squares, six instanced pieces: 8 draws, its own shapes, no .glb); `ctx.chess.add(rt, { id, set, x, z, key, house })` makes
+it playable → `{ label, open }`. In a house `homes/dress.js` picks the table (`a.board`, an entry of `whoPieces`, so it isn't in the merged mesh) and
+`homes/usables-house.js` gives it its ✋. `play.js` is fetched when she stands by one, or when a friend may be playing.
+
+- **`rules.js` (pure).** All the rules: castling, en passant, a pawn that arrives is a queen (no choice to make), mate, stalemate, three times the same, too few pieces.
+  `perft` proves it against the known counts. `pack()` / `unpack()`: a position = 64 letters + whose move, castling, en passant, quiet moves, the move's number; the
+  same string is the save and the wire. `between(G, s)` finds the move that makes one of the other. `Thinker.step(ms)` looks ahead a little every frame (4 ms).
+- **`lines.js`.** How far each of the family looks, how often they slip and by how much, and what they call out.
+- **`play.js`.** `rt.runMode` + `rt.camFn`: the lens fits the board to the glass, upright and sideways. Bubbles are put off while she plays (they'd lie on the board): what
+  is said is on the strip `#chTop`. Sneaking: one move, then she's up; `recall()` is the family noticing.
+- **Party parity:** on, together (friends-only rooms). `d.x.cb = [board, color, position]`; the higher move number is right; the one who sat first is the house's game.
+  Dina's mode: none. Nothing pays; `chess:over { by, r, n }`.
+
+## The model railway (`features/railway/`, `ci/playable-in`)
+
+`ctx.railway.board(rt)` builds the table (one vertex-colored mesh from `Heap` + a train standing on it: 3 draws); `ctx.railway.add(rt, { id, set, x, z, house })` makes it
+playable. In a house it is the `railway` piece of `homes/dress.js` (`own: true`: not part of the merged mesh), placed by `homes/usables-house.js`.
+
+- **`rules.js` (pure).** Four ways between two ends (0 / 1 over the top, 2 / 3 back along the bottom), points at each end, forward only. `Train`: speed, `coast()` (the
+  mark), `lean` in tight corners → off, `spot(k)` = where coach k is on the way she came. `Day`: who waits for which station, seats, the family's train (`drive()`: it keeps
+  its distance, so a bump is hers), 2 minutes. `driver(slip, limit)` drives a day for the tests. `Ghost` = a friend's train between two messages.
+- **`play.js`.** `rt.runMode` + `rt.camFn`; upright the table is seen from its short end, so its long side goes up the glass. The way she'll go is lit up.
+- **Party parity:** on, together. `d.x.rw = [table, seat, the day's start (party clock), way, mm, mm/s, points, coaches, who's aboard, off, home]`. Each screen moves its own
+  train and says itself that it bumped; the earlier day counts for both. Dina's mode: none. Nothing pays; `railway:over { n, perfect, falls, two }`.
+
+### Something to play in her own home (`realestate/playcorner.js`)
+
+A decor slot of its own, `PLAY` (`decor/data.js`): `slotById("play")` finds it, `SLOTS` doesn't list it, because Ima's house has no such corner. `showPlay(rt, opt)` stands
+one in the living room (previews too), `playCorner(rt, …)` gives it its ✋ and the catalogue's. For friends it is an entry of its own in `d.x.rdc` (`<x,z>;<option>`, none while
+the corner is empty), so a page from before it skips it and still reads the rest. `ctx.chess.add({ phone: true })` = Abba plays by phone when nobody is home.

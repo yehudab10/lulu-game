@@ -66,7 +66,8 @@ css("yacht-name", `
 .yn-card { max-width: min(520px, 94vw) !important; } .yn-stern { width: 100%; max-width: 440px; border-radius: 14px; display: block; margin: 6px auto 10px; }
 .yn-ideas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; } .yn-ideas .btn { font-size: 14px; padding: 7px 12px; width: auto; margin: 0; }
 .yn-in { width: 100%; box-sizing: border-box; font: 700 18px var(--font); padding: 10px 14px; border-radius: 14px; border: 2px solid #1E5A8A55; text-align: center; background: #fff; color: #2b1b2e; } .yn-why { min-height: 1.3em; margin: 6px 0 2px; font-size: 14px; color: #B71C1C; text-align: center; } .yn-why.ok { color: #1B7F3B; }
-@media (max-height: 480px) { .yn-card .yn-why { min-height: 0; margin: 2px 0; } .yn-card .btn:not(.nav) { margin: 3px auto; } .yn-stern { max-width: 165px; margin: 2px auto 6px; } .yn-card h2 { font-size: 20px; margin: 0; } .yn-ideas .btn { padding: 5px 10px; font-size: 13px; } }`);
+@media (max-height: 480px) { .yn-card .yn-why { min-height: 0; margin: 2px 0; } .yn-card .btn:not(.nav) { margin: 3px auto; } .yn-stern { max-width: 165px; margin: 2px auto 6px; } .yn-card h2 { font-size: 20px; margin: 0; } .yn-ideas .btn { padding: 5px 10px; font-size: 13px; }
+  .card.yn-card .menu { flex-direction: row; justify-content: center; gap: 10px; margin-top: 4px; } .card.yn-card .menu .btn { width: auto; flex: 0 1 auto; margin: 0; padding: 9px 20px; font-size: 16px; } }          /* (Buy it over Not now: the way out was cut in half) */`);
 export function paintStern(cv, name) {
     const g = cv.getContext("2d"), w = cv.width, h = cv.height; const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, "#BFE3F7"); s.addColorStop(0.55, "#E4F3FB"); g.fillStyle = s; g.fillRect(0, 0, w, h); g.fillStyle = "#2B85B4"; g.fillRect(0, h * 0.8, w, h);
     g.fillStyle = "#FFFFFF"; g.beginPath(); g.moveTo(w * 0.1, h * 0.2); g.lineTo(w * 0.9, h * 0.2); g.lineTo(w * 0.86, h * 0.84); g.lineTo(w * 0.14, h * 0.84); g.fill(); g.fillStyle = "#FF4FA3"; g.fillRect(w * 0.105, h * 0.27, w * 0.79, h * 0.035); g.fillStyle = "#B98A55"; g.fillRect(w * 0.04, h * 0.82, w * 0.92, h * 0.05);
@@ -87,7 +88,7 @@ export function nameCard(tier, price, start = "") {
         card.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => { inp.value = b.dataset.t; show(); SND.tone(520, 0.05, "triangle", 0.05); H.setFocus("ynUse"); }));
         inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); use(); } if (e.key === "Escape") inp.blur(); }); inp.addEventListener("click", () => inp.focus()); inp.addEventListener("input", show); show();
         BK.card = { use, input: inp, close: () => done(null) };
-        ctx.foot.script({ update(dt, P) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#ynStern")) { open = false; res(null); return false; } H.menuInput(P); return true; } });
+        ctx.foot.script({ update(dt, P) { if (!open) return false; if (!H.screenOpen() || !H.screenCard().querySelector("#ynStern")) { open = false; res(null); return false; } H.menuInput(P); return true; }, abort() { if (open) { open = false; if (H.screenOpen() && H.screenCard().querySelector("#ynStern")) H.hideScreen(); res(null); } } });      // (the title screen with the card up: he never talked again)
     });
 }
 Object.assign(ctx.yacht.debug, { BK, table, take, nameCard, paintStern });

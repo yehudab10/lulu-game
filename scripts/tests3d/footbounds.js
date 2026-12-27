@@ -251,6 +251,8 @@ module.exports = {
     const pre = await g(`(() => { const b = ctx.foot.bounds.state; b.gapT = 0; b.aim = 500; const ok = !!ctx.foot.debug.startChase(); return { ok, count: b.count, shoos: b.shoos }; })()`);
     const c0 = pre.count, sh0 = pre.shoos;
     t.check("a foot chase starts", pre.ok);
+    const run = await t.L(`import("./js/input.js").then(async m => { const was = m.input.device; m.input.device = "touch"; const f0 = __lulu3d.frames; await new Promise(ok => { const w = () => (__lulu3d.frames - f0 > 4 ? ok() : setTimeout(w, 5)); w(); }); const x = (document.querySelector(".foot-chase") || {}).textContent || ""; m.input.device = was; return x; })`);
+    t.check("on a phone the chase says how she runs there (it said NITRO: no such button on foot)", /RUN/.test(run) && !/NITRO/.test(run) && /stick/.test(run), run);
     await t.frames(3);   // (let the probe see her new spot first: the teleport isn't a step)
     await t.L(`Object.assign(window.__fb, { maxStep: 0, stuck: 0, maxStuck: 0, maxD: 0 })`);
     await t.stick(1, 0); await t.hold(5, 1);

@@ -2,9 +2,11 @@
 // the streets, the towers and the empty lots): the two tubes (tube.js, the same model as at the lap's mouths), a site
 // hoarding round every lot nobody has claimed yet, Kugel Green's paving, the fence + board round the Times Square block,
 // Dead Battery Park's sign. Everything goes in ctx.manhattan.root() (town-local metres) and leaves with the town.
+import { readBoth } from "../../core/twoway.js";
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { signTexture } from "../../world.js";
+import { seeThrough } from "../../core/seethrough.js";
 import { GRID, LOTS } from "./data.js";
 import { buildTube } from "./tube.js";
 import * as L from "../town/towns/manhattan-lines.js";
@@ -42,7 +44,7 @@ function boxes(list) {
 }
 /** A board facing `ry` (a sign texture on a plane, both faces). */
 function board(lines, x, y, z, w, h, ry, bg = "#1B5E20", fg = "#FFFFFF") {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)), side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), readBoth(seeThrough(new THREE.MeshBasicMaterial({ map: signTexture(lines, bg, fg, 1024, Math.round(1024 * h / w)), side: THREE.DoubleSide }), { all: true })));      // (it stands on the sidewalk: cut away while it is between the lens and her)
     m.position.set(x, y, z); m.rotation.y = ry; m.name = "MhBoard";
     return m;
 }
@@ -56,6 +58,9 @@ export function buildInside(root, claimed) {
         const T = buildTube({ len: P.len, P: P.P, style: id, berm: true, sign: id === "a" ? L.SIGNS.tunnelA : L.SIGNS.tunnelB, name: "MhTube" + id.toUpperCase() });
         add(T.group); own.push(T);
         cols.push(...T.colliders);
+        // (the grass bank over it, as far as the water and a bit: she walked into it from the side and stood inside the hill)
+        const wall = (t, r, q) => { const a = P.P(t, r, {}); cols.push([a.x, a.z, q]); };
+        for (const side of [-1, 1]) { for (let t = 0; t <= 78; t += 2.8) wall(t, side * 21.5, 2); for (let r = 11.5; r < 21; r += 2.8) wall(1.8, side * r, 1.8); }
         // the boards inside: the limit, every 300 m, over the way out
         for (let t = 120; t < P.len - 200; t += 300) for (const [dt, ry] of [[0, P.h + Math.PI], [24, P.h]]) { const a = P.P(t + dt, 0, {}); add(board(L.SIGNS.tubeLimit, a.x, 5.6, a.z, 6, 0.9, ry, "#FFFFFF", "#111111")); }
     }

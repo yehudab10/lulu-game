@@ -75,6 +75,39 @@ function matrix(x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
     return _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz));
 }
 
+/**
+ * All the painted pictures of a room are ONE mesh; a desk that fades out of the camera's way left its glowing monitor hanging
+ * in the air, on Lulu's back. `desk.picturesOn()` (engine.js › ridersOf, the first time that piece fades): the pictures that
+ * lie on this piece of furniture move out into a mesh of their own, that fades with it. Nothing is drawn extra before that.
+ */
+function picturesOn(furniture, all, quads, add, rt) {
+    const geo = all.geometry, P = geo.attributes.position, v = new THREE.Vector3(), of = new Map();
+    for (let i = 0; i < quads.length; i++) {
+        const on = furniture.find(([, B]) => [0, 1, 2, 3].every(k => B.containsPoint(v.fromBufferAttribute(P, i * 4 + k))));
+        if (on) { if (!of.has(on[0])) of.set(on[0], []); of.get(on[0]).push(i); }
+    }
+    for (const [piece, list] of of) {
+        const before = piece.picturesOn;
+        let own = null;
+        piece.picturesOn = () => {
+            if (!own) {
+                const g = new THREE.BufferGeometry(), n = list.length;
+                for (const name of ["position", "normal", "uv"]) {
+                    const A = geo.attributes[name], k = A.itemSize, out = new Float32Array(n * 4 * k);
+                    list.forEach((q, j) => out.set(A.array.subarray(q * 4 * k, (q * 4 + 4) * k), j * 4 * k));
+                    g.setAttribute(name, new THREE.BufferAttribute(out, k));
+                }
+                const I = geo.index, idx = [];
+                list.forEach((q, j) => { for (let k = 0; k < 6; k++) { idx.push(I.getX(q * 6 + k) - q * 4 + j * 4); I.setX(q * 6 + k, 0); } });
+                g.setIndex(idx); g.computeBoundingSphere(); I.needsUpdate = true;
+                own = add(new THREE.Mesh(rt.own(g), all.material), { ray: false });
+                own.name = all.name + "_" + piece.name; own.receiveShadow = all.receiveShadow; own.renderOrder = all.renderOrder;
+            }
+            return (before ? before() : []).concat(own);
+        };
+    }
+}
+
 export function dresser(rt) {
     const low = lowTier();
     const clusters = new Map();
@@ -178,7 +211,7 @@ export function dresser(rt) {
 
     /** Build the meshes (call once, after the last piece). → { pieces, meshes } */
     D.finish = () => {
-        const meshes = [];
+        const meshes = [], furniture = [];
         const solid = new Map();
         for (const C of clusters.values()) {
             if (!C.geos.length) continue;
@@ -188,6 +221,7 @@ export function dresser(rt) {
             const mesh = add(new THREE.Mesh(geo, m), { wall: C.wall, cast: C.cast && !low, ray: C.ray });
             mesh.name = "Dress_" + C.name;
             meshes.push(mesh);
+            if (!C.wall && C.ray) { geo.computeBoundingBox(); if (geo.boundingBox.max.y < 2.2) furniture.push([mesh, geo.boundingBox.clone().expandByScalar(0.06)]); }
         }
         if (canvas && (quads.paint.length || quads.lit.length)) {
             // (only the part that's painted, packed by a worker: 21 MB on the graphics card → 5 or less, the same pixels — ci/smooth)
@@ -213,11 +247,11 @@ export function dresser(rt) {
             tex.anisotropy = 4;
             if (quads.paint.length) {
                 const mesh = add(new THREE.Mesh(rt.own(merged(quads.paint)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
-                mesh.name = "Dress_paint"; meshes.push(mesh); painted.push(mesh);
+                mesh.name = "Dress_paint"; meshes.push(mesh); painted.push(mesh); picturesOn(furniture, mesh, quads.paint, add, rt);
             }
             if (quads.lit.length) {
                 const mesh = add(new THREE.Mesh(rt.own(merged(quads.lit)), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
-                mesh.name = "Dress_lit"; meshes.push(mesh); painted.push(mesh);
+                mesh.name = "Dress_lit"; meshes.push(mesh); painted.push(mesh); picturesOn(furniture, mesh, quads.lit, add, rt);
             }
             const sheet = rt.own(packSheet(painted.map(m => m.material), ctx.renderer));
             for (const m of painted) Object.assign(m.userData, { sheet, sheetH: H });          // (decor/house-set.js › fridgeArt hangs one more piece of it)

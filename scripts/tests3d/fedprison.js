@@ -87,6 +87,7 @@ module.exports = {
     await t.frames(150);
     await keep("bus-sideways");
     await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "fedprison"`, "Shlufy Pines: inside", 60000);
+    { const air = await require("../lib/floating.js")(t, { room: true }); t.check("Shlufy Pines: the benches have legs, the signs hang on something", air.length === 0, air.slice(0, 5).join(" | ")); }
     await talk(`(() => { const r = window.__interiors && __interiors.room; return !!(r && ctx.fedprison.term && ctx.fedprison.term.searched && !r.busy && !document.querySelector("#dialog.open")); })()`, "the search at the gate plays", null, 60);
     t.check("🔒 the room is locked: no 🚪 LEAVE, Back says why", await g(`(() => { const r = __interiors.room; return r.def.locked(r) === true && !r.spots.door; })()`));
     await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
@@ -212,6 +213,12 @@ module.exports = {
     await t.page.reload();
     await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "fedprison"`, "a reload → back inside", 60000);
     t.check(`🔁 a reload mid-sentence: back in Shlufy Pines, day ${dayR}`, await g(`${F}.term.day === ${dayR}`));
+    // a ride she sends for on the phone (her house, a car to a dinner) opened the locked room and set her down on the title screen
+    await t.frames(20); await g(`(window.__interiors.room.leave(), true)`); await t.frames(20);
+    t.check("🚗 a ride from the phone doesn't open the camp: she's still inside, and it says why", await g(`L3.state === "interior" && !__interiors.room.leaving && ctx.fedprison.serving`) && await dlgOpen(), await g(`L3.state`));
+    for (let k = 0; k < 8 && await dlgOpen(); k++) { await t.tap(0); await t.frames(4); }
+    await t.L(`import("./js/core/ctx.js").then(m => (m.setState("footRun"), 1))`); await t.frames(10);
+    t.check("🏛️ set down in the street somehow: the marshals bring her back, the same day", await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === "fedprison"`, "fetched back", 60000) && await g(`${F}.term.day === ${dayR}`)); await t.frames(20);
 
     // the time done → out at home
     await g(`(() => { const T = ${FD}.S.term; T.served = T.total - T.good - T.cut - 2; T.slot = 0; return true; })()`);

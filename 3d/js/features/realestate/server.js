@@ -57,6 +57,9 @@ export async function probe() {
     return SV.on;
 }
 
+/** When the server last heard of a change to a home (id → s). A slow hello asked BEFORE it is answered from before it: the house she had just sold
+ *  came back to her as "restored", the one she had just bought was "seized and gone". */
+const changedAt = new Map();
 /** Claim a home on the server before the coins move. → { ok, why, server } (server off / unreachable: ok, queued) */
 export async function claim(id) {
     const m = me();
@@ -66,7 +69,7 @@ export async function claim(id) {
         if (r.st === 429) { await new Promise(res => setTimeout(res, 3200)); return claim(id); }
         if (r.st !== 200 || !r.j) return { ok: true, server: false, queued: true };
         if (r.j.l && ctx.player.setLabel) ctx.player.setLabel(r.j.l);
-        if (r.j.ok || r.j.why === "mine") { SV.list.set(id, { l: r.j.l, s: r.j.s, z: 0, mine: true }); return { ok: true, server: true }; }
+        if (r.j.ok || r.j.why === "mine") { SV.list.set(id, { l: r.j.l, s: r.j.s, z: 0, mine: true }); changedAt.set(id, now()); return { ok: true, server: true }; }
         return { ok: false, why: r.j.why, by: r.j.l, server: true };
     } catch (e) { return { ok: true, server: false, queued: true }; }
 }
@@ -80,7 +83,7 @@ async function flush() {
     try {
         if (job.op === "release") {
             const r = await req("/homes/release", Object.assign({ h: job.id }, m));
-            if (r.st === 200) { SV.q.shift(); saveQ(); }
+            if (r.st === 200) { SV.q.shift(); changedAt.set(job.id, now()); saveQ(); }
         } else if (job.op === "claim") {
             const r = await claim(job.id);
             if (r.server) { SV.q.shift(); saveQ(); if (!r.ok) lostTo(job.id, r.by, r.why); else if (S.owned[job.id]) { S.owned[job.id].reg = true; saveSoon(); } }
@@ -109,7 +112,7 @@ export async function appeal(id) {
 
 /** hello: the idle clock, my label, my list (restored phones, the government's seizures). */
 export async function hello() {
-    SV.helloAt = now();
+    const asked = SV.helloAt = now();
     const m = me();
     if (!SV.on || !m) return null;
     try {
@@ -117,15 +120,16 @@ export async function hello() {
         if (r.st !== 200 || !r.j) return null;
         if (r.j.label && ctx.player.setLabel) ctx.player.setLabel(r.j.label);
         if (r.j.cfg) SV.cfg = r.j.cfg;
-        reconcile(r.j.mine || []);
+        reconcile(r.j.mine || [], asked);
         return r.j;
     } catch (e) { return null; }
 }
-function reconcile(mine) {
-    const srv = new Map(mine.map(x => [x.h, x]));
+function reconcile(mine, asked) {
+    const srv = new Map(mine.map(x => [x.h, x])), old = id => changedAt.get(id) >= asked;       // (old news about this one: the next hello knows)
     let changed = false;
     for (const [id, x] of srv) {
         const h = S.owned[id];
+        if (old(id)) continue;
         if (!h && SV.q.some(q => q.op === "release" && q.id === id)) continue;          // (she let it go; the server hasn't heard yet)
         if (!h && ctx.estate && ctx.estate.away("realestate:owned:" + id)) continue;          // (features/estate: the town thinks she's gone and it's on the auctioneer's list; nobody hands it back)
         if (!h) {
@@ -139,7 +143,7 @@ function reconcile(mine) {
         if (!x.z && h.seized) { delete h.seized; changed = true; }
     }
     for (const [id, h] of Object.entries(S.owned)) {
-        if (srv.has(id) || h.lost) continue;
+        if (srv.has(id) || h.lost || old(id)) continue;
         if (h.reg) { h.lost = Date.now(); delete h.seized; changed = true; emit("realestate:seized", { id, address: h.address, town: h.town, lost: true }); }   // (seized + dropped while she was away)
         else if (!SV.q.some(q => q.op === "claim" && q.id === id)) { SV.q.push({ op: "claim", id }); changed = true; }            // (bought offline / before the server: register it)
     }

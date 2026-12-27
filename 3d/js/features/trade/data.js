@@ -107,9 +107,9 @@ export const STALL = {
 };
 export const L = {
     walk: { back: "TURN BACK", step: "Walk", slow: "Don't stop now. Walk", good: "Walk normal", fast: "Too fast. Walk NORMAL",
-        up: ["*looks up*", "Mm.", "Good evening."], ask: ["Long flight?", "Heavy bags?", "Late, no?"],
+        up: ["*looks up*", "Mm.", "Next."], ask: ["Long flight?", "Heavy bags?", "Tired, no?"],
         // (what she says, what it adds to his interest, what he says)
-        answers: [["\"Very. Good night.\"", -0.08, "Good night."], ["\"Just socks. So many socks.\"", 0.14, "…Socks."], ["\"What bags? Oh, THESE bags. Funny story!\"", 0.32, "I like stories."]],
+        answers: [["\"Very. Bye now.\"", -0.08, "Bye now."], ["\"Just socks. So many socks.\"", 0.14, "…Socks."], ["\"What bags? Oh, THESE bags. Funny story!\"", 0.32, "I like stories."]],
         changed: "Actually… I do have something to declare." },
     stallQ: (kg, cap) => cap ? `By the carton. Your bags: ${kg} of ${cap} kg. What do you want?` : "By the carton. …And you'll carry it in what, your pockets? A Shlepper — 23 kilos, unbreakable, almost.",
     bag: n => n ? `👝 Another Shlepper · ${BAGS.price} 💰 (the airline charges a little more for each one)` : `👝 A Shlepper bag · ${BAGS.price} 💰`,
@@ -153,7 +153,7 @@ export const L = {
     mekhesRed: d => d > 0 ? `🟥 Declare · duty ${d} 💰` : "🟥 Declare · nothing to pay",
     mekhesPaid: "Stamped. B'hatzlacha with the cousins.",
     mekhesKept: (n) => `No money for the duty? We keep ${n} of them instead. It's a system. Welcome to Israel.`,
-    order: o => `${o.ask} (${o.n} · open ${o.days} days)`,
+    order: o => `${o.ask} (${o.n} · open ${o.days} ${+o.days === 1 ? "day" : "days"})`,
     orderGone: o => `${o.who} bought it somewhere else. "You took too long, motek."`,
     orderRow: (o, left) => ` · 📝 ${o.who}'s order (${left} more)`,
     orderDone: o => `${o.who}'s order — done. "THIS is a person who delivers."`,

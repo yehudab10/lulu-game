@@ -93,7 +93,7 @@ on("chunk:build", ({ chunk, world, s0, s1 }) => {
 });
 
 // ── the clock ──
-const say = (t, dur = 4) => { const m = B.man && B.man.obj.position, me = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car.pos; if (m && Math.hypot(m.x - me.x, m.z - me.z) < 26) sayAt(t, B.man.obj, { who: FL.who, dur, y: 1.9 }); else H.toast(`${FL.emoji} ${FL.who}: “${t}”`, "", { key: "getzel" }); };      // (from far off he shouts)
+export const say = (t, dur = 4) => { const m = B.man && B.man.obj.position, me = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car.pos; if (m && Math.hypot(m.x - me.x, m.z - me.z) < 26) sayAt(t, B.man.obj, { who: FL.who, dur, y: 1.9 }); else H.toast(`${FL.emoji} ${FL.who}: “${t}”`, "", { key: "getzel" }); };      // (from far off he shouts)
 function chip(on_) { if (!on_) { if (R.chip) R.chip.remove(); R.chip = null; return; } if (!R.chip) { const e = R.chip = document.createElement("div"); e.className = "day-chip"; H.hudSlot("left").appendChild(e); H.objective(e, { prio: H.OBJ.timed, id: "luftfield", icon: "🛩️" }); } const [a, b] = FL.chip(R.t.toFixed(1), R.i, Q.hoops.length), h = `<span class="ok">${a}</span><small>${b}</small>`; if (R.chip.dataset.t !== h) { R.chip.dataset.t = h; R.chip.innerHTML = h; } }
 const colsOf = i => { const l = []; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (c.luft === "cart" && c.i === i) l.push(c); return l; };
 function go() { if (B.carts) B.carts.reset(); Object.assign(R, { on: true, t: 0, i: 0, miss: 0, carts: 0, hit: new Set(), last: null, flown: false }); colors(); say(pick(FL.go), 2.6); tone(880, 0.3, "square", 0.05); emit("roadster:field", { phase: "go" }); }

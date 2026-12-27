@@ -82,8 +82,23 @@ export function rumble(vol) {
         src.connect(lp); lp.connect(g); g.connect(out); src.start();
         rum = { src, g };
     }
-    rum.g.gain.setTargetAtTime(Math.min(1, vol) * 0.5, a.currentTime, 0.12);
+    // (and it dies away by itself: nobody asks any more once she's through a door or the game is paused, and it went on at its last loudness)
+    const t = a.currentTime, G = rum.g.gain; G.cancelScheduledValues(t); G.setTargetAtTime(Math.min(1, vol) * 0.5, t, 0.12); G.setTargetAtTime(0, t + 0.5, 0.15);
 }
+/** Noise through a band, swelling and falling (a train's doors, its air). */
+function puff(dur, f0, f1, vol, at = 0, q = 0.9) {
+    const a = audio(); if (!a) return;
+    if (!nz) { nz = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = a.currentTime + at, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = nz; s.loop = true; f.type = "bandpass"; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+let nz = null;
+/** A train's doors: the air, the leaves sliding on their rail · and arriving (shut: rubber on rubber, open: a softer stop). */
+export function doorsSlide(vol = 1, opening = true) { if (opening) puff(0.22, 3800, 1500, 0.06 * vol); puff(0.4, 520, opening ? 760 : 420, 0.1 * vol, opening ? 0.05 : 0); }
+export function doorsStop(vol = 1, shut = true) { tone(shut ? 105 : 150, 0.13, { type: "sine", vol: (shut ? 0.17 : 0.09) * vol, slide: 60 }); puff(0.05, 900, 400, (shut ? 0.09 : 0.05) * vol); }
+/** Wheels over a joint in the rail: two knocks, `gap` s apart. */
+export function clack(vol = 1, gap = 0.16) { const w = 0.93 + Math.random() * 0.14; for (const [at, k] of [[0, 1], [gap, 0.8]]) { tone(118 * w, 0.09, { type: "sine", vol: 0.1 * vol * k, at, slide: 66 }); puff(0.035, 1250 * w, 700, 0.05 * vol * k, at, 1.4); } }
 export function rumbleStop() { if (rum) { try { rum.src.stop(); } catch (e) { /* stopped */ } rum = null; } }
 /** A bumped parked car's alarm: a few rising whoops (vol 0..1). */
 export function alarm(vol = 1) {

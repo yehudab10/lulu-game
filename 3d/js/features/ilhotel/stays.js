@@ -19,6 +19,7 @@ registerState("ilLift", {
         LT.t += dt;
         if (LT.next && LT.t >= LT.hold) { const f = LT.next; LT.next = null; try { f(); } catch (e) { console.error("[ilhotel] lift", e); cardHide(); } }
     },
+    exit() { if (LT.next) { LT.next = null; cardHide(); } },      // (taken out of it before the doors opened: abroad/kit.js)
 });
 on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("ilLift"); });
 function transit(next, line, sub = "", hold = 1.2) {

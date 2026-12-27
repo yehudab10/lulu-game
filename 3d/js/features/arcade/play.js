@@ -6,20 +6,23 @@
 //     today's best), the controls said ONCE in a few words for the device in her hands (touch words on touch), a "+2" that
 //     pops where she can see it, and at the end what she scored + the tickets the machine paid ON TO HER CARD.
 // No pop-up: nothing here waits for a press; it's the HUD's own layer (pointer-events: none — taps go to the game).
-import { css } from "../../core/ctx.js";
+import { css, on } from "../../core/ctx.js";
 import { input, addTouchButton } from "../../input.js";
 
 css("arcadeplay", `
+@media (max-aspect-ratio: 1/1) { body.touch.arcade-play #touchExtra { bottom: max(20px, env(safe-area-inset-bottom)); } }          /* (in the corner: halfway up it stood right where a thumb taps "left" in the dance, and she walked out of the game) */
 body.arcade-play #stickZone, body.arcade-play #footPad, body.arcade-play #touch .pedals,
 body.arcade-play #touchExtra > button:not(#tx_arcAway):not(#tx_arcTrade), body.arcade-play .prompt, body.arcade-play #prompt { display: none !important; }
 body.arcade-play #slot-right .int-meter, body.arcade-play #padHint { display: none !important; }
 #arcBoard { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
-  display: none; flex-direction: column; align-items: center; gap: 6px; max-width: calc(100vw - 150px); font-family: var(--font); }
+  display: none; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 150px); font-family: var(--font); }
 body.arcade-play #arcBoard.on { display: flex; }
+body.arcade-play #tripLabel { visibility: hidden !important; }      /* (the scoreboard hangs where the street sign / the room's plaque is) */
 #arcBoard .row { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; }
 #arcBoard .cell { background: rgba(20,10,40,.86); border: 2px solid var(--ac, #FF4F9A); border-radius: 12px; padding: 2px 10px 3px; min-width: 52px;
   text-align: center; color: #fff; box-shadow: 0 0 12px rgba(255,79,154,.35); }
 #arcBoard .cell b { display: block; font-size: 24px; line-height: 1.05; font-weight: 800; color: var(--ac, #FFE14F); font-variant-numeric: tabular-nums; }
+#arcBoard .cell.long b { font-size: 15px; line-height: 1.65; } @media (min-width: 521px) { #arcBoard .cell.long b { white-space: nowrap; } } @media (max-width: 520px) { #arcBoard .cell.long b { line-height: 1.1; } }      /* (a prize's whole name: "Winter scarf (for a pet)" lay on her coins on a sideways phone) */
 #arcBoard .cell small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; opacity: .85; text-transform: uppercase; }
 #arcBoard .how { background: rgba(255,248,238,.93); color: #2B1B2E; border-radius: 999px; padding: 3px 14px; font-weight: 700; font-size: 14px;
   white-space: nowrap; transition: opacity .8s; max-width: calc(100vw - 150px); overflow: hidden; text-overflow: ellipsis; }
@@ -45,7 +48,7 @@ body.arcade-play #arcBoard.on { display: flex; }
 #arcPow .z { position: absolute; left: 0; right: 0; background: rgba(124,255,107,.45); border-top: 2px solid #7CFF6B; border-bottom: 2px solid #7CFF6B; }
 #arcPow .f { position: absolute; left: 3px; right: 3px; bottom: 3px; border-radius: 8px; background: #FF4F9A; }
 #arcPow .f.in { background: #7CFF6B; }
-#arcPow::after { content: "POWER"; position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%); font: 800 8px var(--font); color: #fff; }
+#arcPow::after { content: "POWER"; position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%) rotate(180deg); writing-mode: vertical-rl; letter-spacing: 1.5px; font: 800 13px/1 var(--font); color: #fff; text-shadow: 0 0 3px #1D1530, 0 0 3px #1D1530; }          /* (it stands on its side: across, the bar cut it to "OWE") */
 #arcArrows { position: fixed; inset: 0; z-index: 39; pointer-events: none; display: none; }
 body.arcade-play #arcArrows.on { display: block; }
 #arcArrows i { position: absolute; font: 900 44px var(--font); font-style: normal; color: rgba(255,255,255,.5); text-shadow: 0 0 10px #FF4F9A; }
@@ -81,21 +84,24 @@ export function atMachine(on) {
     document.body.classList.toggle("arcade-play", on);
     if (!on) { boardOff(); power(null); arrows(false); }
 }
-const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+// (out of the room by any other way, the title screen, an arrest: the machine's look goes with it. It stayed, and with it no stick and no pedals on a phone until a reload)
+on("state", ({ to }) => { if (to !== "interior" && B.on) atMachine(false); });
+export const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 /** The scoreboard's numbers: [[label, value, colour?], …] (the game's own: score, time / balls, tickets so far, best). */
 export function cells(list, color = "#FF4F9A") {
     dom();
     const k = JSON.stringify(list) + color;
     if (k === B.key) return;
     B.key = k;
-    B.row.innerHTML = (list || []).map(([l, v, c]) => `<div class="cell" style="--ac:${c || color}"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("");
+    B.row.innerHTML = (list || []).map(([l, v, c]) => `<div class="cell${String(v).length > 12 ? " long" : ""}" style="--ac:${c || color}"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("");
     show();
 }
-/** The controls, in a few words for the device in her hands — said once (it fades after a few seconds; a new line shows). */
+/** The controls, in a few words for the device in her hands — said once (it fades after a few seconds; a new line shows).
+ *  HTML: the key caps are little spans. A friend's name in it is escaped by whoever writes the line. */
 export function how(text) {
     dom();
     const h = !text ? "" : typeof text === "string" ? text : input.device === "touch" ? text.touch : input.device === "gamepad" ? text.pad : text.keys;
-    if (h !== B.howKey) { B.howKey = h; B.how.textContent = h || ""; B.how.classList.toggle("gone", !h); B.howT = performance.now(); show(); }
+    if (h !== B.howKey) { B.howKey = h; B.how.innerHTML = h || ""; B.how.classList.toggle("gone", !h); B.howT = performance.now(); show(); }
     else if (h && performance.now() - B.howT > 6000 && !B.how.classList.contains("gone")) B.how.classList.add("gone");
 }
 /** The power meter (hold-and-let-go games): p 0..1 (null = gone), sweet = [lo, hi] — the green band she aims for. */
@@ -127,7 +133,7 @@ export function pop(text, color = "#FFE14F") {
 /** The end: what she scored + the tickets the machine paid (already on her card). Goes by itself. */
 export function endCard(title, score, tickets, card, line = "") {
     dom();
-    B.end.innerHTML = `<div class="t">${esc(title)}</div><div class="s">${esc(score)}</div>${line ? `<div class="l">${esc(line)}</div>` : ""}<div class="k">+${esc(tickets)} 🎟️</div><div class="c">on your card: ${esc(card)} tickets</div>`;
+    B.end.innerHTML = `<div class="t">${esc(title)}</div><div class="s">${esc(score)}</div>${line ? `<div class="l">${esc(line)}</div>` : ""}<div class="k">+${esc(tickets)} 🎟️</div><div class="c">on your card: ${esc(card)} ${String(card) === "1" ? "ticket" : "tickets"}</div>`;
     B.end.classList.add("on");
     clearTimeout(B.endT); B.endT = setTimeout(() => B.end.classList.remove("on"), 3200);
 }
