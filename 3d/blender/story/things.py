@@ -20,7 +20,14 @@ def bundle(S):
     f = lambda p: smin(ell(p, (0, 0, 0), (17, 12, 15)) + .7 * np.sin(p[:, 0] * .35 + p[:, 1] * .22) * np.cos(p[:, 2] * .33) + .45 * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 9 + p[:, 1] * .15) * step(2, 11, p[:, 1]), smin(cap(p, (0, 11, 0), (3, 17, 1), 2.6, 1.5), cap(p, (0, 11, 0), (-5, 15.5, 3), 2.4, 1.2), 2), 5); fromsdf(S, f, (-20, -14, -18), (20, 20, 18), 1.0, .01, 'plaster', '#b3a68e', (0, -.02, 0), .25)
 def spindle(S): S.cyl((0, 0, 0), .0045, .26, 'wood', '#a97e4f', r2=.0032, n=7); S.lathe((0, -.105, 0), [(.004, 0), (.015, .001), (.0172, .008), (.015, .016), (.004, .017)], 'stone', '#dcd3c0', n=16); S.lathe((0, -.085, 0), [(.005, 0), (.017, .02), (.020, .045), (.012, .075), (.004, .085)], 'straw', '#d9d2c2', n=12)
 def wax(S): S.lathe((0, -.022, 0), [(0, 0), (.018, .006), (.024, .022), (.018, .039), (0, .044)], 'clay', '#2a2320', n=10)
-ALL = dict(shoe=shoe, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax)
+def cloth(S):
+    """a kitchen cloth, gathered in the hand that holds it"""
+    n, m = 15, 14; X = []
+    for j in range(m):
+        v_ = j / (m - 1); w = .035 + .15 * v_ ** .7
+        for i in range(n): u = i / (n - 1) - .5; X.append((u * w * 1.3 + .012 * np.sin(v_ * 5 + u * 3), .03 - .27 * v_ - .035 * abs(u) * v_ + .012 * np.sin(u * 14), (.010 + .032 * v_) * np.sin(u * 19 + 1.2 * np.sin(v_ * 3)) * (1 - .3 * v_)))
+    T = [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(m - 1) for i in range(n - 1)]; S.mesh(np.array(X), T, 'plaster', '#cfc3aa', rough=0, smooth=True)
+ALL = dict(cloth=cloth, shoe=shoe, hammer=hammer, awl=awl, candil=candil, jug=jug, basket=basket, bundle=bundle, spindle=spindle, wax=wax)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); parts = []; meta = dict(tiles=W.TILES, things={})
     def put(A): o = sum(map(len, parts)); b = A.tobytes(); parts.append(b + b'\0' * (-len(b) % 4)); return [o, int(A.size), A.dtype.name]

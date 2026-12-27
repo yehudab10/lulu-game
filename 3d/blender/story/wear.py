@@ -36,7 +36,7 @@ def sleeve(f, J, nu=44, nv=56, r0=3.4, r1=2.95, frames=26, extra=1.10, stop=.985
     zig = .35 * np.sin(np.pi * 17 * s)[:, None] * (np.sin(s * np.pi) ** .5)[:, None] * (1 + .5 * np.sin(th * 2 + 4 * s[:, None]))
     X = c[:, None] + (r[:, None] + zig)[..., None] * (np.sin(th)[None, :, None] * -x[:, None] + np.cos(th)[None, :, None] * y[:, None]); rest = X.copy(); ax = (c - c[0]); rest = X + ax[:, None] * (extra - 1) * step(0, 1, s)[:, None, None]
     rest[-1] = X[-1]; pins = np.zeros((nv, nu)); pins[0] = pins[1] = 1; pins[-1] = pins[-2] = 1; rest[-2] = X[-2]; k = J['k']; arm = lambda p: smin(cap_(p, J['arm'], J['elbow'], 4.2 * k, 3.5 * k), cap_(p, J['elbow'], J['wrist'], 3.6 * k, 2.35 * k), 1.5) - .3; col = C.solid(arm, (4, 55, -16), (64, 142, 24), 1.0)
-    return C.drape(rest.reshape(-1, 3), X.reshape(-1, 3), C.grid(nu, nv, True), pins.ravel(), [col], frames=frames, mass=mass, stiff=16, bend=bend).reshape(nv, nu, 3)
+    return C.drape(rest.reshape(-1, 3), X.reshape(-1, 3), C.grid(nu, nv, True), pins.ravel(), [col], frames=frames, mass=mass, stiff=16, bend=bend).reshape(nv, nu, 3) + (0 if begin == 0 else (-(e - a) / np.linalg.norm(e - a))[None, None] * ((.55 * np.sin(th * 5 + .8) + .35 * np.sin(th * 3 + 2))[None] * np.clip(1 - s * 9, 0, 1)[:, None])[..., None])
 def shoe(J, k=1.0):
     """a soft leather shoe, round at the toe"""
     a, t = np.array(J['ankle']), np.array(J['toe'])
@@ -66,7 +66,8 @@ def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, ma
     fx = lambda p: fh(p - v(*e)) - lift + .05
     if line:
         ph = s[on] / (hold * .94) * reach; ap = np.abs(ph); up = line; d = np.stack([np.sin(ph) * 1.0, np.cos(ph) * np.where(ap < 1.57, up / 7.6, .95) - .02, np.interp(ap, [0, .5, 1.1, 1.57, 2.35], [1.0, .86, .58, .46, .50])], -1); d[:, 1] = np.where(ap < 1.57, d[:, 1], d[:, 1]); d /= np.linalg.norm(d, axis=1)[:, None]; g = np.tile(e + [0, .3, 0], (len(d), 1)) + d * 3.
-        for _ in range(70): g += d * (-fx(g.astype(F)) * .7)[:, None]
+        fx0 = (lambda p: fh(p - v(*e)) - .06) if wavy else fx
+        for _ in range(70): g += d * (-fx0(g.astype(F)) * .7)[:, None]
         X[0, on] = g; n1 = min(9, nv - 1)
         for r_ in range(1, n1): t_ = r_ / n1; X[r_, on] = X[r_, on] * t_ + (g + [0, 0, -t[r_]] + (g - e) * [.10, .06, 0] * min(1, r_ / 3)) * (1 - t_)
         for r_ in range(1, nv):
@@ -82,7 +83,7 @@ def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, ma
     from scipy.ndimage import gaussian_filter as _g; Xs = np.stack([_g(X[..., q], (1.0, 1.0), mode='nearest') for q in range(3)], -1); Xs[0] = X[0]; X = Xs
     if wavy:                                        # hair: locks of their own thickness, the ends come together
         n = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); c = np.array([0, e[1] - 6, 0]); n *= np.sign(((X - c) * n).sum()); u = np.linspace(0, 1, nu)[None]; w = np.linspace(0, 1, nv)[:, None]; k = np.sin((X[:, :, 2] * .9 + X[:, :, 0] * .25) * 1.1 + 1.5 * np.sin(X[:, :, 1] * .16)) * .5 + .5; part = np.minimum(np.abs(u - .5) * 14, 1); X = X + n * (wavy * (.4 + k * 1.2) * part * np.minimum(w * 9 + .25, 1) )[..., None]
-        for _ in range(4): q = X.reshape(-1, 3).astype(F); g_ = lambda p: fh(p - v(*e)); dd = np.maximum(1.0 * np.minimum(np.repeat(np.arange(nv) / 3., nu), 1) - g_(q), 0); X = (q + grad(g_, q, .1) * dd[:, None]).reshape(nv, nu, 3)      # (the rows left out in the light copies must not cut through the skull)
+        for _ in range(4): q = X.reshape(-1, 3).astype(F); g_ = lambda p: fh(p - v(*e)); dd = np.maximum(.28 + (.85 + .05 * max(0, long - 46)) * np.minimum(np.repeat(np.arange(nv) / 2.5, nu), 1) - g_(q), 0); X = (q + grad(g_, q, .1) * dd[:, None]).reshape(nv, nu, 3)      # (the rows left out in the light copies must not cut through the skull)
     return X
 
 # ---------------------------------------------------------------- more pieces
@@ -113,6 +114,6 @@ def cloak(f, J, k, nu=150, nv=96, length=96., wide=2.35, open_=.42, frames=55, m
     for _ in range(30): q -= grad(g, q, .2) * np.minimum(g(q), 3)[:, None] * .7
     X[0] = q; pins = np.zeros((nv, nu)); pins[0] = 1; col = C.solid(g, (-62, 20, -22), (62, 146, 24), 1.6); fl = (np.array([[-200, 0, -200], [200, 0, -200], [200, 0, 200], [-200, 0, 200]], float) + [0, 3, 0], np.array([[3, 2, 1, 0]])); return C.drape(None, X.reshape(-1, 3), C.grid(nu, nv, False), pins.ravel(), [col, fl], frames=frames, mass=mass, stiff=18, bend=bend, air=1.5).reshape(nv, nu, 3)
 
-def puff(J, k, nu=40, nv=22, a0=.2, a1=10.5, r=4.2):
+def puff(J, k, nu=48, nv=22, a0=.4, a1=8.2, r=4.4):
     """the shift's own linen, coming out where the sleeve is tied to the shoulder"""
-    a, e = np.array(J['arm']), np.array(J['elbow']); d = (e - a) / np.linalg.norm(e - a); s = np.linspace(0, 1, nv)[:, None]; th = np.linspace(0, TAU, nu, endpoint=False)[None]; x = np.cross(d, [0, 0, 1.]); x /= np.linalg.norm(x); y = np.cross(x, d); R = k * (r + 2.2 * np.sin(np.clip(s * 1.05 + .06, 0, 1) * np.pi) ** .75 + .32 * np.sin(th * 9 + 2 * np.sin(th * 2) + s * 2) * np.sin(s * np.pi)); c = a + d * ((a0 + (a1 - a0) * s) * k); return c[:, None] + (R[..., None] * (np.sin(th)[..., None] * -x + np.cos(th)[..., None] * y)).reshape(nv, nu, 3) if c.ndim == 2 else None
+    a, e = np.array(J['arm']), np.array(J['elbow']); d = (e - a) / np.linalg.norm(e - a); s = np.linspace(0, 1, nv)[:, None]; th = np.linspace(0, TAU, nu, endpoint=False)[None]; x = np.cross(d, [0, 0, 1.]); x /= np.linalg.norm(x); y = np.cross(x, d); R = k * (r + 1.25 * np.sin(np.clip(s * 1.05 + .06, 0, 1) * np.pi) ** .75 + .32 * np.sin(th * 9 + 2 * np.sin(th * 2) + s * 2) * np.sin(s * np.pi)); c = a + d * ((a0 + (a1 - a0) * s) * k); return c[:, None] + (R[..., None] * (np.sin(th)[..., None] * -x + np.cos(th)[..., None] * y)).reshape(nv, nu, 3) if c.ndim == 2 else None

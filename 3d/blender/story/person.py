@@ -87,7 +87,7 @@ def cloth_paint(X, closed, size, rng, style, k=1.0, wear_=.5, weave=1.0, hem=0.0
         q = acc / acc.std(); t = .60 + .13 * q + .10 * cur; gy_, gx_ = np.gradient(gaussian_filter(q, .8)); N = unit(N - (du / lu[..., None]) * np.clip(gx_ * .55, -.6, .6)[..., None] - (dv / lv[..., None]) * np.clip(gy_ * .55, -.6, .6)[..., None])
     yy = np.linspace(0, 1, h)[:, None]; T = np.stack([t * 1.0, t * .985, t * .97], -1); T *= 1 + .035 * np.stack([noise(h, w, 34, rng, wrap), 0 * t, -noise(h, w, 34, rng, wrap)], -1)
     if hem: d = step(1 - hem, 1.0, yy + .05 * noise(h, w, 40, rng, wrap)); T = T * (1 - .42 * d[..., None]) + np.array([.30, .24, .17], F) * .42 * d[..., None]
-    N = unit(N); fl = np.full((h, w), np.pi / 2, F) + .25 * noise(h, w, 80, rng, wrap); A = np.concatenate([T, N], -1).astype(F); j = np.array([.022, .022, .026, .03, .03, .03], F)
+    N = unit(N); fl = np.full((h, w), np.pi / 2, F) + .25 * noise(h, w, 80, rng, wrap); A = np.concatenate([T, N], -1).astype(F); j = np.array([.028, .027, .030, .055, .055, .045], F)
     if style == 'film' and strands: A = dabs(A, hf.astype(F), rng, 30, 8, 'brush', 1.8, .05, None, wrap, j * .8)
     elif style == 'film':
         A = dabs(A, fl, rng, 34, 3.2, 'brush', 1.8, .3, None, wrap, j); A = dabs(A, fl, rng, 17, 3.0, 'brush', 1.5, .35, A, wrap, j * .8)
@@ -98,6 +98,11 @@ def step01_(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 
 def woven(A):
     """Oro's belt: madder gone brown, a cream edge, a small stepped line of weld yellow down the middle"""
     h, w = A.shape[:2]; y = np.linspace(0, 1, h)[:, None]; x = np.arange(w)[None]; q = (x / 9.) % 4; st = np.where(q < 1, 0, np.where(q < 2, .10, np.where(q < 3, 0, -.10))); C_ = np.tile(np.array([.47, .24, .17], F), (h, w, 1)); C_[(np.abs(y - .5 - st) < .055)] = [.72, .56, .24]; C_[np.broadcast_to(np.abs(y - .5) > .40, (h, w))] = [.80, .73, .58]; C_ *= (.86 + .14 * np.sin(x * 2.1))[..., None] * (.80 + .20 * (A[..., :1] / .8)); return np.concatenate([C_.astype(F), A[..., 3:]], -1)
+def ties(A):
+    """the laces that hold a sleeve to the shoulder, over the shift's linen"""
+    h, w = A.shape[:2]; y = np.linspace(0, 1, h)[:, None] * np.ones((1, w)); x = np.ones((h, 1)) * np.linspace(0, 1, w)[None]; m = np.zeros((h, w), F)
+    for i, c in enumerate((.10, .29, .52, .71, .90)): sl = (.030 if i % 2 else -.026) * (y - .5); m = np.maximum(m, .85 * np.exp(-((x - c - sl) / .0065) ** 2)); m = np.maximum(m, .7 * np.exp(-((x - c - .016 + sl) / .005) ** 2) * (y > .30))
+    A[..., :3] = A[..., :3] * (1 - m[..., None]) + np.array([.24, .15, .11], F) * m[..., None]; return A
 def head_paint(P, L, style, size=1024):
     rng = np.random.default_rng(5); Fd = cached_fields(P); Fd = {q: resize(w, size, size) for q, w in Fd.items()}; C_ = FP.plan(Fd, P, L); fl = FP.flow(Fd, P); up = lambda a: resize(a, size, size) if a.shape[0] != size else a
     C_ = up(C_.astype(F)); N = unit(up(Fd['n'])); N2 = unit(up(Fd['n2'])); ao = up(Fd['ao']); d = up(Fd['lid']); inl = up(Fd['inl'].astype(F)); fine = np.clip(np.maximum(np.exp(-(d / .38) ** 2), inl), 0, 1); hm = up(Fd['hairmask'].astype(F)); s, c = up(np.sin(fl * 2)), up(np.cos(fl * 2)); fl = np.arctan2(s, c) / 2; A = np.concatenate([C_, N], -1).astype(F); j = np.array([.014, .013, .012, .02, .02, .02], F)
@@ -200,7 +205,7 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
     # ---- clothes
     bare = spec.get('bare'); G = {n: cached(n, key_, fn) for n, (key_, fn) in ({} if bare else pieces(spec)).items()}; heavy = []
     def cloth(nm, X, closed, su, sv, slot, weights, sides=(1,), hem=0, gloss=.12, c=None, sway=None, **kw):
-        x0, y0, x1, y1 = RECT[nm]; only or put(nm, (woven if nm == 'belt' and wo[nm].get('woven') else lambda q: q)(cloth_paint(X, closed, (y1 - y0, x1 - x0), rng, style, hem=hem, **kw)), gloss=gloss); Xl, Nl, uv, T = sheet(X, closed, su, sv); T, Nl = outward(Xl, Nl, T, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); X2, N2, uv2, T2 = sheet(X, closed, 1, 1); T2, _ = outward(X2, N2, T2, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); q = rectuv(nm, uv2); q[:, 0] = (q[:, 0] - .5) * 2; heavy.append((X2, T2, q, True))
+        x0, y0, x1, y1 = RECT[nm]; only or put(nm, (woven if nm == 'belt' and wo[nm].get('woven') else ties if nm == 'puff' else lambda q: q)(cloth_paint(X, closed, (y1 - y0, x1 - x0), rng, style, hem=hem, **kw)), gloss=gloss); Xl, Nl, uv, T = sheet(X, closed, su, sv); T, Nl = outward(Xl, Nl, T, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); X2, N2, uv2, T2 = sheet(X, closed, 1, 1); T2, _ = outward(X2, N2, T2, np.array([0, Xl[:, 1].mean(), -1.]) if c is None else c); q = rectuv(nm, uv2); q[:, 0] = (q[:, 0] - .5) * 2; heavy.append((X2, T2, q, True))
         for sg in sides:
             bi, bw = weights(Xl, uv, 'L' if sg > 0 else 'R'); M.add(nm + ('' if len(sides) == 1 else 'LR'[sg < 0]), Xl * [sg, 1, 1], Nl * [sg, 1, 1], rectuv(nm, uv), T if sg > 0 else T[:, ::-1], bi, bw, slot, sg, 0 if sway is None else sway(Xl, uv))
         if len(sides) > 1: heavy.append((X2 * [-1, 1, 1], T2[:, ::-1], None, False))

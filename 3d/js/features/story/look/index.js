@@ -28,7 +28,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
     const L = {
         tier, T, scene: S, camera: cam0, people, places, sky, post, focus, blur: 0, shadowLamp: null,
         async place(id, { at = [0, 0, 0] } = {}) { const p = await loadPlace(base + id, surfaces(base + "surf/surf", T.surf), { defines, light: 1 }); p.mesh.position.set(...at); p.mesh.updateMatrixWorld(); S.add(p.mesh); places.push(p); stale = true; return p; },
-        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex, defines, tints: o.tints, mesh: o.far ? "_s" : T.mesh }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); return a; },
+        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far ? .5 : 1), defines, tints: o.tints, mesh: o.far ? "_s" : T.mesh, shadow: !T.once }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); return a; },
         async things() { return L._t || (L._t = await loadThings(base + "things/things.things", surfaces(base + "surf/surf", T.surf), { defines })); },
         lamp(at, o) { const l = lamp(at, o); lamps.push(l); return l; },
         moment(a, b = a, t = 0) { moment(a, b, t); m0 = [a, b, t]; const s = k => ({ night: 1, late: .45 })[k] || 0; SKY.uStars.value = s(a) * (1 - t) + s(b) * t; stale = true; },

@@ -9,20 +9,20 @@ The corner in the talk (street, shop, two people, their things), 844 × 390, cou
 
 | | LOW | MEDIUM (a phone's start) | HIGH |
 |---|---|---|---|
-| draws, shadow passes and post included | 9 | 26 | 26 |
-| triangles, all passes | 35,000 | 87,000 | 134,000 |
+| draws, shadow passes and post included | 10 | 23 | 23 |
+| triangles, all passes | 35,000 | 66,000 | 81,000 |
 | pictures on the card | 21 MB (plain, half size) | 21 MB (packed) | 69 MB (plain) |
 | shadow + screen targets (worked out, not read) | 16 MB | 46 MB | 118 MB |
-| shaders · linked after the first picture | 8 · 0 | 15 · 0 | 15 · 0 |
-| script a frame here | 1.2 ms | 1.6 ms | 1.7 ms |
-| to download | 3.2 MB | 3.2 MB | 3.6 MB |
+| shaders · linked after the first picture | 8 · 0 | 14 · 0 | 14 · 0 |
+| script a frame here | 1.4 ms | 1.5 ms | 1.8 ms |
+| to download | 3.3 MB | 3.4 MB | 3.8 MB |
 
 **The wait** (`wait.js`: the shop with six people, from "go" to the first picture, this machine, software graphics; earlier it was 7 s on LOW and 15 to 16 s on MEDIUM, in the engine's stage): LOW 0.5 s; MEDIUM 0.6 s the first time, 0.4 s afterward. These are from my own page, not the engine's stage.
 - LOW packs nothing. Six people + surfaces = 43 MB of plain pictures.
 - MEDIUM starts with the same small plain pictures; a worker packs the full ones (ETC2 / DXT5, **no decoder to download**) and they change places as they come, all of them after about 15 s here. The browser keeps them for the next visit. `engine.js › prepare(renderer, people)` does it ahead, from the room before.
 - Not tried: an iPhone's own storage limits, leaving in the middle of a change-over, a private window without storage (the code goes on without it).
-- A person: 13,000 to 17,000 triangles (HIGH), 6,300 to 8,600 (phone), 3,000 to 4,000 (far). The budget says 400 to 700 each for a crowd: **that figure doesn't exist yet.**
-- HIGH is over 110,000 triangles once shadows are counted.
+- A person: 13,000 to 17,000 triangles (HIGH), 6,600 to 8,700 (phone), 3,100 to 4,000 (far). On MEDIUM and HIGH the far body throws the shadow. Far people wear half-size pictures. The budget says 400 to 700 each for a crowd: **that figure doesn't exist yet.**
+- The engine's own stage, six people, before the lighter shadow: LOW 2.0 to 2.5 s from go to half faded in, 51 MB of pictures; MEDIUM 1.6 to 2.8 s, 119,000 triangles; nothing left behind after six visits.
 - In and out four times (`leave.html`): 0 shapes, 0 pictures, 0 shaders left, on all three levels.
 - The open world isn't touched: no file outside the story's folders was changed.
 
@@ -37,7 +37,7 @@ Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it
 2. **Girls' loose hair** is one sheet: good from behind, stiff at the ends. Braids are missing.
 3. **Shoulders** crease when an arm goes up. Sleeves don't swing, only skirts, veils and cloaks do.
 4. **Mouths** follow letters, not sounds. Right for text on a screen, wrong for recorded voices.
-5. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. Holding a child's hand is there (`arm("L", "reach", …)`) but no scene has tried it.
+5. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
 6. **Smiles** show a thin light line along the lips from some sides.
 7. **Smoke** isn't made. Dust and haze are.
 8. **The street's far ends** are walls in haze. A real street needs the places session's plan.

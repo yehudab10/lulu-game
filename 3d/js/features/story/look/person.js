@@ -47,8 +47,8 @@ export async function readPerson(url) {
     return { meta, g, mv };
 }
 /** mesh: "" (close), "_m" (a phone), "_s" (far away: no hands to speak of, a face that only blinks); they wear the same pictures */
-export async function loadPerson(url, { size = 1, tints, defines, mesh = "", plain = false } = {}) {
-    const [{ meta, g, mv }, c, n] = await Promise.all([readPerson(url + mesh), picture(url + "_c", { size, plain }), picture(url + "_n", { size, plain })]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; const U_ = p.mesh.material.uniforms; ["mapC", "mapN"].forEach((k, i) => { const t = p.maps[i]; if (t.userData.better) t.userData.better.then(b => { if (!b) return; if (p.gone) return b.dispose(); U_[k].value = b; p.maps[i] = b; t.dispose(); }); }); return p;
+export async function loadPerson(url, { size = 1, tints, defines, mesh = "", plain = false, shadow = false } = {}) {
+    const [{ meta, g, mv }, c, n, sh] = await Promise.all([readPerson(url + mesh), picture(url + "_c", { size, plain }), picture(url + "_n", { size, plain }), shadow && mesh !== "_s" ? readPerson(url + "_s") : null]); const p = new Person(meta, g, mv, personMaterial(c, n, { ...meta.tints, ...tints }, defines)); p.maps = [c, n]; if (sh) { const m = p.caster = new THREE.SkinnedMesh(sh.g, p.mesh.material); m.bind(p.mesh.skeleton, new THREE.Matrix4()); m.boundingSphere = sh.g.boundingSphere; m.visible = false; m.userData.caster = p.mesh; p.obj.add(m); } const U_ = p.mesh.material.uniforms; ["mapC", "mapN"].forEach((k, i) => { const t = p.maps[i]; if (t.userData.better) t.userData.better.then(b => { if (!b) return; if (p.gone) return b.dispose(); U_[k].value = b; p.maps[i] = b; t.dispose(); }); }); return p;
 }
 const _p = new THREE.Vector3();
 export class Person {
@@ -62,5 +62,5 @@ export class Person {
         const u = this.mesh.material.uniforms, p = _p.copy(this.obj.position); p.y += 1.1; const q = place.at(p), k = this.lit ? 1 - Math.exp(-dt * 5) : 1; this.lit = true; for (let i = 0; i < 6; i++) u.uPr.value[i].lerp(q[i], k);
         for (let i = 0; i < 2; i++) { const l = U.uLampP.value[i], d2 = (l.x - p.x) ** 2 + (l.y - p.y) ** 2 + (l.z - p.z) ** 2; let m = 0; for (const e of q) m = Math.max(m, i ? e.w : e.z); const s = Math.min(1, Math.max(0, m * Math.max(d2, .4) * 1.6 - .25)); u.uSeen.value.setComponent(i, u.uSeen.value.getComponent(i) + (s - u.uSeen.value.getComponent(i)) * k); }
     }
-    dispose() { this.gone = true; this.g.dispose(); this.mesh.material.dispose(); this.mesh.skeleton.dispose(); (this.maps || []).forEach(t => t.dispose()); this.obj.removeFromParent(); }
+    dispose() { this.gone = true; this.g.dispose(); if (this.caster) this.caster.geometry.dispose(); this.mesh.material.dispose(); this.mesh.skeleton.dispose(); (this.maps || []).forEach(t => t.dispose()); this.obj.removeFromParent(); }
 }
