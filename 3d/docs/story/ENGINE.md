@@ -35,6 +35,10 @@ export default {
 ## The script (plain data)
 `{ first, again?, her, cast, things, scenes: { id: { piece, next?, light, bed, her, people, things, cam?, crowd?, noises?, set?, dark?, beats } } }`. `again` = where it begins once she has been through it. `next` = the piece to fetch while she's busy here: name it, or she waits at the door.
 
+**A close-up** (`close.js`): something held so near that it is a picture of its own, with its own scene and shaders. In `chapter.js`: `close: { id: async (renderer, o) => start }` (`start()` makes it: `{ L: { scene, camera }, frame(dt, dry), dispose() }`); in a scene `close: "id"` fetches it while she's busy, one scene ahead. The first is the look's stone (`home/`, `look/wayin.js`): `{ turn: "stone", near: "stone", each }`, then `{ lift: true }`. If it doesn't come, the room plays the beat itself; every close-up needs such a second way. A new word on `G`: look first whether it is taken.
+
+**Voices** (`sound.js › voices`): `voice: true` in a scene = one file for it, `assets/story/<chapter>/voice/<scene>.mp3` (mono), beside it `<scene>.json`: `{ "ima-1k2x9f": [start, end] }` in seconds. `node scripts/story/check.mjs --lines home` prints every line with its scene and its id. The id is made of the words: a rewritten line is silent until it is spoken anew. The words are always on the glass; no file, sound off or voices off (❚❚, only where there are some) = as before. Going on stops the voice, a voice never goes on by itself. Decoded it is 7.5 MB a minute, and only this scene's is kept (20 MB of sound a map). `tell`, `listen` and answers have no voice.
+
 **First and last page** (`dedication.js`, the owner's dedication; its words are one constant): shown once before the first evening (the drawer's `set.knows.words`; `&fresh=1` = again), then the opening line, black and silence, the kitchen. The story's very last chapter says `last: true` in its `chapter.js`: its `truth` and `credits` come first, then the same page until she taps, then the game. Nothing funny next to it, nothing else on it.
 
 | beat | what happens |
@@ -77,10 +81,12 @@ The limit taken for an old iPhone: **840 MB** for the page, the fallback WebKit 
 
 | | draws | triangles, shadows included | pictures + screen buffers | download | until the picture |
 |---|---|---|---|---|---|
-| LOW | 9 | 60,000 | 51 MB | 5.3 MB | 2 to 2.5 s |
-| MEDIUM | 21 | 119,000 | 57 + 14 MB | 5.3 MB | 1.6 to 2.8 s |
+| LOW, six | 9 | 64,000 | 51 MB | 5.4 MB | 2.5 to 2.7 s |
+| MEDIUM, six | 21 | 102,000 | 57 + 14 MB | 6.0 MB | 2.6 to 2.7 s |
+| LOW, nine | 12 | 86,000 | 67 MB | 7.2 MB | 2.9 to 3.0 s |
+| MEDIUM, nine | 27 | **134,000** | 73 + 14 MB (the ledger says 86 of 90) | 8.0 MB | 3.0 to 3.2 s |
 
-(Second try, `ci/story-look` c1c30637; the first took 7 and 15 s.) Three times in and out leave nothing behind, also when she leaves while the packed pictures are still coming. MEDIUM is still over the 110k; the look will let the far shape throw the shadow. `prepare(renderer, people)` of `look/engine.js` packs ahead, from the kitchen: to be wired in with chapter 3.
+(`ci/story-look` 3255fec6b; the first try took 7 and 15 s.) Nothing is left behind, also when she leaves while the packed pictures are still coming. Six at once fit. Nine don't on MEDIUM, and leave no room for a town's own pictures anywhere: about 5 MB and 7,000 to 11,000 triangles for each one more. A chapter says who is there at once, not who is in it. (Only the close-up's part of the look is on `main`; the people, the places and `look/engine.js` are on `ci/story-look`.) `prepare(renderer, people)` of `look/engine.js` packs ahead, from the kitchen: to be wired in with chapter 3.
 
 **From chapter to chapter the page stays.** Twenty rounds through three maps end where they began (test `storymemory`, with the kitchen: 17.8 → 18.7 MB of script memory, the same number of shapes, pictures and shaders), and a new page would cost her the sound: an iPhone plays nothing on a fresh page before the first touch. If something does stay behind, the next map gets a new page by itself.
 One map at a time: the old one is gone before the new one is asked for. `ledger.js` lists everything uploaded and frees it at a map's end; what you forgot is freed too and named in the console (`T.swept`; tests fail on it). If something really stays, the page starts over by itself at the next map.
