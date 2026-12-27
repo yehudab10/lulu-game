@@ -750,7 +750,7 @@ Then to Oro, quietly:
 
 Yellow land, no shade, a line of people to the horizon. Somebody's tambourine, now and then, one beat, as if by accident. Six days have gone by, and there's as much road in front of them as behind. People who lived on the same street are walking in the same order.
 
-**You do:** walk, and hold what you're holding. A hand, a halter, or the spindle. You can spin while you walk; many do. Village women stand by the road with a jug, though since yesterday that's forbidden. One gives them water and cries. One gives them water and says that they'd only have to say one word. One, a girl, looks over her shoulder first, holds out a fig to Luna, pulls it back, looks at it, bites off half, and gives her the other half.
+**You do:** walk, and hold what you're holding. A hand, a halter, or the spindle. You can spin while you walk; many do. Village women stand by the road with a jug, though from today that's forbidden. One gives them water and cries. One gives them water and says that they'd only have to say one word. One, a girl, looks over her shoulder first, holds out a fig to Luna, pulls it back, looks at it, bites off half, and gives her the other half.
 
 *(In the evening of this day they'll stop early, all of them, the whole line, because it's Friday.)*
 
@@ -816,7 +816,7 @@ It takes a moment, and then it goes down the line, and you can hear it run, peop
 
 ## 11. The stream you could jump over
 
-*The middle of August. The border with Portugal, morning. 6 minutes.*
+*Sunday, August 19. The border with Portugal, morning. 6 minutes.*
 
 **She wants:** to get it over with, all of them, now.
 
@@ -836,7 +836,11 @@ Nobody says anything. Everybody in the queue knows how late, and what it costs. 
 > **THE CLERK:** The ninth.
 > **THE GUARD:** And the day before?
 > **THE CLERK:** The ninth.
-> **THE GUARD:** Then it's the ninth. *(to Oro)* Open it.
+> **THE GUARD:** Then it's the ninth.
+
+The pen stays in the air. It's the clerk's handwriting, not the guard's. For a wrong date in this book a man loses his house and his post, and one sees him think of his house. Then he writes.
+
+> **THE GUARD:** *(to Oro)* Open it.
 
 > **THE CLERK:** *(not looking up)* How many?
 > **ORO:** …

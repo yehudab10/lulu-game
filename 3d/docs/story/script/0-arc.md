@@ -33,7 +33,7 @@ Bubbe's is the biggest lie and the smallest sentence. It was her mother's.
 
 ## Chapter 5
 
-In 1942 Perel took her five-year-old to a stranger's door, put the stone in her hand, and said she'd be back on Thursday. She knew she wouldn't. Sheindel was cross about her shoes and didn't turn around. For eighty years Bubbe has told people that she lost her mother; the part she has never told anyone is that the last thing her mother said to her wasn't true. How this chapter is told isn't decided, and nothing more is written until it is. The story around it works either way.
+In 1942 Perel took her five-year-old to a stranger's door, put the stone in her hand, and said she'd be back on Thursday. She knew she wouldn't. Sheindel was cross about her shoes and didn't turn around. For eighty years Bubbe has told people that she lost her mother; the part she has never told anyone is that the last thing her mother said to her wasn't true. It's played like the others, and it's quieter than the others. One page about it for the owner: `5-outline.md`. No script before they've said yes.
 
 ## Why Brooklyn is last, and what it's like there
 

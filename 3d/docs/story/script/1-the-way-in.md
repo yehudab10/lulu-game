@@ -120,7 +120,7 @@ The player lifts the hand.
 > *(groove)* Something hung on this for years.
 > *(paint)* And they painted it. Of course they did.
 
-**A place she has been to can be gone back to:** put the thumb there and spin. The others are only marks still; if she tries, the stone wobbles and falls over. There's no list and no lock. Between the groove and the paint there's a smooth place. How that one opens is left open, until it's decided how Europe is told.
+**A place she has been to can be gone back to:** put the thumb there and spin. The others are only marks still; if she tries, the stone wobbles and falls over. There's no list and no lock. Between the groove and the paint there's a smooth place. That one she can't open by herself; Bubbe does (`5-outline.md`).
 
 *(For the trial, while only Spain exists, the stone lies scrape up.)*
 
