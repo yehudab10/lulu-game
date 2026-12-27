@@ -10,10 +10,11 @@ const PACE = 3.4, WAIT = [11, 13];      // (words a second · how long somebody 
 let tell = null;
 function paintTell() { const T = tell; line.textContent = ""; let n = 0; T.parts.forEach((p, i) => { if (i) { const d = document.createElement("i"); d.className = "dot" + (T.at >= i ? " by" : ""); line.append(" ", d, " "); } for (const w of p.split(" ")) { const e = document.createElement("span"); e.textContent = w + " "; e.className = T.over ? (n < T.ends[T.at - 1] ? "said" : "gone") : n < T.words ? "said" : ""; line.appendChild(e); n++; } }); }
 function stepTell(dt, down) {
+    if (tell.took) { tell.at = -1; tell.over = 0.01; }
     const T = tell; if (T.over) { if ((T.over -= dt) <= 0) { tell = null; box.classList.remove("tell"); done(T.at); } return; }
     if (!down) T.armed = true; else if (!T.armed) down = false;       // (still held from the line before: that wasn't meant for this)
     const w0 = Math.floor(T.words); if (down) { T.quiet = 0; T.words = Math.min(T.ends.at(-1), T.words + dt * PACE); while (T.at < T.ends.length && T.words >= T.ends[T.at]) T.at++; } else T.quiet += dt;
-    if (T.at === T.ends.length || (!down && T.at > 0 && T.words > 0)) T.over = 1.5; else if (!down && T.words > 0) T.words = 0; else if (T.quiet > WAIT[T.asked]) { if (!T.asked && T.again) { T.asked = 1; T.quiet = 0; who.textContent = T.from; T.show = 2.4; } else { T.over = 0.8; } }
+    if (T.at === T.ends.length || (!down && T.at > 0 && T.words > 0)) T.over = 1.5; else if (!down && T.words > 0) T.words = 0; else if (T.quiet > WAIT[T.asked] && !(T.stay && (T.asked || !T.again))) { if (!T.asked && (T.again || !T.stay)) { T.asked = 1; T.quiet = 0; if (T.again) who.textContent = T.again; } else { T.over = 0.8; } }
     if (Math.floor(T.words) !== w0 || T.over || !down) paintTell();
 }
 const done = v => { const c = cur; cur = null; list = []; opts.textContent = ""; box.classList.remove("ask"); box.hidden = true; if (c) c.res(v); };
@@ -23,7 +24,7 @@ export const talk = {
     say(name, text, own) { return new Promise(res => { cur = { res }; age = 0; tapped = false; who.textContent = name || ""; line.textContent = text; box.classList.toggle("own", !!own); box.hidden = false; box.scrollTop = 0; }); },
     get telling() { return tell && !tell.over ? tell : null; },
     /** parts: ["We're going away", "because …", …] → how many of them she said (0 = nothing: an answer too). */
-    tell(name, parts) { const ends = []; let n = 0; for (const p of parts) ends.push(n += p.split(" ").length); const r = this.say(name, "", false); tell = { parts, ends, words: 0, at: 0, quiet: 0, asked: 0, over: 0, again: true, from: name }; box.classList.add("tell"); paintTell(); return r; },
+    tell(name, parts, o = {}) { const ends = []; let n = 0; for (const p of parts) ends.push(n += p.split(" ").length); const r = this.say(name, "", false); tell = { parts, ends, words: 0, at: 0, quiet: 0, asked: 0, over: 0, again: o.again || "", stay: !!o.stay, or: 0, from: name }; box.classList.add("tell"); paintTell(); return r; },
     /** What her ear gets of a line behind a wall: words, which of them came through, where her ear is (0…1), is something in the way. null = it's over. */
     heard(name, words, ok, ear, noisy) { if (name === null) { box.hidden = true; box.classList.remove("heard"); return; } box.hidden = false; box.classList.add("heard"); who.textContent = name; const k = ok.map(Number).join("") + words.length; if (this._k !== k + words[0]) { this._k = k + words[0]; line.textContent = ""; words.forEach((w, i) => { const e = document.createElement("span"); e.textContent = ok[i] ? w + " " : "… "; e.className = ok[i] ? "said" : ""; line.appendChild(e); }); } box.style.setProperty("--ear", ear); box.classList.toggle("noisy", noisy); },
     /** answers: [text, …] → which one. */

@@ -2,7 +2,7 @@
 // Same words as every person on this stage (figure.js). Why not the game's: core/people.js hangs on the save and the world.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-const lerp = (a, b, k) => a + (b - a) * k, POSE = { /* hips down, leg angle, arm angle, lean */ stand: [0, 0, 0, 0], walk: [0, 0, 0, 0], sit: [0.34, -1.5, -0.5, 0], kneel: [0.42, 1.2, -0.4, 0.1], crouch: [0.4, -1.3, -0.6, 0.25], carry: [0, 0, -1.1, 0], reach: [0, 0, -2.5, 0], peel: [0.34, -1.5, -0.95, 0.06], phone: [0, 0, -2.2, 0] };
+const lerp = (a, b, k) => a + (b - a) * k, POSE = { /* hips down, leg angle, arm angle, lean */ stand: [0, 0, 0, 0], walk: [0, 0, 0, 0], sit: [0.34, -1.5, -0.5, 0], kneel: [0.42, 1.2, -0.4, 0.1], crouch: [0.4, -1.3, -0.6, 0.25], carry: [0, 0, -1.1, 0], reach: [0, 0, -2.5, 0], eat: [0.34, -1.5, -2.2, 0.06], peel: [0.34, -1.5, -0.95, 0.06], phone: [0, 0, -2.2, 0] };
 /** A limb's parts (skin, sleeve, eyes …) as ONE mesh with the colors in its corners: five draws a person instead of thirty. */
 function oneLimb(limb, mat, hair, own) {
     limb.updateMatrixWorld(true); const back = limb.matrixWorld.clone().invert(), parts = [], M = new THREE.Matrix4(), c = new THREE.Color(), gone = [];

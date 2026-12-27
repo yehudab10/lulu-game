@@ -13,6 +13,8 @@ const MADE = {
     carton: () => { const o = box(0.62, 0.42, 0.46, "#b98f5c", 0, 0, 0); return set(o, box(0.62, 0.01, 0.14, "#a67d4c", 0, 0.215, 0.2)); },
     peel: () => set(...Array.from({ length: 5 }, (_, i) => mesh(new THREE.SphereGeometry(0.045, 9, 7), V("#d8b56c"), Math.cos(i * 1.3) * 0.09, 0, Math.sin(i * 1.3) * 0.09))),
 };
+const curl = n => { const pts = Array.from({ length: n }, (_, i) => new THREE.Vector3(Math.cos(i * 0.9) * 0.035, -i * 0.016, Math.sin(i * 0.9) * 0.035)); return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 4, 0.007, 4), V("#b98a4c", { side: THREE.DoubleSide })); };
+MADE.strip = () => curl(20); MADE.bit = () => curl(9);
 const lamp = (i, c = "#ffd9a0") => [{ at: [-1.3, 2.45, 0.6], color: c, i, range: 9 }];
 export default {
     id: "home", folder: "home", title: "Midwood", opening: "Ima's kitchen, a Sunday night.", script,
@@ -30,7 +32,7 @@ export default {
                     const d = G.folk.get("dina"); if (d && on("song")) d.p.obj.position.y += Math.max(0, Math.sin(t * 11)) * 0.022; const n = F.turns || 0; wood.material.opacity += ((n >= 5 ? 1 : n >= 4 ? 0.65 : n >= 3 ? 0.25 : 0) - wood.material.opacity) * Math.min(1, dt * 0.7);
                     const night = F.night && n < 3; car = night ? (car + dt / 7) % 1 : 0; beam.material.opacity = night && car < 0.35 ? 0.3 * Math.sin(car / 0.35 * Math.PI) : 0; beam.position.x = -3 + car * 17; drop.visible = !!(F.night && n < 2); const q = (t * 0.8) % 1; drop.position.y = 1.14 - (q > 0.7 ? (q - 0.7) ** 2 * 3 : 0);
                 } }; },
-            spots: { door: [2.75, 0.6, -90], in: [1.0, 1.1, -70], phone: [1.3, -1.3, 100], fridgeSide: [1.75, -1.7, 150], under: [-0.45, 1.75, -120], bubbe: [-2.15, 1.35, 120], plate: [-1.55, 1.1, 0, 0.83], radio: [-2.2, -1.75, 180], radioOn: [-2.2, -2.5, 0, 1.03], fridge: [2.45, -1.6, 180], clock: [-2.6, 0.7, -90], bird: [0.6, -1.75, 180], birdOn: [0.55, -2.55, 0, 1.03], bag: [-2.75, -1.1, -90], bagOn: [-2.98, -1.1, 90, 1.45], plug: [1.85, -1.75, 90], box: [2.35, 1.95, 0], boxOn: [2.6, 2.35, 10, 0.21], sink: [-0.35, -1.75, 180], shadeOn: [-0.35, -2.68, 0, 1.75], s0: [-0.2, -1.9], s1: [0.35, -0.9], s2: [0.3, 0.6], s3: [-0.35, 1.9], s4: [-1.2, 2.2], s5: [-1.85, 1.75], sit: [-1.3, 1.95, 180], mid: [-1.3, 0.9, 0, 0.8], abbaOut: [2.9, 0.6, 90], stool: [-0.3, 0.3, -140] } },
+            spots: { door: [2.75, 0.6, -90], in: [1.0, 1.1, -70], phone: [1.3, -1.3, 100], fridgeSide: [1.75, -1.7, 150], under: [-0.45, 1.75, -120], bubbe: [-2.15, 1.35, 120], plate: [-1.55, 1.1, 0, 0.83], radio: [-2.2, -1.75, 180], radioOn: [-2.2, -2.5, 0, 1.03], fridge: [2.45, -1.6, 180], clock: [-2.6, 0.7, -90], bird: [0.6, -1.75, 180], birdOn: [0.55, -2.55, 0, 1.03], bag: [-2.75, -1.1, -90], bagOn: [-2.98, -1.1, 90, 1.45], plug: [1.85, -1.75, 90], box: [2.35, 1.95, 0], boxOn: [2.6, 2.35, 10, 0.21], sink: [-0.35, -1.75, 180], shadeOn: [-0.35, -2.68, 0, 1.75], s0: [-0.2, -1.9], s1: [0.35, -0.9], s2: [0.3, 0.6], s3: [-0.35, 1.9], s4: [-1.2, 2.2], s5: [-1.85, 1.75], stripAt: [-1.86, 1.2, 0, 0.98], stripFell: [-1.75, 1.45, 60, 0.16], sit: [-1.3, 1.95, 180], mid: [-1.3, 0.9, 0, 0.8], abbaOut: [2.9, 0.6, 90], stool: [-0.3, 0.3, -140] } },
     },
     lights: {
         bright: { sky: "#1a2238", fog: [20, 60], hemi: ["#fff3df", "#b79b7c", 1.5], sun: ["#fff0d8", 0.9, [4, 12, 6]], lamps: lamp(9), exposure: 1.05 },
