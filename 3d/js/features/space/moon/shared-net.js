@@ -18,7 +18,7 @@ const SHY = SPOT.pod.r + 1;
 /** One of the others. What she says goes in (feed), where she is drawn comes out (step): from her own ship on the ring over to where she really is, and back to it at the end. */
 export class Walker {
     constructor(uid) { this.uid = uid; this.B = []; this.off = null; this.x = this.z = this.y = this.yaw = 0; this.v = 0; this.slot = 15; this.act = "walk"; this.cloth = false; this.ox = this.oz = 0; this.px = this.pz = 0; this.new = true; this.out = false; this.name = "Rider"; this.nameAt = -9;
-        this.colors = { hair: null, style: null, accent: "#F06292" }; this.em = { n: 0, g: 0, at: -9 }; this.heard = now(); this.since = now(); this.gone = false; this.inside = false; this.up = 0; }
+        this.colors = { hair: null, style: null, accent: "#F06292" }; this.em = { n: 0, g: 0, at: -9 }; this.heard = now(); this.since = now(); this.gone = false; this.inside = false; this.hide = false; this.up = 0; }
     /** w and f of an update (raw: nothing in it is trusted), st = when the relay had it (ms) or null */
     feed(w, f, st = null) {
         if (!Array.isArray(w) || w[0] !== ZONE || ![w[1], w[2], w[3]].every(Number.isFinite)) { this.gone = true; return; }
@@ -39,7 +39,7 @@ export class Walker {
         // another place all at once (off the ladder, back to it, a refresh): she goes there on her feet
         if (this.home !== home || Math.hypot(x - this.px, z - this.pz) > 6) { this.home = home; this.ox = this.x - x; this.oz = this.z - z; } this.px = x; this.pz = z;
         const far = Math.hypot(this.ox, this.oz); if (far > 0) { const k = Math.max(0, 1 - Math.max(0.9, 3.3 - (this.v0 || 0)) * dt / far); this.ox *= k; this.oz *= k; if (far < 0.02) this.ox = this.oz = 0; }
-        let X = x + this.ox, Z = z + this.oz; const l = Math.hypot(X, Z); if (l < SHY) { const q = SHY / Math.max(0.01, l); X = l < 0.01 ? SHY : X * q; Z *= q; }          // (round the ship in the middle, not through it)
+        let X = x + this.ox, Z = z + this.oz; const l = Math.hypot(X, Z); if (l < SHY) { const q = SHY / Math.max(0.01, l); X = l < 0.01 ? SHY : X * q; Z *= q; } else if (l > GROUND.edge) { X *= GROUND.edge / l; Z *= GROUND.edge / l; }          // (round the ship in the middle, not through it)
         const w = (a, b) => (dt > 0 ? (a - b) / dt : 0), vx = w(X, this.x), vz = w(Z, this.z), v = Math.min(12, Math.hypot(vx, vz)); this.v += (v - this.v) * Math.min(1, dt * 8); this.v0 = Math.hypot(b.x - a.x, b.z - a.z) / Math.max(0.05, b.t - a.t);
         if (far > 0.6 && v > 0.8) yaw = Math.atan2(vx, vz); this.yaw = wrap(this.yaw + wrap(yaw - this.yaw) * Math.min(1, dt * 9)); this.x = X; this.z = Z;
         // the ladder: down it when she has landed, up it when she goes; in her ship before and after
@@ -51,11 +51,27 @@ export class Walker {
 }
 
 const plain = s => String(s || "").replace(/^👯 /, "").slice(0, 24);
-/** What others are called: a friend by the name she is a friend by, else the username the SERVER says her ticket is for, else a color and a number. Nothing anybody typed. */
-function nameOf(room, id, sid, un, sk) { const fr = ctx.friends && ctx.friends.byMp ? ctx.friends.byMp(id, sid) : null, u = !fr && un && ctx.accounts && ctx.accounts.ghostName ? ctx.accounts.ghostName(room, id, un) : null; return { name: plain(fr || u || strangerLabel(sid || id, sk)), known: !!(fr || u), friend: !!fr }; }
-/** Somebody she blocked isn't there for her. */
-export const blocked = name => { const L = ctx.friends && ctx.friends.blocked; return !!L && L.some(b => b && b.n && String(b.n).toLowerCase() === String(name).toLowerCase()); };
-function called(W, room, id, sid, un, sk) { const t = now(); if (t - W.nameAt < (W.known ? 5 : 1)) return; W.nameAt = t; const n = nameOf(room, id, sid, un, sk); W.name = n.name; W.known = n.known; W.friend = n.friend; W.hide = n.known && blocked(n.name); }
+/** Somebody she blocked isn't there for her: not on the ground, not in a list. A block has the username as the server knows it (u), or only what her card said (n: made here, not confirmed yet) */
+const blocks = () => (ctx.friends && ctx.friends.blocked) || [], same = (a, b) => !!a && !!b && String(a).toLowerCase() === String(b).toLowerCase();
+export const blocked = name => blocks().some(b => b && (same(b.n, name) || same(b.u, name)));
+/** What is known of each of them, by her tag in the room: her username (the server's word), her friend's id. Kept when she reconnects or leaves: her flag is still there */
+const WHO = new Map(); function who(uid) { let w = WHO.get(uid); if (!w) { if (WHO.size > 300) WHO.delete(WHO.keys().next().value); WHO.set(uid, w = { real: null, fid: null }); } return w; }
+const isHers = w => blocked(w.real) || (!!w.fid && blocks().some(b => b && b.f === w.fid));
+/** Is the one with this tag to be left out? Not heard from (her note is still in the room): out as well, for somebody who has blocked anybody */
+export function hides(uid) { if (!blocks().length) return false; const W = ALL.get(uid), w = WHO.get(uid); return W ? W.hide : !w || !(w.real || w.fid) || isHers(w); }
+/** Changes when she blocks somebody, or takes it back. fresh: a block made a moment ago whose username the server hasn't said yet */
+const BK = { key: null, at: -99, t: -9, open: false };
+export function blockKey() { const t = now(); if (t - BK.t < 0.15 && t >= BK.t) return BK.key; BK.t = t; const L = blocks(), k = L.map(b => b.f + ":" + (b.u || "") + ":" + (b.n || "")).join(); if (k !== BK.key) { if (BK.key != null) BK.at = t; BK.key = k; } BK.open = L.some(b => b && !b.u); return BK.key; }
+const fresh = () => BK.open && now() - BK.at < 6;
+const NOBODY = 4;
+/** What others are called: a friend by the name she is a friend by, else the username the SERVER says her ticket is for, else a color and a number. Nothing anybody typed.
+ *  Whoever has blocked anybody sees the others only once it is clear who they are (and with other players' names off too: the name is asked for, not shown). One without an account has no name to know her by: she is there after a moment */
+function called(W, room, id, sid, un, sk) {
+    const t = now(), bk = blockKey(); if (t - W.nameAt < 0.4 && W.bk === bk) return; W.nameAt = t; W.bk = bk; const AC = ctx.accounts, ask = un && AC && AC.ghostName, w = who(W.uid), any = blocks().length > 0, fr = ctx.friends && ctx.friends.byMp ? ctx.friends.byMp(id, sid) : null; if (fr) { const f = (ctx.friends.list || []).find(q => q.label === fr); if (f) w.fid = f.f; }
+    const real = ask && any ? AC.ghostName(room, id, un, { always: true }) : null, u = !fr && ask ? AC.ghostName(room, id, un) : null; if (real || u) w.real = real || u;
+    W.name = plain(fr || u || strangerLabel(sid || id, sk)); W.known = !!(fr || u); W.friend = !!fr;
+    W.hide = any && (isHers(w) || (W.known && blocked(W.name)) || (!fr && fresh()) || (un ? !real : !fr && t - W.since < NOBODY));
+}
 
 // ── she is up there herself ──
 const ALL = new Map();
@@ -71,6 +87,10 @@ export function here(dt) {
     for (const k of ALL.keys()) if (!seen.has(k)) ALL.delete(k); return out;
 }
 export const forget = () => ALL.clear();
+/** Who is left out just now, as one word */
+export const gone = () => { let k = ""; for (const W of ALL.values()) if (W.hide) k += W.uid + " "; return k; };
+/** Landing places taken, by whoever she can't see too: hers must not be one of them */
+export const places = () => [...ALL.values()].map(W => [W.slot, W.uid]);
 /** What she is called among them (who keeps a landing place, whose flag it is). */
 export const myUid = () => { const MP = ctx.mpNet && ctx.mpNet.MP; return MP ? String((MP.roomKind === "place" && MP.sid) || MP.myId || "") : ""; };
 
@@ -97,10 +117,10 @@ export function listen() {
     };
     if (ok) sub = new Sub(MP_URL, ROOM, { listen: true, name: "Rider", sk: "pink", onMsg: m => { if (m.t === "h") { M.clear(); for (const p of m.peers || []) if (p && p.d) say(p.id, p.d, null, 1); } else if (m.t === "s") say(m.id, m.d, typeof m.st === "number" ? m.st : null); else if (m.t === "-") M.delete(m.id); }, onDown: () => M.clear() });
     return {
-        get n() { return M.size; }, get on() { return !!(sub && sub.connected); },
+        get n() { let n = 0; for (const W of M.values()) { called(W, ...W.t); if (!W.hide) n++; } return n; }, get on() { return !!(sub && sub.connected); },
         walkers() { const t = now(), dt = clamp(t - last, 0, 0.25), out = []; if (dt > 0) last = t; seen++; for (const [id, W] of M) { if (t - W.heard > 6) { M.delete(id); continue; } called(W, ...W.t); if (W.step(dt) && !W.hide && !W.inside) out.push(W.row); } return out.sort((a, b) => (a.uid < b.uid ? -1 : 1)); },
         close() { if (sub) sub.close(); sub = null; M.clear(); },
     };
 }
 /** fake: tests and pictures (dt, map) → [Walker] */
-export const netDebug = { ALL, Walker, nameOf, ROOM, fake: null, clock: null };
+export const netDebug = { ALL, WHO, Walker, ROOM, fake: null, clock: null };
