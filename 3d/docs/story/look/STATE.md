@@ -40,10 +40,11 @@ Faces at arm's length · mixed feelings · eyes · hands that close · cloth (it
 4. **Mouths** follow letters, not sounds. Right for text on a screen, wrong for recorded voices.
 5. **The crowd figure** is for six metres and more. Nearer, faces are smudges and hems tear. They walk, stand and turn; they don't talk, carry or sit.
 6. **Moves** are formulas: walking, sitting, kneeling, holding are good; getting up is a glide; nobody runs, falls or embraces yet. A hand on a shoulder, a head, a cheek is there (`touch`, see three-talk.jpg); holding a child's hand while walking hasn't been tried.
-7. **Smiles** show a thin light line along the lips from some sides.
-8. **Smoke** isn't made. Dust and haze are.
-9. **The street's far ends** are walls in haze. A real street needs the places session's plan.
-10. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl, and Oro's cloak with the patch (`orocloak`, oro-cloak.jpg): open, or held shut by her right hand. Her left hand can't hold it yet, and any other big gesture of the arms goes through the wool.
+7. **The way in** (`wayin.html`): the thread on the shoe is a wire, Mosé's fingers are coarse up there at the edge, and Lulu's hand is Oro's hand in another sleeve from the start (on purpose, but Lulu's own skin is a little lighter). Later stones (black side, groove, paint) are on the model; turning it over in her fingers isn't made.
+8. **Smiles** show a thin light line along the lips from some sides.
+9. **Smoke** isn't made. Dust and haze are.
+10. **The street's far ends** are walls in haze. A real street needs the places session's plan.
+11. The shop is mine after `places/3-spain/2-inside.md`; Oro's woven belt and tied sleeves are made, and Vellida's shawl, and Oro's cloak with the patch (`orocloak`, oro-cloak.jpg): open, or held shut by her right hand. Her left hand can't hold it yet, and any other big gesture of the arms goes through the wool.
 
 ## What a phone won't do
 Two close talkers + a crowd of these + soft focus at full size on an old iPhone: no. For a street: a few `_s` people, the rest from `crowd.js`. Flat pictures for beyond 25 m aren't built.

@@ -15,7 +15,7 @@ oro=dict(body=dict(tall=163.),                                  # body.py › WO
 ```
 `v/bin/python make.py head:oro film /tmp/x` = the head alone in 10 s, to look at the face first. `v/bin/python make.py oro` = the person: `oro.person` (close, 13,000 to 17,000 triangles), `oro_m` (a phone, 6,600 to 8,700), `oro_s` (far, 3,000 to 4,000) and one pair of pictures for all three. `./cast.sh v/bin/python <out>` = everybody. Then `crowd.py <people> <people>` = the crowd's figures, from the far bodies (8 s). What goes over the clothes (shawl, cloak) is `over.py`: it falls over hanging arms.
 **A face on the measured base** (all nine have it; `face=` with `head.py` is the old way and only a fallback): one line, `on("vellida", 21.6, dict(…look…), sex=0, age=70, weight=.5, mix=(.7, .15, .15), parts={"head/head-age-incr": .7})`. Age in years, H = chin to crown in cm, `parts` = any of MakeHuman's targets; `look` also takes `years` (folds, spots), `scalp` + `hairline`, `lipU` / `lipL`, `browDY`.
-**Hands hold something or somebody.** Empty hands in the air undo any face.
+**Hands** come from the same base (`mhand.py`), 760 triangles close, 420 on a phone; `fine=` for a shot from a foot away (`orohand`). **They hold something or somebody.** Empty hands in the air undo any face.
 **Look at a new face from the front, three quarters and the side before anything else.** Change bone (jaw, cheek, brow) before you change the nose; stay within ±8 % of `BASE`. Nobody's nose, brow or skin is a sign of anything.
 
 ## In the game
@@ -32,6 +32,14 @@ const c = await L.crowd({ max: 40 });  c.add("wife", { x, z, tints: { main: "#5d
 c.add("cloak", { x, z, patch: true });  figure.stand({ face });  figure.gone();      // colors come by themselves (what was cheap to dye); six metres away or more
 ```
 Moods mix (`face.js › MOODS`): calm listening tired tender afraid hiding almostLaughing laughing happy lying grief angry stubborn shut asking. The head tilts and nods with them. .5 to .9 across a room, .3 to .6 close up. The mouth does the least: look at lids, cheeks and the inner ends of the brows first. In a chapter use `engine.js › lookFor` (ENGINE.md's `person`, `thing`, `draw`, `end`).
+
+## The way in, close up
+`wayin.js` (see `wayin.html`: click = turn, hold H = the hand flat; wayin.jpg). Made by `wayin.py <out>`.
+```js
+const w = await makeWayIn(renderer, { tier, base });  await w.warm();  w.on = (what, how) => …;     // "tk" (how loud 0…1) "falls" "lies" "runs" "there"
+w.spin();  w.nudge();  w.frame(dt);  w.down();  w.lift();  w.at(turns, deep);  w.dispose();       // w.turns, w.deep 0 (flowers) … 1 (wood, lamplight), w.state
+```
+Turns run 2.8, 4.3, 6.1, 8.3 s whatever she does; the fifth goes on until `down()`. The sleeve, the skin's light and the table change with `deep`, by themselves. No sound in here: hang yours on `on`.
 
 ## A house (two minutes)
 `shop.py` is the example. `S = world.Set(seed)`; `S.box(center, size, tile, color, turn=, rough=)`, `cyl`, `lathe` (anything turned), `tiles` (a roof), `mesh`; `S.cut(wall, S.arch(…))` = a door or window. Metres, y up. Tiles: plaster stone wood cobble clay brick iron straw. `rough` = how crooked (.012 furniture, .03 to .05 walls). Then `gather`, `probe_grid(lo, hi, n)` (how the light lies in the air: **cover everywhere a person may stand**), `bake`, `save_set`. One house with its street: 16,000 triangles, one draw.

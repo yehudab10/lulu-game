@@ -9,10 +9,10 @@ HALF = 1024; TAU = 2 * np.pi
 RECT0 = dict(skirt=(0, 0, 1024, 430), veil=(0, 430, 420, 830), bodice=(420, 430, 1024, 690), collar=(420, 690, 1024, 760), sleeve=(420, 760, 800, 1024), hand=(800, 760, 1024, 1024), shoe=(0, 830, 200, 1024), eye=(200, 830, 330, 960), dark=(340, 840, 370, 870), teeth=(375, 840, 415, 870))
 RECT = {}
 SIZE = dict(skirt=(1000, 400), veil=(420, 380), hair=(420, 380), bodice=(560, 230), collar=(560, 66), sleeve=(360, 250), hand=(224, 264), shoe=(120, 120), eye=(130, 130), dark=(24, 24), teeth=(40, 24), ear=(90, 90), belt=(420, 36), apron=(260, 300), cap=(420, 210), puff=(180, 90), leg=(200, 330), cloak=(620, 400), braid=(120, 260), shawl=(420, 330), mantle=(640, 520), patch=(64, 64))
-def layout(names):
+def layout(names, size={}):
     """puts the pieces of one outfit into the right half of the picture, as large as they'll go"""
     for f in np.arange(1.5, .3, -.02):
-        fix = ('hand', 'eye', 'dark', 'teeth', 'ear'); it = sorted([(n, *(max(8, int(round(q * (min(f, 1.) if n in fix else f)))) for q in SIZE[n])) for n in names], key=lambda t: -t[2]); sh = []; out = {}; ok = True      # shelves; what is left over a shelf's lower pieces is used again
+        fix = ('hand', 'eye', 'dark', 'teeth', 'ear'); it = sorted([(n, *(max(8, int(round(q * (min(f, 1.) if n in fix else f)))) for q in size.get(n, SIZE[n]))) for n in names], key=lambda t: -t[2]); sh = []; out = {}; ok = True      # shelves; what is left over a shelf's lower pieces is used again
         free = [(0, 0, HALF, HALF)]
         for n, w, h in it:
             if w > HALF: ok = False; break
@@ -160,7 +160,9 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
     if m_: import mhead as MH; S = MH.head(m_); Kb = MH.bake(S); fh = fhs = MH.solidf(Kb['V'], Kb['N']); Lm = MH.landmarks(S)
     else: S = K.build(FPm, detail); fh = S.f; fhs = lambda p: fh(p / hs) * hs
     rng = np.random.default_rng(11)
-    HD_ = HD.hand(.93 * k * spec.get('hands', 1.0), curl=1.0, age=L.get('age', 0)); d = np.array(J['dir2']); Rh = rot(0, 0, np.degrees(np.arctan2(d[0], -d[1]))) @ rot(-np.degrees(np.arctan2(d[2], 1)), 0, 0); HK = {n: q @ Rh.T + np.array(J['wrist']) for n, q in HD_.J.items()}; bones, ix = skeleton(J, HK); M = Mesh(); PX = np.zeros((HALF, HALF * 2, 4), F); PN = np.zeros((HALF, HALF * 2, 4), F); PX[..., :3] = .5; PX[..., 3] = 1; PN[..., :] = (.5, .5, 1, .3); wo = {} if spec.get('bare') else spec['clothes']; RECT.clear(); RECT.update(layout(['hand', 'shoe', 'eye', 'dark', 'teeth', 'ear'] + list(wo) + (['patch'] if 'mantle' in wo else [])))
+    if m_: import mhand as MD; HD_ = MD.hand({q: m_[q] for q in ('sex', 'age', 'weight', 'muscle', 'mix') if q in m_}, .93 * k * spec.get('hands', 1.0))
+    else: HD_ = HD.hand(.93 * k * spec.get('hands', 1.0), curl=1.0, age=L.get('age', 0))
+    d = np.array(J['dir2']); Rh = rot(0, 0, np.degrees(np.arctan2(d[0], -d[1]))) @ rot(-np.degrees(np.arctan2(d[2], 1)), 0, 0); HK = {n: q @ Rh.T + np.array(J['wrist']) for n, q in HD_.J.items()}; bones, ix = skeleton(J, HK); M = Mesh(); PX = np.zeros((HALF, HALF * 2, 4), F); PN = np.zeros((HALF, HALF * 2, 4), F); PX[..., :3] = .5; PX[..., 3] = 1; PN[..., :] = (.5, .5, 1, .3); wo = {} if spec.get('bare') else spec['clothes']; RECT.clear(); RECT.update(layout(['hand', 'shoe', 'eye', 'dark', 'teeth', 'ear'] + list(wo) + (['patch'] if 'mantle' in wo else []), spec.get('size', {})))
     # ---- the head
     E0 = np.array(J['eye']) + np.array(spec.get('headAt', (0, 0, 0)), float); er = S.r * .985 if m_ else S.P['eyeR']
     def balls():
@@ -192,15 +194,20 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         PN[y0:y1, HALF + x0:HALF + x1, 3] = gloss
     rs = lambda n: (RECT[n][3] - RECT[n][1], RECT[n][2] - RECT[n][0]); put('eye', resize(iris(L.get('iris', '#5a3a22'), 130, 2.3 if m_ else 1.86), *rs('eye')), gloss=.95); put('dark', np.full((*rs('dark'), 3), .10, F) * np.array([1.3, .9, .75], F)); tt = np.full((*rs('teeth'), 3), .62, F) * np.array([1, .95, .84], F); tt[:, ::5] *= .82; put('teeth', tt, gloss=.6)
     # ---- hands, shoes (both sides share one picture)
-    Xh, Th = C.solid(HD_, (-7, -21, -7), (4, 2.4, 9), .26); Xh, Th = decimated(Xh, Th, min(1, hands * detail / len(Th))); Nh = grad(HD_, Xh.astype(F), .06); occ = np.ones(len(Xh))
-    for q in (.4, 1.0, 2.0): occ -= np.clip(q - HD_((Xh + Nh * q).astype(F)), 0, None) / q * .3
-    XX = Xh @ Rh.T + np.array(J['wrist']); NN = Nh @ Rh.T; tn = np.cross(Xh[Th[:, 1]] - Xh[Th[:, 0]], Xh[Th[:, 2]] - Xh[Th[:, 0]]); back = tn[:, 0] > 0; segs = [('fore', np.array([0, 4., 0]), np.array([0, .3, 0])), ('hand', np.array([0, -1., 0]), np.array([0, -7.2, 0]))]; pr = []
-    for n, q in HD_.J.items(): segs += [(n + '1', q[0], q[1]), (n + '2', q[1], q[3])]
-    def sd(p, a, b): h = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); return np.linalg.norm(p - a - h[:, None] * (b - a), axis=1)
-    dist = np.stack([sd(Xh, a, b) for _, a, b in segs]); dist[1] -= 1.0 * k; wt = 1 / np.maximum(dist, .15) ** 5
-    skin = hexc(FP.TONES[L.get('tone', 'olive')][0]); red = hexc(FP.TONES[L.get('tone', 'olive')][2]); x0, y0, x1, y1 = RECT['hand']; hh, ww = y1 - y0, x1 - x0; hc = np.tile(skin * .97, (hh, ww, 1)) * (1 + .05 * noise(hh, ww, 30, rng))[..., None]; vv = np.linspace(0, 1, hh)[:, None]; hc += (red - hc) * (.22 * np.exp(-((vv - .52) / .07) ** 2) + .35 * step(.72, .95, vv))[..., None]; ny, nx = np.meshgrid((np.arange(hh) + .5) / hh, (np.arange(ww) + .5) / ww, indexing='ij'); nails = np.zeros((hh, ww), F)
-    for q in HD_.J.values(): t_ = (q[3] - q[2]) / np.linalg.norm(q[3] - q[2]); c_ = q[3] - t_ * .25 * k; cu, cv = (c_[2] / k + 6) / 28, (2.6 - c_[1] / k) / 21; nails = np.maximum(nails, step(1.15, .85, np.sqrt(((nx - cu) * 28 / .40) ** 2 + ((ny - cv) * 21 / .56) ** 2)))
-    hc = dabs(np.concatenate([hc, hc * 0], -1).astype(F), np.full((hh, ww), 1.5), rng, 20, 2.4, 'brush' if style != 'carved' else 'chisel', 2, .5, None, False, np.array([.02, .02, .02, 0, 0, 0], F))[..., :3]; hc += (np.array([.80, .62, .53], F) * (skin.mean() / .55) - hc) * (.6 * nails)[..., None]; put('hand', hc, gloss=.32)
+    skin = hexc(FP.TONES[L.get('tone', 'olive')][0]); red = hexc(FP.TONES[L.get('tone', 'olive')][2])
+    if m_:
+        Xh, Th, Nh, wh = MD.light(HD_, (spec.get('fine', hands) if not only else hands) * detail); XX = Xh @ Rh.T + np.array(J['wrist']); NN = Nh @ Rh.T; back = np.cross(Xh[Th[:, 1]] - Xh[Th[:, 0]], Xh[Th[:, 2]] - Xh[Th[:, 0]])[:, 0] > 0; segs = [(n, 0, 0) for n in wh]; wt = np.stack(list(wh.values()))
+        if not only: hh, ww = rs('hand'); hc, ha = MD.paint(HD_, hh, ww, skin * .97, red, rng, years=L.get('years', 0), scar=bool(L.get('scar'))); q = hc.mean(-1); j_ = np.array([.012, .012, .012, 0, 0, 0], F); hc = hc * .55 + .45 * dabs(np.concatenate([hc, hc * 0], -1).astype(F), np.full((hh, ww), 1.5), rng, max(6, hh // 22), 2.2, 'brush', 1.6, .3, None, False, j_)[..., :3]; put('hand', hc, gloss=.34); x0, y0, x1, y1 = RECT['hand']; PX[y0:y1, HALF + x0:HALF + x1, 3] = np.clip(ha, .15, 1)
+    else:
+        Xh, Th = C.solid(HD_, (-7, -21, -7), (4, 2.4, 9), .26); Xh, Th = decimated(Xh, Th, min(1, hands * detail / len(Th))); Nh = grad(HD_, Xh.astype(F), .06); occ = np.ones(len(Xh))
+        for q in (.4, 1.0, 2.0): occ -= np.clip(q - HD_((Xh + Nh * q).astype(F)), 0, None) / q * .3
+        XX = Xh @ Rh.T + np.array(J['wrist']); NN = Nh @ Rh.T; tn = np.cross(Xh[Th[:, 1]] - Xh[Th[:, 0]], Xh[Th[:, 2]] - Xh[Th[:, 0]]); back = tn[:, 0] > 0; segs = [('fore', np.array([0, 4., 0]), np.array([0, .3, 0])), ('hand', np.array([0, -1., 0]), np.array([0, -7.2, 0]))]; pr = []
+        for n, q in HD_.J.items(): segs += [(n + '1', q[0], q[1]), (n + '2', q[1], q[3])]
+        def sd(p, a, b): h = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); return np.linalg.norm(p - a - h[:, None] * (b - a), axis=1)
+        dist = np.stack([sd(Xh, a, b) for _, a, b in segs]); dist[1] -= 1.0 * k; wt = 1 / np.maximum(dist, .15) ** 5
+        x0, y0, x1, y1 = RECT['hand']; hh, ww = y1 - y0, x1 - x0; hc = np.tile(skin * .97, (hh, ww, 1)) * (1 + .05 * noise(hh, ww, 30, rng))[..., None]; vv = np.linspace(0, 1, hh)[:, None]; hc += (red - hc) * (.22 * np.exp(-((vv - .52) / .07) ** 2) + .35 * step(.72, .95, vv))[..., None]; ny, nx = np.meshgrid((np.arange(hh) + .5) / hh, (np.arange(ww) + .5) / ww, indexing='ij'); nails = np.zeros((hh, ww), F)
+        for q in HD_.J.values(): t_ = (q[3] - q[2]) / np.linalg.norm(q[3] - q[2]); c_ = q[3] - t_ * .25 * k; cu, cv = (c_[2] / k + 6) / 28, (2.6 - c_[1] / k) / 21; nails = np.maximum(nails, step(1.15, .85, np.sqrt(((nx - cu) * 28 / .40) ** 2 + ((ny - cv) * 21 / .56) ** 2)))
+        hc = dabs(np.concatenate([hc, hc * 0], -1).astype(F), np.full((hh, ww), 1.5), rng, 20, 2.4, 'brush' if style != 'carved' else 'chisel', 2, .5, None, False, np.array([.02, .02, .02, 0, 0, 0], F))[..., :3]; hc += (np.array([.80, .62, .53], F) * (skin.mean() / .55) - hc) * (.6 * nails)[..., None]; put('hand', hc, gloss=.32)
     for s, sg in (('L', 1), ('R', -1)):
         for bk, tr in ((True, Th[back]), (False, Th[~back])):
             u, inv = np.unique(tr, return_inverse=True); T = inv.reshape(-1, 3); T = T if sg > 0 else T[:, ::-1]; uu = np.stack([(Xh[u, 2] / k + 6) / 14 * .5 + (0 if bk else .5), (2.6 - Xh[u, 1] / k) / 21], -1); bi, bw = blend(len(u), [(ix[n + s], wt[i, u]) for i, (n, _, _) in enumerate(segs)]); M.add('hand' + s + ('b' if bk else 'p'), XX[u] * [sg, 1, 1], NN[u] * [sg, 1, 1], rectuv('hand', uu), T, bi, bw, SLOT['skin'], 0)
@@ -232,7 +239,7 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         for q, m in (('L', X[:, 0] >= 0), ('R', X[:, 0] < 0)): P_ += [(ix['arm' + q], r * ar * m), (ix['clav' + q], r * cl * (1 - ar) * m)]
         return blend(len(X), P_ + [(ix['chest'], r * (1 - ar) * (1 - cl))])
     a_, e_, w_ = [np.array(J[q]) for q in ('arm', 'elbow', 'wrist')]
-    def wsleeve(X, uv, s): L1 = np.linalg.norm(e_ - a_); q = (X - a_) @ ((e_ - a_) / L1); q2 = (X - e_) @ ((w_ - e_) / np.linalg.norm(w_ - e_)); fo = step(-4.5 * k, 4.5 * k, q2); cl = step(4 * k, -4 * k, q) * .55; hd = step(21 * k, 26 * k, q2) * .5; return blend(len(X), [(ix['fore' + s], fo * (1 - hd)), (ix['hand' + s], fo * hd), (ix['arm' + s], (1 - fo) * (1 - cl)), (ix['clav' + s], (1 - fo) * cl)])
+    def wsleeve(X, uv, s): L1 = np.linalg.norm(e_ - a_); q = (X - a_) @ ((e_ - a_) / L1); q2 = (X - e_) @ ((w_ - e_) / np.linalg.norm(w_ - e_)); fo = step(-4.5 * k, 4.5 * k, q2); cl = step(4 * k, -4 * k, q) * .55; hd = step(21 * k, 26 * k, q2) * .22; return blend(len(X), [(ix['fore' + s], fo * (1 - hd)), (ix['hand' + s], fo * hd), (ix['arm' + s], (1 - fo) * (1 - cl)), (ix['clav' + s], (1 - fo) * cl)])
     def wveil(X, uv, s):
         y = X[:, 1] / k; h = step(133, 146, y); low = step(120, 98, y); P_ = [(ix['head'], h)]; t = X[:, 0] / k
         for i, c in enumerate((-11, 0, 11)): w = np.clip(1 - np.abs(np.clip(t, -11, 11) - c) / 11, 0, 1); P_ += [(ix[f'v{i}a'], (1 - h) * (1 - low) * w), (ix[f'v{i}b'], (1 - h) * low * w)]

@@ -29,7 +29,7 @@ export async function makeLook(renderer, { tier = "medium", base = "assets/story
     const L = {
         tier, T, scene: S, camera: cam0, people, places, sky, post, focus, blur: 0, shadowLamp: null,
         async place(id, { at = [0, 0, 0] } = {}) { const p = await loadPlace(base + id, surfaces(base + "surf/surf", T.surf), { defines, light: 1 }); p.mesh.position.set(...at); p.mesh.updateMatrixWorld(); S.add(p.mesh); places.push(p); stale = true; return p; },
-        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far ? .5 : 1), defines, tints: o.tints, mesh: o.far ? "_s" : T.mesh, shadow: !T.once }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); return a; },
+        async person(id, o = {}) { const p = await loadPerson(base + "people/" + id, { size: T.tex * (o.far ? .5 : 1), defines, tints: o.tints, mesh: o.far ? "_s" : o.close ? "" : T.mesh, shadow: !T.once }), a = new Actor(p, o); a.id = id; S.add(p.obj); people.push(a); return a; },
         async things() { return L._t || (L._t = await loadThings(base + "things/things.things", surfaces(base + "surf/surf", T.surf), { defines })); },
         /** a street full of people in one draw (crowd.js) */
         async crowd({ max = 40, shadow = tier === "high" } = {}) { const c = await loadCrowd(base + "people/crowd.crowd", { max, defines, shadow }); S.add(c.obj); crowds.push(c); return c; },

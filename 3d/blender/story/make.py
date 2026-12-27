@@ -41,6 +41,8 @@ PEOPLE['vellida']['clothes'].pop('apron', None); PEOPLE['vellida']['clothes']['s
 # Oro for the street and the road: the same woman under her cloak, the patch on it
 import copy
 PEOPLE['orocloak'] = copy.deepcopy(PEOPLE['oro']); PEOPLE['orocloak']['clothes']['mantle'] = {}; PEOPLE['orocloak']['clothes']['veil'].update(long=40., wide=62.); PEOPLE['orocloak']['tints']['second'] = '#5b534b'
+# her right hand seen from a foot away (the way in): only what the camera sees, the picture spent on the hand
+PEOPLE['orohand'] = copy.deepcopy(PEOPLE['oro']); PEOPLE['orohand'].update(size=dict(hand=(760, 570), sleeve=(520, 330), bodice=(200, 120)), fine=3400); PEOPLE['orohand']['clothes'] = dict(bodice={}, sleeve=PEOPLE['oro']['clothes'].get('sleeve', {})); PEOPLE['orohand']['look']['scar'] = 1
 if __name__ == '__main__':
     who = sys.argv[1]; bare = who.startswith('head:'); who = who.split(':')[-1]; PEOPLE[who]['bare'] = bare; style = sys.argv[2] if len(sys.argv) > 2 else 'film'; out = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != 'mesh' else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/story/people'); bare or P.prepare(who, PEOPLE[who]); D = PEOPLE[who]
     if 'mesh' not in sys.argv: P.build(who, D, out, style, detail=1.25)
