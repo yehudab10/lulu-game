@@ -167,7 +167,7 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
     if m_: import mhead as MH; S = MH.head(m_); Kb = MH.bake(S); fh = fhs = MH.solidf(Kb['V'], Kb['N']); Lm = MH.landmarks(S)
     else: S = K.build(FPm, detail); fh = S.f; fhs = lambda p: fh(p / hs) * hs
     rng = np.random.default_rng(11)
-    if m_: import mhand as MD; HD_ = MD.hand({q: m_[q] for q in ('sex', 'age', 'weight', 'muscle', 'mix') if q in m_}, .93 * k * spec.get('hands', 1.0))
+    if m_: import mhand as MD; HD_ = MD.hand({q: m_[q] for q in ('sex', 'age', 'weight', 'muscle', 'mix') if q in m_}, .93 * k * spec.get('hands', 1.0), reach=spec.get('barearm', 0))
     else: HD_ = HD.hand(.93 * k * spec.get('hands', 1.0), curl=1.0, age=L.get('age', 0))
     d = np.array(J['dir2']); Rh = rot(0, 0, np.degrees(np.arctan2(d[0], -d[1]))) @ rot(-np.degrees(np.arctan2(d[2], 1)), 0, 0); HK = {n: q @ Rh.T + np.array(J['wrist']) for n, q in HD_.J.items()}; bones, ix = skeleton(J, HK); M = Mesh(); PX = np.zeros((HALF, HALF * 2, 4), F); PN = np.zeros((HALF, HALF * 2, 4), F); PX[..., :3] = .5; PX[..., 3] = 1; PN[..., :] = (.5, .5, 1, .3); wo = {} if spec.get('bare') else spec['clothes']; RECT.clear(); RECT.update(layout(['hand', 'shoe', 'eye', 'dark', 'teeth', 'ear'] + list(wo) + (['patch'] if 'mantle' in wo else []), spec.get('size', {})))
     # ---- the head
@@ -217,9 +217,18 @@ def build(name, spec, out, style='film', detail=1.0, su=2, sv=4, only=False, han
         hc = dabs(np.concatenate([hc, hc * 0], -1).astype(F), np.full((hh, ww), 1.5), rng, 20, 2.4, 'brush' if style != 'carved' else 'chisel', 2, .5, None, False, np.array([.02, .02, .02, 0, 0, 0], F))[..., :3]; hc += (np.array([.80, .62, .53], F) * (skin.mean() / .55) - hc) * (.6 * nails)[..., None]; put('hand', hc, gloss=.32)
     for s, sg in (('L', 1), ('R', -1)):
         for bk, tr in ((True, Th[back]), (False, Th[~back])):
-            u, inv = np.unique(tr, return_inverse=True); T = inv.reshape(-1, 3); T = T if sg > 0 else T[:, ::-1]; uu = np.stack([(Xh[u, 2] / k + 6) / 14 * .5 + (0 if bk else .5), (2.6 - Xh[u, 1] / k) / 21], -1); bi, bw = blend(len(u), [(ix[n + s], wt[i, u]) for i, (n, _, _) in enumerate(segs)]); M.add('hand' + s + ('b' if bk else 'p'), XX[u] * [sg, 1, 1], NN[u] * [sg, 1, 1], rectuv('hand', uu), T, bi, bw, SLOT['skin'], 0)
-    sh = W.shoe(J, k); Xs, Ts = C.solid(sh, (0, 0, -10), (18, 13, 16), .6); Xs, Ts = decimated(Xs, Ts, (90 if small else 220) / len(Ts)); Ns = grad(sh, Xs.astype(F), .1); sc = np.tile(np.array([.8, .8, .8], F), (*rs('shoe'), 1)); sc *= (1 + .16 * noise(*rs('shoe'), 26, rng))[..., None]; put('shoe', sc, gloss=.45)
-    for s, sg in (('L', 1), ('R', -1)): bi, bw = blend(len(Xs), [(ix['foot' + s], np.ones(len(Xs)))]); M.add('shoe' + s, Xs * [sg, 1, 1], Ns * [sg, 1, 1], rectuv('shoe', np.stack([Xs[:, 0] / 18, (Xs[:, 2] + 10) / 26], -1)), Ts if sg > 0 else Ts[:, ::-1], bi, bw, SLOT['leather'], 0)
+            u, inv = np.unique(tr, return_inverse=True); T = inv.reshape(-1, 3); T = T if sg > 0 else T[:, ::-1]; tp_ = HD_.top if m_ else 2.6; uu = np.stack([(Xh[u, 2] / k + 6) / 14 * .5 + (0 if bk else .5), (tp_ - Xh[u, 1] / k) / (18.4 + tp_)], -1); bi, bw = blend(len(u), [(ix[n + s], wt[i, u]) for i, (n, _, _) in enumerate(segs)]); M.add('hand' + s + ('b' if bk else 'p'), XX[u] * [sg, 1, 1], NN[u] * [sg, 1, 1], rectuv('hand', uu), T, bi, bw, SLOT['skin'], 0)
+    def shoes():
+        sh = W.shoe(J, k); Xs, Ts = C.solid(sh, (0, 0, -10), (18, 13, 16), .6); Xs, Ts = decimated(Xs, Ts, (90 if small else 220) / len(Ts)); Ns = grad(sh, Xs.astype(F), .1); sc = np.tile(np.array([.8, .8, .8], F), (*rs('shoe'), 1)); sc *= (1 + .16 * noise(*rs('shoe'), 26, rng))[..., None]; put('shoe', sc, gloss=.45)
+        for s, sg in (('L', 1), ('R', -1)): bi, bw = blend(len(Xs), [(ix['foot' + s], np.ones(len(Xs)))]); M.add('shoe' + s, Xs * [sg, 1, 1], Ns * [sg, 1, 1], rectuv('shoe', np.stack([Xs[:, 0] / 18, (Xs[:, 2] + 10) / 26], -1)), Ts if sg > 0 else Ts[:, ::-1], bi, bw, SLOT['leather'], 0)
+    if spec.get('barefoot'):
+        FT = MD.foot({q: m_[q] for q in ('sex', 'age', 'weight', 'muscle', 'mix') if q in m_}, J, k); Xs, Ts, Ns, wf = MD.lightfoot(FT, 260 if small else 900 * detail); lo_, hi_ = FT.X.min(0), FT.X.max(0)
+        if not only: fc, fa = MD.paintfoot(FT, *rs('shoe'), skin * .97, red, rng, years=L.get('years', 0)); put('shoe', fc, gloss=.22)
+        tp = Ns[Ts].mean(1)[:, 1] > .25
+        for s, sg in (('L', 1), ('R', -1)):
+            for ht, tr in ((1, Ts[tp]), (0, Ts[~tp])):
+                u, inv = np.unique(tr, return_inverse=True); T = inv.reshape(-1, 3); T = T if sg > 0 else T[:, ::-1]; uu_, vv_, aa_, hh_ = MD.footuv(Xs[u], Ns[u], lo_, hi_); uu = np.stack([uu_ * .5, vv_], -1) if ht else np.stack([.5 + aa_ * .5, hh_], -1); bi, bw = blend(len(u), [(ix[n + s], wf[n][u]) for n in ('foot', 'shin')]); M.add('foot' + s + str(ht), Xs[u] * [sg, 1, 1], Ns[u] * [sg, 1, 1], rectuv('shoe', np.clip(uu, 0, 1)), T, bi, bw, SLOT['skin'], 0)
+    else: shoes()
     # ---- ears, for whoever shows them
     if L.get('ears') and not m_:
         ea = H.ear(fh); Xe, Te = C.solid(ea, (ea.X - 1.6, -5.2, -3.2), (ea.X + 2.2, 2.6, 2.4), .14); Xe, Te = decimated(Xe, Te, 230 * detail * (.35 if small else 1) / len(Te)); Ne = grad(ea, Xe.astype(F), .05); oc = np.ones(len(Xe)); g2 = lambda p: np.minimum(ea(p), fh(p))
