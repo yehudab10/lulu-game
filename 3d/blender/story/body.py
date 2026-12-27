@@ -15,11 +15,11 @@ def body(P=None, arms=True, legs=True):
     P = {**WOMAN, **(P or {})}; J = joints(P); k = J['k']; L = P['limb']
     def f(p0):
         p = p0.copy(); p[:, 0] = np.abs(p[:, 0]); s = lambda *a: tuple(np.array(a) * k)
-        d = ell(p, s(0, 117.5, -.6), s(12.6 * P['chest'], 15.5, 8.9 * P['chest']))
+        d = ell(p, s(0, 117.5, -.6), s(12.0 * P['chest'], 15.5, 8.5 * P['chest']))
         d = smin(d, ell(p, s(0, 101, -.3), s(10.4 * P['waist'], 11, 7.9 * P['waist'])), 6)
         d = smin(d, ell(p, s(0, 88.5, -1.0), s(15.2 * P['hips'], 11, 10.2 * P['hips'])), 8)
         if P['belly']: d = smin(d, ell(p, s(0, 100, 4), s(9 * P['belly'], 10, 7 * P['belly'])), 7)
-        if P['bust'] > 0: d = smin(d, ell(p, s(3.6, 117.5, 4.2), s(7.6 * P['bust'], 6.4 * P['bust'], 4.7 * P['bust'])), 6)
+        if P['bust'] > 0: d = smin(d, ell(p, s(3.4, 117.0, 4.0), s(6.8 * P['bust'], 6.2 * P['bust'], 4.3 * P['bust'])), 6)
         d = smin(d, cap(p, s(1, 131.8, -2.4), J['arm'], 3.9 * k, 4.4 * k * L), 6)                 # shoulders
         d = smin(d, ell(p, s(5, 133, -4.0), s(7, 4, 4)), 6)                                        # the slope to the neck
         d = smin(d, cap(p, s(0, 130, -2.6), s(0, 141, -1.8), 4.6 * k), 4)

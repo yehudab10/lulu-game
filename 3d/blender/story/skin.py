@@ -81,7 +81,7 @@ def build(P=None, detail=1.0, seed=3):
             r = P_[i]; dd = np.linalg.norm(acc - r, axis=1); lim = np.minimum(hh[i], np.maximum(ah, hh[i] * .62))
             if (dd > lim).all(): acc = np.concatenate([acc, r[None]]); ah = np.append(ah, hh[i]); got.append(i)
         keep.append(P_[got]); kuv.append(np.stack([cu[got], cv[got]], -1)); kt.append(np.zeros(len(got)))
-    lv = np.linspace(.035, 1, 1400); accept(0 * lv, lv); accept(0 * lv + np.pi, lv)                    # the middle line, front and back
+    lv = np.linspace(.035, 1, 1400); lp = out(f, 0 * lv, lv); q = (np.abs(lp[:, 1] - g.mouthY) > .9) | (lp[:, 2] < 5); accept(0 * lv[q], lv[q]); accept(0 * lv + np.pi, lv)                    # the middle line, front and back
     bu = np.linspace(.12, np.pi - .12, 13); keep.append(out(f, bu, 0 * bu + 1)); kuv.append(np.stack([bu, 0 * bu + 1], -1)); kt.append(np.zeros(13))
     cu, cv = rng.uniform(.03, np.pi - .03, 26000), rng.uniform(.02, .985, 26000); cp = out(f, cu, cv)
     # nothing inside the openings

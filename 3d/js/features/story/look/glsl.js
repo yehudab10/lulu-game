@@ -1,7 +1,8 @@
 // WHAT LIGHT DOES HERE. Pieces of shader every material of the story shares, so stone, skin and sky are one picture.
 import { LAMPS } from "./light.js";
-export const COMMON = `
+const ALL = `
 uniform float uTime, uExpo, uSat, uContrast, uGrain, uShadowOn, uShadowPx, uLampShadowOn; uniform vec3 uSkyUp, uSkyLow, uGround, uGlow, uGlowDir, uKeyDir, uKey, uFill, uFog, uFogD, uLift, uGain;
+uniform float uVig; uniform vec2 uScreen; uniform vec4 uCapA[6], uCapB[6];
 uniform vec4 uLampP[${LAMPS}]; uniform vec3 uLampC[${LAMPS}]; uniform highp sampler2DShadow uShadow, uLampShadow; uniform mat4 uShadowM, uLampM;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -17,6 +18,14 @@ float tap(highp sampler2DShadow m, vec4 q, float bias) {
 }
 float keyShade(vec3 w, vec3 n) { return uShadowOn < .5 ? 1. : tap(uShadow, uShadowM * vec4(w + n * .018, 1.), .0012); }
 float lampShade(vec3 w, vec3 n) { return uLampShadowOn < .5 ? 1. : tap(uLampShadow, uLampM * vec4(w + n * .018, 1.), .0008); }
+/* what people standing here take away: .x of the open sky, .y of the far light, .z of the first lamp */
+vec3 folk(vec3 p, vec3 n) { vec3 o = vec3(1.); for (int i = 0; i < 6; i++) { if (uCapA[i].w <= 0.) continue; vec3 a = uCapA[i].xyz, b = uCapB[i].xyz, pa = p - a, ba = b - a; if (dot(pa, pa) > 16.) continue; float bb = dot(ba, ba), h = clamp(dot(pa, ba) / bb, 0., 1.), r = mix(uCapA[i].w, uCapB[i].w, h); vec3 d = h * ba - pa; float l = length(d); o.x *= 1. - clamp(max(.25, dot(-n, -d) / l * .5 + .5) * r * r * 1.9 / (l * l), 0., .82);
+#ifndef SOFT
+#ifndef SHADOWED
+    for (int k = 0; k < 2; k++) { vec3 L = k == 0 ? uKeyDir : normalize(uLampP[0].xyz - p); float ld = dot(L, ba), pd = dot(pa, ba), ln = dot(pa, L), t = (ln * bb - pd * ld) / max(bb - ld * ld, .001) * -1., s = clamp((pd + max(t, 0.) * ld) / bb, 0., 1.); t = max(dot(a + ba * s - p, L), 0.); if (t <= .02) continue; float q = length(p + L * t - a - ba * s) - mix(uCapA[i].w, uCapB[i].w, s) * 1.05; float e = smoothstep(-.10, .06 + t * (k == 0 ? .10 : .07), q); if (k == 0) o.y *= e; else o.z *= e; }
+#endif
+#endif
+    } return o; }
 vec3 haze(vec3 c, vec3 w, float d) { float f = 1. - exp(-d * uFogD.x * (1. + 1.2 * exp(-max(w.y, 0.) * .55))); vec3 v = normalize(w - cameraPosition); return mix(c, uFog + uGlow * .35 * pow(max(dot(v, uGlowDir), 0.), 4.), f); }
 /* light → picture: a soft shoulder, colour kept in the brights, then the moment's grade */
 #ifdef BLOCK
@@ -29,6 +38,9 @@ vec3 develop(vec3 c) {
     return print(c);
 #endif
     c *= uExpo; float l = dot(c, vec3(.25, .62, .13)); vec3 a = c * (1. + c * .11) / (1. + c * .92), b = c * ((1. + l * .11) / (1. + l * .92)); c = mix(a, b, .35); c = pow(max(c, 0.), vec3(1. / 2.2));
-    l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, uSat); c = (c - .42) * uContrast + .42; c = c * uGain + uLift * (1. - c); return clamp(c, 0., 1.);
+    l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, uSat); c = (c - .42) * uContrast + .42; c = c * uGain + uLift * (1. - c); if (uVig > 0.) { vec2 p = gl_FragCoord.xy / uScreen - .5; c *= 1. - uVig * smoothstep(.15, .85, dot(p, p) * 2.2); } return clamp(c, 0., 1.);
 }
 `;
+
+/** for a vertex shader: only the light, nothing that needs a pixel */
+export const COMMON = ALL, LIGHT = ALL.slice(0, ALL.indexOf("float tap("));

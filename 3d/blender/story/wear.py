@@ -70,15 +70,15 @@ def veil(fh, fb, J, nu=120, nv=110, wide=92., long=78., front=6.4, frames=70, ma
     X = C.drape(None, X.reshape(-1, 3), C.grid(nu, nv, False), pins.ravel(), [col], frames=frames, mass=mass, stiff=14, bend=bend, air=2.0, thick=.3); return X.reshape(nv, nu, 3)
 
 # ---------------------------------------------------------------- more pieces
-def belt(f, k, y=101.0, tall=4.2, off=1.5, nu=96, nv=12, knot=False):
+def belt(f, k, y=101.0, tall=4.2, off=2.3, nu=96, nv=12, knot=False):
     th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; return onbody(f, (y + tall / 2 - tall * s + .5 * np.sin(th + .6)) * k, th, off - .75 * (2 * s - 1) ** 4 + .12 * np.sin(s * 14 + 3 * np.sin(th * 2)), -1.2)
-def apron(sk, bo_y, off=.55, wide=.24, down=.80, nu=52, nv=60):
+def apron(sk, bo_y, off=1.1, wide=.24, down=.80, nu=52, nv=60):
     """a cloth tied in front, lying on the skirt's own folds"""
     n = sk.shape[1]; u = np.linspace(-wide, wide, nu) * n; r = np.linspace(0, down * (len(sk) - 1), nv); from scipy.ndimage import map_coordinates; V, U = np.meshgrid(r, u % n, indexing='ij'); X = np.stack([map_coordinates(gaussian(sk[..., c], 1.2), [V, U], order=1, mode='grid-wrap') for c in range(3)], -1); c = np.array([0, 0, -1.2]); d = (X - c) * [1, 0, 1]; d /= np.linalg.norm(d, axis=-1, keepdims=True); return X + d * (off + .35 * np.linspace(0, 1, nv)[:, None, None])
 def gaussian(a, s): from scipy.ndimage import gaussian_filter; return gaussian_filter(a, (s, s), mode=('nearest', 'wrap'))
 def cap(fh, e, kind='bonete', nu=96, nv=40, tilt=8.):
     """something on the head: coif (linen, tied close), bonete (a soft felt cap), hood"""
-    th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; c = np.cos(th); lo = {'bonete': 34 + 2 * c, 'coif': np.where(c > 0, 34 * c - 14 * (1 - c), -14 + 8 * c)}[kind] ; el = np.radians(89.5 + (lo - 89.5) * s); t = np.radians(tilt)
+    th = np.linspace(0, TAU, nu, endpoint=False)[None]; s = np.linspace(0, 1, nv)[:, None]; c = np.cos(th); lo = {'bonete': 25 + 6 * c, 'coif': np.where(c > 0, 34 * c - 14 * (1 - c), -14 + 8 * c)}[kind] ; el = np.radians(89.5 + (lo - 89.5) * s); t = np.radians(tilt)
     d = np.stack([np.cos(el) * np.sin(th), np.sin(el), np.cos(el) * np.cos(th) + 0 * el], -1); d = np.stack([d[..., 0], d[..., 1] * np.cos(t) + d[..., 2] * np.sin(t), d[..., 2] * np.cos(t) - d[..., 1] * np.sin(t)], -1) if 0 else d; o = np.array([0, 1.0, -.4]); D = d.reshape(-1, 3).astype(F); q = np.full(len(D), 3., F)
     for _ in range(60): q += -fh((o + D * q[:, None]).astype(F)) * .8
     q = q.reshape(nv, nu)
