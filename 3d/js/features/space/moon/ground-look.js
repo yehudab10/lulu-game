@@ -2,22 +2,22 @@
 // soft about its edge; old dust that throws the light back where it came from (bright with the sun behind her, dark and full of sparks toward it); in the shadows a breath of Earth and what the lit slopes across give back.
 //  The hills are ONE draw: rings of squares round the camera, fine near it, wide far off, that take their heights from two maps (ground-form.js) and pass softly from one ring to the next.
 import * as THREE from "three";
-import { SKY } from "./ground-data.js";
+import { BALL, SKY } from "./ground-data.js";
 import { CLEAR, D0, D1, IN, N0, N1, OUT, W0, W1, noise, rnd } from "./ground-form.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), v3 = a => new THREE.Vector3(...a);
 export const TILE = 9;                         // metres one square of the small dust map covers
 /** How it is lit. One place, so a picture can be tuned with numbers. */
-export const TONE = { sun: [1.0, 0.965, 0.90], power: 2.05, dust: [0.60, 0.585, 0.56], earth: [0.030, 0.050, 0.092], back: [0.040, 0.037, 0.034] };
+export const TONE = { sun: [1.0, 0.965, 0.90], power: 1.32, dust: [0.60, 0.585, 0.56], earth: [0.030, 0.050, 0.092], back: [0.040, 0.037, 0.034] };
 
 /** A square of dust, seen from close: pits, crumbs, pebbles and the shadow each of them throws. r, g = its slope · b = lighter / darker · a = how much sun gets there. It repeats without a seam. */
 export function* dustSteps(n) {
     const H = new Float32Array(n * n), px = TILE / n, R = rnd(31), wrap = i => ((i % n) + n) % n, [sx, sy, sz] = SKY.sun.dir;
-    for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) { const u = i / n, v = j / n; H[j * n + i] = 0.030 * noise(u * 9, v * 9, 9) + 0.016 * noise(u * 22 + 5, v * 22, 22) + 0.0085 * noise(u * 53, v * 53 + 3, 53) + 0.0042 * noise(u * 127, v * 127, 127); } if (j % 16 === 15) yield; }
-    const pits = Math.round(620); for (let k = 0; k < pits; k++) {
-        const r = Math.min(0.62, 0.045 / Math.sqrt(1 - R() * 0.992)), x = R() * n, y = R() * n, f = Math.pow(R(), 1.6), q = Math.ceil(r * 1.9 / px), dp = r * (0.09 + 0.20 * f), up = r * (0.02 + 0.055 * f); for (let b = -q; b <= q; b++) for (let a = -q; a <= q; a++) { const u = Math.hypot(a + Math.floor(x) - x, b + Math.floor(y) - y) * px / r; if (u > 1.85) continue; const h = u < 1 ? -dp + (dp + up) * u * u * (0.6 + 0.4 * u) : up * Math.pow((1.85 - u) / 0.85, 2.2); H[wrap(b + Math.floor(y)) * n + wrap(a + Math.floor(x))] += h; } if (k % 30 === 29) yield; }
+    for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) { const u = i / n, v = j / n; H[j * n + i] = 0.030 * noise(u * 9, v * 9, 9) + 0.016 * noise(u * 22 + 5, v * 22, 22) + 0.0105 * noise(u * 53, v * 53 + 3, 53) + 0.0062 * noise(u * 127, v * 127, 127); } if (j % 16 === 15) yield; }
+    const pits = 250; for (let k = 0; k < pits; k++) {
+        const r = Math.min(0.62, 0.05 / Math.sqrt(1 - R() * 0.992)), x = R() * n, y = R() * n, f = Math.pow(R(), 2.6), q = Math.ceil(r * 1.9 / px), dp = r * (0.055 + 0.19 * f), up = r * (0.02 + 0.055 * f); for (let b = -q; b <= q; b++) for (let a = -q; a <= q; a++) { const u = Math.hypot(a + Math.floor(x) - x, b + Math.floor(y) - y) * px / r; if (u > 1.85) continue; const h = u < 1 ? -dp + (dp + up) * u * u * (0.6 + 0.4 * u) : up * Math.pow((1.85 - u) / 0.85, 2.2); H[wrap(b + Math.floor(y)) * n + wrap(a + Math.floor(x))] += h; } if (k % 30 === 29) yield; }
     // crumbs and pebbles, half sunk in
-    const S = new Float32Array(n * n); for (let k = 0; k < 1500; k++) { const r = Math.min(0.075, 0.011 / Math.pow(1 - R() * 0.985, 0.55)), x = R() * n, y = R() * n, e = 0.7 + 0.6 * R(), t = R() * 3, q = Math.ceil(r * 1.4 / px), c = Math.cos(t), s = Math.sin(t); for (let b = -q; b <= q; b++) for (let a = -q; a <= q; a++) { const p = (a + Math.floor(x) - x) * px / r, w = (b + Math.floor(y) - y) * px / r, u = Math.hypot((p * c + w * s) * e, (w * c - p * s) / e); if (u < 1) { const o = wrap(b + Math.floor(y)) * n + wrap(a + Math.floor(x)), h = r * 0.75 * Math.sqrt(1 - u * u); if (h > S[o]) S[o] = h; } } if (k % 80 === 79) yield; }
+    const S = new Float32Array(n * n); for (let k = 0; k < 2300; k++) { const r = Math.min(0.075, 0.0085 / Math.pow(1 - R() * 0.985, 0.55)), x = R() * n, y = R() * n, e = 0.7 + 0.6 * R(), t = R() * 3, q = Math.ceil(r * 1.4 / px), c = Math.cos(t), s = Math.sin(t); for (let b = -q; b <= q; b++) for (let a = -q; a <= q; a++) { const p = (a + Math.floor(x) - x) * px / r, w = (b + Math.floor(y) - y) * px / r, u = Math.hypot((p * c + w * s) * e, (w * c - p * s) / e); if (u < 1) { const o = wrap(b + Math.floor(y)) * n + wrap(a + Math.floor(x)), h = r * 0.75 * Math.sqrt(1 - u * u); if (h > S[o]) S[o] = h; } } if (k % 80 === 79) yield; }
     for (let i = 0; i < H.length; i++) H[i] += S[i]; yield;
     // the shadows, twice round so they come in again on the other side
     const L = new Float32Array(n * n).fill(-1e3), sh = sz / sx, drop = px * Math.hypot(1, sh) * sy / Math.hypot(sx, sz); for (let p = 0; p < 2; p++) for (let c = n - 1; c >= 0; c--) { for (let j = 0; j < n; j++) { const y = j + sh, k = Math.floor(y), f = y - k, a = wrap(k) * n + wrap(c + 1), b = wrap(k + 1) * n + wrap(c + 1); L[j * n + c] = Math.max(H[a], L[a]) * (1 - f) + Math.max(H[b], L[b]) * f - drop; } if (c % 32 === 0) yield; }
@@ -41,7 +41,7 @@ uniform sampler2D tCast; uniform vec4 uTile[4]; uniform vec3 uSunR, uSunU; unifo
 float castLit(vec3 p, float soft) {
     vec3 q = vec3(dot(p, uSunR), dot(p, uSunU), dot(p, uSun)); float k = 1.0;
     for (int i = 0; i < 4; i++) { vec4 T = uTile[i]; if (T.w < 0.5) continue; vec2 u = (q.xy - T.xy) / T.z; if (abs(u.x) > 0.985 || abs(u.y) > 0.985) continue;
-        vec2 c = (u * 0.5 + 0.5 + vec2(float(i % 2), float(i / 2))) * 0.5; float z = 0.5 - (q.z - uCastP.x) / uCastP.y, e = uShow.y * soft, s = 0.0;
+        vec2 c = (u * 0.5 + 0.5 + vec2(float(i % 2), float(i / 2))) * 0.5; float z = min(0.5 - (q.z - uCastP.x) / uCastP.y, 0.9995), e = uShow.y * soft, s = 0.0;
         s += step(z - 0.00006, texture2D(tCast, c + vec2(e, e * 0.4)).r); s += step(z - 0.00006, texture2D(tCast, c + vec2(-e * 0.4, e)).r); s += step(z - 0.00006, texture2D(tCast, c + vec2(-e, -e * 0.4)).r); s += step(z - 0.00006, texture2D(tCast, c + vec2(e * 0.4, -e)).r); k = min(k, s * 0.25); }
     return k;
 }`;
@@ -51,13 +51,15 @@ uniform sampler2D tM0, tM1, tS0, tS1, tDust;
 float rim(vec2 p) { return smoothstep(${IN.toFixed(1)}, ${OUT.toFixed(1)}, max(abs(p.x), abs(p.y))); }
 vec2 uv0(vec2 p) { return (p + ${(W0 + D0 / 2).toFixed(3)}) / ${(2 * W0).toFixed(1)}; } vec2 uv1(vec2 p) { return (p + ${(W1 + D1 / 2).toFixed(3)}) / ${(2 * W1).toFixed(1)}; }
 /** metres over (+) or under (−) the shadow's edge: x with the boulders, y the hills alone */
-vec2 clearOf(vec2 p) { float k = rim(p); vec2 a = k < 1.0 ? texture2D(tS0, (p + ${W0.toFixed(1)}) / ${(2 * W0).toFixed(1)}).rg : vec2(1.0), b = k > 0.0 ? texture2D(tS1, uv1(p)).rg : vec2(1.0); return mix(a, b, k) * ${(CLEAR.hi - CLEAR.lo).toFixed(2)} + ${CLEAR.lo.toFixed(2)}; }
+vec2 clearOf(vec2 p) { float k = rim(p); vec2 a = k < 1.0 ? texture2D(tS0, (p + ${W0.toFixed(1)}) / ${(2 * W0).toFixed(1)}).rg : vec2(1.0), b = k > 0.0 ? texture2D(tS1, uv1(p)).rg : vec2(1.0); b = mix(b, vec2(1.0), smoothstep(860.0, 1000.0, max(abs(p.x), abs(p.y)))); return mix(a, b, k) * ${(CLEAR.hi - CLEAR.lo).toFixed(2)} + ${CLEAR.lo.toFixed(2)}; }
 /** the ground itself: which way it faces, how light its dust is, and (own) how much of it stands in the shade of its own crumbs. d = how far the eye is */
 void groundAt(vec2 p, float d, out vec3 n, out float alb, out float own) {
-    float k = rim(p); vec4 m = k < 1.0 ? texture2D(tM0, uv0(p)) : texture2D(tM1, uv1(p)); if (k > 0.0 && k < 1.0) m = mix(m, texture2D(tM1, uv1(p)), k); vec2 g = m.xy * 2.0 - 1.0; alb = 0.62 + 0.76 * m.b;
+    float k = rim(p); vec4 m = k < 1.0 ? texture2D(tM0, uv0(p)) : texture2D(tM1, uv1(p)); if (k > 0.0 && k < 1.0) m = mix(m, texture2D(tM1, uv1(p)), k); vec2 g = m.xy * 2.0 - 1.0; float end = smoothstep(860.0, 1000.0, max(abs(p.x), abs(p.y))); g = mix(g, p / ${BALL.toFixed(1)}, end); alb = 0.62 + 0.76 * mix(m.b, 0.5, end);
     // the small dust: once as it is, once four times wider, so the eye never finds the square it repeats in
     vec4 a = texture2D(tDust, p / ${TILE.toFixed(1)}), b = texture2D(tDust, p / ${(TILE * 4.3).toFixed(2)} + 0.37); float nearK = 1.0 / (1.0 + d * d * 0.0009);
-    g += (a.xy * 2.0 - 1.0) * (0.55 + 0.45 * nearK) + (b.xy * 2.0 - 1.0) * 0.55; alb *= 0.80 + 0.26 * a.b + 0.14 * b.b; n = normalize(vec3(g.x, sqrt(max(0.04, 1.0 - dot(g, g))), g.y)); own = mix(1.0, a.a, 0.92) * mix(1.0, b.a, 0.55);
+    g += (a.xy * 2.0 - 1.0) * (0.55 + 0.45 * nearK) + (b.xy * 2.0 - 1.0) * 0.55; alb *= 0.80 + 0.26 * a.b + 0.14 * b.b; own = mix(1.0, a.a, 0.92) * mix(1.0, b.a, 0.55);
+    if (d < 9.0) { vec4 c = texture2D(tDust, p / 1.93 + 0.71); float f = smoothstep(9.0, 2.5, d); g += (c.xy * 2.0 - 1.0) * 0.75 * f; alb *= 1.0 + 0.34 * f * (c.b - 0.5); own *= mix(1.0, c.a, 0.5 * f); }      // (close to her boots: once more, five times finer)
+    n = normalize(vec3(g.x, sqrt(max(0.04, 1.0 - dot(g, g))), g.y));
 }`;
 
 /** Everything the light needs, once for all of them. */
@@ -75,12 +77,12 @@ const TAIL = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\
 
 /** The hills. n = half as many squares as a ring is wide */
 export function hills(kit, tier) {
-    const n = tier === "small" ? 10 : tier === "low" ? 20 : tier === "high" ? 40 : 28, LV = 8, P = [], ix = [];
+    const n = tier === "small" ? 10 : tier === "low" ? 16 : tier === "high" ? 36 : 24, LV = tier === "high" ? 7 : 8, P = [], ix = [];
     for (let l = 0; l < LV; l++) { const id = new Map(), at = (i, j) => { const k = (j + n) * 4096 + i + n; let v = id.get(k); if (v == null) { v = P.length / 3; P.push(i, l, j); id.set(k, v); } return v; }, q = l ? n / 2 - 1 : 0; for (let j = -n; j < n; j++) for (let i = -n; i < n; i++) { if (l && i >= -q && i < q && j >= -q && j < q) continue; const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); ix.push(a, c, b, a, d, c); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Int16Array(P), 3)); g.setIndex(P.length / 3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(ix), 1) : new THREE.BufferAttribute(new Uint16Array(ix), 1));
     const mat = new THREE.ShaderMaterial({ name: "moonground", uniforms: kit.u, defines: { TIER: tier === "low" || tier === "small" ? 0 : tier === "high" ? 2 : 1 }, vertexShader: `
 precision highp sampler2D; uniform sampler2D tH0, tH1; uniform vec2 uC; varying vec3 vP;
-float wide(vec2 p) { vec2 q = clamp((p + ${W1.toFixed(1)}) / ${D1.toFixed(1)}, 0.0, ${(N1 - 1.001).toFixed(3)}), i = floor(q), f = q - i; ivec2 k = ivec2(i); return mix(mix(texelFetch(tH1, k, 0).r, texelFetch(tH1, k + ivec2(1, 0), 0).r, f.x), mix(texelFetch(tH1, k + ivec2(0, 1), 0).r, texelFetch(tH1, k + ivec2(1, 1), 0).r, f.x), f.y); }
+float wide(vec2 p) { float r2 = dot(p, p), f1 = smoothstep(860.0, 1000.0, max(abs(p.x), abs(p.y))), ball = ${BALL.toFixed(1)} - sqrt(max(0.0, ${(BALL * BALL).toFixed(1)} - r2)); if (f1 >= 1.0) return -ball; vec2 q = clamp((p + ${W1.toFixed(1)}) / ${D1.toFixed(1)}, 0.0, ${(N1 - 1.001).toFixed(3)}), i = floor(q), f = q - i; ivec2 k = ivec2(i); return mix(mix(mix(texelFetch(tH1, k, 0).r, texelFetch(tH1, k + ivec2(1, 0), 0).r, f.x), mix(texelFetch(tH1, k + ivec2(0, 1), 0).r, texelFetch(tH1, k + ivec2(1, 1), 0).r, f.x), f.y), -ball, f1); }
 float hAt(vec2 p) { float m = max(abs(p.x), abs(p.y)); if (m >= ${OUT.toFixed(1)}) return wide(p); float y = texelFetch(tH0, ivec2(floor((p + ${W0.toFixed(1)}) / ${D0.toFixed(2)} + 0.5)), 0).r; return m <= ${IN.toFixed(1)} ? y : mix(y, wide(p), smoothstep(${IN.toFixed(1)}, ${OUT.toFixed(1)}, m)); }
 void main() {
     float s = ${D0.toFixed(2)} * exp2(position.y), w = s * 2.0; vec2 o = floor(uC / w + 0.5) * w, p = o + position.xz * s; float y = hAt(p), far = max(abs(p.x - uC.x), abs(p.y - uC.y)) / (s * ${n.toFixed(1)}), k = smoothstep(0.68, 0.92, far);
@@ -102,18 +104,18 @@ void main() {
 // ── boulders ──
 /** One stone: a ball pushed in from many sides, flat where it broke */
 function stoneGeo(det, seed) {
-    const g0 = new THREE.IcosahedronGeometry(1, det), P = g0.attributes.position, R = rnd(seed), cuts = Array.from({ length: 9 }, () => { const a = R() * 6.283, y = R() * 1.5 - 0.6, q = Math.sqrt(Math.max(0, 1 - y * y)); return [Math.cos(a) * q, y, Math.sin(a) * q, 0.66 + 0.24 * R()]; }), M = new Map(), pos = [], ix = [], v = new THREE.Vector3();
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); const k = `${Math.round(v.x * 1e3)},${Math.round(v.y * 1e3)},${Math.round(v.z * 1e3)}`; let q = M.get(k); if (q == null) { q = pos.length / 3; M.set(k, q); let l = 1 + 0.16 * noise(v.x * 1.7 + seed, v.y * 1.7 + v.z) + 0.07 * noise(v.x * 4 + seed, v.z * 4 + v.y * 2); for (const [a, b, c, d] of cuts) { const t = (v.x * a + v.y * b + v.z * c) * l; if (t > d) l *= 1 - (1 - d / t) * 0.86; } pos.push(v.x * l, v.y * l, v.z * l); } ix.push(q); }
+    const g0 = new THREE.IcosahedronGeometry(1, det), P = g0.attributes.position, R = rnd(seed), cuts = Array.from({ length: 15 }, () => { const a = R() * 6.283, y = R() * 1.5 - 0.6, q = Math.sqrt(Math.max(0, 1 - y * y)); return [Math.cos(a) * q, y, Math.sin(a) * q, 0.60 + 0.30 * R()]; }), M = new Map(), pos = [], ix = [], v = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); const k = `${Math.round(v.x * 1e3)},${Math.round(v.y * 1e3)},${Math.round(v.z * 1e3)}`; let q = M.get(k); if (q == null) { q = pos.length / 3; M.set(k, q); let l = 1 + 0.34 * noise(v.x * 1.5 + seed, v.y * 1.5 + v.z) + 0.12 * noise(v.x * 4 + seed, v.z * 4 + v.y * 2); for (const [a, b, c, d] of cuts) { const t = (v.x * a + v.y * b + v.z * c) * l; if (t > d) l *= 1 - (1 - d / t) * 0.95; } pos.push(v.x * l, v.y * l, v.z * l); } ix.push(q); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); g0.dispose(); return g;
 }
 export const stoneMat = kit => { const m = new THREE.ShaderMaterial({ name: "moonstone", uniforms: kit.u, vertexShader: `attribute vec3 aAt; varying vec3 vP, vN, vO; varying vec2 vB; void main() { vO = position; mat4 M = instanceMatrix; vec4 q = M * vec4(position, 1.0); vP = q.xyz; vec3 s = vec3(dot(M[0].xyz, M[0].xyz), dot(M[1].xyz, M[1].xyz), dot(M[2].xyz, M[2].xyz)); vN = mat3(M) * (normal / s); vB = aAt.xy; gl_Position = projectionMatrix * modelViewMatrix * q; }`,
     fragmentShader: `varying vec3 vP, vN, vO; varying vec2 vB; ${MOON}${CAST}${PLACE}
-void main() { vec3 e = uEye - vP, v = normalize(e), n = normalize(vN); vec4 a = texture2D(tDust, vP.xy * 0.33 + vB.x), b = texture2D(tDust, vP.zy * 0.33 + vB.x), t = texture2D(tDust, vP.xz * 0.35); vec3 w = abs(n); w /= w.x + w.y + w.z; vec4 q = a * w.z + b * w.x + t * w.y; vec3 u = vec3((a.x - 0.5) * w.z + (t.x - 0.5) * w.y, (a.y - 0.5) * w.z + (b.y - 0.5) * w.x, (b.x - 0.5) * w.x + (t.y - 0.5) * w.y); n = normalize(n + u * 1.5);
-    float h = vP.y - vB.y, dusty = smoothstep(0.45, 0.85, n.y) * 0.75, alb = mix(0.92 + 0.55 * (q.b - 0.5), 1.0, dusty) * mix(0.78, 1.0, smoothstep(0.0, 0.12, h)), c = clearOf(vP.xz).y + max(0.0, h), sun = smoothstep(-0.03, 0.05, c) * castLit(vP + n * 0.02, 1.0);
+void main() { vec3 e = uEye - vP, v = normalize(e), n = normalize(mix(normalize(vN), normalize(cross(dFdx(vP), dFdy(vP))), 0.45)); vec4 a = texture2D(tDust, vP.xy * 0.33 + vB.x), b = texture2D(tDust, vP.zy * 0.33 + vB.x), t = texture2D(tDust, vP.xz * 0.35); vec3 w = abs(n); w /= w.x + w.y + w.z; vec4 q = a * w.z + b * w.x + t * w.y; vec3 u = vec3((a.x - 0.5) * w.z + (t.x - 0.5) * w.y, (a.y - 0.5) * w.z + (b.y - 0.5) * w.x, (b.x - 0.5) * w.x + (t.y - 0.5) * w.y); n = normalize(n + u * 2.2);
+    float h = vP.y - vB.y, dusty = smoothstep(0.45, 0.85, n.y) * 0.75, alb = mix(0.70 + 0.95 * (q.b - 0.5), 0.92, dusty) * mix(0.78, 1.0, smoothstep(0.0, 0.12, h)), c = clearOf(vP.xz).y + max(0.0, h), sun = smoothstep(-0.03, 0.05, c) * castLit(vP + n * 0.02, 1.0) * mix(1.0, q.a, 0.6);
     gl_FragColor = vec4(moonLight(n, alb, sun, v), 1.0);${TAIL}}` }); kit.own.push(m); return m; };
 export function* boulders(kit, F, tier) {
-    const mat = stoneMat(kit), big = F.rocks.filter(s => s.r >= 0.55), small = tier === "small" ? [] : F.rocks.filter(s => s.r < 0.55).slice(0, tier === "low" ? 130 : tier === "high" ? 460 : 280), grp = new THREE.Group(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(); grp.name = "Moon_stones";
-    for (const [l, det, k] of [[tier === "small" ? big.slice(0, 26) : big, tier === "small" ? 1 : tier === "high" ? 3 : 2, 0], [small, 1, 1]]) { if (!l.length) continue; yield; const g = stoneGeo(det, 5 + k), m = new THREE.InstancedMesh(g, mat, l.length), at = new Float32Array(l.length * 3); l.forEach((s, i) => { M.compose(V.set(s.x, s.y, s.z), q.setFromEuler(e.set((s.s - 0.5) * 0.7, s.a, (s.s * 7 % 1 - 0.5) * 0.6)), S.set(s.r * s.long, s.r * s.flat, s.r / Math.sqrt(s.long))); m.setMatrixAt(i, M); at[i * 3] = s.s; at[i * 3 + 1] = F.h(s.x, s.z); }); g.setAttribute("aAt", new THREE.InstancedBufferAttribute(at, 3)); m.computeBoundingSphere(); m.name = k ? "Moon_pebbles" : "Moon_boulders"; m.renderOrder = 1; kit.own.push(g, m); grp.add(m); } return grp;
+    const mat = stoneMat(kit), big = F.rocks.filter(s => s.r >= 0.55), small = tier === "small" ? [] : F.rocks.filter(s => s.r < 0.55).slice(0, tier === "low" ? 110 : 300), grp = new THREE.Group(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(); grp.name = "Moon_stones";
+    for (const [l, det, k] of [[tier === "small" ? big.slice(0, 26) : big, tier === "small" ? 1 : tier === "high" ? 3 : 2, 0], [small, tier === "low" ? 0 : 1, 1]]) { if (!l.length) continue; yield; const g = stoneGeo(det, 5 + k), m = new THREE.InstancedMesh(g, mat, l.length), at = new Float32Array(l.length * 3); l.forEach((s, i) => { M.compose(V.set(s.x, s.y, s.z), q.setFromEuler(e.set((s.s - 0.5) * 0.7, s.a, (s.s * 7 % 1 - 0.5) * 0.6)), S.set(s.r * s.long, s.r * s.flat, s.r / Math.sqrt(s.long))); m.setMatrixAt(i, M); at[i * 3] = s.s; at[i * 3 + 1] = F.h(s.x, s.z); }); g.setAttribute("aAt", new THREE.InstancedBufferAttribute(at, 3)); m.computeBoundingSphere(); m.name = k ? "Moon_pebbles" : "Moon_boulders"; m.renderOrder = 1; kit.own.push(g, m); grp.add(m); } return grp;
 }
 
 /** The maps go onto the card one by one: → a list of things to hand to renderer.initTexture */

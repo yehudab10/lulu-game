@@ -515,7 +515,7 @@ function pay(R) {
     const now = fareNow(R.I.from || CO.town), law = now.say; let price = now.n;
     if (CS.punch >= FARE.punch - 1) { R.free = true; price = 0; }
     else if (price > 0 && ctx.connect && ctx.connect.waive) { const w = ctx.connect.waive("coach", price); if (w > 0) { price = 0; R.waived = true; } }
-    if (price > 0) { const r = buyExtra("coach", "fare", price); if (!r.ok) { say(R.drv && R.drv.obj, L.broke, 3.2); return false; } CS.spent += price; }
+    if (price > 0) { const r = buyExtra("coach", "fare", price); if (!r.ok) { say(R.drv && R.drv.obj, L.broke, 3.2); return false; } CS.spent += price; if (ctx.pickup) ctx.pickup.paid("coach", price, { what: "to where you were going", from: NAME, secs: 60 }); }
     if (law && !R.free) say(R.drv && R.drv.obj, law, 3.6);
     CS.punch = R.free ? 0 : CS.punch + (now.n ? 1 : 0);      // (free for everybody: no stamp)
     CS.rides++;
@@ -568,7 +568,7 @@ function endRide(o, why) {
     if (F && o) { F.pos.set(o.position.x, 0, o.position.z); if (R.faceH != null) { o.rotation.y = R.faceH; F.camYaw = R.faceH; if (ctx.cam && ctx.cam.free && ctx.cam.free.recentre) try { ctx.cam.free.recentre(R.faceH); } catch (e) { /* */ } } }
     if (why === "arrived" && ctx.foot.say && F) say(F.lulu.obj, pick(L.off), 2.2);
     if (ctx.cam && ctx.cam.blend) ctx.cam.blend(0.6);
-    emit("coach:off", { why });
+    if (ctx.pickup) ctx.pickup.done("coach"); emit("coach:off", { why });
     note("off", { why });
 }
 /** Dress the coach she's on: the inside, the driver, the passengers (people.js, the shared idles). */

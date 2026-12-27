@@ -31,7 +31,7 @@ export function begin(r, at = null) {
     const W = M.W = new Walker(G, at || {}, (w, k) => hear(r, w, k)), o = r.her.obj; M.was = { act: r.act, hair: r.suit && r.suit.hair, draw: r.out && r.out.draw, skin: r.skin }; G.obj.add(o); o.visible = true; o.scale.setScalar(1); if (r.suit) { r.suit.out(true); r.suit.hair = (k, t) => M.was.hair.call(r.suit, M.hair, t); }
     r.act.add = {}; r.act = M.act = new Stepper(r.her, 1); M.act.W = W; put(r); G.cast(o, "her"); if (r.out) r.out.draw = cam => { const dt = M.dt || 0; M.dt = 0; G.look({ camera: cam, dt, earth: r.out.earth, sky: r.out.sky, renderer: ctx.renderer }); };
     r.skin = cam => { const a = r.hl, b = G.L; for (const k in b) if (a[k] && a[k].value != null) { const v = a[k].value, w = b[k].value; if (v.copy) v.copy(w); else if (!Array.isArray(v)) a[k].value = w; } if (M.was.skin) M.was.skin(cam); }; if (r.lens) { M.near = ctx.camera.near; ctx.camera.near = 0.12; ctx.camera.updateProjectionMatrix(); }
-    M.cam = { yaw: W.yaw + (at ? 0 : 0.45), p: 0.13, ty: 0, tp: 0, idle: 9, dist: 0, h: new V3(W.x, W.y, W.z), v: 0, mix: r.lens && r.lens.frame ? 0 : 1, c0: new V3(), l0: new V3(), room: 9 }; M.cam.ty = M.cam.yaw; M.cam.tp = M.cam.p; if (r.lens) { r.lens.in(G.obj); blend(r); r.lens.ty = r.lens.tp = r.lens.yaw = r.lens.pitch = r.lens.lead = 0; r.lens.troll = 0; } document.body.classList.add("sp-moon", "sp-steer"); me(r); if (!at) S().at = null; go(r, "m_walk"); if (There && There.start) There.start(r); return G;
+    M.cam = { yaw: at ? W.yaw : Math.atan2(G.sky.earth.dir[0], G.sky.earth.dir[2]) + 0.2, p: 0.13, ty: 0, tp: 0, idle: 9, dist: 0, h: new V3(W.x, W.y, W.z), v: 0, mix: r.lens && r.lens.frame ? 0 : 1, c0: new V3(), l0: new V3(), room: 9 }; M.cam.ty = M.cam.yaw; M.cam.tp = M.cam.p; if (r.lens) { r.lens.in(G.obj); blend(r); r.lens.ty = r.lens.tp = r.lens.yaw = r.lens.pitch = r.lens.lead = 0; r.lens.troll = 0; } document.body.classList.add("sp-moon", "sp-steer"); me(r); if (!at) S().at = null; go(r, "m_walk"); if (There && There.start) There.start(r); return G;
 }
 /** Everything as it was: her own actor, her hair, the view. Her place in the scene is whoever's comes next */
 export function end(r) {
@@ -67,7 +67,7 @@ function camera(r, dt, mx, my) {
 
 /** The ground itself: her, the camera, what there is to do. There is no longest time: the way home is one press, always */
 PH.m_walk = (r, dt, P) => {
-    const M = r.moon, W = M.W, G = M.G; M.t += dt; M.dt = (M.dt || 0) + dt; M.edgeT = Math.max(0, (M.edgeT || 0) - dt); r.floaty = 1; const H = M.hold; document.body.classList.toggle("sp-held", !!H);
+    const M = r.moon, W = M.W, G = M.G; M.t += dt; M.dt = (M.dt || 0) + dt; M.edgeT = Math.max(0, (M.edgeT || 0) - dt); r.floaty = 1; if (r.suit && !(r.suit.kit && r.suit.kit.visible)) { r.suit.out(true); M.G.cast(r.her.obj, "her"); } const H = M.hold; document.body.classList.toggle("sp-held", !!H);
     if (P.back || r.leave) { r.leave = false; P.back = false; if (!H) M.leaving = M.leaving ? 0 : 0.001; }
     let mx = 0, mz = 0, jump = false, held = false; const c = M.cam, ix = P.moveX != null ? P.moveX : input.moveX || 0, iy = P.moveY != null ? P.moveY : input.moveY || 0;
     if (!H) {

@@ -115,12 +115,12 @@ function stay(tower) {
     else if (had.way !== "crooked") setTimeout(() => { try { if (W().tk && !RD.on) ctx.phone.text({ from: "Mrs. Tzenner", emoji: "🎙️", color: "#2F8F8B", msg: L.kept, thread: "SCHLEP-X", need: true, dur: 6 }); } catch (e) { /* no phone */ } }, 9000);
 }
 on("run:start", e => { if (!MW.S || !MW.S.now) return; const back = !!(e && e.opts && e.opts.pickup); if (!back || !can()) { stay(back); return; } MW.back = "wait"; shut(); setTimeout(() => { if (MW.back === "wait") { MW.back = false; stay(false); } }, 0); });
-on("pickup:back", e => { if (!MW.S || !MW.S.now) return; if (!e || e.big !== "moon" || !can()) { MW.back = false; stay(!!e && e.big === "moon"); return; } MW.back = "on"; wake(); });
+on("pickup:back", e => { if (!MW.S || !MW.S.now) return; try { ctx.foot.debug.F.introSaid = true; } catch (x) { /* she says it, then */ } if (!e || e.big !== "moon" || !can()) { MW.back = false; stay(!!e && e.big === "moon"); return; } MW.back = "on"; wake(); });
 /** Behind her eyelids: the site, the ship, the ground, and she on it where she stood. */
 async function wake() {
     const N = MW.S.now, job = N.way === "job"; if (job) hold(true); let up = false, out = null; MW.pay = null;
     try { out = await MW.api.back({ now: N, fly, awake() { up = true; MW.back = false; open(); } }); } catch (e) { console.error("[space moon] back", e); }
-    MW.back = false; if (job) { hold(false); const s = EN.S().shift; if (s && s.role === "space") EN.endShift("walked"); } if (!up) { MW.S.now = MW.S.now || N; stay(true); return null; } if (job && out && out.how === "home") await word(); return out;
+    if (out && out.how === "home") { CK.S.last = N.way; CK.S.up++; } MW.back = false; if (job) { hold(false); const s = EN.S().shift; if (s && s.role === "space") EN.endShift("walked"); } if (!up) { MW.S.now = MW.S.now || N; stay(true); return null; } if (job && out && out.how === "home") await word(); return out;
 }
 /** Where a page that can't bring her back up there puts her: by the tower. */
 export function tower() { const f = frame(SITE.lap), x = PLACES.tower.x + 2, z = PLACES.tower.z + 14, p = f.w(x, 0, z), n = ctx.world.highway.nearest(p.x, p.z, SITE.lap, {}); return { ls: lapS(n.s), d: n.d, h: f.h + Math.atan2(SITE.pad.x - x, SITE.pad.z - z) - n.h, car: 0 }; }
