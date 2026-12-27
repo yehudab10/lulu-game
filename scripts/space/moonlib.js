@@ -12,6 +12,9 @@ module.exports = t => {
     /** sec of it at 60 a second: the stick (y −1 = away from the camera), the jump held or not; each = "(r, W, out, i) => out" */
     walk: (sec, x = 0, y = 0, jump = false, each = null) => g(`window.__walk(${sec}, ${x}, ${y}, ${jump}, ${JSON.stringify(each)})`),
     put: (x, z, yaw = 0) => g(`(() => { const m = ${M}; m.W.place(${x}, ${z}, ${yaw}); m.cam.h.set(${x}, m.W.y, ${z}); m.cam.yaw = m.cam.ty = ${yaw}; m.cam.p = m.cam.tp = 0.13; return true; })()`),
+    /** One frame, honestly: the picture and the pass that draws the shadows before it (the renderer forgets that one) */
+    cost: async () => { await t.frames(3); return g(`(() => { const s = ${M}.G.st.cast; ctx.repaint(); const i = ctx.renderer.info; return { calls: i.render.calls + s.calls, tris: i.render.triangles + s.tris, cast: [s.calls, s.tris], geo: i.memory.geometries, tex: i.memory.textures }; })()`); },
+    left: () => g(`(() => { const i = ctx.renderer.info; return { geo: i.memory.geometries, tex: i.memory.textures, prog: i.programs.length }; })()`),
     async off() { await g(`(ctx.space.debug.Orbit.debug.finish(${on}, "home"), true)`); await t.frames(4); await g(`(() => { ctx.space.debug.Orbit.debug.clear(); const p = ctx.space.frame().w(56, 0, -52); ctx.foot.pos.x = p.x; ctx.foot.pos.z = p.z; return true; })()`); await t.frames(4); },
   });
 };
