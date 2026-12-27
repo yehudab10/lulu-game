@@ -49,11 +49,11 @@ Worst view (from the edge, everybody in front: 8 people near, 4 far, 12 ships, 4
 
 | | draws (limit) | triangles (limit) | whole people |
 |---|---|---|---|
-| LOW | LOW_D (10) | LOW_T (12 k) | 1 |
-| MEDIUM | 15 (20) | 22.9 k (25 k) | 1 |
-| HIGH | 22 (30) | 38.6 k (45 k) | 2 |
+| LOW | 10 (10) | 11,968 (12 k) | 1 |
+| MEDIUM | 15 (20) | 23,250 (25 k) | 1 |
+| HIGH | 22 (30) | 38,859 (45 k) | 2 |
 
-LOW is over by the third name and the two speech bubbles: 10 draws when nobody talks. `Shared.sharedDebug.bill()` counts it. Her own time a frame: about 0.5 ms on the test machine; the longest single frame 16–28 ms, once, when many flags' shadows are laid.
+(Measured on 71b733d97: LOW at 390×844, the others at 844×390.) **LOW has nothing to spare**: whatever is added there has to be saved somewhere else. It shows two labels at most, and a word takes the place of the speaker's name. `Shared.sharedDebug.bill()` counts it. Its own time: 0.3–0.6 ms a frame on the test machine; the longest single frame 20 ms on LOW, 38 ms on HIGH, once, when forty flags' shadows are laid.
 All shaders are made during the coast, hidden (`shared.js › make`); `moonshared` checks that nobody's arrival needs a new one. After a refresh on the ground it is all made at once, behind her closed eyes.
 
 ## 📮 Hand-over: the relay (coordinator)
@@ -79,4 +79,10 @@ No migration: the same Board object makes two small tables, `moon` and `moon_fir
 
 ## Left
 
-LEFT
+- Not seen on a real phone, and not with more than two real players: five and more were made-up people on one page.
+- The 41st player gets a second room and doesn't see the first forty; Times Square hears the first room only.
+- `moon: 1` has only run on the local relay. Reads on the real one are worked out, not measured.
+- The light ships are plainer than the fine one beside them (a flat brown door, a diamond for a knob). Close up on LOW that is what she gets.
+- Laid shadows are one flat color, and they don't fall on people or on each other's ships.
+- Footprints seen at a flat angle break up into black dots (the ground's own mesh, `ground-prints.js`).
+- Names of people who sit close together overlap.

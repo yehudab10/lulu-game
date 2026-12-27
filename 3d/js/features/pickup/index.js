@@ -26,7 +26,7 @@ import * as T from "./rules.js";
 
 export const ID = "pickup";
 const KEY = "lulu3dPickup", S = store(ID, { due: {} });
-const P = { rec: null, line: "", tick: 0, wrote: 0, n: 0, last: null, used: 0, why: "" }, ABOUT = [];
+const P = { rec: null, line: "", tick: 0, wrote: 0, n: 0, last: null, used: 0, why: "", beat: 0 }, ABOUT = [];
 const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; } };
 const write = o => { if (!ownSave()) return; try { if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); } catch (e) { /* no room: she starts at home, as always */ } };
 const fin = Number.isFinite;
@@ -53,14 +53,15 @@ function atHome() {
     const p = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car.pos, a = ctx.home && ctx.home.startAt, W = ctx.places && ctx.places.home && ctx.places.home.park; if (!p) return true;
     if (a && a.door) return !!(ctx.town && ctx.town.active && ctx.town.id === (a.town || "midwood") && Math.hypot(p.x - a.door.x, p.z - a.door.z) < T.HOME); return !!(W && Math.hypot(p.x - W.x, p.z - W.z) < T.HOME);
 }
-function mark() {
+function mark(w = true) {
     if (!markable()) return false; const big = ABOUT.find(a => { try { return a.now && a.now(); } catch (e) { return false; } }), at = here();
     if (!at) { if (P.last && (big || ctx.state === "interior")) stamp(P.last, big); return false; }
     if (atHome() && !big) { if (P.last) { P.last = null; write(null); } return false; }
-    P.last = at; stamp(at, big); return true;
+    P.last = at; if (w) stamp(at, big); return true;
 }
 function stamp(at, big) { P.wrote++; write({ v: 1, at, big: big ? big.id : "", t: Date.now(), up: P.used, home: 0 }); }
-setInterval(() => { try { mark(); served(); } catch (e) { console.error("[pickup] mark", e); } }, 3000);
+// (looked at every second, written every third one: whoever steps through a door right after she got there comes back to THAT door)
+setInterval(() => { try { const w = ++P.beat % 3 === 0; if (w || ctx.state !== "interior") mark(w); if (w) served(); } catch (e) { console.error("[pickup] mark", e); } }, 1000);
 const bye = () => { try { if (ctx.state !== "title") mark(); } catch (e) { /* the page is going */ } };
 window.addEventListener("pagehide", bye); document.addEventListener("visibilitychange", () => { if (document.hidden) bye(); });
 // (she ended it herself: the title, a new day at home, a court's door. The run that PICKS UP the mark ends nothing)

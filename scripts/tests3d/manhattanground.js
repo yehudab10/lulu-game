@@ -23,6 +23,9 @@ module.exports = {
     await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 999, ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`);
     await g(`(window.__mhGo = ctx.manhattan.debug.go("a", 12).then(r => (window.__mhIn = r)), true)`);
     if (!await t.until(`window.__mhIn === true`, "in Manhattan", 120000)) { t.check("entered", false, JSON.stringify(await g(`ctx.town.far && ctx.town.far()`))); return; }
+    // (two rows of towers stood on the wrong side of their streets, inside the blocks: one of them right across Broke St)
+    const inStreet = await g(`(() => { const all = new Set([...ctx.town.built.walls.grid.values()].flat()), bad = []; for (const b of all) { if (b.W.x1 - b.W.x0 < 9 || b.W.z1 - b.W.z0 < 5) continue; for (const s of ctx.town.plan.STREETS) { if (/Tunnel/.test(s.name)) continue; const ex = b.x - s.px, ez = b.z - s.pz, u = ex * s.ux + ez * s.uz, v = ex * s.rx + ez * s.rz; if (u > s.a0 && u < s.a1 && Math.abs(v) < s.curb + 4) bad.push(s.name + " " + b.x.toFixed(0) + "," + b.z.toFixed(0)); } } return { n: all.size, bad }; })()`);
+    t.check("no building stands in a street", inStreet.n > 100 && inStreet.bad.length === 0, JSON.stringify(inStreet));
     const F = await g(`({ far: ctx.town.far(), in: ctx.manhattan.in(), id: ctx.town.id, street: ctx.town.street, v: Math.round(ctx.car.speed), road: ctx.world.road === ctx.world.highway })`);
     t.check("built ahead in slices, entered at the tunnel with her speed; the town's road under her", F.in && !F.road && F.v >= 10, JSON.stringify(F));
     const bd = await g(`(() => { const all = [], bad = []; ctx.scene.traverse(o => { if (o.name === "MhBoard") { all.push(1); if (!o.material.readsBoth) bad.push(1); } }); return { all: all.length, bad: bad.length }; })()`);
