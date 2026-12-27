@@ -94,7 +94,8 @@ export class Post {
         r.autoClear = true;
         // bright pass + down the pyramid
         const D = this.down.m.uniforms;
-        D.uThr.value = this.threshold;
+        const B = scene.userData.bloom;      // (a picture with its own idea of what glows: { thr, knee, k }; the moon has no air)
+        D.uThr.value = B ? B.thr : this.threshold; D.uKnee.value = B ? B.knee : 0.6;
         let src = this.scene.texture, sw = this.w, sh = this.h;
         for (let i = 0; i < LEVELS; i++) {
             D.tSrc.value = src; D.uTexel.value.set(1 / sw, 1 / sh); D.uPre.value = i === 0 ? 1 : 0;
@@ -112,7 +113,7 @@ export class Post {
         }
         r.autoClear = true;
         const C = this.comp.m.uniforms;
-        C.tScene.value = this.scene.texture; C.tBloom.value = this.mips[0].texture; C.uStrength.value = this.strength;
+        C.tScene.value = this.scene.texture; C.tBloom.value = this.mips[0].texture; C.uStrength.value = B ? B.k : this.strength;
         r.setRenderTarget(prev);
         raw(this.comp.scene, qcam);
         r.autoClear = autoClear;
