@@ -1,0 +1,40 @@
+// WHAT PEOPLE DO WITH EACH OTHER, small acts made of the moves in moves.js. Each gives back a promise or a way to stop; none of them talks.
+//   await away(oro, 1.4);  faceInHands(oro, luna);  const h = hand(oro, "L", luna);  … h.out();  await pullUp(oro, vellida);  const s = spin(oro, spindle);  … s.out();
+import * as THREE from "three";
+const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+/** something of its own every frame, beside whatever else that person's onUpdate does */
+function every(a, fn) { const was = a.onUpdate, f = dt => { if (was) was.call(a, dt); if (!f.off) fn(dt); }; a.onUpdate = f; return () => { f.off = true; if (a.onUpdate === f) a.onUpdate = was; }; }
+const wait = (a, s, fn) => new Promise(r => { let t = 0; const stop = every(a, dt => { t += dt; if (fn) fn(Math.min(1, t / s), dt); if (t >= s) { stop(); r(); } }); });
+/** looks away before the answer: to the side and down, the eyes first; then back to whoever it was */
+export async function away(a, secs = 1.2, { side = 0, down = .5 } = {}) { const g = side || (Math.sin(a.t * 7.3) > 0 ? 1 : -1); a.aside = { x: g * .62, y: -down, w: 0, to: 1 }; await wait(a, secs); if (a.aside) a.aside.to = 0; }
+/** where the cheek of somebody is; g: +1 her left one */
+const cheek = (who, g, out, back = 0) => { const H = who.rig.B.head, k = who.k; return H.localToWorld(out.set(g * (.074 + back) * k, .028 * k, (.045 - back * .4) * k)); };
+/** takes somebody's face in both hands (they stand close, face to face; the taller one kneels or bends by herself) */
+export function faceInHands(a, who, { grip = .10 } = {}) {
+    const P = v(), d = v(), one = s => { const g = s === "L" ? -1 : 1;                                     // face to face, my left hand is at their right cheek
+        a.arm(s, "reach", { slow: 1.0, grip, thumb: .1, elbow: [s === "L" ? .8 : -.8, -.9, -.1], q: a.handTurn(s, [s === "L" ? .10 : -.10, .82, .56], [s === "L" ? -1 : 1, .10, .12]), to: () => { cheek(who, g, P, .018); a.obj.getWorldPosition(d); d.y = P.y; d.sub(P).normalize(); return P.addScaledVector(d, .062 * a.k).add(_y.set(0, -.066 * a.k, 0)); } }); };
+    one("L"); one("R"); a.lookAt = who; who.lookAt = a; return { out() { a.arm("both", "hang"); } };
+}
+const _y = v();
+/** hand in hand: side by side, standing or walking. The child's arm goes up as far as it has to; both follow the point between them */
+export function hand(a, s, who) {
+    const o = s === "L" ? "R" : "L", M = v(), A = v(), B = v(), at = () => { a.rig.B["arm" + s].getWorldPosition(A); who.rig.B["arm" + o].getWorldPosition(B); M.addVectors(A, B).multiplyScalar(.5); const low = Math.min(A.y - .50 * a.k, B.y + .02 * who.k), hi = B.y - .50 * who.k; M.y = Math.max(low - .06, hi); return M; }, sg = s === "L" ? 1 : -1;
+    a.arm(s, "reach", { slow: .7, grip: .62, thumb: .55, elbow: [.4 * sg, -.3, -1], to: () => at().clone().add(_y.set(0, .075 * a.k, 0)), q: a.handTurn(s, [.25 * sg, -1, .12], [0, 0, -1]) }); who.arm(o, "reach", { slow: .7, grip: .55, thumb: .4, elbow: [-.4 * sg, -.2, -1], to: () => at().clone().add(_y.set(-Math.cos(who.obj.rotation.y) * sg * .012, -.070 * who.k, Math.sin(who.obj.rotation.y) * sg * .012)), q: who.handTurn(o, [.2 * sg, 1, .15], [0, 0, 1]) });
+    return { out() { a.arm(s, "hang"); who.arm(o, "hang"); } };
+}
+/** pulls somebody up who sits: takes both hands, leans back, it doesn't work the first time */
+export async function pullUp(a, who, { tries = 2 } = {}) {
+    const mid = (g, out) => { a.obj.getWorldPosition(out); const w = who.obj.getWorldPosition(_y); out.lerp(w, .5); const dx = w.x - a.obj.position.x, dz = w.z - a.obj.position.z, d = Math.hypot(dx, dz) || 1; out.x += dz / d * g * .10; out.z -= dx / d * g * .10; out.y = who.palmH ?? .82; return out; }, P = v();
+    who.palmH = .82; for (const [s, g] of [["L", 1], ["R", -1]]) { a.arm(s, "reach", { slow: .8, grip: .6, thumb: .5, to: () => mid(g, P), elbow: [g * .8, -.6, -.3] }); const o = s === "L" ? "R" : "L"; who.arm(o, "reach", { slow: .8, grip: .6, thumb: .5, to: () => { mid(g, P); return P.add(_y.set(0, -.03, 0)); }, elbow: [-g * .8, -.6, -.3] }); }
+    a.lookAt = who; who.lookAt = a; a.lean = .22; await wait(a, .9);
+    for (let i = 0; i < tries; i++) { const last = i === tries - 1; await wait(a, last ? 1.5 : .8, f => { const p = last ? ease(f) : Math.sin(f * Math.PI) * .45; a.lean = .22 - .46 * p; who.lean = .34 * Math.sin(Math.min(1, f * (last ? .8 : 1)) * Math.PI) + (last ? .10 * f : 0); who.palmH = .82 + (last ? .16 : .05) * p; if (last && f > .28 && who.sitting) who.sitting = 0; else if (!last) who.heave = p * .05; }); if (!last) { a.lean = .16; who.heave = 0; await wait(a, .5); } }
+    a.lean = .04; who.lean = .06; await wait(a, .7); a.arm("both", "hang"); who.arm("both", "hang"); a.lean = who.lean = 0;
+}
+/** spins wool: one hand up with the thread, the other gives the spindle a twist and lets it hang and turn. things: the spindle (look.things().make("spindle", her)) */
+export function spin(a, spindle, scene = a.obj.parent) {
+    const k = a.k, up = v(.10 * k, 1.20 * k, .30 * k), dn = v(-.05 * k, .94 * k, .31 * k); let t = 0, w = 0, ang = 0, drop = .10; a.arm("L", "own", { at: up.clone(), grip: .52, thumb: .72, slow: .8, elbow: [1, -.7, -.2] }).arm("R", "own", { at: dn.clone(), grip: .45, thumb: .7, slow: .8, elbow: [-1, -.6, -.2] });
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3)), line = new THREE.Line(g, new THREE.LineBasicMaterial({ color: "#8f7f66" })), A = v(), B = v(); line.frustumCulled = false; line.userData.noShadow = true; scene.add(line, spindle);
+    const stop = every(a, dt => { t += dt; const c = t % 5.2, tw = c < .55 ? Math.sin(c / .55 * Math.PI) : 0; if (c < .55) w += dt * 34; w *= 1 - dt * .28; ang += w * dt; drop = .10 + .24 * ease((c - .3) / 3.6) * (1 - ease((c - 4.4) / .75)); const L = a.arms.L.at, R = a.arms.R.at; if (!L || !R) return; L.set(up.x + .02 * k * Math.sin(t * .9), up.y + .05 * k * ease((c - .3) / 3.6) * (1 - ease((c - 4.4) / .7)), up.z); const near = 1 - ease((c - .55) / .5) + ease((c - 4.5) / .6);
+        R.set(dn.x - .05 * k * (1 - near), dn.y + .02 * k * tw - .02 * k * (1 - near), dn.z - .02 * k * (1 - near)); a.arms.R.grip = .30 + .25 * near + .15 * tw; a.arms.R.thumb = .35 + .4 * near; a.palm("L", A); const sway = (1 - near) * .010 * Math.sin(t * 2.3); B.copy(A).add(_y.set(sway, -drop - .12, sway * .6)); spindle.position.copy(B); spindle.rotation.set(sway * 2, ang, 0); const p = g.attributes.position; p.setXYZ(0, A.x, A.y, A.z); p.setXYZ(1, B.x, B.y + .11, B.z); p.needsUpdate = true; });
+    return { get speed() { return w; }, out() { stop(); line.removeFromParent(); g.dispose(); line.material.dispose(); spindle.removeFromParent(); a.arm("both", "hang"); } };
+}

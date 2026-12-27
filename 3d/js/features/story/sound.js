@@ -1,6 +1,6 @@
 // features/story/sound.js — what is heard: one bed under a scene (made in code, or a file of the chapter), and single sounds (a knock, a door, steps). A chapter's bed:
 // { kind: "wind" | "room" | "fire" | "murmur" | "rain", vol } or { file: "x.mp3", vol }. No sound is ever the only way something is said.
-let LINES = null, said = null, talks = true, turnV = 0, still = false, AC = null, master = null, on = true, bed = null, noise = null; const files = new Map(), LAY = new Map();      // name → AudioBuffer, this map's
+const own = new Set(); let AL = {}; let LINES = null, said = null, talks = true, turnV = 0, turnS = 0, still = false, AC = null, master = null, on = true, bed = null, noise = null; const files = new Map(), LAY = new Map();      // name → AudioBuffer, this map's
 const F = { wind: [320, 0.6, 0.13, 0.5], room: [150, 0.4, 0.08, 0.1], fire: [900, 0.7, 0.05, 2.4], murmur: [420, 2.2, 0.16, 1.3], rain: [2400, 0.3, 0.09, 0.2] };
 function brown() { if (noise) return noise; const n = AC.sampleRate * 4, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = (v + 0.04 * (Math.random() * 2 - 1)) / 1.02; d[i] = v * 3.2; } for (let i = 0; i < 2000; i++) d[i] = d[i] * i / 2000 + d[n - 2000 + i] * (1 - i / 2000); return (noise = b); }
 export const sound = {
@@ -29,9 +29,12 @@ export const sound = {
     near(k) { if (AC && bed && bed.g && Math.abs((bed.k ?? 1) - k) > 0.03) { bed.k = k; bed.g.gain.setTargetAtTime(bed.vol * (0.15 + 0.85 * k), AC.currentTime, 0.2); } },
     /** One sound: a file of the chapter by name, or knock · door · step · cloth. */
     one(name, vol = 0.6) {
+        const L = [].concat(AL[name] || []).filter(k => files.has(k)); if (L.length) name = L[turnS++ % L.length];
         if (!AC || !on) return; const t = AC.currentTime, hit = (at, hz, len, amp, q = 1.5) => { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = brown(); f.type = "bandpass"; f.frequency.value = hz; f.Q.value = q; g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(amp * vol, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + at + len); s.connect(f); f.connect(g); g.connect(master); s.start(t + at, Math.random() * 3); s.stop(t + at + len + 0.05); };
         const b = files.get(name); if (b) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(master); s.start(); return; }
-        if (name === "knock") for (const k of [0, 0.24, 0.5]) { hit(k, 170, 0.13, 9, 3); hit(k, 620, 0.05, 2); } else if (name === "door") { hit(0, 240, 0.5, 2.2, 5); hit(0.45, 120, 0.25, 8); } else if (name === "tk") { hit(0, 1500, 0.035, 5, 4); hit(0, 420, 0.05, 2, 2); } else if (name === "cloth") hit(0, 1800, 0.25, 0.9, 0.5); else hit(0, 210, 0.07, 1.6);
+        if (name === "knock") for (const k of [0, 0.24, 0.5]) { hit(k, 170, 0.13, 9, 3); hit(k, 620, 0.05, 2); } else if (name === "door") { hit(0, 240, 0.5, 2.2, 5); hit(0.45, 120, 0.25, 8); } else if (name === "cry") {      // (one voice, through a wall: a stand-in until somebody has recorded it)
+            const v = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(); v.type = "sawtooth"; v.frequency.setValueAtTime(330, t); v.frequency.linearRampToValueAtTime(470, t + 0.35); v.frequency.linearRampToValueAtTime(300, t + 1.6); f.type = "lowpass"; f.frequency.value = 520; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09 * vol, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0008, t + 1.7); v.connect(f); f.connect(g); g.connect(master); v.start(t); v.stop(t + 1.75);
+        } else if (name === "gather" || name === "strawdrop") { hit(0, 3200, 0.22, 0.9, 0.6); hit(0.08, 1700, 0.18, 0.5, 0.7); } else if (name === "rockon" || name === "rockoff") hit(0, 190, 0.2, 1.1); else if (name === "tug") hit(0, 300, 0.12, 0.9); else if (name === "through") hit(0, 1900, 0.03, 3, 5); else if (name === "rasp" || name === "raspback") { hit(0, 700, 0.42, 1.5, 0.7); hit(0.05, 2400, 0.3, 0.4, 1); } else if (name === "squeak") { hit(0, 2600, 0.16, 2.2, 9); hit(0, 800, 0.2, 0.8, 0.8); } else if (name === "tk") { hit(0, 1500, 0.035, 5, 4); hit(0, 420, 0.05, 2, 2); } else if (name === "cloth") hit(0, 1800, 0.25, 0.9, 0.5); else hit(0, 210, 0.07, 1.6);
     },
     // ── voices: one file for a scene, and which piece of it is which line: { "ima-1k2x9f": [start, end], … } (seconds). No file, no piece, sound or voices off: nothing, the words are there ──
     /** What this scene's people sound like (null = nothing, and what was there is let go). */
@@ -42,7 +45,10 @@ export const sound = {
         if (said) { const { s, g } = said; said = null; try { g.gain.setTargetAtTime(0, AC.currentTime, 0.03); s.stop(AC.currentTime + 0.15); } catch (e) { /* over already */ } }
         const p = id && LINES && LINES[id], b = files.get("(voice)"); if (!p || !b || !AC || !on || !talks || !(p[1] > p[0])) return 0; const s = AC.createBufferSource(), g = AC.createGain(), me = said = { id, s, g }; s.buffer = b; s.connect(g); g.connect(master); s.start(0, p[0], p[1] - p[0]); s.onended = () => { if (said === me) said = null; }; return p[1] - p[0];
     },
+    // ── a scene's own sounds: only this scene's are kept (decoded a second is 128 KB). alias: { tk: "stone-falls", rasp: ["drill-1", "drill-3"] } = what is played for a built-in name when it is there ──
+    scene(names) { const N = new Set(names || []); for (const k of [...own]) if (!N.has(k)) { files.delete(k); own.delete(k); } return [...N].filter(k => !own.has(k)); },
+    async own(name, ab) { own.add(name); if (ab) await this.decode(name, ab); if (!own.has(name)) files.delete(name); }, alias(map) { AL = map || {}; },
     voicesOn(v) { talks = v; if (!v) this.speak(null); },
     /** The end of a map: its bed and its files go. */
-    clear() { this.voices(null); for (const k of [...LAY.keys()]) this.layer(k, null); this.bed("", null, 0.3); this._want = null; files.clear(); },
+    clear() { this.voices(null); own.clear(); AL = {}; for (const k of [...LAY.keys()]) this.layer(k, null); this.bed("", null, 0.3); this._want = null; files.clear(); },
 };
