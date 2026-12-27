@@ -15,7 +15,7 @@
 | 1 · The stairs | A piece of paper with an address. Sheindel knows doors. She stands there for a long time | knock. The button is there from the first second, and nobody hurries her |
 | 2 · The door | "Come in. You're letting the heat out." Asked for her name, she says the other one, the one from the game. Hincha Leah waits. "And at home?" "…Sheindel." "Sheindel. Sit. Eat" | hold on to the bag; then let her take it |
 | 3 · The coat | It's cold and she has nothing warm. Hincha Leah takes off her own, the red one, and puts it on her in the hallway. It reaches the floor. She rolls up the sleeves. "You'll grow. If not, you'll be warm" | small buttons, one after the other |
-| 4 · Thursdays | On Thursdays the girl sits at the window. Hincha Leah sees it. She doesn't ask. The next Thursday she puts a bowl of potatoes on the table in front of the window, and a knife. "In one piece. If it breaks, it's soup" | peel: slowly, round and round, the same rhythm as the stone. One day she notices it's Friday |
+| 4 · Thursdays | On Thursdays the girl sits at the window. One can tell what day it is without being told: Hincha Leah has washed the floor for Shabbos and spread newspapers on it, they crackle under every step, and the late sun lies on them in the same place. Hincha Leah sees it. She doesn't ask. The next Thursday she puts a bowl of potatoes on the table in front of the window, and a knife. "In one piece. If it breaks, it's soup" | peel: slowly, round and round, the same rhythm as the stone. One day she looks up from the bowl and the newspapers are gone. It's Friday |
 | 5 · The stone | She ties it to the cord of the shade. "What's that?" "It came with the window." Hincha Leah looks at the window. She's had it for years. "Nice window" | tie; a sentence with only one piece |
 | 6 · Paint | Years, in one picture that doesn't move: the window is painted white, and painted again. Each time somebody says, "Take that thing off first," and nobody does. A drop runs down | paint around it |
 | 7 · Late | A morning. She's grown, and her own little girl, who'll be Ima, wants to tie her shoes herself, and they're late. Sheindel sits down on the floor and waits as if there were nothing else in the world | nothing. Wait |
@@ -58,8 +58,6 @@ Hincha Leah's knife stops for a moment. The peel holds. She goes on.
 
 Twice, and small. **First, over the buttons of the red coat:** "Who do you think the Leah is for?" **Then, almost the last words of the whole story:** somebody knocks, and Bubbe, sweeping crumbs into her hand, says, "Shira Leah. The door." Lulu opens, and says what was said to Bubbe.
 
-## What I'm not sure of
+## Open
 
-1. **How Sheindel comes to that door.** I've written only "a piece of paper with an address." Who gave it to her isn't said. Is that enough?
-2. **"Come in. You're letting the heat out"** carries the end of the whole story. If the owner has a better sentence for it, it goes there, in both places.
-3. **The potatoes on Thursdays.** She understands without a word being said. Is it clear on a phone, or too quiet?
+**"Come in. You're letting the heat out"** carries the end of the whole story. If the owner has a better sentence for it, it goes there, in both places.
