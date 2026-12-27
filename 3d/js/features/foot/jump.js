@@ -137,7 +137,7 @@ export function collideAll(F, extra) {
     }
     // 🚏 (a town's small standing things — lamp posts, bins, benches, boards: town/walls.js › Posts. She hops over what is lower than her feet)
     const B = ctx.town && ctx.town.active && ctx.town.built;
-    if (B && B.posts) B.posts.near(p.x, p.z, c => { if (c.top > reach) pushC(p, c.x, c.z, c.r); });
+    if (B && B.posts) B.posts.near(p.x, p.z, c => { if (c.top > reach && !(FLOORS.length && floorAt(c.x, c.z) > 0)) pushC(p, c.x, c.z, c.r); });          // (…and what lies under a plank or a deck is under her feet)
     for (const pc of F.parked) {
         const D = (pc.vtype === "car" || pc.vtype === "cop") && carDims(pc.key);
         if (D) carBox(p, pc.x, pc.z, pc.h, D, reach);

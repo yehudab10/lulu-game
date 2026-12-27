@@ -755,7 +755,7 @@ export function* buildTownSteps(def) {
     T.indexCollider = index;      // (a collider added AFTER the build — the game spots' cabinet — joins the grid here)
     const EMPTY = [];
     T.near = (x, z) => grid.get(Math.floor(x / CELL) * 100000 + Math.floor(z / CELL)) || EMPTY;
-    T.posts.ready((x, z) => ({ x: wx(x, z), z: wz(x, z) }), (x, z) => T.near(x, z).some(c => !c.off && (c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + 0.1) ** 2));
+    yield* T.posts.ready((x, z) => ({ x: wx(x, z), z: wz(x, z) }), (x, z) => T.near(x, z).some(c => !c.off && (c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + 0.1) ** 2));
     /** Another feature's solid in this town (WORLD x/z, r): Lulu's house on its empty lot (ctx.town.addCollider). */
     T.addCollider = c => {
         colliders.push(c);

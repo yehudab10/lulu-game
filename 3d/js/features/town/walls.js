@@ -124,8 +124,8 @@ export class Posts {
     model(P, M) { const e = M.elements, k = Math.hypot(e[0], e[2]); for (const q of P) this.put(e[0] * q[0] + e[8] * q[1] + e[12], e[2] * q[0] + e[10] * q[1] + e[14], q[2] * k); }
     /** A geometry already standing in the town's frame. */
     geometry(g, m = null) { const o = []; postsOfPart(g, m, o); for (const q of o) this.put(q[0], q[1], q[2]); }
-    /** The town is built: into the world's frame (at(x, z) → { x, z }), without what an obstacle covers anyway (`solid(x, z)`), into the grid. */
-    ready(at, solid) { const L = this.list; this.list = []; for (const p of L) this.add(Object.assign(p, at(p.x, p.z)), solid); }
+    /** The town is built: into the world's frame (at(x, z) → { x, z }), without what an obstacle covers anyway (`solid(x, z)`), into the grid (a slice at a time). */
+    *ready(at, solid) { const L = this.list; this.list = []; for (let i = 0; i < L.length; i++) { this.add(Object.assign(L[i], at(L[i].x, L[i].z)), solid); if (i % 1200 === 1199) yield "posts"; } }
     add(p, solid = null) {
         if (solid && solid(p.x, p.z)) return null;
         this.list.push(p); const k = Math.floor(p.x / 4) * 100000 + Math.floor(p.z / 4); let l = this.grid.get(k); if (!l) this.grid.set(k, l = []); l.push(p); return p;
