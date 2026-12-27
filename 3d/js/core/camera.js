@@ -754,8 +754,9 @@ function updateCamera(dt) {
         car.tilt.updateMatrixWorld(true);
         // (a car whose cabin is worth seeing: a seat further back, a look further down — features/roadster · a borrowed van, truck or bus:
         //  the first place with nothing of itself in front of it — features/foot › eyeIn; it was a black wall)
-        const se = ctx.foot ? ctx.foot.shellEye : undefined, eye = se !== undefined ? se : car.stats && car.stats.eye;
-        if (eye) _v.set(0.38, eye[0], eye[1]); else _v.set(0.38, 1.68, -0.06);
+        // (a friend's passenger: out of her own seat, wherever in the car that is — features/openworld/ride.js)
+        const rides = ctx.openworld && ctx.openworld.seatEye, se = rides || (ctx.foot ? ctx.foot.shellEye : undefined), eye = se !== undefined ? se : car.stats && car.stats.eye;
+        if (eye) _v.set(eye.length > 3 ? eye[3] : 0.38, eye[0], eye[1]); else _v.set(0.38, 1.68, -0.06);
         car.tilt.localToWorld(_v);
         camera.position.copy(_v);
         const yaw = car.h + st.lookYaw + back;

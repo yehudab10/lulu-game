@@ -71,7 +71,7 @@ function inCar(dt, p) {
     if (W.errand) endErrand();
     c.walkOn(null, false, 0);
     park(car.tilt, "car");
-    const taken = !!(car.attached && car.attached.passenger), s = taken ? SEAT.back : SEAT.front;
+    const taken = !!(car.attached && car.attached.passenger) || !!(ctx.party && ctx.party.active && ctx.openworld && ctx.openworld.seats && ctx.openworld.seats(ctx.party.uid).riders.length), s = taken ? SEAT.back : SEAT.front;
     W.seat = taken ? "back" : "front";
     const g = c.group, k = seatScale(c);
     g.visible = !!(car.model && car.model.visible);
