@@ -1,4 +1,5 @@
 // THE FACE. Small moves of the skin that add up; a mood is only a mix of them. The eyes come first: they jump, the lids go with them, the head follows later.
+import { hear, open, HZ } from "./voice.js";
 import * as THREE from "three";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a);
 export const MOODS = {
@@ -23,12 +24,20 @@ export class Face {
     feel(mix) { this.mood = {}; for (const k in mix) { const M = MOODS[k]; for (const q in M) this.mood[q] = (this.mood[q] || 0) + M[q] * mix[k]; } }
     /** eyes toward a point (person's head space: radians right / up) */
     look(x, y) { this.eye.tx = clamp(x, -.62, .62); this.eye.ty = clamp(y, -.42, .36); }
-    say(text) { const L = [], t = text.toLowerCase(); for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === t[i - 1]) continue; if (c === "t" && t[i + 1] === "h") { L.push([.07, { jaw: .12, upper: .08 }]); i++; } else if (LET[c]) L.push(V[LET[c]]); else if (c === " ") L.push([.035, {}]); else if (",;:".includes(c)) L.push([.22, {}]); else if (".?!…".includes(c)) L.push([.42, {}]); } this.say_ = { L, i: 0, t: 0 }; return L.reduce((s, l) => s + l[0], 0); }
+    /** voice: nothing (the letters give the time) or what voice.js says: { curve, time } | { level } */
+    say(text, voice = null) { const L = [], t = (text || "").toLowerCase(); for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === t[i - 1]) continue; if (c === "t" && t[i + 1] === "h") { L.push([.07, { jaw: .12, upper: .08 }]); i++; } else if (LET[c]) L.push(V[LET[c]]); else if (c === " ") L.push([.035, {}]); else if (",;:".includes(c)) L.push([.22, {}]); else if (".?!…".includes(c)) L.push([.42, {}]); } const all = L.reduce((s, l) => s + l[0], 0); this.say_ = { L, i: 0, t: 0, voice, all }; return voice && voice.curve ? voice.curve.length / (voice.hz || HZ) : voice ? Infinity : all; }
+    hush() { this.say_ = null; }
+    /** the shape of the lips from the text, how far they open from the voice */
+    voiced(s, dt) {
+        s.t += dt; const h = hear(s.voice, s.voice.time ? s.voice.time() : s.t); if (h.over) { this.say_ = null; return {}; } s.k = (s.k || 0) + (h.k - (s.k || 0)) * (1 - Math.exp(-dt * (h.k > (s.k || 0) ? 34 : 15))); const k = open(s.k), v = {}; if (k < .01) return { press: .06 };
+        let sh = {}; if (h.at !== null && s.L.length) { let t = h.at * s.all, i = 0; while (i < s.L.length - 1 && t > s.L[i][0]) t -= s.L[i++][0]; sh = s.L[i][1]; const n = s.L[i + 1], f = clamp(t / s.L[i][0]); if (n) { sh = { ...sh }; for (const q in sh) sh[q] *= 1 - .4 * f; for (const q in n[1]) sh[q] = (sh[q] || 0) + n[1][q] * .4 * f; } } else { const a = Math.sin(s.t * 9.1) + Math.sin(s.t * 5.3 + 1); sh = a > 0 ? { wide_: .16 * a } : { pucker: -.18 * a }; }
+        for (const q in sh) if (q !== "jaw") v[q] = sh[q] * Math.min(1, .35 + k); const shut = (sh.press || 0) > .3 ? .25 : 1; v.jaw = shut * k * (.20 + .75 * (sh.jaw ?? .25)) * 1.05; return v;
+    }
     get talking() { return !!this.say_; }
     update(dt) {
         const w = {}, M = this.moodW, k = 1 - Math.exp(-dt * 4.5); for (const q of new Set([...Object.keys(M), ...Object.keys(this.mood)])) { M[q] = (M[q] || 0) + ((this.mood[q] || 0) - (M[q] || 0)) * k; if (this.w[q] !== undefined) w[q] = M[q]; }
         // speech: the next shape is already on its way
-        let vis = {}; if (this.say_) { const s = this.say_; s.t += dt; while (s.i < s.L.length && s.t > s.L[s.i][0]) { s.t -= s.L[s.i][0]; s.i++; } if (s.i >= s.L.length) this.say_ = null; else { vis = { ...s.L[s.i][1] }; const n = s.L[s.i + 1]; if (n) for (const q in n[1]) vis[q] = (vis[q] || 0) * .65 + n[1][q] * .35; } } const kv = 1 - Math.exp(-dt * 20); for (const q of new Set([...Object.keys(this.fx), ...Object.keys(vis)])) { this.fx[q] = (this.fx[q] || 0) + ((vis[q] || 0) - (this.fx[q] || 0)) * kv; w[q] = (w[q] || 0) + this.fx[q] * .85; } this.energy += ((this.say_ ? 1 : 0) - this.energy) * k; if (this.say_) w.press = Math.max((M.press || 0) * .4, this.fx.press || 0);
+        let vis = {}; if (this.say_ && this.say_.voice) vis = this.voiced(this.say_, dt); else if (this.say_) { const s = this.say_; s.t += dt; while (s.i < s.L.length && s.t > s.L[s.i][0]) { s.t -= s.L[s.i][0]; s.i++; } if (s.i >= s.L.length) this.say_ = null; else { vis = { ...s.L[s.i][1] }; const n = s.L[s.i + 1]; if (n) for (const q in n[1]) vis[q] = (vis[q] || 0) * .65 + n[1][q] * .35; } } const kv = 1 - Math.exp(-dt * 20); for (const q of new Set([...Object.keys(this.fx), ...Object.keys(vis)])) { this.fx[q] = (this.fx[q] || 0) + ((vis[q] || 0) - (this.fx[q] || 0)) * kv; w[q] = (w[q] || 0) + this.fx[q] * .85; } this.energy += ((this.say_ ? 1 : 0) - this.energy) * k; if (this.say_) w.press = Math.max((M.press || 0) * .4, this.fx.press || 0);
         // eyes: hold, then jump
         const e = this.eye; this.dart -= dt * (1 + (M.darts || 0)); if (this.dart < 0) { this.dart = rnd(.5, 2.2); const a = .03 + .05 * (M.darts || 0) + (M.away ? .0 : 0); e.jx = rnd(-a, a); e.jy = rnd(-a, a) * .6; if (M.gone > .3) { e.jx = .10 * (Math.random() < .5 ? -1 : 1) - .06; e.jy = -.13 * M.gone; this.dart = rnd(1.8, 4); } if (M.away > .5 && Math.random() < .6) { e.jx = .34 * (Math.random() < .5 ? -1 : 1); e.jy = -.16; } } const ke = 1 - Math.exp(-dt * 38), ox = e.x; e.x += (e.tx + (e.jx || 0) - e.x) * ke; e.y += (e.ty + (e.jy || 0) - e.y) * ke;
         this.blinkT -= dt * Math.max(.2, 1 + (M.blinks ? M.blinks - 1 : 0)); if (this.blinkT < 0 || (Math.abs(e.x - ox) > .16 && this.blink <= 0 && Math.random() < .3)) { this.blinkT = rnd(1.8, 5.5); this.blink = 1; } let b = 0; if (this.blink > 0) { this.blink -= dt / .19; const t = 1 - this.blink; b = t < .35 ? t / .35 : 1 - clamp((t - .35) / .65); }
