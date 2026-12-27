@@ -19,7 +19,7 @@ import { S, RB, live, pick, townId, log } from "./index.js";
 export function lookNow() {
     if (RB.force.look != null) return RB.force.look;
     let o = "", h = "", c = 0;
-    try { o = ctx.clothes && ctx.clothes.encode ? ctx.clothes.encode(ctx.clothes.current()).split(",").slice(0, 6).join(",") : ""; } catch (e) { /* no clothes */ }
+    try { o = ctx.clothes && ctx.clothes.encode ? ctx.clothes.encode(Object.assign({}, ctx.clothes.current(), { jw: "" })) : ""; } catch (e) { /* no clothes */ }
     try { const s = shared.get(); h = `${s.luluHair || ""}/${(ctx.car && ctx.car.hairStyle) || ""}`; } catch (e) { /* no save */ }
     try { c = ctx.foot ? ctx.foot.lookCode | 0 : 0; } catch (e) { /* none */ }
     return `${o}|${h}|${c}`;

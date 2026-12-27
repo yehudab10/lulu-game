@@ -8,6 +8,7 @@ import { spawnPerson } from "../../core/people.js";
 import { rigInfo } from "../banter/rig.js";
 import { carHands } from "../play/poses.js";
 import { freeSkeleton } from "./person.js";
+const BAGS = new Set(["mj_tote", "lk_pocketbook"]);          // (what hangs from her hand lies on the other seat while that hand is on the wheel)
 const LX = 0.38, NECK = new THREE.Vector3(LX, 1.375, -0.36), SH = { L: new THREE.Vector3(0.19, 0.32, 0.02), R: new THREE.Vector3(-0.19, 0.32, 0.02) }, HAND = { L: new THREE.Vector3(0.13, 0.13, 0.62), R: new THREE.Vector3(-0.13, 0.13, 0.62) };          // (from her hip: banter/rig.js' joints)
 const ARM = { L: HAND.L.clone().sub(SH.L), R: HAND.R.clone().sub(SH.R) }, ORANGE = "#FF6D2E";
 const D = { p: null, model: null, key: "", t: 0, low: 0, wait: 0, off: new THREE.Vector3() };
@@ -30,7 +31,7 @@ function seat(car, st) {
 function look(car, hands) {
     let hair = "", jail = false; for (const m of car.hairMats || []) hair = "#" + m.color.getHexString(); car.driver.traverse(o => { if (o.userData.lawShirt) jail = true; });
     const o = ctx.clothes ? ctx.clothes.current() : {}, k = JSON.stringify([o, hair, jail, hands && hands.id === "shades"]); if (k === D.key) return; D.key = k; const d = D.p.doll;
-    if (hair) d.paint("Hair").color.set(hair); D.p.obj.userData.dress(jail ? {} : hands && hands.id === "shades" ? { ...o, acc: "mw_shades" } : o); if (jail) { d.look.pal[2] = d.look.pal[3] = ORANGE; d.U.luPal.value[3].set(ORANGE); d.U.luPal.value[4].set(ORANGE); }
+    if (hair) d.paint("Hair").color.set(hair); D.p.obj.userData.dress(jail ? {} : hands && hands.id === "shades" ? { ...o, acc: "mw_shades" } : BAGS.has(o.acc) ? { ...o, acc: null } : o); if (jail) { d.look.pal[2] = d.look.pal[3] = ORANGE; d.U.luPal.value[3].set(ORANGE); d.U.luPal.value[4].set(ORANGE); }
 }
 /** Every frame, right before she is drawn (index.js › handOffAll). */
 export function driverTick(dt) {

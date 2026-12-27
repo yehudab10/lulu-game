@@ -27,6 +27,7 @@ def curve(keys, t):
 def band(y, stops):
     for (y0, b0), (y1, b1) in zip(stops, stops[1:]):
         if y >= y0: return {b0: 1}
+        if y > y1 and b0 == b1: return {b0: 1}          # (one key twice kept only `t`: a point right at y0 had no bone at all, and stood still while she ran)
         if y > y1: t = S(0, 1, (y0 - y) / (y0 - y1)); return {b0: 1 - t, b1: t}
     return {stops[-1][1]: 1}
 
@@ -73,7 +74,7 @@ class Piece:
     def cols(s, n, even=True): k = max(5, int(round(n * s.q))); return k + (k & 1) if even else k
     def rows(s, n): return max(2, int(round(n * max(.45, s.q))))
     def corner(s, p, n, uv, c, k, w):
-        s.P.append(tuple(p)); s.N.append(tuple(n)); s.T.append(uv); s.C.append(c); s.K.append(k); it = sorted(((v, b) for b, v in w.items() if v > 1e-4), reverse=True)[:4]; t = sum(v for v, _ in it); s.W.append([(b, v / t) for v, b in it]); return len(s.P) - 1
+        s.P.append(tuple(p)); s.N.append(tuple(n)); s.T.append(uv); s.C.append(c); s.K.append(k); it = sorted(((v, b) for b, v in w.items() if v > 1e-4), reverse=True)[:4]; t = sum(v for v, _ in it); assert it, ("a point without a bone", p); s.W.append([(b, v / t) for v, b in it]); return len(s.P) - 1
     def sheet(s, P, uv, w, cell="plain", slot=NONE, tint="#ffffff", gloss=0.0, fuzz=0.0, kind=CLOTH, wrap=False, flip=False, two=False, cut=None, N=None):
         """P[rows][cols]: rows run down, columns run from her front to her left (seen from outside that is outward). uv(i, j) in the cell; w(p) -> weights; cut(i, j) -> the bit of a square, None = left out"""
         P = np.asarray(P, float); R, C = P.shape[:2]; di = np.zeros_like(P); di[1:-1] = P[2:] - P[:-2]; di[0] = P[1] - P[0]; di[-1] = P[-1] - P[-2]; dj = np.zeros_like(P); dj[:, 1:-1] = P[:, 2:] - P[:, :-2]
