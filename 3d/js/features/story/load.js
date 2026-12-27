@@ -16,7 +16,7 @@ export function makeLoader({ renderer, scene, camera, chapter, sound }) {
     async function build(id) { const P = { id, root: new THREE.Group(), solids: [], spots: {}, things: {}, ready: false }; making.add(P); try { return await make(id, P); } catch (e) { freeUnder(P.root); throw e; } finally { making.delete(P); } }
     async function make(id, P) {
         const def = chapter.pieces[id]; if (!def) throw new Error(`no piece "${id}" in ${chapter.id}`); P.root.name = id; P.root.visible = false; let t0 = performance.now(); const tick = async () => { const ms = performance.now() - t0; if (ms > stats.worst) stats.worst = ms; await nap(); if (dead) throw new Error("gone"); t0 = performance.now(); };
-        const models = P.models = {}; for (const f of def.files || []) { const ab = await get(BASE + chapter.folder + "/" + f, alive); if (dead) throw new Error("gone"); stats.bytes += ab.byteLength; await tick(); if (/\.(mp3|ogg|wav|m4a)$/.test(f)) await sound.decode(f, ab); else models[f.split("/").pop().replace(/\.\w+$/, "")] = (await gl.parseAsync(ab, "")).scene; await tick(); }
+        const models = P.models = {}; for (const f of def.files || []) { const ab = await get(BASE + chapter.folder + "/" + f, alive); if (dead) throw new Error("gone"); stats.bytes += ab.byteLength; await tick(); if (/\.(mp3|ogg|wav|m4a)$/.test(f)) await sound.decode(f, ab); else if (/\.json$/.test(f)) models[f.split("/").pop().replace(/\.\w+$/, "")] = { json: JSON.parse(new TextDecoder().decode(ab)) }; else models[f.split("/").pop().replace(/\.\w+$/, "")] = (await gl.parseAsync(ab, "")).scene; await tick(); }
         const it = def.build({ THREE, piece: P, models, low: !renderer.shadowMap.enabled }); if (it && it.next) for (;;) { const r = it.next(); if (r.done) { Object.assign(P, r.value || {}); break; } if (performance.now() - t0 > SLICE) await tick(); } else Object.assign(P, it || {});
         if (def.spots) Object.assign(P.spots, def.spots); if (def.solids) P.solids.push(...def.solids); scene.add(P.root); await tick();
         // what it is painted with: asked for now, drawn later
@@ -33,7 +33,7 @@ export function makeLoader({ renderer, scene, camera, chapter, sound }) {
         try { renderer.render(scene, camera); } finally { renderer.setScissorTest(false); renderer.setViewport(0, 0, sz.x, sz.y); renderer.setScissor(0, 0, sz.x, sz.y); S.autoUpdate = was; root.visible = false; for (const [o, m, f] of keep) { o.layers.mask = m; o.frustumCulled = f; } for (const c of hid) c.visible = true; }
     }
     /** A piece goes: what stands of it, and the models it was made from (people are copies of theirs). */
-    const drop = (P, others = []) => { if (P.dispose) P.dispose(); freeUnder(P.root, others); for (const k in P.models || {}) freeUnder(P.models[k], others); };
+    const drop = (P, others = []) => { if (P.dispose) P.dispose(); freeUnder(P.root, others); for (const k in P.models || {}) if (P.models[k].isObject3D) freeUnder(P.models[k], others); };
     return {
         stats, pieces,
         /** Everybody and everything is in its place, still in the dark: what is new gets its shaders and is drawn once before she sees it. */

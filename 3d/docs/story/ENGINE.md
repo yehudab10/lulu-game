@@ -27,6 +27,7 @@ export default {
 ```
 - **Measures**: metres, ground y = 0, facing +Z, turn in degrees. `solids` = boxes `{ x, z, w, d, h, turn }`: she walks round them, they hide her, the camera stays in front of them; up to 1.15 m high they are seen over. `gray.js › grayPiece({ boxes })` makes a whole street from such a list.
 - **Ground that isn't flat**: `build` also returns `height(x, z, y) → y` (`solids.js › field` makes one from a grid of heights; `grayPiece({ heights })` draws it, see graya's street). `y` = where the one who asks stands, so a house with two floors can answer for the right one. A box has its foot at `y`; what is over her head or under her feet isn't in her way. A spot's `lift` = above the ground there (a thing on a table), `floor` = the height she starts from.
+- **From a table**: `table.js › tablePiece("graybox.json", "quarter")` makes a piece of the places session's table: walls, falling ground, decks, two floors, spots. Walk Segovia with `&map=segovia` (only the measures, not the chapter). Stairs are only drawn: a scene puts her on the right floor. She stops at a ledge or a drop of more than 40 cm.
 - **`yield` often** in `build` (about every 5 ms of work). Everything is drawn once unseen before its door opens. **No lights in a piece**: there are 4 lamps, always, set by `lights` (another number of lights means new shaders, in the middle of play).
 - **A person**: `{ obj, update(dt), pose(name), talk(on), look(x, y, z | null), hold(thing | null), dispose() }`. Poses: stand walk sit kneel crouch carry bow. The stage moves `obj` and writes `obj.userData.speed`.
 - **The renderer is yours** during a chapter (tone mapping, shadows, targets); it is put back at the end.
@@ -62,9 +63,22 @@ export default {
 ## The way in
 `home/`: Ima's kitchen, after `script/1-the-way-in.md`. It looks like the game because it is the game's: `kitchen.glb` is copied out of the running game by `scripts/story/kitchen-glb.js` (run it again when the real kitchen changes), the family are the game's model files, moved by `home/toy.js`. It ends in `{ map: "graya" }` until chapter 3 exists.
 
+`&fresh=1` = the first evening again, for somebody who has been there (once; chapters lived and gifts stay).
+
+## Learning to hold
+Whoever only taps for 5 seconds sees a thumb print press and let go in the right rhythm (`hint.js`), after 10 more the words, once; it never comes back after she has really held (`set.knows`). A chapter does nothing for it.
+
 ## Memory
 The limit taken for an old iPhone: **840 MB** for the page, the fallback WebKit hard-coded for iOS ([bug 188091](https://bugs.webkit.org/show_bug.cgi?id=188091)); newer ones get more. WebKit's memory handler gets strict at half of its threshold (`MemoryPressureHandler.cpp`), so the whole page should stay under 420 MB. **No real iPhone has been measured yet.** From that, an estimate for a chapter: textures 90 MB on the card, shapes 30 MB, sound 20 MB decoded (`stage.js › BUDGET`; the console says when it's over), ≤ 120 draws and 150k triangles a picture on LOW, first piece ≤ 4 MB to download, chapter ≤ 15 MB.
 **The split** (places' proposal, `places/3-spain/6-budget.md`; places and look have both agreed): in view ≤ 110k triangles and 90 draws, of that 45k / 32 MB of pictures for the place, 65k for people (6 to 8k for one who speaks, five at once; 400 to 700 in a crowd).
+**Tried with the look's people** (2026-12-27, a throwaway chapter: the painted shop, six speaking people, 844 × 390, software graphics; counts are of everything drawn, whether or not it is in view):
+
+| | draws | triangles, shadows included | pictures + screen buffers | download | until the picture |
+|---|---|---|---|---|---|
+| LOW | 13 | 71,000 | 19 MB | 5.3 MB | **7 s** |
+| MEDIUM | 30 | 148,000 | 61 + 14 MB | 5.3 MB | **15 to 16 s** |
+
+The card holds it; MEDIUM is over the triangles once shadows count, with six people. The wait is far too long: most likely the pictures being packed on the device, again on every visit. It has to be kept from the first time, or done while she is still in the kitchen, before a real chapter uses it.
 **From chapter to chapter the page stays.** Twenty rounds through three maps end where they began (test `storymemory`: 7.8 → 8.1 MB of script memory, the same number of shapes, pictures and shaders), and a new page would cost her the sound: an iPhone plays nothing on a fresh page before the first touch. If something does stay behind, the next map gets a new page by itself.
 One map at a time: the old one is gone before the new one is asked for. `ledger.js` lists everything uploaded and frees it at a map's end; what you forgot is freed too and named in the console (`T.swept`; tests fail on it). If something really stays, the page starts over by itself at the next map.
 
@@ -81,7 +95,7 @@ The title's entry checks that the page is there, saves the game, leaves a group 
 Website only. The door is fetched by `features/webdoor/` (the only lines in the shared game: `gate.js` has the switch `STORY`, OFF). `copy-web.js`, `pack.js`, `sw.js`, `sw-version.js` each leave the story out. Never import a story file from the game: the pack stops.
 
 ## Tests
-`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
+`SMOKE3D_ONLY=storydoor,storyapp,storyplay,storysave,storymemory,storyglass,storyhome,storyhands,storymoves,storygifts,storygroup,storytable`. In `?test` the page has no clock: `window.__story.step(n)`. `scripts/lib/story.js` has a player who walks, reads and answers (`K.play(condition, label, seconds, { pick, want, hide, avoid, tell, spin })`). A new chapter gets one test: played from its start to its end, both ends of every choice that leads elsewhere, nothing in `T.swept` or `T.over`.
 
 ## Credits
 Chapter 3's streets: map data © OpenStreetMap contributors (ODbL), heights SRTM (NASA / USGS). They go into the chapter's `credits: ["…"]`, shown at the end of its last page; the exact lines are in `places/CREDITS.md`.
