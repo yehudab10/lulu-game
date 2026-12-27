@@ -368,7 +368,7 @@ function lineGetaway(j, m) {
         const want = j.crew.filter(u => u !== me() && !C1.riders.includes(u) && ROLE[roleOf(j, u)] && ROLE[roleOf(j, u)].inside && !j.res[j.crew.indexOf(u)]);
         if (!m.chased && onFoot()) return ["🏎️ Back to your car!", want.length ? `${want.map(u => name(u)).join(" and ")} ${want.length > 1 ? "are" : "is"} running out too.` : "Quick!"];
         if (C1.room && want.length && !m.chased) return ["🏎️ Wait out front!", `${want.map(u => name(u)).join(" and ")} ${want.length > 1 ? "are" : "is"} running out to your car.`];
-        return ["🏎️ Lose the cops!", seat ? `${seat} ${C1.riders.length > 1 ? "are" : "is"} in your car. Shake them and you all get a share.` : "Shake them and you get your share."];
+        return ["🏎️ Lose the cops!", seat ? `${seat}${C1.riders.length > 1 ? " are" : "'s"} in your car. Shake them and you ${C1.riders.length > 1 ? "all" : "both"} get a share.` : "Shake them and you get your share."];
     }
     if (drv && !chasing) {
         if (carOf(drv).room) return [`🚗 Run out to ${name(drv)}'s car!`, `✋ hop in. ${name(drv)} drives.`];

@@ -475,10 +475,11 @@ function doorObjFor(v, opts) {
 /** v as enterCar. opts.before() runs at the moment she lands in the seat (take the other car off the road),
  *  opts.after() once she's driving, opts.door = the car object whose door she opens (found when not given).
  *  Anywhere a hop can't play (a script, far from the car) she's simply in. */
+const BESIDE = { side: -1, code: -1, x: -0.38, y: 0.62, z: -0.06, w: 0.95, own: true };      // (seat: "passenger" = the seat beside the driver of an open two-seater)
 function hopIn(v, opts = {}) {
     const go = () => { if (opts.before) opts.before(); enterCar(v); if (opts.after) opts.after(); };
     if (!F || ctx.state !== "footRun" || ctx.skipping || F.phase === "getin") return go();
-    const P = v.seat || null, sx = P ? P.x : 0.38;      // (a place in a friend's car — openworld/seats.js › doorOf: { side, code, x, y, z, w })
+    const P = v.seat === "passenger" ? BESIDE : v.seat || null, sx = P ? P.x : 0.38;      // (a place in a friend's car — openworld/seats.js › doorOf: { side, code, x, y, z, w })
     const to = carPt(v, sx, P ? P.y : 0.62, P ? P.z : -0.06);
     if (Math.hypot(to.x - F.pos.x, to.z - F.pos.z) > (P ? 9 : 7)) return go();
     // her side of the car: the door on that side if it has one (the convertible's passenger door: she slides over),
@@ -3051,7 +3052,7 @@ ctx.foot = {
     get shellObj() { return shell ? shell.obj : null; },
     /** Put her behind the wheel of v = { vtype, key, colors, x, z, h, handling?, how } (ends the walk; "playing"). */
     drive(v) { enterCar(v); return true; },
-    /** The same, with the hop-in beat (no cut): v as drive() (+ seat: a place in a friend's car, ctx.openworld.seatDoor() — she gets in there),
+    /** The same, with the hop-in beat (no cut): v as drive() (+ seat: "passenger", or a place in a friend's car, ctx.openworld.seatDoor() — she gets in there),
      *  opts { before(), after() } around the moment she lands in the seat. */
     hopInto(v, opts = {}) { hopIn(v, opts); return true; },
     /** Hand Lulu to another feature for a moment: { update(dt, P, F) → true while running, camera?(dt) → true, abort?(why) }. */
