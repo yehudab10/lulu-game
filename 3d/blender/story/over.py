@@ -63,7 +63,7 @@ def mantle(fh, BP, J0, R=146., nu=100, nv=60, frames=80, mass=.42, bend=1.0, han
         for _ in range(4): p += grad(g, p, .3) * np.maximum(.5 - g(p), 0)[:, None]
         B_[r] = p
     # (her right arm is under it, bent, the fist at the edge)
-    sh_, el_, ha_ = np.array(J['arm']) * [-1, 1, 1], np.array([-23.5 * k, 105. * k, 7.]), np.array([-4. * k, H_[1] - 1, zf - 3.5]); ga = lambda p: np.minimum(g(p), np.minimum(cap(p, sh_, el_, 6.6 * k, 5.8 * k), cap(p, el_, ha_, 5.8 * k, 4.4 * k)) - .6); col2 = C.solid(ga, (-44, 6, -40), (40, 170, 44), 1.6)
+    sh_, el_, ha_ = np.array(J['arm']) * [-1, 1, 1], np.array([-23. * k, 104. * k, 3.5]), np.array([-3.6 * k, H_[1] - 1.5, zf - 5.5]); ga = lambda p: np.minimum(g(p), np.minimum(cap(p, sh_, el_, 6.6 * k, 5.8 * k), cap(p, el_, ha_, 5.8 * k, 4.4 * k)) - .6); col2 = C.solid(ga, (-44, 6, -40), (40, 170, 44), 1.6)
     zs = np.linspace(46, -6, 90)
     for i, j in np.argwhere((B_[..., 0] < -1.5) & (B_[..., 0] > -31 * k) & (B_[..., 1] > 88 * k) & (B_[..., 1] < 126 * k) & (A[..., 2] > -3)):      # what's before her lies over the arm, not behind it
         q = np.stack([0 * zs + B_[i, j, 0], 0 * zs + B_[i, j, 1], zs], -1).astype(F); ins = np.nonzero(ga(q) < .7)[0]
@@ -83,7 +83,20 @@ def _front(g, c):
 def patch(M_, r=4.3, n=9):
     """the round piece of red wool, sewn on her right shoulder: cut out of the cloak's own sheet, so it lies on it and moves with it. → rows × columns × (xyz, way to shut), and where on the cloak each point is"""
     from scipy.ndimage import map_coordinates
-    nv, nu = M_.shape[:2]; i, j = np.unravel_index(np.argmin(M_[..., 10]), (nv, nu)); O_ = M_[..., :3]; dv = np.linalg.norm(O_[i + 1, j] - O_[i - 1, j]) / 2; du = np.linalg.norm(O_[i, j + 1] - O_[i, j - 1]) / 2; a, b = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n)); x = a * np.sqrt(1 - b * b / 2) * r; y = b * np.sqrt(1 - a * a / 2) * r; ii, jj = i + y / dv, j + x / du
+    nv, nu = M_.shape[:2]; i, j = np.unravel_index(np.argmin(M_[..., 10]), (nv, nu)); O_ = M_[..., :3]; dv = np.linalg.norm(O_[i + 1, j] - O_[i - 1, j]) / 2; du = np.linalg.norm(O_[i, j + 1] - O_[i, j - 1]) / 2; a, b = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n)); x = a * np.sqrt(1 - b * b / 2) * r; y = b * np.sqrt(1 - a * a / 2) * r; wb = 1 + .045 * np.sin(3 * np.arctan2(y, x) + 1) + .03 * np.sin(5 * np.arctan2(y, x)); x, y = x * wb, y * wb; ii, jj = i + y / dv, j + x / du
     A_ = np.stack([gaussian_filter(M_[..., q], (2.2, 1.6), mode='nearest') for q in range(10)], -1); at = lambda A: np.stack([map_coordinates(A[..., q], [ii, jj], order=1, mode='nearest') for q in range(3)], -1); P, Q = at(A_[..., :3]), at(A_[..., :3] + A_[..., 7:10]); out = []
     for X in (P, Q): nn = np.cross(np.gradient(X, axis=1), np.gradient(X, axis=0)); nn /= np.linalg.norm(nn, axis=-1)[..., None] + 1e-9; nn *= np.sign((nn.mean((0, 1)) * (X.mean((0, 1)) * [1, 0, 1])).sum()); out.append(X + nn * 1.15)
     return np.concatenate([out[0], out[1] - out[0]], -1), np.stack([jj / (nu - 1), ii / (nv - 1)], -1)
+def bands(fh, J, sag=4.8, thick=1.5, front=33., back=150., nu=60, nv=66):
+    """hair parted in the middle: each half goes down from the parting, in a soft wave over the ear, back to where the braid begins (Castile about 1490: facts/3-spain.md). Her left half. rows = along the hair, columns = from the brow to the crown"""
+    e = np.array(J['eye']); K = np.array([0, -4.6, -7.6]); ph = np.radians(np.linspace(front, back, nu)); al = np.linspace(.02, np.pi * .985, nv); fz = 1 - np.linspace(0, 1, nu); rad = np.stack([0 * ph, np.sin(ph), np.cos(ph)], -1); f0 = fh; fh = lambda p: np.maximum(f0(p), (np.sqrt((p[:, 0] / 9.6) ** 2 + ((p[:, 1] - 1.5) / 13.5) ** 2 + ((p[:, 2] + .3) / 12.) ** 2) - 1) * 8); hit = lambda o, d: _out(fh, o, d)
+    rm = hit(np.tile(K + [0, 1.2, 1.2], (nu, 1)), rad); M_ = K + rad * (rm[:, None] * .5); X = np.zeros((nv, nu, 3))
+    for i, a in enumerate(al):
+        d = np.cos(a) * rad + np.sin(a) * np.array([1., 0, 0]); d /= np.linalg.norm(d, axis=1)[:, None]; r = hit(M_, d); up = np.sin(a) ** 1.3; t = .22 + thick * up * (.45 + .55 * np.sin(np.clip(fz * 1.25, 0, 1) * np.pi / 2)) + .10 * np.sin(np.arange(nu) * .9 + 2 * np.sin(a * 2)); X[i] = M_ + d * (r + t)[:, None]; X[i, :, 1] -= sag * np.sin(a) ** 2 * fz ** 1.4; X[i, :, 2] -= .5 * sag * np.sin(a) ** 2 * fz ** 2 * (np.cos(a) < 0)
+    kb = hit((K + [0, .6, 2.])[None], np.array([[0, -.12, -.99]]))[0]; kp = K + [0, .6, 2.] + np.array([0, -.12, -.99]) * (kb + .7) + np.stack([.35 + .9 * np.linspace(0, 1, nu), .9 - 2.2 * fz, 0 * fz], -1); q = step(.50, .93, al / np.pi)[:, None, None]; X = X * (1 - q) + kp[None] * q
+    X = np.stack([gaussian_filter(X[..., q], (1.6, 1.6), mode='nearest') for q in range(3)], -1); X[..., 0] = np.maximum(X[..., 0], .03)
+    for _ in range(6): p = X.reshape(-1, 3).astype(F); g = fh(p); X += (grad(fh, p, .1) * np.maximum(.20 - g, 0)[:, None]).reshape(X.shape)
+    X[:4, :, 0] *= np.array([.12, .45, .75, .93])[:, None]; return X + e
+def _out(f, o, d):
+    """how far from o along d the surface is"""
+    s = np.linspace(0, 16, 90); P = (o[:, None] + d[:, None] * s[None, :, None]).reshape(-1, 3).astype(F); v_ = f(P).reshape(len(o), -1); i = np.clip(v_.shape[1] - np.argmax(v_[:, ::-1] <= 0, 1), 1, v_.shape[1] - 1); a, b = v_[np.arange(len(o)), i - 1], v_[np.arange(len(o)), i]; return np.where((v_ <= 0).any(1), s[i - 1] + (s[i] - s[i - 1]) * np.clip(-a / (b - a + 1e-6), 0, 1), .2)

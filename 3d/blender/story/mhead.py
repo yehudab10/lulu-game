@@ -52,6 +52,7 @@ def hairs(x, y, z, k, H, back=0.0, rnd=0.0):
     top = step(-.5, .55, y - k * (H - (.034 + rnd) * (x / k) ** 2 + back * np.exp(-((x / k - 3.7) / 1.3) ** 2))) * step(.6, 2.0, z); side = step(.9, -.9, z - k * (2.5 + .42 * (y / k + 1))) * step(-3.0 * k, -.6 * k, y + step(1.0, -2.0, z) * 6.0 * k); return np.clip(1 - (1 - top) * (1 - side), 0, 1)
 def tress(X, drawn):
     """which strand this point lies on: round the crown, or, drawn back, round the knot at the back of the head"""
+    if drawn == 2: return np.arctan2(X[..., 1] + 4.6, X[..., 2] + 7.6) * .5 + np.pi * (X[..., 0] < 0)                       # parted in the middle: strands run from the parting to the side and back
     return np.arctan2(X[..., 0], X[..., 1] + 3) if drawn else np.arctan2(X[..., 0], X[..., 2] + 1)
 def strand(ph, n, seed, bend=0.0):
     """-1…1, one value a strand, closed round the head"""
@@ -77,9 +78,10 @@ def plan(S, K, L, look):
     # hair on the skull (none shows on a married woman: her cloth sits at the hairline)
     H_ = look.get('hairline', 6.7) * k; a = np.zeros((h, w), F)
     if look.get('scalp', 0):
-        dr = bool(look.get('drawn')); ph = tress(p, dr); K['tress'] = ph; bd = .05 * np.sin(z * .45 + y * .3 + ph * 3); fine, lock = strand(ph, 420, 3, bd), strand(ph, 76, 4, bd * 1.5); rag = .30 * fine + .34 * lock + .25 * strand(ph, 21, 5)
+        dr = look.get('drawn', 0); ph = tress(p, dr); K['tress'] = ph; bd = .05 * np.sin(z * .45 + y * .3 + ph * 3); fine, lock = strand(ph, 420, 3, bd), strand(ph, 76, 4, bd * 1.5); rag = .30 * fine + .34 * lock + .25 * strand(ph, 21, 5)
         a = hairs(x, y, z, k, look.get('hairline', 6.7) + rag, look.get('back', 0), look.get('round', 0)); thin = hairs(x, y, z, k, look.get('hairline', 6.7) + 1.3 + rag, look.get('back', 0), look.get('round', 0)); a = np.clip(a * (.62 + .38 * thin + .25 * fine * (1 - thin)), 0, 1)
         sheen = np.exp(-((y - (9.2 if dr else 8.4) * k - .5 * lock) / (1.5 * k)) ** 2) * step(-6, 0, z); st = 1 + .20 * fine + .26 * lock + .30 * sheen * (1 + .5 * fine); m(hair * st[..., None], a * look['scalp'])
+        if dr == 2: m(base * [.93, .86, .80], .62 * a * np.exp(-((p[..., 0] + .10 * np.sin(z * .9)) / .13) ** 2) * step(2, 5, y) * step(-5, -2, z)); m(hair * .55, .35 * a * np.exp(-((np.abs(p[..., 0]) - .30) / .16) ** 2) * step(2, 5, y))
     if look.get('beard'):
         ph = tress(p, False); bf, bl = strand(ph, 380, 8, .06 * np.sin(y * .9 + ph * 4)), strand(ph, 70, 9, .08 * np.sin(y * .6)); y_ = y; y = y + (.32 * bf + .38 * bl) * (.22 + .78 * step(L['mouthW'] * .95, L['mouthW'] * 1.6, x))
         near = np.exp(-(((x / (L['mouthW'] * 1.12)) ** 2 + ((y - M[1] + .1) / 1.05) ** 2) ** 2)); b = step(M[1] + 2.4, M[1] - .3, y - .42 * np.maximum(x - 3., 0)) * step(-1.6, 1.4, z) * step(L['chinY'] - 4.2, L['chinY'] - 2.0, y); ms = np.exp(-((y - (M[1] + 1.05 - .20 * x)) / .46) ** 4) * step(L['mouthW'] + 1.0, L['mouthW'] - .1, x) * (z > 6); b = np.clip(np.maximum(b * (1 - near), ms * (1 - lp)), 0, 1); y = y_; m(hair * (1 + .20 * bf + .24 * bl)[..., None], b * look['beard'] * np.clip(.80 + .20 * bf + .5 * b, 0, 1)); a = np.maximum(a, b * look['beard'])
@@ -123,11 +125,13 @@ def normals(X, T):
     n = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); N = np.zeros_like(X); [np.add.at(N, T[:, k], n) for k in range(3)]; return N / np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
 def head(spec):
     S = mh.head(spec['shape'], spec.get('H', 22.0), spec.get('neck', .80), spec.get('wide', .42)); S.spec = spec
+    if spec.get('noears'):                                                          # the ears lie flat: hair goes over them
+        X = S.X; k = abs(landmarks(S)['chinY']) / 11.5; w = step(5.9 * k, 6.7 * k, np.abs(X[:, 0])) * step(-6.2 * k, -4.6 * k, X[:, 1]) * step(4.4 * k, 3. * k, X[:, 1]) * step(-5.5 * k, -4. * k, X[:, 2]) * step(3.4 * k, 2.2 * k, X[:, 2]); q = np.minimum(np.abs(X[:, 0]), 6.5 * k); X[:, 0] = X[:, 0] * (1 - w) + np.sign(X[:, 0]) * q * w
     if spec.get('hair') or spec.get('beard'): grow(S, spec)
     return S
 def grow(S, spec):
     """short hair and a beard have a thickness: the skin itself is pushed out where they grow, in locks"""
     B = mh.base(); L = landmarks(S); X = S.X; fv = np.unique(B.F[S.parts['face']]); T = np.concatenate([B.F[S.parts['face']][:, [0, 1, 2]], B.F[S.parts['face']][:, [0, 2, 3]]]); N = normals(X, T); x, y, z = np.abs(X[:, 0]), X[:, 1], X[:, 2]; k = abs(L['chinY']) / 11.5; D = np.zeros(len(X)); M = L['mouth']
-    if spec.get('hair'): dr = bool(spec.get('drawn')); q = lambda o: hairs(x, y, z, k, spec.get('hairline', 6.6) + o, spec.get('back', 0), spec.get('round', 0)); a = .35 * q(.35) + .65 * q(2.3); ph = tress(X, dr); lk = .5 + .5 * np.sin(ph * (15 if dr else 13) + (.8 * np.sin(z * .5) if dr else 1.4 * np.sin(y * .8))); D += a * spec['hair'] * (.75 + .35 * lk)
+    if spec.get('hair'): dr = spec.get('drawn', 0); q = lambda o: hairs(x, y, z, k, spec.get('hairline', 6.6) + o, spec.get('back', 0), spec.get('round', 0)); a = .35 * q(.35) + .65 * q(2.3); ph = tress(X, dr); lk = .5 + .5 * np.sin(ph * (26 if dr == 2 else 15 if dr else 13) + (.8 * np.sin(z * .5) if dr else 1.4 * np.sin(y * .8))); D += a * spec['hair'] * (.75 + .35 * lk)
     if spec.get('beard'): near = np.exp(-(((x / (L['mouthW'] * 1.25)) ** 2 + ((y - M[1] + .1) / 1.35) ** 2) ** 2)); b = step(M[1] + 1.4, M[1] - .8, y - .42 * np.maximum(x - 3., 0)) * step(-1.2, 1.8, z) * step(L['chinY'] - 3.6, L['chinY'] - 1.6, y) * (1 - near); D += b * spec['beard'] * (.8 + .3 * np.sin(X[:, 0] * 4.5 + y)); X[fv, 1] -= (b * spec['beard'] * .9 * np.exp(-(x / 2.6) ** 2) * step(M[1] - 1.5, L['chinY'] + .5, y))[fv]
     X[fv] += (N * D[:, None])[fv]

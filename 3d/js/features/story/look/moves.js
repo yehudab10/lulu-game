@@ -11,7 +11,8 @@ export class Actor {
     }
     setGait(n) { this.gT = GAIT[n]; this.gN = n; }
     feel(...a) { this.face.feel(typeof a[0] === "string" ? { [a[0]]: a[1] ?? 1 } : a[0]); return this; }
-    say(t) { return this.face.say(t); }
+    say(t, voice) { return this.face.say(t, voice); }
+    hush() { this.face.hush(); return this; }
     place(x, z, ry = 0) { this.obj.position.set(x, 0, z); this.obj.rotation.y = ry; this.rig.first = true; return this; }
     /** go there; resolves on arrival. face: the way to stand then */
     go(x, z, { speed = 1.1, face = null } = {}) { return new Promise(r => { this.target = { x, z, speed, face, r }; }); }
@@ -25,7 +26,7 @@ export class Actor {
     handTurn(s, f, p) { const h = this.p.meta.handR, sg = s === "L" ? 1 : -1, col = (a, b, c) => v(h[0][0] * a + h[0][1] * b + h[0][2] * c, h[1][0] * a + h[1][1] * b + h[1][2] * c, h[2][0] * a + h[2][1] * b + h[2][2] * c), f0 = col(0, -1, 0), p0 = col(-1, 0, 0); f0.x *= sg; p0.x *= sg; const B = (f, p) => { const a = f.clone().normalize(), b = p.clone().addScaledVector(a, -p.dot(a)).normalize(); return new THREE.Matrix4().makeBasis(a, b, v().crossVectors(a, b)); }; return new THREE.Quaternion().setFromRotationMatrix(B(v(...f), v(...p)).multiply(B(f0, p0).invert())); }
     /** lays a hand on somebody: at = "shoulderL" | "shoulderR" | "head" | "cheek" | "back". It stays there while both move. */
     /** a cloak has no pin: it stays shut only while a hand holds it. shut(true, "R") takes both edges at the breast, shut(false) lets go (figures with a cloak: orocloak) */
-    shut(on = true, s = "R") { const q = this.p.meta.shutAt; if (!q) return this; if (this.shutBy && (!on || this.shutBy !== s)) this.arm(this.shutBy, "hang"); this.face.shut = on ? 1 : 0; this.shutBy = on ? s : null; const g = s === "L" ? 1 : -1; if (on) this.arm(s, "own", { at: new THREE.Vector3(q[0] + g * .035, q[1] - .02, q[2] - .005), grip: .92, thumb: .8, elbow: [g, -1.1, -.15], q: this.handTurn(s, [-g * .92, .38, .10], [0, -.1, -1]) }); return this; }
+    shut(on = true, s = "R") { const q = this.p.meta.shutAt; if (!q) return this; if (this.shutBy && (!on || this.shutBy !== s)) this.arm(this.shutBy, "hang"); this.face.shut = on ? 1 : 0; this.shutBy = on ? s : null; const g = s === "L" ? 1 : -1; if (on) this.arm(s, "own", { at: new THREE.Vector3(q[0] + g * .036, q[1] - .022, q[2] - .062), grip: .95, thumb: .85, elbow: [g, -1.25, -.35], q: this.handTurn(s, [-g * .42, .22, .88], [-g * .88, .1, -.45]) }); return this; }
     touch(s, who, at = "shoulderL", { grip = .28 } = {}) {
         const B = who.rig.B, k = who.k, P = v(), W = v(), spot = { shoulderL: ["armL", -.005, .062, 0], shoulderR: ["armR", .005, .062, 0], head: ["head", 0, .215, -.02], cheek: ["head", .07, .02, .07], back: ["chest", 0, .10, -.13] }[at];
         const to = () => { B[spot[0]].getWorldPosition(P); P.add(W.set(spot[1] * k, spot[2] * k, spot[3] * k).applyQuaternion(who.obj.quaternion)); const sh = this.rig.B["arm" + s].getWorldPosition(W), dx = sh.x - P.x, dz = sh.z - P.z, d = Math.hypot(dx, dz) || 1, r = .085 * this.k; P.x += dx / d * r; P.z += dz / d * r; P.y += .025 * this.k; return P; };
