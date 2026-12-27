@@ -1,5 +1,6 @@
 // features/story/talk.js — words on the glass: a line and who says it (always written, never by itself gone), a thought of hers, a note, and a choice. No answer is marked, none has a clock.
 // Works by a tap anywhere, Enter / Space / E, ✕ / A; answers with the arrows, the D-pad, the stick or a finger.
+import { sound } from "./sound.js";
 const $ = id => document.getElementById(id), box = $("talk"), who = $("who"), line = $("line"), opts = $("opts"), note = $("note"), goal = $("goal");
 let cur = null, age = 0, at = 0, list = [], tapped = false, noteT = 0;
 const focus = i => { at = (i + list.length) % list.length; [...opts.children].forEach((b, k) => b.classList.toggle("focus", k === at)); const b = opts.children[at]; if (b) b.scrollIntoView({ block: "nearest" }); };
@@ -17,18 +18,18 @@ function stepTell(dt, down) {
     if (T.at === T.ends.length || (!down && T.at > 0 && T.words > 0)) T.over = 1.5; else if (!down && T.words > 0) T.words = 0; else if (T.quiet > WAIT[T.asked] && !(T.stay && (T.asked || !T.again))) { if (!T.asked && (T.again || !T.stay)) { T.asked = 1; T.quiet = 0; if (T.again) who.textContent = T.again; } else { T.over = 0.8; } }
     if (Math.floor(T.words) !== w0 || T.over || !down) paintTell();
 }
-const done = v => { const c = cur; cur = null; list = []; opts.textContent = ""; box.classList.remove("ask"); box.hidden = true; if (c) c.res(v); };
+const done = v => { sound.speak(null); const c = cur; cur = null; list = []; opts.textContent = ""; box.classList.remove("ask"); box.hidden = true; if (c) c.res(v); };
 export const talk = {
     get open() { return !!cur; }, get asking() { return !!cur && list.length > 0; }, get text() { return cur ? (who.textContent ? who.textContent + ": " : "") + line.textContent : ""; }, get answers() { return [...opts.children].map(b => b.textContent); }, get noteText() { return note.classList.contains("on") ? note.textContent : ""; },
-    /** One line; resolves when she has read it. */
-    say(name, text, own) { return new Promise(res => { cur = { res }; age = 0; tapped = false; who.textContent = name || ""; line.textContent = text; box.classList.toggle("own", !!own); box.hidden = false; box.scrollTop = 0; }); },
+    /** One line; resolves when she has read it. id: its own piece of the scene's voice file (check.js › lineId), when there is one; the words are always written, and going on stops the voice. */
+    say(name, text, own, id) { sound.speak(id); return new Promise(res => { cur = { res }; age = 0; tapped = false; who.textContent = name || ""; line.textContent = text; box.classList.toggle("own", !!own); box.hidden = false; box.scrollTop = 0; }); },
     get telling() { return tell && !tell.over ? tell : null; },
     /** parts: ["We're going away", "because …", …] → how many of them she said (0 = nothing: an answer too). */
     tell(name, parts, o = {}) { const ends = []; let n = 0; for (const p of parts) ends.push(n += p.split(" ").length); const r = this.say(name, "", false); tell = { parts, ends, words: 0, at: 0, quiet: 0, asked: 0, over: 0, again: o.again || "", stay: !!o.stay, or: 0, from: name }; box.classList.add("tell"); paintTell(); return r; },
     /** What her ear gets of a line behind a wall: words, which of them came through, where her ear is (0…1), is something in the way. null = it's over. */
     heard(name, words, ok, ear, noisy) { if (name === null) { box.hidden = true; box.classList.remove("heard"); return; } box.hidden = false; box.classList.add("heard"); who.textContent = name; const k = ok.map(Number).join("") + words.length; if (this._k !== k + words[0]) { this._k = k + words[0]; line.textContent = ""; words.forEach((w, i) => { const e = document.createElement("span"); e.textContent = ok[i] ? w + " " : "… "; e.className = ok[i] ? "said" : ""; line.appendChild(e); }); } box.style.setProperty("--ear", ear); box.classList.toggle("noisy", noisy); },
     /** answers: [text, …] → which one. */
-    ask(name, text, answers) { const p = this.say(name, text); list = answers; box.classList.add("ask"); answers.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => { if (cur && age > HOLD) done(i); }); b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") focus(i); }); opts.appendChild(b); }); focus(0); return p; },
+    ask(name, text, answers, id) { const p = this.say(name, text, false, id); list = answers; box.classList.add("ask"); answers.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => { if (cur && age > HOLD) done(i); }); b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") focus(i); }); opts.appendChild(b); }); focus(0); return p; },
     /** A line in the middle of the picture (a place, a year), over anything; it goes by itself after `s` seconds or with a tap. */
     note(text, s) { note.textContent = text || ""; note.classList.toggle("on", !!text); noteT = text ? s : 0; tapped = false; },
     noteUp: () => noteT > 0,
@@ -40,5 +41,5 @@ export const talk = {
         if (!cur) return false; if (!list.length) { if (go && age > HOLD) done(0); return true; }
         if (P.up || P.navLeft) focus(at - 1); else if (P.down || P.navRight) focus(at + 1); else if ((P.confirm || P.interact) && age > HOLD) done(at); return true;
     },
-    clear() { tell = null; box.classList.remove("tell", "heard"); if (cur) { cur = null; } list = []; opts.textContent = ""; box.hidden = true; box.classList.remove("ask"); note.classList.remove("on"); noteT = 0; goal.classList.remove("on"); },
+    clear() { sound.speak(null); tell = null; box.classList.remove("tell", "heard"); if (cur) { cur = null; } list = []; opts.textContent = ""; box.hidden = true; box.classList.remove("ask"); note.classList.remove("on"); noteT = 0; goal.classList.remove("on"); },
 };

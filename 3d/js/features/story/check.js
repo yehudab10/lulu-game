@@ -7,6 +7,14 @@ export const VERBS = {
     light: "id", bed: "id | null", sound: "name", cam: "{ from, at } | \"free\"", fade: "\"out\" | \"in\"", wait: "seconds", set: "{ fact: value }", if: "{ fact: value }", to: "scene", next: "piece", quiet: "true", map: "map", end: "true",
 };
 const WITH = { tasks: "goal idle", pull: "at secs goal", roll: "by secs", turn: "each t near", drop: "at", listen: "id ear", blend: "id goal greet seen unseen", bundle: "on room goal as", hand: "wants id", tell: "to id then who again stay or", become: "was", led: "to goal", spin: "secs", tremble: "secs", lumps: "none", choose: "ask who id", go: "goal near auto", take: "goal", put: "at goal", pack: "max until goal", walk: "to speed wait", face: "to", pose: "as at", place: "at", hide: "unseen found goal", light: "secs", bed: "secs", fade: "secs", if: "then else", cam: "secs look", sound: "vol", note: "secs" };
+/** The name of a spoken line, made of who says it and the words themselves: a line that is rewritten has no voice until it is spoken anew (never the old words over new ones). */
+export function lineId(who, text) { let h = 2166136261; for (const c of `${who}|${text}`) h = Math.imul(h ^ c.codePointAt(0), 16777619); return `${who || "her"}-${(h >>> 0).toString(36)}`; }
+/** Every line of a script that somebody says or thinks, scene by scene, once: [{ scene, id, who, text }] (node scripts/story/check.mjs --lines home). */
+export function lines(script) {
+    const out = [], seen = new Set(), add = (scene, who, text) => { const id = lineId(who, text), k = scene + id; if (text && !seen.has(k)) { seen.add(k); out.push({ scene, id, who, text }); } };
+    const walk = (scene, x) => { if (Array.isArray(x)) return x.forEach(y => walk(scene, y)); if (!x || typeof x !== "object") return; if (Array.isArray(x.say) && typeof x.say[0] === "string") add(scene, ...x.say); if (typeof x.think === "string") add(scene, "her", x.think); if (x.choose && x.ask) add(scene, x.who || "her", x.ask); for (const k in x) if (k !== "say") walk(scene, x[k]); };
+    for (const [id, s] of Object.entries(script.scenes || {})) walk(id, s.beats); return out;
+}
 const LONG = 160;
 export function check(script, spots = null) {
     const moments = new Set(JSON.stringify(script).match(/"tremble":"[^"]+"/g)?.map(m => m.slice(11, -1)) || []), bad = [], S = script.scenes || {}, cast = { her: 1, ...(script.cast || {}) }, things = script.things || {}, seen = new Set(), no = (at, m) => bad.push(`${at}: ${m}`);

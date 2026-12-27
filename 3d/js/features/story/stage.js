@@ -8,7 +8,7 @@ import { pushOut, RAD } from "./solids.js";
 import { grayPerson, grayCrowd } from "./figure.js";
 import { makeLight } from "./light.js";
 import { makeCamera } from "./camera.js";
-import { makeLoader, frameNaps } from "./load.js";
+import { makeLoader, frameNaps, fetchVoice } from "./load.js";
 import { makeRun } from "./run.js";
 import { sound } from "./sound.js";
 import { hold } from "./hold.js";
@@ -39,7 +39,7 @@ let cur = null, paused = false, busy = false, fadeAt = 1, fadeTo = 1, fadeV = 1,
 
 function put(map) {
     const scene = new THREE.Scene(), chapter = map, script = chapter.script, light = makeLight(renderer, SHADOW.enabled), camera = makeCamera(), waits = new Set(); camera.size(innerWidth, innerHeight); light.into(scene); if (chapter.start) chapter.start(renderer, scene);
-    const loader = makeLoader({ renderer, scene, camera: camera.cam, chapter, sound }), folk = new Map(), things = new Map(); let near = null, dead = false, walking = false, offered = null, people = null, crowd = null, shot = null, shownIn = "";
+    const loader = makeLoader({ renderer, scene, camera: camera.cam, chapter, sound }), folk = new Map(), things = new Map(); let near = null, sceneV = null, dead = false, walking = false, offered = null, people = null, crowd = null, shot = null, shownIn = "";
     const person = spec => { const p = chapter.person ? chapter.person(spec, { THREE, models: people ? people.models : {}, G }) : grayPerson(spec); scene.add(p.obj); return p; };
     const G = {
         THREE, scene, chapter, light: (id, s) => { const d = (chapter.lights || {})[id]; if (!d) throw new Error(`no light "${id}"`); light.set(id, d, s); if (chapter.light) chapter.light(id, s); }, camera, folk, things, herLook: herLook(), home: {}, carry: [], set: S.set, facts: (S.facts[chapter.id] = S.facts[chapter.id] || {}), mark: null, glint: null, stir: null, seen: 0, used: false, solids: [], spots: {},
@@ -84,10 +84,11 @@ function put(map) {
         async setScene(id, s, stood) {
             G.walk(false); G.unoffer("use"); G.mark = null; talk.goal(""); if (fadeAt < 1) await G.fade(1, 0.6); sceneIs = id; if (!stood && s.set) for (const [k, v] of Object.entries(s.set)) G.facts[k] = Number(v); const t0 = performance.now(), had = loader.has(s.piece);
             if (chapter.pieces.people) people = await loader.want("people"); const P = await loader.want(s.piece); G.models = Object.assign({}, people ? people.models : {}, P.models); if (dead) throw GONE; const who = stood ? stood.who || "her" : s.as || "her"; if (herP === nobody || G.who !== who) { herP.dispose(); herP = G.her.p = person({ id: who, color: "#a07a6c", ...(who === "her" ? script.her : script.cast[who]) }); me(who); } T.waits.push([`${chapter.id}/${id}`, Math.round(performance.now() - t0), had]); loader.show([s.piece], ["people", s.next, ...(s.keep || [])].filter(Boolean)); if (shownIn !== s.piece) { shownIn = s.piece; } G.solids = P.solids; G.spots = P.spots; G.piece = P;
+            sound.voices(null); const turnV = sceneV = {}, voice = s.voice && S.set.sound && S.set.voices && GAME.sound ? fetchVoice(chapter.folder, s.voice === true ? id : s.voice, () => !dead && sceneV === turnV).then(v => v && sound.voices(...v)) : null;
             for (const k of [...(G.noises || [])]) G.noise(k, false); for (const k of stood ? stood.noises || [] : s.noises || []) G.noise(k, true); G.child = null; G.stick(false); G.gap(0); for (const k of [...folk.keys()]) G.leave(k); G.crowd(null); const keep = stood || {}; for (const [w, a] of Object.entries(stood ? keep.folk : s.people || {})) stood ? G.stand(w, a, a[3]) : Array.isArray(a) && typeof a[0] === "string" ? G.stand(w, a[0], a[1]) : G.stand(w, a);
             if (!stood) { const T1 = Object.fromEntries(Object.entries(s.things || {}).map(([k, a]) => [k, where(a)]).filter(e => e[1])); for (const [k, a] of Object.entries(T1)) if (!G.carry.includes(k)) { G.home[k] = a; lay(k, a); } for (const k of [...things.keys()]) if (!(k in T1) && !G.carry.includes(k)) bin(k); } else { G.home = { ...keep.home }; for (const [k, a] of Object.entries(keep.things || {})) a ? lay(k, a) : thing(k); G.carry = [...(keep.carry || [])]; }
             const h = stood ? [keep.her[0], keep.her[1], keep.her[2] / RAD, 0, keep.her[3]] : G.at(s.her); G.her.y = h[4] ?? 0; G.her.put(h[0], h[1], (h[2] || 0) * RAD); G.her.pose(null); G.her.p.look(null); hands(); camera.behind(G.her.face); G.light(stood ? keep.light : s.light, 0); G.bed(stood ? keep.bed : s.bed, 1.5); G.shot(stood ? keep.shot : s.cam && s.cam !== "free" ? s.cam : null, 0); if (stood ? keep.crowd : s.crowd) G.crowd(stood ? keep.crowd : s.crowd);
-            G.spinning(!!(stood ? keep.spin : s.spin)); if (stood && keep.child && folk.has(keep.child.hand)) G.handBack(keep.child); if (stood && keep.walking) G.walk(true); await loader.settle(); if (dead) throw GONE; spend(); if (first) await begin(chapter); else await firstTouch(chapter); if (dead) throw GONE; if (!s.dark) G.fade(0, 0.9).catch(() => { }); if (s.next) G.ahead(s.next); if (s.close) G.closeUp(s.close);
+            G.spinning(!!(stood ? keep.spin : s.spin)); if (stood && keep.child && folk.has(keep.child.hand)) G.handBack(keep.child); if (stood && keep.walking) G.walk(true); await loader.settle(); if (dead) throw GONE; await Promise.race([voice, new Promise(r => setTimeout(r, 2500))]); if (dead) throw GONE; spend(); if (first) await begin(chapter); else await firstTouch(chapter); if (dead) throw GONE; if (!s.dark) G.fade(0, 0.9).catch(() => { }); if (s.next) G.ahead(s.next); if (s.close) G.closeUp(s.close);
         },
     };
     let sceneIs = "", buzz = 0; if (!Array.isArray(G.facts.thread)) G.facts.thread = [];
@@ -165,7 +166,7 @@ function again(why) { T.again = why; write(); if (!TEST || /[?&]reload\b/.test(l
 function pause() {
     if (menu.open || leaving) return; paused = true; sound.hush(true); const SIZES = [1, 1.25, 1.5];
     menu.show("Pause", "", [{ t: "Go on", go: resume },
-        { t: () => `Text: ${["normal", "large", "very large"][Math.max(0, SIZES.indexOf(S.set.text))]}`, stay: true, go: () => { S.set.text = SIZES[(SIZES.indexOf(S.set.text) + 1) % 3]; write(); dress(); } }, { t: () => `Sound: ${S.set.sound ? "on" : "off"}`, stay: true, go: () => { S.set.sound = !S.set.sound; write(); sound.enable(S.set.sound); } },
+        { t: () => `Text: ${["normal", "large", "very large"][Math.max(0, SIZES.indexOf(S.set.text))]}`, stay: true, go: () => { S.set.text = SIZES[(SIZES.indexOf(S.set.text) + 1) % 3]; write(); dress(); } }, { t: () => `Sound: ${S.set.sound ? "on" : "off"}`, stay: true, go: () => { S.set.sound = !S.set.sound; write(); sound.enable(S.set.sound); } }, ...(sound.voiced || !S.set.voices ? [{ t: () => `Voices: ${S.set.voices ? "on" : "off"}`, stay: true, go: () => { S.set.voices = !S.set.voices; write(); sound.voicesOn(S.set.voices); } }] : []),
         { t: () => `Hiding: ${S.set.gentle ? "more time" : "normal"}`, stay: true, go: () => { S.set.gentle = !S.set.gentle; write(); } }, { t: () => `Her hands spin: ${S.set.spins ? "by themselves" : "with the button"}`, stay: true, go: () => { S.set.spins = !S.set.spins; write(); } }, { t: () => `The button: ${S.set.tap ? "tap" : "hold"}`, stay: true, go: () => { S.set.tap = !S.set.tap; hold.release(); write(); } }, ...(cur && cur.id !== START ? [{ t: "Start this chapter over", go: () => { const id = cur ? cur.id : START; resume(); go(id); } }] : []), { t: "Leave the story", go: leave }], resume);
 }
 function resume() { menu.hide(); paused = false; sound.hush(false); }
@@ -195,7 +196,7 @@ let still = 0, last = 0, bad = 0;
 function loop(now) { requestAnimationFrame(loop); const ms = now - last; last = now; if (ms <= 0) return; try { frame(Math.min(0.05, ms / 1000)); } catch (e) { if (!T.err) { T.err = e; console.error("[story] frame", e); trouble(e); } } if (!paused && fadeAt < 0.1 && !document.hidden) { bad = ms > 24 ? bad + 1 : Math.max(0, bad - 1); if (bad > 90 && ratio > 0.75) { bad = 0; ratio = Math.max(0.75, ratio - 0.25); size(); } } }
 
 export function open() {
-    dress(); sound.enable(S.set.sound && GAME.sound); bindTouch(); input.foot = false; const dev = () => body.classList.toggle("dev-touch", input.device === "touch"); dev(); input.onDeviceChange = dev; size(); renderer.setClearColor(0, 1);
+    dress(); sound.enable(S.set.sound && GAME.sound); sound.voicesOn(S.set.voices); bindTouch(); input.foot = false; const dev = () => body.classList.toggle("dev-touch", input.device === "touch"); dev(); input.onDeviceChange = dev; size(); renderer.setClearColor(0, 1);
     addEventListener("resize", () => { size(); still = 0; if (cur) cur.turned(); if (cur && cur.close) cur.close.turned(innerWidth / innerHeight); }); document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); }); for (const e of ["pointerdown", "touchend", "keydown", "click"]) addEventListener(e, () => sound.wake(), { capture: true, passive: true });
     $("pauseBtn").addEventListener("click", () => (menu.open ? menu.back() : pause())); let pressed = 0; const press = () => cur && !paused && cur.G.press();      // (a finger: the moment it's down, a browser may make no click of a tap beside a thumb on the stick)
     hand.addEventListener("pointerdown", e => { if (e.pointerType === "touch") { pressed = performance.now(); press(); } }); hand.addEventListener("click", () => { if (performance.now() - pressed > 700) press(); });

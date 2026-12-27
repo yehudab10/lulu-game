@@ -1,4 +1,5 @@
 // features/story/run.js — plays a chapter's script (plain data; the words are listed in check.js › VERBS) on the stage. Every wait is on the stage's own clock and dies with the map.
+import { lineId } from "./check.js";
 import { talk } from "./talk.js";
 import { sound } from "./sound.js";
 import { hold } from "./hold.js";
@@ -63,10 +64,10 @@ export function makeRun(G) {
     async function beat(b, i, id) {
         hold.release();        // (a tap that stood for "held" ends with what it was meant for)
         if (b.set && !b.choose) setAll(b.set);
-        if (b.say) { const [w, t] = b.say; G.speaks(w, true); G.turnTo(w); await talk.say(name(w), t); await G.read(); G.speaks(w, false); }
-        else if (b.think) { await talk.say("", b.think, true); await G.read(); }
+        if (b.say) { const [w, t] = b.say; G.speaks(w, true); G.turnTo(w); await talk.say(name(w), t, false, lineId(w, t)); await G.read(); G.speaks(w, false); }
+        else if (b.think) { await talk.say("", b.think, true, lineId("her", b.think)); await G.read(); }
         else if (b.note) { talk.note(b.note, b.secs || Math.max(3, b.note.length * 0.08)); await G.until(() => !talk.noteUp()); await G.sleep(0.4); }
-        else if (b.choose) { if (b.who) G.speaks(b.who, false); const n = await talk.ask(b.who ? name(b.who) : "", b.ask || "", b.choose.map(c => c.t)); await G.read(); const c = b.choose[n]; facts["chose_" + b.id] = c.id || n; setAll(c.set); if (c.then) { const r = await beats(c.then, id); if (r) return r; } if (c.to) return go(c.to); }
+        else if (b.choose) { if (b.who) G.speaks(b.who, false); const n = await talk.ask(b.who ? name(b.who) : "", b.ask || "", b.choose.map(c => c.t), b.ask && lineId(b.who || "her", b.ask)); await G.read(); const c = b.choose[n]; facts["chose_" + b.id] = c.id || n; setAll(c.set); if (c.then) { const r = await beats(c.then, id); if (r) return r; } if (c.to) return go(c.to); }
         else if (b.tell) { if (b.to) G.turnTo(b.to); G.speaks("her", true); const said = talk.tell(b.who === false ? "" : name("her"), b.tell, { again: b.again ? (b.to ? name(b.to) + ": " : "") + b.again : "", stay: b.stay || !!b.or }); if (b.or) { let push = 0; G.stick(true); const take = () => { if (talk.telling) talk.telling.took = true; }; await G.until(dt => { if (!talk.telling) return true; G.offer("or", b.or, take, "←→"); push = Math.hypot(input.moveX, input.moveY) > 0.6 && !hold.down ? push + dt : 0; if (push > 0.7) take(); return false; }); G.unoffer("or"); G.stick(false); }
             const n = await said; facts["took_" + b.id] = n < 0 ? 1 : 0; facts["told_" + b.id] = Math.max(0, n); await G.read(); G.speaks("her", false); if (b.then) { const L = b.then[Math.min(facts["told_" + b.id], b.then.length - 1)]; if (L) return beats(L, id); } }
         else if ("spin" in b) { b.spin === "no" ? await G.refuse(b.secs || 0) : G.spinning(b.spin); } else if (b.tremble) G.spin.tremble(b.tremble, b.secs || 6); else if (b.knots) { G.spin.knot(b.knots); await G.until(() => G.spin.felt >= b.knots && G.spin.twist <= 0); G.spin.knot(0); }
