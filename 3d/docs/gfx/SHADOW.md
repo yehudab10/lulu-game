@@ -46,8 +46,12 @@ Memory: about the same. The pass always had a depth picture beside its colors; n
 - The moon has shadows of its own and isn't touched. Story Mode has its own page and its own shadows, and isn't touched.
 - If three.js is ever updated and its text is another one, nothing is changed and today's way stays.
 
+## Tests run
+Green: shadowread, shadowread2, gfx, gfxstep, contextback, contextback2, instcull, shadowpeople, smooth, roomperf, perf, core, platform, looktest, roomlight, nightlight, storydoor, spacelift, spacewalk, luluperf (alone; it failed once on a crowded machine: it compares times). `spacecrook` was stopped halfway, 69 checks green. Also started once from a pack made on the side: the pack uses the new shadow. **Not run:** the full suite. `app.js` is touched, so one full run or the nightly one should follow.
+
 ## Not known
-What it saves on a real phone. `lab/phone.html` › **Street shadow** answers it in a minute: today's way, the new way, and no shadow at all, one table.
+- One thing seen that isn't the shadow's: in two runs, rain and snow at noon in Midwood came out nearly black, with today's shadow as with the new one. Six later tries were normal, the light's numbers too. Cause not found.
+- What it saves on a real phone. `lab/phone.html` › **Street shadow** answers it in a minute: today's way, the new way, and no shadow at all, one table.
 
 # 📱 The page for a phone: `lab/phone.html`
 Address: `/3d/docs/gfx/lab/phone.html`. Three buttons: **Story, light phone · Story, good phone · Street shadow**. About a minute each, then a photo of the table.
