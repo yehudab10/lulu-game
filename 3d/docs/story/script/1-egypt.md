@@ -188,7 +188,7 @@ She goes in.
 
 ### The last bit of the way
 
-It's fifteen steps to the next door. **You do:** Hadas's hand (hold). Hers is full of stalks and scratches.
+The next door is eight steps away, so Hadas wants to go the long way, around the end of the row. **You do:** Hadas's hand (hold). Hers is full of stalks and scratches.
 
 > 🔊 **HADAS:** Why does Tomorrow live with us?
 
@@ -301,7 +301,7 @@ Moshe has had it passed on from house to house: go to your neighbors and ask for
 
 Atara has a bowl of lentils in her hands. She's made too many, by accident. It's so full that it bulges at the top.
 
-**You do:** carry it. Fifteen steps. She holds the bowl level: hold when it wants to slop, let go when it's calm. It's the same movement as with the straw, only quieter. In front of the door Nakht is sitting, whistling.
+**You do:** carry it. It's only eight steps from door to door, and they're long ones. She holds the bowl level: hold when it wants to slop, let go when it's calm. It's the same movement as with the straw, only quieter. In front of the door Nakht is sitting, whistling.
 
 > **NAKHT:** You have to wet it first. *(gives Hadas the straw)* No. Wetter.
 > **HADAS:** *(blows; there's only air)* It's broken.
@@ -597,7 +597,7 @@ She doesn't say the thing about the basket. In the silence one can hear her not 
 
 ### If she lifts the bar
 
-**You do:** hold; it's heavy, and it's the first time. The door opens as wide as a boy. He slips in, sideways. For a moment one sees Meryt in the moonlight, whole: she has put her good dress on.
+**You do:** hold; it's heavy, and it's the first time. The door opens as wide as a boy. He slips in, sideways. For a moment one sees Meryt, dark, with a bright edge, because the moon's behind her. One can't see her face. She has put her good dress on.
 
 > **ATARA:** And you?
 > 🔊 **MERYT:** I've got two more at home.
