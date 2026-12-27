@@ -80,6 +80,11 @@ module.exports = {
     await g(`(() => { const s = ctx.town.exitOf("midwood", 0) - 300, p = ctx.world.highway.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.pins.ping("midwood:bank"); return true; })()`); await t.frames(90);
     t.check("a ping in a town: the line takes her ramp, not the highway past it", await g(`(() => { const R = ${D}.RT, e = R.pts[R.n - 1], n = ctx.world.highway.nearest(e.x, e.z, ctx.car.s + 400, {}); return R.n > 5 && n.d > 30; })()`), await g(`${D}.RT.n`)); await t.shot("ramp");
 
+    // ── a slow phone: every frame is a long one (120 ms), and it gets its map like everybody (2026-12-27: it waited for a quick frame that never came) ──
+    await g(`(() => { const M = ${D}.M; M.slow = 120; M.usual = 120; M.job = null; M.front.ok = false; M.ms.tiles = M.ms.draws = 0; return true; })()`); let n = 0; while (n < 60 && !(await g(`${D}.M.front.ok`))) { await t.frames(5); n += 5; } await t.frames(30);
+    const sl = await g(`({ n: ${D}.M.ms.tiles, d: ${D}.M.ms.draws, shown: ${D}.view().shown })`); await g(`(${D}.M.slow = 0, ${D}.M.usual = 16, true)`);
+    t.check("a slow phone (8 frames a second) has its map within a few seconds", n <= 45 && sl.n >= 1 && sl.d >= 2 && sl.shown, n + " frames " + JSON.stringify(sl));
+
     // ── cheap ──
     await g(`(Object.assign(${D}.M.ms, { sum: 0, frames: 0, worst: 0, slice: 0, tick: 0 }), ctx.car.vx = Math.sin(ctx.car.h) * 25, ctx.car.vz = Math.cos(ctx.car.h) * 25, true)`); await t.L(`__btn(7, 1)`); await t.frames(300); await t.L(`__btn(7, 0)`);
     const c = await g(`${D}.view().ms`); t.check("its share of a frame while she drives: well under a millisecond", c.frames > 100 && c.sum / c.frames < 1, JSON.stringify({ mean: +(c.sum / c.frames).toFixed(3), slice: c.slice, worst: c.worst, tick: c.tick, tiles: c.tiles }));

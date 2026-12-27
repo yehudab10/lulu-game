@@ -33,7 +33,7 @@ import { gather, draw, seen, forgetPlaces } from "./dots.js";
 
 const S = store("minimap", { on: null, big: false, north: false });          // (on: null = she never said: yes, but not over a Clean HUD)
 const M = { el: null, face: null, fold: null, dots: null, dg: null, tiles: [], front: null, job: null, D: 0, U: 1, T: 0, liveT: 0, spotT: 9, shown: false, folded: null, x: -1, y: -1, H: null, z: 0, kt: 0, fx: 0, fy: 0, dotT: 9, turn: 0, night: false, pos: { x: 0, z: 0 },
-    last: { x: 1e9, z: 1e9, H: 9, z0: 0 }, view: { used: [] }, ms: { slice: 0, worst: 0, tick: 0, tiles: 0, draws: 0, frames: 0, sum: 0 }, moved: 0 };
+    last: { x: 1e9, z: 1e9, H: 9, z0: 0 }, view: { used: [] }, ms: { slice: 0, worst: 0, tick: 0, tiles: 0, draws: 0, frames: 0, sum: 0 }, moved: 0, usual: 16 };
 
 css("minimap", `
 #minimap { position: absolute; left: 0; top: 0; width: var(--mm, 100px); height: var(--mm, 100px); z-index: 2; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility 0s linear .22s; }
@@ -151,7 +151,9 @@ function tick(dt) {
     if (ctx.paused) return;
     M.liveT += dt;
     // (one of its jobs a frame, and none in a frame that's late already: look for its place · a slice of the ground · the dots)
-    let free = !M.busy && (dt < 0.045 || ctx.TEST || ++M.waited > 4); M.busy = false; if (free) M.waited = 0;
+    // (late = late for THIS device: one that always runs at 15 frames a second has no late frames, it has long ones, and gets its map all the same; M.slow: a test plays such a device)
+    const now = performance.now(), took = M.slow || Math.min(400, now - (M.lastT || now)); M.lastT = now; M.usual += (took - M.usual) * (took < M.usual ? 0.2 : 0.06);
+    let free = !M.busy && (took < Math.max(45, M.usual * 1.4) || (ctx.TEST && !M.slow) || ++M.waited > 4); M.busy = false; if (free) M.waited = 0;
     M.spotT += dt;
     if (!M.at) return;
     if (M.at.fold) { show(true); return; }
@@ -171,7 +173,7 @@ function tick(dt) {
     const fy = M.D * (S.north ? 0.5 : foot ? 0.56 : 0.64); M.fy = M.fy == null || far ? fy : M.fy + (fy - M.fy) * (1 - Math.exp(-dt * 4)); M.fx = M.D / 2;
     const nt = ctx.atmos ? ctx.atmos.night || 0 : 0; M.night = M.night ? nt > 0.42 : nt > 0.58;
     if (!M.job && want(aim)) start(aim, foot ? 0 : ctx.car.vx || 0, foot ? 0 : ctx.car.vz || 0);
-    if (M.job && free) { free = false; const t1 = performance.now(); work(WORK.ms); part("ground", t1); }
+    if (M.job && free) { free = false; const t1 = performance.now(); work(Math.min(WORK.most, Math.max(WORK.ms, M.usual * WORK.share))); part("ground", t1); }
     const f = M.front, L = M.last; if (!f || !f.ok) { show(false); return; }
     show(true); if (M.nightOn !== M.night) { M.nightOn = M.night; M.el.classList.toggle("night", M.night); }
     if (Math.abs(M.pos.x - L.x) * M.z > 0.12 || Math.abs(M.pos.z - L.z) * M.z > 0.12 || Math.abs(M.H - L.H) > 0.002 || Math.abs(M.z - L.z0) > 0.0008 || L.fy !== M.fy) {
