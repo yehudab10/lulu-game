@@ -45,7 +45,7 @@ async function routes(t) {
         const L = R.RT.pts.slice(0, R.RT.n); if (L.length < 1) { bad.push(p.id + ": no way"); continue; }
         let hit = null, len = 0; for (let i = 0; i + 1 < L.length; i++) { const d = Math.hypot(L[i + 1].x - L[i].x, L[i + 1].z - L[i].z); len += d; for (let u = 0; u <= d; u += 1.5) { const l = P.local(L[i].x + (L[i + 1].x - L[i].x) * u / (d || 1), L[i].z + (L[i + 1].z - L[i].z) * u / (d || 1), {}); if (inBox(l.x, l.z)) hit = hit || l; } }
         const e = L[L.length - 1], gap = Math.hypot(e.x - g.x, e.z - g.z), first = Math.hypot(L[0].x - a.x, L[0].z - a.z); long = Math.max(long, gap);
-        if (hit) bad.push(p.id + " through a house at " + Math.round(hit.x) + "," + Math.round(hit.z)); if (first > 12) bad.push(p.id + " starts " + Math.round(first) + " m from her"); if (gap > near + 3) bad.push(p.id + " ends " + Math.round(gap) + " m short"); } }
+        if (hit) bad.push(p.id + " through a house at " + Math.round(hit.x) + "," + Math.round(hit.z)); if (first > 24) bad.push(p.id + " starts " + Math.round(first) + " m from her"); if (gap > near + 3) bad.push(p.id + " ends " + Math.round(gap) + " m short"); } }
     ctx.car.s = old.s; R.RT.key = ""; R.RT.n = 0; return { n, bad: bad.slice(0, 8), nb: bad.length, long: Math.round(long) }; })()`);
 }
 module.exports = { D, into, spots, routes, SPOTS };

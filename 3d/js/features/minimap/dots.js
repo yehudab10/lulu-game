@@ -60,11 +60,13 @@ function goal(me) {
 function lightAt(o) { let k = ""; eachBeacon((q, x, z) => { if (Math.hypot(x - o.x, z - o.z) < 3) k = q; }); return k; }
 /** The slow half: what is there (called with the seconds since the last time). */
 export function gather(dt, me, reach, own = null) {
-    if ((N.t += dt) > 1 || N.town !== inTown()) { if (N.town !== inTown()) { N.town = inTown(); N.at.clear(); } N.t = 0; places(me, reach); warm(N.places.map(p => p.icon)); }
+    let news = false;
+    if ((N.t += dt) > 1 || N.town !== inTown()) { if (N.town !== inTown()) { N.town = inTown(); N.at.clear(); } N.t = 0; news = true; places(me, reach); warm(N.places.map(p => p.icon)); }
     N.goal = own || goal(me); N.car = car();
     if ((N.fT += dt) > 0.25) { N.fT = 0; N.friends = ctx.party && ctx.party.active ? locateAll() : N.friends.length ? [] : N.friends; }
     // (the police only while they're after her: as close as she could hear a siren. Who isn't chasing her isn't shown; the best phones know more, on their own Map)
     const L = ctx.law; if ((N.cT += dt) > 0.15) { N.cT = 0; N.cops = L && L.chasing && L.near ? L.near(me.x, me.z, Math.min(reach * 1.25, 190)).filter(u => u.chase) : N.cops.length ? [] : N.cops; }
+    return news;
 }
 
 /** V = { g, D (side, CSS px), U (canvas px per CSS px), fx, fy (where she is on it), z (CSS px per metre), H (what's up), x, z0 (her) , face, foot, t, pal } */
@@ -81,8 +83,8 @@ export function draw(V) {
     }
     /** On the map where it is, or at the rim in its direction → 1 on it, 2 at the rim, 0 not at all. */
     const place = (x, zz, r, rim) => {
-        put(x, zz, _p); const dx = _p.x - R, dy = _p.y - R, q = Math.hypot(dx, dy), m = R - r - 3;
-        if (q <= m) return 1; if (!rim) return q < R + r ? 1 : 0;
+        put(x, zz, _p); const dx = _p.x - R, dy = _p.y - R, q = Math.hypot(dx, dy); let m = R - r - 3;
+        if (q <= m) return 1; m -= r * 0.75; if (!rim) return q < R + r ? 1 : 0;
         // from her, along the way it lies, to the rim
         const ax = _p.x - fx, ay = _p.y - fy, bx = fx - R, by = fy - R, a = ax * ax + ay * ay, b = 2 * (ax * bx + ay * by), c = bx * bx + by * by - m * m, u = (-b + Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a || 1);
         _p.x = fx + ax * u; _p.y = fy + ay * u; n.edge++; return 2;
@@ -90,26 +92,28 @@ export function draw(V) {
     const used = V.used; used.length = 0; const free = (x, y, r) => { for (let i = 0; i < used.length; i += 3) if (Math.hypot(used[i] - x, used[i + 1] - y) < used[i + 2] + r) return false; return true; }, take = (x, y, r) => used.push(x, y, r);
     const G = N.goal;
     // what matters most takes its room first, and is drawn last
+    /** At the rim: a small horn behind the sign, pointing out to where it is. */
+    const horn = (x, y, r, hex) => { const a = Math.atan2(y - fy, x - fx), c = Math.cos(a), q = Math.sin(a), t = r * 1.75, w = r * 0.8; g.beginPath(); g.moveTo((x + c * t) * U, (y + q * t) * U); g.lineTo((x + c * r * 0.5 - q * w) * U, (y + q * r * 0.5 + c * w) * U); g.lineTo((x + c * r * 0.5 + q * w) * U, (y + q * r * 0.5 - c * w) * U); g.closePath(); g.fillStyle = hex; g.fill(); g.lineWidth = 1.2 * U; g.strokeStyle = "#fff"; g.stroke(); };
     let gm = 0, gx = 0, gy = 0; if (G) { gm = place(G.px != null ? G.px : G.x, G.pz != null ? G.pz : G.z, pr + 2, true); gx = _p.x; gy = _p.y; take(gx, gy, pr + 3); }
     let cm = 0, cx = 0, cy = 0; if (N.car && Math.hypot(N.car.x - V.x, N.car.z - V.z0) > 4) { cm = place(N.car.x, N.car.z, pr, true); cx = _p.x; cy = _p.y; if (cm === 1 || free(cx, cy, pr)) take(cx, cy, pr); else cm = 0; }
     take(fx, fy, 8 * F);
-    for (const q of N.places) { if (place(q.x, q.z, pr, false) !== 1 || !free(_p.x, _p.y, pr - 1)) continue; take(_p.x, _p.y, pr); disc(g, U, _p.x * U, _p.y * U, q.icon, pr * U, q.home ? PINK : null); n.places++; }
+    let left = D < 130 ? 3 : 9; for (const q of N.places) { if (!left) break; if (place(q.x, q.z, pr, false) !== 1 || !free(_p.x, _p.y, pr - 1)) continue; take(_p.x, _p.y, pr); disc(g, U, _p.x * U, _p.y * U, q.icon, pr * U, q.home ? PINK : null); n.places++; left--; }          // (a phone's map: her home and the nearest, the rest is on the big one)
     for (const u of N.cops) {
-        if (!place(u.x, u.z, 7 * F, true)) continue; n.cops++;
+        const m = place(u.x, u.z, 7 * F, true); if (!m) continue; n.cops++; if (m === 2) horn(_p.x, _p.y, 6 * F, "#2A6BFF");
         const on = Math.floor(V.t * 4 + n.cops) % 2, x = _p.x * U, y = _p.y * U; g.beginPath(); g.arc(x, y, 9 * F * U, 0, 6.2832); g.fillStyle = on ? "rgba(255,40,70,.35)" : "rgba(40,110,255,.35)"; g.fill();
         g.beginPath(); g.arc(x, y, 5 * F * U, 0, 6.2832); g.fillStyle = on ? "#FF2846" : "#2A6BFF"; g.fill(); g.lineWidth = 1.6 * U; g.strokeStyle = "#fff"; g.stroke();
     }
-    if (cm) { disc(g, U, cx * U, cy * U, "car", pr * U, PINK); n.car = cm; }
+    if (cm) { if (cm === 2) horn(cx, cy, pr * 0.85, PINK); disc(g, U, cx * U, cy * U, "car", (cm === 2 ? 0.85 : 1) * pr * U, PINK); n.car = cm; }
     let named = 0;
     for (const f of N.friends) {
-        const m = place(f.x, f.z, 6 * F, true); if (!m) continue; n.friends++; const x = _p.x * U, y = _p.y * U;
+        const m = place(f.x, f.z, 6 * F, true); if (!m) continue; n.friends++; if (m === 2) horn(_p.x, _p.y, 6 * F, f.hex); const x = _p.x * U, y = _p.y * U;
         g.beginPath(); g.arc(x, y, 5.5 * F * U, 0, 6.2832); g.fillStyle = f.hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke();
         if (m === 1 && named++ < 4) { const s = String(f.name).slice(0, 10); g.font = `700 ${9.5 * F * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3 * U; g.strokeStyle = "rgba(255,255,255,.94)"; g.strokeText(s, x, y - 12 * F * U); g.fillStyle = INK; g.fillText(s, x, y - 12 * F * U); }
     }
     eachBeacon((k, x, zz, hex) => { if (k === "pin" || (G && G.key === k)) return; if (place(x, zz, 5, false) !== 1) return; n.lights++; g.beginPath(); g.arc(_p.x * U, _p.y * U, 5 * F * U, 0, 6.2832); g.fillStyle = hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke(); });
     if (gm) {
         n.lights++; const x = gx * U, y = gy * U, puls = 1 + 0.12 * Math.sin(V.t * 5); g.beginPath(); g.arc(x, y, (pr + 4.5) * puls * U, 0, 6.2832); g.globalAlpha = 0.32; g.fillStyle = G.hex; g.fill(); g.globalAlpha = 1;
-        if (G.icon) disc(g, U, x, y, G.icon, (pr + 1.5) * U, G.hex); else { g.beginPath(); g.arc(x, y, pr * 0.8 * U, 0, 6.2832); g.fillStyle = G.hex; g.fill(); g.lineWidth = 2.4 * U; g.strokeStyle = "#fff"; g.stroke(); }
+        if (gm === 2) horn(gx, gy, pr + 1.5, G.hex); if (G.icon) disc(g, U, x, y, G.icon, (pr + 1.5) * U, G.hex); else { g.beginPath(); g.arc(x, y, pr * 0.8 * U, 0, 6.2832); g.fillStyle = G.hex; g.fill(); g.lineWidth = 2.4 * U; g.strokeStyle = "#fff"; g.stroke(); }
     }
     // north, a small mark on the rim
     { const a = V.north + H, x = R + Math.sin(a) * (R - 9 * F), y = R - Math.cos(a) * (R - 9 * F); if (free(x, y, 5 * F)) { g.beginPath(); g.arc(x * U, y * U, 6.4 * F * U, 0, 6.2832); g.fillStyle = "rgba(43,27,46,.78)"; g.fill(); g.font = `700 ${8 * F * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText("N", x * U, (y + 0.4) * U); } }

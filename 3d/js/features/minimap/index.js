@@ -138,7 +138,7 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _v = ctx.THREE ? new ctx
 function show(v) { if (v !== M.shown) { M.shown = v; M.el.classList.toggle("on", v); if (!v) { M.job = null; M.spotT = 9; } } }
 function tick(dt) {
     if (!M.el) return;
-    const P = input.pressed; if (P && P.minimap && !ctx.paused && moment()) { toggle(); rumble && rumble(0.15, 0.1, 60); P.minimap = false; }
+    const P = input.pressed; if (P && P.minimap && !ctx.paused && moment() && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) { toggle(); rumble && rumble(0.15, 0.1, 60); P.minimap = false; }
     if (!moment()) { M.liveT = 0; if (M.shown) show(false); return; }
     if (ctx.paused) return;
     M.liveT += dt; const open = isOn();
@@ -154,11 +154,13 @@ function tick(dt) {
     const t0 = performance.now(), sail = SL.on && SL.K ? SL.K : null, foot = !sail && !!(ctx.foot && ctx.foot.active), p = sail ? fromConey(sail.x, sail.z) : foot && ctx.foot.pos ? ctx.foot.pos : ctx.car.pos, town = !!(ctx.town && ctx.town.active);
     M.pos.x = p.x; M.pos.z = p.z;
     const v = foot || sail ? 0 : Math.abs(ctx.car.speed || 0), air = sail || !!ctx.car.aloft || document.body.classList.contains("ch-fly"), face = sail ? Math.PI / 2 - sail.a : foot && ctx.foot.facing != null ? ctx.foot.facing : ctx.car.h;
-    // what's up: at the wheel where the car points, on foot where the lens looks (she turns on the spot; the picture doesn't)
-    let up = 0; const north = town && ctx.town.plan ? ctx.town.plan.ROT || 0 : 0;
-    if (S.north) up = north; else if (foot && ctx.camera) { ctx.camera.getWorldDirection(_v); up = Math.abs(_v.x) + Math.abs(_v.z) > 0.05 ? Math.atan2(_v.x, _v.z) : M.H || 0; } else up = face;
+    // what's up: where the lens looks, so ahead on the screen is up on the map; her arrow says which way she faces
+    let up = M.H || 0; const north = town && ctx.town.plan ? ctx.town.plan.ROT || 0 : 0;
+    if (S.north) up = north;
+    else if (ctx.camera && !(input.lookBack && !foot)) { ctx.camera.getWorldDirection(_v); if (Math.abs(_v.x) + Math.abs(_v.z) > 0.2) up = Math.atan2(_v.x, _v.z); }          // (a look over her shoulder, a lens straight down: it stays as it was)
     const far = M.H == null || Math.hypot(M.pos.x - (M.px || 0), M.pos.z - (M.pz || 0)) > 60; M.px = M.pos.x; M.pz = M.pos.z;
-    const dH = far ? 0 : wrap(up - M.H); M.H = far ? up : M.H + dH * (1 - Math.exp(-dt * 9)); M.turn = Math.abs(dH) * 9;
+    let dH = far ? 0 : wrap(up - M.H); if (Math.abs(dH) < 0.012) dH = 0;          // (a shake isn't a turn)
+    M.H = far ? up : M.H + dH * (1 - Math.exp(-dt * 7)); M.turn = Math.abs(dH) * 7;
     const K = air ? REACH.air : foot ? REACH.foot : town ? REACH.town : REACH.road, reach = Math.min(K.max, K.r + K.v * v) * (M.D < 130 ? 0.86 : 1), aim = M.D / 2 / reach;
     M.z = far || !M.z ? aim : M.z + (aim - M.z) * (1 - Math.exp(-dt * 1.8));
     const fy = M.D * (S.north ? 0.5 : foot ? 0.56 : 0.64); M.fy = M.fy == null || far ? fy : M.fy + (fy - M.fy) * (1 - Math.exp(-dt * 4)); M.fx = M.D / 2;
@@ -172,8 +174,10 @@ function tick(dt) {
         const q = f.S / 2; f.c.style.transform = `translate(${M.fx.toFixed(2)}px,${M.fy.toFixed(2)}px) rotate(${M.H.toFixed(4)}rad) scale(${(M.z / f.k).toFixed(4)}) translate(${(-q + (M.pos.x - f.cx) * f.k).toFixed(2)}px,${(-q + (M.pos.z - f.cz) * f.k).toFixed(2)}px)`;
     }
     if ((M.dotT += dt) >= 1 / (M.turn > 0.5 ? WORK.turnHz : WORK.hz) - 0.004) {
-        const since = Math.min(2, M.dotT); M.dotT = 0; gather(since, M.pos, reach, sail ? gate(sail) : null); follow(sail || air ? null : seen.goal, M.pos.x, M.pos.z, face, !foot, 420, since);
-        const V = M.view; V.g = M.dg; V.D = M.D; V.U = M.U; V.fx = M.fx; V.fy = M.fy; V.z = M.z; V.H = M.H; V.x = M.pos.x; V.z0 = M.pos.z; V.face = face; V.north = -north; V.t = ctx.time; draw(V); M.ms.draws++;
+        const since = Math.min(2, M.dotT); M.dotT = 0; const news = gather(since, M.pos, reach, sail ? gate(sail) : null); follow(sail || air ? null : seen.goal, M.pos.x, M.pos.z, face, !foot, 420, since);
+        const V = M.view; V.g = M.dg; V.D = M.D; V.U = M.U; V.fx = M.fx; V.fy = M.fy; V.z = M.z; V.H = M.H; V.x = M.pos.x; V.z0 = M.pos.z; V.face = face; V.north = -north; V.t = ctx.time;
+        // (nothing moved, nothing blinks, nothing new: the last picture stands)
+        if (news || M.drawnMove !== M.ms.moves || M.drawnFace !== face || seen.goal || seen.cops.length || seen.friends.length) { M.drawnMove = M.ms.moves; M.drawnFace = face; draw(V); M.ms.draws++; }
     }
     const ms = performance.now() - t0; M.ms.tick = Math.max(M.ms.tick, ms); M.ms.sum += ms; M.ms.frames++;
 }

@@ -3,7 +3,7 @@
 // On the highway: along her side of the road, and down the ramp of the exit she has to take. The line never leaves a street, so it never crosses a
 // building; the last few steps to a door are the pin's. Worked out only when the goal moves, she leaves the line, or now and then.
 import { ctx } from "../../core/ctx.js";
-import { PL, toLocal, toWorld, streetPoint, streetCoords, nodesAround, nodeAlong, pathNodes, streetOfS } from "../town/plan.js";
+import { PL, toLocal, toWorld, streetPoint, streetCoords, nodesAround, nodeAlong, pathNodes, streetOfS, sharedStreet } from "../town/plan.js";
 import { X, exitLineD, TAPER0 } from "../town/exit.js";
 
 export const RT = { pts: [], n: 0, len: 0, key: "", t: 0, runs: 0, ms: 0, i: 0 };       // (pts: reused { x, z }, world)
@@ -28,33 +28,57 @@ function join(q) {
     for (const a of [st.a0, st.a1]) { const p = streetPoint(st, a, 0, {}); let o = null, od = 1e18; for (const s of PL.STREETS) { streetCoords(s, p.x, p.z, _c); const al = Math.max(s.a0, Math.min(s.a1, _c.along)), e = Math.hypot(_c.along - al, _c.d); if (e < od) { od = e; o = { st: s, along: al, x: p.x, z: p.z }; } } if (od < bd) { bd = od; r = o; } }
     return r;
 }
-const A = {}, B = {};
+const A = {}, B = {}, HOP = [];
+const hop = (x, z, st) => { const l = HOP[HOP.length - 1]; if (l && Math.hypot(l.x - x, l.z - z) < 0.6) return; HOP.push({ x, z, st }); };          // (st: the street that leads here)
+/** Is (x, z) (local) inside a house? */
+function indoors(x, z) {
+    const T = ctx.town.built; if (!T || !T.walls) return false;
+    for (const b of T.walls.all) { const W = b.W, dx = x - b.x, dz = z - b.z; if (Math.abs(dx) > 60 || Math.abs(dz) > 60 || (W.x1 - W.x0) * b.k < 3.5 || (W.z1 - W.z0) * b.k < 3.5) continue; const mx = (dx * b.c - dz * b.s) / b.k, mz = (dx * b.s + dz * b.c) / b.k; if (mx > W.x0 + 0.2 && mx < W.x1 - 0.2 && mz > W.z0 + 0.2 && mz < W.z1 - 0.2) return true; }
+    return false;
+}
 function inTown(fx, fz, tx, tz, wheel, h) {
+    HOP.length = 0;
     toLocal(fx, fz, _l); const lx = _l.x, lz = _l.z; streetAt(lx, lz, A);
     // (at the wheel the street she's ON, not one she happens to cross)
     const on = wheel ? streetOfS(ctx.car.s) : null; if (on) { streetCoords(on, lx, lz, _c); if (Math.abs(_c.d) < on.walk + 1) { A.st = on; A.along = Math.max(on.a0, Math.min(on.a1, _c.along)); A.d = Math.abs(_c.d); } }
-    toLocal(tx, tz, _l); streetAt(_l.x, _l.z, B);
-    const ja = join(A), jb = join(B);
-    streetPoint(A.st, A.along, 0, _p); putL(_p.x, _p.z);
-    let a = A, b = B; if (ja && B.st !== A.st) { putL(ja.x, ja.z); a = ja; }
-    if (jb && B.st !== A.st) b = jb;
+    toLocal(tx, tz, _l); const gx = _l.x, gz = _l.z; streetAt(gx, gz, B);
+    const same = A.st === B.st, ja = same ? null : join(A), jb = same ? null : join(B), a = ja || A, b = jb || B;
+    streetPoint(A.st, A.along, 0, _p); hop(_p.x, _p.z, A.st); if (ja) hop(ja.x, ja.z, A.st);
     if (a.st !== b.st) {
         let best = null; const dirH = a === A && wheel ? h - PL.ROT : null;
         for (const legal of wheel ? [true, false] : [false]) {
             for (const n0 of nodesAround(a.st, a.along)) for (const n1 of nodesAround(b.st, b.along)) {
                 const way = n0 === n1 ? [n0] : pathNodes(n0, n1, legal); if (!way) continue;
-                const d0 = nodeAlong(a.st, n0) - a.along; let len = Math.abs(d0) + Math.abs(nodeAlong(b.st, n1) - b.along);
+                const d0 = nodeAlong(a.st, n0) - a.along, d1 = b.along - nodeAlong(b.st, n1); let len = Math.abs(d0) + Math.abs(d1);
+                // (the first and the last stretch go the legal way too)
+                if (legal && ((a.st.oneway && Math.abs(d0) > 9 && Math.sign(d0) !== a.st.oneway) || (b.st.oneway && Math.abs(d1) > 9 && Math.sign(d1) !== b.st.oneway))) continue;
                 for (let i = 1; i < way.length; i++) len += Math.hypot(way[i].x - way[i - 1].x, way[i].z - way[i - 1].z);
                 if (dirH != null && Math.abs(d0) > 4 && Math.cos(dirH - a.st.h) * d0 < 0) len += 45;            // (turning round costs her something)
                 if (!best || len < best.len) best = { way, len };
             }
             if (best) break;
         }
-        if (best) for (const n of best.way) putL(n.x, n.z);
-        else return void (RT.n = 0);
+        if (!best) return;
+        for (let i = 0; i < best.way.length; i++) hop(best.way[i].x, best.way[i].z, i ? sharedStreet(best.way[i - 1], best.way[i]) : a.st);
     }
-    if (jb && B.st !== A.st) putL(jb.x, jb.z);
-    streetPoint(B.st, B.along, 0, _p); putL(_p.x, _p.z);
+    if (jb) hop(jb.x, jb.z, b.st);
+    streetPoint(B.st, B.along, 0, _p); hop(_p.x, _p.z, B.st);
+    if (wheel) for (const q of HOP) putL(q.x, q.z); else sidewalks(gx, gz);
+    // to the door: straight over the sidewalk, where no house is in between
+    const e = HOP[HOP.length - 1], last = wheel ? e : _e, d = Math.hypot(gx - last.x, gz - last.z);
+    if (d > 1.5 && d < 40) { let clear = true; for (let u = 0; u < d - 1 && clear; u += 1) clear = !indoors(last.x + (gx - last.x) * u / d, last.z + (gz - last.z) * u / d); if (clear) putL(gx, gz); }
+}
+/** On foot: the same corners, along the sidewalk on the side she turns to next (the last street: the door's side), so she crosses only where she must. */
+const _e = { x: 0, z: 0 };
+function sidewalks(gx, gz) {
+    const n = HOP.length; if (n < 2) { const q = HOP[0]; const st = q.st, s = Math.sign((gx - q.x) * st.rx + (gz - q.z) * st.rz) || 1, o = st.outer + 1.5; _e.x = q.x + st.rx * s * o; _e.z = q.z + st.rz * s * o; putL(_e.x, _e.z); return; }
+    const S = []; for (let i = 1; i < n; i++) { const p = HOP[i - 1], q = HOP[i], L = Math.hypot(q.x - p.x, q.z - p.z), ux = (q.x - p.x) / L, uz = (q.z - p.z) / L, w = i + 1 < n ? HOP[i + 1] : { x: gx, z: gz };
+        const s = Math.sign((w.x - q.x) * -uz + (w.z - q.z) * ux) || 1, o = (q.st.outer + 1.5) * s; S.push({ ux, uz, ox: -uz * o, oz: ux * o }); }
+    putL(HOP[0].x + S[0].ox, HOP[0].z + S[0].oz);
+    for (let i = 1; i < n - 1; i++) { const a = S[i - 1], b = S[i], q = HOP[i], den = a.ux * b.uz - a.uz * b.ux;
+        if (Math.abs(den) < 0.05) { putL(q.x + a.ox, q.z + a.oz); putL(q.x + b.ox, q.z + b.oz); continue; }
+        const dx = b.ox - a.ox, dz = b.oz - a.oz, t = (dx * b.uz - dz * b.ux) / den; if (Math.abs(t) > 40) putL(q.x, q.z); else putL(q.x + a.ox + a.ux * t, q.z + a.oz + a.uz * t); }
+    const z = S[S.length - 1]; _e.x = HOP[n - 1].x + z.ox; _e.z = HOP[n - 1].z + z.oz; putL(_e.x, _e.z);
 }
 function onRoad(t, half) {
     const road = ctx.world.highway, s = ctx.car.s, tx = t.px != null ? t.px : t.x, tz = t.pz != null ? t.pz : t.z; if (!road) return;
