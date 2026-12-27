@@ -20,16 +20,28 @@ Whoever stands on the moon stands on the same one. If somebody else is up there 
 | `shared-shade.js` | the shadows of all that, laid on the ground once |
 
 Relay: `server/moon.mjs`, its tests `server/test-moon.mjs`, rows in `world.mjs`, `mp-worker.js`, `local-relay.js`. Outside those: one row at the end of `myPose()` in `features/multiplayer/index.js`, one import in `moon/all.js`.
-Tools: `scripts/space/moon-shared.js` (pictures with made-up people), `scripts/lib/moonpage.js` (a test page onto the ground without the flight). Tests: `moonshared`, `moontwo`.
+Tools: `scripts/space/moon-shared.js` (pictures with made-up people), `scripts/lib/moonpage.js` (a test page onto the ground without the flight). Tests: `moonshared`, `moontwo`, `moonblock`.
 
 ## The wire
 
 No new message and none more: the same update five times a second, with `w = ["moon", x, z, yaw]` and `f = [what she does, 0, height in 8 cm, landing place 0–15 + 16 × the cloth she spread]`. That makes the relay put her into the room `WTMOON` (40 people + 40 listeners, then a second room: people in different rooms don't see each other, and a listener hears only the first).
 
 - **Old copies of the game**: her place on the road goes out as `null` while she is up there, so neither the 2D game nor an older 3D copy puts her on its highway (`moontwo` listens in the lobby as an old copy).
-- **Everything that comes in is clamped or thrown away** (`moonshared` feeds nonsense). Nothing anybody typed is shown but the filtered username. Blocked people aren't there.
+- **Everything that comes in is clamped or thrown away** (`moonshared` feeds nonsense). Nothing anybody typed is shown but the filtered username.
 - Nobody can push, stop or take anything: others give way on her screen only.
 - Her flag is also a note in the room (30 minutes), so whoever is up there sees it at once, without the relay's table.
+
+## Whoever she has blocked
+
+isn't there: no figure, name, word, wave, ship, cloth, seat, flag or print, not in `walkers()` and not on Times Square (`shared-net.js › called()`, `hides()`; test `moonblock`, two real accounts).
+
+- She is known by the username the server gives for her ticket (or by the friend's id she had), compared with both names of a block. With "Other players' names: Off" it is asked for all the same, just not shown.
+- **Hidden until it is clear who it is**, but only for somebody who has blocked anybody: others then appear a second or two later than for everybody else. Without a ticket after 4 seconds she counts as somebody without an account.
+- A block made up there works at once; for up to 6 seconds, until the server has said the username, no stranger is drawn at all.
+- Flags in the room's notes carry no name. If their owner isn't there and was never seen, somebody who has blocked anybody doesn't get them; with `moon: 1` they come from the relay with a name anyway.
+- A name she has *reported* can't be resolved on her device any more: if she has blocked anybody, that player stays hidden as well.
+
+**What can't be recognized: a player without an account** (or whose client sends no ticket). There is nothing to know her by, so somebody blocked who comes back without an account stands there as a color and a number. The same goes for the rest of the game's multiplayer.
 
 ## What it draws
 
