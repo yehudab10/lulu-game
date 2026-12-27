@@ -54,7 +54,8 @@ export class Walker {
         if (this.buf > 0 && (this.mode === "stand" || (this.mode === "step" && this.t > this.T * 0.25))) { this.buf = 0; this.charge = 0; if (this.mode === "step") { this.mode = "gather"; if (!sw.down) this.plant(sw, ...this.spot(sw, 0.13), true, 2); } else this.mode = "crouch"; this.t = 0; return; }
         if (this.mode === "land") { this.dip *= Math.exp(-dt * 6); const ready = this.t > (m ? 0.24 : 0.36); if (this.buf > 0 && this.t > 0.14) { this.buf = 0; this.mode = "crouch"; this.t = 0; return; } if (!ready && this.over(A, B) < 0.30) return; this.mode = "stand"; }
         if (this.mode === "stand") {
-            this.dip *= Math.exp(-dt * 7); if (v > 0.22 || this.over(A, B) > 0.16) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), fa = (A.x - this.x) * s + (A.z - this.z) * c, fb = (B.x - this.x) * s + (B.z - this.z) * c; this.side = Math.abs(fa - fb) > 0.05 ? (fa > fb ? 1 : -1) : -this.side; this.mode = "step"; this.t = 0; this.T = 0.26; const q = this.side > 0 ? B : A; q.down = false; q.k = 0.12; q.from = { x: q.x, y: q.y, z: q.z }; this.s0 = 0.12; }
+            this.dip *= Math.exp(-dt * 7); if (v > 0.22 || this.over(A, B) > 0.16) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), fa = (A.x - this.x) * s + (A.z - this.z) * c, fb = (B.x - this.x) * s + (B.z - this.z) * c; this.side = v > 0.22 ? (Math.abs(fa - fb) > 0.05 ? (fa > fb ? 1 : -1) : -this.side) : Math.hypot(A.x - this.x, A.z - this.z) <= Math.hypot(B.x - this.x, B.z - this.z) ? 1 : -1;      // (standing: the boot that is further off comes in)
+                this.mode = "step"; this.t = 0; this.T = 0.26; this.up0 = 0.5; const q = this.side > 0 ? B : A; q.down = false; q.k = 0.12; q.from = { x: q.x, y: q.y, z: q.z }; this.s0 = 0.12; }
             else if (Math.abs(turn(A.yaw - 0.07, this.yaw)) > 0.55) { const q = (this.side = -this.side) > 0 ? A : B; this.plant(q, ...this.spot(q, 0), false); }
             return;
         }

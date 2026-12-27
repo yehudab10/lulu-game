@@ -34,6 +34,8 @@ export function* scenery({ tier = "medium", scene = null, prints = "", small = f
     }
     // (what doesn't show in a shadow isn't drawn into it: glass, her everyday clothes under the suit, on LOW the small pieces of her)
     const size = m => { const g = m.geometry; return g ? (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3 : 0; }, mark = (o, her = false) => o.traverse(m => { if (!m.isMesh) return; if (m.name === "LookShadow" || (m.material && m.material.transparent) || (her && tier === "low" && size(m) < 900)) m.layers.disable(LAYER); else m.layers.enable(LAYER); });
+    // on LOW the game puts a soft dark spot under everybody's feet (core/feet.js), in the air and on a slope too. Whoever has a real shadow doesn't need one
+    const blob = on => { if (on === !st.noBlob) return; const f = scene.children.find(c => c.name === "feetShades"); if (!f) return; if (on) f.layers.enable(0); else f.layers.disable(0); st.noBlob = !on; };
     const G = {
         scene, obj, form: F, kit, L, maps, prints: P, grains: D, tier, st, sky: SKY, turn, h: F.h, n: F.slope, lit: F.lit, near: F.near, ship: null,
         /** Dust from under a boot (dir = { x, z }), or a ring of it (dir = null); k = how hard, 0.1 a step … 1 down from the top */
@@ -41,19 +43,19 @@ export function* scenery({ tier = "medium", scene = null, prints = "", small = f
         /** The Kneidel stands here now (its place and turn are its owner's, who puts it into `obj`): it throws its shadow, and nobody walks through it. null = it isn't there */
         pod(o) { if (ship) G.cast(ship, false); ship = G.ship = o || null; if (o) G.cast(o, "ship"); },
         /** Something throws a shadow: slot "still" (it lies there; say G.changed() when it doesn't any more) or "live" (it moves: other people, a chicken). false = no more */
-        cast(o, slot = "still", r = 0) { if (!o) return; for (let i = 0; i < 4; i++) { const k = casts[i].findIndex(c => c.o === o); if (k >= 0) { casts[i].splice(k, 1); dirty[i] = true; } } if (slot === false) return; const i = SLOT[slot] ?? 2; mark(o, i === 0); if (i === 0) casts[0].length = 0; casts[i].push({ o, r }); dirty[i] = true; },
+        cast(o, slot = "still", r = 0) { if (!o) return; for (let i = 0; i < 4; i++) { const k = casts[i].findIndex(c => c.o === o); if (k >= 0) { casts[i].splice(k, 1); dirty[i] = true; } } if (slot === false) { if (!casts[0].length) blob(true); return; } const i = SLOT[slot] ?? 2; mark(o, i === 0); if (i === 0) casts[0].length = 0; casts[i].push({ o, r }); dirty[i] = true; },
         /** What glows (HIGH; core/post.js reads it from the scene it draws). 0 = the ride's own soft glow … 1 = no air: only lamps, glints and the sun itself, every edge hard. begin() 1, end() 0; the flight blends it on the way down and up */
         glow(u) { const a = GLOW.ride, b = GLOW.moon, k = Math.max(0, Math.min(1, u)), D = scene.userData; st.glow = k; if (!k) { delete D.bloom; return; } const o = D.bloom || (D.bloom = {}); for (const q in a) o[q] = a[q] + (b[q] - a[q]) * k; },
         changed() { dirty.fill(true); casts.forEach((l, i) => { for (const c of l) mark(c.o, i === 0); }); },
         /** Every frame, when the camera stands where it will. earth = orbit/earth.js' (one draw), sky = orbit/sky.js'; either may be missing (then it isn't touched). dt also moves the dust */
         look({ camera, dt = 0, earth = null, sky = null, renderer = null }) {
-            camera.updateMatrixWorld(); obj.updateWorldMatrix(true, false); _m.copy(obj.matrixWorld).invert(); st.eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(_m); const e = st.eye, u = kit.u; u.uEye.value.copy(e); u.uC.value.set(e.x, e.z); L.uVR.value.multiplyMatrices(_m, camera.matrixWorld); land.userData.see(camera, L.uVR.value);
+            camera.updateMatrixWorld(); obj.updateWorldMatrix(true, false); _m.copy(obj.matrixWorld).invert(); st.eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(_m); const e = st.eye, u = kit.u; u.uEye.value.copy(e); u.uC.value.set(e.x, e.z); L.uVR.value.multiplyMatrices(_m, camera.matrixWorld); land.userData.see(camera, L.uVR.value); if (casts[0].length) blob(false);
             D.step(dt, renderer ? renderer.getDrawingBufferSize(_u2).y : 800); if (renderer) shadows(renderer); turn.t += dt; turn.lon -= dt * 0.30; obj.getWorldQuaternion(_q); const sun = _w.copy(kit.S).applyQuaternion(_q), seen = F.lit(e.x, Math.max(e.y, F.h(e.x, e.z) + 0.1), e.z); st.sunK += (seen - st.sunK) * (dt ? Math.min(1, dt * 14) : 1);
             if (sky) { sky.set({ camera, sun, day: 0.62, sunK: 0.72 * st.sunK, sunC: _c.set(1, 0.98, 0.95), disc: st.sunK, px: renderer ? renderer.getPixelRatio() : 1 }); sky.moon.visible = false; }
             if (earth) { G.earthSide(_q, turn.lon, rot); _v.copy(u.uEarthD.value).applyQuaternion(_q).multiplyScalar(-SKY.earth.dist); earth.obj.visible = true; earth.set(camera, { pos: _v, rot, sun, t: turn.t }); earth.U.uTurn.value = 3.84 + turn.t * 0.0006; }
         },
         /** The turn scene → Earth when so much of it (lon) looks at her. q = how `obj` is turned. (The way there ends with this very Earth: SKY.earth.) */
         earthSide(q, lon, out) { _x2.copy(kit.u.uEarthD.value).applyQuaternion(q).negate(); _y2.set(-0.36, 0.93, 0.05).applyQuaternion(q); return face(16, lon, _x2, _y2, out); },
-        dispose() { obj.removeFromParent(); G.glow(0); kit.dispose(); for (const l of casts) l.length = 0; },
+        dispose() { obj.removeFromParent(); G.glow(0); blob(true); kit.dispose(); for (const l of casts) l.length = 0; },
     }; return G;
 }
