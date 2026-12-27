@@ -118,7 +118,7 @@ if (!OFF) {
         if (NEW.on && newReady() && models.luluBase) { const t = performance.now(), d = Math.min(0.1, (t - (driverT || t)) / 1000); driverT = t; try { driverTick(d); } catch (e) { console.error("[lulu] driver", e); } }
         for (const p of LIVE) {
             if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
-            try { p.handOff(); if (p.cloth) { const t = performance.now(), d = Math.min(0.1, (t - (p.clothT || t)) / 1000); p.cloth(d, p.cw); tickDoll(p, d); p.clothT = t; } } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
+            try { p.handOff(); if (p.cloth) { const t = performance.now(), d = Math.min(0.1, (t - (p.clothT || t)) / 1000); p.cloth(d, p.cw); tickDoll(p, d); p.clothT = t; } else if (p.obj.userData.cutCloth) { const t = performance.now(); p.obj.userData.cutCloth(Math.min(0.1, (t - (p.clothT || t)) / 1000), p.cw); p.clothT = t; }          /* (the new cuts on the Lulu before the new one: oldwear.js) */ } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
         try { feetFrame(NPC.live, LIVE); } catch (e) { console.error("[lulu] feet", e); }
     };

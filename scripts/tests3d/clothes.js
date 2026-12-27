@@ -253,8 +253,8 @@ module.exports = {
     })`));
 
     // ════ 6. JFK's luxury house (built + waiting for its door from the airport: direct entry) ════
-    t.check("Maison de Gelt's stock: 8 pieces at 2,000–25,000; the bag costs more than the cheapest house",
-      await g(`(() => { const L = ctx.clothes.pieces.filter(p => p.shop === "jfk"); const bag = L.find(p => p.id === "jfk_bag"); return L.length === 8 && L.every(p => p.price >= 2000 && p.price <= 25000) && bag.price > 7000; })()`));
+    t.check("Maison de Gelt's stock: 15 pieces at 2,000–25,000; the bag costs more than the cheapest house",
+      await g(`(() => { const L = ctx.clothes.pieces.filter(p => p.shop === "jfk"); const bag = L.find(p => p.id === "jfk_bag"); return L.length === 15 && L.every(p => p.price >= 2000 && p.price <= 25000) && bag.price > 7000; })()`));
     await W.pause(t, false);
     await g(`ctx.clothes.enterAs("jfk", { exit: () => L3.setState("footRun", { resume: "interior" }) })`);
     if (await t.until(`__lulu3d.state === "interior" && ${room("clothesShop")}`, "inside Maison de Gelt", 60000)) {

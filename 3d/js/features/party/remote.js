@@ -315,7 +315,7 @@ export class CarVisual {
     setOutfit(ot) {
         const W = ctx.lulu && ctx.lulu.inCar; this.outfit = typeof ot === "string" ? ot.slice(0, 160) : ""; if (!W || !ctx.clothes) return;
         const key = this.outfit + "|" + (this.styleKey ? this.hairStyle : ""); if (key === this.wearKey) return;
-        const sleeve = W.dress(this.model, this.outfit, this.styleKey ? this.hairStyle : "sheitel"); if (!sleeve) return;
+        const sleeve = W.dress(this.model, this.outfit, this.styleKey ? this.hairStyle : "sheitel"); if (!sleeve) { if (!this.reseated && W.late(this.model)) { this.reseated = true; const s = this.skin; this.skin = this.lookKey = null; this.setSkin(s); } return; }          // (her car was drawn before the new Lulu's files were here: the old figure sat in it for good, in no clothes of hers)
         this.wearKey = key; if (sleeve !== this.sleeve) { this.sleeve = sleeve; const a = this.arm.children[0]; if (this.sleeveMat) this.sleeveMat.dispose(); a.material = this.sleeveMat = armParts().sleeveMat.clone(); a.material.color.set(sleeve); }
     }
     /** Her bling decoration (garage DECOR id; null = none) at its anchor, like her own car. Cheap every frame: it

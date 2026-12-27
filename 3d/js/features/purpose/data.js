@@ -24,6 +24,10 @@ export const DRESS = {
     lk_pocketbook: 1, lk_robe: { p: 0, kill: true }, lk_coat: 2,
     jfk_slippers: 3, jfk_tights: 3, jfk_silk: 3, jfk_shades: 3, jfk_midi: 3, jfk_wrap: 3, jfk_trench: 3, jfk_bag: 3,
     lanes_shirt: { p: 0, kill: true },
+    // (the new cuts, ci/outfits: a dress or a suit is a top and a skirt in one, so look.js counts it twice)
+    mj_jeans: { p: 0, kill: true }, mj_wide: { p: 0, kill: true }, mj_overalls: { p: 0, kill: true }, mj_denimskirt: 0, mj_kilt: 1, mj_trousers: 2, mj_joggers: { p: 0, kill: true }, mj_track: { p: 0, kill: true }, mj_tee: { p: 0, kill: true }, mj_hoodie: { p: 0, kill: true }, mj_ribtee: 1, mj_jumpsuit: 1, mj_teedress: 0, mj_sundress: 1, mj_satin: 2, mj_floral: 1,
+    mj_blazer: 2, mj_denimjacket: 0, mj_boots: 1, mj_hightops: { p: 0, kill: true }, mj_cap: { p: 0, kill: true }, mj_claw: 1, mj_tote: 0, ls_shirtdress: 1, ls_vest: 1, ls_peplum: 2, ls_tiered: 2, ls_bow: 1,
+    jg_plisse: 3, jg_suit: 3, jg_gown: 3, jg_cape: 3, jg_sequins: 3, jg_specs: 3, jg_boots: 3,
 };
 /** The levels, low → high: `at` dressy points (and no `kill` piece for the dressed ones). `lux`: Maison de Gelt pieces. */
 export const LEVELS = [
