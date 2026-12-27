@@ -158,7 +158,7 @@ The children run behind. Nakht picks up what's lying there. He's been told exact
   And she walks on, more slowly than before, and doesn't look around again.
 - *If the player drops nothing:* by the door Naama trips, on purpose, badly, and half of her straw is on Meryt's doorstep. "Oops," she says.
 
-> 🔊 **MERYT:** *(at her door)* My mother always lost straw on this path. When you were small, and they were counting yours.
+> 🔊 **MERYT:** *(at her door)* My mother always lost straw on this path. When you were small, and they counted yours.
 > 🔊 **ATARA:** I know. I was the one who picked it up.
 
 **With the sound off:** Meryt's head turning, the handful falling, Nakht's hand. Everything can be seen.
@@ -224,7 +224,7 @@ Voices, behind it.
 After a while somebody else is sitting next to Atara. Grandpa has come over on his bottom, a little at a time, so that it doesn't look as if he had moved. He puts his ear to the wall too.
 
 > 🔊 **MERYT:** There was a baby on the other side, and nobody was allowed to know.
-> 🔊 **MERYT:** And he screamed. The gods help me, how he screamed.
+> 🔊 **MERYT:** And he screamed. You wouldn't believe how he screamed.
 > 🔊 **GRANDPA:** *(under his breath)* I did not.
 
 > 🔊 **MERYT:** So your great-grandmother took a brick out. Here, down here.
