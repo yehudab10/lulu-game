@@ -20,6 +20,8 @@ import { buildView, viewMix } from "./view.js";
 import { buildBalcony } from "./balcony.js";
 import { STYLE, LULU, BUFFET, BREAKFAST, CONCIERGE } from "./data.js";
 import * as ST from "./stays.js";
+/** The lobby's pianist, who gives her his bench. */
+const PSAY = { yes: ["Please. My wrists have waited thirty years for somebody to ask.", "Sit, sit. I'll stand here and worry."], good: ["You want my job? I'm serious. Take my job.", "Where were you when I was looking for a teacher?"], bad: ["Thank you. Now everybody appreciates me.", "I'll… take it from here."] };
 const rest = t => (ctx.il && ctx.il.restSay ? ctx.il.restSay(t) : t);          // ("It's Shabbos" on Yom Tov: jerusalem/clock.js)
 
 export const RM = { room: null, log: [] };
@@ -233,6 +235,11 @@ function lobbyBuild(rt) {
     rt.hot({ id: "ilConcierge", x: CONC.x, z: CONC.z + 0.95, r: 1.2, who: "concierge", label: CONCIERGE.label, action: r => concierge(r, P) });
     rt.hot({ id: "ilBuffet", x: BUF.x - 1.2 * M, z: BUF.z, r: 1.6, label: BUFFET.label, action: r => buffet(r, P) });
     rt.hot({ id: "ilPiano", x: PIANO.x + 1.4 * M, z: PIANO.z + 2.4, r: 1.3, who: "pianist", label: "🎹 Listen to the piano", action: r => r.bubble(pick((I.lines && I.lines.piano) || ["He plays. Everybody hums. It's lovely."]), r.lulu.obj, 3) });
+    // 🎹 …and he gives her the bench if she asks (features/piano): he stands beside it and worries
+    const PN = ctx.piano && ctx.piano.add(rt, { id: "il", name: "The lobby's grand", seat: { x: PIANO.x, z: PIANO.z + 1.55, ry: Math.PI }, cols: ["piano"], rest: () => ST.shabbosAt(P),
+        before(r) { const q = d.pianist, o = q.p.obj; r.bubble(pick(PSAY.yes), o, 3); q.pose = {}; q.collide = false; q.at0 = q.at0 || { x: o.position.x, z: o.position.z, ry: o.rotation.y }; o.position.set(PIANO.x - 1.3 * M, 0, PIANO.z + 0.2); o.rotation.y = 0.75 * M; },
+        after(r, st, up) { const q = d.pianist, o = q.p.obj; if (!up) { if (st >= 0) r.wait(2.6).then(() => { if (!r.disposed) r.bubble(pick(st >= 2 ? PSAY.good : PSAY.bad), o, 3); }); return; } const a = q.at0; o.position.set(a.x, 0, a.z); o.rotation.y = a.ry; q.pose = { sit: true }; q.collide = true; } });
+    if (PN) rt.hot({ id: "ilPlay", x: PIANO.x - 0.7 * M, z: PIANO.z + 2.3, r: 1.0, label: () => { PN.label(); return "🎹 Ask for a turn at the piano"; }, action: () => PN.open() });
     // (ci/il-office: Shimon of the King Dovid has a favor to ask, or owes her one — features/guys)
     rt.hot({ id: "ilDoorman", x: -1.2, z: Z1 - 0.9, r: 1.2, who: "doorman", label: () => `🚪 Go out to the street`, async action(r) {
         const G = P.id === "jerusalem:kingdovid" && ctx.guys && ctx.guys.biz ? ctx.guys : null, fav = G && G.biz("shimon"), hi = G ? G.greet("shimon") : "", o = { emoji: "🚪", color: "#8D1B1B", person: r.byId.doorman }; if (!fav && !hi) return r.leave();

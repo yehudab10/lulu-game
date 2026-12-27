@@ -131,3 +131,5 @@ The same words of the owner. 6 = "Leave a small thing on the moon for the next p
 
 ## State
 2026-12-27: plan, contracts, skeleton; switch OFF. The same day: one moon for everybody (section 10) and the town watches (section 11) are part of it from the start, the owner's word. Of the six ideas offered later that day the owner picked the moon town and the message in a jar (sections 12 and 13): planned, not begun, built after the landing.
+
+The evening of the same day: all five parts are in and the switch is ON. The one thing that waits for somebody else is the relay (`ci-moon-s.md` › Hand-over). Known and left: a weak phone held upright draws 36 at lunch (plan 35), 40 while she climbs back in; MEDIUM about 98 k triangles there (plan 90 k); nothing was tried on a real phone.

@@ -297,6 +297,8 @@ export function dressWho(api, who) {
     }
     const run = (D0) => { if (!D0) return; for (const id of [].concat(D0.pieces || D0.piece || [])) a.piece(id); if (D0.things) { try { D0.things(a); } catch (e) { console.error("[homes] who dress", e); } } };
     run(TRADE_DRESS[who.trade]);
+    // (a musical family has a piano, whatever they live from: features/piano)
+    if (who.musical && !(TRADE_DRESS[who.trade] && /^(piano|keyboard)$/.test(TRADE_DRESS[who.trade].piece))) a.piece("piano");
     run(HOBBY_DRESS[who.hobby]);
     run(STATE_DRESS[who.state]);
     run(MONEY_DRESS[who.money]);

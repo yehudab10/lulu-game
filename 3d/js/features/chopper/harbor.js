@@ -10,6 +10,7 @@ import { Bag, rng } from "../works/parts.js";
 import { seeThrough, LEAF_FLAG } from "../../core/seethrough.js";
 import { disposeObj } from "../decor/props.js";
 import { ORIGIN, GRID } from "../manhattan/data.js";
+import { WALL } from "./data.js";
 
 export const HARBOR = { west: -296, south: -410, near: 120, lift: 0.4, tubes: { a: { x: -160, z: -340 }, b: { x: -290, z: 130 } }, pad: [-274, -178, 17] };
 const H = HARBOR, C = { grass: "#86AF5C", grass2: "#77A150", path: "#D9C39B", brick: "#B98468", quay: "#8F8B84", line: "#FFF6DC", sand: "#E6D3A1", blue: "#3F7FB5", green: "#3E8E6B", red: "#C45A48" };
@@ -28,6 +29,14 @@ function court(b, b2, x, z, w, d, col, inner) {
     for (const s of [-1, 1]) { rect(b, x - w / 2, z + s * d / 2 - l / 2, x + w / 2, z + s * d / 2 + l / 2, C.line, 2); rect(b, x + s * w / 2 - l / 2, z - d / 2, x + s * w / 2 + l / 2, z + d / 2, C.line, 2); ring(b, x, z + s * (d / 2 - 4.4), 3.6, l, C.line); b2.cyl(0.09, 0.11, 3.4, "#5A6470", x, 1.7, z + s * (d / 2 + 0.7), {}, 6); b2.box(1.7, 1.1, 0.08, "#FFF6DC", x, 3.4, z + s * (d / 2 + 0.3)); }
     rect(b, x - w / 2, z - l / 2, x + w / 2, z + l / 2, C.line, 2); ring(b, x, z, 2.6, l, C.line);
 }
+/** 🧱 The handball wall (features/handball plays on it): one wall, its painted court in front, a fish on its back. Everything where rules.js says the lines are. */
+function handballWall(f, b, cols) {
+    const { x, z } = WALL, w = 3.6, l = 0.09; rect(f, x - 9, z - 3.4, x + 9, z + 14.4, C.green); rect(f, x - w, z, x + w, z + 10.4, C.blue, 1);
+    for (const s of [-1, 1]) rect(f, x + s * w - l / 2, z, x + s * w + l / 2, z + 10.4, C.line, 2); for (const q of [4.9, 10.4]) rect(f, x - w, z + q - l / 2, x + w, z + q + l / 2, C.line, 2);
+    b.box(7.5, 5.0, 0.34, "#D9CDB4", x, 2.5, z - 0.17); b.box(7.8, 0.14, 0.5, "#8F8B84", x, 5.04, z - 0.17); for (const s of [-1, 1]) b.box(l, 4.9, 0.02, "#C45A48", x + s * w, 2.45, z + 0.008); b.box(w * 2, l, 0.02, "#C45A48", x, 4.86, z + 0.008);
+    for (const [q, h, c] of [[-2.2, 1.1, "#3F7FB5"], [0, 1.7, "#E4B04A"], [2.2, 1.1, "#3E8E6B"]]) b.cyl(h, h, 0.03, c, x + q, 2.5, z - 0.355, { rx: Math.PI / 2 }, 20);          // (its back: three suns, seen from the street)
+    b.box(3.2, 0.09, 0.5, "#A5744A", x + 6.6, 0.46, z + 6); for (const s of [-1, 1]) b.box(0.1, 0.42, 0.45, "#37474F", x + 6.6 + s * 1.3, 0.22, z + 6); for (let i = -4; i <= 4; i++) cols.push([x + i * 0.9, z - 0.17, 0.42]); for (const s of [-1, 0, 1]) cols.push([x + 6.6 + s, z + 6, 0.35]);
+}
 /** (a tree between the lens and her is cut away like every town's own: core/seethrough.js) */
 let LEAFY = null; const leafy = () => (LEAFY = LEAFY || seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, name: "HarborSolid" })));
 function tree(b, x, z, r, R, cols) { const n0 = b.parts.solid.length, h = 2.0 + R() * 1.1; b.cyl(0.16, 0.22, h, "#7A5A3A", x, h / 2, z, {}, 5); const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, 0.92 + R() * 0.2, 1); g.rotateY(R() * 6); b.add(g, ["#4E8F45", "#5C9C4C", "#6BA653", "#43803F"][Math.floor(R() * 4)], x, h + r * 0.66, z); for (const q of b.parts.solid.slice(n0)) { const c = q.attributes.color; for (let i = 0; i < c.count; i++) c.setX(i, c.getX(i) + LEAF_FLAG); } cols.push([x, z, 0.4]); }
@@ -43,9 +52,9 @@ function park() {
     for (let z = S + 10; z < N - 4; z += 12) if (Math.abs(z - H.pad[1]) > 20) { b.box(0.6, 0.09, 2.2, "#A5744A", W + 7.2, 0.46, z); b.box(0.09, 0.5, 2.2, "#A5744A", W + 7.6, 0.72, z); for (const s of [-1, 1]) b.box(0.5, 0.42, 0.1, "#37474F", W + 7.3, 0.22, z + s * 0.8); }
     // the west strip, from the tip up to the tunnel: lawn · courts · the heliport's own place · lawn · courts · garden
     const lawn = (x0, z0, x1, z1) => { rect(f, x0, z0, x1, z1, C.grass); way(f, x0, z0, x1, z1, 2.2, C.path); way(f, x0, z1, x1, z0, 2.2, C.path); disc(f, (x0 + x1) / 2, (z0 + z1) / 2, 4.6, C.path, 1); disc(f, (x0 + x1) / 2, (z0 + z1) / 2, 2.6, C.grass2, 2); lamp(b, (x0 + x1) / 2, (z0 + z1) / 2); };
-    lawn(W + 10, -396, -256, -350); lawn(W + 10, -344, -256, -300); court(f, b, -271, -283, 13, 20, C.green, C.blue); court(f, b, -271, -254, 13, 20, C.blue, C.red); lawn(W + 10, -238, -256, -206);
+    lawn(W + 10, -396, -256, -350); lawn(W + 10, -344, -256, -300); court(f, b, -271, -283, 13, 20, C.green, C.blue); court(f, b, -271, -254, 13, 20, C.blue, C.red); handballWall(f, b, cols);
     lawn(W + 10, -150, -256, -108); court(f, b, -271, -90, 13, 20, C.red, C.green); lawn(W + 10, -72, -256, -30); disc(f, -271, -10, 13, C.sand, 0); ring(f, -271, -10, 13, 1.2, C.path, 1); lawn(W + 10, 12, -256, 56); court(f, b, -271, 74, 13, 20, C.green, C.blue);
-    for (const [x, z] of [[-271, -283], [-271, -254], [-271, -90], [-271, 74]]) open.push([x, z, 13]);
+    for (const [x, z] of [[-271, -283], [-271, -254], [-271, -90], [-271, 74]]) open.push([x, z, 13]); open.push([-271, WALL.z + 6, 11]);
     // things to climb on, in the sand
     b.box(3, 0.2, 3, "#FFD54F", -274, 2.4, -12); for (const s of [-1, 1]) for (const t of [-1, 1]) b.cyl(0.1, 0.1, 2.4, "#E4572E", -274 + s * 1.3, 1.2, -12 + t * 1.3, {}, 6); b.cone(2.4, 1.5, "#E4572E", -274, 4.2, -12, {}, 4); b.beam([-272.4, 2.4, -12], [-267, 0.3, -12], 1.0, "#29B6F6", 0.1); cols.push([-274, -12, 1.8]); open.push([-271, -10, 13]);
     // the tip: Dead Battery Park. A big round lawn, paths out of it like spokes, the café, the boathouse
