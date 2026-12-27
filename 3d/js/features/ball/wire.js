@@ -59,6 +59,6 @@ export function tick(dt) {
     P.setX("bk", pack()); sent = true; changed = false;
 }
 /** A friend's dribble on this screen. */
-export function drawHeld(dt) { const P = party(), rc = P && P.remoteCar(G.by), w = rc && rc.shown && rc.foot && rc.walker; if (!w) return; const p = PX.get(w) || {}; PX.set(w, p); const o = p.o || (p.o = { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0 } }); o.position.x = rc.x; o.position.z = rc.z; o.position.y = rc.footY > 0.2 ? rc.footY : 0; o.rotation.y = rc.h; const f = { obj: o, _bd: p.bd || (p.bd = { u: 0 }), action: w.action, act: (n, d, l) => w.act(n, d, l) }; dribble(f, dt, Math.abs(rc.speed || 0), Math.hypot(rc.x - ctx.camera.position.x, rc.z - ctx.camera.position.z) > 25); p.w = w; }
+export function drawHeld(dt) { const P = party(), rc = P && P.remoteCar(G.by), w = rc && rc.shown && rc.foot && rc.walker; if (!w) return; const p = PX.get(w) || {}; PX.set(w, p); const o = p.o || (p.o = { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0 } }); o.position.x = rc.x; o.position.z = rc.z; o.position.y = rc.footY > 0.2 ? rc.footY : 0; o.rotation.y = rc.h; const f = p.f || (p.f = { obj: o, _bd: { u: 0 }, action: null, act: (n, d, l) => w.act(n, d, l) }); f.action = w.action; dribble(f, dt, Math.abs(rc.speed || 0), Math.hypot(rc.x - ctx.camera.position.x, rc.z - ctx.camera.position.z) > 25); p.w = w; }
 const PX = new WeakMap();
 export function tidy(w) { if (w) pose(w, null); }

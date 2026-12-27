@@ -36,7 +36,7 @@ What it is: FEATURES.md › ball; how: ARCHITECTURE › Every hoop plays. Tests:
 `ballharbor`, `balltouch` (`BALL_WIDE=1` = sideways), `ballpals` (two friends).
 
 Known and left:
-- Strangers (not in her group) should see the ball in her hands and up in the air as a puppet; no test looks at that yet. H-O-R-S-E
+- Strangers (not in her group) see the ball in her hands and up in the air as a puppet (`ballstrangers` checks the hands). H-O-R-S-E
   still works with them. They don't share the ball itself: that would need messages of its own.
 - Two friends with different cars parked in one driveway may see a bounce off the car differently. The next touch puts it right.
 - Not timed: no perf run and no real phone yet.
