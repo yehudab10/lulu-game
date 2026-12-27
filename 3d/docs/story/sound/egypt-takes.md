@@ -6,13 +6,7 @@ For both: *Quiet, close, real people in one small room, talking to each other an
 
 Each person speaks in a block of their own, in the order of the story: that keeps the voice the same and is easy to cut. The words in brackets are not spoken.
 
-## Take A, at home: 40 lines, 316 words
-
-**Atara**: a woman of twenty-eight, warm and low, a little husky; dry and fond; she never raises her voice.
-
-1. Where are you going?  *[1]*
-2. Papa. Today you have to pack.  *[1]*
-3. Moshe says it's tonight.  *[1]*
+## Take A, at home: 37 lines, 302 words
 
 **Grandpa**: a man of eighty, thin and dry, slow, amused; every sentence falls; he hardly opens his mouth, and the tenderness is underneath.
 
@@ -57,13 +51,16 @@ Each person speaks in a block of their own, in the order of the story: that keep
 10. That was Tomorrow.  *[8]*
 11. There's a bit missing. It isn't in the middle any more.  *[8]*
 
-## Take B, the wall between: 39 lines, 302 words
+## Take B, the wall between: 42 lines, 316 words. Atara speaks only here, so that she is one person
 
 **Atara**: a woman of twenty-eight, warm and low, a little husky; dry and fond; she never raises her voice.
 
-1. You didn't answer.  *[2]*
-2. I couldn't think of anything else.  *[2]*
-3. Clothes would do.  *[4]*
+1. Where are you going?  *[1]*
+2. Papa. Today you have to pack.  *[1]*
+3. Moshe says it's tonight.  *[1]*
+4. You didn't answer.  *[2]*
+5. I couldn't think of anything else.  *[2]*
+6. Clothes would do.  *[4]*
 
 **Meryt**: a woman of thirty-three, dry, a little hoarse, tired and quick; she says kind things as if they were complaints.
 
@@ -106,6 +103,15 @@ Each person speaks in a block of their own, in the order of the story: that keep
 2. Is it true, what they say about tonight?  *[3]*
 3. Everybody. About the eldest.  *[3]*
 4. That's a good one.  *[7a]*
+
+## If a take runs over 170 seconds
+
+At the kitchen's pace 170 seconds are about 260 words. These go to the free voices first, in this order; without the first group both takes fit.
+
+- **Take A:** "Come here. Now we'll see what it can do." · "Look at that. In the middle." · "Tomorrow's in the bowl." · "They've said, nothing's to be left till the morning. Not a bit." · "That one's been ready for thirty years. I don't know what you're all running around for."
+- **Take B:** "Eat." · "Where are you going?" · "Clothes would do." · "Are you coming back?" · "Like that. Exactly like that." · "I've got two more at home." · "My mother always lost straw on this path. When you were small, and they counted yours." · "He could sit by the wall. He's very quiet. He wouldn't be in the way."
+
+**If there's room in take A after all**, these two, now free ones, deserve it most: Hadas, "You have to let go, Mama. He only wants it if you want it." *[1]*, and Grandpa, "That's what your mother would've said. That's why I didn't wake her." *[8]*
 
 ## Say these with care
 
