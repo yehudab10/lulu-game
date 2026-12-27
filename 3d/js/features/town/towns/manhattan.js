@@ -86,10 +86,12 @@ export default {
         return null;
     },
     // rows of towers outside the blocks: east of Water St, north of Canal St (either side of the Times Square block)
+    // (side: along z, −1 is east; along x, +1 is north. They stood the other way round, inside the blocks: two rows of towers in each other, one
+    //  of them right across Broke St and one across Gelt St)
     strips: [
-        { street: "Water St", side: 1, from: ZB + 12, to: ZC - 12, use: "towers", depth: 20 },
-        { street: "Canal St", side: -1, from: XW + 12, to: -200, use: "towers", depth: 20 },
-        { street: "Canal St", side: -1, from: 40, to: XR - 12, use: "towers", depth: 20 },
+        { street: "Water St", side: -1, from: ZB + 12, to: ZC - 12, use: "towers", depth: 20 },
+        { street: "Canal St", side: 1, from: XW + 12, to: -200, use: "towers", depth: 20 },
+        { street: "Canal St", side: 1, from: 40, to: XR - 12, use: "towers", depth: 20 },
     ],
     spots: {},
     people: [],
