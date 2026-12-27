@@ -13,7 +13,7 @@ import { disc as discDraw, drawnIcon, warm } from "../world/mapicons.js";
 import { INK, PINK, VIOLET } from "../world/mapkit.js";
 import { RT, startAt } from "./route.js";
 
-const N = { places: [], at: new Map(), t: 9, town: null, friends: [], fT: 9, cops: [], cT: 9, car: null, goal: null, drawn: { places: 0, cops: 0, friends: 0, lights: 0, car: 0, edge: 0 } };
+const N = { places: [], at: new Map(), t: 9, town: null, friends: [], named: [], fT: 9, cops: [], cT: 9, car: null, goal: null, drawn: { places: 0, cops: 0, friends: 0, lights: 0, car: 0, edge: 0 } };
 export const seen = N;
 export function forgetPlaces() { N.at.clear(); N.places.length = 0; N.t = 9; }
 const _p = {};
@@ -77,10 +77,36 @@ export function gather(dt, me, reach, own = null) {
     let news = false;
     if ((N.t += dt) > 1 || N.town !== inTown()) { if (N.town !== inTown()) { N.town = inTown(); N.at.clear(); } N.t = 0; news = true; places(me, reach); warm(N.places.map(p => p.icon)); }
     N.goal = own || goal(me); N.car = car();
-    if ((N.fT += dt) > 0.25) { N.fT = 0; N.friends = ctx.party && ctx.party.active ? locateAll() : N.friends.length ? [] : N.friends; }
+    if ((N.fT += dt) > 0.25) { N.fT = 0; N.friends = ctx.party && ctx.party.active ? together(locateAll(), drivenBy) : N.friends.length ? [] : N.friends; }
     // (the police only while they're after her: as close as she could hear a siren. Who isn't chasing her isn't shown; the best phones know more, on their own Map)
     const L = ctx.law; if ((N.cT += dt) > 0.15) { N.cT = 0; N.cops = L && L.chasing && L.near ? L.near(me.x, me.z, Math.min(reach * 1.25, 190)).filter(u => u.chase) : N.cops.length ? [] : N.cops; }
     return news;
+}
+
+/** Whose car a friend sits in (d.x.rd), "" = her own. */
+const drivenBy = uid => { const p = ctx.party.peer(uid); return p && p.x && typeof p.x.rd === "string" ? p.x.rd : ""; };
+/** Friends in ONE car are one dot, the driver's, with how many are in it (n); so are friends who are at one spot because the same door or the same way out
+ *  leads to them all. (Who sits in HER car isn't in the list at all: together/where.js) */
+export function together(list, rd) {
+    const out = [];
+    for (const f of list) { f.n = 1; f.car = rd(f.uid) || f.uid; }
+    for (const f of list) if (f.car === f.uid) out.push(f);
+    for (const f of list) { if (f.car === f.uid) continue; const h = out.find(o => o.car === f.car); if (h) h.n++; else out.push(f); }          // (the driver isn't to be seen from here: the first of her passengers stands for the car)
+    for (let i = 0; i < out.length; i++) for (let j = out.length - 1; j > i; j--) { const a = out[i], b = out[j]; if (a.kind !== "here" && b.kind === a.kind && Math.abs(a.x - b.x) + Math.abs(a.z - b.z) < 1) { a.n += b.n; out.splice(j, 1); } }
+    return out;
+}
+/** A name that fits by a dot: whole when it's short, else its first word, else cut with an ellipsis. */
+export function shortName(name) {
+    const s = String(name || "").trim(), L = Array.from(s); if (L.length <= 10) return s;
+    const w = s.split(/\s+/)[0] + (/\s\d$/.test(s) ? s.slice(-2) : ""), n = Array.from(w).length; return n > 2 && n <= 10 ? w : L.slice(0, 9).join("").trim() + "…";          // (two of one name: "Kugel Kid 2" is "Kugel 2")
+}
+/** Where a name goes: under its dot, over it, beside it: the first place that's all on the map, clear of her arrow, the N and the names already there
+ *  (and of the signs, when it can be). It stays where it was as long as it can. None = no name (the friend's own pointer says it already). */
+const SLOT = new Map(), WIDE = new Map(), _b = { x: 0, y: 0 };
+function spotFor(f, x, y, r, w, h, clear) {
+    const at = i => { _b.x = i === 2 ? x + r + 2 + w / 2 : i === 3 ? x - r - 2 - w / 2 : x; _b.y = i === 0 ? y - r - 1 - h / 2 : i === 1 ? y + r + 1 + h / 2 : y; };
+    const was = SLOT.get(f.uid); for (let strict = 1; strict >= 0; strict--) for (let j = was == null ? 0 : -1; j < 4; j++) { const i = j < 0 ? was : j; at(i); if (clear(_b.x, _b.y, w / 2, h / 2, strict)) { if (SLOT.size > 40) SLOT.clear(); SLOT.set(f.uid, i); return true; } }
+    SLOT.delete(f.uid); return false;
 }
 
 /** V = { g, D (side, CSS px), U (canvas px per CSS px), fx, fy (where she is on it), z (CSS px per metre), H (what's up), x, z0 (her) , face, foot, t, pal } */
@@ -119,11 +145,29 @@ export function draw(V) {
         g.beginPath(); g.arc(x, y, 5 * F * U, 0, 6.2832); g.fillStyle = on ? "#FF2846" : "#2A6BFF"; g.fill(); g.lineWidth = 1.6 * U; g.strokeStyle = "#fff"; g.stroke();
     }
     if (cm) { if (cm === 2) horn(cx, cy, pr * 0.85, PINK); disc(g, U, cx * U, cy * U, "car", (cm === 2 ? 0.85 : 1) * pr * U, PINK); n.car = cm; }
-    let named = 0;
+    // friends: the dots first, then the names, each where it can be read
+    const northA = V.north + H, nX = R + Math.sin(northA) * (R - 9 * F), nY = R - Math.cos(northA) * (R - 9 * F), names = N.named; names.length = 0; let on = 0;
     for (const f of N.friends) {
-        const m = place(f.x, f.z, 6 * F, true); if (!m) continue; n.friends++; if (m === 2) horn(_p.x, _p.y, 6 * F, f.hex); const x = _p.x * U, y = _p.y * U;
-        g.beginPath(); g.arc(x, y, 5.5 * F * U, 0, 6.2832); g.fillStyle = f.hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke();
-        if (m === 1 && named++ < 4) { const s = String(f.name).slice(0, 10); g.font = `700 ${9.5 * F * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3 * U; g.strokeStyle = "rgba(255,255,255,.94)"; g.strokeText(s, x, y - 12 * F * U); g.fillStyle = INK; g.fillText(s, x, y - 12 * F * U); }
+        const many = f.n > 1, r = (many ? 7.5 : 5.5) * F, m = place(f.x, f.z, r, true); f.m = m; if (!m) continue; n.friends++; if (m === 2) horn(_p.x, _p.y, r, f.hex); f.sx = _p.x; f.sy = _p.y; const x = _p.x * U, y = _p.y * U;
+        g.beginPath(); g.arc(x, y, r * U, 0, 6.2832); g.fillStyle = f.hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke();
+        if (many) { g.font = `700 ${10 * F * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 2.4 * U; g.strokeStyle = INK; g.strokeText(f.n, x, y + 0.6 * U); g.fillStyle = "#fff"; g.fillText(f.n, x, y + 0.6 * U); }
+    }
+    if (n.friends) {
+        const px = 9.5 * F, h = px + 2, off = (x, y, hw, hh, cx, cy, r) => { const dx = Math.max(0, Math.abs(cx - x) - hw), dy = Math.max(0, Math.abs(cy - y) - hh); return dx * dx + dy * dy >= r * r; };
+        const clear = (x, y, hw, hh, strict) => {
+            if (Math.hypot(Math.abs(x - R) + hw, Math.abs(y - R) + hh) > R - 3 || !off(x, y, hw, hh, fx, fy, 11 * F) || !off(x, y, hw, hh, nX, nY, 7 * F)) return false;
+            for (const q of names) if (Math.abs(q.x - x) < q.w / 2 + hw && Math.abs(q.y - y) < q.h / 2 + hh) return false;
+            for (const q of N.friends) if (q.m && !off(x, y, hw, hh, q.sx, q.sy, 5.5 * F)) return false;
+            if (strict) for (let i = 0; i < used.length; i += 3) if (!off(x, y, hw, hh, used[i], used[i + 1], used[i + 2])) return false;
+            return true;
+        };
+        g.font = `700 ${px * U}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        for (const f of N.friends) {
+            if (f.m !== 1 || on >= 4 || Math.hypot(f.sx - fx, f.sy - fy) < 9 * F) continue;          // (right beside her: her arrow is over the dot, a name would only be in its way)
+            const s = shortName(f.name), k = s + px; let w = WIDE.get(k); if (!w) { w = g.measureText(s).width / U + 3; if (WIDE.size > 60) WIDE.clear(); WIDE.set(k, w); }
+            if (!spotFor(f, f.sx, f.sy, (f.n > 1 ? 7.5 : 5.5) * F + 1, w, h, clear)) continue;
+            on++; names.push({ uid: f.uid, s, x: _b.x, y: _b.y, w, h }); g.lineWidth = 3 * U; g.strokeStyle = "rgba(255,255,255,.94)"; g.strokeText(s, _b.x * U, _b.y * U); g.fillStyle = INK; g.fillText(s, _b.x * U, _b.y * U);
+        }
     }
     eachBeacon((k, x, zz, hex) => { if (k === "pin" || (G && G.key === k)) return; if (place(x, zz, 5, false) !== 1) return; n.lights++; g.beginPath(); g.arc(_p.x * U, _p.y * U, 5 * F * U, 0, 6.2832); g.fillStyle = hex; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#fff"; g.stroke(); });
     if (gm) {
@@ -131,7 +175,7 @@ export function draw(V) {
         if (gm === 2) horn(gx, gy, pr + 1.5, G.hex); if (G.icon) disc(g, U, x, y, G.icon, (pr + 1.5) * U, G.hex); else { g.beginPath(); g.arc(x, y, pr * 0.8 * U, 0, 6.2832); g.fillStyle = G.hex; g.fill(); g.lineWidth = 2.4 * U; g.strokeStyle = "#fff"; g.stroke(); }
     }
     // north, a small mark on the rim
-    { const a = V.north + H, x = R + Math.sin(a) * (R - 9 * F), y = R - Math.cos(a) * (R - 9 * F); if (free(x, y, 5 * F)) north(g, x * U, y * U, 6.4 * F * U); }
+    if (free(nX, nY, 5 * F)) north(g, nX * U, nY * U, 6.4 * F * U);
     // her
     g.translate(fx * U, fy * U); g.beginPath(); g.arc(0, 0, 11 * F * U, 0, 6.2832); g.fillStyle = "rgba(233,30,99,.2)"; g.fill(); g.rotate(H - V.face); g.scale(U * F, U * F); g.lineJoin = "round";
     g.beginPath(); g.moveTo(0, -9); g.lineTo(6.6, 7); g.lineTo(0, 3.6); g.lineTo(-6.6, 7); g.closePath(); g.lineWidth = 3.4; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = PINK; g.fill();

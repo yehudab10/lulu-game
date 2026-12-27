@@ -80,6 +80,27 @@ module.exports = {
     await g(`(() => { const s = ctx.town.exitOf("midwood", 0) - 300, p = ctx.world.highway.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.pins.ping("midwood:bank"); return true; })()`); await t.frames(90);
     t.check("a ping in a town: the line takes her ramp, not the highway past it", await g(`(() => { const R = ${D}.RT, e = R.pts[R.n - 1], n = ctx.world.highway.nearest(e.x, e.z, ctx.car.s + 400, {}); return R.n > 5 && n.d > 30; })()`), await g(`${D}.RT.n`)); await t.shot("ramp");
 
+    // ── friends' names (the coordinator, 2026-12-27: "Latke Lege" with her arrow through it): drawn by the map's own hand, friends all round her at every distance ──
+    const nm = await t.L(`import("./js/features/minimap/dots.js").then(m => {
+      const N = m.seen, keep = [N.friends, N.places, N.cops, N.car, N.goal], bad = [], c = document.createElement("canvas"), g = c.getContext("2d"); let far = 0, named = 0, near = 0; N.places = []; N.cops = []; N.car = null; N.goal = null;
+      for (const [D, U] of [[108, 2], [124, 2], [172, 1], [240, 1]]) { c.width = c.height = D * U; const F = Math.max(1, D / 172), fx = D / 2, fy = D * 0.64, R = D / 2;
+        for (let H = 0; H < 6.2; H += 0.7) for (let a = 0; a < 6.2; a += 0.35) for (const px of [3, 9, 13, 18, 26, 36]) {
+          const co = Math.cos(H), si = Math.sin(H), sx = Math.sin(a) * px * F, sy = Math.cos(a) * px * F; N.friends = [{ uid: "a", name: "Latke Legend", hex: "#2962FF", n: 1, x: -(sx * co + sy * si), z: -(-sx * si + sy * co) }];
+          m.draw({ g, D, U, fx, fy, z: 1, H, x: 0, z0: 0, face: 0, north: 0, t: 1, used: [] }); const q = N.named[0], f = N.friends[0]; if (Math.abs(f.sx - fx - sx) > 0.6 && f.m === 1) bad.push("not where it should be");
+          if (px < 9 && q) bad.push("a name on top of her"); if (px >= 18 && f.m === 1) { far++; if (q) named++; } if (!q) continue; near += px < 18;
+          const hit = (cx, cy, r) => Math.hypot(Math.max(0, Math.abs(cx - q.x) - q.w / 2), Math.max(0, Math.abs(cy - q.y) - q.h / 2)) < r - 0.01, nx = R + Math.sin(H) * (R - 9 * F), ny = R - Math.cos(H) * (R - 9 * F);
+          if (hit(fx, fy, 9 * F)) bad.push("her arrow " + [D, px]); if (hit(nx, ny, 6.4 * F)) bad.push("the N " + [D, px]); if (hit(f.sx, f.sy, 5.5 * F)) bad.push("its own dot " + [D, px]); if (Math.hypot(Math.abs(q.x - R) + q.w / 2, Math.abs(q.y - R) + q.h / 2) > R) bad.push("over the rim " + [D, px]); } }
+      const car = m.together([{ uid: "b", kind: "here", x: 1, z: 1 }, { uid: "a", kind: "here", x: 1, z: 1 }, { uid: "c", kind: "here", x: 1, z: 1 }, { uid: "d", kind: "here", x: 9, z: 9 }, { uid: "e", kind: "exit", x: 50, z: 5 }, { uid: "f", kind: "exit", x: 50, z: 5 }, { uid: "h", kind: "here", x: 3, z: 3 }], u => ({ b: "a", c: "a", h: "gone" }[u] || "")).map(f => f.uid + f.n).sort().join();
+      [N.friends, N.places, N.cops, N.car, N.goal] = keep; N.named = []; return { bad: [...new Set(bad)].slice(0, 6), far, named, near, car, short: ["Challah", "Latke Legend", "Kugel Kid 2", "Supercalifragilistic", "Al Capone's Cousin", ""].map(m.shortName) }; })`);
+    t.check("a friend's name is never on her arrow, the N, its own dot or over the rim", !nm.bad.length, nm.bad.join(" · ")); t.check("…and it's there when there's room for it", nm.far > 500 && nm.named / nm.far > 0.9 && nm.near > 50, JSON.stringify([nm.named, nm.far, nm.near]));
+    t.check("a long name: its first word, or an ellipsis; never cut in the middle", nm.short.join("|") === "Challah|Latke|Kugel Kid 2|Supercali…|Al Capone…|".replace("Kugel Kid 2", "Kugel 2"), nm.short.join("|"));
+    t.check("friends in one car are one dot with how many; so are two behind the same exit", nm.car === "a3,d1,e2,h1", nm.car);
+
+    // ── the folded button's "L" is for keys only: this page has only a finger (hasTouch), and a name typed on the glass counts as keys for a moment (a computer: minimapfriends) ──
+    await g(`(ctx.minimap.on = false)`); await t.page.setViewportSize({ width: 320, height: 568 }); await t.L(`(window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" })), 0)`); await t.frames(30);
+    const ph = await t.L(`({ only: matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches, dev: __lulu3d.input ? __lulu3d.input.device : "", l: document.querySelector("#minimap .mm-key").textContent })`); t.check("a phone never says L, not even after a key", ph.only && ph.l === "", JSON.stringify(ph));
+    await t.page.setViewportSize({ width: 1280, height: 720 }); await g(`(ctx.minimap.on = true)`); await up("on again");
+
     // ── a slow phone: every frame is a long one (120 ms), and it gets its map like everybody (2026-12-27: it waited for a quick frame that never came) ──
     await g(`(() => { const M = ${D}.M; M.slow = 120; M.usual = 120; M.job = null; M.front.ok = false; M.ms.tiles = M.ms.draws = 0; return true; })()`); let n = 0; while (n < 60 && !(await g(`${D}.M.front.ok`))) { await t.frames(5); n += 5; } await t.frames(30);
     const sl = await g(`({ n: ${D}.M.ms.tiles, d: ${D}.M.ms.draws, shown: ${D}.view().shown })`); await g(`(${D}.M.slow = 0, ${D}.M.usual = 16, true)`);
