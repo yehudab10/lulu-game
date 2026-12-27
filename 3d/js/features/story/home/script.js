@@ -29,7 +29,7 @@ export default {
         },
         alone: {
             voice: true, piece: "kitchen", close: "stone", light: "night", bed: "night", noises: ["drip", "bulb"], her: "stool", things: { stone: "mid" }, set: { bare: 1, night: 1, turns: 0, did_clock: 1, did_drawings: 1 },
-            beats: [{ go: "sit", auto: 12 }, { pose: "her", as: "sit", at: "sit" }, { cam: { from: [-1.3, 1.6, 1.42], at: "stone", fov: 30 }, secs: 3 },
+            beats: [{ go: "sit", auto: 4 }, { pose: "her", as: "sit", at: "sit" }, { cam: { from: [-1.3, 1.6, 1.42], at: "stone", fov: 30 }, secs: 3 },
                 { turn: "stone", near: "stone", t: "Turn it", each: [[{ say: ["her", "You're broken."] }], [{ noise: { drip: false } }, { wait: 0.8 }], [{ noise: { bulb: false } }, { wait: 0.8 }], [{ light: "fire", secs: 5 }, { bed: null, secs: 4 }, { wait: 1 }], [{ wait: 1.5 }]] },
                 { sound: "step" }, { wait: 1.2 }, { say: ["child", "Mama. It's my turn."] }, { lift: true }, { fade: "out", secs: 1.6 }, { end: true }],
         },
