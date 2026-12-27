@@ -20,7 +20,7 @@ export const FLAG = {
 };
 // ── 🐔 the chicken ──
 export const HEN = {
-    see: ["Is that… a CHICKEN?", "Is that a chicken in a JAR?"], run: ["Wait! I only want to say hello!", "It's fast! For a pickle jar!"], got: "Got you!", hi: "Say hello", lean: "Put your helmet on the glass",
+    see: ["Is that… a CHICKEN?", "Is that a chicken in a JAR?"], run: ["Wait! I only want to say hello!", "It's fast! For a pickle jar!"], got: "Got you!", hi: "Say hello", lean: "Helmet to the glass",
     talk: [["L", "Hello."], ["C", "…"], ["L", "I see your mouth moving. There's no air. I can't hear a thing."]], close: [["C", "BAWK."], ["L", "Oh! There you are. HELLO!"], ["L", "You were here first?"], ["C", "Bawk."], ["L", "Getzel's missing one. He won't admit it."], ["C", "Bawk bawk."], ["L", "Fine. I won't tell him either."], ["L", "You want to come home with me?"], ["C", "…"], ["C", "Bawk."], ["L", "With this view? I also wouldn't."]],
     again: [["C", "Bawk!"], ["L", "It's me! You got bigger. Or it's the jar."], ["C", "Bawk."], ["L", "Everybody's fine. They ask about you. They don't say so."]], label: ["LUFT'S", "PICKLES"], egg: "It laid an EGG! …How do you even pack that?",
 };
@@ -33,4 +33,4 @@ export const IMA = {
 // ── 🥔 ──
 export const STONE = { take: "Pick up the potato", said: "It's a potato! …It's a stone. It's a very good stone." };
 /** The same words on a finger's button: fourteen letters fit on one */
-export const SHORT = { "Lay the tablecloth": "Tablecloth", "Sit down and eat": "Sit down", "Hold: Shake it out": "Shake it out", "Throw a piece up": "Throw one", "Last one. High": "Throw it high", "Give it a shake": "Shake it", "Straighten the flag": "Straighten it", "Put your helmet on the glass": "Lean in", "Pick up the phone": "Pick up", "Pick up the potato": "Pick it up" };
+export const SHORT = { "Lay the tablecloth": "Tablecloth", "Sit down and eat": "Sit down", "Hold: Shake it out": "Shake it out", "Throw a piece up": "Throw one", "Last one. High": "Throw it high", "Give it a shake": "Shake it", "Straighten the flag": "Straighten it", "Helmet to the glass": "Lean in", "Pick up the phone": "Pick up", "Pick up the potato": "Pick it up" };
