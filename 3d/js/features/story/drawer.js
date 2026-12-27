@@ -1,9 +1,9 @@
 // features/story/drawer.js — 📖 THE STORY'S OWN SAVE: one key in this browser, beside the game's, never inside it. Nothing of the game's is written here and
 // nothing of this page can write there (it never loads core/save.js). Version 1 from the first day: a newer shape = one more step in UP, and old saves walk up.
-//   { v, at: { map, scene, i, …the stage as it stood } | null, facts: { map: { … } }, done: { map: when }, set: { text, sound, gentle, spins, tap, knows } }
+//   { v, at: { map, scene, i, …the stage as it stood } | null, facts: { map: { … } }, done: { map: when }, set: { text, sound, voices, gentle, spins, tap, knows } }
 export const V = 1, KEY = "lulu3dStory";
 const UP = { /* 1: s => ({ ...s, v: 2, … }) */ };
-const blank = () => ({ v: V, at: null, facts: {}, done: {}, set: { text: 1, sound: true, gentle: false, spins: false, tap: false, knows: {} } });
+const blank = () => ({ v: V, at: null, facts: {}, done: {}, set: { text: 1, sound: true, voices: true, gentle: false, spins: false, tap: false, knows: {} } });
 const isO = x => !!x && typeof x === "object" && !Array.isArray(x);
 
 /** What was stored → a whole save of today's shape. Anything unreadable = null (kept aside by the caller). A save from a NEWER page is not ours to change. */
