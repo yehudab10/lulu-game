@@ -10,7 +10,7 @@ export default {
                 { say: ["ima", "No, white. WHITE. What do you mean, which white?"] }, { face: "ima", to: "her" }, { say: ["ima", "The painters come at eight. Don't stand there with arms. Take something down."] }, { cam: "free", secs: 1.6, look: "sink" },
                 { tasks: [
                     { at: "radio", id: "radio", see: [-2.2, 1.15, -2.45], t: "Pull the plug", then: [{ noise: { song: false } }, { hidden: "radio" }, { sound: "cloth" }, { say: ["dina", "That was my SONG."] }, { say: ["abba", "That was the weather."] }] },
-                    { at: "fridge", id: "drawings", see: [2.5, 1.2, -2.0], nudge: "cloth", t: "Take the drawings", near: 1.0, then: [{ sound: "cloth" }, { say: ["dina", "That's me, that's you, that's Ima being late."] }, { say: ["her", "Why am I so small?"] }, { say: ["dina", "You're far away."] }, { walk: "dina", to: "door", speed: 1.4 }, { gone: "dina" }] },
+                    { at: "fridge", id: "drawings", see: [2.5, 1.2, -2.0], nudge: "cloth", t: "Take the drawings", near: 1.0, then: [{ sound: "cloth" }, { say: ["dina", "That's me, that's you, that's Ima."] }, { say: ["her", "Why am I so small?"] }, { say: ["dina", "You're far away."] }, { walk: "dina", to: "door", speed: 1.4 }, { gone: "dina" }] },
                     { at: "clock", id: "clock", see: [-2.95, 2.1, 0.9], nudge: "step", t: "Take down the clock", then: [{ noise: { tick: false } }, { sound: "cloth" }, { say: ["ima", "Careful, it's from my wedding."] }, { say: ["abba", "It never worked."] }, { say: ["ima", "So? Did I ask it to?"] }] },
                     { at: "bird", id: "bird", see: [0.55, 1.12, -2.5], t: "Take the bird", then: [{ hidden: "bird" }, { sound: "cloth" }, { say: ["abba", "Who gave us that bird?"] }, { say: ["ima", "Nobody knows. We're afraid to throw it out."] }] },
                     { at: "bag", id: "bag", see: [-2.95, 1.5, -1.1], nudge: "cloth", t: "Take the bread bag", then: [{ hidden: "bag" }, { say: ["bubbe", "No."] }, { say: ["her", "It's a heel. It's from Tuesday."] }, { say: ["bubbe", "So it's a heel from Tuesday. Give."] }, { pose: "bubbe", as: "eat" }, { wait: 1.6 }, { pose: "bubbe", as: "peel" }] },
@@ -31,7 +31,7 @@ export default {
             piece: "kitchen", close: "stone", light: "night", bed: "night", noises: ["drip", "bulb"], her: "stool", things: { stone: "mid" }, set: { bare: 1, night: 1, turns: 0, did_clock: 1, did_drawings: 1 },
             beats: [{ go: "sit", auto: 12 }, { pose: "her", as: "sit", at: "sit" }, { cam: { from: [-1.3, 1.6, 1.42], at: "stone", fov: 30 }, secs: 3 },
                 { turn: "stone", near: "stone", t: "Turn it", each: [[{ say: ["her", "You're broken."] }], [{ noise: { drip: false } }, { wait: 0.8 }], [{ noise: { bulb: false } }, { wait: 0.8 }], [{ light: "fire", secs: 5 }, { bed: null, secs: 4 }, { wait: 1 }], [{ wait: 1.5 }]] },
-                { sound: "step" }, { wait: 1.2 }, { say: ["child", "Mama. It's my turn."] }, { lift: true }, { fade: "out", secs: 1.6 }, { map: "graya" }],
+                { sound: "step" }, { wait: 1.2 }, { say: ["child", "Mama. It's my turn."] }, { lift: true }, { fade: "out", secs: 1.6 }, { end: true }],
         },
     },
 };

@@ -156,7 +156,7 @@ async function go(id, stood = null) {
     } catch (e) { trouble(e); } finally { busy = false; if (after) { const a = after; after = null; go(...a); } }
 }
 async function over(C, chapter, r) {
-    if (cur !== C) return; await C.G.fade(1, 1.4); if (r[0] === "map") { S.done[chapter.id] = Date.now(); return go(r[1]); } S.done[chapter.id] = Date.now(); S.at = { map: START }; write(); const T0 = chapter.truth, last = async () => { strike(); sound.clear(); await dedication.show({ hold: true }); leave(); }; if (!T0) return chapter.last ? last() : go(START);
+    if (cur !== C) return; await C.G.fade(1, 1.4); if (r[0] === "map") { S.done[chapter.id] = Date.now(); return go(r[1]); } S.done[chapter.id] = Date.now(); S.at = { map: START }; write(); if (chapter.soon) return menu.show(chapter.soon.title, chapter.soon.text, [{ t: "Back to the game", go: leave }, { t: "Once more from the beginning", go: () => { delete S.done[START]; delete S.facts[START]; go(START); } }], null); const T0 = chapter.truth, last = async () => { strike(); sound.clear(); await dedication.show({ hold: true }); leave(); }; if (!T0) return chapter.last ? last() : go(START);
     menu.show(T0.title || "What is true", [].concat(T0.text, chapter.credits || []), chapter.last ? [{ t: "Go on", go: last }] : [{ t: "Go on", go: () => go(START) }, { t: "Leave the story", go: leave }], null);      // (the last chapter of all: the facts and the credits, then the dedication, and out)
 }
 /** A file that never came, a bug: she's told in one line and never stuck. */
