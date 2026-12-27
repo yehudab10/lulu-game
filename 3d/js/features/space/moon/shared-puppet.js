@@ -12,9 +12,10 @@ Object.assign(POSES, {
     mPlant: P({ Spine: [0.34, 0, 0], Head: [0.12, 0, 0], UpperArmL: [-1.02, 0.02], UpperArmR: [-1.22, -0.02], ForeArmL: [-0.55, 0], ForeArmR: [-0.42, 0], ThighL: [-1.18, 0.10], ThighR: [0.12, -0.08], ShinL: [1.22, 0], ShinR: [1.42, 0], FootR: [0.5, 0] }),
     mShake: P({ Spine: [0.10, 0, 0], UpperArmL: [-1.42, 0.16], UpperArmR: [-1.42, -0.16], ForeArmL: [-0.22, 0], ForeArmR: [-0.22, 0] }), mPhone: P({ Head: [0.05, -0.10, 0], UpperArmR: [-0.95, -0.52], ForeArmR: [-2.02, 0] }), mLook: P({ Spine: [-0.10, 0, 0], Head: [-0.32, 0, 0], UpperArmR: [-1.95, -0.42], ForeArmR: [-1.35, 0] }),
     mCatch: P({ Spine: [0.52, 0, 0], Head: [-0.22, 0, 0], UpperArmL: [-1.35, 0.30], UpperArmR: [-1.35, -0.30], ForeArmL: [-0.30, 0], ForeArmR: [-0.30, 0], ThighL: [-0.86, 0.14], ThighR: [-0.52, -0.14], ShinL: [1.05, 0], ShinR: [0.95, 0] }), mReach: P({ Spine: [0.12, 0, 0], Head: [-0.12, 0, 0], UpperArmR: [-1.75, -0.08], ForeArmR: [-0.18, 0] }),
+    mChair: P({ UpperArmL: [-0.42, 0.10], UpperArmR: [-0.42, -0.10], ForeArmL: [-0.75, 0], ForeArmR: [-0.75, 0], ThighL: [-1.42, 0.08], ThighR: [-1.40, -0.08], ShinL: [1.30, 0], ShinR: [1.24, 0] }), mTea: P({ Spine: [0.16, 0, 0], UpperArmR: [-1.0, -0.08], ForeArmR: [-1.35, 0], UpperArmL: [-0.6, 0.12], ForeArmL: [-0.9, 0] }),      // (the town's: a chair, tea)
     mClimb: P({ Spine: [0.06, 0, 0], Head: [-0.15, 0, 0], UpperArmL: [-2.1, 0.12], UpperArmR: [-1.7, -0.12], ForeArmL: [-0.7, 0], ForeArmR: [-1.0, 0], ThighL: [-0.75, 0.05], ThighR: [-0.15, -0.05], ShinL: [1.0, 0], ShinR: [0.35, 0] }),
 });
-export const POSE = { sit: "mSit", eat: "mEat", plant: "mPlant", shake: "mShake", phone: "mPhone", catch: "mCatch", reach: "mReach", look: "mLook", ladder: "mClimb" };
+export const POSE = { sit: "mSit", eat: "mEat", plant: "mPlant", shake: "mShake", phone: "mPhone", catch: "mCatch", reach: "mReach", look: "mLook", ladder: "mClimb", chair: "mChair", tea: "mTea" };
 /** The eight of the wheel (party/emotes.js, the same order): where the arms go, t = seconds into it. → what is added to arms that hang; s = seconds it lasts */
 export const EM = [
     { s: 2.6, a: t => ({ UpperArmR: [-2.55, -0.30], ForeArmR: [-0.35, 0.55 * Math.sin(t * 9)] }) }, { s: 2.4, a: () => ({ UpperArmR: [-1.45, -0.05], ForeArmR: [0.2, 0] }) }, { s: 2.4, a: () => ({ UpperArmR: [-1.35, -0.05], ForeArmR: [-0.85, 0] }) },
@@ -45,11 +46,11 @@ export class Body extends Stepper {
     constructor(person, seed) { super(person, seed); this.pt = 0; }
     /** N = who it is (act, em), W is this.W; → sets her model where it belongs */
     show(dt, N, now) {
-        const W = this.W, o = this.obj, name = W.air ? null : POSE[N.act], e = N.em && now - N.em.at < EM[N.em.g].s ? EM[N.em.g].a(now - N.em.at) : null, t = this.t; this.add = {}; if (e) for (const k in e) this.add[k] = e[k];
+        const W = this.W, o = this.obj, name = W.air ? null : POSE[N.act], e = N.em && now - N.em.at < EM[N.em.g].s ? EM[N.em.g].a(now - N.em.at) : null, t = this.t; this.add = {}; if (e) for (const k in e) this.add[k] = e[k]; if (N.act === "carry" && !e) { this.add.UpperArmL = this.add.UpperArmR = [-0.92, 0]; this.add.ForeArmL = this.add.ForeArmR = [-0.70, 0]; }
         if (name) { this.free = true; if (this.pose !== name) { this.set(name, 0.18, 34); this.pt = 0; } this.pt += dt; if (N.act === "eat") { const u = 0.5 + 0.5 * Math.sin(t * 1.7); this.add.ForeArmR = [0.9 * u, 0]; this.add.UpperArmR = [0.35 * u, 0]; } else if (N.act === "shake") { const u = Math.sin(t * 3.1) * 0.35; this.add.UpperArmL = [u, 0]; this.add.UpperArmR = [u, 0]; } else if (N.act === "ladder") { const u = Math.sin(t * 4); this.add.UpperArmL = [0.35 * u, 0]; this.add.UpperArmR = [-0.35 * u, 0]; this.add.ThighL = [0.3 * u, 0]; this.add.ThighR = [-0.3 * u, 0]; } }
         else if (this.free) { this.free = false; this.set("moon"); }
         this.update(dt); o.position.set(W.x, W.y, W.z); o.rotation.set(0, W.yaw, 0);
         // whatever is lowest of her (a sole, a knee, where one sits) lies on the ground
-        let low = 0; if (name) { const s = this.s, c = Math.cos, leg = (a, b) => Math.max(0.37 * c(a) + 0.06, 0.37 * c(a) + 0.35 * c(a + b) + 0.08); low = 0.80 - Math.max(0.17, leg(s.ThighL.x, s.ShinL.x), leg(s.ThighR.x, s.ShinR.x)); } this.low = (this.low || 0) + (low - (this.low || 0)) * Math.min(1, dt * 9); o.position.y -= this.low; if (N.act === "ladder") o.position.y += N.y;
+        let low = 0; if (name) { const s = this.s, c = Math.cos, leg = (a, b) => Math.max(0.37 * c(a) + 0.06, 0.37 * c(a) + 0.35 * c(a + b) + 0.08); low = 0.80 - Math.max(0.17, leg(s.ThighL.x, s.ShinL.x), leg(s.ThighR.x, s.ShinR.x)); if (N.act === "chair") low = N.low == null ? 0 : Math.max(-0.4, Math.min(0.8, N.low)); } this.low = (this.low || 0) + (low - (this.low || 0)) * Math.min(1, dt * 9); o.position.y -= this.low; if (N.act === "ladder") o.position.y += N.y;
     }
 }

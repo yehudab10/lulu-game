@@ -34,7 +34,7 @@ export const switchOn = () => { const W = ctx.worldClock; return !!(W && W.flags
 // ── what goes out ──
 const PHASE = { m_down: "down", m_out: "ladder", m_in: "ladder", m_back: "up" };
 /** What she does, as one word: there.js says it (r.moon.hold.act), the way out and back in are the phases' own */
-function doing(r) { const M = r.moon; if (PHASE[r.phase]) return PHASE[r.phase]; const a = M && M.hold && M.hold.act; return typeof a === "string" ? a : "walk"; }
+function doing(r) { const M = r.moon; if (PHASE[r.phase]) return PHASE[r.phase]; const a = M && M.hold && M.hold.act; return typeof a === "string" ? a : (M && M.hands) || "walk"; }      // (hands: town.js, she carries something)
 /** Her own ship's paint and nose, when that is what she came in; its name stays at home */
 function myPaint(r) { if (r.paint1 == null) { let n = 0; try { const h = r.way === "own" || r.role === "owner" ? ctx.space.ways.hull() : null, c = h ? Livery.code(h) : null; n = c == null ? 0 : 1 + c % (HULLS.length * NOSES.length); } catch (e) { n = 0; } r.paint1 = n; } return r.paint1; }
 /** multiplayer/index.js › myPose, every frame: her place on the moon, or null (she isn't on it: everything as always). What only makes sense down on the road stays down there */

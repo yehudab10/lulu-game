@@ -73,7 +73,7 @@ export function ground(x, z) {
 // ── on the wire while she is up there. Nothing new: w and f of the update that goes out anyway (multiplayer/net.js checks and passes both, also in old copies) ──
 //   w = ["moon", x, z, yaw]   f = [what she does, 0, height over the ground in 8 cm (up to 9.6 m: a full jump is 7.5), landing place 0..15 | her tablecloth lies there × 16 | her own ship's paint × 32 (0 the company's, else 1 + site/livery.js' number without the name)]
 /** What somebody up there is doing; the number is the wire's. */
-export const ACT = { walk: 0, sit: 1, eat: 2, plant: 3, shake: 4, phone: 5, catch: 6, reach: 7, look: 9, ladder: 10, down: 15, up: 16 };
+export const ACT = { walk: 0, sit: 1, eat: 2, plant: 3, shake: 4, phone: 5, catch: 6, reach: 7, carry: 8, look: 9, ladder: 10, chair: 11, tea: 12, down: 15, up: 16 };
 export const ACTS = Object.fromEntries(Object.entries(ACT).map(([k, v]) => [v, k]));
 export const AIR = 0.08;
 /** The most a paint can say (seven bits are free in a number the relay lets through up to 4095) */
