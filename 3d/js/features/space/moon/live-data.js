@@ -1,7 +1,7 @@
 // features/space/moon/live-data.js: 📺 the town watches: numbers and words. Pure (tests import it in node).
 //
-/** Which screens of Times Square-ish (timessq/layout.js › SCREENS) show the moon while somebody walks on it. The star on the plaza keeps its own (w3-big), so does every other ad. */
-export const PIC = ["waist-west", "waist-east", "tower-1", "tower-2"], TITLE = "tower-3";
+/** Which screens of Times Square-ish (timessq/layout.js › SCREENS) show the moon while somebody walks on it. (w3-big: the star on the plaza puts whoever stands on it over ours, a hand's breadth in front, as over any ad.) The rest keeps its ads. */
+export const PIC = ["waist-west", "waist-east", "tower-1", "tower-2", "corner-west", "corner-east", "w2-big", "e2-big", "w3-big"], TITLE = "tower-3";
 /** The little picture: a size, how often a second, how many people are drawn in it, by the graphics level. */
 export const FILM = { low: { w: 336, h: 240, fps: 7, people: 1 }, medium: { w: 448, h: 320, fps: 12, people: 2 }, high: { w: 672, h: 480, fps: 20, people: 3 } };
 /** Seconds: one walker's turn · how long nobody must be up there before the ads are back · how long she stands in the square before her own walk comes on · a shot of the camera. */
